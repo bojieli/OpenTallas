@@ -1,5 +1,6 @@
 """drc_truth: class A / class B artifacts are waved through only when the geometry proves it; a planted real violation per class stays real"""
 import json
+import re
 import sys
 from pathlib import Path
 
@@ -813,7 +814,7 @@ def test_a_planted_violation_that_one_pass_loses_stops_the_run():
 SHAPES = "[INFO DRT-0033] M4 shape region query size = 746278.\n[INFO DRT-0033] V4 shape region query size = 12.\n"
 
 
-def _fake_docker(tmp_path, reports, geo, calls, shapes=None, grids=None):
+def _fake_docker(tmp_path, reports, geo, calls, shapes=None, grids=None, windows=None, nowindone=False):
     """reports: {'c': text of pass 1, 'lb_<x0>_<y0>': text of a moved pass}; the log of every check names its grid"""
     def docker(cmd, **kwargs):
         scratch = Path(next(s[:-3] for s in cmd if s.endswith(":/w")))
@@ -823,6 +824,13 @@ def _fake_docker(tmp_path, reports, geo, calls, shapes=None, grids=None):
         elif "-python" in cmd:
             env = dict(s.split("=", 1) for s in cmd if "=" in s and s.split("=", 1)[0] in ("OUT", "X0", "SX", "Y0", "SY"))
             (scratch / Path(env["OUT"]).name).write_bytes(b"copy")
+        elif Path(cmd[-1]).stem == "win":
+            boxes = [tuple(int(v) for v in re.search(r"-box \{(.*?)\}", ln).group(1).split()) for ln in (scratch / "win.tcl").read_text().splitlines() if "-box" in ln]
+            for i, wb in enumerate(boxes):
+                text = "".join("violation type: %s\n srcs: net:a net:b\n bbox = (%.4f, %.4f) - (%.4f, %.4f) on Layer %s\n" % (r, b[0] / 1000, b[1] / 1000, b[2] / 1000, b[3] / 1000, ly)
+                               for r, ly, b in (windows or []) if b[0] <= wb[2] and b[2] >= wb[0] and b[1] <= wb[3] and b[3] >= wb[1])
+                (scratch / ("win_%d.rpt" % i)).write_text(text)
+            kwargs["stdout"].write("WINDONE\n" if not nowindone else "")
         else:
             name = Path(cmd[-1]).stem
             (scratch / (name + ".rpt")).write_text(reports[name])
@@ -852,26 +860,86 @@ def test_switch_off_is_the_default_and_changes_nothing(tmp_path, monkeypatch):
     assert T.main(["--odb", str(odb)]) == 1
 
 
-def test_switch_on_dismisses_only_with_a_clean_moved_pass_and_writes_the_receipt(tmp_path, monkeypatch):
+# a marker A near a load-box line of pass 1, and a known marker K away from every line of both passes, 98 um away (the clean place lies between)
+A_RPT = "violation type: Lef58EolKeepOut\n srcs: net:n1 net:n2\n bbox = (2.0030, 9.0000) - (2.0030, 9.0180) on Layer M4\n"
+K_RPT = "violation type: Metal Spacing\n srcs: net:n3 net:n4\n bbox = (100.0000, 100.0000) - (100.0100, 100.0180) on Layer M4\n"
+A_BOX, K_BOX = [2003, 9000, 2003, 9018], [100000, 100000, 100010, 100018]
+A_GEO = dict(rule="Lef58EolKeepOut", srcs=["net:n1", "net:n2"], box=A_BOX, layer="M4", near=[])
+K_GEO = dict(rule="Metal Spacing", srcs=["net:n3", "net:n4"], box=K_BOX, layer="M4", near=[])
+AK_RPT = A_RPT + K_RPT
+A_TRUE, K_TRUE = ("Lef58EolKeepOut", "M4", A_BOX), ("Metal Spacing", "M4", K_BOX)
+
+
+def _lb_odb(tmp_path, monkeypatch, windows, pass2=K_RPT, rpt=AK_RPT, geo=(A_GEO, K_GEO), **kw):
     odb = tmp_path / "6_final.odb"
     odb.write_bytes(b"test")
-    calls = []
     monkeypatch.setenv(T.LOAD_BOX_ENV, "1")
-    monkeypatch.setattr(T.subprocess, "check_call", _fake_docker(tmp_path, {"c": LB_RPT, "lb_1995_1995": ""}, LB_GEO, calls))
+    calls = []
+    monkeypatch.setattr(T.subprocess, "check_call", _fake_docker(tmp_path, {"c": rpt, "lb_1995_1995": pass2}, list(geo), calls, windows=windows, **kw))
+    return odb, calls
+
+
+def test_switch_on_dismisses_only_by_the_centred_window_with_controls_and_writes_the_receipt(tmp_path, monkeypatch):
+    odb, calls = _lb_odb(tmp_path, monkeypatch, windows=[K_TRUE])          # the centred check does not report A, reports the known marker K
     r = T.run(odb)
-    assert r["real_candidates"] == 0 and r["class_l"] == 1 and r["by_rule"] == {"ARTIFACT-L Lef58EolKeepOut M4": 1}
+    assert r["class_l"] == 1 and r["by_rule"]["ARTIFACT-L Lef58EolKeepOut M4"] == 1
     lb = r["load_box"]
-    assert [p["origin"] for p in lb["passes"]] == [[0, 0], [1995, 1995]] and lb["passes"][0]["step"] == [570, 570]
-    assert lb["real_before"] == 1 and lb["dismissed"] == 1 and lb["real_after"] == 0 and lb["undecided_kept_real"] == 0
-    assert lb["clearance_nm"] == {"M1-M7": 200, "M8/M9/Pad/V8/V9 spacing and cut rules": 1100} and lb["mtsafedist_nm"] == 2000
-    assert lb["dismissed_markers"][0]["box"] == [2003, 9000, 2003, 9018] and lb["dismissed_markers"][0]["nm_to_lines"][0] == 3
-    assert T.main(["--odb", str(odb)]) == 0
-    assert not list(tmp_path.glob("**/lb_*.odb"))                                                 # the private copy is removed
-    # the moved pass reports it too: real, exit 1
-    monkeypatch.setattr(T.subprocess, "check_call", _fake_docker(tmp_path, {"c": LB_RPT, "lb_1995_1995": LB_RPT}, LB_GEO, calls))
+    assert lb["basis"] == "centred-window/1" and [p["origin"] for p in lb["passes"]] == [[0, 0], [1995, 1995]]
+    assert lb["real_before"] == 2 and lb["dismissed"] == 1 and lb["undecided_kept_real"] == 0 and lb["controls"]["ok"] is True
+    assert lb["controls"]["known"] == [dict(rule="Metal Spacing", layer="M4", box=K_BOX, reported=True)] and lb["controls"]["clean"]["window_markers"] == 0
+    row = lb["dismissed_markers"][0]
+    assert row["box"] == A_BOX and row["centred"] == "absent" and row["nm_to_lines"][0] == 3 and len(row["nm_to_seams"]) == 2 and row["window_markers"] == 0
+    assert lb["passes"][0]["seams"] == "origin + 7k*step"
+    assert not list(tmp_path.glob("**/lb_*.odb"))
+    # the window run covers the candidate, the control and the clean place, each +-10 um
+    tcl = (list(tmp_path.glob("**/win.tcl")) or [None])[0]
+    assert len(calls) >= 5
+
+
+def test_a_marker_the_centred_window_reports_stays_real_whatever_the_far_pass_says(tmp_path, monkeypatch):
+    odb, _ = _lb_odb(tmp_path, monkeypatch, windows=[A_TRUE, K_TRUE])      # pass 2 does not report A (the old rule would dismiss it)
     r = T.run(odb)
-    assert r["real_candidates"] == 1 and r["class_l"] == 0 and r["load_box"]["dismissed"] == 0
+    assert r["class_l"] == 0 and r["real_candidates"] == 2 and r["load_box"]["dismissed"] == 0
+    assert r["load_box"]["candidates"][0]["centred"] == "reported"
     assert T.main(["--odb", str(odb)]) == 1
+
+
+@pytest.mark.parametrize("name, windows, pass2", [
+    ("known marker not reported by the centred check", [], K_RPT),
+    ("clean place not clean", [("Metal Spacing", "M4", [-10**6, -10**6, 10**7, 10**7])], K_RPT),
+    ("no known marker and no clean place", [], ""),
+])
+def test_a_control_that_fails_leaves_everything_real_and_undecided(tmp_path, monkeypatch, name, windows, pass2):
+    only_a = dict(rpt=A_RPT, geo=(A_GEO,)) if pass2 == "" else {}
+    odb, _ = _lb_odb(tmp_path, monkeypatch, windows=windows, pass2=pass2, **only_a)
+    r = T.run(odb)
+    assert r["class_l"] == 0 and r["load_box"]["dismissed"] == 0 and r["load_box"]["controls"]["ok"] is False, name
+    assert r["load_box"]["undecided_kept_real"] == 1 and r["load_box"]["candidates"][0]["centred"].startswith("undecided")
+    assert T.main(["--odb", str(odb)]) == 1
+
+
+def test_a_centred_run_that_did_not_finish_or_lost_a_report_fails_and_dismisses_nothing(tmp_path, monkeypatch):
+    odb, _ = _lb_odb(tmp_path, monkeypatch, windows=[K_TRUE], nowindone=True)
+    with pytest.raises(ValueError, match="did not finish"):
+        T.run(odb)
+    assert T.main(["--odb", str(odb)]) == 3
+
+
+def test_the_far_pass_alone_never_dismisses_the_pass_2_seam_case(tmp_path, monkeypatch):
+    """PR-REVIEW-2 12-24 (slw_hc2__cldc737267): step 570, a marker on a pass-2 window seam is absent in pass 2 only because the seam cuts its check
+    window; the old far-pass rule (a pass whose lines are >= 200 nm away reports nothing) called it ARTIFACT-L.  The centred check reports it"""
+    odb, _ = _lb_odb(tmp_path, monkeypatch, windows=[A_TRUE, K_TRUE], pass2=K_RPT)
+    G2_ = (1995, 570, 1995, 570)
+    assert T.seam_dist(A_BOX, (0, 570, 0, 570)) > T.LB_CLEAR and T.load_box_dist(A_BOX, G2_) >= T.LB_CLEAR      # the old far-pass test is satisfied ...
+    assert T.run(odb)["class_l"] == 0                                                                        # ... and does not decide any more
+
+
+def test_seam_distance_measures_the_window_seams_not_the_load_box_lines():
+    G = (1995, 570, 1995, 570)               # seams at 1995 + 3990k
+    assert T.seam_dist([1995, 500, 2010, 520], G) == 0 and T.seam_dist([2019, 500, 2020, 520], G) == 24
+    assert T.seam_dist([1900, 500, 2100, 520], G) == 0                                   # a seam through the box
+    assert T.seam_dist([1000, 1000, 1010, 1010], G) == 985 and T.seam_dist([1000, 1980, 1010, 1990], G) == 5
+    assert T.shifted((0, 570, 0, 570), (7, 2)) == (1995, 570, 1995, 570)
 
 
 def test_switch_on_real_candidate_away_from_the_lines_costs_no_extra_pass(tmp_path, monkeypatch):
@@ -902,31 +970,6 @@ def test_switch_on_exit_2_on_a_hidden_marker_and_3_on_a_failed_pass(tmp_path, mo
         return _fake_docker(tmp_path, {"c": LB_RPT}, LB_GEO, [])(cmd, **kwargs)
     monkeypatch.setattr(T.subprocess, "check_call", broken)
     assert T.main(["--odb", str(odb)]) == 3
-
-
-def test_switch_on_third_pass_decides_and_an_undecided_marker_stays_real(tmp_path, monkeypatch):
-    odb = tmp_path / "6_final.odb"
-    odb.write_bytes(b"test")
-    rpt = "violation type: Lef58EolKeepOut\n srcs: net:n1 net:n2\n bbox = (2.0030, 3.9900) - (2.0030, 4.0080) on Layer M4\n"   # x line of pass 1, y line of pass 2
-    geo = [dict(LB_GEO[0], box=[2003, 3990, 2003, 4008])]
-    monkeypatch.setenv(T.LOAD_BOX_ENV, "1")
-    seen = []
-
-    def docker(cmd, **kwargs):
-        scratch = Path(next(s[:-3] for s in cmd if s.endswith(":/w")))
-        seen.append(sorted(p.name for p in scratch.glob("lb_*.odb")))                              # private copies alive when the next step starts
-        return _fake_docker(tmp_path, {"c": case[0], "lb_1995_1995": "", "lb_997_997": ""}, case[1], [])(cmd, **kwargs)
-    monkeypatch.setattr(T.subprocess, "check_call", docker)
-    case = [rpt, geo]
-    r = T.run(odb)
-    assert [p["origin"] for p in r["load_box"]["passes"]] == [[0, 0], [1995, 1995], [997, 997]]
-    assert r["real_candidates"] == 0 and r["class_l"] == 1 and r["load_box"]["undecided_kept_real"] == 0
-    assert seen[-2:] == [[], ["lb_997_997.odb"]] and ["lb_1995_1995.odb", "lb_997_997.odb"] not in seen   # each copy is removed before the next
-    # the same spot as a spacing marker on M8: the third pass keeps its lines only 984 nm away, under the 1100 nm the thick layers need
-    case[:] = [rpt.replace("Lef58EolKeepOut", "Metal Spacing").replace("Layer M4", "Layer M8"), [dict(geo[0], rule="Metal Spacing", layer="M8")]]
-    r = T.run(odb)
-    assert r["real_candidates"] == 1 and r["class_l"] == 0 and r["load_box"]["undecided_kept_real"] == 1 and len(r["load_box"]["passes"]) == 3
-    assert T.main(["--odb", str(odb)]) == 1
 
 
 # ---- PR #680 review (SEAM-REVIEW C3, C4): guards that had no red test, and the proof that a moved pass loaded the same metal ----
@@ -997,23 +1040,32 @@ def test_a_line_through_the_box_counts_as_distance_0():
 
 
 def test_only_real_candidates_are_relabelled(tmp_path):
+    K = [100000, 100000, 100010, 100018]
     rows = [dict(rule="Lef58EolKeepOut", layer="M4", box=list(ON_LINE), nets=["a", "b"], verdict="ARTIFACT-A", why="class a"),
             dict(rule="Metal Spacing", layer="M4", box=list(OFF_LINE), nets=["a", "b"], verdict="REAL-CANDIDATE", why="x")]
     marks = [lbm(r["rule"], r["layer"], r["box"]) for r in rows]
-    called = []
-    rec = T.load_box_apply(rows, marks, G1, lambda g: called.append(g) or [marks[1]])
+    called, windows = [], []
+    rec = T.load_box_apply(rows, marks, G1, lambda g: called.append(g) or [marks[1]], lambda probes: windows.append(probes) or [])
     assert rows[0]["verdict"] == "ARTIFACT-A" and rows[1]["verdict"] == "REAL-CANDIDATE"
-    assert called == [] and rec["dismissed"] == 0 and len(rec["passes"]) == 1      # a class A row on a line asks for no extra pass
+    assert called == [] and windows == [] and rec["dismissed"] == 0 and len(rec["passes"]) == 1      # a class A row on a line asks for no extra pass, no window run
     rows[1].update(box=list(ON_LINE), rule="Corner Spacing")
     marks[1] = lbm("Corner Spacing", "M4", ON_LINE)
-    rec = T.load_box_apply(rows, marks, G1, lambda g: called.append(g) or [])
-    assert [r["verdict"] for r in rows] == ["ARTIFACT-A", "ARTIFACT-L"] and rec["dismissed"] == 1 and rec["real_before"] == 1
+    rows.append(dict(rule="Metal Spacing", layer="M4", box=K, nets=["c", "d"], verdict="REAL-CANDIDATE", why="known"))
+    marks.append(lbm("Metal Spacing", "M4", K))
+    kmark = marks[2]
+
+    def centred(probes):
+        windows.append(probes)
+        return [{"markers": [kmark] if p["kind"] == "control" else []} for p in probes]
+    rec = T.load_box_apply(rows, marks, G1, lambda g: called.append(g) or [kmark], centred)
+    assert [r["verdict"] for r in rows] == ["ARTIFACT-A", "ARTIFACT-L", "REAL-CANDIDATE"] and rec["dismissed"] == 1 and rec["real_before"] == 2
+    assert [p["kind"] for p in windows[0]] == ["cand", "control", "clean"]
 
 
 def test_failed_line_names_step_and_status_and_summary_prints_class_l(tmp_path, monkeypatch, capsys):
-    odb = _lb_run(tmp_path, monkeypatch)
-    assert T.main(["--odb", str(odb)]) == 0
-    assert "class_l 1 real 0" in capsys.readouterr().out
+    odb, _ = _lb_odb(tmp_path, monkeypatch, windows=[K_TRUE])
+    assert T.main(["--odb", str(odb)]) == 1                       # A is class L, the known marker K stays real
+    assert "class_l 1 real 1" in capsys.readouterr().out
 
     def broken(cmd, **kwargs):
         if cmd[-1].endswith("lb_1995_1995.tcl"):
@@ -1069,3 +1121,15 @@ def test_embedding_callers_drop_real_all_like_real_first():
         t = (base / f).read_text()
         assert t.count('k not in ("real_first", "real_all")') == n, f
         assert 'if k != "real_first"' not in t, f                                                      # no site strips real_first alone
+
+
+def test_without_a_known_marker_the_clean_place_alone_dismisses_nothing(tmp_path, monkeypatch):
+    """both markers sit on a pass-1 line (no marker away from the lines, so no control), a clean place exists; nothing may be dismissed"""
+    k2 = [101753, 9000, 101753, 9018]
+    rpt = A_RPT + "violation type: Metal Spacing\n srcs: net:n3 net:n4\n bbox = (101.7530, 9.0000) - (101.7530, 9.0180) on Layer M4\n"
+    geo = (A_GEO, dict(K_GEO, box=k2))
+    odb, _ = _lb_odb(tmp_path, monkeypatch, windows=[], pass2="", rpt=rpt, geo=geo)
+    assert T.pick_controls([T.parse_report(rpt)[0]], [], (0, 570, 0, 570), (1995, 570, 1995, 570)) == []
+    r = T.run(odb)
+    assert r["class_l"] == 0 and r["load_box"]["controls"]["known"] == [] and r["load_box"]["controls"]["clean"] is not None
+    assert r["load_box"]["controls"]["ok"] is False and r["load_box"]["undecided_kept_real"] == 2

@@ -16,16 +16,22 @@ COUNT RULE (COORD 12-08): router DRC 0 bound to this database by sha256 AND 0 re
 
   drc_truth.py --odb X.odb [--image IMG] [--threads 8] [--mem 32] [--out result.json]
 
-LOAD-BOX PASSES (QC-DRC-CLASS + SEAM-REVIEW 12-22), DEFAULT OFF, one switch: OT_DRC_TRUTH_LOAD_BOX=1.
+LOAD-BOX (QC-DRC-CLASS + SEAM-REVIEW 12-22; rewritten 12-24, COORD order after PR-REVIEW-2's finding), DEFAULT OFF, one switch: OT_DRC_TRUTH_LOAD_BOX=1.
 drt::check_drc cuts the design into windows of 7 x 7 gcells and fills each check worker with the objects that touch window + MTSAFEDIST
 (2000 nm), but keeps the markers of every worker without a filter to window + DRCSAFEDIST (TritonRoute.cpp getDRCMarkers).  A shape at the
 edge of that load box is judged without the metal just outside, so false markers appear on the lines  origin + 7k*step - 2000 / + 2000.
-With the switch on, a REAL-CANDIDATE is dismissed (class L) only if it lies within 60 nm of such a line in EVERY pass that reports it and
-another pass on the same metal (private copy, gcell origin moved by half a window, then by a quarter) whose lines are at least 200 nm away
-(1100 nm for spacing and cut rules on M8 / M9 / Pad) reports no marker on that layer within 100 nm.  Min-cut markers and markers without a
-box are never dismissed.  Everything undecided stays real.  A marker that a pass reports away from its own lines and another pass does not
-report stops the run (LoadBoxStop: hidden or non-deterministic violation).  The receipt (result["load_box"]) lists origins, lines,
-clearances and every dismissed marker.  CLI exit codes with the switch on: 0 no real, 1 real or undecided, 2 stop, 3 a pass failed.
+The first version dismissed such a marker when another pass with a moved gcell origin reported nothing there.  That is void: at step 570 the
+window is 3990 nm, about 2 x MTSAFEDIST, the half-window shift puts every seam of pass 2 on a load-box line of pass 1, and a marker on a
+seam is absent in pass 2 for the same reason it was false in pass 1 (slw_hc2__cldc737267: 6 boxes within 24 nm of a seam).
+Now (basis "centred-window/1"): a REAL-CANDIDATE within 60 nm of a load-box line of pass 1 is decided by a WINDOW-CENTRED check on the same
+database (winscan.py of DRC-TRUTH-POOL: drt::check_drc -box, marker box +-10 um): reported = real, not reported = ARTIFACT-L, but only when the
+controls of the same run hold: every known marker (reported by pass 1 and pass 2, more than 60 nm from every line of both) is reported by its own
+centred check, and a clean place (no pass-1 marker within 30 um) gives no marker; with no known marker, no clean place or a failing control every
+candidate is UNDECIDED and stays real.  Pass 2 (half-window shift) is still run, to find the known markers and to stop on a hidden marker
+(LoadBoxStop).  Min-cut markers, markers without a box and boxes longer than 1000 nm are never dismissed.  The receipt (result["load_box"])
+lists, per judged marker, the box, the centred result, the distances to the load-box lines AND to the window seams of every pass, plus the
+controls.  A result json without load_box.basis "centred-window/1" that carries L dismissals is refused by tally_marks.drc_truth_rows
+("load_box_basis: far-pass (void)").  CLI exit codes with the switch on: 0 no real, 1 real or undecided, 2 stop, 3 a pass failed.
 """
 import argparse
 import collections
@@ -538,36 +544,120 @@ def count_rule(router_drc, router_sha, odb_sha, truth):
     return True, "router 0 bound by sha, 0 real candidates (class A %s, class B %s)" % (truth.get("class_a"), truth.get("class_b"))
 
 
-def load_box_apply(rows, marks, grid, more):
-    """rows: classify() rows of pass 1 (same order as marks).  Runs the further passes only while a REAL-CANDIDATE near a line of pass 1 is
-    undecided (more(grid) -> raw markers of a pass with that grid), turns the proven ones into ARTIFACT-L and returns the receipt."""
+LB_BASIS = "centred-window/1"        # receipt field load_box.basis: every ARTIFACT-L was decided by a window-centred check with a control in the same run
+CW_MARGIN = 10000                    # the window of that check: marker box +- 10 um (DRC-TRUTH-POOL winscan.py)
+CW_CONTROLS = 3                      # known markers (reported by both passes, away from every line) the centred check must report
+CW_CLEAN_STEP = 50000                # lattice of the clean-place probe, nm
+CW_CLEAN_GUARD = 30000               # the clean place has no pass-1 marker within this distance of its centre
+
+
+def _seam_axis(lo, hi, origin, step):
+    per = 7 * step
+    if (lo - origin) // per != (hi - origin) // per:
+        return 0                                           # a window seam runs through the box
+    return min(min((v - origin) % per, per - (v - origin) % per) for v in (lo, hi))
+
+
+def seam_dist(box, grid):
+    """distance in nm from a marker box to the nearest WINDOW SEAM (origin + 7k*step) of a pass with that grid (0 = a seam touches or crosses it).
+    load_box_dist measures the load-box lines only; a worker boundary that coincides with a line of another pass (step 570: the half-window shift
+    puts every pass-2 seam on a pass-1 line) was never measured"""
+    return min(_seam_axis(box[0], box[2], grid[0], grid[1]), _seam_axis(box[1], box[3], grid[2], grid[3]))
+
+
+def shifted(grid, shift):
+    num, den = shift
+    return (grid[0] + num * grid[1] // den, grid[1], grid[2] + num * grid[3] // den, grid[3])
+
+
+def pick_controls(marks1, marks2, grid1, grid2, n=CW_CONTROLS):
+    """known markers: reported by pass 1 AND pass 2 (same rule, layer, box), more than LB_TOL from every load-box line of both passes, never-dismissed
+    kinds excluded.  Deterministic: sorted by key, spread over the list"""
+    keys2 = {_lb_key(m) for m in marks2 if m.get("box") is not None and m.get("layer") is not None}
+    ok = sorted({_lb_key(m) for m in marks1 if m.get("box") is not None and m.get("layer") is not None and not _lb_never(m) and _lb_key(m) in keys2
+                 and load_box_dist(m["box"], grid1) > LB_TOL and load_box_dist(m["box"], grid2) > LB_TOL})
+    if len(ok) > n:
+        ok = [ok[i * (len(ok) - 1) // (n - 1)] for i in range(n)] if n > 1 else ok[:1]
+    return [dict(kind="control", rule=k[0], layer=k[1], box=list(k[2])) for k in ok]
+
+
+def pick_clean(marks1, step=CW_CLEAN_STEP, guard=CW_CLEAN_GUARD):
+    """a probe box (1 nm square) inside the bounding box of the pass-1 markers with no pass-1 marker within `guard` of its centre, or None"""
+    bx = [m["box"] for m in marks1 if m.get("box") is not None]
+    if not bx:
+        return None
+    x0, y0, x1, y1 = min(b[0] for b in bx), min(b[1] for b in bx), max(b[2] for b in bx), max(b[3] for b in bx)
+    for y in range(y0, y1 + 1, step):
+        for x in range(x0, x1 + 1, step):
+            if all(b[0] - guard > x or x > b[2] + guard or b[1] - guard > y or y > b[3] + guard for b in bx):
+                return dict(kind="clean", rule=None, layer=None, box=[x, y, x + 1, y + 1])
+    return None
+
+
+def window_hit(probe, markers):
+    """a check_drc marker of the window run that is the probe's own: same rule and layer, boxes overlapping (touching counts)"""
+    b = probe["box"]
+    return any(m.get("rule") == probe["rule"] and m.get("layer") == probe["layer"] and m.get("box") is not None
+               and m["box"][0] <= b[2] and m["box"][2] >= b[0] and m["box"][1] <= b[3] and m["box"][3] >= b[1] for m in markers)
+
+
+def load_box_apply(rows, marks, grid, more, centred):
+    """rows: classify() rows of pass 1 (same order as marks).  A REAL-CANDIDATE near a load-box line of pass 1 is decided by a WINDOW-CENTRED check
+    (centred(probes) -> [{"markers": [...]}] one entry per probe: drt::check_drc -box on probe box +- 10 um, on the same database) and never by a far
+    pass: reported = stays real, not reported = ARTIFACT-L, but only when the controls of the same run hold (every known marker, reported by pass 1
+    and pass 2 away from all lines, is reported by its own centred check; a clean place gives no marker).  Otherwise UNDECIDED, stays real.
+    Pass 2 (half-window shift) is run only to find those known markers and to stop on a hidden one (LoadBoxStop)."""
     passes = [(grid, marks)] if grid else []
+
     def cand():
         return [r for r in rows if r["verdict"] == "REAL-CANDIDATE" and r["box"] is not None and r["layer"] is not None]
-    verdicts, anomalies = {}, []
-    if grid and any(load_box_dist(r["box"], grid) <= LB_TOL for r in cand()):
-        for num, den in LB_SHIFTS:
-            g = (grid[0] + num * grid[1] // den, grid[1], grid[2] + num * grid[3] // den, grid[3])
-            passes.append((g, more(g)))
-            verdicts, anomalies = load_box_judge(passes)
-            if anomalies:
-                raise LoadBoxStop("load-box passes: %d marker(s) reported with full context are missing in another pass, first %s" % (len(anomalies), anomalies[0]))
-            if not any(verdicts.get((r["rule"], r["layer"], tuple(r["box"])), ("REAL",))[0] == "UNDECIDED" for r in cand()):
-                break
-    before, gone, undecided = len([r for r in rows if r["verdict"] == "REAL-CANDIDATE"]), [], 0
-    for r in cand():
-        v, det = verdicts.get((r["rule"], r["layer"], tuple(r["box"])), ("REAL", {}))
-        undecided += v == "UNDECIDED"
-        if v == "ARTEFACT":
-            r.update(verdict="ARTIFACT-L", why="load-box line %s nm away in every pass that reports it; a pass with lines >= %d nm away has no %s marker within %d nm (was: %s)"
-                     % (min(d for d, h in zip(det["nm_to_lines"], det["reported"]) if h), _lb_clear(r), r["layer"], LB_NEAR, r["why"][:120]))
-            gone.append(dict(rule=r["rule"], layer=r["layer"], box=r["box"], nets=r["nets"], nm_to_lines=det["nm_to_lines"], reported=det["reported"]))
-    return dict(rule="dismiss only within %d nm of a load-box line of every reporting pass AND absent (no marker on the layer within %d nm) in a pass whose lines are >= clearance away"
-                     % (LB_TOL, LB_NEAR),
-                mtsafedist_nm=LB_MT, tol_nm=LB_TOL, near_nm=LB_NEAR, clearance_nm={"M1-M7": LB_CLEAR, "M8/M9/Pad/V8/V9 spacing and cut rules": LB_CLEAR_HI},
+    near = [r for r in cand() if grid and not _lb_never(r) and load_box_dist(r["box"], grid) <= LB_TOL]
+    controls, clean, ctl_ok, results = [], None, False, {}
+    if near:
+        g2 = shifted(grid, LB_SHIFTS[0])
+        passes.append((g2, more(g2)))
+        _, anomalies = load_box_judge(passes)
+        if anomalies:
+            raise LoadBoxStop("load-box passes: %d marker(s) reported with full context are missing in another pass, first %s" % (len(anomalies), anomalies[0]))
+        controls = pick_controls(marks, passes[1][1], grid, g2)
+        clean = pick_clean(marks)
+        probes = [dict(kind="cand", rule=r["rule"], layer=r["layer"], box=list(r["box"])) for r in near] + controls + ([clean] if clean else [])
+        got = centred(probes)
+        if len(got) != len(probes):
+            raise ValueError("centred check returned %d results for %d probes" % (len(got), len(probes)))
+        for p, g in zip(probes, got):
+            p["window_markers"] = len(g["markers"])
+            p["reported"] = window_hit(p, g["markers"]) if p["kind"] != "clean" else len(g["markers"]) > 0
+        nc = len(near)
+        results = {(r["rule"], r["layer"], tuple(r["box"])): p for r, p in zip(near, probes[:nc])}
+        ctl = probes[nc:nc + len(controls)]
+        ctl_ok = bool(controls) and clean is not None and all(c["reported"] for c in ctl) and not probes[-1]["reported"]
+    before, gone, judged, undecided = len([r for r in rows if r["verdict"] == "REAL-CANDIDATE"]), [], [], 0
+    for r in near:
+        p = results[(r["rule"], r["layer"], tuple(r["box"]))]
+        d = dict(rule=r["rule"], layer=r["layer"], box=r["box"], nets=r["nets"], window_markers=p["window_markers"],
+                 nm_to_lines=[load_box_dist(r["box"], g) for g, _ in passes], nm_to_seams=[seam_dist(r["box"], g) for g, _ in passes])
+        if p["reported"]:
+            d["centred"] = "reported"
+        elif ctl_ok:
+            d["centred"] = "absent"
+            r.update(verdict="ARTIFACT-L", why="reported in the pass-1 window only: the window-centred check (+-%d nm, same database) has no %s %s marker there, controls held (was: %s)"
+                     % (CW_MARGIN, r["rule"], r["layer"], r["why"][:120]))
+            gone.append(d)
+        else:
+            d["centred"] = "undecided (controls did not hold)"
+            undecided += 1
+        judged.append(d)
+    return dict(rule="dismiss only a marker within %d nm of a load-box line of pass 1 that the window-centred check (box +-%d nm, same database) does not report, and only when the controls of the same run hold"
+                     % (LB_TOL, CW_MARGIN),
+                basis=LB_BASIS, mtsafedist_nm=LB_MT, tol_nm=LB_TOL, margin_nm=CW_MARGIN,
                 never_dismissed=["min-cut rules", "markers without a box or layer", "marker boxes longer than %d nm" % LB_LONG],
-                passes=[dict(origin=[g[0], g[2]], step=[g[1], g[3]], lines="origin + 7k*step - %d and + %d" % (LB_MT, LB_MT), markers=len(m)) for g, m in passes],
-                real_before=before, dismissed=len(gone), undecided_kept_real=undecided, real_after=before - len(gone), dismissed_markers=gone)
+                passes=[dict(origin=[g[0], g[2]], step=[g[1], g[3]], lines="origin + 7k*step - %d and + %d" % (LB_MT, LB_MT),
+                             seams="origin + 7k*step", markers=len(m)) for g, m in passes],
+                controls=dict(ok=ctl_ok, known=[dict(rule=c["rule"], layer=c["layer"], box=c["box"], reported=c.get("reported")) for c in controls],
+                              clean=(dict(box=clean["box"], window_markers=clean["window_markers"]) if clean else None)),
+                real_before=before, dismissed=len(gone), undecided_kept_real=undecided, real_after=before - len(gone),
+                candidates=judged, dismissed_markers=gone)
 
 
 def sha256_file(p):
@@ -576,6 +666,30 @@ def sha256_file(p):
         for b in iter(lambda: f.read(1 << 24), b""):
             h.update(b)
     return h.hexdigest()
+
+
+def centred_windows(base, mounts, image, threads, d, odb_name, probes, timeout):
+    """one openroad session, one drt::check_drc -box per probe (probe box +- CW_MARGIN), on the database itself -> [{"markers": [...]}] in probe order.
+    A report that is missing or cut short is an error: nothing is read as clean"""
+    tcl = ["read_db /d/%s" % odb_name]
+    for i, p in enumerate(probes):
+        b = p["box"]
+        tcl.append("drt::check_drc -box {%d %d %d %d} -output_file /w/win_%d.rpt" % (b[0] - CW_MARGIN, b[1] - CW_MARGIN, b[2] + CW_MARGIN, b[3] + CW_MARGIN, i))
+    tcl.append("puts WINDONE")
+    (Path(d) / "win.tcl").write_text("\n".join(tcl) + "\n")
+    with open(Path(d) / "win.log", "w") as log:
+        subprocess.check_call(base + mounts + [image, OR, "-threads", str(threads), "-no_init", "-exit", "/w/win.tcl"], stdout=log, stderr=subprocess.STDOUT, timeout=timeout)
+    if "WINDONE" not in (Path(d) / "win.log").read_text():
+        raise ValueError("centred window run did not finish")
+    out = []
+    for i in range(len(probes)):
+        f = Path(d) / ("win_%d.rpt" % i)
+        text = f.read_text() if f.is_file() else None
+        if text is None or not report_complete(text):
+            raise ValueError("centred window report %d is missing or cut short" % i)
+        out.append({"markers": parse_report(text)})
+        f.unlink()
+    return out
 
 
 TIMEOUT_S = int(os.environ.get("OT_DRC_TRUTH_TIMEOUT", "5400"))      # bounded wait of each container step
@@ -639,13 +753,16 @@ def run(odb, image="openroad/orfs:asap7lock-ot6", threads=8, mem=32, docker=("do
             finally:
                 (d / (n + ".odb")).unlink(missing_ok=True)
 
+        def centred(probes):
+            return centred_windows(base, mounts, image, threads, d, odb.name, probes, timeout)
+
         dismiss = None
         if lb:
             grid = parse_grid((d / "check.log").read_text()) if marks else None
             shapes = parse_shapes((d / "check.log").read_text())
             if marks and grid is None:
                 raise ValueError("load-box passes: the check log names no single gcell grid (none, or two different ones)")
-            dismiss = lambda rows: load_box_apply(rows, marks, grid, more)       # noqa: E731
+            dismiss = lambda rows: load_box_apply(rows, marks, grid, more, centred)       # noqa: E731
         res = classify(marks, load_box=dismiss)
         if lb and sha256_file(odb) != sha:
             raise ValueError("the database changed while it was checked")

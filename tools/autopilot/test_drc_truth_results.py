@@ -29,7 +29,8 @@ def result(sha, real=0, before=None, markers=None, unjudged=0, **kw):
     dis = before - real
     d = dict(report_markers=(markers if markers is not None else before + 1), class_a=0, class_b=0, class_c=0, class_d=1, class_e=0, class_l=dis, real_candidates=real,
              load_box=dict(passes=[dict(markers=(markers if markers is not None else before + 1)), dict(markers=12)], real_before=before, dismissed=dis, undecided_kept_real=0, real_after=real,
-                           dismissed_markers=[]),
+                           basis=TM.DRC_TRUTH_LB_BASIS, controls=dict(ok=True, known=[dict(reported=True)], clean=dict(box=[1, 1, 2, 2], window_markers=0)),
+                           dismissed_markers=[dict(box=[1, 1, 2, 2], centred="absent", nm_to_seams=[5, 6]) for _ in range(dis)]),
              eol_m4_m7_confirmed=1, eol_m4_m7_unjudged=unjudged, by_rule={}, schema=TM.DRC_TRUTH_SCHEMA, odb_sha256=sha, tool_sha256=TOOL, geo_sha256="0" * 64)
     d["class_a"] = d["report_markers"] - d["class_d"] - d["class_l"] - real              # the class sum is honest unless a test breaks it through kw
     d.update(kw)
@@ -147,6 +148,12 @@ BAD = {
     "load_box does not add up": dict(lb=dict(dismissed=0)),
     "real_after differs": dict(lb=dict(real_after=1)),
     "undecided exceeds real": dict(lb=dict(undecided_kept_real=3)),
+    "far-pass basis (void)": dict(lb=dict(basis="far-pass")),
+    "no basis at all": dict(lb=dict(basis=None)),
+    "control not holding": dict(lb=dict(controls=dict(ok=False, known=[dict(reported=False)], clean=dict(window_markers=0)))),
+    "clean place not clean": dict(lb=dict(controls=dict(ok=True, known=[dict(reported=True)], clean=dict(window_markers=3)))),
+    "dismissal without a control": dict(lb=dict(controls=None)),
+    "dismissal without seam distances": dict(lb=dict(dismissed_markers=[dict(box=[1, 1, 2, 2], centred="absent")])),
     "eol counts missing": dict(drop=("eol_m4_m7_unjudged",)),
     "real_candidates is a bool": dict(doc=dict(real_candidates=False)),
 }
