@@ -4579,3 +4579,4 @@
   | epyc13 | 36 GB | 2 (140 GB, oldest 0.1 h) | 320 GB free | new folders ok |
   | epyc14 | 70 GB | 0 | 343 GB free | new folders ok |
   | intel3 | 43 GB | 0 | 190 GB free | new folders ok |
+- 2026-12-24 13:28 PST FLEET-FIX [FLEET-FIX -> COORD] 21:28Z epyc9 scratch2 free 211.9 GB (+6.5 GB/h since watch start); epyc8 scratch2 free 155 GB; epyc9 root 151 GB free; OVFSTOP-10 compress job: files/GB orig/GB zst = 82 56.0042 6.40693; last manifest line: DONE 2026-12-23T18:1
