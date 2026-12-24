@@ -115276,3 +115276,4 @@ intel3: ok
   4 LIST: lanes/evidence/COUNT-AUDIT/OPEN-ONE-THING-1223.tsv (hub 73eb35dd). The 69 open stage-1 HEAD/QC units, sorted by what they lack: 39 lack ONLY a clean DRC (signed yes, drc fail), 6 lack ONLY the signed record/timing (drc proven), 14 lack signed + drc unknown, 10 lack signed + drc fail. So the 'exactly one thing' units to push first = 45 (39 DRC + 6 signed). Caveat: 'one thing' here is the tally's two gates; a unit with a DRC fail can still hide several kinds of marks, the first_text column shows the stated cause.
   5 Route binding column for the 66 B units: not started (low priority).
   6 This workstation's root is at 0 free again; I work through /dev/shm. Not freed by me; the volume is the user's.
+- 2026-12-23 19:00 PST FLEET epyc8 disk 19:00 PST: 99% used, 110 GB free (posted on change only: bucket or >=15 GB step; last 129 GB): below 200 GB (advisory only: disk is not an admission limit, owner 12-13; nothing is stopped by this line)
