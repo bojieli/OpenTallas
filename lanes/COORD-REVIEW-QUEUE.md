@@ -116490,3 +116490,4 @@ intel3: ok
 - 2026-12-23 21:00 PST WAITER 05:00Z epyc13/l0/soB.log ended: SIGNOFF slw_su_l0__cl1e5219ea: NOT SIGNED [minimal profile, legacy NOT SIGNED, achieved period 833.0 ps] | TT setup 82.58 | FF hold -99.43 (sdc -60.14) | SS setup (info) None | pair skew TT/FF 457.1/394.9 (spread info 251.31/215.24) | DRC None ant None | sdc_lint FAIL face_guard NOT RUN | clock pin cap nominal-r708
   ot-run: RAN on epyc13 (unit oth-ubuntu-833574-1798086713): exit 1
 - 2026-12-23 21:00 PST FLEET-FIX DISKWATCH epyc9 /srv/opentallas-scratch2 free 56 GB (< 60). Biggest writers (10 s): $mb $x pid $pid $(tr 0   < /proc/$pid/cmdline 2>/dev/null | cut -c1-120);$mb $x pid $pid $(tr 0   < /proc/$pid/cmdline 2>/dev/null | cut -c1-120);$mb $x pid $pid $(tr 0   < /proc/$pid/cmdline 2>/dev/null | cut -c1-120);
+- 2026-12-23 21:01 PST DISK-WARN epyc9 /srv/opentallas-scratch2: only 60 GB free (warning steps 150/100/75 GB, alert floor 50 GB) (cron disk_rate.py; read-only)
