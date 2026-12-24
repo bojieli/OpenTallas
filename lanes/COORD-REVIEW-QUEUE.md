@@ -117474,3 +117474,14 @@ intel3: ok
 - 2026-12-23 23:00 PST DIED [SIGN-QC-SLE] ot-run oth-ubuntu-355671-1798091626 on civil-redfish: rc=1 after 4004 s, ended 07:00:27, log /srv/opentallas-scratch2/claude/SIGN-QC-SLE/pvt_st_b_38472fb8/run_plan/submit.out, cmd: --hosts epyc10 --dir /srv/opentallas-scratch2/claude/SIGN-QC-SLE/pvt_st_b_38472fb8/run_plan --mem 80 --threads 8 --max-wait 21600 -- env OT_ | class=NO-PATTERN cause=ot-run: io pressure full avg60: epyc10 0.6 %
 - 2026-12-23 23:00 PST DISK-WARN epyc9 /srv/opentallas-scratch2: only 58 GB free (warning steps 150/100/75 GB, alert floor 50 GB) (cron disk_rate.py; read-only)
 - 2026-12-23 23:00 PST SMELL [SMELL-WATCH -> PHY-BRIDGE; cc COORD] 1 kit-class(es): kit 5_1_grt [SILENT] epyc9: log silent 1.1 h (> 1 h); render render-skipped: DO_NOT_COUNT arm: /srv/opentallas-scratch2/claude/PHY-BRIDGE/kit/k11/phy_bridge__8_12/DO_NOT_COUNT. Early trigger (OWNER 04:1x): start the visual review and the structural root-cause fix now; the kits keep running and are NOT cancelled unless one also meets the unsignable-and-over-3-h rule. Evidence lanes/SMELL.tsv.
+- 2026-12-23 23:01 PST FLEET-FIX HOST TABLE 07:01Z (from ot-run --status; read before submitting: existing lane folders only on DRAINING hosts; no kits/binds/routes on intel2 until its scratch2 > 200 GB)
+  | host | admits memory | waiters | scratch2 | new folders |
+  |---|---|---|---|---|
+  | intel2 | 264 GB | 0 | 120 GB free | new folders ok |
+  | epyc7 | 52 GB | 0 | 263 GB free | new folders ok |
+  | epyc8 | 121 GB | 4 (262 GB, oldest 0.1 h) | 723 GB free | new folders ok |
+  | epyc9 | 213 GB | 6 (480 GB, oldest 0.1 h) | 53 GB free | new job folders REFUSED (DRAINING) |
+  | epyc10 | 71 GB | 3 (300 GB, oldest 1.1 h) | 414 GB free | new folders ok |
+  | epyc13 | ? | 0 | ? | new folders ok |
+  | epyc14 | 107 GB | 2 (178 GB, oldest 0.1 h) | 246 GB free | new folders ok |
+  | intel3 | 320 GB | 0 | 137 GB free | new job folders REFUSED (DRAINING) |
