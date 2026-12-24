@@ -302,3 +302,15 @@ def test_the_first_failing_step_of_the_furthest_walk_is_named():
     assert not ok and why.startswith("VIAM11_M12 (5000, 2160)")
     ok, why = C.walk(nets["VDD"], (0, 0, 10, 10))
     assert not ok and why.startswith("VIA78: no via")
+
+
+def test_a_pad_overlapping_the_other_rectangle_in_x_only_or_in_y_only_does_not_join_it():
+    """PR-REVIEW-4 #995: the pad must overlap with positive area in BOTH axes.  A holds the cut (and the pad overlaps it); B, which carries the rest of the
+    stack, is separate metal that the pad (x 4900..5100, y 2140..2180) overlaps in x only, or in y only"""
+    a = (4950, 2150, 5050, 2170)
+    nets, pins = one_layer_net([a, (5060, 2300, 5300, 2400)], nx=5200, ny=2350)          # x overlap 5060..5100, y gap 2180..2300
+    assert C.check(nets, pins) == pins
+    nets, pins = one_layer_net([a, (5200, 2140, 5400, 2180)], nx=5300, ny=2160)          # y overlap, x gap 5100..5200
+    assert C.check(nets, pins) == pins
+    nets, pins = one_layer_net([a, (5060, 2100, 5300, 2200)], nx=5200, ny=2150)          # overlap in both axes: connected
+    assert C.check(nets, pins) == []
