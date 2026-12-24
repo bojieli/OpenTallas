@@ -4580,3 +4580,9 @@
   | epyc14 | 70 GB | 0 | 343 GB free | new folders ok |
   | intel3 | 43 GB | 0 | 190 GB free | new folders ok |
 - 2026-12-24 13:28 PST FLEET-FIX [FLEET-FIX -> COORD] 21:28Z epyc9 scratch2 free 211.9 GB (+6.5 GB/h since watch start); epyc8 scratch2 free 155 GB; epyc9 root 151 GB free; OVFSTOP-10 compress job: files/GB orig/GB zst = 82 56.0042 6.40693; last manifest line: DONE 2026-12-23T18:1
+- 2026-12-24 13:28 PST FLEET-FIX -> COORD NEW FAILED KIT(S) 21:28Z (read-only watch; owner lane in column; no restart by me):
+  - 21:23Z epyc9 containers 2 containers exit=137 (names in ot-deaths.log) lane=? | last: otc-4100416-17722 exit=137 oth-ubuntu-4051250-1798146202
+  - 21:11Z epyc13 containers 1 containers exit=137 (names in ot-deaths.log) lane=? | last: otc-3103946-29916 exit=137 oth-ubuntu-2458893-1798143825
+  - 21:18Z intel3 marker FAIL_route KV-PV-REBUILD/pvkit_1224/kv3_pv_v3n/c5_v3n_pvwd/gen/kv3_pv_v3n lane=KV-PV-REBUILD | FAIL_route make exit 2: 3_5_place_dp.log: [ERROR DPL-0033] detailed placement checks failed during check place
+  - 21:23Z intel3 marker FAIL_route KV-PV-REBUILD/pvkit_1224/kv3_pv_v12/c5_v12_pvwd/gen/kv3_pv_v12 lane=KV-PV-REBUILD | FAIL_route make exit 2: 3_5_place_dp.log: [ERROR DPL-0033] detailed placement checks failed during check place
+  - 21:24Z intel3 containers 4 containers exit=137 (names in ot-deaths.log) lane=? | last: dpkit-dsdv_slice_c1x_C__t9-318684 exit=137 oth-ubuntu-300874-1798147053
