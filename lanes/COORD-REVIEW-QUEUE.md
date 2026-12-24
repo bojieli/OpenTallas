@@ -114344,3 +114344,14 @@ intel3: ok
 - 2026-12-23 17:00 PST SMELL [SMELL-WATCH -> DIE-HEAD-PIPE; cc COORD] 1 kit-class(es): pg pg [SILENT] epyc14: log silent 1.2 h (> 1 h); render no-odb-yet. Early trigger (OWNER 04:1x): start the visual review and the structural root-cause fix now; the kits keep running and are NOT cancelled unless one also meets the unsignable-and-over-3-h rule. Evidence lanes/SMELL.tsv.
 - 2026-12-23 17:01 PST FLEET-FIX [FLEET-FIX -> COORD] 01:01Z epyc9 scratch2 free 229.0 GB (+29.3 GB/h since watch start); epyc8 scratch2 free 194 GB; epyc9 root 165 GB free; OVFSTOP-10 compress job: files/GB orig/GB zst = 82 56.0042 6.40693; last manifest line: DONE 2026-12-23T18:1
 - OPS-LANE 17:01 PST trend: intel3 scratch2 150506 MB.
+- OPS-LANE 17:02 PST trend: epyc10 scratch2 560562 MB (floor 50 GB), epyc14 scratch2 545661 MB (floor 150 GB).
+- 2026-12-23 17:03 PST FLEET-FIX -> COORD NEW FAILED KIT(S) 01:03Z (read-only watch; owner lane in column; no restart by me):
+  - 00:52Z epyc9 marker NEXT_ITERATION.json S81-DSDV-LIVE/lepw_F/gen/dsdv_slice_lepw_mu_C__t1 lane=S81-DSDV-LIVE | }
+  - 00:52Z epyc9 marker FAIL_route S81-DSDV-LIVE/lepw_F/gen/dsdv_slice_lepw_mu_C__t1 lane=S81-DSDV-LIVE | FAIL_route make exit 21: run_route.log: Traceback (most recent call last):
+  - 00:52Z epyc13 runitem runitem-svc_lo_dsdv_svc_rs__t2-595317bf  lane=CLOSURE-SVC-LO | (no error line in journal)
+  - 00:52Z epyc13 marker FAIL_route CLOSURE-SVC-LO/lane1222/arm_M-IB2/kit/gen/svc_lo_dsdv_svc_rs__t2 lane=CLOSURE-SVC-LO | FAIL_route make exit 2: 3_3_place_gp.log: Error: global_place.tcl, 5 OT_CLAND no legal nonoverlapping row/site
+  - 00:55Z epyc13 marker FAIL_route M11-SVC-HI/m11arm/t1r/gen/svc_hi_dsdv_svc_rs__t1 lane=M11-SVC-HI | FAIL_route make exit 21: no make error line: tail make[1]: *** [Makefile:585: do-5_1_grt] Terminated|make: ***
+  - 00:55Z epyc13 marker NEXT_ITERATION.json M11-SVC-HI/m11arm/t1r/gen/svc_hi_dsdv_svc_rs__t1 lane=M11-SVC-HI | }
+  - 00:52Z epyc13 KW_FAIL CHAIN.log CLOSURE-SVC-LO/lane1222/arm_M-IB2 lane=CLOSURE-SVC-LO | 2026-12-24T00:52:41Z run-item rc=1: KW_FAIL place: de line(s), 8109951 byte(s) STAGE1-FAST {"kit": "/srv/opent
+  - 00:52Z epyc13 KW_FAIL runitem.log CLOSURE-SVC-LO/lane1222/arm_M-IB2 lane=CLOSURE-SVC-LO | KW_FAIL place: de line(s), 8109951 byte(s) STAGE1-FAST {"kit": "/srv/opentallas-scratch2/claude/CLOSURE-SVC-LO
+  - 00:46Z epyc14 runitem runitem-svc_hi_dsdv_svc_rs__t5-1c43d7c7  lane=M11-SVC-HI | (no error line in journal)
