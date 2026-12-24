@@ -62,6 +62,32 @@ class T(unittest.TestCase):
             self.assertTrue(any("cause: PARAM_REGEN" in str(e) for e in s.errors))        # one line names the cause
 
 
+HOOK_NODELAY = "def regen(ctx):\n    raise ValueError('coll_regen.py dvs_W5.u_core.u_sub.u_r4: bt_q return shift differs from the region shift by 0 (st_b BT_LAT 1, r0 BT_LAT 3, needs -2): st_b inputs need a delay and have none')\n"
+
+
+class NoDelay(unittest.TestCase):
+    """DIE-QC2 12-24: a derive with inputs that need a delay and have none stops the bind with the one cause line, without OT_BIND_PARAM_STRICT"""
+
+    def run_bind(self, hook, env=None):
+        os.environ.pop("OT_BIND_PARAM_STRICT", None)
+        with tempfile.TemporaryDirectory() as d:
+            s, cell = stub(d, {"u_x.u_ep": {"EX_ADD0": 8}})
+            (Path(d) / "hook.py").write_text(hook)
+            bind.Binder.regen_params(s)
+            return s, bind.Binder._param_hook_down(s)
+
+    def test_no_delay_cause_blocks_without_strict_env_and_skips_the_consequence_checks(self):
+        s, down = self.run_bind(HOOK_NODELAY)
+        errs = [str(e) for e in s.errors]
+        self.assertTrue(any(e.startswith("PARAM_HOOK_PENDING") and "need a delay and have none" in e for e in errs), errs)
+        self.assertTrue(down)
+
+    def test_stale_pair_image_stays_advisory_and_does_not_skip_the_checks(self):
+        s, down = self.run_bind(HOOK)
+        self.assertEqual(len(s.errors), 0)
+        self.assertFalse(down)
+
+
 if __name__ == "__main__":
     unittest.main()
 
