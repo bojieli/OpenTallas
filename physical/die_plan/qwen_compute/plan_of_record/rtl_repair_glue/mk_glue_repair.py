@@ -58,7 +58,8 @@ def _num(w):
 def _range(r):
     if not r: return ''
     m=re.fullmatch(r'\[(.*):(.*)\]',r.strip())
-    return '[%s:%s]'%(_num(m.group(1)),_num(m.group(2))) if m else r.replace(' ','')
+    if not m: sys.exit('mk_glue_repair: unparsable port range %r in the core header'%r)
+    return '[%s:%s]'%(_num(m.group(1)),_num(m.group(2)))
 def core_ports(txt):
     out=[];on=False
     for l in txt.splitlines():
