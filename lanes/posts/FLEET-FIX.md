@@ -2889,3 +2889,4 @@
   | epyc14 | 99 GB | 0 | 203 GB free | new folders ok |
   | intel3 | refused | - | - | intel3 REFUSED (scratch disk /srv/opentallas-scratch has 82 GB free < floor 100 GB  |
 - 2026-12-23 20:58 PST FLEET-FIX to COORD: epyc13 io PSI full is below 15% again (avg60 1%, avg10 0%). canary: {"t": 1798088282.0591896, "ok": true, "rc": 0, "secs": 1.5, "last_ok": 1798088282.0591896}
+- 2026-12-23 20:59 PST FLEET-FIX to COORD: epyc7 scratch2 free is 59 GB < 60 GB at 20:59:06.
