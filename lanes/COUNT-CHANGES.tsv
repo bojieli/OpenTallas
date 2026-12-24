@@ -2721,3 +2721,5 @@
 2026-12-24 10:01 run 1224101426-35bc6b32	QC	slw_fw_v1__clf51c11d8__cl592e3d37	stage1 yes signed yes	stage1 yes signed yes	counted database swapped: database eedf68201d98 -> 7896ec9040ce, record 4ce8d61ec21b -> 2f63773c6942 (count unchanged); SWAP VIA DIE-BOUND PIN
 2026-12-24 10:01 run 1224101426-35bc6b32	QC	slw_hc2__cla3497502__cldc737267	stage1 yes signed yes	stage1 yes signed yes	counted database swapped: database a4b1f498c4c6 -> 53c88b7c3c5b, record 1dda564c854b -> 9b59af921542 (count unchanged); SWAP VIA DIE-BOUND PIN
 2026-12-24 11:02 run 1224111517-794752e6	HEAD	hd_tile	stage1 yes signed no	stage1 yes signed yes	no routed export (status 'NOT-EXPORTED')
+2026-12-24 11:33 run 1224114624-e8bcf0d0	QC	qfd_tile_nl_a0c	stage1 yes signed no	stage1 yes signed yes	no sign-off record
+2026-12-24 11:33 run 1224114624-e8bcf0d0	QC	sle_fw_v1__cl9d029624	stage1 yes signed no	stage1 yes signed yes	new record / database 8fd6a4528ae9
