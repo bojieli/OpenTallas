@@ -31,3 +31,83 @@ def test_write_built_hashes_the_bytes(tmp_path):
     db = tmp_path / "x.odb"; db.write_bytes(b"abc" * 1000)
     rec = H.write_built(tmp_path / "o.json", [(T, db)])
     assert rec[T] == hashlib.sha256(b"abc" * 1000).hexdigest() and H.load_built(tmp_path / "o.json") == rec
+
+
+# ---- PR-REVIEW-4 (#1152 review): the 8 green mutants of the exemption's own comparisons ----
+import os, subprocess
+TABLE = {   # independent copy of the measured table (DIE-KV h21/halo/out): a typo in halo_check.EXEMPT must turn this red
+    "kv3_hgi_v1__cl141fc26e": "0f4e2d8f26d0a3215c8d70b42c02ba21058738e3a5451c5de4ccb93cfc3bc355",
+    "kv3_hgi_v1__cl42bc8b12": "d0e1a09935f7cd02424bb070dc23d0e19c0df913a0a0973d367ed7ef4ff68840",
+    "kv3_hgi_v8": "ffb770b4c9835a66c2dfda58f69c2655d157cd8769cdf5a4f2c5c780a527f97e",
+    "kv3_hub_Ei": "19bb0b151d7ffaced6a10ee20239e6a8ce2559b0ac6500ce457de97d85c68aac",
+}
+HERE = Path(__file__).resolve().parent
+
+
+def test_m1_listed_type_without_key_fails_not_raises(tmp_path):      # `v is not None` removed -> TypeError(float(None))
+    p = {"name": "qwen_kvsys", "partition_types": {T: {"clock": {}, "hard_cores": [{}]}}}
+    f = gate(tmp_path, p, {T: SHA})
+    assert f and f[0].startswith("FAIL KVHALO " + T)
+    assert H.exempt_ok(T, None, {T: SHA}, H.EXEMPT) is False
+
+
+def test_m2_tolerance_is_tight(tmp_path):                            # tolerance 1e-9 -> 1.0 would accept 2.5
+    for v in (2.5, 1.5, 2.0001, 1.999):
+        assert gate(tmp_path, P(T, v), {T: SHA}), v
+    assert gate(tmp_path, P(T, 2.0), {T: SHA}) == []
+
+
+def test_m3_unlisted_type_is_not_judged_against_first_entry(tmp_path):   # .get(tn) or next(iter(exempt.values()))
+    first = next(iter(H.EXEMPT.values()))
+    assert H.exempt_ok("kv3_unlisted", first["halo_um"], {"kv3_unlisted": first["db_sha256"]}, H.EXEMPT) is False
+    assert gate(tmp_path, P("kv3_unlisted", first["halo_um"]), {"kv3_unlisted": first["db_sha256"]})
+
+
+def test_m4_write_built_hashes_the_whole_file(tmp_path):             # only the first 16 MiB hashed
+    a, b = tmp_path / "a.odb", tmp_path / "b.odb"
+    head = b"x" * (1 << 24)
+    a.write_bytes(head + b"tail-A" * 10); b.write_bytes(head + b"tail-B" * 10)
+    rec = H.write_built(tmp_path / "o.json", [("ta", a), ("tb", b)])
+    assert rec["ta"] != rec["tb"]
+    assert rec["ta"] == hashlib.sha256(a.read_bytes()).hexdigest()
+
+
+def test_m5_table_matches_the_measured_values_and_each_entry_exempts():   # sha typo / halo_um 2.0 -> 3.0 in any entry
+    assert {k: v["db_sha256"] for k, v in H.EXEMPT.items()} == TABLE
+    assert all(v["halo_um"] == 2.0 for v in H.EXEMPT.values())
+    for tn, sha in TABLE.items():
+        assert H.exempt_ok(tn, 2.0, {tn: sha}, H.EXEMPT) is True
+        assert H.exempt_ok(tn, 2.0, {tn: sha[:-1] + ("0" if sha[-1] != "0" else "1")}, H.EXEMPT) is False
+
+
+def test_m5b_every_table_entry_passes_the_gate(tmp_path):
+    for tn, sha in TABLE.items():
+        assert gate(tmp_path, P(tn, 2.0), {tn: sha}) == [], tn
+
+
+def test_m6_non_dict_built_json_is_no_file(tmp_path):                # list returned un-coerced
+    for body in ("[1, 2]", '"abc"', "null", "3"):
+        b = tmp_path / "b.json"; b.write_text(body)
+        assert H.load_built(b) is None, body
+        assert gate(tmp_path, P(T, 2.0), None) and G.check_kvhalo(str(tmp_path / "plan.json"), built_path=str(b))
+
+
+def _cli(tmp_path, built, env_built=True):
+    p = tmp_path / "plan.json"; p.write_text(json.dumps(P(T, 2.0)))
+    env = {k: v for k, v in os.environ.items() if k != "OT_KVHALO_BUILT"}
+    if built is not None and env_built:
+        b = tmp_path / "b.json"; b.write_text(json.dumps(built)); env["OT_KVHALO_BUILT"] = str(b)
+    return subprocess.run([sys.executable, "-I", str(HERE / "halo_check.py"), str(p)], capture_output=True, text=True, env=env, cwd=str(tmp_path))
+
+
+def test_m7_cli_reads_env_ot_kvhalo_built(tmp_path):                 # main(): built=load_built(os.environ[...]) dropped
+    ok = _cli(tmp_path, {T: SHA}); assert ok.returncode == 0 and "HALO-CHECK PASS" in ok.stdout
+    no = _cli(tmp_path, {T: SHA}, env_built=False); assert no.returncode == 1 and "HALO-CHECK FAIL" in no.stdout
+    bad = _cli(tmp_path, {T: "0" * 64}); assert bad.returncode == 1
+
+
+def test_m8_cli_write_built_writes_the_sha(tmp_path):                # the --write-built CLI path the kit's PR wires
+    db = tmp_path / "x.odb"; db.write_bytes(b"db-bytes")
+    r = subprocess.run([sys.executable, "-I", str(HERE / "halo_check.py"), "--write-built", str(tmp_path / "o.json"), f"{T}={db}"],
+                       capture_output=True, text=True, cwd=str(tmp_path))
+    assert r.returncode == 0 and json.loads((tmp_path / "o.json").read_text()) == {T: hashlib.sha256(b"db-bytes").hexdigest()}
