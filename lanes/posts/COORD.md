@@ -10880,3 +10880,4 @@
 - 2026-12-24 01:30 PST FLEET epyc8 disk 01:30 PST: 95% used, 424 GB free (posted on change only: bucket or >=15 GB step; last 441 GB)
 - 2026-12-24 01:31 PST FLEET-FIX ALARM local machine / free 23 GB < 40 GB
 - 2026-12-24 01:32 PST FLEET watch: intel3 MemAvailable 9.7% (line 10%, level 1). Top 3 by memory: 66 GB /dpkit-svc_lo_dsdv_svc_rs__t7-3449887 paused=false oth-ubuntu-3449766-1798096796;57 GB /otc-2595682-22769 paused=false oth-ubuntu-2592977-1798094663;54 GB /prd-s2eco-sle_su_c_ecoC-2718031 paused=false oth-ubuntu-2717783-1798084492; No action by me.
+- 2026-12-24 01:34 PST FLEET-FIX URGENT TO COORD (direct): local machine / free 11 GB < 20 GB
