@@ -117273,3 +117273,4 @@ intel3: ok
   intel2 ? GB free, change n/a GB, top writer: no process >1 MB/min (container/overlay writes not per pid)
   intel3 ? GB free, change n/a GB, top writer: no process >1 MB/min (container/overlay writes not per pid)
 - 2026-12-23 22:36 PST DISK-CANARY ALERT (FLEET-FIX, epyc7 watch): epyc13 256 MB dsync median of three samples = 267.126081746 s (samples 243.968868290,274.976095557,267.126081746, io PSI avg10/avg60 29.75 29.73) at 06:23Z (limit 20 s): big starts wait on epyc13 until it is under 20 s; no job stopped.
+- 2026-12-23 22:36 PST DIED [SPREAD-TOOL] ot-run oth-ubuntu-3548201-1798094190 on renewed-glider: rc=3 after 26 s, ended 06:36:53, log /srv/opentallas-scratch2/claude/SPREAD-TOOL/gen_t1.out, cmd: --mem 20 --dir /srv/opentallas-scratch2/claude/SPREAD-TOOL --hosts epyc9 -- env OT_REPO_ROOT=/srv/opentallas-scratch2/claude/SPREAD-TOOL/rep | class=NO-PATTERN cause=SPREAD-TOOL: NO ROW WRITTEN: unresolved taps / stations / row errors above
