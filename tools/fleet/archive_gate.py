@@ -20,6 +20,7 @@ import argparse, gzip, json, os, pathlib, re, sys, time
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 from count_signoff import counts_signed, index_record_counts
 from signed_store import revoked_odb_shas, unblob
+import archive_pending
 
 STATE = pathlib.Path(os.environ.get('FLEET_VIZ_STATE', os.path.expanduser('~/.local/state/fleet-viz')))
 LISTING = pathlib.Path(os.environ.get('AGIDOCK_ARCHIVE_INDEX', STATE / 'agidock_archive_index.json'))
@@ -103,7 +104,7 @@ def variant_of(module, element):
 
 class Gate:
     def __init__(self, listing=None, store=None, now=None, coord=None):
-        self.error = None; self.ent = {}; self.rows = set(); self.store = set(); self.index = {}; self.by_die = {}; self.all_rows = {}
+        self.error = None; self.ent = {}; self.rows = set(); self.store = set(); self.index = {}; self.by_die = {}; self.all_rows = {}; self.pending_rows = []; self.now = now or time.time(); self.warns = []
         p = pathlib.Path(listing or LISTING)
         try: A = json.loads(p.read_text())
         except Exception as e: self.error = 'ARCHIVE GATE NOT APPLIED: no archive listing (%s: %s)' % (p, e); return
@@ -137,6 +138,7 @@ class Gate:
             for ln in lines: self.rows.update(c.strip() for c in ln.split('\t') if c.strip())
         self.ent = {key: value for key, value in self.ent.items() if value.get('path') not in blocked_paths}
         self.store = store_archived(store, revoked)
+        self.pending_rows = archive_pending.read_rows(pathlib.Path(coord or pathlib.Path.home() / 'coord') / 'lanes' / 'ARCHIVE-PENDING.tsv')
 
     def view_pack(self, die, names):
         """is the routed-layout view pack of the design in the archive (_view-packs/<die>.<t|c>.<name>.lvp or <name>/...)"""
@@ -148,7 +150,7 @@ class Gate:
         fs = [f for f, z in (vp.get('files') or {}).items() if z]
         return any(('.%s.lvp' % nm) in f or f.startswith(nm + '/') or f.split('/')[0] in ('%s.t.%s' % (die, nm), '%s.c.%s' % (die, nm)) for nm in names for f in fs)
 
-    def check(self, die, names, shas=None):
+    def check(self, die, names, shas=None, pairs=None):
         """-> (archived basis | None, why-not dict).  shas: the database sha256 set of the unit's COUNTED records (apply()); when given, only an INDEX row of the
         element whose sha256 is one of them can archive it: a row of another database (a candidate, a replacement) neither helps nor harms.  COUNT-AUDIT p161
         12-24: the last row per die + element used to win, so a candidate's row unsigned the counted unit (clf110fab2, cl8f84514c, cl8537f156, pv4242de79, nl_a0c)"""
@@ -165,6 +167,12 @@ class Gate:
                 if not r: continue
                 if row_complete(r): return 'INDEX.tsv ' + r['status'], None   # OWNER split 11-18: full DB on rtx-pro, metadata on AGIdock
                 miss = dict(missing=['db'] if 'NO-DB' in (r.get('status') or '') else ['db', 'metadata'], path=r.get('db') or None, index_status=r.get('status'))
+        if self.pending_rows and pairs:       # COORD 12-24: the host-held marker (lanes/ARCHIVE-PENDING.tsv); an INDEX row of the same database was tried above
+            basis, why, warn = archive_pending.accepted(self.pending_rows, die, list(names), pairs, (), self.now)   # an INDEX row of the same database was returned above: it takes precedence by order
+            if basis:
+                if warn: self.warns.append('ARCHIVE-PENDING marker of %s/%s %s' % (die, names[0], warn))
+                return basis, None
+            if why != 'no marker': miss = dict(miss, archive_pending=why)
         for nm in names:
             for d in EXPORT_DIES.get(die, (die,)):
                 e = self.ent.get((d, nm))
@@ -212,12 +220,23 @@ def unit_shas(refs, by_ref):
     return {by_ref[x.split()[0]] for x in refs or () if isinstance(x, str) and x.split() and x.split()[0] in by_ref}
 
 
+def counted_pairs(cache):
+    """{'<scan host>:<signoff.json path>': (record id, odb sha256)} of the cache's signed records: the record id is the sha256 of its signoff.json (signed_store)"""
+    return {'%s:%s' % (r.get('scan_host') or '', r['path']): (r['store_id'], r['odb_sha']) for r in cache.get('signed_records') or ()
+            if isinstance(r, dict) and r.get('path') and HEX64.fullmatch(str(r.get('store_id') or '')) and HEX64.fullmatch(str(r.get('odb_sha') or ''))}
+
+
+def unit_pairs(refs, by_ref_pairs):
+    """{(record id, odb sha)} of the records a unit's refs name"""
+    return {by_ref_pairs[x.split()[0]] for x in refs or () if isinstance(x, str) and x.split() and x.split()[0] in by_ref_pairs}
+
+
 def apply(cache, gate=None):
     """moves what is not archived out of the signed sets, in place; returns the cache"""
     g = gate or Gate()
     if g.error:
         cache.setdefault('errors', []).append(g.error); cache['archive_gate'] = dict(applied=False, error=g.error); return cache
-    tot = {}; by_ref = counted_shas(cache)
+    tot = {}; by_ref = counted_shas(cache); pairs = counted_pairs(cache)
     for ent in (cache.get('plans') or {}).values():
         die = ent.get('die'); D = ent.get('designs') or {}; why = {}; basis = {}
         # FLOW-FLEET-R1 11-22: AUTO-EXPORT names a type's archive unit by its plan key (die hint) OR by its top module (die inferred from a lane / wave
@@ -231,7 +250,7 @@ def apply(cache, gate=None):
             if not isinstance(s, dict): continue
             pend = {}
             for k in list(s):
-                ok, miss = g.check(die, names_of[sk](k), unit_shas(s[k], by_ref))
+                ok, miss = g.check(die, names_of[sk](k), unit_shas(s[k], by_ref), unit_pairs(s[k], pairs))
                 if ok:
                     basis[k] = ok
                     if sk != 'signed_designs' and not g.view_pack(die, names_of[sk](k)): novp.append(k)
@@ -240,7 +259,7 @@ def apply(cache, gate=None):
         cnt['no_view_pack'] = len(novp)
         ent['archive_gate'] = dict(counts=cnt, why=why, basis=basis, no_view_pack=sorted(novp))
         tot[die] = cnt
-    cache['archive_gate'] = dict(applied=True, listed=g.listed, entries=len(g.ent), index_tsv=bool(g.rows or g.index), index_rows=len(g.index), store_records=len(g.store), dies=tot,
+    cache['archive_gate'] = dict(applied=True, listed=g.listed, entries=len(g.ent), index_tsv=bool(g.rows or g.index), index_rows=len(g.index), store_records=len(g.store), dies=tot, archive_pending_warnings=g.warns,
                                  rule='signed = credited AND database + signoff.json non-empty in the AGIdock archive; a missing view pack is listed, not a count drop (or INDEX.tsv row, or signed-store record in an AGIdock archive); else pending archive, not counted')
     return cache
 
