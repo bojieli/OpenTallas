@@ -41,3 +41,4 @@
 - 2026-11-17 19:33 PST RESULT-WATCH [RESULT-WATCH-1 -> S81-CORES-2] s81-cores-2/bksel_nsesc/bksel_vC9nsesc on epyc8: process gone (no signoff.json/result.json) [no kit dir]
 - 2026-11-30 08:30 PST RESULT-WATCH [RESULT-WATCH-1 -> S81-DSDVDENS, S81-INT-R3] S81-DSDVDENS-STRUCTURAL-1130/gate-t5-9cd on epyc8: log done: ROW-GATE READY lane=S81-DSDVDENS die=s81 plan=3fd445648506 seconds=4981.3 why=- -> /srv/opentallas-scratch2/claude/S81-DSDVDENS-STRUCTURAL-1130/gate-t5-9cd/ROW-READY.json
   [redirect] S81-DSDVDENS -> S81-INT-R3 (dead lane per LIVE-LANES.tsv; die integrator)
+- 2026-12-23 19:00 PST RESULT-WATCH [RESULT-WATCH-1 -> TL-S81PHY] kw43-wave-1109n/runs/s81/kit-wave/s81/7073a6b4a59/items/phy__t1/attempt_8 on epyc8: process gone (no signoff.json/result.json) [no kit dir]
