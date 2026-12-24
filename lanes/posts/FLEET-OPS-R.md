@@ -8497,3 +8497,4 @@ ot_input_holder only holds paths matching /srv/opentallas-scratch*/claude/<lane>
 - 2026-12-23 20:50 PST ALERT [FLEET-OPS-R -> COORD] intel2 root 11278 MB free (< 15 GB); skyhum-work 223 GB (owner job, untouched). cron root_watch.sh
 - 2026-12-23 20:50 PST DISK-WARN epyc7 /srv/opentallas-scratch2: only 83 GB free (warning steps 150/100/75 GB, alert floor 50 GB) (cron disk_rate.py; read-only)
 - 2026-12-23 20:50 PST DISK-WARN epyc9 /srv/opentallas-scratch2: only 99 GB free (warning steps 150/100/75 GB, alert floor 50 GB) (cron disk_rate.py; read-only)
+- 2026-12-23 20:51 PST DISK-WARN intel3 /srv/opentallas-scratch2: only 89 GB free (warning steps 150/100/75 GB, alert floor 50 GB) (cron disk_rate.py; read-only)
