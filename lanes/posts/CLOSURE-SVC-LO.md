@@ -1326,3 +1326,5 @@
   < M-T7b chain=4 stage=place 2026-12 grt=16 fails=0
   ---
   > M-T7b chain=4 stage=place 2026-12 grt=17 fails=0
+- 2026-12-23 23:22 PST WAITER w8 EVENT 07:22:50Z
+  DEATH M-T7b: M-T7b chain=4 stage=place 2026-12 grt=17 fails=0 procs=0 cpu=0 files20=2
