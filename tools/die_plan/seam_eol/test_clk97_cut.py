@@ -2,6 +2,8 @@
 drt (3 grid origins): exact cut -> 0 markers; cut with obstruction corner moved strictly inside the left end edge's keep-out box
 -> Lef58EolKeepOut red; cut without the patch -> Corner Spacing (not an EOL row, not judged here)."""
 import json, os
+import pytest
+pytest.importorskip("shapely")
 import eolvec
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -29,3 +31,9 @@ def test_boundary_is_legal():
     # corner exactly on the box lateral boundary (side 13 above the edge bottom y=178380 -> y=178367): legal
     sh = [((s[0], s[1]) + (156439, 178349, 156575, 178367)) if tuple(s[2:]) == OBS else s for s in SH]
     assert hits(sh) == []
+
+
+def test_corner_one_nm_inside_is_red():
+    # y=178368 is 1 nm inside the side-13 box (ymin 178367): red; a side of 12 would make it boundary-legal, so this pins the 13
+    sh = [((s[0], s[1]) + (156439, 178350, 156575, 178368)) if tuple(s[2:]) == OBS else s for s in SH]
+    assert hits(sh)

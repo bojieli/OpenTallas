@@ -1,3 +1,5 @@
+import pytest
+pytest.importorskip("shapely")
 import eolvec
 def run(L, a, b, marker=(0, 0, 0, 24)):
     sh = [("a", "wire") + tuple(a), ("b", "wire") + tuple(b)]
