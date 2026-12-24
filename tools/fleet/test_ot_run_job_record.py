@@ -302,3 +302,26 @@ def test_a_failed_replace_returns_none_and_leaves_no_temp_file(tmp_path):
     (tmp_path / M.JOB_FILE).mkdir()                 # os.replace of a file onto a directory fails
     assert M.job_record(str(tmp_path), "h", "u", "t", ["x"]) is None
     assert os.listdir(tmp_path) == [M.JOB_FILE]
+
+
+def _argv_of_joined_length(n):
+    """a command whose redacted argv (program + flags, all kept as they are) joins to exactly n characters"""
+    words = ["make", "-" + "a" * 90, "-" + "b" * 90, "-" + "c" * 90]       # 4 + 91 * 3 + 3 spaces = 280
+    base = " ".join(words)
+    assert len(base) == 280
+    return words + ["-" + "d" * (n - 280 - 2)]                                 # one more space + the flag
+
+
+def test_redacted_argv_is_cut_at_300_characters_exactly(tmp_path):
+    """RULE (redact_argv): the joined redacted argv keeps its first 300 characters; at most 300 characters are written, nothing shorter is padded or cut"""
+    for n in (299, 300, 301, 302):
+        words = _argv_of_joined_length(n)
+        full = " ".join(words)
+        assert len(full) == n
+        got = M.redact_argv(words)
+        assert got == full[:300] and len(got) == min(n, 300), n
+    # the stored record follows the same rule
+    rec = M.job_record(str(tmp_path), "h", "u", "t", _argv_of_joined_length(301))
+    assert len(rec["argv"]) == 300 and json.loads((tmp_path / M.JOB_FILE).read_text())["argv"] == rec["argv"]
+    rec = M.job_record(str(tmp_path), "h", "u", "t", _argv_of_joined_length(300))
+    assert len(rec["argv"]) == 300 and rec["argv"] == " ".join(_argv_of_joined_length(300))
