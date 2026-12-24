@@ -4521,3 +4521,12 @@
 - 2026-12-24 12:30 PST FLEET-FIX [FLEET-FIX -> COORD] epyc10 watch 20:30Z: MemAvailable 258 GB; containers HEAD merged DRC 0.0 GB (declared 120), pvec137455 0.0 GB (declared 64, class peak 195). No new job over 32 GB on epyc10 (COORD).
 - 2026-12-24 12:40 PST FLEET-FIX [FLEET-FIX -> COORD] WAITER TABLE 20:39Z [intel2 back above 100 GB: new folders allowed, heavy routes still do not belong there (COORD); hosts under 50 GB scratch2 do not admit], waiting >15 min only, unfinished HEAD/QC first by age (epyc13 excluded as a target; epyc9 keeps 100 GB for HEAD; epyc7, epyc10, epyc14, intel2 open to all lanes (COORD 12-23); epyc10: no new job over 32 GB):
   15 min | SIGN-QC-QFD-OWN | ..ST/cbn_q00__cl622f65d2_arch_routed2_DO_NOT_COUNT | asked epyc9 | declared 38 -> keep (?) | client-blocked submitted | admits now: epyc8,intel3
+- 2026-12-24 12:44 PST FLEET-FIX -> COORD NEW FAILED KIT(S) 20:44Z (read-only watch; owner lane in column; no restart by me):
+  - 20:39Z epyc7 containers 1 containers exit=137 (names in ot-deaths.log) lane=? | last: otc-547107-6263 exit=137 oth-ubuntu-496821-1798144610
+  - 20:17Z epyc8 KW_FAIL runitem_sle7.log QC-IDLE-5/coll_core_ring3 lane=QC-IDLE-5 | KW_FAIL gen: KIT_RTL_CLOSURE {} KW_REGION_GUIDE none KIT_RTL_CLOSURE {} KW_REGION_GUIDE none gen phys: NOTE ty
+  - 20:19Z epyc8 KW_FAIL runitem_cc9.log QC-IDLE-5/coll_core_ring3 lane=QC-IDLE-5 | KW_FAIL gen: KIT_RTL_CLOSURE {} KW_REGION_GUIDE none KIT_RTL_CLOSURE {} KW_REGION_GUIDE none gen phys: NOTE ty
+  - 20:36Z epyc9 containers 2 containers exit=137 (names in ot-deaths.log) lane=? | last: prd-s2eco-dp_col_h9_r1__t1__cl49d7a23e__pv0a45e191-1001101 exit=137 oth-ubuntu-999089-1798137850
+  - 20:26Z epyc10 containers 1 containers exit=137 (names in ot-deaths.log) lane=? | last: otc-3918287-28542 exit=137 oth-ubuntu-1398818-1798138874
+  - 20:29Z epyc13 containers 2 containers exit=137 (names in ot-deaths.log) lane=? | last: otc-1540520-31672 exit=137 oth-ubuntu-1537670-1798141798
+  - 20:40Z epyc14 marker FAIL_route M11-SVC-HI/m11arm/t5ak/gen/svc_hi_dsdv_svc_rs__t5_att lane=M11-SVC-HI | FAIL_route make exit 137: no make error line: tail Took 160 seconds: write_abstract_lef -bloat_occupied_layers
+  - 20:27Z epyc14 containers 2 containers exit=137 (names in ot-deaths.log) lane=? | last: otc-1765096-23303 exit=137 oth-ubuntu-1764270-1798143713
