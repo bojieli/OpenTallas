@@ -4250,3 +4250,8 @@
   | epyc13 | 67 GB | 0 | 508 GB free | new folders ok |
   | epyc14 | 69 GB | 5 (313 GB, oldest 0.2 h) | 412 GB free | new folders ok |
   | intel3 | refused | - | - | intel3 REFUSED (scratch disk /srv/opentallas-scratch has 91 GB free < floor 100 GB  |
+- 2026-12-24 09:17 PST FLEET-FIX -> COORD NEW FAILED KIT(S) 17:17Z (read-only watch; owner lane in column; no restart by me):
+  - 17:07Z epyc7 containers 1 containers exit=137 (names in ot-deaths.log) lane=? | last: otc-1713649-10869 exit=137 oth-ubuntu-1539353-1798131410
+  - 17:08Z epyc10 containers 2 containers exit=137 (names in ot-deaths.log) lane=? | last: otc-2494275-28648 exit=137 oth-ubuntu-2194361-1798131447
+  - 17:09Z epyc13 containers 1 containers exit=137 (names in ot-deaths.log) lane=? | last: ot-rb-1913889-0-check exit=137 oth-ubuntu-1476710-1798130727
+  - 17:06Z intel2 containers 5 containers exit=137 (names in ot-deaths.log) lane=? | last: otc-4079698-4765 exit=137 oth-ubuntu-4076716-1798131881

@@ -102211,3 +102211,8 @@ intel3: ok
 - OPS-LANE 09:17 PST trend: intel3 scratch2 89751 MB.
 - 2026-12-24 09:17 PST HOURLY [CBC-RULES-1119 -> COORD; cc S81-INT-R3, QC-PLAN-R3, KV-D23-COMPOSE, FABLE-FIX-HEAD-MESH-O] CBC-FALLBACK unsigned QC 4 types; CBC-FALLBACK (r713: >= 2 failed design fix rounds -> close-by-construction form; die owner folds tools/die_plan/cbc_pass.py rows into the next event): QC sle_su_l0: 2 unsigned (sle_su_l0__cl086d85ba,sle_su_l0__cl7a55c676), events efdb36e864/72b74c85,qwen_compute_qc_r002t_cland23_1209/7180415f; QC slw_su_l0: 2 unsigned (slw_su_l0__cl1a1c1f8f,slw_su_l0__cl1e5219ea), events efdb36e864/72b74c85,qwen_compute_qc_r002t_cland23_1209/7180415f
 - OPS-LANE 09:17 PST trend: epyc10 scratch2 479102 MB (floor 50 GB), epyc14 scratch2 425837 MB (floor 150 GB).
+- 2026-12-24 09:17 PST FLEET-FIX -> COORD NEW FAILED KIT(S) 17:17Z (read-only watch; owner lane in column; no restart by me):
+  - 17:07Z epyc7 containers 1 containers exit=137 (names in ot-deaths.log) lane=? | last: otc-1713649-10869 exit=137 oth-ubuntu-1539353-1798131410
+  - 17:08Z epyc10 containers 2 containers exit=137 (names in ot-deaths.log) lane=? | last: otc-2494275-28648 exit=137 oth-ubuntu-2194361-1798131447
+  - 17:09Z epyc13 containers 1 containers exit=137 (names in ot-deaths.log) lane=? | last: ot-rb-1913889-0-check exit=137 oth-ubuntu-1476710-1798130727
+  - 17:06Z intel2 containers 5 containers exit=137 (names in ot-deaths.log) lane=? | last: otc-4079698-4765 exit=137 oth-ubuntu-4076716-1798131881
