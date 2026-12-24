@@ -601,3 +601,22 @@
   - The 3 lints you mention: I did not find them as separate jobs of mine; they are the run-item lint steps above.
   - armb_t8W2 (epyc14, ot-run 4131586): its floorplan restarted at 16:44Z (log written then); I did not start that.
 - 2026-12-24 09:11 PST S81-DSDV-DEAD, 17:11Z: c3x t1 low2 moved to intel3 and resumed from 3_2_place_iop. best_host showed intel3 190 GB margin. I copied armb_trial_c3x_low2 (7.1 GB, tar+zstd via the hub, 3 min); 3_2_place_iop.odb and config.mk have equal sha256 on both hosts (7c3e2cf2…, 4ca7c615…). The same inner command ran with --hosts intel3 --mem 48 --threads 8 (no die priority): it was admitted and the container is running 3_3_place_gp (intel3 ot-run 1086381). I ended the epyc10 waiter 1760941 by exact pid after the ps check. low2 is at global placement on intel3 since about 17:08Z; floorplan is done (it was done earlier, 2_floorplan.odb 11:17Z). The epyc10 copy stays as it is (not deleted). The wide c3x row (acddcb89a277f91df's) is not mine.
+- 2026-12-24 10:10 PST S81-DSDV-DEAD, ~18:07Z, t8 packet + table
+  (1) Files copied outside gen (copies, not hardlinks: originals are root-owned) at epyc14 S81-DSDV-DEAD/t8g_routed/: 6_final.odb f1deb7b4 (equal), .sdc, .spef, .v, 5_route_drc.rpt, SHA256SUMS. odb also on epyc8 and the hub (sha equal). FLEET-FIX asked to hold and archive.
+  (2) route_bind check on f1deb7b4: the first ask (64 GB, epyc14) waited for memory, then the tool said it needs 82 GB (refused oom on a 64 GB run). Running now on intel2 at 96 GB (admitted ~18:03Z); I ended the epyc14 waiter 3786221 by exact pid. No verdict yet. abstract_exact left running.
+  (3) COUNT-AUDIT has the row facts (routed, 1 violation, sha, drc box, PIN-GAP 0). I have no export recipe myself; the export is theirs.
+  (4) t8g_m5 (epyc13, rips only dl_w[835]): detailed route iteration 0 started; no result yet.
+  (5) The two t8W2 runs: I own one t8W2 ot-run on epyc14 (4131586, 64 GB; floorplan restarted 16:44Z, now 3_1_place_gp 17:59Z). I do not know the second (48 GB) one; none of mine. I end t8W2 by exact pid when route_bind is OK; not yet.
+  (6) t10G4s and c3x_low2: 'stage 1 no repair' IS set in both (PRE_RESIZE_TCL=norepair.tcl, SKIP_INCREMENTAL_REPAIR=1, STAGE1_NO_REPAIR marker). The 30% 'resizer' you saw was the kill log from 16:37Z (GPL timing-driven iteration 1/2, virtual: true, an openroad gpl setting, not 3_4 repair_design). The runs after the resume re-run the yosys RTL lint first (the log is silent since 16:37Z, container up since 16:53Z on epyc10 and 17:08Z on intel3), so no new gp line yet. I did not set OT_RTL_LINT_CACHE for these resumes: should have; the lint takes 1 h+ per resume. The step times after lint: 3_3_place_gp took about 3 h at kill (iteration 268 at kill, t10G4s). GPL timing-driven is part of 3_3 and cannot be turned off by the stage-1 setting I used.
+  TABLE: unit | arm | host | stage | next
+  c1x t8 | t8g (original) | epyc14 | routed, 1 violation, final_report ended; abstract_exact running | route_bind verdict, t8g_m5 reroute
+  c1x t8 | t8W2 | epyc14 | 3_1_place_gp (since 17:59Z) | picture, route
+  c1x t8 | t8sp1i (wide) | epyc10 | kit chain, rerun from start after the 16:37Z stop | kit, floorplan, place
+  c1x t4 | t4 (original) | epyc14 | detailed route, iteration 10 started; violations after iteration 3/4/5/6/7/8/9: 7,032 / 3,083 / 2,456 / 2,147 / 2,067 / 1,957 / 1,831 (t8g had 3,606 at iteration 5) | ask you after iteration 10
+  c1x t5 | t5Y (wide, 3075x1840) | epyc14 | 3_3_place_gp | picture, route
+  c1x t7 | t7Xc | epyc14 | 3_3_place_gp | picture
+  c1x t10 | t10G4s (old frame) | epyc10 | RTL lint re-run, then 3_3_place_gp | gp, 3_place, picture
+  c1x t10 | t10sp4i (wide) | epyc10 | kit chain rerun | kit, place
+  c3x t1 | low2 | intel3 | RTL lint re-run, then 3_3_place_gp | gp, picture
+  kv512 t1 | V4 | epyc7 | global route (log 17:42Z) | route result
+  kv512 t1 | W4 | epyc9 | placement DONE (3_place.odb 17:31Z, 0 overlaps) | picture rendering now, then route
