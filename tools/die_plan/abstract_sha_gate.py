@@ -21,12 +21,24 @@ HDR_RE = re.compile(r"unit (?P<unit>\S+) db_sha256 (?P<sha>[0-9a-f]{64})")
 
 
 def read_tally(path, die):
-    """{unit: odb_sha256} of the die's rows (STAGE1-TALLY.tsv: col1 die, col2 unit, col9 odb_sha256)."""
+    """{unit: odb_sha256} of the die's rows. Columns are found by NAME in the header line (the line that starts with
+    'die<TAB>unit', line 2 of STAGE1-TALLY.tsv): `die`, `unit`, `odb_sha256`.  A tally without those columns is an error,
+    never a silent read of the wrong column."""
+    cols = None
     out = {}
     for line in Path(path).read_text().splitlines():
         g = line.split("\t")
-        if len(g) >= 9 and g[0] == die and g[1] and re.fullmatch(r"[0-9a-f]{64}", g[8]):
-            out[g[1]] = g[8]
+        if cols is None:
+            if g[:2] == ["die", "unit"]:
+                try:
+                    cols = (g.index("die"), g.index("unit"), g.index("odb_sha256"))
+                except ValueError:
+                    raise SystemExit(f"abstract gate: tally {path} has no odb_sha256 column in its header")
+            continue
+        if len(g) > max(cols) and g[cols[0]] == die and g[cols[1]] and re.fullmatch(r"[0-9a-f]{64}", g[cols[2]]):
+            out[g[cols[1]]] = g[cols[2]]
+    if cols is None:
+        raise SystemExit(f"abstract gate: tally {path} has no header line starting 'die<TAB>unit'")
     return out
 
 
