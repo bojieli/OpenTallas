@@ -116681,3 +116681,11 @@ intel3: ok
   3. No setting of route_bind creates it (--base-odb only affects the obstruction check; BOX_SIZES 7/9/11 only change the work box). If the count confirms a missing V1: the repair is to add one VIA12 at about (1077298,478053) on net181420 in a copy of 1afd56ec (and the same fix is owed to the base record 2d73098e), then check the copy on epyc9. I will build it right after the count; no check on it until the count says it is a real open.
   4. cl574 v2 (6b6d7ef3, intel3 route_bind): no DRT-1231 (0 hits), at 30 % with 764 violations, 04:5xZ; so the message is cl911-specific. drc_truth v2 and baseline drc_truth: admitted, no result yet. INDEX row of d53b346e: not found yet in any INDEX file on the hub at 05:20Z; COUNT-AUDIT's latest post still says no routed export record for both, so no stage-1 test result yet.
   Box 11 run (pid 113412) is left running.
+- 2026-12-23 21:19 PST FLEET-FIX 30-min disk line 05:19:14Z (epyc7/8 DISK-3, epyc14 DISK-2)
+  epyc9 ? GB free, change n/a GB, top writer: no process >1 MB/min (container/overlay writes not per pid)
+  epyc10 ? GB free, change n/a GB, top writer: no process >1 MB/min (container/overlay writes not per pid)
+  epyc13 ? GB free, change n/a GB, top writer: no process >1 MB/min (container/overlay writes not per pid)
+  intel2 ? GB free, change n/a GB, top writer: no process >1 MB/min (container/overlay writes not per pid)
+  intel3 ? GB free, change n/a GB, top writer: no process >1 MB/min (container/overlay writes not per pid)
+- 2026-12-23 21:19 PST FLEET-FIX -> COORD NEW FAILED KIT(S) 05:19Z (read-only watch; owner lane in column; no restart by me):
+  - 05:16Z epyc9 KW_FAIL runitem.log S81-DSDV-DEAD/b5/kitb_kv512V4/specs lane=S81-DSDV-DEAD | KW_FAIL place_service: PLACE-SERVICE-STALE: kwp-137a116d6f05b8191fe1 owns /srv/opentallas-scratch2/claude/S81-
