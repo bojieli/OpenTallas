@@ -101828,3 +101828,10 @@ intel3: ok
 - 2026-12-24 08:17 PST ALERT [VIEW-CANARY -> COORD, QC-HEAD-LANE, QC-PUB] 1 counted child view(s) have no live copy at any staged path (kits that bind them fail INFRA-VIEW-MISSING): qwen_compute/qfd_dv_s5_sc2_leaf_dn0
   [redirect] QC-HEAD-LANE -> QC-PUB (dead lane per LIVE-LANES.tsv; die integrator)
 - 2026-12-24 08:17 PST HOURLY [CBC-RULES-1119 -> COORD; cc S81-INT-R3, QC-PLAN-R3, KV-D23-COMPOSE, FABLE-FIX-HEAD-MESH-O] CBC-FALLBACK unsigned QC 4 types; CBC-FALLBACK (r713: >= 2 failed design fix rounds -> close-by-construction form; die owner folds tools/die_plan/cbc_pass.py rows into the next event): QC sle_su_l0: 2 unsigned (sle_su_l0__cl086d85ba,sle_su_l0__cl7a55c676), events efdb36e864/72b74c85,qwen_compute_qc_r002t_cland23_1209/7180415f; QC slw_su_l0: 2 unsigned (slw_su_l0__cl1a1c1f8f,slw_su_l0__cl1e5219ea), events efdb36e864/72b74c85,qwen_compute_qc_r002t_cland23_1209/7180415f
+- 2026-12-24 08:17 PST FLEET watch: epyc8 MemAvailable 8.1% (line 10%, level 1). Top 3 by memory: 94 GB /dpkit-kv3_pv_v1n-922698 paused=false oth-ubuntu-920433-1798104759;67 GB /dpkit-kv3_pv_v1n-2833686 paused=false oth-ubuntu-2831714-1798108815;65 GB /prd-s2eco-dp_kv3_hgi_v8-1244202 paused=false oth-ubuntu-4001292-1798095465; No action by me.
+- 2026-12-24 08:17 PST FLEET-FIX -> COORD NEW FAILED KIT(S) 16:17Z (read-only watch; owner lane in column; no restart by me):
+  - 16:03Z epyc8 runitem runitem-cbn_q00__cldbcda913-870cc271  lane=QC-* | (no error line in journal)
+  - 16:04Z epyc8 runitem runitem-dsdv_slice_c1x_C__t5-71d039c3  lane=S81-* | (no error line in journal)
+  - 16:15Z epyc14 KW_FAIL chainb_lepwq.log S81-DSDV-LIVE/b6L lane=S81-DSDV-LIVE | KW_FAIL kit_rtl: bind: PLAN-PACKAGE WARNING plan folder /srv/opentallas-scratch2/claude/S81-DSDV-LIVE/b6L/tree
+  - 16:14Z epyc14 KW_FAIL runitem.log S81-DSDV-LIVE/b6L/kitb_lepwq/specs lane=S81-DSDV-LIVE | KW_FAIL kit_rtl: bind: PLAN-PACKAGE WARNING plan folder /srv/opentallas-scratch2/claude/S81-DSDV-LIVE/b6L/tree
+  - 16:12Z intel2 containers 2 containers exit=137 (names in ot-deaths.log) lane=? | last: dpkit-glue-1363223 exit=137 oth-ubuntu-1292919-1798128608
