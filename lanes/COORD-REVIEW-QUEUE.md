@@ -118613,3 +118613,4 @@ epyc10: ok
 epyc13: ok
 epyc14: kvpv-v1n-place-epyc14.service
 intel3: ok
+- OPS-LANE 01:25 PST trend: epyc10 scratch2 292130 MB (floor 50 GB), epyc14 scratch2 531186 MB (floor 150 GB).
