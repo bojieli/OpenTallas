@@ -115526,3 +115526,4 @@ epyc13: ok
 epyc14: ok
 intel3: ok
 - 2026-12-23 19:25 PST FLEET-FIX [FLEET-FIX -> COORD] 03:25Z epyc9 scratch2 free 259.7 GB (+24.9 GB/h since watch start); epyc8 scratch2 free 109 GB; epyc9 root 167 GB free; OVFSTOP-10 compress job: files/GB orig/GB zst = 82 56.0042 6.40693; last manifest line: DONE 2026-12-23T18:1
+- 2026-12-23 19:25 PST DIED [private] ot-run oth-ubuntu-186297-1798082235 on tolerant-swine: rc=3 after 1123 s, ended 19:25:40, log /srv/opentallas-scratch2/claude/private/QC-REBUILD-3/rb8a_e14/check.log, cmd: --hosts epyc14 --dir /srv/opentallas-scratch2/claude/private/QC-REBUILD-3/rb8a_e14 --mem 40 --threads 8 -- env OT_AUTO_EXPORT=0 TMPDIR=/srv/ | class=DESIGN-FAIL cause=ot-run: BLOCKED 10 min: --disk 20 GB (default); no refusal on the ot-run side: the host queue (ot-heavy memory
