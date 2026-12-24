@@ -116074,3 +116074,4 @@ intel3: ok
   - epyc7 pid 541288 441 h lane CODEX-AC (last post 403 h ago): bash -s
 - 2026-12-23 20:17 PST FLEET-FIX [FLEET-FIX -> COORD] ALERT 04:17Z epyc8 scratch2 free 48 GB < 50 GB (QC kit 10 about to start)
 - 2026-12-23 20:17 PST RENDER [SMELL-WATCH -> KV-PV-REBUILD; cc COORD] 1 checkpoint render(s) started: kv3_pv_v1n PLACE-GP on epyc9: epyc9:/srv/opentallas-scratch2/claude/KV-PV-REBUILD/c5_v1n_armB9_1223/gen/kv3_pv_v1n/vis_review/place-gp-1223-2015PST (floorplan.png, density.png, SMELL.txt with the GRT per-layer overflow, written when the job ends; render.log there). Launch your own Fable/Opus review (OWNER 04:5x: self-launched, no central queue; lanes/VIS-QUEUE.tsv is a log). Not in the existing tool: congestion heatmap; the post-place kit (post_place_review.py) adds RUDY, flight lines, macro/PG overlay.
+- OPS-LANE 20:17 PST trend: intel3 scratch2 106245 MB.
