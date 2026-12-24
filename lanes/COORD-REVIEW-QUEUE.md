@@ -114490,3 +114490,5 @@ intel3: ok
 - OPS-LANE 17:43 PST trend: epyc10 scratch2 637311 MB (floor 50 GB), epyc14 scratch2 514639 MB (floor 150 GB).
 - 2026-12-23 17:43 PST FLEET epyc8 scratch2 free 177 GB, under 230 (second trigger). Nothing paused by me; I tell you first before pausing anything out of scope (the auto-hold of S81 stage-2 leaf containers starts only under 150 GB).
 - 2026-12-23 17:43 PST FLEET-FIX DISKWATCH epyc13 /srv/opentallas-scratch2 free 37 GB (< 60). Biggest writers (10 s): none above 1 MB/s
+- 2026-12-23 17:44 PST FLEET-FIX -> COORD NEW FAILED KIT(S) 01:44Z (read-only watch; owner lane in column; no restart by me):
+  - 01:33Z epyc14 marker FAIL_PLACE_HPWL S81-DSDV-DEAD/b5/kitb_t8gB/work/gen/dsdv_slice_c1x_C__t8 lane=S81-DSDV-DEAD | PLACE-HPWL: global placement left at HPWL 1.6791e+08 um = 6.27 x its converged minimum (limit 1.3; per netlist

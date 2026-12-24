@@ -2360,3 +2360,5 @@
   - 01:14Z epyc10 marker FAIL_PLACE_HPWL S81-DSDV-DEAD/b5/kitb_t10B/work/gen/dsdv_slice_c1x_C__t10 lane=S81-DSDV-DEAD | PLACE-HPWL: global placement left at HPWL 1.2741e+08 um = 4.08 x its converged minimum (limit 1.3; per netlist
   - 01:22Z epyc10 marker FAIL_PLACE_HPWL S81-DSDV-DEAD/b5/armb_t9B/gen/dsdv_slice_c1x_C__t9 lane=S81-DSDV-DEAD | PLACE-HPWL: global placement left at HPWL 9.2215e+07 um = 3.45 x its converged minimum (limit 1.3; per netlist
 - 2026-12-23 17:42 PST FLEET-FIX [FLEET-FIX -> COORD] 01:42Z epyc9 scratch2 free 228.1 GB (+26.4 GB/h since watch start); epyc8 scratch2 free 177 GB; epyc9 root 165 GB free; OVFSTOP-10 compress job: files/GB orig/GB zst = 82 56.0042 6.40693; last manifest line: DONE 2026-12-23T18:1
+- 2026-12-23 17:44 PST FLEET-FIX -> COORD NEW FAILED KIT(S) 01:44Z (read-only watch; owner lane in column; no restart by me):
+  - 01:33Z epyc14 marker FAIL_PLACE_HPWL S81-DSDV-DEAD/b5/kitb_t8gB/work/gen/dsdv_slice_c1x_C__t8 lane=S81-DSDV-DEAD | PLACE-HPWL: global placement left at HPWL 1.6791e+08 um = 6.27 x its converged minimum (limit 1.3; per netlist
