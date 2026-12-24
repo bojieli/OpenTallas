@@ -5470,7 +5470,7 @@ def clock_kit(P, out, leaf_um, rep_um, full_depth=False, site_legal=False, site_
            "source /work/clock/make_tracks.tcl"]
     root = nodes[0]
     tcl += clock_port_lines(P, (root["x"], root["y"]), tap_ports)
-    require_written_ports(P, tap_ports, NO_VIEW_TAPS_WAIVER, {e["part"] for e in extra})      # the parts --extra-taps declared (START stage taps) are skipped, any other unknown part stops
+    require_written_ports(P, tap_ports, NO_VIEW_TAPS_WAIVER, {e["part"] for e in extra}, report_dir=out)      # the parts --extra-taps declared (START stage taps) are skipped, any other unknown part stops
     for inst, x, y in place:
         tcl.append(f"place_inst -name {inst} -location {{{max(0.0, x):.3f} {max(0.0, y):.3f}}} -status PLACED")
     tcl += [f"set_wire_rc -signal -resistance {wire_r:.6e} -capacitance {wire_c:.6e}",
@@ -7873,7 +7873,7 @@ def check_written_ports(P, view_ok, tap_ports, written, waiver=(), skipped=None,
     return counts, near, bad
 
 
-def require_written_ports(P, tap_ports, waiver=(), declared=()):
+def require_written_ports(P, tap_ports, waiver=(), declared=(), report_dir=None):
     """stop (SystemExit) when a written tap port of a closed type is neither on its view pin (OVERLAP) nor NEAR it; print the NEAR counts per type (listed in TAP_PORT_REPORT)"""
     if not PORT_CHECK_VIEWS:
         return
@@ -7881,6 +7881,13 @@ def require_written_ports(P, tap_ports, waiver=(), declared=()):
     counts, near, bad = check_written_ports(P, PORT_CHECK_VIEWS, tap_ports, WRITTEN_PORTS, waiver, skipped, declared)
     TAP_PORT_REPORT.clear()
     TAP_PORT_REPORT.update(skipped_not_plan_part=len(skipped), skipped_not_plan_part_first=skipped[:10], counts={t: dict(c) for t, c in counts.items()}, near=[list(x) for x in near], rule="OVERLAP passes; NEAR (x gap <= %g um, y inside the pin) passes, listed; else stops" % TAP_PORT_NEAR_X_UM)
+    if bad and report_dir is not None:      # LOG ONLY (v2b): every failing port, written BEFORE the stop; no gate logic changes
+        _wp = {w[0]: w for w in WRITTEN_PORTS}
+        _lines = ["type\tpart\ttap\tlayer\twritten_box_die_um\tgap_or_reason"]
+        for _t, _i, _n, _why in bad:
+            _w = _wp.get(_n)
+            _lines.append("\t".join([str(_t), str(_i), str(_n), _w[1] if _w else "-", ",".join(str(round(v, 4)) for v in _w[4:8]) if _w else "-", str(_why)]))
+        (Path(report_dir) / "tap_port_pin_bad.tsv").write_text("\n".join(_lines) + "\n")
     if bad:
         raise SystemExit(f"TAP_PORT_PIN: {len(bad)} written tap ports are neither on nor near (x gap <= {TAP_PORT_NEAR_X_UM} um, y inside) the counted view pin of their name; first: "
                          + "; ".join(f"{t}/{i}.{n} {why}" for t, i, n, why in bad[:10]))
