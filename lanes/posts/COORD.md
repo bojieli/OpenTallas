@@ -10869,3 +10869,4 @@
 - 2026-12-24 00:46 PST FLEET load table: 2026-12-24T08:46:30Z | intel2 54.99/112 643GB MemAvailable, disk 97% used | epyc7 122.53/96 238GB MemAvailable, disk 97% used | epyc8 116.58/96 267GB MemAvailable, disk 93% used | epyc9 31.74/96 639GB MemAvailable, disk 100% used | epyc10 75.88/96 432GB MemAvailable, disk 96% used | epyc13 32.74/96 667GB MemAvailable, disk 98% used | epyc14 143.65/96 184GB MemAvailable, disk 94% used | intel3 142.17/112 216GB MemAvailable, disk 97% used
 - 2026-12-24 00:48 PST FLEET-FIX URGENT TO COORD (direct): local machine / free 0 GB < 20 GB
 - 2026-12-24 00:50 PST FLEET epyc8 disk 00:50 PST: 94% used, 513 GB free (posted on change only: bucket or >=15 GB step; last 560 GB)
+- 2026-12-24 00:50 PST FLEET-FIX local machine / free 47 GB, back above 40 GB

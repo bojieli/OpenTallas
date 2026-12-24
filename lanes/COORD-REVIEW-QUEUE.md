@@ -118329,3 +118329,4 @@ intel3: ok
   - 08:39Z epyc13 marker NEXT_ITERATION.json M11-SVC-HI/dpl/nr34_t6rsa lane=M11-SVC-HI | }
   - 08:32Z epyc13 KW_FAIL CHAIN.log CLOSURE-SVC-LO/lane1222/arm_M-IB1 lane=CLOSURE-SVC-LO | 2026-12-24T08:32:02Z run-item rc=1: KW_FAIL preflight: KIT_PREFLIGHT FAIL (route-chain preflight at gen, PREFL
   - 08:32Z epyc13 KW_FAIL runitem.log CLOSURE-SVC-LO/lane1222/arm_M-IB1 lane=CLOSURE-SVC-LO | KW_FAIL preflight: KIT_PREFLIGHT FAIL (route-chain preflight at gen, PREFLIGHT-EARLY-1122) ot-run: NOT RUN: ev
+- 2026-12-24 00:50 PST FLEET-FIX local machine / free 47 GB, back above 40 GB
