@@ -1,0 +1,34 @@
+{
+ "schema": "opentallas.route_binding.v1",
+ "entries": [
+  {
+   "kind": "router",
+   "odb": "6_final.odb",
+   "odb_sha256": "330d23dd4a9402787d2052716e8ee107634b30e962dd10b5f204d5a9ebff2a02",
+   "drc": 0,
+   "antenna": 0,
+   "tool": "route_bind check-only",
+   "how": "router check-only (detailed_route -droute_end_iter 0 on a copy that the geometry digest shows equal to this database); count = its DRC report; holds the 5751 design obstructions of the counted base 1eb5e1297019 identically (set 66c175ab390c)",
+   "written_by": "route_bind",
+   "report": "route_binding.330d23dd4a940278.drc.rpt",
+   "report_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "violations": 0,
+   "obstructions": 5751,
+   "open_nets": 0,
+   "nets_checked": 134878,
+   "evidence": {
+    "rpt": "route_binding.330d23dd4a940278.drc.rpt",
+    "rpt_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "log": "route_binding.330d23dd4a940278.router.log",
+    "log_sha256": "ebc3643da0cce397abcfa055a6d552f4a24cf3df5f3d0f061d0f85b3bf0b1aa1"
+   },
+   "design_obstructions": {
+    "base_odb": "/srv/opentallas-scratch2/claude/HEAD-REBUILD/rb8/base_1eb5e129.odb",
+    "base_odb_sha256": "1eb5e1297019279dcb10c833b5ee39008dfe092986a1c986b5632aba4b212213",
+    "count": 5751,
+    "set_sha256": "66c175ab390ca83188ee9ccccbff56aa9f65d7176a9fe4d718db6484b148cc3e"
+   },
+   "at": "2026-12-24T04:42:15+00:00"
+  }
+ ]
+}
