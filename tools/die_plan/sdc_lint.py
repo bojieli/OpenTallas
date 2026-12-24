@@ -400,6 +400,25 @@ def root_s2_async_block(port, root):
     ))
 
 
+def _port_tokens(ctx, obj, resolved):
+    """the individual port names an IO-delay object names (bit names kept: 'f_c[1]' and 'f_c[2]' are two), whatever its spelling:
+    [get_ports {a b}] / [get_ports a] / [list [get_ports ..] ..]; any other object (all_inputs ..) -> its resolved names"""
+    o = obj.strip()
+    if o.startswith("[list "):
+        out = []
+        for x in _words(o[1:-1])[1:]:
+            out += _port_tokens(ctx, x, resolved)
+        return out
+    if o.startswith("[get_ports"):
+        out = []
+        for x in _words(o[1:-1])[1:]:
+            out += x[1:-1].split() if x.startswith("{") else [x]
+        return out
+    if o.startswith("{"):
+        return o[1:-1].split()
+    return list(resolved) if o.startswith("[") else [o]
+
+
 def lint(text, *, period_ps, insertion_ps, insertion_tol_ps, clock_ports, inputs, outputs,
          unc_setup_ps=None, unc_hold_ps=None, time_unit_ps=1.0, liberty_unit_ps=None,
          io_floor_ps=None, port_latency_ps=None, port_period_mult=None, insertion_ff_ps=None, straps=None, insertion_ps_source=None, seam_hold_source=None, fwd_ring_source=None,
@@ -986,11 +1005,12 @@ def lint(text, *, period_ps, insertion_ps, insertion_tol_ps, clock_ports, inputs
                                        f"-min ({tab[p].get('min')})")
                     continue
                 if add_mode:
-                    for m in mm:
-                        key_ = (c, rest[1], ck, m)
-                        if key_ in add_seen:
-                            err.append(f"ports: {c} -add_delay {rest[1]} {m} on {ck} given twice (the last value would win): {cmd}")
-                        add_seen.add(key_)
+                    for tok_ in _port_tokens(ctx, rest[1], ps):
+                        for m in mm:
+                            key_ = (c, tok_, ck, m)
+                            if key_ in add_seen:
+                                err.append(f"ports: {c} -add_delay on {tok_} {m} against {ck} given twice (the last value would win): {cmd}")
+                            add_seen.add(key_)
                 for p in ps:
                     for m in mm:
                         if add_mode and m in tab[p] and tab[p][m][0] != ck:

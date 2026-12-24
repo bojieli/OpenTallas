@@ -191,3 +191,30 @@ def test_db_sha_is_checked_when_the_db_is_given(tmp_path):
 def test_edge_uncertainty_needs_from_and_to(tmp_path):
     _fails(tmp_path, TEXT + "set_clock_uncertainty -rise_from [get_clocks {clk}] -setup 0.0000\n", "edge-specific uncertainty needs")
     _fails(tmp_path, TEXT + "set_clock_uncertainty -rise_to [get_clocks {vclk}] -setup 0.0000\n", "edge-specific uncertainty needs")
+
+
+def _line_for(port_bit):
+    return next(l for l in TEXT.splitlines() if l.startswith("set_input_delay") and "-max" in l and "{" + port_bit + "}" in l)
+
+
+def test_duplicate_add_delay_keyed_on_resolved_ports(tmp_path):
+    base = _line_for("f_c[1]")
+    unbraced = base.replace("{f_c[1]}", "f_c[1]").replace(" 166.6000 ", " 1.0000 ")
+    covered = base.replace("[get_ports {f_c[1]}]", "[list [get_ports {f_c[0]}] [get_ports {f_c[1]}]]").replace(" 166.6000 ", " 1.0000 ")
+    braced_multi = base.replace("{f_c[1]}", "{f_c[0] f_c[1]}").replace(" 166.6000 ", " 1.0000 ")
+    for dup in (unbraced, covered, braced_multi):
+        assert dup != base
+        _fails(tmp_path, TEXT + dup + "\n", "given twice")
+
+
+def test_other_bits_are_not_duplicates(tmp_path):
+    # a different bit of the same bus with another value is a normal per-bit line, not a duplicate
+    base = _line_for("f_c[1]")
+    other = base.replace("{f_c[1]}", "{f_c[7]}").replace(" 166.6000 ", " 100.0000 ")
+    r = _run(tmp_path, TEXT + other + "\n")
+    assert not any("given twice" in e for e in r["errors"]), r["errors"][:3]
+
+
+def test_bare_clock_uncertainty_form_is_written_only():
+    err = _plain(TEXT)
+    assert any("set_clock_uncertainty:" in e and " clk" in e for e in err), "bare-clock form must stay an error without written_sdc"
