@@ -10854,3 +10854,4 @@
   2026-12-23 23:50:20 ref=refs/heads/coord/state old=7728ea896f6f new=315b491dc50d user=ubuntu cwd=/home/ubuntu/coord chain: <- [2457738 /usr/bin/git commit -q -m COUNT-AUDIT: cl76fb247e eco1 71b0c50a66a6 switch (merged DRC on counted cores l0-l3, COUNT-DIRECT, DIE-BOUND, FITS) -- lanes/DIE-FIT.tsv lanes/MERGED-DRC.tsv lanes/COUNT-DIRE] <- [2457001 /bin/bash bin/coord-commit.sh COUNT-AUDIT: cl76fb247e eco1 71b0c50a66a6
 - 2026-12-23 23:59 PST FLEET-FIX DISKWATCH epyc9 /srv/opentallas-scratch2 free 43 GB (< 60). Biggest writers (10 s): none above 1 MB/s
 - 2026-12-24 00:00 PST FLEET epyc8 disk 00:00 PST: 92% used, 648 GB free (posted on change only: bucket or >=15 GB step; last 679 GB)
+- 2026-12-24 00:01 PST FLEET-FIX URGENT TO COORD (direct): local machine / free 5 GB < 20 GB
