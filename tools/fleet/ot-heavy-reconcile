@@ -492,6 +492,8 @@ def sizes():
             o = t.setdefault(c, dict(n=0, live=0, proved=0, partial=0, peak_gb=0.0, req_gb=0))
             for k in o:
                 o[k] = max(o[k], e.get(k, 0))
+            if e.get("p90_gb"):
+                o["p90_gb"] = max(o.get("p90_gb", 0.0), e["p90_gb"])
     for e in t.values():
         e["suggest_gb"] = math.ceil(max(e["peak_gb"] * 1.25, e["peak_gb"] + 4))
     return t
@@ -635,6 +637,9 @@ def completed_peak_qualified(row):
     return status == "0"
 
 
+P90_MIN_N = 8                                         # finished runs a class needs before its p90 is used
+
+
 def rebuild_sizes(st):
     t = {}
     rows = [ln.split("\t") for ln in rd(PEAKS).splitlines()]
@@ -642,14 +647,20 @@ def rebuild_sizes(st):
     st = {u: s for u, s in st.items() if int(s.get("dock_miss", 0)) < 2}   # SEALDOCK_1111: wrapper-only measurements
     rows += [(s["cls"], s["peak"], s["launch"], "live") for s in st.values() if s.get("cls") and s.get("age", 0) > 1800]
     rows += [(s["cls"], s["peak"], s["launch"], "proved") for s in st.values() if s.get("cls") and s.get("past_peak") and not completion_only_class(s["cls"])]
+    done = {}
     for cls, peak, req, kind in rows:
         peak = min(peak, req) if req > 0 else peak     # a unit cannot have held more than its MemoryMax (v6)
         e = t.setdefault(cls, dict(n=0, live=0, proved=0, partial=0, peak_gb=0.0, req_gb=0))
         e["n" if kind == "done" else kind] += 1
+        if kind == "done":
+            done.setdefault(cls, []).append(peak)
         e["peak_gb"] = round(max(e["peak_gb"], peak), 1)
         e["req_gb"] = max(e["req_gb"], req)
-    for e in t.values():
+    for cls, e in t.items():
         e["suggest_gb"] = math.ceil(max(e["peak_gb"] * 1.25, e["peak_gb"] + 4))
+        v = sorted(done.get(cls, []))                   # FLEET-FIX 12-24: p90 of the finished peaks (the max is one outlier: place class 151 GB vs p90 23 GB)
+        if len(v) >= P90_MIN_N:
+            e["p90_gb"] = round(v[min(len(v) - 1, int(0.9 * len(v)))], 1)
     json.dump(t, open(SIZES + ".tmp", "w"), indent=0, sort_keys=True)
     os.replace(SIZES + ".tmp", SIZES)
     return t
@@ -727,6 +738,8 @@ def main():
         if s.get("cls") in ("cd", "?"):
             s["cls"] = None
         s["cls"] = s.get("cls") or (classify(cmd.split() if cmd else ps[0]["argv"]) if (cmd or ps) else "?")
+        if "outlier" not in s and (cmd or ps):          # no command and no process yet: look again next pass, never latch False
+            s["outlier"] = bool(OUTLIER_RE.search(cmd or " ".join(ps[0]["argv"] if ps else [])))
         # v6: the cgroup peak is the measurement; the sum of the live processes' VmHWM (peaks at different times, shared
         # pages counted per process) read 105 GB for builds whose cgroup never passed 57 GB and went into the class table
         s["peak"] = round(max(s.get("cgpeak", 0), cgpeak / GB), 2) if cgpeak else round(max(s.get("peak", 0), hwm / GB), 2)
@@ -953,7 +966,7 @@ def read_units():
                          obs=max(cur, float(s["step_rss_gb"]) if "step_rss_gb" in s else num(cg + "/memory.peak") / GB),
                          phase=s.get("phase") or "", compiling=bool(s.get("compiling")),
                          decl=float(int(meta[0]) if meta[:1] and meta[0].isdigit() else 0),
-                         cls=s.get("cls") or (meta[1] if len(meta) > 1 else None),
+                         cls=s.get("cls") or (meta[1] if len(meta) > 1 else None), outlier=bool(s.get("outlier")),
                          sampled=bool(s.get("rss_hist") or s.get("samples") or s.get("first")),
                          rate=float(s.get("rate_gbs") or 0.0),
                          declared=max(req, int(meta[0]) if meta[:1] and meta[0].isdigit() else req),
@@ -968,7 +981,7 @@ try:   # YOUNG_S_1114 ADMIT-TUNE-1: fresh-reservation window from /etc/ot-heavy.
     YOUNG_S = int(re.search(r"^YOUNG_S=(\d+)", open(os.environ.get("OT_HEAVY_CONF", "/etc/ot-heavy.conf")).read(), re.M)[1])
 except Exception:
     pass
-DEFAULTS = dict(THREAD_CAP_FACTOR=1.0, GROWTH_FACTOR=0.5, NEED_FACTOR=0.7, MIN_AVAIL_FRAC=0.05,     # v8 (owner 2026-10-17), see the module text
+DEFAULTS = dict(CLASS_P90_PEAK=0.0, CLASS_P90_FLOOR_GB=24.0, THREAD_CAP_FACTOR=1.0, GROWTH_FACTOR=0.5, NEED_FACTOR=0.7, MIN_AVAIL_FRAC=0.05,     # v8 (owner 2026-10-17), see the module text
                 GROW_WINDOW_S=600, GROWING_FACTOR=1.0, LAUNCH_HOLD_S=120,    # v12 GROWING RESERVATION (SCHED-MEM 10-21)
                 RATE_HORIZON_S=600, RATE_MULT=2.0, SETTLED_FLOOR_FRAC=0.0,   # v13 GROWTH RATE (SCHED-TUNE 10-21); OWNER 10-22 20:10: 0
                 OLD_S=600, OLD_SLOW_GB=5.0, OLD_MULT=3.0, OLD_HORIZON_S=1800, OLD_CAP_GB=32.0,
@@ -994,9 +1007,20 @@ def conf(key):
         return DEFAULTS[key]
 
 
-def class_peak(cls, table):
+OUTLIER_RE = re.compile(r"s81|dsdv|svc|lepe|leaf", re.I)   # S81 / dsdv / svc / lepe / leaf units are the real big ones: charged by the class MAX
+
+
+def class_peak(cls, table, outlier=False):
+    """expected peak of a class.  FLEET-FIX 12-24 (COORD): CLASS_P90_PEAK=1 uses the p90 of the finished peaks (at least
+    CLASS_P90_FLOOR_GB, never above the all-time max) instead of the max: one 151 GB KV-leaf placement had set the class
+    peak of every placement.  Units flagged `outlier` (S81 / dsdv / svc / lepe / leaf command) and classes with fewer than
+    P90_MIN_N finished runs keep the max.  Default OFF."""
     e = table.get(cls) if cls and cls not in ("?", "cd") else None
-    return e["peak_gb"] if e and capacity_sample_count(cls, e) >= 1 and e["peak_gb"] > 0 else None
+    if not (e and capacity_sample_count(cls, e) >= 1 and e["peak_gb"] > 0):
+        return None
+    if conf("CLASS_P90_PEAK") and not outlier and e.get("p90_gb") and e.get("n", 0) >= P90_MIN_N:
+        return min(e["peak_gb"], max(e["p90_gb"], conf("CLASS_P90_FLOOR_GB")))
+    return e["peak_gb"]
 
 
 def books(rows, total, avail, table, gf=None):
@@ -1004,7 +1028,7 @@ def books(rows, total, avail, table, gf=None):
     gf = conf("GROWTH_FACTOR") if gf is None else gf
     young = 0.0
     for r in rows:
-        r["cp"] = class_peak(r.get("cls"), table)
+        r["cp"] = class_peak(r.get("cls"), table, r.get("outlier", False))
         if not r["active"]:                            # admitted a moment ago and not started yet: its whole charge
             # v12: held while its ot-heavy launcher still lives (systemd-run can take > GONE_S under load)
             hold = r["file_age"] <= GONE_S or (r.get("launcher_alive") and r["file_age"] <= conf("LAUNCH_HOLD_S"))
@@ -1123,7 +1147,7 @@ def die_admissible(avail, b, floor, need, can):
 _LATE = {}
 
 
-def class_late(cls, table):
+def class_late(cls, table, outlier=False):
     """v17.4: a class's measured late growth = the 75th percentile of its finished runs' peaks (peaks.tsv; table
     entries may carry it as 'p75_gb') when >= 3 runs are recorded, else its measured peak (class_peak)"""
     e = table.get(cls) if cls else None
@@ -1139,7 +1163,7 @@ def class_late(cls, table):
                 except ValueError:
                     pass
         _LATE["_"] = {c: sorted(v)[min(len(v) - 1, int(0.75 * len(v)))] for c, v in runs.items() if len(v) >= 3}
-    return _LATE["_"].get(cls) or class_peak(cls, table)
+    return _LATE["_"].get(cls) or class_peak(cls, table, outlier)
 
 
 def phase_target(r, table):
@@ -1151,7 +1175,7 @@ def phase_target(r, table):
     if not ph or not conf("PHASE_MARGIN"):
         return 0.0
     cap = r.get("decl") or r.get("declared") or r.get("req") or 0.0
-    cp = class_late(r.get("cls"), table or {})
+    cp = class_late(r.get("cls"), table or {}, r.get("outlier", False))
     if cp:
         return min(cap, cp) if cap else cp
     if ph == "vl":
