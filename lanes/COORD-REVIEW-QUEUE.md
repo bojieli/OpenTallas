@@ -100301,3 +100301,4 @@ intel3: ok
 - OPS-LANE 04:30 PST trend: intel3 scratch2 82417 MB.
 - 2026-12-24 04:30 PST DISK-WARN intel3 /srv/opentallas-scratch: only 150 GB free (warning steps 150/100/75 GB, alert floor 50 GB) (cron disk_rate.py; read-only)
 - 2026-12-24 04:30 PST DIED [QC-SLW-PROOF] ot-run oth-ubuntu-4120953-1798110950 on tolerant-swine: rc=1 after 4499 s, ended 04:30:42 env=wave+1, log /srv/opentallas-scratch2/claude/QC-SLW-PROOF/cbn_x/soS.log, cmd: --hosts localhost --dir /srv/opentallas-scratch2/claude/QC-SLW-PROOF/cbn_x/runS --mem 84 --threads 16 -- env OT_AUTO_EXPORT=0 OT_LANE=QC-SLW | class=DESIGN-FAIL cause=- hold_ff: FAIL WNS -307.97 ps < 0
+- 2026-12-24 04:30 PST FLEET epyc13 hourly: dockerd D-state 1 of 220 threads; io PSI avg10=7.63 avg60=5.35; load 110.72
