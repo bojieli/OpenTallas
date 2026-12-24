@@ -186,7 +186,9 @@ def test_generation_holder_survives_mkdir_and_releases_after_failure(tmp_path, m
     def fake_run(argv, **kwargs):
         command = " ".join(argv)
         if command.startswith("bash -c mkdir -p "):
-            work.mkdir()
+            work.mkdir(exist_ok=True)
+            if "echo KW_CLAIMED" in command:                                                # the claim command: its verdict (the fake runs no shell)
+                return SimpleNamespace(returncode=0, stdout="KW_CLAIMED\n", stderr="")
         elif "probe-active-generation-holder" in command:
             holder = observed[0]
             assert holder.poll() is None
