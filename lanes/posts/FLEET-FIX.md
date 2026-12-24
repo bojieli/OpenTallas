@@ -4120,3 +4120,6 @@
   epyc13 ? GB free, change n/a GB, top writer: no process >1 MB/min (container/overlay writes not per pid)
   intel2 ? GB free, change n/a GB, top writer: no process >1 MB/min (container/overlay writes not per pid)
   intel3 ? GB free, change n/a GB, top writer: no process >1 MB/min (container/overlay writes not per pid)
+- 2026-12-24 08:02 PST FLEET-FIX -> COORD NEW FAILED KIT(S) 16:02Z (read-only watch; owner lane in column; no restart by me):
+  - 15:43Z epyc9 runitem runitem-dsdv_slice_c1x_C__t7-bb7e5697  lane=S81-* | (no error line in journal)
+  - 15:49Z epyc9 containers 1 containers exit=137 (names in ot-deaths.log) lane=? | last: hgeo_v1p2_route exit=137 
