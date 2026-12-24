@@ -920,3 +920,4 @@ QC	slw_fe_v1__cl95cd1d0c	no	no	c0c3f6b5222b	FITS	0	0	0	plan ports vs pin dump (d
 QC	slw_fe_v2__cle312294d	no	no	df759cbb5707	FITS	0	0	0	plan ports vs pin dump (die_fit_row) plan=447819c73ce1
 QC	slw_su_l0__cl1e5219ea	no	no	068d339bfd31	FITS	0	0	0	plan ports vs pin dump (die_fit_row) plan=0f8f5db07cd6
 HEAD	hd_tile	no	no	f64f1cffa6db	FITS	0	0	0	plan ports vs pin dump (die_fit_row) plan=c969e334f62d
+QC	qfd_tile_nl_a0c	no	no	2fa6fa0a9c21	FITS	0	0	0	plan ports vs pin dump (die_fit_row) plan=71a5454b41d3

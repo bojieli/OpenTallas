@@ -1,0 +1,251 @@
+{
+ "spacing_probes": {
+  "M4": {
+   "layer": "M4",
+   "dbu": 1000,
+   "widths": [
+    24,
+    25,
+    26,
+    120
+   ],
+   "runs": [
+    20,
+    43,
+    44,
+    106,
+    1632
+   ],
+   "spacing": [
+    [
+     24,
+     24,
+     24,
+     24,
+     24
+    ],
+    [
+     24,
+     24,
+     24,
+     24,
+     24
+    ],
+    [
+     72,
+     72,
+     72,
+     72,
+     72
+    ],
+    [
+     72,
+     72,
+     72,
+     72,
+     72
+    ]
+   ]
+  },
+  "M5": {
+   "layer": "M5",
+   "dbu": 1000,
+   "widths": [
+    24,
+    25,
+    26,
+    120
+   ],
+   "runs": [
+    20,
+    43,
+    44,
+    106,
+    1632
+   ],
+   "spacing": [
+    [
+     24,
+     24,
+     24,
+     24,
+     24
+    ],
+    [
+     24,
+     24,
+     24,
+     24,
+     24
+    ],
+    [
+     72,
+     72,
+     72,
+     72,
+     72
+    ],
+    [
+     72,
+     72,
+     72,
+     72,
+     72
+    ]
+   ]
+  }
+ },
+ "report_markers": 494,
+ "class_a": 414,
+ "class_b": 0,
+ "class_c": 57,
+ "class_d": 13,
+ "class_e": 8,
+ "class_l": 2,
+ "load_box": {
+  "rule": "dismiss only within 60 nm of a load-box line of every reporting pass AND absent (no marker on the layer within 100 nm) in a pass whose lines are >= clearance away",
+  "mtsafedist_nm": 2000,
+  "tol_nm": 60,
+  "near_nm": 100,
+  "clearance_nm": {
+   "M1-M7": 200,
+   "M8/M9/Pad/V8/V9 spacing and cut rules": 1100
+  },
+  "never_dismissed": [
+   "min-cut rules",
+   "markers without a box or layer",
+   "marker boxes longer than 1000 nm"
+  ],
+  "passes": [
+   {
+    "origin": [
+     0,
+     0
+    ],
+    "step": [
+     570,
+     570
+    ],
+    "lines": "origin + 7k*step - 2000 and + 2000",
+    "markers": 494
+   },
+   {
+    "origin": [
+     1995,
+     1995
+    ],
+    "step": [
+     570,
+     570
+    ],
+    "lines": "origin + 7k*step - 2000 and + 2000",
+    "markers": 1796
+   },
+   {
+    "origin": [
+     997,
+     997
+    ],
+    "step": [
+     570,
+     570
+    ],
+    "lines": "origin + 7k*step - 2000 and + 2000",
+    "markers": 547
+   }
+  ],
+  "real_before": 2,
+  "dismissed": 2,
+  "undecided_kept_real": 0,
+  "real_after": 0,
+  "dismissed_markers": [
+   {
+    "rule": "Lef58EolKeepOut",
+    "layer": "M2",
+    "box": [
+     309249,
+     990144,
+     309258,
+     990162
+    ],
+    "nets": [
+     "clknet_leaf_334_ck_de_regs"
+    ],
+    "nm_to_lines": [
+     19,
+     619,
+     959
+    ],
+    "reported": [
+     true,
+     false,
+     false
+    ]
+   },
+   {
+    "rule": "Metal Spacing",
+    "layer": "M4",
+    "box": [
+     195288,
+     580560,
+     195349,
+     580584
+    ],
+    "nets": [
+     "u_g.u_tile.u_tile.u_logic.g_rom_pipe.g_rph.g_rb\\[3\\].g_single.g_col\\[0\\].lq_rq\\[413\\]"
+    ],
+    "nm_to_lines": [
+     10,
+     156,
+     771
+    ],
+    "reported": [
+     true,
+     false,
+     false
+    ]
+   }
+  ]
+ },
+ "real_candidates": 0,
+ "eol_m4_m7_confirmed": 0,
+ "eol_m4_m7_unjudged": 0,
+ "by_rule": {
+  "ARTIFACT-A Lef58EolKeepOut M2": 3,
+  "ARTIFACT-A Lef58EolKeepOut M3": 136,
+  "ARTIFACT-A Lef58EolKeepOut M4": 84,
+  "ARTIFACT-A Lef58EolKeepOut M5": 45,
+  "ARTIFACT-A Lef58EolKeepOut M6": 24,
+  "ARTIFACT-A Lef58SpacingEndOfLine M3": 22,
+  "ARTIFACT-A Lef58SpacingEndOfLine M4": 22,
+  "ARTIFACT-A Lef58SpacingEndOfLine M5": 11,
+  "ARTIFACT-A Lef58SpacingEndOfLine M6": 7,
+  "ARTIFACT-A Metal Spacing M2": 1,
+  "ARTIFACT-A Metal Spacing M3": 33,
+  "ARTIFACT-A Metal Spacing M4": 12,
+  "ARTIFACT-A Metal Spacing M5": 8,
+  "ARTIFACT-A Metal Spacing M6": 6,
+  "ARTIFACT-C Corner Spacing M2": 13,
+  "ARTIFACT-C Corner Spacing M3": 26,
+  "ARTIFACT-C Corner Spacing M4": 10,
+  "ARTIFACT-C Corner Spacing M5": 6,
+  "ARTIFACT-C Corner Spacing M6": 1,
+  "ARTIFACT-C Corner Spacing M7": 1,
+  "ARTIFACT-D Min Width M2": 2,
+  "ARTIFACT-D Min Width M3": 8,
+  "ARTIFACT-D Min Width M4": 2,
+  "ARTIFACT-D Min Width M5": 1,
+  "ARTIFACT-E Lef58EolKeepOut M2": 1,
+  "ARTIFACT-E Lef58EolKeepOut M3": 7,
+  "ARTIFACT-L Lef58EolKeepOut M2": 1,
+  "ARTIFACT-L Metal Spacing M4": 1
+ },
+ "real_rule_layer_examples": [],
+ "real_rule_layers_omitted": 0,
+ "real_first": [],
+ "real_all": [],
+ "schema": "opentallas.drc_truth.v1",
+ "odb_sha256": "2fa6fa0a9c212f087a5ac30d5783727811ee01569dfad47af0a80ebedbd231ca",
+ "tool_sha256": "18681b3b52ef2a5a261956f0973e33868feecb529a714b6c7e0429491863139d",
+ "geo_sha256": "66967a45501c1fa912957de8733bf285c52494534169dca4642c4a019776e79e"
+}
