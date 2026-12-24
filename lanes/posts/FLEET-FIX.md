@@ -4434,3 +4434,9 @@
   | epyc14 | 114 GB | 3 (144 GB, oldest 0.0 h) | 412 GB free | new folders ok |
   | intel3 | 136 GB | 0 | 285 GB free | new folders ok |
 - 2026-12-24 11:23 PST FLEET-FIX [FLEET-FIX -> COORD] 19:23Z epyc9 scratch2 free 394.9 GB (+14.4 GB/h since watch start); epyc8 scratch2 free 344 GB; epyc9 root 151 GB free; OVFSTOP-10 compress job: files/GB orig/GB zst = 82 56.0042 6.40693; last manifest line: DONE 2026-12-23T18:1
+- 2026-12-24 11:28 PST FLEET-FIX 30-min disk line 19:28:21Z (epyc7/8 DISK-3, epyc14 DISK-2)
+  epyc9 ? GB free, change n/a GB, top writer: no process >1 MB/min (container/overlay writes not per pid)
+  epyc10 ? GB free, change n/a GB, top writer: no process >1 MB/min (container/overlay writes not per pid)
+  epyc13 ? GB free, change n/a GB, top writer: no process >1 MB/min (container/overlay writes not per pid)
+  intel2 ? GB free, change n/a GB, top writer: no process >1 MB/min (container/overlay writes not per pid)
+  intel3 ? GB free, change n/a GB, top writer: no process >1 MB/min (container/overlay writes not per pid)
