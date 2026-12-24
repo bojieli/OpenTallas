@@ -2242,3 +2242,11 @@
 - 2026-12-23 16:41 PST FLEET-FIX [FLEET-FIX -> COORD] epyc10 watch 00:41Z: MemAvailable 192 GB; containers HEAD merged DRC 0.0 GB (declared 120), pvec137455 0.0 GB (declared 64, class peak 195). No new job over 32 GB on epyc10 (COORD).
 - 2026-12-23 16:45 PST FLEET-FIX [FLEET-FIX -> COORD] ramp-300 watch 00:45Z (hub timer; MemAvailable/kills since 2026-12-23 14:45:00Z): epyc9:307GB/oomkill+0/earlyoom+0 epyc10:212GB/oomkill+2/earlyoom+0 epyc13:780GB/oomkill+0/earlyoom+0 epyc14:201GB/oomkill+0/earlyoom+0 intel3:737GB/oomkill+0/earlyoom+0 epyc7:320GB/oomkill+2/earlyoom+0
   Jobs admitted since LEDGER_RAMP_S=300: epyc9: reverted | epyc10: reverted | epyc13: 496 admitted since change, 471 while an earlier admission was 300-600 s old | epyc14: reverted | intel3: reverted
+- 2026-12-23 16:49 PST FLEET-FIX -> COORD NEW FAILED KIT(S) 00:49Z (read-only watch; owner lane in column; no restart by me):
+  - 00:36Z epyc7 runitem runitem-kv3_sys_c-39c7cb80  lane=KV-*(KV-WIDE/KV-PV-REBUILD) | (no error line in journal)
+  - 00:37Z epyc7 runitem runitem-svc_lo_dsdv_svc_rs__t2-00fe813e  lane=CLOSURE-SVC-LO | (no error line in journal)
+  - 00:35Z epyc7 marker FAIL_route KV-WIDE/kits/sysc/gen/kv3_sys_c lane=KV-*(KV-WIDE/KV-PV-REBUILD) | FAIL_route make exit 2: 3_3_place_gp.log: Error: global_place.tcl, 5 OT_CLAND no legal nonoverlapping row/site
+  - 00:37Z epyc7 marker FAIL_route CLOSURE-SVC-LO/lane1222/arm_M-IX2/kit/gen/svc_lo_dsdv_svc_rs__t2 lane=CLOSURE-SVC-LO | FAIL_route make exit 2: 3_3_place_gp.log: Error: global_place.tcl, 5 OT_CLAND no legal nonoverlapping row/site
+  - 00:37Z epyc7 KW_FAIL CHAIN.log CLOSURE-SVC-LO/lane1222/arm_M-IX2 lane=CLOSURE-SVC-LO | 2026-12-24T00:37:41Z run-item rc=1: KW_FAIL place: de line(s), 7712696 byte(s) STAGE1-FAST {"kit": "/srv/opent
+  - 00:37Z epyc7 KW_FAIL runitem.log CLOSURE-SVC-LO/lane1222/arm_M-IX2 lane=CLOSURE-SVC-LO | KW_FAIL place: de line(s), 7712696 byte(s) STAGE1-FAST {"kit": "/srv/opentallas-scratch2/claude/CLOSURE-SVC-LO
+  - 00:46Z epyc14 KW_FAIL runitem.log M11-SVC-HI/specs/t5g9 lane=M11-SVC-HI | KW_FAIL gen: KIT_RTL_CLOSURE {} REGION_GUIDE none: type svc_hi_dsdv_svc_rs__t5 has no placement_guides; no spe
