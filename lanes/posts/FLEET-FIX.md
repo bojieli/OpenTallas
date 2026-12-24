@@ -2939,3 +2939,4 @@
   intel3 ? GB free, change n/a GB, top writer: no process >1 MB/min (container/overlay writes not per pid)
 - 2026-12-23 21:19 PST FLEET-FIX -> COORD NEW FAILED KIT(S) 05:19Z (read-only watch; owner lane in column; no restart by me):
   - 05:16Z epyc9 KW_FAIL runitem.log S81-DSDV-DEAD/b5/kitb_kv512V4/specs lane=S81-DSDV-DEAD | KW_FAIL place_service: PLACE-SERVICE-STALE: kwp-137a116d6f05b8191fe1 owns /srv/opentallas-scratch2/claude/S81-
+- 2026-12-23 21:21 PST FLEET-FIX to COORD: epyc13 #1011 canary 1 h watch ended: min MemAvailable 292 GB, never below 60; no rollback.
