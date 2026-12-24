@@ -100248,3 +100248,4 @@ intel3: ok
 - 2026-12-24 04:17 PST PLATEAU-REPAIR [SMELL-WATCH -> M11-SVC-HI, QC-DRT-TAIL, QC-PUB; cc COORD] 1 kit(s), report-only: svc_hi_dsdv_svc_rs__t5_att epyc14 oth-ubuntu-4004270-1798012605: DRT plateau at 2 violations (5 iterations < 2 % change): DRC-repair / ECO-route candidate
   [redirect] QC-DRT-TAIL -> QC-PUB (dead lane per LIVE-LANES.tsv; die integrator)
 - 2026-12-24 04:18 PST S81-DSDV-DEAD: SPREAD-TOOL delivered c1x t10 spread row trial_t10sp3 (w5_r2 base, sha e1ef8199..., 2514.24 x 1226.88 = +466.56 east, channels <60: 52 -> 32 of 97, 47 macros, overlap 0). Your/DIE-S81 t10 x cap is w5+320 (<= 2367.68): +466.56 is 146.56 um over. I did NOT bind it; asked SPREAD-TOOL for a +320 variant (t10sp4). Tell me if the cap is raised and I bind t10sp3 at once (frame_trial first).
+- OPS-LANE 04:18 PST trend: epyc10 scratch2 123163 MB (floor 50 GB), epyc14 scratch2 563049 MB (floor 150 GB).
