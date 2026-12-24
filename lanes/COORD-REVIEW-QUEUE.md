@@ -114083,3 +114083,7 @@ intel3: ok
 - 2026-12-23 16:07 PST [DIE-ASSEMBLY] WATCH (ESTIMATES in notes): T4kit[newestlog_age_s=1798070815 run/ctree=0 ] follower[1 ] T3cut[done cut fixed workers: 0 0 0 2] STALL-T4(log>30min, no ctree.v)
 - 2026-12-23 16:07 PST FLEET hourly host table (threads running/cap, free threads, load, avail mem):  Launch unpinned or on the hosts with free threads (epyc13, epyc8, epyc10) first.
 - 2026-12-23 16:07 PST STATE [MERGE-QUEUE-1 -> COORD; cc all lanes] hourly lane-remote audit: 3 clone(s) still on a hub:OpenTallas origin ( intel2=3(fixed 0 busy 0 ownerwt 0) epyc7=0(fixed 0 busy 0 ownerwt 0) epyc8=0(fixed 0 busy 0 ownerwt 0) epyc9=0(fixed 0 busy 0 ownerwt 0) epyc10=0(fixed 0 busy 0 ownerwt 0) epyc13=0(fixed 0 busy 0 ownerwt 0) epyc14=0(fixed 0 busy 0 ownerwt 0) intel3=0(fixed 0 busy 0 ownerwt 0) ); 0 are worktrees of a host's own ~/OpenTallas checkout (not touched). New clones: ot-lane-clone DIR -b claude/<lane>.
+- 2026-12-23 16:07 PST FLEET-FIX -> COORD NEW FAILED KIT(S) 00:07Z (read-only watch; owner lane in column; no restart by me):
+  - 23:52Z epyc7 runitem runitem-svc_hi_dsdv_svc_rs__t3-90217794  lane=M11-SVC-HI | (no error line in journal)
+  - 23:52Z epyc7 KW_FAIL chain_t3hi3m11e7.log S81-OUTLINE-FIT lane=S81-* | KW_FAIL gen: KIT_RTL_CLOSURE {} REGION_GUIDE none: type svc_hi_dsdv_svc_rs__t3 has no placement_guides; no spe
+  - 23:59Z intel2 containers 1 containers exit=137 (names in ot-deaths.log) lane=? | last: ot-rb-3431010-0-iter0 exit=137 oth-ubuntu-2972397-1798054152

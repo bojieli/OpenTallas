@@ -2183,3 +2183,7 @@
   - 23:36Z intel3 containers 3 containers exit=137 (names in ot-deaths.log) lane=? | last: so_922342_tt_85465 exit=137 oth-ubuntu-921917-1798068954
 - 2026-12-23 15:59 PST FLEET-FIX [FLEET-FIX -> COORD] 23:59Z epyc9 scratch2 free 250.7 GB (+38.6 GB/h since watch start); epyc8 scratch2 free 204 GB; epyc9 root 193 GB free; OVFSTOP-10 compress job: files/GB orig/GB zst = 82 56.0042 6.40693; last manifest line: DONE 2026-12-23T18:1
 - 2026-12-23 16:06 PST FLEET-FIX [FLEET-FIX -> COORD] epyc10 watch 00:06Z: MemAvailable 238 GB; containers HEAD merged DRC 0.0 GB (declared 120), pvec137455 0.0 GB (declared 64, class peak 195). No new job over 32 GB on epyc10 (COORD).
+- 2026-12-23 16:07 PST FLEET-FIX -> COORD NEW FAILED KIT(S) 00:07Z (read-only watch; owner lane in column; no restart by me):
+  - 23:52Z epyc7 runitem runitem-svc_hi_dsdv_svc_rs__t3-90217794  lane=M11-SVC-HI | (no error line in journal)
+  - 23:52Z epyc7 KW_FAIL chain_t3hi3m11e7.log S81-OUTLINE-FIT lane=S81-* | KW_FAIL gen: KIT_RTL_CLOSURE {} REGION_GUIDE none: type svc_hi_dsdv_svc_rs__t3 has no placement_guides; no spe
+  - 23:59Z intel2 containers 1 containers exit=137 (names in ot-deaths.log) lane=? | last: ot-rb-3431010-0-iter0 exit=137 oth-ubuntu-2972397-1798054152
