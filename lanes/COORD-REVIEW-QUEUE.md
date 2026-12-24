@@ -114355,3 +114355,9 @@ intel3: ok
   - 00:52Z epyc13 KW_FAIL CHAIN.log CLOSURE-SVC-LO/lane1222/arm_M-IB2 lane=CLOSURE-SVC-LO | 2026-12-24T00:52:41Z run-item rc=1: KW_FAIL place: de line(s), 8109951 byte(s) STAGE1-FAST {"kit": "/srv/opent
   - 00:52Z epyc13 KW_FAIL runitem.log CLOSURE-SVC-LO/lane1222/arm_M-IB2 lane=CLOSURE-SVC-LO | KW_FAIL place: de line(s), 8109951 byte(s) STAGE1-FAST {"kit": "/srv/opentallas-scratch2/claude/CLOSURE-SVC-LO
   - 00:46Z epyc14 runitem runitem-svc_hi_dsdv_svc_rs__t5-1c43d7c7  lane=M11-SVC-HI | (no error line in journal)
+- 2026-12-23 17:04 PST FLEET-FIX 30-min disk line 01:04:07Z (epyc7/8 DISK-3, epyc14 DISK-2)
+  epyc9 ? GB free, change n/a GB, top writer: no process >1 MB/min (container/overlay writes not per pid)
+  epyc10 ? GB free, change n/a GB, top writer: no process >1 MB/min (container/overlay writes not per pid)
+  epyc13 ? GB free, change n/a GB, top writer: no process >1 MB/min (container/overlay writes not per pid)
+  intel2 ? GB free, change n/a GB, top writer: no process >1 MB/min (container/overlay writes not per pid)
+  intel3 ? GB free, change n/a GB, top writer: no process >1 MB/min (container/overlay writes not per pid)
