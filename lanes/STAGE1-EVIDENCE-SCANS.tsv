@@ -1,4 +1,4 @@
-# 2026-12-23 19:47 EVIDENCE rows with the numbers of their pin-aware scan (sweep result of that database sha256). pins_expected: '-' until the scan is run with --expect-pins (TOOL-CHECKS guard)
+# 2026-12-23 20:17 EVIDENCE rows with the numbers of their pin-aware scan (sweep result of that database sha256). pins_expected: '-' until the scan is run with --expect-pins (TOOL-CHECKS guard)
 die	unit	odb_sha256	shorts	wired	nets	pins_inspected	pins_expected	pg	powered_macros	basis	merged_drc_witness_sha_run	scan_flag	scanner_cell_pins	scanner_version
 S81	bk_sel__t2	bec3c91afb56a2b8964fa0bd018a90b281a19c61ee2b1a94ca7e502dda3e9cf6	0	279745	279853	4750	-	-	7	EVIDENCE	-	pins-expected-unchecked	CELL-PINS-UNKNOWN	-
 S81	col_h10_r0_p1__t1__cl574cc59d__pv67036687	6238d9779d743ac4fff3440fa9fcf4852e0cea17fe2b748f592d013c7cba0c62	0	330200	332316	7282	-	-	95	EVIDENCE	-	pins-expected-unchecked	CELL-PINS-UNKNOWN	-
@@ -608,10 +608,10 @@ QC	slw_fe_v1__cl95cd1d0c	1b25be8d6c8abd06bc96a5ca28dd2fa01eec442280a3caa99a8cdee
 QC	slw_fe_v1__clfe325744__cl08d14f0d	bbef4a64f1d0540bd21f6c0e86b7a8dedd4331488b8d146baa5762987e782b0a	0	388473	389097	14561	-	-	0	EVIDENCE	-	pins-expected-unchecked	CELL-PINS-UNKNOWN	-
 QC	slw_fe_v1__clfe325744__cldb4efe33	0773fb1a29b5ceb0db87855acab6a4604448f29ca413c44e36d447acb601ac8a	0	409896	410516	14539	-	-	0	EVIDENCE	-	pins-expected-unchecked	CELL-PINS-UNKNOWN	-
 QC	slw_fe_v2__cle312294d	ad1a053eb5257e68b3580480d0d70e28313e52c1c7b6f0b792f00fffd0838579	0	414695	414787	14563	-	-	0	EVIDENCE	-	pins-expected-unchecked	CELL-PINS-UNKNOWN	-
-QC	slw_fe_v2__clf110fab2	635db093eaad10e75d199b115fab1651b41374dd0ec3ea9275b1182c214874ce	0	433318	433398	14628	-	-	0	EVIDENCE	-	pins-expected-unchecked	CELL-PINS-UNKNOWN	-
+QC	slw_fe_v2__clf110fab2	17c9dd12fb228b656105d68dfea00636bbced50f0c83c8fa09f4769daaed3280	not scanned	-	-	-	-	-	-	EVIDENCE	-	NOT-SCANNED	-	-
 QC	slw_fw_v1__clf51c11d8__cl592e3d37	eedf68201d9870c6362176bfd7b4941f099d44f141a0fac6500080e0b1f89061	0	580012	590069	17972	-	-	0	EVIDENCE	-	pins-expected-unchecked	NO-CELLS	-
-QC	slw_fw_v2__cl8537f156	42825e5bb61c5ba57ba9488c3cd997f236f369beaa349e7e2f8d8d908587eb43	0	463023	463276	16901	-	-	0	EVIDENCE	-	pins-expected-unchecked	CELL-PINS-UNKNOWN	-
-QC	slw_fw_v2__cl8f84514c	0897f930cd94f8e11348ce2941be486be2fc41c7f83ed90ffc684771b11a0520	0	458444	458682	16939	-	-	0	EVIDENCE	-	pins-expected-unchecked	CELL-PINS-UNKNOWN	-
+QC	slw_fw_v2__cl8537f156	5697ba96490ac45050e1d72008fba262543a92a11fee6bd47b19f107efcf1529	not scanned	-	-	-	-	-	-	EVIDENCE	-	NOT-SCANNED	-	-
+QC	slw_fw_v2__cl8f84514c	5362f9638f7fe13b1c10a05a36722a0311009e661fceaebf784544e77c48abd6	not scanned	-	-	-	-	-	-	EVIDENCE	-	NOT-SCANNED	-	-
 QC	slw_fw_v3	fbd13170f11eb130fd37663a754ba27d891c0ba2a2c083fdbe1df822d17e0b19	0	474271	485279	15847	-	-	0	EVIDENCE	-	pins-expected-unchecked	CELL-PINS-UNKNOWN	-
 QC	slw_hc0__cl1bc59e1c	b935e416eb9d804c27b46b3092e4dabc3a6295e063ef861656ae70fb2af6199e	0	458997	459112	6035	-	-	0	EVIDENCE	-	pins-expected-unchecked	CELL-PINS-UNKNOWN	-
 QC	slw_hc0__cl4f54b7a3__pvd0aa3ddc	1ca6563711519dfcfcf29d69611416ca79b9bca0901e03df25ef520d9c819f61	0	480975	481076	6039	-	-	0	EVIDENCE	-	pins-expected-unchecked	CELL-PINS-UNKNOWN	-
