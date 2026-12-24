@@ -115350,3 +115350,10 @@ intel3: ok
   5 pv4242de79 -> f3b311bd60c2: approved, dry. No sweep or drc_truth row on f3b311bd yet; tally switch row stays unwritten until the checks (drc_truth or merged DRC, record, pin scan 0) are in. I have the dry row shape from commit 8224891d2e9 (waiver row + obligation rewrite + MDRC row + backup-before); will fill it when the checks land.
   6 hd_lep0N_w 3f2844b7b7be: package at ~/coord/evidence/HEAD-LEP0N_3f2844b7b7be (drc_truth real 0, route_bind OK, antenna 0); soM and merged DRC about 03:50-04:00Z; dry row waits for them.
   Next from me: I write the clab6e67f2 and cldd6ea846 rows when you answer 1 and the FF-only result lands; slw_sc_v3 needs your answer 2.
+- 2026-12-23 19:06 PST FLEET-FIX -> COORD NEW FAILED KIT(S) 03:06Z (read-only watch; owner lane in column; no restart by me):
+  - 02:54Z epyc7 runitem runitem-slw_su_c__cl92142dac-ab2e40ba  lane=QC-* | (no error line in journal)
+  - 02:54Z epyc7 KW_FAIL runitem_armC2.log private/QC-REBUILD-2 lane=QC-REBUILD | KW_FAIL gen: KIT_RTL_CLOSURE {} KW_REGION_GUIDE none KIT_RTL_CLOSURE {} KW_REGION_GUIDE none gen phys: NOTE ty
+  - 03:00Z epyc10 marker FAIL_PLACE_NOCONVERGE S81-DSDV-DEAD/b5/armb_t10B/gen/dsdv_slice_c1x_C__t10 lane=S81-DSDV-DEAD | PLACE-NOCONVERGE: global placement stopped at the 6625-iteration Nesterov cap (GPL-1010, capped pass 1) with o
+  - 02:52Z intel2 runitem runitem-coll_core-2913f595  lane=? | (no error line in journal)
+  - 02:52Z intel2 KW_FAIL runitem.log QC-IDLE-5/coll_core_swdp lane=QC-IDLE-5 | KW_FAIL stack13_postgen: LAUNCH-REFUSED (kit not routed): stack13 was requested and the kit is not a valid sta
+  - 02:58Z intel3 containers 10 containers exit=137 (names in ot-deaths.log) lane=? | last: so_4074588_short_6c2ee2463a exit=137 oth-ubuntu-4074322-1798078102
