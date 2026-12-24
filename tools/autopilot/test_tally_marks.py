@@ -997,6 +997,8 @@ def test_export_gate_passes_real_candidates_only_when_the_waiver_row_covers_them
     assert _gate_mark(tmp_path, 16) is None                                       # the row dismisses 16 markers of exactly this database
     (tmp_path / "x").mkdir()
     assert _gate_mark(tmp_path / "x", 17) == "DRC-FAIL real 17"                    # one more than the row covers: stays FAIL
+    (tmp_path / "w").mkdir()
+    assert _gate_mark(tmp_path / "w", 15) == "DRC-FAIL real 15"                    # the row dismisses MORE than this record has: not the same state, stays FAIL (== not >=)
 
 
 def test_export_gate_stays_fail_without_a_valid_row(tmp_path):
