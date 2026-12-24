@@ -625,11 +625,17 @@ def abstract_lef(P, tn, slots_only_pins=False, islands=None, module_name=None, l
 def clock_taps(P):
     """[(part, port, x_die, y_die)] every partition clock tap (R4 grid + early core taps), snapped as the kit."""
     out = []
-    for n, p in sorted(P.parts.items()):
+    pins, parts = {}, sorted(P.parts.items())
+    t0, step = time.time(), int(os.environ.get("OT_CLOCK_TAPS_LOG_EVERY", "25"))
+    for k, (n, p) in enumerate(parts):
         tn = p["type"]
-        for port, x, y in gen_phys.die_clock_pins(P, tn):
+        if tn not in pins:      # die_clock_pins(P, tn) depends on the type only (type frame): once per type, not per partition
+            pins[tn] = gen_phys.die_clock_pins(P, tn)
+        for port, x, y in pins[tn]:
             X, Y = P.to_die(n, (x, y))
             out.append((n, port, round(X, 3), round(Y, 3)))
+        if step and (k + 1) % step == 0:
+            print(f"clock_taps: {k + 1}/{len(parts)} partitions, {len(pins)} types, {time.time() - t0:.0f} s", file=sys.stderr, flush=True)
     return out
 
 

@@ -3,10 +3,62 @@
 Only a rectangular, zero-origin macro and an explicitly named real clock pin
 are supported. Unsupported geometry raises; callers retain their solid box.
 """
+import functools
+import hashlib
+import json
 import math
+import os
 import re
 
 _NUM = r'[-+]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][-+]?\d+)?'
+
+
+# CLK-TOOL-LEF-CACHE: the geometry / access functions below are pure functions of (LEF text, master, pin / access, top,
+# site, margins).  The die clock-tap loop asks for them once per tap port of every partition (QC: 377 partitions, a 37 MB
+# LEF re-parsed by regex each time, ~3 partitions a minute).  The results are kept per content sha of the text;
+# OT_LEF_CLOCK_ENTRY_NOCACHE=1 runs the functions uncached (exceptions are never cached; mutable results are copied out).
+_SHA_BY_ID = {}      # id(text) -> (text, sha): the text object is kept, so its id cannot be reused by another string
+_MEMO = {}
+
+
+def text_sha(text):
+    e = _SHA_BY_ID.get(id(text))
+    if e is not None and e[0] is text:
+        return e[1]
+    sha = hashlib.sha256(text.encode("utf-8", "surrogatepass")).hexdigest()
+    if len(_SHA_BY_ID) >= 6:
+        _SHA_BY_ID.pop(next(iter(_SHA_BY_ID)))
+    _SHA_BY_ID[id(text)] = (text, sha)
+    return sha
+
+
+def _memoized(limit, key, out):
+    """cache decorator: key(*a) -> hashable (without the text); out(value) -> the object handed to the caller"""
+    def deco(fn):
+        store = _MEMO.setdefault(fn.__name__, {})
+
+        @functools.wraps(fn)
+        def wrapper(text, *a, **kw):
+            if os.environ.get("OT_LEF_CLOCK_ENTRY_NOCACHE") == "1":
+                return fn(text, *a, **kw)
+            k = (text_sha(text),) + key(*a, **kw)
+            if k not in store:
+                if len(store) >= limit:
+                    store.pop(next(iter(store)))
+                store[k] = fn(text, *a, **kw)
+            return out(store[k])
+        wrapper.uncached = fn
+        return wrapper
+    return deco
+
+
+def _j(v):
+    return json.dumps(v, sort_keys=True)
+
+
+def _copy_geometry(v):
+    blocks, target, size = v
+    return list(blocks), list(target), size
 
 
 def transform(rect, size, site):
@@ -20,6 +72,7 @@ def transform(rect, size, site):
     return (x+min(a,c), y+min(b,d), x+max(a,c), y+max(b,d))
 
 
+@_memoized(64, lambda master, pin, top, site: (master, pin, top, tuple(site)), _copy_geometry)
 def resite_geometry(text, master, pin, top, site):
     """Only accept a single, line-oriented rectangular macro for an M7 move.
 
@@ -79,6 +132,7 @@ def resite_geometry(text, master, pin, top, site):
     return geometry('\n'.join(lines), master, pin, top, site)
 
 
+@_memoized(256, lambda master, pin, top, site: (master, pin, top, tuple(site)), _copy_geometry)
 def geometry(text, master, pin, top, site):
     """Return actual transformed upper OBS/other PIN boxes and target PIN boxes.
 
@@ -160,6 +214,7 @@ def entry_clear(footprints, blocks, target, top):
     return real and connected and not any(overlap(a,b) for layer,b in blocks for a in footprints.get(layer,()))
 
 
+@_memoized(4096, lambda master, access, top, site, entry_box: (master, _j(access), top, tuple(site), tuple(entry_box)), lambda v: v)
 def validate_access(text, master, access, top, site, entry_box):
     """Fail-closed private opt-in, independently consumed by GEN and preflight.
 
@@ -196,6 +251,7 @@ def _subtract(a, b):
             if r[0] < r[2] and r[1] < r[3]]
 
 
+@_memoized(256, lambda master, access, top, site, margins: (master, _j(access), top, tuple(site), _j(margins)), lambda v: {k: list(b) for k, b in v.items()})
 def access_windows(text, master, access, top, site, margins):
     """{layer: [macro-frame box]}: each M(top-1)/M(top) conductor footprint of the plan's clock_entry_access mapped
     back into the macro frame (R0/MY/MX/R180 are involutions) and grown by that layer's spacing margin (one routing
@@ -218,6 +274,7 @@ def access_windows(text, master, access, top, site, margins):
     return out
 
 
+@_memoized(6, lambda master, access, top, site, margins: (master, _j(access), top, tuple(site), _j(margins)), lambda v: v)
 def derive_access_lef(text, master, access, top, site, margins):
     """DIE-QC-97 11-09: the parent-side access abstract of a signed view, by construction.
 

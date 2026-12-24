@@ -2611,6 +2611,36 @@ def _lef_metal_top(lef_text):
     return max([int(v) for v in re.findall(r"\bLAYER\s+M(\d+)\b", lef_text)] or [0])
 
 
+# CLK-TOOL-LEF-CACHE: entry_block_boxes runs once per tap port of every partition (die_trial.clock_taps) and read, scanned and
+# re-derived the same 37 MB LEF each time.  The text is kept per (path, mtime, size, errors) and the metal top per content sha
+# (OT_LEF_CLOCK_ENTRY_NOCACHE=1: read and scan every time, as before).
+_LEF_TEXT = {}
+_LEF_MTOP = {}
+
+
+def _lef_read(f, errors=None):
+    """f.read_text(errors=errors or 'strict') kept per file identity (path, mtime_ns, size, errors)"""
+    if os.environ.get("OT_LEF_CLOCK_ENTRY_NOCACHE") == "1":
+        return f.read_text(errors=errors or "strict")
+    st = f.stat()
+    k = (str(f), st.st_mtime_ns, st.st_size, errors or "strict")
+    if k not in _LEF_TEXT:
+        if len(_LEF_TEXT) >= 4:
+            _LEF_TEXT.pop(next(iter(_LEF_TEXT)))
+        _LEF_TEXT[k] = f.read_text(errors=errors or "strict")
+    return _LEF_TEXT[k]
+
+
+def _lef_metal_top_cached(text):
+    if os.environ.get("OT_LEF_CLOCK_ENTRY_NOCACHE") == "1":
+        return _lef_metal_top(text)
+    from lef_clock_entry import text_sha
+    k = text_sha(text)
+    if k not in _LEF_MTOP:
+        _LEF_MTOP[k] = _lef_metal_top(text)
+    return _LEF_MTOP[k]
+
+
 def _placed_entries(t):
     """{placed inst name: plan entry} for type_macros rows.  DIE-QC-97 11-09: a declared hard core wins over a
     contents[] entry of the same instance name (QC cbx_q10 u_t30: contents qfd_tile_nl_romleaf_rpf, no orient, no
@@ -2718,7 +2748,7 @@ def entry_block_boxes(P, tn, root=None, port=None, entry_xy=None):
         om = re.fullmatch(r"M(\d+)", str(c.get("obs_max") or ""))
         try:
             f = _CR.resolve(lef, base)
-            mtop = _lef_metal_top(f.read_text(errors="replace")) if f.is_file() else None
+            mtop = _lef_metal_top_cached(_lef_read(f, "replace")) if f.is_file() else None
         except (OSError, ValueError):
             mtop = None
         if mtop is None:
@@ -2730,7 +2760,7 @@ def entry_block_boxes(P, tn, root=None, port=None, entry_xy=None):
             if matched:
                 from lef_clock_entry import validate_access
                 # DIE-QC-97: judged on the access abstract the kit stages (stage_clock_entry_lefs), not the blanket
-                validate_access(clock_entry_lef(P, tn, c, mod, f.read_text(), x, y, o)[0], mod, access, top,
+                validate_access(clock_entry_lef(P, tn, c, mod, _lef_read(f), x, y, o)[0], mod, access, top,
                                 (float(x), float(y), o), _pin_box(P, tn, port, *entry_xy))
                 continue  # only this named utility pin; every other port retains the solid macro
         if mtop < top - 1:
