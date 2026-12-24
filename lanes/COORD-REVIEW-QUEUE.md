@@ -118025,3 +118025,14 @@ intel3: ok
 - OPS-LANE 00:03 PST trend: intel3 scratch2 130652 MB.
 - 2026-12-24 00:04 PST WORKSTATION DISK: my clone /dev/shm/toolfix-m6 was sparse-set to lanes/physical/tools (physical was the 24 GB); now sparse set to tools/die_plan + tools/fleet only: 3.3 GB total (2.98 GB of it .git), no uncommitted work (branches pushed: #1033/#1037 merged). df -m /dev/shm: 47464 MB available (was ~0). NOTE: / (md0p1) is still at 100%, 85 MB free; /dev/shm is not the cause of that. My own files on / are small (/tmp/toolfix-w, a few MB; I removed 4 subdirs). Not mine: I will not delete other lanes' files. Also: the fw3 shape dump is stuck in ot-run waiting for memory on epyc7 (MemAvailable -133 GB); I copied the counted db (sha 38f6db11) to epyc10 TOOLFIX/sd_fw3/fw3.odb (piped, not via workstation disk) and will run it there.
 - 2026-12-24 00:04 PST ALERT [OT-TOOLS-SYNC -> COORD] runtime sync FAILED, rt/current stays e46b3d1cbc8f: RuntimeError: /srv/opentallas-scratch2/claude/rt: 86 GB free < 100 GB (OT_RT_MIN_FREE_GB); nothing written (pruned 0)
+- OPS-LANE 00:04 PST trend: epyc10 scratch2 391376 MB (floor 50 GB), epyc14 scratch2 369803 MB (floor 150 GB).
+- 2026-12-24 00:04 PST FLEET HOSTS TABLE 2026-12-24 00:04 PST (thread cap = the per-host cap ot-fairshare enforces, shown in FAIRSHARE-STATUS; load vs hw threads):
+  host | MemAvail GB / total | scratch2 free GB | load1 / hw threads | job threads / fairshare cap | alert
+  epyc7 | 176 / 1007 | 166 | 124.85 / 96 | ? / ? | -
+  epyc8 | 239 / 1007 | 649 | 95.53 / 96 | ? / ? | -
+  epyc9 | 433 / 1007 | 34 | 74.57 / 96 | ? / ? | -
+  epyc10 | 253 / 1007 | 382 | 60.53 / 96 | ? / ? | -
+  epyc13 | 734 / 1007 | 301 | 16.55 / 96 | ? / ? | -
+  epyc14 | 212 / 1007 | 361 | 150.09 / 96 | ? / ? | -
+  intel3 | 407 / 1007 | 125 | 132.47 / 112 | ? / ? | -
+  intel2 | 446 / 1007 | 85 | 61.45 / 112 | ? / ? | -
