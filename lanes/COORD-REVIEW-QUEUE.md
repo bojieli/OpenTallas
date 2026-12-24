@@ -118036,3 +118036,4 @@ intel3: ok
   epyc14 | 212 / 1007 | 361 | 150.09 / 96 | ? / ? | -
   intel3 | 407 / 1007 | 125 | 132.47 / 112 | ? / ? | -
   intel2 | 446 / 1007 | 85 | 61.45 / 112 | ? / ? | -
+- 2026-12-24 00:05 PST FIRST POOL RESULT (class B, archived SDC, db sha bound, kit capsule restore): ot_s81sl_leaf__t27 db 820f1f9b990d: NOT SIGNED. TT setup WNS -66.61 ps, FF hold -92.92 ps, core_n (internal hold ends) 1067, port-start 1; signoff says drc NOT RUN (drc_truth not yet run on it). Fails by internal hold AND setup, so not a pure pads-recipe hold case. One data point only; t26/t44/t53 still running; pool continues. The pack for hub evidence is written by poolw4 after the run.
