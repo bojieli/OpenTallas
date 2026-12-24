@@ -245,14 +245,14 @@ QC	sle_stm_v2__cl55be2264	86c7fbf0f700	ot_rom_4096x266_m8	ff	b8cd5098208b	unboun
 QC	sle_stm_v2__cl55be2264	86c7fbf0f700	ot_rom_4096x266_m8	tt	f8427fe04089	unbound	unknown	unknown (record says: miss)	
 QC	sle_stm_v2__cl7b3062fa	8987c6743584	(no child masters)				n/a		
 QC	sle_stm_v3	829b145d5c1e	(no child masters)				n/a		
-QC	sle_su_l1__clc6d66f5b	823ef975fe1e	qfd_qc_su_lane_w_l4	ff	9c18460d9229	bound	yes	yes (bound by child record/db)	
-QC	sle_su_l1__clc6d66f5b	823ef975fe1e	qfd_qc_su_lane_w_l4	tt	b2afdafea269	bound	yes	yes (bound by child record/db)	
-QC	sle_su_l1__clc6d66f5b	823ef975fe1e	qfd_qc_su_lane_w_l5	ff	93dc8ce54ab4	bound	yes	yes (bound by child record/db)	
-QC	sle_su_l1__clc6d66f5b	823ef975fe1e	qfd_qc_su_lane_w_l5	tt	3f403b3584ca	bound	yes	yes (bound by child record/db)	
-QC	sle_su_l1__clc6d66f5b	823ef975fe1e	qfd_qc_su_lane_w_l6	ff	10f8d4e5df53	bound	yes	yes (bound by child record/db)	
-QC	sle_su_l1__clc6d66f5b	823ef975fe1e	qfd_qc_su_lane_w_l6	tt	26ecd9d9b590	bound	yes	yes (bound by child record/db)	
-QC	sle_su_l1__clc6d66f5b	823ef975fe1e	qfd_qc_su_lane_w_l7	ff	70e93e7d9f94	bound	yes	yes (bound by child record/db)	
-QC	sle_su_l1__clc6d66f5b	823ef975fe1e	qfd_qc_su_lane_w_l7	tt	72077e9cba4e	bound	yes	yes (bound by child record/db)	
+QC	sle_su_l1__clc6d66f5b	823ef975fe1e	qfd_qc_su_lane_w_l4	ff	9c18460d9229	bound	yes	yes (bound by child record/db)	RETIME-RUNNING: K libs of qfd_qc_su_lane_w (up to 13 ps clock-to-output and 7 ps setup optimistic) [COORD 12-24; cl76fb247e l0..l3 consumed PIN-GAP K libs; clc6d66f5b l4..l7 K too]
+QC	sle_su_l1__clc6d66f5b	823ef975fe1e	qfd_qc_su_lane_w_l4	tt	b2afdafea269	bound	yes	yes (bound by child record/db)	RETIME-RUNNING: K libs of qfd_qc_su_lane_w (up to 13 ps clock-to-output and 7 ps setup optimistic) [COORD 12-24; cl76fb247e l0..l3 consumed PIN-GAP K libs; clc6d66f5b l4..l7 K too]
+QC	sle_su_l1__clc6d66f5b	823ef975fe1e	qfd_qc_su_lane_w_l5	ff	93dc8ce54ab4	bound	yes	yes (bound by child record/db)	RETIME-RUNNING: K libs of qfd_qc_su_lane_w (up to 13 ps clock-to-output and 7 ps setup optimistic) [COORD 12-24; cl76fb247e l0..l3 consumed PIN-GAP K libs; clc6d66f5b l4..l7 K too]
+QC	sle_su_l1__clc6d66f5b	823ef975fe1e	qfd_qc_su_lane_w_l5	tt	3f403b3584ca	bound	yes	yes (bound by child record/db)	RETIME-RUNNING: K libs of qfd_qc_su_lane_w (up to 13 ps clock-to-output and 7 ps setup optimistic) [COORD 12-24; cl76fb247e l0..l3 consumed PIN-GAP K libs; clc6d66f5b l4..l7 K too]
+QC	sle_su_l1__clc6d66f5b	823ef975fe1e	qfd_qc_su_lane_w_l6	ff	10f8d4e5df53	bound	yes	yes (bound by child record/db)	RETIME-RUNNING: K libs of qfd_qc_su_lane_w (up to 13 ps clock-to-output and 7 ps setup optimistic) [COORD 12-24; cl76fb247e l0..l3 consumed PIN-GAP K libs; clc6d66f5b l4..l7 K too]
+QC	sle_su_l1__clc6d66f5b	823ef975fe1e	qfd_qc_su_lane_w_l6	tt	26ecd9d9b590	bound	yes	yes (bound by child record/db)	RETIME-RUNNING: K libs of qfd_qc_su_lane_w (up to 13 ps clock-to-output and 7 ps setup optimistic) [COORD 12-24; cl76fb247e l0..l3 consumed PIN-GAP K libs; clc6d66f5b l4..l7 K too]
+QC	sle_su_l1__clc6d66f5b	823ef975fe1e	qfd_qc_su_lane_w_l7	ff	70e93e7d9f94	bound	yes	yes (bound by child record/db)	RETIME-RUNNING: K libs of qfd_qc_su_lane_w (up to 13 ps clock-to-output and 7 ps setup optimistic) [COORD 12-24; cl76fb247e l0..l3 consumed PIN-GAP K libs; clc6d66f5b l4..l7 K too]
+QC	sle_su_l1__clc6d66f5b	823ef975fe1e	qfd_qc_su_lane_w_l7	tt	72077e9cba4e	bound	yes	yes (bound by child record/db)	RETIME-RUNNING: K libs of qfd_qc_su_lane_w (up to 13 ps clock-to-output and 7 ps setup optimistic) [COORD 12-24; cl76fb247e l0..l3 consumed PIN-GAP K libs; clc6d66f5b l4..l7 K too]
 QC	slw_fe_v2__clf110fab2	b8ce4bd8305d	(no child masters)				n/a		
 QC	slw_fw_v2__cl8537f156	422326def281	(no child masters)				n/a		
 QC	slw_fw_v2__cl8f84514c	0859a5c5f966	(no child masters)				n/a		
@@ -337,14 +337,14 @@ QC	slw_st_b_v2__pvc2ec5bfb	507f23fd34ef	(no child masters)				n/a
 QC	slw_stm_v2__cl1ca9c415	044d1e2f62db	(no child masters)				n/a		
 QC	slw_stm_v2__cl9beb65e6	ff7f4e89fa24	(no child masters)				n/a		
 QC	slw_stm_v3	71dc52b2e528	(no child masters)				n/a		
-QC	slw_su_l0__cl76fb247e	2249c63e5d8a	qfd_qc_su_lane_w_l0	ff	cf20c3ca60d5	unbound	NO	NO (old/consumed lib: qfd_qc_su_lane_w_l0)	RETIME-RUNNING
-QC	slw_su_l0__cl76fb247e	2249c63e5d8a	qfd_qc_su_lane_w_l0	tt	1cfd7252dc19	unbound	NO	NO (old/consumed lib: qfd_qc_su_lane_w_l0)	RETIME-RUNNING
-QC	slw_su_l0__cl76fb247e	2249c63e5d8a	qfd_qc_su_lane_w_l1	ff	1a038f563ead	unbound	unknown	unknown (record says: miss)	RETIME-RUNNING
-QC	slw_su_l0__cl76fb247e	2249c63e5d8a	qfd_qc_su_lane_w_l1	tt	9cc5fee8eebf	unbound	unknown	unknown (record says: miss)	RETIME-RUNNING
-QC	slw_su_l0__cl76fb247e	2249c63e5d8a	qfd_qc_su_lane_w_l2	ff	84a6ba74da8c	unbound	unknown	unknown (record says: miss)	RETIME-RUNNING
-QC	slw_su_l0__cl76fb247e	2249c63e5d8a	qfd_qc_su_lane_w_l2	tt	d1f827061714	unbound	unknown	unknown (record says: miss)	RETIME-RUNNING
-QC	slw_su_l0__cl76fb247e	2249c63e5d8a	qfd_qc_su_lane_w_l3	ff	a7da748f0b11	unbound	unknown	unknown (record says: miss)	RETIME-RUNNING
-QC	slw_su_l0__cl76fb247e	2249c63e5d8a	qfd_qc_su_lane_w_l3	tt	0efc8d2aa291	unbound	unknown	unknown (record says: miss)	RETIME-RUNNING
+QC	slw_su_l0__cl76fb247e	2249c63e5d8a	qfd_qc_su_lane_w_l0	ff	cf20c3ca60d5	unbound	NO	NO (old/consumed lib: qfd_qc_su_lane_w_l0)	RETIME-RUNNING: K libs of qfd_qc_su_lane_w (up to 13 ps clock-to-output and 7 ps setup optimistic) [COORD 12-24; cl76fb247e l0..l3 consumed PIN-GAP K libs; clc6d66f5b l4..l7 K too]
+QC	slw_su_l0__cl76fb247e	2249c63e5d8a	qfd_qc_su_lane_w_l0	tt	1cfd7252dc19	unbound	NO	NO (old/consumed lib: qfd_qc_su_lane_w_l0)	RETIME-RUNNING: K libs of qfd_qc_su_lane_w (up to 13 ps clock-to-output and 7 ps setup optimistic) [COORD 12-24; cl76fb247e l0..l3 consumed PIN-GAP K libs; clc6d66f5b l4..l7 K too]
+QC	slw_su_l0__cl76fb247e	2249c63e5d8a	qfd_qc_su_lane_w_l1	ff	1a038f563ead	unbound	unknown	unknown (record says: miss)	RETIME-RUNNING: K libs of qfd_qc_su_lane_w (up to 13 ps clock-to-output and 7 ps setup optimistic) [COORD 12-24; cl76fb247e l0..l3 consumed PIN-GAP K libs; clc6d66f5b l4..l7 K too]
+QC	slw_su_l0__cl76fb247e	2249c63e5d8a	qfd_qc_su_lane_w_l1	tt	9cc5fee8eebf	unbound	unknown	unknown (record says: miss)	RETIME-RUNNING: K libs of qfd_qc_su_lane_w (up to 13 ps clock-to-output and 7 ps setup optimistic) [COORD 12-24; cl76fb247e l0..l3 consumed PIN-GAP K libs; clc6d66f5b l4..l7 K too]
+QC	slw_su_l0__cl76fb247e	2249c63e5d8a	qfd_qc_su_lane_w_l2	ff	84a6ba74da8c	unbound	unknown	unknown (record says: miss)	RETIME-RUNNING: K libs of qfd_qc_su_lane_w (up to 13 ps clock-to-output and 7 ps setup optimistic) [COORD 12-24; cl76fb247e l0..l3 consumed PIN-GAP K libs; clc6d66f5b l4..l7 K too]
+QC	slw_su_l0__cl76fb247e	2249c63e5d8a	qfd_qc_su_lane_w_l2	tt	d1f827061714	unbound	unknown	unknown (record says: miss)	RETIME-RUNNING: K libs of qfd_qc_su_lane_w (up to 13 ps clock-to-output and 7 ps setup optimistic) [COORD 12-24; cl76fb247e l0..l3 consumed PIN-GAP K libs; clc6d66f5b l4..l7 K too]
+QC	slw_su_l0__cl76fb247e	2249c63e5d8a	qfd_qc_su_lane_w_l3	ff	a7da748f0b11	unbound	unknown	unknown (record says: miss)	RETIME-RUNNING: K libs of qfd_qc_su_lane_w (up to 13 ps clock-to-output and 7 ps setup optimistic) [COORD 12-24; cl76fb247e l0..l3 consumed PIN-GAP K libs; clc6d66f5b l4..l7 K too]
+QC	slw_su_l0__cl76fb247e	2249c63e5d8a	qfd_qc_su_lane_w_l3	tt	0efc8d2aa291	unbound	unknown	unknown (record says: miss)	RETIME-RUNNING: K libs of qfd_qc_su_lane_w (up to 13 ps clock-to-output and 7 ps setup optimistic) [COORD 12-24; cl76fb247e l0..l3 consumed PIN-GAP K libs; clc6d66f5b l4..l7 K too]
 QC	sta_cland_w1081_e_s18	ad1726fc9c00	(no child masters)				n/a		
 QC	sta_cland_w1574_e_s26	be14372924d6	(no record file)				unknown	record not in signed-store	
 QC	sta_cland_w259_s_s6	7ca067ff539f	(no child masters)				n/a		
