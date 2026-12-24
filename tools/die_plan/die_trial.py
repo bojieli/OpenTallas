@@ -718,25 +718,41 @@ TAP_TERMINAL_LEF = None        # callable(part) -> kit abstract LEF path of the 
 TAP_STUB_MOVED = []            # (port, from (x, y), to (x, y)) of every stub moved onto its terminal
 
 
-def lef_pin_rects(path, pin):
-    """[(layer, x0, y0, x1, y1)] um of the PORT rectangles of one LEF pin (type frame)"""
-    out, ins, layer = [], False, None
+_LEF_PINS_ALL = {}      # (path, mtime_ns, size) -> {pin: [(layer, x0, y0, x1, y1)]}: one pass per LEF for every pin (LEF-ONEPASS)
+
+
+def _lef_pins_all(path):
+    """every pin of the file -> its PORT rectangles, exactly what lef_pin_rects(path, pin) of the former per-pin reader returned for that pin:
+    the rectangles of every PIN block named `pin` in file order, the pin closed at the first OBS met while it is the current pin (its LAYER state is its own)"""
+    st = os.stat(path)
+    key = (str(path), st.st_mtime_ns, st.st_size)
+    got = _LEF_PINS_ALL.get(key)
+    if got is not None:
+        return got
+    out, layers, closed, cur = {}, {}, set(), None
     with open(path, errors="replace") as f:
         for line in f:
             t = line.split()
             if not t:
                 continue
             if t[0] == "PIN":
-                ins = t[1] == pin
-            elif ins and t[0] == "LAYER":
-                layer = t[1]
-            elif ins and t[0] == "RECT" and layer:
+                cur = t[1]
+                out.setdefault(cur, [])
+            elif cur is not None and cur not in closed and t[0] == "LAYER":
+                layers[cur] = t[1]
+            elif cur is not None and cur not in closed and t[0] == "RECT" and layers.get(cur):
                 v = [float(a) for a in (t[1:5] if t[1] != "MASK" else t[3:7])]
-                out.append((layer, *v))
+                out[cur].append((layers[cur], *v))
             elif t[0] == "OBS":
-                if ins:
-                    break
+                if cur is not None:
+                    closed.add(cur)
+    _LEF_PINS_ALL[key] = out
     return out
+
+
+def lef_pin_rects(path, pin):
+    """[(layer, x0, y0, x1, y1)] um of the PORT rectangles of one LEF pin (type frame)"""
+    return list(_lef_pins_all(path).get(pin, ()))
 
 
 def stub_on_terminal(P, stripes, part, pin, x, y, lef, width=TAP_PIN_W_UM, length=TAP_PIN_LEN_UM, ok=None):
@@ -6868,32 +6884,68 @@ def provisional_pin_lines(P, names):
     return out
 
 
-def _lef_pin_rect(path, macro, pin):
-    """first PORT rectangle (layer, x0, y0, x1, y1 um) of PIN `pin` of MACRO `macro` and the macro SIZE, streamed: the pins of an exact-wire
-    abstract come before its OBS, so the (GB-size) file is read only up to there.  None when the macro or the pin is absent."""
-    inm = cur = None
-    size = layer = None
-    want = {pin, pin + "[0]"}
+def _lef_pin_rects_multi(path, wants):
+    return _lef_scan(path, wants)[0]
+
+
+def _lef_scan(path, wants):
+    """-> (results, macros seen) of _lef_pin_rects_multi.  LEF-ONEPASS 12-24 (COORD, HEAD die kit: 3 h of one 1 GB abstract read per boundary port): wants = {macro: {pin, ...}} -> {(macro, pin): ((layer, x0, y0, x1, y1), (w, h)) | None}
+    in ONE streamed pass of the file.  Per (macro, pin) exactly the semantics of the former _lef_pin_rect: the first PORT rectangle of PIN `pin` / `pin[0]` of the MACRO and the
+    macro SIZE seen so far; None when the macro or the pin is absent or the macro's OBS comes first.  The pass stops when every wanted pin is settled."""
+    res = {}
+    state = {m: {"size": None, "cur": (), "layer": {}, "open": set(pins)} for m, pins in wants.items()}
+    names = {m: {} for m in wants}
+    for m, pins in wants.items():
+        for p in pins:
+            names[m].setdefault(p, []).append(p)
+            names[m].setdefault(p + "[0]", []).append(p)
+    live = set(wants)
+    inm = None
+    seen = set()
     with open(path) as fh:
         for ln in fh:
             t = ln.split()
             if not t:
                 continue
             if t[0] == "MACRO":
-                inm = t[1] == macro
-            elif not inm:
+                inm = t[1] if t[1] in state else None
+                if inm:
+                    seen.add(inm)
                 continue
-            elif t[0] == "SIZE":
-                size = (float(t[1]), float(t[3]))
+            if inm is None or inm not in live:
+                continue
+            st = state[inm]
+            if t[0] == "SIZE":
+                st["size"] = (float(t[1]), float(t[3]))
             elif t[0] == "OBS":
-                return None
+                for p in st["open"]:
+                    res[(inm, p)] = None
+                st["open"] = set()
+                live.discard(inm)
             elif t[0] == "PIN":
-                cur = t[1] if t[1] in want else None
-            elif cur and t[0] == "LAYER":
-                layer = t[1]
-            elif cur and t[0] == "RECT":
-                return (layer, *map(float, t[1:5])), size
-    return None
+                st["cur"] = tuple(p for p in names[inm].get(t[1], ()) if p in st["open"])
+            elif st["cur"] and t[0] == "LAYER":
+                for p in st["cur"]:
+                    st["layer"][p] = t[1]
+            elif st["cur"] and t[0] == "RECT":
+                for p in st["cur"]:
+                    res[(inm, p)] = ((st["layer"].get(p), *map(float, t[1:5])), st["size"])
+                    st["open"].discard(p)
+                st["cur"] = ()
+                if not st["open"]:
+                    live.discard(inm)
+            if not live:
+                break
+    for m, pins in wants.items():
+        for p in pins:
+            res.setdefault((m, p), None)
+    return res, seen
+
+
+def _lef_pin_rect(path, macro, pin):
+    """first PORT rectangle (layer, x0, y0, x1, y1 um) of PIN `pin` of MACRO `macro` and the macro SIZE, streamed: the pins of an exact-wire
+    abstract come before its OBS, so the (GB-size) file is read only up to there.  None when the macro or the pin is absent."""
+    return _lef_pin_rects_multi(path, {macro: {pin}})[(macro, pin)]
 
 
 def ports_at_block_pins(P, out, names, lefs):
@@ -6927,14 +6979,24 @@ def ports_at_block_pins(P, out, names, lefs):
         else:
             multi[name] = pl
     ports_at_block_pins.not_single = {n: [f"{i}.{p}[{k}]" for i, p, k, _w in pl] for n, pl in multi.items() if len(pl) > 1}
-    macro_file = {}
+    wants = {}                                              # LEF-ONEPASS 12-24: macro -> the pins wanted of it, then ONE pass per abstract file (a pass per port streamed a 1 GB file 3 h)
+    for name in names or []:
+        u = use.get(name, [])
+        if len(u) == 1:
+            wants.setdefault(u[0][2], set()).add(u[0][1])
+    macro_file, found = {}, {}
     for leaf in lefs:
         p = out.parent / "abstracts" / leaf
+        todo = {m: pins for m, pins in wants.items() if m not in macro_file}
+        if not todo:
+            break
         if p.exists():
-            with open(p) as fh:
-                for ln in fh:
-                    if ln.startswith("MACRO "):
-                        macro_file.setdefault(ln.split()[1], p)
+            res, seen = _lef_scan(p, todo)
+            for m in seen:
+                macro_file[m] = p                           # the first file that holds the macro, as before
+            for (m, pn), r in res.items():
+                if m in seen:
+                    found[(m, pn)] = r
     lines, rest, rows = [], [], []
     for name in names or []:
         u = use.get(name, [])
@@ -6942,7 +7004,7 @@ def ports_at_block_pins(P, out, names, lefs):
             rest.append(name)
             continue
         inst, pin, mod = u[0]
-        got = _lef_pin_rect(macro_file[mod], mod, pin)
+        got = found[(mod, pin)]
         if got is None:
             rest.append(name)
             continue
