@@ -10789,3 +10789,4 @@
 - 2026-12-23 20:25 PST FLEET epyc13 hourly: dockerd D-state 6 of 220 threads; io PSI avg10=53.64 avg60=47.86; load 135.49
 - 2026-12-23 20:30 PST FLEET epyc8 disk 20:30 PST: 100% used, 74 GB free (posted on change only: bucket or >=15 GB step; last 49 GB): below 200 GB (advisory only: disk is not an admission limit, owner 12-13; nothing is stopped by this line)
 - 2026-12-23 20:30 PST FLEET fleet-watch ALERT epyc10: MEM<100GB. MemAvailable 56 GB of 1007, scratch2 free 350 GB, load 91.91 (hw threads 96), job threads ?/?. Redirect the next launches.
+- 2026-12-23 20:36 PST FLEET ALERT epyc8 scratch2 free 78 GB (under 150). Nothing is paused (no pause mechanism): nothing (pause mechanism removed, OWNER 12-13; this line only reports). Other large out-of-scope writers need your OK: tell me which.
