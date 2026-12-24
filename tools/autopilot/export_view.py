@@ -159,6 +159,9 @@ def export(kit, signoff, out_root, die, base=None, lec=None, src_commit=None, fl
     lib_corner = corner_guard(view["files"], mod)      # a TT-like "FF" ETM (two-scene write_timing_model, bc scene) must not be published
     if lib_corner and lib_corner["status"] == "REFUSED":
         problems.append(f"FF library is not an FF library ({lib_corner['reason']}); make views/<mod>_ff.lib with tools/die_plan/kit_views_per_corner.sh (by-hand command in its header)")
+    for rel, src in sorted(view["files"].items()):         # TOOLFIX 12-24 (QC-REBUILD-3): a failed copy left 0-byte libs and the view still said complete
+        if os.path.isfile(src) and os.path.getsize(src) == 0:
+            problems.append(f"{rel} is empty (0 bytes): {src}")
     prov = view["provenance"]
     kitblk = prov["kit"]
     pf = os.path.join(kit, "pins.json")
