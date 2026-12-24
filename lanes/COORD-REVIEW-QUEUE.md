@@ -117206,3 +117206,14 @@ intel3: ok
 - 2026-12-23 22:24 PST DIED [QC-REBUILD] ot-run oth-ubuntu-3022253-1798091477 on mighty-parakeet: rc=2 after 1966 s, ended 06:23:59, log /srv/opentallas-scratch2/claude/QC-REBUILD/fe2k/k11p/bind_s4tools.log, cmd: --plan-job bind --mem 64 --hosts epyc13 --dir /srv/opentallas-scratch2/claude/QC-REBUILD/fe2k/k11p -- env OT_PLAN_GATE_PRE_REUSE=0 OT_TOOLST | class=NO-PATTERN cause=OT-RUN-EVIDENCE ./bind_s4tools.log: bind: plan_gate_pre (beside the bind) refused rc 2; the outputs in /srv/op; job log tail: ./bind_s4tools.log: bind: plan_gate_pre WARN DERIVEDNAME slw_su_l1__cla2a78701: 1 referenced relay name(s) gone from the tree that the bind re-picks / re-solves itself (e.g. clock/landing_contract/collector_children/1/node = rst_rl_105) ./b
 - 2026-12-23 22:24 PST FLEET-FIX [FLEET-FIX -> COORD] epyc10 watch 06:24Z: MemAvailable 196 GB; containers HEAD merged DRC 0.0 GB (declared 120), pvec137455 0.0 GB (declared 64, class peak 195). No new job over 32 GB on epyc10 (COORD).
 - 2026-12-23 22:25 PST NEEDS-ACTION [UNCOUNTED-SIGNED -> COORD + s81 owner] s81/col_h9_r0_p3__t1__cl0cd90c0e__pv4cfde03b signed but not counted for 2.1 h: missing gate merged-GDS DRC (retired record col_h9_r0_p3__t1__cl0cd90c0e__pv4cfde03b: MERGED-DRC-PENDING (no full merged-layout DRC PASS yet)); table lanes/UNCOUNTED-SIGNED.md
+- 2026-12-23 22:24 PST [PLACE-S81-LEAF watch] a37-court14[generate_abstract.log  PSL_GRT_RC 0  no NEXT_ITERATION record (no overflow stop)] b57-growN2[generate_abstract.log  PSL_GRT_RC 0  no NEXT_ITERATION record (no overflow stop)] b57-growN3[generate_abstract.log  PSL_GRT_RC 0  no NEXT_ITERATION record (no overflow stop)] d56-court[generate_abstract.log  PSL_GRT_RC 0  no NEXT_ITERATION record (no overflow stop)] e6-growW-rf[generate_abstract.log  PSL_GRT_FINAL Layer Resource Demand Usage (%) Max H / Max V / Total Congestion OT layer overflow final: total ] st14-slot[generate_abstract.log FAIL_route, PSL_GRT_RC 0  no NEXT_ITERATION record (no overflow stop)] st21-court-r250[generate_abstract.log  PSL_GRT_FINAL Layer Resource Demand Usage (%) Max H / Max V / Total Congestion OT layer overflow final: total ] st43-court2[generate_abstract.log  PSL_GRT_RC 21 FAIL_route  overflow 1069 hot [1118.0, 688.0, 1161.0, 731.0]] st43-court3[generate_abstract.log  PSL_GRT_FINAL Layer Resource Demand Usage (%) Max H / Max V / Total Congestion OT layer overflow final: total ] LIVE
+- 2026-12-23 22:25 PST FLEET disk hourly (scratch2 used%, avail): epyc8 92% 651G; epyc14 98% 179G; epyc9 99% 105G; epyc10 95% 444G; epyc7 98% 179G; intel3 97% 134G;
+# UNIT-FAIL 2026-12-23 22:25:01 (hourly; failed systemd user/system units per live host)
+intel2: ff-watch.service
+epyc7: ok
+epyc8: ok
+epyc9: ok
+epyc10: ok
+epyc13: ok
+epyc14: ok
+intel3: ok
