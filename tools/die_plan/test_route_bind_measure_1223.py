@@ -151,3 +151,52 @@ def test_the_keepout_rule_is_named_and_measure_stores_the_rule_of_the_largest_ne
     mk = marker("M3", "net:sig net:clk")
     r = G.measure(Side(L), [mk])[mk]
     assert r["pair_need"] == 31 and r["need_rule"] == "end-to-end spacing"
+
+
+# ---- review of #1033 (PR-REVIEW acfff00f12eacf523): reason texts and untested parts ---------------------------------------------------------
+def test_a_gap_below_the_default_with_no_pair_information_is_a_violation_not_unmeasured():
+    v, why = verdict(dict(spacing=18, shapes=[2, 3], inst_on_net=False, gap=10.0))
+    assert v == "VIOLATION" and "default spacing 18" in why
+
+
+def test_a_one_source_marker_says_what_is_wrong_with_it():
+    one = key(entry("net:clk", layer="M1"))
+    v, why = RB.exempt_verdict(one, dict(spacing=18, notch_clear=False), {"clk"})
+    assert v == "VIOLATION" and "one source" in why and "narrower" in why
+    v, why = RB.exempt_verdict(one, dict(spacing=18), {"clk"})
+    assert v == "UNMEASURED" and "one source" in why
+    assert RB.exempt_verdict(one, dict(spacing=18, notch_clear=True), {"clk"}) == ("EXEMPT", "")
+
+
+def test_an_instance_not_on_the_net_without_shape_counts_is_unmeasured_with_that_reason():
+    for shapes in (None, [], [2, 0], [2, 3.0]):
+        info = dict(spacing=18, inst_on_net=False, gap=31.0, pair_need=31.0, pairs_ok=True)
+        if shapes is not None:
+            info["shapes"] = shapes
+        v, why = verdict(info)
+        assert v == "UNMEASURED" and "shape counts" in why, (shapes, v, why)
+
+
+def test_the_receipt_refusal_and_the_cap_are_pinned(tmp_path, capsys):
+    p = odb(tmp_path / "6_final.odb")
+    rc = tmp_path / "route_binding.json"
+    rc.write_text(json.dumps({"entries": [dict(kind="router", odb_sha256="0" * 64, special_nets=["clk"])]}))
+    a = type("A", (), dict(odb=str(p), receipt=str(rc), special_nets="", drc_rpt="x", image="i", docker="d", work=None, out=None, all=False))()
+    assert RB.run_measure(a) == 3 and "no router entry" in capsys.readouterr().out
+    assert RB.LEFT_CAP == 200
+
+
+def test_measure_reads_the_special_nets_of_the_receipt_and_covers_higher_layers_too(tmp_path, monkeypatch, capsys):
+    p = odb(tmp_path / "base" / "6_final.odb")
+    m5 = entry("net:VDD net:clk", layer="M5", box=(1.0, 1.0, 1.037, 1.018))
+    m1 = entry("net:VDD net:clk")
+    rpt = tmp_path / "z.drc.rpt"
+    rpt.write_text(m1 + m5)
+    rc = tmp_path / "route_binding.json"
+    rc.write_text(json.dumps({"entries": [dict(kind="router", odb_sha256=RB.sha256(p), special_nets=["clk"])]}))
+    monkeypatch.setattr(RB.Session, "digest", lambda self_, *a, **kw: dict(gaps={key(m1): OK, key(m5): dict(OK, rule_min=18)}))
+    out = tmp_path / "o.json"
+    a = type("A", (), dict(odb=str(p), receipt=str(rc), special_nets="", drc_rpt=str(rpt), image="i", docker="d", work=str(tmp_path / "w"), out=str(out), all=True))()
+    assert RB.run_measure(a) == 0
+    text = capsys.readouterr().out
+    assert "ROUTE_BIND MEASURE sha" in text and "markers 2 eligible 2 not-exempt 0" in text and json.loads(out.read_text())["eligible"] == 2
