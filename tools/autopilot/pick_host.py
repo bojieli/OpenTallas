@@ -3,7 +3,7 @@
 For each candidate host it reads `ot-heavy-reconcile --free DIR` (admissible memory after the waiters, disk of DIR) over ssh and tests that every
 input path exists there.  A host is ELIGIBLE when free memory >= --mem, disk >= --disk (GB written plus any input copy) and all inputs are present
 (a host with missing inputs is listed as NEEDS-COPY with the missing paths, never eligible: a copy costs disk and time the memory table does not show).
-Prints the hosts best first (most free memory); the first line is the choice.  Exit 0 if one is eligible, 1 if none (then queue where the inputs are).
+Prints the hosts best first (most free memory); the first line is the choice.  Exit 0 if one is eligible, 1 if none (then queue where the inputs are), 2 if --slots cannot be read or lacks a column (nothing is guessed).
 Use:  H=$(pick_host.py --mem 60 --disk 5 --inputs /srv/.../db.odb --hosts epyc9,intel2,epyc13 --first) && ot-run ... --strict-host --hosts $H
 Paths must be ABSOLUTE (~ and $HOME are not expanded: they read as missing). Run it from the workstation or the hub (it uses ssh).
 SLOTS (COORD 12-24): with --slots FILE (or HOST:FILE, read over ssh) the memory and write GB of every ASSIGNED slot that is younger than --slot-ttl-min
@@ -34,31 +34,71 @@ def _q(p):
     return "'" + str(p).replace("'", "'\\''") + "'"
 
 
+class SlotsError(Exception):
+    pass
+
+
+SLOT_COLS = ("request", "host", "GB_memory", "GB_writes_est", "assigned_epoch", "status")
+
+
 def read_slots(spec, timeout=45):
-    if ":" in spec and not spec.startswith("/"):
-        host, _, path = spec.partition(":")
-        return subprocess.run(["ssh", "-o", "BatchMode=yes", "-o", "ConnectTimeout=15", host, "cat " + _q(path)], capture_output=True, text=True, timeout=timeout).stdout
-    return open(spec).read()
+    """the slots file text; SlotsError when it cannot be read (an unreadable file must not look like 'no slots')"""
+    try:
+        if ":" in spec and not spec.startswith("/"):
+            host, _, path = spec.partition(":")
+            r = subprocess.run(["ssh", "-o", "BatchMode=yes", "-o", "ConnectTimeout=15", host, "cat " + _q(path)], capture_output=True, text=True, timeout=timeout)
+            if r.returncode != 0:
+                raise SlotsError(f"{spec}: ssh cat failed rc={r.returncode} {(r.stderr or '').strip()[:100]}")
+            return r.stdout
+        with open(spec) as f:
+            return f.read()
+    except (OSError, subprocess.TimeoutExpired) as e:
+        raise SlotsError(f"{spec}: {type(e).__name__}: {e}"[:200])
 
 
-def slot_load(text, now=None, ttl_min=30, self_text=None):
-    """pure: SLOTS.tsv text -> {host: [memory GB, writes GB]} of ASSIGNED slots assigned less than ttl_min ago (assigned_epoch column)"""
+def _gb(v):
+    """'60', '60.5', '60G', '60 GB' -> float; anything else ValueError"""
+    v = str(v).strip()
+    for suf in ("GB", "G", "gb", "g"):
+        if v.endswith(suf):
+            v = v[: -len(suf)].strip()
+            break
+    return float(v)
+
+
+def slot_load(text, now=None, ttl_min=30, self_text=None, ignored=None, skew_s=120):
+    """pure: SLOTS.tsv text -> {host: [memory GB, writes GB]} of ASSIGNED slots assigned less than ttl_min ago (assigned_epoch column).
+    status is read case-insensitively; GB values may carry a G / GB suffix; an epoch in milliseconds is read as such; an epoch up to skew_s
+    seconds in the future (clock skew) counts as now.  An `assigned` row that cannot be used is appended to `ignored` (list) as (request, why).
+    SlotsError when a required column is missing (renamed header)."""
     now = time.time() if now is None else now
+    ignored = [] if ignored is None else ignored
+    rd = csv.DictReader(io.StringIO(text), delimiter="\t")
+    miss = [c for c in SLOT_COLS if c not in (rd.fieldnames or [])]
+    if miss:
+        raise SlotsError("slots file lacks column(s) " + ",".join(miss))
     load = {}
-    for row in csv.DictReader(io.StringIO(text), delimiter="\t"):
-        if (row.get("status") or "").strip() != "assigned":
+    for row in rd:
+        if (row.get("status") or "").strip().lower() != "assigned":
             continue
-        if self_text and self_text in (row.get("request") or ""):
+        req = row.get("request") or ""
+        if self_text and self_text in req:
             continue
         try:
             at = float(row["assigned_epoch"])
-            mem = float(row["GB_memory"])
+            mem = _gb(row["GB_memory"])
         except (KeyError, ValueError, TypeError):
+            ignored.append((req, "bad assigned_epoch or GB_memory"))
             continue
-        if not (0 <= now - at < ttl_min * 60):
+        if at > 1e11:
+            at /= 1000.0                                     # milliseconds
+        if not (-skew_s <= now - at < ttl_min * 60):
+            if now - at >= ttl_min * 60:
+                continue                                      # expired: the host's own books have it
+            ignored.append((req, "assigned_epoch in the future"))
             continue
         try:
-            wr = float(row.get("GB_writes_est") or 0)
+            wr = _gb(row.get("GB_writes_est") or 0)
         except ValueError:
             wr = 0.0
         host = (row.get("host") or "").split()[0] if (row.get("host") or "").split() else ""
@@ -66,6 +106,8 @@ def slot_load(text, now=None, ttl_min=30, self_text=None):
             m = load.setdefault(host, [0.0, 0.0])
             m[0] += mem
             m[1] += wr
+        else:
+            ignored.append((req, "no host"))
     return load
 
 
@@ -121,7 +163,15 @@ def main(argv=None):
         ap.error("--mem must be > 0")
     infos = [probe(h, a.scratch, a.inputs) for h in a.hosts.split(",") if h]
     if a.slots:
-        infos = apply_slots(infos, slot_load(read_slots(a.slots), None, a.slot_ttl_min, a.self_text))
+        ign = []
+        try:
+            load = slot_load(read_slots(a.slots), None, a.slot_ttl_min, a.self_text, ign)
+        except SlotsError as e:
+            print(f"pick_host: SLOTS UNREADABLE, nothing was subtracted: {e}", file=sys.stderr)
+            return 2
+        if ign:
+            print(f"pick_host: {len(ign)} assigned slot row(s) ignored: " + "; ".join(f"{r!r}: {w}" for r, w in ign[:8]), file=sys.stderr)
+        infos = apply_slots(infos, load)
     ok, bad = rank(infos, a.mem, a.disk)
     if a.json:
         print(json.dumps({"eligible": ok, "rejected": bad}))

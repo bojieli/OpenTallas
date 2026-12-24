@@ -98,3 +98,76 @@ def test_main_with_slots_file(monkeypatch, capsys, tmp_path):
     assert P.main(["--mem", "100", "--hosts", "a,b", "--first", "--slots", str(f)]) == 0 and capsys.readouterr().out.strip() == "b"
     assert P.main(["--mem", "100", "--hosts", "a,b", "--first", "--slots", str(f), "--self", "mine 1"]) == 0 and capsys.readouterr().out.strip() == "b"
     assert P.main(["--mem", "100", "--hosts", "a,b", "--first"]) == 0 and capsys.readouterr().out.strip() == "a"
+
+
+def test_slot_load_tolerances_and_ignored():
+    now = 1_800_000_000
+    ign = []
+    txt = SL + "\n".join([
+        "up 1\ta\t60G\t2 GB\t%d\tAssigned" % (now - 60),      # G / GB suffix, capital status
+        "skew 2\ta\t10\t1\t%d\tassigned" % (now + 120),       # +120 s skew tolerated (boundary)
+        "fut 3\ta\t7\t1\t%d\tassigned" % (now + 121),         # more than 120 s ahead: ignored, reported
+        "ms 4\tb\t5\t1\t%d\tassigned" % ((now - 60) * 1000),  # epoch in ms
+        "bad 5\tb\tx\t1\t%d\tassigned" % now,                 # unreadable number: ignored, reported
+        "nohost 6\t\t5\t1\t%d\tassigned" % now,               # no host: reported
+        "run 7\ta\t99\t9\t%d\trunning" % now, ""])            # running is not subtracted
+    load = P.slot_load(txt, now, 30, None, ign)
+    assert load == {"a": [70.0, 3.0], "b": [5.0, 1.0]}
+    assert sorted(r for r, _ in ign) == ["bad 5", "fut 3", "nohost 6"]
+
+
+def test_slot_ttl_boundary_exact():
+    now = 1_800_000_000
+    on = SL + "x\ta\t10\t0\t%d\tassigned\n" % (now - 30 * 60)           # exactly ttl old: expired
+    in_ = SL + "x\ta\t10\t0\t%d\tassigned\n" % (now - 30 * 60 + 1)      # 1 s younger: counts
+    assert P.slot_load(on, now, 30) == {} and P.slot_load(in_, now, 30) == {"a": [10.0, 0.0]}
+
+
+def test_renamed_header_is_an_error():
+    import pytest
+    with pytest.raises(P.SlotsError):
+        P.slot_load("req\thost\tmem\n", 1, 30)
+
+
+def test_read_slots_host_path_uses_ssh_and_errors(monkeypatch):
+    import pytest
+    seen = {}
+    class R:
+        def __init__(s, rc, out): s.returncode, s.stdout, s.stderr = rc, out, "boom"
+    def run(cmd, **k): seen.update(cmd=cmd, k=k); return R(0, "TEXT")
+    monkeypatch.setattr(P.subprocess, "run", run)
+    assert P.read_slots("hub:/x y/SLOTS.tsv", timeout=7) == "TEXT"
+    assert seen["cmd"][:3] == ["ssh", "-o", "BatchMode=yes"] and seen["cmd"][-2] == "hub" and seen["cmd"][-1] == "cat '/x y/SLOTS.tsv'" and seen["k"]["timeout"] == 7
+    monkeypatch.setattr(P.subprocess, "run", lambda cmd, **k: R(255, ""))
+    with pytest.raises(P.SlotsError):
+        P.read_slots("hub:/x")
+    with pytest.raises(P.SlotsError):
+        P.read_slots("/nonexistent/SLOTS.tsv")
+
+
+def test_main_exit_2_when_slots_unreadable_and_reports_ignored(monkeypatch, capsys, tmp_path):
+    import time as _t
+    data = {"a": H("a", free=150)}
+    monkeypatch.setattr(P, "probe", lambda host, scratch, inputs, timeout=45: data[host])
+    assert P.main(["--mem", "10", "--hosts", "a", "--first", "--slots", str(tmp_path / "nope")]) == 2
+    c = capsys.readouterr(); assert c.out == "" and "SLOTS UNREADABLE" in c.err
+    f = tmp_path / "s.tsv"; f.write_text(SL + "bad\ta\tx\t1\t%d\tassigned\n" % _t.time())
+    assert P.main(["--mem", "10", "--hosts", "a", "--first", "--slots", str(f)]) == 0
+    c = capsys.readouterr(); assert c.out.strip() == "a" and "1 assigned slot row(s) ignored" in c.err
+
+
+def test_ttl_and_self_flags_reach_slot_load(monkeypatch, capsys, tmp_path):
+    import time as _t
+    f = tmp_path / "s.tsv"
+    f.write_text(SL + "mine\ta\t100\t0\t%d\tassigned\n" % (_t.time() - 10 * 60))
+    data = {"a": H("a", free=150), "b": H("b", free=120)}
+    monkeypatch.setattr(P, "probe", lambda host, scratch, inputs, timeout=45: data[host])
+    base = ["--mem", "100", "--hosts", "a,b", "--first", "--slots", str(f)]
+    assert P.main(base) == 0 and capsys.readouterr().out.strip() == "b"                          # slot counts (10 min < 30)
+    assert P.main(base + ["--slot-ttl-min", "5"]) == 0 and capsys.readouterr().out.strip() == "a"  # ttl flag shortens it
+    assert P.main(base + ["--self", "mine"]) == 0 and capsys.readouterr().out.strip() == "a"       # --self skips it
+
+
+def test_slots_not_applied_to_error_hosts():
+    out = P.apply_slots([dict(host="c", error="x", free_gb=50, disk_gb=50), H("d", free=50, disk=-1)], {"c": [5, 5], "d": [5, 5]})
+    assert "slots_gb" not in out[0] and out[0]["free_gb"] == 50 and "slots_gb" in out[1]
