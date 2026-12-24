@@ -2800,3 +2800,10 @@
   | epyc13 | 363 GB | 0 | 447 GB free | new folders ok |
   | epyc14 | ? | 0 | ? | new folders ok |
   | intel3 | refused | - | - | intel3 REFUSED (scratch disk /srv/opentallas-scratch has 99 GB free < floor 100 GB  |
+- 2026-12-23 20:28 PST FLEET-FIX [FLEET-FIX -> COORD] 04:28Z epyc9 scratch2 free 178.4 GB (+14.2 GB/h since watch start); epyc8 scratch2 free 68 GB; epyc9 root 167 GB free; OVFSTOP-10 compress job: files/GB orig/GB zst = 82 56.0042 6.40693; last manifest line: DONE 2026-12-23T18:1
+- 2026-12-23 20:28 PST FLEET-FIX 30-min disk line 04:28:33Z (epyc7/8 DISK-3, epyc14 DISK-2)
+  epyc9 ? GB free, change n/a GB, top writer: no process >1 MB/min (container/overlay writes not per pid)
+  epyc10 ? GB free, change n/a GB, top writer: no process >1 MB/min (container/overlay writes not per pid)
+  epyc13 ? GB free, change n/a GB, top writer: no process >1 MB/min (container/overlay writes not per pid)
+  intel2 ? GB free, change n/a GB, top writer: no process >1 MB/min (container/overlay writes not per pid)
+  intel3 ? GB free, change n/a GB, top writer: no process >1 MB/min (container/overlay writes not per pid)
