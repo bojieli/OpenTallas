@@ -1,0 +1,1 @@
+- 2026-12-23 16:04 PST DONE [SVC-LO-RTL-QC] ot-run oth-ubuntu-976916-1798069417 on renewed-glider: rc=0 after 1234 s, ended 00:04:06, log /srv/opentallas-scratch2/claude/SVC-LO-RTL-QC/ot_swdpall.log, cmd: --mem 16 --hosts epyc9 --dir /srv/opentallas-scratch2/claude/SVC-LO-RTL-QC -- bash runb.sh swdpall --sring-io-regs --physical-define OT_TP8S
