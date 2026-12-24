@@ -79,8 +79,16 @@ def export(tree, arr, corner, components=False, node_cells=False, physical_paths
     while stack:
         i, p = stack.pop()
         path[i] = p
-        for k, c in enumerate(nodes[i].get("kids", [])):
-            stack.append((c, p + CH[k]))
+        kids_ = nodes[i].get("kids", [])
+        w_ = 1
+        while 36 ** w_ < len(kids_):
+            w_ += 1
+        for k, c in enumerate(kids_):
+            code_, kk_ = "", k
+            for _ in range(w_):
+                code_ = CH[kk_ % 36] + code_
+                kk_ //= 36
+            stack.append((c, p + code_))
     meta = dict(corner=corner, source=f"{arr} (die_trial region trees, combo GRT routed RC, OpenSTA)",
                 node_late_ps={}, node_early_ps={}, node_stages={}, node_xy_um={}, cppr_node_range_ps={})
     # CLK-INV-CAL-1 + COORD ruling ba28d3143: the export DECLARES the die clock cell (die_sta_related fails closed without
