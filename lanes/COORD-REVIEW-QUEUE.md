@@ -114094,3 +114094,4 @@ intel3: ok
 - OPS-LANE 16:11 PST trend: intel3 scratch2 153255 MB.
 - 2026-12-23 16:11 PST FLEET-FIX DISKWATCH epyc13 /srv/opentallas-scratch2 free 58 GB (< 60). Biggest writers (10 s): none above 1 MB/s
 - 2026-12-23 16:11 PST FLEET epyc8 scratch2 free 202 GB, under 230 (second trigger). Nothing paused by me; I tell you first before pausing anything out of scope (the auto-hold of S81 stage-2 leaf containers starts only under 150 GB).
+- OPS-LANE 16:11 PST trend: epyc10 scratch2 520148 MB (floor 50 GB), epyc14 scratch2 565760 MB (floor 150 GB).
