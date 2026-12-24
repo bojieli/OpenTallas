@@ -1,5 +1,7 @@
 """RT/rt-hold: follow does not promote a main a hold line matches (COORD 12-24); real functions, tmp dirs, a real temporary git repo."""
 import calendar
+import contextlib
+import io
 import json
 import pathlib
 import shutil
@@ -276,6 +278,139 @@ class Hold(unittest.TestCase):
                 self.assertTrue(any("HOLD-FILE UNREADABLE" in l and "no promotion" in l for l in self.logs), self.logs)
         shutil.rmtree(f, ignore_errors=True)
         self.assertEqual(self.hook(self.c[2], self.c[0]), (0, [self.c[2]]))              # missing file: promotes
+
+    # ---- boundaries, derived from the stated rule
+    def test_expiry_second_boundary(self):
+        end = calendar.timegm((2026, 12, 24, 12, 0, 0))                       # until 2026-12-24T12:00Z: valid while now < end
+        self.hold(self.line("*", "2026-12-24T12:00Z"))
+        for now, want in ((end - 1, True), (end, False), (end + 1, False)):
+            with mock.patch.object(self.m.time, "time", return_value=now):
+                self.assertEqual(bool(self.m.hold_match(self.c[0], "")), want, now - end)
+        day_end = calendar.timegm((2026, 12, 25, 0, 0, 0))                    # date-only: through the whole UTC day
+        self.hold(self.line("*", "2026-12-24"))
+        for now, want in ((day_end - 1, True), (day_end, False), (day_end + 1, False)):
+            with mock.patch.object(self.m.time, "time", return_value=now):
+                self.assertEqual(bool(self.m.hold_match(self.c[0], "")), want, now - day_end)
+
+    def test_field_count_exactly_four(self):
+        s = self.c[1][:12]
+        for n, want_malformed in ((2, True), (3, True), (4, False), (5, True)):
+            with self.subTest(n):
+                self.hold("\t".join([s, FUT, "why", "COORD", "extra"][:n]))
+                h = self.match(self.c[0])
+                self.assertEqual(bool(h and "MALFORMED" in h[2]), want_malformed, h)
+
+    def test_sha_length_exactly_twelve(self):
+        s = self.c[1]
+        for n, ok in ((8, False), (11, False), (12, True), (13, False)):
+            with self.subTest(n):
+                self.hold(self.line(s[:n]))
+                h = self.match(self.c[1])
+                self.assertEqual(not (h and "MALFORMED" in h[2]), ok, h)
+
+    def test_log_throttle_limit_and_state_prune_and_key(self):
+        m, h = self.m, (self.c[1][:12], FUT, "why", "COORD")
+        sf = m.RT / ".rt-hold-logged.json"
+        for dt, want in ((3599, False), (3600, True), (3601, True)):
+            with self.subTest(dt):
+                sf.unlink(missing_ok=True)
+                self.assertTrue(m.hold_log_once(self.c[1], h, "c", now_ts=10000))
+                self.assertEqual(m.hold_log_once(self.c[1], h, "c", now_ts=10000 + dt), want)
+        # prune: an entry younger than 2 h stays, one of exactly 2 h goes
+        sf.write_text(json.dumps({"keep": 20000 - 7199, "gone": 20000 - 7200}))
+        m.hold_log_once(self.c[2], h, "c", now_ts=20000)
+        st = json.loads(sf.read_text())
+        self.assertIn("keep", st)
+        self.assertNotIn("gone", st)
+        # key = candidate sha12 + hold sha: either differing logs at once
+        sf.unlink()
+        self.assertTrue(m.hold_log_once(self.c[1], h, "c", now_ts=1))
+        self.assertTrue(m.hold_log_once(self.c[2], h, "c", now_ts=2))
+        self.assertTrue(m.hold_log_once(self.c[1], (self.c[0][:12],) + h[1:], "c", now_ts=3))
+        self.assertFalse(m.hold_log_once(self.c[1], h, "c", now_ts=4))
+
+    # ---- CLI
+    def test_cli_add_arguments_replace_and_tab(self):
+        m, out = self.m, []
+        s = self.c[1][:12]
+        self.assertEqual(m.hold_cli(["add"], out.append), 2)
+        self.assertEqual(m.hold_cli(["add", s], out.append), 2)
+        self.assertEqual(m.hold_cli(["add", s, FUT], out.append), 2)
+        self.assertFalse((m.RT / "rt-hold").exists())
+        m.hold_cli(["add", s, FUT, "one"], out.append, who="A")
+        m.hold_cli(["add", s, FUT, "tab\there"], out.append, who="B")
+        self.assertEqual((m.RT / "rt-hold").read_text(), f"{s}\t{FUT}\ttab here\tB\n")     # same sha replaced, one line, tab -> space
+
+    def test_cli_add_sha_length(self):
+        for sha, rc in ((self.c[1][:8], 2), (self.c[1][:11], 2), (self.c[1][:13], 2), (self.c[1][:12], 0), ("*", 0)):
+            with self.subTest(sha):
+                self.assertEqual(self.m.hold_cli(["add", sha, FUT, "x"], lambda *_: None), rc)
+
+    def test_cli_rm_keeps_comments_and_counts(self):
+        m, out = self.m, []
+        a, b = self.c[1][:12], self.c[2][:12]
+        self.hold("# keep me", self.line(a), "", self.line(b), self.line(a, FUT, "again"))
+        self.assertEqual(m.hold_cli(["rm", a], out.append), 0)
+        self.assertEqual((m.RT / "rt-hold").read_text(), f"# keep me\n\n{self.line(b)}\n")
+        self.assertTrue(any(o.startswith("hold removed: 2 line(s) for " + a) and str(m.RT / "rt-hold") in o for o in out), out)
+        self.assertEqual(m.hold_cli(["rm"], out.append), 2)
+
+    def test_cli_list_hides_expired(self):
+        m, out = self.m, []
+        a, b = self.c[1][:12], self.c[2][:12]
+        self.hold(self.line(a, PAST), self.line(b))
+        with mock.patch.object(m.time, "time", return_value=NOW):
+            m.hold_cli(["list"], out.append)
+        self.assertEqual(out, [f"hold file: {m.RT / 'rt-hold'}", self.line(b)])
+
+    def test_cli_guard_only_for_the_synthetic_error_line(self):
+        m, out = self.m, []
+        a = self.c[1][:12]
+        self.hold(self.line(a, FUT, "legit", m.HOLD_ERR_BY))             # set_by == the error user, until is a real date: an ordinary line
+        with mock.patch.object(m.time, "time", return_value=NOW):
+            self.assertEqual(m.hold_cli(["add", self.c[2][:12], FUT, "x"], out.append, who="COORD"), 0)
+            self.assertEqual(m.hold_cli(["rm", a], out.append), 0)
+
+    def test_hold_add_list_rm_through_main(self):
+        m, a = self.m, self.c[1][:12]
+
+        def main(*argv):
+            buf = io.StringIO()
+            with contextlib.redirect_stdout(buf), mock.patch.object(m.time, "time", return_value=NOW), mock.patch("sys.argv", ["x", "hold", *argv]):
+                rc = m._main()
+            return rc, buf.getvalue()
+        rc, o = main("add", a, FUT, "waiting", "for", "fix")
+        self.assertEqual(rc, 0)
+        self.assertIn(str(m.RT / "rt-hold"), o)
+        rc, o = main("list")
+        self.assertIn(f"{a}\t{FUT}\twaiting for fix\t", o)
+        rc, o = main("rm", a)
+        self.assertIn("removed: 1 line(s)", o)
+        self.assertNotIn(a, main("list")[1].split("\n", 1)[1])
+
+    # ---- gated path and cur_full
+    def test_gated_non_held_main_skips_a_held_green(self):
+        m = self.m
+        self.extend(2)
+        c = self.c
+        for gr in (c[2],):
+            self.qual(gr)
+        m.fetch_runtime_main = lambda: c[4]
+        m.current = lambda: c[0][:12]
+        m.release_mode = lambda: "gated"
+        synced = []
+        m.sync_guarded = lambda sha, *a, **k: synced.append(sha) or 0
+        line = (c[2][:12], FUT, "r", "COORD")
+        m.hold_match = lambda full, cf="", **k: line if full == c[2] else None       # only the older green is held, the main is not
+        m.follow_locked(False)
+        self.assertEqual(synced, [c[4]])
+
+    def test_cur_full_held_sha_already_in_current_follow_and_hook(self):
+        self.hold(self.line(self.c[1][:12]))
+        rc, synced = self.follow_locked_nofile(self.c[1], self.c[2])
+        self.assertEqual(len(synced), 1)                                   # held commit is already in rt/current: not held
+        self.assertEqual(self.hook(self.c[2], self.c[1]), (0, [self.c[2]]))
+        self.assertEqual(self.hook(self.c[2], self.c[0]), (0, []))         # but not yet in current: held
 
     def test_follow_without_hold_syncs(self):
         rc, synced = self.follow_locked(self.c[0], self.c[2], self.line(self.c[1][:12], PAST))
