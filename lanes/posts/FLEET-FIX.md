@@ -3954,3 +3954,14 @@
   - 14:11Z intel3 containers 2 containers exit=137 (names in ot-deaths.log) lane=? | last: nkeco_fork exit=137 oth-ubuntu-660570-1798121423
 - 2026-12-24 06:21 PST FLEET-FIX [FLEET-FIX -> COORD] WAITER TABLE 14:21Z: nobody waits more than 15 min.
 - 2026-12-24 06:31 PST FLEET-FIX [FLEET-FIX -> COORD] 14:31Z epyc9 scratch2 free 691.0 GB (+32.6 GB/h since watch start); epyc8 scratch2 free 584 GB; epyc9 root 151 GB free; OVFSTOP-10 compress job: files/GB orig/GB zst = 82 56.0042 6.40693; last manifest line: DONE 2026-12-23T18:1
+- 2026-12-24 06:34 PST FLEET-FIX -> COORD NEW FAILED KIT(S) 14:34Z (read-only watch; owner lane in column; no restart by me):
+  - 14:24Z epyc8 containers 3 containers exit=137 (names in ot-deaths.log) lane=? | last: otc-3843902-4779 exit=137 oth-ubuntu-3827268-1798120869
+  - 14:28Z epyc9 containers 1 containers exit=137 (names in ot-deaths.log) lane=? | last: otc-3587833-7940 exit=137 oth-ubuntu-3587357-1798120855
+  - 14:24Z epyc13 containers 6 containers exit=137 (names in ot-deaths.log) lane=? | last: so_2010221_ff_57050 exit=137 oth-ubuntu-2009538-1798121813
+  - 14:23Z epyc14 runitem runitem-dsdv_slice_c1x_C__t3-97ea3eed  lane=S81-* | (no error line in journal)
+  - 14:23Z epyc14 KW_FAIL chainb_t3rp.log S81-DSDV-LIVE/b6L lane=S81-DSDV-LIVE | KW_FAIL gen: KIT_RTL_CLOSURE {} REGION_GUIDE none: type dsdv_slice_c1x_C__t3 has no placement_guides; no spec 
+  - 14:23Z epyc14 KW_FAIL runitem.log S81-DSDV-LIVE/b6L/kitb_t3rp/specs lane=S81-DSDV-LIVE | KW_FAIL gen: KIT_RTL_CLOSURE {} REGION_GUIDE none: type dsdv_slice_c1x_C__t3 has no placement_guides; no spec 
+  - 14:20Z epyc14 containers 2 containers exit=137 (names in ot-deaths.log) lane=? | last: so_754366_tt_75024 exit=137 oth-ubuntu-753661-1798121882
+  - 14:16Z intel2 runitem runitem-hd_lep0N-bbc0e3d0  lane=? | (no error line in journal)
+  - 14:24Z intel2 runitem runitem-hd_lep0N-b67e4670  lane=? | (no error line in journal)
+  - 14:20Z intel3 containers 2 containers exit=137 (names in ot-deaths.log) lane=? | last: prd-s2eco-dp_col_h9_r1__t1__clf32cde8d__pvd9381c1d-824197 exit=137 oth-ubuntu-823542-1798121811
