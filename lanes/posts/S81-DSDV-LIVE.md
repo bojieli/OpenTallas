@@ -77,3 +77,4 @@
 - 2026-12-23 18:50 PST RUN ENDED lepw channel-stretch g65 bind (epyc14 pid 3679569):     import json;r=json.load(open('/srv/opentallas-scratch2/claude/S81-DSDV-LIVE/b6L/bind_lepCS65/bound/bind_report.json'));print('BIND_REPORT',{k:r.get(k) for k in ('n_errors','n_advisories','plan_sha256')})|                            ~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^|FileNotFoundError: [Errno 2] No such file or directory: '/srv/opentallas-scratch2/claude/S81-DSDV-LIVE/b6L/bind_lepCS65/bound/bind_report.json'|
 - 2026-12-23 18:58 PST RUN ENDED iq CS110 kit chain (epyc14 pid 3686414): 02:33Z CHAING iqCS110: start: wait for bind_report n_errors=0|
 - 2026-12-23 18:58 PST RUN ENDED lepw CS65 kit chain (epyc14 pid 3686410): 02:33Z CHAING lepCS65: start: wait for bind_report n_errors=0|
+- 2026-12-23 19:34 PST iq driver: route client ended
