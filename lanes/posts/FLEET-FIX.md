@@ -2652,3 +2652,9 @@
   - 03:30Z epyc7 KW_FAIL runitem_gx311_cl19bb38ef.log private/QC-REBUILD-2 lane=QC-REBUILD | KW_FAIL gen: KIT_RTL_CLOSURE {} KW_REGION_GUIDE none KIT_RTL_CLOSURE {} KW_REGION_GUIDE none ot-run: DRAIN: ep
   - 03:30Z epyc7 KW_FAIL runitem_gx311_cl92142dac.log private/QC-REBUILD-2 lane=QC-REBUILD | KW_FAIL gen: KIT_RTL_CLOSURE {} KW_REGION_GUIDE none KIT_RTL_CLOSURE {} KW_REGION_GUIDE none ot-run: DRAIN: ep
   - 03:25Z intel2 containers 4 containers exit=137 (names in ot-deaths.log) lane=? | last: compassionate_visvesvaraya exit=137 
+- 2026-12-23 19:37 PST FLEET-FIX 30-min disk line 03:36:58Z (epyc7/8 DISK-3, epyc14 DISK-2)
+  epyc9 ? GB free, change n/a GB, top writer: no process >1 MB/min (container/overlay writes not per pid)
+  epyc10 ? GB free, change n/a GB, top writer: no process >1 MB/min (container/overlay writes not per pid)
+  epyc13 ? GB free, change n/a GB, top writer: no process >1 MB/min (container/overlay writes not per pid)
+  intel2 ? GB free, change n/a GB, top writer: no process >1 MB/min (container/overlay writes not per pid)
+  intel3 ? GB free, change n/a GB, top writer: no process >1 MB/min (container/overlay writes not per pid)
