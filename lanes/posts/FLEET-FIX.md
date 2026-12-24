@@ -4282,3 +4282,9 @@
   30 min | S81-DSDV-LIVE | ..IVE/b6L9/kitb_t7fp/work/gen/dsdv_slice_c1x_C__t7 | asked epyc9 | declared 110 -> keep (?) | gate@epyc9  | admits now: intel3
   25 min | S81-COL-STAGE2 | ..ol_h9_r1__t1__clf32cde8d__pvd9381c1d/s2close_r60 | asked epyc8 | declared 64 -> keep (?) | gate@epyc8 ot-heavy: waiting for memory on outgoing-giraffe: SIMPLE_PEAK: MemAvailable 102 - 48 headr | admits now: intel3,epyc9
 - 2026-12-24 09:39 PST FLEET-FIX [FLEET-FIX -> COORD] 17:38Z epyc9 scratch2 free 562.4 GB (+22.7 GB/h since watch start); epyc8 scratch2 free 473 GB; epyc9 root 151 GB free; OVFSTOP-10 compress job: files/GB orig/GB zst = 82 56.0042 6.40693; last manifest line: DONE 2026-12-23T18:1
+- 2026-12-24 09:44 PST FLEET-FIX 30-min disk line 17:44:23Z (epyc7/8 DISK-3, epyc14 DISK-2)
+  epyc9 ? GB free, change n/a GB, top writer: no process >1 MB/min (container/overlay writes not per pid)
+  epyc10 ? GB free, change n/a GB, top writer: no process >1 MB/min (container/overlay writes not per pid)
+  epyc13 ? GB free, change n/a GB, top writer: no process >1 MB/min (container/overlay writes not per pid)
+  intel2 ? GB free, change n/a GB, top writer: no process >1 MB/min (container/overlay writes not per pid)
+  intel3 ? GB free, change n/a GB, top writer: no process >1 MB/min (container/overlay writes not per pid)

@@ -102342,3 +102342,9 @@ intel3: ok
 - OPS-LANE 09:42 PST trend: epyc10 scratch2 458399 MB (floor 50 GB), epyc14 scratch2 426168 MB (floor 150 GB).
 - 2026-12-24 09:43 PST DIED [SIGN-QC-SLW] ot-run oth-ubuntu-1451460-1798133614 on tolerant-swine: rc=1 after 601 s, ended 09:43:29, log /srv/opentallas-scratch2/claude/SIGN-QC-SLW/libs7/so_ot_s81hd_elemA_cv/run.log, cmd: --mem 30 --threads 4 --disk 4 --hosts intel2 --dir /srv/opentallas-scratch2/claude/SIGN-QC-SLW/libs7/so_ot_s81hd_elemA_cv -- env OT_AUTO_EXP | class=DESIGN-FAIL cause=OT-RUN-EVIDENCE ./run.log: - hold_ff: NOT RUN (FF unclocked register/latch pins: 28721.0, incomplete timing ce | evidence=./run.log: SIGNOFF WARN route: route binding not established (no route checkpoint, no binding receipt; router iteration 0 runs on request only (OT_ROUTE_BIND_ITER0=1) and is report-only) (route DRC record not bound to the final database (no route checkpoint, no binding receipt; router iteration 0 ru
 - 2026-12-24 09:43 PST DISK-CANARY ALERT (FLEET-FIX, epyc7 watch): epyc13 256 MB dsync median of three samples = 33.468827430 s (samples 33.468827430,63.103625784,8.145676426, io PSI avg10/avg60 8.48 10.79) at 17:42Z (limit 20 s): big starts wait on epyc13 until it is under 20 s; no job stopped.
+- 2026-12-24 09:44 PST FLEET-FIX 30-min disk line 17:44:23Z (epyc7/8 DISK-3, epyc14 DISK-2)
+  epyc9 ? GB free, change n/a GB, top writer: no process >1 MB/min (container/overlay writes not per pid)
+  epyc10 ? GB free, change n/a GB, top writer: no process >1 MB/min (container/overlay writes not per pid)
+  epyc13 ? GB free, change n/a GB, top writer: no process >1 MB/min (container/overlay writes not per pid)
+  intel2 ? GB free, change n/a GB, top writer: no process >1 MB/min (container/overlay writes not per pid)
+  intel3 ? GB free, change n/a GB, top writer: no process >1 MB/min (container/overlay writes not per pid)
