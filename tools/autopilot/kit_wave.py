@@ -217,7 +217,7 @@ GATE_KEYS = ("bind", "clock")                 # plan event checks that must be P
 # or FAIL_PREBUILD before route.  Class default ON; a die opts out with "relay_bay_re": "".
 RELAY_BAY_RE = {"s81": r"^slice_station__", "qwen_compute": r"^sl[ew]_(?:stm|fw|fe)_v\d"}
 DEFAULTS = {"tool_skew": True, "max_inflight": 40, "die_max_inflight": 6, "take_states": ["*"],
-            "kinds": ["type"], "live_claim_h": 3.0, "place_mem_gb": 48, "place_threads": 8, "geom_mem_gb": 24, "geom_grt_wall_s": 1800,
+            "kinds": ["type"], "live_claim_h": 3.0, "place_mem_gb": 64, "place_threads": 8, "geom_mem_gb": 24, "geom_grt_wall_s": 1800,
             "gen_mem_gb": 16, "bind_mem_gb": 24, "lint_mem_gb": 8, "kit_rtl_mem_gb": 8, "geom_sample": 5, "place_prefer": [], "hosts": ["intel2"],
             "work_root": "/srv/opentallas-scratch2/claude/kit-wave", "infra_attempts": 3, "launch_stagger_s": 6,
             # KW-RESUME-1 (OWNER 11-01 19:5x / COORD 20:0x default-on): a relaunch reuses the previous attempt's ORFS
@@ -1437,6 +1437,10 @@ def opt(cfg, die, key):
     return cfg.get(key, DEFAULTS.get(key))
 
 
+PLACE_MEM_DIE_DEFAULT = {"s81": 110}
+PLACE_MEM_ITEM_DEFAULT = {"*dsdv*": 110, "*svc*": 110, "*lepe*": 110, "*leaf*": 110}
+
+
 def place_mem_gb(cfg, die, item):
     """PLACE memory (GB) of one item: the first fnmatch pattern of place_mem_gb_by_item (die > global, in insertion
     order) that matches the item, else the die's place_mem_gb.  QC-TYPES-6 11-08: the hc tap-pair kits need >= 96 GB
@@ -1445,6 +1449,15 @@ def place_mem_gb(cfg, die, item):
     for pat, gb in (opt(cfg, die, "place_mem_gb_by_item") or {}).items():
         if fnmatch.fnmatchcase(str(item), pat):
             return int(gb * x)
+    # FLEET-FIX 12-24: the built-in default was 48 GB; measured PLACE peaks are mostly <= 32 GB but QC / HEAD / KV units reach 50-60 GB and
+    # S81 leaf / dsdv / svc / lepe units 110 GB (COORD 12-24).  A die option or place_mem_gb_by_item still wins; a measured peak of the same
+    # unit or its closest sibling x 1.4 (at least 24 GB) is the better value and belongs in place_mem_gb_by_item.
+    if "place_mem_gb" not in ((cfg.get("dies") or {}).get(die) or {}) and "place_mem_gb" not in cfg:
+        for pat, gb in PLACE_MEM_ITEM_DEFAULT.items():
+            if fnmatch.fnmatchcase(str(item), pat):
+                return int(gb * x)
+        if die in PLACE_MEM_DIE_DEFAULT:
+            return int(PLACE_MEM_DIE_DEFAULT[die] * x)
     return int(opt(cfg, die, "place_mem_gb") * x)
 
 
@@ -1456,9 +1469,9 @@ def pick_charge_gb(cfg, die, item):
     base = max(place_mem_gb(cfg, die, item),
                int(opt(cfg, die, "gen_mem_gb")) + int(opt(cfg, die, "bind_mem_gb")) + int(opt(cfg, die, "lint_mem_gb")))
     try:
-        f = float(opt(cfg, die, "pick_charge_factor") or 1.5)
+        f = float(opt(cfg, die, "pick_charge_factor") or 1.25)
     except (TypeError, ValueError):
-        f = 1.5
+        f = 1.25
     return int(round(base * max(f, 1.0)))
 
 
@@ -12326,7 +12339,7 @@ def private_spec_cmd(a):
             _p = subprocess.run([OT_RUN, "--status"], capture_output=True, text=True, timeout=180)
             _stt = parse_otrun_status(_p.stdout if _p.returncode == 0 else "")
             _dr2 = draining_hosts(((cfg.get("dies") or {}).get(a.die) or {}).get("gen_host_min_free_gb") or {}, _stt, hub)
-            _h, _why = headroom_host(gen_hosts(cfg, a.die, a.item), _stt, hub, _dr2)
+            _h, _why = headroom_host(gen_hosts(cfg, a.die, a.item), _stt, hub, _dr2, mem_gb=place_mem_gb(cfg, a.die, a.item))
             if _h:
                 a.host = _h
                 print(f"private-spec: no --host: home host {_h} (most headroom: {_why}); pass --host or --wave-host to choose", file=sys.stderr)
