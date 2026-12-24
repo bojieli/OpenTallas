@@ -146,6 +146,19 @@ def export(tree, arr, corner, components=False, node_cells=False, physical_paths
         for i in nodes:
             if buf[i] in N:
                 put_cell(path[i], buf[i], [nodes[i]["x"], nodes[i]["y"]])
+                # a wide node's children share textual prefixes ("h00"/"h01" -> "h0"): consumers key node_late_ps by
+                # the common prefix of two tap paths, so the prefix is the parent's output (same as the physical branch)
+                nk = len(nodes[i].get("kids", []))
+                wd = 1
+                while 36 ** wd < nk:
+                    wd += 1
+                for k in range(nk if wd > 1 else 0):
+                    kk, code = k, ""
+                    for _ in range(wd):
+                        code = CH[kk % 36] + code
+                        kk //= 36
+                    for n in range(1, wd):
+                        put_cell(path[i] + code[:n], buf[i], [nodes[i]["x"], nodes[i]["y"]])
 
     regions = {}
     for i, n in nodes.items():

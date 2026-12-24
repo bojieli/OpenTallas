@@ -59,6 +59,31 @@ class WideFanout(unittest.TestCase):
         self.assertEqual(by["t37__clk"], "h10")
         self.assertEqual(by["t40__clk"], "h13")
 
+    def test_wide_counts_distinct_and_prefix_keys_registered(self):
+        for n in (822, 1296, 1297):
+            r, missing = self._export(n, False)
+            self.assertEqual(missing, 0)
+            paths = [t["tree_path"] for t in r["taps"]]
+            self.assertEqual(len(set(paths)), len(paths))
+            late = r["node_late_ps"]
+            for a in paths:
+                for b in paths:
+                    if a != b:
+                        lcp = ""
+                        for x, y in zip(a, b):
+                            if x != y:
+                                break
+                            lcp += x
+                        self.assertIn(lcp, late, (n, a, b, lcp))
+
+    def test_node_cell_and_late_keys_stay_in_step(self):
+        with tempfile.TemporaryDirectory() as td:
+            p = Path(td)
+            (p / "tree.json").write_text(json.dumps(_tree(822)))
+            (p / "arr.txt").write_text(_arr(822))
+            r, _ = T.export(p / "tree.json", p / "arr.txt", "TT", node_cells=True)
+            self.assertEqual(set(r["node_cell"]), set(r["node_late_ps"]))
+
 
 if __name__ == "__main__":
     unittest.main()
