@@ -100610,3 +100610,15 @@ intel3: ok
 - 2026-12-24 05:20 PST FLEET epyc8 disk 05:20 PST: 97% used, 260 GB free (posted on change only: bucket or >=15 GB step; last 155 GB)
 - OPS-LANE 05:20 PST trend: intel3 scratch2 264667 MB.
 - 2026-12-24 05:21 PST DONE 05:21 hourly: 648 any / 496 current (+0 / +0 vs 04:05). VIS-COVERAGE: 413/520 types with a verdict (79%); PROBE-PASS 12 [-> COORD] commit rc=0. cur/any delta shown vs previous hour.
+- 2026-12-24 05:21 PST FLEET-FIX -> COORD NEW FAILED KIT(S) 13:21Z (read-only watch; owner lane in column; no restart by me):
+  - 13:15Z epyc7 containers 1 containers exit=137 (names in ot-deaths.log) lane=? | last: acl-2585308 exit=137 oth-ubuntu-2578467-1798100686
+  - 13:14Z epyc8 containers 2 containers exit=137 (names in ot-deaths.log) lane=? | last: prd-s2eco-dp_glue-1382030 exit=137 oth-ubuntu-517481-1798088250
+  - 13:05Z epyc9 marker FAIL_POSTCTS QC-PIPE-RTL/ptA/glue lane=QC-PIPE-RTL | FAIL_POSTCTS SETUP_TRIAGE pre-route setup estimate below the stop (PLAN-TRIAGE, not routed): OT_POSTCTS_GATE T
+  - 13:05Z epyc9 containers 1 containers exit=137 (names in ot-deaths.log) lane=? | last: otc-1613192-8298 exit=137 oth-ubuntu-1602533-1798114045
+  - 13:19Z epyc10 KW_FAIL runitem.log S81-LEAF-SIGN/trial/ot_s81sl_leaf__t30_r2 lane=S81-* | KW_FAIL kit_rtl: bind: PLAN-PACKAGE WARNING plan folder /srv/opentallas-scratch2/claude/S81-LEAF-SIGN/tree_hyb
+  - 13:09Z epyc10 containers 3 containers exit=137 (names in ot-deaths.log) lane=? | last: otc-4037081-15036 exit=137 oth-ubuntu-4009973-1798116442
+  - 13:15Z epyc14 runitem runitem-dsdv_slice_c1x_C__t3-6c7149a8  lane=S81-* | (no error line in journal)
+  - 13:15Z epyc14 KW_FAIL chainb_t3rl.log S81-DSDV-LIVE/b6L lane=S81-DSDV-LIVE | KW_FAIL gen: KIT_RTL_CLOSURE {} REGION_GUIDE none: type dsdv_slice_c1x_C__t3 has no placement_guides; no spec 
+  - 13:15Z epyc14 KW_FAIL runitem.log S81-DSDV-LIVE/b6L/kitb_t3rl/specs lane=S81-DSDV-LIVE | KW_FAIL gen: KIT_RTL_CLOSURE {} REGION_GUIDE none: type dsdv_slice_c1x_C__t3 has no placement_guides; no spec 
+  - 13:18Z intel2 runitem runitem-hd_lep0N-17cccbda  lane=? | (no error line in journal)
+  - 13:18Z intel2 KW_FAIL runitem.launch.log oord/autopilot/private_specs/HEAD-REBUILD/s81_head_hd_lep0N_1224051511 lane=S81-* | KW_FAIL kit_rtl: ot-run: io pressure full avg60: epyc14 0.4 % ot-run: rt pinned for this unit: OT_TOOLSTALE_RT
