@@ -104090,3 +104090,4 @@ epyc10: oth-ubuntu-1921241-1798148793.scope
 epyc13: ok
 epyc14: ok
 intel3: ok
+- 2026-12-24 14:26 PST DIED [CLOSURE-SVC-LO] ot-run oth-ubuntu-3200142-1798148325 on outgoing-giraffe: rc=1 after 2855 s, ended 22:26:02, log /srv/opentallas-scratch2/claude/CLOSURE-SVC-LO/lane1222/t2w/bind_r15t7c/bind.log, cmd: --mem 54 --threads 4 --hosts epyc8 --dir /srv/opentallas-scratch2/claude/CLOSURE-SVC-LO/lane1222/t2w/bind_r15t7c -- sg ubuntu -c env PYTHOND | class=BIND-FAIL cause=OT-RUN-EVIDENCE ./bind.log: EMIT svc_lo_dsdv_svc_rs__t7: svc_lo_dsdv_svc_rs__t7: landing_writer_start branches | evidence=./bind.log: bind: TYPE_RECEIPT PARTIAL (1 types refused, 467 clean) ./bind.log: BIND_LATENCY_ADVISORY 2 advisory finding(s) (latency is advisory; OT_LATENCY_STRICT=1 makes them errors); classes LANE_LATENCY=2; full list /srv/opentallas-scratch2/claude/CLOSURE-SVC-LO/lane1222/t2w/bind_r15t7c/bound/bi
