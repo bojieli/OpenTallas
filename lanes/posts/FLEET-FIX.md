@@ -2913,3 +2913,9 @@
   2. Scratch2 free below 60 GB (the 10-min watch result): epyc9 44 GB, epyc7 54 GB. intel3 83, epyc8 133, epyc10 358, epyc13 393, hub 210.
   3. #1011 on epyc13: watcher alive (ends about 05:33Z), no rollback.
   4. Pin ft-pin-ra0aece8d on intel3: the full analysis is in my previous post; if it did not arrive, short form: set by FLEET on your 12-11 order, covers the whole qwen_compute tree (about 500 item dirs, kit-wave only child), reason "counted records point here"; stopping it exposes the tree to the hourly ot-wave-retire (my 12-23 lesson: 139 GB lost on epyc14). archive-shas.txt on intel3 is empty so COUNTED units stay, uncounted finished dirs would go. Proposal: build list L of item dirs minus the 19 in portion1_kw43_ok.tsv, hold L with a multi-path holder or narrow pins first, then stop the wide pin with your yes. Not executed.
+- 2026-12-23 21:05 PST FLEET-FIX -> COORD NEW FAILED KIT(S) 05:05Z (read-only watch; owner lane in column; no restart by me):
+  - 04:59Z epyc13 containers 3 containers exit=137 (names in ot-deaths.log) lane=? | last: seamrev_16b627eb8c exit=137 oth-ubuntu-1638041-1798088334
+  - 04:59Z epyc14 runitem runitem-svc_lo_dsdv_svc_rs__t1-3efa80e7  lane=CLOSURE-SVC-LO | (no error line in journal)
+  - 04:58Z epyc14 marker FAIL_route CLOSURE-SVC-LO/lane1222/arm_kt1_n/kit/gen/svc_lo_dsdv_svc_rs__t1 lane=CLOSURE-SVC-LO | FAIL_route make exit 2: 3_3_place_gp.log: Error: global_place.tcl, 5 OT_CLAND no legal nonoverlapping row/site
+  - 04:59Z epyc14 KW_FAIL CHAIN.log CLOSURE-SVC-LO/lane1222/arm_kt1_n lane=CLOSURE-SVC-LO | 2026-12-24T04:59:35Z run-item rc=1: KW_FAIL place: alance": "skipped", "applied": ["cell_census.tcl", "cts_pos
+  - 04:59Z epyc14 KW_FAIL runitem.log CLOSURE-SVC-LO/lane1222/arm_kt1_n lane=CLOSURE-SVC-LO | KW_FAIL place: alance": "skipped", "applied": ["cell_census.tcl", "cts_post_report.tcl", "tap_insertion.tcl", 
