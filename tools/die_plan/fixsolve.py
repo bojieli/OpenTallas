@@ -93,6 +93,8 @@ class Solver:
         dn = {}
         for r in regions:
             h = reg[r].get("HI_PAD")
+            if h is None:                      # counted value unknown: the plan master's own HI_PAD (traced 15..18) is the target
+                h = hi.get(f"{sub}.u_r{r}")
             if h is None:
                 continue
             sh, nh = sh_nh(r)

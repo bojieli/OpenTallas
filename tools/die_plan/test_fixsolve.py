@@ -161,7 +161,17 @@ def sc_hi_pin_follows_counted(F, V):
     assert r["hi"][f"{SUB}.u_r3"] == 2 and r["hi"][f"{SUB}.u_r0"] == HI_BASE
 
 
-SOLVER_SCENARIOS = [sc_head_columns, sc_head_free_column_floor, sc_head_no_zero_column, sc_region_n_pad, sc_hi_larger_than_die,
+def sc_unknown_counted_hi_keeps_plan_master(F, V):
+    # st_a: counted HI_PAD unknown (scan artefact 0): the plan master's own HI_PAD is the target, so region 0 gets its N pad
+    cap = make_cap()
+    cap["hi"][f"{SUB}.u_r0"] = HI_BASE - 2
+    r, params = solve(F, V, {"heads": {}, "regions": {0: {}}}, cap)
+    assert not r["unsolved"], r["unsolved"]
+    assert params[f"{SUB}.u_r0"]["HI_PAD"] == HI_BASE - 2, params[f"{SUB}.u_r0"]
+    assert [m for m in r["moves"] if m["kind"] == "region_N_pad"] == [dict(kind="region_N_pad", region=0, stages=2, width=74)]
+
+
+SOLVER_SCENARIOS = [sc_unknown_counted_hi_keeps_plan_master, sc_head_columns, sc_head_free_column_floor, sc_head_no_zero_column, sc_region_n_pad, sc_hi_larger_than_die,
                     sc_rd_nb_nbin, sc_nb_built_later, sc_rd_built_larger, sc_hi_pin_follows_counted]
 
 
