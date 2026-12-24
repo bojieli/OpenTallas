@@ -101041,3 +101041,13 @@ intel3: ok
 - 2026-12-24 06:24 PST c9cmp (un-grown candidate9 cl92142dac, plan 877d26c1 verified, base 8d92873b, row unchanged, DO_NOT_COUNT): bind rc=0, run-item STARTED 14:22:55Z on epyc9 straight to AUTO-GEOM (no CTS/GRT): unit runitem-slw_su_c__cl92142dac-bd81d5cb (systemd-run 4043217, kit_wave 4043528), spec ~/coord/autopilot/private_specs/QC-REBUILD-2/qwen_compute_slw_su_c__cl92142dac_1224142254/spec.json, 11 keys incl OT_STAGE=2 in gen_env. Placement TT follows when it ends (~60-90 min).
 - OPS-LANE 06:24 PST trend: epyc10 scratch2 423321 MB (floor 50 GB), epyc14 scratch2 578181 MB (floor 150 GB).
 - 2026-12-24 06:24 PST DIED [CLOSURE-SVC-LO] ot-run oth-ubuntu-226704-1798122145 on outgoing-giraffe: rc=1 after 155 s, ended 14:24:56, log /srv/opentallas-scratch2/claude/CLOSURE-SVC-LO/lane1222/t2w/stamp_v9a.log, cmd: --mem 24 --threads 2 --hosts epyc8 --dir /srv/opentallas-scratch2/claude/CLOSURE-SVC-LO/lane1222/t2w -- bash /srv/opentallas-scratch2/claude | class=TOOL-TRACEBACK cause=OT-RUN-EVIDENCE ./stamp_v9a.log: TypeError: 'NoneType' object is not subscriptable | evidence=./stamp_v9a.log: wrote /srv/opentallas-scratch2/claude/CLOSURE-SVC-LO/lane1222/pl9/v9_t2t7_rl_v9a.json ./stamp_v9a.log: Traceback (most recent call last): ./stamp_v9a.log: File "/srv/opentallas-scratch2/claude/S81-START-PROVIDER/w5_sidecar.py", line 48, in <module> ./stamp_v9a.log: par = sol["parent
+- 2026-12-24 06:25 PST FLEET disk hourly (scratch2 used%, avail): epyc8 93% 588G; epyc14 92% 565G; epyc9 90% 711G; epyc10 95% 423G; epyc7 88% 906G; intel3 94% 227G;
+# UNIT-FAIL 2026-12-24 06:25:02 (hourly; failed systemd user/system units per live host)
+intel2: ff-watch.service
+epyc7: ok
+epyc8: ok
+epyc9: ok
+epyc10: ok
+epyc13: ok
+epyc14: ok
+intel3: ok
