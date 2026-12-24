@@ -836,8 +836,8 @@ WRITTEN_PORTS = []          # (tap, layer, x, y, box x0, y0, x1, y1) as clock_po
 PORT_CHECK_VIEWS = None     # {type: abstract LEF} of the closed types (set by write_kit): the written ports are checked against these pins
 
 
-def clock_port_lines(P, root_xy, tap_ports):
-    """the place_pin lines of the die clock's top ports (root first)"""
+def _clock_port_lines_base(P, root_xy, tap_ports):
+    """the place_pin lines of the die clock's top ports (root first), before the --tap-overrides moves"""
     del WRITTEN_PORTS[:]
     ports = [("root", *root_xy)] + [(tp, x, y) for tp, x, y, *_ in tap_ports]
     extra = {t[0]: (t[3], t[4]) for t in tap_ports}
@@ -901,6 +901,128 @@ def clock_port_lines(P, root_xy, tap_ports):
         out.append(f"place_pin -pin_name {tp} -layer M9 -location {{{x:.3f} {y:.3f}}} -pin_size {{0.04 0.32}}")
         WRITTEN_PORTS.append((tp, "M9", x, y, x - 0.02, y - 0.16, x + 0.02, y + 0.16))
     return out
+
+
+TAP_OVERRIDES_FILE = ""       # v2g: kit input --tap-overrides FILE (TSV type<TAB>tap<TAB>dx_um<TAB>dy_um, type frame); NOT read from the environment
+TAP_OVERRIDES_REC = [None]
+TAP_OVERRIDE_MAX_UM = 0.5
+
+
+def load_tap_overrides(path=None):
+    """{tap: (type, dx, dy)} of the --tap-overrides file (type-frame um).  A missing file, a line that is not type/tap/dx/dy, a non-finite or |d| > TAP_OVERRIDE_MAX_UM
+    shift, an empty file or a tap named twice is a hard stop (SystemExit), never a silent no-op.  No file configured: {}"""
+    path = path if path is not None else TAP_OVERRIDES_FILE
+    if not path:
+        return {}
+    p = Path(path)
+    if not p.is_file():
+        raise SystemExit(f"--tap-overrides: file not found: {p}")
+    out = {}
+    for n, ln in enumerate(p.read_text().splitlines(), 1):
+        if not ln.strip() or ln.startswith("#") or ln.startswith("type\t"):
+            continue
+        c = ln.split("\t")
+        try:
+            if len(c) != 4 or not c[0] or not c[1]:
+                raise ValueError("need type, tap, dx_um, dy_um")
+            dx, dy = float(c[2]), float(c[3])
+            if not (math.isfinite(dx) and math.isfinite(dy)) or max(abs(dx), abs(dy)) > TAP_OVERRIDE_MAX_UM:
+                raise ValueError(f"shift {dx}, {dy} um not finite or beyond {TAP_OVERRIDE_MAX_UM} um")
+        except ValueError as e:
+            raise SystemExit(f"--tap-overrides: {p}:{n}: {e}: {ln[:120]}") from None
+        if c[1] in out:
+            raise SystemExit(f"--tap-overrides: {p}:{n}: tap {c[1]} listed twice")
+        out[c[1]] = (c[0], dx, dy)
+    if not out:
+        raise SystemExit(f"--tap-overrides: {p} has no override line")
+    return out
+
+
+def apply_tap_overrides(P, tap_ports, out, written, ov):
+    """-> (out2, written2, applied): `out` (place_pin lines) and `written` (WRITTEN_PORTS) with every override of `ov` {tap: (type, dx, dy)} applied.  The type-frame shift is
+    converted to the die frame through P.to_die (so a flipped instance moves the right way); each tap must be a written port of a plan part of the named type"""
+    meta = {t[0]: t for t in tap_ports}
+    widx = {w[0]: i for i, w in enumerate(written)}
+    out, written, applied = list(out), list(written), []
+    for tp, (tn, dx, dy) in sorted(ov.items()):
+        if tp not in meta or tp not in widx:
+            raise SystemExit(f"--tap-overrides: tap {tp} is not a written tap port of this kit")
+        part = meta[tp][3]
+        if part not in P.parts or P.parts[part]["type"] != tn:
+            raise SystemExit(f"--tap-overrides: tap {tp} is of part {part} (type {P.parts.get(part, {}).get('type')}), not type {tn}")
+        o, m = P.to_die(part, (0.0, 0.0)), P.to_die(part, (dx, dy))
+        ddx, ddy = m[0] - o[0], m[1] - o[1]
+        w = written[widx[tp]]
+        nw = (w[0], w[1], w[2] + ddx, w[3] + ddy, w[4] + ddx, w[5] + ddy, w[6] + ddx, w[7] + ddy)
+        pat = re.compile(r"^(place_pin -pin_name " + re.escape(tp) + r" -layer " + w[1] + r" -location \{)([-\d.]+) ([-\d.]+)(\}.*)$")
+        hit = [i for i, ln in enumerate(out) if pat.match(ln)]
+        if len(hit) != 1:
+            raise SystemExit(f"--tap-overrides: {tp}: {len(hit)} place_pin lines match (want 1)")
+        mm = pat.match(out[hit[0]])
+        out[hit[0]] = f"{mm.group(1)}{nw[2]:.3f} {nw[3]:.3f}{mm.group(4)}"
+        written[widx[tp]] = nw
+        applied.append((tp, tn, w[1], dx, dy, ddx, ddy))
+    return out, written, applied
+
+
+def check_tap_overrides(P, tap_ports, base_out, base_written, out, written, applied):
+    """kit-end check of the placed pins: the written place_pin lines and WRITTEN_PORTS equal base + table.  Same number of lines and ports; exactly the listed taps differ;
+    each differing port moved by the TYPE-frame table value, measured back through P.to_type (a path independent of the P.to_die the move used: a wrong frame conversion
+    shows) to 1 nm; each differing place_pin line carries the written port's location (3 decimals); every other line is the base text.  Raises SystemExit; -> {ports, differ}"""
+    if len(out) != len(base_out) or len(written) != len(base_written):
+        raise SystemExit(f"--tap-overrides check: {len(out)} lines / {len(written)} ports, base had {len(base_out)} / {len(base_written)}")
+    want = {a_[0]: a_ for a_ in applied}
+    bw = {w[0]: w for w in base_written}
+    meta = {t[0]: t for t in tap_ports}
+    differ = [w[0] for w in written if w != bw.get(w[0])]
+    if sorted(differ) != sorted(want):
+        raise SystemExit(f"--tap-overrides check: ports that differ from base {sorted(differ)[:5]} are not the listed taps {sorted(want)[:5]}")
+    wr = {w[0]: w for w in written}
+    for tp, (_tp, _tn, _ly, dx, dy, _ddx, _ddy) in want.items():
+        part, b, w = meta[tp][3], bw[tp], wr[tp]
+        for i in (2, 4, 6):
+            n0, n1 = P.to_type(part, (b[i], b[i + 1])), P.to_type(part, (w[i], w[i + 1]))
+            if abs(n1[0] - n0[0] - dx) > 1e-3 or abs(n1[1] - n0[1] - dy) > 1e-3:
+                raise SystemExit(f"--tap-overrides check: {tp} moved ({n1[0] - n0[0]:.4f}, {n1[1] - n0[1]:.4f}) in the type frame, table says ({dx}, {dy})")
+    pat = re.compile(r"^place_pin -pin_name (\S+) -layer \S+ -location \{([-\d.]+) ([-\d.]+)\}")
+    nlines = 0
+    for lb, lo in zip(base_out, out):
+        if lb == lo:
+            continue
+        nlines += 1
+        m = pat.match(lo)
+        if not m or m.group(1) not in want:
+            raise SystemExit(f"--tap-overrides check: a place_pin line changed that is not a listed tap: {lo[:100]}")
+        w = wr[m.group(1)]
+        if f"{w[2]:.3f}" != m.group(2) or f"{w[3]:.3f}" != m.group(3):
+            raise SystemExit(f"--tap-overrides check: {m.group(1)} line says ({m.group(2)}, {m.group(3)}), the written port is ({w[2]:.3f}, {w[3]:.3f})")
+        mb = pat.match(lb)
+        if mb.group(1) != m.group(1):
+            raise SystemExit(f"--tap-overrides check: line for {mb.group(1)} became a line for {m.group(1)}")
+    if nlines != len(want):
+        raise SystemExit(f"--tap-overrides check: {nlines} place_pin lines differ from base, {len(want)} listed")
+    return dict(ports=len(written), differ=len(differ))
+
+
+def _clock_port_lines_with_overrides(P, root_xy, tap_ports):
+    """clock_port_lines + the --tap-overrides move and its kit-end check (kit.json tap_overrides)"""
+    out = _clock_port_lines_base(P, root_xy, tap_ports)
+    ov = load_tap_overrides()
+    if not ov:
+        return out
+    base_written = list(WRITTEN_PORTS)
+    out2, written2, applied = apply_tap_overrides(P, tap_ports, out, base_written, ov)
+    chk = check_tap_overrides(P, tap_ports, out, base_written, out2, written2, applied)
+    WRITTEN_PORTS[:] = written2
+    TAP_OVERRIDES_REC[0] = dict(file=TAP_OVERRIDES_FILE, sha256=hashlib.sha256(Path(TAP_OVERRIDES_FILE).read_bytes()).hexdigest(), n=len(applied), check=chk,
+                                applied=[[a[0], a[1], a[2], a[3], a[4], round(a[5], 6), round(a[6], 6)] for a in applied])
+    print(f"TAP-OVERRIDES: {len(applied)} tap ports moved ({TAP_OVERRIDES_FILE}), check {chk}", flush=True)
+    return out2
+
+
+def clock_port_lines(P, root_xy, tap_ports):
+    """the place_pin lines of the die clock's top ports (root first), with the --tap-overrides moves applied and checked"""
+    return _clock_port_lines_with_overrides(P, root_xy, tap_ports)
 
 
 def fixed_ft_rects(t):
@@ -8218,6 +8340,8 @@ def write_kit(plan_path, out, views=None, leaf_um=600.0, rep_um=450.0, coarse=0.
     meta["clock_tree"] = cm
     if TAP_STUB_ON_TERMINAL:
         meta["tap_stub_moved"] = tap_stub_record()
+    if TAP_OVERRIDES_REC[0] is not None:      # v2g: --tap-overrides (file, sha, applied rows, kit-end check)
+        meta["tap_overrides"] = dict(TAP_OVERRIDES_REC[0])
     if cut_abstracts is not None:     # DIE-ROUTE-ABS-1 opt-in: open the abstract OBS over placed die clock cells
         import abstract_cutout
         rep = abstract_cutout.run(plan_path, out, cut_abstracts, max_boxes=cut_max_boxes)
@@ -9237,6 +9361,10 @@ def main(argv=None):
                    help="needs --tap-pins-pg-clear: clearance of a tap stub to the die M8 PG stripes, in um, instead of the 0.16 um "
                         "5-track clock footprint (default: unchanged).  Hard rule is the M8 spacing 0.04 um; below 0.16 the stub's "
                         "clock NDR footprint overlaps the PG rail's keep-out (clock quality, not a DRC rule)")
+    k.add_argument("--tap-overrides", metavar="FILE",
+                   help="DIE-HEAD 12-24 (default off): TSV type<TAB>tap<TAB>dx_um<TAB>dy_um (type frame, |d| <= 0.5): a per-tap move of a written tap port (place_pin location + "
+                        "WRITTEN_PORTS box).  A missing / malformed file, an unknown tap or a tap of another type stops the kit; the kit-end check proves the placed pins equal "
+                        "base + table; recorded in kit.json tap_overrides (file, sha256, applied, check)")
     k.add_argument("--tap-m8-ports", metavar="FILE",
                    help="DIE-HEAD 12-23 (needs --tap-pins-pg-clear): JSON list of tap port names (as the kit names them, the tp of tap_ports); only these "
                         "take the M8 stub (--tap-stub-on-terminal applies to them), every other tap port the M9 snap form; a name that is not a tap port stops the kit; "
@@ -9497,6 +9625,10 @@ def main(argv=None):
         globals()["TAP_PIN_PG_CLEAR"] = a.tap_pins_pg_clear
         globals()["TAP_PIN_PG_GAP_OVERRIDE"] = a.tap_pin_pg_gap_um
         globals()["TAP_STUB_ON_TERMINAL"] = a.tap_stub_on_terminal
+        if getattr(a, "tap_overrides", None):
+            if not Path(a.tap_overrides).is_file():
+                ap.error(f"--tap-overrides: file not found: {a.tap_overrides}")
+            globals()["TAP_OVERRIDES_FILE"] = str(Path(a.tap_overrides).resolve())
         if a.tap_m8_ports:
             _m8 = json.loads(Path(a.tap_m8_ports).read_text())
             if not isinstance(_m8, list) or not all(isinstance(n, str) for n in _m8):
