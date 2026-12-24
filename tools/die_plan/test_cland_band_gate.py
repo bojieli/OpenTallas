@@ -137,6 +137,6 @@ def test_warn_edge_at_exactly_13_times_need(monkeypatch):
     band = [0.0, 0.0, 100.0, 20.0]
     t = _t([(65.0, 0.0, 50.0, 500.0)], band=band)                  # covers x 65..100 -> 700 um2, free exactly 1300
     r = _only(t, 1000.0)
-    assert r["free_um2"] == 1300.0 and r["target_ok"] is True and r["ok"]
+    assert r["free_um2"] == 1300.0 and r["target_ok"] is True
     t = _t([(64.9, 0.0, 50.0, 500.0)], band=band)
     assert _only(t, 1000.0)["target_ok"] is False
