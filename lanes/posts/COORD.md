@@ -10727,3 +10727,4 @@
 - 2026-12-23 17:04 PST FLEET-FIX ALARM local machine / free 26 GB < 40 GB
 - 2026-12-23 17:07 PST FLEET load table: 2026-12-24T01:07:04Z | intel2 64.01/112 545GB MemAvailable, disk 94% used | epyc7 132.57/96 369GB MemAvailable, disk 99% used | epyc8 47.90/96 495GB MemAvailable, disk 98% used | epyc9 46.55/96 384GB MemAvailable, disk 97% used | epyc10 90.43/96 218GB MemAvailable, disk 93% used | epyc13 11.63/96 837GB MemAvailable, disk 100% used | epyc14 92.90/96 206GB MemAvailable, disk 93% used | intel3 36.05/112 746GB MemAvailable, disk 96% used
 - 2026-12-23 17:12 PST FLEET-FIX DISKWATCH epyc13 /srv/opentallas-scratch2 free 53 GB (< 60). Biggest writers (10 s): none above 1 MB/s
+- 2026-12-23 17:12 PST FLEET epyc8 scratch2 free 193 GB, under 230 (second trigger). Nothing paused by me; I tell you first before pausing anything out of scope (the auto-hold of S81 stage-2 leaf containers starts only under 150 GB).
