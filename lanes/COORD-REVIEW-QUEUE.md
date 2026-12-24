@@ -118022,3 +118022,4 @@ intel3: ok
   | epyc14 | 89 GB | 1 (128 GB, oldest 0.2 h) | 356 GB free | new folders ok |
   | intel3 | 191 GB | 0 | 127 GB free | new job folders REFUSED (DRAINING) |
 - 2026-12-24 00:03 PST DIED [KV-WIDE] ot-run oth-ubuntu-2039823-1798099021 on outgoing-giraffe: rc=1 after 377 s, ended 08:03:15, log /srv/opentallas-scratch2/claude/KV-WIDE/pv3q8b.ot-run.log, cmd: --strict-host --no-spill --hosts epyc8 --mem 64 --threads 4 --disk 20 --max-wait 7200 --dir /srv/opentallas-scratch2/claude/KV-WIDE/bind_pv/ | class=NO-PATTERN cause=port L2435_0: port geometry ('W', [5282.496, 5293.296], ['M4', 'M6'], 'lsb_low') != dst type geometry ('W', [5
+- OPS-LANE 00:03 PST trend: intel3 scratch2 130652 MB.
