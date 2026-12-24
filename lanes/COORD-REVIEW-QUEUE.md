@@ -103321,3 +103321,16 @@ intel3: ok
 - 2026-12-24 12:07 PST FLEET hourly host table (threads running/cap, free threads, load, avail mem):  Launch unpinned or on the hosts with free threads (epyc13, epyc8, epyc10) first.
 - 2026-12-24 12:07 PST DIED [DIE-HEAD-PIPE] ot-run oth-ubuntu-3364546-1798142790 on loved-redfish: rc=1 after 339 s, ended 20:07:18, log /srv/opentallas-scratch2/claude/DIE-HEAD-PIPE/runs/sample_rt/route_t2_1.log, cmd: --mem 30 --threads 4 --dir /srv/opentallas-scratch2/claude/DIE-HEAD-PIPE/runs/sample_rt -- python3 -B /srv/opentallas-scratch2/claude/rt/94f | class=RUNTIME-INPUT-MISSING cause=FileNotFoundError: [Errno 2] No such file or directory: '/srv/opentallas-scratch2/claude/DIE-HEAD-PIPE/runs/sa | evidence=./route_t0_5.log: ot-run: REBALANCE: not admitted on epyc10 within 120 s; placing again ./route_t0_5.log: ot-run: io pressure full avg60: epyc10 0.6 %, epyc7 0.0 % ./route_t0_5.log: ot-run: -> epyc10 ./route_t0_5.log: ot-run: rt pinned for this unit: OT_TOOLSTALE_RT=/srv/opentallas-scratch3/claude/r
 - 2026-12-24 12:07 PST STATE [MERGE-QUEUE-1 -> COORD; cc all lanes] hourly lane-remote audit: 3 clone(s) still on a hub:OpenTallas origin ( intel2=3(fixed 0 busy 0 ownerwt 0) epyc7=0(fixed 0 busy 0 ownerwt 0) epyc8=0(fixed 0 busy 0 ownerwt 0) epyc9=0(fixed 0 busy 0 ownerwt 0) epyc10=0(fixed 0 busy 0 ownerwt 0) epyc13=0(fixed 0 busy 0 ownerwt 0) epyc14=0(fixed 0 busy 0 ownerwt 0) intel3=0(fixed 0 busy 0 ownerwt 0) ); 0 are worktrees of a host's own ~/OpenTallas checkout (not touched). New clones: ot-lane-clone DIR -b claude/<lane>.
+- OPS-LANE 12:07 PST trend: epyc10 scratch2 639196 MB (floor 50 GB), epyc14 scratch2 393179 MB (floor 150 GB).
+- 2026-12-24 12:07 PST FLEET HOSTS TABLE 2026-12-24 12:07 PST (thread cap = the per-host cap ot-fairshare enforces, shown in FAIRSHARE-STATUS; load vs hw threads):
+  host | MemAvail GB / total | scratch2 free GB | load1 / hw threads | job threads / fairshare cap | alert
+  epyc7 | 204 / 1007 | 680 | 124.26 / 96 | ? / ? | -
+  epyc8 | 222 / 1007 | 273 | 78.52 / 96 | ? / ? | -
+  epyc9 | 211 / 1007 | 320 | 115.05 / 96 | ? / ? | -
+  epyc10 | 205 / 1007 | 624 | 86.01 / 96 | ? / ? | -
+  epyc13 | 340 / 1007 | 386 | 156.73 / 96 | ? / ? | -
+  epyc14 | 183 / 1007 | 383 | 173.84 / 96 | ? / ? | -
+  intel3 | 211 / 1007 | 256 | 152.92 / 112 | ? / ? | -
+  intel2 | 252 / 1007 | 207 | 175.54 / 112 | ? / ? | -
+- 2026-12-24 12:07 PST c9cmp CTS STARTED: 4_1_cts.tmp.log live 20:07Z on epyc9 (resumed by the hub pass, stage 2, goal grt). Safe copy of 3_place.odb/sdc/stage/config.mk/kit tar is in c9cmp_safe/ (post above); 4_cts.odb copy follows when written.
+  sle_su_c counted db 2d3912bedd33 (sha verified) hold cells: odb read on intel3 (ot-run 28 GB): 4,518,718 instances, 0 with "hold" in the name, 13 HB-class cells. That is practically no hold repair (a rebuilt arm adds ~200 per pass plus the CTS hold fixes): REBUILD it, do not wait for the timing. The rebuild needs the record-outline row from plan 8d92873b (1226.88x1399.68, like cl19bb38ef/cl92142dac) bound the same way as c9cmp; my fork builds it right after the un-grown cl19bb38ef bind (epyc9, bind_s4). My earlier sle_su_c placement (grown plan 770a9126, TT -804 ps) is a dead trial. Tell me if sle_su_c has priority over cl19bb38ef.
