@@ -104114,3 +104114,9 @@ intel3: ok
 - OPS-LANE 14:27 PST trend: intel3 scratch2 169612 MB.
 - 2026-12-24 14:27 PST DIED [SIGN-QC-SLW] ot-run oth-ubuntu-1295260-1798144576 on outgoing-giraffe: rc=3 after 6680 s, ended 22:27:31, log /srv/opentallas-scratch2/claude/SIGN-QC-SLW/c08rb8/rb.log, cmd: --mem 66 --threads 8 --disk 12 --hosts epyc8 --strict-host --dir /srv/opentallas-scratch2/claude/SIGN-QC-SLW/c08rb8 -- python3 -I /srv/opent | class=DESIGN-FAIL cause=OT-RUN-EVIDENCE ./rb.log: ROUTE_BIND REFUSED obstructions bbef4a64f1d0 /srv/opentallas-scratch2/claude/SIGN-QC | evidence=./rb.log: ot-run: epyc8 admits 313 GB (avail 489, reserve 0, fresh 0, peak 147.9, headroom 0, waiters 0/0 GB, oldest 0.0 h) load 82/96 running 27 disk 231 GB ./rb.log: ot-run: io pressure full avg60: epyc8 3.5 % ./rb.log: ot-run: -> epyc8 ./rb.log: ot-run: rt pinned for this unit: OT_TOOLSTALE_RT=/s
 - 2026-12-24 14:28 PST FLEET watch: epyc7 MemAvailable 9.8% (line 10%, level 1). Top 3 by memory: 96 GB /prd-s2eco-dp_svc_hi_dsdv_svc_rs__t4_att-2464951 paused=false oth-ubuntu-2463241-1798124861;96 GB /dpkit-dsdv_slice_kv512_C__t1-498842 paused=false oth-ubuntu-497803-1798113157;81 GB /prd-s2eco-dp_svc_hi_dsdv_svc_pvso_entry__t1_rs-2462902 paused=false oth-ubuntu-2461391-1798124857; No action by me.
+- 2026-12-24 14:28 PST FLEET-FIX 30-min disk line 22:28:46Z (epyc7/8 DISK-3, epyc14 DISK-2)
+  epyc9 ? GB free, change n/a GB, top writer: no process >1 MB/min (container/overlay writes not per pid)
+  epyc10 ? GB free, change n/a GB, top writer: no process >1 MB/min (container/overlay writes not per pid)
+  epyc13 ? GB free, change n/a GB, top writer: no process >1 MB/min (container/overlay writes not per pid)
+  intel2 ? GB free, change n/a GB, top writer: no process >1 MB/min (container/overlay writes not per pid)
+  intel3 ? GB free, change n/a GB, top writer: no process >1 MB/min (container/overlay writes not per pid)

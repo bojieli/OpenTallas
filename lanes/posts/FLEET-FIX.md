@@ -4660,3 +4660,9 @@
   - 22:11Z intel2 runitem runitem-hd_lep0N-045d731b  lane=? | (no error line in journal)
   - 22:20Z intel2 runitem runitem-hd_lep0N-b74a94a0  lane=? | (no error line in journal)
   - 22:17Z intel2 containers 3 containers exit=137 (names in ot-deaths.log) lane=? | last: otc-1711255-11033 exit=137 oth-ubuntu-1709596-1798149818
+- 2026-12-24 14:28 PST FLEET-FIX 30-min disk line 22:28:46Z (epyc7/8 DISK-3, epyc14 DISK-2)
+  epyc9 ? GB free, change n/a GB, top writer: no process >1 MB/min (container/overlay writes not per pid)
+  epyc10 ? GB free, change n/a GB, top writer: no process >1 MB/min (container/overlay writes not per pid)
+  epyc13 ? GB free, change n/a GB, top writer: no process >1 MB/min (container/overlay writes not per pid)
+  intel2 ? GB free, change n/a GB, top writer: no process >1 MB/min (container/overlay writes not per pid)
+  intel3 ? GB free, change n/a GB, top writer: no process >1 MB/min (container/overlay writes not per pid)
