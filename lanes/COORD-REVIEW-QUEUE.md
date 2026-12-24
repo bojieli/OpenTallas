@@ -114887,3 +114887,14 @@ epyc10: ok
 epyc13: ok
 epyc14: ok
 intel3: ok
+- 2026-12-23 18:25 PST FLEET-FIX -> COORD NEW FAILED KIT(S) 02:25Z (read-only watch; owner lane in column; no restart by me):
+  - 02:09Z epyc7 runitem runitem-kv3_io_ft-7c1a1253  lane=KV-*(KV-WIDE/KV-PV-REBUILD) | (no error line in journal)
+  - 02:15Z epyc7 runitem runitem-slw_su_c__cl92142dac-69f80269  lane=QC-* | (no error line in journal)
+  - 02:18Z epyc7 marker FAIL_route S81-DSDV-DEAD/b5/armb_t10/gen/dsdv_slice_c1x_C__t10 lane=S81-DSDV-DEAD | FAIL_route make exit 137: no make error line: tail [INFO GRT-0102] Start extra iteration 6/10|[INFO GRT-9130] 
+  - 02:19Z epyc7 containers 2 containers exit=137 (names in ot-deaths.log) lane=? | last: dpkit-kv3_io_ft-3930998 exit=137 oth-ubuntu-3929818-1798078389
+  - 02:16Z epyc9 KW_FAIL run_cl141_e9e.log KV-HGI-WIDE/kit7 lane=KV-HGI-WIDE | KW_FAIL kit_rtl: bind: PLAN-PACKAGE WARNING plan folder /srv/opentallas-scratch2/kit-store/snaps/956dfa0e712fb
+  - 02:11Z epyc10 containers 1 containers exit=137 (names in ot-deaths.log) lane=? | last: dpkit-svc_lo_dsdv_svc_rs__t3-285471 exit=137 oth-ubuntu-197722-1798032660
+  - 02:08Z epyc13 runitem runitem-svc_lo_dsdv_svc_rs__t7-0a1d74be  lane=CLOSURE-SVC-LO | (no error line in journal)
+  - 02:10Z epyc14 marker NEXT_ITERATION.json S81-DSDV-DEAD/b5/armb_t7/gen/dsdv_slice_c1x_C__t7 lane=S81-DSDV-DEAD | }
+  - 02:10Z epyc14 marker FAIL_route S81-DSDV-DEAD/b5/armb_t7/gen/dsdv_slice_c1x_C__t7 lane=S81-DSDV-DEAD | FAIL_route make exit 21: 5_1_grt.log: Error: global_route.tcl, 200 OT_GRT_OVERFLOW_ABORT global route overflow
+  - 02:21Z epyc14 containers 3 containers exit=137 (names in ot-deaths.log) lane=? | last: seamrev_c7412d70a8 exit=137 oth-ubuntu-3410073-1798078549
