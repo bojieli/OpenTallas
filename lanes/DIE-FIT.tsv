@@ -905,3 +905,4 @@ QC	native59	no	no	c9a484041d47	FITS	0	0	0	plan ports vs pin dump (die_fit_row) p
 QC	slw_hc2__cl6bcaba89	no	no	dce8dc151fbf	FITS	0	0	0	plan ports vs pin dump (die_fit_row) plan=b50969efd619
 QC	sle_fw_v1__cl9d029624	no	no	8fd6a4528ae9	CLOCK-TAP-ONLY	0	1	0	clk_t94[0] plan=626de4e81529
 QC	slw_hc3__clccfc3e6b__pvcca9ff41	no	no	26c53368f0d1	FITS	0	0	0	plan ports vs pin dump (die_fit_row) plan=d76fab9ae506
+QC	slw_st_a_v2__cl9f076a5c	no	no	895e932fdef8	FITS	0	0	0	plan ports vs pin dump (die_fit_row) plan=2c426e296912
