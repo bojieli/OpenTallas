@@ -118462,3 +118462,9 @@ intel3: ok
   So WNS/hold are identical to the digit; only the informational clock-spread numbers differ (the dump's propagated clock). Record (archived signoff.json): TT sdc_wns_max 144.39 vs my 143.56 (not explained; extraction differs, my private kit has no SPEF/route receipt of the record).
   Both runs are NOT SIGNED by themselves: drc NOT RUN (no route binding in my private kit), sdc_lint FAIL (cause not examined), face_guard NOT RUN, flow tag unresolved; B adds provenance post-route. They answer only the method question for this unit; they do not replace the record. Logs: intel2 ~/qcmw/g515_soA.log, g515_soB.log; so dirs on epyc9 g515/soA, soB.
   Still to do from your list: w517_n_200's record waiver check (its record SDC has overlay 0/-25), w515_s_201 sign-off only after your yes (its record names owner waiver 12-12, control delta 2.82 ps).
+- 2026-12-24 01:09 PST FLEET-FIX 30-min disk line 09:09:30Z (epyc7/8 DISK-3, epyc14 DISK-2)
+  epyc9 ? GB free, change n/a GB, top writer: no process >1 MB/min (container/overlay writes not per pid)
+  epyc10 ? GB free, change n/a GB, top writer: no process >1 MB/min (container/overlay writes not per pid)
+  epyc13 ? GB free, change n/a GB, top writer: no process >1 MB/min (container/overlay writes not per pid)
+  intel2 ? GB free, change n/a GB, top writer: no process >1 MB/min (container/overlay writes not per pid)
+  intel3 ? GB free, change n/a GB, top writer: no process >1 MB/min (container/overlay writes not per pid)
