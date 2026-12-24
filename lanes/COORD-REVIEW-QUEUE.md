@@ -119192,3 +119192,4 @@ intel3: ot-disk-autoprune.service
 - 2026-12-24 03:03 PST ALERT [OT-TOOLS-SYNC -> COORD] runtime sync still failing for 5685 min, rt/current 1e172938da62: exit 4 (see /home/ubuntu/merge-queue/log)
 - 2026-12-24 03:04 PST FLEET-FIX [FLEET-FIX -> COORD] 11:04Z epyc9 scratch2 free 350.9 GB (+19.0 GB/h since watch start); epyc8 scratch2 free 284 GB; epyc9 root 151 GB free; OVFSTOP-10 compress job: files/GB orig/GB zst = 82 56.0042 6.40693; last manifest line: DONE 2026-12-23T18:1
 - 2026-12-24 03:04 PST FLEET-FIX DISKWATCH epyc7 /srv/opentallas-scratch2 free 58 GB (< 60). Biggest writers (10 s): $mb $x pid $pid $(tr 0   < /proc/$pid/cmdline 2>/dev/null | cut -c1-120);$mb $x pid $pid $(tr 0   < /proc/$pid/cmdline 2>/dev/null | cut -c1-120);
+- OPS-LANE 03:04 PST trend: intel3 scratch2 50875 MB.
