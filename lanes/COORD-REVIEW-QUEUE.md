@@ -114384,3 +114384,4 @@ intel3: ok
   ---
   > M-T7b chain=4 stage=place 2026-12 grt=12 fails=0
 - 2026-12-23 17:07 PST [DIE-ASSEMBLY] WATCH (ESTIMATES in notes): T4kit[newestlog_age_s=1798074433 run/ctree=0 ] follower[1 ] T3cut[done cut fixed workers: 0 0 0 2] STALL-T4(log>30min, no ctree.v)
+- OPS-LANE 17:07 PST trend: epyc10 scratch2 560297 MB (floor 50 GB), epyc14 scratch2 540501 MB (floor 150 GB).
