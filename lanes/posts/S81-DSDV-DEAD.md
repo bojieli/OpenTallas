@@ -424,3 +424,14 @@
 - 2026-12-23 20:29 PST S81-DSDV-DEAD 04:3xZ: strict binds with the 767d6cd4ffbb tools (rt 8dac83133b03 + #1003) are CLEAN: t4X4 (plan a1bf440b6075...) and kv512V4 (plan 48f0621ea442...), both n_errors 0, advisories 0, ended 04:27Z on epyc8 (host: epyc8; the old t4X5/kv512V5 second binds on epyc13 are not needed, not started). Next: kit chains to placement. Kit store needs >150 GB: epyc7 has 145 GB (5 GB short), epyc10 has 53 GB memory, so they go to epyc13: bind dirs (about 6 GB each) streaming epyc8 -> epyc13 now (mv10.sh), tree b5x on epyc13 still copying: 8.7 GB of about 13 GB after 25 min (slow drive). If you prefer epyc7 for the kits with a 145 GB kit store, say so.
   trial_t10G4 (epyc10, 767d tools): BIND_REPORT not out yet (since 04:06Z).
   t5Y_orig / t7X_orig / c3x_low: port_geometry_precheck running on epyc7; GROWTH-PLAN says t5Y (+48 G0, 3 overlaps) and t7X (+14, 2 overlaps) still fail G0 and must not be bound until corrected: so no trial bind of t5/t7 from me unless COORD overrides (G0 failures include geometry/abutment/hops/street/stations, not only taps/overlap). c3x_low trial bind follows its precheck.
+- 2026-12-23 20:50 PST S81-DSDV-DEAD 04:5xZ (host/stage per unit):
+  - t4 t4X4 (a1bf440b..., clean bind 04:27Z): kit chain on epyc9, run-item (kit gen) started 04:41Z, kit_snap done 04:43Z; goal place next, then image + note, then GRT.
+  - kv512 kv512V4 (48f0621e..., clean 04:27Z): kit chain on epyc9 started 04:48Z (first launch was missed, relaunched).
+  - t8 t8Xc (da49b7a5..., bind clean 00:03Z): epyc10 chain withdrawn (exact pids 1618697/1618699 + run-item unit stopped, waiter go8.sh ended); restarted on epyc9 04:44Z, run-item running since 04:46Z (rt 48c7ee436e21).
+  - t7 trial_t7X (plan_t7X_orig d9b44c4b..., GROWTH-PLAN, START-PROVIDER confirms: 0 findings inside the type, all 14 neighbour-offset): strict bind on epyc9 since 04:39Z.
+  - t5 trial_t5Y: not bound; START-PROVIDER fixing the ft0 stations (460 > 405 um) now, sends row + sha.
+  - c3x t1 trial_c3x_low (OUTLINE-FIT row sha 04438828...): strict bind started on epyc7 (tree b5/tree, AB asbuilt_formg2e_crs4_lgate_1201); no report yet.
+  - t10 trial_t10G4: strict bind on epyc10 (767d tools) running since 04:06Z, epyc14 copy of it running since 03:26Z; no BIND_REPORT yet.
+  - kv512d2c: GRT arm still on epyc14; kvcopy7.sh (arm dir -> epyc7) armed; route only after image + note.
+  - t8g DRT iteration 0, t4/t5/t10X old arms in yosys steps (alive, CPU growing).
+  epyc13 copies stopped (my pids), go13.sh ended.

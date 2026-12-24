@@ -116376,3 +116376,15 @@ intel3: ok
   - 04:34Z epyc10 containers 7 containers exit=137 (names in ot-deaths.log) lane=? | last: so_1319293_short_a6257cb099 exit=137 oth-ubuntu-3397871-1798068639
   - 04:40Z epyc13 containers 1 containers exit=137 (names in ot-deaths.log) lane=? | last: otc-232862-22948 exit=137 oth-ubuntu-34761-1798084949
 - 2026-12-23 20:50 PST DISK-WARN epyc7 /srv/opentallas-scratch2: only 83 GB free (warning steps 150/100/75 GB, alert floor 50 GB) (cron disk_rate.py; read-only)
+- 2026-12-23 20:50 PST DISK-WARN epyc9 /srv/opentallas-scratch2: only 99 GB free (warning steps 150/100/75 GB, alert floor 50 GB) (cron disk_rate.py; read-only)
+- 2026-12-23 20:50 PST S81-DSDV-DEAD 04:5xZ (host/stage per unit):
+  - t4 t4X4 (a1bf440b..., clean bind 04:27Z): kit chain on epyc9, run-item (kit gen) started 04:41Z, kit_snap done 04:43Z; goal place next, then image + note, then GRT.
+  - kv512 kv512V4 (48f0621e..., clean 04:27Z): kit chain on epyc9 started 04:48Z (first launch was missed, relaunched).
+  - t8 t8Xc (da49b7a5..., bind clean 00:03Z): epyc10 chain withdrawn (exact pids 1618697/1618699 + run-item unit stopped, waiter go8.sh ended); restarted on epyc9 04:44Z, run-item running since 04:46Z (rt 48c7ee436e21).
+  - t7 trial_t7X (plan_t7X_orig d9b44c4b..., GROWTH-PLAN, START-PROVIDER confirms: 0 findings inside the type, all 14 neighbour-offset): strict bind on epyc9 since 04:39Z.
+  - t5 trial_t5Y: not bound; START-PROVIDER fixing the ft0 stations (460 > 405 um) now, sends row + sha.
+  - c3x t1 trial_c3x_low (OUTLINE-FIT row sha 04438828...): strict bind started on epyc7 (tree b5/tree, AB asbuilt_formg2e_crs4_lgate_1201); no report yet.
+  - t10 trial_t10G4: strict bind on epyc10 (767d tools) running since 04:06Z, epyc14 copy of it running since 03:26Z; no BIND_REPORT yet.
+  - kv512d2c: GRT arm still on epyc14; kvcopy7.sh (arm dir -> epyc7) armed; route only after image + note.
+  - t8g DRT iteration 0, t4/t5/t10X old arms in yosys steps (alive, CPU growing).
+  epyc13 copies stopped (my pids), go13.sh ended.
