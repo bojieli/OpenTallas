@@ -8849,3 +8849,4 @@ t	kit	die	type	stage	trigger	value	render	owner
 1798105506	/srv/opentallas-scratch/claude/KV-PV-REBUILD/c5_v1n_armB10_1223/gen/kv3_pv_v1n	?	kv3_pv_v1n	PLACE-GP	CHECKPOINT	PLACE-GP render rendering	epyc8:/srv/opentallas-scratch/claude/KV-PV-REBUILD/c5_v1n_armB10_1223/gen/kv3_pv_v1n/vis_review/place-gp-1224-0145PST	KV-PV-REBUILD
 1798106405	/srv/opentallas-scratch2/claude/QC-KRUN-2/ab6/deck	?	deck	deck_pin	SILENT	log silent 1.2 h (> 1 h)	no-odb-yet	QC-KRUN-2
 1798106405	/srv/opentallas-scratch2/claude/SEAM-REVIEW/cov/new_slice_station__t26_302c490acc00/p2	?	p2	regrid2	SILENT	log silent 1.3 h (> 1 h)	no-odb-yet	SEAM-REVIEW
+1798106405	/srv/opentallas-scratch2/claude/CLOSURE-SVC-LO/lane1222/arm_kt3_x6/kit/gen/svc_lo_dsdv_svc_rs__t3	?	svc_lo_dsdv_svc_rs__t3	PLACE-GP	CHECKPOINT	PLACE-GP render rendering	epyc14:/srv/opentallas-scratch2/claude/CLOSURE-SVC-LO/lane1222/arm_kt3_x6/kit/gen/svc_lo_dsdv_svc_rs__t3/vis_review/place-gp-1224-0200PST	CLOSURE-SVC-LO
