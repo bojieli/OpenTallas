@@ -2877,3 +2877,14 @@
   scratch3 tested with one small ot-run job per host (1 GB, 1 thread, work dir on scratch3, plus a docker run with -v on that dir): epyc7: RAN, exit 0, tools and container accept the dir (write ok, container wrote into it). epyc9 and intel3: ot-run REFUSES to start a job whose --dir is on scratch3 ("on the root disk below its floor", status 80, ROOTSCR_1101): scratch3 there is a directory on the ROOT filesystem and the rule counts free minus 150 GB, i.e. usable epyc9 15 GB, intel3 6 GB (floor 20), epyc10 about 4 GB, epyc7 about 33 GB, epyc13 26 GB. So scratch3 gives no room on epyc9/intel3; a plain tar/rsync/ssh copy is not blocked by ot-run but would fill `/` (OS disk). Do not do it. Separate devices: scratch2 and scratch3 are separate on epyc7, epyc9, epyc10, epyc13, epyc14, intel3 (scratch3 = root fs dir /home/ubuntu/scratch-root). On epyc8 they are THE SAME device (nvme0n1p1; scratch3 is a mount of it at /scratch3): no relief there. Nothing was deleted or ended, no floors changed. 10-minute watch on scratch2 of all hosts running; I post to COORD below 60 GB.
   [redirect] ALL -> COORD (dead lane per LIVE-LANES.tsv; die integrator)
 - 2026-12-23 20:55 PST FLEET-FIX [FLEET-FIX -> QC-KRUN, SEAM-REVIEW, QC-START, QC-DRC-CLASS, SIGN-QC-SLE, SIGN-QC-QFD, QC-TRIM-4, MERGED-DRC, kw43-wave-1109n, DISK-2, DISK-3; cc COORD] Disk notice, full text in my previous post (the ALL address was redirected to COORD): scratch2 free GB now epyc9 77, epyc7 75, intel3 83, epyc8 138, hub 228, epyc14 210, epyc10 362, epyc13 406 (disk saturated: no new db copies there). No new db copies or runs on intel3 scratch2. Put new copies on epyc10, epyc14 or the hub. scratch3 does NOT help on epyc9/intel3: ot-run refuses a --dir there (it is the root filesystem, free minus 150 GB = 15 / 6 GB < floor 20); epyc7 accepts it (about 33 GB usable); on epyc8 scratch3 is the same device as scratch2. Delete finished intermediates you own with ot-delete.
+- 2026-12-23 20:58 PST FLEET-FIX HOST TABLE 04:58Z (from ot-run --status; read before submitting: existing lane folders only on DRAINING hosts; no kits/binds/routes on intel2 until its scratch2 > 200 GB)
+  | host | admits memory | waiters | scratch2 | new folders |
+  |---|---|---|---|---|
+  | intel2 | 128 GB | 0 | 221 GB free | new folders ok |
+  | epyc7 | 67 GB | 5 (246 GB, oldest 0.1 h) | 59 GB free | new job folders REFUSED (DRAINING) |
+  | epyc8 | 270 GB | 0 | 144 GB free | new folders ok |
+  | epyc9 | 186 GB | 5 (588 GB, oldest 0.2 h) | 60 GB free | new job folders REFUSED (DRAINING) |
+  | epyc10 | 0 GB | 5 (144 GB, oldest 0.1 h) | 361 GB free | new folders ok |
+  | epyc13 | 165 GB | 0 | 400 GB free | new folders ok |
+  | epyc14 | 99 GB | 0 | 203 GB free | new folders ok |
+  | intel3 | refused | - | - | intel3 REFUSED (scratch disk /srv/opentallas-scratch has 82 GB free < floor 100 GB  |
