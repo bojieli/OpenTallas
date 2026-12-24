@@ -1886,6 +1886,195 @@ def reach_place(site, poly, reach, nmin=0, even=False, step=0.54):
 
 
 def reach_detour(site, a, b, reach, step=5.4, margin=600.0, turn_um=20.0, max_expand=2_000_000):
+    """CLK-TOOL-REACH-SPEED: same route as reach_detour_legacy (the grid A* below) over a vectorised legality grid;
+    OT_REACH_DETOUR_LEGACY=1 selects the legacy function"""
+    if os.environ.get("OT_REACH_DETOUR_LEGACY") == "1":
+        return reach_detour_legacy(site, a, b, reach, step, margin, turn_um, max_expand)
+    cdir = os.environ.get("OT_REACH_DETOUR_CACHE")
+    if not cdir or getattr(site, "bay", None) is not None:
+        return reach_detour_fast(site, a, b, reach, step, margin, turn_um, max_expand)
+    path = os.path.join(cdir, _rd_cache_key(site, a, b, reach, step, margin, turn_um, max_expand) + ".json")
+    try:
+        with open(path) as fh:
+            got = json.load(fh)["route"]
+        return None if got is None else [tuple(q) for q in got]
+    except (OSError, ValueError, KeyError):
+        pass
+    route = reach_detour_fast(site, a, b, reach, step, margin, turn_um, max_expand)
+    try:
+        os.makedirs(cdir, exist_ok=True)
+        tmp = f"{path}.{os.getpid()}.tmp"
+        with open(tmp, "w") as fh:
+            json.dump({"route": route}, fh)
+        os.replace(tmp, path)
+    except OSError:
+        pass
+    return route
+
+
+RD_CACHE_VERSION = "reach_detour_fast-1"
+
+
+def _rd_cache_key(site, a, b, reach, step, margin, turn_um, max_expand):
+    """sha256 of everything the route depends on: the arguments, the search box, and the partition / forbidden rectangles
+    that touch the box (an edit outside the box leaves the key unchanged)"""
+    x0, y0 = max(0.0, min(a[0], b[0]) - margin), max(0.0, min(a[1], b[1]) - margin)
+    x1, y1 = min(site.W, max(a[0], b[0]) + margin), min(site.H, max(a[1], b[1]) + margin)
+
+    def near(r):
+        return r[0] <= x1 + 1.0 and r[2] >= x0 - 1.0 and r[1] <= y1 + 1.0 and r[3] >= y0 - 1.0
+    parts = sorted(tuple(float(v) for v in r[:4]) for r in site.parts if near(r))
+    forb = sorted(tuple(float(v) for v in r[:4]) for r in site.forb if near(r))
+    blob = json.dumps([RD_CACHE_VERSION, [float(v) for v in a], [float(v) for v in b], reach, step, margin, turn_um,
+                       max_expand, site.W, site.H, parts, forb])
+    return hashlib.sha256(blob.encode()).hexdigest()
+
+
+def _rd_polyline(path, a, b):
+    path = [tuple(a), (path[0][0], a[1])] + path + [(path[-1][0], b[1]), tuple(b)]
+    out = [path[0]]
+    for v in path[1:]:
+        if abs(v[0] - out[-1][0]) < 1e-6 and abs(v[1] - out[-1][1]) < 1e-6:
+            continue
+        if len(out) >= 2:
+            u, w = out[-2], out[-1]
+            if (abs(u[0] - w[0]) < 1e-6 and abs(w[0] - v[0]) < 1e-6) or (abs(u[1] - w[1]) < 1e-6 and abs(w[1] - v[1]) < 1e-6):
+                out[-1] = v
+                continue
+        out.append(v)
+    return out
+
+
+def _rd_legal_grid(site, xs, ys, s, g):
+    """bool grid [i, j] == site.legal((xs[i], ys[j])) (start s and goal g cells forced legal), built from the forbidden /
+    partition rectangles by index ranges (the same strict / inclusive comparisons as SiteMap.hits / in_part on the very
+    same float coordinates); a SiteMap.bay (python, per point) is asked only for the cells the geometry admits"""
+    import numpy as np
+    X, Y = np.asarray(xs, dtype=float), np.asarray(ys, dtype=float)
+    ok = np.zeros((len(xs), len(ys)), dtype=bool)
+    m = 0.5
+    for r in site.parts:
+        i0, i1 = int(np.searchsorted(X, r[0] + m, "left")), int(np.searchsorted(X, r[2] - m, "right"))
+        j0, j1 = int(np.searchsorted(Y, r[1] + m, "left")), int(np.searchsorted(Y, r[3] - m, "right"))
+        if i0 < i1 and j0 < j1:
+            ok[i0:i1, j0:j1] = True
+    for r in site.forb:
+        i0, i1 = int(np.searchsorted(X, r[0], "right")), int(np.searchsorted(X, r[2], "left"))
+        j0, j1 = int(np.searchsorted(Y, r[1], "right")), int(np.searchsorted(Y, r[3], "left"))
+        if i0 < i1 and j0 < j1:
+            ok[i0:i1, j0:j1] = False
+    if site.bay is not None:
+        for i, j in zip(*np.nonzero(ok)):
+            if not site.bay.near((xs[i], ys[j])):
+                ok[i, j] = False
+    ok[s[0], s[1]] = True
+    ok[g[0], g[1]] = True
+    return ok
+
+
+def _rd_next_legal(ok, jmax):
+    """for each of the four directions (rank order of the dv tuples (-1,0) (0,-1) (0,1) (1,0)) a uint16 (nx, ny) array:
+    k = distance (1..jmax) to the first legal cell in that direction inside the box, 0 when none within jmax"""
+    import numpy as np
+    nx, ny = ok.shape
+    out = []
+    for axis, sign in ((0, -1), (1, -1), (1, 1), (0, 1)):
+        a = ok if axis == 0 else ok.T          # lines along axis 0 of a
+        n = a.shape[0]
+        idx = np.arange(n, dtype=np.int64).reshape(-1, 1)
+        if sign > 0:
+            cand = np.where(a, idx, n + jmax + 5)
+            nxt = np.minimum.accumulate(cand[::-1], axis=0)[::-1]       # first legal index >= i
+            nxt = np.vstack([nxt[1:], np.full((1, a.shape[1]), n + jmax + 5)])
+            k = nxt - idx
+        else:
+            cand = np.where(a, idx, -(n + jmax + 5))
+            nxt = np.maximum.accumulate(cand, axis=0)
+            nxt = np.vstack([np.full((1, a.shape[1]), -(n + jmax + 5)), nxt[:-1]])
+            k = idx - nxt
+        k = np.where(k <= jmax, k, 0)
+        k = k if axis == 0 else k.T
+        out.append(np.ascontiguousarray(k.astype(np.uint16)))
+    return out
+
+
+def reach_detour_fast(site, a, b, reach, step=5.4, margin=600.0, turn_um=20.0, max_expand=2_000_000):
+    """reach_detour_legacy with SiteMap.legal replaced by a vectorised grid (_rd_legal_grid) and the per-direction scan
+    for the first legal cell by a table (_rd_next_legal); heap tuples (f, g, cell, dir) are ordered exactly as in the legacy
+    function (cell index i*ny+j orders like the (i, j) tuple, the dir code like the dv tuple), so the path is the same"""
+    import heapq
+    x0, y0 = max(0.0, min(a[0], b[0]) - margin), max(0.0, min(a[1], b[1]) - margin)
+    x1, y1 = min(site.W, max(a[0], b[0]) + margin), min(site.H, max(a[1], b[1]) + margin)
+    nx, ny = int((x1 - x0) / step) + 1, int((y1 - y0) / step) + 1
+    jmax = max(1, int((reach - 2 * step) / step))
+    xs = [round(x0 + i * step, 3) for i in range(nx)]
+    ys = [round(y0 + j * step, 3) for j in range(ny)]
+
+    def cell(q):
+        return (min(nx - 1, max(0, int(round((q[0] - x0) / step)))), min(ny - 1, max(0, int(round((q[1] - y0) / step)))))
+    s, g = cell(a), cell(b)
+    ok = _rd_legal_grid(site, xs, ys, s, g)
+    import numpy as np
+    tabs = _rd_next_legal(ok, jmax)
+    del ok
+    cells = None
+    if not os.environ.get("OT_REACH_NO_C") == "1":
+        try:
+            import reach_astar_c
+            cells = reach_astar_c.solve(nx, ny, tabs, s, g, step, turn_um, max_expand)
+            return None if cells is None else _rd_polyline([(xs[i], ys[j]) for i, j in cells], a, b)
+        except ImportError:
+            pass
+        except reach_astar_c.ReachAstarUnavailable:
+            pass
+    nxt = [t.astype(np.uint8).tobytes() if jmax <= 255 else t.ravel().tolist() for t in tabs]
+    DV = ((-1, 0), (0, -1), (0, 1), (1, 0))
+    STEP = ((-ny, 1), (-1, 1), (1, 1), (ny, 1))     # flat-index delta of one cell per direction code
+    gi, gj = g
+    sc, gc = s[0] * ny + s[1], gi * ny + gj
+    best, prev = {sc * 5 + 4: 0.0}, {}
+    pq = [((abs(s[0] - gi) + abs(s[1] - gj)) * step, 0.0, sc, -1)]
+    end, n = None, 0
+    pop, push = heapq.heappop, heapq.heappush
+    while pq:
+        _, c0, c, d = pop(pq)
+        if c == gc:
+            end = (c, d)
+            break
+        if c0 > best.get(c * 5 + (4 if d < 0 else d), 1e30):
+            continue
+        n += 1
+        if n > max_expand:
+            return None
+        for dc in range(4):
+            k = nxt[dc][c]
+            if not k:
+                continue
+            q = c + STEP[dc][0] * k
+            c1 = c0 + k * step + (turn_um if d >= 0 and d != dc else 0.0)
+            key = q * 5 + dc
+            if c1 < best.get(key, 1e30):
+                best[key] = c1
+                prev[key] = (c, d)
+                qi, qj = divmod(q, ny)
+                push(pq, (c1 + (abs(qi - gi) + abs(qj - gj)) * step, c1, q, dc))
+    if end is None:
+        return None
+    st = [end]
+    while True:
+        c, d = st[-1]
+        p = prev.get(c * 5 + (4 if d < 0 else d))
+        if p is None:
+            break
+        st.append(p)
+    path = []
+    for c, _ in reversed(st):
+        i, j = divmod(c, ny)
+        path.append((xs[i], ys[j]))
+    return _rd_polyline(path, a, b)
+
+
+def reach_detour_legacy(site, a, b, reach, step=5.4, margin=600.0, turn_um=20.0, max_expand=2_000_000):
     """shortest Manhattan polyline a -> b over legal grid cells where a straight run may overfly illegal cells for at
     most reach - 2*step um between two legal cells (bend penalty turn_um; bends only on legal cells); None if none in
     the leg bbox + margin.  The repeaters then go on legal points along it (reach_place)."""
