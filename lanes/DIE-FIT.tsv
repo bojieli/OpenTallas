@@ -900,3 +900,4 @@ HEAD	hd_lep0N_w	no	no	3f2844b7b7be	FITS	0	0	0	plan ports vs pin dump (die_fit_ro
 QC	sle_fw_v2__cl69f5e854	no	no	41e7c7c216ae	FITS	0	0	0	plan ports vs pin dump (die_fit_row) plan=8dbf5b60b21e
 QC	sle_fw_v1__clf58b4dfb	no	no	d4e0e2620c13	FITS	0	0	0	plan ports vs pin dump (die_fit_row) plan=33f6c03d48ea
 HEAD	hd_spn	no	no	be95616542fa	FITS	0	0	0	plan ports vs pin dump (die_fit_row) plan=4562d4071282
+QC	slw_su_l0__cl76fb247e	no	no	71b0c50a66a6	FITS	0	0	0	plan ports vs pin dump (die_fit_row) plan=6cbdb2480a25

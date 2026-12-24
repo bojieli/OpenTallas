@@ -1,0 +1,2544 @@
+{
+ "schema": "opentallas.signoff.v1",
+ "name": "slw_su_l0__cl76fb247e",
+ "generated": "2026-12-23T22:56:49-08:00",
+ "host": "tolerant-swine",
+ "inputs": {
+  "base": "/srv/opentallas-scratch2/claude/QC-SLW-PROOF/c76/kit/base",
+  "orfs": null,
+  "design": null,
+  "kit": "/srv/opentallas-scratch2/claude/QC-SLW-PROOF/c76/kit",
+  "odb": "/srv/opentallas-scratch2/claude/QC-SLW-PROOF/c76/kit/base/6_final.odb",
+  "spef": null,
+  "sdc": "/srv/opentallas-scratch2/claude/QC-SLW-PROOF/c76/kit/constraint.sdc",
+  "sdc_source": "arg",
+  "synth": null,
+  "final_v": "/srv/opentallas-scratch2/claude/QC-SLW-PROOF/c76/kit/base/6_final.v",
+  "metrics": {},
+  "drc_rpt": null,
+  "pins": "/srv/opentallas-scratch2/claude/QC-SLW-PROOF/c76/kit/pins.json",
+  "sdc_lint_ctx": "/srv/opentallas-scratch2/claude/QC-SLW-PROOF/c76/kit/sdc_lint.json",
+  "record": null,
+  "library_config": null,
+  "odb_sha256": "71b0c50a66a635d126ef00527c88b32f1dbc71427bc871f01bddc56cb58182e3"
+ },
+ "policy": {
+  "period_ps": 833.0,
+  "margin_policy": "nominal OWNER 12.24b/c (setup uncertainty 0, hold unchanged)",
+  "margin_policy_switch": "OT_MARGIN_POLICY=legacy | signoff.py run --margin-policy legacy",
+  "margin_policy_rule": "OWNER 12.24b/c 2026-10-31: nominal setup (setup clock uncertainty 0, hold 25 kept; legacy setup 60 = A/B only)",
+  "uncertainty_setup_ps": 0.0,
+  "uncertainty_hold_ps": 25.0,
+  "uncertainty_source": {
+   "setup": "in-session override after read_sdc",
+   "hold": "golden SDC as written"
+  },
+  "sdc_uncertainty_ps": {
+   "setup": 0.0,
+   "hold": 25.0
+  },
+  "sdc_uncertainty_overridden": {
+   "setup": {
+    "sdc": 0.0,
+    "signoff": 0.0,
+    "changed": false
+   }
+  },
+  "spread_max_ps": 80.0,
+  "spread_corners": [
+   "tt",
+   "ff"
+  ],
+  "pg_connectivity": "required",
+  "short_scan": "required",
+  "insertion_tol_ps": 40.0,
+  "fanout_max": 64,
+  "ff_vclk": "rebind",
+  "ff_vclk_contract": "kit per-corner insertion binding /srv/opentallas-scratch2/claude/QC-SLW-PROOF/c76/kit/sdc_lint.json",
+  "insertion_bound": {
+   "tt": 250.0,
+   "ff": 202.5,
+   "tol": 40.0,
+   "source": "/srv/opentallas-scratch2/claude/QC-SLW-PROOF/c76/kit/sdc_lint.json"
+  },
+  "ff_vclk_bound_ps": null,
+  "hold_overlay": "set_output_delay -min 0 / set_input_delay -min -40 vs the IO virtual clock",
+  "clock_pin_cap": "nominal-r708",
+  "clock_pin_cap_rule": "OWNER r708 (NOMCAP-1118): nominal input-pin load, no rise/fall_capacitance_range, on clock buffer/inverter input pins and sequential CLK pins (tools/die_plan/nomcap.py, nomcap_libs/MANIFEST.json); data pins keep the range; per corner: corners.<c>.clock_pin_cap",
+  "derate": "none in the verdict (OWNER 12.24b/c: setup uncertainty 0, no spice clock factor; hold uncertainty per policy); ocv5_* = flat late 1.05 / early 0.95, information only",
+  "engine": "OpenSTA in OpenROAD (openroad/orfs:latest), one process per corner",
+  "libs": "Exact routed-kit ORFS make TC/BC_LIB_FILES including macro views; hashed receipt",
+  "corner_rule": "setup TT / hold FF / uncertainty 0-25 ps (nominal) / related pair skew CPPR INFO (target 80); spread INFO; SS information only (owner 2026-10-24, AGENTS.md c7ce2ed69a; OWNER 12.24b)"
+ },
+ "tool_commit": "497d8df985a0e8525792f6208efce6a1ccc9f1d2",
+ "corners": {
+  "tt": {
+   "done": true,
+   "design": "slw_su_l0__cl76fb247e",
+   "cells": 1653381.0,
+   "parasitics": "rcx",
+   "clocks": [
+    "clk",
+    "fclk_in_cws3_i",
+    "fclk_in_x_su_c_i",
+    "fclk_in_x_su_c_p1_i",
+    "fclk_in_cland_dn_0",
+    "vclk",
+    "fclk_out_cws3_o",
+    "fclk_out_flt_o",
+    "fclk_out_x_ctl_o",
+    "fclk_out_x_sc_o",
+    "fclk_out_x_stm_o",
+    "fclk_out_x_su_c_o",
+    "fclk_out_x_su_c_p1_o",
+    "fclk_out_cland_up"
+   ],
+   "vclks": [
+    "vclk"
+   ],
+   "periods": {
+    "clk": 833.0,
+    "fclk_in_cws3_i": 833.0,
+    "fclk_in_x_su_c_i": 833.0,
+    "fclk_in_x_su_c_p1_i": 833.0,
+    "fclk_in_cland_dn_0": 833.0,
+    "vclk": 833.0,
+    "fclk_out_cws3_o": 0.0,
+    "fclk_out_flt_o": 0.0,
+    "fclk_out_x_ctl_o": 0.0,
+    "fclk_out_x_sc_o": 0.0,
+    "fclk_out_x_stm_o": 0.0,
+    "fclk_out_x_su_c_o": 0.0,
+    "fclk_out_x_su_c_p1_o": 0.0,
+    "fclk_out_cland_up": 0.0
+   },
+   "generated_clocks": [
+    "fclk_out_cws3_o",
+    "fclk_out_flt_o",
+    "fclk_out_x_ctl_o",
+    "fclk_out_x_sc_o",
+    "fclk_out_x_stm_o",
+    "fclk_out_x_su_c_o",
+    "fclk_out_x_su_c_p1_o",
+    "fclk_out_cland_up"
+   ],
+   "clock_ports": [
+    "clk",
+    "clk_c0",
+    "clk_c1",
+    "clk_c2",
+    "clk_c3",
+    "clk_t1",
+    "clk_t10",
+    "clk_t11",
+    "clk_t12",
+    "clk_t13",
+    "clk_t14",
+    "clk_t15",
+    "clk_t16",
+    "clk_t17",
+    "clk_t18",
+    "clk_t19",
+    "clk_t2",
+    "clk_t20",
+    "clk_t21",
+    "clk_t22",
+    "clk_t23",
+    "clk_t24",
+    "clk_t25",
+    "clk_t26",
+    "clk_t27",
+    "clk_t28",
+    "clk_t29",
+    "clk_t3",
+    "clk_t30",
+    "clk_t31",
+    "clk_t32",
+    "clk_t33",
+    "clk_t34",
+    "clk_t35",
+    "clk_t36",
+    "clk_t37",
+    "clk_t38",
+    "clk_t39",
+    "clk_t4",
+    "clk_t40",
+    "clk_t41",
+    "clk_t42",
+    "clk_t43",
+    "clk_t44",
+    "clk_t45",
+    "clk_t46",
+    "clk_t5",
+    "clk_t6",
+    "clk_t7",
+    "clk_t8",
+    "clk_t9",
+    "fclk_in_cland_dn_0[0]",
+    "fclk_in_cws3_i[0]",
+    "fclk_in_x_su_c_i[0]",
+    "fclk_in_x_su_c_p1_i[0]",
+    "fclk_out_cland_up[0]",
+    "fclk_out_cws3_o[0]",
+    "fclk_out_flt_o[0]",
+    "fclk_out_x_ctl_o[0]",
+    "fclk_out_x_sc_o[0]",
+    "fclk_out_x_stm_o[0]",
+    "fclk_out_x_su_c_o[0]",
+    "fclk_out_x_su_c_p1_o[0]"
+   ],
+   "inputs": [
+    "arst_n",
+    "cland_dn_fault_0",
+    "cland_dn_ready_0",
+    "cland_fstart_in_cws3_i",
+    "cland_fstart_in_x_su_c_i",
+    "cland_fstart_in_x_su_c_p1_i",
+    "cland_tstart_in",
+    "cws3_i",
+    "start_i",
+    "strap_ca_efall",
+    "strap_ca_k_cws3_i",
+    "strap_ca_k_x_su_c_i",
+    "strap_ca_k_x_su_c_p1_i",
+    "strap_ca_pad",
+    "x_su_c_i",
+    "x_su_c_p1_i"
+   ],
+   "outputs": [
+    "cland_fstart_out_cws3_o",
+    "cland_fstart_out_flt_o",
+    "cland_fstart_out_x_ctl_o",
+    "cland_fstart_out_x_sc_o",
+    "cland_fstart_out_x_stm_o",
+    "cland_fstart_out_x_su_c_o",
+    "cland_fstart_out_x_su_c_p1_o",
+    "cland_up_fault",
+    "cland_up_ready",
+    "cws3_o",
+    "fclk_out_cland_up",
+    "fclk_out_cws3_o",
+    "fclk_out_flt_o",
+    "fclk_out_x_ctl_o",
+    "fclk_out_x_sc_o",
+    "fclk_out_x_stm_o",
+    "fclk_out_x_su_c_o",
+    "fclk_out_x_su_c_p1_o",
+    "flt_o",
+    "rst_o_0",
+    "start_o_0",
+    "x_ctl_o",
+    "x_sc_o",
+    "x_stm_o",
+    "x_su_c_o",
+    "x_su_c_p1_o"
+   ],
+   "overlay": "applied vclk in_min -85 out_min 93.6",
+   "ff_vclk_reference": "applied mode pin_flop_mean clock vclk latency_ps 262.894193 samples 2194 missing 0 clocks 1 forwarded_excluded 8",
+   "sdc_wns_max": 140.59,
+   "sdc_wns_min": -97.95,
+   "sdc_tns_max": 0.0,
+   "sdc_tns_min": -194.66,
+   "sdc_nviol_max": 0.0,
+   "sdc_nviol_min": 2.0,
+   "std_wns_max": 140.59,
+   "std_wns_min": -85.06,
+   "std_tns_max": 0.0,
+   "std_tns_min": -168.87,
+   "std_nviol_max": 0.0,
+   "std_nviol_min": 2.0,
+   "std_min_start": {
+    "port": 2.0,
+    "other": 0.0,
+    "reg": 0.0,
+    "trunc": 0.0,
+    "err": 0.0,
+    "ports": [
+     "arst_n",
+     "start_i"
+    ],
+    "oport": 0.0,
+    "oports": [],
+    "nonport_n": 0.0,
+    "nonport_wns": 0.0,
+    "core_n": 0.0,
+    "core_wns": 0.0
+   },
+   "slew_viol": 2.0,
+   "cap_viol": 0.0,
+   "fanout_max": 64.0,
+   "fanout_worst_net": "u_bound.u_cland_x_su_c_p1_i/net35634",
+   "fanout_viol": 0.0,
+   "check_setup": {
+    "unconstrained": 0,
+    "unclocked": 0,
+    "loops": 0,
+    "multiple_clock": 0,
+    "generated": 0,
+    "ft_die_timed": 0,
+    "static_strap_endpoints": 66
+   },
+   "static_strap_endpoints": [
+    "u_bound.u_cland_cws3_i/u_ring.dch[0].g_pl.u_pl/q[0]$_DFF_P_/D",
+    "u_bound.u_cland_cws3_i/u_ring.dch[0].g_pl.u_pl/q[1]$_DFF_P_/D",
+    "u_bound.u_cland_cws3_i/u_ring.dch[1].g_pl.u_pl/q[0]$_DFF_P_/D",
+    "u_bound.u_cland_cws3_i/u_ring.dch[1].g_pl.u_pl/q[1]$_DFF_P_/D",
+    "u_bound.u_cland_cws3_i/u_ring.dch[2].g_pl.u_pl/q[0]$_DFF_P_/D",
+    "u_bound.u_cland_cws3_i/u_ring.dch[2].g_pl.u_pl/q[1]$_DFF_P_/D",
+    "u_bound.u_cland_cws3_i/u_ring.dch[3].g_pl.u_pl/q[0]$_DFF_P_/D",
+    "u_bound.u_cland_cws3_i/u_ring.dch[3].g_pl.u_pl/q[1]$_DFF_P_/D",
+    "u_bound.u_cland_cws3_i/u_ring.dch[4].g_pl.u_pl/q[0]$_DFF_P_/D",
+    "u_bound.u_cland_cws3_i/u_ring.dch[4].g_pl.u_pl/q[1]$_DFF_P_/D",
+    "u_bound.u_cland_cws3_i/u_ring.dch[5].g_pl.u_pl/q[0]$_DFF_P_/D",
+    "u_bound.u_cland_cws3_i/u_ring.dch[5].g_pl.u_pl/q[1]$_DFF_P_/D",
+    "u_bound.u_cland_cws3_i/u_ring.dch[6].g_pl.u_pl/q[0]$_DFF_P_/D",
+    "u_bound.u_cland_cws3_i/u_ring.dch[6].g_pl.u_pl/q[1]$_DFF_P_/D",
+    "u_bound.u_cland_cws3_i/u_ring.dch[7].g_pl.u_pl/q[0]$_DFF_P_/D",
+    "u_bound.u_cland_cws3_i/u_ring.dch[7].g_pl.u_pl/q[1]$_DFF_P_/D",
+    "u_bound.u_cland_cws3_i/u_ring.dch[8].g_pl.u_pl/q[0]$_DFF_P_/D",
+    "u_bound.u_cland_cws3_i/u_ring.dch[8].g_pl.u_pl/q[1]$_DFF_P_/D",
+    "u_bound.u_cland_x_su_c_i/u_ring.dch[0].g_pl.u_pl/q[0]$_DFF_P_/D",
+    "u_bound.u_cland_x_su_c_i/u_ring.dch[0].g_pl.u_pl/q[1]$_DFF_P_/D",
+    "u_bound.u_cland_x_su_c_i/u_ring.dch[10].g_pl.u_pl/q[0]$_DFF_P_/D",
+    "u_bound.u_cland_x_su_c_i/u_ring.dch[10].g_pl.u_pl/q[1]$_DFF_P_/D",
+    "u_bound.u_cland_x_su_c_i/u_ring.dch[11].g_pl.u_pl/q[0]$_DFF_P_/D",
+    "u_bound.u_cland_x_su_c_i/u_ring.dch[11].g_pl.u_pl/q[1]$_DFF_P_/D",
+    "u_bound.u_cland_x_su_c_i/u_ring.dch[1].g_pl.u_pl/q[0]$_DFF_P_/D",
+    "u_bound.u_cland_x_su_c_i/u_ring.dch[1].g_pl.u_pl/q[1]$_DFF_P_/D",
+    "u_bound.u_cland_x_su_c_i/u_ring.dch[2].g_pl.u_pl/q[0]$_DFF_P_/D",
+    "u_bound.u_cland_x_su_c_i/u_ring.dch[2].g_pl.u_pl/q[1]$_DFF_P_/D",
+    "u_bound.u_cland_x_su_c_i/u_ring.dch[3].g_pl.u_pl/q[0]$_DFF_P_/D",
+    "u_bound.u_cland_x_su_c_i/u_ring.dch[3].g_pl.u_pl/q[1]$_DFF_P_/D",
+    "u_bound.u_cland_x_su_c_i/u_ring.dch[4].g_pl.u_pl/q[0]$_DFF_P_/D",
+    "u_bound.u_cland_x_su_c_i/u_ring.dch[4].g_pl.u_pl/q[1]$_DFF_P_/D",
+    "u_bound.u_cland_x_su_c_i/u_ring.dch[5].g_pl.u_pl/q[0]$_DFF_P_/D",
+    "u_bound.u_cland_x_su_c_i/u_ring.dch[5].g_pl.u_pl/q[1]$_DFF_P_/D",
+    "u_bound.u_cland_x_su_c_i/u_ring.dch[6].g_pl.u_pl/q[0]$_DFF_P_/D",
+    "u_bound.u_cland_x_su_c_i/u_ring.dch[6].g_pl.u_pl/q[1]$_DFF_P_/D",
+    "u_bound.u_cland_x_su_c_i/u_ring.dch[7].g_pl.u_pl/q[0]$_DFF_P_/D",
+    "u_bound.u_cland_x_su_c_i/u_ring.dch[7].g_pl.u_pl/q[1]$_DFF_P_/D",
+    "u_bound.u_cland_x_su_c_i/u_ring.dch[8].g_pl.u_pl/q[0]$_DFF_P_/D",
+    "u_bound.u_cland_x_su_c_i/u_ring.dch[8].g_pl.u_pl/q[1]$_DFF_P_/D",
+    "u_bound.u_cland_x_su_c_i/u_ring.dch[9].g_pl.u_pl/q[0]$_DFF_P_/D",
+    "u_bound.u_cland_x_su_c_i/u_ring.dch[9].g_pl.u_pl/q[1]$_DFF_P_/D",
+    "u_bound.u_cland_x_su_c_p1_i/u_ring.dch[0].g_pl.u_pl/q[0]$_DFF_P_/D",
+    "u_bound.u_cland_x_su_c_p1_i/u_ring.dch[0].g_pl.u_pl/q[1]$_DFF_P_/D",
+    "u_bound.u_cland_x_su_c_p1_i/u_ring.dch[10].g_pl.u_pl/q[0]$_DFF_P_/D",
+    "u_bound.u_cland_x_su_c_p1_i/u_ring.dch[10].g_pl.u_pl/q[1]$_DFF_P_/D",
+    "u_bound.u_cland_x_su_c_p1_i/u_ring.dch[11].g_pl.u_pl/q[0]$_DFF_P_/D",
+    "u_bound.u_cland_x_su_c_p1_i/u_ring.dch[11].g_pl.u_pl/q[1]$_DFF_P_/D",
+    "u_bound.u_cland_x_su_c_p1_i/u_ring.dch[1].g_pl.u_pl/q[0]$_DFF_P_/D",
+    "u_bound.u_cland_x_su_c_p1_i/u_ring.dch[1].g_pl.u_pl/q[1]$_DFF_P_/D",
+    "u_bound.u_cland_x_su_c_p1_i/u_ring.dch[2].g_pl.u_pl/q[0]$_DFF_P_/D",
+    "u_bound.u_cland_x_su_c_p1_i/u_ring.dch[2].g_pl.u_pl/q[1]$_DFF_P_/D",
+    "u_bound.u_cland_x_su_c_p1_i/u_ring.dch[3].g_pl.u_pl/q[0]$_DFF_P_/D",
+    "u_bound.u_cland_x_su_c_p1_i/u_ring.dch[3].g_pl.u_pl/q[1]$_DFF_P_/D",
+    "u_bound.u_cland_x_su_c_p1_i/u_ring.dch[4].g_pl.u_pl/q[0]$_DFF_P_/D",
+    "u_bound.u_cland_x_su_c_p1_i/u_ring.dch[4].g_pl.u_pl/q[1]$_DFF_P_/D",
+    "u_bound.u_cland_x_su_c_p1_i/u_ring.dch[5].g_pl.u_pl/q[0]$_DFF_P_/D",
+    "u_bound.u_cland_x_su_c_p1_i/u_ring.dch[5].g_pl.u_pl/q[1]$_DFF_P_/D",
+    "u_bound.u_cland_x_su_c_p1_i/u_ring.dch[6].g_pl.u_pl/q[0]$_DFF_P_/D",
+    "u_bound.u_cland_x_su_c_p1_i/u_ring.dch[6].g_pl.u_pl/q[1]$_DFF_P_/D",
+    "u_bound.u_cland_x_su_c_p1_i/u_ring.dch[7].g_pl.u_pl/q[0]$_DFF_P_/D",
+    "u_bound.u_cland_x_su_c_p1_i/u_ring.dch[7].g_pl.u_pl/q[1]$_DFF_P_/D",
+    "u_bound.u_cland_x_su_c_p1_i/u_ring.dch[8].g_pl.u_pl/q[0]$_DFF_P_/D",
+    "u_bound.u_cland_x_su_c_p1_i/u_ring.dch[8].g_pl.u_pl/q[1]$_DFF_P_/D",
+    "u_bound.u_cland_x_su_c_p1_i/u_ring.dch[9].g_pl.u_pl/q[0]$_DFF_P_/D",
+    "u_bound.u_cland_x_su_c_p1_i/u_ring.dch[9].g_pl.u_pl/q[1]$_DFF_P_/D"
+   ],
+   "ck_errors": 0.0,
+   "ck_unclocked": 0.0,
+   "pg_terms": 3306762.0,
+   "pg_open": 0.0,
+   "pg_first_open": null,
+   "link": {
+    "instances": 1653381.0,
+    "logical": 230336.0,
+    "linked": 230336.0,
+    "allowed_empty": 0.0,
+    "unlinked": 0.0,
+    "unlinked_masters": [],
+    "allowed_empty_masters": [],
+    "blackbox": 118,
+    "blackbox_masters": [
+     "TIEHIx1_ASAP7_75t_R:37:u_bound.u_bin_x_su_c_p1_i/eq$_DFF_PN0__83",
+     "TIELOx1_ASAP7_75t_R:81:_27690__81"
+    ]
+   },
+   "insertion_all": {
+    "n": 56586,
+    "min": -117.74,
+    "mean": 268.84,
+    "max": 306.55,
+    "spread": 424.29
+   },
+   "insertion_pinflops": {
+    "n": 2202,
+    "min": 45.34,
+    "mean": 262.1,
+    "max": 292.91,
+    "spread": 247.57
+   },
+   "port_pinflops": {
+    "clk_t1": {
+     "n": 639,
+     "min": 222.77,
+     "max": 267.07,
+     "in": null,
+     "out": {
+      "n": 639,
+      "min": 222.77,
+      "max": 267.07
+     }
+    },
+    "clk_t13": {
+     "n": 370,
+     "min": 263.27,
+     "max": 292.91,
+     "in": {
+      "n": 1,
+      "min": 264.85,
+      "max": 285.05
+     },
+     "out": {
+      "n": 370,
+      "min": 263.27,
+      "max": 292.91
+     }
+    },
+    "clk_t18": {
+     "n": 1,
+     "min": 247.56,
+     "max": 267.76,
+     "in": null,
+     "out": {
+      "n": 1,
+      "min": 247.56,
+      "max": 267.76
+     }
+    },
+    "clk_t20": {
+     "n": 4,
+     "min": 246.75,
+     "max": 292.65,
+     "in": {
+      "n": 4,
+      "min": 246.75,
+      "max": 292.65
+     },
+     "out": null
+    },
+    "clk_t21": {
+     "n": 38,
+     "min": 226.93,
+     "max": 258.15,
+     "in": {
+      "n": 38,
+      "min": 226.93,
+      "max": 258.15
+     },
+     "out": null
+    },
+    "clk_t23": {
+     "n": 2,
+     "min": 244.37,
+     "max": 265.24,
+     "in": null,
+     "out": {
+      "n": 2,
+      "min": 244.37,
+      "max": 265.24
+     }
+    },
+    "clk_t27": {
+     "n": 4,
+     "min": 225.37,
+     "max": 270.16,
+     "in": {
+      "n": 2,
+      "min": 225.37,
+      "max": 270.16
+     },
+     "out": {
+      "n": 2,
+      "min": 226.19,
+      "max": 248.19
+     }
+    },
+    "clk_t28": {
+     "n": 2,
+     "min": 213.06,
+     "max": 233.89,
+     "in": {
+      "n": 2,
+      "min": 213.06,
+      "max": 233.89
+     },
+     "out": null
+    },
+    "clk_t4": {
+     "n": 28,
+     "min": 232.1,
+     "max": 255.36,
+     "in": null,
+     "out": {
+      "n": 28,
+      "min": 232.1,
+      "max": 255.36
+     }
+    },
+    "clk_t40": {
+     "n": 15,
+     "min": 223.31,
+     "max": 249.92,
+     "in": {
+      "n": 15,
+      "min": 223.31,
+      "max": 249.92
+     },
+     "out": null
+    },
+    "clk_t41": {
+     "n": 121,
+     "min": 229.54,
+     "max": 263.94,
+     "in": {
+      "n": 17,
+      "min": 229.59,
+      "max": 256.18
+     },
+     "out": {
+      "n": 104,
+      "min": 229.54,
+      "max": 263.94
+     }
+    },
+    "clk_t42": {
+     "n": 624,
+     "min": 222.0,
+     "max": 269.36,
+     "in": null,
+     "out": {
+      "n": 624,
+      "min": 222.0,
+      "max": 269.36
+     }
+    },
+    "clk_t5": {
+     "n": 308,
+     "min": 241.77,
+     "max": 276.17,
+     "in": null,
+     "out": {
+      "n": 308,
+      "min": 241.77,
+      "max": 276.17
+     }
+    },
+    "clk_t7": {
+     "n": 38,
+     "min": 225.19,
+     "max": 248.99,
+     "in": {
+      "n": 38,
+      "min": 225.19,
+      "max": 248.99
+     },
+     "out": null
+    },
+    "fclk_in_cland_dn_0[0]": {
+     "n": 8,
+     "min": -73.26,
+     "max": 45.75,
+     "in": {
+      "n": 8,
+      "min": -73.26,
+      "max": 45.75
+     },
+     "out": null
+    }
+   },
+   "pair_skew": {
+    "done": true,
+    "checks": {
+     "max": {
+      "n": 88188.0,
+      "worst_abs_ps": 430.22,
+      "bounded": false,
+      "worst_signed_ps": -430.22,
+      "worst_launch": "u_bound.u_ist_x_su_c_p1_i__u_lane3_0_6/q[764]$_DFF_P_",
+      "worst_capture": "u_bound.u_lane3",
+      "worst_crpr_ps": -0.0,
+      "p99_raw_ps": 410.96,
+      "searched": 1.0,
+      "nopath": 0.0,
+      "verify_ps": 0.0
+     },
+     "min": {
+      "n": 88188.0,
+      "worst_abs_ps": 429.36,
+      "bounded": false,
+      "worst_signed_ps": 429.36,
+      "worst_launch": "u_bound.u_lane3",
+      "worst_capture": "u_bound.u_ist_x_su_c_p1_o__u_lane3_0_0/q[218]$_DFF_P_",
+      "worst_crpr_ps": -0.0,
+      "p99_raw_ps": 392.67,
+      "searched": 1.0,
+      "nopath": 0.0,
+      "verify_ps": 0.0
+     }
+    },
+    "counts": {
+     "regs": 64999.0,
+     "no_clock_arrival": 0.0,
+     "data_pins": 68039.0,
+     "pairs": 88188.0,
+     "inter_clock": 8318.0
+    },
+    "method": "tag",
+    "seconds": 111.0,
+    "measurement": "every same-clock register pair with a timing fan-in relation (exhaustive); worst damage CPPR-credited from the pair's own path end (exact unless bounded); p99 uncredited",
+    "tsv": "pair_skew.tsv"
+   },
+   "clock_endpoint_masters": [
+    "DFFASRHQNx1_ASAP7_75t_R",
+    "DFFHQNx1_ASAP7_75t_R",
+    "DFFHQNx2_ASAP7_75t_R",
+    "DFFHQNx3_ASAP7_75t_R",
+    "DFFLQNx1_ASAP7_75t_R",
+    "qfd_qc_su_lane_w_l0",
+    "qfd_qc_su_lane_w_l1",
+    "qfd_qc_su_lane_w_l2",
+    "qfd_qc_su_lane_w_l3"
+   ],
+   "clock_endpoint_mapping_errors": 0.0,
+   "ocv5_wns_max": 126.97,
+   "ocv5_wns_min": -96.99,
+   "unc_policy": {
+    "policy": "nominal",
+    "setup_ps": 0.0,
+    "hold_ps": 25.0,
+    "errors": 0.0
+   },
+   "corner": "tt",
+   "rc": 0,
+   "macro_libs": [
+    "/srv/opentallas-scratch2/claude/QC-SLW-PROOF/c76/kit/macros/qfd_qc_su_lane_w_l0_tt.lib",
+    "/srv/opentallas-scratch2/claude/QC-SLW-PROOF/c76/kit/macros/qfd_qc_su_lane_w_l1_tt.lib",
+    "/srv/opentallas-scratch2/claude/QC-SLW-PROOF/c76/kit/macros/qfd_qc_su_lane_w_l2_tt.lib",
+    "/srv/opentallas-scratch2/claude/QC-SLW-PROOF/c76/kit/macros/qfd_qc_su_lane_w_l3_tt.lib"
+   ],
+   "macro_missing": [],
+   "clock_pin_cap": "nominal-r708",
+   "errors": [],
+   "clock_endpoint_coverage": {
+    "schema": "opentallas.clock_endpoint_coverage.v1",
+    "raw_pair_basis": "visible_clock_pins",
+    "models": [
+     {
+      "master": "qfd_qc_su_lane_w_l0",
+      "liberty": "/srv/opentallas-scratch2/claude/QC-SLW-PROOF/c76/kit/macros/qfd_qc_su_lane_w_l0_tt.lib",
+      "liberty_sha256": "1cfd7252dc194eef7a78c8f32bc1988fc11d16072116fbd3804aa70afa220d9a",
+      "marker": "is_macro_cell + nonzero clock_tree_path",
+      "clock_tree_path_values": {
+       "min_clock_tree_path": [
+        421.93457,
+        456.28851
+       ],
+       "max_clock_tree_path": [
+        471.16415,
+        507.48285
+       ]
+      },
+      "liberty_time_unit": "1ps",
+      "consumed_liberty": "/work/macros/qfd_qc_su_lane_w_l0_tt.lib",
+      "signed_child_etm_miss": "parent flow tag unknown (OT_FLOW_TAG / --flow-tag unset)"
+     },
+     {
+      "master": "qfd_qc_su_lane_w_l1",
+      "liberty": "/srv/opentallas-scratch2/claude/QC-SLW-PROOF/c76/kit/macros/qfd_qc_su_lane_w_l1_tt.lib",
+      "liberty_sha256": "9cc5fee8eebff3ec548dd9b81c8fc4ba7b416769b3205e3d7d7840bd5242eebd",
+      "marker": "is_macro_cell + nonzero clock_tree_path",
+      "clock_tree_path_values": {
+       "min_clock_tree_path": [
+        434.00748,
+        467.89816
+       ],
+       "max_clock_tree_path": [
+        468.58167,
+        505.97311
+       ]
+      },
+      "liberty_time_unit": "1ps",
+      "consumed_liberty": "/work/macros/qfd_qc_su_lane_w_l1_tt.lib",
+      "signed_child_etm_miss": "parent flow tag unknown (OT_FLOW_TAG / --flow-tag unset)"
+     },
+     {
+      "master": "qfd_qc_su_lane_w_l2",
+      "liberty": "/srv/opentallas-scratch2/claude/QC-SLW-PROOF/c76/kit/macros/qfd_qc_su_lane_w_l2_tt.lib",
+      "liberty_sha256": "d1f8270617140524d2485909259edac93d7cd32a9af77ead39ae42282bd9c411",
+      "marker": "is_macro_cell + nonzero clock_tree_path",
+      "clock_tree_path_values": {
+       "min_clock_tree_path": [
+        410.11023,
+        442.24023
+       ],
+       "max_clock_tree_path": [
+        468.33994,
+        506.87881
+       ]
+      },
+      "liberty_time_unit": "1ps",
+      "consumed_liberty": "/work/macros/qfd_qc_su_lane_w_l2_tt.lib",
+      "signed_child_etm_miss": "parent flow tag unknown (OT_FLOW_TAG / --flow-tag unset)"
+     },
+     {
+      "master": "qfd_qc_su_lane_w_l3",
+      "liberty": "/srv/opentallas-scratch2/claude/QC-SLW-PROOF/c76/kit/macros/qfd_qc_su_lane_w_l3_tt.lib",
+      "liberty_sha256": "0efc8d2aa2910cf2e9bde137719c47c8b33c930a892549127f6270716e07f833",
+      "marker": "is_macro_cell + nonzero clock_tree_path",
+      "clock_tree_path_values": {
+       "min_clock_tree_path": [
+        395.608,
+        426.34839
+       ],
+       "max_clock_tree_path": [
+        430.69449,
+        466.79437
+       ]
+      },
+      "liberty_time_unit": "1ps",
+      "consumed_liberty": "/work/macros/qfd_qc_su_lane_w_l3_tt.lib",
+      "signed_child_etm_miss": "parent flow tag unknown (OT_FLOW_TAG / --flow-tag unset)"
+     }
+    ],
+    "instantiated_masters": [
+     "DFFASRHQNx1_ASAP7_75t_R",
+     "DFFHQNx1_ASAP7_75t_R",
+     "DFFHQNx2_ASAP7_75t_R",
+     "DFFHQNx3_ASAP7_75t_R",
+     "DFFLQNx1_ASAP7_75t_R",
+     "qfd_qc_su_lane_w_l0",
+     "qfd_qc_su_lane_w_l1",
+     "qfd_qc_su_lane_w_l2",
+     "qfd_qc_su_lane_w_l3"
+    ],
+    "status": "UNEXPANDED_CHILD_ETM",
+    "verdict": "NOT RUN",
+    "expanded_child_flop_pairs": "NOT RUN",
+    "library_receipt": "/srv/opentallas-scratch2/claude/QC-SLW-PROOF/c76/out/tt/libraries.json",
+    "signed_child_etm_rule": "COORD 11-02 19:2x (d) + 11-06 05:2x: child endpoints via the SIGNED child ETM (libs byte-equal to its signed export, routed LEC EQ) at its own signed tag",
+    "signed_child_etm_misses": [
+     "qfd_qc_su_lane_w_l0: parent flow tag unknown (OT_FLOW_TAG / --flow-tag unset)",
+     "qfd_qc_su_lane_w_l1: parent flow tag unknown (OT_FLOW_TAG / --flow-tag unset)",
+     "qfd_qc_su_lane_w_l2: parent flow tag unknown (OT_FLOW_TAG / --flow-tag unset)",
+     "qfd_qc_su_lane_w_l3: parent flow tag unknown (OT_FLOW_TAG / --flow-tag unset)"
+    ]
+   }
+  },
+  "ff": {
+   "done": true,
+   "design": "slw_su_l0__cl76fb247e",
+   "cells": 1653381.0,
+   "parasitics": "rcx",
+   "clocks": [
+    "clk",
+    "fclk_in_cws3_i",
+    "fclk_in_x_su_c_i",
+    "fclk_in_x_su_c_p1_i",
+    "fclk_in_cland_dn_0",
+    "vclk",
+    "fclk_out_cws3_o",
+    "fclk_out_flt_o",
+    "fclk_out_x_ctl_o",
+    "fclk_out_x_sc_o",
+    "fclk_out_x_stm_o",
+    "fclk_out_x_su_c_o",
+    "fclk_out_x_su_c_p1_o",
+    "fclk_out_cland_up"
+   ],
+   "vclks": [
+    "vclk"
+   ],
+   "periods": {
+    "clk": 833.0,
+    "fclk_in_cws3_i": 833.0,
+    "fclk_in_x_su_c_i": 833.0,
+    "fclk_in_x_su_c_p1_i": 833.0,
+    "fclk_in_cland_dn_0": 833.0,
+    "vclk": 833.0,
+    "fclk_out_cws3_o": 0.0,
+    "fclk_out_flt_o": 0.0,
+    "fclk_out_x_ctl_o": 0.0,
+    "fclk_out_x_sc_o": 0.0,
+    "fclk_out_x_stm_o": 0.0,
+    "fclk_out_x_su_c_o": 0.0,
+    "fclk_out_x_su_c_p1_o": 0.0,
+    "fclk_out_cland_up": 0.0
+   },
+   "generated_clocks": [
+    "fclk_out_cws3_o",
+    "fclk_out_flt_o",
+    "fclk_out_x_ctl_o",
+    "fclk_out_x_sc_o",
+    "fclk_out_x_stm_o",
+    "fclk_out_x_su_c_o",
+    "fclk_out_x_su_c_p1_o",
+    "fclk_out_cland_up"
+   ],
+   "clock_ports": [
+    "clk",
+    "clk_c0",
+    "clk_c1",
+    "clk_c2",
+    "clk_c3",
+    "clk_t1",
+    "clk_t10",
+    "clk_t11",
+    "clk_t12",
+    "clk_t13",
+    "clk_t14",
+    "clk_t15",
+    "clk_t16",
+    "clk_t17",
+    "clk_t18",
+    "clk_t19",
+    "clk_t2",
+    "clk_t20",
+    "clk_t21",
+    "clk_t22",
+    "clk_t23",
+    "clk_t24",
+    "clk_t25",
+    "clk_t26",
+    "clk_t27",
+    "clk_t28",
+    "clk_t29",
+    "clk_t3",
+    "clk_t30",
+    "clk_t31",
+    "clk_t32",
+    "clk_t33",
+    "clk_t34",
+    "clk_t35",
+    "clk_t36",
+    "clk_t37",
+    "clk_t38",
+    "clk_t39",
+    "clk_t4",
+    "clk_t40",
+    "clk_t41",
+    "clk_t42",
+    "clk_t43",
+    "clk_t44",
+    "clk_t45",
+    "clk_t46",
+    "clk_t5",
+    "clk_t6",
+    "clk_t7",
+    "clk_t8",
+    "clk_t9",
+    "fclk_in_cland_dn_0[0]",
+    "fclk_in_cws3_i[0]",
+    "fclk_in_x_su_c_i[0]",
+    "fclk_in_x_su_c_p1_i[0]",
+    "fclk_out_cland_up[0]",
+    "fclk_out_cws3_o[0]",
+    "fclk_out_flt_o[0]",
+    "fclk_out_x_ctl_o[0]",
+    "fclk_out_x_sc_o[0]",
+    "fclk_out_x_stm_o[0]",
+    "fclk_out_x_su_c_o[0]",
+    "fclk_out_x_su_c_p1_o[0]"
+   ],
+   "inputs": [
+    "arst_n",
+    "cland_dn_fault_0",
+    "cland_dn_ready_0",
+    "cland_fstart_in_cws3_i",
+    "cland_fstart_in_x_su_c_i",
+    "cland_fstart_in_x_su_c_p1_i",
+    "cland_tstart_in",
+    "cws3_i",
+    "start_i",
+    "strap_ca_efall",
+    "strap_ca_k_cws3_i",
+    "strap_ca_k_x_su_c_i",
+    "strap_ca_k_x_su_c_p1_i",
+    "strap_ca_pad",
+    "x_su_c_i",
+    "x_su_c_p1_i"
+   ],
+   "outputs": [
+    "cland_fstart_out_cws3_o",
+    "cland_fstart_out_flt_o",
+    "cland_fstart_out_x_ctl_o",
+    "cland_fstart_out_x_sc_o",
+    "cland_fstart_out_x_stm_o",
+    "cland_fstart_out_x_su_c_o",
+    "cland_fstart_out_x_su_c_p1_o",
+    "cland_up_fault",
+    "cland_up_ready",
+    "cws3_o",
+    "fclk_out_cland_up",
+    "fclk_out_cws3_o",
+    "fclk_out_flt_o",
+    "fclk_out_x_ctl_o",
+    "fclk_out_x_sc_o",
+    "fclk_out_x_stm_o",
+    "fclk_out_x_su_c_o",
+    "fclk_out_x_su_c_p1_o",
+    "flt_o",
+    "rst_o_0",
+    "start_o_0",
+    "x_ctl_o",
+    "x_sc_o",
+    "x_stm_o",
+    "x_su_c_o",
+    "x_su_c_p1_o"
+   ],
+   "overlay": "applied vclk in_min -85 out_min 93.6",
+   "ff_vclk_reference": "applied mode pin_flop_mean clock vclk latency_ps 205.011486 samples 2194 missing 0 clocks 1 forwarded_excluded 8",
+   "sdc_wns_max": 151.11,
+   "sdc_wns_min": -57.68,
+   "sdc_tns_max": 0.0,
+   "sdc_tns_min": -114.34,
+   "sdc_nviol_max": 0.0,
+   "sdc_nviol_min": 2.0,
+   "std_wns_max": 186.32,
+   "std_wns_min": -102.66,
+   "std_tns_max": 0.0,
+   "std_tns_min": -204.32,
+   "std_nviol_max": 0.0,
+   "std_nviol_min": 2.0,
+   "std_min_start": {
+    "port": 2.0,
+    "other": 0.0,
+    "reg": 0.0,
+    "trunc": 0.0,
+    "err": 0.0,
+    "ports": [
+     "arst_n",
+     "start_i"
+    ],
+    "oport": 0.0,
+    "oports": [],
+    "nonport_n": 0.0,
+    "nonport_wns": 0.0,
+    "core_n": 0.0,
+    "core_wns": 0.0
+   },
+   "slew_viol": 0.0,
+   "cap_viol": 0.0,
+   "fanout_max": 64.0,
+   "fanout_worst_net": "u_bound.u_cland_x_su_c_p1_i/net35634",
+   "fanout_viol": 0.0,
+   "check_setup": {
+    "unconstrained": 0,
+    "unclocked": 0,
+    "loops": 0,
+    "multiple_clock": 0,
+    "generated": 0,
+    "ft_die_timed": 0,
+    "static_strap_endpoints": 66
+   },
+   "static_strap_endpoints": [
+    "u_bound.u_cland_cws3_i/u_ring.dch[0].g_pl.u_pl/q[0]$_DFF_P_/D",
+    "u_bound.u_cland_cws3_i/u_ring.dch[0].g_pl.u_pl/q[1]$_DFF_P_/D",
+    "u_bound.u_cland_cws3_i/u_ring.dch[1].g_pl.u_pl/q[0]$_DFF_P_/D",
+    "u_bound.u_cland_cws3_i/u_ring.dch[1].g_pl.u_pl/q[1]$_DFF_P_/D",
+    "u_bound.u_cland_cws3_i/u_ring.dch[2].g_pl.u_pl/q[0]$_DFF_P_/D",
+    "u_bound.u_cland_cws3_i/u_ring.dch[2].g_pl.u_pl/q[1]$_DFF_P_/D",
+    "u_bound.u_cland_cws3_i/u_ring.dch[3].g_pl.u_pl/q[0]$_DFF_P_/D",
+    "u_bound.u_cland_cws3_i/u_ring.dch[3].g_pl.u_pl/q[1]$_DFF_P_/D",
+    "u_bound.u_cland_cws3_i/u_ring.dch[4].g_pl.u_pl/q[0]$_DFF_P_/D",
+    "u_bound.u_cland_cws3_i/u_ring.dch[4].g_pl.u_pl/q[1]$_DFF_P_/D",
+    "u_bound.u_cland_cws3_i/u_ring.dch[5].g_pl.u_pl/q[0]$_DFF_P_/D",
+    "u_bound.u_cland_cws3_i/u_ring.dch[5].g_pl.u_pl/q[1]$_DFF_P_/D",
+    "u_bound.u_cland_cws3_i/u_ring.dch[6].g_pl.u_pl/q[0]$_DFF_P_/D",
+    "u_bound.u_cland_cws3_i/u_ring.dch[6].g_pl.u_pl/q[1]$_DFF_P_/D",
+    "u_bound.u_cland_cws3_i/u_ring.dch[7].g_pl.u_pl/q[0]$_DFF_P_/D",
+    "u_bound.u_cland_cws3_i/u_ring.dch[7].g_pl.u_pl/q[1]$_DFF_P_/D",
+    "u_bound.u_cland_cws3_i/u_ring.dch[8].g_pl.u_pl/q[0]$_DFF_P_/D",
+    "u_bound.u_cland_cws3_i/u_ring.dch[8].g_pl.u_pl/q[1]$_DFF_P_/D",
+    "u_bound.u_cland_x_su_c_i/u_ring.dch[0].g_pl.u_pl/q[0]$_DFF_P_/D",
+    "u_bound.u_cland_x_su_c_i/u_ring.dch[0].g_pl.u_pl/q[1]$_DFF_P_/D",
+    "u_bound.u_cland_x_su_c_i/u_ring.dch[10].g_pl.u_pl/q[0]$_DFF_P_/D",
+    "u_bound.u_cland_x_su_c_i/u_ring.dch[10].g_pl.u_pl/q[1]$_DFF_P_/D",
+    "u_bound.u_cland_x_su_c_i/u_ring.dch[11].g_pl.u_pl/q[0]$_DFF_P_/D",
+    "u_bound.u_cland_x_su_c_i/u_ring.dch[11].g_pl.u_pl/q[1]$_DFF_P_/D",
+    "u_bound.u_cland_x_su_c_i/u_ring.dch[1].g_pl.u_pl/q[0]$_DFF_P_/D",
+    "u_bound.u_cland_x_su_c_i/u_ring.dch[1].g_pl.u_pl/q[1]$_DFF_P_/D",
+    "u_bound.u_cland_x_su_c_i/u_ring.dch[2].g_pl.u_pl/q[0]$_DFF_P_/D",
+    "u_bound.u_cland_x_su_c_i/u_ring.dch[2].g_pl.u_pl/q[1]$_DFF_P_/D",
+    "u_bound.u_cland_x_su_c_i/u_ring.dch[3].g_pl.u_pl/q[0]$_DFF_P_/D",
+    "u_bound.u_cland_x_su_c_i/u_ring.dch[3].g_pl.u_pl/q[1]$_DFF_P_/D",
+    "u_bound.u_cland_x_su_c_i/u_ring.dch[4].g_pl.u_pl/q[0]$_DFF_P_/D",
+    "u_bound.u_cland_x_su_c_i/u_ring.dch[4].g_pl.u_pl/q[1]$_DFF_P_/D",
+    "u_bound.u_cland_x_su_c_i/u_ring.dch[5].g_pl.u_pl/q[0]$_DFF_P_/D",
+    "u_bound.u_cland_x_su_c_i/u_ring.dch[5].g_pl.u_pl/q[1]$_DFF_P_/D",
+    "u_bound.u_cland_x_su_c_i/u_ring.dch[6].g_pl.u_pl/q[0]$_DFF_P_/D",
+    "u_bound.u_cland_x_su_c_i/u_ring.dch[6].g_pl.u_pl/q[1]$_DFF_P_/D",
+    "u_bound.u_cland_x_su_c_i/u_ring.dch[7].g_pl.u_pl/q[0]$_DFF_P_/D",
+    "u_bound.u_cland_x_su_c_i/u_ring.dch[7].g_pl.u_pl/q[1]$_DFF_P_/D",
+    "u_bound.u_cland_x_su_c_i/u_ring.dch[8].g_pl.u_pl/q[0]$_DFF_P_/D",
+    "u_bound.u_cland_x_su_c_i/u_ring.dch[8].g_pl.u_pl/q[1]$_DFF_P_/D",
+    "u_bound.u_cland_x_su_c_i/u_ring.dch[9].g_pl.u_pl/q[0]$_DFF_P_/D",
+    "u_bound.u_cland_x_su_c_i/u_ring.dch[9].g_pl.u_pl/q[1]$_DFF_P_/D",
+    "u_bound.u_cland_x_su_c_p1_i/u_ring.dch[0].g_pl.u_pl/q[0]$_DFF_P_/D",
+    "u_bound.u_cland_x_su_c_p1_i/u_ring.dch[0].g_pl.u_pl/q[1]$_DFF_P_/D",
+    "u_bound.u_cland_x_su_c_p1_i/u_ring.dch[10].g_pl.u_pl/q[0]$_DFF_P_/D",
+    "u_bound.u_cland_x_su_c_p1_i/u_ring.dch[10].g_pl.u_pl/q[1]$_DFF_P_/D",
+    "u_bound.u_cland_x_su_c_p1_i/u_ring.dch[11].g_pl.u_pl/q[0]$_DFF_P_/D",
+    "u_bound.u_cland_x_su_c_p1_i/u_ring.dch[11].g_pl.u_pl/q[1]$_DFF_P_/D",
+    "u_bound.u_cland_x_su_c_p1_i/u_ring.dch[1].g_pl.u_pl/q[0]$_DFF_P_/D",
+    "u_bound.u_cland_x_su_c_p1_i/u_ring.dch[1].g_pl.u_pl/q[1]$_DFF_P_/D",
+    "u_bound.u_cland_x_su_c_p1_i/u_ring.dch[2].g_pl.u_pl/q[0]$_DFF_P_/D",
+    "u_bound.u_cland_x_su_c_p1_i/u_ring.dch[2].g_pl.u_pl/q[1]$_DFF_P_/D",
+    "u_bound.u_cland_x_su_c_p1_i/u_ring.dch[3].g_pl.u_pl/q[0]$_DFF_P_/D",
+    "u_bound.u_cland_x_su_c_p1_i/u_ring.dch[3].g_pl.u_pl/q[1]$_DFF_P_/D",
+    "u_bound.u_cland_x_su_c_p1_i/u_ring.dch[4].g_pl.u_pl/q[0]$_DFF_P_/D",
+    "u_bound.u_cland_x_su_c_p1_i/u_ring.dch[4].g_pl.u_pl/q[1]$_DFF_P_/D",
+    "u_bound.u_cland_x_su_c_p1_i/u_ring.dch[5].g_pl.u_pl/q[0]$_DFF_P_/D",
+    "u_bound.u_cland_x_su_c_p1_i/u_ring.dch[5].g_pl.u_pl/q[1]$_DFF_P_/D",
+    "u_bound.u_cland_x_su_c_p1_i/u_ring.dch[6].g_pl.u_pl/q[0]$_DFF_P_/D",
+    "u_bound.u_cland_x_su_c_p1_i/u_ring.dch[6].g_pl.u_pl/q[1]$_DFF_P_/D",
+    "u_bound.u_cland_x_su_c_p1_i/u_ring.dch[7].g_pl.u_pl/q[0]$_DFF_P_/D",
+    "u_bound.u_cland_x_su_c_p1_i/u_ring.dch[7].g_pl.u_pl/q[1]$_DFF_P_/D",
+    "u_bound.u_cland_x_su_c_p1_i/u_ring.dch[8].g_pl.u_pl/q[0]$_DFF_P_/D",
+    "u_bound.u_cland_x_su_c_p1_i/u_ring.dch[8].g_pl.u_pl/q[1]$_DFF_P_/D",
+    "u_bound.u_cland_x_su_c_p1_i/u_ring.dch[9].g_pl.u_pl/q[0]$_DFF_P_/D",
+    "u_bound.u_cland_x_su_c_p1_i/u_ring.dch[9].g_pl.u_pl/q[1]$_DFF_P_/D"
+   ],
+   "ck_errors": 0.0,
+   "ck_unclocked": 0.0,
+   "pg_terms": 3306762.0,
+   "pg_open": 0.0,
+   "pg_first_open": null,
+   "link": {
+    "instances": 1653381.0,
+    "logical": 230336.0,
+    "linked": 230336.0,
+    "allowed_empty": 0.0,
+    "unlinked": 0.0,
+    "unlinked_masters": [],
+    "allowed_empty_masters": [],
+    "blackbox": 118,
+    "blackbox_masters": [
+     "TIEHIx1_ASAP7_75t_R:37:u_bound.u_bin_x_su_c_p1_i/eq$_DFF_PN0__83",
+     "TIELOx1_ASAP7_75t_R:81:_27690__81"
+    ]
+   },
+   "insertion_all": {
+    "n": 56586,
+    "min": -94.93,
+    "mean": 208.56,
+    "max": 245.13,
+    "spread": 340.06
+   },
+   "insertion_pinflops": {
+    "n": 2202,
+    "min": 35.55,
+    "mean": 204.4,
+    "max": 228.08,
+    "spread": 192.53
+   },
+   "port_pinflops": {
+    "clk_t1": {
+     "n": 639,
+     "min": 166.74,
+     "max": 212.84,
+     "in": null,
+     "out": {
+      "n": 639,
+      "min": 166.74,
+      "max": 212.84
+     }
+    },
+    "clk_t13": {
+     "n": 370,
+     "min": 198.82,
+     "max": 228.08,
+     "in": {
+      "n": 1,
+      "min": 200.37,
+      "max": 220.57
+     },
+     "out": {
+      "n": 370,
+      "min": 198.82,
+      "max": 228.08
+     }
+    },
+    "clk_t18": {
+     "n": 1,
+     "min": 182.83,
+     "max": 203.03,
+     "in": null,
+     "out": {
+      "n": 1,
+      "min": 182.83,
+      "max": 203.03
+     }
+    },
+    "clk_t20": {
+     "n": 4,
+     "min": 184.99,
+     "max": 216.07,
+     "in": {
+      "n": 4,
+      "min": 184.99,
+      "max": 216.07
+     },
+     "out": null
+    },
+    "clk_t21": {
+     "n": 38,
+     "min": 169.27,
+     "max": 199.3,
+     "in": {
+      "n": 38,
+      "min": 169.27,
+      "max": 199.3
+     },
+     "out": null
+    },
+    "clk_t23": {
+     "n": 2,
+     "min": 187.32,
+     "max": 208.14,
+     "in": null,
+     "out": {
+      "n": 2,
+      "min": 187.32,
+      "max": 208.14
+     }
+    },
+    "clk_t27": {
+     "n": 4,
+     "min": 168.96,
+     "max": 211.42,
+     "in": {
+      "n": 2,
+      "min": 168.96,
+      "max": 211.42
+     },
+     "out": {
+      "n": 2,
+      "min": 169.86,
+      "max": 191.92
+     }
+    },
+    "clk_t28": {
+     "n": 2,
+     "min": 177.11,
+     "max": 197.97,
+     "in": {
+      "n": 2,
+      "min": 177.11,
+      "max": 197.97
+     },
+     "out": null
+    },
+    "clk_t4": {
+     "n": 28,
+     "min": 182.05,
+     "max": 205.4,
+     "in": null,
+     "out": {
+      "n": 28,
+      "min": 182.05,
+      "max": 205.4
+     }
+    },
+    "clk_t40": {
+     "n": 15,
+     "min": 166.02,
+     "max": 192.38,
+     "in": {
+      "n": 15,
+      "min": 166.02,
+      "max": 192.38
+     },
+     "out": null
+    },
+    "clk_t41": {
+     "n": 121,
+     "min": 173.54,
+     "max": 207.63,
+     "in": {
+      "n": 17,
+      "min": 174.13,
+      "max": 200.4
+     },
+     "out": {
+      "n": 104,
+      "min": 173.54,
+      "max": 207.63
+     }
+    },
+    "clk_t42": {
+     "n": 624,
+     "min": 168.44,
+     "max": 213.88,
+     "in": null,
+     "out": {
+      "n": 624,
+      "min": 168.44,
+      "max": 213.88
+     }
+    },
+    "clk_t5": {
+     "n": 308,
+     "min": 180.63,
+     "max": 215.03,
+     "in": null,
+     "out": {
+      "n": 308,
+      "min": 180.63,
+      "max": 215.03
+     }
+    },
+    "clk_t7": {
+     "n": 38,
+     "min": 168.31,
+     "max": 191.4,
+     "in": {
+      "n": 38,
+      "min": 168.31,
+      "max": 191.4
+     },
+     "out": null
+    },
+    "fclk_in_cland_dn_0[0]": {
+     "n": 8,
+     "min": -83.05,
+     "max": 36.01,
+     "in": {
+      "n": 8,
+      "min": -83.05,
+      "max": 36.01
+     },
+     "out": null
+    }
+   },
+   "pair_skew": {
+    "done": true,
+    "checks": {
+     "max": {
+      "n": 88188.0,
+      "worst_abs_ps": 349.95,
+      "bounded": false,
+      "worst_signed_ps": -349.95,
+      "worst_launch": "u_bound.u_ist_x_su_c_p1_i__u_lane3_0_6/q[764]$_DFF_P_",
+      "worst_capture": "u_bound.u_lane3",
+      "worst_crpr_ps": 0.0,
+      "p99_raw_ps": 331.66,
+      "searched": 1.0,
+      "nopath": 0.0,
+      "verify_ps": 0.0
+     },
+     "min": {
+      "n": 88188.0,
+      "worst_abs_ps": 348.8,
+      "bounded": false,
+      "worst_signed_ps": 348.8,
+      "worst_launch": "u_bound.u_lane3",
+      "worst_capture": "u_bound.u_ist_x_su_c_p1_o__u_lane3_0_0/q[218]$_DFF_P_",
+      "worst_crpr_ps": -0.0,
+      "p99_raw_ps": 314.33,
+      "searched": 1.0,
+      "nopath": 0.0,
+      "verify_ps": 0.0
+     }
+    },
+    "counts": {
+     "regs": 64999.0,
+     "no_clock_arrival": 0.0,
+     "data_pins": 68039.0,
+     "pairs": 88188.0,
+     "inter_clock": 8318.0
+    },
+    "method": "tag",
+    "seconds": 113.0,
+    "measurement": "every same-clock register pair with a timing fan-in relation (exhaustive); worst damage CPPR-credited from the pair's own path end (exact unless bounded); p99 uncredited",
+    "tsv": "pair_skew.tsv"
+   },
+   "clock_endpoint_masters": [
+    "DFFASRHQNx1_ASAP7_75t_R",
+    "DFFHQNx1_ASAP7_75t_R",
+    "DFFHQNx2_ASAP7_75t_R",
+    "DFFHQNx3_ASAP7_75t_R",
+    "DFFLQNx1_ASAP7_75t_R",
+    "qfd_qc_su_lane_w_l0",
+    "qfd_qc_su_lane_w_l1",
+    "qfd_qc_su_lane_w_l2",
+    "qfd_qc_su_lane_w_l3"
+   ],
+   "clock_endpoint_mapping_errors": 0.0,
+   "ocv5_wns_max": 177.82,
+   "ocv5_wns_min": -112.46,
+   "unc_policy": {
+    "policy": "nominal",
+    "setup_ps": 0.0,
+    "hold_ps": 25.0,
+    "errors": 0.0
+   },
+   "corner": "ff",
+   "rc": 0,
+   "macro_libs": [
+    "/srv/opentallas-scratch2/claude/QC-SLW-PROOF/c76/kit/macros/qfd_qc_su_lane_w_l0_ff.lib",
+    "/srv/opentallas-scratch2/claude/QC-SLW-PROOF/c76/kit/macros/qfd_qc_su_lane_w_l1_ff.lib",
+    "/srv/opentallas-scratch2/claude/QC-SLW-PROOF/c76/kit/macros/qfd_qc_su_lane_w_l2_ff.lib",
+    "/srv/opentallas-scratch2/claude/QC-SLW-PROOF/c76/kit/macros/qfd_qc_su_lane_w_l3_ff.lib"
+   ],
+   "macro_missing": [],
+   "clock_pin_cap": "nominal-r708",
+   "errors": [],
+   "clock_endpoint_coverage": {
+    "schema": "opentallas.clock_endpoint_coverage.v1",
+    "raw_pair_basis": "visible_clock_pins",
+    "models": [
+     {
+      "master": "qfd_qc_su_lane_w_l0",
+      "liberty": "/srv/opentallas-scratch2/claude/QC-SLW-PROOF/c76/kit/macros/qfd_qc_su_lane_w_l0_ff.lib",
+      "liberty_sha256": "cf20c3ca60d5ef294e5f6c88ccc63616f817df8c63ec8c2f5dac858c6876bd99",
+      "marker": "is_macro_cell + nonzero clock_tree_path",
+      "clock_tree_path_values": {
+       "min_clock_tree_path": [
+        334.18842,
+        351.29648
+       ],
+       "max_clock_tree_path": [
+        381.74258,
+        401.98993
+       ]
+      },
+      "liberty_time_unit": "1ps",
+      "consumed_liberty": "/work/macros/qfd_qc_su_lane_w_l0_ff.lib",
+      "signed_child_etm_miss": "parent flow tag unknown (OT_FLOW_TAG / --flow-tag unset)"
+     },
+     {
+      "master": "qfd_qc_su_lane_w_l1",
+      "liberty": "/srv/opentallas-scratch2/claude/QC-SLW-PROOF/c76/kit/macros/qfd_qc_su_lane_w_l1_ff.lib",
+      "liberty_sha256": "1a038f563eadc68147c95c2ec0c72f6b51aeb2a083149176436de8bd1a3a774d",
+      "marker": "is_macro_cell + nonzero clock_tree_path",
+      "clock_tree_path_values": {
+       "min_clock_tree_path": [
+        344.25098,
+        361.50998
+       ],
+       "max_clock_tree_path": [
+        379.80228,
+        399.83463
+       ]
+      },
+      "liberty_time_unit": "1ps",
+      "consumed_liberty": "/work/macros/qfd_qc_su_lane_w_l1_ff.lib",
+      "signed_child_etm_miss": "parent flow tag unknown (OT_FLOW_TAG / --flow-tag unset)"
+     },
+     {
+      "master": "qfd_qc_su_lane_w_l2",
+      "liberty": "/srv/opentallas-scratch2/claude/QC-SLW-PROOF/c76/kit/macros/qfd_qc_su_lane_w_l2_ff.lib",
+      "liberty_sha256": "84a6ba74da8c71ef802e8cfe279ef6cebc5700f6cd0cebf02b0c696e07e8679c",
+      "marker": "is_macro_cell + nonzero clock_tree_path",
+      "clock_tree_path_values": {
+       "min_clock_tree_path": [
+        327.5986,
+        343.95541
+       ],
+       "max_clock_tree_path": [
+        382.08466,
+        402.54929
+       ]
+      },
+      "liberty_time_unit": "1ps",
+      "consumed_liberty": "/work/macros/qfd_qc_su_lane_w_l2_ff.lib",
+      "signed_child_etm_miss": "parent flow tag unknown (OT_FLOW_TAG / --flow-tag unset)"
+     },
+     {
+      "master": "qfd_qc_su_lane_w_l3",
+      "liberty": "/srv/opentallas-scratch2/claude/QC-SLW-PROOF/c76/kit/macros/qfd_qc_su_lane_w_l3_ff.lib",
+      "liberty_sha256": "a7da748f0b1135fbaa71462b69d1d585a91e10eb0cdae88538133eb377e7e691",
+      "marker": "is_macro_cell + nonzero clock_tree_path",
+      "clock_tree_path_values": {
+       "min_clock_tree_path": [
+        317.89182,
+        333.68857
+       ],
+       "max_clock_tree_path": [
+        351.09869,
+        368.99612
+       ]
+      },
+      "liberty_time_unit": "1ps",
+      "consumed_liberty": "/work/macros/qfd_qc_su_lane_w_l3_ff.lib",
+      "signed_child_etm_miss": "parent flow tag unknown (OT_FLOW_TAG / --flow-tag unset)"
+     }
+    ],
+    "instantiated_masters": [
+     "DFFASRHQNx1_ASAP7_75t_R",
+     "DFFHQNx1_ASAP7_75t_R",
+     "DFFHQNx2_ASAP7_75t_R",
+     "DFFHQNx3_ASAP7_75t_R",
+     "DFFLQNx1_ASAP7_75t_R",
+     "qfd_qc_su_lane_w_l0",
+     "qfd_qc_su_lane_w_l1",
+     "qfd_qc_su_lane_w_l2",
+     "qfd_qc_su_lane_w_l3"
+    ],
+    "status": "UNEXPANDED_CHILD_ETM",
+    "verdict": "NOT RUN",
+    "expanded_child_flop_pairs": "NOT RUN",
+    "library_receipt": "/srv/opentallas-scratch2/claude/QC-SLW-PROOF/c76/out/ff/libraries.json",
+    "signed_child_etm_rule": "COORD 11-02 19:2x (d) + 11-06 05:2x: child endpoints via the SIGNED child ETM (libs byte-equal to its signed export, routed LEC EQ) at its own signed tag",
+    "signed_child_etm_misses": [
+     "qfd_qc_su_lane_w_l0: parent flow tag unknown (OT_FLOW_TAG / --flow-tag unset)",
+     "qfd_qc_su_lane_w_l1: parent flow tag unknown (OT_FLOW_TAG / --flow-tag unset)",
+     "qfd_qc_su_lane_w_l2: parent flow tag unknown (OT_FLOW_TAG / --flow-tag unset)",
+     "qfd_qc_su_lane_w_l3: parent flow tag unknown (OT_FLOW_TAG / --flow-tag unset)"
+    ]
+   }
+  }
+ },
+ "view_libs": {
+  "tt": "/srv/opentallas-scratch2/claude/QC-SLW-PROOF/c76/out/slw_su_l0__cl76fb247e_tt.lib",
+  "ff": "/srv/opentallas-scratch2/claude/QC-SLW-PROOF/c76/out/slw_su_l0__cl76fb247e_ff.lib"
+ },
+ "sdc_lint": {
+  "verdict": "PASS",
+  "mode": "kit sdc_lint.json",
+  "errors": [],
+  "n_errors": 0,
+  "sdc": "/srv/opentallas-scratch2/claude/QC-SLW-PROOF/c76/kit/constraint.sdc",
+  "sdc_source": "arg",
+  "insertion_ps_source": "donor sdc_lint.json (no insertion_ps_source field)"
+ },
+ "face_guard": {
+  "verdict": "NOT RUN",
+  "reason": "no synthesized netlist (1_synth.v / 1_2_yosys.v) in the routed base"
+ },
+ "library_files": {
+  "tt": [
+   {
+    "path": "/OpenROAD-flow-scripts/flow/platforms/asap7/lib/NLDM/asap7sc7p5t_AO_RVT_TT_nldm_211120.lib.gz",
+    "sha256": "fe9f1c18e88ab129d63ad82adc256f3a85c7e38e47dabbe0a96749b41087dea1"
+   },
+   {
+    "path": "/nomcap/asap7sc7p5t_INVBUF_RVT_TT_nldm_220122.lib.gz",
+    "sha256": "52d5cf40461d3755b3450fb7126b84d6ce9ad5c293cbf365e1c3ed72f4a8ce64"
+   },
+   {
+    "path": "/OpenROAD-flow-scripts/flow/platforms/asap7/lib/NLDM/asap7sc7p5t_OA_RVT_TT_nldm_211120.lib.gz",
+    "sha256": "bbe6d904d58c7367de1ed7639e4eae386c65fa0a5af26ae62dc5e4e2ec52b08b"
+   },
+   {
+    "path": "/nomcap/asap7sc7p5t_SEQ_RVT_TT_nldm_220123.lib.gz",
+    "sha256": "006b48518103e5c4e34345b93aa8a296cae73b46f7688c3435f8c2d90e8daf98"
+   },
+   {
+    "path": "/OpenROAD-flow-scripts/flow/platforms/asap7/lib/NLDM/asap7sc7p5t_SIMPLE_RVT_TT_nldm_211120.lib.gz",
+    "sha256": "073ac4b6b08f272b6953b0ad54d1d9743767a7d15a0e2964ed86cf44c3dbe00e"
+   },
+   {
+    "path": "/work/macros/qfd_qc_su_lane_w_l0_tt.lib",
+    "sha256": "1cfd7252dc194eef7a78c8f32bc1988fc11d16072116fbd3804aa70afa220d9a"
+   },
+   {
+    "path": "/work/macros/qfd_qc_su_lane_w_l1_tt.lib",
+    "sha256": "9cc5fee8eebff3ec548dd9b81c8fc4ba7b416769b3205e3d7d7840bd5242eebd"
+   },
+   {
+    "path": "/work/macros/qfd_qc_su_lane_w_l2_tt.lib",
+    "sha256": "d1f8270617140524d2485909259edac93d7cd32a9af77ead39ae42282bd9c411"
+   },
+   {
+    "path": "/work/macros/qfd_qc_su_lane_w_l3_tt.lib",
+    "sha256": "0efc8d2aa2910cf2e9bde137719c47c8b33c930a892549127f6270716e07f833"
+   }
+  ],
+  "ff": [
+   {
+    "path": "/OpenROAD-flow-scripts/flow/platforms/asap7/lib/NLDM/asap7sc7p5t_AO_RVT_FF_nldm_211120.lib.gz",
+    "sha256": "9e3848d247f9bbc8d405ee55617af98797b6d5be9a1af02988ec5d59ca9dad99"
+   },
+   {
+    "path": "/nomcap/asap7sc7p5t_INVBUF_RVT_FF_nldm_220122.lib.gz",
+    "sha256": "38f65face2b60ad180003e52af7fe705d3394709eb53575c53540bc4471f8c05"
+   },
+   {
+    "path": "/OpenROAD-flow-scripts/flow/platforms/asap7/lib/NLDM/asap7sc7p5t_OA_RVT_FF_nldm_211120.lib.gz",
+    "sha256": "cc9651e9235bcd29bba0737b7ba7a8afddde7462df3ff48d3870c22d05c86fb3"
+   },
+   {
+    "path": "/OpenROAD-flow-scripts/flow/platforms/asap7/lib/NLDM/asap7sc7p5t_SIMPLE_RVT_FF_nldm_211120.lib.gz",
+    "sha256": "0c93d44fcc6a30182d71031997771ea3fc0d09235201e9252f71daf48a1c7a38"
+   },
+   {
+    "path": "/nomcap/asap7sc7p5t_SEQ_RVT_FF_nldm_220123.lib.gz",
+    "sha256": "e2fff59939b8df1450ff827209f3e32d15c59fc0d0cbd0b73ab5f81dcfeb8dd6"
+   },
+   {
+    "path": "/work/macros/qfd_qc_su_lane_w_l0_ff.lib",
+    "sha256": "cf20c3ca60d5ef294e5f6c88ccc63616f817df8c63ec8c2f5dac858c6876bd99"
+   },
+   {
+    "path": "/work/macros/qfd_qc_su_lane_w_l1_ff.lib",
+    "sha256": "1a038f563eadc68147c95c2ec0c72f6b51aeb2a083149176436de8bd1a3a774d"
+   },
+   {
+    "path": "/work/macros/qfd_qc_su_lane_w_l2_ff.lib",
+    "sha256": "84a6ba74da8c71ef802e8cfe279ef6cebc5700f6cd0cebf02b0c696e07e8679c"
+   },
+   {
+    "path": "/work/macros/qfd_qc_su_lane_w_l3_ff.lib",
+    "sha256": "a7da748f0b1135fbaa71462b69d1d585a91e10eb0cdae88538133eb377e7e691"
+   }
+  ]
+ },
+ "sdc_file": {
+  "path": "/srv/opentallas-scratch2/claude/QC-SLW-PROOF/c76/kit/constraint.sdc",
+  "sha256": "4a8c11cfca7dbdac09222abf0900215224fd8a4fe5932e72c01f23716bc62e3a",
+  "size": 14389
+ },
+ "link_allow_empty": {
+  "pattern": "ot_(sram|rom)_",
+  "declared_by_unit": false
+ },
+ "route": {
+  "drc": 0,
+  "antenna_nets": null,
+  "drc_source": "receipt; receipt for these DB bytes: router /srv/opentallas-scratch2/claude/QC-SLW-PROOF/c76/kit/base/route_binding.json",
+  "antenna_source": null,
+  "binding": {
+   "schema": "opentallas.route_binding.v1",
+   "state": "BOUND-RECEIPT",
+   "odb": "/srv/opentallas-scratch2/claude/QC-SLW-PROOF/c76/kit/base/6_final.odb",
+   "odb_sha256": "71b0c50a66a635d126ef00527c88b32f1dbc71427bc871f01bddc56cb58182e3",
+   "seed": null,
+   "digest": null,
+   "added": 0,
+   "markers": null,
+   "receipt": {
+    "path": "/srv/opentallas-scratch2/claude/QC-SLW-PROOF/c76/kit/base/route_binding.json",
+    "kind": "router",
+    "drc": 0,
+    "added": 0,
+    "antenna": null,
+    "how": "detailed route of exactly this database; count = its DRC report",
+    "rechecked": false,
+    "evidence": {
+     "rpt": "route_binding.71b0c50a66a635d1.drc.rpt",
+     "rpt_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+     "log": "route_binding.71b0c50a66a635d1.router.log",
+     "log_sha256": "b340d4aefd07dc7af776f0ab956d674b4cee60bb9b0521d43569c9377820da2d"
+    },
+    "dir": "/srv/opentallas-scratch2/claude/QC-SLW-PROOF/c76/kit/base"
+   },
+   "receipt_refusals": [],
+   "iter0": null,
+   "report_drc": null,
+   "report_source": "receipt",
+   "drc": 0,
+   "source": "receipt; receipt for these DB bytes: router /srv/opentallas-scratch2/claude/QC-SLW-PROOF/c76/kit/base/route_binding.json",
+   "reason": null,
+   "antenna": null,
+   "antenna_source": null,
+   "evidence": {
+    "rpt": "route_binding.71b0c50a66a635d1.drc.rpt",
+    "rpt_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "log": "route_binding.71b0c50a66a635d1.router.log",
+    "log_sha256": "b340d4aefd07dc7af776f0ab956d674b4cee60bb9b0521d43569c9377820da2d"
+   },
+   "rechecked_state": null,
+   "need_gb": null,
+   "at": "2026-12-23T23:15:30-08:00",
+   "budget_s": 1800.0
+  }
+ },
+ "latch_swap": {
+  "verdict": "NOT RUN",
+  "reason": "no synthesized and routed (6_final.v) netlist pair"
+ },
+ "pg_connectivity": {
+  "blocking": false,
+  "schema": "opentallas.pg_connectivity.v1",
+  "verdict": "PASS",
+  "reason": null,
+  "tcl_verdict": "PASS",
+  "tcl_reasons": [],
+  "errors": [],
+  "rc": 0,
+  "nets": {
+   "VSS": {
+    "type": "GROUND",
+    "sshapes": 773957,
+    "bterms": 1,
+    "iterms": 1653381,
+    "psm": {
+     "mode": "bterm",
+     "rc": 0,
+     "msg": "fast union-find: one network, every supply pin on it"
+    }
+   },
+   "VDD": {
+    "type": "POWER",
+    "sshapes": 771539,
+    "bterms": 1,
+    "iterms": 1653381,
+    "psm": {
+     "mode": "bterm",
+     "rc": 0,
+     "msg": "fast union-find: one network, every supply pin on it"
+    }
+   }
+  },
+  "instances": 1653381,
+  "macros": 4,
+  "macros_without_supply_pin": 0,
+  "open_macro_supply_iterms": 0,
+  "open_stdcell_supply_iterms": 0,
+  "open_before_global_connect": 0,
+  "open_after": 0,
+  "supply_iterms_connected_by_signoff": 0,
+  "open_by_master": {},
+  "unconnected_instances": [],
+  "unconnected_instance_messages": 0,
+  "unconnected_nodes": [],
+  "unconnected_node_messages": 0,
+  "odb": "/srv/opentallas-scratch2/claude/QC-SLW-PROOF/c76/kit/base/6_final.odb",
+  "image": "openroad/orfs:latest",
+  "tcl_sha256": "d64fbccd155ebeee97311e97edaf44377a02076106aba2b0df6fbf0359aa39e7",
+  "odb_sha256": "71b0c50a66a635d126ef00527c88b32f1dbc71427bc871f01bddc56cb58182e3",
+  "log": "/srv/opentallas-scratch2/claude/QC-SLW-PROOF/c76/out/pg_connectivity/pg_check.log",
+  "wall_s": 134.8,
+  "pin_coverage": {
+   "checked": true,
+   "nets": {
+    "VSS": {
+     "pin_rects": 1653753,
+     "pins": 1653753,
+     "untouched": 0,
+     "pieces": 1653753,
+     "partial_pins": 0,
+     "unreached_pieces": 0
+    },
+    "VDD": {
+     "pin_rects": 1653753,
+     "pins": 1653753,
+     "untouched": 0,
+     "pieces": 1653753,
+     "partial_pins": 0,
+     "unreached_pieces": 0
+    }
+   },
+   "miswired_count": 0,
+   "miswired": [],
+   "unreached_pieces": 0,
+   "untouched_pins": 0
+  }
+ },
+ "short_scan": {
+  "odb": "/srv/opentallas-scratch2/claude/QC-SLW-PROOF/c76/kit/base/6_final.odb",
+  "image": "openroad/orfs:latest",
+  "scope": "net/net (signal and supply), every layer, database geometry",
+  "die_pads_mode": null,
+  "odb_sha256": "71b0c50a66a635d126ef00527c88b32f1dbc71427bc871f01bddc56cb58182e3",
+  "tool_sha256": "cd45cd334415bd0d8a5cbc374898af03ff2f79cb35edff3d5ac86ba6191d00c3",
+  "tool": "/srv/opentallas-scratch2/claude/rt/497d8df985a0/tools/die_plan/odb_short_scan.py",
+  "log": "/srv/opentallas-scratch2/claude/QC-SLW-PROOF/c76/out/short_scan/scan.log",
+  "pins_expected": "pins.json",
+  "report_file": "/srv/opentallas-scratch2/claude/QC-SLW-PROOF/c76/out/short_scan/short_scan.json",
+  "wall_s": 792.2,
+  "schema": "opentallas.signoff_short_scan.v1",
+  "verdict": "PASS",
+  "shorts": 0,
+  "scanner_version": 3,
+  "block_pin_shapes": 4441,
+  "die_um": [
+   622.08,
+   1399.68
+  ],
+  "short_pairs": 0,
+  "shapes": 61218559,
+  "nets_wired": 231019,
+  "fixed_wired": 3905,
+  "layers": [
+   "LVTN",
+   "LVTP",
+   "M1",
+   "M2",
+   "M3",
+   "M4",
+   "M5",
+   "M6",
+   "M7",
+   "M8",
+   "M9",
+   "RVTN",
+   "RVTP",
+   "V1",
+   "V2",
+   "V3",
+   "V4",
+   "V5",
+   "V6",
+   "V7",
+   "V8"
+  ],
+  "macro_pin_landing": {
+   "rule": 2,
+   "checked": 0,
+   "open_on_suspect": 0,
+   "first": [],
+   "macro_masters": 4,
+   "suspect_masters": 0,
+   "macro_connections": 4094
+  },
+  "macro_pin_contact": {
+   "rule": 1,
+   "checked": 4094,
+   "open_no_contact": 0,
+   "abutted_unjudged": 0,
+   "first": [],
+   "limit": "ABUTTED PINS ARE REPORT-ONLY: a macro pin whose own metal touches another macro's pin metal on the same net is joined by abutment, is not judged open (counted in abutted_unjudged) and is NOT shown connected to the wire. Measured on no abutted database (none was available); the two routed multi-macro databases scanned (45,320 connections, 0 opens) are not shown to contain the construct. Not judged either: a pin joined by abutment to a block pin, a cell pin or PG metal",
+   "connected_pins": 4094,
+   "wired_nets": 4094
+  },
+  "die_pads": null,
+  "tech_top": 9,
+  "spacing_table": {
+   "M4": 24,
+   "M5": 24
+  },
+  "wire_layers": {
+   "M1": 231015,
+   "M2": 231015,
+   "M3": 216165,
+   "M4": 76034,
+   "M5": 34832,
+   "M6": 12321,
+   "M7": 4170,
+   "M8": 63,
+   "M9": 8
+  },
+  "pin_layers": [
+   "M4",
+   "M5",
+   "M6",
+   "M7"
+  ],
+  "first": []
+ },
+ "children": {
+  "schema": "opentallas.signoff_children.v1",
+  "masters": [
+   {
+    "master": "qfd_qc_su_lane_w_l0",
+    "libs": {
+     "ff": "cf20c3ca60d5ef294e5f6c88ccc63616f817df8c63ec8c2f5dac858c6876bd99",
+     "tt": "1cfd7252dc194eef7a78c8f32bc1988fc11d16072116fbd3804aa70afa220d9a"
+    },
+    "lef_sha256": "983bf5f4fca32fdd5c82f6cbeaa92eae315ac716edeea42ec710e221315d5419",
+    "odb_sha256": "e8bdca2ee03a081fb398bc3b94c0a805a277223ef78868943a8d63f14dd1dd88",
+    "record_sha256": "4dc9cb3e2bca90116a9e8f76196a0503c1ce43bff62d6a6e7ca25913d801235b",
+    "source": "child_binding.json (ff,tt lib sha256 equal)"
+   },
+   {
+    "master": "qfd_qc_su_lane_w_l1",
+    "libs": {
+     "ff": "1a038f563eadc68147c95c2ec0c72f6b51aeb2a083149176436de8bd1a3a774d",
+     "tt": "9cc5fee8eebff3ec548dd9b81c8fc4ba7b416769b3205e3d7d7840bd5242eebd"
+    },
+    "lef_sha256": "f4a5be6b9dfe60648f2c14381262772296bcf4df6f08925cf8e7d1625f1e058b",
+    "odb_sha256": "a2b1791919d3133aebfedd87d0f395b84eebe40b5550c9a5d82d040529c4db43",
+    "record_sha256": "9ebdfb0cb4979511606c06d8c2db115810a8c05c2983fc0550579aad8c131c4b",
+    "source": "child_binding.json (ff,tt lib sha256 equal)"
+   },
+   {
+    "master": "qfd_qc_su_lane_w_l2",
+    "libs": {
+     "ff": "84a6ba74da8c71ef802e8cfe279ef6cebc5700f6cd0cebf02b0c696e07e8679c",
+     "tt": "d1f8270617140524d2485909259edac93d7cd32a9af77ead39ae42282bd9c411"
+    },
+    "lef_sha256": "11adcb1a40b4b118be0667dd1a76e8ceca0b7fef436ee9419049dd8ecb97c7d6",
+    "odb_sha256": "88ed5c607e68d4e09c95b8164629d92c0409d2d1f3bccdcbccf1be6e83cd93f9",
+    "record_sha256": "37aae89dc162eab1d182f784d641edb7fb14dc99d33e6773d75d216da3dee549",
+    "source": "child_binding.json (ff,tt lib sha256 equal)"
+   },
+   {
+    "master": "qfd_qc_su_lane_w_l3",
+    "libs": {
+     "ff": "a7da748f0b1135fbaa71462b69d1d585a91e10eb0cdae88538133eb377e7e691",
+     "tt": "0efc8d2aa2910cf2e9bde137719c47c8b33c930a892549127f6270716e07f833"
+    },
+    "lef_sha256": "2402a79edcc3eb1efeaaf9f4762a842502d4a9d3f1d2d7956259663a462927cd",
+    "odb_sha256": "71b7774d9cdbae0a1ff9a48f1359727572610d8e3f8ac010374010b1aede000c",
+    "record_sha256": "54c607cfa39addc754f33adf3ed6177305dd66e2fe71b37659054d3afc541051",
+    "source": "child_binding.json (ff,tt lib sha256 equal)"
+   }
+  ],
+  "bound": 4,
+  "unbound": 0,
+  "rule": "QC-PARENT-ECO 12-05 (FABLE-REVIEW-R3 Q4): a parent record names the child views it was timed with; information only"
+ },
+ "checks": {
+  "setup_tt": {
+   "verdict": "PASS",
+   "wns_ps": 140.59,
+   "tns_ps": 0.0,
+   "violators": 0.0,
+   "sdc_wns_ps": 140.59,
+   "vclk_reference": "applied mode pin_flop_mean clock vclk latency_ps 262.894193 samples 2194 missing 0 clocks 1 forwarded_excluded 8",
+   "reason": null
+  },
+  "hold_ff": {
+   "verdict": "PASS",
+   "wns_ps": -102.66,
+   "tns_ps": -204.32,
+   "violators": 2.0,
+   "sdc_wns_ps": -57.68,
+   "overlay": "applied vclk in_min -85 out_min 93.6",
+   "ff_vclk_reference": "applied mode pin_flop_mean clock vclk latency_ps 205.011486 samples 2194 missing 0 clocks 1 forwarded_excluded 8",
+   "reason": null,
+   "local_raw_verdict": "FAIL",
+   "port_only_needs_parent": true,
+   "port_start_ports": [
+    "arst_n",
+    "start_i"
+   ]
+  },
+  "drv": {
+   "verdict": "FAIL",
+   "by_corner": {
+    "tt": {
+     "slew": 2.0,
+     "cap": 0.0
+    },
+    "ff": {
+     "slew": 0.0,
+     "cap": 0.0
+    }
+   },
+   "failing": {
+    "tt": {
+     "slew": 2.0,
+     "cap": 0.0
+    }
+   }
+  },
+  "fanout": {
+   "verdict": "PASS",
+   "limit": 64,
+   "violators": {
+    "tt": 0.0,
+    "ff": 0.0
+   },
+   "max_fanout": 64.0,
+   "worst_net": "u_bound.u_cland_x_su_c_p1_i/net35634"
+  },
+  "unconstrained": {
+   "verdict": "PASS",
+   "counts": {
+    "unconstrained": 0,
+    "unclocked": 0,
+    "loops": 0,
+    "multiple_clock": 0,
+    "generated": 0,
+    "ft_die_timed": 0,
+    "static_strap_endpoints": 66
+   }
+  },
+  "clock": {
+   "verdict": "NOT RUN",
+   "endpoint_model_coverage": {
+    "tt": {
+     "schema": "opentallas.clock_endpoint_coverage.v1",
+     "raw_pair_basis": "visible_clock_pins",
+     "models": [
+      {
+       "master": "qfd_qc_su_lane_w_l0",
+       "liberty": "/srv/opentallas-scratch2/claude/QC-SLW-PROOF/c76/kit/macros/qfd_qc_su_lane_w_l0_tt.lib",
+       "liberty_sha256": "1cfd7252dc194eef7a78c8f32bc1988fc11d16072116fbd3804aa70afa220d9a",
+       "marker": "is_macro_cell + nonzero clock_tree_path",
+       "clock_tree_path_values": {
+        "min_clock_tree_path": [
+         421.93457,
+         456.28851
+        ],
+        "max_clock_tree_path": [
+         471.16415,
+         507.48285
+        ]
+       },
+       "liberty_time_unit": "1ps",
+       "consumed_liberty": "/work/macros/qfd_qc_su_lane_w_l0_tt.lib",
+       "signed_child_etm_miss": "parent flow tag unknown (OT_FLOW_TAG / --flow-tag unset)"
+      },
+      {
+       "master": "qfd_qc_su_lane_w_l1",
+       "liberty": "/srv/opentallas-scratch2/claude/QC-SLW-PROOF/c76/kit/macros/qfd_qc_su_lane_w_l1_tt.lib",
+       "liberty_sha256": "9cc5fee8eebff3ec548dd9b81c8fc4ba7b416769b3205e3d7d7840bd5242eebd",
+       "marker": "is_macro_cell + nonzero clock_tree_path",
+       "clock_tree_path_values": {
+        "min_clock_tree_path": [
+         434.00748,
+         467.89816
+        ],
+        "max_clock_tree_path": [
+         468.58167,
+         505.97311
+        ]
+       },
+       "liberty_time_unit": "1ps",
+       "consumed_liberty": "/work/macros/qfd_qc_su_lane_w_l1_tt.lib",
+       "signed_child_etm_miss": "parent flow tag unknown (OT_FLOW_TAG / --flow-tag unset)"
+      },
+      {
+       "master": "qfd_qc_su_lane_w_l2",
+       "liberty": "/srv/opentallas-scratch2/claude/QC-SLW-PROOF/c76/kit/macros/qfd_qc_su_lane_w_l2_tt.lib",
+       "liberty_sha256": "d1f8270617140524d2485909259edac93d7cd32a9af77ead39ae42282bd9c411",
+       "marker": "is_macro_cell + nonzero clock_tree_path",
+       "clock_tree_path_values": {
+        "min_clock_tree_path": [
+         410.11023,
+         442.24023
+        ],
+        "max_clock_tree_path": [
+         468.33994,
+         506.87881
+        ]
+       },
+       "liberty_time_unit": "1ps",
+       "consumed_liberty": "/work/macros/qfd_qc_su_lane_w_l2_tt.lib",
+       "signed_child_etm_miss": "parent flow tag unknown (OT_FLOW_TAG / --flow-tag unset)"
+      },
+      {
+       "master": "qfd_qc_su_lane_w_l3",
+       "liberty": "/srv/opentallas-scratch2/claude/QC-SLW-PROOF/c76/kit/macros/qfd_qc_su_lane_w_l3_tt.lib",
+       "liberty_sha256": "0efc8d2aa2910cf2e9bde137719c47c8b33c930a892549127f6270716e07f833",
+       "marker": "is_macro_cell + nonzero clock_tree_path",
+       "clock_tree_path_values": {
+        "min_clock_tree_path": [
+         395.608,
+         426.34839
+        ],
+        "max_clock_tree_path": [
+         430.69449,
+         466.79437
+        ]
+       },
+       "liberty_time_unit": "1ps",
+       "consumed_liberty": "/work/macros/qfd_qc_su_lane_w_l3_tt.lib",
+       "signed_child_etm_miss": "parent flow tag unknown (OT_FLOW_TAG / --flow-tag unset)"
+      }
+     ],
+     "instantiated_masters": [
+      "DFFASRHQNx1_ASAP7_75t_R",
+      "DFFHQNx1_ASAP7_75t_R",
+      "DFFHQNx2_ASAP7_75t_R",
+      "DFFHQNx3_ASAP7_75t_R",
+      "DFFLQNx1_ASAP7_75t_R",
+      "qfd_qc_su_lane_w_l0",
+      "qfd_qc_su_lane_w_l1",
+      "qfd_qc_su_lane_w_l2",
+      "qfd_qc_su_lane_w_l3"
+     ],
+     "status": "UNEXPANDED_CHILD_ETM",
+     "verdict": "NOT RUN",
+     "expanded_child_flop_pairs": "NOT RUN",
+     "library_receipt": "/srv/opentallas-scratch2/claude/QC-SLW-PROOF/c76/out/tt/libraries.json",
+     "signed_child_etm_rule": "COORD 11-02 19:2x (d) + 11-06 05:2x: child endpoints via the SIGNED child ETM (libs byte-equal to its signed export, routed LEC EQ) at its own signed tag",
+     "signed_child_etm_misses": [
+      "qfd_qc_su_lane_w_l0: parent flow tag unknown (OT_FLOW_TAG / --flow-tag unset)",
+      "qfd_qc_su_lane_w_l1: parent flow tag unknown (OT_FLOW_TAG / --flow-tag unset)",
+      "qfd_qc_su_lane_w_l2: parent flow tag unknown (OT_FLOW_TAG / --flow-tag unset)",
+      "qfd_qc_su_lane_w_l3: parent flow tag unknown (OT_FLOW_TAG / --flow-tag unset)"
+     ]
+    },
+    "ff": {
+     "schema": "opentallas.clock_endpoint_coverage.v1",
+     "raw_pair_basis": "visible_clock_pins",
+     "models": [
+      {
+       "master": "qfd_qc_su_lane_w_l0",
+       "liberty": "/srv/opentallas-scratch2/claude/QC-SLW-PROOF/c76/kit/macros/qfd_qc_su_lane_w_l0_ff.lib",
+       "liberty_sha256": "cf20c3ca60d5ef294e5f6c88ccc63616f817df8c63ec8c2f5dac858c6876bd99",
+       "marker": "is_macro_cell + nonzero clock_tree_path",
+       "clock_tree_path_values": {
+        "min_clock_tree_path": [
+         334.18842,
+         351.29648
+        ],
+        "max_clock_tree_path": [
+         381.74258,
+         401.98993
+        ]
+       },
+       "liberty_time_unit": "1ps",
+       "consumed_liberty": "/work/macros/qfd_qc_su_lane_w_l0_ff.lib",
+       "signed_child_etm_miss": "parent flow tag unknown (OT_FLOW_TAG / --flow-tag unset)"
+      },
+      {
+       "master": "qfd_qc_su_lane_w_l1",
+       "liberty": "/srv/opentallas-scratch2/claude/QC-SLW-PROOF/c76/kit/macros/qfd_qc_su_lane_w_l1_ff.lib",
+       "liberty_sha256": "1a038f563eadc68147c95c2ec0c72f6b51aeb2a083149176436de8bd1a3a774d",
+       "marker": "is_macro_cell + nonzero clock_tree_path",
+       "clock_tree_path_values": {
+        "min_clock_tree_path": [
+         344.25098,
+         361.50998
+        ],
+        "max_clock_tree_path": [
+         379.80228,
+         399.83463
+        ]
+       },
+       "liberty_time_unit": "1ps",
+       "consumed_liberty": "/work/macros/qfd_qc_su_lane_w_l1_ff.lib",
+       "signed_child_etm_miss": "parent flow tag unknown (OT_FLOW_TAG / --flow-tag unset)"
+      },
+      {
+       "master": "qfd_qc_su_lane_w_l2",
+       "liberty": "/srv/opentallas-scratch2/claude/QC-SLW-PROOF/c76/kit/macros/qfd_qc_su_lane_w_l2_ff.lib",
+       "liberty_sha256": "84a6ba74da8c71ef802e8cfe279ef6cebc5700f6cd0cebf02b0c696e07e8679c",
+       "marker": "is_macro_cell + nonzero clock_tree_path",
+       "clock_tree_path_values": {
+        "min_clock_tree_path": [
+         327.5986,
+         343.95541
+        ],
+        "max_clock_tree_path": [
+         382.08466,
+         402.54929
+        ]
+       },
+       "liberty_time_unit": "1ps",
+       "consumed_liberty": "/work/macros/qfd_qc_su_lane_w_l2_ff.lib",
+       "signed_child_etm_miss": "parent flow tag unknown (OT_FLOW_TAG / --flow-tag unset)"
+      },
+      {
+       "master": "qfd_qc_su_lane_w_l3",
+       "liberty": "/srv/opentallas-scratch2/claude/QC-SLW-PROOF/c76/kit/macros/qfd_qc_su_lane_w_l3_ff.lib",
+       "liberty_sha256": "a7da748f0b1135fbaa71462b69d1d585a91e10eb0cdae88538133eb377e7e691",
+       "marker": "is_macro_cell + nonzero clock_tree_path",
+       "clock_tree_path_values": {
+        "min_clock_tree_path": [
+         317.89182,
+         333.68857
+        ],
+        "max_clock_tree_path": [
+         351.09869,
+         368.99612
+        ]
+       },
+       "liberty_time_unit": "1ps",
+       "consumed_liberty": "/work/macros/qfd_qc_su_lane_w_l3_ff.lib",
+       "signed_child_etm_miss": "parent flow tag unknown (OT_FLOW_TAG / --flow-tag unset)"
+      }
+     ],
+     "instantiated_masters": [
+      "DFFASRHQNx1_ASAP7_75t_R",
+      "DFFHQNx1_ASAP7_75t_R",
+      "DFFHQNx2_ASAP7_75t_R",
+      "DFFHQNx3_ASAP7_75t_R",
+      "DFFLQNx1_ASAP7_75t_R",
+      "qfd_qc_su_lane_w_l0",
+      "qfd_qc_su_lane_w_l1",
+      "qfd_qc_su_lane_w_l2",
+      "qfd_qc_su_lane_w_l3"
+     ],
+     "status": "UNEXPANDED_CHILD_ETM",
+     "verdict": "NOT RUN",
+     "expanded_child_flop_pairs": "NOT RUN",
+     "library_receipt": "/srv/opentallas-scratch2/claude/QC-SLW-PROOF/c76/out/ff/libraries.json",
+     "signed_child_etm_rule": "COORD 11-02 19:2x (d) + 11-06 05:2x: child endpoints via the SIGNED child ETM (libs byte-equal to its signed export, routed LEC EQ) at its own signed tag",
+     "signed_child_etm_misses": [
+      "qfd_qc_su_lane_w_l0: parent flow tag unknown (OT_FLOW_TAG / --flow-tag unset)",
+      "qfd_qc_su_lane_w_l1: parent flow tag unknown (OT_FLOW_TAG / --flow-tag unset)",
+      "qfd_qc_su_lane_w_l2: parent flow tag unknown (OT_FLOW_TAG / --flow-tag unset)",
+      "qfd_qc_su_lane_w_l3: parent flow tag unknown (OT_FLOW_TAG / --flow-tag unset)"
+     ]
+    }
+   },
+   "raw_clock_verdict": "PASS",
+   "raw_pair_basis": "visible_clock_pins",
+   "pair_skew_max_ps": 80.0,
+   "spread_info_only": true,
+   "pair_skew_info_only": true,
+   "pair_skew_info": [
+    "TT setup related pair skew 430.2 ps > 80 (u_bound.u_ist_x_su_c_p1_i__u_lane3_0_6/q[764]$_DFF_P_ -> u_bound.u_lane3)",
+    "TT hold related pair skew 429.4 ps > 80 (u_bound.u_lane3 -> u_bound.u_ist_x_su_c_p1_o__u_lane3_0_0/q[218]$_DFF_P_)",
+    "FF setup related pair skew 349.9 ps > 80 (u_bound.u_ist_x_su_c_p1_i__u_lane3_0_6/q[764]$_DFF_P_ -> u_bound.u_lane3)",
+    "FF hold related pair skew 348.8 ps > 80 (u_bound.u_lane3 -> u_bound.u_ist_x_su_c_p1_o__u_lane3_0_0/q[218]$_DFF_P_)"
+   ],
+   "by_corner": {
+    "tt": {
+     "pinflops": {
+      "n": 2202,
+      "min": 45.34,
+      "mean": 262.1,
+      "max": 292.91,
+      "spread": 247.57
+     },
+     "all": {
+      "n": 56586,
+      "min": -117.74,
+      "mean": 268.84,
+      "max": 306.55,
+      "spread": 424.29
+     },
+     "ck_errors": 0.0,
+     "pair_skew": {
+      "done": true,
+      "checks": {
+       "max": {
+        "n": 88188.0,
+        "worst_abs_ps": 430.22,
+        "bounded": false,
+        "worst_signed_ps": -430.22,
+        "worst_launch": "u_bound.u_ist_x_su_c_p1_i__u_lane3_0_6/q[764]$_DFF_P_",
+        "worst_capture": "u_bound.u_lane3",
+        "worst_crpr_ps": -0.0,
+        "p99_raw_ps": 410.96,
+        "searched": 1.0,
+        "nopath": 0.0,
+        "verify_ps": 0.0
+       },
+       "min": {
+        "n": 88188.0,
+        "worst_abs_ps": 429.36,
+        "bounded": false,
+        "worst_signed_ps": 429.36,
+        "worst_launch": "u_bound.u_lane3",
+        "worst_capture": "u_bound.u_ist_x_su_c_p1_o__u_lane3_0_0/q[218]$_DFF_P_",
+        "worst_crpr_ps": -0.0,
+        "p99_raw_ps": 392.67,
+        "searched": 1.0,
+        "nopath": 0.0,
+        "verify_ps": 0.0
+       }
+      },
+      "counts": {
+       "regs": 64999.0,
+       "no_clock_arrival": 0.0,
+       "data_pins": 68039.0,
+       "pairs": 88188.0,
+       "inter_clock": 8318.0
+      },
+      "method": "tag",
+      "seconds": 111.0,
+      "measurement": "every same-clock register pair with a timing fan-in relation (exhaustive); worst damage CPPR-credited from the pair's own path end (exact unless bounded); p99 uncredited",
+      "tsv": "pair_skew.tsv"
+     }
+    },
+    "ff": {
+     "pinflops": {
+      "n": 2202,
+      "min": 35.55,
+      "mean": 204.4,
+      "max": 228.08,
+      "spread": 192.53
+     },
+     "all": {
+      "n": 56586,
+      "min": -94.93,
+      "mean": 208.56,
+      "max": 245.13,
+      "spread": 340.06
+     },
+     "ck_errors": 0.0,
+     "pair_skew": {
+      "done": true,
+      "checks": {
+       "max": {
+        "n": 88188.0,
+        "worst_abs_ps": 349.95,
+        "bounded": false,
+        "worst_signed_ps": -349.95,
+        "worst_launch": "u_bound.u_ist_x_su_c_p1_i__u_lane3_0_6/q[764]$_DFF_P_",
+        "worst_capture": "u_bound.u_lane3",
+        "worst_crpr_ps": 0.0,
+        "p99_raw_ps": 331.66,
+        "searched": 1.0,
+        "nopath": 0.0,
+        "verify_ps": 0.0
+       },
+       "min": {
+        "n": 88188.0,
+        "worst_abs_ps": 348.8,
+        "bounded": false,
+        "worst_signed_ps": 348.8,
+        "worst_launch": "u_bound.u_lane3",
+        "worst_capture": "u_bound.u_ist_x_su_c_p1_o__u_lane3_0_0/q[218]$_DFF_P_",
+        "worst_crpr_ps": -0.0,
+        "p99_raw_ps": 314.33,
+        "searched": 1.0,
+        "nopath": 0.0,
+        "verify_ps": 0.0
+       }
+      },
+      "counts": {
+       "regs": 64999.0,
+       "no_clock_arrival": 0.0,
+       "data_pins": 68039.0,
+       "pairs": 88188.0,
+       "inter_clock": 8318.0
+      },
+      "method": "tag",
+      "seconds": 113.0,
+      "measurement": "every same-clock register pair with a timing fan-in relation (exhaustive); worst damage CPPR-credited from the pair's own path end (exact unless bounded); p99 uncredited",
+      "tsv": "pair_skew.tsv"
+     }
+    }
+   },
+   "problems": [
+    "TT: expanded child-flop pair coverage NOT RUN (UNEXPANDED_CHILD_ETM)",
+    "FF: expanded child-flop pair coverage NOT RUN (UNEXPANDED_CHILD_ETM)"
+   ],
+   "insertion_band_info": [],
+   "insertion_target_ps": 250.0,
+   "insertion_bound": {
+    "tt": 250.0,
+    "ff": 202.5,
+    "tol": 40.0,
+    "source": "/srv/opentallas-scratch2/claude/QC-SLW-PROOF/c76/kit/sdc_lint.json"
+   }
+  },
+  "unlinked_instances": {
+   "verdict": "PASS",
+   "by_corner": {
+    "tt": {
+     "instances": 1653381.0,
+     "logical": 230336.0,
+     "linked": 230336.0,
+     "allowed_empty": 0.0,
+     "unlinked": 0.0
+    },
+    "ff": {
+     "instances": 1653381.0,
+     "logical": 230336.0,
+     "linked": 230336.0,
+     "allowed_empty": 0.0,
+     "unlinked": 0.0
+    }
+   },
+   "unlinked_count": {},
+   "unlinked_masters": {},
+   "allowed_empty_masters": {},
+   "allow_empty_pattern": "ot_(sram|rom)_",
+   "allow_empty_declared_by_unit": false,
+   "blackbox_count": {
+    "tt": 118,
+    "ff": 118
+   },
+   "blackbox_masters": {
+    "tt": [
+     "TIEHIx1_ASAP7_75t_R:37:u_bound.u_bin_x_su_c_p1_i/eq$_DFF_PN0__83",
+     "TIELOx1_ASAP7_75t_R:81:_27690__81"
+    ],
+    "ff": [
+     "TIEHIx1_ASAP7_75t_R:37:u_bound.u_bin_x_su_c_p1_i/eq$_DFF_PN0__83",
+     "TIELOx1_ASAP7_75t_R:81:_27690__81"
+    ]
+   },
+   "problems": []
+  },
+  "sdc_lint": {
+   "verdict": "PASS",
+   "mode": "kit sdc_lint.json",
+   "errors": [],
+   "n_errors": 0,
+   "sdc": "/srv/opentallas-scratch2/claude/QC-SLW-PROOF/c76/kit/constraint.sdc",
+   "sdc_source": "arg",
+   "insertion_ps_source": "donor sdc_lint.json (no insertion_ps_source field)"
+  },
+  "face_guard": {
+   "verdict": "NOT RUN",
+   "reason": "no synthesized netlist (1_synth.v / 1_2_yosys.v) in the routed base"
+  },
+  "drc": {
+   "verdict": "PASS",
+   "count": 0,
+   "source": "receipt; receipt for these DB bytes: router /srv/opentallas-scratch2/claude/QC-SLW-PROOF/c76/kit/base/route_binding.json",
+   "binding": "BOUND-RECEIPT",
+   "odb_sha256": "71b0c50a66a635d126ef00527c88b32f1dbc71427bc871f01bddc56cb58182e3",
+   "seed": null,
+   "digest": null,
+   "report_count": null,
+   "added": 0
+  },
+  "antenna": {
+   "verdict": "NOT RUN",
+   "count": null,
+   "source": null
+  },
+  "merged_gds_drc": {
+   "verdict": "NOT RUN",
+   "reason": "gated view(s) ['qfd_qc_su_lane_w_l0.lef', 'qfd_qc_su_lane_w_l1.lef', 'qfd_qc_su_lane_w_l2.lef', 'qfd_qc_su_lane_w_l3.lef'] have no core GDS for these LEF bytes (the merged DRC would leave the core EMPTY): file it with corridor_view.py make --pack or core_gds_pack.py",
+   "gated": [
+    "qfd_qc_su_lane_w_l0.lef",
+    "qfd_qc_su_lane_w_l1.lef",
+    "qfd_qc_su_lane_w_l2.lef",
+    "qfd_qc_su_lane_w_l3.lef"
+   ],
+   "no_core_gds": [
+    "qfd_qc_su_lane_w_l0.lef",
+    "qfd_qc_su_lane_w_l1.lef",
+    "qfd_qc_su_lane_w_l2.lef",
+    "qfd_qc_su_lane_w_l3.lef"
+   ],
+   "corridor_views": {}
+  },
+  "pg": {
+   "verdict": "PASS",
+   "open_terms": 0,
+   "pg_terms": 3306762,
+   "first": null
+  },
+  "pg_connectivity": {
+   "verdict": "PASS",
+   "blocking": false,
+   "schema": "opentallas.pg_connectivity.v1",
+   "reason": null,
+   "tcl_verdict": "PASS",
+   "tcl_reasons": [],
+   "errors": [],
+   "rc": 0,
+   "nets": {
+    "VSS": {
+     "type": "GROUND",
+     "sshapes": 773957,
+     "bterms": 1,
+     "iterms": 1653381,
+     "psm": {
+      "mode": "bterm",
+      "rc": 0,
+      "msg": "fast union-find: one network, every supply pin on it"
+     }
+    },
+    "VDD": {
+     "type": "POWER",
+     "sshapes": 771539,
+     "bterms": 1,
+     "iterms": 1653381,
+     "psm": {
+      "mode": "bterm",
+      "rc": 0,
+      "msg": "fast union-find: one network, every supply pin on it"
+     }
+    }
+   },
+   "instances": 1653381,
+   "macros": 4,
+   "macros_without_supply_pin": 0,
+   "open_macro_supply_iterms": 0,
+   "open_stdcell_supply_iterms": 0,
+   "open_before_global_connect": 0,
+   "open_after": 0,
+   "supply_iterms_connected_by_signoff": 0,
+   "open_by_master": {},
+   "unconnected_instances": [],
+   "unconnected_instance_messages": 0,
+   "unconnected_nodes": [],
+   "unconnected_node_messages": 0,
+   "odb": "/srv/opentallas-scratch2/claude/QC-SLW-PROOF/c76/kit/base/6_final.odb",
+   "image": "openroad/orfs:latest",
+   "tcl_sha256": "d64fbccd155ebeee97311e97edaf44377a02076106aba2b0df6fbf0359aa39e7",
+   "odb_sha256": "71b0c50a66a635d126ef00527c88b32f1dbc71427bc871f01bddc56cb58182e3",
+   "log": "/srv/opentallas-scratch2/claude/QC-SLW-PROOF/c76/out/pg_connectivity/pg_check.log",
+   "wall_s": 134.8,
+   "pin_coverage": {
+    "checked": true,
+    "nets": {
+     "VSS": {
+      "pin_rects": 1653753,
+      "pins": 1653753,
+      "untouched": 0,
+      "pieces": 1653753,
+      "partial_pins": 0,
+      "unreached_pieces": 0
+     },
+     "VDD": {
+      "pin_rects": 1653753,
+      "pins": 1653753,
+      "untouched": 0,
+      "pieces": 1653753,
+      "partial_pins": 0,
+      "unreached_pieces": 0
+     }
+    },
+    "miswired_count": 0,
+    "miswired": [],
+    "unreached_pieces": 0,
+    "untouched_pins": 0
+   },
+   "finding_verdict": "PASS"
+  },
+  "netlist_alias": {
+   "verdict": "PASS",
+   "problems": 0,
+   "first": [],
+   "netlist": "/srv/opentallas-scratch2/claude/QC-SLW-PROOF/c76/kit/base/6_final.v",
+   "modules": 1,
+   "assigns": 7,
+   "buffers": 137935
+  },
+  "fwd_pads": {
+   "verdict": "PASS",
+   "limit": 10,
+   "max_pads": 0,
+   "ports": {
+    "fclk_out_cland_up": {
+     "pads": 0,
+     "depth": 0,
+     "root": "fclk_out_cland_up"
+    },
+    "fclk_out_cws3_o": {
+     "pads": 0,
+     "depth": 0,
+     "root": "fclk_out_cws3_o"
+    },
+    "fclk_out_flt_o": {
+     "pads": 0,
+     "depth": 0,
+     "root": "fclk_out_flt_o"
+    },
+    "fclk_out_x_ctl_o": {
+     "pads": 0,
+     "depth": 0,
+     "root": "fclk_out_x_ctl_o"
+    },
+    "fclk_out_x_sc_o": {
+     "pads": 0,
+     "depth": 0,
+     "root": "fclk_out_x_sc_o"
+    },
+    "fclk_out_x_stm_o": {
+     "pads": 0,
+     "depth": 0,
+     "root": "fclk_out_x_stm_o"
+    },
+    "fclk_out_x_su_c_o": {
+     "pads": 0,
+     "depth": 0,
+     "root": "fclk_out_x_su_c_o"
+    },
+    "fclk_out_x_su_c_p1_o": {
+     "pads": 0,
+     "depth": 0,
+     "root": "fclk_out_x_su_c_p1_o"
+    }
+   },
+   "failing": []
+  },
+  "latch_swap": {
+   "verdict": "NOT RUN",
+   "reason": "no synthesized and routed (6_final.v) netlist pair"
+  },
+  "short_scan": {
+   "verdict": "PASS",
+   "shorts": 0,
+   "short_pairs": 0,
+   "odb_sha256": "71b0c50a66a635d126ef00527c88b32f1dbc71427bc871f01bddc56cb58182e3",
+   "report_file": "/srv/opentallas-scratch2/claude/QC-SLW-PROOF/c76/out/short_scan/short_scan.json",
+   "scope": "net/net (signal and supply), every layer, database geometry",
+   "first": []
+  },
+  "io_hold_parent": {
+   "verdict": "NOT RUN",
+   "required": false,
+   "problems": [
+    "matching real-parent PASS receipt missing"
+   ],
+   "blocking": false
+  }
+ },
+ "reasons": [],
+ "verdict": "SIGNED",
+ "io_hold": {
+  "mode": "sender_min",
+  "die": null,
+  "receiver_type": null,
+  "input_ports": [
+   "arst_n",
+   "cland_fstart_in_cws3_i",
+   "cland_fstart_in_x_su_c_i",
+   "cland_fstart_in_x_su_c_p1_i",
+   "cws3_i",
+   "start_i",
+   "x_su_c_i",
+   "x_su_c_p1_i"
+  ],
+  "plan_sha256": null,
+  "requirement": "real parent FF hold and TT/FF related-pair CPPR",
+  "provisional_views_allowed": true,
+  "port_start_hold_ports": [
+   "arst_n",
+   "start_i"
+  ]
+ },
+ "local_verdict": "NOT SIGNED",
+ "parent_qualification": {
+  "status": "CONTRACT",
+  "problems": [
+   "matching real-parent PASS receipt missing"
+  ],
+  "blocks_closure": false,
+  "parent_hold_contract": "tools/die_plan/parent_hold_buf.py",
+  "provisional_views_allowed": true,
+  "release_qualified": false
+ },
+ "release_qualified": false,
+ "legacy_strict_verdict": "NOT SIGNED",
+ "legacy_strict_reasons": [
+  "drv: FAIL TT slew 2.0 cap 0.0",
+  "clock: NOT RUN TT: expanded child-flop pair coverage NOT RUN (UNEXPANDED_CHILD_ETM); FF: expanded child-flop pair coverage NOT RUN (UNEXPANDED_CHILD_ETM)",
+  "face_guard: NOT RUN (no synthesized netlist (1_synth.v / 1_2_yosys.v) in the routed base)",
+  "antenna: NOT RUN",
+  "merged_gds_drc: NOT RUN"
+ ],
+ "advisories": [
+  "unlinked_instances: 2 liberty master(s) without timing arcs (black box, advisory): TIEHIx1_ASAP7_75t_R TIELOx1_ASAP7_75t_R",
+  "antenna: NOT RUN",
+  "clock: NOT RUN",
+  "drv: FAIL",
+  "face_guard: NOT RUN",
+  "io_hold_parent: NOT RUN",
+  "latch_swap: NOT RUN",
+  "hold_ff: boundary hold -102.66 ps (io_hold_parent, die STA; advisory)",
+  "merged_gds_drc: NOT RUN (stage 3, pending: gated view(s) ['qfd_qc_su_lane_w_l0.lef', 'qfd_qc_su_lane_w_l1.lef', 'qfd_qc_su_lane_w_l2.lef', 'qfd_qc_su_lane_w_l3.lef'] have no core GDS for these LEF bytes (the merged DRC would leave the core EMPTY): file it with corridor_view.py make )"
+ ],
+ "profile": "minimal",
+ "profile_gates": {
+  "drc": "PASS",
+  "setup_tt": "PASS",
+  "hold_ff": "PASS",
+  "unlinked_instances": "PASS",
+  "fwd_pads": "PASS"
+ },
+ "internal_hold": {
+  "schema": "opentallas.internal_ff_hold.v1",
+  "complete": true,
+  "wns_ps": 0.0,
+  "violators": 0,
+  "source": "corners.ff.std_min_start.core_wns (complete internal census)",
+  "reason": null
+ },
+ "achieved_period_ps": 833.0,
+ "setup_within_tolerance": false,
+ "die_period_ps": 833.0,
+ "profile_rule": "R-MINIMAL + R-PERIOD (OWNER 2026-11-13)",
+ "verdict_governs": "verdict is the only field that governs counting and export (R-MINIMAL); legacy_strict_verdict / legacy_strict_reasons are the pre-profile strict result, informational only, not enforced; local_verdict / release_qualified govern the LOCAL_PASS_NEEDS_PARENT parent hand-off (autopilot, resign, eco_loop, auto_resign) and kit_wave only annotates its sign-off notice with release_qualified False (no gate)",
+ "stage3_pending": [
+  "merged_gds_drc"
+ ],
+ "max_layer_used": "M9",
+ "flow_tag": "UNRESOLVED",
+ "src_commit": "497d8df985a0e8525792f6208efce6a1ccc9f1d2",
+ "orfs_image": {
+  "tag": "openroad/orfs:latest",
+  "id": "16470cea1d34",
+  "env_pin": null
+ }
+}
