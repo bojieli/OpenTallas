@@ -25,7 +25,7 @@ def test_side_extension(L, h, side):
     m = (0, 0, 0, h)
     assert hits([wire_tip(L, h), lateral(L, h, -(side - 1))], L, m), "%s: lateral %d < side must be red" % (L, side - 1)
     assert not hits([wire_tip(L, h), lateral(L, h, -side)], L, m), "%s: lateral %d = side is boundary, legal" % (L, side)
-    assert hits([wire_tip(L, h), lateral(L, h, -side + 1)], L, m) or True   # (side-2 is also red; kept for symmetry)
+    assert hits([wire_tip(L, h), lateral(L, h, -(side - 2))], L, m), "%s: lateral %d is also red" % (L, side - 2)
 
 
 # ---- forward extension: facing tip at fwd-1 red, at fwd legal; M1 fwd 31 (eolW 18)
@@ -53,13 +53,26 @@ def test_m2_side_is_13_not_12():
     assert hits(red, "M2", (0, 0, 0, 18)) and not hits(legal, "M2", (0, 0, 0, 18))
 
 
-# ---- far corner must also be convex: edge (0,0)-(0,24) whose upper corner is concave is not an EOL edge
+# ---- both end corners of the edge must be convex: a concave corner at EITHER end means it is not an EOL edge
+def _tip_edge_hits(shapes):
+    return [r for r in eolvec.analyse(shapes, "M4", (0, 0, 0, 24)) if r["edge"][0][0] == 0 and r["edge"][1][0] == 0
+            and sorted((r["edge"][0][1], r["edge"][1][1])) == [0, 24] and r["inside"]]
+
+
 def test_far_corner_convexity():
     a = ("a", "wire", -600, 0, 0, 24)
-    step = ("a", "wire", -50, 24, 300, 48)              # same net: merges, (0,24) becomes concave
+    step = ("a", "wire", -50, 24, 300, 48)              # same net: merges, upper end corner (0,24) becomes concave
     foreign = ("b", "wire", 14, -10, 614, 10)           # corner (14,-10) inside the box of a 24-nm tip
     assert hits([a, foreign], "M4", (0, 0, 0, 24))
-    assert not [r for r in eolvec.analyse([a, step, foreign], "M4", (0, 0, 0, 24)) if r["edge"][0][0] == 0 and r["edge"][1][0] == 0 and r["inside"]]
+    assert not _tip_edge_hits([a, step, foreign])
+
+
+def test_near_corner_convexity():
+    a = ("a", "wire", -600, 0, 0, 24)
+    step = ("a", "wire", -50, -24, 300, 0)              # merges below: lower end corner (0,0) becomes concave
+    foreign = ("b", "wire", 14, 5, 614, 405)            # corner (14,5) inside the box, no overlap with the step
+    assert hits([a, foreign], "M4", (0, 0, 0, 24))
+    assert not _tip_edge_hits([a, step, foreign])
 
 
 # ---- vertices of a foreign polygon's hole count (ring built so that only the hole corners lie inside the keep-out box)
