@@ -101737,3 +101737,13 @@ intel3: ok
 - 2026-12-24 08:00 PST DIED [M11-SVC-HI] ot-run oth-ubuntu-320770-1798119954 on ubuntu: rc=2 after 8072 s, ended 08:00:09, log none, cmd: --mem 48 --threads 8 --hosts epyc14 --strict-host --dir /srv/opentallas-scratch2/claude/M11-SVC-HI/e7/m11kit/trial_pvt1_wide_v2b_gen3/gen -- | class=DESIGN-FAIL cause=./svc_hi_dsdv_svc_pvso_entry__t1/run_place.log: OT_CLAND BAND FAIL u_cland_hbm_i0 (ring:hbm_i0+ff): 25187 cell
 - 2026-12-24 08:00 PST FLEET watch: epyc8 MemAvailable 8.7% (line 10%, level 1). Top 3 by memory: 94 GB /dpkit-kv3_pv_v1n-922698 paused=false oth-ubuntu-920433-1798104759;66 GB /dpkit-kv3_pv_v1n-2833686 paused=false oth-ubuntu-2831714-1798108815;64 GB /prd-s2eco-dp_kv3_hgi_v8-1244202 paused=false oth-ubuntu-4001292-1798095465; No action by me.
 - 08:00 DIE-QC epyc14 scratch2 free 465 GB, falling 35 GB/h, floor ETA 12 h; exported 2004 tiles, region.odb deleted 1164
+- 2026-12-24 08:00 PST FLEET HOSTS TABLE 2026-12-24 08:00 PST (thread cap = the per-host cap ot-fairshare enforces, shown in FAIRSHARE-STATUS; load vs hw threads):
+  host | MemAvail GB / total | scratch2 free GB | load1 / hw threads | job threads / fairshare cap | alert
+  epyc7 | 157 / 1007 | 980 | 88.67 / 96 | ? / ? | -
+  epyc8 | 85 / 1007 | 535 | 84.04 / 96 | ? / ? | MEM<100GB
+  epyc9 | 156 / 1007 | 683 | 96.36 / 96 | ? / ? | -
+  epyc10 | 230 / 1007 | 540 | 142.87 / 96 | ? / ? | -
+  epyc13 | 302 / 1007 | 176 | 169.62 / 96 | ? / ? | -
+  epyc14 | 122 / 1007 | 464 | 168.06 / 96 | ? / ? | -
+  intel3 | 218 / 1007 | 176 | 115.67 / 112 | ? / ? | -
+  intel2 | 305 / 1007 | 299 | 142.76 / 112 | ? / ? | -

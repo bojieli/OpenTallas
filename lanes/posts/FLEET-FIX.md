@@ -4114,3 +4114,9 @@
   16 min | HEAD-DRC-FIX | ..scratch2/claude/HEAD-DRC-FIX/cbn_q00__cld7bf7197 | asked epyc8 | declared 50 -> keep (?) | gate@epyc8 ot-heavy: waiting for memory on outgoing-giraffe: SIMPLE_PEAK: MemAvailable -104 - 48 head | admits now: none
   15 min | S81-LEAF-SIGN | ..ial/ot_s81sl_leaf__t30_r2/gen/ot_s81sl_leaf__t30 | asked epyc10 | declared 110 -> keep (?) | gate@epyc10 ot-heavy: BLOCKED 10 min on civil-redfish by memory: SIMPLE_PEAK: MemAvailable 99 - 48 hea | admits now: none
   15 min | DRC-TRUTH-POOL | ../DRC-TRUTH-POOL/cbf_q00__cl1b5a6458-c34a34d8e201 | asked epyc9 | declared 48 -> 38 (drc_truth) | gate@epyc9 ot-heavy: waiting for memory on renewed-glider: SIMPLE_PEAK: MemAvailable 19 - 48 headroom | admits now: none
+- 2026-12-24 08:00 PST FLEET-FIX 30-min disk line 16:00:08Z (epyc7/8 DISK-3, epyc14 DISK-2)
+  epyc9 ? GB free, change n/a GB, top writer: no process >1 MB/min (container/overlay writes not per pid)
+  epyc10 ? GB free, change n/a GB, top writer: no process >1 MB/min (container/overlay writes not per pid)
+  epyc13 ? GB free, change n/a GB, top writer: no process >1 MB/min (container/overlay writes not per pid)
+  intel2 ? GB free, change n/a GB, top writer: no process >1 MB/min (container/overlay writes not per pid)
+  intel3 ? GB free, change n/a GB, top writer: no process >1 MB/min (container/overlay writes not per pid)
