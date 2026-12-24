@@ -3035,3 +3035,14 @@
   - 06:22Z epyc10 runitem runitem-dsdv_slice_c3x_C__t1-4b193e63  lane=S81-* | (no error line in journal)
   - 06:22Z epyc10 KW_FAIL chainb_trial_c3x_low.log S81-DSDV-DEAD/b5 lane=S81-DSDV-DEAD | KW_FAIL kit_rtl: bind: PLAN-PACKAGE WARNING plan folder /srv/opentallas-scratch2/claude/S81-DSDV-DEAD/b5/tree/
   - 06:22Z epyc10 KW_FAIL runitem.log S81-DSDV-DEAD/b5/kitb_trial_c3x_low/specs lane=S81-DSDV-DEAD | KW_FAIL kit_rtl: bind: PLAN-PACKAGE WARNING plan folder /srv/opentallas-scratch2/claude/S81-DSDV-DEAD/b5/tree/
+- 2026-12-23 22:30 PST FLEET-FIX HOST TABLE 06:30Z (from ot-run --status; read before submitting: existing lane folders only on DRAINING hosts; no kits/binds/routes on intel2 until its scratch2 > 200 GB)
+  | host | admits memory | waiters | scratch2 | new folders |
+  |---|---|---|---|---|
+  | intel2 | 270 GB | 0 | 157 GB free | new folders ok |
+  | epyc7 | 225 GB | 0 | 187 GB free | new folders ok |
+  | epyc8 | 123 GB | 3 (256 GB, oldest 0.1 h) | 662 GB free | new folders ok |
+  | epyc9 | 220 GB | 0 | 106 GB free | new folders ok |
+  | epyc10 | 0 GB | 15 (876 GB, oldest 0.6 h) | 431 GB free | new folders ok |
+  | epyc13 | 0 GB | 0 | 348 GB free | new folders ok |
+  | epyc14 | 116 GB | 0 | 186 GB free | new folders ok |
+  | intel3 | 294 GB | 0 | 132 GB free | new job folders REFUSED (DRAINING) |

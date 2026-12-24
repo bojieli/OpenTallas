@@ -117237,3 +117237,14 @@ intel3: ok
 - 2026-12-23 22:29 PST S81-DSDV-DEAD 06:4xZ: (1) epyc7 bind trial_c3xmid_low (bash 2720434 + its ot-run client 2730163, command lines checked, my own bind5t2.sh) ended by exact pids; no bind_trial_c3xmid_low process left on epyc7. (2) Rows without regenerated extra_relays: plan_B5rs_trial_t7Xc.json, plan_B5rs_trial_t5Y.json and plan_B5rs_t8Xc.json contain 0 "extra_relays" keys (grep over the whole file) and no stand-in relay: no u_rrl name clash possible, so their binds (rt 24c4bd2075e6 for t7Xc/t5Y, main2174 tools for t8Xc, which already passed kit_rtl at 02:22Z) stay; no parallel 767d bind needed. t4X4 and kv512V4 (which carry extra_relays) were bound with 767d6cd4ffbb. The c3x rows (c3x_low, c3xmid_low) are the ones that needed it: rebinds trial_c3x_low2 and trial_c3xmid_low2 on epyc10 since 06:2xZ.
 - 22:29 DIE-QC epyc14 scratch2 free 188 GB, falling -95 GB/h, floor ETA n/a (not falling) h; exported 2004 tiles, region.odb deleted 1164
 - 2026-12-23 22:30 PST FLEET epyc8 disk 22:30 PST: 92% used, 663 GB free (posted on change only: bucket or >=15 GB step; last 554 GB)
+- 2026-12-23 22:30 PST FLEET-FIX HOST TABLE 06:30Z (from ot-run --status; read before submitting: existing lane folders only on DRAINING hosts; no kits/binds/routes on intel2 until its scratch2 > 200 GB)
+  | host | admits memory | waiters | scratch2 | new folders |
+  |---|---|---|---|---|
+  | intel2 | 270 GB | 0 | 157 GB free | new folders ok |
+  | epyc7 | 225 GB | 0 | 187 GB free | new folders ok |
+  | epyc8 | 123 GB | 3 (256 GB, oldest 0.1 h) | 662 GB free | new folders ok |
+  | epyc9 | 220 GB | 0 | 106 GB free | new folders ok |
+  | epyc10 | 0 GB | 15 (876 GB, oldest 0.6 h) | 431 GB free | new folders ok |
+  | epyc13 | 0 GB | 0 | 348 GB free | new folders ok |
+  | epyc14 | 116 GB | 0 | 186 GB free | new folders ok |
+  | intel3 | 294 GB | 0 | 132 GB free | new job folders REFUSED (DRAINING) |
