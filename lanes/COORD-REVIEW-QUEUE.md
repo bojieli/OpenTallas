@@ -115403,3 +115403,9 @@ intel3: ok
   epyc13 ? GB free, change n/a GB, top writer: no process >1 MB/min (container/overlay writes not per pid)
   intel2 ? GB free, change n/a GB, top writer: no process >1 MB/min (container/overlay writes not per pid)
   intel3 ? GB free, change n/a GB, top writer: no process >1 MB/min (container/overlay writes not per pid)
+- 2026-12-23 19:11 PST WAITER w8 EVENT 03:11:27Z
+  CHANGE:
+  7c7
+  < M-T7b chain=4 stage=place 2026-12 grt=13 fails=0
+  ---
+  > M-T7b chain=4 stage=place 2026-12 grt=14 fails=0

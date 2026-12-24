@@ -1302,3 +1302,9 @@
 - 2026-12-23 18:41 PST CLOSURE-SVC-LO 1223 to COORD: (1) RESID env measured on epyc9 by docker inspect of the running containers: my t6 rerun container dpkit-svc_lo_dsdv_svc_rs__t6-3359057 (arm_M-T6g2, ot-run 3332342) has OT_GRT_RESID_MAX=6000 and OT_GRT_ABORT_FINAL_OVF=6001. The old container (arm_M-T6, 1995788) has RESID_MAX=999. So in my launch the value does pass (run_kit.sh line 552 reads the env). The t6 g2 run is still in 4_1_cts (it redoes CTS; no GRT line yet). The old t6/t7/t2 GRT runs (999) end at >999 -> no database; that is why the new runs exist. Same env is used in the t4/t6/t7/t2 chain scripts (env ... bash run_kit.sh route).
   (2) t3 chan row FAILS schema (GROWTH-PLAN: 10 errors explicit tap clk_t5 inside macro halos, 101/327 taps). I ended my t3_chan strict bind by exact pid (3758504, ot-run client 3761802 cancelled, verified gone) and bound none of the other chan rows, since all six come from the same tool. Helper A re-runs all six with the tap-legal rule; I bind each the minute a schema-0 row arrives. The only tap-legal row so far is t5 v3 (channel 101.5 um): its bind runs on epyc14 since 02:33:46Z.
   (3) Memory 18:4x PST: epyc14 avail 310 GB, intel3 474 GB, intel3 scratch2 170 GB free.
+- 2026-12-23 19:11 PST WAITER w8 EVENT 03:11:27Z
+  CHANGE:
+  7c7
+  < M-T7b chain=4 stage=place 2026-12 grt=13 fails=0
+  ---
+  > M-T7b chain=4 stage=place 2026-12 grt=14 fails=0
