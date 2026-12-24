@@ -1,2 +1,3 @@
 unit	odb_sha256	ledger_row	remark	date
 slw_hc2 (trimmed)	0c6f6a704f3556e0ec4cde117aad92fb65a3618d6e55092054505267218ffdf2	MERGED-DRC.tsv line 843	db dead: wrong clock latencies (TT -141 ps, 24,555 hold ends per QC-TRIM-4); do not count	2026-12-24
+sle_su_l0__cl086d85ba	9fb7eae97178ab3bc76565c311f668020ba5369ad2a4337b29cfe0f6c44e55ff	MERGED-DRC.tsv commit 367e2375	signed record signoff.json sha256 84139b071c7f1457f9b8235d3de3bc9858d0030f89cf4afddb39fe9a5b5bf9c7 (per SIGN-QC-SLW; signed-store records/84); row record column is the label cand-9fb7eae97178-no-signoff-json	2026-12-24
