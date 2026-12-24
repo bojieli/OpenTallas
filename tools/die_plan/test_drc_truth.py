@@ -1355,3 +1355,14 @@ def test_signoff_asks_the_admission_for_two_passes_only_with_the_flag(tmp_path, 
     (a0, k0), (a1, k1) = got
     assert k0["docker"][:3] == ("/usr/local/bin/ot-heavy", "--mem", "40") and k0["mem"] == 32
     assert k1["docker"][:3] == ("/usr/local/bin/ot-heavy", "--mem", "80") and k1["mem"] == 50
+
+
+def test_cli_flag_turns_the_parallel_mode_on_and_without_it_nothing_changes(tmp_path, monkeypatch):
+    monkeypatch.setenv(T.LOAD_BOX_ENV, "1")
+    monkeypatch.delenv(T.PAR_ENV, raising=False)
+    odb = _par_odb(tmp_path)
+    for argv, want in (([], "32g"), (["--parallel-shifts"], "50g")):
+        mems = []
+        monkeypatch.setattr(T.subprocess, "check_call", _par_docker(tmp_path, [], mems=mems))
+        T.main(["--odb", str(odb)] + argv)
+        assert set(mems) == {want}, argv
