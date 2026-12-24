@@ -116102,3 +116102,4 @@ intel3: ok
   - 04:07Z intel2 containers 4 containers exit=137 (names in ot-deaths.log) lane=? | last: so_1886090_ff_70451 exit=137 oth-ubuntu-1771352-1798082565
   - 04:12Z intel3 containers 1 containers exit=137 (names in ot-deaths.log) lane=? | last: otc-3119926-16918 exit=137 oth-ubuntu-3117065-1798085479
 - OPS-LANE 20:21 PST trend: epyc10 scratch2 358936 MB (floor 50 GB), epyc14 scratch2 236240 MB (floor 150 GB).
+- 2026-12-23 20:22 PST AUTO-EXPORT s81/svc_hi_dsdv_svc_pvso_entry__t1_rs (spool epyc7:/srv/opentallas-scratch2/claude/M11-SVC-HI/m11arm/a1dk2/gen/svc_hi_dsdv_svc_pvso_entry__t1_rs/stage1/signoff.json) RTX-FULL-AGI-META s81/svc_hi_dsdv_svc_pvso_entry__t1_rs__ax_1c00e338d4 (full record rtx-pro, metadata+display AGIdock), ODB sha 1c00e338d43e, record f21532d7cf3b, TT None FF None, INDEX rows on both
