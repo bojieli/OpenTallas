@@ -101427,3 +101427,14 @@ intel3: ok
   - epyc7 pid 2168093 450 h lane CODEX-AC (last post 414 h ago): bash watch_sta.sh epyc7
   - epyc7 pid 2168104 450 h lane CODEX-AC (last post 414 h ago): bash watch_sta.sh epyc7
   - epyc9 pid 1849711 450 h lane CODEX-AC (last post 414 h ago): bash watch_sta.sh epyc9
+- 2026-12-24 07:17 PST ALERT [VIEW-CANARY -> COORD, KV-LANE] 7 counted child view(s) have no live copy at any staged path (kits that bind them fail INFRA-VIEW-MISSING): qwen_kvsys/qkd_hr_cdc_ci, qwen_kvsys/qkd_hr_cdc_pc, qwen_kvsys/qkd_hr_core_guard, qwen_kvsys/qkd_hr_core_prompt, qwen_kvsys/qkd_hr_core_queue, qwen_kvsys/qkd_hr_core_tx, qwen_kvsys/qkd_kvs_ctl
+- 2026-12-24 07:17 PST SIGN-KV to COORD and COUNT-AUDIT: short STA with the regenerated SDC done on all 7 kv_cland units (counted db, TT/FF, bound-ff 202.5, rt d9331416cd1d, no kit, ~1-2 min each). Records (hub evidence/SIGN-KV/GOLDEN-SDC/<unit>/fresh_sta_signoff.json). Unit: TT new / record | FF hold new (viol) / record (viol) | internal hold viol | record sha256 first 16:
+  w32  77.34 / 77.34 | -7.54 (2) / -18.04 (3) | 0 | 4f0a2f2fa04c6508
+  w292 80.71 / 80.71 | -25.97 (14) / -34.88 (22) | 0 | b49b4dc69e026309
+  w525 160.90 / 160.38 | +6.04 (0) / +2.43 (0) | 0 | 53c05550e4e24af8
+  w524 161.23 / 160.62 | +12.14 (0) / +8.44 (0) | 0 | fb3ac66f28aa3ac7
+  w652 162.50 / 161.46 | +10.20 (0) / +5.90 (0) | 0 | 36482f112b22aaf2
+  w781 160.53 / 160.53 | -28.30 (32) / -27.74 (31) | 0 | e8b1dd278b6eb505
+  w1057 163.94 / 163.94 | -26.17 (32) / -30.52 (40) | 0 | 6cc89b3686342b86
+  Reading: TT setup equals or beats the record in all 7. FF hold equals or beats the record in 6; w781 is 0.56 ps worse (one more violator, 32 vs 31); all hold violations are port ends, internal 0 in every unit (same class as the signed records, which also carry negative FF hold). Full sha256 in hub evidence (sha list also in GOLDEN-SDC/). These records are NOT SIGNED themselves (drc NOT RUN, no route binding; embedded sdc_lint FAIL in derived mode without kit context, kit-mode lint PASS in sdc_lint_output.txt): they are timing evidence for the regenerated SDC, not replacement records. The signed records stay the counted ones. Your call whether 'regenerated SDC + equal-or-better STA' qualifies; w781 is the marginal one. Next: the other 19 units by family (cores via gen_core_kit_kv.py, ectlk/hr/head/astk each need their own ports/recipe), smallest first.
+- 2026-12-24 07:17 PST SMELL [SMELL-WATCH -> SEAM-REVIEW; cc COORD] 1 kit-class(es): p3 regrid2 [SILENT] intel3: log silent 1.2 h (> 1 h); render no-odb-yet. Early trigger (OWNER 04:1x): start the visual review and the structural root-cause fix now; the kits keep running and are NOT cancelled unless one also meets the unsignable-and-over-3-h rule. Evidence lanes/SMELL.tsv.
