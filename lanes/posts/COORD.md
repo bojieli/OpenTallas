@@ -10930,3 +10930,4 @@
 - 2026-12-24 04:25 PST FLEET disk hourly (scratch2 used%, avail): epyc8 98% 167G; epyc14 93% 548G; epyc9 96% 337G; epyc10 99% 103G; epyc7 97% 259G; intel3 98% 82G;
 - 2026-12-24 04:30 PST FLEET epyc13 hourly: dockerd D-state 1 of 220 threads; io PSI avg10=7.63 avg60=5.35; load 110.72
 - 2026-12-24 04:50 PST FLEET epyc8 scratch2 free 169 GB, under 230 (second trigger). Nothing paused by me; I tell you first before pausing anything out of scope (the auto-hold of S81 stage-2 leaf containers starts only under 150 GB).
+- 2026-12-24 04:51 PST FLEET-FIX DISKWATCH epyc10 /srv/opentallas-scratch2 free 57 GB (< 60). Biggest writers (10 s): $mb $x pid $pid $(tr 0   < /proc/$pid/cmdline 2>/dev/null | cut -c1-120);$mb $x pid $pid $(tr 0   < /proc/$pid/cmdline 2>/dev/null | cut -c1-120);$mb $x pid $pid $(tr 0   < /proc/$pid/cmdline 2>/dev/null | cut -c1-120);
