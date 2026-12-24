@@ -431,3 +431,15 @@ def test_have_routes_stage_check_is_answered_from_the_guide_census_after_the_kep
     r = tcl(mock + AUDIT.replace("nok {g3}", "nok {}").replace("nstale {g4} nbare {}", "nstale {} nbare {}")
             + f'set ::env(OT_ECO_GUARD_AUDIT) warn\nsource {RD / "eco_drt_pre.tcl"}\nputs "HR [grt::have_routes]"\n')
     assert "HR 0" in r.stdout
+
+
+def test_a_freeze_with_zero_fixed_nets_on_a_routed_database_stops_the_route():
+    """HEI-FREEZE-DEFAULT 12-24: 'OT_ECO_DRT guard: 0 FIXED-wired nets snapshotted' with the freeze on means the whole block is re-routed: stop with a clear error"""
+    body = 'proc dec {m args} {switch $m {begin {} next {} getWireType {return ROUTED}}}\not_eco_detailed_route -verbose 1\nputs "ARGS $::DRT_ARGS"\n'      # every wire ROUTED: nothing FIXED
+    r = drt(body, env={"OT_HEI_FREEZE_UNRELATED": "1"})
+    assert "OT_ECO_DRT FAIL: the freeze is on" in r.stderr and "0 FIXED-wired nets exist on a routed database" in r.stderr
+    assert "ARGS -droute_end_iter" not in r.stdout                  # detailed_route was never called (tclsh on stdin goes on after an error: the output is the verdict)
+    r = drt(body, env={"OT_HEI_FREEZE_UNRELATED": "1", "OT_ECO_DRT_ALLOW_EMPTY_FREEZE": "1"})
+    assert "OT_ECO_DRT FAIL" not in r.stdout and "ARGS -droute_end_iter 22" in r.stdout
+    r = drt(body)
+    assert "OT_ECO_DRT FAIL" not in r.stdout and "ARGS -droute_end_iter 22" in r.stdout      # no freeze: nothing to snapshot is normal

@@ -587,10 +587,13 @@ def drt_end_iter_env(n):
     return ["-e", "OT_ECO_DRT_MAX_ITER=%d" % n] if n > 0 else []
 
 
-def freeze_unrelated_on(flag, environ=None):
-    """STAGE2-FREEZE 12-17: the ECO route freezes every unrelated net when --freeze-unrelated is given or OT_HEI_FREEZE_UNRELATED=1; unset = today's route"""
+def freeze_unrelated_on(flag, environ=None, off=False):
+    """HEI-FREEZE-DEFAULT 12-24 (COORD): the ECO route freezes every unrelated net BY DEFAULT; --no-freeze-unrelated or OT_HEI_FREEZE_UNRELATED=0 gives today's plain route back
+    (STAGE2-FREEZE 12-17 had it opt-in).  A plain route re-routes the whole block (two S81 runs: 33,007 violations in iteration 0, 10 h)."""
     environ = os.environ if environ is None else environ
-    return bool(flag) or environ.get("OT_HEI_FREEZE_UNRELATED") == "1"
+    if off or environ.get("OT_HEI_FREEZE_UNRELATED") == "0":
+        return False
+    return True
 
 
 RELEASE_CAP = 200
@@ -800,6 +803,7 @@ def main(argv=None):
     ap.add_argument("--allow-congestion", type=int, default=0, metavar="N", help="ECO route: pass -allow_congestion to global_route and fail only when the congestion report counts more than N overflows (OT_HEI_ALLOW_CONGESTION; 0 = off, env OT_HEI_ALLOW_CONGESTION is the default)")
     ap.add_argument("--release-pass", action="store_true", help="after a frozen ECO route that ended with DRC markers: release the frozen nets that touch a selected-vs-frozen marker (cap 200, database-checked, never clock / reset) and route once more from the routed database, end iteration 12")
     ap.add_argument("--drt-end-iter", type=int, default=0, metavar="N", help="ECO route: end the detail route at iteration N (OT_ECO_DRT_MAX_ITER; 0 = the guard's cap of 22)")
+    ap.add_argument("--no-freeze-unrelated", action="store_true", help="HEI-FREEZE-DEFAULT 12-24: the plain ECO route (every net re-routed); the default freezes every unrelated net")
     ap.add_argument("--freeze-unrelated", action="store_true", help="ECO route: hold every net outside the ECO's own nets (nets of the inserted cells, nets a pin moved off) FIXED during the route and give its wire back byte for byte (post_route_drv/eco_freeze_unrelated.tcl; env OT_HEI_FREEZE_UNRELATED=1 is the default; off = today's route that re-routes ~2,000 unrelated nets)")
     ap.add_argument("--avoid-short-scan", type=Path, help="HB4 retry only: prior short_scan.json from this block in the same coordinate frame. Exclude pad sites within 36 nm of projected short boxes. Does not obstruct routing or replace the fresh scan.")
     ap.add_argument("--die-spots", help="die clock-spot list (x0 y0 x1 y1 um, block frame, die_spots/<die>/<type>.tsv): no pad cell is placed on a spot and the ECO route avoids them (obstructions on --die-spots-layers, removed before the database is written)")
@@ -1036,7 +1040,7 @@ def main(argv=None):
     if allow_cong > 0:
         env += ["-e", "OT_HEI_ALLOW_CONGESTION=%d" % allow_cong]
     env += drt_end_iter_env(a.drt_end_iter)
-    if freeze_unrelated_on(a.freeze_unrelated):
+    if freeze_unrelated_on(a.freeze_unrelated, off=a.no_freeze_unrelated):
         env += ["-e", "OT_HEI_FREEZE_UNRELATED=1", "-e", "OT_HEI_CLK_FREEZE=/clk_freeze.tcl", "-v", "%s:/clk_freeze.tcl:ro" % (rt / "tools/die_plan/clk_freeze.tcl")]
         res["limits"]["freeze_unrelated"] = True
     if a.die_spots:
@@ -1075,7 +1079,7 @@ def main(argv=None):
             if ln.startswith("LIM obstructions"):
                 return int(ln.split()[-1])
         return None
-    if a.release_pass and freeze_unrelated_on(a.freeze_unrelated):
+    if a.release_pass and freeze_unrelated_on(a.freeze_unrelated, off=a.no_freeze_unrelated):
         res["limits"]["release_pass"] = release_pass(out / "ins", common, env, ro, kit, a.image, OPENROAD,
                                                      lambda cmd, log: run(cmd, log))
     obs_in, obs_out = obstructions(out / "in", "6_final.odb"), obstructions(out / "ins" / "route", "hei_routed.odb")

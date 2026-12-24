@@ -152,12 +152,15 @@ def test_route_wiring_mutants_go_red():
 
 
 # ------------------------------------------------------------------------------------------------ python side
-def test_run_switch_default_off_and_env_on():
+def test_run_switch_default_on_and_off_by_name():
+    """HEI-FREEZE-DEFAULT 12-24: the frozen route is the default; --no-freeze-unrelated / OT_HEI_FREEZE_UNRELATED=0 give the plain route"""
     import hold_eco_internal_run as R
-    assert R.freeze_unrelated_on(False, {}) is False
+    assert R.freeze_unrelated_on(False, {}) is True
     assert R.freeze_unrelated_on(True, {}) is True
     assert R.freeze_unrelated_on(False, {"OT_HEI_FREEZE_UNRELATED": "1"}) is True
     assert R.freeze_unrelated_on(False, {"OT_HEI_FREEZE_UNRELATED": "0"}) is False
+    assert R.freeze_unrelated_on(False, {}, off=True) is False
+    assert R.freeze_unrelated_on(True, {}, off=True) is False
 
 
 def test_run_passes_the_switch_and_the_clock_lock_to_the_route_container():
