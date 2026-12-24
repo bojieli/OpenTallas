@@ -376,6 +376,27 @@ def port_window_errors(t_before, t_after, partner=None):
     return errs
 
 
+def shift_port_records(P, tn, bus, new_win):
+    """plan['ports'] records (die frame) that name this bus of a partition of this type and still hold its OLD window are moved with it
+    (R0 partitions: die = origin + local along the face's axis), so the port record and the type agree.  -> [[id, old, new]]"""
+    out = []
+    axis = 0 if bus["face"] in ("N", "S") else 1
+    old = bus["window_um"]
+    for part in P.get("partitions", []):
+        if part.get("type") != tn or part.get("orient", "R0") != "R0":
+            continue
+        o = part["origin_um"][axis]
+        for r in P.get("ports", []):
+            for end in ("src", "dst"):
+                e = r.get(end) or {}
+                if e.get("bus") == bus["name"] and e.get("part") == part["name"] and r["face"] == bus["face"] and \
+                        all(abs(x - (y + o)) < 0.01 for x, y in zip(r["window_um"], old)):
+                    nw = [round(new_win[0] + o, 3), round(new_win[1] + o, 3)]
+                    out.append([r["id"], list(r["window_um"]), nw])
+                    r["window_um"] = nw
+    return out
+
+
 def array_key(m):
     """memory bank key: inst without its trailing .u_mem and the last .g_m[k](.g_x) level; None for non-memory macros."""
     if not str(m.get("module", "")).startswith(("ot_sram_", "ot_rom_")):
@@ -675,36 +696,64 @@ def _nearest_free_site(x, y, clear, w, h, taken, boxes, limit=None, eps=1e-8, ma
 
 
 def renumber_extra_relays(P, tn, here):
-    """the spread changes the generated reset tree (more / fewer relays), so reset.extra_relays names must lie beyond the new highest
-    generated rst_rl_<k> (reset_tree.apply_extra_relays).  Renumber them in order (every reference in the type follows) and prove the tree builds.
-    -> (mapping {old: new}, error or None)"""
+    """the spread changes the generated reset tree, so reset.extra_relays (stand-ins planned on the old tree) go stale: names must lie beyond the
+    new highest generated rst_rl_<k> and each parent must be a relay of depth-1.  Renumber the names (references follow) and prove the tree
+    builds; when the parents are stale too, DROP the declared stand-ins (reanchor_grown --standins declares new ones on the new tree).
+    -> (mapping {old: new}, error or None, number of dropped stand-ins)"""
     import re
     t = P["partition_types"][tn]
     rows = (t.get("reset") or {}).get("extra_relays") or []
     if not rows:
-        return {}, None
+        return {}, None, 0
     sys.path.insert(0, str(here))
     import reset_tree as RT
     import schema
-    pl = schema.Plan(P)
     try:
-        RT.for_type(pl, tn)
-        return {}, None
+        RT.for_type(schema.Plan(P), tn)
+        return {}, None, 0
     except RT.ResetError as ex:
         m = re.search(r"highest rst_rl_(\d+)", str(ex))
         if not m or "extra_relays" not in str(ex):
-            return {}, str(ex)[:400]
+            return {}, str(ex)[:400], 0
         top = int(m.group(1))
     names = [r["name"] for r in rows]
     mp = {n: "rst_rl_%d" % (top + 1 + i) for i, n in enumerate(sorted(names, key=lambda n: int(n.rsplit("_", 1)[1])))}
+    saved = copy.deepcopy(t)
     txt = json.dumps(t)
     txt = re.sub(r'"(rst_rl_\d+)"', lambda g: '"%s"' % mp.get(g.group(1), g.group(1)), txt)
     P["partition_types"][tn] = json.loads(txt)
     try:
         RT.for_type(schema.Plan(P), tn)
+        return mp, None, 0
+    except RT.ResetError:
+        pass
+    P["partition_types"][tn] = saved                          # stale parents: drop the declared stand-ins
+    P["partition_types"][tn]["reset"]["extra_relays"] = []
+    try:
+        RT.for_type(schema.Plan(P), tn)
     except RT.ResetError as ex:
-        return mp, str(ex)[:400]
-    return mp, None
+        return {}, str(ex)[:400], len(rows)
+    return {}, None, len(rows)
+
+
+def legalise_relay_sites(t):
+    """relay sites moved with the nearest macro can land on another macro; move those to the nearest free site (1.08 um lattice from the site,
+    so the site-grid residue is kept).  -> (moved [(key, from, to)], nolegal [(key, xy)])"""
+    rs = halo_rects(t)
+    w, h = t["outline_um"]
+    moved, nolegal = [], []
+    for k, v in (t.get("relay_sites") or {}).items():
+        xy = _site_xy(v)
+        if xy is None or not _on_macro(xy, rs, 0.0):
+            continue
+        r = _nearest_free_site(xy[0], xy[1], 0.0, w, h, [], rs)
+        if r is None:
+            nolegal.append((k, list(xy)))
+            continue
+        old = list(xy)
+        xy[0], xy[1] = round(r[1], 4), round(r[2], 4)
+        moved.append((k, old, list(xy)))
+    return moved, nolegal
 
 
 def legalise_reset_taps(P, tn, here):
@@ -1203,6 +1252,9 @@ def main(argv=None):
         tap_disp = sink_follow_disp(base_state, old, disp, names)
     fol = move_followers(t, old, disp, tap_disp)
     rep = {"type": a.type, "before": before, "info": info, "followers_moved": fol}
+    rs_moved, rs_nolegal = legalise_relay_sites(t)
+    rep["relay_sites_legalised"], rep["relay_sites_no_legal_site"] = len(rs_moved), rs_nolegal
+    rep["relay_sites_max_move_um"] = round(max([_man(o, n) for _, o, n in rs_moved] or [0.0]), 2)
     rep["reset_local_taps_moved"] = []
     rep["reset_local_taps_no_legal_site"] = []
     if not a.no_tap_fix:
@@ -1233,8 +1285,8 @@ def main(argv=None):
         rep["taps_no_legal_site"] = nolegal
     rep["extra_relays_renumbered"], rep["reset_tree_error"] = {}, None
     if not a.no_tap_fix:
-        mp, err = renumber_extra_relays(P, a.type, here)
-        rep["extra_relays_renumbered"], rep["reset_tree_error"] = mp, err
+        mp, err, dropped = renumber_extra_relays(P, a.type, here)
+        rep["extra_relays_renumbered"], rep["reset_tree_error"], rep["extra_relays_dropped"] = mp, err, dropped
         t = P["partition_types"][a.type]
     nb, mb_, err_b = legalize_bit_sites(t, here, a.bit_radius)
     rep["bit_sites_relegalised"] = nb
@@ -1265,6 +1317,7 @@ def main(argv=None):
                 if abs((w[1] - w[0]) - (b["window_um"][1] - b["window_um"][0])) > 0.01:
                     rep.setdefault("port_window_width_errors", []).append(b["name"])
                 rep["port_windows_applied"].append([b["name"], b["window_um"], list(w)])
+                rep.setdefault("port_records_shifted", []).extend(shift_port_records(P, a.type, b, list(w)))
                 b["window_um"] = list(w)
         for b in expect.get("buses", []):
             if b["name"] in pw:
@@ -1272,10 +1325,21 @@ def main(argv=None):
     rep["port_window_errors"] = port_window_errors(expect, t, pw) + ["bus %s window width differs from the partner's" % n for n in rep.get("port_window_width_errors", [])]
     rep["moved_macros"] = sum(1 for d in disp if abs(d[0]) > EPS or abs(d[1]) > EPS)
     rep["max_disp_um"] = round(max(max(abs(d[0]), abs(d[1])) for d in disp), 2)
-    bad = bool(rep["reset_tree_error"] or rep["port_window_errors"] or rep["hot_channel_errors"] or rep.get("taps_no_legal_site") or rep.get("reset_local_taps_no_legal_site") or rep.get("taps_rebalance_error") or rep["ft_sites_on_macros"] or rep["row_errors"] or failed_st or rep.get("bit_sites_error"))
+    bad = bool(rep["relay_sites_no_legal_site"] or rep["reset_tree_error"] or rep["port_window_errors"] or rep["hot_channel_errors"] or rep.get("taps_no_legal_site") or rep.get("reset_local_taps_no_legal_site") or rep.get("taps_rebalance_error") or rep["ft_sites_on_macros"] or rep["row_errors"] or failed_st or rep.get("bit_sites_error"))
     if not bad:
         with open(a.out, "w") as f:
             json.dump(P, f, indent=1)
+        if rep.get("extra_relays_dropped"):                # stand-ins were planned on the old tree: declare new ones on the new tree
+            import subprocess
+            tmp = a.out + ".reanchor"
+            r = subprocess.run([sys.executable, "-I", str(here / "reanchor_grown.py"), a.out, a.type, tmp, "--standins", "--root=" + str(here.parent.parent)],
+                               capture_output=True, text=True)
+            rep["reanchor_rc"], rep["reanchor_tail"] = r.returncode, (r.stdout + r.stderr).strip().splitlines()[-6:]
+            if r.returncode == 0:
+                os.replace(tmp, a.out)
+            else:
+                os.remove(a.out)
+                bad = True
     if a.report:
         json.dump(rep, open(a.report, "w"), indent=1)
     if a.png:
