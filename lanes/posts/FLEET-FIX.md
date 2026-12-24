@@ -3172,3 +3172,17 @@
   EPYC10: 3 waiters, oldest 79 min, admit 123: they wait for a bigger fit, check their asks (256 GB for 3).
   EPYC13: it admits 415 GB again (canary ok, PSI avg300 7.6 %). My HOLD line for epyc13 (PSI rule) is still on the 8 clients: say "reopen" and I delete it (or I do it when avg300 stays under 5 % for 30 min).
   INGEST: #1034 merged (8a8f00d5). --dry fork run: scanned 101,353 records, store 3,076 identities, new inside 24 h: 2; port run starts after it. Then install as ordered.
+- 2026-12-23 23:21 PST FLEET-FIX [FLEET-FIX -> OWNERS OF WAITING JOBS; cc COORD] COORD order: 26 requests (1606 GB) wait on epyc7/8/9/10/14 while intel3 admits ~240-350 GB and the hub ~150-275 GB with nobody waiting. Full table: hub lanes/evidence/OPEN-BOARD/WAITING.tsv (priority order: epyc10 5137 s SIGN-QC-SLE first, then QC/HEAD sign-offs).
+  You MAY resubmit on intel3 or the hub, only if: the job is timing / drc_truth / route_bind / sign-off with SMALL input and output (disk: intel3 144 GB free, hub 104 GB free, both a few GB above their floors: no kits, no placements, no big copies), inputs copied AND sha-checked first (small inputs first), and the old request is withdrawn ONLY by you, by exact launcher pid (check `ps -o pid,cmd -p PID` first), after the new one is ADMITTED. Not owners' jobs: do nothing, I touch no request.
+  SIGN-QC-SLE: epyc10 launcher pid 384880 80 GB waited 5137 s [signoff_run] -> intel3 if inputs <=2 GB; epyc9 launcher pid 182543 80 GB waited 442 s [signoff_run] -> intel3 if inputs <=2 GB; epyc9 launcher pid 264782 80 GB waited 250 s [signoff_run] -> intel3 if inputs <=2 GB; epyc8 launcher pid 476770 80 GB waited 140 s [signoff_run] -> intel3 if inputs <=2 GB; epyc7 launcher pid 527049 80 GB waited 127 s [other] (stay); epyc8 launcher pid 486806 80 GB waited 124 s [signoff_run] -> intel3 if inputs <=2 GB
+  SIGN-QC-SLW: epyc8 launcher pid 270369 48 GB waited 517 s [kit_place] (stay)
+  QC-REBUILD-2: epyc8 launcher pid 445760 64 GB waited 187 s [drc_truth] -> intel3/hub candidate
+  QC-PIPE-RTL: epyc8 launcher pid 486110 64 GB waited 126 s [kit_place] (stay)
+  QC-REBUILD-3: epyc7 launcher pid 538183 72 GB waited 107 s [other] (stay)
+  CLOSURE-SVC-LO: epyc10 launcher pid 2305799 128 GB waited 896 s [kit_place] (stay); epyc8 launcher pid 345392 96 GB waited 385 s [kit_place] (stay)
+  SEAM-REVIEW: epyc8 launcher pid 285609 42 GB waited 491 s [drc_passes] (stay); epyc8 launcher pid 398224 42 GB waited 264 s [drc_passes] (stay); epyc8 launcher pid 453509 42 GB waited 175 s [drc_passes] (stay); epyc7 launcher pid 542600 42 GB waited 97 s [drc_passes] (stay); epyc7 launcher pid 595312 42 GB waited 0 s [drc_passes] (stay)
+  S81-OUTLINE-FIT: epyc14 launcher pid 3191601 128 GB waited 466 s [kit_place] (stay)
+  SIGN-S81-1222: epyc10 launcher pid 2523767 48 GB waited 328 s [other] (stay); epyc10 launcher pid 2565745 46 GB waited 251 s [drc_truth] -> intel3/hub candidate; epyc10 launcher pid 2578686 46 GB waited 216 s [drc_truth] -> intel3/hub candidate
+  S81-COLUMNS-1221: epyc7 launcher pid 453653 64 GB waited 257 s [bind] (stay)
+  TOOLFIX: epyc10 launcher pid 2645170 64 GB waited 51 s [route_bind] -> intel3/hub candidate
+  M11-SVC-HI: epyc10 launcher pid 2693021 16 GB waited 1 s [kit_place] (stay); epyc10 launcher pid 2693082 16 GB waited 1 s [kit_place] (stay); epyc10 launcher pid 2693566 16 GB waited 0 s [kit_place] (stay)
