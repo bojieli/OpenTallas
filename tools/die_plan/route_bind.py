@@ -868,17 +868,25 @@ def exempt_verdict(marker, info, special, any_layer=False):
         return "UNMEASURED", "no measurement of this marker (it could not be read in the database)"
     if info.get("unread") is True:
         return "UNMEASURED", "an instance cell has shapes the reader does not resolve"
+    if len(m["srcs"]) == 1:
+        if info.get("notch_clear") is None:
+            return "UNMEASURED", "one source: the net's own metal at the box was not checked for a gap narrower than the default spacing"
+        return "VIOLATION", "one source: the net's own metal has a gap narrower than the default spacing at the box"
     if len(m["srcs"]) != 2:
-        return "VIOLATION", "%d sources: only a two-source marker is set aside" % len(m["srcs"])
+        return "VIOLATION", "%d sources: only a one- or two-source marker is set aside" % len(m["srcs"])
     gap, need, sp = info.get("gap"), info.get("pair_need"), info.get("spacing")
     if type(gap) not in (int, float) or gap <= 0:
         return "UNMEASURED", "no usable gap: a source has no shape in the window, or the shapes touch (gap %r)" % (gap,)
+    if type(sp) in (int, float) and gap < sp:
+        return "VIOLATION", "measured gap %s nm < the layer's default spacing %s nm (the required value is the default rule of the layer; the clock NDR's own larger spacing is what the router reports, not what the exemption asks)" % (gap, sp)
+    if any(k == "inst" for k, _ in m["srcs"]) and not info.get("inst_on_net") and not (
+            isinstance(info.get("shapes"), list) and info["shapes"] and all(type(n) is int and n > 0 for n in info["shapes"])):
+        return "UNMEASURED", "the measurement lacks the shape counts of both sources (shapes %r): not every shape of the instance was measured" % (info.get("shapes"),)
     if info.get("pairs_ok") is None or type(need) not in (int, float):
         return "UNMEASURED", "a pair of shapes cannot be read (touching, or the layer's rules are not read exactly)"
-    if type(sp) in (int, float) and gap < sp:
-        return "VIOLATION", "measured gap %s nm < the layer's default spacing %s nm" % (gap, sp)
     if info.get("pairs_ok") is False or gap < need:
-        return "VIOLATION", "measured gap %s nm < the %s nm the geometry of the pair asks (default %s nm; corner / end-to-end / keepout rules)" % (gap, need, sp)
+        return "VIOLATION", "measured gap %s nm < %s nm required by the %s of the pair's geometry (layer default %s nm)" % (
+            gap, need, info.get("need_rule") or "corner / end-to-end / keepout rules", sp)
     return "VIOLATION", "the measurement does not meet the exemption (gap %s nm, pair need %s nm)" % (gap, need)
 
 
