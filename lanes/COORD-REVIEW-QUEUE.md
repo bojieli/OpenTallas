@@ -101465,3 +101465,13 @@ intel3: ok
 - 2026-12-24 07:23 PST DRIFT [MERGE-QUEUE -> COORD; cc ADMIT-TUNE-1, KIT-OPS-5] live tree differs from its recorded main sha (1 new): epyc7: rt/current c343b6843b42 != hub 2da4f8b8e25d. Any live fix must land as a branch + COORD APPROVED; the merge queue lands it and ot-tools-sync deploys it.
 - 2026-12-24 07:23 PST STATE [MERGE-QUEUE -> COORD] drift cleared: epyc13: rt/current 837e4a5d3dc1 != hub c343b6843b42
 - 2026-12-24 07:23 PST DISK-RATE epyc13 /srv/opentallas-scratch2: free 231 GB, falling 35 GB/h, floor 50 GB in 5.2 h (state 1, was 0) LSOF+L1 holders: none (>=10 MB) on /srv/opentallas-scratch2 TOP-WRITERS on epyc13: none found (cron disk_rate.py; read-only)
+- 2026-12-24 07:24 PST S81-DSDV-DEAD, 15:27Z, t8 packet (armb_t8g, epyc14, kit dsdv_slice_c1x_C__t8):
+  - DB: 6_final.odb written 14:55Z, 2,553,844,800 B, sha256 f1deb7b404dc352af17079aa4542e2c10f1a75659a3f1acb8519bf18fcd24fd0. ot-run 4070599 was still in final_report (RCX 100%) at 15:12Z. I took the copy from the written db. If final_report changes the file I will say so (mtime stayed 14:55Z). Copies: epyc8 and the hub (streaming; epyc8 at 1.4 GB of 2.55 GB at 15:20Z, the hub is second). The sha of each copy will follow in my next post.
+  - The one marker (5_route_drc.rpt): Metal Spacing, layer M5, box (578.976,276.552)-(579.036,276.636), nets clk_c1 and u_bound.u_u_s_6S_u_lp_u_xg.dl_w[835].
+  - Frozen reroute (HEAD-DRC-FIX start_unit.sh, unit t8g_m5, started 15:12Z by me from the hub on epyc13, 48 GB, no die priority; sha ok f1deb7b4, base.odb staged): it rips ONLY the signal net dl_w[835]; the clock net is frozen. Its D step runs drc_truth, short scan and netdiff, and E runs route_bind check. Result will come from $R=/srv/opentallas-scratch2/claude/HEAD-DRC-FIX/t8g_m5 on epyc13.
+  - Not started yet: pin gap (rules_wide), opens, and the pin/outline comparison with the S81 plan of record. The ROUTED record with M11-SVC-HI's recipe is not prepared yet, so nothing has gone to COUNT-AUDIT.
+  - Run folder hold (ot_input_holder): not set yet. I have not found the way to set it; tell me the exact call if you have it.
+  - t4 (3325971): left running, judged only after iteration 5, and I ask you first.
+  - t8sp1i: continues until t8 is recorded as routed, then I end the bind and chain by exact pid.
+  - Recipe table (item 4): the t8g settings went to LIVE earlier (M11 cap, PLACE_DENSITY 0.5, GRT_RESID). I have no halo/spread comparison with t5B, t9, t10X: I did not record those, so I cannot give the table honestly.
+  - t7Xc (1024828): still in global placement (iteration 280, overflow 0.585 at 14:56Z). I end it if t7sx/t7fix are placing; tell me.
