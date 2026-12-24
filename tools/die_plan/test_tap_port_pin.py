@@ -94,7 +94,7 @@ def test_clock_port_lines_records_the_snapped_port_it_wrote(monkeypatch):
 def test_clock_kit_runs_the_check_after_the_port_lines():
     src = (pathlib.Path(DT.__file__)).read_text()
     i = src.index("tcl += clock_port_lines(P, (root")
-    assert "require_written_ports(P, tap_ports, NO_VIEW_TAPS_WAIVER)" in src[i:i + 200]
+    assert "require_written_ports(P, tap_ports, NO_VIEW_TAPS_WAIVER, " in src[i:i + 200]
     assert 'globals()["PORT_CHECK_VIEWS"] = dict(view_ok)' in src
 
 
@@ -151,17 +151,47 @@ def test_a_stage_tap_is_skipped_and_counted_and_the_real_tap_is_still_classified
     tap = [("t_st_b1312__clk", 5.0, 5.0, "st_b1312", "clk", 0), ("clk_u0", 17.72, 10.25, "u0", "clk", 1)]
     written = [("clk_u0", "M9", 17.72, 10.25, *m9(17.72, 10.25))]
     skipped = []
-    counts, near, bad = DT.check_written_ports(P, {"T": lef(tmp_path)}, tap, written, skipped=skipped)
+    counts, near, bad = DT.check_written_ports(P, {"T": lef(tmp_path)}, tap, written, skipped=skipped, declared={"st_b1312"})
     assert skipped == ["t_st_b1312__clk"] and not bad
     assert counts == {"T": {"OVERLAP": 0, "NEAR": 1}} and near[0][:3] == ("T", "u0", "clk_u0")            # the real tap was classified, not dropped with it
     bad_real = [("clk_u0", 18.22, 10.25, "u0", "clk", 1)]
-    _c, _n, bad = DT.check_written_ports(P, {"T": lef(tmp_path)}, tap[:1] + bad_real, [("clk_u0", "M9", 18.22, 10.25, *m9(18.22, 10.25))])
+    _c, _n, bad = DT.check_written_ports(P, {"T": lef(tmp_path)}, tap[:1] + bad_real, [("clk_u0", "M9", 18.22, 10.25, *m9(18.22, 10.25))], declared={"st_b1312"})
     assert len(bad) == 1 and bad[0][2] == "clk_u0"                          # a real tap that is off its pin still stops, with the stage tap beside it
 
 
 def test_the_report_lists_the_number_of_skipped_stage_taps(tmp_path, monkeypatch, capsys):
     monkeypatch.setattr(DT, "PORT_CHECK_VIEWS", {"T": lef(tmp_path)})
     monkeypatch.setattr(DT, "WRITTEN_PORTS", [("clk_u0", "M9", 17.72, 10.25, *m9(17.72, 10.25))])
-    DT.require_written_ports(FakeP(), [("t_st_a__clk", 1, 1, "st_a", "clk", 0), ("t_st_b__clk", 1, 1, "st_b", "clk", 1), ("clk_u0", 17.72, 10.25, "u0", "clk", 2)])
+    DT.require_written_ports(FakeP(), [("t_st_a__clk", 1, 1, "st_a", "clk", 0), ("t_st_b__clk", 1, 1, "st_b", "clk", 1), ("clk_u0", 17.72, 10.25, "u0", "clk", 2)], (), {"st_a", "st_b"})
     assert DT.TAP_PORT_REPORT["skipped_not_plan_part"] == 2 and DT.TAP_PORT_REPORT["skipped_not_plan_part_first"] == ["t_st_a__clk", "t_st_b__clk"]
     assert "T checked 1" in capsys.readouterr().out
+
+
+# COORD 12-23: only the parts --extra-taps declared are skipped; any other unknown part stops
+def test_an_undeclared_unknown_part_stops_and_a_declared_one_is_skipped(tmp_path):
+    P = FakeP()
+    tap = [("t_st_b1312__clk", 5.0, 5.0, "st_b1312", "clk", 0), ("clk_uo", 17.72, 10.25, "uo", "clk", 1)]       # "uo": a misspelt u0
+    w = [("clk_u0", "M9", 17.72, 10.25, *m9(17.72, 10.25))]
+    skipped = []
+    _c, _n, bad = DT.check_written_ports(P, {"T": lef(tmp_path)}, tap, w, skipped=skipped, declared={"st_b1312"})
+    assert skipped == ["t_st_b1312__clk"] and len(bad) == 1 and bad[0][1:3] == ("uo", "clk_uo") and "neither a plan part nor declared" in bad[0][3]
+    skipped = []
+    _c, _n, bad = DT.check_written_ports(P, {"T": lef(tmp_path)}, tap[:1], [], skipped=skipped)           # nothing declared: the stage tap is unknown too
+    assert not skipped and len(bad) == 1 and bad[0][1] == "st_b1312"
+
+
+def test_require_stops_on_an_undeclared_part_with_a_clear_message(tmp_path, monkeypatch):
+    monkeypatch.setattr(DT, "PORT_CHECK_VIEWS", {"T": lef(tmp_path)})
+    monkeypatch.setattr(DT, "WRITTEN_PORTS", [])
+    with pytest.raises(SystemExit) as e:
+        DT.require_written_ports(FakeP(), [("clk_uo", 1, 1, "uo", "clk", 0)], (), {"st_b1312"})
+    assert "TAP_PORT_PIN" in str(e.value) and "uo" in str(e.value) and "declared by --extra-taps" in str(e.value)
+    DT.require_written_ports(FakeP(), [("t_st_b1312__clk", 1, 1, "st_b1312", "clk", 0)], (), {"st_b1312"})
+    assert DT.TAP_PORT_REPORT["skipped_not_plan_part"] == 1
+
+
+def test_the_clock_kit_hands_the_declared_extra_parts_to_the_check():
+    import ast
+    src = pathlib.Path(DT.__file__).read_text()
+    calls = [c for c in ast.walk(ast.parse(src)) if isinstance(c, ast.Call) and getattr(c.func, "id", "") == "require_written_ports"]
+    assert len(calls) == 1 and len(calls[0].args) == 4 and "e['part'] for e in extra" in ast.unparse(calls[0].args[3])
