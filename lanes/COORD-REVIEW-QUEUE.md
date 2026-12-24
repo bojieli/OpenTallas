@@ -100446,3 +100446,4 @@ intel3: ok
   - kv512: V4 CTS done 12:37Z, global route running epyc7 (since ~12:37Z, grt log live 12:54Z); W4 placement running on epyc9 since ~12:16Z (ot-run 1792132, now 2_4_floorplan_pdn, M11, lint cache used, kit in ~8 min); W5st (station row) bind epyc9 12:52Z.
   Q: what is the 'fstart depth fix' you want run before binding sp6/t10rs/t8e2? I do not know a tool of that name; point me to it (path/owner) and I run it.
 - OPS-LANE 04:55 PST trend: intel3 scratch2 131092 MB.
+- 2026-12-24 04:55 PST DIED [QC-FIXSOLVE] ot-run oth-ubuntu-3854989-1798116137 on civil-redfish: rc=1 after 812 s, ended 12:55:45, log /srv/opentallas-scratch2/claude/QC-FIXSOLVE/work/bindR/log.txt, cmd: --plan-job bind --mem 64 --priority die --hosts epyc10 --strict-host --no-spill --dir /srv/opentallas-scratch2/claude/QC-FIXSOLVE/work/bind_ | class=NO-PATTERN cause=bind: plan_gate_pre LIST REMAP-BASE /srv/opentallas-scratch2/claude/QC-FIXSOLVE/work/core_plan5/plan_regen_cor
