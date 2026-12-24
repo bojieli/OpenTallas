@@ -1,7 +1,14 @@
 import os, sys
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import pytest
 import ot_mem_rec as M
+
+
+@pytest.fixture(autouse=True)
+def _no_real_docker(tmp_path, monkeypatch):
+    monkeypatch.setattr(M, "DOCKER_CGROUP", str(tmp_path / "no-docker-cgroup"))
+    monkeypatch.setattr(M, "_CT_UNIT", {})
 
 
 def scope(root, unit, cur, peak):
@@ -62,3 +69,57 @@ def test_once_applies_the_size_cap(tmp_path):
     cg = tmp_path / "cg"; cg.mkdir(); scope(cg, "oth-a", 1, 1)
     M.once(str(o), str(cg), str(tmp_path / "none"), max_mb=0.5)
     assert not (o / "mem-20200101.tsv").exists()
+
+
+CID = "ab" * 32
+
+
+def ct_scope(root, cid, cur_mb):
+    d = root / f"docker-{cid}.scope"; d.mkdir(parents=True)
+    (d / "memory.current").write_text(str(cur_mb << 20) + "\n")
+
+
+def fake_inspect(monkeypatch, labels, calls=None):
+    def run(cmd, **kw):
+        if calls is not None:
+            calls.append(cmd)
+        assert cmd[:2] == ["docker", "inspect"] and kw.get("timeout") == 3 and 'Labels "ot.unit"' in cmd[3]
+        v = labels.get(cmd[-1])
+        return type("R", (), {"returncode": 0 if v is not None else 1, "stdout": (v or "") + "\n"})()
+    monkeypatch.setattr(M.subprocess, "run", run)
+
+
+def test_a_container_holding_90gb_shows_90gb_while_its_scope_shows_0_3gb(tmp_path, monkeypatch):
+    cg = tmp_path / "cg"; cg.mkdir(); scope(cg, "oth-ubuntu-1-100", 300, 310)
+    dk = tmp_path / "dk"; ct_scope(dk, CID, 92160); ct_scope(dk, "cd" * 32, 5000)
+    fake_inspect(monkeypatch, {CID: "oth-ubuntu-1-100", "cd" * 32: "not-ours"})
+    M.once(str(tmp_path / "o"), str(cg), str(tmp_path / "none"), now=1_800_000_000, docker_cgroup=str(dk))
+    f = next((tmp_path / "o").glob("mem-*.tsv")).read_text().rstrip("\n").split("\t")
+    assert f[4] == "300" and len(f) == 9 and f[8] == "92160" and f[7] == "-"
+
+
+def test_no_container_or_failed_lookup_keeps_the_old_line_with_a_dash(tmp_path, monkeypatch):
+    cg = tmp_path / "cg"; cg.mkdir(); scope(cg, "oth-a", 1, 1)
+    dk = tmp_path / "dk"; ct_scope(dk, CID, 4096)
+    fake_inspect(monkeypatch, {})
+    M.once(str(tmp_path / "o"), str(cg), str(tmp_path / "none"), now=1_800_000_000, docker_cgroup=str(dk))
+    f = next((tmp_path / "o").glob("mem-*.tsv")).read_text().rstrip("\n").split("\t")
+    assert f[:2] == ["1800000000", "oth-a"] and f[4] == "1" and f[8] == "-"
+    def boom(*a, **k): raise OSError("no docker")
+    monkeypatch.setattr(M.subprocess, "run", boom); monkeypatch.setattr(M, "_CT_UNIT", {})
+    assert M.container_mem_mb(str(dk), 1_800_000_000) == {}
+
+
+def test_two_containers_of_one_unit_add_up_and_the_label_is_asked_once(tmp_path, monkeypatch):
+    dk = tmp_path / "dk"; ct_scope(dk, CID, 100); ct_scope(dk, "ef" * 32, 50)
+    calls = []; fake_inspect(monkeypatch, {CID: "oth-u-1-2", "ef" * 32: "oth-u-1-2"}, calls)
+    assert M.container_mem_mb(str(dk), 1_800_000_000) == {"oth-u-1-2": 150} and len(calls) == 2
+    assert M.container_mem_mb(str(dk), 1_800_000_030) == {"oth-u-1-2": 150} and len(calls) == 2
+
+
+def test_the_old_fields_keep_their_place(tmp_path):
+    cg = tmp_path / "cg"; cg.mkdir(); scope(cg, "oth-ubuntu-1-100", 1500, 2000)
+    led = tmp_path / "ledger.tsv"; led.write_text("1\toth-ubuntu-1-100\t128\ta5d.sh:x\tdie\t99\n")
+    M.once(str(tmp_path / "o"), str(cg), str(led), now=1_800_000_000)
+    f = next((tmp_path / "o").glob("mem-*.tsv")).read_text().rstrip("\n").split("\t")
+    assert f[1:6] == ["oth-ubuntu-1-100", "die", "128", "1500", "2000"] and f[7] == "a5d.sh:x" and f[8] == "-"
