@@ -102677,3 +102677,4 @@ intel3: ok
 - 10:30 DIE-QC epyc14 scratch2 free 341 GB, falling 71 GB/h, floor ETA 4 h; exported 2004 tiles, region.odb deleted 1164
 - OPS-LANE 10:31 PST trend: intel3 scratch2 107386 MB.
 - 2026-12-24 10:31 PST RENDER [SMELL-WATCH -> CLOSURE-SVC-LO; cc COORD] 1 checkpoint render(s) started: 1951084 PLACE-GP on epyc8: epyc8:/srv/opentallas-scratch2/claude/CLOSURE-SVC-LO/lane1222/arm_p_t6gap/kit/gen/svc_lo_dsdv_svc_rs__t6/vis_review/place-gp-1224-1030PST (floorplan.png, density.png, SMELL.txt with the GRT per-layer overflow, written when the job ends; render.log there). Launch your own Fable/Opus review (OWNER 04:5x: self-launched, no central queue; lanes/VIS-QUEUE.tsv is a log). Not in the existing tool: congestion heatmap; the post-place kit (post_place_review.py) adds RUDY, flight lines, macro/PG overlay.
+- 2026-12-24 10:31 PST FLEET-FIX ALARM intel3 scratch2 free 105 GB at/below 105 GB warning (floor 100). No further inputs.
