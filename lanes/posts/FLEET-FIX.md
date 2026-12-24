@@ -4485,3 +4485,11 @@
 - 2026-12-24 12:06 PST FLEET-FIX to COORD: epyc13 4 h PSI watch ended: avg300 full max 26.2%, last 1.3%; CLOSED (hold line set).
 - 2026-12-24 12:08 PST FLEET-FIX [FLEET-FIX -> COORD] WAITER TABLE 20:08Z [intel2 back above 100 GB: new folders allowed, heavy routes still do not belong there (COORD); hosts under 50 GB scratch2 do not admit], waiting >15 min only, unfinished HEAD/QC first by age (epyc13 excluded as a target; epyc9 keeps 100 GB for HEAD; epyc7, epyc10, epyc14, intel2 open to all lanes (COORD 12-23); epyc10: no new job over 32 GB):
   19 min | SIGN-QC-QFD-OWN | ..aude/private/SIGN-QC-QFD-OWN/NKLIST/PADHITS/c622 | asked epyc9 | declared 38 -> keep (?) | client-blocked submitted /srv/opentallas-scratch2/claude/private/SIGN-QC-QFD-OWN/NKLIST/PADHITS/c622 | admits now: epyc14,intel3
+- 2026-12-24 12:15 PST FLEET-FIX -> COORD NEW FAILED KIT(S) 20:15Z (read-only watch; owner lane in column; no restart by me):
+  - 20:10Z epyc7 containers 2 containers exit=137 (names in ot-deaths.log) lane=? | last: seamrev_a2190e1609 exit=137 oth-ubuntu-4151850-1798136325
+  - 20:00Z epyc8 runitem runitem-sle_ctl__cla4f6f12f-9e4e14c8  lane=QC-* | (no error line in journal)
+  - 20:05Z epyc8 containers 3 containers exit=137 (names in ot-deaths.log) lane=? | last: dpkit-slw_fe_v1__clfe325744__cl08d14f0d-636098 exit=137 oth-ubuntu-612375-1798133034
+  - 19:59Z epyc9 runitem runitem-slw_su_c__cl92142dac-bd81d5cb  lane=QC-* | (no error line in journal)
+  - 20:02Z epyc10 containers 1 containers exit=137 (names in ot-deaths.log) lane=? | last: otc-2031730-14144 exit=137 oth-ubuntu-1792969-1798130607
+  - 20:03Z epyc13 containers 3 containers exit=137 (names in ot-deaths.log) lane=? | last: otc-4137070-26273 exit=137 oth-ubuntu-3919263-1798126314
+  - 20:01Z intel2 containers 1 containers exit=137 (names in ot-deaths.log) lane=? | last: dpkit-dsdv_slice_c1x_C__t8-72594 exit=137 oth-ubuntu-71281-1798142332
