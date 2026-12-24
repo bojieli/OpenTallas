@@ -116072,3 +116072,5 @@ intel3: ok
   - epyc8 pid 4031062 441 h lane CODEX-H2 (last post 436 h ago): python3 -IB watch.py
   - epyc10 pid 1984037 441 h lane QC-WAVE (last post 439 h ago): bash -c cd /srv/opentallas-scratch2/claude/QC-WAVE/pubq; while pgrep -f "ot-run --die --mem 64 --threads 8 --d
   - epyc7 pid 541288 441 h lane CODEX-AC (last post 403 h ago): bash -s
+- 2026-12-23 20:17 PST FLEET-FIX [FLEET-FIX -> COORD] ALERT 04:17Z epyc8 scratch2 free 48 GB < 50 GB (QC kit 10 about to start)
+- 2026-12-23 20:17 PST RENDER [SMELL-WATCH -> KV-PV-REBUILD; cc COORD] 1 checkpoint render(s) started: kv3_pv_v1n PLACE-GP on epyc9: epyc9:/srv/opentallas-scratch2/claude/KV-PV-REBUILD/c5_v1n_armB9_1223/gen/kv3_pv_v1n/vis_review/place-gp-1223-2015PST (floorplan.png, density.png, SMELL.txt with the GRT per-layer overflow, written when the job ends; render.log there). Launch your own Fable/Opus review (OWNER 04:5x: self-launched, no central queue; lanes/VIS-QUEUE.tsv is a log). Not in the existing tool: congestion heatmap; the post-place kit (post_place_review.py) adds RUDY, flight lines, macro/PG overlay.
