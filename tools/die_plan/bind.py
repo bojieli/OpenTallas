@@ -61,6 +61,7 @@ import latency_tol as LT  # noqa: E402  (BIND-TOL: per-lane receiver tolerance)
 import bind_position_bank as PB  # noqa: E402
 import bind_pad_tail_split as TS  # noqa: E402
 import bind_intra_stations as IS  # noqa: E402
+import die_pad as DP  # noqa: E402  (DIEPAD 12-24: pads of counted sink units as die-top stations)
 
 SCHEMA = "opentallas.die_plan.bind.v1"
 
@@ -3057,6 +3058,7 @@ class Binder:
         asbuilt.land_align_exclude still names ports whose timing a param_regen hook carries: those get NO pad; each
         such member whose table pad is non-zero is listed in pad_stats.r8_excluded (the table should exempt them)."""
         import r8 as R8
+        self.die_bits, self.die_lane, self.die_mismatch, self.die_expected = {}, {}, [], {}       # DIEPAD: (cell, port, bit) -> die stages; (dst part, iname, bit) -> (stages, src part)
         die = self.plan["die"]["name"]
         f = self.ab.get("land_r8")
         if f:
@@ -3119,6 +3121,7 @@ class Binder:
         rn = R8Renumber(cidx, canon)
         same_source = rn.same_source
         want = {}
+        die_exp, die_why = {}, {}       # DIEPAD: (cell, port, bit) -> (die stages owed, member id); ... -> why it was skipped
         for m in js["members"]:
             st["members"] += 1
             ci = cidx.get(m["sink"])
@@ -3148,6 +3151,8 @@ class Binder:
                 continue
             for i in bits:
                 want[(ci, m["sink_port"], i)] = m
+                if (m.get("die_pad") or 0) > 0:
+                    die_exp[(ci, m["sink_port"], i)] = (m["die_pad"], m["id"])
         seen = set()
         for (ci, pn, i), d in list(self.sinks.items()):
             if d[0] != "x":
@@ -3173,6 +3178,7 @@ class Binder:
             src = f"{self.F.cells[d[2]].path}.{d[3]}"
             if not same_source(src, m["source"]) or d[5] != m["asbuilt"] or b0 != m["bound"]:
                 st["stale"] += 1
+                die_why[(ci, pn, i)] = "stale: bind source/as-built/bound differ from the table member"
                 self._r8_bad("mismatch", m, i, src, d[5], b0)
                 if st["stale"] <= 30:
                     self.errors.append(f"R8_STALE {m['id']} bit {i}: bind has {src} as-built {d[5]} bound {b0}, table "
@@ -3185,14 +3191,30 @@ class Binder:
                 if pad != declared_pad:
                     self.errors.append(f"POSITION_BANK {path}.{pn}: table pad {pad} != declared position pad {declared_pad}")
                 st["position_bank_members"] = st.get("position_bank_members", 0) + 1
+                die_why[(ci, pn, i)] = "position bank (pad lives in the slg wrapper)"
                 continue  # real kept stages live inside the uniform same-ABI slg wrapper
             if any(x.fullmatch(f"{path}.{pn}") for x in excl):
                 st["excluded_bits"] += 1
+                die_why[(ci, pn, i)] = "land_align_exclude"
                 if pad and (not st["r8_excluded"] or st["r8_excluded"][-1]["id"] != m["id"]):
                     st["r8_excluded"].append(dict(id=m["id"], table_pad=pad, applied=0))
                 continue
             if pad:
                 self.sinks[(ci, pn, i)] = d + (pad,)
+                # DIEPAD 12-24 (asbuilt.land_pad_at_die): `die_pad` of the r8 member's pad stages are built as die-top
+                # stations in front of the sink partition's input, so a counted unit keeps the stages it was built with
+                try:
+                    _, die_add = DP.die_adds(pad, m.get("die_pad"), DP.selected(self.ab.get("land_pad_at_die"), f"{path}.{pn}"))
+                except DP.DiePadError as exc:
+                    self.errors.append(f"DIEPAD {m['id']}: {exc}")
+                    die_add = 0
+                if die_add:
+                    Ld, jd = self.bitpos[(d[1], d[6], d[2], d[3], d[4])]
+                    self.die_bits[(ci, pn, i)] = die_add
+                    prev = self.die_lane.setdefault((d[6], Ld["iname"], jd), (die_add, d[1]))
+                    if prev[0] != die_add:
+                        self.errors.append(f"DIEPAD {m['id']} bit {i}: lane {Ld['iname']}[{jd}] of {d[6]} owes {prev[0]} and "
+                                           f"{die_add} die stages (one lane bit, one die delay)")
                 st["padded_bits"] += 1
                 st["max_pad"] = max(st["max_pad"], pad)
                 lp = self.land_pads.setdefault(f"{path}.{pn}", dict(src_part=d[1], pads=[pad, pad], bits=0, r8=True))
@@ -3211,6 +3233,31 @@ class Binder:
             self._apply_inner(inner, cidx, st)
         st["groups"] = len({m["id"] for m in js["members"]})
         st["padded_groups"] = len({m["id"] for m in js["members"] if m["pad"]})
+        # DIEPAD: (1) every consumer of a lane bit fed by a die station owes the same die stages, 0 included (a sink with no
+        # pad, or one skipped above, would otherwise be delayed silently); (2) expected == applied die stages
+        for (ci, pn, i), d in self.sinks.items():
+            if d[0] != "x":
+                continue
+            Lx, jx = self.bitpos[(d[1], d[6], d[2], d[3], d[4])]
+            owed = self.die_lane.get((d[6], Lx["iname"], jx))
+            got = self.die_bits.get((ci, pn, i), 0)
+            if owed is not None and owed[0] != got and len(self.die_mismatch) < 30:
+                self.die_mismatch.append(f"DIEPAD {self.F.cells[ci].path}.{pn}[{i}]: lane {Lx['iname']}[{jx}] of {d[6]} carries "
+                                         f"{owed[0]} die stages but this consumer owes {got}")
+        self.errors.extend(self.die_mismatch)
+        skipped = defaultdict(lambda: [0, 0])
+        for k, (dp, mid) in die_exp.items():
+            if self.die_bits.get(k, 0) != dp:
+                why = die_why.get(k, "not applied (not a crossing, uncovered, no pad, or a DIEPAD error)")
+                skipped[(mid, why)][0] += 1
+                skipped[(mid, why)][1] += dp - self.die_bits.get(k, 0)
+        self.die_expected = dict(
+            expected=sum(dp for dp, _ in die_exp.values()), applied=sum(self.die_bits.values()),
+            skipped=[dict(member=mid, reason=why, bits=v[0], stages=v[1]) for (mid, why), v in sorted(skipped.items())])
+        if self.die_expected["expected"] != self.die_expected["applied"]:
+            self.errors.append(f"DIEPAD expected {self.die_expected['expected']} die stages, applied {self.die_expected['applied']}: "
+                               f"{sum(v[0] for v in skipped.values())} bit(s) of {len(skipped)} member/reason group(s) skipped "
+                               f"(first: {self.die_expected['skipped'][0] if self.die_expected['skipped'] else None})")
         seen_f = set()
         for (ci, pn, i), d in self.sinks.items():
             if d[0] == "x" and len(d) > 7:
@@ -3857,7 +3904,7 @@ class Binder:
                             d = self.sinks[(ci, pn, i)]
                             if d[0] != "x":
                                 continue
-                            pads[(r, pn, i)][p] = d[7] if len(d) > 7 else 0
+                            pads[(r, pn, i)][p] = (d[7] - getattr(self, "die_bits", {}).get((ci, pn, i), 0)) if len(d) > 7 else 0   # DIEPAD: die stages are not unit stages
                             where[(r, pn, i)][p] = ci
             pattern = defaultdict(list)     # (rel, port, per-instance pads) -> [bits]
             for k, v in pads.items():
@@ -5559,6 +5606,12 @@ class Binder:
                         r8banks[site] = (nb, sb)
                     nb, sb = r8banks[site]
                     return f"{nb}[{sb.index(i)}]"
+                die_add = getattr(self, "die_bits", {}).get((ci, pn, i), 0) if len(d) > 7 else 0
+                if die_add and (reg or PT is not None or (ci, pn, i) in getattr(self, "r8sp", {}) or
+                                (L["iname"], j, d[7]) in tail_dec):
+                    self._et_err(f"DIEPAD {F.cells[ci].path}.{pn}[{i}]: die stages are not supported with registered pins, "
+                                 "pad trees, strap banks or tail repl (tail split is supported: the die stages come off the trunk)")
+                    die_add = 0
                 if reg and len(d) > 7 and (d[7] if PT is None else d[7] - PT[(id(L), j)]):
                     self._et_err(f"registered_pins {p}: landing pad on {F.cells[ci].path}.{pn}[{i}] needs flops a "
                                     "bare macro lacks")
@@ -5587,18 +5640,22 @@ class Binder:
                         body.append(f"    ot_dp_dly #(.W(1), .D(1)) u_{nm} (.clk(clk), .d({src}), "
                                     f".q({nm}));  // TAIL-REPL: last pad stage copy, consumer cluster {cl}")
                     return f"{pads[key]}[0]"
+                if len(d) > 7 and d[7] - die_add == 0 and tsplit.get((L["iname"], j, d[7])) is None:
+                    return f"{L['iname']}_q[{j}]"       # DIEPAD: every stage of this bit is a die-top station
                 if len(d) > 7:          # landing pad (land_align): shared per (in-bus bit, pad)
-                    key = (L["iname"], j, d[7])
-                    sp = tsplit.get(key)
+                    key = (L["iname"], j, d[7] - die_add)
+                    sp = tsplit.get((L["iname"], j, d[7]))
+                    if sp is not None and die_add and d[7] - die_add < sp[0]:
+                        sp = None       # DIEPAD: the unit keeps fewer stages than one tail copy: plain (unsplit) pad of what is left
                     if sp is not None and ci in sp[1]:
                         # KV-PAD-TAIL-SPLIT (opt-in asbuilt.land_pad_tail_split): shared trunk + one K-stage tail copy per
                         # consumer hard core; trunk + copy = d[7] stages, so the sink's depth is the shared pad's
                         kd, tag = sp[0], sp[1][ci]
-                        bkey = key + (tag,)
+                        bkey = (L["iname"], j, d[7]) + (tag,)
                         if bkey not in pads:
                             src = f"{L['iname']}_q[{j}]"
-                            if d[7] > kd:
-                                src = f"{ts_trunk(L['iname'], j, d[7] - kd)}[0]"
+                            if d[7] - die_add > kd:          # DIEPAD: the die stages are the head of the trunk
+                                src = f"{ts_trunk(L['iname'], j, d[7] - die_add - kd)}[0]"
                             nm = short_id(f"pd{kd}_{L['iname']}_{j}_{sv_id(tag)}_{d[7]}", 100)
                             pads[bkey] = nm
                             decl.append(f"    wire [0:0] {nm};")
@@ -5609,10 +5666,10 @@ class Binder:
                                         f".q({nm}));  // landing pad tail copy for core {tag}: as-built relative timing")
                         return f"{pads[bkey]}[0]"
                     if key not in pads:
-                        nm = short_id(f"pd{d[7]}_{L['iname']}_{j}", 100)
+                        nm = short_id(f"pd{d[7] - die_add}_{L['iname']}_{j}", 100)
                         pads[key] = nm
                         decl.append(f"    wire [0:0] {nm};")
-                        body.append(f"    ot_dp_dly #(.W(1), .D({d[7]})) u_{nm} (.clk(clk), .d({L['iname']}_q[{j}]), "
+                        body.append(f"    ot_dp_dly #(.W(1), .D({d[7] - die_add})) u_{nm} (.clk(clk), .d({L['iname']}_q[{j}]), "
                                     f".q({nm}));  // landing pad: as-built relative timing")
                     return f"{pads[key]}[0]"
                 return f"{L['iname']}_q[{j}]"
@@ -5811,8 +5868,12 @@ class Binder:
             # no stage can merge into a copy.  Same depths, same flop count or fewer, same names (u_pd<T>_<bus>_<j>_t_<pad>).
             ts_depths, ts_trunks, ts_trunk_end = defaultdict(set), {}, {}
             for (tb, tj, tpad), (tk, _per) in tsplit.items():
-                if tpad > tk:
-                    ts_depths[(tb, tj)].add((tpad - tk, tpad))
+                tdas = {getattr(self, "die_bits", {}).get(c, 0) for c in ts_cons[(tb, tj, tpad)]}      # DIEPAD: die stages leave the trunk
+                if len(tdas) > 1:
+                    self._et_err(f"DIEPAD {tb}[{tj}] pad {tpad}: the consumers of one tail-split pad owe different die stages {sorted(tdas)}")
+                tda = min(tdas)
+                if tpad - tda > tk:
+                    ts_depths[(tb, tj)].add((tpad - tda - tk, tpad))
 
             def ts_trunk(bus, j, T):
                 k = (bus, j, T)
@@ -6441,6 +6502,7 @@ class Binder:
             raise BindError(str(exc)) from exc
         if sp_src:
             wires += spine_relays.die_rtl(raw_reset, sp_src, f"clk_{sv_id(self.default_domain(sorted(self.members)[0]))}")
+        insts_pre, self.die_report = [], []
         for L in self.links:
             hops = L.get("hops") or [(L["src"], L["oname"], L["dst"], L["iname"])]
             for sp, sb, dp, db in hops:
@@ -6448,6 +6510,21 @@ class Binder:
                 wires.append(f"    wire [{L['width'] - (1 if L.get('spine') else 0)}:0] {nm};" +
                              (f"  // lane {L['lane']}" if L.get("lane") else "  // reset spine" if L.get("spine") else ""))
                 conn[sp].append((sb, nm))
+                dlane = {j: v for (dd, iname, j), v in getattr(self, "die_lane", {}).items() if dd == dp and iname == db}
+                if dlane and not L.get("spine"):
+                    # DIEPAD 12-24: die-top pad stations in front of the sink input (street next to the unit face)
+                    groups = defaultdict(list)
+                    for j, (add, _src) in sorted(dlane.items()):
+                        groups[add].append(j)
+                    plans = {add: DP.plan_stations(self.plan, sp, dp, add) for add in groups}
+                    uid = short_id(f"{sp}__{sb}__{dp}", 80)
+                    w2, i2, nm_dp = DP.top_chain(nm, L["width"] + 1, groups, plans, f"clk_{sv_id(self.default_domain(dp))}", uid)
+                    wires += w2
+                    insts_pre.extend(i2)
+                    self.die_report.append(dict(lane=nm, src=sp, dst=dp, iname=db, bits={str(a): b for a, b in groups.items()},
+                                                plans={str(a): plans[a] for a in plans}))
+                    conn[dp].append((db, nm_dp))
+                    continue
                 conn[dp].append((db, sp_take.get((dp, nm), nm) if L.get("spine") else nm))
         import spare_ft
         for p, sp in getattr(self, "spare_ft", {}).items():
@@ -6487,6 +6564,11 @@ class Binder:
                 cs.append(f"        .{port}({w})")
             pstr = (" #(" + ", ".join(ov) + ")") if ov else ""
             insts.append(f"    {t['module']}{pstr} {sv_id(p)} (\n" + ",\n".join(cs) + "\n    );")
+        used = {(r["dst"], r["iname"]) for r in self.die_report}
+        lost = sorted({(dd, iname) for (dd, iname, _j) in getattr(self, "die_lane", {})} - used)
+        if lost and scope is None:
+            self.errors.append(f"DIEPAD: die stages owed on {len(lost)} lane(s) never emitted in the top, e.g. {lost[0]}")
+        insts = insts_pre + insts
         return (f"// GENERATED by tools/die_plan/bind.py: bound die top of {self.plan['die']['name']} (as-built "
                 f"{self.ab['top']} re-partitioned by the plan).  Do not edit.\n`timescale 1ns/1ps\n`default_nettype none\n"
                 # non-ANSI header: the strict port-bind (tools/die_port_bind.py) reads die-top ports from body declarations
@@ -7817,6 +7899,11 @@ def cmd_bind(a):
         import kit_topology
         kit_topology.write_bind_receipt(raw,out,getattr(a, "asbuilt",None),input_topology,
                                         refused={t: v[:5] for t, v in sorted(_refused.items())})
+    if getattr(B, "die_report", None) or (getattr(B, "die_expected", None) or {}).get("expected"):
+        _fresh_write_text(out / "bind_die_pads.json", json.dumps(dict(
+            schema="die_pads_v1", max_hop_um=DP.MAX_HOP_UM, lanes=getattr(B, "die_report", []), expected_stages=B.die_expected,
+            stations=sum(len(p["stations"]) for r in getattr(B, "die_report", []) for p in r["plans"].values()),
+            stages=sum(s["D"] * len(r["bits"][a]) for r in getattr(B, "die_report", []) for a, p in r["plans"].items() for s in p["stations"])), indent=1))
     _fresh_write_text(out / "bind_latency.json", json.dumps(dict(schema=SCHEMA, die=raw["die"]["name"],
                                                            note="per crossing bus: as-built stages (relays / landings "
                                                                 "removed) vs bound stages (2 boundary flops)",
