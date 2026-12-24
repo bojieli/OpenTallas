@@ -4197,3 +4197,11 @@
   | epyc13 | 11 GB | 4 (222 GB, oldest 0.1 h) | 386 GB free | new folders ok |
   | epyc14 | 66 GB | 9 (531 GB, oldest 0.2 h) | 442 GB free | new folders ok |
   | intel3 | 119 GB | 1 (38 GB, oldest 0.1 h) | 121 GB free | new job folders REFUSED (DRAINING) |
+- 2026-12-24 08:47 PST FLEET-FIX -> COORD NEW FAILED KIT(S) 16:47Z (read-only watch; owner lane in column; no restart by me):
+  - 16:31Z epyc7 runitem runitem-svc_hi_dsdv_svc_rs__t6_rs-89a923fb  lane=M11-SVC-HI | (no error line in journal)
+  - 16:31Z epyc7 runitem runitem-svc_hi_dsdv_svc_rs__t6-d36846ab  lane=M11-SVC-HI | (no error line in journal)
+  - 16:30Z epyc9 containers 2 containers exit=137 (names in ot-deaths.log) lane=? | last: hgeo_h30_route exit=137 
+  - 16:35Z epyc10 marker FAIL_route /e7/m11kit/trial_pvt2_dieshift_gen3/gen/svc_hi_dsdv_svc_pvso_entry__t2 lane=M11-SVC-HI | FAIL_route make exit 2: 3_3_place_gp.log: Error: global_place.tcl, 5 OT_CLAND no legal nonoverlapping row/site
+  - 16:45Z epyc10 KW_FAIL runitem.log QC-SLW-PROOF/f43rb4run2 lane=? | KW_FAIL abs_inputs: KIT_INPUT_MISSING: pre-gen check on host epyc10: 3 absolute input(s) do not resolve before
+  - 16:40Z epyc13 containers 3 containers exit=137 (names in ot-deaths.log) lane=? | last: dpkit-svc_lo_dsdv_svc_rs_w__t1-1018991 exit=137 oth-ubuntu-1018505-1798129761
+  - 16:33Z intel2 containers 2 containers exit=137 (names in ot-deaths.log) lane=? | last: dpkit-svc_lo_dsdv_svc_rs__t5-638770 exit=137 oth-ubuntu-637182-1798117379
