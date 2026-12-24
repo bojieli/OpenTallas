@@ -3408,3 +3408,10 @@
   intel3 ? GB free, change n/a GB, top writer: no process >1 MB/min (container/overlay writes not per pid)
 - 2026-12-24 00:47 PST FLEET-FIX ALARM workstation / free 10 GB at/below the 30 GB line.
 - 2026-12-24 00:48 PST URGENT workstation / (md0p1) below 8 GB free: 5 GB at 08:48Z
+- 2026-12-24 00:50 PST FLEET-FIX -> COORD NEW FAILED KIT(S) 08:50Z (read-only watch; owner lane in column; no restart by me):
+  - 08:46Z epyc10 containers 4 containers exit=137 (names in ot-deaths.log) lane=? | last: dpkit-slw_su_c__cl19bb38ef-666521 exit=137 oth-ubuntu-453355-1798100940
+  - 08:30Z epyc13 marker FAIL_route SIGN-S81-1222/pool/ot_s81sl_leaf__t38/kit/m9_before_pinfix lane=S81-* | FAIL_route make exit 21: 5_1_grt.log: Error: global_route.tcl, 199 OT_GRT_OVERFLOW_ABORT global route overflow
+  - 08:29Z epyc13 marker NEXT_ITERATION.json SIGN-S81-1222/pool/ot_s81sl_leaf__t38/kit lane=S81-* | }
+  - 08:39Z epyc13 marker NEXT_ITERATION.json M11-SVC-HI/dpl/nr34_t6rsa lane=M11-SVC-HI | }
+  - 08:32Z epyc13 KW_FAIL CHAIN.log CLOSURE-SVC-LO/lane1222/arm_M-IB1 lane=CLOSURE-SVC-LO | 2026-12-24T08:32:02Z run-item rc=1: KW_FAIL preflight: KIT_PREFLIGHT FAIL (route-chain preflight at gen, PREFL
+  - 08:32Z epyc13 KW_FAIL runitem.log CLOSURE-SVC-LO/lane1222/arm_M-IB1 lane=CLOSURE-SVC-LO | KW_FAIL preflight: KIT_PREFLIGHT FAIL (route-chain preflight at gen, PREFLIGHT-EARLY-1122) ot-run: NOT RUN: ev
