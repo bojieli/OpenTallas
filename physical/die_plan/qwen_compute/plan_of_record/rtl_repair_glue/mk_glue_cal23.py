@@ -21,6 +21,10 @@ mod=sub(mod,'ot_qwen_syscal32_and u_advance(.a(fire),.b(step),.y(adv[i]));',
 mod=sub(mod,"else if(!halt_k[4]&&%s&&cnt!=1) cnt<=cnt-1'b1;"%FIRE_SRC,"else if(!halt_k[4]&&running_rep[0]&&cnt!=1) cnt<=cnt-1'b1;")
 mod=sub(mod,"else if(!halt_k[3]&&fire&&rep!=0)","else if(!halt_k[3]&&(running_rep[1]&&cnt1_r[1])&&rep!=0)")
 tail='''
+  // QC-PIPE-RTL 12-24: rr2 replaces the fire/cnt source itself; it is proved at RUNDUP=0 only, RUNDUP!=0 does not elaborate (undefined module).
+  generate if(RUNDUP!=0) begin: g_rr2_needs_rundup0
+    ot_qwen_rr2_requires_RUNDUP_0 u_guard();
+  end endgenerate
   // QC-PIPE-RTL 12-24: five replicas of `running` (same D, same reset, same edge: running_rep[i]==running every cycle; induction from reset).
   genvar gr;
   generate for(gr=0;gr<5;gr=gr+1) begin: g_cnt1
