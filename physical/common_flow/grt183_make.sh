@@ -555,10 +555,31 @@ ff_check() {   # sets gstop, prints the class line
   [ -n "${ff_hold_logged:-}" ] || { echo "OT_HOLD_STRUCTURAL_LOGGED: not a stop (no cap, WF-1 11-14); the stage continues"; ff_hold_logged=1; }
   return 1
 }
+# DPL-DIAMOND-LIMIT 12-24 (COORD, CLOSURE-SVC-LO / M11-SVC-HI: the diamond legalizer ran 1-4 h on row-less channels and still failed check_placement): a kit
+# whose DETAIL_PLACEMENT_ARGS select -use_diamond_legalizer gets a wall-time limit for the whole place-stage detailed placement (3_5_place_dp.tmp.log present).
+# Past OT_DPL_DIAMOND_LIMIT_S (default 3600; 0 = off, env or 'export OT_DPL_DIAMOND_LIMIT_S = N' in config.mk) the stage is stopped (process group of THIS run)
+# and run ONCE more with DETAIL_PLACEMENT_ARGS = the kit's args without -use_diamond_legalizer (-max_displacement kept), i.e. the default legalizer; whatever
+# placement-blockage hooks the kit chains (rowless_block) stay in force.  Marker run/dpl_diamond_timeout.json; no gate, margin or check changes.
+DPL_LIM=${OT_DPL_DIAMOND_LIMIT_S:-$(cfg_num OT_DPL_DIAMOND_LIMIT_S 3600)}
+dpl_kit_args() { sed -n 's/^[[:space:]]*\(override[[:space:]]\+\)\?export[[:space:]]\+DETAIL_PLACEMENT_ARGS[[:space:]]*[:?]\?=[[:space:]]*\(.*\)$/\2/p' "$W/config.mk" 2>/dev/null | tail -1; }
+dpl_fallback_args() { local a; a=$(dpl_kit_args); a=${a//-use_diamond_legalizer/}; printf '%s' "$a" | sed 's/[[:space:]]\+/ /g;s/^ //;s/ $//'; }
+dstop=""; dpl_t0=""
+dpl_check() {   # $1 = stage pid: past the limit inside the diamond 3_5 -> stop the stage, set dstop
+  local pid=$1 Dl now
+  [ "$DPL_LIM" -gt 0 ] && [ -z "${OT_DPL_FALLBACK_RUN:-}" ] || return 1
+  Dl=$(ls "$W"/run/logs/asap7/*/base/3_5_place_dp.tmp.log 2>/dev/null | head -1)
+  [ -n "$Dl" ] && [ "$(stat -c %Y "$Dl")" -ge "$T0" ] || { dpl_t0=""; return 1; }
+  case " $(dpl_kit_args) " in *" -use_diamond_legalizer "*) ;; *) return 1;; esac
+  now=$(date +%s); [ -n "$dpl_t0" ] || dpl_t0=$now
+  [ $((now - dpl_t0)) -ge "$DPL_LIM" ] || return 1
+  echo "OT_DPL_DIAMOND_LIMIT 3_5 detailed_placement with -use_diamond_legalizer over $((now - dpl_t0)) s (limit $DPL_LIM s): stopping the stage (process group $pid), re-run once with the default legalizer $(date -u '+%F %T')"
+  dstop=1; kill -TERM -- -$pid 2>/dev/null || kill -TERM $pid; sleep "${OT_GRT_STALL_KILL_WAIT:-20}"; kill -KILL -- -$pid 2>/dev/null
+  return 0
+}
 watch_run() {
   stall=0; gstop=""; tpost=""
   rm -f "$W/run/failfast_state.json" 2>/dev/null
-  if stall_off && [ "$POST_MAX" -le 0 ] && [ ! -f "$FF" ] && [ "$RSTALL" -le 0 ] && [ "$RLOG" -le 0 ]; then "$@"; return $?; fi
+  if stall_off && [ "$POST_MAX" -le 0 ] && [ ! -f "$FF" ] && [ "$RSTALL" -le 0 ] && [ "$RLOG" -le 0 ] && { [ "$DPL_LIM" -le 0 ] || [ -n "${OT_DPL_FALLBACK_RUN:-}" ]; }; then "$@"; return $?; fi
   if command -v setsid >/dev/null; then setsid "$@" & else "$@" & fi
   local pid=$! Rw Tl age last
   trap 'kill -TERM -- -$pid 2>/dev/null' TERM INT
@@ -566,6 +587,7 @@ watch_run() {
     local i=0; while [ $i -lt "${OT_GRT_STALL_POLL:-60}" ] && kill -0 $pid 2>/dev/null; do sleep 1; i=$((i + 1)); done   # no added latency
     kill -0 $pid 2>/dev/null || break
     Rw=$(ls -d "$W"/run/results/asap7/*/base 2>/dev/null | head -1); Tl=$(ls "$W"/run/logs/asap7/*/base/5_1_grt.tmp.log 2>/dev/null | head -1)
+    if dpl_check $pid; then break; fi
     if ff_check; then kill -TERM -- -$pid 2>/dev/null || kill -TERM $pid; sleep "${OT_GRT_STALL_KILL_WAIT:-20}"; kill -KILL -- -$pid 2>/dev/null; break; fi
     if [ -n "$Tl" ] && gstop_check "$Tl" $pid; then break; fi
     if [ -n "$Tl" ] && repair_check "$Tl" $pid; then break; fi
@@ -632,6 +654,13 @@ print("OT_GRT_RECEIPT " + note)
 OT_GRT_RECEIPT_PY
 ;; esac
 watch_run "$@"; rc=$?
+if [ -n "$dstop" ]; then
+  DFB=$(dpl_fallback_args)
+  printf '{"limit_s": %s, "fallback_args": "%s", "utc": "%s"}\n' "$DPL_LIM" "$DFB" "$(date -u +%FT%TZ)" > "$W/run/dpl_diamond_timeout.json" 2>/dev/null
+  echo "OT_DPL_DIAMOND_FALLBACK re-run with DETAIL_PLACEMENT_ARGS='$DFB' $(date -u '+%F %T')"
+  OT_DPL_FALLBACK_RUN=1 watch_run "$@" "DETAIL_PLACEMENT_ARGS=$DFB"; rc=$?
+  echo "OT_DPL_DIAMOND_FALLBACK rc $rc $(date -u '+%F %T')"
+fi
 if [ -n "$gstop" ]; then stall_clean; pre_clean; echo "OT_GRT_STOP $gstop: stage rc $rc -> 21 (no re-run)"; exit 21; fi
 [ "$rc" != 0 ] || { stall_clean; pre_clean; if [ -f "$W/ot_m12_hold.py" ]; then LT=60; for lf in "$W"/run/results/asap7/*/base/6_final.odb; do [ -f "$lf" ] || continue; LS=$(stat -c %s "$lf" 2>/dev/null) && [ "$LS" -ge 0 ] 2>/dev/null && LT=$((60 + LS / 20000000)); done; [ "$LT" -le 1800 ] || LT=1800; ERRF=$(mktemp "$W/grt_layer_check.err.XXXXXX" 2>/dev/null) || ERRF=/dev/null; timeout "$LT" python3 -I "$W/ot_m12_hold.py" grt-layer "$W" 2>"$ERRF"; lrc=$?; [ "$lrc" = 0 ] || echo "OT_GRT_LAYER_CHECK NOT-RUN: the check ended with rc $lrc$([ "$lrc" = 124 ] && echo " (timeout after ${LT}s: 60 s plus 6_final.odb size at 20 MB/s, capped at 1800 s)") (stderr in $ERRF): the router layer was not compared, no record is written"; else echo "OT_GRT_LAYER_CHECK NOT-RUN: ot_m12_hold.py is not in this kit (generated before the check shipped): the router layer was not compared"; fi; exit 0; }   # GRT-FLOW-FIX 12-17: GRT-0021 vs the effective layer, a flag
 # OT_GRT_CLR_GUARD resume (PR-REVIEW 12-23): the leaf-repeat step died with GRT-0228 / EST-0104 / EST-0165 (marker written by clr_guard.tcl) after the global route had
