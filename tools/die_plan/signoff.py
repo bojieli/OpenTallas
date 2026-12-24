@@ -3826,10 +3826,24 @@ def run_sdc_lint(disc, ports, margin_policy=None):
         ctx["ft_ports"] = json.loads(Path(disc["ft_ports"]).read_text())
         ctx["ft_interface"] = disc.get("ft_interface_model")
         ctx["ft_require_characterised"] = True
+    # TOOLFIX 12-24 (COORD, rt 1841a0b61abd, cl89 records): a stale sdc_lint.py (no hold_out_min_applied_ps) met a newer kit context and lint() raised TypeError: the record said
+    # FAIL although the SDC was never evaluated.  A lint that did not run is NOT RUN with the tool error; only a parser limit of the lint itself (SdcLintError) stays a FAIL.
+    import inspect
+    try:
+        prm = inspect.signature(sdc_lint.lint).parameters
+        stale = [] if any(p.kind is inspect.Parameter.VAR_KEYWORD for p in prm.values()) else sorted(k for k in ctx if k not in prm)
+    except (TypeError, ValueError):
+        stale = []
+    if stale:
+        return dict(verdict="NOT RUN", mode=mode, reason=f"TOOL ERROR: {getattr(sdc_lint, '__file__', 'sdc_lint')} lint() has no argument {', '.join(stale)} (a stale sdc_lint.py against a newer kit context); the SDC was not evaluated",
+                    errors=[], n_errors=0, tool_error=True, sdc=disc["sdc"], sdc_source=disc["sdc_source"])
     try:
         err = sdc_lint.lint(text, **ctx)
-    except Exception as e:                    # parser limits are a FAIL with the reason, never a pass
+    except getattr(sdc_lint, "SdcLintError", ()) as e:       # a parser limit of the lint is a FAIL with the reason, never a pass
         err = [f"sdc_lint could not evaluate the SDC: {e}"]
+    except Exception as e:                    # any other exception: the lint did not run
+        return dict(verdict="NOT RUN", mode=mode, reason=f"TOOL ERROR: sdc_lint.lint raised {type(e).__name__}: {str(e)[:200]}; the SDC was not evaluated",
+                    errors=[], n_errors=0, tool_error=True, sdc=disc["sdc"], sdc_source=disc["sdc_source"])
     res = dict(verdict="PASS" if not err else "FAIL", mode=mode, errors=err[:40], n_errors=len(err),
                sdc=disc["sdc"], sdc_source=disc["sdc_source"])
     if disc.get("sdc_lint_ctx"):
