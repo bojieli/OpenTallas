@@ -109,7 +109,7 @@ def pin_gap_refuse(raw, snapT):
     for tn, old_t in snapT.items():
         go, gn = _gaps(old_t), _gaps(raw["partition_types"][tn])
         for k, v in gn.items():
-            if v < WIDE_GAP_NM and v < go.get(k, 1e9) - 1e-3:
+            if v < WIDE_GAP_NM - 1e-6 and v < go.get(k, 1e9) - 1e-3:   # 1e-6 nm: float noise of um coordinates must not turn an exact 72 nm gap into a refusal
                 return f"{tn}.{k[0]}/{k[1]} window gap {v:.1f} nm < {WIDE_GAP_NM} nm (PIN-GAP wide rule)"
     return None
 
