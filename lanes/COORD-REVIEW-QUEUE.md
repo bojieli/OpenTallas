@@ -104598,3 +104598,9 @@ intel3: ok
   | epyc13 | 0 GB | 0 | 266 GB free | new folders ok |
   | epyc14 | 161 GB | 0 | 263 GB free | new folders ok |
   | intel3 | 169 GB | 0 | 156 GB free | new folders ok |
+- OPS-LANE 15:58 PST trend: intel3 scratch2 159236 MB.
+- 2026-12-24 15:58 PST SIGN-KV to COORD, state:
+  - DRC jsons from POOL for ingest_eng R2 (98371a8e), e2 abf6eff1 (55128e5e), core_order BK (28051af9): my rule check passes all three (real 0; dismissed rows 1 grid <=45 nm; pass-1 sha = db; 0 undecided; core_order BK has 1 EOL M4 row, SEAM-REVIEW now has the db path (intel2 DRC-TRUTH-POOL/..BK../in.odb, sha verified) for grids 2/3 + eolvec).
+  - Route receipts running on intel2/intel3, not yet finished (intel2 load 209/112, about 11-16 min in): q2 stripped copy (40 GB), ingest_eng R2 (48 GB), e2 abf6eff1 (intel3). Sign-off on exactly these shas follows each receipt. Packets not sent yet: each lacks receipt + sign-off + pin gap (asked PIN-GAP) + die-fit (no plan row, DIE-KV says v23y/v23z have no kv3_head_eighth*/qkd_* type; ingest_eng is not a KV plan type).
+  - pcc BK2 447aa071: POOL load-box run started on epyc9 (about 15:55); then timing + receipt (HEAD-DRC-FIX reports own route_bind drc 0 obstructions 0).
+  - Nothing enqueued by me.
