@@ -454,11 +454,80 @@ def _edge_verdict_why(lanes, sha, seam_sha, total):
         d = json.loads(raw)
         marks, ver = d["markers"], d["verdicts"]
         ok = (isinstance(marks, list) and marks and marks[0] == total and isinstance(ver, dict) and ver
-              and all(k.endswith(": ARTEFACT") for k in ver) and sum(ver.values()) == sum(marks)
+              and all(k.endswith(": ARTEFACT") for k in ver)
               and d["anomaly"] == 0 and d["pass1_real"] == 0 and d["pass1_undecided"] == 0 and not d.get("pass1_real_or_undecided"))
     except (ValueError, KeyError, TypeError, AttributeError):
         return "the SEAM verdict copy is not a readable verdict"
-    return "" if ok else "the SEAM verdict copy does not show every marker of every pass ARTEFACT (first pass %s of total %d)" % (marks[0] if marks else "-", total)
+    if not ok:
+        return "the SEAM verdict copy does not show every marker of every pass ARTEFACT (first pass %s of total %d)" % (marks[0] if marks else "-", total)
+    return _edge_markers_why(lanes, sha, marks, ver)
+
+
+_RPT_BLOCK = re.compile(r"violation type:[ \t]*(.*)\n(?:[^\n]*\n)*?[ \t]*bbox = \(([-\d.]+), ([-\d.]+)\) - \(([-\d.]+), ([-\d.]+)\) on Layer (\S+)")
+
+
+def _rpt_keys(text):
+    """[(rule, layer, x0, y0, x1, y1 in nm)] of every violation block of a DRC report; None when a block has no bbox line"""
+    heads = text.count("violation type:")
+    out = [(m.group(1).strip(), m.group(6), *(round(float(m.group(i)) * 1000) for i in (2, 3, 4, 5))) for m in _RPT_BLOCK.finditer(text)]
+    return out if len(out) == heads else None
+
+
+def _edge_markers_why(lanes, sha, marks, ver):
+    """COORD 12-23 (hd_spn: 3395 per-pass sum vs 3394 distinct): the verdict rows are compared with the markers THEMSELVES, as SET EQUALITY: the distinct
+    (rule, layer, box in nm) keys over every per-pass report of lanes/evidence/EDGE-WAIVER/<sha>/ (p<i>.rpt + p<i>.done.txt, i = 1..passes of the verdict json)
+    must be exactly the keys of verdict.tsv there: no missing, no extra, no duplicate row, one verdict per key (all ARTEFACT), first_pass and the per-pass presence
+    string as the reports say, per-pass distinct counts as the verdict json's markers, the verdict json's 'first seen in pass k' counts as the rows'.  A marker seen in
+    several passes counts once.  A missing report, a report whose done.txt block count is not its blocks, or any difference refuses.  -> why not, '' when it holds"""
+    d = lanes / "evidence" / "EDGE-WAIVER" / sha
+    if not d.is_dir():
+        return "no per-pass marker evidence folder evidence/EDGE-WAIVER/%s/" % sha[:12]
+    passes = []
+    for i, want in enumerate(marks, 1):
+        try:
+            text, done = (d / ("p%d.rpt" % i)).read_text(), (d / ("p%d.done.txt" % i)).read_text()
+        except OSError:
+            return "pass %d report or its done.txt is missing in evidence/EDGE-WAIVER/%s/" % (i, sha[:12])
+        keys = _rpt_keys(text)
+        m = re.search(r"\bmarkers=(\d+)", done)
+        if keys is None:
+            return "pass %d report has a violation block without a bbox line" % i
+        if not m or int(m.group(1)) != len(keys):
+            return "pass %d: done.txt markers=%s is not the report's %d blocks" % (i, m.group(1) if m else "-", len(keys))
+        if len(set(keys)) != want:
+            return "pass %d: the report has %d distinct markers, the verdict says %d" % (i, len(set(keys)), want)
+        passes.append(set(keys))
+    try:
+        lines = [l for l in (d / "verdict.tsv").read_text().split("\n") if l.strip()]
+    except OSError:
+        return "verdict.tsv is missing in evidence/EDGE-WAIVER/%s/" % sha[:12]
+    hdr = lines[0].split("\t")
+    rows, seen, first_count = {}, {}, {}
+    for ln in lines[1:]:
+        r = dict(zip(hdr, ln.split("\t")))
+        try:
+            key = (r["rule"], r["layer"], *(int(v) for v in r["box_nm"].split(",")))
+            fp, rep = int(r["first_pass"]), r["reported_per_pass"]
+        except (KeyError, ValueError):
+            return "verdict.tsv has an unreadable row: %s" % ln[:80]
+        if key in seen:
+            return "verdict.tsv has marker %s twice%s" % (key, " with different verdicts" if seen[key] != r.get("verdict") else "")
+        seen[key] = r.get("verdict")
+        if r.get("verdict") != "ARTEFACT":
+            return "verdict.tsv: marker %s is %s, not ARTEFACT" % (key, r.get("verdict"))
+        rows[key] = (fp, rep)
+    union = set().union(*passes)
+    if union != set(rows):
+        return "verdict.tsv rows are not the distinct markers of the pass reports: %d missing, %d extra" % (len(union - set(rows)), len(set(rows) - union))
+    for key, (fp, rep) in rows.items():
+        present = "".join("Y" if key in ps else "-" for ps in passes)
+        if rep != present or fp != present.index("Y") + 1:
+            return "verdict.tsv: marker %s says first pass %s / presence %s, the reports say %s" % (key, fp, rep, present)
+        first_count[fp] = first_count.get(fp, 0) + 1
+    want = {"first seen in pass %d: ARTEFACT" % k: n for k, n in first_count.items()}
+    if ver != want:
+        return "the verdict json's counts %s are not the rows' first-seen counts %s" % (ver, want)
+    return ""
 
 
 def edge_waiver_line(rows):

@@ -870,14 +870,54 @@ def test_the_derived_mark_is_m12_and_above_only_whatever_the_exception_rows_say(
 import hashlib
 
 
+def _passes(total):
+    """three passes of marker keys: p1 = 0..T-1, p2 = 0..2T-1 (T seen again), p3 = 2T..3T-1 and key 0 (seen in 1, 2 and 3)"""
+    return [list(range(total)), list(range(2 * total)), [0] + list(range(2 * total, 3 * total))]
+
+
+def _key(i):
+    return ("Corner Spacing", "M3", 1000 * i, 2000 * i, 1000 * i + 18, 2000 * i + 2)
+
+
 def _verdict(total=1196, **kw):
-    d = {"grids": [[0, 1, 0, 1]] * 3, "markers": [total, 3 * total, 2 * total], "verdicts": {"first seen in pass 1: ARTEFACT": total, "first seen in pass 2: ARTEFACT": 2 * total,
-         "first seen in pass 3: ARTEFACT": 3 * total}, "anomaly": 0, "pass1_real": 0, "pass1_undecided": 0, "pass1_real_or_undecided": []}
+    ps = _passes(total)
+    first = {}
+    for k, p in enumerate(ps, 1):
+        for i in p:
+            first.setdefault(i, k)
+    d = {"grids": [[0, 1, 0, 1]] * 3, "markers": [len(set(p)) for p in ps], "verdicts": {"first seen in pass %d: ARTEFACT" % k: sum(1 for v in first.values() if v == k) for k in (1, 2, 3)},
+         "anomaly": 0, "pass1_real": 0, "pass1_undecided": 0, "pass1_real_or_undecided": []}
     d.update(kw)
     return d
 
 
-def _edge_fixture(tmp_path, sweep_real=16, total=1196, waiver=None, sweep_rows=None, verdict=None, copy=True, copy_sha=None):
+def _write_evidence(folder, total, blocks_extra=None, drop=None, tsv_mut=None, done_mut=None):
+    """evidence/EDGE-WAIVER/<sha>/ : p<i>.rpt + p<i>.done.txt for the three passes and verdict.tsv (one row per distinct key); the optional arguments break one thing"""
+    folder.mkdir(parents=True, exist_ok=True)
+    ps = _passes(total)
+    for k, p in enumerate(ps, 1):
+        blocks = "".join("violation type: %s\n\tsrcs: net:a%d net:b\n\tbbox = (%.4f, %.4f) - (%.4f, %.4f) on Layer %s\n" % (
+            _key(i)[0], i, *(v / 1000 for v in _key(i)[2:]), _key(i)[1]) for i in p)
+        if blocks_extra and k == 2:
+            blocks += blocks_extra                                        # a second block of an existing key with other srcs: counted once by the keys
+        if not (drop and drop == ("rpt", k)):
+            (folder / ("p%d.rpt" % k)).write_text(blocks)
+        n = blocks.count("violation type:")
+        (folder / ("p%d.done.txt" % k)).write_text("rc=0 markers=%d sha=aaaa own=%d\n" % ((done_mut or {}).get(k, n), n))
+    rows, first = {}, {}
+    for k, p in enumerate(ps, 1):
+        for i in p:
+            first.setdefault(i, k)
+    hdr = "first_pass\tverdict\trule\tlayer\tbox_nm\tnm_to_lines_per_pass\treported_per_pass\tsources\n"
+    lines = []
+    for i in sorted(first):
+        pres = "".join("Y" if i in p else "-" for p in ps)
+        lines.append("%d\tARTEFACT\t%s\t%s\t%s\t0;0;0\t%s\tnet:a%d net:b\n" % (first[i], _key(i)[0], _key(i)[1], ",".join(map(str, _key(i)[2:])), pres, i))
+    lines = tsv_mut(lines) if tsv_mut else lines
+    (folder / "verdict.tsv").write_text(hdr + "".join(lines))
+
+
+def _edge_fixture(tmp_path, sweep_real=16, total=1196, waiver=None, sweep_rows=None, verdict=None, copy=True, copy_sha=None, evidence=True, **evk):
     sha = "a" * 64
     ev = tmp_path / "evidence" / "SIGNED-DRC-SWEEP2"; ev.mkdir(parents=True)
     (ev / "results.tsv").write_text("\n".join(sweep_rows if sweep_rows is not None else ["u\t%s\tOK\t%d\t%d\t2026-12-14\t1\t64\tfinal\t-" % (sha, sweep_real, total)]) + "\n")
@@ -885,6 +925,8 @@ def _edge_fixture(tmp_path, sweep_real=16, total=1196, waiver=None, sweep_rows=N
     if copy:
         (tmp_path / "evidence" / "EDGE-WAIVER").mkdir()
         (tmp_path / "evidence" / "EDGE-WAIVER" / (sha + ".json")).write_bytes(raw)
+        if evidence:
+            _write_evidence(tmp_path / "evidence" / "EDGE-WAIVER" / sha, total, **evk)
     row = dict(die="QC", unit="u", odb_sha256=sha, sweep_real=str(sweep_real), sweep_total=str(total), sweep_row="61cc00834b7b", seam_verdict="work/SEAM-REVIEW/x.json",
                seam_sha256=copy_sha or hashlib.sha256(raw).hexdigest(), artefact=str(total), real="0", undecided="0", anomaly="0", basis=M.EDGE_BASIS)
     row.update(waiver or {})
@@ -965,7 +1007,6 @@ def test_the_seam_verdict_copy_is_required_and_read(tmp_path):
                     ({"verdict": _verdict(pass1_real_or_undecided=["x"])}, "does not show"),
                     ({"verdict": _verdict(1195)}, "does not show"),                                    # first pass has 1195 markers, the sweep total is 1196
                     ({"verdict": _verdict(verdicts={"first seen in pass 1: ARTEFACT": 1196, "first seen in pass 2: REAL": 2392, "first seen in pass 3: ARTEFACT": 3588})}, "does not show"),
-                    ({"verdict": _verdict(verdicts={"first seen in pass 1: ARTEFACT": 5})}, "does not show"),    # counts do not add up to the markers
                     ({"verdict": ["not", "a", "dict"]}, "not a readable")):
         d = tmp_path / ("c%d" % abs(hash(str(kw))))
         d.mkdir()
@@ -1010,3 +1051,70 @@ def test_export_gate_stays_fail_without_a_valid_row(tmp_path):
     import export_gate as EG
     assert EG.gate(dict(drc_truth=[dict(odb_sha256=sha, real_candidates=16)]), sha, "qwen_compute", None) == "DRC-FAIL real 16"     # no table handed in
     assert EG.gate(dict(drc_truth=[dict(odb_sha256=sha, real_candidates=16)]), sha, "qwen_compute", None, waived={"b" * 64: 99}) == "DRC-FAIL real 16"   # another database's row
+
+
+# ---- COORD 12-23: the verdict rows are SET-EQUAL to the distinct markers of the per-pass reports (hd_spn: 3395 per-pass sum, 3394 distinct) ----------
+def _edge_refusal(tmp_path, name, **kw):
+    d = tmp_path / name
+    d.mkdir()
+    sha, r = _edge_fixture(d, **kw)
+    M.set_sweep(d, [r])
+    return M._EDGE_BAD[0][1] if M._EDGE_BAD else None, M._EDGE.get(sha)
+
+
+def test_a_marker_seen_in_several_passes_is_counted_once_and_passes(tmp_path):
+    why, dismissed = _edge_refusal(tmp_path, "ok")
+    assert why is None and dismissed == 16                      # key 0 is in all three passes, T keys of pass 2 are pass 1's again: per-pass sum > distinct rows
+
+
+def test_a_duplicate_block_with_other_srcs_is_one_marker(tmp_path):
+    extra = "violation type: Corner Spacing\n\tsrcs: net:other\n\tbbox = (0.0000, 0.0000) - (0.0180, 0.0020) on Layer M3\n"       # key 0 again
+    why, dismissed = _edge_refusal(tmp_path, "dup", blocks_extra=extra, done_mut=None)
+    assert why is None and dismissed == 16
+
+
+def test_one_distinct_marker_missing_from_the_verdict_fails(tmp_path):
+    why, _ = _edge_refusal(tmp_path, "m", tsv_mut=lambda lines: lines[:-1])
+    assert "1 missing, 0 extra" in why
+
+
+def test_an_invented_verdict_row_fails(tmp_path):
+    inv = "1\tARTEFACT\tCorner Spacing\tM3\t9,9,9,9\t0;0;0\tY--\tnet:x\n"
+    why, _ = _edge_refusal(tmp_path, "i", tsv_mut=lambda lines: lines + [inv])
+    assert "0 missing, 1 extra" in why
+
+
+def test_a_missing_pass_report_or_done_file_fails(tmp_path):
+    assert "pass 2 report" in _edge_refusal(tmp_path, "r", drop=("rpt", 2))[0]
+    assert "no per-pass marker evidence" in _edge_refusal(tmp_path, "n", evidence=False)[0]
+
+
+def test_a_pass_total_that_is_not_its_rows_fails(tmp_path):
+    assert "done.txt markers=5 is not the report's" in _edge_refusal(tmp_path, "t", done_mut={1: 5})[0]
+
+
+def test_a_marker_with_two_verdicts_or_twice_in_the_rows_stops(tmp_path):
+    why, _ = _edge_refusal(tmp_path, "v", tsv_mut=lambda lines: lines + [lines[0].replace("ARTEFACT", "REAL")])
+    assert "twice with different verdicts" in why
+    why, _ = _edge_refusal(tmp_path, "w", tsv_mut=lambda lines: lines + [lines[0]])
+    assert "twice" in why and "different" not in why
+
+
+def test_a_non_artefact_row_or_wrong_first_pass_or_presence_fails(tmp_path):
+    assert "not ARTEFACT" in _edge_refusal(tmp_path, "a", tsv_mut=lambda lines: [lines[0].replace("ARTEFACT", "UNDECIDED")] + lines[1:])[0]
+    assert "first pass" in _edge_refusal(tmp_path, "b", tsv_mut=lambda lines: [lines[0].replace("1\tARTEFACT", "2\tARTEFACT", 1)] + lines[1:])[0]
+    assert "presence" in _edge_refusal(tmp_path, "c", tsv_mut=lambda lines: [lines[0].replace("YYY", "Y--")] + lines[1:])[0]
+
+
+def test_the_verdict_json_counts_must_be_the_rows_counts(tmp_path):
+    v = _verdict()
+    v["verdicts"] = dict(v["verdicts"], **{"first seen in pass 3: ARTEFACT": v["verdicts"]["first seen in pass 3: ARTEFACT"] + 1})
+    assert "first-seen counts" in _edge_refusal(tmp_path, "j", verdict=v)[0]
+    v = _verdict()
+    v["markers"][1] += 1
+    assert "distinct markers" in _edge_refusal(tmp_path, "k", verdict=v)[0]
+
+
+def test_a_report_block_without_a_bbox_fails(tmp_path):
+    why, _ = _edge_refusal(tmp_path, "x", blocks_extra="violation type: Corner Spacing\n\tsrcs: net:q\n")
+    assert "without a bbox" in why
