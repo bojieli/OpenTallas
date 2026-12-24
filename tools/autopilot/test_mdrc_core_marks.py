@@ -142,3 +142,46 @@ def test_a_waived_parent_is_judged_with_basis_waived(tmp_path, monkeypatch):
     assert (x["basis"], x["cls"]) == ("WAIVED", "MISMATCH")
     monkeypatch.setattr(G, "waived_rows", lambda *a, **k: [])
     assert M.mdrc_core_findings(rows, tmp_path / "lanes") == []                 # no PASS and no waiver in force: nothing to compare
+
+
+def test_the_label_is_not_a_mark_class_and_the_published_numbers_do_not_move(tmp_path):
+    """PR-REVIEW #1093: adding mdrc_core to MARK_COLS must turn this red (is_marked changes the clean / proven numbers that count(rs) and the headline do not show)"""
+    assert "mdrc_core" not in M.MARK_COLS and "mdrc_core" in M.COLS
+    base, rs0, lanes0 = run(tmp_path / "ok", [row(PAR, exact(("a", CORE, CORE)))])
+    got, rs1, lanes1 = run(tmp_path / "bad", [row(PAR, exact(("a", "-", OLD)))])
+    assert "MISMATCH" in got["d"]["mdrc_core"] and base["d"]["mdrc_core"] == ""
+    assert M.is_marked(got["d"]) == M.is_marked(base["d"]) and not M.is_marked(got["d"])
+    assert M.mark_classes(got["d"]) == M.mark_classes(base["d"])
+    keep = lambda lanes: [ln for ln in (lanes / "PUBLISHED-COUNT.txt").read_text().splitlines() if "MDRC-CORE" not in ln]
+    assert keep(lanes1) == keep(lanes0) and keep(lanes1)            # every number of the published count, clean / proven lines included, is the same
+    clean = lambda rs: sorted(r["unit"] for r in rs if r.get("stage1") == "yes" and not M.is_marked(r))
+    assert clean(rs1) == clean(rs0)
+
+
+def test_a_core_whose_unit_is_not_counted_is_unknown_not_compared(tmp_path):
+    led(tmp_path, [row(PAR, exact(("a", "-", OLD)))])
+    rows, _ = T._publish(tmp_path, [T.item("mod_d", src=SRC, odb_sha256=PAR), T.item("a", src=SRC, routed=False, odb_sha256=CORE)])
+    d = T.by_unit(rows)["d"]["mdrc_core"]
+    assert "MDRC-CORE-UNKNOWN" in d and "MISMATCH" not in d and "no counted unit" in d
+
+
+def test_the_parser_never_guesses_short_or_late_tokens():
+    assert G.core_pairs(row(PAR, "exact=true;a=%s:%s" % (CORE[:-1], CORE))) == []                 # 63 hex
+    assert G.core_pairs(row(PAR, "exact=true;a=%s:%s" % (CORE.upper().replace("2", "A"), CORE))) == []   # upper case
+    assert G.core_pairs(row(PAR, "exact=true;reason=x;a=%s:%s" % (CORE, CORE))) == []             # after reason= the text is free
+    assert G.core_pairs(row(PAR, "exact=true;a=%s:%s;b=%s:-" % (CORE, CORE, OLD))) == [("a", CORE, CORE), ("b", OLD, "")]
+
+
+def test_the_text_orders_mismatch_before_unknown_before_view_only(tmp_path):
+    led(tmp_path, [row(PAR, exact(("zz", "-", OLD), ("a", "-", OLD)))])
+    rows = [dict(die="KV", unit="d", stage1="yes", odb_sha256=PAR), dict(die="KV", unit="a", stage1="yes", odb_sha256=CORE)]
+    text = M.mdrc_core_table(rows, tmp_path / "lanes")[("KV", "d")]
+    assert text.index("MDRC-CORE-MISMATCH") < text.index("MDRC-CORE-UNKNOWN")
+
+
+def test_only_a_counted_core_unit_is_the_reference(tmp_path):
+    led(tmp_path, [row(PAR, exact(("a", "-", OLD)))])
+    mk = lambda st: [dict(die="KV", unit="d", stage1="yes", odb_sha256=PAR), dict(die="KV", unit="a", stage1=st, odb_sha256=CORE)]
+    assert "MDRC-CORE-MISMATCH" in M.mdrc_core_table(mk("yes"), tmp_path / "lanes")[("KV", "d")]
+    t = M.mdrc_core_table(mk("no"), tmp_path / "lanes")[("KV", "d")]
+    assert "MDRC-CORE-UNKNOWN" in t and "MISMATCH" not in t                      # a core that is not counted is no reference at all
