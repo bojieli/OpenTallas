@@ -641,3 +641,33 @@ def _fresh_ft_bit_sites():
     sys.modules.pop("ft_bit_sites", None)
     yield
     sys.modules.pop("ft_bit_sites", None)
+
+
+def test_bit_sites_of_two_groups_are_legalised_together_and_overlaps_reported(tmp_path):
+    # stub mimics the real contract: it honours `fixed` only within the one call, so the groups must share one call
+    _stub_bit_mod(tmp_path,
+        "def legalize_slots(slots, origin, core_box, blocks=(), fixed=(), radius_um=16.2):\n"
+        "    taken = [tuple(xy) for s in slots for st in s['bit_sites_um'] for xy in st if not any(l < xy[0] < r and b < xy[1] < tp for l, b, r, tp in blocks)]\n"
+        "    out = []\n"
+        "    for s in slots:\n"
+        "        st2 = []\n"
+        "        for st in s['bit_sites_um']:\n"
+        "            row = []\n"
+        "            for xy in st:\n"
+        "                if any(l < xy[0] < r and b < xy[1] < tp for l, b, r, tp in blocks):\n"
+        "                    c = [100.0, xy[1]]\n"
+        "                    while tuple(c) in taken or any(abs(c[0]-t[0]) < 1.404 and abs(c[1]-t[1]) < 0.27 for t in taken): c[0] += 1.404\n"
+        "                    taken.append(tuple(c)); xy = c\n"
+        "                row.append(list(xy))\n"
+        "            st2.append(row)\n"
+        "        out.append(dict(s, bit_sites_um=st2))\n"
+        "    return out, [('m', [0, 0], [1, 1], 1.0)]\n")
+    t = _plan([_m("a", 0.0, 0.0, 100.0, 100.0)])["partition_types"]["T"]
+    t["ft_slots"] = [{"name": "A", "bit_sites_um": [[[50.0, 10.0]]]}, {"name": "B", "bit_sites_um": [[[100.0, 10.0]]]}]
+    assert S.bit_overlaps(t) == []
+    n, mx, err = S.legalize_bit_sites(t, tmp_path)
+    assert err is None and S.bit_overlaps(t) == [] and S.row_errors(t, t) == []
+    a, b = t["ft_slots"][0]["bit_sites_um"][0][0], t["ft_slots"][1]["bit_sites_um"][0][0]
+    assert a != b and abs(a[0] - b[0]) >= 1.404 - 1e-9
+    t["ft_slots"][0]["bit_sites_um"][0][0] = [b[0] + 0.5, b[1]]                      # forced overlap with B
+    assert any("bit sites overlap" in e for e in S.row_errors(t, t))

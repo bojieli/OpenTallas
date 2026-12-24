@@ -665,24 +665,39 @@ def legalize_bit_sites(t, here, radius_um=60.0):
     sys.path.insert(0, str(here))
     import ft_bit_sites as F
     W, H = t["outline_um"]
-    n, mx = 0, 0.0
-    for kind, k, g in groups:
-        if not any(_on_macro(p, rs, 0.0) for st in g["bit_sites_um"] for p in st):
-            continue
-        try:
-            out, moves = F.legalize_slots([g], (0.0, 0.0), (0.0, 0.0, W, H), blocks=rs, radius_um=radius_um)
-        except Exception as ex:                       # no free site within the radius
-            return n, mx, "%s[%d]: %s" % (kind, k, str(ex)[:300])
-        new = out[0]["bit_sites_um"]
+    try:                                             # ONE call: a moved bit must not land on a bit of another group
+        out, moves = F.legalize_slots([g for _, _, g in groups], (0.0, 0.0), (0.0, 0.0, W, H), blocks=rs, radius_um=radius_um)
+    except Exception as ex:                          # no free site within the radius
+        return 0, 0.0, str(ex)[:300]
+    for (kind, k, _), o in zip(groups, out):
+        new = o["bit_sites_um"]
         if kind == "ft":
-            t["ft_slots"][k] = out[0]
+            t["ft_slots"][k] = o
         elif kind == "is":
             t["internal_stations"][k]["bit_sites_um"] = new
         else:
             t["internal_stations"][k]["face_bit_sites_um"] = new[0]
-        n += len(moves)
-        mx = max([mx] + [m[3] for m in moves])
-    return n, mx, None
+    return len(moves), max([m[3] for m in moves] or [0.0]), None
+
+
+def bit_overlaps(t):
+    """pairs of explicit bit sites (any group) whose footprints overlap: [(label a, label b)]."""
+    cell_default = (1.404, 0.27)
+    pts = []
+    for kind, k, g in _bit_groups(t):
+        w, h = g.get("bit_site_cell_um") or cell_default
+        for j, st in enumerate(g["bit_sites_um"]):
+            for b, (x, y) in enumerate(st):
+                pts.append((float(x), float(y), float(w), float(h), "%s[%d].%d.%d" % (kind, k, j, b)))
+    pts.sort()
+    out = []
+    for i, (x, y, w, h, la) in enumerate(pts):
+        for x2, y2, w2, h2, lb in pts[i + 1:]:
+            if x2 >= x + w - 1e-9:
+                break
+            if y < y2 + h2 - 1e-9 and y2 < y + h - 1e-9:
+                out.append((la, lb))
+    return out
 
 
 def row_errors(t, orig, limit=FT_HOP_LIMIT):
@@ -726,6 +741,7 @@ def row_errors(t, orig, limit=FT_HOP_LIMIT):
     for kind, k, g in _bit_groups(t):
         if any(_on_macro(p, rs, 0.0) for st in g["bit_sites_um"] for p in st):
             errs.append("bit site on a macro in %s[%d]" % (kind, k))
+    errs += ["bit sites overlap %s %s" % ab for ab in bit_overlaps(t)[:20]]
     return errs
 
 
