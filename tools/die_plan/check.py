@@ -972,7 +972,7 @@ def lane_pin_hops(P, lid, regs, timed=None):
         t = P.parts[part]["type"] if part in P.parts else None
         row = T.end_table(dict(ports=[dict(id=port, src=P.ports[port]["src"], dst=P.ports[port]["dst"])],
                                partitions=[dict(name=part, type=t)]), [port], sdc, routed, stub_um=piece)
-        row = [r for r in row if r["side"] == side and r["part"] == part]
+        row = [r for r in row if r["side"] == side]      # end_table only returns rows of `part` (the one partition passed in)
         if not row or not row[0]["ok"]:
             return piece
         TIMED_PIN_ROUTED.append(dict(lane=lid, port=port, side=side, part=part, type=t, in_block_um=round(piece, 3),

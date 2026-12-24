@@ -233,3 +233,9 @@ def test_margin_of_exactly_100_ps_is_accepted():
     r = T.check(out, "ft3_o", "src", stub_um=0.0); assert r["margin"] == 100.0 and r["ok"]
     r = T.check(inn, "ft3_i", "dst", stub_um=0.0); assert r["margin"] == 100.0 and r["ok"]
     assert not T.check(out.replace("140.0000", "139.9000"), "ft3_o", "src", stub_um=0.0)["ok"]
+
+
+def test_a_piece_of_exactly_the_minimum_is_still_an_acceptance(tmp_path, monkeypatch):
+    setup(tmp_path, monkeypatch)
+    hops, _ = run(first=T.MIN_PIECE_UM, last=20.0)             # MIN_PIECE_UM is the first length that counts (strictly shorter = nothing to accept)
+    assert sorted((e["port"], e["in_block_um"]) for e in C.TIMED_PIN_ROUTED) == [("a", T.MIN_PIECE_UM), ("b", 20.0)]
