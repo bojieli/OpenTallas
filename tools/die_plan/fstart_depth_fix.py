@@ -265,6 +265,18 @@ def extra_relays_op(tn, t, new_rows):
                 **(dict(old=old_x) if old_x is not None else {}), value=list(old_x or []) + list(new_rows))
 
 
+def prune_orphan_standins(rows, raws):
+    """the extra_relays rows without a landing: a row whose reason starts with "stand-in" (the rows this tool and reanchor_grown add) that is neither
+    a landing's raw nor an ancestor of a kept row.  Declared rows of any other reason are never dropped.  Returns (kept rows, dropped names)."""
+    by = {r["name"]: r for r in rows}
+    keep = set()
+    for n in raws:
+        while n in by and n not in keep:
+            keep.add(n); n = by[n].get("parent")
+    kept = [r for r in rows if r["name"] in keep or not str(r.get("reason", "")).startswith("stand-in")]
+    return kept, [r["name"] for r in rows if r not in kept]
+
+
 def apply_ops(raw, ops):
     """apply type_ops() ops to plan dict raw, checking every old value; -> (applied, noop, conflicts)"""
     n = noop = 0
@@ -485,6 +497,8 @@ def main(argv=None):
                            help="NO-CANDIDATE rows: also accept the nearest relay of the needed depth up to reach + this many um (documented reach "
                                 "override, listed as relaxed_over_reach in the ops file; default 0 = off)")
             s.add_argument("--pin-same-depth", action="store_true")
+            s.add_argument("--prune-orphans", action="store_true",
+                           help="with --standins: drop reset.extra_relays rows (reason \"stand-in...\") that no landing raw or chain uses any more")
             s.add_argument("--waypoints", action="store_true",
                            help="with --standins: a stand-in chain may go around hard cores (L paths, then up to two waypoints at core corners; every hop "
                                 "<= --reach-um, no depth raised); off = output identical")
@@ -563,6 +577,18 @@ def main(argv=None):
             ops.append(op)
             raw_out["partition_types"][tn].setdefault("reset", {})["extra_relays"] = op["value"]
             standin_rows += nr
+        cur = raw_out["partition_types"][tn].get("reset", {}).get("extra_relays")
+        if cur and a.prune_orphans:
+            kept, gone = prune_orphan_standins(cur, [e["raw"] for e in (ck.get("landing_local_resets") or [])])
+            if gone:
+                if nr:
+                    ops[-1]["value"] = kept                      # the op that declared the new rows now declares only the kept ones
+                else:
+                    old_x = (t.get("reset") or {}).get("extra_relays")
+                    ops.append(dict(op="replace" if old_x is not None else "add", path=f"/partition_types/{tn}/reset/extra_relays", name="extra_relays",
+                                    **(dict(old=old_x) if old_x is not None else {}), value=kept))
+                raw_out["partition_types"][tn]["reset"]["extra_relays"] = kept
+                print(f"PRUNED {tn}: {len(gone)} stand-in row(s) no landing uses: {', '.join(gone)}")
         reps += rp
         unfixed += uf
         o = type_ops(tn, t.get("clock") or {}, ck)
