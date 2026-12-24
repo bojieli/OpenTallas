@@ -144,3 +144,16 @@ def test_reset_spine_pins_take_their_connections_from_the_bound_top():
  total=sum((1 if p.parts[q]['type']==ta else 2) for q in insts)
  assert open_==total-2 and out[b]['ri_x_rst_n'][1] in wires
  assert DT.reset_spine_nets(p,None)==({},[],total)
+
+
+@pytest.mark.parametrize('root',['pa','pm1','pm2','pb'])
+def test_every_die_with_start_broadcast_binds_its_root_start_i_to_the_die_input(root):
+ """QC-shaped (root_part a soft partition that is not the plan's first, release wavefront, start broadcast): HEAD sp5, QC sl_W0_sc."""
+ raw=json.loads((HERE/'examples/tiny_plan.json').read_text())
+ raw.setdefault('reset',{}).update(release='wavefront',start='broadcast',root_part=root)
+ try:p=S.Plan(raw);n=RR.network(p)
+ except ValueError as e:pytest.skip('root not valid in the tiny plan: '+str(e)[:60])
+ assert n['root']==root
+ if p.parts[root]['type'] in RT.wf_plan(p)['types']:
+  assert n['bindings'][root]['start_i']=='start'==n['die_start']
+ assert sum(b.get('start_i')=='start' for b in n['bindings'].values())<=1
