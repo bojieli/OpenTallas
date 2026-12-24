@@ -183,6 +183,7 @@ def main():
     ap.add_argument("--input-lockup", action="store_true", help="OT_TP8S_INLOCK: falling-edge staging of every input pin register (0 cycles)")
     ap.add_argument("--ring-wd-reg", action="store_true", help="OT_TP8S_RRWD: R ring write-data register (0 cycles)")
     ap.add_argument("--xr-pipe", action="store_true", help="OT_TP8S_XRPIPE: stage after the cross fold (+1 cycle, reduce only)")
+    ap.add_argument("--fs-pipe", action="store_true", help="OT_TP8S_FSPIPE (+FSREP): relay register before the fold-slice copies (+1 cycle, reduce only)")
     ap.add_argument("--pf-pipe", action="store_true", help="OT_TP8S_PFPIPE: register after the package fold (+1 cycle, reduce only; row PF-RETURN)")
     ap.add_argument("--xe-pre", action="store_true", help="OT_TP8S_XEPRE (needs --xr-pipe): per-slice (e & v) register before the OR (0 cycles)")
     ap.add_argument("--rd-pipe", action="store_true", help="OT_TP8S_RDPIPE (needs --sring-io-regs): tag-check operand registers (+1 cycle on f_md only) + per-slice gather select registers (0 cycles)")
@@ -213,6 +214,9 @@ def main():
     if a.pf_pipe:
         defines += ("OT_TP8S_PFPIPE",)
         PF_EXTRA = 1
+    if a.fs_pipe:
+        defines += ("OT_TP8S_FSPIPE",)
+        PF_EXTRA += 1
     if a.xr_pipe:
         defines += ("OT_TP8S_XRPIPE",)
         REDUCE_EXTRA = 1

@@ -670,7 +670,7 @@ def test_bit_sites_of_two_groups_are_legalised_together_and_overlaps_reported(tm
     a, b = t["ft_slots"][0]["bit_sites_um"][0][0], t["ft_slots"][1]["bit_sites_um"][0][0]
     assert a != b and abs(a[0] - b[0]) >= 1.404 - 1e-9
     t["ft_slots"][0]["bit_sites_um"][0][0] = [b[0] + 0.5, b[1]]                      # forced overlap with B
-    assert any("bit sites overlap" in e for e in S.row_errors(t, t))
+    assert any("bit sites overlap" in e for e in S.row_errors(t, []))
 
 
 def test_rebalance_relocates_empty_taps_instead_of_appending(monkeypatch):
@@ -1219,3 +1219,190 @@ def test_stale_parent_of_an_extra_relay_drops_the_stand_ins_instead_of_failing(m
     P["partition_types"]["T"]["reset"] = {"extra_relays": [{"name": "rst_rl_2040", "parent": "rst_rl_1973"}]}
     assert S.renumber_extra_relays(P, "T", tmp_path) == ({}, None, 1)
     assert P["partition_types"]["T"]["reset"]["extra_relays"] == []
+
+
+def test_row_errors_ignore_bit_overlaps_already_in_the_original_row():
+    def typ(dx):
+        t = _plan([_m("a", 10.0, 10.0, 50.0, 50.0)])["partition_types"]["T"]
+        t["ft_slots"] = [{"name": "ft0", "bit_sites_um": [[[200.0, 200.0], [200.0 + dx, 200.0]]]}]
+        return t
+    base, same, worse = typ(0.5), typ(0.5), typ(0.5)
+    worse["ft_slots"].append({"name": "ft1", "bit_sites_um": [[[300.0, 300.0], [300.5, 300.0]]]})
+    assert not any("bit sites overlap" in e for e in S.row_errors(same, base))
+    assert any("bit sites overlap" in e for e in S.row_errors(worse, base))
+    assert any("bit sites overlap" in e for e in S.row_errors(same, []))
+
+
+def test_renumber_added_taps_continues_the_grown_grid(monkeypatch, tmp_path):
+    import sys
+    import types
+    grid = [("clk_t%d" % i, 10.0 * i, 5.0) for i in range(5)]
+    sch = types.SimpleNamespace(Plan=lambda P: P, _grid_taps=lambda P, tn: grid)
+    monkeypatch.setitem(sys.modules, "schema", sch)
+    ck = {"tap_mode": "grid+explicit", "added_taps": [{"name": "clk_t3", "xy": [1.0, 2.0]}, {"name": "clk_t4", "xy": [3.0, 4.0]}]}
+    P = _plan([_m("a", 0.0, 0.0, 10.0, 10.0)], clock=ck)
+    n, err = S.renumber_added_taps(P, "T", tmp_path)
+    assert err is None and n == 2
+    at = P["partition_types"]["T"]["clock"]["added_taps"]
+    assert [p["name"] for p in at] == ["clk_t5", "clk_t6"] and at[0]["xy"] == [1.0, 2.0]          # run continues the grid; sites kept
+    assert S.renumber_added_taps(P, "T", tmp_path) == (0, None)                                      # idempotent
+    P["partition_types"]["T"]["clock"]["tap_mode"] = "explicit"
+    P["partition_types"]["T"]["clock"]["added_taps"][0]["name"] = "keep"
+    assert S.renumber_added_taps(P, "T", tmp_path) == (0, None) and P["partition_types"]["T"]["clock"]["added_taps"][0]["name"] == "keep"
+
+
+def test_keep_clear_pass_moves_a_macro_out_of_the_rect_only_to_a_free_place():
+    newr = [(100.0, 100.0, 200.0, 200.0), (300.0, 100.0, 400.0, 200.0), (10.0, 100.0, 92.0, 200.0)]   # left and right of the rect are taken
+    moves, errs = S.keep_clear_pass(newr, [(150.0, 90.0, 250.0, 210.0)], 1000.0, 1000.0, 10.0, 4.32)
+    assert errs == [] and [m[0] for m in moves] == [0]
+    r = newr[0]
+    assert r[2] <= 150.0 - 4.32 + 1e-6 or r[0] >= 250.0 + 4.32 - 1e-6 or r[3] <= 90.0 - 4.32 + 1e-6 or r[1] >= 210.0 + 4.32 - 1e-6
+    assert r[1] >= 210.0 + 4.32 - 1e-6                                                   # only the free side (up) is left
+    for o in newr[1:]:
+        assert not (r[0] < o[2] + 4.32 and r[2] > o[0] - 4.32 and r[1] < o[3] + 4.32 and r[3] > o[1] - 4.32)
+    assert abs(r[2] - r[0] - 100.0) < 1e-6 and abs(r[3] - r[1] - 100.0) < 1e-6          # size kept
+    full = [(10.0, 10.0, 90.0, 90.0)]                                                      # no room anywhere: error, nothing moved
+    moves, errs = S.keep_clear_pass(full, [(0.0, 0.0, 100.0, 100.0)], 100.0, 100.0, 10.0, 4.32)
+    assert errs and moves == [] and full == [(10.0, 10.0, 90.0, 90.0)]
+
+
+def _band_type(macro_x):
+    return {"outline_um": [400.0, 300.0], "contents": [{"inst": "m", "origin_um": [macro_x, 50.0], "outline_um": [60.0, 60.0]}],
+            "clock": {"landing_contract": {"bands": {"b0": {"rect_um": [100.0, 100.0, 200.0, 120.0], "width": 8}}}}}
+
+
+def test_band_gate_fails_a_macro_over_the_band_and_passes_a_clear_one():
+    import cland_band_gate as G
+    assert G.errors(_band_type(80.0))                     # macro 80..140 + row cut covers the band's left part
+    assert not G.errors(_band_type(300.0))
+    assert S.row_errors(_band_type(80.0), []) and not [e for e in S.row_errors(_band_type(300.0), []) if "landing band" in e]
+
+
+def test_main_keeps_macros_out_of_a_landing_band():
+    t = _band_type(300.0)
+    t["contents"][0]["origin_um"] = [150.0, 90.0]
+    rs = [S.rect(m) for m in S.macros_of(t)]
+    moves, errs = S.keep_clear_pass(rs, __import__("cland_band_gate").band_rects(t), 400.0, 300.0, 10.0, 4.32)
+    assert not errs and moves
+
+
+def test_band_buses_restricts_the_gate_and_the_keep_clear_list():
+    import cland_band_gate as G
+    t = _band_type(80.0)
+    t["clock"]["landing_contract"]["bands"]["b1"] = {"rect_um": [300.0, 200.0, 330.0, 210.0], "width": 8}
+    assert len(G.band_rects(t)) == 2 and len(G.band_rects(t, {"b1"})) == 1
+    assert G.errors(t) and not G.errors(t, None, {"b1"})
+
+
+def test_keep_clear_pass_treats_a_macro_inside_the_halo_gap_as_a_hit():
+    newr = [(100.0, 100.0, 200.0, 200.0)]
+    moves, errs = S.keep_clear_pass(newr, [(80.0, 100.0, 98.0, 200.0)], 1000.0, 1000.0, 10.0, 4.32)   # rect 2 um from the macro, gap 4.32
+    assert not errs and moves and newr[0][0] >= 98.0 + 4.32 - 1e-6
+
+
+def test_keep_clear_cascade_pushes_the_macros_in_the_way_and_keeps_their_order():
+    newr = [(100.0, 100.0, 200.0, 200.0), (205.0, 100.0, 300.0, 200.0), (305.0, 100.0, 400.0, 200.0), (10.0, 300.0, 50.0, 340.0)]
+    rect = (190.0, 90.0, 230.0, 210.0)                    # covers the right part of macro 0 and the left part of macro 1
+    moves, errs = S.keep_clear_pass(newr, [rect], 600.0, 300.0 + 100.0, 10.0, 4.32)
+    assert not errs
+    xs = [r for r in newr[:3]]
+    assert all(xs[k][2] + 4.32 - 1e-6 <= xs[k + 1][0] for k in range(2))                 # order kept, gaps kept
+    assert not (newr[0][0] < rect[2] + 4.32 and newr[0][2] > rect[0] - 4.32) and not (newr[1][0] < rect[2] + 4.32 and newr[1][2] > rect[0] - 4.32)
+    assert newr[3] == (10.0, 300.0, 50.0, 340.0)                                         # an unrelated macro stays
+
+
+def test_default_keeps_clear_only_failing_bands_and_names_the_shortage():
+    import cland_band_gate as G
+    t = _band_type(80.0)                                           # b0 fails (macro over it)
+    t["clock"]["landing_contract"]["bands"]["b1"] = {"rect_um": [300.0, 200.0, 330.0, 210.0], "width": 8}
+    rs, names = G.failing_rects(t, G.macro_boxes(t))
+    assert names == {(100.0, 100.0, 200.0, 120.0): "b0"} and len(rs) == 1       # the passing band b1 is not a keep-clear rect
+    # no room: error names the band and the shortage per side
+    nr = [(10.0, 10.0, 90.0, 90.0)]
+    fn = type("F", (), {"names": {(0.0, 0.0, 100.0, 100.0): "bandX"}, "__call__": lambda self, x: [[0.0, 0.0, 100.0, 100.0]]})()
+    moves, errs = S.keep_clear_pass(nr, fn, 100.0, 100.0, 10.0, 4.32)
+    assert errs and "bandX" in errs[0] and "short by" in errs[0] and "east" in errs[0]
+
+
+def test_verify_exempts_only_order_of_macros_the_band_pass_moved():
+    old = [(0.0, 0.0, 10.0, 10.0), (20.0, 0.0, 30.0, 10.0)]
+    new = [(40.0, 0.0, 50.0, 10.0), (20.0, 0.0, 30.0, 10.0)]          # macro 0 jumped over macro 1
+    assert any("order crossed" in e for e in S.verify(old, new, 100.0, 100.0))
+    assert not S.verify(old, new, 100.0, 100.0, free={0})
+    new2 = [(25.0, 0.0, 35.0, 10.0), (20.0, 0.0, 30.0, 10.0)]
+    assert any("overlap" in e for e in S.verify(old, new2, 100.0, 100.0, free={0}))      # overlap is never exempt
+
+
+def _clean_rep():
+    return {"info": {}, "relay_sites_no_legal_site": [], "reset_tree_error": None, "port_window_errors": [], "hot_channel_errors": [],
+            "ft_sites_on_macros": 0, "row_errors": []}
+
+
+def test_row_refused_for_every_error_class_including_keep_clear_errors():
+    assert not S.row_refused(_clean_rep(), [])
+    for k, v in (("keep_clear_errors", ["x"]), ("cut_errors", ["x"])):
+        rep = _clean_rep()
+        rep["info"][k] = v
+        assert S.row_refused(rep, [])
+    for k, v in (("relay_sites_no_legal_site", ["x"]), ("reset_tree_error", "e"), ("port_window_errors", ["x"]), ("hot_channel_errors", ["x"]),
+                 ("ft_sites_on_macros", 1), ("row_errors", ["x"]), ("taps_no_legal_site", ["x"]), ("reset_local_taps_no_legal_site", ["x"]),
+                 ("taps_rebalance_error", "e"), ("bit_sites_error", "e")):
+        rep = _clean_rep()
+        rep[k] = v
+        assert S.row_refused(rep, []), k
+    assert S.row_refused(_clean_rep(), ["failed station"])
+
+
+def test_no_spread_moves_nothing_unless_a_band_needs_it():
+    P = _plan(_packed())
+    t, ms, old, new, disp, info = S.spread(P, "T", no_spread=True)
+    assert new == old and all(abs(d[0]) < 1e-9 and abs(d[1]) < 1e-9 for d in disp)
+    P = _plan(_packed())
+    t, ms, old, new, disp, info = S.spread(P, "T")
+    assert any(abs(d[0]) > 1e-6 or abs(d[1]) > 1e-6 for d in disp)             # the normal run does spread
+
+
+def test_cascade_pushes_the_neighbours_in_the_way_but_never_the_ones_behind():
+    newr = [(300.0, 0.0, 400.0, 100.0), (405.0, 0.0, 505.0, 100.0), (510.0, 0.0, 610.0, 100.0)]
+    mv, short = S._cascade(newr, 1, 0, 1, (450.0, 0.0, 520.0, 100.0), 4.32, 1000.0, 1000.0, 10.0)     # push macro 1 right out of the rect
+    assert 1 in mv and 2 in mv and 0 not in mv and short == 0.0
+    assert newr[1][2] + mv[1] + 4.32 <= newr[2][0] + mv[2] + 1e-6
+    mv, short = S._cascade(newr, 1, 0, -1, (450.0, 0.0, 520.0, 100.0), 4.32, 1000.0, 1000.0, 10.0)    # push left: macro 0 is in the way, 2 stays
+    assert 0 in mv and 1 in mv and 2 not in mv
+
+
+def test_cascade_does_not_push_a_wide_neighbour_that_lies_behind_the_pusher():
+    # macro 1 is pushed right; macro 0 is wide, sits behind it (starts earlier) and is only within the gap above it: it must stay
+    newr = [(0.0, 102.0, 500.0, 200.0), (100.0, 0.0, 140.0, 100.0)]
+    mv, short = S._cascade(newr, 1, 0, 1, (120.0, 0.0, 160.0, 100.0), 4.32, 2000.0, 2000.0, 10.0)
+    assert mv is not None and 1 in mv and 0 not in mv
+
+
+def test_cascade_minus_direction_does_not_push_a_wide_neighbour_that_lies_ahead_of_the_pusher():
+    # macro 1 is pushed left; macro 0 is wide, extends past it on the high side and is only within the gap above it: it must stay
+    newr = [(0.0, 102.0, 500.0, 200.0), (100.0, 0.0, 140.0, 100.0)]
+    mv, short = S._cascade(newr, 1, 0, -1, (110.0, 0.0, 150.0, 100.0), 4.32, 2000.0, 2000.0, 10.0)
+    assert mv is not None and 1 in mv and 0 not in mv
+
+
+def _following_rect(newr, n_hits):
+    """a rect that sits on macro 0 wherever it is for the first n_hits rounds, then none: the pass needs exactly n_hits + 1 rounds"""
+    calls = {"n": 0}
+
+    def fn(rs):
+        calls["n"] += 1
+        if calls["n"] > n_hits:
+            return []
+        x0, y0, x1, y1 = rs[0]
+        return [(x0 + 1.0, y0 + 1.0, x1 - 1.0, y1 - 1.0)]
+    return fn
+
+
+def test_keep_clear_rounds_is_the_termination_limit_and_default_300():
+    base = [(400.0, 400.0, 420.0, 420.0)]
+    moves, errs = S.keep_clear_pass(list(base), _following_rect(base, 100), 10000.0, 10000.0, 10.0, 4.32, rounds=2)
+    assert errs and "no fixed point after 2 rounds" in errs[0]
+    moves, errs = S.keep_clear_pass(list(base), _following_rect(base, 100), 10000.0, 10000.0, 10.0, 4.32)         # 101 rounds: between 61 and 300
+    assert not errs
+    moves, errs = S.keep_clear_pass(list(base), _following_rect(base, 400), 10000.0, 10000.0, 10.0, 4.32)
+    assert errs and "no fixed point after 300 rounds" in errs[0]
