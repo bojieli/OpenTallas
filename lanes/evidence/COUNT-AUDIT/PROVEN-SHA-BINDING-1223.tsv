@@ -1,0 +1,159 @@
+die	unit	class	basis	folder_or_recorded_path
+HEAD	hd_ctl	A	record states counted odb sha	
+HEAD	hd_ctl_n	A	record states counted odb sha	
+HEAD	hd_host_n	A	record states counted odb sha	
+HEAD	hd_host_w	A	record states counted odb sha	
+HEAD	hd_mesh	A	record states counted odb sha	
+HEAD	hd_mesh_e	A	record states counted odb sha	
+HEAD	hd_serdes	A	record states counted odb sha	
+HEAD	hd_spn_end	A	record states counted odb sha	
+HEAD	hd_spn_eshim_rx	A	record states counted odb sha	
+HEAD	hd_spn_wshim_rx	A	record states counted odb sha	
+HEAD	hd_st_m	A	record states counted odb sha	
+HEAD	hd_st_n3_turn	A	record states counted odb sha	
+HEAD	hd_st_turn	A	record states counted odb sha	
+HEAD	hd_turn_a	A	record states counted odb sha	
+HEAD	hd_turn_b	A	record states counted odb sha	
+HEAD	ot_s81_kp4_dchn	A	record states counted odb sha	
+HEAD	ot_s81hd_he_epc	A	record states counted odb sha	
+QC	cbf_q00__cl1b5a6458	A	record states counted odb sha	
+QC	cbf_q01	A	record states counted odb sha	
+QC	cbf_q11	A	record states counted odb sha	
+QC	cbn_q00__cld7bf7197	A	record states counted odb sha	
+QC	cbn_q01__cld9ff4c40	A	record states counted odb sha	
+QC	cbx_q10__cl89936551_h	A	record states counted odb sha	
+QC	coll_ft__cl78c7b300	A	record states counted odb sha	
+QC	qc_cland_w515_n_d8_local32_codex	A	record states counted odb sha	
+QC	qfd_dv_s5_ctl_repair4_leaf	A	record states counted odb sha	
+QC	qfd_dv_s8_crh_rp1	A	record states counted odb sha	
+QC	qfd_dv_s8_station_tail1_h15_n9_s11_bt3	A	record states counted odb sha	
+QC	qfd_dv_s8_station_tail1_h16_n9_s11_bt3	A	record states counted odb sha	
+QC	qfd_dv_s8_station_tail1_h17_n7_s8_bt3	A	record states counted odb sha	
+QC	qfd_dv_s8_station_tail1_h17_n9_s10_bt3	A	record states counted odb sha	
+QC	qfd_dv_s8x_btab	A	record states counted odb sha	
+QC	qfd_tile_nk_a0c	A	record states counted odb sha	
+QC	sle_cland_w2104_s_s34	A	record states counted odb sha	
+QC	sle_cland_w457_e_s9	A	record states counted odb sha	
+QC	sle_cland_w515_s_201	A	record states counted odb sha	
+QC	sle_cland_w517_n_200	A	record states counted odb sha	
+QC	sle_cland_w517_n_s10_2	A	record states counted odb sha	
+QC	sle_cland_w537_s_s10	A	record states counted odb sha	
+QC	sle_cland_w537_w_s10	A	record states counted odb sha	
+QC	sle_fw_v2__cl6740750e	A	record states counted odb sha	
+QC	sle_sc_v1__cl7479a5ec	A	record states counted odb sha	
+QC	sle_sc_v3	A	record states counted odb sha	
+QC	sle_st_a_v1__cl67389ecd	A	record states counted odb sha	
+QC	sle_st_a_v1__cl989804f6__cled3c1d7b	A	record states counted odb sha	
+QC	sle_st_a_v2__pv30dda31f__pvd2ec7769	A	record states counted odb sha	
+QC	sle_stm_v1__cl27746664	A	record states counted odb sha	
+QC	sle_stm_v1__clbe630b9c	A	record states counted odb sha	
+QC	sle_stm_v2__cl55be2264	A	record states counted odb sha	
+QC	slw_sc_v1__cl64543eaf__cl4590432d	A	record states counted odb sha	
+QC	slw_sc_v2	A	record states counted odb sha	
+QC	slw_st_a_v1__clb036e152	A	record states counted odb sha	
+QC	sta_cland_w1574_e_s26	A	record states counted odb sha	
+QC	sta_cland_w259_s_s6	A	record states counted odb sha	
+QC	sta_cland_w515_s_s10	A	record states counted odb sha	
+QC	sta_region_nb0_h17_n7_s8_bt3	A	record states counted odb sha	
+HEAD	hd_ctl_e	B	MANIFEST binds record+odb sha+size; signoff.json same folder; no route_binding.json	/archive/opentallas-signed-1114/s81_head/hd_ctl_e__ax_a350408a61
+HEAD	hd_spn_eshim_tx	B	MANIFEST binds record+odb sha+size; signoff.json same folder; no route_binding.json	/archive/opentallas-signed-1114/s81_head/hd_spn_eshim_tx__ax_e430faed25
+HEAD	hd_spn_wshim_tx	B	MANIFEST binds record+odb sha+size; signoff.json same folder; no route_binding.json	/archive/opentallas-signed-1114/s81_head/hd_spn_wshim_tx__ax_6123686adf
+HEAD	hd_st_k5	B	MANIFEST binds record+odb sha+size; signoff.json same folder; no route_binding.json	/archive/opentallas-signed-1114/s81_head/hd_st_k5__ax_db22e890b4
+HEAD	hd_st_n3_transit	B	MANIFEST binds record+odb sha+size; signoff.json same folder; no route_binding.json	/archive/opentallas-signed-1114/s81_head/hd_st_n3_transit__ax_1835e54c14
+HEAD	hd_st_n4	B	MANIFEST binds record+odb sha+size; signoff.json same folder; no route_binding.json	/archive/opentallas-signed-1114/s81_head/hd_st_n4__ax_112bac3789
+HEAD	hd_st_str	B	MANIFEST binds record+odb sha+size; signoff.json same folder; no route_binding.json	/archive/opentallas-signed-1114/s81_head/hd_st_str__ax_1ca61e990b
+HEAD	ot_s81hd_lep_pair	B	MANIFEST binds record+odb sha+size; signoff.json same folder; no route_binding.json	/archive/opentallas-signed-1114/s81_head/ot_s81hd_lep_pair__ax_44c8f27e42
+QC	coll_ftm	B	MANIFEST binds record+odb sha+size; signoff.json same folder; no route_binding.json	/archive/opentallas-signed-1114/qwen_compute/coll_ftm__ax_f7e5e165a7
+QC	coll_ftn	B	MANIFEST binds record+odb sha+size; signoff.json same folder; no route_binding.json	/archive/opentallas-signed-1114/qwen_compute/coll_ftn__ax_08d954a4d3
+QC	coll_n	B	MANIFEST binds record+odb sha+size; signoff.json same folder; no route_binding.json	/archive/opentallas-signed-1114/qwen_compute/coll_n__ax_35798622b3
+QC	coll_s	B	MANIFEST binds record+odb sha+size; signoff.json same folder; no route_binding.json	/archive/opentallas-signed-1114/qwen_compute/coll_s__ax_58d05a2d1e
+QC	native59	B	MANIFEST binds record+odb sha+size; signoff.json same folder; no route_binding.json	/archive/opentallas-signed-1114/qwen_compute/native59__ax_09acdbb561
+QC	qc_cland_w515_n_d8_nb_codex	B	MANIFEST binds record+odb sha+size; signoff.json same folder; no route_binding.json	/archive/opentallas-signed-1114/qwen_compute/qc_cland_w515_n_d8_nb_codex__ax_de26bc1017
+QC	qc_cland_w515_n_d8_rsf_codex	B	MANIFEST binds record+odb sha+size; signoff.json same folder; no route_binding.json	/archive/opentallas-signed-1114/qwen_compute/qc_cland_w515_n_d8_rsf_codex__ax_214a7e3e12
+QC	qc_cland_w517_s_d4_bci00_codex	B	MANIFEST binds record+odb sha+size; signoff.json same folder; no route_binding.json	/archive/opentallas-signed-1114/qwen_compute/qc_cland_w517_s_d4_bci00_codex__ax_490eda320d
+QC	qc_cland_w517_s_d4_bci10_codex	B	MANIFEST binds record+odb sha+size; signoff.json same folder; no route_binding.json	/archive/opentallas-signed-1114/qwen_compute/qc_cland_w517_s_d4_bci10_codex__ax_adefc742cf
+QC	qfd_qc_su_lane_w_l0	B	MANIFEST binds record+odb sha+size; signoff.json same folder; no route_binding.json	/archive/opentallas-signed-1114/qwen_compute/qfd_qc_su_lane_w_l0__ax_e8bdca2ee0
+QC	qfd_qc_su_lane_w_l1	B	MANIFEST binds record+odb sha+size; signoff.json same folder; no route_binding.json	/archive/opentallas-signed-1114/qwen_compute/qfd_qc_su_lane_w_l1__ax_a2b1791919
+QC	qfd_qc_su_lane_w_l2	B	MANIFEST binds record+odb sha+size; signoff.json same folder; no route_binding.json	/archive/opentallas-signed-1114/qwen_compute/qfd_qc_su_lane_w_l2__ax_88ed5c607e
+QC	qfd_qc_su_lane_w_l3	B	MANIFEST binds record+odb sha+size; signoff.json same folder; no route_binding.json	/archive/opentallas-signed-1114/qwen_compute/qfd_qc_su_lane_w_l3__ax_71b7774d9c
+QC	qfd_qc_su_lane_w_l4	B	MANIFEST binds record+odb sha+size; signoff.json same folder; no route_binding.json	/archive/opentallas-signed-1114/qwen_compute/qfd_qc_su_lane_w_l4__ax_b679baa414
+QC	qfd_qc_su_lane_w_l5	B	MANIFEST binds record+odb sha+size; signoff.json same folder; no route_binding.json	/archive/opentallas-signed-1114/qwen_compute/qfd_qc_su_lane_w_l5__ax_a9b3f61a40
+QC	qfd_qc_su_lane_w_l6	B	MANIFEST binds record+odb sha+size; signoff.json same folder; no route_binding.json	/archive/opentallas-signed-1114/qwen_compute/qfd_qc_su_lane_w_l6__ax_1e3fb02dca
+QC	qfd_qc_su_lane_w_l7	B	MANIFEST binds record+odb sha+size; signoff.json same folder; no route_binding.json	/archive/opentallas-signed-1114/qwen_compute/qfd_qc_su_lane_w_l7__ax_e779126ba0
+QC	sle_fe_v3	B	MANIFEST binds record+odb sha+size; signoff.json same folder; no route_binding.json	/archive/opentallas-signed-1114/qwen_compute/sle_fe_v3__ax_853f68e260
+QC	sle_hc0__cl05696ed1	B	MANIFEST binds record+odb sha+size; signoff.json same folder; no route_binding.json	/archive/opentallas-signed-1114/qwen_compute/sle_hc0__cl05696ed1__ax_bfdb271304
+QC	sle_hc0__cl929603c0__cl38badc56	B	MANIFEST binds record+odb sha+size; signoff.json same folder; no route_binding.json	/archive/opentallas-signed-1114/qwen_compute/sle_hc0__cl929603c0__cl38badc56__ax_68fc332d7b
+QC	sle_hc0__cl929603c0__cl4baa7c9c__pv1c2f9baa__pv48712631	B	MANIFEST binds record+odb sha+size; signoff.json same folder; no route_binding.json	/archive/opentallas-signed-1114/qwen_compute/sle_hc0__cl929603c0__cl4baa7c9c__pv1c2f9baa__pv48712631__ax_e105111a9e
+QC	sle_hc0__cl929603c0__cl4baa7c9c__pv1c2f9baa__pv6e886d59	B	MANIFEST binds record+odb sha+size; signoff.json same folder; no route_binding.json	/archive/opentallas-signed-1114/qwen_compute/sle_hc0__cl929603c0__cl4baa7c9c__pv1c2f9baa__pv6e886d59__ax_1d49907672
+QC	sle_hc0__cl929603c0__cl4baa7c9c__pvcaa93304	B	MANIFEST binds record+odb sha+size; signoff.json same folder; no route_binding.json	/archive/opentallas-signed-1114/qwen_compute/sle_hc0__cl929603c0__cl4baa7c9c__pvcaa93304__ax_69ca93e519
+QC	sle_hc1__cl22c1ff36__pve230954c	B	MANIFEST binds record+odb sha+size; signoff.json same folder; no route_binding.json	/archive/opentallas-signed-1114/qwen_compute/sle_hc1__cl22c1ff36__pve230954c__ax_dfee488863
+QC	sle_hc1__cl22c1ff36__pve289215f	B	MANIFEST binds record+odb sha+size; signoff.json same folder; no route_binding.json	/archive/opentallas-signed-1114/qwen_compute/sle_hc1__cl22c1ff36__pve289215f__ax_18a79b2b35
+QC	sle_hc1__cl7d360508__pv77c16c8a	B	MANIFEST binds record+odb sha+size; signoff.json same folder; no route_binding.json	/archive/opentallas-signed-1114/qwen_compute/sle_hc1__cl7d360508__pv77c16c8a__ax_bc7e4f157c
+QC	sle_hc1__cl7d360508__pv97423966	B	MANIFEST binds record+odb sha+size; signoff.json same folder; no route_binding.json	/archive/opentallas-signed-1114/qwen_compute/sle_hc1__cl7d360508__pv97423966__ax_2452c9fb3e
+QC	sle_hc2__cl9c4c4509__cl3edce1b8	B	MANIFEST binds record+odb sha+size; signoff.json same folder; no route_binding.json	/archive/opentallas-signed-1114/qwen_compute/sle_hc2__cl9c4c4509__cl3edce1b8__ax_d85bd66853
+QC	sle_hc2__cl9c4c4509__clf60c5152__pv0d63d22b	B	MANIFEST binds record+odb sha+size; signoff.json same folder; no route_binding.json	/archive/opentallas-signed-1114/qwen_compute/sle_hc2__cl9c4c4509__clf60c5152__pv0d63d22b__ax_d5aa45b2a9
+QC	sle_hc2__cl9c4c4509__clf60c5152__pvcf529cc9	B	MANIFEST binds record+odb sha+size; signoff.json same folder; no route_binding.json	/archive/opentallas-signed-1114/qwen_compute/sle_hc2__cl9c4c4509__clf60c5152__pvcf529cc9__ax_018c9f4950
+QC	sle_hc2__clcc5e3e61	B	MANIFEST binds record+odb sha+size; signoff.json same folder; no route_binding.json	/archive/opentallas-signed-1114/qwen_compute/sle_hc2__clcc5e3e61__ax_6d612d90ea
+QC	sle_st_b_v1__pvc5a85fd4__pv7b7fafb4	B	MANIFEST binds record+odb sha+size; signoff.json same folder; no route_binding.json	/archive/opentallas-signed-1114/qwen_compute/sle_st_b_v1__pvc5a85fd4__pv7b7fafb4__ax_5dea9380ad
+QC	sle_st_b_v2__cl14c98df5__pv41c959f3	B	MANIFEST binds record+odb sha+size; signoff.json same folder; no route_binding.json	/archive/opentallas-signed-1114/qwen_compute/sle_st_b_v2__cl14c98df5__pv41c959f3__ax_e2093c3e6a
+QC	sle_st_b_v2__cl14c98df5__pvcd986c42	B	MANIFEST binds record+odb sha+size; signoff.json same folder; no route_binding.json	/archive/opentallas-signed-1114/qwen_compute/sle_st_b_v2__cl14c98df5__pvcd986c42__ax_5b7479590d
+QC	sle_st_b_v2__clfde1249e	B	MANIFEST binds record+odb sha+size; signoff.json same folder; no route_binding.json	/archive/opentallas-signed-1114/qwen_compute/sle_st_b_v2__clfde1249e__ax_0f32d7f298
+QC	sle_stm_v2__cl7b3062fa	B	MANIFEST binds record+odb sha+size; signoff.json same folder; no route_binding.json	/archive/opentallas-signed-1114/qwen_compute/sle_stm_v2__cl7b3062fa__ax_bac42d695e
+QC	sle_stm_v3	B	MANIFEST binds record+odb sha+size; signoff.json same folder; no route_binding.json	/archive/opentallas-signed-1114/qwen_compute/sle_stm_v3__ax_ccb3c413a6
+QC	slw_fw_v3	B	MANIFEST binds record+odb sha+size; signoff.json same folder; no route_binding.json	/archive/opentallas-signed-1114/qwen_compute/slw_fw_v3__ax_fbd13170f1
+QC	slw_hc0__cl1bc59e1c	B	MANIFEST binds record+odb sha+size; signoff.json same folder; no route_binding.json	/archive/opentallas-signed-1114/qwen_compute/slw_hc0__cl1bc59e1c__ax_b935e416eb
+QC	slw_hc0__cl4f54b7a3__pvd0aa3ddc	B	MANIFEST binds record+odb sha+size; signoff.json same folder; no route_binding.json	/archive/opentallas-signed-1114/qwen_compute/slw_hc0__cl4f54b7a3__pvd0aa3ddc__ax_1ca6563711
+QC	slw_hc0__cl4f54b7a3__pvde134a90	B	MANIFEST binds record+odb sha+size; signoff.json same folder; no route_binding.json	/archive/opentallas-signed-1114/qwen_compute/slw_hc0__cl4f54b7a3__pvde134a90__ax_ccb472cfa2
+QC	slw_hc1__cl3449ea95	B	MANIFEST binds record+odb sha+size; signoff.json same folder; no route_binding.json	/archive/opentallas-signed-1114/qwen_compute/slw_hc1__cl3449ea95__ax_6013362ae9
+QC	slw_hc1__cl68f9248e__cl144ee7b3	B	MANIFEST binds record+odb sha+size; signoff.json same folder; no route_binding.json	/archive/opentallas-signed-1114/qwen_compute/slw_hc1__cl68f9248e__cl144ee7b3__ax_68f3eb3292
+QC	slw_hc1__cl68f9248e__cle683a076	B	MANIFEST binds record+odb sha+size; signoff.json same folder; no route_binding.json	/archive/opentallas-signed-1114/qwen_compute/slw_hc1__cl68f9248e__cle683a076__ax_e845c4d8de
+QC	slw_hc3__cld86a7ad4__pv6c2c33ed	B	MANIFEST binds record+odb sha+size; signoff.json same folder; no route_binding.json	/archive/opentallas-signed-1114/qwen_compute/slw_hc3__cld86a7ad4__pv6c2c33ed__ax_a0d3bf3ac7
+QC	slw_hc3__cld86a7ad4__pvfd488b8f	B	MANIFEST binds record+odb sha+size; signoff.json same folder; no route_binding.json	/archive/opentallas-signed-1114/qwen_compute/slw_hc3__cld86a7ad4__pvfd488b8f__ax_d0c405541a
+QC	slw_st_b_v1__cl6357f1cc__pv6ace3e48	B	MANIFEST binds record+odb sha+size; signoff.json same folder; no route_binding.json	/archive/opentallas-signed-1114/qwen_compute/slw_st_b_v1__cl6357f1cc__pv6ace3e48__ax_4146607ffa
+QC	slw_st_b_v1__cl6357f1cc__pvffd43fdc	B	MANIFEST binds record+odb sha+size; signoff.json same folder; no route_binding.json	/archive/opentallas-signed-1114/qwen_compute/slw_st_b_v1__cl6357f1cc__pvffd43fdc__ax_a90cb32763
+QC	slw_st_b_v1__cle6023ec2	B	MANIFEST binds record+odb sha+size; signoff.json same folder; no route_binding.json	/archive/opentallas-signed-1114/qwen_compute/slw_st_b_v1__cle6023ec2__ax_8da63ccfb6
+QC	slw_st_b_v2__pva66d0f22__pv3d7bec84	B	MANIFEST binds record+odb sha+size; signoff.json same folder; no route_binding.json	/archive/opentallas-signed-1114/qwen_compute/slw_st_b_v2__pva66d0f22__pv3d7bec84__ax_59698bb4bb
+QC	slw_st_b_v2__pva66d0f22__pvb80e2003	B	MANIFEST binds record+odb sha+size; signoff.json same folder; no route_binding.json	/archive/opentallas-signed-1114/qwen_compute/slw_st_b_v2__pva66d0f22__pvb80e2003__ax_e31e5a64e9
+QC	slw_st_b_v2__pvc2ec5bfb	B	MANIFEST binds record+odb sha+size; signoff.json same folder; no route_binding.json	/archive/opentallas-signed-1114/qwen_compute/slw_st_b_v2__pvc2ec5bfb__ax_7231ee6583
+QC	slw_stm_v2__cl1ca9c415	B	MANIFEST binds record+odb sha+size; signoff.json same folder; no route_binding.json	/archive/opentallas-signed-1114/qwen_compute/slw_stm_v2__cl1ca9c415__ax_a1a03e06a1
+QC	slw_stm_v2__cl9beb65e6	B	MANIFEST binds record+odb sha+size; signoff.json same folder; no route_binding.json	/archive/opentallas-signed-1114/qwen_compute/slw_stm_v2__cl9beb65e6__ax_61b86d4dad
+QC	slw_stm_v3	B	MANIFEST binds record+odb sha+size; signoff.json same folder; no route_binding.json	/archive/opentallas-signed-1114/qwen_compute/slw_stm_v3__ax_e8260dc093
+QC	sta_region_nb0_h15_n9_s11_bt3	B	MANIFEST binds record+odb sha+size; signoff.json same folder; no route_binding.json	/archive/opentallas-signed-1114/qwen_compute/sta_region_nb0_h15_n9_s11_bt3__ax_084734b4b1
+QC	sta_region_nb0_h18_n7_s8_bt3	B	MANIFEST binds record+odb sha+size; signoff.json same folder; no route_binding.json	/archive/opentallas-signed-1114/qwen_compute/sta_region_nb0_h18_n7_s8_bt3__ax_55d011c83e
+QC	tt_ctlm	B	MANIFEST binds record+odb sha+size; signoff.json same folder; no route_binding.json	/archive/opentallas-signed-1114/qwen_compute/tt_ctlm__ax_5f74eea271
+HEAD	ot_s81hd_elemA_cv	B-idx	index sha256 of archived db = counted, signoff.json same folder, but no MANIFEST binding (no MANIFEST)	/archive/opentallas-signed-1114/s81_head/ot_s81hd_elemA_cv
+HEAD	ot_s81hd_elemB_cv	B-idx	index sha256 of archived db = counted, signoff.json same folder, but no MANIFEST binding (no MANIFEST)	/archive/opentallas-signed-1114/s81_head/ot_s81hd_elemB_cv
+QC	ot_coll_fold_slice	B-idx	index sha256 of archived db = counted, signoff.json same folder, but no MANIFEST binding (no MANIFEST)	/archive/opentallas-signed-1114/qwen_compute/ot_coll_fold_slice
+QC	qfd_dv_s5_red2_leaf	B-idx	index sha256 of archived db = counted, signoff.json same folder, but no MANIFEST binding (no MANIFEST)	/archive/opentallas-signed-1114/qwen_compute/qfd_dv_s5_red2_leaf
+QC	qfd_dv_s5_sc2_leaf	B-idx	index sha256 of archived db = counted, signoff.json same folder, but no MANIFEST binding (no MANIFEST)	/archive/opentallas-signed-1114/qwen_compute/qfd_dv_s5_sc2_leaf
+QC	qfd_dv_s5_sc2_leaf_dn0	B-idx	index sha256 of archived db = counted, signoff.json same folder, but no MANIFEST binding (no MANIFEST)	/archive/opentallas-signed-1114/qwen_compute/qfd_dv_s5_sc2_leaf_dn0
+QC	qfd_dv_s5_sc2_leaf_up0	B-idx	index sha256 of archived db = counted, signoff.json same folder, but no MANIFEST binding (no MANIFEST)	/archive/opentallas-signed-1114/Qwen_ROM/qfd_dv_s5_sc2_leaf_up0
+QC	qfd_dv_s5_su8_rst3	B-idx	index sha256 of archived db = counted, signoff.json same folder, but no MANIFEST binding (no MANIFEST)	/archive/opentallas-signed-1114/qwen_compute/qfd_dv_s5_su8_rst3
+QC	qfd_dv_s8_tap_bounded	B-idx	index sha256 of archived db = counted, signoff.json same folder, but no MANIFEST binding (no MANIFEST)	/archive/opentallas-signed-1114/qwen_compute/qfd_dv_s8_tap_bounded
+QC	qfd_dv_s8x_prog	B-idx	index sha256 of archived db = counted, signoff.json same folder, but no MANIFEST binding (no MANIFEST)	/archive/opentallas-signed-1114/qwen_compute/qfd_dv_s8x_prog
+QC	qfd_dv_s8x_vmr	B-idx	index sha256 of archived db = counted, signoff.json same folder, but no MANIFEST binding (no MANIFEST)	/archive/opentallas-signed-1114/qwen_compute/qfd_dv_s8x_vmr
+QC	sle_cland_w120_s_s3	B-idx	index sha256 of archived db = counted, signoff.json same folder, but no MANIFEST binding (no MANIFEST)	/archive/opentallas-signed-1114/qwen_compute/sle_cland_w120_s_s3
+QC	sle_cland_w257_e_s6	B-idx	index sha256 of archived db = counted, signoff.json same folder, but no MANIFEST binding (no MANIFEST)	/archive/opentallas-signed-1114/qwen_compute/sle_cland_w257_e_s6
+QC	sle_cland_w269_w_s6	B-idx	index sha256 of archived db = counted, signoff.json same folder, but no MANIFEST binding (no MANIFEST)	/archive/opentallas-signed-1114/qwen_compute/sle_cland_w269_w_s6
+QC	sle_cland_w2_e_200	B-idx	index sha256 of archived db = counted, signoff.json same folder, but no MANIFEST binding (no MANIFEST)	/archive/opentallas-signed-1114/qwen_compute/sle_cland_w2_e_200
+QC	sle_cland_w457_s_s9	B-idx	index sha256 of archived db = counted, signoff.json same folder, but no MANIFEST binding (no MANIFEST)	/archive/opentallas-signed-1114/qwen_compute/sle_cland_w457_s_s9
+QC	sle_cland_w515_n	B-idx	index sha256 of archived db = counted, signoff.json same folder, but no MANIFEST binding (no MANIFEST)	/archive/opentallas-signed-1114/qwen_compute/sle_cland_w515_n
+QC	sle_cland_w515_n_300	B-idx	index sha256 of archived db = counted, signoff.json same folder, but no MANIFEST binding (no MANIFEST)	/archive/opentallas-signed-1114/qwen_compute/sle_cland_w515_n_300
+QC	sle_cland_w515_n_301	B-idx	index sha256 of archived db = counted, signoff.json same folder, but no MANIFEST binding (no MANIFEST)	/archive/opentallas-signed-1114/qwen_compute/sle_cland_w515_n_301
+QC	sle_cland_w515_s_200	B-idx	index sha256 of archived db = counted, signoff.json same folder, but no MANIFEST binding (no MANIFEST)	/archive/opentallas-signed-1114/qwen_compute/sle_cland_w515_s_200
+QC	sle_cland_w517_n_s10	B-idx	index sha256 of archived db = counted, signoff.json same folder, but no MANIFEST binding (manifest present, mismatch)	/archive/opentallas-signed-1114/qwen_compute/sle_ctl__cla4f6f12f__ax_dfa901519e
+QC	sle_cland_w517_n_s10_1	B-idx	index sha256 of archived db = counted, signoff.json same folder, but no MANIFEST binding (no MANIFEST)	/archive/opentallas-signed-1114/qwen_compute/sle_cland_w517_n_s10
+QC	sle_cland_w517_s_300	B-idx	index sha256 of archived db = counted, signoff.json same folder, but no MANIFEST binding (no MANIFEST)	/archive/opentallas-signed-1114/qwen_compute/sle_cland_w517_s_300
+QC	sle_cland_w517_s_301	B-idx	index sha256 of archived db = counted, signoff.json same folder, but no MANIFEST binding (no MANIFEST)	/archive/opentallas-signed-1114/qwen_compute/sle_cland_w517_s_301
+QC	sle_cland_w537_e_s10	B-idx	index sha256 of archived db = counted, signoff.json same folder, but no MANIFEST binding (no MANIFEST)	/archive/opentallas-signed-1114/qwen_compute/sle_cland_w537_e_s10
+QC	sle_cland_w653_w_s12	B-idx	index sha256 of archived db = counted, signoff.json same folder, but no MANIFEST binding (no MANIFEST)	/archive/opentallas-signed-1114/qwen_compute/sle_cland_w653_w_s12
+QC	sle_cland_w765_e_200	B-idx	index sha256 of archived db = counted, signoff.json same folder, but no MANIFEST binding (no MANIFEST)	/archive/opentallas-signed-1114/qwen_compute/sle_cland_w765_e_200
+QC	sle_cland_w767_e_200	B-idx	index sha256 of archived db = counted, signoff.json same folder, but no MANIFEST binding (no MANIFEST)	/archive/opentallas-signed-1114/qwen_compute/sle_cland_w767_e_200
+QC	sle_cland_w94_s_s3	B-idx	index sha256 of archived db = counted, signoff.json same folder, but no MANIFEST binding (no MANIFEST)	/archive/opentallas-signed-1114/qwen_compute/sle_cland_w94_s_s3
+QC	sta_cland_w1081_e_s18	B-idx	index sha256 of archived db = counted, signoff.json same folder, but no MANIFEST binding (no MANIFEST)	/archive/opentallas-signed-1114/qwen_compute/sta_cland_w1081_e_s18
+QC	sta_cland_w515_s_s10_1	B-idx	index sha256 of archived db = counted, signoff.json same folder, but no MANIFEST binding (no MANIFEST)	/archive/opentallas-signed-1114/qwen_compute/sta_cland_w515_s_s10
+QC	sta_cland_w515_s_s10_2	B-idx	index sha256 of archived db = counted, signoff.json same folder, but no MANIFEST binding (no MANIFEST)	/archive/opentallas-signed-1114/qwen_compute/sta_cland_w515_s_s10_2
+QC	sta_cland_w515_s_s10_3	B-idx	index sha256 of archived db = counted, signoff.json same folder, but no MANIFEST binding (no MANIFEST)	/archive/opentallas-signed-1114/qwen_compute/sta_cland_w515_s_s10_3
+QC	sta_cland_w537_s_s10	B-idx	index sha256 of archived db = counted, signoff.json same folder, but no MANIFEST binding (no MANIFEST)	/archive/opentallas-signed-1114/qwen_compute/sta_cland_w537_s_s10
+QC	sta_cland_w537_s_s10_1	B-idx	index sha256 of archived db = counted, signoff.json same folder, but no MANIFEST binding (no MANIFEST)	/archive/opentallas-signed-1114/qwen_compute/sta_cland_w537_s_s10_1
+QC	sta_cland_w632_e_s11	B-idx	index sha256 of archived db = counted, signoff.json same folder, but no MANIFEST binding (no MANIFEST)	/archive/opentallas-signed-1114/qwen_compute/sta_cland_w632_e_s11
