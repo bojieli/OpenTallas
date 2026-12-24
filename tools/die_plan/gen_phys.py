@@ -14689,6 +14689,19 @@ def pg_free(P, layer, c):
     return round(L["offset_um"] + round((c - L["offset_um"]) / L["pitch_um"]) * L["pitch_um"], 4)
 
 
+def die_start_pin(P):
+    """die START input pin (reset.start broadcast): the layer of rst_n, 8.64 um beside it at the spine root, off the die PG
+    stripes: (x, y, layer).  Not in die_root_pins (that list feeds the reset tree and the die PG flow)."""
+    root = P.clock.get("spine", {}).get("root_um") or [P.W / 2, P.H / 2]
+    L8 = P.layer_budget["die_layers"][0]
+    x, y = root[0] + 2 * 8.64, root[1]
+    if P.layers[L8]["dir"] == "V":
+        x = pg_free(P, L8, x)
+    else:
+        y = pg_free(P, L8, y)
+    return x, y, L8
+
+
 def die_root_pins(P):
     """die clk / rst_n entry pins at the spine root, off the die PG stripes: [(name, layer, x, y)]."""
     root = P.clock.get("spine", {}).get("root_um") or [P.W / 2, P.H / 2]

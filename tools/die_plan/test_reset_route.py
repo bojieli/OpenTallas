@@ -111,7 +111,23 @@ def test_start_broadcast_is_wired_like_the_die_top():
   for pin,wire in d.items():
    assert n['bindings'][part][pin]==wire
    assert f"PIN {pin}\n    DIRECTION OUTPUT" in DT.abstract_lef(p,p.parts[part]['type'],reset_infra=True)[0]
- assert souts and 'start_i' not in n['bindings'][n['root']]
+ assert souts and n['bindings'][n['root']]['start_i']=='start'==n['die_start']      # the die START input is routed (was left open)
+ assert sin[n['root']]=='start'
+
+
+def test_route_netlist_has_the_die_start_input_on_the_root():
+ raw=json.loads((HERE/'examples/tiny_plan.json').read_text());raw.setdefault('reset',{}).update(release='wavefront',start='broadcast')
+ p=S.Plan(raw);n=RR.network(p);bits={}
+ for tn in p.types:
+  bits[tn]={}
+  for bus,bit,*_ in DT.gen_phys.type_pins(p,tn):bits[tn][bus]=max(bits[tn].get(bus,0),bit+1)
+ v,_=DT.route_netlist(p,bits,reset_infra=True)
+ assert '  input start;' in v and re.search(r'module \w+_route \(rst_n, start',v)
+ root=DT.sv(n['root'])
+ assert re.search(r'\b'+root+r' \([^;]*\.start_i\(start\)',v)
+ assert v.count('.start_i(start)')==1
+ x,y,L=DT.gen_phys.die_start_pin(p);rx,ry,rL=next(q[2:]+(q[1],) for q in DT.gen_phys.die_root_pins(p) if q[0]=='rst_n')[0:3]
+ assert L==rL and (x,y)!=(rx,ry)
 
 
 def test_reset_spine_pins_take_their_connections_from_the_bound_top():
