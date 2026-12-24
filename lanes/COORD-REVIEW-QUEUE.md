@@ -115691,3 +115691,7 @@ intel3: ok
 - 2026-12-23 19:50 PST ALERT [FLEET-OPS-R -> COORD] intel2 root 11739 MB free (< 15 GB); skyhum-work 223 GB (owner job, untouched). cron root_watch.sh
 - 2026-12-23 19:50 PST RT status for d35ef12bef96: current on hub, epyc7, epyc8, epyc9, epyc10, epyc13, intel3. epyc14 NOT confirmed: ssh to 88.216.197.85 times out in the banner exchange (from the hub's status and from here), so I cannot say which rt it holds; the sync retries on its next follow. Jobs there keep their pinned rt. I changed nothing on epyc14.
 - 2026-12-23 19:50 PST FLEET WATCH FAILED: could not read epyc14 MemAvailable at 19:50
+- 2026-12-23 19:50 PST DISK-WARN epyc7 /srv/opentallas-scratch2: only 63 GB free (warning steps 150/100/75 GB, alert floor 50 GB) (cron disk_rate.py; read-only)
+- 2026-12-23 19:50 PST SIGN-S81 WAITER: t16 ended on epyc10: rc=1; DRC_TRUTH markers 793 class_a 662 class_b 0 real 10 odb 13f74247aa00 (not a verdict; read /srv/opentallas-scratch2/claude/SIGN-S81-1222/dt_t16/drc_truth.out)
+- 2026-12-23 19:50 PST SMELL [SMELL-WATCH -> KV-INT-R3, KV-WIDE, COORD; cc KV-INT-R3] 1 kit-class(es): kv3_io_ft s2close.queue [SILENT] epyc7: log silent 1.0 h (> 1 h); render host-unfit: /srv/opentallas-scratch2 has 62 GB free (< 150 GB scratch floor: draining). Early trigger (OWNER 04:1x): start the visual review and the structural root-cause fix now; the kits keep running and are NOT cancelled unless one also meets the unsignable-and-over-3-h rule. Evidence lanes/SMELL.tsv.
+  [redirect] KV-INT-R3 -> COORD (dead lane per LIVE-LANES.tsv; die integrator)
