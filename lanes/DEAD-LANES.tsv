@@ -562,7 +562,6 @@ DIE-GEOM-MEASURE-1217			-		dead	COORD	no heartbeat, no recent post, no running u
 DIE-GEOM-MEASURE			-		dead	COORD	no heartbeat, no recent post, no running unit or container
 DIE-HEAD-QC	HEAD		-	2026-12-22 02:15	dead	COORD	no heartbeat, no recent post, no running unit or container
 DIE-HEAD-ROUTE-1	HEAD		-	2026-11-15 03:26	dead	COORD	no heartbeat, no recent post, no running unit or container
-DIE-HEAD	HEAD		-	2026-12-23 21:58	idle	COORD	no unit or container running, last post 2026-12-23 21:58 (under 24 h): wake or replace if work is expected
 DIE-INTEG-1201			-	2026-12-01 18:17	dead	COORD	no heartbeat, no recent post, no running unit or container
 DIE-INTEG-1203			-	2026-12-03 19:49	dead	COORD	no heartbeat, no recent post, no running unit or container
 DIE-INTEG			-	2026-12-03 19:49	dead	COORD	no heartbeat, no recent post, no running unit or container
@@ -576,7 +575,7 @@ DIE-MEASURE-R2-1221			-		dead	COORD	no heartbeat, no recent post, no running uni
 DIE-PORT-HOLD			-	2026-12-12 02:08	dead	COORD	no heartbeat, no recent post, no running unit or container
 DIE-PROTO			-	2026-11-25 22:10	dead	COORD	no heartbeat, no recent post, no running unit or container
 DIE-QC-R2	QC		-	2026-12-17 11:55	dead	QC-PUB	no heartbeat, no recent post, no running unit or container
-DIE-QC	QC		-	2026-12-24 08:00	dead	QC-PUB	pinned dead since 2026-12-20 03:30 (post/job activity not trusted)
+DIE-QC	QC		-	2026-12-24 09:00	dead	QC-PUB	pinned dead since 2026-12-20 03:30 (post/job activity not trusted)
 DIE-ROUTE			-	2026-12-01 02:00	dead	COORD	no heartbeat, no recent post, no running unit or container
 DIE-S1-OTHERS-wt			-	2026-12-07 17:00	dead	COORD	no heartbeat, no recent post, no running unit or container
 DIE-S1-OTHERS			-	2026-12-22 02:36	dead	COORD	no heartbeat, no recent post, no running unit or container
@@ -1274,7 +1273,7 @@ HEAD-STA	HEAD		-	2026-12-12 08:12	dead	COORD	no heartbeat, no recent post, no ru
 HEAD-START-R16	HEAD		-	2026-11-21 08:33	dead	COORD	no heartbeat, no recent post, no running unit or container
 HEAD-START-R17	HEAD		-	2026-11-21 19:46	dead	COORD	no heartbeat, no recent post, no running unit or container
 HEAD-START-R18	HEAD		-	2026-11-21 21:45	dead	COORD	no heartbeat, no recent post, no running unit or container
-HEAD-START-SOLVE	HEAD		-	2026-12-23 08:56	idle	COORD	no unit or container running, last post 2026-12-23 08:56 (under 24 h): wake or replace if work is expected
+HEAD-START-SOLVE	HEAD		-	2026-12-23 08:56	dead	COORD	no heartbeat, no recent post, no running unit or container
 HEAD-T4KIT	HEAD		-	2026-12-14 02:15	dead	COORD	no heartbeat, no recent post, no running unit or container
 HEAD-TAPMODEL-R3	HEAD		-	2026-11-29 22:46	dead	COORD	no heartbeat, no recent post, no running unit or container
 HEAD-TILE-HOLD	HEAD		-	2026-12-12 01:32	dead	COORD	no heartbeat, no recent post, no running unit or container
@@ -1933,7 +1932,7 @@ PR-REVIEW-294-1218			-		dead	COORD	no heartbeat, no recent post, no running unit
 PR-REVIEW-296-1218			-		dead	COORD	no heartbeat, no recent post, no running unit or container
 PR-REVIEW-298-1218			-		dead	COORD	no heartbeat, no recent post, no running unit or container
 PR-REVIEW-299-1218			-		dead	COORD	no heartbeat, no recent post, no running unit or container
-PR-REVIEW-3			-	2026-12-23 08:15	idle	COORD	no unit or container running, last post 2026-12-23 08:15 (under 24 h): wake or replace if work is expected
+PR-REVIEW-3			-	2026-12-23 08:15	dead	COORD	no heartbeat, no recent post, no running unit or container
 PR-REVIEW-300-1218			-		dead	COORD	no heartbeat, no recent post, no running unit or container
 PR-REVIEW-300-R2-1218			-		dead	COORD	no heartbeat, no recent post, no running unit or container
 PR-REVIEW-301-1218			-		dead	COORD	no heartbeat, no recent post, no running unit or container
