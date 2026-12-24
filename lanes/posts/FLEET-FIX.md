@@ -3006,3 +3006,9 @@
   | epyc13 | 179 GB | 0 | 366 GB free | new folders ok |
   | epyc14 | 109 GB | 1 (16 GB, oldest 0.0 h) | 139 GB free | new folders ok |
   | intel3 | refused | - | - | intel3 REFUSED (scratch disk /srv/opentallas-scratch has 90 GB free < floor 100 GB  |
+- 2026-12-23 21:59 PST FLEET-FIX -> COORD NEW FAILED KIT(S) 05:59Z (read-only watch; owner lane in column; no restart by me):
+  - 05:46Z epyc8 runitem runitem-coll_core-ed87f0fa  lane=? | (no error line in journal)
+  - 05:51Z epyc10 marker FAIL_route 11-SVC-HI/m11kit/pvso_t2_v2_nc_gen3/gen/svc_hi_dsdv_svc_pvso_entry__t2 lane=M11-SVC-HI | FAIL_route make exit 2: make: *** [Makefile:450: /work/run/results/asap7/dp_svc_hi_dsdv_svc_pvso_entry__t2/bas
+  - 05:49Z epyc10 marker FAIL_route M11-SVC-HI/m11kit/b5stft_rst1_gen3/gen/svc_hi_dsdv_svc_rs__t1 lane=M11-SVC-HI | FAIL_route make exit 2: make: *** [Makefile:450: /work/run/results/asap7/dp_svc_hi_dsdv_svc_rs__t1/base/2_1_fl
+  - 05:54Z epyc10 containers 1 containers exit=137 (names in ot-deaths.log) lane=? | last: otc-3455503-21787 exit=137 oth-ubuntu-3216381-1798088866
+  - 05:56Z epyc14 containers 2 containers exit=137 (names in ot-deaths.log) lane=? | last: dpkit-svc_hi_dsdv_svc_pvso_entry__t2_rs-114402 exit=137 oth-ubuntu-113781-1798081991
