@@ -100609,3 +100609,4 @@ intel3: ok
   31 min | SIGN-QC-QFD-OWN | ..-scratch2/claude/private/SIGN-QC-QFD-OWN/cbf_gk2 | asked epyc10 | declared 70 -> keep (?) | client-blocked 4017089 python3 /home/ubuntu/. | admits now: epyc14,epyc10,epyc8,intel3
 - 2026-12-24 05:20 PST FLEET epyc8 disk 05:20 PST: 97% used, 260 GB free (posted on change only: bucket or >=15 GB step; last 155 GB)
 - OPS-LANE 05:20 PST trend: intel3 scratch2 264667 MB.
+- 2026-12-24 05:21 PST DONE 05:21 hourly: 648 any / 496 current (+0 / +0 vs 04:05). VIS-COVERAGE: 413/520 types with a verdict (79%); PROBE-PASS 12 [-> COORD] commit rc=0. cur/any delta shown vs previous hour.
