@@ -3966,3 +3966,14 @@
   - 14:24Z intel2 runitem runitem-hd_lep0N-b67e4670  lane=? | (no error line in journal)
   - 14:20Z intel3 containers 2 containers exit=137 (names in ot-deaths.log) lane=? | last: prd-s2eco-dp_col_h9_r1__t1__clf32cde8d__pvd9381c1d-824197 exit=137 oth-ubuntu-823542-1798121811
 - 2026-12-24 06:35 PST FLEET-FIX [FLEET-FIX -> COORD] epyc10 watch 14:35Z: MemAvailable 239 GB; containers HEAD merged DRC 0.0 GB (declared 120), pvec137455 0.0 GB (declared 64, class peak 195). No new job over 32 GB on epyc10 (COORD).
+- 2026-12-24 06:42 PST FLEET-FIX HOST TABLE 14:42Z (from ot-run --status; read before submitting: existing lane folders only on DRAINING hosts; no kits/binds/routes on intel2 until its scratch2 > 200 GB)
+  | host | admits memory | waiters | scratch2 | new folders |
+  |---|---|---|---|---|
+  | intel2 | 0 GB | 3 (212 GB, oldest 0.1 h) | 338 GB free | new folders ok |
+  | epyc7 | 34 GB | 0 | 925 GB free | new folders ok |
+  | epyc8 | 70 GB | 2 (88 GB, oldest 0.1 h) | 596 GB free | new folders ok |
+  | epyc9 | 83 GB | 6 (168 GB, oldest 0.2 h) | 669 GB free | new folders ok |
+  | epyc10 | 160 GB | 0 | 546 GB free | new folders ok |
+  | epyc13 | 48 GB | 0 | 233 GB free | new folders ok |
+  | epyc14 | 124 GB | 6 (317 GB, oldest 0.1 h) | 551 GB free | new folders ok |
+  | intel3 | 156 GB | 0 | 221 GB free | new folders ok |
