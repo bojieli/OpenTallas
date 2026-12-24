@@ -114478,3 +114478,5 @@ intel3: ok
   CHANGE:
   4d3
   < M-T2b chain=4 stage=grt 2026-12-2 grt=12 fails=0
+- OPS-LANE 17:36 PST trend: intel3 scratch2 151174 MB.
+- 2026-12-23 17:37 PST FLEET load table: 2026-12-24T01:37:48Z | intel2 41.47/112 571GB MemAvailable, disk 94% used | epyc7 128.03/96 373GB MemAvailable, disk 98% used | epyc8 19.75/96 545GB MemAvailable, disk 98% used | epyc9 45.06/96 390GB MemAvailable, disk 97% used | epyc10 73.28/96 230GB MemAvailable, disk 92% used | epyc13 7.19/96 862GB MemAvailable, disk 100% used | epyc14 76.32/96 323GB MemAvailable, disk 93% used | intel3 35.40/112 737GB MemAvailable, disk 96% used
