@@ -11085,3 +11085,4 @@
 - 2026-12-24 13:43 PST FLEET epyc8 scratch2 free 219 GB, under 230 (second trigger). Nothing paused by me; I tell you first before pausing anything out of scope (the auto-hold of S81 stage-2 leaf containers starts only under 150 GB).
 - 2026-12-24 13:46 PST FLEET-FIX URGENT TO COORD (direct): local machine / free 6 GB < 20 GB
 - 2026-12-24 13:49 PST FLEET-FIX local machine / free 44 GB, back above 40 GB
+- 2026-12-24 13:50 PST FLEET epyc8 disk 13:50 PST: 96% used, 303 GB free (posted on change only: bucket or >=15 GB step; last 225 GB)
