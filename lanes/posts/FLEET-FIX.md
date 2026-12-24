@@ -4031,3 +4031,10 @@
   | epyc14 | 69 GB | 8 (490 GB, oldest 0.2 h) | 501 GB free | new folders ok |
   | intel3 | 118 GB | 2 (144 GB, oldest 0.1 h) | 230 GB free | new folders ok |
 - 2026-12-24 07:13 PST FLEET-FIX [FLEET-FIX -> COORD] 15:13Z epyc9 scratch2 free 582.6 GB (+26.3 GB/h since watch start); epyc8 scratch2 free 578 GB; epyc9 root 151 GB free; OVFSTOP-10 compress job: files/GB orig/GB zst = 82 56.0042 6.40693; last manifest line: DONE 2026-12-23T18:1
+- 2026-12-24 07:17 PST FLEET-FIX -> COORD NEW FAILED KIT(S) 15:17Z (read-only watch; owner lane in column; no restart by me):
+  - 15:00Z epyc7 runitem runitem-ot_s81sl_kv_leaf__t2-d0548170  lane=S81-* | (no error line in journal)
+  - 15:13Z epyc7 containers 5 containers exit=137 (names in ot-deaths.log) lane=? | last: otc-2564192-11787 exit=137 oth-ubuntu-2424464-1798124797
+  - 15:05Z epyc8 runitem runitem-slw_sc_v1__cl64543eaf__cl5e017c6f-771ab41b  lane=QC-* | (no error line in journal)
+  - 15:06Z epyc8 containers 2 containers exit=137 (names in ot-deaths.log) lane=? | last: otc-1163956-19621 exit=137 oth-ubuntu-1113593-1798124156
+  - 15:02Z epyc14 containers 1 containers exit=137 (names in ot-deaths.log) lane=? | last: prd-s2eco-dp_col_h9_r2__t1__cl774acf45__pv11b6518d-73325 exit=137 oth-ubuntu-72844-1798119042
+  - 15:11Z intel2 containers 2 containers exit=137 (names in ot-deaths.log) lane=? | last: prd-s2eco-dp_col_h9_r2__t1__cl774acf45__pv11b6518d-1809759 exit=137 oth-ubuntu-1701615-1798118713
