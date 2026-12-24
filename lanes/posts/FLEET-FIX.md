@@ -2731,3 +2731,8 @@
   epyc13 ? GB free, change n/a GB, top writer: no process >1 MB/min (container/overlay writes not per pid)
   intel2 ? GB free, change n/a GB, top writer: no process >1 MB/min (container/overlay writes not per pid)
   intel3 ? GB free, change n/a GB, top writer: no process >1 MB/min (container/overlay writes not per pid)
+- 2026-12-23 20:06 PST FLEET-FIX -> COORD NEW FAILED KIT(S) 04:06Z (read-only watch; owner lane in column; no restart by me):
+  - 03:39Z epyc7 KW_FAIL runitem_gx311b_cl92142dac.log private/QC-REBUILD-2 lane=QC-REBUILD | KW_FAIL gen: KIT_RTL_CLOSURE {} KW_REGION_GUIDE none KIT_RTL_CLOSURE {} KW_REGION_GUIDE none gen phys: NOTE ty
+  - 03:51Z epyc9 containers 1 containers exit=137 (names in ot-deaths.log) lane=? | last: ap-render-dpkit-kv3_hub_Wo-3172375-667510 exit=137 oth-ubuntu-667237-1798084117
+  - 04:01Z epyc13 containers 1 containers exit=137 (names in ot-deaths.log) lane=? | last: ap-render-prd-s2eco-dp_phy_bridge__8_12-3520233-in-4168469 exit=137 oth-ubuntu-4167661-1798084823
+  - 03:57Z intel2 containers 10 containers exit=137 (names in ot-deaths.log) lane=? | last: so_282742_pg_24300 exit=137 oth-ubuntu-3589897-1798013115
