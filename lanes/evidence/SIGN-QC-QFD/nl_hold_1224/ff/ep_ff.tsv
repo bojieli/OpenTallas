@@ -1,0 +1,9 @@
+endpoint	startpoint	start_kind	end_kind	ff_hold_slack_ps
+u_g.u_tile.u_tile.u_logic.u_me.g_hier.g_sl[1].g_hd.g_flq.q[7]$_DFF_PN0_/D	u_g.u_tile.u_tile.u_logic.u_me.g_hier.g_sl[1].g_hd.u_lh.u_native_rawleaf/fault_q[3]	reg	reg	-17.25
+u_g.u_tile.u_tile.u_logic.u_me.g_hier.g_sl[1].g_hd.g_flq.q[5]$_DFF_PN0_/D	u_g.u_tile.u_tile.u_logic.u_me.g_hier.g_sl[1].g_hd.u_lh.u_native_rawleaf/fault_q[29]	reg	reg	-11.04
+u_g.u_tile.u_tile.u_logic.u_me.g_hier.g_sl[1].g_hd.g_flq.q[0]$_DFF_PN0_/D	u_g.u_tile.u_tile.u_logic.u_me.g_hier.g_sl[1].g_hd.u_lh.u_native_rawleaf/fault_q[25]	reg	reg	-9.59
+u_g.u_tile.u_tile.u_logic.u_me.g_hier.g_sl[1].g_hd.g_flq.q[4]$_DFF_PN0_/D	u_g.u_tile.u_tile.u_logic.u_me.g_hier.g_sl[1].g_hd.u_lh.u_native_rawleaf/fault_q[33]	reg	reg	-7.00
+u_g.u_tile.u_tile.u_logic.u_me.g_hier.g_sl[1].g_hd.g_flq.q[3]$_DFF_PN0_/D	u_g.u_tile.u_tile.u_logic.u_me.g_hier.g_sl[1].g_hd.u_lh.u_native_rawleaf/fault_q[37]	reg	reg	-5.34
+u_g.u_tile.u_tile.u_logic.t_out[109]$_DFF_P_/D	u_g.u_tile.u_tile.u_logic.u_me.g_hier.g_sl[1].g_hd.u_lh.u_native_rawleaf/t_out[45]	reg	reg	-3.65
+u_g.u_tile.u_tile.u_logic.t_out[110]$_DFF_P_/D	u_g.u_tile.u_tile.u_logic.u_me.g_hier.g_sl[1].g_hd.u_lh.u_native_rawleaf/t_out[46]	reg	reg	-2.97
+u_g.u_tile.u_tile.u_logic.u_me.g_hier.g_sl[1].g_hd.g_flq.q[1]$_DFF_PN0_/D	u_g.u_tile.u_tile.u_logic.u_me.g_hier.g_sl[1].g_hd.u_lh.u_native_rawleaf/fault_q[41]	reg	reg	-2.73
