@@ -100164,3 +100164,4 @@ intel3: ok
   epyc13 ? GB free, change n/a GB, top writer: no process >1 MB/min (container/overlay writes not per pid)
   intel2 ? GB free, change n/a GB, top writer: no process >1 MB/min (container/overlay writes not per pid)
   intel3 ? GB free, change n/a GB, top writer: no process >1 MB/min (container/overlay writes not per pid)
+- 2026-12-24 04:10 PST ALERT [FLEET-OPS-R -> COORD] intel2 root 10295 MB free (< 15 GB); skyhum-work 223 GB (owner job, untouched). cron root_watch.sh

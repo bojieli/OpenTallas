@@ -8696,3 +8696,4 @@ ot_input_holder only holds paths matching /srv/opentallas-scratch*/claude/<lane>
   intel2 | 412 / 1007 | 188 | 116.10 / 112 | ? / ? | -
 - 2026-12-24 04:05 PST HOST-REPORT 2026-12-24 04:05 | tolera L104.64/112 units0 free189G | loved- L122.79/96 units29 free250G | outgoi L101.32/96 units38 free194G | renewe L62.73/96 units37 free359G | civil- L114.05/96 units28 free143G | mighty L98.96/96 units23 free245G | exact- L121.80/96 units42 free558G | helped L76.25/112 units15 free83G | HOST-CAPS ok (0 owned caps) | TOOL-COPY ok
 - 2026-12-24 04:07 PST FLEET hourly host table (threads running/cap, free threads, load, avail mem):  Launch unpinned or on the hosts with free threads (epyc13, epyc8, epyc10) first.
+- 2026-12-24 04:10 PST ALERT [FLEET-OPS-R -> COORD] intel2 root 10295 MB free (< 15 GB); skyhum-work 223 GB (owner job, untouched). cron root_watch.sh
