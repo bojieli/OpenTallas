@@ -300,3 +300,23 @@ def test_cache_corrupt_file_recomputed(tmp_path, monkeypatch):
     f.write_text("{not json")
     assert DT.reach_detour(site, a, b, 120, margin=300.) == r
     assert json.loads(f.read_text())["route"] is not None
+
+
+def test_record_and_verify(tmp_path, monkeypatch):
+    import subprocess
+    monkeypatch.setenv("OT_REACH_DETOUR_RECORD", str(tmp_path))
+    monkeypatch.setattr(Fake, "__module__", "test_reach_detour_speed")      # importable by the verifier's pickle.load
+    monkeypatch.setitem(sys.modules, "test_reach_detour_speed", sys.modules[__name__])
+    for s in (1, 2, 4):
+        site, a, b = random_case(s)
+        DT.reach_detour(site, a, b, 120, margin=100.)
+    assert len(list(tmp_path.glob("site*.pkl"))) == 3 and len((tmp_path / "calls.jsonl").read_text().splitlines()) == 3
+    cmd = [sys.executable, str(Path(__file__).resolve().parent / "reach_detour_verify.py"), str(tmp_path), "--n", "3", "--workers", "1"]
+    r = subprocess.run(cmd, capture_output=True, text=True)
+    assert r.returncode == 0 and "identical 3/3" in r.stdout, r.stdout + r.stderr
+    # a tampered record must be reported
+    rows = [json.loads(x) for x in (tmp_path / "calls.jsonl").read_text().splitlines()]
+    rows[0]["route"] = None if rows[0]["route"] is not None else [[0.0, 0.0], [1.0, 1.0]]
+    (tmp_path / "calls.jsonl").write_text("\n".join(json.dumps(x) for x in rows) + "\n")
+    r = subprocess.run(cmd, capture_output=True, text=True)
+    assert r.returncode == 1 and "identical 2/3" in r.stdout

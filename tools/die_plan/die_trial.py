@@ -1891,6 +1891,8 @@ def reach_detour(site, a, b, reach, step=5.4, margin=600.0, turn_um=20.0, max_ex
     if os.environ.get("OT_REACH_DETOUR_LEGACY") == "1":
         return reach_detour_legacy(site, a, b, reach, step, margin, turn_um, max_expand)
     cdir = os.environ.get("OT_REACH_DETOUR_CACHE")
+    if os.environ.get("OT_REACH_DETOUR_RECORD"):
+        return _rd_recorded(site, a, b, reach, step, margin, turn_um, max_expand)
     if not cdir or getattr(site, "bay", None) is not None:
         return reach_detour_fast(site, a, b, reach, step, margin, turn_um, max_expand)
     path = os.path.join(cdir, _rd_cache_key(site, a, b, reach, step, margin, turn_um, max_expand) + ".json")
@@ -1909,6 +1911,30 @@ def reach_detour(site, a, b, reach, step=5.4, margin=600.0, turn_um=20.0, max_ex
         os.replace(tmp, path)
     except OSError:
         pass
+    return route
+
+
+def _rd_recorded(site, a, b, reach, step, margin, turn_um, max_expand):
+    """OT_REACH_DETOUR_RECORD=<dir>: evidence for the legacy-vs-new identity check.  Runs the new search, appends one line
+    {site, a, b, reach, step, margin, turn_um, max_expand, route, sec} to <dir>/calls.jsonl and pickles each site
+    once to <dir>/site<site>.pkl (a bay site is not pickled: site null); tools/die_plan/reach_detour_verify.py replays a sample of the calls with the legacy function"""
+    import pickle
+    d = os.environ["OT_REACH_DETOUR_RECORD"]
+    os.makedirs(d, exist_ok=True)
+    reg = _rd_recorded.__dict__.setdefault("sites", {})        # id(site) -> (index, site kept alive)
+    if id(site) not in reg or reg[id(site)][1] is not site:
+        reg[id(site)] = (len(reg), site)
+        if getattr(site, "bay", None) is None:
+            pk = os.path.join(d, f"site{reg[id(site)][0]}.pkl")
+            with open(pk + ".tmp", "wb") as fh:
+                pickle.dump(site, fh, protocol=4)
+            os.replace(pk + ".tmp", pk)
+    sid = reg[id(site)][0] if getattr(site, "bay", None) is None else None
+    t0 = time.time()
+    route = reach_detour_fast(site, a, b, reach, step, margin, turn_um, max_expand)
+    with open(os.path.join(d, "calls.jsonl"), "a") as fh:
+        fh.write(json.dumps(dict(site=sid, a=list(a), b=list(b), reach=reach, step=step, margin=margin, turn_um=turn_um,
+                                 max_expand=max_expand, route=route, sec=round(time.time() - t0, 3))) + "\n")
     return route
 
 
