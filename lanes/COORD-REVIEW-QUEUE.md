@@ -100608,3 +100608,4 @@ intel3: ok
 - 2026-12-24 05:19 PST FLEET-FIX [FLEET-FIX -> COORD] WAITER TABLE 13:19Z [intel2 back above 100 GB: new folders allowed, heavy routes still do not belong there (COORD); hosts under 50 GB scratch2 do not admit], waiting >15 min only, unfinished HEAD/QC first by age (epyc13 excluded as a target; epyc9 keeps 100 GB for HEAD; epyc7, epyc10, epyc14, intel2 open to all lanes (COORD 12-23); epyc10: no new job over 32 GB):
   31 min | SIGN-QC-QFD-OWN | ..-scratch2/claude/private/SIGN-QC-QFD-OWN/cbf_gk2 | asked epyc10 | declared 70 -> keep (?) | client-blocked 4017089 python3 /home/ubuntu/. | admits now: epyc14,epyc10,epyc8,intel3
 - 2026-12-24 05:20 PST FLEET epyc8 disk 05:20 PST: 97% used, 260 GB free (posted on change only: bucket or >=15 GB step; last 155 GB)
+- OPS-LANE 05:20 PST trend: intel3 scratch2 264667 MB.
