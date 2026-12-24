@@ -101587,3 +101587,4 @@ intel3: ok
 - 2026-12-24 07:37 PST FLEET fleet-watch ALERT epyc8: MEM<100GB. MemAvailable 88 GB of 1007, scratch2 free 554 GB, load 100.10 (hw threads 96), job threads ?/?. Redirect the next launches.
 - 2026-12-24 07:38 PST STATE [MERGE-QUEUE -> COORD] drift cleared: epyc7: rt/current c343b6843b42 != hub 2da4f8b8e25d
 - 2026-12-24 07:38 PST DIED [DRC-TRUTH-POOL] ot-run otrun-civil-redfish-22587 on civil-redfish: rc=78 after 6 s, ended 15:38:41, log none, cmd: --mem 64 --threads 8 --hosts epyc10 --dir /srv/opentallas-scratch2/claude/DRC-TRUTH-POOL/slw_hc2__cla3497502__cldc737267-a4b1f498c4c6/winctl | class=NOT-RUN cause=NOT-RUN SETUP: NOT-RUN SETUP missing input /srv/opentallas-scratch2/claude/DRC-TRUTH-POOL/slw_hc2__cla3497502__cldc737267-a4b1f498c4c6/winctl2/f
+- 2026-12-24 07:39 PST ALERT [OT-TOOLS-SYNC -> COORD] runtime sync still failing for 5961 min, rt/current 00258f01b78c: exit 4 (see /home/ubuntu/merge-queue/log)
