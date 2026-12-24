@@ -11110,3 +11110,5 @@
 - 2026-12-24 15:28 PST FLEET watch: epyc7 MemAvailable 9.9% (line 10%, level 1). Top 3 by memory: 97 GB /prd-s2eco-dp_svc_hi_dsdv_svc_rs__t4_att-2464951 paused=false oth-ubuntu-2463241-1798124861;97 GB /dpkit-dsdv_slice_kv512_C__t1-498842 paused=false oth-ubuntu-497803-1798113157;80 GB /prd-s2eco-dp_svc_hi_dsdv_svc_pvso_entry__t1_rs-2462902 paused=false oth-ubuntu-2461391-1798124857; No action by me.
 - 2026-12-24 15:30 PST FLEET-FIX ALARM local machine / free 32 GB < 40 GB
 - 2026-12-24 15:33 PST FLEET fleet-watch ALERT epyc7: MEM<100GB. MemAvailable 99 GB of 1007, scratch2 free 468 GB, load 142.67 (hw threads 96), job threads ?/?. Redirect the next launches.
+- 2026-12-24 15:39 PST FLEET epyc13 hourly: dockerd D-state 6 of 220 threads; io PSI avg10=39.33 avg60=37.82; load 140.72
+- 2026-12-24 15:39 PST FLEET watch: epyc8 MemAvailable 6.6% (line 10%, level 1). Top 3 by memory: 67 GB /prd-s2eco-dp_kv3_hgi_v8-2359215 paused=false oth-ubuntu-4001292-1798095465;49 GB /otc-518295-28167 paused=false oth-ubuntu-517496-1798151385;41 GB /prd-s2eco-dp_col_h9_r0_p4__t1__clcb2fbfe8__pvec137455-3697553 paused=false oth-ubuntu-3497675-1798148979; No action by me.
