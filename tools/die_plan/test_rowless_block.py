@@ -57,19 +57,30 @@ namespace eval ::ord {}
 namespace eval ::odb {}
 set ::created {}
 set ::destroyed {}
+set ::BLKS {}
+set ::nbk 0
+set ::PROP [dict create]
 proc obj {name d} { set ::OBJ($name) $d; proc $name {m args} {
     set n [lindex [info level 0] 0]; if {[dict exists $::OBJ($n) $m]} { return [dict get $::OBJ($n) $m] }; error "$n: no method $m" } }
+proc box {name x0 y0 x1 y1} { obj $name [list xMin $x0 xMax $x1 yMin $y0 yMax $y1] }
 proc ::ord::get_db_block {} { return BLK }
-proc ::odb::dbBlockage_create {b x0 y0 x1 y1} { lappend ::created [list $x0 $y0 $x1 $y1]; return bk[llength $::created] }
-proc ::odb::dbBlockage_destroy {b} { lappend ::destroyed $b }
-obj CORE {xMin 0 xMax 100000 yMin 0 yMax 20000}
-obj BB0 {xMin 0 xMax 40000 yMin 0 yMax 10000}
-obj BB1 {xMin 60000 xMax 100000 yMin 0 yMax 10000}
-obj BB2 {xMin 0 xMax 100000 yMin 10000 yMax 20000}
-obj ROW0 {getBBox BB0}
-obj ROW1 {getBBox BB1}
-obj ROW2 {getBBox BB2}
-obj BLK {getDbUnitsPerMicron 1000 getCoreArea CORE getRows {ROW0 ROW1 ROW2} getInsts {} getBlockages {}}
+proc BLK {m args} { switch -- $m {
+  getDbUnitsPerMicron {return 1000} getCoreArea {return CORE} getRows {return $::ROWS} getInsts {return $::INSTS} getBlockages {return $::BLKS}
+  default {error "BLK: no method $m"} } }
+proc ::odb::dbBlockage_create {b x0 y0 x1 y1} { lappend ::created [list $x0 $y0 $x1 $y1]; set n BK[incr ::nbk]; box ${n}_bb $x0 $y0 $x1 $y1; obj $n [list getBBox ${n}_bb]; lappend ::BLKS $n; return $n }
+proc ::odb::dbBlockage_destroy {b} { lappend ::destroyed $b; set ::BLKS [lsearch -all -inline -not -exact $::BLKS $b] }
+proc ::odb::dbStringProperty_find {b n} { if {[dict exists $::PROP $n]} { proc ::PROP_$n {m} "return \[dict get \$::PROP $n\]"; return ::PROP_$n }; return NULL }
+proc ::odb::dbStringProperty_create {b n v} { dict set ::PROP $n $v; return ::PROP_$n }
+proc ::odb::dbProperty_destroy {p} { dict unset ::PROP [string range $p 7 end] }
+box CORE 0 0 100000 20000
+proc row {name x0 y0 x1 y1} { box ${name}_bb $x0 $y0 $x1 $y1; obj $name [list getBBox ${name}_bb] }
+row ROW0 0 0 40000 10000
+row ROW1 60000 0 100000 10000
+row ROW2 0 10000 100000 20000
+set ::ROWS {ROW0 ROW1 ROW2}
+set ::INSTS {}
+proc inst {name x0 y0 x1 y1 block status} { box ${name}_bb $x0 $y0 $x1 $y1; obj ${name}_m [list isBlock $block]
+  obj $name [list getName $name getMaster ${name}_m getBBox ${name}_bb isPlaced 1 getPlacementStatus $status] }
 """
 
 
@@ -78,16 +89,27 @@ def run_tcl(script, tmp):
         pytest.skip("no tclsh")
     (tmp / "mock.tcl").write_text(MOCK + script)
     r = subprocess.run(["tclsh", str(tmp / "mock.tcl")], capture_output=True, text=True, timeout=60)
-    assert r.returncode == 0, r.stdout + r.stderr
-    return r.stdout
+    return r.returncode, r.stdout, r.stderr
 
 
-def pre_run(tmp, minw=1.08, maxn=20000, rows_extra=""):
-    kit(tmp, "export PRE_GLOBAL_PLACE_TCL = " + str(tmp / "kit_pre.tcl") + "\n")
-    (tmp / "kit_pre.tcl").write_text('puts "KIT_PRE_RAN"\n')
-    G.install_rowless_block(tmp, "t", {"rowless_block": {"minw_um": minw, "maxn": maxn}})
-    hook = (tmp / "rowless_block_pre.tcl").read_text().replace("/work/", str(tmp) + "/")
-    return run_tcl(rows_extra + hook + "\nputs \"CREATED $::created\"\n", tmp)
+def run_ok(script, tmp):
+    rc, out, err = run_tcl(script, tmp)
+    assert rc == 0, out + err
+    return out
+
+
+def hooks(tmp, **key):
+    kit(tmp, "export PRE_GLOBAL_PLACE_TCL = " + str(tmp / "kit_pre.tcl") + "\nexport PRE_DETAIL_PLACE_TCL = " + str(tmp / "kit_dpl.tcl")
+        + "\nexport POST_DETAIL_PLACE_TCL = " + str(tmp / "kit_post.tcl") + "\n")
+    for n in ("pre", "dpl", "post"):
+        (tmp / f"kit_{n}.tcl").write_text(f'puts "KIT_{n.upper()}_RAN"\n')
+    G.install_rowless_block(tmp, "t", {"rowless_block": key})
+    return {n: (tmp / f"rowless_block_{n}.tcl").read_text().replace("/work/", str(tmp) + "/") for n in ("pre", "release", "post")}
+
+
+def pre_run(tmp, minw=1.08, maxn=20000, setup=""):
+    h = hooks(tmp, minw_um=minw, maxn=maxn)
+    return run_ok(setup + h["pre"] + "\nputs \"CREATED $::created\"\n", tmp)
 
 
 def test_pre_hook_blocks_exactly_the_cut_row_gap_and_runs_the_kits_hook_first(tmp_path):
@@ -103,35 +125,134 @@ def test_a_row_segment_narrower_than_minw_counts_as_row_less(tmp_path):
     assert "CREATED {0 0 100000 10000}" in out and "created 1 blockage(s)" in out
 
 
-CUT2 = "obj BB2 {xMin 0 xMax 40000 yMin 10000 yMax 20000}\n"      # the upper row is cut too: two blockages
+@pytest.mark.parametrize("width,counts", [(1080, True), (1079, False), (1081, True)])
+def test_a_row_of_exactly_minw_counts_as_rows_and_one_dbu_less_does_not(tmp_path, width, counts):
+    """MINW 1.08 um = 1080 dbu: a row segment of exactly that width is a row, 1079 is not"""
+    setup = f"row ROW0 0 0 {width} 10000\nrow ROW1 {width} 0 100000 10000\n"          # ROW0 is the segment under test, ROW1 the rest of the band
+    out = pre_run(tmp_path, setup=setup)
+    if counts:
+        assert "created" not in out.replace("OT_ROWLESS created", "") and "CREATED \n" in out + "\n"
+    else:
+        assert "CREATED {0 0 1079 10000}" in out
+
+
+CUT2 = "row ROW2 0 10000 40000 20000\n"      # the upper row is cut too: two blockages
 
 
 def test_more_boxes_than_maxn_does_nothing_and_says_so(tmp_path):
-    out = pre_run(tmp_path, maxn=2, rows_extra=CUT2)
+    out = pre_run(tmp_path, maxn=2, setup=CUT2)
     assert "created 2 blockage(s)" in out and "{40000 0 60000 10000}" in out and "{40000 10000 100000 20000}" in out
     (tmp_path / "x").mkdir()
-    out = pre_run(tmp_path / "x", maxn=1, rows_extra=CUT2)
+    out = pre_run(tmp_path / "x", maxn=1, setup=CUT2)
     assert "boxes exceeded: hook does nothing" in out and out.strip().endswith("CREATED")
 
 
-MACRO = ("obj MAST {isBlock 1}\nobj MBB {xMin 40000 xMax 60000 yMin 0 yMax 10000}\nobj INST {getMaster MAST getBBox MBB}\n"
-         "obj BLK {getDbUnitsPerMicron 1000 getCoreArea CORE getRows {ROW0 ROW1 ROW2} getInsts {INST} getBlockages {}}\n")
+MACRO = "inst M1 40000 0 60000 10000 1 PLACED\nset ::INSTS {M1}\n"
 
 
 def test_area_under_a_macro_is_not_blocked(tmp_path):
-    out = pre_run(tmp_path, rows_extra=MACRO)
-    assert "macros 200 " in out and "created" not in out.replace("OT_ROWLESS created", "") and "CREATED \n" in out + "\n"
-    assert "core-rows-macros-blocked = 0.000 % of core" in out
+    out = pre_run(tmp_path, setup=MACRO)
+    assert "macros 200 " in out and out.strip().endswith("CREATED") and "core-rows-macros-blocked = 0.000 % of core" in out
 
 
-def test_release_hook_removes_only_its_own_blockages_then_runs_the_kits_hook(tmp_path):
-    kit(tmp_path, "export PRE_DETAIL_PLACE_TCL = " + str(tmp_path / "kit_dpl.tcl") + "\n")
-    (tmp_path / "kit_dpl.tcl").write_text('puts "KIT_DPL_RAN"\n')
-    G.install_rowless_block(tmp_path, "t", {"rowless_block": {"fixed": False}})
-    (tmp_path / "rowless_boxes.txt").write_text("40000 0 60000 10000\n")
-    hook = (tmp_path / "rowless_block_release.tcl").read_text().replace("/work/", str(tmp_path) + "/")
-    mock = ("obj BBA {xMin 40000 xMax 60000 yMin 0 yMax 10000}\nobj BBB {xMin 1 xMax 2 yMin 3 yMax 4}\nobj BKA {getBBox BBA}\nobj BKB {getBBox BBB}\n"
-            "obj BLK {getDbUnitsPerMicron 1000 getCoreArea CORE getRows {ROW0 ROW1 ROW2} getInsts {} getBlockages {BKA BKB}}\n")
-    out = run_tcl(mock + hook + "\nputs \"DESTROYED $::destroyed\"\n", tmp_path)
+def test_a_macro_sticking_out_of_the_core_is_clipped_on_every_side(tmp_path):
+    # a macro 60000 wide centred on the gap and reaching beyond the core on the left, right, bottom and top: clipped to the core, so it covers the whole gap and nothing is blocked
+    out = pre_run(tmp_path, setup="inst M1 -5000 -5000 105000 25000 1 PLACED\nset ::INSTS {M1}\n")
+    assert out.strip().endswith("CREATED") and "macros 2000 " in out
+    out = pre_run(tmp_path / "y" if (tmp_path / "y").mkdir() is None else tmp_path, setup="inst M1 50000 -5000 70000 25000 1 PLACED\nset ::INSTS {M1}\n")
+    assert "CREATED {40000 0 50000 10000}" in out                      # macro covers x 50000-60000 of the gap (clipped in y to the core): the rest stays blocked
+
+
+def test_a_macro_touching_a_band_edge_does_not_cover_the_neighbouring_band(tmp_path):
+    # macro y 10000-20000 over the gap x 40000-60000: the lower band (y 0-10000) keeps its gap even though the macro's edge touches y = 10000
+    out = pre_run(tmp_path, setup="inst M1 40000 10000 60000 20000 1 PLACED\nset ::INSTS {M1}\n")
+    assert "CREATED {40000 0 60000 10000}" in out
+    (tmp_path / "z").mkdir()
+    out = pre_run(tmp_path / "z", setup="inst M1 40000 -10000 60000 0 1 PLACED\nset ::INSTS {M1}\n")        # below the core: no overlap with the band at y 0
+    assert "CREATED {40000 0 60000 10000}" in out
+
+
+def test_free_bands_with_the_same_x_extent_merge_into_one_blockage(tmp_path):
+    out = pre_run(tmp_path, setup="row ROW2 0 10000 40000 20000\nrow ROW3 60000 10000 100000 20000\nset ::ROWS {ROW0 ROW1 ROW2 ROW3}\n")
+    assert "CREATED {40000 0 60000 20000}" in out and "created 1 blockage(s)" in out          # one box over both bands, not two
+
+
+def test_a_non_block_instance_is_not_a_macro(tmp_path):
+    out = pre_run(tmp_path, setup="inst C1 40000 0 60000 10000 0 PLACED\nset ::INSTS {C1}\n")
+    assert "CREATED {40000 0 60000 10000}" in out and "macros 0 " in out
+
+
+def release_run(tmp, setup="", **key):
+    h = hooks(tmp, **key)
+    pre = run_ok(setup + h["pre"] + 'puts "PROP [dict get $::PROP ot_rowless_boxes]"\n', tmp)
+    return h, pre
+
+
+def test_the_record_of_the_pre_blockages_lives_in_the_database(tmp_path):
+    h, out = release_run(tmp_path)
+    assert "PROP 40000,0,60000,10000" in out
+
+
+def test_release_destroys_only_its_own_blockages_then_runs_the_kits_hook(tmp_path):
+    h = hooks(tmp_path, fixed=False)
+    (tmp_path / "rowless_boxes.txt").write_text("40000 0 60000 10000\n")           # side file only (no property in this db)
+    mock = "box BBB 1 3 2 4\nobj BKB {getBBox BBB}\nbox BBA 40000 0 60000 10000\nobj BKA {getBBox BBA}\nset ::BLKS {BKA BKB}\n"
+    out = run_ok(mock + h["release"] + "\nputs \"DESTROYED $::destroyed\"\n", tmp_path)
     assert "released 1 blockage(s)" in out and "DESTROYED BKA" in out and "BKB" not in out.split("DESTROYED")[1]
     assert out.index("released") < out.index("KIT_DPL_RAN") and "off rows after global placement: 0 of 0" in out
+
+
+def test_release_without_any_record_fails_loudly(tmp_path):
+    """PR-REVIEW-2: a 3_5 run in a fresh kit dir (no side file) used to say 'released 0' and leave the blockages in the final db"""
+    h = hooks(tmp_path, fixed=False)
+    rc, out, err = run_tcl("box BBA 40000 0 60000 10000\nobj BKA {getBBox BBA}\nset ::BLKS {BKA}\n" + h["release"], tmp_path)
+    assert rc != 0 and "no record of the ot_rowless_boxes blockages" in out + err and "KIT_DPL_RAN" not in out
+
+
+def test_release_finds_the_record_in_the_database_when_the_side_file_is_gone(tmp_path):
+    h = hooks(tmp_path)
+    out = run_ok(h["pre"] + "\n" + "file delete -force " + str(tmp_path / "rowless_boxes.txt") + "\n" + h["release"] + '\nputs "BLKS [llength $::BLKS]"\n', tmp_path)
+    assert "released 1 blockage(s)" in out
+
+
+def test_a_blockage_that_cannot_be_destroyed_is_an_error(tmp_path):
+    h = hooks(tmp_path, fixed=False)
+    (tmp_path / "rowless_boxes.txt").write_text("40000 0 60000 10000\n")
+    stuck = "box BBA 40000 0 60000 10000\nobj BKA {getBBox BBA}\nset ::BLKS {BKA}\nproc ::odb::dbBlockage_destroy {b} { }\n"
+    rc, out, err = run_tcl(stuck + h["release"], tmp_path)
+    assert rc != 0 and "remain after the release" in out + err
+
+
+FIXED = ("inst TAP1 0 0 1000 1000 0 FIRM\ninst TAP2 0 1000 1000 2000 0 FIRM\ninst TAP3 5000 0 6000 1000 0 LOCKED\ninst FILL 9000 0 9500 1000 0 PLACED\n"
+         "inst MAC 20000 0 30000 5000 1 FIRM\nset ::INSTS {TAP1 TAP2 TAP3 FILL MAC}\n")
+
+
+def test_fixed_cells_become_merged_blockages_in_release_and_only_those_leave_in_post(tmp_path):
+    h = hooks(tmp_path)
+    out = run_ok(FIXED + h["pre"] + h["release"] + "\nputs \"AFTER_REL [llength $::BLKS]\"\n"
+                 "box KIT 7 8 9 10\nobj KITBK {getBBox KIT}\nlappend ::BLKS KITBK\n" + h["post"] + "\nputs \"AFTER_POST $::BLKS\"\n", tmp_path)
+    assert "fixed std cells 3 -> 2 blockage(s)" in out              # FIRM + LOCKED count, PLACED and block instances do not; TAP1+TAP2 merge vertically
+    assert (tmp_path / "rowless_fixed_boxes.txt").read_text().split() == ["0", "0", "1000", "2000", "5000", "0", "6000", "1000"]
+    assert "AFTER_REL 2" in out and "removed 2 fixed-cell blockage(s)" in out
+    assert "AFTER_POST KITBK" in out                                  # a blockage of the kit survives the post hook
+    assert out.index("removed 2") < out.index("KIT_POST_RAN")
+
+
+def test_fixed_off_makes_no_fixed_blockage_and_post_is_a_no_op(tmp_path):
+    h = hooks(tmp_path, fixed=False)
+    out = run_ok(FIXED + h["pre"] + h["release"] + h["post"], tmp_path)
+    assert "fixed std cells" not in out and "removed 0 fixed-cell blockage(s)" in out
+
+
+def test_post_without_a_record_fails_loudly_and_a_stuck_blockage_is_an_error(tmp_path):
+    h = hooks(tmp_path)
+    rc, out, err = run_tcl(h["post"], tmp_path)
+    assert rc != 0 and "no record of the fixed-cell blockages" in out + err
+    rc, out, err = run_tcl(FIXED + h["pre"] + h["release"] + "\nproc ::odb::dbBlockage_destroy {b} { }\n" + h["post"], tmp_path)
+    assert rc != 0 and "remain after the post hook" in out + err
+
+
+def test_the_last_band_is_clamped_to_the_core_top(tmp_path):
+    # core 15000 high with a 10000 row pitch: the second band is only 5000 high, its blockage must end at the core top, not at 20000
+    out = pre_run(tmp_path, setup="box CORE 0 0 100000 15000\nrow ROW2 0 10000 40000 15000\nrow ROW3 60000 10000 100000 15000\nset ::ROWS {ROW0 ROW1 ROW2 ROW3}\n")
+    assert "CREATED {40000 0 60000 15000}" in out

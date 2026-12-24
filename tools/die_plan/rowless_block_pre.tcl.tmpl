@@ -6,6 +6,11 @@
 # more = the hook does nothing and says so).  Writes /work/rowless_boxes.txt (dbu x0 y0 x1 y1) and /work/rowless_provenance.json.  Chains the kit's own hook first.
 uplevel #0 {
   source @GBASE@
+  proc ot_rl_set_record {gb name value} {
+    set old [odb::dbStringProperty_find $gb $name]
+    if {$old ne "NULL" && $old ne ""} { odb::dbProperty_destroy $old }
+    odb::dbStringProperty_create $gb $name $value
+  }
   proc ot_rl_env {k d} { if {[info exists ::env($k)] && $::env($k) ne ""} { return $::env($k) } else { return $d } }
   # sub-intervals: union of sorted [a b] lists -> merged list
   proc ot_rl_union {iv} {
@@ -53,8 +58,10 @@ uplevel #0 {
     # independent check: rows(valid) + macros + blocked vs core, macro/rows overlap counted once by the sweep, so report both
     set resid [expr {100.0*($corearea-$valid-$macarea-$blockarea)/$corearea}]
     puts [format "OT_ROWLESS core %.0f um2 macros %.0f rows(valid) %.0f narrow-rows %.0f blocked %.0f um2 in %d boxes; core-rows-macros-blocked = %.3f %% of core" [expr {$corearea/$s}] [expr {$macarea/$s}] [expr {$valid/$s}] [expr {$narrowarea/$s}] [expr {$blockarea/$s}] [llength $boxes] $resid]
-    if {[llength $boxes] > $MAXN} { puts "OT_ROWLESS $MAXN boxes exceeded: hook does nothing" } else {
+    if {[llength $boxes] > $MAXN} { ot_rl_set_record $gb ot_rowless_boxes ""; puts "OT_ROWLESS $MAXN boxes exceeded: hook does nothing" } else {
       foreach b $boxes { odb::dbBlockage_create $gb [lindex $b 0] [lindex $b 1] [lindex $b 2] [lindex $b 3] }
+      # the record of what this hook made lives IN the database (block property), so a resume in a fresh kit dir still knows its blockages
+      ot_rl_set_record $gb ot_rowless_boxes [join [lmap b $boxes {join $b ,}] ";"]
       set f [open /work/rowless_boxes.txt w]; foreach b $boxes { puts $f $b }; close $f
       set f [open /work/rowless_provenance.json w]
       puts $f [format "{\"hook\":\"rowless_block_pre.tcl\",\"minw_um\":%s,\"boxes\":%d,\"blocked_um2\":%.0f,\"rows_valid_um2\":%.0f,\"macros_um2\":%.0f,\"core_um2\":%.0f,\"resid_pct\":%.4f}" [ot_rl_env OT_ROWLESS_MINW 1.08] [llength $boxes] [expr {$blockarea/$s}] [expr {$valid/$s}] [expr {$macarea/$s}] [expr {$corearea/$s}] $resid]
