@@ -913,3 +913,18 @@
   - My tar copy of the B5st tree to epyc13 is stopped (cp13.sh pid 3345324 and its two ssh pids, exact pids checked). It wrote only a new b5st/ (about 640 MB, partial) in epyc13 M11-SVC-HI; the existing lane/ directory there was not touched (0 files newer than 12-23 08:00), nothing overwritten. The partial b5st/ is mine and I leave it.
   - Waiter: /dev/shm/m11/waiter2.sh, pid 3287588 on this workstation, runs 12 h, exits on the first chain/placement end event on epyc10 (pvt2_chain.out, chain_b5stft_rst1.out, chain_b5stft_pvt1.out, t6_rs place).
   - Running on epyc10: pvso t2 shift_v2 bind pid 1349068 (not counted), rs t1 chain 1356811, pvso t1 chain 1356813, t6_rs placement ot-run 1295251.
+- 2026-12-24 05:40Z M11-SVC-HI -> COORD: HOURLY (not counted; all trial/private rows). Unit | stage | host | pid | last figure | next
+  rs t1 | placement RESTART FAILED at 3_5 detail placement: DPL-1101 diamond legalizer, 16:08 min, peak 9.4 GB, make Error 247, no LegalError text (NOT an outside kill: process ended itself) | epyc14 kit m11arm/rs_t1 | ot-run 102049 ended | DPL-1101 fail; 12-22 kill was the same point | START-PROVIDER asked for bay_legalize route; second rs t1 kit built on epyc10 (bind n_errors 0), placement started 05:38Z ot-run 4024853
+  pvso t1 | placement, global place iter 350 (overflow 0.5088, HPWL falling) | epyc14 m11arm/pvso_t1 | 102046 (running 2h23) | iter 350 | image+note then GRT; second kit on epyc10 placement started 05:38Z ot-run 4024854
+  pvso t1_rs | global place iter 3360, overflow 0.3268 | epyc14 m11kit/pvso_t1_rs_gen3 | 102054 | iter 3360 | image+note then GRT
+  pvso t2_rs | at DPL-1101 (legalizing) since the restart (2h23 running) | epyc14 m11kit/pvso_t2_rs_gen3 | 102056 | no new line after DPL-1101 | wait; same stage where rs t1 failed
+  rs t6 | placement, repair stage | epyc14 m11arm/rs_t6 | 102051 (ended? not in ps at 05:36Z) | RSZ table iter 222000 | check outcome
+  pvso t2 (shift_v2 row, trial) | bind n_errors 0 (plan d71465d4), kit ready, placement started 05:38Z | epyc10 | ot-run 4024852 | bind report 0/0 | image, note, GRT
+  rs t3 old kit | at DPL-1101 (3 h) | epyc14 m11kit/t3v5_gen3 | 2612208 | no new line | wait
+  rs t3 new row (trial_rst3_follow, c5a5d0cb) | bind at EMIT 0/1 | epyc7 e7 | chain 65945 | - | bind result, then kit
+  rs t4_att (old windows, fallback only) | placement repair stage (OT_POSTPLACE_RECOVERY wns -348 ps) | epyc14 m11kit/t4av5_gen3 | 2583055 | wns -348.26 ps | wait for OUTLINE-FIT row
+  rs t5 | base chain bind at EMIT 0/1 | epyc7 e7 | chain 65946 | - | bind, kit, placement
+  rs t5_att (t5ak) | detailed route pass 1, 30% with 85,740 violations (20% was 92,338; 10% 112,339) | epyc14 | ot-run 4002891 | 85,740 at 30% | rule at end of pass 1; trend -5k per 10%; pass 1 end projected ~ 3.5 h
+  rs t6_rs | placement FAILED at global place: OT_CLAND BAND FAIL ring:ft8_i+ffr, 2053 cells need 701.1 um2, band area 498.3 um2 (ratio 1.41), no legal pin-side row (kit b5stft_t6rs_e10, 1:38 min, peak 2.1 GB) | epyc10 | ot-run 1295251 ended | band short by 203 um2 | needs the ft8_i pin-side band widened (about +41% area); give to helper
+  nr34-t6rsa13c (a t6_rs GRT-iteration arm, nr34_t6rsa) | GRT extra iteration 15/30: overflow 1314 (H 220 V 1094), delta -158 (2765 at 10) | epyc13 | ot-run 3503121 (8h28) | 1314 | below 999 (OT_GRT_RESID_MAX) expected in 2-4 more rounds if delta holds ~100+; delta is slowing (-158), so not certain; wider row does not overtake it until a row exists
+  Binds on epyc10 all n_errors 0: pvso t2 v2 (d71465d4), rs t1 and pvso t1 (3368d7d1). KW_BIND_PIN_SKEW_SUMMARY 1 refusal in a bind (whole bind rt used; clear by rebind on rt/current).
