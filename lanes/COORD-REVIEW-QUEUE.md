@@ -102217,3 +102217,4 @@ intel3: ok
   - 17:09Z epyc13 containers 1 containers exit=137 (names in ot-deaths.log) lane=? | last: ot-rb-1913889-0-check exit=137 oth-ubuntu-1476710-1798130727
   - 17:06Z intel2 containers 5 containers exit=137 (names in ot-deaths.log) lane=? | last: otc-4079698-4765 exit=137 oth-ubuntu-4076716-1798131881
 - 2026-12-24 09:17 PST DISK-CANARY ALERT (FLEET-FIX, epyc7 watch): epyc13 256 MB dsync median of three samples = 60.056100270 s (samples 108.545130210,13.576041285,60.056100270, io PSI avg10/avg60 12.64 11.42) at 17:14Z (limit 20 s): big starts wait on epyc13 until it is under 20 s; no job stopped.
+- 2026-12-24 09:18 PST FLEET-FIX [FLEET-FIX -> COORD] 17:18Z epyc9 scratch2 free 596.1 GB (+24.5 GB/h since watch start); epyc8 scratch2 free 480 GB; epyc9 root 151 GB free; OVFSTOP-10 compress job: files/GB orig/GB zst = 82 56.0042 6.40693; last manifest line: DONE 2026-12-23T18:1
