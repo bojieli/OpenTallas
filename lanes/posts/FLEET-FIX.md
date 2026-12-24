@@ -3787,3 +3787,9 @@
   - 12:38Z epyc10 KW_FAIL CHAIN.log CLOSURE-SVC-LO/lane1222/arm_t3_wide_slr lane=CLOSURE-SVC-LO | 2026-12-24T12:02:07Z STOP FAIL rc=1: KW_FAIL kit_rtl: ot-run: io pressure full avg60: epyc10 0.3 % ot-run: rt 
   - 12:48Z epyc14 marker FAIL_route S81-DSDV-LIVE/b6L/armb_t3a/gen/dsdv_slice_c1x_C__t3 lane=S81-DSDV-LIVE | FAIL_route make exit 2: 2_2_floorplan_macro.log: [ERROR MPL-0041] Couldn't place u_bound.u_u_s_2S_u_lp_u_xg.u_
   - 12:45Z epyc14 containers 1 containers exit=137 (names in ot-deaths.log) lane=? | last: otc-3556992-19867 exit=137 oth-ubuntu-3508805-1798115920
+- 2026-12-24 05:00 PST FLEET-FIX 30-min disk line 13:00:38Z (epyc7/8 DISK-3, epyc14 DISK-2)
+  epyc9 ? GB free, change n/a GB, top writer: no process >1 MB/min (container/overlay writes not per pid)
+  epyc10 ? GB free, change n/a GB, top writer: no process >1 MB/min (container/overlay writes not per pid)
+  epyc13 ? GB free, change n/a GB, top writer: no process >1 MB/min (container/overlay writes not per pid)
+  intel2 ? GB free, change n/a GB, top writer: no process >1 MB/min (container/overlay writes not per pid)
+  intel3 ? GB free, change n/a GB, top writer: no process >1 MB/min (container/overlay writes not per pid)
