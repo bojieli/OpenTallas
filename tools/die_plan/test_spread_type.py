@@ -1322,3 +1322,50 @@ def test_default_keeps_clear_only_failing_bands_and_names_the_shortage():
     fn = type("F", (), {"names": {(0.0, 0.0, 100.0, 100.0): "bandX"}, "__call__": lambda self, x: [[0.0, 0.0, 100.0, 100.0]]})()
     moves, errs = S.keep_clear_pass(nr, fn, 100.0, 100.0, 10.0, 4.32)
     assert errs and "bandX" in errs[0] and "short by" in errs[0] and "east" in errs[0]
+
+
+def test_verify_exempts_only_order_of_macros_the_band_pass_moved():
+    old = [(0.0, 0.0, 10.0, 10.0), (20.0, 0.0, 30.0, 10.0)]
+    new = [(40.0, 0.0, 50.0, 10.0), (20.0, 0.0, 30.0, 10.0)]          # macro 0 jumped over macro 1
+    assert any("order crossed" in e for e in S.verify(old, new, 100.0, 100.0))
+    assert not S.verify(old, new, 100.0, 100.0, free={0})
+    new2 = [(25.0, 0.0, 35.0, 10.0), (20.0, 0.0, 30.0, 10.0)]
+    assert any("overlap" in e for e in S.verify(old, new2, 100.0, 100.0, free={0}))      # overlap is never exempt
+
+
+def _clean_rep():
+    return {"info": {}, "relay_sites_no_legal_site": [], "reset_tree_error": None, "port_window_errors": [], "hot_channel_errors": [],
+            "ft_sites_on_macros": 0, "row_errors": []}
+
+
+def test_row_refused_for_every_error_class_including_keep_clear_errors():
+    assert not S.row_refused(_clean_rep(), [])
+    for k, v in (("keep_clear_errors", ["x"]), ("cut_errors", ["x"])):
+        rep = _clean_rep()
+        rep["info"][k] = v
+        assert S.row_refused(rep, [])
+    for k, v in (("relay_sites_no_legal_site", ["x"]), ("reset_tree_error", "e"), ("port_window_errors", ["x"]), ("hot_channel_errors", ["x"]),
+                 ("ft_sites_on_macros", 1), ("row_errors", ["x"]), ("taps_no_legal_site", ["x"]), ("reset_local_taps_no_legal_site", ["x"]),
+                 ("taps_rebalance_error", "e"), ("bit_sites_error", "e")):
+        rep = _clean_rep()
+        rep[k] = v
+        assert S.row_refused(rep, []), k
+    assert S.row_refused(_clean_rep(), ["failed station"])
+
+
+def test_no_spread_moves_nothing_unless_a_band_needs_it():
+    P = _plan(_packed())
+    t, ms, old, new, disp, info = S.spread(P, "T", no_spread=True)
+    assert new == old and all(abs(d[0]) < 1e-9 and abs(d[1]) < 1e-9 for d in disp)
+    P = _plan(_packed())
+    t, ms, old, new, disp, info = S.spread(P, "T")
+    assert any(abs(d[0]) > 1e-6 or abs(d[1]) > 1e-6 for d in disp)             # the normal run does spread
+
+
+def test_cascade_pushes_the_neighbours_in_the_way_but_never_the_ones_behind():
+    newr = [(300.0, 0.0, 400.0, 100.0), (405.0, 0.0, 505.0, 100.0), (510.0, 0.0, 610.0, 100.0)]
+    mv, short = S._cascade(newr, 1, 0, 1, (450.0, 0.0, 520.0, 100.0), 4.32, 1000.0, 1000.0, 10.0)     # push macro 1 right out of the rect
+    assert 1 in mv and 2 in mv and 0 not in mv and short == 0.0
+    assert newr[1][2] + mv[1] + 4.32 <= newr[2][0] + mv[2] + 1e-6
+    mv, short = S._cascade(newr, 1, 0, -1, (450.0, 0.0, 520.0, 100.0), 4.32, 1000.0, 1000.0, 10.0)    # push left: macro 0 is in the way, 2 stays
+    assert 0 in mv and 1 in mv and 2 not in mv

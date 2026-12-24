@@ -2,29 +2,30 @@
 """Clock-landing band gate, one function for every lane (COORD 12-24).
 
 A landing band (type.clock.landing_contract.bands[bus].rect_um / rects_um) is a row region where the ring flops of one bus are placed.
-Spreading or growing a type moves macros; a macro (plus the ~4.32 um halo/row cut beside it) over a band removes rows the band needs.
+Spreading or growing a type moves macros; a macro (plus the row cut beside it) over a band removes rows the band needs.
 
-FAIL (blocks a row) when   free row area < 0.95 x band area   or   free row area < 1.0 x need
-  free = band area - area covered by the union of macro boxes grown by ROW_CUT (+ the macro's own halo_um)
-  need = band area / BAND_OVER_NEED (the generator sizes a band at about 1.03 x need)  (or an explicit need from the caller)
-TARGET (reported, never a gate): free >= 1.3 x need.
+  free = band area - area covered by the UNION of the macro boxes grown by ROW_CUT (4.32 um, the kit halo) + the macro's own halo_um
+  FAIL  free < 0.95 x band area                       (the probe's limit; always judged)
+  FAIL  free < 1.0 x need                             (judged only when a need is given: need_of / the kit's own demand)
+  WARN  free < 1.3 x need                             (a target, never a gate; only with a need)
 Bands of signed hard children (clock_landing_plan.hard_ring_band) hold no rows and are skipped.
 
     python3 -I cland_band_gate.py PLAN.json [TYPE_REGEX] [--bands-from OTHER_PLAN.json]
-        one line per band, exit 1 when a band fails.  A type with no landing_contract.bands prints NOBANDS and exits 2 (a vacuous pass is
-        not a pass): the kit then derives its bands from the plan itself; give the rects of the same type from a plan that carries them
-        (--bands-from, same type, same outline) - the band rects are type-frame boxes and only the macros are taken from PLAN.json.
-    In spread_type.py the bands are keep-clear regions: macros move out (smallest move, 4.32 gap), a row that still fails is refused.
+        one line per band.  Exit 0 = every band ok, 1 = a band FAILS, 2 = no band was found at all in the selected types (a vacuous pass is not
+        a pass: the kit then derives its bands from the plan itself; give the rects of the same type from a plan that carries them with
+        --bands-from - the rects are type-frame boxes and only the macros are taken from PLAN.json).  A selected type without bands, when the
+        regex names types, also exits 2.
+    In spread_type.py the failing bands are keep-clear regions: macros move out (cascade), a row that still fails is refused.
 """
 import json
 import sys
 from pathlib import Path
 
 ROW_CUT = 4.32          # kit macro halo (ROW FACTORY: rs t1 passed at 0, failed at 4.32); measured row cut beside a macro is ~2.17
-BAND_OVER_NEED = 1.03
 MIN_OF_BAND = 0.95
 MIN_OF_NEED = 1.0
-TARGET_OF_NEED = 1.3
+WARN_OF_NEED = 1.3
+TARGET_OF_NEED = WARN_OF_NEED
 
 
 def _macros(t):
@@ -83,18 +84,20 @@ def check_type(t, need_of=None, buses=None, boxes=None):
         area = sum((r[2] - r[0]) * (r[3] - r[1]) for r in rects)
         cov = sum(covered(r, boxes) for r in rects)
         free = area - cov
-        need = (need_of or {}).get(bus) or area / BAND_OVER_NEED
+        need = (need_of or {}).get(bus)
         hit = [i for i, bx in enumerate(boxes) if any(min(r[2], bx[2]) > max(r[0], bx[0]) and min(r[3], bx[3]) > max(r[1], bx[1]) for r in rects)]
-        rows.append(dict(bus=bus, rects=rects, band_um2=round(area, 1), need_um2=round(need, 1), free_um2=round(free, 1),
-                         free_over_band=round(free / area, 3) if area else 0.0, free_over_need=round(free / need, 3) if need else 0.0,
-                         ok=free + 1e-6 >= MIN_OF_BAND * area and free + 1e-6 >= MIN_OF_NEED * need,
-                         target_ok=free + 1e-6 >= TARGET_OF_NEED * need, macros=hit))
+        rows.append(dict(bus=bus, rects=rects, band_um2=round(area, 1), need_um2=None if need is None else round(need, 1), free_um2=round(free, 1),
+                         free_over_band=round(free / area, 3) if area else 0.0,
+                         free_over_need=None if not need else round(free / need, 3),
+                         ok=free + 1e-6 >= MIN_OF_BAND * area and (not need or free + 1e-6 >= MIN_OF_NEED * need),
+                         target_ok=None if not need else free + 1e-6 >= WARN_OF_NEED * need, macros=hit))
     return rows
 
 
 def errors(t, need_of=None, buses=None):
-    return ["landing band %s: free rows %.1f um2 = %.2f x band, %.2f x need (limits 0.95 x band, 1.0 x need); %d macro(s) over it" %
-            (r["bus"], r["free_um2"], r["free_over_band"], r["free_over_need"], len(r["macros"])) for r in check_type(t, need_of, buses) if not r["ok"]]
+    return ["landing band %s: free rows %.1f um2 = %.2f x band%s (limits 0.95 x band, 1.0 x need); %d macro(s) over it" %
+            (r["bus"], r["free_um2"], r["free_over_band"], "" if r["free_over_need"] is None else ", %.2f x need" % r["free_over_need"], len(r["macros"]))
+            for r in check_type(t, need_of, buses) if not r["ok"]]
 
 
 def macro_boxes(t, rects=None):
@@ -141,8 +144,7 @@ def main(argv=None):
         del a[i:i + 2]
     P = json.loads(Path(a[0]).read_text())
     rx = a[1] if len(a) > 1 else "."
-    bad = 0
-    nob = 0
+    bad = nob = total = 0
     for tn, t in sorted(P["partition_types"].items()):
         if not re.search(rx, tn):
             continue
@@ -151,17 +153,21 @@ def main(argv=None):
             t["clock"] = dict(t.get("clock") or {})
             t["clock"]["landing_contract"] = ((donor["partition_types"][tn].get("clock") or {}).get("landing_contract") or {})
         rs = check_type(t)
-        if not rs and re.search(rx, tn) and rx != "." and not ((t.get("clock") or {}).get("landing_contract") or {}).get("bands"):
+        total += len(rs)
+        if not rs and rx != "." and not ((t.get("clock") or {}).get("landing_contract") or {}).get("bands"):
             print("NOBANDS %s: no landing_contract.bands in the plan (use --bands-from)" % tn)
             nob += 1
         for r in rs:
             bad += not r["ok"]
-            print("%s %s band=%.0f need=%.0f free=%.0f free/band=%.2f free/need=%.2f macros=%d %s%s" % (
-                tn, r["bus"], r["band_um2"], r["need_um2"], r["free_um2"], r["free_over_band"], r["free_over_need"], len(r["macros"]),
-                "ok" if r["ok"] else "FAIL", "" if r["target_ok"] else " (below 1.3 target)"))
+            print("%s %s band=%.0f need=%s free=%.0f free/band=%.2f free/need=%s macros=%d %s%s" % (
+                tn, r["bus"], r["band_um2"], "n/a" if r["need_um2"] is None else "%.0f" % r["need_um2"], r["free_um2"], r["free_over_band"],
+                "n/a" if r["free_over_need"] is None else "%.2f" % r["free_over_need"], len(r["macros"]),
+                "ok" if r["ok"] else "FAIL", " WARN(<1.3 x need)" if r["target_ok"] is False else ""))
         if rs:
             print("TYPE %s bands %d fail %d" % (tn, len(rs), sum(not r["ok"] for r in rs)))
-    return 1 if bad else (2 if nob else 0)
+    if not total:
+        print("NOBANDS: no landing band found in the selected types of this plan (exit 2, not a pass)")
+    return 1 if bad else (2 if (nob or not total) else 0)
 
 
 if __name__ == "__main__":

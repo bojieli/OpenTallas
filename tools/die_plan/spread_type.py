@@ -264,8 +264,9 @@ def spread_axis(rs, size, ax, floor, min_gap, margin, hot, net_span=30.0, nlam=4
     return x, lam, max(need, 0.0)
 
 
-def verify(old, new, W, H, margin_ok=True):
-    """no overlap, size inside outline, per-axis order kept for every pair that was separated on that axis."""
+def verify(old, new, W, H, margin_ok=True, free=()):
+    """no overlap, size inside outline, per-axis order kept for every pair that was separated on that axis (pairs that involve a macro in
+    `free` - moved by the band keep-clear pass on purpose - are exempt from the order test only)."""
     errs = []
     for i, (a, b) in enumerate(zip(old, new)):
         if b[0] < -EPS or b[1] < -EPS or b[2] > W + EPS or b[3] > H + EPS:
@@ -277,7 +278,7 @@ def verify(old, new, W, H, margin_ok=True):
     n = len(old)
     for i in range(n):
         for j in range(n):
-            if i == j:
+            if i == j or i in free or j in free:
                 continue
             for ax in (0, 1):
                 if old[i][ax + 2] <= old[j][ax] + EPS and not (new[i][ax + 2] <= new[j][ax] + EPS):
@@ -762,6 +763,7 @@ def spread(P, tn, floor=60.0, min_gap=4.32, margin=34.56, grow=(0.0, 0.0), deman
     udisp = [(c[0] - o[0], c[1] - o[1]) for c, o in zip(cur, urect)]
     disp = [udisp[uof[i]] for i in range(len(ms))]
     newr = [(o[0] + d[0], o[1] + d[1], o[2] + d[0], o[3] + d[1]) for o, d in zip(old, disp)]
+    kmoves_idx = []
     static = [list(r) for r in (keep_clear or [])]
     fn = None
     if bands and _bands.band_rects(t, BAND_BUSES):
@@ -775,11 +777,12 @@ def spread(P, tn, floor=60.0, min_gap=4.32, margin=34.56, grow=(0.0, 0.0), deman
         fn = _Fn()
     if static or fn:
         kmoves, kerrs = keep_clear_pass(newr, fn or static, W, H, margin, min_gap)
+        kmoves_idx = kmoves
         info["keep_clear_moves"] = [[ms[i]["inst"], dx, dy] for i, dx, dy in kmoves]
         if kerrs:
             info["keep_clear_errors"] = kerrs
         disp = [(newr[i][0] - old[i][0], newr[i][1] - old[i][1]) for i in range(len(ms))]
-    errs = verify(old, newr, W, H)
+    errs = verify(old, newr, W, H, free={i for i, _, _ in kmoves_idx})
     if errs:
         raise SystemExit("verify failed: " + "; ".join(errs[:10]))
     for ax, size in ((0, W), (1, H)):
@@ -1561,6 +1564,11 @@ def draw_png(path, rows, title):
     fig.savefig(path, dpi=70, bbox_inches="tight")
 
 
+def row_refused(rep, failed_st):
+    """True when the report holds an error that must stop the row from being written (exit 3)."""
+    return bool((rep.get("info") or {}).get("cut_errors") or (rep.get("info") or {}).get("keep_clear_errors") or rep["relay_sites_no_legal_site"] or rep["reset_tree_error"] or rep["port_window_errors"] or rep["hot_channel_errors"] or rep.get("taps_no_legal_site") or rep.get("reset_local_taps_no_legal_site") or rep.get("taps_rebalance_error") or rep["ft_sites_on_macros"] or rep["row_errors"] or failed_st or rep.get("bit_sites_error"))
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("plan"); ap.add_argument("type"); ap.add_argument("out")
@@ -1710,7 +1718,7 @@ def main(argv=None):
     rep["port_window_errors"] = org_err + port_window_errors(expect, t, pw) + ["bus %s window width differs from the partner's" % n for n in rep.get("port_window_width_errors", [])]
     rep["moved_macros"] = sum(1 for d in disp if abs(d[0]) > EPS or abs(d[1]) > EPS)
     rep["max_disp_um"] = round(max(max(abs(d[0]), abs(d[1])) for d in disp), 2)
-    bad = bool((rep.get("info") or {}).get("cut_errors") or (rep.get("info") or {}).get("keep_clear_errors") or rep["relay_sites_no_legal_site"] or rep["reset_tree_error"] or rep["port_window_errors"] or rep["hot_channel_errors"] or rep.get("taps_no_legal_site") or rep.get("reset_local_taps_no_legal_site") or rep.get("taps_rebalance_error") or rep["ft_sites_on_macros"] or rep["row_errors"] or failed_st or rep.get("bit_sites_error"))
+    bad = row_refused(rep, failed_st)
     if not bad:
         with open(a.out, "w") as f:
             json.dump(P, f, indent=1)
