@@ -32,7 +32,7 @@ sys.path.insert(0, str(HERE))
 import fleet_discover
 _SKIP = set(filter(None, os.environ.get('PLAN_NOW_SKIP_HOSTS', '').split(',')))   # EXPLORER-U0: terminated hosts set in the service env, not a code fork
 try: HOSTS = [h['id'] for h in fleet_discover.config_hosts() if h.get('ssh') and h['id'] not in _SKIP]   # MONITOR-FIX 11-06: a fixed list skipped epyc5/epyc6 kits
-except Exception: HOSTS = ['intel1', 'intel2', 'epyc2', 'epyc4', 'epyc5', 'epyc6']
+except Exception: HOSTS = ['intel2']
 SSH = ['ssh', '-T', '-o', 'BatchMode=yes', '-o', 'ConnectTimeout=10', '-o', 'ControlPath=none']
 TARGET = dict(s81='DeepSeek ROM', s81_head='DeepSeek ROM', qwen_compute='Qwen ROM', qwen_kvsys='Qwen ROM', hbm='HBM accelerator')
 LABEL = dict(s81='S81 data die', s81_head='S81 head die', qwen_compute='Qwen compute die', qwen_kvsys='Qwen KV/system die',
