@@ -36,3 +36,17 @@ def test_short_output_is_kept_whole(tmp_path):
 def test_unwritable_dir_is_named_not_fatal(tmp_path):
     msg = KW.fail_message("bind", "Error: " + "y" * 3000, tmp_path / "nope", None)
     assert "full output not written" in msg
+
+
+def test_failure_path_prints_the_line_writes_the_file_and_result_json(tmp_path, capsys):
+    """the caller (run_item's fail() -> record_fail): the printed KW_FAIL line, OUT/<stage>.fail.txt and result.json agree"""
+    import json
+    raw = "ot-run: -> epyc8\n" + WARN + "\n" + ERR + "\nOT-ACTION DECLARED-FAIL kit_rtl: rc 2\n"
+    res = {"unit": "u"}
+    assert KW.record_fail("kit_rtl", raw, "epyc8:/w", tmp_path, res) == 1
+    line = capsys.readouterr().out.strip()
+    assert line.startswith("KW_FAIL kit_rtl: ") and "different parameters" in line
+    assert f"[full output: {tmp_path / 'kit_rtl.fail.txt'}]" in line
+    assert (tmp_path / "kit_rtl.fail.txt").read_text() == raw
+    j = json.loads((tmp_path / "result.json").read_text())
+    assert j["stage"] == "kit_rtl" and j["verdict"] == "FAIL" and j["evidence"] == "epyc8:/w" and "different parameters" in j["errors"]

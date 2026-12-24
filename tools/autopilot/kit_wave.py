@@ -5396,6 +5396,16 @@ def fail_message(stage, recorded, out_dir=None, raw=None, head=240, err=600, tai
     return f"KW_FAIL {stage}: " + " ".join(p for p in parts if p) + path
 
 
+def record_fail(stage, txt, evidence, out, res):
+    """the body of run_item's fail(): print the KW_FAIL line (fail_message: first error + tail + path of the full-output file),
+    fill res and write OUT/result.json -> 1"""
+    recorded = strip_admission(txt)
+    print(fail_message(stage, recorded, out, txt), flush=True)    # a refusal was only in result.json: 37 h9_r1 starts failed with an empty log
+    res.update(stage=stage, verdict="FAIL", tail=recorded[-3000:], errors=error_lines(recorded), evidence=evidence)
+    (out / "result.json").write_text(json.dumps(res, indent=1))
+    return 1
+
+
 def error_lines(text, n=16):
     """the last n error-looking lines of a whole stage log: classify() reads these first, so a long log whose decisive
     line (a Python exception, FACE_GUARD FAIL) sits before the kept tail is still classified (AUTOBUILD-PIPE-1 10-30:
@@ -14189,11 +14199,7 @@ def _run_item(spec_path, resume_reviewed=False, prepared=None, *, active_work):
         return argv
 
     def fail(stage, txt, evidence=""):
-        recorded = strip_admission(txt)
-        print(fail_message(stage, recorded, out, txt), flush=True)    # a refusal was only in result.json: 37 h9_r1 starts failed with an empty log
-        res.update(stage=stage, verdict="FAIL", tail=recorded[-3000:], errors=error_lines(recorded), evidence=evidence or f"{G}:{W}")
-        (out / "result.json").write_text(json.dumps(res, indent=1))
-        return 1
+        return record_fail(stage, txt, evidence or f"{G}:{W}", out, res)
 
     def stack13_guard(K, plan, runner, core=False):
         """STACK13-POSTGEN 12-16: after gen + the gen flow refresh, a row that asks for stack13 never goes on as an M8 kit (stack13_postgen_step).
