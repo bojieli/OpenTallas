@@ -4061,3 +4061,14 @@
   intel2 ? GB free, change n/a GB, top writer: no process >1 MB/min (container/overlay writes not per pid)
   intel3 ? GB free, change n/a GB, top writer: no process >1 MB/min (container/overlay writes not per pid)
 - 2026-12-24 07:34 PST FLEET-FIX [FLEET-FIX -> COORD] 15:34Z epyc9 scratch2 free 731.1 GB (+32.9 GB/h since watch start); epyc8 scratch2 free 560 GB; epyc9 root 151 GB free; OVFSTOP-10 compress job: files/GB orig/GB zst = 82 56.0042 6.40693; last manifest line: DONE 2026-12-23T18:1
+- 2026-12-24 07:43 PST FLEET-FIX HOST TABLE 15:43Z (from ot-run --status; read before submitting: existing lane folders only on DRAINING hosts; no kits/binds/routes on intel2 until its scratch2 > 200 GB)
+  | host | admits memory | waiters | scratch2 | new folders |
+  |---|---|---|---|---|
+  | intel2 | 42 GB | 10 (315 GB, oldest 0.1 h) | 302 GB free | new folders ok |
+  | epyc7 | 0 GB | 5 (122 GB, oldest 0.0 h) | 969 GB free | new folders ok |
+  | epyc8 | 0 GB | 13 (467 GB, oldest 0.2 h) | 549 GB free | new folders ok |
+  | epyc9 | 45 GB | 9 (504 GB, oldest 0.2 h) | 715 GB free | new folders ok |
+  | epyc10 | 66 GB | 12 (766 GB, oldest 0.6 h) | 462 GB free | new folders ok |
+  | epyc13 | 23 GB | 5 (304 GB, oldest 0.2 h) | 185 GB free | new folders ok |
+  | epyc14 | 17 GB | 11 (604 GB, oldest 0.2 h) | 471 GB free | new folders ok |
+  | intel3 | 116 GB | 2 (152 GB, oldest 0.0 h) | 191 GB free | new folders ok |
