@@ -100445,3 +100445,4 @@ intel3: ok
   - c3x t1: trial_c3x_low2 died, resume pending (see above); in-frame c3x rows are GROWTH-PLAN's.
   - kv512: V4 CTS done 12:37Z, global route running epyc7 (since ~12:37Z, grt log live 12:54Z); W4 placement running on epyc9 since ~12:16Z (ot-run 1792132, now 2_4_floorplan_pdn, M11, lint cache used, kit in ~8 min); W5st (station row) bind epyc9 12:52Z.
   Q: what is the 'fstart depth fix' you want run before binding sp6/t10rs/t8e2? I do not know a tool of that name; point me to it (path/owner) and I run it.
+- OPS-LANE 04:55 PST trend: intel3 scratch2 131092 MB.
