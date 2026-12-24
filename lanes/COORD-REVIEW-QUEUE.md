@@ -115648,3 +115648,5 @@ intel3: ok
   2. t28 dry packet sent to COUNT-AUDIT.
   3. t8 table (hub evidence/SIGN-S81/t8_real_candidates_table.txt): 38 real: EOL keep-out M6 20, M2 4, M4 4, M5 4, M3 2; Metal Spacing M5 2, M4 1; Corner Spacing M2 1. 28 are two-net EOL keep-out confirmed. Only 20 rows are stored by drc_truth (first 20): clock nets among them: 1 EOL keep-out M2 on clknet_leaf_46_fclk_in_ft8_i[0], 1 Corner Spacing M2 on rst_n_t48 (reset); the other 18 rows are signal nets. The remaining 18 rows are not stored; a repair lane needs a rerun of drc_truth with all rows (I can run it with a patched row cap on request). t16/t70 get the same table when they end.
   4. Waiter armed (pid 2471562, /tmp/rrh1w/waiter.sh, log waiter.log) over t16, t70, t72, fin_t14, fin_t43: it posts one line per job end to the hub.
+- OPS-LANE 19:42 PST trend: intel3 scratch2 116152 MB.
+- 2026-12-23 19:43 PST RUN ENDED lepw_mu g13 _d bind (epyc14 pid 3381363): 
