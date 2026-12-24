@@ -30,6 +30,8 @@ def test_width_only_refused():
 def test_direction_only_refused():
     r=variant(mk_tree(),lambda s:s.replace('output wire          fault,','input  wire          fault,',1) if 'output wire          fault,' in s else s.replace('output wire [82:0]   f16_auth','input  wire [82:0]   f16_auth',1)); assert r.returncode!=0 and REFUSED in r.stderr+r.stdout
 def test_name_only_refused():
-    r=variant(mk_tree(),lambda s:re.sub(r'(output wire \[82:0\]\s+)f16_auth',r'\\1f16_authX',s,count=1)); assert r.returncode!=0 and REFUSED in r.stderr+r.stdout
+    r=variant(mk_tree(),lambda s:re.sub(r'(output wire \[82:0\]\s+)f16_auth',r'\1f16_authX',s,count=1)); assert r.returncode!=0 and REFUSED in r.stderr+r.stdout
+def test_low_bound_only_refused():
+    r=variant(mk_tree(),lambda s:s.replace('[82:0]   f16_auth','[82:1]   f16_auth',1)); assert r.returncode!=0 and REFUSED in r.stderr+r.stdout
 def test_equal_width_written_differently_is_accepted():
     r=variant(mk_tree(),lambda s:s.replace('[82:0]   f16_auth','[83-1:0] f16_auth',1)); assert r.returncode==0,r.stderr[-300:]
