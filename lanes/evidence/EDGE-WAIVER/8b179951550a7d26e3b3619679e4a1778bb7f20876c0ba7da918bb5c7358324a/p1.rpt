@@ -1,0 +1,597 @@
+violation type: Metal Spacing
+	srcs: net:_009200_
+	bbox = (41.8680, 212.8590) - (41.8860, 212.8660) on Layer M1
+violation type: Metal Spacing
+	srcs: net:_008952_
+	bbox = (58.6310, 197.5140) - (58.6390, 197.5320) on Layer M2
+violation type: Metal Spacing
+	srcs: net:_015310_
+	bbox = (79.0790, 197.5140) - (79.0870, 197.5320) on Layer M2
+violation type: Metal Spacing
+	srcs: net:clknet_leaf_123_ft_mstrap_i_regs
+	bbox = (79.3310, 89.7480) - (79.3390, 89.7660) on Layer M2
+violation type: Metal Spacing
+	srcs: net:net3459
+	bbox = (162.3470, 161.6040) - (162.3550, 161.6220) on Layer M2
+violation type: Metal Spacing
+	srcs: net:net3208
+	bbox = (182.4350, 53.8380) - (182.4430, 53.8560) on Layer M2
+violation type: Metal Spacing
+	srcs: net:_026726_
+	bbox = (208.6790, 125.6580) - (208.6870, 125.6760) on Layer M2
+violation type: Metal Spacing
+	srcs: net:_005204_
+	bbox = (284.4590, 89.7480) - (284.4670, 89.7660) on Layer M2
+violation type: Metal Spacing
+	srcs: net:net3673
+	bbox = (307.9670, 161.5680) - (307.9750, 161.5860) on Layer M2
+violation type: Metal Spacing
+	srcs: net:clknet_leaf_1279_ft_mstrap_i_regs
+	bbox = (89.7480, 62.6690) - (89.7660, 62.6710) on Layer M3
+violation type: Metal Spacing
+	srcs: net:clknet_leaf_256_ft_mstrap_i_regs
+	bbox = (89.7480, 176.0990) - (89.7660, 176.1070) on Layer M3
+violation type: Metal Spacing
+	srcs: net:_019496_
+	bbox = (89.7480, 205.6730) - (89.7660, 205.6810) on Layer M3
+violation type: Metal Spacing
+	srcs: net:clknet_leaf_303_ft_mstrap_i_regs
+	bbox = (89.7480, 213.7730) - (89.7660, 213.7810) on Layer M3
+violation type: Metal Spacing
+	srcs: net:clknet_leaf_1269_ft_mstrap_i_regs
+	bbox = (89.7840, 54.0950) - (89.8020, 54.1030) on Layer M3
+violation type: Metal Spacing
+	srcs: net:clknet_7_19__leaf_ft_mstrap_i_regs
+	bbox = (113.6880, 64.0130) - (113.7060, 64.0210) on Layer M3
+violation type: Metal Spacing
+	srcs: net:clknet_leaf_135_ft_mstrap_i_regs
+	bbox = (113.6880, 118.7330) - (113.7060, 118.7410) on Layer M3
+violation type: Metal Spacing
+	srcs: net:clknet_leaf_135_ft_mstrap_i_regs
+	bbox = (113.6880, 119.7050) - (113.7060, 119.7070) on Layer M3
+violation type: Metal Spacing
+	srcs: net:clknet_leaf_1245_ft_mstrap_i_regs
+	bbox = (137.6280, 5.4530) - (137.6460, 5.4670) on Layer M3
+violation type: Metal Spacing
+	srcs: net:clknet_leaf_1142_ft_mstrap_i_regs
+	bbox = (137.6280, 125.0690) - (137.6460, 125.0770) on Layer M3
+violation type: Metal Spacing
+	srcs: net:clknet_leaf_230_ft_mstrap_i_regs
+	bbox = (137.6280, 180.1850) - (137.6460, 180.1870) on Layer M3
+violation type: Metal Spacing
+	srcs: net:clknet_leaf_1168_ft_mstrap_i_regs
+	bbox = (137.6640, 97.1330) - (137.6820, 97.1470) on Layer M3
+violation type: Metal Spacing
+	srcs: net:_009961_
+	bbox = (137.6640, 128.3450) - (137.6820, 128.3530) on Layer M3
+violation type: Metal Spacing
+	srcs: net:clknet_leaf_206_ft_mstrap_i_regs
+	bbox = (137.6640, 147.0110) - (137.6820, 147.0190) on Layer M3
+violation type: Metal Spacing
+	srcs: net:u_core.u_m.g_t\[0\].g_pair.u_a.b\[5\]
+	bbox = (161.5680, 158.6930) - (161.5860, 158.7010) on Layer M3
+violation type: Metal Spacing
+	srcs: net:clknet_leaf_474_ft_mstrap_i_regs
+	bbox = (161.5680, 240.3170) - (161.5860, 240.3310) on Layer M3
+violation type: Metal Spacing
+	srcs: net:clknet_leaf_1122_ft_mstrap_i_regs
+	bbox = (161.6040, 144.5090) - (161.6220, 144.5170) on Layer M3
+violation type: Metal Spacing
+	srcs: net:_009867_
+	bbox = (161.6040, 195.0350) - (161.6220, 195.0430) on Layer M3
+violation type: Metal Spacing
+	srcs: net:u_core.u_m.g_t\[3\].g_pair.u_a.i2\[87\]
+	bbox = (185.5080, 96.7970) - (185.5260, 96.7990) on Layer M3
+violation type: Metal Spacing
+	srcs: net:_034655_
+	bbox = (185.5080, 99.9950) - (185.5260, 100.0030) on Layer M3
+violation type: Metal Spacing
+	srcs: net:_018109_
+	bbox = (185.5440, 73.9130) - (185.5620, 73.9210) on Layer M3
+violation type: Metal Spacing
+	srcs: net:_005511_
+	bbox = (209.4840, 71.6450) - (209.5020, 71.6530) on Layer M3
+violation type: Metal Spacing
+	srcs: net:clknet_leaf_679_ft_mstrap_i_regs
+	bbox = (209.4840, 135.4370) - (209.5020, 135.4510) on Layer M3
+violation type: Metal Spacing
+	srcs: net:_020288_
+	bbox = (257.3280, 126.2930) - (257.3460, 126.3010) on Layer M3
+violation type: Metal Spacing
+	srcs: net:_036936_
+	bbox = (257.3640, 113.6030) - (257.3820, 113.6110) on Layer M3
+violation type: Metal Spacing
+	srcs: net:u_core.m_od\[18\]
+	bbox = (305.2440, 168.4130) - (305.2620, 168.4270) on Layer M3
+violation type: Metal Spacing
+	srcs: net:clknet_leaf_897_ft_mstrap_i_regs
+	bbox = (285.9710, 105.7440) - (285.9730, 105.7680) on Layer M4
+violation type: Lef58EolKeepOut
+	srcs: net:_008952_
+	bbox = (58.6310, 197.5140) - (58.6390, 197.5140) on Layer M2
+violation type: Lef58EolKeepOut
+	srcs: net:_008952_
+	bbox = (58.6310, 197.5140) - (58.6390, 197.5320) on Layer M2
+violation type: Lef58EolKeepOut
+	srcs: net:_008952_
+	bbox = (58.6310, 197.5320) - (58.6390, 197.5320) on Layer M2
+violation type: Lef58EolKeepOut
+	srcs: net:_015310_
+	bbox = (79.0790, 197.5140) - (79.0870, 197.5140) on Layer M2
+violation type: Lef58EolKeepOut
+	srcs: net:_015310_
+	bbox = (79.0790, 197.5140) - (79.0870, 197.5320) on Layer M2
+violation type: Lef58EolKeepOut
+	srcs: net:_015310_
+	bbox = (79.0790, 197.5320) - (79.0870, 197.5320) on Layer M2
+violation type: Lef58EolKeepOut
+	srcs: net:clknet_leaf_123_ft_mstrap_i_regs
+	bbox = (79.3310, 89.7480) - (79.3390, 89.7480) on Layer M2
+violation type: Lef58EolKeepOut
+	srcs: net:clknet_leaf_123_ft_mstrap_i_regs
+	bbox = (79.3310, 89.7480) - (79.3390, 89.7660) on Layer M2
+violation type: Lef58EolKeepOut
+	srcs: net:clknet_leaf_123_ft_mstrap_i_regs
+	bbox = (79.3310, 89.7660) - (79.3390, 89.7660) on Layer M2
+violation type: Lef58EolKeepOut
+	srcs: net:_077398_
+	bbox = (85.7830, 160.8120) - (85.7830, 160.8300) on Layer M2
+violation type: Lef58EolKeepOut
+	srcs: net:net3459
+	bbox = (162.3470, 161.6040) - (162.3550, 161.6040) on Layer M2
+violation type: Lef58EolKeepOut
+	srcs: net:net3459
+	bbox = (162.3470, 161.6040) - (162.3550, 161.6220) on Layer M2
+violation type: Lef58EolKeepOut
+	srcs: net:net3459
+	bbox = (162.3470, 161.6220) - (162.3550, 161.6220) on Layer M2
+violation type: Lef58EolKeepOut
+	srcs: net:net3208
+	bbox = (182.4350, 53.8380) - (182.4430, 53.8380) on Layer M2
+violation type: Lef58EolKeepOut
+	srcs: net:net3208
+	bbox = (182.4350, 53.8380) - (182.4430, 53.8560) on Layer M2
+violation type: Lef58EolKeepOut
+	srcs: net:net3208
+	bbox = (182.4350, 53.8560) - (182.4430, 53.8560) on Layer M2
+violation type: Lef58EolKeepOut
+	srcs: net:_026726_
+	bbox = (208.6790, 125.6580) - (208.6870, 125.6580) on Layer M2
+violation type: Lef58EolKeepOut
+	srcs: net:_026726_
+	bbox = (208.6790, 125.6580) - (208.6870, 125.6760) on Layer M2
+violation type: Lef58EolKeepOut
+	srcs: net:_026726_
+	bbox = (208.6790, 125.6760) - (208.6870, 125.6760) on Layer M2
+violation type: Lef58EolKeepOut
+	srcs: net:_005204_
+	bbox = (284.4590, 89.7480) - (284.4670, 89.7480) on Layer M2
+violation type: Lef58EolKeepOut
+	srcs: net:_005204_
+	bbox = (284.4590, 89.7480) - (284.4670, 89.7660) on Layer M2
+violation type: Lef58EolKeepOut
+	srcs: net:_005204_
+	bbox = (284.4590, 89.7660) - (284.4670, 89.7660) on Layer M2
+violation type: Lef58EolKeepOut
+	srcs: net:net3673
+	bbox = (307.9670, 161.5680) - (307.9750, 161.5680) on Layer M2
+violation type: Lef58EolKeepOut
+	srcs: net:net3673
+	bbox = (307.9670, 161.5680) - (307.9750, 161.5860) on Layer M2
+violation type: Lef58EolKeepOut
+	srcs: net:net3673
+	bbox = (307.9670, 161.5860) - (307.9750, 161.5860) on Layer M2
+violation type: Lef58EolKeepOut
+	srcs: net:clknet_leaf_1279_ft_mstrap_i_regs
+	bbox = (89.7480, 62.6690) - (89.7480, 62.6710) on Layer M3
+violation type: Lef58EolKeepOut
+	srcs: net:clknet_leaf_1279_ft_mstrap_i_regs
+	bbox = (89.7480, 62.6690) - (89.7660, 62.6710) on Layer M3
+violation type: Lef58EolKeepOut
+	srcs: net:clknet_leaf_1279_ft_mstrap_i_regs
+	bbox = (89.7480, 62.6690) - (89.7660, 62.6990) on Layer M3
+violation type: Lef58EolKeepOut
+	srcs: net:clknet_leaf_256_ft_mstrap_i_regs
+	bbox = (89.7480, 176.0990) - (89.7480, 176.1070) on Layer M3
+violation type: Lef58EolKeepOut
+	srcs: net:clknet_leaf_256_ft_mstrap_i_regs
+	bbox = (89.7480, 176.0990) - (89.7660, 176.1070) on Layer M3
+violation type: Lef58EolKeepOut
+	srcs: net:_019496_
+	bbox = (89.7480, 205.6730) - (89.7480, 205.6810) on Layer M3
+violation type: Lef58EolKeepOut
+	srcs: net:_019496_
+	bbox = (89.7480, 205.6730) - (89.7660, 205.6810) on Layer M3
+violation type: Lef58EolKeepOut
+	srcs: net:clknet_leaf_303_ft_mstrap_i_regs
+	bbox = (89.7480, 213.7730) - (89.7480, 213.7810) on Layer M3
+violation type: Lef58EolKeepOut
+	srcs: net:clknet_leaf_303_ft_mstrap_i_regs
+	bbox = (89.7480, 213.7730) - (89.7660, 213.7810) on Layer M3
+violation type: Lef58EolKeepOut
+	srcs: net:clknet_leaf_1279_ft_mstrap_i_regs
+	bbox = (89.7660, 62.6690) - (89.7660, 62.6710) on Layer M3
+violation type: Lef58EolKeepOut
+	srcs: net:clknet_leaf_256_ft_mstrap_i_regs
+	bbox = (89.7660, 176.0990) - (89.7660, 176.1070) on Layer M3
+violation type: Lef58EolKeepOut
+	srcs: net:_019496_
+	bbox = (89.7660, 205.6730) - (89.7660, 205.6810) on Layer M3
+violation type: Lef58EolKeepOut
+	srcs: net:clknet_leaf_303_ft_mstrap_i_regs
+	bbox = (89.7660, 213.7730) - (89.7660, 213.7810) on Layer M3
+violation type: Lef58EolKeepOut
+	srcs: net:clknet_leaf_1269_ft_mstrap_i_regs
+	bbox = (89.7840, 54.0950) - (89.7840, 54.1030) on Layer M3
+violation type: Lef58EolKeepOut
+	srcs: net:clknet_leaf_1269_ft_mstrap_i_regs
+	bbox = (89.7840, 54.0950) - (89.8020, 54.1030) on Layer M3
+violation type: Lef58EolKeepOut
+	srcs: net:clknet_leaf_1269_ft_mstrap_i_regs
+	bbox = (89.8020, 54.0950) - (89.8020, 54.1030) on Layer M3
+violation type: Lef58EolKeepOut
+	srcs: net:clknet_7_19__leaf_ft_mstrap_i_regs
+	bbox = (113.6880, 64.0130) - (113.6880, 64.0210) on Layer M3
+violation type: Lef58EolKeepOut
+	srcs: net:clknet_7_19__leaf_ft_mstrap_i_regs
+	bbox = (113.6880, 64.0130) - (113.7060, 64.0210) on Layer M3
+violation type: Lef58EolKeepOut
+	srcs: net:clknet_leaf_135_ft_mstrap_i_regs
+	bbox = (113.6880, 118.7330) - (113.6880, 118.7410) on Layer M3
+violation type: Lef58EolKeepOut
+	srcs: net:clknet_leaf_135_ft_mstrap_i_regs
+	bbox = (113.6880, 118.7330) - (113.7060, 118.7410) on Layer M3
+violation type: Lef58EolKeepOut
+	srcs: net:clknet_leaf_135_ft_mstrap_i_regs
+	bbox = (113.6880, 119.6770) - (113.7060, 119.7070) on Layer M3
+violation type: Lef58EolKeepOut
+	srcs: net:clknet_leaf_135_ft_mstrap_i_regs
+	bbox = (113.6880, 119.7050) - (113.6880, 119.7070) on Layer M3
+violation type: Lef58EolKeepOut
+	srcs: net:clknet_leaf_135_ft_mstrap_i_regs
+	bbox = (113.6880, 119.7050) - (113.7060, 119.7070) on Layer M3
+violation type: Lef58EolKeepOut
+	srcs: net:clknet_7_19__leaf_ft_mstrap_i_regs
+	bbox = (113.7060, 64.0130) - (113.7060, 64.0210) on Layer M3
+violation type: Lef58EolKeepOut
+	srcs: net:clknet_leaf_135_ft_mstrap_i_regs
+	bbox = (113.7060, 118.7330) - (113.7060, 118.7410) on Layer M3
+violation type: Lef58EolKeepOut
+	srcs: net:clknet_leaf_135_ft_mstrap_i_regs
+	bbox = (113.7060, 119.7050) - (113.7060, 119.7070) on Layer M3
+violation type: Lef58EolKeepOut
+	srcs: net:clknet_leaf_1245_ft_mstrap_i_regs
+	bbox = (137.6280, 5.4530) - (137.6280, 5.4670) on Layer M3
+violation type: Lef58EolKeepOut
+	srcs: net:clknet_leaf_1245_ft_mstrap_i_regs
+	bbox = (137.6280, 5.4530) - (137.6460, 5.4670) on Layer M3
+violation type: Lef58EolKeepOut
+	srcs: net:clknet_leaf_1142_ft_mstrap_i_regs
+	bbox = (137.6280, 125.0690) - (137.6280, 125.0770) on Layer M3
+violation type: Lef58EolKeepOut
+	srcs: net:clknet_leaf_1142_ft_mstrap_i_regs
+	bbox = (137.6280, 125.0690) - (137.6460, 125.0770) on Layer M3
+violation type: Lef58EolKeepOut
+	srcs: net:clknet_leaf_230_ft_mstrap_i_regs
+	bbox = (137.6280, 180.1570) - (137.6460, 180.1870) on Layer M3
+violation type: Lef58EolKeepOut
+	srcs: net:clknet_leaf_230_ft_mstrap_i_regs
+	bbox = (137.6280, 180.1850) - (137.6280, 180.1870) on Layer M3
+violation type: Lef58EolKeepOut
+	srcs: net:clknet_leaf_230_ft_mstrap_i_regs
+	bbox = (137.6280, 180.1850) - (137.6460, 180.1870) on Layer M3
+violation type: Lef58EolKeepOut
+	srcs: net:clknet_leaf_1245_ft_mstrap_i_regs
+	bbox = (137.6460, 5.4530) - (137.6460, 5.4670) on Layer M3
+violation type: Lef58EolKeepOut
+	srcs: net:clknet_leaf_1142_ft_mstrap_i_regs
+	bbox = (137.6460, 125.0690) - (137.6460, 125.0770) on Layer M3
+violation type: Lef58EolKeepOut
+	srcs: net:clknet_leaf_230_ft_mstrap_i_regs
+	bbox = (137.6460, 180.1850) - (137.6460, 180.1870) on Layer M3
+violation type: Lef58EolKeepOut
+	srcs: net:clknet_leaf_1168_ft_mstrap_i_regs
+	bbox = (137.6640, 97.1330) - (137.6640, 97.1470) on Layer M3
+violation type: Lef58EolKeepOut
+	srcs: net:clknet_leaf_1168_ft_mstrap_i_regs
+	bbox = (137.6640, 97.1330) - (137.6820, 97.1470) on Layer M3
+violation type: Lef58EolKeepOut
+	srcs: net:_009961_
+	bbox = (137.6640, 128.3450) - (137.6640, 128.3530) on Layer M3
+violation type: Lef58EolKeepOut
+	srcs: net:_009961_
+	bbox = (137.6640, 128.3450) - (137.6820, 128.3530) on Layer M3
+violation type: Lef58EolKeepOut
+	srcs: net:clknet_leaf_206_ft_mstrap_i_regs
+	bbox = (137.6640, 147.0110) - (137.6640, 147.0190) on Layer M3
+violation type: Lef58EolKeepOut
+	srcs: net:clknet_leaf_206_ft_mstrap_i_regs
+	bbox = (137.6640, 147.0110) - (137.6820, 147.0190) on Layer M3
+violation type: Lef58EolKeepOut
+	srcs: net:clknet_leaf_1168_ft_mstrap_i_regs
+	bbox = (137.6820, 97.1330) - (137.6820, 97.1470) on Layer M3
+violation type: Lef58EolKeepOut
+	srcs: net:_009961_
+	bbox = (137.6820, 128.3450) - (137.6820, 128.3530) on Layer M3
+violation type: Lef58EolKeepOut
+	srcs: net:clknet_leaf_206_ft_mstrap_i_regs
+	bbox = (137.6820, 147.0110) - (137.6820, 147.0190) on Layer M3
+violation type: Lef58EolKeepOut
+	srcs: net:u_core.u_m.g_t\[0\].g_pair.u_a.b\[5\]
+	bbox = (161.5680, 158.6930) - (161.5680, 158.7010) on Layer M3
+violation type: Lef58EolKeepOut
+	srcs: net:u_core.u_m.g_t\[0\].g_pair.u_a.b\[5\]
+	bbox = (161.5680, 158.6930) - (161.5860, 158.7010) on Layer M3
+violation type: Lef58EolKeepOut
+	srcs: net:clknet_leaf_474_ft_mstrap_i_regs
+	bbox = (161.5680, 240.3170) - (161.5680, 240.3310) on Layer M3
+violation type: Lef58EolKeepOut
+	srcs: net:clknet_leaf_474_ft_mstrap_i_regs
+	bbox = (161.5680, 240.3170) - (161.5860, 240.3310) on Layer M3
+violation type: Lef58EolKeepOut
+	srcs: net:u_core.u_m.g_t\[0\].g_pair.u_a.b\[5\]
+	bbox = (161.5860, 158.6930) - (161.5860, 158.7010) on Layer M3
+violation type: Lef58EolKeepOut
+	srcs: net:clknet_leaf_474_ft_mstrap_i_regs
+	bbox = (161.5860, 240.3170) - (161.5860, 240.3310) on Layer M3
+violation type: Lef58EolKeepOut
+	srcs: net:clknet_leaf_1122_ft_mstrap_i_regs
+	bbox = (161.6040, 144.5090) - (161.6040, 144.5170) on Layer M3
+violation type: Lef58EolKeepOut
+	srcs: net:clknet_leaf_1122_ft_mstrap_i_regs
+	bbox = (161.6040, 144.5090) - (161.6220, 144.5170) on Layer M3
+violation type: Lef58EolKeepOut
+	srcs: net:_009867_
+	bbox = (161.6040, 195.0350) - (161.6040, 195.0430) on Layer M3
+violation type: Lef58EolKeepOut
+	srcs: net:_009867_
+	bbox = (161.6040, 195.0350) - (161.6220, 195.0430) on Layer M3
+violation type: Lef58EolKeepOut
+	srcs: net:clknet_leaf_1122_ft_mstrap_i_regs
+	bbox = (161.6220, 144.5090) - (161.6220, 144.5170) on Layer M3
+violation type: Lef58EolKeepOut
+	srcs: net:_009867_
+	bbox = (161.6220, 195.0350) - (161.6220, 195.0430) on Layer M3
+violation type: Lef58EolKeepOut
+	srcs: net:u_core.u_m.g_t\[3\].g_pair.u_a.i2\[87\]
+	bbox = (185.5080, 96.7970) - (185.5080, 96.7990) on Layer M3
+violation type: Lef58EolKeepOut
+	srcs: net:u_core.u_m.g_t\[3\].g_pair.u_a.i2\[87\]
+	bbox = (185.5080, 96.7970) - (185.5260, 96.7990) on Layer M3
+violation type: Lef58EolKeepOut
+	srcs: net:u_core.u_m.g_t\[3\].g_pair.u_a.i2\[87\]
+	bbox = (185.5080, 96.7970) - (185.5260, 96.8270) on Layer M3
+violation type: Lef58EolKeepOut
+	srcs: net:_034655_
+	bbox = (185.5080, 99.9950) - (185.5080, 100.0030) on Layer M3
+violation type: Lef58EolKeepOut
+	srcs: net:_034655_
+	bbox = (185.5080, 99.9950) - (185.5260, 100.0030) on Layer M3
+violation type: Lef58EolKeepOut
+	srcs: net:u_core.u_m.g_t\[3\].g_pair.u_a.i2\[87\]
+	bbox = (185.5260, 96.7970) - (185.5260, 96.7990) on Layer M3
+violation type: Lef58EolKeepOut
+	srcs: net:_034655_
+	bbox = (185.5260, 99.9950) - (185.5260, 100.0030) on Layer M3
+violation type: Lef58EolKeepOut
+	srcs: net:_018109_
+	bbox = (185.5440, 73.9130) - (185.5440, 73.9210) on Layer M3
+violation type: Lef58EolKeepOut
+	srcs: net:_018109_
+	bbox = (185.5440, 73.9130) - (185.5620, 73.9210) on Layer M3
+violation type: Lef58EolKeepOut
+	srcs: net:_018109_
+	bbox = (185.5620, 73.9130) - (185.5620, 73.9210) on Layer M3
+violation type: Lef58EolKeepOut
+	srcs: net:_047345_ net:_047346_
+	bbox = (190.8180, 109.7230) - (190.8360, 109.7230) on Layer M3
+violation type: Lef58EolKeepOut
+	srcs: net:_005511_
+	bbox = (209.4840, 71.6450) - (209.4840, 71.6530) on Layer M3
+violation type: Lef58EolKeepOut
+	srcs: net:_005511_
+	bbox = (209.4840, 71.6450) - (209.5020, 71.6530) on Layer M3
+violation type: Lef58EolKeepOut
+	srcs: net:clknet_leaf_679_ft_mstrap_i_regs
+	bbox = (209.4840, 135.4370) - (209.4840, 135.4510) on Layer M3
+violation type: Lef58EolKeepOut
+	srcs: net:clknet_leaf_679_ft_mstrap_i_regs
+	bbox = (209.4840, 135.4370) - (209.5020, 135.4510) on Layer M3
+violation type: Lef58EolKeepOut
+	srcs: net:_005511_
+	bbox = (209.5020, 71.6450) - (209.5020, 71.6530) on Layer M3
+violation type: Lef58EolKeepOut
+	srcs: net:clknet_leaf_679_ft_mstrap_i_regs
+	bbox = (209.5020, 135.4370) - (209.5020, 135.4510) on Layer M3
+violation type: Lef58EolKeepOut
+	srcs: net:u_core.u_m.g_ch\[1\].g_s\[7\].u_a.u_s4.p\[1\]\[24\] net:u_core.u_m.g_ch\[1\].g_s\[7\].u_a.u_s4.p\[1\]\[26\]
+	bbox = (215.8020, 213.4670) - (215.8200, 213.4670) on Layer M3
+violation type: Lef58EolKeepOut
+	srcs: net:_020288_
+	bbox = (257.3280, 126.2930) - (257.3280, 126.3010) on Layer M3
+violation type: Lef58EolKeepOut
+	srcs: net:_020288_
+	bbox = (257.3280, 126.2930) - (257.3460, 126.3010) on Layer M3
+violation type: Lef58EolKeepOut
+	srcs: net:_020288_
+	bbox = (257.3460, 126.2930) - (257.3460, 126.3010) on Layer M3
+violation type: Lef58EolKeepOut
+	srcs: net:_036936_
+	bbox = (257.3640, 113.6030) - (257.3640, 113.6110) on Layer M3
+violation type: Lef58EolKeepOut
+	srcs: net:_036936_
+	bbox = (257.3640, 113.6030) - (257.3820, 113.6110) on Layer M3
+violation type: Lef58EolKeepOut
+	srcs: net:_046548_
+	bbox = (257.3640, 118.5410) - (257.3640, 118.5610) on Layer M3
+violation type: Lef58EolKeepOut
+	srcs: net:_046548_
+	bbox = (257.3640, 118.5410) - (257.3820, 118.5610) on Layer M3
+violation type: Lef58EolKeepOut
+	srcs: net:_036936_
+	bbox = (257.3820, 113.6030) - (257.3820, 113.6110) on Layer M3
+violation type: Lef58EolKeepOut
+	srcs: net:_046548_
+	bbox = (257.3820, 118.5410) - (257.3820, 118.5610) on Layer M3
+violation type: Lef58EolKeepOut
+	srcs: net:clknet_leaf_513_ft_mstrap_i_regs
+	bbox = (281.3040, 163.5530) - (281.3040, 163.5790) on Layer M3
+violation type: Lef58EolKeepOut
+	srcs: net:clknet_leaf_513_ft_mstrap_i_regs
+	bbox = (281.3040, 163.5530) - (281.3220, 163.5790) on Layer M3
+violation type: Lef58EolKeepOut
+	srcs: net:clknet_leaf_513_ft_mstrap_i_regs
+	bbox = (281.3220, 163.5530) - (281.3220, 163.5790) on Layer M3
+violation type: Lef58EolKeepOut
+	srcs: net:u_core.m_od\[18\]
+	bbox = (305.2440, 168.4130) - (305.2440, 168.4270) on Layer M3
+violation type: Lef58EolKeepOut
+	srcs: net:u_core.m_od\[18\]
+	bbox = (305.2440, 168.4130) - (305.2620, 168.4270) on Layer M3
+violation type: Lef58EolKeepOut
+	srcs: net:u_core.m_od\[18\]
+	bbox = (305.2620, 168.4130) - (305.2620, 168.4270) on Layer M3
+violation type: Lef58EolKeepOut
+	srcs: net:_053344_
+	bbox = (97.4450, 197.4720) - (97.4770, 197.4720) on Layer M4
+violation type: Lef58EolKeepOut
+	srcs: net:_053344_
+	bbox = (97.4450, 197.4720) - (97.4770, 197.4960) on Layer M4
+violation type: Lef58EolKeepOut
+	srcs: net:_053344_
+	bbox = (97.4450, 197.4960) - (97.4770, 197.4960) on Layer M4
+violation type: Lef58EolKeepOut
+	srcs: net:clknet_leaf_897_ft_mstrap_i_regs
+	bbox = (285.9710, 105.7440) - (285.9730, 105.7440) on Layer M4
+violation type: Lef58EolKeepOut
+	srcs: net:clknet_leaf_897_ft_mstrap_i_regs
+	bbox = (285.9710, 105.7440) - (285.9730, 105.7680) on Layer M4
+violation type: Lef58EolKeepOut
+	srcs: net:clknet_leaf_897_ft_mstrap_i_regs
+	bbox = (285.9710, 105.7440) - (286.0130, 105.7440) on Layer M4
+violation type: Lef58EolKeepOut
+	srcs: net:clknet_leaf_897_ft_mstrap_i_regs
+	bbox = (285.9710, 105.7440) - (286.0130, 105.7680) on Layer M4
+violation type: Lef58EolKeepOut
+	srcs: net:clknet_leaf_897_ft_mstrap_i_regs
+	bbox = (285.9710, 105.7680) - (285.9730, 105.7680) on Layer M4
+violation type: Lef58EolKeepOut
+	srcs: net:clknet_leaf_897_ft_mstrap_i_regs
+	bbox = (285.9710, 105.7680) - (286.0130, 105.7680) on Layer M4
+violation type: Corner Spacing
+	srcs: net:u_core.u_m.g_m\[5\].u_m.s1_e\[2\] net:u_core.u_m.g_m\[5\].u_m.s1_e\[9\]
+	bbox = (59.3510, 161.5860) - (59.3590, 161.6040) on Layer M2
+violation type: Corner Spacing
+	srcs: net:_057475_ net:_057478_
+	bbox = (60.5750, 197.4960) - (60.5830, 197.5140) on Layer M2
+violation type: Corner Spacing
+	srcs: net:_008948_ net:_057471_
+	bbox = (60.7910, 197.4960) - (60.7990, 197.5140) on Layer M2
+violation type: Corner Spacing
+	srcs: net:net3199 net:net8525
+	bbox = (100.5350, 125.6760) - (100.5430, 125.6940) on Layer M2
+violation type: Corner Spacing
+	srcs: net:u_core.u_m.g_ch\[0\].g_s\[3\].u_a.sum4\[26\] net:u_core.u_m.g_ch\[0\].g_s\[3\].u_a.u_d4.b\[26\]
+	bbox = (101.5070, 161.5860) - (101.5150, 161.6040) on Layer M2
+violation type: Corner Spacing
+	srcs: net:_039726_ net:u_core.u_m.g_ch\[0\].g_s\[4\].u_a.i2\[89\]
+	bbox = (118.2830, 161.5860) - (118.2910, 161.6040) on Layer M2
+violation type: Corner Spacing
+	srcs: net:_057934_ net:net17459
+	bbox = (128.4710, 125.6760) - (128.4790, 125.6940) on Layer M2
+violation type: Corner Spacing
+	srcs: net:_036500_ net:u_core.u_m.g_t\[4\].g_pair.u_a.u_d4.g\[1\]\[25\]
+	bbox = (213.3230, 125.6760) - (213.3310, 125.6940) on Layer M2
+violation type: Corner Spacing
+	srcs: net:_070861_ net:_070939_
+	bbox = (220.0190, 161.5860) - (220.0270, 161.6040) on Layer M2
+violation type: Corner Spacing
+	srcs: net:_027513_ net:_061374_
+	bbox = (227.6150, 161.5860) - (227.6230, 161.6040) on Layer M2
+violation type: Corner Spacing
+	srcs: net:net3214 inst:u_core.u_m.g_t\[5\].g_pair.u_a.y\[27\]$_DFF_PN0_
+	bbox = (257.3510, 89.7660) - (257.3590, 89.7840) on Layer M2
+violation type: Corner Spacing
+	srcs: net:net3229 net:u_core.u_oreg/_008_
+	bbox = (310.3070, 161.5860) - (310.3150, 161.6040) on Layer M2
+violation type: Corner Spacing
+	srcs: net:u_core.u_m.g_ch\[0\].g_s\[6\].u_a.u_cm0.g\[0\]\[6\] net:u_core.u_m.g_ch\[0\].g_s\[6\].u_a.u_cm0.p\[1\]\[8\]
+	bbox = (65.8260, 198.5810) - (65.8440, 198.5890) on Layer M3
+violation type: Corner Spacing
+	srcs: net:u_core.u_m.g_ch\[0\].g_s\[6\].u_a.u_cm0.b\[5\] net:u_core.u_m.g_ch\[0\].g_s\[6\].u_a.u_cm0.b\[6\]
+	bbox = (65.8260, 202.2890) - (65.8440, 202.2970) on Layer M3
+violation type: Corner Spacing
+	srcs: net:u_core.u_m.cs\[4\]\[19\] net:u_core.u_m.g_ch\[0\].g_s\[4\].u_a.u_cm0.b\[10\]
+	bbox = (133.6500, 146.0030) - (133.6680, 146.0110) on Layer M3
+violation type: Corner Spacing
+	srcs: net:_077222_ net:clknet_leaf_198_ft_mstrap_i_regs
+	bbox = (137.6460, 145.6610) - (137.6640, 145.6750) on Layer M3
+violation type: Corner Spacing
+	srcs: net:u_core.u_m.g_t\[0\].g_pair.u_a.u_cm0.b\[5\] net:u_core.u_m.g_t\[0\].g_pair.u_a.u_cm0.g\[2\]\[4\]
+	bbox = (161.5860, 167.3330) - (161.6040, 167.3410) on Layer M3
+violation type: Corner Spacing
+	srcs: net:_070801_ net:net3180
+	bbox = (209.4660, 128.1470) - (209.4840, 128.1550) on Layer M3
+violation type: Corner Spacing
+	srcs: net:net3214 net:net1645
+	bbox = (257.3460, 89.8070) - (257.3640, 89.8150) on Layer M3
+violation type: Corner Spacing
+	srcs: net:_029789_ net:_046548_
+	bbox = (257.3460, 118.4990) - (257.3640, 118.5070) on Layer M3
+violation type: Corner Spacing
+	srcs: net:u_core.u_m.g_t\[6\].g_pair.u_a.u_s4.g\[5\]\[24\] net:u_core.u_m.g_t\[6\].g_pair.u_a.u_s4.p\[0\]\[26\]
+	bbox = (281.2860, 110.5610) - (281.3040, 110.5690) on Layer M3
+violation type: Corner Spacing
+	srcs: net:_005090_ net:clknet_leaf_841_ft_mstrap_i_regs
+	bbox = (281.2860, 150.8630) - (281.3040, 150.8710) on Layer M3
+violation type: Corner Spacing
+	srcs: net:u_core.m_od\[22\] net:u_core.u_m.g_join.k_key\[14\]
+	bbox = (305.2260, 153.9590) - (305.2440, 153.9670) on Layer M3
+violation type: Lef58SpacingEndOfLine
+	srcs: net:_015310_
+	bbox = (79.0790, 197.5140) - (79.0870, 197.5320) on Layer M2
+violation type: Lef58SpacingEndOfLine
+	srcs: net:clknet_leaf_123_ft_mstrap_i_regs
+	bbox = (79.3310, 89.7480) - (79.3390, 89.7660) on Layer M2
+violation type: Lef58SpacingEndOfLine
+	srcs: net:net3208
+	bbox = (182.4350, 53.8380) - (182.4430, 53.8560) on Layer M2
+violation type: Lef58SpacingEndOfLine
+	srcs: net:_019496_
+	bbox = (89.7480, 205.6730) - (89.7660, 205.6810) on Layer M3
+violation type: Lef58SpacingEndOfLine
+	srcs: net:u_core.u_m.g_t\[0\].g_pair.u_a.b\[5\]
+	bbox = (161.5680, 158.6930) - (161.5860, 158.7010) on Layer M3
+violation type: Lef58SpacingEndOfLine
+	srcs: net:clknet_leaf_474_ft_mstrap_i_regs
+	bbox = (161.5680, 240.3170) - (161.5860, 240.3310) on Layer M3
+violation type: Lef58SpacingEndOfLine
+	srcs: net:u_core.u_m.g_t\[3\].g_pair.u_a.i2\[87\]
+	bbox = (185.5080, 96.7970) - (185.5260, 96.7990) on Layer M3
+violation type: Lef58SpacingEndOfLine
+	srcs: net:_036936_
+	bbox = (257.3640, 113.6030) - (257.3820, 113.6110) on Layer M3
+violation type: Lef58SpacingEndOfLine
+	srcs: net:_046548_
+	bbox = (257.3640, 118.5410) - (257.3820, 118.5610) on Layer M3
+violation type: Lef58SpacingEndOfLine
+	srcs: net:_053344_
+	bbox = (97.4450, 197.4720) - (97.4770, 197.4960) on Layer M4
+violation type: Lef58SpacingEndOfLine
+	srcs: net:clknet_leaf_897_ft_mstrap_i_regs
+	bbox = (285.9710, 105.7440) - (285.9730, 105.7680) on Layer M4
+violation type: Min Width
+	srcs: net:_077398_
+	bbox = (85.7750, 160.7940) - (85.7840, 160.8120) on Layer M2
+violation type: Min Width
+	srcs: net:_048009_
+	bbox = (170.6400, 73.8050) - (170.6580, 73.8200) on Layer M3
+violation type: Min Width
+	srcs: net:_047346_
+	bbox = (190.8360, 109.7150) - (190.8540, 109.7240) on Layer M3
+violation type: Min Width
+	srcs: net:clknet_leaf_628_ft_mstrap_i_regs
+	bbox = (204.7320, 181.5350) - (204.7500, 181.5440) on Layer M3
+violation type: Min Width
+	srcs: net:u_core.u_m.g_ch\[1\].g_s\[7\].u_a.u_s4.p\[1\]\[26\]
+	bbox = (215.7840, 213.4660) - (215.8020, 213.4750) on Layer M3

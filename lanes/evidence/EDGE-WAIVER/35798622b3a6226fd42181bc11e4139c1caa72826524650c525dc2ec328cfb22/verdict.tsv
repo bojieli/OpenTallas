@@ -1,0 +1,1396 @@
+first_pass	verdict	rule	layer	box_nm	nm_to_lines_per_pass	reported_per_pass	sources
+1	ARTEFACT	Corner Spacing	M2	31919,520686,31927,520704	0;0;983	Y--	net:_07486_ net:net46383
+1	ARTEFACT	Corner Spacing	M2	42755,448866,42763,448884	0;1122;124	Y--	net:u_bound.u_core.u_rx.memory_data\[162\] net:u_bound.u_core.u_rx.memory_data\[164\]
+1	ARTEFACT	Corner Spacing	M2	42791,520686,42799,520704	0;1086;88	Y--	net:_15488_ net:net32382
+1	ARTEFACT	Corner Spacing	M2	55427,520686,55435,520704	0;420;560	Y--	net:net46191 net:net46383
+1	ARTEFACT	Corner Spacing	M2	124655,17946,124663,17964	0;960;983	Y--	net:u_bound.u_cland_rec_tx_s0_i/u_ring.dch\[0\].sd_c\[152\] net:u_bound.u_cland_rec_tx_s0_i/u_ring.dch\[0\].u_dsel/g_srep.dr\[3\]\[2\]
+1	ARTEFACT	Corner Spacing	M2	146471,17946,146479,17964	0;1146;148	Y--	net:u_bound.u_cland_rec_tx_s0_i/_05907_ net:u_bound.u_cland_rec_tx_s0_i/net29027
+1	ARTEFACT	Corner Spacing	M2	187439,772056,187447,772074	0;78;902	Y--	net:_07151_ net:_19116_
+1	ARTEFACT	Corner Spacing	M2	216095,17946,216103,17964	0;630;983	Y--	net:u_bound.u_cland_rec_tx_s0_i/_01732_ net:u_bound.u_cland_rec_tx_s0_i/net29943
+1	ARTEFACT	Corner Spacing	M2	222323,17946,222331,17964	0;1104;106	Y--	net:net7593 net:u_bound.u_cland_rec_tx_s0_i/net29943
+1	ARTEFACT	Corner Spacing	M2	226319,520686,226327,520704	0;1098;100	Y--	net:net32708 net:u_bound.u_core.g_codec.u_codec.g_bank\[0\].u_store.din\[41\]
+1	ARTEFACT	Corner Spacing	M2	238307,520686,238321,520704	0;1074;76	Y--	inst:u_bound.u_core.u_rx.wd\[439\]$_DFF_P_ net:u_bound.u_core.g_codec.u_codec.g_bank\[0\].u_store.dq\[74\]
+1	ARTEFACT	Corner Spacing	M2	251087,448866,251095,448884	0;270;710	Y--	net:clknet_leaf_11_clk_t18_regs net:net46249
+1	ARTEFACT	Corner Spacing	M3	17946,522383,17964,522391	0;294;686	Y--	net:_09450_ net:_11257_
+1	ARTEFACT	Corner Spacing	M3	61830,405833,61848,405841	0;1134;136	Y--	net:_03778_ net:u_bound.u_core.u_rx.memory_data\[294\]
+1	ARTEFACT	Corner Spacing	M3	65826,384575,65844,384583	0;1530;983	Y--	net:_08242_ net:_23694_
+1	ARTEFACT	Corner Spacing	M3	133650,22697,133668,22711	0;1224;226	Y--	net:u_bound.u_cland_rec_tx_s0_i/u_ring.dch\[1\].u_dsel/g_srep.dr\[0\]\[2\] net:u_bound.u_cland_rec_tx_s0_i/u_ring.dch\[1\].u_dsel/g_srep.sr\[0\].u_sel/_08_
+1	ARTEFACT	Corner Spacing	M3	133650,611609,133668,611617	0;1134;989	Y--	net:net33514 net:u_bound.u_core.g_codec.u_codec.u_ctl.rf\[538\]
+1	ARTEFACT	Corner Spacing	M3	137646,28481,137664,28489	0;546;983	Y--	net:u_bound.u_cland_rec_tx_s0_i/net29026 net:u_bound.u_cland_rec_tx_s0_i/u_ring.dch\[1\].u_dsel/g_srep.dr\[3\]\[1\]
+1	ARTEFACT	Corner Spacing	M3	137646,42017,137664,42025	0;1860;862	Y--	net:clknet_4_12_0_clk_t5 net:u_bound.u_cland_reader_start_rec_tx_s0_i_0/g_x\[3\].u_r/_1_
+1	ARTEFACT	Corner Spacing	M3	137646,614417,137664,614425	0;30;950	Y--	net:_18551_ net:net26402
+1	ARTEFACT	Corner Spacing	M3	161586,15179,161604,15187	0;768;212	Y--	net:u_bound.u_cland_rec_tx_s0_i/u_ring.dch\[3\].u_dsel/g_srep.sr\[2\].u_sel/_11_ net:u_bound.u_cland_rec_tx_s0_i/u_ring.dch\[3\].u_dsel/net33340
+1	ARTEFACT	Corner Spacing	M3	161586,28481,161604,28489	0;546;983	Y--	net:net7283 net:u_bound.u_cland_rec_tx_s0_i/u_ring.dch\[3\].u_dsel/g_srep.dr\[2\]\[2\]
+1	ARTEFACT	Corner Spacing	M3	161586,37895,161604,37903	0;1980;983	Y--	net:u_bound.u_cland_rec_tx_s0_i/net29028 net:u_bound.u_cland_rec_tx_s0_i/net42159
+1	ARTEFACT	Corner Spacing	M3	185526,32333,185544,32341	0;408;983	Y--	net:u_bound.u_cland_rec_tx_s0_i/_02221_ net:u_bound.u_cland_rec_tx_s0_i/u_ring.dch\[4\].u_dsel/g_srep.dr\[7\]\[3\]
+1	ARTEFACT	Corner Spacing	M3	185526,771485,185544,771493	0;1410;983	Y--	net:_21489_ net:_22052_
+1	ARTEFACT	Corner Spacing	M3	205470,427337,205488,427351	0;402;989	Y--	net:clknet_2_3_0_clk_t21 net:u_bound.u_bin_rec_tx_s0_i/net46062
+1	ARTEFACT	Corner Spacing	M3	233406,609323,233424,609331	0;1134;136	Y--	net:u_bound.u_core.g_codec.u_codec.g_bank\[2\].u_store.dq\[11\] net:u_bound.u_core.g_codec.u_codec.g_bank\[2\].u_store.dq\[20\]
+1	ARTEFACT	Corner Spacing	M3	233406,756635,233424,756643	0;1452;454	Y--	net:_19537_ net:net47003
+1	ARTEFACT	Corner Spacing	M3	353106,380525,353124,380533	0;1470;983	Y--	net:net29471 net:net5253
+1	ARTEFACT	Corner Spacing	M4	192989,556596,193021,556620	0;1464;977	Y--	net:net3241 net:net3243
+1	ARTEFACT	Corner Spacing	M4	251921,684276,251953,684300	0;546;977	Y--	net:u_bound.u_core.g_codec.u_codec.g_bank\[3\].u_store.dq\[112\] net:u_bound.u_core.g_codec.u_codec.g_bank\[3\].u_store.dq\[115\]
+1	ARTEFACT	Corner Spacing	M4	258479,556596,258505,556620	0;840;122	Y--	net:u_bound.u_core.u_tx.memory_data\[436\] net:u_bound.u_core.u_tx.memory_data\[458\]
+1	ARTEFACT	Corner Spacing	M4	432677,652356,432709,652380	0;1752;977	Y--	net:net3663
+1	ARTEFACT	Lef58EolKeepOut	M2	48407,628434,48415,628434	4;522;983	Y--	net:_14090_
+1	ARTEFACT	Lef58EolKeepOut	M2	48407,628434,48415,628452	4;522;965	Y--	net:_14090_
+1	ARTEFACT	Lef58EolKeepOut	M2	48407,628452,48415,628452	22;522;965	Y--	net:_14090_
+1	ARTEFACT	Lef58EolKeepOut	M2	122171,17928,122179,17928	22;1506;508	Y--	net:u_bound.u_cland_rec_tx_s0_i/u_ring.dch\[0\].u_dsel/g_srep.sr\[1\].u_sel/_03_
+1	ARTEFACT	Lef58EolKeepOut	M2	122171,17928,122179,17946	4;1506;508	Y--	net:u_bound.u_cland_rec_tx_s0_i/u_ring.dch\[0\].u_dsel/g_srep.sr\[1\].u_sel/_03_
+1	ARTEFACT	Lef58EolKeepOut	M2	122171,17946,122179,17946	4;1506;508	Y--	net:u_bound.u_cland_rec_tx_s0_i/u_ring.dch\[0\].u_dsel/g_srep.sr\[1\].u_sel/_03_
+1	ARTEFACT	Lef58EolKeepOut	M2	146435,17928,146443,17928	22;1182;184	Y--	net:u_bound.u_cland_rec_tx_s0_i/net29027
+1	ARTEFACT	Lef58EolKeepOut	M2	146435,17928,146443,17946	4;1182;184	Y--	net:u_bound.u_cland_rec_tx_s0_i/net29027
+1	ARTEFACT	Lef58EolKeepOut	M2	146435,17946,146443,17946	4;1182;184	Y--	net:u_bound.u_cland_rec_tx_s0_i/net29027
+1	ARTEFACT	Lef58EolKeepOut	M2	155939,17964,155947,17964	4;324;983	Y--	net:u_bound.u_cland_rec_tx_s0_i/net29040
+1	ARTEFACT	Lef58EolKeepOut	M2	155939,17964,155947,17982	4;324;965	Y--	net:u_bound.u_cland_rec_tx_s0_i/net29040
+1	ARTEFACT	Lef58EolKeepOut	M2	155939,17982,155947,17982	22;324;965	Y--	net:u_bound.u_cland_rec_tx_s0_i/net29040
+1	ARTEFACT	Lef58EolKeepOut	M2	169151,17928,169159,17928	22;1566;1019	Y--	net:u_bound.u_cland_rec_tx_s0_i/u_ring.dch\[3\].u_dsel/g_srep.dr\[7\]\[1\]
+1	ARTEFACT	Lef58EolKeepOut	M2	169151,17928,169159,17946	4;1566;1001	Y--	net:u_bound.u_cland_rec_tx_s0_i/u_ring.dch\[3\].u_dsel/g_srep.dr\[7\]\[1\]
+1	ARTEFACT	Lef58EolKeepOut	M2	169151,17946,169159,17946	4;1566;1001	Y--	net:u_bound.u_cland_rec_tx_s0_i/u_ring.dch\[3\].u_dsel/g_srep.dr\[7\]\[1\]
+1	ARTEFACT	Lef58EolKeepOut	M2	225437,31410,225437,31428	3;487;483	Y--	net:u_bound.u_cland_rec_tx_s0_i/u_ring.dch\[7\].sd_c\[254\] net:u_bound.u_cland_rec_tx_s0_i/u_ring.dch\[7\].u_dsel/g_srep.dr\[7\]\[3\]
+1	ARTEFACT	Lef58EolKeepOut	M2	243419,664344,243427,664344	4;24;983	Y--	net:u_bound.u_core.g_codec.u_codec.u_ctl.cmd_ws\[5\]
+1	ARTEFACT	Lef58EolKeepOut	M2	243419,664344,243427,664362	4;24;965	Y--	net:u_bound.u_core.g_codec.u_codec.u_ctl.cmd_ws\[5\]
+1	ARTEFACT	Lef58EolKeepOut	M2	243419,664362,243427,664362	22;24;965	Y--	net:u_bound.u_core.g_codec.u_codec.u_ctl.cmd_ws\[5\]
+1	ARTEFACT	Lef58EolKeepOut	M3	41868,646583,41868,646591	22;198;1019	Y--	net:_07680_
+1	ARTEFACT	Lef58EolKeepOut	M3	41868,646583,41886,646591	4;198;1001	Y--	net:_07680_
+1	ARTEFACT	Lef58EolKeepOut	M3	41886,646583,41886,646591	4;198;1001	Y--	net:_07680_
+1	ARTEFACT	Lef58EolKeepOut	M3	65808,407759,65808,407767	22;774;1019	Y--	net:u_bound.u_core.u_rx.memory_data\[323\]
+1	ARTEFACT	Lef58EolKeepOut	M3	65808,407759,65826,407767	4;774;1001	Y--	net:u_bound.u_core.u_rx.memory_data\[323\]
+1	ARTEFACT	Lef58EolKeepOut	M3	65826,407759,65826,407767	4;774;1001	Y--	net:u_bound.u_core.u_rx.memory_data\[323\]
+1	ARTEFACT	Lef58EolKeepOut	M3	65844,370841,65844,370849	4;216;764	Y--	net:clknet_leaf_13_clk_t13
+1	ARTEFACT	Lef58EolKeepOut	M3	65844,370841,65862,370849	4;216;764	Y--	net:clknet_leaf_13_clk_t13
+1	ARTEFACT	Lef58EolKeepOut	M3	65862,370841,65862,370849	22;216;764	Y--	net:clknet_leaf_13_clk_t13
+1	ARTEFACT	Lef58EolKeepOut	M3	89748,779657,89748,779665	22;1602;1019	Y--	net:clknet_leaf_14_clk_t28
+1	ARTEFACT	Lef58EolKeepOut	M3	89748,779657,89766,779665	4;1602;1001	Y--	net:clknet_leaf_14_clk_t28
+1	ARTEFACT	Lef58EolKeepOut	M3	89766,779657,89766,779665	4;1602;1001	Y--	net:clknet_leaf_14_clk_t28
+1	ARTEFACT	Lef58EolKeepOut	M3	89784,617279,89784,617287	4;1158;160	Y--	net:net31726
+1	ARTEFACT	Lef58EolKeepOut	M3	89784,617279,89802,617287	4;1158;160	Y--	net:net31726
+1	ARTEFACT	Lef58EolKeepOut	M3	89802,617279,89802,617287	22;1158;160	Y--	net:net31726
+1	ARTEFACT	Lef58EolKeepOut	M3	113688,615965,113688,615991	22;1500;1019	Y--	net:net30868
+1	ARTEFACT	Lef58EolKeepOut	M3	113688,615965,113706,615991	4;1500;1001	Y--	net:net30868
+1	ARTEFACT	Lef58EolKeepOut	M3	113688,772295,113688,772303	22;1752;754	Y--	net:clknet_leaf_3_clk_t29
+1	ARTEFACT	Lef58EolKeepOut	M3	113688,772295,113706,772303	4;1752;754	Y--	net:clknet_leaf_3_clk_t29
+1	ARTEFACT	Lef58EolKeepOut	M3	113706,615965,113706,615991	4;1500;1001	Y--	net:net30868
+1	ARTEFACT	Lef58EolKeepOut	M3	113706,772295,113706,772303	4;1752;754	Y--	net:clknet_leaf_3_clk_t29
+1	ARTEFACT	Lef58EolKeepOut	M3	137628,781439,137628,781447	22;588;392	Y--	net:io_collective__serdes_tx[22]
+1	ARTEFACT	Lef58EolKeepOut	M3	137628,781439,137646,781447	4;588;392	Y--	net:io_collective__serdes_tx[22]
+1	ARTEFACT	Lef58EolKeepOut	M3	137646,781439,137646,781447	4;588;392	Y--	net:io_collective__serdes_tx[22]
+1	ARTEFACT	Lef58EolKeepOut	M3	137664,427343,137664,427351	4;408;983	Y--	net:net30465
+1	ARTEFACT	Lef58EolKeepOut	M3	137664,427343,137682,427351	4;408;965	Y--	net:net30465
+1	ARTEFACT	Lef58EolKeepOut	M3	137682,427343,137682,427351	22;408;965	Y--	net:net30465
+1	ARTEFACT	Lef58EolKeepOut	M3	161586,37903,161604,37903	0;1981;983	Y--	net:u_bound.u_cland_rec_tx_s0_i/net29028 net:u_bound.u_cland_rec_tx_s0_i/net42159
+1	ARTEFACT	Lef58EolKeepOut	M3	185508,778441,185526,778471	4;386;1001	Y--	net:clknet_2_1__leaf_clk_t31
+1	ARTEFACT	Lef58EolKeepOut	M3	185508,778469,185508,778471	22;414;1019	Y--	net:clknet_2_1__leaf_clk_t31
+1	ARTEFACT	Lef58EolKeepOut	M3	185508,778469,185526,778471	4;414;1001	Y--	net:clknet_2_1__leaf_clk_t31
+1	ARTEFACT	Lef58EolKeepOut	M3	185526,778469,185526,778471	4;414;1001	Y--	net:clknet_2_1__leaf_clk_t31
+1	ARTEFACT	Lef58EolKeepOut	M3	209484,427343,209484,427351	4;408;983	Y--	net:net47635
+1	ARTEFACT	Lef58EolKeepOut	M3	209484,427343,209502,427351	4;408;965	Y--	net:net47635
+1	ARTEFACT	Lef58EolKeepOut	M3	209502,427343,209502,427351	22;408;965	Y--	net:net47635
+1	ARTEFACT	Lef58EolKeepOut	M3	232254,756103,232272,756103	3;829;994	Y--	net:_19898_ net:net46958
+1	ARTEFACT	Lef58EolKeepOut	M3	257328,384617,257328,384619	22;1572;1019	Y--	net:net31876
+1	ARTEFACT	Lef58EolKeepOut	M3	257328,384617,257346,384619	4;1572;1001	Y--	net:net31876
+1	ARTEFACT	Lef58EolKeepOut	M3	257328,384617,257346,384647	4;1572;1001	Y--	net:net31876
+1	ARTEFACT	Lef58EolKeepOut	M3	257346,384617,257346,384619	4;1572;1001	Y--	net:net31876
+1	ARTEFACT	Lef58EolKeepOut	M3	329148,398723,329148,398731	22;264;716	Y--	net:clknet_leaf_4_clk_t16
+1	ARTEFACT	Lef58EolKeepOut	M3	329148,398723,329166,398731	4;264;716	Y--	net:clknet_leaf_4_clk_t16
+1	ARTEFACT	Lef58EolKeepOut	M3	329166,398723,329166,398731	4;264;716	Y--	net:clknet_leaf_4_clk_t16
+1	ARTEFACT	Lef58EolKeepOut	M4	140159,780012,140173,780012	28;504;1025	Y--	net:io_collective__serdes_tx[40]
+1	ARTEFACT	Lef58EolKeepOut	M4	140159,780012,140173,780036	4;504;1001	Y--	net:io_collective__serdes_tx[40]
+1	ARTEFACT	Lef58EolKeepOut	M4	140159,780036,140173,780036	4;504;1001	Y--	net:io_collective__serdes_tx[40]
+1	ARTEFACT	Lef58EolKeepOut	M5	109692,613295,109692,613317	28;1138;140	Y--	net:net46859
+1	ARTEFACT	Lef58EolKeepOut	M5	109692,613295,109716,613317	4;1138;140	Y--	net:net46859
+1	ARTEFACT	Lef58EolKeepOut	M5	109716,613295,109716,613317	4;1138;140	Y--	net:net46859
+1	ARTEFACT	Lef58EolKeepOut	M5	113724,609851,113724,609889	4;576;374	Y--	net:net30525
+1	ARTEFACT	Lef58EolKeepOut	M5	113724,609851,113748,609889	4;576;374	Y--	net:net30525
+1	ARTEFACT	Lef58EolKeepOut	M5	113748,609851,113748,609889	28;576;374	Y--	net:net30525
+1	ARTEFACT	Lef58EolKeepOut	M5	241356,519743,241356,519749	34;1038;1031	Y--	net:u_bound.u_bout_fltv_o/net30407
+1	ARTEFACT	Lef58EolKeepOut	M5	241356,519743,241380,519749	10;1038;1007	Y--	net:u_bound.u_bout_fltv_o/net30407
+1	ARTEFACT	Lef58EolKeepOut	M5	241380,519743,241380,519749	10;1038;1007	Y--	net:u_bound.u_bout_fltv_o/net30407
+1	ARTEFACT	Lef58EolKeepOut	M6	14523,568528,14545,568528	42;1410;412	Y--	net:u_bound.u_core.g_codec.u_codec.g_bank\[0\].u_store.mr\[117\]
+1	ARTEFACT	Lef58EolKeepOut	M6	14523,568528,14545,568560	10;1410;412	Y--	net:u_bound.u_core.g_codec.u_codec.g_bank\[0\].u_store.mr\[117\]
+1	ARTEFACT	Lef58EolKeepOut	M6	14523,568560,14545,568560	10;1410;412	Y--	net:u_bound.u_core.g_codec.u_codec.g_bank\[0\].u_store.mr\[117\]
+1	ARTEFACT	Lef58EolKeepOut	M7	117712,616227,117712,616261	2;1762;985	Y--	net:net26330
+1	ARTEFACT	Lef58EolKeepOut	M7	117712,616227,117744,616261	2;1762;953	Y--	net:net26330
+1	ARTEFACT	Lef58EolKeepOut	M7	117744,616227,117744,616261	34;1762;953	Y--	net:net26330
+1	ARTEFACT	Lef58SpacingEndOfLine	M2	146435,17928,146443,17946	4;1182;184	Y--	net:u_bound.u_cland_rec_tx_s0_i/net29027
+1	ARTEFACT	Lef58SpacingEndOfLine	M2	169151,17928,169159,17946	4;1566;1001	Y--	net:u_bound.u_cland_rec_tx_s0_i/u_ring.dch\[3\].u_dsel/g_srep.dr\[7\]\[1\]
+1	ARTEFACT	Lef58SpacingEndOfLine	M3	65844,370841,65862,370849	4;216;764	Y--	net:clknet_leaf_13_clk_t13
+1	ARTEFACT	Lef58SpacingEndOfLine	M3	113688,772295,113706,772303	4;1752;754	Y--	net:clknet_leaf_3_clk_t29
+1	ARTEFACT	Lef58SpacingEndOfLine	M3	137664,427343,137682,427351	4;408;965	Y--	net:net30465
+1	ARTEFACT	Lef58SpacingEndOfLine	M4	140159,780012,140173,780036	4;504;1001	Y--	net:io_collective__serdes_tx[40]
+1	ARTEFACT	Lef58SpacingEndOfLine	M5	109692,613295,109716,613317	4;1138;140	Y--	net:net46859
+1	ARTEFACT	Lef58SpacingEndOfLine	M5	113724,609851,113748,609889	4;576;374	Y--	net:net30525
+1	ARTEFACT	Lef58SpacingEndOfLine	M5	241356,519743,241380,519749	10;1038;1007	Y--	net:u_bound.u_bout_fltv_o/net30407
+1	ARTEFACT	Lef58SpacingEndOfLine	M6	14523,568528,14545,568560	10;1410;412	Y--	net:u_bound.u_core.g_codec.u_codec.g_bank\[0\].u_store.mr\[117\]
+1	ARTEFACT	Lef58SpacingEndOfLine	M7	117712,616227,117744,616261	2;1762;953	Y--	net:net26330
+1	ARTEFACT	Metal Spacing	M1	29934,512894,29952,512905	4;1800;802	Y--	net:_15861_
+1	ARTEFACT	Metal Spacing	M1	41868,645939,41886,645946	4;429;552	Y--	net:_07630_
+1	ARTEFACT	Metal Spacing	M1	257328,564399,257346,564406	4;1804;1001	Y--	net:u_bound.u_core.u_tx.rd_stage\[413\]
+1	ARTEFACT	Metal Spacing	M1	257328,588159,257346,588166	4;1624;1001	Y--	net:u_bound.u_core.u_tx.rd_stage\[464\]
+1	ARTEFACT	Metal Spacing	M1	257328,595179,257346,595186	4;664;1001	Y--	net:u_bound.u_core.g_codec.u_codec.g_bank\[3\].u_store.din\[65\]
+1	ARTEFACT	Metal Spacing	M2	48407,628434,48415,628452	4;522;965	Y--	net:_14090_
+1	ARTEFACT	Metal Spacing	M2	122171,17928,122179,17946	4;1506;508	Y--	net:u_bound.u_cland_rec_tx_s0_i/u_ring.dch\[0\].u_dsel/g_srep.sr\[1\].u_sel/_03_
+1	ARTEFACT	Metal Spacing	M2	146435,17928,146443,17946	4;1182;184	Y--	net:u_bound.u_cland_rec_tx_s0_i/net29027
+1	ARTEFACT	Metal Spacing	M2	155939,17964,155947,17982	4;324;965	Y--	net:u_bound.u_cland_rec_tx_s0_i/net29040
+1	ARTEFACT	Metal Spacing	M2	169151,17928,169159,17946	4;1566;1001	Y--	net:u_bound.u_cland_rec_tx_s0_i/u_ring.dch\[3\].u_dsel/g_srep.dr\[7\]\[1\]
+1	ARTEFACT	Metal Spacing	M2	243419,664344,243427,664362	4;24;965	Y--	net:u_bound.u_core.g_codec.u_codec.u_ctl.cmd_ws\[5\]
+1	ARTEFACT	Metal Spacing	M3	41868,646583,41886,646591	4;198;1001	Y--	net:_07680_
+1	ARTEFACT	Metal Spacing	M3	65808,407759,65826,407767	4;774;1001	Y--	net:u_bound.u_core.u_rx.memory_data\[323\]
+1	ARTEFACT	Metal Spacing	M3	65844,370841,65862,370849	4;216;764	Y--	net:clknet_leaf_13_clk_t13
+1	ARTEFACT	Metal Spacing	M3	89748,779657,89766,779665	4;1602;1001	Y--	net:clknet_leaf_14_clk_t28
+1	ARTEFACT	Metal Spacing	M3	89784,617279,89802,617287	4;1158;160	Y--	net:net31726
+1	ARTEFACT	Metal Spacing	M3	113688,772295,113706,772303	4;1752;754	Y--	net:clknet_leaf_3_clk_t29
+1	ARTEFACT	Metal Spacing	M3	137628,781439,137646,781447	4;588;392	Y--	net:io_collective__serdes_tx[22]
+1	ARTEFACT	Metal Spacing	M3	137664,427343,137682,427351	4;408;965	Y--	net:net30465
+1	ARTEFACT	Metal Spacing	M3	185508,778469,185526,778471	4;414;1001	Y--	net:clknet_2_1__leaf_clk_t31
+1	ARTEFACT	Metal Spacing	M3	209484,427343,209502,427351	4;408;965	Y--	net:net47635
+1	ARTEFACT	Metal Spacing	M3	257328,384617,257346,384619	4;1572;1001	Y--	net:net31876
+1	ARTEFACT	Metal Spacing	M3	329148,398723,329166,398731	4;264;716	Y--	net:clknet_leaf_4_clk_t16
+1	ARTEFACT	Metal Spacing	M4	140159,780012,140173,780036	4;504;1001	Y--	net:io_collective__serdes_tx[40]
+1	ARTEFACT	Metal Spacing	M4	231696,688236,231745,688260	10;271;1007	Y--	inst:u_bound.u_core.g_codec.u_codec.g_bank\[2\].u_store.u_sram net:net1912
+1	ARTEFACT	Metal Spacing	M5	109692,613295,109716,613317	4;1138;140	Y--	net:net46859
+1	ARTEFACT	Metal Spacing	M5	241356,519743,241380,519749	10;1038;1007	Y--	net:u_bound.u_bout_fltv_o/net30407
+1	ARTEFACT	Metal Spacing	M6	14523,568528,14545,568560	10;1410;412	Y--	net:u_bound.u_core.g_codec.u_codec.g_bank\[0\].u_store.mr\[117\]
+1	ARTEFACT	Min Width	M3	161568,37895,161586,37904	0;1963;993	Y--	net:u_bound.u_cland_rec_tx_s0_i/net42159
+1	ARTEFACT	Min Width	M3	232272,756095,232290,756104	0;847;993	Y--	net:net46958
+2	ARTEFACT	Corner Spacing	M2	32279,506718,32287,506736	1623;0;981	-Y-	net:_07595_
+2	ARTEFACT	Corner Spacing	M2	42215,614448,42223,614466	315;0;664	-Y-	net:_07661_ net:u_bound.u_core.g_codec.u_codec.u_ctl.rf\[185\]
+2	ARTEFACT	Corner Spacing	M2	44231,614448,44239,614466	1641;0;981	-Y-	net:_07660_ net:_14261_
+2	ARTEFACT	Corner Spacing	M2	147227,614448,147235,614466	1587;0;590	-Y-	net:_14306_ net:u_bound.u_core.g_codec.u_codec.u_ctl.rf\[483\]
+2	ARTEFACT	Corner Spacing	M2	173615,426924,173623,426942	45;0;934	-Y-	net:net47059 net:u_bound.u_cland_rec_tx_s0_i/u_ring.dch\[1\].u_dsel/net29870
+2	ARTEFACT	Corner Spacing	M2	175487,39888,175495,39906	1917;0;920	-Y-	net:u_bound.u_cland_rec_tx_s0_i/u_ring.dch\[4\].u_dsel/_039_ net:u_bound.u_cland_rec_tx_s0_i/u_ring.dch\[4\].u_dsel/net31399
+2	ARTEFACT	Corner Spacing	M2	182147,758088,182155,758106	597;0;382	-Y-	net:_07272_ net:_20282_
+2	ARTEFACT	Corner Spacing	M2	198779,750114,198787,750132	1269;0;272	-Y-	net:_23330_ net:clknet_leaf_35_clk_t31
+2	ARTEFACT	Corner Spacing	M2	200255,758088,200263,758106	1227;0;981	-Y-	net:_07281_ net:net46816
+2	ARTEFACT	Corner Spacing	M2	210479,426924,210487,426942	999;0;2	-Y-	net:_08653_ net:net47061
+2	ARTEFACT	Corner Spacing	M2	219911,39888,219919,39906	1521;0;981	-Y-	net:u_bound.u_cland_rec_tx_s0_i/u_ring.dch\[4\].u_dsel/net46498 net:u_bound.u_cland_rec_tx_s0_i/u_ring.dch\[7\].u_dsel/g_srep.dr\[4\]\[1\]
+2	ARTEFACT	Corner Spacing	M2	228083,758088,228091,758106	1329;0;981	-Y-	net:_19770_ net:_20484_
+2	ARTEFACT	Corner Spacing	M2	230459,426924,230467,426942	1029;0;32	-Y-	net:net34106 net:u_bound.u_bin_rec_tx_s0_i/net45478
+2	ARTEFACT	Corner Spacing	M2	232475,31914,232483,31932	927;0;987	-Y-	net:u_bound.u_cland_rec_tx_s0_i/_00194_ net:u_bound.u_cland_rec_tx_s0_i/u_ring.dch\[8\].u_dsel/g_srep.dr\[4\]\[0\]
+2	ARTEFACT	Corner Spacing	M2	258251,534654,258259,534672	891;0;88	-Y-	net:clknet_leaf_2_clk_t22_regs net:net45481
+2	ARTEFACT	Corner Spacing	M3	51858,503753,51876,503761	969;0;981	-Y-	net:_01675_ net:net43960
+2	ARTEFACT	Corner Spacing	M3	51858,505529,51876,505543	789;0;184	-Y-	net:clknet_leaf_3_clk_t19 net:u_bound.u_core.u_rx.wd\[192\]
+2	ARTEFACT	Corner Spacing	M3	51858,653333,51876,653341	963;0;16	-Y-	net:clknet_leaf_14_clk_t26 net:u_bound.u_core.g_codec.u_codec.u_ctl.rf\[336\]
+2	ARTEFACT	Corner Spacing	M3	51858,780467,51876,780475	417;0;562	-Y-	net:u_bound.u_bin_io_collective__serdes_rx/_0251_ net:u_bound.u_bin_io_collective__serdes_rx/net48180
+2	ARTEFACT	Corner Spacing	M3	55854,611879,55872,611887	573;0;987	-Y-	net:_16079_ net:_17493_
+2	ARTEFACT	Corner Spacing	M3	75798,705101,75816,705109	861;0;118	-Y-	net:_11784_ net:net26426
+2	ARTEFACT	Corner Spacing	M3	75798,749957,75816,749965	1827;0;830	-Y-	net:net46332 net:net46336
+2	ARTEFACT	Corner Spacing	M3	79794,613229,79812,613237	759;0;220	-Y-	net:_15408_
+2	ARTEFACT	Corner Spacing	M3	127674,617423,127692,617431	963;0;16	-Y-	net:net32265 net:net32565
+2	ARTEFACT	Corner Spacing	M3	127674,754709,127692,754717	1383;0;987	-Y-	net:net46342 net:net46343
+2	ARTEFACT	Corner Spacing	M3	147618,36275,147636,36283	1617;0;981	-Y-	net:u_bound.u_cland_rec_tx_s0_i/_05894_ net:u_bound.u_cland_rec_tx_s0_i/_06510_
+2	ARTEFACT	Corner Spacing	M3	151614,519809,151632,519817	873;0;987	-Y-	net:net27033 net:net32354
+2	ARTEFACT	Corner Spacing	M3	171558,610673,171576,610681	1779;0;981	-Y-	net:net32491 net:net32515
+2	ARTEFACT	Corner Spacing	M3	171558,765851,171576,765859	1761;0;764	-Y-	net:_22793_ net:u_bound.u_core.g_codec.u_codec.u_ctl.q_pin\[139\]
+2	ARTEFACT	Corner Spacing	M3	199494,761333,199512,761341	1233;0;236	-Y-	net:_07142_ net:_07154_
+2	ARTEFACT	Corner Spacing	M3	223434,35807,223452,35815	1887;0;890	-Y-	net:u_bound.u_cland_rec_tx_s0_i/_03762_ net:u_bound.u_cland_rec_tx_s0_i/_05605_
+2	ARTEFACT	Corner Spacing	M3	223434,122207,223452,122215	507;0;472	-Y-	net:u_bound.u_cland_rec_tx_s0_i/u_ring.dch\[4\].u_dsel/net46509 net:u_bound.u_cland_rec_tx_s0_i/u_ring.dch\[5\].u_dsel/net33000
+2	ARTEFACT	Corner Spacing	M3	243378,488093,243396,488101	669;0;981	-Y-	net:net4435 net:u_bound.u_rrl_98/net47078
+2	ARTEFACT	Corner Spacing	M3	243378,760649,243396,760657	549;0;430	-Y-	net:_21034_ net:_22026_
+2	ARTEFACT	Corner Spacing	M3	247374,513977,247392,513991	1257;0;260	-Y-	net:clknet_leaf_17_clk_t21 net:u_bound.rec_tx_s0_i_q\[164\]
+2	ARTEFACT	Corner Spacing	M3	267318,588227,267336,588235	285;0;981	-Y-	net:_11291_ net:net26614
+2	ARTEFACT	Corner Spacing	M3	434898,641417,434916,641431	1017;0;20	-Y-	net:net3095 net:net3098
+2	ARTEFACT	Corner Spacing	M4	14753,570564,14785,570588	783;0;172	-Y-	net:u_bound.u_bin_io_collective__serdes_rx/net47868 net:u_bound.u_core.g_codec.u_codec.u_ctl.rf\[247\]
+2	ARTEFACT	Corner Spacing	M4	66313,387012,66337,387036	473;0;490	-Y-	net:_13080_ net:u_bound.u_core.u_rx.memory_data\[351\]
+2	ARTEFACT	Corner Spacing	M4	131681,610452,131713,610476	1947;0;975	-Y-	net:net31841 net:net32751
+2	ARTEFACT	Corner Spacing	M4	132005,610452,132037,610476	1623;0;975	-Y-	net:net31841 net:net32751
+2	ARTEFACT	Corner Spacing	M4	145001,610452,145006,610476	624;0;975	-Y-	net:net30421 net:u_bound.u_core.g_codec.u_codec.u_ctl.rf\[479\]
+2	ARTEFACT	Corner Spacing	M4	163937,610452,163969,610476	1611;0;975	-Y-	net:net26774 net:net48031
+2	ARTEFACT	Corner Spacing	M4	294109,347124,294109,347148	839;0;148	-Y-	net:otstb_cnet_38 net:otstb_cnet_39
+2	ARTEFACT	Corner Spacing	M5	123684,617275,123708,617285	815;0;162	-Y-	net:net32572 net:u_bound.u_bin_io_collective__serdes_rx/net48890
+2	ARTEFACT	Lef58EolKeepOut	M2	11651,590526,11677,590526	1671;1;674	-Y-	net:_02067_
+2	ARTEFACT	Lef58EolKeepOut	M2	11651,590526,11677,590544	1671;1;674	-Y-	net:_02067_
+2	ARTEFACT	Lef58EolKeepOut	M2	11651,590544,11677,590544	1671;19;674	-Y-	net:_02067_
+2	ARTEFACT	Lef58EolKeepOut	M2	12407,570546,12433,570546	1527;19;969	-Y-	net:u_bound.u_core.g_codec.u_codec.u_ctl.rf\[247\]
+2	ARTEFACT	Lef58EolKeepOut	M2	12407,570546,12433,570564	1527;1;969	-Y-	net:u_bound.u_core.g_codec.u_codec.u_ctl.rf\[247\]
+2	ARTEFACT	Lef58EolKeepOut	M2	12407,570564,12433,570564	1527;1;987	-Y-	net:u_bound.u_core.g_codec.u_codec.u_ctl.rf\[247\]
+2	ARTEFACT	Lef58EolKeepOut	M2	12515,558576,12523,558576	1437;19;969	-Y-	net:_11035_
+2	ARTEFACT	Lef58EolKeepOut	M2	12515,558576,12523,558594	1437;1;969	-Y-	net:_11035_
+2	ARTEFACT	Lef58EolKeepOut	M2	12515,558594,12523,558594	1437;1;987	-Y-	net:_11035_
+2	ARTEFACT	Lef58EolKeepOut	M2	14279,714186,14287,714186	309;19;670	-Y-	net:u_bound.u_bin_io_collective__serdes_rx/net28722
+2	ARTEFACT	Lef58EolKeepOut	M2	14279,714186,14287,714204	309;1;670	-Y-	net:u_bound.u_bin_io_collective__serdes_rx/net28722
+2	ARTEFACT	Lef58EolKeepOut	M2	14279,714204,14287,714204	309;1;670	-Y-	net:u_bound.u_bin_io_collective__serdes_rx/net28722
+2	ARTEFACT	Lef58EolKeepOut	M2	20147,139626,20155,139626	1785;19;969	-Y-	net:u_bound.u_bout_rec_rx_s0/net25465
+2	ARTEFACT	Lef58EolKeepOut	M2	20147,139626,20155,139644	1785;1;969	-Y-	net:u_bound.u_bout_rec_rx_s0/net25465
+2	ARTEFACT	Lef58EolKeepOut	M2	20147,139644,20155,139644	1785;1;987	-Y-	net:u_bound.u_bout_rec_rx_s0/net25465
+2	ARTEFACT	Lef58EolKeepOut	M2	23207,139626,23215,139626	1257;19;260	-Y-	net:u_bound.u_bout_rec_rx_s0/net29355
+2	ARTEFACT	Lef58EolKeepOut	M2	23207,139626,23215,139644	1257;1;260	-Y-	net:u_bound.u_bout_rec_rx_s0/net29355
+2	ARTEFACT	Lef58EolKeepOut	M2	23207,139644,23215,139644	1257;1;260	-Y-	net:u_bound.u_bout_rec_rx_s0/net29355
+2	ARTEFACT	Lef58EolKeepOut	M2	25295,698256,25303,698256	627;1;999	-Y-	net:u_bound.u_bin_io_collective__serdes_rx/net28825
+2	ARTEFACT	Lef58EolKeepOut	M2	25295,698256,25303,698274	627;1;999	-Y-	net:u_bound.u_bin_io_collective__serdes_rx/net28825
+2	ARTEFACT	Lef58EolKeepOut	M2	25295,698274,25303,698274	627;19;1017	-Y-	net:u_bound.u_bin_io_collective__serdes_rx/net28825
+2	ARTEFACT	Lef58EolKeepOut	M2	28427,506736,28435,506736	1485;1;999	-Y-	net:u_bound.u_core.g_codec.u_codec.u_ctl.rf\[73\]
+2	ARTEFACT	Lef58EolKeepOut	M2	28427,506736,28435,506754	1485;1;999	-Y-	net:u_bound.u_core.g_codec.u_codec.u_ctl.rf\[73\]
+2	ARTEFACT	Lef58EolKeepOut	M2	28427,506754,28435,506754	1485;19;1017	-Y-	net:u_bound.u_core.g_codec.u_codec.u_ctl.rf\[73\]
+2	ARTEFACT	Lef58EolKeepOut	M2	31847,67806,31855,67806	1917;19;920	-Y-	net:u_bound.u_bout_rec_rx_s0/net45032
+2	ARTEFACT	Lef58EolKeepOut	M2	31847,67806,31855,67824	1917;1;920	-Y-	net:u_bound.u_bout_rec_rx_s0/net45032
+2	ARTEFACT	Lef58EolKeepOut	M2	31847,67824,31855,67824	1917;1;920	-Y-	net:u_bound.u_bout_rec_rx_s0/net45032
+2	ARTEFACT	Lef58EolKeepOut	M2	32279,506736,32287,506736	1623;1;999	-Y-	net:_07595_
+2	ARTEFACT	Lef58EolKeepOut	M2	32279,506736,32287,506754	1623;1;999	-Y-	net:_07595_
+2	ARTEFACT	Lef58EolKeepOut	M2	32279,506754,32287,506754	1623;19;1017	-Y-	net:_07595_
+2	ARTEFACT	Lef58EolKeepOut	M2	33287,630396,33295,630396	615;19;969	-Y-	net:net31789
+2	ARTEFACT	Lef58EolKeepOut	M2	33287,630396,33295,630414	615;1;969	-Y-	net:net31789
+2	ARTEFACT	Lef58EolKeepOut	M2	33287,630414,33295,630414	615;1;987	-Y-	net:net31789
+2	ARTEFACT	Lef58EolKeepOut	M2	34115,734166,34123,734166	195;1;784	-Y-	net:u_bound.io_collective__serdes_rx_q\[131\]
+2	ARTEFACT	Lef58EolKeepOut	M2	34115,734166,34123,734184	195;1;784	-Y-	net:u_bound.io_collective__serdes_rx_q\[131\]
+2	ARTEFACT	Lef58EolKeepOut	M2	34115,734184,34123,734184	195;19;784	-Y-	net:u_bound.io_collective__serdes_rx_q\[131\]
+2	ARTEFACT	Lef58EolKeepOut	M2	34511,67806,34519,67806	591;19;388	-Y-	net:u_bound.u_bout_rec_rx_s0/net29320
+2	ARTEFACT	Lef58EolKeepOut	M2	34511,67806,34519,67824	591;1;388	-Y-	net:u_bound.u_bout_rec_rx_s0/net29320
+2	ARTEFACT	Lef58EolKeepOut	M2	34511,67824,34519,67824	591;1;388	-Y-	net:u_bound.u_bout_rec_rx_s0/net29320
+2	ARTEFACT	Lef58EolKeepOut	M2	35681,67806,35707,67806	1761;19;764	-Y-	net:u_bound.u_bout_rec_rx_s0/net29303
+2	ARTEFACT	Lef58EolKeepOut	M2	35681,67806,35707,67824	1761;1;764	-Y-	net:u_bound.u_bout_rec_rx_s0/net29303
+2	ARTEFACT	Lef58EolKeepOut	M2	35681,67824,35707,67824	1761;1;764	-Y-	net:u_bound.u_bout_rec_rx_s0/net29303
+2	ARTEFACT	Lef58EolKeepOut	M2	37391,446886,37399,446886	501;1;999	-Y-	net:u_bound.u_core.u_rx.rd_stage\[149\]
+2	ARTEFACT	Lef58EolKeepOut	M2	37391,446886,37399,446904	501;1;999	-Y-	net:u_bound.u_core.u_rx.rd_stage\[149\]
+2	ARTEFACT	Lef58EolKeepOut	M2	37391,446904,37399,446904	501;19;1017	-Y-	net:u_bound.u_core.u_rx.rd_stage\[149\]
+2	ARTEFACT	Lef58EolKeepOut	M2	39047,714186,39055,714186	1137;19;140	-Y-	net:u_bound.io_collective__serdes_rx_q\[144\]
+2	ARTEFACT	Lef58EolKeepOut	M2	39047,714186,39055,714204	1137;1;140	-Y-	net:u_bound.io_collective__serdes_rx_q\[144\]
+2	ARTEFACT	Lef58EolKeepOut	M2	39047,714204,39055,714204	1137;1;140	-Y-	net:u_bound.io_collective__serdes_rx_q\[144\]
+2	ARTEFACT	Lef58EolKeepOut	M2	42755,626436,42763,626436	855;1;124	-Y-	net:_18132_
+2	ARTEFACT	Lef58EolKeepOut	M2	42755,626436,42763,626454	855;1;124	-Y-	net:_18132_
+2	ARTEFACT	Lef58EolKeepOut	M2	42755,626454,42763,626454	855;19;124	-Y-	net:_18132_
+2	ARTEFACT	Lef58EolKeepOut	M2	44771,67806,44779,67806	1101;19;969	-Y-	net:u_bound.u_bout_rec_rx_s0/net29266
+2	ARTEFACT	Lef58EolKeepOut	M2	44771,67806,44779,67824	1101;1;969	-Y-	net:u_bound.u_bout_rec_rx_s0/net29266
+2	ARTEFACT	Lef58EolKeepOut	M2	44771,67824,44779,67824	1101;1;987	-Y-	net:u_bound.u_bout_rec_rx_s0/net29266
+2	ARTEFACT	Lef58EolKeepOut	M2	47489,518706,47515,518706	1599;1;602	-Y-	net:_15004_
+2	ARTEFACT	Lef58EolKeepOut	M2	47489,518706,47515,518724	1599;1;602	-Y-	net:_15004_
+2	ARTEFACT	Lef58EolKeepOut	M2	47489,518724,47515,518724	1599;19;602	-Y-	net:_15004_
+2	ARTEFACT	Lef58EolKeepOut	M2	48551,506736,48559,506736	1311;1;999	-Y-	net:net34879
+2	ARTEFACT	Lef58EolKeepOut	M2	48551,506736,48559,506754	1311;1;999	-Y-	net:net34879
+2	ARTEFACT	Lef58EolKeepOut	M2	48551,506754,48559,506754	1311;19;1017	-Y-	net:net34879
+2	ARTEFACT	Lef58EolKeepOut	M2	49163,626436,49171,626436	699;1;999	-Y-	net:_18377_
+2	ARTEFACT	Lef58EolKeepOut	M2	49163,626436,49171,626454	699;1;999	-Y-	net:_18377_
+2	ARTEFACT	Lef58EolKeepOut	M2	49163,626454,49171,626454	699;19;1017	-Y-	net:_18377_
+2	ARTEFACT	Lef58EolKeepOut	M2	49199,498726,49207,498726	663;19;969	-Y-	net:_08376_
+2	ARTEFACT	Lef58EolKeepOut	M2	49199,498726,49207,498744	663;1;969	-Y-	net:_08376_
+2	ARTEFACT	Lef58EolKeepOut	M2	49199,498744,49207,498744	663;1;987	-Y-	net:_08376_
+2	ARTEFACT	Lef58EolKeepOut	M2	49487,379026,49495,379026	375;19;969	-Y-	net:u_bound.u_core.u_rx.pub_meta\[6\]
+2	ARTEFACT	Lef58EolKeepOut	M2	49487,379026,49495,379044	375;1;969	-Y-	net:u_bound.u_core.u_rx.pub_meta\[6\]
+2	ARTEFACT	Lef58EolKeepOut	M2	49487,379044,49495,379044	375;1;987	-Y-	net:u_bound.u_core.u_rx.pub_meta\[6\]
+2	ARTEFACT	Lef58EolKeepOut	M2	52331,650376,52339,650376	1521;1;999	-Y-	net:u_bound.io_collective__serdes_rx_q\[362\]
+2	ARTEFACT	Lef58EolKeepOut	M2	52331,650376,52339,650394	1521;1;999	-Y-	net:u_bound.io_collective__serdes_rx_q\[362\]
+2	ARTEFACT	Lef58EolKeepOut	M2	52331,650394,52339,650394	1521;19;1017	-Y-	net:u_bound.io_collective__serdes_rx_q\[362\]
+2	ARTEFACT	Lef58EolKeepOut	M2	52871,498726,52879,498726	981;19;969	-Y-	net:_01704_
+2	ARTEFACT	Lef58EolKeepOut	M2	52871,498726,52879,498744	981;1;969	-Y-	net:_01704_
+2	ARTEFACT	Lef58EolKeepOut	M2	52871,498744,52879,498744	981;1;987	-Y-	net:_01704_
+2	ARTEFACT	Lef58EolKeepOut	M2	52943,626436,52951,626436	909;1;999	-Y-	net:_13346_
+2	ARTEFACT	Lef58EolKeepOut	M2	52943,626436,52951,626454	909;1;999	-Y-	net:_13346_
+2	ARTEFACT	Lef58EolKeepOut	M2	52943,626454,52951,626454	909;19;1017	-Y-	net:_13346_
+2	ARTEFACT	Lef58EolKeepOut	M2	53663,650376,53671,650376	189;1;999	-Y-	net:u_bound.io_collective__serdes_rx_q\[353\]
+2	ARTEFACT	Lef58EolKeepOut	M2	53663,650376,53671,650394	189;1;999	-Y-	net:u_bound.io_collective__serdes_rx_q\[353\]
+2	ARTEFACT	Lef58EolKeepOut	M2	53663,650394,53671,650394	189;19;1017	-Y-	net:u_bound.io_collective__serdes_rx_q\[353\]
+2	ARTEFACT	Lef58EolKeepOut	M2	55031,67806,55039,67806	1161;19;164	-Y-	net:u_bound.u_bout_rec_rx_s0/net29218
+2	ARTEFACT	Lef58EolKeepOut	M2	55031,67806,55039,67824	1161;1;164	-Y-	net:u_bound.u_bout_rec_rx_s0/net29218
+2	ARTEFACT	Lef58EolKeepOut	M2	55031,67824,55039,67824	1161;1;164	-Y-	net:u_bound.u_bout_rec_rx_s0/net29218
+2	ARTEFACT	Lef58EolKeepOut	M2	55031,446886,55039,446886	1161;1;164	-Y-	net:u_bound.u_core.u_rx.memory_data\[480\]
+2	ARTEFACT	Lef58EolKeepOut	M2	55031,446886,55039,446904	1161;1;164	-Y-	net:u_bound.u_core.u_rx.memory_data\[480\]
+2	ARTEFACT	Lef58EolKeepOut	M2	55031,446904,55039,446904	1161;19;164	-Y-	net:u_bound.u_core.u_rx.memory_data\[480\]
+2	ARTEFACT	Lef58EolKeepOut	M2	55535,462816,55543,462816	1665;19;668	-Y-	net:_02982_
+2	ARTEFACT	Lef58EolKeepOut	M2	55535,462816,55543,462834	1665;1;668	-Y-	net:_02982_
+2	ARTEFACT	Lef58EolKeepOut	M2	55535,462834,55543,462834	1665;1;668	-Y-	net:_02982_
+2	ARTEFACT	Lef58EolKeepOut	M2	56471,750096,56479,750096	1371;19;969	-Y-	net:_02766_
+2	ARTEFACT	Lef58EolKeepOut	M2	56471,750096,56479,750114	1371;1;969	-Y-	net:_02766_
+2	ARTEFACT	Lef58EolKeepOut	M2	56471,750114,56479,750114	1371;1;987	-Y-	net:_02766_
+2	ARTEFACT	Lef58EolKeepOut	M2	60737,67806,60763,67806	1077;19;969	-Y-	net:u_bound.u_bout_rec_rx_s0/net29204
+2	ARTEFACT	Lef58EolKeepOut	M2	60737,67806,60763,67824	1077;1;969	-Y-	net:u_bound.u_bout_rec_rx_s0/net29204
+2	ARTEFACT	Lef58EolKeepOut	M2	60737,67824,60763,67824	1077;1;987	-Y-	net:u_bound.u_bout_rec_rx_s0/net29204
+2	ARTEFACT	Lef58EolKeepOut	M2	66371,399006,66379,399006	531;1;448	-Y-	net:clknet_leaf_12_clk_t15_regs
+2	ARTEFACT	Lef58EolKeepOut	M2	66371,399006,66379,399024	531;1;448	-Y-	net:clknet_leaf_12_clk_t15_regs
+2	ARTEFACT	Lef58EolKeepOut	M2	66371,399024,66379,399024	531;19;448	-Y-	net:clknet_leaf_12_clk_t15_regs
+2	ARTEFACT	Lef58EolKeepOut	M2	66983,355086,66991,355086	1143;19;146	-Y-	net:u_bound.u_core.rx_data\[308\]
+2	ARTEFACT	Lef58EolKeepOut	M2	66983,355086,66991,355104	1143;1;146	-Y-	net:u_bound.u_core.rx_data\[308\]
+2	ARTEFACT	Lef58EolKeepOut	M2	66983,355104,66991,355104	1143;1;146	-Y-	net:u_bound.u_core.rx_data\[308\]
+2	ARTEFACT	Lef58EolKeepOut	M2	67343,390996,67351,390996	1503;19;506	-Y-	net:_08143_
+2	ARTEFACT	Lef58EolKeepOut	M2	67343,390996,67351,391014	1503;1;506	-Y-	net:_08143_
+2	ARTEFACT	Lef58EolKeepOut	M2	67343,391014,67351,391014	1503;1;506	-Y-	net:_08143_
+2	ARTEFACT	Lef58EolKeepOut	M2	71555,67806,71563,67806	1725;19;728	-Y-	net:u_bound.u_bout_rec_rx_s0/net29182
+2	ARTEFACT	Lef58EolKeepOut	M2	71555,67806,71563,67824	1725;1;728	-Y-	net:u_bound.u_bout_rec_rx_s0/net29182
+2	ARTEFACT	Lef58EolKeepOut	M2	71555,67824,71563,67824	1725;1;728	-Y-	net:u_bound.u_bout_rec_rx_s0/net29182
+2	ARTEFACT	Lef58EolKeepOut	M2	85379,319176,85387,319176	393;19;969	-Y-	net:u_bound.u_core.rx_data\[382\]
+2	ARTEFACT	Lef58EolKeepOut	M2	85379,319176,85387,319194	393;1;969	-Y-	net:u_bound.u_core.rx_data\[382\]
+2	ARTEFACT	Lef58EolKeepOut	M2	85379,319194,85387,319194	393;1;987	-Y-	net:u_bound.u_core.rx_data\[382\]
+2	ARTEFACT	Lef58EolKeepOut	M2	85811,271296,85819,271296	21;19;958	-Y-	net:u_bound.u_bout_rec_rx_s0/net30079
+2	ARTEFACT	Lef58EolKeepOut	M2	85811,271296,85819,271314	21;1;958	-Y-	net:u_bound.u_bout_rec_rx_s0/net30079
+2	ARTEFACT	Lef58EolKeepOut	M2	85811,271314,85819,271314	21;1;958	-Y-	net:u_bound.u_bout_rec_rx_s0/net30079
+2	ARTEFACT	Lef58EolKeepOut	M2	85847,67806,85855,67806	57;19;922	-Y-	net:u_bound.u_bout_rec_rx_s0/net30085
+2	ARTEFACT	Lef58EolKeepOut	M2	85847,67806,85855,67824	57;1;922	-Y-	net:u_bound.u_bout_rec_rx_s0/net30085
+2	ARTEFACT	Lef58EolKeepOut	M2	85847,67824,85855,67824	57;1;922	-Y-	net:u_bound.u_bout_rec_rx_s0/net30085
+2	ARTEFACT	Lef58EolKeepOut	M2	86027,67806,86035,67806	237;19;742	-Y-	net:u_bound.u_bout_rec_rx_s0/net45986
+2	ARTEFACT	Lef58EolKeepOut	M2	86027,67806,86035,67824	237;1;742	-Y-	net:u_bound.u_bout_rec_rx_s0/net45986
+2	ARTEFACT	Lef58EolKeepOut	M2	86027,67824,86035,67824	237;1;742	-Y-	net:u_bound.u_bout_rec_rx_s0/net45986
+2	ARTEFACT	Lef58EolKeepOut	M2	88295,67806,88303,67806	1467;19;969	-Y-	net:u_bound.u_bout_rec_rx_s0/net45426
+2	ARTEFACT	Lef58EolKeepOut	M2	88295,67806,88303,67824	1467;1;969	-Y-	net:u_bound.u_bout_rec_rx_s0/net45426
+2	ARTEFACT	Lef58EolKeepOut	M2	88295,67824,88303,67824	1467;1;987	-Y-	net:u_bound.u_bout_rec_rx_s0/net45426
+2	ARTEFACT	Lef58EolKeepOut	M2	91679,67806,91687,67806	1899;19;902	-Y-	net:u_bound.u_bout_rec_rx_s0/net46001
+2	ARTEFACT	Lef58EolKeepOut	M2	91679,67806,91687,67824	1899;1;902	-Y-	net:u_bound.u_bout_rec_rx_s0/net46001
+2	ARTEFACT	Lef58EolKeepOut	M2	91679,67824,91687,67824	1899;1;902	-Y-	net:u_bound.u_bout_rec_rx_s0/net46001
+2	ARTEFACT	Lef58EolKeepOut	M2	96071,67806,96079,67806	1671;19;969	-Y-	net:u_bound.u_bout_rec_rx_s0/net29128
+2	ARTEFACT	Lef58EolKeepOut	M2	96071,67806,96079,67824	1671;1;969	-Y-	net:u_bound.u_bout_rec_rx_s0/net29128
+2	ARTEFACT	Lef58EolKeepOut	M2	96071,67824,96079,67824	1671;1;987	-Y-	net:u_bound.u_bout_rec_rx_s0/net29128
+2	ARTEFACT	Lef58EolKeepOut	M2	102335,271296,102343,271296	585;19;394	-Y-	net:u_bound.u_bout_rec_rx_s0/net29994
+2	ARTEFACT	Lef58EolKeepOut	M2	102335,271296,102343,271314	585;1;394	-Y-	net:u_bound.u_bout_rec_rx_s0/net29994
+2	ARTEFACT	Lef58EolKeepOut	M2	102335,271314,102343,271314	585;1;394	-Y-	net:u_bound.u_bout_rec_rx_s0/net29994
+2	ARTEFACT	Lef58EolKeepOut	M2	103761,780894,103770,780912	844;16;125	-Y-	net:clknet_leaf_1_clk_t29
+2	ARTEFACT	Lef58EolKeepOut	M2	105611,522666,105619,522666	111;19;969	-Y-	net:net26911
+2	ARTEFACT	Lef58EolKeepOut	M2	105611,522666,105619,522684	111;1;969	-Y-	net:net26911
+2	ARTEFACT	Lef58EolKeepOut	M2	105611,522684,105619,522684	111;1;987	-Y-	net:net26911
+2	ARTEFACT	Lef58EolKeepOut	M2	107195,614466,107203,614466	1455;1;458	-Y-	net:_14501_
+2	ARTEFACT	Lef58EolKeepOut	M2	107195,614466,107203,614484	1455;1;458	-Y-	net:_14501_
+2	ARTEFACT	Lef58EolKeepOut	M2	107195,614484,107203,614484	1455;19;458	-Y-	net:_14501_
+2	ARTEFACT	Lef58EolKeepOut	M2	125915,31896,125923,31896	225;19;754	-Y-	net:u_bound.u_cland_rec_tx_s0_i/net40266
+2	ARTEFACT	Lef58EolKeepOut	M2	125915,31896,125923,31914	225;1;754	-Y-	net:u_bound.u_cland_rec_tx_s0_i/net40266
+2	ARTEFACT	Lef58EolKeepOut	M2	125915,31914,125923,31914	225;1;754	-Y-	net:u_bound.u_cland_rec_tx_s0_i/net40266
+2	ARTEFACT	Lef58EolKeepOut	M2	127103,19926,127111,19926	1413;19;416	-Y-	net:u_bound.u_cland_rec_tx_s0_i/net40906
+2	ARTEFACT	Lef58EolKeepOut	M2	127103,19926,127111,19944	1413;1;416	-Y-	net:u_bound.u_cland_rec_tx_s0_i/net40906
+2	ARTEFACT	Lef58EolKeepOut	M2	127103,19944,127111,19944	1413;1;416	-Y-	net:u_bound.u_cland_rec_tx_s0_i/net40906
+2	ARTEFACT	Lef58EolKeepOut	M2	127247,770076,127255,770076	1557;1;560	-Y-	net:clknet_leaf_8_clk_t29
+2	ARTEFACT	Lef58EolKeepOut	M2	127247,770076,127255,770094	1557;1;560	-Y-	net:clknet_leaf_8_clk_t29
+2	ARTEFACT	Lef58EolKeepOut	M2	127247,770094,127255,770094	1557;19;560	-Y-	net:clknet_leaf_8_clk_t29
+2	ARTEFACT	Lef58EolKeepOut	M2	127701,25308,127710,25326	604;16;1014	-Y-	net:u_bound.u_cland_rec_tx_s0_i/_00682_
+2	ARTEFACT	Lef58EolKeepOut	M2	127931,31896,127939,31896	1731;19;969	-Y-	net:clknet_leaf_6_fclk_in_rec_tx_s0_i[0]
+2	ARTEFACT	Lef58EolKeepOut	M2	127931,31896,127939,31914	1731;1;969	-Y-	net:clknet_leaf_6_fclk_in_rec_tx_s0_i[0]
+2	ARTEFACT	Lef58EolKeepOut	M2	127931,31914,127939,31914	1731;1;987	-Y-	net:clknet_leaf_6_fclk_in_rec_tx_s0_i[0]
+2	ARTEFACT	Lef58EolKeepOut	M2	131855,31896,131863,31896	1797;19;969	-Y-	net:u_bound.u_cland_rec_tx_s0_i/net41661
+2	ARTEFACT	Lef58EolKeepOut	M2	131855,31896,131863,31914	1797;1;969	-Y-	net:u_bound.u_cland_rec_tx_s0_i/net41661
+2	ARTEFACT	Lef58EolKeepOut	M2	131855,31914,131863,31914	1797;1;987	-Y-	net:u_bound.u_cland_rec_tx_s0_i/net41661
+2	ARTEFACT	Lef58EolKeepOut	M2	132863,31896,132871,31896	789;19;969	-Y-	net:clknet_leaf_6_fclk_in_rec_tx_s0_i[0]
+2	ARTEFACT	Lef58EolKeepOut	M2	132863,31896,132871,31914	789;1;969	-Y-	net:clknet_leaf_6_fclk_in_rec_tx_s0_i[0]
+2	ARTEFACT	Lef58EolKeepOut	M2	132863,31914,132871,31914	789;1;987	-Y-	net:clknet_leaf_6_fclk_in_rec_tx_s0_i[0]
+2	ARTEFACT	Lef58EolKeepOut	M2	133007,19926,133015,19926	645;19;969	-Y-	net:u_bound.u_cland_rec_tx_s0_i/net42312
+2	ARTEFACT	Lef58EolKeepOut	M2	133007,19926,133015,19944	645;1;969	-Y-	net:u_bound.u_cland_rec_tx_s0_i/net42312
+2	ARTEFACT	Lef58EolKeepOut	M2	133007,19944,133015,19944	645;1;987	-Y-	net:u_bound.u_cland_rec_tx_s0_i/net42312
+2	ARTEFACT	Lef58EolKeepOut	M2	133043,31896,133051,31896	609;19;969	-Y-	net:u_bound.u_cland_rec_tx_s0_i/net41143
+2	ARTEFACT	Lef58EolKeepOut	M2	133043,31896,133051,31914	609;1;969	-Y-	net:u_bound.u_cland_rec_tx_s0_i/net41143
+2	ARTEFACT	Lef58EolKeepOut	M2	133043,31914,133051,31914	609;1;987	-Y-	net:u_bound.u_cland_rec_tx_s0_i/net41143
+2	ARTEFACT	Lef58EolKeepOut	M2	135419,31896,135427,31896	1749;19;752	-Y-	net:u_bound.u_cland_rec_tx_s0_i/net40976
+2	ARTEFACT	Lef58EolKeepOut	M2	135419,31896,135427,31914	1749;1;752	-Y-	net:u_bound.u_cland_rec_tx_s0_i/net40976
+2	ARTEFACT	Lef58EolKeepOut	M2	135419,31914,135427,31914	1749;1;752	-Y-	net:u_bound.u_cland_rec_tx_s0_i/net40976
+2	ARTEFACT	Lef58EolKeepOut	M2	136103,522666,136111,522666	1539;19;969	-Y-	net:net32370
+2	ARTEFACT	Lef58EolKeepOut	M2	136103,522666,136111,522684	1539;1;969	-Y-	net:net32370
+2	ARTEFACT	Lef58EolKeepOut	M2	136103,522684,136111,522684	1539;1;987	-Y-	net:net32370
+2	ARTEFACT	Lef58EolKeepOut	M2	136553,15966,136579,15966	1071;1;999	-Y-	net:net7687
+2	ARTEFACT	Lef58EolKeepOut	M2	136553,15966,136579,15984	1071;1;999	-Y-	net:net7687
+2	ARTEFACT	Lef58EolKeepOut	M2	136553,15984,136579,15984	1071;19;1017	-Y-	net:net7687
+2	ARTEFACT	Lef58EolKeepOut	M2	136571,31896,136579,31896	1071;19;969	-Y-	net:u_bound.u_cland_rec_tx_s0_i/net41690
+2	ARTEFACT	Lef58EolKeepOut	M2	136571,31896,136579,31914	1071;1;969	-Y-	net:u_bound.u_cland_rec_tx_s0_i/net41690
+2	ARTEFACT	Lef58EolKeepOut	M2	136571,31914,136579,31914	1071;1;987	-Y-	net:u_bound.u_cland_rec_tx_s0_i/net41690
+2	ARTEFACT	Lef58EolKeepOut	M2	138407,518706,138415,518706	747;1;232	-Y-	net:u_bound.u_cland_rec_tx_s0_i/u_ring.dch\[0\].u_dsel/net44497
+2	ARTEFACT	Lef58EolKeepOut	M2	138407,518706,138415,518724	747;1;232	-Y-	net:u_bound.u_cland_rec_tx_s0_i/u_ring.dch\[0\].u_dsel/net44497
+2	ARTEFACT	Lef58EolKeepOut	M2	138407,518724,138415,518724	747;19;232	-Y-	net:u_bound.u_cland_rec_tx_s0_i/u_ring.dch\[0\].u_dsel/net44497
+2	ARTEFACT	Lef58EolKeepOut	M2	138947,518706,138955,518706	1287;1;290	-Y-	net:u_bound.cland_rec_tx_s0_i\[62\]
+2	ARTEFACT	Lef58EolKeepOut	M2	138947,518706,138955,518724	1287;1;290	-Y-	net:u_bound.cland_rec_tx_s0_i\[62\]
+2	ARTEFACT	Lef58EolKeepOut	M2	138947,518724,138955,518724	1287;19;290	-Y-	net:u_bound.cland_rec_tx_s0_i\[62\]
+2	ARTEFACT	Lef58EolKeepOut	M2	142547,522666,142555,522666	897;19;82	-Y-	net:net47612
+2	ARTEFACT	Lef58EolKeepOut	M2	142547,522666,142555,522684	897;1;82	-Y-	net:net47612
+2	ARTEFACT	Lef58EolKeepOut	M2	142547,522684,142555,522684	897;1;82	-Y-	net:net47612
+2	ARTEFACT	Lef58EolKeepOut	M2	143591,426906,143599,426906	1941;19;944	-Y-	net:u_bound.u_cland_rec_tx_s0_i/u_ring.dch\[0\].u_dsel/net44499
+2	ARTEFACT	Lef58EolKeepOut	M2	143591,426906,143599,426924	1941;1;944	-Y-	net:u_bound.u_cland_rec_tx_s0_i/u_ring.dch\[0\].u_dsel/net44499
+2	ARTEFACT	Lef58EolKeepOut	M2	143591,426924,143599,426924	1941;1;944	-Y-	net:u_bound.u_cland_rec_tx_s0_i/u_ring.dch\[0\].u_dsel/net44499
+2	ARTEFACT	Lef58EolKeepOut	M2	143879,39906,143887,39906	1743;1;999	-Y-	net:u_bound.u_cland_rec_tx_s0_i/u_ring.dch\[1\].u_dsel/y_c\[57\]
+2	ARTEFACT	Lef58EolKeepOut	M2	143879,39906,143887,39924	1743;1;999	-Y-	net:u_bound.u_cland_rec_tx_s0_i/u_ring.dch\[1\].u_dsel/y_c\[57\]
+2	ARTEFACT	Lef58EolKeepOut	M2	143879,39924,143887,39924	1743;19;1017	-Y-	net:u_bound.u_cland_rec_tx_s0_i/u_ring.dch\[1\].u_dsel/y_c\[57\]
+2	ARTEFACT	Lef58EolKeepOut	M2	144923,31896,144931,31896	699;19;969	-Y-	net:u_bound.u_cland_rec_tx_s0_i/net41774
+2	ARTEFACT	Lef58EolKeepOut	M2	144923,31896,144931,31914	699;1;969	-Y-	net:u_bound.u_cland_rec_tx_s0_i/net41774
+2	ARTEFACT	Lef58EolKeepOut	M2	144923,31914,144931,31914	699;1;987	-Y-	net:u_bound.u_cland_rec_tx_s0_i/net41774
+2	ARTEFACT	Lef58EolKeepOut	M2	146075,19926,146083,19926	435;19;544	-Y-	net:u_bound.u_cland_rec_tx_s0_i/net40596
+2	ARTEFACT	Lef58EolKeepOut	M2	146075,19926,146083,19944	435;1;544	-Y-	net:u_bound.u_cland_rec_tx_s0_i/net40596
+2	ARTEFACT	Lef58EolKeepOut	M2	146075,19944,146083,19944	435;1;544	-Y-	net:u_bound.u_cland_rec_tx_s0_i/net40596
+2	ARTEFACT	Lef58EolKeepOut	M2	147299,19926,147307,19926	1659;19;662	-Y-	net:u_bound.u_cland_rec_tx_s0_i/net40710
+2	ARTEFACT	Lef58EolKeepOut	M2	147299,19926,147307,19944	1659;1;662	-Y-	net:u_bound.u_cland_rec_tx_s0_i/net40710
+2	ARTEFACT	Lef58EolKeepOut	M2	147299,19944,147307,19944	1659;1;662	-Y-	net:u_bound.u_cland_rec_tx_s0_i/net40710
+2	ARTEFACT	Lef58EolKeepOut	M2	147299,39906,147307,39906	1659;1;662	-Y-	net:u_bound.u_cland_rec_tx_s0_i/net40720
+2	ARTEFACT	Lef58EolKeepOut	M2	147299,39906,147307,39924	1659;1;662	-Y-	net:u_bound.u_cland_rec_tx_s0_i/net40720
+2	ARTEFACT	Lef58EolKeepOut	M2	147299,39924,147307,39924	1659;19;662	-Y-	net:u_bound.u_cland_rec_tx_s0_i/net40720
+2	ARTEFACT	Lef58EolKeepOut	M2	148487,31896,148495,31896	1125;19;969	-Y-	net:u_bound.u_cland_rec_tx_s0_i/net41406
+2	ARTEFACT	Lef58EolKeepOut	M2	148487,31896,148495,31914	1125;1;969	-Y-	net:u_bound.u_cland_rec_tx_s0_i/net41406
+2	ARTEFACT	Lef58EolKeepOut	M2	148487,31914,148495,31914	1125;1;987	-Y-	net:u_bound.u_cland_rec_tx_s0_i/net41406
+2	ARTEFACT	Lef58EolKeepOut	M2	149675,19926,149683,19926	45;19;934	-Y-	net:u_bound.u_cland_rec_tx_s0_i/net40534
+2	ARTEFACT	Lef58EolKeepOut	M2	149675,19926,149683,19944	45;1;934	-Y-	net:u_bound.u_cland_rec_tx_s0_i/net40534
+2	ARTEFACT	Lef58EolKeepOut	M2	149675,19944,149683,19944	45;1;934	-Y-	net:u_bound.u_cland_rec_tx_s0_i/net40534
+2	ARTEFACT	Lef58EolKeepOut	M2	150863,19926,150871,19926	1233;19;236	-Y-	net:u_bound.u_cland_rec_tx_s0_i/net41704
+2	ARTEFACT	Lef58EolKeepOut	M2	150863,19926,150871,19944	1233;1;236	-Y-	net:u_bound.u_cland_rec_tx_s0_i/net41704
+2	ARTEFACT	Lef58EolKeepOut	M2	150863,19944,150871,19944	1233;1;236	-Y-	net:u_bound.u_cland_rec_tx_s0_i/net41704
+2	ARTEFACT	Lef58EolKeepOut	M2	152051,31896,152059,31896	1551;19;969	-Y-	net:u_bound.u_cland_rec_tx_s0_i/net40490
+2	ARTEFACT	Lef58EolKeepOut	M2	152051,31896,152059,31914	1551;1;969	-Y-	net:u_bound.u_cland_rec_tx_s0_i/net40490
+2	ARTEFACT	Lef58EolKeepOut	M2	152051,31914,152059,31914	1551;1;987	-Y-	net:u_bound.u_cland_rec_tx_s0_i/net40490
+2	ARTEFACT	Lef58EolKeepOut	M2	153203,39906,153211,39906	399;1;999	-Y-	net:u_bound.u_cland_rec_tx_s0_i/u_ring.dch\[2\].u_dsel/_105_
+2	ARTEFACT	Lef58EolKeepOut	M2	153203,39906,153211,39924	399;1;999	-Y-	net:u_bound.u_cland_rec_tx_s0_i/u_ring.dch\[2\].u_dsel/_105_
+2	ARTEFACT	Lef58EolKeepOut	M2	153203,39924,153211,39924	399;19;1017	-Y-	net:u_bound.u_cland_rec_tx_s0_i/u_ring.dch\[2\].u_dsel/_105_
+2	ARTEFACT	Lef58EolKeepOut	M2	155615,39906,155623,39906	1977;0;998	-Y-	net:u_bound.u_cland_rec_tx_s0_i/net40654
+2	ARTEFACT	Lef58EolKeepOut	M2	155615,39906,155623,39924	1966;0;998	-Y-	net:u_bound.u_cland_rec_tx_s0_i/net40654
+2	ARTEFACT	Lef58EolKeepOut	M2	155615,39924,155623,39924	1966;0;998	-Y-	net:u_bound.u_cland_rec_tx_s0_i/net40654
+2	ARTEFACT	Lef58EolKeepOut	M2	156767,518706,156775,518706	825;1;999	-Y-	net:u_bound.cland_rec_tx_s0_i\[158\]
+2	ARTEFACT	Lef58EolKeepOut	M2	156767,518706,156775,518724	825;1;999	-Y-	net:u_bound.cland_rec_tx_s0_i\[158\]
+2	ARTEFACT	Lef58EolKeepOut	M2	156767,518724,156775,518724	825;19;1017	-Y-	net:u_bound.cland_rec_tx_s0_i\[158\]
+2	ARTEFACT	Lef58EolKeepOut	M2	157991,19926,157999,19926	381;19;598	-Y-	net:u_bound.u_cland_rec_tx_s0_i/net41426
+2	ARTEFACT	Lef58EolKeepOut	M2	157991,19926,157999,19944	381;1;598	-Y-	net:u_bound.u_cland_rec_tx_s0_i/net41426
+2	ARTEFACT	Lef58EolKeepOut	M2	157991,19944,157999,19944	381;1;598	-Y-	net:u_bound.u_cland_rec_tx_s0_i/net41426
+2	ARTEFACT	Lef58EolKeepOut	M2	162527,31896,162535,31896	927;19;52	-Y-	net:clknet_leaf_12_fclk_in_rec_tx_s0_i[0]
+2	ARTEFACT	Lef58EolKeepOut	M2	162527,31896,162535,31914	927;1;52	-Y-	net:clknet_leaf_12_fclk_in_rec_tx_s0_i[0]
+2	ARTEFACT	Lef58EolKeepOut	M2	162527,31914,162535,31914	927;1;52	-Y-	net:clknet_leaf_12_fclk_in_rec_tx_s0_i[0]
+2	ARTEFACT	Lef58EolKeepOut	M2	162743,31896,162751,31896	1143;19;146	-Y-	net:u_bound.u_cland_rec_tx_s0_i/net41394
+2	ARTEFACT	Lef58EolKeepOut	M2	162743,31896,162751,31914	1143;1;146	-Y-	net:u_bound.u_cland_rec_tx_s0_i/net41394
+2	ARTEFACT	Lef58EolKeepOut	M2	162743,31914,162751,31914	1143;1;146	-Y-	net:u_bound.u_cland_rec_tx_s0_i/net41394
+2	ARTEFACT	Lef58EolKeepOut	M2	163931,19926,163939,19926	1641;19;969	-Y-	net:u_bound.u_cland_rec_tx_s0_i/net42740
+2	ARTEFACT	Lef58EolKeepOut	M2	163931,19926,163939,19944	1641;1;969	-Y-	net:u_bound.u_cland_rec_tx_s0_i/net42740
+2	ARTEFACT	Lef58EolKeepOut	M2	163931,19944,163939,19944	1641;1;987	-Y-	net:u_bound.u_cland_rec_tx_s0_i/net42740
+2	ARTEFACT	Lef58EolKeepOut	M2	166091,39906,166099,39906	501;1;478	-Y-	net:u_bound.u_cland_rec_tx_s0_i/u_ring.dch\[3\].u_dsel/_107_
+2	ARTEFACT	Lef58EolKeepOut	M2	166091,39906,166099,39924	501;1;478	-Y-	net:u_bound.u_cland_rec_tx_s0_i/u_ring.dch\[3\].u_dsel/_107_
+2	ARTEFACT	Lef58EolKeepOut	M2	166091,39924,166099,39924	501;19;478	-Y-	net:u_bound.u_cland_rec_tx_s0_i/u_ring.dch\[3\].u_dsel/_107_
+2	ARTEFACT	Lef58EolKeepOut	M2	167279,19926,167287,19926	1689;19;692	-Y-	net:clknet_leaf_72_fclk_in_rec_tx_s0_i[0]
+2	ARTEFACT	Lef58EolKeepOut	M2	167279,19926,167287,19944	1689;1;692	-Y-	net:clknet_leaf_72_fclk_in_rec_tx_s0_i[0]
+2	ARTEFACT	Lef58EolKeepOut	M2	167279,19944,167287,19944	1689;1;692	-Y-	net:clknet_leaf_72_fclk_in_rec_tx_s0_i[0]
+2	ARTEFACT	Lef58EolKeepOut	M2	169295,15966,169303,15966	267;1;999	-Y-	net:u_bound.u_cland_rec_tx_s0_i/net29938
+2	ARTEFACT	Lef58EolKeepOut	M2	169295,15966,169303,15984	267;1;999	-Y-	net:u_bound.u_cland_rec_tx_s0_i/net29938
+2	ARTEFACT	Lef58EolKeepOut	M2	169295,15984,169303,15984	267;19;1017	-Y-	net:u_bound.u_cland_rec_tx_s0_i/net29938
+2	ARTEFACT	Lef58EolKeepOut	M2	170303,355086,170311,355086	723;19;256	-Y-	net:u_bound.u_cland_rec_tx_s0_i/u_ring.dch\[3\].u_dsel/net45247
+2	ARTEFACT	Lef58EolKeepOut	M2	170303,355086,170311,355104	723;1;256	-Y-	net:u_bound.u_cland_rec_tx_s0_i/u_ring.dch\[3\].u_dsel/net45247
+2	ARTEFACT	Lef58EolKeepOut	M2	170303,355104,170311,355104	723;1;256	-Y-	net:u_bound.u_cland_rec_tx_s0_i/u_ring.dch\[3\].u_dsel/net45247
+2	ARTEFACT	Lef58EolKeepOut	M2	174587,19926,174595,19926	1017;19;20	-Y-	net:u_bound.u_cland_rec_tx_s0_i/net42500
+2	ARTEFACT	Lef58EolKeepOut	M2	174587,19926,174595,19944	1017;1;20	-Y-	net:u_bound.u_cland_rec_tx_s0_i/net42500
+2	ARTEFACT	Lef58EolKeepOut	M2	174587,19944,174595,19944	1017;1;20	-Y-	net:u_bound.u_cland_rec_tx_s0_i/net42500
+2	ARTEFACT	Lef58EolKeepOut	M2	175199,39906,175225,39906	1629;1;632	-Y-	net:u_bound.u_cland_rec_tx_s0_i/u_ring.dch\[4\].u_dsel/g_srep.sr\[3\].u_sel/_09_
+2	ARTEFACT	Lef58EolKeepOut	M2	175199,39906,175225,39924	1629;1;632	-Y-	net:u_bound.u_cland_rec_tx_s0_i/u_ring.dch\[4\].u_dsel/g_srep.sr\[3\].u_sel/_09_
+2	ARTEFACT	Lef58EolKeepOut	M2	175199,39924,175225,39924	1629;19;632	-Y-	net:u_bound.u_cland_rec_tx_s0_i/u_ring.dch\[4\].u_dsel/g_srep.sr\[3\].u_sel/_09_
+2	ARTEFACT	Lef58EolKeepOut	M2	176387,758106,176395,758106	1155;1;999	-Y-	net:_20979_
+2	ARTEFACT	Lef58EolKeepOut	M2	176387,758106,176395,758124	1155;1;999	-Y-	net:_20979_
+2	ARTEFACT	Lef58EolKeepOut	M2	176387,758124,176395,758124	1155;19;1017	-Y-	net:_20979_
+2	ARTEFACT	Lef58EolKeepOut	M2	178187,758106,178195,758106	627;1;352	-Y-	net:_20980_
+2	ARTEFACT	Lef58EolKeepOut	M2	178187,758106,178195,758124	627;1;352	-Y-	net:_20980_
+2	ARTEFACT	Lef58EolKeepOut	M2	178187,758124,178195,758124	627;19;352	-Y-	net:_20980_
+2	ARTEFACT	Lef58EolKeepOut	M2	180563,19926,180571,19926	969;19;969	-Y-	net:u_bound.u_cland_rec_tx_s0_i/net40307
+2	ARTEFACT	Lef58EolKeepOut	M2	180563,19926,180571,19944	969;1;969	-Y-	net:u_bound.u_cland_rec_tx_s0_i/net40307
+2	ARTEFACT	Lef58EolKeepOut	M2	180563,19944,180571,19944	969;1;987	-Y-	net:u_bound.u_cland_rec_tx_s0_i/net40307
+2	ARTEFACT	Lef58EolKeepOut	M2	181319,750096,181327,750096	213;19;969	-Y-	net:_07264_
+2	ARTEFACT	Lef58EolKeepOut	M2	181319,750096,181327,750114	213;1;969	-Y-	net:_07264_
+2	ARTEFACT	Lef58EolKeepOut	M2	181319,750114,181327,750114	213;1;987	-Y-	net:_07264_
+2	ARTEFACT	Lef58EolKeepOut	M2	181535,19926,181543,19926	0;19;969	-Y-	net:clknet_leaf_37_clk_t8
+2	ARTEFACT	Lef58EolKeepOut	M2	181535,19926,181543,19944	0;1;969	-Y-	net:clknet_leaf_37_clk_t8
+2	ARTEFACT	Lef58EolKeepOut	M2	181535,19944,181543,19944	0;1;987	-Y-	net:clknet_leaf_37_clk_t8
+2	ARTEFACT	Lef58EolKeepOut	M2	182903,31896,182911,31896	1353;19;356	-Y-	net:u_bound.u_cland_rec_tx_s0_i/net29006
+2	ARTEFACT	Lef58EolKeepOut	M2	182903,31896,182911,31914	1353;1;356	-Y-	net:u_bound.u_cland_rec_tx_s0_i/net29006
+2	ARTEFACT	Lef58EolKeepOut	M2	182903,31914,182911,31914	1353;1;356	-Y-	net:u_bound.u_cland_rec_tx_s0_i/net29006
+2	ARTEFACT	Lef58EolKeepOut	M2	183911,31896,183919,31896	1611;19;969	-Y-	net:clknet_leaf_40_clk_t8
+2	ARTEFACT	Lef58EolKeepOut	M2	183911,31896,183919,31914	1611;1;969	-Y-	net:clknet_leaf_40_clk_t8
+2	ARTEFACT	Lef58EolKeepOut	M2	183911,31914,183919,31914	1611;1;987	-Y-	net:clknet_leaf_40_clk_t8
+2	ARTEFACT	Lef58EolKeepOut	M2	184055,750096,184063,750096	1467;19;969	-Y-	net:_22928_
+2	ARTEFACT	Lef58EolKeepOut	M2	184055,750096,184063,750114	1467;1;969	-Y-	net:_22928_
+2	ARTEFACT	Lef58EolKeepOut	M2	184055,750114,184063,750114	1467;1;987	-Y-	net:_22928_
+2	ARTEFACT	Lef58EolKeepOut	M2	186431,31896,186439,31896	891;19;88	-Y-	net:u_bound.u_cland_rec_tx_s0_i/net39187
+2	ARTEFACT	Lef58EolKeepOut	M2	186431,31896,186439,31914	891;1;88	-Y-	net:u_bound.u_cland_rec_tx_s0_i/net39187
+2	ARTEFACT	Lef58EolKeepOut	M2	186431,31914,186439,31914	891;1;88	-Y-	net:u_bound.u_cland_rec_tx_s0_i/net39187
+2	ARTEFACT	Lef58EolKeepOut	M2	187691,19926,187699,19926	1821;19;969	-Y-	net:u_bound.u_cland_rec_tx_s0_i/net39926
+2	ARTEFACT	Lef58EolKeepOut	M2	187691,19926,187699,19944	1821;1;969	-Y-	net:u_bound.u_cland_rec_tx_s0_i/net39926
+2	ARTEFACT	Lef58EolKeepOut	M2	187691,19944,187699,19944	1821;1;987	-Y-	net:u_bound.u_cland_rec_tx_s0_i/net39926
+2	ARTEFACT	Lef58EolKeepOut	M2	189851,734166,189859,734166	321;1;658	-Y-	net:clknet_leaf_11_clk_t30
+2	ARTEFACT	Lef58EolKeepOut	M2	189851,734166,189859,734184	321;1;658	-Y-	net:clknet_leaf_11_clk_t30
+2	ARTEFACT	Lef58EolKeepOut	M2	189851,734184,189859,734184	321;19;658	-Y-	net:clknet_leaf_11_clk_t30
+2	ARTEFACT	Lef58EolKeepOut	M2	191219,31896,191227,31896	1689;19;692	-Y-	net:u_bound.u_cland_rec_tx_s0_i/u_ring.dch\[5\].u_dsel/g_srep.sr\[2\].u_sel/net38688
+2	ARTEFACT	Lef58EolKeepOut	M2	191219,31896,191227,31914	1689;1;692	-Y-	net:u_bound.u_cland_rec_tx_s0_i/u_ring.dch\[5\].u_dsel/g_srep.sr\[2\].u_sel/net38688
+2	ARTEFACT	Lef58EolKeepOut	M2	191219,31914,191227,31914	1689;1;692	-Y-	net:u_bound.u_cland_rec_tx_s0_i/u_ring.dch\[5\].u_dsel/g_srep.sr\[2\].u_sel/net38688
+2	ARTEFACT	Lef58EolKeepOut	M2	194819,19926,194827,19926	1299;19;302	-Y-	net:u_bound.u_cland_rec_tx_s0_i/net42747
+2	ARTEFACT	Lef58EolKeepOut	M2	194819,19926,194827,19944	1299;1;302	-Y-	net:u_bound.u_cland_rec_tx_s0_i/net42747
+2	ARTEFACT	Lef58EolKeepOut	M2	194819,19944,194827,19944	1299;1;302	-Y-	net:u_bound.u_cland_rec_tx_s0_i/net42747
+2	ARTEFACT	Lef58EolKeepOut	M2	197195,31896,197203,31896	297;19;969	-Y-	net:u_bound.u_cland_rec_tx_s0_i/net42271
+2	ARTEFACT	Lef58EolKeepOut	M2	197195,31896,197203,31914	297;1;969	-Y-	net:u_bound.u_cland_rec_tx_s0_i/net42271
+2	ARTEFACT	Lef58EolKeepOut	M2	197195,31914,197203,31914	297;1;987	-Y-	net:u_bound.u_cland_rec_tx_s0_i/net42271
+2	ARTEFACT	Lef58EolKeepOut	M2	199571,31896,199579,31896	1911;19;969	-Y-	net:u_bound.u_cland_rec_tx_s0_i/net39846
+2	ARTEFACT	Lef58EolKeepOut	M2	199571,31896,199579,31914	1911;1;969	-Y-	net:u_bound.u_cland_rec_tx_s0_i/net39846
+2	ARTEFACT	Lef58EolKeepOut	M2	199571,31914,199579,31914	1911;1;987	-Y-	net:u_bound.u_cland_rec_tx_s0_i/net39846
+2	ARTEFACT	Lef58EolKeepOut	M2	200543,31896,200551,31896	939;19;969	-Y-	net:clknet_leaf_41_fclk_in_rec_tx_s0_i[0]
+2	ARTEFACT	Lef58EolKeepOut	M2	200543,31896,200551,31914	939;1;969	-Y-	net:clknet_leaf_41_fclk_in_rec_tx_s0_i[0]
+2	ARTEFACT	Lef58EolKeepOut	M2	200543,31914,200551,31914	939;1;987	-Y-	net:clknet_leaf_41_fclk_in_rec_tx_s0_i[0]
+2	ARTEFACT	Lef58EolKeepOut	M2	200723,19926,200731,19926	759;19;969	-Y-	net:u_bound.u_cland_rec_tx_s0_i/net41262
+2	ARTEFACT	Lef58EolKeepOut	M2	200723,19926,200731,19944	759;1;969	-Y-	net:u_bound.u_cland_rec_tx_s0_i/net41262
+2	ARTEFACT	Lef58EolKeepOut	M2	200723,19944,200731,19944	759;1;987	-Y-	net:u_bound.u_cland_rec_tx_s0_i/net41262
+2	ARTEFACT	Lef58EolKeepOut	M2	206699,19926,206707,19926	1209;19;212	-Y-	net:u_bound.u_cland_rec_tx_s0_i/net42641
+2	ARTEFACT	Lef58EolKeepOut	M2	206699,19926,206707,19944	1209;1;212	-Y-	net:u_bound.u_cland_rec_tx_s0_i/net42641
+2	ARTEFACT	Lef58EolKeepOut	M2	206699,19944,206707,19944	1209;1;212	-Y-	net:u_bound.u_cland_rec_tx_s0_i/net42641
+2	ARTEFACT	Lef58EolKeepOut	M2	209543,39906,209551,39906	63;1;916	-Y-	net:u_bound.u_cland_rec_tx_s0_i/u_ring.dch\[6\].sd_c\[50\]
+2	ARTEFACT	Lef58EolKeepOut	M2	209543,39906,209551,39924	63;1;916	-Y-	net:u_bound.u_cland_rec_tx_s0_i/u_ring.dch\[6\].sd_c\[50\]
+2	ARTEFACT	Lef58EolKeepOut	M2	209543,39924,209551,39924	63;19;916	-Y-	net:u_bound.u_cland_rec_tx_s0_i/u_ring.dch\[6\].sd_c\[50\]
+2	ARTEFACT	Lef58EolKeepOut	M2	210587,39906,210595,39906	1107;1;110	-Y-	net:u_bound.u_cland_rec_tx_s0_i/u_ring.dch\[6\].sd_c\[119\]
+2	ARTEFACT	Lef58EolKeepOut	M2	210587,39906,210595,39924	1107;1;110	-Y-	net:u_bound.u_cland_rec_tx_s0_i/u_ring.dch\[6\].sd_c\[119\]
+2	ARTEFACT	Lef58EolKeepOut	M2	210587,39924,210595,39924	1107;19;110	-Y-	net:u_bound.u_cland_rec_tx_s0_i/u_ring.dch\[6\].sd_c\[119\]
+2	ARTEFACT	Lef58EolKeepOut	M2	211451,19926,211459,19926	1966;6;969	-Y-	net:u_bound.u_cland_rec_tx_s0_i/net42044
+2	ARTEFACT	Lef58EolKeepOut	M2	211451,19926,211459,19944	1966;1;969	-Y-	net:u_bound.u_cland_rec_tx_s0_i/net42044
+2	ARTEFACT	Lef58EolKeepOut	M2	211451,19944,211459,19944	1971;1;974	-Y-	net:u_bound.u_cland_rec_tx_s0_i/net42044
+2	ARTEFACT	Lef58EolKeepOut	M2	211451,31896,211459,31896	1966;6;969	-Y-	net:u_bound.u_cland_rec_tx_s0_i/net41749
+2	ARTEFACT	Lef58EolKeepOut	M2	211451,31896,211459,31914	1966;1;969	-Y-	net:u_bound.u_cland_rec_tx_s0_i/net41749
+2	ARTEFACT	Lef58EolKeepOut	M2	211451,31914,211459,31914	1971;1;974	-Y-	net:u_bound.u_cland_rec_tx_s0_i/net41749
+2	ARTEFACT	Lef58EolKeepOut	M2	212639,19926,212647,19926	813;19;969	-Y-	net:u_bound.u_cland_rec_tx_s0_i/net42713
+2	ARTEFACT	Lef58EolKeepOut	M2	212639,19926,212647,19944	813;1;969	-Y-	net:u_bound.u_cland_rec_tx_s0_i/net42713
+2	ARTEFACT	Lef58EolKeepOut	M2	212639,19944,212647,19944	813;1;987	-Y-	net:u_bound.u_cland_rec_tx_s0_i/net42713
+2	ARTEFACT	Lef58EolKeepOut	M2	212639,31896,212647,31896	813;19;969	-Y-	net:u_bound.u_cland_rec_tx_s0_i/net41554
+2	ARTEFACT	Lef58EolKeepOut	M2	212639,31896,212647,31914	813;1;969	-Y-	net:u_bound.u_cland_rec_tx_s0_i/net41554
+2	ARTEFACT	Lef58EolKeepOut	M2	212639,31914,212647,31914	813;1;987	-Y-	net:u_bound.u_cland_rec_tx_s0_i/net41554
+2	ARTEFACT	Lef58EolKeepOut	M2	214151,426906,214159,426906	681;19;298	-Y-	net:clknet_leaf_1_clk_t18_regs
+2	ARTEFACT	Lef58EolKeepOut	M2	214151,426906,214159,426924	681;1;298	-Y-	net:clknet_leaf_1_clk_t18_regs
+2	ARTEFACT	Lef58EolKeepOut	M2	214151,426924,214159,426924	681;1;298	-Y-	net:clknet_leaf_1_clk_t18_regs
+2	ARTEFACT	Lef58EolKeepOut	M2	214295,426906,214303,426906	825;19;154	-Y-	net:net35494
+2	ARTEFACT	Lef58EolKeepOut	M2	214295,426906,214303,426924	825;1;154	-Y-	net:net35494
+2	ARTEFACT	Lef58EolKeepOut	M2	214295,426924,214303,426924	825;1;154	-Y-	net:net35494
+2	ARTEFACT	Lef58EolKeepOut	M2	214835,31896,214843,31896	1365;19;368	-Y-	net:clknet_leaf_44_fclk_in_rec_tx_s0_i[0]
+2	ARTEFACT	Lef58EolKeepOut	M2	214835,31896,214843,31914	1365;1;368	-Y-	net:clknet_leaf_44_fclk_in_rec_tx_s0_i[0]
+2	ARTEFACT	Lef58EolKeepOut	M2	214835,31914,214843,31914	1365;1;368	-Y-	net:clknet_leaf_44_fclk_in_rec_tx_s0_i[0]
+2	ARTEFACT	Lef58EolKeepOut	M2	214979,31896,214987,31896	1509;19;512	-Y-	net:u_bound.u_cland_rec_tx_s0_i/net42179
+2	ARTEFACT	Lef58EolKeepOut	M2	214979,31896,214987,31914	1509;1;512	-Y-	net:u_bound.u_cland_rec_tx_s0_i/net42179
+2	ARTEFACT	Lef58EolKeepOut	M2	214979,31914,214987,31914	1509;1;512	-Y-	net:u_bound.u_cland_rec_tx_s0_i/net42179
+2	ARTEFACT	Lef58EolKeepOut	M2	216923,31896,216931,31896	519;19;969	-Y-	net:u_bound.u_cland_rec_tx_s0_i/u_ring.dch\[7\].u_dsel/g_srep.sr\[2\].u_sel/_03_
+2	ARTEFACT	Lef58EolKeepOut	M2	216923,31896,216931,31914	519;1;969	-Y-	net:u_bound.u_cland_rec_tx_s0_i/u_ring.dch\[7\].u_dsel/g_srep.sr\[2\].u_sel/_03_
+2	ARTEFACT	Lef58EolKeepOut	M2	216923,31914,216931,31914	519;1;987	-Y-	net:u_bound.u_cland_rec_tx_s0_i/u_ring.dch\[7\].u_dsel/g_srep.sr\[2\].u_sel/_03_
+2	ARTEFACT	Lef58EolKeepOut	M2	218975,426906,218983,426906	1515;19;518	-Y-	net:u_bound.u_core.codec_data\[309\]
+2	ARTEFACT	Lef58EolKeepOut	M2	218975,426906,218983,426924	1515;1;518	-Y-	net:u_bound.u_core.codec_data\[309\]
+2	ARTEFACT	Lef58EolKeepOut	M2	218975,426924,218983,426924	1515;1;518	-Y-	net:u_bound.u_core.codec_data\[309\]
+2	ARTEFACT	Lef58EolKeepOut	M2	219407,426906,219415,426906	1947;19;950	-Y-	net:clknet_leaf_1_clk_t18_regs
+2	ARTEFACT	Lef58EolKeepOut	M2	219407,426906,219415,426924	1947;1;950	-Y-	net:clknet_leaf_1_clk_t18_regs
+2	ARTEFACT	Lef58EolKeepOut	M2	219407,426924,219415,426924	1947;1;950	-Y-	net:clknet_leaf_1_clk_t18_regs
+2	ARTEFACT	Lef58EolKeepOut	M2	219551,31896,219559,31896	1881;19;969	-Y-	net:clknet_leaf_45_fclk_in_rec_tx_s0_i[0]
+2	ARTEFACT	Lef58EolKeepOut	M2	219551,31896,219559,31914	1881;1;969	-Y-	net:clknet_leaf_45_fclk_in_rec_tx_s0_i[0]
+2	ARTEFACT	Lef58EolKeepOut	M2	219551,31914,219559,31914	1881;1;987	-Y-	net:clknet_leaf_45_fclk_in_rec_tx_s0_i[0]
+2	ARTEFACT	Lef58EolKeepOut	M2	221927,31896,221935,31896	477;19;502	-Y-	net:clknet_leaf_45_fclk_in_rec_tx_s0_i[0]
+2	ARTEFACT	Lef58EolKeepOut	M2	221927,31896,221935,31914	477;1;502	-Y-	net:clknet_leaf_45_fclk_in_rec_tx_s0_i[0]
+2	ARTEFACT	Lef58EolKeepOut	M2	221927,31914,221935,31914	477;1;502	-Y-	net:clknet_leaf_45_fclk_in_rec_tx_s0_i[0]
+2	ARTEFACT	Lef58EolKeepOut	M2	222107,518706,222115,518706	657;1;322	-Y-	net:u_bound.u_core.g_codec.u_codec.g_bank\[0\].u_store.din\[67\]
+2	ARTEFACT	Lef58EolKeepOut	M2	222107,518706,222115,518724	657;1;322	-Y-	net:u_bound.u_core.g_codec.u_codec.g_bank\[0\].u_store.din\[67\]
+2	ARTEFACT	Lef58EolKeepOut	M2	222107,518724,222115,518724	657;19;322	-Y-	net:u_bound.u_core.g_codec.u_codec.g_bank\[0\].u_store.din\[67\]
+2	ARTEFACT	Lef58EolKeepOut	M2	222143,19926,222151,19926	693;19;286	-Y-	net:u_bound.u_cland_rec_tx_s0_i/net42545
+2	ARTEFACT	Lef58EolKeepOut	M2	222143,19926,222151,19944	693;1;286	-Y-	net:u_bound.u_cland_rec_tx_s0_i/net42545
+2	ARTEFACT	Lef58EolKeepOut	M2	222143,19944,222151,19944	693;1;286	-Y-	net:u_bound.u_cland_rec_tx_s0_i/net42545
+2	ARTEFACT	Lef58EolKeepOut	M2	222503,426906,222511,426906	1053;19;56	-Y-	net:u_bound.u_core.codec_data\[274\]
+2	ARTEFACT	Lef58EolKeepOut	M2	222503,426906,222511,426924	1053;1;56	-Y-	net:u_bound.u_core.codec_data\[274\]
+2	ARTEFACT	Lef58EolKeepOut	M2	222503,426924,222511,426924	1053;1;56	-Y-	net:u_bound.u_core.codec_data\[274\]
+2	ARTEFACT	Lef58EolKeepOut	M2	223331,19926,223339,19926	1881;19;884	-Y-	net:u_bound.u_cland_rec_tx_s0_i/net40752
+2	ARTEFACT	Lef58EolKeepOut	M2	223331,19926,223339,19944	1881;1;884	-Y-	net:u_bound.u_cland_rec_tx_s0_i/net40752
+2	ARTEFACT	Lef58EolKeepOut	M2	223331,19944,223339,19944	1881;1;884	-Y-	net:u_bound.u_cland_rec_tx_s0_i/net40752
+2	ARTEFACT	Lef58EolKeepOut	M2	224015,758106,224023,758106	1407;1;999	-Y-	net:_19472_
+2	ARTEFACT	Lef58EolKeepOut	M2	224015,758106,224023,758124	1407;1;999	-Y-	net:_19472_
+2	ARTEFACT	Lef58EolKeepOut	M2	224015,758124,224023,758124	1407;19;1017	-Y-	net:_19472_
+2	ARTEFACT	Lef58EolKeepOut	M2	224519,19926,224527,19926	903;19;969	-Y-	net:u_bound.u_cland_rec_tx_s0_i/net40341
+2	ARTEFACT	Lef58EolKeepOut	M2	224519,19926,224527,19944	903;1;969	-Y-	net:u_bound.u_cland_rec_tx_s0_i/net40341
+2	ARTEFACT	Lef58EolKeepOut	M2	224519,19944,224527,19944	903;1;987	-Y-	net:u_bound.u_cland_rec_tx_s0_i/net40341
+2	ARTEFACT	Lef58EolKeepOut	M2	226895,31896,226903,31896	1455;19;458	-Y-	net:u_bound.u_cland_rec_tx_s0_i/net40322
+2	ARTEFACT	Lef58EolKeepOut	M2	226895,31896,226903,31914	1455;1;458	-Y-	net:u_bound.u_cland_rec_tx_s0_i/net40322
+2	ARTEFACT	Lef58EolKeepOut	M2	226895,31914,226903,31914	1455;1;458	-Y-	net:u_bound.u_cland_rec_tx_s0_i/net40322
+2	ARTEFACT	Lef58EolKeepOut	M2	227831,570546,227839,570546	1581;19;969	-Y-	net:_01134_
+2	ARTEFACT	Lef58EolKeepOut	M2	227831,570546,227839,570564	1581;1;969	-Y-	net:_01134_
+2	ARTEFACT	Lef58EolKeepOut	M2	227831,570564,227839,570564	1581;1;987	-Y-	net:_01134_
+2	ARTEFACT	Lef58EolKeepOut	M2	229271,39906,229279,39906	141;1;999	-Y-	net:u_bound.u_cland_rec_tx_s0_i/net40339
+2	ARTEFACT	Lef58EolKeepOut	M2	229271,39906,229279,39924	141;1;999	-Y-	net:u_bound.u_cland_rec_tx_s0_i/net40339
+2	ARTEFACT	Lef58EolKeepOut	M2	229271,39924,229279,39924	141;19;1017	-Y-	net:u_bound.u_cland_rec_tx_s0_i/net40339
+2	ARTEFACT	Lef58EolKeepOut	M2	234167,542646,234175,542646	747;1;232	-Y-	net:otstb_cnet_61
+2	ARTEFACT	Lef58EolKeepOut	M2	234167,542646,234175,542664	747;1;232	-Y-	net:otstb_cnet_61
+2	ARTEFACT	Lef58EolKeepOut	M2	234167,542664,234175,542664	747;19;232	-Y-	net:otstb_cnet_61
+2	ARTEFACT	Lef58EolKeepOut	M2	236129,698256,236155,698256	1245;1;999	-Y-	net:net30780
+2	ARTEFACT	Lef58EolKeepOut	M2	236129,698256,236155,698274	1245;1;999	-Y-	net:net30780
+2	ARTEFACT	Lef58EolKeepOut	M2	236129,698274,236155,698274	1245;19;1017	-Y-	net:net30780
+2	ARTEFACT	Lef58EolKeepOut	M2	236183,606456,236191,606456	1209;19;969	-Y-	net:_01413_
+2	ARTEFACT	Lef58EolKeepOut	M2	236183,606456,236191,606474	1209;1;969	-Y-	net:_01413_
+2	ARTEFACT	Lef58EolKeepOut	M2	236183,606474,236191,606474	1209;1;987	-Y-	net:_01413_
+2	ARTEFACT	Lef58EolKeepOut	M2	236903,630396,236911,630396	489;19;969	-Y-	net:_09301_
+2	ARTEFACT	Lef58EolKeepOut	M2	236903,630396,236911,630414	489;1;969	-Y-	net:_09301_
+2	ARTEFACT	Lef58EolKeepOut	M2	236903,630414,236911,630414	489;1;987	-Y-	net:_09301_
+2	ARTEFACT	Lef58EolKeepOut	M2	238991,662346,238999,662346	1581;1;584	-Y-	net:_10771_
+2	ARTEFACT	Lef58EolKeepOut	M2	238991,662346,238999,662364	1581;1;584	-Y-	net:_10771_
+2	ARTEFACT	Lef58EolKeepOut	M2	238991,662364,238999,662364	1581;19;584	-Y-	net:_10771_
+2	ARTEFACT	Lef58EolKeepOut	M2	241583,614466,241591,614466	183;1;796	-Y-	net:u_bound.u_core.g_codec.u_codec.g_bank\[2\].u_store.dq\[60\]
+2	ARTEFACT	Lef58EolKeepOut	M2	241583,614466,241591,614484	183;1;796	-Y-	net:u_bound.u_core.g_codec.u_codec.g_bank\[2\].u_store.dq\[60\]
+2	ARTEFACT	Lef58EolKeepOut	M2	241583,614484,241591,614484	183;19;796	-Y-	net:u_bound.u_core.g_codec.u_codec.g_bank\[2\].u_store.dq\[60\]
+2	ARTEFACT	Lef58EolKeepOut	M2	243851,159606,243877,159606	1503;1;999	-Y-	net:u_bound.u_rrl_90/_0_
+2	ARTEFACT	Lef58EolKeepOut	M2	243851,159606,243877,159624	1503;1;999	-Y-	net:u_bound.u_rrl_90/_0_
+2	ARTEFACT	Lef58EolKeepOut	M2	243851,159624,243877,159624	1503;19;1017	-Y-	net:u_bound.u_rrl_90/_0_
+2	ARTEFACT	Lef58EolKeepOut	M2	244463,542646,244471,542646	909;1;999	-Y-	net:net47186
+2	ARTEFACT	Lef58EolKeepOut	M2	244463,542646,244471,542664	909;1;999	-Y-	net:net47186
+2	ARTEFACT	Lef58EolKeepOut	M2	244463,542664,244471,542664	909;19;1017	-Y-	net:net47186
+2	ARTEFACT	Lef58EolKeepOut	M2	244607,450846,244615,450846	765;19;969	-Y-	net:_08711_
+2	ARTEFACT	Lef58EolKeepOut	M2	244607,450846,244615,450864	765;1;969	-Y-	net:_08711_
+2	ARTEFACT	Lef58EolKeepOut	M2	244607,450864,244615,450864	765;1;987	-Y-	net:_08711_
+2	ARTEFACT	Lef58EolKeepOut	M2	245615,450846,245623,450846	225;19;754	-Y-	net:_08793_
+2	ARTEFACT	Lef58EolKeepOut	M2	245615,450846,245623,450864	225;1;754	-Y-	net:_08793_
+2	ARTEFACT	Lef58EolKeepOut	M2	245615,450864,245623,450864	225;1;754	-Y-	net:_08793_
+2	ARTEFACT	Lef58EolKeepOut	M2	246047,482796,246055,482796	657;1;322	-Y-	net:u_bound.u_core.codec_data\[449\]
+2	ARTEFACT	Lef58EolKeepOut	M2	246047,482796,246055,482814	657;1;322	-Y-	net:u_bound.u_core.codec_data\[449\]
+2	ARTEFACT	Lef58EolKeepOut	M2	246047,482814,246055,482814	657;19;322	-Y-	net:u_bound.u_core.codec_data\[449\]
+2	ARTEFACT	Lef58EolKeepOut	M2	246191,123696,246199,123696	801;1;178	-Y-	net:u_bound.u_cland_rec_tx_s0_i/u_ring.dch\[7\].u_dsel/net45659
+2	ARTEFACT	Lef58EolKeepOut	M2	246191,123696,246199,123714	801;1;178	-Y-	net:u_bound.u_cland_rec_tx_s0_i/u_ring.dch\[7\].u_dsel/net45659
+2	ARTEFACT	Lef58EolKeepOut	M2	246191,123714,246199,123714	801;19;178	-Y-	net:u_bound.u_cland_rec_tx_s0_i/u_ring.dch\[7\].u_dsel/net45659
+2	ARTEFACT	Lef58EolKeepOut	M2	247811,375066,247819,375066	1551;1;999	-Y-	net:net4773
+2	ARTEFACT	Lef58EolKeepOut	M2	247811,375066,247819,375084	1551;1;999	-Y-	net:net4773
+2	ARTEFACT	Lef58EolKeepOut	M2	247811,375084,247819,375084	1551;19;1017	-Y-	net:net4773
+2	ARTEFACT	Lef58EolKeepOut	M2	248603,399006,248611,399006	759;1;999	-Y-	net:u_bound.u_core.u_tx.r_reset_q\[1\]
+2	ARTEFACT	Lef58EolKeepOut	M2	248603,399006,248611,399024	759;1;999	-Y-	net:u_bound.u_core.u_tx.r_reset_q\[1\]
+2	ARTEFACT	Lef58EolKeepOut	M2	248603,399024,248611,399024	759;19;1017	-Y-	net:u_bound.u_core.u_tx.r_reset_q\[1\]
+2	ARTEFACT	Lef58EolKeepOut	M2	252167,446886,252175,446886	1185;1;999	-Y-	net:net33407
+2	ARTEFACT	Lef58EolKeepOut	M2	252167,446886,252175,446904	1185;1;999	-Y-	net:net33407
+2	ARTEFACT	Lef58EolKeepOut	M2	252167,446904,252175,446904	1185;19;1017	-Y-	net:net33407
+2	ARTEFACT	Lef58EolKeepOut	M2	257567,578556,257575,578556	207;1;772	-Y-	net:_04693_
+2	ARTEFACT	Lef58EolKeepOut	M2	257567,578556,257575,578574	207;1;772	-Y-	net:_04693_
+2	ARTEFACT	Lef58EolKeepOut	M2	257567,578574,257575,578574	207;19;772	-Y-	net:_04693_
+2	ARTEFACT	Lef58EolKeepOut	M2	258863,594486,258871,594486	1503;19;506	-Y-	net:u_bound.u_core.g_codec.u_codec.g_bank\[3\].u_store.dq\[50\]
+2	ARTEFACT	Lef58EolKeepOut	M2	258863,594486,258871,594504	1503;1;506	-Y-	net:u_bound.u_core.g_codec.u_codec.g_bank\[3\].u_store.dq\[50\]
+2	ARTEFACT	Lef58EolKeepOut	M2	258863,594504,258871,594504	1503;1;506	-Y-	net:u_bound.u_core.g_codec.u_codec.g_bank\[3\].u_store.dq\[50\]
+2	ARTEFACT	Lef58EolKeepOut	M2	260375,390996,260383,390996	957;19;969	-Y-	net:net38470
+2	ARTEFACT	Lef58EolKeepOut	M2	260375,390996,260383,391014	957;1;969	-Y-	net:net38470
+2	ARTEFACT	Lef58EolKeepOut	M2	260375,391014,260383,391014	957;1;987	-Y-	net:net38470
+2	ARTEFACT	Lef58EolKeepOut	M2	260771,534636,260779,534636	561;19;969	-Y-	net:net29467
+2	ARTEFACT	Lef58EolKeepOut	M2	260771,534636,260779,534654	561;1;969	-Y-	net:net29467
+2	ARTEFACT	Lef58EolKeepOut	M2	260771,534654,260779,534654	561;1;987	-Y-	net:net29467
+2	ARTEFACT	Lef58EolKeepOut	M2	262463,399006,262471,399006	1113;1;116	-Y-	net:_00058_
+2	ARTEFACT	Lef58EolKeepOut	M2	262463,399006,262471,399024	1113;1;116	-Y-	net:_00058_
+2	ARTEFACT	Lef58EolKeepOut	M2	262463,399024,262471,399024	1113;19;116	-Y-	net:_00058_
+2	ARTEFACT	Lef58EolKeepOut	M2	263795,570546,263803,570546	1527;19;969	-Y-	net:net36231
+2	ARTEFACT	Lef58EolKeepOut	M2	263795,570546,263803,570564	1527;1;969	-Y-	net:net36231
+2	ARTEFACT	Lef58EolKeepOut	M2	263795,570564,263803,570564	1527;1;987	-Y-	net:net36231
+2	ARTEFACT	Lef58EolKeepOut	M2	266099,590526,266107,590526	759;1;220	-Y-	net:net27424
+2	ARTEFACT	Lef58EolKeepOut	M2	266099,590526,266107,590544	759;1;220	-Y-	net:net27424
+2	ARTEFACT	Lef58EolKeepOut	M2	266099,590544,266107,590544	759;19;220	-Y-	net:net27424
+2	ARTEFACT	Lef58EolKeepOut	M2	266171,554616,266179,554616	831;1;148	-Y-	net:u_bound.u_core.g_codec.u_codec.g_bank\[1\].u_store.din\[84\]
+2	ARTEFACT	Lef58EolKeepOut	M2	266171,554616,266179,554634	831;1;148	-Y-	net:u_bound.u_core.g_codec.u_codec.g_bank\[1\].u_store.din\[84\]
+2	ARTEFACT	Lef58EolKeepOut	M2	266171,554634,266179,554634	831;19;148	-Y-	net:u_bound.u_core.g_codec.u_codec.g_bank\[1\].u_store.din\[84\]
+2	ARTEFACT	Lef58EolKeepOut	M2	269195,390996,269203,390996	117;19;969	-Y-	net:net36727
+2	ARTEFACT	Lef58EolKeepOut	M2	269195,390996,269203,391014	117;1;969	-Y-	net:net36727
+2	ARTEFACT	Lef58EolKeepOut	M2	269195,391014,269203,391014	117;1;987	-Y-	net:net36727
+2	ARTEFACT	Lef58EolKeepOut	M2	296663,267336,296689,267336	561;1;999	-Y-	net:u_bound.u_cland_rec_tx_s0_i/u_ring.dch\[4\].u_dsel/net29730
+2	ARTEFACT	Lef58EolKeepOut	M2	296663,267336,296689,267354	561;1;999	-Y-	net:u_bound.u_cland_rec_tx_s0_i/u_ring.dch\[4\].u_dsel/net29730
+2	ARTEFACT	Lef58EolKeepOut	M2	296663,267354,296689,267354	561;19;1017	-Y-	net:u_bound.u_cland_rec_tx_s0_i/u_ring.dch\[4\].u_dsel/net29730
+2	ARTEFACT	Lef58EolKeepOut	M2	303863,379026,303871,379026	1359;19;969	-Y-	net:net34381
+2	ARTEFACT	Lef58EolKeepOut	M2	303863,379026,303871,379044	1359;1;969	-Y-	net:net34381
+2	ARTEFACT	Lef58EolKeepOut	M2	303863,379044,303871,379044	1359;1;987	-Y-	net:net34381
+2	ARTEFACT	Lef58EolKeepOut	M2	310667,219456,310675,219456	1437;1;440	-Y-	net:u_bound.u_cland_rec_tx_s0_i/u_ring.dch\[6\].u_dsel/net29652
+2	ARTEFACT	Lef58EolKeepOut	M2	310667,219456,310675,219474	1437;1;440	-Y-	net:u_bound.u_cland_rec_tx_s0_i/u_ring.dch\[6\].u_dsel/net29652
+2	ARTEFACT	Lef58EolKeepOut	M2	310667,219474,310675,219474	1437;19;440	-Y-	net:u_bound.u_cland_rec_tx_s0_i/u_ring.dch\[6\].u_dsel/net29652
+2	ARTEFACT	Lef58EolKeepOut	M2	339143,375066,339151,375066	1983;0;986	-Y-	net:clknet_leaf_14_clk_t12
+2	ARTEFACT	Lef58EolKeepOut	M2	339143,375066,339151,375084	1966;0;986	-Y-	net:clknet_leaf_14_clk_t12
+2	ARTEFACT	Lef58EolKeepOut	M2	339143,375084,339151,375084	1966;0;986	-Y-	net:clknet_leaf_14_clk_t12
+2	ARTEFACT	Lef58EolKeepOut	M2	349655,399006,349663,399006	525;1;454	-Y-	net:net25264
+2	ARTEFACT	Lef58EolKeepOut	M2	349655,399006,349663,399024	525;1;454	-Y-	net:net25264
+2	ARTEFACT	Lef58EolKeepOut	M2	349655,399024,349663,399024	525;19;454	-Y-	net:net25264
+2	ARTEFACT	Lef58EolKeepOut	M2	351419,410976,351427,410976	1683;1;999	-Y-	net:_05291_
+2	ARTEFACT	Lef58EolKeepOut	M2	351419,410976,351427,410994	1683;1;999	-Y-	net:_05291_
+2	ARTEFACT	Lef58EolKeepOut	M2	351419,410994,351427,410994	1683;19;1017	-Y-	net:_05291_
+2	ARTEFACT	Lef58EolKeepOut	M2	377015,379026,377023,379026	27;19;969	-Y-	net:u_bound.u_cland_rec_tx_s0_i/u_ring.dch\[4\].u_dsel/net44466
+2	ARTEFACT	Lef58EolKeepOut	M2	377015,379026,377023,379044	27;1;969	-Y-	net:u_bound.u_cland_rec_tx_s0_i/u_ring.dch\[4\].u_dsel/net44466
+2	ARTEFACT	Lef58EolKeepOut	M2	377015,379044,377023,379044	27;1;987	-Y-	net:u_bound.u_cland_rec_tx_s0_i/u_ring.dch\[4\].u_dsel/net44466
+2	ARTEFACT	Lef58EolKeepOut	M2	432995,426906,433003,426906	75;19;904	-Y-	net:otstb_cnet_7
+2	ARTEFACT	Lef58EolKeepOut	M2	432995,426906,433003,426924	75;1;904	-Y-	net:otstb_cnet_7
+2	ARTEFACT	Lef58EolKeepOut	M2	432995,426924,433003,426924	75;1;904	-Y-	net:otstb_cnet_7
+2	ARTEFACT	Lef58EolKeepOut	M2	434939,698256,434947,698256	1953;1;999	-Y-	net:net2382
+2	ARTEFACT	Lef58EolKeepOut	M2	434939,698256,434947,698274	1953;1;999	-Y-	net:net2382
+2	ARTEFACT	Lef58EolKeepOut	M2	434939,698274,434947,698274	1953;19;1017	-Y-	net:net2382
+2	ARTEFACT	Lef58EolKeepOut	M2	435875,426906,435883,426906	1017;19;969	-Y-	net:_00666_
+2	ARTEFACT	Lef58EolKeepOut	M2	435875,426906,435883,426924	1017;1;969	-Y-	net:_00666_
+2	ARTEFACT	Lef58EolKeepOut	M2	435875,426924,435883,426924	1017;1;987	-Y-	net:_00666_
+2	ARTEFACT	Lef58EolKeepOut	M2	436739,426906,436747,426906	153;19;969	-Y-	net:net34166
+2	ARTEFACT	Lef58EolKeepOut	M2	436739,426906,436747,426924	153;1;969	-Y-	net:net34166
+2	ARTEFACT	Lef58EolKeepOut	M2	436739,426924,436747,426924	153;1;987	-Y-	net:net34166
+2	ARTEFACT	Lef58EolKeepOut	M3	44226,614461,44244,614461	1636;4;994	-Y-	net:_07660_ net:_14261_
+2	ARTEFACT	Lef58EolKeepOut	M3	55836,501529,55854,501559	779;1;178	-Y-	net:net43770
+2	ARTEFACT	Lef58EolKeepOut	M3	55836,501557,55836,501559	807;19;178	-Y-	net:net43770
+2	ARTEFACT	Lef58EolKeepOut	M3	55836,501557,55854,501559	807;1;178	-Y-	net:net43770
+2	ARTEFACT	Lef58EolKeepOut	M3	55854,501557,55854,501559	807;1;178	-Y-	net:net43770
+2	ARTEFACT	Lef58EolKeepOut	M3	99756,611375,99756,611383	1077;1;999	-Y-	net:_15610_
+2	ARTEFACT	Lef58EolKeepOut	M3	99756,611375,99774,611383	1077;1;999	-Y-	net:_15610_
+2	ARTEFACT	Lef58EolKeepOut	M3	99774,611375,99774,611383	1077;19;1017	-Y-	net:_15610_
+2	ARTEFACT	Lef58EolKeepOut	M3	123696,38137,123714,38167	227;1;730	-Y-	net:u_bound.u_cland_rec_tx_s0_i/net29019
+2	ARTEFACT	Lef58EolKeepOut	M3	123696,38165,123696,38167	255;1;730	-Y-	net:u_bound.u_cland_rec_tx_s0_i/net29019
+2	ARTEFACT	Lef58EolKeepOut	M3	123696,38165,123714,38167	255;1;730	-Y-	net:u_bound.u_cland_rec_tx_s0_i/net29019
+2	ARTEFACT	Lef58EolKeepOut	M3	123714,38165,123714,38167	255;19;730	-Y-	net:u_bound.u_cland_rec_tx_s0_i/net29019
+2	ARTEFACT	Lef58EolKeepOut	M3	127656,612953,127656,612967	483;19;490	-Y-	net:net48152
+2	ARTEFACT	Lef58EolKeepOut	M3	127656,612953,127674,612967	483;1;490	-Y-	net:net48152
+2	ARTEFACT	Lef58EolKeepOut	M3	127656,705407,127656,705415	1167;19;170	-Y-	net:net44602
+2	ARTEFACT	Lef58EolKeepOut	M3	127656,705407,127674,705415	1167;1;170	-Y-	net:net44602
+2	ARTEFACT	Lef58EolKeepOut	M3	127674,612953,127674,612967	483;1;490	-Y-	net:net48152
+2	ARTEFACT	Lef58EolKeepOut	M3	127674,705407,127674,705415	1167;1;170	-Y-	net:net44602
+2	ARTEFACT	Lef58EolKeepOut	M3	151596,28517,151596,28525	1395;19;969	-Y-	net:u_bound.u_cland_rec_tx_s0_i/_01559_
+2	ARTEFACT	Lef58EolKeepOut	M3	151596,28517,151614,28525	1395;1;969	-Y-	net:u_bound.u_cland_rec_tx_s0_i/_01559_
+2	ARTEFACT	Lef58EolKeepOut	M3	151596,427433,151596,427441	1479;19;969	-Y-	net:u_bound.u_cland_rec_tx_s0_i/u_ring.dch\[1\].u_dsel/net48421
+2	ARTEFACT	Lef58EolKeepOut	M3	151596,427433,151614,427441	1479;1;969	-Y-	net:u_bound.u_cland_rec_tx_s0_i/u_ring.dch\[1\].u_dsel/net48421
+2	ARTEFACT	Lef58EolKeepOut	M3	151596,779999,151596,780007	33;19;969	-Y-	net:io_collective__serdes_tx[88]
+2	ARTEFACT	Lef58EolKeepOut	M3	151596,779999,151614,780007	33;1;969	-Y-	net:io_collective__serdes_tx[88]
+2	ARTEFACT	Lef58EolKeepOut	M3	151614,28517,151614,28525	1395;1;987	-Y-	net:u_bound.u_cland_rec_tx_s0_i/_01559_
+2	ARTEFACT	Lef58EolKeepOut	M3	151614,427433,151614,427441	1479;1;987	-Y-	net:u_bound.u_cland_rec_tx_s0_i/u_ring.dch\[1\].u_dsel/net48421
+2	ARTEFACT	Lef58EolKeepOut	M3	151614,779999,151614,780007	33;1;987	-Y-	net:io_collective__serdes_tx[88]
+2	ARTEFACT	Lef58EolKeepOut	M3	175482,39901,175500,39901	1912;4;915	-Y-	net:u_bound.u_cland_rec_tx_s0_i/u_ring.dch\[4\].u_dsel/_039_ net:u_bound.u_cland_rec_tx_s0_i/u_ring.dch\[4\].u_dsel/net31399
+2	ARTEFACT	Lef58EolKeepOut	M3	198774,750119,198792,750119	1264;4;267	-Y-	net:_23330_ net:clknet_leaf_35_clk_t31
+2	ARTEFACT	Lef58EolKeepOut	M3	199476,764921,199476,764941	831;19;136	-Y-	net:u_bound.u_core.g_codec.u_codec.u_ctl.q_pin\[345\]
+2	ARTEFACT	Lef58EolKeepOut	M3	199476,764921,199494,764941	831;1;136	-Y-	net:u_bound.u_core.g_codec.u_codec.u_ctl.q_pin\[345\]
+2	ARTEFACT	Lef58EolKeepOut	M3	199494,764921,199494,764941	831;1;136	-Y-	net:u_bound.u_core.g_codec.u_codec.u_ctl.q_pin\[345\]
+2	ARTEFACT	Lef58EolKeepOut	M3	200250,758101,200268,758101	1222;4;994	-Y-	net:_07281_ net:net46816
+2	ARTEFACT	Lef58EolKeepOut	M3	210474,426929,210492,426929	994;4;0	-Y-	net:_08653_ net:net47061
+2	ARTEFACT	Lef58EolKeepOut	M3	217242,778045,217260,778045	190;0;988	-Y-	net:_07338_ net:u_bound.u_core.g_codec.u_codec.u_ctl.tx_crc\[26\]
+2	ARTEFACT	Lef58EolKeepOut	M3	232470,31919,232488,31919	922;4;992	-Y-	net:u_bound.u_cland_rec_tx_s0_i/_00194_ net:u_bound.u_cland_rec_tx_s0_i/u_ring.dch\[8\].u_dsel/g_srep.dr\[4\]\[0\]
+2	ARTEFACT	Lef58EolKeepOut	M3	243396,433679,243396,433687	759;1;220	-Y-	net:net46945
+2	ARTEFACT	Lef58EolKeepOut	M3	243396,433679,243414,433687	759;1;220	-Y-	net:net46945
+2	ARTEFACT	Lef58EolKeepOut	M3	243396,461177,243396,461191	327;1;646	-Y-	net:net30934
+2	ARTEFACT	Lef58EolKeepOut	M3	243396,461177,243414,461191	327;1;646	-Y-	net:net30934
+2	ARTEFACT	Lef58EolKeepOut	M3	243414,433679,243414,433687	759;19;220	-Y-	net:net46945
+2	ARTEFACT	Lef58EolKeepOut	M3	243414,461177,243414,461191	327;19;646	-Y-	net:net30934
+2	ARTEFACT	Lef58EolKeepOut	M3	247356,513743,247356,513751	1023;19;26	-Y-	net:clknet_leaf_17_clk_t21
+2	ARTEFACT	Lef58EolKeepOut	M3	247356,513743,247374,513751	1023;1;26	-Y-	net:clknet_leaf_17_clk_t21
+2	ARTEFACT	Lef58EolKeepOut	M3	247356,665141,247356,665149	801;19;178	-Y-	net:_10681_
+2	ARTEFACT	Lef58EolKeepOut	M3	247356,665141,247374,665149	801;1;178	-Y-	net:_10681_
+2	ARTEFACT	Lef58EolKeepOut	M3	247356,678329,247356,678343	1947;19;969	-Y-	net:u_bound.u_core.g_codec.u_codec.g_bank\[3\].u_store.mr\[107\]
+2	ARTEFACT	Lef58EolKeepOut	M3	247356,678329,247374,678343	1947;1;969	-Y-	net:u_bound.u_core.g_codec.u_codec.g_bank\[3\].u_store.mr\[107\]
+2	ARTEFACT	Lef58EolKeepOut	M3	247374,513743,247374,513751	1023;1;26	-Y-	net:clknet_leaf_17_clk_t21
+2	ARTEFACT	Lef58EolKeepOut	M3	247374,665141,247374,665149	801;1;178	-Y-	net:_10681_
+2	ARTEFACT	Lef58EolKeepOut	M3	247374,678329,247374,678343	1947;1;987	-Y-	net:u_bound.u_core.g_codec.u_codec.g_bank\[3\].u_store.mr\[107\]
+2	ARTEFACT	Lef58EolKeepOut	M3	267336,390785,267336,390793	1755;1;758	-Y-	net:clknet_leaf_25_clk_t14
+2	ARTEFACT	Lef58EolKeepOut	M3	267336,390785,267354,390793	1755;1;758	-Y-	net:clknet_leaf_25_clk_t14
+2	ARTEFACT	Lef58EolKeepOut	M3	267354,390785,267354,390793	1755;19;758	-Y-	net:clknet_leaf_25_clk_t14
+2	ARTEFACT	Lef58EolKeepOut	M3	434916,636809,434916,636835	399;1;562	-Y-	net:net3049
+2	ARTEFACT	Lef58EolKeepOut	M3	434916,636809,434934,636835	399;1;562	-Y-	net:net3049
+2	ARTEFACT	Lef58EolKeepOut	M3	434916,638879,434916,638887	1503;1;999	-Y-	net:net3071
+2	ARTEFACT	Lef58EolKeepOut	M3	434916,638879,434934,638887	1503;1;999	-Y-	net:net3071
+2	ARTEFACT	Lef58EolKeepOut	M3	434916,644819,434916,644839	429;1;538	-Y-	net:net3132
+2	ARTEFACT	Lef58EolKeepOut	M3	434916,644819,434934,644839	429;1;538	-Y-	net:net3132
+2	ARTEFACT	Lef58EolKeepOut	M3	434916,645449,434916,645475	1059;1;62	-Y-	net:net3139
+2	ARTEFACT	Lef58EolKeepOut	M3	434916,645449,434934,645475	1059;1;62	-Y-	net:net3139
+2	ARTEFACT	Lef58EolKeepOut	M3	434916,653225,434916,653233	855;1;124	-Y-	net:net3671
+2	ARTEFACT	Lef58EolKeepOut	M3	434916,653225,434934,653233	855;1;124	-Y-	net:net3671
+2	ARTEFACT	Lef58EolKeepOut	M3	434916,662099,434916,662119	1749;1;752	-Y-	net:net2424
+2	ARTEFACT	Lef58EolKeepOut	M3	434916,662099,434934,662119	1749;1;752	-Y-	net:net2424
+2	ARTEFACT	Lef58EolKeepOut	M3	434916,662639,434916,662647	1683;1;999	-Y-	net:net2429
+2	ARTEFACT	Lef58EolKeepOut	M3	434916,662639,434934,662647	1683;1;999	-Y-	net:net2429
+2	ARTEFACT	Lef58EolKeepOut	M3	434916,666521,434916,666535	1785;1;999	-Y-	net:net2468
+2	ARTEFACT	Lef58EolKeepOut	M3	434916,666521,434934,666535	1785;1;999	-Y-	net:net2468
+2	ARTEFACT	Lef58EolKeepOut	M3	434916,668681,434916,668695	351;1;622	-Y-	net:net2492
+2	ARTEFACT	Lef58EolKeepOut	M3	434916,668681,434934,668695	351;1;622	-Y-	net:net2492
+2	ARTEFACT	Lef58EolKeepOut	M3	434916,682079,434916,682087	1779;1;782	-Y-	net:net2631
+2	ARTEFACT	Lef58EolKeepOut	M3	434916,682079,434934,682087	1779;1;782	-Y-	net:net2631
+2	ARTEFACT	Lef58EolKeepOut	M3	434916,683699,434916,683719	561;1;999	-Y-	net:net2648
+2	ARTEFACT	Lef58EolKeepOut	M3	434916,683699,434934,683719	561;1;999	-Y-	net:net2648
+2	ARTEFACT	Lef58EolKeepOut	M3	434916,688019,434916,688039	231;1;999	-Y-	net:net2694
+2	ARTEFACT	Lef58EolKeepOut	M3	434916,688019,434934,688039	231;1;999	-Y-	net:net2694
+2	ARTEFACT	Lef58EolKeepOut	M3	434934,636809,434934,636835	399;19;562	-Y-	net:net3049
+2	ARTEFACT	Lef58EolKeepOut	M3	434934,638879,434934,638887	1503;19;1017	-Y-	net:net3071
+2	ARTEFACT	Lef58EolKeepOut	M3	434934,644819,434934,644839	429;19;538	-Y-	net:net3132
+2	ARTEFACT	Lef58EolKeepOut	M3	434934,645449,434934,645475	1059;19;62	-Y-	net:net3139
+2	ARTEFACT	Lef58EolKeepOut	M3	434934,653225,434934,653233	855;19;124	-Y-	net:net3671
+2	ARTEFACT	Lef58EolKeepOut	M3	434934,662099,434934,662119	1749;19;752	-Y-	net:net2424
+2	ARTEFACT	Lef58EolKeepOut	M3	434934,662639,434934,662647	1683;19;1017	-Y-	net:net2429
+2	ARTEFACT	Lef58EolKeepOut	M3	434934,666521,434934,666535	1785;19;1017	-Y-	net:net2468
+2	ARTEFACT	Lef58EolKeepOut	M3	434934,668681,434934,668695	351;19;622	-Y-	net:net2492
+2	ARTEFACT	Lef58EolKeepOut	M3	434934,682079,434934,682087	1779;19;782	-Y-	net:net2631
+2	ARTEFACT	Lef58EolKeepOut	M3	434934,683699,434934,683719	561;19;1017	-Y-	net:net2648
+2	ARTEFACT	Lef58EolKeepOut	M3	434934,688019,434934,688039	231;19;1017	-Y-	net:net2694
+2	ARTEFACT	Lef58EolKeepOut	M3	438876,476879,438876,476887	69;19;910	-Y-	net:net6040
+2	ARTEFACT	Lef58EolKeepOut	M3	438876,476879,438894,476887	69;1;910	-Y-	net:net6040
+2	ARTEFACT	Lef58EolKeepOut	M3	438894,476879,438894,476887	69;1;910	-Y-	net:net6040
+2	ARTEFACT	Lef58EolKeepOut	M4	12665,546636,12673,546636	1287;1;999	-Y-	net:net45547
+2	ARTEFACT	Lef58EolKeepOut	M4	12665,546636,12673,546660	1287;1;999	-Y-	net:net45547
+2	ARTEFACT	Lef58EolKeepOut	M4	12665,546660,12673,546660	1287;25;1023	-Y-	net:net45547
+2	ARTEFACT	Lef58EolKeepOut	M4	48809,610476,48817,610476	1053;1;999	-Y-	net:_15012_
+2	ARTEFACT	Lef58EolKeepOut	M4	48809,610476,48817,610500	1053;1;999	-Y-	net:_15012_
+2	ARTEFACT	Lef58EolKeepOut	M4	48809,610500,48817,610500	1053;25;1023	-Y-	net:_15012_
+2	ARTEFACT	Lef58EolKeepOut	M4	53567,610476,53593,610476	267;1;999	-Y-	net:net32825
+2	ARTEFACT	Lef58EolKeepOut	M4	53567,610476,53593,610500	267;1;999	-Y-	net:net32825
+2	ARTEFACT	Lef58EolKeepOut	M4	53567,610500,53593,610500	267;25;1023	-Y-	net:net32825
+2	ARTEFACT	Lef58EolKeepOut	M4	55823,450876,55825,450876	1953;1;956	-Y-	net:u_bound.u_core.rx_data\[510\]
+2	ARTEFACT	Lef58EolKeepOut	M4	55823,450876,55825,450900	1953;1;956	-Y-	net:u_bound.u_core.rx_data\[510\]
+2	ARTEFACT	Lef58EolKeepOut	M4	55823,450876,55865,450876	1953;0;956	-Y-	net:u_bound.u_core.rx_data\[510\]
+2	ARTEFACT	Lef58EolKeepOut	M4	55823,450876,55865,450900	1953;0;956	-Y-	net:u_bound.u_core.rx_data\[510\]
+2	ARTEFACT	Lef58EolKeepOut	M4	55823,450900,55825,450900	1953;25;956	-Y-	net:u_bound.u_core.rx_data\[510\]
+2	ARTEFACT	Lef58EolKeepOut	M4	55823,450900,55865,450900	1953;0;956	-Y-	net:u_bound.u_core.rx_data\[510\]
+2	ARTEFACT	Lef58EolKeepOut	M4	58607,698220,58633,698220	747;25;214	-Y-	net:u_bound.u_bin_io_collective__serdes_rx/net31506
+2	ARTEFACT	Lef58EolKeepOut	M4	58607,698220,58633,698244	747;1;214	-Y-	net:u_bound.u_bin_io_collective__serdes_rx/net31506
+2	ARTEFACT	Lef58EolKeepOut	M4	58607,698244,58633,698244	747;1;214	-Y-	net:u_bound.u_bin_io_collective__serdes_rx/net31506
+2	ARTEFACT	Lef58EolKeepOut	M4	122537,35916,122569,35916	837;1;118	-Y-	net:u_bound.u_cland_rec_tx_s0_i/net29025
+2	ARTEFACT	Lef58EolKeepOut	M4	122537,35916,122569,35940	837;1;118	-Y-	net:u_bound.u_cland_rec_tx_s0_i/net29025
+2	ARTEFACT	Lef58EolKeepOut	M4	122537,35940,122569,35940	837;25;118	-Y-	net:u_bound.u_cland_rec_tx_s0_i/net29025
+2	ARTEFACT	Lef58EolKeepOut	M4	156233,35916,156241,35916	1359;1;999	-Y-	net:u_bound.u_cland_rec_tx_s0_i/_02087_
+2	ARTEFACT	Lef58EolKeepOut	M4	156233,35916,156241,35940	1359;1;999	-Y-	net:u_bound.u_cland_rec_tx_s0_i/_02087_
+2	ARTEFACT	Lef58EolKeepOut	M4	156233,35940,156241,35940	1359;25;1023	-Y-	net:u_bound.u_cland_rec_tx_s0_i/_02087_
+2	ARTEFACT	Lef58EolKeepOut	M4	210623,27900,210625,27900	1143;25;146	-Y-	net:u_bound.rn_rst_rl_20
+2	ARTEFACT	Lef58EolKeepOut	M4	210623,27900,210625,27924	1143;1;146	-Y-	net:u_bound.rn_rst_rl_20
+2	ARTEFACT	Lef58EolKeepOut	M4	210623,27900,210665,27900	1143;25;146	-Y-	net:u_bound.rn_rst_rl_20
+2	ARTEFACT	Lef58EolKeepOut	M4	210623,27900,210665,27924	1143;1;146	-Y-	net:u_bound.rn_rst_rl_20
+2	ARTEFACT	Lef58EolKeepOut	M4	210623,27924,210625,27924	1143;1;146	-Y-	net:u_bound.rn_rst_rl_20
+2	ARTEFACT	Lef58EolKeepOut	M4	210623,27924,210665,27924	1143;1;146	-Y-	net:u_bound.rn_rst_rl_20
+2	ARTEFACT	Lef58EolKeepOut	M4	225029,35916,225073,35916	357;1;999	-Y-	net:rec_tx_s0_i[512]
+2	ARTEFACT	Lef58EolKeepOut	M4	225029,35916,225073,35940	357;1;999	-Y-	net:rec_tx_s0_i[512]
+2	ARTEFACT	Lef58EolKeepOut	M4	225029,35940,225073,35940	357;25;1023	-Y-	net:rec_tx_s0_i[512]
+2	ARTEFACT	Lef58EolKeepOut	M4	234815,578556,234817,578556	1395;1;398	-Y-	net:clknet_2_1__leaf_clk_t23
+2	ARTEFACT	Lef58EolKeepOut	M4	234815,578556,234817,578580	1395;1;398	-Y-	net:clknet_2_1__leaf_clk_t23
+2	ARTEFACT	Lef58EolKeepOut	M4	234815,578556,234857,578556	1395;1;398	-Y-	net:clknet_2_1__leaf_clk_t23
+2	ARTEFACT	Lef58EolKeepOut	M4	234815,578556,234857,578580	1395;1;398	-Y-	net:clknet_2_1__leaf_clk_t23
+2	ARTEFACT	Lef58EolKeepOut	M4	234815,578580,234817,578580	1395;25;398	-Y-	net:clknet_2_1__leaf_clk_t23
+2	ARTEFACT	Lef58EolKeepOut	M4	234815,578580,234857,578580	1395;25;398	-Y-	net:clknet_2_1__leaf_clk_t23
+2	ARTEFACT	Lef58EolKeepOut	M4	247385,782004,247385,782028	1954;0;957	-Y-	net:io_collective__serdes_tx[550] net:io_collective__serdes_tx[554]
+2	ARTEFACT	Lef58EolKeepOut	M4	253919,642396,253933,642396	549;1;424	-Y-	net:net47094
+2	ARTEFACT	Lef58EolKeepOut	M4	253919,642396,253933,642420	549;1;424	-Y-	net:net47094
+2	ARTEFACT	Lef58EolKeepOut	M4	253919,642420,253933,642420	549;25;424	-Y-	net:net47094
+2	ARTEFACT	Lef58EolKeepOut	M4	294077,347100,294109,347100	807;25;148	-Y-	net:otstb_cnet_39
+2	ARTEFACT	Lef58EolKeepOut	M4	294077,347100,294109,347124	807;1;148	-Y-	net:otstb_cnet_39
+2	ARTEFACT	Lef58EolKeepOut	M4	294077,347124,294109,347124	807;1;148	-Y-	net:otstb_cnet_39
+2	ARTEFACT	Lef58EolKeepOut	M5	114756,614447,114780,614447	1036;8;39	-Y-	net:net26325 net:net48090
+2	ARTEFACT	Lef58EolKeepOut	M5	127692,612859,127692,612865	389;7;592	-Y-	net:u_bound.u_core.g_codec.u_codec.u_ctl.rf\[478\]
+2	ARTEFACT	Lef58EolKeepOut	M5	127692,612859,127716,612865	389;7;592	-Y-	net:u_bound.u_core.g_codec.u_codec.u_ctl.rf\[478\]
+2	ARTEFACT	Lef58EolKeepOut	M5	127692,616827,127692,616849	367;7;598	-Y-	net:net32506
+2	ARTEFACT	Lef58EolKeepOut	M5	127692,616827,127716,616849	367;7;598	-Y-	net:net32506
+2	ARTEFACT	Lef58EolKeepOut	M5	127716,612859,127716,612865	389;31;592	-Y-	net:u_bound.u_core.g_codec.u_codec.u_ctl.rf\[478\]
+2	ARTEFACT	Lef58EolKeepOut	M5	127716,616827,127716,616849	367;31;598	-Y-	net:net32506
+2	ARTEFACT	Lef58EolKeepOut	M5	191484,573695,191484,573701	1125;31;128	-Y-	net:net141
+2	ARTEFACT	Lef58EolKeepOut	M5	191484,573695,191508,573701	1125;7;128	-Y-	net:net141
+2	ARTEFACT	Lef58EolKeepOut	M5	191484,599231,191484,599237	1253;31;957	-Y-	net:net407
+2	ARTEFACT	Lef58EolKeepOut	M5	191484,599231,191508,599237	1253;7;957	-Y-	net:net407
+2	ARTEFACT	Lef58EolKeepOut	M5	191508,573695,191508,573701	1125;7;128	-Y-	net:net141
+2	ARTEFACT	Lef58EolKeepOut	M5	191508,599231,191508,599237	1253;7;981	-Y-	net:net407
+2	ARTEFACT	Lef58EolKeepOut	M5	255324,472507,255324,472513	297;31;957	-Y-	net:_04928_
+2	ARTEFACT	Lef58EolKeepOut	M5	255324,472507,255348,472513	297;7;957	-Y-	net:_04928_
+2	ARTEFACT	Lef58EolKeepOut	M5	255324,494203,255324,494209	1433;31;436	-Y-	net:_04904_
+2	ARTEFACT	Lef58EolKeepOut	M5	255324,494203,255348,494209	1433;7;436	-Y-	net:_04904_
+2	ARTEFACT	Lef58EolKeepOut	M5	255348,472507,255348,472513	297;7;981	-Y-	net:_04928_
+2	ARTEFACT	Lef58EolKeepOut	M5	255348,494203,255348,494209	1433;7;436	-Y-	net:_04904_
+2	ARTEFACT	Lef58EolKeepOut	M5	255372,455231,255372,455237	1613;7;1005	-Y-	net:_04955_
+2	ARTEFACT	Lef58EolKeepOut	M5	255372,455231,255396,455237	1613;7;1005	-Y-	net:_04955_
+2	ARTEFACT	Lef58EolKeepOut	M5	255396,455231,255396,455237	1613;31;1029	-Y-	net:_04955_
+2	ARTEFACT	Lef58EolKeepOut	M6	131451,35920,131473,35920	1771;5;774	-Y-	net:clknet_5_3_0_clk_t8
+2	ARTEFACT	Lef58EolKeepOut	M6	131451,35920,131473,35952	1771;5;774	-Y-	net:clknet_5_3_0_clk_t8
+2	ARTEFACT	Lef58EolKeepOut	M6	131451,35952,131473,35952	1771;37;774	-Y-	net:clknet_5_3_0_clk_t8
+2	ARTEFACT	Lef58EolKeepOut	M6	239519,522704,239557,522704	1833;9;1007	-Y-	net:net47989
+2	ARTEFACT	Lef58EolKeepOut	M6	239519,522704,239557,522736	1833;9;1007	-Y-	net:net47989
+2	ARTEFACT	Lef58EolKeepOut	M6	239519,522736,239557,522736	1833;41;1039	-Y-	net:net47989
+2	ARTEFACT	Lef58EolKeepOut	M6	251327,486736,251333,486736	1946;32;949	-Y-	net:u_bound.u_core.u_tx.memory_data\[369\]
+2	ARTEFACT	Lef58EolKeepOut	M6	251327,486736,251333,486768	1946;7;949	-Y-	net:u_bound.u_core.u_tx.memory_data\[369\]
+2	ARTEFACT	Lef58EolKeepOut	M6	251327,486768,251333,486768	1947;7;950	-Y-	net:u_bound.u_core.u_tx.memory_data\[369\]
+2	ARTEFACT	Lef58EolKeepOut	M7	255312,486387,255312,486405	1597;43;600	-Y-	net:_04945_
+2	ARTEFACT	Lef58EolKeepOut	M7	255312,486387,255344,486405	1597;11;600	-Y-	net:_04945_
+2	ARTEFACT	Lef58EolKeepOut	M7	255312,503667,255312,503685	1045;43;945	-Y-	net:_04895_
+2	ARTEFACT	Lef58EolKeepOut	M7	255312,503667,255344,503685	1045;11;945	-Y-	net:_04895_
+2	ARTEFACT	Lef58EolKeepOut	M7	255344,486387,255344,486405	1597;11;600	-Y-	net:_04945_
+2	ARTEFACT	Lef58EolKeepOut	M7	255344,503667,255344,503685	1045;11;977	-Y-	net:_04895_
+2	ARTEFACT	Lef58SpacingEndOfLine	M2	28427,506736,28435,506754	1485;1;999	-Y-	net:u_bound.u_core.g_codec.u_codec.u_ctl.rf\[73\]
+2	ARTEFACT	Lef58SpacingEndOfLine	M2	32279,506736,32287,506754	1623;1;999	-Y-	net:_07595_
+2	ARTEFACT	Lef58SpacingEndOfLine	M2	52331,650376,52339,650394	1521;1;999	-Y-	net:u_bound.io_collective__serdes_rx_q\[362\]
+2	ARTEFACT	Lef58SpacingEndOfLine	M2	53663,650376,53671,650394	189;1;999	-Y-	net:u_bound.io_collective__serdes_rx_q\[353\]
+2	ARTEFACT	Lef58SpacingEndOfLine	M2	107195,614466,107203,614484	1455;1;458	-Y-	net:_14501_
+2	ARTEFACT	Lef58SpacingEndOfLine	M2	155615,39906,155623,39924	1966;0;998	-Y-	net:u_bound.u_cland_rec_tx_s0_i/net40654
+2	ARTEFACT	Lef58SpacingEndOfLine	M2	209543,39906,209551,39924	63;1;916	-Y-	net:u_bound.u_cland_rec_tx_s0_i/u_ring.dch\[6\].sd_c\[50\]
+2	ARTEFACT	Lef58SpacingEndOfLine	M2	214295,426906,214303,426924	825;1;154	-Y-	net:net35494
+2	ARTEFACT	Lef58SpacingEndOfLine	M2	222503,426906,222511,426924	1053;1;56	-Y-	net:u_bound.u_core.codec_data\[274\]
+2	ARTEFACT	Lef58SpacingEndOfLine	M2	229271,39906,229279,39924	141;1;999	-Y-	net:u_bound.u_cland_rec_tx_s0_i/net40339
+2	ARTEFACT	Lef58SpacingEndOfLine	M2	269195,390996,269203,391014	117;1;969	-Y-	net:net36727
+2	ARTEFACT	Lef58SpacingEndOfLine	M2	349655,399006,349663,399024	525;1;454	-Y-	net:net25264
+2	ARTEFACT	Lef58SpacingEndOfLine	M3	55836,501557,55854,501559	807;1;178	-Y-	net:net43770
+2	ARTEFACT	Lef58SpacingEndOfLine	M3	99756,611375,99774,611383	1077;1;999	-Y-	net:_15610_
+2	ARTEFACT	Lef58SpacingEndOfLine	M3	243396,433679,243414,433687	759;1;220	-Y-	net:net46945
+2	ARTEFACT	Lef58SpacingEndOfLine	M3	243396,461177,243414,461191	327;1;646	-Y-	net:net30934
+2	ARTEFACT	Lef58SpacingEndOfLine	M3	247356,513743,247374,513751	1023;1;26	-Y-	net:clknet_leaf_17_clk_t21
+2	ARTEFACT	Lef58SpacingEndOfLine	M3	247356,678329,247374,678343	1947;1;969	-Y-	net:u_bound.u_core.g_codec.u_codec.g_bank\[3\].u_store.mr\[107\]
+2	ARTEFACT	Lef58SpacingEndOfLine	M4	12665,546636,12673,546660	1287;1;999	-Y-	net:net45547
+2	ARTEFACT	Lef58SpacingEndOfLine	M4	48809,610476,48817,610500	1053;1;999	-Y-	net:_15012_
+2	ARTEFACT	Lef58SpacingEndOfLine	M4	53567,610476,53593,610500	267;1;999	-Y-	net:net32825
+2	ARTEFACT	Lef58SpacingEndOfLine	M4	55823,450876,55825,450900	1953;1;956	-Y-	net:u_bound.u_core.rx_data\[510\]
+2	ARTEFACT	Lef58SpacingEndOfLine	M4	58607,698220,58633,698244	747;1;214	-Y-	net:u_bound.u_bin_io_collective__serdes_rx/net31506
+2	ARTEFACT	Lef58SpacingEndOfLine	M4	122537,35916,122569,35940	837;1;118	-Y-	net:u_bound.u_cland_rec_tx_s0_i/net29025
+2	ARTEFACT	Lef58SpacingEndOfLine	M4	156233,35916,156241,35940	1359;1;999	-Y-	net:u_bound.u_cland_rec_tx_s0_i/_02087_
+2	ARTEFACT	Lef58SpacingEndOfLine	M4	210623,27900,210625,27924	1143;1;146	-Y-	net:u_bound.rn_rst_rl_20
+2	ARTEFACT	Lef58SpacingEndOfLine	M4	234815,578556,234817,578580	1395;1;398	-Y-	net:clknet_2_1__leaf_clk_t23
+2	ARTEFACT	Lef58SpacingEndOfLine	M4	253919,642396,253933,642420	549;1;424	-Y-	net:net47094
+2	ARTEFACT	Lef58SpacingEndOfLine	M4	294077,347100,294109,347124	807;1;148	-Y-	net:otstb_cnet_39
+2	ARTEFACT	Lef58SpacingEndOfLine	M5	127692,612859,127716,612865	389;7;592	-Y-	net:u_bound.u_core.g_codec.u_codec.u_ctl.rf\[478\]
+2	ARTEFACT	Lef58SpacingEndOfLine	M5	127692,616827,127716,616849	367;7;598	-Y-	net:net32506
+2	ARTEFACT	Lef58SpacingEndOfLine	M5	191484,573695,191508,573701	1125;7;128	-Y-	net:net141
+2	ARTEFACT	Lef58SpacingEndOfLine	M5	191484,599231,191508,599237	1253;7;957	-Y-	net:net407
+2	ARTEFACT	Lef58SpacingEndOfLine	M5	255324,472507,255348,472513	297;7;957	-Y-	net:_04928_
+2	ARTEFACT	Lef58SpacingEndOfLine	M5	255324,494203,255348,494209	1433;7;436	-Y-	net:_04904_
+2	ARTEFACT	Lef58SpacingEndOfLine	M5	255372,455231,255396,455237	1613;7;1005	-Y-	net:_04955_
+2	ARTEFACT	Lef58SpacingEndOfLine	M6	131451,35920,131473,35952	1771;5;774	-Y-	net:clknet_5_3_0_clk_t8
+2	ARTEFACT	Lef58SpacingEndOfLine	M6	239519,522704,239557,522736	1833;9;1007	-Y-	net:net47989
+2	ARTEFACT	Lef58SpacingEndOfLine	M6	251327,486736,251333,486768	1946;7;949	-Y-	net:u_bound.u_core.u_tx.memory_data\[369\]
+2	ARTEFACT	Lef58SpacingEndOfLine	M7	255312,486387,255344,486405	1597;11;600	-Y-	net:_04945_
+2	ARTEFACT	Lef58SpacingEndOfLine	M7	255312,503667,255344,503685	1045;11;945	-Y-	net:_04895_
+2	ARTEFACT	Metal Spacing	M1	27936,506615,27954,506626	1875;1;878	-Y-	net:_16113_
+2	ARTEFACT	Metal Spacing	M1	99756,613874,99774,613885	1404;1;407	-Y-	net:_17078_
+2	ARTEFACT	Metal Spacing	M1	187506,737739,187524,737746	1579;1;582	-Y-	net:net32167
+2	ARTEFACT	Metal Spacing	M1	223416,772299,223434,772306	229;1;751	-Y-	net:u_bound.u_core.g_codec.u_codec.u_ctl.q_pin\[436\]
+2	ARTEFACT	Metal Spacing	M2	12515,558576,12523,558594	1437;1;969	-Y-	net:_11035_
+2	ARTEFACT	Metal Spacing	M2	14279,714186,14287,714204	309;1;670	-Y-	net:u_bound.u_bin_io_collective__serdes_rx/net28722
+2	ARTEFACT	Metal Spacing	M2	20147,139626,20155,139644	1785;1;969	-Y-	net:u_bound.u_bout_rec_rx_s0/net25465
+2	ARTEFACT	Metal Spacing	M2	23207,139626,23215,139644	1257;1;260	-Y-	net:u_bound.u_bout_rec_rx_s0/net29355
+2	ARTEFACT	Metal Spacing	M2	25295,698256,25303,698274	627;1;999	-Y-	net:u_bound.u_bin_io_collective__serdes_rx/net28825
+2	ARTEFACT	Metal Spacing	M2	28427,506736,28435,506754	1485;1;999	-Y-	net:u_bound.u_core.g_codec.u_codec.u_ctl.rf\[73\]
+2	ARTEFACT	Metal Spacing	M2	31847,67806,31855,67824	1917;1;920	-Y-	net:u_bound.u_bout_rec_rx_s0/net45032
+2	ARTEFACT	Metal Spacing	M2	32279,506736,32287,506754	1623;1;999	-Y-	net:_07595_
+2	ARTEFACT	Metal Spacing	M2	33287,630396,33295,630414	615;1;969	-Y-	net:net31789
+2	ARTEFACT	Metal Spacing	M2	34115,734166,34123,734184	195;1;784	-Y-	net:u_bound.io_collective__serdes_rx_q\[131\]
+2	ARTEFACT	Metal Spacing	M2	34511,67806,34519,67824	591;1;388	-Y-	net:u_bound.u_bout_rec_rx_s0/net29320
+2	ARTEFACT	Metal Spacing	M2	37391,446886,37399,446904	501;1;999	-Y-	net:u_bound.u_core.u_rx.rd_stage\[149\]
+2	ARTEFACT	Metal Spacing	M2	39047,714186,39055,714204	1137;1;140	-Y-	net:u_bound.io_collective__serdes_rx_q\[144\]
+2	ARTEFACT	Metal Spacing	M2	42755,626436,42763,626454	855;1;124	-Y-	net:_18132_
+2	ARTEFACT	Metal Spacing	M2	44771,67806,44779,67824	1101;1;969	-Y-	net:u_bound.u_bout_rec_rx_s0/net29266
+2	ARTEFACT	Metal Spacing	M2	48551,506736,48559,506754	1311;1;999	-Y-	net:net34879
+2	ARTEFACT	Metal Spacing	M2	49163,626436,49171,626454	699;1;999	-Y-	net:_18377_
+2	ARTEFACT	Metal Spacing	M2	49199,498726,49207,498744	663;1;969	-Y-	net:_08376_
+2	ARTEFACT	Metal Spacing	M2	49487,379026,49495,379044	375;1;969	-Y-	net:u_bound.u_core.u_rx.pub_meta\[6\]
+2	ARTEFACT	Metal Spacing	M2	52331,650376,52339,650394	1521;1;999	-Y-	net:u_bound.io_collective__serdes_rx_q\[362\]
+2	ARTEFACT	Metal Spacing	M2	52871,498726,52879,498744	981;1;969	-Y-	net:_01704_
+2	ARTEFACT	Metal Spacing	M2	52943,626436,52951,626454	909;1;999	-Y-	net:_13346_
+2	ARTEFACT	Metal Spacing	M2	53663,650376,53671,650394	189;1;999	-Y-	net:u_bound.io_collective__serdes_rx_q\[353\]
+2	ARTEFACT	Metal Spacing	M2	55031,67806,55039,67824	1161;1;164	-Y-	net:u_bound.u_bout_rec_rx_s0/net29218
+2	ARTEFACT	Metal Spacing	M2	55031,446886,55039,446904	1161;1;164	-Y-	net:u_bound.u_core.u_rx.memory_data\[480\]
+2	ARTEFACT	Metal Spacing	M2	55535,462816,55543,462834	1665;1;668	-Y-	net:_02982_
+2	ARTEFACT	Metal Spacing	M2	56471,750096,56479,750114	1371;1;969	-Y-	net:_02766_
+2	ARTEFACT	Metal Spacing	M2	66371,399006,66379,399024	531;1;448	-Y-	net:clknet_leaf_12_clk_t15_regs
+2	ARTEFACT	Metal Spacing	M2	66983,355086,66991,355104	1143;1;146	-Y-	net:u_bound.u_core.rx_data\[308\]
+2	ARTEFACT	Metal Spacing	M2	67343,390996,67351,391014	1503;1;506	-Y-	net:_08143_
+2	ARTEFACT	Metal Spacing	M2	71555,67806,71563,67824	1725;1;728	-Y-	net:u_bound.u_bout_rec_rx_s0/net29182
+2	ARTEFACT	Metal Spacing	M2	85379,319176,85387,319194	393;1;969	-Y-	net:u_bound.u_core.rx_data\[382\]
+2	ARTEFACT	Metal Spacing	M2	85811,271296,85819,271314	21;1;958	-Y-	net:u_bound.u_bout_rec_rx_s0/net30079
+2	ARTEFACT	Metal Spacing	M2	85847,67806,85855,67824	57;1;922	-Y-	net:u_bound.u_bout_rec_rx_s0/net30085
+2	ARTEFACT	Metal Spacing	M2	86027,67806,86035,67824	237;1;742	-Y-	net:u_bound.u_bout_rec_rx_s0/net45986
+2	ARTEFACT	Metal Spacing	M2	88295,67806,88303,67824	1467;1;969	-Y-	net:u_bound.u_bout_rec_rx_s0/net45426
+2	ARTEFACT	Metal Spacing	M2	91679,67806,91687,67824	1899;1;902	-Y-	net:u_bound.u_bout_rec_rx_s0/net46001
+2	ARTEFACT	Metal Spacing	M2	96071,67806,96079,67824	1671;1;969	-Y-	net:u_bound.u_bout_rec_rx_s0/net29128
+2	ARTEFACT	Metal Spacing	M2	102335,271296,102343,271314	585;1;394	-Y-	net:u_bound.u_bout_rec_rx_s0/net29994
+2	ARTEFACT	Metal Spacing	M2	105611,522666,105619,522684	111;1;969	-Y-	net:net26911
+2	ARTEFACT	Metal Spacing	M2	107195,614466,107203,614484	1455;1;458	-Y-	net:_14501_
+2	ARTEFACT	Metal Spacing	M2	125915,31896,125923,31914	225;1;754	-Y-	net:u_bound.u_cland_rec_tx_s0_i/net40266
+2	ARTEFACT	Metal Spacing	M2	127103,19926,127111,19944	1413;1;416	-Y-	net:u_bound.u_cland_rec_tx_s0_i/net40906
+2	ARTEFACT	Metal Spacing	M2	127247,770076,127255,770094	1557;1;560	-Y-	net:clknet_leaf_8_clk_t29
+2	ARTEFACT	Metal Spacing	M2	127931,31896,127939,31914	1731;1;969	-Y-	net:clknet_leaf_6_fclk_in_rec_tx_s0_i[0]
+2	ARTEFACT	Metal Spacing	M2	131855,31896,131863,31914	1797;1;969	-Y-	net:u_bound.u_cland_rec_tx_s0_i/net41661
+2	ARTEFACT	Metal Spacing	M2	132863,31896,132871,31914	789;1;969	-Y-	net:clknet_leaf_6_fclk_in_rec_tx_s0_i[0]
+2	ARTEFACT	Metal Spacing	M2	133007,19926,133015,19944	645;1;969	-Y-	net:u_bound.u_cland_rec_tx_s0_i/net42312
+2	ARTEFACT	Metal Spacing	M2	133043,31896,133051,31914	609;1;969	-Y-	net:u_bound.u_cland_rec_tx_s0_i/net41143
+2	ARTEFACT	Metal Spacing	M2	135419,31896,135427,31914	1749;1;752	-Y-	net:u_bound.u_cland_rec_tx_s0_i/net40976
+2	ARTEFACT	Metal Spacing	M2	136103,522666,136111,522684	1539;1;969	-Y-	net:net32370
+2	ARTEFACT	Metal Spacing	M2	136571,31896,136579,31914	1071;1;969	-Y-	net:u_bound.u_cland_rec_tx_s0_i/net41690
+2	ARTEFACT	Metal Spacing	M2	138407,518706,138415,518724	747;1;232	-Y-	net:u_bound.u_cland_rec_tx_s0_i/u_ring.dch\[0\].u_dsel/net44497
+2	ARTEFACT	Metal Spacing	M2	138947,518706,138955,518724	1287;1;290	-Y-	net:u_bound.cland_rec_tx_s0_i\[62\]
+2	ARTEFACT	Metal Spacing	M2	142547,522666,142555,522684	897;1;82	-Y-	net:net47612
+2	ARTEFACT	Metal Spacing	M2	143591,426906,143599,426924	1941;1;944	-Y-	net:u_bound.u_cland_rec_tx_s0_i/u_ring.dch\[0\].u_dsel/net44499
+2	ARTEFACT	Metal Spacing	M2	143879,39906,143887,39924	1743;1;999	-Y-	net:u_bound.u_cland_rec_tx_s0_i/u_ring.dch\[1\].u_dsel/y_c\[57\]
+2	ARTEFACT	Metal Spacing	M2	144923,31896,144931,31914	699;1;969	-Y-	net:u_bound.u_cland_rec_tx_s0_i/net41774
+2	ARTEFACT	Metal Spacing	M2	146075,19926,146083,19944	435;1;544	-Y-	net:u_bound.u_cland_rec_tx_s0_i/net40596
+2	ARTEFACT	Metal Spacing	M2	147299,19926,147307,19944	1659;1;662	-Y-	net:u_bound.u_cland_rec_tx_s0_i/net40710
+2	ARTEFACT	Metal Spacing	M2	147299,39906,147307,39924	1659;1;662	-Y-	net:u_bound.u_cland_rec_tx_s0_i/net40720
+2	ARTEFACT	Metal Spacing	M2	148487,31896,148495,31914	1125;1;969	-Y-	net:u_bound.u_cland_rec_tx_s0_i/net41406
+2	ARTEFACT	Metal Spacing	M2	149675,19926,149683,19944	45;1;934	-Y-	net:u_bound.u_cland_rec_tx_s0_i/net40534
+2	ARTEFACT	Metal Spacing	M2	150863,19926,150871,19944	1233;1;236	-Y-	net:u_bound.u_cland_rec_tx_s0_i/net41704
+2	ARTEFACT	Metal Spacing	M2	152051,31896,152059,31914	1551;1;969	-Y-	net:u_bound.u_cland_rec_tx_s0_i/net40490
+2	ARTEFACT	Metal Spacing	M2	153203,39906,153211,39924	399;1;999	-Y-	net:u_bound.u_cland_rec_tx_s0_i/u_ring.dch\[2\].u_dsel/_105_
+2	ARTEFACT	Metal Spacing	M2	155615,39906,155623,39924	1966;0;998	-Y-	net:u_bound.u_cland_rec_tx_s0_i/net40654
+2	ARTEFACT	Metal Spacing	M2	156767,518706,156775,518724	825;1;999	-Y-	net:u_bound.cland_rec_tx_s0_i\[158\]
+2	ARTEFACT	Metal Spacing	M2	157991,19926,157999,19944	381;1;598	-Y-	net:u_bound.u_cland_rec_tx_s0_i/net41426
+2	ARTEFACT	Metal Spacing	M2	162527,31896,162535,31914	927;1;52	-Y-	net:clknet_leaf_12_fclk_in_rec_tx_s0_i[0]
+2	ARTEFACT	Metal Spacing	M2	162743,31896,162751,31914	1143;1;146	-Y-	net:u_bound.u_cland_rec_tx_s0_i/net41394
+2	ARTEFACT	Metal Spacing	M2	163931,19926,163939,19944	1641;1;969	-Y-	net:u_bound.u_cland_rec_tx_s0_i/net42740
+2	ARTEFACT	Metal Spacing	M2	166091,39906,166099,39924	501;1;478	-Y-	net:u_bound.u_cland_rec_tx_s0_i/u_ring.dch\[3\].u_dsel/_107_
+2	ARTEFACT	Metal Spacing	M2	167279,19926,167287,19944	1689;1;692	-Y-	net:clknet_leaf_72_fclk_in_rec_tx_s0_i[0]
+2	ARTEFACT	Metal Spacing	M2	169295,15966,169303,15984	267;1;999	-Y-	net:u_bound.u_cland_rec_tx_s0_i/net29938
+2	ARTEFACT	Metal Spacing	M2	170303,355086,170311,355104	723;1;256	-Y-	net:u_bound.u_cland_rec_tx_s0_i/u_ring.dch\[3\].u_dsel/net45247
+2	ARTEFACT	Metal Spacing	M2	174587,19926,174595,19944	1017;1;20	-Y-	net:u_bound.u_cland_rec_tx_s0_i/net42500
+2	ARTEFACT	Metal Spacing	M2	176387,758106,176395,758124	1155;1;999	-Y-	net:_20979_
+2	ARTEFACT	Metal Spacing	M2	178187,758106,178195,758124	627;1;352	-Y-	net:_20980_
+2	ARTEFACT	Metal Spacing	M2	180563,19926,180571,19944	969;1;969	-Y-	net:u_bound.u_cland_rec_tx_s0_i/net40307
+2	ARTEFACT	Metal Spacing	M2	181319,750096,181327,750114	213;1;969	-Y-	net:_07264_
+2	ARTEFACT	Metal Spacing	M2	181535,19926,181543,19944	0;1;969	-Y-	net:clknet_leaf_37_clk_t8
+2	ARTEFACT	Metal Spacing	M2	182903,31896,182911,31914	1353;1;356	-Y-	net:u_bound.u_cland_rec_tx_s0_i/net29006
+2	ARTEFACT	Metal Spacing	M2	183911,31896,183919,31914	1611;1;969	-Y-	net:clknet_leaf_40_clk_t8
+2	ARTEFACT	Metal Spacing	M2	184055,750096,184063,750114	1467;1;969	-Y-	net:_22928_
+2	ARTEFACT	Metal Spacing	M2	186431,31896,186439,31914	891;1;88	-Y-	net:u_bound.u_cland_rec_tx_s0_i/net39187
+2	ARTEFACT	Metal Spacing	M2	187691,19926,187699,19944	1821;1;969	-Y-	net:u_bound.u_cland_rec_tx_s0_i/net39926
+2	ARTEFACT	Metal Spacing	M2	189851,734166,189859,734184	321;1;658	-Y-	net:clknet_leaf_11_clk_t30
+2	ARTEFACT	Metal Spacing	M2	191219,31896,191227,31914	1689;1;692	-Y-	net:u_bound.u_cland_rec_tx_s0_i/u_ring.dch\[5\].u_dsel/g_srep.sr\[2\].u_sel/net38688
+2	ARTEFACT	Metal Spacing	M2	194819,19926,194827,19944	1299;1;302	-Y-	net:u_bound.u_cland_rec_tx_s0_i/net42747
+2	ARTEFACT	Metal Spacing	M2	197195,31896,197203,31914	297;1;969	-Y-	net:u_bound.u_cland_rec_tx_s0_i/net42271
+2	ARTEFACT	Metal Spacing	M2	199571,31896,199579,31914	1911;1;969	-Y-	net:u_bound.u_cland_rec_tx_s0_i/net39846
+2	ARTEFACT	Metal Spacing	M2	200543,31896,200551,31914	939;1;969	-Y-	net:clknet_leaf_41_fclk_in_rec_tx_s0_i[0]
+2	ARTEFACT	Metal Spacing	M2	200723,19926,200731,19944	759;1;969	-Y-	net:u_bound.u_cland_rec_tx_s0_i/net41262
+2	ARTEFACT	Metal Spacing	M2	206699,19926,206707,19944	1209;1;212	-Y-	net:u_bound.u_cland_rec_tx_s0_i/net42641
+2	ARTEFACT	Metal Spacing	M2	209543,39906,209551,39924	63;1;916	-Y-	net:u_bound.u_cland_rec_tx_s0_i/u_ring.dch\[6\].sd_c\[50\]
+2	ARTEFACT	Metal Spacing	M2	210587,39906,210595,39924	1107;1;110	-Y-	net:u_bound.u_cland_rec_tx_s0_i/u_ring.dch\[6\].sd_c\[119\]
+2	ARTEFACT	Metal Spacing	M2	211451,19926,211459,19944	1966;1;969	-Y-	net:u_bound.u_cland_rec_tx_s0_i/net42044
+2	ARTEFACT	Metal Spacing	M2	211451,31896,211459,31914	1966;1;969	-Y-	net:u_bound.u_cland_rec_tx_s0_i/net41749
+2	ARTEFACT	Metal Spacing	M2	212639,19926,212647,19944	813;1;969	-Y-	net:u_bound.u_cland_rec_tx_s0_i/net42713
+2	ARTEFACT	Metal Spacing	M2	212639,31896,212647,31914	813;1;969	-Y-	net:u_bound.u_cland_rec_tx_s0_i/net41554
+2	ARTEFACT	Metal Spacing	M2	214151,426906,214159,426924	681;1;298	-Y-	net:clknet_leaf_1_clk_t18_regs
+2	ARTEFACT	Metal Spacing	M2	214295,426906,214303,426924	825;1;154	-Y-	net:net35494
+2	ARTEFACT	Metal Spacing	M2	214835,31896,214843,31914	1365;1;368	-Y-	net:clknet_leaf_44_fclk_in_rec_tx_s0_i[0]
+2	ARTEFACT	Metal Spacing	M2	214979,31896,214987,31914	1509;1;512	-Y-	net:u_bound.u_cland_rec_tx_s0_i/net42179
+2	ARTEFACT	Metal Spacing	M2	216923,31896,216931,31914	519;1;969	-Y-	net:u_bound.u_cland_rec_tx_s0_i/u_ring.dch\[7\].u_dsel/g_srep.sr\[2\].u_sel/_03_
+2	ARTEFACT	Metal Spacing	M2	218975,426906,218983,426924	1515;1;518	-Y-	net:u_bound.u_core.codec_data\[309\]
+2	ARTEFACT	Metal Spacing	M2	219407,426906,219415,426924	1947;1;950	-Y-	net:clknet_leaf_1_clk_t18_regs
+2	ARTEFACT	Metal Spacing	M2	219551,31896,219559,31914	1881;1;969	-Y-	net:clknet_leaf_45_fclk_in_rec_tx_s0_i[0]
+2	ARTEFACT	Metal Spacing	M2	221927,31896,221935,31914	477;1;502	-Y-	net:clknet_leaf_45_fclk_in_rec_tx_s0_i[0]
+2	ARTEFACT	Metal Spacing	M2	222107,518706,222115,518724	657;1;322	-Y-	net:u_bound.u_core.g_codec.u_codec.g_bank\[0\].u_store.din\[67\]
+2	ARTEFACT	Metal Spacing	M2	222143,19926,222151,19944	693;1;286	-Y-	net:u_bound.u_cland_rec_tx_s0_i/net42545
+2	ARTEFACT	Metal Spacing	M2	222503,426906,222511,426924	1053;1;56	-Y-	net:u_bound.u_core.codec_data\[274\]
+2	ARTEFACT	Metal Spacing	M2	223331,19926,223339,19944	1881;1;884	-Y-	net:u_bound.u_cland_rec_tx_s0_i/net40752
+2	ARTEFACT	Metal Spacing	M2	224015,758106,224023,758124	1407;1;999	-Y-	net:_19472_
+2	ARTEFACT	Metal Spacing	M2	224519,19926,224527,19944	903;1;969	-Y-	net:u_bound.u_cland_rec_tx_s0_i/net40341
+2	ARTEFACT	Metal Spacing	M2	226895,31896,226903,31914	1455;1;458	-Y-	net:u_bound.u_cland_rec_tx_s0_i/net40322
+2	ARTEFACT	Metal Spacing	M2	227831,570546,227839,570564	1581;1;969	-Y-	net:_01134_
+2	ARTEFACT	Metal Spacing	M2	229271,39906,229279,39924	141;1;999	-Y-	net:u_bound.u_cland_rec_tx_s0_i/net40339
+2	ARTEFACT	Metal Spacing	M2	234167,542646,234175,542664	747;1;232	-Y-	net:otstb_cnet_61
+2	ARTEFACT	Metal Spacing	M2	236183,606456,236191,606474	1209;1;969	-Y-	net:_01413_
+2	ARTEFACT	Metal Spacing	M2	236903,630396,236911,630414	489;1;969	-Y-	net:_09301_
+2	ARTEFACT	Metal Spacing	M2	238991,662346,238999,662364	1581;1;584	-Y-	net:_10771_
+2	ARTEFACT	Metal Spacing	M2	241583,614466,241591,614484	183;1;796	-Y-	net:u_bound.u_core.g_codec.u_codec.g_bank\[2\].u_store.dq\[60\]
+2	ARTEFACT	Metal Spacing	M2	244463,542646,244471,542664	909;1;999	-Y-	net:net47186
+2	ARTEFACT	Metal Spacing	M2	244607,450846,244615,450864	765;1;969	-Y-	net:_08711_
+2	ARTEFACT	Metal Spacing	M2	245615,450846,245623,450864	225;1;754	-Y-	net:_08793_
+2	ARTEFACT	Metal Spacing	M2	246047,482796,246055,482814	657;1;322	-Y-	net:u_bound.u_core.codec_data\[449\]
+2	ARTEFACT	Metal Spacing	M2	246191,123696,246199,123714	801;1;178	-Y-	net:u_bound.u_cland_rec_tx_s0_i/u_ring.dch\[7\].u_dsel/net45659
+2	ARTEFACT	Metal Spacing	M2	247811,375066,247819,375084	1551;1;999	-Y-	net:net4773
+2	ARTEFACT	Metal Spacing	M2	248603,399006,248611,399024	759;1;999	-Y-	net:u_bound.u_core.u_tx.r_reset_q\[1\]
+2	ARTEFACT	Metal Spacing	M2	252167,446886,252175,446904	1185;1;999	-Y-	net:net33407
+2	ARTEFACT	Metal Spacing	M2	257567,578556,257575,578574	207;1;772	-Y-	net:_04693_
+2	ARTEFACT	Metal Spacing	M2	258863,594486,258871,594504	1503;1;506	-Y-	net:u_bound.u_core.g_codec.u_codec.g_bank\[3\].u_store.dq\[50\]
+2	ARTEFACT	Metal Spacing	M2	260375,390996,260383,391014	957;1;969	-Y-	net:net38470
+2	ARTEFACT	Metal Spacing	M2	260771,534636,260779,534654	561;1;969	-Y-	net:net29467
+2	ARTEFACT	Metal Spacing	M2	262463,399006,262471,399024	1113;1;116	-Y-	net:_00058_
+2	ARTEFACT	Metal Spacing	M2	263795,570546,263803,570564	1527;1;969	-Y-	net:net36231
+2	ARTEFACT	Metal Spacing	M2	266099,590526,266107,590544	759;1;220	-Y-	net:net27424
+2	ARTEFACT	Metal Spacing	M2	266171,554616,266179,554634	831;1;148	-Y-	net:u_bound.u_core.g_codec.u_codec.g_bank\[1\].u_store.din\[84\]
+2	ARTEFACT	Metal Spacing	M2	269195,390996,269203,391014	117;1;969	-Y-	net:net36727
+2	ARTEFACT	Metal Spacing	M2	303863,379026,303871,379044	1359;1;969	-Y-	net:net34381
+2	ARTEFACT	Metal Spacing	M2	310667,219456,310675,219474	1437;1;440	-Y-	net:u_bound.u_cland_rec_tx_s0_i/u_ring.dch\[6\].u_dsel/net29652
+2	ARTEFACT	Metal Spacing	M2	339143,375066,339151,375084	1966;0;986	-Y-	net:clknet_leaf_14_clk_t12
+2	ARTEFACT	Metal Spacing	M2	349655,399006,349663,399024	525;1;454	-Y-	net:net25264
+2	ARTEFACT	Metal Spacing	M2	351419,410976,351427,410994	1683;1;999	-Y-	net:_05291_
+2	ARTEFACT	Metal Spacing	M2	377015,379026,377023,379044	27;1;969	-Y-	net:u_bound.u_cland_rec_tx_s0_i/u_ring.dch\[4\].u_dsel/net44466
+2	ARTEFACT	Metal Spacing	M2	432995,426906,433003,426924	75;1;904	-Y-	net:otstb_cnet_7
+2	ARTEFACT	Metal Spacing	M2	434939,698256,434947,698274	1953;1;999	-Y-	net:net2382
+2	ARTEFACT	Metal Spacing	M2	435875,426906,435883,426924	1017;1;969	-Y-	net:_00666_
+2	ARTEFACT	Metal Spacing	M2	436739,426906,436747,426924	153;1;969	-Y-	net:net34166
+2	ARTEFACT	Metal Spacing	M3	55836,501557,55854,501559	807;1;178	-Y-	net:net43770
+2	ARTEFACT	Metal Spacing	M3	99756,611375,99774,611383	1077;1;999	-Y-	net:_15610_
+2	ARTEFACT	Metal Spacing	M3	123696,38165,123714,38167	255;1;730	-Y-	net:u_bound.u_cland_rec_tx_s0_i/net29019
+2	ARTEFACT	Metal Spacing	M3	127656,612953,127674,612967	483;1;490	-Y-	net:net48152
+2	ARTEFACT	Metal Spacing	M3	127656,705407,127674,705415	1167;1;170	-Y-	net:net44602
+2	ARTEFACT	Metal Spacing	M3	151596,28517,151614,28525	1395;1;969	-Y-	net:u_bound.u_cland_rec_tx_s0_i/_01559_
+2	ARTEFACT	Metal Spacing	M3	151596,427433,151614,427441	1479;1;969	-Y-	net:u_bound.u_cland_rec_tx_s0_i/u_ring.dch\[1\].u_dsel/net48421
+2	ARTEFACT	Metal Spacing	M3	151596,779999,151614,780007	33;1;969	-Y-	net:io_collective__serdes_tx[88]
+2	ARTEFACT	Metal Spacing	M3	243396,433679,243414,433687	759;1;220	-Y-	net:net46945
+2	ARTEFACT	Metal Spacing	M3	243396,461177,243414,461191	327;1;646	-Y-	net:net30934
+2	ARTEFACT	Metal Spacing	M3	247356,513743,247374,513751	1023;1;26	-Y-	net:clknet_leaf_17_clk_t21
+2	ARTEFACT	Metal Spacing	M3	247356,665141,247374,665149	801;1;178	-Y-	net:_10681_
+2	ARTEFACT	Metal Spacing	M3	247356,678329,247374,678343	1947;1;969	-Y-	net:u_bound.u_core.g_codec.u_codec.g_bank\[3\].u_store.mr\[107\]
+2	ARTEFACT	Metal Spacing	M3	267336,390785,267354,390793	1755;1;758	-Y-	net:clknet_leaf_25_clk_t14
+2	ARTEFACT	Metal Spacing	M3	434916,638879,434934,638887	1503;1;999	-Y-	net:net3071
+2	ARTEFACT	Metal Spacing	M3	434916,653225,434934,653233	855;1;124	-Y-	net:net3671
+2	ARTEFACT	Metal Spacing	M3	434916,662639,434934,662647	1683;1;999	-Y-	net:net2429
+2	ARTEFACT	Metal Spacing	M3	434916,666521,434934,666535	1785;1;999	-Y-	net:net2468
+2	ARTEFACT	Metal Spacing	M3	434916,668681,434934,668695	351;1;622	-Y-	net:net2492
+2	ARTEFACT	Metal Spacing	M3	434916,682079,434934,682087	1779;1;782	-Y-	net:net2631
+2	ARTEFACT	Metal Spacing	M3	438876,476879,438894,476887	69;1;910	-Y-	net:net6040
+2	ARTEFACT	Metal Spacing	M4	12665,546636,12673,546660	1287;1;999	-Y-	net:net45547
+2	ARTEFACT	Metal Spacing	M4	48809,610476,48817,610500	1053;1;999	-Y-	net:_15012_
+2	ARTEFACT	Metal Spacing	M4	55823,450876,55825,450900	1953;1;956	-Y-	net:u_bound.u_core.rx_data\[510\]
+2	ARTEFACT	Metal Spacing	M4	156233,35916,156241,35940	1359;1;999	-Y-	net:u_bound.u_cland_rec_tx_s0_i/_02087_
+2	ARTEFACT	Metal Spacing	M4	210623,27900,210625,27924	1143;1;146	-Y-	net:u_bound.rn_rst_rl_20
+2	ARTEFACT	Metal Spacing	M4	234815,578556,234817,578580	1395;1;398	-Y-	net:clknet_2_1__leaf_clk_t23
+2	ARTEFACT	Metal Spacing	M4	253919,642396,253933,642420	549;1;424	-Y-	net:net47094
+2	ARTEFACT	Metal Spacing	M5	127692,612859,127716,612865	389;7;592	-Y-	net:u_bound.u_core.g_codec.u_codec.u_ctl.rf\[478\]
+2	ARTEFACT	Metal Spacing	M5	127692,616827,127716,616849	367;7;598	-Y-	net:net32506
+2	ARTEFACT	Metal Spacing	M5	191484,573695,191508,573701	1125;7;128	-Y-	net:net141
+2	ARTEFACT	Metal Spacing	M5	191484,599231,191508,599237	1253;7;957	-Y-	net:net407
+2	ARTEFACT	Metal Spacing	M5	255324,472507,255348,472513	297;7;957	-Y-	net:_04928_
+2	ARTEFACT	Metal Spacing	M5	255324,494203,255348,494209	1433;7;436	-Y-	net:_04904_
+2	ARTEFACT	Metal Spacing	M5	255372,455231,255396,455237	1613;7;1005	-Y-	net:_04955_
+2	ARTEFACT	Metal Spacing	M6	131451,35920,131473,35952	1771;5;774	-Y-	net:clknet_5_3_0_clk_t8
+2	ARTEFACT	Metal Spacing	M6	251327,486736,251333,486768	1946;7;949	-Y-	net:u_bound.u_core.u_tx.memory_data\[369\]
+2	ARTEFACT	Metal Spacing	M7	255312,486387,255344,486405	1597;11;600	-Y-	net:_04945_
+2	ARTEFACT	Metal Spacing	M7	255312,503667,255344,503685	1045;11;945	-Y-	net:_04895_
+2	ARTEFACT	Min Step	M8	243391,2820,243424,2820	820;0;167	-Y-	net:cland_fstart_out_flt_o[0]
+2	ARTEFACT	Min Step	M8	243391,2860,243424,2860	860;0;127	-Y-	net:cland_fstart_out_flt_o[0]
+2	ARTEFACT	Min Width	M3	44244,614453,44262,614462	1618;0;986	-Y-	net:_14261_
+2	ARTEFACT	Min Width	M3	175500,39893,175518,39902	1930;0;933	-Y-	net:u_bound.u_cland_rec_tx_s0_i/u_ring.dch\[4\].u_dsel/net31399
+2	ARTEFACT	Min Width	M3	198792,750118,198810,750127	1282;0;285	-Y-	net:clknet_leaf_35_clk_t31
+2	ARTEFACT	Min Width	M3	200232,758093,200250,758102	1240;0;986	-Y-	net:net46816
+2	ARTEFACT	Min Width	M3	210492,426928,210510,426937	1012;0;15	-Y-	net:net47061
+2	ARTEFACT	Min Width	M3	217260,778037,217278,778046	172;0;980	-Y-	net:u_bound.u_core.g_codec.u_codec.u_ctl.tx_crc\[26\]
+2	ARTEFACT	Min Width	M3	232452,31918,232470,31927	940;0;991	-Y-	net:u_bound.u_cland_rec_tx_s0_i/u_ring.dch\[8\].u_dsel/g_srep.dr\[4\]\[0\]
+2	ARTEFACT	Min Width	M3	245016,666328,245034,666343	346;0;991	-Y-	net:u_bound.u_core.g_codec.u_codec.g_bank\[3\].u_store.dout\[1\]
+2	ARTEFACT	Min Width	M3	359316,383027,359334,383036	1756;0;980	-Y-	net:u_bound.u_core.u_rxcal.u_r.genblk1.g_sr.sr\[140\]
+2	ARTEFACT	Min Width	M4	247384,781980,247393,782004	1930;0;933	-Y-	net:io_collective__serdes_tx[554]
+2	ARTEFACT	Min Width	M5	114780,614446,114804,614469	1060;0;63	-Y-	net:net26325
+2	ARTEFACT	Min Width	M8	243391,2820,243424,2860	820;0;127	-Y-	net:cland_fstart_out_flt_o[0]
+3	ARTEFACT	Corner Spacing	M2	26195,513702,26203,513720	255;985;0	--Y	net:_07562_ net:_07571_
+3	ARTEFACT	Corner Spacing	M2	38507,621432,38515,621450	597;985;0	--Y	net:net34210 net:u_bound.u_core.g_codec.u_codec.u_ctl.rf\[129\]
+3	ARTEFACT	Corner Spacing	M2	59279,405972,59287,405990	982;558;0	--Y	net:u_bound.u_bout_rec_rx_s0/net48001 net:u_bound.u_core.u_rx.memory_data\[292\]
+3	ARTEFACT	Corner Spacing	M2	133079,765072,133087,765090	573;985;0	--Y	net:_19936_ net:_20115_
+3	ARTEFACT	Corner Spacing	M2	145787,765072,145795,765090	147;985;0	--Y	net:_07024_ net:_23466_
+3	ARTEFACT	Corner Spacing	M2	146543,765072,146551,765090	903;985;0	--Y	net:_19499_ net:_20121_
+3	ARTEFACT	Corner Spacing	M2	150467,765072,150475,765090	837;985;0	--Y	net:_23466_ net:_23479_
+3	ARTEFACT	Corner Spacing	M2	171311,765072,171319,765090	982;246;0	--Y	net:_07064_ net:net32851
+3	ARTEFACT	Corner Spacing	M2	205295,46872,205303,46890	177;985;0	--Y	net:u_bound.u_cland_rec_tx_s0_i/u_ring.dch\[6\].sd_c\[214\] net:u_bound.u_cland_rec_tx_s0_i/u_ring.dch\[6\].u_dsel/_086_
+3	ARTEFACT	Corner Spacing	M2	221603,765072,221611,765090	153;985;0	--Y	net:_07364_ net:_21912_
+3	ARTEFACT	Corner Spacing	M2	227687,765072,227695,765090	982;252;0	--Y	net:_07378_ net:_22032_
+3	ARTEFACT	Corner Spacing	M2	231287,46872,231295,46890	982;120;0	--Y	net:u_bound.u_cland_rec_tx_s0_i/u_ring.dch\[8\].sd_c\[222\] net:u_bound.u_cland_rec_tx_s0_i/u_ring.dch\[8\].u_dsel/_094_
+3	ARTEFACT	Corner Spacing	M2	237767,621432,237775,621450	357;985;0	--Y	net:net27172 net:net32248
+3	ARTEFACT	Corner Spacing	M2	246695,765072,246703,765090	982;672;0	--Y	net:_07472_ net:u_bound.u_core.g_codec.u_codec.p_tx_flit\[548\]
+3	ARTEFACT	Corner Spacing	M2	271319,549612,271327,549630	982;0;0	--Y	net:net26617 net:u_bound.u_core.g_codec.u_codec.g_bank\[1\].u_store.mr\[83\]
+3	ARTEFACT	Corner Spacing	M3	34902,514013,34920,514021	982;684;0	--Y	net:_15271_ net:_17675_
+3	ARTEFACT	Corner Spacing	M3	34902,631625,34920,631633	777;985;0	--Y	net:_07724_ net:_13888_
+3	ARTEFACT	Corner Spacing	M3	54846,519497,54864,519511	976;792;0	--Y	net:net47453 net:u_bound.u_core.codec_data\[216\]
+3	ARTEFACT	Corner Spacing	M3	78786,611753,78804,611761	699;991;0	--Y	net:_15405_ net:_16064_
+3	ARTEFACT	Corner Spacing	M3	82782,522239,82800,522247	982;438;0	--Y	net:net32363 net:net32528
+3	ARTEFACT	Corner Spacing	M3	130662,35429,130680,35437	982;468;0	--Y	net:u_bound.u_cland_rec_tx_s0_i/net29942 net:u_bound.u_cland_rec_tx_s0_i/net42078
+3	ARTEFACT	Corner Spacing	M3	130662,37391,130680,37399	501;985;0	--Y	net:u_bound.u_cland_rec_tx_s0_i/net29924 net:u_bound.u_cland_rec_tx_s0_i/u_ring.dch\[0\].sd_c\[53\]
+3	ARTEFACT	Corner Spacing	M3	130662,610601,130680,610609	982;126;0	--Y	net:net32516 net:net32558
+3	ARTEFACT	Corner Spacing	M3	130662,755393,130680,755401	699;985;0	--Y	net:_06967_ net:net46306
+3	ARTEFACT	Corner Spacing	M3	130662,760253,130680,760261	153;985;0	--Y	net:_06957_ net:_23292_
+3	ARTEFACT	Corner Spacing	M3	154602,37733,154620,37741	159;985;0	--Y	net:u_bound.u_cland_rec_tx_s0_i/_03458_ net:u_bound.u_cland_rec_tx_s0_i/net29021
+3	ARTEFACT	Corner Spacing	M3	178542,609593,178560,609601	982;864;0	--Y	net:net46423 net:net48105
+3	ARTEFACT	Corner Spacing	M3	202482,426533,202500,426541	982;384;0	--Y	net:_08651_ net:net46443
+3	ARTEFACT	Corner Spacing	M3	202482,760991,202500,760999	891;985;0	--Y	net:_18766_ net:_20261_
+3	ARTEFACT	Corner Spacing	M3	226422,617117,226440,617125	657;985;0	--Y	net:_13294_ net:net30788
+3	ARTEFACT	Corner Spacing	M3	246366,667529,246384,667543	777;991;0	--Y	net:net30411 net:net48260
+3	ARTEFACT	Corner Spacing	M3	250362,519683,250380,519691	982;978;0	--Y	net:u_bound.u_core.g_codec.u_codec.g_bank\[0\].u_store.dq\[38\] net:u_bound.u_core.u_tx.memory_data\[301\]
+3	ARTEFACT	Corner Spacing	M3	250362,670775,250380,670783	982;450;0	--Y	net:clknet_leaf_9_clk_t27 net:net32151
+3	ARTEFACT	Corner Spacing	M3	298242,208877,298260,208885	585;985;0	--Y	net:u_bound.u_cland_rec_tx_s0_i/u_ring.dch\[5\].u_dsel/net27838 net:u_bound.u_cland_rec_tx_s0_i/u_ring.dch\[7\].u_dsel/net27618
+3	ARTEFACT	Corner Spacing	M4	12527,569556,12553,569580	976;552;0	--Y	net:net47572 net:u_bound.u_core.g_codec.u_codec.u_ctl.rf\[255\]
+3	ARTEFACT	Corner Spacing	M4	53489,693252,53521,693276	339;979;0	--Y	net:net2057 net:net26740
+3	ARTEFACT	Corner Spacing	M4	243749,469812,243781,469836	982;354;0	--Y	net:net4227 net:u_bound.rst_rl_91
+3	ARTEFACT	Corner Spacing	M4	252569,441876,252601,441900	759;985;0	--Y	net:_05108_ net:_05111_
+3	ARTEFACT	Corner Spacing	M4	258335,533652,258353,533676	975;979;0	--Y	net:u_bound.u_core.u_tx.memory_data\[487\] net:u_bound.u_core.u_tx.memory_data\[490\]
+3	ARTEFACT	Corner Spacing	M5	58836,613563,58860,613585	976;870;0	--Y	net:net32511 net:net46853
+3	ARTEFACT	Corner Spacing	M5	246372,484091,246396,484129	651;979;0	--Y	net:net27020 net:u_bound.u_core.u_tx.memory_data\[408\]
+3	ARTEFACT	Lef58EolKeepOut	M2	52007,657360,52015,657360	1000;132;3	--Y	net:_07820_
+3	ARTEFACT	Lef58EolKeepOut	M2	52007,657360,52015,657378	1000;132;3	--Y	net:_07820_
+3	ARTEFACT	Lef58EolKeepOut	M2	52007,657378,52015,657378	1018;132;21	--Y	net:_07820_
+3	ARTEFACT	Lef58EolKeepOut	M2	59927,405990,59935,405990	1000;72;3	--Y	net:clknet_leaf_8_clk_t15_regs
+3	ARTEFACT	Lef58EolKeepOut	M2	59927,405990,59935,406008	1000;72;3	--Y	net:clknet_leaf_8_clk_t15_regs
+3	ARTEFACT	Lef58EolKeepOut	M2	59927,406008,59935,406008	1018;72;21	--Y	net:clknet_leaf_8_clk_t15_regs
+3	ARTEFACT	Lef58EolKeepOut	M2	62303,405990,62311,405990	453;985;3	--Y	net:clknet_leaf_7_clk_t15_regs
+3	ARTEFACT	Lef58EolKeepOut	M2	62303,405990,62311,406008	453;967;3	--Y	net:clknet_leaf_7_clk_t15_regs
+3	ARTEFACT	Lef58EolKeepOut	M2	62303,406008,62311,406008	453;967;21	--Y	net:clknet_leaf_7_clk_t15_regs
+3	ARTEFACT	Lef58EolKeepOut	M2	130739,46854,130747,46854	964;918;23	--Y	net:net7660
+3	ARTEFACT	Lef58EolKeepOut	M2	130739,46854,130747,46872	964;918;5	--Y	net:net7660
+3	ARTEFACT	Lef58EolKeepOut	M2	130739,46872,130747,46872	982;918;5	--Y	net:net7660
+3	ARTEFACT	Lef58EolKeepOut	M2	182579,765090,182587,765090	1000;948;3	--Y	net:_07114_
+3	ARTEFACT	Lef58EolKeepOut	M2	182579,765090,182587,765108	1000;948;3	--Y	net:_07114_
+3	ARTEFACT	Lef58EolKeepOut	M2	182579,765108,182587,765108	1018;948;21	--Y	net:_07114_
+3	ARTEFACT	Lef58EolKeepOut	M2	238307,765054,238315,765054	897;1021;23	--Y	net:clknet_leaf_5_clk_t32
+3	ARTEFACT	Lef58EolKeepOut	M2	238307,765054,238315,765072	897;1003;5	--Y	net:clknet_leaf_5_clk_t32
+3	ARTEFACT	Lef58EolKeepOut	M2	238307,765072,238315,765072	897;1003;5	--Y	net:clknet_leaf_5_clk_t32
+3	ARTEFACT	Lef58EolKeepOut	M2	251519,621414,251527,621414	964;144;23	--Y	net:clknet_leaf_12_clk_t24_regs
+3	ARTEFACT	Lef58EolKeepOut	M2	251519,621414,251527,621432	964;144;5	--Y	net:clknet_leaf_12_clk_t24_regs
+3	ARTEFACT	Lef58EolKeepOut	M2	251519,621432,251527,621432	982;144;5	--Y	net:clknet_leaf_12_clk_t24_regs
+3	ARTEFACT	Lef58EolKeepOut	M2	253895,441900,253903,441900	525;985;3	--Y	net:clknet_leaf_19_clk_t18_regs
+3	ARTEFACT	Lef58EolKeepOut	M2	253895,441900,253903,441918	525;967;3	--Y	net:clknet_leaf_19_clk_t18_regs
+3	ARTEFACT	Lef58EolKeepOut	M2	253895,441918,253903,441918	525;967;21	--Y	net:clknet_leaf_19_clk_t18_regs
+3	ARTEFACT	Lef58EolKeepOut	M2	271355,549594,271363,549594	964;30;23	--Y	net:net26617
+3	ARTEFACT	Lef58EolKeepOut	M2	271355,549594,271363,549612	964;30;5	--Y	net:net26617
+3	ARTEFACT	Lef58EolKeepOut	M2	271355,549612,271363,549612	982;30;5	--Y	net:net26617
+3	ARTEFACT	Lef58EolKeepOut	M2	350447,370080,350455,370080	1000;660;3	--Y	net:clknet_leaf_12_clk_t12
+3	ARTEFACT	Lef58EolKeepOut	M2	350447,370080,350455,370098	1000;660;3	--Y	net:clknet_leaf_12_clk_t12
+3	ARTEFACT	Lef58EolKeepOut	M2	350447,370098,350455,370098	1018;660;21	--Y	net:clknet_leaf_12_clk_t12
+3	ARTEFACT	Lef58EolKeepOut	M3	10944,559571,10944,559591	964;966;23	--Y	net:net26857
+3	ARTEFACT	Lef58EolKeepOut	M3	10944,559571,10962,559591	964;966;5	--Y	net:net26857
+3	ARTEFACT	Lef58EolKeepOut	M3	10944,595679,10944,595687	813;1021;23	--Y	net:net26628
+3	ARTEFACT	Lef58EolKeepOut	M3	10944,595679,10962,595687	813;1003;5	--Y	net:net26628
+3	ARTEFACT	Lef58EolKeepOut	M3	10962,559571,10962,559591	982;966;5	--Y	net:net26857
+3	ARTEFACT	Lef58EolKeepOut	M3	10962,595679,10962,595687	813;1003;5	--Y	net:net26628
+3	ARTEFACT	Lef58EolKeepOut	M3	12582,569575,12600,569575	995;607;2	--Y	net:net32824 net:u_bound.u_core.g_codec.u_codec.u_ctl.rf\[255\]
+3	ARTEFACT	Lef58EolKeepOut	M3	34884,632201,34884,632209	201;1021;23	--Y	net:_07728_
+3	ARTEFACT	Lef58EolKeepOut	M3	34884,632201,34902,632209	201;1003;5	--Y	net:_07728_
+3	ARTEFACT	Lef58EolKeepOut	M3	34902,632201,34902,632209	201;1003;5	--Y	net:_07728_
+3	ARTEFACT	Lef58EolKeepOut	M3	34920,440969,34920,440983	69;985;3	--Y	net:u_bound.u_core.u_rx.rd_stage\[125\]
+3	ARTEFACT	Lef58EolKeepOut	M3	34920,440969,34938,440983	69;967;3	--Y	net:u_bound.u_core.u_rx.rd_stage\[125\]
+3	ARTEFACT	Lef58EolKeepOut	M3	34938,440969,34938,440983	69;967;21	--Y	net:u_bound.u_core.u_rx.rd_stage\[125\]
+3	ARTEFACT	Lef58EolKeepOut	M3	58824,371615,58824,371623	964;540;23	--Y	net:u_bound.u_core.u_rx.published\[54\]
+3	ARTEFACT	Lef58EolKeepOut	M3	58824,371615,58842,371623	964;540;5	--Y	net:u_bound.u_core.u_rx.published\[54\]
+3	ARTEFACT	Lef58EolKeepOut	M3	58842,371615,58842,371623	982;540;5	--Y	net:u_bound.u_core.u_rx.published\[54\]
+3	ARTEFACT	Lef58EolKeepOut	M3	58860,5161,58878,5191	789;967;3	--Y	net:u_bound.u_bout_rec_rx_s0/_0218_
+3	ARTEFACT	Lef58EolKeepOut	M3	58860,5189,58860,5191	789;985;3	--Y	net:u_bound.u_bout_rec_rx_s0/_0218_
+3	ARTEFACT	Lef58EolKeepOut	M3	58860,5189,58878,5191	789;967;3	--Y	net:u_bound.u_bout_rec_rx_s0/_0218_
+3	ARTEFACT	Lef58EolKeepOut	M3	58860,404009,58860,404023	957;985;3	--Y	net:u_bound.u_bout_rec_rx_s0/net47996
+3	ARTEFACT	Lef58EolKeepOut	M3	58860,404009,58878,404023	957;967;3	--Y	net:u_bound.u_bout_rec_rx_s0/net47996
+3	ARTEFACT	Lef58EolKeepOut	M3	58860,519917,58860,519943	747;985;3	--Y	net:net46381
+3	ARTEFACT	Lef58EolKeepOut	M3	58860,519917,58878,519943	747;967;3	--Y	net:net46381
+3	ARTEFACT	Lef58EolKeepOut	M3	58860,611213,58860,611221	1000;738;3	--Y	net:_07863_
+3	ARTEFACT	Lef58EolKeepOut	M3	58860,611213,58878,611221	1000;738;3	--Y	net:_07863_
+3	ARTEFACT	Lef58EolKeepOut	M3	58860,618233,58860,618247	1000;198;3	--Y	net:net46266
+3	ARTEFACT	Lef58EolKeepOut	M3	58860,618233,58878,618247	1000;198;3	--Y	net:net46266
+3	ARTEFACT	Lef58EolKeepOut	M3	58878,5189,58878,5191	789;967;21	--Y	net:u_bound.u_bout_rec_rx_s0/_0218_
+3	ARTEFACT	Lef58EolKeepOut	M3	58878,404009,58878,404023	957;967;21	--Y	net:u_bound.u_bout_rec_rx_s0/net47996
+3	ARTEFACT	Lef58EolKeepOut	M3	58878,519917,58878,519943	747;967;21	--Y	net:net46381
+3	ARTEFACT	Lef58EolKeepOut	M3	58878,611213,58878,611221	1018;738;21	--Y	net:_07863_
+3	ARTEFACT	Lef58EolKeepOut	M3	58878,618233,58878,618247	1018;198;21	--Y	net:net46266
+3	ARTEFACT	Lef58EolKeepOut	M3	130644,37337,130644,37363	537;1021;23	--Y	net:u_bound.u_cland_rec_tx_s0_i/u_ring.dch\[0\].sd_c\[53\]
+3	ARTEFACT	Lef58EolKeepOut	M3	130644,37337,130662,37363	537;1003;5	--Y	net:u_bound.u_cland_rec_tx_s0_i/u_ring.dch\[0\].sd_c\[53\]
+3	ARTEFACT	Lef58EolKeepOut	M3	130644,39047,130644,39055	964;840;23	--Y	net:u_bound.u_cland_rec_tx_s0_i/net29025
+3	ARTEFACT	Lef58EolKeepOut	M3	130644,39047,130662,39055	964;840;5	--Y	net:u_bound.u_cland_rec_tx_s0_i/net29025
+3	ARTEFACT	Lef58EolKeepOut	M3	130644,46217,130644,46237	327;1021;23	--Y	net:rec_tx_s0_i[60]
+3	ARTEFACT	Lef58EolKeepOut	M3	130644,46217,130662,46237	327;1003;5	--Y	net:rec_tx_s0_i[60]
+3	ARTEFACT	Lef58EolKeepOut	M3	130644,610637,130644,610663	964;162;23	--Y	net:net32516
+3	ARTEFACT	Lef58EolKeepOut	M3	130644,610637,130662,610663	964;162;5	--Y	net:net32516
+3	ARTEFACT	Lef58EolKeepOut	M3	130662,37337,130662,37363	537;1003;5	--Y	net:u_bound.u_cland_rec_tx_s0_i/u_ring.dch\[0\].sd_c\[53\]
+3	ARTEFACT	Lef58EolKeepOut	M3	130662,39047,130662,39055	982;840;5	--Y	net:u_bound.u_cland_rec_tx_s0_i/net29025
+3	ARTEFACT	Lef58EolKeepOut	M3	130662,46217,130662,46237	327;1003;5	--Y	net:rec_tx_s0_i[60]
+3	ARTEFACT	Lef58EolKeepOut	M3	130662,610637,130662,610663	982;162;5	--Y	net:net32516
+3	ARTEFACT	Lef58EolKeepOut	M3	130680,38741,130680,38749	831;985;3	--Y	net:u_bound.u_cland_rec_tx_s0_i/net40785
+3	ARTEFACT	Lef58EolKeepOut	M3	130680,38741,130698,38749	831;967;3	--Y	net:u_bound.u_cland_rec_tx_s0_i/net40785
+3	ARTEFACT	Lef58EolKeepOut	M3	130680,520889,130680,520897	189;985;3	--Y	net:net47574
+3	ARTEFACT	Lef58EolKeepOut	M3	130680,520889,130698,520897	189;967;3	--Y	net:net47574
+3	ARTEFACT	Lef58EolKeepOut	M3	130698,38741,130698,38749	831;967;21	--Y	net:u_bound.u_cland_rec_tx_s0_i/net40785
+3	ARTEFACT	Lef58EolKeepOut	M3	130698,520889,130698,520897	189;967;21	--Y	net:net47574
+3	ARTEFACT	Lef58EolKeepOut	M3	154620,27437,154620,27445	1000;480;3	--Y	net:u_bound.u_cland_rec_tx_s0_i/u_ring.dch\[2\].u_dsel/g_srep.sr\[5\].u_sel/_08_
+3	ARTEFACT	Lef58EolKeepOut	M3	154620,27437,154638,27445	1000;480;3	--Y	net:u_bound.u_cland_rec_tx_s0_i/u_ring.dch\[2\].u_dsel/g_srep.sr\[5\].u_sel/_08_
+3	ARTEFACT	Lef58EolKeepOut	M3	154638,27437,154638,27445	1018;480;21	--Y	net:u_bound.u_cland_rec_tx_s0_i/u_ring.dch\[2\].u_dsel/g_srep.sr\[5\].u_sel/_08_
+3	ARTEFACT	Lef58EolKeepOut	M3	178560,609977,178560,609997	1000;468;3	--Y	net:net46870
+3	ARTEFACT	Lef58EolKeepOut	M3	178560,609977,178578,609997	1000;468;3	--Y	net:net46870
+3	ARTEFACT	Lef58EolKeepOut	M3	178578,609977,178578,609997	1018;468;21	--Y	net:net46870
+3	ARTEFACT	Lef58EolKeepOut	M3	202500,761033,202500,761035	933;985;3	--Y	net:_20261_
+3	ARTEFACT	Lef58EolKeepOut	M3	202500,761033,202518,761035	933;967;3	--Y	net:_20261_
+3	ARTEFACT	Lef58EolKeepOut	M3	202500,761033,202518,761063	933;967;3	--Y	net:_20261_
+3	ARTEFACT	Lef58EolKeepOut	M3	202518,761033,202518,761035	933;967;21	--Y	net:_20261_
+3	ARTEFACT	Lef58EolKeepOut	M3	226404,39479,226404,39487	964;408;23	--Y	net:u_bound.u_cland_rec_tx_s0_i/u_ring.dch\[8\].u_dsel/g_srep.dr\[0\]\[3\]
+3	ARTEFACT	Lef58EolKeepOut	M3	226404,39479,226422,39487	964;408;5	--Y	net:u_bound.u_cland_rec_tx_s0_i/u_ring.dch\[8\].u_dsel/g_srep.dr\[0\]\[3\]
+3	ARTEFACT	Lef58EolKeepOut	M3	226422,39479,226422,39487	982;408;5	--Y	net:u_bound.u_cland_rec_tx_s0_i/u_ring.dch\[8\].u_dsel/g_srep.dr\[0\]\[3\]
+3	ARTEFACT	Lef58EolKeepOut	M3	250380,399353,250380,399361	1000;348;3	--Y	net:net6507
+3	ARTEFACT	Lef58EolKeepOut	M3	250380,399353,250398,399361	1000;348;3	--Y	net:net6507
+3	ARTEFACT	Lef58EolKeepOut	M3	250380,613301,250380,613309	831;985;3	--Y	net:net47161
+3	ARTEFACT	Lef58EolKeepOut	M3	250380,613301,250398,613309	831;967;3	--Y	net:net47161
+3	ARTEFACT	Lef58EolKeepOut	M3	250398,399353,250398,399361	1018;348;21	--Y	net:net6507
+3	ARTEFACT	Lef58EolKeepOut	M3	250398,613301,250398,613309	831;967;21	--Y	net:net47161
+3	ARTEFACT	Lef58EolKeepOut	M4	11801,533628,11833,533628	958;132;29	--Y	net:_11198_
+3	ARTEFACT	Lef58EolKeepOut	M4	11801,533628,11833,533652	958;132;5	--Y	net:_11198_
+3	ARTEFACT	Lef58EolKeepOut	M4	11801,533652,11833,533652	982;132;5	--Y	net:_11198_
+3	ARTEFACT	Lef58EolKeepOut	M4	55775,665340,55789,665340	1000;66;3	--Y	net:net46269
+3	ARTEFACT	Lef58EolKeepOut	M4	55775,665340,55789,665364	1000;66;3	--Y	net:net46269
+3	ARTEFACT	Lef58EolKeepOut	M4	55775,665364,55789,665364	1024;66;27	--Y	net:net46269
+3	ARTEFACT	Lef58EolKeepOut	M4	121277,22908,121297,22908	393;1027;29	--Y	net:u_bound.u_cland_rec_tx_s0_i/u_ring.dch\[0\].u_dsel/g_srep.dr\[1\]\[3\]
+3	ARTEFACT	Lef58EolKeepOut	M4	121277,22908,121297,22932	393;1003;5	--Y	net:u_bound.u_cland_rec_tx_s0_i/u_ring.dch\[0\].u_dsel/g_srep.dr\[1\]\[3\]
+3	ARTEFACT	Lef58EolKeepOut	M4	121277,22932,121297,22932	393;1003;5	--Y	net:u_bound.u_cland_rec_tx_s0_i/u_ring.dch\[0\].u_dsel/g_srep.dr\[1\]\[3\]
+3	ARTEFACT	Lef58EolKeepOut	M4	130669,610932,130669,610956	989;457;2	--Y	net:net46783 net:u_bound.u_core.g_codec.u_codec.u_ctl.rf\[479\]
+3	ARTEFACT	Lef58EolKeepOut	M4	160481,26940,160513,26940	1000;876;3	--Y	net:u_bound.u_cland_rec_tx_s0_i/u_ring.dch\[3\].u_dsel/y_c\[14\]
+3	ARTEFACT	Lef58EolKeepOut	M4	160481,26940,160513,26964	1000;876;3	--Y	net:u_bound.u_cland_rec_tx_s0_i/u_ring.dch\[3\].u_dsel/y_c\[14\]
+3	ARTEFACT	Lef58EolKeepOut	M4	160481,26964,160513,26964	1024;876;27	--Y	net:u_bound.u_cland_rec_tx_s0_i/u_ring.dch\[3\].u_dsel/y_c\[14\]
+3	ARTEFACT	Lef58EolKeepOut	M4	190721,757068,190753,757068	958;762;29	--Y	net:_20731_
+3	ARTEFACT	Lef58EolKeepOut	M4	190721,757068,190753,757092	958;762;5	--Y	net:_20731_
+3	ARTEFACT	Lef58EolKeepOut	M4	190721,757092,190753,757092	982;762;5	--Y	net:_20731_
+3	ARTEFACT	Lef58EolKeepOut	M4	208757,22908,208789,22908	681;1027;29	--Y	net:u_bound.u_cland_rec_tx_s0_i/u_ring.dch\[6\].u_dsel/g_srep.dr\[5\]\[1\]
+3	ARTEFACT	Lef58EolKeepOut	M4	208757,22908,208789,22932	681;1003;5	--Y	net:u_bound.u_cland_rec_tx_s0_i/u_ring.dch\[6\].u_dsel/g_srep.dr\[5\]\[1\]
+3	ARTEFACT	Lef58EolKeepOut	M4	208757,22932,208789,22932	681;1003;5	--Y	net:u_bound.u_cland_rec_tx_s0_i/u_ring.dch\[6\].u_dsel/g_srep.dr\[5\]\[1\]
+3	ARTEFACT	Lef58EolKeepOut	M4	238313,697260,238321,697260	903;985;3	--Y	net:u_bound.u_core.g_codec.u_codec.g_bank\[3\].u_store.dout\[0\]
+3	ARTEFACT	Lef58EolKeepOut	M4	238313,697260,238321,697284	903;961;3	--Y	net:u_bound.u_core.g_codec.u_codec.g_bank\[3\].u_store.dout\[0\]
+3	ARTEFACT	Lef58EolKeepOut	M4	238313,697284,238321,697284	903;961;27	--Y	net:u_bound.u_core.g_codec.u_codec.g_bank\[3\].u_store.dout\[0\]
+3	ARTEFACT	Lef58EolKeepOut	M4	240185,761100,240217,761100	1000;780;3	--Y	net:u_bound.u_core.g_codec.u_codec.g_bank\[3\].u_store.dout\[38\]
+3	ARTEFACT	Lef58EolKeepOut	M4	240185,761100,240217,761124	1000;780;3	--Y	net:u_bound.u_core.g_codec.u_codec.g_bank\[3\].u_store.dout\[38\]
+3	ARTEFACT	Lef58EolKeepOut	M4	240185,761124,240217,761124	1024;780;27	--Y	net:u_bound.u_core.g_codec.u_codec.g_bank\[3\].u_store.dout\[38\]
+3	ARTEFACT	Lef58EolKeepOut	M4	242879,469788,242917,469788	958;468;29	--Y	net:u_bound.u_core.u_rx.wd\[445\]
+3	ARTEFACT	Lef58EolKeepOut	M4	242879,469788,242917,469812	958;468;5	--Y	net:u_bound.u_core.u_rx.wd\[445\]
+3	ARTEFACT	Lef58EolKeepOut	M4	242879,469812,242917,469812	982;468;5	--Y	net:u_bound.u_core.u_rx.wd\[445\]
+3	ARTEFACT	Lef58EolKeepOut	M4	262577,533628,262609,533628	958;726;29	--Y	net:u_bound.u_core.g_codec.u_codec.g_bank\[1\].u_store.dq\[51\]
+3	ARTEFACT	Lef58EolKeepOut	M4	262577,533628,262609,533652	958;726;5	--Y	net:u_bound.u_core.g_codec.u_codec.g_bank\[1\].u_store.dq\[51\]
+3	ARTEFACT	Lef58EolKeepOut	M4	262577,533652,262609,533652	982;726;5	--Y	net:u_bound.u_core.g_codec.u_codec.g_bank\[1\].u_store.dq\[51\]
+3	ARTEFACT	Lef58EolKeepOut	M5	26892,521135,26892,521157	435;1033;35	--Y	net:u_bound.u_bin_io_collective__serdes_rx/net47736
+3	ARTEFACT	Lef58EolKeepOut	M5	26892,521135,26916,521157	435;1009;11	--Y	net:u_bound.u_bin_io_collective__serdes_rx/net47736
+3	ARTEFACT	Lef58EolKeepOut	M5	26916,521135,26916,521157	435;1009;11	--Y	net:u_bound.u_bin_io_collective__serdes_rx/net47736
+3	ARTEFACT	Lef58EolKeepOut	M5	58860,612283,58860,612289	171;985;3	--Y	net:net46437
+3	ARTEFACT	Lef58EolKeepOut	M5	58860,612283,58884,612289	171;961;3	--Y	net:net46437
+3	ARTEFACT	Lef58EolKeepOut	M5	58884,612283,58884,612289	171;961;27	--Y	net:net46437
+3	ARTEFACT	Lef58EolKeepOut	M5	150588,519743,150588,519749	941;1027;29	--Y	net:u_bound.u_core.g_codec.u_codec.g_bank\[0\].u_store.dq\[9\]
+3	ARTEFACT	Lef58EolKeepOut	M5	150588,519743,150612,519749	941;1003;5	--Y	net:u_bound.u_core.g_codec.u_codec.g_bank\[0\].u_store.dq\[9\]
+3	ARTEFACT	Lef58EolKeepOut	M5	150612,519743,150612,519749	941;1003;5	--Y	net:u_bound.u_core.g_codec.u_codec.g_bank\[0\].u_store.dq\[9\]
+3	ARTEFACT	Lef58EolKeepOut	M5	182508,518015,182508,518021	958;674;29	--Y	net:u_bound.u_bin_rec_tx_s0_i/_0107_
+3	ARTEFACT	Lef58EolKeepOut	M5	182508,518015,182532,518021	958;674;5	--Y	net:u_bound.u_bin_rec_tx_s0_i/_0107_
+3	ARTEFACT	Lef58EolKeepOut	M5	182532,518015,182532,518021	982;674;5	--Y	net:u_bound.u_bin_rec_tx_s0_i/_0107_
+3	ARTEFACT	Lef58EolKeepOut	M5	437916,433723,437916,433729	803;979;9	--Y	net:net34014
+3	ARTEFACT	Lef58EolKeepOut	M5	437916,433723,437940,433729	803;955;9	--Y	net:net34014
+3	ARTEFACT	Lef58EolKeepOut	M5	437916,436411,437916,436417	483;979;9	--Y	net:u_bound.u_core.u_tx.wd\[303\]
+3	ARTEFACT	Lef58EolKeepOut	M5	437916,436411,437940,436417	483;955;9	--Y	net:u_bound.u_core.u_tx.wd\[303\]
+3	ARTEFACT	Lef58EolKeepOut	M5	437916,437819,437916,437857	909;979;9	--Y	net:u_bound.u_core.u_tx.wd\[318\]
+3	ARTEFACT	Lef58EolKeepOut	M5	437916,437819,437940,437857	909;955;9	--Y	net:u_bound.u_core.u_tx.wd\[318\]
+3	ARTEFACT	Lef58EolKeepOut	M5	437916,439291,437916,439297	1006;386;9	--Y	net:u_bound.u_core.u_tx.wd\[333\]
+3	ARTEFACT	Lef58EolKeepOut	M5	437916,439291,437940,439297	1006;386;9	--Y	net:u_bound.u_core.u_tx.wd\[333\]
+3	ARTEFACT	Lef58EolKeepOut	M5	437916,441019,437916,441025	119;979;9	--Y	net:u_bound.u_core.u_tx.wd\[351\]
+3	ARTEFACT	Lef58EolKeepOut	M5	437916,441019,437940,441025	119;955;9	--Y	net:u_bound.u_core.u_tx.wd\[351\]
+3	ARTEFACT	Lef58EolKeepOut	M5	437916,441403,437916,441409	503;979;9	--Y	net:u_bound.u_core.u_tx.wd\[355\]
+3	ARTEFACT	Lef58EolKeepOut	M5	437916,441403,437940,441409	503;955;9	--Y	net:u_bound.u_core.u_tx.wd\[355\]
+3	ARTEFACT	Lef58EolKeepOut	M5	437916,445435,437916,445441	545;979;9	--Y	net:u_bound.u_core.u_tx.wd\[397\]
+3	ARTEFACT	Lef58EolKeepOut	M5	437916,445435,437940,445441	545;955;9	--Y	net:u_bound.u_core.u_tx.wd\[397\]
+3	ARTEFACT	Lef58EolKeepOut	M5	437940,433723,437940,433729	803;955;33	--Y	net:net34014
+3	ARTEFACT	Lef58EolKeepOut	M5	437940,436411,437940,436417	483;955;33	--Y	net:u_bound.u_core.u_tx.wd\[303\]
+3	ARTEFACT	Lef58EolKeepOut	M5	437940,437819,437940,437857	909;955;33	--Y	net:u_bound.u_core.u_tx.wd\[318\]
+3	ARTEFACT	Lef58EolKeepOut	M5	437940,439291,437940,439297	1030;386;33	--Y	net:u_bound.u_core.u_tx.wd\[333\]
+3	ARTEFACT	Lef58EolKeepOut	M5	437940,441019,437940,441025	119;955;33	--Y	net:u_bound.u_core.u_tx.wd\[351\]
+3	ARTEFACT	Lef58EolKeepOut	M5	437940,441403,437940,441409	503;955;33	--Y	net:u_bound.u_core.u_tx.wd\[355\]
+3	ARTEFACT	Lef58EolKeepOut	M5	437940,445435,437940,445441	545;955;33	--Y	net:u_bound.u_core.u_tx.wd\[397\]
+3	ARTEFACT	Lef58EolKeepOut	M5	441852,449211,441852,449233	331;1033;35	--Y	net:net43761
+3	ARTEFACT	Lef58EolKeepOut	M5	441852,449211,441876,449233	331;1009;11	--Y	net:net43761
+3	ARTEFACT	Lef58EolKeepOut	M5	441876,449211,441876,449233	331;1009;11	--Y	net:net43761
+3	ARTEFACT	Lef58SpacingEndOfLine	M2	130739,46854,130747,46872	964;918;5	--Y	net:net7660
+3	ARTEFACT	Lef58SpacingEndOfLine	M2	238307,765054,238315,765072	897;1003;5	--Y	net:clknet_leaf_5_clk_t32
+3	ARTEFACT	Lef58SpacingEndOfLine	M2	253895,441900,253903,441918	525;967;3	--Y	net:clknet_leaf_19_clk_t18_regs
+3	ARTEFACT	Lef58SpacingEndOfLine	M3	10944,559571,10962,559591	964;966;5	--Y	net:net26857
+3	ARTEFACT	Lef58SpacingEndOfLine	M3	10944,595679,10962,595687	813;1003;5	--Y	net:net26628
+3	ARTEFACT	Lef58SpacingEndOfLine	M3	34920,440969,34938,440983	69;967;3	--Y	net:u_bound.u_core.u_rx.rd_stage\[125\]
+3	ARTEFACT	Lef58SpacingEndOfLine	M3	58860,519917,58878,519943	747;967;3	--Y	net:net46381
+3	ARTEFACT	Lef58SpacingEndOfLine	M3	58860,618233,58878,618247	1000;198;3	--Y	net:net46266
+3	ARTEFACT	Lef58SpacingEndOfLine	M3	130644,37337,130662,37363	537;1003;5	--Y	net:u_bound.u_cland_rec_tx_s0_i/u_ring.dch\[0\].sd_c\[53\]
+3	ARTEFACT	Lef58SpacingEndOfLine	M3	130644,39047,130662,39055	964;840;5	--Y	net:u_bound.u_cland_rec_tx_s0_i/net29025
+3	ARTEFACT	Lef58SpacingEndOfLine	M3	154620,27437,154638,27445	1000;480;3	--Y	net:u_bound.u_cland_rec_tx_s0_i/u_ring.dch\[2\].u_dsel/g_srep.sr\[5\].u_sel/_08_
+3	ARTEFACT	Lef58SpacingEndOfLine	M3	226404,39479,226422,39487	964;408;5	--Y	net:u_bound.u_cland_rec_tx_s0_i/u_ring.dch\[8\].u_dsel/g_srep.dr\[0\]\[3\]
+3	ARTEFACT	Lef58SpacingEndOfLine	M3	250380,613301,250398,613309	831;967;3	--Y	net:net47161
+3	ARTEFACT	Lef58SpacingEndOfLine	M4	11801,533628,11833,533652	958;132;5	--Y	net:_11198_
+3	ARTEFACT	Lef58SpacingEndOfLine	M4	55775,665340,55789,665364	1000;66;3	--Y	net:net46269
+3	ARTEFACT	Lef58SpacingEndOfLine	M4	121277,22908,121297,22932	393;1003;5	--Y	net:u_bound.u_cland_rec_tx_s0_i/u_ring.dch\[0\].u_dsel/g_srep.dr\[1\]\[3\]
+3	ARTEFACT	Lef58SpacingEndOfLine	M4	160481,26940,160513,26964	1000;876;3	--Y	net:u_bound.u_cland_rec_tx_s0_i/u_ring.dch\[3\].u_dsel/y_c\[14\]
+3	ARTEFACT	Lef58SpacingEndOfLine	M4	190721,757068,190753,757092	958;762;5	--Y	net:_20731_
+3	ARTEFACT	Lef58SpacingEndOfLine	M4	208757,22908,208789,22932	681;1003;5	--Y	net:u_bound.u_cland_rec_tx_s0_i/u_ring.dch\[6\].u_dsel/g_srep.dr\[5\]\[1\]
+3	ARTEFACT	Lef58SpacingEndOfLine	M4	238313,697260,238321,697284	903;961;3	--Y	net:u_bound.u_core.g_codec.u_codec.g_bank\[3\].u_store.dout\[0\]
+3	ARTEFACT	Lef58SpacingEndOfLine	M4	240185,761100,240217,761124	1000;780;3	--Y	net:u_bound.u_core.g_codec.u_codec.g_bank\[3\].u_store.dout\[38\]
+3	ARTEFACT	Lef58SpacingEndOfLine	M4	242879,469788,242917,469812	958;468;5	--Y	net:u_bound.u_core.u_rx.wd\[445\]
+3	ARTEFACT	Lef58SpacingEndOfLine	M4	262577,533628,262609,533652	958;726;5	--Y	net:u_bound.u_core.g_codec.u_codec.g_bank\[1\].u_store.dq\[51\]
+3	ARTEFACT	Lef58SpacingEndOfLine	M5	26892,521135,26916,521157	435;1009;11	--Y	net:u_bound.u_bin_io_collective__serdes_rx/net47736
+3	ARTEFACT	Lef58SpacingEndOfLine	M5	58860,612283,58884,612289	171;961;3	--Y	net:net46437
+3	ARTEFACT	Lef58SpacingEndOfLine	M5	150588,519743,150612,519749	941;1003;5	--Y	net:u_bound.u_core.g_codec.u_codec.g_bank\[0\].u_store.dq\[9\]
+3	ARTEFACT	Lef58SpacingEndOfLine	M5	182508,518015,182532,518021	958;674;5	--Y	net:u_bound.u_bin_rec_tx_s0_i/_0107_
+3	ARTEFACT	Lef58SpacingEndOfLine	M5	437916,433723,437940,433729	803;955;9	--Y	net:net34014
+3	ARTEFACT	Lef58SpacingEndOfLine	M5	437916,436411,437940,436417	483;955;9	--Y	net:u_bound.u_core.u_tx.wd\[303\]
+3	ARTEFACT	Lef58SpacingEndOfLine	M5	437916,437819,437940,437857	909;955;9	--Y	net:u_bound.u_core.u_tx.wd\[318\]
+3	ARTEFACT	Lef58SpacingEndOfLine	M5	437916,439291,437940,439297	1006;386;9	--Y	net:u_bound.u_core.u_tx.wd\[333\]
+3	ARTEFACT	Lef58SpacingEndOfLine	M5	437916,441019,437940,441025	119;955;9	--Y	net:u_bound.u_core.u_tx.wd\[351\]
+3	ARTEFACT	Lef58SpacingEndOfLine	M5	437916,441403,437940,441409	503;955;9	--Y	net:u_bound.u_core.u_tx.wd\[355\]
+3	ARTEFACT	Lef58SpacingEndOfLine	M5	437916,445435,437940,445441	545;955;9	--Y	net:u_bound.u_core.u_tx.wd\[397\]
+3	ARTEFACT	Lef58SpacingEndOfLine	M5	441852,449211,441876,449233	331;1009;11	--Y	net:net43761
+3	ARTEFACT	Metal Spacing	M1	46890,662135,46908,662146	1000;189;3	--Y	net:_16571_
+3	ARTEFACT	Metal Spacing	M1	346104,374319,346122,374326	964;729;5	--Y	net:u_bound.u_core.u_rxcal.g_direct_rx.u_e.genblk1.g_sr.sr\[221\]
+3	ARTEFACT	Metal Spacing	M2	52007,657360,52015,657378	1000;132;3	--Y	net:_07820_
+3	ARTEFACT	Metal Spacing	M2	59927,405990,59935,406008	1000;72;3	--Y	net:clknet_leaf_8_clk_t15_regs
+3	ARTEFACT	Metal Spacing	M2	62303,405990,62311,406008	453;967;3	--Y	net:clknet_leaf_7_clk_t15_regs
+3	ARTEFACT	Metal Spacing	M2	130739,46854,130747,46872	964;918;5	--Y	net:net7660
+3	ARTEFACT	Metal Spacing	M2	182579,765090,182587,765108	1000;948;3	--Y	net:_07114_
+3	ARTEFACT	Metal Spacing	M2	238307,765054,238315,765072	897;1003;5	--Y	net:clknet_leaf_5_clk_t32
+3	ARTEFACT	Metal Spacing	M2	251519,621414,251527,621432	964;144;5	--Y	net:clknet_leaf_12_clk_t24_regs
+3	ARTEFACT	Metal Spacing	M2	253895,441900,253903,441918	525;967;3	--Y	net:clknet_leaf_19_clk_t18_regs
+3	ARTEFACT	Metal Spacing	M2	271355,549594,271363,549612	964;30;5	--Y	net:net26617
+3	ARTEFACT	Metal Spacing	M2	350447,370080,350455,370098	1000;660;3	--Y	net:clknet_leaf_12_clk_t12
+3	ARTEFACT	Metal Spacing	M3	10944,595679,10962,595687	813;1003;5	--Y	net:net26628
+3	ARTEFACT	Metal Spacing	M3	34884,632201,34902,632209	201;1003;5	--Y	net:_07728_
+3	ARTEFACT	Metal Spacing	M3	34920,440969,34938,440983	69;967;3	--Y	net:u_bound.u_core.u_rx.rd_stage\[125\]
+3	ARTEFACT	Metal Spacing	M3	58824,371615,58842,371623	964;540;5	--Y	net:u_bound.u_core.u_rx.published\[54\]
+3	ARTEFACT	Metal Spacing	M3	58860,5189,58878,5191	789;967;3	--Y	net:u_bound.u_bout_rec_rx_s0/_0218_
+3	ARTEFACT	Metal Spacing	M3	58860,404009,58878,404023	957;967;3	--Y	net:u_bound.u_bout_rec_rx_s0/net47996
+3	ARTEFACT	Metal Spacing	M3	58860,611213,58878,611221	1000;738;3	--Y	net:_07863_
+3	ARTEFACT	Metal Spacing	M3	58860,618233,58878,618247	1000;198;3	--Y	net:net46266
+3	ARTEFACT	Metal Spacing	M3	130644,39047,130662,39055	964;840;5	--Y	net:u_bound.u_cland_rec_tx_s0_i/net29025
+3	ARTEFACT	Metal Spacing	M3	130680,38741,130698,38749	831;967;3	--Y	net:u_bound.u_cland_rec_tx_s0_i/net40785
+3	ARTEFACT	Metal Spacing	M3	130680,520889,130698,520897	189;967;3	--Y	net:net47574
+3	ARTEFACT	Metal Spacing	M3	154620,27437,154638,27445	1000;480;3	--Y	net:u_bound.u_cland_rec_tx_s0_i/u_ring.dch\[2\].u_dsel/g_srep.sr\[5\].u_sel/_08_
+3	ARTEFACT	Metal Spacing	M3	202500,761033,202518,761035	933;967;3	--Y	net:_20261_
+3	ARTEFACT	Metal Spacing	M3	226404,39479,226422,39487	964;408;5	--Y	net:u_bound.u_cland_rec_tx_s0_i/u_ring.dch\[8\].u_dsel/g_srep.dr\[0\]\[3\]
+3	ARTEFACT	Metal Spacing	M3	250380,399353,250398,399361	1000;348;3	--Y	net:net6507
+3	ARTEFACT	Metal Spacing	M3	250380,613301,250398,613309	831;967;3	--Y	net:net47161
+3	ARTEFACT	Metal Spacing	M4	55775,665340,55789,665364	1000;66;3	--Y	net:net46269
+3	ARTEFACT	Metal Spacing	M4	121277,22908,121297,22932	393;1003;5	--Y	net:u_bound.u_cland_rec_tx_s0_i/u_ring.dch\[0\].u_dsel/g_srep.dr\[1\]\[3\]
+3	ARTEFACT	Metal Spacing	M4	238313,697260,238321,697284	903;961;3	--Y	net:u_bound.u_core.g_codec.u_codec.g_bank\[3\].u_store.dout\[0\]
+3	ARTEFACT	Metal Spacing	M5	26892,521135,26916,521157	435;1009;11	--Y	net:u_bound.u_bin_io_collective__serdes_rx/net47736
+3	ARTEFACT	Metal Spacing	M5	58860,612283,58884,612289	171;961;3	--Y	net:net46437
+3	ARTEFACT	Metal Spacing	M5	150588,519743,150612,519749	941;1003;5	--Y	net:u_bound.u_core.g_codec.u_codec.g_bank\[0\].u_store.dq\[9\]
+3	ARTEFACT	Metal Spacing	M5	182508,518015,182532,518021	958;674;5	--Y	net:u_bound.u_bin_rec_tx_s0_i/_0107_
+3	ARTEFACT	Metal Spacing	M5	437916,433723,437940,433729	803;955;9	--Y	net:net34014
+3	ARTEFACT	Metal Spacing	M5	437916,436411,437940,436417	483;955;9	--Y	net:u_bound.u_core.u_tx.wd\[303\]
+3	ARTEFACT	Metal Spacing	M5	437916,439291,437940,439297	1006;386;9	--Y	net:u_bound.u_core.u_tx.wd\[333\]
+3	ARTEFACT	Metal Spacing	M5	437916,441019,437940,441025	119;955;9	--Y	net:u_bound.u_core.u_tx.wd\[351\]
+3	ARTEFACT	Metal Spacing	M5	437916,441403,437940,441409	503;955;9	--Y	net:u_bound.u_core.u_tx.wd\[355\]
+3	ARTEFACT	Metal Spacing	M5	437916,445435,437940,445441	545;955;9	--Y	net:u_bound.u_core.u_tx.wd\[397\]
+3	ARTEFACT	Metal Spacing	M5	441852,449211,441876,449233	331;1009;11	--Y	net:net43761
+3	ARTEFACT	Min Width	M3	12600,569561,12618,569576	981;625;0	--Y	net:net32824
+3	ARTEFACT	Min Width	M4	130655,610908,130670,610932	975;433;0	--Y	net:net46783

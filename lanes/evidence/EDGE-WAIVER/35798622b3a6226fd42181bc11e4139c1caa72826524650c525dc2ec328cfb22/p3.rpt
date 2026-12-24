@@ -1,0 +1,858 @@
+violation type: Metal Spacing
+	srcs: net:_16571_
+	bbox = (46.8900, 662.1350) - (46.9080, 662.1460) on Layer M1
+violation type: Metal Spacing
+	srcs: net:u_bound.u_core.u_rxcal.g_direct_rx.u_e.genblk1.g_sr.sr\[221\]
+	bbox = (346.1040, 374.3190) - (346.1220, 374.3260) on Layer M1
+violation type: Metal Spacing
+	srcs: net:_07820_
+	bbox = (52.0070, 657.3600) - (52.0150, 657.3780) on Layer M2
+violation type: Metal Spacing
+	srcs: net:clknet_leaf_8_clk_t15_regs
+	bbox = (59.9270, 405.9900) - (59.9350, 406.0080) on Layer M2
+violation type: Metal Spacing
+	srcs: net:clknet_leaf_7_clk_t15_regs
+	bbox = (62.3030, 405.9900) - (62.3110, 406.0080) on Layer M2
+violation type: Metal Spacing
+	srcs: net:net7660
+	bbox = (130.7390, 46.8540) - (130.7470, 46.8720) on Layer M2
+violation type: Metal Spacing
+	srcs: net:_07114_
+	bbox = (182.5790, 765.0900) - (182.5870, 765.1080) on Layer M2
+violation type: Metal Spacing
+	srcs: net:clknet_leaf_5_clk_t32
+	bbox = (238.3070, 765.0540) - (238.3150, 765.0720) on Layer M2
+violation type: Metal Spacing
+	srcs: net:clknet_leaf_12_clk_t24_regs
+	bbox = (251.5190, 621.4140) - (251.5270, 621.4320) on Layer M2
+violation type: Metal Spacing
+	srcs: net:clknet_leaf_19_clk_t18_regs
+	bbox = (253.8950, 441.9000) - (253.9030, 441.9180) on Layer M2
+violation type: Metal Spacing
+	srcs: net:net26617
+	bbox = (271.3550, 549.5940) - (271.3630, 549.6120) on Layer M2
+violation type: Metal Spacing
+	srcs: net:clknet_leaf_12_clk_t12
+	bbox = (350.4470, 370.0800) - (350.4550, 370.0980) on Layer M2
+violation type: Metal Spacing
+	srcs: net:net26628
+	bbox = (10.9440, 595.6790) - (10.9620, 595.6870) on Layer M3
+violation type: Metal Spacing
+	srcs: net:_07728_
+	bbox = (34.8840, 632.2010) - (34.9020, 632.2090) on Layer M3
+violation type: Metal Spacing
+	srcs: net:u_bound.u_core.u_rx.rd_stage\[125\]
+	bbox = (34.9200, 440.9690) - (34.9380, 440.9830) on Layer M3
+violation type: Metal Spacing
+	srcs: net:u_bound.u_core.u_rx.published\[54\]
+	bbox = (58.8240, 371.6150) - (58.8420, 371.6230) on Layer M3
+violation type: Metal Spacing
+	srcs: net:u_bound.u_bout_rec_rx_s0/_0218_
+	bbox = (58.8600, 5.1890) - (58.8780, 5.1910) on Layer M3
+violation type: Metal Spacing
+	srcs: net:u_bound.u_bout_rec_rx_s0/net47996
+	bbox = (58.8600, 404.0090) - (58.8780, 404.0230) on Layer M3
+violation type: Metal Spacing
+	srcs: net:_07863_
+	bbox = (58.8600, 611.2130) - (58.8780, 611.2210) on Layer M3
+violation type: Metal Spacing
+	srcs: net:net46266
+	bbox = (58.8600, 618.2330) - (58.8780, 618.2470) on Layer M3
+violation type: Metal Spacing
+	srcs: net:u_bound.u_cland_rec_tx_s0_i/net29025
+	bbox = (130.6440, 39.0470) - (130.6620, 39.0550) on Layer M3
+violation type: Metal Spacing
+	srcs: net:u_bound.u_cland_rec_tx_s0_i/net40785
+	bbox = (130.6800, 38.7410) - (130.6980, 38.7490) on Layer M3
+violation type: Metal Spacing
+	srcs: net:net47574
+	bbox = (130.6800, 520.8890) - (130.6980, 520.8970) on Layer M3
+violation type: Metal Spacing
+	srcs: net:u_bound.u_cland_rec_tx_s0_i/u_ring.dch\[2\].u_dsel/g_srep.sr\[5\].u_sel/_08_
+	bbox = (154.6200, 27.4370) - (154.6380, 27.4450) on Layer M3
+violation type: Metal Spacing
+	srcs: net:_20261_
+	bbox = (202.5000, 761.0330) - (202.5180, 761.0350) on Layer M3
+violation type: Metal Spacing
+	srcs: net:u_bound.u_cland_rec_tx_s0_i/u_ring.dch\[8\].u_dsel/g_srep.dr\[0\]\[3\]
+	bbox = (226.4040, 39.4790) - (226.4220, 39.4870) on Layer M3
+violation type: Metal Spacing
+	srcs: net:net6507
+	bbox = (250.3800, 399.3530) - (250.3980, 399.3610) on Layer M3
+violation type: Metal Spacing
+	srcs: net:net47161
+	bbox = (250.3800, 613.3010) - (250.3980, 613.3090) on Layer M3
+violation type: Metal Spacing
+	srcs: net:net46269
+	bbox = (55.7750, 665.3400) - (55.7890, 665.3640) on Layer M4
+violation type: Metal Spacing
+	srcs: net:u_bound.u_cland_rec_tx_s0_i/u_ring.dch\[0\].u_dsel/g_srep.dr\[1\]\[3\]
+	bbox = (121.2770, 22.9080) - (121.2970, 22.9320) on Layer M4
+violation type: Metal Spacing
+	srcs: net:u_bound.u_core.g_codec.u_codec.g_bank\[3\].u_store.dout\[0\]
+	bbox = (238.3130, 697.2600) - (238.3210, 697.2840) on Layer M4
+violation type: Metal Spacing
+	srcs: net:u_bound.u_bin_io_collective__serdes_rx/net47736
+	bbox = (26.8920, 521.1350) - (26.9160, 521.1570) on Layer M5
+violation type: Metal Spacing
+	srcs: net:net46437
+	bbox = (58.8600, 612.2830) - (58.8840, 612.2890) on Layer M5
+violation type: Metal Spacing
+	srcs: net:u_bound.u_core.g_codec.u_codec.g_bank\[0\].u_store.dq\[9\]
+	bbox = (150.5880, 519.7430) - (150.6120, 519.7490) on Layer M5
+violation type: Metal Spacing
+	srcs: net:u_bound.u_bin_rec_tx_s0_i/_0107_
+	bbox = (182.5080, 518.0150) - (182.5320, 518.0210) on Layer M5
+violation type: Metal Spacing
+	srcs: net:net34014
+	bbox = (437.9160, 433.7230) - (437.9400, 433.7290) on Layer M5
+violation type: Metal Spacing
+	srcs: net:u_bound.u_core.u_tx.wd\[303\]
+	bbox = (437.9160, 436.4110) - (437.9400, 436.4170) on Layer M5
+violation type: Metal Spacing
+	srcs: net:u_bound.u_core.u_tx.wd\[333\]
+	bbox = (437.9160, 439.2910) - (437.9400, 439.2970) on Layer M5
+violation type: Metal Spacing
+	srcs: net:u_bound.u_core.u_tx.wd\[351\]
+	bbox = (437.9160, 441.0190) - (437.9400, 441.0250) on Layer M5
+violation type: Metal Spacing
+	srcs: net:u_bound.u_core.u_tx.wd\[355\]
+	bbox = (437.9160, 441.4030) - (437.9400, 441.4090) on Layer M5
+violation type: Metal Spacing
+	srcs: net:u_bound.u_core.u_tx.wd\[397\]
+	bbox = (437.9160, 445.4350) - (437.9400, 445.4410) on Layer M5
+violation type: Metal Spacing
+	srcs: net:net43761
+	bbox = (441.8520, 449.2110) - (441.8760, 449.2330) on Layer M5
+violation type: Corner Spacing
+	srcs: net:_07562_ net:_07571_
+	bbox = (26.1950, 513.7020) - (26.2030, 513.7200) on Layer M2
+violation type: Corner Spacing
+	srcs: net:u_bound.u_core.g_codec.u_codec.u_ctl.rf\[129\] net:net34210
+	bbox = (38.5070, 621.4320) - (38.5150, 621.4500) on Layer M2
+violation type: Corner Spacing
+	srcs: net:u_bound.u_core.u_rx.memory_data\[292\] net:u_bound.u_bout_rec_rx_s0/net48001
+	bbox = (59.2790, 405.9720) - (59.2870, 405.9900) on Layer M2
+violation type: Corner Spacing
+	srcs: net:_19936_ net:_20115_
+	bbox = (133.0790, 765.0720) - (133.0870, 765.0900) on Layer M2
+violation type: Corner Spacing
+	srcs: net:_07024_ net:_23466_
+	bbox = (145.7870, 765.0720) - (145.7950, 765.0900) on Layer M2
+violation type: Corner Spacing
+	srcs: net:_19499_ net:_20121_
+	bbox = (146.5430, 765.0720) - (146.5510, 765.0900) on Layer M2
+violation type: Corner Spacing
+	srcs: net:_23466_ net:_23479_
+	bbox = (150.4670, 765.0720) - (150.4750, 765.0900) on Layer M2
+violation type: Corner Spacing
+	srcs: net:_07064_ net:net32851
+	bbox = (171.3110, 765.0720) - (171.3190, 765.0900) on Layer M2
+violation type: Corner Spacing
+	srcs: net:u_bound.u_cland_rec_tx_s0_i/u_ring.dch\[6\].sd_c\[214\] net:u_bound.u_cland_rec_tx_s0_i/u_ring.dch\[6\].u_dsel/_086_
+	bbox = (205.2950, 46.8720) - (205.3030, 46.8900) on Layer M2
+violation type: Corner Spacing
+	srcs: net:_07364_ net:_21912_
+	bbox = (221.6030, 765.0720) - (221.6110, 765.0900) on Layer M2
+violation type: Corner Spacing
+	srcs: net:_07378_ net:_22032_
+	bbox = (227.6870, 765.0720) - (227.6950, 765.0900) on Layer M2
+violation type: Corner Spacing
+	srcs: net:u_bound.u_cland_rec_tx_s0_i/u_ring.dch\[8\].sd_c\[222\] net:u_bound.u_cland_rec_tx_s0_i/u_ring.dch\[8\].u_dsel/_094_
+	bbox = (231.2870, 46.8720) - (231.2950, 46.8900) on Layer M2
+violation type: Corner Spacing
+	srcs: net:net27172 net:net32248
+	bbox = (237.7670, 621.4320) - (237.7750, 621.4500) on Layer M2
+violation type: Corner Spacing
+	srcs: net:_07472_ net:u_bound.u_core.g_codec.u_codec.p_tx_flit\[548\]
+	bbox = (246.6950, 765.0720) - (246.7030, 765.0900) on Layer M2
+violation type: Corner Spacing
+	srcs: net:u_bound.u_core.g_codec.u_codec.g_bank\[1\].u_store.mr\[83\] net:net26617
+	bbox = (271.3190, 549.6120) - (271.3270, 549.6300) on Layer M2
+violation type: Corner Spacing
+	srcs: net:_15271_ net:_17675_
+	bbox = (34.9020, 514.0130) - (34.9200, 514.0210) on Layer M3
+violation type: Corner Spacing
+	srcs: net:_07724_ net:_13888_
+	bbox = (34.9020, 631.6250) - (34.9200, 631.6330) on Layer M3
+violation type: Corner Spacing
+	srcs: net:u_bound.u_core.codec_data\[216\] net:net47453
+	bbox = (54.8460, 519.4970) - (54.8640, 519.5110) on Layer M3
+violation type: Corner Spacing
+	srcs: net:_15405_ net:_16064_
+	bbox = (78.7860, 611.7530) - (78.8040, 611.7610) on Layer M3
+violation type: Corner Spacing
+	srcs: net:net32363 net:net32528
+	bbox = (82.7820, 522.2390) - (82.8000, 522.2470) on Layer M3
+violation type: Corner Spacing
+	srcs: net:u_bound.u_cland_rec_tx_s0_i/net29942 net:u_bound.u_cland_rec_tx_s0_i/net42078
+	bbox = (130.6620, 35.4290) - (130.6800, 35.4370) on Layer M3
+violation type: Corner Spacing
+	srcs: net:u_bound.u_cland_rec_tx_s0_i/u_ring.dch\[0\].sd_c\[53\] net:u_bound.u_cland_rec_tx_s0_i/net29924
+	bbox = (130.6620, 37.3910) - (130.6800, 37.3990) on Layer M3
+violation type: Corner Spacing
+	srcs: net:net32516 net:net32558
+	bbox = (130.6620, 610.6010) - (130.6800, 610.6090) on Layer M3
+violation type: Corner Spacing
+	srcs: net:_06967_ net:net46306
+	bbox = (130.6620, 755.3930) - (130.6800, 755.4010) on Layer M3
+violation type: Corner Spacing
+	srcs: net:_06957_ net:_23292_
+	bbox = (130.6620, 760.2530) - (130.6800, 760.2610) on Layer M3
+violation type: Corner Spacing
+	srcs: net:u_bound.u_cland_rec_tx_s0_i/_03458_ net:u_bound.u_cland_rec_tx_s0_i/net29021
+	bbox = (154.6020, 37.7330) - (154.6200, 37.7410) on Layer M3
+violation type: Corner Spacing
+	srcs: net:net46423 net:net48105
+	bbox = (178.5420, 609.5930) - (178.5600, 609.6010) on Layer M3
+violation type: Corner Spacing
+	srcs: net:_08651_ net:net46443
+	bbox = (202.4820, 426.5330) - (202.5000, 426.5410) on Layer M3
+violation type: Corner Spacing
+	srcs: net:_18766_ net:_20261_
+	bbox = (202.4820, 760.9910) - (202.5000, 760.9990) on Layer M3
+violation type: Corner Spacing
+	srcs: net:_13294_ net:net30788
+	bbox = (226.4220, 617.1170) - (226.4400, 617.1250) on Layer M3
+violation type: Corner Spacing
+	srcs: net:net30411 net:net48260
+	bbox = (246.3660, 667.5290) - (246.3840, 667.5430) on Layer M3
+violation type: Corner Spacing
+	srcs: net:u_bound.u_core.g_codec.u_codec.g_bank\[0\].u_store.dq\[38\] net:u_bound.u_core.u_tx.memory_data\[301\]
+	bbox = (250.3620, 519.6830) - (250.3800, 519.6910) on Layer M3
+violation type: Corner Spacing
+	srcs: net:net32151 net:clknet_leaf_9_clk_t27
+	bbox = (250.3620, 670.7750) - (250.3800, 670.7830) on Layer M3
+violation type: Corner Spacing
+	srcs: net:u_bound.u_cland_rec_tx_s0_i/u_ring.dch\[7\].u_dsel/net27618 net:u_bound.u_cland_rec_tx_s0_i/u_ring.dch\[5\].u_dsel/net27838
+	bbox = (298.2420, 208.8770) - (298.2600, 208.8850) on Layer M3
+violation type: Corner Spacing
+	srcs: net:u_bound.u_core.g_codec.u_codec.u_ctl.rf\[255\] net:net47572
+	bbox = (12.5270, 569.5560) - (12.5530, 569.5800) on Layer M4
+violation type: Corner Spacing
+	srcs: net:net2057 net:net26740
+	bbox = (53.4890, 693.2520) - (53.5210, 693.2760) on Layer M4
+violation type: Corner Spacing
+	srcs: net:u_bound.rst_rl_91 net:net4227
+	bbox = (243.7490, 469.8120) - (243.7810, 469.8360) on Layer M4
+violation type: Corner Spacing
+	srcs: net:_05108_ net:_05111_
+	bbox = (252.5690, 441.8760) - (252.6010, 441.9000) on Layer M4
+violation type: Corner Spacing
+	srcs: net:u_bound.u_core.u_tx.memory_data\[487\] net:u_bound.u_core.u_tx.memory_data\[490\]
+	bbox = (258.3350, 533.6520) - (258.3530, 533.6760) on Layer M4
+violation type: Corner Spacing
+	srcs: net:net32511 net:net46853
+	bbox = (58.8360, 613.5630) - (58.8600, 613.5850) on Layer M5
+violation type: Corner Spacing
+	srcs: net:u_bound.u_core.u_tx.memory_data\[408\] net:net27020
+	bbox = (246.3720, 484.0910) - (246.3960, 484.1290) on Layer M5
+violation type: Lef58EolKeepOut
+	srcs: net:_07820_
+	bbox = (52.0070, 657.3600) - (52.0150, 657.3600) on Layer M2
+violation type: Lef58EolKeepOut
+	srcs: net:_07820_
+	bbox = (52.0070, 657.3600) - (52.0150, 657.3780) on Layer M2
+violation type: Lef58EolKeepOut
+	srcs: net:_07820_
+	bbox = (52.0070, 657.3780) - (52.0150, 657.3780) on Layer M2
+violation type: Lef58EolKeepOut
+	srcs: net:clknet_leaf_8_clk_t15_regs
+	bbox = (59.9270, 405.9900) - (59.9350, 405.9900) on Layer M2
+violation type: Lef58EolKeepOut
+	srcs: net:clknet_leaf_8_clk_t15_regs
+	bbox = (59.9270, 405.9900) - (59.9350, 406.0080) on Layer M2
+violation type: Lef58EolKeepOut
+	srcs: net:clknet_leaf_8_clk_t15_regs
+	bbox = (59.9270, 406.0080) - (59.9350, 406.0080) on Layer M2
+violation type: Lef58EolKeepOut
+	srcs: net:clknet_leaf_7_clk_t15_regs
+	bbox = (62.3030, 405.9900) - (62.3110, 405.9900) on Layer M2
+violation type: Lef58EolKeepOut
+	srcs: net:clknet_leaf_7_clk_t15_regs
+	bbox = (62.3030, 405.9900) - (62.3110, 406.0080) on Layer M2
+violation type: Lef58EolKeepOut
+	srcs: net:clknet_leaf_7_clk_t15_regs
+	bbox = (62.3030, 406.0080) - (62.3110, 406.0080) on Layer M2
+violation type: Lef58EolKeepOut
+	srcs: net:net7660
+	bbox = (130.7390, 46.8540) - (130.7470, 46.8540) on Layer M2
+violation type: Lef58EolKeepOut
+	srcs: net:net7660
+	bbox = (130.7390, 46.8540) - (130.7470, 46.8720) on Layer M2
+violation type: Lef58EolKeepOut
+	srcs: net:net7660
+	bbox = (130.7390, 46.8720) - (130.7470, 46.8720) on Layer M2
+violation type: Lef58EolKeepOut
+	srcs: net:_07114_
+	bbox = (182.5790, 765.0900) - (182.5870, 765.0900) on Layer M2
+violation type: Lef58EolKeepOut
+	srcs: net:_07114_
+	bbox = (182.5790, 765.0900) - (182.5870, 765.1080) on Layer M2
+violation type: Lef58EolKeepOut
+	srcs: net:_07114_
+	bbox = (182.5790, 765.1080) - (182.5870, 765.1080) on Layer M2
+violation type: Lef58EolKeepOut
+	srcs: net:clknet_leaf_5_clk_t32
+	bbox = (238.3070, 765.0540) - (238.3150, 765.0540) on Layer M2
+violation type: Lef58EolKeepOut
+	srcs: net:clknet_leaf_5_clk_t32
+	bbox = (238.3070, 765.0540) - (238.3150, 765.0720) on Layer M2
+violation type: Lef58EolKeepOut
+	srcs: net:clknet_leaf_5_clk_t32
+	bbox = (238.3070, 765.0720) - (238.3150, 765.0720) on Layer M2
+violation type: Lef58EolKeepOut
+	srcs: net:clknet_leaf_12_clk_t24_regs
+	bbox = (251.5190, 621.4140) - (251.5270, 621.4140) on Layer M2
+violation type: Lef58EolKeepOut
+	srcs: net:clknet_leaf_12_clk_t24_regs
+	bbox = (251.5190, 621.4140) - (251.5270, 621.4320) on Layer M2
+violation type: Lef58EolKeepOut
+	srcs: net:clknet_leaf_12_clk_t24_regs
+	bbox = (251.5190, 621.4320) - (251.5270, 621.4320) on Layer M2
+violation type: Lef58EolKeepOut
+	srcs: net:clknet_leaf_19_clk_t18_regs
+	bbox = (253.8950, 441.9000) - (253.9030, 441.9000) on Layer M2
+violation type: Lef58EolKeepOut
+	srcs: net:clknet_leaf_19_clk_t18_regs
+	bbox = (253.8950, 441.9000) - (253.9030, 441.9180) on Layer M2
+violation type: Lef58EolKeepOut
+	srcs: net:clknet_leaf_19_clk_t18_regs
+	bbox = (253.8950, 441.9180) - (253.9030, 441.9180) on Layer M2
+violation type: Lef58EolKeepOut
+	srcs: net:net26617
+	bbox = (271.3550, 549.5940) - (271.3630, 549.5940) on Layer M2
+violation type: Lef58EolKeepOut
+	srcs: net:net26617
+	bbox = (271.3550, 549.5940) - (271.3630, 549.6120) on Layer M2
+violation type: Lef58EolKeepOut
+	srcs: net:net26617
+	bbox = (271.3550, 549.6120) - (271.3630, 549.6120) on Layer M2
+violation type: Lef58EolKeepOut
+	srcs: net:clknet_leaf_12_clk_t12
+	bbox = (350.4470, 370.0800) - (350.4550, 370.0800) on Layer M2
+violation type: Lef58EolKeepOut
+	srcs: net:clknet_leaf_12_clk_t12
+	bbox = (350.4470, 370.0800) - (350.4550, 370.0980) on Layer M2
+violation type: Lef58EolKeepOut
+	srcs: net:clknet_leaf_12_clk_t12
+	bbox = (350.4470, 370.0980) - (350.4550, 370.0980) on Layer M2
+violation type: Lef58EolKeepOut
+	srcs: net:net26857
+	bbox = (10.9440, 559.5710) - (10.9440, 559.5910) on Layer M3
+violation type: Lef58EolKeepOut
+	srcs: net:net26857
+	bbox = (10.9440, 559.5710) - (10.9620, 559.5910) on Layer M3
+violation type: Lef58EolKeepOut
+	srcs: net:net26628
+	bbox = (10.9440, 595.6790) - (10.9440, 595.6870) on Layer M3
+violation type: Lef58EolKeepOut
+	srcs: net:net26628
+	bbox = (10.9440, 595.6790) - (10.9620, 595.6870) on Layer M3
+violation type: Lef58EolKeepOut
+	srcs: net:net26857
+	bbox = (10.9620, 559.5710) - (10.9620, 559.5910) on Layer M3
+violation type: Lef58EolKeepOut
+	srcs: net:net26628
+	bbox = (10.9620, 595.6790) - (10.9620, 595.6870) on Layer M3
+violation type: Lef58EolKeepOut
+	srcs: net:u_bound.u_core.g_codec.u_codec.u_ctl.rf\[255\] net:net32824
+	bbox = (12.5820, 569.5750) - (12.6000, 569.5750) on Layer M3
+violation type: Lef58EolKeepOut
+	srcs: net:_07728_
+	bbox = (34.8840, 632.2010) - (34.8840, 632.2090) on Layer M3
+violation type: Lef58EolKeepOut
+	srcs: net:_07728_
+	bbox = (34.8840, 632.2010) - (34.9020, 632.2090) on Layer M3
+violation type: Lef58EolKeepOut
+	srcs: net:_07728_
+	bbox = (34.9020, 632.2010) - (34.9020, 632.2090) on Layer M3
+violation type: Lef58EolKeepOut
+	srcs: net:u_bound.u_core.u_rx.rd_stage\[125\]
+	bbox = (34.9200, 440.9690) - (34.9200, 440.9830) on Layer M3
+violation type: Lef58EolKeepOut
+	srcs: net:u_bound.u_core.u_rx.rd_stage\[125\]
+	bbox = (34.9200, 440.9690) - (34.9380, 440.9830) on Layer M3
+violation type: Lef58EolKeepOut
+	srcs: net:u_bound.u_core.u_rx.rd_stage\[125\]
+	bbox = (34.9380, 440.9690) - (34.9380, 440.9830) on Layer M3
+violation type: Lef58EolKeepOut
+	srcs: net:u_bound.u_core.u_rx.published\[54\]
+	bbox = (58.8240, 371.6150) - (58.8240, 371.6230) on Layer M3
+violation type: Lef58EolKeepOut
+	srcs: net:u_bound.u_core.u_rx.published\[54\]
+	bbox = (58.8240, 371.6150) - (58.8420, 371.6230) on Layer M3
+violation type: Lef58EolKeepOut
+	srcs: net:u_bound.u_core.u_rx.published\[54\]
+	bbox = (58.8420, 371.6150) - (58.8420, 371.6230) on Layer M3
+violation type: Lef58EolKeepOut
+	srcs: net:u_bound.u_bout_rec_rx_s0/_0218_
+	bbox = (58.8600, 5.1610) - (58.8780, 5.1910) on Layer M3
+violation type: Lef58EolKeepOut
+	srcs: net:u_bound.u_bout_rec_rx_s0/_0218_
+	bbox = (58.8600, 5.1890) - (58.8600, 5.1910) on Layer M3
+violation type: Lef58EolKeepOut
+	srcs: net:u_bound.u_bout_rec_rx_s0/_0218_
+	bbox = (58.8600, 5.1890) - (58.8780, 5.1910) on Layer M3
+violation type: Lef58EolKeepOut
+	srcs: net:u_bound.u_bout_rec_rx_s0/net47996
+	bbox = (58.8600, 404.0090) - (58.8600, 404.0230) on Layer M3
+violation type: Lef58EolKeepOut
+	srcs: net:u_bound.u_bout_rec_rx_s0/net47996
+	bbox = (58.8600, 404.0090) - (58.8780, 404.0230) on Layer M3
+violation type: Lef58EolKeepOut
+	srcs: net:net46381
+	bbox = (58.8600, 519.9170) - (58.8600, 519.9430) on Layer M3
+violation type: Lef58EolKeepOut
+	srcs: net:net46381
+	bbox = (58.8600, 519.9170) - (58.8780, 519.9430) on Layer M3
+violation type: Lef58EolKeepOut
+	srcs: net:_07863_
+	bbox = (58.8600, 611.2130) - (58.8600, 611.2210) on Layer M3
+violation type: Lef58EolKeepOut
+	srcs: net:_07863_
+	bbox = (58.8600, 611.2130) - (58.8780, 611.2210) on Layer M3
+violation type: Lef58EolKeepOut
+	srcs: net:net46266
+	bbox = (58.8600, 618.2330) - (58.8600, 618.2470) on Layer M3
+violation type: Lef58EolKeepOut
+	srcs: net:net46266
+	bbox = (58.8600, 618.2330) - (58.8780, 618.2470) on Layer M3
+violation type: Lef58EolKeepOut
+	srcs: net:u_bound.u_bout_rec_rx_s0/_0218_
+	bbox = (58.8780, 5.1890) - (58.8780, 5.1910) on Layer M3
+violation type: Lef58EolKeepOut
+	srcs: net:u_bound.u_bout_rec_rx_s0/net47996
+	bbox = (58.8780, 404.0090) - (58.8780, 404.0230) on Layer M3
+violation type: Lef58EolKeepOut
+	srcs: net:net46381
+	bbox = (58.8780, 519.9170) - (58.8780, 519.9430) on Layer M3
+violation type: Lef58EolKeepOut
+	srcs: net:_07863_
+	bbox = (58.8780, 611.2130) - (58.8780, 611.2210) on Layer M3
+violation type: Lef58EolKeepOut
+	srcs: net:net46266
+	bbox = (58.8780, 618.2330) - (58.8780, 618.2470) on Layer M3
+violation type: Lef58EolKeepOut
+	srcs: net:u_bound.u_cland_rec_tx_s0_i/u_ring.dch\[0\].sd_c\[53\]
+	bbox = (130.6440, 37.3370) - (130.6440, 37.3630) on Layer M3
+violation type: Lef58EolKeepOut
+	srcs: net:u_bound.u_cland_rec_tx_s0_i/u_ring.dch\[0\].sd_c\[53\]
+	bbox = (130.6440, 37.3370) - (130.6620, 37.3630) on Layer M3
+violation type: Lef58EolKeepOut
+	srcs: net:u_bound.u_cland_rec_tx_s0_i/net29025
+	bbox = (130.6440, 39.0470) - (130.6440, 39.0550) on Layer M3
+violation type: Lef58EolKeepOut
+	srcs: net:u_bound.u_cland_rec_tx_s0_i/net29025
+	bbox = (130.6440, 39.0470) - (130.6620, 39.0550) on Layer M3
+violation type: Lef58EolKeepOut
+	srcs: net:rec_tx_s0_i[60]
+	bbox = (130.6440, 46.2170) - (130.6440, 46.2370) on Layer M3
+violation type: Lef58EolKeepOut
+	srcs: net:rec_tx_s0_i[60]
+	bbox = (130.6440, 46.2170) - (130.6620, 46.2370) on Layer M3
+violation type: Lef58EolKeepOut
+	srcs: net:net32516
+	bbox = (130.6440, 610.6370) - (130.6440, 610.6630) on Layer M3
+violation type: Lef58EolKeepOut
+	srcs: net:net32516
+	bbox = (130.6440, 610.6370) - (130.6620, 610.6630) on Layer M3
+violation type: Lef58EolKeepOut
+	srcs: net:u_bound.u_cland_rec_tx_s0_i/u_ring.dch\[0\].sd_c\[53\]
+	bbox = (130.6620, 37.3370) - (130.6620, 37.3630) on Layer M3
+violation type: Lef58EolKeepOut
+	srcs: net:u_bound.u_cland_rec_tx_s0_i/net29025
+	bbox = (130.6620, 39.0470) - (130.6620, 39.0550) on Layer M3
+violation type: Lef58EolKeepOut
+	srcs: net:rec_tx_s0_i[60]
+	bbox = (130.6620, 46.2170) - (130.6620, 46.2370) on Layer M3
+violation type: Lef58EolKeepOut
+	srcs: net:net32516
+	bbox = (130.6620, 610.6370) - (130.6620, 610.6630) on Layer M3
+violation type: Lef58EolKeepOut
+	srcs: net:u_bound.u_cland_rec_tx_s0_i/net40785
+	bbox = (130.6800, 38.7410) - (130.6800, 38.7490) on Layer M3
+violation type: Lef58EolKeepOut
+	srcs: net:u_bound.u_cland_rec_tx_s0_i/net40785
+	bbox = (130.6800, 38.7410) - (130.6980, 38.7490) on Layer M3
+violation type: Lef58EolKeepOut
+	srcs: net:net47574
+	bbox = (130.6800, 520.8890) - (130.6800, 520.8970) on Layer M3
+violation type: Lef58EolKeepOut
+	srcs: net:net47574
+	bbox = (130.6800, 520.8890) - (130.6980, 520.8970) on Layer M3
+violation type: Lef58EolKeepOut
+	srcs: net:u_bound.u_cland_rec_tx_s0_i/net40785
+	bbox = (130.6980, 38.7410) - (130.6980, 38.7490) on Layer M3
+violation type: Lef58EolKeepOut
+	srcs: net:net47574
+	bbox = (130.6980, 520.8890) - (130.6980, 520.8970) on Layer M3
+violation type: Lef58EolKeepOut
+	srcs: net:u_bound.u_cland_rec_tx_s0_i/u_ring.dch\[2\].u_dsel/g_srep.sr\[5\].u_sel/_08_
+	bbox = (154.6200, 27.4370) - (154.6200, 27.4450) on Layer M3
+violation type: Lef58EolKeepOut
+	srcs: net:u_bound.u_cland_rec_tx_s0_i/u_ring.dch\[2\].u_dsel/g_srep.sr\[5\].u_sel/_08_
+	bbox = (154.6200, 27.4370) - (154.6380, 27.4450) on Layer M3
+violation type: Lef58EolKeepOut
+	srcs: net:u_bound.u_cland_rec_tx_s0_i/u_ring.dch\[2\].u_dsel/g_srep.sr\[5\].u_sel/_08_
+	bbox = (154.6380, 27.4370) - (154.6380, 27.4450) on Layer M3
+violation type: Lef58EolKeepOut
+	srcs: net:net46870
+	bbox = (178.5600, 609.9770) - (178.5600, 609.9970) on Layer M3
+violation type: Lef58EolKeepOut
+	srcs: net:net46870
+	bbox = (178.5600, 609.9770) - (178.5780, 609.9970) on Layer M3
+violation type: Lef58EolKeepOut
+	srcs: net:net46870
+	bbox = (178.5780, 609.9770) - (178.5780, 609.9970) on Layer M3
+violation type: Lef58EolKeepOut
+	srcs: net:_20261_
+	bbox = (202.5000, 761.0330) - (202.5000, 761.0350) on Layer M3
+violation type: Lef58EolKeepOut
+	srcs: net:_20261_
+	bbox = (202.5000, 761.0330) - (202.5180, 761.0350) on Layer M3
+violation type: Lef58EolKeepOut
+	srcs: net:_20261_
+	bbox = (202.5000, 761.0330) - (202.5180, 761.0630) on Layer M3
+violation type: Lef58EolKeepOut
+	srcs: net:_20261_
+	bbox = (202.5180, 761.0330) - (202.5180, 761.0350) on Layer M3
+violation type: Lef58EolKeepOut
+	srcs: net:u_bound.u_cland_rec_tx_s0_i/u_ring.dch\[8\].u_dsel/g_srep.dr\[0\]\[3\]
+	bbox = (226.4040, 39.4790) - (226.4040, 39.4870) on Layer M3
+violation type: Lef58EolKeepOut
+	srcs: net:u_bound.u_cland_rec_tx_s0_i/u_ring.dch\[8\].u_dsel/g_srep.dr\[0\]\[3\]
+	bbox = (226.4040, 39.4790) - (226.4220, 39.4870) on Layer M3
+violation type: Lef58EolKeepOut
+	srcs: net:u_bound.u_cland_rec_tx_s0_i/u_ring.dch\[8\].u_dsel/g_srep.dr\[0\]\[3\]
+	bbox = (226.4220, 39.4790) - (226.4220, 39.4870) on Layer M3
+violation type: Lef58EolKeepOut
+	srcs: net:net6507
+	bbox = (250.3800, 399.3530) - (250.3800, 399.3610) on Layer M3
+violation type: Lef58EolKeepOut
+	srcs: net:net6507
+	bbox = (250.3800, 399.3530) - (250.3980, 399.3610) on Layer M3
+violation type: Lef58EolKeepOut
+	srcs: net:net47161
+	bbox = (250.3800, 613.3010) - (250.3800, 613.3090) on Layer M3
+violation type: Lef58EolKeepOut
+	srcs: net:net47161
+	bbox = (250.3800, 613.3010) - (250.3980, 613.3090) on Layer M3
+violation type: Lef58EolKeepOut
+	srcs: net:net6507
+	bbox = (250.3980, 399.3530) - (250.3980, 399.3610) on Layer M3
+violation type: Lef58EolKeepOut
+	srcs: net:net47161
+	bbox = (250.3980, 613.3010) - (250.3980, 613.3090) on Layer M3
+violation type: Lef58EolKeepOut
+	srcs: net:_11198_
+	bbox = (11.8010, 533.6280) - (11.8330, 533.6280) on Layer M4
+violation type: Lef58EolKeepOut
+	srcs: net:_11198_
+	bbox = (11.8010, 533.6280) - (11.8330, 533.6520) on Layer M4
+violation type: Lef58EolKeepOut
+	srcs: net:_11198_
+	bbox = (11.8010, 533.6520) - (11.8330, 533.6520) on Layer M4
+violation type: Lef58EolKeepOut
+	srcs: net:net46269
+	bbox = (55.7750, 665.3400) - (55.7890, 665.3400) on Layer M4
+violation type: Lef58EolKeepOut
+	srcs: net:net46269
+	bbox = (55.7750, 665.3400) - (55.7890, 665.3640) on Layer M4
+violation type: Lef58EolKeepOut
+	srcs: net:net46269
+	bbox = (55.7750, 665.3640) - (55.7890, 665.3640) on Layer M4
+violation type: Lef58EolKeepOut
+	srcs: net:u_bound.u_cland_rec_tx_s0_i/u_ring.dch\[0\].u_dsel/g_srep.dr\[1\]\[3\]
+	bbox = (121.2770, 22.9080) - (121.2970, 22.9080) on Layer M4
+violation type: Lef58EolKeepOut
+	srcs: net:u_bound.u_cland_rec_tx_s0_i/u_ring.dch\[0\].u_dsel/g_srep.dr\[1\]\[3\]
+	bbox = (121.2770, 22.9080) - (121.2970, 22.9320) on Layer M4
+violation type: Lef58EolKeepOut
+	srcs: net:u_bound.u_cland_rec_tx_s0_i/u_ring.dch\[0\].u_dsel/g_srep.dr\[1\]\[3\]
+	bbox = (121.2770, 22.9320) - (121.2970, 22.9320) on Layer M4
+violation type: Lef58EolKeepOut
+	srcs: net:u_bound.u_core.g_codec.u_codec.u_ctl.rf\[479\] net:net46783
+	bbox = (130.6690, 610.9320) - (130.6690, 610.9560) on Layer M4
+violation type: Lef58EolKeepOut
+	srcs: net:u_bound.u_cland_rec_tx_s0_i/u_ring.dch\[3\].u_dsel/y_c\[14\]
+	bbox = (160.4810, 26.9400) - (160.5130, 26.9400) on Layer M4
+violation type: Lef58EolKeepOut
+	srcs: net:u_bound.u_cland_rec_tx_s0_i/u_ring.dch\[3\].u_dsel/y_c\[14\]
+	bbox = (160.4810, 26.9400) - (160.5130, 26.9640) on Layer M4
+violation type: Lef58EolKeepOut
+	srcs: net:u_bound.u_cland_rec_tx_s0_i/u_ring.dch\[3\].u_dsel/y_c\[14\]
+	bbox = (160.4810, 26.9640) - (160.5130, 26.9640) on Layer M4
+violation type: Lef58EolKeepOut
+	srcs: net:_20731_
+	bbox = (190.7210, 757.0680) - (190.7530, 757.0680) on Layer M4
+violation type: Lef58EolKeepOut
+	srcs: net:_20731_
+	bbox = (190.7210, 757.0680) - (190.7530, 757.0920) on Layer M4
+violation type: Lef58EolKeepOut
+	srcs: net:_20731_
+	bbox = (190.7210, 757.0920) - (190.7530, 757.0920) on Layer M4
+violation type: Lef58EolKeepOut
+	srcs: net:u_bound.u_cland_rec_tx_s0_i/u_ring.dch\[6\].u_dsel/g_srep.dr\[5\]\[1\]
+	bbox = (208.7570, 22.9080) - (208.7890, 22.9080) on Layer M4
+violation type: Lef58EolKeepOut
+	srcs: net:u_bound.u_cland_rec_tx_s0_i/u_ring.dch\[6\].u_dsel/g_srep.dr\[5\]\[1\]
+	bbox = (208.7570, 22.9080) - (208.7890, 22.9320) on Layer M4
+violation type: Lef58EolKeepOut
+	srcs: net:u_bound.u_cland_rec_tx_s0_i/u_ring.dch\[6\].u_dsel/g_srep.dr\[5\]\[1\]
+	bbox = (208.7570, 22.9320) - (208.7890, 22.9320) on Layer M4
+violation type: Lef58EolKeepOut
+	srcs: net:u_bound.u_core.g_codec.u_codec.g_bank\[3\].u_store.dout\[0\]
+	bbox = (238.3130, 697.2600) - (238.3210, 697.2600) on Layer M4
+violation type: Lef58EolKeepOut
+	srcs: net:u_bound.u_core.g_codec.u_codec.g_bank\[3\].u_store.dout\[0\]
+	bbox = (238.3130, 697.2600) - (238.3210, 697.2840) on Layer M4
+violation type: Lef58EolKeepOut
+	srcs: net:u_bound.u_core.g_codec.u_codec.g_bank\[3\].u_store.dout\[0\]
+	bbox = (238.3130, 697.2840) - (238.3210, 697.2840) on Layer M4
+violation type: Lef58EolKeepOut
+	srcs: net:u_bound.u_core.g_codec.u_codec.g_bank\[3\].u_store.dout\[38\]
+	bbox = (240.1850, 761.1000) - (240.2170, 761.1000) on Layer M4
+violation type: Lef58EolKeepOut
+	srcs: net:u_bound.u_core.g_codec.u_codec.g_bank\[3\].u_store.dout\[38\]
+	bbox = (240.1850, 761.1000) - (240.2170, 761.1240) on Layer M4
+violation type: Lef58EolKeepOut
+	srcs: net:u_bound.u_core.g_codec.u_codec.g_bank\[3\].u_store.dout\[38\]
+	bbox = (240.1850, 761.1240) - (240.2170, 761.1240) on Layer M4
+violation type: Lef58EolKeepOut
+	srcs: net:u_bound.u_core.u_rx.wd\[445\]
+	bbox = (242.8790, 469.7880) - (242.9170, 469.7880) on Layer M4
+violation type: Lef58EolKeepOut
+	srcs: net:u_bound.u_core.u_rx.wd\[445\]
+	bbox = (242.8790, 469.7880) - (242.9170, 469.8120) on Layer M4
+violation type: Lef58EolKeepOut
+	srcs: net:u_bound.u_core.u_rx.wd\[445\]
+	bbox = (242.8790, 469.8120) - (242.9170, 469.8120) on Layer M4
+violation type: Lef58EolKeepOut
+	srcs: net:u_bound.u_core.g_codec.u_codec.g_bank\[1\].u_store.dq\[51\]
+	bbox = (262.5770, 533.6280) - (262.6090, 533.6280) on Layer M4
+violation type: Lef58EolKeepOut
+	srcs: net:u_bound.u_core.g_codec.u_codec.g_bank\[1\].u_store.dq\[51\]
+	bbox = (262.5770, 533.6280) - (262.6090, 533.6520) on Layer M4
+violation type: Lef58EolKeepOut
+	srcs: net:u_bound.u_core.g_codec.u_codec.g_bank\[1\].u_store.dq\[51\]
+	bbox = (262.5770, 533.6520) - (262.6090, 533.6520) on Layer M4
+violation type: Lef58EolKeepOut
+	srcs: net:u_bound.u_bin_io_collective__serdes_rx/net47736
+	bbox = (26.8920, 521.1350) - (26.8920, 521.1570) on Layer M5
+violation type: Lef58EolKeepOut
+	srcs: net:u_bound.u_bin_io_collective__serdes_rx/net47736
+	bbox = (26.8920, 521.1350) - (26.9160, 521.1570) on Layer M5
+violation type: Lef58EolKeepOut
+	srcs: net:u_bound.u_bin_io_collective__serdes_rx/net47736
+	bbox = (26.9160, 521.1350) - (26.9160, 521.1570) on Layer M5
+violation type: Lef58EolKeepOut
+	srcs: net:net46437
+	bbox = (58.8600, 612.2830) - (58.8600, 612.2890) on Layer M5
+violation type: Lef58EolKeepOut
+	srcs: net:net46437
+	bbox = (58.8600, 612.2830) - (58.8840, 612.2890) on Layer M5
+violation type: Lef58EolKeepOut
+	srcs: net:net46437
+	bbox = (58.8840, 612.2830) - (58.8840, 612.2890) on Layer M5
+violation type: Lef58EolKeepOut
+	srcs: net:u_bound.u_core.g_codec.u_codec.g_bank\[0\].u_store.dq\[9\]
+	bbox = (150.5880, 519.7430) - (150.5880, 519.7490) on Layer M5
+violation type: Lef58EolKeepOut
+	srcs: net:u_bound.u_core.g_codec.u_codec.g_bank\[0\].u_store.dq\[9\]
+	bbox = (150.5880, 519.7430) - (150.6120, 519.7490) on Layer M5
+violation type: Lef58EolKeepOut
+	srcs: net:u_bound.u_core.g_codec.u_codec.g_bank\[0\].u_store.dq\[9\]
+	bbox = (150.6120, 519.7430) - (150.6120, 519.7490) on Layer M5
+violation type: Lef58EolKeepOut
+	srcs: net:u_bound.u_bin_rec_tx_s0_i/_0107_
+	bbox = (182.5080, 518.0150) - (182.5080, 518.0210) on Layer M5
+violation type: Lef58EolKeepOut
+	srcs: net:u_bound.u_bin_rec_tx_s0_i/_0107_
+	bbox = (182.5080, 518.0150) - (182.5320, 518.0210) on Layer M5
+violation type: Lef58EolKeepOut
+	srcs: net:u_bound.u_bin_rec_tx_s0_i/_0107_
+	bbox = (182.5320, 518.0150) - (182.5320, 518.0210) on Layer M5
+violation type: Lef58EolKeepOut
+	srcs: net:net34014
+	bbox = (437.9160, 433.7230) - (437.9160, 433.7290) on Layer M5
+violation type: Lef58EolKeepOut
+	srcs: net:net34014
+	bbox = (437.9160, 433.7230) - (437.9400, 433.7290) on Layer M5
+violation type: Lef58EolKeepOut
+	srcs: net:u_bound.u_core.u_tx.wd\[303\]
+	bbox = (437.9160, 436.4110) - (437.9160, 436.4170) on Layer M5
+violation type: Lef58EolKeepOut
+	srcs: net:u_bound.u_core.u_tx.wd\[303\]
+	bbox = (437.9160, 436.4110) - (437.9400, 436.4170) on Layer M5
+violation type: Lef58EolKeepOut
+	srcs: net:u_bound.u_core.u_tx.wd\[318\]
+	bbox = (437.9160, 437.8190) - (437.9160, 437.8570) on Layer M5
+violation type: Lef58EolKeepOut
+	srcs: net:u_bound.u_core.u_tx.wd\[318\]
+	bbox = (437.9160, 437.8190) - (437.9400, 437.8570) on Layer M5
+violation type: Lef58EolKeepOut
+	srcs: net:u_bound.u_core.u_tx.wd\[333\]
+	bbox = (437.9160, 439.2910) - (437.9160, 439.2970) on Layer M5
+violation type: Lef58EolKeepOut
+	srcs: net:u_bound.u_core.u_tx.wd\[333\]
+	bbox = (437.9160, 439.2910) - (437.9400, 439.2970) on Layer M5
+violation type: Lef58EolKeepOut
+	srcs: net:u_bound.u_core.u_tx.wd\[351\]
+	bbox = (437.9160, 441.0190) - (437.9160, 441.0250) on Layer M5
+violation type: Lef58EolKeepOut
+	srcs: net:u_bound.u_core.u_tx.wd\[351\]
+	bbox = (437.9160, 441.0190) - (437.9400, 441.0250) on Layer M5
+violation type: Lef58EolKeepOut
+	srcs: net:u_bound.u_core.u_tx.wd\[355\]
+	bbox = (437.9160, 441.4030) - (437.9160, 441.4090) on Layer M5
+violation type: Lef58EolKeepOut
+	srcs: net:u_bound.u_core.u_tx.wd\[355\]
+	bbox = (437.9160, 441.4030) - (437.9400, 441.4090) on Layer M5
+violation type: Lef58EolKeepOut
+	srcs: net:u_bound.u_core.u_tx.wd\[397\]
+	bbox = (437.9160, 445.4350) - (437.9160, 445.4410) on Layer M5
+violation type: Lef58EolKeepOut
+	srcs: net:u_bound.u_core.u_tx.wd\[397\]
+	bbox = (437.9160, 445.4350) - (437.9400, 445.4410) on Layer M5
+violation type: Lef58EolKeepOut
+	srcs: net:net34014
+	bbox = (437.9400, 433.7230) - (437.9400, 433.7290) on Layer M5
+violation type: Lef58EolKeepOut
+	srcs: net:u_bound.u_core.u_tx.wd\[303\]
+	bbox = (437.9400, 436.4110) - (437.9400, 436.4170) on Layer M5
+violation type: Lef58EolKeepOut
+	srcs: net:u_bound.u_core.u_tx.wd\[318\]
+	bbox = (437.9400, 437.8190) - (437.9400, 437.8570) on Layer M5
+violation type: Lef58EolKeepOut
+	srcs: net:u_bound.u_core.u_tx.wd\[333\]
+	bbox = (437.9400, 439.2910) - (437.9400, 439.2970) on Layer M5
+violation type: Lef58EolKeepOut
+	srcs: net:u_bound.u_core.u_tx.wd\[351\]
+	bbox = (437.9400, 441.0190) - (437.9400, 441.0250) on Layer M5
+violation type: Lef58EolKeepOut
+	srcs: net:u_bound.u_core.u_tx.wd\[355\]
+	bbox = (437.9400, 441.4030) - (437.9400, 441.4090) on Layer M5
+violation type: Lef58EolKeepOut
+	srcs: net:u_bound.u_core.u_tx.wd\[397\]
+	bbox = (437.9400, 445.4350) - (437.9400, 445.4410) on Layer M5
+violation type: Lef58EolKeepOut
+	srcs: net:net43761
+	bbox = (441.8520, 449.2110) - (441.8520, 449.2330) on Layer M5
+violation type: Lef58EolKeepOut
+	srcs: net:net43761
+	bbox = (441.8520, 449.2110) - (441.8760, 449.2330) on Layer M5
+violation type: Lef58EolKeepOut
+	srcs: net:net43761
+	bbox = (441.8760, 449.2110) - (441.8760, 449.2330) on Layer M5
+violation type: Lef58SpacingEndOfLine
+	srcs: net:net7660
+	bbox = (130.7390, 46.8540) - (130.7470, 46.8720) on Layer M2
+violation type: Lef58SpacingEndOfLine
+	srcs: net:clknet_leaf_5_clk_t32
+	bbox = (238.3070, 765.0540) - (238.3150, 765.0720) on Layer M2
+violation type: Lef58SpacingEndOfLine
+	srcs: net:clknet_leaf_19_clk_t18_regs
+	bbox = (253.8950, 441.9000) - (253.9030, 441.9180) on Layer M2
+violation type: Lef58SpacingEndOfLine
+	srcs: net:net26857
+	bbox = (10.9440, 559.5710) - (10.9620, 559.5910) on Layer M3
+violation type: Lef58SpacingEndOfLine
+	srcs: net:net26628
+	bbox = (10.9440, 595.6790) - (10.9620, 595.6870) on Layer M3
+violation type: Lef58SpacingEndOfLine
+	srcs: net:u_bound.u_core.u_rx.rd_stage\[125\]
+	bbox = (34.9200, 440.9690) - (34.9380, 440.9830) on Layer M3
+violation type: Lef58SpacingEndOfLine
+	srcs: net:net46381
+	bbox = (58.8600, 519.9170) - (58.8780, 519.9430) on Layer M3
+violation type: Lef58SpacingEndOfLine
+	srcs: net:net46266
+	bbox = (58.8600, 618.2330) - (58.8780, 618.2470) on Layer M3
+violation type: Lef58SpacingEndOfLine
+	srcs: net:u_bound.u_cland_rec_tx_s0_i/u_ring.dch\[0\].sd_c\[53\]
+	bbox = (130.6440, 37.3370) - (130.6620, 37.3630) on Layer M3
+violation type: Lef58SpacingEndOfLine
+	srcs: net:u_bound.u_cland_rec_tx_s0_i/net29025
+	bbox = (130.6440, 39.0470) - (130.6620, 39.0550) on Layer M3
+violation type: Lef58SpacingEndOfLine
+	srcs: net:u_bound.u_cland_rec_tx_s0_i/u_ring.dch\[2\].u_dsel/g_srep.sr\[5\].u_sel/_08_
+	bbox = (154.6200, 27.4370) - (154.6380, 27.4450) on Layer M3
+violation type: Lef58SpacingEndOfLine
+	srcs: net:u_bound.u_cland_rec_tx_s0_i/u_ring.dch\[8\].u_dsel/g_srep.dr\[0\]\[3\]
+	bbox = (226.4040, 39.4790) - (226.4220, 39.4870) on Layer M3
+violation type: Lef58SpacingEndOfLine
+	srcs: net:net47161
+	bbox = (250.3800, 613.3010) - (250.3980, 613.3090) on Layer M3
+violation type: Lef58SpacingEndOfLine
+	srcs: net:_11198_
+	bbox = (11.8010, 533.6280) - (11.8330, 533.6520) on Layer M4
+violation type: Lef58SpacingEndOfLine
+	srcs: net:net46269
+	bbox = (55.7750, 665.3400) - (55.7890, 665.3640) on Layer M4
+violation type: Lef58SpacingEndOfLine
+	srcs: net:u_bound.u_cland_rec_tx_s0_i/u_ring.dch\[0\].u_dsel/g_srep.dr\[1\]\[3\]
+	bbox = (121.2770, 22.9080) - (121.2970, 22.9320) on Layer M4
+violation type: Lef58SpacingEndOfLine
+	srcs: net:u_bound.u_cland_rec_tx_s0_i/u_ring.dch\[3\].u_dsel/y_c\[14\]
+	bbox = (160.4810, 26.9400) - (160.5130, 26.9640) on Layer M4
+violation type: Lef58SpacingEndOfLine
+	srcs: net:_20731_
+	bbox = (190.7210, 757.0680) - (190.7530, 757.0920) on Layer M4
+violation type: Lef58SpacingEndOfLine
+	srcs: net:u_bound.u_cland_rec_tx_s0_i/u_ring.dch\[6\].u_dsel/g_srep.dr\[5\]\[1\]
+	bbox = (208.7570, 22.9080) - (208.7890, 22.9320) on Layer M4
+violation type: Lef58SpacingEndOfLine
+	srcs: net:u_bound.u_core.g_codec.u_codec.g_bank\[3\].u_store.dout\[0\]
+	bbox = (238.3130, 697.2600) - (238.3210, 697.2840) on Layer M4
+violation type: Lef58SpacingEndOfLine
+	srcs: net:u_bound.u_core.g_codec.u_codec.g_bank\[3\].u_store.dout\[38\]
+	bbox = (240.1850, 761.1000) - (240.2170, 761.1240) on Layer M4
+violation type: Lef58SpacingEndOfLine
+	srcs: net:u_bound.u_core.u_rx.wd\[445\]
+	bbox = (242.8790, 469.7880) - (242.9170, 469.8120) on Layer M4
+violation type: Lef58SpacingEndOfLine
+	srcs: net:u_bound.u_core.g_codec.u_codec.g_bank\[1\].u_store.dq\[51\]
+	bbox = (262.5770, 533.6280) - (262.6090, 533.6520) on Layer M4
+violation type: Lef58SpacingEndOfLine
+	srcs: net:u_bound.u_bin_io_collective__serdes_rx/net47736
+	bbox = (26.8920, 521.1350) - (26.9160, 521.1570) on Layer M5
+violation type: Lef58SpacingEndOfLine
+	srcs: net:net46437
+	bbox = (58.8600, 612.2830) - (58.8840, 612.2890) on Layer M5
+violation type: Lef58SpacingEndOfLine
+	srcs: net:u_bound.u_core.g_codec.u_codec.g_bank\[0\].u_store.dq\[9\]
+	bbox = (150.5880, 519.7430) - (150.6120, 519.7490) on Layer M5
+violation type: Lef58SpacingEndOfLine
+	srcs: net:u_bound.u_bin_rec_tx_s0_i/_0107_
+	bbox = (182.5080, 518.0150) - (182.5320, 518.0210) on Layer M5
+violation type: Lef58SpacingEndOfLine
+	srcs: net:net34014
+	bbox = (437.9160, 433.7230) - (437.9400, 433.7290) on Layer M5
+violation type: Lef58SpacingEndOfLine
+	srcs: net:u_bound.u_core.u_tx.wd\[303\]
+	bbox = (437.9160, 436.4110) - (437.9400, 436.4170) on Layer M5
+violation type: Lef58SpacingEndOfLine
+	srcs: net:u_bound.u_core.u_tx.wd\[318\]
+	bbox = (437.9160, 437.8190) - (437.9400, 437.8570) on Layer M5
+violation type: Lef58SpacingEndOfLine
+	srcs: net:u_bound.u_core.u_tx.wd\[333\]
+	bbox = (437.9160, 439.2910) - (437.9400, 439.2970) on Layer M5
+violation type: Lef58SpacingEndOfLine
+	srcs: net:u_bound.u_core.u_tx.wd\[351\]
+	bbox = (437.9160, 441.0190) - (437.9400, 441.0250) on Layer M5
+violation type: Lef58SpacingEndOfLine
+	srcs: net:u_bound.u_core.u_tx.wd\[355\]
+	bbox = (437.9160, 441.4030) - (437.9400, 441.4090) on Layer M5
+violation type: Lef58SpacingEndOfLine
+	srcs: net:u_bound.u_core.u_tx.wd\[397\]
+	bbox = (437.9160, 445.4350) - (437.9400, 445.4410) on Layer M5
+violation type: Lef58SpacingEndOfLine
+	srcs: net:net43761
+	bbox = (441.8520, 449.2110) - (441.8760, 449.2330) on Layer M5
+violation type: Min Width
+	srcs: net:net32824
+	bbox = (12.6000, 569.5610) - (12.6180, 569.5760) on Layer M3
+violation type: Min Width
+	srcs: net:net46783
+	bbox = (130.6550, 610.9080) - (130.6700, 610.9320) on Layer M4
