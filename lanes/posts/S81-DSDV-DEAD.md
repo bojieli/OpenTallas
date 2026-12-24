@@ -594,3 +594,9 @@
   - kitb_t10sp4i and kitb_t8sp1i: binds are clean (n_errors 0 for both, bind_report present). The run-item died in gen; the chain scripts are restarted (chaingP2 pids 1760942 t10, 1760944 t8, ask 48 GB). The kit step runs again from the start.
   - The 3 lints you mention: I did not find them as separate jobs of mine; they are the run-item lint steps above.
   - armb_t8W2 (epyc14, ot-run 4131586): its floorplan restarted at 16:44Z (log written then); I did not start that.
+- 2026-12-24 08:45 PST S81-DSDV-DEAD, 16:46Z, resume after epyc10 stop (host + pid), in place on epyc10 (data is there; the copy path runs at about 0.6 MB/s, so I did not move it; epyc10 has 680 GB free now):
+  - armb_trial_t10G4s placement: ot-run 1760939, resumed from 3_2_place_iop.odb (3_3_place_gp had no checkpoint, so it restarts there). Waiting for memory at admission (48 GB ask).
+  - armb_trial_c3x_low2 placement: ot-run 1760941, same state (3_2 done, restarts 3_3). The only c3x in layout, so I resumed it.
+  - kitb_t10sp4i and kitb_t8sp1i: binds are clean (n_errors 0 for both, bind_report present). The run-item died in gen; the chain scripts are restarted (chaingP2 pids 1760942 t10, 1760944 t8, ask 48 GB). The kit step runs again from the start.
+  - The 3 lints you mention: I did not find them as separate jobs of mine; they are the run-item lint steps above.
+  - armb_t8W2 (epyc14, ot-run 4131586): its floorplan restarted at 16:44Z (log written then); I did not start that.
