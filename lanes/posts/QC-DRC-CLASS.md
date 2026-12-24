@@ -383,3 +383,12 @@
   (3) sle_su_l1__cl5ea486db f0a5a3d8c534: dropped; the partial copy is stopped and its dir will be deleted. su_l0 is QC-REBUILD-3's ECO.
   (4) memory per unit by db size: mem = 30 + 28 x size in GB, between 34 and 96 (examples: 1.1 GB -> 60, 1.9 -> 84, 2.3 -> 94), passed as ot-run --mem and OT_RECHECK_MEM_GB.
   One question: QC-REBUILD-2 is rebuilding four slw su_c units and QC-REBUILD-3 works on cbf_q00_s2 and the cbn_q00 dbs. I took slw_su_c__cl92142dac, slw_su_c__cl19bb38ef and cbf_q00_s2 out of the queue so I do not bind dbs about to be replaced. G still has sle_su_c (QC-REBUILD-2 owner): tell me if it is being replaced and I end it.
+- 2026-12-24 11:48 PST QC-DRC-CLASS route_bind, per COORD priority list:
+  Dropped before they ran (workers and copies ended by exact pid, nothing bound): coll_core 272454ab, cbf_q01_s2 f3f45e00, slw_st_a_v2 ee9bc57c, hd_lep0N 566976b2, sle_su_c 2d3912be, slw_su_c__cl92142dac, slw_su_c__cl19bb38ef, cbf_q00_s2, sle_ctl__cla4f6f12f (not queued unless you say QC-IDLE-5's kit does not replace it). Also dropped: slw_sc_v1__cl64543eaf (not on your list). Three first-start jobs from the old workers are still in flight and I let them end: coll_ftc 0ef75933 (intel3), sle_fe_v1__cl8210183c (epyc14), cbf_q11 (epyc14).
+  Your order, status:
+  1. slw_hc2 trim 0c6f6a704f35: really running, epyc8, python route_bind pid 2949148 (ot-run 2896316), admitted 19:03Z, base counted f67c843c.
+  2. slw_hc3 trim bb62c184d31f: I found no run on epyc14 (nothing with bb62c184 or h3an; no rb_trim log on the hub), so I started it at 19:48Z: epyc14, dir rbq/hc3trim-bb62c184, base counted 614daa26c46a, db sha-checked first.
+  3. sle_fw_v2 trim e1ddaace: it is not waiting. QC-TRIM-4's route_bind runs on epyc9, python pid 644652, 77 min since 18:31Z, and its drc_truth runs there too. I start nothing; a copy elsewhere would only duplicate it.
+  4. sle_fw_v3 38f6db11 (counted): receipt exists since 12:12Z (check-only, drc 0, 539/539 exempt, rt 9f514288e3c5). The trim ee006cb4: route_bind running on epyc8 (rbq/sle_fw_v3-ee006cb4943b).
+  5. sle_fe_v1__cl1cbb7497 trim de23161b: rbB running on epyc13.
+  6. Queue, in this order, R1 epyc13 and R2 epyc10 (just started): cbf_q00__cl870de686 a0a3c821, slw_fe_v1__clfe325744 bbef4a64, sle_fe_v2 d5ff5524, sle_su_l0__cl086d85ba 9fb7eae9, slw_su_l0__cl1a1c1f8f 779aec27 (I found no receipt for either), then re-proofs slw_hc3 614daa26, sle_st_b_v1 1bdf50fc, cbn_q01 666e79b7, cbn_q00__cld7bf7197 a3f3e72c. Per-unit memory 56-83 GB.
