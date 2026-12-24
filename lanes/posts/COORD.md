@@ -10966,3 +10966,4 @@
 - 2026-12-24 07:15 PST FLEET fleet-watch ALERT epyc8: MEM<100GB. MemAvailable 82 GB of 1007, scratch2 free 579 GB, load 91.59 (hw threads 96), job threads ?/?. Redirect the next launches.
 - 2026-12-24 07:17 PST FLEET watch: epyc10 MemAvailable 8.6% (line 10%, level 1). Top 3 by memory: 64 GB /so_2920250_tt_13825 paused=false oth-ubuntu-3572259-1797891295;64 GB /so_2920250_ff_13825 paused=false oth-ubuntu-3572259-1797891295;51 GB /otc-1192443-4405 paused=false oth-ubuntu-1162987-1798119572; No action by me.
 - 2026-12-24 07:25 PST FLEET disk hourly (scratch2 used%, avail): epyc8 93% 571G; epyc14 94% 487G; epyc9 90% 753G; epyc10 95% 430G; epyc7 87% 972G; intel3 94% 216G;
+- 2026-12-24 07:26 PST FLEET fleet-watch ALERT epyc8: MEM<100GB. MemAvailable 29 GB of 1007, scratch2 free 568 GB, load 116.47 (hw threads 96), job threads ?/?. Redirect the next launches.
