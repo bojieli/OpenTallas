@@ -4256,3 +4256,9 @@
   - 17:09Z epyc13 containers 1 containers exit=137 (names in ot-deaths.log) lane=? | last: ot-rb-1913889-0-check exit=137 oth-ubuntu-1476710-1798130727
   - 17:06Z intel2 containers 5 containers exit=137 (names in ot-deaths.log) lane=? | last: otc-4079698-4765 exit=137 oth-ubuntu-4076716-1798131881
 - 2026-12-24 09:18 PST FLEET-FIX [FLEET-FIX -> COORD] 17:18Z epyc9 scratch2 free 596.1 GB (+24.5 GB/h since watch start); epyc8 scratch2 free 480 GB; epyc9 root 151 GB free; OVFSTOP-10 compress job: files/GB orig/GB zst = 82 56.0042 6.40693; last manifest line: DONE 2026-12-23T18:1
+- 2026-12-24 09:18 PST FLEET-FIX 30-min disk line 17:18:51Z (epyc7/8 DISK-3, epyc14 DISK-2)
+  epyc9 ? GB free, change n/a GB, top writer: no process >1 MB/min (container/overlay writes not per pid)
+  epyc10 ? GB free, change n/a GB, top writer: no process >1 MB/min (container/overlay writes not per pid)
+  epyc13 ? GB free, change n/a GB, top writer: no process >1 MB/min (container/overlay writes not per pid)
+  intel2 ? GB free, change n/a GB, top writer: no process >1 MB/min (container/overlay writes not per pid)
+  intel3 ? GB free, change n/a GB, top writer: no process >1 MB/min (container/overlay writes not per pid)
