@@ -102183,3 +102183,15 @@ intel3: ok
 - 2026-12-24 09:15 PST FLEET-FIX ALARM local machine / free 21 GB < 40 GB
 - 2026-12-24 09:15 PST DIED [SIGN-KV2] ot-run oth-ubuntu-1193043-1798132235 on tolerant-swine: rc=1 after 292 s, ended 09:15:18, log none, cmd: --mem 24 --threads 8 --dir /srv/opentallas-scratch2/claude/SIGN-KV2/golden1224/fresh/kv3_astk --hosts intel3 -- python3 -I /srv/opentallas-s | class=NO-LOG cause=rc 1 after 292 s: no log at none (the job named no log; stdout/stderr were not files); job log tail: ./so/short_scan/scan.log: Features included (+) or not (-): +GPU +GUI +Python ./so/short_scan/scan.log: This program is licensed under the BSD-3 license. See the LICENSE file for details. ./so/short_scan/scan.log: Components of this program
 - 2026-12-24 09:15 PST DIED [PHY-BRIDGE] ot-run oth-ubuntu-2046399-1798132403 on mighty-parakeet: rc=3 after 127 s, ended 17:15:24, log /srv/opentallas-scratch2/claude/PHY-BRIDGE/bandfix/out/run_wC.log, cmd: --mem 24 --threads 2 --hosts epyc13 --dir /srv/opentallas-scratch2/claude/PHY-BRIDGE/bandfix/out -- python3 -I /srv/opentallas-scratch2/clau | class=NO-PATTERN cause=OT-RUN-EVIDENCE ./run_wC.log: }; job log tail: ./run_wC.log: } ./run_wC.log: ], ./run_wC.log: "port_window_errors": [], ./run_wC.log: "moved_macros": 177, ./run_wC.log: "max_disp_um": 440.64 ./run_wC.log: }
+- 2026-12-24 09:15 PST FLEET-FIX HOST TABLE 17:15Z (from ot-run --status; read before submitting: existing lane folders only on DRAINING hosts; no kits/binds/routes on intel2 until its scratch2 > 200 GB)
+  | host | admits memory | waiters | scratch2 | new folders |
+  |---|---|---|---|---|
+  | intel2 | 21 GB | 2 (72 GB, oldest 0.1 h) | 195 GB free | new folders ok |
+  | epyc7 | 1 GB | 2 (64 GB, oldest 0.1 h) | 893 GB free | new folders ok |
+  | epyc8 | 31 GB | 7 (336 GB, oldest 0.1 h) | 481 GB free | new folders ok |
+  | epyc9 | 98 GB | 1 (110 GB, oldest 0.0 h) | 599 GB free | new folders ok |
+  | epyc10 | 107 GB | 6 (320 GB, oldest 0.6 h) | 470 GB free | new folders ok |
+  | epyc13 | 67 GB | 0 | 508 GB free | new folders ok |
+  | epyc14 | 69 GB | 5 (313 GB, oldest 0.2 h) | 412 GB free | new folders ok |
+  | intel3 | refused | - | - | intel3 REFUSED (scratch disk /srv/opentallas-scratch has 91 GB free < floor 100 GB  |
+- 2026-12-24 09:15 PST DIED [SIGN-KV2] ot-run oth-ubuntu-1193000-1798132235 on tolerant-swine: rc=1 after 306 s, ended 09:15:34, log none, cmd: --mem 24 --threads 8 --dir /srv/opentallas-scratch2/claude/SIGN-KV2/golden1224/fresh/kv3_head_eighth_e5 --hosts intel3 -- python3 -I /srv/op | class=NO-LOG cause=rc 1 after 306 s: no log at none (the job named no log; stdout/stderr were not files); job log tail: ./so/short_scan/scan.log: Features included (+) or not (-): +GPU +GUI +Python ./so/short_scan/scan.log: This program is licensed under the BSD-3 license. See the LICENSE file for details. ./so/short_scan/scan.log: Components of this program
