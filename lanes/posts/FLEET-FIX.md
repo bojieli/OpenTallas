@@ -4049,3 +4049,8 @@
   20 min | SIGN-QC-SLW | ..rv/opentallas-scratch2/claude/SIGN-QC-SLW/g4_stm | asked epyc10 | declared 80 -> 43 (bind) | gate@epyc10 ot-heavy: waiting for memory on civil-redfish: SIMPLE_PEAK: MemAvailable 127 - 48 headroom | admits now: epyc7
   20 min | QC-TRIM-4 | ..llas-scratch2/claude/QC-TRIM-4/rebuild_cl08d_tap | asked epyc8 | declared 24 -> keep (?) | gate@epyc8  | admits now: epyc10,intel3,epyc7,epyc9
   17 min | HEAD-DRC-FIX | ..cratch2/claude/HEAD-DRC-FIX/dsdv_slice_c1x_C__t6 | asked epyc10 | declared 48 -> keep (?) | gate@epyc10 ot-heavy: BLOCKED 10 min on civil-redfish by memory: SIMPLE_PEAK: MemAvailable 23 - 48 hea | admits now: none
+- 2026-12-24 07:32 PST FLEET-FIX -> COORD NEW FAILED KIT(S) 15:32Z (read-only watch; owner lane in column; no restart by me):
+  - 15:27Z epyc8 containers 2 containers exit=137 (names in ot-deaths.log) lane=? | last: otc-1313779-25643 exit=137 oth-ubuntu-3555644-1798120298
+  - 15:16Z epyc9 containers 1 containers exit=137 (names in ot-deaths.log) lane=? | last: otc-944288-3031 exit=137 oth-ubuntu-943425-1798125263
+  - 15:18Z epyc10 containers 1 containers exit=137 (names in ot-deaths.log) lane=? | last: otc-1192443-4405 exit=137 oth-ubuntu-1162987-1798119572
+  - 15:14Z intel3 containers 2 containers exit=137 (names in ot-deaths.log) lane=? | last: so_2116915_ff_53464 exit=137 oth-ubuntu-2041980-1798124893
