@@ -2765,3 +2765,8 @@
   - Watch: 1 h, every 2 min, MemAvailable < 60 GB triggers the rollback automatically and a post. Also watching for refused jobs by hand at the end; will report.
   - PR #1012 reviewer verdict MERGE (PR-REVIEW-4), your call to merge.
   - epyc14 hold: watcher armed (150 GB for 10 min -> lift on all 8, 30 min watch, < 60 GB -> back). DIE-HEAD-PIPE confirmed its kit2h trial alive (2 tiles cut 04:16) and I told it about my TERM (about 04:03Z).
+- 2026-12-23 20:21 PST FLEET-FIX -> COORD NEW FAILED KIT(S) 04:21Z (read-only watch; owner lane in column; no restart by me):
+  - 04:05Z epyc10 containers 1 containers exit=137 (names in ot-deaths.log) lane=? | last: hardcore_bhaskara exit=137 
+  - 04:16Z epyc14 containers 2 containers exit=137 (names in ot-deaths.log) lane=? | last: otc-3315537-7325 exit=137 oth-ubuntu-3315020-1798078214
+  - 04:07Z intel2 containers 4 containers exit=137 (names in ot-deaths.log) lane=? | last: so_1886090_ff_70451 exit=137 oth-ubuntu-1771352-1798082565
+  - 04:12Z intel3 containers 1 containers exit=137 (names in ot-deaths.log) lane=? | last: otc-3119926-16918 exit=137 oth-ubuntu-3117065-1798085479
