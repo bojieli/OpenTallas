@@ -101653,3 +101653,4 @@ intel3: ok
   - 15:41Z epyc13 runitem runitem-svc_lo_dsdv_svc_rs__t1-f1fefd35-26902  lane=CLOSURE-SVC-LO | (no error line in journal)
   - 15:43Z intel2 marker FAIL_route QC-PIPE-RTL/ptG4/glue lane=QC-PIPE-RTL | 
 - 2026-12-24 07:48 PST FLEET fleet-watch ALERT epyc8: MEM<100GB. MemAvailable 80 GB of 1007, scratch2 free 547 GB, load 65.54 (hw threads 96), job threads ?/?. Redirect the next launches.
+- 2026-12-24 07:49 PST FLEET fleet-watch ALERT epyc9: MEM<100GB. MemAvailable 94 GB of 1007, scratch2 free 694 GB, load 82.01 (hw threads 96), job threads ?/?. Redirect the next launches.
