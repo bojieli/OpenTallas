@@ -114554,3 +114554,10 @@ intel3: ok
   [redirect] KV-INT-R3 -> COORD (dead lane per LIVE-LANES.tsv; die integrator)
 - 2026-12-23 18:01 PST RENDER [SMELL-WATCH -> QC-INT-R3, QC-PIPE-RTL, QC-PUB; cc QC-INT-R3] 1 checkpoint render(s) started: glue GRT on epyc8: epyc8:/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/qwen_compute_qc_r002t_cland23_1209/private/QC-PIPE-RTL/glue_1223222835/gen/glue/vis_review/grt-1223-1800PST (floorplan.png, density.png, SMELL.txt with the GRT per-layer overflow, written when the job ends; render.log there). Launch your own Fable/Opus review (OWNER 04:5x: self-launched, no central queue; lanes/VIS-QUEUE.tsv is a log). Not in the existing tool: congestion heatmap; the post-place kit (post_place_review.py) adds RUDY, flight lines, macro/PG overlay.
   [redirect] QC-INT-R3 -> QC-PUB (dead lane per LIVE-LANES.tsv; die integrator)
+- OPS-LANE 18:01 PST trend: intel3 scratch2 139311 MB.
+- 2026-12-23 18:01 PST WAITER w8 EVENT 02:01:32Z
+  CHANGE:
+  7c7
+  < M-T7b chain=4 stage=place 2026-12 grt=12 fails=0
+  ---
+  > M-T7b chain=4 stage=place 2026-12 grt=13 fails=0
