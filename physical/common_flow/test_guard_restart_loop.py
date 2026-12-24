@@ -17,12 +17,15 @@ W=%(w)s; B=$W/run/logs/asap7/d/base; R=$W/run/results/asap7/d/base
 echo "STUB $*" >> $W/calls.txt
 n=$(wc -l < $W/calls.txt); act=$(sed -n "${n}p" $W/plan.txt)
 d=0; g=0; case "$*" in *DETAIL_PLACEMENT_ARGS=*) d=1;; esac; case "$*" in *GPL_ROUTABILITY_DRIVEN=0*) g=1;; esac
-echo "D=$d G=$g dp=$([ -e $R/3_5_place_dp.odb ] && echo 1 || echo 0) dptmp=$([ -e $R/3_5_place_dp.odb.tmp ] && echo 1 || echo 0) gp=$([ -e $R/3_3_place_gp.odb ] && echo 1 || echo 0) rz=$([ -e $R/3_4_place_resized.odb ] && echo 1 || echo 0)" >> $W/state.txt
+echo "D=$d G=$g dp=$([ -e $R/3_5_place_dp.odb ] && echo 1 || echo 0) pl=$([ -e $R/3_place.odb ] && echo 1 || echo 0)$([ -e $R/3_place.sdc ] && echo 1 || echo 0) fl=$([ -e $R/3_5_place_dp-failed.odb ] && echo 1 || echo 0) gp=$([ -e $R/3_3_place_gp.odb ] && echo 1 || echo 0) rz=$([ -e $R/3_4_place_resized.odb ] && echo 1 || echo 0)" >> $W/state.txt
 case "$act" in
   loop) printf '%%s' '%(loop)s' > $B/3_3_place_gp.tmp.log; sleep 40;;
-  dpl) : > $B/3_5_place_dp.tmp.log; echo partial > $R/3_5_place_dp.odb; echo partial > $R/3_5_place_dp.odb.tmp; sleep 40;;
+  dpl) : > $B/3_5_place_dp.tmp.log; echo partial > $R/3_5_place_dp.odb; echo x > $R/3_place.odb; echo x > $R/3_place.sdc; echo evidence > $R/3_5_place_dp-failed.odb; sleep 40;;
   clean) printf '%%s' '%(clean)s' > $B/3_3_place_gp.tmp.log; sleep 3;;
   sleep) sleep 6;;
+  dplold) : > $B/3_5_place_dp.tmp.log; printf '%%s' '%(loop)s' > $B/3_3_place_gp.tmp.log; sleep 40;;
+  dplshort) : > $B/3_5_place_dp.tmp.log; sleep 8;;
+  sleep8) sleep 8;;
   dplsleep) : > $B/3_5_place_dp.tmp.log; sleep 7;;
   loopsleep) printf '%%s' '%(loop)s' > $B/3_3_place_gp.tmp.log; sleep 6;;
   rc*) exit ${act#rc};;
@@ -62,8 +65,8 @@ def test_routability_stop_then_hang_in_3_5_ends_in_a_fallback_run_rc_0_not_143(t
     assert "OT_GPL_RB_GUARD 2 routability resets" in r.stdout and "OT_DPL_DIAMOND_LIMIT" in r.stdout
     assert "OT_GUARD_RESTART 2 rc 0" in r.stdout and "OT_GUARD_RESTART_LIMIT" not in r.stdout
     # the partial 3_5 odb of the killed run is gone in the last run; the 3_3 / 3_4 results stay
-    assert state[2] == "D=1 G=1 dp=0 dptmp=0 gp=1 rz=1", state
-    assert state[1] == "D=0 G=1 dp=0 dptmp=0 gp=1 rz=1", state
+    assert state[2] == "D=1 G=1 dp=0 pl=00 fl=1 gp=1 rz=1", state
+    assert state[1] == "D=0 G=1 dp=0 pl=00 fl=0 gp=1 rz=1", state
 
 
 def test_diamond_stop_then_routability_stop_accumulates_both_fallbacks(tmp_path):
@@ -71,7 +74,7 @@ def test_diamond_stop_then_routability_stop_accumulates_both_fallbacks(tmp_path)
     assert r.returncode == 0, r.stdout + r.stderr
     assert calls[1] == "STUB place DETAIL_PLACEMENT_ARGS=-max_displacement {400 400}"
     assert calls[2] == "STUB place DETAIL_PLACEMENT_ARGS=-max_displacement {400 400} GPL_ROUTABILITY_DRIVEN=0"
-    assert state[1].startswith("D=1 G=0 dp=0 dptmp=0 "), state          # partial 3_5 odb removed before the first restart
+    assert state[1].startswith("D=1 G=0 dp=0 pl=00 fl=1 "), state          # partial 3_5 odb removed before the first restart
     assert (w / "run/dpl_diamond_timeout.json").exists() and (w / "run/gpl_routability_guard.json").exists()
 
 
@@ -191,3 +194,24 @@ def test_boundary_just_below_the_limit_does_not_stop_at_the_limit_stops(tmp_path
     assert at[:3] == ["3600", "1", "0"] and at[3] == "1"
     above = _probe(tmp_path, 1000 + 7200, 1000, env="unset OT_DPL_DIAMOND_LIMIT_S;")
     assert above[2] == "0"
+
+
+def test_a_3_5_log_left_by_an_earlier_run_does_not_count_in_the_restart(tmp_path):
+    """run 1 leaves a 3_5 log and is stopped by the routability guard; the restart must not read that log as its own (per-run T0, not the wrapper's T0)."""
+    r, calls, _, _ = run(tmp_path, ["dplold", "sleep8"], env_extra={"OT_DPL_DIAMOND_LIMIT_S": "3"})
+    assert len(calls) == 2 and r.returncode == 0 and "OT_DPL_DIAMOND_LIMIT 3_5" not in r.stdout and "OT_GPL_RB_GUARD 2" in r.stdout, r.stdout + r.stderr
+
+
+def test_make_command_line_variable_cannot_beat_override():
+    """the premise of the override rule, on the real make"""
+    import tempfile
+    with tempfile.TemporaryDirectory() as d:
+        (Path(d) / "Makefile").write_text("override export DETAIL_PLACEMENT_ARGS = -use_diamond_legalizer\nall:\n\t@echo $(DETAIL_PLACEMENT_ARGS)\n")
+        out = subprocess.run(["make", "-s", "-C", d, "DETAIL_PLACEMENT_ARGS=-max_displacement"], capture_output=True, text=True).stdout.strip()
+    assert out == "-use_diamond_legalizer"
+
+
+def test_a_kit_with_override_export_is_not_limited_and_says_so(tmp_path):
+    r, calls, _, _ = run(tmp_path, ["dplshort"], cfg="override export DETAIL_PLACEMENT_ARGS = -use_diamond_legalizer -max_displacement {400 400}\n", env_extra={"OT_GPL_RB_MAX": "0"})
+    assert len(calls) == 1
+    assert "OT_DPL_DIAMOND_LIMIT 3_5" not in r.stdout and r.stdout.count("OT_DPL_DIAMOND_LIMIT off: the kit sets DETAIL_PLACEMENT_ARGS with 'override'") == 1

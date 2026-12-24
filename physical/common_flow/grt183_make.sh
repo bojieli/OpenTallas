@@ -562,6 +562,7 @@ ff_check() {   # sets gstop, prints the class line
 # placement-blockage hooks the kit chains (rowless_block) stay in force.  Marker run/dpl_diamond_timeout.json; no gate, margin or check changes.
 DPL_LIM=${OT_DPL_DIAMOND_LIMIT_S:-$(cfg_num OT_DPL_DIAMOND_LIMIT_S 3600)}
 dpl_kit_args() { sed -n 's/^[[:space:]]*\(override[[:space:]]\+\)\?export[[:space:]]\+DETAIL_PLACEMENT_ARGS[[:space:]]*[:?]\?=[[:space:]]*\(.*\)$/\2/p' "$W/config.mk" 2>/dev/null | tail -1; }
+dpl_kit_override() { grep -Eq '^[[:space:]]*override[[:space:]]+export[[:space:]]+DETAIL_PLACEMENT_ARGS' "$W/config.mk" 2>/dev/null; }   # make: a command-line variable cannot beat 'override'
 dpl_fallback_args() { local a; a=$(dpl_kit_args); a=${a//-use_diamond_legalizer/}; printf '%s' "$a" | sed 's/[[:space:]]\+/ /g;s/^ //;s/ $//'; }
 dstop=""; dpl_t0=""; dpl_fb=""; gpl_fb=""; RUN_T0=$T0   # dpl_fb / gpl_fb: that guard's fallback is applied in the current run, so the guard is off in it (RESTART-LOOP 12-24)
 dpl_check() {   # $1 = stage pid: past the limit inside the diamond 3_5 -> stop the stage, set dstop
@@ -570,6 +571,7 @@ dpl_check() {   # $1 = stage pid: past the limit inside the diamond 3_5 -> stop 
   Dl=$(ls "$W"/run/logs/asap7/*/base/3_5_place_dp.tmp.log 2>/dev/null | head -1)
   [ -n "$Dl" ] && [ "$(stat -c %Y "$Dl")" -ge "$RUN_T0" ] || { dpl_t0=""; return 1; }
   case " $(dpl_kit_args) " in *" -use_diamond_legalizer "*) ;; *) return 1;; esac
+  if dpl_kit_override; then [ -n "${dpl_ovr_noted:-}" ] || { echo "OT_DPL_DIAMOND_LIMIT off: the kit sets DETAIL_PLACEMENT_ARGS with 'override', a make command-line fallback cannot replace it"; dpl_ovr_noted=1; }; return 1; fi
   now=$(date +%s); [ -n "$dpl_t0" ] || dpl_t0=$now
   [ $((now - dpl_t0)) -ge "$DPL_LIM" ] || return 1
   echo "OT_DPL_DIAMOND_LIMIT 3_5 detailed_placement with -use_diamond_legalizer over $((now - dpl_t0)) s (limit $DPL_LIM s): stopping the stage (process group $pid), restarting with the default legalizer $(date -u '+%F %T')"
@@ -681,10 +683,10 @@ watch_run "$@"; rc=$?
 # RESTART-LOOP 12-24 (COORD: #1136 diamond limit + #1138 routability guard merged into ONE loop).  After ANY guard stop the stage is run again with the fallback of every
 # guard that has fired so far (no -use_diamond_legalizer; GPL_ROUTABILITY_DRIVEN=0) and the guards that have not fired still watching, at most OT_GUARD_MAX_RESTARTS
 # (default 3, env or 'export OT_GUARD_MAX_RESTARTS = N' in config.mk; 0 = no restart) restarts.  The final run's rc is returned; a stop beyond the cap ends the wrapper
-# with rc 22 and one OT_GUARD_RESTART_LIMIT line.  A restart first removes the partial 3_5 outputs of the stopped run (dpl_partial_clean): 3_3 / 3_4 results stay.
+# with rc 22 and one OT_GUARD_RESTART_LIMIT line.  A restart first removes the partial 3_5 outputs of the stopped run (dpl_partial_clean: ORFS names 3_5_place_dp.odb, 3_place.odb, 3_place.sdc, read from kit results dirs on epyc7; 3_5_place_dp-failed.odb is the kept failure evidence): 3_3 / 3_4 results stay.
 GUARD_MAX=${OT_GUARD_MAX_RESTARTS:-$(cfg_num OT_GUARD_MAX_RESTARTS 3)}
 dpl_partial_clean() { local Rc f; Rc=$(ls -d "$W"/run/results/asap7/*/base 2>/dev/null | head -1); [ -n "$Rc" ] || return 0
-  for f in 3_5_place_dp.odb 3_5_place_dp.odb.tmp 3_5_place_dp.sdc 3_5_place_dp.sdc.tmp; do rm -f "$Rc/$f"; done; }
+  for f in 3_5_place_dp.odb 3_place.odb 3_place.sdc; do rm -f "$Rc/$f"; done; }
 nrst=0; DFB=""
 while [ -n "$dstop" ] || [ -n "$gstop2" ]; do
   if [ "$nrst" -ge "$GUARD_MAX" ]; then
