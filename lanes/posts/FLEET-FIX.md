@@ -4453,3 +4453,7 @@
   21 min | SIGN-S81-1222 | ..1222/resign/tp/slice_station__t42__cl4bd1432c/rb | asked epyc9 | declared 72 -> 43 (bind) | gate@epyc9 ot-heavy: waiting for memory on renewed-glider: SIMPLE_PEAK: MemAvailable 80 - 48 headroom | admits now: epyc10,intel3
   18 min | QC-REBUILD | ..opentallas-scratch2/claude/QC-REBUILD/cl5ea_hold | asked epyc14 | declared 64 -> keep (?) | gate@epyc14 ot-heavy: waiting for memory on exact-sole: SIMPLE_PEAK: MemAvailable 93 - 48 headroom - 3 | admits now: epyc10,intel3
 - 2026-12-24 11:43 PST FLEET-FIX [FLEET-FIX -> COORD] 19:43Z epyc9 scratch2 free 373.8 GB (+13.4 GB/h since watch start); epyc8 scratch2 free 311 GB; epyc9 root 151 GB free; OVFSTOP-10 compress job: files/GB orig/GB zst = 82 56.0042 6.40693; last manifest line: DONE 2026-12-23T18:1
+- 2026-12-24 11:46 PST FLEET-FIX -> COORD NEW FAILED KIT(S) 19:46Z (read-only watch; owner lane in column; no restart by me):
+  - 19:34Z epyc10 runitem runitem-svc_hi_dsdv_svc_rs__t6_rs-a015e299  lane=M11-SVC-HI | (no error line in journal)
+  - 19:34Z epyc10 KW_FAIL runitem.log RS-T6-ROWS/b/specs_t6_rs_g3s lane=? | KW_FAIL gen: KIT_RTL_CLOSURE {} REGION_GUIDE none: type svc_hi_dsdv_svc_rs__t6_rs has no placement_guides; no 
+  - 19:36Z intel2 containers 2 containers exit=137 (names in ot-deaths.log) lane=? | last: ot-rb-3099472-0-check exit=137 oth-ubuntu-3097366-1798135889

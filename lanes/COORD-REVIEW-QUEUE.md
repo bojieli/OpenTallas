@@ -103206,3 +103206,7 @@ intel3: ok
   One question: QC-REBUILD-2 is rebuilding four slw su_c units and QC-REBUILD-3 works on cbf_q00_s2 and the cbn_q00 dbs. I took slw_su_c__cl92142dac, slw_su_c__cl19bb38ef and cbf_q00_s2 out of the queue so I do not bind dbs about to be replaced. G still has sle_su_c (QC-REBUILD-2 owner): tell me if it is being replaced and I end it.
 - 2026-12-24 11:46 PST SMELL [SMELL-WATCH -> S81-DSDV-LIVE; cc COORD] 1 kit-class(es): armb_t7z 1_1_yosys_canonicalize [SILENT] epyc14: log silent 1.2 h (> 1 h); render no-odb-yet. Early trigger (OWNER 04:1x): start the visual review and the structural root-cause fix now; the kits keep running and are NOT cancelled unless one also meets the unsignable-and-over-3-h rule. Evidence lanes/SMELL.tsv.
 - OPS-LANE 11:46 PST trend: intel3 scratch2 280034 MB.
+- 2026-12-24 11:46 PST FLEET-FIX -> COORD NEW FAILED KIT(S) 19:46Z (read-only watch; owner lane in column; no restart by me):
+  - 19:34Z epyc10 runitem runitem-svc_hi_dsdv_svc_rs__t6_rs-a015e299  lane=M11-SVC-HI | (no error line in journal)
+  - 19:34Z epyc10 KW_FAIL runitem.log RS-T6-ROWS/b/specs_t6_rs_g3s lane=? | KW_FAIL gen: KIT_RTL_CLOSURE {} REGION_GUIDE none: type svc_hi_dsdv_svc_rs__t6_rs has no placement_guides; no 
+  - 19:36Z intel2 containers 2 containers exit=137 (names in ot-deaths.log) lane=? | last: ot-rb-3099472-0-check exit=137 oth-ubuntu-3097366-1798135889
