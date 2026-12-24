@@ -102465,3 +102465,8 @@ intel3: ok
   - 17:57Z epyc10 containers 4 containers exit=137 (names in ot-deaths.log) lane=? | last: otc-3468143-27100 exit=137 oth-ubuntu-2340104-1798131715
   - 17:57Z epyc14 containers 3 containers exit=137 (names in ot-deaths.log) lane=? | last: dpkit-svc_hi_dsdv_svc_rs__t6-114393 exit=137 oth-ubuntu-113358-1798081990
   - 17:57Z intel3 containers 3 containers exit=137 (names in ot-deaths.log) lane=? | last: otc-1636246-21613 exit=137 oth-ubuntu-816112-1798131469
+- 2026-12-24 10:06 PST WAITER w8 EVENT 18:06:48Z
+  CHANGE:
+  1,2d0
+  < gate_t4 1
+  < gate_pk_t1 1
