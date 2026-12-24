@@ -640,3 +640,20 @@ def test_exception_bound_to_xy_and_db_sha_and_tap_um_names_are_exact(tmp_path):
     import re as _re
     src = Path(G.__file__).read_text()
     assert 'if name in ("reset.tap_um", "clock.tap_um"):' in src and 'name.endswith("tap_um")' not in src
+
+
+def test_exception_xy_compares_both_coordinates_and_needs_exactly_two_values(tmp_path):
+    p = geom_plan(tmp_path, [HEAD], st=[{"conn": "c", "regs_um": [[168.0, 532.0]]}])
+    raw = json.loads(p.read_text())
+    exc = {"site": "internal_stations[0:c].regs_um[0]", "core": "head0_e2", "reason": "legal on the counted db", "xy": [168.0, 533.0]}      # only y differs
+    raw["partition_types"]["ty1"]["station_in_core_exceptions"] = [exc]
+    p.write_text(json.dumps(raw))
+    fs = G.check_geom(p)
+    assert [x for x in fs if x.startswith("FAIL GEOM-STATION-IN-CORE")] and [x for x in fs if x.startswith("WARN GEOM-EXCEPTION-UNUSED")]
+    exc["xy"] = [168.0, 532.0]
+    p.write_text(json.dumps(raw))
+    assert not [x for x in G.check_geom(p) if x.startswith("FAIL")]
+    for bad in ([168.0, 532.0, 1.0], [168.0], []):
+        exc["xy"] = bad
+        p.write_text(json.dumps(raw))
+        assert [x for x in G.check_geom(p) if x.startswith("FAIL GEOM-EXCEPTION") and "xy must be" in x], bad
