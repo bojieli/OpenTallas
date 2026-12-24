@@ -384,6 +384,22 @@ class Hold(unittest.TestCase):
         self.assertTrue(any(o.startswith("hold removed: 2 line(s) for " + a) and str(m.RT / "rt-hold") in o for o in out), out)
         self.assertEqual(m.hold_cli(["rm"], out.append), 2)
 
+    def test_cli_rm_prefix_or_extension_removes_nothing(self):
+        """`hold rm` is exact: a PREFIX of a held sha, an extension of it, a glob or the wrong case deletes no hold and leaves the file byte-identical"""
+        m = self.m
+        a, b = self.c[1][:12], self.c[2][:12]
+        self.hold("# keep me", self.line(a), self.line(b), self.line("*"))
+        f = m.RT / "rt-hold"
+        before = f.read_bytes()
+        for arg in (a[:6], a[:11], a[:1], self.c[1], a + "0", a.upper(), "a*", "?" * 12, " " + a[:6]):
+            out = []
+            self.assertEqual(m.hold_cli(["rm", arg], out.append), 0, arg)
+            self.assertTrue(any(o.startswith("hold removed: 0 line(s) for " + arg) for o in out), (arg, out))
+            self.assertEqual(f.read_bytes(), before, arg)
+        out = []
+        self.assertEqual(m.hold_cli(["rm", a], out.append), 0)               # the exact sha still removes exactly its line
+        self.assertEqual(f.read_text(), "# keep me\n" + self.line(b) + "\n" + self.line("*") + "\n")
+
     def test_cli_list_hides_expired(self):
         m, out = self.m, []
         a, b = self.c[1][:12], self.c[2][:12]
