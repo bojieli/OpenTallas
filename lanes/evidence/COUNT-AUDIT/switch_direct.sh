@@ -25,6 +25,13 @@ if [ -n "$WR" ]; then
   [ -f "$L/evidence/EDGE-WAIVER/$NEW/verdict.json" ] || { echo "no SEAM verdict dir for the new sha"; exit 2; }
   grep -q -P "\t$NEW\t" "$L/evidence/SIGNED-DRC-SWEEP2/results.tsv" || { echo "no judged sweep row for the new sha"; exit 2; }
 fi
+# precondition (COORD 12-23): a pin dump of the NEW sha on the hub, a DIE-FIT FITS row (die_fit_row.py needs the sha known to the tally, CANDIDATES-WAITING or the archive index)
+PD=$(ls "$L"/evidence/CAND-RUNNER/pindump-*/*/"$NEW".json 2>/dev/null | head -1)
+[ -n "$PD" ] || { echo "PRECONDITION: no pin dump for the new sha under evidence/CAND-RUNNER/pindump-*/<unit>/$NEW.json"; exit 3; }
+python3 -I -c "import json,sys;d=json.load(open(sys.argv[1]));assert d.get('sha')==sys.argv[2] and not d.get('error') and d.get('pins'),'pin dump bad'" "$PD" "$NEW" || exit 3
+if ! grep -q -P "^$DIE\t$U\t.*\t${NEW:0:12}\t(FITS)\t" "$L/DIE-FIT.tsv" 2>/dev/null; then
+  echo "NOTE: no DIE-FIT FITS row for $DIE $U ${NEW:0:12}: the DIE-BOUND pin stays inert until die_fit_row.py --write has added it (and the sha must be in the tally, CANDIDATES-WAITING or the archive index)."
+fi
 B=$L/evidence/COUNT-AUDIT-BACKUPS-switch-$U-$(date +%Y%m%d-%H%M%S); mkdir -p "$B"
 cp -a "$L/COUNT-DIRECT.tsv" "$L/DIE-BOUND.tsv" "$L/DIE-OBLIGATION.tsv" "$L/DRC-EDGE-WAIVER.tsv" "$B/"
 D=$L/evidence/COUNT-AUDIT/${U}_direct; mkdir -p "$D"; cp "$SO" "$D/signoff.json"
