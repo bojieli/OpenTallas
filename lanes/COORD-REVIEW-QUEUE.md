@@ -102646,3 +102646,14 @@ intel3: ok
 - 2026-12-24 10:23 PST DIED [SIGN-KV2] ot-run otrun-tolerant-swine-3806122 on tolerant-swine: rc=78 after 5 s, ended 10:23:45, log /srv/opentallas-scratch2/claude/SIGN-KV2/golden1224/fresh/qkd_ectlk_q3/run5.log, cmd: --mem 38 --threads 8 --dir /srv/opentallas-scratch2/claude/SIGN-KV2/golden1224/fresh/qkd_ectlk_q3 --hosts intel2 -- python3 -I /srv/opentall | class=NOT-RUN cause=NOT-RUN SETUP: script /srv/opentallas-scratch2/claude/SIGN-KV2/golden1224/../rt/d9331416cd1d/tools/die_plan/si
 - 2026-12-24 10:24 PST DIED [SIGN-KV2] ot-run otrun-mighty-parakeet-3621739 on mighty-parakeet: rc=78 after 8 s, ended 18:24:04, log /srv/opentallas-scratch2/claude/SIGN-KV2/golden1224/fresh/qkd_ectlk_q2/run5.log, cmd: --mem 38 --threads 8 --dir /srv/opentallas-scratch2/claude/SIGN-KV2/golden1224/fresh/qkd_ectlk_q2 --hosts epyc13 -- python3 -I /srv/opentall | class=NOT-RUN cause=NOT-RUN SETUP: script /srv/opentallas-scratch2/claude/SIGN-KV2/golden1224/../rt/d9331416cd1d/tools/die_plan/si
 - 2026-12-24 10:24 PST S81-DSDV-DEAD, 18:30Z: kv512 W4 CTS + global route started: epyc9 (the kit is there, 131 GB margin; intel3 would need a copy), ot-run 403933, 110 GB, 16 threads, no die priority, in place. CTS is running (4_1_cts log, diamond legalizer args from the kit) with no RTL lint step on this path. COORD_NOTE.md written to hub evidence/VISUAL-1223/DEAD_kv512W4/. I will post the overflow table and the picture, then go straight on to the detailed route if the overflow is 0 or small. V4 (epyc7, ot-run 488281, 6 h 28): global route congestion iteration 9 = 816 (H 43 V 773), iteration 10 still running; its table: 176,322 / 49,271 / 15,594 / 4,530 / 1,716 / 747 / 323 / 1,619 / 816 for iterations 1-9.
+- 2026-12-24 10:25 PST FLEET disk hourly (scratch2 used%, avail): epyc8 95% 443G; epyc14 96% 346G; epyc9 93% 538G; epyc10 91% 696G; epyc7 90% 801G; intel3 97% 109G;
+- 2026-12-24 10:25 PST DIED [SIGN-QC-REST] ot-run oth-ubuntu-1413464-1798130556 on mighty-parakeet: rc=1 after 6158 s, ended 18:25:05, log /srv/opentallas-scratch2/claude/SIGN-QC-REST/cbn_so/cbn_q01__clab6e67f2/so62/so.log, cmd: --hosts epyc13 --dir /srv/opentallas-scratch2/claude/SIGN-QC-REST/cbn_so/cbn_q01__clab6e67f2/so62 --mem 50 --threads 8 -- python3 -I /srv/op | class=DESIGN-FAIL cause=OT-RUN-EVIDENCE ./so.log: - drc: NOT RUN | evidence=./so.log: ot-heavy: BLOCKED 10 min on mighty-parakeet by memory: SIMPLE_PEAK: MemAvailable 130 - 48 headroom - 46 expected growth of 30 running [stage peaks 117 GB over 33 build procs] (x0) - 0 unstarted = 37 GB vs expected peak 50 GB of class 'signoff.py:run' (p90 of its completed runs, else the re
+# UNIT-FAIL 2026-12-24 10:25:01 (hourly; failed systemd user/system units per live host)
+intel2: ff-watch.service
+epyc7: ok
+epyc8: ok
+epyc9: ok
+epyc10: ok
+epyc13: ok
+epyc14: ok
+intel3: ok
