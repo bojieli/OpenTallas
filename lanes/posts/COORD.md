@@ -11020,3 +11020,4 @@
 - 2026-12-24 09:34 PST FLEET epyc13 hourly: dockerd D-state 1 of 220 threads; io PSI avg10=1.75 avg60=1.93; load 120.19
 - 2026-12-24 09:41 PST FLEET-FIX URGENT TO COORD (direct): local machine / free 16 GB < 20 GB
 - 2026-12-24 09:50 PST FLEET epyc8 disk 09:50 PST: 94% used, 461 GB free (posted on change only: bucket or >=15 GB step; last 482 GB)
+- 2026-12-24 09:58 PST FLEET bigproc epyc10 09:58 PST: BIG pid 3379073 ppid 1 PSS 26.1 GB cgroup /user.slice/user-1000.slice/session-6445188.scope cmd: python3 -I dh_replay4.py /dev/shm/dh_h/real10/real9/bay_k4 /dev/shm/dh_h/real10/real9/bm_k5f e10 | parent: /usr/lib/systemd/systemd --system --deserialize=169 (outside ot-run; reported only, nothing stopped)
