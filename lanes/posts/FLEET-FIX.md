@@ -3548,3 +3548,9 @@
 - 2026-12-24 01:55 PST FLEET-FIX [FLEET-FIX -> COORD] epyc10 watch 09:55Z: MemAvailable 534 GB; containers HEAD merged DRC 0.0 GB (declared 120), pvec137455 0.0 GB (declared 64, class peak 195). No new job over 32 GB on epyc10 (COORD).
 - 2026-12-24 01:58 PST FLEET-FIX [WS-DISK -> COORD] ALARM workstation / has 7 GB free (step 10 GB: at 0 every lane stops) at 2026-12-24T09:55:01Z. Grew most since the last run: /home/ubuntu/OpenTallas +60MB; /tmp/svclortl2 +51MB; . Largest session dirs: /tmp/claude-1000/s/283140731038=112732MB /tmp/claude-1000/-home-ubuntu/f204cd04-b1e1-485a-941a-2dd4dcf77f76=8699MB /tmp/claude-1000/-home-ubuntu-OpenTallas/c228d9e1-f423-4eaf-829b-3bad2a9c2331=7857MB /tmp/claude-1000/-home-ubuntu-OpenTallas/d4c6ed1a-1073-4cec-8e4a-8d308402dd87=4376MB /tmp/claude-1000/hr_work/pr2=1290MB 
 - 2026-12-24 01:59 PST URGENT workstation / (md0p1) below 8 GB free: 7 GB at 09:59Z
+- 2026-12-24 02:00 PST FLEET-FIX 30-min disk line 10:00:49Z (epyc7/8 DISK-3, epyc14 DISK-2)
+  epyc9 ? GB free, change n/a GB, top writer: no process >1 MB/min (container/overlay writes not per pid)
+  epyc10 ? GB free, change n/a GB, top writer: no process >1 MB/min (container/overlay writes not per pid)
+  epyc13 ? GB free, change n/a GB, top writer: no process >1 MB/min (container/overlay writes not per pid)
+  intel2 ? GB free, change n/a GB, top writer: no process >1 MB/min (container/overlay writes not per pid)
+  intel3 ? GB free, change n/a GB, top writer: no process >1 MB/min (container/overlay writes not per pid)
