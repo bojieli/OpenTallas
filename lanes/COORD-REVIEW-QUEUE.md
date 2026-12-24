@@ -104055,3 +104055,14 @@ intel3: ok
 - OPS-LANE 14:22 PST trend: intel3 scratch2 171205 MB.
 - 2026-12-24 14:23 PST DRIFT [MERGE-QUEUE -> COORD; cc ADMIT-TUNE-1, KIT-OPS-5] live tree differs from its recorded main sha (1 new): intel3: rt/current 8cbbaa38b594 != hub 0329247e6d14. Any live fix must land as a branch + COORD APPROVED; the merge queue lands it and ot-tools-sync deploys it.
 - 2026-12-24 14:23 PST DISK-RATE epyc9 /srv/opentallas-scratch2: free 190 GB, falling 47 GB/h, floor 50 GB in 3.0 h (state 1, was 0) LSOF+L1 holders: none (>=10 MB) on /srv/opentallas-scratch2 TOP-WRITERS on epyc9 (written last hour): KV-DIE-KIT 13 GB/h; PIN-GAP 13 GB/h; S81-DIE-KIT 10 GB/h; S81-DSDV-LIVE 7 GB/h; SIGN-KV2 5 GB/h (cron disk_rate.py; read-only)
+- 2026-12-24 14:23 PST SIGN-KV to COORD, STATE TABLE (hour 3). Nothing enqueued by me; records auto-queued by signoff.py: w292, w525, w524, w652, w781, w32.
+  RECEIPT OK drc 0 (18): cland w32 w292 w524 w525 w652 w781 w1057; ectlk q1 q3; core_rx core_tx; kvs_pcf; astk_ex_s; pv_fin_s8_pin; cdc_pc; head_eighth_e5 (old sha). 
+  RECEIPT MISSING: ectlk_q2 (refused: 1 temp obstruction; rerun with db as own base running, intel2); pcc_h_head_p (refused oom 44 GB, rerun owed at 45); core_peer, core_order (ctl), pcc ctl (ran, no OK line: REFUSED oom likely, rerun at 48 GB owed); kvs_pcf_h_head_p, e1, e2_abf6eff1, kv3_astk, core_prompt, tp8_pv_join (chains still waiting); ingest_eng R2/base (48 GB, not started); io_cor (2 GB, queued epyc9 85 GB).
+  SIGNED with receipt (6): w292 TT +80.71/FF -25.97 (14 rst_n/rst_xn ends); w525 +160.90/+6.04; w524 +161.23/+12.14; w652 +162.5/+10.2; w781 +160.53/-28.3 (ends not class-checked); w32 +77.34/-7.54 (SEAM M4 row owed). Embedded sdc_lint says FAIL on all (kit-mode PASS): COUNT-AUDIT decides.
+  DRC_TRUTH real 0 (load box, rule checked by me): w32 w292 w524 w525 w652 w781 q1 q2 q3 core_tx pcf pcf_h_head_p; astk_ex_s, cdc_pc (1 EOL row for SEAM), core_prompt (landed, rule check by me owed); w1057 hub 12-24 07:04 valid. Running at POOL: core_rx, pv_fin, astk, e1, e5(old sha), tp8_pv_join; queued: e5_trim, pv_pair_trim, e2_abf6eff1, pcc_h_head_p, core_order. pcc/ingest_eng real 1 (M3 corner), core_peer own record.
+  PIN GAP: 25 PASS; e5 and pv_pair FAILED -> trimmed by PIN-GAP (e5_trim 587a872c, pv_pair_trim 4d01da57): copied to intel3, sha checked; route_bind check + sign-off chain running there; drc_truth queued at POOL. cdc_pc/core_peer pin-gap: pending at PIN-GAP.
+  PINS vs PLAN: kv_cland = child cores (not checkable by plan row; parents named); other units: DIE-KV helper has no verdict for them as asked: unknown.
+  MERGED DRC (hard cores): marking not written.
+  ARCHIVE row: none made by me; index has counted dbs only.
+  PACKETS: 01 (w292, w525) with COUNT-AUDIT, open gaps stated; next after SEAM: w524, w652, w781, w32.
+  OTHER OPEN: eighth_e0 (kit/SDC regeneration, not started), kit-context lint reruns for q1/q3/core_prompt (not started), io_cor.
