@@ -285,7 +285,7 @@ def verify(old, new, W, H, margin_ok=True):
 
 
 FOLLOW_RADIUS = 60.0
-TAP_SEARCH = 240          # steps of 1.08 um: nearest legal tap site within ~260 um
+TAP_SEARCH = 1500          # ring search in 1.08 um steps: nearest legal tap site within ~1600 um
 
 
 def nearest_disp(pt, rs, disp):
@@ -301,6 +301,58 @@ def nearest_disp(pt, rs, disp):
 
 
 import re
+
+
+def _match(inst, pat):
+    """a hot-channel side names one macro (exact inst) or a group (fnmatch pattern, e.g. 'u_cap*')."""
+    import fnmatch
+    return inst == pat or fnmatch.fnmatchcase(inst, pat)
+
+
+def channel_width(rs_a, rs_b, ax):
+    """smallest facing gap along ax between any macro of side A and any macro of side B that overlap in the other axis
+    (None when no pair faces each other)."""
+    o = 1 - ax
+    best = None
+    for a in rs_a:
+        for b in rs_b:
+            if min(a[o + 2], b[o + 2]) - max(a[o], b[o]) <= EPS:
+                continue
+            g = max(b[ax] - a[ax + 2], a[ax] - b[ax + 2])
+            if g < -EPS:
+                continue
+            best = g if best is None else min(best, g)
+    return best
+
+
+def hot_channel_report(ms, old, new, demand, hot_factor):
+    """per requested hot channel: width before / after the spread and the width asked for (before x demand/capacity x factor)."""
+    out = []
+    for ax in (0, 1):
+        for e in (demand or {}).get("xy"[ax], []):
+            if not e.get("capacity"):
+                continue
+            ia = [k for k, m in enumerate(ms) if _match(m["inst"], e["a"])]
+            ib = [k for k, m in enumerate(ms) if _match(m["inst"], e["b"])]
+            b0 = channel_width([old[k] for k in ia], [old[k] for k in ib], ax)
+            b1 = channel_width([new[k] for k in ia], [new[k] for k in ib], ax)
+            h = e["demand"] / e["capacity"] * hot_factor
+            out.append({"axis": "xy"[ax], "a": e["a"], "b": e["b"], "macros_a": len(ia), "macros_b": len(ib),
+                        "before_um": None if b0 is None else round(b0, 3), "after_um": None if b1 is None else round(b1, 3),
+                        "ratio_x_factor": round(h, 4), "asked_um": None if b0 is None else round(b0 * h, 3)})
+    return out
+
+
+def hot_channel_errors(rep):
+    """a requested hot channel that did not grow (or was not found) is an error: the row would claim a widening it does not have."""
+    errs = []
+    for r in rep:
+        tag = "%s %s|%s" % (r["axis"], r["a"], r["b"])
+        if r["before_um"] is None or r["after_um"] is None:
+            errs.append("hot channel %s: no facing macro pair (a=%d b=%d macros)" % (tag, r["macros_a"], r["macros_b"]))
+        elif r["ratio_x_factor"] > 1.0 and r["after_um"] <= r["before_um"] + EPS:
+            errs.append("hot channel %s did not grow: %.2f -> %.2f um (asked %.2f)" % (tag, r["before_um"], r["after_um"], r["asked_um"]))
+    return errs
 
 
 def array_key(m):
@@ -376,9 +428,15 @@ def spread(P, tn, floor=60.0, min_gap=4.32, margin=34.56, grow=(0.0, 0.0), deman
     for ax, size in ((0, W), (1, H)):
         hot = {}
         for e in (demand or {}).get("xy"[ax], []):
-            if e["a"] in idx and e["b"] in idx and e.get("capacity") and uof[idx[e["a"]]] != uof[idx[e["b"]]]:
-                i, j = uof[idx[e["a"]]], uof[idx[e["b"]]]
-                hot[(i, j)] = hot[(j, i)] = e["demand"] / e["capacity"] * hot_factor
+            if not e.get("capacity"):
+                continue
+            ia = [k for k, m in enumerate(ms) if _match(m["inst"], e["a"])]
+            ib = [k for k, m in enumerate(ms) if _match(m["inst"], e["b"])]
+            for ka in ia:
+                for kb in ib:
+                    if uof[ka] != uof[kb]:
+                        i, j = uof[ka], uof[kb]
+                        hot[(i, j)] = hot[(j, i)] = e["demand"] / e["capacity"] * hot_factor
         reqw = {}
         for c in (demand or {}).get("cuts", []):
             if c["axis"] != "xy"[ax]:
@@ -419,6 +477,7 @@ def spread(P, tn, floor=60.0, min_gap=4.32, margin=34.56, grow=(0.0, 0.0), deman
                 raise SystemExit("margin violated on axis %d: %s" % (ax, r))
     for m, d in zip(ms, disp):
         m["origin_um"] = [round(m["origin_um"][0] + d[0], 4), round(m["origin_um"][1] + d[1], 4)]
+    info["hot_channels"] = hot_channel_report(ms, old, newr, demand, hot_factor)
     return t, ms, old, newr, disp, info
 
 
@@ -445,7 +504,35 @@ def _site_xy(v):
     return None
 
 
-def move_followers(t, rs_old, disp):
+def sink_follow_disp(base_state, rs_old, disp, names, step=1.08):
+    """displacement for each named tap from the sinks it fed in the BASE placement: every base sink is owned by the nearest
+    macro (any distance), the tap moves by the weight-averaged displacement of its sinks' owners, snapped to the 1.08 um tap
+    lattice so it keeps its site phase.  A tap that fed no sink is absent from the result (falls back to the 60 um rule).
+    returns {name: (dx, dy)}"""
+    import numpy as np
+    taps = base_state["taps"]
+    if not taps or not base_state["sinks"]:
+        return {}
+    S_, W_, near, _ = _assign([(x, y) for _, x, y in taps], base_state["sinks"])
+    R = np.array(rs_old, float)
+    D = np.array(disp, float)
+    owner = np.zeros(len(S_), int)
+    for i, (x, y) in enumerate(S_):
+        dx = np.maximum(np.maximum(R[:, 0] - x, 0), x - R[:, 2])
+        dy = np.maximum(np.maximum(R[:, 1] - y, 0), y - R[:, 3])
+        owner[i] = int(np.argmin(dx * dx + dy * dy))
+    out = {}
+    for k, (name, _, _) in enumerate(taps):
+        idx = np.where(near == k)[0]
+        if not len(idx) or name not in names:
+            continue
+        w = W_[idx]
+        d = (D[owner[idx]] * w[:, None]).sum(0) / w.sum()
+        out[name] = (round(round(d[0] / step) * step, 4), round(round(d[1] / step) * step, 4))
+    return out
+
+
+def move_followers(t, rs_old, disp, tap_disp=None):
     """positions that depend on macro positions move with the nearest macro (then legalised by legalise_taps)."""
     c = t.get("clock", {})
     cnt = {}
@@ -453,8 +540,17 @@ def move_followers(t, rs_old, disp):
     def s(k): 
         def f(p, v): p[k] = v
         return f
-    cnt["taps"] = _shift_pts([p for p in c.get("taps", []) if "xy" in p], g("xy"), s("xy"), rs_old, disp)
-    cnt["added_taps"] = _shift_pts([p for p in c.get("added_taps", []) if isinstance(p, dict) and "xy" in p], g("xy"), s("xy"), rs_old, disp)
+    tap_disp = tap_disp or {}
+    nsink = 0
+    for p in list(c.get("taps", [])) + [q for q in c.get("added_taps", []) if isinstance(q, dict)]:
+        if "xy" in p and p.get("kind") != "core" and p.get("name") in tap_disp:
+            dx, dy = tap_disp[p["name"]]
+            p["xy"] = [round(p["xy"][0] + dx, 4), round(p["xy"][1] + dy, 4)]
+            nsink += 1
+    cnt["taps_by_sinks"] = nsink
+    rest = lambda lst: [p for p in lst if "xy" in p and not (p.get("kind") != "core" and p.get("name") in tap_disp)]
+    cnt["taps"] = _shift_pts(rest(c.get("taps", [])), g("xy"), s("xy"), rs_old, disp)
+    cnt["added_taps"] = _shift_pts(rest([p for p in c.get("added_taps", []) if isinstance(p, dict)]), g("xy"), s("xy"), rs_old, disp)
     for key in ("sink_sites_um", "reach_fix_sinks"):
         lst = c.get(key, [])
         n = 0
@@ -478,6 +574,12 @@ def move_followers(t, rs_old, disp):
                 p[0] = round(p[0] + d[0], 4); p[1] = round(p[1] + d[1], 4); n += 1
     cnt["count_strap_sites"] = n
     n = 0
+    for p in (t.get("reset") or {}).get("local_taps_um", []) or []:
+        d = nearest_disp(p, rs_old, disp)
+        if d and (abs(d[0]) > EPS or abs(d[1]) > EPS):
+            p[0] = round(p[0] + d[0], 4); p[1] = round(p[1] + d[1], 4); n += 1
+    cnt["reset_local_taps"] = n
+    n = 0
     for k, v in (t.get("relay_sites") or {}).items():
         v = _site_xy(v)
         if v is not None:
@@ -488,8 +590,108 @@ def move_followers(t, rs_old, disp):
     return cnt
 
 
+def _nearest_free_site(x, y, clear, w, h, taken, boxes, limit=None, eps=1e-8, max_pops=20000):
+    """a legal 1.08-um tap site close to (x, y) (Manhattan): best-first search over 'escape' moves.  A candidate that is illegal moves out of
+    the obstacle blocking it (box edge, taken tap square, outline margin) along one axis, onto the lattice x + i * 1.08; candidates are
+    expanded in order of Manhattan distance from (x, y).  legal = inside the outline margin, >= clear per axis from every taken tap,
+    not inside any box.  Reaches L-shaped escapes (clears one obstacle per axis step); never returns an illegal site.
+    -> (d, x, y) or None when nothing legal within `limit` lattice steps (default TAP_SEARCH) or max_pops candidates."""
+    import heapq
+    import math
+    limit = TAP_SEARCH if limit is None else limit
+    lim = limit * 1.08
+    step = 1.08
+
+    def snap(v, v0):
+        return round(v0 + round((v - v0) / step) * step, 4)
+
+    def blocker(px, py):
+        """-> list of candidate escape coordinates [(axis, value)], empty when (px, py) is legal."""
+        out = []
+        if px < clear - eps:
+            out.append((0, clear - eps))
+        if px > w - clear + eps:
+            out.append((0, w - clear + eps))
+        if py < clear - eps:
+            out.append((1, clear - eps))
+        if py > h - clear + eps:
+            out.append((1, h - clear + eps))
+        if out:
+            return out
+        for a_, b_ in taken:
+            if abs(px - a_) < clear - eps and abs(py - b_) < clear - eps:
+                return [(0, a_ - clear + eps), (0, a_ + clear - eps), (1, b_ - clear + eps), (1, b_ + clear - eps)]
+        for a_, b_, c_, d_ in boxes:
+            if a_ + eps < px < c_ - eps and b_ + eps < py < d_ - eps:
+                return [(0, a_ + eps), (0, c_ - eps), (1, b_ + eps), (1, d_ - eps)]
+        return []
+
+    start = (snap(x, x), snap(y, y))
+    heap = [(0.0, start)]
+    seen = {start}
+    pops = 0
+    while heap and pops < max_pops:
+        d, (px, py) = heapq.heappop(heap)
+        pops += 1
+        esc = blocker(px, py)
+        if not esc:
+            return d, px, py
+        for ax, v in esc:
+            for dirn in (0, 1):                      # lattice sites on both sides of the edge, at or beyond it
+                if ax == 0:
+                    i = (math.floor if dirn == 0 else math.ceil)((v - x) / step + (-1e-9 if dirn == 0 else 1e-9))
+                    c = (round(x + i * step, 4), py)
+                else:
+                    i = (math.floor if dirn == 0 else math.ceil)((v - y) / step + (-1e-9 if dirn == 0 else 1e-9))
+                    c = (px, round(y + i * step, 4))
+                if c in seen or abs(c[0] - x) > lim or abs(c[1] - y) > lim:
+                    continue
+                seen.add(c)
+                heapq.heappush(heap, (abs(c[0] - x) + abs(c[1] - y), c))
+    return None
+
+
+def legalise_reset_taps(P, tn, here):
+    """reset.local_taps_um that reset_tree refuses ('blocked' / outside the interior) move to the nearest legal site
+    (reset_tree._free with the type's own blockages).  -> (moved [(i, from, to)], nolegal [(i, xy)])"""
+    t = P["partition_types"][tn]
+    pts = (t.get("reset") or {}).get("local_taps_um") or []
+    if not pts:
+        return [], []
+    sys.path.insert(0, str(here))
+    import reset_tree as RT
+    import schema
+    pl = schema.Plan(P)
+    w, h = t["outline_um"]
+    c = RT.CLEAR_UM
+    boxes = RT.blockages(t)
+    out_box = (c, c, w - c, h - c)
+    moved, nolegal = [], []
+    for i, p in enumerate(pts):
+        x, y = map(float, p)
+        if RT._free((x, y), boxes, out_box):
+            continue
+        extra = []                                           # sites _free refused after the box search accepted them
+        site = None
+        for _ in range(40):
+            r = _nearest_free_site(x, y, c, w, h, [], boxes + extra)
+            if r is None:
+                break
+            if RT._free((r[1], r[2]), boxes, out_box):
+                site = (r[1], r[2])
+                break
+            extra.append((r[1] - 0.6, r[2] - 0.6, r[1] + 0.6, r[2] + 0.6))
+        if site is None:
+            nolegal.append((i, [x, y]))
+        else:
+            pts[i] = [site[0], site[1]]
+            moved.append((i, [x, y], list(pts[i])))
+    return moved, nolegal
+
+
 def legalise_taps(P, tn, here):
     """taps that fall inside a macro halo / outside the outline: nearest legal 1.08 um site (schema/placement_obstacles)."""
+    import numpy as np
     sys.path.insert(0, str(here))
     import schema
     from placement_obstacles import placement_boxes
@@ -501,6 +703,7 @@ def legalise_taps(P, tn, here):
     eps = 1e-8
     boxes = list(placement_boxes(t, halo=clear).values()) + [(a - clear, b - clear, c + clear, d + clear) for a, b, c, d in ck.get("keepouts_um", [])]
     taken = [(x, y) for _, x, y, _ in schema.core_taps(pl, tn)]
+    taken += [tuple(map(float, p)) for p in (t.get("reset") or {}).get("local_taps_um", []) or []]     # reset_tree: no clock tap on a local reset tap
     if "grid" in str(ck.get("tap_mode", "")):
         taken += [(x, y) for _, x, y in schema._grid_taps(pl, tn)]      # R4 grid taps are derived from the plan: fixed obstacles
 
@@ -512,16 +715,7 @@ def legalise_taps(P, tn, here):
     for p in [p for p in ck["taps"] if p.get("kind") != "core" and "xy" in p] + [p for p in ck.get("added_taps", []) if "xy" in p]:
         x, y = p["xy"]
         if not legal(x, y):
-            best = None
-            for i in range(-TAP_SEARCH, TAP_SEARCH + 1):
-                for j in range(-TAP_SEARCH, TAP_SEARCH + 1):
-                    if best is not None and (abs(i) + abs(j)) * 1.08 >= best[0]:
-                        continue
-                    nx, ny = round(x + i * 1.08, 4), round(y + j * 1.08, 4)
-                    if legal(nx, ny):
-                        d = abs(nx - x) + abs(ny - y)
-                        if best is None or d < best[0]:
-                            best = (d, nx, ny)
+            best = _nearest_free_site(x, y, clear, w, h, taken, boxes)
             if best:
                 p["xy"] = [best[1], best[2]]
                 fixed.append((p.get("name"), [x, y], p["xy"]))
@@ -801,6 +995,7 @@ def rebalance_taps(P, tn, here, base_state, max_new=400):
     boxes = list(placement_boxes(t, halo=clear).values()) + [(a - clear, b - clear, c + clear, d + clear) for a, b, c, d in ck.get("keepouts_um", [])]
     taps = list(st["taps"])
     taken = [(x, y) for _, x, y in taps] + [(x, y) for _, x, y, _ in schema.core_taps(pl, tn)]
+    taken += [tuple(map(float, p)) for p in (t.get("reset") or {}).get("local_taps_um", []) or []]
     eps = 1e-8
 
     def legal(x, y):
@@ -809,32 +1004,29 @@ def rebalance_taps(P, tn, here, base_state, max_new=400):
                 and not any(a + eps < x < c - eps and b + eps < y < d - eps for a, b, c, d in boxes))
 
     def nearest_legal(x, y):
-        for r in range(0, 120):
-            best = None
-            for i in range(-r, r + 1):
-                for j in (-r, r) if abs(i) != r else range(-r, r + 1):
-                    nx, ny = round(x + i * 1.08, 4), round(y + j * 1.08, 4)
-                    if legal(nx, ny):
-                        d = abs(i) + abs(j)
-                        if best is None or d < best[0]:
-                            best = (d, nx, ny)
-            if best:
-                return best[1], best[2]
-        return None
+        r = _nearest_free_site(x, y, clear, w, h, taken, boxes, limit=300)
+        return None if r is None else (round(r[1], 4), round(r[2], 4))
     added = []
     skip = set()
+    movable = {p.get("name") for p in ck["taps"] if p.get("kind") != "core"} | {p.get("name") for p in ck.get("added_taps", [])}
+    entry = {p.get("name"): p for p in list(ck["taps"]) + list(ck.get("added_taps", [])) if "xy" in p}
+    reused = []
     first = st["G"].measure([(x, y) for _, x, y in taps], st["sinks"], cap, radius)
-    for _ in range(max_new):
+    for _ in range(max_new + 3 * len(taps)):          # every empty tap may be moved once, every tap may be skipped once
         S, W, near, dist = _assign([(x, y) for _, x, y in taps], st["sinks"])
         load = np.bincount(near, weights=W, minlength=len(taps))
         over = int((load > cap).sum())
         beyond = int((dist > radius + 1e-6).sum())
-        if over <= mb["over_cap"] and beyond <= mb["beyond"]:
+        empty_idx = [k for k in range(len(taps)) if load[k] <= 0 and taps[k][0] in movable and taps[k][0] not in skip]
+        n_empty = int((load <= 0).sum())
+        if over <= mb["over_cap"] and beyond <= mb["beyond"] and n_empty <= mb["empty"]:
             break
         cand = [k for k in np.argsort(-load) if load[k] > cap and (taps[k][0] not in skip)] if over > mb["over_cap"] else []
         if not cand:
             far = [i for i in np.argsort(-dist)[:50] if dist[i] > radius + 1e-6 and taps[near[i]][0] not in skip]
             cand = [int(near[far[0]])] if far and beyond > mb["beyond"] else []
+        if not cand and n_empty > mb["empty"] and empty_idx:       # only empty taps remain: put one to work next to the busiest tap
+            cand = [int(k) for k in np.argsort(-load) if load[k] >= 2 and taps[k][0] not in skip][:1]
         if not cand:
             break
         k = int(cand[0])
@@ -847,9 +1039,30 @@ def rebalance_taps(P, tn, here, base_state, max_new=400):
         order = idx[np.argsort(S[idx, ax])]
         half = order[len(order) // 2:] if S[order[-1], ax] - taps[k][1 + ax] >= taps[k][1 + ax] - S[order[0], ax] else order[:len(order) // 2]
         cx, cy = float(np.average(S[half, 0], weights=W[half])), float(np.average(S[half, 1], weights=W[half]))
+        reuse = empty_idx[0] if empty_idx else None
+        if reuse is not None:
+            taken = [t_ for t_ in taken if t_ != (taps[reuse][1], taps[reuse][2])]    # its old site is free again
         site = nearest_legal(cx, cy)
+        if site is None:                           # centroid walled in: try the sinks of that half, nearest to the centroid first
+            for m_ in sorted(half, key=lambda i_: abs(S[i_, 0] - cx) + abs(S[i_, 1] - cy))[:12]:
+                site = nearest_legal(float(S[m_, 0]), float(S[m_, 1]))
+                if site is not None:
+                    break
         if site is None:
             skip.add(taps[k][0])
+            continue
+        if reuse is not None:                      # an empty tap changes place instead of a new one being appended
+            nm = taps[reuse][0]
+            old_xy = (taps[reuse][1], taps[reuse][2])
+            taps[reuse] = (nm, site[0], site[1])
+            S2, W2, near2, _ = _assign([(x, y) for _, x, y in taps], st["sinks"])
+            if float(W2[near2 == reuse].sum()) <= 0.0:
+                taps[reuse] = (nm, old_xy[0], old_xy[1])
+                taken.append(old_xy)
+                skip.add(taps[k][0])
+                continue
+            taken.append(site)
+            reused.append((nm, list(old_xy), [site[0], site[1]]))
             continue
         if mode == "explicit":
             name = "clk_t%d" % (sum(1 for p in ck["taps"] if p.get("kind") != "core") + len(added))
@@ -865,8 +1078,11 @@ def rebalance_taps(P, tn, here, base_state, max_new=400):
             skip.add(taps[k][0])
             continue
         added.append({"name": name, "xy": [site[0], site[1]]})
+    for nm, _, new_xy in reused:
+        entry[nm]["xy"] = list(new_xy)
     (ck["taps"] if mode == "explicit" else ck.setdefault("added_taps", [])).extend(added)
     final = st["G"].measure([(x, y) for _, x, y in taps], st["sinks"], cap, radius)
+    rebalance_taps.reused = reused
     return len(added), {k: first[k] for k in ("beyond", "over_cap", "empty")}, {k: final[k] for k in ("beyond", "over_cap", "empty")}
 
 
@@ -901,6 +1117,7 @@ def main(argv=None):
     ap.add_argument("--group-gap", type=float, default=6.5, help="memory macros of one bank abutting within this gap move as one rigid group")
     ap.add_argument("--group-mode", choices=("mem", "gap", "none"), default="mem")
     ap.add_argument("--bit-radius", type=float, default=60.0, help="radius for ft_bit_sites.legalize_slots after the move")
+    ap.add_argument("--tap-rule60", action="store_true", help="taps follow only a macro within the follow radius (old rule) instead of the sinks they fed")
     ap.add_argument("--follow-radius", type=float, default=60.0)
     ap.add_argument("--hot-factor", type=float, default=1.25)
     ap.add_argument("--grow-x", type=float, default=0.0)
@@ -922,13 +1139,37 @@ def main(argv=None):
     demand = json.load(open(a.demand)) if a.demand else None
     base_state = tap_state(P, a.type, here) if not a.no_tap_fix else None
     t, ms, old, cur, disp, info = spread(P, a.type, a.floor, a.min_gap, a.margin, (a.grow_x, a.grow_y), demand, a.hot_factor, a.net_span, a.group_gap, a.group_mode)
-    fol = move_followers(t, old, disp)
+    tap_disp = {}
+    if base_state is not None and not a.tap_rule60:
+        names = {p.get("name") for p in t["clock"].get("taps", []) if p.get("kind") != "core"} | {p.get("name") for p in t["clock"].get("added_taps", [])}
+        tap_disp = sink_follow_disp(base_state, old, disp, names)
+    fol = move_followers(t, old, disp, tap_disp)
     rep = {"type": a.type, "before": before, "info": info, "followers_moved": fol}
+    rep["reset_local_taps_moved"] = []
+    rep["reset_local_taps_no_legal_site"] = []
+    if not a.no_tap_fix:
+        rm, rn = legalise_reset_taps(P, a.type, here)
+        rep["reset_local_taps_moved"], rep["reset_local_taps_no_legal_site"] = rm, rn
     if not a.no_tap_fix:
         fixed, nolegal = legalise_taps(P, a.type, here)
         rep["taps_legalised"] = len(fixed)
-        n_add, tb, ta = rebalance_taps(P, a.type, here, base_state)
+        try:
+            n_add, tb, ta = rebalance_taps(P, a.type, here, base_state) if not nolegal else (0, None, None)
+            passes = 1
+            while ta is not None and passes < 6:       # the reset relays (sinks) depend on the taps: re-measure until nothing changes
+                nx, _, ta2 = rebalance_taps(P, a.type, here, base_state)
+                passes += 1
+                if ta2 is not None:
+                    ta = ta2
+                n_add += nx
+                if nx == 0 and not getattr(rebalance_taps, "reused", []):
+                    break
+            rep["taps_rebalance_passes"] = passes
+        except ValueError as ex:                      # the row's explicit tap table is not legal: report, never traceback
+            n_add, tb, ta = 0, None, None
+            rep["taps_rebalance_error"] = str(ex)[:300]
         rep["taps_rebalance_added"] = n_add
+        rep["taps_relocated_empty"] = len(getattr(rebalance_taps, "reused", []))
         rep["taps_rebalance_before"] = tb
         rep["taps_rebalance_after"] = ta
         rep["taps_no_legal_site"] = nolegal
@@ -946,9 +1187,13 @@ def main(argv=None):
     rep["ft_sites_on_macros"] = len(conf)
     rep["ft_sites_on_macros_sample"] = conf[:10]
     rep["row_errors"] = row_errors(t, orig_slots)
+    rep["hot_channels"] = info.get("hot_channels", [])
+    rep["hot_channel_errors"] = hot_channel_errors(rep["hot_channels"])
+    for r in rep["hot_channels"]:
+        print("hot channel %(axis)s %(a)s | %(b)s: %(before_um)s -> %(after_um)s um (asked %(asked_um)s)" % r, file=sys.stderr)
     rep["moved_macros"] = sum(1 for d in disp if abs(d[0]) > EPS or abs(d[1]) > EPS)
     rep["max_disp_um"] = round(max(max(abs(d[0]), abs(d[1])) for d in disp), 2)
-    bad = bool(rep.get("taps_no_legal_site") or rep["ft_sites_on_macros"] or rep["row_errors"] or failed_st or rep.get("bit_sites_error"))
+    bad = bool(rep["hot_channel_errors"] or rep.get("taps_no_legal_site") or rep.get("reset_local_taps_no_legal_site") or rep.get("taps_rebalance_error") or rep["ft_sites_on_macros"] or rep["row_errors"] or failed_st or rep.get("bit_sites_error"))
     if not bad:
         with open(a.out, "w") as f:
             json.dump(P, f, indent=1)

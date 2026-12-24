@@ -671,3 +671,147 @@ def test_bit_sites_of_two_groups_are_legalised_together_and_overlaps_reported(tm
     assert a != b and abs(a[0] - b[0]) >= 1.404 - 1e-9
     t["ft_slots"][0]["bit_sites_um"][0][0] = [b[0] + 0.5, b[1]]                      # forced overlap with B
     assert any("bit sites overlap" in e for e in S.row_errors(t, t))
+
+
+def test_rebalance_relocates_empty_taps_instead_of_appending(monkeypatch):
+    P, _ = _rb_setup(monkeypatch, "explicit")
+    ck = P["partition_types"]["T"]["clock"]
+    ck["taps"] = [{"name": "clk", "xy": [100.0, 100.0]}, {"name": "clk_t1", "xy": [900.0, 900.0]}]    # clk_t1 lost its sinks
+    sinks = [(100.0, 100.0), (110.0, 100.0), (300.0, 100.0), (310.0, 100.0)]
+    st = {"taps": [("clk", 100.0, 100.0), ("clk_t1", 900.0, 900.0)], "sinks": sinks, "cap": 2, "radius": 400.0, "grid": 0, "G": _G}
+    monkeypatch.setattr(S, "tap_state", lambda P_, tn, here: st)
+    base = dict(st, taps=[("clk", 100.0, 100.0), ("clk_t1", 305.0, 100.0)])
+    n, before, after = S.rebalance_taps(P, "T", ".", base)
+    assert n == 0 and len(ck["taps"]) == 2 and before["empty"] == 1 and after["empty"] == 0 and after["over_cap"] == 0
+    assert ck["taps"][1]["name"] == "clk_t1" and ck["taps"][1]["xy"][0] < 400.0 and ck["taps"][1]["xy"] != [900.0, 900.0]
+    assert len(S.rebalance_taps.reused) == 1
+
+
+def test_sink_follow_disp_moves_a_tap_with_the_macro_that_owns_its_sinks():
+    st = {"taps": [("a", 500.0, 500.0), ("b", 900.0, 900.0)], "sinks": [(10.0, 10.0), (20.0, 10.0), (880.0, 880.0)]}
+    rs = [(0.0, 0.0, 100.0, 100.0), (850.0, 850.0, 950.0, 950.0)]
+    d = S.sink_follow_disp(dict(st, taps=[("a", 15.0, 10.0), ("b", 900.0, 900.0)]), rs, [(108.0, 0.0), (0.0, -54.0)], {"a", "b", "z"})
+    assert d["a"] == (108.0, 0.0) and d["b"] == (0.0, -54.0) and "z" not in d
+
+
+def test_nearest_free_site_escapes_boxes_and_taps_and_is_legal():
+    boxes = [(100.0, 100.0, 200.0, 200.0), (200.0, 100.0, 300.0, 200.0)]     # one wide obstacle 100..300
+    taken = [(150.0, 99.0)]
+    r = S._nearest_free_site(150.0, 150.0, 2.0, 1000.0, 1000.0, taken, boxes)
+    assert r is not None
+    d, x, y = r
+    assert not any(a + 1e-8 < x < c - 1e-8 and b + 1e-8 < y < d_ - 1e-8 for a, b, c, d_ in boxes)
+    assert not (abs(x - 150.0) < 2.0 and abs(y - 99.0) < 2.0)
+    assert 2.0 <= x <= 998.0 and 2.0 <= y <= 998.0
+    assert abs(d - (abs(x - 150.0) + abs(y - 150.0))) < 1e-6 and d <= 60.0 + 1.1            # nearest way out is the 50 um to the box edge
+    # an obstacle that covers everything within the limit: no site
+    assert S._nearest_free_site(150.0, 150.0, 2.0, 1000.0, 1000.0, [], [(0.0, 0.0, 1000.0, 1000.0)], limit=5) is None
+
+
+def test_reset_local_taps_follow_and_blocked_ones_move_to_a_free_site(tmp_path, monkeypatch):
+    import sys
+    import types
+    rt = types.ModuleType("reset_tree")
+    rt.CLEAR_UM = 4.32
+    rt.blockages = lambda t: [(100.0, 100.0, 300.0, 300.0)]
+    rt._free = lambda p, boxes, ob: ob[0] <= p[0] <= ob[2] and ob[1] <= p[1] <= ob[3] and not any(a < p[0] < c and b < p[1] < d for a, b, c, d in boxes)
+    sch = types.ModuleType("schema")
+    sch.Plan = lambda P: P
+    monkeypatch.setitem(sys.modules, "reset_tree", rt)
+    monkeypatch.setitem(sys.modules, "schema", sch)
+    P = _plan([_m("a", 100.0, 100.0, 200.0, 200.0)])
+    P["partition_types"]["T"]["reset"] = {"local_taps_um": [[200.0, 200.0], [800.0, 800.0]]}
+    moved, nolegal = S.legalise_reset_taps(P, "T", ".")
+    pts = P["partition_types"]["T"]["reset"]["local_taps_um"]
+    assert nolegal == [] and len(moved) == 1 and moved[0][0] == 0 and pts[1] == [800.0, 800.0]
+    assert rt._free(tuple(pts[0]), rt.blockages(None), (4.32, 4.32, 995.68, 995.68)) and abs(pts[0][0] - 200.0) + abs(pts[0][1] - 200.0) < 110.0
+    # follower: a local tap on a moving macro moves with it
+    P2 = _plan(_packed())
+    P2["partition_types"]["T"]["reset"] = {"local_taps_um": [[300.0, 300.0]]}
+    t2, ms, old, new, disp, info = S.spread(P2, "T")
+    S.move_followers(t2, old, disp)
+    assert P2["partition_types"]["T"]["reset"]["local_taps_um"][0] != [300.0, 300.0]
+
+
+def test_legalise_taps_keeps_clock_taps_off_reset_local_taps(monkeypatch, tmp_path):
+    _stub_schema(monkeypatch)
+    ck = {"taps": [{"name": "t", "xy": [800.0, 800.0]}], "added_taps": []}
+    P = _plan([_m("a", 100.0, 100.0, 200.0, 200.0)], clock=ck)
+    P["partition_types"]["T"]["reset"] = {"local_taps_um": [[800.0, 800.0]]}           # reset_tree: 'duplicate local reset tap'
+    fixed, nolegal = S.legalise_taps(P, "T", tmp_path)
+    assert nolegal == [] and [n for n, _, _ in fixed] == ["t"]
+    assert P["partition_types"]["T"]["clock"]["taps"][0]["xy"] != [800.0, 800.0]
+
+
+def test_main_repeats_rebalance_until_the_measure_settles(monkeypatch, tmp_path):
+    import json
+    _stub_schema(monkeypatch)
+    monkeypatch.setattr(S, "tap_state", lambda P, tn, here: {"taps": [], "sinks": []})
+    monkeypatch.setattr(S, "legalise_taps", lambda P, tn, here: ([], []))
+    monkeypatch.setattr(S, "legalise_reset_taps", lambda P, tn, here: ([], []))
+    calls = []
+
+    def fake(P, tn, here, base):
+        calls.append(1)
+        fake.reused = []
+        return (2, {}, {"beyond": 1}) if len(calls) < 3 else (0, {}, {"beyond": 0})
+    fake.reused = []
+    monkeypatch.setattr(S, "rebalance_taps", fake)
+    P = _plan(_packed(), clock={"taps": [], "added_taps": [], "sink_sites_um": []})
+    src, out = tmp_path / "p.json", tmp_path / "o.json"
+    src.write_text(json.dumps(P))
+    monkeypatch.setenv("SPREAD_TOOLS", str(tmp_path))
+    assert S.main([str(src), "T", str(out), "--report", str(tmp_path / "r.json")]) == 0
+    rep = json.load(open(tmp_path / "r.json"))
+    assert len(calls) == 3 and rep["taps_rebalance_passes"] == 3 and rep["taps_rebalance_added"] == 4
+
+
+def _hot_plan():
+    # three macros in a row, 50 um channels, 330 um of slack: an even stretch would give both channels 165 um
+    ms = [_m("u_cap.m0", 34.56, 100.0, 200.0, 200.0), _m("u_xr.m0", 284.56, 100.0, 200.0, 200.0), _m("other", 534.56, 100.0, 200.0, 200.0)]
+    return _plan(ms)
+
+
+def test_hot_channel_pattern_sides_grow_and_are_reported():
+    P = _hot_plan()
+    dem = {"x": [{"a": "u_cap*", "b": "u_xr*", "demand": 3.0, "capacity": 1.0}]}
+    t, ms, old, new, disp, info = S.spread(P, "T", demand=dem, floor=4.32)
+    hc = info["hot_channels"]
+    assert len(hc) == 1 and hc[0]["before_um"] == 50.0 and hc[0]["macros_a"] == 1 and hc[0]["macros_b"] == 1
+    assert hc[0]["asked_um"] == 187.5 and hc[0]["after_um"] >= 187.5 - 1e-6              # 50 x 3 x 1.25: more than the even 165
+    bc = ms[2]["origin_um"][0] - (ms[1]["origin_um"][0] + 200.0)
+    assert bc < hc[0]["after_um"]                                                         # the hot channel took the slack
+    assert S.hot_channel_errors(hc) == []
+
+
+def test_hot_channel_that_did_not_grow_fails_and_main_exits_3(tmp_path, monkeypatch):
+    import json
+    rep = [{"axis": "x", "a": "u_cap", "b": "u_xr", "macros_a": 1, "macros_b": 1, "before_um": 8.64, "after_um": 8.64,
+            "ratio_x_factor": 3.75, "asked_um": 32.4}]
+    assert any("did not grow" in e for e in S.hot_channel_errors(rep))
+    assert S.hot_channel_errors([dict(rep[0], after_um=40.0)]) == []
+    assert any("no facing macro pair" in e for e in S.hot_channel_errors([dict(rep[0], before_um=None, after_um=None)]))
+    # end to end: a demand entry naming macros that do not face each other stops the row; with a real channel it is written
+    P = _hot_plan()
+    P["partition_types"]["T"]["hard_cores"][2]["origin_um"] = [534.56, 600.0]          # 'other' does not face u_cap along x
+    src, out, dem = tmp_path / "p.json", tmp_path / "o.json", tmp_path / "d.json"
+    src.write_text(json.dumps(P))
+    dem.write_text(json.dumps({"x": [{"a": "u_cap*", "b": "other", "demand": 3.0, "capacity": 1.0}]}))
+    assert S.main([str(src), "T", str(out), "--no-tap-fix", "--demand", str(dem)]) == 3 and not out.exists()
+    dem.write_text(json.dumps({"x": [{"a": "u_cap*", "b": "u_xr*", "demand": 3.0, "capacity": 1.0}]}))
+    src.write_text(json.dumps(_hot_plan()))
+    assert S.main([str(src), "T", str(out), "--no-tap-fix", "--demand", str(dem), "--report", str(tmp_path / "r.json")]) == 0 and out.exists()
+    r = json.load(open(tmp_path / "r.json"))["hot_channels"][0]
+    assert r["after_um"] > r["before_um"]
+
+
+def test_hot_channel_check_catches_a_spread_that_ignores_the_demand(monkeypatch, tmp_path):
+    # the t3a failure: macros never moved, the row still claimed the widening.  Disable the widening and the check must trip.
+    import json
+    monkeypatch.setattr(S, "hot_channel_report", lambda ms, old, new, demand, hf: [
+        {"axis": "x", "a": "u_cap*", "b": "u_xr*", "macros_a": 1, "macros_b": 1, "before_um": 8.64, "after_um": 8.64, "ratio_x_factor": 3.75, "asked_um": 32.4}])
+    P = _hot_plan()
+    src, out, dem = tmp_path / "p.json", tmp_path / "o.json", tmp_path / "d.json"
+    src.write_text(json.dumps(P))
+    dem.write_text(json.dumps({"x": [{"a": "u_cap*", "b": "u_xr*", "demand": 3.0, "capacity": 1.0}]}))
+    assert S.main([str(src), "T", str(out), "--no-tap-fix", "--demand", str(dem)]) == 3 and not out.exists()
