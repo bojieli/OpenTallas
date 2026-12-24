@@ -48,6 +48,8 @@ A_RULES = ("Metal Spacing", "Lef58EolKeepOut", "Lef58SpacingEndOfLine")      # t
 LOAD_BOX_ENV = "OT_DRC_TRUTH_LOAD_BOX"      # "1" = judge real candidates with moved-origin passes; anything else = off (the default)
 LB_MT = 2000               # MTSAFEDIST of drt (drt-global.h): the load box of a check window is the window bloated by this
 LB_TOL = 60                # a false marker lies within this distance of a load-box line (99.92 % of 116,364 measured raw markers)
+LB_NEAR = 100              # a marker of the same rule and layer within this distance of the row in another grid (a shifted copy) keeps it real
+LB_CONTROL_LAYERS = ("M1", "M2", "M3", "M4", "M5", "M6", "M7", "M8", "M9")      # layers with planted controls (SEAM-REVIEW CTL10-13); any other layer is never dismissed
 LB_DISMISS = 45            # a row is dismissed only within this distance of a line of the grid that reports it (SEAM-REVIEW three-grid rule, COORD 12-24)
 LB_GRIDS = 3               # grids the judge needs: pass 1 and the two moved-origin passes
 LB_LONG = 1000             # a marker box longer than this is never dismissed
@@ -114,11 +116,19 @@ def _lb_never(m):
             or max(b[2] - b[0], b[3] - b[1]) > LB_LONG)
 
 
+def _lb_shifted_copy(k, others):
+    """a marker of the same rule and layer whose box lies within LB_NEAR of the row's box in any other grid: the row may be that marker with a few nm of partial geometry"""
+    b = k[2]
+    return any(o[0] == k[0] and o[1] == k[1] and o[2][0] <= b[2] + LB_NEAR and o[2][2] >= b[0] - LB_NEAR and o[2][1] <= b[3] + LB_NEAR and o[2][3] >= b[1] - LB_NEAR
+               for M in others for o in M)
+
+
 def load_box_judge(passes):
     """passes: [(grid, marks)] = grid 1 (the reported run) first, then the two moved-origin grids, all on the same metal.
     -> ({key: (verdict, detail)} for the markers of grid 1, anomalies).  Verdicts: NEVER (min-cut, long box), REAL (two or more grids report it, or
-    it lies > 45 nm from the line of the one grid that reports it), ARTEFACT (only grid 1 reports it, within 45 nm of a line of grid 1, and both other
-    grids exist and do not), UNDECIDED (fewer than three grids, or a reporting grid whose line is 46..60 nm away).  Anomalies = markers of ANY grid
+    it lies > 45 nm from the line of the one grid that reports it), ARTEFACT (only grid 1 reports it, within 45 nm of a line of grid 1, on a layer with planted
+    controls (M1-M9), both other grids exist, report at least one marker each (an empty moved pass proves nothing) and have no marker of the same rule and
+    layer within 100 nm of it), UNDECIDED (anything else near a line: fewer than three grids, an empty moved grid, a nearby marker, another layer, 46..60 nm).  Anomalies = markers of ANY grid
     that lie off that grid's lines and are missing elsewhere."""
     keyed = [(g, {_lb_key(m): m for m in marks if m.get("box") is not None and m.get("layer") is not None}) for g, marks in passes]
     out, anomalies = {}, []
@@ -133,7 +143,8 @@ def load_box_judge(passes):
                 v = "NEVER"
             elif sum(has) >= 2 or any(h and d > LB_TOL for h, d in zip(has, ds)):
                 v = "REAL"
-            elif len(keyed) >= LB_GRIDS and has[0] and ds[0] <= LB_DISMISS:
+            elif (len(keyed) >= LB_GRIDS and has[0] and ds[0] <= LB_DISMISS and k[1] in LB_CONTROL_LAYERS
+                  and all(q[1] for q in keyed[1:]) and not _lb_shifted_copy(k, [q[1] for q in keyed[1:]])):
                 v = "ARTEFACT"
             else:
                 v = "UNDECIDED"
@@ -609,6 +620,8 @@ def run(odb, image="openroad/orfs:asap7lock-ot6", threads=8, mem=32, docker=("do
                 raise ValueError("raw DRC markers and geometry report disagree")
             marks = measured
 
+        moved_sha = []
+
         def more(grid):
             """one more pass: private copy with the gcell origin at grid, guides cleared, metal untouched -> its raw markers"""
             n = "lb_%d_%d" % (grid[0], grid[2])
@@ -617,9 +630,12 @@ def run(odb, image="openroad/orfs:asap7lock-ot6", threads=8, mem=32, docker=("do
             env = ["-e", "ODB=/d/%s" % odb.name, "-e", "OUT=/w/%s.odb" % n] + [x for k, v in zip(("X0", "SX", "Y0", "SY"), grid) for x in ("-e", "%s=%d" % (k, v))]
             try:
                 subprocess.check_call(base + mounts + env + [image, OR, "-python", "-no_init", "-exit", "/w/%s.py" % n], stdout=subprocess.DEVNULL, timeout=timeout)
+                moved_sha.append(sha256_file(d / (n + ".odb")))
                 with open(d / (n + ".log"), "w") as log:
                     subprocess.check_call(base + mounts + [image, OR, "-threads", str(threads), "-no_init", "-exit", "/w/%s.tcl" % n], stdout=log, stderr=subprocess.STDOUT, timeout=timeout)
                 text = (d / (n + ".log")).read_text()
+                if re.search(r"(?m)^\[ERROR", text):
+                    raise ValueError("load-box pass %s printed an error line: %s" % (n, re.search(r"(?m)^\[ERROR.*$", text).group(0)[:200]))
                 got = parse_grid(text)
                 if got != tuple(grid):
                     raise ValueError("load-box pass ran on grid %s, wanted %s" % (got, tuple(grid)))
@@ -643,6 +659,12 @@ def run(odb, image="openroad/orfs:asap7lock-ot6", threads=8, mem=32, docker=("do
         res = classify(marks, load_box=dismiss)
         if lb and sha256_file(odb) != sha:
             raise ValueError("the database changed while it was checked")
+    if "load_box" in res:
+        try:
+            image_id = subprocess.check_output(list(docker) + ["image", "inspect", "--format", "{{.Id}}", image], stderr=subprocess.DEVNULL, timeout=60, text=True).strip() or None
+        except (OSError, subprocess.SubprocessError):
+            image_id = None
+        res["load_box"].update(image=image, image_id=image_id, pass_odb_sha256=[sha] + moved_sha)
     res.update(schema=SCHEMA, odb_sha256=sha, tool_sha256=hashlib.sha256((HERE / "drc_truth.py").read_bytes()).hexdigest(),
                geo_sha256=hashlib.sha256((HERE / "drc_truth_geo.py").read_bytes() + (HERE / "drc_truth_def.py").read_bytes()).hexdigest())
     return res
