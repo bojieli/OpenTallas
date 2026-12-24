@@ -116738,3 +116738,4 @@ epyc10: ok
 epyc13: ok
 epyc14: ok
 intel3: ok
+- 2026-12-23 21:25 PST FLEET-FIX to COORD, 05:26Z: epyc13 #1011 hour ended 05:21Z: min MemAvailable 292 GB, no rollback, 0 kernel OOM kills in the hour, no waiter, no "NO" verdict at high avail in the logs; the one red canary was disk saturation (separate). INSTALLED on epyc7 now (backups ot-heavy-reconcile.bak-ff-p90-1223-5ceefd835366, ot_admit_ledger.py.bak-ff-p90-1223-1effdb829a1f, ot-heavy.conf.bak-ff-p90-1223; new files from rt 93c2d5502ba2 = 5279ed93c510 / 400db7405e12, sha-checked before install; LEDGER_P90_MULT=1.2). Before install old vs new on live epyc7: gate verdicts the same (NO for 20/46/100 GB, ledger 232 GB reserved by die bursts), new MemAvailable-after-ledger 3-7 GB higher, --free now 0 where the old --free said 114 (the status/gate mismatch gone). 1 h watch (rollback below 60 GB MemAvailable, bash /tmp/ff_rollback.sh on epyc7) running until about 06:26Z. Hub next after that.
