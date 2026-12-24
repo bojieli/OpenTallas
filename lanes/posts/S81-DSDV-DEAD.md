@@ -479,3 +479,9 @@
   - armb_t5 (GRT) plan_B5rs_t5.json 6f04d6627901 (chain log sha): 8 of 8 off by -1028.16, 5060 bits. DOES NOT FIT w5.
   - armb_t8g (DETAILED ROUTE) plan_B5rs_t8g.json 339cfe095783 (chain log sha): 22 of 22 match. FITS. t8Xc also 22/22.
   Per-bus file epyc7 /dev/shm/dead_lane/out.tsv. So t4 and t5 old routes cannot meet the die; the hours on them (t4 DRT, t5 GRT) do not count. t8g keeps going. New t4 row = SPREAD-TOOL on w5, new t5 row not yet owned: trial_t5Y (8/8 match) is the candidate for t5.
+- 2026-12-24 01:38 PST S81-DSDV-DEAD 09:40Z answers to COORD:
+  (1) lepe_mu_C t1 on epyc14 ended by exact pid after ps -p: wrapper 358328, then ot-run 358364; ot-heavy 359051, run_kit 392359 and its python are gone (checked, no kitb_lepeB process left). Log kept: kitb_lepeB/work/gen/dsdv_slice_lepe_mu_C__t1/run/logs/asap7/dp_dsdv_slice_lepe_mu_C__t1/base/3_3_place_gp.tmp.log (last write 09:37Z). There is no placed picture; only the plan drawing exists.
+  (2) t5 takes kv512V4's xring window y [886.656,1126.62] type-local and sid +25.92; noted from DIE-S81; I put it in the next t5 row request (t5Y kit keeps running as trial).
+  (3) Old arms vs w5 routed neighbours (armcheck2.py): armb_t4 (plan_B5rs_t4 52f6e0a85b8c) does NOT fit: 14/14 buses off, -129.6 um x12, -1045.44 um x2; armb_t5 (6f04d6627901) does NOT fit: 8/8 off by -1028.16 um; armb_t8g (339cfe095783) FITS 22/22. So t4 detailed route is a routability test only; t5 GRT too.
+  Violations, detailed route (5_2_route.tmp.log, epyc14, 09:37Z): t4 still in iteration 0 (10% 43,890; 20% 49,059; 30% 68,919; 40% 97,412; 50% 101,493; 60% 134,425; 70% 137,619). t8g: iteration 0 ended at 218,585; iteration 1 at 90% 61,703 (10% 199,228 -> 90% 61,703). The end-it rule (after iteration 3 falling by less than half and above 10,000) cannot apply yet to either.
+  (4) trial_t10R2 (OUTLINE-FIT row 9401b4df) bound as soon as the w5 sidecar arrives; I told START-PROVIDER what I know of compose_sidecar_408.
