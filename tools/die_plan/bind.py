@@ -1359,6 +1359,9 @@ def instance_path_params(cells, defaults, rules):
     return audit
 
 
+
+HARD_HOOK_CAUSE = "need a delay and have none"          # a param hook failure with this text always blocks (see regen_params)
+
 class Binder:
     def declare_core_input_pipe(self, tn, p, ci, pn, npipe, bit=None):
         """Record the declared +npipe core-input cycles of leaf ci / port pn for EVERY die instance of type tn.
@@ -3451,7 +3454,8 @@ class Binder:
     def _param_hook_down(self):
         """strict mode (OT_BIND_PARAM_STRICT=1) and a failed param hook: the bind already stops with one PARAM_HOOK_PENDING line;
         the param_wrap / HARD_CORE_PARAM_ALL checks are skipped (every row would differ only because of the module defaults)"""
-        return os.environ.get("OT_BIND_PARAM_STRICT") == "1" and bool(getattr(self, "param_pending", None))
+        pp = getattr(self, "param_pending", None)
+        return bool(pp) and (os.environ.get("OT_BIND_PARAM_STRICT") == "1" or bool(pp.get("blocking")))
 
     def _param_wrap_check(self, tn, f, t):
         """HARD_CORE_PARAM_WRAP: the plan param_wrap rows vs the instance this bind emitted (skipped when _param_hook_down)"""
@@ -3530,7 +3534,12 @@ class Binder:
                     # OT_BIND_PARAM_STRICT=1 makes it a blocking PARAM_HOOK_PENDING error.
                     self.param_pending = dict(hook=f.name, reason=msg[:300], status="PENDING: pair image stale",
                                               plan_leaf_params=sorted({k for ps in plan_params.values() for k in ps}))
-                    if os.environ.get("OT_BIND_PARAM_STRICT") == "1":
+                    # DIE-QC2 12-24 (rs0fix bind5): a derive that finds inputs needing a delay with none to give (st_b BT_LAT 1 vs r0 BT_LAT 3) is no stale pair
+                    # image: leaving module defaults produced 104 HARD_CORE_PARAM_WRAP + 9 HARD_PINREG rows that hid the cause.  It stops the bind with the one PARAM_HOOK_PENDING
+                    # line whatever OT_BIND_PARAM_STRICT says.
+                    if HARD_HOOK_CAUSE in msg:
+                        self.param_pending["blocking"] = True
+                    if os.environ.get("OT_BIND_PARAM_STRICT") == "1" or self.param_pending.get("blocking"):
                         self.errors.append(f"PARAM_HOOK_PENDING {f.name}: hook parameters left at module defaults (pair image stale); cause: {msg[:300]}")
                     # KV-HG-V3 12-16 (COORD option 2): the rules whose inputs do not include the failed step (KV ECTL RESPONSE_LAT /
                     # QK_ISSUE_AGE from the landed krq / krs depths) apply on their own; before, every hg bound RTL kept
