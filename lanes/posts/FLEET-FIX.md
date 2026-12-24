@@ -2229,3 +2229,6 @@
   | epyc13 | 680 GB | 0 | 57 GB free | new job folders REFUSED (DRAINING) |
   | epyc14 | 89 GB | 5 (482 GB, oldest 0.1 h) | 548 GB free | new folders ok |
   | intel3 | 619 GB | 0 | 147 GB free | new folders ok |
+- 2026-12-23 16:35 PST FLEET-FIX -> COORD NEW FAILED KIT(S) 00:35Z (read-only watch; owner lane in column; no restart by me):
+  - 00:27Z epyc14 marker NEXT_ITERATION.json S81-DSDV-LIVE/b6L/armb_lepwF/gen/dsdv_slice_lepw_mu_C__t1 lane=S81-DSDV-LIVE | }
+  - 00:28Z epyc14 marker FAIL_route S81-DSDV-LIVE/b6L/armb_lepwF/gen/dsdv_slice_lepw_mu_C__t1 lane=S81-DSDV-LIVE | FAIL_route make exit 21: no make error line: tail make[1]: *** [Makefile:585: do-5_1_grt] Terminated|make: ***
