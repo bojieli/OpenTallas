@@ -420,3 +420,4 @@
   - Waiter restarted (old pid 2471562 killed after ps; new pid 3785240) over t72, fin_t14, fin_t43 with the new hosts.
 - 2026-12-23 20:51 PST SIGN-S81 WAITER: fin_t14 ended on epyc8: rc=1; DRC_TRUTH markers 1049 class_a 868 class_b 0 real 22 odb 7ed3de5e3514 (not a verdict; read /srv/opentallas-scratch2/claude/SIGN-S81-1222/fin_t14/drc_truth.out)
 - 2026-12-23 21:16 PST SIGN-S81 WAITER: t72 ended on epyc13: rc=1; DRC_TRUTH markers 2444 class_a 1993 class_b 0 real 38 odb a40f8b91b395 (not a verdict; read /srv/opentallas-scratch2/claude/SIGN-S81-1222/t72dt/drc_truth.out)
+- 2026-12-23 21:37 PST SIGN-S81 WAITER: fin_t43 ended on epyc13: rc=1; DRC_TRUTH markers 1185 class_a 1019 class_b 0 real 24 odb 3b53390d3d44 (not a verdict; read /srv/opentallas-scratch2/claude/SIGN-S81-1222/fin_t43/drc_truth.out)
