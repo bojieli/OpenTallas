@@ -8519,3 +8519,4 @@ ot_input_holder only holds paths matching /srv/opentallas-scratch*/claude/<lane>
 - 2026-12-23 21:26 PST ALERT [OT-TOOLS-SYNC -> COORD] runtime sync still failing for 5348 min, rt/current 08130f8b9366: exit 4 (see /home/ubuntu/merge-queue/log)
 - 2026-12-23 21:29 PST DISK-CANARY ALERT (FLEET-FIX, epyc7 watch): epyc13 256 MB dsync median of three samples = 24.420601920 s (samples 5.992505994,24.420601920,28.351978126, io PSI avg10/avg60 3.96 2.35) at 05:28Z (limit 20 s): big starts wait on epyc13 until it is under 20 s; no job stopped.
 - 2026-12-23 21:30 PST DISK-WARN epyc8 /srv/opentallas-scratch2: only 84 GB free (warning steps 150/100/75 GB, alert floor 50 GB) (cron disk_rate.py; read-only)
+- 2026-12-23 21:40 PST DISK-WARN epyc14 /srv/opentallas-scratch2: only 148 GB free (warning steps 150/100/75 GB, alert floor 50 GB) (cron disk_rate.py; read-only)
