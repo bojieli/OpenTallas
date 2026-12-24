@@ -266,3 +266,26 @@ def test_stage2_rejects_invalid_provenance(tmp_path):
         p.write_text(json.dumps(rec))
         os.utime(p, (2000, 2000))
         assert _probe(k)["so"]["setup"] == -450.66
+
+
+def _rows(*dies):
+    return [{"die": d, "type": "t", "kind": "type"} for d in dies] + [{"die": "s81", "type": "c", "kind": "core"}]
+
+
+def test_empty_die_is_detected_and_reread(monkeypatch):
+    names = [d for d, _ in TS.DIES]
+    seq = [_rows(*names[1:]), _rows(*names)]          # first read: s81 has only a core row, second read is whole
+    monkeypatch.setattr(TS, "load_universe", lambda *a: (seq.pop(0), {}))
+    monkeypatch.setattr(TS.time, "sleep", lambda s: None)
+    assert TS.empty_dies(_rows(*names[1:])) == ["S81"]
+    assert TS.load_checked("h", "c", "s")[0] == _rows(*names)
+
+
+def test_empty_die_keeps_old_file_and_alarms(monkeypatch, tmp_path):
+    out = tmp_path / "TYPE-STATUS.tsv"
+    out.write_text("old\n")
+    monkeypatch.setattr(TS, "load_universe", lambda *a: (_rows(), {}))
+    monkeypatch.setattr(TS.time, "sleep", lambda s: None)
+    assert TS.main(["--coord", str(tmp_path), "--out", str(out)]) == 2
+    assert out.read_text() == "old\n" and not (tmp_path / "TYPE-STATUS.tsv.tmp").exists()
+    assert "no plan types for" in (tmp_path / "TYPE-STATUS-ALARM.txt").read_text()
