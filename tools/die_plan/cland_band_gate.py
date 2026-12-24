@@ -28,16 +28,20 @@ WARN_OF_NEED = 1.3
 TARGET_OF_NEED = WARN_OF_NEED
 
 
-def _macros(t):
-    out, seen = [], set()
+def _macros(t, rects=None):
+    """macro boxes grown by ROW_CUT + the macro's own halo_um (hard_cores then contents, first occurrence of an inst); `rects` (one
+    (x0, y0, x1, y1) per macro in that order) replace the plan's positions"""
+    ms, seen = [], set()
     for key in ("hard_cores", "contents"):
         for m in t.get(key, []):
             if "origin_um" in m and "outline_um" in m and m.get("inst") not in seen:
                 seen.add(m.get("inst"))
-                x, y = m["origin_um"]
-                w, h = m["outline_um"]
-                g = ROW_CUT + float(m.get("halo_um") or 0.0)
-                out.append((x - g, y - g, x + w + g, y + h + g))
+                ms.append(m)
+    out = []
+    for k, m in enumerate(ms):
+        g = ROW_CUT + float(m.get("halo_um") or 0.0)
+        r = rects[k] if rects is not None else (m["origin_um"][0], m["origin_um"][1], m["origin_um"][0] + m["outline_um"][0], m["origin_um"][1] + m["outline_um"][1])
+        out.append((r[0] - g, r[1] - g, r[2] + g, r[3] + g))
     return out
 
 
@@ -89,8 +93,8 @@ def check_type(t, need_of=None, buses=None, boxes=None):
         rows.append(dict(bus=bus, rects=rects, band_um2=round(area, 1), need_um2=None if need is None else round(need, 1), free_um2=round(free, 1),
                          free_over_band=round(free / area, 3) if area else 0.0,
                          free_over_need=None if not need else round(free / need, 3),
-                         ok=free + 1e-6 >= MIN_OF_BAND * area and (not need or free + 1e-6 >= MIN_OF_NEED * need),
-                         target_ok=None if not need else free + 1e-6 >= WARN_OF_NEED * need, macros=hit))
+                         ok=round(free, 6) >= round(MIN_OF_BAND * area, 6) and (not need or round(free, 6) >= round(MIN_OF_NEED * need, 6)),
+                         target_ok=None if not need else round(free, 6) >= round(WARN_OF_NEED * need, 6), macros=hit))
     return rows
 
 
@@ -101,19 +105,7 @@ def errors(t, need_of=None, buses=None):
 
 
 def macro_boxes(t, rects=None):
-    """macro boxes grown by the halo; `rects` (macro rect tuples in macros order of hard_cores then contents) replace the plan's positions"""
-    ms, seen = [], set()
-    for key in ("hard_cores", "contents"):
-        for m in t.get(key, []):
-            if "origin_um" in m and "outline_um" in m and m.get("inst") not in seen:
-                seen.add(m.get("inst"))
-                ms.append(m)
-    out = []
-    for k, m in enumerate(ms):
-        g = ROW_CUT + float(m.get("halo_um") or 0.0)
-        r = rects[k] if rects is not None else (m["origin_um"][0], m["origin_um"][1], m["origin_um"][0] + m["outline_um"][0], m["origin_um"][1] + m["outline_um"][1])
-        out.append((r[0] - g, r[1] - g, r[2] + g, r[3] + g))
-    return out
+    return _macros(t, rects)
 
 
 def failing_rects(t, boxes, buses=None):

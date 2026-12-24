@@ -1369,3 +1369,10 @@ def test_cascade_pushes_the_neighbours_in_the_way_but_never_the_ones_behind():
     assert newr[1][2] + mv[1] + 4.32 <= newr[2][0] + mv[2] + 1e-6
     mv, short = S._cascade(newr, 1, 0, -1, (450.0, 0.0, 520.0, 100.0), 4.32, 1000.0, 1000.0, 10.0)    # push left: macro 0 is in the way, 2 stays
     assert 0 in mv and 1 in mv and 2 not in mv
+
+
+def test_cascade_does_not_push_a_wide_neighbour_that_lies_behind_the_pusher():
+    # macro 1 is pushed right; macro 0 is wide, sits behind it (starts earlier) and is only within the gap above it: it must stay
+    newr = [(0.0, 102.0, 500.0, 200.0), (100.0, 0.0, 140.0, 100.0)]
+    mv, short = S._cascade(newr, 1, 0, 1, (120.0, 0.0, 160.0, 100.0), 4.32, 2000.0, 2000.0, 10.0)
+    assert mv is not None and 1 in mv and 0 not in mv
