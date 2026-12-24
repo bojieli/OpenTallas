@@ -2701,3 +2701,4 @@
 2026-12-23 21:17 run 1223211729-caf3eaaa	QC	slw_fw_v2__cl8f84514c	stage1 yes signed no	stage1 yes signed yes	hold or exclusion lifted on database 5362f9638f7f
 2026-12-23 22:57 run 1223225922-51dac865	QC	sle_fw_v2__cl69f5e854	stage1 yes signed yes	stage1 yes signed yes	counted database swapped: database b41b1774cd54 -> 41e7c7c216ae, record 568e7b305391 -> 740a1361f00d (count unchanged); SWAP VIA DIE-BOUND PIN
 2026-12-23 23:22 run 1223232513-a45c7911	QC	sle_fw_v1__clf58b4dfb	stage1 yes signed yes	stage1 yes signed yes	counted database swapped: database 02d93ca52a3f -> d4e0e2620c13, record 137314ed0537 -> 2b0f3d7d522a (count unchanged); SWAP VIA DIE-BOUND PIN
+2026-12-23 23:36 run 1223233923-f7e455aa	HEAD	hd_spn	stage1 yes signed yes	stage1 yes signed yes	counted database swapped: database 1bd3fd857837 -> be95616542fa, record 7b926563b7df -> cf6d3b63a6a6 (count unchanged); SWAP VIA DIE-BOUND PIN
