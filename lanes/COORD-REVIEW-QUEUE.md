@@ -101904,3 +101904,4 @@ intel3: ok
   21 min | HEAD-DRC-FIX | ..cratch2/claude/HEAD-DRC-FIX/qkd_hr_ingest_eng_R2 | asked epyc10 | declared 63 -> 43 (bind) | gate@epyc10 ot-heavy: BLOCKED 20 min on civil-redfish by memory: SIMPLE_PEAK: MemAvailable 100 - 48 he | admits now: epyc10,intel3
   19 min | QC-TRIM-4 | .._cl08d_tap/gen/slw_fe_v1__clfe325744__cl08d14f0d | asked epyc8,epyc10 | declared 48 -> keep (?) | gate@epyc8  | admits now: epyc10,intel3
   16 min | M11-SVC-HI | ..SVC-HI/e7/m11kit/trial_rst1_spread_r24b_gen3/gen | asked epyc9 | declared 64 -> keep (?) | gate@epyc9 ot-heavy: BLOCKED 10 min on renewed-glider by memory: SIMPLE_PEAK: MemAvailable 86 - 48 he | admits now: none
+- 2026-12-24 08:30 PST FLEET epyc8 disk 08:30 PST: 94% used, 507 GB free (posted on change only: bucket or >=15 GB step; last 526 GB)
