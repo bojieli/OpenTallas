@@ -100358,3 +100358,14 @@ intel3: ok
   - 12:29Z epyc13 runitem runitem-svc_lo_dsdv_svc_rs_w__t1-11ee6848  lane=CLOSURE-SVC-LO | (no error line in journal)
 - 2026-12-24 04:39 PST DIED [private] ot-run oth-ubuntu-3740611-1798115915 on tolerant-swine: rc=2 after 53 s, ended 04:39:24, log /srv/opentallas-scratch2/claude/private/QC-REBUILD-2/c9/bind/bind.log, cmd: --plan-job bind --mem 150 --hosts intel2 --dir /srv/opentallas-scratch2/claude/private/QC-REBUILD-2/c9/tree -- env OT_PLAN_GATE_PRE_REUSE=0  | class=DESIGN-FAIL cause=bind: REFUSED before the elab: FAIL PRE-INPUT-STOP 6 missing-input finding(s) above; the slow classes were not
 - 2026-12-24 04:39 PST DIED [QC-FIXSOLVE] ot-run oth-ubuntu-3794199-1798115963 on civil-redfish: rc=1 after 5 s, ended 12:39:24, log /srv/opentallas-scratch2/claude/QC-FIXSOLVE/work/bindR/log.txt, cmd: --plan-job bind --mem 64 --priority die --hosts epyc10 --strict-host --no-spill --dir /srv/opentallas-scratch2/claude/QC-FIXSOLVE/work/bind_ | class=DESIGN-FAIL cause=Failed to start transient scope unit: Transaction for oth-ubuntu-3794199-1798115963.scope/start is destructive
+- 2026-12-24 04:39 PST FLEET-FIX HOST TABLE 12:39Z (from ot-run --status; read before submitting: existing lane folders only on DRAINING hosts; no kits/binds/routes on intel2 until its scratch2 > 200 GB)
+  | host | admits memory | waiters | scratch2 | new folders |
+  |---|---|---|---|---|
+  | intel2 | 317 GB | 0 | 149 GB free | new folders ok |
+  | epyc7 | 2 GB | 0 | 247 GB free | new folders ok |
+  | epyc8 | 95 GB | 2 (96 GB, oldest 0.0 h) | 173 GB free | new folders ok |
+  | epyc9 | 94 GB | 0 | 313 GB free | new folders ok |
+  | epyc10 | 719 GB | 0 | 86 GB free | new job folders REFUSED (DRAINING) |
+  | epyc13 | 135 GB | 0 | 236 GB free | new folders ok |
+  | epyc14 | 111 GB | 1 (64 GB, oldest 0.0 h) | 530 GB free | new folders ok |
+  | intel3 | refused | - | - | intel3 REFUSED (scratch disk /srv/opentallas-scratch has 96 GB free < floor 100 GB  |
