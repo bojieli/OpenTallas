@@ -145,3 +145,8 @@ def test_kit_lint_ctx_carries_the_declaration_and_the_generated_text_lints_clean
     c = G.kit_lint_ctx(PER, 100.0, 5.0, ["clk"], {"fclk": ["a"]}, ["a"], ["z"], [], {"a": 50, "z": 50}, 100.0, None)
     assert c["landed_clock_inputs"] == ["fclk"] and c["edge_clock_cdc"] == {"fclk": W} and c["clock_ports"] == ["clk", "fclk"]
     assert SL.lint(build(), **c) == []
+
+
+def test_a_landed_edge_clock_declared_below_the_window_is_an_error_too():
+    err = SL.lint(build(), **ctx(landed_clock_inputs=["fclk"], edge_clock_cdc={"fclk": W - 50}))
+    assert any("landed-crossing window" in e for e in err), err
