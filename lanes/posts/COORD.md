@@ -10815,3 +10815,5 @@
 - 2026-12-23 21:50 PST FLEET epyc8 disk 21:50 PST: 97% used, 261 GB free (posted on change only: bucket or >=15 GB step; last 95 GB)
 - 2026-12-23 21:50 PST FLEET epyc14 scratch2 free 132 GB (< 150): fleet floor alarm
 - 2026-12-23 21:55 PST FLEET coord-tree watch (reset/checkout/stash/ref event on the hub ~/coord worktree): 1 new line(s) in /home/ubuntu/.local/state/coord-ref-updates.log: 2026-12-23 21:05:55 ref=refs/heads/coord/state old=2af4c6b19029 new=2fbece0bcc0c user=ubuntu cwd=/home/ubuntu/coord chain: <- [2536104 /usr/bin/git commit -q -m COUNT-AUDIT: hd_tile 330d23dd + hd_lep0N_w 3f2844b7 switch rows (FITS, COUNT-DIRECT, DIE-BOUND, obligations), cldd6ea846 waiver row -- lanes/COUNT-DIRECT.tsv lanes/DIE-BOUND.] <- [2527590 /bin/bash bin/coord-commit.sh COUNT-AUDIT: hd_tile 330d23dd + hd_lep0N_
+- 2026-12-23 22:00 PST FLEET epyc8 disk 22:00 PST: 96% used, 311 GB free (posted on change only: bucket or >=15 GB step; last 261 GB)
+- 2026-12-23 22:00 PST FLEET epyc14 scratch2 free 139 GB (< 150): fleet floor alarm
