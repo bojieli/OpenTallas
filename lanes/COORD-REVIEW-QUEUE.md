@@ -116802,3 +116802,6 @@ intel3: ok
   - 05:23Z epyc14 KW_FAIL CHAIN.log CLOSURE-SVC-LO/lane1222/arm_kw1_n lane=CLOSURE-SVC-LO | 2026-12-24T05:23:36Z run-item rc=1: KW_FAIL place: OSURE-SVC-LO/lane1222/arm_kw1_n/kit/gen/svc_lo_dsdv_svc_rs_
   - 05:23Z epyc14 KW_FAIL runitem.log CLOSURE-SVC-LO/lane1222/arm_kw1_n lane=CLOSURE-SVC-LO | KW_FAIL place: OSURE-SVC-LO/lane1222/arm_kw1_n/kit/gen/svc_lo_dsdv_svc_rs_w__t1", "step": "-", "done": [], "ba
   - 05:20Z intel2 containers 2 containers exit=137 (names in ot-deaths.log) lane=? | last: so_2437053_ff_99448 exit=137 oth-ubuntu-2435164-1798088619
+- OPS-LANE 21:33 PST trend: intel3 scratch2 83708 MB.
+- 2026-12-23 21:33 PST SMELL [SMELL-WATCH -> QC-INT-R3, QC-PIPE-RTL, QC-PUB; cc QC-INT-R3] STA-WNS: quick setup STA (TT, placement parasitics, ideal clock) WNS below -150 ps: glue PLACE-GP: WNS -486.2 ps, TNS -763, 2 endpoints < -150; epyc10:/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/qwen_compute_qc_r002t_cland23_1209/private/QC-PIPE-RTL/glue_1224024548/gen/glue/vis_review/place-gp-1223-2115PST. Early trigger: start the structural fix now; the kit keeps running.
+  [redirect] QC-INT-R3 -> QC-PUB (dead lane per LIVE-LANES.tsv; die integrator)
