@@ -103555,3 +103555,4 @@ intel3: ok
   NO-PROGRESS epyc13 plan_V3A1_c5_v3 - stage 0.0 h job 66.3 h: no stage log, cpu idle 0.0 cores, job 66.3 h (hung)
   NO-PROGRESS epyc14 v3a3_rt - stage 0.0 h job 65.6 h: no stage log, cpu idle 0.0 cores, job 65.6 h (hung)
   NO-PROGRESS intel3 v3a2_plan - stage 0.0 h job 66.3 h: no stage log, cpu idle 0.0 cores, job 66.3 h (hung)
+- 2026-12-24 12:53 PST FLEET hourly rt/current promotion: ebd5accbd577 -> 3e9036ab42db (rc 4); lanes that asked: STACK-TOOLS (9b4e183fc539), TOOL-CHECKS, KV-AREA-HUB

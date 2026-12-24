@@ -11067,3 +11067,4 @@
 - 2026-12-24 12:41 PST FLEET epyc8 scratch2 free 216 GB, under 230 (second trigger). Nothing paused by me; I tell you first before pausing anything out of scope (the auto-hold of S81 stage-2 leaf containers starts only under 150 GB).
 - 2026-12-24 12:42 PST FLEET watch: epyc10 MemAvailable 8.4% (line 10%, level 1). Top 3 by memory: 89 GB /otc-2021435-11795 paused=false oth-ubuntu-1809690-1798130637;74 GB /dpkit-ot_s81sl_kv_leaf__t2-1990434 paused=false oth-ubuntu-1870943-1798130753;64 GB /so_2920250_tt_13825 paused=false oth-ubuntu-3572259-1797891295; No action by me.
 - 2026-12-24 12:50 PST FLEET epyc8 disk 12:50 PST: 98% used, 207 GB free (posted on change only: bucket or >=15 GB step; last 223 GB)
+- 2026-12-24 12:53 PST FLEET hourly rt/current promotion: ebd5accbd577 -> 3e9036ab42db (rc 4); lanes that asked: STACK-TOOLS (9b4e183fc539), TOOL-CHECKS, KV-AREA-HUB
