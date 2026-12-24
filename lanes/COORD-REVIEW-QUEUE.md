@@ -101748,3 +101748,4 @@ intel3: ok
   intel3 | 218 / 1007 | 176 | 115.67 / 112 | ? / ? | -
   intel2 | 305 / 1007 | 299 | 142.76 / 112 | ? / ? | -
 - 2026-12-24 08:00 PST SMELL [SMELL-WATCH -> DRC-TRUTH-POOL; cc COORD] 1 kit-class(es): slice_station__t49-305256a8ff57 run [SILENT] epyc10: log silent 1.0 h (> 1 h); render no-odb-yet. Early trigger (OWNER 04:1x): start the visual review and the structural root-cause fix now; the kits keep running and are NOT cancelled unless one also meets the unsignable-and-over-3-h rule. Evidence lanes/SMELL.tsv.
+- 2026-12-24 08:00 PST AUTO-EXPORT s81/svc_hi_dsdv_svc_rs__t5_att (spool epyc14:/srv/opentallas-scratch2/claude/M11-SVC-HI/dpl/nr34_rs_t5_att/stage1/signoff.json) ARCHIVED-STREAM s81/svc_hi_dsdv_svc_rs__t5_att__ax_76e72b9d6a (full record both stores), ODB sha 76e72b9d6a3f, record 8cbf0556a9cf, TT None FF None, INDEX rows on both

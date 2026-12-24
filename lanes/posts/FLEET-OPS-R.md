@@ -8768,3 +8768,13 @@ ot_input_holder only holds paths matching /srv/opentallas-scratch*/claude/<lane>
 - 2026-12-24 07:42 PST DISK-RATE intel2 /srv/opentallas-scratch: free 48 GB, falling 0 GB/h, floor 50 GB in 0.0 h (state 3, was 0) LSOF+L1 holders: none (>=10 MB) on /srv/opentallas-scratch TOP-WRITERS on intel2 (written last hour): moved 21 GB/h; SIGN-QC-SLW 14 GB/h units oth-ubuntu-2289086-1798124548,oth-ubuntu-2309058-1798124576,oth-ubuntu-3586700-1798126111,oth-ubuntu-3708941-1798126229 +3; SIGN-S81-1222 3 GB/h units oth-ubuntu-2008732-1798124224,oth-ubuntu-3565359-1798126083; HEAD-DRC-FIX 2 GB/h units oth-ubuntu-2113995-1798124323,oth-ubuntu-2393330-1798114178; SIGN-KV2 2 GB/h units oth-ubuntu-1028392-1798101897,oth-ubuntu-1156621-1798118055,oth-ubuntu-509316-1798122455 (cron disk_rate.py; read-only)
 - 2026-12-24 07:52 PST DISK-RATE intel2 /srv/opentallas-scratch2: free 315 GB, falling 51 GB/h, floor 50 GB in 5.2 h (state 1, was 0) LSOF+L1 holders: none (>=10 MB) on /srv/opentallas-scratch2 TOP-WRITERS on intel2 (written last hour): moved 21 GB/h; SIGN-QC-SLW 15 GB/h units oth-ubuntu-2289086-1798124548,oth-ubuntu-2309058-1798124576,oth-ubuntu-3708941-1798126229,oth-ubuntu-3839214-1798126416 +3; SIGN-KV2 3 GB/h units oth-ubuntu-1028392-1798101897,oth-ubuntu-1156621-1798118055,oth-ubuntu-509316-1798122455,oth-ubuntu-68801-1798126963; SIGN-S81-1222 3 GB/h units oth-ubuntu-2008732-1798124224; S81-DSDV-DEAD 2 GB/h (cron disk_rate.py; read-only)
 - 2026-12-24 07:57 PST DISK-CANARY ALERT (FLEET-FIX, epyc7 watch): epyc13 256 MB dsync median of three samples = 73.209182562 s (samples 73.209182562,68.661904180,84.506211058, io PSI avg10/avg60 21.94 21.63) at 15:53Z (limit 20 s): big starts wait on epyc13 until it is under 20 s; no job stopped.
+- 2026-12-24 08:00 PST FLEET HOSTS TABLE 2026-12-24 08:00 PST (thread cap = the per-host cap ot-fairshare enforces, shown in FAIRSHARE-STATUS; load vs hw threads):
+  host | MemAvail GB / total | scratch2 free GB | load1 / hw threads | job threads / fairshare cap | alert
+  epyc7 | 157 / 1007 | 980 | 88.67 / 96 | ? / ? | -
+  epyc8 | 85 / 1007 | 535 | 84.04 / 96 | ? / ? | MEM<100GB
+  epyc9 | 156 / 1007 | 683 | 96.36 / 96 | ? / ? | -
+  epyc10 | 230 / 1007 | 540 | 142.87 / 96 | ? / ? | -
+  epyc13 | 302 / 1007 | 176 | 169.62 / 96 | ? / ? | -
+  epyc14 | 122 / 1007 | 464 | 168.06 / 96 | ? / ? | -
+  intel3 | 218 / 1007 | 176 | 115.67 / 112 | ? / ? | -
+  intel2 | 305 / 1007 | 299 | 142.76 / 112 | ? / ? | -
