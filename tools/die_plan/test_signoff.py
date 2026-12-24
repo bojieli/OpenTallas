@@ -964,3 +964,25 @@ def test_so_link_class_a_loaded_sram_is_linked_whatever_its_name():
 def test_so_link_class_an_sram_without_a_liberty_cell_is_empty_and_another_master_unlinked():
     assert _run_link_class("ot_sram_1r1w_32x128_m1", loaded=False).endswith("empty")
     assert _run_link_class("sta_region_nb0_bt2", loaded=False).endswith("unlinked")
+
+
+def test_macro_libs_of_an_explicit_library_config_without_a_kit(tmp_path):
+    """SIGN-KV 12-24: --library-config with a macro lib gave macro_libs [] and the SRAM was timed empty"""
+    d = tmp_path / "libcfg"; (d / "macros").mkdir(parents=True)
+    (d / "macros/ot_sram_x_tt.lib").write_text("library(ot_sram_x) {}")
+    (d / "config.mk").write_text("export ADDITIONAL_LIBS = /work/macros/ot_sram_x_tt.lib\n")
+    libs, miss = signoff.macro_libs(None, "tt", config=str(d / "config.mk"))
+    assert libs == [str(d / "macros/ot_sram_x_tt.lib")] and miss == []
+    assert signoff.macro_libs(None, "tt") == ([], [])                       # no kit, no config: unchanged
+    (d / "macros/ot_sram_x_tt.lib").unlink()
+    assert signoff.macro_libs(None, "tt", config=str(d / "config.mk"))[1]    # a named lib that is missing blocks
+
+
+def test_macro_libs_sha_records_every_lib_in_both_modes(tmp_path):
+    import hashlib
+    f = tmp_path / "a.lib"; f.write_bytes(b"library(a){}")
+    r = signoff.macro_libs_sha([str(f), str(tmp_path / "gone.lib")])
+    assert r == {str(f): hashlib.sha256(b"library(a){}").hexdigest(), str(tmp_path / "gone.lib"): None}
+    import inspect
+    assert "macro_libs_sha256=macro_libs_sha(mlibs)" in inspect.getsource(signoff.run_corner)
+    assert 'config=disc.get("library_config")' in inspect.getsource(signoff.run_corner)

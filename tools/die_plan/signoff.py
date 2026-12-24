@@ -402,10 +402,25 @@ def sdc_file_record(disc):
         return None
 
 
-def macro_libs(kit, corner):
-    """(host paths of the corner's macro liberty files, missing corner list) from shared or corner-scoped KIT/config.mk libraries."""
+def macro_libs_sha(paths):
+    """{host path: sha256 or None} of the macro liberty files a corner is timed with (COORD 12-24: recorded in both the --kit and the --library-config mode)"""
+    out = {}
+    for p in paths or []:
+        try:
+            out[p] = hashlib.sha256(Path(p).read_bytes()).hexdigest()
+        except OSError:
+            out[p] = None
+    return out
+
+
+def macro_libs(kit, corner, config=None):
+    """(host paths of the corner's macro liberty files, missing corner list) from shared or corner-scoped KIT/config.mk libraries.
+    config = an explicit --library-config (no kit): its macro paths resolve under its own directory (SIGN-KV 12-24: it used to give [] and the SRAM was timed empty)."""
     cfg, root = kit_config(kit)
-    if cfg is None:
+    if cfg is None and config:
+        cfg = Path(config)
+        root = cfg.parent if cfg.is_file() else None
+    if cfg is None or root is None:
         return [], []
     kit = root
     txt = cfg.read_text(errors="replace").replace("\\\n", " ")
@@ -2668,7 +2683,7 @@ def run_corner(corner, disc, out, image=IMAGE, docker=DOCKER_DEFAULT, dry=False,
                margin_policy=None, retain_child_clock_witness=False, parent_boundary_instances=(), parent_boundary_std_limit=0):
     od = Path(out) / corner
     od.mkdir(parents=True, exist_ok=True)
-    mlibs, mmiss = macro_libs(disc["kit"], corner)
+    mlibs, mmiss = macro_libs(disc.get("kit"), corner, config=disc.get("library_config"))
     mounts = [("base", disc["base"]), ("sdc", str(od / "sdcdir")), ("out", str(od))]
     (od / "sdcdir").mkdir(exist_ok=True)
     (od / "sdcdir" / "golden.sdc").write_text(Path(disc["sdc"]).read_text())
@@ -2733,7 +2748,7 @@ def run_corner(corner, disc, out, image=IMAGE, docker=DOCKER_DEFAULT, dry=False,
         rc = subprocess.call(cmd, shell=True, stdout=lf, stderr=subprocess.STDOUT)
     text = (od / "sta.log").read_text(errors="replace")
     res = corner_result(parse_session(text), signed_hard_instances(disc.get("kit")), fresh=True)
-    res.update(corner=corner, rc=rc, macro_libs=mlibs, macro_missing=mmiss, clock_pin_cap=nomcap_label(od / "libraries.json"),
+    res.update(corner=corner, rc=rc, macro_libs=mlibs, macro_libs_sha256=macro_libs_sha(mlibs), macro_missing=mmiss, clock_pin_cap=nomcap_label(od / "libraries.json"),
                errors=re.findall(r"\[ERROR[^\n]*", text)[:5])
     if ftd:
         res["ft_arcs"] = ft_parse(text)
