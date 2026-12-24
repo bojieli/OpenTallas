@@ -1,0 +1,1 @@
+- 2026-12-24 00:22 PST DONE [SIGN-KV2] ot-run oth-ubuntu-3516376-1798095154 on tolerant-swine: rc=0 after 5413 s, ended 00:22:44, log /srv/opentallas-scratch2/claude/SIGN-KV2/drc1224B/t_v7.log, cmd: --mem 40 --threads 8 --dir /srv/opentallas-scratch2/claude/SIGN-KV2/drc1224B/kv3_pv_v7 --hosts intel2 -- bash -c cd /srv/opentallas-scratch2
