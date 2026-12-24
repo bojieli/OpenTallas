@@ -242,3 +242,16 @@ def test_main_passes_the_no_freeze_flag_of_the_command_line_to_it():
     src = (DP / "hold_eco_internal_run.py").read_text()
     assert 'ap.add_argument("--no-freeze-unrelated", action="store_true"' in src and "a.no_freeze_unrelated" in src
     assert R.route_freeze_env.__code__.co_varnames[:4] == ("rt", "flag", "off", "checkpoint")
+
+
+def test_freeze_why_names_every_unfrozen_case_for_the_result_json(tmp_path):
+    import hold_eco_internal_run as R
+    ck = tmp_path / "ck"; ck.mkdir()
+    assert R.freeze_why(False, False, None, {}) == "on"
+    assert R.freeze_why(False, True, None, {}) == "off: --no-freeze-unrelated"
+    assert R.freeze_why(False, False, None, {"OT_HEI_FREEZE_UNRELATED": "0"}) == "off: OT_HEI_FREEZE_UNRELATED=0"
+    assert R.freeze_why(False, False, ck, {}) == "off: resumed checkpoint without fz_state"
+    (ck / "fz_state.tsv").write_text("x")
+    assert R.freeze_why(False, False, ck, {}) == "on"
+    src = (DP / "hold_eco_internal_run.py").read_text()
+    assert 'res["limits"]["freeze_unrelated"] = bool(freeze)' in src and 'res["limits"]["freeze_reason"] = freeze_why(' in src

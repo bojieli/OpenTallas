@@ -608,6 +608,18 @@ def freeze_for_run(flag, off, checkpoint, environ=None):
     return on
 
 
+def freeze_why(flag, off, checkpoint, environ=None):
+    """the reason of the freeze setting, for RESULT.json (limits.freeze_reason): a consumer sees an unfrozen run without reading the log"""
+    environ = os.environ if environ is None else environ
+    if freeze_for_run(flag, off, checkpoint, environ):
+        return "on"
+    if off:
+        return "off: --no-freeze-unrelated"
+    if environ.get("OT_HEI_FREEZE_UNRELATED") == "0":
+        return "off: OT_HEI_FREEZE_UNRELATED=0"
+    return "off: resumed checkpoint without fz_state"
+
+
 def route_freeze_env(rt, flag, off, checkpoint, environ=None):
     """-> (freeze on?, docker env/mount args of the route container for it): the one place --freeze-unrelated / --no-freeze-unrelated / OT_HEI_FREEZE_UNRELATED / the
     checkpoint of a resume are turned into OT_HEI_FREEZE_UNRELATED=1 and the clock lock (none when the plain route is asked for)"""
@@ -1063,8 +1075,8 @@ def main(argv=None):
     env += drt_end_iter_env(a.drt_end_iter)
     freeze, fz_env = route_freeze_env(rt, a.freeze_unrelated, a.no_freeze_unrelated, grt_checkpoint(previous) if previous is not None else None)
     env += fz_env
-    if freeze:
-        res["limits"]["freeze_unrelated"] = True
+    res["limits"]["freeze_unrelated"] = bool(freeze)
+    res["limits"]["freeze_reason"] = freeze_why(a.freeze_unrelated, a.no_freeze_unrelated, grt_checkpoint(previous) if previous is not None else None)
     if a.die_spots:
         env += ["-e", "OT_HEI_BLOCK_TSV=/out/spots.tsv", "-e", "OT_HEI_BLOCK_LAYERS=" + a.die_spots_layers]
     extra = []
