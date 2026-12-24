@@ -347,7 +347,7 @@ import gate_policy as GP  # noqa: E402
 PROOF_SCHEMA = "opentallas.rows_proof.v1"
 ROWS_KEY = "consumer_localization"
 LIST_KEYS = ("files", "prefer", "netlist", "rtl_roots", "hard_params")
-CLASSES = ("SCHEMA", "INPUT", "TOOLS", "ROWS", "GEOM", "KITFIT", "FIXEDCYC", "ROWSINK", "MODULES", "TOOLSTALE", "LANDREMAP", "ABSPATH", "ISTCYC", "DEADIN", "TAPNAME", "R8STALE", "RELAYSINK", "EMITNAME", "RESETPUB", "RESETID", "MACROGHOST", "SEATMATCH", "ANCHORDRY", "TOOLROOT", "SITEGRID", "GENDRY", "DEPTH", "RSTREACH", "DERIVEDNAME", "ENTRYFOOT", "ISTPRICE", "RSTPIN", "RSTNAMES", "STNXREF", "LATPKG", "TREEPRE", "ADVISORY", "COMPOSEDROP", "FTSITE", "R8BOUND", "HALOCORNER", "MONLEG", "STRAPREACH", "CABIND", "INOUTLINE", "SITE-OFF-OUTLINE", "TAPREACH", "STALETABLE", "VIEWOBS", "PHASE-BIND", "LEAFPARAM", "FENCEGEOM", "CORETAPMEAN", "TAPREBIND", "STARTSETTLE", "ASBUILT", "STNINV", "SOFTREACH", "ABSTRACT-BLANKET-OBS", "KVHALO", "BANDREACH", "PINTRACK")
+CLASSES = ("SCHEMA", "INPUT", "TOOLS", "ROWS", "GEOM", "KITFIT", "FIXEDCYC", "ROWSINK", "MODULES", "TOOLSTALE", "LANDREMAP", "ABSPATH", "ISTCYC", "DEADIN", "TAPNAME", "R8STALE", "RELAYSINK", "EMITNAME", "RESETPUB", "RESETID", "MACROGHOST", "SEATMATCH", "ANCHORDRY", "TOOLROOT", "SITEGRID", "GENDRY", "DEPTH", "RSTREACH", "DERIVEDNAME", "ENTRYFOOT", "ISTPRICE", "RSTPIN", "RSTNAMES", "RELAYNAMES", "STNXREF", "LATPKG", "TREEPRE", "ADVISORY", "COMPOSEDROP", "FTSITE", "R8BOUND", "HALOCORNER", "MONLEG", "STRAPREACH", "CABIND", "INOUTLINE", "SITE-OFF-OUTLINE", "TAPREACH", "STALETABLE", "VIEWOBS", "PHASE-BIND", "LEAFPARAM", "FENCEGEOM", "CORETAPMEAN", "TAPREBIND", "STARTSETTLE", "ASBUILT", "STNINV", "SOFTREACH", "ABSTRACT-BLANKET-OBS", "KVHALO", "BANDREACH", "PINTRACK")
 # GEOM scope.  Stations of the adopted plans already lie over planned cores (KV 7u: 335 sites over head/pvg cores; S81 B6gE 51,
 # QC S4q7e 24: through-stations over native / lane cores), and G0 accepts them, so a plain "no site inside any core" would refuse
 # every adopted plan.  Default: refuse the overlaps with the landing ring cores the ring split adds (instance name cl_*), the
@@ -936,6 +936,25 @@ def geom_overlaps(raw, halo=0.0):
             for inst, x0, y0, x1, y1 in boxes:
                 if x0 - halo < x < x1 + halo and y0 - halo < y < y1 + halo:
                     out.append((tn, name, (x, y), inst, (x0, y0, x1, y1)))
+    return out
+
+
+def check_relay_names_types(raw, scope=None):
+    """RELAYNAMES (12-24 COORD; lepw_mu bind_lepw9rm and c1x t7 bind_t7sp1r bound with 0 errors and died in kit-rtl: native reset requires unique explicit relay
+    names/nets): FAIL RELAYNAMES per problem of relay_names_check.check_relay_names for every non-hard type with a reset section (all, or the --types scope), named
+    by type and by the colliding name / net.  A tree that cannot be built is FAIL RELAYNAMES-UNCHECKED."""
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    import relay_names_check as RN
+    out = []
+    for tn, t in sorted((raw.get("partition_types") or {}).items()):
+        if t.get("hard") or not t.get("reset") or (scope is not None and tn not in scope):
+            continue
+        try:
+            probs = RN.check_relay_names(raw, tn)
+        except Exception as e:  # noqa: BLE001 - named, never silent
+            out.append(f"FAIL RELAYNAMES-UNCHECKED type {tn}: {type(e).__name__}: {str(e)[:160]}")
+            continue
+        out += [f"FAIL RELAYNAMES {p}" for p in probs if "reset tree has no relays" not in p and "cannot be built" not in p]
     return out
 
 
@@ -4014,6 +4033,9 @@ def _check_unscoped(tree, plan, sidecar=None, asbuilt=None, compose_tree=None, b
             findings += LPK.findings(_load(plan) or {}, plan, tree)
         except Exception as e:  # noqa: BLE001
             findings.append(f"WARN LATPKG not checked: {type(e).__name__}: {str(e)[:200]}")
+    _pt.mark("RELAYNAMES")
+    if "RELAYNAMES" not in skip and os.environ.get("OT_PRE_RELAYNAMES") != "off":      # RELAYNAMES 12-24 (COORD): the kit stops on a relay name / q net used twice, after the bind
+        findings += check_relay_names_types(_load(plan) or {}, _SCOPE)
     _pt.mark("RSTNAMES")
     if "RSTNAMES" not in skip:                           # RST-NAMES-1124: report only
         findings += rstnames_findings(tree, plan, rb or baseline)

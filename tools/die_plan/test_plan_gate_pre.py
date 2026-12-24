@@ -325,23 +325,50 @@ def test_geom_edges_other_types_and_hard_types_do_not_count(tmp_path):
     p.write_text(json.dumps(raw))
     assert chk(tree, p) == []
     assert len(chk(tree, geom_plan(tmp_path, [RING], st=[{"conn": "c", "regs_um": [[543.5, 1280]]}], name="h.json"))) == 0
-    assert len(G.check_geom(geom_plan(tmp_path, [RING], st=[{"conn": "c", "regs_um": [[543.5, 1280]]}], name="h2.json"),
-                            halo=1.0)) == 1
+    assert len([x for x in G.check_geom(geom_plan(tmp_path, [RING], st=[{"conn": "c", "regs_um": [[543.5, 1280]]}], name="h2.json"),
+                                        halo=1.0) if x.startswith("FAIL")]) == 1
 
 
-def test_geom_other_cores_warn_unless_strict_or_new_vs_baseline(tmp_path):
+def test_geom_every_core_refuses_by_default_not_only_cl_names(tmp_path):
+    """12-24 COORD (DIE-QC2): a station or flop site inside ANY hard core is refused by default; it was ^cl_ only (the same plan passed or failed by a flag)"""
     tree = mk_tree(tmp_path / "t")
     p = geom_plan(tmp_path, [HEAD, RING], st=[{"conn": "c", "regs_um": [[168.0, 532.0], [605, 1300]]}])
     fs = G.check(tree, p, skip=("ASBUILT", "TAPREBIND"))
-    assert [x.split()[1] for x in fs if x.startswith("FAIL")] == ["GEOM-STATION-IN-CORE"]       # the ring core only
-    assert any(x.startswith("WARN GEOM-INHERITED 1 ") for x in fs)
-    assert len(chk(tree, p, strict_cores=True)) == 2
+    assert [x.split()[1] for x in fs if x.startswith("FAIL")] == ["GEOM-STATION-IN-CORE", "GEOM-STATION-IN-CORE"]
+    assert any("head0_e2" in x for x in fs if x.startswith("FAIL")) and any("cl_i_slg" in x for x in fs if x.startswith("FAIL"))
+    assert any(x.startswith("LIST GEOM-MODE refuse=every-core strict=no baseline=none") for x in fs)
     assert chk(tree, p, skip=("GEOM",)) == []
     base = geom_plan(tmp_path, [HEAD, RING], st=[{"conn": "c", "regs_um": [[168.0, 532.0], [605, 1300]]}], name="base.json")
-    assert chk(tree, p, baseline=base) == []                                                    # all inherited
+    fs = G.check(tree, p, baseline=base, skip=("ASBUILT", "TAPREBIND"))
+    assert [x for x in fs if x.startswith("FAIL")] == [] and any(x.startswith("WARN GEOM-INHERITED 2 ") for x in fs)       # all inherited
+    assert any("baseline=" in x and "inherited=2" in x for x in fs if x.startswith("LIST GEOM-MODE"))
     p2 = geom_plan(tmp_path, [HEAD, RING], st=[{"conn": "c", "regs_um": [[168.0, 532.0], [170.0, 540.0]]}], name="p2.json")
     fs = chk(tree, p2, baseline=base)
     assert len(fs) == 1 and "(170, 540)" in fs[0] and "head0_e2" in fs[0]                       # a new overlap with any core
+    assert len(chk(tree, p, baseline=base, strict_cores=True)) == 2                              # strict: inherited ones refused too
+
+
+def test_geom_named_exceptions_need_a_reason_are_printed_and_recorded(tmp_path):
+    tree = mk_tree(tmp_path / "t")
+    p = geom_plan(tmp_path, [HEAD], st=[{"conn": "c", "regs_um": [[168.0, 532.0]]}])
+    raw = json.loads(p.read_text())
+    site = "internal_stations[0:c].regs_um[0]"
+    raw["partition_types"]["ty1"]["station_in_core_exceptions"] = [{"site": site, "core": "head0_e2", "reason": "relay sits over the macro keepout, owner ruling 12-24"}]
+    p.write_text(json.dumps(raw))
+    fs = G.check(tree, p, skip=("ASBUILT", "TAPREBIND", "SCHEMA"))
+    assert [x for x in fs if x.startswith("FAIL")] == []
+    assert any(x.startswith("WARN GEOM-EXCEPTION type ty1") and "owner ruling" in x for x in fs)                 # printed
+    assert any(x.startswith("LIST GEOM-MODE") and "exceptions=1" in x for x in fs)                               # and in the mode line the record keeps
+    rec = G.pre_record(p, None, None, None, (), fs)
+    assert rec["geom_mode"].startswith("GEOM-MODE refuse=every-core") and "exceptions=1" in rec["geom_mode"]
+    raw["partition_types"]["ty1"]["station_in_core_exceptions"][0]["reason"] = " "
+    p.write_text(json.dumps(raw))
+    fs = G.check(tree, p, skip=("ASBUILT", "TAPREBIND", "SCHEMA"))
+    assert any(x.startswith("FAIL GEOM-EXCEPTION") and "no reason" in x for x in fs) and any(x.startswith("FAIL GEOM-STATION-IN-CORE") for x in fs)
+    raw["partition_types"]["ty1"]["station_in_core_exceptions"] = [{"site": site, "core": "other_core", "reason": "x"}]     # another core: no exemption
+    p.write_text(json.dumps(raw))
+    fs = G.check(tree, p, skip=("ASBUILT", "TAPREBIND", "SCHEMA"))
+    assert any(x.startswith("FAIL GEOM-STATION-IN-CORE") for x in fs) and any(x.startswith("WARN GEOM-EXCEPTION-UNUSED") for x in fs)
 
 
 def test_cli_strict_cores_flag(tmp_path):
@@ -349,8 +376,12 @@ def test_cli_strict_cores_flag(tmp_path):
     p = geom_plan(tmp_path, [HEAD], st=[{"conn": "c", "regs_um": [[168.0, 532.0]]}])
     me = Path(G.__file__)
     r = subprocess.run([sys.executable, "-I", str(me), "check", "--tree", str(tree), "--plan", str(p), "--skip", "ASBUILT", "--skip", "TAPREBIND"], capture_output=True, text=True)
+    assert r.returncode == 1 and "GEOM-STATION-IN-CORE" in r.stdout and "GEOM-MODE" in r.stdout          # refused by default now, mode printed
+    base = geom_plan(tmp_path, [HEAD], st=[{"conn": "c", "regs_um": [[168.0, 532.0]]}], name="b.json")
+    r = subprocess.run([sys.executable, "-I", str(me), "check", "--tree", str(tree), "--plan", str(p), "--baseline-plan", str(base), "--skip", "ASBUILT", "--skip", "TAPREBIND"],
+                       capture_output=True, text=True)
     assert r.returncode == 0 and "GEOM-INHERITED" in r.stdout
-    r = subprocess.run([sys.executable, "-I", str(me), "check", "--tree", str(tree), "--plan", str(p), "--strict-cores", "--skip", "ASBUILT", "--skip", "TAPREBIND"],
+    r = subprocess.run([sys.executable, "-I", str(me), "check", "--tree", str(tree), "--plan", str(p), "--baseline-plan", str(base), "--strict-cores", "--skip", "ASBUILT", "--skip", "TAPREBIND"],
                        capture_output=True, text=True)
     assert r.returncode == 1 and "GEOM-STATION-IN-CORE" in r.stdout
 
@@ -494,3 +525,25 @@ def test_verify_subcommand_exit_codes(tmp_path, capsys):
     assert G.main(["verify", "--json", str(j), "--plan", str(b)]) == 1
     assert "PRE-VERIFY FAIL" in capsys.readouterr().out
     assert G.main(["verify", "--json", str(tmp_path / "none.json"), "--plan", str(a)]) == 1
+
+
+# ---- RELAYNAMES 12-24 (COORD): the bind-time twin of gen_phys's "native reset requires unique explicit relay names/nets"
+def test_relaynames_names_the_colliding_row_and_clean_types_pass(monkeypatch):
+    import relay_names_check as RN
+    seen = []
+
+    def fake(raw, tn):
+        seen.append(tn)
+        return ["NAMES %s: relay instance name u_rrl_841 used 2 times (kinds tap, stand-in)" % tn] if tn == "bad" else []
+    monkeypatch.setattr(RN, "check_relay_names", fake)
+    raw = {"partition_types": {"bad": {"reset": {"x": 1}}, "ok": {"reset": {"x": 1}}, "hard1": {"hard": True, "reset": {"x": 1}}, "noreset": {}}}
+    fs = G.check_relay_names_types(raw)
+    assert fs == ["FAIL RELAYNAMES NAMES bad: relay instance name u_rrl_841 used 2 times (kinds tap, stand-in)"] and sorted(seen) == ["bad", "ok"]
+    assert G.check_relay_names_types(raw, {"ok"}) == []                          # scope: only the selected types
+    monkeypatch.setattr(RN, "check_relay_names", lambda r, t: (_ for _ in ()).throw(KeyError("boom")))
+    assert G.check_relay_names_types(raw, {"ok"})[0].startswith("FAIL RELAYNAMES-UNCHECKED type ok: KeyError")
+
+
+def test_relaynames_is_wired_into_the_pre_and_listed_as_a_class():
+    src = Path(G.__file__).read_text()
+    assert "RELAYNAMES" in G.CLASSES and "findings += check_relay_names_types(_load(plan) or {}, _SCOPE)" in src
