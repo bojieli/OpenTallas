@@ -82,6 +82,22 @@ def add_macro_halo(kit, um):
     cfg_path.write_text("\n".join(cfg + ["export DIE_BAYS_MACRO_HALO_UM = %s" % repr(um)]) + "\n")
 
 
+STATION_OBS_MODES = ("full", "cell+stack")
+
+
+def add_station_obs(kit, mode):
+    """OT_TAP_STATION_OBS = what die_bays.tcl obstructs above the cell layers of a reserved station: full (default, nothing written:
+    the kit stays byte-identical) | cell+stack (M1 / M2 as before, M3..top only the die via columns of the cell pins + layer spacing)"""
+    if mode not in STATION_OBS_MODES:
+        raise ValueError("OT_TAP_STATION_OBS must be one of %s, got %r" % (", ".join(STATION_OBS_MODES), mode))
+    if mode == "full":
+        return False
+    cfg_path = Path(kit) / "config.mk"
+    cfg = [c for c in cfg_path.read_text().rstrip("\n").split("\n") if not re.match(r"\s*export\s+OT_TAP_STATION_OBS\b", c)]
+    cfg_path.write_text("\n".join(cfg + ["export OT_TAP_STATION_OBS = %s" % mode]) + "\n")
+    return True
+
+
 def offending(bays, shapes):
     """bays [(x0, y0, x1, y1)], shapes iterable of (kind, layer, rect) -> {bay index: (kind, layer)} (positive area)"""
     grid = {}

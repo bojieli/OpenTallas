@@ -11689,6 +11689,9 @@ puts "OT_CLAND preserved $cland_refirm legally packed cells FIRM through DPL"
         if _spots:
             die_bays.add_spots(kd, _spots)
             check_die_spots(t, Path(kd) / "die_spots.tsv")
+        _stn = os.environ.get("OT_TAP_STATION_OBS", "").strip() or "full"     # TAP-STATION-OBS: unset / full writes nothing (same kit bytes)
+        if die_bays.add_station_obs(kd, _stn):
+            print("DIE_BAYS_STATION_OBS type %s mode %s written to config.mk" % (tn, _stn), flush=True)
     _halo = (P.types[tn].get("clock") or {}).get("die_bays_macro_halo_um")      # DIE-BAYS-HALO 12-09: opt-in per type, absent = 2.0 um
     if _halo:        # STACK-TOOLS 12-10 (PLACE-S81-LEAF: 5 leaf arms had the plan key but no config line): written whenever the plan type has the key,
         die_bays.add_macro_halo(kd, _halo)       # also for a kit without a spot list / OT_GEN_DIE_BAYS (the halo gate then verifies, it does not edit)
