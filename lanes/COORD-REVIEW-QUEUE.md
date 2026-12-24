@@ -104440,3 +104440,14 @@ epyc14: ok
 intel3: ok
 - 2026-12-24 15:25 PST DISK-CANARY ALERT (FLEET-FIX, epyc7 watch): epyc13 256 MB dsync median of three samples = 160.353084820 s (samples 176.146308638,134.133137171,160.353084820, io PSI avg10/avg60 20.81 22.61) at 23:17Z (limit 20 s): big starts wait on epyc13 until it is under 20 s; no job stopped.
 - 2026-12-24 15:26 PST [PLACE-S81-LEAF watch] a37-court14[generate_abstract.log  PSL_GRT_RC 0  no NEXT_ITERATION record (no overflow stop)] b57-growN2[generate_abstract.log  PSL_GRT_RC 0  no NEXT_ITERATION record (no overflow stop)] b57-growN3[generate_abstract.log  PSL_GRT_RC 0  no NEXT_ITERATION record (no overflow stop)] e6-growW-rf[generate_abstract.log  PSL_GRT_FINAL Layer Resource Demand Usage (%) Max H / Max V / Total Congestion OT layer overflow final: total ] st14-slot[generate_abstract.log FAIL_route, PSL_GRT_RC 0  no NEXT_ITERATION record (no overflow stop)] st21-court-r250[generate_abstract.log  PSL_GRT_FINAL Layer Resource Demand Usage (%) Max H / Max V / Total Congestion OT layer overflow final: total ] st43-court3[generate_abstract.log  PSL_GRT_FINAL Layer Resource Demand Usage (%) Max H / Max V / Total Congestion OT layer overflow final: total ] LIVE
+- 2026-12-24 15:26 PST FLEET-FIX HOST TABLE 23:26Z (from ot-run --status; read before submitting: existing lane folders only on DRAINING hosts; no kits/binds/routes on intel2 until its scratch2 > 200 GB)
+  | host | admits memory | waiters | scratch2 | new folders |
+  |---|---|---|---|---|
+  | intel2 | 70 GB | 0 | 121 GB free | new job folders REFUSED (DRAINING) |
+  | epyc7 | 28 GB | 2 (56 GB, oldest 0.1 h) | 473 GB free | new folders ok |
+  | epyc8 | 68 GB | 1 (66 GB, oldest 0.1 h) | 264 GB free | new folders ok |
+  | epyc9 | 125 GB | 3 (128 GB, oldest 0.1 h) | 215 GB free | new folders ok |
+  | epyc10 | 116 GB | 2 (154 GB, oldest 0.1 h) | 456 GB free | new folders ok |
+  | epyc13 | 0 GB | 0 | 268 GB free | new folders ok |
+  | epyc14 | 75 GB | 0 | 302 GB free | new folders ok |
+  | intel3 | 146 GB | 1 (40 GB, oldest 0.0 h) | 111 GB free | new job folders REFUSED (DRAINING) |
