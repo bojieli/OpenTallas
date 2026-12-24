@@ -3031,3 +3031,7 @@
   - 06:01Z intel3 containers 2 containers exit=137 (names in ot-deaths.log) lane=? | last: so_1550279_ff_76398 exit=137 oth-ubuntu-1549964-1798091986
 - 2026-12-23 22:24 PST FLEET-FIX [FLEET-FIX -> COORD] epyc10 watch 06:24Z: MemAvailable 196 GB; containers HEAD merged DRC 0.0 GB (declared 120), pvec137455 0.0 GB (declared 64, class peak 195). No new job over 32 GB on epyc10 (COORD).
 - 2026-12-23 22:26 PST FLEET-FIX to COORD: epyc7 #1011 canary 1 h watch ended: min MemAvailable 168 GB, never below 60; no rollback.
+- 2026-12-23 22:28 PST FLEET-FIX -> COORD NEW FAILED KIT(S) 06:28Z (read-only watch; owner lane in column; no restart by me):
+  - 06:22Z epyc10 runitem runitem-dsdv_slice_c3x_C__t1-4b193e63  lane=S81-* | (no error line in journal)
+  - 06:22Z epyc10 KW_FAIL chainb_trial_c3x_low.log S81-DSDV-DEAD/b5 lane=S81-DSDV-DEAD | KW_FAIL kit_rtl: bind: PLAN-PACKAGE WARNING plan folder /srv/opentallas-scratch2/claude/S81-DSDV-DEAD/b5/tree/
+  - 06:22Z epyc10 KW_FAIL runitem.log S81-DSDV-DEAD/b5/kitb_trial_c3x_low/specs lane=S81-DSDV-DEAD | KW_FAIL kit_rtl: bind: PLAN-PACKAGE WARNING plan folder /srv/opentallas-scratch2/claude/S81-DSDV-DEAD/b5/tree/
