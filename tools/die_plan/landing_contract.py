@@ -564,20 +564,21 @@ def pg_bad_pins(P,t):
             and not _pin_pg_ok(P,t,p)]
 
 
-def _pin_pg_ok(P,t,p,site=None):
+def _pin_pg_ok(P,t,p,site=None,tn=None):
     """Preserve the plan guard and check forwarded inputs on the layer the kit uses."""
     planned=on_track(P,p["layer"],*(p["xy_um"] if site is None else site))
     if not pg_pin_ok(P,t,p["layer"],planned):return False
-    layer,xy,_,_=_placed_pin(P,t,p,site)
+    layer,xy,_,_=_placed_pin(P,t,p,site,tn)
     return (layer==p["layer"] and xy==planned) or pg_pin_ok(P,t,layer,xy)
 
 
-def _placed_pin(P,t,p,site=None):
-    """Return the layer, centre and dimensions io.tcl uses, including forwarded clock inputs."""
+def _placed_pin(P,t,p,site=None,tn=None):
+    """Return the layer, centre and dimensions io.tcl uses, including forwarded clock inputs.  tn names the type when t is a
+    working copy (separate_pins) that is not a value of P.types."""
     edge=next((e for e in t.get("clock",{}).get("edge_clocks",[]) if e["port"]==p["name"]),None)
     if edge is not None and getattr(P,"layer_budget",None):
         import gen_phys as GP
-        tn_=next((n for n,v in P.types.items() if v is t),None)     # the type's own reservation (plan clock.tap_reserve_snap)
+        tn_=next((n for n,v in P.types.items() if v is t),None) or tn     # the type's own reservation (plan clock.tap_reserve_snap)
         if tn_ is None and t.get("clock",{}).get("tap_reserve_snap"):raise ValueError("landing pin of an opted-in type (clock.tap_reserve_snap) passed as a copy: its type name is unknown, the reservation would be dropped")
         x,y=GP._snap_tap(P,*(edge["tap_um"] if site is None else site),tn=tn_)
         layer=P.layer_budget["partition_signal_max"]
@@ -591,8 +592,8 @@ def _placed_pin(P,t,p,site=None):
     return layer,(x,y),width,height
 
 
-def _pin_inside(P,t,p,site=None):
-    _,(x,y),width,height=_placed_pin(P,t,p,site)
+def _pin_inside(P,t,p,site=None,tn=None):
+    _,(x,y),width,height=_placed_pin(P,t,p,site,tn)
     w,h=t["outline_um"]
     return min(x-width/2,w-x-width/2,y-height/2,h-y-height/2)>=-1e-8
 
@@ -653,15 +654,15 @@ def separate_pins(P,tn):
     edge={e["port"]:e for e in t["clock"].get("edge_clocks",[])}
     pins={p["name"]:p for p in lc["pins"]}
     w,h=t["outline_um"]
-    outside={name for name in move if not _pin_inside(P,t,pins[name])}
+    outside={name for name in move if not _pin_inside(P,t,pins[name],tn=tn)}
     tall=pin_tall(P,t) or bool(outside)
     taken=[]
     for p in lc["pins"]:
         if not p.get("layer") or not p.get("xy_um") or p["name"] in move:continue
-        layer,xy,_,_=_placed_pin(P,t,p)
+        layer,xy,_,_=_placed_pin(P,t,p,tn=tn)
         taken.append((layer,xy,_pin_h(t,p["name"],tall)))
     for name in move:
-        layer,(x0,y0),_,_=_placed_pin(P,t,pins[name])
+        layer,(x0,y0),_,_=_placed_pin(P,t,pins[name],tn=tn)
         along_x=min(y0,h-y0)<=min(x0,w-x0)    # nearest face S/N: slide in x; E/W: slide in y
         declared=pins[name]["layer"]
         planned=on_track(P,declared,*pins[name]["xy_um"])
@@ -679,8 +680,8 @@ def separate_pins(P,tn):
         def legal(q):
             if not (.432<=q[0]<=w-.432 and margin<=q[1]<=h-margin):return None
             q=GP._snap_tap(P,*q,pg_legal=not t.get("hard"),tn=tn)
-            _,xy,_,_=_placed_pin(P,t,pins[name],q)
-            if not _pin_inside(P,t,pins[name],q) or not _pin_pg_ok(P,t,pins[name],q):return None
+            _,xy,_,_=_placed_pin(P,t,pins[name],q,tn)
+            if not _pin_inside(P,t,pins[name],q,tn) or not _pin_pg_ok(P,t,pins[name],q,tn):return None
             if any(xy[0]+.04+GP.TAP_RESERVE_CLEAR_UM>r[0] and xy[0]-.04-GP.TAP_RESERVE_CLEAR_UM<r[2] and xy[1]+.216+GP.TAP_RESERVE_CLEAR_UM>r[1] and xy[1]-.216-GP.TAP_RESERVE_CLEAR_UM<r[3] for r in (GP.tap_reserve_rects(P,tn) or [])):return None
             if all(l!=layer or _site_clear(xy,b,_pin_h(t,name,tall),hb)
                    for l,b,hb in taken):return q
@@ -701,7 +702,7 @@ def separate_pins(P,tn):
             # A full band stops that one type at its GRT, never every consumer of the plan: the site stays as planned.
             print(f"LANDING_PIN_SITE_FULL {tn}.{name}: no free site near {x0:g},{y0:g}, site kept",file=sys.stderr)
             taken.append((layer,(x0,y0),_pin_h(t,name,tall)));continue
-        _,xy,_,_=_placed_pin(P,t,pins[name],sites[0])
+        _,xy,_,_=_placed_pin(P,t,pins[name],sites[0],tn)
         q=list(xy);pins[name]["xy_um"]=q
         taken.append((layer,xy,_pin_h(t,name,tall)))
         if name in edge:edge[name]["tap_um"]=q

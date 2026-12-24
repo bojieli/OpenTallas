@@ -1022,7 +1022,7 @@ def test_the_untaper_count_is_in_the_record_and_the_top_layer_comes_from_the_dat
     rec, c = k.signoff()
     assert set(c["untapered"]) == {"final_nets", "final_segments"}
     tcl = (k.out / "route_binding/iter0.tcl").read_text()
-    assert "write_def /w/top.def" in tcl and "set top auto" in tcl and RB.timeout_s(10 ** 6) < RB.timeout_s(10 ** 9) <= 6 * 3600
+    assert "write_def /w/top.def" in tcl and "set top auto" in tcl and RB.timeout_s(10 ** 6) < RB.timeout_s(10 ** 9) <= 24 * 3600
 
 
 # ---- a refreshed signoff.py and its new modules ---------------------------------------------------------------------
@@ -1184,3 +1184,32 @@ def test_the_floor_never_falls_with_the_size():
     for kind in ("digest", "check_drc", "iter0"):
         v = [RB.need_gb(kind, mb * 10 ** 6) for mb in range(1, 6000, 7)]
         assert v == sorted(v), kind
+
+
+def test_recheck_timeout_is_a_state_not_a_verdict(monkeypatch, tmp_path, capsys):
+    # a re-check killed by its wall-time limit must end as TIMEOUT (exit 4, no OK line, no receipt), never as router-failed / a verdict
+    import route_bind as RB
+    def boom(cmd, **kw):
+        raise subprocess.TimeoutExpired(cmd, kw.get("timeout"))
+    monkeypatch.setattr(RB.subprocess, "call", boom)
+    s = RB.Session(tmp_path, "img", "docker", RB.run_logged, 8)
+    with pytest.raises(RB.RecheckTimeout) as e:
+        s.run("check", [], [])
+    assert str(e.value).startswith("TIMEOUT:") and "not a verdict" in str(e.value)
+    odb = tmp_path / "x.odb"
+    odb.write_bytes(b"x")
+
+    def to(*a, **k):
+        raise RB.RecheckTimeout("TIMEOUT: the check session was killed after its 7 s limit")
+    monkeypatch.setattr(RB, "check_only", to)
+    rc = RB.run_check(types.SimpleNamespace(odb=str(odb), image="i", docker="d", base_odb=None, base_sha256=None))
+    out = capsys.readouterr().out
+    assert rc == 4 and out.startswith("ROUTE_BIND TIMEOUT ") and "ROUTE_BIND OK" not in out and "REFUSED" not in out
+
+
+def test_recheck_timeout_env_replaces_the_formula(monkeypatch):
+    import route_bind as RB
+    monkeypatch.setenv("OT_RECHECK_TIMEOUT_S", "123")
+    assert RB.timeout_s(10 ** 12) == 123.0
+    monkeypatch.delenv("OT_RECHECK_TIMEOUT_S")
+    assert RB.timeout_s(10 ** 12) == 24 * 3600

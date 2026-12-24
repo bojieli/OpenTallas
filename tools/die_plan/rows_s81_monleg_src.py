@@ -219,7 +219,7 @@ def ready_bound(coll):
                 arr.append(dl(e["src"]) + tr)
             memo[part] = max(arr) + depths.get(part, 0)
         return memo[part]
-    return dl(coll["root"])
+    return dl(coll["root"]) + int(b.get("observer_ready_relay_cycles", 0))   # ROW-18 observer ready relay
 
 
 if not DRY:

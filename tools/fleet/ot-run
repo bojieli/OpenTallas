@@ -55,6 +55,11 @@ Queue candidates must have enough total physical RAM after mandatory headroom fo
          load cap, the past-peak/reservation charge and DIE-RESERVE.  Disk floors, held hosts and MemoryMax stay.  Running jobs
          are never touched.  Without that memory on any host it waits and re-places.  Not for new builds.
 --max-wait SEC: give up (exit 75, NOT RUN) when the host has not admitted the command after SEC seconds.
+Exit 80 (WILL NOT START, ROOTSCR_1101): --dir is on a second scratch root that is a directory of the ROOT filesystem (/srv/opentallas-scratch3)
+                 and every candidate host holding it is below that root's floor after the 150 GB root floor; ot-run says so at once
+                 ("ot-run: WILL NOT START: ...", last line NOT-RUN) instead of waiting for ever.  Use --dir under
+                 /srv/opentallas-scratch2/claude/<lane>/... or another host; OT_RUN_ROOTSCR_WAIT=1 keeps the old wait.  Mixed refusals
+                 (memory, other disks) or a host that admits behave as before.
 
 Exit status (v2, 2026-10-13, after a bench was reported "EXIT 0" although nothing had run): ot-run returns the command's
 status ONLY when the remote side reported both the start (ot-heavy "admitted ... OT_RUN_START") and the exit of the
@@ -165,6 +170,33 @@ except ImportError:
 # <host> <unit>" on stderr: a chain must wait for that unit (ot-wait <unit>), never treat 79 as a failed run.
 REMOTE_RUNNING_EXIT = 79   # OTRUN-ORPHAN 11-23: the client ended but its admitted unit may still run
 NOTRUN_EXIT = 78   # FLOW-1700: every refusal before the unit starts ends with "NOT-RUN <reason>" on stderr and this status
+ROOTSCR_EXIT = 80  # ROOTSCR-FAILFAST: every candidate refuses ONLY with ROOTSCR_1101 (--dir on a root-fs scratch root below its floor): "WILL NOT START", no waiting
+ROOTSCR_NOTE = "(ROOTSCR_1101)"
+ROOTSCR_USABLE_RE = re.compile(r"has (-?\d+) GB usable < floor (\d+) GB after keeping (\d+) GB free")
+
+
+def rootscr_failfast(hosts, notes, d, env=None):
+    """ROOTSCR-FAILFAST: the 'ot-run: WILL NOT START:' block when EVERY candidate host that holds --dir refuses with ROOTSCR_1101 and no host
+    refuses for another reason (a host that merely lacks --dir does not count); None otherwise (also with OT_RUN_ROOTSCR_WAIT=1)."""
+    if (os.environ if env is None else env).get("OT_RUN_ROOTSCR_WAIT") == "1":
+        return None
+    rs = [h for h in hosts if ROOTSCR_NOTE in str(notes.get(h) or "")]
+    if not rs:
+        return None
+    for h in hosts:
+        if h not in rs and str(notes.get(h) or "") != "no " + str(d):
+            return None                       # mixed reasons (memory, probe, other disk rail) or a host that admits: old behaviour
+    figs = []
+    for h in rs:
+        mt = ROOTSCR_USABLE_RE.search(str(notes[h]))
+        figs.append((h, mt.group(1) if mt else "?", mt.group(2) if mt else "?", mt.group(3) if mt else "150"))
+    return (f"ot-run: WILL NOT START: --dir {d} is on the root disk of {', '.join(f[0] for f in figs)} "
+            f"(a second scratch root on the root filesystem): usable "
+            + ", ".join(f"{f[0]} {f[1]} GB" for f in figs)
+            + f" < floor {figs[0][2]} GB after the {figs[0][3]} GB root floor (ROOTSCR_1101).\n"
+            "ot-run: it will not start until root disk space is freed; this client exits now (status "
+            f"{ROOTSCR_EXIT}) instead of waiting. Use --dir under /srv/opentallas-scratch2/claude/<lane>/... (separate disk) or another host. "
+            "OT_RUN_ROOTSCR_WAIT=1 keeps the old wait.")
 
 
 REPEAT_CTX = {}     # P-LAUNCH-SETUP-FAIL: set by main() once the command is known; a SETUP refusal then counts toward the repeat guard
@@ -992,7 +1024,7 @@ def probe(host, d, spill_ok=False):
     # for the exact working directory; SCRATCH2 may place NEW mkdir output dirs later.
     test = f"test -d {q} || {{ echo NODIR; exit 0; }}; t={q}; "
     cmd = test + ("" if spill_ok else f"for m in {marks}; do test -e $m && {{ echo NODIR; exit 0; }}; done; ") + SCRATCH_FREE_SH \
-        + LOADCAP_SH + PSI_SH + "/usr/local/bin/ot-heavy-reconcile --free $t"
+        + LOADCAP_SH + PSI_SH + IOPSI_SH + "/usr/local/bin/ot-heavy-reconcile --free $t"
     try:
         for _try in range(SSH_PROBE_TRIES):   # PROBE_TIMEOUT_1114 ADMIT-TUNE-1: load 200+/96 hosts (load gate removed) need > 40 s; 60 s + one retry on timeout; revert: ot-run.bak-at1-1114
             try:
@@ -1021,6 +1053,9 @@ def probe(host, d, spill_ok=False):
         psi = psi_of(r.stdout)
         if psi is not None and isinstance(row, dict):
             row["cpu_psi"] = psi
+        iop = io_psi_of(r.stdout)
+        if iop is not None and isinstance(row, dict):
+            row["io_full60"] = iop
         return host, scratch_disk(row, d, r.stdout, host)
     except Exception as e:
         return host, {"error": str(e)[:80]}
@@ -1316,6 +1351,45 @@ def psi_of(out):
             except (IndexError, ValueError):
                 return None
     return None
+
+
+# IO-ORDER 12-23 (COORD: epyc13's scratch2 NVMe 98 % full and throttled, /proc/pressure/io full avg60 ~40 %, writes 0.2-1 MB/s): the probe also
+# reports IO pressure (`full` avg60, percent).  A host above IO_PSI_LAST is ordered LAST among the hosts that admit the job -- ORDERING ONLY: it
+# stays a candidate, is used when it is the only one that admits (or the job queues there), nothing is refused or held because of it, and it
+# returns by itself when the pressure falls (every probe re-reads it).  A host that does not report it (old probe) is never "hot".
+IOPSI_SH = "echo OT_IOPSI $(awk '/^full/{split($3,a,\"=\"); print a[2]}' /proc/pressure/io 2>/dev/null); "
+try:
+    IO_PSI_LAST = float(os.environ.get("OT_RUN_IO_PSI_LAST", "10.0"))      # percent; 0 or negative disables
+except ValueError:
+    IO_PSI_LAST = 10.0
+
+
+def io_psi_of(out):
+    for ln in (out or "").splitlines():
+        if ln.startswith("OT_IOPSI"):
+            try:
+                return float(ln.split()[1])
+            except (IndexError, ValueError):
+                return None
+    return None
+
+
+def io_hot(r):
+    v = (r or {}).get("io_full60")
+    return IO_PSI_LAST > 0 and isinstance(v, (int, float)) and not isinstance(v, bool) and v > IO_PSI_LAST
+
+
+def io_cool_first(rows, cands):
+    """cands (a list of host names) without the IO-hot ones when at least one is not hot; else cands unchanged.  Never empties the list."""
+    cool = [h for h in cands if not io_hot(rows.get(h))]
+    return cool or list(cands)
+
+
+def io_note(rows):
+    """one line for --pick / placement: the IO pressure of the hosts that report it, hot ones marked"""
+    parts = [f"{h} {r['io_full60']:.1f} %" + (" (> %g: ordered last)" % IO_PSI_LAST if io_hot(r) else "")
+             for h, r in sorted(rows.items()) if isinstance(r, dict) and isinstance(r.get("io_full60"), (int, float))]
+    return "io pressure full avg60: " + ", ".join(parts) if parts else ""
 
 
 def cpu_pressure(r, threads=None):
@@ -1992,7 +2066,7 @@ def die_preferred(ok):
     """DIECLASS_1125: the first OT_RUN_DIE_PREFER host among the qualifying ones, or None"""
     # FLEET-OPS 11-25 (COORD: die jobs piled on epyc12 at load 233-304/96): die class is admitted at once on any host, but a host at more than OT_RUN_DIE_SPILL_X (2.5) x cores
     # runs it slowly, so the first listed host at or under that ratio wins (epyc13, epyc10, epyc9 by default); when every listed host is over it, the first listed one.
-    order = [h for h in DIE_PREFER if h in ok]
+    order = io_cool_first(ok, [h for h in DIE_PREFER if h in ok])      # IO-ORDER: a hot listed host only when every listed host is hot
     try:
         x = float(os.environ.get("OT_RUN_DIE_SPILL_X", "2.5"))
     except ValueError:
@@ -2026,6 +2100,7 @@ def choose(res, mem, threads=THREADS, die=False):
     if not queue and host in ok and ratio(ok[host], threads) <= 1.0:
         return host, queue
     if now:
+        now = io_cool_first(ok, now)
         return max(now, key=lambda h: (room(h), ok[h].get("avail_gb", 0))), False
     return max(ok, key=lambda h: (room(h), ok[h]["free_gb"])), True
 
@@ -2040,9 +2115,11 @@ def _choose(res, mem, threads=THREADS, die=False):
         return None, False
     if plan_job():      # PLANBYPASS_1114 (OWNER 11-14 19:40): a plan-connectivity job starts at once on the listed host with the most MemAvailable; ot-heavy bypasses its gate
         roomy = [h for h in ok if ok[h].get("avail_gb", 0) >= mem] or list(ok)        # the memory it needs, then the quietest CPU
+        roomy = io_cool_first(ok, roomy)                                              # IO-ORDER: ordering only
         return least_pressure(ok, roomy, threads), False
     if direct_job():    # DIRECT_1107: the host with the most real free memory; only MemAvailable >= mem + headroom counts
         fit = [h for h in ok if ok[h].get("avail_gb", 0) >= mem + DIRECT_HEADROOM_GB and not load_gated(ok[h])]
+        fit = io_cool_first(ok, fit) if fit else fit                                   # IO-ORDER: ordering only
         return max(fit or ok, key=lambda h: ok[h].get("avail_gb", 0)), not fit      # DIRECT_1107: most real free memory (FLOW-HEALTH-1 PSI choice is plan jobs only)
     if die:     # v16 MEASURED RESERVE (coordinator 10-22): a die job is admitted on MemAvailable - 64 GB (die_admit_gb)
         ok = {h: (dict(r, admit_gb=max(r.get("admit_gb", r["free_gb"]), r["die_admit_gb"])) if "die_admit_gb" in r else r)
@@ -2062,9 +2139,10 @@ def _choose(res, mem, threads=THREADS, die=False):
             ok = {h: r for h, r in ok.items() if not nodie(h)}
         if OVERLOAD_RATIO > 0 and any(ratio(ok[h], threads) <= OVERLOAD_RATIO for h in ok):
             ok = {h: r for h, r in ok.items() if ratio(r, threads) <= OVERLOAD_RATIO}   # OVERLOAD_1114: queue on a host that is not overloaded
-        return max(ok, key=lambda h: ok[h]["free_gb"]), True
+        return max(ok, key=lambda h: (ok[h]["free_gb"], not io_hot(ok[h]))), True      # IO-ORDER: only breaks a tie in free memory
     if die and any(not nodie(h) for h in fits):
         fits = [h for h in fits if not nodie(h)]
+    fits = io_cool_first(ok, fits)       # IO-ORDER: hosts above IO_PSI_LAST only when no cooler host admits; never a refusal
     # LOADFIRST-1119 (COORD, FABLE-FLOW-0555 B: epyc8 244/96 and epyc9 194/96 while the hub sat at 40/112): among the hosts that ADMIT the job on memory (this list), the ones within 0.15 of the lowest
     # projected load/cores ratio keep the job; the rest of the choice (free threads, memory score) only orders those.  Ordering only: nothing is held that would not be held now.
     if len(fits) > 1 and not die and mem <= LOADFIRST_MAX_GB:           # big-memory jobs keep the v10 complementary rule (idle RAM first, even on a busy CPU)
@@ -2125,6 +2203,9 @@ def choose_selftest():
         # REHOST-1 11-09: per-host load cap (epyc7 ot-heavy 1.1): 130/96 is capped there, not on a 1.5 host
         ("host at its OWN load cap (1.1 x 96) does not admit now: the other host", {"epyc7": dict(row(900, 130, 96), load_cap_factor=1.1), "epyc4": row(300, 60, 256)}, 48, 16, "epyc4"),
         ("same load on a 1.5-cap host still admits", {"epyc7": dict(row(900, 130, 96), load_cap_factor=1.5), "epyc4": row(30, 60, 256)}, 48, 16, "epyc7"),
+        # IO-ORDER 12-23: a host above IO_PSI_LAST (10 %) is ordered last among the hosts that admit; never a refusal
+        ("IO-hot host (40 %) loses to a cool host that admits", {"epyc13": dict(row(900, 10), io_full60=40.0), "epyc2": row(300, 60)}, 48, 16, "epyc2"),
+        ("IO-hot host still wins when it is the only host that admits", {"epyc13": dict(row(900, 10), io_full60=40.0), "epyc2": row(20, 60)}, 48, 16, "epyc13"),
     ]
     cases = [c if len(c) == 6 else c + (False,) for c in cases]
     bad = [f"{n}: got {choose(r, m, t, dj)[0]}, want {w}" for n, r, m, t, w, dj in cases if choose(r, m, t, dj)[0] != w]
@@ -3277,6 +3358,20 @@ def _ticket_rw(fn, path=None, now=None):
         return None
 
 
+def _ticket_owner():
+    """the client that owns a ticket: pid + start ticks + node (FLEET-FIX 12-23: a ticket of a dead client sat in --status as BLOCKED for up to TICKET_TTL_S)"""
+    return {"pid": os.getpid(), "pid_start": _proc_start_ticks(os.getpid()), "node": socket.gethostname()}
+
+
+def ticket_owner_dead(e):
+    """True when the ticket names a client of THIS host that no longer exists (pid gone, or the pid now belongs to another process);
+    a ticket without an owner (older format) or of another node is never called dead"""
+    if not e.get("pid") or e.get("node") != socket.gethostname():
+        return False
+    start = _proc_start_ticks(e["pid"])
+    return start is None or e.get("pid_start") not in (None, start)
+
+
 def ticket_open(d, now=None, path=None, lane=None):
     """-> the queue age (epoch) this submit keeps: the first-seen time of a still-waiting ticket of dir d, else now (a fresh ticket)"""
     now = now or time.time()
@@ -3288,8 +3383,10 @@ def ticket_open(d, now=None, path=None, lane=None):
         e = t.get(key)
         if e and e.get("state") == "waiting" and now - float(e.get("last", 0)) < TICKET_TTL_S:
             e["last"] = now
+            e.update(_ticket_owner())            # the re-submitting client owns the ticket now
             return float(e["first"])
-        t[key] = {"first": now, "last": now, "lane": lane if lane is not None else os.environ.get("OT_LANE", ""), "state": "waiting", "host": ""}
+        t[key] = {"first": now, "last": now, "lane": lane if lane is not None else os.environ.get("OT_LANE", ""), "state": "waiting", "host": "",
+                  **_ticket_owner()}
         return now
     r = _ticket_rw(go, path, now)
     return now if r is None else r
@@ -3316,7 +3413,8 @@ def blocked_tickets(path=None, now=None, older_s=None):
     except (OSError, ValueError):
         return []
     out = [(k, now - float(v.get("first", now)), v.get("lane", ""), v["why"]) for k, v in t.items()
-           if v.get("state") == "waiting" and v.get("why") and now - float(v.get("first", now)) >= older_s and now - float(v.get("last", 0)) < TICKET_TTL_S]
+           if v.get("state") == "waiting" and v.get("why") and now - float(v.get("first", now)) >= older_s and now - float(v.get("last", 0)) < TICKET_TTL_S
+           and not ticket_owner_dead(v)]
     return sorted(out, key=lambda x: -x[1])
 
 
@@ -3512,7 +3610,7 @@ def run(host, mem, cmd, d=None, max_wait=None, env="", quiet=False, quiet_notrun
         import grt_env_pass as _GEP
         _gw, _gr = _GEP.env_words(os.environ)
     except ImportError:
-        _gw, _gr = [], [k for k in os.environ if k.startswith("OT_GRT_ABORT") or k in ("OT_GRT_RESID_BINS", "OT_GRT_RESID_SINGLE")]
+        _gw, _gr = [], [k for k in os.environ if k.startswith("OT_GRT_ABORT") or k in ("OT_GRT_RESID_BINS", "OT_GRT_RESID_SINGLE", "OT_GRT_RESID_MAX")]
     for _w in _gw:
         if (_w.split("=")[0] + "=") not in env:
             env = f"{_w} " + env
@@ -4535,6 +4633,10 @@ def main():
                 spill = not SPILL_REFUSED_REAL
             elif first or permanent:
                 say(f"ot-run: REFUSED-SOURCE SPILL not possible now: {why}")
+            if not plan and not pick and (_rs := rootscr_failfast(hosts, PLACE_NOTES, d)):
+                say(_rs)
+                log_signal(f"ot-run WILL-NOT-START ROOTSCR_1101 {','.join(hosts)} dir {d}")
+                not_run(f"WILL NOT START: --dir {d} on the root disk below its floor (ROOTSCR_1101); free root disk space or use /srv/opentallas-scratch2/claude/<lane>", ROOTSCR_EXIT)
             if not pick and not permanent and (max_wait is None or time.time() - t0 < max_wait):
                 # the data exists and only disk / a spill host is short: wait and re-place (disk gets freed, a spill
                 # host frees memory), never a NOT RUN that a caller would count as a failed attempt
@@ -4561,6 +4663,10 @@ def main():
                 SPILL_ONLY_HOSTS.clear()
                 first = True
                 continue
+            if not pick and (_rs := rootscr_failfast(hosts, PLACE_NOTES, d)):
+                say(_rs)
+                log_signal(f"ot-run WILL-NOT-START ROOTSCR_1101 {','.join(hosts)} dir {d}")
+                not_run(f"WILL NOT START: --dir {d} on the root disk below its floor (ROOTSCR_1101); free root disk space or use /srv/opentallas-scratch2/claude/<lane>", ROOTSCR_EXIT)
             _nod = [h for h in hosts if PLACE_NOTES.get(h) == "no " + str(d)]
             if pin_wait(_pinned_req is not None, pick, hosts, _nod + [h for h in hosts if "exceeds physical RAM" in str(PLACE_NOTES.get(h) or "")],
                         max_wait, elapsed, d=d):
@@ -4580,6 +4686,9 @@ def main():
             print(f"ot-run: NOT RUN: no host qualifies ({why})", file=sys.stderr)
             log_signal(f"ot-run REQUEUE no host qualifies mem {mem} dir {d}: {why[:160]}")
             not_run(f"no host qualifies ({why})")
+        _ion = io_note(ok)
+        if _ion:
+            print(f"ot-run: {_ion}", file=sys.stderr)
         print(f"ot-run: -> {best}" + (f" (will queue: admits {ok[best].get('admit_gb', ok[best]['free_gb'])} GB < {mem} GB)" if queue else ""),
               file=sys.stderr)
         if pick:

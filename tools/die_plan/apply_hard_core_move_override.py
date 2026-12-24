@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """apply_hard_core_move_override.py PLAN_IN OUT --type T --move INST=DX,DY [--move ...] [--min-gap-um G] [--halo-um H] [--note N] --why W
-                                   [--displace-riders DX,DY [--max-hop-um 405]] [--stable-tap-names] [--defer-covered]
+                                   [--displace-riders DX,DY [--max-hop-um 405]] [--stable-tap-names [--tap-nearest-um R] [--max-tap-move-um 405]] [--defer-covered]
 
 KV-PV-REBUILD 2026-12-15 (COORD-approved lever 2, arm a3): a narrow, private --plan override that moves named hard cores of ONE
 partition type by an exact offset, in the same receipted style as apply_type_m9_grant_override.py.  Gen then derives macro_place.tcl,
@@ -280,7 +280,7 @@ def unmodeled(rec, path):
     return False
 
 
-def apply_moves(plan, tn, moves, min_gap, halo, edge, displace=None, max_hop=405.0, max_unmodeled=0.0, defer=False):
+def apply_moves(plan, tn, moves, min_gap, halo, edge, displace=None, max_hop=405.0, max_unmodeled=0.0, defer=False, ride_strip=False):
     """-> (new plan dict, report dict).  ValueError on any refusal.  displace = (dx, dy) of --displace-riders or None.
     defer (--defer-covered): a staying point of a DEFER_CLASSES class that a NEW footprint (+halo) covers is left in place and
     listed in rep["pending_covered"] instead of refusing (a rider class with --displace-riders is still displaced)."""
@@ -335,6 +335,17 @@ def apply_moves(plan, tn, moves, min_gap, halo, edge, displace=None, max_hop=405
     rode = []
     for p, xy, ref, i0 in pts:
         own = [inst for inst in moves if inside(xy, olds[inst], 0.0)]
+        if ride_strip and not own:
+            # --ride-strip (DIE-QC2 12-24, COORD: 'everything in the strip shifts by the same amount'): a point in the strip the core moves
+            # INTO (new footprint + halo, inclusive edges, on the far side of the old footprint along the move) rides with the core, and so
+            # does the core's own contents origin.  Default off: without it such a point refuses (or is displaced) as before.
+            for inst in moves:
+                dx_, dy_ = moves[inst]; nw = final[inst]; od = olds[inst]; e_ = 1e-6
+                inc = nw[0] - halo - e_ <= xy[0] <= nw[2] + halo + e_ and nw[1] - halo - e_ <= xy[1] <= nw[3] + halo + e_
+                if inc and ((dy_ < 0 and xy[1] < od[1] - e_) or (dy_ > 0 and xy[1] > od[3] + e_)):
+                    own.append(inst)
+                elif re.match(r"^contents\[\d+\]\.origin_um$", p) and abs(xy[0] - od[0]) < e_ and abs(xy[1] - od[1]) < e_:
+                    own.append(inst)
         if len(own) > 1:
             rep["refusals"].append(f"plan point {p} = {xy} lies inside the old footprints of several moved cores {own}")
             continue
@@ -514,13 +525,20 @@ def nearest_sites(x, y, radius, boxes=(), ring=NEAREST_RING_UM):
             yield k, (round(x + _grid(i * ring, SITE_X), 4), round(y + _grid(j * ring, SITE_Y), 4))
 
 
-def freeze_taps(new, plan_path, tn, before, moved_boxes, displace, validate=True, nearest_um=None, resite_illegal=False):
+TAP_MAX_MOVE_UM = 405.0                      # --max-tap-move-um default: the longest a covered tap may be re-sited (Manhattan, um)
+
+
+def freeze_taps(new, plan_path, tn, before, moved_boxes, displace, validate=True, nearest_um=None, resite_illegal=False,
+                max_tap_move_um=TAP_MAX_MOVE_UM):
     """--stable-tap-names: write the PRE-move tap list `before` into `new` as clock.tap_mode explicit (in place).  A tap inside a
     moved core's new footprint grown by the tap clearance is shifted by k x displace (name kept) to the first site that passes
     explicit_tap_sites' tests; with displace None and nearest_um set (rows_kv_hubrepack: its legaliser has no single offset), to
     the nearest such site within nearest_um (nearest_sites: past the covering box edges, then bounded rings, in the tap's own site /
     row phase).  resite_illegal (rows_kv_hubrepack: its solver also widens pad_ram halos and adds stations / cores): every tap whose
     pre-move site fails explicit_tap_sites' tests in the FINAL layout is re-sited the same way, not only taps under a moved core.
+    With displace AND nearest_um both given, the nearest-site search is used (the k x displace stepping can jump over a legal band
+    that is narrower than the step and land far away: DIE-QC2 12-24, clk_t64..t67 of cbf_q00_s2 went 1229 um).  Whatever the mode,
+    a tap re-sited by more than max_tap_move_um (Manhattan; None = no limit) is REFUSED, never silently placed.
     -> [site moves]; ValueError.  validate=False (unit tests without the placement helpers): boxes are the hard-core rects grown by
     clear, no final re-validation."""
     if str(HERE) not in sys.path:
@@ -560,7 +578,7 @@ def freeze_taps(new, plan_path, tn, before, moved_boxes, displace, validate=True
             placed = {s_["name"] for s_ in site_moves}           # covered taps already shifted (others are not on a site yet)
             taken = core_xy + [xy for m, xy in final_xy.items() if m != n and (m not in covered or m in placed)]
             spot = None
-            if displace is not None:
+            if displace is not None and not nearest_um:
                 for k in range(1, DISPLACE_MAX_STEPS + 1):
                     q = (round(x + k * displace[0], 4), round(y + k * displace[1], 4))
                     if not (clear <= q[0] <= W - clear and clear <= q[1] <= H - clear):
@@ -574,8 +592,12 @@ def freeze_taps(new, plan_path, tn, before, moved_boxes, displace, validate=True
                         spot = (k, q)
                         break
             if spot is None:
-                how = f"along k x {displace}" if displace is not None else f"within {nearest_um} um"
+                how = f"along k x {displace}" if displace is not None and not nearest_um else f"within {nearest_um} um"
                 raise ValueError(f"--stable-tap-names: tap {n} = ({x}, {y}) has no legal site {how}")
+            hop = abs(spot[1][0] - x) + abs(spot[1][1] - y)
+            if max_tap_move_um is not None and hop > max_tap_move_um + 1e-6:
+                raise ValueError(f"--stable-tap-names: tap {n} = ({x}, {y}) would move {hop:.3f} um to {list(spot[1])}, over the "
+                                 f"{max_tap_move_um} um limit (--max-tap-move-um); the stepping jumped a legal band: try --tap-nearest-um")
             site_moves.append({"name": n, "from": [x, y], "to": list(spot[1]), "k": spot[0]})
             x, y = spot[1]
             final_xy[n] = (x, y)
@@ -725,6 +747,14 @@ def main(argv=None):
                     help="largest shift of a displaced rider whose hops are not modelled (relay_sites, raw-branch end stages); 0 = refuse")
     ap.add_argument("--stable-tap-names", action="store_true",
                     help="freeze the pre-move tap names / sites as tap_mode explicit; covered taps keep their name and shift (receipted)")
+    ap.add_argument("--tap-nearest-um", type=float, default=None, metavar="R",
+                    help="with --stable-tap-names --displace-riders: re-site a covered tap at the NEAREST legal site within R um "
+                         "instead of the first k x offset step (which can jump a legal band narrower than the offset)")
+    ap.add_argument("--max-tap-move-um", type=float, default=TAP_MAX_MOVE_UM,
+                    help="refuse a covered tap that --stable-tap-names would re-site farther than this (Manhattan um)")
+    ap.add_argument("--ride-strip", action="store_true",
+                    help="points in the strip a core moves INTO (new footprint + halo, beyond the old footprint along the move) and the "
+                         "core's own contents origin ride with it by the same offset (receipted as riders), instead of refusing")
     ap.add_argument("--defer-covered", action="store_true",
                     help="write the move although it covers explicit taps / start stages / station sites: each is a pending_covered "
                          "item in OUT and the receipt; plan_gate_pre FAILs until covered_pending_resolve.py clears them")
@@ -760,7 +790,7 @@ def _main(a):
     plan = json.load(open(a.plan_in))
     try:
         new, rep = apply_moves(plan, a.type, moves, a.min_gap_um, a.halo_um, a.edge_um, displace=a.displace_riders, max_hop=a.max_hop_um,
-                               max_unmodeled=a.max_unmodeled_shift_um, defer=a.defer_covered)
+                               max_unmodeled=a.max_unmodeled_shift_um, defer=a.defer_covered, ride_strip=a.ride_strip)
     except (ValueError, KeyError, TypeError) as e:
         print(f"APPLY-HARD-CORE-MOVE-OVERRIDE {e}", file=sys.stderr)
         return 2
@@ -789,7 +819,8 @@ def _main(a):
         try:
             before = tap_list(plan, a.plan_in, a.type)
             moved_boxes = [tuple(m["new_rect_um"]) for m in rep["moves"]]
-            site_moves = freeze_taps(new, a.plan_in, a.type, before, moved_boxes, a.displace_riders)
+            site_moves = freeze_taps(new, a.plan_in, a.type, before, moved_boxes, a.displace_riders,
+                                     nearest_um=a.tap_nearest_um, max_tap_move_um=a.max_tap_move_um)
         except (ValueError, ImportError, KeyError, TypeError) as e:
             print(f"APPLY-HARD-CORE-MOVE-OVERRIDE REFUSED: --stable-tap-names: {e!r}", file=sys.stderr)
             return 2

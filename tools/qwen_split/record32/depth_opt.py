@@ -65,7 +65,7 @@ class Net:
                     continue
                 n = drv.get(b)
                 if n is None or is_ff(cells[n]):
-                    memo[b] = 0.0
+                    memo[b] = LATE.get(b, 0.0) if n is None else 0.0
                     continue
                 c = cells[n]
                 ins = [x for p, bs in c['connections'].items() if c['port_directions'][p] == 'input' for x in bs if isinstance(x, int)]
@@ -198,7 +198,7 @@ def optimize(m):
                 continue
             n = drv.get(b)
             if n is None or n not in cells or is_ff(cells[n]):
-                arr[b] = 0.0
+                arr[b] = LATE.get(b, 0.0) if n is None else 0.0
                 stack.pop()
                 continue
             c = cells[n]
@@ -290,10 +290,23 @@ def hist(vals):
     return sorted(Counter(int(v + 0.999) for v in vals).items())
 
 
+# QC-PIPE-RTL 12-23: LATE {input bit: arrival}; an input that arrives late by physical routing (execution_active, the
+# `running` flop of the calendar) is joined last in every AND/OR tree it feeds, so only the last 1-2 gates sit behind it.
+# The re-association is the same Boolean function (every emitted netlist is proven against the source), so it adds no cycle.
+LATE = {}
+
+
 def main(argv):
     src, top, dst = argv[1:4]
     d = json.load(open(src))
     m = d['modules'][top]
+    for a in argv[4:]:
+        if a.startswith('--late='):
+            for item in a[7:].split(','):
+                nm, val = item.split(':')
+                for b in m['ports'][nm]['bits']:
+                    if isinstance(b, int):
+                        LATE[b] = float(val)
     before = ff_depths(Net(m), UNIT)
     beforew = ff_depths(Net(m))
     st = optimize(m)

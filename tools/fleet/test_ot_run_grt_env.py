@@ -57,3 +57,28 @@ def test_unsafe_value_is_dropped_and_named(monkeypatch, capsys):
         head = _head(m, monkeypatch)
         assert head == base and "--privileged" not in head
         assert "NOT passed to the job" in capsys.readouterr().err
+
+
+def test_resid_max_reaches_the_driver_but_is_not_a_container_knob(monkeypatch, capsys):
+    """KV-WIDE 12-23: OT_GRT_RESID_MAX=15000 in the caller's shell must reach the remote unit (the driver's own -e default is 999); it stays out of GRT_PASS_ENV (SHELL_LINE)"""
+    m = load()
+    _clear(monkeypatch)
+    monkeypatch.delenv("OT_GRT_RESID_MAX", raising=False)
+    base = _head(m, monkeypatch)
+    assert "RESID_MAX" not in GEP.GRT_PASS_ENV and "OT_GRT_RESID_MAX" in GEP.OT_RUN_ENV and "OT_GRT_RESID_MAX" not in GEP.SHELL_LINE
+    monkeypatch.setenv("OT_GRT_RESID_MAX", "15000")
+    head = _head(m, monkeypatch)
+    assert " OT_GRT_RESID_MAX=15000 " in head and head.replace("OT_GRT_RESID_MAX=15000 ", "", 1) == base
+    monkeypatch.setenv("OT_GRT_RESID_MAX", "")
+    assert _head(m, monkeypatch) == base                       # empty = not set
+
+
+def test_resid_max_unsafe_or_non_numeric_is_dropped_and_named(monkeypatch, capsys):
+    m = load()
+    _clear(monkeypatch)
+    base = _head(m, monkeypatch)
+    capsys.readouterr()
+    for bad in ("0 --privileged", "$(id)", "1;true", "abc", "-5", "1.5", "1234567"):
+        monkeypatch.setenv("OT_GRT_RESID_MAX", bad)
+        assert _head(m, monkeypatch) == base, bad
+        assert "NOT passed to the job" in capsys.readouterr().err

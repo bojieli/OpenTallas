@@ -534,6 +534,17 @@ def max_routing_layer(config_mk):
     return m[-1] if m else None
 
 
+def route_options_env(cfg):
+    """the whitelisted pin-access options (-via_in_pin_bottom_layer / -via_in_pin_top_layer / -min_access_points) of the kit's own
+    DETAILED_ROUTE_ARGS as one string, '' when there are none or no config; a config that exists but cannot be read refuses the run"""
+    sys.path.insert(0, str(HERE))
+    import route_opts
+    try:
+        return " ".join(route_opts.options_for_config(cfg))
+    except (OSError, ValueError, UnicodeDecodeError) as e:
+        raise SystemExit("hold_eco_internal_run: refusing, the route options of %s cannot be read: %s" % (cfg, e))
+
+
 def broken_nets(log):
     """nets named by TritonRoute's connectivity check when it ends the run with DRT-0206"""
     if "DRT-0206" not in log:
@@ -759,6 +770,13 @@ def signoff_cmd(rt, base, kit, name, out, image):
            "--image", image, "--docker", "docker", "--out", str(out)]
     if (Path(kit) / "KITLESS.json").is_file() and (Path(kit) / "record.json").is_file():   # kitless.py kit: the route metrics are gone, the archived record's DRC count stands
         cmd += ["--record", str(Path(kit) / "record.json")]
+    fl = Path(kit) / "signoff_flags.json"
+    if fl.is_file():          # kitless.py: the record's own FF reference (bound-ff + declared bound), never the auto pin-flop mean
+        f = json.loads(fl.read_text())
+        cmd += ["--ff-vclk", f["ff_vclk"], "--ff-bound-ps", repr(float(f["ff_bound_ps"])),
+                "--ff-vclk-contract", "declared core FF insertion %s" % (Path(kit) / "sdc_lint.json")]
+        if f.get("tt_vclk") == "rebind":
+            cmd += ["--tt-vclk", "rebind", "--tt-vclk-contract", "record.json policy.tt_vclk rebind (%s)" % (Path(kit) / "record.json")]
     return cmd
 
 
@@ -1010,6 +1028,10 @@ def main(argv=None):
     top = max_routing_layer(cfg.read_text(errors="replace") if cfg.is_file() else "")
     if top:
         env += ["-e", "OT_HEI_MAX_LAYER=" + top]
+    ropts = route_options_env(cfg)          # DETAILED_ROUTE_ARGS pin-access options of the unit's own config (route_opts.py); none: nothing added
+    if ropts:
+        env += ["-e", "OT_HEI_ROUTE_OPTS=" + ropts]
+        print("OT_HEI_ROUTE_OPTS from %s DETAILED_ROUTE_ARGS: %s" % (cfg, ropts), flush=True)
     allow_cong = a.allow_congestion or int(os.environ.get("OT_HEI_ALLOW_CONGESTION") or 0)
     if allow_cong > 0:
         env += ["-e", "OT_HEI_ALLOW_CONGESTION=%d" % allow_cong]

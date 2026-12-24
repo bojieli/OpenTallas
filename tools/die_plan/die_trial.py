@@ -453,6 +453,78 @@ def kit_pg_m7(t):
     return out
 
 
+_CODE_SHA = []
+
+
+def _abs_code_sha():
+    """a tool change invalidates every cache entry: sha of the files that shape an abstract"""
+    if not _CODE_SHA:
+        h = hashlib.sha256()
+        for n in ("die_trial.py", "clock_bay_openings.py", "block_metal.py", "abstract_cutout.py", "clock_bay_legal.py"):
+            f = Path(__file__).with_name(n)
+            h.update(n.encode() + (f.read_bytes() if f.exists() else b"-"))
+        _CODE_SHA.append(h.hexdigest())
+    return _CODE_SHA[0]
+
+
+_STAGE1_FUNCS = ("retarget_lef_macro", "scalar_view_pins", "cut_reserved_lef", "block_metal_obs", "BM_find_map_safe")
+_STAGE1_SHA = []
+
+
+def _abs_stage1_sha():
+    """sha of the code that shapes the CLOSED-VIEW abstract (stage 1): the sources of the functions the stage calls + block_metal.py / abstract_cutout.py.
+    A change in the bay-opening code does not move it, so a bay-stage change reuses cached abstracts; a change in any stage-1 function invalidates them."""
+    if not _STAGE1_SHA:
+        import inspect
+        h = hashlib.sha256()
+        for n in _STAGE1_FUNCS:
+            h.update(n.encode() + inspect.getsource(globals()[n]).encode())
+        for n in ("block_metal.py", "abstract_cutout.py"):
+            f = Path(__file__).with_name(n)
+            h.update(n.encode() + (f.read_bytes() if f.exists() else b"-"))
+        _STAGE1_SHA.append(h.hexdigest())
+    return _STAGE1_SHA[0]
+
+
+def _abs_key(*parts):
+    """closed_view entries key on the stage-1 code sha, every other kind (bay) on the whole abstract-shaping code sha"""
+    code = _abs_stage1_sha() if parts and parts[0] == "closed_view" else _abs_code_sha()
+    return hashlib.sha256(json.dumps([code, *parts], sort_keys=True, default=str).encode()).hexdigest()
+
+
+def _abs_cache_get(kind, key):
+    """-> {name: bytes} of the entry or None (missing / incomplete entries are a miss)"""
+    if not ABS_CACHE:
+        return None
+    d = Path(ABS_CACHE) / kind / key
+    if not (d / "DONE").exists():
+        return None
+    return {f.name: f.read_bytes() for f in d.iterdir() if f.name != "DONE"}
+
+
+def _abs_cache_put(kind, key, files):
+    if not ABS_CACHE:
+        return
+    import os, shutil
+    d = Path(ABS_CACHE) / kind / key
+    if (d / "DONE").exists():
+        return
+    tmp = Path(ABS_CACHE) / kind / f".{key}.{os.getpid()}"
+    shutil.rmtree(tmp, ignore_errors=True)
+    tmp.mkdir(parents=True)
+    for n, b in files.items():
+        (tmp / n).write_bytes(b if isinstance(b, bytes) else b.encode())
+    (tmp / "DONE").write_text("1")
+    shutil.rmtree(d, ignore_errors=True)
+    try:
+        tmp.rename(d)
+    except OSError:                       # two writers of one key: the other one finished first; the entry is a pure function of its key
+        if (d / "DONE").exists():
+            shutil.rmtree(tmp, ignore_errors=True)
+            return
+        raise
+
+
 def abstract_lef(P, tn, slots_only_pins=False, islands=None, module_name=None, landing_infra=False, reset_infra=False,
                  low_islands=None):
     """partition abstract (see module doc).  Returns (lef text, stats).  islands (CLOCK-128-R7, opt-in): type-frame
@@ -593,6 +665,9 @@ TAP_PIN_PG_CLEAR = False
 TAP_PIN_W_UM = 2 * 0.04                                  # 2W (NDR_TRACKS comment: 2W2S + shields)
 TAP_PIN_LEN_UM = 0.32
 TAP_PIN_PG_GAP_UM = (NDR_TRACKS * 0.08 - TAP_PIN_W_UM) / 2     # footprint edge: 0.16 um
+# --tap-pin-pg-gap-um: None = the 0.16 um clock-NDR footprint above (byte-identical to before); a number = the stub-to-PG gap used
+# instead (the hard rule is the M8 spacing 0.04 um; 0.16 is a clock-quality choice: 2W2S + shields)
+TAP_PIN_PG_GAP_OVERRIDE = None
 
 
 def die_m8_stripes(P):
@@ -600,7 +675,8 @@ def die_m8_stripes(P):
     out = [(b, d, a, c) for L, a, b, c, d in pg_stripes(P) if L == "M8"]
     for dom in (P.die.get("pg", {}).get("domains") or []):
         rx0, ry0, rx1, ry1 = dom["rect_um"]
-        for g in dom.get("grid", []):
+        import pg_regions
+        for g in pg_regions.stack13_rows(P.die, dom.get("grid", [])):
             if g["layer"] != "M8":
                 continue
             k = max(1, len(g.get("nets", ["VDD", "VSS"])))
@@ -615,9 +691,11 @@ def die_m8_stripes(P):
 
 
 def tap_pin_pg_clear(stripes, x, y, track=(0.04, 0.08), width=TAP_PIN_W_UM, length=TAP_PIN_LEN_UM,
-                     gap=TAP_PIN_PG_GAP_UM, search_um=20.0, ywin=None, accept=None):
+                     gap=None, search_um=20.0, ywin=None, accept=None):
     """(x, y) of the M8 clock port nearest the wanted point: x unchanged, y on the M8 track nearest y whose width-wide
     metal keeps `gap` from every stripe of `stripes` (die_m8_stripes) that spans the port's x range"""
+    if gap is None:
+        gap = TAP_PIN_PG_GAP_UM if TAP_PIN_PG_GAP_OVERRIDE is None else TAP_PIN_PG_GAP_OVERRIDE
     offset, pitch = track
     near = [(a, b) for a, b, p, q in stripes
             if p < x + length / 2 and q > x - length / 2 and b > y - search_um - 2 and a < y + search_um + 2]
@@ -634,6 +712,7 @@ def tap_pin_pg_clear(stripes, x, y, track=(0.04, 0.08), width=TAP_PIN_W_UM, leng
     raise ValueError(f"--tap-pins-pg-clear: no PG-free M8 track within {search_um} um of ({x}, {y})")
 
 
+TAP_M8_PORTS = None           # kit --tap-m8-ports FILE (needs --tap-pins-pg-clear): None = every tap port takes the M8 stub; a set = only those, the rest M9
 TAP_STUB_ON_TERMINAL = False   # kit --tap-stub-on-terminal (set from the CLI; needs --tap-pins-pg-clear)
 TAP_TERMINAL_LEF = None        # callable(part) -> kit abstract LEF path of the part's type (set by write_kit with the switch)
 TAP_STUB_MOVED = []            # (port, from (x, y), to (x, y)) of every stub moved onto its terminal
@@ -753,19 +832,31 @@ class StubRegistry:
                        for c in self._cells(b) for k, o in self.g.get(c, []))
 
 
-def clock_port_lines(P, root_xy, tap_ports):
-    """the place_pin lines of the die clock's top ports (root first)"""
+WRITTEN_PORTS = []          # (tap, layer, x, y, box x0, y0, x1, y1) as clock_port_lines wrote them (after snap_track / snap_track_y), die frame
+PORT_CHECK_VIEWS = None     # {type: abstract LEF} of the closed types (set by write_kit): the written ports are checked against these pins
+
+
+def _clock_port_lines_base(P, root_xy, tap_ports):
+    """the place_pin lines of the die clock's top ports (root first), before the --tap-overrides moves"""
+    del WRITTEN_PORTS[:]
     ports = [("root", *root_xy)] + [(tp, x, y) for tp, x, y, *_ in tap_ports]
     extra = {t[0]: (t[3], t[4]) for t in tap_ports}
     out = []
+    base = {}
     if TAP_PIN_PG_CLEAR:
+        sel = ports
+        if TAP_M8_PORTS is not None:    # --tap-m8-ports: only the listed ports take the M8 stub, the rest the M9 branch below
+            unknown = sorted(set(TAP_M8_PORTS) - {tp for tp, _x, _y in ports})
+            if unknown:
+                raise ValueError(f"--tap-m8-ports: not a tap port of this kit: {', '.join(unknown)}")
+            sel = [q for q in ports if q[0] in TAP_M8_PORTS]
         stripes = die_m8_stripes(P)
-        base = {tp: tap_pin_pg_clear(stripes, snap_track(x), y) for tp, x, y in ports}
+        base = {tp: tap_pin_pg_clear(stripes, snap_track(x), y) for tp, x, y in sel}
         if TAP_STUB_ON_TERMINAL and TAP_TERMINAL_LEF is not None:
             reg = StubRegistry()
             for tp, (bx, by) in base.items():
                 reg.add(tp, bx, by)
-            for tp, x, y in ports:
+            for tp, x, y in sel:
                 if tp not in extra:
                     continue
                 part, pin = extra[tp]
@@ -791,16 +882,147 @@ def clock_port_lines(P, root_xy, tap_ports):
                     reg.add(tp, *nxy)
                     TAP_STUB_MOVED.append((tp, base[tp], nxy))
                     base[tp] = nxy
-        for tp, x, y in ports:
+        if len(base) == len(ports):
+            for tp, x, y in ports:
+                x, y = base[tp]
+                out.append(f"place_pin -pin_name {tp} -layer M8 -location {{{x:.3f} {y:.3f}}} "
+                           f"-pin_size {{{TAP_PIN_LEN_UM:g} {TAP_PIN_W_UM:g}}}")
+                WRITTEN_PORTS.append((tp, "M8", x, y, *stub_box(x, y)))
+            return out
+    for i, (tp, x, y) in enumerate(ports):
+        if tp in base:       # --tap-m8-ports: a listed port keeps its M8 stub, in the order of the port list
             x, y = base[tp]
             out.append(f"place_pin -pin_name {tp} -layer M8 -location {{{x:.3f} {y:.3f}}} "
                        f"-pin_size {{{TAP_PIN_LEN_UM:g} {TAP_PIN_W_UM:g}}}")
-        return out
-    for i, (tp, x, y) in enumerate(ports):
+            WRITTEN_PORTS.append((tp, "M8", x, y, *stub_box(x, y)))
+            continue
         if i and TAP_PIN_SNAP:    # DIE-ROUTE-ABS-1: on-track terminal (M9 x track, M8 y track) -> no off-track M8 jog / min step
             x, y = snap_track(x), snap_track_y(y)
         out.append(f"place_pin -pin_name {tp} -layer M9 -location {{{x:.3f} {y:.3f}}} -pin_size {{0.04 0.32}}")
+        WRITTEN_PORTS.append((tp, "M9", x, y, x - 0.02, y - 0.16, x + 0.02, y + 0.16))
     return out
+
+
+TAP_OVERRIDES_FILE = ""       # v2g: kit input --tap-overrides FILE (TSV type<TAB>tap<TAB>dx_um<TAB>dy_um, type frame); NOT read from the environment
+TAP_OVERRIDES_REC = [None]
+TAP_OVERRIDE_MAX_UM = 0.5
+
+
+def load_tap_overrides(path=None):
+    """{tap: (type, dx, dy)} of the --tap-overrides file (type-frame um).  A missing file, a line that is not type/tap/dx/dy, a non-finite or |d| > TAP_OVERRIDE_MAX_UM
+    shift, an empty file or a tap named twice is a hard stop (SystemExit), never a silent no-op.  No file configured: {}"""
+    path = path if path is not None else TAP_OVERRIDES_FILE
+    if not path:
+        return {}
+    p = Path(path)
+    if not p.is_file():
+        raise SystemExit(f"--tap-overrides: file not found: {p}")
+    out = {}
+    for n, ln in enumerate(p.read_text().splitlines(), 1):
+        if not ln.strip() or ln.startswith("#") or ln.startswith("type\t"):
+            continue
+        c = ln.split("\t")
+        try:
+            if len(c) != 4 or not c[0] or not c[1]:
+                raise ValueError("need type, tap, dx_um, dy_um")
+            dx, dy = float(c[2]), float(c[3])
+            if not (math.isfinite(dx) and math.isfinite(dy)) or max(abs(dx), abs(dy)) > TAP_OVERRIDE_MAX_UM:
+                raise ValueError(f"shift {dx}, {dy} um not finite or beyond {TAP_OVERRIDE_MAX_UM} um")
+        except ValueError as e:
+            raise SystemExit(f"--tap-overrides: {p}:{n}: {e}: {ln[:120]}") from None
+        if c[1] in out:
+            raise SystemExit(f"--tap-overrides: {p}:{n}: tap {c[1]} listed twice")
+        out[c[1]] = (c[0], dx, dy)
+    if not out:
+        raise SystemExit(f"--tap-overrides: {p} has no override line")
+    return out
+
+
+def apply_tap_overrides(P, tap_ports, out, written, ov):
+    """-> (out2, written2, applied): `out` (place_pin lines) and `written` (WRITTEN_PORTS) with every override of `ov` {tap: (type, dx, dy)} applied.  The type-frame shift is
+    converted to the die frame through P.to_die (so a flipped instance moves the right way); each tap must be a written port of a plan part of the named type"""
+    meta = {t[0]: t for t in tap_ports}
+    widx = {w[0]: i for i, w in enumerate(written)}
+    out, written, applied = list(out), list(written), []
+    for tp, (tn, dx, dy) in sorted(ov.items()):
+        if tp not in meta or tp not in widx:
+            raise SystemExit(f"--tap-overrides: tap {tp} is not a written tap port of this kit")
+        part = meta[tp][3]
+        if part not in P.parts or P.parts[part]["type"] != tn:
+            raise SystemExit(f"--tap-overrides: tap {tp} is of part {part} (type {P.parts.get(part, {}).get('type')}), not type {tn}")
+        o, m = P.to_die(part, (0.0, 0.0)), P.to_die(part, (dx, dy))
+        ddx, ddy = m[0] - o[0], m[1] - o[1]
+        w = written[widx[tp]]
+        nw = (w[0], w[1], w[2] + ddx, w[3] + ddy, w[4] + ddx, w[5] + ddy, w[6] + ddx, w[7] + ddy)
+        pat = re.compile(r"^(place_pin -pin_name " + re.escape(tp) + r" -layer " + w[1] + r" -location \{)([-\d.]+) ([-\d.]+)(\}.*)$")
+        hit = [i for i, ln in enumerate(out) if pat.match(ln)]
+        if len(hit) != 1:
+            raise SystemExit(f"--tap-overrides: {tp}: {len(hit)} place_pin lines match (want 1)")
+        mm = pat.match(out[hit[0]])
+        out[hit[0]] = f"{mm.group(1)}{nw[2]:.3f} {nw[3]:.3f}{mm.group(4)}"
+        written[widx[tp]] = nw
+        applied.append((tp, tn, w[1], dx, dy, ddx, ddy))
+    return out, written, applied
+
+
+def check_tap_overrides(P, tap_ports, base_out, base_written, out, written, applied):
+    """kit-end check of the placed pins: the written place_pin lines and WRITTEN_PORTS equal base + table.  Same number of lines and ports; exactly the listed taps differ;
+    each differing port moved by the TYPE-frame table value, measured back through P.to_type (a path independent of the P.to_die the move used: a wrong frame conversion
+    shows) to 1 nm; each differing place_pin line carries the written port's location (3 decimals); every other line is the base text.  Raises SystemExit; -> {ports, differ}"""
+    if len(out) != len(base_out) or len(written) != len(base_written):
+        raise SystemExit(f"--tap-overrides check: {len(out)} lines / {len(written)} ports, base had {len(base_out)} / {len(base_written)}")
+    want = {a_[0]: a_ for a_ in applied}
+    bw = {w[0]: w for w in base_written}
+    meta = {t[0]: t for t in tap_ports}
+    differ = [w[0] for w in written if w != bw.get(w[0])]
+    if sorted(differ) != sorted(want):
+        raise SystemExit(f"--tap-overrides check: ports that differ from base {sorted(differ)[:5]} are not the listed taps {sorted(want)[:5]}")
+    wr = {w[0]: w for w in written}
+    for tp, (_tp, _tn, _ly, dx, dy, _ddx, _ddy) in want.items():
+        part, b, w = meta[tp][3], bw[tp], wr[tp]
+        for i in (2, 4, 6):
+            n0, n1 = P.to_type(part, (b[i], b[i + 1])), P.to_type(part, (w[i], w[i + 1]))
+            if abs(n1[0] - n0[0] - dx) > 1e-3 or abs(n1[1] - n0[1] - dy) > 1e-3:
+                raise SystemExit(f"--tap-overrides check: {tp} moved ({n1[0] - n0[0]:.4f}, {n1[1] - n0[1]:.4f}) in the type frame, table says ({dx}, {dy})")
+    pat = re.compile(r"^place_pin -pin_name (\S+) -layer \S+ -location \{([-\d.]+) ([-\d.]+)\}")
+    nlines = 0
+    for lb, lo in zip(base_out, out):
+        if lb == lo:
+            continue
+        nlines += 1
+        m = pat.match(lo)
+        if not m or m.group(1) not in want:
+            raise SystemExit(f"--tap-overrides check: a place_pin line changed that is not a listed tap: {lo[:100]}")
+        w = wr[m.group(1)]
+        if f"{w[2]:.3f}" != m.group(2) or f"{w[3]:.3f}" != m.group(3):
+            raise SystemExit(f"--tap-overrides check: {m.group(1)} line says ({m.group(2)}, {m.group(3)}), the written port is ({w[2]:.3f}, {w[3]:.3f})")
+        mb = pat.match(lb)
+        if mb.group(1) != m.group(1):
+            raise SystemExit(f"--tap-overrides check: line for {mb.group(1)} became a line for {m.group(1)}")
+    if nlines != len(want):
+        raise SystemExit(f"--tap-overrides check: {nlines} place_pin lines differ from base, {len(want)} listed")
+    return dict(ports=len(written), differ=len(differ))
+
+
+def _clock_port_lines_with_overrides(P, root_xy, tap_ports):
+    """clock_port_lines + the --tap-overrides move and its kit-end check (kit.json tap_overrides)"""
+    out = _clock_port_lines_base(P, root_xy, tap_ports)
+    ov = load_tap_overrides()
+    if not ov:
+        return out
+    base_written = list(WRITTEN_PORTS)
+    out2, written2, applied = apply_tap_overrides(P, tap_ports, out, base_written, ov)
+    chk = check_tap_overrides(P, tap_ports, out, base_written, out2, written2, applied)
+    WRITTEN_PORTS[:] = written2
+    TAP_OVERRIDES_REC[0] = dict(file=TAP_OVERRIDES_FILE, sha256=hashlib.sha256(Path(TAP_OVERRIDES_FILE).read_bytes()).hexdigest(), n=len(applied), check=chk,
+                                applied=[[a[0], a[1], a[2], a[3], a[4], round(a[5], 6), round(a[6], 6)] for a in applied])
+    print(f"TAP-OVERRIDES: {len(applied)} tap ports moved ({TAP_OVERRIDES_FILE}), check {chk}", flush=True)
+    return out2
+
+
+def clock_port_lines(P, root_xy, tap_ports):
+    """the place_pin lines of the die clock's top ports (root first), with the --tap-overrides moves applied and checked"""
+    return _clock_port_lines_with_overrides(P, root_xy, tap_ports)
 
 
 def fixed_ft_rects(t):
@@ -2323,6 +2545,7 @@ def build_slice_spine_tree(P, taps, regions, leaf_um=600.0, site=None, top_leaf_
     return nodes, info
 
 
+ABS_CACHE = None     # --abstract-cache DIR: finished per-type abstracts / bay-opening results taken over by input hash
 KIT_WORKERS = 1     # DIE-PROTO-1 opt-in --kit-workers: per-type abstracts + STA stand-ins in a fork pool (same bytes, order kept)
 _KIT_POOL = None
 
@@ -4347,11 +4570,13 @@ def _leg_layout0(i, nd, p, site, rep_um, even):
 #   (set by clock_kit) carries the plan and the reach bound.  Module defaults None / False (library callers unchanged); the
 #   `kit` command turns ROW_SITES on for built trees (row_sites_default).
 BAY_MAPS = None
+BM_M3_RESIDUE = False    # --block-metal-m3-residue: the abstract's OBS also gets the real M3 its own OBS does not cover (block_metal.add_obs residue)
 BAY_COLUMNS = {}         # --bay-openings + --block-metal: {type: clock_bay_openings.Columns} the legaliser and the cut share
 EXTRA_TAPS_MODE = "late"  # --extra-taps-mode: late (die-owned taps never take part in the tree solve) | solve (ordinary sinks)
 EXTRA_PART_REGION = None  # {die-owned part: region} of the late attach
 EXTRA_TAPS = None        # --extra-taps FILE: die-owned clock taps (die_owned.load_extra_taps)
 DIE_CELLS = []           # --die-cells: [(name, x0, y0, x1, y1)] um of die-owned cells (die_owned.load_die_cells)
+START_GL = None          # --start-gl: {dir, root_rects} (start_gl.py): REAL START cells instead of the NOT-REAL anchors; None = nothing changes
 DIE_CELLS_FILE = None    # the --die-cells file, read ONCE in main (die_owned.read_die_cells_file): the cells are parsed from these bytes, the kit copies and records them
 DIE_CELL_MAPS = None     # --die-cell-bays DIR: {type: flop-sized BayMap}
 BAY_DME = False          # --bay-dme: the tree builder itself sites on / by bays (clock_site: SiteMap.bay)
@@ -4391,6 +4616,48 @@ def level_skew(nodes, before, after, limit_um=None):
     return out
 
 
+def bayleg_dump_state(base, make_state):
+    """OT_BAYLEG_STATE: the inputs of the bay legaliser, pickled once before it runs to <base>.<n> (written to .part and renamed, so a file that
+    exists is complete) for offline replay; not a resume point.  make_state is called here so that an error building the state is caught too:
+    a dump problem is reported on stderr and never stops the kit.  Returns the path written, or None."""
+    part = None
+    try:
+        import pickle
+        state = make_state()
+        n = 1
+        while os.path.exists(f"{base}.{n}"):
+            n += 1
+        part = f"{base}.{n}.part"
+        with open(part, "wb") as fh:
+            pickle.dump(state, fh)
+        os.rename(part, f"{base}.{n}")
+        print(f"[baylegal] state written {base}.{n}", file=sys.stderr, flush=True)
+        return f"{base}.{n}"
+    except Exception as exc:                                  # noqa: BLE001 - nothing here may kill the kit
+        print(f"[baylegal] state dump failed ({type(exc).__name__}: {exc}); continuing", file=sys.stderr, flush=True)
+        try:
+            if part and os.path.exists(part):
+                os.remove(part)
+        except OSError:
+            pass
+        return None
+
+
+def bayleg_report_failure(exc, dump_path=None):
+    """a LegalError: one stderr line per failed cell (reason: reach / occupied_or_pruned / ..., the edges with length, limit and excess); with
+    OT_BAYLEG_DUMP a json {failed, msg} too.  Never raises: the caller re-raises the LegalError itself."""
+    try:
+        failed = getattr(exc, "failed", None) or []
+        print(f"[baylegal] LegalError: {len(failed)} failed cells", file=sys.stderr, flush=True)
+        for x in failed:
+            print("[baylegal] FAILED " + json.dumps(x, default=str), file=sys.stderr, flush=True)
+        if dump_path:
+            with open(dump_path, "w") as fh:
+                json.dump(dict(failed=failed, msg=str(exc)[:4000]), fh, default=str)
+    except Exception as e2:                                   # noqa: BLE001
+        print(f"[baylegal] failure report failed ({type(e2).__name__}: {e2})", file=sys.stderr, flush=True)
+
+
 def bay_legalize(nodes, place, parent_of, node_buf, tap_ports, site):
     """-> place with every cell legal under BAY_MAPS / ROW_SITES (reach and one-cell-per-site inside the choice); node
     xy (and the ends of a recorded detour path) follow their buffers; the report goes to BAY_CTX['report']"""
@@ -4407,11 +4674,20 @@ def bay_legalize(nodes, place, parent_of, node_buf, tap_ports, site):
     # die geometry rules on the whole cell body, from the plain point map (a body-offset clock_site is not offset twice)
     legal, bay_ok = (None, None) if site is None else clock_bay_legal.body_rules(SiteMap(BAY_CTX["P"]))
     before_xy = {i: (nd["x"], nd["y"]) for i, nd in nodes.items()}
-    place, report = clock_bay_legal.legalize(BAY_CTX["P"], place, parent_of, pins, BAY_MAPS, ROW_SITES,
-                                             BAY_CTX["reach_um"], legal=legal, bay_ok=bay_ok, reuse_um=BAY_REUSE_UM,
-                                             cell_secs=BAY_CELL_SECS,
-                               bay_check=(lambda tn, a, b: tn not in BAY_COLUMNS or len(BAY_COLUMNS[tn](a, b)) == 2)
-                               if BAY_COLUMNS else None, blocked=[r[1:] for r in DIE_CELLS])
+    if os.environ.get("OT_BAYLEG_STATE"):
+        bayleg_dump_state(os.environ["OT_BAYLEG_STATE"], lambda: dict(
+            place=list(place), parent_of=dict(parent_of), pins={k: list(v) for k, v in pins.items()}, reach_um=BAY_CTX["reach_um"],
+            reuse_um=BAY_REUSE_UM, row_sites=ROW_SITES, has_site=site is not None, die_cells=list(DIE_CELLS),
+            bay_columns_types=sorted(BAY_COLUMNS or {}), cell_secs=BAY_CELL_SECS))
+    try:
+        place, report = clock_bay_legal.legalize(BAY_CTX["P"], place, parent_of, pins, BAY_MAPS, ROW_SITES,
+                                                 BAY_CTX["reach_um"], legal=legal, bay_ok=bay_ok, reuse_um=BAY_REUSE_UM,
+                                                 cell_secs=BAY_CELL_SECS,
+                                                 bay_check=(lambda tn, a, b: tn not in BAY_COLUMNS or len(BAY_COLUMNS[tn](a, b)) == 2)
+                                                 if BAY_COLUMNS else None, blocked=[r[1:] for r in DIE_CELLS])
+    except clock_bay_legal.LegalError as e:
+        bayleg_report_failure(e, os.environ.get("OT_BAYLEG_DUMP"))
+        raise
     BAY_CTX["report"] = report
     xy = {c: (x, y) for c, x, y in place}
     report["level_skew"] = level_skew(nodes, before_xy, {i: xy[node_buf[i]] for i in nodes}, BAY_LEVEL_SKEW_UM)
@@ -5177,6 +5453,7 @@ def clock_kit(P, out, leaf_um, rep_um, full_depth=False, site_legal=False, site_
            "source /work/clock/make_tracks.tcl"]
     root = nodes[0]
     tcl += clock_port_lines(P, (root["x"], root["y"]), tap_ports)
+    require_written_ports(P, tap_ports, NO_VIEW_TAPS_WAIVER, {e["part"] for e in extra})      # the parts --extra-taps declared (START stage taps) are skipped, any other unknown part stops
     for inst, x, y in place:
         tcl.append(f"place_inst -name {inst} -location {{{max(0.0, x):.3f} {max(0.0, y):.3f}}} -status PLACED")
     tcl += [f"set_wire_rc -signal -resistance {wire_r:.6e} -capacitance {wire_c:.6e}",
@@ -5206,6 +5483,8 @@ def clock_kit(P, out, leaf_um, rep_um, full_depth=False, site_legal=False, site_
                 wire_um=round(sum(abs(a - c) + abs(b - d) for a, b, c, d, _ in segs) +
                               sum(abs(a - c) + abs(b - d) for a, b, c, d in leaf_legs), 1),
                 levels=max(n["level"] for n in nodes.values()))
+    if TAP_PORT_REPORT:
+        meta["tap_port_pin"] = dict(TAP_PORT_REPORT)
     if pin_meta is not None:
         meta["trunk_pin_check"] = pin_meta
     if STAMPED_TREE_JSON:
@@ -5345,8 +5624,9 @@ def coarse_tracks(P, coarse):
 
 def pg_stripes(P):
     """[(layer, x0, y0, x1, y1)] of the die PG stripes (die.pg.grid)."""
+    import pg_regions
     out = []
-    for g in P.die.get("pg", {}).get("grid", []):
+    for g in pg_regions.stack13_rows(P.die, P.die.get("pg", {}).get("grid", [])):      # stack-13 die: no die M8/M9 straps
         L = P.layers.get(g["layer"])
         if not L:
             continue
@@ -6686,6 +6966,18 @@ def _orient_pt(o, w, h, x, y):
             "MXR90": (y, x), "MYR90": (h - y, w - x)}[o]
 
 
+def write_pg_model(P, out):
+    """COORD 12-23: the kit states which PG grid it used (pg_model.json: model, $OT_DIE_PG_MODEL, grid layers, pad-stack file + sha256) and stops when the
+    switch contradicts the grid drawn (die_infra.pg_model_check)"""
+    import die_infra as DI
+    rec = DI.pg_model_record(P, {L for L, *_ in pg_stripes(P)})        # the layers obs.tcl just drew
+    bad = DI.pg_model_check(rec)
+    if bad:
+        raise SystemExit("die_trial: PG model contradicts the grid: " + "; ".join(bad))
+    (Path(out) / "pg_model.json").write_text(json.dumps(rec, indent=1) + "\n")
+    return rec
+
+
 def grt_tcl(P, out, coarse, lefs, reserve, adjust, monitor_relays=None, start_anchors=None, reset_relays=None, boundary_ports=None):
     W, H = P.W, P.H
     t = [f"# GENERATED by tools/die_plan/die_trial.py: die global route on abstracts, die {P.name}.",
@@ -6748,6 +7040,7 @@ def grt_tcl(P, out, coarse, lefs, reserve, adjust, monitor_relays=None, start_an
     for L, a, b, c, d, f in sreg:   # --band-share-form region: the same share as per-region capacity adjustments
         obs.append(f"set_global_routing_region_adjustment {{{a:.3f} {b:.3f} {c:.3f} {d:.3f}}} -layer {L} -adjustment {f:g}")
     (Path(out) / "obs.tcl").write_text("\n".join(obs) + "\n")
+    write_pg_model(P, out)
     return "\n".join(t) + "\n"
 
 
@@ -6837,7 +7130,7 @@ def psm_pdn_tcl(P):
     pg_regions.pdn_tcl (PG first = real view), so the die-trial kit, the assembly and the die_infra model agree."""
     import pg_regions
     die = dict(P.die, outline_um=[P.W, P.H])
-    g = die.get("pg", {}).get("grid")
+    g = pg_regions.stack13_rows(die, die.get("pg", {}).get("grid") or [])
     lines = ["add_global_connection -net {VDD} -inst_pattern {.*} -pin_pattern {^VDD$} -power",
              "add_global_connection -net {VSS} -inst_pattern {.*} -pin_pattern {^VSS$} -ground"]
     if die.get("pg", {}).get("domains"):
@@ -6849,7 +7142,8 @@ def psm_pdn_tcl(P):
         # PG region domains the stripes live in the ot_pg_* domains, the default Core domain has none, so ONE {parts}
         # macro grid in Core came out empty for every partition (PDN-0233).  One macro grid per region domain, a
         # partition belongs to the region that holds its centre; every hard instance must be assigned (fail closed).
-        lines += [PARTS_BY_REGION_TCL.replace("@L0@", g[0]['layer'])]
+        if g:       # a stack-13 die has no M8/M9 rows: no core grid to give the macro grids a first layer
+            lines += [PARTS_BY_REGION_TCL.replace("@L0@", g[0]['layer'])]
         return "\n".join(lines) + "\n"
     else:
         lines += ["global_connect", "set_voltage_domain -name {CORE} -power {VDD} -ground {VSS}",
@@ -6860,7 +7154,9 @@ def psm_pdn_tcl(P):
             lines.append(f"add_pdn_connect -grid {{top}} -layers {{{a} {b}}}")
         dom = "CORE"
     lines += [f"define_pdn_grid -name {{parts}} -voltage_domains {{{dom}}} -macro -orient {{R0 R180 MX MY}} "
-              "-halo {0 0 0 0} -default", f"add_pdn_connect -grid {{parts}} -layers {{M7 {g[0]['layer']}}}"]
+              "-halo {0 0 0 0} -default"]
+    if g:
+        lines.append(f"add_pdn_connect -grid {{parts}} -layers {{M7 {g[0]['layer']}}}")
     return "\n".join(lines) + "\n"
 
 
@@ -7445,6 +7741,111 @@ def check_taps_on_pins(P, view_ok, waiver=(), tol=TAP_PIN_TOL_UM):
 check_taps_on_pins.checked = 0
 
 
+# TAP_PORT_PIN (DIE-HEAD / COORD 12-23): the check above judges the PLAN tap point; the place_pin line writes it after snap_track / snap_track_y, with a real box
+# (M9 0.04 x 0.32 centred on the written point; M8 mode TAP_PIN_LEN_UM x TAP_PIN_W_UM).  Every tap port of a closed type is classed against the counted view pin
+# rectangles of its name: OVERLAP (boxes intersect) passes; NEAR (x gap <= half the port-layer pitch, port y range inside the pin's y range) passes and is LISTED
+# (the landing test must prove it); anything else stops the kit.  A pin centre exactly between two M9 tracks (1,701 cases) is NEAR by construction, never zero.
+TAP_PORT_NEAR_X_UM = 0.04
+TAP_PORT_REPORT = {}
+
+
+def classify_port_box(box, rects, near_x=TAP_PORT_NEAR_X_UM, eps=1e-9):
+    """-> ('OVERLAP' | 'NEAR' | None, gap_um): box = (x0, y0, x1, y1) of the written port, rects = [(x0, y0, x1, y1)] of the view pin, same frame"""
+    best = (None, None)
+    for x0, y0, x1, y1 in rects:
+        gx = max(x0 - box[2], box[0] - x1, 0.0)
+        gy = max(y0 - box[3], box[1] - y1, 0.0)
+        if gx <= eps and gy <= eps:
+            return "OVERLAP", 0.0
+        if gx <= near_x + eps and box[1] >= y0 - eps and box[3] <= y1 + eps and (best[0] is None or gx < best[1]):
+            best = ("NEAR", gx)
+        elif best[0] is None and (best[1] is None or gx + gy < best[1]):
+            best = (None, gx + gy)
+    return best
+
+
+def check_written_ports(P, view_ok, tap_ports, written, waiver=(), skipped=None, declared=()):
+    """-> (counts per type {type: {'OVERLAP': n, 'NEAR': n}}, near [(type, instance, tap, gap)], bad [(type, instance, tap, why)]).
+    DIE-HEAD 12-23 (kit4m died after 9846 s, KeyError 'st_b1312'): a tap whose `part` is not a plan part (a START stage tap of --extra-taps, kind "stage") has no
+    type and no view pin to check: it is skipped BEFORE the P.parts lookup and its tap name is appended to `skipped` (counted in TAP_PORT_REPORT) -- but ONLY when
+    its part is one `declared` by die_owned.load_extra_taps (COORD 12-23); any other part that is not a plan part (a misspelt real one) is a `bad` entry."""
+    boxes = {w[0]: w for w in written}
+    cache, near, bad = {}, [], []
+    counts = {tn: {"OVERLAP": 0, "NEAR": 0} for tn in sorted(view_ok)          # every closed type with view taps shows up, a silently skipped one with 0 / 0
+              if tn not in waiver and (P.types[tn].get("clock") or {}).get("view_taps")}
+    for tp, _x, _y, part, port, _i in tap_ports:
+        if part not in P.parts:
+            if part in declared:
+                if skipped is not None:
+                    skipped.append(tp)
+            else:
+                bad.append(("-", part, tp, "its part is neither a plan part nor declared by --extra-taps (a misspelt part name?)"))
+            continue
+        tn = P.parts[part]["type"]
+        lef = view_ok.get(tn)
+        if lef is None or tn in waiver or not (P.types[tn].get("clock") or {}).get("view_taps"):
+            continue
+        if tn not in cache:
+            cache[tn] = _lef_pin_rects(lef, {nm for nm, *_ in P.types[tn]["clock"]["view_taps"]})
+        rects, size = cache[tn]
+        pr = [(x0, y0, x1, y1) for _l, x0, y0, x1, y1 in rects.get(port, ())]
+        w = boxes.get(tp)
+        if w is None:
+            bad.append((tn, part, tp, "no written port"))
+            continue
+        a, b = P.to_type(part, (w[4], w[5])), P.to_type(part, (w[6], w[7]))
+        box = (min(a[0], b[0]), min(a[1], b[1]), max(a[0], b[0]), max(a[1], b[1]))
+        if not pr:
+            bad.append((tn, part, tp, "no pin in view"))
+            continue
+        cls, gap = classify_port_box(box, pr)
+        c = counts[tn]
+        if cls == "OVERLAP":
+            c["OVERLAP"] += 1
+        elif cls == "NEAR":
+            c["NEAR"] += 1
+            near.append((tn, part, tp, round(gap, 4)))
+        else:
+            bad.append((tn, part, tp, f"{round(gap, 3)} um from the pin"))
+    return counts, near, bad
+
+
+def require_written_ports(P, tap_ports, waiver=(), declared=()):
+    """stop (SystemExit) when a written tap port of a closed type is neither on its view pin (OVERLAP) nor NEAR it; print the NEAR counts per type (listed in TAP_PORT_REPORT)"""
+    if not PORT_CHECK_VIEWS:
+        return
+    skipped = []
+    counts, near, bad = check_written_ports(P, PORT_CHECK_VIEWS, tap_ports, WRITTEN_PORTS, waiver, skipped, declared)
+    TAP_PORT_REPORT.clear()
+    TAP_PORT_REPORT.update(skipped_not_plan_part=len(skipped), skipped_not_plan_part_first=skipped[:10], counts={t: dict(c) for t, c in counts.items()}, near=[list(x) for x in near], rule="OVERLAP passes; NEAR (x gap <= %g um, y inside the pin) passes, listed; else stops" % TAP_PORT_NEAR_X_UM)
+    if bad:
+        raise SystemExit(f"TAP_PORT_PIN: {len(bad)} written tap ports are neither on nor near (x gap <= {TAP_PORT_NEAR_X_UM} um, y inside) the counted view pin of their name; first: "
+                         + "; ".join(f"{t}/{i}.{n} {why}" for t, i, n, why in bad[:10]))
+    print("TAP_PORT_PIN ok: " + ", ".join(f"{t} checked {c['OVERLAP'] + c['NEAR']} (OVERLAP {c['OVERLAP']} NEAR {c['NEAR']})" for t, c in sorted(counts.items()))
+          + (f" -- {len(near)} NEAR ports need the landing test (listed in kit.json tap_port_pin)" if near else ""), flush=True)
+
+
+def check_region_feed(plan, regions_map, feed, dme_only=None):
+    """DIE-HEAD 12-23 (kit 2f died after 72 min in build_link_fishbone: "regions not in the feed tree: ['host_e']"): the region inputs of
+    --tree-form link_fishbone / link_htree checked up front.  (1) every region of a plan part is a key of feed["parent"] (the feed root is one: its
+    parent is null) -- the SAME condition as build_link_fishbone (set(box) - set(par)), neither stricter nor looser; (2) every plan part has a region
+    in regions_map["part_region"]; (3) every --region-dme-only name is a region of the map.  SystemExit with all problems (5 names shown, all counted).
+    plan = the plan json (["partitions"]); regions_map = the --region-trees json; feed = the --feed json; dme_only = list of names or None."""
+    pr = regions_map["part_region"]
+    parts = [p["name"] for p in plan["partitions"]]
+    par = feed["parent"]
+    no_region = sorted(n for n in parts if n not in pr)
+    miss = sorted(set(pr[n] for n in parts if n in pr) - set(par))     # as build_link_fishbone: regions of plan parts, not the whole map
+    bad_dme = sorted(set(dme_only or ()) - set(pr.values()))
+    msg = []
+    for what, names in (("regions not in the feed tree", miss), ("plan parts without a region", no_region),
+                        ("--region-dme-only names that are not regions", bad_dme)):
+        if names:
+            msg.append(f"{what}: {names[:5]}" + (f" (+{len(names) - 5} more, {len(names)} in all)" if len(names) > 5 else f" ({len(names)})"))
+    if msg:
+        raise SystemExit("region/feed check: " + "; ".join(msg))
+
+
 def require_taps_on_pins(P, view_ok, waiver=()):
     """check_taps_on_pins as a stop: SystemExit naming the first findings, else one OK line"""
     bad = check_taps_on_pins(P, view_ok, waiver)
@@ -7467,6 +7868,13 @@ def closed_types_without_view_taps(P, view_ok):
 
 
 # ------------------------------------------------------------------------------------------- real block metal (ABSOBS)
+def BM_find_map_safe(directory, tn):
+    if not directory:
+        return None
+    import block_metal as BM
+    return BM.find_map(directory, tn)
+
+
 def block_metal_obs(directory, tn, text, rec, merge_nm=None):
     """--block-metal DIR: `text` plus OBS for the type's real routed metal (block_metal.py map DIR/<type>.bm.json.gz);
     no directory or no map for the type: `text` unchanged (the gate records the type as unverified)."""
@@ -7477,7 +7885,7 @@ def block_metal_obs(directory, tn, text, rec, merge_nm=None):
     if f is None:
         return text
     m = BM.load_map(f)
-    text, st = BM.add_obs(text, m, merge_nm)
+    text, st = BM.add_obs(text, m, merge_nm, residue=BM_M3_RESIDUE)
     rec.setdefault(tn, {})["block_metal_obs"] = dict(map=f, odb=m["odb"], odb_sha256=m["odb_sha256"], rects=st)
     return text
 
@@ -7546,6 +7954,52 @@ def halo_for_type(halo, block_metal, tn):
     return got or None
 
 
+def _bay_key(raw_txt, mod, bays, cell_at, map_path, cellmap_path, bm_path, merge_nm, columns, halo):
+    """cache key of one type's bay stage: every input by CONTENT.  `columns` (clock_bay_openings.Columns or None) enters as the
+    columns it gives at each bay (its repr carries an object address and would never hit), `halo` is the halo table the stage
+    runs with (None = off): kits with and without --bay-halo never share an entry"""
+    import clock_bay_openings as BO
+    sha = lambda p: hashlib.sha256(Path(p).read_bytes()).hexdigest() if p else None
+    cols = None if columns is None else [[list(c) for c in columns(x, y)] for x, y in sorted(bays)]
+    # BO.OPEN_MARGIN_NM (env OT_BAY_OPEN_MARGIN_NM, read at import) shapes the openings: a margin of 0 and of 500 must never share an entry
+    return _abs_key("bay", hashlib.sha256(raw_txt.encode()).hexdigest(), mod, sorted(bays), sorted(cell_at),
+                    sha(map_path), sha(cellmap_path), sha(bm_path), merge_nm, cols, None if halo is None else sorted(halo.items()),
+                    BO.OPEN_MARGIN_NM, BM_M3_RESIDUE)
+
+
+def _bay_one(tn, bays, k2, raw_txt, m, fm, cell_at, out_lef, block_metal, merge_nm, columns, halo):
+    """one type of --bay-openings (pure in its inputs; writes its abstract and its cache entry, returns the report entry)"""
+    import block_metal as BM
+    import clock_bay_openings as BO
+    BO.HALO_NM = halo                     # this type's halo table (a worker is a fork: set here, not inherited)
+    opens = BO.openings(m, bays, columns=columns) if bays else {}
+    if fm is not None:                    # flop-sized bays of die-owned cells: their own map, columns (3) and openings
+        blk = None
+        if block_metal and BM.find_map(block_metal, tn):
+            d_ = BM.load_map(BM.find_map(block_metal, tn))
+            have = (fm.d.get("source") or {}).get("sha256")
+            if d_["odb_sha256"] != have:
+                raise ValueError(f"--bay-openings: {tn}: the die-cell bay map ({str(have)[:12]}) and the block-metal map "
+                                 f"({d_['odb_sha256'][:12]}) describe different databases")
+            blk = {L: BM.layer_rects(d_, L) for L in BM.map_layers(d_)}
+        fcols = BO.Columns(fm, blk, n=fm.d["criterion"]["columns"])
+        for L, v in BO.openings(fm, cell_at, columns=fcols).items():
+            opens[L] = opens.get(L, []) + v
+    txt, st = BO.open_lef(raw_txt, opens)
+    bm = {}
+    txt = block_metal_obs(block_metal, tn, txt, bm, merge_nm)
+    Path(out_lef).write_text(txt)
+    obs = BM.lef_parts(txt)[2]
+    rp = dict(bays=len(bays), obs_rects={L: v for L, v in sorted(st.items())},
+              obs_rects_final=sum(len(v) for v in obs.values()), access=BO.access(m, bays, obs),
+              **({} if fm is None else dict(die_cells=BO.access(fm, cell_at, obs, fm.d["criterion"]["columns"]),
+                 die_cell_map_sha256=hashlib.sha256(Path(fm.path).read_bytes()).hexdigest())),
+              map_sha256=hashlib.sha256(Path(m.path).read_bytes()).hexdigest(), **bm.get(tn, {}))
+    if k2:
+        _abs_cache_put("bay", k2, {"final.lef": txt, "rep.json": json.dumps(rp, default=str)})
+    return rp
+
+
 def bay_openings_apply(P, out, smod, raw, block_metal, merge_nm, rec):
     """--bay-openings (CLKBAY): open each mapped type's stand-in abstract at the bays its die clock cells use, and only
     there (clock_bay_openings: what the bay map proves free); the real block metal is added after the cut.  raw {type:
@@ -7580,9 +8034,9 @@ def bay_openings_apply(P, out, smod, raw, block_metal, merge_nm, rec):
     for tn in sorted(cells):
         used.setdefault(tn, set())
     halo_all, halo_skipped = BO.HALO_NM, []
+    todo = []
     _n_done = 0
     for tn, bays in sorted(used.items()):
-        _t_type = time.time()
         _n_done += 1
         m = BAY_MAPS[tn]
         # DIE-S81 12-22: a type without a block-metal map gets no halo (nothing would check it): exact columns, named in the report
@@ -7598,34 +8052,32 @@ def bay_openings_apply(P, out, smod, raw, block_metal, merge_nm, rec):
             if want != have:
                 raise ValueError(f"--bay-openings: {tn}: the bay map ({str(have)[:12]}) and the block-metal map ({want[:12]}) "
                                  "describe different databases")
-        opens = BO.openings(m, bays, columns=BAY_COLUMNS.get(tn)) if bays else {}
-        fm = fcols = None
-        if tn in cells:                       # flop-sized bays of die-owned cells: their own map, columns (3) and openings
-            fm = DIE_CELL_MAPS[tn]
-            blk = None
-            if block_metal and BM.find_map(block_metal, tn):
-                d_ = BM.load_map(BM.find_map(block_metal, tn))
-                have = (fm.d.get("source") or {}).get("sha256")
-                if d_["odb_sha256"] != have:
-                    raise ValueError(f"--bay-openings: {tn}: the die-cell bay map ({str(have)[:12]}) and the block-metal map "
-                                     f"({d_['odb_sha256'][:12]}) describe different databases")
-                blk = {L: BM.layer_rects(d_, L) for L in BM.map_layers(d_)}
-            fcols = BO.Columns(fm, blk, n=fm.d["criterion"]["columns"])
-            for L, v in BO.openings(fm, cells[tn], columns=fcols).items():
-                opens[L] = opens.get(L, []) + v
-        txt, st = BO.open_lef(raw[tn], opens)
-        bm = {}
-        txt = block_metal_obs(block_metal, tn, txt, bm, merge_nm)
-        (Path(out) / "abstracts" / f"{smod[tn]}.lef").write_text(txt)
-        obs = BM.lef_parts(txt)[2]
-        rep["types"][tn] = dict(bays=len(bays), obs_rects={L: v for L, v in sorted(st.items())},
-                                obs_rects_final=sum(len(v) for v in obs.values()), access=BO.access(m, bays, obs),
-                                **({} if fm is None else dict(die_cells=BO.access(fm, cells[tn], obs, fm.d["criterion"]["columns"]),
-                                   die_cell_map_sha256=hashlib.sha256(Path(fm.path).read_bytes()).hexdigest())),
-                                map_sha256=hashlib.sha256(Path(m.path).read_bytes()).hexdigest(), **bm.get(tn, {}))
+        _k2 = None
+        if ABS_CACHE:
+            _bmf = BM_find_map_safe(block_metal, tn)
+            _k2 = _bay_key(raw[tn], smod[tn], bays, cells.get(tn, ()), m.path, DIE_CELL_MAPS[tn].path if tn in cells else None,
+                           _bmf, merge_nm, BAY_COLUMNS.get(tn), BO.HALO_NM)
+            _hit = _abs_cache_get("bay", _k2)
+            if _hit:
+                (Path(out) / "abstracts" / f"{smod[tn]}.lef").write_bytes(_hit["final.lef"])
+                rep["types"][tn] = json.loads(_hit["rep.json"])
+                rec.setdefault(tn, {})["bay_openings"] = dict(bays=len(bays), abstract_cache="hit")
+                print(f"BAY-OPENINGS {tn}: bays {len(bays)} die_cells {len(cells.get(tn, ()))} abstract {len(_hit['final.lef']) / 1e6:.0f} MB "
+                      f"cache hit ({_n_done}/{len(used)} types)", flush=True)
+                continue
+        todo.append((tn, bays, _k2))
+    _t_pool = time.time()
+    # the per-type work is independent: run it in the kit fork pool (KIT_WORKERS) -- identical bytes to the serial loop
+    _res = kit_map([(_bay_one, (tn, bays, k2, raw[tn], BAY_MAPS[tn], DIE_CELL_MAPS.get(tn) if tn in cells else None, cells.get(tn, set()),
+                               str(Path(out) / "abstracts" / f"{smod[tn]}.lef"), block_metal, merge_nm, BAY_COLUMNS.get(tn), halo_for_type(halo_all, block_metal, tn)), {})
+                    for tn, bays, k2 in todo])
+    for _i, ((tn, bays, k2), r_) in enumerate(zip(todo, _res), 1):
+        rep["types"][tn] = r_
         rec.setdefault(tn, {})["bay_openings"] = dict(bays=len(bays))
-        print(f"BAY-OPENINGS {tn}: bays {len(bays)} die_cells {len(cells.get(tn, ()))} abstract {len(txt) / 1e6:.0f} MB "
-              f"{time.time() - _t_type:.0f} s ({_n_done}/{len(used)} types)", flush=True)
+        print(f"BAY-OPENINGS {tn}: bays {len(bays)} die_cells {len(cells.get(tn, ()))} abstract "
+              f"{(Path(out) / 'abstracts' / f'{smod[tn]}.lef').stat().st_size / 1e6:.0f} MB {time.time() - _t_pool:.0f} s since the pool start "
+              f"(computed {_i}/{len(todo)}, {len(used)} types)", flush=True)
+    rep["types"] = dict(sorted(rep["types"].items()))     # hits came first, misses after: the report is in type order either way (warm == cold)
     BO.HALO_NM = halo_all
     if halo_all:
         rep["halo_skipped_types_no_block_metal_map"] = sorted(halo_skipped)
@@ -7663,6 +8115,52 @@ def bay_openings_apply(P, out, smod, raw, block_metal, merge_nm, rec):
                 **({"die_cell_total": rep["die_cell_total"]} if DIE_CELLS else {}))
 
 
+def _closed_view_key(view_bytes, module, smod_tn, sc, iw_tn, low_tn, landing_infra, merge_nm, bmf, clock_pins):
+    """cache key of one type's closed-view abstract: every input by CONTENT, and the --block-metal-m3-residue switch (an abstract made with it must never be served
+    to a run without it: it would pass the gate's M3 check with no sign in the record; COORD / PR-REVIEW on #988)"""
+    return _abs_key("closed_view", hashlib.sha256(view_bytes).hexdigest(), module, smod_tn, sorted(sc), iw_tn, low_tn,
+                    landing_infra, merge_nm, hashlib.sha256(Path(bmf).read_bytes()).hexdigest() if bmf else None, clock_pins,
+                    BM_M3_RESIDUE)
+
+
+def _closed_view_abstract(P, tn, t, v, smod_tn, out, iw_tn, low_tn, landing_infra, block_metal, merge_nm, ab):
+    """the closed-view abstract of one type (--abstract-cache: by content of the view, windows, landing pins, block-metal map).
+    Writes out/abstracts/<smod>.lef, fills ab[tn]; -> (raw text before block metal, cache hit)"""
+    out = Path(out)
+    view_bytes = v.read_bytes()
+    _w = {}
+    for bus, bit, *_r in gen_phys.type_pins(P, tn):
+        _w[bus] = max(_w.get(bus, 0), bit + 1)
+    _sc = {b for b, n in _w.items() if n == 1} | {p['name'] for p in t.get('clock', {}).get('landing_contract', {}).get('pins', [])}
+    _bmf = BM_find_map_safe(block_metal, tn)
+    _k1 = _closed_view_key(view_bytes, t["module"], smod_tn, _sc, iw_tn, low_tn, landing_infra, merge_nm, _bmf,
+                           sorted(p['name'] for p in t.get('clock', {}).get('landing_contract', {}).get('pins', [])))
+    _hit = _abs_cache_get("view", _k1)
+    if _hit:
+        (out / "abstracts" / f"{smod_tn}.lef").write_bytes(_hit["final.lef"])
+        ab[tn] = json.loads(_hit["rec.json"])
+        ab[tn].update(path=str(v), abstract_cache="hit", abstract_key=_k1)
+        return _hit["raw.lef"].decode(), True
+    txt = retarget_lef_macro(view_bytes.decode(), t["module"], smod_tn)
+    txt = scalar_view_pins(txt, _sc)
+    if iw_tn or low_tn:      # CLKSITE-RESERVE-1115: closed view gets the same windows (M1-M7 OBS, implants, M7 PG)
+        txt, cst = cut_reserved_lef(txt, iw_tn or [], low_tn)
+        ab[tn] = dict(closed_view_cut=cst)
+    if landing_infra:
+        expected = {p['name'] for p in t.get('clock',{}).get('landing_contract',{}).get('pins',[])}
+        found = set(re.findall(r'^\s*PIN\s+(\S+)',txt,re.M))
+        if expected-found:
+            raise ValueError(f'{tn}: closed view omits landing pins: {sorted(expected-found)[:8]}')
+    raw_txt = txt          # --bay-openings opens a real view too, only where its map proves it free
+    txt = block_metal_obs(block_metal, tn, txt, ab, merge_nm)
+    (out / "abstracts" / f"{smod_tn}.lef").write_text(txt)
+    ab.setdefault(tn, {}).update(source="closed view", path=str(v),
+                                 source_lef_sha256=hashlib.sha256(view_bytes).hexdigest())
+    _abs_cache_put("view", _k1, {"raw.lef": raw_txt, "final.lef": txt, "rec.json": json.dumps(ab[tn], default=str)})
+    ab[tn].update(abstract_cache="miss", abstract_key=_k1)
+    return raw_txt, False
+
+
 def record_die_cells_file(out, meta, rec, cells):
     """the BUILD records the --die-cells file it read (the START stages: count_align_plan --start-solved-kit believes a solved leg list only against
     this record).  rec = die_owned.read_die_cells_file result, read once in main; the copy written is exactly those bytes and the sha is of them.
@@ -7697,16 +8195,20 @@ def write_kit(plan_path, out, views=None, leaf_um=600.0, rep_um=450.0, coarse=0.
               region_dme_early_ff=None, region_dme_snake=None, clock_cell="buf", region_dme_early_mode="hang",
               cell_paths=False, region_dme_early_merge_only=None, rep_actual_max=None, landing_infra=None, reset_infra=None,
               cut_abstracts=None, cut_max_boxes=None, route_netlist_form=None, bound_top=None, block_metal=None,
-              block_metal_gate="fail", block_metal_require=False, block_metal_merge_nm=None, bay_openings=False):
+              block_metal_gate="fail", block_metal_require=False, block_metal_merge_nm=None, bay_openings=False,
+              view_pins=None, view_pins_require=False, view_pin_waiver=()):
     _kit_stage("plan load")
     netlist_form = route_form(route_netlist_form)
     raw = S.load(plan_path)
     P = S.Plan(raw, Path(plan_path))   # plan-relative sidecars (core pins_file of the reset wavefront; as claude/die-proto-1025@bd51e6310)
+    if regions and tree_form in ("link_fishbone", "link_htree") and (tree_opts or {}).get("feed"):   # DIE-HEAD 12-23: stop in the first second, not after 72 min
+        check_region_feed(raw, json.loads(Path(regions).read_text()), json.loads(Path(tree_opts["feed"]).read_text()), region_dme_only)
     import plan_inputs
     plan_inputs.check(P)   # HEAD-CROSSING-1119: every relative plan input (core pins_file, native census) named up front
     view_ok, view_refused = closed_view_candidates(P, views)
     _vt_run, _vt_waived = ensure_view_taps(P, view_ok, views, NO_VIEW_TAPS_WAIVER)
     require_taps_on_pins(P, view_ok, NO_VIEW_TAPS_WAIVER)
+    globals()["PORT_CHECK_VIEWS"] = dict(view_ok)       # the written ports are checked against the same counted views (require_written_ports, in clock_kit)
     install_counted_db_shas(P, block_metal)
     counted_views = install_counted_views(                 # before the first reset solve (landing network, abstracts)
         P, view_ok, bound_top if netlist_form == "abut" else None)
@@ -7781,26 +8283,8 @@ def write_kit(plan_path, out, views=None, leaf_um=600.0, rep_um=450.0, coarse=0.
     for tn, t in sorted(P.types.items()):
         v = view_ok.get(tn)
         if v:
-            view_bytes = v.read_bytes()
-            txt = retarget_lef_macro(view_bytes.decode(), t["module"], smod[tn])
-            _w = {}
-            for bus, bit, *_r in gen_phys.type_pins(P, tn):
-                _w[bus] = max(_w.get(bus, 0), bit + 1)
-            txt = scalar_view_pins(txt, {b for b, n in _w.items() if n == 1}
-                                   | {p['name'] for p in t.get('clock', {}).get('landing_contract', {}).get('pins', [])})
-            if iw.get(tn) or low.get(tn):      # CLKSITE-RESERVE-1115: closed view gets the same windows (M1-M7 OBS, implants, M7 PG)
-                txt, cst = cut_reserved_lef(txt, iw.get(tn) or [], low.get(tn))
-                ab[tn] = dict(closed_view_cut=cst)
-            if landing_infra:
-                expected = {p['name'] for p in t.get('clock',{}).get('landing_contract',{}).get('pins',[])}
-                found = set(re.findall(r'^\s*PIN\s+(\S+)',txt,re.M))
-                if expected-found:
-                    raise ValueError(f'{tn}: closed view omits landing pins: {sorted(expected-found)[:8]}')
-            raw_abs[tn] = txt          # --bay-openings opens a real view too, only where its map proves it free
-            txt = block_metal_obs(block_metal, tn, txt, ab, block_metal_merge_nm)
-            (out / "abstracts" / f"{smod[tn]}.lef").write_text(txt)
-            ab.setdefault(tn, {}).update(source="closed view", path=str(v),
-                                         source_lef_sha256=hashlib.sha256(view_bytes).hexdigest())
+            raw_abs[tn], _view_hit = _closed_view_abstract(P, tn, t, v, smod[tn], out, iw.get(tn), low.get(tn), landing_infra,
+                                                           block_metal, block_metal_merge_nm, ab)
         else:
             txt, st = _abs[tn]
             txt = phy_supply_pins(P, tn, txt, st)
@@ -7817,6 +8301,11 @@ def write_kit(plan_path, out, views=None, leaf_um=600.0, rep_um=450.0, coarse=0.
             bits[bus] = max(bits[bus], bit + 1)
         type_bits[tn] = dict(bits)
     meta["abstracts"] = ab
+    import view_pin_gate        # closed views' pin boxes vs the database they claim (kit4n: 5 stale M7 boxes went unnoticed)
+    meta["view_pins"] = view_pin_gate.gate(ab, view_pins, view_pin_waiver, view_pins_require)
+    if meta["view_pins"]["status"] != "PASS":
+        print(f"VIEW_PIN_GATE {meta['view_pins']['status']}: " + (meta['view_pins'].get('why') or
+              f"{sum(1 for r in meta['view_pins'].get('types', {}).values() if r['status'] != 'PASS')} type(s) not PASS"), flush=True)
     if island_sites:
         meta["island_windows"] = meta_iw
     meta["closed_views"] = sum(1 for a in ab.values() if a["source"] == "closed view")
@@ -7851,6 +8340,8 @@ def write_kit(plan_path, out, views=None, leaf_um=600.0, rep_um=450.0, coarse=0.
     meta["clock_tree"] = cm
     if TAP_STUB_ON_TERMINAL:
         meta["tap_stub_moved"] = tap_stub_record()
+    if TAP_OVERRIDES_REC[0] is not None:      # v2g: --tap-overrides (file, sha, applied rows, kit-end check)
+        meta["tap_overrides"] = dict(TAP_OVERRIDES_REC[0])
     if cut_abstracts is not None:     # DIE-ROUTE-ABS-1 opt-in: open the abstract OBS over placed die clock cells
         import abstract_cutout
         rep = abstract_cutout.run(plan_path, out, cut_abstracts, max_boxes=cut_max_boxes)
@@ -8011,6 +8502,10 @@ def write_kit(plan_path, out, views=None, leaf_um=600.0, rep_um=450.0, coarse=0.
     if meta.get("count_policy"):
         (out / "DO_NOT_COUNT").write_text(meta["count_policy"]["why"] + "\n")
     record_die_cells_file(out, meta, DIE_CELLS_FILE, DIE_CELLS)
+    if START_GL:
+        import start_gl
+        rep = start_gl.build(START_GL["dir"], out / "start_gl", start_gl.read_root_rects(START_GL["root_rects"]) if START_GL["root_rects"] else None)
+        meta["start_gl"] = dict(rep, dir=str(START_GL["dir"]), root_rects=START_GL["root_rects"], out="start_gl")
     (out / "kit.json").write_text(json.dumps(meta, indent=1) + "\n")
     bm = meta["block_metal"]
     if bm["status"] != "PASS":
@@ -8571,7 +9066,14 @@ def main(argv=None):
                         "abstract gets OBS for its real M4-M9 metal, and the abstract-truth gate checks the final LEFs")
     k.add_argument("--block-metal-gate", choices=("fail", "report"), default="fail",
                    help="what a gate FAIL (uncovered real metal) does when maps are given or required (default: fail)")
+    k.add_argument("--block-metal-m3-residue", action="store_true",
+                   help="also write the real M3 (check-only layer) that the abstract's own OBS leaves uncovered, so the gate's M3 check passes by construction")
     k.add_argument("--block-metal-require", action="store_true", help="a placed type without a map fails the gate")
+    k.add_argument("--view-pins", help="view_pin_gate.py dumps DIR/<type>.pins.json of the databases the closed views claim: the view's M4-M9 signal pin "
+                                       "rectangles must equal the db's (else the kit stops); without it the gate is UNVERIFIED in kit.json")
+    k.add_argument("--view-pins-require", action="store_true", help="a closed view without a pin dump stops the kit")
+    k.add_argument("--allow-view-pin-mismatch", action="append", default=[], metavar="TYPE",
+                   help="waiver: this closed type's view may differ from its database; named in kit.json view_pins")
     k.add_argument("--block-metal-merge-nm", type=int, help="coarser OBS: close along-track gaps up to this length")
     k.add_argument("--plan-root", action="append", default=[],
                    help="extra folder (repeatable) for plan-relative inputs (core pins_file, native_domains census files): "
@@ -8638,6 +9140,10 @@ def main(argv=None):
                         "from the nearest leaf node of their region within the reach guard.  solve = ordinary sinks (old)")
     k.add_argument("--die-cells", metavar="JSON",
                    help="CLKBAY: die-owned flop rectangles (START stage manifest): no die clock cell overlaps them")
+    k.add_argument("--start-gl", metavar="DIR",
+                   help="REAL START cells (tools/die_plan/start_gl.py): DIR = the e3b real_start directory (MANIFEST.sha256 verified; its start_stages.json must be the --die-cells file); the kit gets "
+                        "start_gl/ (netlist + place_inst for mk_combo_kv OT_START_GL).  Refused when a cell has no room or the root cells have no rectangle.  Without it nothing changes")
+    k.add_argument("--start-root-rects", metavar="JSON", help="--start-gl: rectangles of the root counter's cells ([[name,x0,y0,x1,y1],...] um); without it a root cell has no place and the build is refused")
     k.add_argument("--solve-sidecar", metavar="JSON",
                    help="STRAP-AGREE (kit with --die-cells of a count-aligned plan, required): the sidecar the START solve read; "
                         "its per-instance count straps and cycles must equal --top-straps and the plan, else the kit stops")
@@ -8707,6 +9213,9 @@ def main(argv=None):
                         "fitted on routed legs of the clock cell (TT ps); replaces the BUFx24 1x-ladder STAGE_1X_TT in the "
                         "DME delay model and adds kf at every binary merge node (two-leg load). --region-dme-early RATIOs "
                         "are then measured/calibrated-model (about 1.0 TT). Default: uncalibrated model")
+    k.add_argument("--abstract-cache", default=None, metavar="DIR",
+                   help="take over finished per-type abstracts and bay-opening results by input hash (view bytes, maps, windows, "
+                        "used bays, tool sha); a miss computes and stores them; same output bytes as without")
     k.add_argument("--kit-workers", type=int, default=1, metavar="N",
                    help="DIE-PROTO-1: per-type abstracts + STA stand-ins in N fork workers (identical output)")
     k.add_argument("--region-dme-workers", type=int, default=1, metavar="N",
@@ -8848,6 +9357,18 @@ def main(argv=None):
                    help="DIE-INTEG-1201: die clock root / tap ports on M8 (2W), each on the track nearest its point that "
                         "clears the die M8 PG stripes by the 5-track clock footprint (legacy: M9 0.04 pins at the pin x, "
                         "which may lie under a die M9 PG stripe)")
+    k.add_argument("--tap-pin-pg-gap-um", type=float, default=None, metavar="UM",
+                   help="needs --tap-pins-pg-clear: clearance of a tap stub to the die M8 PG stripes, in um, instead of the 0.16 um "
+                        "5-track clock footprint (default: unchanged).  Hard rule is the M8 spacing 0.04 um; below 0.16 the stub's "
+                        "clock NDR footprint overlaps the PG rail's keep-out (clock quality, not a DRC rule)")
+    k.add_argument("--tap-overrides", metavar="FILE",
+                   help="DIE-HEAD 12-24 (default off): TSV type<TAB>tap<TAB>dx_um<TAB>dy_um (type frame, |d| <= 0.5): a per-tap move of a written tap port (place_pin location + "
+                        "WRITTEN_PORTS box).  A missing / malformed file, an unknown tap or a tap of another type stops the kit; the kit-end check proves the placed pins equal "
+                        "base + table; recorded in kit.json tap_overrides (file, sha256, applied, check)")
+    k.add_argument("--tap-m8-ports", metavar="FILE",
+                   help="DIE-HEAD 12-23 (needs --tap-pins-pg-clear): JSON list of tap port names (as the kit names them, the tp of tap_ports); only these "
+                        "take the M8 stub (--tap-stub-on-terminal applies to them), every other tap port the M9 snap form; a name that is not a tap port stops the kit; "
+                        "an empty list = all ports M9.  Off: every port takes the M8 stub as before")
     k.add_argument("--tap-stub-on-terminal", action="store_true",
                    help="DIE-S81 12-22 (needs --tap-pins-pg-clear): move each tap stub onto the block's own clock terminal (LEF pin of "
                         "the written abstract, M7/M8 rectangles) on a PG-clear M8 track inside it; stubs that already touch stay; "
@@ -8916,6 +9437,13 @@ def main(argv=None):
     n.add_argument("--views", help="the closed views of the kit (default: those kit.json records): their real reset / "
                                    "START pins drive the reset wavefront")
     a = ap.parse_args(argv)
+    globals()["BM_M3_RESIDUE"] = bool(getattr(a, "block_metal_m3_residue", False))
+    if a.cmd == "kit" and a.tap_pin_pg_gap_um is not None and not a.tap_pins_pg_clear:
+        ap.error("--tap-pin-pg-gap-um needs --tap-pins-pg-clear")
+    if a.cmd == "kit" and a.tap_pin_pg_gap_um is not None and not 0.04 <= a.tap_pin_pg_gap_um <= TAP_PIN_PG_GAP_UM:
+        ap.error(f"--tap-pin-pg-gap-um must lie in [0.04 (M8 spacing), {TAP_PIN_PG_GAP_UM:g} (clock footprint)]")
+    if a.cmd == "kit" and a.tap_m8_ports and not a.tap_pins_pg_clear:
+        ap.error("--tap-m8-ports needs --tap-pins-pg-clear")
     if a.cmd == "kit" and a.tap_stub_on_terminal and not a.tap_pins_pg_clear:
         ap.error("--tap-stub-on-terminal needs --tap-pins-pg-clear")
     if a.cmd == "kit" and a.bay_halo and not (a.bay_openings and a.block_metal):
@@ -9000,7 +9528,10 @@ def main(argv=None):
         raise SystemExit("--region-dme-street-vlayer needs --region-dme-street-column")
     if DME_ACTUAL_MAX_UM is not None and (not math.isfinite(DME_ACTUAL_MAX_UM) or DME_ACTUAL_MAX_UM <= 0):
         raise ValueError("--region-dme-actual-max needs finite positive reach")
-    global DME_WORKERS, KIT_WORKERS
+    global DME_WORKERS, KIT_WORKERS, ABS_CACHE
+    ABS_CACHE = getattr(a, "abstract_cache", None)
+    if ABS_CACHE:
+        Path(ABS_CACHE).mkdir(parents=True, exist_ok=True)
     DME_WORKERS = max(1, int(getattr(a, "region_dme_workers", 1) or 1))
     KIT_WORKERS = max(1, int(getattr(a, "kit_workers", 1) or 1))
     if getattr(a, "region_dme_stage_cal", None):
@@ -9092,7 +9623,17 @@ def main(argv=None):
         globals()["BOUND_RENUMBER"] = a.reset_bound_renumber
         globals()["TAP_PIN_SNAP"] = a.snap_tap_pins
         globals()["TAP_PIN_PG_CLEAR"] = a.tap_pins_pg_clear
+        globals()["TAP_PIN_PG_GAP_OVERRIDE"] = a.tap_pin_pg_gap_um
         globals()["TAP_STUB_ON_TERMINAL"] = a.tap_stub_on_terminal
+        if getattr(a, "tap_overrides", None):
+            if not Path(a.tap_overrides).is_file():
+                ap.error(f"--tap-overrides: file not found: {a.tap_overrides}")
+            globals()["TAP_OVERRIDES_FILE"] = str(Path(a.tap_overrides).resolve())
+        if a.tap_m8_ports:
+            _m8 = json.loads(Path(a.tap_m8_ports).read_text())
+            if not isinstance(_m8, list) or not all(isinstance(n, str) for n in _m8):
+                ap.error("--tap-m8-ports: the file must be a JSON list of tap port names")
+            globals()["TAP_M8_PORTS"] = set(_m8)
         globals()["KIT_PREFLIGHT"] = not a.no_kit_preflight
         globals()["STAMPED_TREE_JSON"] = a.tree_json
         if a.bay_maps:
@@ -9111,6 +9652,22 @@ def main(argv=None):
             _dcf = die_owned.read_die_cells_file(a.die_cells)       # read once: parse, hash and (in write_kit) copy these bytes
             globals()["DIE_CELLS"] = die_owned.parse_die_cells(_dcf["data"], _dcf["path"])
             globals()["DIE_CELLS_FILE"] = _dcf
+        if a.start_gl:
+            import start_gl
+            if not a.die_cells:
+                raise SystemExit("die_trial: --start-gl needs --die-cells (the flop rectangles of the same start_stages.json)")
+            try:
+                _h = start_gl.verify_dir(a.start_gl)
+                if _dcf["sha256"] != _h["start_stages.json"]:
+                    raise start_gl.StartGlError("--die-cells is not the start_stages.json of the --start-gl directory (sha256 differs)")
+                import tempfile
+                with tempfile.TemporaryDirectory() as _tmp:          # an early refusal, before the long build; write_kit builds the real output
+                    start_gl.build(a.start_gl, _tmp, start_gl.read_root_rects(a.start_root_rects) if a.start_root_rects else None)
+            except (start_gl.StartGlError, OSError, ValueError, KeyError) as e:
+                raise SystemExit(f"die_trial: --start-gl refused: {e}")
+            globals()["START_GL"] = dict(dir=str(Path(a.start_gl).resolve()), root_rects=str(Path(a.start_root_rects).resolve()) if a.start_root_rects else None)
+        elif a.start_root_rects:
+            raise SystemExit("die_trial: --start-root-rects goes with --start-gl")
         if a.die_cell_bays:
             import clock_free_bays
             globals()["DIE_CELL_MAPS"] = clock_free_bays.load_maps(a.die_cell_bays)
@@ -9130,6 +9687,7 @@ def main(argv=None):
                           reset_infra=a.reset_infra, cut_abstracts=a.cut_abstracts_under_clock, cut_max_boxes=a.cut_max_boxes,
                           block_metal=a.block_metal, block_metal_gate=a.block_metal_gate, bay_openings=a.bay_openings,
                           block_metal_require=a.block_metal_require, block_metal_merge_nm=a.block_metal_merge_nm,
+                          view_pins=a.view_pins, view_pins_require=a.view_pins_require, view_pin_waiver=tuple(a.allow_view_pin_mismatch),
                           route_netlist_form=a.route_netlist, bound_top=a.bound_top,
                           tree_form=a.tree_form,
                           tree_opts={**{k: float(v) for k, v in (o.split("=") for o in a.tree_opt)},

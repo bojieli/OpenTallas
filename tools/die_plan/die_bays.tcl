@@ -29,6 +29,61 @@ if {[info exists ::env(DIE_BAYS_MACRO_HALO_UM)] && [string trim $::env(DIE_BAYS_
 }
 set B [ot_um 20.0]
 set row_h [ot_um 0.27]
+# TAP-STATION-OBS (OWNER request 12-23, svc_lo t7: all 101 capacity-0 GRT edges lie inside these obstructions): OT_TAP_STATION_OBS
+#   unset / "" / full  = the full-rectangle obstruction on M1..top below (default, byte-identical to the script before this switch)
+#   cell+stack         = cell layers M1 / M2 keep exactly what they keep today; M3..top keep only the die via columns of the cell pins
+#                        plus the layer spacing.  The die clock cell is 1.62 x 0.27 um (BUFx24 / CKINVDCx16); its two pins (A, Y) sit on the
+#                        M1 bars at the two cell ends (x 0.018..0.036 and 1.584..1.602 um, either mirror), and the die reaches them through a
+#                        0.162 x 0.180 um via column per pin (clock_free_bays COL_W x COL_H) up to the die clock layer.  A column is centred on
+#                        its pin bar (0.027 um from the cell end) and centred in the row (0.135 um); it is grown by the layer spacing on every side
+#                        (clock_bay_openings SPACING_HALO_NM: M3 36, M4-M7 72, M8-M9 40 nm; M10-M11 62 nm = stack13 FINE_W, its width = spacing).
+#                        Windows of neighbouring cells / rows that touch are merged.  A rect that is not a whole number of 1.62 x 0.27 cell
+#                        bodies keeps the full rectangle (no guess).  Why the full stack is blocked by default: the die drops that via column from
+#                        its clock wire through every block layer to the cell pin, and the rectangle covers the column wherever the die later seats the cell.
+set ot_stn full
+if {[info exists ::env(OT_TAP_STATION_OBS)] && [string trim $::env(OT_TAP_STATION_OBS)] ne ""} {
+  set ot_stn [string trim $::env(OT_TAP_STATION_OBS)]
+  if {$ot_stn ni {full cell+stack}} { error "OT_DIE_BAYS: OT_TAP_STATION_OBS '$ot_stn' is not full or cell+stack" }
+}
+array set ot_halo_nm {3 36 4 72 5 72 6 72 7 72 8 40 9 40 10 62 11 62}
+set ot_col_w [ot_um 0.162]; set ot_col_h [ot_um 0.18]; set ot_body_w [ot_um 1.62]; set ot_pin_cx [ot_um 0.027]
+set ot_nstack 0
+proc ot_merge_iv {ivs} {
+  set out {}
+  foreach iv [lsort -integer -index 0 $ivs] {
+    if {[llength $out] && [lindex $iv 0] <= [lindex $out end 1]} {
+      if {[lindex $iv 1] > [lindex $out end 1]} { lset out end 1 [lindex $iv 1] }
+    } else { lappend out $iv }
+  }
+  return $out
+}
+# via-column windows of layer n inside the cell-body grid rect x0 y0 x1 y1 (dbu); {} rows use the whole rect (not a whole number of bodies)
+proc ot_stack_rects {n x0 y0 x1 y1} {
+  upvar #0 ot_halo_nm hn ot_col_w cw ot_col_h ch ot_body_w bw ot_pin_cx pcx row_h rh
+  set h [ot_um [expr {$hn($n) / 1000.0}]]
+  if {($x1 - $x0) % $bw != 0 || ($y1 - $y0) % $rh != 0 || $x1 <= $x0 || $y1 <= $y0} { return [list [list $x0 $y0 $x1 $y1]] }
+  set xs {}
+  for {set bx $x0} {$bx < $x1} {incr bx $bw} {
+    foreach c [list [expr {$bx + $pcx}] [expr {$bx + $bw - $pcx}]] {
+      set a [expr {max($x0, $c - $cw / 2 - $h)}]; set b [expr {min($x1, $c + $cw / 2 + $h)}]
+      lappend xs [list $a $b]
+    }
+  }
+  set ys {}
+  for {set by $y0} {$by < $y1} {incr by $rh} {
+    set c [expr {$by + $rh / 2}]
+    lappend ys [list [expr {max($y0, $c - $ch / 2 - $h)}] [expr {min($y1, $c + $ch / 2 + $h)}]]
+  }
+  set out {}
+  foreach xi [ot_merge_iv $xs] { foreach yi [ot_merge_iv $ys] { lappend out [list [lindex $xi 0] [lindex $yi 0] [lindex $xi 1] [lindex $yi 1]] } }
+  return $out
+}
+# the obstruction of layer n over a reserved rect that is above the cell layers (M3..top bays, M2..top spots handled by the caller)
+proc ot_station_obs {blk L n x0 y0 x1 y1} {
+  upvar #0 ot_stn stn ot_nstack ns
+  if {$stn eq "full" || $n < 3} { odb::dbObstruction_create $blk $L $x0 $y0 $x1 $y1; return }
+  foreach r [ot_stack_rects $n $x0 $y0 $x1 $y1] { odb::dbObstruction_create $blk $L {*}$r; incr ns }
+}
 array unset ot_ob
 array unset ot_taps
 proc ot_add {x0 y0 x1 y1} {
@@ -312,7 +367,7 @@ foreach r $bays {
         odb::dbObstruction_create $blk $L $x0 $a $x1 [expr {$a + $row_h - 2 * $inset}]
       }
     } else {
-      odb::dbObstruction_create $blk $L $x0 $y0 $x1 $y1
+      ot_station_obs $blk $L $n $x0 $y0 $x1 $y1
     }
   }
 }
@@ -389,7 +444,7 @@ if {[info exists ::env($ot_var)]} {
       odb::dbObstruction_create $blk [$tech findLayer M1] $x0 [expr {$y0 + $inset}] $x1 [expr {$y1 - $inset}]
       for {set n 2} {$n <= $ot_topn} {incr n} {
         set L [$tech findLayer M$n]
-        if {$L ne "NULL"} { odb::dbObstruction_create $blk $L $x0 $y0 $x1 $y1 }
+        if {$L ne "NULL"} { ot_station_obs $blk $L $n $x0 $y0 $x1 $y1 }
       }
       lappend dclk [list $x0 $y0 $x1 $y1]
     }
@@ -427,6 +482,7 @@ if {[llength $ot_spin]} {
   error "OT_DIE_BAYS: [llength $ot_spin] die clock spot(s) on an interior signal pin (die_bays_skipped.tsv reason pin:*): re-site the spot in the die plan or move the pin"
 }
 puts "OT_DIE_BAYS_TAP_HALO clipped=$ot_tap_halos"
+if {$ot_stn ne "full"} { puts "OT_DIE_BAYS_STATION_OBS mode=$ot_stn stack_obstructions=$ot_nstack" }
 puts "OT_DIE_BAYS bays=[llength $bays] relay_rects=[llength $relays] relay_rects_skipped=$ot_rskip relay_input_rows=$ot_rin lattice_points_without_room=$missed top=M$ot_topn"
 # DIE-BAYS-HALO record (kit side): how many bays stand within OT_REF (4.0 um, the COORD margin) of a fixed macro, listed in die_bays_halo.tsv with the gap
 # (the die_keepout mark input).  A kit built at the default 2.0 um lists the bays a 4.0 um halo would have moved or lost; a kit built with the key lists none.

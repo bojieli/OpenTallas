@@ -217,7 +217,7 @@ GATE_KEYS = ("bind", "clock")                 # plan event checks that must be P
 # or FAIL_PREBUILD before route.  Class default ON; a die opts out with "relay_bay_re": "".
 RELAY_BAY_RE = {"s81": r"^slice_station__", "qwen_compute": r"^sl[ew]_(?:stm|fw|fe)_v\d"}
 DEFAULTS = {"tool_skew": True, "max_inflight": 40, "die_max_inflight": 6, "take_states": ["*"],
-            "kinds": ["type"], "live_claim_h": 3.0, "place_mem_gb": 48, "place_threads": 8, "geom_mem_gb": 24, "geom_grt_wall_s": 1800,
+            "kinds": ["type"], "live_claim_h": 3.0, "place_mem_gb": 64, "place_threads": 8, "geom_mem_gb": 24, "geom_grt_wall_s": 1800,
             "gen_mem_gb": 16, "bind_mem_gb": 24, "lint_mem_gb": 8, "kit_rtl_mem_gb": 8, "geom_sample": 5, "place_prefer": [], "hosts": ["intel2"],
             "work_root": "/srv/opentallas-scratch2/claude/kit-wave", "infra_attempts": 3, "launch_stagger_s": 6,
             # KW-RESUME-1 (OWNER 11-01 19:5x / COORD 20:0x default-on): a relaunch reuses the previous attempt's ORFS
@@ -1437,6 +1437,10 @@ def opt(cfg, die, key):
     return cfg.get(key, DEFAULTS.get(key))
 
 
+PLACE_MEM_DIE_DEFAULT = {"s81": 110}
+PLACE_MEM_ITEM_DEFAULT = {"*dsdv*": 110, "*svc*": 110, "*lepe*": 110, "*leaf*": 110}
+
+
 def place_mem_gb(cfg, die, item):
     """PLACE memory (GB) of one item: the first fnmatch pattern of place_mem_gb_by_item (die > global, in insertion
     order) that matches the item, else the die's place_mem_gb.  QC-TYPES-6 11-08: the hc tap-pair kits need >= 96 GB
@@ -1445,6 +1449,15 @@ def place_mem_gb(cfg, die, item):
     for pat, gb in (opt(cfg, die, "place_mem_gb_by_item") or {}).items():
         if fnmatch.fnmatchcase(str(item), pat):
             return int(gb * x)
+    # FLEET-FIX 12-24: the built-in default was 48 GB; measured PLACE peaks are mostly <= 32 GB but QC / HEAD / KV units reach 50-60 GB and
+    # S81 leaf / dsdv / svc / lepe units 110 GB (COORD 12-24).  A die option or place_mem_gb_by_item still wins; a measured peak of the same
+    # unit or its closest sibling x 1.4 (at least 24 GB) is the better value and belongs in place_mem_gb_by_item.
+    if "place_mem_gb" not in ((cfg.get("dies") or {}).get(die) or {}) and "place_mem_gb" not in cfg:
+        for pat, gb in PLACE_MEM_ITEM_DEFAULT.items():
+            if fnmatch.fnmatchcase(str(item), pat):
+                return int(gb * x)
+        if die in PLACE_MEM_DIE_DEFAULT:
+            return int(PLACE_MEM_DIE_DEFAULT[die] * x)
     return int(opt(cfg, die, "place_mem_gb") * x)
 
 
@@ -1456,9 +1469,9 @@ def pick_charge_gb(cfg, die, item):
     base = max(place_mem_gb(cfg, die, item),
                int(opt(cfg, die, "gen_mem_gb")) + int(opt(cfg, die, "bind_mem_gb")) + int(opt(cfg, die, "lint_mem_gb")))
     try:
-        f = float(opt(cfg, die, "pick_charge_factor") or 1.5)
+        f = float(opt(cfg, die, "pick_charge_factor") or 1.25)
     except (TypeError, ValueError):
-        f = 1.5
+        f = 1.25
     return int(round(base * max(f, 1.0)))
 
 
@@ -2018,6 +2031,79 @@ rec=dict(max_layer=m,effective_signal_max=eff,cons_kit=bool(req),pending_m9apply
          low_stack_reason=low or None,exception=None,asked_low=[],via='kit_wave old-rt fallback',rule='default routing stack M1-M9; M1-M11 only as a listed exception')
 open(k+'/stack_ceiling.json','w').write(json.dumps(rec,indent=1)+'\n')
 print('KW_NOTE stack_ceiling.json written by the old-rt fallback: effective signal ceiling %s%s'%(eff,lifted))"""
+
+
+KIT_CLAIM = ".kit_claim"          # W/.kit_claim/owner on the gen host: one directory per kit path W, created exclusively (mkdir)
+KIT_CLAIM_STALE_EMPTY_S = 60      # a claim directory with no owner file older than this is a crashed claimer's
+
+
+def kit_claim_json(spec_dir, host, pid):
+    return json.dumps({"spec_dir": str(spec_dir), "host": str(host), "pid": int(pid), "at": time.time()}, sort_keys=True)
+
+
+def kit_claim_cmd(W, claim):
+    """ONE shell command on the gen host (12-23, PR-REVIEW on #952: cat + printf was two ssh calls, two controllers both saw 'free'): mkdir is the exclusive create.
+    prints KW_CLAIMED (we created it and wrote the owner) or KW_HELD, then KW_AGE=<s since the claim dir changed>, then the owner text."""
+    w, c = shlex.quote(str(W)), shlex.quote(f"{W}/{KIT_CLAIM}")
+    return (f"mkdir -p {w} && if mkdir {c} 2>/dev/null; then printf %s {shlex.quote(claim)} > {c}/owner && echo KW_CLAIMED; "
+            f"else echo KW_HELD; echo KW_AGE=$(( $(date +%s) - $(stat -c %Y {c} 2>/dev/null || date +%s) )); cat {c}/owner 2>/dev/null; fi")
+
+
+def kit_claim_parse(rc, txt):
+    """-> ('claimed', None, 0) | ('held', owner_text, age_s) | ('error', why, 0).  An ssh / shell failure or no marker is an ERROR: never 'free'."""
+    txt = txt or ""
+    if rc not in (0, None):
+        return "error", f"claim command failed (rc {rc}): {txt.strip()[-200:]}", 0
+    if "KW_CLAIMED" in txt:
+        return "claimed", None, 0
+    if "KW_HELD" not in txt:
+        return "error", f"claim command gave no verdict: {txt.strip()[-200:]}", 0
+    m = re.search(r"KW_AGE=(-?\d+)\n?(.*)\Z", txt.split("KW_HELD", 1)[1], re.S)
+    return ("held", m.group(2).strip(), int(m.group(1))) if m else ("error", "claim held but unreadable", 0)
+
+
+def kit_claim_decide(owner_text, age_s, mine):
+    """-> ('own', None) | ('check', owner dict) | ('stale_empty', None) | ('refuse', why).  Our own spec dir (a restart) keeps the claim; an owner file that is
+    empty and old is a crashed claimer's; empty and young is a claim being written (refuse); anything unreadable refuses."""
+    if not owner_text:
+        return ("stale_empty", None) if age_s > KIT_CLAIM_STALE_EMPTY_S else ("refuse", "kit path claim is being written by another controller")
+    try:
+        o = json.loads(owner_text)
+        spec, host, pid = str(o["spec_dir"]), str(o["host"]), int(o["pid"])
+    except (ValueError, KeyError, TypeError):
+        return "refuse", f"unreadable kit path claim {owner_text[:80]!r}"
+    if os.path.realpath(spec) == os.path.realpath(str(mine)):
+        return "own", None
+    return "check", {"spec_dir": spec, "host": host, "pid": pid}
+
+
+def kit_live_cmd(owner):
+    """shell run ON THE OWNER'S HOST: KW_LIVE when its controller pid is alive (the whole gen phase), its place unit is active, or its controller lock is held; else KW_DEAD"""
+    sd, pid = shlex.quote(owner["spec_dir"]), int(owner["pid"])
+    return ("live=0; if [ -r /proc/%d/cmdline ] && tr '\\0' ' ' < /proc/%d/cmdline | grep -q kit_wave; then live=1; fi; "
+            "u=$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1]+\"/place_service.json\")).get(\"unit\") or \"\")' %s 2>/dev/null); "
+            "if [ -n \"$u\" ] && systemctl --user is-active --quiet \"$u\"; then live=1; fi; "
+            "if [ -e %s/.private_run.lock ] && ! flock -n %s/.private_run.lock true 2>/dev/null; then live=1; fi; "
+            "[ $live = 1 ] && echo KW_LIVE || echo KW_DEAD") % (pid, pid, sd, sd, sd)
+
+
+def kit_owner_dead(rc, txt):
+    """True only when the owner's host ANSWERED (rc 0) that the owner is dead; live, garbage, or an ssh failure is 'not free'"""
+    return rc == 0 and "KW_DEAD" in (txt or "") and "KW_LIVE" not in (txt or "")
+
+
+def kit_takeover_cmd(W, expected, claim):
+    """stale claim -> ours, under flock, only if the owner file still reads `expected` (two takers: one wins, the other prints KW_LOST); rename, then exclusive re-create"""
+    c, lock = shlex.quote(f"{W}/{KIT_CLAIM}"), shlex.quote(f"{W}/.kit_claim.lock")
+    body = (f'cur=$(cat {c}/owner 2>/dev/null); [ "$cur" = {shlex.quote(expected)} ] || {{ echo KW_LOST; exit 0; }}; '
+            f"mv {c} {c}.stale.$$ && mkdir {c} && printf %s {shlex.quote(claim)} > {c}/owner && rm -rf {c}.stale.$$ && echo KW_CLAIMED || echo KW_LOST")
+    return f"flock {lock} sh -c {shlex.quote(body)}"
+
+
+def kit_guard_rm_cmd(W, spec_dir, rm):
+    """`rm` (a wipe of W/gen) on a host only when no OTHER spec dir claims W there (relay copies carry no claim: wiped as before)"""
+    f = shlex.quote(f"{W}/{KIT_CLAIM}/owner")
+    return (f"if [ -s {f} ] && ! grep -qF {shlex.quote(json.dumps(str(spec_dir))[1:-1])} {f}; then echo KW_KIT_PATH_IN_USE $(cat {f}); exit 3; fi; {rm}")
 
 
 PROBE_KEEP = ".layer_probe_keep"
@@ -4208,6 +4294,11 @@ def superseded_signed_items(cfg, st):
     return out
 
 
+def log(msg):
+    """fallback of `(AP.log if AP else log)` (a caller without the autopilot module): print, flushed"""
+    print(msg, flush=True)
+
+
 def defer_resign(AP, st, per_die, cfg):
     """OWNER r711 + LAUNCH-RATE-1125 (OWNER: no launch limits, launch every eligible row; only ot-run RAM admission queues): superseded-signed picks (tag _resign) are NO LONGER dropped while another
     die has picks (S81 slice_station: 831 picks, 0 scheduled in 12 h, KIT-WAVE-LAUNCH-RATE 11-25).  They are submitted every pass, behind every other pick (plan_dies orders them in the last tier), and
@@ -5284,6 +5375,48 @@ def advisory_line(adv):
     if "unread" in adv:
         return "receipt unread: " + adv["unread"][:120]
     return "; ".join(f"{k} {v['n']} ({(v['errors'] or [''])[0][:140]})" for k, v in adv.items())[:600]
+
+
+def fail_message(stage, recorded, out_dir=None, raw=None, head=240, err=600, tail_lines=3, tail=700):
+    """KW-FAIL-TAIL 12-24: the KW_FAIL line kept the FIRST 600 chars of the stage output, so a long benign warning hid the
+    real error (kit_rtl of slw_hc2 cl16607c7a: 'PLAN-PACKAGE WARNING ... not self-contained' filled all 600 chars; the
+    'ERROR kit-rtl ... carry different parameters' line came after it; three restarts).  The line now carries the head, the
+    first error line, the last lines and, when out_dir is given, the path of a file holding the COMPLETE child output
+    (admission chatter included) as OUT/<stage>.fail.txt."""
+    text = recorded or ""
+    flat = " ".join(text.split())
+    path = ""
+    if out_dir is not None:
+        try:
+            p = Path(out_dir) / f"{stage}.fail.txt"
+            p.write_text(raw if raw is not None else text)
+            path = f" [full output: {p}]"
+        except OSError as e:
+            path = f" [full output not written: {e}]"
+    if len(flat) <= head + err + tail:
+        return f"KW_FAIL {stage}: {flat}{path}"
+    lines = [ln for ln in text.splitlines() if ln.strip()]
+    first_err = next((" ".join(ln.split()) for ln in lines if ERROR_LINE.search(ln) or EXC_LINE.search(ln)), "")
+    if not first_err:                                   # an inline 'ERROR ...' after a long line: cut from the marker on
+        m = re.search(r"\b(?:[A-Za-z_][\w.]*(?:Error|Exception)\b|ERROR\b)[^\n]*", text)
+        first_err = " ".join(m.group(0).split()) if m else ""
+    else:
+        m = re.search(r"\bERROR\b", first_err)        # a long line holding the error late: start at the marker
+        if m and m.start() > err // 2:
+            first_err = first_err[m.start():]
+    last = " | ".join(" ".join(ln.split()) for ln in lines[-tail_lines:])[-tail:]
+    parts = [flat[:head], f"... [first error] {first_err[:err]}" if first_err else "", f"... [last lines] {last}"]
+    return f"KW_FAIL {stage}: " + " ".join(p for p in parts if p) + path
+
+
+def record_fail(stage, txt, evidence, out, res):
+    """the body of run_item's fail(): print the KW_FAIL line (fail_message: first error + tail + path of the full-output file),
+    fill res and write OUT/result.json -> 1"""
+    recorded = strip_admission(txt)
+    print(fail_message(stage, recorded, out, txt), flush=True)    # a refusal was only in result.json: 37 h9_r1 starts failed with an empty log
+    res.update(stage=stage, verdict="FAIL", tail=recorded[-3000:], errors=error_lines(recorded), evidence=evidence)
+    (out / "result.json").write_text(json.dumps(res, indent=1))
+    return 1
 
 
 def error_lines(text, n=16):
@@ -12206,7 +12339,7 @@ def private_spec_cmd(a):
             _p = subprocess.run([OT_RUN, "--status"], capture_output=True, text=True, timeout=180)
             _stt = parse_otrun_status(_p.stdout if _p.returncode == 0 else "")
             _dr2 = draining_hosts(((cfg.get("dies") or {}).get(a.die) or {}).get("gen_host_min_free_gb") or {}, _stt, hub)
-            _h, _why = headroom_host(gen_hosts(cfg, a.die, a.item), _stt, hub, _dr2)
+            _h, _why = headroom_host(gen_hosts(cfg, a.die, a.item), _stt, hub, _dr2, mem_gb=place_mem_gb(cfg, a.die, a.item))
             if _h:
                 a.host = _h
                 print(f"private-spec: no --host: home host {_h} (most headroom: {_why}); pass --host or --wave-host to choose", file=sys.stderr)
@@ -13487,6 +13620,7 @@ def private_lbl_refusal(sp, chain_goal, hub=None, record=True):
 
 
 ENV_EFFECT_MARK = "ENV_EFFECT_CONFIG_BEGIN"
+ENV_EFFECT_STAGE_MARK = "ENV_EFFECT_STAGE_BEGIN"
 
 
 def env_effect_refusal(sp, run, remote, K):
@@ -13498,13 +13632,18 @@ def env_effect_refusal(sp, run, remote, K):
     env = dict(sp.get("gen_env") or {})
     if not any(str(k).startswith("OT_") for k in env) and not sp.get("plan_fields"):
         return ""
-    rc, txt = run("env_effect", remote(f"if [ -f {shlex.quote(K)}/config.mk ]; then echo {ENV_EFFECT_MARK}; cat {shlex.quote(K)}/config.mk; fi"), idempotent=True)
+    rc, txt = run("env_effect", remote(f"if [ -f {shlex.quote(K)}/config.mk ]; then echo {ENV_EFFECT_MARK}; cat {shlex.quote(K)}/config.mk; "
+                                  f"echo {ENV_EFFECT_STAGE_MARK}; if [ -f {shlex.quote(K)}/stage ]; then cat {shlex.quote(K)}/stage; fi; fi"), idempotent=True)
     if rc or ENV_EFFECT_MARK not in str(txt or ""):
         return ""
     cfg_txt = str(txt).split(ENV_EFFECT_MARK, 1)[1]
+    stage_txt = None                                     # OT_STAGE lives in the kit `stage` file, not config.mk (stage_profile.py)
+    if ENV_EFFECT_STAGE_MARK in cfg_txt:
+        cfg_txt, stage_txt = cfg_txt.split(ENV_EFFECT_STAGE_MARK, 1)
+        stage_txt = stage_txt.strip() or None
     # SHARED-GATES 11-29 (P-KNOB-NOT-EXPORTED, every kit and the DEFAULT-FLIP smoke kit): a requested OT_* knob that is in no config.mk, read by no python
     # tool and declared in no knob_consumers.py is a silent knob = hard FAIL at gen (OT_IST_RANK_BAND=1 sat in the env record, four A/B arms placed one DB).
-    return "; ".join(x for x in (EE.describe(EE.mismatches(env, cfg_txt, plan_fields=sp.get("plan_fields"))),
+    return "; ".join(x for x in (EE.describe(EE.mismatches(env, cfg_txt, plan_fields=sp.get("plan_fields")) + EE.stage_mismatches(env, stage_txt)),
                                  EE.describe_unreached(EE.unreached(env, cfg_txt))) if x)
 
 
@@ -14079,11 +14218,7 @@ def _run_item(spec_path, resume_reviewed=False, prepared=None, *, active_work):
         return argv
 
     def fail(stage, txt, evidence=""):
-        recorded = strip_admission(txt)
-        print(f"KW_FAIL {stage}: " + " ".join((recorded or "").split())[:600], flush=True)    # a refusal was only in result.json: 37 h9_r1 starts failed with an empty log
-        res.update(stage=stage, verdict="FAIL", tail=recorded[-3000:], errors=error_lines(recorded), evidence=evidence or f"{G}:{W}")
-        (out / "result.json").write_text(json.dumps(res, indent=1))
-        return 1
+        return record_fail(stage, txt, evidence or f"{G}:{W}", out, res)
 
     def stack13_guard(K, plan, runner, core=False):
         """STACK13-POSTGEN 12-16: after gen + the gen flow refresh, a row that asks for stack13 never goes on as an M8 kit (stack13_postgen_step).
@@ -14717,7 +14852,7 @@ def _run_item(spec_path, resume_reviewed=False, prepared=None, *, active_work):
                     # removed only when it is a relay copy, i.e. this process does not run on the gen host and the kit is present there
                     _ok, _why = hub_copy_removable(G, hub, K)
                     if _ok:
-                        run("clean_hub", ["bash", "-c", f"rm -rf {q(W)}/gen"])   # pre-place relay copy (lint only)
+                        run("clean_hub", ["bash", "-c", kit_guard_rm_cmd(W, out, f"rm -rf {q(W)}/gen")])   # pre-place relay copy (lint only)
                     else:
                         print(f"KW_CLEAN_HUB_SKIP {_why}", flush=True)
                 m, t = sp["place_mem_gb"], sp["place_threads"]
@@ -14766,8 +14901,8 @@ def _run_item(spec_path, resume_reviewed=False, prepared=None, *, active_work):
                     # the placed kit now lives on the gen host (the only path records/evidence/enqueue name): drop the
                     # PLACE-host and hub relay copies (~2.5 GB per station kit) so scratch floors are not eaten by duplicates
                     for x in sorted({h, hub} - {G}):
-                        run(f"clean_{x}", (["bash", "-c", f"rm -rf {q(W)}/gen"] if x == hub else
-                                           ["ssh", "-o", "ConnectTimeout=20", "-o", "BatchMode=yes", "-o", "ControlPath=none", x, f"rm -rf {q(W)}/gen"]))
+                        run(f"clean_{x}", (["bash", "-c", kit_guard_rm_cmd(W, out, f"rm -rf {q(W)}/gen")] if x == hub else
+                                           ["ssh", "-o", "ConnectTimeout=20", "-o", "BatchMode=yes", "-o", "ControlPath=none", x, kit_guard_rm_cmd(W, out, f"rm -rf {q(W)}/gen")]))
             return after_place(K, *resume_verify(rs, rc, txt))
 
         def resume_verify(rs, rc, txt):
@@ -14920,8 +15055,47 @@ def _run_item(spec_path, resume_reviewed=False, prepared=None, *, active_work):
     mkdir = f"mkdir -p {q(W)}/logs {q(sp['root'])}"
     if not own_rtl and not sp.get("kit_rtl_reuse"):
         mkdir += f" && {probe_keep_cmd(W)} && rm -rf {q(W)}/gen {q(W)}/rtl {q(W)}/geom"
+    def claim_kit_path(stage):
+        """KW_KIT_PATH_IN_USE: one atomic claim of kit path W on the gen host before any wipe of W/gen; liveness judged on the owner's host"""
+        on_hub = G in ("localhost", hub)
+        me_host = hub if on_hub else G
+        claim = kit_claim_json(out, me_host, os.getpid())
+        def sh(label, cmd):
+            return run(f"{stage}_{label}", idempotent=True, argv=remote(cmd))
+        state, a_, age = kit_claim_parse(*sh("claim", kit_claim_cmd(W, claim)))
+        if state == "claimed":
+            return None
+        if state == "error":
+            print(f"KW_KIT_PATH_IN_USE {W}: {a_}", flush=True)
+            return fail(stage, f"KW_KIT_PATH_IN_USE {a_}")
+        verdict, info = kit_claim_decide(a_, age, out)
+        if verdict == "own":
+            sh("claim_own", f"printf %s {q(claim)} > {q(W)}/{KIT_CLAIM}/owner")
+            return None
+        if verdict == "refuse":
+            print(f"KW_KIT_PATH_IN_USE {W}: {info}", flush=True)
+            return fail(stage, f"KW_KIT_PATH_IN_USE {info}")
+        if verdict == "check":
+            cmd = kit_live_cmd(info)
+            argv = ["bash", "-c", cmd] if info["host"] in (hub, "localhost") and on_hub else \
+                ["ssh", "-n", "-o", "ConnectTimeout=20", "-o", "BatchMode=yes", "-o", "ControlPath=none", info["host"], cmd]
+            lrc, ltxt = run(f"{stage}_live", argv, idempotent=True)
+            if not kit_owner_dead(lrc, ltxt):           # live, or the owner's host cannot be asked: the kit is NOT free
+                why = f"kit path is claimed by {info['spec_dir']} on {info['host']} (pid {info['pid']}): " + ("controller / place unit live" if "KW_LIVE" in ltxt else "owner liveness unknown")
+                print(f"KW_KIT_PATH_IN_USE {W}: {why}", flush=True)
+                return fail(stage, f"KW_KIT_PATH_IN_USE {why}")
+        trc, ttxt = sh("takeover", kit_takeover_cmd(W, a_ or "", claim))
+        if trc != 0 or "KW_CLAIMED" not in ttxt:
+            print(f"KW_KIT_PATH_IN_USE {W}: stale claim taken by another controller first", flush=True)
+            return fail(stage, "KW_KIT_PATH_IN_USE stale claim taken by another controller first")
+        return None
+
     def mkdir_generation_work():
         nonlocal generation_holder
+        if not own_rtl and not sp.get("kit_rtl_reuse"):
+            _bad = claim_kit_path("mkdir")
+            if _bad is not None:
+                return _bad
         rc, txt = run("mkdir", idempotent=True, argv=remote(mkdir))
         if rc:
             return fail("mkdir", txt)
@@ -15114,6 +15288,9 @@ def _run_item(spec_path, resume_reviewed=False, prepared=None, *, active_work):
                 KRR.write(rtl_receipt_path, {"host": G, "rtl": rtl_path,
                                              "payload": kit_rtl_handoff_result(txt)})
             if own_rtl:
+                _bad = claim_kit_path("kit_rtl_prepare_gen")
+                if _bad is not None:
+                    return _bad
                 rc, txt = run("kit_rtl_prepare_gen", remote(f"{probe_keep_cmd(W)} && rm -rf {q(W)}/gen {q(W)}/geom"), idempotent=True)
                 if rc:
                     return fail("kit_rtl_prepare_gen", txt)

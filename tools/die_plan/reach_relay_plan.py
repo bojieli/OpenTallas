@@ -578,7 +578,8 @@ def reprice_monitor_budget(side, rows, raw_release_cycles=None):
                 arrivals.append(deadline(edge["src"]) + transfer)
             return max(arrivals) + depths[part]
 
-        return deadline(collector["root"])
+        # ROW-18: the observer ready relay (observer_ready_relay_cycles, absent = 0) stays priced when the bound is re-derived
+        return deadline(collector["root"]) + int(budget.get("observer_ready_relay_cycles", 0))
 
     previous = budget.get("ready_at_glue_max_cycles") if budget else None
     previous_release = budget.get("raw_reset_release_max_cycles") if budget else None

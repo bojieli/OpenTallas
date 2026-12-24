@@ -634,6 +634,97 @@ def terms_from_seams(seams, xs, ys):
     return terms
 
 
+def mem_status():
+    """memory of THIS process in MiB: VmHWM (peak resident, includes the pages shared with the parent), private_dirty (pages this process copied or wrote: the real
+    cost of a fork child), pss; the container's memory.peak / memory.current when the cgroup file is readable"""
+    out = {}
+    try:
+        for ln in open('/proc/self/status'):
+            if ln.startswith(('VmHWM', 'VmRSS')):
+                k, v = ln.split(':'); out[k] = int(v.split()[0]) // 1024
+        for ln in open('/proc/self/smaps_rollup'):
+            if ln.startswith(('Pss:', 'Private_Dirty:', 'Shared_Clean:')):
+                k, v = ln.split(':'); out[k] = int(v.split()[0]) // 1024
+    except OSError:
+        pass
+    for f in ('memory.peak', 'memory.current'):
+        try:
+            out['cgroup_' + f] = int(open('/sys/fs/cgroup/' + f).read()) // 2 ** 20
+        except (OSError, ValueError):
+            pass
+    return out
+
+
+def cgroup_oom_kills():
+    try:
+        for ln in open('/sys/fs/cgroup/memory.events'):
+            if ln.startswith('oom_kill '):
+                return int(ln.split()[1])
+    except (OSError, ValueError):
+        pass
+    return -1
+
+
+def plan_pool_size(cfg):
+    """forked tile cuts at the same time: --cut-jobs, else --jobs (--jobs alone also sets the container cpu limit)"""
+    return cfg.get('cut_jobs') or cfg['jobs']
+
+
+def select_tiles(pick, only):
+    """--only-tiles: keep exactly the named tiles of the plan (selection only; a name that is not in the plan is an error, never silently dropped)"""
+    if not only:
+        return pick
+    unknown = set(only) - {f't{i}_{j}' for i, j in pick}
+    if unknown:
+        raise ValueError(f'--only-tiles names tiles that are not in the plan: {sorted(unknown)}')
+    return [t for t in pick if f't{t[0]}_{t[1]}' in set(only)]
+
+
+def cut_pool(names, jobs, child, wanted=lambda name: True):
+    """fork one child per tile name (`child(name)` runs in the forked process; any exception or death of the child is a failure), at most `jobs` at a time.
+    The FIRST child that fails (an error, or a kill by the memory limit) stops the whole cut: the other children are ended and SystemExit names the tile.
+    -> the list of failed tiles (always empty when it returns)"""
+    running = {}
+
+    def reap():
+        pid, status = os.wait()
+        name = running.pop(pid)
+        print(f'DRD_PROGRESS cut {name} {"FAILED" if status else "done"} {time.strftime("%H:%M:%S")}', flush=True)
+        if status:
+            why = f'killed by signal {os.WTERMSIG(status)}' if os.WIFSIGNALED(status) else f'exit code {os.WEXITSTATUS(status)}'
+            oom = cgroup_oom_kills()
+            print(f'DRD_CUT_FATAL tile {name} {why}; container oom_kill count {oom} (above 0: the memory limit killed a child); '
+                  f'stopping the cut, ending {len(running)} running children', flush=True)
+            for other in list(running):
+                try:
+                    os.kill(other, 9)
+                    os.waitpid(other, 0)
+                except OSError:
+                    pass
+            running.clear()
+            raise SystemExit(f'DRD_CUT_FATAL tile {name} {why} (container oom_kill {oom})')
+    for name in names:
+        if not wanted(name):
+            continue
+        while len(running) >= jobs:
+            reap()
+        pid = os.fork()
+        if pid == 0:
+            code = 1
+            try:
+                child(name)
+                code = 0
+            except BaseException as e:
+                print('DRD_FAIL', repr(e), flush=True)
+            finally:
+                sys.stdout.flush()
+                os._exit(code)
+        running[pid] = name
+    while running:
+        reap()
+    return []
+
+
 def plan():
     """DRD_TILES=json: load the checkpoint once, plan the seams, cut every tile in a forked child"""
     import odb
@@ -676,6 +767,7 @@ def plan():
         st['thin_nets'] = len({t[0] for t in thin})
         pick = [t for t in work if xs[t[0]] < rx1 and xs[t[0] + 1] > rx0 and ys[t[1]] < ry1 and ys[t[1] + 1] > ry0]
         tiles_with_work = len(work)
+    pick = select_tiles(pick, cfg.get('only_tiles'))
     (out / 'thin_crossings.json').write_text(json.dumps(thin))
     if cfg.get('check_only'):
         print('DRD_THIN', json.dumps(st), flush=True)
@@ -698,45 +790,34 @@ def plan():
     started = time.time()
     boxes = R.build_special_index(block)
     print(f'DRD_PROGRESS special shape index {boxes} boxes {time.time() - started:.0f}s', flush=True)
-    running, failed = {}, []
+    import gc
+    gc.collect()
+    gc.freeze()                            # the forked children must not touch (copy) the parent's objects through the collector
+    print('DRD_CUT_PARENT', json.dumps(mem_status()), flush=True)
 
-    def reap():
-        pid, status = os.wait()
-        name = running.pop(pid)
-        if status:
-            failed.append(name)
-        print(f'DRD_PROGRESS cut {name} {"FAILED" if status else "done"} {time.strftime("%H:%M:%S")}', flush=True)
-    for i, j in pick:
-        name = f't{i}_{j}'
+    def prepare(name):
         d = out / name
         d.mkdir(exist_ok=True)
         (d / 'drt.tcl').write_text(TILE_TCL.format(threads=cfg['threads'], iters=cfg['drt_iters'], top=R.top_layer(layers)))
-        if (d / 'region.odb').exists() and (d / 'region.odb.json').exists():
-            continue
-        while len(running) >= cfg['jobs']:
-            reap()
-        pid = os.fork()
-        if pid == 0:
-            log = open(d / 'cut.log', 'w')
-            os.dup2(log.fileno(), 1)
-            os.dup2(log.fileno(), 2)
-            code = 1
-            try:
-                os.environ['DRD_OUT'] = str(d / 'region.odb.tmp')
-                R.cut(db, dict(win=[xs[i] / dbu, ys[j] / dbu, xs[i + 1] / dbu, ys[j + 1] / dbu], name=name,
-                               clock_ndr=cfg['clock_ndr'], like_full=True, local_pin_obs=cfg.get('local_pin_obs', False),
-                               terms=dict(terms.get((i, j), {}))))
-                os.replace(d / 'region.odb.tmp.json', d / 'region.odb.json')
-                os.replace(d / 'region.odb.tmp', d / 'region.odb')
-                code = 0
-            except BaseException as e:
-                print('DRD_FAIL', repr(e))
-            finally:
-                sys.stdout.flush()
-                os._exit(code)
-        running[pid] = name
-    while running:
-        reap()
+        return not ((d / 'region.odb').exists() and (d / 'region.odb.json').exists())
+
+    def cut_one(name):
+        i, j = map(int, name[1:].split('_'))
+        d = out / name
+        log = open(d / 'cut.log', 'w')
+        os.dup2(log.fileno(), 1)
+        os.dup2(log.fileno(), 2)
+        os.environ['DRD_OUT'] = str(d / 'region.odb.tmp')
+        try:
+            R.cut(db, dict(win=[xs[i] / dbu, ys[j] / dbu, xs[i + 1] / dbu, ys[j + 1] / dbu], name=name,
+                           clock_ndr=cfg['clock_ndr'], like_full=True, local_pin_obs=cfg.get('local_pin_obs', False),
+                           terms=dict(terms.get((i, j), {}))))
+            os.replace(d / 'region.odb.tmp.json', d / 'region.odb.json')
+            os.replace(d / 'region.odb.tmp', d / 'region.odb')
+        finally:
+            print('DRD_CHILD_PEAK', name, json.dumps(mem_status()), flush=True)      # this child's own peak (see mem_status)
+
+    failed = cut_pool([f't{i}_{j}' for i, j in pick], plan_pool_size(cfg), cut_one, prepare)
     man['cut_failed'] = failed
     (out / 'tiles.json').write_text(json.dumps(man, indent=1))
     print('DRD_PLAN_DONE tiles', len(pick), 'failed', len(failed), flush=True)
@@ -1227,6 +1308,7 @@ def host_plan(a):
         ckpt='/ck/' + ck.name, out='/work', tile_um=a.tile_um, offset_um=a.offset_um, jobs=a.jobs, threads=a.threads,
         drt_iters=a.drt_iters, clock_ndr=a.clock_ndr, region=[float(v) for v in a.region.split(',')] if a.region else None,
         check_only=a.check_only, legacy_seams=a.legacy_seams, thin_um=a.thin_um,
+        only_tiles=[t for t in getattr(a, 'only_tiles', '').split(',') if t] or None, cut_jobs=getattr(a, 'cut_jobs', 0),
         local_pin_obs=getattr(a, "local_pin_obs", False),
         reuse_plan='/reuse' if reuse else None)))
     content = image_content(a.image)
@@ -1473,6 +1555,8 @@ def main(argv=None):
     p.add_argument('--tile-um', type=float, default=600)
     p.add_argument('--offset-um', type=float, default=5.4, help='seam shift off the die GRT gcell edges (half a gcell)')
     p.add_argument('--region', default='', help='x0,y0,x1,y1 (um): cut only the tiles touching it')
+    p.add_argument('--cut-jobs', type=int, default=0, help='forked tile cuts at the same time (default: --jobs); --jobs also sets the container cpu limit that the obstruction read uses, so a slow cut-pool needs this flag, not a small --jobs')
+    p.add_argument('--only-tiles', default='', help='comma list (t3_4,t5_6): cut exactly these tiles of the plan (a name not in the plan is an error)')
     p.add_argument('--local-pin-obs', action='store_true',
                    help='preserve M4-M7 obstructions outside 96 nm access windows around each clipped macro pin')
     p.add_argument('--jobs', type=int, default=16, help='tiles cut in parallel')

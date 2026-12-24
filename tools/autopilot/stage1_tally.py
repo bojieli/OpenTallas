@@ -1398,7 +1398,7 @@ def _write_locked(items, cache_path, coord, stamp=None):
     from routed_tier import pin_sweep
     swept = pin_sweep(lanes)
     _put(lanes / "STAGE1-SUMMARY.txt", net_line(rows, lanes) + repair_ledger.summary_line(lanes.parent) + per_day_lines(lanes) + pin_scan_line(rows, lanes, swept) + cell_pins_line(rows, lanes) + explorer_numbers(rows, lanes) + alias_line(lanes) + old_stack_line(rows, lanes) + wire_census_line(rows) + grt_gate_line(rows) + grt_layer_line(rows, lanes)
-         + tally_marks.provisional_waiver_line(lanes) + tally_marks.summary_lines(rows) + tally_marks.unknown_after_drop_line([r for r in rows if r["die"] != "HBM"]) + tally_marks.three_number_table(rows) + summary_text(rows, stamp) + note)
+         + tally_marks.provisional_waiver_line(lanes) + tally_marks.edge_waiver_line(rows) + tally_marks.summary_lines(rows) + tally_marks.unknown_after_drop_line([r for r in rows if r["die"] != "HBM"]) + tally_marks.three_number_table(rows) + summary_text(rows, stamp) + note)
     _put(lanes / "CANDIDATES-WAITING.tsv", "# %s die\tunit\tcounted record\tcandidate record\tcandidate database\ttier of the candidate\tgenerated (swap_allowed.py list-waiting)\n" % stamp
          + "".join("\t".join(w[:2] + (w[2], w[3], w[4], w[5], w[6])) + "\n" for w in waiting))
     _put(lanes / "EQUIVALENCE-PENDING.tsv", tally_marks.pending_text(rows, lanes, stamp))
@@ -1420,7 +1420,7 @@ def _write_locked(items, cache_path, coord, stamp=None):
     _put(lanes / "COLUMN-ROSTER.tsv", roster_text(rows, items, lanes))
     _put(lanes / "PUBLISHED-COUNT.txt", published_text(rows, stamp, run, hashes,
                                                       time.strftime("%Y-%m-%d %H:%M", time.localtime(scanned)) if scanned else "unknown", proven_counts(rows, lanes, swept),
-                                                      explorer_split(rows, lanes), unscanned_by_die(rows, lanes, swept), drift) + tally_marks.provisional_waiver_line(lanes) + mdrc_waived_line(rows, lanes) + warn_block + mdrc_deck_only_line(rows, lanes) + mdrc_hard_unproved_line(rows, lanes) + per_day_lines(lanes))
+                                                      explorer_split(rows, lanes), unscanned_by_die(rows, lanes, swept), drift) + tally_marks.provisional_waiver_line(lanes) + tally_marks.edge_waiver_line(rows) + mdrc_waived_line(rows, lanes) + warn_block + mdrc_deck_only_line(rows, lanes) + mdrc_hard_unproved_line(rows, lanes) + per_day_lines(lanes))
     _put(lanes / "COUNT-MDRC-WARN.tsv", warn_tsv)
     _put(lanes / ".tally.scan", "%f\n" % scanned)
     return rows

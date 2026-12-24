@@ -56,7 +56,13 @@ def vehicle(mutant=None,reset_tree=None):
     f=boolean('a.or0','$logic_or',mr.ports['q'][1],mr.ports['fault'][0])
     au=cell('a.u_cland_collect_rst_root_n','ot_dp_landing_collect',{'clk':[aclk],'rst_n':[ar],'ready_i':[r],'fault_i':[f]},{'ready_o':1,'fault_o':1})
     if mutant=='status':au.ports['ready_i']=[f]
-    ogf=boolean('a.obs_or','$or',8,au.ports['fault_o'][0]);ogr=boolean('a.obs_and','$and' if mutant!='observer' else '$or',9,au.ports['ready_o'][0])
+    rdy=au.ports['ready_o'][0]
+    if mutant and mutant.startswith('relay') and mutant!='relay_missing':
+        # ROW-18: reset-less face flop on the observer part's clock between the root collector and the observer AND
+        rdy=cell('a.u_cland_up_ready_rly','ot_dp_landing_face',{'clk':[aclk if mutant!='relay_bad_clk' else bclk],
+                 'd':[rdy if mutant!='relay_bad_d' else au.ports['fault_o'][0]]},{'q':1}).ports['q'][0]
+        if mutant=='relay_bypassed':rdy=au.ports['ready_o'][0]
+    ogf=boolean('a.obs_or','$or',8,au.ports['fault_o'][0]);ogr=boolean('a.obs_and','$and' if mutant!='observer' else '$or',9,rdy)
     obs=cell('a.u_sys_face','qfd_sys_face_lctx3_wrapped',{'obs_fault':[ogf],'seq_cfg_image_ready':[ogr]}, {})
     if mutant=='extra':cell('b.u_cland_unpriced','ot_dp_clk_landing',{}, {'q':1})
     tree=dict(root=[0,0],sync_stages=2,relays=[dict(name='u_rrl_0',q='rst_n_t0',d='rst_root_n',xy=[1,0])])
@@ -69,7 +75,8 @@ def vehicle(mutant=None,reset_tree=None):
         tree['relays'].append(dict(name='u_rrl_1',q='rst_n_t1',d='rst_root_n',xy=[2,0]))
         B['local_sources'][0]['tap']=1;bc.path='b.u_cland_collect_rst_n_t1';bc.ports['rst_n']=[bt1]
     raw=dict(partitions=[dict(name='a',type='A',origin_um=[0,0]),dict(name='b',type='B',origin_um=[10,0])],partition_types=dict(A=dict(outline_um=[10,10]),B=dict(outline_um=[10,10],buses=[dict(name='y',face='W',window_um=[0,2])])),ports=[dict(id='p',src=dict(part='a',bus='x'),dst=dict(part='b',bus='y'))])
-    table=dict(ports=[dict(port='p',src='a',dst='b',width=1)],regions=[dict(tag='h0',parts=['a']),dict(tag='h1',parts=['b'])],collector=dict(root='a',edges=[dict(src='b',dst='a',dst_index=0,seam=True)],types=dict(A=A,B=B),observer=dict(part='a',module=obs.module,instance_suffix='u_sys_face',fault_port='obs_fault',ready_port='seq_cfg_image_ready')))
+    table=dict(ports=[dict(port='p',src='a',dst='b',width=1)],regions=[dict(tag='h0',parts=['a']),dict(tag='h1',parts=['b'])],collector=dict(root='a',edges=[dict(src='b',dst='a',dst_index=0,seam=True)],types=dict(A=A,B=B),observer=dict(part='a',module=obs.module,instance_suffix='u_sys_face',fault_port='obs_fault',ready_port='seq_cfg_image_ready',
+                                                                   **({'ready_relay':True} if mutant and mutant.startswith('relay') and mutant!='relay_unspecified' else {}))))
     if mutant and mutant.startswith('ca'):
         table['count_aligned']=dict(root='h0',ports={'p':dict(K=-2,depth=4,sched_lat=2,tree=True)},
                                     regions={'h0':dict(parent=None,tree_port=None,edge_fall=False,pad=0),
@@ -468,3 +475,23 @@ def test_tx_flop_raw_through_relay_chain_is_verified():
 def test_tx_flop_relay_chain_on_a_wrong_node_or_foreign_stage_still_fails():
     assert any('nearest-copy tx form' in x for x in vehicle('car_tx_chain_bad')['errors'])
     assert any('nearest-copy tx form' in x for x in vehicle('car_tx_chain_foreign')['errors'])
+
+
+def test_ready_relay_exact_flop_verifies():assert vehicle('relay')['errors']==[]
+
+
+def test_ready_relay_wrong_d_fails():assert any('u_cland_up_ready_rly.d' in s for s in vehicle('relay_bad_d')['errors'])
+
+
+def test_ready_relay_wrong_clock_fails():assert any('u_cland_up_ready_rly.clk' in s for s in vehicle('relay_bad_clk')['errors'])
+
+
+def test_ready_relay_declared_but_absent_fails():
+    e=vehicle('relay_missing')['errors'];assert any('missing infrastructure' in s and 'u_cland_up_ready_rly' in s for s in e)
+
+
+def test_ready_relay_bypassed_by_the_and_fails():assert any('ready relay q absent' in s for s in vehicle('relay_bypassed')['errors'])
+
+
+def test_ready_relay_in_netlist_but_not_declared_fails():
+    e=vehicle('relay_unspecified')['errors'];assert any('registered monitor root absent' in s or 'unexpected/unpriced' in s for s in e)

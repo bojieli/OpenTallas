@@ -2128,7 +2128,8 @@ def start_settle_bound(sidecar_doc, max_release):
                 arr.append(deadline(e["src"]) + t)
             memo[part] = max(arr) + depths[part]
         return memo[part]
-    return deadline(col["root"])
+    # ROW-18: the observer ready relay (sidecar observer ready_relay) is +1 cycle after the root collector's ready
+    return deadline(col["root"]) + int(bud.get("observer_ready_relay_cycles", 0))
 
 
 def startsettle_sidecar(tree, sidecar=None, asbuilt=None):
@@ -3726,7 +3727,7 @@ def _check_unscoped(tree, plan, sidecar=None, asbuilt=None, compose_tree=None, b
             reach_base, how = remap_base(plan, keep_identical=True)
             if how.startswith("FAIL "):
                 raise ValueError(how)
-        findings += adv_c2_reach.reader_gate(_load(plan), _load(reach_base) if reach_base else None, _SCOPE)
+        findings += adv_c2_reach.stage1_demote(adv_c2_reach.reader_gate(_load(plan), _load(reach_base) if reach_base else None, _SCOPE))   # SIGN-KV 12-23: length findings advisory in stage 1
     except Exception as e:  # fail closed on incomplete stage geometry or unreadable baseline
         findings.append(f"FAIL ADV-C2-REACH-UNCHECKED {type(e).__name__}: {str(e)[:200]}")
     warmed_plans = {}

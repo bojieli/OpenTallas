@@ -515,7 +515,7 @@ def cmd_run(a):
             if name in dict((w[0], w) for w in WIDE_RUNGS) and drvs == 0 and not orig_left and shorts == 0 and added_n > 0:
                 try:
                     wtr = drc_truth.run(d / "edited.odb", kit.image, a.threads, a.mem)
-                    p.update(drc_truth={k: v for k, v in wtr.items() if k != "real_first"}, real_candidates=wtr["real_candidates"])
+                    p.update(drc_truth={k: v for k, v in wtr.items() if k not in ("real_first", "real_all")}, real_candidates=wtr["real_candidates"])
                     wreal = wtr["real_candidates"]
                 except Exception as exc:  # noqa: BLE001 - not measured is never a pass
                     p.update(drc_truth_error="%s: %s" % (type(exc).__name__, str(exc)[:160]), real_candidates=-1)
@@ -525,7 +525,7 @@ def cmd_run(a):
                 # DRC-TRUTH 12-08: an ABSOLUTE count of the edited database; a pass needs 0 real candidates (class A / B artifacts are not)
                 try:
                     tr = drc_truth.run(d / "edited.odb", kit.image, a.threads, a.mem)
-                    p.update(drc_truth={k: v for k, v in tr.items() if k != "real_first"}, real_candidates=tr["real_candidates"])
+                    p.update(drc_truth={k: v for k, v in tr.items() if k not in ("real_first", "real_all")}, real_candidates=tr["real_candidates"])
                     truth_ok = tr["real_candidates"] == 0
                 except Exception as exc:  # noqa: BLE001 - not measured is never a pass
                     p.update(drc_truth_error="%s: %s" % (type(exc).__name__, str(exc)[:160]), real_candidates=-1)
@@ -558,7 +558,7 @@ def cmd_run(a):
                 chk = parse_markers((d / "check.rpt").read_text(errors="replace") if (d / "check.rpt").is_file() else "")
                 res["improved_candidate"] = {"rung": imp["rung"], "db": imp["edited"], "seed_check_drc_markers": len(seed_ms),
                                              "check_drc_markers": imp["check_drc_markers"], "drc_truth_real": real,
-                                             "drc_truth": {k: v for k, v in tr.items() if k != "real_first"},
+                                             "drc_truth": {k: v for k, v in tr.items() if k not in ("real_first", "real_all")},
                                              "router_residuals": residual_agreement(drt_res, chk)}
                 if real == 0:
                     status = "IMPROVED"

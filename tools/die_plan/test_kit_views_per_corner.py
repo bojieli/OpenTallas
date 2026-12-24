@@ -192,3 +192,93 @@ def test_eco_runners_stage_the_step_before_the_abstract_step():
         t = _text(rel)
         assert call in t, rel
         assert t.index(call) < t.index('step("abstract"'), f"{rel}: the stage call must come before the abstract step"
+
+
+# ---- ETM-MARGIN-STREAM 12-24: corners.tcl's margin step must stream the .lib.tmp (a whole-file Tcl `read` aborts over 2 GiB) --------------------------
+import shutil
+import pytest
+
+CORNERS = "physical/common_flow/corners.tcl"
+TCLSH = shutil.which("tclsh")
+
+
+def _margin_block(text):
+    """the Tcl between ETM-MARGIN-BEGIN and ETM-MARGIN-END of a corners.tcl text"""
+    return text.split("# ETM-MARGIN-BEGIN\n", 1)[1].split("# ETM-MARGIN-END", 1)[0]
+
+
+def _old_block():
+    """the ETM-MARGIN block as it was before the streaming change (whole-file read), taken from the margin line text of the current block"""
+    new = _margin_block((REPO / CORNERS).read_text())
+    margin = re.search(r'puts -nonewline \$ot_out "\$ot_first(.*?)\\n"\n', new).group(1)
+    return ('  set ot_lib $::env(OT_OUT)/$::env(OT_MOD)_$c.lib\n'
+            '  set ot_fh [open $ot_lib.tmp r]; set ot_txt [read $ot_fh]; close $ot_fh\n'
+            '  set ot_nl [string first "\\n" $ot_txt]\n'
+            '  set ot_txt "[string range $ot_txt 0 $ot_nl]' + margin + '\\n[string range $ot_txt [expr {$ot_nl + 1}] end]"\n'
+            '  set ot_fh [open $ot_lib.m w]; puts -nonewline $ot_fh $ot_txt; close $ot_fh\n'
+            '  file rename -force $ot_lib.m $ot_lib\n  file delete -force $ot_lib.tmp\n')
+
+
+def _run_block(block, tmp, tmp_bytes):
+    out = tmp / "o"; out.mkdir(exist_ok=True)
+    (out / "mod_ff.lib.tmp").write_bytes(tmp_bytes) if isinstance(tmp_bytes, bytes) else None
+    script = tmp / "blk.tcl"; script.write_text("set c ff\n" + block + "\nputs OK\n")
+    r = subprocess.run([TCLSH, str(script)], capture_output=True, text=True, env=dict(os.environ, OT_OUT=str(out), OT_MOD="mod"))
+    return r, out
+
+
+NEEDS_TCL = pytest.mark.skipif(TCLSH is None, reason="no tclsh")
+LIBS = {"normal": b"library (mod_ff) {\n  nom_temperature : 0;\n" + b"  cell (c) { }\n" * 500 + b"}\n",
+        "utf8": "library (mod_ff) {\n  /* \u00b5m \u2014 \u03a9 */\n  cell (c) { }\n}\n".encode(),
+        "one_line": b"library (mod_ff) {\n",
+        "no_newline": b"library (mod_ff) { }",
+        "empty": b"",
+        "blank_first_line": b"\n  cell (c) { }\n",
+        "no_final_newline": b"library (mod_ff) {\n  cell (c) { }\n}"}
+
+
+@NEEDS_TCL
+@pytest.mark.parametrize("case", sorted(LIBS))
+def test_margin_step_output_is_byte_identical_to_the_old_read_all_version(tmp_path, case):
+    a = tmp_path / "old"; b = tmp_path / "new"; a.mkdir(); b.mkdir()
+    ra, oa = _run_block(_old_block(), a, LIBS[case]); rb, ob = _run_block(_margin_block((REPO / CORNERS).read_text()), b, LIBS[case])
+    assert ra.returncode == 0 and rb.returncode == 0, (ra.stderr, rb.stderr)
+    assert (ob / "mod_ff.lib").read_bytes() == (oa / "mod_ff.lib").read_bytes()
+    assert not (ob / "mod_ff.lib.tmp").exists() and not (ob / "mod_ff.lib.m").exists()
+    assert b"OT_ETM_HOLD_MARGIN_PS: 5" in (ob / "mod_ff.lib").read_bytes()
+
+
+def test_margin_block_has_no_whole_file_read():
+    blk = _margin_block((REPO / CORNERS).read_text())
+    code = "\n".join(l.split(";#")[0] for l in blk.splitlines() if not l.lstrip().startswith("#"))
+    assert not re.search(r"\bread\s+\$", code) and "[read " not in code and "string range $ot_txt" not in code, code
+    assert "fcopy" in code and "-translation binary" in code
+
+
+@NEEDS_TCL
+def test_a_library_over_2_gib_streams_and_the_old_read_all_aborts(tmp_path):
+    """sparse 2.5 GB .lib.tmp: needs about 2.6 GB of real disk for the output; skipped when /tmp-side free space is below 8 GB"""
+    if shutil.disk_usage(tmp_path).free < 8 << 30:
+        pytest.skip("less than 8 GB free for the 2.5 GB output")
+    size = 2_600_000_000
+    big = b"library (mod_ff) {\n"
+    out = tmp_path / "o"; out.mkdir()
+    with open(out / "mod_ff.lib.tmp", "wb") as f:
+        f.write(big); f.truncate(size); f.seek(size - 2); f.write(b"}\n")
+    script = tmp_path / "blk.tcl"; script.write_text("set c ff\n" + _margin_block((REPO / CORNERS).read_text()) + "\nputs OK\n")
+    r = subprocess.run([TCLSH, str(script)], capture_output=True, text=True, env=dict(os.environ, OT_OUT=str(out), OT_MOD="mod"))
+    assert r.returncode == 0 and "OK" in r.stdout, r.stderr[-300:]
+    lib = out / "mod_ff.lib"
+    head = lib.open("rb").read(400)
+    assert head.startswith(b"library (mod_ff) {\n  /* OT_ETM_HOLD_MARGIN_PS: 5")
+    assert lib.stat().st_size == size + len(head.split(b"\n")[1]) + 1
+    with open(lib, "rb") as f:
+        f.seek(-2, 2); assert f.read() == b"}\n"
+    assert not (out / "mod_ff.lib.tmp").exists()
+    (lib).unlink()
+    (out / "mod_ff.lib.tmp").write_bytes(b"")
+    with open(out / "mod_ff.lib.tmp", "wb") as f:
+        f.write(big); f.truncate(size)
+    script.write_text("set c ff\n" + _old_block() + "\nputs OK\n")
+    r = subprocess.run([TCLSH, str(script)], capture_output=True, text=True, env=dict(os.environ, OT_OUT=str(out), OT_MOD="mod"))
+    assert r.returncode != 0 and "max size for a Tcl value" in r.stderr + r.stdout

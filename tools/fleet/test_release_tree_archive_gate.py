@@ -74,7 +74,7 @@ def test_index_tsv_newest_row_per_element_wins(tmp_path):
                + 's81\tt_zero\tt\tr\t/a/db\t/h/db\t1\tx\t\t/a/m\tARCHIVED-BOTH\texplorer\n' + 's81\tt_zero\tt\tr\t\t\t\t\t\t\tNO-DB\texplorer\n'
     c = G.apply(cache(), G.Gate(listing=listing(tmp_path, [], tsv=tsv), store=tmp_path / 'nostore')); e = c['plans']['s81/p.json']
     assert 't_fleet' in e['signed_types'], 'older NO-DB row then ARCHIVED-BOTH: the later row decides'
-    assert 't_zero' in e['pending_archive_types'], 'the later row decides also when it is the worse one'
+    assert 't_zero' in e['signed_types'], 'COUNT-LOSS 12-23: a later INCOMPLETE row never displaces an earlier complete one (the last COMPLETE row decides)'
 
 
 def test_metadata_only_drops_routed_db_files(monkeypatch):

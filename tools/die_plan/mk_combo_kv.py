@@ -106,8 +106,27 @@ def main(argv=None):
             raise SystemExit("OT_START_CLK_ANCHORS: place_inst count differs from the instance count")
         Path(O, "start_clk_anchor.lef").write_text(Path(anc, "start_clk_anchor.lef").read_text())
         print("OT_START_CLK_ANCHORS NOT-REAL route-only sinks:", len(names))
+    sgl = os.environ.get("OT_START_GL")            # start_gl.py OUT: REAL START cells (instead of the NOT-REAL anchors); the two are exclusive
+    sgl_tcl, sgl_mods = [], ""
+    if sgl:
+        if anc:
+            raise SystemExit("OT_START_GL and OT_START_CLK_ANCHORS are exclusive: real cells replace the anchors")
+        gv = Path(sgl, "start_gl.v").read_text()
+        cut = gv.index("// ---- modules\n")
+        gbody, sgl_mods = gv[:cut], gv[cut:]
+        taken = set(re.findall(r"\b\w+\b", rbody))
+        if clash := sorted(n for n in set(re.findall(r"\b(?:u_st_\w+|u_rrly_\w+|u_negq_\w+)\b", gbody)) if n in taken):
+            raise SystemExit(f"OT_START_GL: instance name already in the route netlist: {clash[:3]}")
+        miss = sorted(set(re.findall(r"\bt_st_\w+__clk\b", gbody)) - P)
+        if miss:
+            raise SystemExit(f"OT_START_GL: tap port not in the die clock tree: {miss[:3]}")
+        rbody += gbody
+        sgl_tcl = [l for l in Path(sgl, "start_gl.tcl").read_text().split("\n") if l.startswith("place_inst")]
+        if not sgl_tcl:
+            raise SystemExit("OT_START_GL: no place_inst line")
+        print("OT_START_GL REAL START cells:", len(sgl_tcl))
     rbody=TT.apply(K,rbody,cports,O)     # the instance clk_tN terminals join their die tap nets (shared with dieclock_route_step.combo)
-    v=f"module die_combo ({', '.join(rports+cports)});\n"+'\n'.join(decl)+'\n'+rbody+'\n'.join(out)+'\nendmodule\n'
+    v=f"module die_combo ({', '.join(rports+cports)});\n"+'\n'.join(decl)+'\n'+rbody+'\n'.join(out)+'\nendmodule\n'+sgl_mods
     open(O+'/combo.v','w').write(v)
     Path(O+'/provisional_ports.txt').write_text(''.join(n+'\n' for n in unrouted))
     if unrouted: print('OT_PROVISIONAL_PORTS_NOT_ROUTED',len(unrouted),'(no pin geometry in the kit; see provisional_ports.txt)')
@@ -123,6 +142,7 @@ def main(argv=None):
 {chr(10).join(pins)}
 {chr(10).join(insts)}
 {chr(10).join(anc_tcl)}
+{chr(10).join(sgl_tcl)}
 puts "OT_T clockplaced [expr {{[clock seconds]-$t0}}]"
 foreach f [glob $::env(LIBDIR)/*RVT_$::env(CORNER)_nldm*.lib*] {{ read_liberty $f }}
 create_clock -name dck -period {PERIOD_PS} [get_ports root]

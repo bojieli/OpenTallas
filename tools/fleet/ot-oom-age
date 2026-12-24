@@ -384,13 +384,34 @@ def parse_sigterms(text):
     return out
 
 
-def escalate(terms, now, hz, dry=False, kill=os.kill, log=ESC_LOG):
+ESC_TERM_PCT = float(os.environ.get("OT_OOM_ESC_TERM_PCT", "3"))        # earlyoom -m <pct> of this host (the SIGTERM line)
+ESC_MARGIN_PCT = float(os.environ.get("OT_OOM_ESC_MARGIN_PCT", "2"))    # SIGKILL only while MemAvailable is still at or below line + margin
+
+
+def mem_recovered(meminfo=None, term_pct=None, margin_pct=None, read=None):
+    """FLEET-FIX 12-23 (epyc14 18:30:53Z: three openroad SIGKILLed 104 s after earlyoom's SIGTERM at 2.98 %, MemAvailable had been back at ~8.7 % for a minute):
+    -> (True, pct) when MemAvailable now stands ABOVE the SIGTERM line plus the margin: the pressure that caused the SIGTERM is over and the survivor is not killed.
+    An unreadable /proc/meminfo is NOT recovery (the old behaviour: kill)."""
+    term = ESC_TERM_PCT if term_pct is None else term_pct
+    margin = ESC_MARGIN_PCT if margin_pct is None else margin_pct
+    try:
+        mi = meminfo if meminfo is not None else {k: int(v.split()[0]) for k, v in (l.split(":", 1) for l in (read or (lambda: open("/proc/meminfo").read()))().splitlines() if ":" in l)}
+        pct = mi["MemAvailable"] * 100.0 / mi["MemTotal"]
+    except (OSError, ValueError, KeyError, ZeroDivisionError, IndexError):
+        return False, None
+    return pct > term + margin, pct
+
+
+def escalate(terms, now, hz, dry=False, kill=os.kill, log=ESC_LOG, meminfo=None):
     """KILLSTICK_1114 (COORD): a process earlyoom SIGTERMed > ESC_AFTER_S ago that is still alive gets one SIGKILL.  Guards: same comm, the live
     cmdline matches the one earlyoom logged (prefix), and the process started before that SIGTERM (no PID reuse)."""
     n = 0
     up = None
     for pid, (t, comm, cmd) in sorted(terms.items()):
         if now - t <= ESC_AFTER_S:
+            continue
+        ok, pct = mem_recovered(meminfo)             # re-read now: the SIGTERM was ESC_AFTER_S+ ago, memory may be back
+        if ok:
             continue
         try:
             if open(f"/proc/{pid}/comm").read().strip() != comm:

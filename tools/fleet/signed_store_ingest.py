@@ -22,7 +22,7 @@ sys.path.insert(0, TOOLS)
 import release_tree_plan as rtp    # noqa: E402
 import signed_store as ss          # noqa: E402
 
-COORD = pathlib.Path(TOOLS).parent
+COORD = pathlib.Path(os.environ.get('OT_COORD_DIR') or pathlib.Path(TOOLS).parent)   # a copy under ~/coord/tools/<dir>/ sets OT_COORD_DIR=~/coord (the commit helper and the lanes live there)
 
 
 def relto(path):
@@ -31,6 +31,8 @@ def relto(path):
     return os.path.relpath(os.path.realpath(str(path)), os.path.realpath(str(COORD)))
 WINDOW_H = float(os.environ.get('OT_INGEST_WINDOW_H', 96))
 CHUNK_BYTES = float(os.environ.get('OT_INGEST_CHUNK_GB', 3)) * 1e9     # FLOW-CANARY-1121: new bytes per archive pass
+HOUR_BYTES = float(os.environ.get('OT_INGEST_HOUR_GB', 0)) * 1e9        # COORD 12-23: cap on the NEW bytes streamed in ONE run (CHUNK_GB is per pass, passes repeat); 0 = no cap (old behaviour)
+SENT_TOTAL = 0                                                          # bytes streamed to the archive by this run
 DEADLINE_S = float(os.environ.get('OT_INGEST_DEADLINE_S', 2600))        # stop starting passes before the 3000 s unit cap
 RATE = float(os.environ.get('OT_INGEST_MBPS', 40)) * 1e6
 HOST_TOOL = '~/.local/share/ot-autoclean-auto/ot-autoclean.py'
@@ -45,7 +47,7 @@ def host_cmd(h, remote):
 AGI_KEY = os.path.expanduser('~/.ssh/agidock_ot')
 AGI = SSH + ['-i', AGI_KEY, 'ubuntu@155.103.253.53']
 LIVE = ('intel2', 'epyc7', 'epyc8', 'epyc9', 'epyc10', 'epyc13', 'epyc14', 'intel3')   # FLOW-CANARY-R2 11-21 (COORD): live gen hosts only
-ORDER = tuple(h for h in ('intel2',) if h in rtp.HOSTS and h in LIVE) + tuple(h for h in rtp.HOSTS if h in LIVE and h not in ('intel1', 'intel2', 'epyc2'))   # hosts that go away first come first; any host the counter scans (epyc7 11-09) is ingested too
+ORDER = tuple(h for h in ('intel2',) if h in rtp.HOSTS and h in LIVE) + tuple(h for h in rtp.HOSTS if h in LIVE and h not in ('intel2',))   # hosts that go away first come first; any host the counter scans (epyc7 11-09) is ingested too
 
 PROBE = r'''
 import importlib.util, json, os, sys
@@ -68,6 +70,15 @@ def say(*a):
 
 def identity(r):
     return r.get('name'), r.get('top'), str(r.get('generated'))
+
+
+def stored_identities(store=None):
+    """Identity keys of the scan records without retaining aliases, file lists, or pins."""
+    out = set()
+    for e in ss.iter_entries(store):
+        if not str(e.get('origin', '')).startswith('origin/main:'):
+            out.add(identity(e.get('scan') or {}))
+    return out
 
 
 def select(recs, have, now, window_h=WINDOW_H):
@@ -128,6 +139,7 @@ def strap_sweep(fails, cache=None, runner=None):
     for r in recs:
         k = rtp.strap_kit(r)
         if k and r.get('scan_host') in (globals().get('LIVE') or ORDER): need[r['scan_host']].add(k)
+    del recs
     rows, skipped = [], set()
     for h, ds in sorted(need.items()):
         try:
@@ -151,25 +163,38 @@ def strap_sweep(fails, cache=None, runner=None):
     return rows
 
 
+def marker_dirs(plans, entries):
+    """Own sign-off and DB directories for the exact counted references."""
+    refs = set()
+    for v in plans.values():
+        for kind in ('signed_designs', 'signed_types', 'signed_cores'):
+            for group in (v.get(kind) or {}).values():
+                for ref in group:
+                    m = re.match(r'(\S+?):(\S+signoff\.json)', ref if isinstance(ref, str) else '')
+                    if m:
+                        refs.add('%s:%s' % m.groups())
+    by_alias = {}
+    for e in entries:
+        eid, origin = e['id'], e.get('origin')
+        for alias in [origin] + (e.get('aliases') or []):
+            if alias in refs and (alias not in by_alias or eid >= by_alias[alias][0]):
+                by_alias[alias] = eid, origin, (e.get('scan') or {}).get('routed_db')
+    need = collections.defaultdict(set)
+    for _, origin, db in by_alias.values():
+        if str(origin or '').startswith('origin/'):
+            continue
+        h, p = origin.split(':', 1)
+        need[h].update(ancestors(p))
+        if db:
+            need[h].update(ancestors(db))
+    return need
+
+
 def marker_sweep(fails, cache=None):
     """-> new HOLD rows written.  Own dirs only: a marker on another copy of the view says nothing about this record."""
-    cache = json.load(open(cache or rtp.CACHE))
-    by_alias = {}
-    for e in ss.read_manifest():
-        for a in [e.get('origin')] + (e.get('aliases') or []):
-            if a: by_alias[a] = e
-    need = collections.defaultdict(set)
-    for v in cache['plans'].values():
-        for kind in ('signed_designs', 'signed_types', 'signed_cores'):
-            for refs in (v.get(kind) or {}).values():
-                for ref in refs:
-                    m = re.match(r'(\S+?):(\S+signoff\.json)', ref if isinstance(ref, str) else '')
-                    e = by_alias.get('%s:%s' % m.groups()) if m else None
-                    if not e or str(e.get('origin', '')).startswith('origin/'): continue
-                    h, p = e['origin'].split(':', 1)
-                    need[h].update(ancestors(p))
-                    db = (e.get('scan') or {}).get('routed_db')
-                    if db: need[h].update(ancestors(db))
+    with open(cache or rtp.CACHE) as fh:
+        plans = json.load(fh)['plans']
+    need = marker_dirs(plans, ss.iter_entries())
     known = {'%s:%s' % (r['host'], r['dir'].rstrip('/')) for r in rtp.dnc_rows()}
     add = []
     for h, ds in sorted(need.items()):
@@ -289,12 +314,13 @@ def stream(host, base, todo, overwrite=False):
     p2 = subprocess.Popen(AGI + ['set -o pipefail; mkdir -p %s && zstd -q -d -c | tar -C %s %s -xf -' % (q, q, '--unlink-first' if overwrite else '--skip-old-files')],
                           stdin=subprocess.PIPE)
     t0, sent = time.time(), 0
+    global SENT_TOTAL
     while True:
         if time.time() > T_START + HARD_S:
             p1.kill(); p2.kill(); p1.wait(); p2.wait(); return False
         b = p1.stdout.read(1 << 20)
         if not b: break
-        p2.stdin.write(b); sent += len(b)
+        p2.stdin.write(b); sent += len(b); SENT_TOTAL += len(b)
         wait = sent / RATE - (time.time() - t0)
         if wait > 0: time.sleep(wait)
     p2.stdin.close()
@@ -324,10 +350,19 @@ def host_tool(h):
 DB_FILE = re.compile(r'\.(odb|def|gds|gds2|oas)(\.(zst|gz))?$')
 
 
+def hour_cap_reached():
+    """OT_INGEST_HOUR_GB: True once this run has streamed that many new bytes (0 = no cap)"""
+    return bool(HOUR_BYTES) and SENT_TOTAL >= HOUR_BYTES
+
+
 def metadata_only(files):
-    """[(path, size, ...)] without the routed-DB files, unless OT_INGEST_FULL_DB is set"""
+    """[(path, size, ...)] without the routed-DB files, unless OT_INGEST_FULL_DB is set.
+    OT_INGEST_SKIP_RE (COORD 12-23, archive nearly full; unset = nothing more is skipped): a regex on the path; matching files are not archived
+    either, like the routed DB files (e.g. '\\.(lib|spef)(\\.zst)?$' for the re-creatable sign-off kit libs); records still count"""
     if os.environ.get('OT_INGEST_FULL_DB'): return list(files)
-    return [f for f in files if not DB_FILE.search(f[0])]
+    skip = os.environ.get('OT_INGEST_SKIP_RE')
+    skip = re.compile(skip) if skip else None
+    return [f for f in files if not DB_FILE.search(f[0]) and not (skip and skip.search(f[0]))]
 
 
 def hash_on_archive(h, hash_cmd, lst, timeout):
@@ -422,7 +457,7 @@ def archive_host(h, cands, fails, max_bytes=None):
         diff_ = [p for p in have_ if H0.get(p) is not None and H0.get(p) != a0.get(p)]
         if diff_:
             ref = set()
-            for e in ss.read_manifest():
+            for e in ss.iter_entries():
                 if e.get('archive') == ss.ARCHIVE_ROOT + '/' + h:
                     ref.update((f[0], f[2]) for f in e.get('files', []) if len(f) > 2)
             free = [p for p in diff_ if (p.lstrip('/'), a0[p][1]) not in ref and (p, a0[p][1]) not in ref]
@@ -501,6 +536,32 @@ def from_archive(local_dir, host, archive_base, fails, runner=None, ingest=None,
     return new
 
 
+def late_aliases(e):
+    origin = str(e.get('origin'))
+    yield origin
+    yield from (str(alias) for alias in e.get('aliases') or [] if str(alias) != origin)
+
+
+def late_record_key(r):
+    if r.get('prov_file') and r.get('flow_tag') and r.get('src_commit'):
+        return '%s:%s' % (r.get('scan_host'), r.get('path')), identity(r)
+    return None
+
+
+def late_manifest(recs, store=None):
+    """Keep the exact unit file list only when an unversioned entry has a matching scan row."""
+    keys = {key for r in recs if (key := late_record_key(r)) is not None}
+    fields = ('id', 'name', 'top', 'generated', 'origin', 'aliases', 'files')
+    entries = []
+    for e in ss.iter_entries(store):
+        if e.get('flow_tag') and e.get('src_commit'):
+            continue
+        k = identity(e)
+        if any((alias, k) in keys for alias in late_aliases(e)):
+            entries.append(dict({key: e.get(key) for key in fields}, pins=True if e.get('pins') is not None else None))
+    return sorted(entries, key=lambda e: e['id'])
+
+
 def select_late(recs, manifest):
     """-> [(entry, fresh record)]: a stored record that is not versioned whose origin copy now has a versioned provenance (a re-sign that wrote
     PROVENANCE.json after an ingest had already taken its signoff.json).  Origin copy, or (11-09 16:5x, HBM smk so_ho) an alias copy of the same
@@ -510,12 +571,11 @@ def select_late(recs, manifest):
     for e in manifest:
         if e.get('flow_tag') and e.get('src_commit'): continue        # versioned already (11-09: not 'has any provenance')
         k = (e.get('name'), e.get('top'), str(e.get('generated')))
-        for o in [str(e.get('origin'))] + [str(x) for x in e.get('aliases') or [] if str(x) != str(e.get('origin'))]:
+        for o in late_aliases(e):
             by.setdefault((o, k), e)
     out = []
     for r in recs:
-        if not (r.get('prov_file') and r.get('flow_tag') and r.get('src_commit')): continue
-        e = by.get(('%s:%s' % (r.get('scan_host'), r.get('path')), identity(r)))
+        e = by.get(late_record_key(r))
         if e: out.append((e, r))
     return out
 
@@ -551,20 +611,33 @@ def pins_backfill(manifest, pinf=None, setter=None, limit=int(os.environ.get("OT
         r = dict((e.get('scan') or {}), path=path, scan_host=h, direct=True)
         if not r.get('pins_path'): continue
         pins = pinf(h, r)
-        if pins and setter(e['id'], pins):
+        # SIGNED-INGEST 12-16: host_pins() returns None both when the host holds no pin table and when the fetch simply came back
+        # empty (.get(...) -> None raises nothing, so the except clause never logs).  A run that attempted N candidates and set
+        # none therefore logged nothing at all and read exactly like 'there was nothing to do'.  Say which it was, and how many
+        # of the limit were really attempted.
+        if not pins:
+            say('pins backfill: no table', e['id'][:12], h, r.get('pins_path') or path); continue
+        if setter(e['id'], pins):
             out.append(e['id']); say('PINS BACKFILL', e['id'][:12], h, path)
+    say('pins backfill: attempted', n, 'of limit', limit, 'candidates; set', len(out))
     return out
 
 
 PINS_TRIED = pathlib.Path.home() / '.local/state/fleet-viz/signed_store_pins_tried.json'
 
 
+def pin_backfill_manifest(store=None):
+    """Entries eligible by pins/origin, in the original ID order for budgeting and retries."""
+    return sorted(({key: e.get(key) for key in ('id', 'origin', 'scan')} for e in ss.iter_entries(store)
+                   if e.get('pins') is None and str(e.get('origin') or '').partition(':')[0] in LIVE),
+                  key=lambda e: e['id'])
+
+
 def backfill_cli(dry=False):
     try: tried = json.loads(PINS_TRIED.read_text())
     except (OSError, ValueError): tried = {}
-    manifest = ss.read_manifest()
-    todo = [e for e in manifest if e.get('pins') is None and str(e.get('origin') or '').partition(':')[0] in LIVE]
-    say('pins backfill: entries without pins on live hosts', len(todo))
+    manifest = pin_backfill_manifest()
+    say('pins backfill: entries without pins on live hosts', len(manifest))
     if dry: return 0
     done = pins_backfill(manifest, tried=tried)
     try: PINS_TRIED.write_text(json.dumps(tried))
@@ -658,11 +731,23 @@ def main():
     import concurrent.futures as cf
     with cf.ThreadPoolExecutor(len(ORDER)) as ex:
         futs = {ex.submit(rtp.scan_host, h): h for h in ORDER}
+        t_scan = time.time()
         for f in cf.as_completed(futs):
-            try: recs += f.result()
+            h = futs.pop(f)
+            # SIGNED-INGEST 12-16: print the per-host scan wall time beside its budget.  The epyc10 scan crept 753 s -> 926 s over
+            # 12 h and then crossed SCAN_SSH_S (1080 s) with no warning at all: a budget with no measured cost printed beside it
+            # cannot tell 'fast' from 'about to fail'.
+            try:
+                r = f.result()
+                recs += r
+                say('scan ok', h, 'records', len(r), '%.0f s of budget %d s' % (time.time() - t_scan, rtp.SCAN_SSH_S),
+                    'PARTIAL' if h in getattr(rtp, 'PARTIAL', ()) else '')
             except Exception as e:
-                unreachable.append(futs[f]); say('SCAN FAILED', futs[f], str(e)[:200])
-    have = {identity(r) for r in ss.load_records()[0]}
+                unreachable.append(h)
+                say('SCAN FAILED', h, '%.0f s of budget %d s' % (time.time() - t_scan, rtp.SCAN_SSH_S),
+                    type(e).__name__, str(e)[:200])
+        del f
+    have = stored_identities()
     sel = select(recs, have, time.time())
     say('scanned', len(recs), 'records, store has', len(have), 'identities, new inside %.0f h:' % WINDOW_H, len(sel))
     byh = collections.defaultdict(list)
@@ -671,6 +756,8 @@ def main():
     if not dry:
         for h in ORDER * 8:                              # one pass per chunk; a host with more than CHUNK_BYTES comes round again
             if not byh.get(h) or time.time() - t0 > DEADLINE_S: continue
+            if hour_cap_reached():
+                say('hour cap', HOUR_BYTES / 1e9, 'GB reached (sent %.2f GB): no further archive pass this run' % (SENT_TOTAL / 1e9)); break
             try:
                 sha, P = archive_host(h, byh[h], fails, CHUNK_BYTES)
             except Exception as e:                      # one host's archive step never aborts the other hosts' records
@@ -697,7 +784,9 @@ def main():
                 if c.returncode: fails.append(['coord', h, 'store commit rc %d' % c.returncode])
                 else: committed = len(new)
             say(h, 'ingested so far', len(new), 'fails', len(fails))
-    late = select_late(recs, ss.read_manifest())
+    scanned = len(recs)
+    late = select_late(recs, late_manifest(recs))
+    del recs
     say('late provenance candidates', len(late), [e['id'][:12] for e, r in late])
     lated = []
     if not dry:
@@ -713,7 +802,7 @@ def main():
     if not dry:
         try: strap_sweep(fails)
         except Exception as x: fails.append(['*', '*', 'strap sweep: %s: %s' % (type(x).__name__, str(x)[:160])])
-    res = dict(holds=holds, late=lated, late_candidates=[e['id'] for e, r in late], time=time.ctime(), secs=int(time.time() - t0), scanned=len(recs), selected=len(sel), new=new, fails=fails,
+    res = dict(holds=holds, late=lated, late_candidates=[e['id'] for e, r in late], time=time.ctime(), secs=int(time.time() - t0), scanned=scanned, selected=len(sel), new=new, fails=fails,
                unreachable=unreachable, commit_rc=commit, dry=dry)
     LAST.write_text(json.dumps(res, indent=1))
     say('DONE new', len(new), 'fails', len(fails), 'unreachable', unreachable, 'commit rc', commit, '%d s' % res['secs'])

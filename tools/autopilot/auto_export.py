@@ -572,7 +572,25 @@ def signed_drc_gate(u, osha, die, final_v_sha=None):
     """EXPORT-GATE 12-11 (OWNER rule, review R46-04/06): a NEW HEAD or QC unit is exported as SIGNED only with a drc_truth record bound to the exported
     database sha, real = 0, and no recorded netlist identity that differs from the exported database (export_gate.gate).  -> None or the mark
     ('DRC-FAIL real N', 'DRC-NOT-RUN', 'NETLIST-MISMATCH ...').  Not subject: other dies, counted releases, tier ROUTED.  No opt-out."""
-    return EG.gate(u, osha, die, final_v_sha)
+    return EG.gate(u, osha, die, final_v_sha, waived=edge_dismissed())
+
+
+_EDGE_CACHE = []
+
+
+def edge_dismissed():
+    """COORD 12-23: {sha: markers} the owner's window-edge dismissal rows cover (tally_marks.edge_dismissed, the one check); {} when it cannot be read (fail closed)"""
+    if not _EDGE_CACHE:
+        try:
+            try:
+                import tally_marks            # the hub drain runs from the rt tree (all files); the archive host's rtx-pull never gates and does not ship it
+            except ImportError:
+                raise OSError('tally_marks is not in this install')
+            _EDGE_CACHE.append(tally_marks.edge_dismissed(os.path.join(HOME, 'coord/lanes')))
+        except Exception as e:           # no table, no waiver: the gate stays as strict as before
+            say('edge waiver table not read: %s' % e)
+            _EDGE_CACHE.append({})
+    return _EDGE_CACHE[0]
 
 
 RECEIPT_HANDOVER = os.environ.get('OT_RECEIPT_HANDOVER', os.path.join(os.path.expanduser('~'), 'coord/lanes/RECEIPT-HANDOVER.tsv'))
@@ -1182,6 +1200,16 @@ def checked_grt_layer(inp, odb, why=None):
     return dict(finding=g.get("finding"), effective=g.get("effective"), grt_0021=g.get("grt_0021"),
                 kit=kit, log_sha256=g["log_sha256"], odb_sha256=db_sha)
 NR_RX = re.compile(rb"OT_NOTREAL_[A-Za-z0-9_]*")
+# NOTREAL-TARBALL 12-24: inline copy of export_gate.NOTREAL_SOURCE_SUFFIXES / notreal_member_is_source / notreal_reduce (this script runs standalone on the hosts);
+# test_auto_export_notreal_1222.py pins this copy to export_gate.  NOTREAL-SOURCE-SCAN 12-24: a tarball member that is tool source is scanned too, but
+# there the bare prefix OT_NOTREAL_ alone is ignored (the kit's own signoff.py holds the regex text OT_NOTREAL_[A-Za-z0-9_]*); a real name refuses.
+NR_SRC = (".py", ".pyc", ".sh", ".bash", ".tcl", ".md", ".rst", ".txt", ".html", ".htm", ".mk")
+def nr_is_source(name):
+    base = str(name).rsplit("/", 1)[-1]
+    return base.endswith(NR_SRC) or base in ("Makefile", "makefile")
+def nr_reduce(found):
+    found = set(found)
+    return sorted(n for n in found if not any(m != n and m.startswith(n) for m in found))
 def comp_magic(h):
     # gzip / zstd / xz / zip, and bzip2 only with its full block header (a plain file starting with BZh is not bzip2)
     return (h[:3] == b"\x1f\x8b\x08" or h[:4] == b"\x28\xb5\x2f\xfd" or h[:6] == b"\xfd7zXZ\x00" or h[:4] == b"PK\x03\x04"
@@ -1190,7 +1218,7 @@ def sha(p, cache):
     # one read pass: the sha256 AND the OT_NOTREAL_* master names in the file's own bytes (export_gate.notreal_scan_file, same rule; third value).
     # COORD 12-23: a .tar.gz / .tgz (stage2_kit.tar.gz travels with every kit export) is read as a STREAM: member names and the bytes of every member are scanned;
     # an unreadable tarball is the pseudo-name UNSCANNED:tar-unreadable; any other compressed file is UNSCANNED:compressed (the drain refuses it only as the database)
-    st = os.stat(p); k = "%%s|%%d|%%d" %% (p, st.st_size, int(st.st_mtime)); kn = k + "|NR2"
+    st = os.stat(p); k = "%%s|%%d|%%d" %% (p, st.st_size, int(st.st_mtime)); kn = k + "|NR4"
     if k not in cache or kn not in cache:
         h = hashlib.sha256(); found = set(); tail = b""; first = b""
         with open(p, "rb") as f:
@@ -1204,16 +1232,16 @@ def sha(p, cache):
                     for m in tf:
                         found.update(x.group(0).decode() for x in NR_RX.finditer(m.name.encode()))
                         ef = tf.extractfile(m) if m.isfile() else None
-                        t2 = b""
+                        t2 = b""; src = nr_is_source(m.name)
                         while ef is not None:
                             b = ef.read(1 << 22)
                             if not b: break
-                            w = t2 + b; found.update(x.group(0).decode() for x in NR_RX.finditer(w)); t2 = w[-160:]
+                            w = t2 + b; found.update(x.group(0).decode() for x in NR_RX.finditer(w) if not (src and x.group(0) == b"OT_NOTREAL_")); t2 = w[-160:]
             except Exception:
                 found.add("UNSCANNED:tar-unreadable")
         elif comp_magic(first):
             found.add("UNSCANNED:compressed")
-        cache[k] = h.hexdigest(); cache[kn] = sorted(n for n in found if not any(m != n and m.startswith(n) for m in found))
+        cache[k] = h.hexdigest(); cache[kn] = nr_reduce(found)
     return cache[k], st.st_size, cache[kn]
 if mode == "spool" and CODEX_LIFT_HUB:
     write_host_lift(CODEX_LIFT)      # EXPORT-NOW 12-15: the hook on this host sees the hub's Codex lift (refreshed with every spool read)
@@ -1914,6 +1942,12 @@ INDEX_APPEND = (
     'p=root+"/INDEX.tsv";data=open(p,"rb").read();lines=data.split(b"\\n");n=len(lines[0].split(b"\\t"))\n'
     'if any(len(c)==n and c[7:8]==[sha.encode()] and (rec is None or c[3:4]==[rec]) and (die is None or c[0:1]==[die]) for c in (x.split(b"\\t") for x in lines)):\n'
     '    print("HAVE");sys.exit()\n'
+    'cols=row.split(b"\\t");miss=[c.decode() for c in (cols[4:5]+cols[9:10]) if c.startswith(root.encode()+b"/") and not (os.path.isfile(c) and os.path.getsize(c)>0)]\n'
+    'if miss:\n'
+    '    sys.stderr.write("INCOMPLETE folder, row not appended: "+" ".join(miss));sys.exit(3)\n'
+    'ctl=len(cols)>11 and (b"TIER-ROUTED[" in cols[11] or b"DRC-NOT-RUN" in cols[11])\n'
+    'if ctl and any(len(c)==n and c[0:2]==cols[0:2] and c[3:4]!=cols[3:4] and c[10:11] and c[10].startswith((b"ARCHIVED-BOTH",b"ARCHIVED-STREAM",b"RTX-FULL-AGI-META")) for c in (x.split(b"\\t") for x in lines)):\n'
+    '    cols[1]=cols[1]+b".ctl_"+cols[3][:10];row=b"\\t".join(cols)\n'
     'out=(b"" if not data or data.endswith(b"\\n") else b"\\n")+row\n'
     'fd=os.open(p,os.O_WRONLY|os.O_APPEND)\n'
     'try:\n'
@@ -3329,6 +3363,15 @@ def last_verified_text(path, now):
     return text
 
 
+def header_epoch(head, default):
+    """the epoch stamp of a guard list's header line (the 3rd space-separated field, what push_guard_file's remote check reads); `default` when the line has none"""
+    f = head.split(' ')
+    try:
+        return int(f[2])
+    except (IndexError, ValueError):
+        return default
+
+
 def write_guard_archived(rows, hosts, push=True, lookup=None, now=None, recheck=None):
     """hub, every drain: archived_dbs.txt (build_guard_archived) -> ~/.local/state/ot-delete-guard and every build host.  -> its header line, or None
     when another run holds archive_verify.lock (e.g. a manual `verify-archive --budget-s N` warm-up): the list stays as it was."""
@@ -3371,7 +3414,9 @@ def write_guard_archived(rows, hosts, push=True, lookup=None, now=None, recheck=
     elif not text.startswith(ARCHIVED_HEADER + ' '):
         alert('guard archived list NOT verified (every counted database stays undeletable): %s' % head[:300], key='archived-unverified')
     if push:
-        push_guard_file(out, 'archived_dbs.txt', hosts, now)
+        # TOOLFIX 12-23 (ARCHIVE-SPACE): the epoch the host checks is the one IN the list's own header (build_guard_archived stamps it from the clock at the END of the agidock
+        # lookup, minutes after `now`, and a kept last-verified list carries its old stamp): `now` made the install check fail on every host, the .new was never installed
+        push_guard_file(out, 'archived_dbs.txt', hosts, header_epoch(head, now))
     return head
 
 

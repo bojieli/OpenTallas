@@ -77,17 +77,18 @@ def test_donor_sdc_lint_wins_and_plain_kit_cmd_has_no_record(tmp_path):
     assert "--record" not in HR.signoff_cmd(Path("/rt"), plain / "b", plain, "n", tmp_path / "so", "img")
 
 
-def test_positive_out_min_record_kit_is_built_by_the_advised_donor_lint_not_by_plan(tmp_path):
-    """KITLESS-OUTMIN-TEXT-1219: the error's advice is the real way through: a donor sdc_lint.json builds the kit; without it the
-    refusal names --donor and says --plan only regenerates core_taps_ff.sdc"""
+def test_positive_out_min_record_kit_is_built_with_the_applied_value_and_a_donor_lint_still_wins(tmp_path):
+    """OUTMIN 12-23 (COORD): a positive applied out_min no longer refuses: the kit's sdc_lint.json carries hold_out_min_applied_ps; a donor sdc_lint.json
+    (the original kit's own context) is still taken as before"""
     odb, sha, exp, don, mac = world(tmp_path)
     sj = exp / "qwen_compute" / ("%s__ax_%s" % (UNIT, sha[:10])) / "signoff.json"
     rec = json.loads(sj.read_text())
     for c in ("tt", "ff"):
         rec["corners"][c]["overlay"] = "applied vclk in_min -85 out_min 196.6"
     sj.write_text(json.dumps(rec))
-    with pytest.raises(KL.KitlessError, match=r"--donor.*only regenerates core_taps_ff\.sdc"):
-        KL.build_kit(UNIT, odb, sha, tmp_path / "k0", [exp / "qwen_compute"], [don.parent], [mac])
+    r0 = KL.build_kit(UNIT, odb, sha, tmp_path / "k0", [exp / "qwen_compute"], [don.parent], [mac])
+    l0 = json.loads((Path(r0["kit"]) / "sdc_lint.json").read_text())
+    assert l0["hold_out_min_applied_ps"] == 196.6 and l0["seam_hold_ps"] == 85.0
     (don / "sdc_lint.json").write_text('{"period_ps": 833.0, "hold_in_min_ps": -85.0, "hold_out_min_ps": -25.0, "tap_window_ps": 221.6, "marker": 2}')
     r = KL.build_kit(UNIT, odb, sha, tmp_path / "k1", [exp / "qwen_compute"], [don.parent], [mac])
     assert json.loads((Path(r["kit"]) / "sdc_lint.json").read_text())["marker"] == 2
@@ -376,3 +377,51 @@ def test_cached_kit_rechecks_odb_with_new_receipt(tmp_path):
     base.unlink()
     with pytest.raises(KL.KitlessError, match="unreadable"):
         KL.cached_kit(receipt, sha)
+
+
+# SIGN-HEAD 12-23 (#897 follow-up, PR-REVIEW-2): the insertion_ps_source label written by build_kit
+def _ff_only_world(tmp_path, golden):
+    odb, sha, exp, don, mac = world(tmp_path, sdc=golden)
+    exd = exp / "qwen_compute" / ("%s__ax_%s" % (UNIT, sha[:10]))
+    rec = json.loads((exd / "signoff.json").read_text())
+    rec["policy"]["insertion_bound"] = None
+    rec["policy"].update({"ff_vclk": "bound-ff", "ff_vclk_bound_ps": 202.5})
+    (exd / "signoff.json").write_text(json.dumps(rec))
+    text = "create_clock -name vclk -period 833\nset_clock_latency -source 250.0000 [get_clocks {vclk}]\n"
+    if golden:
+        (don / "constraint.sdc").write_text(text)
+    else:
+        (exd / "6_final.sdc").write_text(text)
+    return odb, sha, exp, don, mac
+
+
+def test_build_kit_labels_golden_sdc(tmp_path):
+    odb, sha, exp, don, mac = _ff_only_world(tmp_path, True)
+    k = Path(KL.build_kit(UNIT, odb, sha, tmp_path / "kit", [exp / "qwen_compute"], [don.parent], [mac])["kit"])
+    lint = json.loads((k / "sdc_lint.json").read_text())
+    assert (lint["insertion_ps"], lint["insertion_ff_ps"], lint["insertion_ps_source"]) == (250.0, 202.5, "golden SDC")
+    assert not (k / "POSTROUTE_SDC.json").exists()
+
+
+def test_build_kit_labels_post_route_sdc(tmp_path):
+    odb, sha, exp, don, mac = _ff_only_world(tmp_path, False)
+    k = Path(KL.build_kit(UNIT, odb, sha, tmp_path / "kit", [exp / "qwen_compute"], [], [mac], postroute_sdc=True)["kit"])
+    lint = json.loads((k / "sdc_lint.json").read_text())
+    assert lint["insertion_ps"] == 250.0 and lint["insertion_ps_source"] == "post-route SDC"
+    assert (k / "POSTROUTE_SDC.json").is_file()
+
+
+def test_build_kit_full_binding_source_is_record(tmp_path):
+    odb, sha, exp, don, mac = world(tmp_path)
+    k = Path(KL.build_kit(UNIT, odb, sha, tmp_path / "kit", [exp / "qwen_compute"], [don.parent], [mac])["kit"])
+    assert json.loads((k / "sdc_lint.json").read_text())["insertion_ps_source"] == "record"
+
+
+def test_build_kit_writes_signoff_flags_for_bound_ff_record(tmp_path):
+    odb, sha, exp, don, mac = world(tmp_path)
+    exd = exp / "qwen_compute" / ("%s__ax_%s" % (UNIT, sha[:10]))
+    rec = json.loads((exd / "signoff.json").read_text())
+    rec["policy"].update({"ff_vclk": "bound-ff", "ff_vclk_bound_ps": 202.5})
+    (exd / "signoff.json").write_text(json.dumps(rec))
+    k = Path(KL.build_kit(UNIT, odb, sha, tmp_path / "kit", [exp / "qwen_compute"], [don.parent], [mac])["kit"])
+    assert json.loads((k / "signoff_flags.json").read_text()) == {"ff_vclk": "bound-ff", "ff_bound_ps": 202.5}

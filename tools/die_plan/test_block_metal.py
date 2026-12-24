@@ -369,3 +369,24 @@ def test_gate_checks_m3_covered_ok_uncovered_red():
     assert B.gate(lef, covered)["ok"]
     bad = B.gate(lef, uncovered)
     assert not bad["ok"] and set(bad["uncovered"]) == {"M3"}
+
+
+def test_m3_residue_writes_only_the_uncovered_part_and_the_gate_then_passes():
+    # DIE-HEAD 12-23 (kit 2h): the abstract's M3 OBS is coarse; real M3 sticks out of it by slivers.  residue=True writes just those, off writes nothing
+    lef = LEF_NO_M3.replace("RECT 0.000 0.000 1.000 1.000 ;", "RECT 0.000 0.000 1.000 1.000 ;\n    LAYER M3 ;\n      RECT 10.000 10.000 10.100 14.000 ;")
+    m = bmap({"M3": [(10000, 10000, 10110, 14000)], "M8": [(6000, 6000, 12000, 6040)]})        # 10 nm sliver sticks out on the right of the OBS rect
+    assert not B.gate(lef, m)["ok"]
+    off, st_off = B.add_obs(lef, m)
+    assert "M3" not in st_off and not B.gate(off, m)["ok"]                                       # default unchanged: no M3 written, gate still red
+    on, st_on = B.add_obs(lef, m, residue=True)
+    assert st_on["M3"] == 1 and B.lef_parts(on)[2]["M3"][-1] == (10101, 10000, 10110, 14000)    # the sliver (the OBS grown 1 nm, as gate() reads it), not the whole rect
+    assert B.gate(on, m)["ok"]
+
+
+def test_m3_residue_writes_nothing_when_the_blanket_covers_and_never_touches_explicit_layers():
+    lef = LEF_NO_M3.replace("RECT 0.000 0.000 1.000 1.000 ;", "RECT 0.000 0.000 1.000 1.000 ;\n    LAYER M3 ;\n      RECT 10.000 10.000 10.100 14.000 ;")
+    m = bmap({"M3": [(10000, 10000, 10040, 14000)]})
+    assert B.add_obs(lef, m, residue=True)[1] == {}
+    m2 = bmap({"M3": [(10000, 10000, 10110, 14000)]})
+    new, st = B.add_obs(lef, m2, layers=("M3",), residue=True)                                    # an explicit layers list keeps its old meaning (whole rects)
+    assert (10000, 10000, 10110, 14000) in B.lef_parts(new)[2]["M3"]            # not cut back by the existing OBS

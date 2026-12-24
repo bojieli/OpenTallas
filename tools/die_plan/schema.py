@@ -1173,6 +1173,15 @@ SCHEMA = {
                                            "items": {"type": "string", "pattern": "^rst_rl_[0-9]+$"}},
                                 "targets": {"type": "array", "minItems": 1, "uniqueItems": True,
                                             "items": {"type": "string", "pattern": "^rst_n_t[0-9]+$"}}}},
+                        # EXTRA-RELAYS (COORD 12-23): stand-in relays the plan DECLARES for a grown type, taken as given by the bind
+                        # (reset_tree.apply_extra_relays): {name rst_rl_<n> (beyond every generated relay), xy, depth, parent (a generated
+                        # relay net of depth - 1, or rst_root_n for depth 1), reason}.  A landing's raw may then name it.
+                        "extra_relays": {"type": "array", "items": {"type": "object", "additionalProperties": False,
+                                         "required": ["name", "xy", "depth", "parent", "reason"],
+                                         "properties": {"name": {"type": "string", "pattern": "^rst_rl_[0-9]+$"}, "xy": _xy,
+                                                        "depth": {"type": "integer", "minimum": 1},
+                                                        "parent": {"type": "string", "pattern": "^(rst_rl_[0-9]+|rst_root_n)$"},
+                                                        "reason": {"type": "string", "minLength": 1}}}},
                         # Local synchronous reset/START consumers; clock entry pins are unchanged.
                         "local_taps_um": {"type": "array", "items": _xy},
                         # FACE-SITE-KEEP-1127: {"<S|E|N|W><j>": [x, y]} pins face site j (reset_tree._kept_site; key checked there)
@@ -1665,6 +1674,9 @@ SCHEMA = {
             # RDRV-TYPES (OPUS-FIX-HEAD-LEP0N-R8 11-22, opt-in; reset_tree.relay_driver): the named types use the electrical
             # relay drivers (ot_dp_rrelay_drive / ot_dp_rgate_drive, FIRM FF+driver pairs); absent = unchanged
             "relay_driver": {"type": "boolean"}, "relay_driver_types": {"type": "array", "items": _name},
+            # SVC-LO-RTL 12-23 (opt-in; reset_tree.relay_copies): {type: {relay name: K}}, K copies of the named relays (keep_hierarchy,
+            # same d / run / depth = same release cycle); absent = every tree and kit byte-identical
+            "relay_copies": {"type": "object", "additionalProperties": {"type": "object", "additionalProperties": {"type": "integer", "minimum": 2, "maximum": 8}}},
             "relay_lockup": {"type": "object", "additionalProperties": False, "required": ["form", "types"],
                              "properties": {"form": {"enum": ["negedge", "latch"]}, "types": {"type": "array", "items": _name},
                                             "note": {"type": "string"}}},
@@ -2734,6 +2746,10 @@ _CKPROPS["reset_tree_anchor"] = {
             "type": "object", "additionalProperties": False, "required": ["depth", "xy"],
             "properties": {"depth": {"type": "integer", "minimum": 0},
                            "xy": {"type": "array", "minItems": 2, "maxItems": 2, "items": {"type": "number"}}}}}}}
+_CKPROPS["depth_raised"] = {      # reanchor_grown --allow-depth: the landing's reset depth was raised; reset_anchor.resolve refuses a row without rtl_declared
+    "type": "array", "items": {"type": "object", "additionalProperties": False, "required": ["path", "old", "new"],
+                               "properties": {"path": {"type": "string"}, "old": {"type": "integer", "minimum": 0}, "new": {"type": "integer", "minimum": 0},
+                                              "old_relay": {"type": "string"}, "new_relay": {"type": "string"}, "rtl_declared": {"type": "string"}}}}
 # Registered count origin selected from input-ring resets by clock_landings.
 _CKPROPS["landing_origin_raw"] = {"type": "string", "pattern": r"^[A-Za-z_][A-Za-z0-9_]*$"}
 _CKPROPS["landing_raw_branches"] = {

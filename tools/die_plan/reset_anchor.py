@@ -133,6 +133,10 @@ def resolve(tn, t, tree, root, ported_fn=ported):
         return None
     rows = anc.get("relays") or {}
     tol = float(anc.get("tol_um", 0))
+    undeclared = [r.get("path") for r in ck.get("depth_raised") or [] if not str(r.get("rtl_declared") or "").strip()]
+    if undeclared:
+        raise AnchorError(f"{tn}: clock.depth_raised has {len(undeclared)} landing(s) with no rtl_declared (the consumer expects the old depth; "
+                          f"declare the matching RTL/start-depth change per row), e.g. {undeclared[0]}")
     rf = refs(t)
     unanchored = sorted({c[k] for c, k in rf} - set(rows))
     if unanchored:

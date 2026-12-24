@@ -168,3 +168,37 @@ def test_landing_pin_of_an_opted_in_copy_is_loud():
     P = SimpleNamespace(types={"t": t}, layers=LAYERS, layer_budget={"partition_signal_max": "M7"})
     with pytest.raises(ValueError):
         LC._placed_pin(P, dict(t), _pin("e", 20.064, 2.656))
+
+
+def _edge_type(opt):
+    # an edge-clock input (kept first) and a ctl pin on the same site: the ctl pin must move, which makes separate_pins
+    # price the kept clock pin on its working copy (the copy is not a P.types value)
+    t = {"outline_um": [777.6, 518.4],
+         "clock": {"landing_contract": {"pins": [_pin("e", 20.064, 2.656), _pin("b", 20.064, 2.656)]},
+                   "edge_clocks": [dict(port="e", tap_um=[20.064, 2.656], period_mult=1)]}}
+    if opt:
+        t["clock"]["tap_reserve_snap"] = True
+    return SimpleNamespace(types={"t": t}, layers=LAYERS, layer_budget={"partition_signal_max": "M7"})
+
+
+def test_separate_pins_of_an_opted_in_type_with_an_edge_clock_pin_works(monkeypatch):
+    rs = ((21.0, 0.0, 24.5, 100.0),)
+    P = _edge_type(True)
+    monkeypatch.setattr(G, "tap_reserve_rects", lambda P_, tn: rs if tn == "t" else ())
+    pins = P.types["t"]["clock"]["landing_contract"]["pins"]
+    pins[1]["xy_um"] = list(LC._placed_pin(P, P.types["t"], pins[0])[1])         # b sits on the clock pin's placed site
+    got = {p["name"]: p["xy_um"] for p in LC.separate_pins(P, "t")["clock"]["landing_contract"]["pins"]}
+    assert got["e"] != got["b"]
+    assert not any(hit(r, got["b"][0], got["b"][1], 0.08, 0.432) for r in rs)      # the moved pin honours the reservation
+    assert "b" in LC.overlapping_pins(P, P.types["t"])
+
+
+def test_separate_pins_of_a_type_without_the_opt_in_is_unchanged():
+    got = LC.separate_pins(_edge_type(False), "t")["clock"]["landing_contract"]["pins"]
+    assert {p["name"] for p in got} == {"e", "b"}
+
+
+def test_a_landing_pin_copy_without_a_name_is_still_loud_for_an_opted_in_type():
+    P = _edge_type(True)
+    with pytest.raises(ValueError):
+        LC._placed_pin(P, dict(P.types["t"]), P.types["t"]["clock"]["landing_contract"]["pins"][0])

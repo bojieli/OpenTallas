@@ -151,3 +151,21 @@ def test_a_retry_after_the_time_limit_resumes_from_the_checkpoint(tmp_path, monk
     T.route_tile(ns(ckpt_iters=4), tmp_path, "t0")
     again = (d / "drt_run.tcl").read_text()
     assert "read_db /work/ckpt.odb" in again and "region.odb" not in again and again.count("detailed_route") == 1 and "-droute_end_iter 12" in again
+
+
+def test_jobs_sets_the_container_cpus_and_cut_jobs_only_the_pool(tmp_path, monkeypatch):
+    (tmp_path / "ck").mkdir()
+    (tmp_path / "ck" / "ckpt.odb").write_bytes(b"x")
+    monkeypatch.setattr(T, "image_content", lambda image: dict(CONTENT, docker_id=ID1))
+    seen = []
+    monkeypatch.setattr(T.subprocess, "run", lambda cmd, *a, **k: seen.append(cmd) or types.SimpleNamespace(returncode=0))
+    base = dict(ckpt=tmp_path / "ck" / "ckpt.odb", reuse_plan=None, gcell=1.35, tile_um=600, offset_um=5.4, drt_iters=12, clock_ndr="footprint", region="",
+                check_only=False, legacy_seams=False, thin_um=3.0, mem=100)
+    for n, extra in (("a", dict(jobs=12, cut_jobs=1, only_tiles="t3_4,t5_6")), ("b", dict(jobs=4))):
+        with pytest.raises(SystemExit):
+            T.host_plan(ns(out=tmp_path / n, **base, **extra))
+    pa, pb = (json.loads((tmp_path / n / "plan.json").read_text()) for n in "ab")
+    assert pa["jobs"] == 12 and pa["cut_jobs"] == 1 and pa["only_tiles"] == ["t3_4", "t5_6"]          # the pool size and the selection reach the plan
+    assert "--cpus=12" in seen[0] and "--cpus=1 " not in seen[0]                                      # the container still gets all 12 CPUs
+    assert pb["jobs"] == 4 and not pb["cut_jobs"] and pb["only_tiles"] is None and "--cpus=4" in seen[1]  # default: the pool follows --jobs
+    assert T.plan_pool_size(pa) == 1 and T.plan_pool_size(pb) == 4

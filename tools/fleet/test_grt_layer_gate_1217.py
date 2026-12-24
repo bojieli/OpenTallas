@@ -280,3 +280,22 @@ def test_the_real_gate_output_is_not_mistaken_for_an_old_copy(tmp_path):
     (d / "5_1_grt.log").write_text("[INFO GRT-0021] Max routing layer: metal8\n")              # advisory output of the real gate
     r = subprocess.run(["tclsh", str(w / "grt_layer_gate.tcl")], capture_output=True, text=True)
     assert r.returncode == 0 and "OT_GRT_LAYER_GATE GRT-LAYER-MISMATCH" in r.stdout and "NOT-RUN" not in r.stdout and not (w / "grt_layer_gate_notrun.log").exists(), r.stdout
+
+
+def test_a_proven_stack13_kit_needs_no_unit_row_for_the_m10_m11_router_layer_1223(tmp_path):
+    """OWNER 12-23 (no longer an exception): accepted when the judged kit's own pdn.tcl windows and stack13_kit.json reach the layer; refused without them; the row path keeps its text"""
+    k = kit(tmp_path, "export MAX_ROUTING_LAYER = M11\n", "", name="plain_unit")
+    grt_log(k, "M9")
+    assert gate(k)[0] == 3                                                          # no row, no windows
+    (Path(k) / "pdn.tcl").write_text("# STACK13 BEGIN v1\nforeach l {M8 M9 M10 M11} { x }\n# STACK13 END\n")
+    (Path(k) / "stack13_kit.json").write_text(json.dumps({"max_routing_layer": "M11"}))
+    rc, text = gate(k)
+    assert rc == 0 and "stack13 kit with proven windows" in text and "M10-M11 exception unit" not in text, text
+    (Path(k) / "stack13_kit.json").write_text(json.dumps({"max_routing_layer": "M9"}))   # the kit's record stops below the layer
+    assert gate(k)[0] == 3
+    (Path(k) / "stack13_kit.json").write_text(json.dumps({"max_routing_layer": "M11"}))
+    (Path(k) / "pdn.tcl").write_text("# STACK13 BEGIN v1\nforeach l {M8 M9} { x }\n# STACK13 END\n")   # windows stop below M11
+    assert gate(k)[0] == 3
+    grt_log(k, "M8")                                                                  # router below M9: the accept needs the router at M10 or above
+    (Path(k) / "pdn.tcl").write_text("# STACK13 BEGIN v1\nforeach l {M8 M9 M10 M11} { x }\n# STACK13 END\n")
+    assert gate(k)[0] == 3

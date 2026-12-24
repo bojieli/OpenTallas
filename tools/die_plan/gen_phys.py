@@ -1274,10 +1274,10 @@ def cons_kit_settings(env=None, layer_budget=None):
         except _S13.StackCeilingRefused as e:
             raise ValueError(f"OT_CONS_MAX_LAYER={layer!r}: {e}")
         exc = r.get("exception") or {}
-        if not (r.get("wanted") and r.get("max_layer") == layer and exc.get("max") == layer):
-            raise ValueError(f"OT_CONS_MAX_LAYER={layer!r}: M10 / M11 only on a stack13 kit lifted to {layer} by the plan's listed "
-                             f"exception (layer_budget.stack_exception max {layer}, OT_GEN_STACK13_MAX={layer}); stack13 resolves "
-                             f"wanted={r.get('wanted')} max {r.get('max_layer')} exception {exc or None} (OWNER 12-18)")
+        # OWNER 12-23 "up to M11 is no longer an exception": no plan listing is needed; the kit must be a stack13 kit lifted to that very layer (the windows come with the patch)
+        if not (r.get("wanted") and r.get("max_layer") == layer):
+            raise ValueError(f"OT_CONS_MAX_LAYER={layer!r}: M10 / M11 only on a stack13 kit lifted to {layer} (OT_GEN_STACK13_MAX={layer}, stack13 patch wanted); "
+                             f"stack13 resolves wanted={r.get('wanted')} max {r.get('max_layer')} exception {exc or None} (OWNER 12-18, 12-23)")
     elif not re.fullmatch(r"M[2-9]", layer):
         raise ValueError(f"OT_CONS_MAX_LAYER={layer!r}: a routing layer M2..M9 (M10 / M11 only with the stack13 exception)")
     adj = float(env.get("OT_CONS_PIN_LAYER_ADJ") or CONS_KIT_PIN_LAYER_ADJ)
@@ -1765,12 +1765,44 @@ def logical_strap_pin_records(t):
     return out
 
 
+STRAP_STEP_UM = 2.16     # candidate lattice of the strap-site search (same step as the tap / landing-scalar lattices)
+
+
+def _strap_blocked(boxes, x, y):
+    return any(x0 < x < x1 and y0 < y < y1 for x0, y0, x1, y1 in boxes)
+
+
+def _strap_free_site(P, tn, x, y, taken, boxes, layer):
+    """IDSTRAP-HALO: nearest lattice point to (x, y) that is inside the type outline, outside every core footprint grown
+    by the halo, and >= one lattice step from every `taken` site; ValueError when the type has none."""
+    w, h = P.types[tn]["outline_um"]
+    ok = lambda px, py: (0 < px < w and 0 < py < h and not _strap_blocked(boxes, px, py)
+                         and all(abs(px - a) >= STRAP_STEP_UM or abs(py - b) >= STRAP_STEP_UM for a, b in taken))
+    rmax = int(math.ceil(max(w, h) / STRAP_STEP_UM)) + 1
+    for r in range(1, rmax + 1):
+        cand = []
+        for i in range(-r, r + 1):
+            for dx, dy in ((i, -r), (i, r), (-r, i), (r, i)):
+                px, py = x + dx * STRAP_STEP_UM, y + dy * STRAP_STEP_UM
+                if ok(px, py):
+                    cand.append((dx * dx + dy * dy, round(px, 4), round(py, 4)))
+        if cand:
+            _, px, py = min(cand)
+            return px, py
+    raise ValueError(f"type {tn}: no legal {layer} strap site near ({x:.3f}, {y:.3f}) outside the core footprints + "
+                     f"{S.TAP_CLEAR_UM} um halo")
+
+
 def strap_pin_sites(P, tn):
     """[(pin, layer, x, y)] interior pin centres of declared ID/count straps (plan straps[].sites_um, one
     [x, y] per bit, on each strap's layer), or [] when the plan declares no sites (opt-in, DIE-HEAD-5 TILEIO 10-28:
     without sites the strap ports had no pin, port_bind counted them as extra).  Tied per instance at the die top."""
     from clock_landings import SCALAR_STRAPS
-    out = []
+    out, raw = [], []
+    from placement_obstacles import placement_boxes
+    # IDSTRAP-HALO: a plan site inside a core footprint + halo (an ID / count strap pin dropped on a hard core) is moved
+    # to the nearest free lattice point; a site already clear keeps its bytes.  No free point is an error.
+    boxes = list(placement_boxes(P.types[tn], halo=S.TAP_CLEAR_UM).values())
     ids = P.types[tn].get("id_straps", []) or []
     for sp in ids + (P.types[tn].get("count_straps", []) or []):
         xy = sp.get("sites_um")
@@ -1788,11 +1820,15 @@ def strap_pin_sites(P, tn):
         if sp not in ids and sp["name"] in SCALAR_STRAPS:
             if sp["width"] != 1:
                 raise ValueError(f"type {tn}: strap {sp['name']} is a scalar RTL port, width must be 1")
-            sx, sy = LC.on_track(P, sp["layer"], float(xy[0][0]), float(xy[0][1]))
-            out.append((sp["name"], sp["layer"], sx, sy))
+            raw.append((sp["name"], sp["layer"], float(xy[0][0]), float(xy[0][1])))
             continue
-        out += [(f"{sp['name']}[{i}]", sp["layer"], *LC.on_track(P, sp["layer"], float(x), float(y)))
-                for i, (x, y) in enumerate(xy)]
+        raw += [(f"{sp['name']}[{i}]", sp["layer"], float(x), float(y)) for i, (x, y) in enumerate(xy)]
+    fixed = [(x, y) for _, _, x, y in raw if not _strap_blocked(boxes, x, y)]
+    for name, ln, x, y in raw:
+        if _strap_blocked(boxes, x, y):
+            x, y = _strap_free_site(P, tn, x, y, fixed, boxes, ln)
+            fixed.append((x, y))
+        out.append((name, ln, *LC.on_track(P, ln, x, y)))
     return out
 
 
@@ -3992,7 +4028,7 @@ SLEW_MARGIN_PCT, CAP_MARGIN_PCT = 50, 20   # repair_design margins, % of the lim
 # CTS is unchanged (BUFx24 root and sink buffers, clusters of <= ~42 sinks; 0 clock pins among the violators).
 RFLOW = {"slew_margin": float(SLEW_MARGIN_PCT), "cap_margin": float(CAP_MARGIN_PCT), "gpl_keep_overflow": 0.25, "place_max_fanout": 32,
          "place_max_transition": 320.0,
-         "max_wire_um": 120.0, "hold_budget_pct": 10.0, "pg_track_truth": 1,
+         "max_wire_um": 120.0, "hold_budget_pct": 10.0, "pg_track_truth": 1, "pg_track_truth_wide": 1,
          "pg_cell_keepout": 0}
 # Kit classes (die plans) that take the defaults, each with its proof kit (old vs new settings on one synthesized
 # netlist, through route and sign-off; epyc7 rules-flow-1/ab).  A die plan not listed keeps its old kit until its own
@@ -4072,6 +4108,8 @@ def rflow_cfg(gpl_plain=False, die=None):
             f"export OT_HOLD_BUDGET_PCT = {RFLOW['hold_budget_pct']:g}",
             "# FLOW-PGCAP-1: GRT capacity = DRT-legal tracks at PG stripes (pg_track_truth.tcl, GRT only)",
             f"export OT_PG_TRACK_TRUTH = {RFLOW['pg_track_truth']:d}",
+            "# M6-WIDE-SPACING 12-24: the blocked tracks keep the layer's WIDE-metal spacing from every PG stripe (read from the technology SPACINGTABLE by the stripe's own width and length), not the min spacing",
+            f"export OT_PG_TRACK_TRUTH_WIDE_SPACING = {RFLOW['pg_track_truth_wide']:d}",
             "# PG-AWARE-1: no standard cell under an M5 x M6 PG crossing from GRT on (pg_cell_keepout.tcl, GRT only)",
             f"export OT_PG_CELL_KEEPOUT = {pg_cell_keepout_value():d}"]
 
@@ -11651,6 +11689,9 @@ puts "OT_CLAND preserved $cland_refirm legally packed cells FIRM through DPL"
         if _spots:
             die_bays.add_spots(kd, _spots)
             check_die_spots(t, Path(kd) / "die_spots.tsv")
+        _stn = os.environ.get("OT_TAP_STATION_OBS", "").strip() or "full"     # TAP-STATION-OBS: unset / full writes nothing (same kit bytes)
+        if die_bays.add_station_obs(kd, _stn):
+            print("DIE_BAYS_STATION_OBS type %s mode %s written to config.mk" % (tn, _stn), flush=True)
     _halo = (P.types[tn].get("clock") or {}).get("die_bays_macro_halo_um")      # DIE-BAYS-HALO 12-09: opt-in per type, absent = 2.0 um
     if _halo:        # STACK-TOOLS 12-10 (PLACE-S81-LEAF: 5 leaf arms had the plan key but no config line): written whenever the plan type has the key,
         die_bays.add_macro_halo(kd, _halo)       # also for a kit without a spot list / OT_GEN_DIE_BAYS (the halo gate then verifies, it does not edit)
@@ -12801,6 +12842,10 @@ KWCHILD
 [ ${#CHILD_RO[@]} = 0 ] || echo "KWCHILD read-only child records: ${CHILD_RO[*]}"
 # LINT-CACHE 12-23: OT_RTL_LINT_CACHE=<host dir> (off when unset) lets rtl_lint.py reuse a PASS of the yosys lint when every input is identical;
 # the dir is mounted read-write at /lintcache, and nothing else of the host is visible.  An unset or missing dir mounts nothing.
+# LINT-JOIN 12-24 (COORD): the cache is ON by default in a per-host dir (OT_RTL_LINT_CACHE= empty turns it off); only a PASS is stored (rtl_lint.py), key = RTL + defines + params + liberties
+OT_RTL_LINT_CACHE=${OT_RTL_LINT_CACHE-/srv/opentallas-scratch2/claude/lint-cache}; [ -z "$OT_RTL_LINT_CACHE" ] || mkdir -p "$OT_RTL_LINT_CACHE" 2>/dev/null || true
+LINTJ=${OT_LINT_JOIN:-}; case "$LINTJ" in ""|grt) ;; *) echo "FAIL_PREFLOOR OT_LINT_JOIN=$LINTJ (only grt or unset)" | tee -a "$K/FAIL_PREFLOOR"; exit 3 ;; esac
+if [ -n "$LINTJ" ]; then printf '{"schema": "opentallas.lint_join.v1", "OT_LINT_JOIN": "%s"}\n' "$LINTJ" > "$K/lint_join.json"; echo "LINT-JOIN $LINTJ: rtl_lint runs beside synth / floorplan / place and is joined before global route"; else rm -f "$K/lint_join.json"; fi
 LINTC=(); if [ -n "${OT_RTL_LINT_CACHE:-}" ] && [ -d "$OT_RTL_LINT_CACHE" ]; then LINTC=(-v "$OT_RTL_LINT_CACHE":/lintcache -e OT_RTL_LINT_CACHE=/lintcache -e OT_RTL_LINT_CACHE_HOST="$OT_RTL_LINT_CACHE"); echo "LINT-CACHE on: $OT_RTL_LINT_CACHE"; fi
 # PRETHREADS (FLEET-LOAD 12-06: 40-90 kit containers per 96-core host each ran floorplan / placement / CTS at 8-32 threads, load 174-410, and  # KWRS-BEGIN
 # detail routes got a fraction of a core): every ORFS step except global_route / detail_route runs with at most OT_PREROUTE_THREADS (4; 0 = off)
@@ -12823,14 +12868,17 @@ if [ -n "$S1" ] && [ "${OT_S1_FAST:-1}" != 0 ] && [ -f "$S1F" ]; then python3 -I
 # synth-stage resume input: editing it discards the placement checkpoint).  It is read after make's own config.mk export,
 # which is why plain OT_ROUTECUT cannot do this.  Unset here stays unset in the container, so the default path is unchanged.
 docker run --rm --name "$NAME" --cpus="$CPUS" --memory="${MEM}g" --memory-swap="${MEM}g" -v "$K":/work "${CHILD_RO[@]}" "${LINTC[@]}" -e OT_FLOW_TAG="$FT" \
-  -e HUID=$(id -u) -e HGID=$(id -g) -e OT_S1="$S1" -e OT_LAYOUT_RENDER="${OT_LAYOUT_RENDER:-${S1:+0}}" -e OT_GRT_RESID_MAX="${OT_GRT_RESID_MAX:-${S1:+999}}" -e OT_ROUTECUT_FORCE="${OT_ROUTECUT_FORCE:-}" "${LEC_MATCH_DOCKER[@]}" "${GRTD[@]}" ${KWRS_GRTA}-e OT_KIT_IR=${OT_KIT_IR:-defer} -e OT_LEC_HINTS_PRESEED="${OT_LEC_HINTS_PRESEED:-0}" -e OT_LEC_EARLY_COMPARE="${OT_LEC_EARLY_COMPARE:-0}" -e OT_LEC_SUPERSET_VEC="${OT_LEC_SUPERSET_VEC:-$LEC_SUPERSET_DEFAULT}" -w /OpenROAD-flow-scripts/flow "$GIMAGE" bash -lc "source /OpenROAD-flow-scripts/env.sh >/dev/null 2>&1; \
+  -e HUID=$(id -u) -e HGID=$(id -g) -e OT_S1="$S1" -e OT_LAYOUT_RENDER="${OT_LAYOUT_RENDER:-${S1:+0}}" -e OT_GRT_RESID_MAX="${OT_GRT_RESID_MAX:-${S1:+999}}" -e OT_ROUTECUT_FORCE="${OT_ROUTECUT_FORCE:-}" -e OT_LINT_JOIN="$LINTJ" "${LEC_MATCH_DOCKER[@]}" "${GRTD[@]}" ${KWRS_GRTA}-e OT_KIT_IR=${OT_KIT_IR:-defer} -e OT_LEC_HINTS_PRESEED="${OT_LEC_HINTS_PRESEED:-0}" -e OT_LEC_EARLY_COMPARE="${OT_LEC_EARLY_COMPARE:-0}" -e OT_LEC_SUPERSET_VEC="${OT_LEC_SUPERSET_VEC:-$LEC_SUPERSET_DEFAULT}" -w /OpenROAD-flow-scripts/flow "$GIMAGE" bash -lc "source /OpenROAD-flow-scripts/env.sh >/dev/null 2>&1; \
   M='make DESIGN_CONFIG=/work/config.mk WORK_HOME=/work/run FLOW_VARIANT=base NUM_CORES=$CPUS'; ${KWRS_PT}${KWRS_F}${KWRS_M}${KWRS_G}rc=0; if [ -f /work/orfs_hold_mm.py ] && grep -q 'def patch_intermediate_power' /work/orfs_hold_mm.py; then python3 -I /work/orfs_hold_mm.py /OpenROAD-flow-scripts/flow/scripts --metrics-only > /work/orfs_metrics.log 2>&1 || { cat /work/orfs_metrics.log; echo 'INTERMEDIATE_POWER optimization unavailable: full power reporting retained'; }; fi; \
   python3 -I /work/native_bb.py /OpenROAD-flow-scripts/flow/scripts/synth_preamble.tcl --physical-synth /OpenROAD-flow-scripts/flow/scripts/synth.tcl || exit 9; \
   [ ! -f /work/abc_kit.script ] || cp /work/abc_kit.script /OpenROAD-flow-scripts/flow/scripts/abc_speed.script || exit 9; \
   if [ -f /work/partition_ir.py ] && [ \"\$OT_KIT_IR\" = defer ]; then python3 -I /work/partition_ir.py patch /OpenROAD-flow-scripts/flow/scripts && export OT_DEFER_PARTITION_IR=1 || echo 'PARTITION_IR WARNING: patch refused, kit IR runs inline in 6_report'; fi; \
   python3 -I /work/sdc_lint.py /work --liberty \$(ls /OpenROAD-flow-scripts/flow/platforms/asap7/lib/NLDM/asap7sc7p5t_*RVT_*.lib* 2>/dev/null | grep -v FAKE) > /work/sdc_lint.log 2>&1; rc=\$?; tail -3 /work/sdc_lint.log; \
   if [ \$rc != 0 ]; then echo 'FAIL_PREFLOOR sdc_lint' | tee -a /work/FAIL_PREFLOOR; fi; \
-  if [ \$rc = 0 ]; then python3 -I /work/rtl_lint.py /work; rc=\$?; if [ \$rc = 75 ]; then echo 'FAIL_PREFLOOR rtl_lint KILLED (yosys signal, host memory; not a design result)' | tee -a /work/FAIL_PREFLOOR; rc=8; elif [ \$rc != 0 ]; then echo 'FAIL_PREFLOOR rtl_lint (FAIL or NOT RUN)' | tee -a /work/FAIL_PREFLOOR; rc=8; fi; fi; \
+  lintjoin() { [ -n \"\$RLP\" ] || return 0; wait \$RLP; lj=\$?; RLP=; [ -s /work/rtl_lint.rc ] && lj=\$(head -1 /work/rtl_lint.rc) || lj=2; [ \"\$lj\" = 0 ] && return 0; if [ \"\$lj\" = 75 ]; then echo 'FAIL_PREFLOOR rtl_lint KILLED (yosys signal, host memory; not a design result)' | tee -a /work/FAIL_PREFLOOR; else echo 'FAIL_PREFLOOR rtl_lint (FAIL or NOT RUN)' | tee -a /work/FAIL_PREFLOOR; fi; return 8; }; \
+  RLP=; rm -f /work/rtl_lint.rc; \
+  if [ \$rc = 0 ] && [ \"\$OT_LINT_JOIN\" = grt ]; then ( python3 -I /work/rtl_lint.py /work; echo \$? > /work/rtl_lint.rc.tmp; mv -f /work/rtl_lint.rc.tmp /work/rtl_lint.rc; [ \"\$(cat /work/rtl_lint.rc)\" = 0 ] || for p in /proc/[0-9]*; do case \"\$(cat \$p/comm 2>/dev/null)\" in make|openroad|yosys|yosys-abc) kill -TERM \${p#/proc/} 2>/dev/null;; esac; done ) & RLP=\$!; \
+  elif [ \$rc = 0 ]; then python3 -I /work/rtl_lint.py /work; rc=\$?; if [ \$rc = 75 ]; then echo 'FAIL_PREFLOOR rtl_lint KILLED (yosys signal, host memory; not a design result)' | tee -a /work/FAIL_PREFLOOR; rc=8; elif [ \$rc != 0 ]; then echo 'FAIL_PREFLOOR rtl_lint (FAIL or NOT RUN)' | tee -a /work/FAIL_PREFLOOR; rc=8; fi; fi; \
   SRP=; if [ \$rc = 0 ]; then (python3 -I /work/selrange_gate.py /work > /work/selrange.log 2>&1; echo \$? > /work/selrange.rc) & SRP=\$!; fi; \
   if [ \$rc = 0 ] && [ -f /work/adder_map_dontuse.py ]; then python3 -I /work/adder_map_dontuse.py gen --platform-dir /OpenROAD-flow-scripts/flow/platforms/asap7 --out /work/adder_map_dontuse.v --report /work/adder_map_dontuse.json; rc=\$?; if [ \$rc != 0 ]; then echo 'FAIL_PREFLOOR adder_map_dontuse' | tee -a /work/FAIL_PREFLOOR; fi; fi; \
   MVS=; grep -q '^export OT_MULTIVT ' /work/config.mk && MVS=OT_MULTIVT_SYNTH=1; \
@@ -12864,6 +12912,7 @@ docker run --rm --name "$NAME" --cpus="$CPUS" --memory="${MEM}g" --memory-swap="
       if [ -n \"\$PP3\" ]; then OT_TT_SETUP_MEASURE=1 OT_POSTPLACE_WORST=1 ODB=\"\$PP3\" openroad -exit /work/tt_setup_repair.tcl > /work/postplace_setup.log 2>&1; \
         python3 -I /work/postplace_setup_stop.py --log /work/postplace_setup.log --stop \$(head -1 /work/postplace_setup_stop.on) --marker \$( [ -f /work/probe_through.on ] && echo /work/PROBE_STOPS.log || echo /work/FAIL_POSTCTS) --json /work/place_setup_stop.json; ppr=\$?; \
         if [ \$ppr = 6 ] && [ ! -f /work/probe_through.on ]; then rc=6; fi; fi; fi; fi; \
+  if [ \$rc = 0 ] && [ -n \"\$RLP\" ] && grep -Eq '^export (OT_TAP_GRT_PRE|OT_PINREG_PAD) = 1' /work/config.mk 2>/dev/null && { [ $GOAL = cts ] || [ $GOAL = grt ] || [ $GOAL = route ] || [ $GOAL = finish ]; }; then echo 'LINT-JOIN before the CTS step: this kit runs the GRT-RC tap pre-pass (a global route) inside cts'; lintjoin; rc=\$?; fi; \
   if [ \$rc = 0 ] && { [ $GOAL = cts ] || [ $GOAL = grt ] || [ $GOAL = route ] || [ $GOAL = finish ]; }; then \
     \$M cts SKIP_CTS_REPAIR_TIMING=\$([ -z \"\$OT_S1\" ] && grep -q '^export OT_TOOLPLACE_CTS_REPAIR = 1' /work/config.mk && echo 0 || echo 1); rc=\$?; \
     G5X=; G5F=\$(ls /work/run/results/asap7/*/base/5_1_grt.odb 2>/dev/null | head -1); C4F=\$(ls /work/run/results/asap7/*/base/4_cts.odb 2>/dev/null | head -1); \
@@ -12890,6 +12939,7 @@ docker run --rm --name "$NAME" --cpus="$CPUS" --memory="${MEM}g" --memory-swap="
         LAYER_PARASITICS_FILE=\$(sed -n 's/^export LAYER_PARASITICS_FILE = //p' /work/config.mk) \
         openroad -exit /work/hold_gate.tcl > /work/hold_gate.log 2>&1; rc=\$?; tail -3 /work/hold_gate.log; \
       if [ \$rc != 0 ]; then { grep -h 'OT_HOLD_GATE FAIL' /work/hold_gate.log || echo 'NOT RUN (no OT_HOLD_GATE verdict, see hold_gate.log)'; } | sed 's/^/FAIL_POSTCTS FF structural hold gate: /' | tee -a \$( [ -f /work/probe_through.on ] && echo /work/PROBE_STOPS.log || echo /work/FAIL_POSTCTS); [ -f /work/probe_through.on ] || rc=4; fi; fi; fi; \
+  if [ \$rc = 0 ] && [ -n \"\$RLP\" ] && { [ $GOAL = route ] || [ $GOAL = grt ] || [ $GOAL = finish ]; }; then lintjoin; rc=\$?; fi; \
   if [ \$rc = 0 ] && [ -z \"\$G5X\" ] && { [ $GOAL = route ] || [ $GOAL = grt ] || [ $GOAL = finish ]; } && [ -z \"\$OT_S1\" ] && grep -q '^export OT_PREGRT_FF_HOLD = 1' /work/config.mk; then C=\$(ls /work/run/results/asap7/*/base/4_cts.odb 2>/dev/null | head -1); S=\$(ls /work/run/results/asap7/*/base/4_cts.sdc 2>/dev/null | head -1); \
     PLIBS=\"\$(\$M print-BC_LIB_FILES 2>/dev/null | sed -n 's/^BC_LIB_FILES *[:=] *//p')\" TLIBS=\"\$(\$M print-TC_LIB_FILES 2>/dev/null | sed -n 's/^TC_LIB_FILES *[:=] *//p')\" ODB=\"\$C\" SDC=\"\$S\" PLATFORM_DIR=/OpenROAD-flow-scripts/flow/platforms/asap7 \
       OT_VCLK_TT=\$(sed -n 's/^export OT_VCLK_TT = //p' /work/config.mk) OT_VCLK_FF=\$(sed -n 's/^export OT_VCLK_FF = //p' /work/config.mk) \
@@ -12963,6 +13013,7 @@ docker run --rm --name "$NAME" --cpus="$CPUS" --memory="${MEM}g" --memory-swap="
   if [ \$rc = 0 ] && [ -f /work/serdes_final_bind.on ] && { [ $GOAL = route ] || [ $GOAL = finish ]; }; then bash /work/serdes_final_bind.sh post >> /work/serdes_final_bind.log 2>&1; echo \"SERDES_FINAL_BIND post rc \$?\" | tee -a /work/serdes_final_bind.log; fi; \
   O=\$(ls /work/run/results/asap7/*/base/5_route.odb /work/run/results/asap7/*/base/6_final.odb 2>/dev/null | tail -1); \
   if [ \$rc = 0 ] && [ $GOAL != grt ] && [ -n \"\$O\" ]; then ODB=\$O PINS=/work/audit_pins.json OUT=/work/pin_audit.json openroad -python -exit /work/pin_audit.py; rc=\$?; fi; \
+  if [ -n \"\$RLP\" ]; then if [ \$rc = 0 ] || [ -s /work/rtl_lint.rc ]; then lintjoin; lr=\$?; [ \$lr = 0 ] || rc=\$lr; else kill \$RLP 2>/dev/null; fi; fi; \
   if [ -z \"\$OT_S1\" ] && [ -f /work/lec_async.sh ] && { [ -f /work/lec_async.on ] || [ -f /work/lec_async.identity ]; }; then bash /work/lec_async.sh wait /work '$NAME' '$GOAL' \$rc; fi; chown -R \$HUID:\$HGID /work; exit \$rc" > "$K/run_$GOAL.log" 2>&1
 rc=$?
 [ -z "$LECA" ] || rc=$(bash "$K/lec_async.sh" finish "$K" "$rc" 5 "$NAME" "$GOAL")

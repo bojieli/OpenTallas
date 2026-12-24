@@ -40,6 +40,21 @@ def _scalar(t, name, direction, xy, kind, *, shift=0):
 # QC default observer (unchanged): the sys-face controller's two real inputs.
 QC_OBSERVER=dict(module="qfd_sys_face_lctx3_wrapped",instance_suffix="u_sys_face",
                  fault_port="obs_fault",ready_port="seq_cfg_image_ready")
+# ROW-18 opt-in keys of an observer row (clock_landings.observer_relay); absent = byte-identical default
+_OBSERVER_KEYS=("module","instance_suffix","fault_port","ready_port")
+_OBSERVER_RELAY_KEYS=("ready_relay","ready_relay_xy_um")
+
+
+def _observer_row(observer):
+    """The sidecar/plan observer entry: the four port keys, plus the opt-in relay keys only when the row carries them."""
+    return {**{k:observer[k] for k in _OBSERVER_KEYS},**{k:observer[k] for k in _OBSERVER_RELAY_KEYS if k in observer}}
+
+
+def _observer_relay_cycles(observer):
+    """+1 status cycle of the ready relay on the root->consumer leg (0 without the option)."""
+    if not observer:return 0
+    try:return CL.OBSERVER_RELAY_CYCLES if CL.observer_relay(observer) else 0
+    except CL.LandingError as e:raise ValueError(str(e))
 
 
 def _bus_geom(t, bus):
@@ -1025,14 +1040,15 @@ def _compose_dataflow(raw,plan_path,table,pports,ins,outs,region,base_type,obser
         agg[pn]=max(arr)+d
     side=copy.deepcopy(table);side["added_cycles_per_crossing"]="count_aligned" if table.get("count_aligned") else 3
     if tstart:side["count_aligned"]["start_pins"]=tstart
-    side["collector"]=dict(root=observer_part,monitor=mode,observer=dict(part=observer_part,**({k:observer[k] for k in ("module","instance_suffix","fault_port","ready_port")}
+    side["collector"]=dict(root=observer_part,monitor=mode,observer=dict(part=observer_part,**(_observer_row(observer)
             if observer else dict(module="OPEN",instance_suffix="OPEN",fault_port="OPEN",ready_port="OPEN"))),
         parts={pn:dict(type=P.parts[pn]["type"],parent=parent[pn],active=True,potential=dist[pn]) for pn in P.parts},
         types=bytype,edges=monitor_edges,base_type_by_part=base_type,tree_bus=tree_bus,
         reset_max_release=W["max_release"],max_die_hop_um=0,placement_failures=placement_failures,physical_qualified=False,
         start_contract="START waits for registered root ready; root fault is observed; raw-reset ring training beforeSTART",
         boot_budget=dict(raw_reset_release_max_cycles=W["max_release"],ring_train_max_cycles=21,
-            ready_at_glue_max_cycles=agg[observer_part],observer_input_capture_cycles=1,
+            ready_at_glue_max_cycles=agg[observer_part]+_observer_relay_cycles(observer),observer_input_capture_cycles=1,
+            **({"observer_ready_relay_cycles":_observer_relay_cycles(observer)} if _observer_relay_cycles(observer) else {}),
             contract="Cycles after external reset release, clocks running continuously; START is also gated by actual registered ready, never this budget alone.",
             physical_clock_phase_qualified=False,data_cycles_added=0))
     return _finish(raw,P,bytype,pports,side)
@@ -1167,6 +1183,7 @@ def _compose(plan,table,plan_path=None,observer_part="glue",observer=None,monito
         observer=dict(QC_OBSERVER if observer is None else observer)
         missing=[k for k in ("module","instance_suffix","fault_port","ready_port") if not observer.get(k)]
         if missing:raise ValueError(f"clock landing observer spec missing {missing}")
+        _observer_relay_cycles(observer)   # ROW-18: validate ready_relay / ready_relay_xy_um up front
     original=copy.deepcopy(plan);raw=copy.deepcopy(plan)
     clear_generated_landing_infra(raw)
     _fill_ft_windows(raw,plan_path)
@@ -1397,7 +1414,7 @@ def _compose(plan,table,plan_path=None,observer_part="glue",observer=None,monito
     root=observer_part
     side=copy.deepcopy(table);side["added_cycles_per_crossing"]="count_aligned" if table.get("count_aligned") else 3
     if tstart:side["count_aligned"]["start_pins"]=tstart
-    side["collector"]=dict(root=root,observer=dict(part=root,**{k:observer[k] for k in ("module","instance_suffix","fault_port","ready_port")}),
+    side["collector"]=dict(root=root,observer=dict(part=root,**_observer_row(observer)),
         parts={pn:dict(type=P.parts[pn]["type"],parent=monitor_parent[pn],active=pn in active)
         for pn in P.parts},types=bytype,edges=monitor_edges,base_type_by_part=base_type,
         reset_max_release=W["max_release"],max_die_hop_um=max([e["hop_um"] for e in monitor_edges]or[0]),
@@ -1426,7 +1443,8 @@ def _compose(plan,table,plan_path=None,observer_part="glue",observer=None,monito
         return deadlines[pn]
     side["collector"]["boot_budget"]=dict(raw_reset_release_max_cycles=W["max_release"],
         ring_train_max_cycles=21,local_registered_depths=local_depths,
-        ready_at_glue_max_cycles=deadline(root),observer_input_capture_cycles=1,
+        ready_at_glue_max_cycles=deadline(root)+_observer_relay_cycles(observer),observer_input_capture_cycles=1,
+        **({"observer_ready_relay_cycles":_observer_relay_cycles(observer)} if _observer_relay_cycles(observer) else {}),
         contract="Cycles after external reset release, clocks running continuously; START is also gated by actual registered ready, never this budget alone.",
         physical_clock_phase_qualified=False,data_cycles_added=0)
     return _finish(raw,P,bytype,pports,side)

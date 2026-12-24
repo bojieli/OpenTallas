@@ -25,6 +25,7 @@
 Called by ot-merge-queue after every push to main (MQ_SYNC_HOOK).  Log: ~/merge-queue/log (prefix SYNC).
 """
 import argparse
+import calendar
 import datetime
 import hashlib
 import json
@@ -299,6 +300,39 @@ def pins_live_text(roots=None, now=None, max_age_h=None):
     return "\n".join(sorted(set(names)))
 
 
+RT_PINS_FILE = Path(os.environ.get("OT_RT_PINS_FILE", str(HUB_COORD / "rt-pins.tsv")))
+RT_PINS_COLUMNS = ("sha", "until", "reason", "set_by")
+
+
+def pins_file_text(path=None, now=None):
+    """COORD 12-23: the explicit pin file on the hub, rt-pins.tsv: `# sha<TAB>until<TAB>reason<TAB>set_by`, one pin per line, sha = the 12-hex snapshot name, until = YYYY-MM-DD (the pin holds
+    through that whole UTC day), '#' lines and blank lines ignored.  -> `rt/<name>` lines of the pins whose day has not passed.  A MISSING file, an unreadable one, a malformed line (bad sha,
+    bad date, fewer than 4 columns) -> RT_PINS_UNREADABLE: prune skips the run (delete nothing), never 'no pins'.  The hub reads it; build hosts get the names in the text the hub sends."""
+    f = Path(path) if path is not None else RT_PINS_FILE
+    now = time.time() if now is None else now
+    try:
+        raw = f.read_text()
+    except OSError as e:
+        log(f"PRUNE rt-pins unreadable: {f}: {type(e).__name__}: {e}")
+        return RT_PINS_UNREADABLE
+    names = []
+    for n, line in enumerate(raw.splitlines(), 1):
+        if not line.strip() or line.lstrip().startswith("#"):
+            continue
+        c = [x.strip() for x in line.split("\t")]
+        try:
+            if len(c) < 4 or not re.fullmatch(r"[0-9a-f]{12}", c[0]) or not c[2] or not c[3]:
+                raise ValueError("need sha, until, reason, set_by")
+            end = calendar.timegm(time.strptime(c[1], "%Y-%m-%d")) + 86400
+        except ValueError as e:
+            log(f"PRUNE rt-pins unreadable: {f}:{n}: {e}")
+            return RT_PINS_UNREADABLE
+        if end > now:
+            names.append("rt/" + c[0])
+    log(f"PRUNE rt-pins: {len(set(names))} names from {f}")
+    return "\n".join(sorted(set(names)))
+
+
 def pins_live_log(from_hub=False):
     """one line per prune run: how many names came from rt_pins_live (a build host's text comes from the hub, so it cannot say)"""
     log("PRUNE pins_live " + ("from hub text" if from_hub else PINS_LIVE_NOTE[0]))
@@ -335,6 +369,40 @@ def _read_cap(path, cap=REFS_MAX_BYTES):
     except FileNotFoundError:
         return ""
     return b[:cap].decode(errors="replace")
+
+
+UNREADABLE_FILES = {}              # path -> mtime of the regular files a refs scan could not open (EACCES / EPERM): one such file must not stop the prune
+
+
+def _read_ref(path, cap=REFS_MAX_BYTES):
+    """_read_cap for the lane / coord / kit scans (TOOLFIX 12-24, DISK-3): a regular file this user may not open (another uid's mode 600 json under a lane dir) is
+    recorded in UNREADABLE_FILES and read as "" -- refs_text then protects the snapshots that file could name -- instead of raising and skipping the whole prune
+    (12-23 22:04 and 22:12 on epyc9: PermissionError ... PR-REVIEW/grt926/R1/GRT_LAYER_CHECKED.json).  Any other error (I/O, a vanished dir) still raises."""
+    try:
+        return _read_cap(path, cap)
+    except PermissionError:
+        try:
+            UNREADABLE_FILES[str(path)] = os.stat(path).st_mtime
+        except OSError:
+            UNREADABLE_FILES[str(path)] = time.time()
+        return ""
+
+
+def unreadable_protected(files, root=None, window_s=None):
+    """-> {snapshot names} that the unreadable files could name.  A reference is written after the snapshot it names exists: a file modified at time t can name a snapshot whose
+    mtime lies in [t - window, t].  COORD 12-24 (PR-REVIEW-4: 48 h is weak for long-pinned kits): the window is the lane-scan window, OT_RT_LANE_DAYS (3 days), the same age
+    the scans of readable lane / kit files look back.  Snapshots outside every such window are not protected by it.  (A snapshot named by a live process or run by a unit is kept
+    whatever its age by in_use() / live_reference_text() in the prune loop.)"""
+    root = Path(RT if root is None else root)
+    window = LANE_DAYS * 86400 if window_s is None else window_s
+    out = set()
+    try:
+        snaps = [(d.name, d.stat().st_mtime) for d in root.iterdir() if re.fullmatch(r"[0-9a-f]{12}", d.name)]
+    except OSError:
+        return out
+    for _p, t in files.items():
+        out |= {n for n, m in snaps if t - window <= m <= t}
+    return out
 
 
 def _unit_and_scripts(text):
@@ -401,7 +469,7 @@ def coord_names(roots=None, now=None, days=None, max_files=None):
     newest = sorted(files, key=files.get, reverse=True)[:max_files]
     names = set()
     for p in newest:
-        names |= rt_names_in(_read_cap(p))
+        names |= rt_names_in(_read_ref(p))
     return names
 
 
@@ -495,7 +563,7 @@ def kit_names(roots=None, now=None, days=None, max_files=None, deadline=None):
     SCAN_STATS["kits"] = note
     names = set()
     for p in newest:
-        names |= rt_names_in(_read_cap(p, cap=300_000))
+        names |= rt_names_in(_read_ref(p, cap=300_000))
     return names
 
 
@@ -600,7 +668,7 @@ def lane_names(root=None, now=None, days=None, max_files=None, deadline=None, de
     names = set()
     for p in newest:
         _past(deadline, "lanes")
-        names |= rt_names_in(_read_cap(p))
+        names |= rt_names_in(_read_ref(p))
     return names
 
 
@@ -613,6 +681,7 @@ def refs_text(sources=("armed", "coord", "leases", "kits", "binds", "lanes"), **
            "lanes": lambda a: lane_names(**a, deadline=deadline)}
     got = {k: set() for k in fns}
     SCAN_STATS.clear()
+    UNREADABLE_FILES.clear()
     try:
         for k, fn in fns.items():
             if k in sources:
@@ -622,6 +691,10 @@ def refs_text(sources=("armed", "coord", "leases", "kits", "binds", "lanes"), **
         log(f"PRUNE refs unreadable: {type(e).__name__}: {e}")
         return RT_PINS_UNREADABLE
     allnames = set().union(*got.values())
+    if UNREADABLE_FILES:                                                    # DISK-3 / COORD 12-24: name the files, protect what they could name, keep pruning the rest
+        prot = unreadable_protected(UNREADABLE_FILES)
+        allnames |= prot
+        log(f"PRUNE refs: {len(UNREADABLE_FILES)} unreadable file(s) protect {len(prot)} snapshots: " + "; ".join(sorted(UNREADABLE_FILES)[:5]) + (" ..." if len(UNREADABLE_FILES) > 5 else ""))
     log(f"PRUNE refs: {len(allnames)} names (armed {len(got['armed'])}, coord {len(got['coord'])}, leases {len(got['leases'])}, kits {len(got['kits'])}, "
         f"binds {len(got['binds'])}, lanes {len(got['lanes'])}; {'; '.join(SCAN_STATS.values()) or 'no file scans'}; {time.time() - t0:.1f}s)")
     return "\n".join("rt/" + n for n in sorted(allnames))
@@ -642,6 +715,8 @@ def names_in_use_text():
     try: t += "\n" + permit_text()
     except Exception: pass
     try: t += "\n" + pins_live_text()
+    except Exception: t += "\n" + RT_PINS_UNREADABLE
+    try: t += "\n" + pins_file_text()                            # COORD 12-23 rt-pins.tsv: missing / unreadable / malformed -> RT_PINS_UNREADABLE -> nothing is deleted
     except Exception: t += "\n" + RT_PINS_UNREADABLE
     t += "\n" + refs_text()                      # armed units / coord scripts / leases (fail safe: unreadable -> RT_PINS_UNREADABLE)
     try: t += "\n" + live_reference_text()       # the hub's own queued / armed ot-run clients name the rt/<sha> a build host will run: sent to the hosts with the pins
@@ -752,6 +827,9 @@ def _data_target(d):
         return None
 
 
+DRY_RUN = object()      # rm=DRY_RUN: a prune that only lists (COORD 12-23: no prune without a dry list first)
+
+
 def _prune_snapshots_locked(root, keep, protect, text, rm):
     snaps = sorted((d for d in root.iterdir() if re.fullmatch(r"[0-9a-f]{12}", d.name) and d.is_dir() and (not d.is_symlink() or _data_target(d))),
                    key=lambda d: d.stat().st_mtime, reverse=True)
@@ -783,6 +861,9 @@ def _prune_snapshots_locked(root, keep, protect, text, rm):
     for d in snaps:
         if d.name in stay or d.name == current(root) or named_in(d.name, text) or in_use(d):
             continue
+        if rm is DRY_RUN:                                                   # `prune --dry`: list what a real run would remove, change nothing
+            gone.append(d.name)
+            continue
         try:
             if rm: rm(d)
             else:
@@ -799,9 +880,36 @@ def _prune_snapshots_locked(root, keep, protect, text, rm):
             gone.append(d.name)
         except Exception as e:
             log(f"prune {d.name} failed: {e}")
-    if gone:
+    if rm is None:                                                          # a real run only: a recorded / dry run touches nothing
+        dangling = unlink_dangling(root)
+        if dangling:
+            log(f"PRUNE dangling rt links removed: {len(dangling)} ({' '.join(dangling[:6])}{' ...' if len(dangling) > 6 else ''})")
+    if gone and rm is not DRY_RUN:
         log(f"pruned {len(gone)} old snapshots (kept {keep} newest + current): {' '.join(gone[:6])}{' ...' if len(gone) > 6 else ''}")
     return gone
+
+
+def unlink_dangling(root):
+    """TOOLFIX 12-23 (epyc13: 93 of them): RT/<12 hex> symlinks whose data tree is gone (an earlier prune removed the tree, the link and its <sha>.manifest.json /
+    <sha>.materialized stayed) are never listed as snapshots (not a dir), so nothing removed them.  Unlink exactly those names under ROOT; never a tree, never a link
+    that still resolves, never the current / candidate name.  -> the names removed"""
+    root = Path(root)
+    keep = {current(root)}
+    try:
+        keep.add(os.readlink(root / "candidate"))
+    except OSError:
+        pass
+    out = []
+    for e in sorted(root.iterdir()):
+        if not re.fullmatch(r"[0-9a-f]{12}", e.name) or not e.is_symlink() or e.exists() or e.name in keep:
+            continue
+        for suf in ("", ".manifest.json", ".materialized"):
+            try:
+                (root / f"{e.name}{suf}").unlink(missing_ok=True)
+            except OSError as ex:
+                log(f"dangling {e.name}{suf}: {ex}")
+        out.append(e.name)
+    return out
 
 
 def now():
@@ -1238,6 +1346,48 @@ def materialize_lock(name):
             time.sleep(2.0)
 
 
+def link_to_previous(new, old):
+    """TOOLFIX 12-24 (DISK-3 proposal A): a snapshot the hub builds from a git checkout is a fresh copy of every file (535 MB each); a file whose bytes, size, exec bit and owner equal the
+    same relative path in the previous snapshot is made a hard link to THAT inode (link to a temp name in the same dir, rename over it), exactly what the host copies already do with
+    rsync --link-dest (rsync_mode).  Allowed for rt snapshots only (COORD 12-23 on #829): the old snapshot is never written, it is already read-only, and the new tree is sealed afterwards
+    (chmod -R a-w) so no link is ever opened for writing.  A file that differs, a symlink, an empty file and `.git` are left alone; a failure leaves that file as the checkout wrote it.
+    -> (files_linked, bytes_saved)"""
+    import filecmp
+    import stat as _st
+    new, old = str(new), str(old)
+    linked = saved = 0
+    for dp, dns, fns in os.walk(new):
+        dns[:] = [x for x in dns if x != ".git"]
+        for fn in fns:
+            p = os.path.join(dp, fn)
+            if dp == new and fn == ".git":
+                continue
+            q = os.path.join(old, os.path.relpath(p, new))
+            try:
+                a, b = os.lstat(p), os.lstat(q)
+                if not (_st.S_ISREG(a.st_mode) and _st.S_ISREG(b.st_mode)) or a.st_size == 0 or a.st_size != b.st_size:
+                    continue
+                if (a.st_mode & 0o111) != (b.st_mode & 0o111) or a.st_uid != b.st_uid or a.st_ino == b.st_ino:
+                    continue
+                if not filecmp.cmp(p, q, shallow=False):
+                    continue
+                tmp = os.path.join(dp, f".link-{os.getpid()}")
+                try:
+                    os.link(q, tmp)
+                    os.replace(tmp, p)
+                except OSError:
+                    try:
+                        os.unlink(tmp)
+                    except OSError:
+                        pass
+                    raise
+                linked += 1
+                saved += a.st_size
+            except OSError as e:
+                log(f"link_to_previous {p}: {e}")
+    return linked, saved
+
+
 def materialize(full):
     """hub: RT/<sha12> as a detached sparse worktree, files read-only, manifest beside it -> dir"""
     name = sha12(full)
@@ -1268,6 +1418,13 @@ def materialize(full):
     if head != full:
         raise RuntimeError(f"{d} HEAD {head} != {full}")
     write_flow_blobs(d, full)
+    prev = current()
+    if prev and prev != name and (RT / prev).is_dir():                     # DISK-3 proposal A: unchanged files share the previous snapshot's inode
+        try:
+            n_, b_ = link_to_previous(d, RT / prev)
+            log(f"materialize {name}: {n_} files ({b_ / 2**20:.0f} MB) linked to {prev}")
+        except Exception as e:                                             # never blocks a snapshot: it stays a plain copy
+            log(f"materialize {name}: link to {prev} skipped: {type(e).__name__}: {e}")
     run(["chmod", "-R", "a-w", "--", *[str(x) for x in d.iterdir() if x.name != ".git"]])
     m = manifest(str(d))
     t = RT / f".{name}.manifest.tmp"
@@ -1548,6 +1705,46 @@ def sync_hosts(name, prev, hosts=None, fn=None, record=None):
     return notes
 
 
+HUB_TEXT_MARK = "HUB-PINS-TEXT"    # first line of the text the hub sends to `prune`: a prune without it (stdin /dev/null, an empty pipe) would judge by the host alone
+
+
+def plan_sha(names):
+    """a short fingerprint of a prune plan (the sorted snapshot names): `prune --dry` prints it, a real run can be told to refuse when its own plan differs"""
+    return hashlib.sha256("\n".join(sorted(names)).encode()).hexdigest()[:12]
+
+
+def prune_cli(dry, text, expect=None, root=None, rm=None, out=print):
+    """`ot-tools-sync prune [--dry] [--expect-plan SHA]` run on a host with the hub's text on stdin.  DISK-3 12-24: a dry run on epyc9 with stdin /dev/null listed 5 snapshots the
+    hub-fed real run kept.  Now both modes REFUSE a text without the hub mark (rc 2), both go through the same prune_snapshots decision and both print the same `PLAN <sha> <n>`
+    line; a real run given `--expect-plan` refuses (rc 3, nothing removed) when its plan differs from the dry list the operator saw.  -> rc"""
+    root = RT if root is None else root
+    if HUB_TEXT_MARK not in text:
+        out(f"prune refused: stdin carries no {HUB_TEXT_MARK} line (the hub's reference text); a list judged without it is not what a real run removes")
+        return 2
+    if dry or expect:
+        plan = prune_snapshots(root, protect=(current(Path(root)) or "",), text=text, rm=DRY_RUN)
+        sha = plan_sha(plan)
+        if expect and sha != expect and not dry:
+            out(f"prune refused: plan {sha} ({len(plan)} snapshots) differs from --expect-plan {expect}; nothing removed")
+            return 3
+        if dry:
+            tot = 0.0
+            for n in plan:
+                p = os.path.realpath(Path(root) / n)
+                sz = sum(f.stat().st_size for f in Path(p).rglob("*") if f.is_file() and not f.is_symlink()) / 2**30
+                tot += sz
+                out(f"DRY {n} {sz:.2f}G age_h={(time.time() - os.stat(p).st_mtime) / 3600:.0f}")
+            out(f"PLAN {sha} {len(plan)}")
+            out(f"DRY-RUN would remove {len(plan)} snapshots, {tot:.1f} GB; nothing changed")
+            return 0
+    gone = prune_snapshots(root, protect=(current(Path(root)) or "",), text=text, rm=rm)
+    for n in gone:
+        out(f"REMOVED {n}")
+    out(f"PLAN {plan_sha(gone)} {len(gone)}")
+    out(f"pruned {len(gone)}")
+    return 0
+
+
 def prune_build_hosts(pins, hosts=None):
     """Prune independent host volumes concurrently, with at most three host scans at once."""
     from concurrent.futures import ThreadPoolExecutor
@@ -1561,7 +1758,7 @@ def prune_build_hosts(pins, hosts=None):
 
     # Each remote check looks for a 12-character lowercase hex snapshot name
     # anywhere in the input. Keep whole runs so embedded names still match.
-    pins = "\n".join(sorted(set(re.findall(r"[0-9a-f]{12,}", pins))))
+    pins = HUB_TEXT_MARK + "\n" + "\n".join(sorted(set(re.findall(r"[0-9a-f]{12,}", pins))))
 
     def one(host):
         start = time.monotonic()
@@ -2792,6 +2989,8 @@ def _main():
     ap.add_argument("--no-hosts", action="store_true")
     ap.add_argument("--no-tests", action="store_true", help="smoke without the wave test suite")
     ap.add_argument("--post", action="store_true")
+    ap.add_argument("--dry", action="store_true", help="prune: print the snapshots a real run would remove (name, GB, age h) and remove nothing")
+    ap.add_argument("--expect-plan", default="", help="prune: refuse (nothing removed) unless the plan fingerprint equals the PLAN line of the dry list")
     a = ap.parse_args()
     if a.cmd == "sync":
         if a.coalesce_latest:
@@ -2846,10 +3045,8 @@ def _main():
         return 1 if bad else 0
     if a.cmd == "follow":
         return follow(not a.no_hosts)
-    if a.cmd == "prune":                       # run ON a build host: prune its rt/ (text naming pinned snapshots arrives on stdin from the hub)
-        gone = prune_snapshots(RT, protect=(current() or "",), text=sys.stdin.read())
-        print(f"pruned {len(gone)}")
-        return 0
+    if a.cmd == "prune":                       # run ON a build host: prune its rt/ (the hub's text naming pinned snapshots arrives on stdin, first line HUB-PINS-TEXT)
+        return prune_cli(a.dry, sys.stdin.read(), expect=a.expect_plan or None)
     if a.cmd == "dedupe":                      # run ON a host (hub or build host): hard-link identical files across its rt/ snapshots; --post = apply
         n, b = dedupe_snapshots(RT, apply=a.post)
         print(f"dedupe {'APPLIED' if a.post else 'DRY'}: {n} files, {b / 2**30:.1f} GB {'freed' if a.post else 'would be freed'}")

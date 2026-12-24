@@ -261,6 +261,8 @@ def check_lint_keeps_hold(rec, lint):
     if want is None:
         return
     got = (lint.get("hold_in_min_ps"), lint.get("hold_out_min_ps"))
+    if lint.get("hold_out_min_applied_ps") is not None:
+        got = (lint.get("hold_in_min_ps"), lint.get("hold_out_min_applied_ps"))
     if got != want:
         raise KitlessError("record applied hold overlay in_min %g out_min %g but the synthesised sdc_lint carries %s: the re-sign would use the legacy overlay" % (want + (got,)))
 
@@ -319,7 +321,57 @@ def stated_insertion_bound(rec, sdc_text=None, notes=None, src=None):
     return (None if tt is None else float(tt)), (None if ff is None else float(ff)), tol
 
 
-def synth_sdc_lint(rec, sdc_text=None, notes=None, sdc_kind="post-route SDC"):
+def record_signoff_flags(rec):
+    """SIGN-HEAD 12-23 (lep_pair control 3, SIGN-S81 idx): a record signed on the declared FF insertion (policy.ff_vclk bound-ff) must be re-signed with the same
+    FF reference; the auto mode picks the measured pin-flop mean (idx 562.34 vs the record's 592.8) and the std minima differ.  -> {} or
+    {ff_vclk: bound-ff, ff_bound_ps}.  A record that also states tt_vclk rebind carries it (signoff.py --tt-vclk rebind)."""
+    pol = rec.get("policy") or {}
+    if pol.get("ff_vclk") == "bound-ff" and pol.get("ff_vclk_bound_ps") is not None:
+        out = {"ff_vclk": "bound-ff", "ff_bound_ps": float(pol["ff_vclk_bound_ps"])}
+        if pol.get("tt_vclk") == "rebind":       # the record's TT side: routed TT pin-register mean (lep_pair: 108 ps in TT std min)
+            out["tt_vclk"] = "rebind"
+        return out
+    return {}
+
+
+def plan_seam(plan, unit):
+    """-> (seam_ps, basis) the die plan's declared seam hold contract for `unit` (gen_phys.seam_hold on the plan's clock block: clock.seam_hold
+    seam_ps / per_type_ps[unit], else the legacy basis insertion_tol_ps - 0), or None when no plan is given"""
+    if not plan:
+        return None
+    from types import SimpleNamespace
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    import gen_phys
+    import schema
+    raw = json.loads(Path(plan).read_text())
+    sh = gen_phys.seam_hold(SimpleNamespace(clock=dict(schema.DEFAULT_CLOCK, **raw.get("clock", {}))), unit)
+    return float(sh["seam_ps"]), sh["basis"]
+
+
+def derive_ring_tags(sdc_text, src):
+    """the forwarded-ring comment lines of a post-route SDC (ring_tags.tag_lines); an SDC they cannot be read from refuses"""
+    sys.path.insert(0, str(Path(__file__).resolve().parent))        # python3 -I drops the script directory from sys.path
+    import ring_tags
+    try:
+        return ring_tags.tag_lines(sdc_text)
+    except ring_tags.RingTagsError as e:
+        raise KitlessError("post-route SDC %s: forwarded-ring tags cannot be derived: %s" % (src, e))
+
+
+def plan_in_min(plan, unit):
+    """-> (in_min_ps, basis) the die plan's declared seam min input delay for `unit`, or None when no plan is given"""
+    if not plan:
+        return None
+    from types import SimpleNamespace
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    import gen_phys
+    import schema
+    raw = json.loads(Path(plan).read_text())
+    sh = gen_phys.seam_hold(SimpleNamespace(clock=dict(schema.DEFAULT_CLOCK, **raw.get("clock", {}))), unit)
+    return float(sh["in_min_ps"]), sh["basis"]
+
+
+def synth_sdc_lint(rec, sdc_text=None, notes=None, sdc_kind="post-route SDC", plan=None, unit=None):
     """the sdc_lint context of the archived record: its per-corner insertion binding and the ports its STA session found"""
     tt = (rec["corners"].get("tt") or {})
     tsrc = []
@@ -337,15 +389,122 @@ def synth_sdc_lint(rec, sdc_text=None, notes=None, sdc_kind="post-route SDC"):
     if h is not None:                  # the record's own min input / output delays (signoff.session_tcl hold_in_min / hold_out_min)
         if h[1] > 0:
             # SIGN-HQ 12-12: a positive logged out_min is hold_out_min_ps (plan contract, <= 0) PLUS the plan's tap window, which also shifts the
-            # input max delays (gen_phys.tap_window_io_shift); the record logs only the sum, so the split cannot be recovered without the plan row
-            # KITLESS-OUTMIN-TEXT-1219: --plan does not help here (it only regenerates core_taps_ff.sdc); the old text said it did
-            raise KitlessError("archived record applied out_min %g > 0 = plan hold_out_min_ps + tap window: the split is not recoverable from the "
-                               "record, so no sdc_lint.json is synthesised; give the kit's own sdc_lint.json (the original kit's sdc_lint.kit_context) "
-                               "through --donor DIR beside a constraint.sdc equal to the golden one.  --plan does not supply sdc_lint: it only "
-                               "regenerates core_taps_ff.sdc" % h[1])
+            # input max delays (gen_phys.tap_window_io_shift); the record logs only the sum.  COORD 12-23: a like-for-like re-sign does not need the split:
+            # write the applied values (hold_out_min_applied_ps), the contract half as 0 for the seam (seam = -in_min), and let sdc_lint check the
+            # constraint's min output delays against the applied value.  A --plan that contradicts the record's in_min refuses.
+            pin = plan_in_min(plan, unit)
+            if pin is not None and abs(pin[0] - h[0]) > 1e-6:
+                raise KitlessError("archived record applied in_min %g but the die plan %s declares in_min %g (%s): refusing" % (h[0], plan, pin[0], pin[1]))
+            declared = plan_seam(plan, unit)
+            out_c, seam = 0.0, round(-h[0], 6)
+            if declared is not None:          # the plan's own halves: contract out_min = -(seam + in_min) = -sender (the plan forbids a negative sender, and in_min was checked equal above)
+                out_c, seam = round(-declared[0] - h[0], 6), declared[0]
+            out["hold_in_min_ps"], out["hold_out_min_ps"], out["hold_out_min_applied_ps"] = h[0], out_c, h[1]
+            out["seam_hold_ps"] = seam
+            out["hold_out_min_source"] = out["seam_hold_source"] = (
+                "record overlay, out_min split unknown (applied in_min %g out_min %g; seam %g ps %s)%s" % (
+                    h[0], h[1], seam, "= -in_min" if declared is None else "= the plan's, contract out_min %g" % out_c,
+                    ("; in_min equal to the plan's" if pin is not None else "; NOT cross-checked: no --plan given")
+                    + ("; DIFFERENCE: seam from the record's in_min alone would be %g ps, the plan declares %g ps" % (-h[0], declared[0])
+                       if declared is not None and abs(declared[0] + h[0]) > 1e-6 else "")))
+            check_lint_keeps_hold(rec, out)
+            return finish_plan_context(out, plan, unit, h, sdc_text)
         out["hold_in_min_ps"], out["hold_out_min_ps"] = h
+        # SEAM-HOLD (TOOLFIX 12-23, COORD): the lint compares the contract's sender + receiver halves with seam_hold_ps; without the key the check reported
+        # 'seam None ps' on every kitless lint.  Both halves come from the RECORD's overlay (never from the SDC under test: the lint still compares the
+        # SDC's own min delays with them).  A number derived from the same two halves proves nothing alone, so it must equal the die plan's declared
+        # seam contract where a plan is given (--plan); a difference refuses.  The context says where the value came from.
+        seam = round(-h[1] - h[0], 6)
+        declared = plan_seam(plan, unit)
+        if declared is not None and abs(declared[0] - seam) > 1e-6:
+            raise KitlessError("archived record's hold overlay in_min %g out_min %g gives seam %g ps but the die plan %s declares %g ps (%s): "
+                               "refusing to write a lint context that disagrees with the plan" % (h[0], h[1], seam, plan, declared[0], declared[1]))
+        out["seam_hold_ps"] = seam
+        out["seam_hold_source"] = ("record overlay (in_min %g out_min %g), equal to the plan seam %g ps [%s]" % (h[0], h[1], declared[0], declared[1])
+                                   if declared is not None else "record overlay (in_min %g out_min %g); NOT cross-checked: no --plan given" % h)
     check_lint_keeps_hold(rec, out)
+    return finish_plan_context(out, plan, unit, h, sdc_text)
+
+
+GENERATED_CLOCK_PORT = re.compile(r"create_generated_clock\b[^\n]*?\[\s*get_ports\s+\{?\s*([^\s\]\}]+)\s*\}?\s*\]\s*$", re.M)
+
+
+def split_forwarded_ports(out, sdc_text):
+    """TOOLFIX 12-23 (HEAD-REBUILD hd_host_n: 37 false landing errors; QC-MARKS-SLE): the record's STA session lists a forwarded clock output among its
+    clock / output ports, and the plan then names it in forwarded_clock_outputs: sdc_lint reads that as 'also listed as data / clock ports'.  A port moves
+    out of clock_ports / inputs / outputs ONLY when the plan names it a forwarded clock output AND the SDC under test has a create_generated_clock on it.
+    A named port without that generated clock stays listed, so the lint still refuses it.  Without the SDC text nothing moves.  Returns the moved names."""
+    fwd = list(out.get("forwarded_clock_outputs") or [])
+    if not fwd or not sdc_text:
+        return []
+    gen = set(GENERATED_CLOCK_PORT.findall(sdc_text))
+    moved = [p for p in fwd if p in gen]
+    for k in ("clock_ports", "inputs", "outputs"):
+        if out.get(k):
+            out[k] = [x for x in out[k] if x not in moved]
+    return moved
+
+
+def finish_plan_context(out, plan, unit, h, sdc_text=None):
+    ctx = plan_kit_context(plan, unit)
+    if ctx:
+        ph = ctx.pop("_plan_hold")
+        out.update(ctx)
+        moved = split_forwarded_ports(out, sdc_text)
+        if moved:
+            out["forwarded_clock_split"] = moved       # record ports that are forwarded clock outputs of the plan (generated clock in the SDC): taken out of the port lists
+        diffs = []                  # the plan's own hold numbers against the values derived from the record: a difference is reported, never silent
+        if out.get("hold_out_min_applied_ps") is not None:
+            if ph.get("hold_out_min_ps") is not None and abs(ph["hold_out_min_ps"] - out["hold_out_min_ps"]) > 1e-6:
+                diffs.append("plan hold_out_min_ps %g vs derived %g" % (ph["hold_out_min_ps"], out["hold_out_min_ps"]))
+            if ph.get("seam_hold_ps") is not None and abs(ph["seam_hold_ps"] - out["seam_hold_ps"]) > 1e-6:
+                diffs.append("plan seam_hold_ps %g vs derived %g" % (ph["seam_hold_ps"], out["seam_hold_ps"]))
+            want_tw = out["hold_out_min_applied_ps"] - out["hold_out_min_ps"]
+            if abs((ph.get("tap_window_ps") or 0.0) - want_tw) > 1e-6:
+                diffs.append("plan tap_window_ps %s vs applied out_min minus contract out_min %g" % (ph.get("tap_window_ps"), want_tw))
+        if diffs:
+            out["kit_context_source"] += "; DIFFERENCE: " + "; ".join(diffs)
+    absent = [k for k in PLAN_CONTEXT_KEYS if k not in out]
+    if absent and (ctx or h is not None):
+        out["kit_context_absent"] = absent          # the plan-derived checks of sdc_lint run only for a key that is present: say which are not
     return out
+
+
+PLAN_CONTEXT_KEYS = ("forwarded_clock_outputs", "hold_in_min_ports_ps", "io_floor_ps", "landed_clock_inputs", "port_latency_ps", "port_period_mult",
+                     "ring_clock_ports", "straps", "tap_window_ps")
+
+
+def plan_kit_context(plan, unit):
+    """KIT-CONTEXT 12-23 (HEAD-REBUILD hd_host_n): with --plan the lint context also carries the plan row's own checks (the nine keys of sdc_lint.kit_context
+    that the record does not hold: per-port hold limits, IO budget, tap window, landed / forwarded clock ports, port latency / period, ring writer clocks,
+    straps).  They come from the die plan, never from the SDC under test; without --plan those checks stay skipped and the context says so.  {} when no plan."""
+    if not plan:
+        return {}
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    import schema
+    import sdc_lint
+    raw = json.loads(Path(plan).read_text())
+    if not raw.get("partition_types"):
+        return {}                   # a clock-only plan (seam cross-check): there is no type row to build a context from
+    try:
+        P = schema.Plan(raw)
+        if unit not in P.types:
+            raise KitlessError("die plan %s has no type %r: no plan kit_context" % (plan, unit))
+        full = sdc_lint.kit_context(P, unit)
+    except KitlessError:
+        raise
+    except Exception as e:        # a plan that does not build is a refusal, never a silently thinner context
+        raise KitlessError("die plan %s: kit_context of %s cannot be built: %r%s" % (plan, unit, e, " (missing file: %s; the plan's kit_context reads prep assets of its own tree: run kitless from a tree that carries them)" % e.filename if isinstance(e, FileNotFoundError) and e.filename else ""))
+    # every plan key the record does not already give (record-owned: period, insertion, ports, uncertainty, hold overlay); nothing is dropped silently
+    got = {k: v for k, v in full.items() if k not in RECORD_CONTEXT_KEYS}
+    got["kit_context_source"] = "die plan %s row %s (keys taken from the plan context: %s)" % (plan, unit, ", ".join(sorted(got)) or "none")
+    got["kit_context_not_copied"] = sorted(k for k in RECORD_CONTEXT_KEYS if full.get(k) not in (None, "", [], {}, ()))   # record-owned: the record's value is used, listed here
+    got["_plan_hold"] = {k: full.get(k) for k in ("hold_in_min_ps", "hold_out_min_ps", "seam_hold_ps", "tap_window_ps")}
+    return got
+
+
+RECORD_CONTEXT_KEYS = {"period_ps", "insertion_ps", "insertion_ff_ps", "insertion_tol_ps", "clock_ports", "inputs", "outputs", "unc_setup_ps", "unc_hold_ps",
+                       "time_unit_ps", "hold_in_min_ps", "hold_out_min_ps", "seam_hold_ps", "hold_in_min_ps", "insertion_ps_source", "seam_hold_source"}
 
 
 def regen_core_taps_ff(unit, plan, tools=None):
@@ -466,9 +625,17 @@ def build_kit(unit, odb, sha, out, export_roots=(), donors=(), macro_roots=(), s
             shutil.copyfile(f, out / name)
             src[name] = str(f) + (" (POST-ROUTE SDC: routing-only ECO on this db, not a from-scratch rebuild)" if postroute else "")
             if postroute:
+                # RING-TAGS (TOOLFIX 12-23, COORD): the STA-written SDC has no '# OT_FWD_RING_INPUTS' comment lines, so sign-off timed every forwarded ring
+                # input against vclk (forwarded_excluded 8 instead of 16399).  The set is derived from the SDC's own clock definitions (ring_tags.py);
+                # comment lines only, the SDC's semantics are unchanged.
+                added = derive_ring_tags((out / name).read_text(errors="replace"), f)
+                if added:
+                    with open(out / name, "a") as fh:
+                        fh.write(("" if (out / name).read_text(errors="replace").endswith("\n") else "\n") + "\n".join(added) + "\n")
                 (out / "POSTROUTE_SDC.json").write_text(json.dumps({"constraint.sdc": str(f),
                     "warning": "post-route SDC (6_final.sdc / 5_1_grt.sdc), not the golden pre-route constraint.sdc: valid for a routing-only "
-                               "ECO re-check of this exact odb, never for a from-scratch rebuild"}, indent=1) + "\n")
+                               "ECO re-check of this exact odb, never for a from-scratch rebuild",
+                    "ring_tags_appended": added}, indent=1) + "\n")
     # the die M9 reservation of a kit that routes M9 (stack13 config): taken from ONE donor dir that carries pdn.tcl with the STACK13 block, stack13_kit.json
     # and plan_pins.json; nothing is derived, so a kit with no such donor carries none and signoff's m9_reservation check keeps failing it
     if (no_sdc if stack13_cfg is None else stack13_cfg):
@@ -503,11 +670,19 @@ def build_kit(unit, odb, sha, out, export_roots=(), donors=(), macro_roots=(), s
     if not no_sdc and not (out / "sdc_lint.json").is_file():
         sdc_txt = (out / "constraint.sdc").read_text(errors="replace")
         bnotes = []
-        lint = synth_sdc_lint(rec, sdc_txt, bnotes, "post-route SDC" if (out / "POSTROUTE_SDC.json").is_file() else "golden SDC")
+        lint = synth_sdc_lint(rec, sdc_txt, bnotes, "post-route SDC" if (out / "POSTROUTE_SDC.json").is_file() else "golden SDC", plan=plan, unit=unit)
         st = declared_straps(rec, sdc_txt)
         if st:
             lint["straps"] = st
+        if (out / "POSTROUTE_SDC.json").is_file() and json.loads((out / "POSTROUTE_SDC.json").read_text()).get("ring_tags_appended"):
+            lint["fwd_ring_source"] = "DERIVED from the post-route SDC's create_clock / set_input_delay lines (ring_tags.py), not read from a golden SDC"
+        if lint.get("seam_hold_source"):
+            src["seam_hold_ps"] = lint["seam_hold_source"]       # KITLESS.json says where the value came from, and whether the plan agreed
         (out / "sdc_lint.json").write_text(json.dumps(lint, indent=1) + "\n")
+        flags = record_signoff_flags(rec)
+        if flags:
+            (out / "signoff_flags.json").write_text(json.dumps(flags, indent=1) + "\n")
+            bnotes.append("signoff_flags.json: the record's FF reference mode %s %g ps (a control without it picks pin_flop_mean and differs in the std minima)" % (flags["ff_vclk"], flags["ff_bound_ps"]))
         src["sdc_lint.json"] = "synthesized from the archived signoff.json (insertion bound, ports" + (", straps %s" % st if st else "") + ")" + \
             ("; " + "; ".join(bnotes) if bnotes else "")
     libs = lib_names(rec)

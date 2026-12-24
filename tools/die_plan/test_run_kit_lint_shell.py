@@ -18,8 +18,9 @@ def test_runner_lint_handoff(tmp_path, rtl, sel, expected, reason):
     # Leave unrelated synthesis steps out and use stand-ins for Yosys.
     lines = gen_phys.RUN_KIT.splitlines(keepends=True)
     gates = [line for line in lines if any(token in line for token in
-             ("python3 -I /work/rtl_lint.py ", "python3 -I /work/selrange_gate.py ", "wait \\$SRP;"))]
-    assert len(gates) == 3
+             ("lintjoin() {", "RLP=; rm -f", '\\"\\$OT_LINT_JOIN\\" = grt', "elif [ \\$rc = 0 ]; then python3 -I /work/rtl_lint.py ",
+              "python3 -I /work/selrange_gate.py ", "wait \\$SRP;"))]
+    assert len(gates) == 6                                  # LINT-JOIN 12-24: the join definition and the unjoined default branch ride along
     (tmp_path / "rtl_lint.py").write_text(f"print('RTL ran')\nraise SystemExit({rtl})\n")
     (tmp_path / "selrange_gate.py").write_text(f"raise SystemExit({sel})\n")
     # The outer double quotes are significant. Three trailing backslashes

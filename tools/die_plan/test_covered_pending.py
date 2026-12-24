@@ -1593,3 +1593,94 @@ def test_accept_rebind_with_the_records_passes_and_is_marked_loosened(tmp_path, 
     assert R.resolve(str(pp), str(bp), str(out), inv=inv, receipt_path=str(rp), dn=NO_DN,
                      bounds={"accept_rebind": ["clk_t49", "clk_t50"]}, bounds_reason="test") == 0, capsys.readouterr().err
     assert json.loads(out.read_text())["covered_resolve_loosened"]["loosened"][0].startswith("accept_rebind")
+
+
+# KV-PV-REBUILD 12-23: tap_mode explicit types bind their reset relays too, and a relay beyond the tap radius / a tap above the cap is reported and judged
+def explicit_type(monkeypatch, relays, sinks=((0.0, 0.0, 1.0),), radius=305.0, cap=1000, mode="explicit"):
+    import types
+    import taps as TP
+    S_ = types.ModuleType("schema")
+    S_.Plan = lambda raw, path: types.SimpleNamespace(types={"T": {"hard": False, "clock": {"tap_mode": mode, "tap_max_sinks": cap, "tap_radius_um": radius}}})
+    S_.tap_grid = lambda P, tn: [("clk_t1", 0.0, 0.0), ("clk_t2", 1000.0, 0.0)]
+    RT_ = types.ModuleType("reset_tree")
+    RT_.for_type = lambda P, tn: {"relays": [{"name": n, "xy": xy} for n, xy in relays], "depth": 2}
+    monkeypatch.setattr(TP, "sink_sites", lambda P, tn: list(sinks))
+    monkeypatch.setitem(sys.modules, "schema", S_)
+    monkeypatch.setitem(sys.modules, "reset_tree", RT_)
+    b = R.tap_binding({}, "p.json", "T")
+    return dict(b, relays=len(relays), reset_depth=2)            # the reset_shape fields invariant_problems also reads
+
+
+def test_explicit_tap_type_counts_relays_and_reports_the_far_one(monkeypatch):
+    b = explicit_type(monkeypatch, [("u_rl_000", (50.0, 0.0)), ("u_rl_001", (1000.0, 600.0))])
+    assert b["relay_sinks"] == 2 and "relay:u_rl_000" in b["binding"]["clk_t1"]                      # counted although tap_mode is explicit
+    assert b["relay_far"] == [("u_rl_001", 600.0)] and b["relay_max_dist"] == 600.0 and b["radius"] == 305.0
+    ok = explicit_type(monkeypatch, [("u_rl_000", (50.0, 0.0))])
+    assert ok["relay_far"] == [] and ok["taps_over_cap"] == []
+    probs = R.invariant_problems(ok, b)
+    far = [p for p in probs if "beyond the tap radius" in p]
+    assert len(far) == 1 and far[0].startswith("TAPS reset relays beyond the tap radius 305 um got worse than on BEFORE") and "u_rl_001 at 600 um" in far[0]
+    assert R.invariant_problems(b, b) == []                                                           # already far on BEFORE: not new
+    assert not any("relay" in p and "radius" in p for p in R.invariant_problems(ok, ok))
+
+
+def test_explicit_tap_type_over_cap_is_reported(monkeypatch):
+    sinks = [(0.0, 0.0, 1.0)] * 3
+    ok = explicit_type(monkeypatch, [], sinks=sinks, cap=3)
+    over = explicit_type(monkeypatch, [("u_rl_000", (10.0, 0.0))], sinks=sinks, cap=3)             # 3 data sinks + 1 relay on one tap, the other tap is out of reach
+    assert ok["taps_over_cap"] == [] and over["taps_over_cap"] == ["clk_t1"] and over["tap_max_load"] == 4
+    assert any(p.startswith("TAPS 1 tap(s) loaded above the cap 3 (not so on BEFORE): clk_t1") for p in R.invariant_problems(ok, over))
+
+
+def test_far_relays_are_matched_by_position_not_by_name(monkeypatch):
+    """KV-PV-REBUILD 12-23 (real plans): relay names renumber (u_rrl_623 vs u_rrl_644) when a plan gains a relay; the same far geometry is not a new violation"""
+    before = explicit_type(monkeypatch, [("u_rl_000", (50.0, 0.0)), ("u_rl_001", (1000.0, 600.0))])
+    renum = explicit_type(monkeypatch, [("u_rl_000", (50.0, 0.0)), ("u_rl_001", (150.0, 0.0)), ("u_rl_002", (1000.0, 600.0))])    # the far relay is now u_rl_002, plus an extra near one
+    assert renum["relay_far"][0][0] == "u_rl_002" and renum["relay_far"][0][1] == before["relay_far"][0][1]
+    assert not any("beyond the tap radius" in p for p in R.invariant_problems(before, renum))
+    moved = explicit_type(monkeypatch, [("u_rl_000", (50.0, 0.0)), ("u_rl_001", (1000.0, 650.0))])                                # the far relay moved: new violation
+    assert any("beyond the tap radius" in p for p in R.invariant_problems(before, moved))
+
+
+def test_data_sinks_beyond_the_radius_are_a_direct_invariant(monkeypatch):
+    ok = explicit_type(monkeypatch, [], sinks=[(0.0, 0.0, 1.0), (1000.0, 0.0, 1.0)])
+    hole = explicit_type(monkeypatch, [], sinks=[(0.0, 0.0, 1.0), (1000.0, 700.0, 1.0)])
+    assert ok["data_far"] == [] and hole["data_far"] == [(700.0, (1000.0, 700.0))] and hole["data_far_max"] == 700.0
+    probs = [p for p in R.invariant_problems(ok, hole) if "data sink" in p and "radius" in p]
+    assert len(probs) == 1 and "farthest 700 um" in probs[0]
+    assert not [p for p in R.invariant_problems(hole, hole) if "radius" in p]                          # present on BEFORE too: not new
+
+
+def _far_inv(n_relays, dists, **kw):
+    inv = {"taps": ["t"], "sinks": 1, "binding": {"t": []}, "relays": n_relays, "reset_depth": 1,
+           "relay_far": [("r%d" % i, d) for i, d in enumerate(dists)], "relay_far_xy": [(float(i), 0.0) for i in range(len(dists))],
+           "data_far": [], "relay_max_dist": max(dists, default=0.0), "tap_max_load": 1, "taps_over_cap": [], "cap": 1000, "radius": 200.0}
+    inv.update(kw)
+    return inv
+
+
+def _far_lines(b, a):
+    return [p for p in R.invariant_problems(b, a) if "beyond the tap radius" in p]
+
+
+def test_far_relays_are_judged_as_an_aggregate_on_the_real_kv3_pv_v3_numbers():
+    """COORD 12-23, real plan, radius 200: BEFORE 209 relays / 54 far / max 365.88 um; after moving pvg0_p1 by 27 um 226 / 60 / max unchanged
+    (+6 far for +17 relays) passes, though by position four far relays are at new sites"""
+    before = _far_inv(209, [365.88] + [250.0] * 53)
+    after = _far_inv(226, [365.88] + [250.0] * 53 + [210.0] * 6)
+    after["relay_far_xy"] = [(x + 100.0, y) for x, y in after["relay_far_xy"]]     # every far relay at a new position: still no alarm
+    assert _far_lines(before, after) == []
+
+
+def test_far_relays_pv_v1n_one_relay_at_355_9_under_the_c5_maximum_passes():
+    before = _far_inv(100, [409.0] + [300.0] * 9)
+    after = _far_inv(101, [409.0] + [300.0] * 9 + [355.9])
+    assert _far_lines(before, after) == []
+
+
+def test_far_relays_alarm_on_a_higher_maximum_only():
+    before = _far_inv(209, [365.88] + [250.0] * 53)
+    assert len(_far_lines(before, _far_inv(209, [365.89] + [250.0] * 53))) == 1                # max rises, nothing added
+    assert len(_far_lines(before, _far_inv(226, [365.88, 366.0] + [250.0] * 53))) == 1          # a higher maximum with relays added still alarms
+    assert _far_lines(before, _far_inv(217, [365.88] + [250.0] * 68)) == []                      # real test numbers: 54 -> 69 far for +8 relays, max unchanged
+    assert _far_lines(before, _far_inv(200, [300.0] * 40)) == []                                # fewer far, lower max

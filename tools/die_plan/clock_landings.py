@@ -1193,8 +1193,44 @@ def status_face(logic, key, ready, fault, xy_um=None):
     return rq, fq, insts
 
 
+# ROW-18 (QC glue, counted db 72c0145581d8): u_bound.u_cland_collect_rst_n_t17/ready_o -> u_sys_face.seq_cfg_image_ready__ot_q was
+# 17 buffers over 1.9 mm (-377 ps).  Opt-in (plan/sidecar observer row key ready_relay: true, default OFF, then nothing changes): the
+# registered root ready cland_up_ready passes ONE reset-less ot_dp_landing_face flop (same clk as the collector) before the observer
+# AND.  D is the collector's own output, which the collector holds at 0 while rst_n is low (synchronous reset), so after >= 2 reset
+# cycles with the clock running the relay q is 0 as well -- the same state a reset flop would give; the consumer
+# (qfd_sys_face_lctx3_wrapped seq_cfg_image_ready__ot_q) is itself reset-less.  +1 status cycle, 0 data cycles.
+OBSERVER_RELAY_INSTANCE = "u_cland_up_ready_rly"
+OBSERVER_RELAY_NET = "cland_up_ready_rq"
+OBSERVER_RELAY_CYCLES = 1
+
+
+def observer_relay(spec):
+    """None unless spec['ready_relay'] is True; else the relay instance record (validated, never guessed)."""
+    if "ready_relay" not in spec and "ready_relay_xy_um" not in spec:return None
+    flag=spec.get("ready_relay",False)
+    if not isinstance(flag,bool):raise LandingError(f"clock landing observer: ready_relay must be a bool, got {flag!r}")
+    xy=spec.get("ready_relay_xy_um")
+    if xy is not None:
+        if (not isinstance(xy,(list,tuple)) or len(xy)!=2 or
+                any(isinstance(x,bool) or not isinstance(x,(int,float)) or not math.isfinite(x) for x in xy)):
+            raise LandingError(f"clock landing observer: ready_relay_xy_um must be [x, y] finite numbers, got {xy!r}")
+        if not flag:raise LandingError("clock landing observer: ready_relay_xy_um given without ready_relay")
+    if not flag:return None
+    return dict(name=OBSERVER_RELAY_INSTANCE,module="ot_dp_landing_face",flops=1,net=OBSERVER_RELAY_NET,pin="cland_up_ready",
+                role="observer ready relay (registered cland_up_ready before the observer AND)",
+                status_cycles_added=OBSERVER_RELAY_CYCLES,data_cycles_added=0,
+                **({"xy_um":[float(xy[0]),float(xy[1])]} if xy is not None else {}))
+
+
+def _relay_source(spec):
+    r=observer_relay(spec)
+    return {} if r is None else dict(ready_relay=dict(r))
+
+
 def gate_observer(body,spec):
-    """Bind the two real one-bit mission/observation inputs, never new IO."""
+    """Bind the two real one-bit mission/observation inputs, never new IO.  With spec ready_relay the ready term is the
+    registered relay q (see observer_relay); without it the output is byte-identical to the unrelayed bind."""
+    relay=observer_relay(spec)
     module=re.escape(spec["module"])
     pattern=re.compile(r"(?m)^\s*"+module+r"(?:\s*#\([^;]*?\))?\s+(\w+)\s*\(\n",re.S)
     matches=[m for m in pattern.finditer(body) if m.group(1).endswith(spec["instance_suffix"])]
@@ -1202,7 +1238,13 @@ def gate_observer(body,spec):
     m=matches[0];end=body.find("\n    );",m.end())
     if end<0:raise LandingError("clock landing observer: instance terminator not found")
     block=body[m.start():end]
-    for port,op,signal in ((spec["fault_port"],"|","cland_up_fault"),(spec["ready_port"],"&","cland_up_ready")):
+    pre=""
+    if relay:
+        if re.search(r"\b"+relay["name"]+r"\b",body) or re.search(r"\b"+relay["net"]+r"\b",body):
+            raise LandingError(f"clock landing observer: {relay['name']} / {relay['net']} already present")
+        pre=(f"    wire {relay['net']};\n"
+             f"    ot_dp_landing_face {relay['name']} (.clk(clk), .d(cland_up_ready), .q({relay['net']}));\n")
+    for port,op,signal in ((spec["fault_port"],"|","cland_up_fault"),(spec["ready_port"],"&",relay["net"] if relay else "cland_up_ready")):
         hits=list(re.finditer(r"\."+re.escape(port)+r"\s*\(",block))
         if len(hits)!=1:raise LandingError(f"clock landing observer: expected one exact input {port}")
         start=hits[0].end();depth=1;i=start
@@ -1212,7 +1254,7 @@ def gate_observer(body,spec):
         old=block[start:i-1].strip()
         if not old:raise LandingError(f"clock landing observer: empty input {port}")
         block=block[:start]+f"(({old}) {op} {signal})"+block[i-1:]
-    return body[:m.start()]+block+body[end:]
+    return body[:m.start()]+pre+block+body[end:]
 
 
 def expand_station_types(binder,table):
@@ -1866,7 +1908,7 @@ class Landings:
             if binder.G.dirs[ci].get(port)!="input" or len(cell.ports.get(port,[]))!=1:
                 raise LandingError(f"clock landing observer {cell.path}.{port}: actual one-bit input required")
         self.observer_source=dict(path=cell.path,emitted_instance=spec["instance_suffix"],module=cell.module,ports=[spec["fault_port"],spec["ready_port"]],
-                                  added_data_cycles=0,added_external_ports=0)
+                                  added_data_cycles=0,added_external_ports=0,**_relay_source(spec))
 
     def validate_observer_native(self, leaf_text, parse_ports):
         """gen_rtl (native, generated top) form of validate_observer: the observer module must be a declared leaf of
@@ -2752,6 +2794,8 @@ class Landings:
             self.reset_placements.setdefault(tn,{})["collector"]=reduction
             if collector_info["mask"].get("observer"):
                 body=gate_observer(body,self.collector["observer"])
+                relay=observer_relay(self.collector["observer"])
+                if relay:reduction["observer_relay"]=relay
         body, logic = self._local_resets_with_body(tn, key, body, logic)
         # A branch feeding only a local copy does not replace the existing
         # ring-reset fanout implementation or any of its physical sites.
@@ -3610,6 +3654,7 @@ class Landings:
                     lin, ln = (ro, fo), 1
                 collect(f"u_cland_up_{b}", ln, lin[0], lin[1], f"cland_up_ready_{b}", f"cland_up_fault_{b}")
                 outputs.append(dict(bus=b, carries="local", registered_depth=ldep))
+        observer_relay_rec = None
         if tree_bus is None:
             spec = self.collector.get("observer") or {}
             if "OPEN" in (spec.get("module"), spec.get("instance_suffix"), spec.get("fault_port"), spec.get("ready_port")):
@@ -3617,12 +3662,14 @@ class Landings:
             logic.append("    wire cland_up_ready, cland_up_fault;")
             collect("u_cland_up_observer", final_n, final_in[0], final_in[1], "cland_up_ready", "cland_up_fault")
             body = gate_observer(body, self.collector["observer"])
+            observer_relay_rec = observer_relay(self.collector["observer"])
         self._status_anchor_check(tn, key, stages)
         rp["monitor"] = dict(mode="region" if self.region_monitor else "dataflow", raw_reset=rst, depth=depth, tree_bus=tree_bus, stages=stages,
                              outputs=outputs, flops=2*len(stages), data_cycles_added=0,
                              **({"status_input_stages": sin["record"]} if sin["record"] else {}),
                              **({"status_faces": [x for f in faced for x in f[2]], "status_face_flops": 2*len(faced),
-                                 "status_cycles_added": STATUS_FACE_CYCLES} if faced else {}))
+                                 "status_cycles_added": STATUS_FACE_CYCLES} if faced else {}),
+                             **({"observer_relay": observer_relay_rec} if observer_relay_rec else {}))
         return body
 
     def top_rtl(self, text, emitted_modules=None):

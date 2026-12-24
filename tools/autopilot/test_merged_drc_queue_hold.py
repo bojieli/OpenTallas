@@ -220,3 +220,29 @@ def test_two_cores_are_both_named_on_the_job_command_line_and_in_the_hold(monkey
     for k in ("m1__aaaaaaaa", "m2__cccccccc"):
         assert Q.WORK + "/core/" + k in cmd_named and Q.WORK + "/core/" + k in held[0], k
     assert Q.WORK + "/core/m9__bbbbbbbb" not in cmd_named and Q.WORK + "/core/m9__bbbbbbbb" not in held[0]
+
+
+def test_finish_removes_the_unpacked_rec_only_after_this_runs_whitelisted_verdict(monkeypatch):
+    """FLEET-FIX 12-23 + PR-REVIEW #961: PASS / FAIL / LANDING-FAIL of THIS run (staged database sha, else newer than the start) free rec/<name>; every other verdict,
+    a record without a verdict and a stale record (other database sha, or older than the start) keep it"""
+    monkeypatch.setattr(Q, "note_tried", lambda *a, **k: None)
+    sha = UNIT["odb_sha"]
+    rows = [({"verdict": "PASS", "odb_sha256": sha}, None, True), ({"verdict": "FAIL", "odb_sha256": sha}, None, True),
+            ({"verdict": "LANDING-FAIL", "odb_sha256": sha}, None, True),
+            ({"verdict": "PASS"}, ("100", 90.0), True),                                   # no sha in the record: newer than the start
+            ({"verdict": "PASS"}, ("80", 90.0), False),                                   # older than the start: a previous run's record
+            ({"verdict": "PASS"}, None, False),
+            ({"verdict": "PASS", "odb_sha256": "f" * 64}, None, False)]                   # another database's record of the same name
+    rows += [({"verdict": v, "odb_sha256": sha}, None, False) for v in ("UNVERIFIABLE", "NOT RUN", "PENDING", "NA", "WAIVED", "ERROR", "STATIC", "")]
+    rows += [({"odb_sha256": sha}, None, False), ({}, None, False), (None, None, False)]
+    for rec, mt, gone in rows:
+        cmds = []
+        def fake_sh(host, cmd, stdin=None, timeout=900, cmds=cmds, mt=mt):
+            cmds.append(cmd)
+            return (mt[0] + "\n") if (mt and cmd.startswith("stat ")) else ""
+        monkeypatch.setattr(Q, "read_record", lambda name, r=rec: r)
+        monkeypatch.setattr(Q, "sh", fake_sh)
+        assert Q.finish(UNIT, [], NAME, False, (mt or (0, 90.0))[1]) == rec
+        removed = [c for c in cmds if "rm -rf" in c and "/rec/" in c]
+        assert bool(removed) == gone, (rec, mt, cmds)
+        assert not [c for c in cmds if "out/drc" in c and "rm" in c]                      # the record itself stays

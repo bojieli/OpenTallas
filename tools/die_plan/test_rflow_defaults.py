@@ -93,7 +93,7 @@ def test_values_are_the_rulebook_set():
     assert gen_phys.RFLOW == {"slew_margin": 50.0, "cap_margin": 20.0, "gpl_keep_overflow": 0.25,
                               "place_max_fanout": 32, "place_max_transition": 320.0,
                               "max_wire_um": 120.0, "hold_budget_pct": 10.0,
-                              "pg_track_truth": 1, "pg_cell_keepout": 0}
+                              "pg_track_truth": 1, "pg_track_truth_wide": 1, "pg_cell_keepout": 0}
 
 
 def test_pg_track_truth_default_on(tmp_path, monkeypatch):
@@ -102,6 +102,7 @@ def test_pg_track_truth_default_on(tmp_path, monkeypatch):
     assert c["OT_PG_TRACK_TRUTH"] == "1" and (Path(kd) / "pg_track_truth.tcl").is_file()
     for die in gen_phys.RFLOW_DIES:
         assert "export OT_PG_TRACK_TRUTH = 1" in gen_phys.rflow_cfg(die=die)
+        assert "export OT_PG_TRACK_TRUTH_WIDE_SPACING = 1" in gen_phys.rflow_cfg(die=die)     # M6-WIDE-SPACING 12-24
     assert gen_phys.rflow_cfg(die="hbm") == []
     monkeypatch.setenv("OT_RFLOW", "0")
     assert not any("OT_PG_TRACK_TRUTH" in line for line in gen_phys.rflow_cfg(die="s81"))

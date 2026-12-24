@@ -404,6 +404,16 @@ class Uncacheable(Exception):
     pass
 
 
+_COMMENT_RE = re.compile(r'"(?:\\.|[^"\\\n])*"|//[^\n]*|/\*.*?\*/', re.S)
+_INC_ANY_RE = re.compile(r'`include\b')
+_MEM_ANY_RE = re.compile(r'\$readmem[a-z]*\b')
+
+
+def _no_comments(text):
+    """comments -> blanks (newlines kept); string literals are left alone"""
+    return _COMMENT_RE.sub(lambda m: m.group(0) if m.group(0)[0] == '"' else re.sub(r'[^\n]', ' ', m.group(0)), text)
+
+
 def _sha_file(path):
     h = hashlib.sha256()
     try:
@@ -423,10 +433,10 @@ def _kit_path(kit, name, mount='/work'):
     return Path(name)
 
 
-def cache_key(kit, ys_text, yosys, mount='/work'):
+def cache_key(kit, ys_text, yosys, mount='/work', exe_sha256=None):
     """-> (key hex, key document).  Raises Uncacheable when any input cannot be read or the script is not fully understood."""
     files, writes, incdirs = {}, [], []
-    queue = []
+    queue = []                           # (name, scan): scan = read it for `include / $readmem references
     for line in ys_text.splitlines():
         tok = line.split()
         if not tok:
@@ -434,41 +444,58 @@ def cache_key(kit, ys_text, yosys, mount='/work'):
         if tok[0] not in _CACHEABLE_CMDS:
             raise Uncacheable(f'yosys command {tok[0]} is not covered by the key')
         if tok[0] == 'read_liberty':
-            queue.append(tok[-1])
+            queue.append((tok[-1], False))
         elif tok[0] == 'read_verilog':
             rest = tok[1:]
             incdirs += [t[2:] for t in rest if t.startswith('-I') and len(t) > 2]
-            queue += [t for t in rest if not t.startswith('-')]
+            queue += [(t, True) for t in rest if not t.startswith('-')]
         elif tok[0] == 'write_json':
             if len(tok) != 2 or not tok[1].startswith(mount + '/') or '/' in tok[1][len(mount) + 1:]:
                 raise Uncacheable('write_json outside the kit root')
             writes.append(tok[1][len(mount) + 1:])
+    cwd = os.getcwd()
     seen = set()
     while queue:
-        name = queue.pop()
-        if name in seen:
+        name, scan = queue.pop()
+        if (name, scan) in seen:
             continue
-        seen.add(name)
+        seen.add((name, scan))
         path = _kit_path(kit, name, mount)
         files[name] = _sha_file(path)
-        if re.search(r'\.(?:s?v|vh|svh)$', name):
+        if scan:
             try:
                 text = path.read_text(errors='replace')
             except OSError as error:
                 raise Uncacheable(f'unreadable source {name}: {error}')
-            for ref in _INC_RE.findall(text) + _MEM_RE.findall(text):
-                cands = [str(Path(name).parent / ref)] + [str(Path(d) / ref) for d in incdirs] + [ref] + [f'{mount}/{ref}']
-                hit = next((c for c in cands if _kit_path(kit, c, mount).is_file()), None)
-                if hit is None:
+            text = _no_comments(text)
+            incs, mems = _INC_RE.findall(text), _MEM_RE.findall(text)
+            # every `include / $readmem occurrence must be one of the literal forms keyed here; a parameter or macro file
+            # name, a split line, `include after other text on its line ... is not modelled: run the lint normally
+            if len(_INC_ANY_RE.findall(text)) != len(incs) or len(_MEM_ANY_RE.findall(text)) != len(mems):
+                raise Uncacheable(f'{name}: an include/readmem form the key does not model')
+            for ref, nested in [(r, True) for r in incs] + [(r, False) for r in mems]:
+                # (a bare relative name is resolved against the process working directory, which is yosys's too)
+                # yosys resolves a relative name against its working directory, the -I directories and the including
+                # file's directory; which one it takes is not modelled here, so EVERY existing candidate is keyed
+                # (a same-named file in two places with different content can then never be keyed by the wrong one)
+                cands = [str(Path(name).parent / ref)] + [str(Path(d) / ref) for d in incdirs] + [ref, f'{mount}/{ref}']
+                hits = []
+                for c in cands:
+                    if c not in hits and _kit_path(kit, c, mount).is_file():
+                        hits.append(c)
+                if not hits:
                     raise Uncacheable(f'{name}: include/readmem {ref} not found')
-                queue.append(hit)
-    exe = shutil.which(yosys)
-    if not exe:
-        raise Uncacheable(f'yosys binary {yosys} not found')
-    exe = os.path.realpath(exe)
+                queue += [(h, nested) for h in hits]
+    if exe_sha256:                       # yosys runs in a container (gen_lint): the caller names the image id
+        exe_sha = exe_sha256
+    else:
+        exe = shutil.which(yosys)
+        if not exe:
+            raise Uncacheable(f'yosys binary {yosys} not found')
+        exe_sha = _sha_file(os.path.realpath(exe))
     doc = dict(schema=CACHE_SCHEMA, script_sha256=hashlib.sha256(ys_text.encode()).hexdigest(),
-               lint_py_sha256=_sha_file(Path(__file__).resolve()), yosys_sha256=_sha_file(exe),
-               yosys_argv=['-q', '-s', '<script>'], files=dict(sorted(files.items())), writes=sorted(writes))
+               lint_py_sha256=_sha_file(Path(__file__).resolve()), yosys_sha256=exe_sha,
+               yosys_argv=['-q', '-s', '<script>'], cwd=cwd, files=dict(sorted(files.items())), writes=sorted(writes))
     return hashlib.sha256(json.dumps(doc, sort_keys=True).encode()).hexdigest(), doc
 
 
@@ -546,6 +573,13 @@ def yosys_step(kit, ys, yosys, receipt):
                                              entry_sha256=entry_sha, source_kit=json.loads((entry / 'entry.json').read_text()).get('source_kit'))
                 return 0, log
     result = subprocess.run([yosys, '-q', '-s', str(ys)], text=True, stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
+    try:                              # LINT-JOIN 12-24 (PR-REVIEW-4 on #1075): the lint's memory is added to the flow's inside one container cap -> say what it was
+        import resource
+        peak = round(resource.getrusage(resource.RUSAGE_CHILDREN).ru_maxrss / 1024)
+        receipt['yosys_peak_rss_mb'] = peak
+        print(f'RTL_LINT yosys peak RSS {peak} MB (add this to the unit --mem when OT_LINT_JOIN=grt runs it beside the flow)', flush=True)
+    except (ImportError, OSError):
+        pass
     if root is not None and key is not None:
         stored = _cache_store(root, key, doc, kit, result.stdout) if result.returncode == 0 else None
         receipt['lint_cache'] = dict(status='STORED' if stored else 'RUN', key=key,

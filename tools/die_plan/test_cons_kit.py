@@ -260,24 +260,24 @@ def test_cons_m11_accepted_with_stack13_exception():
     assert s == dict(util=0.10, max_layer="M11", pin_layer_adj=0.9)
 
 
-@pytest.mark.parametrize("lb, env", [
-    (None, _M11),                                                         # no plan exception at all
-    ({}, _M11),                                                           # plan without stack_exception
-    ({"stack_exception": {"max": "M10", "reason": "r"}}, _M11),           # exception names another layer
-    (_EXC, dict(_M11, OT_GEN_STACK13_MAX="M9")),                          # stack13 not lifted to M11
-    (_EXC, dict(_M11, OT_GEN_STACK13="0")),                               # stack13 off
-])
-def test_cons_m11_refused_without_matching_stack13_exception(lb, env):
+@pytest.mark.parametrize("lb", [None, {}, {"stack_exception": {"max": "M10", "reason": "r"}}, _EXC])
+def test_cons_m11_needs_no_plan_exception_1223(lb):
+    """OWNER 12-23: up to M11 is no longer an exception: no plan listing is needed (or looked at) for an M11 cons kit"""
+    assert gen_phys.cons_kit_settings(_M11, lb)["max_layer"] == "M11"
+
+
+@pytest.mark.parametrize("env", [dict(_M11, OT_GEN_STACK13_MAX="M9"),             # stack13 not lifted to M11
+                                 dict(_M11, OT_GEN_STACK13="0")])                   # stack13 off: no patch, no windows
+def test_cons_m11_refused_without_the_stack13_lift(env):
     with pytest.raises(ValueError):
-        gen_phys.cons_kit_settings(env, lb)
+        gen_phys.cons_kit_settings(env, _EXC)
 
 
 def test_cons_m10_same_rule():
-    lb = {"stack_exception": {"max": "M10", "reason": "r"}}
     env = dict(_M11, OT_CONS_MAX_LAYER="M10", OT_GEN_STACK13_MAX="M10")
-    assert gen_phys.cons_kit_settings(env, lb)["max_layer"] == "M10"
+    assert gen_phys.cons_kit_settings(env, None)["max_layer"] == "M10"
     with pytest.raises(ValueError):
-        gen_phys.cons_kit_settings(env, None)
+        gen_phys.cons_kit_settings(dict(env, OT_GEN_STACK13="0"), None)
 
 
 @pytest.mark.parametrize("layer", ["M12", "M13", "M1", "M10x", "M011"])

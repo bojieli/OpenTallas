@@ -378,6 +378,76 @@ def probe_why_not(path, where="", env=None):
                                                  " (checked %s)" % where if where else "", got if got else "unset")
 
 
+def stack13_windows(path, n, where="local"):
+    """OWNER 12-23 "up to M11 is no longer an exception": M10 / M11 on stack13 are admitted WITHOUT a unit row when the kit's own pdn.tcl carries the
+    STACK13 keepout block (the PG via-stack windows the die's M12 / M13 stacks land on, stack13.keepout_tcl) for every layer up to M<n>.  Read here only: a kit on
+    another host is read over ssh (one `cat` of pdn.tcl and stack13_kit.json of the judged folder: the single folder with a config.mk, as locally); an unreadable ssh / file,
+    a block that names fewer layers (its windows stop below M<n>) are all False (fail closed: the row path stays)."""
+    if where != "local":
+        return _stack13_windows_remote(path, n, where)
+    d, _why = judged_kit_dir(path)
+    return bool(d) and _stack13_windows_in(d, n)
+
+
+REMOTE_SEP = "\n#OT_STACK13_SEP\n"
+
+
+def _stack13_windows_remote(path, n, host):
+    """the same proof for a kit on ANOTHER host (QC-REBUILD-2 12-23: the kit lives on epyc10, the hold runs on the hub and answered HELD for a kit that is ADMITTED when read locally)"""
+    if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._-]*", host or ""):
+        return False
+    q = shlex.quote(path)
+    sh = ("cd %s 2>/dev/null || exit 3; d=.; if [ ! -f config.mk ]; then set -- gen/*/config.mk; [ $# -eq 1 ] && [ -f \"$1\" ] || exit 4; d=$(dirname \"$1\"); fi; "
+          "cat \"$d/pdn.tcl\" || exit 5; printf '%s'; cat \"$d/stack13_kit.json\" || exit 6" % (q, REMOTE_SEP.replace("\n", "\\n")))
+    try:
+        r = subprocess.run(["ssh", "-n", "-o", "BatchMode=yes", "-o", "ConnectTimeout=8", host, sh], capture_output=True, text=True, timeout=30)
+    except (OSError, subprocess.SubprocessError):
+        return False
+    if r.returncode != 0 or REMOTE_SEP not in r.stdout:
+        return False
+    pdn, kit = r.stdout.split(REMOTE_SEP, 1)
+    return _stack13_proof(pdn, kit, n)
+
+
+def judged_kit_dir(path):
+    """(dir, why): the folder whose config.mk read_config reads for this launch dir -- path itself when it has a config.mk, else its single gen/<name>/ with one.
+    The windows must be proven in exactly that folder.  Several gen folders and none named (no config.mk at the root): (None, why), refused (PR-REVIEW-4 on #928)."""
+    if os.path.isfile(os.path.join(path, "config.mk")):
+        return path, ""
+    gens = sorted(os.path.dirname(f) for f in glob.glob(os.path.join(path, "gen", "*", "config.mk")))
+    if len(gens) == 1:
+        return gens[0], ""
+    if len(gens) > 1:
+        return None, "%d kit folders under %s/gen (%s) and none named: set --dir to the exact gen folder" % (len(gens), path, ", ".join(os.path.basename(g) for g in gens))
+    return None, "no config.mk in %s or its gen/*" % path
+
+
+def _stack13_windows_in(d, n):
+    try:
+        with open(os.path.join(d, "pdn.tcl"), errors="replace") as fh:
+            t = fh.read()
+        with open(os.path.join(d, "stack13_kit.json"), errors="replace") as fh:
+            k = fh.read()
+    except OSError:
+        return False
+    return _stack13_proof(t, k, n)
+
+
+def _stack13_proof(t, kit_json, n):
+    """pdn.tcl text + stack13_kit.json text: the STACK13 block names every layer M8..M<n> and the kit's own record reaches the layer (COORD 12-23)"""
+    blk = re.search(r"^# STACK13 BEGIN\b.*?^# STACK13 END\b", t, re.M | re.S)
+    if not blk:
+        return False
+    try:                                     # the kit's own stack13 record must reach the layer too (COORD 12-23: stack13_kit.json max_routing_layer)
+        got = _layer_n(json.loads(kit_json).get("max_routing_layer"))
+    except (ValueError, AttributeError):
+        return False
+    if not got or got < n:
+        return False
+    want = {"M%d" % k for k in range(8, n + 1)}
+    return any(want <= set(g.split()) for g in re.findall(r"\{([^{}]*)\}", blk.group(0)))     # a layer list naming every layer M8..M<n> (a longer list also proves a lower layer)
+
+
 def judge(text, path, allowed, probe=False, where="", env=None):
     """-> why a kit with this config is not admitted, or ''"""
     n = top_layer(text)
@@ -390,8 +460,11 @@ def judge(text, path, allowed, probe=False, where="", env=None):
         return ""
     elif n > EXCEPTION_TOP:
         why = "MAX_ROUTING_LAYER = M%d: M12 and M13 are die PG / clock / reset; %s" % (n, probe_why_not(path, where, env))
-    elif not admits(allowed, path, text, where):
+    elif not admits(allowed, path, text, where) and not stack13_windows(path, n, where):
         _bw = bound_why(path, getattr(allowed, "bound", ()), text, where)
+        _jd, _jwhy = judged_kit_dir(path)
+        if not _jd and where == "local" and _jwhy.startswith(tuple("0123456789")):
+            return "HELD (OWNER 12-08): M%d on stack13: %s [%s]" % (n, _jwhy, path)
         why = ("M%d on stack13 needs the unit in lanes/M10-M11-EXCEPTIONS.tsv (M9 fix tried and failed); a measurement "
                "run: %s%s%s%s" % (n, probe_why_not(path, where, env), "; " + allowed.note if getattr(allowed, "note", "") else "", "; " + _bw if _bw else "",
                                "; the kit's macro_place sha256 is %s (a row binds to it)" % (macro_sha(path, text, where) or "unreadable")))
@@ -1283,6 +1356,8 @@ def grt_layer_gate(kit, env=None):
         return 0, head + " (accepted: the kit records a low-stack reason: %s)" % low
     if eff in (EXCEPTION_TOP - 1, EXCEPTION_TOP) and got >= FREE_TOP and admits(exceptions(), kit):
         return 0, head + " (accepted: M10-M11 exception unit, router at M%d)" % got
+    if eff in (EXCEPTION_TOP - 1, EXCEPTION_TOP) and got >= FREE_TOP and stack13_windows(str(kit), eff, "local"):
+        return 0, head + " (accepted: M10-M11 on a stack13 kit with proven windows, OWNER 12-23 no longer an exception, router at M%d)" % got
     reason = str(env.get(ALLOW_ENV, "")).strip()
     if reason:
         try:

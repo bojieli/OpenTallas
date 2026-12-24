@@ -241,3 +241,40 @@ def test_default_keep_window_is_two_hours():
     _os.environ.pop("OT_ARCHIVE_KEEP_MAX_H", None)
     m = importlib.reload(AE)
     assert m.ARCHIVED_KEEP_MAX_H == 2.0 and m.ARCHIVED_KEEP_MAX_H < m.ARCHIVED_ROW_MAX_AGE_H
+
+
+def test_the_guard_push_installs_when_the_lookup_outlasts_the_drain_start(arch, tmp_path, monkeypatch):
+    """ARCHIVE-SPACE 12-23: the header epoch is stamped at the END of the lookup, `now` is the drain start; the host's install check must read the HEADER's epoch (it compared
+    with `now`: every host kept a 9 h old list).  The remote command runs for real against a temp HOME."""
+    home, state, host = tmp_path / "home", tmp_path / "state", tmp_path / "host"
+    (home / ".local/state/ot-delete-guard").mkdir(parents=True)
+    (host / ".local/state/ot-delete-guard").mkdir(parents=True)
+    state.mkdir()
+    monkeypatch.setattr(AE, "HOME", str(home))
+    monkeypatch.setattr(AE, "STATE", str(state))
+    (home / ".local/state/ot-delete-guard/counted_dbs.txt").write_text(arch["sha"] + "\tx\n")
+    real, off = time.time, [0]
+    monkeypatch.setattr(AE.time, "time", lambda: real() + off[0])
+    (state / "rtx_verified_dbs.txt").write_text("%s %d root=/r files=0\n" % (AE.RTX_REPORT_HEADER, int(real()) + 200))
+    rows = [["d", "e", "k", "r", str(arch["f"]), "", "1000", arch["sha"], "", "", "", ""]]
+
+    def slow(s):
+        off[0] = 160
+        return AE.archive_lookup(s, str(arch["root"]), AE.AGI_VERIFY_CACHE, 60, AE.ARCHIVE_REVERIFY_S)
+
+    def fake_run(argv, **kw):
+        if argv[0] == AE.SCP[0]:
+            dst = argv[-1].split(":", 1)[1]
+            (host / dst).write_bytes(open(argv[-2], "rb").read())
+            return subprocess.CompletedProcess(argv, 0)
+        return subprocess.run(["bash", "-c", argv[-1]], env=dict(os.environ, HOME=str(host)), capture_output=True)
+    monkeypatch.setattr(AE.subprocess, "run", fake_run) if False else None
+    real_run = subprocess.run
+    monkeypatch.setattr(AE.subprocess, "run", lambda argv, **kw: fake_run(argv, **kw) if argv[0] in (AE.SCP[0], AE.SSH[0]) else real_run(argv, **kw))
+    start = int(real())
+    head = WGA(rows, ["h1"], push=True, lookup=slow)
+    stamp = int(head.split(" ")[2])
+    assert stamp >= start + 150                                           # the header epoch is the later clock reading
+    installed = host / ".local/state/ot-delete-guard/archived_dbs.txt"
+    assert installed.is_file() and installed.read_text().split("\n", 1)[0] == head
+    assert AE.header_epoch(head, 7) == stamp and AE.header_epoch("garbage", 7) == 7

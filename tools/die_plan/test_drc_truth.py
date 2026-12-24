@@ -1047,3 +1047,25 @@ def test_a_truncated_report_in_pass_one_or_a_moved_pass_is_exit_3_not_clean(tmp_
 def test_report_complete_unit():
     assert T.report_complete("") and T.report_complete(LB_RPT)
     assert not T.report_complete(LB_RPT.rstrip("\n")) and not T.report_complete(LB_RPT + "violation type: Metal Spacing\n")
+
+
+def test_real_all_has_every_real_box_and_leaves_the_judgement_unchanged():
+    """COORD 12-24 (cl08d14f0d: 45 real, 39 matched, 6 unknown because real_first keeps 20): real_all lists every real candidate"""
+    marks = [mk("Short", [i, 0, i + 5, 5], "M4", ["net:n1", "net:n2"], []) for i in range(0, 120, 5)] + [mk("Metal Spacing", B_MARK, "M4", ["net:n1", "net:n2"], B_NEAR)]
+    r = T.classify(marks, historical=True)
+    assert r["real_candidates"] == 24 and len(r["real_first"]) == 20            # the old sample is capped
+    assert len(r["real_all"]) == r["real_candidates"]
+    assert {tuple(x["box"]) for x in r["real_all"]} == {(i, 0, i + 5, 5) for i in range(0, 120, 5)}
+    assert all(set(x) == {"rule", "layer", "box", "nets", "why"} and x["rule"] == "Short" and x["nets"] == ["n1", "n2"] for x in r["real_all"])
+    assert r["real_all"][:20] == [{k: x[k] for k in ("rule", "layer", "box", "nets", "why")} for x in r["real_first"]]
+    json.dumps(r)                                                                  # the json file takes it
+    assert (r["report_markers"], r["class_b"]) == (25, 1)                           # counts unchanged
+
+
+def test_embedding_callers_drop_real_all_like_real_first():
+    base = Path(__file__).resolve().parent
+    want = {"signoff.py": 1, "post_edit_drc.py": 1, "../physloop/actions/eco_reroute.py": 3}          # one strip per embedding site
+    for f, n in want.items():
+        t = (base / f).read_text()
+        assert t.count('k not in ("real_first", "real_all")') == n, f
+        assert 'if k != "real_first"' not in t, f                                                      # no site strips real_first alone

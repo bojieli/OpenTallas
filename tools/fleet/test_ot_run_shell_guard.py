@@ -18,7 +18,7 @@ def test_python_source_and_original_help_are_preserved():
     tree = ast.parse(SOURCE)
     help_text = next(n.value.value for n in tree.body
                      if isinstance(n, ast.Assign) and any(isinstance(t, ast.Name) and t.id == "__doc__" for t in n.targets))
-    assert hashlib.sha256(help_text.encode()).hexdigest() == "69e92f684df53bb95f66a922f1b0bcf7cf94f987bd10f8192bf2c6abc293f95d"
+    assert hashlib.sha256(help_text.encode()).hexdigest() == "a91290420bf10318d32e26d689b8e8b220a132e96b2f09adf5eb7781f421a433"
     assert "pkill -f" in help_text  # inert text under Python; never evaluate it
 
 

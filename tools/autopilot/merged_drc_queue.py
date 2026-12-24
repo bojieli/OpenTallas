@@ -777,7 +777,23 @@ def read_record(name):
         return None                       # not run: stays pending
 
 
-def finish(u, units, name, offered):
+FINISHED_VERDICTS = ("PASS", "FAIL", "LANDING-FAIL")
+
+
+def rec_is_this_runs_result(u, name, rec, started):
+    """True when `rec` is a finished verdict (FINISHED_VERDICTS) that THIS run produced: it names the staged database sha, or (no sha in it) its file is newer than `started`"""
+    if not isinstance(rec, dict) or rec.get("verdict") not in FINISHED_VERDICTS:
+        return False
+    if rec.get("odb_sha256"):
+        return rec["odb_sha256"] == u.get("odb_sha")
+    try:
+        mtime = float(sh(HOST, "stat -c %%Y %s/out/drc/%s/record.json" % (WORK, name)).strip())
+    except (subprocess.CalledProcessError, ValueError):
+        return False
+    return started is not None and mtime >= started
+
+
+def finish(u, units, name, offered, started=None):
     """the run has ended: drop its exact offer, remember the candidates, read its record"""
     if offered:
         drop_exact_offer(name)
@@ -786,7 +802,16 @@ def finish(u, units, name, offered):
     except Exception as e:  # noqa: BLE001
         print("MDRC core-run not removed for %s: %s" % (name, e), flush=True)
     note_tried(u, units)
-    return read_record(name)
+    rec = read_record(name)
+    if rec_is_this_runs_result(u, name, rec, started):
+        # FLEET-FIX 12-23 (epyc13 MERGED-DRC/rec ~162 GB): the unpacked copy (6_final.odb / .def, 1.4-3.4 GB per unit) is this run's own input; the finished
+        # record (out/drc/<name>/record.json) is the result.  PR-REVIEW #961: only a WHITELISTED verdict of THIS run (names the staged database sha, else is
+        # newer than the run's start) frees it; UNVERIFIABLE / NOT RUN / PENDING / WAIVED / no verdict / a stale record of the same name keep the inputs.
+        try:
+            sh(HOST, "rm -rf %s" % shlex.quote("%s/rec/%s" % (WORK, name)))
+        except Exception as e:  # noqa: BLE001
+            print("MDRC rec not removed for %s: %s" % (name, e), flush=True)
+    return rec
 
 
 # DISK-RECLAIM-R2 12-16 (COORD review of PR #24): the queue stages a run's inputs (rec/<name>, core/, core-exact/<name>, tool/) on HOST BEFORE its ot-run
@@ -899,6 +924,7 @@ def run_one(u, units):
 
 
 def stage_and_run(u, units, name):
+    started = time.time() - 5            # the host's clock may differ by seconds from this one
     macros = wanted_masters(u)
     push(u["dir"], "%s/rec/%s" % (WORK, name), u)
     exports = core_exports(units, macros)
@@ -941,7 +967,7 @@ def stage_and_run(u, units, name):
     # no deadline on the run: dropping the ssh would leave the job running and release the claim
     subprocess.run(SSH + ["-o", "ServerAliveInterval=60", "-o", "ServerAliveCountMax=10", HUB, cmd])
     wait_run(name)                        # the ssh can end while the job goes on
-    return finish(u, units, name, bool(reg or extra))
+    return finish(u, units, name, bool(reg or extra), started)
 
 
 def main(argv=None):

@@ -326,17 +326,19 @@ def kit_stage(kit, environ=None):
 
 
 def refuse_not_timing_ready(kit, environ=None):
-    """REPAIR-MODE 12-23: a FULL sign-off (stage 2 / 3) of a kit that carries the NOT_TIMING_READY marker has no repair behind it -> SystemExit naming
-    the marker.  Stage 1 (the stage-1 record, signoff.py stage1) and a kit without the marker are untouched."""
-    if not kit or kit_stage(kit, environ) == 1:
+    """REPAIR-MODE 12-23: `signoff.py run` of a kit that carries the NOT_TIMING_READY marker, in the kit itself OR in its parent kit (kit_config root:
+    an ECO folder below a marked kit is the same no-repair route), is refused WHATEVER the stage is: the full record has no stage field, so a stage
+    exemption (OT_STAGE=1, an ECO folder's own stage file) could end SIGNED.  Only `signoff.py stage1` (stage=1, NOT SIGNED) may take such a kit.
+    `environ` is unused (kept for the callers' signature).  A kit without the marker is untouched."""
+    if not kit:
         return
     cfg, root = kit_config(kit)
-    for d in {Path(kit), Path(root)} if root else {Path(kit)}:
+    for d in dict.fromkeys([Path(kit)] + ([Path(root)] if root else [])):
         m = d / NOT_TIMING_READY_MARKER
         if m.is_file():
             raise SystemExit(f"signoff: kit {d} carries the {NOT_TIMING_READY_MARKER} marker (repair_mode stage1: 3_4 repair_design and the 5_1 incremental "
-                             f"repair were skipped; {m.read_text().strip()}): a stage {kit_stage(kit, environ)} sign-off is refused; "
-                             "run stage 2 on a regenerated kit without repair_mode")
+                             f"repair were skipped; {m.read_text().strip()}): `signoff.py run` is refused whatever the stage; "
+                             "use `signoff.py stage1` (writes stage=1, NOT SIGNED) or run stage 2 on a regenerated kit without repair_mode")
 
 
 def library_files_record(out, corners):
@@ -1770,7 +1772,7 @@ def stack14_session(text, kit, od):
 
 def session_tcl(corner, mlibs_ctr, spef, ins_tol=INSERTION_TOL_PS, fanout_max=FANOUT_MAX, odb="6_final.odb",
                 ff_vclk="sdc", ff_bound_ps=None, hold_in_min=None, hold_out_min=None, hold_in_min_ports=None, core_taps_ff=False, hold_out_min_ports=None,
-                ft_decl=None, tap_window=None, droop=None, pair_targets=False, fwd_ring=None, margin_policy=None,
+                ft_decl=None, tap_window=None, hold_out_applied=None, droop=None, pair_targets=False, fwd_ring=None, margin_policy=None,
                 fwd_ring_min=None, retain_child_clock_witness=False, parent_boundary_instances=(), parent_boundary_std_limit=0,
                 static_straps=(), tt_vclk="sdc", native_pad_inputs=(), hard_ins=None, allow_empty=None):
     """tt_vclk: 'rebind' = the TT session alone rebinds the IO vclk to its routed pin-register mean (hard_core_latency
@@ -1788,9 +1790,14 @@ def session_tcl(corner, mlibs_ctr, spef, ins_tol=INSERTION_TOL_PS, fanout_max=FA
     'nominal' sets the OWNER 12.24b/c (setup) uncertainty in-session after read_sdc (unc_policy_tcl); 'legacy' = SDC as written."""
     hin = -float(ins_tol) if hold_in_min is None else float(hold_in_min)
     hout = 0.0 if hold_out_min is None else float(hold_out_min)
-    if hout > 0:
-        raise ValueError(f"hold overlay: min output delay {hout:g} > 0 waives the sender hold check")
-    hout += float(tap_window or 0.0)
+    if hold_out_applied is not None:
+        # kitless record overlay (OUTMIN 12-23): the archived record's session applied this min output delay (contract + tap window, split unknown):
+        # apply exactly that, the window is already in it
+        hout = float(hold_out_applied)
+    else:
+        if hout > 0:
+            raise ValueError(f"hold overlay: min output delay {hout:g} > 0 waives the sender hold check")
+        hout += float(tap_window or 0.0)
     if spef:
         par, src = "read_spef /base/6_final.spef", "spef"
     else:
@@ -2652,6 +2659,7 @@ def run_corner(corner, disc, out, image=IMAGE, docker=DOCKER_DEFAULT, dry=False,
                                                 hold_in_min_ports=lctx.get("hold_in_min_ports_ps"), core_taps_ff=core_overlay,
                                                 hold_out_min_ports=lctx.get("hold_out_min_ports_ps"),
                                                 tap_window=lctx.get("tap_window_ps"),
+                                                hold_out_applied=lctx.get("hold_out_min_applied_ps"),
                                                 droop=droop if corner == "tt" else None,
                                                 pair_targets=ptf is not None,
                                                 fwd_ring=fwd_ring_inputs(Path(disc["sdc"]).read_text()),
@@ -3788,6 +3796,13 @@ def run_sdc_lint(disc, ports, margin_policy=None):
     if disc.get("sdc_lint_ctx"):
         ctx = json.loads(Path(disc["sdc_lint_ctx"]).read_text())
         mode = "kit sdc_lint.json"
+        for k_ in ("seam_hold_source", "hold_out_min_source", "kit_context_source", "fwd_ring_source"):
+            if ctx.get(k_):
+                mode += f"; {k_}: {ctx[k_]}"
+        if ctx.get("kit_context_not_copied"):
+            mode += f"; plan-context keys NOT copied (the record's value is used): {', '.join(ctx['kit_context_not_copied'])}"
+        if ctx.get("kit_context_absent"):
+            mode += f"; NOTE plan-context keys absent, their checks are SKIPPED: {', '.join(ctx['kit_context_absent'])}"
         ips = ctx.get("insertion_ps_source")
         if ips not in (None, "record"):                  # kitless: the TT insertion was read from the SDC itself
             mode += f"; insertion_ps_source {ips}: TT latency check NOT INDEPENDENT (proof = the control on the counted database)"
@@ -3811,14 +3826,31 @@ def run_sdc_lint(disc, ports, margin_policy=None):
         ctx["ft_ports"] = json.loads(Path(disc["ft_ports"]).read_text())
         ctx["ft_interface"] = disc.get("ft_interface_model")
         ctx["ft_require_characterised"] = True
+    # TOOLFIX 12-24 (COORD, rt 1841a0b61abd, cl89 records): a stale sdc_lint.py (no hold_out_min_applied_ps) met a newer kit context and lint() raised TypeError: the record said
+    # FAIL although the SDC was never evaluated.  A lint that did not run is NOT RUN with the tool error; only a parser limit of the lint itself (SdcLintError) stays a FAIL.
+    import inspect
+    try:
+        prm = inspect.signature(sdc_lint.lint).parameters
+        stale = [] if any(p.kind is inspect.Parameter.VAR_KEYWORD for p in prm.values()) else sorted(k for k in ctx if k not in prm)
+    except (TypeError, ValueError):
+        stale = []
+    if stale:
+        return dict(verdict="NOT RUN", mode=mode, reason=f"TOOL ERROR: {getattr(sdc_lint, '__file__', 'sdc_lint')} lint() has no argument {', '.join(stale)} (a stale sdc_lint.py against a newer kit context); the SDC was not evaluated",
+                    errors=[], n_errors=0, tool_error=True, sdc=disc["sdc"], sdc_source=disc["sdc_source"])
     try:
         err = sdc_lint.lint(text, **ctx)
-    except Exception as e:                    # parser limits are a FAIL with the reason, never a pass
+    except getattr(sdc_lint, "SdcLintError", ()) as e:       # a parser limit of the lint is a FAIL with the reason, never a pass
         err = [f"sdc_lint could not evaluate the SDC: {e}"]
+    except Exception as e:                    # any other exception: the lint did not run
+        return dict(verdict="NOT RUN", mode=mode, reason=f"TOOL ERROR: sdc_lint.lint raised {type(e).__name__}: {str(e)[:200]}; the SDC was not evaluated",
+                    errors=[], n_errors=0, tool_error=True, sdc=disc["sdc"], sdc_source=disc["sdc_source"])
     res = dict(verdict="PASS" if not err else "FAIL", mode=mode, errors=err[:40], n_errors=len(err),
                sdc=disc["sdc"], sdc_source=disc["sdc_source"])
-    if disc.get("sdc_lint_ctx") and ctx.get("insertion_ps_source") is not None:
-        res["insertion_ps_source"] = ctx["insertion_ps_source"]
+    if disc.get("sdc_lint_ctx"):
+        # TOOLFIX 12-23 (SIGN-QC-REST coll_n ks897): kitless writes the field only when it SYNTHESISES sdc_lint.json; a donor's sdc_lint.json (copied
+        # from the build that routed the database, older than #897) has none, and the record then carried the key nowhere.  Always say where the TT
+        # insertion came from: the field, or "donor sdc_lint.json" (the original build's own context, independent of this SDC).
+        res["insertion_ps_source"] = ctx.get("insertion_ps_source") if ctx.get("insertion_ps_source") is not None else "donor sdc_lint.json (no insertion_ps_source field)"
     return res
 
 
@@ -4862,6 +4894,18 @@ def export_gate_rc(rec, signoff, rc, write=True):
     return rc
 
 
+def resolve_tt_vclk(requested, core_contract, ff_vclk):
+    """TT IO vclk reference: 'rebind' (routed TT pin-register mean) or 'sdc'.  requested 'rebind' = explicit, any kit
+    (a record signed with the TT rebind, e.g. a kitless re-sign whose FF side is bound-ff: without it TT std min keeps
+    the SDC latency, 108 ps off on lep_pair).  'auto' = rebind only for a hard_core_latency contract kit without a typed
+    io_reference_ps whose FF is not already rebind (KW-FIX-34-SIG); 'sdc' = never."""
+    if requested == "rebind":
+        return "rebind"
+    if requested == "auto" and core_contract and core_contract.get("io_reference_ps") is None and ff_vclk != "rebind":
+        return "rebind"
+    return "sdc"
+
+
 def cmd_run(a):
     base = Path(a.base).resolve() if a.base else find_base(a.run_dir)
     disc = discover(base, kit=a.kit, sdc=a.sdc, record=a.record)
@@ -4920,8 +4964,7 @@ def cmd_run(a):
         # KW-FIX-34-SIG (COORD 11-08 02:06): TT IO against the measured TT pin-flop insertion (rebind basis); FF keeps
         # the reference chosen above (bound-ff).  A typed plan-declared IO reference (io_reference_ps) keeps its
         # declared TT value (core_io_reference: a planning input, not the measured insertion).
-        if getattr(a, "tt_vclk", "auto") == "auto" and core_contract.get("io_reference_ps") is None \
-                and a.ff_vclk != "rebind":
+        if resolve_tt_vclk(getattr(a, "tt_vclk", "auto"), core_contract, a.ff_vclk) == "rebind":
             disc["tt_vclk"] = "rebind"
     elif disc.get("sdc_lint_ctx"):                                  # die-plan kit: the bound (plan) insertion
         lctx = json.loads(Path(disc["sdc_lint_ctx"]).read_text())
@@ -4930,6 +4973,8 @@ def cmd_run(a):
         if lctx.get("insertion_ff_ps") is not None:                 # FLOW 10-25 per-corner binding
             bound = dict(tt=float(lctx["insertion_ps"]), ff=float(lctx["insertion_ff_ps"]),
                          tol=float(lctx.get("insertion_tol_ps", INSERTION_TOL_PS)), source=disc["sdc_lint_ctx"])
+    if getattr(a, "tt_vclk", "auto") == "rebind":     # explicit, any kit: TT IO against the routed TT pin-register mean
+        disc["tt_vclk"] = "rebind"
     if a.ff_vclk == "auto":
         a.ff_vclk = "rebind" if bound else "sdc"
         if bound:
@@ -4948,8 +4993,8 @@ def cmd_run(a):
                            insertion_tol_ps=INSERTION_TOL_PS, fanout_max=FANOUT_MAX,
                            ff_vclk=a.ff_vclk, ff_vclk_contract=a.ff_vclk_contract, insertion_bound=bound,
                            ff_vclk_bound_ps=disc.get("ff_bound_ps"),
-                           **({"tt_vclk": "rebind", "tt_vclk_contract": "hard_core_latency clock_contract: TT IO vs the "
-                               "routed TT pin-register mean (COORD 11-08 02:06, OWNER 11-03 insertion band -> die STA)"}
+                           **({"tt_vclk": "rebind", "tt_vclk_contract": (getattr(a, "tt_vclk_contract", None) or "hard_core_latency clock_contract: TT IO vs the "
+                               "routed TT pin-register mean (COORD 11-08 02:06, OWNER 11-03 insertion band -> die STA)")}
                               if disc.get("tt_vclk") == "rebind" else {}),
                            hold_overlay="set_output_delay -min 0 / set_input_delay -min -40 vs the IO virtual clock",
                            clock_pin_cap=("nominal-r708" if nomcap_dir() is not None else "range"),
@@ -5147,7 +5192,7 @@ def stage1_record(disc, out, image=IMAGE, docker=DOCKER_DEFAULT, name=None, prio
                            **({} if m9["verdict"] == "NA" else {"m9_reservation": m9}),
                            **({} if rl["verdict"] == "NA" else {"route_layer": rl}), **({"die_bays": bays} if bays else {}),
                            **({"kit_hooks": hooks} if hooks else {}),
-                           **({"drc_truth": {k: v for k, v in truth.items() if k != "real_first"} | {"real_first": truth.get("real_first", [])[:5]}} if truth else {})),
+                           **({"drc_truth": {k: v for k, v in truth.items() if k not in ("real_first", "real_all")} | {"real_first": truth.get("real_first", [])[:5]}} if truth else {})),
                pg_connectivity=pgc, backfill_of=pr.get("name") and disc.get("record"), orfs_image=image_record(image, docker))
     auto_export_scan_mark(rec)
     (out / "signoff.json").write_text(json.dumps(rec, indent=1, sort_keys=True, default=str) + "\n")
@@ -5532,6 +5577,122 @@ def cmd_verdict(a):
     return export_gate_rc(rec, a.record, 0 if rec["verdict"] == "SIGNED" else 1, write=bool(getattr(a, "write", False)))
 
 
+REBOUND_NOTE = "REBOUND, timing not repeated"
+
+
+def rebind_lib_host(path, kit=None):
+    """host file of a library path a record names (the corner receipt holds container paths): a host path as is, /work/nomcap/X in nomcap_dir(),
+    a kit-relative /kit or /work/kit path in the kit dir; None when it lives in the ORFS image (checked by image id) or cannot be found"""
+    path = str(path or "")
+    if os.path.isfile(path) and not path.startswith("/OpenROAD-flow-scripts/"):
+        return Path(path)
+    nd = nomcap_dir()
+    if path.startswith("/work/nomcap/") and nd is not None and (nd / Path(path).name).is_file():
+        return nd / Path(path).name
+    for pre in ("/work/kit/", "/kit/"):
+        if kit and path.startswith(pre) and (Path(kit) / path[len(pre):]).is_file():
+            return Path(kit) / path[len(pre):]
+    return None
+
+
+def rebind_refusals(old, disc, image=None):
+    """OWNER/COORD 12-23 (HEAD-DRC-FIX): why `old` (a finished record whose route binding came late) may NOT be rebound to a receipt now; [] = it may.
+    Every sha the record carries (odb, SDC, each corner's libraries) must equal the file hashed now; a missing sha, a file that cannot be hashed,
+    an unfinished or refused run, a SPEF (the record holds no sha of it) and an already rebound record all refuse.  The libraries inside the ORFS image
+    are covered by the image id of the record."""
+    why = []
+    inp, corners = old.get("inputs") or {}, old.get("corners") or {}
+    if old.get("rebound"):
+        why.append("the record is itself a rebound record")
+    if not corners or not all((c or {}).get("done") for c in corners.values()):
+        why.append("a corner session did not finish (refused or incomplete run): timing is not complete")
+    if ((old.get("route") or {}).get("binding") or {}).get("state") in ROUTE_VERIFIED:
+        why.append("the record is already bound to a receipt")
+    try:
+        osha, nsha = inp.get("odb_sha256"), _sha_file(disc["odb"])
+    except (OSError, KeyError, TypeError):
+        osha, nsha = None, None
+    if not osha or osha != nsha:
+        why.append("odb sha256 differs or is missing (record %s, file now %s)" % (str(osha)[:12], str(nsha)[:12]))
+    try:
+        ssha, nsdc = (old.get("sdc_file") or {}).get("sha256"), _sha_file(disc["sdc"])
+    except (OSError, KeyError, TypeError):
+        ssha, nsdc = None, None
+    if not ssha or ssha != nsdc:
+        why.append("SDC sha256 differs or is missing (record %s, file now %s)" % (str(ssha)[:12], str(nsdc)[:12]))
+    if disc.get("spef") or (Path(disc["base"]) / "6_final.spef").is_file():
+        why.append("a SPEF is read by the timing sessions and the record carries no sha256 of it")
+    lf = old.get("library_files") or {}
+    image_libs = 0
+    for c in corners:
+        for e in (lf.get(c) or [None]):
+            if not e or not e.get("sha256"):
+                why.append("library sha256 missing for corner %s" % c)
+                break
+            host = rebind_lib_host(e.get("path"), disc.get("kit"))
+            if host is None:
+                image_libs += str(e.get("path")).startswith("/OpenROAD-flow-scripts/")
+                if not str(e.get("path")).startswith("/OpenROAD-flow-scripts/"):
+                    why.append("library %s cannot be hashed now" % e.get("path"))
+            elif _sha_file(host) != e["sha256"]:
+                why.append("library sha256 differs: %s" % e.get("path"))
+    if image_libs:
+        oid, nid = (old.get("orfs_image") or {}).get("id"), (image_record(image) if image else {}).get("id")
+        if not oid or oid != nid:
+            why.append("ORFS image id differs or is missing (record %s, now %s): its libraries cannot be shown equal" % (oid, nid))
+    return why
+
+
+def rebind_route_refusals(binding, old):
+    """the receipt must be a verified binding of the SAME database with router DRC 0"""
+    why = []
+    if (binding or {}).get("state") not in ROUTE_VERIFIED:
+        why.append("no verified receipt for this database (%s)" % route_warn(binding or {}))
+    elif binding.get("odb_sha256") != (old.get("inputs") or {}).get("odb_sha256"):
+        why.append("the receipt names another odb sha256 (%s)" % str(binding.get("odb_sha256"))[:12])
+    elif binding.get("drc") != 0:
+        why.append("the receipt has DRC %s, not 0" % binding.get("drc"))
+    return why
+
+
+def cmd_rebind(a):
+    """REBIND 12-23 (COORD, HEAD-DRC-FIX): bind a finished record to the route_bind receipt that arrived after its timing, without timing again."""
+    rpath = Path(a.record).resolve()
+    out = Path(a.out).resolve()
+    if out == rpath.parent or (out / "signoff.json").exists():
+        raise SystemExit("rebind: --out must be a new directory (the old record is never overwritten)")
+    old_bytes = rpath.read_bytes()
+    old = json.loads(old_bytes)
+    base = Path(a.base).resolve()
+    disc = discover(base, kit=a.kit, sdc=a.sdc)
+    why = rebind_refusals(old, disc, a.image)
+    if why:
+        print("REBIND REFUSED: " + "; ".join(why))
+        return 4
+    osha = old["inputs"]["odb_sha256"]
+    out.mkdir(parents=True)
+    route = bind_route(disc, route_counts(disc), out, a.image, a.docker, osha)
+    why = rebind_route_refusals(route.get("binding"), old)
+    if why:
+        print("REBIND REFUSED: " + "; ".join(why))
+        shutil.rmtree(out, ignore_errors=True)       # the directory this call created for bind_route's scratch: no record is left behind on a refusal
+        return 4
+    rec = json.loads(old_bytes)
+    rec["route"] = route
+    if a.insertion_target is None and disc.get("sdc_lint_ctx"):
+        a.insertion_target = float(json.loads(Path(disc["sdc_lint_ctx"]).read_text())["insertion_ps"])
+    evaluate(rec, a.insertion_target)
+    rec["rebound"] = dict(note=REBOUND_NOTE, from_record=str(rpath), from_sha256=hashlib.sha256(old_bytes).hexdigest(),
+                          receipt=str(base / "route_binding.json"), receipt_state=route["binding"].get("state"), odb_sha256=osha,
+                          by="signoff.py rebind", tool_commit=_git_head(), at=datetime.datetime.now().astimezone().isoformat(timespec="seconds"))
+    (out / "signoff.json").write_text(json.dumps(rec, indent=1) + "\n")
+    auto_export_enqueue(out / "signoff.json", rec)
+    print("SIGNOFF " + summary_line(rec) + "  [%s]" % REBOUND_NOTE)
+    for r in rec["reasons"]:
+        print(f"  - {r}")
+    return export_gate_rc(rec, out / "signoff.json", 0 if rec["verdict"] == "SIGNED" else 1)
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     sub = ap.add_subparsers(dest="cmd", required=True)
@@ -5552,9 +5713,11 @@ def main(argv=None):
     r.add_argument("--ff-vclk", choices=("auto",) + VCLK_MODES, default="auto",
                    help="IO virtual-clock reference: auto = rebind when the kit carries a per-corner insertion "
                         "binding (FLOW 10-25), else sdc; pin-flop-mean = opt-in FF-only measured reference")
-    r.add_argument("--tt-vclk", choices=("auto", "sdc"), default="auto",
+    r.add_argument("--tt-vclk", choices=("auto", "sdc", "rebind"), default="auto",
                    help="TT IO virtual-clock reference: auto = rebind to the routed TT pin-register mean for a "
-                        "hard_core_latency contract kit (COORD 11-08), else the kit SDC; sdc = always the kit SDC")
+                        "hard_core_latency contract kit (COORD 11-08), else the kit SDC; sdc = always the kit SDC; rebind = explicit for any kit "
+                        "(needs --tt-vclk-contract)")
+    r.add_argument("--tt-vclk-contract", help="source of an explicit --tt-vclk rebind (the record whose TT numbers it reproduces)")
     r.add_argument("--ff-vclk-contract", help="source-pinned measured core clock contract authorizing the FF reference")
     r.add_argument("--ff-bound-ps", type=float,
                    help="bound-ff: declared FF IO insertion (ps) for an already-routed core kit whose sdc_lint ctx has no "
@@ -5586,6 +5749,16 @@ def main(argv=None):
     s1.add_argument("--out", required=True)
     s1.add_argument("--image", default=IMAGE)
     s1.add_argument("--docker", default=DOCKER_DEFAULT)
+    rb = sub.add_parser("rebind", help="bind a finished record to the route_bind receipt that arrived after its timing (no timing repeated; "
+                        "refuses on any sha difference or missing sha); writes a NEW record, never the old one")
+    rb.add_argument("--record", required=True)
+    rb.add_argument("--base", required=True, help="the database dir holding 6_final.odb and the receipt (route_binding.json)")
+    rb.add_argument("--kit")
+    rb.add_argument("--sdc")
+    rb.add_argument("--out", required=True)
+    rb.add_argument("--insertion-target", type=float)
+    rb.add_argument("--image", default=IMAGE)
+    rb.add_argument("--docker", default=DOCKER_DEFAULT)
     v = sub.add_parser("verdict")
     v.add_argument("record")
     v.add_argument("--insertion-target", type=float)
@@ -5617,6 +5790,8 @@ def main(argv=None):
         return 1 if lp else 0
     if a.cmd == "refresh-coverage":
         return cmd_refresh_coverage(a)
+    if a.cmd == "rebind":
+        return cmd_rebind(a)
     if a.cmd == "stage1":
         return cmd_stage1(a)
     if a.cmd == "bundle":
@@ -5628,6 +5803,8 @@ def main(argv=None):
         ap.error("--ff-bound-ps requires --ff-vclk bound-ff")
     if a.cmd == "run" and a.ff_bound_ps is not None and not (a.ff_vclk_contract or "").strip():
         ap.error("--ff-bound-ps requires --ff-vclk-contract (source of the declared FF insertion)")
+    if a.cmd == "run" and a.tt_vclk == "rebind" and not (a.tt_vclk_contract or "").strip():
+        ap.error("--tt-vclk rebind requires --tt-vclk-contract")
     if a.cmd == "run" and a.ff_vclk == "pin-flop-mean" and not (a.ff_vclk_contract or "").strip():
         ap.error("--ff-vclk pin-flop-mean requires --ff-vclk-contract (measured core clock contract)")
     return cmd_run(a) if a.cmd == "run" else cmd_verdict(a)

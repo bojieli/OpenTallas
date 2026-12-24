@@ -45,6 +45,7 @@ import hashlib
 import bisect
 import json
 import math
+import os
 import re
 import sys
 from collections import defaultdict
@@ -89,11 +90,11 @@ def pg_grid(P, pg=None):
     the plan row), and pg_rects() turns them into pdngen's stripes with pg_regions.region_model (fit-inside-region,
     inner-edge trimming to the last same-net crossing).  pdn_model_match.py checks that model against a real pdngen
     dump per die.  A plan without domains returns the core rows unchanged (byte-identical PG)."""
-    core = json.loads(Path(pg).read_text())["grid"] if pg else P.die.get("pg", {}).get("grid", [])
+    import pg_regions
+    core = pg_regions.stack13_rows(P.die, json.loads(Path(pg).read_text())["grid"] if pg else P.die.get("pg", {}).get("grid", []))
     doms = P.die.get("pg", {}).get("domains") or []
     if not doms:
         return core
-    import pg_regions
     rows = []
     for r in pg_regions.regions(dict(P.die, outline_um=[P.W, P.H], pg=dict(P.die.get("pg", {}), grid=core))):
         k = "ot_pg_%d" % len({q["region"] for q in rows})
@@ -117,13 +118,63 @@ def _cut(lo, hi, holes):
     return out
 
 
-def pg_rects(P, grid):
+PG_PADS_ENV = "OT_DIE_PG_PADS"
+
+
+def pg_pads(P, path=None):
+    """[(net, layer, x0, y0, x1, y1)] of the supply pins' pad stacks of a stack-13 die (M8..M11, one rect per layer and
+    supply pin; json or json.gz list of {"net", "layer", "um": [x0, y0, x1, y1]}).  A stack-13 die has no die M8/M9
+    power straps; die_pg_stack13.py writes only these pad stacks there, so they are the die's M8/M9 PG metal.  path
+    defaults to $OT_DIE_PG_PADS; missing with the stack-13 model on = FileNotFoundError.  Any other die: []."""
+    import pg_regions
+    if not pg_regions.no_die_m8m9(P.die):
+        return []
+    path = path or os.environ.get(PG_PADS_ENV)
+    if not path or not Path(path).is_file():        # COORD 12-23: the switch is on and the pads are missing: an error, never silence
+        raise FileNotFoundError("stack-13 PG model on (%s) but the pad-stack file is missing: %s ($%s)" % (
+            "die_layers M12/M13" if S.is_stack13_die(P.die.get("layer_budget")) else "$" + pg_regions.PG_MODEL_ENV, path, PG_PADS_ENV))
+    import gzip
+    op = gzip.open if str(path).endswith(".gz") else open
+    with op(path, "rt") as f:
+        rows = json.load(f)
+    return [(r["net"], r["layer"], *map(float, r["um"])) for r in rows]
+
+
+def pg_model_record(P, grid_layers=None):
+    """COORD 12-23: what the die kit says about the PG grid it used: the model, the switch value, the die M8/M9 stripe layers of the grid,
+    the pad-stack file and its sha256 (file bytes).  Checked by pg_model_check; written as pg_model.json next to obs.tcl."""
+    import pg_regions
+    on = pg_regions.no_die_m8m9(P.die)
+    path = os.environ.get(PG_PADS_ENV) or ""
+    sha = hashlib.sha256(Path(path).read_bytes()).hexdigest() if path and Path(path).is_file() else None
+    return dict(model="stack13" if on else "plan", switch=os.environ.get(pg_regions.PG_MODEL_ENV, ""), die_layers=(P.die.get("layer_budget") or {}).get("die_layers"),
+                grid_layers=sorted(grid_layers if grid_layers is not None else {g["layer"] for g in pg_grid(P)}), pads_file=path or None, pads_sha256=sha)
+
+
+def pg_model_check(rec):
+    """-> [why not] when the recorded switch contradicts the grid really drawn: stack-13 model with an M8/M9 stripe in the grid; the pad file given while the
+    model is off (its pads would be silently ignored); the pad file's sha256 not the one the producer stated ($OT_DIE_PG_PADS_SHA256)"""
+    bad = []
+    if rec["model"] == "stack13" and {"M8", "M9"} & set(rec["grid_layers"]):
+        bad.append("stack-13 PG model on but the grid still has die %s stripes" % "/".join(sorted({"M8", "M9"} & set(rec["grid_layers"]))))
+    if rec["model"] != "stack13" and rec["pads_file"]:
+        bad.append("$%s names a pad-stack file but the stack-13 PG model is off: the pads would be ignored" % PG_PADS_ENV)
+    want = os.environ.get("OT_DIE_PG_PADS_SHA256")
+    if want and rec["pads_sha256"] != want:
+        bad.append("pad-stack file sha256 %s is not the producer's %s" % (rec["pads_sha256"], want))
+    return bad
+
+
+def pg_rects(P, grid, pads=None):
     """[(net, layer, x0, y0, x1, y1)] of every die PG stripe; the same stripe rule as die_trial.pg_stripes, with the
     net of every stripe (VDD/VSS alternate within one pitch) and optional region-limited rows (row["rect_um"]).
 
     Rows from pg_grid() with die.pg.domains also carry phase="die" (offset measured from the die origin, as
     pg_regions.pdn_tcl), clear_um (the stripe's own spacing kept from every region edge that is not the die edge) and
-    holes_um (rects the stripe is cut out of, bloated by clear_um: the core grid around the PHY regions)."""
+    holes_um (rects the stripe is cut out of, bloated by clear_um: the core grid around the PHY regions).
+
+    A stack-13 die has no die M8/M9 straps (pg_grid drops those plan rows); its supply pins' pad stacks (pads= or
+    $OT_DIE_PG_PADS, see pg_pads) are appended as rects instead.  Any other die: unchanged."""
     out = []
     reg = [g for g in grid if g.get("region")]
     if reg:                                   # pg_grid() regions: the pdngen model (pg_regions.region_model)
@@ -167,6 +218,7 @@ def pg_rects(P, grid):
                 for s0, s1 in (_cut(a0, a1, [(h0 - mh, h1 + mh) for h0, h1 in cut]) if cut else [(a0, a1)]):
                     out.append((nets[j], g["layer"]) + ((a, s0, b, s1) if V else (s0, a, s1, b)))
             pos += g["pitch_um"]
+    out += pads if pads is not None else pg_pads(P)
     return out
 
 

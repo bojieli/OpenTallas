@@ -531,9 +531,10 @@ def resolve(layer_budget, env, plan_known=True):
         low_reason = reason
     if n > 11:
         raise StackCeilingRefused(f"stack13: max layer {mx}: no block signal on M12 or above")
-    if n >= 10 and plan_known and not (isinstance(exc, dict) and exc.get("max") == mx):
-        raise StackCeilingRefused(f"stack13: OT_GEN_STACK13_MAX={mx} needs the plan's listed exception layer_budget.stack_exception = "
-                                  f"{{\"max\": \"{mx}\", \"reason\": ...}} (M1-M11 is the only exception to M1-M9)")
+    if n >= 10 and not (off or plan_low):
+        pass          # OWNER 12-23 "up to M11 is no longer an exception": the stack13 patch (keepout_tcl windows up to this layer) is what admits M10 / M11; no unit row needed
+    elif n >= 10 and plan_known and not (isinstance(exc, dict) and exc.get("max") == mx):
+        raise StackCeilingRefused(f"stack13: OT_GEN_STACK13_MAX={mx} asks M10 / M11 without the stack13 patch (OT_GEN_STACK13=0 / stack_layers != 13): refused")
     return dict(wanted=not (off or plan_low), max_layer=mx, low_stack_reason=low_reason, exception=exc if n >= 10 else None, asked=asked,
                 cons_cap=cons_cap, cons_req=cons_req)
 

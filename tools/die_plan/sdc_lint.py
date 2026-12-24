@@ -389,8 +389,8 @@ def root_s2_async_block(port, root):
 
 def lint(text, *, period_ps, insertion_ps, insertion_tol_ps, clock_ports, inputs, outputs,
          unc_setup_ps=None, unc_hold_ps=None, time_unit_ps=1.0, liberty_unit_ps=None,
-         io_floor_ps=None, port_latency_ps=None, port_period_mult=None, insertion_ff_ps=None, straps=None, insertion_ps_source=None,
-         hold_in_min_ps=None, hold_out_min_ps=None, seam_hold_ps=None, hold_in_min_ports_ps=None,
+         io_floor_ps=None, port_latency_ps=None, port_period_mult=None, insertion_ff_ps=None, straps=None, insertion_ps_source=None, seam_hold_source=None, fwd_ring_source=None,
+         hold_in_min_ps=None, hold_out_min_ps=None, seam_hold_ps=None, hold_in_min_ports_ps=None, hold_out_min_applied_ps=None, hold_out_min_source=None, kit_context_source=None, kit_context_absent=None,
          reset_pad_pins=None, root_async_reset=False, ft_ports=None, ft_interface=None,
          ft_require_characterised=False, tap_window_ps=None, forwarded_clock_outputs=None, ring_clock_ports=None,
          landed_clock_inputs=None, edge_clock_latency_ps=None, pad_clock_inputs=None, pad_clock_outputs=None,
@@ -399,7 +399,8 @@ def lint(text, *, period_ps, insertion_ps, insertion_tol_ps, clock_ports, inputs
     """lint an SDC.  inputs / outputs: non-clock port (bus) names; clock_ports: the tap ports.  io_floor_ps
     {port: (min_max_delay_ps)}: the declared IO budget per port (max delay must not be below it).  port_latency_ps
     {tap port: ps}: the plan's CP2 early core taps (source latency = -early on exactly those ports).
-    hold_in_min_ps / hold_out_min_ps / seam_hold_ps: the plan's opt-in seam hold contract (gen_phys.seam_hold);
+    hold_in_min_ps / hold_out_min_ps / seam_hold_ps: the plan's opt-in seam hold contract (gen_phys.seam_hold); seam_hold_source / fwd_ring_source: text, where a
+    kitless context took seam_hold_ps / the forwarded-ring tags from (not read);
     absent = legacy (min input <= -insertion_tol, min output <= 0).  hold_in_min_ports_ps {input port: ps}: IO-HOLD
     option A per-port min input delay limits (gen_phys.input_hold_min: the sender's guaranteed output-min) replacing
     the contract limit on exactly those ports.  ft_ports: the kit's 12.2a1 ft declaration (ft_ports.json: ports + arcs +
@@ -558,6 +559,7 @@ def lint(text, *, period_ps, insertion_ps, insertion_tol_ps, clock_ports, inputs
     edge_ex = {}
     cdc_form = (re.compile(r"set_max_delay -ignore_clock_latency (\S+) -from \[get_clocks (\S+)\] -to \[get_clocks (\S+)\]"),
                 re.compile(r"set_false_path -hold -from \[get_clocks (\S+)\] -to \[get_clocks (\S+)\]"))
+    edge_min = re.compile(r"set_min_delay -ignore_clock_latency (\S+) -from \[get_clocks (\S+)\] -to \[get_clocks (\S+)\]")
     for cmd in _split_cmds(text):
         try:
             w = _words(cmd)
@@ -568,19 +570,25 @@ def lint(text, *, period_ps, insertion_ps, insertion_tol_ps, clock_ports, inputs
                 if pad_out.get('pma_tck', {}).get('source_clock_port') != 'clk':
                     err.append('pad_clock: physical export hook without typed pma_tck-from-clk contract')
                 continue
-            if edge_cdc and c in ("set_max_delay", "set_false_path"):
-                m = (cdc_form[0] if c == "set_max_delay" else cdc_form[1]).fullmatch(" ".join(w))
-                ecl = {clk_src[p_]: p_ for p_ in edge_cdc if p_ in clk_src}
+            if edge_cdc and c in ("set_max_delay", "set_min_delay", "set_false_path"):
+                # EDGE-MIN-1224 (COORD): a declared edge clock's hold side is `set_false_path -hold` OR `set_min_delay -ignore_clock_latency V` with
+                # V >= 0 (the min bound 0 says the hold slack is checked against zero: equal to or stricter than no hold check).  A clock that
+                # is also a LANDED clock keeps the landing form (both forms stay with the landing check below).
+                m = (cdc_form[0] if c == "set_max_delay" else edge_min if c == "set_min_delay" else cdc_form[1]).fullmatch(" ".join(w))
+                landed_names = {clk_src.get(q) for q in land_l}
+                ecl = {clk_src[p_]: p_ for p_ in edge_cdc if p_ in clk_src and clk_src[p_] not in landed_names}
                 if m and (m.group(m.lastindex - 1) in ecl or m.group(m.lastindex) in ecl):
                     a_, b_ = m.group(m.lastindex - 1), m.group(m.lastindex)
-                    kind = "max" if c == "set_max_delay" else "hold"
+                    kind = "max" if c == "set_max_delay" else "min" if c == "set_min_delay" else "hold"
                     e_ = a_ if a_ in ecl else b_
                     if {a_, b_} != {e_, "clk"}:
                         err.append(f"edge cdc: exception {a_}->{b_} is not between a declared edge clock and clk: {cmd}")
                         continue
-                    v = _num(m.group(1), "delay") * u if kind == "max" else 0.0
+                    v = _num(m.group(1), "delay") * u if kind in ("max", "min") else 0.0
                     if kind == "max" and abs(v - float(edge_cdc[ecl[e_]])) > EPS:
                         err.append(f"edge cdc: max delay {a_}->{b_} = {v:g} ps, not the declared {edge_cdc[ecl[e_]]:g} ps")
+                    if kind == "min" and v < -EPS:
+                        err.append(f"edge cdc: min delay {a_}->{b_} = {v:g} ps is below 0 (weaker than the hold exception it stands for)")
                     if (kind, a_, b_) in edge_ex:
                         err.append(f"edge cdc: {kind} exception {a_}->{b_} given twice")
                     edge_ex[(kind, a_, b_)] = v
@@ -958,10 +966,15 @@ def lint(text, *, period_ps, insertion_ps, insertion_tol_ps, clock_ports, inputs
         n = clk_src.get(p_)
         if n is None:
             continue                  # reported as 'clock tap port has no create_clock'
+        if p_ in land_l:              # a landed clock: the landing check above owns the lines; the declared value must be that window
+            if abs(float(edge_cdc[p_]) - land_window) > EPS:
+                err.append(f"edge cdc: declared {n} max delay {float(edge_cdc[p_]):g} ps != the landed-crossing window {land_window:g} ps")
+            continue
         for k in ("max", "hold"):
             for a_, b_ in ((n, "clk"), ("clk", n)):
-                if (k, a_, b_) not in edge_ex:
-                    err.append(f"edge cdc: declared {n} has no {'set_max_delay' if k == 'max' else 'set_false_path -hold'} {a_}->{b_}")
+                if (k, a_, b_) in edge_ex or (k == "hold" and edge_ex.get(("min", a_, b_), -1.0) >= -EPS):
+                    continue
+                err.append(f"edge cdc: declared {n} has no {'set_max_delay' if k == 'max' else 'set_false_path -hold (or set_min_delay -ignore_clock_latency 0)'} {a_}->{b_}")
     for p_ in pad_cdc:
         n = clk_src.get(p_)
         if n is None:
@@ -1066,7 +1079,12 @@ def lint(text, *, period_ps, insertion_ps, insertion_tol_ps, clock_ports, inputs
         for m in ("max", "min"):
             if m not in odly[p]:
                 err.append(f"ports: output {p} has no {m} output delay")
-        if "min" in odly[p] and odly[p]["min"][1] > out_lim + tw + EPS:
+        if hold_out_min_applied_ps is not None:
+            # kitless, record overlay (TOOLFIX 12-23, COORD): the archived record applied this min output delay (contract + tap window, split unknown);
+            # the constraint under test must carry exactly the applied value on every output
+            if "min" in odly[p] and abs(odly[p]["min"][1] - float(hold_out_min_applied_ps)) > EPS:
+                err.append(f"hold: output {p} min output delay {odly[p]['min'][1]:g} ps != the record's applied {float(hold_out_min_applied_ps):g} ps")
+        elif "min" in odly[p] and odly[p]["min"][1] > out_lim + tw + EPS:
             err.append(f"hold: output {p} min output delay {odly[p]['min'][1]:g} ps > {out_lim + tw:g} ps "
                        "(sender hold check waived)")
     for p, fl in (io_floor_ps or {}).items():

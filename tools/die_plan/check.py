@@ -90,6 +90,7 @@ import bisect
 from functools import cache
 import json
 import math
+import os
 import re
 import sys
 from collections import defaultdict
@@ -890,7 +891,13 @@ def lane_geometry(P, lid):
         fin = P.die_face(part, s.get("in_face", "W"))
         fout = P.die_face(part, s.get("out_face", "E"))
         seg = zroute(pa, pb, fin, fout)
-        L = plen(seg)
+        # STREET-SPLIT: pa lies on the UPSTREAM partition's out face, so zroute(pa, pb) = street + the route inside this
+        # partition. The slot's own stations only cover the inside part: its route starts at the point of the in face
+        # level with pa; the street (pa -> that point) is a hop of its own, judged by check_street_hops.
+        x0, y0, x1, y1 = P.rect(part)
+        entry = {"W": (x0, pa[1]), "E": (x1, pa[1]), "S": (pa[0], y0), "N": (pa[0], y1)}[fin]
+        seg_in = zroute(entry, pb, fin, fout)
+        L = plen(seg_in)
         k = int(s.get("stations", 1))
         from ft_full_stage import load, centre
         full = load(P, P.parts[part]["type"])
@@ -904,9 +911,10 @@ def lane_geometry(P, lid):
                 # every real typed input bit, not an unused moved S0 hint.
                 st[0] = input_site((pa[0], pa[1], fin))
         else:
-            st = [point_at(seg, L * j / k) for j in range(k)]
+            st = [point_at(seg_in, L * j / k) for j in range(k)]
         regs.extend(st)
-        xs.append(dict(part=part, slot=slot, len_um=round(L, 1), stations=k))
+        xs.append(dict(part=part, slot=slot, len_um=round(L, 1), stations=k, street_um=round(plen(seg) - L, 1),
+                       up_part=P.face_part(a)))
         pts.extend(seg[1:])
     regs.append(P.port_point(ln["ports"][-1]))
     return pts, regs, xs
@@ -1302,6 +1310,47 @@ def check_ft_s0_window(P, R, max_msgs=40):
     return dict(slots=slots, over_reach=n, worst=[dict(um=a, type=b, slot=c) for a, b, c in worst[:10]])
 
 
+def street_hop_stage1(environ=None):
+    """COORD 12-23 (grown S81: 124 street-hop errors since #898 failed every row gate): only OT_STAGE=1 (named, exactly) makes a street hop over
+    the reach a WARN (class STREET_HOP, stage_profile); unset / invalid / 2 / 3 / OT_STAGE1_STRICT=1|STREET_HOP keep the ERROR."""
+    env = os.environ if environ is None else environ
+    if str(env.get("OT_STAGE") or "").strip() != "1":
+        return False
+    try:
+        import stage_profile as SP
+    except ImportError:
+        return False
+    return SP.is_advisory("STREET_HOP", environ)
+
+
+def check_street_hops(P, R, geo):
+    """STREET-SPLIT: the hop from the last station before a crossed partition, over the street and the mandatory pins,
+    to the first station inside it (S0) is judged on its own: every one of them is <= reach or an ERROR 'street'
+    (one per lane crossing, not only the worst hop of the lane that check_hops names). The slot's stations check
+    (check_hops) charges the slot only with the route inside its own partition.
+    At OT_STAGE=1 (street_hop_stage1) each is a WARN 'street' "STREET-HOP STAGE1-ADVISORY ..." plus one count line: the list stays, it is a die obligation
+    of the die owner (stage 2 / 3 and strict keep the ERROR)."""
+    demote = street_hop_stage1()
+    n = 0
+    for lid, (pts, regs, xs) in geo.items():
+        reach = min(float(P.lanes[lid].get("reach_um", P.reach)), P.reach)
+        hops = lane_pin_hops(P, lid, regs)
+        index = 0
+        for x in xs:
+            if index < len(hops) and hops[index] > reach + EPS:
+                msg = (f"lane {lid}: street hop {index} from {x['up_part']} over {x['street_um']:.0f} um of street to "
+                       f"{x['part']}.{x['slot']} S0 is {hops[index]:.0f} um > reach {reach:.0f} (add stations in the street between "
+                       "the partitions, a die-level row; the slot's own stations do not cover it)")
+                if demote:
+                    R.warn("street", "STREET-HOP STAGE1-ADVISORY " + msg, lane=lid)
+                    n += 1
+                else:
+                    R.err("street", msg, lane=lid)
+            index += x["stations"]
+    if n:
+        R.warn("street", f"STREET-HOP STAGE1-ADVISORY: {n} street hop(s) over the reach listed above; a die obligation (OT_STAGE=2 or OT_STAGE1_STRICT=STREET_HOP restores the ERROR)")
+
+
 def check_hops(P, R, geo):
     worst = []
     from die_hop_scan import pin_table, first_internal_hops
@@ -1361,8 +1410,9 @@ def check_hops(P, R, geo):
             if sp > smax + EPS:
                 detail = "exact per-bit internal hop" if key[1] in full else (
                     "real normal input S0->S1" if first(*key)[0] > x['len_um']/max(1,x['stations'])
-                    else f"{x['len_um']:.0f}um route / {x['stations']} stations")
+                    else f"{x['len_um']:.0f}um route inside the partition / {x['stations']} stations")
                 R.err("stations", f"type {key[0]} slot {key[1]}: {detail} = {sp:.0f} um > ft_station_max_um {smax:.0f}", type=key[0])
+    check_street_hops(P, R, geo)
     worst.sort(reverse=True)
     result = []
     for _, lid, h, reach in worst[:10]:

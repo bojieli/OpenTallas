@@ -1996,6 +1996,8 @@ def for_type_uncached(P, tn, reach=None):
             T["start_raw_used"] = raw_used
         if relay_lockup(P, tn):
             T["relay_lockup"] = relay_lockup_form(P)
+        if relay_copies(P, tn):
+            T["relay_copies"] = relay_copies(P, tn)
         if T["entry"] == "sync" and lock_stages(P):
             q = root_qualifier(P)
             T["lock"] = dict(inst=q["inst"], pin=q["pin"], stable=q["stable"], stages=lock_stages(P))
@@ -2039,6 +2041,8 @@ def for_type_uncached(P, tn, reach=None):
              relay_driver=relay_driver(P, tn))
     if relay_lockup(P, tn):
         T["relay_lockup"] = relay_lockup_form(P)
+    if relay_copies(P, tn):
+        T["relay_copies"] = relay_copies(P, tn)
     if T["relay_driver"]:
         T["relay_pair_boxes"] = blockages(P.types[tn])
     return _type_root_entry_negedge(P, tn, _type_pin_entry_phase(P, tn, _type_pin_entry_delay(P, tn, _type_pin_entry_fall(P, tn, _type_pin_root_copies(P, tn, T)))))
@@ -3117,6 +3121,53 @@ def wavefront_min_depth(t):
     return depth
 
 
+def apply_extra_relays(T, rows, reach, outline, clear=0.0):
+    """EXTRA-RELAYS (COORD 12-23): append the plan's declared stand-in relays to tree T, taken as given (never rebuilt, never renumbered).
+    Each row {name rst_rl_<n>, xy, depth, parent, reason}: the parent is a relay net of the tree at depth - 1 (rst_root_n = depth 0), the hop
+    is within `reach`, the site inside the outline, the name beyond every generated rst_rl_<k> (so no generated name moves) and unused.
+    ResetError on any violation (a stale declaration is an error, never re-used silently).  Returns T (copy) with the rows added as kind 'stand_in'."""
+    if not rows:
+        return T
+    import copy
+    T = copy.deepcopy(T)
+    relays = T["relays"]
+    by_q = {r["q"]: r for r in relays}
+    root = relays[0]["d"] if relays else None
+    gen = [int(r["q"].rsplit("_", 1)[1]) for r in relays if re.fullmatch(r"rst_rl_\d+", r["q"])]
+    top = max(gen) if gen else -1
+    w, h = outline
+    names = {r["name"] for r in relays}
+    for row in rows:
+        n = row["name"]
+        k = int(n.rsplit("_", 1)[1])
+        if n in by_q or k <= top:
+            raise ResetError(f"reset.extra_relays {n}: name must be beyond every generated relay (highest rst_rl_{top}) and unused: re-plan")
+        par = row["parent"]
+        pd = 0 if par == root else (by_q[par]["depth"] if par in by_q else None)
+        if pd is None:
+            raise ResetError(f"reset.extra_relays {n}: parent {par} is not a relay of the tree: re-plan")
+        if int(row["depth"]) != pd + 1:
+            raise ResetError(f"reset.extra_relays {n}: depth {row['depth']} but parent {par} is at depth {pd}")
+        pxy = T["root"] if par == root else by_q[par]["xy"]
+        x, y = map(float, row["xy"])
+        if _man(pxy, (x, y)) > reach + 1e-6:
+            raise ResetError(f"reset.extra_relays {n}: hop {_man(pxy, (x, y)):.1f} um from {par} exceeds the reach {reach:g}")
+        if not (clear <= x <= w - clear and clear <= y <= h - clear):
+            raise ResetError(f"reset.extra_relays {n}: site ({x:g}, {y:g}) is outside the outline")
+        nm = f"u_rrl_{k}"
+        if nm in names:                       # a tap relay is named u_rrl_<its index>, unrelated to its rst_n_t net: never two instances of a name (native reset export)
+            hit = [re.fullmatch(r"u_rrl_(\d+)", x) for x in names]
+            nm = "u_rrl_%d" % (max(int(m.group(1)) for m in hit if m) + 1)
+        names.add(nm)
+        relays.append(dict(name=nm, xy=[x, y], d=par, q=n, depth=int(row["depth"]), tap=None, kind="stand_in"))
+        by_q[n] = relays[-1]
+    xy = {r["q"]: r["xy"] for r in relays}
+    xy[root] = T["root"]
+    T["max_hop_um"] = round(max(_man(xy[r["d"]], r["xy"]) for r in relays), 1)
+    T["n_tree"] = sum(r["kind"] != "pad" for r in relays)
+    return T
+
+
 def _wf_type_tree(P, tn):
     cache = P.__dict__.setdefault("_reset_tree_cache", {})
     key = ("wf_tree", tn)
@@ -3152,6 +3203,7 @@ def _wf_type_tree0(P, tn):
                box_out=(CLEAR_UM, CLEAR_UM, w-CLEAR_UM, h-CLEAR_UM), walls=walls(P, tn),
                site_names=t.get("reset_relay_names") == "site")
     T = resite_type(P, tn, T)
+    T = apply_extra_relays(T, t.get("reset", {}).get("extra_relays"), relay_um(P, tn), (w, h), CLEAR_UM)
     T.update(n_clock_taps=len(_taps(P, tn)), n_reset_consumers=len(taps),
              local_reset_taps=bool(t.get("reset", {}).get("local_taps_um")), outs=[[x, y] for _, x, y in outs], core_resets=core_rst)
     return T
@@ -4020,6 +4072,53 @@ def relay_driver(P, tn):
     return bool(P.reset.get("relay_driver")) or tn in (P.reset.get("relay_driver_types") or [])
 
 
+def relay_copies(P, tn):
+    """Opt-in K copies of named relays (SVC-LO-RTL 12-23, QC coll_core u_rrl_20: 42 sinks behind one gated tap flop, -475 ps TT):
+    reset.relay_copies = {type: {relay name: K}}, 2 <= K <= 8.  Each named relay is emitted K times: the relay itself and
+    K-1 copies <name>_k1.. with the same cell, d, run, depth and site, q net <q>_k<i>; the copies are
+    (* keep_hierarchy, keep *) so synthesis cannot merge them back, and they release on the SAME cycle (same d / run / depth).
+    The copy nets are declared, not wired: the consumers are moved onto them by the post-place sink split (the RTL does not know
+    the clock-tap regions of the sinks).  Absent = {} (every tree and kit byte-identical)."""
+    cfg = P.reset.get("relay_copies")
+    if not cfg:
+        return {}
+    if not isinstance(cfg, dict) or not all(isinstance(v, dict) for v in cfg.values()):
+        raise ResetError('reset.relay_copies must be {type: {relay name: K}}')
+    bad = sorted(set(cfg) - set(P.types))
+    if bad:
+        raise ResetError(f"reset.relay_copies names unknown types {bad}")
+    rows = dict(cfg.get(tn) or {})
+    for nm, k in rows.items():
+        if not isinstance(k, int) or isinstance(k, bool) or not 2 <= k <= 8:
+            raise ResetError(f"reset.relay_copies {tn}/{nm}: K must be an integer 2..8, got {k!r}")
+    return rows
+
+
+def relay_copy_notice(T):
+    """LOUD notice for reset.relay_copies: the copy nets <q>_k<i> are declared and kept but NOTHING in this tree wires a sink to them (the
+    post-place sink split is a separate step).  One RTL comment per named relay plus the same text on stderr, so a forgotten split is not silent.
+    -> [] without the key."""
+    msgs = [f"NOTICE reset.relay_copies {T.get('type')}/{nm}: {k - 1} copy net(s) {nm}_k1..{nm}_k{k - 1} declared and kept, NOT wired to any sink: "
+            f"the post-place sink split must follow (a copy with no sink is a dead flop)"
+            for nm, k in sorted((T.get("relay_copies") or {}).items())]
+    for m in msgs:
+        print(m, file=sys.stderr)
+    return msgs
+
+
+def relay_copy_rows(T, r):
+    """the K-1 copy rows of relay row r (same cell inputs, name <name>_k<i>, q <q>_k<i>); [] when r is not named."""
+    k = (T.get("relay_copies") or {}).get(r["name"])
+    return [dict(r, name=f"{r['name']}_k{i}", q=f"{r['q']}_k{i}") for i in range(1, k)] if k else []
+
+
+def check_relay_copies(T, names):
+    """every name of T['relay_copies'] must be an emitted relay instance, else ResetError (a typo must not pass silently)."""
+    miss = sorted(set(T.get("relay_copies") or {}) - set(names))
+    if miss:
+        raise ResetError(f"type {T.get('type')}: reset.relay_copies names {miss}, not relay instances of the tree")
+
+
 # "raw": the START raw taps rr_t<i> (QC: rr_t -> landing rst_raw_n).  "all": also the consumer taps rst_n_t<i> (S81 c8t
 # and KV A5t6 bind the landing relay rst_raw_n to rst_n_t: 5,553 / 8,563 pins), which also pads their core resets.
 RAW_TAP_HOLD_TAPS = ("raw", "all")
@@ -4151,6 +4250,8 @@ def rtl_lines(T, ind="    ", src="arst_n", start_src="start_i", lock_src=LOCK_SR
     nck = consumer_count(T)
     oq = out_relays(T)
     lkd = {r["name"]: lockup_latch_names(r["name"]) for r in lockup_hops(T)}
+    check_relay_copies(T, {r['name'] for r in physical_reset_relays(T)})
+    out.extend(f"{ind}// {m}" for m in relay_copy_notice(T))
     for r in physical_reset_relays(T):
         if not r["q"].startswith("rst_n_t"):
             out.append(f"{ind}wire {r['q']};")
@@ -4174,6 +4275,10 @@ def rtl_lines(T, ind="    ", src="arst_n", start_src="start_i", lock_src=LOCK_SR
         else:
             out.append(f"{ind}{relay_cell(T, r)} {r['name']} (.clk(clk), .d({r['d']}), .q({r['q']}));  "
                        f"// {r['kind']} tap {r['tap']} {where}")
+        for c in relay_copy_rows(T, r):
+            out.append(f"{ind}(* keep = 1 *) wire {c['q']};")
+            out.append(f"{ind}(* keep_hierarchy = 1, keep = 1 *) {relay_cell(T, c)} {c['name']} (.clk(clk), .d({c['d']}), .q({c['q']}));  "
+                       f"// copy of {r['name']} (reset.relay_copies, same d / depth = same release cycle): {where}")
     for k in range(len(T.get("outs", []))):
         if f"rst_n_t{nck + k}" not in oq:
             out.append(f"{ind}assign rst_o_{k} = rst_n_t{nck + k};  // registered reset out (wavefront): the relay at "
@@ -4227,6 +4332,8 @@ def _rtl_lines_start(T, ind, src, start_src, lock_src=LOCK_SRC):
             ("; core overrides " + ", ".join(f"t{k}:{v}" for k, v in sorted(T["tap_roles"].items(), key=lambda item: int(item[0]))
                                              if v != T["start_role"]) if any(v != T["start_role"] for v in
                                                                               T["tap_roles"].values()) else ""))
+    check_relay_copies(T, {r['name'] for r in physical_reset_relays(T)})
+    out.extend(f"{ind}// {m}" for m in relay_copy_notice(T))
     declared = {f"rst_n_t{i}" for i in taps} | {"rst_root_n", "run_root"}
     for r in physical_reset_relays(T):
         if r["q"] not in declared:
@@ -4236,6 +4343,10 @@ def _rtl_lines_start(T, ind, src, start_src, lock_src=LOCK_SRC):
         run = f", .run({r['run']})" if r["role"] == "gated" else ""
         out.append(f"{ind}{cell} {r['name']} (.clk(clk), .d({r['d']}){run}, .q({r['q']}));  "
                    f"// {r['role']} {r['kind']} tap {r['tap']} depth {r['depth']} @ ({r['xy'][0]:.1f}, {r['xy'][1]:.1f})")
+        for c in relay_copy_rows(T, r):
+            out.append(f"{ind}(* keep = 1 *) wire {c['q']};")
+            out.append(f"{ind}(* keep_hierarchy = 1, keep = 1 *) {cell} {c['name']} (.clk(clk), .d({c['d']}){run}, .q({c['q']}));  "
+                       f"// copy of {r['name']} (reset.relay_copies, same d / run / depth = same release cycle)")
     for k in range(len(T.get("outs", []))):
         out.append(f"{ind}assign rst_o_{k} = rr_t{nck + k};  // registered reset out (wavefront) at "
                    f"({T['outs'][k][0]:.1f}, {T['outs'][k][1]:.1f})")

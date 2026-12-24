@@ -2166,6 +2166,46 @@ def inherit_credit(die, st, tm, rows, ok=inherit_record_ok):
     return done
 
 
+ABORT_TAG = 'COUNT REFRESH ABORTED'
+
+
+class CountRefreshAborted(RuntimeError):
+    """the plan tree could not be unpacked whole: the scan ends (no cache write, exit 3), it never counts with a broken tree"""
+
+
+def exit_on_abort(err):
+    """the cache stays as it was: no row, no count on a broken tree"""
+    if err and err.startswith(ABORT_TAG):
+        print(err, file=sys.stderr); sys.exit(3)
+
+
+def extract_origin_main(repo, paths, dest):
+    """git archive origin/main <paths> | tar -x -C dest, or a RuntimeError that says why (COORD 12-23: the 14:05 refresh ran out of
+    file slots / inodes on the hub /tmp and the scan went on with an incomplete plan tree).  Every failure mode ends the scan:
+    git or tar cannot start, either exits non-zero, tar reports an error, or a requested path is missing from the extracted tree."""
+    dest = pathlib.Path(dest)
+    try:
+        p1 = subprocess.Popen(['git', '-C', str(repo), 'archive', 'origin/main'] + list(paths),
+                              stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+        try:
+            r = subprocess.run(['tar', '-x', '-C', str(dest)], stdin=p1.stdout, capture_output=True, timeout=600)
+        finally:
+            p1.stdout.close()
+        gerr = p1.stderr.read().decode('utf-8', 'replace').strip()[-300:]
+        p1.stderr.close()
+        p1.wait(60)
+    except (OSError, subprocess.SubprocessError) as e:
+        raise CountRefreshAborted(ABORT_TAG + ': cannot unpack origin/main into %s (%s: %s); the plan tree is not trustworthy, nothing was counted'
+                           % (dest, type(e).__name__, e))
+    if r.returncode or p1.returncode or r.stderr.strip():
+        raise CountRefreshAborted(ABORT_TAG + ': git archive origin/main failed (git rc %s %s; tar rc %s %s); the plan tree is incomplete, nothing was counted'
+                           % (p1.returncode, gerr, r.returncode, r.stderr.decode('utf-8', 'replace').strip()[-300:]))
+    missing = [x for x in paths if not (dest / x).exists()]
+    if missing:
+        raise CountRefreshAborted(ABORT_TAG + ': the unpacked origin/main tree lacks %s; the plan tree is incomplete, nothing was counted'
+                           % ', '.join(missing[:6]))
+
+
 def refresh(log=lambda *a: None, old=None):
     require_lanes()
     errs = []
@@ -2182,10 +2222,7 @@ def refresh(log=lambda *a: None, old=None):
     tmp = pathlib.Path(tempfile.mkdtemp(prefix='%s%d.' % (TMP_PREFIX, os.getpid())))
     try:
         paths = plan_archive_paths()
-        p1 = subprocess.Popen(['git', '-C', str(REPO), 'archive', 'origin/main'] + paths, stdout=subprocess.PIPE)
-        r = subprocess.run(['tar', '-x', '-C', str(tmp)], stdin=p1.stdout, capture_output=True, timeout=600)
-        p1.wait(60)
-        if r.returncode or p1.returncode: raise RuntimeError('git archive origin/main failed')
+        extract_origin_main(REPO, paths, tmp)
         # WAVE-POR: the plan file per die follows the kit wave when its plan is on main (the archive above already
         # holds every die top, so a repointed file is in tmp); a wave plan not on main is a PLAN DRIFT error
         if NO_WAVE:
@@ -2373,6 +2410,8 @@ def refresh(log=lambda *a: None, old=None):
         if live:
             try: save_ledger(ledger)
             except Exception as e: errs.append('DIGEST-KEEP ledger save: %s' % e)
+    except CountRefreshAborted:
+        raise
     except Exception as e:
         errs.append('refresh: %s' % e)
     finally:
@@ -2531,6 +2570,8 @@ def load(force=False, log=lambda *a: None, refresh_stale=True):
         CACHE.parent.mkdir(parents=True, exist_ok=True)
         tmp = CACHE.with_suffix('.tmp'); tmp.write_text(json.dumps(new, indent=1)); os.replace(tmp, CACHE)
         return new, ('; '.join(new['errors']) or None)
+    except CountRefreshAborted as e:
+        return old, str(e)
     except Exception as e:
         return old, 'plan layer refresh failed (%s); %s' % (e, 'using the cached copy' if old else 'no cache')
 
@@ -2617,6 +2658,7 @@ if __name__ == '__main__':
         for d, cs, ws, ok in rows: print('%-13s counted %s wave %s %s' % (d, cs, ws, 'OK' if ok else 'DRIFT'))
         sys.exit(0 if rows and all(x[3] for x in rows) else 1)
     c, err = load(a.force, log=lambda *x: print(*x, file=sys.stderr))
+    exit_on_abort(err)
     if err: print('WARN', err, file=sys.stderr)
     if a.print:
         for key in ('s81', 's81_head', 'qwen_compute', 'qwen_kvsys', 'hbm'):

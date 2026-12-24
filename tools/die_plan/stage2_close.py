@@ -660,7 +660,10 @@ def mem_available_gb(path="/proc/meminfo"):
     return None
 
 
-def wait_for_memory(need_gb, poll_s=60, max_s=7200, read=mem_available_gb, sleep=None):
+MEMORY_WAIT_MAX_S = 7200
+
+
+def wait_for_memory(need_gb, poll_s=60, max_s=MEMORY_WAIT_MAX_S, read=mem_available_gb, sleep=None):
     """hold a heavy step until the host really has need_gb free (the young stage-2 containers are the first an out-of-memory host
     loses: five incremental routes died that way on 12-06).  Returns the seconds waited; gives up after max_s and lets the step try."""
     import time
@@ -672,6 +675,65 @@ def wait_for_memory(need_gb, poll_s=60, max_s=7200, read=mem_available_gb, sleep
             break
         sleep(poll_s); t += poll_s
     return t
+
+
+def memory_wait(need_gb, wait=None, read=mem_available_gb, max_s=MEMORY_WAIT_MAX_S):
+    """-> {need_gb, mem_available_start_gb, mem_available_end_gb, waited_for_memory_s, enough}: wait_for_memory plus what it saw.
+    enough is False only when the wait ran out (max_s) with the host still under need_gb: the step must NOT start then (S81-COL-STAGE2 12-24: 37 insert
+    containers were killed rc 137 after the wait gave up and the step tried with 19 to 47 GB free against a 64 GB need).  An unreadable
+    /proc/meminfo (None) counts as enough, as before."""
+    start = read()
+    waited = (wait or wait_for_memory)(need_gb)
+    end = read()
+    return {"need_gb": need_gb, "mem_available_start_gb": start, "mem_available_end_gb": end, "waited_for_memory_s": waited,
+            "enough": waited < max_s or end is None or end >= need_gb}
+
+
+def cgroup_memory_peak_gb(root="/sys/fs/cgroup", self_cgroup="/proc/self/cgroup"):
+    """peak memory (GB) of the cgroup this driver runs in (cgroup v2 memory.peak, the ot-run container), or None.  The insert / route containers
+    the driver starts are siblings, not children: this is the driver's own container, recorded as memory_peak_source."""
+    try:
+        rel = ""
+        for ln in open(self_cgroup):
+            if ln.startswith("0::"):
+                rel = ln.strip()[3:]
+        v = (Path(root) / rel.lstrip("/") / "memory.peak").read_text().strip()
+        return round(int(v) / 2 ** 30, 2)
+    except (OSError, ValueError):
+        return None
+
+
+def record_memory(out, mem, peak_gb, create=False):
+    """merge the memory facts into OUT/RESULT.json atomically; never raises.  A step that left no RESULT.json keeps meaning "none" (the
+    runner's rc decides, and an unreadable one was renamed .bad): the facts then go to OUT/MEMORY.json, only when OUT exists (or create)."""
+    out = Path(out)
+    f = out / "RESULT.json"
+    try:
+        facts = dict(mem, memory_peak_gb=peak_gb, memory_peak_source="driver cgroup memory.peak" if peak_gb is not None else "unavailable")
+        facts.pop("enough", None)
+        target = f
+        try:
+            cur = json.loads(f.read_text())
+            if not isinstance(cur, dict):
+                return
+        except FileNotFoundError:
+            cur, target = {}, (f if create else out / "MEMORY.json")
+            if not create and not out.is_dir():
+                return
+        cur.update(facts)
+        out.mkdir(parents=True, exist_ok=True)
+        tmp = target.with_name(target.name + ".tmp%d" % os.getpid())
+        tmp.write_text(json.dumps(cur, indent=1) + "\n")
+        os.replace(tmp, target)
+    except (OSError, ValueError):
+        pass
+
+
+NOT_RUN_MEMORY_RC = 75
+
+
+def not_run_memory(res):
+    return bool(res.get("not_run_memory"))
 
 
 def killed_route(res, out):
@@ -704,11 +766,21 @@ def eco(kit, base, name, so, out, threads, plan_file, insert_tcl=None, tries=3, 
     previous = None
     for k in range(tries):
         o = out if k == 0 else out.with_name("%s_try%d" % (out.name, k + 1))
-        waited = wait_for_memory(need_gb)
+        mem = memory_wait(need_gb)
+        waited = mem["waited_for_memory_s"]
+        if not mem["enough"]:
+            # the host never reached need_gb: starting anyway is what got 37 inserts killed.  Nothing was started, so the kit is as it was and the run can be started again.
+            why = ("NOT-RUN MEMORY: host MemAvailable %.0f GB after waiting %d s, the step needs %g GB; nothing was started, the kit is resumable (start the run again on a host with room)"
+                   % (mem["mem_available_end_gb"], waited, need_gb))
+            print("S2CLOSE " + why, flush=True)
+            res = {"why": why, "not_run_memory": True, "dir": str(o), "attempt": k + 1}
+            record_memory(o, dict(mem, **res), cgroup_memory_peak_gb(), create=True)
+            return NOT_RUN_MEMORY_RC, dict(res, **{x: mem[x] for x in ("mem_available_start_gb", "waited_for_memory_s")})
         restart = {"resume_from": previous} if previous is not None else {}
         rc, res = eco_once(kit, base, name, so, o, threads, plan_file, insert_tcl,
                            **dict(restart, **({"corner": corner} if corner != "ff" else {}), **({"sign_image": sign_image} if sign_image else {})))
         res["dir"], res["waited_for_memory_s"], res["attempt"] = str(o), waited, k + 1
+        record_memory(o, mem, cgroup_memory_peak_gb())          # on success and on failure: RESULT.json carries the wait, MemAvailable at start and the memory peak
         if rc == 3 and killed_insert(res):
             print("S2CLOSE insert killed (attempt %d of %d): %s" % (k + 1, tries, o), flush=True)
             # no insert checkpoint exists: a resumed attempt skips the insert, so `previous` is already None whenever an insert runs; the next attempt starts the step again, after the host has room
@@ -1520,6 +1592,11 @@ def run(a):
             verdict += "; FF HOLD UNVERIFIED (core_taps_ff.sdc overlay missing)"
             rec["ff_hold_unverified"] = True
         rec.update(exit=code, verdict=verdict)
+        if code == NOT_RUN_MEMORY_RC:
+            # nothing ran: S2CLOSE.json means "stage 2 done" to stage2_queue.sh, stage2_scan.decide and ot_delete_guard, so it must not exist; the reason goes beside it
+            (out / "S2CLOSE.notrun.json").write_text(json.dumps(rec, indent=1) + "\n")
+            print("S2CLOSE", code, verdict, flush=True)
+            return code
         (out / "S2CLOSE.json").write_text(json.dumps(rec, indent=1) + "\n")
         (out / "EQUIVALENCE_PENDING.json").write_text(json.dumps({"name": a.name, "reason": "stage 2 ECO (owner 12-06: no equivalence gate)"}) + "\n")
         print("S2CLOSE", code, verdict, json.dumps(rec.get("final", {})), flush=True)
@@ -1696,6 +1773,9 @@ def run(a):
             plan.write_text("".join("%s\t%d\n" % r for r in rows))
             st["pads"] = {"ends": len(rows), "cells": sum(n for _p, n in rows), "unpaid": len(unpaid)}
             rc, res = eco(kit, base, a.name, so, d / "eco", a.threads, plan, sign_image=a.sign_image)
+        if not_run_memory(res):                         # nothing started: not a failed step, not a design result; the record says so and the run stops
+            st["result"] = res["why"]
+            return finish(NOT_RUN_MEMORY_RC, res["why"])
         st["eco_rc"], st["eco_why"], st["eco_attempts"] = rc, res.get("why"), res.get("attempt")
         if step == "setup":
             st["setup"].update(setup_changes(Path(res.get("dir") or (d / "eco"))))

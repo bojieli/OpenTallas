@@ -280,7 +280,7 @@ class Guard(unittest.TestCase):
         pins = "wrapper /rt/1234567890ab/tool.py, full=0123456789abcdef, duplicate=1234567890ab"
         m.prune_build_hosts(pins, hosts=["H1", "H2", "H3", "H3", "H4"])
         self.assertEqual(max(peaks), 3)
-        compact = "0123456789abcdef\n1234567890ab"
+        compact = "HUB-PINS-TEXT\n0123456789abcdef\n1234567890ab"
         self.assertEqual(sorted(calls), [(host, compact, 900) for host in ("H1", "H2", "H3", "H4")])
         self.assertEqual({line.split()[0] for line in logs}, {"H1", "H2", "H3", "H4"})
         self.assertTrue(any(line.startswith("H2 prune") and "rc=1 receipt" in line for line in logs))
@@ -327,7 +327,7 @@ class HostPrune(unittest.TestCase):
         env = dict(os.environ, OT_RT_ROOT=str(d), OT_RT_KEEP="2", MQ_HOME=str(d / "mq"),
                    OT_RT_HOSTS="", MQ_COORD=str(d / "coord"), OT_RT_KIT_ROOTS=str(d / "fixture-kits"),
                    PATH=str(tools) + os.pathsep + os.environ["PATH"])
-        r = subprocess.run([sys.executable, "-I", P, "prune"], input="pinned " + names[0], env=env, capture_output=True, text=True, timeout=120)
+        r = subprocess.run([sys.executable, "-I", P, "prune"], input="HUB-PINS-TEXT\npinned " + names[0], env=env, capture_output=True, text=True, timeout=120)
         self.assertEqual(r.returncode, 0, r.stderr)
         left = sorted(x.name for x in d.iterdir() if x.is_dir() and not x.is_symlink() and len(x.name) == 12)
         self.assertEqual(left, sorted([names[0], names[4], names[5], names[6]]))   # newest 3 (the minimum), pinned 1

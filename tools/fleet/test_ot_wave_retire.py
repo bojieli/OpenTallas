@@ -225,6 +225,22 @@ class K(unittest.TestCase):
         self.go(shas=[h2]); self.assertTrue(os.path.isdir(d))
         self.go(shas=[h1, h2]); self.assertFalse(os.path.exists(d))
 
+    def test_routed_odb_without_archive_copy_is_kept_and_listed_uncounted_too(self):
+        # COORD 12-23: 5_route / 6_1_fill / 6_final without an archive sha never go, counted or not; other odbs of uncounted units still go
+        for i, name in enumerate(("5_route.odb", "6_1_fill.odb", "6_final.odb")):
+            d = mk(self.t, "s81", "r%d" % i, "items", "u", "NOT SIGNED")
+            h = odb(d, "out/" + name, b"routed" + name.encode())
+            self.go(shas=[]); self.assertTrue(os.path.isdir(d), name)
+            rec = [r for r in map(json.loads, open(self.log)) if "path" in r and "kept" in r]
+            self.assertTrue(any(r["path"] == d and r["kept"].startswith("routed-odb-no-archive-copy:") for r in rec), name)
+            self.go(shas=[h]); self.assertFalse(os.path.exists(d), name)         # archived copy present: goes
+        c = mk(self.t, "s81", "rc", "items", "u", "SIGNED")
+        odb(c, "out/6_final.odb", b"counted-routed")
+        self.go(shas=[]); self.assertTrue(os.path.isdir(c))
+        o = mk(self.t, "s81", "ro", "items", "u", "NOT SIGNED")
+        odb(o, "out/other.odb", b"not routed")                                   # control: an uncounted non-routed odb is not covered by this rule
+        self.go(shas=[]); self.assertFalse(os.path.exists(o))
+
     def test_dry_run_deletes_nothing_and_apply_needs_manifest(self):
         d = mk(self.t, "s81", "p1", "items", "u", "NOT SIGNED")
         self.go(apply=False); self.assertTrue(os.path.isdir(d)); self.assertFalse(os.path.exists(self.man))

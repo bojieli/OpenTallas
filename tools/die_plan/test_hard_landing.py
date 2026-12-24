@@ -89,3 +89,39 @@ def test_wreg0_ring_is_judged_by_its_proof_not_a_param(tmp_path):
     t['hard_cores'][0]['param_wrap']['params']['DEPTH'] = 8
     with pytest.raises(ValueError, match='does not match declared ring'):
         H.emit(t, land, tmp_path, tmp_path)
+
+
+# post-route: the flow buffers every input port ('inputNNN' BUFx2); the check follows single-load non-inverting buffers
+# from the parent port to the child pin, and nothing else
+NETB = '''module top(clk, fclk_in_a, other, a, start);
+input clk; input fclk_in_a; input other; input [1:0] a; input start;
+BUFx2_ASAP7_75t_R input1 (.A(a[0]), .Y(ab0));
+BUFx2_ASAP7_75t_R input2 (.A(a[1]), .Y(ab1));
+signed_ring u_child (.clk(clk), .fclk(fclk_in_a), .d({ab1, ab0}), .t_rst_n(start));
+endmodule'''
+
+
+def test_port_buffers_are_followed(tmp_path, monkeypatch):
+    monkeypatch.setattr(H, 'prove', proof)
+    r = F.guard(NETB, land=specs(tmp_path), clocks=['fclk_in_a', 'other'])
+    assert r['verdict'] == 'PASS' and r['hard_landing_bits'] == 3, r['fails']
+    # a chain of two buffers is followed as well
+    two = NETB.replace('BUFx2_ASAP7_75t_R input1 (.A(a[0]), .Y(ab0));',
+                       'BUFx2_ASAP7_75t_R input1 (.A(a[0]), .Y(abx)); BUFx2_ASAP7_75t_R input1b (.A(abx), .Y(ab0));')
+    r = F.guard(two, land=specs(tmp_path), clocks=['fclk_in_a', 'other'])
+    assert r['verdict'] == 'PASS', r['fails']
+
+
+@pytest.mark.parametrize('mutation', ['second_load_on_port', 'second_load_on_buffered', 'inverter', 'swapped_bits', 'logic'])
+def test_port_buffer_mutants_rejected(tmp_path, monkeypatch, mutation):
+    monkeypatch.setattr(H, 'prove', proof)
+    net = NETB
+    extra = 'DFFHQNx1_ASAP7_75t_R extra (.CLK(clk), .D(%s), .QN());'
+    if mutation == 'second_load_on_port': net = net.replace('endmodule', extra % 'a[0]' + ' endmodule')
+    if mutation == 'second_load_on_buffered': net = net.replace('endmodule', extra % 'ab0' + ' endmodule')
+    if mutation == 'inverter': net = net.replace('BUFx2_ASAP7_75t_R input1', 'INVx1_ASAP7_75t_R input1')
+    if mutation == 'swapped_bits': net = net.replace('.d({ab1, ab0})', '.d({ab0, ab1})')
+    if mutation == 'logic': net = net.replace('BUFx2_ASAP7_75t_R input1 (.A(a[0]), .Y(ab0));',
+                                              'AND2x2_ASAP7_75t_R input1 (.A(a[0]), .B(other), .Y(ab0));')
+    r = F.guard(net, land=specs(tmp_path), clocks=['fclk_in_a', 'other'])
+    assert r['verdict'] == 'FAIL' and r['fail_counts'].get('land_slot'), (mutation, r)

@@ -102,3 +102,25 @@ def test_count_t_ports_is_the_gate_denominator(tmp_path):
     f = tmp_path / "ctree.v"
     f.write_text("module ctree (root, t_a__clk, t_a__clk_c0, t_b__fclk_in_x, t_st_1);\n  input root;\nendmodule\n")
     assert TT.count_t_ports(str(f)) == 4
+
+
+def test_a_tap_whose_net_is_already_on_a_terminal_of_another_instance_name_is_joined():
+    """the real START cells are u_st_<id> with .clk(t_st_<id>__clk) from the provider text; the tap name says st_<id> (found with #945 / #1082)"""
+    body = "  cellA u_st_b0 (\n    .clk(\n      t_st_b0__clk\n    ),\n    .d(x)\n  );\n"          # a multi-line instance, as the real ones
+    new, rep = TT.connect(body, ["t_st_b0__clk"])
+    assert rep["connected"] == 1 and rep["n_missing"] == 0 and rep["n_joined_by_net"] == 1 and rep["n_already"] == 1 and rep["joined_by_net"] == [("st_b0", "clk", "t_st_b0__clk")]
+    assert new == body                                                        # nothing is added: the terminal was already there
+
+
+def test_a_tap_with_no_terminal_on_its_net_is_still_missing():
+    body = "  cellA u_st_b0 (.clk(some_other_net), .d(x));\n  cellA u_st_b1 (.rst(t_st_b0__clk));\n"     # wrong net / same net on ANOTHER pin
+    with pytest.raises(TT.MissingTerminal, match="1 die taps have no instance terminal"):
+        TT.connect(body, ["t_st_b0__clk"])
+    new, rep = TT.connect(body, ["t_st_b0__clk"], allow_missing=True)
+    assert rep["n_missing"] == 1 and rep["n_joined_by_net"] == 0
+
+
+def test_a_net_name_that_only_starts_like_the_tap_is_not_a_join():
+    body = "  cellA u_st_b0 (.clk(t_st_b0__clk2), .d(x));\n"
+    with pytest.raises(TT.MissingTerminal):
+        TT.connect(body, ["t_st_b0__clk"])
