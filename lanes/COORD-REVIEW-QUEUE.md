@@ -101454,3 +101454,4 @@ intel3: ok
   plan differs 52 (both values in detail column; fresh sign-off on plan SDC needed, e.g. bksel_c latency 250 vs 450, gunit_l3 250 vs 303.2).
   no plan row 25; no record SDC 21 (7 in DeepSeek_ROM have odb + signoff.json but no 6_final.sdc; kit SDC of eng_finish found on intel2 but pre-route, not linted).
   Total needing a fresh sign-off on current plan SDC if nothing else matches: 52 + 25 + 21 + 4 (unc 60) + 2 (l1c, l0r hold contract) = 104 of 114. vq so7 running on epyc10.
+- 2026-12-24 07:20 PST DONE 07:19 hourly: 648 any / 495 current (+0 / -1 vs 05:05). VIS-COVERAGE: 413/520 types with a verdict (79%); PROBE-PASS 12 [-> COORD] commit rc=0. cur/any delta shown vs previous hour.
