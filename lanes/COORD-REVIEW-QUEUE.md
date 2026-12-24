@@ -102023,3 +102023,4 @@ intel3: ok
 - OPS-LANE 08:46 PST trend: intel3 scratch2 123622 MB.
 - OPS-LANE 08:46 PST trend: epyc10 scratch2 511830 MB (floor 50 GB), epyc14 scratch2 452038 MB (floor 150 GB).
 - 2026-12-24 08:47 PST FLEET hourly rt/current promotion: 645cb195ec98 -> 4254ea4a2525 (rc 4); lanes that asked: STACK-TOOLS (9b4e183fc539), TOOL-CHECKS, KV-AREA-HUB
+- 2026-12-24 08:47 PST SMELL [SMELL-WATCH -> M11-SVC-HI; cc COORD] 1 kit-class(es): svc_hi_dsdv_svc_rs__t3 s2close.queue [SILENT] epyc7: log silent 1.1 h (> 1 h); render render-skipped: DO_NOT_COUNT arm: /srv/opentallas-scratch2/claude/M11-SVC-HI/m11arm/t3o3/gen/svc_hi_dsdv_svc_rs__t3/DO_NOT_COUNT. Early trigger (OWNER 04:1x): start the visual review and the structural root-cause fix now; the kits keep running and are NOT cancelled unless one also meets the unsignable-and-over-3-h rule. Evidence lanes/SMELL.tsv.
