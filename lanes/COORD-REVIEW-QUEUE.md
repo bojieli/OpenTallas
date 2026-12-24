@@ -118064,3 +118064,5 @@ intel3: ok
   - 07:54Z intel3 containers 1 containers exit=137 (names in ot-deaths.log) lane=? | last: vigorous_sutherland exit=137 
 - 2026-12-24 00:07 PST FLEET-FIX [FLEET-FIX -> COORD] epyc10 watch 08:07Z: MemAvailable 246 GB; containers HEAD merged DRC 0.0 GB (declared 120), pvec137455 0.0 GB (declared 64, class peak 195). No new job over 32 GB on epyc10 (COORD).
 - 2026-12-24 00:08 PST ALERT [OT-TOOLS-SYNC -> COORD] runtime sync FAILED, rt/current stays e46b3d1cbc8f: RuntimeError: /srv/opentallas-scratch2/claude/rt: 84 GB free < 100 GB (OT_RT_MIN_FREE_GB); nothing written (pruned 0)
+- OPS-LANE 00:08 PST trend: intel3 scratch2 126321 MB.
+- 2026-12-24 00:09 PST 23:05 hourly: signed any plan 647 | current 496 (was 647/496 at 22:05; +0/+0). Types signed: S81 71 + 46t HEAD 5 + 24t QC 69 + 100t KV 81 + 6t HBM 90 + 4t. Deferred head:2,kv:3,qc:16,s81:6, retired head:1,kv:18,qc:74,s81:31. VIS-COVERAGE 413/520 (79%); PROBE-PASS HEAD: v 16/23, PROBE-PASS 10; KV: v 48/54, PROBE-PASS 0; QC: v 53/68, PROBE-PASS 2; S81: v 296/375, PROBE-PASS 0; PRE-PASS 6. Same-window AUTOPILOT sign-offs (0): none. No change.
