@@ -100741,3 +100741,4 @@ intel3: ok
   3) v8 (pid 4000150, 6h38m): last violations ... 99 48 47 47 46 46 45 45 131 131 72. Not monotone: it bounces 45 -> 131 -> 72. Final-report grouping at 72: 38+30 are in the u_cland_ft4_i landing strip (x200-400, y1400), 3 are the reset pin Rect Only M7 at (268.8,326.6) = same net cland_raw_reset_out[0], rest scattered. Not flat for 3 iterations yet; I prepare the frozen repair (same script, FREEZE=1, both reset pin and ft4_i nets as EXTRA_NETS) for its last database.
   4) EO values (kit_plan.json of each kit): cl141 EO_E=9 EO_RL=3; cl42 EO_E=9 EO_RL=3; v8 EO_E=9 EO_RL=3. So 9-bit E, 3-bit RL, not 7-bit. To forward to aae80dea30c6da417.
   5) DISK-2 asked about epyc9 bind/tree_cl: answered KEEP until cl141 is routed (identical copy of epyc7 tree, nothing unique).
+- OPS-LANE 05:45 PST trend: intel3 scratch2 246699 MB.
