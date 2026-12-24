@@ -1182,3 +1182,24 @@ def test_a_class_without_known_markers_is_undecided_even_when_another_class_has_
     odb, _ = _lb_odb(tmp_path, monkeypatch, windows=[("Metal Spacing", "M4", K_BOX)], pass2=other, rpt=A_RPT + other, geo=geo)
     r = T.run(odb)
     assert r["class_l"] == 0 and r["load_box"]["undecided_kept_real"] == 1
+
+
+def test_a_clean_place_that_reports_a_marker_makes_the_control_fail(tmp_path, monkeypatch):
+    """PR-REVIEW-2 / COORD: the known marker K is reported (control holds), the clean place is fixed at one point and the centred check finds a marker THERE"""
+    pt = [50000, 50000, 50001, 50001]
+    monkeypatch.setattr(T, "pick_clean", lambda marks: dict(kind="clean", rule=None, layer=None, box=list(pt)))
+    near_pt = ("Lef58EolKeepOut", "M4", [50000, 50000, 50010, 50018])           # a real marker inside the clean window
+    odb, _ = _lb_odb(tmp_path, monkeypatch, windows=[K_TRUE, near_pt])
+    r = T.run(odb)
+    c = r["load_box"]["controls"]
+    assert r["class_l"] == 0 and c["ok"] is False and c["clean"]["window_markers"] == 1 and all(k["reported"] for k in c["known"])
+    odb, _ = _lb_odb(tmp_path, monkeypatch, windows=[K_TRUE])                    # same, nothing in the clean window: dismissed
+    assert T.run(odb)["class_l"] == 1
+
+
+def test_the_clean_place_band_upper_limit():
+    ms = [dict(box=[0, 0, 10, 10]), dict(box=[100000, 0, 100010, 10])]
+    p = T.pick_clean(ms, near=50000)                                           # x = 50000 is 49990 from the nearest marker: inside
+    assert p and p["box"][0] == 50000
+    assert T.pick_clean(ms, near=45000) is None                                # the nearest marker is farther than the limit everywhere in the band
+    assert T.pick_clean(ms, guard=60000, near=80000) is None                   # the lower limit: everything is within 50 um
