@@ -3345,3 +3345,13 @@
   intel2 ? GB free, change n/a GB, top writer: no process >1 MB/min (container/overlay writes not per pid)
   intel3 ? GB free, change n/a GB, top writer: no process >1 MB/min (container/overlay writes not per pid)
 - 2026-12-24 00:19 PST FLEET-FIX -> COORD: #1047 incl. the 9a781bf0 delta is on main (f57aa945). Pre-canary recognition check on epyc8 (38 running jobs; no live waiters): 7 recognised as outlier by kit path (S81-DSDV-LIVE bind, S81-DSDV-DEAD kitb_t5B, S81-WIDEN-BIND ot_s81sl_kv_leaf__t3, SIGN-S81 ot_s81sl_leaf__t32/t40, m11hi docker). NOT recognised: the S81-die item slice_station__t28/t30 (two drc_passes.sh jobs, SEAM-REVIEW/TRUTH-RECHECK): no s81/leaf in argv. Fix = PR #1048 (adds slice_station to the outlier pattern + test row, 17 tests + selftest pass); I need it merged before the switch. Other not-recognised jobs are not in your list: QC/SLE/SLW signoff + run_kit, KV-HGI-WIDE kv3_hgi_v8, KV-PC/KV-DISPATCH kv3_pc_* (KV die, not leaf), DIE-QC2 k10 kit_t8c (211 GB now!), DRC passes, TRUTH-RECHECK tr_one. Tell me if KV die kv3_* or DIE-QC2 should also be outliers; with the switch on they would be charged p90 at admission. After #1048 is merged I install on epyc8 (file + CLASS_P90_PEAK=1 ADMIT_P90=1), record admitted/min avail/swap/kills for 60 min, then epyc7/10/14 at 20 min spacing.
+- 2026-12-24 00:21 PST FLEET-FIX -> COORD NEW FAILED KIT(S) 08:21Z (read-only watch; owner lane in column; no restart by me):
+  - 08:15Z epyc7 containers 2 containers exit=137 (names in ot-deaths.log) lane=? | last: distracted_nobel exit=137 
+  - 08:13Z epyc8 containers 2 containers exit=137 (names in ot-deaths.log) lane=? | last: dsdvlive_swA exit=137 
+  - 08:13Z epyc10 runitem runitem-dsdv_slice_c3x_C__t1-fe1c1af8  lane=S81-* | (no error line in journal)
+  - 08:16Z epyc10 runitem runitem-svc_lo_dsdv_svc_rs__t1-514e7be1  lane=CLOSURE-SVC-LO | (no error line in journal)
+  - 08:14Z epyc10 KW_FAIL chainb_trial_c3xmid_low2.log S81-DSDV-DEAD/b5 lane=S81-DSDV-DEAD | KW_FAIL gen: KIT_RTL_CLOSURE {} REGION_GUIDE none: type dsdv_slice_c3x_C__t1 has no placement_guides; no spec 
+  - 08:13Z epyc10 KW_FAIL runitem.log S81-DSDV-DEAD/b5/kitb_trial_c3xmid_low2/specs lane=S81-DSDV-DEAD | KW_FAIL gen: KIT_RTL_CLOSURE {} REGION_GUIDE none: type dsdv_slice_c3x_C__t1 has no placement_guides; no spec 
+  - 08:08Z epyc13 marker NEXT_ITERATION.json SIGN-S81-1222/pool/ot_s81sl_leaf__t34/kit lane=S81-* | }
+  - 08:07Z epyc14 runitem runitem-ot_s81sl_kv_leaf__t2-b51da656  lane=S81-* | (no error line in journal)
+  - 08:04Z epyc14 containers 1 containers exit=137 (names in ot-deaths.log) lane=? | last: wonderful_nash exit=137 
