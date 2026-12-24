@@ -28,6 +28,7 @@ import argparse
 import collections
 import copy
 import json
+import os
 import re
 import sys
 
@@ -40,9 +41,27 @@ class BridgeError(ValueError):
         super().__init__("%d error(s): %s" % (len(self.errors), "; ".join(self.errors[:6])))
 
 
-def window_margins(K, n_to, n_from, depth, d_lo, d_hi, T, wander=0.0):
-    """(margin_lo_ps, margin_hi_ps) of L = (K + n_to - n_from) T + d over d in [d_lo - wander, d_hi + wander]"""
-    base = (K + n_to - n_from) * T
+def _cab():
+    """count_align_bind (same directory in the repo); the tool needs its identity, frame shift and verify"""
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    import count_align_bind
+    return count_align_bind
+
+
+def ends(b, c):
+    """(from, to) partition/region names of a bind port (count_align_bind._ends)"""
+    return (c["src_part"], c["dst_part"]) if "parts" in b else (c["src"], c["dst"])
+
+
+def fsh(b, s, d):
+    """count-frame shift of the crossing s -> d (0 for a bind without a frame): identity K + 1 + dn + fsh + freg = sched_lat"""
+    return _cab()._fsh(b, s, d) if b.get("frame") else 0
+
+
+def window_margins(K, n_to, n_from, depth, d_lo, d_hi, T, wander, fall=False):
+    """(margin_lo_ps, margin_hi_ps) of L = (K + n_to - n_from) T + d (+ T/2 for a falling-edge ring writer) over
+    d in [d_lo - wander, d_hi + wander]; wander is required (no default)"""
+    base = (K + n_to - n_from) * T + (0.5 * T if fall else 0.0)
     return base + d_lo - wander - 0.5 * T, (depth - 0.5) * T - (base + d_hi + wander)
 
 
@@ -117,61 +136,81 @@ def ring_lite_changes(plan, counted_ports, new_ports):
 
 
 def strap_false_path_check(netlist_text, sdc_text):
-    """(missing, extra, n_statements): strap_ca_* port bits declared in a netlist vs those in its set_false_path statements"""
-    ports = set()
-    for m in re.finditer(r"(?:input|output|inout)\s*(?:wire\s*)?(?:\[(\d+):(\d+)\]\s*)?(strap_ca_\w+)\s*[,;)]", netlist_text):
-        w = 1 if m.group(1) is None else abs(int(m.group(1)) - int(m.group(2))) + 1
-        ports |= {f"{m.group(3)}[{i}]" for i in range(w)}
-    fps = [x for x in re.split(r"(?m)^(?=set_)", sdc_text) if x.startswith("set_false_path")]
-    fp = set(re.findall(r"(strap_ca_\w+\[\d+\])", "".join(fps)))
+    """(missing, extra, n_statements): strap_ca_* port bits declared in a netlist vs those named by its set_false_path
+    statements.  Netlist: input/output/inout [wire|logic|reg] [hi:lo] name; comments stripped.  SDC: comments stripped, a
+    bit name strap_x[i] or a whole name strap_x (= every declared bit of that port)."""
+    nl = re.sub(r"//[^\n]*", "", re.sub(r"/\*.*?\*/", "", netlist_text, flags=re.S))
+    width = {}
+    for m in re.finditer(r"(?:input|output|inout)\s+(?:wire\s+|logic\s+|reg\s+)*(?:\[(\d+):(\d+)\]\s*)?(strap_ca_\w+)\s*[,;)]", nl):
+        width[m.group(3)] = 1 if m.group(1) is None else abs(int(m.group(1)) - int(m.group(2))) + 1
+    ports = {f"{n}[{i}]" for n, w in width.items() for i in range(w)}
+    sd = "\n".join(l for l in sdc_text.replace("\\\n", " ").split("\n") if not l.lstrip().startswith("#"))
+    fps = [x for x in re.split(r"(?m)^(?=set_)", sd) if x.startswith("set_false_path")]
+    txt = " ".join(fps)
+    fp = set(re.findall(r"(strap_ca_\w+\[\d+\])", txt))
+    for n in re.findall(r"(strap_ca_\w+)(?![\w\[])", txt):
+        fp |= {f"{n}[{i}]" for i in range(width.get(n, 0))}
     return sorted(ports - fp), sorted(fp - ports), len(fps)
 
 
-def _legs(plan, counted, b, cyc, pieces_of, br, ncand_bb, margin_ps, depth1, frame_shift):
-    """rows + margins for ONE bridge at origin count ncand_bb -> (rows{pid:row}, table, min_margin, k_changes, errors)"""
+def _legs(plan, counted, b, cyc, pieces_of, br, ncand_bb, margin_ps, depth1, fall):
+    """rows + margins for ONE bridge at origin count ncand_bb -> (rows{pid:row}, table, min_margin, k_changes, errors).
+    K = sched_lat - 1 - (N_to - N_from) - fsh - freg (count_align_bind.verify identity); N of the bridge is ncand_bb."""
     T, rows, table, errs, minm, kch = float(b["period_ps"]), {}, [], [], 1e18, 0
     for (_, src, dst, orig, leg1, leg2) in pieces_of:
         fz = counted["ports"][orig]
-        n_src, n_dst, fr = n_of(b, src), n_of(b, dst), int(fz.get("freg", 0))
-        s1, s2 = int(cyc[leg1]), int(cyc[leg2])
-        k1 = s1 - 1 - (ncand_bb - n_src)
-        k2 = s2 - 1 - (n_dst - ncand_bb) - fr - frame_shift
-        rows[leg2] = dict(K=k2, depth=int(fz["depth"]), sched_lat=s2, tree=False, freg=fr)
-        rows[leg1] = dict(K=k1, depth=int(depth1), sched_lat=s1, tree=False, freg=0)
-        kch += int(k2 != int(fz["K"]))
-        m = []
-        for pid, ns, nd in ((leg2, ncand_bb, n_dst), (leg1, n_src, ncand_bb)):
-            c, r = b["ports"].get(pid), rows[pid]
+        if "freg" not in fz:
+            errs.append(f"{orig}: counted row has no freg (no default assumed)")
+            continue
+        fr = int(fz["freg"])
+        legs = []
+        for pid, freg, depth in ((leg1, 0, depth1), (leg2, fr, int(fz["depth"]))):
+            c = b["ports"].get(pid)
             if c is None:
                 errs.append(f"{pid}: not in the bind (no d interval)")
-                m.append((None, None))
                 continue
-            if r["sched_lat"] < 1:
-                errs.append(f"{pid}: sched_lat {r['sched_lat']} < 1")
-            lo, hi = window_margins(r["K"], nd, ns, r["depth"], c["d_lo_ps"], c["d_hi_ps"], T, c.get("wander_ps", 0.0))
-            m.append((round(lo, 1), round(hi, 1)))
+            for k in ("d_lo_ps", "d_hi_ps", "wander_ps"):
+                if k not in c:
+                    errs.append(f"{pid}: bind port has no {k} (no default assumed)")
+            s_, d_ = ends(b, c)
+            legs.append((pid, c, s_, d_, freg, depth))
+        if len(legs) != 2 or errs:
+            continue
+        m = {}
+        for pid, c, s_, d_, freg, depth in legs:
+            nf = ncand_bb if s_ == br else n_of(b, s_)
+            nt = ncand_bb if d_ == br else n_of(b, d_)
+            sl = int(cyc[pid])
+            K = sl - 1 - (nt - nf) - fsh(b, s_, d_) - freg
+            rows[pid] = dict(K=K, depth=depth, sched_lat=sl, tree=False, freg=freg)
+            if sl < 1:
+                errs.append(f"{pid}: sched_lat {sl} < 1")
+            lo, hi = window_margins(K, nt, nf, depth, c["d_lo_ps"], c["d_hi_ps"], T, c["wander_ps"], pid in fall)
+            m[pid] = (round(lo, 1), round(hi, 1))
             minm = min(minm, lo, hi)
-        table.append(dict(bridge=br, src=src, dst=dst, orig=orig, leg1=leg1, leg2=leg2, n_bb=ncand_bb, n_src=n_src,
-                          n_dst=n_dst, K2_counted=int(fz["K"]), K2=rows[leg2]["K"], K1=rows[leg1]["K"],
-                          sched_lat1=s1, sched_lat2=s2, margins_leg2=m[0], margins_leg1=m[1]))
+        kch += int(rows[leg2]["K"] != int(fz["K"]))
+        table.append(dict(bridge=br, src=src, dst=dst, orig=orig, leg1=leg1, leg2=leg2, n_bb=ncand_bb,
+                          n_src=n_of(b, src), n_dst=n_of(b, dst), K2_counted=int(fz["K"]), K2=rows[leg2]["K"],
+                          K1=rows[leg1]["K"], sched_lat1=rows[leg1]["sched_lat"], sched_lat2=rows[leg2]["sched_lat"],
+                          margins_leg2=m[leg2], margins_leg1=m[leg1]))
     return rows, table, minm, kch, errs
 
 
-def choose_origin(plan, counted, b, br, pieces_of, cands, margin_ps=100.0, depth1=4, frame_shift=0):
+def choose_origin(plan, counted, b, br, pieces_of, cands, margin_ps=100.0, depth1=4, fall=frozenset()):
     """best origin count among `cands` (ints) for bridge `br`: all crossings of both directions must have both margins >=
-    margin_ps; best = most crossings keeping the counted destination K, then the largest minimum margin.
+    margin_ps; best = fewest destination K changes (then the smaller N_bb).  NOTE: with the plan-priced sched_lat the window margin L = (sched_lat - 1) T + d does not depend on N_bb at all, so legality is set by the plan price and the bind's d intervals; the origin only moves K.
     -> (n_bb, rows, table, errors); no legal candidate -> (None, {}, [], errors)"""
     cyc = plan["clock"]["landing_network"]["count_aligned_cycles"]
     best, why = None, []
     for n in sorted(set(cands)):
-        rows, table, minm, kch, errs = _legs(plan, counted, b, cyc, pieces_of, br, n, margin_ps, depth1, frame_shift)
+        rows, table, minm, kch, errs = _legs(plan, counted, b, cyc, pieces_of, br, n, margin_ps, depth1, fall)
         if errs:
             why.append(f"N_bb {n}: " + "; ".join(errs[:2]))
             continue
         if minm < margin_ps:
             why.append(f"N_bb {n}: min margin {minm:.1f} ps < {margin_ps}")
             continue
-        key = (kch, -minm)
+        key = (kch, n)       # the window does not depend on N_bb (L = (sched_lat - 1) T + d for a priced leg): only the tie value K does
         if best is None or key < best[0]:
             best = (key, n, rows, table)
     if best is None:
@@ -179,7 +218,7 @@ def choose_origin(plan, counted, b, br, pieces_of, cands, margin_ps=100.0, depth
     return best[1], best[2], best[3], []
 
 
-def build(plan, counted, b, margin_ps=100.0, depth1=4, allow_frame_mismatch=False, candidates=None):
+def build(plan, counted, b, margin_ps=100.0, depth1=4, candidates=None, fall=frozenset()):
     """-> (patch, errors).  counted = counted sidecar count_aligned; b = bind of the bridged plan (own count frame)."""
     errs = []
     cyc = plan["clock"]["landing_network"]["count_aligned_cycles"]
@@ -188,13 +227,16 @@ def build(plan, counted, b, margin_ps=100.0, depth1=4, allow_frame_mismatch=Fals
         by_br.setdefault(pc[0], []).append(pc)
     ports_new, regions, starts, table = {}, {}, {}, []
     for br, pcs in by_br.items():
+        bad_piece = False
         for (_, src, dst, orig, l1, l2) in pcs:
             if orig not in counted["ports"]:
                 errs.append(f"{orig}: no counted row")
+                bad_piece = True
             for l in (l1, l2):
                 if l not in cyc:
                     errs.append(f"{l}: no plan count_aligned_cycles")
-        if any(e.startswith(tuple(p[3] for p in pcs)) or e.startswith(tuple(p[4] for p in pcs)) or e.startswith(tuple(p[5] for p in pcs)) for e in errs):
+                    bad_piece = True
+        if bad_piece:
             continue
         reg = (b.get("parts") or {}).get(br, {}).get("region", br)
         rr = (b.get("regions") or {}).get(reg)
@@ -215,7 +257,7 @@ def build(plan, counted, b, margin_ps=100.0, depth1=4, allow_frame_mismatch=Fals
             errs.append(f"{br}: partition {e} has no count origin in the bind")
             continue
         cands = list((candidates or {}).get(br, [])) or [own]
-        n, rows, tab, e = choose_origin(plan, counted, b, br, pcs, cands, margin_ps, depth1)
+        n, rows, tab, e = choose_origin(plan, counted, b, br, pcs, cands, margin_ps, depth1, fall)
         errs += e
         if n is None:
             continue
@@ -226,34 +268,41 @@ def build(plan, counted, b, margin_ps=100.0, depth1=4, allow_frame_mismatch=Fals
         table += tab
     patch = dict(ports=ports_new, regions=regions, start_ports=starts,
                  count_aligned_cycles={p: r["sched_lat"] for p, r in ports_new.items()}, pieces=table)
-    errs += verify(plan, counted, patch, b, margin_ps)
+    errs += verify(plan, counted, patch, b, margin_ps, fall)
     ch = ring_lite_changes(plan, counted["ports"], ports_new) if not errs else []
     if ch:
         errs.append(f"ring-lite grouping changes in {len(ch)} type(s): {ch[:6]}; choose another start origin")
     return patch, errs
 
 
-def verify(plan, counted, patch, b, margin_ps=100.0):
-    """independent re-check of a patch: identity with the bind's N, plan prices kept, depth kept, windows, counted rows untouched"""
-    errs, T = [], float(b["period_ps"])
+def verify(plan, counted, patch, b, margin_ps=100.0, fall=frozenset(), samples=2000):
+    """independent re-check of a patch: plan prices kept, depth kept, then count_align_bind.verify (identity incl. frame shift
+    and freg, loop sums, sampled ring window with start-up metastability, write-fall ports) on the bind with the patch applied"""
+    errs = []
     cyc = plan["clock"]["landing_network"]["count_aligned_cycles"]
     for t in patch["pieces"]:
         fz = counted["ports"].get(t["orig"])
-        for pid, nf, nt in ((t["leg2"], t["n_bb"], t["n_dst"]), (t["leg1"], t["n_src"], t["n_bb"])):
+        for pid in (t["leg2"], t["leg1"]):
             r = patch["ports"][pid]
-            fr = r.get("freg", 0)
-            if r["K"] + 1 + nt - nf + fr != r["sched_lat"]:
-                errs.append(f"{pid}: identity K+1+N_to-N_from+freg != sched_lat ({r['K']}+1+{nt}-{nf}+{fr} vs {r['sched_lat']})")
             if cyc.get(pid) != r["sched_lat"]:
                 errs.append(f"{pid}: sched_lat {r['sched_lat']} != plan count_aligned_cycles {cyc.get(pid)}")
-            c = b["ports"].get(pid)
-            if c is None:
-                continue
-            lo, hi = window_margins(r["K"], nt, nf, r["depth"], c["d_lo_ps"], c["d_hi_ps"], T, c.get("wander_ps", 0.0))
-            if lo < margin_ps or hi < margin_ps:
-                errs.append(f"{pid}: window margin lo {lo:.1f} hi {hi:.1f} ps < {margin_ps}")
         if fz is not None and patch["ports"][t["leg2"]]["depth"] != int(fz["depth"]):
             errs.append(f"{t['leg2']}: ring depth changed {fz['depth']} -> {patch['ports'][t['leg2']]['depth']}")
+    if not patch["ports"]:
+        return errs
+    pb = copy.deepcopy(b)
+    for pid, r in patch["ports"].items():
+        if pid not in pb["ports"]:
+            errs.append(f"{pid}: not in the bind")
+            continue
+        pb["ports"][pid].update(K=r["K"], depth=r["depth"], sched_lat=r["sched_lat"], freg=r["freg"])
+    if errs:
+        return errs
+    v = _cab().verify(pb, samples=samples, need_ps=margin_ps, fall_ports=fall)
+    errs += [f"count_align_bind.verify: {e}" for e in v["identity_and_loop_errors"]]
+    if v["sim_window_violations"] or v["sim_below_need"]:
+        errs.append(f"count_align_bind.verify: window violations {v['sim_window_violations']}, min margin lo/hi "
+                    f"{v['sim_min_margin_low_ps']}/{v['sim_min_margin_high_ps']} ps (need {margin_ps}) worst {v['sim_worst_ports']}")
     return errs
 
 
@@ -274,6 +323,11 @@ def merge(counted, patch):
     return out
 
 
+def _load(path):
+    with open(path) as f:
+        return json.load(f)
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("plan"), ap.add_argument("counted_sidecar"), ap.add_argument("bind_json")
@@ -282,16 +336,23 @@ def main(argv=None):
     ap.add_argument("--margin-ps", type=float, default=100.0)
     ap.add_argument("--depth1", type=int, default=4)
     ap.add_argument("--candidates")
+    ap.add_argument("--strap-check", nargs=2, action="append", metavar=("NETLIST", "SDC"), default=[],
+                    help="counted 6_final.v and 6_final.sdc of a destination type (repeatable): every strap_ca port bit must be in set_false_path")
     a = ap.parse_args(argv)
-    plan, side, b = (json.load(open(x)) for x in (a.plan, a.counted_sidecar, a.bind_json))
+    plan, side, b = (_load(x) for x in (a.plan, a.counted_sidecar, a.bind_json))
     cand = json.load(open(a.candidates)) if a.candidates else None
-    patch, errs = build(plan, side["count_aligned"], b, a.margin_ps, a.depth1, candidates=cand)
-    json.dump(patch, open(a.out, "w"), indent=1, sort_keys=True)
+    fall = _cab().write_fall_ports(b, plan)
+    patch, errs = build(plan, side["count_aligned"], b, a.margin_ps, a.depth1, candidates=cand, fall=fall)
+    for nlf, sdf in a.strap_check:
+        miss, extra, n = strap_false_path_check(open(nlf).read(), open(sdf).read())
+        if miss or extra or n != 1:
+            errs.append(f"strap/set_false_path {nlf}: missing {miss[:3]} extra {extra[:3]} statements {n}")
     print("pieces", len(patch["pieces"]), "errors", len(errs))
     for e in errs[:50]:
         print("ERROR", e)
     if errs:
         return 1
+    json.dump(patch, open(a.out, "w"), indent=1, sort_keys=True)
     if a.sidecar_out:
         out = copy.deepcopy(side)
         out["count_aligned"] = merge(side["count_aligned"], patch)
