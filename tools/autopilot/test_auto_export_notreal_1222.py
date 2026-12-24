@@ -357,3 +357,11 @@ def test_a_name_list_cached_under_the_previous_rule_is_not_reused(tmp_path):
     hs = probe_hash(tmp_path, [tar])
     assert hs[str(tar)][2] == [NAME.decode()]
     assert json.loads(cache.read_text())[k + "|NR4"] == [NAME.decode()]
+
+
+def test_hub_scanner_counts_the_bare_prefix_in_a_plain_file(tmp_path):
+    """a plain (non-tarball) file is never tool source: the bare OT_NOTREAL_ there still counts (a plain-file pass with ignore_bare=True would hide it)"""
+    f = tmp_path / "6_final.v"; f.write_bytes(b"// OT_NOTREAL_\nmodule m; endmodule\n")
+    assert EG.notreal_scan_file(f) == ["OT_NOTREAL_"]
+    f2 = tmp_path / "x.py"; f2.write_bytes(b'RX = "OT_NOTREAL_"\n')                      # even a file NAMED like source: only tarball members get the source rule
+    assert EG.notreal_scan_file(f2) == ["OT_NOTREAL_"]
