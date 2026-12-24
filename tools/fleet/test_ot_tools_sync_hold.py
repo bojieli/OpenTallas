@@ -212,6 +212,37 @@ class Hold(unittest.TestCase):
         self.assertEqual(self.m.hold_cli(["add", self.c[1][:12], FUT, "x"], out.append), 1)
         self.assertEqual((self.m.RT / "rt-hold").read_bytes(), b"\xff\xff\n")
 
+    def hook(self, full, cur):
+        """`sync --coalesce-latest --sha X` (the merge hook) through _main; -> (rc, [sha handed to the sync operation])"""
+        m = self.m
+        m.fetch_runtime_main = lambda: full
+        m.current = lambda: cur[:12]
+        calls = []
+        m.sync_guarded = lambda sha, *a, **k: calls.append(sha) or 0
+        with mock.patch.object(m.time, "time", return_value=NOW), mock.patch("sys.argv", ["x", "sync", "--coalesce-latest", "--sha", full, "--no-hosts"]):
+            return m._main(), calls
+
+    def test_merge_hook_honours_hold(self):
+        self.hold(self.line(self.c[1][:12]))
+        self.assertEqual(self.hook(self.c[2], self.c[0]), (0, []))
+        self.assertTrue(any(l.startswith("follow: HOLD ") for l in self.logs))
+        self.hold(self.line(self.c[1][:12], PAST))
+        self.assertEqual(self.hook(self.c[2], self.c[0]), (0, [self.c[2]]))
+
+    def test_merge_hook_unreadable_file_no_promotion(self):
+        f = self.m.RT / "rt-hold"
+        for kind in ("binary", "dir"):
+            with self.subTest(kind):
+                shutil.rmtree(f, ignore_errors=True)
+                f.unlink(missing_ok=True)
+                (self.m.RT / ".rt-hold-logged.json").unlink(missing_ok=True)
+                self.logs.clear()
+                self.bad_file(kind)
+                self.assertEqual(self.hook(self.c[2], self.c[0]), (0, []))
+                self.assertTrue(any("HOLD-FILE UNREADABLE" in l and "no promotion" in l for l in self.logs), self.logs)
+        shutil.rmtree(f, ignore_errors=True)
+        self.assertEqual(self.hook(self.c[2], self.c[0]), (0, [self.c[2]]))              # missing file: promotes
+
     def test_follow_without_hold_syncs(self):
         rc, synced = self.follow_locked(self.c[0], self.c[2], self.line(self.c[1][:12], PAST))
         self.assertEqual((rc, len(synced)), (0, 1))
