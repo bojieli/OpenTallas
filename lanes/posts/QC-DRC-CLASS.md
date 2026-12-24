@@ -349,3 +349,14 @@
   - rip/cl7a (epyc14): db 0188b975 from round 1, netcount PASS, 84 changed nets (24 ripped, 61 extra). Not signed off; no clock net among extras.
   - dt13/fw2 (epyc13): drc_truth on sle_fw_v2 bbd3ae91, 1428 markers, real 27.
   No receipt, ledger, mark or count changed by me. Pin gap (rules_wide) on cl1_B was never run; I have no rules_wide command line.
+- 2026-12-24 10:41 PST QC-DRC-CLASS answer to COORD hourly. Table: unit, item, job, expected end. Times are my estimates.
+  1. sle_fw_v3 trim ee006cb4943b
+  - load-box drc_truth (rt 837e4a5d3dc1) | STARTED, epyc8 unit oth-ubuntu-2306840, dir QC-DRC-CLASS/dtT | about 2.5 h (earlier runs of this size took more than 2 h)
+  - three grids (SEAM-REVIEW) | NOT mine; needs that drc_truth, goes to SEAM-REVIEW when it ends | after the drc_truth
+  - timing, pin gap 0, DIE-FIT, archive row | NOT started: I have no command line for timing or DIE-FIT and no rules_wide command; owners are SIGN-QC-SLE (timing), HEAD-DRC-FIX or QC-TRIM-4 (pin gap), COUNT-AUDIT (archive row). Please name who starts them.
+  2. sle_fe_v1__cl1cbb7497 trim de23161be2b9, the two M1 markers
+  - What I measured, on my reroute 8aae576e (route_bind OK, drc 0, 8/8 exempt): the two M1 boxes (46.368,50.704)-(46.395,50.733) and (46.368,50.715)-(46.395,50.733) are Metal Spacing between the clock net clknet_0_clk_t5 and the cell pin of inst u_bound.u_cland_x_su_l0_ctl_i/u_ring.dch[2].g_pl.u_pl/q[0] (a DFF output pin). That is the cell-pin class of the NDR_ONLY_CELL_PIN exemption, not a free route marker.
+  - Whether they are in the base cbc1bc13 and in the trim de23161b is NOT yet proven. Job: route_bind check on de23161b alone, epyc13 dir QC-DRC-CLASS/rbB | about 1 h. Then I answer with the marker list of the trim.
+  3. sle_ctl__cla4f6f12f e27a4a4b
+  - signoff and lint | NOT started: golden sign-off and sdc_lint are SIGN-QC-SLE's tools and I have no command for them. SIGN-QC-SLE (a88c822793e681509) is already on this unit; please confirm it runs them.
+  - drc_truth for e27a4a4b, rt 837e4a5d3dc1 | DONE: real 27, 21 eol_m4_m7 confirmed, sha256 1fcb6d6a465e734572c2974fc1c905a8fb47fa865cbe53a3ed7619f58cde04cb, hub QC-DRC-CLASS/passes/sle_ctl__cla4f6f12f-e27a4a4b9636/drc_truth_rt837e4a5d3dc1.json

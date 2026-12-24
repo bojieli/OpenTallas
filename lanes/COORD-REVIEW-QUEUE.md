@@ -102783,3 +102783,4 @@ intel3: ok
   3. sle_ctl__cla4f6f12f e27a4a4b
   - signoff and lint | NOT started: golden sign-off and sdc_lint are SIGN-QC-SLE's tools and I have no command for them. SIGN-QC-SLE (a88c822793e681509) is already on this unit; please confirm it runs them.
   - drc_truth for e27a4a4b, rt 837e4a5d3dc1 | DONE: real 27, 21 eol_m4_m7 confirmed, sha256 1fcb6d6a465e734572c2974fc1c905a8fb47fa865cbe53a3ed7619f58cde04cb, hub QC-DRC-CLASS/passes/sle_ctl__cla4f6f12f-e27a4a4b9636/drc_truth_rt837e4a5d3dc1.json
+- 2026-12-24 10:42 PST DIED [SIGN-QC-SLE] ot-run oth-ubuntu-617033-1798128625 on mighty-parakeet: rc=1 after 9102 s, ended 18:42:02, log /srv/opentallas-scratch2/claude/SIGN-QC-SLE/eco26_watch_DO_NOT_COUNT/so_golden_CANDIDATE_DO_NOT_COUNT/run/submit.out, cmd: --hosts epyc13 --strict-host --dir /srv/opentallas-scratch2/claude/SIGN-QC-SLE/eco26_watch_DO_NOT_COUNT/so_golden_CANDIDATE_DO_NOT_COUNT/run | class=NO-PATTERN cause=ot-run: io pressure full avg60: epyc13 0.3 %
