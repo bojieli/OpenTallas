@@ -527,6 +527,20 @@ def specific_class(cls):
     return bool(cls) and cls not in ("?", "cd") and ":" in cls
 
 
+def admit_p90(e, argv):
+    """(entry the admission charge reads, outlier).  FLEET-FIX 12-24 (COORD): with ADMIT_P90=1 a NEW job of a class with >= P90_MIN_N
+    finished runs is charged min(max, max(p90, CLASS_P90_FLOOR_GB)) instead of the all-time maximum.  A job whose command matches
+    OUTLIER_RE (S81 / dsdv / svc / lepe / leaf) is an outlier: it is charged its request, never lowered.  argv None (a report / waiter
+    path that cannot see the command) keeps the maximum.  Running jobs are not touched here: the books charge them at their own use."""
+    if not (conf("ADMIT_P90") and e and argv is not None):
+        return e, False
+    if OUTLIER_RE.search(" ".join(map(str, argv))):
+        return e, True
+    if e.get("p90_gb") and e.get("n", 0) >= P90_MIN_N and e.get("peak_gb", 0) > 0:
+        return dict(e, peak_gb=min(e["peak_gb"], max(e["p90_gb"], conf("CLASS_P90_FLOOR_GB")))), False
+    return e, False
+
+
 def admit_size(mem, cls, table=None, argv=None):
     """(GB charged, why) when a request is over 2x the measured peak of its class, else None.
     CHARGEMAX_1111 (KW-FIX-44, COORD 11-11 ruling on DIE-S81-85 20:19: lec.py:kit n=1 peak 1.7 GB charged 10 GB against
@@ -536,11 +550,14 @@ def admit_size(mem, cls, table=None, argv=None):
     and never above a hard cap (the scope's MemoryMax, or the container's --memory): the kernel enforces the cap, so
     charging more only wastes a full fleet.  argv None (a waiter / report path) = capped."""
     e = (sizes() if table is None else table).get(cls)
-    r = _admit_size_lowered(mem, cls, table, e)
+    e_max = e
+    e, outlier = admit_p90(e, argv)
+    r = None if outlier else _admit_size_lowered(mem, cls, table, e)      # an outlier is charged its request (the raise path below still applies)
     n = (e or {}).get("n", 0)
     if r and r[0] < mem and n < conf("CLASS_LOWER_MIN_N"):
         r = None                                       # too few samples: the declared request stands
-    pk = e.get("peak_gb", 0) if e and specific_class(cls) and n >= conf("CLASS_LOWER_MIN_N") else 0
+    pk = e_max.get("peak_gb", 0) if outlier and e_max and specific_class(cls) and n >= conf("CLASS_LOWER_MIN_N") else \
+        (e.get("peak_gb", 0) if e and specific_class(cls) and n >= conf("CLASS_LOWER_MIN_N") else 0)
     if pk > mem and not hard_capped(argv) and (not r or r[0] < math.ceil(pk)):
         return math.ceil(pk), (f"class '{cls}' measured peak {pk}G above the request {mem}G (n={n}), container has no "
                                f"--memory cap: charge = max(request, peak)")
@@ -981,7 +998,7 @@ try:   # YOUNG_S_1114 ADMIT-TUNE-1: fresh-reservation window from /etc/ot-heavy.
     YOUNG_S = int(re.search(r"^YOUNG_S=(\d+)", open(os.environ.get("OT_HEAVY_CONF", "/etc/ot-heavy.conf")).read(), re.M)[1])
 except Exception:
     pass
-DEFAULTS = dict(CLASS_P90_PEAK=0.0, CLASS_P90_FLOOR_GB=24.0, THREAD_CAP_FACTOR=1.0, GROWTH_FACTOR=0.5, NEED_FACTOR=0.7, MIN_AVAIL_FRAC=0.05,     # v8 (owner 2026-10-17), see the module text
+DEFAULTS = dict(ADMIT_P90=0.0, CLASS_P90_PEAK=0.0, CLASS_P90_FLOOR_GB=24.0, THREAD_CAP_FACTOR=1.0, GROWTH_FACTOR=0.5, NEED_FACTOR=0.7, MIN_AVAIL_FRAC=0.05,     # v8 (owner 2026-10-17), see the module text
                 GROW_WINDOW_S=600, GROWING_FACTOR=1.0, LAUNCH_HOLD_S=120,    # v12 GROWING RESERVATION (SCHED-MEM 10-21)
                 RATE_HORIZON_S=600, RATE_MULT=2.0, SETTLED_FLOOR_FRAC=0.0,   # v13 GROWTH RATE (SCHED-TUNE 10-21); OWNER 10-22 20:10: 0
                 OLD_S=600, OLD_SLOW_GB=5.0, OLD_MULT=3.0, OLD_HORIZON_S=1800, OLD_CAP_GB=32.0,
@@ -2289,7 +2306,7 @@ def _gate_locked(mem, argv):
             print(f"{'OK' if _ok else 'NO'} {_need} {cls}{_cpu_note} | SIMPLE_PEAK: MemAvailable {avail:.0f} - {conf('INV_HEADROOM_GB'):g} headroom - {_grow:.0f} expected growth of {len(_units)} running [stage peaks {_sg:.0f} GB over {_sn} build procs] (x{conf('PEAK_GROWTH_FRAC'):g}) - {_young:.0f} unstarted = {_free:.0f} GB vs expected peak {_need} GB of class '{cls}' (p{conf('PEAK_PCT') * 100:.0f} of its completed runs, else the request), admissible {max(0, _free):.0f} GB")
             return
         _e = table.get(cls) if cls not in ("?", "cd") else None
-        _pk = _e.get("peak_gb", 0) if _e and capacity_sample_count(cls, _e) >= 1 else 0
+        _pk = admit_p90(_e, argv)[0].get("peak_gb", 0) if _e and capacity_sample_count(cls, _e) >= 1 else 0     # FLEET-FIX 12-24: ADMIT_P90
         # SIMPLE_NEED_FACTOR (ADMIT-TUNE-1 11-14 05:xx): the class table holds the class MAXIMUM (route 80 GB, ot-job:run 72 GB); measured running
         # RSS p95 is ~25 GB per job against --mem 48, so a request is charged factor x min(class peak, request) (floor 8 GB); unknown class 16 GB
         _need = charge_gb(max(8, math.ceil(min(_pk, mem) * conf("SIMPLE_NEED_FACTOR"))) if _pk > 0 else 16, mem)
