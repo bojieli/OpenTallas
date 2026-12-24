@@ -121,3 +121,25 @@ def test_incore_keep_leaves_every_site_where_the_plan_puts_it_and_needs_a_reason
     assert G.strap_pin_sites(P, tn)[0][3] >= 50.0 + S.TAP_CLEAR_UM - 0.05          # move = the safe default
     del P.types[tn]["idstrap_incore"]
     assert G.strap_pin_sites(P, tn)[0][3] >= 50.0 + S.TAP_CLEAR_UM - 0.05
+
+
+def _two_types(halo_t, halo_u):
+    P, _ = _core_plan([[10.0, 53.0]], 50.0, halo=halo_t)
+    P2, _ = _core_plan([[10.0, 53.0]], 50.0, halo=halo_u)
+    P.types["u"] = P2.types["t"]
+    return P
+
+
+def test_each_type_follows_its_own_halo_and_incore_key():
+    for ht, hu in ((S.TAP_CLEAR_UM, 0), (0, S.TAP_CLEAR_UM)):
+        P = _two_types(ht, hu)
+        for tn, h in (("t", ht), ("u", hu)):
+            y = G.strap_pin_sites(P, tn)[0][3]
+            assert (y >= 50.0 + S.TAP_CLEAR_UM - 0.05) if h else (y == 53.0), (tn, ht, hu, y)
+    P = _two_types(0, 0)
+    P.types["u"]["hard_cores"][0]["outline_um"] = [100.0, 60.0]       # site 53 inside u's core
+    P.types["t"]["idstrap_incore"], P.types["t"]["idstrap_incore_reason"] = "keep", "counted"
+    assert G.strap_pin_sites(P, "t")[0][3] == 53.0 and G.strap_pin_sites(P, "u")[0][3] >= 60.0 - 0.05
+    P.types["u"]["idstrap_incore"], P.types["u"]["idstrap_incore_reason"] = "keep", "counted"
+    P.types["t"]["idstrap_incore"] = "move"
+    assert G.strap_pin_sites(P, "u")[0][3] == 53.0
