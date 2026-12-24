@@ -1,0 +1,61 @@
+"""DIEPAD mutate guards: break one condition in a COPY of the source, run the named tests, they must go red.
+An inert guard (tests stay green) fails this suite.  bind.py mutants need the real-binder tests (python >= 3.11 + Yosys)."""
+import hashlib
+import shutil
+import subprocess
+import sys
+from pathlib import Path
+
+import pytest
+
+H = Path(__file__).resolve().parent
+
+# (id, file, old, new, test file, why it must go red)
+MUTANTS = [
+    ("M1-refusal", "die_pad.py", "if die_pad and not is_selected:", "if False:", "test_die_pad.py",
+     "a die_pad without land_pad_at_die must be refused, never padded inside the counted unit"),
+    ("M2-range", "die_pad.py", "if die_pad < 0 or die_pad > member_pad:", "if False:", "test_die_pad.py", "die_pad above pad or negative"),
+    ("M3-selected-true", "die_pad.py", "if patterns is True:\n        return True", "if patterns is True:\n        return False", "test_die_pad.py",
+     "land_pad_at_die = true selects every member"),
+    ("M4-hop-limit", "die_pad.py", "if any(h > max_hop + 1e-9 for h in hops):", "if False:", "test_die_pad.py", "405 um hop limit"),
+    ("M5-one-station", "die_pad.py", "n = max(1, min(add, math.ceil(dist / max_hop) - 1)) if dist > max_hop else 1", "n = 1", "test_die_pad.py",
+     "a far unit needs spread stations"),
+    ("M6-concat-order", "die_pad.py", "for j in reversed(bits)", "for j in bits", "test_die_pad.py", "concat is MSB first"),
+    ("M7-pad-all-bits", "die_pad.py", "assigns.get(j, f'{nm}[{j}]')", "assigns.get(j, f'{nm}[0]')", "test_die_pad.py",
+     "unpadded bits and the epoch pass through unchanged"),
+    ("M8-stage-sum", "die_pad.py", "if sum(s[\"D\"] for s in st) != add:", "if False:", "test_die_pad.py", "stations must carry exactly the owed stages"),
+    ("M9-keep-inside", "die_pad_table.py", "m[\"die_pad\"] = 0 if inside else add", "m[\"die_pad\"] = add", "test_die_pad.py",
+     "rebuilt-anyway sink types keep their pad inside"),
+    ("B1-module-keeps-all", "bind.py", "ot_dp_dly #(.W(1), .D({d[7] - die_add})) u_{nm}", "ot_dp_dly #(.W(1), .D({d[7]})) u_{nm}",
+     "test_bind_die_pad.py", "the unit keeps only its built stages"),
+    ("B2-station-unwired", "bind.py", "conn[dp].append((db, nm_dp))", "conn[dp].append((db, nm))", "test_bind_die_pad.py",
+     "the sink must be driven through the station"),
+    ("B3-selection-ignored", "bind.py", "DP.selected(self.ab.get(\"land_pad_at_die\"), f\"{path}.{pn}\")", "True", "test_bind_die_pad.py",
+     "without land_pad_at_die the member must be refused"),
+]
+
+
+def _run(test):
+    return subprocess.run([sys.executable, "-m", "pytest", "-q", "-x", test, "-p", "no:cacheprovider"], cwd=H,
+                          capture_output=True, text=True, timeout=900)
+
+
+@pytest.mark.parametrize("mid,fname,old,new,test,why", [m for m in MUTANTS if m[5]], ids=[m[0] for m in MUTANTS if m[5]])
+def test_mutant_goes_red(mid, fname, old, new, test, why):
+    """the file is mutated IN PLACE for the duration of the run (siblings import each other by path, a copy would not isolate
+    the mutation) and restored byte for byte in `finally`"""
+    if fname == "bind.py" and (not hasattr(hashlib, "file_digest") or shutil.which("docker") is None):
+        pytest.skip("real-binder mutants need python >= 3.11 and Yosys")
+    f = H / fname
+    orig = f.read_bytes()
+    src = orig.decode()
+    assert src.count(old) == 1, f"{mid}: mutation anchor must match exactly once"
+    green = _run(test)
+    assert green.returncode == 0, f"{mid}: tests are not green before the mutation:\n{green.stdout[-600:]}"
+    try:
+        f.write_text(src.replace(old, new))
+        red = _run(test)
+    finally:
+        f.write_bytes(orig)
+    assert f.read_bytes() == orig
+    assert red.returncode != 0, f"{mid} INERT: {why} (tests stayed green with the condition broken)"
