@@ -117923,3 +117923,4 @@ intel3: ok
   NO-PROGRESS epyc13 plan_V3A1_c5_v3 - stage 0.0 h job 53.3 h: no stage log, cpu idle 0.01 cores, job 53.3 h (hung)
   NO-PROGRESS epyc14 v3a3_rt - stage 0.0 h job 52.6 h: no stage log, cpu idle 0.0 cores, job 52.6 h (hung)
   NO-PROGRESS intel3 v3a2_plan - stage 0.0 h job 53.3 h: no stage log, cpu idle 0.0 cores, job 53.3 h (hung)
+- 2026-12-23 23:52 PST ALERT [OT-TOOLS-SYNC -> COORD] runtime sync FAILED, rt/current stays e46b3d1cbc8f: RuntimeError: /srv/opentallas-scratch2/claude/rt: 91 GB free < 100 GB (OT_RT_MIN_FREE_GB); nothing written (pruned 0)
