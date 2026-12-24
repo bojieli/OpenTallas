@@ -852,6 +852,80 @@ WRITTEN_PORTS = []          # (tap, layer, x, y, box x0, y0, x1, y1) as clock_po
 PORT_CHECK_VIEWS = None     # {type: abstract LEF} of the closed types (set by write_kit): the written ports are checked against these pins
 
 
+TAP_M9_PORT_FIX = False       # kit --tap-m9-port-fix (default OFF; DIE-HEAD private patch TAPFIX, COORD 12-24): an M9 tap port that misses the block clock pin after the snap moves to an overlapping M9 track, else to an M8 stub
+TAP_M9_TRY_TRACK = False      # (a) retarget to an overlapping M9 track: off by default (helper C: 335 of 491 taps have none; the pin sits midway between tracks)
+TAP_STUB_IGNORE_MODEL_PG = os.environ.get("OT_TAP_STUB_IGNORE_MODEL_PG", "0") == "1"   # arm switch: stub_on_terminal skips the die M8 strap MODEL check (not metal in the stack13 flow); real block metal, TAP_STUB_OBS, the registry and spacing stay
+TAP_M9_FIXED = []             # (port, "M9"|"M8", from (x, y), to (x, y))
+TAP_M9_UNFIXED = []           # (port, why): no legal M9 track and no legal M8 stub (the TAP_PORT_PIN gate then stops the kit)
+M9_PORT_W_UM, M9_PORT_L_UM = 0.04, 0.32
+M9_PORT_GAP_UM = 0.04         # M9 min spacing between two tap ports
+
+
+def m9_port_box(x, y):
+    return (x - M9_PORT_W_UM / 2, y - M9_PORT_L_UM / 2, x + M9_PORT_W_UM / 2, y + M9_PORT_L_UM / 2)
+
+
+_PIN_CACHE = {}
+_PIN_NAMES = []           # filled by clock_port_lines with every tap pin name
+
+
+def pin_die_rects(P, part, pin, lef):
+    """die-frame rectangles of the M7/M8 port shapes of LEF pin `pin` of `part`'s abstract"""
+    out = []
+    if lef not in _PIN_CACHE:        # one pass over the LEF for every tap pin name (a per-tap scan of the serdes LEF takes minutes)
+        _PIN_CACHE[lef] = _lef_pin_rects(lef, set(_PIN_NAMES))[0]
+    for L, a, b, c, d in [(L_, *v) for L_, *v in _PIN_CACHE[lef].get(pin, ())]:
+        if L not in ("M7", "M8"):
+            continue
+        (x0, y0), (x1, y1) = P.to_die(part, (a, b)), P.to_die(part, (c, d))
+        out.append((min(x0, x1), min(y0, y1), max(x0, x1), max(y0, y1)))
+    return out
+
+
+def m9_overlaps(box, rects, eps=1e-9):
+    """True when the M9 box has a POSITIVE-area overlap with a pin rectangle (a 4 nm gap or an edge touch is a miss)"""
+    return any(box[0] < r[2] - eps and box[2] > r[0] + eps and box[1] < r[3] - eps and box[3] > r[1] + eps for r in rects)
+
+
+def m9_port_ok(box, taken, gap=M9_PORT_GAP_UM, eps=1e-9):
+    """no other written M9 port within `gap` of box (die um)"""
+    return not any(box[0] < o[2] + gap - eps and box[2] > o[0] - gap + eps and box[1] < o[3] + gap - eps and box[3] > o[1] - gap + eps for o in taken)
+
+
+def m9_port_on_pin(rects, x, y, taken, kmax=3):
+    """(x, y) of an on-grid M9 port overlapping a pin rectangle: x on a track nearest the snapped x (+-kmax tracks), y = the snapped y moved
+    inside the pin's y range on the M8 y track grid; None when no track gives a positive overlap with legal spacing to `taken`"""
+    cands = []
+    for r in rects:
+        ylo, yhi = r[1] + M9_PORT_L_UM / 2, r[3] - M9_PORT_L_UM / 2
+        yy = snap_track_y(min(max(y, ylo), yhi)) if yhi >= ylo else snap_track_y((r[1] + r[3]) / 2)
+        for k in sorted(range(-kmax, kmax + 1), key=abs):
+            xx = snap_track(x) + k * 0.08
+            b = m9_port_box(xx, yy)
+            if m9_overlaps(b, [r]) and m9_port_ok(b, taken):
+                cands.append((abs(k), abs(yy - y), xx, yy))
+    return min(cands)[2:] if cands else None
+
+
+TAP_STAGE_PIN_FIX = False     # kit --tap-stage-pin-fix (default OFF; DIE-HEAD private patch TAPFIX2): a START-stage anchor tap (extra tap, part not in the plan) must overlap its anchor M7 pin
+ANCHOR_PIN_HALF_UM = (0.2, 0.105)   # ASSUMED: start_clk_anchor.py stand-in pin RECT 0..0.4 x 0.03..0.24 of a 0.4 x 0.27 macro placed at (x-0.2, y-0.135): centred on the tap point (taps.tsv x, y).  With real START cells (OT_START_GL) the pin differs: re-derive
+
+
+def stage_anchor_rect(x, y):
+    return (x - ANCHOR_PIN_HALF_UM[0], y - ANCHOR_PIN_HALF_UM[1], x + ANCHOR_PIN_HALF_UM[0], y + ANCHOR_PIN_HALF_UM[1])
+
+
+def stage_tap_on_pin(pr, x, y0, taken, kmax=4):
+    """M9 y of a stage tap whose snapped y left the pin: the M8 y track nearest the pin y whose 0.04 x 0.32 box overlaps the pin with legal spacing
+    to `taken`; else the unsnapped pin y; None when neither works"""
+    cands = [snap_track(y0) + k * 0.08 for k in range(-kmax, kmax + 1)] + [y0]
+    for yy in sorted(cands, key=lambda v: (abs(v - y0), v != cands[-1])):
+        b = m9_port_box(x, yy)
+        if m9_overlaps(b, [pr]) and m9_port_ok(b, taken):
+            return yy
+    return None
+
+
 def _clock_port_lines_base(P, root_xy, tap_ports):
     """the place_pin lines of the die clock's top ports (root first), before the --tap-overrides moves"""
     del WRITTEN_PORTS[:]
@@ -859,6 +933,11 @@ def _clock_port_lines_base(P, root_xy, tap_ports):
     extra = {t[0]: (t[3], t[4]) for t in tap_ports}
     out = []
     base = {}
+    reg = StubRegistry()
+    del _PIN_NAMES[:]
+    _PIN_NAMES.extend({v[1] for v in extra.values() if v and v[1]})
+    STR = [None]       # die_m8_stripes(P) once, only when an M8 fallback is needed
+    del TAP_M9_FIXED[:], TAP_M9_UNFIXED[:]
     if TAP_PIN_PG_CLEAR:
         sel = ports
         if TAP_M8_PORTS is not None:    # --tap-m8-ports: only the listed ports take the M8 stub, the rest the M9 branch below
@@ -869,7 +948,6 @@ def _clock_port_lines_base(P, root_xy, tap_ports):
         stripes = die_m8_stripes(P)
         base = {tp: tap_pin_pg_clear(stripes, snap_track(x), y) for tp, x, y in sel}
         if TAP_STUB_ON_TERMINAL and TAP_TERMINAL_LEF is not None:
-            reg = StubRegistry()
             for tp, (bx, by) in base.items():
                 reg.add(tp, bx, by)
             for tp, x, y in sel:
@@ -913,7 +991,77 @@ def _clock_port_lines_base(P, root_xy, tap_ports):
             WRITTEN_PORTS.append((tp, "M8", x, y, *stub_box(x, y)))
             continue
         if i and TAP_PIN_SNAP:    # DIE-ROUTE-ABS-1: on-track terminal (M9 x track, M8 y track) -> no off-track M8 jog / min step
+            x0_, y0_ = x, y
             x, y = snap_track(x), snap_track_y(y)
+            if TAP_STAGE_PIN_FIX and tp in extra and extra[tp][0] not in P.parts:
+                pr = stage_anchor_rect(x0_, y0_)
+                taken = [w[4:8] for w in WRITTEN_PORTS if w[1] == "M9"]
+                if not m9_overlaps(m9_port_box(x, y), [pr]):
+                    yy = stage_tap_on_pin(pr, x, y0_, taken)
+                    if yy is not None:
+                        TAP_M9_FIXED.append((tp, "M9", (x, y), (x, yy), "stage-anchor"))
+                        y = yy
+                    else:                       # M8 stub over the anchor pin, same registry
+                        why = set()
+                        if STR[0] is None:
+                            STR[0] = [] if TAP_STUB_IGNORE_MODEL_PG else die_m8_stripes(P)
+                        nx = snap_track((pr[0] + pr[2]) / 2)
+                        try:
+                            sxy = tap_pin_pg_clear(STR[0], nx, y0_, ywin=(pr[1] + TAP_PIN_W_UM / 2, pr[3] - TAP_PIN_W_UM / 2),
+                                                   accept=lambda c: reg.ok(tp, nx, c))
+                            ok_ = reg.ok(tp, *sxy) and m9_overlaps(stub_box(*sxy), [pr])
+                        except ValueError as e:
+                            sxy, ok_ = None, False
+                            why.add(str(e))
+                        if ok_:
+                            reg.add(tp, *sxy)
+                            TAP_M9_FIXED.append((tp, "M8", (x, y), sxy, "stage-anchor"))
+                            out.append(f"place_pin -pin_name {tp} -layer M8 -location {{{sxy[0]:.3f} {sxy[1]:.3f}}} "
+                                       f"-pin_size {{{TAP_PIN_LEN_UM:g} {TAP_PIN_W_UM:g}}}")
+                            WRITTEN_PORTS.append((tp, "M8", sxy[0], sxy[1], *stub_box(*sxy)))
+                            continue
+                        TAP_M9_UNFIXED.append((tp, "stage anchor: " + ("; ".join(sorted(why)) or "no M9 track and no M8 stub overlaps the anchor pin")))
+            if TAP_M9_PORT_FIX and tp in extra and extra[tp][0] in P.parts:
+                if TAP_TERMINAL_LEF is None:
+                    raise ValueError("--tap-m9-port-fix needs the terminal LEF (--tap-stub-on-terminal)")   # a START-stage tap (--extra-taps) is no plan part: untouched
+                part, pin = extra[tp]
+                lef = TAP_TERMINAL_LEF(part)
+                rects = pin_die_rects(P, part, pin, lef) if lef else []
+                if not rects:      # --tap-m9-port-fix is asked for: a tap whose pin cannot be looked up is no silent pass
+                    raise ValueError(f"--tap-m9-port-fix: {tp}: no M7/M8 pin rectangle of {part}.{pin} (terminal LEF {lef or 'missing'})")
+                taken = [w[4:8] for w in WRITTEN_PORTS if w[1] == "M9"]
+                if not m9_overlaps(m9_port_box(x, y), rects):
+                    nxy = m9_port_on_pin(rects, x, y, taken) if TAP_M9_TRY_TRACK else None
+                    if nxy is not None:
+                        TAP_M9_FIXED.append((tp, "M9", (x, y), nxy))
+                        x, y = nxy
+                    else:           # (b) legal M8 stub on the terminal, same registry / obstruction checks as the TAP_STUB_ON_TERMINAL block
+                        why = set()
+
+                        def ok(cx, cy, tp=tp, part=part, why=why):
+                            if not reg.ok(tp, cx, cy):
+                                why.add("another tap stub within M8 spacing")
+                                return False
+                            if TAP_STUB_OBS is not None and TAP_STUB_OBS(part, stub_box(cx, cy)):
+                                why.add("an M8 obstruction of the abstract")
+                                return False
+                            return True
+                        try:
+                            if STR[0] is None:
+                                STR[0] = [] if TAP_STUB_IGNORE_MODEL_PG else die_m8_stripes(P)
+                            sxy = stub_on_terminal(P, STR[0], part, pin, x0_, y0_, lef, ok=ok)
+                            ok_ = ok(*sxy) and m9_overlaps(stub_box(*sxy), rects)
+                        except ValueError as e:
+                            sxy, ok_ = None, False
+                            why.add(str(e))
+                        if ok_:
+                            reg.add(tp, *sxy)
+                            TAP_M9_FIXED.append((tp, "M8", (x, y), sxy) + (("model-PG-ignored",) if TAP_STUB_IGNORE_MODEL_PG else ()))
+                            out.append(f"place_pin -pin_name {tp} -layer M8 -location {{{sxy[0]:.3f} {sxy[1]:.3f}}} "
+                                       f"-pin_size {{{TAP_PIN_LEN_UM:g} {TAP_PIN_W_UM:g}}}")
+                            WRITTEN_PORTS.append((tp, "M8", sxy[0], sxy[1], *stub_box(*sxy)))
+                            continue
+                        TAP_M9_UNFIXED.append((tp, "; ".join(sorted(why)) or "no M9 track overlaps the pin and no M8 stub"))
         out.append(f"place_pin -pin_name {tp} -layer M9 -location {{{x:.3f} {y:.3f}}} -pin_size {{0.04 0.32}}")
         WRITTEN_PORTS.append((tp, "M9", x, y, x - 0.02, y - 0.16, x + 0.02, y + 0.16))
     return out
@@ -5747,7 +5895,7 @@ def clock_kit(P, out, leaf_um, rep_um, full_depth=False, site_legal=False, site_
            "source /work/clock/make_tracks.tcl"]
     root = nodes[0]
     tcl += clock_port_lines(P, (root["x"], root["y"]), tap_ports)
-    require_written_ports(P, tap_ports, NO_VIEW_TAPS_WAIVER, {e["part"] for e in extra})      # the parts --extra-taps declared (START stage taps) are skipped, any other unknown part stops
+    require_written_ports(P, tap_ports, NO_VIEW_TAPS_WAIVER, {e["part"] for e in extra}, report_dir=out)      # the parts --extra-taps declared (START stage taps) are skipped, any other unknown part stops
     for inst, x, y in place:
         tcl.append(f"place_inst -name {inst} -location {{{max(0.0, x):.3f} {max(0.0, y):.3f}}} -status PLACED")
     tcl += [f"set_wire_rc -signal -resistance {wire_r:.6e} -capacitance {wire_c:.6e}",
@@ -8103,15 +8251,15 @@ TAP_PORT_NEAR_X_UM = 0.04
 TAP_PORT_REPORT = {}
 
 
-def classify_port_box(box, rects, near_x=TAP_PORT_NEAR_X_UM, eps=1e-9):
+def classify_port_box(box, rects, near_x=TAP_PORT_NEAR_X_UM, eps=1e-9, strict=False):
     """-> ('OVERLAP' | 'NEAR' | None, gap_um): box = (x0, y0, x1, y1) of the written port, rects = [(x0, y0, x1, y1)] of the view pin, same frame"""
     best = (None, None)
     for x0, y0, x1, y1 in rects:
         gx = max(x0 - box[2], box[0] - x1, 0.0)
         gy = max(y0 - box[3], box[1] - y1, 0.0)
-        if gx <= eps and gy <= eps:
-            return "OVERLAP", 0.0
-        if gx <= near_x + eps and box[1] >= y0 - eps and box[3] <= y1 + eps and (best[0] is None or gx < best[1]):
+        if gx <= eps and gy <= eps and not (strict and not (box[0] < x1 - eps and box[2] > x0 + eps and box[1] < y1 - eps and box[3] > y0 + eps)):
+            return "OVERLAP", 0.0          # strict (M9 port, TAP_M9_PORT_FIX): positive-area overlap, an edge touch is not enough
+        if not strict and gx <= near_x + eps and box[1] >= y0 - eps and box[3] <= y1 + eps and (best[0] is None or gx < best[1]):
             best = ("NEAR", gx)
         elif best[0] is None and (best[1] is None or gx + gy < best[1]):
             best = (None, gx + gy)
@@ -8132,6 +8280,14 @@ def check_written_ports(P, view_ok, tap_ports, written, waiver=(), skipped=None,
             if part in declared:
                 if skipped is not None:
                     skipped.append(tp)
+                if TAP_STAGE_PIN_FIX and tp in boxes:        # TAPFIX2: a stage tap is judged on its anchor M7 pin, strict overlap
+                    w = boxes[tp]
+                    cls, gap = classify_port_box((w[4], w[5], w[6], w[7]), [stage_anchor_rect(_x, _y)], near_x=0.0, strict=True)
+                    c = counts.setdefault("stage_anchor", {"OVERLAP": 0, "NEAR": 0})
+                    if cls == "OVERLAP":
+                        c["OVERLAP"] += 1
+                    else:
+                        bad.append(("stage_anchor", part, tp, f"{round(gap, 3)} um from its anchor pin"))
             else:
                 bad.append(("-", part, tp, "its part is neither a plan part nor declared by --extra-taps (a misspelt part name?)"))
             continue
@@ -8140,7 +8296,9 @@ def check_written_ports(P, view_ok, tap_ports, written, waiver=(), skipped=None,
         if lef is None or tn in waiver or not (P.types[tn].get("clock") or {}).get("view_taps"):
             continue
         if tn not in cache:
-            cache[tn] = _lef_pin_rects(lef, {nm for nm, *_ in P.types[tn]["clock"]["view_taps"]})
+            # HEAD-START-SOLVE 12-24: a view_core_taps pin (clk_c0/clk_c1, the core branch tap) is a real M7 pin of the view that is not in view_taps:
+            # without its name here the check reported "no pin in view" for a tap that overlaps it (t_host_e__clk_c0, t_lep0N_w__clk_c0/c1)
+            cache[tn] = _lef_pin_rects(lef, {nm for nm, *_ in P.types[tn]["clock"]["view_taps"]} | {c[0] for c in (P.types[tn]["clock"].get("view_core_taps") or [])})
         rects, size = cache[tn]
         pr = [(x0, y0, x1, y1) for _l, x0, y0, x1, y1 in rects.get(port, ())]
         w = boxes.get(tp)
@@ -8152,7 +8310,8 @@ def check_written_ports(P, view_ok, tap_ports, written, waiver=(), skipped=None,
         if not pr:
             bad.append((tn, part, tp, "no pin in view"))
             continue
-        cls, gap = classify_port_box(box, pr)
+        m9 = TAP_M9_PORT_FIX and w[1] == "M9"      # TAPFIX: an M9 port gets no NEAR tolerance (the 4 nm gap snapped to the neighbouring track), only positive overlap
+        cls, gap = classify_port_box(box, pr, near_x=0.0 if m9 else TAP_PORT_NEAR_X_UM, strict=m9)
         c = counts[tn]
         if cls == "OVERLAP":
             c["OVERLAP"] += 1
@@ -8164,7 +8323,7 @@ def check_written_ports(P, view_ok, tap_ports, written, waiver=(), skipped=None,
     return counts, near, bad
 
 
-def require_written_ports(P, tap_ports, waiver=(), declared=()):
+def require_written_ports(P, tap_ports, waiver=(), declared=(), report_dir=None):
     """stop (SystemExit) when a written tap port of a closed type is neither on its view pin (OVERLAP) nor NEAR it; print the NEAR counts per type (listed in TAP_PORT_REPORT)"""
     if not PORT_CHECK_VIEWS:
         return
@@ -8172,6 +8331,13 @@ def require_written_ports(P, tap_ports, waiver=(), declared=()):
     counts, near, bad = check_written_ports(P, PORT_CHECK_VIEWS, tap_ports, WRITTEN_PORTS, waiver, skipped, declared)
     TAP_PORT_REPORT.clear()
     TAP_PORT_REPORT.update(skipped_not_plan_part=len(skipped), skipped_not_plan_part_first=skipped[:10], counts={t: dict(c) for t, c in counts.items()}, near=[list(x) for x in near], rule="OVERLAP passes; NEAR (x gap <= %g um, y inside the pin) passes, listed; else stops" % TAP_PORT_NEAR_X_UM)
+    if bad and report_dir is not None:      # LOG ONLY (v2b): every failing port, written BEFORE the stop; no gate logic changes
+        _wp = {w[0]: w for w in WRITTEN_PORTS}
+        _lines = ["type\tpart\ttap\tlayer\twritten_box_die_um\tgap_or_reason"]
+        for _t, _i, _n, _why in bad:
+            _w = _wp.get(_n)
+            _lines.append("\t".join([str(_t), str(_i), str(_n), _w[1] if _w else "-", ",".join(str(round(v, 4)) for v in _w[4:8]) if _w else "-", str(_why)]))
+        (Path(report_dir) / "tap_port_pin_bad.tsv").write_text("\n".join(_lines) + "\n")
     if bad:
         raise SystemExit(f"TAP_PORT_PIN: {len(bad)} written tap ports are neither on nor near (x gap <= {TAP_PORT_NEAR_X_UM} um, y inside) the counted view pin of their name; first: "
                          + "; ".join(f"{t}/{i}.{n} {why}" for t, i, n, why in bad[:10]))
@@ -8469,6 +8635,63 @@ def bay_openings_apply(P, out, smod, raw, block_metal, merge_nm, rec):
                 **({"die_cell_total": rep["die_cell_total"]} if DIE_CELLS else {}))
 
 
+TAP_STUB_CUTS_FILE = os.environ.get("OT_TAP_STUB_CUTS", "")   # v2d: json list of {type, box_nm [x0,y0,x1,y1] nm, type frame} M8 cuts for tap stubs (HEAD-START-SOLVE)
+_TAP_STUB_CUTS_MEM = {}
+TAP_STUB_CUTS_REC = [None]
+
+
+def tap_stub_cut_windows(tn):
+    """[(x0, y0, x1, y1) um, type frame] of the tap-stub M8 cuts of type `tn` (OT_TAP_STUB_CUTS file); [] without the file.
+    v2d: the closed-view abstract's M8 OBS strips come from the VIEW lef, not from the block-metal map, so cutting the map (bm_k5f) changes nothing in the
+    abstract; the cut has to be made on the LEF text (abstract_cutout.cut_lef_text, layer M8) and it goes into the abstract cache key through low_tn."""
+    if not TAP_STUB_CUTS_FILE:
+        return []
+    return list(load_tap_stub_cuts().get(tn, []))
+
+
+def load_tap_stub_cuts():
+    """{type: [(x0, y0, x1, y1) um]} of the --tap-stub-cuts FILE (read once).  v2e: a missing / unreadable / malformed file, a cut without type or
+    with a box that is not 4 finite numbers with x0<x1, y0<y1, or an empty list is a hard stop (SystemExit), never a silent no-op"""
+    if "d" in _TAP_STUB_CUTS_MEM:
+        return _TAP_STUB_CUTS_MEM["d"]
+    p = Path(TAP_STUB_CUTS_FILE)
+    if not p.is_file():
+        raise SystemExit(f"--tap-stub-cuts: file not found: {p}")
+    try:
+        raw = p.read_bytes()
+        cuts = json.loads(raw)
+    except (OSError, ValueError) as e:
+        raise SystemExit(f"--tap-stub-cuts: {p} is not readable JSON: {e}")
+    if not isinstance(cuts, list) or not cuts:
+        raise SystemExit(f"--tap-stub-cuts: {p} must be a non-empty JSON list of cuts")
+    d, per = {}, {}
+    for i, c in enumerate(cuts):
+        try:
+            tn, b = c["type"], [float(v) for v in c["box_nm"]]
+            ok = isinstance(tn, str) and len(b) == 4 and all(v == v and abs(v) < 1e12 for v in b) and b[0] < b[2] and b[1] < b[3]
+        except (KeyError, TypeError, ValueError):
+            ok = False
+        if not ok:
+            raise SystemExit(f"--tap-stub-cuts: cut #{i} of {p} has no valid type / box_nm [x0,y0,x1,y1] nm: {str(c)[:120]}")
+        d.setdefault(tn, set()).add(tuple(round(v / 1000.0, 6) for v in b))
+        per[tn] = per.get(tn, 0) + 1
+    _TAP_STUB_CUTS_MEM["d"] = {k: sorted(v) for k, v in d.items()}
+    _TAP_STUB_CUTS_MEM["rec"] = dict(file=str(p), sha256=hashlib.sha256(raw).hexdigest(), cuts=len(cuts),
+                                     boxes_unique=sum(len(v) for v in d.values()), per_type=dict(sorted(per.items())), layer="M8")
+    return _TAP_STUB_CUTS_MEM["d"]
+
+
+def check_tap_stub_cuts_types(P):
+    """--tap-stub-cuts: every cut type must be a type of the plan (stop otherwise); -> provenance record or None"""
+    if not TAP_STUB_CUTS_FILE:
+        return None
+    d = load_tap_stub_cuts()
+    unknown = sorted(set(d) - set(P.types))
+    if unknown:
+        raise SystemExit(f"--tap-stub-cuts: unknown type(s) not in the plan: {', '.join(unknown)}")
+    return dict(_TAP_STUB_CUTS_MEM["rec"])
+
+
 def _closed_view_key(view_bytes, module, smod_tn, sc, iw_tn, low_tn, landing_infra, merge_nm, bmf, clock_pins):
     """cache key of one type's closed-view abstract: every input by CONTENT, and the --block-metal-m3-residue switch (an abstract made with it must never be served
     to a run without it: it would pass the gate's M3 check with no sign in the record; COORD / PR-REVIEW on #988)"""
@@ -8486,6 +8709,10 @@ def _closed_view_abstract(P, tn, t, v, smod_tn, out, iw_tn, low_tn, landing_infr
     for bus, bit, *_r in gen_phys.type_pins(P, tn):
         _w[bus] = max(_w.get(bus, 0), bit + 1)
     _sc = {b for b, n in _w.items() if n == 1} | {p['name'] for p in t.get('clock', {}).get('landing_contract', {}).get('pins', [])}
+    _tsc = tap_stub_cut_windows(tn)
+    if _tsc:      # v2d: the M8 cuts join the type's low windows (cut_reserved_lef cuts them on M8 only) and so the abstract cache key
+        low_tn = dict(low_tn or {})
+        low_tn["M8"] = sorted(set(map(tuple, low_tn.get("M8", []))) | set(_tsc))
     _bmf = BM_find_map_safe(block_metal, tn)
     _k1 = _closed_view_key(view_bytes, t["module"], smod_tn, _sc, iw_tn, low_tn, landing_infra, merge_nm, _bmf,
                            sorted(p['name'] for p in t.get('clock', {}).get('landing_contract', {}).get('pins', [])))
@@ -8611,6 +8838,7 @@ def write_kit(plan_path, out, views=None, leaf_um=600.0, rep_um=450.0, coarse=0.
     P = S.Plan(raw, Path(plan_path))   # plan-relative sidecars (core pins_file of the reset wavefront; as claude/die-proto-1025@bd51e6310)
     if regions and tree_form in ("link_fishbone", "link_htree") and (tree_opts or {}).get("feed"):   # DIE-HEAD 12-23: stop in the first second, not after 72 min
         check_region_feed(raw, json.loads(Path(regions).read_text()), json.loads(Path(tree_opts["feed"]).read_text()), region_dme_only)
+    TAP_STUB_CUTS_REC[0] = check_tap_stub_cuts_types(P)      # v2e: --tap-stub-cuts types / file checked up front
     import plan_inputs
     plan_inputs.check(P)   # HEAD-CROSSING-1119: every relative plan input (core pins_file, native census) named up front
     import ft_leg_gate
@@ -8760,6 +8988,8 @@ def write_kit(plan_path, out, views=None, leaf_um=600.0, rep_um=450.0, coarse=0.
         meta["bay_map_gate"] = dict(BAY_MAP_GATE_REC)
     if TAP_STUB_ON_TERMINAL:
         meta["tap_stub_moved"] = tap_stub_record()
+    if TAP_STUB_CUTS_REC[0] is not None:      # v2e: what --tap-stub-cuts cut (file, sha, counts); the per-type abstract record is in meta["abstracts"] via low windows
+        meta["tap_stub_cuts"] = dict(TAP_STUB_CUTS_REC[0])
     if TAP_OVERRIDES_REC[0] is not None:      # v2g: --tap-overrides (file, sha, applied rows, kit-end check)
         meta["tap_overrides"] = dict(TAP_OVERRIDES_REC[0])
     if cut_abstracts is not None:     # DIE-ROUTE-ABS-1 opt-in: open the abstract OBS over placed die clock cells
@@ -9794,6 +10024,20 @@ def main(argv=None):
                    help="DIE-HEAD 12-24 (default off): TSV type<TAB>tap<TAB>dx_um<TAB>dy_um (type frame, |d| <= 0.5): a per-tap move of a written tap port (place_pin location + "
                         "WRITTEN_PORTS box).  A missing / malformed file, an unknown tap or a tap of another type stops the kit; the kit-end check proves the placed pins equal "
                         "base + table; recorded in kit.json tap_overrides (file, sha256, applied, check)")
+    k.add_argument("--tap-m9-port-fix", action="store_true",
+                   help="TAPFIX (DIE-HEAD private patch, default OFF): an M9 tap port of a plan part that misses its block clock pin after the track snap becomes a legal M8 stub on the "
+                        "terminal (same registry / obstruction checks as --tap-stub-on-terminal); with no legal stub the port stays and the TAP_PORT_PIN gate stops the kit.  The "
+                        "written-port check of M9 ports is then strict (positive-area overlap, no NEAR tolerance).  Needs --snap-tap-pins and --tap-stub-on-terminal's terminal LEF; "
+                        "OT_TAP_STUB_IGNORE_MODEL_PG=1 skips the die M8 strap model check of those stubs")
+    k.add_argument("--tap-stage-pin-fix", action="store_true",
+                   help="TAPFIX2 (DIE-HEAD private patch, default OFF): a START-stage anchor tap (--extra-taps part that is no plan part) must overlap its assumed anchor M7 pin "
+                        "(0.4 x 0.27 um macro centred on the tap point): an M9 port that misses moves to an M8 track y that overlaps, else to a legal M8 stub; the written-port "
+                        "check then judges stage taps on that pin (strict overlap).  ASSUMES the start_clk_anchor.py stand-in pin, not real START cells")
+    k.add_argument("--tap-stub-cuts", metavar="FILE",
+                   help="HEAD-START-SOLVE 12-24 (default off): JSON list of {type, box_nm [x0,y0,x1,y1] nm in the type frame, ...} M8 cuts; they are cut out of the M8 OBS of "
+                        "each closed-view abstract (OBS only, pins untouched; part of the abstract cache key) so a tap stub can stand on a pin the view's blanket "
+                        "reservation strips cover.  A missing / malformed file or a type not in the plan stops the kit; recorded in kit.json tap_stub_cuts "
+                        "(file, sha256, counts).  Only licensed where the counted database holds no real M8 there (proof table tapstub_cuts/metal_proof.tsv)")
     k.add_argument("--tap-m8-ports", metavar="FILE",
                    help="DIE-HEAD 12-23 (needs --tap-pins-pg-clear): JSON list of tap port names (as the kit names them, the tp of tap_ports); only these "
                         "take the M8 stub (--tap-stub-on-terminal applies to them), every other tap port the M9 snap form; a name that is not a tap port stops the kit; "
@@ -9873,6 +10117,10 @@ def main(argv=None):
         ap.error(f"--tap-pin-pg-gap-um must lie in [0.04 (M8 spacing), {TAP_PIN_PG_GAP_UM:g} (clock footprint)]")
     if a.cmd == "kit" and a.tap_m8_ports and not a.tap_pins_pg_clear:
         ap.error("--tap-m8-ports needs --tap-pins-pg-clear")
+    if a.cmd == "kit" and getattr(a, "tap_m9_port_fix", False) and not (a.tap_stub_on_terminal and a.snap_tap_pins):
+        ap.error("--tap-m9-port-fix needs --tap-stub-on-terminal (the terminal LEF of every part) and --snap-tap-pins: without them it would change nothing and say nothing")
+    if a.cmd == "kit" and getattr(a, "tap_stage_pin_fix", False) and os.environ.get("OT_START_GL"):
+        ap.error("--tap-stage-pin-fix judges stage taps on an ASSUMED stand-in anchor pin (0.4 x 0.27 um); OT_START_GL names real START cells whose pins differ: refused")
     if a.cmd == "kit" and a.tap_stub_on_terminal and not a.tap_pins_pg_clear:
         ap.error("--tap-stub-on-terminal needs --tap-pins-pg-clear")
     if a.cmd == "kit" and a.bay_halo and not (a.bay_openings and a.block_metal):
@@ -10057,6 +10305,14 @@ def main(argv=None):
         globals()["TAP_PIN_PG_CLEAR"] = a.tap_pins_pg_clear
         globals()["TAP_PIN_PG_GAP_OVERRIDE"] = a.tap_pin_pg_gap_um
         globals()["TAP_STUB_ON_TERMINAL"] = a.tap_stub_on_terminal
+        if getattr(a, "tap_stage_pin_fix", False):
+            globals()["TAP_STAGE_PIN_FIX"] = True
+        if getattr(a, "tap_m9_port_fix", False):
+            globals()["TAP_M9_PORT_FIX"] = True
+        if getattr(a, "tap_stub_cuts", None):
+            if not Path(a.tap_stub_cuts).is_file():
+                ap.error(f"--tap-stub-cuts: file not found: {a.tap_stub_cuts}")
+            globals()["TAP_STUB_CUTS_FILE"] = str(Path(a.tap_stub_cuts).resolve())
         if getattr(a, "tap_overrides", None):
             if not Path(a.tap_overrides).is_file():
                 ap.error(f"--tap-overrides: file not found: {a.tap_overrides}")
