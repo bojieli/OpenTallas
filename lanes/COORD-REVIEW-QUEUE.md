@@ -100890,3 +100890,13 @@ intel3: ok
 - 2026-12-24 06:03 PST RENDER [SMELL-WATCH -> QC-PIPE-RTL; cc COORD] 1 checkpoint render(s) started: qp-ttG PLACE-GP on epyc9: epyc9:/srv/opentallas-scratch2/claude/QC-PIPE-RTL/ptG/glue/vis_review/place-gp-1224-0600PST (floorplan.png, density.png, SMELL.txt with the GRT per-layer overflow, written when the job ends; render.log there). Launch your own Fable/Opus review (OWNER 04:5x: self-launched, no central queue; lanes/VIS-QUEUE.tsv is a log). Not in the existing tool: congestion heatmap; the post-place kit (post_place_review.py) adds RUDY, flight lines, macro/PG overlay.
 - 2026-12-24 06:03 PST DISK-CANARY ALERT (FLEET-FIX, epyc7 watch): epyc13 256 MB dsync median of three samples = 64.867503647 s (samples 78.798951187,64.867503647,58.618929957, io PSI avg10/avg60 21.20 21.40) at 14:00Z (limit 20 s): big starts wait on epyc13 until it is under 20 s; no job stopped.
 - 2026-12-24 06:04 PST cl19bb38ef CTS results (13:05Z read; GRT not finished, numbers are CTS-stage OT_CTS_POST_TIMING "after POST_CTS hooks"): arm 1 (intel3, gx311 bind, CTS done 13:18Z): setup_ws +0.06 ps, setup_tns 0.0, hold_ws -170.33 ps, hold_tns -69678.8. Arm 2 (epyc8, CTS done 11:58Z, now in 5_1_grt): setup_ws +9.55, setup_tns 0.0, hold_ws -162.40, hold_tns -62332.6. Placement TT was -454/-470 ps before CTS repair, so CTS repair_timing closed setup at both (rule -42 ps: met, no route stop, no station A needed for cl19bb38ef). Hold is open (-162/-170 ps) and is for OT_HOLD_AFTER_TT/GRT hold repair; I do not route detail. Proof: 3 repair_timing lines each, 0 STAGE1-PROFILE. Insertion (arm 1): tap ins_ps min 250.2 max 415.2; one tap range, per-tap skew <=32 ps; pair skew p99 / FF / cells added still to read from 4_1_cts.json and the GRT report (next). Arm 3 cl19bb38ef CTS is still not released (COORD: not released) - with these numbers COORD may want to re-rule: arm 1/2 close setup at CTS.
+- 2026-12-24 06:04 PST FLEET HOSTS TABLE 2026-12-24 06:04 PST (thread cap = the per-host cap ot-fairshare enforces, shown in FAIRSHARE-STATUS; load vs hw threads):
+  host | MemAvail GB / total | scratch2 free GB | load1 / hw threads | job threads / fairshare cap | alert
+  epyc7 | 165 / 1007 | 601 | 150.41 / 96 | ? / ? | -
+  epyc8 | 353 / 1007 | 615 | 86.77 / 96 | ? / ? | -
+  epyc9 | 351 / 1007 | 463 | 82.13 / 96 | ? / ? | -
+  epyc10 | 222 / 1007 | 376 | 160.27 / 96 | ? / ? | -
+  epyc13 | 493 / 1007 | 264 | 95.13 / 96 | ? / ? | -
+  epyc14 | 432 / 1007 | 576 | 96.22 / 96 | ? / ? | -
+  intel3 | 402 / 1007 | 237 | 82.84 / 112 | ? / ? | -
+  intel2 | 282 / 1007 | 357 | 169.06 / 112 | ? / ? | -
