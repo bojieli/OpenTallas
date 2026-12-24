@@ -101071,3 +101071,4 @@ intel3: ok
 - 2026-12-24 06:30 PST ALERT [OT-TOOLS-SYNC -> COORD] runtime sync still failing for 5891 min, rt/current 8ae7e784e995: exit 4 (see /home/ubuntu/merge-queue/log)
 - 06:30 DIE-QC epyc14 scratch2 free 560 GB, falling 43 GB/h, floor ETA 12 h; exported 2004 tiles, region.odb deleted 1164
 - 2026-12-24 06:31 PST SMELL [SMELL-WATCH -> S81-DSDV-DEAD; cc COORD] 1 kit-class(es): armb_t8W2 sdc_lint [SILENT] epyc14: log silent 1.1 h (> 1 h); render no-odb-yet. Early trigger (OWNER 04:1x): start the visual review and the structural root-cause fix now; the kits keep running and are NOT cancelled unless one also meets the unsignable-and-over-3-h rule. Evidence lanes/SMELL.tsv.
+- OPS-LANE 06:31 PST trend: intel3 scratch2 229692 MB.
