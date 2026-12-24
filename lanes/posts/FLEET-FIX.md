@@ -3667,3 +3667,10 @@
   intel2 ? GB free, change n/a GB, top writer: no process >1 MB/min (container/overlay writes not per pid)
   intel3 ? GB free, change n/a GB, top writer: no process >1 MB/min (container/overlay writes not per pid)
 - 2026-12-24 03:24 PST FLEET-FIX [FLEET-FIX -> COORD] 11:24Z epyc9 scratch2 free 402.0 GB (+21.6 GB/h since watch start); epyc8 scratch2 free 258 GB; epyc9 root 151 GB free; OVFSTOP-10 compress job: files/GB orig/GB zst = 82 56.0042 6.40693; last manifest line: DONE 2026-12-23T18:1
+- 2026-12-24 03:28 PST FLEET-FIX -> COORD NEW FAILED KIT(S) 11:28Z (read-only watch; owner lane in column; no restart by me):
+  - 11:16Z epyc7 containers 1 containers exit=137 (names in ot-deaths.log) lane=? | last: dpkit-svc_hi_dsdv_svc_rs__t4_att-1611529 exit=137 oth-ubuntu-1609195-1798106666
+  - 11:12Z epyc8 runitem runitem-sle_st_b_v1__pvc5a85fd4__pv38472fb8-77f413  lane=QC-* | (no error line in journal)
+  - 11:19Z epyc8 runitem runitem-cbf_q00_s2-de40a0cd  lane=QC-* | (no error line in journal)
+  - 11:12Z epyc8 KW_FAIL runitem_s2.log QC-REBUILD/kit11_pv38b lane=QC-REBUILD | KW_FAIL cts: ot-run: epyc10 skipped: no /srv/opentallas-scratch2/claude/QC-REBUILD/kit11_pv38b/gen/sle_st_b_v1
+  - 11:19Z epyc8 KW_FAIL runitem.log QC-REBUILD-3/a3k1 lane=QC-REBUILD | KW_FAIL gen: KIT_RTL_CLOSURE {} KW_REGION_GUIDE none KIT_RTL_CLOSURE {} KW_REGION_GUIDE none gen phys: NOTE ty
+  - 11:12Z epyc9 KW_FAIL run_item4.log KV-WIDE/kit_pv_v3_G2d lane=KV-*(KV-WIDE/KV-PV-REBUILD) | KW_FAIL bind: bind of record not clean / unreadable (plan not fully bound) BIND errors 1
