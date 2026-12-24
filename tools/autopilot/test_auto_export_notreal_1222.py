@@ -205,3 +205,60 @@ def test_a_database_starting_with_bzh_letters_is_a_plain_file(tmp_path):
     d = mk(tmp_path, odb=b"BZh9 and then plain text, not bzip2 " + b"x" * 40)
     hs = probe_hash(tmp_path, [d / "6_final.odb", d / "6_final.v"])
     assert AE.notreal_err(unit(d), hs) is None
+
+
+# ---- NOTREAL-TARBALL 12-24: the kit's own tool source inside stage2_kit.tar.gz is not a placeholder -----------------------------------------------
+REPO = HERE.parent.parent
+KIT_SOURCE = {"signoff.py": (REPO / "tools/die_plan/signoff.py").read_bytes(),          # the real files that triggered the 9 false refusals: they hold the
+              "tools/die_plan/export_gate.py": (REPO / "tools/die_plan/export_gate.py").read_bytes()}   # regex text rb"OT_NOTREAL_[A-Za-z0-9_]*"
+
+
+def test_the_real_kit_tool_source_holds_the_bare_prefix_text():
+    for n, data in KIT_SOURCE.items():
+        assert b"OT_NOTREAL_" in data, n                                  # else the tests below prove nothing
+
+
+def test_kit_tarball_with_tool_source_is_not_refused(tmp_path):
+    d = mk(tmp_path)
+    tgz(d / "stage2_kit.tar.gz", dict(KIT_SOURCE, **{"config.mk": b"X=1\n", "run_kit.sh": b"echo OT_NOTREAL_ in a comment\n", "views/a.lef": b"MACRO m\n"}))
+    paths = [d / "6_final.odb", d / "6_final.v", d / "stage2_kit.tar.gz"]
+    hs = probe_hash(tmp_path, paths)
+    assert hs[str(d / "stage2_kit.tar.gz")][2] == []
+    assert AE.notreal_err(kit_unit(d), hs) is None
+    assert EG.notreal_scan_file(d / "stage2_kit.tar.gz") == []             # the hub-side scanner is the same rule
+
+
+def test_real_placeholder_in_6_final_v_is_refused_with_the_kit_source_beside_it(tmp_path):
+    d = mk(tmp_path, v=b"module m;\n  " + NAME + b" st_s0 (.clk(t));\nendmodule\n")
+    tgz(d / "stage2_kit.tar.gz", dict(KIT_SOURCE))
+    hs = probe_hash(tmp_path, [d / "6_final.odb", d / "6_final.v", d / "stage2_kit.tar.gz"])
+    assert AE.notreal_err(kit_unit(d), hs).startswith("NOTREAL-MASTER OT_NOTREAL_START_STAGE_CLK_ANCHOR")
+
+
+@pytest.mark.parametrize("member", ["gen/1_synth.v", "netlist/6_final.v", "views/a.lef", "x.def", "x.lib", "x.json", "data.bin"])
+def test_placeholder_hidden_in_a_tarball_member_is_refused_even_with_the_kit_source(tmp_path, member):
+    d = mk(tmp_path)
+    tgz(d / "stage2_kit.tar.gz", dict(KIT_SOURCE, **{member: b"module m;\n  " + NAME + b" st_s0 (.clk(t));\nendmodule\n"}))
+    hs = probe_hash(tmp_path, [d / "6_final.odb", d / "6_final.v", d / "stage2_kit.tar.gz"])
+    assert hs[str(d / "stage2_kit.tar.gz")][2] == [NAME.decode()]            # the real name shows, not the bare prefix the source text also holds
+    assert AE.notreal_err(kit_unit(d), hs).startswith("NOTREAL-MASTER OT_NOTREAL_START_STAGE_CLK_ANCHOR")
+    assert EG.notreal_scan_file(d / "stage2_kit.tar.gz") == [NAME.decode()]
+
+
+def test_a_bare_prefix_in_a_netlist_still_refuses_but_never_hides_a_real_name(tmp_path):
+    d = mk(tmp_path, v=b"// OT_NOTREAL_\n")
+    hs = probe_hash(tmp_path, [d / "6_final.odb", d / "6_final.v"])
+    assert hs[str(d / "6_final.v")][2] == ["OT_NOTREAL_"]                     # alone: a master spelled exactly so is a placeholder (fail closed)
+    d2 = tmp_path / "b"; d2.mkdir()
+    d2 = mk(d2, v=b"// OT_NOTREAL_\n" + NAME + b" u;\n")
+    hs2 = probe_hash(tmp_path, [d2 / "6_final.odb", d2 / "6_final.v"])
+    assert hs2[str(d2 / "6_final.v")][2] == [NAME.decode()] == EG.notreal_scan_file(d2 / "6_final.v")
+
+
+def test_probe_copy_of_the_source_rule_equals_export_gate():
+    src = AE.PROBE
+    for name in ("NR_SRC", "nr_is_source", "nr_reduce"):
+        assert name in src
+    assert tuple(eval(src.split("NR_SRC = ", 1)[1].split("\n", 1)[0])) == EG.NOTREAL_SOURCE_SUFFIXES
+    for n in ("a/b/signoff.py", "x.sh", "run.tcl", "README.md", "Makefile", "config.mk", "a.v", "6_final.def", "x.lef", "x.lib", "x.json", "x.odb", "py"):
+        assert EG.notreal_member_is_source(n) == (n.endswith(EG.NOTREAL_SOURCE_SUFFIXES) or n in EG.NOTREAL_SOURCE_NAMES)

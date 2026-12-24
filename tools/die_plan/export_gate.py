@@ -64,15 +64,58 @@ _NOTREAL_NAME = _re.compile(rb"OT_NOTREAL_[A-Za-z0-9_]*")
 NOTREAL_CARRY = 160          # bytes kept between chunks: longer than any master name
 
 
+# NOTREAL-TARBALL 12-24 (COORD): a kit tarball (stage1/stage2_kit.tar.gz) carries the kit's TOOL SOURCE, and signoff.py / export_gate.py there hold the
+# literal text rb"OT_NOTREAL_[A-Za-z0-9_]*" -- the bare prefix, not a master.  Members that are tool source or documentation are not scanned for master
+# names (their member NAMES still are); every other member (netlist .v/.sv, .def, .lef, .lib, db, json, unknown types) is, so a real master hidden in a
+# tarball's netlist still refuses (fail closed on anything not known to be source).  auto_export.PROBE carries an inline copy of the two rules below
+# (it runs standalone on the hosts): test_auto_export_notreal_1222.py pins the copy to this module.
+NOTREAL_SOURCE_SUFFIXES = (".py", ".pyc", ".sh", ".bash", ".tcl", ".md", ".rst", ".txt", ".html", ".htm", ".mk")
+NOTREAL_SOURCE_NAMES = ("Makefile", "makefile")
+
+
+def notreal_member_is_source(name):
+    """True for a tarball member that is tool source / documentation (its text is not a database); matched on the member's own file name"""
+    base = str(name).rsplit("/", 1)[-1]
+    return base.endswith(NOTREAL_SOURCE_SUFFIXES) or base in NOTREAL_SOURCE_NAMES
+
+
+def notreal_reduce(found):
+    """sorted master names of a set of matches.  A name that is a prefix of another found name is folded into the longer one (a name cut by a chunk edge,
+    or the bare prefix OT_NOTREAL_ -- the regex text itself -- beside a real master): the longest spelling is kept, so the bare prefix never hides a real
+    name.  A bare prefix alone is still returned: a master spelled exactly OT_NOTREAL_ is a placeholder by the prefix rule (fail closed)."""
+    found = set(found)
+    return sorted(n for n in found if not any(m != n and m.startswith(n) for m in found))
+
+
+def _notreal_stream(fh, found, chunk):
+    tail = b""
+    for b in iter(lambda: fh.read(chunk), b""):
+        w = tail + b
+        found.update(m.group(0).decode() for m in _NOTREAL_NAME.finditer(w))
+        tail = w[-NOTREAL_CARRY:]
+
+
 def notreal_scan_file(path, chunk=1 << 22):
-    """sorted OT_NOTREAL_* master names found anywhere in the file's bytes (streamed; a name cut by a chunk edge is found in the next window)"""
-    found, tail = set(), b""
+    """sorted OT_NOTREAL_* master names found anywhere in the file's bytes (streamed; a name cut by a chunk edge is found in the next window).
+    A .tar.gz / .tgz is read as a stream too: member names, and the bytes of every member that is not tool source (notreal_member_is_source);
+    an unreadable tarball adds the pseudo-name UNSCANNED:tar-unreadable (fail closed)."""
+    found = set()
     with open(path, "rb") as fh:
-        for b in iter(lambda: fh.read(chunk), b""):
-            w = tail + b
-            found.update(m.group(0) for m in _NOTREAL_NAME.finditer(w))
-            tail = w[-NOTREAL_CARRY:]
-    return sorted(n.decode() for n in found if not any(m != n and m.startswith(n) for m in found))
+        _notreal_stream(fh, found, chunk)
+    if str(path).endswith((".tar.gz", ".tgz")):
+        import tarfile
+        try:
+            with tarfile.open(path, "r|gz") as tf:
+                for m in tf:
+                    found.update(x.group(0).decode() for x in _NOTREAL_NAME.finditer(m.name.encode()))
+                    if not m.isfile() or notreal_member_is_source(m.name):
+                        continue
+                    ef = tf.extractfile(m)
+                    if ef is not None:
+                        _notreal_stream(ef, found, chunk)
+        except Exception:
+            found.add("UNSCANNED:tar-unreadable")
+    return notreal_reduce(found)
 
 
 def notreal_mark(masters):
