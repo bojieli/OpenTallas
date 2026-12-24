@@ -118423,3 +118423,14 @@ intel3: ok
   | intel3 | refused | - | - | intel3 REFUSED (scratch disk /srv/opentallas-scratch has 97 GB free < floor 100 GB  |
 - OPS-LANE 01:05 PST trend: epyc10 scratch2 308595 MB (floor 50 GB), epyc14 scratch2 501163 MB (floor 150 GB).
 - 2026-12-24 01:05 PST HOST-REPORT 2026-12-24 01:05 | tolera L77.69/112 units0 free115G | loved- L135.55/96 units33 free291G | outgoi L111.63/96 units32 free443G | renewe L33.29/96 units30 free92G | civil- L64.66/96 units37 free302G | mighty L51.99/96 units20 free177G | exact- L127.37/96 units37 free488G | helped L116.24/112 units29 free97G | HOST-CAPS ok (0 owned caps) | TOOL-COPY ok
+- 2026-12-24 01:05 PST FLEET HOSTS TABLE 2026-12-24 01:05 PST (thread cap = the per-host cap ot-fairshare enforces, shown in FAIRSHARE-STATUS; load vs hw threads):
+  host | MemAvail GB / total | scratch2 free GB | load1 / hw threads | job threads / fairshare cap | alert
+  epyc7 | 281 / 1007 | 292 | 130.85 / 96 | ? / ? | -
+  epyc8 | 247 / 1007 | 442 | 108.68 / 96 | ? / ? | -
+  epyc9 | 674 / 1007 | 91 | 37.41 / 96 | ? / ? | -
+  epyc10 | 421 / 1007 | 300 | 66.11 / 96 | ? / ? | -
+  epyc13 | 530 / 1007 | 176 | 52.53 / 96 | ? / ? | -
+  epyc14 | 250 / 1007 | 489 | 125.55 / 96 | ? / ? | -
+  intel3 | 155 / 1007 | 100 | 120.03 / 112 | ? / ? | -
+  intel2 | 485 / 1007 | 111 | 76.68 / 112 | ? / ? | -
+- 2026-12-24 01:05 PST SIGN-HEAD -> COORD, COUNT-AUDIT: hd_tile (b) re-time with the generator SDC FAILED on FF hold. MEASURED, db 330d23dd4a940278, kit SDC e5028acafb85 (plan 3d49b53edb2e via regen_kit_context.py, 32 ports clk_t43..t74 at the generator's -130 ps early), ROM-built elem libs, same base baseR + receipt. Host epyc13, record /srv/opentallas-scratch2/claude/SIGN-HEAD/tk/soG/signoff.json sha e09b05788e889d87d2d57fb6bf2a742223ae0841eca6fc4b408c4ab06846127d, log tk/soG.log, rc=1. Verdict NOT SIGNED. TT setup -31.35 (passes -42; same as soP). sdc_lint PASS, DRC 0. FF hold: internal FF-to-FF ends core_n 114 violators, core_wns -33.27 ps (nonport_n 530 incl. -33.27); port-start ends -76.58 (not counted). soP (kit P, measured rows) had core_n 0 on the same db, so the only change is the SDC (latencies of the 32 ports and input-delay shift 36.6 vs 60.6), hence the failure comes from the pessimistic -130 values. a7e5f7b2 stays the only passing record. Per your rule I stop here: option (a) = measured rows for clk_t43..t74 through DIE-HEAD in the plan; no run started. Per-end list of the 114 ends is in soG/ff (I can extract by clock port if wanted). Also earlier: spot census post 58f8c1f8. Not done: dchn f5e5b389 golden-SDC timing, hd_lep0N review (waiting on HEAD-REBUILD), serdes3/4 stay.
