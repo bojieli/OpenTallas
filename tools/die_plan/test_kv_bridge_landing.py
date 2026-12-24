@@ -267,5 +267,50 @@ class T_(unittest.TestCase):
             cab.write_fall_ports = old
 
 
+
+class StartTopology(unittest.TestCase):
+    def mk(self, pin):
+        plan, _, _ = fixture()
+        pins = [dict(name="cland_tstart_out")] if pin else []
+        plan["partition_types"] = {"tA": dict(clock=dict(landing_contract=dict(pins=pins))), "tB": {}, "kv3_bb_x": {}}
+        ca = dict(parts={"A": dict(region="RA", role="origin", src=None, stages=0)},
+                  regions={"RA": dict(parent="st:h0", tree_port="start:st:h0->RA", edge_fall=True, pad=0, origin_part="A"),
+                           "st:h0": dict(parent=None, tree_port=None, edge_fall=False, pad=0, origin_part="st:h0")},
+                  start_ports={})
+        return plan, ca
+
+    def test_real_edge_when_origin_type_has_launch_pin(self):
+        plan, ca = self.mk(True)
+        rows, rep = G.start_topology(plan, ca)
+        self.assertEqual(rep["kv3_bb_x"]["mode"], "real")
+        sp = rows["start_ports"]["start:RA->kv3_bb_x"]
+        self.assertEqual((sp["src"], sp["launch_part"], sp["capture_part"], sp["src_part"]), ("RA", "A", None, "A"))
+        self.assertEqual(rows["regions"]["kv3_bb_x"]["parent"], "RA")
+        self.assertEqual(rows["parts"]["kv3_bb_x"]["role"], "origin")
+
+    def test_stage_edge_when_origin_type_lacks_pin(self):
+        plan, ca = self.mk(False)
+        rows, rep = G.start_topology(plan, ca)
+        self.assertEqual(rep["kv3_bb_x"]["mode"], "stage")
+        sp = rows["start_ports"]["start:st:h0->kv3_bb_x"]
+        self.assertEqual((sp["src"], sp["launch_part"], sp["capture_part"], sp["src_part"]), ("st:h0", None, "kv3_bb_x", "st:h0"))
+        self.assertEqual(rows["regions"]["kv3_bb_x"]["parent"], "st:h0")
+
+    def test_no_stage_parent_is_an_error(self):
+        plan, ca = self.mk(False)
+        ca["regions"]["RA"]["parent"] = "RB"
+        ca["regions"]["RB"] = dict(parent=None, origin_part="B")
+        with self.assertRaises(G.BridgeError) as cm:
+            G.start_topology(plan, ca)
+        self.assertIn("no virtual start-stage parent", str(cm.exception))
+
+    def test_existing_role_is_an_error_and_input_untouched(self):
+        plan, ca = self.mk(True)
+        ca["parts"]["kv3_bb_x"] = dict(region="kv3_bb_x", role="origin", src=None, stages=0)
+        before = copy.deepcopy(ca)
+        with self.assertRaises(G.BridgeError):
+            G.start_topology(plan, ca)
+        self.assertEqual(ca, before)
+
 if __name__ == "__main__":
     unittest.main()

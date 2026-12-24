@@ -323,6 +323,90 @@ def merge(counted, patch):
     return out
 
 
+START_OUT = "cland_tstart_out"
+
+
+def _type_has_pin(plan, ptype, pin):
+    lc = ((plan["partition_types"].get(ptype) or {}).get("clock") or {}).get("landing_contract") or {}
+    return any(q.get("name") == pin for q in (lc.get("pins") or []))
+
+
+def start_topology(plan, ca):
+    """Start-tree rows of the bridge origins; routed types never gain a pin.  -> (rows, report), BridgeError on any problem.
+
+    Each bridge is its own count origin (parts row) and hangs in the start tree off the region R of the source partition of
+    the lowest-id `_br` port.  If the origin partition of R already carries the launch pin cland_tstart_out on its
+    type, the edge is the real -> real edge (launch_part = that origin).  Otherwise (a routed type without that pin: pc / phy
+    families) the bridge becomes a child of the SAME start-tree parent as R, a virtual start stage ('st:' region): a stage ->
+    real edge, which needs only the capture pin cland_tstart_in on the bridge type (a new type), no pin on any routed type.
+    rows = dict(parts, regions, start_ports); report[bridge] = dict(mode, parent, launch_part, source_partition, source_region).
+    Edge fall / pad are placeholders (rise, 0): the real values come from count_align_plan on the kit's tap arrivals."""
+    ptype = {p["name"]: p["type"] for p in plan["partitions"]}
+    first, errs, rows, rep = {}, [], dict(parts={}, regions={}, start_ports={}), {}
+    bridge_pieces(plan)            # every `_br` port must pair into a bridge (BridgeError otherwise)
+    isbr = lambda n: ptype.get(n, "").startswith(PROTO)
+    for p in sorted(plan["ports"], key=lambda q: q["id"]):
+        if not p["id"].endswith("_br"):
+            continue
+        # the bridge's neighbour = the non-bridge end of the lowest-id `_br` port (the rule of DIE-KV's gen_bridge_trial.py v5)
+        br, src = (p["dst"]["part"], p["src"]["part"]) if isbr(p["dst"]["part"]) else (p["src"]["part"], p["dst"]["part"])
+        first.setdefault(br, (src, p["id"]))
+    for br in sorted(first):
+        src = first[br][0]
+        part = ca["parts"].get(src)
+        if part is None:
+            errs.append(f"{br}: source partition {src} has no bind role")
+            continue
+        R = part["region"]
+        reg = ca["regions"].get(R)
+        if reg is None:
+            errs.append(f"{br}: region {R} of {src} is not in count_aligned.regions")
+            continue
+        if br in ca["parts"] or br in ca["regions"]:
+            errs.append(f"{br}: already has a bind role / region")
+            continue
+        org = reg.get("origin_part")
+        if org in ptype and _type_has_pin(plan, ptype[org], START_OUT):
+            mode, parent, launch = "real", R, org
+        else:
+            par = reg.get("parent")
+            if not (isinstance(par, str) and par.startswith("st:") and par in ca["regions"]):
+                errs.append(f"{br}: origin {org} of {R} has no {START_OUT} and {R} has no virtual start-stage parent ({par!r})")
+                continue
+            mode, parent, launch = "stage", par, None
+        tp = f"start:{parent}->{br}"
+        if tp in ca["start_ports"]:
+            errs.append(f"{br}: start port {tp} already exists")
+            continue
+        rows["parts"][br] = dict(region=br, role="origin", src=None, stages=0)
+        rows["regions"][br] = dict(parent=parent, tree_port=tp, edge_fall=False, pad=0, origin_part=br)
+        rows["start_ports"][tp] = dict(src=parent, dst=br, launch_part=launch, capture_part=(None if launch else br),
+                                       src_part=(launch if launch else parent), dst_part=br)
+        rep[br] = dict(mode=mode, parent=parent, launch_part=launch, source_partition=src, source_region=R)
+    if errs:
+        raise BridgeError(errs)
+    return rows, rep
+
+
+def main_start(argv=None):
+    ap = argparse.ArgumentParser(prog="kv_bridge_landing.py start", description=start_topology.__doc__,
+                                 formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("plan"), ap.add_argument("sidecar_in"), ap.add_argument("sidecar_out")
+    a = ap.parse_args(argv)
+    plan, side = _load(a.plan), _load(a.sidecar_in)
+    ca = side["count_aligned"]
+    for k in ("parts", "regions", "start_ports"):          # a previous (trial) bridge topology is replaced, never merged
+        for key in [x for x in ca[k] if x.startswith("bb_") or (k == "start_ports" and "->bb_" in x)]:
+            del ca[k][key]
+    rows, rep = start_topology(plan, ca)
+    for k in rows:
+        ca[k].update(rows[k])
+    side["start_topology_meta"] = dict(tool="kv_bridge_landing.py start", report=rep, command=" ".join(sys.argv))
+    json.dump(side, open(a.sidecar_out, "w"), separators=(",", ":"))
+    print("bridges", len(rep), dict(collections.Counter(r["mode"] for r in rep.values())))
+    return 0
+
+
 def _load(path):
     with open(path) as f:
         return json.load(f)
@@ -361,4 +445,4 @@ def main(argv=None):
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    sys.exit(main_start(sys.argv[2:]) if sys.argv[1:2] == ["start"] else main())
