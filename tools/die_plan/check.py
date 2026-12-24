@@ -967,11 +967,9 @@ def lane_pin_hops(P, lid, regs, timed=None):
         if timed is None:
             return piece
         T, routed, sdc = timed
-        if piece < T.MIN_PIECE_UM or piece > T.STUB_UM:      # nothing to accept (a ~0 piece) / the placed station is not beside the pin
+        if piece < T.MIN_PIECE_UM:      # nothing to accept: the in-block piece is ~0 (end_table judges routed type, SDC allowance and the placed distance)
             return piece
         t = P.parts[part]["type"] if part in P.parts else None
-        if t not in routed:
-            return piece
         row = T.end_table(dict(ports=[dict(id=port, src=P.ports[port]["src"], dst=P.ports[port]["dst"])],
                                partitions=[dict(name=part, type=t)]), [port], sdc, routed, stub_um=piece)
         row = [r for r in row if r["side"] == side and r["part"] == part]

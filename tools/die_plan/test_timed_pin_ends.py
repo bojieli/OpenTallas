@@ -134,3 +134,11 @@ def test_end_table_mutant_switches_show_what_they_hide():
     assert all(r["ok"] for r in T.end_table(raw, ["p"], lambda t: GOOD_OUT + GOOD_IN, {"TA", "TB"}, mutant_dist=True, stub_um=60.0))
     assert not T.end_table(raw, ["p"], lambda t: "", {"TA", "TB"})[0]["ok"]            # no SDC line = refuse
     assert T.parse_delays(GOOD_IN + "set_input_delay -40.0000 -clock [get_clocks {vclk}] -min -add_delay [get_ports {ft3_i[0]}]\n", "ft3_i")["input"]["min"] == [-40.0]
+
+
+def test_unrouted_type_end_is_never_accepted(tmp_path, monkeypatch):
+    setup(tmp_path, monkeypatch)
+    (tmp_path / "routed.txt").write_text("TC\n")             # TA is not a routed type: its register moves, the piece counts
+    C._TIMED_CACHE.clear()
+    hops, _ = run()
+    assert [round(h) for h in hops] == [530, 500] and [e["port"] for e in C.TIMED_PIN_ROUTED] == ["b"]
