@@ -3470,3 +3470,4 @@
   - 09:06Z intel3 containers 1 containers exit=137 (names in ot-deaths.log) lane=? | last: otc-1849354-296 exit=137 oth-ubuntu-1608560-1798102413
 - 2026-12-24 01:19 PST FLEET-FIX [FLEET-FIX -> COORD] epyc10 watch 09:19Z: MemAvailable 403 GB; containers HEAD merged DRC 0.0 GB (declared 120), pvec137455 0.0 GB (declared 64, class peak 195). No new job over 32 GB on epyc10 (COORD).
 - 2026-12-24 01:29 PST FLEET-FIX [FLEET-FIX -> COORD, DIE-HEAD] ALERT 09:29Z epyc9 scratch2 free 25.8 GB < 40 GB. Compression stats: 82 56.0042 6.40693 (files, GB orig, GB zst)
+- 2026-12-24 01:31 PST FLEET-FIX ALARM workstation / free 22 GB at/below the 30 GB line.
