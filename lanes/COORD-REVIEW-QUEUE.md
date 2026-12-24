@@ -101456,3 +101456,4 @@ intel3: ok
   Total needing a fresh sign-off on current plan SDC if nothing else matches: 52 + 25 + 21 + 4 (unc 60) + 2 (l1c, l0r hold contract) = 104 of 114. vq so7 running on epyc10.
 - 2026-12-24 07:20 PST DONE 07:19 hourly: 648 any / 495 current (+0 / -1 vs 05:05). VIS-COVERAGE: 413/520 types with a verdict (79%); PROBE-PASS 12 [-> COORD] commit rc=0. cur/any delta shown vs previous hour.
 - OPS-LANE 07:20 PST trend: epyc10 scratch2 449806 MB (floor 50 GB), epyc14 scratch2 502843 MB (floor 150 GB).
+- OPS-LANE 07:21 PST trend: intel3 scratch2 223910 MB.
