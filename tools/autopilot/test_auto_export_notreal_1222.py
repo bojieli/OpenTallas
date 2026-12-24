@@ -342,3 +342,18 @@ def test_probe_and_hub_scanner_agree_on_every_case_above(tmp_path):
         d = tmp_path / ("c%d" % i); d.mkdir()
         probe, hub, _, _ = both(d, members)
         assert probe == hub, (i, probe, hub)
+
+
+def test_a_name_list_cached_under_the_previous_rule_is_not_reused(tmp_path):
+    """NR4 (NOTREAL-SOURCE-SCAN 12-24): a host that cached [] for a tarball under the old rule (tool source skipped, key |NR3) must re-scan it; pins the cache key"""
+    d = mk(tmp_path)
+    tar = d / "stage2_kit.tar.gz"
+    tgz(tar, {"a.py": b"x = '" + NAME + b"'\n"})
+    st = os.stat(tar)
+    k = "%s|%d|%d" % (tar, st.st_size, int(st.st_mtime))
+    cache = tmp_path / ".local/state/ot-auto-export/sha_cache.json"
+    cache.parent.mkdir(parents=True)
+    cache.write_text(json.dumps({k: "0" * 64, k + "|NR3": []}))
+    hs = probe_hash(tmp_path, [tar])
+    assert hs[str(tar)][2] == [NAME.decode()]
+    assert json.loads(cache.read_text())[k + "|NR4"] == [NAME.decode()]

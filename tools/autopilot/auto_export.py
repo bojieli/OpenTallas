@@ -1218,7 +1218,7 @@ def sha(p, cache):
     # one read pass: the sha256 AND the OT_NOTREAL_* master names in the file's own bytes (export_gate.notreal_scan_file, same rule; third value).
     # COORD 12-23: a .tar.gz / .tgz (stage2_kit.tar.gz travels with every kit export) is read as a STREAM: member names and the bytes of every member are scanned;
     # an unreadable tarball is the pseudo-name UNSCANNED:tar-unreadable; any other compressed file is UNSCANNED:compressed (the drain refuses it only as the database)
-    st = os.stat(p); k = "%%s|%%d|%%d" %% (p, st.st_size, int(st.st_mtime)); kn = k + "|NR3"
+    st = os.stat(p); k = "%%s|%%d|%%d" %% (p, st.st_size, int(st.st_mtime)); kn = k + "|NR4"
     if k not in cache or kn not in cache:
         h = hashlib.sha256(); found = set(); tail = b""; first = b""
         with open(p, "rb") as f:
