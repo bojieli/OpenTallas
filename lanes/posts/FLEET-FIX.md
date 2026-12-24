@@ -3618,3 +3618,9 @@
   - 10:38Z epyc8 KW_FAIL runitem_sc7.log QC-IDLE-5/coll_core_ring3 lane=QC-IDLE-5 | KW_FAIL env_effect: LAUNCH-REFUSED (kit not routed): ENV-EFFECT OT_STAGE='2' requested but config.mk OT_STAGE=
   - 10:34Z epyc13 containers 1 containers exit=137 (names in ot-deaths.log) lane=? | last: otc-358431-4745 exit=137 oth-ubuntu-357437-1798085633
   - 10:35Z intel2 containers 1 containers exit=137 (names in ot-deaths.log) lane=? | last: dhp_m8free exit=137 oth-ubuntu-2785230-1798103631
+- 2026-12-24 02:52 PST FLEET-FIX 30-min disk line 10:52:16Z (epyc7/8 DISK-3, epyc14 DISK-2)
+  epyc9 ? GB free, change n/a GB, top writer: no process >1 MB/min (container/overlay writes not per pid)
+  epyc10 ? GB free, change n/a GB, top writer: no process >1 MB/min (container/overlay writes not per pid)
+  epyc13 ? GB free, change n/a GB, top writer: no process >1 MB/min (container/overlay writes not per pid)
+  intel2 ? GB free, change n/a GB, top writer: no process >1 MB/min (container/overlay writes not per pid)
+  intel3 ? GB free, change n/a GB, top writer: no process >1 MB/min (container/overlay writes not per pid)
