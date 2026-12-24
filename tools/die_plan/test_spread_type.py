@@ -245,3 +245,48 @@ def test_assign_nearest_manhattan_and_weights():
     S_, W_, near, dist = S._assign([(0.0, 0.0), (100.0, 0.0)], [(10.0, 0.0, 3.0), (90.0, 5.0, 2.0), (60.0, 0.0)])
     assert list(near) == [0, 1, 1] and list(W_) == [3.0, 2.0, 1.0]
     assert list(dist) == [10.0, 15.0, 40.0]
+
+
+def test_count_strap_and_collector_followers_move_with_nearest_macro():
+    clk = {"taps": [], "sink_sites_um": [], "landing_contract": {"collector_tree": {"relays": [{"xy": [300.0, 300.0]}], "core_resets": [{"xy": [310.0, 300.0]}]}}}
+    P = _plan(_packed(), clock=clk)
+    P["partition_types"]["T"]["count_straps"] = [{"sites_um": [[300.0, 310.0]]}]
+    t, ms, old, new, disp, info = S.spread(P, "T")
+    cnt = S.move_followers(t, old, disp)
+    d = disp[3]                                                   # macro d holds all three items
+    assert d != (0.0, 0.0)
+    assert t["clock"]["landing_contract"]["collector_tree"]["relays"][0]["xy"] == [round(300.0 + d[0], 4), round(300.0 + d[1], 4)]
+    assert t["clock"]["landing_contract"]["collector_tree"]["core_resets"][0]["xy"][0] == round(310.0 + d[0], 4)
+    assert t["count_straps"][0]["sites_um"][0] == [round(300.0 + d[0], 4), round(310.0 + d[1], 4)]
+    assert cnt["tree_relays"] == 1 and cnt["tree_core_resets"] == 1 and cnt["count_strap_sites"] == 1
+
+
+def test_follower_distance_is_euclid_to_box_not_x_only_not_centre():
+    rs = [(0, 0, 100, 100), (200, 0, 300, 100)]
+    disp = [(1.0, 0.0), (2.0, 0.0)]
+    # point above the first macro, within x span: distance 50 to box 1 (inside radius), nearest is macro 1
+    assert S.nearest_disp((50.0, 150.0), rs, disp) == (1.0, 0.0)
+    # same x offset but y beyond the radius -> stays
+    assert S.nearest_disp((50.0, 100.0 + S.FOLLOW_RADIUS + 5.0), rs, disp) is None
+    # closer to the box edge of macro 2 although nearer to the centre of macro 1
+    assert S.nearest_disp((180.0, 50.0), rs, disp) == (2.0, 0.0)
+
+
+def test_pairs_axis_uses_original_order_and_current_overlap():
+    old = [(0, 0, 10, 10), (20, 50, 30, 60)]                 # x-ordered, not y-overlapping originally
+    cur = [(0, 0, 10, 10), (20, 5, 30, 15)]                  # after a y move they overlap in y now
+    assert [(i, j) for i, j, _ in S._pairs_axis(cur, 0, old)] == [(0, 1)]
+    # originally overlapping in y, now disjoint in y: still constrained (order kept strictly)
+    old2 = [(0, 0, 10, 10), (20, 5, 30, 15)]
+    cur2 = [(0, 0, 10, 10), (20, 50, 30, 60)]
+    assert [(i, j) for i, j, _ in S._pairs_axis(cur2, 0, old2)] == [(0, 1)]
+    # order comes from the original positions, never the current ones
+    cur3 = [(40, 0, 50, 10), (20, 0, 30, 10)]
+    assert [(i, j) for i, j, _ in S._pairs_axis(cur3, 0, old2[:1] + [(20, 0, 30, 10)])] == [(0, 1)]
+
+
+def test_row_errors_flag_macro_outside_outline():
+    t = _plan([_m("a", 950.0, 10.0, 100.0, 50.0)])["partition_types"]["T"]
+    assert any("outside outline" in e for e in S.row_errors(t, []))
+    t = _plan([_m("a", 10.0, -5.0, 100.0, 50.0)])["partition_types"]["T"]
+    assert any("outside outline" in e for e in S.row_errors(t, []))
