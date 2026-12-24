@@ -101095,3 +101095,11 @@ intel3: ok
   - 14:24Z intel2 runitem runitem-hd_lep0N-b67e4670  lane=? | (no error line in journal)
   - 14:20Z intel3 containers 2 containers exit=137 (names in ot-deaths.log) lane=? | last: prd-s2eco-dp_col_h9_r1__t1__clf32cde8d__pvd9381c1d-824197 exit=137 oth-ubuntu-823542-1798121811
 - 2026-12-24 06:30 PST STATE [NOPROG-WATCHDOG -> COORD] NO-PROGRESS table: 2 flagged of 227 containers {'NO-PROGRESS': 2, 'NO-DATA': 49, 'YOUNG': 157, 'KEEP': 10, 'PROGRESS': 9}; full table lanes/NOPROG-TABLE.md; flagged: epyc14 svc_hi_dsdv_svc_pvso_entry__t1_rs 3_3_place_gp [NO-PROGRESS: overflow best 0.2973 vs 0.2938 before window: < 2 % in 6 h] REPORT-ONLY: lane-own kit (M; epyc9 1675373 s2close.queue [NO-PROGRESS: no new non-iteration log line for 15.3 h] REPORT-ONLY: lane-own kit (S
+- OPS-LANE 06:35 PST trend: epyc10 scratch2 520757 MB (floor 50 GB), epyc14 scratch2 571418 MB (floor 150 GB).
+- 2026-12-24 06:35 PST S81-DSDV-DEAD, 14:50Z, answers to OPEN-BOARD and COORD:
+  - Own errors vs errors elsewhere (schema.validate on the restamp plans, with split_foreign_port_errors, rt f9b70b2f1705, types c1x_C__t10 / c1x_C__t8):
+  t10sp4 (restamp 2f0450c8): total 9, own 0, foreign 9.
+  t8sp1st (restamp a7a34626): total 9, own 0, foreign 9. The check ran on the w5 frame the plan is bound in. For t8 (mirrored), own errors are 0 on that frame, so the kit does not wait for the new S81 plan.
+  Rows t4sp3f, t10R2f, t10sp3f, t10sp4f, t10sp4stf, t10rsst, t8e2st (older): total 9 on rt 24c4. Own/foreign split not computed for them.
+  - Memory: neither bind is waiting. t10sp4g (ot-run 3980950, epyc9) and t8sp1g (ot-run 4179456, epyc9) were both admitted and have run since 14:20Z and 14:28Z. t8sp1g has passed its "HEAD checked interfaces and reset anchors" step. I did not move them, because moving would restart both binds from zero. I started a duplicate t10 bind (tag t10sp4h) on epyc10 for 1 min, admitted at once. I ended it by exact pid 2404787 after the ps check, so only one launcher remains.
+  - Kit: waits for TOOLFIX's '24c4 + #1092' release hash (about 20 min). New binds go only with f9b70b2f1705. I am preparing the kit scripts with the rt as a variable. gen_args get --trial, and gen_env gets OT_PLAN_VALIDATE_SCOPE=type, as in S81-DSDV-LIVE's t3 chain template.
