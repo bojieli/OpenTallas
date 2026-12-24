@@ -339,3 +339,21 @@ def test_nb_lift_exact_bits():
     F0.nb_lift(pads, "S", 2)
     assert pads[("S.u_fup", "l9_c")][0] == (0, 255, 2) and pads[("S.u_fup", "l9_c")][1] == (F0.NB_CTRL[0], F0.NB_CTRL[1], 2), pads
     assert sum(hi - lo + 1 for v in pads.values() for lo, hi, _a in v) == 64 * 4 + 2
+
+
+def _zsolve(counted_rd):
+    cap = make_cap()
+    sol = F0.Solver(StubQ, V0, cap, _zmembers(), z_relay=True)
+    sol.bt = {}
+    regions = {r: {"RD_PAD": counted_rd[r]} for r in counted_rd}
+    return sol.solve_slice(S, {"heads": {}, "regions": regions})
+
+
+def test_z_rd_reference_lift_end_to_end():
+    base = RD_BASE                                         # the stub's die RD_PAD of every region is RD_BASE
+    r = _zsolve({0: base + 2, 1: base})
+    lifts = [m for m in r["moves"] if m["kind"] == "rd_reference_lift"]
+    assert len(lifts) == 1 and lifts[0]["stages"] == 2, r["moves"]          # shortfall = counted - die = 2
+    assert r["pads"][(f"{SUB}.u_ctl", "r_d")][0] == (0, 255, 2)
+    for counted in ({0: base}, {0: base - 1}):             # equal or below the die value: no lift (threshold and sign)
+        assert not [m for m in _zsolve(counted)["moves"] if m["kind"] == "rd_reference_lift"], counted

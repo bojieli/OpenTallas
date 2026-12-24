@@ -3453,6 +3453,19 @@ class Binder:
         the param_wrap / HARD_CORE_PARAM_ALL checks are skipped (every row would differ only because of the module defaults)"""
         return os.environ.get("OT_BIND_PARAM_STRICT") == "1" and bool(getattr(self, "param_pending", None))
 
+    def _param_wrap_check(self, tn, f, t):
+        """HARD_CORE_PARAM_WRAP: the plan param_wrap rows vs the instance this bind emitted (skipped when _param_hook_down)"""
+        import hard_core_param
+        if Binder._param_hook_down(self):
+            return
+        for _m in hard_core_param.check_bound_text(tn, Path(f).read_text(), t.get("hard_cores")):
+            self.errors.append(f"HARD_CORE_PARAM_WRAP {_m}")
+
+    def _param_all_check(self, mod, out, fl):
+        """HARD_CORE_PARAM_ALL gate (skipped when _param_hook_down)"""
+        if not Binder._param_hook_down(self):
+            self.errors.extend(mod.gate(self, out, fl))
+
     HOOK_SIBLINGS = ("coll_regen.py", "qc_fabric_transport.py")
 
     def _hook_tree_receipt(self, f):
@@ -4398,8 +4411,7 @@ class Binder:
         import hard_core_param
         # QC-START 12-24: under OT_BIND_PARAM_STRICT=1 a failed param hook already stopped the bind with one PARAM_HOOK_PENDING line
         # naming its cause; every param_wrap row would then differ only because the parameters sit at module defaults.
-        for _m in ([] if Binder._param_hook_down(self) else hard_core_param.check_bound_text(tn, f.read_text(), t.get("hard_cores"))):
-            self.errors.append(f"HARD_CORE_PARAM_WRAP {_m}")
+        Binder._param_wrap_check(self, tn, f, t)
         for _m in hard_core_param.check_names(tn, t.get("hard_cores")):
             self.errors.append(f"HARD_CORE_PARAM_WRAP {_m}")
         # KV-HG-V3 12-16 (issue #129): a bound instance of a module with a g_param_mismatch guard must carry the values its
@@ -7628,8 +7640,7 @@ def cmd_bind(a):
     E.bindf_record(out, B.base, fl)                  # BINDF-PORTABLE-1129: tree root + content hashes of every bind.f source
     # HCPARAM-ALL 11-15: every hard core, built parameters vs the parameters the bound RTL really instantiates (nested + defaults)
     import hard_core_param_all
-    if not Binder._param_hook_down(B):                                    # see _param_hook_down
-        B.errors.extend(hard_core_param_all.gate(B, out, fl))
+    Binder._param_all_check(B, hard_core_param_all, out, fl)
     if getattr(B, "hcparam_stats", None):
         rep["hard_core_param_all"] = B.hcparam_stats
     strict_info = None

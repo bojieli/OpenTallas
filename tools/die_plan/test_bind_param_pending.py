@@ -140,3 +140,44 @@ class StrictAndReceipt(unittest.TestCase):
             finally:
                 bind.Binder._hook_tree_receipt = orig
             self.assertEqual(s.param_regen["hook_receipt"], {"hook.py": {"sha256": "abc"}})
+
+
+class SkipSites(unittest.TestCase):
+    """the two follow-up checks RUN when the hook is fine or strict is off, and are skipped (named) only for strict + failed hook"""
+
+    def _wrap(self, strict, down):
+        with tempfile.TemporaryDirectory() as d:
+            f = Path(d) / "t.sv"
+            f.write_text("module m;\n    sta u_r0 (\n);\nendmodule\n")          # no #() list: the planned instance is not bound
+            s = types.SimpleNamespace(errors=[], param_pending=({"hook": "h"} if down else None))
+            hc = [{"inst": "u_r0", "physical_inst": "u_bound.u_u_r0", "param_wrap": {"base": "sta", "params": {"BT_LAT": 3}}}]
+            if strict:
+                os.environ["OT_BIND_PARAM_STRICT"] = "1"
+            try:
+                bind.Binder._param_wrap_check(s, "T", f, {"hard_cores": hc})
+            finally:
+                os.environ.pop("OT_BIND_PARAM_STRICT", None)
+            return [e for e in s.errors if "HARD_CORE_PARAM_WRAP" in e]
+
+    def test_param_wrap_check_runs_unless_strict_and_down(self):
+        self.assertEqual(len(self._wrap(True, False)), 1)         # strict, hook fine: the check runs and finds the row
+        self.assertEqual(len(self._wrap(False, True)), 1)         # strict off, hook failed: unchanged behaviour, the check runs
+        self.assertEqual(len(self._wrap(False, False)), 1)
+        self.assertEqual(self._wrap(True, True), [])              # strict + failed hook: skipped
+
+    def _all(self, strict, down):
+        calls = []
+        mod = types.SimpleNamespace(gate=lambda B, out, fl: calls.append(1) or ["HARD_CORE_PARAM_ALL x"])
+        s = types.SimpleNamespace(errors=[], param_pending=({"hook": "h"} if down else None))
+        if strict:
+            os.environ["OT_BIND_PARAM_STRICT"] = "1"
+        try:
+            bind.Binder._param_all_check(s, mod, "out", [])
+        finally:
+            os.environ.pop("OT_BIND_PARAM_STRICT", None)
+        return len(calls), list(s.errors)
+
+    def test_param_all_gate_runs_unless_strict_and_down(self):
+        self.assertEqual(self._all(True, False), (1, ["HARD_CORE_PARAM_ALL x"]))
+        self.assertEqual(self._all(False, True), (1, ["HARD_CORE_PARAM_ALL x"]))
+        self.assertEqual(self._all(True, True), (0, []))
