@@ -239,3 +239,41 @@ def test_unreadable_result_goes_through_the_bounded_retry(tmp_path, monkeypatch)
     H.harvest_once(str(tmp_path), fetch=fetch, push=Hub().push, log=lambda *a: None)
     assert H.harvest_once.unfetchable == [("u", A)]
     assert "unreadable result.json" in (tmp_path / "results_markers.tsv").read_text()
+
+
+# ---- COORD 12-24: the hub copy is appended to, never overwritten (a row only on the hub must survive) -----------------------------------------
+def test_push_appends_and_a_hub_only_row_survives(tmp_path):
+    local, hub = tmp_path / "results.tsv", tmp_path / "hub"
+    hub.mkdir()
+    (hub / "results.tsv").write_text("a\nb\n")
+    local.write_text("a\nb\nc\n")
+    assert H.push_append_only(str(local), str(hub), "results.tsv", host=None) == 0
+    assert (hub / "results.tsv").read_text() == "a\nb\nc\n" and not list(hub.glob(".results.tsv.push-*"))
+    (hub / "results.tsv").write_text("a\nb\nc\nHUBONLY\n")                  # a row appended on the hub after the local master was last updated
+    local.write_text("a\nb\nc\nd\n")
+    assert H.push_append_only(str(local), str(hub), "results.tsv", host=None) == 3
+    assert (hub / "results.tsv").read_text() == "a\nb\nc\nHUBONLY\n" and not list(hub.glob(".results.tsv.push-*"))
+
+
+def test_push_refuses_a_hub_file_that_is_longer_or_different_and_says_so(tmp_path, capsys):
+    local, hub = tmp_path / "r.tsv", tmp_path / "hub"
+    hub.mkdir()
+    (hub / "r.tsv").write_text("a\nb\nc\n")
+    local.write_text("a\nb\n")                                               # the hub is longer: not a prefix
+    assert H.push_append_only(str(local), str(hub), "r.tsv", host=None) == 3
+    assert "NOT PUSHED r.tsv" in capsys.readouterr().out and (hub / "r.tsv").read_text() == "a\nb\nc\n"
+    local.write_text("a\nX\nc\nd\n")                                         # longer but a different middle row
+    assert H.push_append_only(str(local), str(hub), "r.tsv", host=None) == 3 and (hub / "r.tsv").read_text() == "a\nb\nc\n"
+
+
+def test_push_creates_a_missing_hub_file_and_an_equal_file_is_ok(tmp_path):
+    local, hub = tmp_path / "r.tsv", tmp_path / "hub"
+    hub.mkdir()
+    local.write_text("a\n")
+    assert H.push_append_only(str(local), str(hub), "r.tsv", host=None) == 0 and (hub / "r.tsv").read_text() == "a\n"
+    assert H.push_append_only(str(local), str(hub), "r.tsv", host=None) == 0
+
+
+def test_main_loop_pushes_through_the_append_only_step_for_both_files():
+    src = open(H.__file__).read()
+    assert "push_append_only(" in src.split("def main")[1] and 'intel2:{HUB}/"' not in src

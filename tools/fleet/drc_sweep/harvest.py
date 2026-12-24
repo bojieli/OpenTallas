@@ -36,6 +36,27 @@ import time
 
 BASE = "/srv/opentallas-scratch2/claude/SIGNED-DRC-SWEEP2"
 HUB = "coord/lanes/evidence/SIGNED-DRC-SWEEP2"
+
+
+def push_append_only(src, dest_dir, name, host="intel2"):
+    """COORD 12-24 (TRUTH-RECHECK: a hub-only row was lost within two minutes, three times): the whole-file `scp results.tsv intel2:HUB/` overwrote rows
+    appended on the hub.  Now the copy goes to a temporary name beside the target, and ONE remote step moves it over the target only when the target's
+    current bytes are a PREFIX of it (cmp over the target's size); otherwise nothing is written and the temporary file is removed.
+    host=None runs it on this machine (tests).  -> 0 pushed (or equal), 3 hub NOT a prefix (loud line), other = the copy or the step failed"""
+    tmp = ".%s.push-%d" % (name, os.getpid())
+    tgt, t = "%s/%s" % (dest_dir, name), "%s/%s" % (dest_dir, tmp)
+    step = ('h=%s; t=%s; if [ -e "$h" ]; then s=$(stat -c%%s "$h"); '
+            '{ [ "$(stat -c%%s "$t")" -ge "$s" ] && cmp -s -n "$s" "$h" "$t"; } || { rm -f "$t"; exit 3; }; fi; mv "$t" "$h"') % (tgt, t)
+    if host:
+        if subprocess.call(["scp", "-q", src, "%s:%s" % (host, t)]) != 0:
+            return 1
+        rc = subprocess.call(["ssh", "-n", host, step])
+    else:
+        shutil.copyfile(src, t)
+        rc = subprocess.call(["bash", "-c", step])
+    if rc == 3:
+        print("harvest: NOT PUSHED %s: the hub copy is not a prefix of the local file (a row exists only on the hub); append it to the local master %s" % (name, src), flush=True)
+    return rc
 MAX_TRIES = int(os.environ.get("HARVEST_MAX_TRIES", "5"))   # fetch / sha-check failures of one pair before UNFETCHABLE
 
 
@@ -181,8 +202,9 @@ def main(argv=None):
         try:
             _, failed = harvest_once(a.home)
             bad = bool(failed)
-            if subprocess.call(["scp", "-q", f"{a.home}/results_markers.tsv", f"{a.home}/results.tsv", f"intel2:{HUB}/"]) != 0:
-                bad = True
+            for name in ("results_markers.tsv", "results.tsv"):
+                if push_append_only(f"{a.home}/{name}", HUB, name) != 0:
+                    bad = True
         except Exception as e:  # noqa: BLE001  (a pass that fails is retried next pass)
             print("ERR", e, flush=True)
             bad = True
