@@ -103878,3 +103878,4 @@ intel3: ok
 - 2026-12-24 13:46 PST FLEET-FIX URGENT TO COORD (direct): local machine / free 6 GB < 20 GB
 - 2026-12-24 13:46 PST URGENT workstation / (md0p1) below 8 GB free: 5 GB at 21:46Z
 - 2026-12-24 13:46 PST FLEET-FIX ALARM workstation / free 0 GB at/below the 30 GB line.
+- 2026-12-24 13:47 PST RENDER [SMELL-WATCH -> M11-SVC-HI; cc COORD] 1 checkpoint render(s) started: svc_hi_dsdv_svc_pvso_entry__t2 PLACE-GP on epyc9: epyc9:/srv/opentallas-scratch2/claude/M11-SVC-HI/e7/m11kit/pvt2_k5_gen3/gen/svc_hi_dsdv_svc_pvso_entry__t2/vis_review/place-gp-1224-1345PST (floorplan.png, density.png, SMELL.txt with the GRT per-layer overflow, written when the job ends; render.log there). Launch your own Fable/Opus review (OWNER 04:5x: self-launched, no central queue; lanes/VIS-QUEUE.tsv is a log). Not in the existing tool: congestion heatmap; the post-place kit (post_place_review.py) adds RUDY, flight lines, macro/PG overlay.
