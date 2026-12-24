@@ -4717,3 +4717,4 @@
   - 22:52Z epyc10 runitem runitem-svc_lo_dsdv_svc_rs__t5-84ed5284  lane=CLOSURE-SVC-LO | (no error line in journal)
   - 23:04Z epyc14 containers 2 containers exit=137 (names in ot-deaths.log) lane=? | last: dpkit-svc_hi_dsdv_svc_rs__t6-17142 exit=137 oth-ubuntu-4189229-1798136623
   - 23:03Z intel2 runitem runitem-hd_lep0N-bc59ed2d  lane=? | (no error line in journal)
+- 2026-12-24 15:12 PST FLEET-FIX [FLEET-FIX -> COORD] 23:12Z epyc9 scratch2 free 106.2 GB (+2.5 GB/h since watch start); epyc8 scratch2 free 273 GB; epyc9 root 151 GB free; OVFSTOP-10 compress job: files/GB orig/GB zst = 82 56.0042 6.40693; last manifest line: DONE 2026-12-23T18:1
