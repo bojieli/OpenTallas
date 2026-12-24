@@ -240,5 +240,85 @@ class StatusEqualsGate(unittest.TestCase):
             self.assertTrue(verdict(adm + 1).startswith("NO "), verdict(adm + 1))   # ... and one GB more is refused
 
 
+
+class StatusTermsPinned(unittest.TestCase):
+    """PR-REVIEW-4 (#1011): four mutants that stayed green -- die slice dropped from free(), stage-growth cap removed, helper called with another class"""
+    def setup(self, st, env, units=(), ledger=(), res=()):
+        d = tempfile.mkdtemp()
+        if ledger:
+            open(f"{d}/ledger.tsv", "w").write("\n".join(L.entry_line(u, m, c, "ordinary", NOW) for u, m, c in ledger) + "\n")
+            os.chmod(f"{d}/ledger.tsv", 0o644)
+        for u, m in res:
+            open(f"{d}/res.{u}", "w").write(f"{u} {m}\n")
+            os.utime(f"{d}/res.{u}", (NOW + 399, NOW + 399))
+        for p in (patch.dict(os.environ, gate_env(env)), patch.object(R, "D", d), patch.object(R, "sizes", return_value={}),
+                  patch.object(R, "meminfo", return_value=(1000.0, 500.0)), patch.object(R, "peak_history", return_value=R.PeakHist()),
+                  patch.object(R, "running_units_light", return_value=list(units)), patch.object(R.time, "time", return_value=NOW + 400),
+                  patch.object(R, "waiters", return_value=([], [])), patch.object(R, "measured_gap_gb", return_value=0.0),
+                  patch.object(R, "plan_gap_gb", return_value=0.0), patch.object(R, "peak_gap_gb", return_value=0.0),
+                  patch.object(R, "classify", return_value="never.sh:x")):
+            st.enter_context(p)
+
+    def admit(self, st):
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out):
+            R.free("/")
+        return json.loads(out.getvalue())["admit_gb"]
+
+    def verdict(self, mem):
+        o = io.StringIO()
+        with contextlib.redirect_stdout(o):
+            R.gate_locked(mem, ["bash", "x.sh"])
+        return o.getvalue()
+
+    def test_the_die_slice_is_in_the_status_figure(self):
+        with contextlib.ExitStack() as st:
+            self.setup(st, {"DIE_SLICE_GB": "8"})
+            self.assertEqual(self.admit(st), 500 - 16 - 8)
+            self.assertTrue(self.verdict(476).startswith("OK "))
+            self.assertTrue(self.verdict(477).startswith("NO "))
+
+    def test_the_stage_growth_charge_is_capped_like_the_gate(self):
+        with contextlib.ExitStack() as st:
+            self.setup(st, {"STAGE_PEAK": "1", "STAGE_LOOKAHEAD": "0", "STAGE_PEAK_FRAC": "1.0"})
+            st.enter_context(patch.object(R, "stage_growth", return_value=(900.0, 9)))     # far above the cap
+            st.enter_context(patch.object(R, "load_stage_table", return_value={}))
+            cap = R.growth_cap(500.0)
+            self.assertLess(cap, 900.0)
+            self.assertEqual(self.admit(st), int(500 - 16 - cap))
+            adm = self.admit(st)
+            self.assertTrue(self.verdict(adm).startswith("OK "), self.verdict(adm))
+            self.assertTrue(self.verdict(adm + 1).startswith("NO "))
+
+    def test_status_and_gate_share_the_class_rules_with_a_unit_in_both_books(self):
+        # oth-new: ledger row 64 (admitted 10 s ago) and a res file of 32, no scope yet.  ordinary: 436 + min(64, 32) - 16 - 32 = 420.  a plan job reads the
+        # raw MemAvailable and gets no credit: 500 - 16 - 32 = 452.  Status is the ordinary figure; the gate must pass its own class, not a constant.
+        with contextlib.ExitStack() as st:
+            d = tempfile.mkdtemp()
+            open(f"{d}/ledger.tsv", "w").write(L.entry_line("oth-new", 64, "never.sh:x", "ordinary", NOW + 390) + "\n")
+            os.chmod(f"{d}/ledger.tsv", 0o644)
+            open(f"{d}/res.oth-new", "w").write("oth-new 32\n")
+            os.utime(f"{d}/res.oth-new", (NOW + 399, NOW + 399))
+            self.setup(st, {"SIMPLE_FRESH_S": "300", "PLAN_PRIO": "0"})
+            st.enter_context(patch.object(R, "D", d))
+            self.assertEqual(self.admit(st), 420)
+            self.assertTrue(self.verdict(420).startswith("OK "), self.verdict(420))
+            self.assertTrue(self.verdict(421).startswith("NO "), self.verdict(421))
+            st.enter_context(patch.dict(os.environ, {"OT_HEAVY_PRIO": "plan"}))
+            self.assertTrue(self.verdict(452).startswith("OK "), self.verdict(452))
+            self.assertTrue(self.verdict(453).startswith("NO "), self.verdict(453))
+            self.assertEqual(R.FIG["class"], "plan")
+
+    def test_the_unstarted_credit_is_for_the_ordinary_class_only(self):
+        # a unit admitted a moment ago has a ledger row and a res file: charged once (the larger), never twice, and only ordinary jobs read the ledger
+        with contextlib.ExitStack() as st:
+            self.setup(st, {"SIMPLE_FRESH_S": "300"}, ledger=[("oth-new", 64, "never.sh:x")], res=[("oth-new", 64)])
+            tt = R.simple_peak_terms(500.0 - 64.0, 64.0, [("oth-new", 64.0, 0.0, 64.0)], "ordinary")
+            self.assertEqual((tt["young"], tt["dup"]), (64, 64.0))
+            tp = R.simple_peak_terms(500.0, 64.0, [("oth-new", 64.0, 0.0, 64.0)], "plan")
+            self.assertEqual(tp["dup"], 0.0)                                      # a plan / die job never gets the ledger credit
+            self.assertEqual(tt["free"], 500 - 64 + 64 - 16 - 64)
+
+
 if __name__ == "__main__":
     unittest.main()
