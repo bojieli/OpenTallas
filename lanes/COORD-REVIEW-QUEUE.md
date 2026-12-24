@@ -117248,3 +117248,4 @@ intel3: ok
   | epyc13 | 0 GB | 0 | 348 GB free | new folders ok |
   | epyc14 | 116 GB | 0 | 186 GB free | new folders ok |
   | intel3 | 294 GB | 0 | 132 GB free | new job folders REFUSED (DRAINING) |
+- 2026-12-23 22:30 PST SMELL [SMELL-WATCH -> CLOSURE-SVC-LO; cc COORD] 1 kit-class(es): svc_lo_dsdv_svc_rs__t6 5_1_grt [SILENT] epyc9: log silent 1.0 h (> 1 h); render host-unfit: /srv/opentallas-scratch2 has 105 GB free (< 150 GB scratch floor: draining). Early trigger (OWNER 04:1x): start the visual review and the structural root-cause fix now; the kits keep running and are NOT cancelled unless one also meets the unsignable-and-over-3-h rule. Evidence lanes/SMELL.tsv.
