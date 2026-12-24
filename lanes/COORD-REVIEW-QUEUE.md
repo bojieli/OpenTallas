@@ -103745,3 +103745,4 @@ epyc10: ok
 epyc13: ok
 epyc14: ok
 intel3: ok
+- 2026-12-24 13:25 PST DIED [DIE-HEAD-PIPE] ot-run otrun-tolerant-swine-4099623 on tolerant-swine: rc=78 after 4 s, ended 13:25:35, log none, cmd: --mem 20 --threads 2 --hosts intel2 --dir /srv/opentallas-scratch2/claude/DIE-HEAD-PIPE/runs/mk_probe -- bash -c docker run --rm --network n | class=NOT-RUN cause=NOT-RUN SETUP: NOT-RUN SETUP path /OpenROAD-flow-scripts/tools/install/OpenROAD/bin/openroad looks like an emp
