@@ -2945,9 +2945,16 @@ def tap_port_verdict(ports, dp):
         return "the unit's tap ports cannot be read (no readable plan_pins.json in the kit)"
     if not all(isinstance(dp.get(k), list) for k in ("tap_terms", "tap_unpadded_terms", "tap_edge_terms")):
         return "the die pad scan has no tap port names (a scan from before TAP-PORTS 12-16): re-sign to scan the database again"
-    plan, padded = set(names), set(dp["tap_terms"])
-    missing, extra = sorted(plan - padded - set(dp["tap_unpadded_terms"])), sorted(padded - plan)
-    no_m7 = sorted((set(ports.get("m7") or ()) & plan) - padded - set(dp["tap_edge_terms"]) - set(missing))
+    plan = set(names)
+    seen = set(dp["tap_terms"]) | set(dp["tap_unpadded_terms"]) | set(dp["tap_edge_terms"])
+    one_bit = {m[1] for t in seen for m in [re.fullmatch(r"(.+)\[0\]", t)] if m and m[1] in plan and not any(re.fullmatch(re.escape(m[1]) + r"\[[0-9]+\]", u) and u != t for u in seen)}
+
+    def norm(ts):
+        """a one-bit bus port (`output [0:0] rst_o_0`) is `rst_o_0[0]` in the database: it is the plan's `rst_o_0`.  Only when the plan names the base and the database holds no other bit of it"""
+        return {t[:-3] if t[:-3] in one_bit and t.endswith("[0]") else t for t in ts}
+    padded = norm(dp["tap_terms"])
+    missing, extra = sorted(plan - padded - norm(dp["tap_unpadded_terms"])), sorted(padded - plan)
+    no_m7 = sorted((set(ports.get("m7") or ()) & plan) - padded - norm(dp["tap_edge_terms"]) - set(missing))
     if missing or extra or no_m7:
         return ("database tap ports vs the unit's (plan_pins.json): %d port(s) not in the database %s, %d M7 tap port(s) with no M7 pin "
                 "in the database %s, %d padded pin(s) not a tap port %s" % (len(missing), missing[:6], len(no_m7), no_m7[:6], len(extra), extra[:6]))
