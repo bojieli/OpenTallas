@@ -421,3 +421,10 @@
 - 2026-12-23 20:51 PST SIGN-S81 WAITER: fin_t14 ended on epyc8: rc=1; DRC_TRUTH markers 1049 class_a 868 class_b 0 real 22 odb 7ed3de5e3514 (not a verdict; read /srv/opentallas-scratch2/claude/SIGN-S81-1222/fin_t14/drc_truth.out)
 - 2026-12-23 21:16 PST SIGN-S81 WAITER: t72 ended on epyc13: rc=1; DRC_TRUTH markers 2444 class_a 1993 class_b 0 real 38 odb a40f8b91b395 (not a verdict; read /srv/opentallas-scratch2/claude/SIGN-S81-1222/t72dt/drc_truth.out)
 - 2026-12-23 21:37 PST SIGN-S81 WAITER: fin_t43 ended on epyc13: rc=1; DRC_TRUTH markers 1185 class_a 1019 class_b 0 real 24 odb 3b53390d3d44 (not a verdict; read /srv/opentallas-scratch2/claude/SIGN-S81-1222/fin_t43/drc_truth.out)
+- 2026-12-23 21:51 PST SIGN-S81 to COORD, results:
+  t14 final 7ed3de5e3514 (epyc8): drc_truth 1049 markers, REAL 22 (the counted t14 has 7): WORSE. Pins identical to counted (11023 boxes, diff 0).
+  t43 final 3b53390d3d44 (epyc13): 1185 markers, REAL 24 = counted t43 (24): NO gain. Pins identical (10510 boxes, diff 0).
+  => the route-bound 0 of these finals did not mean truth-clean; no replacement, no archive request to ARCHIVE-SPACE. The other 7 finals (t14 59e2c52c.., t43 x5) are not measured; one measurement is ~1 h per final; say if you want them.
+  t72 (a40f8b91b395, epyc13): 2444 markers, REAL 38 again (matches the stored report), but drc_truth.json again keeps only 20 rows with nets; the other 18 need a rerun with a patched row cap (the cap is 'real_first = ...[:20]' in drc_truth.py ~l.514). Proposal: I patch the cap in my own tool copy (tf919s, not the repo) and rerun t72 and t8 (38 each) so a repair lane gets all rows. Waiting for your yes (one run each, epyc13).
+  JSONs: evidence/SIGN-S81/drc_truth_fin_t14.json, drc_truth_fin_t43.json, drc_truth_t72.json. My db copies on epyc8/epyc13 deleted.
+  t28/t30 control dbs sent to TRUTH-RECHECK directly.

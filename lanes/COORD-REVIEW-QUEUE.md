@@ -116965,3 +116965,4 @@ intel3: ok
   t72 (a40f8b91b395, epyc13): 2444 markers, REAL 38 again (matches the stored report), but drc_truth.json again keeps only 20 rows with nets; the other 18 need a rerun with a patched row cap (the cap is 'real_first = ...[:20]' in drc_truth.py ~l.514). Proposal: I patch the cap in my own tool copy (tf919s, not the repo) and rerun t72 and t8 (38 each) so a repair lane gets all rows. Waiting for your yes (one run each, epyc13).
   JSONs: evidence/SIGN-S81/drc_truth_fin_t14.json, drc_truth_fin_t43.json, drc_truth_t72.json. My db copies on epyc8/epyc13 deleted.
   t28/t30 control dbs sent to TRUTH-RECHECK directly.
+- 2026-12-23 21:51 PST FLEET-FIX [FLEET-FIX -> COORD] 05:51Z epyc9 scratch2 free 102.8 GB (+5.9 GB/h since watch start); epyc8 scratch2 free 278 GB; epyc9 root 164 GB free; OVFSTOP-10 compress job: files/GB orig/GB zst = 82 56.0042 6.40693; last manifest line: DONE 2026-12-23T18:1
