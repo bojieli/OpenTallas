@@ -29,6 +29,8 @@ fi
 PD=$(ls "$L"/evidence/CAND-RUNNER/pindump-*/*/"$NEW".json 2>/dev/null | head -1)
 [ -n "$PD" ] || { echo "PRECONDITION: no pin dump for the new sha under evidence/CAND-RUNNER/pindump-*/<unit>/$NEW.json"; exit 3; }
 python3 -I -c "import json,sys;d=json.load(open(sys.argv[1]));assert d.get('sha')==sys.argv[2] and not d.get('error') and d.get('pins'),'pin dump bad'" "$PD" "$NEW" || exit 3
+IDXJ=${INDEX_JSON:-$HOME/.local/state/fleet-viz/agidock_archive_index.json}
+grep -q "$NEW" "$IDXJ" 2>/dev/null || { echo "PRECONDITION: no INDEX row for the new sha in $IDXJ (ARCHIVE-SPACE writes it; in a simulation copy add it to the copy's index file and set INDEX_JSON)"; exit 3; }
 if ! grep -q -P "^$DIE\t$U\t.*\t${NEW:0:12}\t(FITS)\t" "$L/DIE-FIT.tsv" 2>/dev/null; then
   echo "NOTE: no DIE-FIT FITS row for $DIE $U ${NEW:0:12}: the DIE-BOUND pin stays inert until die_fit_row.py --write has added it (and the sha must be in the tally, CANDIDATES-WAITING or the archive index)."
 fi
