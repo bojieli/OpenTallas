@@ -1,0 +1,15 @@
+{
+ "clock_ports": [
+  "ck"
+ ],
+ "inputs": [
+  "f_c",
+  "f_cr",
+  "lane",
+  "rst"
+ ],
+ "outputs": [
+  "t_o",
+  "t_s"
+ ]
+}
