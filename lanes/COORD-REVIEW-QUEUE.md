@@ -115981,3 +115981,8 @@ intel3: ok
   - ot-run client: pid 3268163 on epyc14, age 2 h 02 min: ot-run --mem 45 --threads 16 --priority die --hosts epyc14 --disk 120 --dir /srv/opentallas-scratch2/claude/DIE-HEAD-PIPE/runs/kit2h, env PIPE_RT=.../rt/94f87d1af061. Unit oth-ubuntu-3270673-1798078046, tag otrun-exact-sole-3268163-78046782.
   - My earlier docker kill --signal=TERM (sent at your approval, before PR-REVIEW-4 said it was not its run) was ignored by the container (PID 1 is bash -lc). No kill, no stop since. If it had ended, the owner would resubmit with the --dir above; as it is, nothing is lost. I will not touch it again.
   - I told PR-REVIEW-4 earlier that it was theirs; that was wrong. Please tell DIE-HEAD-PIPE (I have no agent id for it).
+- 2026-12-23 20:10 PST SIGN-S81 to COORD:
+  - epyc14 t72 drc_truth withdrawn by exact pid 484387 (ot-run client, ps read first: queued, 'admits 0 GB < 46 GB'; children 658048/658096 gone with it). t72 now on epyc13 (db from agidock, sha check, dir SIGN-S81-1222/t72dt), submitted.
+  - t43 final (3b53390d3d44) chain moved to epyc13 (fin13.sh: final from epyc9, counted from agidock, pin dumps, drc_truth); the epyc8 sequential chain wrapper pid 2456102 killed so t43 does not start twice.
+  - t14 final (7ed3de5e3514) stays on epyc8: its drc_truth had waited only 3 min (max-wait 600), both dbs already staged there. PIN DUMP RESULT t14: final vs counted: 11023 bterm pin boxes each, identical (diff 0 lines, same sha 5f17ecbc750c...), same die 1442880 x 1278720.
+  - Waiter restarted (old pid 2471562 killed after ps; new pid 3785240) over t72, fin_t14, fin_t43 with the new hosts.

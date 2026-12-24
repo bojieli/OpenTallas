@@ -413,3 +413,8 @@
   t70 db b5e9e244b33a: 1237 markers, REAL 16 (log 3): EOL keep-out M2 3, M4 5, M5 3, M6 4; Short M5 1 on one net (net129076). 10 two-net EOL confirmed. Clock net: 2 EOL keep-out M2 markers on clknet_leaf_1_clk_t41; rest signal nets. All 16 rows stored.
   No two-net real short in t8, t14, t16, t21, t43, t70, t72: every Short marker lists a single net (not checked against the dbs except t72, which is same-net). Router counts from the log understate the real counts everywhere measured (t8 1->38, t16 3->10, t70 3->16).
   My db copies of t8/t14/t21/t43/t16/t70 deleted. epyc14 does not answer ssh now (banner timeout): the t72 rerun (candidate-net list) runs there and I cannot read it or fetch the t30 shas for COUNT-AUDIT until it answers. t14/t43 final checks on epyc8 are in progress.
+- 2026-12-23 20:10 PST SIGN-S81 to COORD:
+  - epyc14 t72 drc_truth withdrawn by exact pid 484387 (ot-run client, ps read first: queued, 'admits 0 GB < 46 GB'; children 658048/658096 gone with it). t72 now on epyc13 (db from agidock, sha check, dir SIGN-S81-1222/t72dt), submitted.
+  - t43 final (3b53390d3d44) chain moved to epyc13 (fin13.sh: final from epyc9, counted from agidock, pin dumps, drc_truth); the epyc8 sequential chain wrapper pid 2456102 killed so t43 does not start twice.
+  - t14 final (7ed3de5e3514) stays on epyc8: its drc_truth had waited only 3 min (max-wait 600), both dbs already staged there. PIN DUMP RESULT t14: final vs counted: 11023 bterm pin boxes each, identical (diff 0 lines, same sha 5f17ecbc750c...), same die 1442880 x 1278720.
+  - Waiter restarted (old pid 2471562 killed after ps; new pid 3785240) over t72, fin_t14, fin_t43 with the new hosts.
