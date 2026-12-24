@@ -1657,3 +1657,89 @@ def test_no_freeze_switch_restores_the_old_route_completely(monkeypatch):
     assert setting("--hei-no-freeze-unrelated") == (False, 0, False)
     assert setting() == (True, 16, True)
     assert setting("--hei-no-freeze-unrelated", "--hei-drt-end-iter", "12")[1] == 12
+
+
+# ---- NOT-RUN MEMORY (S81-COL-STAGE2 12-24): a step that needs 64 GB must not start with 19 to 47 GB free ----
+
+def _eco_fixture(tmp_path, monkeypatch, mem_gb, waited, result=None, rc=0):
+    """eco() with the memory wait and the runner replaced; -> the list of eco_once starts"""
+    started = []
+
+    def fake_wait(need, **kw):
+        return waited
+
+    def fake_once(kit, base, name, so, out, *a, **kw):
+        started.append(out)
+        out.mkdir(parents=True, exist_ok=True)
+        if result is not None:
+            (out / "RESULT.json").write_text(json.dumps(result))
+        return rc, dict(result or {})
+
+    monkeypatch.setattr(S2, "wait_for_memory", fake_wait)
+    monkeypatch.setattr(S2, "mem_available_gb", lambda *a, **k: mem_gb)
+    monkeypatch.setattr(S2, "eco_once", fake_once)
+    monkeypatch.setattr(S2, "memory_wait", lambda need, **k: _mw(mem_gb, waited, need))
+    monkeypatch.setattr(S2, "cgroup_memory_peak_gb", lambda *a, **k: 39.7)
+    return started
+
+
+def _mw(mem_gb, waited, need):
+    return {"need_gb": need, "mem_available_start_gb": mem_gb, "mem_available_end_gb": mem_gb, "waited_for_memory_s": waited,
+            "enough": waited < S2.MEMORY_WAIT_MAX_S or mem_gb is None or mem_gb >= need}
+
+
+def test_memory_wait_that_ran_out_does_not_start_the_step(tmp_path, monkeypatch):
+    started = _eco_fixture(tmp_path, monkeypatch, 26.0, S2.MEMORY_WAIT_MAX_S)
+    rc, res = S2.eco(tmp_path, tmp_path, "dp_u", tmp_path, tmp_path / "eco", 8, tmp_path / "plan")
+    assert started == [], "the step was started with 26 GB free against a 64 GB need"
+    assert rc == S2.NOT_RUN_MEMORY_RC and S2.not_run_memory(res) and res["why"].startswith("NOT-RUN MEMORY")
+    rec = json.loads((tmp_path / "eco" / "RESULT.json").read_text())
+    assert rec["waited_for_memory_s"] == S2.MEMORY_WAIT_MAX_S and rec["mem_available_start_gb"] == 26.0 and rec["memory_peak_gb"] == 39.7
+    assert not S2.killed_insert(res)                       # not an insert kill: the retry loop must not treat it as one
+
+
+def test_memory_that_arrives_starts_the_step_and_records_the_wait(tmp_path, monkeypatch):
+    started = _eco_fixture(tmp_path, monkeypatch, 120.0, 180, result={"verdict": "ok"})
+    rc, res = S2.eco(tmp_path, tmp_path, "dp_u", tmp_path, tmp_path / "eco", 8, tmp_path / "plan")
+    assert rc == 0 and len(started) == 1 and res["waited_for_memory_s"] == 180
+    rec = json.loads((tmp_path / "eco" / "RESULT.json").read_text())
+    assert (rec["verdict"], rec["waited_for_memory_s"], rec["mem_available_start_gb"], rec["memory_peak_gb"]) == ("ok", 180, 120.0, 39.7)
+
+
+def test_failed_step_without_a_result_records_the_memory_facts_beside_it(tmp_path, monkeypatch):
+    _eco_fixture(tmp_path, monkeypatch, 90.0, 60, result=None, rc=3)
+    rc, res = S2.eco(tmp_path, tmp_path, "dp_u", tmp_path, tmp_path / "eco", 8, tmp_path / "plan")
+    assert not (tmp_path / "eco" / "RESULT.json").exists()          # "no RESULT.json" keeps its meaning; the facts go beside it
+    rec = json.loads((tmp_path / "eco" / "MEMORY.json").read_text())
+    assert rec["waited_for_memory_s"] == 60 and rec["mem_available_start_gb"] == 90.0 and rec["memory_peak_gb"] == 39.7
+
+
+def test_driver_stops_with_not_run_memory_and_keeps_the_kit(tmp_path, monkeypatch):
+    kit = tmp_path
+    base, so, out = kit / "base", kit / "so0", kit / "s2close"
+    base.mkdir()
+    odb = base / "6_final.odb"
+    odb.write_bytes(b"original filled database")
+    (kit / "constraint.sdc").touch()
+    for corner in ("tt", "ff"):
+        d = so / corner
+        d.mkdir(parents=True)
+        (d / "session.tcl").touch()
+        (d / "sta.log").write_text(f"SO EP_DUMP {corner} 1\n")
+    (so / "signoff.json").write_text(json.dumps({"inputs": {"odb_sha256": S2.odb_sha256(odb)}}))
+    (so / "tt/libraries.json").write_text(json.dumps({"libraries": [{"path": "/nomcap/tt.lib"}]}))
+    (so / "tt/ep_tt.tsv").write_text("endpoint\ttt_setup_slack_ps\nu1/D\t-47.74\n")
+    (so / "ff/ep_ff.tsv").write_text("endpoint\tstartpoint\tstart_kind\tend_kind\tff_hold_slack_ps\n")
+    calls = []
+
+    def eco(*a, **k):
+        calls.append(a[3])
+        return S2.NOT_RUN_MEMORY_RC, {"why": "NOT-RUN MEMORY: 26 GB free, needs 64", "not_run_memory": True}
+
+    monkeypatch.setattr(S2, "eco", eco)
+    rc = S2.main(["run", "--kit", str(kit), "--base", str(base), "--name", "dp_u", "--out", str(out),
+                  "--steps", "setup,clock", "--max-iter", "2", "--no-docker-check", "--first-signoff", str(so)])
+    record = json.loads((out / "S2CLOSE.json").read_text())
+    assert rc == S2.NOT_RUN_MEMORY_RC and len(calls) == 1, "the run went on after a step that was not run"
+    assert record["verdict"].startswith("NOT-RUN MEMORY") and record["steps"][-1]["step"] == "setup"
+    assert odb.read_bytes() == b"original filled database"
