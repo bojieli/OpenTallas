@@ -815,3 +815,9 @@ def test_hot_channel_check_catches_a_spread_that_ignores_the_demand(monkeypatch,
     src.write_text(json.dumps(P))
     dem.write_text(json.dumps({"x": [{"a": "u_cap*", "b": "u_xr*", "demand": 3.0, "capacity": 1.0}]}))
     assert S.main([str(src), "T", str(out), "--no-tap-fix", "--demand", str(dem)]) == 3 and not out.exists()
+
+
+def test_bit_sites_on_the_macro_edge_are_not_conflicts_but_inside_ones_are():
+    t = _t_with_macro()                                                                 # macro x 100..300, y 100..300
+    t["ft_slots"] = [{"name": "f", "bit_sites_um": [[[300.5, 200.0], [299.0, 200.0]]]}]
+    assert S.ft_site_conflicts(t) == [("f", "bit_sites_um", [299.0, 200.0])]
