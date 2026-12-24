@@ -3758,3 +3758,22 @@
   epyc13 ? GB free, change n/a GB, top writer: no process >1 MB/min (container/overlay writes not per pid)
   intel2 ? GB free, change n/a GB, top writer: no process >1 MB/min (container/overlay writes not per pid)
   intel3 ? GB free, change n/a GB, top writer: no process >1 MB/min (container/overlay writes not per pid)
+- 2026-12-24 04:39 PST FLEET-FIX -> COORD NEW FAILED KIT(S) 12:39Z (read-only watch; owner lane in column; no restart by me):
+  - 12:34Z epyc8 runitem runitem-coll_core-78cdc69b  lane=? | (no error line in journal)
+  - 12:34Z epyc8 KW_FAIL runitem_cc3.log QC-IDLE-5/coll_core_ring3 lane=QC-IDLE-5 | KW_FAIL env_effect: LAUNCH-REFUSED (kit not routed): ENV-EFFECT OT_STAGE='2' requested but config.mk OT_STAGE=
+  - 12:25Z epyc9 containers 1 containers exit=137 (names in ot-deaths.log) lane=? | last: otc-3965681-29041 exit=137 oth-ubuntu-3965401-1798108916
+  - 12:38Z epyc10 KW_FAIL pw_t5_wide_slr.log CLOSURE-SVC-LO/lane1222 lane=CLOSURE-SVC-LO | 2026-12-24T12:03:05Z STOP kit failed: 2026-12-24T12:02:56Z STOP FAIL rc=1: KW_FAIL kit_rtl: ot-run: io pressur
+  - 12:38Z epyc10 KW_FAIL pw_t3_wide_slr.log CLOSURE-SVC-LO/lane1222 lane=CLOSURE-SVC-LO | 2026-12-24T12:02:35Z STOP kit failed: 2026-12-24T12:02:07Z STOP FAIL rc=1: KW_FAIL kit_rtl: ot-run: io pressur
+  - 12:34Z epyc10 containers 1 containers exit=137 (names in ot-deaths.log) lane=? | last: otc-3541858-18863 exit=137 oth-ubuntu-3528605-1798115414
+  - 12:29Z epyc13 runitem runitem-svc_lo_dsdv_svc_rs_w__t1-11ee6848  lane=CLOSURE-SVC-LO | (no error line in journal)
+- 2026-12-24 04:39 PST FLEET-FIX HOST TABLE 12:39Z (from ot-run --status; read before submitting: existing lane folders only on DRAINING hosts; no kits/binds/routes on intel2 until its scratch2 > 200 GB)
+  | host | admits memory | waiters | scratch2 | new folders |
+  |---|---|---|---|---|
+  | intel2 | 317 GB | 0 | 149 GB free | new folders ok |
+  | epyc7 | 2 GB | 0 | 247 GB free | new folders ok |
+  | epyc8 | 95 GB | 2 (96 GB, oldest 0.0 h) | 173 GB free | new folders ok |
+  | epyc9 | 94 GB | 0 | 313 GB free | new folders ok |
+  | epyc10 | 719 GB | 0 | 86 GB free | new job folders REFUSED (DRAINING) |
+  | epyc13 | 135 GB | 0 | 236 GB free | new folders ok |
+  | epyc14 | 111 GB | 1 (64 GB, oldest 0.0 h) | 530 GB free | new folders ok |
+  | intel3 | refused | - | - | intel3 REFUSED (scratch disk /srv/opentallas-scratch has 96 GB free < floor 100 GB  |
