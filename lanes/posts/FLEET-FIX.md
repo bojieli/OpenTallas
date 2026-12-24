@@ -4631,3 +4631,13 @@
   intel2 ? GB free, change n/a GB, top writer: no process >1 MB/min (container/overlay writes not per pid)
   intel3 ? GB free, change n/a GB, top writer: no process >1 MB/min (container/overlay writes not per pid)
 - 2026-12-24 14:10 PST FLEET-FIX [FLEET-FIX -> COORD] 22:10Z epyc9 scratch2 free 188.6 GB (+5.5 GB/h since watch start); epyc8 scratch2 free 321 GB; epyc9 root 151 GB free; OVFSTOP-10 compress job: files/GB orig/GB zst = 82 56.0042 6.40693; last manifest line: DONE 2026-12-23T18:1
+- 2026-12-24 14:12 PST FLEET-FIX -> COORD NEW FAILED KIT(S) 22:12Z (read-only watch; owner lane in column; no restart by me):
+  - 21:55Z epyc7 containers 1 containers exit=137 (names in ot-deaths.log) lane=? | last: so_2091326_pg_28687 exit=137 oth-ubuntu-1853893-1798147031
+  - 22:06Z epyc8 containers 4 containers exit=137 (names in ot-deaths.log) lane=? | last: dazzling_blackwell exit=137 oth-test-9-9
+  - 22:04Z epyc9 containers 4 containers exit=137 (names in ot-deaths.log) lane=? | last: w3b_bays exit=137 oth-ubuntu-1186151-1798149751
+  - 22:07Z epyc14 marker FAIL_route S81-DSDV-LIVE/b6L/armb_t3rq/gen/dsdv_slice_c1x_C__t3 lane=S81-DSDV-LIVE | FAIL_route make exit 2: 3_5_place_dp.log: [ERROR DPL-0033] detailed placement checks failed during check place
+  - 21:57Z epyc14 marker FAIL_route S81-DSDV-LIVE/b6L_t7z/armb_t7z/gen/dsdv_slice_c1x_C__t7 lane=S81-DSDV-LIVE | FAIL_route make exit 2: 3_3_place_gp.log: Error: global_place.tcl, 5 OT_CLAND no legal nonoverlapping row/site
+  - 22:02Z intel2 containers 3 containers exit=137 (names in ot-deaths.log) lane=? | last: dpkit-glue-1346170 exit=137 oth-ubuntu-1344352-1798149360
+  - 22:04Z intel3 containers 1 containers exit=137 (names in ot-deaths.log) lane=? | last: otc-1593593-8318 exit=137 oth-ubuntu-1237990-1798149027
+- 2026-12-24 14:12 PST FLEET-FIX [FLEET-FIX -> COORD] WAITER TABLE 22:12Z [intel2 back above 100 GB: new folders allowed, heavy routes still do not belong there (COORD); hosts under 50 GB scratch2 do not admit], waiting >15 min only, unfinished HEAD/QC first by age (epyc13 excluded as a target; epyc9 keeps 100 GB for HEAD; epyc7, epyc10, epyc14, intel2 open to all lanes (COORD 12-23); epyc10: no new job over 32 GB):
+  59 min | SIGN-QC-QFD-OWN | ..GN-QC-QFD-OWN/NKLIST/RBIND_76765eae_DO_NOT_COUNT | asked epyc7 | declared 83 -> keep (?) | client-blocked 1685197 python3 /home/ubuntu/.local/bin/ot-run --hosts epyc7 --strict- | admits now: epyc8,intel3
