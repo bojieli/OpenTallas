@@ -1,0 +1,13 @@
+unit	wrong_lib	owner	state_0900_PST (SIGN-QC-SLW report, not verified by COUNT-AUDIT unless noted)
+slw_st_a_v2__cl9f076a5c	PIN-GAP K libs (no fclk)	SIGN-QC-SLW	DONE re-sign TT +89.75, core_n 0 (signoff re9f; drc/mdrc not rerun)
+sle_st_a_v1__cl989804f6__cl18eece69	K libs + old tail1_h17	h1 abcd76f0831dde978	waiting epyc9 gate, tail1 lib pending
+sle_st_a_v2__pv30dda31f__pv88773f93	K/old w515_s_s10_2/_3, w537_s_s10_1, region h18	SIGN-QC-SLE a88c822793e681509	libs delivered, on hold
+slw_st_a_v1__clfc5867a6__pvdf8e5ca4	K/old cland libs	h1	DONE (COORD ruling 12-24, measured, lint rule)
+sle_sc_* (cl7479a5ec, cl115da35f, sc_v2/v3, slw_sc_v1/v2/v3)	K sc2_leaf (+dn0, up0)	h1	running/waiting; up0 lib not built
+slw_su_l0__cl76fb247e, slw_su_l0__cl1e5219ea, sle_su_l0__cl086d85ba	K lanes l0..l3	to assign	libs delivered, not re-timed
+sle_su_l1__clc6d66f5b	K + archived-view lanes l4..l7	h1	libs delivered; staging
+sle_su_l1__cl5ea486db	archived-view lanes l4..l7	QC-REBUILD a95900f798982f7e4	trial with wrong libs: internal hold -32.84 (unconfirmed)
+slw_su_l1__clcc9d0155	K sle_cland libs (no fclk)	SIGN-QC-SLW	libs delivered; needs merged DRC then timing
+hd_lep0N parents	K lep_pair 8473db36/89e9dea8	SIGN-HEAD ae2dbfeaa281f40c5	signoff.py libs delivered
+S81 cl911743eb	cfifo_crs4/bf_front_roots kit libs	S81-COLUMNS a6d7d13d003c47dec	libs built, delivered
+nk/romleaf/rawfault_m3/node parents	libs 01329cc2 etc. unverified, rt 1841	SIGN-QC-QFD abf3b856c5dd79592	rebuild pending
