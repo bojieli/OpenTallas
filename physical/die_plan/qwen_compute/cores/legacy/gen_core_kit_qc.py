@@ -810,6 +810,16 @@ def kit_lint_ctx(per, ins, tol, clks, rel, buses_in, buses_out, straps, floor, i
                 **(dict(hold_in_min_ps=seam[0] - seam[1], hold_out_min_ps=-seam[0], seam_hold_ps=seam[1]) if seam else {}))
 
 
+def write_and_lint_kit_sdc(kd, mod, per, ins, tol, clks, rel, buses_in, buses_out, straps, floor, ins_ff, seam):
+    """EDGE-MIN-1224: the kit's sdc_lint.json and the generator's own lint of kd/constraint.sdc, in one function main() calls"""
+    lctx = kit_lint_ctx(per, ins, tol, clks, rel, buses_in, buses_out, straps, floor, ins_ff, seam)
+    (kd / "sdc_lint.json").write_text(json.dumps(lctx, indent=1) + "\n")
+    lerr = sdc_lint.lint((kd / "constraint.sdc").read_text(), **lctx)
+    if lerr:
+        raise SystemExit(f"{mod}: constraint.sdc fails sdc_lint ({len(lerr)}): " + "; ".join(lerr[:8]))
+    return lctx
+
+
 def related_sdc(per, related, straps, in_min):
     """QC-SLECTL-B 11-05 (opt-in recipe related_clocks / strap_ports; empty = legacy text unchanged).  related
     {port: [input buses]}: each port (a landing ring's forwarded write clock fclk) is its own RELATED real clock root
@@ -1393,11 +1403,7 @@ def main():
     buses_out = sorted({base(n) for n in names if dirs[n] == "OUTPUT"})
     assert len(buses_in) + len(buses_out) + 1 + len(rel) == len({base(n) for n in names}), "inout / mixed-direction buses"
     floor = {b: IO_BUDGET * per for b in buses_in + buses_out}
-    lctx = kit_lint_ctx(per, ins, tol, clks, rel, buses_in, buses_out, straps, floor, ib["ff"], seam)
-    (kd / "sdc_lint.json").write_text(json.dumps(lctx, indent=1) + "\n")
-    lerr = sdc_lint.lint((kd / "constraint.sdc").read_text(), **lctx)
-    if lerr:
-        raise SystemExit(f"{mod}: constraint.sdc fails sdc_lint ({len(lerr)}): " + "; ".join(lerr[:8]))
+    lctx = write_and_lint_kit_sdc(kd, mod, per, ins, tol, clks, rel, buses_in, buses_out, straps, floor, ib["ff"], seam)
     for f in ("face_flops_release.tcl",
               "selrange_gate.py", "lec.py", "lec_async.sh"):
         shutil.copyfile(TOOL / f, kd / f)

@@ -11,7 +11,6 @@ sys.path.insert(0, str(HERE))
 sys.path.insert(0, str(HERE.parents[1] / "physical/die_plan/qwen_compute/cores/legacy"))
 import sdc_lint as SL  # noqa: E402
 
-pytest.importorskip("gen_core_kit_qc", reason="needs physical/die_plan/qwen_compute/cores/legacy in the checkout")
 import gen_core_kit_qc as G  # noqa: E402
 
 PER = 833.0
@@ -107,41 +106,40 @@ def test_a_landed_edge_clock_declared_with_another_window_is_an_error():
     assert SL.lint(t, **ctx(landed_clock_inputs=["fclk"], edge_clock_cdc={"fclk": W})) == []
 
 
-def test_main_wires_the_declaration_into_the_written_context(tmp_path, monkeypatch):
-    """runs gen_core_kit_qc.main() on a real QC core recipe with a related clock added, up to the sdc_lint context it hands over"""
-    import json
-    rec = json.loads((Path(G.__file__).with_name("recipes.json")).read_text())
-    mod = "qfd_dv_s5_su8_rst3"
-    _o, lpins = G.lef_contract(G.REPO / rec[mod]["lef_contract"], mod)
-    import re
-    buses = sorted({re.sub(r"\[\d+\]$", "", q["name"]) for q in lpins})
-    cands = [b for b in buses if b not in ("ck", "gb") and not b.startswith("rst")]
-    assert cands
-    rp = tmp_path / "recipes.json"
-    seen = {}
+def _main_calls(fn_name):
+    """the argument lists main() passes to fn_name (AST of the generator source: no recipe, LEF or RTL file is needed)"""
+    import ast
+    tree = ast.parse(Path(G.__file__).read_text())
+    main = next(n for n in tree.body if isinstance(n, ast.FunctionDef) and n.name == "main")
+    return [[ast.unparse(a) for a in c.args] for c in ast.walk(main)
+            if isinstance(c, ast.Call) and getattr(c.func, "id", None) == fn_name]
 
-    def stop(*a, **k):
-        seen["ctx"] = G.related_lint_ctx(a[0], a[4])
-        seen["args"] = a
-        raise SystemExit("WIRED")
-    monkeypatch.setattr(G, "kit_lint_ctx", stop)
-    for fclk in cands:                                   # a related clock must be an INPUT bus of the core: try each until main() reaches the context
-        rp.write_text(json.dumps(dict(rec, **{mod: dict(rec[mod], related_clocks={fclk: []})})))
-        monkeypatch.setattr(sys, "argv", ["gen_core_kit_qc.py", "--module", mod, "--out", str(tmp_path / "kit"), "--recipes", str(rp)])
-        try:
-            G.main()
-        except SystemExit as e:
-            if str(e.args[0] if e.args else "") == "WIRED":
-                break
-        except AssertionError:
-            continue
-    else:
-        pytest.fail("main() never reached the lint context with any candidate related clock")
-    per, rel = seen["args"][0], seen["args"][4]
-    assert list(rel) == [fclk] and seen["ctx"]["edge_clock_cdc"] == {fclk: per / 2 - SL.landing_window_setup_ps()}
+
+def test_main_hands_its_related_clocks_to_the_function_that_writes_and_lints_the_context():
+    calls = _main_calls("write_and_lint_kit_sdc")
+    assert len(calls) == 1 and calls[0][:9] == ["kd", "mod", "per", "ins", "tol", "clks", "rel", "buses_in", "buses_out"], calls
+
+
+def test_write_and_lint_writes_the_declaration_and_lints_the_generated_text(tmp_path):
+    import json
+    kd = tmp_path / "kit"
+    kd.mkdir()
+    (kd / "constraint.sdc").write_text(build())
+    c = G.write_and_lint_kit_sdc(kd, "m", PER, 100.0, 5.0, ["clk"], {"fclk": ["a"]}, ["a"], ["z"], [], {"a": 50, "z": 50}, 100.0, None)
+    w = json.loads((kd / "sdc_lint.json").read_text())
+    assert w["edge_clock_cdc"] == {"fclk": W} and w["landed_clock_inputs"] == ["fclk"] and c["edge_clock_cdc"] == {"fclk": W}
+    (kd / "constraint.sdc").write_text(build(drop=(MAX1,)))
+    with pytest.raises(SystemExit) as e:
+        G.write_and_lint_kit_sdc(kd, "m", PER, 100.0, 5.0, ["clk"], {"fclk": ["a"]}, ["a"], ["z"], [], {"a": 50, "z": 50}, 100.0, None)
+    assert "fails sdc_lint" in str(e.value.args[0])
 
 
 def test_kit_lint_ctx_carries_the_declaration_and_the_generated_text_lints_clean():
     c = G.kit_lint_ctx(PER, 100.0, 5.0, ["clk"], {"fclk": ["a"]}, ["a"], ["z"], [], {"a": 50, "z": 50}, 100.0, None)
     assert c["landed_clock_inputs"] == ["fclk"] and c["edge_clock_cdc"] == {"fclk": W} and c["clock_ports"] == ["clk", "fclk"]
     assert SL.lint(build(), **c) == []
+
+
+def test_a_landed_edge_clock_declared_below_the_window_is_an_error_too():
+    err = SL.lint(build(), **ctx(landed_clock_inputs=["fclk"], edge_clock_cdc={"fclk": W - 50}))
+    assert any("landed-crossing window" in e for e in err), err
