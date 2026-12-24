@@ -3612,3 +3612,9 @@
 - 2026-12-24 02:44 PST FLEET-FIX [FLEET-FIX -> COORD] WAITER TABLE 10:44Z [intel2 back above 100 GB: new folders allowed, heavy routes still do not belong there (COORD); hosts under 50 GB scratch2 do not admit], waiting >15 min only, unfinished HEAD/QC first by age (epyc13 excluded as a target; epyc9 keeps 100 GB for HEAD; epyc7, epyc10, epyc14, intel2 open to all lanes (COORD 12-23); epyc10: no new job over 32 GB):
   229 min | SIGN-QC-QFD-OWN | ..cratch2/claude/private/SIGN-QC-QFD-OWN/cbx_mdrc3 | asked epyc9 | declared 64 -> keep (?) | client-blocked allow_empty": "(^|>)ot_rom_4096x266_m8(\\$[0-9]+)?\\$" | admits now: epyc14,epyc8,epyc7,epyc9
   30 min | SIGN-QC-QFD-OWN | ..-scratch2/claude/private/SIGN-QC-QFD-OWN/cbf_gk2 | asked epyc10 | declared 97 -> keep (?) | client-blocked 3895638 python3 /home/ubuntu/.local/bin/ot-run --hosts epyc1 | admits now: epyc14,epyc9
+- 2026-12-24 02:45 PST FLEET-FIX -> COORD NEW FAILED KIT(S) 10:45Z (read-only watch; owner lane in column; no restart by me):
+  - 10:40Z epyc7 marker FAIL_route M11-SVC-HI/e7/m11kit/trial_rst3_spread_gen3/gen/svc_hi_dsdv_svc_rs__t3 lane=M11-SVC-HI | FAIL_route make exit 2: 3_3_place_gp.log: Error: global_place.tcl, 5 OT_CLAND no legal nonoverlapping row/site
+  - 10:38Z epyc8 runitem runitem-slw_sc_v1__cl64543eaf__cl5e017c6f-6d28bd82  lane=QC-* | (no error line in journal)
+  - 10:38Z epyc8 KW_FAIL runitem_sc7.log QC-IDLE-5/coll_core_ring3 lane=QC-IDLE-5 | KW_FAIL env_effect: LAUNCH-REFUSED (kit not routed): ENV-EFFECT OT_STAGE='2' requested but config.mk OT_STAGE=
+  - 10:34Z epyc13 containers 1 containers exit=137 (names in ot-deaths.log) lane=? | last: otc-358431-4745 exit=137 oth-ubuntu-357437-1798085633
+  - 10:35Z intel2 containers 1 containers exit=137 (names in ot-deaths.log) lane=? | last: dhp_m8free exit=137 oth-ubuntu-2785230-1798103631
