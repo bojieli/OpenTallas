@@ -57,3 +57,26 @@ def test_copy_equals_lo_q_by_induction(tmp_path):
 def test_copy_without_enable_is_caught(tmp_path):
     rc, log = run_proof(tmp_path, ("if (en) q <= d;", "q <= d;"))
     assert rc != 0 and "FAIL" in log
+
+
+def fsrep_block():
+    s = SRC.read_text()
+    i = s.index("`ifdef OT_TP8S_FSREP\n    // QC-IDLE-5 12-24")
+    return s[i:s.index("`else\n    wire [FW-1:0] lo_f = lo_q", i)]
+
+
+def test_instance_wiring_is_exact():
+    b = fsrep_block()
+    assert ("ot_coll_rep_en_reg #(.W(128), .ID(200 + gr)) u_lo (.clk(clk), .en(tbv_r[gr]), .d(lo[gr*128 +: 128]), "
+            ".q(lo_f[gr*128 +: 128]));") in b
+    assert ("ot_coll_rep_en_reg #(.W(128), .ID(204 + gr)) u_hi (.clk(clk), .en(tbv_r[gr]), .d(hi[gr*128 +: 128]), "
+            ".q(hi_f[gr*128 +: 128]));") in b
+    assert b.count("ot_coll_rep_en_reg") == 2 and "for (gr = 0; gr < NS; gr = gr + 1) begin : g_fsrep" in b
+    assert "(* keep_hierarchy = 1 *) module ot_coll_rep_en_reg" in SRC.read_text()
+
+
+def test_only_u_fs_reads_the_copies():
+    s = SRC.read_text()
+    users = [ln.strip() for ln in s.splitlines() if re.search(r"\b(lo_f|hi_f)\b", ln) and "wire [FW-1:0] lo_f" not in ln
+             and ".q(lo_f" not in ln and ".q(hi_f" not in ln]
+    assert users == [".src({256'd0, hi_f[gs*128 +: 128], lo_f[gs*128 +: 128]}),"]
