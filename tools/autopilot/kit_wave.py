@@ -12343,6 +12343,32 @@ def probe_through_ab(ab, why, probe_through=False, probe_only=False):
     return ab, why
 
 
+PLAN_SCOPE_WHY = "PLAN-SCOPE 12-24: trial kit judged on its own types (OT_PLAN_VALIDATE_SCOPE=type)"
+
+
+def trial_scope_ab(ab, why, trial=False, validate_scope=""):
+    """TRIAL-OPTS 12-24 (COORD, S81 LIVE patched spec.json by hand): private-spec --trial puts `--trial` into the spec's gen_args and
+    --validate-scope type adds the recorded A/B key OT_PLAN_VALIDATE_SCOPE=type (ENV-PROVENANCE allows it).  -> (ab, why).  The scope needs
+    --trial (gen refuses it otherwise); any other value is refused here, a lane's own --ab OT_PLAN_VALIDATE_SCOPE=... wins."""
+    ab = list(ab or ())
+    if validate_scope:
+        if validate_scope != "type":
+            raise ValueError(f"--validate-scope {validate_scope!r}: only 'type' is defined")
+        if not trial:
+            raise ValueError("--validate-scope type is for TRIAL kits: add --trial")
+        if not any(str(kv).partition("=")[0] == "OT_PLAN_VALIDATE_SCOPE" for kv in ab):
+            ab.append("OT_PLAN_VALIDATE_SCOPE=type")
+            why = (why + "; " if why else "") + PLAN_SCOPE_WHY
+    return ab, why
+
+
+def add_trial_arg(sp, trial=False):
+    """--trial in the spec's gen_args (once); the wave's own gen_args stay recorded as private.wave_gen_args"""
+    if trial and "--trial" not in (sp.get("gen_args") or []):
+        sp["gen_args"] = list(sp.get("gen_args") or []) + ["--trial"]
+    return sp
+
+
 def _output_dir_for_drain(a, cfg, lane=""):
     """the dir the private kit is created in, from the SAME function private_spec uses (private_work_dir): --work as given, else <root>/private/<lane> with the root spec_for
     computes for this die/item (work_root/<die>/<event>).  No guess from the environment: lanes that want scratch3 pass --work on scratch3.  '' when unknown."""
@@ -12433,11 +12459,17 @@ def private_spec_cmd(a):
     # as a recorded A/B key (ENV-PROVENANCE allows it); a lane's own --ab OT_PROBE_THROUGH=... wins
     a.ab, a.why = probe_through_ab(a.ab, a.why, getattr(a, "probe_through", False), getattr(a, "probe_only", False))
     try:
+        a.ab, a.why = trial_scope_ab(a.ab, a.why, getattr(a, "trial", False), getattr(a, "validate_scope", "") or "")
+    except ValueError as exc:
+        print(f"private-spec: {exc}", file=sys.stderr)
+        return 2
+    try:
         sp = private_spec(cfg, a.die, a.item, hub, plan=a.plan, tree=a.tree, overlays=a.overlay, ab=a.ab, why=a.why, lane=lane,
                           work=a.work, kind=a.kind, src_sha=a.src_sha, host=a.host, bind_out=a.bind_out, src_manifest=a.src_manifest,
                           rt=None if getattr(a, "reviewed_station_prepare", None) else a.rt,
                           goal=a.goal, fork_of=fork_src, prep_dir=getattr(a, "prep_dir", None),
                           plan_bundle=not getattr(a, "no_plan_bundle", False))
+        add_trial_arg(sp, getattr(a, "trial", False))
         if getattr(a, "priority", None):
             sp["priority"] = a.priority
         if getattr(a, "probe_only", False):
@@ -27977,6 +28009,8 @@ def main(argv=None):
                                                                     "this private kit (die / plan: die-class, admitted at once; memory floors stay)")
     ps_.add_argument("--probe-only", action="store_true", help="P-PRIVATE-CONT-VISUAL-REGATE: a measurement probe (goal place / geom / cts / grt): "
                                                               "no exact placement review gate, an automatic probe-only receipt instead (spec probe_only)")
+    ps_.add_argument("--trial", action="store_true", help="TRIAL-OPTS 12-24: a trial kit: `--trial` in the spec's gen_args (gen_phys then judges only the selected types when --validate-scope type)")
+    ps_.add_argument("--validate-scope", default="", metavar="type", help="TRIAL-OPTS 12-24: gen env OT_PLAN_VALIDATE_SCOPE=type as a recorded A/B key (needs --trial); port-geometry errors of foreign types do not refuse the kit")
     ps_.add_argument("--probe-through", action="store_true", help="P-KPG-DEMOTES-PROBE-ROUTE (4.24): gen env OT_PROBE_THROUGH=1 (estimate mode past "
                                                                    "triage stops, never a sign-off); the known-problem gate keeps a route goal.  "
                                                                    "On by default with --probe-only")
