@@ -1747,3 +1747,47 @@ def test_driver_stops_with_not_run_memory_and_keeps_the_kit(tmp_path, monkeypatc
     done = (out / "S2CLOSE.json").is_file()                        # the scan's own test of "done" (stage2_scan.py line 158)
     assert SCAN.decide("/x/kitA", True, done, None, False) == (True, "routed, not signed off")
     assert odb.read_bytes() == b"original filled database"
+
+
+# ---- --slot-radius-um (S81-COL-STAGE2 12-24): pv0a45e191 / pvd9381c1d were refused 'no_site ... within 20 um' ----
+
+def test_main_sets_slot_radius_default_20_and_honours_the_flag(monkeypatch):
+    def setting(*flags):
+        monkeypatch.setattr(S2, "SLOT_RADIUS_UM", None)
+        monkeypatch.setattr(S2, "run", lambda a: 0)
+        assert S2.main(["run", "--kit", "/k/u", "--base", "/k/b", "--name", "dp_u", "--steps", "pads", *flags]) == 0
+        return S2.SLOT_RADIUS_UM
+    assert setting() == 20.0                                   # unchanged default: every earlier run and pin
+    assert setting("--slot-radius-um", "60") == 60.0
+
+
+def test_eco_command_carries_the_slot_radius(monkeypatch, tmp_path):
+    seen = []
+    monkeypatch.setattr(S2, "sh", lambda cmd, log, **kw: seen.append(list(map(str, cmd))) or 0)
+    monkeypatch.setattr(S2, "read_step_result", lambda out, rc: (rc, {}))
+    for r in (20.0, 60.0):
+        monkeypatch.setattr(S2, "SLOT_RADIUS_UM", r)
+        S2.eco_once(tmp_path / "kit", tmp_path / "b", "dp_u", tmp_path / "so", tmp_path / "o", 8, tmp_path / "p.tsv")
+    assert [c[c.index("--slot-radius-um") + 1] for c in seen] == ["20.0", "60.0"]
+
+
+def test_record_states_the_slot_radius_used(tmp_path, monkeypatch):
+    kit = tmp_path
+    base, so, out = kit / "base", kit / "so0", kit / "s2close"
+    base.mkdir()
+    odb = base / "6_final.odb"
+    odb.write_bytes(b"db")
+    (kit / "constraint.sdc").touch()
+    for corner in ("tt", "ff"):
+        d = so / corner
+        d.mkdir(parents=True)
+        (d / "session.tcl").touch()
+        (d / "sta.log").write_text(f"SO EP_DUMP {corner} 1\n")
+    (so / "signoff.json").write_text(json.dumps({"inputs": {"odb_sha256": S2.odb_sha256(odb)}}))
+    (so / "tt/libraries.json").write_text(json.dumps({"libraries": [{"path": "/nomcap/tt.lib"}]}))
+    (so / "tt/ep_tt.tsv").write_text("endpoint\ttt_setup_slack_ps\nu1/D\t-47.74\n")
+    (so / "ff/ep_ff.tsv").write_text("endpoint\tstartpoint\tstart_kind\tend_kind\tff_hold_slack_ps\n")
+    monkeypatch.setattr(S2, "eco", lambda *a, **k: (S2.NOT_RUN_MEMORY_RC, {"why": "NOT-RUN MEMORY: t", "not_run_memory": True}))
+    S2.main(["run", "--kit", str(kit), "--base", str(base), "--name", "dp_u", "--out", str(out), "--steps", "setup", "--max-iter", "1",
+             "--no-docker-check", "--first-signoff", str(so), "--slot-radius-um", "60"])
+    assert json.loads((out / "S2CLOSE.notrun.json").read_text())["slot_radius_um"] == 60.0

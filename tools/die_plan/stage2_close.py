@@ -71,6 +71,7 @@ def drt_end_iter_default(name, n=None):
 
 
 HEI_DRT_END_ITER = 0
+SLOT_RADIUS_UM = 20.0           # free-site search radius around a padded capture pin (--slot-radius-um; 20 = the value every earlier run used; S81-COL-STAGE2 12-24: pv0a45e191 / pvd9381c1d were refused 'no_site ... within 20 um')
 HEI_RELEASE_PASS = False       # S81-COL-STAGE2 12-22: a frozen ECO route that ends with DRC markers gets the released-net second pass (--hei-no-release-pass = off)
 HEI_FREEZE_UNRELATED = False   # --hei-freeze-unrelated (STAGE2-FREEZE 12-17): the ECO routes hold every unrelated net FIXED (off = today's route)
 HEI_ALLOW_CONGESTION = 0        # --hei-allow-congestion N (AUTO-CLOSE2 12-11): tolerate up to N global-route overflows in the ECO route (0 = off)
@@ -810,7 +811,7 @@ def die_spots_file(name):
 def eco_once(kit, base, name, so, out, threads, plan_file, insert_tcl=None, resume_from=None, corner="ff", sign_image=None):
     cmd = [sys.executable, "-I", HERE / "hold_eco_internal_run.py", "--base", base, "--kit", kit, "--name", name, "--out", out,
            "--first-signoff", so, "--threads", threads, "--plan-file", plan_file, "--max-ends", 10 ** 7, "--max-worst-ps", 10 ** 7,
-           "--min-setup-room-ps", GS, "--slot-radius-um", 20,
+           "--min-setup-room-ps", GS, "--slot-radius-um", SLOT_RADIUS_UM,
            "--skip-setup-room"]             # pad_plan() judged the room (an end with no TT path, e.g. a macro data pin, pays any count); the sign-off after decides
     ds = die_spots_file(name)
     if ds is not None:
@@ -1585,7 +1586,7 @@ def run(a):
             if kitless else why), flush=True)
     rec = {"schema": "opentallas.stage2_close.v1", "name": a.name, "kit": str(kit), "out": str(out), "out_under_kit": not why,
            "gates": {"tt_setup_ps": GS, "internal_ff_hold_ps": GH},
-           "equivalence": "PENDING", "steps": [], "sign_image": a.sign_image}
+           "equivalence": "PENDING", "steps": [], "sign_image": a.sign_image, "slot_radius_um": SLOT_RADIUS_UM}
 
     def finish(code, verdict):
         if (kit / "RECORD_NOTE.txt").is_file():
@@ -1848,6 +1849,7 @@ def main(argv=None):
     r.add_argument("--export-root", action="append", default=[]); r.add_argument("--donor", action="append", default=[]); r.add_argument("--macro-root", action="append", default=[])
     r.add_argument("--out"); r.add_argument("--first-signoff"); r.add_argument("--max-iter", type=int, default=6)
     r.add_argument("--threads", type=int, default=16); r.add_argument("--amax", type=float, default=300.0)
+    r.add_argument("--slot-radius-um", type=float, default=20.0, help="free-site search radius (um) around a padded capture pin for the hold insert (default 20, the value of every earlier run; 60 for units refused with 'no_site ... within 20 um')")
     r.add_argument("--accept-sum-better", action="store_true", help="accept a pad round that improves the worst internal hold slack and lowers the total hold violation even if more ends fail (keep it as the next round's base)")
     r.add_argument("--setup-target-ps", type=float, default=None, help="sign-off slack the setup repair aims at (default -37: the session is optimistic after the route, aim lower, e.g. -7)")
     r.add_argument("--hold-guard-ps", type=float, default=0.0, help="pad every internal end whose FF hold slack is below this (a pad route moves neighbours by 1-2 ps); default 0 = failing ends only")
@@ -1871,7 +1873,8 @@ def main(argv=None):
     p.add_argument("--target", type=float, default=8.0)
     a = ap.parse_args(argv)
     if a.cmd == "run":
-        global HEI_ALLOW_CONGESTION, HEI_FREEZE_UNRELATED, HEI_AVOID_FROZEN_M2, HEI_DRT_END_ITER, HEI_RELEASE_PASS
+        global HEI_ALLOW_CONGESTION, HEI_FREEZE_UNRELATED, HEI_AVOID_FROZEN_M2, HEI_DRT_END_ITER, HEI_RELEASE_PASS, SLOT_RADIUS_UM
+        SLOT_RADIUS_UM = a.slot_radius_um
         HEI_AVOID_FROZEN_M2 = a.hei_avoid_frozen_m2
         HEI_ALLOW_CONGESTION = max(0, a.hei_allow_congestion)
         HEI_RELEASE_PASS = release_pass_default(a.name or a.kit or a.kitless, a.hei_release_pass, a.hei_no_release_pass or a.hei_no_freeze_unrelated)
