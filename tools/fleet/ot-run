@@ -2514,29 +2514,85 @@ def stop_targets(hit, sub, hosts_all, node=None):
 
 
 JOB_FILE = "ot-run.job.json"
+_SECRET_FLAG = re.compile(r"token|secret|key|passw", re.I)
+_ENV_ASSIGN = re.compile(r"^([A-Za-z_][A-Za-z0-9_]*)=")
+
+
+def redact_argv(cmd):
+    """TOOLFIX 12-24 (COORD review): the job file is world-readable, so the command line goes in redacted: NAME=value -> NAME=*** (also after an `env`), the basename of the command word, the path
+    arguments that are directories (the kit), and flags; the argument after a flag whose name has token/secret/key/passw in it, or its =value, becomes ***; every other argument is dropped"""
+    out, hide, first = [], False, True
+    for a in (str(x) for x in cmd):
+        m = _ENV_ASSIGN.match(a)
+        if hide:
+            hide = False
+            out.append("***")
+        elif m:
+            out.append(m.group(1) + "=***")
+        elif a.startswith("-") and len(a) > 1:
+            name, eq, _v = a.partition("=")
+            if _SECRET_FLAG.search(name):
+                out.append(name + "=***" if eq else name)
+                hide = not eq
+            else:
+                out.append(name)
+        elif first:
+            out.append(os.path.basename(a.rstrip("/")) or a[:40])
+            first = out[-1] in ("env", "nohup", "time")       # `env A=b make ...`: the program after the wrapper is the one to keep
+        elif os.path.isdir(a):
+            out.append(a)
+    return " ".join(out)[:300]
+
+
+def write_private(path, text):
+    """atomic replace, the temp file and the target are created 0600 (not the umask default)"""
+    tmp = os.path.join(os.path.dirname(path), "." + os.path.basename(path) + ".%d.tmp" % os.getpid())
+    fd = os.open(tmp, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
+    try:
+        os.fchmod(fd, 0o600)
+        with os.fdopen(fd, "w") as f:
+            fd = -1
+            f.write(text)
+    finally:
+        if fd >= 0:
+            os.close(fd)
+    os.replace(tmp, path)
 
 
 def job_record(d, host, unit, tag, cmd, containers=None):
-    """TOOLFIX 12-24 (COORD): the admitted job's unit, tag and (once found) container name(s) are written into --dir (<dir>/ot-run.job.json, best effort, atomic replace), so a later
-    stop of the unit or the container can be matched to the job.  The containers are the `docker ps` names whose label ot.tag starts with the client's tag, or whose docker-run line carries it"""
+    """TOOLFIX 12-24 (COORD): the admitted job's unit, tag and (once found) container name(s) are written into --dir (<dir>/ot-run.job.json, best effort, atomic replace, mode 0600), so a later
+    stop of the unit or the container can be matched to the job.  The containers are the `docker ps` names whose label ot.tag starts with the client's tag, or whose docker-run line carries it.
+    containers=None keeps the ones already recorded for this tag (the stop handler must not erase them)"""
     try:
         if not d or not os.path.isdir(d):
             return None
         rec = {"host": host, "unit": unit, "tag": tag, "client_pid": os.getpid(), "started": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
-               "argv": " ".join(cmd)[:300], "containers": sorted(set(containers or []))}
+               "argv": redact_argv(cmd), "containers": sorted(set(containers or []))}
         try:
             old = json.load(open(os.path.join(d, JOB_FILE)))
             if old.get("tag") == tag and old.get("started"):
                 rec["started"] = old["started"]
+            if containers is None and old.get("tag") == tag and isinstance(old.get("containers"), list):
+                rec["containers"] = sorted(set(str(x) for x in old["containers"]))
         except (OSError, ValueError):
             pass
-        tmp = os.path.join(d, "." + JOB_FILE + ".%d.tmp" % os.getpid())
-        with open(tmp, "w") as f:
-            f.write(json.dumps(rec, indent=1) + "\n")
-        os.replace(tmp, os.path.join(d, JOB_FILE))
+        write_private(os.path.join(d, JOB_FILE), json.dumps(rec, indent=1) + "\n")
         return rec
     except OSError:
         return None
+
+
+def job_stop_record(d, host, unit, tag, cmd, started, sig, who):
+    """the stop handler's part: rewrite the job file (containers kept) and write who asked for the stop into <dir>/ot-run.job.json.stop (0600)"""
+    if started:
+        job_record(d, host, unit, tag, cmd)
+    try:      # who asked for the stop goes into the job file too (the unit and its containers are about to go)
+        if d and os.path.isfile(os.path.join(d, JOB_FILE)):
+            _jr = json.load(open(os.path.join(d, JOB_FILE)))
+            _jr["stop_requested"] = {"sig": int(sig), "from": str(who)[:200], "utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), "client_pid": os.getpid()}
+            write_private(os.path.join(d, JOB_FILE + ".stop"), json.dumps(_jr, indent=1) + "\n")
+    except (OSError, ValueError):
+        pass
 
 
 def container_names_cmd(tag):
@@ -3697,14 +3753,7 @@ def run(host, mem, cmd, d=None, max_wait=None, env="", quiet=False, quiet_notrun
         if _why:
             who = f"{who}; OT-RUN-CANCEL reason={_why}"
             say(f"ot-run: OT-RUN-CANCEL reason={_why} (ot-run --cancel{'' if _why == 'infra' else ': a manual stop, no free INFRA retry'})")
-        job_record(d, host, state["unit"], tag, cmd) if state["started"] else None
-        try:      # who asked for the stop goes into the job file too (the unit and its containers are about to go)
-            if d and os.path.isfile(os.path.join(d, JOB_FILE)):
-                _jr = json.load(open(os.path.join(d, JOB_FILE)))
-                _jr["stop_requested"] = {"sig": int(sig), "from": str(who)[:200], "utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), "client_pid": os.getpid()}
-                open(os.path.join(d, JOB_FILE + ".stop"), "w").write(json.dumps(_jr, indent=1) + "\n")
-        except (OSError, ValueError):
-            pass
+        job_stop_record(d, host, state["unit"], tag, cmd, state["started"], sig, who)
         log_signal(f"signal {sig} from {who} -> ot-run pid {os.getpid()} host {host} tag {tag} "
                    f"{'STARTED unit ' + state['unit'] if state['started'] else 'WAITING'} dir {d}: {' '.join(cmd)[:200]}")
         if state["started"]:
