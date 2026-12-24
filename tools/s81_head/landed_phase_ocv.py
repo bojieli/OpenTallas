@@ -33,6 +33,42 @@ def arrivals(f):
     return T, N
 
 
+CORNERS = ("TT", "FF")
+
+
+class InputError(SystemExit):
+    pass
+
+
+def require_inputs(run, gate_proof=None, source_check="fail", corners=CORNERS, _skip_missing_corner=False):
+    """W5SIDE 12-24: ONE accepted layout, every corner required (no silent skip).
+        RUN/clk/tree.json
+        RUN/out_<C>/arr_<C>.txt            for every C in TT, FF
+        RUN/tap_arrivals_<C>.json (or GATE_PROOF/tap_arrivals_<C>.json) non-empty, when --arrival-source-check fail
+    = what DIE-HEAD-PIPE start.sh writes under $S/proof (proof/clk/{tree.json,ctree.v}, proof/out_<C>/arr_<C>.txt,
+    proof/tap_arrivals_<C>.json); RUN is that proof dir.  The old a5e_proof3 layout (RUN/clock/) is refused.
+    Raises InputError (exit 2) naming the corner and file."""
+    run = Path(run)
+    errs = []
+    if (run / "clock").is_dir() and not (run / "clk").is_dir():
+        errs.append(f"{run}/clock/ is the old layout; the only accepted layout has {run}/clk/tree.json")
+    if not (run / "clk" / "tree.json").is_file():
+        errs.append(f"missing {run}/clk/tree.json")
+    for c in corners:
+        f = run / f"out_{c}" / f"arr_{c}.txt"
+        if not f.is_file() or f.stat().st_size == 0:
+            if not _skip_missing_corner:
+                errs.append(f"corner {c}: missing or empty planner arrival file {f}")
+        if source_check == "fail":
+            g = Path(gate_proof) / f"tap_arrivals_{c}.json" if gate_proof else run / f"tap_arrivals_{c}.json"
+            if not g.is_file() or g.stat().st_size == 0:
+                errs.append(f"corner {c}: missing or empty gate arrival file {g}")
+    if errs:
+        print("INPUT ERROR: " + "; ".join(errs), file=sys.stderr)
+        raise InputError(2)
+
+
+
 def arrival_source_check(run, corner, arr, tol_ps=0.5, max_report=12):
     """CA-ONESOURCE-1 (P-FALSE-GREEN): the planner (RUN/out_<C>/arr_<C>.txt) and the CA gate (die_sta_related reads
     RUN/tap_arrivals_<C>.json late_ps) must read ONE arrival source.  Returns (n_taps, bad) where bad lists every tap
@@ -238,6 +274,7 @@ def main(argv=None):
     ap.add_argument("--physical-landings", action="store_true",
                     help="analyse only ports with a declared forwarded clock in the plan")
     a = ap.parse_args(argv)
+    require_inputs(a.run, a.gate_proof, a.arrival_source_check)
     sys.path.insert(0, a.tools)
     import clk_aocv as CA
     T = CA.load(Path(a.tools) / "clk_aocv_table_g021.json")
@@ -269,8 +306,6 @@ def main(argv=None):
         out["clock_cell"] = dict(cell=cc, basis=cbasis, aocv_class=cls)
     for c in ("TT", "FF"):
         f = run / f"out_{c}" / f"arr_{c}.txt"
-        if not f.is_file():
-            continue
         arr = arrivals(f)
         if a.arrival_source_check == "fail":
             gate_dir = Path(a.gate_proof) if a.gate_proof else run

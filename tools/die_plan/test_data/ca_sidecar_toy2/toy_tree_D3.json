@@ -1,0 +1,66 @@
+{
+ "meta": {},
+ "nodes": {},
+ "taps": [
+  {
+   "port": "t_a1__clk",
+   "part": "a1",
+   "tap": "clk",
+   "xy": [
+    0,
+    0
+   ],
+   "node": 0
+  },
+  {
+   "port": "t_a2__clk",
+   "part": "a2",
+   "tap": "clk",
+   "xy": [
+    0,
+    0
+   ],
+   "node": 0
+  },
+  {
+   "port": "t_a3__clk",
+   "part": "a3",
+   "tap": "clk",
+   "xy": [
+    0,
+    0
+   ],
+   "node": 0
+  },
+  {
+   "port": "t_b1__clk",
+   "part": "b1",
+   "tap": "clk",
+   "xy": [
+    0,
+    0
+   ],
+   "node": 0
+  },
+  {
+   "port": "t_b2__clk",
+   "part": "b2",
+   "tap": "clk",
+   "xy": [
+    0,
+    0
+   ],
+   "node": 0
+  },
+  {
+   "port": "t_x9__clk",
+   "part": "x9",
+   "tap": "clk",
+   "xy": [
+    0,
+    0
+   ],
+   "node": 0
+  }
+ ]
+}

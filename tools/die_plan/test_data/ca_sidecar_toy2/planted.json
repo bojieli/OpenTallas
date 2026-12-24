@@ -1,0 +1,18 @@
+{
+ "planted": [
+  "D1_lane_row_missing",
+  "D2_wrong_region",
+  "D3_part_absent_from_tree",
+  "D4_crossing_no_row",
+  "D5_row_without_plan_port",
+  "D6_same_region_row"
+ ],
+ "expect_good": 0,
+ "rows_expected": [
+  "L1__0",
+  "L1__1",
+  "L1__2",
+  "L3__0",
+  "L3__1"
+ ]
+}
