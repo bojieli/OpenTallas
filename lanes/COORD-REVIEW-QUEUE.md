@@ -103129,3 +103129,4 @@ intel3: ok
   - 19:27Z epyc14 marker FAIL_route S81-DSDV-DEAD/b5/armb_trial_t5Y/gen/dsdv_slice_c1x_C__t5 lane=S81-DSDV-DEAD | FAIL_route make exit 2: 3_5_place_dp.log: [ERROR DPL-0033] detailed placement checks failed during check place
   - 19:23Z epyc14 containers 1 containers exit=137 (names in ot-deaths.log) lane=? | last: dpkit-dsdv_slice_c1x_C__t8-4134793 exit=137 oth-ubuntu-4134408-1798118618
   - 19:19Z intel3 marker FAIL_route S81-WIDE-A4/arm_leperfs/gen/dsdv_slice_lepe_mu_C__t1 lane=S81-* | FAIL_route make exit 137: no make error line: tail PARTITION_IR_PATCH installed|SDC_LINT PASS /work errors 0 l
+- OPS-LANE 11:32 PST trend: epyc10 scratch2 652182 MB (floor 50 GB), epyc14 scratch2 413162 MB (floor 150 GB).
