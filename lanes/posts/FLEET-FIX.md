@@ -4364,3 +4364,4 @@
   intel2 ? GB free, change n/a GB, top writer: no process >1 MB/min (container/overlay writes not per pid)
   intel3 ? GB free, change n/a GB, top writer: no process >1 MB/min (container/overlay writes not per pid)
 - 2026-12-24 10:37 PST FLEET-FIX [FLEET-FIX -> COORD] WAITER TABLE 18:37Z: nobody waits more than 15 min.
+- 2026-12-24 10:40 PST FLEET-FIX [FLEET-FIX -> COORD] epyc10 watch 18:40Z: MemAvailable 330 GB; containers HEAD merged DRC 0.0 GB (declared 120), pvec137455 0.0 GB (declared 64, class peak 195). No new job over 32 GB on epyc10 (COORD).
