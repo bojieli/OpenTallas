@@ -2107,23 +2107,32 @@ def kit_guard_rm_cmd(W, spec_dir, rm):
 
 
 COPYBACK_ODB_RE = re.compile(r"(?m)^([0-9a-f]{64})  (/\S*3_place\.odb)$")
+COPYBACK_SIZE_RE = re.compile(r"(?m)^SIZE (\d+) (/\S*3_place\.odb)$")
+COPYBACK_MIN_ODB_BYTES = 65536     # a placed kit's odb is megabytes; an empty / header-only file never proves a copy
 
 
 def odb_sha_cmd(K):
     """COORD 12-24 (KV-PV-REBUILD kv3_pv_v3 R2e_v8: place rc 0 on epyc8, pull / push_gen rc 0, nothing arrived, clean_* removed the only copy):
-    the shell that prints '<sha256>  <path>' of every 3_place.odb of the kit on one host (nothing when there is none)."""
+    the shell that prints '<sha256>  <path>' and 'SIZE <bytes> <path>' of every 3_place.odb of the kit on one host (nothing when there is none)."""
     k = shlex.quote(str(K))
-    return f'for f in {k}/run/results/asap7/*/base/3_place.odb; do [ -f "$f" ] && sha256sum "$f"; done; true'
+    return f'for f in {k}/run/results/asap7/*/base/3_place.odb; do [ -f "$f" ] && sha256sum "$f" && echo "SIZE $(stat -c %s "$f") $f"; done; true'
 
 
 def copyback_verdict(src_txt, dst_txt):
-    """'' when every 3_place.odb of the source host is on the destination with the same sha256 (and there is one); else the reason a clean stage must NOT run"""
+    """'' when every 3_place.odb of the source host is on the destination with the same size (> COPYBACK_MIN_ODB_BYTES) and sha256 (and there is one);
+    else the reason a clean stage must NOT run"""
     src, dst = dict((p, h) for h, p in COPYBACK_ODB_RE.findall(src_txt or "")), dict((p, h) for h, p in COPYBACK_ODB_RE.findall(dst_txt or ""))
+    ssz, dsz = dict((p, int(n)) for n, p in COPYBACK_SIZE_RE.findall(src_txt or "")), dict((p, int(n)) for n, p in COPYBACK_SIZE_RE.findall(dst_txt or ""))
     if not src:
         return "the PLACE host has no 3_place.odb"
     bad = sorted(p for p in src if dst.get(p) != src[p])
     if bad:
         return "3_place.odb of the gen host is " + ("missing" if not dst else "different") + f" ({bad[0]}: source {src[bad[0]][:12]}, destination {(dst.get(bad[0]) or 'none')[:12]})"
+    for p in sorted(src):
+        if ssz.get(p, 0) < COPYBACK_MIN_ODB_BYTES or dsz.get(p, 0) < COPYBACK_MIN_ODB_BYTES:
+            return f"3_place.odb size unproven or too small ({p}: source {ssz.get(p)}, destination {dsz.get(p)} bytes)"
+        if ssz[p] != dsz[p]:
+            return f"3_place.odb sizes differ ({p}: source {ssz[p]}, destination {dsz[p]} bytes)"
     return ""
 
 
@@ -15043,9 +15052,9 @@ def _run_item(spec_path, resume_reviewed=False, prepared=None, *, active_work):
                 cb_bad = "pull or push_gen failed" if (rp or rq) else ""
                 if not cb_bad:
                     # COORD 12-24: a clean stage runs only when the copy on the gen host is proven: every 3_place.odb of the PLACE host is there with the same sha256
-                    _, cb_src = run("copyback_src", remote_argv(h, hub, odb_sha_cmd(K)), idempotent=True)
-                    _, cb_dst = run("copyback_dst", remote_argv(G, hub, odb_sha_cmd(K)), idempotent=True)
-                    cb_bad = copyback_verdict(cb_src, cb_dst)
+                    rs_, cb_src = run("copyback_src", remote_argv(h, hub, odb_sha_cmd(K)), idempotent=True)
+                    rd_, cb_dst = run("copyback_dst", remote_argv(G, hub, odb_sha_cmd(K)), idempotent=True)
+                    cb_bad = ("the sha / size proof could not be read (ssh error or timeout)" if (rs_ or rd_) else copyback_verdict(cb_src, cb_dst))
                 if cb_bad and not (rp or rq):
                     res["copyback_missing"] = cb_bad
                     print(f"KW_COPYBACK_MISSING {T}: {cb_bad}; nothing removed, the PLACE host {h} (and the hub relay copy) keep {W}/gen", flush=True)

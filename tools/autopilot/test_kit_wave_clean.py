@@ -13,7 +13,8 @@ import kit_wave as KW
 REAL_HOLDER = KW.hold_generation_directory
 
 
-def fake_run_factory(calls, fail_stage=None, sha_missing=False):
+def fake_run_factory(calls, fail_stage=None, sha_missing=False, odb=None, odb_rc=()):
+    odb = odb or {}
     def fake(argv, capture_output=True, text=True, timeout=None, **_kw):
         s = " ".join(argv)
         calls.append(s)
@@ -27,8 +28,13 @@ def fake_run_factory(calls, fail_stage=None, sha_missing=False):
         elif "run_kit.sh" in s:
             out = "ot-run: RAN on epyc2 (unit oth-1): exit 0\n"
         elif "sha256sum" in s and "3_place.odb" in s:
-            if not (sha_missing and " intel1 " in f" {s} " and "ssh" in s.split()[0]):          # the copy on the gen host is missing when asked to
-                out = ("b" * 64) + "  /w/gen/T/run/results/asap7/x/base/3_place.odb\n"
+            host = next((x for x in ("epyc2", "intel1") if f" {x} " in f" {s} " and s.split()[0] == "ssh"), "hub")
+            if host in odb_rc:
+                rc = 255                                   # ssh error / timeout on this host
+            elif not (sha_missing and host == "intel1"):          # the copy on the gen host is missing when asked to
+                sha, size = odb.get(host, ("b" * 64, 1 << 20))
+                if sha:
+                    out = f"{sha}  /w/gen/T/run/results/asap7/x/base/3_place.odb\nSIZE {size} /w/gen/T/run/results/asap7/x/base/3_place.odb\n"
         elif "3_place.odb" in s:
             out = "/w/gen/T/run/results/asap7/x/base/3_place.odb\nNumber of cells: 1000\n"
         elif "geom_check.sh" in s:
@@ -50,15 +56,17 @@ def spec(d, gen_host="intel1"):
 
 
 class Clean(unittest.TestCase):
-    def go(self, fail_stage=None, gen_host="intel1", sha_missing=False):
+    def go(self, fail_stage=None, gen_host="intel1", sha_missing=False, odb=None, odb_rc=()):
         calls = []
         real = KW.subprocess.run
-        KW.subprocess.run = fake_run_factory(calls, fail_stage, sha_missing)
+        KW.subprocess.run = fake_run_factory(calls, fail_stage, sha_missing, odb, odb_rc)
         holder, KW.hold_generation_directory = KW.hold_generation_directory, lambda *_: contextlib.nullcontext(SimpleNamespace(poll=lambda: None))
         sleep, KW.time.sleep = KW.time.sleep, lambda _s: None      # the fake kit has no render: after_place would wait 2 x 60 s for it
         try:
             with tempfile.TemporaryDirectory() as d:
                 KW.run_item(spec(d, gen_host))
+                rj = Path(d) / "result.json"
+                self.result = json.loads(rj.read_text()) if rj.exists() else {}
         finally:
             KW.subprocess.run = real
             KW.hold_generation_directory = holder
@@ -80,14 +88,50 @@ class Clean(unittest.TestCase):
         self.assertTrue([c for c in calls if "sha256sum" in c and "3_place.odb" in c])                  # the proof ran ...
         self.assertFalse([c for c in calls if "rm -rf /w/gen" in c and "mkdir" not in c])                   # ... and nothing was removed
 
+    def cleaned(self, calls):
+        return [c for c in calls if "rm -rf /w/gen" in c and "mkdir" not in c]
+
+    def test_no_clean_when_the_two_hosts_answer_differently(self):
+        """a verdict that compared the gen host with itself would pass: the hosts answer different sha / size, so it goes red"""
+        good = ("b" * 64, 1 << 20)
+        for odb in ({"intel1": ("c" * 64, 1 << 20)}, {"intel1": (good[0], (1 << 20) + 1)}, {"epyc2": ("c" * 64, 1 << 20)}):
+            calls = self.go(odb=odb)
+            self.assertFalse(self.cleaned(calls), odb)
+            self.assertTrue(self.result.get("copyback_missing"), (odb, self.result))
+
+    def test_no_clean_for_an_empty_or_tiny_odb_on_both_hosts(self):
+        for size in (0, 100):
+            calls = self.go(odb={"epyc2": ("e" * 64, size), "intel1": ("e" * 64, size)})
+            self.assertFalse(self.cleaned(calls), size)
+            self.assertIn("size", self.result.get("copyback_missing", ""))
+
+    def test_no_clean_when_the_proof_ssh_fails(self):
+        for host in ("epyc2", "intel1"):
+            calls = self.go(odb_rc=(host,))
+            self.assertFalse(self.cleaned(calls), host)
+            self.assertIn("ssh error", self.result.get("copyback_missing", ""))
+
+    def test_clean_records_no_copyback_missing(self):
+        self.go()
+        self.assertFalse(self.result.get("copyback_missing"))
+
+    def test_missing_gen_copy_records_copyback_missing(self):
+        self.go(sha_missing=True)
+        self.assertIn("missing", self.result.get("copyback_missing", ""))
+
     def test_copyback_verdict_needs_the_same_sha_for_every_odb(self):
         a, b = "a" * 64, "b" * 64
         p = "/w/gen/T/run/results/asap7/x/base/3_place.odb"
-        self.assertEqual(KW.copyback_verdict(f"{a}  {p}\n", f"{a}  {p}\n"), "")
-        self.assertIn("missing", KW.copyback_verdict(f"{a}  {p}\n", ""))
-        self.assertIn("different", KW.copyback_verdict(f"{a}  {p}\n", f"{b}  {p}\n"))
-        self.assertIn("no 3_place.odb", KW.copyback_verdict("", f"{a}  {p}\n"))
-        self.assertIn("different", KW.copyback_verdict(f"{a}  {p}\n{b}  {p}2/3_place.odb\n", f"{a}  {p}\n"))
+        m = 1 << 20
+        j = lambda h, n, q=p: f"{h}  {q}\nSIZE {n} {q}\n"
+        self.assertEqual(KW.copyback_verdict(j(a, m), j(a, m)), "")
+        self.assertIn("missing", KW.copyback_verdict(j(a, m), ""))
+        self.assertIn("different", KW.copyback_verdict(j(a, m), j(b, m)))
+        self.assertIn("no 3_place.odb", KW.copyback_verdict("", j(a, m)))
+        self.assertIn("different", KW.copyback_verdict(j(a, m) + j(b, m, p + "2/3_place.odb"), j(a, m)))
+        self.assertIn("sizes differ", KW.copyback_verdict(j(a, m), j(a, m + 1)))
+        self.assertIn("too small", KW.copyback_verdict(j(a, 0), j(a, 0)))
+        self.assertIn("too small", KW.copyback_verdict(f"{a}  {p}\n", f"{a}  {p}\n"))     # no size line = unproven
 
     def test_no_clean_when_push_fails(self):
         calls = self.go(fail_stage="/w/gen/ intel1:")
