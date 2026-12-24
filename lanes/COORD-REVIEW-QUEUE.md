@@ -117565,3 +117565,4 @@ intel3: ok
   23 min | TRUTH-RECHECK | ..ECHECK/dt1224/slw_su_l1__clcc9d0155-9c531766129a | asked epyc9 | declared 48 -> keep (?) | client-blocked  | admits now: epyc14,epyc10,intel3,epyc7
   23 min | S81-OUTLINE-FIT | ..UTLINE-FIT/kit/kvt2m14g/gen/ot_s81sl_kv_leaf__t2 | asked epyc14 | declared 128 -> keep (?) | gate@epyc14 ot-heavy: waiting for memory on exact-sole: SIMPLE_PEAK: MemAvailable 167 - 48 headroom -  | admits now: intel3
   22 min | SIGN-QC-SLE | ..allas-scratch2/claude/SIGN-QC-SLE/pvt_pvffd43fdc | asked epyc9 | declared 80 -> keep (?) | gate@epyc9 ot-heavy: waiting for memory on renewed-glider: SIMPLE_PEAK: MemAvailable 156 - 48 headroo | admits now: intel3
+- 2026-12-23 23:07 PST FLEET hourly host table (threads running/cap, free threads, load, avail mem):  Launch unpinned or on the hosts with free threads (epyc13, epyc8, epyc10) first.
