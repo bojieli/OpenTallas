@@ -2060,3 +2060,4 @@ time	die	signed_types	signed_cores
 2026-12-24 12:33 500 s81=71+46t head=5+26t qc=68+103t kv=81+6t hbm=90+4t any=649 defer=kv:3,qc:14,s81:6 retired=head:1,kv:19,qc:75,s81:31 auto
 2026-12-24 13:05 500 s81=71+46t head=5+26t qc=68+103t kv=81+6t hbm=90+4t any=653 defer=kv:3,qc:14,s81:6 retired=head:1,kv:23,qc:75,s81:31 auto
 2026-12-24 14:05 500 s81=71+46t head=5+26t qc=68+103t kv=81+6t hbm=90+4t any=653 defer=kv:3,qc:14,s81:6 retired=head:1,kv:23,qc:75,s81:31 auto
+2026-12-24 14:33 501 s81=71+46t head=5+26t qc=68+104t kv=81+6t hbm=90+4t any=653 defer=kv:3,qc:13,s81:6 retired=head:1,kv:23,qc:75,s81:31 auto
