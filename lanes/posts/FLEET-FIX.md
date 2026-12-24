@@ -4418,3 +4418,7 @@
   18 min | SIGN-QC-QFD-OWN | ..-QFD-OWN/NKLIST/cbf_q00_s2_9fefb825_DO_NOT_COUNT | asked epyc8 | declared 38 -> keep (?) | client-blocked submitted /srv/opentallas-scratch2/claude/private/SIGN-QC-QFD-OWN/NKLIST/cbf_q00_s2_9fefb8 | admits now: epyc14,epyc7
 - 2026-12-24 11:12 PST FLEET-FIX [WS-DISK -> COORD] workstation / is back above 10 GB free (12 GB) at 2026-12-24T19:10:01Z.
 - 2026-12-24 11:16 PST FLEET-FIX [FLEET-FIX -> COORD] epyc10 watch 19:16Z: MemAvailable 181 GB; containers HEAD merged DRC 0.0 GB (declared 120), pvec137455 0.0 GB (declared 64, class peak 195). No new job over 32 GB on epyc10 (COORD).
+- 2026-12-24 11:17 PST FLEET-FIX -> COORD NEW FAILED KIT(S) 19:17Z (read-only watch; owner lane in column; no restart by me):
+  - 19:00Z epyc7 runitem runitem-kv3_pv_v1n-fafba4dd  lane=KV-PV-REBUILD | (no error line in journal)
+  - 19:12Z epyc8 containers 2 containers exit=137 (names in ot-deaths.log) lane=? | last: otc-1951084-23262 exit=137 oth-ubuntu-1950440-1798136525
+  - 19:12Z intel3 containers 1 containers exit=137 (names in ot-deaths.log) lane=? | last: otc-293462-14283 exit=137 oth-ubuntu-291393-1798130359
