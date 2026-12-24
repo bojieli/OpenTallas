@@ -86,6 +86,12 @@ class CtxView:
                 out[ctx.F.cells[hit[0]].path] = int(hp)
         return out
 
+    def bt_lat_st_b(self):
+        """QC-START 12-24 (option Z): BT_LAT the st_b region cores (r4..r7, counted flat units) were BUILT with, from the plan key
+        qc_bt_lat_st_b.  None (key absent) = legacy: one BT_LAT for all eight regions of the slice."""
+        v = (self.ctx.plan or {}).get("qc_bt_lat_st_b")
+        return None if v is None else int(v)
+
     def bt_lat_targets(self):
         """QC-RC97-BT2 11-24: {station leaf path: (BT_LAT, btab define level of its partition type: 0, 1 OT_BTAB_S4R,
         2 OT_BTAB_S4R + OT_BTAB_RQ)} of every
@@ -199,6 +205,7 @@ def derive(view):
     params, slices, flops = {}, {}, dict(head=0, hi=0, rd=0, nb_out=0, nb_in=0)
     targets = view.hi_pad_targets() if hasattr(view, "hi_pad_targets") else {}
     bt_targets = view.bt_lat_targets() if hasattr(view, "bt_lat_targets") else {}
+    bt_b = view.bt_lat_st_b() if hasattr(view, "bt_lat_st_b") else None
     for s in SLICES:
         pads = {side: _column_pads(view, s, side) for side in "SN"}
         hold = None
@@ -290,10 +297,17 @@ def derive(view):
                 row["NB_IN_PAD"] = (row["E"] - rows[0]["E"]) - (view.delta(u, "nb_d_p") - nb0)
                 if row["NB_IN_PAD"] < 0:
                     raise ValueError(f"{u}: neighbour word arrives later than the region shape needs")
-            if view.delta(u, "bt_q_p") - bt0 != row["E"] - rows[0]["E"]:
-                raise ValueError(f"{u}: bt_q return shift differs from the region shift")
+            # round trip: a region is right when the bt return delay from its word to bt_q is BT_LAT + 1; relative to region 0 the
+            # delay moves by (bt_q shift - region shift).  Legacy (bt_b None): one BT_LAT, so the two shifts must be equal.
+            # QC-START 12-24 option Z: st_b regions (4..7) were built with BT_LAT bt_b, so they must differ by bt_b - BT_LAT(r0).
+            want = (bt_b - (bt if bt is not None else 1)) if (bt_b is not None and r >= 4) else 0
+            if (view.delta(u, "bt_q_p") - bt0) - (row["E"] - rows[0]["E"]) != want:
+                raise ValueError(f"{u}: bt_q return shift differs from the region shift by "
+                                 f"{(view.delta(u, 'bt_q_p') - bt0) - (row['E'] - rows[0]['E'])} (st_b BT_LAT {bt_b}, r0 BT_LAT {bt}, needs {want})")
             params[u] = {k: row[k] for k in ("SKEW_S", "SKEW_N", "HI_PAD", "NB_IN_PAD", "RD_PAD", "NB_PAD")}
-            if bt is not None:
+            if bt_b is not None and r >= 4:
+                params[u]["BT_LAT"] = bt_b
+            elif bt is not None:
                 params[u]["BT_LAT"] = bt
             flops["hi"] += row["HI_PAD"] * W_HI
             flops["rd"] += row["RD_PAD"] * W_RD

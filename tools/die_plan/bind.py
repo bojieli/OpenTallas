@@ -3448,6 +3448,53 @@ class Binder:
                                 partitions=len(parts), leaves=n))
         return out, rec
 
+    def _param_hook_down(self):
+        """strict mode (OT_BIND_PARAM_STRICT=1) and a failed param hook: the bind already stops with one PARAM_HOOK_PENDING line;
+        the param_wrap / HARD_CORE_PARAM_ALL checks are skipped (every row would differ only because of the module defaults)"""
+        return os.environ.get("OT_BIND_PARAM_STRICT") == "1" and bool(getattr(self, "param_pending", None))
+
+    def _param_wrap_check(self, tn, f, t):
+        """HARD_CORE_PARAM_WRAP: the plan param_wrap rows vs the instance this bind emitted (skipped when _param_hook_down)"""
+        import hard_core_param
+        if Binder._param_hook_down(self):
+            return
+        for _m in hard_core_param.check_bound_text(tn, Path(f).read_text(), t.get("hard_cores")):
+            self.errors.append(f"HARD_CORE_PARAM_WRAP {_m}")
+
+    def _param_all_check(self, mod, out, fl):
+        """HARD_CORE_PARAM_ALL gate (skipped when _param_hook_down)"""
+        if not Binder._param_hook_down(self):
+            self.errors.extend(mod.gate(self, out, fl))
+
+    HOOK_SIBLINGS = ("coll_regen.py", "qc_fabric_transport.py")
+
+    def _hook_tree_receipt(self, f):
+        """The param hook and the sibling modules it imports come from asbuilt.base, which can be another tree than the bind's
+        (QC-START 12-24: base bind_s5/repo ran the hook without the option-Z code, the plan key never reached it: 115 follow-up errors).
+        Log path + sha of each, and refuse when the bind tree (OT_REPO_ROOT) has the same file with another sha, unless
+        OT_BIND_HOOK_TREE_OK=1 names the override."""
+        import hashlib
+        tree = os.environ.get("OT_REPO_ROOT")
+        rel = Path(*Path(f).parts[-5:]).parent                          # physical/die_plan/qwen_compute/bind
+        rec, bad = {}, []
+        for n in Binder.HOOK_SIBLINGS:
+            hp = Path(f).parent / n
+            if not hp.exists():
+                continue
+            sha = hashlib.sha256(hp.read_bytes()).hexdigest()
+            rec[n] = dict(path=str(hp.resolve()), sha256=sha)
+            tp = Path(tree) / rel / n if tree else None
+            if tp is not None and tp.exists() and tp.resolve() != hp.resolve():
+                tsha = hashlib.sha256(tp.read_bytes()).hexdigest()
+                rec[n]["bind_tree_sha256"] = tsha
+                if tsha != sha:
+                    bad.append(f"{n}: asbuilt.base {sha[:12]} != bind tree {tsha[:12]}")
+            print(f"bind: PARAM-HOOK {n} {hp.resolve()} sha256 {sha[:12]}")
+        if bad and os.environ.get("OT_BIND_HOOK_TREE_OK") != "1":
+            raise BindError("PARAM_HOOK_TREE hook loaded from asbuilt.base " + str(self.base) + " differs from the bind tree "
+                            + str(tree) + " (" + "; ".join(bad) + "); fix asbuilt.base or set OT_BIND_HOOK_TREE_OK=1")
+        return rec
+
     def regen_params(self):
         """asbuilt.param_regen {file, ...}: a die hook `regen(ctx)` that re-derives leaf parameters from the BOUND lane
         latencies (e.g. the collective calendar LS / face PHY / R from the SerDes and core<->face lanes) and returns
@@ -3464,6 +3511,7 @@ class Binder:
             import importlib.util
             f = Path(spec["file"])
             f = f if f.is_absolute() else Path(self.base) / f
+            self.hook_receipt = Binder._hook_tree_receipt(self, f)           # QC-START 12-24: never silent which tree's hook ran
             m = importlib.util.spec_from_file_location("bind_param_regen", f)
             mod = importlib.util.module_from_spec(m)
             # A source-tree hook can prepend its own tools directory. Its imports
@@ -3483,7 +3531,7 @@ class Binder:
                     self.param_pending = dict(hook=f.name, reason=msg[:300], status="PENDING: pair image stale",
                                               plan_leaf_params=sorted({k for ps in plan_params.values() for k in ps}))
                     if os.environ.get("OT_BIND_PARAM_STRICT") == "1":
-                        self.errors.append(f"PARAM_HOOK_PENDING {f.name}: hook parameters left at module defaults (pair image stale)")
+                        self.errors.append(f"PARAM_HOOK_PENDING {f.name}: hook parameters left at module defaults (pair image stale); cause: {msg[:300]}")
                     # KV-HG-V3 12-16 (COORD option 2): the rules whose inputs do not include the failed step (KV ECTL RESPONSE_LAT /
                     # QK_ISSUE_AGE from the landed krq / krs depths) apply on their own; before, every hg bound RTL kept
                     # the as-built 80 / 91 while the lanes land at 26 / 37 and the hardened quarters refuse 80 / 91.
@@ -3561,6 +3609,8 @@ class Binder:
                     changed.append(row)
                 c.params[k] = str(v)
         self.param_regen = dict(file=str(spec.get("file", "")), changed=changed, derived=derived, record=r.get("record", {}))
+        if getattr(self, "hook_receipt", None):
+            self.param_regen["hook_receipt"] = self.hook_receipt         # which tree's hook (and siblings) produced these values
         if plan_params:
             self.param_regen["plan_leaf_params"] = plan_record
         # DIE-HBM-92-LCHK: the hook's declared fixed-latency contracts (latency_consumers.py checks every instance)
@@ -4359,8 +4409,9 @@ class Binder:
         native_istations.materialize(self, tn, f)
         # FABLE-PD-QCC-0740: a plan hard-core param_wrap row must equal the instance this bind just emitted (module + params)
         import hard_core_param
-        for _m in hard_core_param.check_bound_text(tn, f.read_text(), t.get("hard_cores")):
-            self.errors.append(f"HARD_CORE_PARAM_WRAP {_m}")
+        # QC-START 12-24: under OT_BIND_PARAM_STRICT=1 a failed param hook already stopped the bind with one PARAM_HOOK_PENDING line
+        # naming its cause; every param_wrap row would then differ only because the parameters sit at module defaults.
+        Binder._param_wrap_check(self, tn, f, t)
         for _m in hard_core_param.check_names(tn, t.get("hard_cores")):
             self.errors.append(f"HARD_CORE_PARAM_WRAP {_m}")
         # KV-HG-V3 12-16 (issue #129): a bound instance of a module with a g_param_mismatch guard must carry the values its
@@ -7589,7 +7640,7 @@ def cmd_bind(a):
     E.bindf_record(out, B.base, fl)                  # BINDF-PORTABLE-1129: tree root + content hashes of every bind.f source
     # HCPARAM-ALL 11-15: every hard core, built parameters vs the parameters the bound RTL really instantiates (nested + defaults)
     import hard_core_param_all
-    B.errors.extend(hard_core_param_all.gate(B, out, fl))
+    Binder._param_all_check(B, hard_core_param_all, out, fl)
     if getattr(B, "hcparam_stats", None):
         rep["hard_core_param_all"] = B.hcparam_stats
     strict_info = None
