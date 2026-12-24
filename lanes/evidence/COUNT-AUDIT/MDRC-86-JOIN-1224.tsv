@@ -1,0 +1,87 @@
+unit	die	counted_db12	class	in_proven_list	other_sha_pass
+cbf_q01	QC	ba8a826d1a4d	hard cores with an owner waiver (12-22), WAIVED row at counted sha	yes	ec7b6d5a6587:2026-12-05:659813deeb3b;ec7b6d5a6587:2026-12-09:7b7709a45883
+cbf_q11	QC	f7e6717e7a4a	hard cores with an owner waiver (12-22), WAIVED row at counted sha	yes	de788517823e:2026-12-08:21eba91f1782;de788517823e:2026-12-09:7b7709a45883
+cbn_q00__cld7bf7197	QC	a3f3e72c8116	hard cores with an owner waiver (12-22), WAIVED row at counted sha	yes	fba3ac39e115:2026-12-08:21eba91f1782;fba3ac39e115:2026-12-09:7b7709a45883
+cbn_q01__cld9ff4c40	QC	cebe1f666110	hard cores with an owner waiver (12-22), WAIVED row at counted sha	yes	207cb0332d28:2026-12-08:21eba91f1782;207cb0332d28:2026-12-09:7b7709a45883
+cbn_q01__cldd6ea846	QC	666e79b70ea7	hard cores with an owner waiver (12-22), WAIVED row at counted sha	yes	e8692919ed39:2026-12-08:21eba91f1782;e8692919ed39:2026-12-09:7b7709a45883
+cbx_q10__cl89936551_h	QC	e30c31447553	hard cores with an owner waiver (12-22), WAIVED row at counted sha	yes	1dfe22a65614:2026-12-09:994f3d6944f9
+coll_ft__cl78c7b300	QC	31f31d5c3f20	PASS on another sha: dce053d0495d:2026-12-15:none	yes	dce053d0495d:2026-12-15:none
+coll_ft__cla4a25d77	QC	58a9891160cc	PASS on another sha: 1b1cac89c202:2026-12-15:none	yes	1b1cac89c202:2026-12-15:none
+coll_ftm	QC	f7e5e165a742	PASS on another sha: 21c66bd58730:2026-12-15:none	yes	21c66bd58730:2026-12-15:none
+coll_ftn	QC	08d954a4d337	no evidence	yes	-
+coll_n	QC	35798622b3a6	no evidence	yes	-
+coll_s	QC	58d05a2d1e29	PASS on another sha: b9651139e84c:2026-12-15:none	yes	b9651139e84c:2026-12-15:none
+hd_ctl	HEAD	2504eecda99a	hard macros known (HARD-MACRO-PROVEN-1223, internal hold proven); NO merged-DRC row at counted sha	yes	de1da52ae7a4:2026-12-15:none;7d853e937fda:2026-12-15:none
+hd_ctl_e	HEAD	a350408a6122	no evidence	yes	-
+hd_ctl_n	HEAD	00c6f465f52b	no evidence	yes	-
+hd_host_n	HEAD	0bde47c08347	PASS on another sha: b03ef7d83792:2026-12-16:none	yes	b03ef7d83792:2026-12-16:none
+hd_host_w	HEAD	babf48a7ce59	hard macros known (HARD-MACRO-PROVEN-1223, internal hold proven); NO merged-DRC row at counted sha	yes	-
+hd_mesh	HEAD	b995800a32fc	hard macros known (HARD-MACRO-PROVEN-1223, internal hold proven); NO merged-DRC row at counted sha	yes	ada281f28eab:2026-12-15:none
+hd_mesh_e	HEAD	19b42862ae4e	PASS on another sha: c3b3ab0ed531:2026-12-14:none	yes	c3b3ab0ed531:2026-12-14:none
+hd_spn	HEAD	be95616542fa	PASS on another sha: e8ef5854caad:2026-12-14:none	yes	e8ef5854caad:2026-12-14:none
+hd_spn_end	HEAD	566345b0a030	PASS on another sha: 16cc10a1d0a8:2026-12-24:none	yes	16cc10a1d0a8:2026-12-24:none
+hd_spn_eshim_rx	HEAD	cce5171cc52d	PASS on another sha: de6eddeec19e:2026-12-14:none;e1341bd62e25:2026-12-16:none	yes	de6eddeec19e:2026-12-14:none;e1341bd62e25:2026-12-16:none
+hd_spn_eshim_tx	HEAD	e430faed255b	no evidence	yes	-
+hd_spn_wshim_rx	HEAD	2876fb6bb389	PASS on another sha: b2d4f404710d:2026-12-15:none;35ca612ce7f9:2026-12-15:none	yes	b2d4f404710d:2026-12-15:none;35ca612ce7f9:2026-12-15:none
+hd_spn_wshim_tx	HEAD	6123686adf0f	PASS on another sha: 14298ca87242:2026-12-16:none	yes	14298ca87242:2026-12-16:none
+hd_st_k5	HEAD	db22e890b443	PASS on another sha: 6f6eea26e0a5:2026-12-24:none	yes	6f6eea26e0a5:2026-12-24:none
+hd_st_m	HEAD	3a540500bed0	PASS on another sha: 2aa4b7654a1b:2026-12-16:none	yes	2aa4b7654a1b:2026-12-16:none
+hd_st_n3_transit	HEAD	1835e54c14a4	PASS on another sha: 85d9bf98fba2:2026-12-24:none	yes	85d9bf98fba2:2026-12-24:none
+hd_st_n3_turn	HEAD	162aa24a3d18	PASS on another sha: 9d2d889126ae:2026-12-15:none;ffbd77f867aa:2026-12-15:none	yes	9d2d889126ae:2026-12-15:none;ffbd77f867aa:2026-12-15:none
+hd_st_n4	HEAD	112bac378925	no evidence	yes	-
+hd_st_str	HEAD	1ca61e990b40	PASS on another sha: f50bf7a68eb8:2026-12-24:none	yes	f50bf7a68eb8:2026-12-24:none
+hd_st_turn	HEAD	a627f983e54b	PASS on another sha: c8206444ca5f:2026-12-24:none	yes	c8206444ca5f:2026-12-24:none
+hd_turn_a	HEAD	4a981d6631ad	PASS on another sha: 496ae064d687:2026-12-16:none	yes	496ae064d687:2026-12-16:none
+hd_turn_b	HEAD	5aa3c8cabf9c	PASS on another sha: b1df99a15c54:2026-12-16:none	yes	b1df99a15c54:2026-12-16:none
+sle_fe_v3	QC	853f68e26085	no evidence	yes	-
+sle_fw_v1__clf58b4dfb	QC	d4e0e2620c13	no evidence	yes	-
+sle_fw_v2__cl69f5e854	QC	41e7c7c216ae	PASS on another sha: b41b1774cd54:2026-12-15:none	yes	b41b1774cd54:2026-12-15:none
+sle_hc0__cl05696ed1	QC	bfdb27130423	no evidence	yes	-
+sle_hc0__cl929603c0__cl38badc56	QC	68fc332d7b0b	no evidence	yes	-
+sle_hc0__cl929603c0__cl4baa7c9c__pv1c2f9baa__pv48712631	QC	e105111a9e51	PASS on another sha: 485af30f102b:2026-12-23:none	yes	485af30f102b:2026-12-23:none
+sle_hc0__cl929603c0__cl4baa7c9c__pv1c2f9baa__pv6e886d59	QC	1d4990767229	no evidence	yes	-
+sle_hc0__cl929603c0__cl4baa7c9c__pvcaa93304	QC	69ca93e51952	no evidence	yes	-
+sle_hc1__cl22c1ff36__pve230954c	QC	dfee48886383	no evidence	yes	-
+sle_hc1__cl22c1ff36__pve289215f	QC	18a79b2b352d	no evidence	yes	-
+sle_hc1__cl7d360508__pv77c16c8a	QC	bc7e4f157c58	no evidence	yes	-
+sle_hc1__cl7d360508__pv97423966	QC	2452c9fb3e57	no evidence	yes	-
+sle_hc2__cl9c4c4509__cl3edce1b8	QC	d85bd668533b	PASS on another sha: 9db2b7993538:2026-12-15:none	yes	9db2b7993538:2026-12-15:none
+sle_hc2__cl9c4c4509__clf60c5152__pv0d63d22b	QC	d5aa45b2a9c9	no evidence	yes	-
+sle_hc2__cl9c4c4509__clf60c5152__pvcf529cc9	QC	018c9f4950ac	no evidence	yes	-
+sle_hc2__clcc5e3e61	QC	6d612d90ea99	no evidence	yes	-
+sle_st_b_v1__pv0e7b1dcc	QC	341a621d6cba	no evidence	yes	-
+sle_st_b_v1__pvc5a85fd4__pv7b7fafb4	QC	5dea9380ad5f	no evidence	yes	-
+sle_st_b_v2__cl14c98df5__pv41c959f3	QC	e2093c3e6a3e	no evidence	yes	-
+sle_st_b_v2__cl14c98df5__pvcd986c42	QC	5b7479590d7e	no evidence	yes	-
+sle_st_b_v2__clfde1249e	QC	0f32d7f298d5	no evidence	yes	-
+sle_stm_v1__cl27746664	QC	aed3309975c8	no evidence	yes	-
+sle_stm_v1__clbe630b9c	QC	2e8d46819a0a	PASS on another sha: c47ed9723f6d:2026-12-15:none	yes	c47ed9723f6d:2026-12-15:none
+sle_stm_v2__cl55be2264	QC	5b4f03799372	PASS on another sha: 3da739ddf728:2026-12-15:none	yes	3da739ddf728:2026-12-15:none
+sle_stm_v2__cl7b3062fa	QC	bac42d695ed4	PASS on another sha: 9187223c928a:2026-12-15:none	yes	9187223c928a:2026-12-15:none
+sle_stm_v3	QC	ccb3c413a6bd	no evidence	yes	-
+sle_su_l1__clc6d66f5b	QC	290b70f4259f	PASS on another sha: 99885276b813:2026-12-08:7b7709a45883;7e56158b5f54:2026-12-19	yes	99885276b813:2026-12-08:7b7709a45883;7e56158b5f54:2026-12-19:994f3d6944f9
+slw_fe_v2__clf110fab2	QC	17c9dd12fb22	no evidence	yes	-
+slw_fw_v2__cl8537f156	QC	5697ba96490a	no evidence	yes	-
+slw_fw_v2__cl8f84514c	QC	5362f9638f7f	PASS on another sha: 9342cbe37159:2026-12-15:none	yes	9342cbe37159:2026-12-15:none
+slw_fw_v3	QC	fbd13170f11e	no evidence	yes	-
+slw_hc0__cl1bc59e1c	QC	b935e416eb9d	no evidence	yes	-
+slw_hc0__cl4f54b7a3__pvd0aa3ddc	QC	1ca656371151	no evidence	yes	-
+slw_hc0__cl4f54b7a3__pvde134a90	QC	ccb472cfa210	no evidence	yes	-
+slw_hc1__cl3449ea95	QC	6013362ae922	no evidence	yes	-
+slw_hc1__cl68f9248e__cl144ee7b3	QC	68f3eb32920f	no evidence	yes	-
+slw_hc1__cl68f9248e__cle683a076	QC	e845c4d8de76	PASS on another sha: d69d2c9a45ad:2026-12-15:none	yes	d69d2c9a45ad:2026-12-15:none
+slw_hc2__cl6bcaba89	QC	dce8dc151fbf	no evidence	yes	-
+slw_hc3__clccfc3e6b__pvcca9ff41	QC	26c53368f0d1	no evidence	yes	-
+slw_hc3__cld86a7ad4__pv6c2c33ed	QC	a0d3bf3ac79e	no evidence	yes	-
+slw_hc3__cld86a7ad4__pvfd488b8f	QC	d0c405541add	no evidence	yes	-
+slw_sc_v3	QC	f41b0d20bec3	PASS on another sha: bceb4075786b:2026-12-10:994f3d6944f9;b91de604e8f6:2026-12-22	yes	bceb4075786b:2026-12-10:994f3d6944f9;b91de604e8f6:2026-12-22:3113669bcc8d
+slw_st_b_v1__cl6357f1cc__pv6ace3e48	QC	4146607ffa2e	no evidence	yes	-
+slw_st_b_v1__cl6357f1cc__pvffd43fdc	QC	a90cb327634e	no evidence	yes	-
+slw_st_b_v1__cle6023ec2	QC	8da63ccfb6a1	no evidence	yes	-
+slw_st_b_v2__pva66d0f22__pv3d7bec84	QC	59698bb4bb7d	no evidence	yes	-
+slw_st_b_v2__pva66d0f22__pvb80e2003	QC	e31e5a64e992	no evidence	yes	-
+slw_st_b_v2__pvc2ec5bfb	QC	7231ee658391	no evidence	yes	-
+slw_stm_v2__cl1ca9c415	QC	a1a03e06a131	no evidence	yes	-
+slw_stm_v2__cl9beb65e6	QC	61b86d4dadc0	no evidence	yes	-
+slw_stm_v3	QC	e8260dc093de	no evidence	yes	-
+tt_ctlm	QC	5f74eea2716f	PASS on another sha: e3c9a6caafa6:2026-12-15:none;1fda030126bf:2026-12-15:none	yes	e3c9a6caafa6:2026-12-15:none;1fda030126bf:2026-12-15:none
