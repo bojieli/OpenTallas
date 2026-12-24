@@ -923,3 +923,7 @@ HEAD	hd_tile	no	no	f64f1cffa6db	FITS	0	0	0	plan ports vs pin dump (die_fit_row) 
 QC	qfd_tile_nl_a0c	no	no	2fa6fa0a9c21	FITS	0	0	0	plan ports vs pin dump (die_fit_row) plan=71a5454b41d3
 QC	cbx_q10__cl89936551	no	no	8a349096ef9d	FITS	0	0	0	plan ports vs pin dump (die_fit_row)
 QC	slw_su_l0__cl1a1c1f8f	no	no	779aec274dbf	FITS	0	0	0	plan ports vs pin dump (die_fit_row) plan=17ef2dec55f9
+QC	sle_ctl__cla4f6f12f	yes	no	e27a4a4b9636	FITS	0	0	0	plan ports vs pin dump (die_fit_row) plan=d8812b505fd7
+QC	slw_su_c__cl92142dac	yes	no	ab7b162bc753	FITS	0	0	0	plan ports vs pin dump (die_fit_row) plan=a9198017e7cf
+QC	slw_su_c__cl19bb38ef	yes	no	7b39dee8b033	FITS	0	0	0	plan ports vs pin dump (die_fit_row) plan=ac3aaea780d6
+QC	sle_su_c	yes	no	2d3912bedd33	FITS	0	0	0	plan ports vs pin dump (die_fit_row) plan=6513dd8a3f56
