@@ -8178,6 +8178,63 @@ def bay_openings_apply(P, out, smod, raw, block_metal, merge_nm, rec):
                 **({"die_cell_total": rep["die_cell_total"]} if DIE_CELLS else {}))
 
 
+TAP_STUB_CUTS_FILE = os.environ.get("OT_TAP_STUB_CUTS", "")   # v2d: json list of {type, box_nm [x0,y0,x1,y1] nm, type frame} M8 cuts for tap stubs (HEAD-START-SOLVE)
+_TAP_STUB_CUTS_MEM = {}
+TAP_STUB_CUTS_REC = [None]
+
+
+def tap_stub_cut_windows(tn):
+    """[(x0, y0, x1, y1) um, type frame] of the tap-stub M8 cuts of type `tn` (OT_TAP_STUB_CUTS file); [] without the file.
+    v2d: the closed-view abstract's M8 OBS strips come from the VIEW lef, not from the block-metal map, so cutting the map (bm_k5f) changes nothing in the
+    abstract; the cut has to be made on the LEF text (abstract_cutout.cut_lef_text, layer M8) and it goes into the abstract cache key through low_tn."""
+    if not TAP_STUB_CUTS_FILE:
+        return []
+    return list(load_tap_stub_cuts().get(tn, []))
+
+
+def load_tap_stub_cuts():
+    """{type: [(x0, y0, x1, y1) um]} of the --tap-stub-cuts FILE (read once).  v2e: a missing / unreadable / malformed file, a cut without type or
+    with a box that is not 4 finite numbers with x0<x1, y0<y1, or an empty list is a hard stop (SystemExit), never a silent no-op"""
+    if "d" in _TAP_STUB_CUTS_MEM:
+        return _TAP_STUB_CUTS_MEM["d"]
+    p = Path(TAP_STUB_CUTS_FILE)
+    if not p.is_file():
+        raise SystemExit(f"--tap-stub-cuts: file not found: {p}")
+    try:
+        raw = p.read_bytes()
+        cuts = json.loads(raw)
+    except (OSError, ValueError) as e:
+        raise SystemExit(f"--tap-stub-cuts: {p} is not readable JSON: {e}")
+    if not isinstance(cuts, list) or not cuts:
+        raise SystemExit(f"--tap-stub-cuts: {p} must be a non-empty JSON list of cuts")
+    d, per = {}, {}
+    for i, c in enumerate(cuts):
+        try:
+            tn, b = c["type"], [float(v) for v in c["box_nm"]]
+            ok = isinstance(tn, str) and len(b) == 4 and all(v == v and abs(v) < 1e12 for v in b) and b[0] < b[2] and b[1] < b[3]
+        except (KeyError, TypeError, ValueError):
+            ok = False
+        if not ok:
+            raise SystemExit(f"--tap-stub-cuts: cut #{i} of {p} has no valid type / box_nm [x0,y0,x1,y1] nm: {str(c)[:120]}")
+        d.setdefault(tn, set()).add(tuple(round(v / 1000.0, 6) for v in b))
+        per[tn] = per.get(tn, 0) + 1
+    _TAP_STUB_CUTS_MEM["d"] = {k: sorted(v) for k, v in d.items()}
+    _TAP_STUB_CUTS_MEM["rec"] = dict(file=str(p), sha256=hashlib.sha256(raw).hexdigest(), cuts=len(cuts),
+                                     boxes_unique=sum(len(v) for v in d.values()), per_type=dict(sorted(per.items())), layer="M8")
+    return _TAP_STUB_CUTS_MEM["d"]
+
+
+def check_tap_stub_cuts_types(P):
+    """--tap-stub-cuts: every cut type must be a type of the plan (stop otherwise); -> provenance record or None"""
+    if not TAP_STUB_CUTS_FILE:
+        return None
+    d = load_tap_stub_cuts()
+    unknown = sorted(set(d) - set(P.types))
+    if unknown:
+        raise SystemExit(f"--tap-stub-cuts: unknown type(s) not in the plan: {', '.join(unknown)}")
+    return dict(_TAP_STUB_CUTS_MEM["rec"])
+
+
 def _closed_view_key(view_bytes, module, smod_tn, sc, iw_tn, low_tn, landing_infra, merge_nm, bmf, clock_pins):
     """cache key of one type's closed-view abstract: every input by CONTENT, and the --block-metal-m3-residue switch (an abstract made with it must never be served
     to a run without it: it would pass the gate's M3 check with no sign in the record; COORD / PR-REVIEW on #988)"""
@@ -8195,6 +8252,10 @@ def _closed_view_abstract(P, tn, t, v, smod_tn, out, iw_tn, low_tn, landing_infr
     for bus, bit, *_r in gen_phys.type_pins(P, tn):
         _w[bus] = max(_w.get(bus, 0), bit + 1)
     _sc = {b for b, n in _w.items() if n == 1} | {p['name'] for p in t.get('clock', {}).get('landing_contract', {}).get('pins', [])}
+    _tsc = tap_stub_cut_windows(tn)
+    if _tsc:      # v2d: the M8 cuts join the type's low windows (cut_reserved_lef cuts them on M8 only) and so the abstract cache key
+        low_tn = dict(low_tn or {})
+        low_tn["M8"] = sorted(set(map(tuple, low_tn.get("M8", []))) | set(_tsc))
     _bmf = BM_find_map_safe(block_metal, tn)
     _k1 = _closed_view_key(view_bytes, t["module"], smod_tn, _sc, iw_tn, low_tn, landing_infra, merge_nm, _bmf,
                            sorted(p['name'] for p in t.get('clock', {}).get('landing_contract', {}).get('pins', [])))
@@ -8266,6 +8327,7 @@ def write_kit(plan_path, out, views=None, leaf_um=600.0, rep_um=450.0, coarse=0.
     P = S.Plan(raw, Path(plan_path))   # plan-relative sidecars (core pins_file of the reset wavefront; as claude/die-proto-1025@bd51e6310)
     if regions and tree_form in ("link_fishbone", "link_htree") and (tree_opts or {}).get("feed"):   # DIE-HEAD 12-23: stop in the first second, not after 72 min
         check_region_feed(raw, json.loads(Path(regions).read_text()), json.loads(Path(tree_opts["feed"]).read_text()), region_dme_only)
+    TAP_STUB_CUTS_REC[0] = check_tap_stub_cuts_types(P)      # v2e: --tap-stub-cuts types / file checked up front
     import plan_inputs
     plan_inputs.check(P)   # HEAD-CROSSING-1119: every relative plan input (core pins_file, native census) named up front
     view_ok, view_refused = closed_view_candidates(P, views)
@@ -8405,6 +8467,8 @@ def write_kit(plan_path, out, views=None, leaf_um=600.0, rep_um=450.0, coarse=0.
         meta["bay_map_gate"] = dict(BAY_MAP_GATE_REC)
     if TAP_STUB_ON_TERMINAL:
         meta["tap_stub_moved"] = tap_stub_record()
+    if TAP_STUB_CUTS_REC[0] is not None:      # v2e: what --tap-stub-cuts cut (file, sha, counts); the per-type abstract record is in meta["abstracts"] via low windows
+        meta["tap_stub_cuts"] = dict(TAP_STUB_CUTS_REC[0])
     if TAP_OVERRIDES_REC[0] is not None:      # v2g: --tap-overrides (file, sha, applied rows, kit-end check)
         meta["tap_overrides"] = dict(TAP_OVERRIDES_REC[0])
     if cut_abstracts is not None:     # DIE-ROUTE-ABS-1 opt-in: open the abstract OBS over placed die clock cells
@@ -9438,6 +9502,11 @@ def main(argv=None):
                    help="DIE-HEAD 12-24 (default off): TSV type<TAB>tap<TAB>dx_um<TAB>dy_um (type frame, |d| <= 0.5): a per-tap move of a written tap port (place_pin location + "
                         "WRITTEN_PORTS box).  A missing / malformed file, an unknown tap or a tap of another type stops the kit; the kit-end check proves the placed pins equal "
                         "base + table; recorded in kit.json tap_overrides (file, sha256, applied, check)")
+    k.add_argument("--tap-stub-cuts", metavar="FILE",
+                   help="HEAD-START-SOLVE 12-24 (default off): JSON list of {type, box_nm [x0,y0,x1,y1] nm in the type frame, ...} M8 cuts; they are cut out of the M8 OBS of "
+                        "each closed-view abstract (OBS only, pins untouched; part of the abstract cache key) so a tap stub can stand on a pin the view's blanket "
+                        "reservation strips cover.  A missing / malformed file or a type not in the plan stops the kit; recorded in kit.json tap_stub_cuts "
+                        "(file, sha256, counts).  Only licensed where the counted database holds no real M8 there (proof table tapstub_cuts/metal_proof.tsv)")
     k.add_argument("--tap-m8-ports", metavar="FILE",
                    help="DIE-HEAD 12-23 (needs --tap-pins-pg-clear): JSON list of tap port names (as the kit names them, the tp of tap_ports); only these "
                         "take the M8 stub (--tap-stub-on-terminal applies to them), every other tap port the M9 snap form; a name that is not a tap port stops the kit; "
@@ -9701,6 +9770,10 @@ def main(argv=None):
         globals()["TAP_PIN_PG_CLEAR"] = a.tap_pins_pg_clear
         globals()["TAP_PIN_PG_GAP_OVERRIDE"] = a.tap_pin_pg_gap_um
         globals()["TAP_STUB_ON_TERMINAL"] = a.tap_stub_on_terminal
+        if getattr(a, "tap_stub_cuts", None):
+            if not Path(a.tap_stub_cuts).is_file():
+                ap.error(f"--tap-stub-cuts: file not found: {a.tap_stub_cuts}")
+            globals()["TAP_STUB_CUTS_FILE"] = str(Path(a.tap_stub_cuts).resolve())
         if getattr(a, "tap_overrides", None):
             if not Path(a.tap_overrides).is_file():
                 ap.error(f"--tap-overrides: file not found: {a.tap_overrides}")
