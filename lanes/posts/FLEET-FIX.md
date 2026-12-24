@@ -3576,3 +3576,4 @@
   | epyc14 | 144 GB | 0 | 585 GB free | new folders ok |
   | intel3 | refused | - | - | intel3 REFUSED (scratch disk /srv/opentallas-scratch has 52 GB free < floor 100 GB  |
 - 2026-12-24 02:08 PST FLEET-FIX [WS-DISK -> COORD] ALARM workstation / has 0 GB free (step 2 GB: at 0 every lane stops) at 2026-12-24T10:05:01Z. Grew most since the last run: /tmp/svclortl2 +6250MB; . Largest session dirs: /tmp/claude-1000/s/283140731038=112732MB /tmp/claude-1000/-home-ubuntu/f204cd04-b1e1-485a-941a-2dd4dcf77f76=8699MB /tmp/claude-1000/-home-ubuntu-OpenTallas/c228d9e1-f423-4eaf-829b-3bad2a9c2331=7857MB /tmp/claude-1000/-home-ubuntu-OpenTallas/d4c6ed1a-1073-4cec-8e4a-8d308402dd87=4376MB /tmp/claude-1000/hr_work/pr2=1290MB 
+- 2026-12-24 02:12 PST FLEET-FIX [WS-DISK -> COORD] workstation / is back above 10 GB free (14 GB) at 2026-12-24T10:10:01Z.
