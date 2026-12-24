@@ -4548,3 +4548,7 @@
   | epyc13 | 42 GB | 1 (58 GB, oldest 0.1 h) | 349 GB free | new folders ok |
   | epyc14 | 49 GB | 0 | 373 GB free | new folders ok |
   | intel3 | 50 GB | 0 | 216 GB free | new folders ok |
+- 2026-12-24 12:59 PST FLEET-FIX -> COORD NEW FAILED KIT(S) 20:59Z (read-only watch; owner lane in column; no restart by me):
+  - 20:41Z epyc7 containers 2 containers exit=137 (names in ot-deaths.log) lane=? | last: otc-609724-11876 exit=137 oth-ubuntu-606117-1798144805
+  - 20:42Z epyc8 containers 1 containers exit=137 (names in ot-deaths.log) lane=? | last: dpkit-cbf_q01_s2-1412953 exit=137 oth-ubuntu-1392961-1798144829
+  - 20:40Z epyc14 containers 1 containers exit=137 (names in ot-deaths.log) lane=? | last: dpkit-svc_hi_dsdv_svc_rs__t5_att-4004549 exit=137 oth-ubuntu-4004270-1798012605

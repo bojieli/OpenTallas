@@ -103567,3 +103567,7 @@ intel3: ok
 - OPS-LANE 12:57 PST trend: intel3 scratch2 210648 MB.
 - 2026-12-24 12:57 PST DIED [SIGN-S81-1222] ot-run oth-ubuntu-3168799-1798142043 on loved-redfish: rc=1 after 3800 s, ended 20:57:17, log /srv/opentallas-scratch2/claude/SIGN-S81-1222/resign/tp/slice_station__t24__cl64811a5d/so.out, cmd: --hosts epyc7 --dir /srv/opentallas-scratch2/claude/SIGN-S81-1222/resign/tp/slice_station__t24__cl64811a5d --mem 32 --threads 8 -- env OT_AU | class=DESIGN-FAIL cause=- drc: NOT RUN | evidence=./so/short_scan/scan.log: Features included (+) or not (-): +GPU +GUI +Python ./so/short_scan/scan.log: This program is licensed under the BSD-3 license. See the LICENSE file for details. ./so/short_scan/scan.log: Components of this program may be licensed under more restrictive licenses which must 
 - OPS-LANE 12:58 PST trend: epyc10 scratch2 604371 MB (floor 50 GB), epyc14 scratch2 375160 MB (floor 150 GB).
+- 2026-12-24 12:59 PST FLEET-FIX -> COORD NEW FAILED KIT(S) 20:59Z (read-only watch; owner lane in column; no restart by me):
+  - 20:41Z epyc7 containers 2 containers exit=137 (names in ot-deaths.log) lane=? | last: otc-609724-11876 exit=137 oth-ubuntu-606117-1798144805
+  - 20:42Z epyc8 containers 1 containers exit=137 (names in ot-deaths.log) lane=? | last: dpkit-cbf_q01_s2-1412953 exit=137 oth-ubuntu-1392961-1798144829
+  - 20:40Z epyc14 containers 1 containers exit=137 (names in ot-deaths.log) lane=? | last: dpkit-svc_hi_dsdv_svc_rs__t5_att-4004549 exit=137 oth-ubuntu-4004270-1798012605
