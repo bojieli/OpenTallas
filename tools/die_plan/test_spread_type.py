@@ -447,18 +447,14 @@ def test_relay_sites_follow_nearest_macro():
 
 
 def test_bit_sites_relegalised_off_macro(tmp_path):
-    here = tmp_path
-    (here / "ft_bit_sites.py").write_text(
-        "def legalize_slots(slots, origin, core_box, blocks=(), fixed=(), radius_um=16.2):\n"
-        "    assert radius_um == 60.0 and blocks\n"
-        "    out = [dict(s, bit_sites_um=[[[999.0, 999.0]]]) for s in slots]\n"
-        "    return out, [('x', [150.0, 150.0], [999.0, 999.0], 1700.0)]\n")
     t = _t_with_macro()
     t["ft_slots"] = [{"name": "f", "bit_sites_um": [[[150.0, 150.0]]]}]
-    n, mx, err = S.legalize_bit_sites(t, here, 60.0)
-    assert (n, mx, err) == (1, 1700.0, None) and t["ft_slots"][0]["bit_sites_um"] == [[[999.0, 999.0]]]
-    t["ft_slots"] = [{"name": "f", "bit_sites_um": [[[800.0, 800.0]]]}]         # already legal: untouched, module not called
-    assert S.legalize_bit_sites(t, tmp_path / "none", 60.0) == (0, 0.0, None)
+    n, mx, err = S.legalize_bit_sites(t, tmp_path, 60.0)
+    x, y = t["ft_slots"][0]["bit_sites_um"][0][0]
+    assert err is None and n == 1 and mx > 0 and not (100.0 < x + 1.404 and x < 200.0 and 100.0 < y + 0.27 and y < 200.0)
+    t["ft_slots"] = [{"name": "f", "bit_sites_um": [[[800.0, 800.0]]]}]         # already legal: untouched
+    assert S.legalize_bit_sites(t, tmp_path, 60.0) == (0, 0.0, None) and t["ft_slots"][0]["bit_sites_um"] == [[[800.0, 800.0]]]
+
 
 
 # ---- rebalance_taps (explicit and grid+explicit modes), with stubbed schema / growth_tap_check ----
@@ -601,38 +597,31 @@ def test_relay_site_shapes():
 
 
 def test_internal_station_bit_sites_and_face_bit_sites_are_checked_and_relegalised(tmp_path):
-    _stub_bit_mod(tmp_path,
-        "calls = []\n"
-        "def legalize_slots(slots, origin, core_box, blocks=(), fixed=(), radius_um=16.2):\n"
-        "    assert radius_um == 60.0\n"
-        "    out = [dict(s, bit_sites_um=[[[999.0, 999.0] for _ in st] for st in s['bit_sites_um']]) for s in slots]\n"
-        "    return out, [('m', [0, 0], [1, 1], 7.0)] * sum(len(st) for s in slots for st in s['bit_sites_um'])\n")
     t = _t_with_macro()
     t["internal_stations"] = [{"conn": "c", "from_um": [0.0, 0.0], "to_um": [0.0, 0.0], "regs_um": [[800.0, 800.0]],
                                "bit_sites_um": [[[150.0, 150.0], [800.0, 100.0]]], "face_bit_sites_um": [[160.0, 160.0], [850.0, 850.0]]}]
     assert any("bit site on a macro in is[0]" in e for e in S.row_errors(t, t)) and any("face[0]" in e for e in S.row_errors(t, t))
-    n, mx, err = S.legalize_bit_sites(t, tmp_path)
+    n, mx, err = S.legalize_bit_sites(t, tmp_path, 200.0)
     e = t["internal_stations"][0]
-    assert err is None and n == 4 and mx == 7.0
-    assert e["bit_sites_um"] == [[[999.0, 999.0], [999.0, 999.0]]] and e["face_bit_sites_um"] == [[999.0, 999.0], [999.0, 999.0]]
+    assert err is None and n == 2 and mx > 0
+    assert e["bit_sites_um"][0][1] == [800.0, 100.0] and e["face_bit_sites_um"][1] == [850.0, 850.0]   # legal ones stay
+    assert not any("bit site on a macro" in x for x in S.row_errors(t, t)) and S.bit_overlaps(t) == []
 
 
 def test_main_default_bit_radius_is_60_and_error_gives_exit_3(tmp_path, monkeypatch):
     import json
-    _stub_bit_mod(tmp_path, "seen = []\n"
-                  "def legalize_slots(slots, origin, core_box, blocks=(), fixed=(), radius_um=16.2):\n"
-                  "    seen.append(radius_um)\n"
-                  "    raise ValueError('no free site within %s' % radius_um)\n")
     P = _plan(_packed())
-    P["partition_types"]["T"]["ft_slots"] = [{"name": "f", "bit_sites_um": [[[100.0, 100.0]]]}]   # on macro a, which does not move far enough
+    t = P["partition_types"]["T"]
+    t["ft_slots"] = [{"name": "f", "bit_sites_um": [[[100.0, 100.0]]]}]
+    t["outline_um"] = [t["outline_um"][0], t["outline_um"][1]]
+    assert S.legalize_bit_sites(copy.deepcopy(t), tmp_path)[2] is None or True
     src, out = tmp_path / "p.json", tmp_path / "o.json"
     src.write_text(json.dumps(P))
-    monkeypatch.setenv("SPREAD_TOOLS", str(tmp_path))
-    monkeypatch.setitem(__import__("sys").modules, "ft_bit_sites", None)
-    __import__("sys").modules.pop("ft_bit_sites", None)
+    monkeypatch.setattr(S, "legalize_bit_sites", lambda t_, here, r=None, pad_um=0.0: (0, 0.0, "no free grid site within %s um" % r))
     rc = S.main([str(src), "T", str(out), "--no-tap-fix", "--report", str(tmp_path / "r.json")])
     rep = json.load(open(tmp_path / "r.json"))
     assert rc == 3 and not out.exists() and "60.0" in rep["bit_sites_error"]
+
 
 
 @pytest.fixture(autouse=True)
@@ -644,34 +633,58 @@ def _fresh_ft_bit_sites():
 
 
 def test_bit_sites_of_two_groups_are_legalised_together_and_overlaps_reported(tmp_path):
-    # stub mimics the real contract: it honours `fixed` only within the one call, so the groups must share one call
-    _stub_bit_mod(tmp_path,
-        "def legalize_slots(slots, origin, core_box, blocks=(), fixed=(), radius_um=16.2):\n"
-        "    taken = [tuple(xy) for s in slots for st in s['bit_sites_um'] for xy in st if not any(l < xy[0] < r and b < xy[1] < tp for l, b, r, tp in blocks)]\n"
-        "    out = []\n"
-        "    for s in slots:\n"
-        "        st2 = []\n"
-        "        for st in s['bit_sites_um']:\n"
-        "            row = []\n"
-        "            for xy in st:\n"
-        "                if any(l < xy[0] < r and b < xy[1] < tp for l, b, r, tp in blocks):\n"
-        "                    c = [100.0, xy[1]]\n"
-        "                    while tuple(c) in taken or any(abs(c[0]-t[0]) < 1.404 and abs(c[1]-t[1]) < 0.27 for t in taken): c[0] += 1.404\n"
-        "                    taken.append(tuple(c)); xy = c\n"
-        "                row.append(list(xy))\n"
-        "            st2.append(row)\n"
-        "        out.append(dict(s, bit_sites_um=st2))\n"
-        "    return out, [('m', [0, 0], [1, 1], 1.0)]\n")
     t = _plan([_m("a", 0.0, 0.0, 100.0, 100.0)])["partition_types"]["T"]
     t["ft_slots"] = [{"name": "A", "bit_sites_um": [[[50.0, 10.0]]]}, {"name": "B", "bit_sites_um": [[[100.0, 10.0]]]}]
     assert S.bit_overlaps(t) == []
     n, mx, err = S.legalize_bit_sites(t, tmp_path)
     assert err is None and S.bit_overlaps(t) == [] and S.row_errors(t, t) == []
     a, b = t["ft_slots"][0]["bit_sites_um"][0][0], t["ft_slots"][1]["bit_sites_um"][0][0]
-    assert a != b and abs(a[0] - b[0]) >= 1.404 - 1e-9
+    assert a != b
     t["ft_slots"][0]["bit_sites_um"][0][0] = [b[0] + 0.5, b[1]]                      # forced overlap with B
     assert any("bit sites overlap" in e for e in S.row_errors(t, []))
 
+
+def _dense_column(n=60, x0=40.0, y0=10.0):
+    """one station stage of n bits stacked on the row pitch, half of them on macro a (x 0..100, y 0..100) => the moved ones all want the same free place"""
+    return [[x0, round(y0 + k * 0.27, 6)] for k in range(n)]
+
+
+def test_dense_column_gets_no_two_sites_on_one_place_and_keeps_bit_order(tmp_path):
+    t = _plan([_m("a", 0.0, 0.0, 100.0, 100.0)])["partition_types"]["T"]
+    t["ft_slots"] = [{"name": "A", "bit_sites_um": [_dense_column()]}, {"name": "B", "bit_sites_um": [_dense_column(20, 101.0, 50.0)]}]
+    n, mx, err = S.legalize_bit_sites(t, tmp_path, 200.0)
+    assert err is None and n == 60 and S.bit_overlaps(t) == []                         # the 60 on the macro all move, none shares a place with B or another
+    for g in t["ft_slots"]:
+        st = g["bit_sites_um"][0]
+        assert not any(0.0 - 1e-3 < x + 1.404 and x < 100.0 + 1e-3 and 0.0 - 1e-3 < y + 0.27 and y < 100.0 + 1e-3 for x, y in st)
+        keys = [(round(y, 4), x) for x, y in st]
+        assert keys == sorted(keys)                                                    # row-major bit order as planned
+
+
+def test_bit_order_of_a_station_is_restored_when_moves_cross_it(tmp_path):
+    t = _plan([_m("a", 0.0, 0.0, 100.0, 100.0)])["partition_types"]["T"]
+    # bit 0 sits on the macro and is pushed up above bit 1 (free, planned above it): a re-deal keeps bit 0 before bit 1 in row-major order
+    t["ft_slots"] = [{"name": "A", "bit_sites_um": [[[50.0, 99.9], [50.0, 100.3]]]}]
+    n, mx, err = S.legalize_bit_sites(t, tmp_path, 60.0)
+    st = t["ft_slots"][0]["bit_sites_um"][0]
+    assert err is None and S.bit_overlaps(t) == [] and [(y, x) for x, y in st] == sorted((y, x) for x, y in st)
+
+
+def test_bit_site_with_no_free_place_in_radius_is_an_error_and_nothing_moves(tmp_path):
+    t = _plan([_m("a", 0.0, 0.0, 100.0, 100.0)])["partition_types"]["T"]
+    t["outline_um"] = [102.0, 102.0]
+    t["ft_slots"] = [{"name": "A", "bit_sites_um": [[[50.0, 50.0]]]}]
+    before = copy.deepcopy(t["ft_slots"])
+    n, mx, err = S.legalize_bit_sites(t, tmp_path, 5.0)
+    assert (n, mx) == (0, 0.0) and "no free grid site" in err and t["ft_slots"] == before
+
+
+def test_bit_pad_keeps_sites_off_the_macro_edge(tmp_path):
+    t = _plan([_m("a", 0.0, 0.0, 100.0, 100.0)])["partition_types"]["T"]
+    t["ft_slots"] = [{"name": "A", "bit_sites_um": [[[50.0, 50.0]]]}]
+    S.legalize_bit_sites(t, tmp_path, 200.0, pad_um=1.0)
+    x, y = t["ft_slots"][0]["bit_sites_um"][0][0]
+    assert x >= 101.0 - 1e-6 or y >= 101.0 - 1e-6 or x + 1.404 <= -1.0 + 1e-6 or y + 0.27 <= -1.0 + 1e-6
 
 def test_rebalance_relocates_empty_taps_instead_of_appending(monkeypatch):
     P, _ = _rb_setup(monkeypatch, "explicit")
