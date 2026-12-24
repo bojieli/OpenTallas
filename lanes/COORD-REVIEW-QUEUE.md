@@ -114416,3 +114416,4 @@ intel3: ok
   CHANGE:
   7d6
   < M-T5s chain=4 stage=place 2026-12 grt=0 fails=0
+- 2026-12-23 17:20 PST ALERT [FLEET-OPS-R -> COORD] intel2 root 12655 MB free (< 15 GB); skyhum-work 223 GB (owner job, untouched). cron root_watch.sh
