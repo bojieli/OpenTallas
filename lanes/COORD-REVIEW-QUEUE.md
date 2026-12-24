@@ -118923,3 +118923,4 @@ intel3: ok
   epyc14 | 298 / 1007 | 590 | 119.53 / 96 | ? / ? | -
   intel3 | 61 / 1007 | 47 | 124.19 / 112 | ? / ? | MEM<100GB
   intel2 | 230 / 1007 | 219 | 152.13 / 112 | ? / ? | -
+- 2026-12-24 02:09 PST 01:38 hourly: signed any plan 648 | current 495 (was 648/496 at 01:05; +0/-1). Types signed: S81 71 + 46t HEAD 5 + 24t QC 69 + 99t KV 81 + 6t HBM 90 + 4t. Deferred head:2,kv:3,qc:17,s81:6, retired head:1,kv:18,qc:75,s81:31. VIS-COVERAGE 413/520 (79%); PROBE-PASS HEAD: v 16/23, PROBE-PASS 10; KV: v 48/54, PROBE-PASS 0; QC: v 53/68, PROBE-PASS 2; S81: v 296/375, PROBE-PASS 0; PRE-PASS 6. Same-window AUTOPILOT sign-offs (0): none. Record of delta not identified (counter keeps no per-record diff).
