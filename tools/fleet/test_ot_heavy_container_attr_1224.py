@@ -227,5 +227,33 @@ class GateCredit(unittest.TestCase):
         self.assertAlmostEqual(R.FIG["ledger"], 76.0 - 48.0, delta=2.5)
 
 
+    def test_credit_never_exceeds_what_the_ledger_charges(self):
+        """same two units at MemAvailable 130: the ordinary ledger is bounded to 0.25 x 130 = 32.5 GB, so credits of 38 + 10 would exceed what is charged;
+        the cap _led - _dup holds the credit at 32.5 (ledger charge 0, never negative / never a free gift)"""
+        import test_ot_admit_ledger_stage_max_1222 as S
+        R._CT_UNIT.clear()
+        cgs = {"5": ("openroad", "0::/docker-" + "a" * 64 + ".scope", 1.0), "6": ("openroad", "0::/docker-" + "b" * 64 + ".scope", 1.0)}
+        grow = {"5": 60.0, "6": 10.0}
+        lab = {"a" * 64: "oth-a", "b" * 64: "oth-b"}
+        real_rd = R.rd
+
+        def rd(path):
+            if not path.startswith("/proc/"):
+                return real_rd(path)
+            pid, leaf = path.split("/")[2:4]
+            c = cgs[pid]
+            return {"comm": c[0] + "\n", "cgroup": c[1] + "\n", "cmdline": pid + "\0", "status": "VmRSS:\t1048576 kB\n"}[leaf]
+        led = [("oth-a", 40, "ordinary", 120), ("oth-b", 40, "ordinary", 120)]
+        un = [("oth-a", 40.0, "c.sh:x", 2.0), ("oth-b", 40.0, "c.sh:x", 2.0)]
+        with patch.object(R.os, "listdir", return_value=["5", "6"]), patch.object(R, "rd", side_effect=rd), patch.object(R, "stage_of", side_effect=lambda c: c.strip("\0 ")), \
+                patch.object(R, "stage_peak", side_effect=lambda t, st, rss, look: rss + grow[st.strip()]), \
+                patch.object(R.subprocess, "run", side_effect=lambda cmd, **kw: P(0, lab[cmd[-1]] + "\n")), \
+                patch.object(R, "stage_growth", return_value=(70.0, 2)), patch.object(R, "load_stage_table", return_value={"x": 1.0}), \
+                patch.object(R, "first_stage_peak", return_value=0.0):
+            S.T.gate(130, 40, led, un, [], env=dict(S.ENVS, GROWTH_CAP_FRAC="1", LEDGER_ORDINARY_CAP_FRAC="0.25"))
+        self.assertGreaterEqual(R.FIG["ledger"], -0.01)
+        self.assertAlmostEqual(R.FIG["ledger"], 0.0, delta=0.5)
+
+
 if __name__ == "__main__":
     unittest.main()
