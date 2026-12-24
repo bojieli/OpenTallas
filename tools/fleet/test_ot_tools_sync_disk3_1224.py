@@ -228,3 +228,61 @@ def test_materialize_links_the_new_snapshot_to_the_current_one(monkeypatch, tmp_
     shutil.rmtree(d); (rt / f"{full[:12]}.manifest.json").unlink()
     monkeypatch.setattr(m, "link_to_previous", lambda *a: (_ for _ in ()).throw(RuntimeError("boom")))
     assert m.materialize(full) == d and (d / "tools/c.py").read_bytes() == b"NEW\n" and any("link to " + prev + " skipped" in l for l in m.LOGS)
+
+
+# ---------------------------------------------------------------- PR-REVIEW-4's four gaps (follow-up to #1065)
+def test_a_file_of_another_owner_is_never_linked(monkeypatch, tmp_path):
+    m = load(monkeypatch)
+    old, new = tmp_path / "old", tmp_path / "new"
+    tree(old, {"a": (b"1", 0o444)})
+    tree(new, {"a": (b"1", 0o644)})
+    real = os.lstat
+
+    def other_owner(p, *a, **k):
+        st = real(p, *a, **k)
+        if str(p).startswith(str(old)):
+            return os.stat_result((st.st_mode, st.st_ino, st.st_dev, st.st_nlink, st.st_uid + 1, st.st_gid, st.st_size, st.st_atime, st.st_mtime, st.st_ctime))
+        return st
+    monkeypatch.setattr(m.os, "lstat", other_owner)
+    assert m.link_to_previous(new, old) == (0, 0) and not os.path.samefile(new / "a", old / "a")
+
+
+def test_a_git_directory_and_a_git_file_are_never_linked(monkeypatch, tmp_path):
+    m = load(monkeypatch)
+    old, new = tmp_path / "old", tmp_path / "new"
+    for r in (old, new):
+        tree(r, {".git/HEAD": (b"ref: x\n", 0o644), "sub/.git": (b"gitdir: y", 0o644), "f": (b"same", 0o644)})
+    tree(old, {"g": (b"x", 0o644)})
+    n, _ = m.link_to_previous(new, old)
+    assert not os.path.samefile(new / ".git/HEAD", old / ".git/HEAD") and n == 2                    # f and sub/.git; the .git directory is skipped
+    assert os.path.samefile(new / "f", old / "f")
+
+
+def test_a_symlink_in_the_new_tree_is_never_replaced_by_a_link(monkeypatch, tmp_path):
+    m = load(monkeypatch)
+    old, new = tmp_path / "old", tmp_path / "new"
+    tree(old, {"ln": (b"abcd", 0o555)})                  # exec bits 111 like a symlink's mode 777, so only the regular-file check can stop it
+    tree(new, {"abcd": (b"abcd", 0o644)})
+    os.symlink("abcd", new / "ln")                                       # lstat size 4 == the old regular file's size; filecmp follows the link and finds equal bytes
+    assert m.link_to_previous(new, old) == (0, 0) and os.path.islink(new / "ln")
+
+
+def test_the_unreadable_set_is_cleared_between_scans(monkeypatch, tmp_path):
+    m = load(monkeypatch)
+    claude = lane_root(tmp_path)
+    monkeypatch.setattr(m, "RT", claude / "rt")
+    names = snaps(claude / "rt", [60])
+    bad = claude / "PR-REVIEW" / "grt926" / "R1" / "x.json"
+    bad.write_text("{}")
+    os.utime(bad, (NOW - 36 * 3600, NOW - 36 * 3600))
+    real_open = open
+
+    def deny(path, *a, **k):
+        if str(path) == str(bad):
+            raise PermissionError(13, "denied", str(path))
+        return real_open(path, *a, **k)
+    monkeypatch.setattr("builtins.open", deny)
+    assert f"rt/{names[0]}" in m.refs_text(sources=("lanes",), lanes={"root": claude})
+    monkeypatch.setattr("builtins.open", real_open)
+    bad.chmod(0o644)
+    assert m.refs_text(sources=("lanes",), lanes={"root": claude}) == "" and not m.UNREADABLE_FILES       # file readable again: nothing is protected by the old scan
