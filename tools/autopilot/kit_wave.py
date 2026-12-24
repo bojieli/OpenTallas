@@ -5364,6 +5364,48 @@ def advisory_line(adv):
     return "; ".join(f"{k} {v['n']} ({(v['errors'] or [''])[0][:140]})" for k, v in adv.items())[:600]
 
 
+def fail_message(stage, recorded, out_dir=None, raw=None, head=240, err=600, tail_lines=3, tail=700):
+    """KW-FAIL-TAIL 12-24: the KW_FAIL line kept the FIRST 600 chars of the stage output, so a long benign warning hid the
+    real error (kit_rtl of slw_hc2 cl16607c7a: 'PLAN-PACKAGE WARNING ... not self-contained' filled all 600 chars; the
+    'ERROR kit-rtl ... carry different parameters' line came after it; three restarts).  The line now carries the head, the
+    first error line, the last lines and, when out_dir is given, the path of a file holding the COMPLETE child output
+    (admission chatter included) as OUT/<stage>.fail.txt."""
+    text = recorded or ""
+    flat = " ".join(text.split())
+    path = ""
+    if out_dir is not None:
+        try:
+            p = Path(out_dir) / f"{stage}.fail.txt"
+            p.write_text(raw if raw is not None else text)
+            path = f" [full output: {p}]"
+        except OSError as e:
+            path = f" [full output not written: {e}]"
+    if len(flat) <= head + err + tail:
+        return f"KW_FAIL {stage}: {flat}{path}"
+    lines = [ln for ln in text.splitlines() if ln.strip()]
+    first_err = next((" ".join(ln.split()) for ln in lines if ERROR_LINE.search(ln) or EXC_LINE.search(ln)), "")
+    if not first_err:                                   # an inline 'ERROR ...' after a long line: cut from the marker on
+        m = re.search(r"\b(?:[A-Za-z_][\w.]*(?:Error|Exception)\b|ERROR\b)[^\n]*", text)
+        first_err = " ".join(m.group(0).split()) if m else ""
+    else:
+        m = re.search(r"\bERROR\b", first_err)        # a long line holding the error late: start at the marker
+        if m and m.start() > err // 2:
+            first_err = first_err[m.start():]
+    last = " | ".join(" ".join(ln.split()) for ln in lines[-tail_lines:])[-tail:]
+    parts = [flat[:head], f"... [first error] {first_err[:err]}" if first_err else "", f"... [last lines] {last}"]
+    return f"KW_FAIL {stage}: " + " ".join(p for p in parts if p) + path
+
+
+def record_fail(stage, txt, evidence, out, res):
+    """the body of run_item's fail(): print the KW_FAIL line (fail_message: first error + tail + path of the full-output file),
+    fill res and write OUT/result.json -> 1"""
+    recorded = strip_admission(txt)
+    print(fail_message(stage, recorded, out, txt), flush=True)    # a refusal was only in result.json: 37 h9_r1 starts failed with an empty log
+    res.update(stage=stage, verdict="FAIL", tail=recorded[-3000:], errors=error_lines(recorded), evidence=evidence)
+    (out / "result.json").write_text(json.dumps(res, indent=1))
+    return 1
+
+
 def error_lines(text, n=16):
     """the last n error-looking lines of a whole stage log: classify() reads these first, so a long log whose decisive
     line (a Python exception, FACE_GUARD FAIL) sits before the kept tail is still classified (AUTOBUILD-PIPE-1 10-30:
@@ -14157,11 +14199,7 @@ def _run_item(spec_path, resume_reviewed=False, prepared=None, *, active_work):
         return argv
 
     def fail(stage, txt, evidence=""):
-        recorded = strip_admission(txt)
-        print(f"KW_FAIL {stage}: " + " ".join((recorded or "").split())[:600], flush=True)    # a refusal was only in result.json: 37 h9_r1 starts failed with an empty log
-        res.update(stage=stage, verdict="FAIL", tail=recorded[-3000:], errors=error_lines(recorded), evidence=evidence or f"{G}:{W}")
-        (out / "result.json").write_text(json.dumps(res, indent=1))
-        return 1
+        return record_fail(stage, txt, evidence or f"{G}:{W}", out, res)
 
     def stack13_guard(K, plan, runner, core=False):
         """STACK13-POSTGEN 12-16: after gen + the gen flow refresh, a row that asks for stack13 never goes on as an M8 kit (stack13_postgen_step).
