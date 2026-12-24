@@ -544,6 +544,7 @@ def lint(text, *, period_ps, insertion_ps, insertion_tol_ps, clock_ports, inputs
     to_ = {k: (float(v[0]), float(v[1])) for k, v in (tap_offset_ps or {}).items()}   # R-CLOCK-7 plan clock.tap_offset: port -> TT (early, late) = (o - u, o + u)
     unc = {}                          # (kind, from, to) -> ps ; from/to None = global
     edge_unc = {}                     # written_sdc: (kind, from, to, from_edge, to_edge) -> ps
+    add_seen = set()                  # written_sdc: (command, object text, clock, side) of every -add_delay line
     propagated = set()                # written_sdc: clocks the flow marked propagated (recorded, not judged)
     clk_names = set()
     idly = {p: {} for p in ctx.allp}  # port -> {"max": (clk, ps), "min": ...}
@@ -984,6 +985,12 @@ def lint(text, *, period_ps, insertion_ps, insertion_tol_ps, clock_ports, inputs
                             err.append(f"hold: per-bit {c} -min {val:g} ps on {p} relaxes or precedes its bus-level "
                                        f"-min ({tab[p].get('min')})")
                     continue
+                if add_mode:
+                    for m in mm:
+                        key_ = (c, rest[1], ck, m)
+                        if key_ in add_seen:
+                            err.append(f"ports: {c} -add_delay {rest[1]} {m} on {ck} given twice (the last value would win): {cmd}")
+                        add_seen.add(key_)
                 for p in ps:
                     for m in mm:
                         if add_mode and m in tab[p] and tab[p][m][0] != ck:
@@ -1492,7 +1499,7 @@ def measured_frame_errors(kitdir):
     return []
 
 
-def lint_written_sdc(sdc_path, ports, *, db_sha256, design_name=None, margin=None, insertion_ps=None, period_ps=833.0,
+def lint_written_sdc(sdc_path, ports, *, db_sha256, design_name, insertion_ps, db_path=None, period_ps=833.0,
                      insertion_tol_ps=40.0, unc_setup_ps=None, unc_hold_ps=None):
     """lint an OpenROAD / OpenSTA write_sdc file (the router's 6_final.sdc) with the SAME checks as a generated kit SDC.
     ports: {clock_ports, inputs, outputs} of the database.  The result carries the SDC sha256 and the database sha256, so a
@@ -1501,10 +1508,19 @@ def lint_written_sdc(sdc_path, ports, *, db_sha256, design_name=None, margin=Non
     [list [get_ports ..] ..], 'set_clock_uncertainty -setup N clk', the four rise/fall combinations of one seam uncertainty)."""
     raw = Path(sdc_path).read_bytes()
     text = raw.decode()
-    ins = insertion_ps
-    if ins is None:
-        m = re.search(r"set_clock_latency\s+-source\s+([0-9.]+)", text)
-        ins = float(m.group(1)) if m else 0.0
+    if design_name is None or insertion_ps is None:
+        raise ValueError("lint_written_sdc needs design_name and insertion_ps: both come from the plan / record, never from the SDC under test")
+    ins = float(insertion_ps)
+    db_check = "claimed (not hashed)"
+    pre = []
+    if db_path is not None:
+        h = hashlib.sha256()
+        with open(db_path, "rb") as fh:
+            for blk in iter(lambda: fh.read(1 << 22), b""):
+                h.update(blk)
+        if h.hexdigest() != db_sha256:
+            pre.append(f"db: {db_path} sha256 {h.hexdigest()} != claimed {db_sha256}")
+        db_check = "hashed from " + str(db_path)
     kw = dict(period_ps=period_ps, insertion_ps=ins, insertion_tol_ps=insertion_tol_ps,
               clock_ports=list(ports["clock_ports"]), inputs=list(ports["inputs"]), outputs=list(ports["outputs"]),
               unc_setup_ps=unc_setup_ps, unc_hold_ps=unc_hold_ps, time_unit_ps=1.0, design_name=design_name, written_sdc=True)
@@ -1512,7 +1528,8 @@ def lint_written_sdc(sdc_path, ports, *, db_sha256, design_name=None, margin=Non
         err = lint(text, **kw)
     except Exception as e:                      # a parser limit is a FAIL with the reason, never a pass
         err = [f"sdc_lint could not evaluate the SDC: {e}"]
-    return dict(verdict="PASS" if not err else "FAIL", mode="written sdc (derived context)", n_errors=len(err), errors=err[:200],
+    err = pre + err
+    return dict(verdict="PASS" if not err else "FAIL", mode="written sdc (derived context)", db_check=db_check, n_errors=len(err), errors=err[:200],
                 sdc=str(sdc_path), sdc_sha256=hashlib.sha256(raw).hexdigest(), db_sha256=db_sha256,
                 ports_sha256=hashlib.sha256(json.dumps({k: sorted(set(ports.get(k) or ())) for k in ("clock_ports", "inputs", "outputs")},
                                                        sort_keys=True).encode()).hexdigest(),
@@ -1535,14 +1552,15 @@ def main_written(argv):
     ap.add_argument("--sdc", required=True)
     ap.add_argument("--ports", required=True, help="ports json or a sign-off record")
     ap.add_argument("--db-sha256", required=True, help="sha256 of the database whose SDC this is")
-    ap.add_argument("--design")
+    ap.add_argument("--design", required=True, help="the signed design name current_design must carry (from the record, not the SDC)")
+    ap.add_argument("--db", help="the database file: hashed and compared with --db-sha256")
     ap.add_argument("--unc-setup", type=float, help="setup uncertainty the SDC must carry (default policy)")
     ap.add_argument("--unc-hold", type=float)
-    ap.add_argument("--insertion-ps", type=float, help="the contract insertion (default: read from the SDC vclk latency = NOT independent)")
+    ap.add_argument("--insertion-ps", type=float, required=True, help="the contract virtual-clock insertion from the plan / record (never read from the SDC under test)")
     ap.add_argument("--period-ps", type=float, default=833.0)
     ap.add_argument("--out")
     a = ap.parse_args(argv)
-    res = lint_written_sdc(a.sdc, _ports_of(a.ports), db_sha256=a.db_sha256, design_name=a.design, insertion_ps=a.insertion_ps,
+    res = lint_written_sdc(a.sdc, _ports_of(a.ports), db_sha256=a.db_sha256, design_name=a.design, insertion_ps=a.insertion_ps, db_path=a.db,
                            period_ps=a.period_ps, unc_setup_ps=a.unc_setup, unc_hold_ps=a.unc_hold)
     if a.out:
         Path(a.out).write_text(json.dumps(res, indent=1) + "\n")

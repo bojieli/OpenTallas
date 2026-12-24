@@ -4,6 +4,8 @@ sha256 and the database sha256 in the result; every mutant fails; an unknown com
 import json
 import re
 import sys
+
+import pytest
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -92,11 +94,14 @@ def test_cli_writes_json_with_both_shas(tmp_path):
     f = tmp_path / "6_final.sdc"
     f.write_text(TEXT)
     out = tmp_path / "o.json"
-    rc = sdc_lint.main(["written", "--sdc", str(f), "--ports", str(EX / "bksel_q_ports.json"), "--db-sha256", DB,
+    db = tmp_path / "base.odb"
+    db.write_bytes(b"x")
+    DBX = __import__("hashlib").sha256(b"x").hexdigest()
+    rc = sdc_lint.main(["written", "--sdc", str(f), "--ports", str(EX / "bksel_q_ports.json"), "--db-sha256", DBX,
                         "--design", "dsdv_bksel_q", "--unc-setup", "0", "--unc-hold", "25", "--insertion-ps", "790.1",
-                        "--out", str(out)])
+                        "--db", str(db), "--out", str(out)])
     d = json.loads(out.read_text())
-    assert rc == 0 and d["verdict"] == "PASS" and d["db_sha256"] == DB and len(d["sdc_sha256"]) == 64
+    assert rc == 0 and d["verdict"] == "PASS" and d["db_sha256"] == DBX and d["db_check"].startswith("hashed") and len(d["sdc_sha256"]) == 64
 
 
 def test_flow_design_rules_exact_forms_only(tmp_path):
@@ -105,3 +110,79 @@ def test_flow_design_rules_exact_forms_only(tmp_path):
     _fails(tmp_path, TEXT + "set_max_transition 120.0000 [current_design]\n", "real limit")
     _fails(tmp_path, TEXT + "set_max_fanout 200 [current_design]\n", "1..64")
     _fails(tmp_path, TEXT + "set_max_fanout 8 [get_ports {rst}]\n", "[current_design]")
+
+
+def _plain(text, **over):
+    kw = dict(period_ps=833.0, insertion_ps=790.1, insertion_tol_ps=40.0, clock_ports=PORTS["clock_ports"], inputs=PORTS["inputs"],
+              outputs=PORTS["outputs"], unc_setup_ps=0.0, unc_hold_ps=25.0)
+    return sdc_lint.lint(text, **dict(kw, **over))
+
+
+def test_written_forms_stay_errors_without_written_sdc():
+    # the opt-in gate: each written-only form is an error in the generator-form lint (guards the written_sdc switch itself)
+    base = "".join(l for l in TEXT.splitlines(keepends=True) if "current_design" not in l)
+    for extra, needle in (("current_design x\n", "forbidden / unknown SDC command (fail-closed): current_design x"),
+                          ("set_propagated_clock [get_clocks {clk}]\n", "forbidden / unknown SDC command (fail-closed): set_propagated_clock"),
+                          ("set_max_transition 1000000.0000 [current_design]\n", "forbidden / unknown SDC command (fail-closed): set_max_transition"),
+                          ("set_max_fanout 8 [current_design]\n", "ring_fanout")):
+        assert any(needle in e for e in _plain(base + extra)), extra
+    assert any("unsupported delay option" in e for e in _plain(TEXT)), "-add_delay must stay unsupported without written_sdc"
+    assert any("edge-specific" in e for e in _plain(TEXT))
+
+
+def test_list_must_not_mix_kinds():
+    ctx = sdc_lint.Ctx(["a"], ["o"], ["ck"])
+    ctx.clocks = {"clk": ["ck"]}
+    assert sdc_lint._eval_obj(ctx, "[list [get_ports {a}] [get_ports {ck}]]")[0] == "ports"
+    with pytest.raises(sdc_lint.SdcLintError, match="mixes"):
+        sdc_lint._eval_obj(ctx, "[list [get_ports {a}] [get_clocks {clk}]]")
+
+
+def test_edge_values_must_be_equal(tmp_path):
+    lines = TEXT.replace("-fall_from [get_clocks {clk}] -fall_to [get_clocks {vclk}]  -setup 0.0000",
+                         "-fall_from [get_clocks {clk}] -fall_to [get_clocks {vclk}]  -setup 7.0000")
+    assert lines != TEXT
+    _fails(tmp_path, lines, "edge-specific")
+
+
+def test_fanout_must_be_an_integer(tmp_path):
+    _fails(tmp_path, TEXT + "set_max_fanout 2.5 [current_design]\n", "1..64")
+
+
+def test_propagated_clock_form(tmp_path):
+    _fails(tmp_path, TEXT + "set_propagated_clock [get_ports {ck}]\n", "set_propagated_clock")
+    _fails(tmp_path, TEXT + "set_propagated_clock [get_clocks {clk}] extra\n", "set_propagated_clock")
+
+
+def test_bare_clock_name_form(tmp_path):
+    r = _run(tmp_path, TEXT + "set_clock_uncertainty -setup 0.0000 9bad\n")
+    assert r["verdict"] == "FAIL"
+    assert not any("clock not defined" in e and "9bad" in e for e in r["errors"]), "a non-identifier word was taken as a clock name"
+
+
+def test_duplicate_add_delay_is_an_error(tmp_path):
+    line = next(l for l in TEXT.splitlines(keepends=True) if l.startswith("set_input_delay") and "-max" in l)
+    _fails(tmp_path, TEXT + line.replace(" 166.6000 ", " 1.0000 "), "given twice")
+    _fails(tmp_path, TEXT + line, "given twice")
+
+
+def test_design_and_insertion_are_required(tmp_path):
+    f = tmp_path / "6_final.sdc"
+    f.write_text(TEXT)
+    import pytest as _p
+    with _p.raises(TypeError):
+        sdc_lint.lint_written_sdc(f, PORTS, db_sha256=DB)
+    with _p.raises(ValueError):
+        sdc_lint.lint_written_sdc(f, PORTS, db_sha256=DB, design_name=None, insertion_ps=790.1)
+
+
+def test_db_sha_is_checked_when_the_db_is_given(tmp_path):
+    db = tmp_path / "base.odb"
+    db.write_bytes(b"abc")
+    f = tmp_path / "6_final.sdc"
+    f.write_text(TEXT)
+    r = sdc_lint.lint_written_sdc(f, PORTS, db_sha256=DB, db_path=db, **{k: v for k, v in KW.items() if k != "margin"})
+    assert r["verdict"] == "FAIL" and any(e.startswith("db:") for e in r["errors"])
+    good = __import__("hashlib").sha256(b"abc").hexdigest()
+    r = sdc_lint.lint_written_sdc(f, PORTS, db_sha256=good, db_path=db, **KW)
+    assert r["verdict"] == "PASS" and r["db_check"].startswith("hashed")
