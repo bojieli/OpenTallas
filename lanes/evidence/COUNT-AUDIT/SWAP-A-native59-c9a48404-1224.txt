@@ -1,0 +1,6 @@
+SWAP native59 (QC) counted db 09acdbb56187 -> trim db c9a484041d47 (COORD GO 12-24, SIGN-QC-REST package)
+Record 76f84a8df21513fcdc653aadb209815a521bc451b339389dcb8167bd0ad4bfa6 (hub evidence/SIGN-QC-REST/native59_QC/signoff.json, read by COUNT-AUDIT): verdict SIGNED, profile minimal, reasons [], generated 2026-12-24T06:58:39Z, inputs.odb_sha256 = c9a484041d47ee93280ecbae7f6e7b5e6cd6f23a40a4906407761a1ac6844e91.
+TT setup wns -20.43 ps (117 violators; profile_gate setup_tt PASS, count limit -42); FF hold internal complete census 0 violators; DRC 0 (bound); sdc_lint PASS; unlinked_instances PASS.
+Golden SDC: constraint.regen.direct5.sdc beside the record (SIGN-QC-REST: byte-identical to the kit SDC, direct5.py on plan 8d92873b).
+DRC: SIGNED-DRC-SWEEP2 row OK real 16 of 1330; SEAM verdict folder EDGE-WAIVER/c9a484041d47.../ (source.sha equal full sha), all 16 ARTEFACT.
+Die fit: die_fit_row QC native59 c9a484041d47 FITS 0/0/0.
