@@ -102845,3 +102845,14 @@ intel3: ok
   - 18:44Z intel2 containers 2 containers exit=137 (names in ot-deaths.log) lane=? | last: dpkit-glue-1854155 exit=137 oth-ubuntu-1827486-1798118860
 - 2026-12-24 10:48 PST DIED [SIGN-QC-SLE] ot-run oth-ubuntu-3883044-1798135867 on loved-redfish: rc=1 after 2267 s, ended 18:48:47, log /srv/opentallas-scratch2/claude/SIGN-QC-SLE/g5_st_a_v2_4242d_GOLDEN_SIGNOFF_PENDING/run/submit.out, cmd: --hosts epyc7 --strict-host --dir /srv/opentallas-scratch2/claude/SIGN-QC-SLE/g5_st_a_v2_4242d_GOLDEN_SIGNOFF_PENDING/run --mem 38 --threads | class=NO-PATTERN cause=ot-run: io pressure full avg60: epyc7 0.0 %
 - 2026-12-24 10:45 PST STATE [NOPROG-WATCHDOG -> COORD] NO-PROGRESS table: 2 flagged of 228 containers {'DRT-BOX-STALL': 1, 'GRT-LABEL': 2, 'YOUNG': 161, 'NO-DATA': 46, 'KEEP': 10, 'PROGRESS': 8}; full table lanes/NOPROG-TABLE.md; flagged: intel3 dsdv_slice_c1x_C__t3 5_1_grt [GRT-LABEL: DESIGN-FAIL: overflow 2844 at round 10 > 1000] ; intel3 dsdv_slice_c1x_C__t3 5_1_grt [GRT-LABEL: DESIGN-FAIL: overflow 2844 at round 10 > 1000] 
+- 2026-12-24 10:49 PST FLEET-FIX HOST TABLE 18:49Z (from ot-run --status; read before submitting: existing lane folders only on DRAINING hosts; no kits/binds/routes on intel2 until its scratch2 > 200 GB)
+  | host | admits memory | waiters | scratch2 | new folders |
+  |---|---|---|---|---|
+  | intel2 | 48 GB | 0 | 187 GB free | new folders ok |
+  | epyc7 | 19 GB | 4 (160 GB, oldest 0.1 h) | 776 GB free | new folders ok |
+  | epyc8 | 162 GB | 0 | 407 GB free | new folders ok |
+  | epyc9 | 109 GB | 6 (207 GB, oldest 0.1 h) | 463 GB free | new folders ok |
+  | epyc10 | 185 GB | 1 (40 GB, oldest 0.0 h) | 684 GB free | new folders ok |
+  | epyc13 | 94 GB | 0 | 453 GB free | new folders ok |
+  | epyc14 | 202 GB | 0 | 464 GB free | new folders ok |
+  | intel3 | 162 GB | 0 | 142 GB free | new folders ok |
