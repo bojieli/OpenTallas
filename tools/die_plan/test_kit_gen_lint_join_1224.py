@@ -118,3 +118,16 @@ def test_the_plain_gen_lint_run_also_writes_the_hash(kd, monkeypatch):
     monkeypatch.setattr(GL, "lint", lambda *a, **k: dict(rec(), kit=str(kd), checks={}))
     assert GL.main([str(kd), "--no-yosys"]) == 0
     assert json.loads((kd / "gen_lint.json").read_text())["rtl_hash"] == rtl_lint.rtl_hash(kd)
+
+
+def test_a_change_of_config_mk_alone_changes_the_rtl_hash_and_the_old_pass_no_longer_counts(tmp_path):
+    """PR-REVIEW-4: defines / parameters live in config.mk; a PASS for other defines is not a PASS for this kit"""
+    (tmp_path / "rtl").mkdir()
+    (tmp_path / "rtl" / "a.sv").write_text("module a; endmodule\n")
+    cfg = tmp_path / "config.mk"
+    cfg.write_text("export DESIGN_NAME = a\nexport VERILOG_FILES = /work/rtl/a.sv\n")
+    h = rtl_lint.rtl_hash(tmp_path)
+    (tmp_path / "gen_lint.json").write_text(json.dumps(dict(verdict="PASS", issues=[], rtl_hash=h)))
+    assert rtl_lint.gen_lint_state(tmp_path)[0] == 0
+    cfg.write_text("export DESIGN_NAME = a\nexport VERILOG_FILES = /work/rtl/a.sv\nexport VERILOG_DEFINES = -DX\n")
+    assert rtl_lint.rtl_hash(tmp_path) != h and rtl_lint.gen_lint_state(tmp_path)[0] != 0

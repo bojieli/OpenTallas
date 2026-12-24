@@ -127,7 +127,8 @@ def test_goal_before_grt_still_joins_at_the_end(tmp_path):
 
 
 def test_a_flow_failure_does_not_wait_for_the_lint(tmp_path):
-    r, took = run(tmp_path, "import time\ntime.sleep(60)\nraise SystemExit(0)\n", r"if [ \$rc = 0 ]; then false; rc=\$?; fi; ", timeout=50)
+    # the killed subshell leaves its python child alive until the container ends; it must not hold the test's stdout/stderr pipes open
+    r, took = run(tmp_path, "import os, time\nos.close(1)\nos.close(2)\ntime.sleep(60)\nraise SystemExit(0)\n", r"if [ \$rc = 0 ]; then false; rc=\$?; fi; ", timeout=50)
     assert r.returncode == 1 and took < 30
 
 
