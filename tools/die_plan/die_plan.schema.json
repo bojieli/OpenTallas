@@ -8220,6 +8220,23 @@
       "type": "number",
       "minimum": 0
      },
+     "rowless_block": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+       "minw_um": {
+        "type": "number",
+        "exclusiveMinimum": 0
+       },
+       "maxn": {
+        "type": "integer",
+        "minimum": 1
+       },
+       "fixed": {
+        "type": "boolean"
+       }
+      }
+     },
      "idstrap_incore": {
       "enum": [
        "keep",

@@ -9366,6 +9366,60 @@ def install_place_blockages(kd, tn, t):
     return "place_blockage_gpl_pre.tcl", "place_blockage_dpl_pre.tcl"
 
 
+ROWLESS_FILES = (("rowless_block_pre.tcl", "PRE_GLOBAL_PLACE_TCL"), ("rowless_block_release.tcl", "PRE_DETAIL_PLACE_TCL"), ("rowless_block_post.tcl", "POST_DETAIL_PLACE_TCL"))
+
+
+def rowless_block_cfg(t):
+    """ROWLESS 12-24 (plan type key rowless_block {minw_um, maxn, fixed}; absent = off): the validated settings or None."""
+    r = (t or {}).get("rowless_block")
+    if r is None or r is False:
+        return None
+    if not isinstance(r, dict):
+        raise ValueError("rowless_block must be an object {minw_um, maxn, fixed}")
+    unknown = sorted(set(r) - {"minw_um", "maxn", "fixed"})
+    if unknown:
+        raise ValueError(f"rowless_block: unknown key(s) {unknown}")
+    cfg = dict(minw_um=float(r.get("minw_um", 1.08)), maxn=int(r.get("maxn", 20000)), fixed=bool(r.get("fixed", True)))
+    if not cfg["minw_um"] > 0 or cfg["maxn"] < 1:
+        raise ValueError(f"rowless_block: minw_um {cfg['minw_um']} must be > 0 and maxn {cfg['maxn']} >= 1")
+    return cfg
+
+
+def install_rowless_block(kd, tn, t):
+    """ROWLESS 12-24 (M11-SVC-HI, COORD): global placement counts area that has no placement row (rows cut by macro halos, taps, power) as free, so channels come out
+    over-full and the legalizer hangs for hours.  Plan key rowless_block {minw_um, maxn, fixed}: three hooks copied from the templates rowless_block_*.tcl.tmpl into the kit,
+    each CHAINING the kit's own hook of the same slot (read from config.mk; none = nothing to chain): the pre hook makes a hard dbBlockage over every area that is neither a row
+    segment (>= minw_um wide) nor under a macro before global placement and prints core-rows-macros-blocked as a % of core; the release hook (PRE_DETAIL_PLACE_TCL) counts cells
+    with the centre off rows, removes those blockages and (fixed) blocks the fixed edge/tap cells; the post hook removes the latter.  Key absent: nothing written (byte-identical kit).
+    -> the three file names or None."""
+    cfg = rowless_block_cfg(t)
+    if cfg is None:
+        return None
+    kd = Path(kd)
+    cfgp = kd / "config.mk"
+    lines = cfgp.read_text().splitlines()
+    env = (f"set ::env(OT_ROWLESS_BLOCK) 1\nset ::env(OT_ROWLESS_MINW) {cfg['minw_um']:.6g}\nset ::env(OT_ROWLESS_MAXN) {cfg['maxn']}\n"
+           f"set ::env(OT_ROWLESS_FIXED) {1 if cfg['fixed'] else 0}\n")
+    bases = {var: _last_hook(lines, var) for _, var in ROWLESS_FILES}
+    out = []
+    for name, var in ROWLESS_FILES:
+        txt = (Path(__file__).resolve().parent / (name + ".tmpl")).read_text().replace("@ENV@", env)
+        b = bases[var]
+        if name.endswith("pre.tcl"):
+            txt = txt.replace("  source @GBASE@\n", f"  source {b}\n" if b else "")
+        elif name.endswith("release.tcl"):
+            txt = txt.replace("  source @DBASE@\n", f"  source {b}\n" if b else "")
+        else:
+            txt = txt.replace("@PCHAIN@", f"  source {b}\n" if b else "")
+        (kd / name).write_text(txt)
+        out.append(name)
+    with cfgp.open("a") as f:
+        f.write("# ROWLESS 12-24 (plan partition_types.<type>.rowless_block): blockage over row-less area before global place, released before detail place; each hook chains the kit's own\n")
+        for name, var in ROWLESS_FILES:
+            f.write(f"override export {var} = /work/{name}\n")
+    return tuple(out)
+
+
 def repair_mode_of(t):
     """REPAIR-MODE 12-23: the plan type key repair_mode ('none' | 'stage1' | absent)."""
     v = (t or {}).get("repair_mode")
@@ -11710,6 +11764,7 @@ puts "OT_CLAND preserved $cland_refirm legally packed cells FIRM through DPL"
     install_pin_gap_guard(kd, tn, t)  # PIN-GAP 12-22: default on; plan key pin_gap_guard false + pin_gap_guard_waiver = report only
     install_pad_keepout(kd, tn, t)    # PAD-KEEPOUT 12-13: plan key pad_keepout, any type; key absent = off (S81-LEAF-OVF 12-17)
     install_place_blockages(kd, tn, t)   # PLACE-BLOCKAGE 12-23: plan key place_blockages; key absent = nothing written
+    install_rowless_block(kd, tn, t)     # ROWLESS 12-24: plan key rowless_block; key absent = nothing written
     install_repair_mode(kd, tn, t)       # REPAIR-MODE 12-23: plan key repair_mode 'stage1' = no 3_4 / 5_1 repair (nr_patch.sh); absent / 'none' = nothing
     write_partition_freeze(P, tn, kd, planned_pins, private_clock_mesh=private_clock_info)
     if os.environ.get("OT_HOOK_MANIFEST", "0").strip() == "1":   # GENBUG-4 opt-in: hooks.manifest (kits stay byte-equal without it)
