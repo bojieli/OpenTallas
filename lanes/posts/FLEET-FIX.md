@@ -4693,3 +4693,14 @@
   | epyc13 | 185 GB | 0 | 287 GB free | new folders ok |
   | epyc14 | 52 GB | 1 (14 GB, oldest 0.0 h) | 322 GB free | new folders ok |
   | intel3 | 149 GB | 0 | 152 GB free | new folders ok |
+- 2026-12-24 14:56 PST FLEET-FIX -> COORD NEW FAILED KIT(S) 22:56Z (read-only watch; owner lane in column; no restart by me):
+  - 22:38Z epyc8 runitem runitem-sle_ctl__cla4f6f12f-53fd0722  lane=QC-* | (no error line in journal)
+  - 22:41Z epyc8 containers 3 containers exit=137 (names in ot-deaths.log) lane=? | last: dpkit-hd_lep0N-2064686 exit=137 oth-ubuntu-2063639-1798146180
+  - 22:47Z epyc9 containers 2 containers exit=137 (names in ot-deaths.log) lane=? | last: dpkit35-dsdv_slice_c1x_C__t7-1772290 exit=137 oth-ubuntu-1728611-1798151203
+  - 22:42Z epyc10 runitem runitem-ot_s81sl_kv_leaf__t2-85084e6b  lane=S81-* | (no error line in journal)
+  - 22:51Z epyc10 runitem runitem-svc_hi_dsdv_svc_rs__t6_rs-8bb62835  lane=M11-SVC-HI | (no error line in journal)
+  - 22:51Z epyc10 containers 2 containers exit=137 (names in ot-deaths.log) lane=? | last: dpkit-svc_lo_dsdv_svc_rs__t5-1399110 exit=137 oth-ubuntu-1397508-1798138873
+  - 22:42Z epyc13 containers 4 containers exit=137 (names in ot-deaths.log) lane=? | last: dpkit-svc_lo_dsdv_svc_rs__t4-59739 exit=137 oth-ubuntu-27477-1798116779
+  - 22:33Z epyc14 marker FAIL_PREFLOOR.stale_goal_do-3_5_22-33 KV-WIDE/kit_pv_v3_G2d_nr/work/gen/kv3_pv_v3 lane=KV-PV-REBUILD | FAIL_PREFLOOR stage resume: goal do-3_5_place_dp unsupported
+  - 22:43Z intel2 containers 1 containers exit=137 (names in ot-deaths.log) lane=? | last: otc-2011100-5870 exit=137 oth-ubuntu-2008132-1798113662
+  - 22:44Z intel3 containers 3 containers exit=137 (names in ot-deaths.log) lane=? | last: w3b_bays_i3 exit=137 oth-ubuntu-2703087-1798152144
