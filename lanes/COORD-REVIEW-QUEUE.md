@@ -118153,3 +118153,14 @@ intel3: ok
 - 2026-12-24 00:21 PST DIED [TRUTH-RECHECK] ot-run oth-ubuntu-1958447-1798100299 on mighty-parakeet: rc=1 after 209 s, ended 08:21:43, log none, cmd: --die --mem 43 --threads 8 --hosts epyc13 --dir /srv/opentallas-scratch2/claude/TRUTH-RECHECK/dt1224/slw_su_l1__clcc9d0155-9c531766129a -- p | class=NO-LOG cause=rc 1 after 209 s: no log at none (the job named no log; stdout/stderr were not files)
 - 2026-12-24 00:21 PST DIED [TRUTH-RECHECK] ot-run oth-ubuntu-2853744-1798100402 on outgoing-giraffe: rc=1 after 121 s, ended 08:21:49, log none, cmd: --die --mem 48 --threads 8 --hosts epyc8 --dir /srv/opentallas-scratch2/claude/TRUTH-RECHECK/dt1224/sle_st_a_v1__cl989804f6__cl18eece69-32c9 | class=NO-LOG cause=rc 1 after 121 s: no log at none (the job named no log; stdout/stderr were not files)
 - 2026-12-24 00:21 PST DIED [TRUTH-RECHECK] ot-run oth-ubuntu-1962821-1798100305 on mighty-parakeet: rc=1 after 210 s, ended 08:21:48, log none, cmd: --die --mem 43 --threads 8 --hosts epyc13 --dir /srv/opentallas-scratch2/claude/TRUTH-RECHECK/dt1224/coll_ft__cla4a25d77-58a9891160cc -- pyt | class=NO-LOG cause=rc 1 after 210 s: no log at none (the job named no log; stdout/stderr were not files)
+- 2026-12-24 00:21 PST FLEET-FIX -> COORD NEW FAILED KIT(S) 08:21Z (read-only watch; owner lane in column; no restart by me):
+  - 08:15Z epyc7 containers 2 containers exit=137 (names in ot-deaths.log) lane=? | last: distracted_nobel exit=137 
+  - 08:13Z epyc8 containers 2 containers exit=137 (names in ot-deaths.log) lane=? | last: dsdvlive_swA exit=137 
+  - 08:13Z epyc10 runitem runitem-dsdv_slice_c3x_C__t1-fe1c1af8  lane=S81-* | (no error line in journal)
+  - 08:16Z epyc10 runitem runitem-svc_lo_dsdv_svc_rs__t1-514e7be1  lane=CLOSURE-SVC-LO | (no error line in journal)
+  - 08:14Z epyc10 KW_FAIL chainb_trial_c3xmid_low2.log S81-DSDV-DEAD/b5 lane=S81-DSDV-DEAD | KW_FAIL gen: KIT_RTL_CLOSURE {} REGION_GUIDE none: type dsdv_slice_c3x_C__t1 has no placement_guides; no spec 
+  - 08:13Z epyc10 KW_FAIL runitem.log S81-DSDV-DEAD/b5/kitb_trial_c3xmid_low2/specs lane=S81-DSDV-DEAD | KW_FAIL gen: KIT_RTL_CLOSURE {} REGION_GUIDE none: type dsdv_slice_c3x_C__t1 has no placement_guides; no spec 
+  - 08:08Z epyc13 marker NEXT_ITERATION.json SIGN-S81-1222/pool/ot_s81sl_leaf__t34/kit lane=S81-* | }
+  - 08:07Z epyc14 runitem runitem-ot_s81sl_kv_leaf__t2-b51da656  lane=S81-* | (no error line in journal)
+  - 08:04Z epyc14 containers 1 containers exit=137 (names in ot-deaths.log) lane=? | last: wonderful_nash exit=137 
+- 2026-12-24 00:21 PST DIED [TRUTH-RECHECK] ot-run oth-ubuntu-2869387-1798100412 on outgoing-giraffe: rc=1 after 114 s, ended 08:21:52, log none, cmd: --die --mem 48 --threads 8 --hosts epyc8 --dir /srv/opentallas-scratch2/claude/TRUTH-RECHECK/dt1224/sle_st_a_v2__pv4242de79-d1fd73cad5de --  | class=NO-LOG cause=rc 1 after 114 s: no log at none (the job named no log; stdout/stderr were not files)
