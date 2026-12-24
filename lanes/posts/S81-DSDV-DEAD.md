@@ -485,3 +485,12 @@
   (3) Old arms vs w5 routed neighbours (armcheck2.py): armb_t4 (plan_B5rs_t4 52f6e0a85b8c) does NOT fit: 14/14 buses off, -129.6 um x12, -1045.44 um x2; armb_t5 (6f04d6627901) does NOT fit: 8/8 off by -1028.16 um; armb_t8g (339cfe095783) FITS 22/22. So t4 detailed route is a routability test only; t5 GRT too.
   Violations, detailed route (5_2_route.tmp.log, epyc14, 09:37Z): t4 still in iteration 0 (10% 43,890; 20% 49,059; 30% 68,919; 40% 97,412; 50% 101,493; 60% 134,425; 70% 137,619). t8g: iteration 0 ended at 218,585; iteration 1 at 90% 61,703 (10% 199,228 -> 90% 61,703). The end-it rule (after iteration 3 falling by less than half and above 10,000) cannot apply yet to either.
   (4) trial_t10R2 (OUTLINE-FIT row 9401b4df) bound as soon as the w5 sidecar arrives; I told START-PROVIDER what I know of compose_sidecar_408.
+- 2026-12-24 01:43 PST S81-DSDV-DEAD 10:10Z ended arms, all epyc14, each ended by exact pid of its ot-run after ps -p showed the --dir (kill, then ps: gone with children):
+  block | pid | ended/kept | memory request freed
+  t4X4 placement (armb_t4X4) | 3341265 | ended | 64 GB
+  t8Xc placement (armb_t8Xc) | 3349668 | ended | 64 GB
+  kv512d2c place (kitb_kv512d2c) | 3121566 | ended | 48 GB
+  t10X global route (armb_t10X) | 3272912 | ended | 64 GB
+  t5 global route (armb_t5) | 3391258 | ended | 64 GB
+  total 304 GB requested. Kept: armb_t4 and armb_t8g (detailed route), kv512V4 placement on epyc7 (ot-run 872353) until the wide kv512 is ready. Databases, logs and DEAD_* pictures stay on disk and in VISUAL-1223 (t4X4/t8Xc had no 3_place.odb yet). Input for the wide rows: t8 = armb_t8g GRT 827 (picture DEAD_t8g), kv512 = DEAD_kv512 (GRT 1272 iter4 / final 625, 22 bins), t10 = armb_t10X GRT log.
+  Wide rows: spread_type.py from merge 26178486 running on epyc8 now for t8Xc (->plan_B5rs_t8W.json) and kv512V4 (->plan_B5rs_kv512W.json), floor 60 um (no D/C measured).

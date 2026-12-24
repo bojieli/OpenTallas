@@ -118736,3 +118736,12 @@ intel3: ok
   168 min | SIGN-QC-QFD-OWN | ..cratch2/claude/private/SIGN-QC-QFD-OWN/cbx_mdrc3 | asked epyc9 | declared 64 -> keep (?) | client-blocked allow_empty": "(^|>)ot_rom_4096x266_m8(\\$[0-9]+)?\\$" | admits now: epyc14,epyc10,epyc8,epyc7
   104 min | S81-COL-STAGE2 | ..col_h9_r2__t1__clce45cab5__pvb7e88dd2/s2close_r1 | asked epyc10 | declared 100 -> keep (?) | gate@epyc10 ot-heavy: BLOCKED 101 min on civil-redfish by memory: SIMPLE_PEAK: MemAvailable 237 - 100  | admits now: epyc8,epyc7
   31 min | DIE-HEAD-PIPE | ..las-scratch2/claude/DIE-HEAD-PIPE/runs/kit2h_mrg | asked intel2 | declared 96 -> keep (?) | gate@intel2 ot-heavy: waiting for memory on tolerant-swine: SIMPLE_PEAK: MemAvailable 116 - 128 headro | admits now: epyc8,epyc7
+- 2026-12-24 01:43 PST S81-DSDV-DEAD 10:10Z ended arms, all epyc14, each ended by exact pid of its ot-run after ps -p showed the --dir (kill, then ps: gone with children):
+  block | pid | ended/kept | memory request freed
+  t4X4 placement (armb_t4X4) | 3341265 | ended | 64 GB
+  t8Xc placement (armb_t8Xc) | 3349668 | ended | 64 GB
+  kv512d2c place (kitb_kv512d2c) | 3121566 | ended | 48 GB
+  t10X global route (armb_t10X) | 3272912 | ended | 64 GB
+  t5 global route (armb_t5) | 3391258 | ended | 64 GB
+  total 304 GB requested. Kept: armb_t4 and armb_t8g (detailed route), kv512V4 placement on epyc7 (ot-run 872353) until the wide kv512 is ready. Databases, logs and DEAD_* pictures stay on disk and in VISUAL-1223 (t4X4/t8Xc had no 3_place.odb yet). Input for the wide rows: t8 = armb_t8g GRT 827 (picture DEAD_t8g), kv512 = DEAD_kv512 (GRT 1272 iter4 / final 625, 22 bins), t10 = armb_t10X GRT log.
+  Wide rows: spread_type.py from merge 26178486 running on epyc8 now for t8Xc (->plan_B5rs_t8W.json) and kv512V4 (->plan_B5rs_kv512W.json), floor 60 um (no D/C measured).
