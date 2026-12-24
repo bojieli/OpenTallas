@@ -11006,3 +11006,4 @@
 - 2026-12-24 08:41 PST FLEET-FIX URGENT TO COORD (direct): local machine / free 16 GB < 20 GB
 - 2026-12-24 08:44 PST FLEET fleet-watch ALERT epyc8: MEM<100GB. MemAvailable 91 GB of 1007, scratch2 free 503 GB, load 77.75 (hw threads 96), job threads ?/?. Redirect the next launches.
 - 2026-12-24 08:45 PST FLEET watch: epyc8 MemAvailable 8.7% (line 10%, level 1). Top 3 by memory: 94 GB /dpkit-kv3_pv_v1n-922698 paused=false oth-ubuntu-920433-1798104759;67 GB /prd-s2eco-dp_kv3_hgi_v8-1244202 paused=false oth-ubuntu-4001292-1798095465;66 GB /dpkit-kv3_pv_v1n-2833686 paused=false oth-ubuntu-2831714-1798108815; No action by me.
+- 2026-12-24 08:47 PST FLEET hourly rt/current promotion: 645cb195ec98 -> 4254ea4a2525 (rc 4); lanes that asked: STACK-TOOLS (9b4e183fc539), TOOL-CHECKS, KV-AREA-HUB
