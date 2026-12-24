@@ -54,6 +54,7 @@ import os
 import re
 import shutil
 import subprocess
+import time
 import sys
 from pathlib import Path
 
@@ -866,6 +867,63 @@ def lint(kd, plan_dir=None, yosys=True, image=IMAGE, mem_gb=8, probe_only=False)
                 note="BUILD check (OWNER 12.27 d), not a sign-off check")
 
 
+PENDING = "LINT_PENDING"
+HEARTBEAT_S = 30
+
+
+def _atomic(path, text):
+    tmp = path.with_name(path.name + f".tmp{os.getpid()}")
+    tmp.write_text(text)
+    tmp.replace(path)
+
+
+def mark_pending(kd):
+    """GEN-LINT-JOIN 12-24 (OT_GEN_LINT_JOIN=grt): the kit is written, its lint has not started: LINT_PENDING (state queued, the RTL hash) and NO gen_lint.json,
+    so run_kit's join can never read an older verdict for this kit"""
+    kd = Path(kd)
+    (kd / "gen_lint.json").unlink(missing_ok=True)
+    _atomic(kd / PENDING, json.dumps(dict(state="queued", rtl_hash=rtl_lint.rtl_hash(kd), marked=time.time(), beat=time.time())) + "\n")
+
+
+def join_pending(kd, plan_dir=None, yosys=True, image=IMAGE, mem_gb=8, probe_only=False):
+    """the detached lint of a LINT_PENDING kit: state running + a heartbeat while it lints, the verdict (gen_lint.json, with the RTL hash it judged) written BEFORE
+    LINT_PENDING goes away; a FAIL or a crash also marks the kit (FAIL_PREFLOOR).  -> the verdict record"""
+    import threading
+    kd = Path(kd)
+    h0 = rtl_lint.rtl_hash(kd)
+    stop = threading.Event()
+
+    def beat():
+        while True:
+            try:
+                _atomic(kd / PENDING, json.dumps(dict(state="running", rtl_hash=h0, pid=os.getpid(), beat=time.time())) + "\n")
+            except OSError:
+                pass
+            if stop.wait(HEARTBEAT_S):
+                return
+    t = threading.Thread(target=beat, daemon=True)
+    t.start()
+    try:
+        try:
+            rec = lint(kd, plan_dir, yosys, image, mem_gb, probe_only=probe_only)
+            h1 = rtl_lint.rtl_hash(kd)
+            if h1 != h0:
+                rec["issues"] = list(rec.get("issues") or []) + [f"rtl_hash: the RTL changed while the lint ran ({h0[:12]} -> {h1[:12]})"]
+                rec["verdict"] = "FAIL"
+        except BaseException as error:               # a crashed lint is FAIL, never PASS
+            rec = dict(schema="opentallas.kit_gen_lint.v1", kit=str(kd), verdict="FAIL", checks={}, issues=[f"gen_lint crashed: {type(error).__name__}: {error}"])
+        rec["rtl_hash"] = h0
+        _atomic(kd / "gen_lint.json", json.dumps(rec, indent=1) + "\n")
+        if rec["verdict"] != "PASS":
+            with open(kd / "FAIL_PREFLOOR", "a") as f:
+                f.write("FAIL_PREFLOOR gen_lint (FAIL or NOT RUN)\n")
+        return rec
+    finally:
+        stop.set()
+        t.join(5)
+        (kd / PENDING).unlink(missing_ok=True)
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("kit", type=Path)
@@ -873,9 +931,25 @@ def main(argv=None):
     ap.add_argument("--no-yosys", action="store_true", help="static checks only (unit tests / hosts without docker)")
     ap.add_argument("--image", default=IMAGE)
     ap.add_argument("--mem", type=int, default=8, help="yosys container memory cap, GB")
+    ap.add_argument("--mark-pending", action="store_true", help="GEN-LINT-JOIN: write LINT_PENDING + the RTL hash and drop any older gen_lint.json; no lint")
+    ap.add_argument("--join-pending", action="store_true", help="GEN-LINT-JOIN: lint a LINT_PENDING kit detached (heartbeat; verdict + RTL hash before the marker goes)")
     ap.add_argument("--probe-only", action="store_true", help="COORD 11-29: private probe_only kit (goal <= grt): seat_miss UNKNOWN-only is a typed WARN")
     a = ap.parse_args(argv)
+    if a.mark_pending:
+        mark_pending(a.kit)
+        print("GEN_LINT PENDING", a.kit)
+        return 0
+    if a.join_pending:
+        rec = join_pending(a.kit, a.plan_dir, not a.no_yosys, a.image, a.mem, probe_only=a.probe_only)
+        print("GEN_LINT", rec["verdict"], "issues", len(rec.get("issues") or []), "(detached, joined by run_kit)")
+        for i in (rec.get("issues") or [])[:30]:
+            print("  - GEN_LINT FAIL", i)
+        return int(rec["verdict"] != "PASS")
     rec = lint(a.kit, a.plan_dir, not a.no_yosys, a.image, a.mem, probe_only=a.probe_only)
+    try:
+        rec["rtl_hash"] = rtl_lint.rtl_hash(a.kit)           # the RTL this verdict judged (run_kit's gen-lint join compares it)
+    except Exception:                                        # noqa: BLE001 -- a kit without a readable RTL list keeps its verdict, without a hash
+        pass
     (Path(rec["kit"]) / "gen_lint.json").write_text(json.dumps(rec, indent=1) + "\n")
     print("GEN_LINT", rec["verdict"], "issues", len(rec["issues"]),
           " ".join(f"{n}={r['verdict']}" for n, r in rec["checks"].items()))
