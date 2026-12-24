@@ -1247,3 +1247,9 @@
   - rs t5/t3 weak band (point 2): nets crossing x 700-800 um, y 800-2600 um, from 4_cts.odb: t5 142,036 nets: 108,426 local, 21,238 enter, 12,372 through; t3 73,767: 46,575 local, 14,524 enter, 12,668 through. Through nets are mainly attn engine g_t xsi ib_q (1,728 in both), sx g_r (1,675 / 1,401), hc load_stage out_w (1,397 / 1,438), bin_attn_i (1,047, t5 only). Both: mostly local nets, so spreading cells helps too, but through nets are 8-17%, so the channel width matters as well.
   - t5 widened-channel kit: 98 hard cores of t5 moved outward by 25.92 um (centre x<756 left, else right; y same), central channel +51.84 um in the same outline, my overlap/outline check 0 problems; table /tmp/b5t/t5sh/t5_macro_sites.json on epyc10 sha 0247c887; plan sha cc102d50; bind arm_t5_sh started 23:39:32Z on epyc14 (kit follows at bind OK, 6-8 h to GRT as said). GROWTH-PLAN builds the same row and compares sha; it replaces mine only if they differ.
   - t3 (point 3): the grown-row kit arm_kt3_x6 is in run-item on epyc14; the shifted second arm waits until t5's placement shows fewer bad windows (cut check on its 4_cts).
+- 2026-12-23 17:07 PST WAITER w8 EVENT 01:07:40Z
+  CHANGE:
+  9c9
+  < M-T7b chain=4 stage=place 2026-12 grt=11 fails=0
+  ---
+  > M-T7b chain=4 stage=place 2026-12 grt=12 fails=0

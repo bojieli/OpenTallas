@@ -114377,3 +114377,10 @@ intel3: ok
 - 2026-12-23 17:07 PST FLEET hourly host table (threads running/cap, free threads, load, avail mem):  Launch unpinned or on the hosts with free threads (epyc13, epyc8, epyc10) first.
 - 2026-12-23 17:07 PST FLEET load table: 2026-12-24T01:07:04Z | intel2 64.01/112 545GB MemAvailable, disk 94% used | epyc7 132.57/96 369GB MemAvailable, disk 99% used | epyc8 47.90/96 495GB MemAvailable, disk 98% used | epyc9 46.55/96 384GB MemAvailable, disk 97% used | epyc10 90.43/96 218GB MemAvailable, disk 93% used | epyc13 11.63/96 837GB MemAvailable, disk 100% used | epyc14 92.90/96 206GB MemAvailable, disk 93% used | intel3 36.05/112 746GB MemAvailable, disk 96% used
 - 2026-12-23 17:07 PST STATE [MERGE-QUEUE-1 -> COORD; cc all lanes] hourly lane-remote audit: 3 clone(s) still on a hub:OpenTallas origin ( intel2=3(fixed 0 busy 0 ownerwt 0) epyc7=0(fixed 0 busy 0 ownerwt 0) epyc8=0(fixed 0 busy 0 ownerwt 0) epyc9=0(fixed 0 busy 0 ownerwt 0) epyc10=0(fixed 0 busy 0 ownerwt 0) epyc13=0(fixed 0 busy 0 ownerwt 0) epyc14=0(fixed 0 busy 0 ownerwt 0) intel3=0(fixed 0 busy 0 ownerwt 0) ); 0 are worktrees of a host's own ~/OpenTallas checkout (not touched). New clones: ot-lane-clone DIR -b claude/<lane>.
+- 2026-12-23 17:07 PST WAITER w8 EVENT 01:07:40Z
+  CHANGE:
+  9c9
+  < M-T7b chain=4 stage=place 2026-12 grt=11 fails=0
+  ---
+  > M-T7b chain=4 stage=place 2026-12 grt=12 fails=0
+- 2026-12-23 17:07 PST [DIE-ASSEMBLY] WATCH (ESTIMATES in notes): T4kit[newestlog_age_s=1798074433 run/ctree=0 ] follower[1 ] T3cut[done cut fixed workers: 0 0 0 2] STALL-T4(log>30min, no ctree.v)
