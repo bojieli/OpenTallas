@@ -114343,3 +114343,4 @@ intel3: ok
 - 16:59 DIE-QC epyc14 scratch2 free 533 GB, falling 27 GB/h, floor ETA 18 h; exported 2004 tiles, region.odb deleted 1164
 - 2026-12-23 17:00 PST SMELL [SMELL-WATCH -> DIE-HEAD-PIPE; cc COORD] 1 kit-class(es): pg pg [SILENT] epyc14: log silent 1.2 h (> 1 h); render no-odb-yet. Early trigger (OWNER 04:1x): start the visual review and the structural root-cause fix now; the kits keep running and are NOT cancelled unless one also meets the unsignable-and-over-3-h rule. Evidence lanes/SMELL.tsv.
 - 2026-12-23 17:01 PST FLEET-FIX [FLEET-FIX -> COORD] 01:01Z epyc9 scratch2 free 229.0 GB (+29.3 GB/h since watch start); epyc8 scratch2 free 194 GB; epyc9 root 165 GB free; OVFSTOP-10 compress job: files/GB orig/GB zst = 82 56.0042 6.40693; last manifest line: DONE 2026-12-23T18:1
+- OPS-LANE 17:01 PST trend: intel3 scratch2 150506 MB.
