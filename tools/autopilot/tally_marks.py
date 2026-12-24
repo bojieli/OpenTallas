@@ -460,7 +460,7 @@ def _edge_verdict_why(lanes, sha, seam_sha, total):
         return "the SEAM verdict copy is not a readable verdict"
     if not ok:
         return "the SEAM verdict copy does not show every marker of every pass ARTEFACT (first pass %s of total %d)" % (marks[0] if marks else "-", total)
-    return _edge_markers_why(lanes, sha, marks, ver)
+    return _edge_markers_why(lanes, sha, marks, ver, d.get("reported_per_pass"))
 
 
 _RPT_BLOCK = re.compile(r"violation type:[ \t]*(.*)\n(?:[^\n]*\n)*?[ \t]*bbox = \(([-\d.]+), ([-\d.]+)\) - \(([-\d.]+), ([-\d.]+)\) on Layer (\S+)")
@@ -473,7 +473,7 @@ def _rpt_keys(text):
     return out if len(out) == heads else None
 
 
-def _edge_markers_why(lanes, sha, marks, ver):
+def _edge_markers_why(lanes, sha, marks, ver, rpp=None):
     """COORD 12-23 (hd_spn: 3395 per-pass sum vs 3394 distinct): the verdict rows are compared with the markers THEMSELVES, as SET EQUALITY: the distinct
     (rule, layer, box in nm) keys over every per-pass report of lanes/evidence/EDGE-WAIVER/<sha>/ (p<i>.rpt + p<i>.done.txt, i = 1..passes of the verdict json)
     must be exactly the keys of verdict.tsv there: no missing, no extra, no duplicate row, one verdict per key (all ARTEFACT), first_pass and the per-pass presence
@@ -482,6 +482,11 @@ def _edge_markers_why(lanes, sha, marks, ver):
     d = lanes / "evidence" / "EDGE-WAIVER" / sha
     if not d.is_dir():
         return "no per-pass marker evidence folder evidence/EDGE-WAIVER/%s/" % sha[:12]
+    # COORD 12-24 (hd_spn be95616542fa, SEAM-REVIEW): the verdict json's markers[] counts each marker under the pass it was FIRST seen in (a marker seen in passes 2 and 6 is filed
+    # under 2); the distinct markers of a pass report are reported_per_pass[p].  The per-pass count is compared with reported_per_pass; the real protection (every distinct marker of
+    # every pass has exactly one verdict row, first-seen counts == markers[]) stays strict below.  A verdict without reported_per_pass gets it computed from the rows, no free pass.
+    if rpp is not None and not (isinstance(rpp, list) and len(rpp) == len(marks) and all(isinstance(x, int) and not isinstance(x, bool) for x in rpp)):
+        return "the verdict json's reported_per_pass is not one count per pass"
     passes = []
     for i, want in enumerate(marks, 1):
         try:
@@ -494,8 +499,8 @@ def _edge_markers_why(lanes, sha, marks, ver):
             return "pass %d report has a violation block without a bbox line" % i
         if not m or int(m.group(1)) != len(keys):
             return "pass %d: done.txt markers=%s is not the report's %d blocks" % (i, m.group(1) if m else "-", len(keys))
-        if len(set(keys)) != want:
-            return "pass %d: the report has %d distinct markers, the verdict says %d" % (i, len(set(keys)), want)
+        if rpp is not None and len(set(keys)) != rpp[i - 1]:
+            return "pass %d: the report has %d distinct markers, the verdict's reported_per_pass says %d" % (i, len(set(keys)), rpp[i - 1])
         passes.append(set(keys))
     try:
         lines = [l for l in (d / "verdict.tsv").read_text().split("\n") if l.strip()]
@@ -521,6 +526,10 @@ def _edge_markers_why(lanes, sha, marks, ver):
     union = set().union(*passes)
     if union != set(rows):
         return "verdict.tsv rows are not the distinct markers of the pass reports: %d missing, %d extra" % (len(union - set(rows)), len(set(rows) - union))
+    if rpp is None:                       # computed from the reports and verdict.tsv: the rows' presence strings must give the reports' distinct counts
+        for i, ps in enumerate(passes):
+            if sum(1 for _k, (_fp, rp) in rows.items() if rp[i:i + 1] == "Y") != len(ps):
+                return "pass %d: the verdict has no reported_per_pass and the rows' presence strings do not give the report's %d distinct markers" % (i + 1, len(ps))
     for key, (fp, rep) in rows.items():
         present = "".join("Y" if key in ps else "-" for ps in passes)
         if rep != present or fp != present.index("Y") + 1:

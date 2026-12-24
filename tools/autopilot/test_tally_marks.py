@@ -885,7 +885,7 @@ def _verdict(total=1196, **kw):
     for k, p in enumerate(ps, 1):
         for i in p:
             first.setdefault(i, k)
-    d = {"grids": [[0, 1, 0, 1]] * 3, "markers": [len(set(p)) for p in ps], "verdicts": {"first seen in pass %d: ARTEFACT" % k: sum(1 for v in first.values() if v == k) for k in (1, 2, 3)},
+    d = {"grids": [[0, 1, 0, 1]] * 3, "markers": [sum(1 for v in first.values() if v == k) for k in (1, 2, 3)], "reported_per_pass": [len(set(p)) for p in ps], "verdicts": {"first seen in pass %d: ARTEFACT" % k: sum(1 for v in first.values() if v == k) for k in (1, 2, 3)},
          "anomaly": 0, "pass1_real": 0, "pass1_undecided": 0, "pass1_real_or_undecided": []}
     d.update(kw)
     return d
@@ -1111,7 +1111,7 @@ def test_the_verdict_json_counts_must_be_the_rows_counts(tmp_path):
     v["verdicts"] = dict(v["verdicts"], **{"first seen in pass 3: ARTEFACT": v["verdicts"]["first seen in pass 3: ARTEFACT"] + 1})
     assert "first-seen counts" in _edge_refusal(tmp_path, "j", verdict=v)[0]
     v = _verdict()
-    v["markers"][1] += 1
+    v["reported_per_pass"][1] += 1
     assert "distinct markers" in _edge_refusal(tmp_path, "k", verdict=v)[0]
 
 
@@ -1122,7 +1122,7 @@ def test_a_report_block_without_a_bbox_fails(tmp_path):
 
 def test_a_report_with_more_distinct_markers_than_the_verdict_json_says_fails(tmp_path):
     v = _verdict()
-    v["markers"][1] -= 1                                              # the other direction: no tolerance either way
+    v["reported_per_pass"][1] -= 1                                    # the other direction: no tolerance either way
     assert "distinct markers" in _edge_refusal(tmp_path, "more", verdict=v)[0]
 
 
@@ -1141,3 +1141,29 @@ def test_a_non_utf8_evidence_file_refuses_and_does_not_raise(tmp_path, name):
     (d / "evidence" / "EDGE-WAIVER" / sha / name).write_bytes(b"\xff\xfe\x80 not utf-8\n")
     M.set_sweep(d, [r])
     assert M._EDGE_BAD and sha not in M._EDGE
+
+
+def test_a_marker_seen_in_two_passes_is_filed_under_its_first_pass_and_still_passes(tmp_path):
+    """COORD 12-24 (hd_spn be95616542fa): markers[] counts rows by FIRST pass, reported_per_pass is what each report holds; key 0 is in passes 1, 2 and 3"""
+    v = _verdict()
+    assert v["markers"][1] != v["reported_per_pass"][1] and v["reported_per_pass"][2] == v["markers"][2] + 1 and not _edge_refusal(tmp_path, "rep", verdict=v)[0]
+
+
+def test_a_verdict_without_reported_per_pass_is_computed_from_the_reports_and_rows(tmp_path):
+    v = _verdict()
+    del v["reported_per_pass"]
+    assert not _edge_refusal(tmp_path, "norpp", verdict=v)[0]
+    why = _edge_refusal(tmp_path, "norpp2", verdict=dict(v), tsv_mut=lambda ls: [l.replace("YYY", "YY-", 1) for l in ls])[0]
+    assert why and "presence strings" in why
+
+
+def test_reported_per_pass_must_be_one_int_per_pass(tmp_path):
+    for bad in ([1, 2], "x", [1196, 2392, "3"], [1196, 2392, True]):
+        v = _verdict()
+        v["reported_per_pass"] = bad
+        assert "reported_per_pass" in _edge_refusal(tmp_path, "bad%d" % len(str(bad)), verdict=v)[0], bad
+
+
+def test_a_marker_of_a_pass_report_with_no_verdict_row_is_refused(tmp_path):
+    why, _ = _edge_refusal(tmp_path, "miss", tsv_mut=lambda ls: ls[:-1])
+    assert "missing" in why and "1 missing" in why
