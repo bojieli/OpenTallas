@@ -21,7 +21,7 @@ def ns_for():
     def lef_pin_rects(lef, names):
         ASKED.append(set(names))
         return {n: [("M7", 0.0, 0.0, 1.0, 1.0)] for n in names}, None
-    ns = {"_lef_pin_rects": lef_pin_rects, "TAP_PORT_NEAR_X_UM": 0.01}
+    ns = {"_lef_pin_rects": lef_pin_rects, "TAP_PORT_NEAR_X_UM": 0.01, "TAP_STAGE_PIN_FIX": False, "TAP_M9_PORT_FIX": False}
     for n in tree.body:
         if isinstance(n, ast.FunctionDef) and n.name in ("check_written_ports", "classify_port_box"):
             exec(compile(ast.Module([n], []), str(SRC), "exec"), ns)

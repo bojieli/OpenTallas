@@ -11,7 +11,7 @@ CONSTS = {"M9_PORT_W_UM", "M9_PORT_L_UM", "M9_PORT_GAP_UM", "TAP_PIN_W_UM", "TAP
 
 
 def ns_for(fix, pin_rects, stub=None):
-    ns = {"math": math, "os": __import__("os"), "TAP_M9_PORT_FIX": fix, "TAP_M9_TRY_TRACK": False, "TAP_M9_FIXED": [], "TAP_M9_UNFIXED": [], "_PIN_CACHE": {}, "_PIN_NAMES": [],
+    ns = {"math": math, "os": __import__("os"), "TAP_STAGE_PIN_FIX": False, "TAP_M9_PORT_FIX": fix, "TAP_M9_TRY_TRACK": False, "TAP_M9_FIXED": [], "TAP_M9_UNFIXED": [], "_PIN_CACHE": {}, "_PIN_NAMES": [],
           "WRITTEN_PORTS": [], "TAP_PIN_PG_CLEAR": False, "TAP_PIN_SNAP": True, "TAP_STUB_ON_TERMINAL": False, "TAP_M8_PORTS": None, "TAP_STUB_OBS": None,
           "TAP_TERMINAL_LEF": lambda part: "x.lef", "die_m8_stripes": lambda P: [], "TAP_STUB_IGNORE_MODEL_PG": False, "TAP_PORT_NEAR_X_UM": 0.01}
     for n in tree.body:
