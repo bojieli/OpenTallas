@@ -88,7 +88,7 @@ QC	qfd_qc_su_lane_w_l5	die-obligation	WINDOW-EDGE DISMISSED (OWNER 12-23): 671 m
 QC	qfd_qc_su_lane_w_l6	die-obligation	WINDOW-EDGE DISMISSED (OWNER 12-23): 672 markers (sweep row, db 1e3fb02dcaea, real 5), SEAM verdict 21ebabff8182, former text: DRC-FAIL(former text): 5 real markers (fresh drc_truth, SIGNED-DRC-SWEEP2	DIE-QC	ECO	die-side obligation (ties, relay, receipts) owned by the die lane	signed
 QC	qfd_qc_su_lane_w_l7	die-obligation	WINDOW-EDGE DISMISSED (OWNER 12-23): 636 markers (sweep row, db e779126ba032, real 5), SEAM verdict 739672db3105, former text: DRC-FAIL(former text): 5 real markers (fresh drc_truth, SIGNED-DRC-SWEEP2	DIE-QC	ECO	die-side obligation (ties, relay, receipts) owned by the die lane	signed
 QC	qfd_tile_nk_a0c	die-obligation	OPEN LABEL 12-22 (COORD order; facts reported by SIGN-QC-QFD, not re-measured by COUNT-AUDIT): two inner cores (romleaf nested db 2c0516b0b7f2, rawfault_m3 nested db eab70b0b790f) without own timing r	ATTEND	ECO	die-side obligation (ties, relay, receipts) owned by the die lane	routed
-QC	qfd_tile_nl_a0c	die-obligation	DRC FAIL: 4 real markers (fresh drc_truth, SIGNED-DRC-SWEEP2, lanes/evidence/SIGNED-DRC-SWEEP2/markers/qfd_tile_nl_a0c/result.json: 496 markers, class A 414, real 4 under tool afbc5313 (12-21 SWEEP-RU	ATTEND	ECO	die-side obligation (ties, relay, receipts) owned by the die lane	routed
+QC	qfd_tile_nl_a0c	die-obligation	DRC FAIL MARK DROPPED: named db 0e593a1b4435 != counted 2fa6fa0a9c21	DIE-QC	ECO	die-side obligation (ties, relay, receipts) owned by the die lane	signed
 QC	sle_cland_w2104_s_s34	die-obligation	DRC FAIL MARK DROPPED: named db 06ee51d397ee != counted 346edbc718db	DIE-QC	ECO	die-side obligation (ties, relay, receipts) owned by the die lane	signed
 QC	sle_cland_w457_e_s9	die-obligation	DRC FAIL MARK DROPPED: named db 83ec8d8b6862 != counted dbc8f86a87b7	DIE-QC	ECO	die-side obligation (ties, relay, receipts) owned by the die lane	signed
 QC	sle_cland_w517_n_s10_1	die-obligation	COUNT-AUDIT 12-22 (COORD item 4): counted record verdict LOCAL_PASS_NEEDS_PARENT (local SIGNED): the one open item is the parent obligation 'io_hold_parent: matching real-parent PASS receipt missing'.	DIE-QC	ECO	die-side obligation (ties, relay, receipts) owned by the die lane	signed
@@ -186,7 +186,6 @@ QC	cbn_q00__cl622f65d2	keepout	die keepout violated	QC-PLACE	ECO	die keepout / c
 QC	sle_fe_v1__cl1cbb7497	keepout	die keepout violated	QC-PLACE	ECO	die keepout / clock-reset reservation conflict (die lane)	signed
 QC	sle_fe_v1__cl8210183c	keepout	die keepout violated	QC-PLACE	ECO	die keepout / clock-reset reservation conflict (die lane)	signed
 QC	sle_fe_v2	keepout	die keepout violated	QC-PLACE	ECO	die keepout / clock-reset reservation conflict (die lane)	routed
-QC	sle_fw_v1__cl9d029624	keepout	die keepout violated	QC-PLACE	ECO	die keepout / clock-reset reservation conflict (die lane)	routed
 QC	sle_fw_v2__cl6740750e	keepout	die keepout violated	QC-PLACE	ECO	die keepout / clock-reset reservation conflict (die lane)	signed
 QC	sle_hc0__cl05696ed1	keepout	die keepout violated	QC-PLACE	ECO	die keepout / clock-reset reservation conflict (die lane)	signed
 QC	sle_hc0__cl929603c0__cl38badc56	keepout	die keepout violated	QC-PLACE	ECO	die keepout / clock-reset reservation conflict (die lane)	signed
@@ -225,10 +224,10 @@ QC	coll_s	layout-to-replace	PD-LINT HIGH: LONG-DATA-LEG,NARROW-CHANNEL	QC-PLACE	
 QC	glue	layout-to-replace	PD-LINT HIGH: CLUMP-AT-PINFACE,LONG-DATA-LEG,LONG-RESET-LEG	ATTEND	re-route	replacement layout of the block (owner of the type)	routed
 QC	qfd_dv_s8x_btab	layout-to-replace	PD-LINT HIGH: IO-PINS-BOXED	QC-PLACE	re-route	replacement layout of the block (owner of the type)	signed
 QC	qfd_tile_nk_a0c	layout-to-replace	PD-LINT HIGH: CLUMP-AT-PINFACE	ATTEND	re-route	replacement layout of the block (owner of the type)	routed
-QC	qfd_tile_nl_a0c	layout-to-replace	PD-LINT HIGH: LONG-RESET-LEG	ATTEND	re-route	replacement layout of the block (owner of the type)	routed
+QC	qfd_tile_nl_a0c	layout-to-replace	PD-LINT HIGH: LONG-RESET-LEG	QC-PLACE	re-route	replacement layout of the block (owner of the type)	signed
 QC	sle_fe_v1__cl8210183c	layout-to-replace	PD-LINT HIGH: LONG-DATA-LEG	QC-PLACE	re-route	replacement layout of the block (owner of the type)	signed
 QC	sle_fe_v2	layout-to-replace	PD-LINT HIGH: LONG-DATA-LEG	QC-PLACE	re-route	replacement layout of the block (owner of the type)	routed
-QC	sle_fw_v1__cl9d029624	layout-to-replace	PD-LINT HIGH: LONG-DATA-LEG	QC-PLACE	re-route	replacement layout of the block (owner of the type)	routed
+QC	sle_fw_v1__cl9d029624	layout-to-replace	PD-LINT HIGH: LONG-DATA-LEG	QC-PLACE	re-route	replacement layout of the block (owner of the type)	signed
 QC	sle_st_a_v1__cl989804f6__cl18eece69	layout-to-replace	PD-LINT HIGH: NARROW-CHANNEL	QC-PLACE	re-route	replacement layout of the block (owner of the type)	signed
 QC	sle_st_a_v1__cl989804f6__cled3c1d7b	layout-to-replace	PD-LINT HIGH: NARROW-CHANNEL	QC-PLACE	re-route	replacement layout of the block (owner of the type)	signed
 QC	sle_st_a_v2__pv30dda31f__pv88773f93	layout-to-replace	PD-LINT HIGH: NARROW-CHANNEL	QC-PLACE	re-route	replacement layout of the block (owner of the type)	signed
@@ -267,7 +266,7 @@ QC	cbf_q00_s2	record-DRC-rule FAIL	record DRC rule FAIL: 9 real DRC candidate(s)
 QC	sle_ctl__cla4f6f12f	record-DRC-rule FAIL	record DRC rule FAIL: 27 real DRC candidate(s) (class A 1454, class B 0) of 1864 markers (router 0)	ATTEND	ECO	the cited record's own drc_truth count rule is not met (real DRC candidates); repair or classify	routed
 QC	slw_su_c__cl92142dac	record-DRC-rule FAIL	record DRC rule FAIL: 37 real DRC candidate(s) (class A 1340, class B 0) of 1719 markers (router 0)	ATTEND	ECO	the cited record's own drc_truth count rule is not met (real DRC candidates); repair or classify	routed
 QC	sle_su_c	router-DRC>0	fresh bare check_drc 1384 markers on the post-route-edited database 2d3912bedd33 (QC-PLACE 12-10; the record's router DRC 9 is the pre-cut value); not 'routed, DRC 0'	QC-PLACE	ECO	route-step or fresh check_drc violations to repair	routed
-QC	sle_fw_v1__cl9d029624	signed-source-unverified	WINDOW-EDGE DISMISSED (OWNER 12-23): 1501 markers (sweep row, db 8fd6a4528ae9, real 24), SEAM verdict 069fb0902892; former text: signed: counter source unverified (2 gone on live hosts; alternative wi	QC-PLACE	re-sign-off	counter source file gone or on a terminated host: re-sign-off from the archived database	routed
+QC	sle_fw_v1__cl9d029624	signed-source-unverified	WINDOW-EDGE DISMISSED (OWNER 12-23): 1501 markers (sweep row, db 8fd6a4528ae9, real 24), SEAM verdict 069fb0902892; former text: signed: counter source unverified (2 gone on live hosts; alternative wi	SIGN-QC-HEAD	re-sign-off	counter source file gone or on a terminated host: re-sign-off from the archived database	signed
 QC	sle_sc_v1__cl115da35f	signed-source-unverified	WINDOW-EDGE DISMISSED (OWNER 12-23): 1325 markers (sweep row, db 1c4c88463481, real 24), SEAM verdict f87e99b1342a; former text: signed: counter source unverified (1 gone on live hosts; alternative wi	SIGN-QC-HEAD	re-sign-off	counter source file gone or on a terminated host: re-sign-off from the archived database	signed
 QC	coll_ftc	slot-fit	STRAP-OR-TAP-POSITION: strap / tap positions differ: die tap view pending	QC-PLACE	re-route	outline / slot fit of the counted database against the die plan	signed
 QC	glue	slot-fit	STRAP-OR-TAP-POSITION: strap / tap positions differ: die tap view pending	ATTEND	re-route	outline / slot fit of the counted database against the die plan	routed
