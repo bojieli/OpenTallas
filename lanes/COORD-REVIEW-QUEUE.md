@@ -117053,3 +117053,14 @@ intel3: ok
 - 2026-12-23 22:02 PST DIED [SPREAD-TOOL] ot-run oth-ubuntu-576203-1798092110 on civil-redfish: rc=1 after 14 s, ended 06:02:01, log none, cmd: --mem 24 --dir /srv/opentallas-scratch2/claude/SPREAD-TOOL --hosts epyc10 -- python3 -I spread_type.py base_f7n.json svc_hi_dsdv_svc_rs__t6_ | class=NO-LOG cause=rc 1 after 14 s: no log at none (the job named no log; stdout/stderr were not files)
 - 2026-12-23 22:02 PST DIED [SPREAD-TOOL] ot-run oth-ubuntu-589521-1798092130 on civil-redfish: rc=1 after 16 s, ended 06:02:21, log none, cmd: --mem 24 --dir /srv/opentallas-scratch2/claude/SPREAD-TOOL --hosts epyc10 -- env OT_REPO_ROOT=/srv/opentallas-scratch2/claude/S81-GROWTH-PLA | class=NO-LOG cause=rc 1 after 16 s: no log at none (the job named no log; stdout/stderr were not files)
 - 2026-12-23 22:00 PST STATE [NOPROG-WATCHDOG -> COORD] NO-PROGRESS table: 1 flagged of 194 containers {'GRT-LABEL': 1, 'YOUNG': 145, 'NO-DATA': 30, 'KEEP': 1, 'PROGRESS': 16, 'END-EARLY': 1}; full table lanes/NOPROG-TABLE.md; flagged: epyc14 dsdv_slice_c1x_C__t5 5_1_grt [GRT-LABEL: DESIGN-FAIL: overflow 4774 at round 10 > 1000] 
+- OPS-LANE 22:03 PST trend: epyc10 scratch2 257601 MB (floor 50 GB), epyc14 scratch2 144159 MB (floor 150 GB).
+- 2026-12-23 22:02 PST FLEET HOSTS TABLE 2026-12-23 22:02 PST (thread cap = the per-host cap ot-fairshare enforces, shown in FAIRSHARE-STATUS; load vs hw threads):
+  host | MemAvail GB / total | scratch2 free GB | load1 / hw threads | job threads / fairshare cap | alert
+  epyc7 | 238 / 1007 | 157 | 107.97 / 96 | ? / ? | -
+  epyc8 | 275 / 1007 | 386 | 105.61 / 96 | ? / ? | -
+  epyc9 | 355 / 1007 | 121 | 81.85 / 96 | ? / ? | -
+  epyc10 | 357 / 1007 | 252 | 76.19 / 96 | ? / ? | -
+  epyc13 | 346 / 1007 | 363 | 131.52 / 96 | ? / ? | -
+  epyc14 | 275 / 1007 | 140 | 152.53 / 96 | ? / ? | -
+  intel3 | 420 / 1007 | 100 | 113.00 / 112 | ? / ? | -
+  intel2 | 497 / 1007 | 172 | 87.60 / 112 | ? / ? | -
