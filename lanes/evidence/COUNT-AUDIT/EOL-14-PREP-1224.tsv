@@ -1,11 +1,11 @@
 unit	die	sha12	rows_to_measure	source_json	status	if_leaves
-ot_s81hd_lep_pair	HEAD	44c8f27e422f	4 class-L rows (hand proofs: l1-l3 legal, l4-l7 OPEN; 3 real M6 rows per COORD)	DRC-TRUTH-POOL/ot_s81hd_lep_pair-44c8f27e422f.json	awaiting SEAM-REVIEW per-row table	python3 -I leave_sim.py ot_s81hd_lep_pair
+ot_s81hd_lep_pair	HEAD	44c8f27e422f	l4-l7 class a REAL (facing via pads/patches); l1-l3 GEOM-LEGAL	hand geometry ae7bfc20d3d7cda6c (db 44c8f27e422f)	real by hand geometry, SEAM-REVIEW table to confirm	python3 -I leave_sim.py ot_s81hd_lep_pair
 cbf_q01	QC	ba8a826d1a4d	5 rows (REAL EOL-confirmed; 9 total real)	SIGNED-DRC-SWEEP2/markers/cbf_q01/result.json	awaiting SEAM-REVIEW per-row table	python3 -I leave_sim.py cbf_q01
 cbf_q11	QC	f7e6717e7a4a	1 rows (REAL EOL-confirmed; 1 total real)	SIGNED-DRC-SWEEP2/markers/cbf_q11/result.json	awaiting SEAM-REVIEW per-row table	python3 -I leave_sim.py cbf_q11
 cbn_q00__cld7bf7197	QC	a3f3e72c8116	6 rows (REAL EOL-confirmed; 12 total real)	SIGNED-DRC-SWEEP2/markers/cbn_q00__cld7bf7197/result.json	awaiting SEAM-REVIEW per-row table	python3 -I leave_sim.py cbn_q00__cld7bf7197
 cbn_q01__cld9ff4c40	QC	cebe1f666110	3 rows (REAL EOL-confirmed; 7 total real)	SIGNED-DRC-SWEEP2/markers/cbn_q01__cld9ff4c40/result.json	awaiting SEAM-REVIEW per-row table	python3 -I leave_sim.py cbn_q01__cld9ff4c40
 cbn_q01__cldd6ea846	QC	666e79b70ea7	12 rows (REAL EOL-confirmed; 14 total real)	SIGNED-DRC-SWEEP2/markers/cbn_q01__cldd6ea846/result.json	awaiting SEAM-REVIEW per-row table	python3 -I leave_sim.py cbn_q01__cldd6ea846
-cbx_q10__cl89936551_h	QC	e30c31447553	1 rows (REAL EOL-confirmed; 3 total real)	SIGNED-DRC-SWEEP2/markers/cbx_q10__cl89936551_h/result.json	awaiting SEAM-REVIEW per-row table	python3 -I leave_sim.py cbx_q10__cl89936551_h
+cbx_q10__cl89936551_h	QC	e30c31447553	1 M4 row, same-net pair, side gap 24.00: classed REAL	hand geometry ae7bfc20d3d7cda6c	real by hand geometry, SEAM-REVIEW table to confirm	python3 -I leave_sim.py cbx_q10__cl89936551_h
 sle_st_a_v1__cl67389ecd	QC	19e249e2b0a9	9 rows (REAL EOL-confirmed; 11 total real)	SIGNED-DRC-SWEEP2/markers/sle_st_a_v1__cl67389ecd/result.json	awaiting SEAM-REVIEW per-row table	python3 -I leave_sim.py sle_st_a_v1__cl67389ecd
 sle_st_a_v1__cl989804f6__cled3c1d7b	QC	d76815d11287	8 rows (REAL EOL-confirmed; 10 total real)	SIGNED-DRC-SWEEP2/markers/sle_st_a_v1__cl989804f6__cled3c1d7b/result.json	awaiting SEAM-REVIEW per-row table	python3 -I leave_sim.py sle_st_a_v1__cl989804f6__cled3c1d7b
 sle_st_a_v2__pv30dda31f__pv88773f93	QC	6a8404ddec6b	9 rows (REAL EOL-confirmed; 10 total real)	SIGNED-DRC-SWEEP2/markers/sle_st_a_v2__pv30dda31f__pv88773f93/result.json	awaiting SEAM-REVIEW per-row table	python3 -I leave_sim.py sle_st_a_v2__pv30dda31f__pv88773f93

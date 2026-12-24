@@ -1,0 +1,4 @@
+core	core_counted_db	in_proven_178	parent_unit	parent_counted_sha	timing_core_lib_ff/tt (sha12, binding in record)	merged_DRC_at_counted_sha
+qfd_tile_nl_a0c	0e593a1b4435	no (signed no since 07:16, SIGNED-EXCLUDE)	cbx_q10__cl89936551_h	e30c31447553	nl libs ff 61f286a71420 / tt 5177024ecff6 (unbound: record does not bind them to a core db)	no PASS row (no row on that sha)
+qfd_tile_nk_a0c	f13163598a4b	no (signed no since 06:04, SIGNED-EXCLUDE)	cbf_q00__cl1b5a6458	c34a34d8e201	nk libs ff 8a664b8d5b5a / tt d151a5de4f6e (BOUND by child record/db)	PASS 4b9aea8b: nk GDS e01f602e8fc4 : db f13163598a4b (counted nk)
+qfd_tile_nk_a0c	f13163598a4b	no	cbf_q01, cbf_q11, cbn_q00__cld7bf7197, cbn_q01__cld9ff4c40, cbn_q01__cldd6ea846, cbx_q10__cl89936551_h	see parent shas in tally	nk libs ff 5c67353c5afd / tt fd32d49a8c88 (unbound)	no PASS row at counted sha (cbf_q01, cbf_q11 have an owner-waiver row 12-22 WAIVED; others: no row on counted sha)

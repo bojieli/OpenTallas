@@ -1,0 +1,179 @@
+die	unit	counted_sha12	class	pass_at_counted	waived_at_counted	allowlist(name,sha-match)	hard_cores
+HEAD	hd_ctl	2504eecda99a	neither	False	False	-	yes (HARD-MACRO-PROVEN)
+HEAD	hd_ctl_e	a350408a6122	neither	False	False	-	unknown (DEF not read)
+HEAD	hd_ctl_n	00c6f465f52b	neither	False	False	-	unknown (DEF not read)
+HEAD	hd_host_e	3bc2808210f1	PASS	True	False	-	unknown (DEF not read)
+HEAD	hd_host_n	0bde47c08347	neither	False	False	-	unknown (DEF not read)
+HEAD	hd_host_w	babf48a7ce59	neither	False	False	-	yes (HARD-MACRO-PROVEN)
+HEAD	hd_mesh	b995800a32fc	neither	False	False	-	yes (HARD-MACRO-PROVEN)
+HEAD	hd_mesh_e	19b42862ae4e	neither	False	False	-	unknown (DEF not read)
+HEAD	hd_serdes	7853e16df296	PASS	True	False	-	unknown (DEF not read)
+HEAD	hd_spn	be95616542fa	neither	False	False	-	unknown (DEF not read)
+HEAD	hd_spn_end	566345b0a030	neither	False	False	-	unknown (DEF not read)
+HEAD	hd_spn_eshim_rx	cce5171cc52d	neither	False	False	-	unknown (DEF not read)
+HEAD	hd_spn_eshim_tx	e430faed255b	neither	False	False	-	unknown (DEF not read)
+HEAD	hd_spn_wshim_rx	2876fb6bb389	neither	False	False	-	unknown (DEF not read)
+HEAD	hd_spn_wshim_tx	6123686adf0f	neither	False	False	-	unknown (DEF not read)
+HEAD	hd_st_k5	db22e890b443	neither	False	False	-	unknown (DEF not read)
+HEAD	hd_st_m	3a540500bed0	neither	False	False	-	unknown (DEF not read)
+HEAD	hd_st_n3_transit	1835e54c14a4	neither	False	False	-	unknown (DEF not read)
+HEAD	hd_st_n3_turn	162aa24a3d18	neither	False	False	-	unknown (DEF not read)
+HEAD	hd_st_n4	112bac378925	neither	False	False	-	unknown (DEF not read)
+HEAD	hd_st_str	1ca61e990b40	neither	False	False	-	unknown (DEF not read)
+HEAD	hd_st_turn	a627f983e54b	neither	False	False	-	unknown (DEF not read)
+HEAD	hd_turn_a	4a981d6631ad	neither	False	False	-	unknown (DEF not read)
+HEAD	hd_turn_b	5aa3c8cabf9c	neither	False	False	-	unknown (DEF not read)
+HEAD	ot_s81_kp4_dchn	3afdd80f74ad	core cell (own DRC)	False	False	-	n/a core cell
+HEAD	ot_s81hd_elemA_cv	8b179951550a	core cell (own DRC)	False	False	-	n/a core cell
+HEAD	ot_s81hd_elemB_cv	ec8e457d9732	core cell (own DRC)	False	False	-	n/a core cell
+HEAD	ot_s81hd_he_epc	1d9d8d2b865e	core cell (own DRC)	False	False	-	n/a core cell
+HEAD	ot_s81hd_lep_pair	44c8f27e422f	core cell (own DRC)	False	False	-	n/a core cell
+QC	cbf_q00__cl1b5a6458	c34a34d8e201	PASS	True	False	-	yes (HARD-MACRO-PROVEN)
+QC	cbf_q01	ba8a826d1a4d	WAIVED	False	True	name+sha	yes (waiver)
+QC	cbf_q11	f7e6717e7a4a	WAIVED	False	True	name+sha	yes (waiver)
+QC	cbn_q00__cld7bf7197	a3f3e72c8116	WAIVED	False	True	name+sha	yes (waiver)
+QC	cbn_q01__cld9ff4c40	cebe1f666110	WAIVED	False	True	name+sha	yes (waiver)
+QC	cbn_q01__cldd6ea846	666e79b70ea7	WAIVED	False	True	name+sha	yes (waiver)
+QC	cbx_q10__cl89936551_h	e30c31447553	WAIVED	False	True	name+sha	yes (waiver)
+QC	coll_ft__cl78c7b300	31f31d5c3f20	neither	False	False	-	unknown (DEF not read)
+QC	coll_ft__cla4a25d77	c8760043925c	neither	False	False	-	unknown (DEF not read)
+QC	coll_ftm	f7e5e165a742	neither	False	False	-	unknown (DEF not read)
+QC	coll_ftn	08d954a4d337	neither	False	False	-	unknown (DEF not read)
+QC	coll_n	35798622b3a6	neither	False	False	-	unknown (DEF not read)
+QC	coll_s	58d05a2d1e29	neither	False	False	-	unknown (DEF not read)
+QC	native59	c9a484041d47	core cell (own DRC)	False	False	-	n/a core cell
+QC	ot_coll_fold_slice	182b8bf904a9	core cell (own DRC)	False	False	-	n/a core cell
+QC	qc_cland_w515_n_d8_local32_codex	395b61bb6c66	core cell (own DRC)	False	False	-	n/a core cell
+QC	qc_cland_w515_n_d8_nb_codex	de26bc1017ae	core cell (own DRC)	False	False	-	n/a core cell
+QC	qc_cland_w515_n_d8_rsf_codex	214a7e3e12bd	core cell (own DRC)	False	False	-	n/a core cell
+QC	qc_cland_w517_s_d4_bci00_codex	490eda320d4e	core cell (own DRC)	False	False	-	n/a core cell
+QC	qc_cland_w517_s_d4_bci10_codex	adefc742cfcd	core cell (own DRC)	False	False	-	n/a core cell
+QC	qfd_dv_s5_ctl_repair4_leaf	4a7cfd4f3e83	core cell (own DRC)	False	False	-	n/a core cell
+QC	qfd_dv_s5_red2_leaf	468d77ec169e	core cell (own DRC)	False	False	-	n/a core cell
+QC	qfd_dv_s5_sc2_leaf	09dbfae5cdcd	core cell (own DRC)	False	False	-	n/a core cell
+QC	qfd_dv_s5_sc2_leaf_dn0	637aa27a7f9f	core cell (own DRC)	False	False	-	n/a core cell
+QC	qfd_dv_s5_sc2_leaf_up0	974b11c41536	core cell (own DRC)	False	False	-	n/a core cell
+QC	qfd_dv_s5_su8_rst3	db3f2140b672	core cell (own DRC)	False	False	-	n/a core cell
+QC	qfd_dv_s8_crh_rp1	a6f9421e0a6d	core cell (own DRC)	False	False	-	yes (HARD-MACRO-PROVEN)
+QC	qfd_dv_s8_station_tail1_h15_n9_s11_bt3	2e448249c932	core cell (own DRC)	False	False	-	yes (HARD-MACRO-PROVEN)
+QC	qfd_dv_s8_station_tail1_h16_n9_s11_bt3	efc7816ca503	core cell (own DRC)	False	False	-	yes (HARD-MACRO-PROVEN)
+QC	qfd_dv_s8_station_tail1_h17_n7_s8_bt3	c69d4268f0d7	core cell (own DRC)	False	False	-	yes (HARD-MACRO-PROVEN)
+QC	qfd_dv_s8_station_tail1_h17_n9_s10_bt3	c6f80412a2d8	core cell (own DRC)	False	False	-	yes (HARD-MACRO-PROVEN)
+QC	qfd_dv_s8_tap_bounded	790e3201db00	core cell (own DRC)	False	False	-	n/a core cell
+QC	qfd_dv_s8x_btab	aba225c442d9	core cell (own DRC)	False	False	-	yes (HARD-MACRO-PROVEN)
+QC	qfd_dv_s8x_prog	66fba7457844	core cell (own DRC)	False	False	-	yes (HARD-MACRO-PROVEN)
+QC	qfd_dv_s8x_vmr	4c6148c307af	core cell (own DRC)	False	False	-	yes (HARD-MACRO-PROVEN)
+QC	qfd_qc_su_lane_w_l0	e8bdca2ee03a	core cell (own DRC)	False	False	-	n/a core cell
+QC	qfd_qc_su_lane_w_l1	a2b1791919d3	core cell (own DRC)	False	False	-	n/a core cell
+QC	qfd_qc_su_lane_w_l2	88ed5c607e68	core cell (own DRC)	False	False	-	n/a core cell
+QC	qfd_qc_su_lane_w_l3	71b7774d9cdb	core cell (own DRC)	False	False	-	n/a core cell
+QC	qfd_qc_su_lane_w_l4	b679baa414c5	core cell (own DRC)	False	False	-	n/a core cell
+QC	qfd_qc_su_lane_w_l5	a9b3f61a406d	core cell (own DRC)	False	False	-	n/a core cell
+QC	qfd_qc_su_lane_w_l6	1e3fb02dcaea	core cell (own DRC)	False	False	-	n/a core cell
+QC	qfd_qc_su_lane_w_l7	e779126ba032	core cell (own DRC)	False	False	-	n/a core cell
+QC	sle_cland_w120_s_s3	26712989e610	core cell (own DRC)	False	False	-	n/a core cell
+QC	sle_cland_w2104_s_s34	346edbc718db	core cell (own DRC)	False	False	-	n/a core cell
+QC	sle_cland_w257_e_s6	5175e2cf48c7	core cell (own DRC)	False	False	-	n/a core cell
+QC	sle_cland_w269_w_s6	b2e5faccabc3	core cell (own DRC)	False	False	-	n/a core cell
+QC	sle_cland_w2_e_200	d300246f8720	core cell (own DRC)	False	False	-	n/a core cell
+QC	sle_cland_w457_e_s9	dbc8f86a87b7	core cell (own DRC)	False	False	-	n/a core cell
+QC	sle_cland_w457_s_s9	30dbd2e88292	core cell (own DRC)	False	False	-	n/a core cell
+QC	sle_cland_w515_n	205980c56fa4	core cell (own DRC)	False	False	-	n/a core cell
+QC	sle_cland_w515_n_300	2e19de443f80	core cell (own DRC)	False	False	-	n/a core cell
+QC	sle_cland_w515_n_301	2a8cf1b9ce6c	core cell (own DRC)	False	False	-	n/a core cell
+QC	sle_cland_w515_s_200	c2ab3f6d9990	core cell (own DRC)	False	False	-	n/a core cell
+QC	sle_cland_w515_s_201	98a58c711347	core cell (own DRC)	False	False	-	n/a core cell
+QC	sle_cland_w517_n_200	ee80414b943d	core cell (own DRC)	False	False	-	n/a core cell
+QC	sle_cland_w517_n_s10	dfa901519e28	core cell (own DRC)	False	False	-	n/a core cell
+QC	sle_cland_w517_n_s10_1	d252a0b34577	core cell (own DRC)	False	False	-	n/a core cell
+QC	sle_cland_w517_n_s10_2	fc082a9674e9	core cell (own DRC)	False	False	-	n/a core cell
+QC	sle_cland_w517_s_300	367a8fa384c3	core cell (own DRC)	False	False	-	n/a core cell
+QC	sle_cland_w517_s_301	6b8b334b2fcb	core cell (own DRC)	False	False	-	n/a core cell
+QC	sle_cland_w537_e_s10	46a425d7916a	core cell (own DRC)	False	False	-	n/a core cell
+QC	sle_cland_w537_s_s10	6d023b78b1ab	core cell (own DRC)	False	False	-	n/a core cell
+QC	sle_cland_w537_w_s10	ce8245d4bec2	core cell (own DRC)	False	False	-	n/a core cell
+QC	sle_cland_w653_w_s12	607df2b4b8d9	core cell (own DRC)	False	False	-	n/a core cell
+QC	sle_cland_w765_e_200	ea34fa385307	core cell (own DRC)	False	False	-	n/a core cell
+QC	sle_cland_w767_e_200	0da2c80b2048	core cell (own DRC)	False	False	-	n/a core cell
+QC	sle_cland_w94_s_s3	ec9cb20bdffa	core cell (own DRC)	False	False	-	n/a core cell
+QC	sle_fe_v3	853f68e26085	neither	False	False	-	unknown (DEF not read)
+QC	sle_fw_v1__clf58b4dfb	d4e0e2620c13	neither	False	False	-	unknown (DEF not read)
+QC	sle_fw_v2__cl69f5e854	41e7c7c216ae	neither	False	False	-	unknown (DEF not read)
+QC	sle_hc0__cl05696ed1	bfdb27130423	neither	False	False	-	unknown (DEF not read)
+QC	sle_hc0__cl929603c0__cl38badc56	68fc332d7b0b	neither	False	False	-	unknown (DEF not read)
+QC	sle_hc0__cl929603c0__cl4baa7c9c__pv1c2f9baa__pv48712631	e105111a9e51	neither	False	False	-	unknown (DEF not read)
+QC	sle_hc0__cl929603c0__cl4baa7c9c__pv1c2f9baa__pv6e886d59	1d4990767229	neither	False	False	-	unknown (DEF not read)
+QC	sle_hc0__cl929603c0__cl4baa7c9c__pvcaa93304	69ca93e51952	neither	False	False	-	unknown (DEF not read)
+QC	sle_hc1__cl22c1ff36__pve230954c	dfee48886383	neither	False	False	-	unknown (DEF not read)
+QC	sle_hc1__cl22c1ff36__pve289215f	18a79b2b352d	neither	False	False	-	unknown (DEF not read)
+QC	sle_hc1__cl7d360508__pv77c16c8a	bc7e4f157c58	neither	False	False	-	unknown (DEF not read)
+QC	sle_hc1__cl7d360508__pv97423966	2452c9fb3e57	neither	False	False	-	unknown (DEF not read)
+QC	sle_hc2__cl9c4c4509__cl3edce1b8	d85bd668533b	neither	False	False	-	unknown (DEF not read)
+QC	sle_hc2__cl9c4c4509__clf60c5152__pv0d63d22b	d5aa45b2a9c9	neither	False	False	-	unknown (DEF not read)
+QC	sle_hc2__cl9c4c4509__clf60c5152__pvcf529cc9	018c9f4950ac	neither	False	False	-	unknown (DEF not read)
+QC	sle_hc2__clcc5e3e61	6d612d90ea99	neither	False	False	-	unknown (DEF not read)
+QC	sle_sc_v1__cl115da35f	1c4c88463481	PASS	True	False	-	unknown (DEF not read)
+QC	sle_sc_v1__cl7479a5ec	120559d9505b	PASS	True	False	-	unknown (DEF not read)
+QC	sle_sc_v3	1d09c5f62d59	PASS	True	False	-	unknown (DEF not read)
+QC	sle_st_a_v1__cl67389ecd	19e249e2b0a9	PASS	True	False	-	unknown (DEF not read)
+QC	sle_st_a_v1__cl989804f6__cl18eece69	7bf7521a79f1	PASS	True	False	-	unknown (DEF not read)
+QC	sle_st_a_v1__cl989804f6__cled3c1d7b	d76815d11287	PASS	True	False	-	unknown (DEF not read)
+QC	sle_st_a_v2__pv30dda31f__pv88773f93	6a8404ddec6b	PASS	True	False	-	unknown (DEF not read)
+QC	sle_st_a_v2__pv30dda31f__pvd2ec7769	3d152b307e71	PASS	True	False	-	unknown (DEF not read)
+QC	sle_st_b_v1__pv0e7b1dcc	341a621d6cba	neither	False	False	-	unknown (DEF not read)
+QC	sle_st_b_v1__pvc5a85fd4__pv7b7fafb4	5dea9380ad5f	neither	False	False	-	unknown (DEF not read)
+QC	sle_st_b_v2__cl14c98df5__pv41c959f3	e2093c3e6a3e	neither	False	False	-	unknown (DEF not read)
+QC	sle_st_b_v2__cl14c98df5__pvcd986c42	5b7479590d7e	neither	False	False	-	unknown (DEF not read)
+QC	sle_st_b_v2__clfde1249e	0f32d7f298d5	neither	False	False	-	unknown (DEF not read)
+QC	sle_stm_v1__cl27746664	aed3309975c8	neither	False	False	-	unknown (DEF not read)
+QC	sle_stm_v1__clbe630b9c	2e8d46819a0a	neither	False	False	-	unknown (DEF not read)
+QC	sle_stm_v2__cl55be2264	5b4f03799372	neither	False	False	-	unknown (DEF not read)
+QC	sle_stm_v2__cl7b3062fa	bac42d695ed4	neither	False	False	-	unknown (DEF not read)
+QC	sle_stm_v3	ccb3c413a6bd	neither	False	False	-	unknown (DEF not read)
+QC	sle_su_l1__clc6d66f5b	290b70f4259f	neither	False	False	-	unknown (DEF not read)
+QC	slw_fe_v2__clf110fab2	17c9dd12fb22	neither	False	False	-	unknown (DEF not read)
+QC	slw_fw_v2__cl8537f156	5697ba96490a	neither	False	False	-	unknown (DEF not read)
+QC	slw_fw_v2__cl8f84514c	5362f9638f7f	neither	False	False	-	unknown (DEF not read)
+QC	slw_fw_v3	fbd13170f11e	neither	False	False	-	unknown (DEF not read)
+QC	slw_hc0__cl1bc59e1c	b935e416eb9d	neither	False	False	-	unknown (DEF not read)
+QC	slw_hc0__cl4f54b7a3__pvd0aa3ddc	1ca656371151	neither	False	False	-	unknown (DEF not read)
+QC	slw_hc0__cl4f54b7a3__pvde134a90	ccb472cfa210	neither	False	False	-	unknown (DEF not read)
+QC	slw_hc1__cl3449ea95	6013362ae922	neither	False	False	-	unknown (DEF not read)
+QC	slw_hc1__cl68f9248e__cl144ee7b3	68f3eb32920f	neither	False	False	-	unknown (DEF not read)
+QC	slw_hc1__cl68f9248e__cle683a076	e845c4d8de76	neither	False	False	-	unknown (DEF not read)
+QC	slw_hc2__cl6bcaba89	dce8dc151fbf	neither	False	False	-	unknown (DEF not read)
+QC	slw_hc3__clccfc3e6b__pvcca9ff41	26c53368f0d1	neither	False	False	-	unknown (DEF not read)
+QC	slw_hc3__cld86a7ad4__pv6c2c33ed	a0d3bf3ac79e	neither	False	False	-	unknown (DEF not read)
+QC	slw_hc3__cld86a7ad4__pvfd488b8f	d0c405541add	neither	False	False	-	unknown (DEF not read)
+QC	slw_sc_v1__cl63e5a7a2	4fe56771b3d7	PASS	True	False	-	unknown (DEF not read)
+QC	slw_sc_v1__cl64543eaf__cl4590432d	6dce7e14bb5e	PASS	True	False	-	unknown (DEF not read)
+QC	slw_sc_v2	0770787d88ac	PASS	True	False	-	unknown (DEF not read)
+QC	slw_sc_v3	f41b0d20bec3	neither	False	False	-	unknown (DEF not read)
+QC	slw_st_a_v1__clb036e152	efd2331074f1	PASS	True	False	-	unknown (DEF not read)
+QC	slw_st_a_v1__clfc5867a6__pvdf8e5ca4	dc021ef13ce5	PASS	True	False	-	unknown (DEF not read)
+QC	slw_st_a_v1__clfc5867a6__pvf82a6c28	0135ad654407	PASS	True	False	-	unknown (DEF not read)
+QC	slw_st_a_v2__cl9f076a5c	895e932fdef8	PASS	True	False	-	unknown (DEF not read)
+QC	slw_st_b_v1__cl6357f1cc__pv6ace3e48	4146607ffa2e	neither	False	False	-	unknown (DEF not read)
+QC	slw_st_b_v1__cl6357f1cc__pvffd43fdc	a90cb327634e	neither	False	False	-	unknown (DEF not read)
+QC	slw_st_b_v1__cle6023ec2	8da63ccfb6a1	neither	False	False	-	unknown (DEF not read)
+QC	slw_st_b_v2__pva66d0f22__pv3d7bec84	59698bb4bb7d	neither	False	False	-	unknown (DEF not read)
+QC	slw_st_b_v2__pva66d0f22__pvb80e2003	e31e5a64e992	neither	False	False	-	unknown (DEF not read)
+QC	slw_st_b_v2__pvc2ec5bfb	7231ee658391	neither	False	False	-	unknown (DEF not read)
+QC	slw_stm_v2__cl1ca9c415	a1a03e06a131	neither	False	False	-	unknown (DEF not read)
+QC	slw_stm_v2__cl9beb65e6	61b86d4dadc0	neither	False	False	-	unknown (DEF not read)
+QC	slw_stm_v3	e8260dc093de	neither	False	False	-	unknown (DEF not read)
+QC	slw_su_l0__cl76fb247e	71b0c50a66a6	PASS	True	False	-	unknown (DEF not read)
+QC	sta_cland_w1081_e_s18	2953fa25cd1a	core cell (own DRC)	False	False	-	n/a core cell
+QC	sta_cland_w1574_e_s26	bdfecbb5b0de	core cell (own DRC)	False	False	-	n/a core cell
+QC	sta_cland_w259_s_s6	8f56ce7d8309	core cell (own DRC)	False	False	-	n/a core cell
+QC	sta_cland_w515_s_s10	b8d431264282	core cell (own DRC)	False	False	-	n/a core cell
+QC	sta_cland_w515_s_s10_1	5a3a9d44f130	core cell (own DRC)	False	False	-	n/a core cell
+QC	sta_cland_w515_s_s10_2	2476841408a9	core cell (own DRC)	False	False	-	n/a core cell
+QC	sta_cland_w515_s_s10_3	f3098fd785ee	core cell (own DRC)	False	False	-	n/a core cell
+QC	sta_cland_w537_s_s10	491148c81e96	core cell (own DRC)	False	False	-	n/a core cell
+QC	sta_cland_w537_s_s10_1	444e1bae166d	core cell (own DRC)	False	False	-	n/a core cell
+QC	sta_cland_w632_e_s11	4a6e0c9c7169	core cell (own DRC)	False	False	-	n/a core cell
+QC	sta_region_nb0_h15_n9_s11_bt3	084734b4b147	core cell (own DRC)	False	False	-	yes (HARD-MACRO-PROVEN)
+QC	sta_region_nb0_h17_n7_s8_bt3	0831b8de6b6e	core cell (own DRC)	False	False	-	yes (HARD-MACRO-PROVEN)
+QC	sta_region_nb0_h18_n7_s8_bt3	55d011c83e63	core cell (own DRC)	False	False	-	yes (HARD-MACRO-PROVEN)
+QC	tt_ctlm	5f74eea2716f	neither	False	False	-	unknown (DEF not read)
