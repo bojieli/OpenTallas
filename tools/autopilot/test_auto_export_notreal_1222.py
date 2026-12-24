@@ -262,3 +262,98 @@ def test_probe_copy_of_the_source_rule_equals_export_gate():
     assert tuple(eval(src.split("NR_SRC = ", 1)[1].split("\n", 1)[0])) == EG.NOTREAL_SOURCE_SUFFIXES
     for n in ("a/b/signoff.py", "x.sh", "run.tcl", "README.md", "Makefile", "config.mk", "a.v", "6_final.def", "x.lef", "x.lib", "x.json", "x.odb", "py"):
         assert EG.notreal_member_is_source(n) == (n.endswith(EG.NOTREAL_SOURCE_SUFFIXES) or n in EG.NOTREAL_SOURCE_NAMES)
+
+
+# ---- NOTREAL-SOURCE-SCAN 12-24 (COORD, follow-up of #1029; PR-REVIEW-2 asks): tool-source members are scanned too, only the bare prefix is ignored there --
+import re
+
+SRC_MEMBERS = ["a.py", "run.sh", "x/run.tcl", "config.mk", "README.md", "notes.txt", "Makefile", "tools/die_plan/signoff.py"]
+
+
+def both(tmp_path, members):
+    """the probe (host side) and export_gate (hub side) on one kit tarball: -> (probe names, hub names); the two must agree"""
+    d = mk(tmp_path)
+    tgz(d / "stage2_kit.tar.gz", members)
+    hs = probe_hash(tmp_path, [d / "6_final.odb", d / "6_final.v", d / "stage2_kit.tar.gz"])
+    return hs[str(d / "stage2_kit.tar.gz")][2], EG.notreal_scan_file(d / "stage2_kit.tar.gz"), d, hs
+
+
+def test_the_real_kit_tool_source_holds_no_suffixed_name_only_the_bare_prefix():
+    """else the real tarball would refuse under the new rule: a doc / comment that spells a full master name in signoff.py or export_gate.py goes red here"""
+    for n, data in KIT_SOURCE.items():
+        assert not re.search(rb"OT_NOTREAL_[A-Za-z0-9_]", data), n
+
+
+@pytest.mark.parametrize("member", SRC_MEMBERS)
+def test_a_real_name_in_a_tool_source_member_is_refused(tmp_path, member):
+    probe, hub, d, hs = both(tmp_path, dict(KIT_SOURCE, **{member: b"# st: " + NAME + b" st_s0\n"}))
+    assert probe == hub == [NAME.decode()]
+    assert AE.notreal_err(kit_unit(d), hs).startswith("NOTREAL-MASTER OT_NOTREAL_START_STAGE_CLK_ANCHOR")
+
+
+@pytest.mark.parametrize("member", SRC_MEMBERS)
+def test_the_bare_prefix_alone_in_a_tool_source_member_is_ignored(tmp_path, member):
+    probe, hub, d, hs = both(tmp_path, dict(KIT_SOURCE, **{member: b'RX = re.compile(rb"OT_NOTREAL_[A-Za-z0-9_]*")  # OT_NOTREAL_* \n'}))
+    assert probe == hub == []
+    assert AE.notreal_err(kit_unit(d), hs) is None
+
+
+def test_the_bare_prefix_beside_a_real_name_in_a_source_member_shows_the_real_name(tmp_path):
+    probe, hub, _, _ = both(tmp_path, {"a.py": b"# OT_NOTREAL_\nx = '" + NAME + b"'\n"})
+    assert probe == hub == [NAME.decode()]
+
+
+def test_the_bare_prefix_in_a_non_source_member_still_counts(tmp_path):
+    probe, hub, _, _ = both(tmp_path, {"views/a.lef": b"# OT_NOTREAL_\n"})
+    assert probe == hub == ["OT_NOTREAL_"]                                    # fail closed outside tool source: a master spelled exactly so is a placeholder
+
+
+def test_a_name_cut_by_the_chunk_edge_in_a_source_member_is_found_whole(tmp_path):
+    cut = b"a" * ((4 << 20) - len(b"OT_NOTREAL_")) + b"OT_NOTREAL_" + b"FOO_BAR\n"          # the bare prefix ends exactly at the 4 MiB probe chunk edge
+    probe, hub, _, _ = both(tmp_path, {"big.py": cut})
+    assert probe == hub == ["OT_NOTREAL_FOO_BAR"]
+    assert EG.notreal_scan_file(tmp_path / "kit" / "stage2_kit.tar.gz", chunk=64) == ["OT_NOTREAL_FOO_BAR"]
+
+
+# hub-side guards PR-REVIEW-2 found untested (each survived as a mutant): the member NAME scan, and the unreadable-tarball fallback, through export_gate
+def test_hub_scanner_finds_a_master_in_a_tarball_member_name(tmp_path):
+    d = mk(tmp_path)
+    tgz(d / "stage2_kit.tar.gz", {"cells/" + NAME.decode() + ".lef": b"MACRO\n", "ok.v": b"module m; endmodule\n"})
+    assert EG.notreal_scan_file(d / "stage2_kit.tar.gz") == [NAME.decode()]
+    tgz(d / "b.tar.gz", {"cells/" + NAME.decode() + ".py": b"print(1)\n"})                   # a source-named member: the NAME still counts
+    assert EG.notreal_scan_file(d / "b.tar.gz") == [NAME.decode()]
+
+
+def test_hub_scanner_marks_an_unreadable_or_truncated_tarball(tmp_path):
+    d = mk(tmp_path)
+    tgz(d / "good.tar.gz", {"a.v": b"x" * 100000})
+    raw = (d / "good.tar.gz").read_bytes()
+    (d / "trunc.tar.gz").write_bytes(raw[: len(raw) // 2])
+    (d / "junk.tgz").write_bytes(b"\x1f\x8b\x08\x00" + b"not a real stream" * 20)
+    for n in ("trunc.tar.gz", "junk.tgz"):
+        assert "UNSCANNED:tar-unreadable" in EG.notreal_scan_file(d / n), n
+    assert EG.notreal_scan_file(d / "good.tar.gz") == []
+
+
+def test_probe_and_hub_scanner_agree_on_every_case_above(tmp_path):
+    cases = [{"a.py": b"OT_NOTREAL_\n"}, {"a.py": NAME}, {"a.v": b"OT_NOTREAL_"}, {"a.v": NAME}, {"x/OT_NOTREAL_ABC.txt": b""},
+             {"Makefile": b"# " + NAME}, {"a.PY": NAME}, {"a.v.txt": NAME}, {}]
+    for i, members in enumerate(cases):
+        d = tmp_path / ("c%d" % i); d.mkdir()
+        probe, hub, _, _ = both(d, members)
+        assert probe == hub, (i, probe, hub)
+
+
+def test_a_name_list_cached_under_the_previous_rule_is_not_reused(tmp_path):
+    """NR4 (NOTREAL-SOURCE-SCAN 12-24): a host that cached [] for a tarball under the old rule (tool source skipped, key |NR3) must re-scan it; pins the cache key"""
+    d = mk(tmp_path)
+    tar = d / "stage2_kit.tar.gz"
+    tgz(tar, {"a.py": b"x = '" + NAME + b"'\n"})
+    st = os.stat(tar)
+    k = "%s|%d|%d" % (tar, st.st_size, int(st.st_mtime))
+    cache = tmp_path / ".local/state/ot-auto-export/sha_cache.json"
+    cache.parent.mkdir(parents=True)
+    cache.write_text(json.dumps({k: "0" * 64, k + "|NR3": []}))
+    hs = probe_hash(tmp_path, [tar])
+    assert hs[str(tar)][2] == [NAME.decode()]
+    assert json.loads(cache.read_text())[k + "|NR4"] == [NAME.decode()]
