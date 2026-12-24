@@ -118496,3 +118496,4 @@ intel3: ok
 - 2026-12-24 01:13 PST FLEET hub scratch2 free is back above 100 GB (129 GB).
 - OPS-LANE 01:14 PST trend: intel3 scratch2 93406 MB.
 - 2026-12-24 01:14 PST ALERT [FLOW-HEALTH-1 -> COORD] kit_wave.json DRIFT: the working autopilot/kit_wave.json (sha1 557fcd0fff61) differs from origin/coord/state for 2 ticks (9 min): the edit is unpushed (failed coord-commit?) and invisible to everything that reads origin. Fix: bash ~/coord/bin/coord-commit.sh "kit_wave.json" autopilot/kit_wave.json
+- 2026-12-24 01:14 PST DONE 01:14 hourly: 648 any / 496 current (+1 / +0 vs 00:05). VIS-COVERAGE: 413/520 types with a verdict (79%); PROBE-PASS 12 [-> COORD] commit rc=0. cur/any delta shown vs previous hour.
