@@ -3798,3 +3798,14 @@
   - 12:59Z epyc8 runitem runitem-coll_core-e85b359f  lane=? | (no error line in journal)
   - 13:02Z epyc8 runitem runitem-svc_lo_dsdv_svc_rs__t2-57182024  lane=CLOSURE-SVC-LO | (no error line in journal)
 - 2026-12-24 05:08 PST FLEET-FIX [FLEET-FIX -> COORD] 13:08Z epyc9 scratch2 free 197.5 GB (+8.7 GB/h since watch start); epyc8 scratch2 free 156 GB; epyc9 root 151 GB free; OVFSTOP-10 compress job: files/GB orig/GB zst = 82 56.0042 6.40693; last manifest line: DONE 2026-12-23T18:1
+- 2026-12-24 05:10 PST FLEET-FIX HOST TABLE 13:10Z (from ot-run --status; read before submitting: existing lane folders only on DRAINING hosts; no kits/binds/routes on intel2 until its scratch2 > 200 GB)
+  | host | admits memory | waiters | scratch2 | new folders |
+  |---|---|---|---|---|
+  | intel2 | 72 GB | 1 (50 GB, oldest 0.0 h) | 353 GB free | new folders ok |
+  | epyc7 | 0 GB | 3 (119 GB, oldest 0.2 h) | 257 GB free | new folders ok |
+  | epyc8 | 132 GB | 0 | 153 GB free | new folders ok |
+  | epyc9 | 81 GB | 5 (234 GB, oldest 0.1 h) | 196 GB free | new folders ok |
+  | epyc10 | 310 GB | 0 | 122 GB free | new folders ok |
+  | epyc13 | 37 GB | 1 (70 GB, oldest 0.0 h) | 204 GB free | new folders ok |
+  | epyc14 | 208 GB | 0 | 508 GB free | new folders ok |
+  | intel3 | 190 GB | 0 | 262 GB free | new folders ok |
