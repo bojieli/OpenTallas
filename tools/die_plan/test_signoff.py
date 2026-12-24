@@ -932,3 +932,35 @@ def test_sdc_lint_mode_names_the_insertion_source(tmp_path, monkeypatch):
         out[src] = signoff.run_sdc_lint(dict(sdc=str(sdc), sdc_lint_ctx=str(c), sdc_source="kit"), {})
     assert "NOT INDEPENDENT" in out["post-route SDC"]["mode"] and out["post-route SDC"]["insertion_ps_source"] == "post-route SDC"
     assert "NOT INDEPENDENT" not in out["record"]["mode"] and out["record"]["insertion_ps_source"] == "record"
+
+
+def _run_link_class(master, loaded, arcs=3, sig=True):
+    """run the real so_link_class proc of SESSION_TCL under tclsh with a fake master / liberty lookup (SIGN-KV 12-24)"""
+    import subprocess
+    import shutil
+    if not shutil.which("tclsh"):
+        import pytest
+        pytest.skip("no tclsh")
+    t = signoff.SESSION_TCL
+    i = t.index("proc so_link_class {m} {")
+    j = t.index("foreach so_i [[ord::get_db_block] getInsts]")
+    proc = t[i:j].replace("@ALLOW_EMPTY@", signoff.SO_ALLOW_EMPTY)
+    script = (
+        "proc MT {args} {return mt}\nproc mt {args} {if {[lindex $args 0] eq \"getSigType\"} {return %s}}\n"
+        "proc M {args} {switch -- [lindex $args 0] {getMTerms {return mt} getName {return %s}}}\n"
+        "proc LC {args} {return [lrepeat %d x]}\nproc get_lib_cells {args} {return %s}\n"
+        "%s\nputs [so_link_class M]\n") % ("SIGNAL" if sig else "POWER", master, arcs, "LC" if loaded else "{}", proc)
+    script = script.replace("proc LC {args} {return [lrepeat %d x]}" % arcs, "proc LC {args} {return [lrepeat %d x]}" % arcs)
+    # a lib cell object answers timing_arc_sets with `arcs` entries
+    script = "proc LC {args} {return [lrepeat %d x]}\n" % arcs + script
+    out = subprocess.run(["tclsh"], input=script, capture_output=True, text=True, timeout=30)
+    return out.stdout.strip() + out.stderr.strip()
+
+
+def test_so_link_class_a_loaded_sram_is_linked_whatever_its_name():
+    assert _run_link_class("ot_sram_1r1w_32x128_m1", loaded=True).endswith("linked")
+
+
+def test_so_link_class_an_sram_without_a_liberty_cell_is_empty_and_another_master_unlinked():
+    assert _run_link_class("ot_sram_1r1w_32x128_m1", loaded=False).endswith("empty")
+    assert _run_link_class("sta_region_nb0_bt2", loaded=False).endswith("unlinked")

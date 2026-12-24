@@ -1337,15 +1337,16 @@ proc so_link_class {m} {
   foreach t [$m getMTerms] { if {[$t getSigType] in {SIGNAL CLOCK}} { set sig 1; break } }
   if {![info exists sig]} { return phys }
   set name [$m getName]
-  if {[regexp {@ALLOW_EMPTY@} $name]} { return empty }
   set lc [get_lib_cells -quiet */$name]
   if {[llength $lc]} {
     # a liberty cell with no timing arc at all (black box): linked, but nothing through it is timed; counted and listed apart (advisory first, COORD 12-22)
+    # SIGN-KV 12-24: a master whose liberty cell IS loaded is linked whatever its name; the allow-empty regex only names masters that have none
     set arcs 0
     foreach l $lc { incr arcs [llength [$l timing_arc_sets]] }
     if {!$arcs} { return bbox }
     return linked
   }
+  if {[regexp {@ALLOW_EMPTY@} $name]} { return empty }
   return unlinked
 }
 foreach so_i [[ord::get_db_block] getInsts] {
