@@ -2208,6 +2208,10 @@ SCHEMA["properties"]["partition_types"]["additionalProperties"]["properties"]["r
 # IDSTRAP-HALO (12-24): keep-out (um) of an ID/count strap pin site around every hard core; absent = 0 (only a site inside a core moves); 8.64 = the kits bound with 1ad7d3b81c
 SCHEMA["properties"]["partition_types"]["additionalProperties"]["properties"]["idstrap_halo_um"] = {"type": "number", "minimum": 0}
 # IDSTRAP-INCORE (12-24): "keep" = ID/count strap pin sites inside a core stay where the plan puts them (counted dbs built so); needs idstrap_incore_reason; absent / "move" = they move out
+# ROWLESS (12-24; absent = off): blockage over row-less area before global placement (gen_phys.install_rowless_block)
+SCHEMA["properties"]["partition_types"]["additionalProperties"]["properties"]["rowless_block"] = {
+    "type": "object", "additionalProperties": False,
+    "properties": {"minw_um": {"type": "number", "exclusiveMinimum": 0}, "maxn": {"type": "integer", "minimum": 1}, "fixed": {"type": "boolean"}}}
 SCHEMA["properties"]["partition_types"]["additionalProperties"]["properties"]["idstrap_incore"] = {"enum": ["keep", "move"]}
 SCHEMA["properties"]["partition_types"]["additionalProperties"]["properties"]["idstrap_incore_reason"] = {"type": "string", "minLength": 1}
 # Fixed seats name exact native members and their reviewed reservations.
