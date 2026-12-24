@@ -117985,3 +117985,4 @@ intel3: ok
 - OPS-LANE 23:59 PST trend: epyc10 scratch2 398454 MB (floor 50 GB), epyc14 scratch2 362278 MB (floor 150 GB).
 - 2026-12-23 23:59 PST FLEET-FIX ALARM workstation / free 29 GB at/below the 30 GB line.
 - 23:59 DIE-QC epyc14 scratch2 free 354 GB, falling -135 GB/h, floor ETA n/a (not falling) h; exported 2004 tiles, region.odb deleted 1164
+- 2026-12-24 00:00 PST FLEET epyc8 disk 00:00 PST: 92% used, 648 GB free (posted on change only: bucket or >=15 GB step; last 679 GB)
