@@ -391,12 +391,10 @@ QC	sle_cland_w765_e_200	yes	yes	ea34fa385307	FITS	0	0	0
 QC	sle_cland_w767_e_200	yes	yes	0da2c80b2048	FITS	0	0	0	
 QC	sle_cland_w94_s_s3	yes	yes	ec9cb20bdffa	FITS	0	0	0	
 QC	sle_fe_v1__cl1cbb7497	yes	yes	cbc1bc130d33	FITS	0	0	0	
-QC	sle_fe_v1__cl8210183c	yes	yes	5d973208ec9e	CLOCK-TAP-ONLY	0	88	0	clk_t115[0],clk_t116[0],clk_t117[0],clk_t118[0] strap/tap-moved 115
 QC	sle_fe_v2	yes	no	d5ff5524eae1	FITS	0	0	0	
 QC	sle_fe_v3	yes	yes	853f68e26085	CLOCK-TAP-ONLY	0	27	0	clk_t21[0],clk_t22[0],clk_t23[0],clk_t24[0] strap/tap-moved 21
 QC	sle_fw_v1__cl9d029624	yes	yes	5d9b4241c688	CLOCK-TAP-ONLY	0	1	0	clk_t94[0]
 QC	sle_fw_v1__clf58b4dfb	yes	yes	02d93ca52a3f	FITS	0	0	0	
-QC	sle_fw_v2__cl6740750e	yes	yes	bbd3ae918ef0	CLOCK-TAP-ONLY	0	87	0	clk_t65[0],clk_t66[0],clk_t67[0],clk_t68[0]
 QC	sle_fw_v2__cl69f5e854	yes	yes	b41b1774cd54	FITS	0	0	0	
 QC	sle_fw_v3	yes	no	4a50cb423815	FITS	0	0	0	
 QC	sle_hc0__cl05696ed1	yes	yes	bfdb27130423	FITS	0	0	0	
@@ -422,7 +420,6 @@ QC	sle_st_a_v2__pv30dda31f__pv88773f93	yes	yes	7c882e3c89cc	FITS	0	0	0
 QC	sle_st_a_v2__pv30dda31f__pvd2ec7769	yes	yes	892f7756fa60	FITS	0	0	0	
 QC	sle_st_a_v2__pv4242de79	yes	yes	d1fd73cad5de	FITS	0	0	0	
 QC	sle_st_b_v1__pv0e7b1dcc	yes	yes	341a621d6cba	CLOCK-TAP-ONLY	0	14	0	clk_t127[0],clk_t128[0],clk_t129[0],clk_t130[0] strap/tap-moved 127
-QC	sle_st_b_v1__pvc5a85fd4__pv38472fb8	yes	yes	1bdf50fc52fc	CLOCK-TAP-ONLY	0	96	0	clk_t128[0],clk_t129[0],clk_t130[0],clk_t131[0] strap/tap-moved 128
 QC	sle_st_b_v1__pvc5a85fd4__pv7b7fafb4	yes	yes	5dea9380ad5f	CLOCK-TAP-ONLY	0	12	0	clk_t132[0],clk_t133[0],clk_t134[0],clk_t135[0] strap/tap-moved 132
 QC	sle_st_b_v2__cl14c98df5__pv41c959f3	yes	yes	e2093c3e6a3e	CLOCK-TAP-ONLY	0	8	0	clk_t123[0],clk_t124[0],clk_t125[0],clk_t126[0] strap/tap-moved 123
 QC	sle_st_b_v2__cl14c98df5__pvcd986c42	yes	yes	5b7479590d7e	CLOCK-TAP-ONLY	0	4	0	clk_t126[0],clk_t127[0],clk_t128[0],clk_t129[0] strap/tap-moved 126
@@ -437,7 +434,6 @@ QC	sle_su_l0__cl7a55c676	yes	yes	5e4d3826ac1c	FITS	0	0	0
 QC	sle_su_l1__cl5ea486db	yes	yes	05f36f4a78d0	FITS	0	0	0	
 # COUNT-AUDIT 12-21 superseded by the row of db 290b70f4259f (counted since 12-20 23:15): QC sle_su_l1__clc6d66f5b yes yes 99885276b813 FITS 0 0 0 
 QC	slw_fe_v1__cl95cd1d0c	yes	yes	1b25be8d6c8a	CLOCK-TAP-ONLY	0	148	0	clk_t102[0],clk_t103[0],clk_t104[0],clk_t105[0] strap/tap-moved 102
-QC	slw_fe_v1__clfe325744__cl08d14f0d	yes	yes	bbef4a64f1d0	CLOCK-TAP-ONLY	0	98	0	clk_t112[0],clk_t113[0],clk_t114[0],clk_t115[0] strap/tap-moved 112
 QC	slw_fe_v1__clfe325744__cldb4efe33	yes	yes	0773fb1a29b5	CLOCK-TAP-ONLY	0	2	0	clk_t93[0],clk_t94[0]
 QC	slw_fe_v2__cle312294d	yes	yes	ad1a053eb525	CLOCK-TAP-ONLY	0	7	0	clk_t90[0],clk_t91[0],clk_t92[0],clk_t93[0]
 QC	slw_fe_v2__clf110fab2	yes	yes	635db093eaad	FITS	0	0	0	
@@ -452,7 +448,6 @@ QC	slw_hc1__cl3449ea95	yes	yes	6013362ae922	CLOCK-TAP-ONLY	0	49	0	clk_t127[0],cl
 QC	slw_hc1__cl68f9248e__cl144ee7b3	yes	yes	68f3eb32920f	FITS	0	0	0	
 QC	slw_hc1__cl68f9248e__cle683a076	yes	yes	e845c4d8de76	CLOCK-TAP-ONLY	0	40	0	clk_t132[0],clk_t133[0],clk_t134[0],clk_t135[0] strap/tap-moved 132
 QC	slw_hc2__cl6bcaba89	yes	yes	cbc0ab95d085	FITS	0	0	0	
-QC	slw_hc2__cla3497502__cl16607c7a	yes	yes	f67c843ceb34	CLOCK-TAP-ONLY	0	4	0	clk_t125[0],clk_t126[0],clk_t127[0],clk_t128[0] strap/tap-moved 125
 QC	slw_hc2__cla3497502__cldc737267	yes	yes	a4b1f498c4c6	FITS	0	0	0	
 QC	slw_hc3__clccfc3e6b__pv39aac7a1	yes	yes	614daa26c46a	FITS	0	0	0	
 QC	slw_hc3__clccfc3e6b__pvcca9ff41	yes	yes	d68914163269	FITS	0	0	0	
@@ -903,7 +898,6 @@ HEAD	hd_spn	no	no	be95616542fa	FITS	0	0	0	plan ports vs pin dump (die_fit_row) p
 QC	slw_su_l0__cl76fb247e	no	no	71b0c50a66a6	FITS	0	0	0	plan ports vs pin dump (die_fit_row) plan=6cbdb2480a25
 QC	native59	no	no	c9a484041d47	FITS	0	0	0	plan ports vs pin dump (die_fit_row) plan=4eef5ab2f480
 QC	slw_hc2__cl6bcaba89	no	no	dce8dc151fbf	FITS	0	0	0	plan ports vs pin dump (die_fit_row) plan=b50969efd619
-QC	sle_fw_v1__cl9d029624	no	no	8fd6a4528ae9	CLOCK-TAP-ONLY	0	1	0	clk_t94[0] plan=626de4e81529
 QC	slw_hc3__clccfc3e6b__pvcca9ff41	no	no	26c53368f0d1	FITS	0	0	0	plan ports vs pin dump (die_fit_row) plan=d76fab9ae506
 QC	slw_st_a_v2__cl9f076a5c	no	no	895e932fdef8	FITS	0	0	0	plan ports vs pin dump (die_fit_row) plan=2c426e296912
 QC	coll_ft__cla4a25d77	no	no	c8760043925c	FITS	0	0	0	plan ports vs pin dump (die_fit_row) plan=9fffeab50446
@@ -912,3 +906,12 @@ S81	dsdv_eng_rr_h1	no	no	016f78086baf	FITS	0	0	0	plan ports vs pin dump (die_fit
 QC	slw_stm_v1__cle34a73c3	yes	no	c0899d3fe2bf	FITS	0	0	0	plan ports vs pin dump (die_fit_row) plan=d1a1ee14f0dc
 QC	slw_fe_v1__clfe325744__cldb4efe33	no	no	fc92725ab1f8	FITS	0	0	0	plan ports vs pin dump (die_fit_row) plan=87365f5bbbc0
 QC	slw_hc2__cla3497502__cldc737267	no	no	53c88b7c3c5b	FITS	0	0	0	plan ports vs pin dump (die_fit_row) plan=02ac412e763e
+QC	sle_fw_v1__cl9d029624	no	no	8fd6a4528ae9	FITS	0	0	0	plan ports vs pin dump (die_fit_row) plan=1b9940366a88
+QC	sle_fw_v2__cl6740750e	yes	yes	bbd3ae918ef0	FITS	0	0	0	plan ports vs pin dump (die_fit_row) plan=3b153c29a4ad
+QC	sle_su_l0__cl086d85ba	no	no	9fb7eae97178	FITS	0	0	0	plan ports vs pin dump (die_fit_row) plan=5616d7a37ddb
+QC	sle_su_l1__cl5ea486db	yes	no	f0a5a3d8c534	FITS	0	0	0	plan ports vs pin dump (die_fit_row) plan=af61813ba8db
+QC	slw_su_l1__cla2a78701	yes	no	bfd909d09b7c	FITS	0	0	0	plan ports vs pin dump (die_fit_row) plan=66a601963c4d
+QC	sle_fe_v1__cl8210183c	yes	yes	5d973208ec9e	FITS	0	0	0	plan ports vs pin dump (die_fit_row) plan=42bf43ec90ab
+QC	slw_hc2__cla3497502__cl16607c7a	yes	yes	f67c843ceb34	FITS	0	0	0	plan ports vs pin dump (die_fit_row) plan=7bd88f15c82c
+QC	sle_st_b_v1__pvc5a85fd4__pv38472fb8	yes	yes	1bdf50fc52fc	FITS	0	0	0	plan ports vs pin dump (die_fit_row) plan=546fa49ef294
+QC	slw_fe_v1__clfe325744__cl08d14f0d	yes	yes	bbef4a64f1d0	FITS	0	0	0	plan ports vs pin dump (die_fit_row) plan=04c1a18c476b
