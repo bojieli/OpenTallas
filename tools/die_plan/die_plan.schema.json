@@ -8216,6 +8216,20 @@
        "stage1"
       ]
      },
+     "idstrap_halo_um": {
+      "type": "number",
+      "minimum": 0
+     },
+     "idstrap_incore": {
+      "enum": [
+       "keep",
+       "move"
+      ]
+     },
+     "idstrap_incore_reason": {
+      "type": "string",
+      "minLength": 1
+     },
      "leaf_params": {
       "type": "array",
       "minItems": 1,

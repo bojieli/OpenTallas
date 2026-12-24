@@ -1765,6 +1765,12 @@ def logical_strap_pin_records(t):
     return out
 
 
+def strap_halo_um(P, tn):
+    """DIE-QC2 / COORD 12-24: the ID/count strap pin keep-out around a core is the type's plan key idstrap_halo_um (um); absent = 0 = only a site INSIDE a core
+    footprint moves (the counted QC dbs keep sites 0-8.64 um off a core).  A type whose kit was bound by an rt with the 12-23 IDSTRAP-HALO commit 1ad7d3b81c carries 8.64."""
+    return float(P.types[tn].get("idstrap_halo_um") or 0)
+
+
 STRAP_STEP_UM = 2.16     # candidate lattice of the strap-site search (same step as the tap / landing-scalar lattices)
 
 
@@ -1790,7 +1796,7 @@ def _strap_free_site(P, tn, x, y, taken, boxes, layer):
             _, px, py = min(cand)
             return px, py
     raise ValueError(f"type {tn}: no legal {layer} strap site near ({x:.3f}, {y:.3f}) outside the core footprints + "
-                     f"{S.TAP_CLEAR_UM} um halo")
+                     f"{strap_halo_um(P, tn)} um halo")
 
 
 def strap_pin_sites(P, tn):
@@ -1802,7 +1808,11 @@ def strap_pin_sites(P, tn):
     from placement_obstacles import placement_boxes
     # IDSTRAP-HALO: a plan site inside a core footprint + halo (an ID / count strap pin dropped on a hard core) is moved
     # to the nearest free lattice point; a site already clear keeps its bytes.  No free point is an error.
-    boxes = list(placement_boxes(P.types[tn], halo=S.TAP_CLEAR_UM).values())
+    # COORD 12-24: idstrap_incore "keep" (with idstrap_incore_reason) = the kit was built with the plan sites even though they lie in a core (the counted cl622f65d2 / tt_ctlm
+    # dbs): no site moves.  New builds keep the safe default: an in-core site moves.
+    if P.types[tn].get("idstrap_incore") == "keep" and not str(P.types[tn].get("idstrap_incore_reason") or "").strip():
+        raise ValueError(f"type {tn}: idstrap_incore keep needs a non-empty idstrap_incore_reason")
+    boxes = [] if P.types[tn].get("idstrap_incore") == "keep" else list(placement_boxes(P.types[tn], halo=strap_halo_um(P, tn)).values())
     ids = P.types[tn].get("id_straps", []) or []
     for sp in ids + (P.types[tn].get("count_straps", []) or []):
         xy = sp.get("sites_um")
