@@ -1,0 +1,144 @@
+"""RT/rt-hold: follow does not promote a main a hold line matches (COORD 12-24); real functions, tmp dirs, a real temporary git repo."""
+import calendar
+import pathlib
+import shutil
+import subprocess
+import tempfile
+import time
+import unittest
+from unittest import mock
+
+from test_ot_tools_sync_release import load
+
+NOW = calendar.timegm((2026, 12, 24, 12, 0, 0))
+FUT, PAST = "2026-12-25", "2026-12-23"
+
+
+def g(repo, *a):
+    return subprocess.run(["git", "-C", str(repo), *a], check=True, capture_output=True, text=True).stdout.strip()
+
+
+class Hold(unittest.TestCase):
+    def setUp(self):
+        self.m = m = load()
+        self.t = t = pathlib.Path(tempfile.mkdtemp())
+        self.addCleanup(shutil.rmtree, t)
+        m.RT, m.MQ = t / "rt", t / "mq"
+        m.RT.mkdir()
+        m.MQ.mkdir()
+        self.logs = []
+        m.log = self.logs.append
+        r = m.REPO = t / "repo"
+        r.mkdir()
+        g(r, "init", "-q")
+        g(r, "config", "user.email", "a@b")
+        g(r, "config", "user.name", "a")
+        self.c = []
+        for i in range(3):
+            g(r, "commit", "-q", "--allow-empty", "-m", f"c{i}")
+            self.c.append(g(r, "rev-parse", "HEAD"))
+        m.git = lambda *a, **k: g(r, *a) + "\n"
+
+    def hold(self, *lines):
+        (self.m.RT / "rt-hold").write_text("\n".join(lines) + "\n")
+
+    def line(self, sha, until=FUT, reason="why", by="COORD"):
+        return "\t".join((sha, until, reason, by))
+
+    def match(self, full, cur=""):
+        with mock.patch.object(self.m.time, "time", return_value=NOW):
+            return self.m.hold_match(full, cur)
+
+    def test_blocks_that_sha(self):
+        self.hold(self.line(self.c[1][:12]))
+        self.assertTrue(self.match(self.c[1]))
+        self.assertFalse(self.match(self.c[0]))
+
+    def test_ancestor_blocks_descendant(self):
+        self.hold(self.line(self.c[1][:12]))
+        self.assertTrue(self.match(self.c[2], self.c[0]))
+
+    def test_ancestor_already_in_current_does_not_block(self):
+        self.hold(self.line(self.c[1][:12]))
+        self.assertFalse(self.match(self.c[2], self.c[1]))
+
+    def test_expired_does_not_block(self):
+        self.hold(self.line(self.c[1][:12], PAST), self.line("*", "2026-12-24T11:59Z"))
+        self.assertFalse(self.match(self.c[1]))
+
+    def test_until_minutes_and_day_end(self):
+        self.hold(self.line("*", "2026-12-24T12:01Z"))
+        self.assertTrue(self.match(self.c[0]))
+        self.hold(self.line("*", "2026-12-24"))           # holds through the whole UTC day
+        self.assertTrue(self.match(self.c[0]))
+
+    def test_star_blocks_all(self):
+        self.hold(self.line("*"))
+        self.assertTrue(self.match(self.c[0]) and self.match(self.c[2]))
+
+    def test_malformed_ignored_with_one_log_line(self):
+        self.hold("garbage", self.line("zz", FUT), self.line(self.c[1][:12], "tomorrow"), "# c", "", self.line(self.c[1][:12]))
+        self.assertTrue(self.match(self.c[1]))
+        self.assertEqual(len([l for l in self.logs if "malformed" in l]), 3)
+
+    def test_missing_file_no_hold(self):
+        self.assertFalse(self.match(self.c[1]))
+        self.assertEqual(self.logs, [])
+
+    def test_log_line_once_per_hour(self):
+        h = (self.c[1][:12], FUT, "why", "COORD")
+        self.assertTrue(self.m.hold_log_once(self.c[1], h, "cur123", now_ts=1000))
+        self.assertFalse(self.m.hold_log_once(self.c[1], h, "cur123", now_ts=1060))
+        self.assertTrue(self.m.hold_log_once(self.c[1], h, "cur123", now_ts=1000 + 3601))
+        self.assertTrue(self.m.hold_log_once(self.c[2], h, "cur123", now_ts=1060))     # another candidate logs at once
+        self.assertEqual(self.logs[0], f"follow: HOLD {self.c[1][:12]} why (set by COORD until {FUT}); rt/current stays cur123")
+
+    def follow_locked(self, cur, full, hold_line):
+        m = self.m
+        self.hold(hold_line)
+        m.fetch_runtime_main = lambda: full
+        m.current = lambda: cur[:12]
+        m.release_mode = lambda: "off"
+        synced = []
+        m.sync_guarded = lambda *a, **k: synced.append(a) or 0
+        with mock.patch.object(m.time, "time", return_value=NOW):
+            rc = m.follow_locked(False)
+        return rc, synced
+
+    def test_follow_holds_and_does_not_sync(self):
+        rc, synced = self.follow_locked(self.c[0], self.c[2], self.line(self.c[1][:12]))
+        self.assertEqual((rc, synced), (0, []))
+        self.assertTrue(any(l.startswith("follow: HOLD ") for l in self.logs))
+
+    def test_follow_without_hold_syncs(self):
+        rc, synced = self.follow_locked(self.c[0], self.c[2], self.line(self.c[1][:12], PAST))
+        self.assertEqual((rc, len(synced)), (0, 1))
+
+    def test_explicit_sync_ignores_hold_with_warning(self):
+        m = self.m
+        self.hold(self.line("*"))
+        calls = []
+        m.sync_guarded = lambda *a, **k: calls.append(a) or 0
+        m.current = lambda: ""
+        with mock.patch.object(m.time, "time", return_value=NOW), mock.patch("sys.argv", ["x", "sync", "--sha", self.c[1], "--no-hosts"]):
+            self.assertEqual(m._main(), 0)
+        self.assertEqual(len(calls), 1)
+        self.assertTrue(any("WARNING" in l and "ignores the hold" in l for l in self.logs))
+
+    def test_cli_add_list_rm_atomic(self):
+        out = []
+        m = self.m
+        with mock.patch.object(m.time, "time", return_value=NOW):
+            self.assertEqual(m.hold_cli(["add", self.c[1][:12], FUT, "wait", "for", "fix"], out.append, who="COORD"), 0)
+            self.assertEqual(m.hold_cli(["add", "nothex", FUT, "x"], out.append), 2)
+            self.assertEqual(m.hold_cli(["add", "*", "soon", "x"], out.append), 2)
+            m.hold_cli(["list"], out.append)
+            self.assertTrue(any(str(m.RT / "rt-hold") in o for o in out))
+            self.assertTrue(any(o == self.line(self.c[1][:12], FUT, "wait for fix") for o in out))
+            m.hold_cli(["rm", self.c[1][:12]], out.append)
+        self.assertEqual((m.RT / "rt-hold").read_text(), "")
+        self.assertEqual([p.name for p in m.RT.iterdir() if "tmp" in p.name], [])
+
+
+if __name__ == "__main__":
+    unittest.main()
