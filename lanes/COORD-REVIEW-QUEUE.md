@@ -119045,3 +119045,4 @@ intel3: ot-disk-autoprune.service
   intel2 ? GB free, change n/a GB, top writer: no process >1 MB/min (container/overlay writes not per pid)
   intel3 ? GB free, change n/a GB, top writer: no process >1 MB/min (container/overlay writes not per pid)
 - 2026-12-24 02:26 PST DIED [S81-OUTLINE-FIT] ot-run otrun-loved-redfish-2224468 on loved-redfish: rc=78 after 4 s, ended 10:26:32, log /srv/opentallas-scratch2/claude/S81-OUTLINE-FIT/kvt2w/bindjob.out, cmd: --mem 64 --threads 8 --hosts epyc9 --strict-host --dir /srv/opentallas-scratch2/claude/S81-OUTLINE-FIT -- bash /srv/opentallas-scratch2/clau | class=NOT-RUN cause=NOT-RUN SETUP: NOT-RUN SETUP missing script /srv/opentallas-scratch2/claude/S81-OUTLINE-FIT/kvt2w/gbind_w.sh
+- OPS-LANE 02:26 PST trend: epyc10 scratch2 184514 MB (floor 50 GB), epyc14 scratch2 621419 MB (floor 150 GB).
