@@ -118,3 +118,131 @@ def test_die_pad_without_the_key_is_refused(tmp_path):
 def test_die_pad_larger_than_pad_is_refused(tmp_path):
     rc, out = _bind(tmp_path, extra=4, at_die=True)
     assert "DIEPAD" in " ".join(TB.report(out)["errors"])
+
+
+# ---- every consumer of a die-fed lane bit owes the same die stages (PR-REVIEW-2 FIX 1) --------------------------------
+def _two_sink_bind(tmp_path, pad_a, die_a, pad_c, die_c):
+    """p0.u_a and a second leaf p0.u_c both read the lane bit a1y (A1 -> A0); the table pads them as given"""
+    import shutil
+    ex = tmp_path / "ex"
+    shutil.copytree(TB.EX, ex)
+    par = (ex / "par.sv").read_text()
+    par = par.replace("    lf_b u_b (.clk(ck), .i(a_o), .id(id), .o(y), .flt(f));\nendmodule",
+                      "    wire [7:0] c_o;\n    lf_a #(.ID(K)) u_c (.clk(ck), .rst_n(rst_n), .i(x), .o(c_o));\n"
+                      "    lf_b u_b (.clk(ck), .i(a_o), .id(id), .o(y), .flt(f));\nendmodule", 1)
+    assert "u_c" in par
+    (ex / "par.sv").write_text(par)
+
+    def mem(sink, pad, die):
+        return dict(id=f"{sink}.i[0:7]<-p1.u_b.o@1", sink=sink, sink_part="A0", src_part="A1", sink_port="i", sink_bits=[[0, 7]],
+                    source="p1.u_b.o", asbuilt=1, bound=2, pad=pad, landed=2 + pad, lane="a1y", die_pad=die)
+    base = dict(die="bind_tiny_lanes", exempt=[], members=[mem("p0.u_a", pad_a, 0), mem("p0.u_c", pad_c, 0)])
+    (tmp_path / "r8.json").write_text(json.dumps(base))
+    (tmp_path / "r8x.json").write_text(json.dumps(dict(die="bind_tiny_lanes", members=[mem("p0.u_a", pad_a, die_a),
+                                                                                         mem("p0.u_c", pad_c, die_c)])))
+
+    def edit(p):
+        p["asbuilt"]["land_align"] = "r8"
+        p["asbuilt"]["land_r8"] = str(tmp_path / "r8.json")
+        p["asbuilt"]["land_r8_extra"] = [str(tmp_path / "r8x.json")]
+        p["asbuilt"]["land_pad_at_die"] = True
+        _geometry(p)
+    plan = TB.plan_copy(tmp_path, "die_plan_lanes.json", edit)
+    pj = json.loads(plan.read_text())
+    pj["asbuilt"]["base"] = str(ex)
+    plan.write_text(json.dumps(pj))
+    out = tmp_path / "o"
+    return TB.run(plan, out, "elab", "bind"), out
+
+
+def test_two_consumers_same_die_stages_bind(tmp_path):
+    rc, out = _two_sink_bind(tmp_path, 2, 1, 2, 1)
+    assert not [e for e in TB.report(out)["errors"] if "DIEPAD" in e], TB.report(out)["errors"][:5]
+    assert len(json.loads((out / "bind_die_pads.json").read_text())["lanes"]) == 1       # one station chain feeds both leaves
+
+
+def test_consumer_owing_zero_on_a_die_fed_lane_bit_is_refused(tmp_path):
+    rc, out = _two_sink_bind(tmp_path, 2, 1, 2, 0)          # u_c keeps its pad inside, u_a's die station also delays u_c
+    errs = " ".join(TB.report(out)["errors"])
+    assert "DIEPAD" in errs and "carries 1 die stages but this consumer owes 0" in errs
+
+
+def test_consumer_without_a_table_member_is_refused(tmp_path):
+    rc, out = _two_sink_bind(tmp_path, 2, 1, 0, 0)          # u_c pad 0: nothing in the unit, but the die station delays it
+    assert "carries 1 die stages but this consumer owes 0" in " ".join(TB.report(out)["errors"])
+
+
+# ---- expected_stages (PR-REVIEW-2 FIX 2) ------------------------------------------------------------------------------
+def test_expected_stages_listed_and_skipped_member_is_an_error(tmp_path):
+    rc, out = _bind(tmp_path, extra=1, at_die=True)
+    rep = json.loads((out / "bind_die_pads.json").read_text())
+    assert rep["expected_stages"]["expected"] == rep["expected_stages"]["applied"] == 5 and rep["expected_stages"]["skipped"] == []
+    # the same member excluded from the table: its die stage cannot be applied -> expected != applied, with the reason
+    def excl(p):
+        _plan_edit(tmp_path, extra=1, at_die=True)(p)
+        p["asbuilt"]["land_align_exclude"] = [r"snk\.d0"]
+    out2 = tmp_path / "o2"
+    TB.run(TB.plan_copy(tmp_path, "die_plan_lanes.json", excl), out2, "elab", "bind")
+    errs = " ".join(TB.report(out2)["errors"])
+    assert "DIEPAD expected 5 die stages, applied 0" in errs and "land_align_exclude" in errs
+    assert json.loads((out2 / "bind_die_pads.json").read_text())["expected_stages"]["skipped"][0]["reason"] == "land_align_exclude"
+
+
+# ---- tail-split pads: the die stages come off the trunk (real execution) ----------------------------------------------
+def _split_bind(tmp_path, die):
+    import test_bind_pad_tail_split as TST
+    plan = TST._plan(tmp_path, split=True)
+    p = json.loads(plan.read_text())
+    _geometry_keep_ts(p)
+    ms = []
+    for sink, sp, src, port, bits, source, asb, bound, pad, lane in [
+            ("p0.u_a", "A0", "A1", "i", [[0, 7]], "p1.u_b.o", 1, 2, 0, "a1y"),
+            ("p1.u_a", "A1", "A0", "i", [[0, 7]], "p0.u_b.o", 2, 3, 0, "a0y"),
+            ("snk.u_s0", "S", "A0", "d0", [[0, 4]], "p0.u_b.o", 0, 2, 7, "a0s"),
+            ("snk.u_s1", "S", "A0", "d0", [[0, 4]], "p0.u_b.o", 0, 2, 7, "a0s"),
+            ("snk.u_s0", "S", "A0", "d0", [[5, 7]], "p0.u_b.o", 0, 5, 0, "a1s"),
+            ("snk.u_s1", "S", "A0", "d0", [[5, 7]], "p0.u_b.o", 0, 5, 0, "a1s"),
+            ("snk.u_s0", "S", "A1", "d1", [[0, 7]], "p1.u_b.o", 0, 2, 0, "a1s"),
+            ("snk.u_s1", "S", "A1", "d1", [[0, 7]], "p1.u_b.o", 0, 2, 0, "a1s")]:
+        b = ",".join(f"{a}:{c}" for a, c in bits)
+        ms.append(dict(id=f"{sink}.{port}[{b}]<-{source}@{asb}", sink=sink, sink_part=sp, src_part=src, sink_port=port,
+                       sink_bits=bits, source=source, asbuilt=asb, bound=bound, pad=pad, landed=bound + pad, lane=lane,
+                       die_pad=die if (port == "d0" and bits == [[0, 4]]) else 0))
+    (tmp_path / "r8.json").write_text(json.dumps(dict(die="bind_tiny_lanes", exempt=[], members=[dict(m, die_pad=0) for m in ms])))
+    (tmp_path / "r8x.json").write_text(json.dumps(dict(die="bind_tiny_lanes", members=ms)))
+    ab = p["asbuilt"]
+    ab["land_align"] = "r8"
+    ab["land_r8"] = str(tmp_path / "r8.json")
+    ab["land_r8_extra"] = [str(tmp_path / "r8x.json")]
+    if die:
+        ab["land_pad_at_die"] = True
+    plan.write_text(json.dumps(p))
+    out = tmp_path / f"o{die}"
+    return TB.run(plan, out, "elab", "bind", "verify"), out
+
+
+def _geometry_keep_ts(p):
+    for tn, v in p["partition_types"].items():
+        v.setdefault("outline_um", [100.0, 100.0])
+    for i, part in enumerate(p["partitions"]):
+        part["origin_um"] = [3000.0 * i, 0.0]
+        part["orient"] = "R0"
+
+
+def test_tail_split_pad_die_stages_come_off_the_trunk(tmp_path, monkeypatch):
+    monkeypatch.setenv("OT_HCPARAM_ALL", "0")     # the tiny cores have no signed parameter record (unrelated gate)
+    rc0, out0 = _split_bind(tmp_path / "ctl", 0) if (tmp_path / "ctl").mkdir() is None else (None, None)
+    assert rc0 == 0 and TB.verify(out0)["verdict"] == "PASS", TB.report(out0)["errors"][:5]
+    rc1, out1 = _split_bind(tmp_path / "die", 1) if (tmp_path / "die").mkdir() is None else (None, None)
+    r = TB.report(out1)
+    assert not [e for e in r["errors"] if "DIEPAD" in e], r["errors"][:5]
+    assert rc1 == 0 and TB.verify(out1)["verdict"] == "PASS"          # traced depth per sink unchanged: unit stages + die station
+    ts0 = (out0 / "rtl" / "bt_ts.sv").read_text()
+    ts1 = (out1 / "rtl" / "bt_ts.sv").read_text()
+    assert "tail copy" in ts0 and "tail copy" in ts1                    # the split really is on, with and without the die stages
+    assert ts0 != ts1 and re.findall(r"\.D\((\d+)\)", ts1) != re.findall(r"\.D\((\d+)\)", ts0)
+    def stages(t):
+        return sum(int(x) for x in re.findall(r"#\(\.W\(1\), \.D\((\d+)\)\) u_pd", t))
+    assert stages(ts0) - stages(ts1) == 5                               # one stage x five bits moved out of the unit
+    top = next((out1 / "rtl").glob("*_bound_top.sv")).read_text()
+    assert "u_dpad_" in top and "u_dpad_" not in ts1

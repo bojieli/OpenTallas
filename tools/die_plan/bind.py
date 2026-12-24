@@ -3058,7 +3058,7 @@ class Binder:
         asbuilt.land_align_exclude still names ports whose timing a param_regen hook carries: those get NO pad; each
         such member whose table pad is non-zero is listed in pad_stats.r8_excluded (the table should exempt them)."""
         import r8 as R8
-        self.die_bits, self.die_lane = {}, {}       # DIEPAD: (cell, port, bit) -> die stages; (dst part, iname, bit) -> (stages, src part)
+        self.die_bits, self.die_lane, self.die_mismatch, self.die_expected = {}, {}, [], {}       # DIEPAD: (cell, port, bit) -> die stages; (dst part, iname, bit) -> (stages, src part)
         die = self.plan["die"]["name"]
         f = self.ab.get("land_r8")
         if f:
@@ -3121,6 +3121,7 @@ class Binder:
         rn = R8Renumber(cidx, canon)
         same_source = rn.same_source
         want = {}
+        die_exp, die_why = {}, {}       # DIEPAD: (cell, port, bit) -> (die stages owed, member id); ... -> why it was skipped
         for m in js["members"]:
             st["members"] += 1
             ci = cidx.get(m["sink"])
@@ -3150,6 +3151,8 @@ class Binder:
                 continue
             for i in bits:
                 want[(ci, m["sink_port"], i)] = m
+                if (m.get("die_pad") or 0) > 0:
+                    die_exp[(ci, m["sink_port"], i)] = (m["die_pad"], m["id"])
         seen = set()
         for (ci, pn, i), d in list(self.sinks.items()):
             if d[0] != "x":
@@ -3175,6 +3178,7 @@ class Binder:
             src = f"{self.F.cells[d[2]].path}.{d[3]}"
             if not same_source(src, m["source"]) or d[5] != m["asbuilt"] or b0 != m["bound"]:
                 st["stale"] += 1
+                die_why[(ci, pn, i)] = "stale: bind source/as-built/bound differ from the table member"
                 self._r8_bad("mismatch", m, i, src, d[5], b0)
                 if st["stale"] <= 30:
                     self.errors.append(f"R8_STALE {m['id']} bit {i}: bind has {src} as-built {d[5]} bound {b0}, table "
@@ -3187,9 +3191,11 @@ class Binder:
                 if pad != declared_pad:
                     self.errors.append(f"POSITION_BANK {path}.{pn}: table pad {pad} != declared position pad {declared_pad}")
                 st["position_bank_members"] = st.get("position_bank_members", 0) + 1
+                die_why[(ci, pn, i)] = "position bank (pad lives in the slg wrapper)"
                 continue  # real kept stages live inside the uniform same-ABI slg wrapper
             if any(x.fullmatch(f"{path}.{pn}") for x in excl):
                 st["excluded_bits"] += 1
+                die_why[(ci, pn, i)] = "land_align_exclude"
                 if pad and (not st["r8_excluded"] or st["r8_excluded"][-1]["id"] != m["id"]):
                     st["r8_excluded"].append(dict(id=m["id"], table_pad=pad, applied=0))
                 continue
@@ -3227,6 +3233,31 @@ class Binder:
             self._apply_inner(inner, cidx, st)
         st["groups"] = len({m["id"] for m in js["members"]})
         st["padded_groups"] = len({m["id"] for m in js["members"] if m["pad"]})
+        # DIEPAD: (1) every consumer of a lane bit fed by a die station owes the same die stages, 0 included (a sink with no
+        # pad, or one skipped above, would otherwise be delayed silently); (2) expected == applied die stages
+        for (ci, pn, i), d in self.sinks.items():
+            if d[0] != "x":
+                continue
+            Lx, jx = self.bitpos[(d[1], d[6], d[2], d[3], d[4])]
+            owed = self.die_lane.get((d[6], Lx["iname"], jx))
+            got = self.die_bits.get((ci, pn, i), 0)
+            if owed is not None and owed[0] != got and len(self.die_mismatch) < 30:
+                self.die_mismatch.append(f"DIEPAD {self.F.cells[ci].path}.{pn}[{i}]: lane {Lx['iname']}[{jx}] of {d[6]} carries "
+                                         f"{owed[0]} die stages but this consumer owes {got}")
+        self.errors.extend(self.die_mismatch)
+        skipped = defaultdict(lambda: [0, 0])
+        for k, (dp, mid) in die_exp.items():
+            if self.die_bits.get(k, 0) != dp:
+                why = die_why.get(k, "not applied (not a crossing, uncovered, no pad, or a DIEPAD error)")
+                skipped[(mid, why)][0] += 1
+                skipped[(mid, why)][1] += dp - self.die_bits.get(k, 0)
+        self.die_expected = dict(
+            expected=sum(dp for dp, _ in die_exp.values()), applied=sum(self.die_bits.values()),
+            skipped=[dict(member=mid, reason=why, bits=v[0], stages=v[1]) for (mid, why), v in sorted(skipped.items())])
+        if self.die_expected["expected"] != self.die_expected["applied"]:
+            self.errors.append(f"DIEPAD expected {self.die_expected['expected']} die stages, applied {self.die_expected['applied']}: "
+                               f"{sum(v[0] for v in skipped.values())} bit(s) of {len(skipped)} member/reason group(s) skipped "
+                               f"(first: {self.die_expected['skipped'][0] if self.die_expected['skipped'] else None})")
         seen_f = set()
         for (ci, pn, i), d in self.sinks.items():
             if d[0] == "x" and len(d) > 7:
@@ -5837,7 +5868,7 @@ class Binder:
             # no stage can merge into a copy.  Same depths, same flop count or fewer, same names (u_pd<T>_<bus>_<j>_t_<pad>).
             ts_depths, ts_trunks, ts_trunk_end = defaultdict(set), {}, {}
             for (tb, tj, tpad), (tk, _per) in tsplit.items():
-                tdas = {self.die_bits.get(c, 0) for c in ts_cons[(tb, tj, tpad)]}      # DIEPAD: die stages leave the trunk
+                tdas = {getattr(self, "die_bits", {}).get(c, 0) for c in ts_cons[(tb, tj, tpad)]}      # DIEPAD: die stages leave the trunk
                 if len(tdas) > 1:
                     self._et_err(f"DIEPAD {tb}[{tj}] pad {tpad}: the consumers of one tail-split pad owe different die stages {sorted(tdas)}")
                 tda = min(tdas)
@@ -7868,11 +7899,11 @@ def cmd_bind(a):
         import kit_topology
         kit_topology.write_bind_receipt(raw,out,getattr(a, "asbuilt",None),input_topology,
                                         refused={t: v[:5] for t, v in sorted(_refused.items())})
-    if getattr(B, "die_report", None):
+    if getattr(B, "die_report", None) or (getattr(B, "die_expected", None) or {}).get("expected"):
         _fresh_write_text(out / "bind_die_pads.json", json.dumps(dict(
-            schema="die_pads_v1", max_hop_um=DP.MAX_HOP_UM, lanes=B.die_report,
-            stations=sum(len(p["stations"]) for r in B.die_report for p in r["plans"].values()),
-            stages=sum(s["D"] * len(r["bits"][a]) for r in B.die_report for a, p in r["plans"].items() for s in p["stations"])), indent=1))
+            schema="die_pads_v1", max_hop_um=DP.MAX_HOP_UM, lanes=getattr(B, "die_report", []), expected_stages=B.die_expected,
+            stations=sum(len(p["stations"]) for r in getattr(B, "die_report", []) for p in r["plans"].values()),
+            stages=sum(s["D"] * len(r["bits"][a]) for r in getattr(B, "die_report", []) for a, p in r["plans"].items() for s in p["stations"])), indent=1))
     _fresh_write_text(out / "bind_latency.json", json.dumps(dict(schema=SCHEMA, die=raw["die"]["name"],
                                                            note="per crossing bus: as-built stages (relays / landings "
                                                                 "removed) vs bound stages (2 boundary flops)",

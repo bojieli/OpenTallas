@@ -116,6 +116,14 @@ def test_mark_sets_die_pad_and_respects_keep_inside():
     assert "stays inside" in t2["members"][2]["die_pad_why"]
 
 
+def test_member_with_pad_and_no_fixsolve_pad_stays_inside():
+    """docstring and code agree: only `fixsolve_pad` moves stages to the die; a member with a pad and no fixsolve_pad keeps it"""
+    tab = dict(members=[dict(id="n", sink_part="far", src_part="src", sink_bits=[[0, 3]], pad=4, landed=4)])
+    t, rows = DT.mark(json.loads(json.dumps(PLAN)), tab)
+    assert t["members"][0]["die_pad"] == 0 and rows == [] and "no fixsolve_pad" in t["members"][0]["die_pad_why"]
+    assert "fixsolve_pad" in DT.__doc__ and "WITHOUT" in DT.__doc__
+
+
 def test_cli_roundtrip(tmp_path):
     (tmp_path / "p.json").write_text(json.dumps(PLAN))
     (tmp_path / "t.json").write_text(json.dumps(_table()))
@@ -133,7 +141,6 @@ def test_bind_wiring_present():
     assert "DP.die_adds(pad, m.get(\"die_pad\")" in BIND and "DP.selected(self.ab.get(\"land_pad_at_die\")" in BIND
     assert "DP.plan_stations(self.plan, sp, dp, add)" in BIND and "DP.top_chain(" in BIND
     assert "d[7] - die_add" in BIND and "(d[7] - getattr(self, \"die_bits\", {})" in BIND
-    assert "ts_trunk(L['iname'], j, d[7] - die_add - kd)" in BIND and "tda = min(tdas)" in BIND and "sp = None       # DIEPAD" in BIND     # tail split: die stages off the trunk
     assert "bind_die_pads.json" in BIND and "DIEPAD: die stages owed on" in BIND
 
 
