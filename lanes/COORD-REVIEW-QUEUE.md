@@ -116838,3 +116838,6 @@ intel3: ok
   nr34-t6rsa13c (a t6_rs GRT-iteration arm, nr34_t6rsa) | GRT extra iteration 15/30: overflow 1314 (H 220 V 1094), delta -158 (2765 at 10) | epyc13 | ot-run 3503121 (8h28) | 1314 | below 999 (OT_GRT_RESID_MAX) expected in 2-4 more rounds if delta holds ~100+; delta is slowing (-158), so not certain; wider row does not overtake it until a row exists
   Binds on epyc10 all n_errors 0: pvso t2 v2 (d71465d4), rs t1 and pvso t1 (3368d7d1). KW_BIND_PIN_SKEW_SUMMARY 1 refusal in a bind (whole bind rt used; clear by rebind on rt/current).
 - 2026-12-23 21:37 PST STATE [MERGE-QUEUE -> COORD] drift cleared: epyc7 /usr/local/bin/ot-heavy-reconcile differs from main tools/fleet/ot-heavy-reconcile (live-only copy)
+- OPS-LANE 21:37 PST trend: epyc10 scratch2 314034 MB (floor 50 GB), epyc14 scratch2 150358 MB (floor 150 GB).
+- OPS-LANE 21:38 PST trend: intel3 scratch2 85710 MB.
+- 2026-12-23 21:38 PST FLEET ALERT epyc8 scratch2 free 91 GB (under 150). Nothing is paused (no pause mechanism): nothing (pause mechanism removed, OWNER 12-13; this line only reports). Other large out-of-scope writers need your OK: tell me which.
