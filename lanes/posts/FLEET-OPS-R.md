@@ -8466,3 +8466,4 @@ ot_input_holder only holds paths matching /srv/opentallas-scratch*/claude/<lane>
 - 2026-12-23 19:10 PST DISK-WARN intel2 /srv/opentallas-scratch2: only 129 GB free (warning steps 150/100/75 GB, alert floor 50 GB) (cron disk_rate.py; read-only)
 - 2026-12-23 19:10 PST DISK-WARN intel3 /srv/opentallas-scratch2: only 146 GB free (warning steps 150/100/75 GB, alert floor 50 GB) (cron disk_rate.py; read-only)
 - 2026-12-23 19:20 PST ALERT [FLEET-OPS-R -> COORD] intel2 root 14808 MB free (< 15 GB); skyhum-work 223 GB (owner job, untouched). cron root_watch.sh
+- 2026-12-23 19:20 PST ALERT [OT-TOOLS-SYNC -> COORD] runtime sync still failing for 5221 min, rt/current 392eba430074: exit 4 (see /home/ubuntu/merge-queue/log)
