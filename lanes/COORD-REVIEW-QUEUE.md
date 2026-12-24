@@ -101507,3 +101507,14 @@ intel3: ok
 - 2026-12-24 07:24 PST DIED [DRC-TRUTH-POOL] ot-run otrun-civil-redfish-3847430 on civil-redfish: rc=78 after 8 s, ended 15:24:53, log none, cmd: --mem 48 --threads 4 --hosts epyc10 --dir /srv/opentallas-scratch2/claude/DRC-TRUTH-POOL/slw_hc3__clccfc3e6b__pv39aac7a1-614daa26c46a/win -- | class=NOT-RUN cause=NOT-RUN SETUP: NOT-RUN SETUP missing input /srv/opentallas-scratch2/claude/DRC-TRUTH-POOL/slw_hc3__clccfc3e6b__pv39aac7a1-614daa26c46a/win/o
 - 2026-12-24 07:24 PST DIED [DRC-TRUTH-POOL] ot-run otrun-mighty-parakeet-3735075 on mighty-parakeet: rc=78 after 6 s, ended 15:24:54, log none, cmd: --mem 48 --threads 4 --hosts epyc13 --dir /srv/opentallas-scratch2/claude/DRC-TRUTH-POOL/kv3_sys_SD-19eca0f83f6f/win -- bash -c python3 -I / | class=NOT-RUN cause=NOT-RUN SETUP: NOT-RUN SETUP missing input /srv/opentallas-scratch2/claude/DRC-TRUTH-POOL/kv3_sys_SD-19eca0f83f6f/win/o
 - 2026-12-24 07:24 PST WAIT-STATE [KIT-WAVE -> COORD] WAIT-STRUCTURE s81/col_h9_r2__t1__cl774acf45__pv11b6518d: missing the receipt named in the hold text; reviewer lane COORD (fallback INT-R3); reason: WAIT-STRUCTURE: route hold crs4-hidden-macro-short-33aebeb712-pv11b6518d: S81-BIND: two-sided native evidence identifies 1324 of 1661 initial reports as same-net pin contacts missing layer-purpose metadata. 337 physical BEOL markers remain,
+- 2026-12-24 07:25 PST FLEET disk hourly (scratch2 used%, avail): epyc8 93% 571G; epyc14 94% 487G; epyc9 90% 753G; epyc10 95% 430G; epyc7 87% 972G; intel3 94% 216G;
+- 2026-12-24 07:25 PST DIED [DRC-TRUTH-POOL] ot-run otrun-mighty-parakeet-3739720 on mighty-parakeet: rc=78 after 10 s, ended 15:25:09, log none, cmd: --mem 48 --threads 4 --hosts epyc13 --dir /srv/opentallas-scratch2/claude/DRC-TRUTH-POOL/kv3_sys_SD_v1-6cc7338aae97/win -- bash -c python3 - | class=NOT-RUN cause=NOT-RUN SETUP: NOT-RUN SETUP missing input /srv/opentallas-scratch2/claude/DRC-TRUTH-POOL/kv3_sys_SD_v1-6cc7338aae97/win/o
+# UNIT-FAIL 2026-12-24 07:25:01 (hourly; failed systemd user/system units per live host)
+intel2: ff-watch.service
+epyc7: ok
+epyc8: ok
+epyc9: ok
+epyc10: ok
+epyc13: ok
+epyc14: ok
+intel3: ok
