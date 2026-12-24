@@ -4073,3 +4073,10 @@
   | epyc14 | 17 GB | 11 (604 GB, oldest 0.2 h) | 471 GB free | new folders ok |
   | intel3 | 116 GB | 2 (152 GB, oldest 0.0 h) | 191 GB free | new folders ok |
 - 2026-12-24 07:45 PST FLEET-FIX [FLEET-FIX -> COORD] epyc10 watch 15:45Z: MemAvailable 163 GB; containers HEAD merged DRC 0.0 GB (declared 120), pvec137455 0.0 GB (declared 64, class peak 195). No new job over 32 GB on epyc10 (COORD).
+- 2026-12-24 07:47 PST FLEET-FIX -> COORD NEW FAILED KIT(S) 15:47Z (read-only watch; owner lane in column; no restart by me):
+  - 15:33Z epyc8 containers 2 containers exit=137 (names in ot-deaths.log) lane=? | last: otc-1937629-24374 exit=137 oth-ubuntu-4141677-1798121613
+  - 15:44Z epyc9 KW_FAIL chainb_t7rm.log S81-DSDV-LIVE/b6L9 lane=S81-DSDV-LIVE | KW_FAIL gen: KIT_RTL_CLOSURE {} REGION_GUIDE none: type dsdv_slice_c1x_C__t7 has no placement_guides; no spec 
+  - 15:43Z epyc9 KW_FAIL runitem.log S81-DSDV-LIVE/b6L9/kitb_t7rm/specs lane=S81-DSDV-LIVE | KW_FAIL gen: KIT_RTL_CLOSURE {} REGION_GUIDE none: type dsdv_slice_c1x_C__t7 has no placement_guides; no spec 
+  - 15:43Z epyc10 containers 1 containers exit=137 (names in ot-deaths.log) lane=? | last: dpkit-svc_hi_dsdv_svc_rs__t1-1491102 exit=137 oth-ubuntu-1043181-1798119321
+  - 15:41Z epyc13 runitem runitem-svc_lo_dsdv_svc_rs__t1-f1fefd35-26902  lane=CLOSURE-SVC-LO | (no error line in journal)
+  - 15:43Z intel2 marker FAIL_route QC-PIPE-RTL/ptG4/glue lane=QC-PIPE-RTL | 
