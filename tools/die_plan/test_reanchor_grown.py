@@ -218,10 +218,10 @@ class StandIns(unittest.TestCase):
         out, _, err = R.reanchor(raw, "T", ".", tree=tree3(), ported_fn=NOPORT); self.assertIsNone(out); self.assertIn("stand-in", err)
 
     def test_allow_depth_takes_the_smallest_deeper_level_that_reaches_the_site_and_reports_it(self):
-        raw = plan_s(("rst_rl_9", 3, (900.0, 900.0)))
+        raw = plan_s(("rst_rl_9", 3, (895.0, 895.0)))
         out, tab, err = self.run_(raw, reach=300.0, allow_depth=8)
         self.assertIsNone(err); self.assertEqual(tab[0]["kind"], "standin")
-        self.assertEqual(tab[0]["new_depth"], 6)                        # 1800 um Manhattan / 300 um: depth 6 is the least
+        self.assertEqual(tab[0]["new_depth"], 6)                        # 1790 um Manhattan / 300 um: depth 6 is the least (a chain point sits on the 0.054 x 0.27 grid, so an exact 300 um fit needs a deeper one)
         self.assertEqual(tab[0]["old_depth"], 3)
         self.assertEqual(out["partition_types"]["T"]["reset"]["extra_relays"][-1]["depth"], 6)
 

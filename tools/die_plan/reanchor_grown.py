@@ -48,6 +48,15 @@ def _legal(x, y, outline, clear, boxes):
     return clear <= x <= w - clear and clear <= y <= h - clear and not any(a < x < c and b < y < d for a, b, c, d in boxes)
 
 
+SITE_X_UM, ROW_Y_UM = 0.054, 0.27
+
+
+def _snap(want, ref):
+    """want moved to the nearest point on the site grid (0.054 x 0.27 um) that passes through ref (a relay of the tree): an interpolated chain point
+    keeps the residue the type already has, so the residue check sees no new class"""
+    return (round(ref[0] + round((want[0] - ref[0]) / SITE_X_UM) * SITE_X_UM, 3), round(ref[1] + round((want[1] - ref[1]) / ROW_Y_UM) * ROW_Y_UM, 3))
+
+
 def _site(x, y, outline, clear, boxes):
     """the old site itself, else the nearest legal point within NUDGE_UM on the site lattice; None when there is none"""
     if _legal(x, y, outline, clear, boxes):
@@ -135,9 +144,9 @@ def plan_standin(target, depth, relays, root_xy, root_net, ported, reach, outlin
                 if i == j:
                     want = target
                 elif poly is None:
-                    want = (pxy[0] + (target[0] - pxy[0]) * f, pxy[1] + (target[1] - pxy[1]) * f)
+                    want = _snap((pxy[0] + (target[0] - pxy[0]) * f, pxy[1] + (target[1] - pxy[1]) * f), pxy)
                 else:
-                    want = _along(poly, tot * f)
+                    want = _snap(_along(poly, tot * f), pxy)
                 xy = _site(want[0], want[1], outline, clear, boxes)
                 if xy is None or _man(prev_xy, xy) > reach + 1e-6:      # the 50 um nudge may have pushed a hop over the reach: try the next j
                     rows = None; break
