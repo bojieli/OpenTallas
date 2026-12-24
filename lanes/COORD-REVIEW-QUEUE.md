@@ -101182,3 +101182,9 @@ intel3: ok
   | epyc14 | 124 GB | 6 (317 GB, oldest 0.1 h) | 551 GB free | new folders ok |
   | intel3 | 156 GB | 0 | 221 GB free | new folders ok |
 - 2026-12-24 06:43 PST DIED [SIGN-S81-1222] ot-run otrun-outgoing-giraffe-801668 on outgoing-giraffe: rc=78 after 3 s, ended 14:43:11, log /srv/opentallas-scratch2/claude/SIGN-S81-1222/ks/ot_s81sl_vq/so7.out, cmd: --hosts epyc8 --dir /srv/opentallas-scratch2/claude/SIGN-S81-1222/ks/ot_s81sl_vq --mem 84 --threads 8 -- env OT_AUTO_EXPORT=0 OT_LANE=SIGN-S | class=NOT-RUN cause=NOT-RUN SETUP: NOT-RUN SETUP missing input /srv/opentallas-scratch2/claude/SIGN-S81-1222/ks/ot_s81sl_vq/kitl4/base
+- 2026-12-24 06:43 PST FLEET-FIX 30-min disk line 14:43:20Z (epyc7/8 DISK-3, epyc14 DISK-2)
+  epyc9 ? GB free, change n/a GB, top writer: no process >1 MB/min (container/overlay writes not per pid)
+  epyc10 ? GB free, change n/a GB, top writer: no process >1 MB/min (container/overlay writes not per pid)
+  epyc13 ? GB free, change n/a GB, top writer: no process >1 MB/min (container/overlay writes not per pid)
+  intel2 ? GB free, change n/a GB, top writer: no process >1 MB/min (container/overlay writes not per pid)
+  intel3 ? GB free, change n/a GB, top writer: no process >1 MB/min (container/overlay writes not per pid)

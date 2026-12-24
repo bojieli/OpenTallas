@@ -3977,3 +3977,9 @@
   | epyc13 | 48 GB | 0 | 233 GB free | new folders ok |
   | epyc14 | 124 GB | 6 (317 GB, oldest 0.1 h) | 551 GB free | new folders ok |
   | intel3 | 156 GB | 0 | 221 GB free | new folders ok |
+- 2026-12-24 06:43 PST FLEET-FIX 30-min disk line 14:43:20Z (epyc7/8 DISK-3, epyc14 DISK-2)
+  epyc9 ? GB free, change n/a GB, top writer: no process >1 MB/min (container/overlay writes not per pid)
+  epyc10 ? GB free, change n/a GB, top writer: no process >1 MB/min (container/overlay writes not per pid)
+  epyc13 ? GB free, change n/a GB, top writer: no process >1 MB/min (container/overlay writes not per pid)
+  intel2 ? GB free, change n/a GB, top writer: no process >1 MB/min (container/overlay writes not per pid)
+  intel3 ? GB free, change n/a GB, top writer: no process >1 MB/min (container/overlay writes not per pid)
