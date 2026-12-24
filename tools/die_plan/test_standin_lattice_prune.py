@@ -61,6 +61,12 @@ def test_prune_keeps_the_used_chain_with_its_ancestors_and_every_declared_row():
     kept, gone = F.prune_orphan_standins(ROWS, ["rst_rl_77"])                            # a landing on a generated relay uses none
     assert [r["name"] for r in kept] == ["rst_rl_1809"] and len(gone) == 4
     assert F.prune_orphan_standins([], ["x"]) == ([], [])
+    odd = ROWS + [dict(name="rst_rl_1810", parent="rst_rl_1", depth=3, xy=[6.0, 1.0], reason="standard cell relay declared by hand")]
+    kept, gone = F.prune_orphan_standins(odd, ["rst_rl_1807"])                           # "standard..." is not "stand-in...": declared rows stay
+    assert "rst_rl_1810" in [r["name"] for r in kept]
+    odd = ROWS + [dict(name="rst_rl_1810", parent="rst_rl_1", depth=3, xy=[6.0, 1.0], reason="standard cell relay declared by hand")]
+    kept, gone = F.prune_orphan_standins(odd, ["rst_rl_1807"])                           # "standard..." is not "stand-in...": declared rows stay
+    assert "rst_rl_1810" in [r["name"] for r in kept]
 
 
 def test_main_prunes_only_with_the_flag_and_writes_the_pruned_rows_to_plan_and_ops(tmp_path, monkeypatch, capsys):
