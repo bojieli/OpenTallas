@@ -2710,3 +2710,4 @@
 2026-12-24 02:31 run 1224023143-21c82181	QC	slw_hc3__clccfc3e6b__pvcca9ff41	stage1 yes signed yes	stage1 yes signed yes	counted database swapped: database d68914163269 -> 26c53368f0d1, record 00ccb7d8ffde -> ecf891e60be7 (count unchanged)
 2026-12-24 02:53 run 1224030450-0755a981	QC	slw_su_l0__cl76fb247e	stage1 yes signed no	stage1 yes signed yes	no sign-off record
 2026-12-24 05:17 run 1224051758-ad60020e	S81	svc_hi_dsdv_svc_rs__t3	stage1 no signed no	stage1 yes signed no	counted at stage 1 with the plan row owed (OWNER 12-13 outline rule, tool change, not a hold lift); database c3b6bbacc3ec
+2026-12-24 06:04 run 1224061718-374fd156	QC	qfd_tile_nk_a0c	stage1 yes signed yes	stage1 yes signed no	SIGNED-EXCLUDE: COORD order 12-24 (COUNT-AUDIT writes; measured by SIGN-QC-QFD, not re-run by COUNT-AUDIT): out of SIGNED. The counted record d112bdd4ef60 (database f13163598a4b) passes FF internal hold only on paper: with timing libs rebui
