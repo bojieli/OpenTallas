@@ -71,10 +71,11 @@ def test_dump_obstruction_lines_count_layers_on_a_fake_block(tmp_path):
         def getTechLayer(s): return s.l
 
     class Blk:
-        def getObstructions(s): return [O("M2"), O("M5"), O("M7"), O("M8"), O("M1"), O(None)]
+        def getObstructions(s): return [O("M2"), O("M5"), O("M5"), O("M7"), O("M8"), O("M1"), O(None)]
 
     ns = {"b": Blk(), "json": json}
     exec(tail, ns)                                                    # noqa: S102 - the dump's own lines, fake block
     got = json.loads((tmp_path / "lib.json").read_text())
-    assert got["obs_layers"] == {"M2": 1, "M5": 1, "M7": 1, "M8": 1, "M1": 1, "none": 1}
-    assert got["obs_m2_m7"] == 3
+    assert got["obs_layers"] == {"M2": 1, "M5": 2, "M7": 1, "M8": 1, "M1": 1, "none": 1}
+    assert got["obs_layers"]["M5"] == 2                                # two on one layer: counts add, not set
+    assert got["obs_m2_m7"] == 4
