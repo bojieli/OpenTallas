@@ -10883,3 +10883,4 @@
 - 2026-12-24 01:34 PST FLEET-FIX URGENT TO COORD (direct): local machine / free 11 GB < 20 GB
 - 2026-12-24 01:43 PST FLEET watch: intel3 MemAvailable 7.5% (line 10%, level 1). Top 3 by memory: 95 GB /dpkit-svc_lo_dsdv_svc_rs__t7-3449887 paused=false oth-ubuntu-3449766-1798096796;69 GB /prd-s2eco-sle_su_c_ecoC-2718031 paused=false oth-ubuntu-2717783-1798084492;57 GB /otc-2708971-24575 paused=false oth-ubuntu-2579289-1798104666; No action by me.
 - 2026-12-24 01:45 PST FLEET fleet-watch ALERT intel3: MEM<100GB. MemAvailable 66 GB of 1007, scratch2 free 64 GB, load 139.11 (hw threads 112), job threads ?/?. Redirect the next launches.
+- 2026-12-24 01:47 PST FLEET-FIX DISKWATCH intel3 /srv/opentallas-scratch2 free 58 GB (< 60). Biggest writers (10 s): none above 1 MB/s
