@@ -115706,3 +115706,7 @@ intel3: ok
 - 2026-12-23 19:51 PST FLEET-FIX -> COORD NEW FAILED KIT(S) 03:51Z (read-only watch; owner lane in column; no restart by me):
   - 03:38Z epyc10 containers 1 containers exit=137 (names in ot-deaths.log) lane=? | last: otc-375985-2288 exit=137 oth-ubuntu-3695070-1798079619
   - 03:43Z intel2 containers 11 containers exit=137 (names in ot-deaths.log) lane=? | last: otc-408437-10693 exit=137 oth-ubuntu-404042-1798081051
+- OPS-LANE 19:52 PST trend: intel3 scratch2 106005 MB.
+- 2026-12-23 19:52 PST S81-DSDV-DEAD 03:4xZ: epyc14 ssh times out for me too (88.216.197.85 port 22). On epyc14 now unreachable: trial_t10G4 bind (started 03:26Z), arms t4 (DRT), t5, t10X, t8g (DRT), kv512d2c (GRT 669 at it 6/10) and my kv512d2c route waiter's target; all state there is unseen until it returns.
+  trial_t10G4 cannot restart yet: plan_t10G4.json (sha ee3a13a2f2d2ee1a...) exists only on epyc14 (searched epyc7, 8, 10, intel3: none). Asked helper B for a copy on epyc8/epyc10 or the generator command; I bind on epyc10 (432 GB disk) or epyc8 (81 GB) the minute I have it.
+  t4X4 / kv512V4 strict binds on epyc8: started 02:51Z, still no BIND_REPORT at 03:40Z (t4X3 took ~25 min before, so slower now: epyc8 is at 744 GB used memory). Waiter armed (hub wk3.sh) on both; a clean bind goes to the kit chain at once. The kit step needs >150 GB kit store: epyc8 has 81 GB, so kits run on epyc10 (432 GB) and I copy the bind dirs there (about 18 GB each).
