@@ -1,0 +1,70 @@
+die	unit	missing	n_missing	owner	first_text
+HEAD	hd_host_e	drc:fail	1		DRC FAIL: 10 real markers (fresh drc_truth 12-12 03:12 UTC, HEAD-FIX g2_hecen on epyc7, tool df4946754fa0, odb 3bc2808210f1 = the counted database; 213 markers, class A 150, C 35, D 10, E 8, real 10; 
+HEAD	hd_spn	drc:fail	1		ECO reroute of the 430 occupied die clock spots (HEAD-FIX reroute list), then SIGN-QC-HEAD stage-2 re-time (COORD ruling 12-09: counted signed with a mark, not a hold) | DRC FAIL: 1 real markers (fres
+QC	cbf_q00__cl870de686	drc:fail	1		signed, merged DRC PASS (2026-12-09, MERGED-DRC.tsv row of the counted database; SIGN-HQ witness 12-10; archived TT passes the -42 gate, internal hold complete 0 violators); counter source file gone, 
+QC	cbn_q01__clab6e67f2	drc:fail	1		signed, merged DRC PASS (2026-12-09, MERGED-DRC.tsv row of the counted database; SIGN-HQ witness 12-10; archived TT passes the -42 gate, internal hold complete 0 violators); counter source file gone, 
+QC	cbn_q01__cldd6ea846	drc:fail	1		DRC FAIL MARK DROPPED: named db e8692919ed39 != counted 666e79b70ea7
+QC	cbn_q11__cl49ae4555	drc:fail	1		signed, merged DRC PASS (2026-12-09, MERGED-DRC.tsv row of the counted database; SIGN-HQ witness 12-10; archived TT passes the -42 gate, internal hold complete 0 violators); counter source file gone, 
+QC	cbn_q11__cl5cc92dfe	drc:fail	1		signed, merged DRC PASS (2026-12-09, MERGED-DRC.tsv row of the counted database; SIGN-HQ witness 12-10; archived TT passes the -42 gate, internal hold complete 0 violators); counter source file gone, 
+QC	coll_ft__cla4a25d77	drc:fail	1		signed: counter source verified epyc7:/srv/opentallas-scratch2/claude/autopilot/closed/qwen_compute/coll_ft__cla4a25d77__eb1e73448b/kit/signoff/signoff.json verdict SIGNED local SIGNED profile minimal
+QC	coll_ftc	drc:fail	1		DRC FAIL: 8 real markers (fresh drc_truth, SIGNED-DRC-SWEEP2, lanes/evidence/SIGNED-DRC-SWEEP2/markers/coll_ftc/result.json: 685 markers, class A 492, real 8, odb 0ef759332d7a = the counted database, 
+QC	qfd_tile_nl_a0c	drc:fail	1		DRC FAIL: 4 real markers (fresh drc_truth, SIGNED-DRC-SWEEP2, lanes/evidence/SIGNED-DRC-SWEEP2/markers/qfd_tile_nl_a0c/result.json: 496 markers, class A 414, real 4 under tool afbc5313 (12-21 SWEEP-RU
+QC	sle_fe_v1__cl1cbb7497	drc:fail	1		COUNT-AUDIT 12-22 (PIN-PAIRS.tsv, TRUTH-RECHECK M7-PIN, db cbc1bc130d33 = the counted database): 2 M7 pin pair(s) of different nets below the spacing rule: M7 gap-in-y 33 nm (rule 40 nm) cland_fstart_
+QC	sle_fe_v1__cl8210183c	drc:fail	1		DRC FAIL: 21 real markers (fresh drc_truth, SIGNED-DRC-SWEEP2, lanes/evidence/SIGNED-DRC-SWEEP2/markers/sle_fe_v1__cl8210183c/result.json: 1491 markers, class A 1156, real 21, odb 5d973208ec9e = the c
+QC	sle_fw_v1__clf58b4dfb	drc:fail	1		DRC FAIL: 9 real markers (fresh drc_truth, SIGNED-DRC-SWEEP2, lanes/evidence/SIGNED-DRC-SWEEP2/markers/sle_fw_v1__clf58b4dfb/result.json: 975 markers, class A 774, real 9, odb 02d93ca52a3f = the count
+QC	sle_fw_v2__cl69f5e854	drc:fail	1		signed: counter source verified epyc7:/srv/opentallas-scratch2/claude/SIGN-QC-HEAD/pin/sle_fw_v2__cl69f5e854/signoff_own/signoff.json verdict SIGNED local NOT SIGNED profile minimal
+QC	sle_fw_v3	drc:fail	1		
+QC	sle_sc_v1__cl115da35f	drc:fail	1		signed: counter source unverified (1 gone on live hosts; alternative witness: yes: current archive record b2aa7858e3a7 db 1c4c88463481 tier SIGNED-OFF, router DRC 0, complete internal FF hold 0, merge
+QC	sle_sc_v2	drc:fail	1		
+QC	sle_st_a_v2__pv30dda31f__pv88773f93	drc:fail	1		DRC FAIL MARK DROPPED: named db 7c882e3c89cc != counted 6a8404ddec6b
+QC	sle_st_a_v2__pv4242de79	drc:fail	1		DRC FAIL MARK DROPPED: named db d1fd73cad5de != counted 6f9520954736
+QC	sle_st_b_v1__pv0e7b1dcc	drc:fail	1		DRC FAIL: 10 real markers (fresh drc_truth, SIGNED-DRC-SWEEP2, lanes/evidence/SIGNED-DRC-SWEEP2/markers/sle_st_b_v1__pv0e7b1dcc/result.json: 1295 markers, class A 968, real 10, odb 341a621d6cba = the 
+QC	sle_st_b_v1__pvc5a85fd4__pv38472fb8	drc:fail	1		DRC FAIL: 11 real markers (fresh drc_truth, SIGNED-DRC-SWEEP2, lanes/evidence/SIGNED-DRC-SWEEP2/markers/sle_st_b_v1__pvc5a85fd4__pv38472fb8/result.json: 1220 markers, class A 920, real 11, odb 1bdf50f
+QC	sle_su_l1__clc6d66f5b	drc:fail	1		DRC FAIL MARK UNBOUND (names no db); DRC FAIL: 32 real markers (fresh drc_truth 12-11, SIGN-HQ unit oth-ubuntu-3988505-1796983995); the archived record's DRC 0 is UNBOUND and not confirmed; face_guard
+QC	slw_fe_v1__cl95cd1d0c	drc:fail	1		COUNT-AUDIT 12-22 (PIN-PAIRS.tsv, TRUTH-RECHECK M7-PIN, db 1b25be8d6c8a = the counted database): 3 M7 pin pair(s) of different nets below the spacing rule: M7 gap-in-y 33 nm (rule 40 nm) cland_fstart_
+QC	slw_fe_v1__clfe325744__cl08d14f0d	drc:fail	1		signed: counter source verified epyc13:/srv/opentallas-scratch2/claude/autopilot/closed/qwen_compute/slw_fe_v1__clfe325744__cl08d14f0d__eb1e73448b/kit/signoff/signoff.json verdict SIGNED local SIGNED 
+QC	slw_fe_v1__clfe325744__cldb4efe33	drc:fail	1		COUNT-AUDIT 12-22 (PIN-PAIRS.tsv, TRUTH-RECHECK M7-PIN, db 0773fb1a29b5 = the counted database): 2 M7 pin pair(s) of different nets below the spacing rule: M7 gap-in-y 33 nm (rule 40 nm) cland_fstart_
+QC	slw_fe_v2__cle312294d	drc:fail	1		COUNT-AUDIT 12-22 (PIN-PAIRS.tsv, TRUTH-RECHECK M7-PIN, db ad1a053eb525 = the counted database): 2 M7 pin pair(s) of different nets below the spacing rule: M7 gap-in-y 33 nm (rule 40 nm) cland_fstart_
+QC	slw_fe_v2__clf110fab2	drc:fail	1		DRC FAIL: 15 real markers (fresh drc_truth, SIGNED-DRC-SWEEP2, lanes/evidence/SIGNED-DRC-SWEEP2/markers/slw_fe_v2__clf110fab2/result.json: 1339 markers, class A 980, real 15, odb 635db093eaad = the co
+QC	slw_fw_v1__clf51c11d8__cl592e3d37	drc:fail	1		die ties the untied straps (105 straps; DIE-QC die-side ties) - COORD 12-08; signed: counter source verified epyc7:/srv/opentallas-scratch2/claude/SIGN-QC-HEAD/pin/slw_fw_v1__clf51c11d8__cl592e3d37/si
+QC	slw_fw_v2__cl8537f156	drc:fail	1		DRC FAIL: 16 real markers (fresh drc_truth 12-12 19:16:01 PST, SIGNED-DRC-SWEEP2, 1260 markers, odb 42825e5bb61c = the counted database; EXTRACTED from lanes/evidence/SIGNED-DRC-SWEEP2/results.tsv; OP
+QC	slw_fw_v2__cl8f84514c	drc:fail	1		tile t20_19 repaired 12-12 (DIE-QC + QC-CLOCK-GAPS2: via moved 2 nm, M5 patch grown 4 nm; tile_check router 0, standalone 0, shorts 0; clock nets in tile t20_19 edited, length change 0.016% / 0; die-l
+QC	slw_hc2__cl6bcaba89	drc:fail	1		DRC FAIL: 6 real markers (fresh drc_truth, SIGNED-DRC-SWEEP2, lanes/evidence/SIGNED-DRC-SWEEP2/markers/slw_hc2__cl6bcaba89/result.json: 1362 markers, class A 1058, real 6, odb cbc0ab95d085 = the count
+QC	slw_hc2__cla3497502__cl16607c7a	drc:fail	1		DRC FAIL: 11 real markers (fresh drc_truth, SIGNED-DRC-SWEEP2, lanes/evidence/SIGNED-DRC-SWEEP2/markers/slw_hc2__cla3497502__cl16607c7a/result.json: 1493 markers, class A 1170, real 11, odb f67c843ceb
+QC	slw_hc2__cla3497502__cldc737267	drc:fail	1		DRC FAIL: 8 real markers (fresh drc_truth, SIGNED-DRC-SWEEP2, lanes/evidence/SIGNED-DRC-SWEEP2/markers/slw_hc2__cla3497502__cldc737267/result.json: 1511 markers, class A 1215, real 8, odb a4b1f498c4c6
+QC	slw_hc3__clccfc3e6b__pv39aac7a1	drc:fail	1		DRC FAIL: 11 real markers (fresh drc_truth, SIGNED-DRC-SWEEP2, lanes/evidence/SIGNED-DRC-SWEEP2/markers/slw_hc3__clccfc3e6b__pv39aac7a1/result.json: 1107 markers, class A 880, real 11, odb 614daa26c46
+QC	slw_hc3__clccfc3e6b__pvcca9ff41	drc:fail	1		DRC FAIL: 7 real markers (fresh drc_truth, SIGNED-DRC-SWEEP2, lanes/evidence/SIGNED-DRC-SWEEP2/markers/slw_hc3__clccfc3e6b__pvcca9ff41/result.json: 1223 markers, class A 996, real 7, odb d68914163269 
+QC	slw_sc_v1__cl63e5a7a2	drc:fail	1		
+QC	slw_sc_v3	drc:fail	1		
+QC	slw_st_a_v1__clfc5867a6__pvdf8e5ca4	drc:fail	1		DRC FAIL: 2 real markers (fresh drc_truth, SIGNED-DRC-SWEEP2, lanes/evidence/SIGNED-DRC-SWEEP2/markers/slw_st_a_v1__clfc5867a6__pvdf8e5ca4/result.json: 371 markers, class A 327, real 2, odb dc021ef13c
+QC	slw_st_a_v1__clfc5867a6__pvf82a6c28	drc:fail	1		DRC FAIL: 5 real markers (fresh drc_truth, SIGNED-DRC-SWEEP2, lanes/evidence/SIGNED-DRC-SWEEP2/markers/slw_st_a_v1__clfc5867a6__pvf82a6c28/result.json: 505 markers, class A 417, real 5, odb 0135ad6544
+HEAD	hd_lep0N_w	signed-record/timing	1	HEAD-FIX	CORRECTION 12-23 (COORD): database 327cae364328 with the counted lep_pair libraries (ff 8473db36854f / tt 89e9dea8628f) is NOT SIGNED: internal FF hold -8.38 ps on 19 ends (u_rg1.u_pair/k_lo_d[*], col
+HEAD	hd_tile	signed-record/timing	1	HEAD-FIX	FF hold -76.58 ps is a PARENT obligation (io_hold_parent): port-only start points, not closed at the type; 1968 failing ends all start at input ports (i[..] 1931 worst -76.58, cland_fstart_in_i 28 -69
+QC	cbx_q10__cl94a12200_h	signed-record/timing	1	SIGN-QC-HEAD	COUNT-AUDIT 12-23 (COORD GO): counted record is the COUNT-DIRECT signoff 227dfd33fd2a on db b46255cf0c0a (SIGNED minimal, BOUND-RECEIPT, TT +21.06, core_n/err/trunc 0, no DO_NOT_COUNT ancestor); child
+QC	sle_st_a_v1__cl989804f6__cl18eece69	signed-record/timing	1	QC-STAGE	PORT-START HOLD (parent obligation, io_hold_parent): FF boundary hold, record e88945f3507e on db 7bf7521a79f1: profile minimal, hold_ff PASS port-only, wns -111.12 ps (sdc wns -70.43 ps), 1036 violati
+QC	slw_st_a_v2__cl9f076a5c	signed-record/timing	1	QC-STAGE	PORT-START HOLD (parent obligation, io_hold_parent): FF boundary hold record 25bef097d479 on db c79c3773c4ec: std -126.96 ps (sdc -80.84), 1036 violators, all starting at INPUT ports arst_n, cws0_i, s
+QC	slw_su_l1__clcc9d0155	signed-record/timing	1	QC-STAGE	PORT-START HOLD (parent obligation, io_hold_parent): FF boundary hold record e7a6445afc1b on db 54dc3460bb4b: std -109.37 ps (sdc -70.15), 2 violators, all starting at INPUT ports arst_n and start_i (
+QC	cbf_q00_s2	signed-record/timing+drc:fail	2	QC-PLACE	DRC FAIL: 9 real markers (fresh drc_truth by QC-HEAD-LANE 12-13, lanes/evidence/QC-HEAD-LANE-dt/cbfE/truth.json = epyc14 QC-HEAD-LANE-dt/cbfE/truth.json, posts/QC-HEAD-LANE.md: 1122 markers, class A 9
+QC	cbn_q00__cl622f65d2	signed-record/timing+drc:fail	2	QC-PLACE	stale-pad suspected (stack13 pad mechanism ruled out for the other 31 units 12-10; this one is not confirmable: QC-CL622B owns it)
+QC	cbx_q10__cl89936551	signed-record/timing+drc:fail	2	SIGN-QC-HEAD	signed: counter source verified epyc14:/srv/opentallas-scratch2/claude/SIGN-QC-HEAD/cbx89/gen/cbx_q10__cl89936551/s2close/i3_pads/eco/so_out/signoff.json verdict SIGNED local NOT SIGNED profile minima
+QC	glue	signed-record/timing+drc:fail	2	ATTEND	DRC FAIL: 11 real markers (fresh drc_truth, SIGNED-DRC-SWEEP2, lanes/evidence/SIGNED-DRC-SWEEP2/markers/glue/result.json: 518 markers, class A 419, real 11, odb 72c0145581d8 = the counted database, to
+QC	sle_ctl__cla4f6f12f	signed-record/timing+drc:fail	2	ATTEND	
+QC	sle_fw_v1__cl9d029624	signed-record/timing+drc:fail	2	QC-PLACE	signed: counter source unverified (2 gone on live hosts; alternative witness: yes: store record 8378cb88e8b0 db 3498a98202c5 verdict SIGNED tier SIGNED-OFF); witness differs from cited record: 8378cb8
+QC	sle_su_l1__cl5ea486db	signed-record/timing+drc:fail	2	QC-STAGE	DRC FAIL MARK UNBOUND (names no db); DRC FAIL: 9 real markers (fresh drc_truth 12-11, SIGN-HQ unit oth-ubuntu-2977484-1796980422); the archived record's DRC 0 is UNBOUND and not confirmed; face_guard 
+QC	slw_st_a_v2__clf4365a62	signed-record/timing+drc:fail	2	QC-STAGE	DRC FAIL: 9 real markers (fresh drc_truth, SIGNED-DRC-SWEEP2, lanes/evidence/SIGNED-DRC-SWEEP2/markers/slw_st_a_v2__clf4365a62/result.json: 722 markers, class A 598, real 9, odb ee9bc57c97b7 = the cou
+QC	slw_su_c__cl92142dac	signed-record/timing+drc:fail	2	ATTEND	tile t20_19 repaired 12-12 (DIE-QC + QC-CLOCK-GAPS2: via moved 2 nm, M5 patch grown 4 nm; tile_check router 0, standalone 0, shorts 0; clock nets in tile t20_19 edited, length change 0.016% / 0; die-l
+QC	slw_su_l0__cl1e5219ea	signed-record/timing+drc:fail	2	QC-STAGE	DRC FAIL MARK UNBOUND (names no db); DRC FAIL: 8 real markers (fresh drc_truth 12-11, SIGN-HQ unit oth-ubuntu-371903-1796986142); the archived record's DRC 0 is UNBOUND and not confirmed; face_guard n
+HEAD	hd_lep0N	signed-record/timing+drc:unknown	2	HEAD-FIX	RE-CITE REVERTED 12-12 (COORD): the 12-12 re-cite to record 70acd949e0d3 (db c3ea2228203b, PLACE-HEAD arm v4r-wrongway0-1210, router DRC 48) is withdrawn until its provenance is known; the unit cites 
+QC	cbf_q01_s2	signed-record/timing+drc:unknown	2	SIGN-QC-HEAD	
+QC	cbn_q00__cldbcda913	signed-record/timing+drc:unknown	2	QC-PLACE	PD-LINT HIGH: ABUT-PINS
+QC	coll_core	signed-record/timing+drc:unknown	2	SIGN-QC-HEAD	PD-LINT HIGH: LONG-DATA-LEG,LONG-RESET-LEG
+QC	sle_fe_v2	signed-record/timing+drc:unknown	2	QC-PLACE	PD-LINT HIGH: LONG-DATA-LEG
+QC	sle_su_c	signed-record/timing+drc:unknown	2	QC-PLACE	post-route edit, not a re-route (QC-PLACE 12-10): M6 VDD strap cut +-0.3 um at 7 short sites by eco_cut.py on original db f5f2206374bc; edited db 2d3912bedd33 (short scan 0, was 7; PG PASS; die bays P
+QC	sle_su_l0__cl086d85ba	signed-record/timing+drc:unknown	2	QC-STAGE	PD-LINT HIGH: CLUMP-AT-PINFACE
+QC	sle_su_l0__cl7a55c676	signed-record/timing+drc:unknown	2	QC-STAGE	PD-LINT HIGH: BANK-HUGS-MACRO
+QC	slw_sc_v1__cl64543eaf__cl5e017c6f	signed-record/timing+drc:unknown	2	QC-PLACE	
+QC	slw_stm_v1__cle34a73c3	signed-record/timing+drc:unknown	2	QC-PLACE	PD-LINT HIGH: LONG-RESET-LEG
+QC	slw_su_c__cl19bb38ef	signed-record/timing+drc:unknown	2	ATTEND	
+QC	slw_su_l0__cl1a1c1f8f	signed-record/timing+drc:unknown	2	QC-STAGE	PD-LINT HIGH: BANK-HUGS-MACRO
+QC	slw_su_l0__cl76fb247e	signed-record/timing+drc:unknown	2	QC-STAGE	PD-LINT HIGH: CLUMP-AT-PINFACE
+QC	slw_su_l1__cla2a78701	signed-record/timing+drc:unknown	2	QC-STAGE	DRC FAIL MARK DROPPED: named db 1ba48cf83597 != counted bfd909d09b7c
