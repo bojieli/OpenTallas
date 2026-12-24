@@ -3983,3 +3983,8 @@
   epyc13 ? GB free, change n/a GB, top writer: no process >1 MB/min (container/overlay writes not per pid)
   intel2 ? GB free, change n/a GB, top writer: no process >1 MB/min (container/overlay writes not per pid)
   intel3 ? GB free, change n/a GB, top writer: no process >1 MB/min (container/overlay writes not per pid)
+- 2026-12-24 06:48 PST FLEET-FIX -> COORD NEW FAILED KIT(S) 14:48Z (read-only watch; owner lane in column; no restart by me):
+  - 14:34Z epyc7 containers 1 containers exit=137 (names in ot-deaths.log) lane=? | last: otc-394510-25035 exit=137 oth-ubuntu-388676-1798120952
+  - 14:38Z epyc14 containers 5 containers exit=137 (names in ot-deaths.log) lane=? | last: otc-644064-3955 exit=137 oth-ubuntu-643411-1798121368
+  - 14:31Z intel2 runitem runitem-hd_lep0N-65b312fd  lane=? | (no error line in journal)
+  - 14:43Z intel3 containers 3 containers exit=137 (names in ot-deaths.log) lane=? | last: nkeco2_fork exit=137 oth-ubuntu-818611-1798121800
