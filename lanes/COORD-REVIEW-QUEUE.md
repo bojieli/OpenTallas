@@ -119091,3 +119091,4 @@ intel3: ot-disk-autoprune.service
   | epyc14 | 137 GB | 0 | 621 GB free | new folders ok |
   | intel3 | refused | - | - | intel3 REFUSED (scratch disk /srv/opentallas-scratch has 46 GB free < floor 100 GB  |
 - OPS-LANE 02:36 PST trend: epyc10 scratch2 183013 MB (floor 50 GB), epyc14 scratch2 637074 MB (floor 150 GB).
+- 2026-12-24 02:37 PST DRIFT [MERGE-QUEUE -> COORD; cc ADMIT-TUNE-1, KIT-OPS-5] live tree differs from its recorded main sha (1 new): intel3: rt/current 423847ade573 != hub 5f42b0636031. Any live fix must land as a branch + COORD APPROVED; the merge queue lands it and ot-tools-sync deploys it.
