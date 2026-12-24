@@ -4273,3 +4273,11 @@
   - 17:25Z epyc14 containers 3 containers exit=137 (names in ot-deaths.log) lane=? | last: otc-2811993-30052 exit=137 oth-ubuntu-2756917-1798130004
   - 17:25Z intel2 containers 6 containers exit=137 (names in ot-deaths.log) lane=? | last: otc-2394190-25036 exit=137 oth-ubuntu-2393330-1798114178
   - 17:25Z intel3 containers 4 containers exit=137 (names in ot-deaths.log) lane=? | last: otc-4053070-24491 exit=137 oth-ubuntu-4052662-1798129441
+- 2026-12-24 09:33 PST FLEET-FIX [FLEET-FIX -> COORD] WAITER TABLE 17:33Z [intel2 back above 100 GB: new folders allowed, heavy routes still do not belong there (COORD); hosts under 50 GB scratch2 do not admit], waiting >15 min only, unfinished HEAD/QC first by age (epyc13 excluded as a target; epyc9 keeps 100 GB for HEAD; epyc7, epyc10, epyc14, intel2 open to all lanes (COORD 12-23); epyc10: no new job over 32 GB):
+  148 min | S81-COL-STAGE2 | ..llas-scratch2/claude/S81-COL-STAGE2/hand11b/out2 | asked epyc14 | declared 64 -> keep (?) | gate@epyc14 ot-heavy: waiting for memory on exact-sole: SIMPLE_PEAK: MemAvailable 107 - 48 headroom -  | admits now: intel3,epyc9
+  127 min | DRC-TRUTH-POOL | ..de/DRC-TRUTH-POOL/dsfd_node_LLd-932488f00d60/win | asked epyc8 | declared 48 -> keep (?) | gate@epyc8  | admits now: intel3,epyc9
+  124 min | DRC-TRUTH-POOL | ../DRC-TRUTH-POOL/qfd_qc_su_lane_w_l0-e8bdca2ee03a | asked epyc8 | declared 48 -> 38 (drc_truth) | gate@epyc8 ot-heavy: waiting for memory on outgoing-giraffe: SIMPLE_PEAK: MemAvailable 114 - 48 headr | admits now: intel3,epyc9
+  87 min | QC-RESET-PINS | ../hc2_rebuild/gen/slw_hc2__cla3497502__cl16607c7a | asked epyc8 | declared 64 -> keep (?) | gate@epyc8  | admits now: intel3,epyc9
+  52 min | S81-DSDV-LIVE | ..LIVE/b6L/kitb_t3rq/work/gen/dsdv_slice_c1x_C__t3 | asked epyc14 | declared 110 -> keep (?) | gate@epyc14 ot-heavy: waiting for memory on exact-sole: SIMPLE_PEAK: MemAvailable 117 - 48 headroom -  | admits now: intel3
+  30 min | S81-DSDV-LIVE | ..IVE/b6L9/kitb_t7fp/work/gen/dsdv_slice_c1x_C__t7 | asked epyc9 | declared 110 -> keep (?) | gate@epyc9  | admits now: intel3
+  25 min | S81-COL-STAGE2 | ..ol_h9_r1__t1__clf32cde8d__pvd9381c1d/s2close_r60 | asked epyc8 | declared 64 -> keep (?) | gate@epyc8 ot-heavy: waiting for memory on outgoing-giraffe: SIMPLE_PEAK: MemAvailable 102 - 48 headr | admits now: intel3,epyc9
