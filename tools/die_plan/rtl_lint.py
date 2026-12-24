@@ -433,7 +433,7 @@ def _kit_path(kit, name, mount='/work'):
     return Path(name)
 
 
-def cache_key(kit, ys_text, yosys, mount='/work'):
+def cache_key(kit, ys_text, yosys, mount='/work', exe_sha256=None):
     """-> (key hex, key document).  Raises Uncacheable when any input cannot be read or the script is not fully understood."""
     files, writes, incdirs = {}, [], []
     queue = []                           # (name, scan): scan = read it for `include / $readmem references
@@ -486,12 +486,15 @@ def cache_key(kit, ys_text, yosys, mount='/work'):
                 if not hits:
                     raise Uncacheable(f'{name}: include/readmem {ref} not found')
                 queue += [(h, nested) for h in hits]
-    exe = shutil.which(yosys)
-    if not exe:
-        raise Uncacheable(f'yosys binary {yosys} not found')
-    exe = os.path.realpath(exe)
+    if exe_sha256:                       # yosys runs in a container (gen_lint): the caller names the image id
+        exe_sha = exe_sha256
+    else:
+        exe = shutil.which(yosys)
+        if not exe:
+            raise Uncacheable(f'yosys binary {yosys} not found')
+        exe_sha = _sha_file(os.path.realpath(exe))
     doc = dict(schema=CACHE_SCHEMA, script_sha256=hashlib.sha256(ys_text.encode()).hexdigest(),
-               lint_py_sha256=_sha_file(Path(__file__).resolve()), yosys_sha256=_sha_file(exe),
+               lint_py_sha256=_sha_file(Path(__file__).resolve()), yosys_sha256=exe_sha,
                yosys_argv=['-q', '-s', '<script>'], cwd=cwd, files=dict(sorted(files.items())), writes=sorted(writes))
     return hashlib.sha256(json.dumps(doc, sort_keys=True).encode()).hexdigest(), doc
 
