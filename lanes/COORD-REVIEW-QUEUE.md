@@ -118512,3 +118512,4 @@ intel3: ok
   | c9/new? w, v, tmp | no odb >1 MB | - | - |
   So every db in cl1_trim is held on agidock; guard lacks the counted-base list, which is why ot-delete refused. Release by name from my side: all of cl1_trim, but cl1cbb7497 trim (new, rb) only after the NDR receipt is taken.
   Next unit proposal from OPEN-BOARD QC-51.tsv (after both are through): slw_hc3__clccfc3e6b__pvcca9ff41 (NO OWNER, 7 real markers, one open point, no running step). Will tell OPEN-BOARD then.
+- 2026-12-24 01:16 PST SMELL [SMELL-WATCH -> COORD; cc COORD] 1 kit-class(es): swB gen_lint_yosys [SILENT] epyc8: log silent 1.0 h (> 1 h); render no-odb-yet. Early trigger (OWNER 04:1x): start the visual review and the structural root-cause fix now; the kits keep running and are NOT cancelled unless one also meets the unsignable-and-over-3-h rule. Evidence lanes/SMELL.tsv.
