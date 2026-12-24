@@ -102454,3 +102454,14 @@ intel3: ok
   epyc14 | 336 / 1007 | 371 | 116.78 / 96 | ? / ? | -
   intel3 | 312 / 1007 | 118 | 170.52 / 112 | ? / ? | -
   intel2 | 270 / 1007 | 175 | 144.17 / 112 | ? / ? | -
+- 2026-12-24 10:06 PST FLEET-FIX [FLEET-FIX -> COORD] WAITER TABLE 18:06Z [intel2 back above 100 GB: new folders allowed, heavy routes still do not belong there (COORD); hosts under 50 GB scratch2 do not admit], waiting >15 min only, unfinished HEAD/QC first by age (epyc13 excluded as a target; epyc9 keeps 100 GB for HEAD; epyc7, epyc10, epyc14, intel2 open to all lanes (COORD 12-23); epyc10: no new job over 32 GB):
+  27 min | HEAD-DRC-FIX | ..entallas-scratch2/claude/HEAD-DRC-FIX/g3/kvhg_p5 | asked epyc7 | declared 150 -> keep (?) | gate@epyc7 ot-heavy: waiting for memory on loved-redfish: SIMPLE_PEAK: MemAvailable 119 - 48 headroom | admits now: epyc10,intel3
+- 2026-12-24 10:06 PST FLEET-FIX -> COORD NEW FAILED KIT(S) 18:06Z (read-only watch; owner lane in column; no restart by me):
+  - 17:52Z epyc7 marker FAIL_route M11-SVC-HI/e7/m11kit/trial_rst5_ftfix_dpl2/gen/svc_hi_dsdv_svc_rs__t5 lane=M11-SVC-HI | FAIL_route make exit 137: no make error line: tail [INFO DPL-0009] Utilization: 53.1%|[INFO DPL-0005] Diamond 
+  - 17:52Z epyc7 marker FAIL_route M11-SVC-HI/e7/m11kit/trial_rst5_ftfix_gen3/gen/svc_hi_dsdv_svc_rs__t5 lane=M11-SVC-HI | FAIL_route make exit 137: no make error line: tail [INFO DPL-0009] Utilization: 53.1%|[INFO DPL-0005] Diamond 
+  - 17:57Z epyc7 containers 4 containers exit=137 (names in ot-deaths.log) lane=? | last: otc-2987387-3044 exit=137 oth-ubuntu-1678026-1798131699
+  - 17:51Z epyc8 containers 3 containers exit=137 (names in ot-deaths.log) lane=? | last: otc-1254960-14235 exit=137 oth-ubuntu-1254075-1798134668
+  - 17:57Z epyc9 containers 6 containers exit=137 (names in ot-deaths.log) lane=? | last: otc-3589267-14221 exit=137 oth-ubuntu-2964244-1798131671
+  - 17:57Z epyc10 containers 4 containers exit=137 (names in ot-deaths.log) lane=? | last: otc-3468143-27100 exit=137 oth-ubuntu-2340104-1798131715
+  - 17:57Z epyc14 containers 3 containers exit=137 (names in ot-deaths.log) lane=? | last: dpkit-svc_hi_dsdv_svc_rs__t6-114393 exit=137 oth-ubuntu-113358-1798081990
+  - 17:57Z intel3 containers 3 containers exit=137 (names in ot-deaths.log) lane=? | last: otc-1636246-21613 exit=137 oth-ubuntu-816112-1798131469
