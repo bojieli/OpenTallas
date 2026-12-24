@@ -2226,10 +2226,12 @@ def stage_resume_cmd(kit):
     """STAGE-RESUME 12-24: what a resume must know about the kit before it continues it: the stage file and whether a stage-1 fast clock tree is there"""
     k = shlex.quote(str(kit))
     return (f"printf 'KW_KIT_STAGE %s\\n' \"$(head -1 {k}/stage 2>/dev/null | tr -d ' ' || true)\"; "
-            f"[ ! -e {k}/stage1_fast.on ] || echo KW_STAGE1_FAST_ON")
+            f"[ ! -e {k}/stage1_fast.on ] || echo KW_STAGE1_FAST_ON; "
+            f"B=$(ls {k}/run/results/asap7/*/base/4_cts.odb 2>/dev/null | head -1); "
+            f"[ -z \"$B\" ] || {{ echo \"KW_CTS_ODB $(stat -c %Y \"$B\")\"; echo \"KW_CTS_MARK $(cat {k}/4_cts.stage 2>/dev/null || echo none)\"; }}")
 
 
-def stage_resume_why(env_stage, rec_stage, kit_stage, fast_on):
+def stage_resume_why(env_stage, rec_stage, kit_stage, fast_on, cts_odb=None, cts_mark=""):
     """STAGE-RESUME 12-24 (COORD, QC slw_sc: a resume ran stage 1 on a kit whose lane meant stage 2: OT_STAGE was only in the controller env, never in the
     gen env, so K/stage said 1 and the resume neither applied nor checked the recorded OT_STAGE).  A resume takes the stage from the stage the spec RECORDED
     (launch_env.json) or the environment, REFUSES when they differ from each other or from the kit's stage file, and never changes a stage silently.
@@ -2244,6 +2246,16 @@ def stage_resume_why(env_stage, rec_stage, kit_stage, fast_on):
     if kit_stage != want:
         return (f"OT_STAGE={want} is requested (" + ("environment" if env_stage else "launch_env.json") + f") but the kit's stage file says {kit_stage or 'nothing'}: "
                 "the kit was generated for another stage and a resume cannot change that; regenerate it with OT_STAGE in the spec's gen_env")
+    if want in ("2", "3") and cts_odb is not None:
+        # CTS-MARKER 12-24 (COORD): a 4_cts.odb a stage-2 resume would REUSE needs the stage marker run_kit.sh wrote when that very file was made
+        m = re.fullmatch(r"stage=(\d+) odb_mtime=(\d+)", str(cts_mark or "").strip())
+        if not m:
+            return (f"OT_STAGE={want} is requested and the kit has a 4_cts.odb, but no 4_cts.stage marker beside it (made before the marker, or by a run that did not write it): "
+                    "its stage is unknown, so the stage-2 resume would reuse a clock tree of unknown stage; move the 4_* and 5_* results aside (rename, keep) so CTS is redone")
+        if int(m.group(2)) != int(cts_odb):
+            return f"the 4_cts.stage marker belongs to another 4_cts.odb (marker mtime {m.group(2)}, file {cts_odb}): the CTS result was rewritten after the marker; move the 4_* and 5_* results aside"
+        if int(m.group(1)) < 2:
+            return f"OT_STAGE={want} is requested but the 4_cts.odb was made by a stage-{m.group(1)} run (4_cts.stage): no tap balance, no repair; move the 4_* and 5_* results aside (rename, keep) so CTS is redone"
     if want in ("2", "3") and fast_on:
         return (f"OT_STAGE={want} is requested but the kit carries stage1_fast.on: its clock tree and global route came from a stage-1 run (no tap balance, no repair); "
                 "move the 4_* and 5_* results aside (rename, keep) before the resume")
@@ -14300,7 +14312,9 @@ def _run_item(spec_path, resume_reviewed=False, prepared=None, *, active_work):
             _m = re.search(r"^KW_KIT_STAGE (.*)$", _txt or "", re.M)
             if _rc != 0 or not _m:
                 return fail("stage_resume", f"INFRA: the stage of the resumed kit {res.get('kit')} could not be read on {kh_} (rc {_rc}); OT_STAGE is requested, the resume does not guess", res.get("kit") or "")
-            _why = stage_resume_why(_env, _rec, _m.group(1), "KW_STAGE1_FAST_ON" in (_txt or ""))
+            _co = re.search(r"^KW_CTS_ODB (\d+)$", _txt or "", re.M)
+            _cm = re.search(r"^KW_CTS_MARK (.*)$", _txt or "", re.M)
+            _why = stage_resume_why(_env, _rec, _m.group(1), "KW_STAGE1_FAST_ON" in (_txt or ""), _co.group(1) if _co else None, _cm.group(1) if _cm else "")
             if _why:
                 return fail("stage_resume", "LAUNCH-REFUSED (stage): " + _why, res.get("kit") or "")
     _ceil_why = stack13_ceiling_refusal(sp.get("gen_env") or {})
