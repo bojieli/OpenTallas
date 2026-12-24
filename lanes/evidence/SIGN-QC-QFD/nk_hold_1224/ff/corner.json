@@ -1,0 +1,279 @@
+{
+ "done": true,
+ "design": "qfd_tile_nk_a0c",
+ "cells": 146522.0,
+ "parasitics": "rcx",
+ "clocks": [
+  "clk",
+  "vclk"
+ ],
+ "vclks": [
+  "vclk"
+ ],
+ "periods": {
+  "clk": 833.0,
+  "vclk": 833.0
+ },
+ "generated_clocks": [],
+ "clock_ports": [
+  "ck"
+ ],
+ "inputs": [
+  "n_a",
+  "n_b",
+  "rst_n",
+  "tap",
+  "tile_id"
+ ],
+ "outputs": [
+  "n_y",
+  "t_out",
+  "tie_hi",
+  "tie_lo"
+ ],
+ "overlay": "applied vclk in_min -40 out_min 0",
+ "ff_vclk_reference": null,
+ "sdc_wns_max": 165.98,
+ "sdc_wns_min": -47.78,
+ "sdc_tns_max": 0.0,
+ "sdc_tns_min": -19171.46,
+ "sdc_nviol_max": 0.0,
+ "sdc_nviol_min": 1098.0,
+ "std_wns_max": 165.98,
+ "std_wns_min": -34.31,
+ "std_tns_max": 0.0,
+ "std_tns_min": -1847.95,
+ "std_nviol_max": 0.0,
+ "std_nviol_min": 371.0,
+ "std_min_start": {
+  "port": 3.0,
+  "other": 110.0,
+  "reg": 110.0,
+  "trunc": 0.0,
+  "err": 0.0,
+  "ports": [
+   "n_b"
+  ],
+  "oport": 258.0,
+  "oports": [
+   "n_y",
+   "t_out",
+   "tie_hi",
+   "tie_lo"
+  ],
+  "nonport_n": 368.0,
+  "nonport_wns": -34.31,
+  "core_n": 110.0,
+  "core_wns": -34.31
+ },
+ "slew_viol": 0.0,
+ "cap_viol": 0.0,
+ "fanout_max": 40.0,
+ "fanout_worst_net": "clknet_leaf_203_ck_de_regs",
+ "fanout_viol": 0.0,
+ "check_setup": {
+  "unconstrained": 0,
+  "unclocked": 0,
+  "loops": 0,
+  "multiple_clock": 0,
+  "generated": 0
+ },
+ "ck_errors": 0.0,
+ "ck_unclocked": 0.0,
+ "pg_terms": 293044.0,
+ "pg_open": 0.0,
+ "pg_first_open": null,
+ "link": {
+  "instances": 146522.0,
+  "logical": 110363.0,
+  "linked": 110363.0,
+  "allowed_empty": 0.0,
+  "unlinked": 0.0,
+  "unlinked_masters": [],
+  "allowed_empty_masters": [],
+  "blackbox": 1367,
+  "blackbox_masters": [
+   "TIEHIx1_ASAP7_75t_R:338:u_g.u_tile.u_tile.u_logic.u_me.g_hier.g_sl[0].g_hd.g_tx.g_r[0].u_tx/q[405]$_DFF_PN0__1348",
+   "TIELOx1_ASAP7_75t_R:1029:u_g.u_tile.u_tile.u_logic.u_me.g_hier.g_sl[7].g_hd.g_tx.g_r[0].u_tx/q[383]$_DFF_P__1026"
+  ]
+ },
+ "insertion_all": {
+  "n": 23900,
+  "min": 246.05,
+  "mean": 544.85,
+  "max": 669.98,
+  "spread": 423.93
+ },
+ "insertion_pinflops": {
+  "n": 2584,
+  "min": 275.3,
+  "mean": 585.99,
+  "max": 626.78,
+  "spread": 351.48
+ },
+ "port_pinflops": {
+  "ck": {
+   "n": 2584,
+   "min": 275.3,
+   "max": 626.78,
+   "in": {
+    "n": 1554,
+    "min": 275.3,
+    "max": 613.79
+   },
+   "out": {
+    "n": 1030,
+    "min": 567.63,
+    "max": 626.78
+   }
+  }
+ },
+ "pair_skew": {
+  "done": true,
+  "checks": {
+   "max": {
+    "n": 58868.0,
+    "worst_abs_ps": 366.72,
+    "bounded": false,
+    "worst_signed_ps": -366.72,
+    "worst_launch": "u_g.n_a_q[512]$_DFF_P_",
+    "worst_capture": "g_icg.nv_f2[0]$_DFF_PN0_",
+    "worst_crpr_ps": 0.0,
+    "p99_raw_ps": 278.02,
+    "searched": 1.0,
+    "nopath": 0.0,
+    "verify_ps": 0.0
+   },
+   "min": {
+    "n": 58868.0,
+    "worst_abs_ps": 340.01,
+    "bounded": false,
+    "worst_signed_ps": 340.01,
+    "worst_launch": "g_icg.nv_f2[0]$_DFF_PN0_",
+    "worst_capture": "g_icg.g_root.g_erx.dr_x[3]$_DFFE_PN0P_",
+    "worst_crpr_ps": -0.0,
+    "p99_raw_ps": 292.32,
+    "searched": 1.0,
+    "nopath": 0.0,
+    "verify_ps": 0.0
+   }
+  },
+  "counts": {
+   "regs": 23900.0,
+   "no_clock_arrival": 0.0,
+   "data_pins": 28698.0,
+   "pairs": 58868.0,
+   "inter_clock": 0.0
+  },
+  "method": "tag",
+  "seconds": 34.0,
+  "measurement": "every same-clock register pair with a timing fan-in relation (exhaustive); worst damage CPPR-credited from the pair's own path end (exact unless bounded); p99 uncredited",
+  "tsv": "pair_skew.tsv"
+ },
+ "clock_endpoint_masters": [
+  "DFFASRHQNx1_ASAP7_75t_R",
+  "DFFHQNx1_ASAP7_75t_R",
+  "DFFHQNx2_ASAP7_75t_R",
+  "DFFHQNx3_ASAP7_75t_R",
+  "ot_qwen_tile_lsl_rawfault_m3",
+  "ot_qwen_tile_node",
+  "ot_qwen_tile_romleaf"
+ ],
+ "clock_endpoint_mapping_errors": 0.0,
+ "ocv5_wns_max": 147.91,
+ "ocv5_wns_min": -91.68,
+ "unc_policy": {
+  "policy": "nominal",
+  "setup_ps": 0.0,
+  "hold_ps": 25.0,
+  "errors": 0.0
+ },
+ "corner": "ff",
+ "rc": 0,
+ "macro_libs": [],
+ "macro_missing": [],
+ "clock_pin_cap": "kit-nominal-r708",
+ "errors": [],
+ "clock_endpoint_coverage": {
+  "schema": "opentallas.clock_endpoint_coverage.v1",
+  "raw_pair_basis": "visible_clock_pins",
+  "models": [
+   {
+    "master": "ot_qwen_tile_node",
+    "liberty": "/srv/opentallas-scratch2/claude/private/SIGN-QC-QFD-OWN/nk_fresh/lc/macros/ot_qwen_tile_node_ff.lib",
+    "liberty_sha256": "635bbf7d0d54ddc39c98fd67b1d463f33d8f69e9c4ca3a5773932e3b4104f1e7",
+    "marker": "is_macro_cell + nonzero clock_tree_path",
+    "clock_tree_path_values": {
+     "min_clock_tree_path": [
+      185.16341,
+      193.53375
+     ],
+     "max_clock_tree_path": [
+      215.50507,
+      225.43201
+     ]
+    },
+    "liberty_time_unit": "1ps",
+    "consumed_liberty": "/work/macros/ot_qwen_tile_node_ff.lib",
+    "signed_child_etm_miss": "parent flow tag unknown (OT_FLOW_TAG / --flow-tag unset)"
+   },
+   {
+    "master": "ot_qwen_tile_romleaf",
+    "liberty": "/srv/opentallas-scratch2/claude/private/SIGN-QC-QFD-OWN/nk_fresh/lc/macros/ot_qwen_tile_romleaf_ff.lib",
+    "liberty_sha256": "f31f0a4733ed81de55e2a5499beb43665144bd37f32005f4a20f9a485cbeb590",
+    "marker": "is_macro_cell + nonzero clock_tree_path",
+    "clock_tree_path_values": {
+     "min_clock_tree_path": [
+      206.11037,
+      216.49532
+     ],
+     "max_clock_tree_path": [
+      246.05829,
+      259.70621
+     ]
+    },
+    "liberty_time_unit": "1ps",
+    "consumed_liberty": "/work/macros/ot_qwen_tile_romleaf_ff.lib",
+    "signed_child_etm_miss": "parent flow tag unknown (OT_FLOW_TAG / --flow-tag unset)"
+   },
+   {
+    "master": "ot_qwen_tile_lsl_rawfault_m3",
+    "liberty": "/srv/opentallas-scratch2/claude/private/SIGN-QC-QFD-OWN/nk_fresh/lc/macros/ot_qwen_tile_lsl_rawfault_m3_ff.lib",
+    "liberty_sha256": "b5b51b5a693c729ac7f61781ef6b3e5786905646521d116b9f2eb1c0c384679d",
+    "marker": "is_macro_cell + nonzero clock_tree_path",
+    "clock_tree_path_values": {
+     "min_clock_tree_path": [
+      192.83437,
+      202.38617
+     ],
+     "max_clock_tree_path": [
+      210.93825,
+      221.73474
+     ]
+    },
+    "liberty_time_unit": "1ps",
+    "consumed_liberty": "/work/macros/ot_qwen_tile_lsl_rawfault_m3_ff.lib",
+    "signed_child_etm_miss": "parent flow tag unknown (OT_FLOW_TAG / --flow-tag unset)"
+   }
+  ],
+  "instantiated_masters": [
+   "DFFASRHQNx1_ASAP7_75t_R",
+   "DFFHQNx1_ASAP7_75t_R",
+   "DFFHQNx2_ASAP7_75t_R",
+   "DFFHQNx3_ASAP7_75t_R",
+   "ot_qwen_tile_lsl_rawfault_m3",
+   "ot_qwen_tile_node",
+   "ot_qwen_tile_romleaf"
+  ],
+  "status": "UNEXPANDED_CHILD_ETM",
+  "verdict": "NOT RUN",
+  "expanded_child_flop_pairs": "NOT RUN",
+  "library_receipt": "/srv/opentallas-scratch2/claude/private/SIGN-QC-QFD-OWN/nk_fresh/so/ff/libraries.json",
+  "signed_child_etm_rule": "COORD 11-02 19:2x (d) + 11-06 05:2x: child endpoints via the SIGNED child ETM (libs byte-equal to its signed export, routed LEC EQ) at its own signed tag",
+  "signed_child_etm_misses": [
+   "ot_qwen_tile_node: parent flow tag unknown (OT_FLOW_TAG / --flow-tag unset)",
+   "ot_qwen_tile_romleaf: parent flow tag unknown (OT_FLOW_TAG / --flow-tag unset)",
+   "ot_qwen_tile_lsl_rawfault_m3: parent flow tag unknown (OT_FLOW_TAG / --flow-tag unset)"
+  ]
+ }
+}
