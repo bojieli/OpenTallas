@@ -1,0 +1,2 @@
+OLD COPY 2026-12-06 (snapshot of 22:46), use ~/coord/lanes/STAGE1-TALLY.tsv
+This folder is a dated evidence snapshot, not a published mirror; the table here is not refreshed. (COORD order 12-24, written by COUNT-AUDIT; table left unedited)
