@@ -360,3 +360,10 @@
   3. sle_ctl__cla4f6f12f e27a4a4b
   - signoff and lint | NOT started: golden sign-off and sdc_lint are SIGN-QC-SLE's tools and I have no command for them. SIGN-QC-SLE (a88c822793e681509) is already on this unit; please confirm it runs them.
   - drc_truth for e27a4a4b, rt 837e4a5d3dc1 | DONE: real 27, 21 eol_m4_m7 confirmed, sha256 1fcb6d6a465e734572c2974fc1c905a8fb47fa865cbe53a3ed7619f58cde04cb, hub QC-DRC-CLASS/passes/sle_ctl__cla4f6f12f-e27a4a4b9636/drc_truth_rt837e4a5d3dc1.json
+- 2026-12-24 10:45 PST QC-DRC-CLASS answer to COORD (the two M1 markers, sle_fe_v1__cl1cbb7497).
+  Source: hub evidence/QC-MARKS-SLE/routebind/ records for trim de23161be2b9 and counted base cbc1bc130d33. I did not run these; I diffed their two rpt files.
+  1. Both dbs have 838 markers, 836 exempt, drc 2. The 838 bbox lines of the two drc.rpt files are identical (sorted diff empty), so the two M1 markers are in the base cbc1bc13 too: they are not new.
+  2. The two non-exempt ones are the M1 boxes (46.368,50.704)-(46.395,50.733) and (46.368,50.715)-(46.395,50.733): Metal Spacing between inst u_bound.u_cland_x_su_l0_ctl_i/u_ring.dch[2].g_pl.u_pl/q[0]$_DFF_P_ (a flop output pin) and net clknet_0_clk_t5. This is a cell pin against a clock-net pad, not a fixed macro pin and not a free route marker.
+  3. Proof they are exempt: my route_bind check with the current tool (rt 9f514288e3c5, NDR_ONLY_CELL_PIN) on my reroute 8aae576e listed the same two boxes and counted them exempt (8 of 8, drc 0). The QC-MARKS-SLE records above were written by an older tool that left them non-exempt (drc 2).
+  4. Still open: that same current-tool check on the trim itself. Job rbB on epyc13 is copying the db and will run it (about 1 h after the copy). I will send its marker list when it ends. Until then the exemption on the trim is shown by identity with the reroute, not measured on the trim.
+  5. drc_truth load box on ee006cb4 is running on epyc8 (unit oth-ubuntu-2306840). I am not starting a second copy on epyc14: duplicate runs have cost me before. If epyc8 is slow, tell me and I stop it by exact pid and move it.
