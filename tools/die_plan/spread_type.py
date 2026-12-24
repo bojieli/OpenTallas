@@ -475,13 +475,15 @@ def legalise_taps(P, tn, here):
     eps = 1e-8
     boxes = list(placement_boxes(t, halo=clear).values()) + [(a - clear, b - clear, c + clear, d + clear) for a, b, c, d in ck.get("keepouts_um", [])]
     taken = [(x, y) for _, x, y, _ in schema.core_taps(pl, tn)]
+    if "grid" in str(ck.get("tap_mode", "")):
+        taken += [(x, y) for _, x, y in schema._grid_taps(pl, tn)]      # R4 grid taps are derived from the plan: fixed obstacles
 
     def legal(x, y):
         return (clear - eps <= x <= w - clear + eps and clear - eps <= y <= h - clear + eps
                 and not any(abs(x - a) < clear - eps and abs(y - b) < clear - eps for a, b in taken)
                 and not any(a + eps < x < c - eps and b + eps < y < d - eps for a, b, c, d in boxes))
     fixed, nolegal = [], []
-    for p in [p for p in ck["taps"] if p.get("kind") != "core" and "xy" in p]:
+    for p in [p for p in ck["taps"] if p.get("kind") != "core" and "xy" in p] + [p for p in ck.get("added_taps", []) if "xy" in p]:
         x, y = p["xy"]
         if not legal(x, y):
             best = None
