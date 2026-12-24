@@ -10989,3 +10989,4 @@
 - 2026-12-24 08:08 PST FLEET-FIX ALARM local machine / free 22 GB < 40 GB
 - 2026-12-24 08:10 PST FLEET epyc8 disk 08:10 PST: 93% used, 526 GB free (posted on change only: bucket or >=15 GB step; last 542 GB)
 - 2026-12-24 08:10 PST FLEET epyc14 MemAvailable 92 GB (< 120): the 200 GB T2 chain (18:00) would not fit now; plan intel3 (400 GB)
+- 2026-12-24 08:11 PST FLEET watch: epyc14 MemAvailable 7.6% (line 10%, level 1). Top 3 by memory: 58 GB /otc-1212774-3134 paused=false oth-ubuntu-1078970-1798123223;58 GB /ot-rb-508393-0-check paused=false ;58 GB /dpkit-dsdv_slice_c1x_C__t4-3328735 paused=false oth-ubuntu-3328495-1798078248; No action by me.
