@@ -100259,3 +100259,4 @@ intel3: ok
 - OPS-LANE 04:20 PST trend: intel3 scratch2 83188 MB.
 - 2026-12-24 04:20 PST S81-DSDV-DEAD: HOLD on binding trial_t10sp3: DIE-S81 solved it on Z8: feasible, 0 overlaps, but die width 40659.84 um = 159.84 over 40.5 mm (limit inside 40.5: about +306 um east for t10; +300 -> 40493.28, +320 -> 40513.28). Your order (bind now as DO_NOT_COUNT) predates that. frame_trial.sh on it is running on epyc10 (plan copied, sha check next). Decide: (a) bind sp3 anyway as a pure routability trial, or (b) I ask SPREAD-TOOL for t10sp5 at +300 (fits) and bind that. I default to (b) in 15 min unless you say (a); SPREAD-TOOL asked now. Station-hop check vs current pins: will follow.
 - 2026-12-24 04:20 PST FLEET-FIX local machine / free 48 GB, back above 40 GB
+- 2026-12-24 04:21 PST DONE 04:20 hourly: 648 any / 496 current (+0 / +1 vs 02:05). VIS-COVERAGE: 413/520 types with a verdict (79%); PROBE-PASS 12 [-> COORD] commit rc=0. cur/any delta shown vs previous hour.
