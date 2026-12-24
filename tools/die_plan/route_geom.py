@@ -234,6 +234,8 @@ def pair_need_rule(geo, a, b, ea=None, eb=None, ca=None, cb=None):
     edge, not of the rectangle alone (None: the rectangle's own side, as before)."""
     if not geo:
         return None, None
+    if (ea is None) != (eb is None) or (ca is None) != (cb is None) or (ea is None) != (ca is None):
+        raise ValueError("pair_need_rule: ea, eb, ca, cb come together (merged-shape judgement) or not at all (single-rectangle judgement)")
     dx = max(b[0] - a[2], a[0] - b[2], 0)
     dy = max(b[1] - a[3], a[1] - b[3], 0)
     if dx == 0 and dy == 0:

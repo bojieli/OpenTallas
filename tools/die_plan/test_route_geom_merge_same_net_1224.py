@@ -85,3 +85,42 @@ def test_measure_other_net_shape_touching_is_not_merged_into_the_pad():
     s = side(pin=[("M2", r) for r in (WIRE, V12, V23)], obs=[("M2", B[0]), ("M2", (156586, 178380, 156595, 178398))], tech=G.tech(TECH_M2, 1000))
     r = G.measure(s, [MK])[MK]
     assert "pairs_ok" not in r
+
+
+# --- COORD follow-up: the join never mixes nets or layers; callables come together ---
+import pytest  # noqa: E402
+
+
+def test_join_helpers_see_one_owner_list_only(monkeypatch):
+    """touching shapes of DIFFERENT nets: every list handed to edge_len / real_corner holds one owner's shapes only (merge across nets = red)"""
+    seen = []
+    e0, c0 = G.edge_len, G.real_corner
+    monkeypatch.setattr(G, "edge_len", lambda rects, *a: seen.append(tuple(rects)) or e0(rects, *a))
+    monkeypatch.setattr(G, "real_corner", lambda rects, *a: seen.append(tuple(rects)) or c0(rects, *a))
+    s = side(pin=[("M2", r) for r in (WIRE, V12, V23)], obs=[("M2", B[0]), ("M2", PATCH)], tech=G.tech(TECH_M2, 1000))
+    G.measure(s, [MK])
+    assert seen
+    pin, obs = {WIRE, V12, V23}, {B[0], PATCH}
+    for rects in seen:
+        assert set(rects) <= pin or set(rects) <= obs, rects
+
+
+def test_join_helpers_unit_other_net_extends_nothing():
+    # edge_len / real_corner on a single owner's list: the other net's touching patch is simply not in the list
+    assert G.edge_len([V23], V23, 1, False) == 28 and G.real_corner([V23], V23, 156595, 178380)
+
+
+def test_other_layer_shape_never_joins(monkeypatch):
+    seen = []
+    e0 = G.edge_len
+    monkeypatch.setattr(G, "edge_len", lambda rects, *a: seen.append(tuple(rects)) or e0(rects, *a))
+    s = side(pin=[("M2", r) for r in (WIRE, V12, V23)] + [("M1", PATCH), ("M3", PATCH)], obs=[("M2", B[0])], tech=G.tech(TECH_M2, 1000))
+    r = G.measure(s, [MK])[MK]
+    assert r["pairs_ok"] is False and r["pair_need"] == 31          # the M1/M3 "patch" is no patch on M2: stays red
+    assert all(PATCH not in rects for rects in seen)
+
+
+@pytest.mark.parametrize("kw", [dict(ea=len), dict(ea=len, eb=len), dict(ca=bool, cb=bool), dict(ea=len, eb=len, ca=bool)])
+def test_partial_callables_fail_loudly(kw):
+    with pytest.raises(ValueError):
+        G.pair_need_rule(GEO, V23, B[0], **kw)
