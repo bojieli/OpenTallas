@@ -1,5 +1,5 @@
-die	unit	sha12	proven	real_rows_eol_confirmed	L_dismissed_eol_m4m7	summary_confirmed	unjudged	real_candidates	rows_complete	source
-HEAD	ot_s81hd_lep_pair	44c8f27e422f	True	0	4	3	0	0	True	DRC-TRUTH-POOL/ot_s81hd_lep_pair-44c8f27e422f.json
+die	unit	sha12	proven	real_rows_eol_confirmed	L_dismissed_eol_m4m7	summary_confirmed	unjudged	real_candidates	rows_complete	source	box_verdicts
+HEAD	ot_s81hd_lep_pair	44c8f27e422f	True	0	4	3	0	0	True	DRC-TRUTH-POOL/ot_s81hd_lep_pair-44c8f27e422f.json	SIGN-QC-QFD-OWN 12-24 per box (db 44c8f27e422f): l1,l2,l3 (M2) GEOM-LEGAL; l4-l7 (M5/M6 EOL) gap exactly 24.00/32.00 nm, 0.25 under the LEF text (24.25/32.25), equal to the checker stored limit: verdict OPEN (class ruling pending: M4/M5 maybe owner 12-22 M4.S.5/M5.S.5; M6/M7 needs SEAM-REVIEW deck facts); same geometry ~40,000 times silently in this db (COORD)
 KV	kv3_head_eighth_e0	77bf22569002	False	0	3	3	0	1	True	DRC-TRUTH-POOL/kv3_head_eighth_e0-77bf22569002.json
 KV	kv3_hg	d6155a12ebbd	False	15	0	15	0	29	False	SIGNED-DRC-SWEEP2/markers/kv3_hg/result.json
 KV	kv3_hg_v1__r889141819	cdebfa701615	False	18	0	51	0	84	False	SIGNED-DRC-SWEEP2/markers/kv3_hg_v1__r889141819/result.json
