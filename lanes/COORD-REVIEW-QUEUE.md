@@ -103571,3 +103571,4 @@ intel3: ok
   - 20:41Z epyc7 containers 2 containers exit=137 (names in ot-deaths.log) lane=? | last: otc-609724-11876 exit=137 oth-ubuntu-606117-1798144805
   - 20:42Z epyc8 containers 1 containers exit=137 (names in ot-deaths.log) lane=? | last: dpkit-cbf_q01_s2-1412953 exit=137 oth-ubuntu-1392961-1798144829
   - 20:40Z epyc14 containers 1 containers exit=137 (names in ot-deaths.log) lane=? | last: dpkit-svc_hi_dsdv_svc_rs__t5_att-4004549 exit=137 oth-ubuntu-4004270-1798012605
+- 2026-12-24 13:00 PST FLEET epyc8 disk 13:00 PST: 98% used, 185 GB free (posted on change only: bucket or >=15 GB step; last 207 GB): below 200 GB (advisory only: disk is not an admission limit, owner 12-13; nothing is stopped by this line)
