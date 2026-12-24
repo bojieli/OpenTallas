@@ -954,7 +954,13 @@ def check_relay_names_types(raw, scope=None):
         except Exception as e:  # noqa: BLE001 - named, never silent
             out.append(f"FAIL RELAYNAMES-UNCHECKED type {tn}: {type(e).__name__}: {str(e)[:160]}")
             continue
-        out += [f"FAIL RELAYNAMES {p}" for p in probs if "reset tree has no relays" not in p and "cannot be built" not in p]
+        for p in probs:
+            if "cannot be built" in p:
+                out.append(f"FAIL RELAYNAMES-UNCHECKED type {tn}: {p}")          # the tree could not be judged: an error, never a pass
+            elif "reset tree has no relays" in p:
+                out.append(f"WARN RELAYNAMES type {tn}: {p}")                    # printed, not a refusal
+            else:
+                out.append(f"FAIL RELAYNAMES {p}")
     return out
 
 
@@ -974,7 +980,7 @@ def geom_exceptions(t):
     return out, bad
 
 
-def check_geom(plan, halo=0.0, strict_cores=False, baseline=None, refuse=None):
+def check_geom(plan, halo=0.0, strict_cores=False, baseline=None, refuse=None, scope=None):
     """GEOM-STATION-IN-CORE (12-24 COORD, DIE-QC2): a registered station / relay / flop site inside ANY hard core's box of its own type is refused by default,
     for every core name (it was ^cl_ only, so the same plan passed or failed by a flag).  Not refused: a site the --baseline-plan already has with the same type,
     name, position and core (inherited, one WARN line counts them), and a site named in the type row's `station_in_core_exceptions` with a reason (one WARN
@@ -990,7 +996,7 @@ def check_geom(plan, halo=0.0, strict_cores=False, baseline=None, refuse=None):
         e, bad = geom_exceptions(t)
         excs[tn] = e
         out += [f"FAIL GEOM-EXCEPTION type {tn}: {x}" for x in bad]
-    n_inh, n_exc = 0, 0
+    n_inh, n_exc, n_off = 0, 0, 0
     for tn, name, (x, y), inst, b in geom_overlaps(raw, halo):
         why = excs.get(tn, {}).get((name, inst))
         if why is not None:
@@ -1000,17 +1006,21 @@ def check_geom(plan, halo=0.0, strict_cores=False, baseline=None, refuse=None):
             continue
         if known is not None and (tn, name, (x, y), inst) in known and not strict_cores:
             n_inh += 1
+            out.append(f"WARN GEOM-INHERITED type {tn}: {name} at ({x:g}, {y:g}) lies inside hard core {inst} [{b[0]:g}, {b[1]:g}, {b[2]:g}, {b[3]:g}] exactly as in the baseline plan (tolerated; --strict-cores refuses it)")
             continue
-        out.append(f"FAIL GEOM-STATION-IN-CORE type {tn}: {name} at ({x:g}, {y:g}) lies inside hard core {inst} "
-                   f"[{b[0]:g}, {b[1]:g}, {b[2]:g}, {b[3]:g}]")
+        if name.endswith("tap_um"):                    # nominal input of the pin generator, not a placed site: the generated pin lies outside the core (counted dbs 54dc3460bb4b, bfd909d09b7c)
+            out.append(f"WARN GEOM-TAP-UM type {tn}: {name} at ({x:g}, {y:g}) lies inside hard core {inst} [{b[0]:g}, {b[1]:g}, {b[2]:g}, {b[3]:g}] (nominal tap point, not refused; the derived pin is not checked yet)")
+            continue
+        lvl = "WARN" if scope is not None and tn not in scope else "FAIL"      # a scoped PRE refuses its own types; the others are named, not refused
+        n_off += lvl == "WARN"
+        out.append(f"{lvl} GEOM-STATION-IN-CORE type {tn}: {name} at ({x:g}, {y:g}) lies inside hard core {inst} "
+                   f"[{b[0]:g}, {b[1]:g}, {b[2]:g}, {b[3]:g}]" + (" (type outside --types: not refused in this scope)" if lvl == "WARN" else ""))
     for tn, e in sorted(excs.items()):
         for (name, inst), why in sorted(e.items()):
             if (tn, name, inst) not in used:
                 out.append(f"WARN GEOM-EXCEPTION-UNUSED type {tn}: {name} in {inst} names no site inside that core (stale entry; reason: {why})")
-    if n_inh:
-        out.append(f"WARN GEOM-INHERITED {n_inh} station/relay sites lie over hard cores exactly as in the baseline plan (tolerated; --strict-cores refuses them too)")
     if out:                                             # a plan with no site over a core says nothing (every clean plan's PRE output stays as it was)
-        out.insert(0, f"LIST GEOM-MODE refuse=every-core strict={'yes' if strict_cores else 'no'} baseline={baseline or 'none'} exceptions={n_exc} inherited={n_inh}")
+        out.insert(0, f"LIST GEOM-MODE refuse=every-core strict={'yes' if strict_cores else 'no'} baseline={baseline or 'none'} exceptions={n_exc} inherited={n_inh} scope={'all' if scope is None else len(scope)} offscope_warned={n_off}")
     return out
 
 
@@ -3811,7 +3821,7 @@ def _check_unscoped(tree, plan, sidecar=None, asbuilt=None, compose_tree=None, b
         findings += check_rows(plan, baseline, proofs, rows_files)
     _pt.mark("GEOM")
     if "GEOM" not in skip:
-        findings += check_geom(plan, halo, strict_cores, baseline)
+        findings += check_geom(plan, halo, strict_cores, baseline, scope=_SCOPE)
     _pt.mark("COMPOSEDROP")
     if "COMPOSEDROP" not in skip and baseline:          # COMPOSE-GUARD-1124: baseline rows the plan silently lost (WARN, r703)
         sys.path.insert(0, str(Path(__file__).resolve().parent))
