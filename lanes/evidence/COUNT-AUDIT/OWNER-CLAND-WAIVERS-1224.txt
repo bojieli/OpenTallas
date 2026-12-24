@@ -1,0 +1,4 @@
+OWNER quotes for the cland SDC-provenance waivers (COUNT-AUDIT 12-24). Source: COORD session notes of the OWNER answers (not the original chat), recorded 12-12 / 12-13.
+OWNER 12-13 (reply to the OWNER? line on extending the SDC-provenance waiver): "accept the waiver". Applies to qc_cland_w515_n_d8_local32_codex and sle_cland_w2104_s_s34 (rows in SDC-PROVENANCE-WAIVER.tsv; w2104 values measured -40/0, control delta 0.00, record so4 on epyc14 OPS-LANE/w2104/sta2/so4). Rule noted with it: other cland units need the same measured overlay + control run (delta within ~5 ps) before a waiver row is accepted; not extended unmeasured.
+OWNER 12-12 (evening, answering COORD list): "Accept the waivers on the two QC cland adoptions (sta_cland_w259_s_s6, sle_cland_w515_s_201: SDC-provenance waiver, ECO router report, lifted export holds)".
+Scope: these quotes cover exactly these four units; none of the other counted cland units with post-route SDC lint FAIL.
