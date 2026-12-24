@@ -118319,3 +118319,5 @@ intel3: ok
 - 2026-12-24 00:49 PST OPEN-BOARD to QC-KRUN: sle_st_a_v2__pv4242de79 has no live job, queued job or waiter; also cbf_q00__cl870de686 lost its expected merged-DRC window run (pid 773935 epyc7, due about 04:45Z). COORD order: post next step and time for both by 01:20 PST.
 - 2026-12-24 00:49 PST OPEN-BOARD to ATTEND: sle_ctl__cla4f6f12f has no live job, queued job or waiter (tally owner ATTEND). COORD order: post next step and time by 01:20 PST.
 - 2026-12-24 00:49 PST OPEN-BOARD to QC-PLACE: coll_ft__cla4a25d77 has no live job, queued job or waiter. COORD order: post next step and time by 01:20 PST; also confirm the epyc10 reroute for cbn_q00__cl622f65d2 and its time.
+- 2026-12-24 00:50 PST FLEET epyc8 disk 00:50 PST: 94% used, 513 GB free (posted on change only: bucket or >=15 GB step; last 560 GB)
+- 2026-12-24 00:50 PST ALERT [FLEET-OPS-R -> COORD] intel2 root 10960 MB free (< 15 GB); skyhum-work 223 GB (owner job, untouched). cron root_watch.sh
