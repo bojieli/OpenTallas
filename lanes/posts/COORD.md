@@ -10838,3 +10838,4 @@
 - 2026-12-23 23:14 PST FLEET load table: 2026-12-24T07:14:37Z | intel2 80.56/112 450GB MemAvailable, disk 97% used | epyc7 180.12/96 288GB MemAvailable, disk 97% used | epyc8 81.52/96 289GB MemAvailable, disk 90% used | epyc9 71.90/96 302GB MemAvailable, disk 100% used | epyc10 55.91/96 313GB MemAvailable, disk 95% used | epyc13 51.09/96 550GB MemAvailable, disk 96% used | epyc14 141.12/96 251GB MemAvailable, disk 97% used | intel3 95.37/112 497GB MemAvailable, disk 97% used
 - 2026-12-23 23:20 PST FLEET epyc8 disk 23:20 PST: 91% used, 721 GB free (posted on change only: bucket or >=15 GB step; last 744 GB)
 - 2026-12-23 23:25 PST FLEET disk hourly (scratch2 used%, avail): epyc8 91% 699G; epyc14 96% 282G; epyc9100% 64G; epyc10 95% 391G; epyc7 98% 217G; intel3 96% 144G;
+- 2026-12-23 23:27 PST FLEET epyc13 hourly: dockerd D-state 0 of 220 threads; io PSI avg10=4.69 avg60=3.86; load 33.44

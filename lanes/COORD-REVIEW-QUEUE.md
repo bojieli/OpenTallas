@@ -117739,3 +117739,4 @@ intel3: ok
   epyc13 ? GB free, change n/a GB, top writer: no process >1 MB/min (container/overlay writes not per pid)
   intel2 ? GB free, change n/a GB, top writer: no process >1 MB/min (container/overlay writes not per pid)
   intel3 ? GB free, change n/a GB, top writer: no process >1 MB/min (container/overlay writes not per pid)
+- 2026-12-23 23:27 PST FLEET epyc13 hourly: dockerd D-state 0 of 220 threads; io PSI avg10=4.69 avg60=3.86; load 33.44
