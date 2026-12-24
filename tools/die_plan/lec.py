@@ -9111,9 +9111,10 @@ SYNTH_GUIDANCE_END = "# ot_lsg_end records="
 
 
 def _check_synth_guidance_complete(p):
-    """the emitter writes the end marker last and renames only a complete file: a file without it (killed emitter, old
-    emitter, hand copy) or with a different record count is refused, not applied half.  OT_LEC_SYNTH_GUIDANCE_LEGACY=1
-    accepts an unmarked file written before the marker existed."""
+    """-> None when the synthesis guidance file is complete, else the reason it is UNKNOWN (a string).  The emitter writes the
+    end marker as the LAST line and renames only a complete file: a file without it (killed emitter, old emitter, hand copy)
+    or with a different record count is unknown, never applied half.  OT_LEC_SYNTH_GUIDANCE_LEGACY=1 (exactly "1", set by
+    hand per unit after the file is shown complete) accepts an unmarked file written before the marker existed."""
     lines = [x.strip() for x in Path(p).read_text().splitlines() if x.strip()]
     recs = sum(1 for x in lines if not x.startswith("#"))
     if lines and lines[-1].startswith(SYNTH_GUIDANCE_END):
@@ -9122,12 +9123,11 @@ def _check_synth_guidance_complete(p):
         except ValueError:
             n = -1
         if n == recs:
-            return
-        raise LecError(f"synthesis guidance {Path(p).name}: end marker says {n} records, file has {recs} (truncated or edited)")
+            return None
+        return f"end marker says {n} records, file has {recs} (truncated or edited)"
     if os.environ.get("OT_LEC_SYNTH_GUIDANCE_LEGACY") == "1":
-        return
-    raise LecError(f"synthesis guidance {Path(p).name} has no end marker (incomplete write or pre-marker emitter): rerun "
-                   "synthesis, delete the file, or set OT_LEC_SYNTH_GUIDANCE=0 (OT_LEC_SYNTH_GUIDANCE_LEGACY=1 accepts it)")
+        return None
+    return "no end marker as the last line (incomplete write or pre-marker emitter)"
 
 
 def guidance_paths(kit, explicit=None, netlist=None):
@@ -9146,8 +9146,14 @@ def guidance_paths(kit, explicit=None, netlist=None):
     sp = Path(netlist).parent / SYNTH_GUIDANCE_FILE if netlist else None
     if sp is not None and sp.is_file() and os.environ.get("OT_LEC_SYNTH_GUIDANCE", "1") != "0" and \
             all(q.resolve() != sp.resolve() for q in ps):
-        _check_synth_guidance_complete(sp)
-        ps.append(sp)
+        why = _check_synth_guidance_complete(sp)
+        if why:
+            # unknown, not a failure of the unit: LEC runs without these records.  Set OT_LEC_SYNTH_GUIDANCE_LEGACY=1 by hand
+            # for one unit only after its file is shown complete.
+            print(f"LEC: synthesis guidance {sp} IGNORED, {why}; LEC runs WITHOUT it "
+                  "(rerun synthesis, or OT_LEC_SYNTH_GUIDANCE_LEGACY=1 for a file shown complete)", file=sys.stderr)
+        else:
+            ps.append(sp)
     return ps
 
 

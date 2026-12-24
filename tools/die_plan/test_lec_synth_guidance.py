@@ -561,7 +561,8 @@ def test_kit_without_the_launcher_keeps_the_inline_emitter(tmp_path):
 
 
 # ------------------------------------------------------------------------------------------------ review #1135 follow-ups
-def test_lec_refuses_incomplete_synth_guidance(tmp_path, monkeypatch):
+def test_lec_ignores_unknown_synth_guidance_and_runs_without_it(tmp_path, monkeypatch, capsys):
+    # COORD 12-24: a file without the end marker is UNKNOWN: ignored with a clear message, LEC goes on without it (no LecError)
     monkeypatch.delenv("OT_LEC_SYNTH_GUIDANCE", raising=False)
     monkeypatch.delenv("OT_LEC_SYNTH_GUIDANCE_LEGACY", raising=False)
     net = tmp_path / "1_2_yosys.v"; net.write_text("module m; endmodule\n")
@@ -569,18 +570,45 @@ def test_lec_refuses_incomplete_synth_guidance(tmp_path, monkeypatch):
     rec = json.dumps(_srec("constant", reg="c", value=0)) + "\n"
     f.write_text(rec + lec.SYNTH_GUIDANCE_END + "1\n")
     assert lec.guidance_paths(tmp_path, netlist=net) == [f]
+    assert "IGNORED" not in capsys.readouterr().err
     f.write_text(rec + rec)                                         # killed emitter: no marker
-    with pytest.raises(lec.LecError, match="no end marker"):
-        lec.guidance_paths(tmp_path, netlist=net)
+    assert lec.guidance_paths(tmp_path, netlist=net) == []
+    err = capsys.readouterr().err
+    assert "IGNORED" in err and "no end marker" in err and "WITHOUT it" in err and str(f) in err
     f.write_text(rec + rec + lec.SYNTH_GUIDANCE_END + "1\n")      # marker disagrees with the body
-    with pytest.raises(lec.LecError, match="truncated or edited"):
-        lec.guidance_paths(tmp_path, netlist=net)
+    assert lec.guidance_paths(tmp_path, netlist=net) == []
+    assert "truncated or edited" in capsys.readouterr().err
     f.write_text(rec)
     monkeypatch.setenv("OT_LEC_SYNTH_GUIDANCE_LEGACY", "1")         # explicit opt-in for pre-marker files
     assert lec.guidance_paths(tmp_path, netlist=net) == [f]
     monkeypatch.delenv("OT_LEC_SYNTH_GUIDANCE_LEGACY")
     monkeypatch.setenv("OT_LEC_SYNTH_GUIDANCE", "0")                # switched off: the file is not even read
     assert lec.guidance_paths(tmp_path, netlist=net) == []
+
+
+@pytest.mark.parametrize("val", ["0", "true", "yes", "2", "11", " 1", "1 ", "on", "TRUE", "legacy", ""])
+def test_legacy_switch_accepts_exactly_the_string_1(tmp_path, monkeypatch, capsys, val):
+    monkeypatch.setenv("OT_LEC_SYNTH_GUIDANCE_LEGACY", val)
+    f = tmp_path / "g.jsonl"; f.write_text(json.dumps(_srec("constant", reg="c", value=0)) + "\n")   # unmarked
+    assert lec._check_synth_guidance_complete(f) is not None, val
+    monkeypatch.setenv("OT_LEC_SYNTH_GUIDANCE_LEGACY", "1")
+    assert lec._check_synth_guidance_complete(f) is None
+    f.write_text(json.dumps(_srec("constant", reg="c", value=0)) + "\n" + lec.SYNTH_GUIDANCE_END + "9\n")   # a wrong count is never legacy
+    assert "truncated or edited" in lec._check_synth_guidance_complete(f)
+
+
+def test_end_marker_counts_only_as_the_last_line(tmp_path, monkeypatch):
+    monkeypatch.delenv("OT_LEC_SYNTH_GUIDANCE_LEGACY", raising=False)
+    r = json.dumps(_srec("constant", reg="c", value=0))
+    f = tmp_path / "g.jsonl"
+    for name, body in (("marker in the middle (count right)", [r, lec.SYNTH_GUIDANCE_END + "2", r]),
+                       ("marker first", [lec.SYNTH_GUIDANCE_END + "2", r, r]),
+                       ("marker then a blank-free record then a comment", [r, lec.SYNTH_GUIDANCE_END + "1", "# note"]),
+                       ("two markers, the first right", [r, r, lec.SYNTH_GUIDANCE_END + "2", lec.SYNTH_GUIDANCE_END + "9"])):
+        f.write_text("\n".join(body) + "\n")
+        assert lec._check_synth_guidance_complete(f) is not None, name
+    f.write_text("\n".join([r, r, lec.SYNTH_GUIDANCE_END + "2"]) + "\n")
+    assert lec._check_synth_guidance_complete(f) is None
 
 
 def test_converter_writes_marker_and_renames_only_when_complete(tmp_path):
@@ -623,8 +651,7 @@ def test_killed_emitter_that_wrote_half_leaves_no_usable_file(tmp_path):
     assert (res / "1_2_yosys.v").stat().st_size > 0
     half = res / lec.SYNTH_GUIDANCE_FILE
     half.write_text('{"schema": "opentallas.lec_guidance.v1"}\n' * 5)
-    with pytest.raises(lec.LecError, match="no end marker"):
-        lec._check_synth_guidance_complete(half)
+    assert "no end marker" in lec._check_synth_guidance_complete(half)
 
 
 @needs_image
@@ -662,20 +689,11 @@ def test_memory_guard_skips_the_emitter_with_a_log_line(tmp_path):
     assert (res / "1_2_yosys.v").stat().st_size > 0
 
 
-@needs_image
-def test_memory_cap_kills_an_emitter_that_needs_more_and_synthesis_goes_on(tmp_path):
-    a = tmp_path / "a"; a.mkdir()
-    k, res, log = _bg_kit(a, env=[("OT_LSG_MAX_GB", "0.01")])
-    assert "memory cap" in log and "ended without a result" in log, log[-1500:]
-    assert not (res / lec.SYNTH_GUIDANCE_FILE).exists()
-    assert (res / "1_2_yosys.v").stat().st_size > 0
-
-
 # ------------------------------------------------------------------------------------------------ #1135 limit/marker/stale tests
-# EXACT-value tests for the pieces whose mutants stayed green: the MemAvailable guard (default, kB->GB unit), the memory cap
-# (default, ulimit unit), snapshot-vs-canonical input, the end marker and the done marker (value, position), the stale-file
+# EXACT-value tests for the pieces whose mutants stayed green: the MemAvailable guard (default, kB->GB unit), the OOM-first start
+# (OOM-first start, no ulimit), snapshot-vs-canonical input, the end marker and the done marker (value, position), the stale-file
 # deletes.  The launcher procs run for real in tclsh (the /proc/meminfo read is redirected to a fixture; the "yosys" is a
-# recording stub run through the real `sh -c "ulimit -v ..."` line); the emitter itself runs in the image's yosys.
+# recording stub run through the real `sh -c` wrapper line); the emitter itself runs in the image's yosys.
 _NEEDS_TCL = pytest.mark.skipif(not shutil.which("tclsh"), reason="needs tclsh")
 _DRIVER = """rename open ::ot_real_open
 proc open {args} {
@@ -693,9 +711,14 @@ _STUB = """#!%s
 import json, os, subprocess, sys
 R = os.environ["RESULTS_DIR"]
 s = {"child": os.environ.get("OT_LSG_CHILD"), "argv": sys.argv[1:],
+     "oom_score_adj": open("/proc/self/oom_score_adj").read().strip(),
      "ulimit": subprocess.run("ulimit -v", shell=True, capture_output=True, text=True).stdout.strip(),
      "present_at_start": {n: os.path.exists(os.path.join(R, n)) for n in
                           ("lec_guidance_synth.jsonl", "lec_guidance_synth.jsonl.tmp", "ot_lec_synth_guidance.done")}}
+if os.environ.get("STUB_LEFTOVER"):
+    open(os.path.join(R, "lec_guidance_synth.jsonl"), "w").write('{"half": 1}\\n'); s["leftover_written"] = True
+if os.environ.get("STUB_DIE"):
+    json.dump(s, open(os.path.join(R, "stub.json"), "w")); sys.exit(137)
 mb = int(os.environ.get("STUB_ALLOC_MB", "0"))
 if mb:
     try:
@@ -706,7 +729,7 @@ json.dump(s, open(os.path.join(R, "stub.json"), "w"))
 """
 
 
-def _tcl_kit(tmp_path, meminfo_kb, env=(), rtlil=("1_1_yosys_canonicalize.rtlil",), stale=(), mode="start", alloc_mb=0):
+def _tcl_kit(tmp_path, meminfo_kb, meminfo_path=None, env=(), rtlil=("1_1_yosys_canonicalize.rtlil",), stale=(), mode="start", alloc_mb=0):
     """run the real ot_synth_canon.tcl (start .. empty synth .. join) in tclsh; returns (stdout, stub.json dict | None, RESULTS_DIR)"""
     R = tmp_path / "res"; R.mkdir()
     (tmp_path / "scripts").mkdir()
@@ -720,7 +743,7 @@ def _tcl_kit(tmp_path, meminfo_kb, env=(), rtlil=("1_1_yosys_canonicalize.rtlil"
     (tmp_path / "driver.tcl").write_text(_DRIVER)
     e = {k: v for k, v in os.environ.items() if not k.startswith(("OT_LSG", "OT_LEC", "OT_NETLIST", "STUB_"))}
     e.update(RESULTS_DIR=str(R), SCRIPTS_DIR=str(tmp_path / "scripts"), YOSYS_EXE=str(stub), CF=str(CF), OT_NETLIST_CANON="0",
-             OT_TEST_MEMINFO=str(tmp_path / "meminfo"), OT_TEST_MODE=mode, STUB_ALLOC_MB=str(alloc_mb))
+             OT_TEST_MEMINFO=meminfo_path or str(tmp_path / "meminfo"), OT_TEST_MODE=mode, STUB_ALLOC_MB=str(alloc_mb))
     e.update(dict(env))
     r = subprocess.run(["tclsh", str(tmp_path / "driver.tcl")], env=e, capture_output=True, text=True, timeout=120)
     assert r.returncode == 0, r.stdout + r.stderr
@@ -769,25 +792,40 @@ def test_min_avail_env_overrides_the_default(tmp_path, kb, started):
 
 
 @_NEEDS_TCL
-def test_memory_cap_default_is_80_gb_in_the_kb_the_shell_uses(tmp_path):
+def test_emitter_has_no_virtual_memory_limit_and_is_the_first_to_be_oom_killed(tmp_path):
+    # COORD 12-24: no `ulimit -v` (virtual size is not use); the container limit decides and the emitter dies first
+    own = subprocess.run("ulimit -v", shell=True, capture_output=True, text=True).stdout.strip()
     out, stub, _ = _tcl_kit(tmp_path, 200 * KB_PER_GB)
-    assert stub["ulimit"] == str(80 * KB_PER_GB) == "83886080"        # `ulimit -v` counts 1024-byte blocks
-    assert "memory cap 80 GB" in out
+    assert stub["ulimit"] == own, "the emitter must run under the caller's own address-space limit, not a cap of ours"
+    assert stub["oom_score_adj"] == "1000"
+    assert "oom_score_adj 1000" in out and "memory cap" not in out
 
 
 @_NEEDS_TCL
-def test_memory_cap_env_value_and_fraction_reach_ulimit(tmp_path):
-    out, stub, _ = _tcl_kit(tmp_path, 200 * KB_PER_GB, env=[("OT_LSG_MAX_GB", "0.5")])
-    assert stub["ulimit"] == "524288" and "memory cap 0.5 GB" in out
+def test_a_dead_emitter_is_logged_visibly_and_synthesis_goes_on(tmp_path):
+    out, stub, R = _tcl_kit(tmp_path, 200 * KB_PER_GB, env=[("STUB_DIE", "1")])
+    assert stub is not None
+    assert "OT_LEC_SYNTH_GUIDANCE: WARNING background emitter ended without a result" in out
+    assert "no records for this run" in out
 
 
 @_NEEDS_TCL
-@pytest.mark.parametrize("cap,alloc_ok", [("1", True), ("0.4", False)])
-def test_memory_cap_really_limits_in_the_ulimit_unit(tmp_path, cap, alloc_ok):
-    # 600 MB allocation: fits under a 1 GB cap, not under 0.4 GB.  Catches a cap passed in bytes (never bites) or in MB (kills
-    # even the interpreter start: no stub.json at all).
-    _, stub, _ = _tcl_kit(tmp_path, 200 * KB_PER_GB, env=[("OT_LSG_MAX_GB", cap)], alloc_mb=600)
-    assert stub is not None and stub["alloc_ok"] is alloc_ok
+def test_leftover_jsonl_is_removed_after_a_dead_emitter(tmp_path):
+    # the dead emitter wrote a half file straight to the FINAL name (after the start step's delete): only the join can remove it
+    out, stub, R = _tcl_kit(tmp_path, 200 * KB_PER_GB, env=[("STUB_DIE", "1"), ("STUB_LEFTOVER", "1")])
+    assert stub is not None and stub["leftover_written"] is True
+    assert "WARNING background emitter ended" in out
+    assert not [p.name for p in R.iterdir() if p.name.startswith("lec_guidance_synth")], sorted(p.name for p in R.iterdir())
+
+
+@_NEEDS_TCL
+def test_unreadable_proc_meminfo_does_not_block_the_emitter(tmp_path):
+    (tmp_path / "s").mkdir()
+    out, stub, R = _tcl_kit(tmp_path / "s", 0, meminfo_path=str(tmp_path / "no_such_meminfo"))
+    assert stub is not None and "started in the background" in out and "not started" not in out
+    (tmp_path / "g").mkdir()
+    out2, _, _ = _tcl_kit(tmp_path / "g", 0, mode="gb", meminfo_path=str(tmp_path / "no_such_meminfo"))
+    assert float(out2.split("GB=")[1].split()[0]) == 1e9
 
 
 @_NEEDS_TCL
@@ -926,7 +964,7 @@ def test_done_marker_is_written_once_after_the_complete_file_and_never_before_th
     lines = (res / lec.SYNTH_GUIDANCE_FILE).read_text().splitlines()
     n = sum(1 for x in lines if not x.startswith("#"))
     assert lines[-1] == f"# ot_lsg_end records={n}" and n > 0 and f"{n} records" in done      # the marker names the exact count
-    lec._check_synth_guidance_complete(res / lec.SYNTH_GUIDANCE_FILE)
+    assert lec._check_synth_guidance_complete(res / lec.SYNTH_GUIDANCE_FILE) is None
 
 
 @needs_image
@@ -987,10 +1025,8 @@ def test_end_marker_is_the_last_line_with_the_exact_record_count(tmp_path):
     recs = [x for x in lines if not x.startswith("#")]
     assert len(recs) == 5 and lines[:len(recs)] == recs                 # every record before the marker
     assert lines[-1] == f"# ot_lsg_end records={len(recs)}" and len(lines) == len(recs) + 1
-    lec._check_synth_guidance_complete(out)
+    assert lec._check_synth_guidance_complete(out) is None
     out.write_text("\n".join(lines[:-2] + [lines[-1]]) + "\n")           # one record lost, marker kept
-    with pytest.raises(lec.LecError, match="truncated or edited"):
-        lec._check_synth_guidance_complete(out)
+    assert "truncated or edited" in lec._check_synth_guidance_complete(out)
     out.write_text("\n".join(lines[:-1]) + "\n")                         # marker lost
-    with pytest.raises(lec.LecError, match="no end marker"):
-        lec._check_synth_guidance_complete(out)
+    assert "no end marker" in lec._check_synth_guidance_complete(out)

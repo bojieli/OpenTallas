@@ -2,9 +2,12 @@
 # ot_synth_canon.tcl: `ot_lsgbg_start` before the flow's synth.tcl, `ot_lsgbg_join` after the netlist canonicaliser.
 # Never fails synthesis: any problem leaves no jsonl and one OT_LEC_SYNTH_GUIDANCE line in the log.
 # The emitter reads 1_1_yosys_canonicalize.rtlil (what synth reads), so 1_2_yosys.v does not depend on it.
-# MEMORY: the emitter is a second yosys beside synthesis and counts against the kit.  It runs under a virtual-memory cap
-# (OT_LSG_MAX_GB, default 80; kv_leaf__t2 peaked at 56.7 GB inline) -- an emitter that needs more dies and leaves no file --
-# and is not started at all when MemAvailable is below OT_LSG_MIN_AVAIL_GB (default 16): one log line each.
+# MEMORY: the emitter is a second yosys beside synthesis and counts against the kit/container memory (kv_leaf__t2 peaked at
+# 56.7 GB RSS inline).  No `ulimit -v` (virtual size says nothing about real use and would kill an emitter that only maps
+# address space).  Instead the emitter starts with oom_score_adj 1000, so when the container (cgroup) or the host runs out of
+# real memory the kernel kills the EMITTER first and synthesis survives; the join then logs the dead emitter visibly.  Chosen
+# over an RSS watcher because it needs no polling loop and no second process.  Plus: not started at all when MemAvailable is
+# below OT_LSG_MIN_AVAIL_GB (default 16): one log line.
 set ::ot_lsgbg_pid ""
 proc ot_lsgbg_mem_avail_gb {} {
   if {[catch {open /proc/meminfo} fh]} { return 1e9 }
@@ -38,16 +41,14 @@ proc ot_lsgbg_start {} {
     puts "OT_LEC_SYNTH_GUIDANCE: not started, MemAvailable [format %.1f $avail] GB < $min GB (no records for this run)"
     return
   }
-  set cap [expr {[info exists ::env(OT_LSG_MAX_GB)] ? $::env(OT_LSG_MAX_GB) : 80}]
-  set kb [expr {int($cap * 1048576)}]
   set y [expr {[info exists ::env(YOSYS_EXE)] && $::env(YOSYS_EXE) ne "" ? $::env(YOSYS_EXE) : "yosys"}]
   set log [file join $R ot_lec_synth_guidance.log]
-  if {[catch {exec env OT_LSG_CHILD=1 sh -c "ulimit -v $kb; exec \"\$0\" -q -c \"\$1\"" $y $tcl > $log 2>@1 &} pid]} {
+  if {[catch {exec env OT_LSG_CHILD=1 sh -c "{ echo 1000 > /proc/self/oom_score_adj; } 2>/dev/null; exec \"\$0\" -q -c \"\$1\"" $y $tcl > $log 2>@1 &} pid]} {
     puts "OT_LEC_SYNTH_GUIDANCE: not started ($pid)"
     return
   }
   set ::ot_lsgbg_pid $pid
-  puts "OT_LEC_SYNTH_GUIDANCE: started in the background (pid $pid, memory cap $cap GB), log $log"
+  puts "OT_LEC_SYNTH_GUIDANCE: started in the background (pid $pid, oom_score_adj 1000: the first to die when memory runs out), log $log"
 }
 proc ot_lsgbg_join {} {
   if {$::ot_lsgbg_pid eq ""} { return }
@@ -60,7 +61,7 @@ proc ot_lsgbg_join {} {
   } else {
     file delete -force [file join $R lec_guidance_synth.jsonl] [file join $R lec_guidance_synth.jsonl.tmp]
     file delete -force [file join $R ot_lsg_input.rtlil]
-    puts "OT_LEC_SYNTH_GUIDANCE: background emitter ended without a result (killed or out of memory; see ot_lec_synth_guidance.log); no records for this run"
+    puts "OT_LEC_SYNTH_GUIDANCE: WARNING background emitter ended without a result (killed or out of memory; see ot_lec_synth_guidance.log); no records for this run"
   }
 }
 proc ot_lsgbg_zombie {pid} {
