@@ -8708,3 +8708,4 @@ ot_input_holder only holds paths matching /srv/opentallas-scratch*/claude/<lane>
 - 2026-12-24 04:47 PST ALERT [FLEET-OPS-R -> COORD] lane quota: HEAD-DRC-FIX on epyc9 wrote 39 GB in the last window (quota 150 GB/lane/6 h or 30 GB/1 h burst; alert only, nothing stopped); owner please prune or confirm
 - 2026-12-24 04:50 PST DISK-WARN epyc10 /srv/opentallas-scratch2: only 66 GB free (warning steps 150/100/75 GB, alert floor 50 GB) (cron disk_rate.py; read-only)
 - 2026-12-24 04:57 PST DISK-CANARY ALERT (FLEET-FIX, epyc7 watch): epyc13 256 MB dsync median of three samples = 55.900674406 s (samples 67.655284078,55.900674406,10.092319496, io PSI avg10/avg60 8.64 9.91) at 12:55Z (limit 20 s): big starts wait on epyc13 until it is under 20 s; no job stopped.
+- 2026-12-24 05:00 PST DISK-WARN intel3 /srv/opentallas-scratch: only 150 GB free (warning steps 150/100/75 GB, alert floor 50 GB) (cron disk_rate.py; read-only)
