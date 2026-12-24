@@ -3521,3 +3521,24 @@
   104 min | S81-COL-STAGE2 | ..col_h9_r2__t1__clce45cab5__pvb7e88dd2/s2close_r1 | asked epyc10 | declared 100 -> keep (?) | gate@epyc10 ot-heavy: BLOCKED 101 min on civil-redfish by memory: SIMPLE_PEAK: MemAvailable 237 - 100  | admits now: epyc8,epyc7
   31 min | DIE-HEAD-PIPE | ..las-scratch2/claude/DIE-HEAD-PIPE/runs/kit2h_mrg | asked intel2 | declared 96 -> keep (?) | gate@intel2 ot-heavy: waiting for memory on tolerant-swine: SIMPLE_PEAK: MemAvailable 116 - 128 headro | admits now: epyc8,epyc7
 - 2026-12-24 01:43 PST FLEET-FIX to COORD: canary epyc8 60 min CLEAN. Jobs admitted 57 (admit.log lines), min MemAvailable 147 GB (headroom 48), swap used max 8.0 GB (start 8.0), oom_kill counter 325->325. Started avail 259 GB.
+- 2026-12-24 01:46 PST FLEET-FIX -> COORD NEW FAILED KIT(S) 09:46Z (read-only watch; owner lane in column; no restart by me):
+  - 09:41Z epyc7 runitem runitem-svc_hi_dsdv_svc_rs__t1-1a8cc517  lane=M11-SVC-HI | (no error line in journal)
+  - 09:30Z epyc7 containers 1 containers exit=137 (names in ot-deaths.log) lane=? | last: dpkit-ot_s81sl_kv_leaf__t2-469815 exit=137 oth-ubuntu-345603-1798104281
+  - 09:35Z epyc8 runitem runitem-cbn_q00__cldbcda913-f141747e  lane=QC-* | (no error line in journal)
+  - 09:35Z epyc8 KW_FAIL runitem.log QC-REBUILD-3/q00k3 lane=QC-REBUILD | KW_FAIL gen: KIT_RTL_CLOSURE {} KW_REGION_GUIDE none KIT_RTL_CLOSURE {} KW_REGION_GUIDE none gen phys: NOTE ty
+  - 09:40Z epyc8 containers 3 containers exit=137 (names in ot-deaths.log) lane=? | last: otc-1102395-29559 exit=137 oth-ubuntu-1101265-1798105127
+  - 09:42Z epyc9 containers 2 containers exit=137 (names in ot-deaths.log) lane=? | last: dpkit-svc_lo_dsdv_svc_rs__t3-3677439 exit=137 oth-ubuntu-3676486-1798094523
+  - 09:32Z epyc10 runitem runitem-svc_lo_dsdv_svc_rs__t6-eaffbd97  lane=CLOSURE-SVC-LO | (no error line in journal)
+  - 09:41Z epyc10 runitem runitem-svc_lo_dsdv_svc_rs_w__t1-9a66b328  lane=CLOSURE-SVC-LO | (no error line in journal)
+  - 09:43Z epyc10 KW_FAIL runitem.log CLOSURE-SVC-LO/lane1222/arm_p_t4 lane=CLOSURE-SVC-LO | KW_FAIL place: es=5098 code_lines=105 ot_s1_reads=0 STAGE1-FAST SCANNED tap_reset_split.tcl scope=source live=
+  - 09:43Z epyc10 KW_FAIL CHAIN.log CLOSURE-SVC-LO/lane1222/arm_p_t4 lane=CLOSURE-SVC-LO | 2026-12-24T09:43:14Z STOP FAIL rc=1: KW_FAIL place: es=5098 code_lines=105 ot_s1_reads=0 STAGE1-FAST SCANNED t
+  - 09:41Z epyc10 KW_FAIL runitem.log CLOSURE-SVC-LO/lane1222/arm_p_w1 lane=CLOSURE-SVC-LO | KW_FAIL place: SURE-SVC-LO/lane1222/arm_p_w1/kit/gen/svc_lo_dsdv_svc_rs_w__t1", "step": "-", "done": [], "bala
+  - 09:41Z epyc10 KW_FAIL CHAIN.log CLOSURE-SVC-LO/lane1222/arm_p_w1 lane=CLOSURE-SVC-LO | 2026-12-24T09:41:22Z STOP FAIL rc=1: KW_FAIL place: SURE-SVC-LO/lane1222/arm_p_w1/kit/gen/svc_lo_dsdv_svc_rs_w
+  - 09:32Z epyc10 KW_FAIL runitem.log CLOSURE-SVC-LO/lane1222/arm_M-KA6 lane=CLOSURE-SVC-LO | KW_FAIL preflight: KIT_PREFLIGHT FAIL (route-chain preflight at gen, PREFLIGHT-EARLY-1122) ADMISSION_TOOLS REA
+  - 09:32Z epyc10 KW_FAIL CHAIN.log CLOSURE-SVC-LO/lane1222/arm_M-KA6 lane=CLOSURE-SVC-LO | 2026-12-24T09:32:32Z run-item rc=1: KW_FAIL preflight: KIT_PREFLIGHT FAIL (route-chain preflight at gen, PREFL
+  - 09:42Z epyc10 containers 4 containers exit=137 (names in ot-deaths.log) lane=? | last: dpkit-svc_lo_dsdv_svc_rs__t1-2029893 exit=137 oth-ubuntu-1584503-1798102872
+  - 09:42Z epyc13 containers 4 containers exit=137 (names in ot-deaths.log) lane=? | last: dpkit-svc_lo_dsdv_svc_rs_w__t1-3320513 exit=137 oth-ubuntu-3319473-1798103406
+  - 09:42Z epyc14 marker FAIL_route S81-DSDV-LIVE/b6L/armb_iqF/gen/dsdv_slice_iq_C__t1 lane=S81-DSDV-LIVE | FAIL_route make exit 137: no make error line: tail OT_FIRM_SIZE_LOCK restored 138 FIRM cells to their locked m
+  - 09:42Z epyc14 marker FAIL_route S81-DSDV-LIVE/b6L/kitb_t3a/work/gen/dsdv_slice_c1x_C__t3 lane=S81-DSDV-LIVE | FAIL_route make exit 137: no make error line: tail PARTITION_IR_PATCH installed|SDC_LINT PASS /work errors 0 l
+  - 09:42Z epyc14 containers 11 containers exit=137 (names in ot-deaths.log) lane=? | last: dpkit-dsdv_slice_iq_C__t1-2119127 exit=137 oth-ubuntu-2118066-1798091596
+  - 09:42Z intel2 containers 1 containers exit=137 (names in ot-deaths.log) lane=? | last: dpkit-svc_lo_dsdv_svc_rs__t5-2908265 exit=137 oth-ubuntu-2907004-1798094493
