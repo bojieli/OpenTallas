@@ -1888,19 +1888,76 @@ def ep_dump_tcl(corner):
     return {"ff": EP_FF_TCL, "tt": EP_TT_TCL.replace("@EP_TT_MAX@", str(EP_TT_SLACK_MAX_PS))}.get(corner, "")
 
 
-def stack14_session(text, kit, od):
-    """STACK14-RCX 12-07 (SIGN-KV): a database on the 14-layer stack has 15 routing levels; extracting it with the platform
-    rcx_patterns.rules (10 levels) segfaults OpenRCX.  For a stack14 kit (stack14_kit.json) the session extracts with the
-    kit's stack14.rcx.rules and sets the added layers' R/C (the STACK14 block of the kit setRC_rcx.tcl).  Other kits, and a
-    session that reads a SPEF: text unchanged.  A stack14 kit without the rules file fails closed."""
+class RcxStackMismatch(ValueError):
+    """the database's routing layers and the RCX rules of the kit do not match: sign-off refuses (no fallback to the 10-layer rules)"""
+
+
+def rcx_stack_for_layers(layers):
+    """TOOLFIX-RCX 12-24 (QC-SLW-PROOF 6c64414cf9d0): the stack a database is on, from its routing layer names (M1..Mn of the db tech, as OpenROAD
+    reports them): top <= 9 -> 'stock' (platform rcx_patterns.rules), 13 -> 'stack13', 14 -> 'stack14'; anything else has no rules file and is refused."""
+    tops = [int(m[1]) for n in (layers or ()) for m in [re.fullmatch(r"M(\d+)", str(n))] if m]
+    if not tops:
+        raise RcxStackMismatch("signoff: no M<n> routing layer read from the database: the RCX rules cannot be chosen (refused)")
+    top = max(tops)
+    if top <= 9:
+        return "stock"
+    if top in (13, 14):
+        return "stack%d" % top
+    raise RcxStackMismatch(f"signoff: the database has routing layers up to M{top}: no RCX rules file exists for that stack (refused)")
+
+
+def rcx_rules_decision(layers, kit):
+    """-> 'stock' | 'stack13' | 'stack14': the rules the database's layers need, only when the kit carries exactly that stack's kit json AND rules file
+    (and, for 'stock', no stack kit file at all); else RcxStackMismatch.  No fallback: a 13-layer database with the 10-layer rules crashes OpenRCX."""
+    want = rcx_stack_for_layers(layers)
     k = Path(kit) if kit else None
+    have = [v for v in ("stack13", "stack14") if k is not None and any((k / (v + s)).is_file() for s in ("_kit.json", ".rcx.rules"))]
+    if want == "stock":
+        if have:
+            raise RcxStackMismatch(f"signoff: the database is on the 10-layer stack (M1..M9) but kit {k} carries {' + '.join(have)} files: layers and rules do not match (refused)")
+        return "stock"
+    miss = [want + s for s in ("_kit.json", ".rcx.rules") if k is None or not (k / (want + s)).is_file()]
+    if miss:
+        raise RcxStackMismatch(f"signoff: the database has {want} routing layers (up to M{want[5:]}) but kit {k} lacks {', '.join(miss)}: the 10-layer rcx_patterns.rules "
+                               f"would crash OpenRCX; build the kit with the {want} files (kitless.py --stack13-config, donor stack13_kit.json) (refused)")
+    if have != [want]:
+        raise RcxStackMismatch(f"signoff: the database is {want} but kit {k} carries {' + '.join(have)}: layers and rules do not match (refused)")
+    return want
+
+
+PROBE_LAYERS_TCL = """read_db /base/%s
+foreach l [[ord::get_db_tech] getLayers] { if {[$l getType] == "ROUTING"} { puts "OT_RCX_LAYER [$l getName]" } }
+exit
+"""
+
+
+def db_routing_layers(base, odb_name, od, image=IMAGE, docker=DOCKER_DEFAULT):
+    """the routing layer names of the database's own tech (one read_db in the sign-off image); raises RcxStackMismatch when it cannot be read"""
+    probe = Path(od) / "rcx_layers.tcl"
+    probe.write_text(PROBE_LAYERS_TCL % odb_name)
+    cmd = (f"{docker} run --rm --network none -v {shlex.quote(str(base))}:/base:ro -v {shlex.quote(str(od))}:/out {shlex.quote(image)} "
+           f"{OPENROAD} -no_init -exit /out/rcx_layers.tcl")
+    r = subprocess.run(cmd, shell=True, capture_output=True, text=True)
+    (Path(od) / "rcx_layers.log").write_text(r.stdout + r.stderr)
+    names = re.findall(r"(?m)^OT_RCX_LAYER (\S+)$", r.stdout)
+    if not names:
+        raise RcxStackMismatch(f"signoff: could not read the routing layers of {odb_name} (rc {r.returncode}, see {Path(od) / 'rcx_layers.log'}): the RCX rules cannot be chosen (refused)")
+    return names
+
+
+def stack14_session(text, kit, od, layers):
+    """STACK14-RCX 12-07 (SIGN-KV): a database on the 14-layer stack has 15 routing levels; extracting it with the platform
+    rcx_patterns.rules (10 levels) segfaults OpenRCX.  TOOLFIX-RCX 12-24: the stack is the DATABASE's (layers = its routing layer names), not the kit's:
+    rcx_rules_decision picks it and refuses a mismatch.  A stack13 / stack14 database extracts with the kit's stack1x.rcx.rules and sets the added
+    layers' R/C (the STACK13 / STACK14 block of the kit setRC_rcx.tcl).  A 10-layer database and a session that reads a SPEF: text unchanged."""
     stock = f"extract_parasitics -ext_model_file {PLAT}/rcx_patterns.rules\n"
-    ver = "stack13" if k is not None and (k / "stack13_kit.json").is_file() else "stack14"
-    if k is None or not (k / (ver + "_kit.json")).is_file() or stock not in text:
+    if stock not in text:
         return text
+    ver = rcx_rules_decision(layers, kit)
+    if ver == "stock":
+        return text
+    k = Path(kit)
     rules = k / (ver + ".rcx.rules")
-    if not rules.is_file():
-        raise ValueError(f"signoff: {ver} kit {k} has no {ver}.rcx.rules (re-run {ver}.py patch)")
     shutil.copyfile(rules, Path(od) / rules.name)
     m = re.search(r"(?s)# STACK1[34] BEGIN.*?# STACK1[34] END\n", (k / "setRC_rcx.tcl").read_text()) if (k / "setRC_rcx.tcl").is_file() else None
     return text.replace(stock, (m[0] if m else "") + "extract_parasitics -ext_model_file /out/%s\n" % rules.name, 1)
@@ -2814,7 +2871,9 @@ def run_corner(corner, disc, out, image=IMAGE, docker=DOCKER_DEFAULT, dry=False,
                                                 static_straps=declared_static_straps(disc.get("kit"), Path(disc["sdc"]).read_text()),
                                                 tt_vclk=disc.get("tt_vclk", "sdc"),
                                                 hard_ins=hard_core_insertion(mlibs), allow_empty=disc.get("allow_empty")))
-    (od / "session.tcl").write_text(stack14_session((od / "session.tcl").read_text(), disc.get("kit"), od))
+    if not dry:                                      # a dry run only prints the command: no database is read, no rules chosen
+        (od / "session.tcl").write_text(stack14_session((od / "session.tcl").read_text(), disc.get("kit"), od,
+                                                        db_routing_layers(disc["base"], Path(disc["odb"]).name, od, image, docker)))
     if corner == "tt":
         export_related_pairs_tcl(od)
     ncd = nomcap_dir()

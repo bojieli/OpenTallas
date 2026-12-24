@@ -10,6 +10,8 @@ sys.path.insert(0, str(HERE))
 import stack14 as S  # noqa: E402
 
 F = S.FILES
+ST10 = ["M%d" % i for i in range(1, 10)]
+ST14 = ["M%d" % i for i in range(1, 15)]
 
 
 def test_committed_files_match_manifest_and_stack():
@@ -129,8 +131,8 @@ def test_signoff_session_uses_stack14_rcx_rules(tmp_path):
     od = tmp_path / "od"
     od.mkdir()
     text = "source %s/setRC.tcl\nextract_parasitics -ext_model_file %s/rcx_patterns.rules\nwrite_spef /out/rcx.spef\n" % (SO.PLAT, SO.PLAT)
-    assert SO.stack14_session(text, str(k), od) == text          # not a stack14 kit: unchanged
+    assert SO.stack14_session(text, str(k), od, ST10) == text    # 10-layer database, plain kit: unchanged
     S.patch(k, [(1.0, 1.0)])
-    out = SO.stack14_session(text, str(k), od)
+    out = SO.stack14_session(text, str(k), od, ST14)
     assert "-ext_model_file /out/stack14.rcx.rules" in out and "rcx_patterns" not in out
     assert "set_layer_rc -layer M14" in out and (od / "stack14.rcx.rules").is_file()
