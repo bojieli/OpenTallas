@@ -239,3 +239,9 @@ def test_main_writes_no_row_when_unresolved(tmp_path):
     ok = _plan(_packed())
     src.write_text(json.dumps(ok))
     assert S.main([str(src), "T", str(out), "--no-tap-fix"]) == 0 and out.exists()
+
+
+def test_assign_nearest_manhattan_and_weights():
+    S_, W_, near, dist = S._assign([(0.0, 0.0), (100.0, 0.0)], [(10.0, 0.0, 3.0), (90.0, 5.0, 2.0), (60.0, 0.0)])
+    assert list(near) == [0, 1, 1] and list(W_) == [3.0, 2.0, 1.0]
+    assert list(dist) == [10.0, 15.0, 40.0]

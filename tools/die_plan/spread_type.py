@@ -285,6 +285,7 @@ def verify(old, new, W, H, margin_ok=True):
 
 
 FOLLOW_RADIUS = 60.0
+TAP_SEARCH = 240          # steps of 1.08 um: nearest legal tap site within ~260 um
 
 
 def nearest_disp(pt, rs, disp):
@@ -494,8 +495,10 @@ def legalise_taps(P, tn, here):
         x, y = p["xy"]
         if not legal(x, y):
             best = None
-            for i in range(-60, 61):
-                for j in range(-60, 61):
+            for i in range(-TAP_SEARCH, TAP_SEARCH + 1):
+                for j in range(-TAP_SEARCH, TAP_SEARCH + 1):
+                    if best is not None and (abs(i) + abs(j)) * 1.08 >= best[0]:
+                        continue
                     nx, ny = round(x + i * 1.08, 4), round(y + j * 1.08, 4)
                     if legal(nx, ny):
                         d = abs(nx - x) + abs(ny - y)
@@ -601,6 +604,127 @@ def row_errors(t, orig_slots, margin_info=None, limit=FT_HOP_LIMIT):
     return errs
 
 
+def tap_state(P, tn, here):
+    """plain-list copy of (taps, sinks, cap, radius, grid_count) as growth_tap_check measures them (explicit + grid taps, sink sites +
+    reset relays).  None when the tap mode is not supported there."""
+    sys.path.insert(0, str(here))
+    import growth_tap_check as G
+    import schema
+    pl = schema.Plan(P)
+    taps, sinks, note = G._taps_and_sinks(pl, tn)
+    if taps is None:
+        return None
+    ck = P["partition_types"][tn]["clock"]
+    return {"taps": [(n, float(x), float(y)) for n, x, y in taps], "sinks": [tuple(map(float, s)) for s in sinks],
+            "cap": int(ck.get("tap_max_sinks", 1500)), "radius": float(ck.get("tap_radius_um", 200.0)),
+            "grid": len(schema._grid_taps(pl, tn)), "G": G}
+
+
+def _assign(taps_xy, sinks):
+    import numpy as np
+    T = np.array(taps_xy, float).reshape(-1, 2)
+    S = np.array([(s[0], s[1]) for s in sinks], float).reshape(-1, 2)
+    W = np.array([s[2] if len(s) > 2 else 1.0 for s in sinks], float)
+    near = np.zeros(len(S), int)
+    dist = np.full(len(S), np.inf)
+    for i in range(0, len(T), 128):
+        d = np.abs(S[:, None, 0] - T[None, i:i + 128, 0]) + np.abs(S[:, None, 1] - T[None, i:i + 128, 1])
+        j = d.argmin(1)
+        dj = d[np.arange(len(S)), j]
+        b = dj < dist
+        near[b] = j[b] + i
+        dist[b] = dj[b]
+    return S, W, near, dist
+
+
+def rebalance_taps(P, tn, here, base_state, max_new=400):
+    """append light added_taps (names continue clk_t<grid+n>) next to taps whose load exceeds tap_max_sinks until over_cap and
+    beyond-radius sinks are no worse than the base row.  Only for tap_mode grid+explicit.  returns (n_added, before, after)."""
+    import numpy as np
+    ck = P["partition_types"][tn]["clock"]
+    if ck.get("tap_mode") != "grid+explicit":
+        return 0, None, None
+    st = tap_state(P, tn, here)
+    if st is None or base_state is None:
+        return 0, None, None
+    cap, radius = st["cap"], st["radius"]
+    mb = base_state["G"].measure([(x, y) for _, x, y in base_state["taps"]], base_state["sinks"], cap, radius)
+    sys.path.insert(0, str(here))
+    import schema
+    from placement_obstacles import placement_boxes
+    t = P["partition_types"][tn]
+    pl = schema.Plan(P)
+    clear = schema.type_tap_clear(t)
+    w, h = t["outline_um"]
+    boxes = list(placement_boxes(t, halo=clear).values()) + [(a - clear, b - clear, c + clear, d + clear) for a, b, c, d in ck.get("keepouts_um", [])]
+    taps = list(st["taps"])
+    taken = [(x, y) for _, x, y in taps] + [(x, y) for _, x, y, _ in schema.core_taps(pl, tn)]
+    eps = 1e-8
+
+    def legal(x, y):
+        return (clear - eps <= x <= w - clear + eps and clear - eps <= y <= h - clear + eps
+                and not any(abs(x - a) < clear - eps and abs(y - b) < clear - eps for a, b in taken)
+                and not any(a + eps < x < c - eps and b + eps < y < d - eps for a, b, c, d in boxes))
+
+    def nearest_legal(x, y):
+        for r in range(0, 120):
+            best = None
+            for i in range(-r, r + 1):
+                for j in (-r, r) if abs(i) != r else range(-r, r + 1):
+                    nx, ny = round(x + i * 1.08, 4), round(y + j * 1.08, 4)
+                    if legal(nx, ny):
+                        d = abs(i) + abs(j)
+                        if best is None or d < best[0]:
+                            best = (d, nx, ny)
+            if best:
+                return best[1], best[2]
+        return None
+    added = []
+    skip = set()
+    first = st["G"].measure([(x, y) for _, x, y in taps], st["sinks"], cap, radius)
+    for _ in range(max_new):
+        S, W, near, dist = _assign([(x, y) for _, x, y in taps], st["sinks"])
+        load = np.bincount(near, weights=W, minlength=len(taps))
+        over = int((load > cap).sum())
+        beyond = int((dist > radius + 1e-6).sum())
+        if over <= mb["over_cap"] and beyond <= mb["beyond"]:
+            break
+        cand = [k for k in np.argsort(-load) if load[k] > cap and (taps[k][0] not in skip)] if over > mb["over_cap"] else []
+        if not cand:
+            far = [i for i in np.argsort(-dist)[:50] if dist[i] > radius + 1e-6 and taps[near[i]][0] not in skip]
+            cand = [int(near[far[0]])] if far and beyond > mb["beyond"] else []
+        if not cand:
+            break
+        k = int(cand[0])
+        idx = np.where(near == k)[0]
+        P_ = S[idx]
+        if len(idx) < 2 or (np.ptp(P_[:, 0]) < 1e-6 and np.ptp(P_[:, 1]) < 1e-6):
+            skip.add(taps[k][0])                  # one bin / coincident sinks: cannot be split by a tap
+            continue
+        ax = 0 if np.ptp(P_[:, 0]) >= np.ptp(P_[:, 1]) else 1
+        order = idx[np.argsort(S[idx, ax])]
+        half = order[len(order) // 2:] if S[order[-1], ax] - taps[k][1 + ax] >= taps[k][1 + ax] - S[order[0], ax] else order[:len(order) // 2]
+        cx, cy = float(np.average(S[half, 0], weights=W[half])), float(np.average(S[half, 1], weights=W[half]))
+        site = nearest_legal(cx, cy)
+        if site is None:
+            skip.add(taps[k][0])
+            continue
+        name = "clk_t%d" % (st["grid"] + len(ck.get("added_taps", [])) + len(added))
+        taps.append((name, site[0], site[1]))
+        taken.append(site)
+        # keep the tap only if it takes load; otherwise drop it again and stop splitting that tap
+        S2, W2, near2, _ = _assign([(x, y) for _, x, y in taps], st["sinks"])
+        if float(W2[near2 == len(taps) - 1].sum()) <= 0.0:
+            taps.pop()
+            taken.pop()
+            skip.add(taps[k][0])
+            continue
+        added.append({"name": name, "xy": [site[0], site[1]]})
+    ck.setdefault("added_taps", []).extend(added)
+    final = st["G"].measure([(x, y) for _, x, y in taps], st["sinks"], cap, radius)
+    return len(added), {k: first[k] for k in ("beyond", "over_cap", "empty")}, {k: final[k] for k in ("beyond", "over_cap", "empty")}
+
+
 def draw_png(path, rows, title):
     import matplotlib
     matplotlib.use("Agg")
@@ -650,12 +774,17 @@ def main(argv=None):
     t0 = copy.deepcopy(P["partition_types"][a.type])
     orig_slots = copy.deepcopy(t0.get("ft_slots", []))
     demand = json.load(open(a.demand)) if a.demand else None
+    base_state = tap_state(P, a.type, here) if not a.no_tap_fix else None
     t, ms, old, cur, disp, info = spread(P, a.type, a.floor, a.min_gap, a.margin, (a.grow_x, a.grow_y), demand, a.hot_factor, a.net_span, a.group_gap, a.group_mode)
     fol = move_followers(t, old, disp)
     rep = {"type": a.type, "before": before, "info": info, "followers_moved": fol}
     if not a.no_tap_fix:
         fixed, nolegal = legalise_taps(P, a.type, here)
         rep["taps_legalised"] = len(fixed)
+        n_add, tb, ta = rebalance_taps(P, a.type, here, base_state)
+        rep["taps_rebalance_added"] = n_add
+        rep["taps_rebalance_before"] = tb
+        rep["taps_rebalance_after"] = ta
         rep["taps_no_legal_site"] = nolegal
     moved_st, failed_st = fix_ft_stations(t, orig_slots)
     rep["ft_stations_moved"] = len(moved_st)
