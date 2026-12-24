@@ -8892,3 +8892,13 @@ ot_input_holder only holds paths matching /srv/opentallas-scratch*/claude/<lane>
 - 2026-12-24 13:52 PST DISK-RATE epyc14 /srv/opentallas-scratch2: free 313 GB, falling 84 GB/h, floor 50 GB in 3.1 h (state 1, was 0) LSOF+L1 holders: none (>=10 MB) on /srv/opentallas-scratch2 TOP-WRITERS on epyc14 (written last hour): S81-DIE-KIT 32 GB/h units oth-ubuntu-2867573-1798148570,oth-ubuntu-2873927-1798148596,oth-ubuntu-2922790-1798148804; S81-DSDV-DEAD 12 GB/h units oth-ubuntu-1478116-1798142633,oth-ubuntu-1705903-1798143544,oth-ubuntu-1786758-1798143754,oth-ubuntu-2882757-1798148630 +2; KV-WIDE 7 GB/h units oth-ubuntu-597117-1798139345; SIGN-HEAD 6 GB/h units oth-ubuntu-1392938-1798142273,oth-ubuntu-1939978-1798144382,oth-ubuntu-1939987-1798144383; S81-DSDV-LIVE 4 GB/h units oth-ubuntu-126995-1798137178,oth-ubuntu-3480254-1798133479,oth-ubuntu-3849218-1798135228 (cron disk_rate.py; read-only)
 - 2026-12-24 13:53 PST DISK-CANARY ALERT (FLEET-FIX, epyc7 watch): epyc13 256 MB dsync median of three samples = 93.405398711 s (samples 93.405398711,82.816515550,129.161762630, io PSI avg10/avg60 28.67 28.81) at 21:48Z (limit 20 s): big starts wait on epyc13 until it is under 20 s; no job stopped.
 - 2026-12-24 13:54 PST DISK-RATE intel3 /srv/opentallas-scratch2: free 196 GB, falling 37 GB/h, floor 50 GB in 4.0 h (state 1, was 0) LSOF+L1 holders: none (>=10 MB) on /srv/opentallas-scratch2 TOP-WRITERS on intel3 (written last hour): S81-DSDV-LIVE 6 GB/h units oth-ubuntu-1927137-1798133710,oth-ubuntu-3277112-1798136387,oth-ubuntu-3602665-1798145172; SEAM-REVIEW 5 GB/h units oth-ubuntu-1218204-1798140402,oth-ubuntu-2134977-1798134136,oth-ubuntu-2144346-1798134147,oth-ubuntu-3939480-1798145877; SIGN-QC-SLE 4 GB/h units oth-ubuntu-502365-1798147466; KV-PV-REBUILD 3 GB/h units oth-ubuntu-1951811-1798141887; DRC-TRUTH-POOL 3 GB/h units oth-ubuntu-254023-1798138489,oth-ubuntu-289200-1798138569,oth-ubuntu-3110780-1798144121 (cron disk_rate.py; read-only)
+- 2026-12-24 14:00 PST FLEET HOSTS TABLE 2026-12-24 14:00 PST (thread cap = the per-host cap ot-fairshare enforces, shown in FAIRSHARE-STATUS; load vs hw threads):
+  host | MemAvail GB / total | scratch2 free GB | load1 / hw threads | job threads / fairshare cap | alert
+  epyc7 | 140 / 1007 | 544 | 152.15 / 96 | ? / ? | -
+  epyc8 | 483 / 1007 | 312 | 124.99 / 96 | ? / ? | -
+  epyc9 | 240 / 1007 | 193 | 93.87 / 96 | ? / ? | -
+  epyc10 | 290 / 1007 | 539 | 89.74 / 96 | ? / ? | -
+  epyc13 | 186 / 1007 | 287 | 163.66 / 96 | ? / ? | -
+  epyc14 | 247 / 1007 | 282 | 100.46 / 96 | ? / ? | -
+  intel3 | 105 / 1007 | 181 | 157.34 / 112 | ? / ? | -
+  intel2 | 333 / 1007 | 196 | 161.11 / 112 | ? / ? | -

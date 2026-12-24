@@ -103951,3 +103951,13 @@ intel3: ok
 - 2026-12-24 13:59 PST DIED [QC-SLW-PROOF] ot-run oth-ubuntu-3570098-1798141468 on tolerant-swine: rc=1 after 8110 s, ended 13:59:31, log /srv/opentallas-scratch2/claude/QC-SLW-PROOF/sc2/launch.log, cmd: --hosts localhost --dir /srv/opentallas-scratch2/claude/QC-SLW-PROOF/sc2/run4 --mem 90 --threads 16 -- env OT_AUTO_EXPORT=0 OT_LANE=QC-SLW-P | class=DESIGN-FAIL cause=- drc: NOT RUN
 - 2026-12-24 13:59 PST DIED [PR-REVIEW-strap] ot-run oth-ubuntu-507099-1798149543 on mighty-parakeet: rc=1 after 43 s, ended 21:59:38, log /srv/opentallas-scratch2/claude/PR-REVIEW-strap/otrun_mAb.log, cmd: --mem 30 --threads 2 --hosts epyc13 --dir /srv/opentallas-scratch2/claude/PR-REVIEW-strap -- bash run_meas.sh /srv/opentallas-scratch2/claud | class=NO-PATTERN cause=OT-RUN-EVIDENCE ./otrun_mA.log: ot-heavy: admitted on mighty-parakeet as oth-ubuntu-507258-1798149543 after 6 ; job log tail: ./otrun_mA.log: ot-run: epyc13 admits 36 GB (avail 203, reserve 73.9, fresh 0, peak 45.3, headroom 0, waiters 1/70 GB, oldest 0.1 h) load 154/96 running 40 disk 288 GB ./otrun_mA.log: ot-run: io pressure full avg60: epyc13 0.5 % ./otrun_mA.
 - 2026-12-24 13:59 PST DIED [PR-REVIEW-strap] ot-run oth-ubuntu-507258-1798149543 on mighty-parakeet: rc=1 after 46 s, ended 21:59:41, log /srv/opentallas-scratch2/claude/PR-REVIEW-strap/otrun_mA.log, cmd: --mem 30 --threads 2 --hosts epyc13 --dir /srv/opentallas-scratch2/claude/PR-REVIEW-strap -- bash run_meas.sh /srv/opentallas-scratch2/claud | class=NO-PATTERN cause=OT-RUN-EVIDENCE ./otrun_mAb.log: ot-run: RAN on epyc13 (unit oth-ubuntu-507099-1798149543): exit 1; job log tail: ./otrun_mAb.log: OT-RUN-EVIDENCE ./otrun_mA.log: ot-run: epyc13 admits 36 GB (avail 203, reserve 73.9, fresh 0, peak 45.3, headroom 0, waiters 1/70 GB, oldest 0.1 h) load 154/96 running 40 disk 288 GB ./otrun_mAb.log: OT-RUN-EVIDENCE ./otru
+- 2026-12-24 14:00 PST FLEET HOSTS TABLE 2026-12-24 14:00 PST (thread cap = the per-host cap ot-fairshare enforces, shown in FAIRSHARE-STATUS; load vs hw threads):
+  host | MemAvail GB / total | scratch2 free GB | load1 / hw threads | job threads / fairshare cap | alert
+  epyc7 | 140 / 1007 | 544 | 152.15 / 96 | ? / ? | -
+  epyc8 | 483 / 1007 | 312 | 124.99 / 96 | ? / ? | -
+  epyc9 | 240 / 1007 | 193 | 93.87 / 96 | ? / ? | -
+  epyc10 | 290 / 1007 | 539 | 89.74 / 96 | ? / ? | -
+  epyc13 | 186 / 1007 | 287 | 163.66 / 96 | ? / ? | -
+  epyc14 | 247 / 1007 | 282 | 100.46 / 96 | ? / ? | -
+  intel3 | 105 / 1007 | 181 | 157.34 / 112 | ? / ? | -
+  intel2 | 333 / 1007 | 196 | 161.11 / 112 | ? / ? | -
