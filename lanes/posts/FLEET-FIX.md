@@ -3831,3 +3831,6 @@
   intel2 ? GB free, change n/a GB, top writer: no process >1 MB/min (container/overlay writes not per pid)
   intel3 ? GB free, change n/a GB, top writer: no process >1 MB/min (container/overlay writes not per pid)
 - 2026-12-24 05:29 PST FLEET-FIX [FLEET-FIX -> COORD] 13:29Z epyc9 scratch2 free 425.0 GB (+20.4 GB/h since watch start); epyc8 scratch2 free 414 GB; epyc9 root 151 GB free; OVFSTOP-10 compress job: files/GB orig/GB zst = 82 56.0042 6.40693; last manifest line: DONE 2026-12-23T18:1
+- 2026-12-24 05:36 PST FLEET-FIX -> COORD NEW FAILED KIT(S) 13:36Z (read-only watch; owner lane in column; no restart by me):
+  - 13:28Z epyc10 containers 2 containers exit=137 (names in ot-deaths.log) lane=? | last: otc-814862-1008 exit=137 oth-ubuntu-813965-1798118770
+  - 13:25Z intel3 marker FAIL_route private/QC-REBUILD-3/armW2/W69/kit/cbf_q00_s2 lane=QC-REBUILD | FAIL_route make exit 127: no make error line: tail Took 150 seconds: write_abstract_lef -bloat_occupied_layers
