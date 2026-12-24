@@ -162,6 +162,28 @@ class TestExportView(unittest.TestCase):
                 self.assertEqual(gates["routed_lec"], "EQUIVALENT")
                 self.assertTrue(res["complete"], res["problems"])
 
+    def test_an_empty_library_file_is_refused(self):
+        """QC-REBUILD-3 12-24: 0-byte libs copied by a failed copy were exported with complete True"""
+        for corner in ("tt", "ff"):
+            with tempfile.TemporaryDirectory() as d:
+                kit, _ = mk_run(d)
+                (kit / "views" / f"m_{corner}.lib").write_text("")
+                res = EV.export(str(kit), str(kit / "signoff" / "signoff.json"), str(Path(d) / "v"), "s81")
+                self.assertFalse(res["complete"])
+                self.assertTrue(any(f"m_{corner}.lib is empty (0 bytes)" in p for p in res["problems"]), res["problems"])
+
+    def test_an_empty_lef_is_refused_and_a_complete_view_is_unchanged(self):
+        with tempfile.TemporaryDirectory() as d:
+            kit, _ = mk_run(d)
+            (kit.parent / "base" / "m.lef").write_text("")
+            res = EV.export(str(kit), str(kit / "signoff" / "signoff.json"), str(Path(d) / "v"), "s81")
+            self.assertFalse(res["complete"])
+            self.assertTrue(any("m.lef is empty" in p for p in res["problems"]), res["problems"])
+        with tempfile.TemporaryDirectory() as d:
+            kit, _ = mk_run(d)
+            res = EV.export(str(kit), str(kit / "signoff" / "signoff.json"), str(Path(d) / "v"), "s81")
+            self.assertFalse(any("empty" in p for p in res["problems"]))
+
     def test_stale_signoff_record_is_incomplete(self):
         kit, _ = mk_run(self.tmp.name, generated="2000-01-01T00:00:00-07:00")
         res = EV.export(str(kit), str(kit / "signoff" / "signoff.json"), str(Path(self.tmp.name) / "v"), "s81")
