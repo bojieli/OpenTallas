@@ -101661,3 +101661,4 @@ intel3: ok
 - 2026-12-24 07:50 PST FLEET epyc8 disk 07:50 PST: 93% used, 542 GB free (posted on change only: bucket or >=15 GB step; last 565 GB)
 - 2026-12-24 07:50 PST FLEET epyc14 MemAvailable 102 GB (< 120): the 200 GB T2 chain (18:00) would not fit now; plan intel3 (400 GB)
 - OPS-LANE 07:51 PST trend: epyc10 scratch2 466653 MB (floor 50 GB), epyc14 scratch2 477602 MB (floor 150 GB).
+- OPS-LANE 07:51 PST trend: intel3 scratch2 189037 MB.
