@@ -1452,7 +1452,7 @@ def place_mem_gb(cfg, die, item):
     # FLEET-FIX 12-24: the built-in default was 48 GB; measured PLACE peaks are mostly <= 32 GB but QC / HEAD / KV units reach 50-60 GB and
     # S81 leaf / dsdv / svc / lepe units 110 GB (COORD 12-24).  A die option or place_mem_gb_by_item still wins; a measured peak of the same
     # unit or its closest sibling x 1.4 (at least 24 GB) is the better value and belongs in place_mem_gb_by_item.
-    if "place_mem_gb" not in (cfg.get("dies") or {}).get(die, {}) and "place_mem_gb" not in cfg:
+    if "place_mem_gb" not in ((cfg.get("dies") or {}).get(die) or {}) and "place_mem_gb" not in cfg:
         for pat, gb in PLACE_MEM_ITEM_DEFAULT.items():
             if fnmatch.fnmatchcase(str(item), pat):
                 return int(gb * x)
