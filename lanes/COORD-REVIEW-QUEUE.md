@@ -115359,3 +115359,4 @@ intel3: ok
   - 02:58Z intel3 containers 10 containers exit=137 (names in ot-deaths.log) lane=? | last: so_4074588_short_6c2ee2463a exit=137 oth-ubuntu-4074322-1798078102
 - 2026-12-23 19:06 PST RESULT-WATCH [RESULT-WATCH-1 -> TL-COLH9R0P6] tl-colh9r0p6/fc on epyc10: process gone (no signoff.json/result.json) [no kit dir]
 - 2026-12-23 19:07 PST FLEET hourly host table (threads running/cap, free threads, load, avail mem):  Launch unpinned or on the hosts with free threads (epyc13, epyc8, epyc10) first.
+- OPS-LANE 19:07 PST trend: intel3 scratch2 147650 MB.
