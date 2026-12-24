@@ -12,16 +12,19 @@ def sub(s,a,b):
     assert s.count(a)==1,(a,s.count(a)); return s.replace(a,b,1)
 mod=sub(mod,'module ot_qwen_d2d_cal_sysface32','module ot_qwen_d2d_cal_sysface32_rr2')
 mod=sub(mod,'output reg running, fault','output reg running, fault,\n  output wire [4:0] running_rep')
-mod=sub(mod,"wire fire=running&&cnt==14'd1;","wire cnt1=(cnt==14'd1);\n  wire fire=running&&cnt1;")
+mod=sub(mod,"wire fire=running&&cnt==14'd1;","wire [4:0] cnt1_r;   // one keep_hierarchy comparator per group: the fire cone is replicated, not only the flop\n  wire fire=running&&cnt1_r[0];")
 mod=sub(mod,'ot_qwen_syscal32_and u_advance(.a(fire),.b(step),.y(adv[i]));',
  "// QC-PIPE-RTL 12-24: one replica of `running` per consumer group (cur 0-2 -> [2], rep/bcur 3 -> [1], cnt 4 -> [0], oh -> [3], oh_b -> [4])\n"
  "    wire ra=(i<3)?running_rep[2]:(i==3)?running_rep[1]:(i==4)?running_rep[0]:(((i-5)%2==0)?running_rep[3]:running_rep[4]);\n"
- "    ot_qwen_syscal32_and3 u_advance(.a(ra),.b(cnt1),.c(step),.y(adv[i]));")
+ "    wire cb=(i<3)?cnt1_r[2]:(i==3)?cnt1_r[1]:(i==4)?cnt1_r[0]:(((i-5)%2==0)?cnt1_r[3]:cnt1_r[4]);\n    ot_qwen_syscal32_and3 u_advance(.a(ra),.b(cb),.c(step),.y(adv[i]));")
 mod=sub(mod,"else if(!halt_k[4]&&running&&cnt!=1) cnt<=cnt-1'b1;","else if(!halt_k[4]&&running_rep[0]&&cnt!=1) cnt<=cnt-1'b1;")
-mod=sub(mod,"else if(!halt_k[3]&&fire&&rep!=0)","else if(!halt_k[3]&&(running_rep[1]&&cnt1)&&rep!=0)")
+mod=sub(mod,"else if(!halt_k[3]&&fire&&rep!=0)","else if(!halt_k[3]&&(running_rep[1]&&cnt1_r[1])&&rep!=0)")
 tail='''
   // QC-PIPE-RTL 12-24: five replicas of `running` (same D, same reset, same edge: running_rep[i]==running every cycle; induction from reset).
   genvar gr;
+  generate for(gr=0;gr<5;gr=gr+1) begin: g_cnt1
+    ot_qwen_cnt1_cmp u_c(.cnt(cnt),.y(cnt1_r[gr]));
+  end endgenerate
   generate for(gr=0;gr<5;gr=gr+1) begin: g_run_rep
     ot_qwen_run_rep_ff2 u_ff(.ck(ck),.rst_n(rst_n[0]),.halt(halt_k[5]),.start(start_k[5]),.clr(fire&&rep==0&&cur[17]),.q(running_rep[gr]));
   end endgenerate
@@ -34,6 +37,10 @@ module ot_qwen_run_rep_ff2(input wire ck,rst_n,halt,start,clr,output reg q);
     else if(start) q<=1'b1;
     else if(clr) q<=1'b0;
   end
+endmodule
+(* keep_hierarchy="yes" *)
+module ot_qwen_cnt1_cmp(input wire [13:0] cnt, output wire y);
+  assign y=(cnt==14'd1);
 endmodule
 (* keep_hierarchy="yes" *)
 module ot_qwen_syscal32_and3(input wire a,b,c, output wire y);
