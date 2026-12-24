@@ -183,6 +183,13 @@ def test_grt_tcl_places_the_die_start_pin_exactly_beside_rst_n():
  assert 'place_pin -pin_name start' not in _grt_tcl(p,bits,None)[1]
 
 
+def test_grt_tcl_place_pin_names_are_exactly_rst_n_with_and_without_the_start_pin():
+ p,bits=_tiny_start_plan()
+ names=lambda t:{l.split()[2] for l in t.splitlines() if l.startswith('place_pin')}
+ assert names(_grt_tcl(p,bits,'start')[1])=={'rst_n','start'}
+ assert names(_grt_tcl(p,bits,None)[1])=={'rst_n'}      # no start net: never `place_pin -pin_name None`
+
+
 def test_die_start_pin_is_off_the_die_pg_stripes_and_17_28_um_from_the_root():
  import math
  p,_=_tiny_start_plan();x,y,L=DT.gen_phys.die_start_pin(p);rx,ry=p.clock['spine']['root_um']
@@ -207,3 +214,18 @@ def test_a_root_whose_type_carries_no_start_gets_no_start_binding_or_port(monkey
  n=RR.network(p)
  assert 'start_i' not in n['bindings'][root] and 'die_start' not in n
  assert '  input start;' not in DT.route_netlist(p,bits,reset_infra=True)[0]
+
+
+def _write_kit(tmp_path,reset_infra):
+ raw=json.loads((HERE/'examples/tiny_plan.json').read_text());raw.setdefault('reset',{}).update(release='wavefront',start='broadcast')
+ pp=tmp_path/'plan.json';pp.write_text(json.dumps(raw));out=tmp_path/('kit_%s'%reset_infra)
+ DT.write_kit(str(pp),out,reset_infra=reset_infra)
+ g=(out/'grt/grt.tcl').read_text();rv=(out/'grt/route.v').read_text()
+ return {l.split()[2] for l in g.splitlines() if l.startswith('place_pin')},rv
+
+
+def test_write_kit_wires_the_die_start_pin_and_port_only_with_reset_infra(tmp_path):
+ names,rv=_write_kit(tmp_path,True)
+ assert names=={'rst_n','start'} and '  input start;' in rv
+ names,rv=_write_kit(tmp_path,False)
+ assert names=={'rst_n'} and 'input start;' not in rv
