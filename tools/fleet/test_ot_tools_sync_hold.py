@@ -346,6 +346,35 @@ class Hold(unittest.TestCase):
             with self.subTest(sha):
                 self.assertEqual(self.m.hold_cli(["add", sha, FUT, "x"], lambda *_: None), rc)
 
+    def test_cli_add_rm_refuse_every_unreadable_kind(self):
+        import os
+        f = self.m.RT / "rt-hold"
+        kinds = ["binary", "truncated", "dir"] + (["chmod"] if os.getuid() else [])
+        for kind in kinds:
+            for argv in (["add", self.c[1][:12], FUT, "x"], ["rm", self.c[1][:12]]):
+                with self.subTest(kind=kind, cmd=argv[0]):
+                    if f.is_dir():
+                        f.rmdir()
+                    else:
+                        f.chmod(0o600) if f.exists() else None
+                        f.unlink(missing_ok=True)
+                    self.bad_file(kind)
+                    before = f.read_bytes() if kind in ("binary", "truncated") else None
+                    if kind == "chmod":
+                        f.chmod(0)
+                    out = []
+                    self.assertEqual(self.m.hold_cli(argv, out.append), 1)
+                    self.assertTrue(any(("cannot be read" in o) if kind != "truncated" else ("not rewriting" in o and "truncated" in o) for o in out), out)
+                    self.assertTrue(any("fix" in o for o in out), out)
+                    if kind == "chmod":
+                        f.chmod(0o600)
+                        self.assertEqual(f.read_text(), self.line("*", PAST))
+                    elif kind == "dir":
+                        self.assertTrue(f.is_dir() and not any(f.iterdir()))
+                    else:
+                        self.assertEqual(f.read_bytes(), before)
+                    self.assertEqual([p.name for p in self.m.RT.iterdir() if "tmp" in p.name], [])
+
     def test_cli_rm_keeps_comments_and_counts(self):
         m, out = self.m, []
         a, b = self.c[1][:12], self.c[2][:12]
