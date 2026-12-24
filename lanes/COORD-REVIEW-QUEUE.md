@@ -100801,3 +100801,4 @@ intel3: ok
   NO-PROGRESS epyc13 plan_V3A1_c5_v3 - stage 0.0 h job 59.3 h: no stage log, cpu idle 0.0 cores, job 59.3 h (hung)
   NO-PROGRESS epyc14 v3a3_rt - stage 0.0 h job 58.6 h: no stage log, cpu idle 0.0 cores, job 58.6 h (hung)
   NO-PROGRESS intel3 v3a2_plan - stage 0.0 h job 59.3 h: no stage log, cpu idle 0.0 cores, job 59.3 h (hung)
+- 2026-12-24 05:53 PST DIED [QC-FIXSOLVE] ot-run oth-ubuntu-936702-1798119034 on civil-redfish: rc=1 after 1388 s, ended 13:53:37, log /srv/opentallas-scratch2/claude/QC-FIXSOLVE/work/bindR/log0.txt, cmd: --plan-job bind --mem 64 --priority die --hosts epyc10 --strict-host --no-spill --dir /srv/opentallas-scratch2/claude/QC-FIXSOLVE/work/bind_ | class=NO-PATTERN cause=bind: plan_gate_pre LIST REMAP-BASE /srv/opentallas-scratch2/claude/QC-FIXSOLVE/work/core_plan5/plan_regen_cor
