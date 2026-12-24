@@ -4568,3 +4568,14 @@
   - 20:56Z epyc14 containers 1 containers exit=137 (names in ot-deaths.log) lane=? | last: dpkit-dsdv_slice_c1x_C__t9-3726013 exit=137 oth-ubuntu-3632226-1798116449
   - 21:09Z intel3 marker FAIL_route S81-DSDV-LIVE/b6L/t9ext_b/gen/dsdv_slice_c1x_C__t9 lane=S81-DSDV-LIVE | FAIL_route make exit 137: no make error line: tail OT_PG_MACRO_REACH hook detail_place.tcl: patched|STAGE_RESU
   - 21:09Z intel3 containers 2 containers exit=137 (names in ot-deaths.log) lane=? | last: dpkit-dsdv_slice_c1x_C__t9-3910493 exit=137 oth-ubuntu-3909817-1798145817
+- 2026-12-24 13:23 PST FLEET-FIX HOST TABLE 21:23Z (from ot-run --status; read before submitting: existing lane folders only on DRAINING hosts; no kits/binds/routes on intel2 until its scratch2 > 200 GB)
+  | host | admits memory | waiters | scratch2 | new folders |
+  |---|---|---|---|---|
+  | intel2 | 15 GB | 0 | 170 GB free | new folders ok |
+  | epyc7 | 22 GB | 2 (115 GB, oldest 0.1 h) | 576 GB free | new folders ok |
+  | epyc8 | 337 GB | 1 (83 GB, oldest 0.0 h) | 173 GB free | new folders ok |
+  | epyc9 | 138 GB | 1 (110 GB, oldest 0.1 h) | 218 GB free | new folders ok |
+  | epyc10 | 18 GB | 0 | 563 GB free | new folders ok |
+  | epyc13 | 36 GB | 2 (140 GB, oldest 0.1 h) | 320 GB free | new folders ok |
+  | epyc14 | 70 GB | 0 | 343 GB free | new folders ok |
+  | intel3 | 43 GB | 0 | 190 GB free | new folders ok |
