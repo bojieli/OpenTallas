@@ -9088,3 +9088,6 @@ t	kit	die	type	stage	trigger	value	render	owner
 1798150506	/srv/opentallas-scratch2/claude/S81-DSDV-DEAD/b5/armb_t4C5/gen	?	armb_t4C5	PLACE-GP	CHECKPOINT	PLACE-GP render rendering	epyc14:/srv/opentallas-scratch2/claude/S81-DSDV-DEAD/b5/armb_t4C5/gen/dsdv_slice_c1x_C__t4/vis_review/place-gp-1224-1415PST	S81-DSDV-DEAD
 1798150506	/srv/opentallas-scratch2/claude/QC-PIPE-RTL/ptG5	QC	ptG5	PLACE-GP	CHECKPOINT	PLACE-GP render rendering	intel2:/srv/opentallas-scratch2/claude/QC-PIPE-RTL/ptG5/glue/vis_review/place-gp-1224-1415PST	QC-PIPE-RTL
 1798150506	/srv/opentallas-scratch2/claude/S81-DSDV-LIVE/b6L/t9ext_rl/gen	?	t9ext_rl	PLACE-GP	CHECKPOINT	PLACE-GP render rendering	intel3:/srv/opentallas-scratch2/claude/S81-DSDV-LIVE/b6L/t9ext_rl/gen/dsdv_slice_c1x_C__t9/vis_review/place-gp-1224-1415PST	S81-DSDV-LIVE
+1798151408	/srv/opentallas-scratch2/claude/S81-OUTLINE-FIT/kit/kvrs3k3/gen/ot_s81sl_kv_leaf__t2	?	ot_s81sl_kv_leaf__t2	1_2_yosys	SILENT	log silent 1.1 h (> 1 h)	no-odb-yet	S81-OUTLINE-FIT
+1798151408	/srv/opentallas-scratch2/claude/HEAD-REBUILD/signoff_prep	?	signoff_prep	via_access.run	SILENT	log silent 1.0 h (> 1 h)	no-odb-yet	HEAD-REBUILD
+1798151408	/srv/opentallas-scratch2/claude/SEAM-REVIEW/cov/new_sle_fe_v1__cl1cbb7497/p3	?	p3	regrid2	SILENT	log silent 1.2 h (> 1 h)	no-odb-yet	SEAM-REVIEW
