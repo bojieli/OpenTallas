@@ -1186,3 +1186,84 @@ proc BLK {m} { error "invalid command name \"getBlockages\"" }
 
 def test_the_corner_record_carries_the_probe_marker():
     assert 'res["hook_blockage_probe"] = True' in (Path(__file__).with_name("signoff.py")).read_text()
+
+
+def _run_hook_block_tcl(tmp_path, props, name):
+    """run the session script's HOOK-BLOCKAGE block against a mock db whose block properties are `props` (dict; absent key = property not in the db)"""
+    import shutil
+    import subprocess
+    tclsh = shutil.which("tclsh")
+    if not tclsh:
+        pytest.skip("tclsh unavailable")
+    session = signoff.session_tcl("tt", [], spef=True)
+    start, stop = session.index("# HOOK-BLOCKAGE gate"), session.index("so LINK $so_link_total")
+    pd = " ".join('%s "%s"' % kv for kv in props.items())
+    mock = r"""
+proc so {k args} { puts "SO $k [join $args { }]" }
+namespace eval ::ord {proc get_db_block {} {return BLK}}
+namespace eval ::odb {}
+set ::PROP [dict create %s]
+proc ::odb::dbStringProperty_find {b n} { if {[dict exists $::PROP $n]} { proc ::P_$n {m} "return \[dict get \$::PROP $n\]"; return ::P_$n }; return NULL }
+proc bb {n x0 y0 x1 y1} { proc ::$n {m} "switch \$m { xMin {return $x0} yMin {return $y0} xMax {return $x1} yMax {return $y1} }" }
+proc bk {n box} { proc ::$n {m} "return $box" }
+bb B1 1 2 3 4; bb B2 9 9 10 10; bk K1 B1; bk K2 B2
+proc BLK {m} { return {K1 K2} }
+""" % pd
+    s = tmp_path / name
+    s.write_text(mock + session[start:stop])
+    p = subprocess.run([tclsh, str(s)], capture_output=True, text=True)
+    assert p.returncode == 0, p.stderr
+    return p.stdout
+
+
+def test_a_db_without_the_hook_properties_counts_zero_not_an_error(tmp_path):
+    out = _run_hook_block_tcl(tmp_path, {}, "hbn.tcl")           # blockages exist (plan-owned) but no ot_rowless_* property: defined as 0
+    assert out.splitlines() == ["SO HOOK_BLOCKAGES 0 -"]
+    out = _run_hook_block_tcl(tmp_path, {"ot_rowless_boxes": ""}, "hbe.tcl")    # empty property = the same
+    assert out.splitlines() == ["SO HOOK_BLOCKAGES 0 -"]
+    out = _run_hook_block_tcl(tmp_path, {"ot_rowless_fixed": "9,9,10,10"}, "hbf.tcl")   # only one of the two properties present still counts
+    assert out.splitlines() == ["SO HOOK_BLOCKAGES 1 9,9,10,10"]
+    kv = signoff.parse_session("SO HOOK_BLOCKAGES 0 -")
+    r = signoff.corner_result(kv)
+    assert r["hook_blockages"] == 0 and r["hook_blockage_first"] is None and "hook_blockage_error" not in r
+
+
+def test_a_db_without_the_properties_is_no_failure_through_evaluate():
+    out = signoff.evaluate(hb_rec(0, 0))
+    c = out["checks"]["hook_blockages"]
+    assert c["verdict"] == "PASS" and not c["problems"] and out["verdict"] == "SIGNED"
+
+
+def test_an_error_line_fails_the_check_with_its_message():
+    msg = "invalid command name getBlockages"
+    r = signoff.corner_result(signoff.parse_session("SO HOOK_BLOCKAGES ERROR " + msg))
+    assert "hook_blockages" not in r and r["hook_blockage_error"] == msg           # not a count branch
+    out = signoff.evaluate(hb_rec(0, "ERROR " + msg, probe=True))
+    c = out["checks"]["hook_blockages"]
+    assert c["verdict"] == "FAIL" and out["verdict"] == "NOT SIGNED"
+    assert c["problems"] == [f"FF: hook blockage count unknown ({msg}): hook blockage not excluded"]
+    assert c["by_corner"] == {"tt": 0}
+    assert msg in " ".join(out["reasons"])
+    r2 = signoff.corner_result(signoff.parse_session("SO HOOK_BLOCKAGES ERROR"))      # an ERROR without text is still no count
+    assert "hook_blockages" not in r2 and r2["hook_blockage_error"] == "ERROR"
+
+
+@pytest.mark.parametrize("line", ["log: SO HOOK_BLOCKAGES 5 1,2,3,4", "XSO HOOK_BLOCKAGES 5 1,2,3,4", "note OT_HOOK_BLOCKAGES 5",
+                                  "# SO HOOK_BLOCKAGES 5 -", "SOHOOK_BLOCKAGES 5 -", "SO_HOOK_BLOCKAGES 5 -"])
+def test_text_that_merely_contains_the_key_is_not_a_count(line):
+    kv = signoff.parse_session("SO HOOK_BLOCKAGES 0 -\n" + line + "\n")["kv"]
+    assert kv.get("HOOK_BLOCKAGES") == "0 -"
+    r = signoff.corner_result(signoff.parse_session(line + "\n"))
+    assert "hook_blockages" not in r and "hook_blockage_error" not in r
+
+
+def test_a_zero_corner_among_nonzero_corners_still_fails_and_names_only_the_nonzero_ones():
+    assert tuple(signoff.CORNERS) == ("tt", "ff")                    # SS is information only: the gating corners are TT and FF
+    c = signoff.evaluate(hb_rec(0, 3))["checks"]["hook_blockages"]       # zero corner first
+    assert c["verdict"] == "FAIL" and c["by_corner"] == {"tt": 0, "ff": 3}
+    assert len(c["problems"]) == 1 and c["problems"][0].startswith("FF: hook blockage left: 3 ")
+    c = signoff.evaluate(hb_rec(5, 0))["checks"]["hook_blockages"]       # zero corner last
+    assert c["verdict"] == "FAIL" and c["by_corner"] == {"tt": 5, "ff": 0}
+    assert len(c["problems"]) == 1 and c["problems"][0].startswith("TT: hook blockage left: 5 ")
+    c = signoff.evaluate(hb_rec(2, 3))["checks"]["hook_blockages"]       # both: both listed
+    assert [p[:2] for p in c["problems"]] == ["TT", "FF"]

@@ -84,3 +84,45 @@ def test_an_error_text_instead_of_a_count_is_no_count(tmp_path, monkeypatch):
     with pytest.raises(RB.Refused) as e:
         run_with_log(tmp_path, monkeypatch, "OT_HOOK_BLOCKAGES ERROR invalid command\n")
     assert "no OT_HOOK_BLOCKAGES line" in str(e.value)
+
+
+@pytest.mark.parametrize("junk", ["XOT_HOOK_BLOCKAGES 5\n", "note OT_HOOK_BLOCKAGES 5\n", "OT_HOOK_BLOCKAGES 5 extra\n", "OT_HOOK_BLOCKAGES5\n",
+                                  "puts OT_HOOK_BLOCKAGES 5\n", "OT_HOOK_BLOCKAGES  -3\n"])
+def test_text_that_merely_contains_the_key_is_not_the_count(tmp_path, monkeypatch, junk):
+    with pytest.raises(RB.Refused) as e:                           # alone it is no count line at all
+        run_with_log(tmp_path, monkeypatch, junk)
+    assert "no OT_HOOK_BLOCKAGES line" in str(e.value) and "hook blockage left" not in str(e.value)
+    run_with_log(tmp_path, monkeypatch, "OT_HOOK_BLOCKAGES 0\n" + junk)    # beside a true zero count it neither counts nor refuses
+
+
+def test_a_count_line_with_trailing_blanks_still_counts(tmp_path, monkeypatch):
+    with pytest.raises(RB.Refused) as e:
+        run_with_log(tmp_path, monkeypatch, "OT_HOOK_BLOCKAGES 2  \n")
+    assert "holds 2 placement" in str(e.value)
+
+
+def test_exactly_one_leftover_blockage_is_refused_with_its_count(tmp_path, monkeypatch):
+    with pytest.raises(RB.Refused) as e:
+        run_with_log(tmp_path, monkeypatch, "OT_HOOK_BLOCKAGES 1\n")
+    assert "holds 1 placement" in str(e.value)
+
+
+def test_a_db_without_the_properties_counts_zero_and_passes(tmp_path, monkeypatch):
+    tclsh = shutil.which("tclsh")
+    if not tclsh:
+        pytest.skip("tclsh unavailable")
+    mock = r"""
+namespace eval ::ord {proc get_db_block {} {return BLK}}
+namespace eval ::odb {}
+proc ::odb::dbStringProperty_find {b n} { return NULL }
+proc bb {n x0 y0 x1 y1} { proc ::$n {m} "switch \$m { xMin {return $x0} yMin {return $y0} xMax {return $x1} yMax {return $y1} }" }
+proc bk {n box} { proc ::$n {m} "return $box" }
+bb B1 1 2 3 4; bk K1 B1
+proc BLK {m} { return {K1} }
+"""
+    s = tmp_path / "hbn.tcl"
+    s.write_text(mock + RB.HOOK_BLK_TCL)
+    p = subprocess.run([tclsh, str(s)], capture_output=True, text=True)
+    assert p.returncode == 0, p.stderr
+    assert p.stdout == "OT_HOOK_BLOCKAGES 0\n"
+    run_with_log(tmp_path / "run", monkeypatch, p.stdout)            # the same count through check_only: zero is no refusal
