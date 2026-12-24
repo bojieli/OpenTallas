@@ -11068,3 +11068,4 @@
 - 2026-12-24 12:42 PST FLEET watch: epyc10 MemAvailable 8.4% (line 10%, level 1). Top 3 by memory: 89 GB /otc-2021435-11795 paused=false oth-ubuntu-1809690-1798130637;74 GB /dpkit-ot_s81sl_kv_leaf__t2-1990434 paused=false oth-ubuntu-1870943-1798130753;64 GB /so_2920250_tt_13825 paused=false oth-ubuntu-3572259-1797891295; No action by me.
 - 2026-12-24 12:50 PST FLEET epyc8 disk 12:50 PST: 98% used, 207 GB free (posted on change only: bucket or >=15 GB step; last 223 GB)
 - 2026-12-24 12:53 PST FLEET hourly rt/current promotion: ebd5accbd577 -> 3e9036ab42db (rc 4); lanes that asked: STACK-TOOLS (9b4e183fc539), TOOL-CHECKS, KV-AREA-HUB
+- 2026-12-24 13:00 PST FLEET epyc8 disk 13:00 PST: 98% used, 185 GB free (posted on change only: bucket or >=15 GB step; last 207 GB): below 200 GB (advisory only: disk is not an admission limit, owner 12-13; nothing is stopped by this line)
