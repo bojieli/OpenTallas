@@ -10864,3 +10864,4 @@
 - 2026-12-24 00:29 PST FLEET-FIX DISKWATCH epyc9 /srv/opentallas-scratch2 free 23 GB (< 60). Biggest writers (10 s): $mb $x pid $pid $(tr 0   < /proc/$pid/cmdline 2>/dev/null | cut -c1-120);
 - 2026-12-24 00:30 PST FLEET epyc8 disk 00:30 PST: 92% used, 615 GB free (posted on change only: bucket or >=15 GB step; last 638 GB)
 - 2026-12-24 00:35 PST FLEET hub scratch2 free is back above 100 GB (101 GB).
+- 2026-12-24 00:40 PST FLEET epyc8 disk 00:40 PST: 93% used, 560 GB free (posted on change only: bucket or >=15 GB step; last 615 GB)
