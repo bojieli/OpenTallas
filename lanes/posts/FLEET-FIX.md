@@ -4785,3 +4785,14 @@
   - 23:47Z intel2 marker FAIL_route S81-DSDV-LIVE/b6L_lepz/armb_lepz/gen/dsdv_slice_lepw_mu_C__t1 lane=S81-DSDV-LIVE | FAIL_route make exit 2: 3_3_place_gp.log: Error: global_place.tcl, 5 OT_CLAND no legal nonoverlapping row/site
   - 23:50Z intel3 marker FAIL_PREFLOOR CLOSURE-SVC-LO/lane1222/arm_M-T4g/kit/gen/svc_lo_dsdv_svc_rs__t4 lane=CLOSURE-SVC-LO | FAIL_PREFLOOR synth_odb_v (openroad write_verilog)
   - 23:40Z intel3 containers 1 containers exit=137 (names in ot-deaths.log) lane=? | last: dpkit-dsdv_slice_c1x_C__t3-3279019 exit=137 oth-ubuntu-3277112-1798136387
+- 2026-12-24 15:57 PST FLEET-FIX HOST TABLE 23:57Z (from ot-run --status; read before submitting: existing lane folders only on DRAINING hosts; no kits/binds/routes on intel2 until its scratch2 > 200 GB)
+  | host | admits memory | waiters | scratch2 | new folders |
+  |---|---|---|---|---|
+  | intel2 | 56 GB | 0 | 108 GB free | new job folders REFUSED (DRAINING) |
+  | epyc7 | 55 GB | 0 | 442 GB free | new folders ok |
+  | epyc8 | 68 GB | 3 (246 GB, oldest 0.1 h) | 234 GB free | new folders ok |
+  | epyc9 | 159 GB | 0 | 363 GB free | new folders ok |
+  | epyc10 | 140 GB | 0 | 431 GB free | new folders ok |
+  | epyc13 | 0 GB | 0 | 266 GB free | new folders ok |
+  | epyc14 | 161 GB | 0 | 263 GB free | new folders ok |
+  | intel3 | 169 GB | 0 | 156 GB free | new folders ok |

@@ -104587,3 +104587,14 @@ intel3: ok
   t12 receipt retry: going to epyc13 at 72 GB (copy ~177 MB in), sha check then submit; ot-run pid to FLEET-FIX.
 - 2026-12-24 15:56 PST DIED [QC-IDLE-5] ot-run oth-ubuntu-1741658-1798153747 on outgoing-giraffe: rc=2 after 2856 s, ended 23:56:37, log /srv/opentallas-scratch2/claude/QC-IDLE-5/coll_core_ring3/kitn2/bindn2.log, cmd: --mem 48 --threads 4 --dir /srv/opentallas-scratch2/claude/QC-IDLE-5/coll_core_ring3 --hosts epyc8 -- bash /tmp/qi5_bind_innern2.sh | class=NO-PATTERN cause=OT-RUN-EVIDENCE ./kitn1/bindn1.log: bind: plan_gate_pre (beside the bind) refused rc 2; the outputs in /srv/op; job log tail: ./kitn1/bindn1.log: bind: plan_gate_pre LIST PRE-MODE plan-only: 3 bound checks downgraded (MACROGHOST, SEATMATCH, GENDRY-KITRTL) ./kitn1/bindn1.log: bind: plan_gate_pre LIST PRE-TIME 527 s: RESETWARM 226s, TOOLS 71s, SITE-OFF-OUTLINE 27s, 
 - 2026-12-24 15:56 PST DIED [QC-IDLE-5] ot-run oth-ubuntu-1744873-1798153751 on outgoing-giraffe: rc=2 after 2855 s, ended 23:56:40, log /srv/opentallas-scratch2/claude/QC-IDLE-5/coll_core_ring3/kitn1/bindn1.log, cmd: --mem 48 --threads 4 --dir /srv/opentallas-scratch2/claude/QC-IDLE-5/coll_core_ring3 --hosts epyc8 -- bash /tmp/qi5_bind_innern1.sh | class=NO-PATTERN cause=OT-RUN-EVIDENCE ./kitn2/bindn2.log: ot-run: RAN on epyc8 (unit oth-ubuntu-1741658-1798153747): exit 2; job log tail: ./kitn2/bindn2.log: OT-RUN-EVIDENCE ./kitn1/bindn1.log: bind: plan_gate_pre LIST PRE-TIME 527 s: RESETWARM 226s, TOOLS 71s, SITE-OFF-OUTLINE 27s, SCHEMA 23s, BIND_ROWCHECK 16s, LANDREMAP 16s, DERIVED_DROP 15s, SITEGRID 15s, TAPREBIND 13s, S
+- 2026-12-24 15:57 PST FLEET-FIX HOST TABLE 23:57Z (from ot-run --status; read before submitting: existing lane folders only on DRAINING hosts; no kits/binds/routes on intel2 until its scratch2 > 200 GB)
+  | host | admits memory | waiters | scratch2 | new folders |
+  |---|---|---|---|---|
+  | intel2 | 56 GB | 0 | 108 GB free | new job folders REFUSED (DRAINING) |
+  | epyc7 | 55 GB | 0 | 442 GB free | new folders ok |
+  | epyc8 | 68 GB | 3 (246 GB, oldest 0.1 h) | 234 GB free | new folders ok |
+  | epyc9 | 159 GB | 0 | 363 GB free | new folders ok |
+  | epyc10 | 140 GB | 0 | 431 GB free | new folders ok |
+  | epyc13 | 0 GB | 0 | 266 GB free | new folders ok |
+  | epyc14 | 161 GB | 0 | 263 GB free | new folders ok |
+  | intel3 | 169 GB | 0 | 156 GB free | new folders ok |
