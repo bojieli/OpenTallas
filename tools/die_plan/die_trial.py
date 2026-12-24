@@ -7849,7 +7849,9 @@ def check_written_ports(P, view_ok, tap_ports, written, waiver=(), skipped=None,
         if lef is None or tn in waiver or not (P.types[tn].get("clock") or {}).get("view_taps"):
             continue
         if tn not in cache:
-            cache[tn] = _lef_pin_rects(lef, {nm for nm, *_ in P.types[tn]["clock"]["view_taps"]})
+            # HEAD-START-SOLVE 12-24: a view_core_taps pin (clk_c0/clk_c1, the core branch tap) is a real M7 pin of the view that is not in view_taps:
+            # without its name here the check reported "no pin in view" for a tap that overlaps it (t_host_e__clk_c0, t_lep0N_w__clk_c0/c1)
+            cache[tn] = _lef_pin_rects(lef, {nm for nm, *_ in P.types[tn]["clock"]["view_taps"]} | {c[0] for c in (P.types[tn]["clock"].get("view_core_taps") or [])})
         rects, size = cache[tn]
         pr = [(x0, y0, x1, y1) for _l, x0, y0, x1, y1 in rects.get(port, ())]
         w = boxes.get(tp)
