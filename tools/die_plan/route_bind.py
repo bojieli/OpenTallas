@@ -1025,6 +1025,43 @@ _ROUTE_LINE = "detailed_route -droute_end_iter 0 -output_drc /w/check.drc.rpt -v
 DRT1231 = re.compile(r"^\[ERROR DRT-1231\] Pin (\S+) does not have access point\s*$", re.M)
 
 
+def rewired_nets(difference):
+    """the net names a geometry digest difference lists (first_removed / first_added entries are `<net> terms=... wires=...`), sorted, each once"""
+    got = set()
+    if isinstance(difference, dict):
+        for k in ("first_removed", "first_added"):
+            for e in (difference.get("nets") or {}).get(k) or ():
+                got.add(str(e).split(" terms=")[0])
+    return sorted(got)
+
+
+def keep_router_copy(after, work, odb):
+    """TOOLFIX 12-24 (COORD, cl911743eb): the router's iteration-0 copy of a database it rewired is the evidence of what it would change, and the base a repair can start
+    from.  It is moved (never copied: no extra GB) to <work>/router_changed.<odb sha12>.odb before check_only's `finally` removes `after`.  -> (path, sha256) or None"""
+    try:
+        if not Path(after).is_file():
+            return None
+        dst = Path(work) / ("router_changed.%s.odb" % sha256(odb)[:12])
+        os.replace(after, dst)
+        return dst, sha256(dst)
+    except OSError:
+        return None
+
+
+def rewired_text(odb, difference, kept):
+    nets = rewired_nets(difference)
+    n = ""
+    if isinstance(difference, dict) and isinstance(difference.get("nets"), dict):
+        dn = difference["nets"]
+        n = " (%s removed, %s added)" % (dn.get("removed"), dn.get("added"))
+    text = ("the router iteration changed the geometry of %s%s: its report does not count the original (the router rewired net(s) %s; difference: %s). "
+            "This database stays refused" % (odb, n, ", ".join(nets[:20]) + (" ..." if len(nets) > 20 else "") if nets else "not listed", difference or "digest differs"))
+    if kept:
+        text += (". The router's own output is kept: %s sha256 %s. It can be the NEXT base: check it (it must now be unchanged by the router) and sign its new sha off; "
+                 "nothing is counted from it here" % (kept[0], kept[1]))
+    return text
+
+
 def check_tcl(size=None):
     """the check-only script: size None = the router's own iteration 0 (boxes of 7 cells); an int = the same iteration in single-step
     mode with work boxes of `size` cells"""
@@ -1155,8 +1192,8 @@ def check_only(odb, image, docker="sudo docker", runner=run_logged, work=None, t
         if hidden_metal(d):                                   # the same rules as iter0() / bind: metal the check does not see
             raise ValueError("%s: field unserialised: %s" % (odb, hidden_metal(d)))
         if not d.get("equal"):
-            raise ValueError("the router iteration changed the geometry of %s (%s): its report does not count the original; "
-                             "repair first, then check" % (odb, d.get("difference") or "digest differs"))
+            kept = keep_router_copy(after, work, odb)
+            raise Refused("router-rewired", rewired_text(odb, d.get("difference"), kept))
         if o.get("unresolved") or not isinstance(o.get("open"), int):
             raise ValueError("%s: field opens: the open check of the database is incomplete (%s)" % (odb, o.get("first") or "no result"))
         if o["open"]:
@@ -1506,7 +1543,7 @@ def keep_routed(src_base, dst_base, kit=None):
 def run_check(a):
     """route_bind.py check: `ROUTE_BIND OK sha <12> drc <n> obstructions <n> design <n>` and exit 0, or one
     `ROUTE_BIND REFUSED <code> <odb sha12> <text>` line on stdout and exit 3 (2 stays usage, 1 an unexpected error).
-    Codes: obstructions, base-sha-mismatch, base-missing, oom, router-failed."""
+    Codes: obstructions, base-sha-mismatch, base-missing, oom, router-rewired, router-failed."""
     try:
         sha = sha256(Path(a.odb))
     except OSError:
