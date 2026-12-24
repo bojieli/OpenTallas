@@ -3205,3 +3205,9 @@
   - 07:09Z epyc13 containers 2 containers exit=137 (names in ot-deaths.log) lane=? | last: prd-s2eco-c79_one-2963879 exit=137 oth-ubuntu-2962841-1798091340
   - 07:09Z intel2 containers 2 containers exit=137 (names in ot-deaths.log) lane=? | last: so_3007649_tt_77583 exit=137 oth-ubuntu-3005028-1798094602
   - 07:11Z intel3 marker FAIL_PREFLOOR PHY-BRIDGE/kit/k12c/phy_bridge__8_12 lane=? | FAIL_PREFLOOR kit_preflight
+- 2026-12-23 23:27 PST FLEET-FIX 30-min disk line 07:27:14Z (epyc7/8 DISK-3, epyc14 DISK-2)
+  epyc9 ? GB free, change n/a GB, top writer: no process >1 MB/min (container/overlay writes not per pid)
+  epyc10 ? GB free, change n/a GB, top writer: no process >1 MB/min (container/overlay writes not per pid)
+  epyc13 ? GB free, change n/a GB, top writer: no process >1 MB/min (container/overlay writes not per pid)
+  intel2 ? GB free, change n/a GB, top writer: no process >1 MB/min (container/overlay writes not per pid)
+  intel3 ? GB free, change n/a GB, top writer: no process >1 MB/min (container/overlay writes not per pid)
