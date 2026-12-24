@@ -890,6 +890,23 @@ def exempt_verdict(marker, info, special, any_layer=False):
     return "VIOLATION", "the measurement does not meet the exemption (gap %s nm, pair need %s nm)" % (gap, need)
 
 
+def exempt_class(marker, info):
+    """NDR-ONLY-1224 (COORD, sle_fw_v3 / cl1cbb7497): the class name a receipt gives an exempt marker whose instance is NOT on the net: the pair meets
+    every default rule of the layer (route_geom.pair_need, polygon-merged edges), so only the net's own non-default routing rule (the router's NDR
+    spacing, our routing preference) is missed.  NDR_ONLY_CELL_PIN: the net's shapes in the closest pairs are all pins of its own cells (or die pins);
+    NDR_ONLY_WIRE: a routed wire or via is among them.  "" = any other exempt marker (instance on the net, one source, above M2 ...) or no pair record."""
+    m = G.parse_marker(marker)
+    if not m or len(m["srcs"]) != 2 or not isinstance(info, dict) or info.get("inst_on_net") is not False or info.get("pairs_ok") is not True:
+        return ""
+    pk = info.get("pair_kinds")
+    if not (isinstance(pk, list) and len(pk) == 2 and all(isinstance(x, list) for x in pk)):
+        return ""
+    net_side = [pk[i] for i, (k, _) in enumerate(m["srcs"]) if k == "net"]
+    if len(net_side) != 1 or not net_side[0]:
+        return ""
+    return "NDR_ONLY_CELL_PIN" if set(net_side[0]) <= {"cell pin", "die pin"} else "NDR_ONLY_WIRE"
+
+
 def iter0(s, odb, odb_sha):
     """one detailed_route -droute_end_iter 0 on the final database, up to its highest routed layer
     -> dict(markers, exempt ..., antenna, digest, image, top_layer)"""
@@ -1056,7 +1073,8 @@ def check_exemption(s, odb, rpt, work):
     free = [m for m in found if exempt(m, gaps.get(m), special, any_layer=True)]
     left = [m for m in found if not exempt(m, gaps.get(m), special, any_layer=True)]
     named = {n for m in found for k, n in (G.parse_marker(m) or {"srcs": []})["srcs"] if k == "net" and n in special}
-    return dict(total=len(found), free=free, left=left, measured=[dict(marker=m, **gaps[m]) for m in sorted(set(free))],
+    return dict(total=len(found), free=free, left=left,
+                measured=[dict(marker=m, **dict(gaps[m], **({"exempt_class": c} if (c := exempt_class(m, gaps[m])) else {}))) for m in sorted(set(free))],
                 special_nets=sorted(named), left_measured=left_table(left, gaps, special))
 
 

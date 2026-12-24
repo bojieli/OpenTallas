@@ -180,13 +180,46 @@ def geo_rules(name, body, spacing, default, has_table, table_ok, dbu):
     return dict(default=to(default), corner=to(corner), eol=[(k, to(a), to(b), to(c)) for k, a, b, c in eol])
 
 
-def pair_need_rule(geo, a, b):
+def edge_len(rects, r, axis, hi):
+    """MERGED-EDGE 1224 (COORD, sle_fw_v3 cl1cbb7497): the length of the edge of the METAL POLYGON that the facing side of rectangle r belongs to.
+    axis 0 = the vertical edge at x = r[2] (hi) or r[0] (not hi), axis 1 = the horizontal edge at y; rects = every rectangle of the same
+    owner on the layer (one pin, one instance's obstructions, one net).  Collinear edges of touching rectangles of the owner join; a part of
+    the line another rectangle of the owner continues across is not boundary.  The L-shaped M1 pin of a clock buffer (a 18 nm tall bar end
+    on a 216 nm tall bar) has ONE edge of 216 nm there, not an 18 nm end-of-line edge."""
+    a, b = (1, 3) if axis == 0 else (0, 2)              # the span runs along coordinate a..b
+    c = (2 if hi else 0) if axis == 0 else (3 if hi else 1)
+    x = r[c]
+    lo, up = r[a], r[b]
+    line = [q for q in rects if q[c] == x]
+    grown = True
+    while grown:
+        grown = False
+        for q in line:
+            if q[a] <= up and q[b] >= lo and (q[a] < lo or q[b] > up):
+                lo, up, grown = min(lo, q[a]), max(up, q[b]), True
+    cut = sorted((q[a], q[b]) for q in rects
+                 if q[a] < up and q[b] > lo and (q[c ^ 2] <= x < q[c] if hi else q[c] < x <= q[c ^ 2]))
+    # a rectangle that starts on the line (or before it) and ends beyond it, on the outer side, continues the metal across the line
+    pieces, at = [], lo
+    for s0, e0 in cut:
+        if s0 > at:
+            pieces.append((at, min(s0, up)))
+        at = max(at, e0)
+    if at < up:
+        pieces.append((at, up))
+    own = [p for p in pieces if p[0] < r[b] and p[1] > r[a]]
+    return max([p[1] - p[0] for p in own] or [0])
+
+
+def pair_need_rule(geo, a, b, ea=None, eb=None):
     """the spacing (dbu) the layer's default rules ask between two rectangles a, b of different nets, from their geometry, or None in any doubt
     (touching / overlapping, no rules read).  Default spacing always; corner spacing when the nearest points are two corners (both axes apart);
     the end-to-end value only when the facing edges are both end edges (shorter than ENDOFLINE) and the other end lies inside the WITHIN window; the
     end-of-line keepout depth only when one facing edge is an end edge (narrower than the keepout's eolWidth) and the other shape is inside its side
     extension.  The facing edges are the horizontal ones when the rectangles are apart in y, the vertical ones when apart in x; at a diagonal both
-    readings are tried (the larger wins).  Never lower than the default.  MEASURE-1223: pair_need_rule also names the rule that sets the value."""
+    readings are tried (the larger wins).  Never lower than the default.  MEASURE-1223: pair_need_rule also names the rule that sets the value.
+    MERGED-EDGE 1224: ea / eb = edge_len callables (rect, axis, hi) of the two owners: the length of an edge is the length of the merged polygon's
+    edge, not of the rectangle alone (None: the rectangle's own side, as before)."""
     if not geo:
         return None, None
     dx = max(b[0] - a[2], a[0] - b[2], 0)
@@ -199,9 +232,11 @@ def pair_need_rule(geo, a, b):
             need, rule = geo["corner"], "corner spacing"
     views = []                                  # (len_a, len_b, offset) per facing axis
     if dy > 0:
-        views.append((a[2] - a[0], b[2] - b[0], dx))
+        up = b[1] >= a[3]
+        views.append((ea(a, 1, up) if ea else a[2] - a[0], eb(b, 1, not up) if eb else b[2] - b[0], dx))
     if dx > 0:
-        views.append((a[3] - a[1], b[3] - b[1], dy))
+        right = b[0] >= a[2]
+        views.append((ea(a, 0, right) if ea else a[3] - a[1], eb(b, 0, not right) if eb else b[3] - b[1], dy))
     for la, lb, off in views:
         for kind, edge, within, v in geo["eol"]:
             if kind == "e2e" and la < edge and lb < edge and off <= within and v > need:
@@ -738,12 +773,15 @@ def measure(side, markers):
     inst_pin_net = {}
     near_supply = []                                     # (master, xy) of instances close to a marker that names a supply net
 
-    def give(src, layer, rect):
+    kind_of = {}                                         # (marker, source index, rect) -> where the shape comes from (MERGED-EDGE 1224)
+
+    def give(src, layer, rect, kind="wire"):
         for t, m in grid.near(rect):
             if m["layer"] == layer and touch(rect, m["win"]):
                 for i, s in enumerate(m["srcs"]):
                     if s == src:
                         shapes[t, i].append(rect)
+                        kind_of.setdefault((t, i, rect), kind)
     need_terms = set()
     for section, tok in def_items(side.source()):
         if section in ("NETS", "SPECIALNETS"):
@@ -783,7 +821,7 @@ def measure(side, markers):
             name, netname, _, rects = pin_shapes(tok, vias)
             if plain(netname) in nets:
                 for layer, r in rects:
-                    give(("net", plain(netname)), layer, r)
+                    give(("net", plain(netname)), layer, r, "die pin")
         elif section in ("NETS", "SPECIALNETS"):
             name, _, attrs, paths = net(tok)
             n = plain(name)
@@ -799,7 +837,7 @@ def measure(side, markers):
             if inst in comps:
                 master, xy = comps[inst]
                 for layer, r in lib[master].placed(lib[master].pins.get(pin, []), xy):
-                    give(("net", n), layer, r)
+                    give(("net", n), layer, r, "cell pin")
     for master, xy in near_supply:
         mac = lib[master]
         for pin, use in mac.use.items():
@@ -807,7 +845,7 @@ def measure(side, markers):
                 for layer, r in mac.placed(mac.pins[pin], xy):
                     for n, u in uses.items():
                         if u == use:
-                            give(("net", n), layer, r)
+                            give(("net", n), layer, r, "cell pin")
     for text, m in todo.items():
         for i, (kind, name) in enumerate(m["srcs"]):
             if kind == "inst" and name in comps:
@@ -820,6 +858,7 @@ def measure(side, markers):
                     for layer, r in mac.placed(rects, xy):
                         if layer == m["layer"] and touch(r, m["win"]):
                             shapes[text, i].append(r)
+                            kind_of.setdefault((text, i, r), "cell pin" if pin is not None else "cell obstruction")
     out = {}
     for text, m in todo.items():
         srcs = m["srcs"]
@@ -838,19 +877,27 @@ def measure(side, markers):
                 # EXEMPT-GEOM 12-23: the requirement from the rules the GEOMETRY triggers, per pair of shapes (route_geom.pair_need).  pairs_ok = every
                 # pair closer than the layer's largest default rule meets its own requirement; a touching pair or one the rules cannot be read for = absent.
                 thr = max([geo["default"], geo["corner"]] + [e[3] for e in geo["eol"]])
-                needs, bad, rules = [], False, {}
+                needs, bad, rules, close = [], False, {}, []
+                ea = lambda r, ax, hi: edge_len(a, r, ax, hi)           # noqa: E731 - MERGED-EDGE 1224: edges of the merged polygons
+                eb = lambda r, ax, hi: edge_len(b, r, ax, hi)           # noqa: E731
                 for x in a:
                     for y in b:
                         d = gap_between(x, y)
                         if d < thr:
-                            need, why = pair_need_rule(geo, x, y)
+                            need, why = pair_need_rule(geo, x, y, ea, eb)
                             bad = bad or need is None
                             needs.append((d, need))
                             rules[need] = why
+                            close.append((d, x, y))
                 if not bad:
                     rec["pair_need"] = max([n_ for _, n_ in needs] or [geo["default"]])
                     rec["pairs_ok"] = all(d_ >= n_ for d_, n_ in needs)
                     rec["need_rule"] = rules.get(rec["pair_need"], "default spacing")      # MEASURE-1223: the rule that sets pair_need
+                if close:
+                    d0, x0, y0 = min(close)                                              # the nearest pair, with where each shape comes from
+                    rec["nearest"] = dict(gap=round(d0, 1), a=list(x0), b=list(y0), kind_a=kind_of.get((text, 0, x0)), kind_b=kind_of.get((text, 1, y0)))
+                    rec["pair_kinds"] = [sorted({kind_of.get((text, i, p)) or "?" for _, x_, y_ in close for p in (x_ if i == 0 else y_,)})
+                                         for i in (0, 1)]
         else:
             rec["notch_clear"] = rec["spacing"] is not None and notch_clear(m["box"], shapes[text, 0], rec["spacing"])
         out[text] = rec
