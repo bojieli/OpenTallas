@@ -1,0 +1,4 @@
+SWAP slw_hc2__cl6bcaba89 (QC) counted db cbc0ab95d085 -> trim db dce8dc151fbf42aa5758aba057f7b189f7a8efd489166f53f1881d411bb3feab (COORD order 12-24)
+Record 6f1171ad0ac2bb420d8e6d4fda7fe0bf79f211ef24b54f8ead01c50a580b79ee (signed-store, read by COUNT-AUDIT): verdict SIGNED, profile minimal, inputs.odb_sha256 = dce8dc151fbf42aa5758aba057f7b189f7a8efd489166f53f1881d411bb3feab; TT setup wns -4.47 ps; sdc_lint PASS; drc PASS (bound route DRC 0).
+DRC: SIGNED-DRC-SWEEP2 row OK real 6 of 1362; SEAM verdict folder lanes/evidence/EDGE-WAIVER/dce8dc151fbf42aa5758aba057f7b189f7a8efd489166f53f1881d411bb3feab/ (3 passes all ARTEFACT, source.sha equal full sha); waiver row written by COUNT-AUDIT.
+Pins: pin dump JSON evidence/SIGN-QC-REST/pindump/slw_hc2__cl6bcaba89/dce8dc15....json; fclk_in_b_hw_i[0] at x=251.936 (QC-MARKS-SLE, TRUTH-RECHECK/M7-PIN pin table) (checked against PIN-GAP TSV by its authors); die_fit_row FITS 0/0/0.
