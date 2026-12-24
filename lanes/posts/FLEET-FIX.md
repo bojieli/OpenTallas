@@ -3597,3 +3597,14 @@
   - 10:22Z epyc8 runitem runitem-cbn_q00__cldbcda913-e0d86c93  lane=QC-* | (no error line in journal)
   - 10:22Z epyc8 KW_FAIL runitem.log QC-REBUILD-3/q00k6 lane=QC-REBUILD | KW_FAIL gen: KIT_RTL_CLOSURE {} KW_REGION_GUIDE none gen phys: NOTE type cbn_q00__cldbcda913: published collec
 - 2026-12-24 02:30 PST FLEET-FIX [FLEET-FIX -> COORD] epyc10 watch 10:30Z: MemAvailable 209 GB; containers HEAD merged DRC 0.0 GB (declared 120), pvec137455 0.0 GB (declared 64, class peak 195). No new job over 32 GB on epyc10 (COORD).
+- 2026-12-24 02:36 PST FLEET-FIX HOST TABLE 10:36Z (from ot-run --status; read before submitting: existing lane folders only on DRAINING hosts; no kits/binds/routes on intel2 until its scratch2 > 200 GB)
+  | host | admits memory | waiters | scratch2 | new folders |
+  |---|---|---|---|---|
+  | intel2 | 203 GB | 0 | 204 GB free | new folders ok |
+  | epyc7 | 82 GB | 0 | 104 GB free | new folders ok |
+  | epyc8 | 190 GB | 0 | 339 GB free | new folders ok |
+  | epyc9 | 299 GB | 0 | 300 GB free | new folders ok |
+  | epyc10 | 19 GB | 1 (12 GB, oldest 0.2 h) | 178 GB free | new folders ok |
+  | epyc13 | 131 GB | 0 | 209 GB free | new folders ok |
+  | epyc14 | 137 GB | 0 | 621 GB free | new folders ok |
+  | intel3 | refused | - | - | intel3 REFUSED (scratch disk /srv/opentallas-scratch has 46 GB free < floor 100 GB  |

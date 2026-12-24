@@ -119079,3 +119079,14 @@ intel3: ot-disk-autoprune.service
 - 2026-12-24 02:35 PST DIED [QC-FIXSOLVE] ot-run oth-ubuntu-339178-1798108470 on civil-redfish: rc=143 after 78 s, ended 10:35:23, log /srv/opentallas-scratch2/claude/QC-FIXSOLVE/work/logs_fix12.log, cmd: --plan-job bind --mem 100 --priority die --hosts epyc10 --strict-host --no-spill --dir /srv/opentallas-scratch2/claude/QC-FIXSOLVE/work/bind | class=CANCEL cause=SIGTERM (rc 143): cancelled or unit stopped | killer=QC-START (ot-heavy-stop, class unknown): wrong inputs: st_a HI_PAD 0 is a scan artifact, rerun with corrected counted
 - 2026-12-24 02:35 PST FLEET-FIX ALARM local machine / free 39 GB < 40 GB
 - 2026-12-24 02:35 PST DIED [DIE-HEAD-PIPE] ot-run oth-ubuntu-2785230-1798103631 on tolerant-swine: rc=137 after 4921 s, ended 02:35:49, log /srv/opentallas-scratch2/claude/DIE-HEAD-PIPE/runs/m8free/run.log, cmd: --mem 60 --threads 4 --dir /srv/opentallas-scratch2/claude/DIE-HEAD-PIPE/runs/m8free --hosts intel2 -- docker run --rm --name dhp_m8free --n | class=OOM cause=OT-RUN-EVIDENCE ./run2.log: ot-run: localhost admits 96 GB (avail 285, reserve 0, fresh 0, peak 332.7, headroo
+- 2026-12-24 02:36 PST FLEET-FIX HOST TABLE 10:36Z (from ot-run --status; read before submitting: existing lane folders only on DRAINING hosts; no kits/binds/routes on intel2 until its scratch2 > 200 GB)
+  | host | admits memory | waiters | scratch2 | new folders |
+  |---|---|---|---|---|
+  | intel2 | 203 GB | 0 | 204 GB free | new folders ok |
+  | epyc7 | 82 GB | 0 | 104 GB free | new folders ok |
+  | epyc8 | 190 GB | 0 | 339 GB free | new folders ok |
+  | epyc9 | 299 GB | 0 | 300 GB free | new folders ok |
+  | epyc10 | 19 GB | 1 (12 GB, oldest 0.2 h) | 178 GB free | new folders ok |
+  | epyc13 | 131 GB | 0 | 209 GB free | new folders ok |
+  | epyc14 | 137 GB | 0 | 621 GB free | new folders ok |
+  | intel3 | refused | - | - | intel3 REFUSED (scratch disk /srv/opentallas-scratch has 46 GB free < floor 100 GB  |
