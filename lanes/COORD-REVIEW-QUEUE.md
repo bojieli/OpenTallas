@@ -101652,3 +101652,4 @@ intel3: ok
   - 15:43Z epyc10 containers 1 containers exit=137 (names in ot-deaths.log) lane=? | last: dpkit-svc_hi_dsdv_svc_rs__t1-1491102 exit=137 oth-ubuntu-1043181-1798119321
   - 15:41Z epyc13 runitem runitem-svc_lo_dsdv_svc_rs__t1-f1fefd35-26902  lane=CLOSURE-SVC-LO | (no error line in journal)
   - 15:43Z intel2 marker FAIL_route QC-PIPE-RTL/ptG4/glue lane=QC-PIPE-RTL | 
+- 2026-12-24 07:48 PST FLEET fleet-watch ALERT epyc8: MEM<100GB. MemAvailable 80 GB of 1007, scratch2 free 547 GB, load 65.54 (hw threads 96), job threads ?/?. Redirect the next launches.
