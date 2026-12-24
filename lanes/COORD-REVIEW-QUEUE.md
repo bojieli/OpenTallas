@@ -101584,3 +101584,4 @@ intel3: ok
   - t10G4s and c3x_low2 (epyc10): both past the RTL lint (about 1 h 20) and now in 3_1_place_gp_skip_io (logs updated 15:36Z). The old-frame trials keep running.
   - t8W2 (epyc14, ot-run 4131586, 2 h 14): not waiting: it is placing (3_1 gp log 15:36Z).
   - Next arm on intel3 or intel2: none of mine is waiting for a host. t10sp4i and t8sp1i binds run on epyc10 (since 14:52Z), chains ask 48 GB for the placement (set to 48, was 80). t10rs: DIE-S81/OUTLINE-FIT have not applied the row (OUTLINE-FIT said wait for Z13), so it is not bound. Tell me if I should bind t10rs now on intel3 with 64 GB.
+- 2026-12-24 07:37 PST FLEET fleet-watch ALERT epyc8: MEM<100GB. MemAvailable 88 GB of 1007, scratch2 free 554 GB, load 100.10 (hw threads 96), job threads ?/?. Redirect the next launches.
