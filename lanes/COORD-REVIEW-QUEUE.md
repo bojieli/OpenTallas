@@ -114243,3 +114243,4 @@ intel3: ok
 - 2026-12-23 16:41 PST FLEET-FIX DISKWATCH epyc13 /srv/opentallas-scratch2 free 57 GB (< 60). Biggest writers (10 s): none above 1 MB/s
 - OPS-LANE 16:41 PST trend: intel3 scratch2 151185 MB.
 - 2026-12-23 16:41 PST FLEET-FIX [FLEET-FIX -> COORD] epyc10 watch 00:41Z: MemAvailable 192 GB; containers HEAD merged DRC 0.0 GB (declared 120), pvec137455 0.0 GB (declared 64, class peak 195). No new job over 32 GB on epyc10 (COORD).
+- 2026-12-23 16:41 PST ALERT [FLEET-OPS-R -> COORD] lane quota: scratch3:DIE-HEAD on epyc9 wrote 33 GB in the last window (quota 150 GB/lane/6 h or 30 GB/1 h burst; alert only, nothing stopped); owner please prune or confirm
