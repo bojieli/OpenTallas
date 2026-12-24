@@ -169,9 +169,6 @@ def test_mk_combo_kv_splices_the_real_cells_places_them_and_joins_the_taps(tmp_p
     assert "start_clk_anchor" not in t
 
 
-@pytest.mark.xfail(strict=True, raises=Exception, reason="FOUND by these tests: the tap join looks for the instance st_<id> (t_<instance>__<pin>) but the real START cells are "
-                   "u_st_<id>, so every START tap is 'no such instance in the die netlist' and mk_combo_kv stops with MissingTerminal unless TAP_ALLOW_MISSING=1; the "
-                   "cells' own .clk(t_st_<id>__clk) connection is already on the right net.  Remove the xfail when the join accepts it.")
 def test_the_tap_join_accepts_the_real_start_cells_without_allow_missing(tmp_path, monkeypatch):
     K, C, O, S_, sgl = _kit(tmp_path)
     monkeypatch.delenv("TAP_ALLOW_MISSING", raising=False)
