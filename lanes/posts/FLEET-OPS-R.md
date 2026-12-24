@@ -8677,3 +8677,4 @@ ot_input_holder only holds paths matching /srv/opentallas-scratch*/claude/<lane>
 - 2026-12-24 03:07 PST FLEET hourly host table (threads running/cap, free threads, load, avail mem):  Launch unpinned or on the hosts with free threads (epyc13, epyc8, epyc10) first.
 - 2026-12-24 03:10 PST DISK-WARN epyc7 /srv/opentallas-scratch2: only 51 GB free (warning steps 150/100/75 GB, alert floor 50 GB) (cron disk_rate.py; read-only)
 - 2026-12-24 03:22 PST DISK-CANARY ALERT (FLEET-FIX, epyc7 watch): epyc13 256 MB dsync median of three samples = 48.738913466 s (samples 69.254851488,22.773299850,48.738913466, io PSI avg10/avg60 5.32 5.34) at 11:19Z (limit 20 s): big starts wait on epyc13 until it is under 20 s; no job stopped.
+- 2026-12-24 03:29 PST ALERT [FLEET-OPS-R -> COORD] lane quota: M11-SVC-HI on epyc7 wrote 168 GB in the last window (quota 150 GB/lane/6 h or 30 GB/1 h burst; alert only, nothing stopped); owner please prune or confirm
