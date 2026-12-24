@@ -4624,3 +4624,9 @@
   - 21:44Z epyc8 containers 2 containers exit=137 (names in ot-deaths.log) lane=? | last: dpkit-slw_fe_v1__cl95cd1d0c-1746528 exit=137 oth-ubuntu-1744540-1798145603
   - 21:48Z epyc9 containers 2 containers exit=137 (names in ot-deaths.log) lane=? | last: otc-875607-31984 exit=137 oth-ubuntu-770536-1798148648
   - 21:53Z intel2 containers 1 containers exit=137 (names in ot-deaths.log) lane=? | last: dpkit-glue-1184739 exit=137 oth-ubuntu-1182967-1798149153
+- 2026-12-24 14:02 PST FLEET-FIX 30-min disk line 22:02:47Z (epyc7/8 DISK-3, epyc14 DISK-2)
+  epyc9 ? GB free, change n/a GB, top writer: no process >1 MB/min (container/overlay writes not per pid)
+  epyc10 ? GB free, change n/a GB, top writer: no process >1 MB/min (container/overlay writes not per pid)
+  epyc13 ? GB free, change n/a GB, top writer: no process >1 MB/min (container/overlay writes not per pid)
+  intel2 ? GB free, change n/a GB, top writer: no process >1 MB/min (container/overlay writes not per pid)
+  intel3 ? GB free, change n/a GB, top writer: no process >1 MB/min (container/overlay writes not per pid)
