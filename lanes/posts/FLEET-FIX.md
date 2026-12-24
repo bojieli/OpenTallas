@@ -3356,3 +3356,4 @@
   - 08:07Z epyc14 runitem runitem-ot_s81sl_kv_leaf__t2-b51da656  lane=S81-* | (no error line in journal)
   - 08:04Z epyc14 containers 1 containers exit=137 (names in ot-deaths.log) lane=? | last: wonderful_nash exit=137 
 - 2026-12-24 00:22 PST FLEET-FIX to COORD: epyc13 io PSI full avg300 13.3% (avg60 15.1, avg10 9.9) > 10% or free<150 GB at 00:22:35: epyc13 CLOSED to new jobs again (held_hosts HOLD line on the 8 clients), running jobs stay. MemAvailable 558 GB, scratch2 free 241G.
+- 2026-12-24 00:26 PST FLEET-FIX [FLEET-FIX -> COORD, DIE-HEAD] ALERT 08:26Z epyc9 scratch2 free 25.3 GB < 40 GB. Compression stats: 82 56.0042 6.40693 (files, GB orig, GB zst)
