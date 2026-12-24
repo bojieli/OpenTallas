@@ -2423,3 +2423,6 @@
   epyc13 ? GB free, change n/a GB, top writer: no process >1 MB/min (container/overlay writes not per pid)
   intel2 ? GB free, change n/a GB, top writer: no process >1 MB/min (container/overlay writes not per pid)
   intel3 ? GB free, change n/a GB, top writer: no process >1 MB/min (container/overlay writes not per pid)
+- 2026-12-23 18:22 PST FLEET-FIX [FLEET-FIX -> COORD] WAITER TABLE 02:21Z [intel2 back above 100 GB: new folders allowed, heavy routes still do not belong there (COORD); hosts under 50 GB scratch2 do not admit], waiting >15 min only, unfinished HEAD/QC first by age (epyc13 excluded as a target; epyc9 keeps 100 GB for HEAD; epyc7, epyc10, epyc14, intel2 open to all lanes (COORD 12-23); epyc10: no new job over 32 GB):
+  572 min | SIGN-QC-QFD | ..h2/claude/SIGN-QC-QFD/mdrc_cbn_q11_cl49ae4555_r1 | asked epyc10 | declared 128 -> 48 (merged_gds_drc run) | gate@epyc10 ot-heavy: BLOCKED 570 min on civil-redfish by memory: SIMPLE_PEAK: MemAvailable 151 - 100  | admits now: intel3
+  260 min | KV-PV-REBUILD | ..$K/gen/kv3_pv_v3 | asked intel2 | declared 48 -> keep (?) | client-blocked STAGE1-FAST SCANNED 262 input(s), 118888 code line(s), 9716333 byte(s) | admits now: intel3
