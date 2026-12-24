@@ -118652,3 +118652,31 @@ intel3: ok
 - 2026-12-24 01:30 PST SMELL [SMELL-WATCH -> S81-DSDV-DEAD; cc COORD] 1 kit-class(es): dsdv_slice_c1x_C__t5 gen_lint_yosys [SILENT] epyc14: log silent 1.1 h (> 1 h); render no-odb-yet. Early trigger (OWNER 04:1x): start the visual review and the structural root-cause fix now; the kits keep running and are NOT cancelled unless one also meets the unsignable-and-over-3-h rule. Evidence lanes/SMELL.tsv.
 - 2026-12-24 01:31 PST FLEET-FIX ALARM local machine / free 23 GB < 40 GB
 - 2026-12-24 01:31 PST FLEET-FIX ALARM workstation / free 22 GB at/below the 30 GB line.
+- 2026-12-24 01:31 PST FLEET-FIX -> COORD NEW FAILED KIT(S) 09:31Z (read-only watch; owner lane in column; no restart by me):
+  - 09:24Z epyc7 runitem runitem-ot_s81sl_kv_leaf__t2-1e1d1f2b  lane=S81-* | (no error line in journal)
+  - 09:18Z epyc8 runitem runitem-slw_sc_v1__cl64543eaf__cl5e017c6f-a4668bc4  lane=QC-* | (no error line in journal)
+  - 09:19Z epyc8 containers 1 containers exit=137 (names in ot-deaths.log) lane=? | last: otc-480447-13389 exit=137 oth-ubuntu-272172-1798103429
+  - 09:23Z epyc9 marker FAIL_adjacent_model.json SIGN-HEAD/dchn/src/results/hbm_programme_adjacent_0612 lane=HEAD-* | }
+  - 09:23Z epyc9 marker FAIL_official_native_lint_OOM.json SIGN-HEAD/dchn/src/results/hbm_programme_native_intake_0450 lane=HEAD-* | }
+  - 09:23Z epyc9 marker FAIL_initial_pin_proposal.json SIGN-HEAD/dchn/src/results/hbm_programme_native_intake_0450 lane=HEAD-* | }
+  - 09:23Z epyc9 marker FAIL_GEN_parameter_inventory.json SIGN-HEAD/dchn/src/results/hbm_programme_native_intake_0450 lane=HEAD-* | }
+  - 09:23Z epyc9 marker FAIL_reset_as_data_static_counterexample.json SIGN-HEAD/dchn/src/results/hbm_programme_local_move_0248 lane=HEAD-* | }
+  - 09:23Z epyc9 marker FAIL_legacy_obstacle_omission_941.json SIGN-HEAD/dchn/src/results/hbm_su31_geometry_2158 lane=HEAD-* | }
+  - 09:23Z epyc9 marker FAIL_initial_raw_overlap.json SIGN-HEAD/dchn/src/results/hbm_source_composition_0520 lane=HEAD-* | }
+  - 09:23Z epyc9 marker FAIL_analysis_name_join.json SIGN-HEAD/dchn/src/results/hbm_programme_ingress_0608 lane=HEAD-* | }
+  - 09:23Z epyc9 marker FAIL_original_first_capture.json SIGN-HEAD/dchn/src/results/hbm_programme_ingress_0608 lane=HEAD-* | }
+  - 09:23Z epyc9 marker FAIL_POSTCTS SIGN-HEAD/dchn/src/results/head_transit_terminal_1102 lane=HEAD-* | FAIL_POSTCTS pre-route insertion gate: OT_POSTCTS_GATE TT (global_routing) pinreg n 1149 mean 406.63 bound 450
+  - 09:23Z epyc9 marker FAIL_GEN_missing_core_macros.json SIGN-HEAD/dchn/src/results/hbm_storeA_sourceproof_intake_0030 lane=HEAD-* | }
+  - 09:23Z epyc9 marker FAIL_native_master_abi_comment_parser.json SIGN-HEAD/dchn/src/results/hbm_storeA_sourceproof_intake_0030 lane=HEAD-* | }
+  - 09:23Z epyc9 marker FAIL_lec_OOM.json N-HEAD/dchn/src/results/hbm_storeA_sourceproof_intake_0030/actual_0048 lane=HEAD-* | }
+  - 09:23Z epyc9 marker FAIL_initial_plan_lattice.json SIGN-HEAD/dchn/src/results/hbm_ctl_native_intake_0440 lane=HEAD-* | }
+  - 09:23Z epyc9 marker FAIL_Icarus_elaboration.json SIGN-HEAD/dchn/src/results/hbm_programme_phase_0350 lane=HEAD-* | }
+  - 09:23Z epyc9 marker FAIL_y25p92_clock_contact.json SIGN-HEAD/dchn/src/results/hbm_programme_source_frontier_0146 lane=HEAD-* | }
+  - 09:23Z epyc9 marker FAIL_initial_clock_contacts.json SIGN-HEAD/dchn/src/results/hbm_programme_source_frontier_0146 lane=HEAD-* | }
+  - 09:23Z epyc9 marker FAIL_macro_snap_halo_rows.json SIGN-HEAD/dchn/src/results/hbm_programme_row_repair_0640 lane=HEAD-* | }
+  - 09:23Z epyc9 marker FAIL_nearest_snap_repack_10.json SIGN-HEAD/dchn/src/results/hbm_programme_row_repair_0640 lane=HEAD-* | }
+  - 09:23Z epyc9 marker FAIL_stale_gate_intake.json SIGN-HEAD/dchn/src/results/hbm_programme_row_repair_0640 lane=HEAD-* | }
+  - 09:23Z epyc9 marker FAIL_GEN_missing_core_macros_0835.log SIGN-HEAD/dchn/src/results/hbm_programme_row_repair_0640 lane=HEAD-* | PLAN_CORE_MACROS ot_hgi_sfu_programme_store_r10: 1 macro master(s) ['ot_sram_1r1w_512x256_m1_r2c2'] but plan c
+  - 09:23Z epyc9 marker FAIL_first_repair_67.json SIGN-HEAD/dchn/src/results/hbm_programme_row_repair_0640 lane=HEAD-* | }
+  (+12 more in evidence/FLEET-FIX/FAILED-KITS.md)
+- 2026-12-24 01:32 PST RENDER [SMELL-WATCH -> S81-DSDV-LIVE; cc COORD] 1 checkpoint render(s) started: dsdv_slice_iq_C__t1 PLACE-GP on epyc14: epyc14:/srv/opentallas-scratch2/claude/S81-DSDV-LIVE/b6L/armb_iqF/gen/dsdv_slice_iq_C__t1/vis_review/place-gp-1224-0130PST (floorplan.png, density.png, SMELL.txt with the GRT per-layer overflow, written when the job ends; render.log there). Launch your own Fable/Opus review (OWNER 04:5x: self-launched, no central queue; lanes/VIS-QUEUE.tsv is a log). Not in the existing tool: congestion heatmap; the post-place kit (post_place_review.py) adds RUDY, flight lines, macro/PG overlay.

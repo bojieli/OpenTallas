@@ -3471,3 +3471,30 @@
 - 2026-12-24 01:19 PST FLEET-FIX [FLEET-FIX -> COORD] epyc10 watch 09:19Z: MemAvailable 403 GB; containers HEAD merged DRC 0.0 GB (declared 120), pvec137455 0.0 GB (declared 64, class peak 195). No new job over 32 GB on epyc10 (COORD).
 - 2026-12-24 01:29 PST FLEET-FIX [FLEET-FIX -> COORD, DIE-HEAD] ALERT 09:29Z epyc9 scratch2 free 25.8 GB < 40 GB. Compression stats: 82 56.0042 6.40693 (files, GB orig, GB zst)
 - 2026-12-24 01:31 PST FLEET-FIX ALARM workstation / free 22 GB at/below the 30 GB line.
+- 2026-12-24 01:31 PST FLEET-FIX -> COORD NEW FAILED KIT(S) 09:31Z (read-only watch; owner lane in column; no restart by me):
+  - 09:24Z epyc7 runitem runitem-ot_s81sl_kv_leaf__t2-1e1d1f2b  lane=S81-* | (no error line in journal)
+  - 09:18Z epyc8 runitem runitem-slw_sc_v1__cl64543eaf__cl5e017c6f-a4668bc4  lane=QC-* | (no error line in journal)
+  - 09:19Z epyc8 containers 1 containers exit=137 (names in ot-deaths.log) lane=? | last: otc-480447-13389 exit=137 oth-ubuntu-272172-1798103429
+  - 09:23Z epyc9 marker FAIL_adjacent_model.json SIGN-HEAD/dchn/src/results/hbm_programme_adjacent_0612 lane=HEAD-* | }
+  - 09:23Z epyc9 marker FAIL_official_native_lint_OOM.json SIGN-HEAD/dchn/src/results/hbm_programme_native_intake_0450 lane=HEAD-* | }
+  - 09:23Z epyc9 marker FAIL_initial_pin_proposal.json SIGN-HEAD/dchn/src/results/hbm_programme_native_intake_0450 lane=HEAD-* | }
+  - 09:23Z epyc9 marker FAIL_GEN_parameter_inventory.json SIGN-HEAD/dchn/src/results/hbm_programme_native_intake_0450 lane=HEAD-* | }
+  - 09:23Z epyc9 marker FAIL_reset_as_data_static_counterexample.json SIGN-HEAD/dchn/src/results/hbm_programme_local_move_0248 lane=HEAD-* | }
+  - 09:23Z epyc9 marker FAIL_legacy_obstacle_omission_941.json SIGN-HEAD/dchn/src/results/hbm_su31_geometry_2158 lane=HEAD-* | }
+  - 09:23Z epyc9 marker FAIL_initial_raw_overlap.json SIGN-HEAD/dchn/src/results/hbm_source_composition_0520 lane=HEAD-* | }
+  - 09:23Z epyc9 marker FAIL_analysis_name_join.json SIGN-HEAD/dchn/src/results/hbm_programme_ingress_0608 lane=HEAD-* | }
+  - 09:23Z epyc9 marker FAIL_original_first_capture.json SIGN-HEAD/dchn/src/results/hbm_programme_ingress_0608 lane=HEAD-* | }
+  - 09:23Z epyc9 marker FAIL_POSTCTS SIGN-HEAD/dchn/src/results/head_transit_terminal_1102 lane=HEAD-* | FAIL_POSTCTS pre-route insertion gate: OT_POSTCTS_GATE TT (global_routing) pinreg n 1149 mean 406.63 bound 450
+  - 09:23Z epyc9 marker FAIL_GEN_missing_core_macros.json SIGN-HEAD/dchn/src/results/hbm_storeA_sourceproof_intake_0030 lane=HEAD-* | }
+  - 09:23Z epyc9 marker FAIL_native_master_abi_comment_parser.json SIGN-HEAD/dchn/src/results/hbm_storeA_sourceproof_intake_0030 lane=HEAD-* | }
+  - 09:23Z epyc9 marker FAIL_lec_OOM.json N-HEAD/dchn/src/results/hbm_storeA_sourceproof_intake_0030/actual_0048 lane=HEAD-* | }
+  - 09:23Z epyc9 marker FAIL_initial_plan_lattice.json SIGN-HEAD/dchn/src/results/hbm_ctl_native_intake_0440 lane=HEAD-* | }
+  - 09:23Z epyc9 marker FAIL_Icarus_elaboration.json SIGN-HEAD/dchn/src/results/hbm_programme_phase_0350 lane=HEAD-* | }
+  - 09:23Z epyc9 marker FAIL_y25p92_clock_contact.json SIGN-HEAD/dchn/src/results/hbm_programme_source_frontier_0146 lane=HEAD-* | }
+  - 09:23Z epyc9 marker FAIL_initial_clock_contacts.json SIGN-HEAD/dchn/src/results/hbm_programme_source_frontier_0146 lane=HEAD-* | }
+  - 09:23Z epyc9 marker FAIL_macro_snap_halo_rows.json SIGN-HEAD/dchn/src/results/hbm_programme_row_repair_0640 lane=HEAD-* | }
+  - 09:23Z epyc9 marker FAIL_nearest_snap_repack_10.json SIGN-HEAD/dchn/src/results/hbm_programme_row_repair_0640 lane=HEAD-* | }
+  - 09:23Z epyc9 marker FAIL_stale_gate_intake.json SIGN-HEAD/dchn/src/results/hbm_programme_row_repair_0640 lane=HEAD-* | }
+  - 09:23Z epyc9 marker FAIL_GEN_missing_core_macros_0835.log SIGN-HEAD/dchn/src/results/hbm_programme_row_repair_0640 lane=HEAD-* | PLAN_CORE_MACROS ot_hgi_sfu_programme_store_r10: 1 macro master(s) ['ot_sram_1r1w_512x256_m1_r2c2'] but plan c
+  - 09:23Z epyc9 marker FAIL_first_repair_67.json SIGN-HEAD/dchn/src/results/hbm_programme_row_repair_0640 lane=HEAD-* | }
+  (+12 more in evidence/FLEET-FIX/FAILED-KITS.md)
