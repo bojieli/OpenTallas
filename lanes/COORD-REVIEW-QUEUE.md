@@ -116957,3 +116957,11 @@ intel3: ok
   - trial_c3x_low (epyc7): still running (about 70 min), no rc yet.
   - trial_t5Y (START-PROVIDER row plan_t5Y_ft0s5 c705f189..., ft0 5 stations, 0 ports off): strict bind started 05:50Z on epyc8.
   epyc10 (227 GB memory free): ready for the next placement; no bound clean row waits for it right now.
+- 2026-12-23 21:51 PST DIED [M11-SVC-HI] ot-run oth-ubuntu-4032453-1798090628 on civil-redfish: rc=2 after 848 s, ended 05:51:11 env=wave+4, log /srv/opentallas-scratch2/claude/M11-SVC-HI/place_pvso_t2_v2_nc.out, cmd: --mem 16 --threads 8 --hosts epyc10 --strict-host --priority die --dir /srv/opentallas-scratch2/claude/M11-SVC-HI/m11kit/pvso_t2_v2_nc_gen3/ | class=ROUTE-FAIL cause=FAIL_route make exit 2: make: *** [Makefile:450: /work/run/results/asap7/dp_svc_hi_dsdv_svc_pvso_entry__t2/bas | evidence=./svc_hi_dsdv_svc_pvso_entry__t2/run_place.log: TAP Cell Distance : 25 ./svc_hi_dsdv_svc_pvso_entry__t2/run_place.log: [INFO ODB-0303] The initial 10816 rows (205936640 sites) were cut with 98 shapes for a total of 60506 rows (82125999 sites). ./svc_hi_dsdv_svc_pvso_entry__t2/run_place.log: [INFO TA
+- 2026-12-23 21:51 PST SIGN-S81 to COORD, results:
+  t14 final 7ed3de5e3514 (epyc8): drc_truth 1049 markers, REAL 22 (the counted t14 has 7): WORSE. Pins identical to counted (11023 boxes, diff 0).
+  t43 final 3b53390d3d44 (epyc13): 1185 markers, REAL 24 = counted t43 (24): NO gain. Pins identical (10510 boxes, diff 0).
+  => the route-bound 0 of these finals did not mean truth-clean; no replacement, no archive request to ARCHIVE-SPACE. The other 7 finals (t14 59e2c52c.., t43 x5) are not measured; one measurement is ~1 h per final; say if you want them.
+  t72 (a40f8b91b395, epyc13): 2444 markers, REAL 38 again (matches the stored report), but drc_truth.json again keeps only 20 rows with nets; the other 18 need a rerun with a patched row cap (the cap is 'real_first = ...[:20]' in drc_truth.py ~l.514). Proposal: I patch the cap in my own tool copy (tf919s, not the repo) and rerun t72 and t8 (38 each) so a repair lane gets all rows. Waiting for your yes (one run each, epyc13).
+  JSONs: evidence/SIGN-S81/drc_truth_fin_t14.json, drc_truth_fin_t43.json, drc_truth_t72.json. My db copies on epyc8/epyc13 deleted.
+  t28/t30 control dbs sent to TRUTH-RECHECK directly.
