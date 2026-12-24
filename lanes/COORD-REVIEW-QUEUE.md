@@ -102295,3 +102295,14 @@ intel3: ok
   [redirect] HEAD-INT-R3 -> HEAD-INT-R4 (stood down; chain HEAD-INT-R3 > HEAD-INT-R4)
 - 2026-12-24 09:31 PST DISK-CANARY ALERT (FLEET-FIX, epyc7 watch): epyc13 256 MB dsync median of three samples = 32.687272163 s (samples 55.116914007,21.664181541,32.687272163, io PSI avg10/avg60 11.16 11.14) at 17:29Z (limit 20 s): big starts wait on epyc13 until it is under 20 s; no job stopped.
 - 2026-12-24 09:31 PST RENDER [SMELL-WATCH -> QC-TRIM-4; cc COORD] 1 checkpoint render(s) started: slw_fe_v1 PLACE-GP on epyc8: epyc8:/srv/opentallas-scratch2/claude/QC-TRIM-4/rebuild_cl08d_tap/gen/slw_fe_v1__clfe325744__cl08d14f0d/vis_review/place-gp-1224-0930PST (floorplan.png, density.png, SMELL.txt with the GRT per-layer overflow, written when the job ends; render.log there). Launch your own Fable/Opus review (OWNER 04:5x: self-launched, no central queue; lanes/VIS-QUEUE.tsv is a log). Not in the existing tool: congestion heatmap; the post-place kit (post_place_review.py) adds RUDY, flight lines, macro/PG overlay.
+- OPS-LANE 09:32 PST trend: intel3 scratch2 176429 MB.
+- 2026-12-24 09:32 PST FLEET-FIX -> COORD NEW FAILED KIT(S) 17:32Z (read-only watch; owner lane in column; no restart by me):
+  - 17:22Z epyc7 containers 7 containers exit=137 (names in ot-deaths.log) lane=? | last: otc-2027472-2708 exit=137 oth-ubuntu-1800139-1798131932
+  - 17:20Z epyc8 runitem runitem-dsdv_slice_c1x_C__t5-332a3af4  lane=S81-* | (no error line in journal)
+  - 17:23Z epyc8 containers 3 containers exit=137 (names in ot-deaths.log) lane=? | last: dpkit-sle_fe_v2-576468 exit=137 oth-ubuntu-462698-1798132732
+  - 17:28Z epyc9 containers 3 containers exit=137 (names in ot-deaths.log) lane=? | last: otc-1421478-25781 exit=137 oth-ubuntu-1384849-1798126605
+  - 17:24Z epyc10 containers 4 containers exit=137 (names in ot-deaths.log) lane=? | last: otc-1671571-26781 exit=137 oth-ubuntu-1670706-1798130420
+  - 17:24Z epyc13 containers 6 containers exit=137 (names in ot-deaths.log) lane=? | last: otc-1024302-21922 exit=137 oth-ubuntu-1023505-1798129773
+  - 17:25Z epyc14 containers 3 containers exit=137 (names in ot-deaths.log) lane=? | last: otc-2811993-30052 exit=137 oth-ubuntu-2756917-1798130004
+  - 17:25Z intel2 containers 6 containers exit=137 (names in ot-deaths.log) lane=? | last: otc-2394190-25036 exit=137 oth-ubuntu-2393330-1798114178
+  - 17:25Z intel3 containers 4 containers exit=137 (names in ot-deaths.log) lane=? | last: otc-4053070-24491 exit=137 oth-ubuntu-4052662-1798129441
