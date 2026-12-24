@@ -3701,3 +3701,5 @@
   intel2 ? GB free, change n/a GB, top writer: no process >1 MB/min (container/overlay writes not per pid)
   intel3 ? GB free, change n/a GB, top writer: no process >1 MB/min (container/overlay writes not per pid)
 - 2026-12-24 03:45 PST FLEET-FIX [FLEET-FIX -> COORD] 11:45Z epyc9 scratch2 free 410.0 GB (+21.6 GB/h since watch start); epyc8 scratch2 free 219 GB; epyc9 root 151 GB free; OVFSTOP-10 compress job: files/GB orig/GB zst = 82 56.0042 6.40693; last manifest line: DONE 2026-12-23T18:1
+- 2026-12-24 03:45 PST FLEET-FIX [FLEET-FIX -> COORD] WAITER TABLE 11:45Z [intel2 back above 100 GB: new folders allowed, heavy routes still do not belong there (COORD); hosts under 50 GB scratch2 do not admit], waiting >15 min only, unfinished HEAD/QC first by age (epyc13 excluded as a target; epyc9 keeps 100 GB for HEAD; epyc7, epyc10, epyc14, intel2 open to all lanes (COORD 12-23); epyc10: no new job over 32 GB):
+  53 min | SIGN-HEAD | ..tallas-scratch2/claude/SIGN-HEAD/stub14/hd_ctl_n | asked epyc10 | declared 45 -> keep (?) | gate@epyc10 ot-heavy: BLOCKED 50 min on civil-redfish by memory: SIMPLE_PEAK: MemAvailable 104 - 48 he | admits now: intel3,epyc7,epyc9
