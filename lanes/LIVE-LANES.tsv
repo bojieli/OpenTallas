@@ -1,77 +1,80 @@
 lane	die	classes	agent	last_post	status	integrator	evidence
 QC-PUB	QC	live QC publisher; holds the re-sign-defer rows; QC notices of dead lanes land here	-	2026-12-09 04:40	live	QC-PUB	post 2026-12-09 04:40
-AUTO-EXPORT	ALL	signed export	a89c6782f26cfd184	2026-12-24 05:52	live	COORD	post 2026-12-24 05:52
-FLEET-OPS-R	FLEET		-	2026-12-24 07:05	live	COORD	post 2026-12-24 07:05
-FLEET-WATCH-1015	FLEET		-	2026-12-24 06:54	live	COORD	post 2026-12-24 06:54
-HOURLY-WRITEUP			-	2026-12-24 06:09	live	COORD	post 2026-12-24 06:09
-NOPROG-FIX-1115			-	2026-12-24 06:52	live	COORD	post 2026-12-24 06:52
+AUTO-EXPORT	ALL	signed export	a89c6782f26cfd184	2026-12-24 08:00	live	COORD	post 2026-12-24 08:00
+FLEET-OPS-R	FLEET		-	2026-12-24 08:05	live	COORD	post 2026-12-24 08:05
+FLEET-WATCH-1015	FLEET		-	2026-12-24 07:59	live	COORD	post 2026-12-24 07:59
+HOST-WATCH			-	2026-12-24 08:06	live	COORD	post 2026-12-24 08:06
+HOURLY-WRITEUP			-	2026-12-24 07:09	live	COORD	post 2026-12-24 07:09
+MERGED-DRC			-	2026-12-07 09:21	live-with-jobs	COORD	running unit or container, last post 2026-12-07 09:21
+NOPROG-FIX-1115			-	2026-12-24 07:52	live	COORD	post 2026-12-24 07:52
 NOPROG-WATCHDOG			-	2026-12-24 04:45	live	COORD	post 2026-12-24 04:45
-OPS-WRITEUP			-	2026-12-24 05:21	live	COORD	post 2026-12-24 05:21
-SMELL-WATCH			-	2026-12-24 07:04	live	COORD	post 2026-12-24 07:04
+OPS-WRITEUP			-	2026-12-24 07:20	live	COORD	post 2026-12-24 07:20
+SMELL-WATCH			-	2026-12-24 08:04	live	COORD	post 2026-12-24 08:04
+explorer-store-r1			-	2026-12-10 03:21	live-with-jobs	COORD	running unit or container, last post 2026-12-10 03:21
 kw43-wave-1109n			-	2026-12-23 19:39	live-with-jobs	COORD	running unit or container, last post 2026-12-23 19:39
 HEAD-LEP0N	HEAD	lane id added 12-11 (COORD)	a40509ac2803f5ca1	2026-12-24 06:21	live	COORD	post 2026-12-24 06:21
+AUTO-CLOSE			-	2026-12-24 07:42	live	COORD	post 2026-12-24 07:42
 CBC-RULES-1119			-	2026-12-24 03:17	live	COORD	post 2026-12-24 03:17
-CLOSURE-SVC-LO			-	2026-12-24 06:48	live	COORD	post 2026-12-24 06:48
+CLOSURE-SVC-LO			-	2026-12-24 08:02	live	COORD	post 2026-12-24 08:02
 COL-FP			-	2026-12-24 04:25	live	COORD	post 2026-12-24 04:25
 COLUMNS-STAGE2			-	2026-12-24 05:00	live	COORD	post 2026-12-24 05:00
-COORD			-	2026-12-24 06:59	live	COORD	post 2026-12-24 06:59
+COORD			-	2026-12-24 08:05	live	COORD	post 2026-12-24 08:05
 DIE-HEAD-PIPE	HEAD		-	2026-12-24 04:22	live	COORD	post 2026-12-24 04:22
 DIE-KV	KV		-	2026-12-23 18:31	live-with-jobs	COORD	running unit or container, last post 2026-12-23 18:31
-DIE-QC2			-	2026-12-24 06:43	live	COORD	post 2026-12-24 06:43
-DRC-TRUTH-POOL			-	2026-12-24 07:01	live-with-jobs	COORD	automatic job lines only: no stamped post by the lane
-FLEET-FIX	FLEET		-	2026-12-24 07:03	live	COORD	post 2026-12-24 07:03
-HEAD-DRC-FIX	HEAD		-	2026-12-24 07:03	live	COORD	post 2026-12-24 07:03
+DIE-QC2			-	2026-12-24 07:55	live	COORD	post 2026-12-24 07:55
+DRC-TRUTH-POOL			-	2026-12-24 08:02	live-with-jobs	COORD	automatic job lines only: no stamped post by the lane
+FLEET-FIX	FLEET		-	2026-12-24 08:02	live	COORD	post 2026-12-24 08:02
+HEAD-DRC-FIX	HEAD		-	2026-12-24 08:02	live	COORD	post 2026-12-24 08:02
 HEAD-REBUILD	HEAD		-	2026-12-24 06:57	live	COORD	post 2026-12-24 06:57
 KV-HGI-WIDE	KV		-	2026-12-24 06:29	live	COORD	post 2026-12-24 06:29
 KV-HUBC	KV		-	2026-12-24 04:38	live	COORD	post 2026-12-24 04:38
-KV-PV-REBUILD	KV		-	2026-12-24 07:06	live	COORD	post 2026-12-24 07:06
-KV-PVPC	KV		-	2026-12-12 12:34	live-with-jobs	COORD	running unit or container, last post 2026-12-12 12:34
+KV-PV-REBUILD	KV		-	2026-12-24 08:06	live	COORD	post 2026-12-24 08:06
 KV-TIME-SIGN	KV		-	2026-12-24 05:57	live-with-jobs	COORD	automatic job lines only: no stamped post by the lane
 KV-WIDE	KV		-	2026-12-24 04:48	live	COORD	post 2026-12-24 04:48
-M11-SVC-HI			-	2026-12-24 07:04	live	COORD	post 2026-12-24 07:04
+M11-SVC-HI			-	2026-12-24 08:00	live	COORD	post 2026-12-24 08:00
 ORPHAN-WATCH			-	2026-12-24 06:17	live	COORD	post 2026-12-24 06:17
-PHY-BRIDGE			-	2026-12-24 06:59	live	COORD	post 2026-12-24 06:59
+PHY-BRIDGE			-	2026-12-24 08:01	live	COORD	post 2026-12-24 08:01
 PIN-GAP			-	2026-12-24 03:55	live	COORD	post 2026-12-24 03:55
 PLATEAU-ACT			-	2026-12-24 04:18	live	COORD	post 2026-12-24 04:18
 QC-DRC-CLASS	QC		-	2026-12-24 07:03	live	QC-PUB	post 2026-12-24 07:03
-QC-FIXSOLVE	QC		-	2026-12-24 07:00	live-with-jobs	QC-PUB	automatic job lines only: no stamped post by the lane
-QC-IDLE-5	QC		-	2026-12-24 07:04	live	QC-PUB	post 2026-12-24 07:04
-QC-KRUN-2	QC		-	2026-12-24 06:39	live-with-jobs	QC-PUB	automatic job lines only: no stamped post by the lane
-QC-MARKS-SLE	QC		-	2026-12-24 06:41	live	QC-PUB	post 2026-12-24 06:41
+QC-FIXSOLVE	QC		-	2026-12-24 07:42	live-with-jobs	QC-PUB	automatic job lines only: no stamped post by the lane
+QC-IDLE-5	QC		-	2026-12-24 08:00	live	QC-PUB	post 2026-12-24 08:00
+QC-KRUN-2	QC		-	2026-12-24 07:47	live-with-jobs	QC-PUB	automatic job lines only: no stamped post by the lane
+QC-MARKS-SLE	QC		-	2026-12-24 07:42	live	QC-PUB	post 2026-12-24 07:42
 QC-MARKS-SLW	QC		-	2026-12-24 00:29	live-with-jobs	QC-PUB	running unit or container, last post 2026-12-24 00:29
 QC-PIPE-RTL	QC		-	2026-12-24 05:20	live	QC-PUB	post 2026-12-24 05:20
-QC-REBUILD-2	QC		-	2026-12-24 07:05	live	QC-PUB	post 2026-12-24 07:05
-QC-REBUILD-3	QC		-	2026-12-24 06:21	live	QC-PUB	post 2026-12-24 06:21
-QC-REBUILD	QC		-	2026-12-24 04:38	live	QC-PUB	post 2026-12-24 04:38
-QC-RESET-PINS	QC		-	2026-12-24 04:05	live	QC-PUB	post 2026-12-24 04:05
-QC-SLW-PROOF	QC		-	2026-12-24 06:51	live	QC-PUB	post 2026-12-24 06:51
-QC-TRIM-4	QC		-	2026-12-24 05:17	live	QC-PUB	post 2026-12-24 05:17
+QC-REBUILD-2	QC		-	2026-12-24 08:06	live	QC-PUB	post 2026-12-24 08:06
+QC-REBUILD-3	QC		-	2026-12-24 08:00	live	QC-PUB	post 2026-12-24 08:00
+QC-REBUILD	QC		-	2026-12-24 07:44	live	QC-PUB	post 2026-12-24 07:44
+QC-RESET-PINS	QC		-	2026-12-24 08:01	live	QC-PUB	post 2026-12-24 08:01
+QC-SLW-PROOF	QC		-	2026-12-24 08:06	live	QC-PUB	post 2026-12-24 08:06
+QC-TRIM-4	QC		-	2026-12-24 08:01	live	QC-PUB	post 2026-12-24 08:01
 RS-T6-ROWS			-	2026-12-24 03:13	live-with-jobs	COORD	automatic job lines only: no stamped post by the lane
-S81-COL-STAGE2-MDRC	S81		-	2026-12-24 01:14	live-with-jobs	COORD	automatic job lines only: no stamped post by the lane
-S81-COL-STAGE2	S81		-	2026-12-24 06:04	live	COORD	post 2026-12-24 06:04
-S81-COLUMNS-1221	S81		-	2026-12-24 06:55	live	COORD	post 2026-12-24 06:55
-S81-COLUMNS	S81		-	2026-12-24 06:55	live	COORD	post 2026-12-24 06:55
-S81-DSDV-DEAD	S81		-	2026-12-24 06:56	live	COORD	post 2026-12-24 06:56
-S81-DSDV-LIVE	S81		-	2026-12-24 04:52	live	COORD	post 2026-12-24 04:52
-S81-GROWTH-PLAN	S81		-	2026-12-24 06:56	live	COORD	post 2026-12-24 06:56
+S81-COL-STAGE2	S81		-	2026-12-24 07:58	live	COORD	post 2026-12-24 07:58
+S81-COLUMNS-1221	S81		-	2026-12-24 07:58	live	COORD	post 2026-12-24 07:58
+S81-COLUMNS	S81		-	2026-12-24 07:58	live	COORD	post 2026-12-24 07:58
+S81-DSDV-DEAD	S81		-	2026-12-24 07:37	live	COORD	post 2026-12-24 07:37
+S81-DSDV-LIVE	S81		-	2026-12-24 07:59	live	COORD	post 2026-12-24 07:59
+S81-GROWTH-PLAN	S81		-	2026-12-24 07:46	live	COORD	post 2026-12-24 07:46
 S81-LANE	S81		-	2026-12-24 04:29	live	COORD	post 2026-12-24 04:29
-S81-OUTLINE-FIT	S81		-	2026-12-24 06:54	live	COORD	post 2026-12-24 06:54
-S81-WIDE-A4	S81		-	2026-12-24 07:01	live-with-jobs	COORD	automatic job lines only: no stamped post by the lane
+S81-LEAF-SIGN	S81		-	2026-12-24 07:41	live-with-jobs	COORD	automatic job lines only: no stamped post by the lane
+S81-OUTLINE-FIT	S81		-	2026-12-24 08:06	live	COORD	post 2026-12-24 08:06
+S81-WIDE-A4	S81		-	2026-12-24 08:01	live-with-jobs	COORD	automatic job lines only: no stamped post by the lane
 SEAM-REVIEW			-	2026-12-23 18:11	live-with-jobs	COORD	running unit or container, last post 2026-12-23 18:11
-SIGN-HEAD	HEAD		-	2026-12-24 04:38	live	COORD	post 2026-12-24 04:38
-SIGN-KV	KV		-	2026-12-24 07:06	live	COORD	post 2026-12-24 07:06
-SIGN-KV2			-	2026-12-24 06:46	live	COORD	post 2026-12-24 06:46
-SIGN-QC-REST	QC		-	2026-12-24 06:38	live	QC-PUB	post 2026-12-24 06:38
-SIGN-QC-SLE	QC		-	2026-12-24 06:15	live	QC-PUB	post 2026-12-24 06:15
-SIGN-QC-SLW	QC		-	2026-12-24 06:57	live	QC-PUB	post 2026-12-24 06:57
-SIGN-S81-1222	S81		-	2026-12-24 06:46	live	COORD	post 2026-12-24 06:46
-SIGN-S81	S81		-	2026-12-24 06:46	live	COORD	post 2026-12-24 06:46
+SIGN-HEAD	HEAD		-	2026-12-24 07:57	live	COORD	post 2026-12-24 07:57
+SIGN-KV	KV		-	2026-12-24 07:33	live	COORD	post 2026-12-24 07:33
+SIGN-KV2			-	2026-12-24 07:56	live	COORD	post 2026-12-24 07:56
+SIGN-QC-REST	QC		-	2026-12-24 07:36	live	QC-PUB	post 2026-12-24 07:36
+SIGN-QC-SLE	QC		-	2026-12-24 07:32	live	QC-PUB	post 2026-12-24 07:32
+SIGN-QC-SLW	QC		-	2026-12-24 07:59	live	QC-PUB	post 2026-12-24 07:59
+SIGN-S81-1222	S81		-	2026-12-24 07:43	live	COORD	post 2026-12-24 07:43
+SIGN-S81	S81		-	2026-12-24 07:49	live	COORD	post 2026-12-24 07:49
 SIGNED-DRC-SWEEP2			-	2026-12-24 03:09	live	COORD	post 2026-12-24 03:09
-SPREAD-TOOL			-	2026-12-24 06:04	live-with-jobs	COORD	automatic job lines only: no stamped post by the lane
+SPREAD-TOOL			-	2026-12-24 07:40	live-with-jobs	COORD	automatic job lines only: no stamped post by the lane
 SVC-LO-RTL-QC	QC		-	2026-12-24 04:16	live-with-jobs	QC-PUB	automatic job lines only: no stamped post by the lane
 SVC-LO-RTL			-	2026-12-24 05:04	live	COORD	post 2026-12-24 05:04
 TOOLFIX			-	2026-12-24 05:52	live	COORD	post 2026-12-24 05:52
-W5SIDE			-	2026-12-24 06:38	live-with-jobs	COORD	automatic job lines only: no stamped post by the lane
-hub-coord			-	2026-12-24 01:52	live-with-jobs	COORD	automatic job lines only: no stamped post by the lane
-private			-	2026-12-24 07:01	live-with-jobs	COORD	automatic job lines only: no stamped post by the lane
+W5SIDE			-	2026-12-24 08:00	live-with-jobs	COORD	automatic job lines only: no stamped post by the lane
+hub-coord			-	2026-12-24 07:14	live-with-jobs	COORD	automatic job lines only: no stamped post by the lane
+private			-	2026-12-24 07:52	live-with-jobs	COORD	automatic job lines only: no stamped post by the lane
 rt-data			-	2026-12-22 04:54	live-with-jobs	COORD	running unit or container, last post 2026-12-22 04:54
