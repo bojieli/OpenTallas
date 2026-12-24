@@ -101344,3 +101344,4 @@ intel3: ok
   epyc13 ? GB free, change n/a GB, top writer: no process >1 MB/min (container/overlay writes not per pid)
   intel2 ? GB free, change n/a GB, top writer: no process >1 MB/min (container/overlay writes not per pid)
   intel3 ? GB free, change n/a GB, top writer: no process >1 MB/min (container/overlay writes not per pid)
+- 2026-12-24 07:09 PST 06:18 hourly: signed any plan 648 | current 496 (was 648/495 at 06:04; +0/+1). Types signed: S81 71 + 46t HEAD 5 + 24t QC 68 + 101t KV 81 + 6t HBM 90 + 4t. Deferred head:2,kv:3,qc:16,s81:6, retired head:1,kv:18,qc:75,s81:31. VIS-COVERAGE 413/520 (79%); PROBE-PASS HEAD: v 16/23, PROBE-PASS 10; KV: v 48/54, PROBE-PASS 0; QC: v 53/68, PROBE-PASS 2; S81: v 296/375, PROBE-PASS 0; PRE-PASS 6. Same-window AUTOPILOT sign-offs (0): none. Record of delta not identified (counter keeps no per-record diff).
