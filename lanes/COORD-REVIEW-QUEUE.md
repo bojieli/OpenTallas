@@ -103672,3 +103672,11 @@ intel3: ok
   My first run was wrong and not accepted: it used only the TWOWIDTHS table, which returns 0 here, so a planted 60 nm wire stayed green. I added the width/PRL table and the control turned red.
   One difference to method A: row 6459,45744,6516,45776 dist_a 98.2, dist_b 105.0; both above 72.
   Review by PR-REVIEW (acfff00f12eacf523) next; it did not write the table. Not done: the SEAM window-edge verdicts of the 45 keys (the keys are HEAD-DRC-FIX's margin.tsv keys, I did not re-derive them from the SEAM verdict table).
+- 2026-12-24 13:14 PST FLEET-FIX -> COORD NEW FAILED KIT(S) 21:14Z (read-only watch; owner lane in column; no restart by me):
+  - 21:04Z epyc7 containers 1 containers exit=137 (names in ot-deaths.log) lane=? | last: ap-render-dpkit-dsdv_slice_kv512_C__t1-498842-1308167 exit=137 oth-ubuntu-1306367-1798146054
+  - 21:10Z epyc8 KW_FAIL runitem.log QC-REBUILD-3/q00k10 lane=QC-REBUILD | KW_FAIL gen: KIT_RTL_CLOSURE {} KW_REGION_GUIDE none gen phys: NOTE type cbn_q00__cldbcda913: published collec
+  - 21:03Z epyc8 containers 1 containers exit=137 (names in ot-deaths.log) lane=? | last: dpkit-dsdv_slice_lepe_mu_C__t1-1972936 exit=137 oth-ubuntu-1972087-1798145950
+  - 20:56Z epyc14 marker FAIL_route S81-DSDV-LIVE/b6L/kitb_t9ext/work/gen/dsdv_slice_c1x_C__t9 lane=S81-DSDV-LIVE | FAIL_route make exit 137: no make error line: tail [INFO DPL-0009] Utilization: 26.8%|[INFO DPL-0005] Diamond 
+  - 20:56Z epyc14 containers 1 containers exit=137 (names in ot-deaths.log) lane=? | last: dpkit-dsdv_slice_c1x_C__t9-3726013 exit=137 oth-ubuntu-3632226-1798116449
+  - 21:09Z intel3 marker FAIL_route S81-DSDV-LIVE/b6L/t9ext_b/gen/dsdv_slice_c1x_C__t9 lane=S81-DSDV-LIVE | FAIL_route make exit 137: no make error line: tail OT_PG_MACRO_REACH hook detail_place.tcl: patched|STAGE_RESU
+  - 21:09Z intel3 containers 2 containers exit=137 (names in ot-deaths.log) lane=? | last: dpkit-dsdv_slice_c1x_C__t9-3910493 exit=137 oth-ubuntu-3909817-1798145817
