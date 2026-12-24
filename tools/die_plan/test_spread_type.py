@@ -1396,3 +1396,19 @@ def test_cascade_minus_direction_does_not_push_a_wide_neighbour_that_lies_ahead_
     newr = [(0.0, 102.0, 500.0, 200.0), (100.0, 0.0, 140.0, 100.0)]
     mv, short = S._cascade(newr, 1, 0, -1, (110.0, 0.0, 150.0, 100.0), 4.32, 2000.0, 2000.0, 10.0)
     assert mv is not None and 1 in mv and 0 not in mv
+
+
+def test_shift_moves_matching_macros_with_followers_and_refuses_overlap(tmp_path):
+    import json
+    P = _plan(_packed())
+    P["partition_types"]["T"]["relay_sites"] = {"r": [216.0 + 5.0, 34.56 + 5.0]}        # sits on macro b: follows it
+    src = tmp_path / "p.json"
+    src.write_text(json.dumps(P))
+    out, rep = tmp_path / "o.json", tmp_path / "r.json"
+    rc = S.main([str(src), "T", str(out), "--no-spread", "--no-tap-fix", "--shift", "^b$,100.0,0.0", "--report", str(rep)])
+    Q = json.load(open(out))["partition_types"]["T"]
+    ms = {m["inst"]: m["origin_um"] for k in ("hard_cores", "contents") for m in Q.get(k, []) if "origin_um" in m}
+    assert rc == 0 and ms["b"] == [316.0, 34.56] and ms["a"] == [34.56, 34.56]
+    assert Q["relay_sites"]["r"][0] > 300.0                                              # the follower moved with a
+    rc = S.main([str(src), "T", str(tmp_path / "o2.json"), "--no-spread", "--no-tap-fix", "--shift", "^a$,200.0,0.0", "--report", str(rep)])   # a lands on b
+    assert rc == 3 and not (tmp_path / "o2.json").exists() and any("overlap" in e for e in json.load(open(rep))["row_errors"])

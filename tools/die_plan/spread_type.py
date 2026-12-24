@@ -1667,6 +1667,8 @@ def main(argv=None):
     ap.add_argument("--band-buses", default=None, help="comma list: only these landing bands are keep-clear and gated (default all)")
     ap.add_argument("--no-spread", action="store_true", help="skip the spreading: only the keep-clear (bands, --keep-clear) pass moves macros")
     ap.add_argument("--group-mode", choices=("mem", "gap", "none"), default="mem")
+    ap.add_argument("--shift", action="append", default=None, metavar="REGEX,DX,DY",
+                    help="after the spread: move every macro whose instance name matches REGEX (re.search) by DX,DY um (repeatable; followers move with it; overlap / outline are re-verified)")
     ap.add_argument("--bit-pad", type=float, default=0.0, help="keep bit sites this far (um) off every macro box (RS t6: 1.0)")
     ap.add_argument("--bit-radius", type=float, default=60.0, help="radius for ft_bit_sites.legalize_slots after the move")
     ap.add_argument("--tap-rule60", action="store_true", help="taps follow only a macro within the follow radius (old rule) instead of the sinks they fed")
@@ -1706,6 +1708,25 @@ def main(argv=None):
     global BAND_BUSES
     BAND_BUSES = set(a.band_buses.split(",")) if a.band_buses else None
     t, ms, old, cur, disp, info = spread(P, a.type, a.floor, a.min_gap, a.margin, (a.grow_x, a.grow_y), demand, a.hot_factor, a.net_span, a.group_gap, a.group_mode, a.keep_clear, a.no_spread)
+    if a.shift:
+        import re as _re
+        W_, H_ = t["outline_um"]
+        moved_i = set()
+        for spec in a.shift:
+            pat, dx, dy = spec.rsplit(",", 2)
+            dx, dy = float(dx), float(dy)
+            for i, m in enumerate(ms):
+                if _re.search(pat, m["inst"]):
+                    m["origin_um"] = [round(m["origin_um"][0] + dx, 6), round(m["origin_um"][1] + dy, 6)]
+                    cur[i] = (cur[i][0] + dx, cur[i][1] + dy, cur[i][2] + dx, cur[i][3] + dy)
+                    disp[i] = (disp[i][0] + dx, disp[i][1] + dy)
+                    moved_i.add(i)
+        serr = [re_.sub(r"overlap (\d+) (\d+)", lambda mo: "overlap %s %s" % (ms[int(mo.group(1))]["inst"], ms[int(mo.group(2))]["inst"]), e) for e in verify(cur, cur, W_, H_, free=moved_i) for re_ in (_re,)]
+        if serr:
+            print("--shift: " + "; ".join(serr[:5]), file=sys.stderr)
+            if a.report:
+                json.dump({"type": a.type, "row_errors": ["shift: " + e for e in serr[:20]]}, open(a.report, "w"), indent=1)
+            return 3
     if orig_org is not None:                                  # followers and the report measure against the ORIGINAL placement
         old = []
         disp = []
