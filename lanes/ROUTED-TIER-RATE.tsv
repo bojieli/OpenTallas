@@ -6398,3 +6398,13 @@
 2026-12-24 01:38 qc provisional_tile_composed=0 (tile-composed, no assembled routed block: NOT counted as signed off or stage 1)
 2026-12-24 01:38 kv provisional_tile_composed=0 (tile-composed, no assembled routed block: NOT counted as signed off or stage 1)
 2026-12-24 01:38 hbm provisional_tile_composed=0 (tile-composed, no assembled routed block: NOT counted as signed off or stage 1)
+2026-12-24 01:57 ? records=1521 signed_off=0 routed=0 routed_drc=0 routed_timing=0 routed_unverified=0 routed_by_signoff=0 signed_conflict=0 EXTRACTED
+2026-12-24 01:57 KV records=2 signed_off=0 routed=2 routed_drc=2 routed_timing=0 routed_unverified=0 routed_by_signoff=0 signed_conflict=0 EXTRACTED
+2026-12-24 01:57 QC records=4 signed_off=0 routed=4 routed_drc=4 routed_timing=4 routed_unverified=0 routed_by_signoff=0 signed_conflict=0 EXTRACTED
+2026-12-24 01:57 _ records=6 signed_off=0 routed=6 routed_drc=6 routed_timing=5 routed_unverified=0 routed_by_signoff=0 signed_conflict=0 EXTRACTED
+2026-12-24 01:57 audit records=15 signed_off=0 routed=0 routed_drc=0 routed_timing=0 routed_unverified=0 routed_by_signoff=0 signed_conflict=0 EXTRACTED
+2026-12-24 01:57 hbm records=108 signed_off=101 routed=101 routed_drc=101 routed_timing=101 routed_unverified=2 routed_by_signoff=2 signed_conflict=0 EXTRACTED
+2026-12-24 01:57 qwen_compute records=951 signed_off=565 routed=832 routed_drc=753 routed_timing=684 routed_unverified=12 routed_by_signoff=109 signed_conflict=2 EXTRACTED
+2026-12-24 01:57 qwen_kvsys records=385 signed_off=160 routed=346 routed_drc=232 routed_timing=179 routed_unverified=0 routed_by_signoff=53 signed_conflict=2 EXTRACTED
+2026-12-24 01:57 s81 records=1087 signed_off=378 routed=847 routed_drc=620 routed_timing=431 routed_unverified=0 routed_by_signoff=31 signed_conflict=1 EXTRACTED
+2026-12-24 01:57 s81_head records=366 signed_off=238 routed=304 routed_drc=289 routed_timing=257 routed_unverified=0 routed_by_signoff=42 signed_conflict=1 EXTRACTED
