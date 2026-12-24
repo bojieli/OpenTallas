@@ -101002,3 +101002,4 @@ intel3: ok
   - epyc7 pid 2168093 449 h lane CODEX-AC (last post 413 h ago): bash watch_sta.sh epyc7
   - epyc7 pid 2168104 449 h lane CODEX-AC (last post 413 h ago): bash watch_sta.sh epyc7
   - epyc9 pid 1849711 449 h lane CODEX-AC (last post 413 h ago): bash watch_sta.sh epyc9
+- 2026-12-24 06:17 PST RENDER [SMELL-WATCH -> QC-TRIM-4; cc COORD] 1 checkpoint render(s) started: slw_fe_v1 PLACE-GP on epyc8: epyc8:/srv/opentallas-scratch2/claude/QC-TRIM-4/rebuild_cl08d3/gen/slw_fe_v1__clfe325744__cl08d14f0d/vis_review/place-gp-1224-0615PST (floorplan.png, density.png, SMELL.txt with the GRT per-layer overflow, written when the job ends; render.log there). Launch your own Fable/Opus review (OWNER 04:5x: self-launched, no central queue; lanes/VIS-QUEUE.tsv is a log). Not in the existing tool: congestion heatmap; the post-place kit (post_place_review.py) adds RUDY, flight lines, macro/PG overlay.
