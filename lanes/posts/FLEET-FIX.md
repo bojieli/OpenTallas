@@ -4337,3 +4337,11 @@
   | epyc13 | 103 GB | 1 (110 GB, oldest 0.0 h) | 467 GB free | new folders ok |
   | epyc14 | 179 GB | 0 | 357 GB free | new folders ok |
   | intel3 | 120 GB | 0 | 111 GB free | new job folders REFUSED (DRAINING) |
+- 2026-12-24 10:20 PST FLEET-FIX -> COORD NEW FAILED KIT(S) 18:20Z (read-only watch; owner lane in column; no restart by me):
+  - 18:00Z epyc8 runitem runitem-kv3_pv_v1n-4ee0248f  lane=KV-PV-REBUILD | (no error line in journal)
+  - 18:11Z epyc10 runitem runitem-svc_lo_dsdv_svc_rs__t1-b3f1465d  lane=CLOSURE-SVC-LO | (no error line in journal)
+  - 18:10Z epyc10 KW_FAIL runitem.log CLOSURE-SVC-LO/lane1222/arm_p_b2t1s lane=CLOSURE-SVC-LO | KW_FAIL place: KW_PLACE_START 1798135738 kwp-39152622c1a31d573089 KW_PLACE_TRY 0 ot-run: io pressure full avg6
+  - 18:11Z epyc10 KW_FAIL CHAIN.log CLOSURE-SVC-LO/lane1222/arm_p_b2t1s lane=CLOSURE-SVC-LO | 2026-12-24T18:11:00Z STOP FAIL rc=1: KW_FAIL place: KW_PLACE_START 1798135738 kwp-39152622c1a31d573089 KW_PLAC
+  - 18:16Z epyc10 containers 6 containers exit=137 (names in ot-deaths.log) lane=? | last: dpkit-dsdv_slice_c1x_C__t8-3956118 exit=137 oth-ubuntu-3953905-1798135616
+  - 18:12Z epyc14 marker FAIL_PLACE_HPWL S81-DSDV-DEAD/b5/armb_trial_t7Xc/gen/dsdv_slice_c1x_C__t7 lane=S81-DSDV-DEAD | PLACE-HPWL: global placement left at HPWL 7.0784e+07 um = 2.58 x its converged minimum (limit 1.3; per netlist
+  - 18:13Z epyc14 containers 5 containers exit=137 (names in ot-deaths.log) lane=? | last: dpkit-dsdv_slice_c1x_C__t8-3823810 exit=137 oth-ubuntu-3823530-1798117265
