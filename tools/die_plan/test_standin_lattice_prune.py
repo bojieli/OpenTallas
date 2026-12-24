@@ -86,3 +86,15 @@ def test_main_prunes_only_with_the_flag_and_writes_the_pruned_rows_to_plan_and_o
     assert len(on["partition_types"]["mid"]["reset"]["extra_relays"]) == n_off - 1
     op = next(x for x in opson["ops"] if x["path"].endswith("/reset/extra_relays"))
     assert op["value"] == on["partition_types"]["mid"]["reset"]["extra_relays"] and sum(x["path"].endswith("/reset/extra_relays") for x in opson["ops"]) == 1
+
+
+def test_a_whole_unused_chain_hanging_on_a_generated_relay_is_dropped_and_a_used_one_is_kept():
+    chain = [dict(name="rst_rl_2158", parent="rst_rl_1508", depth=9, xy=[1.0, 1.0], reason="stand-in for fstart_0"),
+             dict(name="rst_rl_2159", parent="rst_rl_2158", depth=10, xy=[2.0, 1.0], reason="stand-in for fstart_0"),
+             dict(name="rst_rl_2160", parent="rst_rl_2159", depth=11, xy=[3.0, 1.0], reason="stand-in for fstart_0")]
+    kept, gone = F.prune_orphan_standins(chain, ["rst_rl_1508"])                         # the landing now sits on the generated relay itself
+    assert kept == [] and gone == ["rst_rl_2158", "rst_rl_2159", "rst_rl_2160"]
+    kept, gone = F.prune_orphan_standins(chain, ["rst_rl_2159"])                         # a landing on the middle row keeps the head, drops the tail
+    assert [r["name"] for r in kept] == ["rst_rl_2158", "rst_rl_2159"] and gone == ["rst_rl_2160"]
+    kept, gone = F.prune_orphan_standins(chain, ["rst_rl_2160", "rst_rl_1508"])
+    assert gone == [] and kept == chain
