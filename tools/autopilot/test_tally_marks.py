@@ -1242,6 +1242,7 @@ def test_strap_margin_row_with_a_complete_table_dismisses_its_markers_in_a_mixed
     ("disagree", dict(rows=_margin_rows([0, 1, 2], over={1: {"dist_b_nm": "83"}})), "differ"),
     ("same_method", dict(rows=_margin_rows([0, 1, 2], over={1: {"method_b": "meas.py (odb shapes)"}})), "two different methods"),
     ("required_not_max", dict(rows=_margin_rows([0, 1, 2], over={1: {"required_nm": "64"}})), "is not max"),
+    ("required_all_zero", dict(rows=_margin_rows([0, 1, 2], over={1: {"required_layer_nm": "0", "required_net_nm": "0", "required_nm": "0", "dist_a_nm": "0", "dist_b_nm": "0"}})), "is not max"),
     ("required_net_wins", dict(rows=_margin_rows([0, 1, 2], over={1: {"required_net_nm": "90", "required_nm": "90"}})), "below the required"),
     ("no_nearest", dict(rows=_margin_rows([0, 1, 2], over={1: {"nearest_layer": ""}})), "no nearest real metal"),
     ("marker_missing", dict(rows=_margin_rows([0, 1])), "1 missing"),
