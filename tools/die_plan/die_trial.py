@@ -8268,6 +8268,11 @@ def write_kit(plan_path, out, views=None, leaf_um=600.0, rep_um=450.0, coarse=0.
         check_region_feed(raw, json.loads(Path(regions).read_text()), json.loads(Path(tree_opts["feed"]).read_text()), region_dme_only)
     import plan_inputs
     plan_inputs.check(P)   # HEAD-CROSSING-1119: every relative plan input (core pins_file, native census) named up front
+    import ft_leg_gate
+    try:
+        ft_leg_gate.check(raw)   # die kit: all types abstract -> ft legs > OT_FT_LEG_MAX_UM (405 um) are REPORTED only (S81-OUTLINE-FIT 12-24)
+    except Exception as exc:   # noqa: BLE001 - report only: the gate never aborts a die kit
+        print('ft_leg_gate: WARNING cannot judge the plan (%s: %s); die kit continues' % (type(exc).__name__, str(exc)[:200]), flush=True)
     view_ok, view_refused = closed_view_candidates(P, views)
     _vt_run, _vt_waived = ensure_view_taps(P, view_ok, views, NO_VIEW_TAPS_WAIVER)
     require_taps_on_pins(P, view_ok, NO_VIEW_TAPS_WAIVER)
