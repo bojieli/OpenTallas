@@ -3656,3 +3656,7 @@
   - 11:03Z epyc9 containers 2 containers exit=137 (names in ot-deaths.log) lane=? | last: so_73140_ff_94869 exit=137 oth-ubuntu-72438-1798109836
   - 10:59Z epyc10 containers 2 containers exit=137 (names in ot-deaths.log) lane=? | last: so_894544_ff_97224 exit=137 oth-ubuntu-893528-1798109678
   - 11:09Z intel3 marker NEXT_ITERATION.json M11-SVC-HI/dpl/nr34_t5atta lane=M11-SVC-HI | }
+- 2026-12-24 03:15 PST FLEET-FIX [FLEET-FIX -> COORD] WAITER TABLE 11:15Z [intel2 back above 100 GB: new folders allowed, heavy routes still do not belong there (COORD); hosts under 50 GB scratch2 do not admit], waiting >15 min only, unfinished HEAD/QC first by age (epyc13 excluded as a target; epyc9 keeps 100 GB for HEAD; epyc7, epyc10, epyc14, intel2 open to all lanes (COORD 12-23); epyc10: no new job over 32 GB):
+  22 min | SIGN-HEAD | ..tallas-scratch2/claude/SIGN-HEAD/stub14/hd_ctl_n | asked epyc10 | declared 45 -> keep (?) | gate@epyc10 ot-heavy: BLOCKED 20 min on civil-redfish by memory: SIMPLE_PEAK: MemAvailable 42 - 48 hea | admits now: epyc8,intel3,epyc9
+  22 min | SIGN-HEAD | ..entallas-scratch2/claude/SIGN-HEAD/stub14/hd_ctl | asked epyc10 | declared 45 -> keep (?) | gate@epyc10 ot-heavy: BLOCKED 20 min on civil-redfish by memory: SIMPLE_PEAK: MemAvailable 44 - 48 hea | admits now: epyc8,intel3,epyc9
+  22 min | SIGN-HEAD | ..allas-scratch2/claude/SIGN-HEAD/stub14/hd_host_n | asked epyc10 | declared 45 -> keep (?) | gate@epyc10 ot-heavy: BLOCKED 20 min on civil-redfish by memory: SIMPLE_PEAK: MemAvailable 34 - 48 hea | admits now: epyc8,intel3,epyc9
