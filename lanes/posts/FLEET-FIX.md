@@ -3834,3 +3834,14 @@
 - 2026-12-24 05:36 PST FLEET-FIX -> COORD NEW FAILED KIT(S) 13:36Z (read-only watch; owner lane in column; no restart by me):
   - 13:28Z epyc10 containers 2 containers exit=137 (names in ot-deaths.log) lane=? | last: otc-814862-1008 exit=137 oth-ubuntu-813965-1798118770
   - 13:25Z intel3 marker FAIL_route private/QC-REBUILD-3/armW2/W69/kit/cbf_q00_s2 lane=QC-REBUILD | FAIL_route make exit 127: no make error line: tail Took 150 seconds: write_abstract_lef -bloat_occupied_layers
+- 2026-12-24 05:41 PST FLEET-FIX HOST TABLE 13:41Z (from ot-run --status; read before submitting: existing lane folders only on DRAINING hosts; no kits/binds/routes on intel2 until its scratch2 > 200 GB)
+  | host | admits memory | waiters | scratch2 | new folders |
+  |---|---|---|---|---|
+  | intel2 | 40 GB | 0 | 381 GB free | new folders ok |
+  | epyc7 | 53 GB | 0 | 577 GB free | new folders ok |
+  | epyc8 | 304 GB | 0 | 510 GB free | new folders ok |
+  | epyc9 | 122 GB | 0 | 488 GB free | new folders ok |
+  | epyc10 | 224 GB | 6 (288 GB, oldest 0.2 h) | 387 GB free | new folders ok |
+  | epyc13 | 171 GB | 0 | 278 GB free | new folders ok |
+  | epyc14 | 260 GB | 0 | 598 GB free | new folders ok |
+  | intel3 | 207 GB | 0 | 241 GB free | new folders ok |
