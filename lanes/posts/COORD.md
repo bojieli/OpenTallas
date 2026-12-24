@@ -11030,3 +11030,4 @@
 - 2026-12-24 10:40 PST FLEET epyc8 disk 10:40 PST: 95% used, 420 GB free (posted on change only: bucket or >=15 GB step; last 444 GB)
 - 2026-12-24 10:50 PST FLEET epyc8 disk 10:50 PST: 95% used, 405 GB free (posted on change only: bucket or >=15 GB step; last 420 GB)
 - 2026-12-24 10:51 PST FLEET-FIX ALARM local machine / free 28 GB < 40 GB
+- 2026-12-24 10:53 PST FLEET-FIX URGENT TO COORD (direct): local machine / free 10 GB < 20 GB
