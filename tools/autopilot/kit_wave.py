@@ -2106,6 +2106,27 @@ def kit_guard_rm_cmd(W, spec_dir, rm):
     return (f"if [ -s {f} ] && ! grep -qF {shlex.quote(json.dumps(str(spec_dir))[1:-1])} {f}; then echo KW_KIT_PATH_IN_USE $(cat {f}); exit 3; fi; {rm}")
 
 
+COPYBACK_ODB_RE = re.compile(r"(?m)^([0-9a-f]{64})  (/\S*3_place\.odb)$")
+
+
+def odb_sha_cmd(K):
+    """COORD 12-24 (KV-PV-REBUILD kv3_pv_v3 R2e_v8: place rc 0 on epyc8, pull / push_gen rc 0, nothing arrived, clean_* removed the only copy):
+    the shell that prints '<sha256>  <path>' of every 3_place.odb of the kit on one host (nothing when there is none)."""
+    k = shlex.quote(str(K))
+    return f'for f in {k}/run/results/asap7/*/base/3_place.odb; do [ -f "$f" ] && sha256sum "$f"; done; true'
+
+
+def copyback_verdict(src_txt, dst_txt):
+    """'' when every 3_place.odb of the source host is on the destination with the same sha256 (and there is one); else the reason a clean stage must NOT run"""
+    src, dst = dict((p, h) for h, p in COPYBACK_ODB_RE.findall(src_txt or "")), dict((p, h) for h, p in COPYBACK_ODB_RE.findall(dst_txt or ""))
+    if not src:
+        return "the PLACE host has no 3_place.odb"
+    bad = sorted(p for p in src if dst.get(p) != src[p])
+    if bad:
+        return "3_place.odb of the gen host is " + ("missing" if not dst else "different") + f" ({bad[0]}: source {src[bad[0]][:12]}, destination {(dst.get(bad[0]) or 'none')[:12]})"
+    return ""
+
+
 PROBE_KEEP = ".layer_probe_keep"
 
 
@@ -15019,7 +15040,16 @@ def _run_item(spec_path, resume_reviewed=False, prepared=None, *, active_work):
                     rp, _ = run("pull", ["bash", "-c", f"rsync -a {SSHE} {h}:{q(W)}/gen/ {q(W)}/gen/"], idempotent=True)
                 if not on_hub:
                     rq, _ = run("push_gen", ["bash", "-c", f"rsync -a {SSHE} {q(W)}/gen/ {G}:{q(W)}/gen/"], idempotent=True)
-                if rp == 0 and rq == 0:
+                cb_bad = "pull or push_gen failed" if (rp or rq) else ""
+                if not cb_bad:
+                    # COORD 12-24: a clean stage runs only when the copy on the gen host is proven: every 3_place.odb of the PLACE host is there with the same sha256
+                    _, cb_src = run("copyback_src", remote_argv(h, hub, odb_sha_cmd(K)), idempotent=True)
+                    _, cb_dst = run("copyback_dst", remote_argv(G, hub, odb_sha_cmd(K)), idempotent=True)
+                    cb_bad = copyback_verdict(cb_src, cb_dst)
+                if cb_bad and not (rp or rq):
+                    res["copyback_missing"] = cb_bad
+                    print(f"KW_COPYBACK_MISSING {T}: {cb_bad}; nothing removed, the PLACE host {h} (and the hub relay copy) keep {W}/gen", flush=True)
+                if rp == 0 and rq == 0 and not cb_bad:
                     # the placed kit now lives on the gen host (the only path records/evidence/enqueue name): drop the
                     # PLACE-host and hub relay copies (~2.5 GB per station kit) so scratch floors are not eaten by duplicates
                     for x in sorted({h, hub} - {G}):

@@ -1,4 +1,5 @@
 """KIT-WAVE-2: after the placed kit is back on the gen host, the PLACE-host and hub relay copies are removed"""
+import contextlib
 import json
 import re
 import tempfile
@@ -12,17 +13,22 @@ import kit_wave as KW
 REAL_HOLDER = KW.hold_generation_directory
 
 
-def fake_run_factory(calls, fail_stage=None):
+def fake_run_factory(calls, fail_stage=None, sha_missing=False):
     def fake(argv, capture_output=True, text=True, timeout=None, **_kw):
         s = " ".join(argv)
         calls.append(s)
         out, rc = "", 0
-        if "KW_GEOM_TOOLS_OK" in s:
+        if "mkdir /w/.kit_claim" in s:
+            out = "KW_CLAIMED\n"
+        elif "KW_GEOM_TOOLS_OK" in s:
             out = re.search(r"KW_GEOM_TOOLS_OK [0-9a-f]{16}", s).group(0) + "\n"
         elif "stack13_postgen.py" in s:
             out = "STACK13_POSTGEN PRESENT /w/gen/T: stack13_kit.json present\n"
         elif "run_kit.sh" in s:
             out = "ot-run: RAN on epyc2 (unit oth-1): exit 0\n"
+        elif "sha256sum" in s and "3_place.odb" in s:
+            if not (sha_missing and " intel1 " in f" {s} " and "ssh" in s.split()[0]):          # the copy on the gen host is missing when asked to
+                out = ("b" * 64) + "  /w/gen/T/run/results/asap7/x/base/3_place.odb\n"
         elif "3_place.odb" in s:
             out = "/w/gen/T/run/results/asap7/x/base/3_place.odb\nNumber of cells: 1000\n"
         elif "geom_check.sh" in s:
@@ -44,16 +50,18 @@ def spec(d, gen_host="intel1"):
 
 
 class Clean(unittest.TestCase):
-    def go(self, fail_stage=None, gen_host="intel1"):
+    def go(self, fail_stage=None, gen_host="intel1", sha_missing=False):
         calls = []
         real = KW.subprocess.run
-        KW.subprocess.run = fake_run_factory(calls, fail_stage)
+        KW.subprocess.run = fake_run_factory(calls, fail_stage, sha_missing)
+        holder, KW.hold_generation_directory = KW.hold_generation_directory, lambda *_: contextlib.nullcontext(SimpleNamespace(poll=lambda: None))
         sleep, KW.time.sleep = KW.time.sleep, lambda _s: None      # the fake kit has no render: after_place would wait 2 x 60 s for it
         try:
             with tempfile.TemporaryDirectory() as d:
                 KW.run_item(spec(d, gen_host))
         finally:
             KW.subprocess.run = real
+            KW.hold_generation_directory = holder
             KW.time.sleep = sleep
         return calls
 
@@ -61,10 +69,25 @@ class Clean(unittest.TestCase):
         calls = self.go()
         rm = [c for c in calls if "rm -rf /w/gen" in c and "mkdir" not in c]
         self.assertTrue(any(c.startswith("ssh") and " epyc2 " in f" {c} " for c in rm))
-        self.assertTrue(any(c.startswith("bash -c rm -rf /w/gen") for c in rm))
+        self.assertTrue(any(c.startswith("bash -c if [ -s /w/.kit_claim/owner ]") and c.endswith("rm -rf /w/gen") for c in rm))      # hub relay copy (claim-guarded)
         self.assertFalse(any("intel1" in c for c in rm))                     # never the gen host copy
         i_push = next(i for i, c in enumerate(calls) if "rsync" in c and "intel1:" in c and "/w/gen/ intel1" in c)
         self.assertTrue(all(calls.index(c) > i_push for c in rm))
+
+    def test_no_clean_when_the_odb_did_not_arrive_with_the_same_sha(self):
+        """kv3_pv_v3 R2e_v8 12-24: pull and push rc 0, the odb never reached the gen host, clean removed the only copy"""
+        calls = self.go(sha_missing=True)
+        self.assertTrue([c for c in calls if "sha256sum" in c and "3_place.odb" in c])                  # the proof ran ...
+        self.assertFalse([c for c in calls if "rm -rf /w/gen" in c and "mkdir" not in c])                   # ... and nothing was removed
+
+    def test_copyback_verdict_needs_the_same_sha_for_every_odb(self):
+        a, b = "a" * 64, "b" * 64
+        p = "/w/gen/T/run/results/asap7/x/base/3_place.odb"
+        self.assertEqual(KW.copyback_verdict(f"{a}  {p}\n", f"{a}  {p}\n"), "")
+        self.assertIn("missing", KW.copyback_verdict(f"{a}  {p}\n", ""))
+        self.assertIn("different", KW.copyback_verdict(f"{a}  {p}\n", f"{b}  {p}\n"))
+        self.assertIn("no 3_place.odb", KW.copyback_verdict("", f"{a}  {p}\n"))
+        self.assertIn("different", KW.copyback_verdict(f"{a}  {p}\n{b}  {p}2/3_place.odb\n", f"{a}  {p}\n"))
 
     def test_no_clean_when_push_fails(self):
         calls = self.go(fail_stage="/w/gen/ intel1:")
