@@ -101599,3 +101599,20 @@ intel3: ok
 - 2026-12-24 07:41 PST DIED [DRC-TRUTH-POOL] ot-run otrun-civil-redfish-89951 on civil-redfish: rc=78 after 10 s, ended 15:41:36, log none, cmd: --mem 64 --threads 8 --hosts epyc10 --dir /srv/opentallas-scratch2/claude/DRC-TRUTH-POOL/slw_hc2__cla3497502__cldc737267-a4b1f498c4c6/winctl | class=NOT-RUN cause=NOT-RUN SETUP: NOT-RUN SETUP missing input /srv/opentallas-scratch2/claude/DRC-TRUTH-POOL/slw_hc2__cla3497502__cldc737267-a4b1f498c4c6/winctl2/f/ctl_boxes.tsv
 - 2026-12-24 07:41 PST FLEET-FIX URGENT TO COORD (direct): local machine / free 18 GB < 20 GB
 - 2026-12-24 07:42 PST DIED [SIGN-HEAD] ot-run oth-ubuntu-4166111-1798126912 on mighty-parakeet: rc=139 after 30 s, ended 15:42:15, log /srv/opentallas-scratch2/claude/SIGN-HEAD/tk/eco2/gates/cls/cls.log, cmd: --hosts epyc13 --dir /srv/opentallas-scratch2/claude/SIGN-HEAD/tk/eco2/gates/cls --mem 30 --threads 4 -- docker run --rm --network none --us | class=CRASH-SEGV cause=SIGSEGV (rc 139) | evidence=./cls.log: 15# _PyRun_AnyFileObject in /lib/x86_64-linux-gnu/libpython3.10.so.1.0 ./cls.log: 16# Py_RunMain in /lib/x86_64-linux-gnu/libpython3.10.so.1.0 ./cls.log: 17# main in /OpenROAD-flow-scripts/tools/install/OpenROAD/bin/openroad ./cls.log: 18# 0x0000000000029D90 in /lib/x86_64-linux-gnu/libc.
+- 2026-12-24 07:42 PST QC-MARKS-SLE post41 [QC-MARKS-SLE -> COORD; cc HEAD-DRC-FIX a088e493257c1f0b1]
+  cbn_q00__cldbcda913 (counted db 0114babfbd990434b02a6ff3f87718b66380d45255f353bdbf5e90da5dc19f4a): drc_truth DONE on epyc7, tool sha 18681b3b52ef (rt 9f514288e3c5), rc 1. 814 markers, classA 657, B 0, C 107, D 19, E 17, REAL 14; eol_m4_m7_confirmed 6, unjudged 0. File epyc7:/srv/opentallas-scratch2/claude/QC-MARKS-SLE/dt/cbn_q00_dbcda913_e7/drc_truth.json. Real rows (rule layer box[nm] nets):
+  1 Corner Spacing M2 [643560,2208456,643567,2208474] net228386 (short or non-net source)
+  2 EolKeepOut M2 [93789,924138,93798,924156] clknet_leaf_7_clk_t44 (own-metal cover 0.00)
+  3 EolKeepOut M2 [576562,2030490,576562,2030508] u_bound.u_r8b_strap_r8pad_u_t_0_1_n_a_in/r\[2\]\[130\] + .../net202395 (two-net)
+  4 EolKeepOut M2 [648382,850356,648382,850374] u_bound.u_r8b_strap_r8pad_u_t_1_0_n_a_in/r\[1\]\[311\] + .../net202835 (two-net)
+  5 EolKeepOut M4 [93761,573396,93761,573420] u_bound.u_ist_y_o00_1/net170305 + net229572 (CONFIRMED)
+  6 EolKeepOut M5 [736980,13969,737004,13969] u_bound.u_bin_bc_i10/net236306 + net236343 (CONFIRMED)
+  7 EolKeepOut M5 [1161012,2368059,1161036,2368059] net217761 + net250056 (CONFIRMED)
+  8 EolKeepOut M6 [85055,1159088,85057,1159120] u_bound.nb_i00_q\[153\] + net258132 (CONFIRMED)
+  9 EolKeepOut M6 [706895,69808,706897,69840] u_bound.cland_bc_i10\[382\] + u_bound.u_bin_bc_i10/net235848 (CONFIRMED)
+  10 EolKeepOut M6 [1095599,2483760,1095621,2483792] u_bound.cland_nb_i00\[465\] + \[496\] (CONFIRMED)
+  11 Short M5 [492732,69061,492756,69115] u_bound.cland_bc_i00\[335\]
+  12 Short M5 [684252,69061,684276,69115] u_bound.cland_bc_i10\[235\]
+  13 Short M5 [688284,69061,688308,69115] net2955
+  14 Short M5 [1131180,2484037,1131204,2484091] net2971
+  (single-net Short/Corner rows are tool class "short or non-net source"; I have not judged them.)
