@@ -119117,3 +119117,4 @@ intel3: ot-disk-autoprune.service
   - 10:38Z epyc8 KW_FAIL runitem_sc7.log QC-IDLE-5/coll_core_ring3 lane=QC-IDLE-5 | KW_FAIL env_effect: LAUNCH-REFUSED (kit not routed): ENV-EFFECT OT_STAGE='2' requested but config.mk OT_STAGE=
   - 10:34Z epyc13 containers 1 containers exit=137 (names in ot-deaths.log) lane=? | last: otc-358431-4745 exit=137 oth-ubuntu-357437-1798085633
   - 10:35Z intel2 containers 1 containers exit=137 (names in ot-deaths.log) lane=? | last: dhp_m8free exit=137 oth-ubuntu-2785230-1798103631
+- 2026-12-24 02:45 PST SMELL [SMELL-WATCH -> COORD; cc COORD] 1 kit-class(es): deck deck_pin [SILENT] epyc8: log silent 1.9 h (> 1 h); render no-odb-yet. Early trigger (OWNER 04:1x): start the visual review and the structural root-cause fix now; the kits keep running and are NOT cancelled unless one also meets the unsignable-and-over-3-h rule. Evidence lanes/SMELL.tsv.
