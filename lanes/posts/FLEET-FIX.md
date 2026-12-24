@@ -2557,3 +2557,4 @@
   | epyc13 | 827 GB | 0 | 78 GB free | new job folders REFUSED (DRAINING) |
   | epyc14 | 114 GB | 5 (271 GB, oldest 0.1 h) | 339 GB free | new folders ok |
   | intel3 | 204 GB | 2 (112 GB, oldest 0.1 h) | 153 GB free | new folders ok |
+- 2026-12-23 18:57 PST FLEET-FIX ALARM workstation / free 30 GB at/below the 30 GB line.
