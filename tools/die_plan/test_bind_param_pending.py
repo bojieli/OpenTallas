@@ -102,3 +102,41 @@ class HookTree(unittest.TestCase):
             finally:
                 os.environ.pop("OT_REPO_ROOT", None)
                 os.environ.pop("OT_BIND_HOOK_TREE_OK", None)
+
+
+HOOK_OK = "def regen(ctx):\n    return dict(params={}, record={'ok': 1})\n"
+
+
+class StrictAndReceipt(unittest.TestCase):
+    def _run(self, hook, strict):
+        with tempfile.TemporaryDirectory() as d:
+            s, _ = stub(d, {})
+            (Path(d) / "hook.py").write_text(hook)
+            s.hook_receipt = None
+            if strict:
+                os.environ["OT_BIND_PARAM_STRICT"] = "1"
+            try:
+                bind.Binder.regen_params(s)
+                return s, bind.Binder._param_hook_down(s)
+            finally:
+                os.environ.pop("OT_BIND_PARAM_STRICT", None)
+
+    def test_hook_down_only_when_strict_and_failed(self):
+        self.assertTrue(self._run(HOOK, True)[1])                 # strict + failed hook: follow-up checks skipped
+        self.assertFalse(self._run(HOOK, False)[1])               # strict off: unchanged behaviour (checks run)
+        self.assertFalse(self._run(HOOK_OK, True)[1])             # strict on, hook succeeded: checks run
+        self.assertFalse(self._run(HOOK_OK, False)[1])
+
+    def test_receipt_is_stored_in_param_regen(self):
+        with tempfile.TemporaryDirectory() as d:
+            s, _ = stub(d, {})
+            (Path(d) / "hook.py").write_text(HOOK_OK)
+            s.hook_receipt = None
+            s._hook_tree_receipt = None
+            orig = bind.Binder._hook_tree_receipt
+            bind.Binder._hook_tree_receipt = staticmethod(lambda self, f: {"hook.py": {"sha256": "abc"}})
+            try:
+                bind.Binder.regen_params(s)
+            finally:
+                bind.Binder._hook_tree_receipt = orig
+            self.assertEqual(s.param_regen["hook_receipt"], {"hook.py": {"sha256": "abc"}})

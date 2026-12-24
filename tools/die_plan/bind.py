@@ -3448,6 +3448,11 @@ class Binder:
                                 partitions=len(parts), leaves=n))
         return out, rec
 
+    def _param_hook_down(self):
+        """strict mode (OT_BIND_PARAM_STRICT=1) and a failed param hook: the bind already stops with one PARAM_HOOK_PENDING line;
+        the param_wrap / HARD_CORE_PARAM_ALL checks are skipped (every row would differ only because of the module defaults)"""
+        return os.environ.get("OT_BIND_PARAM_STRICT") == "1" and bool(getattr(self, "param_pending", None))
+
     HOOK_SIBLINGS = ("coll_regen.py", "qc_fabric_transport.py")
 
     def _hook_tree_receipt(self, f):
@@ -3591,6 +3596,8 @@ class Binder:
                     changed.append(row)
                 c.params[k] = str(v)
         self.param_regen = dict(file=str(spec.get("file", "")), changed=changed, derived=derived, record=r.get("record", {}))
+        if getattr(self, "hook_receipt", None):
+            self.param_regen["hook_receipt"] = self.hook_receipt         # which tree's hook (and siblings) produced these values
         if plan_params:
             self.param_regen["plan_leaf_params"] = plan_record
         # DIE-HBM-92-LCHK: the hook's declared fixed-latency contracts (latency_consumers.py checks every instance)
@@ -4391,8 +4398,7 @@ class Binder:
         import hard_core_param
         # QC-START 12-24: under OT_BIND_PARAM_STRICT=1 a failed param hook already stopped the bind with one PARAM_HOOK_PENDING line
         # naming its cause; every param_wrap row would then differ only because the parameters sit at module defaults.
-        _hook_down = os.environ.get("OT_BIND_PARAM_STRICT") == "1" and getattr(self, "param_pending", None)
-        for _m in ([] if _hook_down else hard_core_param.check_bound_text(tn, f.read_text(), t.get("hard_cores"))):
+        for _m in ([] if Binder._param_hook_down(self) else hard_core_param.check_bound_text(tn, f.read_text(), t.get("hard_cores"))):
             self.errors.append(f"HARD_CORE_PARAM_WRAP {_m}")
         for _m in hard_core_param.check_names(tn, t.get("hard_cores")):
             self.errors.append(f"HARD_CORE_PARAM_WRAP {_m}")
@@ -7622,7 +7628,7 @@ def cmd_bind(a):
     E.bindf_record(out, B.base, fl)                  # BINDF-PORTABLE-1129: tree root + content hashes of every bind.f source
     # HCPARAM-ALL 11-15: every hard core, built parameters vs the parameters the bound RTL really instantiates (nested + defaults)
     import hard_core_param_all
-    if not (os.environ.get("OT_BIND_PARAM_STRICT") == "1" and getattr(B, "param_pending", None)):     # see _hook_down above
+    if not Binder._param_hook_down(B):                                    # see _param_hook_down
         B.errors.extend(hard_core_param_all.gate(B, out, fl))
     if getattr(B, "hcparam_stats", None):
         rep["hard_core_param_all"] = B.hcparam_stats
@@ -7689,8 +7695,6 @@ def cmd_bind(a):
         print(f"bind: PARAM-PENDING hook {B.param_pending['hook']} failed ({B.param_pending['status']}): its parameters stay at module defaults; "
               f"plan leaf_params applied: {B.param_pending['plan_leaf_params']}")
     if B.param_regen:
-        if getattr(B, "hook_receipt", None):
-            B.param_regen["hook_receipt"] = B.hook_receipt
         rep["param_regen"] = B.param_regen
         _fresh_write_text(out / "param_regen.json", json.dumps(B.param_regen, indent=1))
     if B.rewire_stats:

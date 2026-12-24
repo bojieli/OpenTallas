@@ -324,3 +324,18 @@ def test_hook_reads_key_from_bound_plan():
     assert v.bt_lat_st_b() == 1
     v.ctx = types.SimpleNamespace(plan={})
     assert v.bt_lat_st_b() is None
+
+
+def test_rd_lift_exact_bits():
+    pads = {}
+    F0.rd_lift(pads, "S", 3)
+    assert pads == {("S.u_ctl", "r_d"): [(0, 255, 3)], ("S.u_ctl", "r_v"): [(0, 0, 3)], ("S.u_ctl", "r_idx"): [(0, 7, 3)],
+                    ("S.u_ctl", "r_last"): [(0, 0, 3)], ("S.u_ctl", "stn_fault"): [(0, 0, 3)]}, pads
+    assert sum(hi - lo + 1 for v in pads.values() for lo, hi, _a in v) == 64 * 4 + 11
+
+
+def test_nb_lift_exact_bits():
+    pads = {}
+    F0.nb_lift(pads, "S", 2)
+    assert pads[("S.u_fup", "l9_c")][0] == (0, 255, 2) and pads[("S.u_fup", "l9_c")][1] == (F0.NB_CTRL[0], F0.NB_CTRL[1], 2), pads
+    assert sum(hi - lo + 1 for v in pads.values() for lo, hi, _a in v) == 64 * 4 + 2
