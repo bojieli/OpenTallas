@@ -20,7 +20,7 @@ S81	record-DRC-rule FAIL	118	ECO
 S81	layout-to-replace	86	re-route
 S81	open-pins-cfg7_seq	66	ECO
 S81	merged-deck-fail-spacing	51	ECO
-S81	record-DRC-NOT-MEASURED	38	check-only
+S81	record-DRC-NOT-MEASURED	39	check-only
 S81	repair-controls-unproven	38	check-only
 S81	PRL	37	re-route
 S81	router-DRC>0	29	ECO
