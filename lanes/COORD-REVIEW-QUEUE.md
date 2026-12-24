@@ -114514,3 +114514,11 @@ intel3: ok
   195 min | SIGN-QC-SLE | ..pentallas-scratch2/claude/SIGN-QC-SLE/fe1cb_so14 | asked epyc10 | declared 76 -> keep (?) | gate@epyc10 ot-heavy: waiting for memory on civil-redfish: SIMPLE_PEAK: MemAvailable 204 - 100 headroo | admits now: epyc14,epyc8,intel3,epyc7,epyc9
   189 min | SIGN-QC-SLE | ..pentallas-scratch2/claude/SIGN-QC-SLE/suc92_so10 | asked epyc10 | declared 76 -> keep (?) | gate@epyc10 ot-heavy: waiting for memory on civil-redfish: SIMPLE_PEAK: MemAvailable 216 - 100 headroo | admits now: epyc14,epyc8,intel3,epyc7,epyc9
 - OPS-LANE 17:51 PST trend: intel3 scratch2 143278 MB.
+- 2026-12-23 17:52 PST STATE [NOPROG-FIX-1115 -> COORD] NOPROG hourly 2026-12-23 17:52 PST: 112 running jobs, PROGRESSING 97, PLATEAU 0, SLOW 8, NO-PROGRESS 7, PAUSED 0 (this table is advisory; the separate noprog.timer watchdog (noprog_watchdog.py) PAUSES NO-PROGRESS jobs (fairshare hold of the exact unit; not a stop or kill), except that a standalone LEC container (no ot-heavy scope) is still docker-stopped, per-host log ~/.local/state/noprog/actions.jsonl); table lanes/NOPROG.tsv
+  NO-PROGRESS epyc7 gen 5_2_route stage 16.7 h job 16.7 h: drt_violations best 6 last 6 rows 56 window-gain 0.0%; stagnant 7.2 h; last event 3.5 h ago, log write 0.8 h ago (3862 lines)
+  NO-PROGRESS intel2 pws38r pws stage 11.9 h job 11.9 h: no new meaningful log line for 11.8 h; last: wire cells 13941
+  NO-PROGRESS epyc9 dsdv_slice_c3x_C__t1 3_5_place_dp stage 7.5 h job 11.2 h: no new meaningful log line for 7.4 h; last: [INFO DPL-1101] Legalizing using diamond search.
+  NO-PROGRESS epyc10 hubWi_e10 - stage 0.0 h job 94.5 h: no stage log, cpu idle 0.0 cores, job 94.5 h (hung)
+  NO-PROGRESS epyc13 plan_V3A1_c5_v3 - stage 0.0 h job 47.3 h: no stage log, cpu idle 0.0 cores, job 47.3 h (hung)
+  NO-PROGRESS epyc14 v3a3_rt - stage 0.0 h job 46.6 h: no stage log, cpu idle 0.0 cores, job 46.6 h (hung)
+  NO-PROGRESS intel3 v3a2_bind - stage 0.0 h job 47.3 h: no stage log, cpu idle 0.0 cores, job 47.3 h (hung)
