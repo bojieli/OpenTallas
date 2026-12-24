@@ -4592,3 +4592,10 @@
   epyc13 ? GB free, change n/a GB, top writer: no process >1 MB/min (container/overlay writes not per pid)
   intel2 ? GB free, change n/a GB, top writer: no process >1 MB/min (container/overlay writes not per pid)
   intel3 ? GB free, change n/a GB, top writer: no process >1 MB/min (container/overlay writes not per pid)
+- 2026-12-24 13:41 PST FLEET-FIX [FLEET-FIX -> COORD] WAITER TABLE 21:41Z [intel2 back above 100 GB: new folders allowed, heavy routes still do not belong there (COORD); hosts under 50 GB scratch2 do not admit], waiting >15 min only, unfinished HEAD/QC first by age (epyc13 excluded as a target; epyc9 keeps 100 GB for HEAD; epyc7, epyc10, epyc14, intel2 open to all lanes (COORD 12-23); epyc10: no new job over 32 GB):
+  31 min | MERGED-DRC | .._col_h9_r2__t1__clce45cab5__pv2833ee2b__0103f73b | asked epyc13 | declared 70 -> keep (?) | gate@epyc13  | admits now: epyc14
+  28 min | SIGN-QC-QFD-OWN | ..GN-QC-QFD-OWN/NKLIST/RBIND_76765eae_DO_NOT_COUNT | asked epyc7 | declared 83 -> keep (?) | client-blocked 1685197 python3 /home/ubuntu/.local/bin/ot-run --hosts epyc7 --strict- | admits now: epyc14
+  24 min | SIGN-QC-QFD-OWN | ..ST/cbn_q00__cl622f65d2_arch_routed3_DO_NOT_COUNT | asked epyc7 | declared 38 -> keep (?) | client-blocked 21:17:23 | admits now: epyc14,epyc10
+  16 min | SIGN-KV2 | ..claude/SIGN-KV2/golden1224/fresh/kv3_pv_pair/rb1 | asked intel3 | declared 39 -> 39 (bind) | gate@intel3 ot-heavy: waiting for memory on helped-puma: SIMPLE_ADMIT: MemAvailable 61 GB - 48 headroo | admits now: epyc14,epyc10
+  16 min | KV-TIME-SIGN | ../srv/opentallas-scratch2/claude/KV-TIME-SIGN | asked intel3 | declared 45 -> keep (?) | gate@intel3 ot-heavy: BLOCKED 10 min on helped-puma by memory: SIMPLE_ADMIT: MemAvailable 67 GB - 48 h | admits now: epyc14,epyc10
+  15 min | MERGED-DRC | .._col_h9_r2__t1__clce45cab5__pvb7e88dd2__7735787a | asked epyc13 | declared 70 -> keep (?) | gate@epyc13  | admits now: epyc14
