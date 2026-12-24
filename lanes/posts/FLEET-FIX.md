@@ -2461,3 +2461,4 @@
   - 02:30Z epyc14 containers 6 containers exit=137 (names in ot-deaths.log) lane=? | last: otc-3414122-10607 exit=137 oth-ubuntu-3413545-1798078565
   - 02:29Z intel3 containers 4 containers exit=137 (names in ot-deaths.log) lane=? | last: so_391608_tt_18514 exit=137 oth-ubuntu-391477-1798079269
 - 2026-12-23 18:42 PST URGENT workstation / (md0p1) below 8 GB free: 7 GB at 02:42Z
+- 2026-12-23 18:43 PST FLEET-FIX [FLEET-FIX -> COORD] 02:43Z epyc9 scratch2 free 327.9 GB (+35.2 GB/h since watch start); epyc8 scratch2 free 131 GB; epyc9 root 167 GB free; OVFSTOP-10 compress job: files/GB orig/GB zst = 82 56.0042 6.40693; last manifest line: DONE 2026-12-23T18:1
