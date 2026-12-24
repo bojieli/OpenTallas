@@ -755,6 +755,7 @@ PUBLISH_INPUTS = ("NOTREAL-MASTER.tsv", "RECORD-PICK-LEGACY.tsv", "COUNT-DO-NOT-
                   "DIE-FIT.tsv",   # R93 N13: decides whether a DIE-BOUND pin may swap a counted unit (die_fit_fits); a change must show in the header
                   "evidence/COUNTED-BYTES-GONE.tsv", "evidence/SIGNED-DRC-SWEEP2/results.tsv", "evidence/SIGNED-DRC-SWEEP2/results-s81-other-lane.tsv",
                   "evidence/S81-DRC-SWEEP-RESULTS.tsv", "evidence/S81-FAM-RECORD-DRC-RESULTS.tsv",
+                  tally_marks.DRC_TRUTH_FILE,      # COORD 12-24: drc_truth load-box results replace the older sweep count of the same full sha
                   # PUBLISH-PATH-TRUTH 12-16: COORD asked for the ledger-row baseline to be committed so a reader can tell WHICH baseline a
                   # number was gated on.  Committing it records the file; hashing it here records WHICH VERSION this particular run gated on,
                   # in the run's own header, which is what the question actually asks.  `absent` until the first publish seeds it.
@@ -1377,6 +1378,12 @@ def _write_locked(items, cache_path, coord, stamp=None):
     if baseline_warn:                                  # COORD R82 (C): never silent, never a publish gate
         print("stage1_tally: ADVISORY " + baseline_warn, file=sys.stderr)
         drift = (drift + "; " if drift else "") + "ADVISORY " + baseline_warn
+    try:
+        tally_marks.drc_truth_check(lanes, rows)     # COORD 12-24: a malformed or mistyped DRC-TRUTH-RESULTS.tsv stops the tally BEFORE any ledger is appended
+    except tally_marks.DrcTruthError as e:
+        raise hub_coord._refusal("DRC-TRUTH-RESULTS.tsv is not valid", "a row of lanes/%s" % tally_marks.DRC_TRUTH_FILE, str(lanes / tally_marks.DRC_TRUTH_FILE),
+                                 "header row, then rows that match their result.json under lanes/evidence/DRC-TRUTH/ and name a counted database", str(e)[:400],
+                                 "fix or remove the named row; the file is never partly read")
     lost = units_left_plan(before, rows, lanes)
     if lost:                                           # COUNT-AUDIT P0: a counted unit vanished by id: log it and publish nothing (never a lower number silently)
         _append(lanes / "COUNT-CHANGES.tsv", "# time\tdie\tunit\tbefore\tafter\treason", left_plan_rows(lost, lanes, "%s run %s" % (stamp, run)))
