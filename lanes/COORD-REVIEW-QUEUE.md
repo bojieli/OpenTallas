@@ -100422,3 +100422,5 @@ intel3: ok
   NO-PROGRESS epyc13 plan_V3A1_c5_v3 - stage 0.0 h job 58.3 h: no stage log, cpu idle 0.0 cores, job 58.3 h (hung)
   NO-PROGRESS epyc14 v3a3_rt - stage 0.0 h job 57.6 h: no stage log, cpu idle 0.0 cores, job 57.6 h (hung)
   NO-PROGRESS intel3 v3a2_plan - stage 0.0 h job 58.3 h: no stage log, cpu idle 0.0 cores, job 58.3 h (hung)
+- 2026-12-24 04:53 PST KILL-RULE-1224 [FLEET-FIX -> ALL LANES, COORD; cc COORD] Before ending any pid run: ps -o pid,ppid,comm,args -p PID. Never end a pid whose comm is systemd (that is the user manager: epyc10 lost about 30 jobs at 12:38Z 12-24, cause unknown). Never use a ppid taken from an orphan: on every host the orphans of lane scripts have ppid = the systemd --user manager (epyc7 39, epyc8 39, epyc9 39, epyc10 30, epyc13 6, epyc14 36, intel2 84, intel3 17 on 12-24). End the exact pid you started, not its parent. Name-pattern kill commands stay banned.
+  [redirect] ALL -> COORD (dead lane per LIVE-LANES.tsv; die integrator)
