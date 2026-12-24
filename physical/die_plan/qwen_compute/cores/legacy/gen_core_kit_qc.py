@@ -789,6 +789,17 @@ def sdc(per, ins, tol, clks, rsts, name, seam=None):
                 "set_driving_cell -lib_cell BUFx4_ASAP7_75t_R -pin Y $non_clk_in\n")
 
 
+def related_lint_ctx(per, related):
+    """EDGE-MIN-1224 (COORD, sta_cland_w515_s_s10): the sdc_lint context of the related roots.  related_sdc emits, per related clock and direction,
+    `set_max_delay -ignore_clock_latency W` and `set_min_delay -ignore_clock_latency 0` (W = per/2 - landing setup); the kit context declares them
+    BOTH as landed clocks and as edge clocks with that same W, so the lint of the sign-off context (edge_clock_cdc) and of this generator
+    (landed_clock_inputs) read the same lines the same way."""
+    if not related:
+        return {}
+    w = per / 2 - sdc_lint.landing_window_setup_ps()
+    return {"landed_clock_inputs": sorted(related), "edge_clock_cdc": {n: w for n in sorted(related)}}
+
+
 def related_sdc(per, related, straps, in_min):
     """QC-SLECTL-B 11-05 (opt-in recipe related_clocks / strap_ports; empty = legacy text unchanged).  related
     {port: [input buses]}: each port (a landing ring's forwarded write clock fclk) is its own RELATED real clock root
@@ -1373,7 +1384,7 @@ def main():
     assert len(buses_in) + len(buses_out) + 1 + len(rel) == len({base(n) for n in names}), "inout / mixed-direction buses"
     floor = {b: IO_BUDGET * per for b in buses_in + buses_out}
     lctx = dict(period_ps=per, insertion_ps=ins, insertion_tol_ps=tol, clock_ports=clks + sorted(rel), inputs=buses_in,
-                **({"landed_clock_inputs": sorted(rel)} if rel else {}), **({"straps": straps} if straps else {}),
+                **related_lint_ctx(per, rel), **({"straps": straps} if straps else {}),
                 outputs=buses_out, unc_setup_ps=sdc_lint.POLICY_SETUP_PS, unc_hold_ps=sdc_lint.POLICY_HOLD_PS,
                 time_unit_ps=1.0, io_floor_ps=floor, port_latency_ps={}, insertion_ff_ps=ib["ff"],
                 **(dict(hold_in_min_ps=seam[0] - seam[1], hold_out_min_ps=-seam[0], seam_hold_ps=seam[1]) if seam else {}))

@@ -559,6 +559,7 @@ def lint(text, *, period_ps, insertion_ps, insertion_tol_ps, clock_ports, inputs
     edge_ex = {}
     cdc_form = (re.compile(r"set_max_delay -ignore_clock_latency (\S+) -from \[get_clocks (\S+)\] -to \[get_clocks (\S+)\]"),
                 re.compile(r"set_false_path -hold -from \[get_clocks (\S+)\] -to \[get_clocks (\S+)\]"))
+    edge_min = re.compile(r"set_min_delay -ignore_clock_latency (\S+) -from \[get_clocks (\S+)\] -to \[get_clocks (\S+)\]")
     for cmd in _split_cmds(text):
         try:
             w = _words(cmd)
@@ -569,19 +570,25 @@ def lint(text, *, period_ps, insertion_ps, insertion_tol_ps, clock_ports, inputs
                 if pad_out.get('pma_tck', {}).get('source_clock_port') != 'clk':
                     err.append('pad_clock: physical export hook without typed pma_tck-from-clk contract')
                 continue
-            if edge_cdc and c in ("set_max_delay", "set_false_path"):
-                m = (cdc_form[0] if c == "set_max_delay" else cdc_form[1]).fullmatch(" ".join(w))
-                ecl = {clk_src[p_]: p_ for p_ in edge_cdc if p_ in clk_src}
+            if edge_cdc and c in ("set_max_delay", "set_min_delay", "set_false_path"):
+                # EDGE-MIN-1224 (COORD): a declared edge clock's hold side is `set_false_path -hold` OR `set_min_delay -ignore_clock_latency V` with
+                # V >= 0 (the min bound 0 says the hold slack is checked against zero: equal to or stricter than no hold check).  A clock that
+                # is also a LANDED clock keeps the landing form (both forms stay with the landing check below).
+                m = (cdc_form[0] if c == "set_max_delay" else edge_min if c == "set_min_delay" else cdc_form[1]).fullmatch(" ".join(w))
+                landed_names = {clk_src.get(q) for q in land_l}
+                ecl = {clk_src[p_]: p_ for p_ in edge_cdc if p_ in clk_src and clk_src[p_] not in landed_names}
                 if m and (m.group(m.lastindex - 1) in ecl or m.group(m.lastindex) in ecl):
                     a_, b_ = m.group(m.lastindex - 1), m.group(m.lastindex)
-                    kind = "max" if c == "set_max_delay" else "hold"
+                    kind = "max" if c == "set_max_delay" else "min" if c == "set_min_delay" else "hold"
                     e_ = a_ if a_ in ecl else b_
                     if {a_, b_} != {e_, "clk"}:
                         err.append(f"edge cdc: exception {a_}->{b_} is not between a declared edge clock and clk: {cmd}")
                         continue
-                    v = _num(m.group(1), "delay") * u if kind == "max" else 0.0
+                    v = _num(m.group(1), "delay") * u if kind in ("max", "min") else 0.0
                     if kind == "max" and abs(v - float(edge_cdc[ecl[e_]])) > EPS:
                         err.append(f"edge cdc: max delay {a_}->{b_} = {v:g} ps, not the declared {edge_cdc[ecl[e_]]:g} ps")
+                    if kind == "min" and v < -EPS:
+                        err.append(f"edge cdc: min delay {a_}->{b_} = {v:g} ps is below 0 (weaker than the hold exception it stands for)")
                     if (kind, a_, b_) in edge_ex:
                         err.append(f"edge cdc: {kind} exception {a_}->{b_} given twice")
                     edge_ex[(kind, a_, b_)] = v
@@ -957,12 +964,13 @@ def lint(text, *, period_ps, insertion_ps, insertion_tol_ps, clock_ports, inputs
                                f"{'from' if a_ else 'to'} a core clock {core}")
     for p_ in edge_cdc:
         n = clk_src.get(p_)
-        if n is None:
-            continue                  # reported as 'clock tap port has no create_clock'
+        if n is None or p_ in land_l:
+            continue                  # no clock: reported as 'clock tap port has no create_clock'; a landed clock: the landing check above owns it
         for k in ("max", "hold"):
             for a_, b_ in ((n, "clk"), ("clk", n)):
-                if (k, a_, b_) not in edge_ex:
-                    err.append(f"edge cdc: declared {n} has no {'set_max_delay' if k == 'max' else 'set_false_path -hold'} {a_}->{b_}")
+                if (k, a_, b_) in edge_ex or (k == "hold" and edge_ex.get(("min", a_, b_), -1.0) >= -EPS):
+                    continue
+                err.append(f"edge cdc: declared {n} has no {'set_max_delay' if k == 'max' else 'set_false_path -hold (or set_min_delay -ignore_clock_latency 0)'} {a_}->{b_}")
     for p_ in pad_cdc:
         n = clk_src.get(p_)
         if n is None:
