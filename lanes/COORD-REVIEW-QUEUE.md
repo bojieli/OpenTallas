@@ -101872,3 +101872,10 @@ intel3: ok
 - 2026-12-24 08:25 PST DISK-CANARY ALERT (FLEET-FIX, epyc7 watch): epyc13 256 MB dsync median of three samples = 81.590545773 s (samples 100.998150209,81.590545773,80.379737123, io PSI avg10/avg60 15.67 16.43) at 16:21Z (limit 20 s): big starts wait on epyc13 until it is under 20 s; no job stopped.
 - OPS-LANE 08:26 PST trend: epyc10 scratch2 531719 MB (floor 50 GB), epyc14 scratch2 463336 MB (floor 150 GB).
 - OPS-LANE 08:26 PST trend: intel3 scratch2 134019 MB.
+- 2026-12-24 08:27 PST FLEET-FIX 30-min disk line 16:26:59Z (epyc7/8 DISK-3, epyc14 DISK-2)
+  epyc9 ? GB free, change n/a GB, top writer: no process >1 MB/min (container/overlay writes not per pid)
+  epyc10 ? GB free, change n/a GB, top writer: no process >1 MB/min (container/overlay writes not per pid)
+  epyc13 ? GB free, change n/a GB, top writer: no process >1 MB/min (container/overlay writes not per pid)
+  intel2 ? GB free, change n/a GB, top writer: no process >1 MB/min (container/overlay writes not per pid)
+  intel3 ? GB free, change n/a GB, top writer: no process >1 MB/min (container/overlay writes not per pid)
+- 2026-12-24 08:27 PST DIED [HEAD-DRC-FIX] ot-run oth-ubuntu-2132998-1798129001 on renewed-glider: rc=1 after 639 s, ended 16:27:17, log /srv/opentallas-scratch2/claude/HEAD-DRC-FIX/ot_s81hd_lep_pair/r1/v/drc_truth.log, cmd: --hosts epyc9 --dir /srv/opentallas-scratch2/claude/HEAD-DRC-FIX/ot_s81hd_lep_pair --mem 20 --threads 8 -- env OT_LANE=HEAD-DRC-FIX python3  | class=DESIGN-FAIL cause=OT-RUN-EVIDENCE ./r1/v/drc_truth.log: DRC_TRUTH markers 479 class_a 405 class_b 0 real 5 odb 5f67efdd8058 | evidence=./r1/v/drc_truth.log: ot-run: io pressure full avg60: epyc9 0.5 % ./r1/v/drc_truth.log: ot-run: -> epyc9 (will queue: admits 13 GB < 20 GB) ./r1/v/drc_truth.log: ot-run: rt pinned for this unit: OT_TOOLSTALE_RT=/srv/opentallas-scratch2/claude/rt/17d6240cde72 (current; TOOLSTALE reference for the who
