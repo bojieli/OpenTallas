@@ -119199,3 +119199,15 @@ intel3: ot-disk-autoprune.service
 - 2026-12-24 03:05 PST FLEET-FIX [FLEET-FIX -> COORD] epyc10 watch 11:05Z: MemAvailable 173 GB; containers HEAD merged DRC 0.0 GB (declared 120), pvec137455 0.0 GB (declared 64, class peak 195). No new job over 32 GB on epyc10 (COORD).
 - 2026-12-24 03:06 PST DIED [CLOSURE-SVC-LO] ot-run oth-ubuntu-3513970-1798110323 on outgoing-giraffe: rc=126 after 93 s, ended 11:06:52, log /srv/opentallas-scratch2/claude/CLOSURE-SVC-LO/lane1222/t2w/restamp.log, cmd: --mem 12 --threads 2 --hosts epyc8 --dir /srv/opentallas-scratch2/claude/CLOSURE-SVC-LO/lane1222/t2w -- bash /srv/opentallas-scratch2/claude | class=SETUP cause=OT-RUN-EVIDENCE ./restamp.log: /srv/opentallas-scratch2/claude/S81-START-PROVIDER/frame_trial.sh: line 14: /sr | evidence=./restamp.log: ot-heavy: admitted on outgoing-giraffe as oth-ubuntu-3513970-1798110323 after 3 s ./restamp.log: plan types 435; rows added 32; partitions added 32; stale-endpoint rows 66 (dropped 66); table rows missing in plan 0 ./restamp.log: SIDECAR /srv/opentallas-scratch2/claude/CLOSURE-SVC-LO/
 - 2026-12-24 03:07 PST FLEET hourly host table (threads running/cap, free threads, load, avail mem):  Launch unpinned or on the hosts with free threads (epyc13, epyc8, epyc10) first.
+- OPS-LANE 03:07 PST trend: epyc10 scratch2 165695 MB (floor 50 GB), epyc14 scratch2 641241 MB (floor 150 GB).
+- 2026-12-24 03:07 PST FLEET-FIX HOST TABLE 11:07Z (from ot-run --status; read before submitting: existing lane folders only on DRAINING hosts; no kits/binds/routes on intel2 until its scratch2 > 200 GB)
+  | host | admits memory | waiters | scratch2 | new folders |
+  |---|---|---|---|---|
+  | intel2 | 233 GB | 0 | 197 GB free | new folders ok |
+  | epyc7 | 94 GB | 0 | 50 GB free | new job folders REFUSED (DRAINING) |
+  | epyc8 | 295 GB | 0 | 272 GB free | new folders ok |
+  | epyc9 | 176 GB | 0 | 347 GB free | new folders ok |
+  | epyc10 | 65 GB | 6 (259 GB, oldest 0.2 h) | 161 GB free | new folders ok |
+  | epyc13 | 131 GB | 0 | 223 GB free | new folders ok |
+  | epyc14 | 233 GB | 0 | 626 GB free | new folders ok |
+  | intel3 | refused | - | - | intel3 REFUSED (scratch disk /srv/opentallas-scratch has 49 GB free < floor 100 GB  |
