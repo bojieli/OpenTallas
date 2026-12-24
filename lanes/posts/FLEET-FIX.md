@@ -3426,3 +3426,14 @@
   - 08:57Z epyc13 containers 1 containers exit=137 (names in ot-deaths.log) lane=? | last: otc-2900170-12569 exit=137 oth-ubuntu-2884301-1798102533
   - 08:56Z intel3 marker FAIL_POSTCTS private/QC-REBUILD-3/armW3/kit/cbf_q00_s2 lane=QC-REBUILD | FAIL_POSTCTS SETUP_TRIAGE pre-route setup estimate below the stop (PLAN-TRIAGE, not routed): OT_POSTCTS_GATE T
   - 08:47Z intel3 containers 1 containers exit=137 (names in ot-deaths.log) lane=? | last: dpkit-slw_su_c__cl19bb38ef-1180097 exit=137 oth-ubuntu-1137837-1798101307
+- 2026-12-24 01:04 PST FLEET-FIX HOST TABLE 09:04Z (from ot-run --status; read before submitting: existing lane folders only on DRAINING hosts; no kits/binds/routes on intel2 until its scratch2 > 200 GB)
+  | host | admits memory | waiters | scratch2 | new folders |
+  |---|---|---|---|---|
+  | intel2 | 297 GB | 0 | 115 GB free | new folders ok |
+  | epyc7 | 27 GB | 0 | 287 GB free | new folders ok |
+  | epyc8 | 114 GB | 8 (501 GB, oldest 0.2 h) | 443 GB free | new folders ok |
+  | epyc9 | 411 GB | 0 | 96 GB free | new folders ok |
+  | epyc10 | 175 GB | 21 (1177 GB, oldest 1.1 h) | 302 GB free | new folders ok |
+  | epyc13 | 282 GB | 0 | 176 GB free | new folders ok |
+  | epyc14 | 119 GB | 0 | 486 GB free | new folders ok |
+  | intel3 | refused | - | - | intel3 REFUSED (scratch disk /srv/opentallas-scratch has 97 GB free < floor 100 GB  |
