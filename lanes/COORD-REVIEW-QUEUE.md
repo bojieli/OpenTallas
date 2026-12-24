@@ -114202,3 +114202,14 @@ intel3: ok
   | epyc14 | 89 GB | 5 (482 GB, oldest 0.1 h) | 548 GB free | new folders ok |
   | intel3 | 619 GB | 0 | 147 GB free | new folders ok |
 - 2026-12-23 16:23 PST FLEET epyc13 hourly: dockerd D-state 0 of 220 threads; io PSI avg10=0.02 avg60=0.71; load 14.60
+- 2026-12-23 16:24 PST [PLACE-S81-LEAF watch] a37-court14[generate_abstract.log  PSL_GRT_RC 0  no NEXT_ITERATION record (no overflow stop)] b57-growN2[generate_abstract.log  PSL_GRT_RC 0  no NEXT_ITERATION record (no overflow stop)] b57-growN3[generate_abstract.log  PSL_GRT_RC 0  no NEXT_ITERATION record (no overflow stop)] d56-court[generate_abstract.log  PSL_GRT_RC 0  no NEXT_ITERATION record (no overflow stop)] e6-growW-rf[generate_abstract.log  PSL_GRT_FINAL Layer Resource Demand Usage (%) Max H / Max V / Total Congestion OT layer overflow final: total ] st14-slot[generate_abstract.log FAIL_route, PSL_GRT_RC 0  no NEXT_ITERATION record (no overflow stop)] st21-court-r250[generate_abstract.log  PSL_GRT_FINAL Layer Resource Demand Usage (%) Max H / Max V / Total Congestion OT layer overflow final: total ] st43-court2[generate_abstract.log  PSL_GRT_RC 21 FAIL_route  overflow 1069 hot [1118.0, 688.0, 1161.0, 731.0]] st43-court3[generate_abstract.log  PSL_GRT_FINAL Layer Resource Demand Usage (%) Max H / Max V / Total Congestion OT layer overflow final: total ] LIVE
+- 2026-12-23 16:25 PST FLEET disk hourly (scratch2 used%, avail): epyc8 98% 199G; epyc14 93% 548G; epyc9 97% 240G; epyc10 93% 551G; epyc7 98% 182G; intel3 96% 148G;
+# UNIT-FAIL 2026-12-23 16:25:01 (hourly; failed systemd user/system units per live host)
+intel2: ok
+epyc7: ok
+epyc8: ok
+epyc9: ok
+epyc10: ok
+epyc13: ok
+epyc14: ok
+intel3: ok
