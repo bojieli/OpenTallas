@@ -1,0 +1,1 @@
+- 2026-12-24 01:14 PST DONE [S81-COL-STAGE2-MDRC] ot-run oth-ubuntu-3393517-1798103552 on mighty-parakeet: rc=0 after 129 s, ended 09:14:36, log none, cmd: --mem 16 --threads 4 --hosts epyc13 --dir /srv/opentallas-scratch2/claude/S81-COL-STAGE2-MDRC/a -- docker run --rm -e PATH=/OpenROAD-flow-sc
