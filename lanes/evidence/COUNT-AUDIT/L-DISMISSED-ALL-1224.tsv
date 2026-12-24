@@ -1,0 +1,10 @@
+die	unit	sha12	signed_in_tally	in_proven_list_0640	real_before_L	real_after_L	L_rows	L_rows_by_rule_layer	result_json	result_sha12	centred_result_exists	note
+KV	qkd_kvs_ctl	38d497c78203	signed-yes	yes	11	0	11	Corner Spacing M2 x10; Lef58EolKeepOut M4 x1	DRC-TRUTH/qkd_kvs_ctl__38d497c78203.result.json	c94d00e12d43	no	proof uses L dismissal; centred test pending
+QC	coll_ft__cla4a25d77	c8760043925c	signed-yes	yes	1	0	1	Lef58EolKeepOut M3 x1	DRC-TRUTH/coll_ft__cla4a25d77__c8760043925c.result.json	e126315fcb7d	no	proof uses L dismissal; centred test pending
+QC	slw_st_a_v2__cl9f076a5c	895e932fdef8	signed-yes	yes	0	0	0		DRC-TRUTH/slw_st_a_v2__cl9f076a5c__895e932fdef8.result.json	4bd81f8fc6c3	no	proof uses L dismissal; centred test pending
+S81	dsdv_eng_rr_h1	016f78086baf	signed-yes	no	4	0	4	Lef58EolKeepOut M2 x2; Lef58EolKeepOut M3 x1; Metal Spacing M1 x1	DRC-TRUTH/dsdv_eng_rr_h1__016f78086baf.result.json	742a19e8d102	no	L basis void, centred test pending; rows left in place (COORD)
+S81	dsdv_gunit_l5f	bf40b340c5f4	signed-yes	yes	4	0	4	Lef58EolKeepOut M2 x3; Lef58EolKeepOut M3 x1	DRC-TRUTH/dsdv_gunit_l5f__bf40b340c5f4.result.json	975e5831474e	no	proof uses L dismissal; centred test pending
+S81	dsfd_bf_front_roots	cf4bae456ed1	signed-yes	yes	1	0	1	Lef58EolKeepOut M3 x1	DRC-TRUTH/dsfd_bf_front_roots__cf4bae456ed1.result.json	a1594a0a367e	no	proof uses L dismissal; centred test pending
+S81	dsfd_node_LLd	932488f00d60	signed-yes	yes	1	0	1	Lef58EolKeepOut M4 x1	DRC-TRUTH/dsfd_node_LLd__932488f00d60.result.json	622e381494c1	no	proof uses L dismissal; centred test pending
+S81	ot_s81sl_xrt1	6a1fb6f8764a	signed-yes	yes	8	0	8	Corner Spacing M2 x2; Lef58EolKeepOut M3 x1; Lef58EolKeepOut M4 x2; Lef58EolKeepOut M5 x1; Lef58EolKeepOut M6 x1; Metal Spacing M1 x1	DRC-TRUTH/ot_s81sl_xrt1__6a1fb6f8764a.result.json	a120052615ae	no	proof uses L dismissal; centred test pending
+# scope: every row of DRC-TRUTH-RESULTS.tsv (the only count path that uses load-box dismissal); waiver units (EDGE-WAIVER verdict.tsv) are listed in EOL-DRYDIFF-1224.tsv
