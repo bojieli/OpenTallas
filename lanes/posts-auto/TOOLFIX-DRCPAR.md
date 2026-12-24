@@ -1,0 +1,1 @@
+- 2026-12-24 14:20 PST DONE [TOOLFIX-DRCPAR] ot-run oth-ubuntu-520621-1798149582 on mighty-parakeet: rc=0 after 1255 s, ended 22:20:30, log /srv/opentallas-scratch2/claude/TOOLFIX-DRCPAR/ser/otrun.log, cmd: --mem 40 --threads 8 --dir /srv/opentallas-scratch2/claude/TOOLFIX-DRCPAR/db --hosts epyc13 -- bash -c cd /srv/opentallas-scratch2/claude/TO
