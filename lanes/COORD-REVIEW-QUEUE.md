@@ -119353,3 +119353,4 @@ intel3: ok
 - 2026-12-24 03:29 PST FLEET epyc13 hourly: dockerd D-state 1 of 220 threads; io PSI avg10=3.35 avg60=2.21; load 94.69
 - OPS-LANE 03:30 PST trend: intel3 scratch2 90542 MB.
 - 2026-12-24 03:30 PST FLEET epyc8 disk 03:30 PST: 97% used, 249 GB free (posted on change only: bucket or >=15 GB step; last 265 GB)
+- 03:30 DIE-QC epyc14 scratch2 free 585 GB, falling 101 GB/h, floor ETA 5 h; exported 2004 tiles, region.odb deleted 1164
