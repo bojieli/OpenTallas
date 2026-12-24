@@ -3797,3 +3797,4 @@
 - 2026-12-24 05:08 PST FLEET-FIX -> COORD NEW FAILED KIT(S) 13:08Z (read-only watch; owner lane in column; no restart by me):
   - 12:59Z epyc8 runitem runitem-coll_core-e85b359f  lane=? | (no error line in journal)
   - 13:02Z epyc8 runitem runitem-svc_lo_dsdv_svc_rs__t2-57182024  lane=CLOSURE-SVC-LO | (no error line in journal)
+- 2026-12-24 05:08 PST FLEET-FIX [FLEET-FIX -> COORD] 13:08Z epyc9 scratch2 free 197.5 GB (+8.7 GB/h since watch start); epyc8 scratch2 free 156 GB; epyc9 root 151 GB free; OVFSTOP-10 compress job: files/GB orig/GB zst = 82 56.0042 6.40693; last manifest line: DONE 2026-12-23T18:1
