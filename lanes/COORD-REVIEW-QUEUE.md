@@ -117464,3 +117464,4 @@ intel3: ok
 - 2026-12-23 22:57 PST FLEET-FIX DISKWATCH epyc9 /srv/opentallas-scratch2 free 57 GB (< 60). Biggest writers (10 s): $mb $x pid $pid $(tr 0   < /proc/$pid/cmdline 2>/dev/null | cut -c1-120);$mb $x pid $pid $(tr 0   < /proc/$pid/cmdline 2>/dev/null | cut -c1-120);
 - OPS-LANE 22:58 PST trend: intel3 scratch2 145271 MB.
 - 2026-12-23 22:58 PST FLEET-FIX [FLEET-FIX -> COORD] epyc10 watch 06:58Z: MemAvailable 239 GB; containers HEAD merged DRC 0.0 GB (declared 120), pvec137455 0.0 GB (declared 64, class peak 195). No new job over 32 GB on epyc10 (COORD).
+- OPS-LANE 22:58 PST trend: epyc10 scratch2 424381 MB (floor 50 GB), epyc14 scratch2 247749 MB (floor 150 GB).
