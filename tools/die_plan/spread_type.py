@@ -1,0 +1,573 @@
+#!/usr/bin/env python3
+"""SPREAD-TOOL: spread the hard macros of ONE partition type over the whole type outline.
+
+    python3 -I tools/die_plan/spread_type.py PLAN.json TYPE OUT.json [--floor 60] [--min-gap 4.32] [--margin 34.56]
+            [--demand DEMAND.json] [--hot-factor 1.25] [--png-prefix P] [--report R.json] [--grow-x UM] [--grow-y UM]
+
+Geometry (outline unchanged unless --grow-x/--grow-y is given):
+  * macros = contents + hard_cores entries with origin_um/outline_um (macro size and orient never change);
+  * per axis (x then y) the macro order is kept: for every pair whose spans overlap in the other axis the original
+    order is a constraint  x_j >= x_i + w_i + gap_ij  (so no crossing and no overlap, proven by verify());
+  * gap_ij = floor (default 60 um) for a pair that faces (channel presumed to carry nets), else min-gap;
+    demand file {"x"|"y": [{"a":inst,"b":inst,"demand":D,"capacity":C} ...]} makes a hot pair gap =
+    max(floor, current_gap * D/C * hot_factor).  When the floors do not fit the free space they are scaled down
+    uniformly (bisection on the quantised packing) and the scale is reported;
+  * targets: origins are stretched over [margin, size-margin]; the legal position closest to the target is taken
+    (forward pass with a backward feasibility clamp), moves are multiples of the 8.64 um die lattice so every macro keeps
+    its own row / site / PG phase;
+  * followers (clock taps, sink sites, reach-fix sinks, collector relays/core resets, count-strap sites, ft_slot
+    regs_um) are moved by the displacement of the macro nearest to them, then tap legality is repaired
+    (nearest legal 1.08 um site).  Block pins (buses, ft windows) are never touched.
+"""
+import argparse
+import copy
+import json
+import math
+import sys
+from pathlib import Path
+
+LATTICE = 8.64
+EPS = 1e-6
+
+
+def macros_of(t):
+    out = []
+    seen = set()
+    for key in ("hard_cores", "contents"):
+        for m in t.get(key, []):
+            if "origin_um" in m and "outline_um" in m and m.get("inst") not in seen:
+                seen.add(m["inst"])
+                out.append(m)
+    return out
+
+
+def rect(m):
+    x, y = m["origin_um"]
+    w, h = m["outline_um"]
+    return (x, y, x + w, y + h)
+
+
+def overlap_pairs(rs):
+    n = len(rs)
+    return [(i, j) for i in range(n) for j in range(i + 1, n)
+            if rs[i][0] < rs[j][2] - EPS and rs[j][0] < rs[i][2] - EPS and rs[i][1] < rs[j][3] - EPS and rs[j][1] < rs[i][3] - EPS]
+
+
+# ---------------------------------------------------------------- metrics
+def largest_empty_rect(rs, W, H):
+    xs = sorted({0.0, W} | {v for r in rs for v in (r[0], r[2])})
+    ys = sorted({0.0, H} | {v for r in rs for v in (r[1], r[3])})
+    xs = [v for v in xs if -EPS <= v <= W + EPS]
+    ys = [v for v in ys if -EPS <= v <= H + EPS]
+    nx, ny = len(xs) - 1, len(ys) - 1
+    occ = [[False] * ny for _ in range(nx)]
+    for r in rs:
+        for i in range(nx):
+            if xs[i + 1] <= r[0] + EPS or xs[i] >= r[2] - EPS:
+                continue
+            for j in range(ny):
+                if ys[j + 1] > r[1] + EPS and ys[j] < r[3] - EPS:
+                    occ[i][j] = True
+    best = (0.0, None)
+    for i in range(nx):                      # maximal rectangle by scanning column ranges
+        free = [True] * ny
+        for k in range(i, nx):
+            free = [free[j] and not occ[k][j] for j in range(ny)]
+            j = 0
+            while j < ny:
+                if free[j]:
+                    j2 = j
+                    while j2 < ny and free[j2]:
+                        j2 += 1
+                    a = (xs[k + 1] - xs[i]) * (ys[j2] - ys[j])
+                    if a > best[0]:
+                        best = (a, (xs[i], ys[j], xs[k + 1], ys[j2]))
+                    j = j2
+                else:
+                    j += 1
+    return best
+
+
+def facing_gaps(rs, names):
+    """channel = gap between two boxes facing each other with overlapping span (both axes)."""
+    out = []
+    n = len(rs)
+    for i in range(n):
+        for j in range(i + 1, n):
+            a, b = rs[i], rs[j]
+            oy = min(a[3], b[3]) - max(a[1], b[1])
+            ox = min(a[2], b[2]) - max(a[0], b[0])
+            if oy > EPS:
+                g = max(b[0] - a[2], a[0] - b[2])
+                if g >= -EPS:
+                    out.append((g, "x", names[i], names[j], oy))
+            if ox > EPS:
+                g = max(b[1] - a[3], a[1] - b[3])
+                if g >= -EPS:
+                    out.append((g, "y", names[i], names[j], ox))
+    return out
+
+
+def metrics(t, nets_min_span=0.0):
+    W, H = t["outline_um"]
+    ms = macros_of(t)
+    rs = [rect(m) for m in ms]
+    names = [m["inst"] for m in ms]
+    fg = facing_gaps(rs, names)
+    # a facing channel is adjacent when no third macro sits between (cheap test on the strip)
+    def adjacent(g):
+        gap, ax, a, b, span = g
+        ia, ib = names.index(a), names.index(b)
+        A, B = rs[ia], rs[ib]
+        for k, r in enumerate(rs):
+            if k in (ia, ib):
+                continue
+            if ax == "x":
+                lo, hi = max(A[1], B[1]), min(A[3], B[3])
+                x0, x1 = min(A[2], B[2]), max(A[0], B[0])
+                if r[0] < x1 - EPS and r[2] > x0 + EPS and r[1] < hi - EPS and r[3] > lo + EPS:
+                    return False
+            else:
+                lo, hi = max(A[0], B[0]), min(A[2], B[2])
+                y0, y1 = min(A[3], B[3]), max(A[1], B[1])
+                if r[1] < y1 - EPS and r[3] > y0 + EPS and r[0] < hi - EPS and r[2] > lo + EPS:
+                    return False
+        return True
+    adj = sorted((g for g in fg if g[4] > nets_min_span and adjacent(g)), key=lambda g: g[0])
+    area, rr = largest_empty_rect(rs, W, H)
+    used = sum((r[2] - r[0]) * (r[3] - r[1]) for r in rs)
+    return {"outline": [W, H], "macros": len(ms), "macro_area_share": round(used / (W * H), 4),
+            "narrowest_adjacent_channel_um": round(adj[0][0], 3) if adj else None,
+            "narrowest_pair": [adj[0][2], adj[0][3], adj[0][1]] if adj else None,
+            "channels_adjacent": len(adj), "channels_under_60": sum(1 for g in adj if g[0] < 60 - EPS),
+            "largest_empty_rect_share": round(area / (W * H), 4), "largest_empty_rect": [round(v, 2) for v in rr] if rr else None}
+
+
+# ---------------------------------------------------------------- spreading
+def q_up(v, o, q=LATTICE):
+    return o + q * math.ceil((v - o) / q - 1e-9)
+
+
+def q_dn(v, o, q=LATTICE):
+    return o + q * math.floor((v - o) / q + 1e-9)
+
+
+def _pairs_axis(rs, ax, ro=None):
+    """ordered constraints (i before j) on axis ax (0=x,1=y) for pairs overlapping in the other axis."""
+    o = 1 - ax
+    n = len(rs)
+    cons = []
+    for i in range(n):
+        for j in range(n):
+            if i == j:
+                continue
+            ro_ = ro or rs
+            if ro_[i][ax + 2] <= ro_[j][ax] + EPS:          # order from the ORIGINAL positions
+                span = min(rs[i][o + 2], rs[j][o + 2]) - max(rs[i][o], rs[j][o])
+                span_o = min(ro_[i][o + 2], ro_[j][o + 2]) - max(ro_[i][o], ro_[j][o])
+                if span > EPS or span_o > EPS:
+                    cons.append((i, j, max(span, span_o)))
+    return cons
+
+
+def spread_axis(rs, size, ax, floor, min_gap, margin, hot, net_span=30.0, nlam=40, ro=None, reqw=None):
+    """returns new origins along ax (list) and the floor scale actually used."""
+    n = len(rs)
+    cons = _pairs_axis(rs, ax, ro)
+    ro = ro or rs
+    w = [r[ax + 2] - r[ax] for r in rs]
+    o = [r[ax] for r in rs]
+    order = sorted(range(n), key=lambda i: (ro[i][ax] + w[i] / 2, i))
+    preds = [[] for _ in range(n)]
+    succs = [[] for _ in range(n)]
+    span_of = {}
+    for i, j, span in cons:
+        span_of[(i, j)] = span
+        preds[j].append((i, span))
+        succs[i].append((j, span))
+    lo = min(o)
+    hi = max(o[i] + w[i] for i in range(n))
+    m_lo = min(margin, lo)
+    m_hi = min(margin, size - hi)
+
+    def gap_of(i, j, lam):
+        cur = max(o[j] - (o[i] + w[i]), 0.0)
+        base = min_gap + lam * (floor - min_gap) if span_of[(i, j)] >= net_span else min_gap
+        if reqw and (i, j) in reqw:
+            base = max(base, reqw[(i, j)])
+        h = hot.get((i, j))
+        if h:
+            base = max(base, lam * (cur * h)) if h > 1 else base
+        return base
+
+    def left_pack(lam):
+        x = [0.0] * n
+        for j in order:
+            v = m_lo
+            for i, _ in preds[j]:
+                v = max(v, x[i] + w[i] + gap_of(i, j, lam))
+            x[j] = q_up(max(v, m_lo), o[j])
+        return x
+
+    def right_pack(lam):
+        x = [0.0] * n
+        for i in reversed(order):
+            v = size - m_hi - w[i]
+            for j, _ in succs[i]:
+                v = min(v, x[j] - w[i] - gap_of(i, j, lam))
+            x[i] = q_dn(v, o[i])
+        return x
+
+    def fits(lam):
+        x = left_pack(lam)
+        return all(x[i] + w[i] <= size - m_hi + EPS for i in range(n))
+
+    xs_ = left_pack(1.0)
+    need = max(xs_[i] + w[i] for i in range(n)) + m_hi - size
+    if fits(1.0):
+        lam = 1.0
+    elif not fits(0.0):
+        raise SystemExit(f"axis {ax}: even min_gap does not fit (extent {hi - lo:.2f} in {size - m_lo - m_hi:.2f})")
+    else:
+        a, b = 0.0, 1.0
+        for _ in range(nlam):
+            c = (a + b) / 2
+            if fits(c):
+                a = c
+            else:
+                b = c
+        lam = a
+    L = left_pack(lam)
+    R = right_pack(lam)
+    # targets: stretch origins over the free interval
+    omax = max(o)
+    free_hi = size - m_hi
+    k = ((free_hi - m_lo) - (hi - lo)) / max(omax - lo, 1e-9) if omax > lo else 0.0
+    x = [0.0] * n
+    for j in order:
+        tgt = m_lo + (o[j] - lo) * (1.0 + max(k, 0.0)) if k >= 0 else o[j]
+        v = max(L[j], tgt)
+        for i, _ in preds[j]:
+            v = max(v, x[i] + w[i] + gap_of(i, j, lam))
+        v = q_up(v, o[j])
+        v = min(v, R[j]) if R[j] >= L[j] else v
+        # re-check against predecessors after the clamp
+        for i, _ in preds[j]:
+            req = x[i] + w[i] + gap_of(i, j, lam)
+            if v < req - EPS:
+                v = q_up(req, o[j])
+        x[j] = v
+    return x, lam, max(need, 0.0)
+
+
+def verify(old, new, W, H, margin_ok=True):
+    """no overlap, size inside outline, per-axis order kept for every pair that was separated on that axis."""
+    errs = []
+    for i, (a, b) in enumerate(zip(old, new)):
+        if b[0] < -EPS or b[1] < -EPS or b[2] > W + EPS or b[3] > H + EPS:
+            errs.append(f"macro {i} leaves outline {b}")
+        if abs((b[2] - b[0]) - (a[2] - a[0])) > EPS or abs((b[3] - b[1]) - (a[3] - a[1])) > EPS:
+            errs.append(f"macro {i} size changed")
+    for i, j in overlap_pairs(new):
+        errs.append(f"overlap {i} {j}")
+    n = len(old)
+    for i in range(n):
+        for j in range(n):
+            if i == j:
+                continue
+            for ax in (0, 1):
+                if old[i][ax + 2] <= old[j][ax] + EPS and not (new[i][ax + 2] <= new[j][ax] + EPS):
+                    # i left of j originally and ranges overlapped in the other axis -> order must be kept
+                    o = 1 - ax
+                    if old[i][o] < old[j][o + 2] - EPS and old[j][o] < old[i][o + 2] - EPS:
+                        errs.append(f"order crossed ax{ax} {i} {j}")
+    return errs
+
+
+FOLLOW_RADIUS = 60.0
+
+
+def nearest_disp(pt, rs, disp):
+    """displacement of the macro nearest to pt; None when no macro is within FOLLOW_RADIUS (item stays put)."""
+    best, bd = None, FOLLOW_RADIUS * FOLLOW_RADIUS
+    for r, d in zip(rs, disp):
+        dx = max(r[0] - pt[0], 0, pt[0] - r[2])
+        dy = max(r[1] - pt[1], 0, pt[1] - r[3])
+        v = dx * dx + dy * dy
+        if v <= bd:
+            bd, best = v, d
+    return best
+
+
+import re
+
+
+def array_key(m):
+    """memory bank key: inst without its trailing .u_mem and the last .g_m[k](.g_x) level; None for non-memory macros."""
+    if not str(m.get("module", "")).startswith("ot_sram_"):
+        return None
+    base = m["inst"].rsplit(".u_mem", 1)[0]
+    return (m.get("module"), re.sub(r"\.g_m\[\d+\](\.g_\w+)?$", "", base))
+
+
+def make_units(old, group_gap, ms=None, mode="mem"):
+    """abutted macros (facing gap <= group_gap with overlapping span) form one rigid group; a group box that would
+    contain another macro absorbs it.  returns list of member-index lists."""
+    n = len(old)
+    par = list(range(n))
+
+    def f(a):
+        while par[a] != a:
+            par[a] = par[par[a]]
+            a = par[a]
+        return a
+    for i in range(n):
+        for j in range(i + 1, n):
+            a, b = old[i], old[j]
+            ox = min(a[2], b[2]) - max(a[0], b[0])
+            oy = min(a[3], b[3]) - max(a[1], b[1])
+            gx = max(b[0] - a[2], a[0] - b[2])
+            gy = max(b[1] - a[3], a[1] - b[3])
+            if mode == "none":
+                continue
+            if mode == "mem" and (array_key(ms[i]) is None or array_key(ms[i]) != array_key(ms[j])):
+                continue
+            if (oy > EPS and gx <= group_gap + EPS) or (ox > EPS and gy <= group_gap + EPS):
+                par[f(i)] = f(j)
+    while True:
+        groups = {}
+        for i in range(n):
+            groups.setdefault(f(i), []).append(i)
+        boxes = {r: (min(old[i][0] for i in mem), min(old[i][1] for i in mem), max(old[i][2] for i in mem), max(old[i][3] for i in mem))
+                 for r, mem in groups.items()}
+        changed = False
+        roots = list(groups)
+        for a_i in range(len(roots)):
+            for b_i in range(a_i + 1, len(roots)):
+                a, b = boxes[roots[a_i]], boxes[roots[b_i]]
+                if f(roots[a_i]) != f(roots[b_i]) and (len(groups[roots[a_i]]) > 1 or len(groups[roots[b_i]]) > 1) \
+                        and a[0] < b[2] - EPS and b[0] < a[2] - EPS and a[1] < b[3] - EPS and b[1] < a[3] - EPS:
+                    par[f(roots[a_i])] = f(roots[b_i])
+                    changed = True
+        if not changed:
+            return list(groups.values())
+
+
+def spread(P, tn, floor=60.0, min_gap=4.32, margin=34.56, grow=(0.0, 0.0), demand=None, hot_factor=1.25, net_span=30.0,
+           group_gap=6.5, group_mode="mem"):
+    """mutates P (caller passes a private copy); returns (type, macros, old_rects, new_rects, displacements, info)."""
+    t = P["partition_types"][tn]
+    if any(grow):
+        t["outline_um"] = [round(t["outline_um"][0] + grow[0], 4), round(t["outline_um"][1] + grow[1], 4)]
+    W, H = t["outline_um"]
+    ms = macros_of(t)
+    old = [rect(m) for m in ms]
+    idx = {m["inst"]: i for i, m in enumerate(ms)}
+    units = make_units(old, group_gap, ms, group_mode)
+    uof = {}
+    for u, mem in enumerate(units):
+        for i in mem:
+            uof[i] = u
+    urect = [(min(old[i][0] for i in mem), min(old[i][1] for i in mem), max(old[i][2] for i in mem), max(old[i][3] for i in mem))
+             for mem in units]
+    info = {"units": len(units), "macros": len(ms), "grouped_macros": sum(len(m) for m in units if len(m) > 1)}
+    cur = list(urect)
+    for ax, size in ((0, W), (1, H)):
+        hot = {}
+        for e in (demand or {}).get("xy"[ax], []):
+            if e["a"] in idx and e["b"] in idx and e.get("capacity") and uof[idx[e["a"]]] != uof[idx[e["b"]]]:
+                i, j = uof[idx[e["a"]]], uof[idx[e["b"]]]
+                hot[(i, j)] = hot[(j, i)] = e["demand"] / e["capacity"] * hot_factor
+        reqw = {}
+        for c in (demand or {}).get("cuts", []):
+            if c["axis"] != "xy"[ax]:
+                continue
+            o_ = 1 - ax
+            lo_r, hi_r = c.get("range", [-1e9, 1e9])
+            found = 0
+            for i in range(len(urect)):
+                for j in range(len(urect)):
+                    a, b = urect[i], urect[j]
+                    if a[ax + 2] <= c["pos"] <= b[ax] and a[ax + 2] <= b[ax] + EPS and b[o_] < hi_r and b[o_ + 2] > lo_r \
+                            and a[o_] < hi_r and a[o_ + 2] > lo_r and min(a[o_ + 2], b[o_ + 2]) - max(a[o_], b[o_]) > EPS:
+                        reqw[(i, j)] = max(reqw.get((i, j), 0.0), c["width_um"])
+                        found += 1
+            info.setdefault("cuts_applied", []).append({"axis": c["axis"], "pos": c["pos"], "pairs": found})
+        x, lam, need = spread_axis(cur, size, ax, floor, min_gap, margin, hot, net_span, ro=urect, reqw=reqw)
+        info["floor_scale_" + "xy"[ax]] = round(lam, 4)
+        info["growth_needed_for_full_floor_" + "xy"[ax] + "_um"] = round(need, 2)
+        new = []
+        for i, r in enumerate(cur):
+            r2 = list(r)
+            wd = r[ax + 2] - r[ax]
+            r2[ax], r2[ax + 2] = x[i], x[i] + wd
+            new.append(tuple(r2))
+        cur = new
+    udisp = [(c[0] - o[0], c[1] - o[1]) for c, o in zip(cur, urect)]
+    disp = [udisp[uof[i]] for i in range(len(ms))]
+    newr = [(o[0] + d[0], o[1] + d[1], o[2] + d[0], o[3] + d[1]) for o, d in zip(old, disp)]
+    errs = verify(old, newr, W, H)
+    if errs:
+        raise SystemExit("verify failed: " + "; ".join(errs[:10]))
+    for m, d in zip(ms, disp):
+        m["origin_um"] = [round(m["origin_um"][0] + d[0], 4), round(m["origin_um"][1] + d[1], 4)]
+    return t, ms, old, newr, disp, info
+
+
+def _shift_pts(lst, getter, setter, rs, disp):
+    n = 0
+    for p in lst:
+        xy = getter(p)
+        if xy is None:
+            continue
+        d = nearest_disp(xy, rs, disp)
+        if d and (abs(d[0]) > EPS or abs(d[1]) > EPS):
+            setter(p, [round(xy[0] + d[0], 4), round(xy[1] + d[1], 4)])
+            n += 1
+    return n
+
+
+def move_followers(t, rs_old, disp):
+    """positions that depend on macro positions move with the nearest macro (then legalised by legalise_taps)."""
+    c = t.get("clock", {})
+    cnt = {}
+    g = lambda k: (lambda p: p.get(k))
+    def s(k): 
+        def f(p, v): p[k] = v
+        return f
+    cnt["taps"] = _shift_pts([p for p in c.get("taps", []) if "xy" in p], g("xy"), s("xy"), rs_old, disp)
+    cnt["added_taps"] = _shift_pts([p for p in c.get("added_taps", []) if isinstance(p, dict) and "xy" in p], g("xy"), s("xy"), rs_old, disp)
+    for key in ("sink_sites_um", "reach_fix_sinks"):
+        lst = c.get(key, [])
+        n = 0
+        for p in lst:
+            d = nearest_disp(p, rs_old, disp)
+            if d and (abs(d[0]) > EPS or abs(d[1]) > EPS):
+                p[0] = round(p[0] + d[0], 4)
+                p[1] = round(p[1] + d[1], 4)
+                n += 1
+        cnt[key] = n
+    lc = c.get("landing_contract", {}) or {}
+    cnt["collector_children"] = _shift_pts(lc.get("collector_children", []), g("xy_um"), s("xy_um"), rs_old, disp)
+    ct = lc.get("collector_tree") or {}
+    cnt["tree_relays"] = _shift_pts(ct.get("relays", []), g("xy"), s("xy"), rs_old, disp)
+    cnt["tree_core_resets"] = _shift_pts(ct.get("core_resets", []), g("xy"), s("xy"), rs_old, disp)
+    n = 0
+    for cs in t.get("count_straps", []):
+        for p in cs.get("sites_um", []):
+            d = nearest_disp(p, rs_old, disp)
+            if d and (abs(d[0]) > EPS or abs(d[1]) > EPS):
+                p[0] = round(p[0] + d[0], 4); p[1] = round(p[1] + d[1], 4); n += 1
+    cnt["count_strap_sites"] = n
+    return cnt
+
+
+def legalise_taps(P, tn, here):
+    """taps that fall inside a macro halo / outside the outline: nearest legal 1.08 um site (schema/placement_obstacles)."""
+    sys.path.insert(0, str(here))
+    import schema
+    from placement_obstacles import placement_boxes
+    t = P["partition_types"][tn]
+    ck = t["clock"]
+    pl = schema.Plan(P)
+    clear = schema.type_tap_clear(t)
+    w, h = t["outline_um"]
+    eps = 1e-8
+    boxes = list(placement_boxes(t, halo=clear).values()) + [(a - clear, b - clear, c + clear, d + clear) for a, b, c, d in ck.get("keepouts_um", [])]
+    taken = [(x, y) for _, x, y, _ in schema.core_taps(pl, tn)]
+
+    def legal(x, y):
+        return (clear - eps <= x <= w - clear + eps and clear - eps <= y <= h - clear + eps
+                and not any(abs(x - a) < clear - eps and abs(y - b) < clear - eps for a, b in taken)
+                and not any(a + eps < x < c - eps and b + eps < y < d - eps for a, b, c, d in boxes))
+    fixed, nolegal = [], []
+    for p in [p for p in ck["taps"] if p.get("kind") != "core" and "xy" in p]:
+        x, y = p["xy"]
+        if not legal(x, y):
+            best = None
+            for i in range(-60, 61):
+                for j in range(-60, 61):
+                    nx, ny = round(x + i * 1.08, 4), round(y + j * 1.08, 4)
+                    if legal(nx, ny):
+                        d = abs(nx - x) + abs(ny - y)
+                        if best is None or d < best[0]:
+                            best = (d, nx, ny)
+            if best:
+                p["xy"] = [best[1], best[2]]
+                fixed.append((p.get("name"), [x, y], p["xy"]))
+            else:
+                nolegal.append((p.get("name"), [x, y]))
+        taken.append(tuple(p["xy"]))
+    return fixed, nolegal
+
+
+def draw_png(path, rows, title):
+    import matplotlib
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+    from matplotlib.patches import Rectangle
+    fig, axs = plt.subplots(1, len(rows), figsize=(7 * len(rows), 14))
+    for ax, (label, t, taps) in zip(axs, rows):
+        W, H = t["outline_um"]
+        ax.add_patch(Rectangle((0, 0), W, H, fill=False, ec="k", lw=1.5))
+        for m in macros_of(t):
+            x, y = m["origin_um"]
+            w, h = m["outline_um"]
+            ax.add_patch(Rectangle((x, y), w, h, fc="#9ecae1", ec="#08519c", lw=0.4))
+        if taps:
+            ax.plot([p[0] for p in taps], [p[1] for p in taps], ".", ms=1.5, c="#d94801")
+        ax.set_xlim(-20, W + 20); ax.set_ylim(-20, H + 20); ax.set_aspect("equal"); ax.set_title(label)
+    fig.suptitle(title)
+    fig.savefig(path, dpi=70, bbox_inches="tight")
+
+
+def main(argv=None):
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("plan"); ap.add_argument("type"); ap.add_argument("out")
+    ap.add_argument("--floor", type=float, default=60.0)
+    ap.add_argument("--min-gap", type=float, default=4.32)
+    ap.add_argument("--margin", type=float, default=34.56)
+    ap.add_argument("--demand")
+    ap.add_argument("--net-span", type=float, default=30.0, help="facing span (um) from which a channel is presumed to carry nets")
+    ap.add_argument("--group-gap", type=float, default=6.5, help="memory macros of one bank abutting within this gap move as one rigid group")
+    ap.add_argument("--group-mode", choices=("mem", "gap", "none"), default="mem")
+    ap.add_argument("--follow-radius", type=float, default=60.0)
+    ap.add_argument("--hot-factor", type=float, default=1.25)
+    ap.add_argument("--grow-x", type=float, default=0.0)
+    ap.add_argument("--grow-y", type=float, default=0.0)
+    ap.add_argument("--png")
+    ap.add_argument("--report")
+    ap.add_argument("--no-tap-fix", action="store_true")
+    a = ap.parse_args(argv)
+    import os
+    global FOLLOW_RADIUS
+    FOLLOW_RADIUS = a.follow_radius
+    here = Path(os.environ.get("SPREAD_TOOLS") or Path(__file__).resolve().parent)
+    P = json.load(open(a.plan))
+    if a.type not in P["partition_types"]:
+        raise SystemExit("unknown type " + a.type)
+    before = metrics(P["partition_types"][a.type])
+    t0 = copy.deepcopy(P["partition_types"][a.type])
+    demand = json.load(open(a.demand)) if a.demand else None
+    t, ms, old, cur, disp, info = spread(P, a.type, a.floor, a.min_gap, a.margin, (a.grow_x, a.grow_y), demand, a.hot_factor, a.net_span, a.group_gap, a.group_mode)
+    fol = move_followers(t, old, disp)
+    rep = {"type": a.type, "before": before, "info": info, "followers_moved": fol}
+    if not a.no_tap_fix:
+        fixed, nolegal = legalise_taps(P, a.type, here)
+        rep["taps_legalised"] = len(fixed)
+        rep["taps_no_legal_site"] = nolegal
+    rep["after"] = metrics(t)
+    rep["moved_macros"] = sum(1 for d in disp if abs(d[0]) > EPS or abs(d[1]) > EPS)
+    rep["max_disp_um"] = round(max(max(abs(d[0]), abs(d[1])) for d in disp), 2)
+    with open(a.out, "w") as f:
+        json.dump(P, f, indent=1)
+    if a.report:
+        json.dump(rep, open(a.report, "w"), indent=1)
+    if a.png:
+        tp = lambda tt: [p["xy"] for p in tt["clock"].get("taps", []) if "xy" in p]
+        draw_png(a.png, [("before", t0, tp(t0)), ("after", t, tp(t))], a.type)
+    print(json.dumps(rep, indent=1))
+
+
+if __name__ == "__main__":
+    main()
