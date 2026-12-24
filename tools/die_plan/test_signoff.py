@@ -775,10 +775,71 @@ def test_ff_corner_alone_is_enough():
     assert rec["verdict"] == "NOT SIGNED" and rec["checks"]["unlinked_instances"]["unlinked_count"] == {"ff": 1.0}
 
 
-def test_allow_empty_sram_rom_are_listed_not_refused():
-    rec = signoff.evaluate(link_rec((5000, 4000, 3990, 10, 0, [], ["ot_sram_a:6:u1", "ot_rom_b:4:u2"]), OK_LINK))
+EMPTY = (5000, 4000, 3990, 10, 0, [], ["ot_sram_a:6:u1", "ot_rom_b:4:u2"])
+
+
+def empty_rec(declared=None, mem=None, monkeypatch=None, tmp=None):
+    """COORD 12-24 (option 2): an empty master is allowed only when the unit declares the exact master AND no liberty file for it exists"""
+    rec = link_rec(EMPTY, OK_LINK)
+    if declared:
+        rec["link_allow_empty"] = dict(pattern=declared, declared_by_unit=True)
+    else:
+        rec["link_allow_empty"] = dict(pattern=signoff.SO_ALLOW_EMPTY, declared_by_unit=False)
+    return rec
+
+
+def test_empty_master_on_the_default_pattern_alone_is_refused(tmp_path, monkeypatch):
+    monkeypatch.setattr(signoff, "MEMORY_MACROS_DIR", tmp_path)
+    rec = signoff.evaluate(empty_rec())
+    c = rec["checks"]["unlinked_instances"]
+    assert rec["verdict"] == "NOT SIGNED" and c["verdict"] == "FAIL" and "not declared" in " ".join(rec["reasons"])
+
+
+def test_undeclared_master_is_refused_when_the_declaration_names_another(tmp_path, monkeypatch):
+    monkeypatch.setattr(signoff, "MEMORY_MACROS_DIR", tmp_path)
+    rec = signoff.evaluate(empty_rec(declared="ot_sram_a"))          # ot_rom_b is not named
+    assert rec["verdict"] == "NOT SIGNED" and "ot_rom_b" in " ".join(rec["reasons"]) and "ot_sram_a:" not in " ".join(rec["reasons"])
+
+
+def test_declared_with_a_lib_available_is_refused_as_not_loaded(tmp_path, monkeypatch):
+    monkeypatch.setattr(signoff, "MEMORY_MACROS_DIR", tmp_path)
+    (tmp_path / "ot_sram_a").mkdir()
+    (tmp_path / "ot_sram_a" / "ot_sram_a_tt.lib").write_text("library(x){}")
+    rec = signoff.evaluate(empty_rec(declared="ot_(sram_a|rom_b)"))
+    assert rec["verdict"] == "NOT SIGNED" and "lib available, not loaded" in " ".join(rec["reasons"])
+    assert "ot_rom_b: lib" not in " ".join(rec["reasons"])
+
+
+def test_declared_with_a_kit_macros_lib_is_refused_too(tmp_path, monkeypatch):
+    monkeypatch.setattr(signoff, "MEMORY_MACROS_DIR", tmp_path / "none")
+    kit = tmp_path / "kit"
+    (kit / "macros").mkdir(parents=True)
+    (kit / "macros" / "ot_rom_b_tt.lib.gz").write_text("x")
+    rec = empty_rec(declared="ot_(sram_a|rom_b)")
+    rec["inputs"] = dict(rec.get("inputs") or {}, kit=str(kit))
+    rec = signoff.evaluate(rec)
+    assert rec["verdict"] == "NOT SIGNED" and "ot_rom_b" in " ".join(rec["reasons"]) and "lib available" in " ".join(rec["reasons"])
+
+
+def test_declared_without_a_lib_is_signed_and_says_which_paths_are_not_timed(tmp_path, monkeypatch):
+    monkeypatch.setattr(signoff, "MEMORY_MACROS_DIR", tmp_path)
+    rec = signoff.evaluate(empty_rec(declared="ot_(sram_a|rom_b)"))
     c = rec["checks"]["unlinked_instances"]
     assert rec["verdict"] == "SIGNED" and c["verdict"] == "PASS" and c["allowed_empty_masters"] == {"tt": ["ot_sram_a:6:u1", "ot_rom_b:4:u2"]}
+    assert rec["verdict_text"] == "SIGNED, paths of ot_rom_b, ot_sram_a not timed" and c["paths_not_timed"] == ["ot_rom_b", "ot_sram_a"]
+
+
+def test_a_prefix_declaration_does_not_name_the_exact_master(tmp_path, monkeypatch):
+    monkeypatch.setattr(signoff, "MEMORY_MACROS_DIR", tmp_path)
+    rec = signoff.evaluate(empty_rec(declared="ot_"))           # a prefix is not the exact master name
+    assert rec["verdict"] == "NOT SIGNED"
+
+
+def test_a_pattern_that_the_unit_did_not_declare_does_not_count_even_when_it_matches(tmp_path, monkeypatch):
+    monkeypatch.setattr(signoff, "MEMORY_MACROS_DIR", tmp_path)
+    rec = empty_rec()
+    rec["link_allow_empty"] = dict(pattern="ot_(sram_a|rom_b)", declared_by_unit=False)
+    assert signoff.evaluate(rec)["verdict"] == "NOT SIGNED"
 
 
 def test_fresh_session_without_the_census_fails_closed():

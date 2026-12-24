@@ -153,6 +153,46 @@ FANOUT_MAX = 64
 SPREAD_CORNERS = ("tt", "ff")
 CORNERS = ("tt", "ff")                 # the sign-off corners; "ss" may be added for information
 ALL_CORNERS = ("tt", "ff", "ss")
+MEMORY_MACROS_DIR = Path(os.environ.get("OT_MEMORY_MACROS_DIR") or Path(__file__).resolve().parents[2] / "physical" / "asap7_memory_macros_v2")
+
+
+def empty_master_lib(master, kit=None, mem_dir=None):
+    """COORD 12-24 (SIGN-KV): the liberty file of a master the LINK census found empty, from physical/asap7_memory_macros_v2/<master>/ or the kit's macros/ (None when none exists):
+    an empty master with a lib available means the lib was not loaded, which is a sign-off error, not an allowed gap."""
+    roots = [Path(mem_dir) if mem_dir else MEMORY_MACROS_DIR]
+    if kit:
+        roots.append(Path(kit) / "macros")
+    for r in roots:
+        for pat in (f"{master}_*.lib*", f"{master}.lib*"):
+            for d in (r / master, r):
+                try:
+                    hit = next(iter(sorted(d.glob(pat))), None) if d.is_dir() else None
+                except OSError:
+                    hit = None
+                if hit is not None:
+                    return str(hit)
+    return None
+
+
+def empty_master_problems(allowed_empty_masters, allow_empty, kit=None, mem_dir=None):
+    """({master: reason} that refuse, [masters whose paths are not timed]) for the 'master:count:path' tokens of the LINK_EMPTY census: allowed only when the unit's own declaration
+    (allow_empty = {pattern, declared_by_unit}) matches the exact master AND no liberty file exists for it; the default pattern alone no longer suffices."""
+    bad, ok = {}, set()
+    pat = (allow_empty or {}).get("pattern")
+    declared = bool((allow_empty or {}).get("declared_by_unit")) and bool(pat)
+    for tok in allowed_empty_masters or []:
+        m = str(tok).split(":", 1)[0]
+        if m in bad or m in ok:
+            continue
+        if not (declared and re.fullmatch(pat, m)):
+            bad[m] = "empty master not declared by the unit (the default pattern alone does not allow it)"
+        elif empty_master_lib(m, kit, mem_dir):
+            bad[m] = f"lib available, not loaded ({Path(empty_master_lib(m, kit, mem_dir)).name})"
+        else:
+            ok.add(m)
+    return bad, sorted(ok)
+
+
 SO_ALLOW_EMPTY = r"ot_(sram|rom)_"       # masters that may have no liberty cell (generated SRAM / ROM, owner 12-05); disc["allow_empty"] overrides
 BLOCKING = ("setup_tt", "hold_ff", "drv", "unconstrained", "clock", "sdc_lint", "face_guard", "drc", "antenna")
 
@@ -4391,7 +4431,15 @@ def evaluate(rec, insertion_target=None):
     lkc = {c: C[c]["link"] for c in done if "link" in C[c]}
     if lkc:
         bad = {c: (v or {}) for c, v in lkc.items() if v is None or v.get("unlinked") or v.get("unlinked") is None}
-        put("unlinked_instances", "FAIL" if bad else "PASS",
+        empty_bad, not_timed = {}, set()
+        for c, v in lkc.items():
+            if v and v.get("allowed_empty"):
+                eb, ok = empty_master_problems(v.get("allowed_empty_masters"), rec.get("link_allow_empty"), (rec.get("inputs") or {}).get("kit"))
+                if eb or not v.get("allowed_empty_masters"):
+                    empty_bad[c] = eb or {"?": "LINK census counts empty masters but names none"}
+                not_timed.update(ok)
+        put("unlinked_instances", "FAIL" if (bad or empty_bad) else "PASS",
+            empty_master_problems=empty_bad, paths_not_timed=sorted(not_timed),
             by_corner={c: (dict(instances=v.get("instances"), logical=v.get("logical"), linked=v.get("linked"), allowed_empty=v.get("allowed_empty"), unlinked=v.get("unlinked"))
                            if v else None) for c, v in lkc.items()},
             unlinked_count={c: v.get("unlinked") for c, v in bad.items()},
@@ -4402,7 +4450,8 @@ def evaluate(rec, insertion_target=None):
             blackbox_count={c: v.get("blackbox") for c, v in lkc.items() if v and v.get("blackbox") is not None},
             blackbox_masters={c: v.get("blackbox_masters") for c, v in lkc.items() if v and v.get("blackbox_masters")},
             problems=[f"{c.upper()}: " + ("no LINK census in the STA session" if not v else f"{int(v['unlinked'])} instance(s) without a liberty cell: " + " ".join((v.get('unlinked_masters') or [])[:8]))
-                      for c, v in bad.items()])
+                      for c, v in bad.items()] +
+                     [f"{c.upper()}: empty master {m}: {why}" for c, eb in empty_bad.items() for m, why in sorted(eb.items())])
     for k in ("sdc_lint", "face_guard"):
         ch[k] = rec.get(k) or dict(verdict="NOT RUN")
     rc = rec.get("route") or {}
@@ -4501,6 +4550,10 @@ def evaluate(rec, insertion_target=None):
     rec["checks"] = ch
     rec["reasons"] = reasons
     rec["verdict"] = "SIGNED" if not reasons else "NOT SIGNED"
+    _nt = (ch.get("unlinked_instances") or {}).get("paths_not_timed")
+    rec.pop("verdict_text", None)
+    if rec["verdict"] == "SIGNED" and _nt:
+        rec["verdict_text"] = "SIGNED, paths of " + ", ".join(_nt) + " not timed"
     # Option-A local closure is provisional until its actual assembled parent
     # proves all assumed input ports. Legacy records take the identical path.
     port_only = ch.get("hold_ff", {}).get("port_only_needs_parent")
