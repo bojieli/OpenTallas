@@ -22,7 +22,7 @@ sys.path.insert(0, TOOLS)
 import release_tree_plan as rtp    # noqa: E402
 import signed_store as ss          # noqa: E402
 
-COORD = pathlib.Path(TOOLS).parent
+COORD = pathlib.Path(os.environ.get('OT_COORD_DIR') or pathlib.Path(TOOLS).parent)   # a copy under ~/coord/tools/<dir>/ sets OT_COORD_DIR=~/coord (the commit helper and the lanes live there)
 
 
 def relto(path):

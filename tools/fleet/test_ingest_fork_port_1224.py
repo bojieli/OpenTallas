@@ -39,3 +39,23 @@ def test_iter_entries_matches_read_manifest(tmp_path):
         (d / (i + ".json.gz")).write_bytes(gzip.compress(json.dumps({"id": i}).encode()))
     assert [e["id"] for e in SS.read_manifest(str(tmp_path))] == ["ab1", "ab2"]
     assert sorted(e["id"] for e in SS.iter_entries(str(tmp_path))) == ["ab1", "ab2"]
+
+
+def test_stored_identities_origin_main_entry_is_excluded_on_its_own(monkeypatch):
+    scan = {"scan_host": "x", "path": "/p", "name": "n", "top": "t", "generated": "g"}
+    monkeypatch.setattr(SS, "iter_entries", lambda store=None: iter([{"origin": "origin/main:x", "scan": scan}]))
+    assert SI.stored_identities() == set()
+
+
+def test_pin_manifest_drops_a_dead_host_and_keeps_a_live_one(monkeypatch):
+    monkeypatch.setattr(SS, "iter_entries", lambda store=None: iter([{"id": "1", "origin": "intel1:/x", "pins": None}]))
+    assert SI.pin_backfill_manifest() == []
+    monkeypatch.setattr(SS, "iter_entries", lambda store=None: iter([{"id": "1", "origin": "epyc9:/x", "pins": None}]))
+    assert [e["id"] for e in SI.pin_backfill_manifest()] == ["1"]
+
+
+def test_coord_dir_env_overrides_the_parent_of_the_tool_folder():
+    import subprocess
+    out = subprocess.run([sys.executable, "-c", "import os,sys; sys.path.insert(0,%r); os.environ['OT_COORD_DIR']='/x/coord'; import signed_store_ingest as S; print(S.COORD)" % os.path.dirname(os.path.abspath(__file__))],
+                         capture_output=True, text=True, env=dict(os.environ))
+    assert out.stdout.strip().endswith("/x/coord"), out.stderr[-300:]
