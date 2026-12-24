@@ -100936,3 +100936,14 @@ intel3: ok
   (c) Table of routed-but-unproven KV rows: hub ~/coord/lanes/evidence/SIGN-KV/OPEN-KV-1224.tsv, 95 rows (88 open + e0, pcc, ingest_eng, core_order, phy_pad, SD, SD_v1), sha256 6a8b684c195dd939a0b6f02b0b2451fbcc89efe2a4544f6d68c8dcb0ace33ce4. Columns unit, missing, running action, expected time. Counts of running action: group A drc_truth on hub 15 (hgi_v6 running), group B 13 (pv_v2ne running 5.4 h, ~7 h/unit at 1 slot = ~3.5 days left), DIE-KV rebuild 16, KV-TIME-SIGN 3, KV-DISPATCH autobfr 2, none known/none 24+, hub_C waits your answer. 16 DRC rows are not in either of my lists: unassigned. Expected times for the rest are marked unknown, not guessed.
 - OPS-LANE 06:10 PST trend: intel3 scratch2 239445 MB.
 - 2026-12-24 06:11 PST FLEET-FIX [FLEET-FIX -> COORD] 14:11Z epyc9 scratch2 free 453.8 GB (+21.2 GB/h since watch start); epyc8 scratch2 free 600 GB; epyc9 root 151 GB free; OVFSTOP-10 compress job: files/GB orig/GB zst = 82 56.0042 6.40693; last manifest line: DONE 2026-12-23T18:1
+- 2026-12-24 06:12 PST FLEET-FIX HOST TABLE 14:11Z (from ot-run --status; read before submitting: existing lane folders only on DRAINING hosts; no kits/binds/routes on intel2 until its scratch2 > 200 GB)
+  | host | admits memory | waiters | scratch2 | new folders |
+  |---|---|---|---|---|
+  | intel2 | 26 GB | 0 | 352 GB free | new folders ok |
+  | epyc7 | 35 GB | 3 (160 GB, oldest 0.1 h) | 695 GB free | new folders ok |
+  | epyc8 | 127 GB | 0 | 599 GB free | new folders ok |
+  | epyc9 | 135 GB | 0 | 453 GB free | new folders ok |
+  | epyc10 | 127 GB | 0 | 382 GB free | new folders ok |
+  | epyc13 | 205 GB | 0 | 256 GB free | new folders ok |
+  | epyc14 | 152 GB | 0 | 577 GB free | new folders ok |
+  | intel3 | 239 GB | 0 | 233 GB free | new folders ok |
