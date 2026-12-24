@@ -1092,3 +1092,48 @@ def test_an_install_without_the_shared_memory_macro_directory_refuses_even_with_
 def test_the_default_memory_macro_directory_is_part_of_every_rt_payload():
     src = (Path(__file__).resolve().parents[1] / "fleet" / "ot-tools-sync").read_text()
     assert src.count("physical/asap7_memory_macros_v2") >= 2          # the sparse export set and the host copy set
+
+
+def hb_rec(tt, ff):
+    rec = record()
+    for c, v in (("tt", tt), ("ff", ff)):
+        txt = session_text()[c] + ("" if v is None else f"\nSO HOOK_BLOCKAGES {v} {'1,2,3,4' if v else '-'}")
+        rec["corners"][c] = dict(signoff.corner_result(signoff.parse_session(txt)), corner=c, macro_missing=[])
+    return rec
+
+
+def test_a_hook_blockage_left_in_the_signed_database_fails(tmp_path):
+    out = signoff.evaluate(hb_rec(0, 3))
+    assert out["checks"]["hook_blockages"]["verdict"] == "FAIL" and out["verdict"] == "NOT SIGNED"
+    assert "hook blockage left: 3 placement blockage(s)" in " ".join(out["reasons"]) and "1,2,3,4" in " ".join(out["reasons"])
+
+
+def test_no_hook_blockage_passes_and_an_older_session_has_no_such_check():
+    assert signoff.evaluate(hb_rec(0, 0))["checks"]["hook_blockages"]["verdict"] == "PASS"
+    assert "hook_blockages" not in signoff.evaluate(hb_rec(None, None))["checks"]
+
+
+def test_the_session_counts_only_blockages_named_in_the_hooks_record(tmp_path):
+    import shutil
+    import subprocess
+    tclsh = shutil.which("tclsh")
+    if not tclsh:
+        pytest.skip("tclsh unavailable")
+    session = signoff.session_tcl("tt", [], spef=True)
+    start, stop = session.index("# HOOK-BLOCKAGE gate"), session.index("so LINK $so_link_total")
+    mock = r"""
+proc so {k args} { puts "SO $k [join $args { }]" }
+namespace eval ::ord {proc get_db_block {} {return BLK}}
+namespace eval ::odb {}
+set ::PROP [dict create ot_rowless_boxes "1,2,3,4;5,6,7,8" ot_rowless_fixed "9,9,10,10"]
+proc ::odb::dbStringProperty_find {b n} { if {[dict exists $::PROP $n]} { proc ::P_$n {m} "return \[dict get \$::PROP $n\]"; return ::P_$n }; return NULL }
+proc bb {n x0 y0 x1 y1} { proc ::$n {m} "switch \$m { xMin {return $x0} yMin {return $y0} xMax {return $x1} yMax {return $y1} }" }
+proc bk {n box} { proc ::$n {m} "return $box" }
+bb B1 1 2 3 4; bb B2 9 9 10 10; bb B3 1 2 3 5; bk K1 B1; bk K2 B2; bk K3 B3
+proc BLK {m} { return {K1 K2 K3} }
+"""
+    s = tmp_path / "hb.tcl"
+    s.write_text(mock + session[start:stop])
+    p = subprocess.run([tclsh, str(s)], capture_output=True, text=True)
+    assert p.returncode == 0, p.stderr
+    assert "SO HOOK_BLOCKAGES 2 1,2,3,4" in p.stdout            # K1 and K2 are the hook's, K3 (a plan blockage, different box) is not
