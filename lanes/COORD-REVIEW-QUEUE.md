@@ -118185,3 +118185,4 @@ epyc10: ok
 epyc13: ok
 epyc14: ok
 intel3: ok
+- 2026-12-24 00:25 PST DIED [SIGN-QC-SLE] ot-run oth-ubuntu-442016-1798096996 on renewed-glider: rc=1 after 6172 s, ended 08:25:40, log /srv/opentallas-scratch2/claude/SIGN-QC-SLE/pvt_pvffd43fdc/submit_gold.out, cmd: --hosts epyc9 --dir /srv/opentallas-scratch2/claude/SIGN-QC-SLE/pvt_pvffd43fdc --mem 80 --threads 8 --max-wait 21600 -- env OT_AUTO_EXPORT=0 | class=DESIGN-FAIL cause=OT-RUN-EVIDENCE ./out_gold.log: - hold_ff: FAIL WNS -55.59 ps < 0 | evidence=./out_gold.log: SIGNOFF WARN route: route binding not established (no route checkpoint, no binding receipt; router iteration 0 runs on request only (OT_ROUTE_BIND_ITER0=1) and is report-only) (route DRC record not bound to the final database (no route checkpoint, no binding receipt; router iteration
