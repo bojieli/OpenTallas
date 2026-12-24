@@ -56,3 +56,4 @@
 - 2026-12-23 19:06 PST RESULT-WATCH [RESULT-WATCH-1 -> TL-COLH9R0P5] type-s81-col-h9-r0-p5/fm_8995e794 on epyc9: process gone (no signoff.json/result.json) [no kit dir]
 - 2026-12-23 19:06 PST RESULT-WATCH [RESULT-WATCH-1 -> TL-COLH9R0P5] type-s81-col-h9-r0-p5/fm_ee6f8140 on epyc9: process gone (no signoff.json/result.json) [no kit dir]
 - 2026-12-23 19:06 PST RESULT-WATCH [RESULT-WATCH-1 -> TL-COLH9R0P6] tl-colh9r0p6/fc on epyc10: process gone (no signoff.json/result.json) [no kit dir]
+- 2026-12-23 19:07 PST RESULT-WATCH [RESULT-WATCH-1 -> S81-CORES-2] s81-cores-2/bksel_nsesc/bksel_vC9nsesc on epyc8: process gone (no signoff.json/result.json) [no kit dir]
