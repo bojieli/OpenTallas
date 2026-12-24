@@ -10773,3 +10773,4 @@
   import json
   f="330d23dd4a9402787d2052716e8ee107634b30e962dd10b5f204d5a9ebff2a02"
   d=json.load(open(f+".json")); print("hd_tile dump sha ok",d.get("sha")==f,"error",d.get("error"),"pins",len(d.get("pins") or []),"die",d.get("die"))
+- 2026-12-23 19:57 PST FLEET fleet-watch ALERT epyc14: MEM<100GB. MemAvailable 88 GB of 1007, scratch2 free 243 GB, load 136.53 (hw threads 96), job threads ?/?. Redirect the next launches.
