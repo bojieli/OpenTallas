@@ -117366,3 +117366,5 @@ intel3: ok
   - CLOSURE-SVC-LO: `tar cf - ... kit` out of lane1222/arm_M-T2wA, running 7 h.
   - QC-KRUN: `cat .../QC-KRUN/mdrc_g_cl63e/in/6_final.odb` copy.
   Please stop or move these copies/hashes now (the owner ends its own pids; compute jobs openroad/klayout stay), and send further database copies to epyc10 (312 GB free) or hold them until epyc13 admits again. I tell COORD when it admits. No docker/sysctl change by me.
+- OPS-LANE 22:48 PST trend: intel3 scratch2 141706 MB.
+- OPS-LANE 22:48 PST trend: epyc10 scratch2 432930 MB (floor 50 GB), epyc14 scratch2 223921 MB (floor 150 GB).
