@@ -273,3 +273,9 @@
   sle_su_l0__cl7a55c676 | 5e4d3826ac1c | none given | QC-DRC-CLASS cl7a reroute (round 2 cl7b on intel3) | QC-STAGE
   sle_su_l1__cl5ea486db | f0a5a3d8c534 | mdrc recheck unknown | none found | QC-STAGE
   No running action found: cbf_q00__cl870de686, cbn_q00 x2, cbx_q10__cl94a12200_h, coll_core, sle_fe_v2, sle_su_l1__cl5ea486db. Needs a lane: SIGN-QC-SLE for sle_fe_v2 and sle_su_l1; SIGN-QC-REST for cbf/cbn/cbx/coll_core. sle_fe_v1 cl1cbb7497/cl8210183c are not in the unsigned list; tally says signed, so their golden-kit status needs your check.
+- 2026-12-24 06:38 PST QC-MARKS-SLE post37 [QC-MARKS-SLE -> COORD] correction to post36 rows, from SIGN-QC-REST:
+  cbn_q00__cl622f65d2 (76765eae9667): SIGN-QC-REST runs it. 12-strap-net reroute done, routed db 0e530f716bc0; route_bind against the counted base on epyc7 (ot-run 1760332); golden sign-off on intel2 (ot-run 411672, SDC a3221c65, no core_n yet); HEAD-DRC-FIX has the 16 real drc_truth rows for the L2 reroute.
+  cbn_q00__cldbcda913 (0114babfbd99): SIGN-QC-REST does NOT run it (not in their orders; only an old 2.1 GB scratch folder on epyc8). OWNER NEEDED, COORD to assign.
+  cbx_q10__cl94a12200_h (b46255cf0c0a): not SIGN-QC-REST; tally owner SIGN-QC-HEAD. No action found.
+  coll_core (272454ab8731) and cbf_q00__cl870de686 (a0a3c821089e): not SIGN-QC-REST, no action. DIE-QC2 made a golden SDC for cl870de686 (hub DIE-QC2-CANDIDATE9/main_golden_sdc). OWNER NEEDED, COORD to assign.
+  SIGN-QC-REST's other units (not in my table): cbn cl49ae4555, cl5cc92dfe, clab6e67f2 (early-warning trials, epyc13), coll_ftc/ftn/ftm (golden sign-offs running), coll_ft c8760043 (COUNT-AUDIT), native59 (counted).
