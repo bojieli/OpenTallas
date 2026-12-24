@@ -1257,3 +1257,7 @@
   CHANGE:
   7d6
   < M-T5s chain=4 stage=place 2026-12 grt=0 fails=0
+- 2026-12-23 17:34 PST WAITER w8 EVENT 01:34:52Z
+  CHANGE:
+  4d3
+  < M-T2b chain=4 stage=grt 2026-12-2 grt=12 fails=0
