@@ -100650,3 +100650,9 @@ intel3: ok
 - 2026-12-24 05:25 PST DIED [SIGN-S81-1222] ot-run otrun-civil-redfish-793680 on civil-redfish: rc=78 after 2 s, ended 13:25:18, log /srv/opentallas-scratch2/claude/SIGN-S81-1222/ks/dsfd_su_t_rxsf/so.out, cmd: --hosts epyc10 --dir /srv/opentallas-scratch2/claude/SIGN-S81-1222/ks/dsfd_su_t_rxsf --mem 48 --threads 8 -- env OT_AUTO_EXPORT=0 OT_LANE=SI | class=NOT-RUN cause=NOT-RUN SETUP: NOT-RUN SETUP missing input /srv/opentallas-scratch2/claude/SIGN-S81-1222/ks/dsfd_su_t_rxsf/kitl
 - OPS-LANE 05:25 PST trend: intel3 scratch2 252910 MB.
 - 2026-12-24 05:26 PST DIED [SPREAD-TOOL] ot-run oth-ubuntu-4042385-1798118285 on renewed-glider: rc=3 after 484 s, ended 13:26:06, log /srv/opentallas-scratch2/claude/SPREAD-TOOL/gen_t5w4.out, cmd: --mem 20 --dir /srv/opentallas-scratch2/claude/SPREAD-TOOL --hosts epyc14 -- env OT_REPO_ROOT=/srv/opentallas-scratch2/claude/SPREAD-TOOL/g1 | class=NO-PATTERN cause="max_disp_um": 1002.24
+- 2026-12-24 05:26 PST FLEET-FIX 30-min disk line 13:26:17Z (epyc7/8 DISK-3, epyc14 DISK-2)
+  epyc9 ? GB free, change n/a GB, top writer: no process >1 MB/min (container/overlay writes not per pid)
+  epyc10 ? GB free, change n/a GB, top writer: no process >1 MB/min (container/overlay writes not per pid)
+  epyc13 ? GB free, change n/a GB, top writer: no process >1 MB/min (container/overlay writes not per pid)
+  intel2 ? GB free, change n/a GB, top writer: no process >1 MB/min (container/overlay writes not per pid)
+  intel3 ? GB free, change n/a GB, top writer: no process >1 MB/min (container/overlay writes not per pid)

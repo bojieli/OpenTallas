@@ -3824,3 +3824,9 @@
   - 13:18Z intel2 runitem runitem-hd_lep0N-17cccbda  lane=? | (no error line in journal)
   - 13:18Z intel2 KW_FAIL runitem.launch.log oord/autopilot/private_specs/HEAD-REBUILD/s81_head_hd_lep0N_1224051511 lane=S81-* | KW_FAIL kit_rtl: ot-run: io pressure full avg60: epyc14 0.4 % ot-run: rt pinned for this unit: OT_TOOLSTALE_RT
 - 2026-12-24 05:23 PST FLEET-FIX [FLEET-FIX -> COORD] epyc10 watch 13:23Z: MemAvailable 570 GB; containers HEAD merged DRC 0.0 GB (declared 120), pvec137455 0.0 GB (declared 64, class peak 195). No new job over 32 GB on epyc10 (COORD).
+- 2026-12-24 05:26 PST FLEET-FIX 30-min disk line 13:26:17Z (epyc7/8 DISK-3, epyc14 DISK-2)
+  epyc9 ? GB free, change n/a GB, top writer: no process >1 MB/min (container/overlay writes not per pid)
+  epyc10 ? GB free, change n/a GB, top writer: no process >1 MB/min (container/overlay writes not per pid)
+  epyc13 ? GB free, change n/a GB, top writer: no process >1 MB/min (container/overlay writes not per pid)
+  intel2 ? GB free, change n/a GB, top writer: no process >1 MB/min (container/overlay writes not per pid)
+  intel3 ? GB free, change n/a GB, top writer: no process >1 MB/min (container/overlay writes not per pid)
