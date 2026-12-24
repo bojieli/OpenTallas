@@ -143,3 +143,25 @@ def test_the_report_reaches_the_kit_meta():
     src = pathlib.Path(DT.__file__).read_text()
     i = src.index("if TAP_PORT_REPORT:")
     assert 'meta["tap_port_pin"] = dict(TAP_PORT_REPORT)' in src[i:i + 120]
+
+
+# DIE-HEAD 12-23: kit4m died on KeyError 'st_b1312': a START stage tap (--extra-taps, kind "stage") names a stage cell, not a plan part
+def test_a_stage_tap_is_skipped_and_counted_and_the_real_tap_is_still_classified(tmp_path):
+    P = FakeP()
+    tap = [("t_st_b1312__clk", 5.0, 5.0, "st_b1312", "clk", 0), ("clk_u0", 17.72, 10.25, "u0", "clk", 1)]
+    written = [("clk_u0", "M9", 17.72, 10.25, *m9(17.72, 10.25))]
+    skipped = []
+    counts, near, bad = DT.check_written_ports(P, {"T": lef(tmp_path)}, tap, written, skipped=skipped)
+    assert skipped == ["t_st_b1312__clk"] and not bad
+    assert counts == {"T": {"OVERLAP": 0, "NEAR": 1}} and near[0][:3] == ("T", "u0", "clk_u0")            # the real tap was classified, not dropped with it
+    bad_real = [("clk_u0", 18.22, 10.25, "u0", "clk", 1)]
+    _c, _n, bad = DT.check_written_ports(P, {"T": lef(tmp_path)}, tap[:1] + bad_real, [("clk_u0", "M9", 18.22, 10.25, *m9(18.22, 10.25))])
+    assert len(bad) == 1 and bad[0][2] == "clk_u0"                          # a real tap that is off its pin still stops, with the stage tap beside it
+
+
+def test_the_report_lists_the_number_of_skipped_stage_taps(tmp_path, monkeypatch, capsys):
+    monkeypatch.setattr(DT, "PORT_CHECK_VIEWS", {"T": lef(tmp_path)})
+    monkeypatch.setattr(DT, "WRITTEN_PORTS", [("clk_u0", "M9", 17.72, 10.25, *m9(17.72, 10.25))])
+    DT.require_written_ports(FakeP(), [("t_st_a__clk", 1, 1, "st_a", "clk", 0), ("t_st_b__clk", 1, 1, "st_b", "clk", 1), ("clk_u0", 17.72, 10.25, "u0", "clk", 2)])
+    assert DT.TAP_PORT_REPORT["skipped_not_plan_part"] == 2 and DT.TAP_PORT_REPORT["skipped_not_plan_part_first"] == ["t_st_a__clk", "t_st_b__clk"]
+    assert "T checked 1" in capsys.readouterr().out
