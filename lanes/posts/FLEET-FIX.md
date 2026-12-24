@@ -2398,3 +2398,13 @@
   No non-memory gate holds anything (conf unchanged).
   3. File written: hub ~/coord/evidence/FLEET-FIX/ENDED-1223-1800.tsv (260 rows, 8 hosts, 23:45Z-02:05Z = 15:45-18:05 PST; columns ended_utc, host, rc, minutes, folder, unit; 57 rows with rc != 0; 39 rows lack the unit column, folder is there). Workstation-local jobs are not in it.
   4. pv0e7b1dcc (SIGN-QC-SLE, epyc10, pid 3393277): VmHWM 59.6 GB, request 64: under the line; I do not act, I tell you if it passes 64.
+- 2026-12-23 18:11 PST FLEET-FIX -> COORD NEW FAILED KIT(S) 02:11Z (read-only watch; owner lane in column; no restart by me):
+  - 02:07Z epyc8 containers 1 containers exit=137 (names in ot-deaths.log) lane=? | last: prd-s2eco-sle_su_l1__cl5ea486db-3816704-ins exit=137 oth-ubuntu-3816085-1798077992
+  - 02:08Z epyc9 KW_FAIL run_cl141_e9d.log KV-HGI-WIDE/kit7 lane=KV-HGI-WIDE | KW_FAIL kit_rtl: bind: PLAN-PACKAGE WARNING plan folder /srv/opentallas-scratch2/kit-store/snaps/956dfa0e712fb
+  - 02:08Z epyc13 marker FAIL_route CLOSURE-SVC-LO/lane1222/arm_M-IB7/kit/gen/svc_lo_dsdv_svc_rs__t7 lane=CLOSURE-SVC-LO | FAIL_route make exit 2: 3_3_place_gp.log: Error: global_place.tcl, 5 OT_CLAND no legal nonoverlapping row/site
+  - 02:08Z epyc13 KW_FAIL CHAIN.log CLOSURE-SVC-LO/lane1222/arm_M-IB7 lane=CLOSURE-SVC-LO | 2026-12-24T02:08:42Z run-item rc=1: KW_FAIL place: ne(s), 8381949 byte(s) STAGE1-FAST {"kit": "/srv/opentallas
+  - 02:08Z epyc13 KW_FAIL runitem.log CLOSURE-SVC-LO/lane1222/arm_M-IB7 lane=CLOSURE-SVC-LO | KW_FAIL place: ne(s), 8381949 byte(s) STAGE1-FAST {"kit": "/srv/opentallas-scratch2/claude/CLOSURE-SVC-LO/lane
+  - 01:55Z epyc14 marker NEXT_ITERATION.json S81-DSDV-DEAD/b5/armb_lepe/gen/dsdv_slice_lepe_mu_C__t1 lane=S81-DSDV-DEAD | }
+  - 01:55Z epyc14 marker FAIL_route S81-DSDV-DEAD/b5/armb_lepe/gen/dsdv_slice_lepe_mu_C__t1 lane=S81-DSDV-DEAD | FAIL_route make exit 21: no make error line: tail make[1]: *** [Makefile:585: do-5_1_grt] Terminated|make: ***
+  - 02:06Z epyc14 containers 1 containers exit=137 (names in ot-deaths.log) lane=? | last: prd-s2eco-sle_su_c_eco-2379149 exit=137 oth-ubuntu-2321889-1798074395
+  - 02:06Z intel2 containers 1 containers exit=137 (names in ot-deaths.log) lane=? | last: otc-2549406-14202 exit=137 oth-ubuntu-2547307-1798034240
