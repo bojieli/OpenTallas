@@ -114489,3 +114489,4 @@ intel3: ok
 - 2026-12-23 17:42 PST FLEET-FIX [FLEET-FIX -> COORD] 01:42Z epyc9 scratch2 free 228.1 GB (+26.4 GB/h since watch start); epyc8 scratch2 free 177 GB; epyc9 root 165 GB free; OVFSTOP-10 compress job: files/GB orig/GB zst = 82 56.0042 6.40693; last manifest line: DONE 2026-12-23T18:1
 - OPS-LANE 17:43 PST trend: epyc10 scratch2 637311 MB (floor 50 GB), epyc14 scratch2 514639 MB (floor 150 GB).
 - 2026-12-23 17:43 PST FLEET epyc8 scratch2 free 177 GB, under 230 (second trigger). Nothing paused by me; I tell you first before pausing anything out of scope (the auto-hold of S81 stage-2 leaf containers starts only under 150 GB).
+- 2026-12-23 17:43 PST FLEET-FIX DISKWATCH epyc13 /srv/opentallas-scratch2 free 37 GB (< 60). Biggest writers (10 s): none above 1 MB/s
