@@ -102470,3 +102470,4 @@ intel3: ok
   1,2d0
   < gate_t4 1
   < gate_pk_t1 1
+- 2026-12-24 10:07 PST FLEET hourly host table (threads running/cap, free threads, load, avail mem):  Launch unpinned or on the hosts with free threads (epyc13, epyc8, epyc10) first.
