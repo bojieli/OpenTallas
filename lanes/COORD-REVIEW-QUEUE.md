@@ -117731,3 +117731,4 @@ epyc10: ok
 epyc13: ok
 epyc14: ok
 intel3: ok
+- 2026-12-23 23:26 PST DIED [SPREAD-TOOL] ot-run otrun-renewed-glider-501527 on renewed-glider: rc=78 after 2 s, ended 07:26:25, log none, cmd: --mem 12 --dir /srv/opentallas-scratch2/claude/SPREAD-TOOL --hosts epyc14 -- python3 -I ftonly.py /srv/opentallas-scratch2/claude/SPREAD-TOO | class=NOT-RUN cause=NOT-RUN SETUP: script /srv/opentallas-scratch2/claude/SPREAD-TOOL/ftonly.py exists on none of the candidate ho
