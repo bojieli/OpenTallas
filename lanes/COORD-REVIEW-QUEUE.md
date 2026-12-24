@@ -117531,3 +117531,14 @@ intel3: ok
 - 2026-12-23 23:03 PST RENDER [SMELL-WATCH -> HEAD-INT-R3, HEAD-LEP0N, HEAD-INT-R4, COORD; cc HEAD-INT-R3] 1 checkpoint render(s) started: 4041643 PLACE-GP on epyc7: epyc7:/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81_head/kit-wave/s81_head/head_rp21z20NF15f_r18w14a_1130/private/HEAD-LEP0N/hd_lep0N_1222073708_G/gen/hd_lep0N/vis_review/place-gp-1223-2300PST (floorplan.png, density.png, SMELL.txt with the GRT per-layer overflow, written when the job ends; render.log there). Launch your own Fable/Opus review (OWNER 04:5x: self-launched, no central queue; lanes/VIS-QUEUE.tsv is a log). Not in the existing tool: congestion heatmap; the post-place kit (post_place_review.py) adds RUDY, flight lines, macro/PG overlay.
   [redirect] HEAD-INT-R3 -> COORD (chain end HEAD-INT-R4 is dead per LIVE-LANES.tsv; die integrator)
   [redirect] HEAD-INT-R3 -> HEAD-INT-R4 (stood down; chain HEAD-INT-R3 > HEAD-INT-R4)
+- OPS-LANE 23:03 PST trend: epyc10 scratch2 423554 MB (floor 50 GB), epyc14 scratch2 256267 MB (floor 150 GB).
+- 2026-12-23 23:03 PST FLEET HOSTS TABLE 2026-12-23 23:03 PST (thread cap = the per-host cap ot-fairshare enforces, shown in FAIRSHARE-STATUS; load vs hw threads):
+  host | MemAvail GB / total | scratch2 free GB | load1 / hw threads | job threads / fairshare cap | alert
+  epyc7 | 348 / 1007 | 253 | 200.25 / 96 | ? / ? | -
+  epyc8 | 349 / 1007 | 734 | 91.24 / 96 | ? / ? | -
+  epyc9 | 413 / 1007 | 51 | 81.65 / 96 | ? / ? | -
+  epyc10 | 256 / 1007 | 413 | 60.00 / 96 | ? / ? | -
+  epyc13 | 440 / 1007 | 323 | 63.84 / 96 | ? / ? | -
+  epyc14 | 221 / 1007 | 250 | 144.32 / 96 | ? / ? | -
+  intel3 | 491 / 1007 | 137 | 113.98 / 112 | ? / ? | -
+  intel2 | 458 / 1007 | 119 | 76.90 / 112 | ? / ? | -
