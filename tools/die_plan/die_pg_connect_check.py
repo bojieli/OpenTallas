@@ -95,23 +95,43 @@ def lands(net, lo, x, y, layer):
     return out
 
 
-def reaches(net, pin):
-    """pin = (x0, y0, x1, y1) on M7 -> True when a path of this net's vias and metal ends on a fed M12 stripe: each via's cut lies
-    in this net's metal on both layers it joins and its pad overlaps that metal (see lands)"""
-    todo = [(8, x, y, 7) for x, y in net.vias_in(7, pin)]
+def walk(net, pin):
+    """pin = (x0, y0, x1, y1) on M7 -> (True, None) when a path of this net's vias and metal ends on a fed M12 stripe: each via's cut
+    lies in this net's metal on both layers it joins and its pad overlaps that metal (see lands).  Otherwise (False, step): the
+    first failing step of the walk that got furthest, e.g. 'VIAM11_M12 (5000, 2160): no M12 stripe with M12-M13 vias' """
+    start = list(net.vias_in(7, pin))
+    if not start:
+        return False, "VIA78: no via of this net inside the pin rectangle"
+    todo = [(8, x, y, 7, 0) for x, y in start]
     seen = set()
+    best = (-1, "")
     while todo:
-        layer, x, y, lo = todo.pop()
+        layer, x, y, lo, depth = todo.pop()
+        name = "VIA%d%d" % (lo, layer) if lo < 9 else "VIAM%d_M%d" % (lo, layer)
         if layer == 12:
             if net.stripe_ok(x, y):
-                return True
+                return True, None
+            best = max(best, (depth, "%s (%d, %d): no fed M12 stripe under the cut" % (name, x, y)), key=lambda t: t[0])
             continue
-        for b in lands(net, lo, x, y, layer):
+        rects = lands(net, lo, x, y, layer)
+        if not rects:
+            best = max(best, (depth, "%s (%d, %d): cut not in this net's M%d metal (or its pad overlaps none)" % (name, x, y, layer)), key=lambda t: t[0])
+            continue
+        up = False
+        for b in rects:
             if (layer, b[4]) in seen:
                 continue
             seen.add((layer, b[4]))
-            todo += [(layer + 1, vx, vy, layer) for vx, vy in net.vias_in(layer, b[:4])]
-    return False
+            vs = list(net.vias_in(layer, b[:4]))
+            up = up or bool(vs)
+            todo += [(layer + 1, vx, vy, layer, depth + 1) for vx, vy in vs]
+        if not up:
+            best = max(best, (depth, "M%d metal at %s (%d, %d): no via of this net up from it" % (layer, name, x, y)), key=lambda t: t[0])
+    return False, best[1]
+
+
+def reaches(net, pin):
+    return walk(net, pin)[0]
 
 
 def check(nets, pins):
@@ -254,10 +274,12 @@ def run(env=os.environ):
     cut = inject(nets, pins, int(env.get("PG_INJECT", 0)))
     bad, via_block = classify(nets, pins, block_pins, frame, cut)
     bad_set = set(bad)
+    steps = {p: (walk(nets[p[1]], p[2])[1] if p[1] in nets else "net not in the database") for p in bad}          # one walk per failing pin
+    first = collections.Counter((st or "").split(" (")[0] for st in steps.values())
     master = {i.getName(): i.getMaster().getName() for i in block.getInsts() if i.getMaster().isBlock()}
     by = collections.Counter(master[p[0]] for p in bad)
     out = dict(schema="opentallas.die_pg_connect_check.v1", pin_rects=len(pins), unconnected=len(bad), by_master=dict(by),
-               via_block_pin_metal=len(via_block), injected=len(cut), injected_all_detected=all(c in bad_set for c in cut), examples=bad[:20],
+               via_block_pin_metal=len(via_block), injected=len(cut), injected_all_detected=all(c in bad_set for c in cut), examples=[list(p) + [steps[p]] for p in bad[:20]], first_failing_step=dict(first),
                verdict="PASS" if pins and not bad else "FAIL")
     json.dump(out, open(env["OUT"], "w"), indent=1)
     print("DIE_PG_CONNECT", json.dumps({k: v for k, v in out.items() if k != "examples"}), flush=True)

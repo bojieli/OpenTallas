@@ -291,3 +291,14 @@ def test_a_second_same_net_rectangle_the_pad_only_touches_does_not_carry_the_con
     assert C.check({"VDD": net}, pins) == pins
     net.enc[7, 4950, 2160] = {7: (16, 27), 8: (101, 20)}             # one nm more: the pad now overlaps B
     assert C.check({"VDD": net}, pins) == []
+
+
+def test_the_first_failing_step_of_the_furthest_walk_is_named():
+    nets, pins = one_layer_net([(5050, 2060, 5300, 2260)], nx=5150)
+    assert C.walk(nets["VDD"], pins[0][2]) == (False, "VIA78 (5000, 2160): cut not in this net's M8 metal (or its pad overlaps none)")
+    nets, pins = enc_die(144, 144)
+    nets["VDD"].top.clear()                                       # no M12-M13 via: the stripe is not fed
+    ok, why = C.walk(nets["VDD"], pins[0][2])
+    assert not ok and why.startswith("VIAM11_M12 (5000, 2160)")
+    ok, why = C.walk(nets["VDD"], (0, 0, 10, 10))
+    assert not ok and why.startswith("VIA78: no via")
