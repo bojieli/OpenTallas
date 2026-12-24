@@ -593,3 +593,46 @@ def test_tree_is_exported_as_ot_repo_root(tmp_path, monkeypatch):
 def test_tree_must_exist(tmp_path, monkeypatch, capsys):
     rc, _pin, out = run_main(tmp_path, monkeypatch, ["--tree", str(tmp_path / "typo")])
     assert rc == 2 and not out.exists() and "not a directory" in capsys.readouterr().err
+
+
+# ---------------------------------------------------------------------------------------------------- tap re-site: nearest site + move limit (DIE-QC2 12-24)
+def band_plan():
+    """200 x 200: lower core L y 40..80, core M moves down to y 110..150.  A tap at y 105 lies under M's grown box; the only legal
+    band is y 88.64..101.36 (12.7 um).  A k x (0, -29.97) stepping lands at y 75.03, 45.06 (both inside L's grown box), then 15.09: 90 um away."""
+    cores = [{"inst": "L", "origin_um": [10.0, 40.0], "outline_um": [180.0, 40.0], "orient": "R0"},
+             {"inst": "M", "origin_um": [10.0, 140.0], "outline_um": [180.0, 40.0], "orient": "R0"}]
+    p = plan(cores=cores)
+    p["partition_types"]["T"]["clock"] = {"tap_mode": "density", "taps": []}
+    out, rep = M.apply_moves(p, "T", {"M": (0.0, -29.97)}, min_gap=10.8, halo=0.5, edge=4.32)
+    return out, [tuple(m["new_rect_um"]) for m in rep["moves"]]
+
+
+BAND_TAP = [("clk", 100.0, 105.0)]
+
+
+def test_stepping_jumps_a_legal_band_and_the_limit_refuses_it():
+    out, moved = band_plan()
+    with pytest.raises(ValueError, match=r"would move .* over the 50.0 um limit"):
+        M.freeze_taps(json.loads(json.dumps(out)), "plan.json", "T", BAND_TAP, moved, (0.0, -29.97), validate=False, max_tap_move_um=50.0)
+    sm = M.freeze_taps(json.loads(json.dumps(out)), "plan.json", "T", BAND_TAP, moved, (0.0, -29.97), validate=False, max_tap_move_um=None)
+    assert abs(sm[0]["to"][1] - 105.0) > 80.0                     # the old stepping silently put the tap ~90 um away
+
+
+def test_nearest_site_stays_in_the_legal_band():
+    out, moved = band_plan()
+    sm = M.freeze_taps(out, "plan.json", "T", BAND_TAP, moved, (0.0, -29.97), validate=False, nearest_um=30.0)
+    y = sm[0]["to"][1]
+    assert 88.64 - 1e-6 <= y <= 101.36 + 1e-6 and abs(y - 105.0) < 12.0       # inside the band, a few um from where it was
+
+
+def test_default_limit_refuses_a_move_over_405_um():
+    out, moved = band_plan()
+    out["partition_types"]["T"]["outline_um"] = [200.0, 2000.0]
+    with pytest.raises(ValueError, match="over the 405.0 um limit"):
+        M.freeze_taps(out, "plan.json", "T", BAND_TAP, moved, (0.0, 450.09), validate=False)
+
+
+def test_cli_has_the_tap_flags():
+    import argparse
+    src = (HERE / "apply_hard_core_move_override.py").read_text()
+    assert '"--tap-nearest-um"' in src and '"--max-tap-move-um"' in src and "nearest_um=a.tap_nearest_um" in src
