@@ -4599,3 +4599,10 @@
   16 min | SIGN-KV2 | ..claude/SIGN-KV2/golden1224/fresh/kv3_pv_pair/rb1 | asked intel3 | declared 39 -> 39 (bind) | gate@intel3 ot-heavy: waiting for memory on helped-puma: SIMPLE_ADMIT: MemAvailable 61 GB - 48 headroo | admits now: epyc14,epyc10
   16 min | KV-TIME-SIGN | ../srv/opentallas-scratch2/claude/KV-TIME-SIGN | asked intel3 | declared 45 -> keep (?) | gate@intel3 ot-heavy: BLOCKED 10 min on helped-puma by memory: SIMPLE_ADMIT: MemAvailable 67 GB - 48 h | admits now: epyc14,epyc10
   15 min | MERGED-DRC | .._col_h9_r2__t1__clce45cab5__pvb7e88dd2__7735787a | asked epyc13 | declared 70 -> keep (?) | gate@epyc13  | admits now: epyc14
+- 2026-12-24 13:42 PST FLEET-FIX [FLEET-FIX -> COORD] epyc10 watch 21:42Z: MemAvailable 311 GB; containers HEAD merged DRC 0.0 GB (declared 120), pvec137455 0.0 GB (declared 64, class peak 195). No new job over 32 GB on epyc10 (COORD).
+- 2026-12-24 13:43 PST FLEET-FIX -> COORD NEW FAILED KIT(S) 21:43Z (read-only watch; owner lane in column; no restart by me):
+  - 21:22Z epyc8 marker FAIL_route KV-BRIDGE/k_hg_EN_0__1/kv3_bb_hg_EN_0__1 lane=KV-*(KV-WIDE/KV-PV-REBUILD) | FAIL_route make exit 2: make: *** [Makefile:585: /work/run/results/asap7/dp_kv3_bb_hg_EN_0__1/base/5_1_grt.odb
+  - 21:36Z epyc8 containers 1 containers exit=137 (names in ot-deaths.log) lane=? | last: otc-1531514-18358 exit=137 oth-ubuntu-1530656-1798145141
+  - 21:34Z epyc9 marker FAIL_route S81-DSDV-LIVE/b6L9/armb_t7fp/gen/dsdv_slice_c1x_C__t7 lane=S81-DSDV-LIVE | FAIL_route make exit 2: 3_5_place_dp.log: [ERROR DPL-0033] detailed placement checks failed during check place
+  - 21:32Z epyc10 containers 1 containers exit=137 (names in ot-deaths.log) lane=? | last: dpkit-dsdv_slice_c3x_C__t1-872135 exit=137 oth-ubuntu-870027-1798137844
+  - 21:39Z intel3 containers 3 containers exit=137 (names in ot-deaths.log) lane=? | last: otc-593465-11928 exit=137 oth-ubuntu-551342-1798147557

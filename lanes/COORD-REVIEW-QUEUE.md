@@ -103860,3 +103860,4 @@ intel3: ok
   - 21:34Z epyc9 marker FAIL_route S81-DSDV-LIVE/b6L9/armb_t7fp/gen/dsdv_slice_c1x_C__t7 lane=S81-DSDV-LIVE | FAIL_route make exit 2: 3_5_place_dp.log: [ERROR DPL-0033] detailed placement checks failed during check place
   - 21:32Z epyc10 containers 1 containers exit=137 (names in ot-deaths.log) lane=? | last: dpkit-dsdv_slice_c3x_C__t1-872135 exit=137 oth-ubuntu-870027-1798137844
   - 21:39Z intel3 containers 3 containers exit=137 (names in ot-deaths.log) lane=? | last: otc-593465-11928 exit=137 oth-ubuntu-551342-1798147557
+- 2026-12-24 13:43 PST DISK-RATE epyc13 /srv/opentallas-scratch2: free 326 GB, falling 55 GB/h, floor 50 GB in 5.0 h (state 1, was 0) LSOF+L1 holders: none (>=10 MB) on /srv/opentallas-scratch2 TOP-WRITERS on epyc13: none found (cron disk_rate.py; read-only)
