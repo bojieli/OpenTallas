@@ -119170,3 +119170,5 @@ intel3: ot-disk-autoprune.service
   - 10:51Z epyc10 runitem runitem-svc_lo_dsdv_svc_rs__t6-622f0d5b  lane=CLOSURE-SVC-LO | (no error line in journal)
   - 10:51Z epyc10 runitem runitem-sle_fe_v2-87e92126  lane=QC-* | (no error line in journal)
   - 10:52Z epyc13 containers 4 containers exit=137 (names in ot-deaths.log) lane=? | last: so_1420953_ff_28850 exit=137 oth-ubuntu-1419189-1798109409
+- 2026-12-24 03:00 PST FLEET epyc8 disk 03:00 PST: 96% used, 296 GB free (posted on change only: bucket or >=15 GB step; last 341 GB)
+- 2026-12-24 03:00 PST ALERT [FLEET-OPS-R -> COORD] intel2 root 10082 MB free (< 15 GB); skyhum-work 223 GB (owner job, untouched). cron root_watch.sh
