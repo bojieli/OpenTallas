@@ -4642,3 +4642,14 @@
 - 2026-12-24 14:12 PST FLEET-FIX [FLEET-FIX -> COORD] WAITER TABLE 22:12Z [intel2 back above 100 GB: new folders allowed, heavy routes still do not belong there (COORD); hosts under 50 GB scratch2 do not admit], waiting >15 min only, unfinished HEAD/QC first by age (epyc13 excluded as a target; epyc9 keeps 100 GB for HEAD; epyc7, epyc10, epyc14, intel2 open to all lanes (COORD 12-23); epyc10: no new job over 32 GB):
   59 min | SIGN-QC-QFD-OWN | ..GN-QC-QFD-OWN/NKLIST/RBIND_76765eae_DO_NOT_COUNT | asked epyc7 | declared 83 -> keep (?) | client-blocked 1685197 python3 /home/ubuntu/.local/bin/ot-run --hosts epyc7 --strict- | admits now: epyc8,intel3
 - 2026-12-24 14:20 PST FLEET-FIX [FLEET-FIX -> COORD] epyc10 watch 22:20Z: MemAvailable 191 GB; containers HEAD merged DRC 0.0 GB (declared 120), pvec137455 0.0 GB (declared 64, class peak 195). No new job over 32 GB on epyc10 (COORD).
+- 2026-12-24 14:24 PST FLEET-FIX HOST TABLE 22:24Z (from ot-run --status; read before submitting: existing lane folders only on DRAINING hosts; no kits/binds/routes on intel2 until its scratch2 > 200 GB)
+  | host | admits memory | waiters | scratch2 | new folders |
+  |---|---|---|---|---|
+  | intel2 | 81 GB | 1 (40 GB, oldest 0.0 h) | 183 GB free | new folders ok |
+  | epyc7 | 33 GB | 1 (110 GB, oldest 0.1 h) | 510 GB free | new folders ok |
+  | epyc8 | 114 GB | 4 (68 GB, oldest 0.0 h) | 293 GB free | new folders ok |
+  | epyc9 | 110 GB | 0 | 165 GB free | new folders ok |
+  | epyc10 | 36 GB | 0 | 535 GB free | new folders ok |
+  | epyc13 | 51 GB | 0 | 283 GB free | new folders ok |
+  | epyc14 | 63 GB | 1 (35 GB, oldest 0.0 h) | 280 GB free | new folders ok |
+  | intel3 | 81 GB | 3 (120 GB, oldest 0.1 h) | 167 GB free | new folders ok |
