@@ -101018,3 +101018,4 @@ intel3: ok
   - 14:04Z intel2 runitem runitem-hd_lep0N-47f35aca  lane=? | (no error line in journal)
   - 14:10Z intel2 containers 1 containers exit=137 (names in ot-deaths.log) lane=? | last: otc-3750202-4758 exit=137 oth-ubuntu-3745141-1798121348
   - 14:11Z intel3 containers 2 containers exit=137 (names in ot-deaths.log) lane=? | last: nkeco_fork exit=137 oth-ubuntu-660570-1798121423
+- 2026-12-24 06:20 PST FLEET epyc8 disk 06:20 PST: 93% used, 588 GB free (posted on change only: bucket or >=15 GB step; last 604 GB)
