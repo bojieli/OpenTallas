@@ -3515,3 +3515,4 @@
   | epyc13 | 36 GB | 1 (70 GB, oldest 0.0 h) | 121 GB free | new folders ok |
   | epyc14 | 96 GB | 1 (64 GB, oldest 0.1 h) | 536 GB free | new folders ok |
   | intel3 | refused | - | - | intel3 REFUSED (scratch disk /srv/opentallas-scratch has 77 GB free < floor 100 GB  |
+- 2026-12-24 01:39 PST FLEET-FIX [FLEET-FIX -> COORD] 09:39Z epyc9 scratch2 free 22.3 GB (-0.8 GB/h since watch start); epyc8 scratch2 free 417 GB; epyc9 root 152 GB free; OVFSTOP-10 compress job: files/GB orig/GB zst = 82 56.0042 6.40693; last manifest line: DONE 2026-12-23T18:1
