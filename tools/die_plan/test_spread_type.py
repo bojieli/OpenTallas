@@ -440,6 +440,7 @@ def test_relay_sites_follow_nearest_macro():
     t = P["partition_types"]["T"]
     t["relay_sites"] = {"r": [300.0, 300.0]}                                    # on macro d
     t2, ms, old, new, disp, info = S.spread(P, "T")
+    S.move_followers(t2, old, disp)
     nx = {m["inst"]: m["origin_um"] for m in ms}["d"]
     assert nx != [216.0, 216.0]                                                  # d really moved
     assert t2["relay_sites"]["r"] == [round(300.0 + nx[0] - 216.0, 4), round(300.0 + nx[1] - 216.0, 4)]
