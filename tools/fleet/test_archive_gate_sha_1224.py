@@ -93,3 +93,23 @@ def test_an_incomplete_variant_row_of_the_counted_sha_does_not_archive(tmp_path)
     assert not run(tmp_path, [row(A, "NO-DB", el=EL + "_tag__rest")])[0]
     (tmp_path / "x").mkdir()
     assert not run(tmp_path / "x", [row(A, "ARCHIVED-STREAM", rec="", el=EL + "_tag__rest")])[0]
+
+
+# PR-REVIEW on #1017: the hex rule is exactly 64 lowercase hex digits, for the row's sha256 and record and for a counted record's odb_sha
+@pytest.mark.parametrize("bad", ["a" * 63, "a" * 65, "A" * 64, "g" * 64, "a" * 63 + " ", " " + "a" * 64, "a" * 64 + "\n", ""])
+def test_a_stream_row_needs_exactly_64_lowercase_hex_for_sha_and_record(bad):
+    ok = dict(status="ARCHIVED-STREAM", db="/d", meta="/m", record=REC, sha256=A)
+    assert AG.row_complete(ok)
+    assert not AG.row_complete(dict(ok, sha256=bad)) and not AG.row_complete(dict(ok, record=bad))
+
+
+@pytest.mark.parametrize("bad", ["a" * 63, "a" * 65, "A" * 64, "g" * 64, "a" * 64 + "\n", ""])
+def test_a_counted_record_sha_must_be_exactly_64_lowercase_hex(bad):
+    rec = lambda sha: dict(path="/w/x/signoff.json", scan_host="h", odb_sha=sha)
+    assert AG.counted_shas(dict(signed_records=[rec(A)])) == {"h:/w/x/signoff.json": A}
+    assert AG.counted_shas(dict(signed_records=[rec(bad)])) == {}
+
+
+def test_a_stream_status_naming_no_database_is_refused_even_with_all_fields_set():
+    ok = dict(status="ARCHIVED-STREAM", db="/d", meta="/m", record=REC, sha256=A)
+    assert AG.row_complete(ok) and not AG.row_complete(dict(ok, status="ARCHIVED-STREAM-NO-DB"))

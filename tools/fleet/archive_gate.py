@@ -74,7 +74,7 @@ def row_complete(r):
     signoff.json path, a 64-hex database sha256 and a 64-hex record id; a row without a record is refused"""
     st = r.get('status') or ''
     if st.startswith('ARCHIVED-STREAM'):
-        return bool(r.get('db') and r.get('meta') and HEX64.fullmatch(r.get('record') or '') and HEX64.fullmatch(r.get('sha256') or ''))
+        return 'NO-DB' not in st and bool(r.get('db') and r.get('meta') and HEX64.fullmatch(r.get('record') or '') and HEX64.fullmatch(r.get('sha256') or ''))
     return st.startswith(COMPLETE_STATUS)
 
 
