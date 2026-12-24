@@ -894,3 +894,4 @@ HEAD	hd_lep0N_w	yes	no	327cae364328	FITS	0	0	0	plan ports vs pin dump (die_fit_r
 HEAD	hd_spn_end	yes	yes	566345b0a030	FITS	0	0	0	plan ports vs pin dump (die_fit_row.py rt/current, swap_chain.py); record 14ff36568e4b; dump sha 566345b0a030; 5229 pins, bbox [0.0, 0.0, 587.52, 2073.6]; hd_spn_end5 repair db
 HEAD	hd_host_n	yes	yes	0bde47c08347	FITS	0	0	0	plan ports vs pin dump (die_fit_row.py rt/current, swap_chain.py); record bac76b8b7c35; dump sha 0bde47c08347; 1729 pins, bbox [0.0, 0.0, 1442.88, 656.64]; hd_host_n repair db 0bde47c08347
 HEAD	hd_st_n3_turn	yes	yes	162aa24a3d18	FITS	0	0	0	plan ports vs pin dump (die_fit_row.py rt/current, swap_chain.py); record a89dcd4a6bed; dump sha 162aa24a3d18; 2118 pins, bbox [0.0, 0.0, 1304.64, 604.8]; hd_st_n3_turn bound record db 162aa24a3d18
+QC	slw_fe_v2__clf110fab2	no	no	17c9dd12fb22	FITS	0	0	0	plan ports vs pin dump (die_fit_row) plan=d24f7bf0cee3

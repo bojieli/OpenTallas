@@ -1,0 +1,61 @@
+{
+ "die_equal": true,
+ "core_equal": true,
+ "die": [
+  0,
+  0,
+  622080,
+  1831680
+ ],
+ "insts": [
+  4348581,
+  4348581
+ ],
+ "nets": [
+  458684,
+  458684
+ ],
+ "bterms": [
+  16800,
+  16800
+ ],
+ "fingerprint_equal": {
+  "insts": true,
+  "nets_and_wires": true,
+  "special_wires": true,
+  "bterms": true,
+  "bpin_status": true,
+  "obstructions": true
+ },
+ "pins_removed": [
+  [
+   "M7",
+   "cland_fstart_out_sc_wo[0]",
+   2104,
+   690220,
+   2184,
+   690652
+  ]
+ ],
+ "pins_added": [
+  [
+   "M7",
+   "cland_fstart_out_sc_wo[0]",
+   2104,
+   690220,
+   2184,
+   690584
+  ]
+ ],
+ "ap_changed_terminals": {
+  "cland_fstart_out_sc_wo[0]": [
+   10,
+   0
+  ]
+ },
+ "ap_dropped_total": 10,
+ "ap_total": [
+  67384,
+  67374
+ ]
+}
