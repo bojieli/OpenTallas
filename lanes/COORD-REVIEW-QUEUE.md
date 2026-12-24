@@ -114541,3 +114541,4 @@ intel3: ok
   | epyc13 | refused | - | - | epyc13 REFUSED (scratch disk /srv/opentallas-scratch has 34 GB free < floor 50 GB  |
   | epyc14 | 184 GB | 0 | 492 GB free | new folders ok |
   | intel3 | 717 GB | 0 | 137 GB free | new job folders REFUSED (DRAINING) |
+- OPS-LANE 17:56 PST trend: intel3 scratch2 140500 MB.
