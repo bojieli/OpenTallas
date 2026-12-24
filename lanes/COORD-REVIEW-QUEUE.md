@@ -114311,3 +114311,4 @@ intel3: ok
   3826894    12:57:27 /bin/bash /usr/local/lib/ot-heavy/ot-heavy-exit bash /srv/opentallas-scratch2/claude/CLOSURE-SVC-LO/lane1222/arm_M-T2wA/kit/gen/run_kit.sh /srv/opentallas-scratch2/claude/CLOSURE-SVC-LO/lane
   Nothing ended; waiting for your answer.
 - OPS-LANE 16:51 PST trend: intel3 scratch2 149921 MB.
+- 2026-12-23 16:52 PST DISK-RATE epyc9 /srv/opentallas-scratch: free 178 GB, falling 33 GB/h, floor 50 GB in 3.9 h (state 1, was 0) LSOF+L1 holders: none (>=10 MB) on /srv/opentallas-scratch TOP-WRITERS on epyc9 (written last hour): private 17 GB/h; QC-REBUILD 7 GB/h; QC-KRUN 6 GB/h; S81-COLUMNS-1221 4 GB/h; HEAD-LEP0N 3 GB/h (cron disk_rate.py; read-only)
