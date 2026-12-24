@@ -26,7 +26,7 @@ OLD="rtl/qwen_split/qfd_sys_face_record_port.sv rtl/qwen_sys/program_receiver_20
 NEW=rtl/qwen_split/qfd_sys_face_record_port_bal.sv
 "$Y" -Q -q -l "$OUT/old_synth.log" -p "read_verilog -sv $OLD; chparam -set MU_HEAD 1 qfd_sys_face_record_port; synth -top qfd_sys_face_record_port -flatten -noabc -nofsm; write_json $OUT/old.json"
 "$Y" -Q -q -l "$OUT/new_synth.log" -p "read_verilog -sv $NEW; chparam -set MU_HEAD 1 qfd_sys_face_record_port_bal; synth -top qfd_sys_face_record_port_bal -flatten -noabc -nofsm; write_json $OUT/new.json"
-python3 -I $T/depth_opt.py "$OUT/new.json" qfd_sys_face_record_port_bal "$OUT/new_opt.json" --report | tee "$OUT/depth_opt.log"
+python3 -I $T/depth_opt.py "$OUT/new.json" qfd_sys_face_record_port_bal "$OUT/new_opt.json" --late=${OT_LATE:-execution_active:4} --report | tee "$OUT/depth_opt.log"
 python3 -I $T/bound_record_graph.py "$OUT/new_opt.json" --top qfd_sys_face_record_port_bal --name qfd_sys_face_record_port_n32 \
   --out "$OUT/body.sv" --helpers "$OUT/helpers.sv" --record "$OUT/record32_receipt.json" \
   --load-cap 8 --retain-all-comb --transparent-inverters --shared-helpers --port-shape $T/n32_port_shape.json > "$OUT/generate.log"
