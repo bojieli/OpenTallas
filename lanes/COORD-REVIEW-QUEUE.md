@@ -103420,3 +103420,13 @@ intel3: ok
 - OPS-LANE 12:22 PST trend: epyc10 scratch2 606249 MB (floor 50 GB), epyc14 scratch2 368679 MB (floor 150 GB).
 - 2026-12-24 12:22 PST DIED [S81-DIE-KIT] ot-run otrun-mighty-parakeet-2437097 on mighty-parakeet: rc=78 after 4 s, ended 20:22:50, log /srv/opentallas-scratch2/claude/S81-DIE-KIT/log/slice_station__t50__cld84c9e24.otrun, cmd: --mem 24 --threads 4 --hosts epyc13 --dir /srv/opentallas-scratch2/claude/S81-DIE-KIT -- /srv/opentallas-scratch2/claude/S81-DIE-KIT/kitjob_ | class=NOT-RUN cause=NOT-RUN SETUP: NOT-RUN SETUP missing input /srv/opentallas-scratch2/claude/S81-SIGNOFF-OTHER-LANE/dbs/slice_station__t50__cld84c9e24/6_final.odb
 - 2026-12-24 12:24 PST DIED [RS-T6-ROWS] ot-run oth-ubuntu-3256345-1798142597 on civil-redfish: rc=1 after 1266 s, ended 20:24:08, log /srv/opentallas-scratch2/claude/RS-T6-ROWS/b/bind_t6_rs_r14sf/bind.log, cmd: --mem 64 --threads 4 --hosts epyc10 --strict-host --dir /srv/opentallas-scratch2/claude/RS-T6-ROWS/b/bind_t6_rs_r14sf -- sg ubuntu -c env PY | class=TOOL-TRACEBACK cause=OT-RUN-EVIDENCE ./bind.log: ValueError: native stations exceed priced lane depth | evidence=./bind.log: native_istations.annotate(self) ./bind.log: ~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^ ./bind.log: File "/srv/opentallas-scratch3/claude/rt-data/f9b70b2f1705/tools/die_plan/native_istations.py", line 95, in annotate ./bind.log: if L['cycles']<base+count:raise ValueError('native stations exceed pric
+- 2026-12-24 12:25 PST FLEET disk hourly (scratch2 used%, avail): epyc8 97% 251G; epyc14 95% 353G; epyc9 97% 280G; epyc10 92% 597G; epyc7 92% 657G; intel3 93% 242G;
+# UNIT-FAIL 2026-12-24 12:25:00 (hourly; failed systemd user/system units per live host)
+intel2: ff-watch.service
+epyc7: ok
+epyc8: ok
+epyc9: ok
+epyc10: ok
+epyc13: ok
+epyc14: ok
+intel3: ok
