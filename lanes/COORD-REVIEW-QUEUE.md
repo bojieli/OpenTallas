@@ -102890,3 +102890,11 @@ intel3: ok
   NO-PROGRESS intel3 v3a2_bind - stage 0.0 h job 64.3 h: no stage log, cpu idle 0.0 cores, job 64.3 h (hung)
 - 2026-12-24 10:53 PST FLEET-FIX URGENT TO COORD (direct): local machine / free 10 GB < 20 GB
 - 2026-12-24 10:53 PST DIED [SIGN-HEAD] ot-run oth-ubuntu-1500162-1798133657 on tolerant-swine: rc=3 after 4778 s, ended 10:53:50, log /srv/opentallas-scratch2/claude/SIGN-HEAD/heFF/rb.log, cmd: --hosts intel2 --dir /srv/opentallas-scratch2/claude/SIGN-HEAD/heFF/base --mem 49 --threads 4 -- python3 -I /srv/opentallas-scratch2/claude/ | class=DESIGN-FAIL cause=OT-RUN-EVIDENCE ./route_binding.3bc2808210f1f521.check/check.log: [INFO ANT-0001] Found 0 pin violations. | evidence=./route_binding.3bc2808210f1f521.check/check.log: [INFO DRT-0180] Post processing. ./route_binding.3bc2808210f1f521.check/check.log: [INFO DRT-0501] Runtime: 4696.89s ./route_binding.3bc2808210f1f521.check/check.log: [INFO ANT-0002] Found 0 net violations. ./route_binding.3bc2808210f1f521.check/chec
+- 2026-12-24 10:55 PST FLEET coord-tree watch (reset/checkout/stash/ref event on the hub ~/coord worktree): 13 new line(s) in /home/ubuntu/.local/state/coord-ref-updates.log: 2026-12-24 10:00:43 ref=refs/heads/coord/state old=d2a5e6165b00 new=7cee5cf815c4 user=ubuntu cwd=/home/ubuntu/coord chain: <- [2738664 /usr/bin/git commit -q -m COUNT-AUDIT: switch cldc737267 53c88b7c, cldb4efe33 fc92725a, cl592e3d37 7896ec90 (DIE-FIT, drc_truth/edge waiver rows, DIE-BOUND) -- lanes/DIE-FIT.tsv lanes/DIE-BOUND.tsv la] <- [2725465 /bin/bash ./bin/coord-commit.sh COUNT-AUDIT: switch cldc737267 53c88b7c
+  2026-12-24 10:31:55 ref=refs/heads/coord/state old=e7a0f18f93a6 new=d9639bd288c0 user=ubuntu cwd=/home/ubuntu/coord chain: <- [25043 /usr/bin/git commit -q -m kit_wave.json: 51 COUNTED prov_view_sources dirs repointed to verified copies kwviews-1224 (epyc8 24, epyc10 27; diff -rq clean) so kw45/snap_qwen_compute can go -- autopilot] <- [24584 /bin/bash ./bin/coord-commit.sh kit_wave.json: 51 COUNTED prov_view_sources
+  python3 -I - <<"E"
+  import re,json
+  t=open("kit_wave.json").read()
+  n=[0]
+  def f(m): n[0]+=1; return m.group(1)+"/kwviews-1224/snap_qwen_compute/"
+  t2=re.sub(r"(\"dir\":\s*\"[^\"]*?)/kw45/snap_qwen_compute/",f,t)

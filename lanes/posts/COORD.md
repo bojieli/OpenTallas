@@ -11031,3 +11031,11 @@
 - 2026-12-24 10:50 PST FLEET epyc8 disk 10:50 PST: 95% used, 405 GB free (posted on change only: bucket or >=15 GB step; last 420 GB)
 - 2026-12-24 10:51 PST FLEET-FIX ALARM local machine / free 28 GB < 40 GB
 - 2026-12-24 10:53 PST FLEET-FIX URGENT TO COORD (direct): local machine / free 10 GB < 20 GB
+- 2026-12-24 10:55 PST FLEET coord-tree watch (reset/checkout/stash/ref event on the hub ~/coord worktree): 13 new line(s) in /home/ubuntu/.local/state/coord-ref-updates.log: 2026-12-24 10:00:43 ref=refs/heads/coord/state old=d2a5e6165b00 new=7cee5cf815c4 user=ubuntu cwd=/home/ubuntu/coord chain: <- [2738664 /usr/bin/git commit -q -m COUNT-AUDIT: switch cldc737267 53c88b7c, cldb4efe33 fc92725a, cl592e3d37 7896ec90 (DIE-FIT, drc_truth/edge waiver rows, DIE-BOUND) -- lanes/DIE-FIT.tsv lanes/DIE-BOUND.tsv la] <- [2725465 /bin/bash ./bin/coord-commit.sh COUNT-AUDIT: switch cldc737267 53c88b7c
+  2026-12-24 10:31:55 ref=refs/heads/coord/state old=e7a0f18f93a6 new=d9639bd288c0 user=ubuntu cwd=/home/ubuntu/coord chain: <- [25043 /usr/bin/git commit -q -m kit_wave.json: 51 COUNTED prov_view_sources dirs repointed to verified copies kwviews-1224 (epyc8 24, epyc10 27; diff -rq clean) so kw45/snap_qwen_compute can go -- autopilot] <- [24584 /bin/bash ./bin/coord-commit.sh kit_wave.json: 51 COUNTED prov_view_sources
+  python3 -I - <<"E"
+  import re,json
+  t=open("kit_wave.json").read()
+  n=[0]
+  def f(m): n[0]+=1; return m.group(1)+"/kwviews-1224/snap_qwen_compute/"
+  t2=re.sub(r"(\"dir\":\s*\"[^\"]*?)/kw45/snap_qwen_compute/",f,t)
