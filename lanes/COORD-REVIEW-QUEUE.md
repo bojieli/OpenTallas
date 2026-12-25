@@ -104670,3 +104670,9 @@ intel3: ok
 - 2026-12-24 16:08 PST FLEET-FIX local machine / free 42 GB, back above 40 GB
 - 2026-12-24 16:09 PST 15:14 hourly: signed any plan 653 | current 501 (was 501/501 at 15:05; +152/+0). Types signed: S81 71 + 46t HEAD 5 + 26t QC 68 + 104t KV 81 + 6t HBM 90 + 4t. Deferred kv:3,qc:13,s81:6, retired head:1,kv:23,qc:75,s81:31. VIS-COVERAGE 413/520 (79%); PROBE-PASS HEAD: v 16/23, PROBE-PASS 10; KV: v 48/54, PROBE-PASS 0; QC: v 53/68, PROBE-PASS 2; S81: v 296/375, PROBE-PASS 0; PRE-PASS 6. Same-window AUTOPILOT sign-offs (0): none. Record of delta not identified (counter keeps no per-record diff).
 - 2026-12-24 16:09 PST FLEET-FIX [FLEET-FIX -> COORD] epyc10 watch 00:09Z: MemAvailable 318 GB; containers HEAD merged DRC 0.0 GB (declared 120), pvec137455 0.0 GB (declared 64, class peak 195). No new job over 32 GB on epyc10 (COORD).
+- 2026-12-24 16:09 PST FLEET-FIX -> COORD NEW FAILED KIT(S) 00:09Z (read-only watch; owner lane in column; no restart by me):
+  - 23:52Z epyc7 containers 1 containers exit=137 (names in ot-deaths.log) lane=? | last: dpkit-dsdv_slice_kv512_C__t1-498842 exit=137 oth-ubuntu-497803-1798113157
+  - 23:57Z epyc8 runitem runitem-svc_lo_dsdv_svc_rs__t4-4899a95b  lane=CLOSURE-SVC-LO | (no error line in journal)
+  - 00:01Z epyc10 runitem runitem-svc_lo_dsdv_svc_rs__t3-e58785bc  lane=CLOSURE-SVC-LO | (no error line in journal)
+  - 00:00Z epyc10 containers 5 containers exit=137 (names in ot-deaths.log) lane=? | last: dpkit-svc_lo_dsdv_svc_rs__t3-1508990 exit=137 oth-ubuntu-1398974-1798138874
+  - 23:54Z intel3 containers 1 containers exit=137 (names in ot-deaths.log) lane=? | last: dpkit-dsdv_slice_c3x_C__t1-1087980 exit=137 oth-ubuntu-1087437-1798132027

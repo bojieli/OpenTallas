@@ -4797,3 +4797,9 @@
   | epyc14 | 161 GB | 0 | 263 GB free | new folders ok |
   | intel3 | 169 GB | 0 | 156 GB free | new folders ok |
 - 2026-12-24 16:09 PST FLEET-FIX [FLEET-FIX -> COORD] epyc10 watch 00:09Z: MemAvailable 318 GB; containers HEAD merged DRC 0.0 GB (declared 120), pvec137455 0.0 GB (declared 64, class peak 195). No new job over 32 GB on epyc10 (COORD).
+- 2026-12-24 16:09 PST FLEET-FIX -> COORD NEW FAILED KIT(S) 00:09Z (read-only watch; owner lane in column; no restart by me):
+  - 23:52Z epyc7 containers 1 containers exit=137 (names in ot-deaths.log) lane=? | last: dpkit-dsdv_slice_kv512_C__t1-498842 exit=137 oth-ubuntu-497803-1798113157
+  - 23:57Z epyc8 runitem runitem-svc_lo_dsdv_svc_rs__t4-4899a95b  lane=CLOSURE-SVC-LO | (no error line in journal)
+  - 00:01Z epyc10 runitem runitem-svc_lo_dsdv_svc_rs__t3-e58785bc  lane=CLOSURE-SVC-LO | (no error line in journal)
+  - 00:00Z epyc10 containers 5 containers exit=137 (names in ot-deaths.log) lane=? | last: dpkit-svc_lo_dsdv_svc_rs__t3-1508990 exit=137 oth-ubuntu-1398974-1798138874
+  - 23:54Z intel3 containers 1 containers exit=137 (names in ot-deaths.log) lane=? | last: dpkit-dsdv_slice_c3x_C__t1-1087980 exit=137 oth-ubuntu-1087437-1798132027
