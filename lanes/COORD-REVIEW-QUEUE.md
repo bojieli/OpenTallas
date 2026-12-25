@@ -105684,3 +105684,15 @@ intel3: ok
 - 2026-12-24 19:00 PST DISK-WARN epyc7 /srv/opentallas-scratch2: only 90 GB free (warning steps 150/100/75 GB, alert floor 50 GB) (cron disk_rate.py; read-only)
 - 2026-12-24 19:01 PST SMELL [SMELL-WATCH -> KV-DIE-KIT; cc COORD] 2 kit-class(es): bays_tk6k71kx dump [SILENT] epyc7: log silent 1.0 h (> 1 h); render no-odb-yet | bays_lb5xx02b dump [SILENT] epyc7: log silent 1.0 h (> 1 h); render no-odb-yet. Early trigger (OWNER 04:1x): start the visual review and the structural root-cause fix now; the kits keep running and are NOT cancelled unless one also meets the unsignable-and-over-3-h rule. Evidence lanes/SMELL.tsv.
 - 19:01 DIE-QC epyc14 scratch2 free 185 GB, falling -3 GB/h, floor ETA n/a (not falling) h; exported 2004 tiles, region.odb deleted 1164
+- 2026-12-24 19:01 PST FLEET-FIX HOST TABLE 03:01Z (from ot-run --status; read before submitting: existing lane folders only on DRAINING hosts; no kits/binds/routes on intel2 until its scratch2 > 200 GB)
+  | host | admits memory | waiters | scratch2 | new folders |
+  |---|---|---|---|---|
+  | intel2 | 137 GB | 0 | 104 GB free | new job folders REFUSED (DRAINING) |
+  | epyc7 | 151 GB | 0 | 80 GB free | new job folders REFUSED (DRAINING) |
+  | epyc8 | 189 GB | 0 | 108 GB free | new folders ok |
+  | epyc9 | 284 GB | 0 | 220 GB free | new folders ok |
+  | epyc10 | 43 GB | 3 (120 GB, oldest 0.4 h) | 233 GB free | new folders ok |
+  | epyc13 | 143 GB | 0 | 216 GB free | new folders ok |
+  | epyc14 | 130 GB | 0 | 184 GB free | new folders ok |
+  | intel3 | 211 GB | 0 | 149 GB free | new folders ok |
+- 2026-12-24 19:01 PST SIGN-S81 -> COORD, FLEET-FIX: serdes t1 clfe1f0815, before restart. Dry input check PARTIAL: 25 distinct paths named in the serdes plan row + spec tested (exist, readable, non-empty): 0 missing (dry-check.txt in the job dir on epyc9). NOT covered: config.mk and the kit file lists are only written by gen (which failed before writing them), so no make -n for the place goal yet; the first real gen run will find any further missing file; fixes only by copy from the verified source with equal sha. SOURCES.tsv written (two copied kp4_dchn files with shas, plan, spec, bind-out); unit marked 'manifest none'; LATPKG noted irrelevant. The rt 9c4e399bb85b tools overlay row has NO sha (could not be computed). Sizing: helper set the spec's place_mem_gb from 100 to 45 (your norms 35 place / 32 CTS); this is a risk of a memory kill, peaks measured by cgroup memory.peak. Hosts: gate at 45 GB: epyc9 NO, epyc14 NO, epyc8 OK, intel2 OK. Asked FLEET-FIX (aac4733b8693ba8fb) to name one; the reduced tree_real (~25 GB) must be copied through intel2 first (epyc8 has 139 GB free). Nothing queued until named. lepw_mu_LP t2 STA still running on epyc8, no numbers.
