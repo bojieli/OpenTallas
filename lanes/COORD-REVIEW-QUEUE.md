@@ -83819,3 +83819,4 @@ intel3: ok
   | intel3 | 132 GB | 0 | 168 GB free | new folders ok |
 - OPS-LANE 03:44 PST trend: epyc10 scratch2 201509 MB (floor 50 GB), epyc14 scratch2 151625 MB (floor 150 GB).
 - 2026-12-25 03:44 PST ALERT [OT-TOOLS-SYNC -> COORD] runtime sync still failing for 7166 min, rt/current b84349620413: exit 4 (see /home/ubuntu/merge-queue/log)
+- 2026-12-25 03:46 PST DIED [hub-coord] ot-run oth-ubuntu-3730349-1798199156 on tolerant-swine: rc=1 after 22 s, ended 03:46:10, log /srv/opentallas-scratch2/claude/hub-coord/lanes/evidence/OPEN-BOARD/S81-COL-1225/run/cmetal.log, cmd: --mem 4 --threads 1 --disk 1 --dir /srv/opentallas-scratch2/claude/S81-COL-WAVE/cmetal --hosts epyc8 -- env OT_LANE=S81-COL bash /srv/openta | class=TOOL-TRACEBACK cause=TypeError: Wrong number or type of arguments for overloaded function 'dbTransform_apply'.
