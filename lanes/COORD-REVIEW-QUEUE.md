@@ -106053,3 +106053,5 @@ intel3: ok
 - 2026-12-24 20:10 PST FLEET-FIX URGENT TO COORD (direct): local machine / free 19 GB < 20 GB
 - 2026-12-24 20:10 PST DISK-WARN intel3 /srv/opentallas-scratch2: only 148 GB free (warning steps 150/100/75 GB, alert floor 50 GB) (cron disk_rate.py; read-only)
 - 2026-12-24 20:11 PST DISK-RATE epyc13 /srv/opentallas-scratch2: free 196 GB, falling 28 GB/h, floor 50 GB in 5.2 h (state 1, was 0) LSOF+L1 holders: none (>=10 MB) on /srv/opentallas-scratch2 TOP-WRITERS on epyc13: none found (cron disk_rate.py; read-only)
+- 2026-12-24 20:11 PST AUTO-EXPORT qwen_kvsys/kv3_bb_pc_WN_0__1 (spool epyc7:/srv/opentallas-scratch2/claude/KV-BRIDGE/k_pc_WN_0__1/kv3_bb_pc_WN_0__1/stage1/signoff.json) ARCHIVED-STREAM qwen_kvsys/kv3_bb_pc_WN_0__1__ax_eb51770858 (full record both stores), ODB sha eb51770858c7, record 794f87ece756, TT None FF None, INDEX rows on both
+- 2026-12-24 20:11 PST [PLACE-S81-LEAF watch] LIVE
