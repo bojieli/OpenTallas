@@ -1,0 +1,30 @@
+# COUNT 12-25: archived 6_final.v against the netlist dumped from the counted database (instances, masters, connections; net names ignored). Control = one connection changed, must be DIFFERENT
+CONTROL RESULT DIFFERENT insts v 10770 db 10770 only v 0 only db 0 other master 0 nets v 11119 db 11118 only v 2 only db 1 assigns 0 modules 1
+dsdv_bk_g RESULT EQUAL insts v 41526 db 41526 only v 0 only db 0 other master 0 nets v 42728 db 42728 only v 0 only db 0 assigns 0 modules 1
+dsdv_eng_rr_e RESULT EQUAL insts v 102135 db 102135 only v 0 only db 0 other master 0 nets v 110315 db 110315 only v 0 only db 0 assigns 0 modules 1
+ot_s81_sstn_payload536 RESULT EQUAL insts v 4865 db 4865 only v 0 only db 0 other master 0 nets v 5399 db 5399 only v 0 only db 0 assigns 0 modules 1
+ot_v41_rom_elem_q_qxpq_w10_gb_he RESULT EQUAL insts v 133724 db 133724 only v 0 only db 0 other master 0 nets v 139327 db 139327 only v 0 only db 0 assigns 0 modules 1
+ot_v41_rom_elem_q_qxpq_w10_gb_hw RESULT EQUAL insts v 135637 db 135637 only v 0 only db 0 other master 0 nets v 141202 db 141202 only v 0 only db 0 assigns 0 modules 1
+qfd_dv_s5_sc2_leaf_dn0 RESULT EQUAL insts v 371656 db 371656 only v 0 only db 0 other master 0 nets v 376534 db 376534 only v 0 only db 0 assigns 0 modules 1
+qfd_dv_s5_sc2_leaf RESULT EQUAL insts v 377231 db 377231 only v 0 only db 0 other master 0 nets v 382284 db 382284 only v 0 only db 0 assigns 0 modules 1
+qfd_dv_s5_sc2_leaf_up0 RESULT EQUAL insts v 372061 db 372061 only v 0 only db 0 other master 0 nets v 376963 db 376963 only v 0 only db 0 assigns 0 modules 1
+qfd_dv_s8x_prog RESULT EQUAL insts v 22481 db 22481 only v 0 only db 0 other master 0 nets v 24255 db 24255 only v 0 only db 0 assigns 0 modules 1
+qkd_ectlk_q1 RESULT EQUAL insts v 24922 db 24922 only v 0 only db 0 other master 0 nets v 26729 db 26729 only v 0 only db 0 assigns 0 modules 1
+qkd_hr_core_rx RESULT EQUAL insts v 74623 db 74623 only v 0 only db 0 other master 0 nets v 73954 db 73954 only v 0 only db 0 assigns 0 modules 1
+qkd_hr_phy_adp RESULT EQUAL insts v 10770 db 10770 only v 0 only db 0 other master 0 nets v 11118 db 11118 only v 0 only db 0 assigns 0 modules 1
+qkd_kvs_pcc RESULT EQUAL insts v 138543 db 138543 only v 0 only db 0 other master 0 nets v 139115 db 139115 only v 0 only db 0 assigns 0 modules 1
+sle_cland_w515_n RESULT EQUAL insts v 14610 db 14610 only v 0 only db 0 other master 0 nets v 15050 db 15050 only v 0 only db 0 assigns 0 modules 1
+# databases (sha12)
+dsdv_bk_g 449a377934ec
+dsdv_eng_rr_e e2eb598de76e
+ot_s81_sstn_payload536 4508bc7cafa2
+ot_v41_rom_elem_q_qxpq_w10_gb_he 8096babd0bb2
+ot_v41_rom_elem_q_qxpq_w10_gb_hw 45250970cbb5
+qfd_dv_s5_sc2_leaf 09dbfae5cdcd
+qfd_dv_s5_sc2_leaf_up0 974b11c41536
+qfd_dv_s8x_prog 66fba7457844
+qkd_ectlk_q1 526342d08f5b
+qkd_hr_core_rx b37e8472aecb
+qkd_hr_phy_adp 0225e7973106
+qkd_kvs_pcc c303603e63ad
+sle_cland_w515_n 205980c56fa4
