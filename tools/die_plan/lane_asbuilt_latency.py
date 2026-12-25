@@ -198,21 +198,27 @@ def side_stages(ix, typ, bus, side, reg_hard, lpad_override=None):
 
 
 LEP_RIP_SEL = "OT_S81SL_LEP_RIP"
+LEP_RXQ_BUSES = ("lepk_o", "ctrl_o", "ca_o", "cb_o", "ql_o", "tp_o")   # = lep_rip.RXQ_OUT_BUSES (test_lep_rip compares)
 
 
 def lep_ri_cycles(typ, bus):
     """LEP-RIP-LATCHECK (COORD 11-24, FABLE): RIP relay stages of ot_s81sl_slice_lep on the ring-out ri, selected by the
     type's plan verilog_defines (OT_S81SL_LEP_RIP1 / RIP3 / OT_S81SL_LEP_RIP=<n>).  They are soft registers the bound RTL
     does not show (the bind reads the lep file as a library), so a type that selects RIP n has n cycles on every path to
-    its lep ring-out bus (lepk_o*).  -> RIP, or None when the bus is not a lep ring-out of a RIP-selecting type."""
+    its lep ring-out bus (lepk_o*).  -> RIP, or None when the bus is not a lep ring-out of a RIP-selecting type.
+    OT_S81SL_LEP_RXQ1 (12-25) adds one cycle in front of every receive-side output (ring-out, mu_rt, ca / cb, ql, tp_o);
+    OT_S81SL_LEP_TXP<n> adds n in front of the link lanes (coll_o*)."""
     defs = (typ or {}).get("verilog_defines") or []
-    if not bus.startswith("lepk_o") or not any(str(d).startswith(LEP_RIP_SEL) for d in defs):
+    rip = bus.startswith("lepk_o") and any(str(d).startswith(LEP_RIP_SEL) for d in defs)
+    rxq = any("OT_S81SL_LEP_RXQ" in str(d) for d in defs) and bus.startswith(LEP_RXQ_BUSES)
+    txp = any("OT_S81SL_LEP_TXP" in str(d) for d in defs) and bus.startswith("coll_o")     # = lep_rip.TXP_OUT_BUSES
+    if not rip and not rxq and not txp:
         return None
     sys.path.insert(0, str(HERE.parent / "s81_dv"))
     from layer_prog import lep_rip  # noqa: E402  (the per-type table; the RTL selectors are its source)
     if not lep_rip.RTL.is_file():
         raise FileNotFoundError(f"LEP RIP: {lep_rip.RTL} missing (set OT_REPO_ROOT to the bound tree)")
-    return lep_rip.lep_ri_rip(defs)
+    return lep_rip.lep_out_cycles(defs, bus)
 
 
 def lep_ro_cycles(typ, bus):

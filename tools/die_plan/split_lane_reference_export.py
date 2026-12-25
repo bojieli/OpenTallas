@@ -4,6 +4,7 @@
     python3 tools/die_plan/split_lane_reference_export.py REF_OUT.json GROUPS.json -- bind PLAN --out DIR --asbuilt AB ...
     python3 tools/die_plan/split_lane_reference_export.py --rereceipt REF.json --old-tree OLD --new-tree NEW --out REF_NEW.json
                                                          [--modules M,M] [--define-set A,B]... [--interface-modules M,M]
+                                                         [--changed-children M,M --kit-define-set A,B...]
 
 Runs the ordinary bind of the UNSPLIT plan up to build_buses (same arguments as bind.py after "--"), then writes the
 opentallas.split_lane_reference.v1 file that split_bind_routes.prefill / split_source_guard.validate_guard read
@@ -120,11 +121,20 @@ def _child_source(tree, module, near):
     return hits[0].relative_to(tree)
 
 
-def prove_module_equivalent(old_file, new_file, module, defines=(), yosys=None, timeout=1800, trees=None):
+def _file_sha(path):
+    return hashlib.sha256(Path(path).read_bytes()).hexdigest()
+
+
+def prove_module_equivalent(old_file, new_file, module, defines=(), yosys=None, timeout=1800, trees=None, changed_children=(),
+                            record=None):
     """Sequential equivalence of one module between two RTL files (same ports required): yosys equiv_make / equiv_induct on
     the name-paired designs, then the miter + temporal induction when that does not prove it.
     With trees=(old_tree, new_tree) a child module the file instantiates is read from its own source, ONLY when that file
     is byte-identical in both trees (C-RERECEIPT-CHILD 11-30: a wrapper receipt could not be proven at all).
+    CHANGED_CHILDREN (C-RERECEIPT-CHANGED-CHILD 12-25) names children that were changed on purpose.  Each side then reads
+    its OWN version, and the proof is the one flattened proof of the wrapper with everything below it: a child is never
+    accepted by itself.  A changed child that is not named, or whose definition moved to another file, refuses as before.
+    RECORD (dict) receives {child: {file, old_sha256, new_sha256}} for every child read.
     Returns the proof tag; raises ReceiptRefused for a parse failure, a port / logic difference, a changed child or an
     unproven induction (a refusal is never a verdict that the lanes changed: it only means this cheap proof does not apply)."""
     import subprocess
@@ -151,8 +161,15 @@ def prove_module_equivalent(old_file, new_file, module, defines=(), yosys=None, 
             old_tree, new_tree = (Path(t).resolve() for t in trees)
             rel = _child_source(old_tree, child, old_file.parent.relative_to(old_tree))
             a, b = old_tree / rel, new_tree / rel
-            if not b.is_file() or a.read_bytes() != b.read_bytes():
-                raise ReceiptRefused(f"module {module}: child {child} ({rel}) differs between the trees")
+            if not b.is_file():
+                raise ReceiptRefused(f"module {module}: child {child} ({rel}) differs between the trees (missing in the new tree)")
+            if a.read_bytes() != b.read_bytes():
+                if child not in changed_children:
+                    raise ReceiptRefused(f"module {module}: child {child} ({rel}) differs between the trees")
+                if _child_source(new_tree, child, old_file.parent.relative_to(old_tree)) != rel:
+                    raise ReceiptRefused(f"module {module}: child {child} differs between the trees: defined in another file")
+            if record is not None:
+                record[child] = dict(file=str(rel), old_sha256=_file_sha(a), new_sha256=_file_sha(b))
             if a.resolve() != old_file:
                 old_deps.append(a)
                 new_deps.append(b)
@@ -200,7 +217,25 @@ def prove_interface_identical(old_file, new_file, module, defines=(), yosys=None
     return INTERFACE
 
 
-def rereceipt(ref_path, old_tree, new_tree, out_path, modules=None, define_sets=None, yosys=None, interface_modules=()):
+def prove_kit_ports(old_file, new_file, module, defines, kit_define_sets, yosys=None):
+    """The kits read the module with their own switches: its ports (names, order, directions, widths, bit order) must then be
+    those of the module the reference was frozen from."""
+    old = module_interface(old_file, module, defines, yosys)["ports"]
+    for ks in kit_define_sets:
+        if module_interface(new_file, module, ks, yosys)["ports"] != old:
+            raise ReceiptRefused(f"module {module}: ports differ with the kit defines {list(ks)}")
+
+
+def _yosys_version(yosys=None):
+    import subprocess
+    try:
+        return subprocess.run([yosys or _yosys(), "-V"], capture_output=True, text=True, timeout=60).stdout.strip()
+    except (OSError, subprocess.TimeoutExpired) as exc:
+        raise ReceiptRefused(f"yosys version not readable: {exc}") from exc
+
+
+def rereceipt(ref_path, old_tree, new_tree, out_path, modules=None, define_sets=None, yosys=None, interface_modules=(),
+              changed_children=(), kit_define_sets=None):
     """New split-lane-reference file whose module receipts follow RTL edits that are PROVEN not to change the module.
 
     A receipt (kind module) whose body in NEW_TREE differs from the receipt is rewritten only when (1) the body in OLD_TREE
@@ -213,15 +248,24 @@ def rereceipt(ref_path, old_tree, new_tree, out_path, modules=None, define_sets=
     sequentially equivalent) needs condition (1) and an identical port list / parameter set instead of (2).  The frozen
     payload orders cell port bits on lanes; the strict bind still requires source_rules_sha256 and source_graph_sha256
     (every cell's interface fingerprint and every connection) to match the reference, so a lane change still refuses.  The
-    behaviour change itself is the design owner's to verify."""
+    behaviour change itself is the design owner's to verify.
+
+    CHANGED_CHILDREN / KIT_DEFINE_SETS (C-RERECEIPT-CHANGED-CHILD 12-25): children changed on purpose, proven together with the
+    receipt module (see prove_module_equivalent).  The equivalence holds for the define sets of the proof only; the kits may
+    read the module with other switches, so their define sets are mandatory here and the ports must be the same with them.
+    The reference carries lane bits and no cycle count, so cycles that a kit switch adds are neither proven nor hidden by it:
+    they are read from the bound RTL.  The proof record names the sources, parameter defaults and tool versions."""
     import bind_elab as E
+    changed_children = set(changed_children)
+    if changed_children and not kit_define_sets:
+        raise ReceiptRefused("changed children need the define set(s) the kits use (--kit-define-set, \"\" = none)")
     ref_path, out_path = Path(ref_path), Path(out_path)
     if out_path.exists() or out_path.resolve() == ref_path.resolve():
         raise ReceiptRefused(f"{out_path} exists / is the input: the re-receipt writes a NEW file")
     ref = json.loads(ref_path.read_text())
     want = None if not modules else set(modules)
     sets = [tuple(s) for s in (define_sets or [()])]
-    proof, changed, same = {}, 0, 0
+    proof, changed, same, met = {}, 0, 0, set()
     for e in ref.get("rtl_sources", []):
         if e.get("kind") != "module" or (want is not None and e.get("module") not in want):
             continue
@@ -243,13 +287,27 @@ def rereceipt(ref_path, old_tree, new_tree, out_path, modules=None, define_sets=
         if e["module"] in interface_modules:
             tags = [prove_interface_identical(op, np_, e["module"], ds, yosys) for ds in sets]
         else:
-            tags = [prove_module_equivalent(op, np_, e["module"], ds, yosys, trees=(old_tree, new_tree)) for ds in sets]
+            kids = {}
+            tags = [prove_module_equivalent(op, np_, e["module"], ds, yosys, trees=(old_tree, new_tree),
+                                            changed_children=changed_children, record=kids) for ds in sets]
         proof[e["module"]] = dict(file=rel, old_sha256=osha, new_sha256=nsha, proof=tags[0], define_sets=[list(s) for s in sets])
+        if changed_children and e["module"] not in interface_modules:
+            for ds in sets:
+                prove_kit_ports(op, np_, e["module"], ds, kit_define_sets, yosys)
+            met |= {c for c, v in kids.items() if v["old_sha256"] != v["new_sha256"]}
+            proof[e["module"]].update(
+                children=kids, kit_ports_identical=[list(s) for s in kit_define_sets],
+                parameter_defaults=[module_interface(np_, e["module"], ds, yosys)["parameters"] for ds in sets],
+                old_file_sha256=_file_sha(op), new_file_sha256=_file_sha(np_),
+                tool_sha256=_file_sha(__file__), yosys=_yosys_version(yosys))
         e["sha256"] = nsha
         changed += 1
     unused = sorted(set(interface_modules) - set(proof))
     if unused:
         raise ReceiptRefused(f"interface module(s) with no changed receipt: {', '.join(unused)}")
+    unused = sorted(changed_children - met)
+    if unused:
+        raise ReceiptRefused(f"changed child(ren) not proven below a changed receipt module: {', '.join(unused)}")
     out_path.write_text(json.dumps(ref, separators=(",", ":")) + "\n")
     Path(str(out_path) + ".rereceipt.json").write_text(json.dumps(dict(
         from_reference=str(ref_path), payload_sha256=ref.get("payload_sha256"), unchanged=same, rewritten=changed,
@@ -267,11 +325,15 @@ def _rereceipt_main(argv):
     ap.add_argument("--modules", default="")
     ap.add_argument("--define-set", action="append", default=[], help="comma list of defines; repeat for several sets")
     ap.add_argument("--interface-modules", default="", help="modules changed on purpose: require an identical interface instead of equivalence")
+    ap.add_argument("--changed-children", default="", help="children changed on purpose: proven together with their receipt module")
+    ap.add_argument("--kit-define-set", action="append", default=[], help="defines the kits use; ports must be the same with them; repeat")
     a = ap.parse_args(argv)
+    kit = [[d for d in s.split(",") if d] for s in a.kit_define_set] or None
     sets = [[d for d in s.split(",") if d] for s in a.define_set] or None
     try:
         rep = rereceipt(a.rereceipt, a.old_tree, a.new_tree, a.out, [m for m in a.modules.split(",") if m] or None, sets,
-                        interface_modules=[m for m in a.interface_modules.split(",") if m])
+                        interface_modules=[m for m in a.interface_modules.split(",") if m],
+                        changed_children=[m for m in a.changed_children.split(",") if m], kit_define_sets=kit)
     except ReceiptRefused as exc:
         print(f"SPLIT_LANE_REFERENCE_REReceipt REFUSED {exc}; use the full exporter (bind of the unsplit plan)")
         return 3

@@ -118,8 +118,13 @@ def test_cli_flags_dry_by_default_and_execute(tmp_path, monkeypatch, capsys):
     tree, parent, arch, rcp = mk(tmp_path, monkeypatch)
     fake = tmp_path / "fakessh"; fake.write_text('#!/bin/sh\nshift\nexec sh -c "$1"\n'); fake.chmod(0o755)     # "ssh HOST CMD": runs CMD here
     monkeypatch.setenv("OT_SEALED_SSH", str(fake))
-    assert D.main(["--sealed-receipt", str(rcp), str(tree)], guard=Guard()) == 0 and tree.exists()
-    assert D.main(["--sealed-receipt=" + str(rcp), "--execute", str(tree)], guard=Guard()) == 0 and not tree.exists()
+    monkeypatch.setenv("OT_MARKER_RELEASE_LOG", str(tmp_path / "rel.jsonl"))
+    monkeypatch.setenv("OT_MARKER_REFUSAL_LOG", str(tmp_path / "ref.jsonl"))
+    assert D.main(["--sealed-receipt=" + str(rcp), "--execute", str(tree)], guard=Guard()) == 1 and tree.exists()      # KEEP-MARKERS 12-25: its .fork.json needs a release
+    assert "keep marker" in capsys.readouterr().out
+    rel = ["--release", str(tree), "LANE-X", "bytes archived, receipt attached"]
+    assert D.main(["--sealed-receipt", str(rcp)] + rel + [str(tree)], guard=Guard()) == 0 and tree.exists()
+    assert D.main(["--sealed-receipt=" + str(rcp), "--execute"] + rel + [str(tree)], guard=Guard()) == 0 and not tree.exists()
     assert D.main(["--execute", str(tree)], guard=Guard()) == 2             # --execute alone is not an ordinary delete
     assert D.main(["--sealed-receipt", str(rcp), "a", "b"], guard=Guard()) == 2
 
