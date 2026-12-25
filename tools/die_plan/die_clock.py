@@ -106,6 +106,7 @@ THICK_PS_UM = 0.067                      # wire delay of M12 / M13 beyond the fi
 SNAKE_TAB = ((2.0, 19.8), (50.0, 23.35), (100.0, 28.3), (200.0, 41.6), (300.0, 58.7), (400.0, 78.95), (450.0, 89.8))
 #                                          BUFx24 + um of 2W M9: ps of one stage, OpenSTA chain, mean of TT and FF
 TAP_TRACKS = (1.08, 1.80, 2.52)          # M12 tracks from a power stripe centre (y = 2.16 + 4.32 k): 3 of the 4, one left for reset
+VIA_KOHM["MS"] = VIA_KOHM["M9"]
 LADDER_UM = 50.0                        # pi-section length of the RC ladder
 STUB_UM = 4.32                          # leaf buffer -> clustered tap driver stub
 STEP_UM = 2.16                          # legalisation search step
@@ -509,8 +510,6 @@ def graft_block(P, T, tree, part, taps, leaf_um, rep_um, keep, K, idx, hop_bays=
     to that node's ordinary taps, so the shared part of the clock stays as long as it can; pad_step pads the rest on the feed."""
     import copy
     x0, y0, x1, y1 = P.rect(part)
-    if THICK and abs(y0 / 4.32 - round(y0 / 4.32)) > 1e-3:
-        raise ValueError(f"block {part}: origin y {y0} is off the 4.32 um power rows, its tap drivers would miss the M12 tracks")
     Q = copy.copy(P)
     Q.W, Q.H, Q.ports = x1 - x0, y1 - y0, {}
     Q.parts = {part: P.parts[part]}
@@ -520,7 +519,7 @@ def graft_block(P, T, tree, part, taps, leaf_um, rep_um, keep, K, idx, hop_bays=
             if r[0] < x1 and r[2] > x0 and r[1] < y1 and r[3] > y0]
     try:
         B, sub = build(Q, leaf_um, rep_um, "off", taps=[(t[0], t[1], t[2] - x0, t[3] - y0, 0.0) for t in taps], keep=near,
-                       hop_bays=hop_bays)
+                       hop_bays=hop_bays, frame_y=y0)
     except ValueError as e:
         raise ValueError(f"block {part} ({P.parts[part]['type']}): {e}") from e
     pre = f"b{idx}_"
@@ -579,8 +578,9 @@ def graft_block(P, T, tree, part, taps, leaf_um, rep_um, keep, K, idx, hop_bays=
                                          path=up + [pre + c for c in n["path"] or []],
                                          kids=[(pre + k, [[nn(w), bi] for w, bi in tg]) for k, tg in n["kids"]])
     tree["nodes"][host]["kids"] = list(tree["nodes"][host]["kids"]) + [(pre + sub["root_node"], feed)]
+    lead = {t[1]: t[4] for t in taps}
     for t in sub["taps"]:
-        tree["taps"].append(dict(t, xy=[t["xy"][0] + x0, t["xy"][1] + y0], leaf=pre + t["leaf"], path=up + [pre + c for c in t["path"]],
+        tree["taps"].append(dict(t, early_ps=lead[t["tap"]], xy=[t["xy"][0] + x0, t["xy"][1] + y0], leaf=pre + t["leaf"], path=up + [pre + c for c in t["path"]],
                                  pad_nets=[[nn(w), bi] for w, bi in t["pad_nets"]]))
     hb = tree["meta"]["hop_bays"]
     hb.update(cells=hb["cells"] + sub["meta"]["hop_bays"]["cells"], bays=hb["bays"] + sub["meta"]["hop_bays"]["bays"] + len(bays) - len(sub["meta"]["hop_bays"]["bay_list"]),
@@ -591,14 +591,14 @@ def graft_block(P, T, tree, part, taps, leaf_um, rep_um, keep, K, idx, hop_bays=
 
 def build(P, leaf_um=1000.0, rep_um=450.0, core_early="off", taps=None, keep=None, window=None, aware_levels=None,
           pad="sta", domain_corridors=False, domain_clear_um=8.64, leaf_pad=None, max_fanout=0, hop_bays=False,
-          cell="buf", block_nodes=None):
+          cell="buf", block_nodes=None, frame_y=0.0):
     if block_nodes:
         if pad != "sta" or cell != "buf" or max_fanout or domain_corridors:
             raise ValueError("block_nodes needs pad=sta, cell=buf and no max_fanout / domain_corridors")
         taps = plan_taps(P) if taps is None else taps
         keep = list(keep if keep is not None else keepouts(P))
         blocks = block_node_parts(P, taps, block_nodes)
-        bad = [t for v in blocks.values() for t in v if t[4]]
+        bad = [t for v in blocks.values() for t in v if t[4]] if core_early != "off" else []
         if bad:
             raise ValueError(f"block_nodes: {bad[0][0]}/{bad[0][1]} is an early core tap")
         rest = [t for t in taps if t[0] not in blocks]
@@ -938,7 +938,7 @@ def build(P, leaf_um=1000.0, rep_um=450.0, core_early="off", taps=None, keep=Non
                 dm = T.cell(f"td{key[1]}_d{j}", lx, ly, "dummy", D + 1)
                 branches.append((STUB_UM, "M8", dm, STUB_UM))
         else:
-            row = tap_rows_y(lx, ly, len(tl_), K) if THICK else []
+            row = tap_rows_y(lx, ly, len(tl_), K, frame_y) if THICK else []
             for q, f in zip(row, sorted(range(len(tl_)), key=lambda f: tl_[f][3])):      # drivers in the order of their taps
                 row_y[key[1], f] = q
             far = max(range(len(row)), key=lambda f: abs(row_y[key[1], f] - ly)) if row else None
@@ -1231,14 +1231,14 @@ def early_chain(std, layers, early_ps, ps_per_um=None):
 
 
 # ------------------------------------------------------------------------------------------------------------ writers
-def tap_rows_y(lx, ly, n, K):
+def tap_rows_y(lx, ly, n, K, y0=0.0):
     """--thick: y of the n tap drivers of one leaf, one free M12 track each, next to the leaf (all at one y needed up to 142 of
-    40 tracks on S81)"""
-    out, k0 = [], round((ly - 2.16) / 4.32)
+    40 tracks on S81).  y0: the die height of this frame's origin"""
+    out, k0 = [], round((ly + y0 - 2.16) / 4.32)
     for d in range(400):
         for k in sorted({k0 + d, k0 - d}):
             for t in TAP_TRACKS:
-                y = 2.16 + 4.32 * k + t
+                y = 2.16 + 4.32 * k + t - y0
                 if K.hit(lx, y) is None:
                     out.append(y)
         if len(out) >= n:

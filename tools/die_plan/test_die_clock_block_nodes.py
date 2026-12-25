@@ -73,7 +73,7 @@ def far_block(walls=(), rep=300.0, taps=None, size=None):
     P = S.Plan(json.loads(PLAN.read_text()))
     name = "pfb"
     a, b, c, d = P.rect(name)
-    x0, y0, x1, y1 = a + 200.0, b + 898.56, c - 200.0, d - 1100.0
+    x0, y0, x1, y1 = a + 200.0, b + 900.0, c - 200.0, d - 1100.0
     x1, y1 = (x0 + size[0], y0 + size[1]) if size else (x1, y1)
     P.rect = lambda n, r=P.rect: (x0, y0, x1, y1) if n == name else r(n)
     keep = [(x0 + a, y0 + b, x0 + c, y0 + d, "wall") for a, b, c, d in walls]
@@ -168,7 +168,7 @@ def test_the_worst_corner_is_the_window(monkeypatch, tt, ff):
     assert DC.measured_windows(Path("."), ["TT", "FF"]) == {"p": {"a": 90.0}}
 
 
-def test_thick_tree(monkeypatch):
+def test_thick_tree(monkeypatch, tmp_path):
     """--thick: tap drivers of a leaf on their own M12 tracks, the delay of a pad in stages, one balance pass closes the gaps it saw"""
     monkeypatch.setattr(DC, "THICK", True)
     P, T, tree, keep, rows, r = far_block(size=(302.4, 302.4), taps=[(20, 30), (280, 40), (30, 270), (270, 280), (60, 50), (90, 35)])
@@ -179,6 +179,7 @@ def test_thick_tree(monkeypatch):
     for ys in by.values():
         assert len(set(ys)) == len(ys) and all(round((y - 2.16) % 4.32, 2) in DC.TAP_TRACKS for y in ys)
     assert DC.layer_rc("M8") == DC.layer_rc("M9", 3000.0, 1) == (6.11e-5, .2) and DC.layer_rc("MS")[0] > 1e-3
+    assert DC.tap_rows_y(10.0, 500.0, 5, DC.KeepIndex([]), 1.5) == [y - 1.5 for y in DC.tap_rows_y(10.0, 501.5, 5, DC.KeepIndex([]))]
     leaf = max(by, key=lambda k: len(by[k]))
     ports = [t["port"] for t in tree["taps"]]
     late = next(t["port"] for t in tree["taps"] if t["leaf"] == leaf)
@@ -191,6 +192,8 @@ def test_thick_tree(monkeypatch):
     E, n = DC.expand_pads(T, pads)
     names = [x["name"] for x in E.nets]
     assert n >= len(legs) * 4 and len(names) == len(set(names)) and set(real_paths(E)) == set(ports)
+    DC.write_spef(E, tmp_path / "c.spef")
+    assert (tmp_path / "c.spef").read_text().count("*D_NET") == len(E.nets)
     p = next(iter(legs))
     snakes = [c for c in real_paths(E)[p] if E.cells[c]["kind"] == "snake"]
     assert len(snakes) == 4 and abs(DC.detour_um(75.0) - 380.5) < 1

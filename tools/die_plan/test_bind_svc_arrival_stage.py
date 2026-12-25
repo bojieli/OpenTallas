@@ -104,19 +104,26 @@ def run_bind(tmp_path, monkeypatch):
     monkeypatch.setattr(ft_leg_gate, "check", lambda *a, **k: None)
     monkeypatch.setattr(ft_leg_gate, "resolve_targets", lambda *a, **k: [])
 
-    def go(decision=None, scoped=False, allow=False, raises=None, die="s81"):
+    seen = {}
+
+    def go(decision=None, scoped=False, allow=False, raises=None, die="s81", trial=False, slices_of=None):
+        if slices_of:                    # {cell path: types}: the slices the emitted type t1 owns, through the real bound_slices()
+            B.probe_only = dict(emitted=["t1"], requested=["t1"])
+            monkeypatch.setattr(BD, "_path_types", lambda B: slices_of)
         raw["die"]["name"] = die
-        def fake(out_, tree, sha, allow=None, scoped=False):
+        def fake(out_, tree, sha, allow=None, scoped=False, slices=None, trial=None):
             if raises:
                 raise raises
+            seen.update(slices=slices, trial=trial)
             return decision(out_, tree, sha, allow, scoped)
         if scoped:
             monkeypatch.setenv("OT_BIND_ONLY_TYPES", "t1")
         monkeypatch.setattr(SAC, "bind_check", fake)
-        a = argparse.Namespace(plan=str(plan), strict=False, asbuilt=None, allow_torn_words=allow, omit_sink_sidecar=False,
+        a = argparse.Namespace(plan=str(plan), strict=False, asbuilt=None, allow_torn_words=allow, trial=trial, omit_sink_sidecar=False,
                                all_gaps=False, allow_src_root=[], types=None)
         rc = BD.cmd_bind(a)
         return rc, B, json.loads((out / "bind_report.json").read_text())
+    go.seen = seen
     return go
 
 
@@ -147,7 +154,46 @@ def test_scoped_bind_records_obligation_rc_unchanged(run_bind, capsys):
     rc, B, rep = run_bind(torn_check, scoped=True)
     assert rc == 0 and B.errors == []
     assert rep["svc_arrival"]["open_die_obligation"]["torn_words"] == 1
-    assert "bind: SVC-ARRIVAL OPEN DIE OBLIGATION (scoped bind, not stopped): 1 words, 2 nodes" in capsys.readouterr().out
+    assert "bind: SVC-ARRIVAL OPEN DIE OBLIGATION (scoped bind): 1 words, 2 nodes" in capsys.readouterr().out
+
+
+# ---- the REAL bind_check behind cmd_bind: only the report (the lane arithmetic) is given ----
+def _real(monkeypatch, run_bind, torn, **kw):
+    real = SAC_BIND_CHECK
+    monkeypatch.setattr(SAC, "report", lambda *a, **k: dict(verdict="FAIL", torn=torn, nodes=[], errors=[]))
+    monkeypatch.setattr(SAC, "groups_sha256", lambda d: "0" * 64)
+    return run_bind(lambda out, tree, sha, allow, scoped: real(out, tree, sha, allow=allow, scoped=scoped, slices=run_bind.seen["slices"],
+                                                               trial=run_bind.seen["trial"]), scoped=True, **kw)
+
+
+SAC_BIND_CHECK = SAC.bind_check
+TORN = [dict(word="dn_09_08", stages={"asbuilt 3 landed 3": 682, "asbuilt 3 landed 13": 123})]
+
+
+@pytest.mark.parametrize("path,stops", [("u_die.u_rsv_08.u_x", True), ("u_die.u_rsv_09.u_x", True), ("u_die.u_rsv_03.u_x", False)])
+def test_scoped_bind_stops_on_a_torn_word_of_its_own_slice(run_bind, monkeypatch, capsys, path, stops):
+    rc, B, rep = _real(monkeypatch, run_bind, TORN, slices_of={path: {"t1"}, "u_die.u_rsv_08.u_y": {"other"}})
+    assert (rc, bool(B.errors)) == ((1, True) if stops else (0, False))
+    assert rep["svc_arrival"]["open_die_obligation"]["torn_words"] == 1
+    assert ("STOP svc arrival" in capsys.readouterr().out) is stops
+
+
+def test_scoped_trial_passes_loud_and_marked(run_bind, monkeypatch, capsys, tmp_path):
+    rc, B, rep = _real(monkeypatch, run_bind, TORN, slices_of={"u_die.u_rsv_08.u_x": {"t1"}}, trial=True)
+    assert rc == 0 and B.errors == [] and rep["svc_arrival"]["override"]["flag"] == "--trial"
+    assert "bind: DO_NOT_COUNT SVC_TORN_WORD dn_09_08" in capsys.readouterr().out
+    assert json.loads((tmp_path / "out" / SAC.TRIAL_MARKER).read_text())["do_not_count"] is True
+
+
+def test_scoped_equal_words_pass_and_clear_an_old_marker(run_bind, monkeypatch, tmp_path):
+    (tmp_path / "out" / SAC.TRIAL_MARKER).write_text("{}")
+    rc, B, rep = _real(monkeypatch, run_bind, [], slices_of={"u_die.u_rsv_08.u_x": {"t1"}})
+    assert rc == 0 and B.errors == [] and not (tmp_path / "out" / SAC.TRIAL_MARKER).exists()
+
+
+def test_bound_slices_unknown_svc_cell_is_not_silent():
+    assert SAC.bound_slices({"u_die.u_renamed.u_x": {"svc_hi_dsdv_svc_rs__t2"}}, ["svc_hi_dsdv_svc_rs__t2"]) is None
+    assert SAC.bound_slices({"u_die.u_gunit": {"gunit__t1"}}, ["gunit__t1"]) == set()
 
 
 def test_override_rc_unchanged_and_recorded(run_bind, capsys):

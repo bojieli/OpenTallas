@@ -4551,6 +4551,16 @@ def write_foreign_receipt(kit, plan_sha, foreign):
         f"not stopped ({PLAN_SCOPE_ENV}=type, trial kit); see {PLAN_FOREIGN_FILE}.  Never counted, signed off, exported for count or bound.\n")
 
 
+def mark_do_not_count(kit, why, findings):
+    """adds a reason to the kit's DO_NOT_COUNT_PLAN_ERRORS marker, which sign-off, export, backfill, tally and die bind all refuse"""
+    kit = Path(kit)
+    kit.mkdir(parents=True, exist_ok=True)
+    text = "\n".join([f"KNOWN-DEFECT {why}.  Never counted, signed off, exported for count or bound; never export.", *map(str, findings)]) + "\n"
+    for name in (PLAN_ERRORS_MARKER, "DO_NOT_COUNT"):         # DO_NOT_COUNT: the name the counter copy on the hub reads (COUNT 12-25)
+        with (kit / name).open("a") as f:
+            f.write(text)
+
+
 def spare_end_errors(P, use):
     """UNIFY-TOOLS-0300 (FABLE-SUPERSET-0415 U5, OWNER 11-20 superset pinouts): partitions[].spare_ends rules.
     A spare end is legal only on a superset type, must name a declared bus / ft slot (or slot end) of that type, must not

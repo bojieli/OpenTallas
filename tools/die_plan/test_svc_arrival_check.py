@@ -430,15 +430,49 @@ def test_full_bind_stops(tmp_path, monkeypatch):
     assert dec["stop"] and "open_die_obligation" in dec["summary"] and dec["summary"]["open_die_obligation"] is None
 
 
-def test_scoped_bind_records_obligation_and_does_not_stop(tmp_path, monkeypatch):
+def test_scoped_bind_stops_on_its_own_torn_word_only(tmp_path, monkeypatch):
     monkeypatch.delenv(C.OVERRIDE_ENV, raising=False)
+    monkeypatch.delenv(C.TRIAL_ENV, raising=False)
     d = _torn_dir(tmp_path)
-    dec = C.bind_decision(d, TREE, "1" * 64, scoped=True)
-    assert dec["stop"] == []
-    ob = dec["summary"]["open_die_obligation"]
-    assert ob["torn_words"] == 1 and ob["findings"]
-    assert "bind: SVC-ARRIVAL OPEN DIE OBLIGATION (scoped bind, not stopped): 1 words, 0 nodes" in dec["logs"]
-    assert json.loads((d / "bind_svc_arrival.json").read_text())["open_die_obligation"]["torn_words"] == 1
+    full = C.bind_decision(d, TREE, "1" * 64)
+    a, b = sorted(C.word_slices(full["summary"]["stop"][0].split()[1]))
+    other = next(s for s in range(16) if s not in (a, b))
+    for slices, stops in (({a}, True), ({b, other}, True), (None, True), ({other}, False), (set(), False)):
+        dec = C.bind_decision(d, TREE, "1" * 64, scoped=True, slices=slices)
+        assert bool(dec["stop"]) is stops, slices
+        ob = dec["summary"]["open_die_obligation"]
+        assert ob["torn_words"] == 1 and ob["findings"]
+        assert "bind: SVC-ARRIVAL OPEN DIE OBLIGATION (scoped bind): 1 words, 0 nodes" in dec["logs"]
+        assert not (d / C.TRIAL_MARKER).exists()
+
+
+def test_scoped_svc_bind_stops_when_the_check_cannot_read_its_input(tmp_path, monkeypatch):
+    monkeypatch.delenv(C.OVERRIDE_ENV, raising=False)
+    monkeypatch.delenv(C.TRIAL_ENV, raising=False)
+    kw = dict(scoped=True)
+    assert C.bind_decision(tmp_path, TREE, "1" * 64, slices={8}, **kw)["stop"]
+    assert C.bind_decision(tmp_path, TREE, "1" * 64, slices=set(), **kw)["stop"] == []
+    assert C.bind_decision(tmp_path, TREE, "1" * 64, slices={8}, trial=True, **kw)["stop"] == []
+
+
+def test_unequal_seam_lanes_alone_do_not_stop_a_scoped_bind(monkeypatch, tmp_path):
+    monkeypatch.setattr(C, "groups_sha256", lambda d: "0" * 64)
+    rep = lambda w: dict(verdict="FAIL", torn=[dict(word=w, stages={"asbuilt 0 landed 2": 1884, "asbuilt 0 landed 15": 514})], nodes=[], errors=[])
+    for word, stops in (("seam_out_09", False), ("dn_09_08", True)):
+        monkeypatch.setattr(C, "report", lambda *a, _w=word, **k: rep(_w))
+        dec = C.bind_decision(tmp_path, TREE, "1" * 64, scoped=True, slices={9}, allow=False, trial=False)
+        assert bool(dec["stop"]) is stops and dec["summary"]["open_die_obligation"]["torn_words"] == 1
+        named = [x for x in dec["logs"] if "SEAM NOT JUDGED" in x]
+        assert len(named) == (0 if stops else 1) and all(word in x and "1884" in x for x in named)      # by name, with its bit counts
+
+
+def test_scoped_trial_env_passes_with_marker(tmp_path, monkeypatch):
+    monkeypatch.setenv(C.TRIAL_ENV, "1")
+    d = _torn_dir(tmp_path)
+    dec = C.bind_decision(d, TREE, "1" * 64, scoped=True, slices=None)
+    assert dec["stop"] == [] and dec["summary"]["override"]["flag"] == "--trial"
+    assert json.loads((d / C.TRIAL_MARKER).read_text())["findings"]
+    assert C.bind_decision(d, TREE, "1" * 64)["stop"], "--trial does not open a full bind"
 
 
 def test_scoped_clean_has_no_obligation(tmp_path):
@@ -466,9 +500,10 @@ def test_unreadable_input_is_loud_stops_full_records_scoped(tmp_path):
     empty.mkdir()                                    # no bus_groups.json: report() turns it into a cannot-determine record
     (empty / "bus_groups.json").write_text("{}")     # readable but nothing recognisable
     full = C.bind_decision(empty, TREE, "1" * 64)
-    scoped = C.bind_decision(empty, TREE, "1" * 64, scoped=True)
+    scoped = C.bind_decision(empty, TREE, "1" * 64, scoped=True, slices=set())          # emits no svc slice
+    unknown = C.bind_decision(empty, TREE, "1" * 64, scoped=True)                       # svc slices not recognised
     assert any("SVC-ARRIVAL UNDETERMINED:" in x for x in full["logs"] + scoped["logs"])
-    assert full["stop"] and scoped["stop"] == []
+    assert full["stop"] and scoped["stop"] == [] and unknown["stop"] == full["stop"]
 
 
 def test_raised_check_full_stops_scoped_records(monkeypatch, tmp_path):
@@ -476,6 +511,28 @@ def test_raised_check_full_stops_scoped_records(monkeypatch, tmp_path):
         raise RuntimeError("boom")
     monkeypatch.setattr(C, "bind_check", boom)
     full = C.bind_decision(tmp_path, TREE, "1" * 64)
-    scoped = C.bind_decision(tmp_path, TREE, "1" * 64, scoped=True)
+    scoped = C.bind_decision(tmp_path, TREE, "1" * 64, scoped=True, slices=set())
+    assert C.bind_decision(tmp_path, TREE, "1" * 64, scoped=True)["stop"] == full["stop"]
     assert full["stop"] and "boom" in full["stop"][0] and full["logs"] == ["bind: SVC-ARRIVAL CHECK RAISED: RuntimeError: boom"]
     assert scoped["stop"] == [] and scoped["logs"] == full["logs"] and scoped["summary"]["verdict"] == "UNDETERMINED"
+
+
+@pytest.mark.parametrize("raises", [False, True])
+@pytest.mark.parametrize("slices,own", [({9}, True), (None, True), (set(), False)])
+@pytest.mark.parametrize("flag", ["", "trial", "allow"])
+def test_scoped_bind_that_cannot_tell(monkeypatch, tmp_path, raises, slices, own, flag):
+    """undetermined or raised: a bind with own (or unrecognised) svc slices stops; a flag lets it pass only with the marker; one without svc
+    slices passes unmarked"""
+    monkeypatch.setattr(C, "groups_sha256", lambda d: "0" * 64)
+
+    def rep(*a, **k):
+        if raises:
+            raise ValueError("no bus_groups")
+        return dict(verdict="UNDETERMINED", torn=[], nodes=[], errors=[], undetermined=[dict(reason="cannot read")])
+    monkeypatch.setattr(C, "report", rep)
+    dec = C.bind_decision(tmp_path, TREE, "1" * 64, scoped=True, slices=slices, allow=flag == "allow", trial=flag == "trial")
+    assert bool(dec["stop"]) is (own and not flag)
+    d = C.bind_do_not_count(tmp_path)
+    assert bool(d) is (own and bool(flag))
+    if d:
+        assert ("no bus_groups" if raises else "cannot read") in d["findings"][0] and any("DO_NOT_COUNT" in x for x in dec["logs"])
