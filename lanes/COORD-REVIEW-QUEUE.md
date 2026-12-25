@@ -106670,3 +106670,14 @@ intel3: ok
   intel3 | 646 / 1007 | 151 | 66.11 / 112 | ? / ? | -
   intel2 | 697 / 1007 | 196 | 46.36 / 112 | ? / ? | -
 - 2026-12-24 23:07 PST FLEET hourly host table (threads running/cap, free threads, load, avail mem):  Launch unpinned or on the hosts with free threads (epyc13, epyc8, epyc10) first.
+- 2026-12-24 23:07 PST FLEET-FIX HOST TABLE 07:07Z (from ot-run --status; read before submitting: existing lane folders only on DRAINING hosts; no kits/binds/routes on intel2 until its scratch2 > 200 GB)
+  | host | admits memory | waiters | scratch2 | new folders |
+  |---|---|---|---|---|
+  | intel2 | 437 GB | 0 | 196 GB free | new folders ok |
+  | epyc7 | 36 GB | 12 (462 GB, oldest 0.1 h) | 181 GB free | new folders ok |
+  | epyc8 | 363 GB | 4 (62 GB, oldest 0.0 h) | 176 GB free | new folders ok |
+  | epyc9 | 334 GB | 0 | 107 GB free | new folders ok |
+  | epyc10 | 317 GB | 0 | 136 GB free | new folders ok |
+  | epyc13 | 274 GB | 0 | 106 GB free | new job folders REFUSED (DRAINING) |
+  | epyc14 | 280 GB | 6 (232 GB, oldest 0.1 h) | 246 GB free | new folders ok |
+  | intel3 | 368 GB | 0 | 151 GB free | new folders ok |
