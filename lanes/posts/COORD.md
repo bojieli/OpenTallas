@@ -11144,3 +11144,4 @@
 - 2026-12-24 17:13 PST FLEET watch: epyc10 MemAvailable 9.5% (line 10%, level 1). Top 3 by memory: 58 GB /dpkit-kv3_pv_v7-2838006 paused=false oth-ubuntu-2836284-1798150502;55 GB /kvt_hubCpathD_tt paused=false oth-ubuntu-2521346-1798158783;51 GB /otc-421491-9394 paused=false oth-ubuntu-420412-1798154282; No action by me.
 - 2026-12-24 17:25 PST FLEET disk hourly (scratch2 used%, avail): epyc8 98% 195G; epyc14 98% 151G; epyc9 96% 328G; epyc10 96% 363G; epyc7 97% 287G; intel3 95% 168G;
 - 2026-12-24 17:30 PST FLEET epyc14 scratch2 free 145 GB (< 150): fleet floor alarm
+- 2026-12-24 17:36 PST FLEET-FIX ALARM local machine / free 39 GB < 40 GB
