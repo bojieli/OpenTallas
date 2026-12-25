@@ -1384,11 +1384,13 @@ def _write_locked(items, cache_path, coord, stamp=None):
         print("stage1_tally: ADVISORY " + baseline_warn, file=sys.stderr)
         drift = (drift + "; " if drift else "") + "ADVISORY " + baseline_warn
     try:
-        tally_marks.drc_truth_check(lanes, rows)     # COORD 12-24: a malformed or mistyped DRC-TRUTH-RESULTS.tsv stops the tally BEFORE any ledger is appended
+        tally_marks.drc_truth_check(lanes, rows)     # COORD 12-24: a bad ROW of DRC-TRUTH-RESULTS.tsv is skipped and named (never improves a unit); only an unusable file stops the tally
     except tally_marks.DrcTruthError as e:
         raise hub_coord._refusal("DRC-TRUTH-RESULTS.tsv is not valid", "a row of lanes/%s" % tally_marks.DRC_TRUTH_FILE, str(lanes / tally_marks.DRC_TRUTH_FILE),
                                  "header row, then rows that match their result.json under lanes/evidence/DRC-TRUTH/ and name a counted database", str(e)[:400],
-                                 "fix or remove the named row; the file is never partly read")
+                                 "fix the header or readability of the file")
+    for u, s12, why in tally_marks._TRUTH_SKIPPED:
+        print("stage1_tally: DRC-TRUTH-RESULTS SKIPPED ROW %s %s: %s" % (u, s12, why), file=sys.stderr)
     lost = units_left_plan(before, rows, lanes)
     if lost:                                           # COUNT-AUDIT P0: a counted unit vanished by id: log it and publish nothing (never a lower number silently)
         _append(lanes / "COUNT-CHANGES.tsv", "# time\tdie\tunit\tbefore\tafter\treason", left_plan_rows(lost, lanes, "%s run %s" % (stamp, run)))
@@ -1430,7 +1432,7 @@ def _write_locked(items, cache_path, coord, stamp=None):
          + "".join("\t".join(w) + "\n" for w in unread))
     _put(lanes / "REPLICATION.tsv", replication_text(rows, stamp))
     _put(lanes / "COLUMN-ROSTER.tsv", roster_text(rows, items, lanes))
-    _put(lanes / "PUBLISHED-COUNT.txt", published_text(rows, stamp, run, hashes,
+    _put(lanes / "PUBLISHED-COUNT.txt", tally_marks.skipped_lines() + published_text(rows, stamp, run, hashes,
                                                       time.strftime("%Y-%m-%d %H:%M", time.localtime(scanned)) if scanned else "unknown", proven_counts(rows, lanes, swept),
                                                       explorer_split(rows, lanes), unscanned_by_die(rows, lanes, swept), drift) + tally_marks.provisional_waiver_line(lanes) + tally_marks.edge_waiver_line(rows) + mdrc_waived_line(rows, lanes) + warn_block + mdrc_deck_only_line(rows, lanes) + mdrc_hard_unproved_line(rows, lanes) + per_day_lines(lanes))
     _put(lanes / "COUNT-MDRC-WARN.tsv", warn_tsv)
