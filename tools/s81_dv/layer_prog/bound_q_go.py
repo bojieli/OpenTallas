@@ -31,6 +31,15 @@ def defaults(dirs):
     return out
 
 
+SKEW = 1          # one more edge: the plan's stages bring some words up to 4 edges before go (frame_schedule_asb.q_bank_check)
+
+
+def calendar_lead(bound_rtl, sources=None):
+    """edges the FP8 launch goes ahead on a bound die; elements without the go register keep 0 (no bound column has them)"""
+    v = lead(bound_rtl, sources)
+    return v + SKEW if v else 0
+
+
 def lead(bound_rtl, sources=None):
     """0 or 1 edge for the whole die"""
     base = defaults([bound_rtl] if sources is None else sources)

@@ -57,4 +57,28 @@ def test_only_the_launch_row_of_fp8_phases_moves(monkeypatch):
     w = [1 | 0xF << 4] * 64
     assert XC.compile_phase(bf, w, 0, 0)['packed'] == XC.compile_phase(bf, w, 0, 0, q_go_lead=1)['packed']
     with pytest.raises(ValueError):
-        XC.compile_phase(q, s, 0, 0, q_go_lead=2)
+        XC.compile_phase(q, s, 0, 0, q_go_lead=3)
+
+
+def test_a_bound_die_goes_one_edge_further_than_the_element_needs(tmp_path):
+    assert Q.calendar_lead(bind(tmp_path, a=[f'{M}_gb_he u_c0'])) == 2
+    assert Q.calendar_lead(bind(tmp_path, a=[f'{M} u_c0'])) == 0
+
+
+@pytest.mark.parametrize('mode', ['pipeline', 'serial'])
+def test_the_wq_b_calendar_takes_the_lead(mode):
+    import xs_wqb_die as WD
+    s = [1 | (i % 4) << 1 | 3 << 12 for i in range(64)]
+    q = [2048 << 1 | 64 << 14, 0]
+    a, b = (WD.wqb_calendar(q, s, [0], mode=mode, period=600, q_go_lead=n) for n in (0, 2))
+    assert a['packed'] != b['packed'] and [p['abs_launch'] for p in a['phases']] == [p['abs_launch'] for p in b['phases']]
+
+
+def test_every_calendar_call_of_the_die_compile_passes_the_lead():
+    """these calls once took the lead from an environment variable; one without the argument launches a bound die too late"""
+    import re
+    here = Path(__file__).resolve().parent
+    for f in ('xs_place.py', 'lower_xs.py', 'aproj_native.py', 'xs_field_calendar.py'):
+        calls = [ln for ln in (here / f).read_text().splitlines()
+                 if re.search(r'(?<!def )\b(compile_phase|compile_pipeline|wqb_calendar)\(', ln) and not ln.lstrip().startswith('#')]
+        assert calls and all('q_go_lead' in ln for ln in calls), (f, calls)

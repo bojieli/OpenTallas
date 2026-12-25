@@ -1150,6 +1150,8 @@ def lower_placed(die, op, ctx):
     import xs_bf as XB
     if name in XB.BF_OPS:
         return lower_placed_bf(die, op, ctx, rec, fx, sl, g)
+    if ctx.get('bound_ctl') is not None:
+        LX.require_checked_fronts(die, sl, LX.FP8_ONLY, ctx.get('q_go_lead', 0))
     seq = phase_list(fx, [name])
     mats = []
     for gi, grp in enumerate(op_groups(fx, name)):
@@ -1179,7 +1181,7 @@ def lower_placed(die, op, ctx):
         ops_, phase_, stream_, plist_, _ = WD.layer_field(fx, ctx.get('layer', 'L0'), die.inst[fr0]['master'],
                                                           LX.frame_lk(die, fr0), frame_instance=fr0)
         mode_ = ctx.get('wqb_calendar') or 'pipeline'
-        cal_ = WD.wqb_calendar(phase_, stream_, list(range(len(plist_))), slc=g, mode=mode_)
+        cal_ = WD.wqb_calendar(phase_, stream_, list(range(len(plist_))), slc=g, mode=mode_, q_go_lead=ctx.get('q_go_lead', 0))
         crec = dict(WD.calendar_record(cal_), schema='opentallas.s81_dv.xs_wqb_calendar.v1', layer=ctx.get('layer'),
                     slice=sl, slice_index=g, ops=ops_, field_phases=plist_, compiler_emitted=True)
         rec['files'][f'prog/xs/{op["id"]}.calendar.json'] = json.dumps(crec, indent=1) + '\n'

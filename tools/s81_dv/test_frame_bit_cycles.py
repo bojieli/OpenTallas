@@ -118,3 +118,20 @@ def test_schema_takes_the_key_and_refuses_a_zero_row():
             jsonschema.validate(bad, s)
     committed = json.loads((Path(S.__file__).parent / 'die_plan.schema.json').read_text())
     assert lane_schema()(committed) == json.loads(json.dumps(s))
+
+
+def station(word=0, go=0, src='cf'):
+    return {'c0_1': dict(inputs={'xs_v': [(src, 20 + word)], 'xs_q0': [(src, 20 + word)]}, control={'go': [('seq', 9 + go)]})}
+
+
+@pytest.mark.parametrize('lead,word,ok', [(1, -3, True), (1, -4, False), (2, -4, True), (2, -5, False), (2, 1, True), (2, 2, False),
+                                          (0, 0, True), (0, -1, False)])
+def test_fp8_word_against_go(lead, word, ok):
+    span, bad = F.q_bank_check(station(), station(word), lead)
+    assert span == [word, word] and (not bad) == ok, bad
+    assert F.q_bank_check(station(), station(word + 3, 3), lead)[1] == [] or not ok       # word and go together: no change
+
+
+def test_fp8_word_from_another_source_or_missing_is_a_fault():
+    assert F.q_bank_check(station(), station(src='x'), 2)[1][0].startswith('Q_SOURCE c0_1.xs')
+    assert F.q_bank_check(station(), {}, 2)[1][0].startswith('Q_SOURCE c0_1')

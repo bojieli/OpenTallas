@@ -131,12 +131,12 @@ def ring_order(nbeat, slc):
 
 
 def q_command_lead(fam, q_go_lead):
-    """edges the launch row of an FP8 phase goes ahead (bound_q_go.lead: elements with GO_BOUNDARY=1 register go once more).
+    """edges the launch row of an FP8 phase goes ahead (bound_q_go.calendar_lead: elements with GO_BOUNDARY=1 register go once more).
 
     The launch row alone advances: the element's internal go, stream requests and return edges stay at their logical times.
     BF16 phases keep their launch."""
-    if q_go_lead not in (0, 1):
-        raise ValueError(f'q go lead {q_go_lead}: 0 or 1 edge')
+    if q_go_lead not in (0, 1, 2):
+        raise ValueError(f'q go lead {q_go_lead}: 0, 1 or 2 edges')
     return 0 if fam else q_go_lead
 
 

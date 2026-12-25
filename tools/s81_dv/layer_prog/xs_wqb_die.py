@@ -119,13 +119,13 @@ def static_checks(cal, allow_below_floor=False):
 
 
 def wqb_calendar(phase, stream, phases, slc=6, mode='pipeline', period=None, cfg_lead=None, isd_base=ISD_BASE,
-                 allow_below_floor=False):
+                 allow_below_floor=False, q_go_lead=0):
     """the slice xs calendar of the wq_b field phases.  phase / stream = pq_phase0 / pq_stream words (2 phase words
     per phase).  Returns packed calendar rows, absolute is_d issuer words, per-phase records and the static checks."""
     if mode == 'pipeline':
         period = PIPE_PERIOD if period is None else period
         cfg_lead = PIPE_CFG_LEAD if cfg_lead is None else cfg_lead
-        pipe = XC.compile_pipeline(phase, stream, list(phases), slc, period, cfg_lead=cfg_lead)
+        pipe = XC.compile_pipeline(phase, stream, list(phases), slc, period, cfg_lead=cfg_lead, q_go_lead=q_go_lead)
         packed = list(pipe['packed'])
         issuers = {isd_base + t: v for t, v in pipe['iss'].items()}
         per = []
@@ -139,7 +139,7 @@ def wqb_calendar(phase, stream, phases, slc=6, mode='pipeline', period=None, cfg
         period = SERIAL_PERIOD if period is None else period
         packed, issuers, per, segs = [], {}, [], []
         for n, i in enumerate(phases):
-            c = XC.compile_phase(phase, stream, i, slc)
+            c = XC.compile_phase(phase, stream, i, slc, q_go_lead=q_go_lead)
             base = len(packed)
             packed.extend(c['packed'])
             segs.append((base, c['cal_rows']))

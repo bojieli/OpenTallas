@@ -82,6 +82,7 @@ SEAM_EXTRA = {}  # --bound-plan: as-built seam instance (u_s01, ...) -> register
 SEAM_BITS = {}   # --bound-plan lanes with bit_cycles: seam -> [(lo, hi, cycles)]
 FRONT = 'dsfd_bf_front_roots'
 FRONT_PINS = ('x0', 'x1', 'xb_data', 'xb_meta', 'go', 'cfg', 'f_prog')      # one word and its valid / controls: used on one edge
+Q_LATE = 1       # latest stream word against go at an FP8 element (q_bank_check)
 RD_NET = {}      # --schedule-relay-depth: net bit -> stages a relay_depth relay row adds after that relay output
 RD_PIN = {}      # --schedule-relay-depth: (end-point cell, port, bit index) -> stages a relay_depth sink row adds at that pin
 SROOT = [None]   # selected-source root (--source-root: the bind's own frame root, layer_prog/frame_root.py); None = ROOT
@@ -779,6 +780,39 @@ def front_check(asbuilt, bound, hold=None):
     return moved, bad
 
 
+def q_bank_check(asbuilt, bound, lead):
+    """FP8 elements: stream word against go.  The as-built RTL has them aligned for a go of its own date; the plan's stages may move
+    the word earlier or later.  With go `lead` edges ahead the word may be up to lead + 2 edges early and Q_LATE late (bound columns
+    1L01 and 2R03 simulated with go 1..3 edges ahead, 12-25: a word lead + 3 early loses the first beats without a fault flag).
+    asbuilt / bound = measure()['stations'] -> ([earliest, latest], [fault])"""
+    lo, hi = (-(lead + 2), Q_LATE) if lead else (0, 0)
+    seen, bad = set(), []
+    for inst, st in sorted(asbuilt.items()):
+        now = bound.get(inst)
+        if now is None or 'go' not in st['control'] or not st['inputs']:
+            bad.append(f'Q_SOURCE {inst}: no go or stream input to compare')
+            continue
+
+        def added(a, b, what):
+            a, b = {(s, d) for s, d in a}, {(s, d) for s, d in b}
+            sa, sb = collections.defaultdict(set), collections.defaultdict(set)
+            for s, d in a:
+                sa[s].add(d)
+            for s, d in b:
+                sb[s].add(d)
+            if not sa or set(sa) != set(sb):
+                bad.append(f'Q_SOURCE {inst}.{what}: sources {sorted(sa)} as-built, {sorted(sb)} bound')
+                return set()
+            return {x - y for s in sa for x, y in ((min(sb[s]), min(sa[s])), (max(sb[s]), max(sa[s])))}
+        go = added(st['control']['go'], now['control'].get('go', []), 'go')
+        word = {d for p in st['inputs'] for d in added(st['inputs'][p], now['inputs'].get(p, []), p)}
+        off = {w - g for w in word for g in go}
+        seen |= off
+        if any(not lo <= v <= hi for v in off):
+            bad.append(f'Q_RANGE {inst}: stream word minus go {sorted(off)}, allowed {lo}..+{hi} with go {lead} ahead')
+    return [min(seen), max(seen)] if seen else None, bad
+
+
 def selected_frame_parts(plan, ab, frame, top, die_text):
     """Resolve one real frame through the binder's selected map; never guess its physical prefix."""
     if not re.fullmatch(r'[A-Za-z_]\w*', frame):
@@ -1126,6 +1160,9 @@ def main():
     ap.add_argument('--control-seam-offset', action='append', default=[], metavar='SEAM=N',
                     help='FAILING CONTROL only: trace seam SEAM (u_s01 ...) N stages off the bound plan; the plan check '
                          'must then FAIL (the receipt is marked control and is never a schedule of record)')
+    ap.add_argument('--q-go-lead', type=int, choices=(0, 1, 2), default=None,
+                    help='with --front-ages: the calendar launches FP8 phases this many edges ahead (layer_prog/bound_q_go.calendar_lead); '
+                         'fail on an FP8 element whose stream word is outside the range')
     ap.add_argument('--bf-hold', action='store_true',
                     help='with --front-ages: the calendar holds every BF word (xs_calendar.BF_HOLD); fail on a front outside its range')
     ap.add_argument('--front-ages', action='store_true',
@@ -1228,6 +1265,8 @@ def main():
     fronts, front_bad = None, []
     if a.bf_hold and not a.front_ages:
         raise ValueError('--bf-hold judges the fronts: it needs --front-ages')
+    if a.q_go_lead is not None and (not a.front_ages or bound is None):
+        raise ValueError('--q-go-lead judges the FP8 elements of a bound frame: it needs --front-ages and --bound-plan')
     if bound is not None and (a.front_ages or split_rows):
         base = front_ages(selected_json, ab_top)                                # RTL alone
         SEAM_BITS.update(split_rows)
@@ -1238,6 +1277,12 @@ def main():
     meas_ab = measure(selected_json, ab_top, dict(SEAM_EXTRA) or None, rd_extra)
     RD_NET.clear()
     RD_PIN.clear()
+    if a.q_go_lead is not None:
+        SEAM_BITS.clear()
+        span, q_bad = q_bank_check(measure(selected_json, ab_top)['stations'], meas_ab['stations'], a.q_go_lead)
+        SEAM_BITS.update(split_rows)
+        front_bad = front_bad + q_bad
+        bound.update(q_go_lead=a.q_go_lead, q_word_minus_go=span)
     if rd_extra:
         bound['relay_depth_scheduled'] = {b_: len(r_) for b_, r_ in rd_extra.items()}
     internal_profile = None

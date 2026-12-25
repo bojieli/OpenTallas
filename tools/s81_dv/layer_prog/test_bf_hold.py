@@ -92,3 +92,14 @@ def test_unheld_programme_needs_fronts_checked_without_the_hold(tmp_path, monkey
     LX = _schedules(tmp_path, monkeypatch, u_f_a=dict(fronts_checked=True), u_f_b=dict(fronts_checked=True, bf_hold=[2, 1]))
     with pytest.raises(ValueError, match='u_f_b.*programme uses None'):
         LX.require_checked_fronts(_Die(), 'u_s', None)
+
+
+def test_fp8_programme_compares_the_go_lead_and_ignores_the_hold(tmp_path, monkeypatch):
+    ok = dict(fronts_checked=True, bf_hold=[2, 1], q_go_lead=2)
+    LX = _schedules(tmp_path, monkeypatch, u_f_a=ok, u_f_b=dict(ok, bf_hold=None))
+    LX.require_checked_fronts(_Die(), 'u_s', LX.FP8_ONLY, 2)
+    with pytest.raises(ValueError, match='checked for go 2 ahead, programme uses 1'):
+        LX.require_checked_fronts(_Die(), 'u_s', LX.FP8_ONLY, 1)
+    LX = _schedules(tmp_path, monkeypatch, u_f_a=ok, u_f_b=dict(fronts_checked=True))                # an older receipt
+    with pytest.raises(ValueError, match='u_f_b.*checked for go None'):
+        LX.require_checked_fronts(_Die(), 'u_s', LX.FP8_ONLY, 2)
