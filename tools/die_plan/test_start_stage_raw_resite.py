@@ -19,9 +19,9 @@ def test_far_pad_tap_takes_nearest_same_depth_tap():
     assert S.pick("rst_n_t74", [4.32, 20.064], R, {"rst_n_t2"}, 405.0)[::2] == ("rst_n_t1", "resited")
 
 
-def test_in_reach_unknown_and_wrong_depth_are_left():
+def test_in_reach_unknown_and_wrong_depth_keep_their_name():
     assert S.pick("rst_n_t7", [4.32, 249.536], R, set(), 405.0)[::2] == ("rst_n_t7", None)
-    assert S.pick("rst_rl_999", [0, 0], R, set(), 405.0) == ("rst_rl_999", None, None)
+    assert S.pick("rst_rl_999", [0, 0], R, set(), 405.0) == ("rst_rl_999", None, "unknown")
     # only depth 8 and a non-tap relay are near: nothing qualifies
     only = {k: v for k, v in R.items() if k in ("rst_n_t74", "rst_n_t5", "rst_rl_6")}
     assert S.pick("rst_n_t74", [4.32, 20.064], only, set(), 405.0)[::2] == ("rst_n_t74", "unresolved")
@@ -44,3 +44,34 @@ def test_plan_roundtrip(tmp_path):
     out2 = tmp_path / "o2.json"
     assert S.main([str(out), str(b), "--out", str(out2)]) == 0 and out2.read_text() == out.read_text()
     assert S.main([str(p), str(b), "--check"]) == 1
+
+
+def test_raw_copy_names_are_resited_and_stay_raw():
+    """QC rows name the registered raw copy rr_t<k>; it sits at tap k (cbf_q01_s2: 26 reset ends, -1,375 ps after CTS)"""
+    assert S.pick("rr_t74", [4.32, 20.064], R, set(), 405.0)[::2] == ("rr_t2", "resited")
+    for ported in ({"rst_n_t2"}, {"rr_t2"}):
+        assert S.pick("rr_t74", [4.32, 20.064], R, ported, 405.0)[::2] == ("rr_t1", "resited")
+    assert S.pick("rr_t7", [4.32, 249.536], R, set(), 405.0)[::2] == ("rr_t7", None)
+
+
+def _run(tmp_path, raw, *opt):
+    plan = {"partition_types": {"t": {"clock": {"landing_reader_start": {"depth": 1, "branches": {"nb_i12": {"stages": [
+        {"xy_um": [4.32, 20.064], "raw_reset": raw}]}}}}}}}
+    p = tmp_path / "plan.json"; p.write_text(json.dumps(plan))
+    b = tmp_path / "rtl"; b.mkdir(exist_ok=True); (b / "t.reset_tree.json").write_text(json.dumps(dict(TREE, plan_type="t")))
+    return S.main([str(p), str(b), "--report", str(tmp_path / "r.json"), *opt]), json.loads((tmp_path / "r.json").read_text())
+
+
+def test_check_fails_on_a_far_raw_copy_and_on_an_unknown_name(tmp_path):
+    rc, rep = _run(tmp_path, "rr_t74", "--check")
+    assert rc == 1 and rep["resited"][0]["raw"] == "rr_t2"
+    for opt in ((), ("--check",)):
+        rc, rep = _run(tmp_path, "rr_t999", *opt)
+        assert rc == 1 and rep["unknown"][0]["was"] == "rr_t999"
+    assert _run(tmp_path, "rr_t2", "--check")[0] == 0
+
+
+def test_check_fails_when_a_type_was_not_checked(tmp_path):
+    _run(tmp_path, "rr_t2")
+    (tmp_path / "rtl" / "t.reset_tree.json").unlink()
+    assert S.main([str(tmp_path / "plan.json"), str(tmp_path / "rtl"), "--check"]) == 1

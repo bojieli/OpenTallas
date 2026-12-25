@@ -745,6 +745,12 @@ def kv_legal_residues(row):
     return tuple(b for b in range(kv_beat_cycle()) if kv_launch_legal(row, b))
 
 
+KV_CTL = None          # PCC-RF4 12-25 (opt-in, None = unchanged): dict(busy=, fetch=(a, b)): a KV layer holds the shared PC
+#                        controllers over [ctrl_go, ctrl_go + busy) (calendar + the shortest useful write window) and a token's
+#                        embedding reads, which need an open window, over [stage-1 begin + a, + b); resource kv.ctl, edges at
+#                        the calendar root (kv_static_programme.controller_frame_check proves the finished frame again)
+
+
 def kv_attention_window(row):
     """[issue, run + KV_ATT_END] of a stage row, as (offset, length): the attention programme's exclusive span"""
     return row["attention_run"] + KV_ATT_END + 1 - row["attention_issue"]
@@ -1009,7 +1015,7 @@ def kv_frame_of_record(rows, F=KV_FRAME_F, starts=KV_FRAME_STARTS, filler_tokens
     return cal, gaps, st, chk, per_user
 
 
-def kv_frame_search(rows, F=KV_FRAME_F, seed=1, tries=400, spread=3000, filler_tokens=None, emb_wait=None):
+def kv_frame_search(rows, F=KV_FRAME_F, seed=1, tries=400, spread=3000, filler_tokens=None, emb_wait=None, accept=None):
     """seeded search of filler first starts around round(k P / 4) whose frame passes kv_gap_table + check_kv_programme.
     KV-PROG17 10-20: F >= 3 with filler_tokens 1 = one filler token a frame, filler k starting in latency token k-1
     (the fillers never overlap each other: u0 + one filler at a time, the r16 STATUS-tail frame)"""
@@ -1029,6 +1035,8 @@ def kv_frame_search(rows, F=KV_FRAME_F, seed=1, tries=400, spread=3000, filler_t
             check_kv_programme(rows, gaps, kv_frame_starts(cal), cal["H"])
             if emb_wait is not None:
                 check_kv_embedding_fetch(rows, gaps, kv_frame_starts(cal), cal["H"], emb_wait["kv_es"])
+            if accept is not None:              # caller's own check of the frame (raises ScheduleError)
+                accept(gaps, kv_frame_starts(cal), cal["H"])
         except ScheduleError:
             continue
         return st, cal

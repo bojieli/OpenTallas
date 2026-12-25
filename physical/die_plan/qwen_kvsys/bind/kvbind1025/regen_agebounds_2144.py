@@ -77,7 +77,7 @@ def check_wide(ctx, env_wide=None):
 def regen(ctx):
     check_wide(ctx)
     b = bounds()
-    rt, fia = int(b["VPORT_RT"]), int(b["PV_FIRST_INPUT_AGE"])
+    rt, fia, dq = int(b["VPORT_RT"]), int(b["PV_FIRST_INPUT_AGE"]), int(b.get("VPORT_DQ", 15))
     params = {}
     counts = {"FIRST_INPUT_AGE": 0, "RT": 0}
     for c in ctx.F.cells:
@@ -86,15 +86,17 @@ def regen(ctx):
         change = {}
         if c.module == "qkd_pv16_vport_b" and "RT" in available:
             change["RT"] = rt
+            if dq != 15:                    # OT_KV_VPORT_DQ; 15 = the RTL default, record and parameters unchanged
+                change["DQ"] = dq
         if (re.fullmatch(r"ot_qwen_tp8_pv_wide_ctl_tbf(?:_p)?", c.module)
                 or re.fullmatch(r"qkd_pvw_die_t(?:_f)?_b[af]", c.module)) and "FIRST_INPUT_AGE" in available:
             change["FIRST_INPUT_AGE"] = fia
         if change:
             params[c.path] = change
             for key in change:
-                counts[key] += 1
+                counts[key] = counts.get(key, 0) + 1
     if not counts["RT"] or not counts["FIRST_INPUT_AGE"]:
         raise ValueError(f"expected boot-programmable PV leaves, found {counts}")
-    return {"params": params, "record": {"counts": counts, "added_schedule_cycles": 0, "RT": rt, "FIRST_INPUT_AGE": fia,
+    return {"params": params, "record": {"counts": counts, "added_schedule_cycles": 0, "RT": rt, "FIRST_INPUT_AGE": fia, **({"DQ": dq} if dq != 15 else {}),
             "bounds_file": str(BOOTAGE.relative_to(ROOT)),
             "source": "PATH-KV decision 2026-10-25 21:21; RTL source 453dda0da433; DIE-KV-12 RT 95; KV-PLAN-1 11-09"}}

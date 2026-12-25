@@ -8183,6 +8183,74 @@
           "minimum": 2048
          }
         }
+       },
+       "rom_out": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+         "inst",
+         "rom_rst_n",
+         "fwd_epoch",
+         "fwd_lrst_n"
+        ],
+        "properties": {
+         "inst": {
+          "type": "string",
+          "minLength": 1
+         },
+         "rom_rst_n": {
+          "type": "string",
+          "minLength": 1
+         },
+         "fwd_epoch": {
+          "type": "string",
+          "minLength": 1
+         },
+         "fwd_lrst_n": {
+          "type": "string",
+          "minLength": 1
+         },
+         "ck": {
+          "type": "string",
+          "minLength": 1
+         },
+         "note": {
+          "type": "string",
+          "minLength": 1
+         },
+         "flush": {
+          "type": "integer",
+          "minimum": 64,
+          "maximum": 1023
+         },
+         "stages": {
+          "type": "integer",
+          "minimum": 4,
+          "maximum": 32
+         }
+        }
+       },
+       "start_out": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+         "inst",
+         "face"
+        ],
+        "properties": {
+         "inst": {
+          "type": "string",
+          "minLength": 1
+         },
+         "face": {
+          "type": "string",
+          "minLength": 1
+         },
+         "note": {
+          "type": "string",
+          "minLength": 1
+         }
+        }
        }
       }
      },
@@ -8652,6 +8720,80 @@
       "type": "integer",
       "minimum": 15,
       "description": "Declared capacity of this type's R8 static pad banks; binder emits enough count bits and DMAX stages. Absent = 15."
+     },
+     "strap_pads": {
+      "type": "array",
+      "items": {
+       "type": "object",
+       "additionalProperties": false,
+       "required": [
+        "form"
+       ],
+       "properties": {
+        "bus": {
+         "type": "string",
+         "pattern": "^[A-Za-z][A-Za-z0-9_]*$"
+        },
+        "out_bus": {
+         "type": "string",
+         "pattern": "^[A-Za-z][A-Za-z0-9_]*$"
+        },
+        "source": {
+         "type": "string",
+         "pattern": "^[^ ]+\\.\\w+$"
+        },
+        "form": {
+         "enum": [
+          "ring",
+          "registers"
+         ]
+        },
+        "bits": {
+         "type": "array",
+         "minItems": 1,
+         "items": {
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 2,
+          "items": {
+           "type": "integer",
+           "minimum": 0
+          }
+         }
+        },
+        "lead": {
+         "type": "integer",
+         "minimum": 0
+        },
+        "trail": {
+         "type": "integer",
+         "minimum": 0
+        },
+        "fixed_ring": {
+         "type": "integer",
+         "minimum": 4,
+         "maximum": 130
+        },
+        "pad": {
+         "type": "integer",
+         "minimum": 1
+        },
+        "note": {
+         "type": "string"
+        },
+        "sites_um": {
+         "type": "array",
+         "items": {
+          "type": "array",
+          "items": {
+           "type": "number"
+          },
+          "minItems": 2,
+          "maxItems": 2
+         }
+        }
+       }
+      }
      },
      "reach_homes": {
       "type": "array",
@@ -10934,6 +11076,151 @@
       },
       "note": {
        "type": "string"
+      }
+     }
+    },
+    "seam_sum": {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "ft_ps",
+      "bus_ps",
+      "pin_lead_ps",
+      "lead_ff_per_tt",
+      "built"
+     ],
+     "properties": {
+      "ft_ps": {
+       "type": "number",
+       "exclusiveMinimum": 0
+      },
+      "bus_ps": {
+       "type": "number",
+       "exclusiveMinimum": 0
+      },
+      "floor_ps": {
+       "type": "number",
+       "exclusiveMinimum": 0
+      },
+      "wire_ps_per_um": {
+       "type": "number",
+       "exclusiveMinimum": 0
+      },
+      "note": {
+       "type": "string"
+      },
+      "wire_ps": {
+       "type": "object",
+       "additionalProperties": {
+        "type": "number",
+        "minimum": 0
+       }
+      },
+      "lead_ff_per_tt": {
+       "type": "number",
+       "exclusiveMinimum": 0
+      },
+      "pin_lead_ps": {
+       "type": "object",
+       "additionalProperties": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+         "tt",
+         "ff"
+        ],
+        "properties": {
+         "tt": {
+          "type": "number"
+         },
+         "ff": {
+          "type": "number"
+         }
+        }
+       }
+      },
+      "built": {
+       "type": "object",
+       "additionalProperties": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+         "in": {
+          "type": "object",
+          "additionalProperties": {
+           "type": "object",
+           "additionalProperties": false,
+           "required": [
+            "max"
+           ],
+           "properties": {
+            "max": {
+             "type": "number"
+            },
+            "min": {
+             "type": "number"
+            },
+            "note": {
+             "type": "string"
+            }
+           }
+          }
+         },
+         "out": {
+          "type": "object",
+          "additionalProperties": {
+           "type": "object",
+           "additionalProperties": false,
+           "required": [
+            "max"
+           ],
+           "properties": {
+            "max": {
+             "type": "number"
+            },
+            "min": {
+             "type": "number"
+            },
+            "note": {
+             "type": "string"
+            }
+           }
+          }
+         },
+         "note": {
+          "type": "string"
+         },
+         "zero": {
+          "enum": [
+           "clock pin"
+          ]
+         },
+         "planned_insertion_ps": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+           "tt": {
+            "type": "number"
+           },
+           "ff": {
+            "type": "number"
+           }
+          }
+         },
+         "measured_clock_ps": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+           "tt": {
+            "type": "number"
+           },
+           "ff": {
+            "type": "number"
+           }
+          }
+         }
+        }
+       }
       }
      }
     },

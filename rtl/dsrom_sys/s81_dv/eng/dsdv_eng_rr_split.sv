@@ -32,9 +32,35 @@
 `endif
 
 module dsdv_eng_rr_e #(
+`ifdef OT_S81ENG_BOOT_CFG
+    parameter integer RETURN_AGE = 4096,       // in force without a boot word; the same number in dsdv_eng_rr_e, _split and dsdv_eng_rr
+`else
     parameter integer RETURN_AGE = 1536,
+`endif
     parameter [29:0] PCBASE = 30'd0,
     parameter integer XQ_MUT = 0,
+    // S81-RTL-MAIN 12-25: HXWAIT = edges from the 4th hash feed to hdone, the edge at which E captures the hash result.
+    // The wait is fixed: a result that arrives later is NOT detected here, E loads the residue of the previous window and
+    // requests wrong rows.  Edges needed (measured, bench_rr_split.sh with rows and both layers; test_s81_eng_hash_wait.py):
+    //     layer 1, hx_w at negedge, HXL 0, no relay row     10
+    //     + 1  layer 0 (H0 carries the product-sum register of ot_s81_engram_hash_n32_l0_pr, H1 does not)
+    //     + 1  OT_S81ENG_HXW_POS      + HXL      + 1 per relay row in hx_w (in_w)      + 1 per relay row in hx_res
+    // Signed E (HXW_POS, HXL 1): layer 1 needs 12, layer 0 needs 13; with one row in in_w and one in hx_res 14 / 15.
+    // Default 12 = netlist unchanged.  Every edge above 12 moves the row requests (rco) one edge later and takes one edge
+    // off the HBM service budget; RETURN_AGE is counted from the window, so vo_s / vo_n / st do not move.
+`ifdef OT_S81ENG_HXWAIT
+    parameter integer HXWAIT = `OT_S81ENG_HXWAIT,
+`else
+    parameter integer HXWAIT = 12,
+`endif
+    // S81-RTL-MAIN 12-25: BOOT_CFG 1 = the HBM service age and the hash wait are boot values (dsdv_eng_boot_cfg below);
+    // RETURN_AGE and HXWAIT are then their values as long as no boot word sets them.  Default 0 = both compiled in,
+    // netlist unchanged.
+`ifdef OT_S81ENG_BOOT_CFG
+    parameter integer BOOT_CFG = 1,
+`else
+    parameter integer BOOT_CFG = 0,
+`endif
     // DIE-S81-51/RF-G 11-03 (S81-063): HXL = 1 hx_res landing stage (res_c pin face flop -> res_c2), see
     // dsfd_engram_lkp_ra640_hx; default from define OT_S81ENG_HXL (kit recipe), else 0 = netlist unchanged
 `ifdef OT_S81ENG_HXL_N
@@ -89,11 +115,12 @@ module dsdv_eng_rr_e #(
         .en(en_q), .ks_v(ks[52]), .ks_user(ks[51:42]), .ks_tok(ks[41:21]),
 `endif
         .ks_pos(ks[20:0]), .win_v(win_v), .win_slot(win_slot), .win_ids(win_ids), .fault(wf));
+    wire [13:0] age_v; wire [5:0] hxw_v;
     wire hq_v, hr_v, o_v, st_v, st_bad, lf; wire [30:0] hq_atom; wire [2:0] hq_tag, hr_slot, hr_tag, o_beat, o_slot, st_slot;
     wire [3:0] hr_idx; wire [255:0] hr_d; wire [4:0] o_col; wire [263:0] o_d;
-    dsfd_engram_lkp_ra640_hx #(.RETURN_AGE(RETURN_AGE), .HXL(HXL)) u_lkp (.ck(ck), .ck_seed(ck), .ck_hash({6{ck}}),
+    dsfd_engram_lkp_ra640_hx #(.RETURN_AGE(RETURN_AGE), .HXL(HXL), .HXWAIT(HXWAIT), .BOOT_CFG(BOOT_CFG)) u_lkp (.ck(ck), .ck_seed(ck), .ck_hash({6{ck}}),
         .ck_n(ck), .ck_s(ck), .ck_rd(ck), .rst_n(rl[1]), .rst_regions(rl[31:16]),
-        .cfg_layer(ly_q), .cfg_rank(rk_q), .hx_w(hx_w), .hx_res(hx_res),
+        .cfg_layer(ly_q), .cfg_rank(rk_q), .age_i(age_v), .hxw_i(hxw_v), .hx_w(hx_w), .hx_res(hx_res),
         .win_v(win_v), .win_slot(win_slot), .win_ids(win_ids),
         .hq_v(hq_v), .hq_atom(hq_atom), .hq_tag(hq_tag),
         .hr_v(hr_v), .hr_slot(hr_slot), .hr_tag(hr_tag), .hr_idx(hr_idx), .hr_d(hr_d),
@@ -106,15 +133,59 @@ module dsdv_eng_rr_e #(
         .hr_slot(hr_slot),
         .hr_tag(hr_tag), .hr_idx(hr_idx), .hr_d(hr_d), .fault(hf));
     wire xf;
+    wire [71:0] ru_s, ru_n; wire boot_bad;
     ot_s81eng_xq_n32 #(.MUT(XQ_MUT)) u_xq (.ck(ck), .rst_n(rl[4]), .o_v(o_v), .o_col(o_col), .o_beat(o_beat), .o_d(o_d),
-        .vi_a(vi_s), .vo_a(vo_s), .vi_b(vi_n), .vo_b(vo_n), .fault(xf));
+        .vi_a(vi_s), .vo_a(vo_s), .vi_b(vi_n), .vo_b(vo_n), .ia_o(ru_s), .ib_o(ru_n), .fault(xf));
+    generate if (BOOT_CFG != 0) begin : g_boot
+        dsdv_eng_boot_cfg #(.AGE0(RETURN_AGE), .HXW0(HXWAIT)) u_boot (.ck(ck), .rst_n(rl[3]), .ds(ru_s), .dn(ru_n),
+            .age(age_v), .hxw(hxw_v), .bad(boot_bad));
+    end else begin : g_boot0
+        assign age_v = 14'd0, hxw_v = 6'd0, boot_bad = 1'b0;
+    end endgenerate
     // S81-KITS-RTLA 10-24 (face_guard: register on every pin): the sticky status lives in st_s; the pin flops st are an
     // output-only copy loaded with the same next value (was: st fed back into its own D).  0 cycles, bit / cycle identical.
     (* keep *) reg [3:0] st_s;
-    wire [3:0] st_n = st_s | {xf, hf | (o_v && o_slot != hr_slot) | (st_v && st_slot != hr_slot), lf | (st_v & st_bad), wf};
+    wire [3:0] st_n = st_s | {xf, hf | (o_v && o_slot != hr_slot) | (st_v && st_slot != hr_slot), lf | (st_v & st_bad), wf | boot_bad};
     always @(posedge ck `OT_ARST(rl[0]))
         if (!rl[0]) begin st <= 4'd0; st_s <= 4'd0; end
         else begin st <= st_n; st_s <= st_n; end
+endmodule
+
+// Service age and hash wait as boot values (BOOT_CFG 1).  The word that configures the unit (dsdv_eng_cfg in the parent: a CTL
+// beat on either rung, d[3:1] 0, d[36:21] 0, d[41] 1, d[49:42] = UID) also passes E's rung pins.  E reads four more fields of
+// it that nothing else uses; no pin is added:
+//     d[50] age present, d[64:51] age (64 .. 16320)         d[65] wait present, d[71:66] wait (12 .. 63)
+// A word without a flag leaves that value alone (after reset: AGE0, HXW0).  A flagged value out of range is not taken and
+// raises bad, sticky (st[0], the unit's fault).  XQ / XB trains are followed as in dsdv_eng_cfg: their raw fragments are never
+// read as a word.  The lookup takes both values between windows only.
+module dsdv_eng_boot_cfg #(parameter [7:0] UID = 8'hE6, parameter integer AGE0 = 1536, parameter integer HXW0 = 12) (
+    input wire ck, input wire rst_n, input wire [71:0] ds, input wire [71:0] dn,
+    output reg [13:0] age, output reg [5:0] hxw, output reg bad
+);
+    if (AGE0 < 64 || AGE0 > 16320) begin : g_bad_age
+        $fatal(1, "RETURN_AGE must be 64..16320 with BOOT_CFG 1");
+    end
+    reg  [1:0] fs, fn;                       // raw fragments still to come
+    wire hs = ds[0] && fs == 2'd0, hn = dn[0] && fn == 2'd0;
+    wire xs = ds[3:1] == 3'd1 || ds[3:1] == 3'd2, xn = dn[3:1] == 3'd1 || dn[3:1] == 3'd2;
+    wire us = hs && ds[3:1] == 3'd0 && ds[36:21] == 16'd0 && ds[41] && ds[49:42] == UID;
+    wire un = hn && dn[3:1] == 3'd0 && dn[36:21] == 16'd0 && dn[41] && dn[49:42] == UID;
+    reg  as, an, ws, wn;                     // flag of a unit word, per rung
+    reg  [13:0] av;                          // the word's values, one edge later (south first)
+    reg  [5:0]  wv;
+    always @(posedge ck) begin av <= us ? ds[64:51] : dn[64:51]; wv <= us ? ds[71:66] : dn[71:66]; end
+    always @(posedge ck `OT_ARST(rst_n))
+        if (!rst_n) begin
+            fs <= 2'd0; fn <= 2'd0; as <= 1'b0; an <= 1'b0; ws <= 1'b0; wn <= 1'b0; bad <= 1'b0;
+            age <= AGE0[13:0]; hxw <= HXW0[5:0];
+        end else begin
+            fs <= (fs != 2'd0) ? fs - 2'd1 : (hs && xs) ? 2'd3 : 2'd0;
+            fn <= (fn != 2'd0) ? fn - 2'd1 : (hn && xn) ? 2'd3 : 2'd0;
+            as <= us && ds[50]; an <= un && !us && dn[50]; ws <= us && ds[65]; wn <= un && !us && dn[65];
+            if (as | an) begin if (av >= 14'd64 && av <= 14'd16320) age <= av; else bad <= 1'b1; end
+            if (ws | wn) begin if (wv >= 6'd12) hxw <= wv; else bad <= 1'b1; end
+            if (us && un) bad <= 1'b1;       // two unit words on one edge
+        end
 endmodule
 
 // hash layer cores: the column clocks of a layer are branches of ck (as in the monolith, where ck_hash = {6{ck}})
@@ -149,7 +220,11 @@ endmodule
 // Note (bench 10-23): ONE extra register stage on the H -> E hop is NOT observable -- the hash result of a window is
 // stable for >= 2 edges around its res_c capture (hdone), so the hop has a free extra cycle of slack (not used here).
 module dsdv_eng_rr_split #(
+`ifdef OT_S81ENG_BOOT_CFG
+    parameter integer RETURN_AGE = 4096,       // in force without a boot word; the same number in dsdv_eng_rr_e, _split and dsdv_eng_rr
+`else
     parameter integer RETURN_AGE = 1536,
+`endif
     parameter [29:0] PCBASE = 30'd0,
     parameter integer XQ_MUT = 0,
     parameter integer SPLIT_MUT = 0

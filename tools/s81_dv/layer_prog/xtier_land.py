@@ -20,8 +20,8 @@ bit-path must agree, else it raises (fail-closed, no default).  ot_s81sl_xr (no 
 construction; the walk asserts it has no FACE_LAND parameter.
 
 Selected defines: OT_S81_SELECTED_DEFINES (comma list, the die bind's +define set; slice_source.bind_defines) when the
-variable is SET (an empty value = no defines = the ot_s81sl_xr form); unset = DIE_DEFINES, the define the as-built die
-manifests select (gate: test_xtier_land.py checks every asbuilt_*.json resolves to the same form).
+variable is SET (the word none = no defines = the ot_s81sl_xr form); a missing or empty list stops (12-25).  DIE_DEFINES is the define
+every as-built die manifest selects for this form (gate: test_xtier_land.py), no longer a silent default.
 RTL root: OT_S81_SELECTED_SOURCE_ROOT, else this tree."""
 import functools
 import hashlib
@@ -40,10 +40,11 @@ RING = ('dl_ev', 'dl_wv', 'dl_vv', 'dl_e', 'dl_w', 'dl_vb')
 
 
 def selected_defines():
-    v = os.environ.get('OT_S81_SELECTED_DEFINES')
-    if v is None:
-        return frozenset(DIE_DEFINES)
-    return frozenset(d for d in v.split(',') if d)
+    try:
+        from .slice_source import bind_defines
+    except ImportError:
+        from slice_source import bind_defines
+    return frozenset(bind_defines())
 
 
 def rtl_root():

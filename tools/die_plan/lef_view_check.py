@@ -14,7 +14,9 @@ Verdicts:
 lef_overrides/core_cuts.tsv (12-25) goes first: it lists views that were compared with the counted database of the core, with every via cut near a pin blocked.
   OK        such a proven view, also a coarse one that blocks whole areas (safe: it hides no metal and no cut)
   NO-CUTS   the present view of a listed core without its cut blockages: a parent via can land too close to a core cut (kits generated before the table)
-The check covers only views named in map.json or core_cuts.tsv; the last line names the other core views of the kit it says nothing about.  Exit: 0 every checked view is OK, 1 a view is not, 2 nothing could be checked."""
+lef_overrides/wrong_views.tsv lists views drawn from another version of the core: always WRONG, with the reason.
+  NOT COVERED   a core of the kit that none of the lists names: nobody compared any view of it with its database ('~' in --scan).  Memory macros are only named.
+Exit: 0 every core view is OK, 1 a view is not, 3 all checked views are OK but a core is NOT COVERED, 2 the kit holds no core view."""
 import argparse
 import hashlib
 import json
@@ -26,6 +28,7 @@ import time
 from pathlib import Path
 
 MAPS = (Path(__file__).resolve().parent / "lef_overrides/map.json", Path("/srv/opentallas-scratch2/claude/rt/current/tools/die_plan/lef_overrides/map.json"))
+MEMORY = re.compile(r"ot_(sram|rom)_")          # memory macros: their LEF comes with the memory, not from a routed core database
 PRUNE = ("rt", "rt-data", "admission_tools", ".git", "results", "logs", "objects", "reports", "macros", "lef_view_store", "tree_mat")
 
 
@@ -53,6 +56,15 @@ def load_cuts(path=None):
     return {}
 
 
+def load_wrong(path=None):
+    """wrong_views.tsv beside the map in use, or {} (a tool tree from before the list)"""
+    import core_view_db as C
+    for f in ([Path(path)] if path else [m.with_name("wrong_views.tsv") for m in MAPS]):
+        if f.is_file():
+            return C.wrong_views(f)
+    return {}
+
+
 def stage(kit):
     """the newest routed-flow database of the kit ('-' = none yet)"""
     try:
@@ -70,10 +82,10 @@ def made(kit):
     return t + (" fell %d" % len(json.loads(f.read_text()).get("fallbacks", [])) if f.is_file() else " none")
 
 
-def check(kit, rows, cuts=None):
+def check(kit, rows, cuts=None, wrong=None):
     """-> [(lef name, verdict, staged sha, expected sha, why)] of one kit"""
-    cuts = cuts or {}
-    named = {n for n, _s in cuts}
+    cuts, wrong = cuts or {}, wrong or {}
+    named = {n for n, _s in cuts} | {n for n, _s in wrong}
     kit = Path(kit)
     applied, fell = set(), set()
     f = kit / "lef_override.json"
@@ -88,9 +100,13 @@ def check(kit, rows, cuts=None):
             continue
         have = sha256(lef)
         cut = cuts.get((lef.name, have))
+        w = wrong.get((lef.name, have))
+        if w:
+            out.append((lef.name, "WRONG", have, cut["sha256"] if cut else "-", w["reason"]))
+            continue
         if cut:
             ok = have == cut["sha256"]
-            out.append((lef.name, "OK" if ok else "NO-CUTS", have, cut["sha256"], "compared with database %s, cuts blocked" % cut["db_sha256"][:12] if ok else
+            out.append((lef.name, "OK" if ok else "NO-CUTS", have, cut["sha256"], "compared with database %s, cuts blocked" % cut["db_sha256"][:12] + (" (note: %s)" % cut["note"] if cut.get("note") else "") if ok else
                         "the view hides via cuts of the core near its pins"))
             continue
         if not row:
@@ -125,40 +141,45 @@ def main(argv=None):
     ap.add_argument("--since", default="2026-12-20")
     ap.add_argument("--map")
     ap.add_argument("--cuts", help="core_cuts.tsv (default: beside the map)")
+    ap.add_argument("--wrong", help="wrong_views.tsv (default: beside the map)")
     a = ap.parse_args(argv)
-    rows, cuts = load_map(a.map), load_cuts(a.cuts)
+    rows, cuts, wrong_list = load_map(a.map), load_cuts(a.cuts), load_wrong(a.wrong)
     if bool(a.kit) == bool(a.scan):
         ap.error("give kit folders or --scan ROOT")
     kits, unread = kits_below(a.scan, a.since) if a.scan else (a.kit, 0)
-    bad = seen = 0
+    bad = seen = open_ = 0
     for k in kits:
         if not (Path(k) / "macros").is_dir():
             print(f"lef_view_check: {k} has no macros folder: not a kit", file=sys.stderr)
             bad += 1
             continue
         try:
-            got = check(k, rows, cuts)
+            got = check(k, rows, cuts, wrong_list)
         except (OSError, ValueError) as e:
             print(f"UNREADABLE\t{k}\t{type(e).__name__}: {e}")
             bad += 1
             continue
         seen += len(got)
+        rest = sorted({f.stem for f in (Path(k) / "macros").glob("*.lef")} - {g[0][:-4] for g in got})
+        nocover = [n for n in rest if not MEMORY.match(n)]
+        open_ += len(nocover)
         wrong = [g for g in got if g[1] != "OK"]
         bad += len(wrong)
         if a.scan:
-            if got:
-                print("\t".join(["WRONG" if any(g[1] == "WRONG" for g in got) else "UNKNOWN" if any(g[1] == "UNKNOWN" for g in got) else "NO-CUTS" if wrong else "OK", Path(k).name, stage(k), "%d/%d" % (len(wrong), len(got)), made(k),
-                                 ",".join(g[0][:-4] + ({"UNKNOWN": "?", "NO-CUTS": "!"}.get(g[1], "")) for g in wrong) or "-", str(k)]), flush=True)
+            if got or nocover:
+                print("\t".join(["WRONG" if any(g[1] == "WRONG" for g in got) else "UNKNOWN" if any(g[1] == "UNKNOWN" for g in got) else "NO-CUTS" if wrong else "NOT COVERED" if nocover else "OK", Path(k).name, stage(k), "%d/%d" % (len(wrong), len(got)), made(k),
+                                 ",".join(g[0][:-4] + ({"UNKNOWN": "?", "NO-CUTS": "!"}.get(g[1], "")) for g in wrong) + ("," if wrong and nocover else "") + ",".join(n + "~" for n in nocover) or "-", str(k)]), flush=True)
         else:
             for n, v, have, want, why in got:
                 print(f"{v} {n} staged {have[:16]} expected {want[:16]}: {why}")
             print(f"KIT {k} stage {stage(k)}: {len(got)} views checked, {len(wrong)} not OK")
-            rest = sorted({f.stem for f in (Path(k) / "macros").glob("*.lef")} - {g[0][:-4] for g in got})
-            if rest:
-                print(f"NOT CHECKED (no proven view listed): {', '.join(rest)}")
+            if nocover:
+                print(f"NOT COVERED {', '.join(nocover)}: nobody compared a view of this core with its database")
+            if len(rest) > len(nocover):
+                print(f"NOT CHECKED (memory macros): {', '.join(n for n in rest if MEMORY.match(n))}")
     if a.scan:
-        print(f"END kits {len(kits)} views {seen} bad {bad} unreadable folders {unread}", flush=True)
-    return 1 if bad else 0 if seen or a.scan else 2
+        print(f"END kits {len(kits)} views {seen} bad {bad} not covered {open_} unreadable folders {unread}", flush=True)
+    return 1 if bad else 3 if open_ else 0 if seen or a.scan else 2
 
 
 if __name__ == "__main__":

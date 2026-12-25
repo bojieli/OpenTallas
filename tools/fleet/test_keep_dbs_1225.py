@@ -134,6 +134,18 @@ def test_new_bytes_in_the_same_file_are_read_again(w):
     assert K.refusal(f)
 
 
+def test_the_hash_of_a_file_changed_just_now_is_not_kept(w):
+    f = w.put("6_final.odb", OTHER)
+    assert K.refusal(f) is None and not K._load_cache()
+    os.utime(f, (1, 1))
+    t0 = time.time_ns
+    try:
+        time.time_ns = lambda: t0() + 10**10
+        assert K.refusal(f) is None and len(K._load_cache()) == 1
+    finally:
+        time.time_ns = t0
+
+
 BAD_LISTS = {
     "missing": lambda w: os.unlink(K.LOCAL),
     "too old": lambda w: w.lists(written=time.time() - 3700),
@@ -207,6 +219,86 @@ def test_only_a_release_of_this_sha_for_this_path_lets_it_go(w):
     assert K.refusal(f) and K.refusal(f, hosts=("hostalias",)) is None
 
 
+def zip_of(data, name="x", method=8):
+    import zipfile
+    b = io.BytesIO()
+    with zipfile.ZipFile(b, "w", method) as z:
+        z.writestr("log.txt", b"text")
+        z.writestr(name, data)
+    return b.getvalue()
+
+
+REAL = K.DB + os.urandom(300000)                 # begins like a real database; its size is not in the list
+FRAME = b"\x50\x2a\x4d\x18\x04\0\0\0abcd"       # the skippable frame pzstd writes first
+NO_SIZE = {
+    "renamed": lambda d: d,
+    "tar member": lambda d: tar_of(d, "x"),
+    "tar.gz member": lambda d: tar_of(d, "x", "w:gz"),
+    "zst": zst,
+    "pzstd": lambda d: FRAME + zst(d),
+    "lzma": lambda d: lzma.compress(d, format=lzma.FORMAT_ALONE, preset=0),
+    "zip": zip_of,
+    "zip, stored": lambda d: zip_of(d, method=0),
+}
+
+
+@pytest.mark.skipif(not shutil.which("zstd"), reason="zstd")
+@pytest.mark.parametrize("how", NO_SIZE)
+def test_a_database_whose_size_the_list_does_not_know_is_found_by_its_first_bytes(w, how):
+    w.lists(size="-", shas=(hashlib.sha256(REAL).hexdigest(),))
+    f = w.put("notes.bin", NO_SIZE[how](K.DB + os.urandom(300000)))
+    assert K.refusal(w.kit) is None
+    f.write_bytes(NO_SIZE[how](REAL))
+    assert "QC/unit_a" in K.refusal(w.kit)
+
+
+def test_a_tiny_database_is_found_too(w):
+    d = K.DB + b"x" * 40
+    w.lists(size="-", shas=(hashlib.sha256(d).hexdigest(),))
+    w.put("n", d)
+    assert "QC/unit_a" in K.refusal(w.kit)
+
+
+AGAIN = {
+    "gz in gz": lambda d: gzip.compress(gzip.compress(d)),
+    "zst in gz": lambda d: gzip.compress(zst(d)),
+    "zip in gz": lambda d: gzip.compress(zip_of(d)),
+    "gz in tar": lambda d: tar_of(gzip.compress(d), "x"),
+    "tar in tar": lambda d: tar_of(tar_of(d), "x"),
+    "gz in zip": lambda d: zip_of(gzip.compress(d)),
+    "lz4": lambda d: b"\x04\x22\x4d\x18" + d,
+    "7z": lambda d: b"7z\xbc\xaf\x27\x1c" + d,
+    "lzip": lambda d: b"LZIP" + d,
+    "damaged zip": lambda d: zip_of(d)[:-3000],
+    "damaged lzma": lambda d: lzma.compress(d, format=lzma.FORMAT_ALONE, preset=0)[:-90000],
+}
+
+
+@pytest.mark.skipif(not shutil.which("zstd"), reason="zstd")
+@pytest.mark.parametrize("how", AGAIN)
+def test_what_is_packed_again_or_unknown_is_refused(w, how):
+    w.put("notes.bin", AGAIN[how](OTHER))
+    assert "can't be checked" in K.refusal(w.kit)
+
+
+def test_a_file_that_vanishes_during_the_check_refuses(w, monkeypatch):
+    f = w.put("a/6_final.odb", OTHER)
+    real = K.files_of
+
+    def gone(t):
+        for p, st in real(t):
+            os.unlink(p)
+            yield p, st
+    monkeypatch.setattr(K, "files_of", gone)
+    assert "changed while" in K.refusal(w.kit) and not f.exists()
+
+
+def test_the_callers_that_vouch_for_a_sealed_tree_are_asked_too(w, monkeypatch):
+    f = w.put("6_final.odb")
+    monkeypatch.setattr(G, "_refuse_rules", lambda *a, **k: None)
+    assert "KEEP-DBS" in G.refuse(str(f), sealed_ok=True)
+
+
 @pytest.mark.parametrize("bad", ("header count", "a broken row", "no header"))
 def test_the_hub_does_not_push_a_broken_list(w, bad):
     if bad == "header count":
@@ -268,6 +360,17 @@ def test_ot_delete_itself(w, otd, capsys, monkeypatch):
     otd.main([str(f.parent), str(ok.parent)], guard=G)
     out = capsys.readouterr().out
     assert "SKIP %s: KEEP-DBS" % f.parent in out and f.exists() and not ok.exists()
+
+
+def test_a_database_that_comes_in_after_the_guard_was_asked(w, otd, capsys, monkeypatch):
+    kit = w.put("a/log", b"text").parent
+    monkeypatch.setattr(G, "_refuse_rules", lambda *a, **k: None)
+    for n in ("live_usage_refusal", "kit_consumer_refusal", "kit_live_refusal"):
+        monkeypatch.setattr(G, n, lambda *a, **k: None)
+    monkeypatch.setattr(otd, "manifest", lambda t: w.put("a/6_final.odb") and None)
+    monkeypatch.setattr(otd, "predelete", lambda t: None)
+    otd.main([str(kit)], guard=G)
+    assert "SKIP %s: KEEP-DBS" % kit in capsys.readouterr().out and (kit / "6_final.odb").exists()
 
 
 def test_the_sweep_asks_the_guard():

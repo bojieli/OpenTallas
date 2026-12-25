@@ -95,3 +95,13 @@ def test_strapped_line_counts_its_tied_depth(tmp_path, cell, at0, top, pin, ties
     rows = RHC.measure(str(d / "rtl"), "top.sv", str(d / "bind_reset.json"), log=lambda *a: None)
     cycles = at0 + (top if value is None else value)
     assert [r["need_hold"] for r in rows if r["cls"] == "wave"] == [10 + cycles - 5]
+
+
+@pytest.mark.parametrize("net,args,warn", [("ri_g0", [], True), ("die_rst_n", [], True), ("ri_g0", ["--spine-re", "ri_|die_rst"], False), ("rib_x", [], False),
+                                           ("x; // ri_g0", [], False)])
+def test_empty_spine_pattern_is_named(tmp_path, capsys, net, args, warn):
+    d = bind_dir(tmp_path)
+    f = next(p for p in sorted((d / "rtl").iterdir()) if p.name != "top.sv")
+    f.write_text(f.read_text().replace(");", f");\n  wire {net};\n", 1))
+    RHC.main([str(d), "--top", "top.sv", "--counter", "64", *args])
+    assert ("--spine-re is empty" in capsys.readouterr().out) == warn

@@ -239,6 +239,18 @@ def test_every_external_row_matches_the_extraction_manifest_so_a_typo_cannot_nev
         assert man[r["sha256"]][3] == r["md5"], f"{k}: md5 differs from the manifest (the loader checks sha256 AND md5)"
 
 
+def test_a_retired_view_keeps_its_record_and_is_not_used():
+    """a view leaves map.json by moving its row to EXTERNAL-VIEWS-RETIRED.tsv: column_cut_sources.py still proves finished columns from it (12-25: #1354 only deleted the rows)"""
+    here = Path(L.__file__).parent / "lef_overrides"
+    read = lambda n: [x.split("\t") for x in (here / n).read_text().splitlines()]      # noqa: E731
+    live, old = read("EXTERNAL-VIEWS.tsv"), read("EXTERNAL-VIEWS-RETIRED.tsv")
+    used = {r["sha256"] for r in json.loads((here / "map.json").read_text()).values()}
+    assert old[0] == live[0] and len(old) > 1
+    assert all(len(r) == 6 and [len(x) for x in r[:4]] == [64, 32, 64, 64] for r in old[1:])
+    shas = [r[0] for r in live[1:] + old[1:]]
+    assert len(set(shas)) == len(shas) and not used & {r[0] for r in old[1:]}
+
+
 def test_the_leaf_cores_and_eng_rr_h1_take_their_plan_views_with_cuts():
     """12-25: the exact views of eight S81 leaf cores left pins without router access (ot_s81sl_leaf__t30: 4 pins, DRT-0073), and the dsdv_eng_rr_h1 view came from
     an older build (645 pins off the counted database); dsfd_bf_front_roots c0[298] has no access either.  They must not come back: these cores take the plan's view plus cut blockages (core_cuts.tsv)"""
