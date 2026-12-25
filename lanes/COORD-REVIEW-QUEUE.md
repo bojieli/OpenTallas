@@ -106456,3 +106456,4 @@ intel3: ok
 - 2026-12-24 21:57 PST FLEET-FIX -> COORD NEW FAILED KIT(S) 05:57Z (read-only watch; owner lane in column; no restart by me):
   - 05:41Z epyc9 marker NEXT_ITERATION.json S81-LEAF-CLS/ot_s81sl_leaf__t41__61cad74cb0a7/kit lane=S81-* | }
   - 05:41Z epyc9 marker FAIL_route S81-LEAF-CLS/ot_s81sl_leaf__t41__61cad74cb0a7/kit/m9_before_pinfix lane=S81-* | FAIL_route make exit 21: 5_1_grt.log: Error: global_route.tcl, 199 OT_GRT_OVERFLOW_ABORT global route overflow
+- OPS-LANE 21:59 PST trend: epyc10 scratch2 147243 MB (floor 50 GB), epyc14 scratch2 344232 MB (floor 150 GB).
