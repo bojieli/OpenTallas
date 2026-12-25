@@ -2,19 +2,19 @@
 // ot_pair_boot_hold between a HOST that asks for the first link epoch and the two dies' real parts: the KV link master
 // (ot_qwen_d2d_recovery MASTER), ot_pair_strobe_tx / _rx and ot_pair_ckrst_rx with a 149-stage reset spine and a 259-edge relay behind it
 // (the ROM link end sees reset last).  +REQ=<edges> request, +REL=<edges> release of the ROM reset, +LEN=<cycles> request length,
-// +SOFT=1 ROM reset goes low once more before the hold has run out.  Checked: exactly one strobe, it leaves only when the ROM side is
+// +SOFT=1 ROM reset goes low once more, +LOW=<edges> after its release (700: before the hold has run out; 2500: after it).  Checked: exactly one strobe, it leaves only when the ROM side is
 // out of reset, and the ROM side sees it.  +FULL=1: at edge 8000 the HOST's soft reset (link and ROM reset low together, then the
 // boot order and the request again): the link must start a second time.  +ROMONLY=1: only the ROM reset goes low at edge 8000, which the
 // HOST's sequencer never does: the request isn't repeated and the ROM side stays stopped (a limit, checked so that it stays known).  -DOLD: the request goes to the link directly, as today.
 module tb_pair_boot_hold;
     localparam integer SPINE = 149 + 259; localparam real T = 0.8334;
     reg ck = 1'b0; always #(T / 2) ck = ~ck;
-    integer req = 100, rel = 3000, len = 1, again = 0, t = 0, err = 0, tx = 0, rx = 0, lost = 0, full = 0, romonly = 0;
+    integer req = 100, rel = 3000, len = 1, again = 0, low = 700, t = 0, err = 0, tx = 0, rx = 0, lost = 0, full = 0, romonly = 0;
     reg rst_n = 1'b0, rom = 1'b0, rq = 1'b0; wire go, fep, fpad, frx, die_rst, root;
     always @(posedge ck) begin
         t <= t + 1; rst_n <= t > 20 && !(full && t >= 8000 && t < 8040);
         rq <= (t >= req && t < req + len) || (full && t >= 8300 && t < 8300 + len);
-        rom <= t >= rel && !(again && t >= rel + 700 && t < rel + 720) && !(full && t >= 8000 && t < 8900) && !(romonly && t >= 8000 && t < 8900);
+        rom <= t >= rel && !(again && t >= rel + low && t < rel + low + 20) && !(full && t >= 8000 && t < 8900) && !(romonly && t >= 8000 && t < 8900);
     end
 `ifdef OLD
     assign go = rq;
@@ -35,12 +35,12 @@ module tb_pair_boot_hold;
         if (!rom_up) seen <= 1'b0; else if (frx && !fr) begin seen <= 1'b1; rx <= rx + 1; end
     end
     initial begin
-        if ($value$plusargs("REQ=%d", req)) ; if ($value$plusargs("REL=%d", rel)) ; if ($value$plusargs("LEN=%d", len)) ; if ($value$plusargs("SOFT=%d", again)) ;
+        if ($value$plusargs("REQ=%d", req)) ; if ($value$plusargs("REL=%d", rel)) ; if ($value$plusargs("LEN=%d", len)) ; if ($value$plusargs("SOFT=%d", again)) ; if ($value$plusargs("LOW=%d", low)) ;
         if ($value$plusargs("FULL=%d", full)) ; if ($value$plusargs("ROMONLY=%d", romonly)) ;
         while (t < 14000) @(posedge ck);
         if (tx != 1 + full) begin err = err + 1; $display("ERR %0d strobes sent", tx); end
         if (lost != 0) begin err = err + 1; $display("ERR strobe sent while the ROM die is in reset"); end
         if (rx != 1 + full || seen != !romonly) begin err = err + 1; $display("ERR ROM side started %0d times, running %b", rx, seen); end
-        $display("PAIR_BOOT_%s req=%0d rel=%0d len=%0d again=%0d full=%0d romonly=%0d errs=%0d", err ? "FAIL" : "PASS", req, rel, len, again, full, romonly, err); $finish;
+        $display("PAIR_BOOT_%s req=%0d rel=%0d len=%0d again=%0d low=%0d full=%0d romonly=%0d errs=%0d", err ? "FAIL" : "PASS", req, rel, len, again, low, full, romonly, err); $finish;
     end
 endmodule
