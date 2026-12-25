@@ -137,6 +137,7 @@ def describe(m, now):
 
 
 GATE_STATE = "GATE-FORK.json"
+OTHER_SEALS = ("sealed.json", "SHA256SUMS")      # ot_delete_guard.SEALED_MARKERS without .fork.json, the one the run id answers
 
 
 def own_fork(target, run):
@@ -145,6 +146,9 @@ def own_fork(target, run):
     The launch tree beside the fork only links to the fork's .fork.json: it is answered by the same pair"""
     if not re.fullmatch(r"[0-9a-f]{32}", run) or os.path.islink(target) or os.path.realpath(target) != os.path.abspath(target):
         return "no run id, or a link"
+    for n in OTHER_SEALS:                                             # the caller tells the guard that the seal at the top is answered: that covers these two as well
+        if os.path.lexists(os.path.join(target, n)):
+            return "%s is sealed by something else too" % os.path.join(target, n)
     here, mark = os.path.dirname(target), os.path.join(target, ".fork.json")
     if os.path.islink(mark) and os.path.realpath(mark) == os.path.join(here, "tree", ".fork.json"):
         mark = os.path.realpath(mark)

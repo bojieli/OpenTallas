@@ -19,6 +19,10 @@ _l = importlib.machinery.SourceFileLoader("ot_delete_km", str(HERE / "ot-delete"
 OD = importlib.util.module_from_spec(importlib.util.spec_from_loader("ot_delete_km", _l))
 _l.exec_module(OD)
 
+_g = importlib.util.spec_from_file_location("real_guard_km", HERE / "ot_delete_guard.py")
+REAL = importlib.util.module_from_spec(_g)
+_g.loader.exec_module(REAL)
+
 NOW = time.time()
 RUNNING = "%d lease of lane X" % (NOW + 86400)
 MARKERS = {".keep": "", ".keep_stage_odbs": "", ".keep-this": "note", "KEEP-TREE": "owner=a reason=b", "KEEP": "please", ".ot-keep-until": "%d old lease" % (NOW - 86400), ".fork.json": '{"src": "x"}'}
@@ -181,9 +185,9 @@ RUN = "0123456789abcdef" * 2
 
 
 class Strict(Guard):
-    """the real guard's rule for sealed trees, nothing else"""
+    """the real guard's rule for sealed trees, nothing else: sealed_ok skips EVERY seal at the top"""
     def refuse(self, t, protected=None, sealed_ok=False, **k):
-        return None if sealed_ok or not os.path.lexists(os.path.join(t, ".fork.json")) else "sealed source tree"
+        return None if sealed_ok or not any(os.path.lexists(os.path.join(t, m)) for m in REAL.SEALED_MARKERS) else "sealed source tree"
 
 
 @pytest.fixture
@@ -232,6 +236,22 @@ def test_a_fork_that_is_not_provably_the_gates_stays(gate, capsys, tmp_path, why
 def test_the_run_id_answers_the_forks_own_marker_only(gate, capsys, where, name):
     (gate.parent / where / name).write_text("someone else's")
     assert f"keep marker {(gate.parent / where / name).resolve()}" in own(capsys, gate) and gate.exists()
+
+
+@pytest.mark.parametrize("link", [False, True])
+@pytest.mark.parametrize("name", sorted(set(REAL.SEALED_MARKERS) - {".fork.json"}))
+@pytest.mark.parametrize("which", ["tree", "launch"])
+def test_the_run_id_answers_no_other_seal(gate, capsys, which, name, link):
+    t = gate.parent / which
+    (t / name).symlink_to(gate.parent / "gone") if link else (t / name).write_text("x")
+    out = own(capsys, t)
+    assert t.exists() and "not this gate's own fork" in out and name in out
+    (t / name).unlink()
+    assert "DELETED" in own(capsys, t) and not t.exists()
+
+
+def test_every_seal_of_the_guard_is_known_here():
+    assert set(KM.OTHER_SEALS) | {".fork.json"} == set(REAL.SEALED_MARKERS)
 
 
 def test_a_running_process_still_keeps_the_gates_fork(gate, capsys):
