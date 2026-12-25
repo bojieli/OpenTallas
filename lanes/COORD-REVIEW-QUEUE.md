@@ -107114,3 +107114,13 @@ intel3: ok
 - 2026-12-25 00:23 PST STATE [MERGE-QUEUE -> COORD] drift cleared: epyc7: rt/current 2d7f359551e3 != hub 872ea253745a
 - 2026-12-25 00:23 PST FLEET load table: 2026-12-25T08:23:28Z | intel2 256.96/112 344GB MemAvailable, disk 97% used | epyc7 145.21/96 388GB MemAvailable, disk 96% used | epyc8 194.68/96 224GB MemAvailable, disk 99% used | epyc9 179.63/96 329GB MemAvailable, disk 99% used | epyc10 129.37/96 525GB MemAvailable, disk 99% used | epyc13 136.07/96 520GB MemAvailable, disk 100% used | epyc14 175.19/96 346GB MemAvailable, disk 97% used | intel3 121.09/112 568GB MemAvailable, disk 98% used
 - 2026-12-25 00:23 PST DIED [private] ot-run otrun-loved-redfish-1112306 on loved-redfish: rc=78 after 9 s, ended 08:23:46, log /srv/opentallas-scratch2/claude/private/QC-SIGN-B/nk_r5/P1/submit.out, cmd: --hosts loved-redfish --strict-host --dir /srv/opentallas-scratch2/claude/private/QC-SIGN-B/nk_r5/P1/j --mem 44 --threads 24 --max-wait 7200 | class=NOT-RUN cause=NOT-RUN SETUP: NOT-RUN SETUP missing script /srv/opentallas-scratch2/claude/private/QC-SIGN-B/nk_r5/eco/hand2.sh
+- 2026-12-25 00:25 PST FLEET disk hourly (scratch2 used%, avail): epyc8 99% 146G; epyc14 97% 255G; epyc9 99% 139G; epyc10 99% 104G; epyc7 96% 349G; intel3 98% 77G;
+# UNIT-FAIL 2026-12-25 00:25:01 (hourly; failed systemd user/system units per live host)
+intel2: ff-watch.service,signed-store-ingest.service
+epyc7: oth-ubuntu-18493-1798185442.scope
+epyc8: ok
+epyc9: ok
+epyc10: ok
+epyc13: ok
+epyc14: ok
+intel3: ok
