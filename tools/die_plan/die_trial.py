@@ -1512,9 +1512,13 @@ def clock_site(P):
     if BAY_DME and BAY_MAPS:
         import clock_bay_legal
         site.bay = clock_bay_legal.BayNear(P, BAY_MAPS)
-    if DME_ACTUAL_MAX_UM is None and not CLOCK_BODY_SITES:
-        return site
     w, h = ISLAND_CELL_UM
+    if DME_ACTUAL_MAX_UM is None and not CLOCK_BODY_SITES:
+        # a die clock island (channel with clock_channel true) has rows and supply only inside its rectangle: the whole cell
+        # must lie in it, not just its lower-left corner (in_part's 0.5 um margin let a 1.62-um cell stick out 1.12 um)
+        isl = {tuple(c["rect_um"]) for c in P.die.get("channels", []) or [] if c.get("rect_um") and c.get("clock_channel") is True}
+        site.parts = [(a, b, c - max(0.0, w - 0.5), d - max(0.0, h - 0.5)) if (a, b, c, d) in isl else (a, b, c, d) for a, b, c, d in site.parts]
+        return site
     site.parts = [(a,b,c-w,d-h) for a,b,c,d in site.parts]
     site.forb = [(r[0]-w,r[1]-h,*r[2:]) for r in site.forb]
     site.idx = {}
@@ -7747,7 +7751,8 @@ def bump_grid(P, io, pitch=None, size=60.0, pads=False):
     Opt-in die.pg.bumps.fields (QC-PG-5): fine-pitch fields replace the base bumps near them; pads=True returns
     (net, x, y, pad_um) so bumps_tcl applies each bump's own pad.  No fields -> output byte-identical."""
     # between-only crossing channels (R16 delta: seam ports declared by partition pair) carry no rect of their own
-    keep = [c["rect_um"] for c in P.die.get("channels", []) if "rect_um" in c] + [w["rect_um"] for w in io]
+    # clock_channel true = free area reserved for die clock cells (islands): M12 / M13 supply runs over it, its power bumps stay
+    keep = [c["rect_um"] for c in P.die.get("channels", []) if "rect_um" in c and c.get("clock_channel") is not True] + [w["rect_um"] for w in io]
     out = []
     cfg = bump_contract(P)
     pitch = cfg["pitch_um"] if pitch is None else pitch
