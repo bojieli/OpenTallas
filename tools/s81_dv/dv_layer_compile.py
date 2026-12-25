@@ -1154,7 +1154,34 @@ def dense_stage_schedule(sched, half):
                 dense_stage=boundary)
 
 
-def compile_layer(layer, out, tree, sl='s_0S', smoke=True, workload=None, fixtures=None, svc_tag=0, mu_ctx=False, svc_owner_epoch=None, dense_stage=None, line_avoid=None, entry_norm=False, entry_engram_inputs=None, svc_timing_profile=None, bound_data=None, leaf_routes=None):
+def svc_cycles_ctx(table, plan, bind_plan_sha):
+    """the lane cycles table of the placed die (layer_prog/svc_cycles.py) and the bind's own plan, for lower_svc.build;
+    the plan file must be the one the bind recorded, the table must name that plan"""
+    from layer_prog import svc_cycles as SC
+    if bind_plan_sha not in (SC.plan_sha(plan), sha256(plan)):       # bind.py records the file as given, may be a .gz
+        raise ValueError(f'--svc-cycles: the bind was made from plan {bind_plan_sha}, but {plan} is {SC.plan_sha(plan)}')
+    SC.load(table, plan)
+    return dict(table=str(table), plan=str(plan))
+
+
+def svc_cycles_required(svc_cycles, bound_data, fixtures, out):
+    """A final compile of a placed die needs its lane cycles table.  Without one the SO gather words are dated for nominal lanes,
+    and the hardware does not report a gather word that arrives beside its date: refused and recorded.  A compile with a diagnostic
+    bind goes on, with the missing table named in its manifest."""
+    if svc_cycles is not None or bound_data is None or fixtures is None:
+        return None
+    why = ('svc programme of a bound die without --svc-cycles: P.V and SO gather words would be dated for nominal lanes; '
+           'a gather word beside its date raises no fault')
+    if bound_data.get('diagnostic', False):
+        return why
+    out = Path(out)
+    out.mkdir(parents=True, exist_ok=True)
+    (out / 'svc_cycles_refused.json').write_text(json.dumps(dict(
+        code='SVC_CYCLES_MISSING', why=why, bind=str(bound_data['dir'])), indent=1) + '\n')
+    raise ValueError('SVC_CYCLES_MISSING: ' + why)
+
+
+def compile_layer(layer, out, tree, sl='s_0S', smoke=True, workload=None, fixtures=None, svc_tag=0, mu_ctx=False, svc_owner_epoch=None, dense_stage=None, line_avoid=None, entry_norm=False, entry_engram_inputs=None, svc_timing_profile=None, bound_data=None, leaf_routes=None, svc_cycles=None):
     if entry_norm and not fixtures:
         raise ValueError('--entry-norm-check needs --fixtures (the layer-entry inputs and the reference model checks)')
     if entry_engram_inputs is not None and not entry_norm:
@@ -1187,6 +1214,9 @@ def compile_layer(layer, out, tree, sl='s_0S', smoke=True, workload=None, fixtur
                 raise ValueError('closing_allq timing requires selected source defines ' + ','.join(sorted(required)))
     if svc_owner_epoch is not None and mu_ctx:
         raise ValueError('SO source-owner fields require per-user MU remapping before admission')
+    if svc_cycles is not None and (bound_data is None or fixtures is None):
+        raise ValueError('--svc-cycles needs --bound-data (its plan identifies the table) and --fixtures (the svc programme)')
+    svc_cycles_open = svc_cycles_required(svc_cycles, bound_data, fixtures, out)
     out = Path(out)
     (out / 'prog' / 'frame_cfg7').mkdir(parents=True, exist_ok=True)
     bound_rec = None
@@ -1219,6 +1249,9 @@ def compile_layer(layer, out, tree, sl='s_0S', smoke=True, workload=None, fixtur
                                  f'{bound_data["manifest"]}')
         bound_rec['frame_manifest'] = os.environ['OT_S81_FRAME_ASBUILT_MANIFEST']
         (out / 'bound_data_links.json').write_text(json.dumps(bound_rec, indent=1) + '\n')
+    svc_cyc = None
+    if svc_cycles is not None:
+        svc_cyc = svc_cycles_ctx(svc_cycles, xmid_plan, B['provenance'].get('plan_sha256'))
     wl = workload or ('mtp' if layer == 'mtp_draft' else 'ar')
     selected_root = os.environ.get('OT_S81_SELECTED_SOURCE_ROOT')
     selected_manifest = os.environ.get('OT_S81_SELECTED_ASBUILT_MANIFEST')
@@ -1243,6 +1276,8 @@ def compile_layer(layer, out, tree, sl='s_0S', smoke=True, workload=None, fixtur
     ctx = dict(layer=layer, slice=sl, sched=sched, fixtures=Path(fixtures) if fixtures else None, svc_tag=svc_tag,
                svc_owner_epoch=svc_owner_epoch, svc_timing_profile=svc_timing_profile,
                svc_allq=('OT_SVC_ALLQ' in {d for d in os.environ.get('OT_S81_SELECTED_DEFINES', '').split(',') if d}) if svc_timing_profile is not None else None, line_avoid={k: frozenset(v) for k, v in (line_avoid or {}).items()})
+    if svc_cyc is not None:
+        ctx['svc_cycles'] = svc_cyc
     if bound_data is not None:
         ctx['bound_image_selectors'] = B['image_selectors']
         # S81-PLAN-1 11-10: the statically scheduled control lanes (idx / TP4 / query / MU / svc unit) from the same bind
@@ -1336,7 +1371,7 @@ def compile_layer(layer, out, tree, sl='s_0S', smoke=True, workload=None, fixtur
             raise ValueError(f'line slot reservation does not converge: {clash[:4]}')
         return compile_layer(layer, out, tree, sl, smoke=smoke, workload=workload, fixtures=fixtures, svc_tag=svc_tag,
                              mu_ctx=mu_ctx, svc_owner_epoch=svc_owner_epoch, dense_stage=dense_stage, line_avoid=avoid,
-                             entry_norm=entry_norm, entry_engram_inputs=entry_engram_inputs, svc_timing_profile=svc_timing_profile, bound_data=bound_data, leaf_routes=leaf_routes)
+                             entry_norm=entry_norm, entry_engram_inputs=entry_engram_inputs, svc_timing_profile=svc_timing_profile, bound_data=bound_data, leaf_routes=leaf_routes, svc_cycles=svc_cycles)
     prog.line_avoid = {k: sorted(v) for k, v in (line_avoid or {}).items()}
     if entry_norm:
         # TOK-DS-GAPS 10-24 (opt-in; default byte-identical): layer-entry residency of the smoke slice as pre-layer CTL
@@ -1392,7 +1427,7 @@ def compile_layer(layer, out, tree, sl='s_0S', smoke=True, workload=None, fixtur
         if need and need != {svc_tag} and prog.svc:
             return compile_layer(layer, out, tree, sl, smoke=smoke, workload=workload, fixtures=fixtures,
                                  svc_tag=need.pop(), mu_ctx=mu_ctx, svc_owner_epoch=svc_owner_epoch, dense_stage=dense_stage, line_avoid=line_avoid,
-                                 entry_norm=entry_norm, entry_engram_inputs=entry_engram_inputs, svc_timing_profile=svc_timing_profile, bound_data=bound_data, leaf_routes=leaf_routes)
+                                 entry_norm=entry_norm, entry_engram_inputs=entry_engram_inputs, svc_timing_profile=svc_timing_profile, bound_data=bound_data, leaf_routes=leaf_routes, svc_cycles=svc_cycles)
         cal = []
         for k, (t0, jp, (rows, hs, endage)) in enumerate(jobs):
             jd = '' if len(jobs) == 1 else f'job{k}/'
@@ -1461,6 +1496,8 @@ def compile_layer(layer, out, tree, sl='s_0S', smoke=True, workload=None, fixtur
                plan_sha256=sha256(tree / 'results/arch/s81_dv_1016/p4l/plan.json'),
                compiler_sha256=sha256(Path(__file__)), files={},
                rstop_xmid=sorted(getattr(die, 'rstop_xmid', ())),
+               svc_cycles=dict(table=None if svc_cycles is None else str(svc_cycles),
+                               sha256=None if svc_cycles is None else sha256(Path(svc_cycles)), open=svc_cycles_open),
                bound_data=None if bound_rec is None else dict(
                    verdict=bound_rec['verdict'], bind_dir=bound_rec['bind_dir'], bind_sha256=bound_rec['bind_sha256'],
                    bind_clean=bound_rec['bind_clean'], bind_errors=bound_rec['bind_errors'], counts=bound_rec['counts'],
@@ -1549,6 +1586,9 @@ def main(argv=None):
                     help='Opt-in static SO launch-owner fields in CFG; source binding required')
     ap.add_argument('--svc-timing-profile', choices=('legacy_fg3', 'closing_allq', 'legacy_fg3_srx7', 'closing_allq_srx7', 'closing_allq_srx7_xs'), default=None,
                     help='Service engine timing calendar; closing_allq requires actual ALLQ+SMT source')
+    ap.add_argument('--svc-cycles', type=Path, default=None,
+                    help='lane cycles table of the bound plan (layer_prog/svc_cycles.py): per-half P.V latency, PIO, P_ARR '
+                         'and SO gather dates; refused when it was made for another plan than the --bound-data bind')
     ap.add_argument('--dense-stage', choices=('A', 'B'),
                     help='Actual DENSE2 stage operation selection; requires explicit topology/alignment/rank/capture env options')
     ap.add_argument('--entry-norm-check', nargs='?', const='smoke', choices=('smoke', 'all'), default=None,
@@ -1598,7 +1638,8 @@ def main(argv=None):
                       svc_owner_epoch=a.svc_owner_epoch, dense_stage=a.dense_stage, entry_norm=a.entry_norm_check,
                       entry_engram_inputs=a.entry_engram_inputs, svc_timing_profile=a.svc_timing_profile,
                       bound_data=None if a.bound_data is None else dict(dir=a.bound_data, manifest=a.bound_data_manifest,
-                                                                          diagnostic=a.bound_data_diagnostic), leaf_routes=a.leaf_routes)
+                                                                          diagnostic=a.bound_data_diagnostic), leaf_routes=a.leaf_routes,
+                      svc_cycles=a.svc_cycles)
     print(json.dumps(dict((k, v) for k, v in r.items() if k != 'smoke'), indent=None))
     if r['smoke']:
         s = r['smoke']

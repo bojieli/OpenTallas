@@ -70,6 +70,9 @@ ROOT = Path(__file__).resolve().parents[3]
 for p in (ROOT / 'tools', ROOT / 'tools/s81_dv', ROOT):
     if str(p) not in sys.path:
         sys.path.insert(0, str(p))
+if str(Path(__file__).resolve().parent) not in sys.path:
+    sys.path.append(str(Path(__file__).resolve().parent))
+import svc_cycles  # noqa: E402
 
 OPS = [r'^attn\.(own_row_write|window_load|rows_allgather|gather|scores|max|exp|den|sink|pv|normalize)$']
 BENCH = 'results/rtl/s81_layer_tput_1018/compiler/bench_svc'
@@ -392,6 +395,15 @@ def sliding_window_residency(job):
                 qualification='service/window component only; native OWN_ROW producer, resident state and die replay remain separate')
 
 
+def _half_windows(first, npv):
+    return dict(pv_first_half=dict(first), pv_last_half={h: c + npv - 1 for h, c in first.items()})
+
+
+def entry_pv_first(rec, entry):
+    """first P.V word of a schedule / pass record at one entry (one cycle for both without a per-plan cycles table)"""
+    return rec['pv_first_half'][svc_cycles.ENTRY_HALF[entry]] if 'pv_first_half' in rec else rec['pv_first']
+
+
 class Job:
     """the layer's svc attention job, built once per (layer, fixtures, tag, mutant)"""
 
@@ -707,6 +719,15 @@ class Job:
         return fr
 
     # ------------------------------------------------------------------ static schedule (cycles at the entry q pins)
+    cycles = None                # svc_cycles.load() record of the bound plan's lane cycles; None = nominal lanes
+
+    def _cyc(self, name):
+        return svc_cycles.add(self.cycles, name)
+
+    def _pv_first(self, nominal):
+        """{half: cycle of the first P.V word at that half's entry}"""
+        return svc_cycles.half_first(self.cycles, nominal)
+
     def schedule(self, t_q0, t_q, t_exp, j_age_w, j_age_e):
         """t_q0: the CFG word's cycle (own row ready), t_q: q_rope done, t_exp: P (exp) ready -- all at the q pins.
         Returns {frame: first word cycle} and the job's derived cycles."""
@@ -730,9 +751,9 @@ class Job:
                     # on-die P: PIO after the SM's last e row (measured), the PV frame reaches the owners P_ARR after
                     # PIO, one word a cycle.  MUTANT 'pio_early': the GO frame's PIO PIO_EARLY cycles early, PO / PVO
                     # unchanged (the first P beats find no e row in pbuf: sticky slice fault)
-                    pio = pio_for(self.timing["pio"], T) + self.pio_extra + PIO_TAP
+                    pio = pio_for(self.timing["pio"], T) + self.pio_extra + PIO_TAP + self._cyc('PIO')
                     pvs = pio
-                    po = pio + P_ARR + -(-n // 2) + P_PO_M
+                    po = pio + P_ARR + self._cyc('P_ARR') + -(-n // 2) + P_PO_M
                     if self.mutant == 'pio_early':
                         pio -= PIO_EARLY
                 else:
@@ -747,7 +768,7 @@ class Job:
             if name == 'PV':
                 t = self.go + self.pvs + (40 if self.mutant == 'late' else 0)   # MUTANT 'late': PV frame 40 edges late
             if name == 'SMJ_SO':                       # after the last P.V word (both entries) + SO_GAP
-                t = max(t, self.go + self.pvo + PV_LAT + (2 * NPVQ if self.allq else NPVQ) - 1 + SO_GAP)
+                t = max(t, max(self._pv_first(self.go + self.pvo + PV_LAT).values()) + (2 * NPVQ if self.allq else NPVQ) - 1 + SO_GAP)
             if name.startswith('SMJ_OP') and not any(k.startswith('SMJ_OP') for k in at):   # first operand frame:
                 t = max(t, at['SMJ_SO'] + (6 if getattr(self, 'so_input_profile', 'legacy') == 'bridge6' else 6 + SO_CS_LEAD - 1))
             if name == 'IK_ROW':
@@ -765,11 +786,13 @@ class Job:
             t += len(ws)
         j_pin = t_q0 - Q_ARM
         s_j = j_pin - max(j_age_w, j_age_e)
-        pv_first = self.go + self.pvo + PV_LAT
+        first = self._pv_first(self.go + self.pvo + PV_LAT)
         npv = 2 * NPVQ if self.allq else NPVQ           # ALLQ: 8 tiles a half, both entries in parallel
+        half = _half_windows(first, npv) if self.cycles else {}
+        pv_first, last_first = min(first.values()), max(first.values())
         return dict(at=at, words=words, frame_words=fw, s_j=s_j, j_w=s_j + j_age_w, j_e=s_j + j_age_e, go=self.go, pvs=self.pvs,
-                    po=self.po, pvo=self.pvo, pv_first=pv_first, pv_last=pv_first + npv - 1, npv=npv, allq=self.allq,
-                    done=pv_first + npv - 1 + JD_LAT, done_nopv=pv_first + JD_NOPV, nframes=len(self.frames))
+                    po=self.po, pvo=self.pvo, pv_first=pv_first, pv_last=last_first + npv - 1, npv=npv, allq=self.allq,
+                    done=last_first + npv - 1 + JD_LAT, done_nopv=pv_first + JD_NOPV, nframes=len(self.frames), **half)
 
     def pass_go(self, k, go):
         """GO word + derived cycles of pass k (H8).  P: PIO as H16 (PLACEHOLDER until the H8 bench); the fold root PV
@@ -779,10 +802,10 @@ class Job:
         P.V: 8 ceil(T / 32) feed steps + KPV as H16; MORE = 1 but on the last pass."""
         T = self.T
         npw = -(-T // H8_P_ROWS)
-        pio = pio_for(self.timing["pio"], T) + self.pio_extra + PIO_TAP
+        pio = pio_for(self.timing["pio"], T) + self.pio_extra + PIO_TAP + self._cyc('PIO')
         pvs = pio
         lag = h8_p_feed_lag(npw)
-        po = check_loopx_po(pio + P_ARR + lag + P_PO_M)
+        po = check_loopx_po(pio + P_ARR + self._cyc('P_ARR') + lag + P_PO_M)
         if self.mutant == 'pio_early':
             pio -= PIO_EARLY
         pvo = po + 8 * -(-T // 32) + self.timing["kpv"]
@@ -790,9 +813,11 @@ class Job:
                    not (self.mutant == 'pass_drop'))
         w = hdr(13, 0, self.tag, spec=(po & 0xFFFF) | ((pvo & 0xFFFF) << 16) | ((pio & 0xFFFF) << 32) | (more << GO_MORE))
         npv = 2 * NPVQ if self.allq else NPVQ
-        pv_first = go + pvo + PV_LAT
-        rec = dict(k=k, go=go, pio=pio, pvs=pvs, po=po, pvo=pvo, npw=npw, more=more, pv_first=pv_first,
-                   pv_last=pv_first + npv - 1, npv=npv, feed_interval=H8_FEED_INTERVAL)
+        first = self._pv_first(go + pvo + PV_LAT)
+        rec = dict(k=k, go=go, pio=pio, pvs=pvs, po=po, pvo=pvo, npw=npw, more=more, pv_first=min(first.values()),
+                   pv_last=max(first.values()) + npv - 1, npv=npv, feed_interval=H8_FEED_INTERVAL)
+        if self.cycles:
+            rec.update(_half_windows(first, npv))
         if getattr(self, 'native_rt2_prospective', False):
             rec['native_rt2_calendar'] = [h8_native_rt2_calendar_record(po, phase, T) for phase in (0, 1)]
         return w, rec
@@ -826,7 +851,7 @@ class Job:
                     self.pio, self.go, self.pvs, self.po, self.pvo = rec['pio'], go, rec['pvs'], rec['po'], rec['pvo']
             if name == 'SMJ_SO':
                 pl = self.passes[-1]
-                t = max(t, pl['go'] + pl['pvo'] + PV_LAT + pl['npv'] - 1 + SO_GAP)
+                t = max(t, pl['pv_last'] + SO_GAP)
             if name.startswith('SMJ_OP') and not any(k_.startswith('SMJ_OP') for k_ in at):
                 t = max(t, at['SMJ_SO'] + (6 if getattr(self, 'so_input_profile', 'legacy') == 'bridge6' else 6 + SO_CS_LEAD - 1))
             if name == 'IK_ROW':
@@ -852,7 +877,8 @@ class Job:
                     pvs=p0['pvs'], po=p0['po'], pvo=p0['pvo'], pv_first=p0['pv_first'], pv_last=pl['pv_last'],
                     npv=pl['npv'], allq=self.allq, done=pl['pv_last'] + JD_LAT, done_nopv=pl['pv_first'] + JD_NOPV,
                     nframes=len(self.frames), passes=[dict(p) for p in self.passes], slice_heads=self.hs,
-                    h8_calibrated=H8_CALIBRATED)
+                    h8_calibrated=H8_CALIBRATED,
+                    **({f: pl[f] for f in ('pv_first_half', 'pv_last_half')} if self.cycles else {}))
 
     # ------------------------------------------------------------------ HBM window image (the 127 rows before pos)
     def hbm_image(self):
@@ -897,7 +923,7 @@ def pv_words(job, s, entry=None, pass_k=None):
     vals = C.u32(pv) if hasattr(C, 'u32') else np.asarray(pv, np.float32).view(np.uint32)
     if pass_k is not None:
         return _pv_words_pass(job, s, entry, pass_k, vals)
-    out, e0 = [], s['pv_first'] - 1
+    out, e0 = [], entry_pv_first(s, entry) - 1
     hm = 1 | (1 << 513) | (((1 << 441) - 1) << 73)                 # v, pv_d[512], pv_d[511:72]
     dm = 1 | (1 << 513)
     n = s.get('npv', NPVQ)
@@ -926,7 +952,7 @@ def _pv_words_pass(job, s, entry, k, vals):
     the pass's 8 heads x 32 b (local head h at [32 h +: 32]); bits [511:256] are zero (SVCRS-3 02:10 correction)."""
     pp = s['passes'][k]
     hs = pp['heads']
-    out, e0 = [], pp['pv_first'] - 1
+    out, e0 = [], entry_pv_first(pp, entry) - 1
     hm = 1 | (1 << 513) | (1 << 33) | (((1 << 441) - 1) << 73)
     dm = 1 | (1 << 513)
     n = pp['npv']
@@ -1078,10 +1104,13 @@ def sot_booking_for(job, s):
     depth = so_depth()
     owner = job.owner if job.owner is not None else (USER << 8) | job.tag
     wr = {}
+    # a placed die's added lane cycles per head (svc_cycles.so_path; all 0 without a table)
+    cyc = {t: svc_cycles.so_path(getattr(job, 'cycles', None), sd) for sd, (t, _, _) in depth.items()}
     for g in range(H):
         r0 = at[f'SMJ_OP{g}'] + 1
         stride = 2 if getattr(job, 'hs', 16) == 8 else 1
-        wr[g] = (r0 - pw1 + SOT_W_LAT - SOT_SLACK, r0 + 31 * stride - pw1 + SOT_W_LAT + SOT_SLACK)
+        w_lat = SOT_W_LAT + cyc[g]['write']
+        wr[g] = (r0 - pw1 + w_lat - SOT_SLACK, r0 + 31 * stride - pw1 + w_lat + SOT_SLACK)
     # Optional source-owned lifetime fence for externally generated q frames.
     # Move actual read/retire reservations, never clamp the reported done pulse.
     # Absent key preserves the historical booking.
@@ -1096,12 +1125,12 @@ def sot_booking_for(job, s):
     for half in ('W', 'E'):
         hs = sorted(((t, d) for sd, (t, d, hf) in depth.items() if hf == half), key=lambda x: (wr[x[0]][1], x[0]))
         # arrival (entry pv pins) of head k's first word = pw1 + SOT_INST + DN_HOP d + read + GW_ARR + RT_HOP d
-        lead = lambda d: SOT_INST + GW_ARR + (DN_HOP + RT_HOP) * d
-        a0 = max(pw1 + wr[t][1] + 2 + lead(d) - GW_SP * k for k, (t, d) in enumerate(hs))
+        lead = lambda t, d: SOT_INST + GW_ARR + (DN_HOP + RT_HOP) * d + cyc[t]['dn'] + cyc[t]['rt']
+        a0 = max(pw1 + wr[t][1] + 2 + lead(t, d) - GW_SP * k for k, (t, d) in enumerate(hs))
         if last_q is not None:
             # Real completion: gather arrival, return, retire, up-tree and JD.
-            done_offset = max(GW_SP * k - GW_ARR - RT_HOP * d +
-                              SO_RETIRE + UP_HOP * d for k, (_, d) in enumerate(hs)) + JD_SO
+            done_offset = max(GW_SP * k - GW_ARR - RT_HOP * d - cyc[t]['rt'] +
+                              SO_RETIRE + UP_HOP * d + cyc[t]['up'] for k, (t, d) in enumerate(hs)) + JD_SO
             old_done = a0 + done_offset
             # The source edge is followed by the entry pin and A0 q sample.
             # A0 may retire with its final q word at that sample, and the
@@ -1113,11 +1142,11 @@ def sot_booking_for(job, s):
         last = 0
         for k, (t, d) in enumerate(hs):
             a = a0 + GW_SP * k
-            rd = a - pw1 - lead(d)
+            rd = a - pw1 - lead(t, d)
             heads[t] = dict(first=pw1 + SOT_INST + wr[t][0], last=pw1 + SOT_INST + wr[t][1],
                             read=pw1 + SOT_INST + rd, retire=pw1 + SOT_INST + rd + SO_RETIRE)
             arr[t] = (a, a + 31, d, half)
-            last = max(last, pw1 + SOT_INST + DN_HOP * d + rd + SO_RETIRE + UP_HOP * d)
+            last = max(last, pw1 + SOT_INST + DN_HOP * d + cyc[t]['dn'] + rd + SO_RETIRE + UP_HOP * d + cyc[t]['up'])
         done[half] = last + JD_SO
     install = pw1 + SOT_INST
     gx0 = install - 1                                  # dsdv_sm_gx counts from the sot cfg_v edge (one before install)
@@ -1134,10 +1163,14 @@ def sot_booking_for(job, s):
 
 
 def build(fx, sched=None, die=None, tag=0, mutant=None, owner_epoch=None, sot_booking=None, allq=None, timing_profile="legacy_fg3",
-          pio_extra=0, bound_routes=None, heads=None, so_input_profile="legacy"):
+          pio_extra=0, bound_routes=None, heads=None, so_input_profile="legacy", cycles=None):
     """the job + its static schedule at the layer's cycles (layer entry = 0)"""
     job = Job(fx, tag=tag, mutant=mutant, owner_epoch=owner_epoch, allq=allq, timing_profile=timing_profile,
               pio_extra=pio_extra, heads=heads, so_input_profile=so_input_profile)
+    if cycles is not None:                           # {'table': file, 'plan': the bound plan file}
+        if sot_booking is not None or not (job.hs == 8 and job.allq and job.so and PPATH):
+            raise ValueError('svc cycles table: only the H8 ALLQ on-die-P programme with its own SOT booking has dates')
+        job.cycles_table, job.cycles = cycles['table'], svc_cycles.load(cycles['table'], cycles['plan'])
     if sot_booking is not None:
         from sot_program import attach_to_job
         attach_to_job(job, sot_booking)
@@ -1146,10 +1179,27 @@ def build(fx, sched=None, die=None, tag=0, mutant=None, owner_epoch=None, sot_bo
     job.t_ik = int(np.ceil(_op_t(sched, 'attn.idx.newkey', 'start') or 0))
     t_q = int(np.ceil(_op_t(sched, 'attn.q_rope', 'end') or 3001))
     t_exp = int(np.ceil(_op_t(sched, 'attn.exp', 'end') or 3763))
-    s = job.schedule(t_own, t_q, t_exp, ag['j_w'], ag['j_e'])
+    s = dated_schedule(job, t_own, t_q, t_exp, ag['j_w'], ag['j_e'])
     from dv_layer_compile import SEQ
     s['issue'] = s['s_j'] - SEQ['svc_to_sj']
     return job, finish(job, s, ag)
+
+
+def dated_schedule(job, *a):
+    """job.schedule; with a cycles table the result is compared with the same job's schedule at nominal lanes"""
+    if job.cycles is None:
+        return job.schedule(*a)
+    cyc, job.cycles = job.cycles, None
+    try:
+        ref = job.schedule(*a)
+        for p in ref.get('passes') or [ref]:
+            p.update(_half_windows(job._pv_first(p['pv_first']), ref['npv']))
+    finally:
+        job.cycles = cyc
+    s = job.schedule(*a)
+    svc_cycles.check_schedule(job.cycles_table, svc_cycles.pass_dates(ref), svc_cycles.pass_dates(s))
+    s['svc_cycles'] = cyc
+    return s
 
 
 def finish(job, s, ag):
@@ -1176,6 +1226,14 @@ def finish(job, s, ag):
     s['ls'] = max(dw + ag['jd_w'], de + ag['jd_e']) - s['s_j']
     s['ages'] = ag
     return s
+
+
+def cycles_record(rec, off=0):
+    """the per-half P.V windows (and the table's identity) of a schedule / pass record; {} without a cycles table"""
+    out = {f: {h: c + off for h, c in rec[f].items()} for f in ('pv_first_half', 'pv_last_half') if f in rec}
+    if 'svc_cycles' in rec:
+        out['svc_cycles'] = rec['svc_cycles']
+    return out
 
 
 def bench_image(job, s, out, base=60):
@@ -1219,13 +1277,13 @@ def bench_image(job, s, out, base=60):
                j_arg=arg, j_word=f'{jw:09x}', frames={k: v + off for k, v in s['at'].items()},
                go=s['go'] + off, pvs=s['pvs'], po=s['po'], pvo=s['pvo'], pio=job.pio, ppath=PPATH, pv_first=s['pv_first'] + off,
                pv_last=s['pv_last'] + off, done_w=s['done_w'] + off, done_e=s['done_e'] + off, anchors=job.anchor, T=job.T, heads=[job.h0, job.h0 + H],
-               st=ST, allq=job.allq, npv=s['npv'], so=job.so,
+               st=ST, allq=job.allq, npv=s['npv'], so=job.so, **cycles_record(s, off),
                **(dict(so_input_profile='bridge6', so_op0_header_delta=6,
                         sot_lifetime_fence=s['sot']['lifetime_fence'])
                   if getattr(job, 'so_input_profile', 'legacy') == 'bridge6' else {}),
                **({} if job.npass == 1 else dict(slice_heads=job.hs, h8_calibrated=H8_CALIBRATED, passes=[
                    dict(k=p['k'], heads=p['heads'], more=p['more'], feed_interval=p['feed_interval'], go=p['go'] + off, pio=p['pio'], po=p['po'], pvo=p['pvo'],
-                        npw=p['npw'], pv_first=p['pv_first'] + off, pv_last=p['pv_last'] + off,
+                        npw=p['npw'], pv_first=p['pv_first'] + off, pv_last=p['pv_last'] + off, **cycles_record(p, off),
                         ) for p in s['passes']])),
                sot=None if 'sot' not in s else dict(
                    install=s['sot']['install_edge'] + off, pw1=s['sot']['pw1'] + off, heads=s['sot']['heads'],
@@ -1253,13 +1311,15 @@ def lower(die, op, ctx):
         raise ValueError('service programme requires an explicit svc_timing_profile')
     key = (str(fx), ctx.get('layer'), ctx.get('svc_tag', 0), ctx.get('svc_owner_epoch'),
            json.dumps(ctx.get('svc_sot_booking'), sort_keys=True), ctx.get('svc_timing_profile', 'legacy_fg3'), ctx.get('svc_allq'),
-           ctx.get('svc_heads'), ctx.get('svc_so_input_profile', 'legacy'))
+           ctx.get('svc_heads'), ctx.get('svc_so_input_profile', 'legacy'),
+           json.dumps(ctx.get('svc_cycles'), sort_keys=True, default=str))
     if key not in _CACHE:
         try:
             _CACHE[key] = build(fx, ctx.get('sched'), die, tag=ctx.get('svc_tag', 0),
                                 owner_epoch=ctx.get('svc_owner_epoch'), sot_booking=ctx.get('svc_sot_booking'),
                                 timing_profile=ctx.get('svc_timing_profile', 'legacy_fg3'), allq=ctx.get('svc_allq'),
-                                heads=ctx.get('svc_heads'), so_input_profile=ctx.get('svc_so_input_profile', 'legacy'))
+                                heads=ctx.get('svc_heads'), so_input_profile=ctx.get('svc_so_input_profile', 'legacy'),
+                                cycles=ctx.get('svc_cycles'))
         except AssertionError as e:
             _CACHE[key] = (None, str(e))
     job, s = _CACHE[key]
@@ -1282,10 +1342,11 @@ def lower(die, op, ctx):
                               pvs=s['pvs'], po=s['po'], pvo=s['pvo'], pv_first=s['pv_first'], pv_last=s['pv_last'],
                               done_pin=dict(u_rsv_05=s['done_w'], u_rsv_11=s['done_e']), ls=s['ls'], hbm_sectors=len(job.hbm_image()),
                               q_words=len(s['words']), q_image=f'prog/svc/{ctx.get("layer")}/qwd.hex',
+                              **cycles_record(s),
                               **({} if job.npass == 1 else dict(
                                   slice_heads=job.hs, h8_calibrated=H8_CALIBRATED,
                                   passes=[dict(k=p['k'], heads=p['heads'], more=p['more'], feed_interval=p['feed_interval'], go=p['go'], pio=p['pio'],
-                                               po=p['po'], pvo=p['pvo'], pv_first=p['pv_first'], pv_last=p['pv_last'])
+                                               po=p['po'], pvo=p['pvo'], pv_first=p['pv_first'], pv_last=p['pv_last'], **cycles_record(p))
                                         for p in s['passes']])),
                               tag_rule='q headers carry {issuer slot, calendar row index}: re-emit with the final row '
                                        'index / per-slot header rows')]
@@ -1308,7 +1369,7 @@ def lower(die, op, ctx):
                     if s.get('allq') else f'160 words (quarter {ST}: 4 x 40-cycle windows)')
             if pk is not None:
                 what = f'H8 pass {pk} (heads {s["passes"][pk]["heads"][0]}..{s["passes"][pk]["heads"][-1]}): ' + what
-            ev.append(dict(cycle=s['pv_first'] if pk is None else s['passes'][pk]['pv_first'], inst=pvh,
+            ev.append(dict(cycle=entry_pv_first(s if pk is None else s['passes'][pk], pvh), inst=pvh,
                          port='pv_v / pv_d', ports=['pv_v', 'pv_d'], dir='out', kind='PV',
                          tag='attn.pv', payload=f'{what} to '
                          f'u_s_{"4" if pvh == "u_rsv_11" else "3"}S bi', words=pv_words(job, s, pvh, pass_k=pk), valid_bit=0,
@@ -1409,7 +1470,13 @@ def main(argv=None):
                     help='SO source owner epoch stamped in CFG/PV (opt-in identity). Default 0 = the bench of record '
                          '(run_svc_bench.sh builds PV_IDENTITY=1, whose launch check faults without an owner); '
                          "'none' lowers the identity-off images for a PV_IDENTITY=0 build")
+    ap.add_argument('--svc-cycles', default=None,
+                    help='lane cycles table of the bound plan (svc_cycles.py): per-half P.V latency, PIO, P_ARR and SO dates')
+    ap.add_argument('--svc-plan', default=None, help='the bound plan json itself; its sha must be the one in the table')
     a = ap.parse_args(argv)
+    if (a.svc_cycles is None) != (a.svc_plan is None):
+        ap.error('--svc-cycles and --svc-plan go together')
+    cycles = dict(table=a.svc_cycles, plan=a.svc_plan) if a.svc_cycles else None
     if a.svc_asbuilt:
         apply_asbuilt_dates(a.svc_asbuilt)
     if a.svc_cut_k is not None:
@@ -1435,12 +1502,12 @@ def main(argv=None):
         muts += ('hb_swap', 'pass_drop', 'pass_swap', 'more_off')
     for mut in muts:
         job, s = build(a.fixtures, sched, die, tag=a.tag, mutant=mut, owner_epoch=owner_epoch,
-                       timing_profile=a.timing_profile, heads=a.heads, so_input_profile=a.so_input_profile)
+                       timing_profile=a.timing_profile, heads=a.heads, so_input_profile=a.so_input_profile, cycles=cycles)
         rec = bench_image(job, s, Path(a.out) / (mut or 'base'))
         print(mut or 'base', json.dumps({k: rec[k] for k in ('go', 'pv_first', 'done_w', 'done_e', 'frames')}))
     if a.pio_safe:            # a parallel calibration image: PIO a.pio_safe edges later (same programme otherwise)
         job, s = build(a.fixtures, sched, die, tag=a.tag, owner_epoch=owner_epoch, timing_profile=a.timing_profile, pio_extra=a.pio_safe,
-                       heads=a.heads, so_input_profile=a.so_input_profile)
+                       heads=a.heads, so_input_profile=a.so_input_profile, cycles=cycles)
         rec = bench_image(job, s, Path(a.out) / 'base_safe')
         print('base_safe', json.dumps({k: rec[k] for k in ('go', 'pio', 'pv_first', 'done_w', 'done_e')}))
 

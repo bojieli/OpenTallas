@@ -30,8 +30,9 @@ endmodule
 """
 
 
-def make(tmp, lane=0, bump=None, tear=None, cut=(), group72=False, types=None):
-    """lane: stages on every lane; bump: {(kind, a, b): extra}; tear: (kind, a, b); cut: sids with the cut core"""
+def make(tmp, lane=0, bump=None, tear=None, cut=(), group72=False, types=None, pv=None, pv_valid=0):
+    """lane: stages on every lane; bump: {(kind, a, b): extra}; tear: (kind, a, b); cut: sids with the cut core;
+    pv: {sid: stages} of a cut slice's P.V output word on the att -> rs seam; pv_valid: extra stages of its valid bit alone"""
     defines = {"OT_SVC_H8": "", **({"OT_SVC_GROUP72": ""} if group72 else {})}
     g72 = "_group72" if group72 else ""
     rs = C.rom_words((ROMS / f"dsdv_svc_rs_roles{g72}.svh").read_text(), "rs_role", 22)
@@ -79,6 +80,11 @@ def make(tmp, lane=0, bump=None, tear=None, cut=(), group72=False, types=None):
     for s in cut:
         group(f"u_rsv_{s:02d}.u.u_att.$driver$cq_v", f"u_rsv_{s:02d}.u.$driver$cs.Q", [(8, 0)], f"svc_{s}", f"svc_{s}_rs")
         group(f"u_rsv_{s:02d}.u.$76", f"u_rsv_{s:02d}.u.u_att.$driver$l_d.Q", [(8, 0)], f"svc_{s}_rs", f"svc_{s}")
+        n = (pv or {}).get(s, 0)                     # the P.V word: data to the denominator stamper, valid to the word count
+        group(f"u_rsv_{s:02d}.u.u_den_stamp", f"u_rsv_{s:02d}.u.u_att.$2.Y", [(200, n), (313, n)], f"svc_{s}_rs", f"svc_{s}")
+        for m in land[-1]["members"]:
+            m["sink_port"] = "pv_d"
+        group(f"u_rsv_{s:02d}.u.$419", f"u_rsv_{s:02d}.u.u_att.$1.Y", [(1, n + pv_valid)], f"svc_{s}_rs", f"svc_{s}")
     (tmp / "die.v").write_text("\n".join(die) + "\n")
     (tmp / "cores.sv").write_text(CORES)
     ys = " ".join(f"-D{k}" for k in defines)
@@ -135,6 +141,39 @@ def test_cut_on_odd_sids_only(tmp_path):
 def test_cut_uniform(tmp_path):
     rc, rep = run(make(tmp_path, cut=tuple(range(16))), go_offset=0)
     assert rc == 0 and not bad(rep)
+
+
+def test_pv_word_equal_owners_pass(tmp_path):
+    """the P.V output word is its own class: +3 on every owner moves no score operand and gives one latency per half"""
+    al = tuple(range(16))
+    rc, rep = run(make(tmp_path, cut=al, pv={s: 3 if s < 8 else 5 for s in al}), go_offset=0)
+    base = run(make(tmp_path, cut=al), go_offset=0)[1]
+    assert rc == 0 and rep["verdict"] == "PASS", rep["errors"][:2]
+    assert {h: rep["pv_lat_add"][h] - base["pv_lat_add"][h] for h in "WE"} == {"W": 3, "E": 5}
+
+
+@pytest.mark.parametrize("sid,half", [(3, "W"), (9, "E")])
+def test_pv_word_unequal_owner_stops(tmp_path, sid, half):
+    d = make(tmp_path, cut=tuple(range(16)), pv={sid: 1})
+    rc, rep = run(d, go_offset=0)
+    assert rc == 1 and rep["misaligned_nodes"] == 0 and rep["torn_words"] == 0
+    assert [(e["code"], e["half"]) for e in rep["errors"]] == [("SVC_PV_UNEQUAL", half)]
+    assert half not in rep["pv_lat_add"]
+    assert any("SVC_PV_UNEQUAL" in x for x in C.bind_check(d, TREE, "1" * 64)["stop"])
+
+
+def test_pv_word_valid_apart_from_data_is_torn(tmp_path):
+    rc, rep = run(make(tmp_path, cut=tuple(range(16)), pv_valid=1), go_offset=0)
+    assert rc == 1 and {t["word"] for t in rep["torn"]} == {f"seam_pv_{s:02d}" for s in range(16)}
+
+
+def test_pv_word_missing_cannot_determine(tmp_path):
+    d = make(tmp_path, cut=(3,))
+    bg = json.loads((d / "bus_groups.json").read_text())
+    bg["landing"] = [g for g in bg["landing"] if not g["sink"].endswith("$419")]
+    (d / "bus_groups.json").write_text(json.dumps(bg))
+    rc, rep = run(d, go_offset=0)
+    assert rc == 2 and "P.V output word" in rep["undetermined"][0]["reason"]
 
 
 def test_uniform_plus3_hop5_rom_fails(tmp_path):
@@ -357,7 +396,8 @@ def test_stop_misaligned_node(tmp_path, monkeypatch):
     monkeypatch.delenv(C.OVERRIDE_ENV, raising=False)
     d = make(tmp_path, lane=3)                       # hop 5 ROM with +3 lanes: misaligned nodes (see test_uniform_plus3_hop5_rom_fails)
     res = C.bind_check(d, TREE, "1" * 64)
-    assert res["misaligned_nodes"] and len(res["stop"]) == res["misaligned_nodes"] and all("SVC_MISALIGNED_NODE sid" in x for x in res["stop"] if "NODE" in x)
+    assert res["misaligned_nodes"] and sum("SVC_MISALIGNED_NODE sid" in x for x in res["stop"]) == res["misaligned_nodes"]
+    assert all("SVC_MISALIGNED_NODE sid" in x or "SVC_PV_UNEQUAL half" in x for x in res["stop"])
     with pytest.raises(SystemExit) as e:
         C.enforce(res)
     assert "SVC_MISALIGNED_NODE sid" in str(e.value)
@@ -479,3 +519,82 @@ def test_raised_check_full_stops_scoped_records(monkeypatch, tmp_path):
     scoped = C.bind_decision(tmp_path, TREE, "1" * 64, scoped=True)
     assert full["stop"] and "boom" in full["stop"][0] and full["logs"] == ["bind: SVC-ARRIVAL CHECK RAISED: RuntimeError: boom"]
     assert scoped["stop"] == [] and scoped["logs"] == full["logs"] and scoped["summary"]["verdict"] == "UNDETERMINED"
+
+
+# ---- SO gather dates: per-slice stretches against the P.V drift (SVC_SO_PATH) ----
+def _so(rep):
+    return [e for e in rep["errors"] if e["code"] == "SVC_SO_PATH"]
+
+
+def test_so_paths_add_up_and_the_bind_writes_the_cycles_table(tmp_path):
+    al = tuple(range(16))
+    d = make(tmp_path, cut=al, pv={s: 3 if s < 8 else 5 for s in al})
+    dec = C.bind_decision(d, TREE, "1" * 64, allow=False)
+    rep = json.loads((d / "bind_svc_arrival.json").read_text())
+    assert dec["stop"] == [] and not _so(rep)
+    for s, v in rep["pv_drift"].items():
+        assert sum(rep["so_paths"][s][k] for k in ("dn", "in", "pv", "rt")) == v
+    tab = json.loads((d / "svc_cycles.json").read_text())
+    assert tab["plan_sha256"] == "1" * 64 and tab["paths"] == rep["so_paths"] and tab["pv_drift"] == rep["pv_drift"]
+    assert tab["adds"]["PIO"] is None and tab["adds"]["P_ARR"] is None      # measured, never invented by the bind
+    with pytest.raises((ValueError, TypeError)):                          # so the compiler does not take it as it is
+        C.svc_cycles.load(tab, "1" * 64)
+
+
+def test_so_paths_add_up_with_cut_slices_and_unequal_lanes(tmp_path):
+    """other findings (nodes, unequal halves) do not matter here: the two derivations must agree on any lanes"""
+    base = run(make(tmp_path), go_offset=0)[1]
+    bump = {(k[:2], int(k[3:5]), int(k[6:8])): i % 5 for i, k in enumerate(sorted(base["lanes"]))}
+    rep = run(make(tmp_path, lane=1, bump=bump, cut=(1, 4, 9, 14), pv={1: 5, 4: 2, 9: 7, 14: 1}), go_offset=0)[1]
+    assert not _so(rep) and len(set(rep["pv_drift"].values())) > 4
+    assert all(sum(rep["so_paths"][s][k] for k in ("dn", "in", "pv", "rt")) == v for s, v in rep["pv_drift"].items())
+
+
+def test_one_return_lane_off_its_drift_stops_the_full_bind(tmp_path, monkeypatch):
+    """red control: one pr lane one cycle longer in the lanes only, pv_drift as before"""
+    real = C.svc_cycles.paths_of
+
+    def longer(res):
+        lanes = dict(res["lanes"])
+        k = sorted(x for x in lanes if x.startswith("pr_"))[0]
+        lanes[k] += 1
+        return real(dict(res, lanes=lanes))
+    d = make(tmp_path)
+    monkeypatch.setattr(C.svc_cycles, "paths_of", longer)
+    dec = C.bind_decision(d, TREE, "1" * 64, allow=False)
+    assert any(x.startswith("SVC_SO_PATH slice ") for x in dec["stop"])
+    assert not (d / "svc_cycles.json").exists()
+    assert C.report(d, TREE)["adoption_ok"] is False
+
+
+def test_slice_without_a_way_to_its_entry_stops(tmp_path, monkeypatch):
+    real = C.svc_cycles.paths_of
+
+    def cutoff(res):
+        k = sorted(x for x in res["lanes"] if x.startswith("pr_"))[0]
+        return real(dict(res, lanes={x: v for x, v in res["lanes"].items() if x != k}))
+    monkeypatch.setattr(C.svc_cycles, "paths_of", cutoff)
+    d = make(tmp_path)
+    dec = C.bind_decision(d, TREE, "1" * 64, allow=False)
+    assert any(x.startswith("SVC_SO_PATH") for x in dec["stop"]) and not (d / "svc_cycles.json").exists()
+
+
+def test_scoped_bind_records_the_so_path_and_writes_no_table(tmp_path, monkeypatch):
+    monkeypatch.setattr(C.svc_cycles, "path_mismatches", lambda p, d: ["slice 03 off"])
+    d = make(tmp_path)
+    (d / "svc_cycles.json").write_text("stale")
+    dec = C.bind_decision(d, TREE, "1" * 64, scoped=True)
+    assert dec["stop"] == [] and "SVC_SO_PATH slice 03 off" in dec["summary"]["open_die_obligation"]["findings"]
+    assert not (d / "svc_cycles.json").exists()
+
+
+def test_override_records_the_so_path_and_writes_no_table(tmp_path, monkeypatch):
+    monkeypatch.setattr(C.svc_cycles, "path_mismatches", lambda p, d: ["slice 03 off"])
+    d = make(tmp_path)
+    dec = C.bind_decision(d, TREE, "1" * 64, allow=True)
+    assert "SVC_SO_PATH slice 03 off" in dec["summary"]["override"]["findings"] and not (d / "svc_cycles.json").exists()
+
+
+def test_scoped_clean_bind_writes_no_table(tmp_path):
+    dec = C.bind_decision(make(tmp_path), TREE, "1" * 64, scoped=True)
+    assert dec["stop"] == [] and not dec["summary"]["open_die_obligation"] and not (tmp_path / "svc_cycles.json").exists()
