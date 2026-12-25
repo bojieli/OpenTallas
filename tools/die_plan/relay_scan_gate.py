@@ -14,7 +14,7 @@ without relay_scan.json (another die, or generated before this gate) is not gate
     relay_scan_gate.py side PLAN [--scan SCAN.tsv] [--reasons WHY.json] [--out FILE]    write <plan stem>.types.json for any plan (S81 trial
                                                        copies and restamped plans have their own sha and need their own side file)
     relay_scan_gate.py key PLAN [TYPE_RE]              TYPE<TAB>scan key, for the scan's TSV
-SCAN.tsv, one line per type: TYPE<TAB>clean|hit<TAB>KEY<TAB>note.  KEY (type_key) hashes what was scanned: the relay_depth rows and the
+SCAN.tsv, one line per type: TYPE<TAB>clean|hit|unchecked<TAB>KEY<TAB>note.  KEY (type_key) hashes what was scanned: the relay_depth rows and the
 contents and hard-core modules of the type.  A verdict holds for another plan only while the key is equal; a different or missing key
 makes `clean` unchecked (a `hit` without a key stays a hit).  Placement and pin changes that leave the rows alone keep the key.
 WHY.json: [{"types": REGEX, "why": TEXT}] blocks of the die plan that are not relay rows (count_bind / detailed_route "blocked").
@@ -40,22 +40,27 @@ def side_file(plan_path):
 
 
 def verdict(side, plan_sha, tn):
-    """-> (relay_scan, why) of type tn from side file `side` for the plan with sha256 plan_sha; anything unusable is unchecked"""
+    """-> dict(relay_scan, detailed_route, why) of type tn from side file `side` for the plan with sha256 plan_sha; anything unusable is
+    unchecked.  detailed_route carries the blocks of the die plan that are no relay rows (torn words, trial streets)."""
+    def no(why):
+        return dict(relay_scan="unchecked", detailed_route=None, why=why)
     try:
         d = json.loads(Path(side).read_text())
         types = d["types"]
         if d.get("schema") != SCHEMA:
-            return "unchecked", f"{side}: schema {d.get('schema')!r} is not {SCHEMA}"
+            return no(f"{side}: schema {d.get('schema')!r} is not {SCHEMA}")
         if not plan_sha or d.get("plan_sha256") != plan_sha:
-            return "unchecked", f"{side} is for plan {str(d.get('plan_sha256'))[:12]}, the kit's plan is {str(plan_sha)[:12]}"
+            return no(f"{side} is for plan {str(d.get('plan_sha256'))[:12]}, the kit's plan is {str(plan_sha)[:12]}")
         if tn not in types:
-            return "unchecked", f"{side} has no row for {tn}"
+            return no(f"{side} has no row for {tn}")
         state = types[tn].get("relay_scan")
-        return (state, str(types[tn].get("why") or "")) if state in STATES else ("unchecked", f"{side}: relay_scan {state!r} is no known state")
+        if state not in STATES:
+            return no(f"{side}: relay_scan {state!r} is no known state")
+        return dict(relay_scan=state, detailed_route=types[tn].get("detailed_route"), why=str(types[tn].get("why") or ""))
     except OSError:
-        return "unchecked", f"no side file {side}"
+        return no(f"no side file {side}")
     except (ValueError, KeyError, TypeError, AttributeError) as e:
-        return "unchecked", f"{side} unreadable: {type(e).__name__}: {e}"
+        return no(f"{side} unreadable: {type(e).__name__}: {e}")
 
 
 def write_kit(kd, die, plan_path, tn):
@@ -64,8 +69,7 @@ def write_kit(kd, die, plan_path, tn):
         return None
     sha = hashlib.sha256(Path(plan_path).read_bytes()).hexdigest() if plan_path and Path(plan_path).is_file() else None
     side = side_file(plan_path) if plan_path else "(no plan path)"
-    state, why = verdict(side, sha, tn)
-    rec = dict(schema="opentallas.kit_relay_scan.v1", type=tn, plan_sha256=sha, relay_scan=state, why=why, side_file=str(side))
+    rec = dict(schema="opentallas.kit_relay_scan.v1", type=tn, plan_sha256=sha, **verdict(side, sha, tn), side_file=str(side))
     (Path(kd) / RECORD).write_text(json.dumps(rec, indent=1) + "\n")
     return rec
 
@@ -84,8 +88,8 @@ def read_scan(path):
         if not line.strip() or line.startswith("#"):
             continue
         f = line.split("\t") + ["", ""]
-        if f[1] not in ("clean", "hit") or f[0] in scan:
-            raise ValueError(f"{path}:{n}: want TYPE, clean|hit, KEY, note once per type: {line[:120]!r}")
+        if f[1] not in ("clean", "hit", "unchecked") or f[0] in scan:
+            raise ValueError(f"{path}:{n}: want TYPE, clean|hit|unchecked, KEY, note once per type: {line[:120]!r}")
         scan[f[0]] = (f[1], f[2].strip(), f[3].strip())
     return scan
 
@@ -96,7 +100,10 @@ def side_types(plan, scan, reasons=()):
         state, why, key = "unchecked" if t.get("relay_depth") else "no_rows", [], type_key(t)
         if tn in scan:
             verdict_, k, note = scan[tn]
-            if k == key or (verdict_ == "hit" and not k):
+            if verdict_ == "unchecked":
+                state = "unchecked"
+                why.append("relay scan open: " + note)
+            elif k == key or (verdict_ == "hit" and not k):
                 state = verdict_
             else:
                 state = "unchecked"
@@ -125,20 +132,20 @@ def check(kd):
         return 0, "RELAY-SCAN not gated (no relay_scan.json)"
     try:
         r = json.loads(f.read_text())
-        state, tn, why = r["relay_scan"], r["type"], r.get("why", "")
+        state, tn, why, route = r["relay_scan"], r["type"], r.get("why", ""), r.get("detailed_route")
     except (OSError, ValueError, KeyError, TypeError) as e:
         return STOP, f"RELAY-SCAN stop: {f} unreadable: {type(e).__name__}"
-    if state in OK:
+    if state in OK and route in (None, "ok"):       # None: a side file that states relay_scan only
         return 0, f"RELAY-SCAN {tn} {state}: detailed route allowed"
-    return STOP, (f"RELAY-SCAN stop: {tn} is {state}{': ' + why if why else ''}. No detailed route before relay_scan is clean; after a new scan: "
+    what = f"relay_scan {state}" + (f", detailed_route {route}" if route not in (None, "ok") else "")
+    return STOP, (f"RELAY-SCAN stop: {tn}: {what}{': ' + why if why else ''}. No detailed route before that is cleared; with a new side file: "
                   "relay_scan_gate.py refresh KIT SIDE.types.json, then resume at route")
 
 
 def refresh(kd, side):
     f = Path(kd) / RECORD
     r = json.loads(f.read_text())
-    r["relay_scan"], r["why"] = verdict(side, r.get("plan_sha256"), r["type"])
-    r["side_file"] = str(side)
+    r.update(verdict(side, r.get("plan_sha256"), r["type"]), side_file=str(side))
     f.write_text(json.dumps(r, indent=1) + "\n")
     return r
 
@@ -150,7 +157,7 @@ def main(argv):
         return rc
     if len(argv) == 4 and argv[1] == "refresh":
         r = refresh(argv[2], argv[3])
-        print(f"RELAY-SCAN {r['type']} {r['relay_scan']} {r['why']}".rstrip())
+        print(f"RELAY-SCAN {r['type']} {r['relay_scan']}, detailed_route {r['detailed_route']} {r['why']}".rstrip())
         return 0
     if len(argv) >= 3 and argv[1] == "key":
         for tn, t in sorted(json.loads(Path(argv[2]).read_text())["partition_types"].items()):

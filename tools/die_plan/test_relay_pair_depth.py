@@ -226,6 +226,30 @@ def test_side_file_carries_a_verdict_only_while_the_rows_are_equal(tmp_path):
         G.read_scan(tmp_path / "s.tsv")
 
 
+@pytest.mark.parametrize("scan", ["no_rows", "clean", "unchecked"])
+def test_a_reason_that_is_no_relay_fault_stops_too(tmp_path, scan):
+    """a torn service word or a trial street: relay rows are fine, the type must still not reach the detailed route"""
+    t = {} if scan == "no_rows" else dict(relay_depth=[row("l4", "g_d", 320)])
+    plan, kit, f = tmp_path / "p.json", tmp_path / "kit", tmp_path / "s.tsv"
+    plan.write_text(json.dumps({"partition_types": {"svc_lo_T": t}}))
+    kit.mkdir()
+    f.write_text({"no_rows": "", "clean": f"svc_lo_T\tclean\t{G.type_key(t)}\t\n", "unchecked": "svc_lo_T\tunchecked\tk\ty_v against m_v\n"}[scan])
+    why = tmp_path / "why.json"
+    why.write_text(json.dumps([dict(types="^svc_lo_", why="torn words")]))
+    G.write_side(plan, f, why)
+    rec = G.write_kit(kit, "s81", plan, "svc_lo_T")
+    assert (rec["relay_scan"], rec["detailed_route"]) == (scan, "blocked") and "torn words" in rec["why"]
+    rc, line = G.check(kit)
+    assert rc == 7 and "torn words" in line
+    out, _ = G.write_side(plan, f, None, tmp_path / "new.types.json")       # the reason is gone: refresh lets the kit go on
+    G.refresh(kit, out)
+    rc, line = G.check(kit)
+    assert rc == (7 if scan == "unchecked" else 0) and "torn words" not in line and (scan != "unchecked" or "y_v against m_v" in line)
+    G.write_side(plan, f, why)                                              # and a side file with the reason stops it again
+    G.refresh(kit, G.side_file(plan))
+    assert G.check(kit)[0] == 7
+
+
 def _gate_line():
     import gen_phys
     text = next(v for v in vars(gen_phys).values() if isinstance(v, str) and "relay_scan_gate.py check /work" in v)
