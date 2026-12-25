@@ -11120,3 +11120,4 @@
 - 2026-12-24 16:05 PST FLEET epyc13 dirty 0 GB (> 20), D-state procs 67, IO pressure full avg10=39.05
 - 2026-12-24 16:07 PST FLEET bigproc epyc7 16:07 PST: BIG pid 1585586 ppid 1 PSS 26.9 GB cgroup /user.slice/user-1000.slice/session-7330138.scope cmd: python3 -I dh_replay_m8.py m8 rep_m8.pkl | parent: /usr/lib/systemd/systemd --system --deserialize=66 (outside ot-run; reported only, nothing stopped)
 - 2026-12-24 16:07 PST FLEET bigproc epyc8 16:07 PST: BIG pid 1858440 ppid 1858437 PSS 142.1 GB cgroup /user.slice/user-1000.slice/session-12303533.scope cmd: python3 -B -m pytest -q -p no:cacheprovider -rfs test_legal_detour_speed.py test_reach_detour_speed.py | parent: bash m63.sh (outside ot-run; reported only, nothing stopped)
+- 2026-12-24 16:08 PST FLEET-FIX local machine / free 42 GB, back above 40 GB
