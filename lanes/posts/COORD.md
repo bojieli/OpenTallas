@@ -11247,3 +11247,4 @@
 - 2026-12-25 00:04 PST FLEET hub scratch2 free is back above 100 GB (108 GB).
 - 2026-12-25 00:10 PST FLEET epyc8 disk 00:10 PST: 99% used, 104 GB free (posted on change only: bucket or >=15 GB step; last 83 GB): below 200 GB (advisory only: disk is not an admission limit, owner 12-13; nothing is stopped by this line)
 - 2026-12-25 00:10 PST FLEET epyc14 scratch2 free 120 GB (< 150): fleet floor alarm
+- 2026-12-25 00:10 PST FLEET bigproc epyc7 00:10 PST: BIG pid 3135897 ppid 3135895 PSS 25.3 GB cgroup /user.slice/user-1000.slice/session-7413549.scope cmd: /usr/bin/python3 -I -B /srv/opentallas-scratch2/claude/rt/83b7e6034749/tools/die_plan/plan_gate_pre.py check --tree /srv/opentallas-scratch2/claude/SVC-LO-C/rsw/ttree --p | parent: timeout 3600 /usr/bin/python3 -I -B /srv/opentallas-scratch2/claude/rt/83b7e6034749/tools/die_plan/plan_gate_pre.py check --tree /srv/opentallas-scratch2/claude/SVC-LO-C/ (outside ot-run; reported only, nothing stopped)
