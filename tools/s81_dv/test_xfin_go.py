@@ -16,7 +16,8 @@ def prog(second, second_eng=False, date=LAST, inst='u_s_0N', second_inst='u_s_0N
     pay = [D.ctl_payload(0xFFFF, 1, 0, D.xfin_go(1, eng=True, eng_scale=2)), D.ctl_payload(0xFFFF, 1, 0, D.xfin_go(1, eng=second_eng)),
            D.ctl_payload(0xFFFF, 5, 0, 0)]
     ev = [dict(cycle=c, inst=i, port='ri_e', dir='in', kind='CTL', tag=t, payload=f'template {n}')
-          for c, i, t, n in ((1100, inst, 'eng.XFIN_GO', 0), (1200, inst, 'x.GAIN', 2), (second, second_inst, 'ffn.XFIN_GO', 1))]
+          for c, i, t, n in ((1100, inst, 'eng.XFIN_GO', 0), (1200, inst, 'x.GAIN', 2), (second, second_inst, 'ffn.XFIN_GO', 1),
+                               (second - 5, second_inst, 'ffn.NORMR.k4', 2))]
     p = SimpleNamespace(templates=pay, events=ev, eng_totals=[])
     if date is not None:
         p.eng_totals.append(dict(inst=inst, go=1100, go_to_core=TO_CORE, last_total=date))
@@ -91,7 +92,7 @@ def test_missing_or_wrong_date_is_refused():
 def test_slices_are_separate():
     X.check(prog(1300, second_inst='u_s_1N'))
     p = prog(1300); p.events = p.events[1:]; p.eng_totals = []
-    assert X.check(p) == []
+    assert [(r['inst'], r['go'], r['mode']) for r in X.check(p)] == [('u_s_0N', 1300, 'NORM')]
 
 
 def test_explicit_payload_word_is_read():
@@ -133,13 +134,24 @@ def test_late_norm_fault(monkeypatch, spread):
     for defs, add in (('none', 0), (T29, 4), (T29 + ',OT_S81DV_XF_FLV5', 9)):          # ECQ does not touch a norm
         monkeypatch.setenv('OT_S81_SELECTED_DEFINES', defs)
         first = base - 2 + add
-        assert X.check(norms(first, spread=spread)) == []
+        rows = X.check(norms(first, spread=spread))
+        assert [(r['go'], r['mode']) for r in rows] == [(1100, 'NORM'), (first, 'NORM')] and rows[0]['next_go_not_before'] == first
+        p = norms(first, spread=spread); p.events = p.events[:2] + p.events[4:]        # one single norm go: it binds the next programme
+        assert X.check(p) == [dict(inst='u_s_0N', go=1100, mode='NORM', next_go_not_before=first)]
         with pytest.raises(ValueError, match='hides a late core fault.*1 too early after norm go attn.XFIN_GO'):
             X.check(norms(first - 1, spread=spread))
     with pytest.raises(ValueError, match='no NORMR near it'):
         X.check(norms(first + 5000, normr=False))
     p = norms(first, normr=False); p.events = p.events[:2]
-    assert X.check(p) == []                                          # the last go of a programme has nothing to hide it
+    with pytest.raises(ValueError, match='no NORMR near it'):        # the last go of a programme too
+        X.check(p)
+
+
+def test_last_norm_after_an_engram_go_has_its_row():
+    rows = X.check(prog(FIRST))
+    assert [r['mode'] for r in rows] == ['ENG', 'NORM']
+    base = FIRST - 5 + D.BEAT['go_to_partial_normr'] + D.XFIN['dl'] + D.XFIN['collector'] + D.XFIN['last_partial_to_rstd']
+    assert rows[1]['next_go_not_before'] == base - 2
 
 
 def test_late_fault_reads_plan_rows(tmp_path, monkeypatch):
