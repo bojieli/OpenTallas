@@ -47,7 +47,7 @@ RS = dict(ks_ahs=46, ks_ahfr=0, ks_pvfst=3, srx=11, ks_prg=5, seqst_kw=17,
 
 def test_recompute_matches_plan_when_the_table_is_the_plan():
     m = model(dict(RS))
-    m['plan'] = dict(ahub_ages=KSD.ahub_ages(dict(relay_stages=RS)))
+    m['plan'] = dict(ahub_ages=KSD.ahub_ages(dict(relay_stages=RS), *KSD.AHUB_AS_NATIVE))
     need = m['plan']['ahub_ages']
     r = KSP.run(dict(m, hub=dict(parameters=dict(AP_OFS=need['AP_OFS'], FR_OFS=need['FR_OFS']))), table())
     ids = [f['id'] for f in r['fails']]
@@ -58,7 +58,7 @@ def test_recompute_matches_plan_when_the_table_is_the_plan():
 
 def test_stations_change_ap_ofs_and_the_plan_record_is_stale():
     m = model(dict(RS))
-    m['plan'] = dict(ahub_ages=KSD.ahub_ages(dict(relay_stages=RS)))
+    m['plan'] = dict(ahub_ages=KSD.ahub_ages(dict(relay_stages=RS), *KSD.AHUB_AS_NATIVE))
     r = KSP.run(m, table(stations=2))
     assert r['params']['ahub_ages']['AP_OFS'][STACKS.index('EN')] == 2 + 10 - 46
     # KV-BIND8 10-20: plan drift is reported (info PLAN_PARAMS_DRIFT); the hub binding itself still FAILS (AHUB_OFS_BOUND)

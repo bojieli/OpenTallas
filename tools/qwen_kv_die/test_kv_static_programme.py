@@ -100,22 +100,27 @@ class Programme(unittest.TestCase):
         old = dict(d_qk=0, d_rl=0, pv_floor=True)
         for T in (1, 128, 129, 2048, 5000, 7936, 8192):
             a = C.attention_calendar(T, old)
-            b = C.attention_calendar(T, dict(old, fr_ofs=0))
+            b = C.attention_calendar(T, dict(old, fr_ofs=0, exp_add=0, pv_lag=0))
             self.assertEqual((a['HUB_PUB'] - a['HUB_RECIP'], b['HUB_PUB'] - b['HUB_RECIP']), (73, 75))
             self.assertGreaterEqual(b['PV_START'] + b['R'], b['HUB_PUB'] + C.HUB_EXPORT_AFTER_PUB)
             self.assertEqual({f: b[f] - a[f] for f in ('LMAX', 'EXP', 'Z', 'HUB_Z', 'HUB_RECIP')}, dict(LMAX=0, EXP=0, Z=0, HUB_Z=0, HUB_RECIP=0))
-            c = C.attention_calendar(T, dict(old, fr_ofs=0, exp_add=69))
-            self.assertEqual([c[f] - b[f] for f in ('LMAX', 'EXP', 'Z', 'HUB_Z', 'HUB_RECIP', 'HUB_PUB')], [0, 69, 69, 69, 69, 69])
-            d = C.attention_calendar(T, dict(old, fr_ofs=0, pv_lag=149))
+            c = C.attention_calendar(T, dict(old, fr_ofs=0, exp_add=70, pv_lag=0))
+            self.assertEqual([c[f] - b[f] for f in ('LMAX', 'EXP', 'Z', 'HUB_Z', 'HUB_RECIP', 'HUB_PUB')], [0, 70, 70, 70, 70, 70])
+            d = C.attention_calendar(T, dict(old, fr_ofs=0, pv_lag=149, exp_add=0))
             self.assertEqual((d['P0'] - b['P0'], d['P1'] - b['P1'], d['EXP'], d['HUB_PUB']), (149, 149, b['EXP'], b['HUB_PUB']))
         for bad in (dict(exp_add=-1), dict(pv_lag=1.5), dict(exp_add=True)):
             with self.assertRaises(ValueError):
                 C.attention_calendar(100, dict(old, **bad))
+        for miss in (dict(exp_add=0), dict(pv_lag=0), dict(exp_add=None, pv_lag=0)):   # a bound hub without one of its boot values stops
+            with self.assertRaisesRegex(ValueError, 'missing'):
+                C.attention_calendar(100, dict(old, fr_ofs=0, **miss))
+        with self.assertRaisesRegex(ValueError, 'hub binding is missing'):
+            C.attention_calendar(100, dict(old, kind='die', fr_ofs=None))
         keep = C.HUB_DW_PUB_ADD
         try:
             C.HUB_DW_PUB_ADD = 1              # red control: one edge short must stop the compiler
             with self.assertRaises(ValueError):
-                C.attention_calendar(100, dict(old, fr_ofs=0))
+                C.attention_calendar(100, dict(old, fr_ofs=0, exp_add=0, pv_lag=0))
         finally:
             C.HUB_DW_PUB_ADD = keep
 

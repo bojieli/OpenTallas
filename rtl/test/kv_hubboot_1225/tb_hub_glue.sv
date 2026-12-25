@@ -1,7 +1,7 @@
 `timescale 1ns/1ps
 module tb_hub_glue; parameter integer ML=0, EN=1, MF=0;
- reg ck=0,rst=0,por=0;always #1 ck=~ck;reg[12:0] f=0;reg fi=0;wire fo;integer e=0,i,k,n=0;
- qkd_kv_flush_lock #(.EN(EN),.MUT(ML)) l(.ck(ck),.rst_n(rst),.f(f),.flush_in(fi),.flush_out(fo));
+ reg ck=0,rst=0,por=0;always #1 ck=~ck;reg[12:0] f=0;reg fi=0,arm=1;wire fo;integer e=0,i,k,n=0;
+ qkd_kv_flush_lock #(.EN(EN),.MUT(ML)) l(.ck(ck),.rst_n(rst),.arm(arm),.f(f),.flush_in(fi),.flush_out(fo));
  reg[35:0] nn;reg[59:0] rq=0;wire[47:0] er;qkd_kv_er_launch u(.ck(ck),.n(nn),.rq(rq),.er(er));
  reg[14:0] h[0:3][0:1023];integer cy=0;reg[14:0] x;
  reg ok=0,lf=0;reg[17:0] fld=0,age=0;wire of;qkd_kv_fia_check #(.MUT(MF)) c(.ck(ck),.por_n(por),.ok(ok),.field(fld),.age(age),.i_fault(lf),.o_fault(of));
@@ -14,6 +14,8 @@ module tb_hub_glue; parameter integer ML=0, EN=1, MF=0;
    f[i]=1;@(negedge ck);f=0;chk(!fo,"one edge");@(negedge ck);chk(fo==(EN!=0),"two edges");repeat(20)@(negedge ck);chk(fo==(EN!=0),"held");end
   rst=0;f=0;repeat(3)@(negedge ck);f[5]=1;@(negedge ck);f=0;@(negedge ck);rst=1;repeat(6)@(negedge ck);chk(!fo,"pulse inside reset");
   rst=0;f[7]=1;repeat(3)@(negedge ck);rst=1;repeat(3)@(negedge ck);f=0;repeat(3)@(negedge ck);chk(fo==(EN!=0),"level after release");
+  rst=0;f=0;arm=0;repeat(3)@(negedge ck);rst=1;repeat(3)@(negedge ck);f=13'h1fff;repeat(9)@(negedge ck);f=0;repeat(3)@(negedge ck);arm=1;repeat(5)@(negedge ck);chk(!fo,"pulse in boot");
+  arm=0;f[3]=1;repeat(5)@(negedge ck);chk(!fo,"not armed");arm=1;repeat(3)@(negedge ck);chk(fo==(EN!=0),"level at arming");
   rst=0;f=0;repeat(3)@(negedge ck);rst=1;@(negedge ck);fi=1;#0.1;chk(fo,"flush_in now");fi=0;#0.1;chk(!fo,"flush_in off");
   // launch: 4 ports with different delays, 0 and 511 included
   nn={9'd511,9'd0,9'd300,9'd37};repeat(12)@(negedge ck);

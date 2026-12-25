@@ -13,11 +13,12 @@ module tb_attn_cal_r18;
  qkd_attn_cal_gen_bw #(.G3S2(1),.RX_CMD(2),.STRETCH(1),.SERVICE_END(1777+PAD)) ubw(.ck(ck),.rst_n(rst_n),.cfg_cal({8'(F),9'(S),8'(Q)}),.go(go),.ctx_t(T),.epoch(ep),.cal(w),.rx_cmd(),.tx_first(),.end_age(),.cal_epoch(),.done(wd),.valid(),.fault(wf));
  qkd_attn_cal_gen_r18 #(.MUT(MUT)) u18(.ck(ck),.rst_n(rst_n),.cfg_cal({8'(F),9'(D),8'(Q)}),.cfg_x({10'(PG),32'd0,10'(XA),10'(ZA),10'(PAD),9'(ADD),10'(LAG)}),.go(go),.ctx_t(T),.epoch(ep),.cal(b),.rx_cmd(bx),.tx_first(bt),.end_age(be),.cal_epoch(bc),.done(bd),.valid(bv),.fault(bf));
  integer t,errs=0,n=0,ff=0,ef=0,first=0,need=0,nT=0,x;wire[175:0] r=BIG?w:a;integer d,pvx,rx;
- initial begin repeat(6)@(negedge ck);rst_n=1;repeat(8)@(negedge ck);
+ integer df=0;reg[8*200-1:0] dn;initial begin if($value$plusargs("dump=%s",dn))df=$fopen(dn,"w");repeat(6)@(negedge ck);rst_n=1;repeat(8)@(negedge ck);
   for(t=1;t<=8204;t=t+1)begin go=t<=8192;T=14'(t);ep=16'(t);@(posedge ck);#0.1;
    if({ad,av,ax,at,ae,ac}!=={bd,bv,bx,bt,be,bc})errs=errs+1;
+   if(bd&&df!=0)begin $fwrite(df,"%0d",t-9);for(int q=0;q<11;q=q+1)$fwrite(df," %0d",b[16*q+:16]);$fwrite(df,"\n");end
    if(ad)begin n=n+1;d=r[143:128]>=483?0:r[143:128]==482?1:2;pvx=int'(r[127:112])+d+LAG;rx=int'(r[175:160])-d-LAG;
-    if(b!=={16'(rx),16'(r[159:144]+OFF+ERR),16'(r[143:128]+OFF+ERR),16'(pvx),16'(r[111:96]+2),r[95:16],16'(r[15:0]+XA)})errs=errs+1;
+    if(b!=={16'(rx),16'(r[143:128]+OFF+ERR),16'(r[143:128]+OFF+ERR),16'(pvx),16'(r[111:96]+2),r[95:16],16'(r[15:0]+XA)})errs=errs+1;
     if((LAG>=0&&(BIG?wf:af))||rx<0||rx<int'(r[143:128])+OFF||(PG!=0&&pvx+rx<int'(r[111:96])+2+PG))begin if(!ef)first=t-10;ef=1;end
     if(bf!=ef[0])ff=ff+1;
     x=b[127:112]+b[143:128]+48+F;if(x>need)begin need=x;nT=t-10;end end   // service this context needs: PV_START + P0 + 48 + F_DLY
