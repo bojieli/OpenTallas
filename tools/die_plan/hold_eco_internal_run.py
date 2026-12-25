@@ -919,6 +919,26 @@ def check_ask_floor(limit_gb, floor_gb=HOLD_ECO_ASK_FLOOR_GB, environ=None):
             "OT_HEI_ALLOW_SMALL_ASK='<reason>' for a small db whose own measured peak is lower" % (limit_gb, 100, 100))
 
 
+def file_sha256(path, chunk=1 << 24):
+    h = hashlib.sha256()
+    with open(path, "rb") as fh:
+        for blk in iter(lambda: fh.read(chunk), b""):
+            h.update(blk)
+    return h.hexdigest()
+
+
+def rt_sha(rt):
+    """the commit of the checkout --rt (its tools/die_plan Tcl is what the route runs), 'unknown' outside git"""
+    try:
+        r = subprocess.run(["git", "-C", str(rt), "rev-parse", "HEAD"], capture_output=True, text=True, timeout=30)
+        return r.stdout.strip() if r.returncode == 0 and r.stdout.strip() else "unknown"
+    except (OSError, subprocess.SubprocessError):
+        return "unknown"
+
+
+RC_GATES_NOT_RUN = 5
+
+
 def count_obstructions(user, out, image, odb_dir, odb_name):
     """the `LIM obstructions N` count of a database (obs.tcl of out/ins), None when the session printed none"""
     o = subprocess.run(["docker", "run", "--rm"] + user + ["-v", "%s:/d:ro" % odb_dir, "-v", "%s:/ro:ro" % (Path(out) / "ins"),
@@ -939,8 +959,9 @@ def release_only(a, rt, base, kit, out, ro, user):
     docker_common / route_env, the functions the normal run uses; the freeze, allow_congestion and die-spot layers are the ORIGINAL run's (RESULT.json / INSERTED.json).
     TAIL CHOICE: the sign-off tail (obstructions, filler refill, write_verilog, so_run, sign-off) is NOT run: refill edits ins/route/hei_routed.odb in place and so_run
     is created with mkdir(parents=True), so the tail is not idempotent from existing files.  After the pass this checks the obstruction count of the (possibly
-    replaced) database, writes RELEASE-ONLY.json and RESULT.json (old one kept as RESULT.json.pre-release), prints the next step and returns 0 (4 when the
-    obstruction count differs from the input's)."""
+    replaced) database, writes RELEASE-ONLY.json and RESULT.json (old one kept as RESULT.json.pre-release), prints the next step and returns 5 = RC_GATES_NOT_RUN (release
+    pass done, refill / sign-off NOT run, not signed; 4 when the obstruction count differs from the input's).  Never 0.  Refuses a hei_routed.odb or base database whose
+    sha256 differs from the original run's (limits.first_route, or --first-pass-sha), and a tail that already ran unless --release-only-force-tail-exists."""
     if not out.is_dir():
         raise SystemExit("--release-only: %s is not an existing ECO output directory" % out)
     for prior in ("ins/pass2/route", "ins/route_pass1", "RESULT.json.pre-release", "RELEASE-ONLY.json"):
@@ -964,6 +985,29 @@ def release_only(a, rt, base, kit, out, ro, user):
         raise SystemExit("--release-only: %s lacks %s (the first route's result): nothing to release from" % (out, ", ".join(miss)))
     if "OT_HEI_ROUTE_DONE" not in (out / "ins/route.log").read_text(errors="replace"):
         raise SystemExit("--release-only: %s/ins/route.log has no OT_HEI_ROUTE_DONE: the first route did not finish" % out)
+    tail = [n for n in TAIL_ARTIFACTS if (out / n).exists()]
+    if tail and not a.release_only_force_tail_exists:
+        raise SystemExit("--release-only: %s exist in %s: the sign-off tail already ran, the filler refill may have edited hei_routed.odb and the sign-off measured it; "
+                         "pass --release-only-force-tail-exists to release anyway (recorded)" % (", ".join(tail), out))
+    fr = lim.get("first_route", {})
+    sha_now = file_sha256(out / "ins/route/hei_routed.odb")
+    sha_want = fr.get("hei_routed_sha256") or a.first_pass_sha
+    if sha_want and sha_want != sha_now:
+        raise SystemExit("--release-only: sha256 of ins/route/hei_routed.odb is %s, the first pass left %s (%s)" % (sha_now, sha_want, "recorded" if fr.get("hei_routed_sha256") else "--first-pass-sha"))
+    routed_db = Path(res.get("routed") or (base / "6_final.odb"))
+    base_now = file_sha256(routed_db) if routed_db.is_file() else None
+    if fr.get("base_sha256") and fr["base_sha256"] != base_now:
+        raise SystemExit("--release-only: sha256 of the base database %s is %s, the original run recorded %s" % (routed_db, base_now, fr["base_sha256"]))
+    notes = []
+    if not sha_want:
+        notes.append("hei_routed.odb identity NOT verified: the original run recorded no sha and no --first-pass-sha was given")
+    if fr.get("image") and fr["image"] != a.image:
+        notes.append("image differs: original %s, now %s" % (fr["image"], a.image))
+    rt_now = rt_sha(rt)
+    if fr.get("rt_sha") and fr["rt_sha"] != rt_now:
+        notes.append("rt sha differs: original %s, now %s" % (fr["rt_sha"], rt_now))
+    for n in notes:
+        print("OT_RELEASE_ONLY WARNING", n, flush=True)
     allow = lim.get("allow_congestion")
     if allow is None:
         allow = a.allow_congestion or int(os.environ.get("OT_HEI_ALLOW_CONGESTION") or 0)
@@ -981,7 +1025,7 @@ def release_only(a, rt, base, kit, out, ro, user):
     so1 = Path(a.first_signoff).resolve() if a.first_signoff else out / "so_first"
     if not (so1 / "tt" / "cmd.sh").is_file():
         raise SystemExit("--release-only: no %s/tt/cmd.sh (give --first-signoff): the /nomcap mount of the libraries is read from it" % so1)
-    common = docker_common(user, so1, None, False)
+    common = docker_common(user, so1, out if res.get("resumed_from") else None, False)       # a resumed first run mounted /nomcap only when its libs.txt names it
     env = route_env(a.threads, kit, allow, lim.get("drt_end_iter", a.drt_end_iter), freeze_env_args(rt), spots_layers)
     ins = out / "ins"
     drv_log = (ins / "drv.log").read_text(errors="replace") if (ins / "drv.log").is_file() else ""
@@ -990,11 +1034,12 @@ def release_only(a, rt, base, kit, out, ro, user):
     obs_out = count_obstructions(user, out, a.image, ins / "route", "hei_routed.odb")
     ok = obs_in is not None and obs_in == obs_out
     n_removed = filler_removed(drv_log) if drv_log else None
-    tail = [n for n in TAIL_ARTIFACTS if (out / n).exists()]
     info = {"release_pass": rec, "release_end_iter": a.release_end_iter, "threads": a.threads, "obstructions_in": obs_in, "obstructions_out": obs_out,
-            "obstructions_ok": ok, "filler_removed": n_removed, "tail_artifacts_present": tail,
+            "obstructions_ok": ok, "filler_removed": n_removed, "tail_artifacts_present": tail, "force_tail_exists": bool(tail and a.release_only_force_tail_exists),
+            "hei_routed_sha256_before": sha_now, "hei_routed_sha256_verified": bool(sha_want), "base_db": str(routed_db), "base_sha256": base_now,
+            "image": a.image, "rt": str(rt), "rt_sha": rt_now, "warnings": notes, "rc": RC_GATES_NOT_RUN,
             "route_container_env": [env[i + 1] for i in range(len(env) - 1) if env[i] == "-e"],
-            "next": "sign-off tail NOT run: it is not idempotent from existing files. Take ins/route/hei_routed.odb (%s) as the routed database; the filler refill "
+            "next": "GATES NOT RUN: refill/sign-off still to be run on the new hei_routed.odb. Sign-off tail NOT run: it is not idempotent from existing files. Take ins/route/hei_routed.odb (%s) as the routed database; the filler refill "
                     "(only when filler_removed > 0 and fill.log is absent) and the sign-off must be run on it, and any so_out/so_run listed in tail_artifacts_present was "
                     "measured on the FIRST-pass database%s" % ("replaced by pass 2" if rec.get("adopted") else "unchanged: pass 2 was not adopted", " and is stale" if rec.get("adopted") and tail else "")}
     (out / "RELEASE-ONLY.json").write_text(json.dumps(info, indent=1) + "\n")
@@ -1003,14 +1048,16 @@ def release_only(a, rt, base, kit, out, ro, user):
         old = json.loads((out / "RESULT.json").read_text())
         old.setdefault("limits", {})["release_pass"] = rec
         old["limits"]["obstructions_out_after_release"] = obs_out
-        old["release_only"] = {"end_iter": a.release_end_iter, "threads": a.threads, "signoff_stale": bool(rec.get("adopted") and tail)}
+        old["release_only"] = {"end_iter": a.release_end_iter, "threads": a.threads, "signoff_stale": bool(rec.get("adopted") and tail), "gates_run": False,
+                               "hei_routed_sha256_before": sha_now, "image": a.image, "rt_sha": rt_now}
         (out / "RESULT.json").write_text(json.dumps(old, indent=1) + "\n")
     print("RELEASE-ONLY", json.dumps(rec))
     print("RELEASE-ONLY next:", info["next"])
     if not ok:
         print("OT_LIMIT pg_obstructions_left input %s output %s (the route step's temporary PG obstructions must all be gone)" % (obs_in, obs_out))
         return 4
-    return 0
+    print("GATES NOT RUN: refill/sign-off still to be run on the new hei_routed.odb (exit %d: release pass done, NOT signed)" % RC_GATES_NOT_RUN)
+    return RC_GATES_NOT_RUN
 
 
 def main(argv=None):
@@ -1033,7 +1080,9 @@ def main(argv=None):
     ap.add_argument("--allow-congestion", type=int, default=0, metavar="N", help="ECO route: pass -allow_congestion to global_route and fail only when the congestion report counts more than N overflows (OT_HEI_ALLOW_CONGESTION; 0 = off, env OT_HEI_ALLOW_CONGESTION is the default)")
     ap.add_argument("--release-pass", action="store_true", help="after a frozen ECO route that ended with DRC markers: release the frozen nets that touch a selected-vs-frozen marker (cap 200, database-checked, never clock / reset) and route once more from the routed database, end iteration 12")
     ap.add_argument("--release-end-iter", type=int, default=RELEASE_END_ITER, metavar="N", help="end iteration of the release pass's second route (OT_ECO_DRT_MAX_ITER, 1-22; default %d); with --release-pass or --release-only" % RELEASE_END_ITER)
-    ap.add_argument("--release-only", action="store_true", help="RELEASE-ONLY 12-24: run ONLY the release pass on an existing --out of a frozen ECO run (no insert, no first route, no sign-off tail); refuses when ins/route/hei_routed.odb, hei_drc.rpt, selected_nets.txt or the first route's result are missing, or the original run was not frozen; needs --first-signoff or out/so_first for the /nomcap mount")
+    ap.add_argument("--release-only", action="store_true", help="RELEASE-ONLY 12-24: run ONLY the release pass on an existing --out of a frozen ECO run (no insert, no first route, no sign-off tail); refuses when ins/route/hei_routed.odb, hei_drc.rpt, selected_nets.txt or the first route's result are missing, or the original run was not frozen; needs --first-signoff or out/so_first for the /nomcap mount. EXIT CODES of --release-only: 5 = release pass done but the final gates (filler refill, sign-off) have NOT run, never read it as signed; 4 = obstruction count differs; 3/other = refusal (SystemExit text); 0 is never returned")
+    ap.add_argument("--release-only-force-tail-exists", action="store_true", help="with --release-only: go on although so_run / so_out / fill.log exist (the first-pass database may then have been refilled and the sign-off was measured on it); recorded in RELEASE-ONLY.json")
+    ap.add_argument("--first-pass-sha", help="with --release-only: sha256 of ins/route/hei_routed.odb as the first route left it, for a run that did not record it (limits.first_route)")
     ap.add_argument("--drt-end-iter", type=int, default=0, metavar="N", help="ECO route: end the detail route at iteration N (OT_ECO_DRT_MAX_ITER; 0 = the guard's cap of 22)")
     ap.add_argument("--no-freeze-unrelated", action="store_true", help="HEI-FREEZE-DEFAULT 12-24: the plain ECO route (every net re-routed); the default freezes every unrelated net")
     ap.add_argument("--freeze-unrelated", action="store_true", help="ECO route: hold every net outside the ECO's own nets (nets of the inserted cells, nets a pin moved off) FIXED during the route and give its wire back byte for byte (post_route_drv/eco_freeze_unrelated.tcl; env OT_HEI_FREEZE_UNRELATED=1 is the default; off = today's route that re-routes ~2,000 unrelated nets)")
@@ -1321,6 +1370,9 @@ def main(argv=None):
     routed2 = out / "ins" / "route" / "hei_routed.odb"
     if route_rc or not routed2.is_file() or "OT_HEI_ROUTE_DONE" not in (out / "ins" / "route.log").read_text():
         return finish(3, "incremental route failed (ins/route.log)")
+
+    res["limits"]["first_route"] = {"hei_routed_sha256": file_sha256(routed2), "base_db": str(routed), "base_sha256": file_sha256(routed),
+                                    "image": a.image, "rt": str(rt), "rt_sha": rt_sha(rt)}        # RELEASE-ONLY 12-24: what a later --release-only verifies
 
     def obstructions(odb_dir, odb_name):
         return count_obstructions(user, out, a.image, odb_dir, odb_name)
