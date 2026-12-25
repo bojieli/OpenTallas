@@ -85981,3 +85981,4 @@ intel3: oth-ubuntu-3542211-1798214467.scope
   - epyc7 pid 2168104 479 h lane CODEX-AC (last post 443 h ago): bash watch_sta.sh epyc7
   - epyc9 pid 1849711 479 h lane CODEX-AC (last post 443 h ago): bash watch_sta.sh epyc9
 - 2026-12-25 12:19 PST DISK-CANARY ALERT (FLEET-FIX, epyc7 watch): epyc13 256 MB dsync median of three samples = 41.786466875 s (samples 15.943655797,41.786466875,53.663523563, io PSI avg10/avg60 14.78 16.21) at 20:17Z (limit 20 s): big starts wait on epyc13 until it is under 20 s; no job stopped.
+- 2026-12-25 12:20 PST FLEET epyc14 scratch2 free 89 GB (< 150): fleet floor alarm
