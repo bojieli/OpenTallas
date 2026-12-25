@@ -86210,3 +86210,13 @@ intel3: oth-ubuntu-3542211-1798214467.scope
 - OPS-LANE 13:20 PST trend: intel3 scratch2 143284 MB.
 - OPS-LANE 13:22 PST trend: epyc10 scratch2 233810 MB (floor 50 GB), epyc14 scratch2 189135 MB (floor 150 GB).
 - 2026-12-25 13:25 PST DIED [SVC-LO-A] ot-run otrun-mighty-parakeet-926139 on mighty-parakeet: rc=78 after 2 s, ended 21:24:58, log /tmp/svcloA_t4pic.log, cmd: --mem 24 --threads 2 --hosts epyc13 --strict-host --no-spill --dir /srv/opentallas-scratch2/claude/CLOSURE-SVC-LO/lane1222/t2w/dem_t4R -- do | class=NOT-RUN cause=NOT-RUN every requested host is draining: epyc13 DRAINING (129 of 150 GB scratch free); a draining host takes 
+- 2026-12-25 13:25 PST FLEET disk hourly (scratch2 used%, avail): epyc8 99% 93G; epyc14 98% 184G; epyc9 98% 150G; epyc10 97% 228G; epyc7 99% 110G; intel3 96% 140G;
+# UNIT-FAIL 2026-12-25 13:25:01 (hourly; failed systemd user/system units per live host)
+intel2: oth-ubuntu-1028418-1798231217.scope,oth-ubuntu-1980868-1798231985.scope,count-alarm.service,count-hourly-hub.service,ff-watch.service
+epyc7: ok
+epyc8: oth-ubuntu-3066999-1798229294.scope
+epyc9: ok
+epyc10: ok
+epyc13: ok
+epyc14: ok
+intel3: ok
