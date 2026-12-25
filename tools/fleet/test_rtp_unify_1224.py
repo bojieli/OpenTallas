@@ -8,6 +8,15 @@ import release_tree_plan as R  # noqa: E402
 import count_signoff as CS  # noqa: E402
 
 
+@pytest.fixture(autouse=True)
+def _host_independent(tmp_path, monkeypatch):
+    """no test reads this host's archive listing, signed store, home or hub state (the archive gate is loaded by path inside load(), so it is steered by environment)"""
+    for k, v in (("FLEET_VIZ_STATE", tmp_path / "state"), ("OT_SIGNED_STORE", tmp_path / "store"), ("HOME", tmp_path / "home")):
+        monkeypatch.setenv(k, str(v))
+    monkeypatch.delenv("AGIDOCK_ARCHIVE_INDEX", raising=False)
+    monkeypatch.setattr(R, "COUNT_DROP_ACK", tmp_path / "no-ack.tsv")
+
+
 def rec(**ch):
     return dict(verdict="SIGNED", checks=ch, reasons=[])
 
@@ -143,6 +152,15 @@ def test_an_ack_row_file_is_read_with_all_five_fields(tmp_path):
     assert R.drop_acks(f) == {("p", "signed_types", "b")}
 
 
+def test_an_ack_row_must_have_exactly_five_columns_and_a_ruling(tmp_path):
+    f = tmp_path / "a.tsv"
+    f.write_text("p\tsigned_types\tfour\t2026-12-25\n"                       # 4 columns: no ruling named
+                 "p\tsigned_types\tempty\t2026-12-25\t\n"                   # 5 columns, ruling empty
+                 "p\tsigned_types\tsix\t2026-12-25\truling\textra\n"       # 6 columns
+                 "p\tsigned_types\tok\t2026-12-25\truling\n")
+    assert R.drop_acks(f) == {("p", "signed_types", "ok")}
+
+
 def test_load_publishes_under_review_and_stops_on_a_fatal_drop(tmp_path, monkeypatch):
     cache = tmp_path / "c.json"
     monkeypatch.setattr(R, "CACHE", cache)
@@ -214,3 +232,108 @@ def test_refresh_computes_the_abutment_credit_on_a_copy_of_signed_types():
     body = src[src.index("def refresh("):src.index("def merge_with_cache")]
     assert "abutment_credit(ent['die'], dict(st), tm, composition_doc(ent['die']), tile_recs, names)" in body
     assert "ent['abutment_credited']" in body and "tile_recs = recs +" in body
+
+
+# ---- timing_masked: boundaries, exception filter, the reasons branch (PR-REVIEW-4) -------------------------------------------------------
+def lint_rec(errors, un="PASS", reasons=()):
+    return dict(verdict="SIGNED", checks=dict(unconstrained=dict(verdict=un), sdc_lint=dict(verdict="FAIL", errors=errors)), reasons=list(reasons))
+
+
+@pytest.mark.parametrize("period,counts", [("832.5", True), ("833.0", True), ("833.5", True), ("832.4", False), ("833.6", False), ("832.49", False), ("833.51", False)])
+def test_the_833_ps_period_window_has_exact_edges(period, counts):
+    assert CS.counts_signed(lint_rec(["units/relaxation: clock clk period %s x 1 ps" % period])) is counts
+
+
+@pytest.mark.parametrize("cmd", ["set_false_path", "set_multicycle_path", "set_max_delay", "set_min_delay", "set_disable_timing", "set_clock_groups", "set_case_analysis"])
+def test_a_parse_or_unknown_finding_that_names_an_exception_command_masks_timing(cmd):
+    assert CS.counts_signed(lint_rec(["parse (fail-closed): line 4"])) is True
+    assert CS.counts_signed(lint_rec(["parse (fail-closed): line 4: %s -from a -to b" % cmd])) is False
+    assert CS.counts_signed(lint_rec(["forbidden / unknown command: %s" % cmd])) is False
+    assert CS.counts_signed(lint_rec(["forbidden / unknown command: set_foo"])) is True
+
+
+def test_a_period_finding_outside_the_form_masks_timing():
+    assert CS.counts_signed(lint_rec(["units/relaxation: clock clk period 833 x 2 ps"])) is False
+
+
+def test_sdc_lint_named_in_the_reasons_masks_timing_even_when_its_own_verdict_is_not_fail():
+    r = dict(verdict="SIGNED", checks=dict(unconstrained=dict(verdict="PASS"), sdc_lint=dict(verdict="PASS")), reasons=["sdc_lint: clock removed"])
+    assert CS.counts_signed(r) is False
+    r["reasons"] = ["sdc_lint: NOT RUN (no sdc)"]                                  # a check that did not run is not a finding
+    assert CS.counts_signed(r) is True
+    r["reasons"] = []
+    assert CS.counts_signed(r) is True
+
+
+# ---- _drop_keys: a type's record is found under the module its plan maps it to; a design under its module -------------------------------
+def test_a_type_whose_record_is_named_by_its_plan_module_is_found_when_it_drops():
+    old = dict(generated=1.0, plans=dict(p=dict(plan(("t",)), plan_types={"t": "mod"})), signed_records=[rec_of("mod", "/r/m/signoff.json")])
+    new = dict(generated=2.0, plans=dict(p=plan(())), signed_records=[], retired_records=[])
+    _, fatal = R.review_drops(old, new, acks=set(), today="2026-12-24")
+    assert len(fatal) == 1 and "database missing" in fatal[0] and "/r/m/signoff.json" in fatal[0]
+
+
+def test_a_design_with_a_variant_suffix_is_found_under_its_module():
+    old = dict(generated=1.0, plans=dict(p=plan(designs=("mod#v1",))), signed_records=[rec_of("mod", "/r/m/signoff.json")])
+    new = dict(generated=2.0, plans=dict(p=plan(())), signed_records=[], retired_records=[])
+    _, fatal = R.review_drops(old, new, acks=set(), today="2026-12-24")
+    assert len(fatal) == 1 and "signed_designs mod#v1" in fatal[0]
+
+
+# ---- load(): previous state ungated, aborted refresh, older scan ---------------------------------------------------------------------------
+def steer(monkeypatch, tmp_path, old, refreshed):
+    cache = tmp_path / "c.json"
+    cache.write_text(json.dumps(old))
+    monkeypatch.setattr(R, "CACHE", cache)
+    monkeypatch.setattr(R, "carry_unreachable", lambda n, o: n)
+    monkeypatch.setattr(R, "merge_with_cache", lambda n, o: n)
+    monkeypatch.setattr(R, "exclude_known_defect_units", lambda n: n)
+    monkeypatch.setattr(R, "refresh", refreshed)
+    return cache
+
+
+def test_a_unit_that_was_only_pending_archive_and_vanished_is_a_drop(tmp_path, monkeypatch):
+    old = old_cache()
+    old["plans"]["p"]["pending_archive_types"] = {"x": ["host:/r/x/signoff.json"]}       # the cache on disk is gated: x is not in signed_types
+    old["signed_records"].append(rec_of("x", "/r/x/signoff.json"))
+    steer(monkeypatch, tmp_path, old, lambda *a, **k: new_cache(signed=("a", "b", "c"), recs=[rec_of(n, "/r/%s/signoff.json" % n) for n in "bc"], retired=[dict(rec_of("x", "/r/x/signoff.json"), retired="gone")]))
+    got, err = R.load(force=True)
+    assert "x" in got["count_under_review"]["p"]["signed_types"]
+
+
+def test_a_unit_that_is_pending_archive_now_is_credited_not_a_drop(tmp_path, monkeypatch):
+    old = old_cache()
+    def fresh(*a, **k):
+        n = new_cache(signed=("a", "b"), recs=[rec_of(n, "/r/%s/signoff.json" % n) for n in "bc"])
+        n["plans"]["p"]["pending_archive_types"] = {"c": ["host:/r/c/signoff.json"]}       # credited, waiting for the archive
+        return n
+    steer(monkeypatch, tmp_path, old, fresh)
+    got, err = R.load(force=True)
+    assert not (got.get("count_under_review") or {}).get("p")
+
+
+def test_an_aborted_refresh_keeps_the_old_cache_and_publishes_nothing(tmp_path, monkeypatch):
+    old = old_cache()
+    def boom(*a, **k):
+        raise R.CountRefreshAborted("COUNT-ABORT: tree incomplete")
+    cache = steer(monkeypatch, tmp_path, old, boom)
+    got, err = R.load(force=True)
+    assert got == old and err == "COUNT-ABORT: tree incomplete"
+    assert json.loads(cache.read_text()) == old
+
+
+def test_a_refresh_that_fails_otherwise_says_so_and_keeps_the_old_cache(tmp_path, monkeypatch):
+    def boom(*a, **k):
+        raise RuntimeError("disk")
+    steer(monkeypatch, tmp_path, old_cache(), boom)
+    got, err = R.load(force=True)
+    assert got["generated"] == 1.0 and err.startswith("plan layer refresh failed (disk)")
+
+
+def test_when_the_guard_skips_the_cache_write_load_returns_the_kept_number(tmp_path, monkeypatch):
+    kept = dict(generated=5.0, plans=dict(p=plan(("k1", "k2"))), errors=[], marker="newer")
+    cache = steer(monkeypatch, tmp_path, kept, lambda *a, **k: dict(generated=3.0, plans=dict(p=plan(("k1", "k2", "k3"))), errors=[], marker="older"))
+    monkeypatch.setattr(R, "REFRESH_S", 0)
+    got, err = R.load(force=True)
+    assert got["marker"] == "newer" and sorted(got["plans"]["p"]["signed_types"]) == ["k1", "k2"]      # the number agrees with the cache on disk
+    assert json.loads(cache.read_text())["marker"] == "newer" and "not published" in err

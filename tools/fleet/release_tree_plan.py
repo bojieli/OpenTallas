@@ -2329,7 +2329,7 @@ def drop_acks(path=None):
     except OSError: return out
     for ln in lines:
         f = [x.strip() for x in ln.split('\t')]
-        if len(f) >= 5 and f[0] and not f[0].startswith('#') and f[1] in DROP_KINDS and f[2] and f[3]:
+        if len(f) == 5 and f[0] and not f[0].startswith('#') and f[1] in DROP_KINDS and f[2] and f[3] and f[4]:   # exactly five columns, date and ruling filled
             out.add((f[0], f[1], f[2]))
     return out
 
@@ -2354,14 +2354,16 @@ def _drop_keys(old_ent, kind, name):
     return {name, m} - {None}
 
 
-def review_drops(old, new, acks=None, today=None):
+def review_drops(old, new, acks=None, today=None, now=None):
     """COORD 12-24: a counted unit that is not counted now is neither dropped nor carried silently.  Without an acknowledgement row (COUNT-DROP-ACK.tsv) it STAYS in the
     published number as UNDER REVIEW with the date it was first seen and the reason, listed in new['count_under_review'] {plan: {kind: {name: {since, reason, refs}}}}.  With
     a row it leaves the count (new['count_drop_acked']).  Exception: the unit's record is gone (database missing) or has another database sha -> an ERROR, no publish.
+    `old` is the previous CREDITED state (archive_gate.ungate of the cache: signed + pending archive) and `now` the CREDITED state of `new` (ungate(new)); a unit that is only pending
+    archive is credited, not dropped, and a pending unit that vanished is a drop.  Comparing against the gated sets would hide the one and fake the other.  now=None: `new` is already ungated.
     -> (new, [fatal error strings])"""
     acks = drop_acks() if acks is None else acks
     today = today or time.strftime('%Y-%m-%d')
-    drops = count_drops(old, new)
+    drops = count_drops(old, new if now is None else now)
     fatal, review, acked = [], {}, []
     new_recs = {(r.get('scan_host'), r.get('path')): r for r in new.get('signed_records') or []}
     gone_recs = {(r.get('scan_host'), r.get('path')): r for r in new.get('retired_records') or []}
@@ -2761,7 +2763,7 @@ def load(force=False, log=lambda *a: None, refresh_stale=True):
         _sp = _ilu.spec_from_file_location('archive_gate', pathlib.Path(__file__).resolve().parent / 'archive_gate.py'); archive_gate = _ilu.module_from_spec(_sp); _sp.loader.exec_module(archive_gate)
         cred = archive_gate.ungate(old)
         new = exclude_known_defect_units(archive_gate.apply(merge_with_cache(carry_unreachable(refresh(log, cred), cred), cred)))
-        new, fatal = review_drops(cred, new)
+        new, fatal = review_drops(cred, new, now=archive_gate.ungate(new))
         if fatal:
             return old, 'COUNT-DROP: ' + '; '.join(fatal[:6]) + (' ...' if len(fatal) > 6 else '')
         for d, kinds in sorted((new.get('count_under_review') or {}).items()):
@@ -2771,10 +2773,12 @@ def load(force=False, log=lambda *a: None, refresh_stale=True):
         import fcntl                                        # REVIEW-R26: two count services; an older scan never replaces a newer one
         with open(CACHE.with_suffix('.lock'), 'w') as lk:
             fcntl.flock(lk, fcntl.LOCK_EX)
-            try: have = float(json.loads(CACHE.read_text()).get('generated') or 0)
-            except Exception: have = 0.0
+            try: kept = json.loads(CACHE.read_text()); have = float(kept.get('generated') or 0)
+            except Exception: kept, have = None, 0.0
             if have <= float(new.get('generated') or 0):
                 tmp = CACHE.with_suffix('.tmp'); tmp.write_text(json.dumps(new, indent=1)); os.replace(tmp, CACHE)
+            elif kept is not None:       # COORD 12-24: the guard kept the newer cache, so the number returned is the KEPT one and nothing new is published (number and cache never disagree)
+                return kept, 'older scan (generated %s) not published; the newer cache (generated %s) is kept' % (new.get('generated'), have)
         return new, ('; '.join(new['errors']) or None)
     except CountRefreshAborted as e:
         return old, str(e)
