@@ -190,7 +190,7 @@ QC	sta_cland_w537_s_s10_1	die-obligation	open: receipt belongs to another layout
 QC	sta_cland_w632_e_s11	die-obligation	open: receipt belongs to another layout (receipt names db 016f78086baf of dsdv_eng_rr_h1); recheck running (COORD 12-24: remark only, no status change)	DIE-QC	ECO	die-side obligation (ties, relay, receipts) owned by the die lane	signed
 QC	sta_region_nb0_h17_n7_s8_bt3	die-obligation	DRC FAIL MARK DROPPED: named db 59466e53427f != counted 0831b8de6b6e	DIE-QC	ECO	die-side obligation (ties, relay, receipts) owned by the die lane	signed
 QC	tt_ctlm	die-obligation	WINDOW-EDGE DISMISSED (OWNER 12-23): 956 markers (sweep row, db 5f74eea2716f, real 21), SEAM verdict 25e0e7d1696d, former text: DRC-FAIL(former text): 21 real markers (fresh drc_truth, SIGNED-DRC-SWEE	DIE-QC	ECO	die-side obligation (ties, relay, receipts) owned by the die lane	signed
-QC	sle_su_l0__cl086d85ba	equivalence-unproven	equivalence unproven, some points undecided	QC-STAGE	check-only	undecided compare points: LEC re-run	routed
+QC	sle_su_l0__cl086d85ba	equivalence-unproven	equivalence unproven, some points undecided	QC-EQUIV	check-only	undecided compare points: LEC re-run	signed
 QC	sle_su_l0__cl7a55c676	equivalence-unproven	equivalence unproven, some points undecided	QC-STAGE	check-only	undecided compare points: LEC re-run	routed
 QC	sle_su_l1__cl5ea486db	equivalence-unproven	equivalence unproven, some points undecided	QC-STAGE	check-only	undecided compare points: LEC re-run	routed
 QC	sle_su_l1__clc6d66f5b	equivalence-unproven	equivalence unproven, some points undecided	QC-EQUIV	check-only	undecided compare points: LEC re-run	signed
@@ -252,7 +252,7 @@ QC	sle_st_a_v2__pv4242de79	layout-to-replace	PD-LINT HIGH: NARROW-CHANNEL	QC-PLA
 QC	sle_stm_v1__clbe630b9c	layout-to-replace	PD-LINT HIGH: LONG-DATA-LEG	QC-PLACE	re-route	replacement layout of the block (owner of the type)	signed
 QC	sle_stm_v2__cl55be2264	layout-to-replace	PD-LINT HIGH: LONG-DATA-LEG	QC-PLACE	re-route	replacement layout of the block (owner of the type)	signed
 QC	sle_stm_v2__cl7b3062fa	layout-to-replace	PD-LINT HIGH: LONG-DATA-LEG	QC-PLACE	re-route	replacement layout of the block (owner of the type)	signed
-QC	sle_su_l0__cl086d85ba	layout-to-replace	PD-LINT HIGH: CLUMP-AT-PINFACE	QC-STAGE	re-route	replacement layout of the block (owner of the type)	routed
+QC	sle_su_l0__cl086d85ba	layout-to-replace	PD-LINT HIGH: CLUMP-AT-PINFACE	QC-PLACE	re-route	replacement layout of the block (owner of the type)	signed
 QC	sle_su_l0__cl7a55c676	layout-to-replace	PD-LINT HIGH: BANK-HUGS-MACRO	QC-STAGE	re-route	replacement layout of the block (owner of the type)	routed
 QC	sle_su_l1__clc6d66f5b	layout-to-replace	PD-LINT HIGH: LONG-DATA-LEG	QC-PLACE	re-route	replacement layout of the block (owner of the type)	signed
 QC	slw_fw_v2__cl8537f156	layout-to-replace	PD-LINT HIGH: LONG-DATA-LEG	QC-PLACE	re-route	replacement layout of the block (owner of the type)	signed

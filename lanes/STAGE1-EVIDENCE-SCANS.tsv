@@ -1,4 +1,4 @@
-# 2026-12-24 22:41 EVIDENCE rows with the numbers of their pin-aware scan (sweep result of that database sha256). pins_expected: '-' until the scan is run with --expect-pins (TOOL-CHECKS guard)
+# 2026-12-24 23:12 EVIDENCE rows with the numbers of their pin-aware scan (sweep result of that database sha256). pins_expected: '-' until the scan is run with --expect-pins (TOOL-CHECKS guard)
 die	unit	odb_sha256	shorts	wired	nets	pins_inspected	pins_expected	pg	powered_macros	basis	merged_drc_witness_sha_run	scan_flag	scanner_cell_pins	scanner_version
 S81	bk_sel__t2	bec3c91afb56a2b8964fa0bd018a90b281a19c61ee2b1a94ca7e502dda3e9cf6	0	279745	279853	4750	-	-	7	EVIDENCE	-	pins-expected-unchecked	CELL-PINS-UNKNOWN	-
 S81	col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97	d53b346e4e5e509725293e2e7e4e00d29cbc5ef4a88919e5af9fc9afe58bc293	not scanned	-	-	-	-	-	-	EVIDENCE	-	NOT-SCANNED	-	-
@@ -607,7 +607,7 @@ QC	sle_stm_v2__cl55be2264	5b4f037993721d8747e7d88cb7064e4812b00cbb32be6e0bd0c446
 QC	sle_stm_v2__cl7b3062fa	bac42d695ed48036e4a778b18821b20b85d6a1defaa4e444e706201d67023e92	0	412403	412555	18689	-	-	0	EVIDENCE	-	pins-expected-unchecked	CELL-PINS-UNKNOWN	-
 QC	sle_stm_v3	ccb3c413a6bde841e6a7c0a3d1fe0d82f6ee4eb34ef81942a651e42c22b8a109	0	312328	312434	15316	-	-	0	EVIDENCE	-	pins-expected-unchecked	CELL-PINS-UNKNOWN	-
 QC	sle_su_c	2d3912bedd33c6cf3428f9b3b4252e19248422acfaba118b0c3755ae5fa210d7	0	431662	431955	11833	-	-	9	EVIDENCE	-	pins-expected-unchecked	NO-CELLS	-
-QC	sle_su_l0__cl086d85ba	be220b0affcafb0bdd9d636203e5e8b1ef325d3561933d7ce5091339b41bad05	0	251195	251225	4953	-	-	0	EVIDENCE	-	pins-expected-unchecked	CELL-PINS-UNKNOWN	-
+QC	sle_su_l0__cl086d85ba	9fb7eae97178ab3bc76565c311f668020ba5369ad2a4337b29cfe0f6c44e55ff	not scanned	-	-	-	-	-	-	EVIDENCE	-	NOT-SCANNED	-	-
 QC	sle_su_l0__cl7a55c676	5e4d3826ac1c005f20f728232d2776e6076db03a097bd24dc2a3e0cdbe07a81b	0	250312	250346	4992	-	-	0	EVIDENCE	-	pins-expected-unchecked	CELL-PINS-UNKNOWN	-
 QC	sle_su_l1__cl5ea486db	f0a5a3d8c5347d28e7acd5d8d12bb6b69a3de1e89c25a1b2773a85e83e8a0dab	0	275512	275555	7030	-	-	0	EVIDENCE	-	pins-expected-unchecked	CELL-PINS-UNKNOWN	-
 QC	sle_su_l1__clc6d66f5b	290b70f4259f44f63b74798081d5fe5ca161f6aee6838a4ad994f48d2e4edae7	0	293429	293506	7023	-	-	4	EVIDENCE	-	pins-expected-unchecked	NO-CELLS	3
