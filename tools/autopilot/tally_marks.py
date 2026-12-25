@@ -558,6 +558,11 @@ def set_sweep(lanes, rows=()):
             len(_BAD_CAVEAT), CAVEAT_TOKEN, "; ".join("%s %s %s" % x for x in _BAD_CAVEAT[:10])), file=sys.stderr)
     _apply_drc_truth(lanes, rows)        # COORD 12-24: the exact measurement of the SAME full sha replaces the older count, in both directions
     _edge_waive(lanes)
+    _PIN.clear()
+    try:
+        _PIN.update(pin_gap_rows(lanes))
+    except PinGapError as e:           # no ledger = nothing scanned = nothing proven on HEAD / QC; the publish path refuses before it gets here
+        print("TALLY WARNING PIN-GAP: %s" % e, file=sys.stderr)
     for row in rows:
         count = _CAVEAT.get(row.get("odb_sha256"))
         row["fam_drc"] = ("UNJUDGED candidates=%d (Lef58EolKeepOut M4-M7)" % count
@@ -812,8 +817,8 @@ def router_bound(r):
     return zero or (r.get("db_verified") or "") == "PASS"
 
 
-def drc_state(r):
-    """-> 'proven' (fresh drc_truth real 0 on the counted database sha, no DRC FAIL mark) / 'fail' (DRC FAIL mark, or a sweep real > 0 on the
+def _drc_state_no_pins(r):
+    """drc_state before the pin-gap condition -> 'proven' (fresh drc_truth real 0 on the counted database sha, no DRC FAIL mark) / 'fail' (DRC FAIL mark, or a sweep real > 0 on the
     counted sha) / 'unknown' (no sweep result for the counted database yet; the SWEPT row of the table says how many per die)"""
     real = _SWEEP.get(r.get("odb_sha256") or "")
     if "DRC FAIL:" in (r.get("die_obligation") or "") or (real or 0) > 0:
@@ -823,6 +828,91 @@ def drc_state(r):
     if real == 0 and not router_bound(r):
         return "unknown"            # real 0 alone is not proof: the router DRC must be bound to this database too (count_rule)
     return "proven" if real == 0 else "unknown"
+
+
+PIN_GAP_FILE = "evidence/PIN-GAP-RESULTS.tsv"
+PIN_GAP_COLUMNS = ("unit", "odb_sha256", "pairs", "min_gap_nm", "rule", "scan_file", "scan_sha256", "tool_sha256", "measured_at")
+PIN_GAP_BOXES = "pin_boxes"          # optional 10th column (COORD 12-24): how many pin boxes the scan read; once the header has it, a row with none or 0 is refused
+PIN_GAP_RULE = "rules_wide"          # COORD 12-24: this rule set decides (M7 end-to-end 72 nm); a row of another rule set proves nothing
+PIN_GAP_TOOLS = ("d236cb4180c730260604d630ace74ab58ac79352f45268661a3eebb3afca8ea2",       # hub PIN-GAP/rules_wide/pin_gap_rules.py: pair_gap_nm asks 72 nm tip to tip
+                 "e38ea1a22c571ee40b7dbec53f5ed366a3cce3bc00cd10de2b3d0873d67107c8")       # tools/die_plan/pin_gap_rules.py: pair_gap_wide_nm, the same verdict
+PIN_GAP_DIES = ("HEAD", "QC")        # where the condition binds; S81 and KV are reported only until COORD decides
+_PIN = {}            # full odb sha256 -> number of block-pin pairs closer than the rule; no entry = not scanned = never proven on PIN_GAP_DIES
+_PIN_SKIPPED = []    # (unit, sha12, reason) of every ledger row the LAST read refused
+
+
+class PinGapError(RuntimeError):
+    """PIN-GAP-RESULTS.tsv itself is unusable (missing, empty, wrong header, no valid row): nothing may be published.  A single bad ROW is skipped and named"""
+
+
+def pin_gap_rows(lanes):
+    """COUNT-AUDIT / COORD 12-24: the sweep reads routed shapes against pins but not two block pins against each other.  -> {full sha: pairs} from the pin-gap
+    ledger, bound to the full database sha only.  Two rows of one database: the worse count, named on stderr.  A malformed row is skipped and named (= no row)"""
+    del _PIN_SKIPPED[:]
+    path = Path(lanes) / PIN_GAP_FILE
+    try:
+        text = path.read_text()
+    except (OSError, UnicodeDecodeError) as e:
+        raise PinGapError("%s unreadable: %s" % (PIN_GAP_FILE, e))
+    lines = [ln for ln in text.splitlines() if ln.strip() and not ln.startswith("#")]
+    hdr = lines[0].split("\t") if lines else []
+    if hdr not in (list(PIN_GAP_COLUMNS), list(PIN_GAP_COLUMNS) + [PIN_GAP_BOXES]):
+        raise PinGapError("%s: the first row must be exactly %s, optionally followed by %s" % (PIN_GAP_FILE, " ".join(PIN_GAP_COLUMNS), PIN_GAP_BOXES))
+    out = {}
+    for k, ln in enumerate(lines[1:], 1):
+        c = ln.split("\t")
+        why = ""
+        if k == len(lines) - 1 and not text.endswith("\n"): why = "the last row ends without a newline: cut mid-write"
+        elif len(c) != len(hdr): why = "%d columns, expected %d" % (len(c), len(hdr))
+        elif not _HEX64.fullmatch(c[1]): why = "odb_sha256 is not 64 lowercase hex"
+        elif not _UINT.fullmatch(c[2]): why = "pairs %r is not a count" % c[2]
+        elif c[4] != PIN_GAP_RULE: why = "rule %r is not %s" % (c[4], PIN_GAP_RULE)
+        elif not (_HEX64.fullmatch(c[6]) and _HEX64.fullmatch(c[7])): why = "scan_sha256 / tool_sha256 is not 64 lowercase hex"
+        elif c[7] not in PIN_GAP_TOOLS: why = "tool %s is not one of the rules files with the 72 nm tip-to-tip rule" % c[7][:12]
+        elif not (c[0].strip() and c[5].strip() and c[8].strip()): why = "unit, scan_file or measured_at is blank"
+        elif len(hdr) > len(PIN_GAP_COLUMNS) and not (_UINT.fullmatch(c[9]) and int(c[9]) > 0): why = "pin_boxes %r: the scan read no pin box" % c[9]
+        if why:
+            _PIN_SKIPPED.append((c[0].strip() or "?", (c[1][:12] if len(c) > 1 else "") or "?", why))
+            continue
+        n = int(c[2])
+        if out.get(c[1], n) != n:
+            print("TALLY WARNING PIN-GAP: two rows of %s %s disagree (%d / %d pairs): the worse count is used" % (c[0], c[1][:12], out[c[1]], n), file=sys.stderr)
+        out[c[1]] = max(n, out.get(c[1], n))
+    for x in _PIN_SKIPPED:
+        print("TALLY WARNING PIN-GAP: SKIPPED ROW %s %s: %s" % x, file=sys.stderr)
+    if not out:
+        raise PinGapError("%s has no valid row" % PIN_GAP_FILE)
+    return out
+
+
+def drc_state(r):
+    """_drc_state_no_pins, and on HEAD / QC a 'proven' unit also needs a pin-gap scan of exactly the counted database with 0 pairs:
+    pairs > 0 -> 'fail', no row -> 'unknown'.  On S81 / KV the scan is only reported (pin_gap_line)"""
+    st = _drc_state_no_pins(r)
+    if r.get("die") not in PIN_GAP_DIES or st == "fail":
+        return st
+    pairs = _PIN.get(r.get("odb_sha256") or "")
+    if pairs:
+        return "fail"
+    return "unknown" if pairs is None else st
+
+
+def pin_gap_line(rows):
+    """the PIN-GAP line of PUBLISHED-COUNT: how many units that are proven without the condition have a scan, and which ones it withholds"""
+    sg = [r for r in rows if r["stage1"] == "yes" and r["signed"] == "yes"]
+    pn = lambda r: _PIN.get(r.get("odb_sha256") or "")
+    cand = [r for r in sg if r["die"] in PIN_GAP_DIES and _drc_state_no_pins(r) == "proven"]
+    held = ["%s %s (%s)" % (r["die"], r["unit"], "pin scan open" if pn(r) is None else "%d pin pairs" % pn(r)) for r in cand if pn(r) != 0]
+    out = "PIN-GAP: scanned %d of %d proven candidates, withheld: %s" % (sum(pn(r) is not None for r in cand), len(cand), ", ".join(held) or "none")
+    for d in ACTIVE:
+        if d not in PIN_GAP_DIES:
+            xs = [r for r in sg if r["die"] == d]
+            hit = [r["unit"] for r in xs if pn(r)]
+            out += "; %s report only: pin scan open %d of %d signed, with pin pairs %d%s" % (
+                d, sum(pn(r) is None for r in xs), len(xs), len(hit), " (%s)" % ", ".join(hit) if hit else "")
+    if _PIN_SKIPPED:
+        out += "; SKIPPED ledger rows %d: %s" % (len(_PIN_SKIPPED), "; ".join("%s %s: %s" % x for x in _PIN_SKIPPED))
+    return out + "\n"
 
 
 BYTES_GONE = ("COUNTED-BYTES-GONE.tsv",)
