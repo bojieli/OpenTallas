@@ -9238,7 +9238,7 @@ def s81_l20_idxrd2_recompose():
     dv_price single-user rate on the CURRENT MU3 geometry with only rom_slots changed (stage-hop cost of the extra
     stages).  Non-layer dies are not slot-law bound (held at 52; sensitivity: scaled + TP4-rounded).  A duplicated
     group copies the dies holding one layer's weights: ceil(layer_dies / 40)."""
-    import subprocess, tempfile
+    import os, subprocess, tempfile
     plan = json.loads((ROOT / "results/arch/s81_l20_1019/parent_model/inputs/current_mu3_plan.json").read_text())
     rows = {}
     for slots in (1130, 1070):
