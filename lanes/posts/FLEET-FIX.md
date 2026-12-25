@@ -4947,3 +4947,9 @@
 - 2026-12-24 17:52 PST FLEET-FIX [FLEET-FIX -> COORD] WAITER TABLE 01:52Z [intel2 back above 100 GB: new folders allowed, heavy routes still do not belong there (COORD); hosts under 50 GB scratch2 do not admit], waiting >15 min only, unfinished HEAD/QC first by age (epyc13 excluded as a target; epyc9 keeps 100 GB for HEAD; epyc7, epyc10, epyc14, intel2 open to all lanes (COORD 12-23); epyc10: no new job over 32 GB):
   42 min | SIGN-QC-QFD-OWN | .. | asked $(hostname | declared 16 -> keep (?) | client-blocked run.sh | admits now: epyc14,epyc8,intel3,epyc7,epyc9
   29 min | KV-TIME-SIGN | ../srv/opentallas-scratch2/claude/KV-TIME-SIGN | asked epyc10 | declared 75 -> keep (?) | gate@epyc10 ot-heavy: BLOCKED 20 min on civil-redfish by memory: SIMPLE_PEAK: MemAvailable 101 - 48 he | admits now: epyc14,epyc7
+- 2026-12-24 17:53 PST FLEET-FIX 30-min disk line 01:53:45Z (epyc7/8 DISK-3, epyc14 DISK-2)
+  epyc9 ? GB free, change n/a GB, top writer: no process >1 MB/min (container/overlay writes not per pid)
+  epyc10 ? GB free, change n/a GB, top writer: no process >1 MB/min (container/overlay writes not per pid)
+  epyc13 ? GB free, change n/a GB, top writer: no process >1 MB/min (container/overlay writes not per pid)
+  intel2 ? GB free, change n/a GB, top writer: no process >1 MB/min (container/overlay writes not per pid)
+  intel3 ? GB free, change n/a GB, top writer: no process >1 MB/min (container/overlay writes not per pid)

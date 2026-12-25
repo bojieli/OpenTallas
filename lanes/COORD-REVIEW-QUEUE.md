@@ -105337,3 +105337,9 @@ intel3: ok
   Also: "BIND_STREAM 1 pre-emit error(s): 1 name no type -> no stream records" (line 877), then "ADV_STN_SRC_HOP post-bind check SKIPPED: the bind already has errors" and "TYPE_RECEIPT NONE (unattributed errors block every type)". Scoped probe: EMIT 1/1 sle_su_c done at 122 s, BIND-RESET-CORE-CLASS mismatches=1 class other, R8_STALE 1 member / 514 bits (zz_r8_refreshed_e39b1f269ef7), LOCAL_RESET_RAW sle_su_c rst_rl_239 -> rst_rl_175.
   I read this as the same shape as the S4 failure (stale pair image for coll_regen). I do NOT know yet whether the bind finishes rc=0; plan_gate_pre (pid 1792706) is still running beside it. I will not start placement on a bind with a PENDING coll_regen and unattributed errors. Need from you / DIE-QC2: refresh the coll_regen pair image (or tell me which asbuilt copy to use), then I rebind. Bind pids 1777296/1777500 left running for now so the gate timing still shows; say if you want them ended (I end only those exact pids).
   c9cmp GRT: prerepair odb written 01:33, nonport hold step 01:47, still no 5_1_grt.odb. v4 cbn_q00: in 5_1_grt.tmp.log (pin-access DRT lines are within GRT, not detailed routing).
+- 2026-12-24 17:53 PST FLEET-FIX 30-min disk line 01:53:45Z (epyc7/8 DISK-3, epyc14 DISK-2)
+  epyc9 ? GB free, change n/a GB, top writer: no process >1 MB/min (container/overlay writes not per pid)
+  epyc10 ? GB free, change n/a GB, top writer: no process >1 MB/min (container/overlay writes not per pid)
+  epyc13 ? GB free, change n/a GB, top writer: no process >1 MB/min (container/overlay writes not per pid)
+  intel2 ? GB free, change n/a GB, top writer: no process >1 MB/min (container/overlay writes not per pid)
+  intel3 ? GB free, change n/a GB, top writer: no process >1 MB/min (container/overlay writes not per pid)
