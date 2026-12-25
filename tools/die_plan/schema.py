@@ -2200,6 +2200,9 @@ SCHEMA["properties"]["partition_types"]["additionalProperties"]["properties"]["p
         "boot_hold": {"type": "object", "additionalProperties": False, "required": ["inst", "link", "rst_n", "rom_rst_n"],
                       "properties": {**{k: {"type": "string", "minLength": 1} for k in ("inst", "link", "rst_n", "rom_rst_n", "note")},
                                      "hold": {"type": "integer", "minimum": 2048}}},
+        "rom_out": {"type": "object", "additionalProperties": False, "required": ["inst", "rom_rst_n", "fwd_epoch", "fwd_lrst_n"],
+                    "properties": {**{k: {"type": "string", "minLength": 1} for k in ("inst", "rom_rst_n", "fwd_epoch", "fwd_lrst_n", "ck", "note")},
+                                   "flush": {"type": "integer", "minimum": 64, "maximum": 1023}, "stages": {"type": "integer", "minimum": 4, "maximum": 32}}},
         "start_out": {"type": "object", "additionalProperties": False, "required": ["inst", "face"],
                       "properties": {k: {"type": "string", "minLength": 1} for k in ("inst", "face", "note")}}}}
 SCHEMA["properties"]["partition_types"]["additionalProperties"]["properties"]["relay_branch"] = {
