@@ -14,6 +14,7 @@ sys.path.insert(0, str(HERE))
 sys.path.insert(0, str(HERE.parent / "autopilot"))
 import gen_phys, kit_flow_refresh as K, master_slice, schema  # noqa: E401,E402
 from test_cons_kit import TINY  # noqa: E402
+from test_kit_contract import kit as clocked_kit  # noqa: E402,F401  (a kit with interior clock pins)
 
 TOOLS = ("kit_preflight", "kit_contract", "master_slice", "core_infra")
 
@@ -64,3 +65,26 @@ def test_refresh_of_an_older_kit_brings_the_file(kit, tmp_path):
     for name in TOOLS:
         r = start(kit, name)
         assert r.returncode == 0, r.stderr
+
+
+def test_a_resumed_48_nm_kit_goes_on_with_its_own_pins(clocked_kit, kit, tmp_path):                  # noqa: F811
+    """the kit was placed with 48 nm clock pins: a resume with today's tools must neither redraw them nor stop on them"""
+    for f in kit.iterdir():                               # the tools of a generated kit beside the clock pins of the fixture
+        if f.suffix == ".py" and not (clocked_kit / f.name).exists():
+            shutil.copy(f, clocked_kit)
+    kit, new = clocked_kit, "{0.0240 0.4800}"
+    assert new in (kit / "io.tcl").read_text()
+    (kit / "io.tcl").write_text((kit / "io.tcl").read_text().replace(new, "{0.0480 0.4800}"))
+    test_refresh_of_an_older_kit_brings_the_file(kit, tmp_path)
+    assert "{0.0480 0.4800}" in (kit / "io.tcl").read_text() and new not in (kit / "io.tcl").read_text()
+
+    def judge():
+        code = ("import sys, pathlib; sys.path.insert(0, %r); import kit_contract as c; e, i = c.clock_pin_geometry(pathlib.Path(%r)); print(len(e), len(i['pin_width_warnings']))"
+                % (str(kit), str(kit)))
+        r = subprocess.run([sys.executable, "-I", "-c", code], cwd=kit, capture_output=True, text=True)
+        assert r.returncode == 0, r.stderr
+        return [int(v) for v in r.stdout.split()[-2:]]
+    err, warn = judge()
+    assert err == 0 and warn > 0
+    (kit / "io.tcl").write_text((kit / "io.tcl").read_text().replace("{0.0480 0.4800}", "{0.0120 0.4800}"))
+    assert judge()[0] > 0                                 # control: a pin narrower than the minimum still stops

@@ -347,7 +347,7 @@ def test_partition_shared_landing_input_reports_the_snapped_edge_center(kit, mon
     pin["xy_um"] = nominal.copy()
     edges = [{"port": name, "tap_um": nominal}]
     plan = SimpleNamespace(types={"top": {"clock": {"landing_contract": contract, "edge_clocks": edges}}})
-    monkeypatch.setattr(GP, "_snap_tap", lambda *_: (x, y))
+    monkeypatch.setattr(GP, "_snap_tap", lambda *_, **_kw: (x, y))
     budget = kit / "budget.json"
     doc = json.loads(budget.read_text())
     doc["clock"]["edge_clocks"] = [{"name": name, "xy": [x, y]}]
@@ -608,7 +608,7 @@ def test_gen_core_tap_pin_moves_off_obstructing_macro_edge(monkeypatch):
     taps = [("clk_c0", 50.0, 100.06, {}), ("clk_c1", 150.0, 150.0, {}), ("clk_c2", 50.0, 120.0, {})]
     monkeypatch.setattr(G.S, "core_taps", lambda p, t: taps)
     monkeypatch.setattr(G, "entry_block_boxes", lambda p, t, root=None: [(20.0, 100.0, 80.0, 40.0 + 100.0)])
-    monkeypatch.setattr(G, "_snap_tap", lambda p, x, y, pg_legal=True: (round(x / 0.144) * 0.144,
+    monkeypatch.setattr(G, "_snap_tap", lambda p, x, y, pg_legal=True, tn=None: (round(x / 0.144) * 0.144,
                                                                         round(y / 0.144) * 0.144))
     got = {n: (x, y) for n, x, y in G.core_tap_pins(P, "tp")}
     x0, y0 = got["clk_c0"]
