@@ -17,6 +17,7 @@ source $::env(SCRIPTS_DIR)/load.tcl
 load_design 4_cts.odb 4_cts.sdc
 set R $::env(RESULTS_DIR)
 set block [ord::get_db_block]
+set ot_gate_existing [lmap i [[ord::get_db_block] getInsts] {$i getName}]
 proc qc1s {args} { puts "QC1S [join $args { }]" }
 if {[info exists ::env(OT_KIT_PRE_GRT)] && $::env(OT_KIT_PRE_GRT) ne ""} { source $::env(OT_KIT_PRE_GRT) }
 read_spef $R/6_final.spef
@@ -67,6 +68,12 @@ foreach nm [dict keys $dirty] {
   if {$w ne "NULL" && $w ne ""} { odb::dbWire_destroy $w; incr ndes }
 }
 qc1s data_wires_destroyed $ndes
+# ECO PLACE GATE (tools/die_plan/eco_place_gate.tcl): no route on an illegal placement or on new cells without power/ground
+if {![llength [info procs ot_eco_place_gate]]} {
+  foreach g [list [expr {[info exists ::env(OT_ECO_GATE_TCL)] ? $::env(OT_ECO_GATE_TCL) : ""}] [file join [file dirname [info script]] eco_place_gate.tcl] [file join [file dirname [info script]] .. .. .. .. tools die_plan eco_place_gate.tcl] /work/eco_place_gate.tcl /out/eco_place_gate.tcl eco_place_gate.tcl] { if {$g ne "" && [file exists $g]} { source $g; break } }
+  if {![llength [info procs ot_eco_place_gate]]} { puts "ECO PLACE GATE FAIL eco_place_gate.tcl not found (set OT_ECO_GATE_TCL)"; exit 1 }
+}
+ot_eco_place_gate $ot_gate_existing {hold_1s.tcl}
 global_route -end_incremental
 ot_clk_freeze_assert post_grt
 write_guides $R/route_eco.guide

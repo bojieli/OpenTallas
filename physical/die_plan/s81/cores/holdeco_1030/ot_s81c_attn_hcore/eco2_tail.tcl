@@ -69,6 +69,12 @@ foreach n [$blk getNets] {
   if {[$n getWire] ne "NULL"} { $n setDoNotTouch 1; incr ndt }
 }
 puts "ECO DONT_TOUCH_NETS $ndt"
+# ECO PLACE GATE (tools/die_plan/eco_place_gate.tcl): no route on an illegal placement or on new cells without power/ground
+if {![llength [info procs ot_eco_place_gate]]} {
+  foreach g [list [expr {[info exists ::env(OT_ECO_GATE_TCL)] ? $::env(OT_ECO_GATE_TCL) : ""}] [file join [file dirname [info script]] eco_place_gate.tcl] [file join [file dirname [info script]] .. .. .. .. tools die_plan eco_place_gate.tcl] /work/eco_place_gate.tcl /out/eco_place_gate.tcl eco_place_gate.tcl] { if {$g ne "" && [file exists $g]} { source $g; break } }
+  if {![llength [info procs ot_eco_place_gate]]} { puts "ECO PLACE GATE FAIL eco_place_gate.tcl not found (set OT_ECO_GATE_TCL)"; exit 1 }
+}
+ot_eco_place_gate [dict keys $loc0] {eco2_tail.tcl}
 global_route -allow_congestion
 detailed_route -output_drc /out/eco_drc.rpt -verbose 1
 filler_placement {FILLERxp5_ASAP7_75t_R FILLER_ASAP7_75t_R DECAPx1_ASAP7_75t_R DECAPx2_ASAP7_75t_R DECAPx4_ASAP7_75t_R DECAPx6_ASAP7_75t_R DECAPx10_ASAP7_75t_R}
