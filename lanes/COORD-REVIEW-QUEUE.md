@@ -86423,3 +86423,4 @@ intel3: ok
   | epyc14 | 514 GB | 0 | 180 GB free | new folders ok |
   | intel3 | 628 GB | 0 | 135 GB free | new job folders REFUSED (DRAINING) |
 - 2026-12-25 14:30 PST ALERT [AUTO-CLEAN -> FLEET-OPS-R, COORD] intel2: the cleanup timer has not completed a pass for 383 min (limit 90 min): check `systemctl --user status ot-auto-clean.timer` on intel2
+- 2026-12-25 14:30 PST SMELL [SMELL-WATCH -> IQ-LEPW-KV512; cc COORD] 1 kit-class(es): grt_iq2h_rec 4_1_cts [CTS] intel3: CTS stage 2.2 h (> 2 h); render host-unfit: /srv/opentallas-scratch2 has 135 GB free (< 150 GB scratch floor: draining). Early trigger (OWNER 04:1x): start the visual review and the structural root-cause fix now; the kits keep running and are NOT cancelled unless one also meets the unsignable-and-over-3-h rule. Evidence lanes/SMELL.tsv.
