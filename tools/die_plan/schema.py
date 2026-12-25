@@ -2163,6 +2163,7 @@ SCHEMA["properties"]["partition_types"]["additionalProperties"]["properties"]["r
                                "sinks": {"type": "array", "minItems": 1, "items": {"type": "string", "minLength": 1}}}}}}}}
 # S81-RLYBR-1 11-19 (COORD family class, relay_branch.py): per-branch copies of a relay whose sinks fit no common reach box
 # (bind.py, 0 added stages per copy; far branches also carry relay_depth sink rows)
+# flush max / hold min: the two rows sit in two dies' plans, so the schema alone keeps the KV hold longer than the ROM release
 # KV-ROM pair link 12-25 (pair_cdc.py): cells of the forwarded epoch / reset pads, clock + reset receiver; absent = byte-identical
 SCHEMA["properties"]["partition_types"]["additionalProperties"]["properties"]["pair_cdc"] = {
     "type": "object", "additionalProperties": False, "required": ["elastic_depth"], "properties": {
@@ -2171,7 +2172,10 @@ SCHEMA["properties"]["partition_types"]["additionalProperties"]["properties"]["p
             "properties": {"inst": {"type": "string", "minLength": 1}, "note": {"type": "string"},
                            "cell": {"enum": ["ot_pair_strobe_tx", "ot_pair_strobe_rx", "ot_pair_rst_rx"]}}}},
         "ckrst": {"type": "object", "additionalProperties": False, "required": ["inst"],
-                  "properties": {"inst": {"type": "string", "minLength": 1}, "flush": {"type": "integer", "minimum": 64}, "note": {"type": "string"}}}}}
+                  "properties": {"inst": {"type": "string", "minLength": 1}, "flush": {"type": "integer", "minimum": 64, "maximum": 512}, "note": {"type": "string"}}},
+        "boot_hold": {"type": "object", "additionalProperties": False, "required": ["inst", "link", "rst_n", "rom_rst_n"],
+                      "properties": {**{k: {"type": "string", "minLength": 1} for k in ("inst", "link", "rst_n", "rom_rst_n", "note")},
+                                     "hold": {"type": "integer", "minimum": 2048}}}}}
 SCHEMA["properties"]["partition_types"]["additionalProperties"]["properties"]["relay_branch"] = {
     "type": "array", "items": {"type": "object", "additionalProperties": False, "required": ["inst", "copies"],
         "properties": {"inst": {"type": "string", "minLength": 1}, "optional": {"type": "boolean"}, "note": {"type": "string"},

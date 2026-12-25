@@ -131,3 +131,66 @@ def test_port_form_equals_the_bump_ports():
     for d, n in P.CKRST_PORTS:
         b = dict(dir=d, width=1, dport=n)
         assert eval(form) == "    " + P.port_text(d, n) and eval(form) + "," in o.split("\n")
+
+
+B = """module kv_part (
+    input  wire clk
+);
+    wire [0:0] boot_q;
+    wire [0:0] link_q;
+    wire [0:0] die_q;
+    ot_other #(.W(2)) u_other (.host_boot_begin(boot_q[0]), .clk(clk));
+    qkd_link #(.NL(2), .TXDP(5)) u_d2d_kv (
+        .ck(clk),
+        .host_boot_begin(boot_q[0]),
+        .rst_n(link_q[0])
+    );
+endmodule
+"""
+BH = {"inst": "u_pair_boot_hold", "link": "u_d2d_kv", "rst_n": "link_q[0]", "rom_rst_n": "die_q[0]"}
+
+
+def test_boot_hold_sits_only_in_front_of_the_named_link():
+    o = P.apply(B, {"boot_hold": BH})
+    assert o.count("u_pair_boot_hold_go") == 3 and ".req_i(boot_q[0])" in o and "u_other (.host_boot_begin(boot_q[0])" in o
+    assert "        .host_boot_begin(u_pair_boot_hold_go),\n" in o and "#(.HOLD(2048))" in o
+    assert ".rst_n(link_q[0]), .rom_rst_n(die_q[0])" in o       # swapped, the hold would protect nothing
+    keep = [x for x in o.split("\n") if "u_pair_boot_hold" not in x]
+    assert keep == [x for i, x in enumerate(B.split("\n")) if i != 9]
+
+
+@pytest.mark.parametrize("chg,msg", [({"link": "u_none"}, "0 instance"), ({"rst_n": "nope_q[0]"}, "no signal"),
+                                     ({"rom_rst_n": "nope"}, "no signal"), ({"inst": "u_other"}, "already used")])
+def test_boot_hold_refusals(chg, msg):
+    with pytest.raises(P.PairCdcError, match=msg):
+        P.apply(B, {"boot_hold": {**BH, **chg}})
+
+
+def test_boot_hold_outlasts_the_rom_reset():
+    """default HOLD >= receiver FLUSH + synchroniser + twice the longest spine (149 stages), read from the RTL"""
+    r = P.Path(__file__).resolve().parents[2] / "rtl/qwen_split"
+    num = lambda f, n: int(P.re.search(r"\b" + n + r" = (\d+)", (r / f).read_text()).group(1))
+    assert num("ot_pair_boot_hold.sv", "HOLD") == 2048 >= num("ot_pair_ckrst_rx.sv", "FLUSH") + num("ot_pair_ckrst_rx.sv", "SYNC") + 2 * (149 + 259)
+
+
+def test_the_schema_keeps_the_hold_longer_than_any_allowed_flush():
+    import schema
+    row = schema.SCHEMA["properties"]["partition_types"]["additionalProperties"]["properties"]["pair_cdc"]["properties"]
+    assert row["boot_hold"]["properties"]["hold"]["minimum"] >= row["ckrst"]["properties"]["flush"]["maximum"] + 3 + 2 * (149 + 259)
+
+
+def test_the_binder_call_stops_when_the_define_selects_nothing(tmp_path):
+    """bind.py has one call, bind_text; it looks the store's users up itself"""
+    src = (P.Path(__file__).resolve().parent / "bind.py").read_text()
+    assert src.count("pair_cdc.bind_text(text, t, self.ab, self.base)") == 1 and "pair_cdc.check_store" not in src and "pair_cdc.apply" not in src
+    (tmp_path / "rtl").mkdir()
+    (tmp_path / P.LAND_FILE).parent.mkdir(parents=True)
+    (tmp_path / P.LAND_FILE).write_text((P.Path(__file__).resolve().parents[2] / P.LAND_FILE).read_text())
+    ports = "(input wire ck, input wire host_boot_begin, input wire rst_n)"
+    t = {"verilog_defines": [P.DEFINE], "pair_cdc": {"elastic_depth": 16, "boot_hold": BH}}
+    leaf = tmp_path / "rtl" / "link.sv"
+    leaf.write_text(f"module ot_other (input wire host_boot_begin, input wire clk);\nendmodule\nmodule qkd_link {ports};\nendmodule\n")
+    with pytest.raises(P.PairCdcError, match="selects nothing"):
+        P.bind_text(B, t, {"rtl_roots": ["rtl"]}, tmp_path)
+    leaf.write_text(leaf.read_text().replace(f"qkd_link {ports};", f"qkd_link {ports};\n`ifdef {P.DEFINE}\n    {P.Path(P.LAND_FILE).stem} u_l (.ck(ck));\n`endif"))
+    assert "ot_pair_boot_hold" in P.bind_text(B, t, {"rtl_roots": ["rtl"]}, tmp_path)

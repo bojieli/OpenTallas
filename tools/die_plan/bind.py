@@ -6501,10 +6501,7 @@ class Binder:
         if t.get("pair_cdc"):     # KV-ROM pair link: synchronisers / clock + reset receiver of the forwarded pads (pair_cdc.py)
             import pair_cdc
             try:
-                pair_cdc.check_store(t["pair_cdc"], t.get("verilog_defines"), self.ab.get("defines"), self.base,
-                                     pair_cdc.store_users(text, self.base, self.ab.get("rtl_roots", ["rtl"]), self.ab.get("files", []),
-                                                          self.ab.get("prefer", [])))
-                text = pair_cdc.apply(text, t["pair_cdc"])
+                text = pair_cdc.bind_text(text, t, self.ab, self.base)
             except pair_cdc.PairCdcError as exc:
                 raise BindError(f"pair_cdc {tn}: {exc}") from exc
         return text, pnames
