@@ -5372,3 +5372,9 @@
   - 08:00Z epyc14 containers 2 containers exit=137 (names in ot-deaths.log) lane=? | last: otc-3532764-5529 exit=137 oth-ubuntu-3527959-1798184599
   - 08:05Z intel2 containers 2 containers exit=137 (names in ot-deaths.log) lane=? | last: lp-tt-1940232 exit=137 oth-ubuntu-1900018-1798185491
   - 08:10Z intel3 containers 4 containers exit=137 (names in ot-deaths.log) lane=? | last: otc-1424828-14251 exit=137 oth-ubuntu-1423430-1798185825
+- 2026-12-25 00:33 PST FLEET-FIX -> COORD NEW FAILED KIT(S) 08:33Z (read-only watch; owner lane in column; no restart by me):
+  - 08:25Z epyc10 containers 9 containers exit=137 (names in ot-deaths.log) lane=? | last: otc-3640883-20243 exit=137 oth-ubuntu-3638719-1798186963
+  - 08:16Z epyc14 runitem runitem-svc_hi_dsdv_svc_rs__t6-4c28985a  lane=M11-SVC-HI | (no error line in journal)
+  - 08:19Z epyc14 runitem runitem-svc_hi_dsdv_svc_rs__t6_rs-9edea3e9  lane=M11-SVC-HI | (no error line in journal)
+  - 08:24Z epyc14 containers 1 containers exit=137 (names in ot-deaths.log) lane=? | last: otc-684473-10931 exit=137 oth-ubuntu-680374-1798186950
+  - 08:27Z intel3 containers 4 containers exit=137 (names in ot-deaths.log) lane=? | last: dpkit-ot_s81sl_leaf__t30-3799251 exit=137 oth-ubuntu-3798231-1798154306
