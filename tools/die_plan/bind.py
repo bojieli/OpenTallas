@@ -9419,6 +9419,15 @@ def kit_filelist_outside(files, roots):
     return bad
 
 
+def kit_leaf_modules(btxt, bound_primitives):
+    """the modules the bound text BTXT instantiates whose sources the kit needs, without the binder's own cells; the cells of a
+    pair_cdc row stand behind a keep attribute and are added by name"""
+    import pair_cdc
+    return sorted((set(re.findall(r"^\s+(\w+)\s+(?:#\(.*?\)\s+)?u_\w+\s*\(", btxt, re.M)) -
+                   set(re.findall(r"^module\s+(\w+)", btxt, re.M)) - bound_primitives -
+                   {"ot_dp_st", "ot_dp_dly", "ot_dp_dly_keep", "ot_dp_or", "ot_dp_and", "ot_dp_rsync", "ot_reset_sync", "ot_dp_rrelay", "ot_dp_rrelay_nl", "ot_dp_rgate", "ot_dp_rsync_s2", "ot_dp_rsync_s3", "ot_dp_lockq", "ot_dp_rtail"}) | pair_cdc.kit_leaves(btxt))
+
+
 def cmd_kit_rtl(a):
     """bind.py kit-rtl PLAN --out BIND_OUT --type T [--variant V] [--kit DIR]  (COORD 18:04 G3 KIT RTL OWNERSHIP)
     The G3 kit RTL of plan partition type T = the BOUND partition module (bind.py output: as-built leaves, boundary
@@ -9815,9 +9824,7 @@ def cmd_kit_rtl(a):
     # source-tree leaf index. In particular ot_dp_lk appears in D26 lockup kits.
     bind_cells = (out / "rtl" / "bind_cells.sv").read_text()
     bound_primitives = set(re.findall(r"^\s*module\s+(\w+)", bind_cells, re.M))
-    leafm = sorted(set(re.findall(r"^\s+(\w+)\s+(?:#\(.*?\)\s+)?u_\w+\s*\(", btxt, re.M)) -
-                   set(re.findall(r"^module\s+(\w+)", btxt, re.M)) - bound_primitives -
-                   {"ot_dp_st", "ot_dp_dly", "ot_dp_dly_keep", "ot_dp_or", "ot_dp_and", "ot_dp_rsync", "ot_reset_sync", "ot_dp_rrelay", "ot_dp_rrelay_nl", "ot_dp_rgate", "ot_dp_rsync_s2", "ot_dp_rsync_s3", "ot_dp_lockq", "ot_dp_rtail"})
+    leafm = kit_leaf_modules(btxt, bound_primitives)
     if spb_geometry:
         leafm = [name for name in leafm if name != 'ot_hbm_spb0_regs']
     picks = {}
