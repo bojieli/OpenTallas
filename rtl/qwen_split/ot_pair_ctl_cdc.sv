@@ -20,10 +20,10 @@ module ot_pair_strobe_tx #(parameter integer W = 1, D = 5, HOLD = 4) (
 );
     initial if (D < 2 || HOLD < 3) $error("ot_pair_strobe_tx: D >= 2 and HOLD >= 3 required");
     reg [W-1:0] r [0:D+HOLD-3];              // r[D-2] is the last stage before q; the later ones keep q high
-    reg [W-1:0] any; integer i;
-    always @* begin any = {W{1'b0}}; for (i = D - 2; i < D + HOLD - 2; i = i + 1) any = any | r[i]; end
+    reg [W-1:0] any;
+    always @* begin any = {W{1'b0}}; for (int i = D - 2; i < D + HOLD - 2; i = i + 1) any = any | r[i]; end
     always @(posedge clk) begin
-        r[0] <= d; for (i = 1; i < D + HOLD - 2; i = i + 1) r[i] <= r[i-1];
+        r[0] <= d; for (int j = 1; j < D + HOLD - 2; j = j + 1) r[j] <= r[j-1];
         q <= any;                            // flop at the pad: no glitch on the package wire
     end
 endmodule

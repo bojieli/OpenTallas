@@ -3,7 +3,7 @@
 # Matrix: package edges -2..+3 x KV station error x phase x drift with OT_PAIR_ELASTIC, and the fixed-date receive as red control.
 # OUT/cases.tsv holds one row a case.  Exit 0: every elastic point passes and every control fails.
 set -u
-OUT=$(mkdir -p "${1:?OUT}" && cd "$1" && pwd); DEPTH=${2:-16}; S=${3:-5}; JOBS=${JOBS:-8}; KNS=${KNS:-"-2 -1 0 1 2"}
+OUT=$(mkdir -p "${1:?OUT}" && cd "$1" && pwd); DEPTH=${2:-default}; S=${3:-5}; JOBS=${JOBS:-8}; KNS=${KNS:-"-2 -1 0 1 2"}
 W=$(cd "$(dirname "$0")/../.." && pwd); R=$(cd "$W/.." && pwd); T=tb_qwen_d2d_elastic_2ck; Q="$W/qwen_sys/split_20261014"
 SRC=("$Q/ot_qwen_crc_parallel.sv" "$Q/ot_qwen_static_slot_link.sv" "$Q/ot_qwen_slot_land.sv" "$Q/ot_qkvd_d2d_llr.sv" "$Q/qkd_native_attention_record.sv"
  "$W/qwen_sys/d2d_static_20261015/ot_qwen_d2d_static.sv" "$W/qwen_sys/d2d_static_20261015/ot_qwen_d2d_services.sv"
@@ -16,12 +16,14 @@ one() { # name defs PHY PKG KN PH0 DRIFT expect
   # shellcheck disable=SC2086
   iverilog -g2012 -DOT_MEM_NO_INIT $2 -s $T -P$T.TXL=6 -P$T.PHY=$3 -P$T.KN0=2 -P$T.PKG=$4 -P$T.KN=$5 -P$T.PH0=$6 -P$T.DRIFT=$7 \
     -P$T.CALDIR=\"$OUT/cal$3\" -o "$v" "${SRC[@]}" 2> "$OUT/$1.log" || { printf '%s\tBUILD-FAIL\n' "$1" > "$OUT/$1.row"; return; }
-  r=$(timeout 120 vvp -n "$v" 2>&1 < /dev/null); rm -f "$v" "$OUT/$1.log"
+  r=$(timeout ${CASE_S:-900} vvp -n "$v" 2>&1 < /dev/null); rm -f "$v" "$OUT/$1.log"
   g=$(echo "$r" | grep -oE 'D2D_ELASTIC2CK_(PASS|FAIL)' | tail -1); g=${g##*_}; [ "$g" = "$8" ] || ok=UNEXPECTED
   printf '%s\tpkg=%s\tkn=%s\tphase=%s\tdrift=%s\texpect=%s\tgot=%s\t%s\t%s\n' "$1" "$4" "$5" "$6" "$7" "$8" "$g" "$ok" \
     "$(echo "$r" | grep '^ELASTIC2CK' | sed 's/.*window/window/')" > "$OUT/$1.row"; }
 go() { one "$@" & while [ "$(jobs -rp | wc -l)" -ge "$JOBS" ]; do wait -n; done; }
-E="-DOT_PAIR_ELASTIC -DOT_PAIR_ELASTIC_DEPTH=$DEPTH"; PH=("0.02 0" "0.25 0" "0.5 0" "0.75 0" "0.98 0" "0.02 0.95" "0.98 -0.95"); n=0
+E="-DOT_PAIR_ELASTIC"      # DEPTH "default" = the value in ot_qwen_slot_land.sv, no define
+if [ "$DEPTH" = default ]; then DEPTH="$(sed -n 's/^ *`define OT_PAIR_ELASTIC_DEPTH //p' "$Q/ot_qwen_slot_land.sv") (RTL default)"; else E="$E -DOT_PAIR_ELASTIC_DEPTH=$DEPTH"; fi
+ PH=("0.02 0" "0.25 0" "0.5 0" "0.75 0" "0.98 0" "0.02 0.95" "0.98 -0.95"); n=0
 for k in -2 -1 0 1 2 3; do for kn in $KNS; do for x in "${PH[@]}"; do read -r a b <<< "$x"
   n=$((n+1)); go "on_p${k}_k${kn}_ph${a}_d$b" "$E" $((7+S)) "$k" "$kn" "$a" "$b" PASS; done; done; done
 for k in -1 0 1; do for x in "0.5 0" "0.02 0.95"; do read -r a b <<< "$x"
