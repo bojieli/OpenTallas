@@ -1110,14 +1110,38 @@ module dsdv_bk_selids #(
     // plain unreset copy of vo), so they equal the old combinational values every cycle after the first edge: 0 cycles.
     // Both are read only under wv (armed, reset 0, set by a jctl at least one edge after reset release).
     wire [15:0] lv_d = vo[99:84];
+`ifdef OT_BKSEL_HCNT
+    // S81-BKSEL-HCNT 12-25 (opt-in, 0 cycles, needs OT_BKSEL_IDSP): the 16 bits are counted in two halves before the register, each as a
+    // number and as the flags "more than i"; the halves are joined after it.  cnt and gt keep their value in every cycle.  Trial placement
+    // of bk_sel__t2 with IDSP: vo_s[90] (core output, 150 ps after the local clock) -> cnt[3] 20 points, TT -40.8; gt +22.7.
+    reg [3:0] ca_d, cb_d, ca, cb; reg [7:0] ta, tb; reg pre;
+    always @* begin
+        ca_d = 4'd0; cb_d = 4'd0;
+        for (int i = 0; i < 8; i++) begin ca_d = ca_d + 4'(lv_d[i]); cb_d = cb_d + 4'(lv_d[8 + i]); end
+    end
+    always @(posedge ck) begin
+        ca <= ca_d; cb <= cb_d; pre <= ((lv_d + 16'd1) & lv_d) == 16'd0;
+        for (int i = 0; i < 8; i++) begin ta[i] <= ca_d > 4'(i); tb[i] <= cb_d > 4'(i); end
+    end
+    wire [4:0] cnt = 5'(ca) + 5'(cb);
+    wire [8:0] ha = {ta, 1'b1}, hb = {tb, 1'b1};                            // [j]: the half holds at least j
+    always @* begin
+        gt = 16'd0;
+        for (int i = 0; i < 16; i++) for (int j = 0; j < 9; j++)
+            if (i + 1 >= j && i + 1 - j < 9) gt[i] = gt[i] | (ha[j] & hb[i + 1 - j]);
+    end
+`else
     reg [4:0] cnt_d; reg [4:0] cnt; reg pre;
     always @* begin cnt_d = 5'd0; for (int i = 0; i < 16; i++) cnt_d = cnt_d + 5'(lv_d[i]); end
     always @(posedge ck) begin cnt <= cnt_d; pre <= ((lv_d + 16'd1) & lv_d) == 16'd0; end
+`endif
 `ifdef OT_BKSEL_IDSP
     integer ig;
     always @(posedge ck) begin
         nz <= lv_d != 16'd0; jnz <= vo[61:52] != 10'd0;
+`ifndef OT_BKSEL_HCNT
         for (ig = 0; ig < 16; ig = ig + 1) gt[ig] <= cnt_d > 5'(ig);
+`endif
     end
 `else
     wire nz = cnt != 5'd0, jnz = cp[40:31] != 10'd0;
