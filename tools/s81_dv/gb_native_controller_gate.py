@@ -6,7 +6,6 @@ mechanism, not frame ROM identity, arithmetic or whole-frame retirement.
 """
 import argparse, hashlib, json, os, subprocess, sys
 from pathlib import Path
-from unittest.mock import patch
 ROOT=Path(__file__).resolve().parents[2]
 sys.path[:0]=[str(ROOT/'tools/s81_dv/layer_prog'),str(ROOT/'tools/s81_static_control')]
 import xs_calendar as C
@@ -18,8 +17,8 @@ def main():
  P=read('pq_phase0.viamap.hex');S=sum([read(f'pq_stream{k}.viamap.hex') for k in range(4)],[])
  ph=[C.phase_word(P,n) for n in range(1024) if P[2*n]]
  q=next(x['ph'] for x in ph if not x['bf']);bf=next(x['ph'] for x in ph if x['bf']);phases=[q,bf,q]
- with patch.dict(os.environ,{'OT_XS_Q_CPR':'0'}):old=C.compile_pipeline(P,S,phases,0,256,cfg_lead=52)
- with patch.dict(os.environ,{'OT_XS_Q_CPR':'1'}):new=C.compile_pipeline(P,S,phases,0,256,cfg_lead=52)
+ old=C.compile_pipeline(P,S,phases,0,256,cfg_lead=52)
+ new=C.compile_pipeline(P,S,phases,0,256,cfg_lead=52,q_go_lead=1)
  # Independent semantic assertion: CFG, requests, addresses and retire bits never move.
  mask=(1<<65)|(3<<66);end=max(max(old['rows']),max(new['rows']))+80
  for t in range(end):

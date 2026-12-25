@@ -40,6 +40,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import math
 import re
 import shutil
@@ -70,6 +71,7 @@ ND = 8                        # xs issuer delay-line depth
 # ---- programme layout (iterations = frame-bench edges)
 T_OFFCFG, GW_IT, GA0, TS = 24, 150, 200, 300
 ACC = 20                      # accept row; cfg row ACC + 20
+CFG_TO_GO_MIN = 52            # configuration to go of an element: 48 is the limit simulated on bound columns (1L01 48, 0L01 / 2L01 47, 12-25) + 4 margin
 OFF = 37
 
 
@@ -130,21 +132,58 @@ def ring_order(nbeat, slc):
     return [own, W, E]
 
 
-def q_command_lead(fam):
-    """CPR captures Q go/tag once; BF16 phases retain their original launch.
+def q_command_lead(fam, q_go_lead):
+    """edges the go of an FP8 phase is sent ahead (lower_xs.q_command_lead on a bound die: what its q elements and its frames' stages need).
 
-    Match frame_wrap --cpr with OT_XS_Q_CPR=1. The launch row alone
-    advances: the element's internal go, stream requests and return edges stay
-    at their existing logical times.
-    """
-    if fam:
-        return 0
-    import os
-    return int(os.environ.get('OT_XS_Q_CPR', '0') == '1')
+    In a pipeline the configuration and accept rows go with it, so configuration to go and go to the next configuration keep their
+    measured distances.  Stream requests and return edges stay at their logical times; BF16 phases keep their launch."""
+    if type(q_go_lead) is not int or q_go_lead < 0:
+        raise ValueError(f'q go lead {q_go_lead!r}: a number of edges')
+    return 0 if fam else q_go_lead
 
 
-def compile_phase(P, S, ph, slc, mutant=None):
-    """the xs programme of one field phase: calendar rows, is_d words, gather arrivals, predicted shift D"""
+# BF word hold (12-25): the bound frames bring the x2 word up to 2 edges late or 1 edge early against xa / xb of the same word.
+# Each BF word is sent on 4 consecutive beats; only the third carries the position the front matches (the others carry pos ^ 2:
+# pos[0] stays, so the x parity of the streamer does not change).  A front may then use data from 2 beats before to 1 beat after
+# the matching one: match minus data = -BF_HOLD[0] .. +BF_HOLD[1] (frame_schedule_asb --front-ages checks every front of the plan).
+# Words cannot be closer than 4 edges (one issue an edge, 4 issues a word) nor 5 to 7 (front FIFO of 8 issues, integer issue period).
+BF_HOLD = (2, 1)
+BF_HOLD_LATE = 3              # edges the first match moves behind its unheld beat
+BF_HOLD_POS = 2               # pos of the beats that must not match
+
+
+def hold_beats(words, offs, hold=BF_HOLD):
+    """[(edge offset, word index, matches)] of a BF phase whose words are held; the no-op words of the stream are not sent"""
+    b, a = hold
+    out, t = [], None
+    for i, (w, o) in enumerate(zip(words, offs)):
+        if not w & 1:
+            continue
+        t = o + BF_HOLD_LATE if t is None else max(o + BF_HOLD_LATE, t + a + b + 1)
+        out += [(t + d, i, d == 0) for d in range(-b, a + 1)]
+    return out
+
+
+def ring_arrivals(path, slc, nbeat):
+    """[(edge, source, beat)] of slice slc from a compiled ring schedule (tools/s81_slice/ring_schedule.py --out): the first arrival of
+    the whole gather is GA0.  A gather of fewer beats uses the same slots.  The different command dates of the slices are not in here:
+    the slice offset takes them (ring_xs_gen.py)."""
+    a = json.loads(Path(path).read_text())['arrivals']
+    names = [f's_{i // 2}{"SN"[i % 2]}' for i in range(16)]
+    if sorted(a) != sorted(names) or not 0 < nbeat <= 80:
+        raise ValueError(f'ring schedule {path}: 16 slices and 1..80 beats needed, got {len(a)} slices, {nbeat} beats')
+    t0 = min(d for v in a.values() for d, _, _ in v)
+    got = [(GA0 + d - t0, src, b) for d, src, b in a[names[slc]] if b < nbeat]
+    if sorted(b for _, _, b in got) != list(range(nbeat)):
+        raise ValueError(f'ring schedule {path}: slice {names[slc]} does not get every beat once')
+    return got
+
+
+def compile_phase(P, S, ph, slc, mutant=None, bf_hold=None, q_go_lead=0, ring=None):
+    """the xs programme of one field phase: calendar rows, is_d words, gather arrivals, predicted shift D
+    ring (or OT_XS_RING_SCHEDULE) = file of the compiled ring all-gather; None = the ideal arrivals, one beat an edge from each side
+    bf_hold = (beats before, beats after) the matching one, for a BF phase of a bound die; None = every word sent once;
+    q_go_lead = edges the launch row of an FP8 phase goes ahead (lower_xs.q_command_lead); configuration and accept stay"""
     from pq_calendar import action_word
     pw = phase_word(P, ph)
     fam, K, nb, sbase = pw['bf'], pw['K'], pw['nb'], pw['sbase']
@@ -158,16 +197,20 @@ def compile_phase(P, S, ph, slc, mutant=None):
             assert k not in r or r[k] == v, (t, k, r.get(k), v)
             r[k] = v
     a, tc = ACC, ACC + 20
+    if CFG_TO_GO - q_command_lead(fam, q_go_lead) < CFG_TO_GO_MIN:
+        raise ValueError(f'go {q_go_lead} edges ahead leaves {CFG_TO_GO - q_go_lead} edges after the configuration, {CFG_TO_GO_MIN} needed')
     tg = tc + CFG_TO_GO + (1 if mutant == 'shift' else 0)
     ev(a, accept_tag=0)
     ev(tc, cfg=1, cfg_tag=0)
-    ev(tg - q_command_lead(fam), launch=1, launch_tag=0)
+    ev(tg - q_command_lead(fam, q_go_lead), launch=1, launch_tag=0)
     # payload delay XDLY behind cc and the xs beat latency (CTL_TO_BEAT - CTL_TO_CC = 6 = GO_TO_BEAT + XDLY)
     assert CTL_TO_BEAT - CTL_TO_CC == GO_TO_BEAT + XDLY
-    ts = [tg + o - GO_TO_BEAT for o in offs]
-    for i, t in enumerate(ts):
-        ev(t, stream_req=1, stream_tag=0, stream_pos=0, stream_fam=fam, stream_lastpos=int(i == nb - 1),
-           stream_lastop=int(i == nb - 1))
+    beats = hold_beats(words, offs, bf_hold) if fam and bf_hold else [(o, i, True) for i, o in enumerate(offs)]
+    ts = [tg + o - GO_TO_BEAT for o, _, _ in beats]
+    seq = [(i, 0 if m else BF_HOLD_POS) for _, i, m in beats]
+    for n, (t, (i, pos)) in enumerate(zip(ts, seq)):
+        ev(t, stream_req=1, stream_tag=0, stream_pos=pos, stream_fam=fam, stream_lastpos=int(n == len(ts) - 1),
+           stream_lastop=int(n == len(ts) - 1))
         ev(t + ADDR_LEAD, stream_addr=sbase + i)
     tr = max(ts) + ADDR_LEAD + 30
     ev(tr, retire_mask=1)
@@ -186,24 +229,30 @@ def compile_phase(P, S, ph, slc, mutant=None):
     # gathers: every beat of the x vector (64 elements), 3 sources one beat / edge each, ring order of the slice
     nbeat = -(-K // 64)
     arr = []
-    for src, li in enumerate(ring_order(nbeat, slc)):
-        for n, g in enumerate(li):
-            arr.append([GA0 + n + (0 if src == 0 else 1), src, fam, g])
+    ring = ring or os.environ.get('OT_XS_RING_SCHEDULE') or None
+    if ring:
+        arr = [[t, src, fam, g] for t, src, g in ring_arrivals(ring, slc, nbeat)]
+    else:
+        for src, li in enumerate(ring_order(nbeat, slc)):
+            for n, g in enumerate(li):
+                arr.append([GA0 + n + (0 if src == 0 else 1), src, fam, g])
     ctl = lambda t: TS + GO_LAT + t + OFF + XS_LAG          # noqa: E731  controller capture edge of row t
     head = {}                                     # beat -> first stream-head edge reading it
-    for i, w in enumerate(words):
-        for g in beats_of(w, fam):
-            head.setdefault(g, ctl(ts[i]) + 6)
+    for t, (i, _) in zip(ts, seq):
+        for g in beats_of(words[i], fam):
+            head.setdefault(g, ctl(t) + 6)
     if mutant == 'late':                          # the beat read first arrives one edge after its stream head
         g0 = min(head, key=lambda g: head[g])
         for x in arr:
             if x[3] == g0:
                 x[0] = head[g0] + 1
     slack = min(head[g] - it for it, _, _, g in arr if g in head)
+    if ring and mutant != 'late' and slack < 0:
+        raise ValueError(f'ring schedule {ring}: slice {slc} reads a beat {-slack} edges before it arrives; start the calendar later')
     D = ctl(tc) + CTL_TO_CC - CFG_WORD
     stalls = offs[-1] - (GO_TO_BEAT + nb - 1)
-    return dict(rows=rows, packed=packed, iss=iss, arr=arr, D=D, ts=ts, tg=tg, tc=tc,
-                go_command_lead_edges=q_command_lead(fam), nbeat_x=nbeat, slack=slack,
+    return dict(rows=rows, packed=packed, iss=iss, arr=arr, D=D, ts=ts, seq=seq, tg=tg, tc=tc,
+                go_command_lead_edges=q_command_lead(fam, q_go_lead), nbeat_x=nbeat, slack=slack,
                 stall_edges=stalls, off_load=off_load, fam=fam, K=K, nb=nb, sbase=sbase, cal_rows=len(tt),
                 end_iter=ctl(max(tt)) + 40)
 
@@ -238,8 +287,9 @@ def beats_of(w, fam):
 # q elements; element edge = calendar row + 1472 for both cfg and go):  walk = go + 1 .. go + 64/66;  the
 # configuration load (26 words) must start after the bank it writes (phase i-1's) drained: walk end + DRAIN (127);
 # swap needs the load finished and walking low; go >= swap + 22 (replay 17 + RT + QM5 stage).  Hence
-#   period >= 88 (replay) and 2 * period >= 195 + cfg_lead, cfg_lead >= 48   ->   period >= 122 at DRAIN 127.
-def compile_pipeline(P, S, phases, slc, period, cfg_lead=48, acc_gap=10, retire_gap=6, tags=(0, 2)):
+#   period >= 88 (replay) and 2 * period >= 195 + cfg_lead   ->   period >= 122 at DRAIN 127 and cfg_lead 48;
+# a bound die needs cfg_lead >= CFG_TO_GO_MIN (52)   ->   period >= 124.
+def compile_pipeline(P, S, phases, slc, period, cfg_lead=CFG_TO_GO_MIN, acc_gap=10, retire_gap=6, tags=(0, 2), bf_hold=None, q_go_lead=0):
     from pq_calendar import action_word
     rows = {}
 
@@ -251,24 +301,24 @@ def compile_pipeline(P, S, phases, slc, period, cfg_lead=48, acc_gap=10, retire_
     per = []
     tg0 = None
     for n, ph in enumerate(phases):
-        c = compile_phase(P, S, ph, slc)
+        c = compile_phase(P, S, ph, slc, bf_hold=bf_hold)
         if tg0 is None:
             tg0 = c['tg']
         sh = tg0 + n * period - c['tg']                 # phase n's rows move by sh (its launch -> tg0 + n * period)
         tag = tags[n % len(tags)]
         assert tag & 1 == 0, 'x parity: tag[0] must be 0 for the retained x (spar = tag[0] ^ pos[0])'
         tg = c['tg'] + sh
-        tc = tg - cfg_lead
+        tc = tg - cfg_lead - q_command_lead(c['fam'], q_go_lead)
         ta = tc - acc_gap
         assert ta >= 0, ('accept before the segment start', n, ta)
         ev(ta, accept_tag=tag)
         ev(tc, cfg=1, cfg_tag=tag)
-        ev(tg - q_command_lead(c['fam']), launch=1, launch_tag=tag)
+        ev(tg - q_command_lead(c['fam'], q_go_lead), launch=1, launch_tag=tag)
         ts = [t + sh for t in c['ts']]
-        for i, t in enumerate(ts):
-            ev(t, stream_req=1, stream_tag=tag, stream_pos=0, stream_fam=c['fam'],
-               stream_lastpos=int(i == c['nb'] - 1), stream_lastop=int(i == c['nb'] - 1))
-            ev(t + ADDR_LEAD, stream_addr=c['sbase'] + i)
+        for i, (t, (wi, pos)) in enumerate(zip(ts, c['seq'])):
+            ev(t, stream_req=1, stream_tag=tag, stream_pos=pos, stream_fam=c['fam'],
+               stream_lastpos=int(i == len(ts) - 1), stream_lastop=int(i == len(ts) - 1))
+            ev(t + ADDR_LEAD, stream_addr=c['sbase'] + wi)
         tr = max(ts) + ADDR_LEAD + retire_gap
         ev(tr, retire_mask=1 << tag)
         per.append(dict(phase=ph, tag=tag, accept=ta, cfg=tc, launch=tg, stream=[ts[0], ts[-1]], retire=tr,
@@ -345,7 +395,7 @@ def cmd_gen(a):
     P = [int(v, 16) for v in (vec / 'spine_phase.hex').read_text().split()]
     S = [int(v, 16) for v in (vec / 'spine_stream.hex').read_text().split()]
     ph = meta['field_phase']
-    c = compile_phase(P, S, ph, meta['slice_index'], a.mutant)
+    c = compile_phase(P, S, ph, meta['slice_index'], a.mutant, ring=a.ring)
     (out / 'pq_calendar_action.viamap.hex').write_text(viamap_of([w & ((1 << 72) - 1) for w in c['packed']]))
     (out / 'pq_calendar_time.viamap.hex').write_text(viamap_of([w >> 72 for w in c['packed']]))
     (out / 'xs_is.hex').write_text(''.join(f'@{it:x}\n{(1 << 160) | w:041x}\n' for it, w in sorted(c['iss'].items())))
@@ -650,6 +700,7 @@ def main(argv=None):
     g.add_argument('--out', required=True)
     g.add_argument('--mutant', choices=('shift', 'nostall', 'offm1', 'late'), default=None)
     g.add_argument('--tags', choices=('phase', 'rank'), default='phase')
+    g.add_argument('--ring', default=None, help='compiled ring schedule (tools/s81_slice/ring_schedule.py --out): real gather arrivals')
     g.add_argument('--stream-lag', type=int, default=0,
                    help='extra output edges of the selected streamer leaf (xs4: 1; xs4 + OT_S81SL_XS4_RDQ: 3)')
     c = sp.add_parser('check')

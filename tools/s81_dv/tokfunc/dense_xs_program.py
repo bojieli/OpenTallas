@@ -27,16 +27,13 @@ def main():
     # TOK-ALL-15 GB successor: the selected die frame master (die_b178.v) and the XS calendar Q issue form.
     p.add_argument('--die-master', default='col_h9_l4_lp')
     p.add_argument('--land-e', type=int, default=2)
-    p.add_argument('--q-calendar', choices=('env', 'native_advance1', 'old'), default='env',
-                   help='native_advance1 = OT_XS_Q_CPR=1 (Q launch row one edge early, CFG/stream/BF/return dates kept); '
+    p.add_argument('--q-calendar', choices=('native_advance1', 'old'), default='old',
+                   help='native_advance1 = elements with GO_BOUNDARY=1 (Q launch row one edge early, CFG/stream/BF/return dates kept); '
                         'old = legacy Q launch (control)')
     a = p.parse_args()
     v = a.vectors
     m = json.loads((v / 'meta.json').read_text())
     assert m['die_master'] == a.die_master and m['land_e'] == a.land_e, (m['die_master'], m['land_e'])
-    if a.q_calendar != 'env':
-        import os
-        os.environ['OT_XS_Q_CPR'] = '1' if a.q_calendar == 'native_advance1' else '0'
     assert m['K'] == 5120 and m['phase']['index'] == 0 and not m['phase']['bf']
     cap = next(c for c in json.loads(a.capture_map.read_text())['halves']['B']['captures']
                if c['slice'] == m['slice'])
@@ -47,7 +44,7 @@ def main():
     assert next(f for f in cap['frames'] if f['frame'] == m['die_frame'])['rows'] == list(map(int, m['rows']))
     P = [int(x, 16) for x in (v / 'spine_phase.hex').read_text().split()]
     S = [int(x, 16) for x in (v / 'spine_stream.hex').read_text().split()]
-    c = XC.compile_phase(P, S, 0, m['slice_index'])
+    c = XC.compile_phase(P, S, 0, m['slice_index'], q_go_lead=int(a.q_calendar == 'native_advance1'))
     packed = c['packed']
     (v/'pq_calendar_action.viamap.hex').write_text(viamap([x & ((1<<72)-1) for x in packed]))
     (v/'pq_calendar_time.viamap.hex').write_text(viamap([x >> 72 for x in packed]))

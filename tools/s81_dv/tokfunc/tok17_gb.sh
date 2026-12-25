@@ -19,7 +19,7 @@ for mv in col_h10:x col_h10:nx col_h9:x col_h9:nx; do m=${mv%%:*}; v=${mv##*:}
 touch "$O/asb_sched/.done"; fi
 export OT_XS_ASB_SCHEDULE_DIR=$O/asb_sched OT_S81_SELECTED_ASBUILT_MANIFEST=$GB_MANIFEST OT_S81_SELECTED_SOURCE_ROOT=$SRC
 export OT_S81_SELECTED_CHILD_FILES=rtl/dsrom_sys/s81_dv/slice/ot_s81sl_xs.sv,rtl/dsrom_sys/s81_dv/slice/ot_s81sl_rstop.sv
-export OT_XS_GB_PROVIDER_UNDER_TEST=1 OT_XS_Q_CPR=1
+export OT_XS_GB_PROVIDER_UNDER_TEST=1
 (cd tools/s81_dv/layer_prog && python3 aproj_native_pair_map.py --tree "$TREE" --fixtures "$FX" --out "$O/capture-map.json")
 export OT_XS_APROJ_TOPO=1 OT_XS_APROJ_ALIGN4=1 OT_XS_APROJ_RANK_TAGS=1 OT_XS_DENSE_SPLIT2=B OT_XS_APROJ_CAP_PLAN=1
 declare -A MS=([0L01]=col_h10_l4_lp_asb_x [0L02]=col_h9_l4_lp_asb_x [0L03]=col_h9_l4_lp_asb_nx [0R01]=col_h10_l4_lp_asb_x [0R02]=col_h9_l4_lp_asb_x [0R03]=col_h9_l4_lp_asb_nx)

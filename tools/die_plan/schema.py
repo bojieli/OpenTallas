@@ -1394,6 +1394,13 @@ SCHEMA = {
             "type": "object", "required": ["id", "ports"], "additionalProperties": False,
             "properties": {"id": _name, "ports": {"type": "array", "items": _name, "minItems": 1},
                            "fixed_cycles": {"type": "integer", "minimum": 0},
+                           # 12-25 (r2 late word): bits [lo, hi] of the lane's port arrive `cycles` off the lane's own number
+                           # (frame_int lanes; read by tools/s81_dv/frame_schedule_asb.py)
+                           "bit_cycles": {"type": "array", "minItems": 1, "items": {
+                               "type": "object", "required": ["bits", "cycles"], "additionalProperties": False,
+                               "properties": {"bits": {"type": "array", "items": {"type": "integer", "minimum": 0}, "minItems": 2,
+                                                       "maxItems": 2},
+                                              "cycles": {"type": "integer", "not": {"const": 0}}, "note": {"type": "string"}}}},
                            # Optional delivered age floor. Existing lane pads realise any difference.
                            "min_cycles": {"type": "integer", "minimum": 0},
                            # DEC12 (S81 svc fold rung, 2026-10-24): a lane that carries a word of word_bits in `beats`

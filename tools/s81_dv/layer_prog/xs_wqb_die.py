@@ -20,7 +20,7 @@ STATIC CHECKS (static_checks; every emission runs them and records them): calend
 <= 4096 rows, t < 2^24; one stream request an edge, stream windows of consecutive phases disjoint; a tag is reused only
 after its retire (per-tag live windows [accept, retire] disjoint); stream addresses inside the stream ROM; is_d issuer
 words on distinct edges and the issuer delay line never holds more than ND words; period >= the measured floor;
-pipeline element constraints of compile_pipeline (period >= 88 replay, 2 P >= 195 + cfg_lead, cfg_lead >= 48).
+pipeline element constraints of compile_pipeline (period >= 88 replay, 2 P >= 195 + cfg_lead, cfg_lead >= XC.CFG_TO_GO_MIN).
 
 PREDICTED SPAN (compiler static, calibrated on the fullsix vehicle, definition of the DAG node attn.wq_b: first operand
 capture at a field element -> last frame-root return word): (n - 1) * P + 223.  Measured: P126 15 phases 1987,
@@ -106,7 +106,7 @@ def static_checks(cal, allow_below_floor=False):
     if mode == 'pipeline':
         need('pipe_replay_period_ge_88', P >= 88)
         need('pipe_cfg_window_2P_ge_195_plus_cfg_lead', 2 * P >= 195 + cal['cfg_lead'], (P, cal['cfg_lead']))
-        need('pipe_cfg_lead_ge_48', cal['cfg_lead'] >= 48)
+        need('pipe_cfg_lead_ge_min', cal['cfg_lead'] >= XC.CFG_TO_GO_MIN)
         need('period_ge_measured_floor_126', P >= PIPE_FLOOR, P)   # check name kept (consumers); value = PIPE_FLOOR
         need('launch_spacing_eq_period', all(b['abs_launch'] - a['abs_launch'] == P for a, b in zip(per, per[1:])))
     else:
@@ -119,13 +119,13 @@ def static_checks(cal, allow_below_floor=False):
 
 
 def wqb_calendar(phase, stream, phases, slc=6, mode='pipeline', period=None, cfg_lead=None, isd_base=ISD_BASE,
-                 allow_below_floor=False):
+                 allow_below_floor=False, q_go_lead=0):
     """the slice xs calendar of the wq_b field phases.  phase / stream = pq_phase0 / pq_stream words (2 phase words
     per phase).  Returns packed calendar rows, absolute is_d issuer words, per-phase records and the static checks."""
     if mode == 'pipeline':
         period = PIPE_PERIOD if period is None else period
         cfg_lead = PIPE_CFG_LEAD if cfg_lead is None else cfg_lead
-        pipe = XC.compile_pipeline(phase, stream, list(phases), slc, period, cfg_lead=cfg_lead)
+        pipe = XC.compile_pipeline(phase, stream, list(phases), slc, period, cfg_lead=cfg_lead, q_go_lead=q_go_lead)
         packed = list(pipe['packed'])
         issuers = {isd_base + t: v for t, v in pipe['iss'].items()}
         per = []
@@ -139,7 +139,7 @@ def wqb_calendar(phase, stream, phases, slc=6, mode='pipeline', period=None, cfg
         period = SERIAL_PERIOD if period is None else period
         packed, issuers, per, segs = [], {}, [], []
         for n, i in enumerate(phases):
-            c = XC.compile_phase(phase, stream, i, slc)
+            c = XC.compile_phase(phase, stream, i, slc, q_go_lead=q_go_lead)
             base = len(packed)
             packed.extend(c['packed'])
             segs.append((base, c['cal_rows']))
@@ -253,7 +253,7 @@ def cmd_die(a):
     c = json.loads(Path(a.contract).read_text())
     f0 = c['phase_contracts'][0]['frames'][0]
     master, lk = f0['master'], f0['lk']
-    summary = dict(schema='opentallas.s81_dv.xs_wqb_die.v1', calendar=a.calendar, period=a.period, cfg_lead=a.cfg_lead,
+    summary = dict(schema='opentallas.s81_dv.xs_wqb_die.v1', q_go_lead=0, die='unbound: no go lead', calendar=a.calendar, period=a.period, cfg_lead=a.cfg_lead,
                    stream_frame=dict(master=master, lk=lk), layers={})
     for L in a.layers:
         fx = XP.Fix(str(Path(a.fixtures_root) / L))
