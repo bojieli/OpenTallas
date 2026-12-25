@@ -106996,3 +106996,4 @@ intel3: ok
   - 07:58Z epyc14 containers 1 containers exit=137 (names in ot-deaths.log) lane=? | last: kvleaf-syntest2 exit=137 oth-ubuntu-3729487-1798185113
   - 07:52Z intel3 containers 2 containers exit=137 (names in ot-deaths.log) lane=? | last: lp-tt-1082700 exit=137 oth-ubuntu-1057569-1798185074
 - 2026-12-25 00:04 PST FLEET hub scratch2 free is back above 100 GB (108 GB).
+- 2026-12-25 00:05 PST HOST-REPORT 2026-12-25 00:05 | tolera L210.94/112 units0 free109G | loved- L118.25/96 units34 free113G | outgoi L186.54/96 units33 free110G | renewe L178.57/96 units40 free171G | civil- L139.07/96 units23 free105G | mighty L180.06/96 units25 free69G | exact- L151.91/96 units37 free101G | helped L190.32/112 units39 free82G | HOST-CAPS ok (0 owned caps) | TOOL-COPY ok
