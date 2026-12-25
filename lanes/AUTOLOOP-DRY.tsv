@@ -1,4 +1,4 @@
-# AUTOLOOP dry list 2026-12-25 00:02 PST
+# AUTOLOOP dry list 2026-12-25 00:12 PST
 # SETUP rows 65 measured (+40 left out: setup not measured 40) | HELD-REDESIGN 63, NOT-AUTO 1, WATCH 1
 # free to take (LAUNCH + NOT-AUTO + NOADAPTER) by die: KV 0, QC 0, S81 1; held for redesign: KV 21, S81 42
 action	die	type	stage	wns	host	family	owner	why	kit
@@ -59,7 +59,7 @@ HELD-REDESIGN	S81	dsdv_slice_c1x_C__t5	cts	-3417.0	epyc14	s81_dsdv	S81-OWN-DSDV+
 HELD-REDESIGN	S81	dsdv_slice_c1x_C__t3	cts	-8269.8	intel3	s81_dsdv	S81-DSDV (lane silent)	family s81-dsdv under redesign (OWNER 12-03): no rebuild	/srv/opentallas-scratch2/claude/S81-DSDV-LIVE/b5live/armb_t3/gen/dsdv_slice_c1x_C__t3
 HELD-REDESIGN	S81	dsdv_slice_c1x_C__t10	cts	-9647.3	epyc7	s81_dsdv	S81-DSDV (lane silent)	family s81-dsdv under redesign (OWNER 12-03): no rebuild	/srv/opentallas-scratch2/claude/S81-DSDV-DEAD/b5/armb_t10/gen/dsdv_slice_c1x_C__t10
 HELD-REDESIGN	S81	svc_lo_dsdv_svc_rs__t6	cts	-31842.0	epyc9	s81_svc	PLACE-S81-SVC (lane silent)	family s81-svc under redesign (OWNER 12-03): no rebuild	/srv/opentallas-scratch2/claude/CLOSURE-SVC-LO/lane1222/arm_M-T6g2/kit/gen/svc_lo_dsdv_svc_rs__t6
-HELD-REDESIGN	KV	kv3_pv_v4	place	-397.9	epyc10	kv	KV-AREA (lane silent)	family kv under redesign (OWNER 12-03): no rebuild	/srv/opentallas-scratch2/claude/CODEX-VISUAL-1212/r8/hot/v4pairFlow
+HELD-REDESIGN	KV	kv3_pv_v4	place	-397.9	epyc10	kv	KV-AREA (lane silent)	family kv under redesign (OWNER 12-03): no rebuild; hub client kv3_pv_v4	/srv/opentallas-scratch2/claude/CODEX-VISUAL-1212/r8/hot/v4pairFlow
 HELD-REDESIGN	S81	col_h9_r0_p5__t1__pvc6e5797f	synth	-112.6	epyc10	s81_col	S81-C9-ROWS+FAM-S81-COL-H9R0	family s81-column under redesign (OWNER 12-03): no rebuild	/srv/opentallas-scratch2/claude/AUTO-CLOSE/snap/col_h9_r0_p5__t1__pvc6e5797f-route-civil-redfish-2416839-1796698642
 HELD-REDESIGN	S81	ot_s81sl_leaf__t60	synth	-540.7	epyc7	s81_leaf	KIT-WAVE-1 (lane silent)	family s81-leaf under redesign (OWNER 12-03): no rebuild	/srv/opentallas-scratch2/claude/S81-WIDEN-BIND/b2/st60-court-vem39-drt-1210/gen/ot_s81sl_leaf__t60
 HELD-REDESIGN	KV	kv3_pv_v5	synth	-1178.0	epyc8	kv	KV-AREA (lane silent)	family kv under redesign (OWNER 12-03): no rebuild	/srv/opentallas-scratch2/claude/KV-PVPC/sibF8e8/kv3_pv_v5/work/gen/kv3_pv_v5
