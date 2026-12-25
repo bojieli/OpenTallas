@@ -113,8 +113,11 @@ def test_an_input_group_takes_no_clock_relative_margin(tmp_path):
     assert any("port group 1 ERROR want: margin" in x for x in out)
 
 
-@pytest.mark.parametrize("word,want", [("40", "40"), ("102@vclk", "291.2"), ("80@fclk_out_a", "289.2"), ("80@gone", "ERR")])
-def test_out_margin_uses_the_sessions_own_contract(tmp_path, word, want):
+@pytest.mark.parametrize("word,paths,slack2,want", [
+    ("40", "pe", "0", "40"), ("102@vclk", "pe", "0", "291.2"), ("80@fclk_out_a", "pe", "0", "289.2"), ("80@gone", "pe", "0", "ERR"), ("80@vclk", "", "0", "ERR"),
+    ("102@vclk", "pe pf", "239.2", "291.2"),                                  # two ports, 40 ps apart in arrival, same required time: one margin fits both
+    ("102@vclk", "pe pf", "209.2", "ERR"), ("102@vclk", "pf pe", "209.2", "ERR")])   # required times 30 ps apart: one of them would miss its order
+def test_out_margin_uses_the_sessions_own_contract(tmp_path, word, paths, slack2, want):
     if not shutil.which("tclsh"):
         pytest.skip("no tclsh")
     s = (HERE / "hold_pad.tcl").read_text()
@@ -125,11 +128,12 @@ proc blk {m n} { expr {$n eq "gone" ? "NULL" : "bt"} }
 proc bt {m} { return net }; proc net {m} { return it }
 proc it {m} { switch $m isOutputSignal { return 1 } getInst { return inst } getMTerm { return mt } }
 proc inst {m} { return ot_fwb_0 }; proc mt {m} { return Y }; proc get_pins {n} { return $n }
-proc pe {k} { return 390e-12 }
-proc find_timing_paths {args} { return pe }
-proc get_property {o k} { expr {$k eq "slack" ? 199.2 : ($o eq "ot_fwb_0/Y" ? 400.0 : "x")} }
+proc get_full_name {p} { return $p }
+proc pe {k} { return 390e-12 }; proc pf {k} { return 430e-12 }
+proc find_timing_paths {args} { return {PATHS} }
+proc get_property {o k} { switch $k { endpoint { return port_$o } slack { return [expr {$o eq "pe" ? 199.2 : SLACK2}] } default { return [expr {$o eq "ot_fwb_0/Y" ? 400.0 : "x"}] } } }
 set ::env(OT_VCLK_FF) 380
-"""
+""".replace("PATHS", paths).replace("SLACK2", slack2)
     (tmp_path / "m.tcl").write_text(stub + body + "\nputs [expr {[catch {ot_hp_out_margin %s p} m] ? \"ERR\" : $m}]\n" % word)
     r = subprocess.run(["tclsh", str(tmp_path / "m.tcl")], capture_output=True, text=True)
     assert r.stdout.splitlines()[-1:] == [want], r.stdout + r.stderr
@@ -157,3 +161,56 @@ proc blk {m args} { expr {$m eq "getDieArea" ? "die" : "bt"} }; proc bt {m} { re
     (tmp_path / "i.tcl").write_text(stub + body + "puts [ot_hp_inward blk p]\n")
     r = subprocess.run(["tclsh", str(tmp_path / "i.tcl")], capture_output=True, text=True)
     assert r.stdout.strip() == want, r.stdout + r.stderr
+
+
+# a register r* or a buffer b* drives output port p*; both sit 2 um inside the left die edge of a 100 x 200 um block
+NETLIST = r"""
+namespace eval ord { proc get_db_block {} { return blk }; proc dbu_to_microns {v} { expr {$v / 1000.0} } }
+proc get_full_name {p} { return $p }; proc get_pins {n} { return $n }; proc get_lib_cells {args} { return lc }; proc unset_dont_use {l} {}
+proc all_registers {args} { return {} }; proc get_property {pe k} { dict get $pe $k }
+proc insert_buffer {args} { puts "INSERT $args" }
+proc find_timing_paths {args} {
+  if {![dict exists $args -to] || [dict exists $args -from]} { return {} }
+  set r {}; foreach p [dict get $args -to] { lappend r [dict create slack [expr {[dict get $args -path_delay] eq "min" ? 0.0 : 900.0}] endpoint $p] }; return $r
+}
+proc rect {l m} { lindex $l [lsearch {xMin yMin xMax yMax} $m] }
+proc die {m} { rect {0 0 100 200} $m }; proc box {m} { rect {0 50 1 51} $m }
+proc mk {name map} { proc $name {m args} [list apply {{map m args} { if {![dict exists $map $m]} { error "stub: no $m" }; return [dict get $map $m] }} $map]\ \$m }
+proc blk {m args} { switch $m getDieArea { return die } getInsts { return {b0 r1 b2} } findBTerm { set n [lindex $args 0]; return [expr {[info commands T_$n] eq "" ? "NULL" : "T_$n"}] } }
+foreach {port inst seq extra} {p0 b0 0 {} r1 r1 1 {} p2 b2 0 T_p3} {
+  mk T_$port [list getIoType OUTPUT getNet NO_$port getBBox box]
+  mk NO_$port [list getSigType SIGNAL getBTerms [concat T_$port $extra] getITerms Y_$inst isDoNotTouch 0]
+  mk NI_$port [list getSigType SIGNAL getBTerms {} isDoNotTouch 0]
+  mk $inst [list getMaster M_$inst isDoNotTouch 0 getITerms [list Y_$inst A_$inst C_$inst] getName $inst getLocation {2000 50000}]
+  mk M_$inst [list isBlock 0 isSequential $seq]
+  mk Y_$inst [list isOutputSignal 1 getInst $inst getMTerm MY getNet NO_$port]
+  mk A_$inst [list isOutputSignal 0 getInst $inst getMTerm MA getNet NI_$port]
+  mk C_$inst [list isOutputSignal 0 getInst $inst getMTerm MC getNet NULL]
+}
+mk MY {getIoType OUTPUT getSigType SIGNAL getName Y}; mk MA {getIoType INPUT getSigType SIGNAL getName A}; mk MC {getIoType INPUT getSigType CLOCK getName CLK}
+"""
+
+
+def pad_outputs(tmp_path, ports, src=None):
+    if not shutil.which("tclsh"):
+        pytest.skip("no tclsh")
+    s = src or (HERE / "hold_pad.tcl").read_text()
+    (tmp_path / "p.tcl").write_text(NETLIST + s[s.index("proc ot_hp_untouchable"):]
+                                    + f"\nset ::ot_hp_to {{{ports}}}\nputs \"CELLS [ot_hold_pad g 100 0 {tmp_path}]\"\n")
+    r = subprocess.run(["tclsh", str(tmp_path / "p.tcl")], capture_output=True, text=True, env={"PATH": "/usr/bin:/bin"})
+    assert r.returncode == 0, r.stdout + r.stderr
+    return r.stdout.splitlines()
+
+
+def test_output_pads_sit_at_the_output_buffers_input_and_step_inwards(tmp_path):
+    out = pad_outputs(tmp_path, "p0")                  # 100 ps / 37 ps = 3 cells; the last one at the buffer, the first one 12 um further inside
+    assert [x for x in out if x.startswith("INSERT")] == [
+        f"INSERT -buffer_cell HB4xp67_ASAP7_75t_R -load_pins b0/A -location {{{x} 50.0}} -buffer_name hold_pad_g_0_{j}" for j, x in enumerate(("14.0", "8.0", "2.0"))]
+    assert out[-1] == "CELLS 3"
+
+
+@pytest.mark.parametrize("port", ["r1", "p2"])          # driven by a register; on a net with a second output port
+def test_an_output_without_its_own_buffer_is_not_padded(tmp_path, port):
+    out = pad_outputs(tmp_path, port)
+    assert not any(x.startswith("INSERT") for x in out) and out[-1] == "CELLS 0"
+    assert any("skipped_nonreg 1 " in x for x in out)

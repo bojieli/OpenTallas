@@ -111,10 +111,19 @@ proc ot_hp_out_margin {word ports} {
     set a [get_property [get_pins "[[$it getInst] getName]/[[$it getMTerm] getName]"] arrival_min_rise]
     if {![string is double -strict $a]} { error "$word: no clock arrival ($a)" }
   }
-  set pe [lindex [find_timing_paths -path_delay min -to $ports -group_path_count 1 -endpoint_path_count 1] 0]
-  if {$pe eq ""} { error "$word: no constrained path" }
-  set m [expr {$t + $a + [get_property $pe slack] - [$pe data_arrival_time] * 1e12}]
-  puts [format "OT_PREGRT_FF_HOLD out margin %s: clock %.1f -> slack margin %.1f" $word $a $m]
+  # slack - data arrival = -(required time) of a port.  One margin serves the whole group only when all its ports share that number.
+  set lo ""; set hi ""; set np 0
+  foreach pe [find_timing_paths -path_delay min -to $ports -group_path_count 1000000 -endpoint_path_count 1] {
+    set r [expr {[get_property $pe slack] - [$pe data_arrival_time] * 1e12}]; set n [get_full_name [get_property $pe endpoint]]; incr np
+    if {$lo eq "" || $r < [lindex $lo 0]} { set lo [list $r $n] }
+    if {$hi eq "" || $r > [lindex $hi 0]} { set hi [list $r $n] }
+  }
+  if {!$np} { error "$word: no constrained path" }
+  if {[lindex $hi 0] - [lindex $lo 0] > 0.5} {
+    error [format "%s: required times differ, %s %.1f ps and %s %.1f ps: name these ports in separate groups" $word [lindex $hi 1] [expr {-[lindex $hi 0]}] [lindex $lo 1] [expr {-[lindex $lo 0]}]]
+  }
+  set m [expr {$t + $a + [lindex $lo 0]}]
+  puts [format "OT_PREGRT_FF_HOLD out margin %s: clock %.1f -> slack margin %.1f (%d paths, %d ports)" $word $a $m $np [llength $ports]]
   return [format %.2f $m]
 }
 proc ot_hold_pad {tag margin {budget 0} {dir ""}} {
