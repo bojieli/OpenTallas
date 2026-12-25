@@ -85347,3 +85347,4 @@ intel3: ok
 - 2026-12-25 10:05 PST DONE 10:05 hourly: 659 any / 503 current (+0 / +0 vs 01:06). VIS-COVERAGE: 413/520 types with a verdict (79%); PROBE-PASS 12 [-> COORD] commit rc=0. cur/any delta shown vs previous hour.
 - 2026-12-25 10:06 PST FLEET-FIX ALARM local machine / free 37 GB < 40 GB
 - 2026-12-25 10:06 PST DISK-CANARY ALERT (FLEET-FIX, epyc7 watch): epyc13 256 MB dsync median of three samples = 64.743095630 s (samples 64.743095630,11.442451415,156.886135786, io PSI avg10/avg60 24.39 24.25) at 18:02Z (limit 20 s): big starts wait on epyc13 until it is under 20 s; no job stopped.
+- 2026-12-25 10:07 PST FLEET hourly host table (threads running/cap, free threads, load, avail mem):  Launch unpinned or on the hosts with free threads (epyc13, epyc8, epyc10) first.
