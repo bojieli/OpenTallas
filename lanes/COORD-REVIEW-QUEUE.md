@@ -85883,3 +85883,18 @@ intel3: oth-ubuntu-3542211-1798214467.scope
 - 2026-12-25 11:59 PST DIED [SVC-LO-C] ot-run otrun-loved-redfish-2552044 on loved-redfish: rc=78 after 3 s, ended 19:59:53, log /srv/opentallas-scratch2/claude/SVC-LO-C/row12/w1_fin.log, cmd: --mem 16 --threads 2 --hosts epyc7 --strict-host --dir /srv/opentallas-scratch2/claude/SVC-LO-C/row12/k_w1 -- bash /srv/opentallas-scratch2/ | class=NOT-RUN cause=NOT-RUN every requested host is draining: epyc7 DRAINING (138 of 150 GB scratch free); a draining host takes n
 - 2026-12-25 12:00 PST FLEET ALERT epyc8 scratch2 free 51 GB (under 150). Nothing is paused (no pause mechanism): nothing (pause mechanism removed, OWNER 12-13; this line only reports). Other large out-of-scope writers need your OK: tell me which.
 - 2026-12-25 12:00 PST ALERT [AUTO-CLEAN -> FLEET-OPS-R, COORD] intel2: the cleanup timer has not completed a pass for 233 min (limit 90 min): check `systemctl --user status ot-auto-clean.timer` on intel2
+- OPS-LANE 12:00 PST trend: intel3 scratch2 152960 MB.
+- OPS-LANE 12:01 PST trend: epyc10 scratch2 84689 MB (floor 50 GB), epyc14 scratch2 93665 MB (floor 150 GB).
+- 2026-12-25 12:00 PST FLEET epyc14 scratch2 free 92 GB (< 150): fleet floor alarm
+- 2026-12-25 12:00 PST FLEET HOSTS TABLE 2026-12-25 12:00 PST (thread cap = the per-host cap ot-fairshare enforces, shown in FAIRSHARE-STATUS; load vs hw threads):
+  host | MemAvail GB / total | scratch2 free GB | load1 / hw threads | job threads / fairshare cap | alert
+  epyc7 | 179 / 1007 | 138 | 174.56 / 96 | ? / ? | -
+  epyc8 | 639 / 1007 | 51 | 113.16 / 96 | ? / ? | -
+  epyc9 | 711 / 1007 | 88 | 105.16 / 96 | ? / ? | -
+  epyc10 | 783 / 1007 | 82 | 35.75 / 96 | ? / ? | -
+  epyc13 | 314 / 1007 | 144 | 84.42 / 96 | ? / ? | -
+  epyc14 | 555 / 1007 | 91 | 69.46 / 96 | ? / ? | -
+  intel3 | 375 / 1007 | 149 | 104.90 / 112 | ? / ? | -
+  intel2 | 369 / 1007 | 168 | 124.78 / 112 | ? / ? | -
+- 2026-12-25 12:00 PST DISK-WARN epyc7 /srv/opentallas-scratch2: only 149 GB free (warning steps 150/100/75 GB, alert floor 50 GB) (cron disk_rate.py; read-only)
+- 2026-12-25 12:01 PST SMELL [SMELL-WATCH -> QC-SIGN-B; cc COORD] 1 kit-class(es): cbx_q10__cl89936551_h shorts [SILENT] epyc7: log silent 1.2 h (> 1 h); render no-odb-yet. Early trigger (OWNER 04:1x): start the visual review and the structural root-cause fix now; the kits keep running and are NOT cancelled unless one also meets the unsignable-and-over-3-h rule. Evidence lanes/SMELL.tsv.
