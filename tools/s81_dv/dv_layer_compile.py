@@ -719,7 +719,7 @@ class Prog:
         # dsdv_seq_host 0x13, a write is legal while no job is held).  The layer's table is virtual here; finish() boots
         # only the templates a job's rows use, re-indexed (row 'tix' = the global index), and split_jobs cuts on both
         # budgets.  ctl_templates.json / events keep the global index.
-        assert len(self.templates) < 1024, 'CTL template table: > 1024 distinct beats in one layer'
+        assert len(self.templates) < 4096, 'CTL template table: > 4096 distinct beats in one layer'      # virtual; split_jobs keeps the job budget (128)
         self.templates.append(payload)
         self.tnames.append(name)
         return len(self.templates) - 1
@@ -929,6 +929,10 @@ def norm_leaf_waits(die, prog, sub, plan_sha256, all_slices, bound=False):
     if all_slices:
         from layer_prog import norm_quant as NQT
         roots, _ = NQT.predicted_edges(dict(events=prog.events), die, 0)       # delivery stages are part of finish_to_rb
+        half = sorted(i for i, e in roots.items() if e != int(e))
+        if half and bound:
+            raise ValueError(f'rb edge of {half} is not a whole cycle')
+        roots = {i: math.ceil(e) for i, e in roots.items()}     # the unbound die has half-cycle links: test programmes only
     else:
         roots = {sub['slice']: math.ceil(sub['rstd'])}      # one slice: only the distances between its own leaves count
     named = {}
