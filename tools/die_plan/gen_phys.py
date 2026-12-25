@@ -5160,8 +5160,14 @@ def _lockup_pad_type(P, tn):
         return False
     # Pads are keyed on the bound RTL module, which can differ from the
     # LEF master that establishes whether this type has a lockup hard core.
-    return any(int(n or 0) > 0 for module in mods
-               for n in bind.core_input_hold_pads(P.raw, tn, module).values())
+    # LOCKUP-PAD-SCOPE 12-25 (sle_su_l0__cl7a55c676): a pad counts only for a type whose own lockup core has the padded port; the su_lane cores got lockups
+    # without pads, and the ROM-leaf pad on tap[0] stopped them at PRE_FLOORPLAN (no pad cell).
+    def ports_of(module):
+        m = (cfg.get("modules") or {}).get(module)
+        return set(m) if isinstance(m, (list, tuple, dict)) else set()
+    own = set().union(*(ports_of(m) for m in mods & physical))
+    return any(int(n or 0) > 0 and (module in physical or bit.split("[")[0] in own) for module in mods
+               for bit, n in bind.core_input_hold_pads(P.raw, tn, module).items())
 
 
 def hold_pad_rtl_cells(kd):
