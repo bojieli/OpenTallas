@@ -84545,3 +84545,13 @@ intel3: ok
 - 2026-12-25 06:23 PST FLEET-FIX [FLEET-FIX -> COORD] epyc10 watch 14:23Z: MemAvailable 633 GB; containers HEAD merged DRC 0.0 GB (declared 120), pvec137455 0.0 GB (declared 64, class peak 195). No new job over 32 GB on epyc10 (COORD).
 - 2026-12-25 06:24 PST DIED [KV-PC-ROWS] ot-run oth-ubuntu-64850-1798206849 on loved-redfish: rc=9 after 1822 s, ended 14:24:25, log /srv/opentallas-scratch2/claude/KV-PC-ROWS/bind/n6.otrun, cmd: --mem 64 --hosts epyc7 --dir /srv/opentallas-scratch2/claude/KV-PC-ROWS/tree3 -- bash /srv/opentallas-scratch2/claude/KV-PC-ROWS/v2/run_n6.s | class=DESIGN-FAIL cause=BIND_RC 0
 - 2026-12-25 06:24 PST DIED [HEAD-DRC-FIX] ot-run oth-ubuntu-2137890-1798208589 on tolerant-swine: rc=3 after 84 s, ended 06:24:30, log /srv/opentallas-scratch2/claude/HEAD-DRC-FIX/kv3_bb_hg_EN_0__1_m2eol/r1/g/rb.log, cmd: --hosts intel2 --dir /srv/opentallas-scratch2/claude/HEAD-DRC-FIX/kv3_bb_hg_EN_0__1_m2eol --mem 72 --threads 8 -- python3 -I /srv/opentallas | class=NO-PATTERN cause=OT-RUN-EVIDENCE ./r1/g/rb.log: ROUTE_BIND REFUSED oom 88412071782c re-check needs 99 GB: the iter0 session of ; job log tail: ./r1/g/rb.log: ot-run: io pressure full avg60: localhost 0.0 % ./r1/g/rb.log: ot-run: -> localhost (will queue: admits 179 GB < 72 GB) ./r1/g/rb.log: ot-run: rt pinned for this unit: OT_TOOLSTALE_RT=/srv/opentallas-scratch2/claude/rt/50ed13
+- 2026-12-25 06:25 PST FLEET disk hourly (scratch2 used%, avail): epyc8 98% 150G; epyc14 98% 173G; epyc9 97% 244G; epyc10 98% 167G; epyc7 99% 122G; intel3 96% 155G;
+# UNIT-FAIL 2026-12-25 06:25:01 (hourly; failed systemd user/system units per live host)
+intel2: count-alarm.service,count-hourly-hub.service,ff-watch.service
+epyc7: oth-ubuntu-1898496-1798203321.scope
+epyc8: ok
+epyc9: ok
+epyc10: oth-ubuntu-3262504-1798203184.scope
+epyc13: ok
+epyc14: ok
+intel3: ok
