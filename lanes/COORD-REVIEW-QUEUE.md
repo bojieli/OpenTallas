@@ -86283,3 +86283,5 @@ intel3: ok
   NO-PROGRESS epyc13 plan_V3A1_c5_v3 - stage 0.0 h job 91.3 h: no stage log, cpu idle 0.01 cores, job 91.3 h (hung)
   NO-PROGRESS epyc14 v3a3_rt - stage 0.0 h job 90.6 h: no stage log, cpu idle 0.01 cores, job 90.6 h (hung)
   NO-PROGRESS intel3 v3a2_bind - stage 0.0 h job 91.3 h: no stage log, cpu idle 0.01 cores, job 91.3 h (hung)
+- OPS-LANE 13:52 PST trend: epyc10 scratch2 197888 MB (floor 50 GB), epyc14 scratch2 185634 MB (floor 150 GB).
+- 2026-12-25 13:52 PST FLEET-FIX [FLEET-FIX -> COORD] epyc10 watch 21:52Z: MemAvailable 668 GB; containers HEAD merged DRC 0.0 GB (declared 120), pvec137455 0.0 GB (declared 64, class peak 195). No new job over 32 GB on epyc10 (COORD).
