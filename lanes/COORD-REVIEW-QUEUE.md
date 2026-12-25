@@ -106985,3 +106985,13 @@ intel3: ok
 - 2026-12-25 00:02 PST DISK-WARN epyc14 /srv/opentallas-scratch2: only 119 GB free (warning steps 150/100/75 GB, alert floor 50 GB) (cron disk_rate.py; read-only)
 - 2026-12-25 00:03 PST DISK-WARN intel3 /srv/opentallas-scratch2: only 97 GB free (warning steps 150/100/75 GB, alert floor 50 GB) (cron disk_rate.py; read-only)
 - 2026-12-25 00:03 PST DIED [SVC-LO-C] ot-run oth-ubuntu-3560518-1798185759 on renewed-glider: rc=1 after 54 s, ended 08:03:26, log /srv/opentallas-scratch2/claude/PHY-BRIDGE/o1/br3/chain.log, cmd: --mem 24 --threads 2 --hosts epyc9 --dir /srv/opentallas-scratch2/claude/PHY-BRIDGE/o1/br3 -- bash /srv/opentallas-scratch2/claude/PHY-BRIDG | class=NO-PATTERN cause=OT-RUN-EVIDENCE ./chain.log: StopIteration; job log tail: ./chain.log: ot-run: rt pinned for this unit: OT_TOOLSTALE_RT=/srv/opentallas-scratch2/claude/rt/2d7f359551e3 (current; TOOLSTALE reference for the whole run) ./chain.log: ot-heavy: admitted on renewed-glider as oth-ubuntu-3560518-179818575
+- 2026-12-25 00:03 PST FLEET-FIX -> COORD NEW FAILED KIT(S) 08:03Z (read-only watch; owner lane in column; no restart by me):
+  - 07:48Z epyc9 marker NEXT_ITERATION.json S81-LEAF-CLS/ot_s81sl_leaf__t23__54781a9dff48/kit lane=S81-* | }
+  - 07:47Z epyc13 containers 1 containers exit=137 (names in ot-deaths.log) lane=? | last: otc-1244244-31069 exit=137 oth-ubuntu-1188485-1798183357
+  - 07:57Z epyc14 marker FAIL_PREFLOOR S81-STREET/t1/kit/street_stn__phy_br_8_12__svc_12 lane=S81-* | FAIL_PREFLOOR ENV-PROVENANCE FAIL: no kit_env_provenance.json and the kit is not a kit-wave attempt (hand-buil
+  - 07:57Z epyc14 marker FAIL_PREFLOOR S81-STREET/t1/kit/street_stn__fE0_p6_b0__fE0_p6_b1 lane=S81-* | FAIL_PREFLOOR ENV-PROVENANCE FAIL: no kit_env_provenance.json and the kit is not a kit-wave attempt (hand-buil
+  - 07:57Z epyc14 marker FAIL_PREFLOOR S81-STREET/t1/kit/street_stn__svc_6__svc_7 lane=S81-* | FAIL_PREFLOOR ENV-PROVENANCE FAIL: no kit_env_provenance.json and the kit is not a kit-wave attempt (hand-buil
+  - 07:57Z epyc14 marker FAIL_PREFLOOR S81-STREET/t1/kit/street_stn__s_4N_L4__s_4N_x06 lane=S81-* | FAIL_PREFLOOR ENV-PROVENANCE FAIL: no kit_env_provenance.json and the kit is not a kit-wave attempt (hand-buil
+  - 07:57Z epyc14 marker FAIL_PREFLOOR S81-STREET/t1/kit/street_stn__s_0S_x03__s_0S_x04 lane=S81-* | FAIL_PREFLOOR ENV-PROVENANCE FAIL: no kit_env_provenance.json and the kit is not a kit-wave attempt (hand-buil
+  - 07:58Z epyc14 containers 1 containers exit=137 (names in ot-deaths.log) lane=? | last: kvleaf-syntest2 exit=137 oth-ubuntu-3729487-1798185113
+  - 07:52Z intel3 containers 2 containers exit=137 (names in ot-deaths.log) lane=? | last: lp-tt-1082700 exit=137 oth-ubuntu-1057569-1798185074
