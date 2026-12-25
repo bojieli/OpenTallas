@@ -107723,3 +107723,4 @@ intel3: ok
 - 2026-12-25 02:36 PST DIED [hub-coord] ot-run oth-ubuntu-3544986-1798194721 on tolerant-swine: rc=1 after 268 s, ended 02:36:15, log /srv/opentallas-scratch2/claude/hub-coord/lanes/evidence/OPEN-BOARD/S81-COL-1225/run/near_r1.log, cmd: --mem 16 --threads 2 --disk 1 --dir /srv/opentallas-scratch2/claude/S81-COL-WAVE/r1_pv2f96c04f/kit/s2t2/eco/ins/route --hosts epyc7 -- env O | class=TOOL-TRACEBACK cause=TypeError: Wrong number or type of arguments for overloaded function 'dbTransform_apply'.
 - 2026-12-25 02:36 PST FLEET-FIX ALARM intel3 scratch2 free 105 GB at/below 105 GB warning (floor 100). No further inputs.
 - OPS-LANE 02:37 PST trend: intel3 scratch2 106435 MB.
+- 2026-12-25 02:37 ALARM [count_alarm -> COORD, TABLE-AUTO] SIGN-RATE.tsv last published 2026-12-25 01:06, older than 90 min
