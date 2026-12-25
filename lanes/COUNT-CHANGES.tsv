@@ -2729,3 +2729,4 @@
 2026-12-24 14:33 run 1224144559-ce749d10	QC	slw_su_l0__cl1e5219ea	stage1 yes signed no	stage1 yes signed yes	hold or exclusion lifted on database 068d339bfd31
 2026-12-24 19:44 run 1224194459-84078ce8	QC	coll_ftc	stage1 yes signed yes	stage1 yes signed yes	counted database swapped: database 0ef759332d7a -> a0ab054fff37, record 857dde4f8f78 -> 04da96c195ec (count unchanged); SWAP VIA DIE-BOUND PIN
 2026-12-24 21:43 run 1224214329-912cd2bb	S81	svc_hi_dsdv_svc_pvso_entry__t2_rs	stage1 no signed no	stage1 yes signed no	new record / database 6b205ef77aee
+2026-12-24 23:12 run 1224231232-96cda882	QC	sle_su_l0__cl086d85ba	stage1 yes signed no	stage1 yes signed yes	no sign-off record
