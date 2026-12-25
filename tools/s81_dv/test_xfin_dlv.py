@@ -12,7 +12,7 @@ RTL = Path(__file__).resolve().parents[2] / 'rtl/dsrom_sys/s81_dv/ot_s81dv_norm.
 
 # the forms the RTL branch of the finish core adds (SVC-RTL 12-25); here only so that "the source has no such form" does not fire
 FORMS = ''.join(f'`ifdef {n}\n`endif\n' for n in ['OT_S81DV_ECQ'] + [f'OT_S81DV_XF_DLV{i}' for i in range(4, 9)]
-                + [f'OT_S81DV_XF_RLV{i}' for i in range(1, 9)])
+                + [f'OT_S81DV_XF_{x}LV{i}' for x in 'RF' for i in range(1, 9)])
 
 
 def price(root, monkeypatch, *defines, rows=None, text=None, bound=None):
@@ -44,7 +44,7 @@ def test_plan_rows_alike_in_all_slices(tmp_path, monkeypatch):
     assert price(tmp_path, monkeypatch, rows={'0N': [], '1N': ['OTHER']}) == price(tmp_path, monkeypatch)
 
 
-@pytest.mark.parametrize('name', ['OT_S81DV_XF_DLV2', 'OT_S81DV_XF_RLV1', 'OT_S81DV_DLQ', 'OT_S81DV_EOQ', 'OT_S81DV_ECQ'])
+@pytest.mark.parametrize('name', ['OT_S81DV_XF_DLV2', 'OT_S81DV_XF_RLV1', 'OT_S81DV_XF_FLV5', 'OT_S81DV_DLQ', 'OT_S81DV_EOQ', 'OT_S81DV_ECQ'])
 def test_slices_that_differ_stop(tmp_path, monkeypatch, name):
     with pytest.raises(ValueError, match='differs between the slices'):
         price(tmp_path, monkeypatch, rows={'0N': [name], '1N': []})
@@ -52,7 +52,8 @@ def test_slices_that_differ_stop(tmp_path, monkeypatch, name):
 
 @pytest.mark.parametrize('names,rb,eng,fault', [
     (['OT_S81DV_XF_DLV5', 'OT_S81DV_EOQ', 'OT_S81DV_ECQ', 'OT_S81DV_XF_RLV3'], 7, 9, 4),
-    (['OT_S81DV_XF_DLV5', 'OT_S81DV_EOQ', 'OT_S81DV_XF_RLV5'], 9, 10, 4)])          # the T29 choice
+    (['OT_S81DV_XF_DLV5', 'OT_S81DV_EOQ', 'OT_S81DV_XF_RLV5'], 9, 10, 4),
+    (['OT_S81DV_XF_DLV5', 'OT_S81DV_EOQ', 'OT_S81DV_ECQ', 'OT_S81DV_XF_RLV5', 'OT_S81DV_XF_FLV5', 'OT_S81DV_RSTQ'], 9, 11, 9)])   # the T29 choice
 def test_every_stage_adds_up(tmp_path, monkeypatch, names, rb, eng, fault):
     """over DLV1: rb_*, e_* and the finish faults, as counted in the RTL (SVC-RTL xfin-stages-names.txt)"""
     for r in (price(tmp_path, monkeypatch, *names), price(tmp_path, monkeypatch, rows={'0N': names, '1N': names})):
@@ -93,7 +94,7 @@ def test_head_lowering_adds_the_same_stages():
     assert "D.xfin_added(getattr(die, 'timing_contract', None))[0]" in src[at:at + 160]
 
 
-@pytest.mark.parametrize('bad', [['OT_S81DV_XF_DLV'], ['OT_S81DV_XF_DLV=2'], ['OT_S81DV_XF_DLV9'], ['OT_S81DV_XF_RLV0'],
+@pytest.mark.parametrize('bad', [['OT_S81DV_XF_DLV'], ['OT_S81DV_XF_DLV=2'], ['OT_S81DV_XF_DLV9'], ['OT_S81DV_XF_RLV0'], ['OT_S81DV_XF_FLV9'],
                                  ['OT_S81DV_XF_DLV2', 'OT_S81DV_XF_DLV3']])
 def test_other_spellings_are_refused(tmp_path, monkeypatch, bad):
     with pytest.raises(ValueError, match='need exactly one of'):
@@ -107,7 +108,7 @@ def test_mutants_old_source_and_double_setting_are_refused(tmp_path, monkeypatch
         price(tmp_path, monkeypatch, 'OT_S81DV_XF_DLV2', 'OT_S81DV_MUT_DLVD')
     old = 'module ot_s81dv_xfin #(\n    parameter integer DLV = 1\n) (input wire clk);\nendmodule\n'
     assert price(tmp_path, monkeypatch, text=old)['delivery_cycles'] == 1
-    for name in ('OT_S81DV_XF_DLV2', 'OT_S81DV_XF_RLV1', 'OT_S81DV_EOQ', 'OT_S81DV_DLQ'):
+    for name in ('OT_S81DV_XF_DLV2', 'OT_S81DV_XF_RLV1', 'OT_S81DV_XF_FLV5', 'OT_S81DV_EOQ', 'OT_S81DV_DLQ'):
         with pytest.raises(ValueError, match='has no such form'):
             price(tmp_path, monkeypatch, rows={'0N': [name]}, text=old)
     bound = tmp_path / 'b'; bound.mkdir()

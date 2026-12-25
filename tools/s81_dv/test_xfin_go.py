@@ -93,6 +93,59 @@ def test_explicit_payload_word_is_read():
         X.check(p)
 
 
+
+T29 = 'OT_S81DV_XF_DLV5,OT_S81DV_XF_RLV5,OT_S81DV_EOQ,OT_S81DV_ECQ,OT_S81DV_RSTQ'
+
+
+@pytest.mark.parametrize('eng', [False, True])
+@pytest.mark.parametrize('defs,add', [(T29 + ',OT_S81DV_XF_FLV5', 8), (T29 + ',OT_S81DV_XF_FLV4', 7), ('OT_S81DV_XF_FLV1', -1), ('OT_S81DV_DLQ,OT_S81DV_XF_FLV5', 4)])
+def test_late_engram_fault(monkeypatch, defs, add, eng):
+    """the bench: DLV5 RLV5 EOQ ECQ FLV5, last total without options at 544, a fault of the last result is seen from go distance 552 on"""
+    monkeypatch.setenv('OT_S81_SELECTED_DEFINES', defs)
+    first = LAST + add - TO_CORE
+    assert X.check(prog(first, eng))[0]['next_go_not_before'] == first
+    with pytest.raises(ValueError, match='hides a late core fault.*1 too early after Engram go'):
+        X.check(prog(first - 1, eng))
+    with pytest.raises(ValueError, match='cuts off Engram totals'):
+        X.check(prog(FIRST - 1, eng))
+    monkeypatch.setenv('OT_S81_SELECTED_DEFINES', T29)
+    X.check(prog(first if add > -3 else FIRST + 1, eng))
+
+
+def norms(second, normr=True, spread=0):
+    """a norm go at 1100 in one slice, another slice's NORMRs spread cycles later, then the next go"""
+    p = prog(second, date=None); p.templates[0] = D.ctl_payload(0xFFFF, 1, 0, D.xfin_go(1))
+    p.events[0]['tag'] = 'attn.XFIN_GO'
+    if normr:
+        p.events += [dict(cycle=1095 + d, inst=i, port='ri_e', dir='in', kind='CTL', tag='attn.NORMR.k4', payload='template 2')
+                     for i, d in (('u_s_0N', 0), ('u_s_1S', spread))]
+    return p
+
+
+@pytest.mark.parametrize('spread', [0, 40])
+def test_late_norm_fault(monkeypatch, spread):
+    rstd = 1095 + spread + D.BEAT['go_to_partial_normr'] + D.XFIN['dl'] + D.XFIN['collector'] + D.XFIN['last_partial_to_rstd']
+    first = rstd - 2 + 4 + 5
+    X.check(norms(first - 1, spread=spread))                         # without the fault stages nothing is asked
+    monkeypatch.setenv('OT_S81_SELECTED_DEFINES', T29 + ',OT_S81DV_XF_FLV5')
+    assert X.check(norms(first, spread=spread)) == []
+    with pytest.raises(ValueError, match='hides a late core fault.*1 too early after norm go attn.XFIN_GO'):
+        X.check(norms(first - 1, spread=spread))
+    with pytest.raises(ValueError, match='no NORMR near it'):
+        X.check(norms(first + 5000, normr=False))
+    p = norms(first, normr=False); p.events = p.events[:2]
+    assert X.check(p) == []                                          # the last go of a programme has nothing to hide it
+
+
+def test_late_fault_reads_plan_rows(tmp_path, monkeypatch):
+    (tmp_path / 'p.json').write_text(json.dumps(dict(partition_types=dict(t=dict(verilog_defines=['OT_S81DV_XF_DLV5', 'OT_S81DV_XF_FLV5'])),
+                                                     partitions=[dict(name='s_5S_C', type='t')])))
+    monkeypatch.setenv('OT_S81_TYPE_DEFINES_PLAN', str(tmp_path / 'p.json'))
+    X.check(prog(LAST + 7 - TO_CORE))
+    with pytest.raises(ValueError, match='hides a late core fault'):
+        X.check(prog(LAST + 6 - TO_CORE))
+
+
 def test_the_compiler_calls_it(monkeypatch):
     """compile_layer runs the check on the finished event list"""
     import inspect
