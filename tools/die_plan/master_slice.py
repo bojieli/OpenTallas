@@ -534,7 +534,7 @@ def kit_apply(kd, name, outline_um, slice_dir=None, plan_raw=None, trial=False, 
 # refresh, run by the core runner after the synth ODB export).  Exact sinks -> nothing rewritten (byte-identical hooks).
 SINK_REFRESH_SLICE = "core_infra_slice.json"
 SINK_REFRESH_TOOLS = ("core_sink_census.py", "core_infra.py", "master_slice.py", "ft_ports.py", "sdc_lint.py",
-                      "core_clock_routing.py")
+                      "core_clock_routing.py", "pin_width.py")
 
 
 def stage_sink_refresh(kd, sl):
