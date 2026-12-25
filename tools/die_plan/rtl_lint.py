@@ -556,12 +556,12 @@ def _cache_dir():
     return Path(v) if v else None
 
 
-def _cache_lookup(root, key, doc):
+def _cache_lookup(root, key, doc, schema=CACHE_SCHEMA):
     """-> (entry dir, entry.json sha, log text) of a valid entry, else None.  Anything unreadable, truncated or different is a miss."""
     entry = root / key[:2] / key
     try:
         meta = json.loads((entry / 'entry.json').read_text())
-        if meta.get('schema') != CACHE_SCHEMA or meta.get('key') != key or meta.get('key_doc') != doc or meta.get('rc') != 0:
+        if meta.get('schema') != schema or meta.get('key') != key or meta.get('key_doc') != doc or meta.get('rc') != 0:
             return None
         log = (entry / 'log.txt').read_bytes()
         if hashlib.sha256(log).hexdigest() != meta.get('log_sha256') or len(log) != meta.get('log_bytes'):
@@ -578,7 +578,7 @@ def _cache_lookup(root, key, doc):
         return None
 
 
-def _cache_store(root, key, doc, kit, log, mount='/work'):
+def _cache_store(root, key, doc, kit, log, mount='/work', schema=CACHE_SCHEMA):
     """store a PASS; -> entry dir or None (never raises: the cache must not fail a lint)."""
     try:
         entry = root / key[:2] / key
@@ -595,7 +595,7 @@ def _cache_store(root, key, doc, kit, log, mount='/work'):
         raw = log.encode()
         (tmp / 'log.txt').write_bytes(raw)
         (tmp / 'entry.json').write_text(json.dumps(dict(
-            schema=CACHE_SCHEMA, key=key, key_doc=doc, rc=0, log_sha256=hashlib.sha256(raw).hexdigest(), log_bytes=len(raw),
+            schema=schema, key=key, key_doc=doc, rc=0, log_sha256=hashlib.sha256(raw).hexdigest(), log_bytes=len(raw),
             outputs=outputs, created=time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime()), source_kit=str(kit)), indent=1) + '\n')
         if entry.exists():      # an invalid entry is set aside, never deleted
             entry.rename(entry.with_name(f'{key}.invalid-{time.time_ns()}'))
@@ -621,6 +621,7 @@ def yosys_step(kit, ys, yosys, receipt):
                 for name in doc['writes']:
                     shutil.copyfile(entry / 'out' / name, kit / name)
                 host = os.environ.get('OT_RTL_LINT_CACHE_HOST') or str(root)
+                print(f"LINT-REUSED {key[:12]} {Path(host) / key[:2] / key}", flush=True)   # GATE-REUSE 12-24: one line, key + record path
                 receipt['lint_cache'] = dict(status='REUSED', key=key, reused_from=str(Path(host) / key[:2] / key),
                                              entry_sha256=entry_sha, source_kit=json.loads((entry / 'entry.json').read_text()).get('source_kit'))
                 return 0, log
