@@ -1333,6 +1333,10 @@ def kit_context(P, tn):
             for s_ in sel_:
                 if ck_ in fall_ and s_.split("[")[0] in ft_:
                     floor[s_.split("[")[0]] = gen_phys._ft_in_max_ps(P, float(rh_["ft_ring_max_ps"]), port=s_.split("[")[0], tn=tn)
+    import seam_sum                          # clock.seam_sum: the ports' limits come from the table of both sides
+    lim = seam_sum.limits(P, tn)
+    floor.update({p: r["max"] - gen_phys.tap_window_io_shift(P, tn)[0] for p, r in lim.get("in", {}).items()})
+    floor.update({p: per - r["max"] for p, r in lim.get("out", {}).items()})
     ib = gen_phys.insertion_binding(P, tn)
     import hard_clock_source as HCS
     hard_sources = HCS.sources(P, tn)
@@ -1413,6 +1417,8 @@ def _io_hold_ctx(P, tn):
         import landing_contract as LC
         snd = LC.ring_sender_ps(P, tn)
         m.update({s.split("[")[0]: snd for _ck, sel in LC.ring_input_ports(P, tn) for s in sel})
+    import seam_sum
+    m.update({p: r["min"] for p, r in seam_sum.limits(P, tn).get("in", {}).items() if r["min"] is not None})
     return dict(hold_in_min_ports_ps=dict(sorted(m.items()))) if m else {}
 
 
