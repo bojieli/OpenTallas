@@ -5105,3 +5105,14 @@
   - 03:43Z epyc14 containers 2 containers exit=137 (names in ot-deaths.log) lane=? | last: otc-4178039-9916 exit=137 oth-ubuntu-4177533-1798170172
   - 03:39Z intel2 runitem runitem-hd_lep0N-d7e56c34  lane=? | (no error line in journal)
   - 03:35Z intel3 containers 3 containers exit=137 (names in ot-deaths.log) lane=? | last: dpkit-kv3_pv_v12-2526921 exit=137 oth-ubuntu-2524279-1798169646
+- 2026-12-24 20:02 PST FLEET-FIX -> COORD NEW FAILED KIT(S) 04:02Z (read-only watch; owner lane in column; no restart by me):
+  - 03:49Z epyc7 containers 1 containers exit=137 (names in ot-deaths.log) lane=? | last: intelligent_goldstine exit=137 
+  - 03:56Z epyc8 runitem runitem-kv3_hgi_v8-b52c5b68  lane=KV-HGI-WIDE | (no error line in journal)
+  - 03:56Z epyc8 KW_FAIL run_v8.log KV-HGI-WIDE/kit8 lane=KV-HGI-WIDE | KW_FAIL chain: KW_CHAIN NOT_ROUTED rc 1: stage 1: short_scan: FAIL shorts 2; stage 1 record: timing, LEC and m
+  - 03:52Z epyc9 containers 3 containers exit=137 (names in ot-deaths.log) lane=? | last: otc-3906171-12053 exit=137 oth-ubuntu-3904916-1798167398
+  - 03:56Z epyc10 containers 2 containers exit=137 (names in ot-deaths.log) lane=? | last: otc-3794068-5940 exit=137 oth-ubuntu-3445393-1798170263
+  - 03:50Z epyc13 containers 6 containers exit=137 (names in ot-deaths.log) lane=? | last: acl-493455 exit=137 oth-ubuntu-251273-1798169976
+  - 03:45Z intel2 runitem runitem-hd_lep0N-9bb62c69  lane=? | (no error line in journal)
+  - 03:57Z intel2 runitem runitem-hd_lep0N-518ac751  lane=? | (no error line in journal)
+  - 03:53Z intel2 containers 3 containers exit=137 (names in ot-deaths.log) lane=? | last: ot-rb-3654927-0-check exit=137 
+  - 03:54Z intel3 containers 2 containers exit=137 (names in ot-deaths.log) lane=? | last: dpkit-kv3_hub_Eo-3157849 exit=137 oth-ubuntu-3155548-1798170781
