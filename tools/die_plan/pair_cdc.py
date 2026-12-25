@@ -41,7 +41,7 @@ START_PORT, START_OK = ("output", "qc_start_o"), "boot_ok_o"
 
 DEFINE, LAND_FILE = "OT_PAIR_ELASTIC", "rtl/qwen_sys/split_20261014/ot_qwen_slot_land.sv"
 LAND_MODULES = ("ot_qwen_slot_land", "ot_qwen_slot_land_gs")     # _gs = OT_QC_GS_LINK, the same store with registered CRC / slot select
-EMITTED = ("ot_pair_ckrst_rx", "ot_pair_boot_hold", "ot_qc_start_out")     # the cells apply() adds with a keep attribute in front
+EMITTED = ("ot_pair_ckrst_rx", "ot_pair_boot_hold", "ot_pair_rom_out", "ot_qc_start_out")     # the cells apply() adds with a keep attribute in front
 
 
 class PairCdcError(ValueError):

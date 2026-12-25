@@ -340,7 +340,7 @@ def test_the_store_variant_with_registered_crc_counts(tmp_path):
         assert f"\nmodule {m} " in (ROOT / P.LAND_FILE).read_text()
 
 
-ALL = {"glue": (F, {**SO, "ckrst": {"inst": "u_kv_ckrst"}}), "kv": (B, {"boot_hold": BH})}
+ALL = {"glue": (F, {**SO, "ckrst": {"inst": "u_kv_ckrst"}}), "kv": (B, {"boot_hold": BH}), "rom": (K, RO)}
 
 
 @pytest.mark.parametrize("who", list(ALL))
@@ -348,10 +348,10 @@ def test_every_cell_behind_an_attribute_is_a_kit_leaf(who):
     text, row = ALL[who]
     o = P.apply(text, row)
     kept = {ln.split("*)", 1)[1].split()[0] for ln in o.split("\n") if ln.strip().startswith("(* keep")}
-    assert kept == {"glue": {"ot_pair_ckrst_rx", "ot_qc_start_out"}, "kv": {"ot_pair_boot_hold"}}[who] and P.kit_leaves(o) == kept
+    assert kept == {"glue": {"ot_pair_ckrst_rx", "ot_qc_start_out"}, "kv": {"ot_pair_boot_hold"}, "rom": {"ot_pair_rom_out"}}[who] and P.kit_leaves(o) == kept
     import bind
     old, new = bind.kit_leaf_modules(text, set()), bind.kit_leaf_modules(o, set())
-    assert set(new) - set(old) == kept and set(old) <= set(new)          # the kit's source search starts from these names
+    assert set(new) - set(old) == kept | ({"ot_pair_strobe_tx"} if who == "rom" else set()) and set(old) <= set(new)          # the kit's source search starts from these names
 
 
 
