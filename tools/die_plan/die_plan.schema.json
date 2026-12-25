@@ -3858,6 +3858,10 @@
              "type": "string",
              "minLength": 1
             },
+            "clock_name": {
+             "type": "string",
+             "minLength": 1
+            },
             "cdc": {
              "enum": [
               "synchronized"
