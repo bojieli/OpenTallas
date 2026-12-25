@@ -56,7 +56,8 @@
 // outputs (V requests, command word, flags, out_age) one edge out. Internal age 'pa' counts from the registered start.
 module ot_qwen_tp8_pv_wide_ctl_tbfw #(parameter integer FIRST_INPUT_AGE=511,parameter integer END_FLOOR=1,parameter integer RESET_PIN=0,parameter integer MUT=0,
  parameter integer TRUNK_D=0,   // registered stages ctl cmd pin -> every tile's command pin (balanced, KVPLAN trunk)
- parameter integer FLAG_D=0     // registered stages every column flag pin -> this tile's col_valid / col_fault pins (balanced)
+ parameter integer FLAG_D=0,    // registered stages every column flag pin -> this tile's col_valid / col_fault pins (balanced)
+ parameter integer JOIN_GO=2     // edges from JOIN to join_go; 3 where a bank sum reaches its join one edge later (KV-PC-LDPR 12-25)
 `ifdef OT_KV_PV_ELASTIC
  ,parameter integer EL_DRAIN=0,  // extra DRAIN edges (elastic bank lateness bound), 0..1000
  parameter integer EL_JGO=0     // extra edges before join_go (held tree sums), COL_CHK + 1 <= 1023
@@ -90,12 +91,22 @@ module ot_qwen_tp8_pv_wide_ctl_tbfw #(parameter integer FIRST_INPUT_AGE=511,para
 
  localparam IDLE=0,FEED=1,DRAIN=2,TRA=3,TRB=4,TRADD=5,TRDRAIN=6,JOIN=7;
 `ifdef OT_KV_PV_ELASTIC
- localparam integer JGO=2+EL_JGO;
+ localparam integer JGO=JOIN_GO+EL_JGO;
 `else
- localparam integer JGO=2;                       // join_go 2 edges into JOIN: bank tree sums cross the bank out + join in pin regs
+ localparam integer JGO=JOIN_GO;                       // join_go 2 edges into JOIN: bank tree sums cross the bank out + join in pin regs
 `endif
  localparam integer COL_LAT=JGO+3+3*7+3+1;      // JOIN -> column y_valid: + cmd reg, join pin reg, jrun start, J_OUT 24, y reg
  localparam integer COL_CHK=COL_LAT+TRUNK_D+FLAG_D;   // KVPLAN trunk: the column flags reach this tile TRUNK_D + FLAG_D later
+ // KV-HG 12-25: the check slot is COL_CHK + 1.  A fixed 8-bit wage wrapped it for the counted lanes (30 + 111 + 116 + 1 = 258 -> 2:
+ // flags checked before they arrive).  Width from the slot, never below the old width: a slot that fitted keeps its old netlist.
+ // MUT 5 (bench only): the old fixed width.
+ localparam integer WAGE_W=(MUT==5||COL_CHK+1<(1<<`OT_PVW_WG))?`OT_PVW_WG:$clog2(COL_CHK+2);
+ generate if(TRUNK_D<0||FLAG_D<0||JOIN_GO<2||COL_CHK+1>1023)begin:g_chk_bad
+  initial $fatal(1,"ot_qwen_tp8_pv_wide_ctl_tbfw: check slot %0d (TRUNK_D %0d FLAG_D %0d) over 1023",COL_CHK+1,TRUNK_D,FLAG_D);
+ end
+ if(FIRST_INPUT_AGE<1||FIRST_INPUT_AGE>511)begin:g_fia_bad
+  initial $fatal(1,"ot_qwen_tp8_pv_wide_ctl_tbfw: FIRST_INPUT_AGE bound %0d not in 1..511",FIRST_INPUT_AGE);
+ end endgenerate
  // kept replica groups (census <= 32 loads per driver): go group g = start_k[g] & idle_k[g] & ~fbad_k[g]
  localparam integer G_EP=0,G_NQE=1,G_LIM=2,G_NQ=3,G_PAC=4,G_PAN=5,NG=6;
  localparam integer S_VQ=6,S_VL=7,S_VN=8,NS=9;   // vrow start copies: active/q, lim, nq
@@ -129,12 +140,12 @@ module ot_qwen_tp8_pv_wide_ctl_tbfw #(parameter integer FIRST_INPUT_AGE=511,para
  always @(posedge clk)begin ctx_r<=context_len;epoch_r<=epoch;it_r<=in_t;ie_r<=in_epoch;end
  reg[3:0] state;reg[15:0] ep;reg[13:0] lim;reg[15:0] nq;reg[15:0] nq_end;reg flt;
 `ifdef OT_KV_PV_ELASTIC
- reg[4:0] nodes;reg[2:0] ti;reg[9:0] drain_left;reg[3:0] reduce_left;reg[9:0] wage;
+ reg[4:0] nodes;reg[2:0] ti;reg[9:0] drain_left;reg[3:0] reduce_left;reg[WAGE_W-1:0] wage;
  generate if(EL_DRAIN<0||EL_DRAIN>1000||EL_JGO<0||COL_CHK+1>1023)begin:g_el_bad
   initial $fatal(1,"ot_qwen_tp8_pv_wide_ctl_tbf: EL_DRAIN %0d / EL_JGO %0d out of range",EL_DRAIN,EL_JGO);
  end endgenerate
 `else
- reg[4:0] nodes;reg[2:0] ti;reg[3:0] drain_left,reduce_left;reg[7:0] wage;
+ reg[4:0] nodes;reg[2:0] ti;reg[3:0] drain_left,reduce_left;reg[WAGE_W-1:0] wage;
 `endif
  // pa = cycles since the registered start (r1: age + 1), held as two kept counters (check side / next+cmd side)
  (* keep="true",dont_touch="true" *) reg[15:0] pa_c,pa_n;
@@ -172,7 +183,7 @@ module ot_qwen_tp8_pv_wide_ctl_tbfw #(parameter integer FIRST_INPUT_AGE=511,para
   .start_l(start_k[S_VL]),.start_n(start_k[S_VN]),.context_len(ctx_r),.req_valid(rq),.req_t(rqt));
  always @(posedge clk)req_t<=rqt;
  reg cbad;integer k;
- wire out_slot=(state==JOIN)&&wage==`OT_PVW_WG'(COL_CHK+1);
+ wire out_slot=(state==JOIN)&&wage==WAGE_W'(COL_CHK+1);
  always @*begin
   cbad=0;
   if(!idle_k[I_BAD]&&iv_r!=pexp_v)cbad=1;
@@ -198,7 +209,7 @@ module ot_qwen_tp8_pv_wide_ctl_tbfw #(parameter integer FIRST_INPUT_AGE=511,para
    TRB:state_n=TRADD;
    TRADD:if(5'(ti)+1==nodes/2)state_n=TRDRAIN;else begin ti_n=ti+1'b1;state_n=TRA;end
    TRDRAIN:if(reduce_left==1)begin if(nodes==2)state_n=JOIN;else begin nodes_n=nodes/2;ti_n=0;state_n=TRA;end end
-   JOIN:if(wage==`OT_PVW_WG'(COL_CHK+1))state_n=IDLE;
+   JOIN:if(wage==WAGE_W'(COL_CHK+1))state_n=IDLE;
    default:;
   endcase
  end
@@ -242,7 +253,7 @@ module ot_qwen_tp8_pv_wide_ctl_tbfw #(parameter integer FIRST_INPUT_AGE=511,para
   cmd_n[15]=(state==FEED)&&pa_n>=1&&pa_n<=16;cmd_n[19:16]=4'(pa_n-1);
   cmd_n[20]=(state==TRA)||(state==TRB);cmd_n[24:21]={ti,1'b0}+4'(state==TRB);
   cmd_n[25]=state==TRADD;cmd_n[26]=state==TRB;cmd_n[27]=nodes==2;cmd_n[30:28]=ti;
-  cmd_n[31]=(state==JOIN)&&wage==`OT_PVW_WG'(JGO);
+  cmd_n[31]=(state==JOIN)&&wage==WAGE_W'(JGO);
  end
  always @(posedge clk or negedge rl[R_CMD0])if(!rl[R_CMD0])cmd_q0<=0;else cmd_q0<=cmd_n[15:0];
  always @(posedge clk or negedge rl[R_CMD1])if(!rl[R_CMD1])cmd_q1<=0;else cmd_q1<=cmd_n[31:16];

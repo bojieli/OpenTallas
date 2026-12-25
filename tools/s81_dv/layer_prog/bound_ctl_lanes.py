@@ -81,8 +81,30 @@ def load(bind):
     return out
 
 
-def idxnet(ages, link_core=LEG_CORE):
-    """the idx / TP4 / query schedule terms lower_bk compiles from (all in edges)"""
+def query_relay_cycles(plan):
+    """edges a query frame loses in the lep of each die that relays it on (link in -> link out), beyond the as-built relay.
+
+    OT_S81SL_LEP_RXQ1 adds one, and only to relayed query frames: the other traffic of coll_o* keeps its cycle, so no lane
+    carries it.  The plan books it as latency.lep_query_relay.<type>.cycles.  A type with a query port (ql_o*) that selects RXQ1
+    without that booking, or a booking that is not what the RTL form costs, raises ValueError."""
+    from layer_prog import lep_rip
+    book = (plan.get('latency') or {}).get('lep_query_relay') or {}
+    types = plan.get('partition_types') or {}
+    need = {}
+    for tn, t in types.items():
+        names = {b.get('name', '') if isinstance(b, dict) else str(b) for b in t.get('buses') or []}
+        if any(n.startswith('ql_o') for n in names):
+            need[tn] = lep_rip.lep_rx_rxq(t.get('verilog_defines') or [])
+    bad = [f'{tn}: relayed query frame leaves {n} cycle(s) later (OT_S81SL_LEP_RXQ1), booked {(book.get(tn) or {}).get("cycles", "nothing")}'
+           for tn, n in sorted(need.items()) if (book.get(tn) or {}).get('cycles', None if n else 0) != n]
+    bad += [f'{tn}: booked, but the plan has no such type with a query port' for tn in sorted(set(book) - set(need))]
+    if bad:
+        raise ValueError('plan latency.lep_query_relay: ' + '; '.join(bad))
+    return max(need.values(), default=0)
+
+
+def idxnet(ages, link_core=LEG_CORE, query_relay=0):
+    """the idx / TP4 / query schedule terms lower_bk compiles from (all in edges); query_relay = query_relay_cycles(plan)"""
     a = ages
     return dict(
         tree_legs={2: link_core + a['tl__bk_sel__s_0N_LP'] + a['ca__s_0N_LP__bk_sel'],
@@ -93,7 +115,7 @@ def idxnet(ages, link_core=LEG_CORE):
         tp4_hops={k: a[k] for k in ('tp__bk_sel__s_7N_LP', 'tp__bk_sel__s_7S_LP', 'tp__s_0S_LP__s_0N_LP',
                                     'tp__s_7N_LP__bk_sel')},
         idx_chain=dict(vi_idx=a['idx__svc_14__bk_sel'], iq=a['idx__s_3S_C__iqf']),
-        link_core=link_core)
+        link_core=link_core, query_relay=query_relay)
 
 
 def tp4_on_die(terms):
@@ -106,8 +128,8 @@ def tp4_on_die(terms):
 
 
 def query_offset(terms, depth):
-    """edges from the root's reader start to a depth-h die's reader start (0 at the root)"""
-    return depth * (terms['link_core'] + terms['query_lane'])
+    """edges from the root's reader start to a depth-h die's reader start (0 at the root); the h - 1 dies between relay the frame"""
+    return depth * (terms['link_core'] + terms['query_lane']) + max(depth - 1, 0) * terms.get('query_relay', 0)
 
 
 MU_LANES = tuple(k for k, (r, _) in LANES.items() if r.startswith('native_hwin_calendar'))

@@ -5,19 +5,20 @@ import bind_position_bank as PB
 
 def timing_depths(b,path,port):
     ci=b.cell_index()[path]
-    def describe(d,old):
+    late=b.station_relay_cycles() if hasattr(b,'station_relay_cycles') else {}
+    def describe(d,old,i=None):
         kind=d[0]
         if kind=='int':
             if old[0]!='int' or old[1:4]!=d[1:4]:raise ValueError('INNER original endpoint changed')
             return dict(kind='intra',source=b.F.cells[d[1]].path,source_port=d[2],source_bit=d[3],asbuilt_stages=old[4],landed_stages=d[4])
         if kind=='x':
-            depth=b.bitcyc[(d[1],d[6],d[2],d[3],d[4])]+(d[7] if len(d)>7 else 0)+PB.extra(b,ci,port)
+            depth=b.bitcyc[(d[1],d[6],d[2],d[3],d[4])]+(d[7] if len(d)>7 else 0)+PB.extra(b,ci,port)+late.get((ci,port,i),0)
             return dict(kind='crossing',source=b.F.cells[d[2]].path,source_port=d[3],source_bit=d[4],asbuilt_stages=d[5],landed_stages=depth)
         if kind in ('or','and'):
             if old[0]!=kind or len(d[1])!=len(old[1]):raise ValueError('INNER original logic changed')
             return dict(kind=kind,inputs=[describe(x,y) for x,y in zip(d[1],old[1])])
         return dict(kind=kind)
-    return {i:describe(b.sinks[(ci,port,i)],getattr(b,'_inner_original',{}).get((ci,port,i),b.sinks[(ci,port,i)])) for i in range(len(b.F.cells[ci].ports[port]))}
+    return {i:describe(b.sinks[(ci,port,i)],getattr(b,'_inner_original',{}).get((ci,port,i),b.sinks[(ci,port,i)]),i) for i in range(len(b.F.cells[ci].ports[port]))}
 
 
 def changed_inner_groups(b):

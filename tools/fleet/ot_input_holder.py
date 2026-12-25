@@ -4,7 +4,7 @@
 OWNER rule 6: only a running process / container protects a path.  The current-wave source trees and the counted child views are read for seconds
 at a time by many jobs (binders, kit generation, the count), so between two readers nothing "uses" them and the hourly sweep removed them: the HEAD
 source snapshot on epyc8 at 16:10 and 17:13 PST (count read 0/13 pin tables), 41 counted views with no live copy.  This service is that running
-process: it keeps one open directory descriptor on every listed path that exists on this host.  ot_delete_guard sees the descriptor (/proc/<pid>/fd)
+process: it keeps one open descriptor on every listed path (a folder or one file) that exists on this host.  ot_delete_guard sees the descriptor (/proc/<pid>/fd)
 and refuses the directory, everything below it and every directory above it up to the lane.  Nothing else changes: no listing, marker, age or lease
 rule; stop the service (or drop a path from the list) and the next sweep deletes the path.
 
@@ -16,11 +16,14 @@ releases.d/*.txt (next to paths.d, same line format) releases that kit path AND 
 ot-delete then judges only real processes.  It never releases a paths.d line or an auto-export-pending kit.  The releasing party (COORD / FLEET-FIX / the lane) is responsible
 that the arm is dead; ot-delete still refuses a path a running process uses.
 List lines: an absolute path, optionally TAB reason; '#' comments.  The hub writes paths.d/wave.txt (fleet_live_sync.py, every 2 min); a lane that needs a
-shared input held across hosts adds its own file there (and removes it when done).  At most MAX_PATHS paths; only /srv/opentallas-scratch*/claude/<lane>/... paths."""
-import glob, json, os, re, resource, subprocess, sys, time
+shared input held across hosts adds its own file there (and removes it when done).  At most MAX_PATHS paths and as many open
+files as the service may have; a path beyond either limit is reported (status.json not_held, service log, `check`, ot-run --status), never dropped silently; only /srv/opentallas-scratch*/claude/<lane>/... paths."""
+import errno, glob, json, os, re, resource, stat, subprocess, sys, time
 
 STATE = os.path.expanduser("~/.local/state/ot-input-holder")
-MAX_PATHS = 4000
+MAX_PATHS = 100000          # lines read; until 12-25 4,000, and the rest was dropped silently with epyc7 and epyc13 at 3,600
+TOO_MANY = "over MAX_PATHS"
+FD_SPARE = 64               # descriptors the holder keeps for its own files
 OK_PATH = re.compile(r"^/srv/opentallas-scratch[0-9]*/claude/[^/]+/.+")
 
 
@@ -37,17 +40,32 @@ def read_lists(d, dropped=None):
                         continue
                     p, _, why = line.partition("\t")
                     p = p.strip().rstrip("/")
-                    if OK_PATH.match(p) and ".." not in p.split("/") and len(out) < MAX_PATHS:
+                    if OK_PATH.match(p) and ".." not in p.split("/") and (p in out or len(out) < MAX_PATHS):
                         out.setdefault(p, (why.strip() or os.path.basename(f))[:120])
                     elif dropped is not None:
-                        dropped.append("%s\t%s\t%s" % (os.path.basename(f), p[:200], "not under /srv/opentallas-scratch*/claude/<lane>/<dir>: lists a lane dir or a bad path, holds nothing" if not OK_PATH.match(p) else "dotdot or over MAX_PATHS"))
+                        dropped.append("%s\t%s\t%s" % (os.path.basename(f), p[:200], "not under /srv/opentallas-scratch*/claude/<lane>/<dir>: lists a lane dir or a bad path, holds nothing" if not OK_PATH.match(p) else TOO_MANY if ".." not in p.split("/") else "dotdot"))
         except OSError:
             continue
     return out
 
 
-def sync(held, want):
-    """held {path: fd} is updated in place to match want {path: reason}; -> list of listed paths that do not exist here"""
+def holdable(p):
+    """a folder or a regular file, never through a symlink (a line may name one database file: until 12-25 such a line held nothing and was only listed as absent)"""
+    try:
+        m = os.lstat(p).st_mode
+    except OSError:
+        return False
+    return stat.S_ISDIR(m) or stat.S_ISREG(m)
+
+
+def sync(held, want, room=None, full=None):
+    """held {path: fd} is updated in place to match want {path: reason}; -> list of listed paths that do not exist here.
+    full (a list) receives the paths that exist but found no free descriptor: at most `room` are held, the first ones of want (paths.d lines before kit-rule kits)"""
+    if room is not None and len(want) > room:         # a kit-rule hold gives its descriptor to an explicit line
+        first = [p for p in want if p in held or holdable(p)][:room]
+        first = set(first)
+        for p in [p for p in held if p not in first]:
+            os.close(held.pop(p))
     for p in [p for p in held if p not in want]:
         try:
             os.close(held.pop(p))
@@ -57,7 +75,7 @@ def sync(held, want):
     for p in want:
         if p in held:
             try:
-                if os.fstat(held[p]).st_nlink > 0 and os.path.isdir(p) and os.path.samestat(os.fstat(held[p]), os.stat(p)):
+                if os.fstat(held[p]).st_nlink > 0 and holdable(p) and os.path.samestat(os.fstat(held[p]), os.stat(p)):
                     continue
             except OSError:
                 pass
@@ -66,12 +84,18 @@ def sync(held, want):
             except OSError:
                 pass
         try:
-            if os.path.isdir(p) and not os.path.islink(p):
-                held[p] = os.open(p, os.O_RDONLY | os.O_DIRECTORY)
+            if holdable(p) and room is not None and len(held) >= room:
+                if full is not None:
+                    full.append(p)
+            elif holdable(p):
+                held[p] = os.open(p, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK | os.O_CLOEXEC)
             else:
                 absent.append(p)
-        except OSError:
-            absent.append(p)
+        except OSError as e:
+            if full is not None and e.errno in (errno.EMFILE, errno.ENFILE):
+                full.append(p)
+            else:
+                absent.append(p)
     return absent
 
 
@@ -124,7 +148,7 @@ def route_kits(roots=None, now=None):
         for pat in KIT_GLOBS:
             for k in glob.iglob(os.path.join(root, pat)):
                 why = keep_kit(k, now)
-                if why and len(out) < MAX_PATHS - 500:
+                if why:
                     out[k] = why
     return out
 
@@ -165,7 +189,7 @@ def read_releases(rd):
     return out
 
 
-def want_with_kits(want, kits, released):
+def want_with_kits(want, kits, released, over=None):
     """the holder's want list with the automatic KIT-RULE holds added: a kit path equal to or BELOW a released path (releases.d) is not held; an explicit paths.d line
     (already in want) is never released, and neither is an auto-export hold ('auto-export pending': the export still has to read it).  -> (want, released_kits)"""
     gone = []
@@ -177,26 +201,36 @@ def want_with_kits(want, kits, released):
             continue
         if len(want) < MAX_PATHS:
             want.setdefault(p, why)
+        elif over is not None:
+            over.append(p)
     return want, gone
 
 
-def write_status(state, held, want, absent, released=()):
+def write_status(state, held, want, absent, released=(), full=(), room=None):
     try:
         os.makedirs(state, exist_ok=True)
         tmp = os.path.join(state, "status.json.tmp")
         with open(tmp, "w") as f:
-            json.dump({"t": int(time.time()), "pid": os.getpid(), "listed": len(want), "held": sorted(held), "absent": sorted(absent), "kit_released": sorted(released)[:200]}, f, indent=0)
+            json.dump({"t": int(time.time()), "pid": os.getpid(), "listed": len(want), "held": sorted(held), "absent": sorted(absent), "kit_released": sorted(released)[:200],
+                       "not_held": len(full), "not_held_examples": list(full)[:20], "room": room}, f, indent=0)
         os.replace(tmp, os.path.join(state, "status.json"))
     except OSError:
         pass
 
 
+def full_text(n, examples, held, room):
+    return ("HOLDER-FULL %s: %d listed path(s) are NOT held and nothing protects them, e.g. %s (%d held, room for %s open files). Name folders instead of files, or raise "
+            "LimitNOFILE of ot-input-holder.service" % (os.uname()[1], n, ", ".join(list(examples)[:3]), held, room)) if n else "HOLDER-FULL %s: over, all listed paths are held" % os.uname()[1]
+
+
 def hold(d, period=30, state=STATE, once=False, releases=None):
     soft, hard = resource.getrlimit(resource.RLIMIT_NOFILE)
     try:
-        resource.setrlimit(resource.RLIMIT_NOFILE, (min(hard, MAX_PATHS + 256) if hard != resource.RLIM_INFINITY else MAX_PATHS + 256, hard))
+        soft = min(hard, MAX_PATHS + 256) if hard != resource.RLIM_INFINITY else MAX_PATHS + 256
+        resource.setrlimit(resource.RLIMIT_NOFILE, (soft, hard))
     except (ValueError, OSError):
-        pass
+        soft = resource.getrlimit(resource.RLIMIT_NOFILE)[0]
+    room, last_full = soft - FD_SPARE, 0
     rel_dir = releases or os.path.join(os.path.dirname(os.path.abspath(d.rstrip("/"))), "releases.d")      # next to paths.d
     held = {}
     kits, t_kits = {}, 0.0
@@ -219,9 +253,13 @@ def hold(d, period=30, state=STATE, once=False, releases=None):
             except OSError:
                 pass
             t_kits = time.time()
-        want, gone = want_with_kits(want, kits, read_releases(rel_dir))
-        absent = sync(held, want)
-        write_status(state, held, want, absent, gone)
+        full = [x.split("\t")[1] for x in dropped if x.endswith(TOO_MANY)]
+        want, gone = want_with_kits(want, kits, read_releases(rel_dir), full)
+        absent = sync(held, want, room, full)
+        if len(full) != last_full:                        # to the service log, once per change
+            last_full = len(full)
+            print(full_text(len(full), full, len(held), room), file=sys.stderr, flush=True)
+        write_status(state, held, want, absent, gone, full, room)
         if once:
             return held
         time.sleep(period)
@@ -272,6 +310,8 @@ def check(state=None, max_age=300.0, now=None, restart=False, runner=None, procs
         why = "no readable status.json (%s)" % e
     else:
         alive = os.path.exists("/proc/%d" % pid)
+        if alive and age <= max_age and st.get("not_held"):
+            return False, full_text(st["not_held"], st.get("not_held_examples") or [], len(st.get("held", [])), st.get("room"))
         if alive and age <= max_age:
             return True, "holder alive pid %d, status %.0f s old, %d held / %d absent" % (pid, age, len(st.get("held", [])), len(st.get("absent", [])))
         why = "pid %d %s, status %.0f s old (max %.0f)" % (pid, "alive" if alive else "DEAD", age, max_age)

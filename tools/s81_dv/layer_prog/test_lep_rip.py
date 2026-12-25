@@ -80,3 +80,34 @@ def test_ros_selectors_from_the_rtl():
     assert L.lep_ro_ros(['OT_S81SL_LEP_CRP2', 'OT_S81SL_LEP_RIP3', 'OT_S81SL_LEP_ROS3']) == 3
     assert L.lep_ro_ros(['-DOT_S81SL_LEP_ROS2']) == 2 and L.lep_ro_ros(['OT_S81SL_LEP_RIP1']) == 0
     assert L.lep_ri_rip(['OT_S81SL_LEP_ROS3']) == 0                  # the knobs do not leak into each other
+
+
+def test_rxq1_moves_every_receive_output_by_one_edge(tmp_path):
+    sys.path.insert(0, str(ROOT / 'tools/die_plan'))
+    import lane_asbuilt_latency as A
+    assert A.LEP_RXQ_BUSES == L.RXQ_OUT_BUSES
+    d = ['OT_S81SL_LEP_CRP2', 'OT_S81SL_LEP_RIP3', 'OT_S81SL_LEP_RXQ1']
+    assert L.lep_ri_rip(d) == 3 and L.lep_rx_rxq(d) == 1 and L.lep_rx_rxq(d[:2]) == 0
+    t = dict(verilog_defines=d)
+    assert A.lep_ri_cycles(t, 'lepk_o0') == 4
+    assert [A.lep_ri_cycles(t, b) for b in ('ctrl_o0', 'ca_o0', 'cb_o0', 'ql_o0', 'tp_o0')] == [1] * 5
+    assert A.lep_ri_cycles(t, 'coll_o0') is None and A.lep_ri_cycles(t, 'flt_o0') is None          # transmit side unchanged
+    old = dict(verilog_defines=d[:2])
+    assert A.lep_ri_cycles(old, 'lepk_o0') == 3 and A.lep_ri_cycles(old, 'ctrl_o0') is None        # without RXQ1: as before
+    with pytest.raises(ValueError):
+        L.lep_rx_rxq(['OT_S81SL_LEP_RXQ2'])
+    old_rtl = tmp_path / 'lep.sv'
+    old_rtl.write_text(L.RTL.read_text().replace('OT_S81SL_LEP_RXQ1', 'X'))
+    with pytest.raises(ValueError):                                                                # define set, RTL ignores it
+        L.lep_rx_rxq(d, old_rtl)
+
+
+def test_txp_moves_the_link_lanes_only():
+    sys.path.insert(0, str(ROOT / 'tools/die_plan'))
+    import lane_asbuilt_latency as A
+    t = dict(verilog_defines=['OT_S81SL_LEP_CRP2', 'OT_S81SL_LEP_RIP3', 'OT_S81SL_LEP_TXP3'])
+    assert L.TXP_OUT_BUSES == ('coll_o',) and [L.lep_tx_txp([f'OT_S81SL_LEP_TXP{n}']) for n in (1, 2, 3, 4)] == [1, 2, 3, 4]
+    assert A.lep_ri_cycles(t, 'coll_o3') == 3 and A.lep_ri_cycles(t, 'lepk_o0') == 3 and A.lep_ri_cycles(t, 'ctrl_o0') is None
+    for bad in (['OT_S81SL_LEP_TXP5'], ['OT_S81SL_LEP_TXP1', 'OT_S81SL_LEP_TXP3']):
+        with pytest.raises(ValueError):
+            L.lep_tx_txp(bad)

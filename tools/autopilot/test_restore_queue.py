@@ -226,9 +226,11 @@ class SplitArchive(unittest.TestCase):
             [row], "/mirror",
         )
         self.assertEqual((items, bad), ([(odb, "odb", "/mirror/s81/elem/6_final.odb", row["sha256"])], []))
-        kind, why, _ = E.resolve(request, [row], E.ARCHIVE_ROOT)
+        # 12-25: an empty db column means the folder of the row; absent there is a refusal, never a guess
+        self.assertEqual(E.resolve(request, [row], E.ARCHIVE_ROOT), ("odb", f"{E.ARCHIVE_ROOT}/s81/elem/6_final.odb", row["sha256"]))
+        kind, why, _ = E.resolve(request, [row], E.ARCHIVE_ROOT, exists=lambda p: False)
         self.assertIsNone(kind)
-        self.assertIn("no indexed database", why)
+        self.assertIn("export file missing", why)
         self.assertEqual(
             E.resolve(dict(request, key="signoff"), [row], E.ARCHIVE_ROOT),
             ("signoff", row["meta"], f'id:{row["record"]}'),

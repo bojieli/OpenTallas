@@ -266,7 +266,9 @@ def strap_pad_capacity(type_spec=None):
 
 
 def strap_pad_width(type_spec=None):
-    return strap_pad_capacity(type_spec).bit_length()
+    import strap_pads as SP                        # PAD-RING 12-25: a type with rings has 7-bit straps
+    width = strap_pad_capacity(type_spec).bit_length()
+    return max(width, SP.RING_SPAN.bit_length()) if SP.has_ring(type_spec) else width
 
 
 def check(bg, raw, landing=None, replica="all", bus="part", limit=40, strap_pads=False):
@@ -492,7 +494,7 @@ def configure(exempt=(), landed=(), window=4, stage_cycles=0.5, over="keep"):
     LANDED.update(rx=[re.compile(x) for x in landed], window=window, stage_cycles=stage_cycles, over=over)
 
 
-def write_pads(raw, bg, out_dir, replica="all", bus="part"):
+def write_pads(raw, bg, out_dir, replica="all", bus="part", plan_sha=None):
     mem, used = solve(bg, raw, replica, bus)
     sm = summary(bg, mem, used)
     lf = landed_bundles(bg)[1]
@@ -510,6 +512,9 @@ def write_pads(raw, bg, out_dir, replica="all", bus="part"):
                    "partition's in boundary flop, on the bits that leaf consumes) so every bus group and replica set "
                    "lands at ONE added delay; landed = bound + pad is the depth the compiler schedules",
               summary=sm, members=mem)
+    if plan_sha:                             # PAD-TABLE-STOP 12-25: a bind of another plan refuses the table
+        import pad_table_check
+        js["plan_binding"] = pad_table_check.plan_binding(plan_sha)
     p = out_dir / f"{die}_r8_landing.json"
     p.write_text(json.dumps(js, indent=0) + "\n")
     return p, sm
@@ -545,7 +550,8 @@ def main(argv=None):
     raw = S.load(a.plan)
     bg = json.loads(Path(a.bus_groups).read_text())
     if a.cmd == "pads":
-        p, sm = write_pads(raw, bg, a.out or str(Path(a.plan).resolve().parent / "gen"), a.replica, a.bus)
+        p, sm = write_pads(raw, bg, a.out or str(Path(a.plan).resolve().parent / "gen"), a.replica, a.bus,
+                           hashlib.sha256(Path(a.plan).read_bytes()).hexdigest())
         print(f"{p}: {json.dumps(sm)}")
         return 0
     landing = load_landing(a.landing)[0] if a.landing else None

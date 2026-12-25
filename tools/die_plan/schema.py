@@ -890,6 +890,11 @@ SCHEMA = {
                                             "rehome_um": {"type": "number", "minimum": 0, "maximum": 600},
                                             "max_ps": {"type": "number", "minimum": 50, "maximum": 2000},
                                             "scope": {"enum": ["type", "tap"]},
+                                            "rounds": {"type": "integer", "minimum": 1, "maximum": 40},
+                                            "cap_ports_re": {"type": "string"},
+                                            "taps_equal": {"type": "boolean"},
+                                            "fclk_min_ps": {"type": "number", "minimum": 0, "maximum": 600},
+                                            "port_hold_pad": {"type": "array", "items": {"type": "string"}},
                                             "offset_ps": {"type": "object", "additionalProperties": {
                                                 "type": "number", "minimum": -300, "maximum": 300}}}}]},
                         # Default-off: short reg-to-reg pair tap affinity before CTS (QC-TYPES-6 11-07).
@@ -1149,6 +1154,8 @@ SCHEMA = {
                         "tap_um": _xy, "sync_stages": {"type": "integer", "minimum": 2},
                         # per-type reset relay reach (reset_tree.relay_um): only tightens the die reset.relay_um
                         "relay_um": {"type": "number", "exclusiveMinimum": 25, "maximum": 405},
+                        # RESET-RELAY-SITES 12-25 (opt-in): seat of one reset relay {relay net: [x, y]}, reset_tree.for_type
+                        "relay_sites_um": {"type": "object", "additionalProperties": _xy},
                         # per-type relay planning slack (reset_tree.plan_margin_um): only widens the default 25 um
                         "plan_margin_um": {"type": "number", "minimum": 25, "maximum": 300},
                         # reset column mode (reset_tree.column_spec): entry/exit on one line, straight relay chain
@@ -1735,6 +1742,11 @@ SCHEMA = {
                     "tol": {"anyOf": [{"type": "integer", "minimum": 0}, {"const": "any"}]}, "note": {"type": "string"}}}},
             # S81-COLGEN-3 11-17: acknowledgement that the token sim / compiler consumed the internal pipe cycles declared in
             # bind_core_input_pipe.json (relay_depth stages); digest = lane_asbuilt_latency.internal_pipe_digest of that record
+            # 12-25: {partition type: cycles} a RELAYED query frame leaves the lep later than all other traffic of the same link lane
+            # (OT_S81SL_LEP_RXQ1: 1); not a lane budget.  bound_ctl_lanes.query_relay_cycles stops while it is not booked
+            "lep_query_relay": {"type": "object", "additionalProperties": {
+                "type": "object", "additionalProperties": False, "required": ["cycles"],
+                "properties": {"cycles": {"type": "integer", "minimum": 0}, "note": {"type": "string"}}}},
             # KV-INT-R2 11-26: extra cycles the PC read-landing consumer (kv_static_programme profile landing_uncertainty) waits after
             # the PHY->PCC ingress relay_depth stages (kv3_pc* pc__pi); default 0 -> landing_uncertainty stays 1
             "pc_landing_extra": {"type": "integer", "minimum": 0, "maximum": 64},
@@ -2163,6 +2175,19 @@ SCHEMA["properties"]["partition_types"]["additionalProperties"]["properties"]["r
                                "sinks": {"type": "array", "minItems": 1, "items": {"type": "string", "minLength": 1}}}}}}}}
 # S81-RLYBR-1 11-19 (COORD family class, relay_branch.py): per-branch copies of a relay whose sinks fit no common reach box
 # (bind.py, 0 added stages per copy; far branches also carry relay_depth sink rows)
+# flush max / hold min: the two rows sit in two dies' plans, so the schema alone keeps the KV hold longer than the ROM release
+# KV-ROM pair link 12-25 (pair_cdc.py): cells of the forwarded epoch / reset pads, clock + reset receiver; absent = byte-identical
+SCHEMA["properties"]["partition_types"]["additionalProperties"]["properties"]["pair_cdc"] = {
+    "type": "object", "additionalProperties": False, "required": ["elastic_depth"], "properties": {
+        "note": {"type": "string"}, "elastic_depth": {"enum": [16, 32, 64]},
+        "cells": {"type": "array", "minItems": 1, "items": {"type": "object", "additionalProperties": False, "required": ["inst", "cell"],
+            "properties": {"inst": {"type": "string", "minLength": 1}, "note": {"type": "string"},
+                           "cell": {"enum": ["ot_pair_strobe_tx", "ot_pair_strobe_rx", "ot_pair_rst_rx"]}}}},
+        "ckrst": {"type": "object", "additionalProperties": False, "required": ["inst"],
+                  "properties": {"inst": {"type": "string", "minLength": 1}, "flush": {"type": "integer", "minimum": 64, "maximum": 512}, "note": {"type": "string"}}},
+        "boot_hold": {"type": "object", "additionalProperties": False, "required": ["inst", "link", "rst_n", "rom_rst_n"],
+                      "properties": {**{k: {"type": "string", "minLength": 1} for k in ("inst", "link", "rst_n", "rom_rst_n", "note")},
+                                     "hold": {"type": "integer", "minimum": 2048}}}}}
 SCHEMA["properties"]["partition_types"]["additionalProperties"]["properties"]["relay_branch"] = {
     "type": "array", "items": {"type": "object", "additionalProperties": False, "required": ["inst", "copies"],
         "properties": {"inst": {"type": "string", "minLength": 1}, "optional": {"type": "boolean"}, "note": {"type": "string"},
@@ -2209,6 +2234,11 @@ SCHEMA["properties"]["partition_types"]["additionalProperties"]["properties"]["g
 # REPAIR-MODE (12-23; absent = unchanged kit, 'none' = same): 'stage1' = gen_phys.install_repair_mode skips repair_design in 3_4 and the 5_1 incremental
 # repair (SKIP_INCREMENTAL_REPAIR=1); the kit is NOT TIMING-READY (marker NOT_TIMING_READY).
 SCHEMA["properties"]["partition_types"]["additionalProperties"]["properties"]["repair_mode"] = {"enum": ["none", "stage1"]}
+# REG-CHAIN-EVEN (12-25; absent = unchanged kit, {} = on with the defaults): gen_phys.install_reg_chain_even spreads pure register chains evenly after global placement
+SCHEMA["properties"]["partition_types"]["additionalProperties"]["properties"]["reg_chain_even"] = {
+    "type": "object", "additionalProperties": False, "properties": {
+        "hop_um": {"type": "number", "exclusiveMinimum": 0}, "bad_um": {"type": "number", "exclusiveMinimum": 0},
+        "fill": {"type": "number", "exclusiveMinimum": 0, "maximum": 1}, "report_only": {"type": "boolean"}}}
 # IDSTRAP-HALO (12-24): keep-out (um) of an ID/count strap pin site around every hard core; absent = 0 (only a site inside a core moves); 8.64 = the kits bound with 1ad7d3b81c
 SCHEMA["properties"]["partition_types"]["additionalProperties"]["properties"]["idstrap_halo_um"] = {"type": "number", "minimum": 0}
 # IDSTRAP-INCORE (12-24): "keep" = ID/count strap pin sites inside a core stay where the plan puts them (counted dbs built so); needs idstrap_incore_reason; absent / "move" = they move out
@@ -2440,6 +2470,17 @@ SCHEMA["properties"]["partition_types"]["additionalProperties"]["properties"]["c
 SCHEMA["properties"]["partition_types"]["additionalProperties"]["properties"]["r8_strap_pad_max"] = {
     "type": "integer", "minimum": 15,
     "description": "Declared capacity of this type's R8 static pad banks; binder emits enough count bits and DMAX stages. Absent = 15."}
+# PAD-RING 12-25 (strap_pads.py): landing pads of the named in-bus bits (or kept stages behind a leaf output) as SRAM rings / register banks with a parent-tied depth
+SCHEMA["properties"]["partition_types"]["additionalProperties"]["properties"]["strap_pads"] = {
+    "type": "array", "items": {"type": "object", "additionalProperties": False, "required": ["form"], "properties": {
+        "bus": {"type": "string", "pattern": "^[A-Za-z][A-Za-z0-9_]*$"}, "out_bus": {"type": "string", "pattern": "^[A-Za-z][A-Za-z0-9_]*$"},
+        "source": {"type": "string", "pattern": "^[^ ]+\\.\\w+$"}, "form": {"enum": ["ring", "registers"]},
+        "bits": {"type": "array", "minItems": 1, "items": {"type": "array", "minItems": 2, "maxItems": 2,
+                                                           "items": {"type": "integer", "minimum": 0}}},
+        "lead": {"type": "integer", "minimum": 0}, "trail": {"type": "integer", "minimum": 0},
+        "fixed_ring": {"type": "integer", "minimum": 4, "maximum": 130},
+        "pad": {"type": "integer", "minimum": 1}, "note": {"type": "string"},
+        "sites_um": {"type": "array", "items": _xy}}}}
 # R-REACH (RULEBOOK-1113, tools/die_plan/reach_rules.py): reach_homes = where the soft logic of the named face buses is
 # placed (rule 2, macro barriers; rule 3, bus windows); budgets.r_reach = G0 severity of check "r_reach".
 SCHEMA["properties"]["partition_types"]["additionalProperties"]["properties"]["reach_homes"] = {
@@ -2552,6 +2593,12 @@ SCHEMA["properties"]["partition_types"]["additionalProperties"]["properties"]["r
     "properties": {"cap": {"type": "integer", "minimum": 1}, "radius_um": {"type": "number", "exclusiveMinimum": 0},
                    "fanout": {"type": "integer", "minimum": 2}, "bbox_um": {"type": "number", "minimum": 0},
                    "refuse_re": {"type": "string", "minLength": 1}}}
+# whole_word_lanes 12-25 (SVC-RTL, whole_word_lanes.py): named as-built words go whole onto one plan lane before the bind packs by order.
+SCHEMA["properties"]["whole_word_lanes"] = {"type": "array", "minItems": 1, "items": {
+    "type": "object", "additionalProperties": False, "required": ["lane", "pins", "rebuild"], "properties": {
+        "lane": {"type": "string", "minLength": 1}, "note": {"type": "string"},
+        "pins": {"type": "array", "minItems": 1, "items": {"type": "string", "minLength": 1}},
+        "rebuild": {"type": "array", "minItems": 1, "maxItems": 2, "items": {"type": "string", "minLength": 1}}}}}
 # DIRECT-NETS 12-24 (COORD ruling, DIE-S81 brief DIRECT-NETS-VALIDATOR-BRIEF-1224): rigid pairs whose two ends are offset along the face by
 # <= DIRECT_NET_MAX_OFFSET_UM are accepted as direct die nets ONLY if the port id is listed here and the pin-to-pin length (along-face
 # offset + gap: the declared width_um of the port's die channel if it has one, else the gap between the two partitions' facing faces) is

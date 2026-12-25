@@ -73,6 +73,74 @@ if {[info exists ::env(OT_CORE_CK_DELAY)] && $::env(OT_CORE_CK_DELAY) eq "1"} { 
 if {[info exists ::env(OT_RST_REMOVAL)] && $::env(OT_RST_REMOVAL) eq "1" && [file exists [file join $cp_dir rst_removal.tcl]]} {
   uplevel #0 [list source [file join $cp_dir rst_removal.tcl]]
 }
+# PORT-HOLD-PAD 12-25 (opt-in OT_PORT_HOLD_PAD="port port ...", unset = unchanged): single-bit input ports that end at one register get delay cells in front of
+# that register's D until the port hold slack is >= OT_PORT_HOLD_MARGIN_PS (default 30); no cell is added that would take its setup slack below
+# OT_PORT_HOLD_SETUP_PS (default 100). The cells are legalised here, re-measured, and topped up when legalisation cost margin (3 rounds). This block must
+# stay after the clock balance and BEFORE the supply connection and its check below: a cell made later has no VDD/VSS in 4_1_cts.odb.
+if {[info exists ::env(OT_PORT_HOLD_PAD)] && $::env(OT_PORT_HOLD_PAD) ne ""} {
+  proc ot_php_slack {port mode} {
+    set pe [lindex [find_timing_paths -path_delay $mode -from [get_ports $port] -group_path_count 1] 0]
+    if {$pe eq ""} { return "" }
+    return [list [get_property $pe slack] [get_full_name [get_property $pe endpoint]]]
+  }
+  # add cells to one port; returns the number added, ::ot_php_why($port) says why it stopped
+  proc ot_php_port {blk m port mg su} {
+    set n 0
+    while 1 {
+      set s [ot_php_slack $port min]; set x [ot_php_slack $port max]
+      if {$s eq ""} { set ::ot_php_why($port) "no timing path from this port"; break }
+      if {[lindex $s 0] >= $mg} { set ::ot_php_why($port) ""; break }
+      if {$::ot_php_n($port) >= 24} { set ::ot_php_why($port) "24 cells are not enough"; break }
+      if {$x ne "" && [lindex $x 0] - 30.0 < $su} { set ::ot_php_why($port) "one more cell would take setup under $su"; break }
+      set e [lindex $s 1]; set i [string last / $e]
+      set inst [expr {$i > 0 ? [$blk findInst [string range $e 0 [expr {$i - 1}]]] : "NULL"}]
+      if {$inst eq "NULL" || [[$inst getMaster] isBlock]} { set ::ot_php_why($port) "path ends at $e, not at a register of this block"; break }
+      set it [$inst findITerm [string range $e [expr {$i + 1}] end]]
+      set old [$it getNet]; set k 0
+      while {[$blk findInst "ot_php_${port}_$k"] ne "NULL"} { incr k }
+      set b [odb::dbInst_create $blk $m "ot_php_${port}_$k"]; $b setSourceType TIMING
+      set nn [odb::dbNet_create $blk "ot_php_n_${port}_$k"]
+      lassign [$inst getLocation] px py
+      $b setLocation $px $py; $b setPlacementStatus PLACED
+      set dt [$old isDoNotTouch]; $old setDoNotTouch 0
+      $it disconnect; [$b findITerm A] connect $old; [$b findITerm Y] connect $nn; $it connect $nn
+      $old setDoNotTouch $dt
+      incr n; incr ::ot_php_n($port)
+      estimate_parasitics -placement
+    }
+    return $n
+  }
+  proc ot_php_run {} {
+    set blk [ord::get_db_block]
+    set mg [expr {[info exists ::env(OT_PORT_HOLD_MARGIN_PS)] ? double($::env(OT_PORT_HOLD_MARGIN_PS)) : 30.0}]
+    set su [expr {[info exists ::env(OT_PORT_HOLD_SETUP_PS)] ? double($::env(OT_PORT_HOLD_SETUP_PS)) : 100.0}]
+    set m [[ord::get_db] findMaster HB4xp67_ASAP7_75t_R]
+    if {$m eq "NULL"} { error "OT_PORT_HOLD_PAD: no HB4 master" }
+    set ports {}
+    foreach port $::env(OT_PORT_HOLD_PAD) {
+      if {[$blk findBTerm $port] eq "NULL"} { puts "OT_PORT_HOLD_PAD $port: no such port"; continue }
+      lappend ports $port; set ::ot_php_n($port) 0
+    }
+    if {![llength $ports]} return
+    estimate_parasitics -placement
+    foreach port $ports { set ::ot_php_s0($port) [lindex [ot_php_slack $port min] 0] }
+    for {set round 0} {$round < 3} {incr round} {
+      set new 0
+      foreach port $ports { incr new [ot_php_port $blk $m $port $mg $su] }
+      if {!$new} break
+      detailed_placement; check_placement -verbose; estimate_parasitics -placement
+    }
+    foreach port $ports {
+      set s1 [ot_php_slack $port min]; set s2 [ot_php_slack $port max]
+      puts "OT_PORT_HOLD_PAD $port: $::ot_php_n($port) HB4 cells legalised in $round round(s), hold $::ot_php_s0($port) -> [lindex $s1 0] (wanted $mg), setup [lindex $s2 0] at [lindex $s1 1]"
+      if {$::ot_php_why($port) ne ""} { puts "OT_PORT_HOLD_PAD WARN $port: $::ot_php_why($port)" }
+      if {[lindex $s1 0] ne "" && [lindex $s1 0] < $mg} { puts "OT_PORT_HOLD_PAD WARN $port: hold under $mg" }
+      if {[lindex $s2 0] ne "" && [lindex $s2 0] < $su} { puts "OT_PORT_HOLD_PAD WARN $port: setup under $su" }
+    }
+    foreach port $ports { for {set k 0} {$k < $::ot_php_n($port)} {incr k} { [$blk findInst "ot_php_${port}_$k"] setDoNotTouch 1 } }
+  }
+  ot_php_run
+}
 uplevel #0 [list source [file join $cp_dir pg_connect.tcl]]
 ot_pg_connect_all cts_post
 ot_pg_require_bound cts_post

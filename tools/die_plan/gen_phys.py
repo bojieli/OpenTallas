@@ -2287,7 +2287,7 @@ def io_tcl(P, tn, pins):
     for ip in IR.type_ports(t):
         x, y = ip["xy_um"]
         lines.append(f"place_pin -pin_name {{{ip['name']}}} -layer {ip['layer']} -location {{{x:.4f} {y:.4f}}} "
-                     "-pin_size {0.0480 0.4800}   ;# native infrastructure via-field, die-timed")
+                     f"-pin_size {{{LAYER_W.get(ip['layer'], 0.04):.4f} 0.4800}}   ;# native infrastructure via-field, die-timed")
     top = P.layer_budget["partition_signal_max"]
     for name, x, y in tap_pins(P, tn):
         lines.append(f"place_pin -pin_name {name} -layer {top} -location {{{x:.4f} {y:.4f}}} "
@@ -2306,7 +2306,7 @@ def io_tcl(P, tn, pins):
         lines.append(LC.io_tcl(P, tn).rstrip())
     for name, i, ln, x, y in signal_pad_sites(P, tn):
         lines.append(f"place_pin -pin_name {{{name}[{i}]}} -layer {ln} -location {{{x:.4f} {y:.4f}}} "
-                     "-pin_size {0.0480 0.4800}   ;# declared digital package signal pad")
+                     f"-pin_size {{{LAYER_W.get(ln, 0.04):.4f} 0.4800}}   ;# declared digital package signal pad")
     import pad_clock as PC
     if t.get('clock', {}).get('pad_clock') is not None:
         lines.append(PC.io_tcl(P, tn).rstrip())
@@ -2483,6 +2483,8 @@ def core_tap_pins(P, tn):
     macro (<= ENTRY_CLEAR_MAX_UM).  Taps clear of such macros are byte-identical."""
     pg = not P.types[tn].get("hard")
     taps = S.core_taps(P, tn)
+    if (P.types[tn].get("clock", {}) or {}).get("view_core_taps"):
+        return [(n, float(x), float(y)) for n, x, y, _ in taps]      # real block pins, as in clock_pins: never moved away from the metal
     blocks = entry_block_boxes(P, tn) if taps else []
     out = []
     for n, x, y, _ in taps:
@@ -5807,8 +5809,10 @@ def stb_common_exports(t):
         return []
     if spec is True:
         spec = {}
-    if not isinstance(spec, dict) or set(spec) - {"outlier_ps", "rehome_um", "max_ps", "scope", "offset_ps"}:
-        raise ValueError("clock.stb_common must be true or a dict of outlier_ps / rehome_um / max_ps / scope / offset_ps")
+    if not isinstance(spec, dict) or set(spec) - {"outlier_ps", "rehome_um", "max_ps", "scope", "offset_ps",
+                                                    "rounds", "cap_ports_re", "taps_equal", "fclk_min_ps", "port_hold_pad"}:
+        raise ValueError("clock.stb_common must be true or a dict of outlier_ps / rehome_um / max_ps / scope / offset_ps / "
+                         "rounds / cap_ports_re / taps_equal / fclk_min_ps / port_hold_pad")
     # STB-PERTAP 11-24: scope "tap" = outliers re-homed but each tap keeps its own target; offset_ps {port: ps} adds a
     # declared-arrival offset to that tap target (either scope).
     scope = spec.get("scope", "type")
@@ -5823,12 +5827,26 @@ def stb_common_exports(t):
     if offs:
         out.append("export OT_STB_PORT_OFFSETS = " + " ".join(f"{k}={float(v):g}" for k, v in sorted(offs.items())))
     for k, env, lo, hi in (("outlier_ps", "OT_STB_OUTLIER_PS", 0, 400), ("rehome_um", "OT_STB_REHOME_UM", 0, 600),
-                           ("max_ps", "OT_STB_COMMON_MAX_PS", 50, 2000)):
+                           ("max_ps", "OT_STB_COMMON_MAX_PS", 50, 2000), ("rounds", "OT_STB_ROUNDS", 1, 40),
+                           ("fclk_min_ps", "OT_STB_FCLK_MIN_PS", 0, 600)):
         if k in spec:
             v = spec[k]
             if isinstance(v, bool) or not isinstance(v, (int, float)) or not lo <= float(v) <= hi:
                 raise ValueError(f"clock.stb_common.{k} must be a number in [{lo}, {hi}]")
             out.append(f"export {env} = {float(v):g}")
+    # STB-TAPS-EQUAL 12-25 (opt-in keys, absent = no line): ring clock ports by pattern, equal taps, hold cells at named input ports
+    if spec.get("cap_ports_re"):
+        re.compile(spec["cap_ports_re"])
+        out.append("export OT_STB_CAP_PORTS_RE = " + spec["cap_ports_re"].replace("$", "$$"))
+    if (spec.get("taps_equal") or "fclk_min_ps" in spec) and spec.get("scope") != "tap":
+        raise ValueError("clock.stb_common.taps_equal / fclk_min_ps need scope \"tap\" (the hook reads them only there)")
+    if spec.get("taps_equal"):
+        out.append("export OT_STB_TAPS_EQUAL = 1")
+    if spec.get("port_hold_pad"):
+        ports = spec["port_hold_pad"]
+        if not isinstance(ports, list) or any(not re.fullmatch(r"[A-Za-z_][A-Za-z0-9_]*", str(x)) for x in ports):
+            raise ValueError("clock.stb_common.port_hold_pad must be a list of input port names")
+        out.append("export OT_PORT_HOLD_PAD = " + " ".join(ports))
     return out
 
 
@@ -8297,23 +8315,8 @@ def grt_nonport_hold_chain(kd, tool_dir=None, required=True):
 
 def macro_ff_repair_stage(kd, macros, mlib):
     """Separate the requested FF repair stage from the original macro/CTS config."""
-    import gzip
-    ff = _corner_libs(mlib, kd, "ff")
-    expected = {}
-    for name in ff:
-        path = kd / "macros" / Path(name).name
-        text = gzip.open(path, "rt").read() if path.suffix == ".gz" else path.read_text()
-        library = re.search(r'\blibrary\s*\(\s*"?([^\s")]+)', text)
-        if not library:
-            raise ValueError(f"FF repair: no Liberty library in {path}")
-        for master in {m[1] for m in macros}:
-            if re.search(r'\bcell\s*\(\s*"?' + re.escape(master) + r'"?\s*\)', text):
-                if master in expected:
-                    raise ValueError(f"FF repair: duplicate timing master {master}")
-                expected[master] = f"{library[1]}/{master}"
-    missing = {m[1] for m in macros} - expected.keys()
-    if missing:
-        raise ValueError(f"FF repair: missing actual FF macro cells {sorted(missing)}")
+    import macro_ff_refresh as MFR        # shared with the command that renews the names after a library swap
+    expected = MFR.library_cells([kd / "macros" / Path(name).name for name in _corner_libs(mlib, kd, "ff")], {m[1] for m in macros})
     (kd / "macro_ff_repair.mk").write_text(
         "include /work/config.mk\n"
         "export OT_MACRO_FF_BASE_PRE_GRT := $(PRE_GLOBAL_ROUTE_TCL)\n"
@@ -8322,13 +8325,7 @@ def macro_ff_repair_stage(kd, macros, mlib):
         "override export ADDITIONAL_LIBS = $(filter /work/macros/%,$(BC_LIB_FILES))\n"
         "override export PRE_GLOBAL_ROUTE_TCL = /work/macro_ff_pre_grt.tcl\n"
         "override export OT_VCLK_CORNER = ff\n")
-    guard = ['if {$::env(CORNER) ne "BC" || $::env(CORNERS) ne "bc"} {error "MACRO_FF wrong repair mode"}']
-    for master, cell in sorted(expected.items()):
-        guard += [f"set cells [get_lib_cells -quiet */{master}]",
-                  f'if {{[llength $cells] != 1 || [get_full_name [lindex $cells 0]] ne "{cell}"}} {{error "MACRO_FF wrong or ambiguous cell {master}"}}']
-    guard += ['puts "MACRO_FF actual FF master inventory PASS"',
-              'source $::env(OT_MACRO_FF_BASE_PRE_GRT)']
-    (kd / "macro_ff_pre_grt.tcl").write_text("\n".join(guard) + "\n")
+    (kd / "macro_ff_pre_grt.tcl").write_text(MFR.guard_text(expected))
     return expected
 
 KEEP_REGS_HOOK = ("ot_keep_regs.tcl", "ot_pin_regs.tcl", "pin_reg_split.tcl", "ot_rst_copies.tcl", "ot_rst_copies.py",
@@ -9443,6 +9440,47 @@ def install_rowless_block(kd, tn, t):
     return tuple(out)
 
 
+REG_CHAIN_EVEN_KEYS = {"hop_um": ("OT_RSP_HOP_UM", 200.0), "fill": ("OT_RSP_FILL", 0.45), "bad_um": ("OT_RSP_BAD_UM", 405.0)}
+
+
+def reg_chain_even_cfg(t):
+    """REG-CHAIN-EVEN 12-25 (plan type key reg_chain_even {hop_um, fill, bad_um, report_only}, {} = defaults; absent = off): settings or None."""
+    r = (t or {}).get("reg_chain_even")
+    if r is None:
+        return None
+    if not isinstance(r, dict):
+        raise ValueError("reg_chain_even must be an object {hop_um, fill, bad_um, report_only}")
+    unknown = sorted(set(r) - set(REG_CHAIN_EVEN_KEYS) - {"report_only"})
+    if unknown:
+        raise ValueError(f"reg_chain_even: unknown key(s) {unknown}")
+    cfg = {k: float(r.get(k, d)) for k, (_, d) in REG_CHAIN_EVEN_KEYS.items()}
+    if not (cfg["hop_um"] > 0 and cfg["bad_um"] > 0 and 0 < cfg["fill"] <= 1):
+        raise ValueError(f"reg_chain_even: hop_um and bad_um must be > 0 and fill in (0, 1], got {cfg}")
+    cfg["report_only"] = bool(r.get("report_only", False))
+    return cfg
+
+
+def install_reg_chain_even(kd, tn, t):
+    """REG-CHAIN-EVEN 12-25 (KVLEAF): spread pure register chains evenly between their ends after global placement (reg_chain_even.tcl).  The wrapper
+    reg_chain_even_chain.tcl sources the kit's LAST PRE_RESIZE_TCL hook first, so no other hook is replaced, and is itself chained by norepair.tcl.
+    Key absent: nothing written (byte-identical kit).  -> 'reg_chain_even_chain.tcl' or None."""
+    cfg = reg_chain_even_cfg(t)
+    if cfg is None:
+        return None
+    kd = Path(kd)
+    cfgp = kd / "config.mk"
+    text = cfgp.read_text()
+    base = _last_hook(text.splitlines(), "PRE_RESIZE_TCL")
+    shutil.copyfile(Path(__file__).with_name("reg_chain_even.tcl"), kd / "reg_chain_even.tcl")
+    env = "".join(f"set ::env({REG_CHAIN_EVEN_KEYS[k][0]}) {cfg[k]:.6g}\n" for k in REG_CHAIN_EVEN_KEYS)
+    (kd / "reg_chain_even_chain.tcl").write_text((f"source {base}\n" if base else "") + env + f"set ::env(OT_RELAY_SPREAD) {0 if cfg['report_only'] else 1}\n"
+                                               "source /work/reg_chain_even.tcl\n")
+    cfgp.write_text(text + ("" if text.endswith("\n") or not text else "\n")
+                    + "# REG-CHAIN-EVEN 12-25 (plan partition_types.<type>.reg_chain_even): even register chains after global place; chains the kit's own hook\n"
+                    "override export PRE_RESIZE_TCL = /work/reg_chain_even_chain.tcl\n")
+    return "reg_chain_even_chain.tcl"
+
+
 def repair_mode_of(t):
     """REPAIR-MODE 12-23: the plan type key repair_mode ('none' | 'stage1' | absent)."""
     v = (t or {}).get("repair_mode")
@@ -9950,7 +9988,7 @@ def write_type_kit(P, tn, out, rtl_files, util=0.5, proof=False, root=None, hold
     # placed, track-snapped and PG'd like any content macro); applied to the staged copy below, before kit_dly_lockup.
     import kit_dly_ram as _KDR
     dram_plan = (_KDR.plan_kit(rtl_files, t, type_pins(P, tn), clock_sites=tap_pins(P, tn))
-                 if _KDR.cfg_of(t) else {})
+                 if _KDR.cfg_of(t) or _KDR.has_strap_ring(t) else {})
     for _src, _chunks, _st, _cand in dram_plan.values():
         macros = list(macros) + _KDR.macros_of(_chunks)
     # A physical abstract alone leaves macro paths untimed and prevents load-driven
@@ -10090,6 +10128,8 @@ def write_type_kit(P, tn, out, rtl_files, util=0.5, proof=False, root=None, hold
                      if lf and mod == _CPA.NET1454["master"]}
         for _row in _CPA.stage_kit_cfg7_obs(kd, {m: kd / "macros" / f.name for m, f in _cfg7_src.items()}, _cfg7_src):
             print("OT_CFG7_NET1454_OBS type %s: %s" % (tn, json.dumps(_row)))
+        import core_view_db as _CVD        # CORE-CUTS 12-25: the views without cut blockages let a parent via land beside a core cut; last step on macros/*.lef
+        _CVD.stage_kit(kd)
     srcs = []
     for f in rtl_files:
         dst = kd / "rtl" / Path(f).name
@@ -10107,7 +10147,7 @@ def write_type_kit(P, tn, out, rtl_files, util=0.5, proof=False, root=None, hold
     # staged bound RTL; the bound statement of a tail copy stays as a record line (tail_copies.tsv below).  Absent = nothing.
     if dram_plan:
         dram_rec = _KDR.apply_kit(kd / "rtl", dram_plan)
-        cells, bbs = _KDR.extra_sources()
+        cells, bbs = _KDR.extra_sources(t)
         _base = Path(root) if root else Path(__file__).resolve().parent.parent.parent
         for f in cells + [_CR.resolve(q, _base) for q in bbs]:
             if not Path(f).is_file():
@@ -10166,6 +10206,7 @@ def write_type_kit(P, tn, out, rtl_files, util=0.5, proof=False, root=None, hold
     for f in bb_new:
         append_new_src(srcs, f"/work/rtl/{f.name}")
     kit_defines = bb_header_defines(kit_defines, kit_rtl_filelist, bb_new)
+    unread_lep_defines(tn, type_verilog_defines(t, kit_defines), kd / "rtl")
     rom_bits = max(declared_rom_bits(kd / "rtl"), declared_flop_mem_bits(kd / "rtl"))   # + DIE-KV-60/hubeo flop FIFOs
     landing_ff = defines_landing_ring(kd / "rtl")
     fsm_wires = fsm_none_wires(kd / "rtl", os.environ.get("OT_FSM_NONE_WIRES"))
@@ -11804,6 +11845,7 @@ puts "OT_CLAND preserved $cland_refirm legally packed cells FIRM through DPL"
     install_pad_keepout(kd, tn, t)    # PAD-KEEPOUT 12-13: plan key pad_keepout, any type; key absent = off (S81-LEAF-OVF 12-17)
     install_place_blockages(kd, tn, t)   # PLACE-BLOCKAGE 12-23: plan key place_blockages; key absent = nothing written
     install_rowless_block(kd, tn, t)     # ROWLESS 12-24: plan key rowless_block; key absent = nothing written
+    install_reg_chain_even(kd, tn, t)      # REG-CHAIN-EVEN 12-25: plan key reg_chain_even; key absent = nothing written
     install_repair_mode(kd, tn, t)       # REPAIR-MODE 12-23: plan key repair_mode 'stage1' = no 3_4 / 5_1 repair (nr_patch.sh); absent / 'none' = nothing
     write_partition_freeze(P, tn, kd, planned_pins, private_clock_mesh=private_clock_info)
     if os.environ.get("OT_HOOK_MANIFEST", "0").strip() == "1":   # GENBUG-4 opt-in: hooks.manifest (kits stay byte-equal without it)
@@ -11823,6 +11865,21 @@ def prepare_signed_parent_source(P, tn, kd, macros, root=None):
     except ImportError as exc:
         raise ValueError('signed_parent_source opt-in requires staged signed_parent_adapter.py') from exc
     return signed_parent_adapter.prepare_generated_type(P, tn, kd, macros, root)
+
+
+def unread_lep_defines(tn, flags, rtl_dir):
+    """A kit that defines OT_S81SL_LEP_<x> which none of its RTL files reads stops here: these names select registers of the slice
+    lep, and an ignored one (a lep copy without that form) builds other cycles than the plan prices.  Other names: type_define_effect."""
+    import type_define_effect as _TDE
+    want = {_TDE.bare(d) for d in flags if _TDE.bare(d).startswith("OT_S81SL_LEP_")}
+    if not want:
+        return
+    read = set()
+    for f in sorted(Path(rtl_dir).rglob("*")):
+        if f.suffix in _TDE.SRC_SUFFIX:
+            read |= _TDE.readers_of(f.read_text(errors="replace"))
+    if want - read:
+        raise ValueError(f"type {tn}: {sorted(want - read)} defined, but no RTL file of the kit reads it")
 
 
 def type_verilog_defines(t, kit_defines=None):
@@ -14322,7 +14379,7 @@ def write_phys(raw, out, rtl_root=None, types=None, util=0.5, proof=False, kit_r
             _kj = Path(kit_rtl[tn]).with_name("kit_rtl.json")
             _dnc = json.loads(_kj.read_text()).get("do_not_count") if _kj.is_file() else None
             if _dnc:
-                S.mark_do_not_count(kits[-1], "torn svc words were not stopped (trial bind)", _dnc.get("findings") or [])
+                S.mark_do_not_count(kits[-1], f"the bind is marked DO_NOT_COUNT ({_dnc.get('flag')})", _dnc.get("findings") or [])
         if overlay_receipt:
             (Path(kits[-1]) / "type_overlay.json").write_text(json.dumps(overlay_receipt, indent=1, sort_keys=True) + "\n")
         if tn in macro_paths:

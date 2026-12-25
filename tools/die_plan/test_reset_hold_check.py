@@ -3,6 +3,8 @@ import json
 import sys
 from pathlib import Path
 
+import pytest
+
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import reset_hold_check as RHC  # noqa: E402
 import reset_tree as RT  # noqa: E402
@@ -68,3 +70,28 @@ def test_provided_reads_the_plan_counter(tmp_path):
     p = tmp_path / "plan.json"
     p.write_text(json.dumps(hold_plan(256)))
     assert RHC.provided(str(p), 128) == dict(counter=256 + RT.LOCKQ_EXTRA, host_contract=128, total=256 + RT.LOCKQ_EXTRA + 128)
+
+
+STRAPPED = """module p_src (input wire clk, input wire rst_n, input wire [6:0] strap_a, output wire [0:0] o_x);
+  wire a;
+  core_a u_core (.clk(clk), .rst_n(rst_n), .y(a));
+  %s
+endmodule
+"""
+
+
+@pytest.mark.parametrize("cell,at0,top", [("ot_dp_dly_ram_cnt #(.W(1))", 4, 126), ("ot_dp_dly_cnt #(.W(1), .DMAX(9))", 0, 9)])
+@pytest.mark.parametrize("pin,ties,value", [("strap_a", ["7'd5"], 5), ("strap_a[6:0]", ["7'd5"], 5), ("7'd3", ["7'd5"], 3),
+                                            ("strap_a", ["7'd2", "7'd8"], 8), ("strap_a", ["some_net"], None)])
+def test_strapped_line_counts_its_tied_depth(tmp_path, cell, at0, top, pin, ties, value):
+    """a delay line with a strapped depth has no parameter D: its cycles come from the tie (largest over the instances); unreadable = longest"""
+    d = bind_dir(tmp_path)
+    (d / "rtl" / "p_src.sv").write_text(STRAPPED % f"{cell} u_d (.clk(clk), .strap_cnt({pin}), .d(a), .q(o_x));")
+    names = [f"s{i}" for i in range(len(ties))]
+    body = "".join(f"  wire [0:0] w{i};\n  p_src {n} (.clk(clk), .rst_n(rst_n), .strap_a({t}), .o_x(w{i}));\n" for i, (n, t) in enumerate(zip(names, ties)))
+    (d / "rtl" / "top.sv").write_text(f"module top (input wire clk, input wire rst_n);\n{body}"
+                                      "  p_cons c0 (.clk(clk), .rst_n(rst_n), .i_x(w0));\nendmodule\n")
+    (d / "bind_reset.json").write_text(json.dumps({"parts": {**{n: {"release": 10} for n in names}, "c0": {"release": 4}}}))
+    rows = RHC.measure(str(d / "rtl"), "top.sv", str(d / "bind_reset.json"), log=lambda *a: None)
+    cycles = at0 + (top if value is None else value)
+    assert [r["need_hold"] for r in rows if r["cls"] == "wave"] == [10 + cycles - 5]
