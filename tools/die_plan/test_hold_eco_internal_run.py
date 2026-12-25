@@ -630,6 +630,31 @@ def test_a_frozen_net_the_database_check_drops_gets_its_partner_routed_again(tmp
     assert "OT_HEI_EXTRA_NETS={clktrim_13_drv_n}" in calls[1][0] and rec["dropped"] == 1 and rec["markers_pass2"] == 0
 
 
+DIE_SPOT = "violation type: Cut Short\n\tsrcs: obstruction:  net:u_bound_u_u_t3_ck_cb1_tree\n\tbbox = (699.9960, 84.1080) - (700.0200, 84.1320) on Layer V4\n"
+
+
+def test_an_own_net_on_a_die_spot_is_routed_again_a_clock_net_too(tmp_path):
+    """S81-COL col_h9_r1 pv152ea348: the clock via at (699.996, 84.108) stayed on the blocked spot, the final report said 0"""
+    ins = _fake_ins(tmp_path, rpt=DIE_SPOT)
+    (ins / "route" / "selected_nets.txt").write_text("u_bound_u_u_t3_ck_cb1_tree\n")
+    run, calls = _runner(ins, 0)
+    rec = H.release_pass(ins, [], [], Path("/ro"), Path("/kit"), "img", "openroad", run, copy=lambda s, d: Path(d).write_text(Path(s).read_text()))
+    assert len(calls) == 1 and "OT_HEI_EXTRA_NETS={u_bound_u_u_t3_ck_cb1_tree}" in calls[0][0]
+    assert (rec["own_nets_again"], rec["markers_not_judged"], rec["markers_pass2"]) == (1, 0, 0) and rec["adopted"]
+
+
+def test_a_frozen_net_on_a_die_spot_stays_in_the_final_report(tmp_path):
+    ins = _fake_ins(tmp_path, rpt=DIE_SPOT + CLOCK_PAIR)
+    (ins / "route" / "selected_nets.txt").write_text("u_y.r\\[0\\]\\[227\\]\n")                     # the clock net on the spot is not the ECO's own
+    run, _ = _runner(ins, 0)
+    rec = H.release_pass(ins, [], [], Path("/ro"), Path("/kit"), "img", "openroad", run, copy=lambda s, d: Path(d).write_text(Path(s).read_text()))
+    assert rec["adopted"] and (rec["markers_not_judged"], rec["markers_pass2"]) == (1, 1)
+    assert (ins / "route" / "hei_drc.rpt").read_text() == DIE_SPOT
+    alone = _fake_ins(tmp_path / "b", rpt=DIE_SPOT)                                                    # nothing to route again: the first report stays as it is
+    rec = H.release_pass(alone, [], [], Path("/ro"), Path("/kit"), "img", "openroad", run)
+    assert "adopted" not in rec and (alone / "route" / "hei_drc.rpt").read_text() == DIE_SPOT
+
+
 def test_a_marker_is_not_counted_twice_and_the_pieces_are_the_report():
     assert "".join(H.marker_blocks(RPT)) == RPT and len(H.marker_blocks(RPT)) == len(H.drc_markers(RPT)) == 7
     assert H.unjudged_markers(RPT, ["data_b"]) == [b for b in H.marker_blocks(RPT) if "net:data_a" not in b]
