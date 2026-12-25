@@ -22,3 +22,7 @@ def95ce7e9cf758ae756c339ab9b28f2099c3d813e1e4a9b19f9f13b52d7d91d	KV/kv3_bb_pc_EN
 18e1374ae095c16011df6dba717715e23393d3a7dffe015946ae136c5e1effb4	S81/dsdv_bksel_c	exchange packet S81-LINT + DRC-FIX 12-25, record 865097865bb7 SIGNED; copy epyc10 S81-LINT-1225b/pin/dsdv_bksel_c-18e1374ae095-r2/kitl/base	252453935
 4bfa92b2127510a6df76fa4a629e6cb2d5b3ee8274b8000b70ec74c96a80b063	S81/dsdv_eng_rr_h0	exchange packet S81-LINT 12-25, record da8a11fdf74f SIGNED, waits for DRC-FIX full deck; copy epyc10 (S81-LINT-1225b/pin)	-
 99ff370c0b5e5fb308fc081e9e6682d250b7a6874d4221e4edb289b7e3eee2ec	S81/ot_s81_sstn_base566	exchange packet S81-COL 12-25, record 399a6e723982 SIGNED; intel2 S81-COL-WAVE/ck566b/new	8961623
+1e604561ba5b182613d1cc223ad67fd8faa23bba1431632c93f3ea7e7006182f	HEAD/hd_turn_a	former counted database, base of the counted repair	227471247
+98ab6a16c03c78fa6cca4a57e6bc6cd9442a811921c0eb1444e5c4ec4f30000b	HEAD/hd_ctl_n	former counted database, base of the counted repair	1099888604
+ec0e39f336caa58811d2307dc107190732a3cac7a2527a6f1f07ef45ed9ceb14	HEAD/hd_st_n3_turn	former counted database, base of the counted repair	927720522
+03e3f57313164502500b3dd860b1a0e005c98598cefbee6c78f5fed22efb300d	HEAD/hd_st_turn	former counted database, base of the counted repair	1677840752

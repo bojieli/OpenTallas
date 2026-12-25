@@ -1,0 +1,6 @@
+# COUNT 12-25: former counted HEAD databases, bases of the counted repairs. LOW priority, after everything else. Decides whether FLEET-DISK2 may propose the epyc14 copies
+unit	expected_sha256	size_bytes	path
+hd_turn_a	1e604561ba5b182613d1cc223ad67fd8faa23bba1431632c93f3ea7e7006182f	227471247	/archive/opentallas-signed-1114/s81_head/hd_turn_a__ax_1e604561ba/6_final.odb
+hd_ctl_n	98ab6a16c03c78fa6cca4a57e6bc6cd9442a811921c0eb1444e5c4ec4f30000b	1099888604	/archive/opentallas-signed-1114/s81_head/hd_ctl_n__ax_98ab6a16c0/6_final.odb
+hd_st_n3_turn	ec0e39f336caa58811d2307dc107190732a3cac7a2527a6f1f07ef45ed9ceb14	927720522	/archive/opentallas-signed-1114/s81_head/hd_st_n3_turn__ax_ec0e39f336/6_final.odb
+hd_st_turn	03e3f57313164502500b3dd860b1a0e005c98598cefbee6c78f5fed22efb300d	1677840752	/archive/opentallas-signed-1114/s81_head/hd_st_turn__ax_03e3f57313/6_final.odb
