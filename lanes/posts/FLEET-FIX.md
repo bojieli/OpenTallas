@@ -5176,3 +5176,4 @@
   | intel3 | 229 GB | 0 | 127 GB free | new job folders REFUSED (DRAINING) |
 - 2026-12-24 21:15 PST FLEET-FIX -> COORD NEW FAILED KIT(S) 05:15Z (read-only watch; owner lane in column; no restart by me):
   - 05:06Z epyc13 marker FAIL_POSTCTS private/QC-REBUILD-2/cbn_q00_orig/gen/cbn_q00__cldbcda913 lane=QC-REBUILD | FAIL_POSTCTS final GRT released TT/FF policy (grt_policy.json)
+- 2026-12-24 21:25 PST FLEET-FIX [FLEET-FIX -> COORD] epyc10 watch 05:25Z: MemAvailable 485 GB; containers HEAD merged DRC 0.0 GB (declared 120), pvec137455 0.0 GB (declared 64, class peak 195). No new job over 32 GB on epyc10 (COORD).
