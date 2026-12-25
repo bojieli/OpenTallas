@@ -729,6 +729,49 @@ def relchk_ok(text):
     return [ln.split()[1] for ln in text.splitlines() if ln.startswith("RELCHK ") and ln.split()[2:3] == ["OK"]]
 
 
+def parse_extra_nets(text):
+    """--extra-nets: odb net names (escaped brackets as the database spells them, e.g. u.w\\[21\\]) separated by white space, or @FILE with one
+    name per line; '' -> [].  EXTRA-NETS 12-24 (S81-COLUMNS): the named nets are ripped and routed again with the ECO's own nets (the route Tcl
+    already takes OT_HEI_EXTRA_NETS; an unknown name stops it with "missing extra net").  Duplicates drop, order kept."""
+    text = (text or "").strip()
+    if text.startswith("@"):
+        text = Path(text[1:]).read_text()
+    out = []
+    for n in text.split():
+        if n not in out:
+            out.append(n)
+    return out
+
+
+def route_extra_env(extra, restart):
+    """the route container's EXTRA / resume arguments: named nets (the Tcl then starts at the global route) else the checkpoint restart"""
+    return ["-e", "OT_HEI_EXTRA_NETS=" + " ".join("{%s}" % n for n in extra)] if extra else restart
+
+
+def second_pass_extra(broken, user_extra):
+    """DRT-0206 second pass: the nets the router could not walk, then the user's --extra-nets, once each"""
+    return list(broken) + [n for n in user_extra if n not in broken]
+
+
+def route_passes(run_pass, log, user_extra, restart, res):
+    """the ECO route and, only for DRT-0206, ONE more pass: the nets the router could not walk (named in the log) plus the user's --extra-nets are
+    ripped and routed again.  run_pass(extra_env_args) -> rc.  -> the last pass's rc.  EXTRA-NETS 12-24"""
+    extra = list(user_extra)
+    if user_extra:
+        res["limits"]["extra_nets"] = list(user_extra)
+    retried = False
+    for _ in range(2):
+        route_rc = run_pass(route_extra_env(extra, restart))
+        broken = broken_nets(Path(log).read_text(errors="replace"))
+        if retried or not broken:
+            break
+        retried = True
+        extra = second_pass_extra(broken, user_extra)
+        shutil.copyfile(log, Path(log).with_name("route_drt0206.log"))
+        res["limits"]["rerouted_broken_nets"] = broken
+    return route_rc
+
+
 def release_extra_nets(names):
     """OT_HEI_EXTRA_NETS value: Tcl list of odb net names, [ ] escaped"""
     return " ".join("{%s}" % n.replace("[", "\\[").replace("]", "\\]") for n in names)
@@ -1084,6 +1127,7 @@ def main(argv=None):
     ap.add_argument("--release-only-force-tail-exists", action="store_true", help="with --release-only: go on although so_run / so_out / fill.log exist (the first-pass database may then have been refilled and the sign-off was measured on it); recorded in RELEASE-ONLY.json")
     ap.add_argument("--first-pass-sha", help="with --release-only: sha256 of ins/route/hei_routed.odb as the first route left it, for a run that did not record it (limits.first_route)")
     ap.add_argument("--drt-end-iter", type=int, default=0, metavar="N", help="ECO route: end the detail route at iteration N (OT_ECO_DRT_MAX_ITER; 0 = the guard's cap of 22)")
+    ap.add_argument("--extra-nets", default="", metavar="NAMES|@FILE", help="ECO route: also rip and route again these odb nets (white space separated, escaped brackets as in the database; @FILE = one per line). An unknown name stops the route. Default: none (the route is unchanged)")
     ap.add_argument("--no-freeze-unrelated", action="store_true", help="HEI-FREEZE-DEFAULT 12-24: the plain ECO route (every net re-routed); the default freezes every unrelated net")
     ap.add_argument("--freeze-unrelated", action="store_true", help="ECO route: hold every net outside the ECO's own nets (nets of the inserted cells, nets a pin moved off) FIXED during the route and give its wire back byte for byte (post_route_drv/eco_freeze_unrelated.tcl; env OT_HEI_FREEZE_UNRELATED=1 is the default; off = today's route that re-routes ~2,000 unrelated nets)")
     ap.add_argument("--avoid-short-scan", type=Path, help="HB4 retry only: prior short_scan.json from this block in the same coordinate frame. Exclude pad sites within 36 nm of projected short boxes. Does not obstruct routing or replace the fresh scan.")
@@ -1100,6 +1144,7 @@ def main(argv=None):
     ap.add_argument("--resume-route-from", type=Path, help="continue a failed incremental route in a fresh output directory")
     ap.add_argument("--dry-run", action="store_true")
     a = ap.parse_args(argv)
+    user_extra = parse_extra_nets(a.extra_nets)       # before any work: an unreadable @FILE ends the run here
     if not a.dry_run:
         refuse = check_ask_floor(own_memory_limit_gb())
         if refuse:
@@ -1345,7 +1390,6 @@ def main(argv=None):
     res["limits"]["freeze_reason"] = freeze_why(a.freeze_unrelated, a.no_freeze_unrelated, grt_checkpoint(previous) if previous is not None else None)
     res["limits"]["allow_congestion"] = allow_cong        # RELEASE-ONLY 12-24: a later --release-only rebuilds the route env from the original run's values
     res["limits"]["drt_end_iter"] = a.drt_end_iter
-    extra = []
     checkpoint = grt_checkpoint(previous) if previous is not None else None
     restart = []
     if checkpoint is not None:
@@ -1353,16 +1397,9 @@ def main(argv=None):
         res["resumed_stage"] = "detail_route"
     elif previous is not None:
         res["resumed_stage"] = "global_route"
-    for _ in range(2):          # a second pass only for DRT-0206: the nets it names are ripped and routed again
-        route_rc = run(common + ["--name", eco_container(a.name, os.getpid()), "-v", "%s:/out" % (out / "ins"), "-v", "%s:/ro:ro" % ro, "-v", "%s:/work:ro" % kit] + env
-                       + (["-e", "OT_HEI_EXTRA_NETS=" + " ".join("{%s}" % n for n in extra)] if extra else restart)
-                       + [a.image, OPENROAD, "-no_init", "-exit", "/ro/hold_eco_internal_route.tcl"], out / "ins" / "route.log")
-        broken = broken_nets((out / "ins" / "route.log").read_text(errors="replace"))
-        if extra or not broken:
-            break
-        extra = broken
-        shutil.copyfile(out / "ins" / "route.log", out / "ins" / "route_drt0206.log")
-        res["limits"]["rerouted_broken_nets"] = extra
+    route_rc = route_passes(lambda xe: run(common + ["--name", eco_container(a.name, os.getpid()), "-v", "%s:/out" % (out / "ins"), "-v", "%s:/ro:ro" % ro, "-v", "%s:/work:ro" % kit] + env
+                                           + xe + [a.image, OPENROAD, "-no_init", "-exit", "/ro/hold_eco_internal_route.tcl"], out / "ins" / "route.log"),
+                            out / "ins" / "route.log", user_extra, restart, res)
     note = route_exit_note(route_rc, Path("/proc/meminfo").read_text())
     res["limits"]["route_exit"] = note
     with open(out / "ins" / "route.log", "a") as fh:
