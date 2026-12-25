@@ -251,6 +251,21 @@ def test_pin_and_wire_drawn_as_one_rectangle_is_the_same_pin(tmp_path):
     assert pins("2.000 1.000 2.800 1.024", [[1900, 1000, 2800, 1024]])       # real metal, but not on the pin
 
 
+def test_power_on_another_layer_is_the_same_net_when_real_cuts_join_it(tmp_path):
+    """qkd_ahub 12-25: the view offers the M6 straps, the database pin is on M5"""
+    db = truth()["pins"]
+    db["VDD"] = dict(use="POWER", shapes=[["M5", 2000, 4000, 2100, 6000]])
+    metal = {"M6": [[0, 5000, 10000, 5200]], "M5": [[2000, 4000, 2100, 6000]]}
+    pins = lambda cuts, m=metal, p=db: C.compare(view(tmp_path), truth(pins=p, metal=m, cuts=cuts))["pins"]      # noqa: E731
+    joined = {"V5": [[2030, 5050, 2054, 5082]]}
+    assert pins(joined) == []
+    assert "VDD" in pins({})[0]                                                 # crossing without a cut
+    assert "VDD" in pins(joined, {"M5": metal["M5"]})[0]                         # no such strap in the core
+    sig = {**db, "VDD": dict(db["VDD"], use="SIGNAL")}
+    lef = (LEF % "").replace("USE POWER", "USE SIGNAL")
+    assert C.compare(view(tmp_path, text=lef), truth(pins=sig, metal=metal, cuts=joined))["pins"]      # a signal pin has to stand on the database pin
+
+
 def test_an_extension_longer_than_the_wire_is_cut_back_and_the_far_wire_blocked(tmp_path):
     """S81 rxsf ck, 12-25: the pin shape ran on over a 242 nm gap of the real wire"""
     f = pin_view(tmp_path)

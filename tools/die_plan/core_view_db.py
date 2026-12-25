@@ -155,10 +155,8 @@ def _split_at_pin(bad, idx):
     for L, r in bad:
         on, rest = [], [r]
         for h in idx[L].hits(r) if L in idx else ():
-            q = (max(r[0], h[0]), max(r[1], h[1]), min(r[2], h[2]), min(r[3], h[3]))
-            if q[0] < q[2] and q[1] < q[3]:
-                on.append((L, q))
-                rest = [x for y in rest for x in _minus(y, h)]
+            on.append((L, (max(r[0], h[0]), max(r[1], h[1]), min(r[2], h[2]), min(r[3], h[3]))))
+            rest = [x for y in rest for x in _minus(y, h)]
         out[(L, r)] = (on, [(L, x) for x in rest])
     return out
 
