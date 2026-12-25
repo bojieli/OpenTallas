@@ -106780,3 +106780,28 @@ intel3: ok
 - OPS-LANE 23:20 PST trend: epyc10 scratch2 105570 MB (floor 50 GB), epyc14 scratch2 225668 MB (floor 150 GB).
 - OPS-LANE 23:20 PST trend: intel3 scratch2 133252 MB.
 - 2026-12-24 23:21 PST DISK-WARN epyc13 /srv/opentallas-scratch2: only 95 GB free (warning steps 150/100/75 GB, alert floor 50 GB) (cron disk_rate.py; read-only)
+- 2026-12-24 23:21 PST FLEET load table: 2026-12-25T07:21:24Z | intel2 106.89/112 559GB MemAvailable, disk 96% used | epyc7 129.55/96 514GB MemAvailable, disk 99% used | epyc8 163.44/96 173GB MemAvailable, disk 98% used | epyc9 200.73/96 425GB MemAvailable, disk 99% used | epyc10 124.00/96 391GB MemAvailable, disk 99% used | epyc13 132.18/96 324GB MemAvailable, disk 99% used | epyc14 150.90/96 424GB MemAvailable, disk 97% used | intel3 46.52/112 708GB MemAvailable, disk 97% used
+- 2026-12-24 23:21 PST FLEET-FIX -> COORD NEW FAILED KIT(S) 07:21Z (read-only watch; owner lane in column; no restart by me):
+  - 07:02Z epyc9 marker FAIL_route s__t1__clfe1f0815/gen/serdes__t1__clfe1f0815/fail_prev/20261225_070631 lane=S81-* | FAIL_route make exit 2: 4_1_cts.log: Error: cts.tcl, 8 OT_RCK_STAR: pce_rck_r38_s0 and pce_rck_h5_drv on the s
+  - 07:07Z epyc10 runitem runitem-svc_lo_dsdv_svc_rs__t2-49f371e6  lane=CLOSURE-SVC-LO | (no error line in journal)
+  - 07:07Z epyc10 containers 2 containers exit=137 (names in ot-deaths.log) lane=? | last: dpkit-kv3_pv_v1-3975113 exit=137 oth-ubuntu-3568319-1798170491
+  - 07:10Z epyc14 runitem runitem-svc_hi_dsdv_svc_rs__t1-7578bf61  lane=M11-SVC-HI | (no error line in journal)
+  - 07:10Z epyc14 KW_FAIL runitem.log ROW-FACTORY-O/specs_rs__t1_rf_t1h lane=? | KW_FAIL gen: KIT_RTL_CLOSURE {} REGION_GUIDE none: type svc_hi_dsdv_svc_rs__t1 has no placement_guides; no spe
+  - 07:10Z epyc14 containers 1 containers exit=137 (names in ot-deaths.log) lane=? | last: otc-2788439-29455 exit=137 oth-ubuntu-2661436-1798182126
+  - 07:06Z intel2 runitem runitem-kv3_bb_pc_ES_3__2-3367ddfc  lane=KV-*(KV-WIDE/KV-PV-REBUILD) | (no error line in journal)
+  - 07:12Z intel2 runitem runitem-kv3_bb_pc_EN_0__1-ecc21bd5  lane=KV-*(KV-WIDE/KV-PV-REBUILD) | (no error line in journal)
+  - 07:12Z intel2 runitem runitem-kv3_bb_pc_ES_4__3-07e7b0bb  lane=KV-*(KV-WIDE/KV-PV-REBUILD) | (no error line in journal)
+  - 07:13Z intel2 runitem runitem-kv3_bb_pc_WN_0__1-6ac68660  lane=KV-*(KV-WIDE/KV-PV-REBUILD) | (no error line in journal)
+  - 07:13Z intel2 runitem runitem-kv3_bb_pc_WS_3__2-4e47d1fc  lane=KV-*(KV-WIDE/KV-PV-REBUILD) | (no error line in journal)
+  - 07:14Z intel2 runitem runitem-kv3_bb_pc_WS_4__3-757d7d57  lane=KV-*(KV-WIDE/KV-PV-REBUILD) | (no error line in journal)
+  - 07:17Z intel2 marker FAIL_route S81-SLICE/cls/dsdv_slice_lepe_nh_mus_LP__t1__03399c61820c/kit lane=S81-* | FAIL_route make exit 2 (see run_route.log)
+  - 07:13Z intel2 KW_FAIL run3.log hub-coord/lanes/evidence/KV-BRIDGE/wave12-24b/spec_pc_WN_0__1 lane=KV-*(KV-WIDE/KV-PV-REBUILD) | KW_FAIL kit_topology: ot-run: ADMIT die-class exempt from fall-rate hold (epyc7: free 154 GB, falling 48 GB/h)
+  - 07:13Z intel2 KW_FAIL run3.log hub-coord/lanes/evidence/KV-BRIDGE/wave12-24b/spec_pc_WS_3__2 lane=KV-*(KV-WIDE/KV-PV-REBUILD) | KW_FAIL kit_topology: ot-run: ADMIT die-class exempt from fall-rate hold (epyc7: free 153 GB, falling 48 GB/h)
+  - 07:12Z intel2 KW_FAIL run3.log hub-coord/lanes/evidence/KV-BRIDGE/wave12-24b/spec_pc_EN_0__1 lane=KV-*(KV-WIDE/KV-PV-REBUILD) | KW_FAIL kit_topology: ot-run: ADMIT die-class exempt from fall-rate hold (epyc7: free 157 GB, falling 48 GB/h)
+  - 07:06Z intel2 KW_FAIL run.log hub-coord/lanes/evidence/KV-BRIDGE/wave12-24b/spec_pc_ES_3__2 lane=KV-*(KV-WIDE/KV-PV-REBUILD) | KW_FAIL kit_rtl: ot-run: io pressure full avg60: epyc7 0.6 % ot-run: rt pinned for this unit: OT_TOOLSTALE_RT=
+  - 07:12Z intel2 KW_FAIL run3.log hub-coord/lanes/evidence/KV-BRIDGE/wave12-24b/spec_pc_ES_3__2 lane=KV-*(KV-WIDE/KV-PV-REBUILD) | KW_FAIL kit_topology: ot-run: ADMIT die-class exempt from fall-rate hold (epyc7: free 157 GB, falling 48 GB/h)
+  - 07:14Z intel2 KW_FAIL run3.log hub-coord/lanes/evidence/KV-BRIDGE/wave12-24b/spec_pc_WS_4__3 lane=KV-*(KV-WIDE/KV-PV-REBUILD) | KW_FAIL kit_topology: ot-run: ADMIT die-class exempt from fall-rate hold (epyc7: free 151 GB, falling 48 GB/h)
+  - 07:12Z intel2 KW_FAIL run3.log hub-coord/lanes/evidence/KV-BRIDGE/wave12-24b/spec_pc_ES_4__3 lane=KV-*(KV-WIDE/KV-PV-REBUILD) | KW_FAIL kit_topology: ot-run: ADMIT die-class exempt from fall-rate hold (epyc7: free 157 GB, falling 48 GB/h)
+  - 07:16Z intel2 containers 2 containers exit=137 (names in ot-deaths.log) lane=? | last: so_3237851_tt_99097 exit=137 oth-ubuntu-3216515-1798182731
+- 2026-12-24 23:21 PST DISK-WARN intel3 /srv/opentallas-scratch2: only 140 GB free (warning steps 150/100/75 GB, alert floor 50 GB) (cron disk_rate.py; read-only)
+- 2026-12-24 23:21 PST DIED [TOOLFIX] ot-run oth-ubuntu-1143652-1798183278 on mighty-parakeet: rc=1 after 7 s, ended 07:21:21, log /srv/opentallas-scratch2/claude/TOOLFIX-O/rn/prof.out, cmd: --hosts epyc13 --mem 12 --threads 1 --dir /srv/opentallas-scratch2/claude/TOOLFIX-O/rn -- python3 -B rnprof.py /srv/opentallas-scratch2/clau | class=TOOL-TRACEBACK cause=ModuleNotFoundError: No module named 'schema'
