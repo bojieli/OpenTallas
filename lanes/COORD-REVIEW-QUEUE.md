@@ -106418,3 +106418,4 @@ intel3: ok
   | epyc14 | 370 GB | 0 | 327 GB free | new folders ok |
   | intel3 | 272 GB | 0 | 109 GB free | new job folders REFUSED (DRAINING) |
 - 2026-12-24 21:35 PST DISK-CANARY ALERT (FLEET-FIX, epyc7 watch): epyc13 256 MB dsync median of three samples = 55.958398138 s (samples 54.987976686,61.508555436,55.958398138, io PSI avg10/avg60 9.28 7.91) at 05:33Z (limit 20 s): big starts wait on epyc13 until it is under 20 s; no job stopped.
+- OPS-LANE 21:39 PST trend: epyc10 scratch2 154654 MB (floor 50 GB), epyc14 scratch2 343265 MB (floor 150 GB).
