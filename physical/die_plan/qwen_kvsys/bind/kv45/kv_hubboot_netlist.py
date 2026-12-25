@@ -270,6 +270,7 @@ def derive(text):
     e.lines = [x for x in e.lines if x is not None]
     out = e.text()
     er_sources(out)
+    open_inputs(out)
     return out, [i for i, _ in e.new if not i.startswith('rly_')], e.n
 
 
@@ -284,6 +285,39 @@ def er_sources(text):
         launch = len(re.findall(r'\.er\(n_kvhb_er_%s\[47:0\]\)' % s, text))
         if old or not new or launch != 1:
             raise ValueError(f'E read of {s}: {"old V lane tap and " if old else ""}{"launch" if new else "no launch net"} at owner 0, {launch} launch cells')
+
+
+def input_ports(rtl):
+    """{module: input names} of one RTL text (ANSI headers of this lane's cells)"""
+    res = {}
+    rtl = re.sub(r'//[^\n]*', '', rtl)
+    for m in re.finditer(r'\bmodule\s+(\w+)\s*(?:#\s*\((?:[^()]|\((?:[^()]|\([^()]*\))*\))*\))?\s*\(((?:[^()]|\((?:[^()]|\([^()]*\))*\))*)\)\s*;', rtl):
+        d, names = None, set()
+        for x in re.sub(r'\[[^\]]*\]', ' ', m.group(2)).split(','):
+            w = x.split()
+            if w and w[0] in ('input', 'output', 'inout'):
+                d = w[0]
+            if w and d == 'input':
+                names.add(w[-1])
+        res[m.group(1)] = names
+    return res
+
+
+def open_inputs(text, rtl_dir=HERE.parents[4] / 'rtl' / 'qwen_sys' / 'kv_hubboot_20261225'):
+    """no input of a cell from kv_hubboot_20261225 may stay open (an open arm pin of the fault lock is silent)"""
+    ports = {}
+    for f in sorted(Path(rtl_dir).glob('*.sv')):
+        ports.update(input_ports(f.read_text()))
+    n = 0
+    for line in text.split('\n'):
+        mod = line.split(None, 1)[0] if line.strip() else ''
+        if mod in ports:
+            n += 1
+            bad = sorted(q for q in ports[mod] if not re.search(r'\.%s\(\s*[^)\s]' % q, line))
+            if bad or not ports[mod]:
+                raise ValueError(f'{line.split(" (.")[0][-60:]}: open inputs {bad}')
+    if n < 36:
+        raise ValueError(f'only {n} cells of kv_hubboot_20261225 found')
 
 
 def derive_map(m, cells):
