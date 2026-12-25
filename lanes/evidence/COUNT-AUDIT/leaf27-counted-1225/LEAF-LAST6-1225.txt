@@ -1,0 +1,6 @@
+ot_s81sl_leaf__t33 | u_rxsf UNEQUAL i_x=1 i_v=0
+ot_s81sl_leaf__t51 | u_vq UNEQUAL u=0 u_v=1 u_i=1
+ot_s81sl_leaf__t54__cl501e5681 | u_rxsf UNEQUAL i_x=1 i_v=0
+ot_s81sl_leaf__t59 | u_vn_u_b c_v,c_s both +1
+ot_s81sl_leaf__t60 | u_vq UNEQUAL u=0 u_v=1 u_i=1
+ot_s81sl_leaf__t70 | u_vn_u_b c_v,c_s both +1

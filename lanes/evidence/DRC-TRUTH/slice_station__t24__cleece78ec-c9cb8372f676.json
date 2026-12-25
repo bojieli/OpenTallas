@@ -1,0 +1,152 @@
+{
+ "report_markers": 85,
+ "class_a": 67,
+ "class_b": 0,
+ "class_c": 16,
+ "class_d": 1,
+ "class_e": 0,
+ "class_l": 1,
+ "load_box": {
+  "rule": "dismiss only a row that grid 1 alone reports (grids 2 and 3 do not) within 45 nm of a load-box line of grid 1; a row two or more grids report is real",
+  "basis": "three-grid/1",
+  "mtsafedist_nm": 2000,
+  "tol_nm": 60,
+  "dismiss_nm": 45,
+  "grids": 3,
+  "never_dismissed": [
+   "min-cut rules",
+   "markers without a box or layer",
+   "marker boxes longer than 1000 nm"
+  ],
+  "passes": [
+   {
+    "origin": [
+     0,
+     0
+    ],
+    "step": [
+     570,
+     570
+    ],
+    "lines": "origin + 7k*step - 2000 and + 2000",
+    "markers": 85,
+    "shape_layers": 21,
+    "shapes": 237650146
+   },
+   {
+    "origin": [
+     1995,
+     1995
+    ],
+    "step": [
+     570,
+     570
+    ],
+    "lines": "origin + 7k*step - 2000 and + 2000",
+    "markers": 663
+   },
+   {
+    "origin": [
+     997,
+     997
+    ],
+    "step": [
+     570,
+     570
+    ],
+    "lines": "origin + 7k*step - 2000 and + 2000",
+    "markers": 158
+   }
+  ],
+  "shifted_only_undecided": 0,
+  "real_before": 1,
+  "dismissed": 1,
+  "undecided_kept_real": 0,
+  "real_after": 0,
+  "dismissed_markers": [
+   {
+    "rule": "Lef58EolKeepOut",
+    "layer": "M2",
+    "box": [
+     253332,
+     1204668,
+     253341,
+     1204686
+    ],
+    "nets": [
+     "u_bound.u_cland_ft0_i/_02182_"
+    ],
+    "nm_to_lines": [
+     19,
+     289,
+     681
+    ],
+    "reported": [
+     true,
+     false,
+     false
+    ]
+   }
+  ],
+  "rows": [
+   {
+    "rule": "Lef58EolKeepOut",
+    "layer": "M2",
+    "box": [
+     253332,
+     1204668,
+     253341,
+     1204686
+    ],
+    "nets": [
+     "u_bound.u_cland_ft0_i/_02182_"
+    ],
+    "verdict": "ARTEFACT",
+    "nm_to_lines": [
+     19,
+     289,
+     681
+    ],
+    "reported": [
+     true,
+     false,
+     false
+    ]
+   }
+  ],
+  "image": "openroad/orfs:latest",
+  "image_id": "sha256:16470cea1d346bfa245e402108995a4f04a1e54fe7c7bb7441774d7f6a2ece29",
+  "pass_odb_sha256": [
+   "c9cb8372f676544747c876e744714c9a5994dc76bc9dd4eb24c65e542c2f20d3",
+   "034d507c3ca687c8f787a9ccddcb3aac43c21fdaf9a7d3798814df1cb0d6242e",
+   "14d668f4c9ce8b659fb107863ccc2503600d9aa262f950b23c9a664e13b740f1"
+  ]
+ },
+ "real_candidates": 0,
+ "eol_m4_m7_confirmed": 0,
+ "eol_m4_m7_unjudged": 0,
+ "by_rule": {
+  "ARTIFACT-A Lef58EolKeepOut M2": 12,
+  "ARTIFACT-A Lef58EolKeepOut M3": 22,
+  "ARTIFACT-A Lef58EolKeepOut M4": 12,
+  "ARTIFACT-A Lef58SpacingEndOfLine M2": 2,
+  "ARTIFACT-A Lef58SpacingEndOfLine M3": 4,
+  "ARTIFACT-A Lef58SpacingEndOfLine M4": 3,
+  "ARTIFACT-A Metal Spacing M1": 1,
+  "ARTIFACT-A Metal Spacing M2": 4,
+  "ARTIFACT-A Metal Spacing M3": 6,
+  "ARTIFACT-A Metal Spacing M4": 1,
+  "ARTIFACT-C Corner Spacing M2": 7,
+  "ARTIFACT-C Corner Spacing M3": 9,
+  "ARTIFACT-D Min Width M2": 1,
+  "ARTIFACT-L Lef58EolKeepOut M2": 1
+ },
+ "real_rule_layer_examples": [],
+ "real_rule_layers_omitted": 0,
+ "real_first": [],
+ "real_all": [],
+ "schema": "opentallas.drc_truth.v1",
+ "odb_sha256": "c9cb8372f676544747c876e744714c9a5994dc76bc9dd4eb24c65e542c2f20d3",
+ "tool_sha256": "e103b4c57ed10ce8ea1e369a5bd698f6ca27c133e93d729245706dec0200eca5",
+ "geo_sha256": "66967a45501c1fa912957de8733bf285c52494534169dca4642c4a019776e79e"
+}
