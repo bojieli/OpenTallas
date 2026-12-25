@@ -383,7 +383,7 @@ def resolve(die, slice_inst, source_root=None):
         #     RHOP = H, mask carried as 8 bits; +2 + A + H output edges (NARROW: +10 + A + H).  Preprocessed text without them equal to
         #     e4abe482 in 8 define sets.  xs4_equiv.sh on this source: the e4abe482 list above, pipe / pipen for A = 1..6 and
         #     several (A, H), controls pipeerr / pipeshort / pipebank / pipenerr / pipenshort detected.
-        pipe_sha = '20c489e0a7d2eefed5146297d472e93cace1470dc8ea09a07b76610b479445c5'
+        pipe_sha = '6c4c06874f47ab0496be2297a890b77ea8466165133eb94ba38b8e243141cefc'
         narrow_shas = ('11a331863575ccdd21d766089edd84545dafaef9cd928bdefde8320cb4f2fb39', xout_sha, pipe_sha)
         if source_sha in ('560fdc504a2fc14a69fb41523157cabd861a558c5d11e3a6d9d5dfd1c32fd080',
                           '9af69351061670f790651f0bb729a4dea1b71a98641191ef29f3ba29e5dcb5e9', *narrow_shas):

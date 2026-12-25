@@ -83,8 +83,8 @@
 //   OT_S81SL_XS_XBPIPE<A>, A = 1 .. 6   RDQ + PHOP = A (with NARROW: PHOP = A)
 //   OT_S81SL_XS_RDHOP<H>,  H = 1 .. 6   RHOP = H, needs XBPIPE, RDQ or NARROW
 //   xw_v / xw_d / fault = the default form 2 + A + H edges later (NARROW: 10 + A + H).
-//   Kept flops per x-buffer macro (24): 280 A (g_bank[s].g_mac[m].u_hr / u_hw .g_st[i].r; the mask travels as 8 bits) + 512
-//   (g_rdq[s].g_m[m].l at the macro pins, .h next) + 256 H (g_rdq[s].g_m[m].u_rh.g_st[i].r, after .h).
+//   Kept flops per x-buffer macro (24): 280 A (g_bank[s].g_mac[m].u_hr / u_hw .g_st[i].u_r; the mask travels as 8 bits) + 512
+//   (g_rdq[s].g_m[m].l at the macro pins, .h next) + 256 H (g_rdq[s].g_m[m].u_rh.g_st[i].u_r, after .h).
 //   Per exponent macro (6): 36 A + 40 + 20 H.  Beside the stage-3 mux: 1,119 (2 + A + H) select / frame flops.
 //   A different PHOP / RHOP set beside them, a count out of range or an RDHOP without read stages stops the elaboration.
 `ifndef OT_S81SL_XS_XBPIPE
@@ -146,6 +146,14 @@
 `define OT_S81SL_XS4_NARROW_BAD
 `endif
 `endif
+`ifdef OT_S81SL_XS_XBPIPE
+// One stage as its own kept module: opt_merge folds flops with equal inputs even under (* keep *), and the read address
+// and enable of a macro column are the same in all three source banks (one stage would then drive three far macros).
+(* keep_hierarchy *)
+module ot_s81sl_xs4_stage #(parameter integer W = 1) (input wire clk, input wire [W-1:0] d, output reg [W-1:0] q);
+    always @(posedge clk) q <= d;
+endmodule
+`endif
 // N plain pipeline flops (N = 0: a wire).  Reset-free: carries payload and macro-port bits only.
 module ot_s81sl_xs4_hop #(parameter integer W = 1, parameter integer N = 0) (
     input  wire         clk,
@@ -157,9 +165,13 @@ module ot_s81sl_xs4_hop #(parameter integer W = 1, parameter integer N = 0) (
     assign c[0] = d;
     genvar i;
     generate for (i = 0; i < N; i = i + 1) begin : g_st
+`ifdef OT_S81SL_XS_XBPIPE
+        ot_s81sl_xs4_stage #(.W(W)) u_r (.clk(clk), .d(c[i]), .q(c[i+1]));
+`else
         (* keep = "true" *) reg [W-1:0] r;
         always @(posedge clk) r <= c[i];
         assign c[i+1] = r;
+`endif
     end endgenerate
     assign q = c[N];
 endmodule
