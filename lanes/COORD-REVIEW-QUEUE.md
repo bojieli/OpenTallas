@@ -106857,3 +106857,30 @@ intel3: ok
   AUTO-EXPORT qwen_kvsys/kv3_bb_hg_EN_0__1 (spool epyc10:/srv/opentallas-scratch2/claude/KV-BRIDGE/kz_hg_EN_0__1/kv3_bb_hg_EN_0__1/stage1/signoff.json) RTX-FULL-AGI-META qwen_kvsys/kv3_bb_hg_EN_0__1__ax_b8938f5eaa (full record rtx-pro, metadata+display AGIdock), ODB sha b8938f5eaa46, record afcf5ef0c7c4, TT None FF None, INDEX rows on both
   AUTO-EXPORT qwen_kvsys/kv3_bb_hg_ES_4__3 (spool epyc10:/srv/opentallas-scratch2/claude/KV-BRIDGE/k_hg_ES_4__3/kv3_bb_hg_ES_4__3/stage1/signoff.json) RTX-FULL-AGI-META qwen_kvsys/kv3_bb_hg_ES_4__3__ax_57a4b0da46 (full record rtx-pro, metadata+display AGIdock), ODB sha 57a4b0da46d5, record 1a0302d89e80, TT None FF None, INDEX rows on both
 - 2026-12-25 07:35 UTC FFEXACT outgoing-giraffe SWAP kit=/srv/opentallas-scratch2/claude/S81-LEAF-SIGN/trial/serdes__t14_r2/gen/serdes__t14 modules=ot_s81_kp4_dchn:cc493b64ea79->8bc587a4f5b9 reason=FF-LIB-EXACT (FUNC-DEFECTS 11-30): superseded _ff.lib carried no real FF model (
+- 2026-12-24 23:35 PST FLEET-FIX -> COORD NEW FAILED KIT(S) 07:35Z (read-only watch; owner lane in column; no restart by me):
+  - 07:30Z epyc7 runitem runitem-kv3_pv_v3-69c233c0  lane=KV-PV-REBUILD | (no error line in journal)
+  - 07:30Z epyc7 KW_FAIL pack_watch.log KV-PV-REBUILD/v8y_pv_1225 lane=KV-PV-REBUILD | 07:30:50 KW_FAIL seen, exit
+  - 07:30Z epyc7 KW_FAIL run_item.log KV-PV-REBUILD/v8y_pv_1225 lane=KV-PV-REBUILD | KW_FAIL kit_topology: ot-run: ADVISORY epyc7 (admitted, not held; disk is not an admission limit): disk-ETA: 1
+  - 07:30Z epyc8 runitem runitem-kv3_hgi_v3-84452edd  lane=KV-HGI-WIDE | (no error line in journal)
+  - 07:30Z epyc8 runitem runitem-kv3_hgi_v8-da205f13  lane=KV-HGI-WIDE | (no error line in journal)
+  - 07:30Z epyc8 runitem runitem-kv3_hgi_v5-8c2ce866  lane=KV-HGI-WIDE | (no error line in journal)
+  - 07:31Z epyc8 runitem runitem-kv3_hgi_v4-9de9ebd0  lane=KV-HGI-WIDE | (no error line in journal)
+  - 07:31Z epyc8 runitem runitem-kv3_hgi_v6-557e5ef6  lane=KV-HGI-WIDE | (no error line in journal)
+  - 07:31Z epyc8 runitem runitem-kv3_hgi_v7-36ad939a  lane=KV-HGI-WIDE | (no error line in journal)
+  - 07:20Z epyc8 KW_FAIL kw_t0.log PR-REVIEW-1225/logs lane=? | KW_FAIL mkdir: KW_KIT_PATH_IN_USE claim command gave no verdict: [full output: /srv/opentallas-scratch2/claude
+  - 07:19Z epyc8 KW_FAIL kw_t1200.log PR-REVIEW-1225/logs lane=? | KW_FAIL mkdir: KW_KIT_PATH_IN_USE claim command gave no verdict: [full output: /srv/opentallas-scratch2/claude
+  - 07:20Z epyc9 runitem runitem-slw_su_c__cl92142dac-d777d933  lane=QC-* | (no error line in journal)
+  - 07:20Z epyc9 runitem runitem-sle_su_c-59851191  lane=QC-* | (no error line in journal)
+  - 07:26Z epyc9 runitem runitem-slw_su_c__cl92142dac-a2840a9b  lane=QC-* | (no error line in journal)
+  - 07:26Z epyc9 runitem runitem-sle_su_c-d90d4313  lane=QC-* | (no error line in journal)
+  - 07:26Z epyc9 runitem runitem-slw_su_c__cl19bb38ef-e057d575  lane=QC-* | (no error line in journal)
+  - 07:24Z epyc9 containers 2 containers exit=137 (names in ot-deaths.log) lane=? | last: lo-tt-2233987 exit=137 oth-ubuntu-2232794-1798182830
+  - 07:27Z epyc10 runitem runitem-phy_bridge__eng-b5de0cf5  lane=? | (no error line in journal)
+  - 07:28Z epyc10 containers 6 containers exit=137 (names in ot-deaths.log) lane=? | last: dpkit-ot_s81sl_leaf__t12-1458591 exit=137 oth-ubuntu-1435229-1798183556
+  - 07:23Z epyc13 containers 2 containers exit=137 (names in ot-deaths.log) lane=? | last: otc-721373-13775 exit=137 oth-ubuntu-720807-1798182532
+  - 07:21Z epyc14 KW_FAIL run-item.log S81-SLICE/trial/fail_dsdv_slice_lepe_nh_mus_LP__t1_1798183488 lane=S81-* | KW_FAIL kit_snap: KIT_INPUT_MISSING: 4 original-kit file(s) named by this type's child views exist on no die h
+  - 07:19Z epyc14 KW_FAIL run-item.log S81-SLICE/trial/fail_dsdv_slice_lepw_mu_LP__t2_1798183488 lane=S81-* | KW_FAIL kit_snap: KIT_INPUT_MISSING: 4 original-kit file(s) named by this type's child views exist on no die h
+  - 07:31Z epyc14 containers 2 containers exit=137 (names in ot-deaths.log) lane=? | last: iqlk-nets1 exit=137 oth-ubuntu-2905444-1798182917
+  - 07:19Z intel2 runitem runitem-kv3_bb_hgi_EN_0__1-bd5dd8af  lane=KV-*(KV-WIDE/KV-PV-REBUILD) | (no error line in journal)
+  - 07:20Z intel2 runitem runitem-kv3_bb_hgi_WN_0__1-63a2e775  lane=KV-*(KV-WIDE/KV-PV-REBUILD) | (no error line in journal)
+  (+4 more in evidence/FLEET-FIX/FAILED-KITS.md)
