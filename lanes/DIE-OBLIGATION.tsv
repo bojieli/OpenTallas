@@ -409,3 +409,4 @@ QC	sta_cland_w515_s_s10_3	open: receipt belongs to another layout (receipt names
 QC	sta_cland_w537_s_s10	open: receipt belongs to another layout (receipt names db 016f78086baf of dsdv_eng_rr_h1); recheck running (COORD 12-24: remark only, no status change)
 QC	sta_cland_w537_s_s10_1	open: receipt belongs to another layout (receipt names db 016f78086baf of dsdv_eng_rr_h1); recheck running (COORD 12-24: remark only, no status change)
 QC	sta_cland_w632_e_s11	open: receipt belongs to another layout (receipt names db 016f78086baf of dsdv_eng_rr_h1); recheck running (COORD 12-24: remark only, no status change)
+S81	ot_s81sl_xrt3	DRC FAIL: 1 real marker (PIN-GAP rules_wide scan by HEAD-DRC-FIX, lanes/work/PIN-GAP/dumps2/ot_s81sl_xrt3-8509377be625.out; odb 8509377be625 = the counted database): M5 pin gap 60 nm, 72 required, clk against dl_w[835]; COORD 12-24 YES: not DRC proven, stays signed as counted; trim by HEAD-DRC-FIX.
