@@ -2277,7 +2277,13 @@ def check_startsettle(tree, plan, sidecar=None, asbuilt=None, today=None, max_re
             P = _shared_plan(plan, _load(plan))
             if not _RT.wavefront(P):
                 return ["PASS START-SETTLE n/a: plan reset.release is not wavefront (no START settle bound applies)"]
-            max_release = int(_in_tree(tree, lambda: _RT.wf_plan(P))["max_release"])
+            W = _in_tree(tree, lambda: _RT.wf_plan(P))
+            cut = W.get("unreachable") or []
+            if cut:
+                # S81 T27 12-25: a plan cut before the die reset relays gave 259 (real 460) with 577 partitions not reached and no warning
+                return [f"{lvl} START-SETTLE {len(cut)} partition(s) are not reached by the reset wavefront (first {cut[:3]}), {len(W.get('long_hops') or [])} "
+                        f"reset hop(s) too long: the latest release {W['max_release']} is not the plan's; place the die reset relays first"]
+            max_release = int(W["max_release"])
         sys.path.insert(0, str(Path(__file__).resolve().parent))
         import spine_relays                   # reset.spine_relays stages add to the release (0 without the key)
         max_release += spine_relays.release_extra((_load(plan) if Path(plan).is_file() else None) or {})
