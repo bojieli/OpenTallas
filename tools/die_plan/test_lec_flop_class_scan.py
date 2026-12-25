@@ -99,6 +99,10 @@ def test_units_table_resolves_work_paths_and_checks_sha(tmp_path, capsys):
     (kit / "lec" / "lec.json").write_text(json.dumps(dict(netlist="/work/run/6_final.v", netlist_sha256="0" * 64)))
     s.main([str(u)])
     assert "MISMATCH" in capsys.readouterr().out
+    u.write_text(f"unitC\t-\t{tmp_path}/none/lec.json\t{nl}\t{kit}\n")        # explicit netlist + kit (archived record)
+    s.main([str(u)])
+    row = dict(zip(s.COLUMNS, capsys.readouterr().out.splitlines()[1].split("\t")))
+    assert row["verdict"] == "SUSPICIOUS" and row["neg"] == "1" and row["rtl_negedge_clk"] == "0", row   # RTL_POS: no falling clock
     u.write_text(f"unitB\t-\t{tmp_path}/none/lec.json\n")
     s.main([str(u)])
     assert "UNREACHABLE" in capsys.readouterr().out

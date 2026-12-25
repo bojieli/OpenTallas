@@ -13,7 +13,7 @@ flops (ASAP7 DFFLQN / SDFL...) although the RTL has no falling-edge clock is a s
                  UNREACHABLE netlist (or, when negative-edge flops exist, the RTL) not readable here
 The scan reads files only and writes nothing but its stdout table.
 
-    lec_flop_class_scan.py UNITS.tsv > table.tsv       UNITS.tsv: unit<TAB>record path<TAB>lec.json path  (# comments)
+    lec_flop_class_scan.py UNITS.tsv > table.tsv       UNITS.tsv: unit<TAB>record path<TAB>lec.json path[<TAB>netlist<TAB>kit]  (# comments)
     lec_flop_class_scan.py --netlist N.v [--kit KIT]    one netlist
 """
 import argparse
@@ -182,8 +182,10 @@ def main(argv=None):
         if not ln.strip() or ln.startswith("#"):
             continue
         f = ln.rstrip("\n").split("\t")
-        unit, record, lec = (f + ["", "", ""])[:3]
+        unit, record, lec, nl_over, kit_over = (f + ["", "", "", "", ""])[:5]
         kit, nl, rec = resolve(lec, record)
+        if nl_over:                          # explicit netlist (and kit) of an archived record
+            kit, nl = kit_over or kit, nl_over
         r = scan_one(nl, kit, a.sha, rec.get("netlist_sha256"))
         r.update(unit=unit, record=record, lec_json=lec, lec_verdict=rec.get("verdict", "-"))
         if not rec:
