@@ -17,6 +17,7 @@ The source-side prevention is gen_rtl.CELLS: ot_dp_st / ot_dp_ste / ot_dp_ep car
 run_kit.sh runs this guard right after `make synth` and stops the kit on FAIL.
 """
 import argparse
+import functools
 import gzip
 import hashlib
 import subprocess
@@ -100,29 +101,31 @@ def is_buf(master):
 
 # ---- structural Verilog (Yosys write_verilog) ---------------------------------------------------------------------
 _TOK = re.compile(r"\s*(?:(\\\S+)|([A-Za-z_][A-Za-z0-9_$]*)|(\d+'[bhdoBHDO][0-9a-fA-FxXzZ_]+)|(\d+)|(.))", re.S)
+_TOK_KIND = {2: "id", 3: "const", 4: "num"}
 
 
 def _tokens(text):
     text = re.sub(r"/\*.*?\*/", " ", text, flags=re.S)
     text = re.sub(r"\(\*.*?\*\)", " ", text, flags=re.S)
     text = re.sub(r"//[^\n]*", " ", text)
-    pos, n, out = 0, len(text), []
-    while pos < n:
-        m = _TOK.match(text, pos)
-        if not m or m.end() == pos:
-            break
-        pos = m.end()
-        esc, ident, const, num, ch = m.groups()
-        if esc:
-            out.append(("id", esc[1:]))
-        elif ident:
-            out.append(("id", ident))
-        elif const:
-            out.append(("const", const))
-        elif num:
-            out.append(("num", num))
-        elif ch and not ch.isspace():
-            out.append(("p", ch))
+    # KVLEAF 12-25: same token list, one tuple object per distinct token (a 4 GB netlist repeats every name)
+    out, seen = [], {}
+    add, get = out.append, seen.get
+    for m in _TOK.finditer(text):
+        k = m.lastindex
+        w = m.group(k)
+        t = get(w)
+        if t is None:
+            if k == 1:
+                t = ("id", w[1:])
+            elif k == 5:
+                if w.isspace():
+                    continue
+                t = ("p", w)
+            else:
+                t = (_TOK_KIND[k], w)
+            seen[w] = t
+        add(t)
     return out
 
 
@@ -356,6 +359,7 @@ def _is_noninv_buf(master):
     return master.upper().startswith(("BUF", "HB", "$_BUF_"))
 
 
+@functools.lru_cache(maxsize=None)
 def _is_clock_pin(master, pin):
     # 12-23: a latch's CLK is a clock sink like a flop's (cbn_q00__cl622f65d2: DLLx1 on the clk_t2 CTS tree kept the tree
     # from collapsing, so the exported tap failed clock_export)
@@ -422,11 +426,31 @@ def collapse_clock_buffers(F, export_roots=()):
         # 12-23 (cbn_q00__cl622f65d2, tap clk_t2): also a dead CTS branch - a buffer with no load at all on a net whose other
         # loads are only clock pins, clock buffers or export terminals (CTS built a root + leaf buffers for a tap that
         # only forwards the clock); dropping it leaves its parent unloaded, which the next round drops in turn.
+        # KVLEAF 12-25: facts of a net's load list, computed once per net and round.  The former code walked the whole list
+        # again for every unloaded buffer / inverter on the net: quadratic on a reset or tie net (45 million pin tests for
+        # 0.2 million cells).  cand, term and loads do not change until every dummy of this round is found.
+        # Two distinct cells are enough to decide "any load of a cell other than ci".
+        net_facts = {}
+
+        def facts(rin):
+            f = net_facts.get(rin)
+            if f is None:
+                has_clk, cells, foreign = False, set(), set()
+                for l in loads[rin]:
+                    is_clk = clk_load(*l)
+                    has_clk = has_clk or is_clk
+                    if len(cells) < 2:
+                        cells.add(l[0])
+                    if len(foreign) < 2 and not (is_clk or l[0] in cand or l[0] in term):
+                        foreign.add(l[0])
+                f = net_facts[rin] = (has_clk, cells, foreign)
+            return f
+
         def clocky(ci, rin):
             """the net a dummy hangs on is a clock net: besides the dummy it feeds clock pins, collapsible clock buffers
             or export terminals, and nothing else"""
-            others = [l for l in loads[rin] if l[0] != ci]
-            return (bool(others) or clock_rooted(rin)) and all(clk_load(*l) or l[0] in cand or l[0] in term for l in others)
+            _, cells, foreign = facts(rin)
+            return (any(c != ci for c in cells) or clock_rooted(rin)) and all(c == ci for c in foreign)
 
         clk_roots = {F.find(x) for x in F.top_port_bits if re.fullmatch(r"clk(_t[0-9]+|_c[0-9]+)?", x)}
         buf_of = {rout: ci for ci, (rin, rout) in cand.items()}
@@ -444,7 +468,7 @@ def collapse_clock_buffers(F, export_roots=()):
 
         dummies = {ci for ci, (rin, rout) in list(cand.items()) + list(invs.items())
                    if rout not in ports and drivers[rout] == 1 and not loads.get(rout)
-                   and (any(clk_load(*l) for l in loads[rin]) or (clock_rooted(rin) and clocky(ci, rin)))}
+                   and (facts(rin)[0] or (clock_rooted(rin) and clocky(ci, rin)))}
         for ci, (m, path, pp) in enumerate(F.cells):       # clkload cells: no output pin connected at all
             if ci in gone or ci in dummies or not (_is_noninv_buf(m) or _is_inv(m)):
                 continue
