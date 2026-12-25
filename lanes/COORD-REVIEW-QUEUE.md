@@ -106118,3 +106118,13 @@ intel3: ok
   - epyc7 pid 2168093 463 h lane CODEX-AC (last post 427 h ago): bash watch_sta.sh epyc7
   - epyc7 pid 2168104 463 h lane CODEX-AC (last post 427 h ago): bash watch_sta.sh epyc7
   - epyc9 pid 1849711 463 h lane CODEX-AC (last post 427 h ago): bash watch_sta.sh epyc9
+- 2026-12-24 20:17 PST FLEET load table: 2026-12-25T04:17:08Z | intel2 179.19/112 378GB MemAvailable, disk 95% used | epyc7 84.04/96 333GB MemAvailable, disk 97% used | epyc8 104.86/96 242GB MemAvailable, disk 97% used | epyc9 139.83/96 343GB MemAvailable, disk 98% used | epyc10 113.25/96 356GB MemAvailable, disk 97% used | epyc13 92.53/96 488GB MemAvailable, disk 98% used | epyc14 87.97/96 435GB MemAvailable, disk 99% used | intel3 187.44/112 179GB MemAvailable, disk 97% used
+- 2026-12-24 20:17 PST DIED [DIE-HEAD-PIPE] ot-run oth-ubuntu-793542-1798169454 on renewed-glider: rc=1 after 2788 s, ended 04:17:17, log none, cmd: --mem 60 --threads 8 --hosts epyc9 --dir /srv/opentallas-scratch2/claude/DIE-HEAD-PIPE/runs/auto_v2e -- env TIES=/srv/opentallas-scratch2/cl | class=TOOL-TRACEBACK cause=./chain/grtrst/grt.log: [ERROR ORD-0007] /in/die_pg.odb does not exist. | evidence=./chain/grtrst/grt.log: [WARNING STA-1212] /OpenROAD-flow-scripts/flow/platforms/asap7/lib/NLDM/asap7sc7p5t_SIMPLE_RVT_TT_nldm_211120.lib.gz line 13376, timing group from output port. ./chain/grtrst/grt.log: [WARNING STA-1212] /OpenROAD-flow-scripts/flow/platforms/asap7/lib/NLDM/asap7sc7p5t_SIMPLE_R
+- 2026-12-24 20:17 PST FLEET-FIX -> COORD NEW FAILED KIT(S) 04:17Z (read-only watch; owner lane in column; no restart by me):
+  - 03:59Z epyc7 containers 2 containers exit=137 (names in ot-deaths.log) lane=? | last: dpkit-kv3_pv_v6-3862121 exit=137 oth-ubuntu-3857625-1798164005
+  - 04:07Z epyc8 runitem runitem-sle_su_l0__cl7a55c676-249bf534  lane=QC-* | (no error line in journal)
+  - 04:12Z epyc13 containers 3 containers exit=137 (names in ot-deaths.log) lane=? | last: otc-1087702-4188 exit=137 oth-ubuntu-523294-1798170571
+  - 04:10Z epyc14 containers 2 containers exit=137 (names in ot-deaths.log) lane=? | last: dpkit-svc_lo_dsdv_svc_rs__t3-3914819 exit=137 oth-ubuntu-3830923-1798135130
+  - 04:02Z intel2 runitem runitem-hd_lep0N-c210082f  lane=? | (no error line in journal)
+  - 04:01Z intel2 containers 4 containers exit=137 (names in ot-deaths.log) lane=? | last: ot-rb-2599671-0-check exit=137 
+  - 04:07Z intel3 containers 2 containers exit=137 (names in ot-deaths.log) lane=? | last: dpkit-kv3_hub_Eo-3156972 exit=137 oth-ubuntu-3155305-1798170781
