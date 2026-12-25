@@ -325,3 +325,12 @@ def test_moved_grid_only_rows_must_reconcile_with_pass_1(tmp_path):
     d["load_box"]["shifted_only_undecided"] = 0                                         # report_markers 2, pass 1 has 1, nothing explains the other one
     tsv(lanes, put(lanes, "u1", d))
     assert TM.drc_truth_rows(lanes) == [] and len(TM._TRUTH_SKIPPED) == 1
+
+
+@pytest.mark.parametrize("bad", [-1, "1", True, 1.0, None, [1]])
+def test_a_non_count_shifted_only_undecided_is_refused(tmp_path, bad):
+    lanes = lanes_of(tmp_path)
+    d = _undecided_doc(SHA["u1"], 1)
+    d["load_box"]["shifted_only_undecided"] = bad
+    tsv(lanes, put(lanes, "u1", d))
+    assert TM.drc_truth_rows(lanes) == [] and len(TM._TRUTH_SKIPPED) == 1

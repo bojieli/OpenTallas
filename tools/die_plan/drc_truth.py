@@ -24,7 +24,7 @@ With the switch on the database is checked on THREE gcell grids of the same step
 = 997 nm; private copies, the metal untouched).  A REAL-CANDIDATE row of grid 1 is dismissed (class L) only if grids 2 and 3 both report no marker
 with that rule, layer and box AND it lies within 45 nm of a load-box line of grid 1.  A row that two or more grids report is real.  Min-cut markers,
 markers without a box and boxes longer than 1000 nm are never dismissed.  Everything else stays real.  A marker that a grid reports away from its
-own lines (> 60 nm) and another grid does not report stops the run (LoadBoxStop: hidden or non-deterministic violation).  EXCEPTION (TOOLFIX 12-24): a Min Step marker (LB_ALLGRID_RULES) that exactly ONE grid reports, away from its lines, does not stop the run: it is an UNDECIDED row
+own lines (> 60 nm) and another grid does not report stops the run (LoadBoxStop: hidden or non-deterministic violation).  EXCEPTION (TOOLFIX 12-24): a Min Step marker (LB_ALLGRID_RULES) that exactly ONE grid reports, away from its lines, does not stop the run (also when grid 1 classed it ARTIFACT-D: that row turns REAL-CANDIDATE): it is an UNDECIDED row
 (counted in undecided_kept_real and real_after, never dismissed; a marker only a moved grid reported gets its own REAL-CANDIDATE row, receipt field shifted_only_undecided).  The receipt (result["load_box"]) lists origins, lines
 and EVERY candidate row with its per-grid presence and distances (rows) besides the dismissed ones.  CLI exit codes with the switch on: 0 no real, 1 real or undecided, 2 stop, 3 a pass failed.
 
@@ -167,7 +167,9 @@ def load_box_judge(passes):
         for k, m in M.items():
             ds = [load_box_dist(m["box"], q[0]) for q in keyed]
             has = [k in q[1] for q in keyed]
+            one = False
             if ds[i] > LB_TOL and sum(has) == 1 and k[0] in LB_ALLGRID_RULES:
+                one = True
                 v = "UNDECIDED"      # a class that only the comparison of all grids can judge: never stops the run, never dismissed, counted real
                 if i > 0 and not has[0]:
                     out[k] = (v, dict(nm_to_lines=ds, reported=has, shifted_only=True))
@@ -185,7 +187,7 @@ def load_box_judge(passes):
             else:
                 v = "UNDECIDED"
             if i == 0:
-                out[k] = (v, dict(nm_to_lines=ds, reported=has))
+                out[k] = (v, dict(nm_to_lines=ds, reported=has, **({"one_grid": True} if one else {})))
     return out, anomalies
 
 
@@ -602,6 +604,11 @@ def load_box_apply(rows, marks, grid, more, parallel=False):
         verdicts, anomalies = load_box_judge(passes)
         if anomalies:
             raise LoadBoxStop("load-box passes: %d marker(s) reported with full context are missing in another pass, first %s" % (len(anomalies), anomalies[0]))
+    # CLASS D (COORD 12-24): artifact rows are NOT judged by cand(); a one-grid marker (the judge sets one_grid only for LB_ALLGRID_RULES) must not keep its artifact class
+    for r in rows:      # a one-grid Min Step that grid 1 classed as an artifact (class D) used to stop the run: it becomes an undecided row, real, until a geometry judgement says otherwise
+        if (r["verdict"] != "REAL-CANDIDATE" and r["box"] is not None and r["layer"] is not None
+                and verdicts.get((r["rule"], r["layer"], tuple(r["box"])), (None, {}))[1].get("one_grid")):
+            r.update(verdict="REAL-CANDIDATE", why="one grid only reports this %s (was %s: %s): undecided, kept real" % (r["rule"], r["verdict"], r["why"][:120]))
     shifted_only = [(k, d) for k, (v, d) in verdicts.items() if d.get("shifted_only")]
     for k, d in shifted_only:        # reported by a moved grid only: no grid-1 row exists, so one is made (real, undecided) to keep it counted
         rows.append(dict(verdict="REAL-CANDIDATE", rule=k[0], layer=k[1], box=list(k[2]), nets=[],
