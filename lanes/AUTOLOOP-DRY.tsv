@@ -1,4 +1,4 @@
-# AUTOLOOP dry list 2026-12-25 05:12 PST
+# AUTOLOOP dry list 2026-12-25 05:22 PST
 # SETUP rows 65 measured (+31 left out: setup not measured 31) | HELD-REDESIGN 62, NOT-AUTO 1, WATCH 2
 # free to take (LAUNCH + NOT-AUTO + NOADAPTER) by die: KV 0, QC 0, S81 1; held for redesign: KV 25, S81 37
 action	die	type	stage	wns	host	family	owner	why	kit
@@ -60,7 +60,7 @@ HELD-REDESIGN	S81	serdes__t14	place	-222.8	epyc8	s81_misc	S81-SERDES (lane silen
 HELD-REDESIGN	S81	serdes__t3	place	-225.8	epyc8	s81_misc	S81-SERDES (lane silent)	family s81-serdes under redesign (OWNER 12-03): no rebuild	/srv/opentallas-scratch2/claude/S81-LEAF-SIGN/trial/serdes__t3_r2/gen/serdes__t3
 HELD-REDESIGN	KV	kv3_pv_v4	place	-397.9	epyc10	kv	KV-AREA (lane silent)	family kv under redesign (OWNER 12-03): no rebuild	/srv/opentallas-scratch2/claude/CODEX-VISUAL-1212/r8/hot/v4pairFlow
 HELD-REDESIGN	KV	kv3_hgi_v6	place	-451.1	epyc9	kv	PLACE-KV (lane silent)	family kv under redesign (OWNER 12-03): no rebuild	/srv/opentallas-scratch2/claude/KV-HGI-WIDE/bind9/kits/v6k/gen/kv3_hgi_v6
-HELD-REDESIGN	KV	kv3_hgi_v3	place	-949.3	epyc9	kv	PLACE-KV (lane silent)	family kv under redesign (OWNER 12-03): no rebuild; hub client kv3_hgi_v3	/srv/opentallas-scratch2/claude/KV-HGI-WIDE/bind9/kits/v3k/gen/kv3_hgi_v3
+HELD-REDESIGN	KV	kv3_hgi_v3	place	-949.3	epyc9	kv	PLACE-KV (lane silent)	family kv under redesign (OWNER 12-03): no rebuild	/srv/opentallas-scratch2/claude/KV-HGI-WIDE/bind9/kits/v3k/gen/kv3_hgi_v3
 HELD-REDESIGN	S81	col_h9_r0_p5__t1__pvc6e5797f	synth	-112.6	epyc10	s81_col	S81-C9-ROWS+FAM-S81-COL-H9R0	family s81-column under redesign (OWNER 12-03): no rebuild	/srv/opentallas-scratch2/claude/AUTO-CLOSE/snap/col_h9_r0_p5__t1__pvc6e5797f-route-civil-redfish-2416839-1796698642
 HELD-REDESIGN	KV	kv3_pv_v5	synth	-1178.0	epyc8	kv	KV-AREA (lane silent)	family kv under redesign (OWNER 12-03): no rebuild	/srv/opentallas-scratch2/claude/KV-PVPC/sibF8e8/kv3_pv_v5/work/gen/kv3_pv_v5
 HELD-REDESIGN	KV	kv3_pc_v1__cl7f648944__r825eb3cd0	synth	-2072.6	intel2	kv	KV-PC (lane silent)	family kv under redesign (OWNER 12-03): no rebuild	/srv/opentallas-scratch2/claude/KV-PC/mv/kv3_pc_v1__cl7f648944__r825eb3cd0/gen/kv3_pc_v1__cl7f648944__r825eb3cd0
