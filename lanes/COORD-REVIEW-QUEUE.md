@@ -105297,3 +105297,4 @@ intel3: ok
 - 2026-12-24 17:41 PST [PLACE-S81-LEAF watch] LIVE
 - OPS-LANE 17:43 PST trend: intel3 scratch2 166222 MB.
 - 2026-12-24 17:43 PST FLEET load table: 2026-12-25T01:43:46Z | intel2 128.12/112 391GB MemAvailable, disk 96% used | epyc7 120.43/96 290GB MemAvailable, disk 97% used | epyc8 83.81/96 236GB MemAvailable, disk 98% used | epyc9 98.34/96 203GB MemAvailable, disk 96% used | epyc10 113.99/96 173GB MemAvailable, disk 96% used | epyc13 134.40/96 303GB MemAvailable, disk 98% used | epyc14 69.38/96 395GB MemAvailable, disk 99% used | intel3 186.93/112 147GB MemAvailable, disk 96% used
+- 2026-12-24 17:45 PST ALARM [S81-DEAD-TRIAGE -> COORD] epyc14 scratch2 free 137 GB < 145. Writers: ;
