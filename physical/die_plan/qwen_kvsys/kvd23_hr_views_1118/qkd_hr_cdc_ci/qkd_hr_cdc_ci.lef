@@ -1,0 +1,8923 @@
+VERSION 5.8 ;
+BUSBITCHARS "[]" ;
+DIVIDERCHAR "/" ;
+UNITS
+    DATABASE MICRONS 1000 ;
+END UNITS
+
+MACRO qkd_hr_cdc_ci
+  FOREIGN qkd_hr_cdc_ci 0 0 ;
+  CLASS BLOCK ;
+  SIZE 129.6 BY 129.6 ;
+  PIN ck[0]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  64.8 64.584 64.848 65.064 ;
+    END
+  END ck[0]
+  PIN u_ox__rd[0]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  1.452 0 1.476 0.192 ;
+    END
+  END u_ox__rd[0]
+  PIN u_ox__rdata[0]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  1.644 0 1.668 0.192 ;
+    END
+  END u_ox__rdata[0]
+  PIN u_ox__rdata[100]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  17.292 0 17.316 0.192 ;
+    END
+  END u_ox__rdata[100]
+  PIN u_ox__rdata[101]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  17.436 0 17.46 0.192 ;
+    END
+  END u_ox__rdata[101]
+  PIN u_ox__rdata[102]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  17.58 0 17.604 0.192 ;
+    END
+  END u_ox__rdata[102]
+  PIN u_ox__rdata[103]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  17.772 0 17.796 0.192 ;
+    END
+  END u_ox__rdata[103]
+  PIN u_ox__rdata[104]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  17.916 0 17.94 0.192 ;
+    END
+  END u_ox__rdata[104]
+  PIN u_ox__rdata[105]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  18.06 0 18.084 0.192 ;
+    END
+  END u_ox__rdata[105]
+  PIN u_ox__rdata[106]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  18.204 0 18.228 0.192 ;
+    END
+  END u_ox__rdata[106]
+  PIN u_ox__rdata[107]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  18.348 0 18.372 0.192 ;
+    END
+  END u_ox__rdata[107]
+  PIN u_ox__rdata[108]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  18.54 0 18.564 0.192 ;
+    END
+  END u_ox__rdata[108]
+  PIN u_ox__rdata[109]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  18.684 0 18.708 0.192 ;
+    END
+  END u_ox__rdata[109]
+  PIN u_ox__rdata[10]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  3.18 0 3.204 0.192 ;
+    END
+  END u_ox__rdata[10]
+  PIN u_ox__rdata[110]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  18.828 0 18.852 0.192 ;
+    END
+  END u_ox__rdata[110]
+  PIN u_ox__rdata[111]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  19.02 0 19.044 0.192 ;
+    END
+  END u_ox__rdata[111]
+  PIN u_ox__rdata[112]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  19.164 0 19.188 0.192 ;
+    END
+  END u_ox__rdata[112]
+  PIN u_ox__rdata[113]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  19.308 0 19.332 0.192 ;
+    END
+  END u_ox__rdata[113]
+  PIN u_ox__rdata[114]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  19.452 0 19.476 0.192 ;
+    END
+  END u_ox__rdata[114]
+  PIN u_ox__rdata[115]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  19.644 0 19.668 0.192 ;
+    END
+  END u_ox__rdata[115]
+  PIN u_ox__rdata[116]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  19.788 0 19.812 0.192 ;
+    END
+  END u_ox__rdata[116]
+  PIN u_ox__rdata[117]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  19.932 0 19.956 0.192 ;
+    END
+  END u_ox__rdata[117]
+  PIN u_ox__rdata[118]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  20.124 0 20.148 0.192 ;
+    END
+  END u_ox__rdata[118]
+  PIN u_ox__rdata[119]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  20.268 0 20.292 0.192 ;
+    END
+  END u_ox__rdata[119]
+  PIN u_ox__rdata[11]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  3.372 0 3.396 0.192 ;
+    END
+  END u_ox__rdata[11]
+  PIN u_ox__rdata[120]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  20.412 0 20.436 0.192 ;
+    END
+  END u_ox__rdata[120]
+  PIN u_ox__rdata[121]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  20.556 0 20.58 0.192 ;
+    END
+  END u_ox__rdata[121]
+  PIN u_ox__rdata[122]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  20.7 0 20.724 0.192 ;
+    END
+  END u_ox__rdata[122]
+  PIN u_ox__rdata[123]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  20.892 0 20.916 0.192 ;
+    END
+  END u_ox__rdata[123]
+  PIN u_ox__rdata[124]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  21.036 0 21.06 0.192 ;
+    END
+  END u_ox__rdata[124]
+  PIN u_ox__rdata[125]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  21.18 0 21.204 0.192 ;
+    END
+  END u_ox__rdata[125]
+  PIN u_ox__rdata[126]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  21.372 0 21.396 0.192 ;
+    END
+  END u_ox__rdata[126]
+  PIN u_ox__rdata[127]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  21.516 0 21.54 0.192 ;
+    END
+  END u_ox__rdata[127]
+  PIN u_ox__rdata[128]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  21.66 0 21.684 0.192 ;
+    END
+  END u_ox__rdata[128]
+  PIN u_ox__rdata[129]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  21.804 0 21.828 0.192 ;
+    END
+  END u_ox__rdata[129]
+  PIN u_ox__rdata[12]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  3.468 0 3.492 0.192 ;
+    END
+  END u_ox__rdata[12]
+  PIN u_ox__rdata[130]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  21.948 0 21.972 0.192 ;
+    END
+  END u_ox__rdata[130]
+  PIN u_ox__rdata[131]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  22.14 0 22.164 0.192 ;
+    END
+  END u_ox__rdata[131]
+  PIN u_ox__rdata[132]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  22.284 0 22.308 0.192 ;
+    END
+  END u_ox__rdata[132]
+  PIN u_ox__rdata[133]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  22.428 0 22.452 0.192 ;
+    END
+  END u_ox__rdata[133]
+  PIN u_ox__rdata[134]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  22.62 0 22.644 0.192 ;
+    END
+  END u_ox__rdata[134]
+  PIN u_ox__rdata[135]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  22.764 0 22.788 0.192 ;
+    END
+  END u_ox__rdata[135]
+  PIN u_ox__rdata[136]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  22.908 0 22.932 0.192 ;
+    END
+  END u_ox__rdata[136]
+  PIN u_ox__rdata[137]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  23.052 0 23.076 0.192 ;
+    END
+  END u_ox__rdata[137]
+  PIN u_ox__rdata[138]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  23.244 0 23.268 0.192 ;
+    END
+  END u_ox__rdata[138]
+  PIN u_ox__rdata[139]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  23.388 0 23.412 0.192 ;
+    END
+  END u_ox__rdata[139]
+  PIN u_ox__rdata[13]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  3.66 0 3.684 0.192 ;
+    END
+  END u_ox__rdata[13]
+  PIN u_ox__rdata[140]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  23.532 0 23.556 0.192 ;
+    END
+  END u_ox__rdata[140]
+  PIN u_ox__rdata[141]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  23.724 0 23.748 0.192 ;
+    END
+  END u_ox__rdata[141]
+  PIN u_ox__rdata[142]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  23.868 0 23.892 0.192 ;
+    END
+  END u_ox__rdata[142]
+  PIN u_ox__rdata[143]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  24.012 0 24.036 0.192 ;
+    END
+  END u_ox__rdata[143]
+  PIN u_ox__rdata[144]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  24.156 0 24.18 0.192 ;
+    END
+  END u_ox__rdata[144]
+  PIN u_ox__rdata[145]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  24.3 0 24.324 0.192 ;
+    END
+  END u_ox__rdata[145]
+  PIN u_ox__rdata[146]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  24.492 0 24.516 0.192 ;
+    END
+  END u_ox__rdata[146]
+  PIN u_ox__rdata[147]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  24.636 0 24.66 0.192 ;
+    END
+  END u_ox__rdata[147]
+  PIN u_ox__rdata[148]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  24.78 0 24.804 0.192 ;
+    END
+  END u_ox__rdata[148]
+  PIN u_ox__rdata[149]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  24.972 0 24.996 0.192 ;
+    END
+  END u_ox__rdata[149]
+  PIN u_ox__rdata[14]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  3.804 0 3.828 0.192 ;
+    END
+  END u_ox__rdata[14]
+  PIN u_ox__rdata[150]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  25.116 0 25.14 0.192 ;
+    END
+  END u_ox__rdata[150]
+  PIN u_ox__rdata[151]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  25.26 0 25.284 0.192 ;
+    END
+  END u_ox__rdata[151]
+  PIN u_ox__rdata[152]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  25.404 0 25.428 0.192 ;
+    END
+  END u_ox__rdata[152]
+  PIN u_ox__rdata[153]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  25.548 0 25.572 0.192 ;
+    END
+  END u_ox__rdata[153]
+  PIN u_ox__rdata[154]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  25.74 0 25.764 0.192 ;
+    END
+  END u_ox__rdata[154]
+  PIN u_ox__rdata[155]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  25.884 0 25.908 0.192 ;
+    END
+  END u_ox__rdata[155]
+  PIN u_ox__rdata[156]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  26.028 0 26.052 0.192 ;
+    END
+  END u_ox__rdata[156]
+  PIN u_ox__rdata[157]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  26.22 0 26.244 0.192 ;
+    END
+  END u_ox__rdata[157]
+  PIN u_ox__rdata[158]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  26.364 0 26.388 0.192 ;
+    END
+  END u_ox__rdata[158]
+  PIN u_ox__rdata[159]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  26.508 0 26.532 0.192 ;
+    END
+  END u_ox__rdata[159]
+  PIN u_ox__rdata[15]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  3.948 0 3.972 0.192 ;
+    END
+  END u_ox__rdata[15]
+  PIN u_ox__rdata[160]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  26.652 0 26.676 0.192 ;
+    END
+  END u_ox__rdata[160]
+  PIN u_ox__rdata[161]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  26.844 0 26.868 0.192 ;
+    END
+  END u_ox__rdata[161]
+  PIN u_ox__rdata[162]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  26.988 0 27.012 0.192 ;
+    END
+  END u_ox__rdata[162]
+  PIN u_ox__rdata[163]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  27.132 0 27.156 0.192 ;
+    END
+  END u_ox__rdata[163]
+  PIN u_ox__rdata[164]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  27.324 0 27.348 0.192 ;
+    END
+  END u_ox__rdata[164]
+  PIN u_ox__rdata[165]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  27.468 0 27.492 0.192 ;
+    END
+  END u_ox__rdata[165]
+  PIN u_ox__rdata[166]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  27.612 0 27.636 0.192 ;
+    END
+  END u_ox__rdata[166]
+  PIN u_ox__rdata[167]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  27.756 0 27.78 0.192 ;
+    END
+  END u_ox__rdata[167]
+  PIN u_ox__rdata[168]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  27.9 0 27.924 0.192 ;
+    END
+  END u_ox__rdata[168]
+  PIN u_ox__rdata[169]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  28.092 0 28.116 0.192 ;
+    END
+  END u_ox__rdata[169]
+  PIN u_ox__rdata[16]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  4.14 0 4.164 0.192 ;
+    END
+  END u_ox__rdata[16]
+  PIN u_ox__rdata[170]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  28.236 0 28.26 0.192 ;
+    END
+  END u_ox__rdata[170]
+  PIN u_ox__rdata[171]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  28.38 0 28.404 0.192 ;
+    END
+  END u_ox__rdata[171]
+  PIN u_ox__rdata[172]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  28.572 0 28.596 0.192 ;
+    END
+  END u_ox__rdata[172]
+  PIN u_ox__rdata[173]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  28.716 0 28.74 0.192 ;
+    END
+  END u_ox__rdata[173]
+  PIN u_ox__rdata[174]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  28.86 0 28.884 0.192 ;
+    END
+  END u_ox__rdata[174]
+  PIN u_ox__rdata[175]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  29.004 0 29.028 0.192 ;
+    END
+  END u_ox__rdata[175]
+  PIN u_ox__rdata[176]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  29.196 0 29.22 0.192 ;
+    END
+  END u_ox__rdata[176]
+  PIN u_ox__rdata[177]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  29.34 0 29.364 0.192 ;
+    END
+  END u_ox__rdata[177]
+  PIN u_ox__rdata[178]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  29.484 0 29.508 0.192 ;
+    END
+  END u_ox__rdata[178]
+  PIN u_ox__rdata[179]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  29.628 0 29.652 0.192 ;
+    END
+  END u_ox__rdata[179]
+  PIN u_ox__rdata[17]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  4.284 0 4.308 0.192 ;
+    END
+  END u_ox__rdata[17]
+  PIN u_ox__rdata[180]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  29.82 0 29.844 0.192 ;
+    END
+  END u_ox__rdata[180]
+  PIN u_ox__rdata[181]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  29.964 0 29.988 0.192 ;
+    END
+  END u_ox__rdata[181]
+  PIN u_ox__rdata[182]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  30.108 0 30.132 0.192 ;
+    END
+  END u_ox__rdata[182]
+  PIN u_ox__rdata[183]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  30.252 0 30.276 0.192 ;
+    END
+  END u_ox__rdata[183]
+  PIN u_ox__rdata[184]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  30.444 0 30.468 0.192 ;
+    END
+  END u_ox__rdata[184]
+  PIN u_ox__rdata[185]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  30.588 0 30.612 0.192 ;
+    END
+  END u_ox__rdata[185]
+  PIN u_ox__rdata[186]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  30.732 0 30.756 0.192 ;
+    END
+  END u_ox__rdata[186]
+  PIN u_ox__rdata[187]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  30.924 0 30.948 0.192 ;
+    END
+  END u_ox__rdata[187]
+  PIN u_ox__rdata[188]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  31.068 0 31.092 0.192 ;
+    END
+  END u_ox__rdata[188]
+  PIN u_ox__rdata[189]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  31.212 0 31.236 0.192 ;
+    END
+  END u_ox__rdata[189]
+  PIN u_ox__rdata[18]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  4.428 0 4.452 0.192 ;
+    END
+  END u_ox__rdata[18]
+  PIN u_ox__rdata[190]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  31.356 0 31.38 0.192 ;
+    END
+  END u_ox__rdata[190]
+  PIN u_ox__rdata[191]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  31.5 0 31.524 0.192 ;
+    END
+  END u_ox__rdata[191]
+  PIN u_ox__rdata[192]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  31.692 0 31.716 0.192 ;
+    END
+  END u_ox__rdata[192]
+  PIN u_ox__rdata[193]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  31.836 0 31.86 0.192 ;
+    END
+  END u_ox__rdata[193]
+  PIN u_ox__rdata[194]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  31.98 0 32.004 0.192 ;
+    END
+  END u_ox__rdata[194]
+  PIN u_ox__rdata[195]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  32.172 0 32.196 0.192 ;
+    END
+  END u_ox__rdata[195]
+  PIN u_ox__rdata[196]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  32.316 0 32.34 0.192 ;
+    END
+  END u_ox__rdata[196]
+  PIN u_ox__rdata[197]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  32.46 0 32.484 0.192 ;
+    END
+  END u_ox__rdata[197]
+  PIN u_ox__rdata[198]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  32.604 0 32.628 0.192 ;
+    END
+  END u_ox__rdata[198]
+  PIN u_ox__rdata[199]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  32.796 0 32.82 0.192 ;
+    END
+  END u_ox__rdata[199]
+  PIN u_ox__rdata[19]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  4.62 0 4.644 0.192 ;
+    END
+  END u_ox__rdata[19]
+  PIN u_ox__rdata[1]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  1.788 0 1.812 0.192 ;
+    END
+  END u_ox__rdata[1]
+  PIN u_ox__rdata[200]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  32.94 0 32.964 0.192 ;
+    END
+  END u_ox__rdata[200]
+  PIN u_ox__rdata[201]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  33.084 0 33.108 0.192 ;
+    END
+  END u_ox__rdata[201]
+  PIN u_ox__rdata[202]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  33.228 0 33.252 0.192 ;
+    END
+  END u_ox__rdata[202]
+  PIN u_ox__rdata[203]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  33.42 0 33.444 0.192 ;
+    END
+  END u_ox__rdata[203]
+  PIN u_ox__rdata[204]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  33.564 0 33.588 0.192 ;
+    END
+  END u_ox__rdata[204]
+  PIN u_ox__rdata[205]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  33.708 0 33.732 0.192 ;
+    END
+  END u_ox__rdata[205]
+  PIN u_ox__rdata[206]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  33.852 0 33.876 0.192 ;
+    END
+  END u_ox__rdata[206]
+  PIN u_ox__rdata[207]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  34.044 0 34.068 0.192 ;
+    END
+  END u_ox__rdata[207]
+  PIN u_ox__rdata[208]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  34.188 0 34.212 0.192 ;
+    END
+  END u_ox__rdata[208]
+  PIN u_ox__rdata[209]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  34.332 0 34.356 0.192 ;
+    END
+  END u_ox__rdata[209]
+  PIN u_ox__rdata[20]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  4.764 0 4.788 0.192 ;
+    END
+  END u_ox__rdata[20]
+  PIN u_ox__rdata[210]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  34.524 0 34.548 0.192 ;
+    END
+  END u_ox__rdata[210]
+  PIN u_ox__rdata[211]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  34.668 0 34.692 0.192 ;
+    END
+  END u_ox__rdata[211]
+  PIN u_ox__rdata[212]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  34.812 0 34.836 0.192 ;
+    END
+  END u_ox__rdata[212]
+  PIN u_ox__rdata[213]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  34.956 0 34.98 0.192 ;
+    END
+  END u_ox__rdata[213]
+  PIN u_ox__rdata[214]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  35.1 0 35.124 0.192 ;
+    END
+  END u_ox__rdata[214]
+  PIN u_ox__rdata[215]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  35.292 0 35.316 0.192 ;
+    END
+  END u_ox__rdata[215]
+  PIN u_ox__rdata[216]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  35.436 0 35.46 0.192 ;
+    END
+  END u_ox__rdata[216]
+  PIN u_ox__rdata[217]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  35.58 0 35.604 0.192 ;
+    END
+  END u_ox__rdata[217]
+  PIN u_ox__rdata[218]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  35.772 0 35.796 0.192 ;
+    END
+  END u_ox__rdata[218]
+  PIN u_ox__rdata[219]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  35.916 0 35.94 0.192 ;
+    END
+  END u_ox__rdata[219]
+  PIN u_ox__rdata[21]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  4.908 0 4.932 0.192 ;
+    END
+  END u_ox__rdata[21]
+  PIN u_ox__rdata[220]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  36.06 0 36.084 0.192 ;
+    END
+  END u_ox__rdata[220]
+  PIN u_ox__rdata[221]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  36.204 0 36.228 0.192 ;
+    END
+  END u_ox__rdata[221]
+  PIN u_ox__rdata[222]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  36.396 0 36.42 0.192 ;
+    END
+  END u_ox__rdata[222]
+  PIN u_ox__rdata[223]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  36.54 0 36.564 0.192 ;
+    END
+  END u_ox__rdata[223]
+  PIN u_ox__rdata[224]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  36.684 0 36.708 0.192 ;
+    END
+  END u_ox__rdata[224]
+  PIN u_ox__rdata[225]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  36.828 0 36.852 0.192 ;
+    END
+  END u_ox__rdata[225]
+  PIN u_ox__rdata[226]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  37.02 0 37.044 0.192 ;
+    END
+  END u_ox__rdata[226]
+  PIN u_ox__rdata[227]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  37.164 0 37.188 0.192 ;
+    END
+  END u_ox__rdata[227]
+  PIN u_ox__rdata[228]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  37.308 0 37.332 0.192 ;
+    END
+  END u_ox__rdata[228]
+  PIN u_ox__rdata[229]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  37.452 0 37.476 0.192 ;
+    END
+  END u_ox__rdata[229]
+  PIN u_ox__rdata[22]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  5.052 0 5.076 0.192 ;
+    END
+  END u_ox__rdata[22]
+  PIN u_ox__rdata[230]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  37.644 0 37.668 0.192 ;
+    END
+  END u_ox__rdata[230]
+  PIN u_ox__rdata[231]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  37.788 0 37.812 0.192 ;
+    END
+  END u_ox__rdata[231]
+  PIN u_ox__rdata[232]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  37.932 0 37.956 0.192 ;
+    END
+  END u_ox__rdata[232]
+  PIN u_ox__rdata[233]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  38.124 0 38.148 0.192 ;
+    END
+  END u_ox__rdata[233]
+  PIN u_ox__rdata[234]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  38.268 0 38.292 0.192 ;
+    END
+  END u_ox__rdata[234]
+  PIN u_ox__rdata[235]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  38.412 0 38.436 0.192 ;
+    END
+  END u_ox__rdata[235]
+  PIN u_ox__rdata[236]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  38.556 0 38.58 0.192 ;
+    END
+  END u_ox__rdata[236]
+  PIN u_ox__rdata[237]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  38.7 0 38.724 0.192 ;
+    END
+  END u_ox__rdata[237]
+  PIN u_ox__rdata[238]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  38.892 0 38.916 0.192 ;
+    END
+  END u_ox__rdata[238]
+  PIN u_ox__rdata[239]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  39.036 0 39.06 0.192 ;
+    END
+  END u_ox__rdata[239]
+  PIN u_ox__rdata[23]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  5.244 0 5.268 0.192 ;
+    END
+  END u_ox__rdata[23]
+  PIN u_ox__rdata[240]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  39.18 0 39.204 0.192 ;
+    END
+  END u_ox__rdata[240]
+  PIN u_ox__rdata[241]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  39.372 0 39.396 0.192 ;
+    END
+  END u_ox__rdata[241]
+  PIN u_ox__rdata[242]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  39.516 0 39.54 0.192 ;
+    END
+  END u_ox__rdata[242]
+  PIN u_ox__rdata[243]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  39.66 0 39.684 0.192 ;
+    END
+  END u_ox__rdata[243]
+  PIN u_ox__rdata[244]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  39.804 0 39.828 0.192 ;
+    END
+  END u_ox__rdata[244]
+  PIN u_ox__rdata[245]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  39.996 0 40.02 0.192 ;
+    END
+  END u_ox__rdata[245]
+  PIN u_ox__rdata[246]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  40.14 0 40.164 0.192 ;
+    END
+  END u_ox__rdata[246]
+  PIN u_ox__rdata[247]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  40.284 0 40.308 0.192 ;
+    END
+  END u_ox__rdata[247]
+  PIN u_ox__rdata[248]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  40.476 0 40.5 0.192 ;
+    END
+  END u_ox__rdata[248]
+  PIN u_ox__rdata[249]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  40.62 0 40.644 0.192 ;
+    END
+  END u_ox__rdata[249]
+  PIN u_ox__rdata[24]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  5.388 0 5.412 0.192 ;
+    END
+  END u_ox__rdata[24]
+  PIN u_ox__rdata[250]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  40.764 0 40.788 0.192 ;
+    END
+  END u_ox__rdata[250]
+  PIN u_ox__rdata[251]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  40.908 0 40.932 0.192 ;
+    END
+  END u_ox__rdata[251]
+  PIN u_ox__rdata[252]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  41.052 0 41.076 0.192 ;
+    END
+  END u_ox__rdata[252]
+  PIN u_ox__rdata[253]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  41.244 0 41.268 0.192 ;
+    END
+  END u_ox__rdata[253]
+  PIN u_ox__rdata[254]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  41.388 0 41.412 0.192 ;
+    END
+  END u_ox__rdata[254]
+  PIN u_ox__rdata[255]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  41.532 0 41.556 0.192 ;
+    END
+  END u_ox__rdata[255]
+  PIN u_ox__rdata[256]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  41.724 0 41.748 0.192 ;
+    END
+  END u_ox__rdata[256]
+  PIN u_ox__rdata[257]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  41.868 0 41.892 0.192 ;
+    END
+  END u_ox__rdata[257]
+  PIN u_ox__rdata[258]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  42.012 0 42.036 0.192 ;
+    END
+  END u_ox__rdata[258]
+  PIN u_ox__rdata[259]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  42.156 0 42.18 0.192 ;
+    END
+  END u_ox__rdata[259]
+  PIN u_ox__rdata[25]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  5.532 0 5.556 0.192 ;
+    END
+  END u_ox__rdata[25]
+  PIN u_ox__rdata[260]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  42.3 0 42.324 0.192 ;
+    END
+  END u_ox__rdata[260]
+  PIN u_ox__rdata[261]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  42.492 0 42.516 0.192 ;
+    END
+  END u_ox__rdata[261]
+  PIN u_ox__rdata[262]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  42.636 0 42.66 0.192 ;
+    END
+  END u_ox__rdata[262]
+  PIN u_ox__rdata[263]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  42.78 0 42.804 0.192 ;
+    END
+  END u_ox__rdata[263]
+  PIN u_ox__rdata[264]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  42.972 0 42.996 0.192 ;
+    END
+  END u_ox__rdata[264]
+  PIN u_ox__rdata[265]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  43.116 0 43.14 0.192 ;
+    END
+  END u_ox__rdata[265]
+  PIN u_ox__rdata[266]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  43.26 0 43.284 0.192 ;
+    END
+  END u_ox__rdata[266]
+  PIN u_ox__rdata[267]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  43.404 0 43.428 0.192 ;
+    END
+  END u_ox__rdata[267]
+  PIN u_ox__rdata[268]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  43.596 0 43.62 0.192 ;
+    END
+  END u_ox__rdata[268]
+  PIN u_ox__rdata[269]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  43.74 0 43.764 0.192 ;
+    END
+  END u_ox__rdata[269]
+  PIN u_ox__rdata[26]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  5.724 0 5.748 0.192 ;
+    END
+  END u_ox__rdata[26]
+  PIN u_ox__rdata[270]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  43.884 0 43.908 0.192 ;
+    END
+  END u_ox__rdata[270]
+  PIN u_ox__rdata[271]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  44.076 0 44.1 0.192 ;
+    END
+  END u_ox__rdata[271]
+  PIN u_ox__rdata[272]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  44.22 0 44.244 0.192 ;
+    END
+  END u_ox__rdata[272]
+  PIN u_ox__rdata[273]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  44.364 0 44.388 0.192 ;
+    END
+  END u_ox__rdata[273]
+  PIN u_ox__rdata[274]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  44.508 0 44.532 0.192 ;
+    END
+  END u_ox__rdata[274]
+  PIN u_ox__rdata[275]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  44.652 0 44.676 0.192 ;
+    END
+  END u_ox__rdata[275]
+  PIN u_ox__rdata[276]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  44.844 0 44.868 0.192 ;
+    END
+  END u_ox__rdata[276]
+  PIN u_ox__rdata[277]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  44.988 0 45.012 0.192 ;
+    END
+  END u_ox__rdata[277]
+  PIN u_ox__rdata[278]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  45.132 0 45.156 0.192 ;
+    END
+  END u_ox__rdata[278]
+  PIN u_ox__rdata[279]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  45.324 0 45.348 0.192 ;
+    END
+  END u_ox__rdata[279]
+  PIN u_ox__rdata[27]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  5.868 0 5.892 0.192 ;
+    END
+  END u_ox__rdata[27]
+  PIN u_ox__rdata[280]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  45.468 0 45.492 0.192 ;
+    END
+  END u_ox__rdata[280]
+  PIN u_ox__rdata[281]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  45.612 0 45.636 0.192 ;
+    END
+  END u_ox__rdata[281]
+  PIN u_ox__rdata[282]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  45.756 0 45.78 0.192 ;
+    END
+  END u_ox__rdata[282]
+  PIN u_ox__rdata[283]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  45.9 0 45.924 0.192 ;
+    END
+  END u_ox__rdata[283]
+  PIN u_ox__rdata[284]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  46.092 0 46.116 0.192 ;
+    END
+  END u_ox__rdata[284]
+  PIN u_ox__rdata[285]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  46.236 0 46.26 0.192 ;
+    END
+  END u_ox__rdata[285]
+  PIN u_ox__rdata[286]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  46.38 0 46.404 0.192 ;
+    END
+  END u_ox__rdata[286]
+  PIN u_ox__rdata[287]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  46.572 0 46.596 0.192 ;
+    END
+  END u_ox__rdata[287]
+  PIN u_ox__rdata[288]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  46.716 0 46.74 0.192 ;
+    END
+  END u_ox__rdata[288]
+  PIN u_ox__rdata[28]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  6.012 0 6.036 0.192 ;
+    END
+  END u_ox__rdata[28]
+  PIN u_ox__rdata[29]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  6.156 0 6.18 0.192 ;
+    END
+  END u_ox__rdata[29]
+  PIN u_ox__rdata[2]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  1.932 0 1.956 0.192 ;
+    END
+  END u_ox__rdata[2]
+  PIN u_ox__rdata[30]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  6.3 0 6.324 0.192 ;
+    END
+  END u_ox__rdata[30]
+  PIN u_ox__rdata[31]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  6.492 0 6.516 0.192 ;
+    END
+  END u_ox__rdata[31]
+  PIN u_ox__rdata[32]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  6.636 0 6.66 0.192 ;
+    END
+  END u_ox__rdata[32]
+  PIN u_ox__rdata[33]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  6.78 0 6.804 0.192 ;
+    END
+  END u_ox__rdata[33]
+  PIN u_ox__rdata[34]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  6.972 0 6.996 0.192 ;
+    END
+  END u_ox__rdata[34]
+  PIN u_ox__rdata[35]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  7.068 0 7.092 0.192 ;
+    END
+  END u_ox__rdata[35]
+  PIN u_ox__rdata[36]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  7.26 0 7.284 0.192 ;
+    END
+  END u_ox__rdata[36]
+  PIN u_ox__rdata[37]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  7.404 0 7.428 0.192 ;
+    END
+  END u_ox__rdata[37]
+  PIN u_ox__rdata[38]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  7.548 0 7.572 0.192 ;
+    END
+  END u_ox__rdata[38]
+  PIN u_ox__rdata[39]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  7.74 0 7.764 0.192 ;
+    END
+  END u_ox__rdata[39]
+  PIN u_ox__rdata[3]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  2.124 0 2.148 0.192 ;
+    END
+  END u_ox__rdata[3]
+  PIN u_ox__rdata[40]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  7.884 0 7.908 0.192 ;
+    END
+  END u_ox__rdata[40]
+  PIN u_ox__rdata[41]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  8.028 0 8.052 0.192 ;
+    END
+  END u_ox__rdata[41]
+  PIN u_ox__rdata[42]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  8.22 0 8.244 0.192 ;
+    END
+  END u_ox__rdata[42]
+  PIN u_ox__rdata[43]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  8.364 0 8.388 0.192 ;
+    END
+  END u_ox__rdata[43]
+  PIN u_ox__rdata[44]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  8.508 0 8.532 0.192 ;
+    END
+  END u_ox__rdata[44]
+  PIN u_ox__rdata[45]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  8.652 0 8.676 0.192 ;
+    END
+  END u_ox__rdata[45]
+  PIN u_ox__rdata[46]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  8.844 0 8.868 0.192 ;
+    END
+  END u_ox__rdata[46]
+  PIN u_ox__rdata[47]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  8.988 0 9.012 0.192 ;
+    END
+  END u_ox__rdata[47]
+  PIN u_ox__rdata[48]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  9.132 0 9.156 0.192 ;
+    END
+  END u_ox__rdata[48]
+  PIN u_ox__rdata[49]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  9.324 0 9.348 0.192 ;
+    END
+  END u_ox__rdata[49]
+  PIN u_ox__rdata[4]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  2.268 0 2.292 0.192 ;
+    END
+  END u_ox__rdata[4]
+  PIN u_ox__rdata[50]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  9.468 0 9.492 0.192 ;
+    END
+  END u_ox__rdata[50]
+  PIN u_ox__rdata[51]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  9.612 0 9.636 0.192 ;
+    END
+  END u_ox__rdata[51]
+  PIN u_ox__rdata[52]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  9.756 0 9.78 0.192 ;
+    END
+  END u_ox__rdata[52]
+  PIN u_ox__rdata[53]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  9.9 0 9.924 0.192 ;
+    END
+  END u_ox__rdata[53]
+  PIN u_ox__rdata[54]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  10.092 0 10.116 0.192 ;
+    END
+  END u_ox__rdata[54]
+  PIN u_ox__rdata[55]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  10.236 0 10.26 0.192 ;
+    END
+  END u_ox__rdata[55]
+  PIN u_ox__rdata[56]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  10.38 0 10.404 0.192 ;
+    END
+  END u_ox__rdata[56]
+  PIN u_ox__rdata[57]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  10.572 0 10.596 0.192 ;
+    END
+  END u_ox__rdata[57]
+  PIN u_ox__rdata[58]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  10.668 0 10.692 0.192 ;
+    END
+  END u_ox__rdata[58]
+  PIN u_ox__rdata[59]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  10.86 0 10.884 0.192 ;
+    END
+  END u_ox__rdata[59]
+  PIN u_ox__rdata[5]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  2.412 0 2.436 0.192 ;
+    END
+  END u_ox__rdata[5]
+  PIN u_ox__rdata[60]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  11.004 0 11.028 0.192 ;
+    END
+  END u_ox__rdata[60]
+  PIN u_ox__rdata[61]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  11.148 0 11.172 0.192 ;
+    END
+  END u_ox__rdata[61]
+  PIN u_ox__rdata[62]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  11.34 0 11.364 0.192 ;
+    END
+  END u_ox__rdata[62]
+  PIN u_ox__rdata[63]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  11.484 0 11.508 0.192 ;
+    END
+  END u_ox__rdata[63]
+  PIN u_ox__rdata[64]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  11.628 0 11.652 0.192 ;
+    END
+  END u_ox__rdata[64]
+  PIN u_ox__rdata[65]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  11.82 0 11.844 0.192 ;
+    END
+  END u_ox__rdata[65]
+  PIN u_ox__rdata[66]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  11.964 0 11.988 0.192 ;
+    END
+  END u_ox__rdata[66]
+  PIN u_ox__rdata[67]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  12.108 0 12.132 0.192 ;
+    END
+  END u_ox__rdata[67]
+  PIN u_ox__rdata[68]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  12.252 0 12.276 0.192 ;
+    END
+  END u_ox__rdata[68]
+  PIN u_ox__rdata[69]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  12.444 0 12.468 0.192 ;
+    END
+  END u_ox__rdata[69]
+  PIN u_ox__rdata[6]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  2.556 0 2.58 0.192 ;
+    END
+  END u_ox__rdata[6]
+  PIN u_ox__rdata[70]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  12.588 0 12.612 0.192 ;
+    END
+  END u_ox__rdata[70]
+  PIN u_ox__rdata[71]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  12.732 0 12.756 0.192 ;
+    END
+  END u_ox__rdata[71]
+  PIN u_ox__rdata[72]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  12.924 0 12.948 0.192 ;
+    END
+  END u_ox__rdata[72]
+  PIN u_ox__rdata[73]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  13.068 0 13.092 0.192 ;
+    END
+  END u_ox__rdata[73]
+  PIN u_ox__rdata[74]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  13.212 0 13.236 0.192 ;
+    END
+  END u_ox__rdata[74]
+  PIN u_ox__rdata[75]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  13.356 0 13.38 0.192 ;
+    END
+  END u_ox__rdata[75]
+  PIN u_ox__rdata[76]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  13.5 0 13.524 0.192 ;
+    END
+  END u_ox__rdata[76]
+  PIN u_ox__rdata[77]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  13.692 0 13.716 0.192 ;
+    END
+  END u_ox__rdata[77]
+  PIN u_ox__rdata[78]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  13.836 0 13.86 0.192 ;
+    END
+  END u_ox__rdata[78]
+  PIN u_ox__rdata[79]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  13.98 0 14.004 0.192 ;
+    END
+  END u_ox__rdata[79]
+  PIN u_ox__rdata[7]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  2.7 0 2.724 0.192 ;
+    END
+  END u_ox__rdata[7]
+  PIN u_ox__rdata[80]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  14.172 0 14.196 0.192 ;
+    END
+  END u_ox__rdata[80]
+  PIN u_ox__rdata[81]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  14.316 0 14.34 0.192 ;
+    END
+  END u_ox__rdata[81]
+  PIN u_ox__rdata[82]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  14.46 0 14.484 0.192 ;
+    END
+  END u_ox__rdata[82]
+  PIN u_ox__rdata[83]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  14.604 0 14.628 0.192 ;
+    END
+  END u_ox__rdata[83]
+  PIN u_ox__rdata[84]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  14.748 0 14.772 0.192 ;
+    END
+  END u_ox__rdata[84]
+  PIN u_ox__rdata[85]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  14.94 0 14.964 0.192 ;
+    END
+  END u_ox__rdata[85]
+  PIN u_ox__rdata[86]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  15.084 0 15.108 0.192 ;
+    END
+  END u_ox__rdata[86]
+  PIN u_ox__rdata[87]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  15.228 0 15.252 0.192 ;
+    END
+  END u_ox__rdata[87]
+  PIN u_ox__rdata[88]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  15.42 0 15.444 0.192 ;
+    END
+  END u_ox__rdata[88]
+  PIN u_ox__rdata[89]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  15.564 0 15.588 0.192 ;
+    END
+  END u_ox__rdata[89]
+  PIN u_ox__rdata[8]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  2.892 0 2.916 0.192 ;
+    END
+  END u_ox__rdata[8]
+  PIN u_ox__rdata[90]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  15.708 0 15.732 0.192 ;
+    END
+  END u_ox__rdata[90]
+  PIN u_ox__rdata[91]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  15.852 0 15.876 0.192 ;
+    END
+  END u_ox__rdata[91]
+  PIN u_ox__rdata[92]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  16.044 0 16.068 0.192 ;
+    END
+  END u_ox__rdata[92]
+  PIN u_ox__rdata[93]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  16.188 0 16.212 0.192 ;
+    END
+  END u_ox__rdata[93]
+  PIN u_ox__rdata[94]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  16.332 0 16.356 0.192 ;
+    END
+  END u_ox__rdata[94]
+  PIN u_ox__rdata[95]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  16.524 0 16.548 0.192 ;
+    END
+  END u_ox__rdata[95]
+  PIN u_ox__rdata[96]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  16.668 0 16.692 0.192 ;
+    END
+  END u_ox__rdata[96]
+  PIN u_ox__rdata[97]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  16.812 0 16.836 0.192 ;
+    END
+  END u_ox__rdata[97]
+  PIN u_ox__rdata[98]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  16.956 0 16.98 0.192 ;
+    END
+  END u_ox__rdata[98]
+  PIN u_ox__rdata[99]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  17.1 0 17.124 0.192 ;
+    END
+  END u_ox__rdata[99]
+  PIN u_ox__rdata[9]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  3.036 0 3.06 0.192 ;
+    END
+  END u_ox__rdata[9]
+  PIN u_ox__rempty[0]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  64.812 129.408 64.836 129.6 ;
+    END
+  END u_ox__rempty[0]
+  PIN u_ox__rrst_n[0]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  46.86 0 46.884 0.192 ;
+    END
+  END u_ox__rrst_n[0]
+  PIN u_ox__wdata[0]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M4 ;
+        RECT  0 1.5 0.192 1.524 ;
+    END
+  END u_ox__wdata[0]
+  PIN u_ox__wdata[100]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M4 ;
+        RECT  0 44.844 0.192 44.868 ;
+    END
+  END u_ox__wdata[100]
+  PIN u_ox__wdata[101]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M4 ;
+        RECT  0 45.276 0.192 45.3 ;
+    END
+  END u_ox__wdata[101]
+  PIN u_ox__wdata[102]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M4 ;
+        RECT  0 45.708 0.192 45.732 ;
+    END
+  END u_ox__wdata[102]
+  PIN u_ox__wdata[103]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M4 ;
+        RECT  0 46.14 0.192 46.164 ;
+    END
+  END u_ox__wdata[103]
+  PIN u_ox__wdata[104]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M4 ;
+        RECT  0 46.572 0.192 46.596 ;
+    END
+  END u_ox__wdata[104]
+  PIN u_ox__wdata[105]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M4 ;
+        RECT  0 47.004 0.192 47.028 ;
+    END
+  END u_ox__wdata[105]
+  PIN u_ox__wdata[106]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M4 ;
+        RECT  0 47.436 0.192 47.46 ;
+    END
+  END u_ox__wdata[106]
+  PIN u_ox__wdata[107]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M4 ;
+        RECT  0 47.916 0.192 47.94 ;
+    END
+  END u_ox__wdata[107]
+  PIN u_ox__wdata[108]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M4 ;
+        RECT  0 48.348 0.192 48.372 ;
+    END
+  END u_ox__wdata[108]
+  PIN u_ox__wdata[109]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M4 ;
+        RECT  0 48.78 0.192 48.804 ;
+    END
+  END u_ox__wdata[109]
+  PIN u_ox__wdata[10]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M4 ;
+        RECT  0 5.868 0.192 5.892 ;
+    END
+  END u_ox__wdata[10]
+  PIN u_ox__wdata[110]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M4 ;
+        RECT  0 49.212 0.192 49.236 ;
+    END
+  END u_ox__wdata[110]
+  PIN u_ox__wdata[111]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M4 ;
+        RECT  0 49.644 0.192 49.668 ;
+    END
+  END u_ox__wdata[111]
+  PIN u_ox__wdata[112]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M4 ;
+        RECT  0 50.076 0.192 50.1 ;
+    END
+  END u_ox__wdata[112]
+  PIN u_ox__wdata[113]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M4 ;
+        RECT  0 50.508 0.192 50.532 ;
+    END
+  END u_ox__wdata[113]
+  PIN u_ox__wdata[114]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M4 ;
+        RECT  0 50.94 0.192 50.964 ;
+    END
+  END u_ox__wdata[114]
+  PIN u_ox__wdata[115]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M4 ;
+        RECT  0 51.372 0.192 51.396 ;
+    END
+  END u_ox__wdata[115]
+  PIN u_ox__wdata[116]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M4 ;
+        RECT  0 51.804 0.192 51.828 ;
+    END
+  END u_ox__wdata[116]
+  PIN u_ox__wdata[117]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M4 ;
+        RECT  0 52.236 0.192 52.26 ;
+    END
+  END u_ox__wdata[117]
+  PIN u_ox__wdata[118]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M4 ;
+        RECT  0 52.668 0.192 52.692 ;
+    END
+  END u_ox__wdata[118]
+  PIN u_ox__wdata[119]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M4 ;
+        RECT  0 53.1 0.192 53.124 ;
+    END
+  END u_ox__wdata[119]
+  PIN u_ox__wdata[11]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M4 ;
+        RECT  0 6.3 0.192 6.324 ;
+    END
+  END u_ox__wdata[11]
+  PIN u_ox__wdata[120]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M4 ;
+        RECT  0 53.532 0.192 53.556 ;
+    END
+  END u_ox__wdata[120]
+  PIN u_ox__wdata[121]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M4 ;
+        RECT  0 53.964 0.192 53.988 ;
+    END
+  END u_ox__wdata[121]
+  PIN u_ox__wdata[122]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M4 ;
+        RECT  0 54.396 0.192 54.42 ;
+    END
+  END u_ox__wdata[122]
+  PIN u_ox__wdata[123]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M4 ;
+        RECT  0 54.828 0.192 54.852 ;
+    END
+  END u_ox__wdata[123]
+  PIN u_ox__wdata[124]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M4 ;
+        RECT  0 55.26 0.192 55.284 ;
+    END
+  END u_ox__wdata[124]
+  PIN u_ox__wdata[125]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M4 ;
+        RECT  0 55.692 0.192 55.716 ;
+    END
+  END u_ox__wdata[125]
+  PIN u_ox__wdata[126]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M4 ;
+        RECT  0 56.124 0.192 56.148 ;
+    END
+  END u_ox__wdata[126]
+  PIN u_ox__wdata[127]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M4 ;
+        RECT  0 56.556 0.192 56.58 ;
+    END
+  END u_ox__wdata[127]
+  PIN u_ox__wdata[128]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M4 ;
+        RECT  0 56.988 0.192 57.012 ;
+    END
+  END u_ox__wdata[128]
+  PIN u_ox__wdata[129]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M4 ;
+        RECT  0 57.42 0.192 57.444 ;
+    END
+  END u_ox__wdata[129]
+  PIN u_ox__wdata[12]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M4 ;
+        RECT  0 6.732 0.192 6.756 ;
+    END
+  END u_ox__wdata[12]
+  PIN u_ox__wdata[130]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M4 ;
+        RECT  0 57.852 0.192 57.876 ;
+    END
+  END u_ox__wdata[130]
+  PIN u_ox__wdata[131]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M4 ;
+        RECT  0 58.284 0.192 58.308 ;
+    END
+  END u_ox__wdata[131]
+  PIN u_ox__wdata[132]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M4 ;
+        RECT  0 58.716 0.192 58.74 ;
+    END
+  END u_ox__wdata[132]
+  PIN u_ox__wdata[133]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M4 ;
+        RECT  0 59.148 0.192 59.172 ;
+    END
+  END u_ox__wdata[133]
+  PIN u_ox__wdata[134]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M4 ;
+        RECT  0 59.58 0.192 59.604 ;
+    END
+  END u_ox__wdata[134]
+  PIN u_ox__wdata[135]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M4 ;
+        RECT  0 60.012 0.192 60.036 ;
+    END
+  END u_ox__wdata[135]
+  PIN u_ox__wdata[136]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M4 ;
+        RECT  0 60.444 0.192 60.468 ;
+    END
+  END u_ox__wdata[136]
+  PIN u_ox__wdata[137]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M4 ;
+        RECT  0 60.876 0.192 60.9 ;
+    END
+  END u_ox__wdata[137]
+  PIN u_ox__wdata[138]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M4 ;
+        RECT  0 61.308 0.192 61.332 ;
+    END
+  END u_ox__wdata[138]
+  PIN u_ox__wdata[139]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M4 ;
+        RECT  0 61.74 0.192 61.764 ;
+    END
+  END u_ox__wdata[139]
+  PIN u_ox__wdata[13]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M4 ;
+        RECT  0 7.164 0.192 7.188 ;
+    END
+  END u_ox__wdata[13]
+  PIN u_ox__wdata[140]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M4 ;
+        RECT  0 62.172 0.192 62.196 ;
+    END
+  END u_ox__wdata[140]
+  PIN u_ox__wdata[141]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M4 ;
+        RECT  0 62.604 0.192 62.628 ;
+    END
+  END u_ox__wdata[141]
+  PIN u_ox__wdata[142]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M4 ;
+        RECT  0 63.036 0.192 63.06 ;
+    END
+  END u_ox__wdata[142]
+  PIN u_ox__wdata[143]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M4 ;
+        RECT  0 63.468 0.192 63.492 ;
+    END
+  END u_ox__wdata[143]
+  PIN u_ox__wdata[144]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M4 ;
+        RECT  0 63.9 0.192 63.924 ;
+    END
+  END u_ox__wdata[144]
+  PIN u_ox__wdata[145]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M4 ;
+        RECT  0 64.332 0.192 64.356 ;
+    END
+  END u_ox__wdata[145]
+  PIN u_ox__wdata[146]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M4 ;
+        RECT  0 64.812 0.192 64.836 ;
+    END
+  END u_ox__wdata[146]
+  PIN u_ox__wdata[147]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M4 ;
+        RECT  0 65.244 0.192 65.268 ;
+    END
+  END u_ox__wdata[147]
+  PIN u_ox__wdata[148]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M4 ;
+        RECT  0 65.676 0.192 65.7 ;
+    END
+  END u_ox__wdata[148]
+  PIN u_ox__wdata[149]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M4 ;
+        RECT  0 66.108 0.192 66.132 ;
+    END
+  END u_ox__wdata[149]
+  PIN u_ox__wdata[14]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M4 ;
+        RECT  0 7.596 0.192 7.62 ;
+    END
+  END u_ox__wdata[14]
+  PIN u_ox__wdata[150]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M4 ;
+        RECT  0 66.54 0.192 66.564 ;
+    END
+  END u_ox__wdata[150]
+  PIN u_ox__wdata[151]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M4 ;
+        RECT  0 66.972 0.192 66.996 ;
+    END
+  END u_ox__wdata[151]
+  PIN u_ox__wdata[152]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M4 ;
+        RECT  0 67.404 0.192 67.428 ;
+    END
+  END u_ox__wdata[152]
+  PIN u_ox__wdata[153]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M4 ;
+        RECT  0 67.836 0.192 67.86 ;
+    END
+  END u_ox__wdata[153]
+  PIN u_ox__wdata[154]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M4 ;
+        RECT  0 68.268 0.192 68.292 ;
+    END
+  END u_ox__wdata[154]
+  PIN u_ox__wdata[155]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M4 ;
+        RECT  0 68.7 0.192 68.724 ;
+    END
+  END u_ox__wdata[155]
+  PIN u_ox__wdata[156]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M4 ;
+        RECT  0 69.132 0.192 69.156 ;
+    END
+  END u_ox__wdata[156]
+  PIN u_ox__wdata[157]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M4 ;
+        RECT  0 69.564 0.192 69.588 ;
+    END
+  END u_ox__wdata[157]
+  PIN u_ox__wdata[158]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M4 ;
+        RECT  0 69.996 0.192 70.02 ;
+    END
+  END u_ox__wdata[158]
+  PIN u_ox__wdata[159]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M4 ;
+        RECT  0 70.428 0.192 70.452 ;
+    END
+  END u_ox__wdata[159]
+  PIN u_ox__wdata[15]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M4 ;
+        RECT  0 8.028 0.192 8.052 ;
+    END
+  END u_ox__wdata[15]
+  PIN u_ox__wdata[160]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M4 ;
+        RECT  0 70.86 0.192 70.884 ;
+    END
+  END u_ox__wdata[160]
+  PIN u_ox__wdata[161]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M4 ;
+        RECT  0 71.292 0.192 71.316 ;
+    END
+  END u_ox__wdata[161]
+  PIN u_ox__wdata[162]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M4 ;
+        RECT  0 71.724 0.192 71.748 ;
+    END
+  END u_ox__wdata[162]
+  PIN u_ox__wdata[163]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M4 ;
+        RECT  0 72.156 0.192 72.18 ;
+    END
+  END u_ox__wdata[163]
+  PIN u_ox__wdata[164]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M4 ;
+        RECT  0 72.588 0.192 72.612 ;
+    END
+  END u_ox__wdata[164]
+  PIN u_ox__wdata[165]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M4 ;
+        RECT  0 73.02 0.192 73.044 ;
+    END
+  END u_ox__wdata[165]
+  PIN u_ox__wdata[166]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M4 ;
+        RECT  0 73.452 0.192 73.476 ;
+    END
+  END u_ox__wdata[166]
+  PIN u_ox__wdata[167]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M4 ;
+        RECT  0 73.884 0.192 73.908 ;
+    END
+  END u_ox__wdata[167]
+  PIN u_ox__wdata[168]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M4 ;
+        RECT  0 74.316 0.192 74.34 ;
+    END
+  END u_ox__wdata[168]
+  PIN u_ox__wdata[169]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M4 ;
+        RECT  0 74.748 0.192 74.772 ;
+    END
+  END u_ox__wdata[169]
+  PIN u_ox__wdata[16]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M4 ;
+        RECT  0 8.46 0.192 8.484 ;
+    END
+  END u_ox__wdata[16]
+  PIN u_ox__wdata[170]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M4 ;
+        RECT  0 75.18 0.192 75.204 ;
+    END
+  END u_ox__wdata[170]
+  PIN u_ox__wdata[171]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M4 ;
+        RECT  0 75.612 0.192 75.636 ;
+    END
+  END u_ox__wdata[171]
+  PIN u_ox__wdata[172]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M4 ;
+        RECT  0 76.044 0.192 76.068 ;
+    END
+  END u_ox__wdata[172]
+  PIN u_ox__wdata[173]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M4 ;
+        RECT  0 76.476 0.192 76.5 ;
+    END
+  END u_ox__wdata[173]
+  PIN u_ox__wdata[174]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M4 ;
+        RECT  0 76.908 0.192 76.932 ;
+    END
+  END u_ox__wdata[174]
+  PIN u_ox__wdata[175]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M4 ;
+        RECT  0 77.34 0.192 77.364 ;
+    END
+  END u_ox__wdata[175]
+  PIN u_ox__wdata[176]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M4 ;
+        RECT  0 77.772 0.192 77.796 ;
+    END
+  END u_ox__wdata[176]
+  PIN u_ox__wdata[177]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M4 ;
+        RECT  0 78.204 0.192 78.228 ;
+    END
+  END u_ox__wdata[177]
+  PIN u_ox__wdata[178]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M4 ;
+        RECT  0 78.636 0.192 78.66 ;
+    END
+  END u_ox__wdata[178]
+  PIN u_ox__wdata[179]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M4 ;
+        RECT  0 79.068 0.192 79.092 ;
+    END
+  END u_ox__wdata[179]
+  PIN u_ox__wdata[17]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M4 ;
+        RECT  0 8.892 0.192 8.916 ;
+    END
+  END u_ox__wdata[17]
+  PIN u_ox__wdata[180]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M4 ;
+        RECT  0 79.5 0.192 79.524 ;
+    END
+  END u_ox__wdata[180]
+  PIN u_ox__wdata[181]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M4 ;
+        RECT  0 79.932 0.192 79.956 ;
+    END
+  END u_ox__wdata[181]
+  PIN u_ox__wdata[182]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M4 ;
+        RECT  0 80.364 0.192 80.388 ;
+    END
+  END u_ox__wdata[182]
+  PIN u_ox__wdata[183]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M4 ;
+        RECT  0 80.796 0.192 80.82 ;
+    END
+  END u_ox__wdata[183]
+  PIN u_ox__wdata[184]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M4 ;
+        RECT  0 81.228 0.192 81.252 ;
+    END
+  END u_ox__wdata[184]
+  PIN u_ox__wdata[185]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M4 ;
+        RECT  0 81.66 0.192 81.684 ;
+    END
+  END u_ox__wdata[185]
+  PIN u_ox__wdata[186]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M4 ;
+        RECT  0 82.14 0.192 82.164 ;
+    END
+  END u_ox__wdata[186]
+  PIN u_ox__wdata[187]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M4 ;
+        RECT  0 82.572 0.192 82.596 ;
+    END
+  END u_ox__wdata[187]
+  PIN u_ox__wdata[188]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M4 ;
+        RECT  0 83.004 0.192 83.028 ;
+    END
+  END u_ox__wdata[188]
+  PIN u_ox__wdata[189]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M4 ;
+        RECT  0 83.436 0.192 83.46 ;
+    END
+  END u_ox__wdata[189]
+  PIN u_ox__wdata[18]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M4 ;
+        RECT  0 9.324 0.192 9.348 ;
+    END
+  END u_ox__wdata[18]
+  PIN u_ox__wdata[190]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M4 ;
+        RECT  0 83.868 0.192 83.892 ;
+    END
+  END u_ox__wdata[190]
+  PIN u_ox__wdata[191]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M4 ;
+        RECT  0 84.3 0.192 84.324 ;
+    END
+  END u_ox__wdata[191]
+  PIN u_ox__wdata[192]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M4 ;
+        RECT  0 84.732 0.192 84.756 ;
+    END
+  END u_ox__wdata[192]
+  PIN u_ox__wdata[193]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M4 ;
+        RECT  0 85.164 0.192 85.188 ;
+    END
+  END u_ox__wdata[193]
+  PIN u_ox__wdata[194]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M4 ;
+        RECT  0 85.596 0.192 85.62 ;
+    END
+  END u_ox__wdata[194]
+  PIN u_ox__wdata[195]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M4 ;
+        RECT  0 86.028 0.192 86.052 ;
+    END
+  END u_ox__wdata[195]
+  PIN u_ox__wdata[196]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M4 ;
+        RECT  0 86.46 0.192 86.484 ;
+    END
+  END u_ox__wdata[196]
+  PIN u_ox__wdata[197]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M4 ;
+        RECT  0 86.892 0.192 86.916 ;
+    END
+  END u_ox__wdata[197]
+  PIN u_ox__wdata[198]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M4 ;
+        RECT  0 87.324 0.192 87.348 ;
+    END
+  END u_ox__wdata[198]
+  PIN u_ox__wdata[199]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M4 ;
+        RECT  0 87.756 0.192 87.78 ;
+    END
+  END u_ox__wdata[199]
+  PIN u_ox__wdata[19]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M4 ;
+        RECT  0 9.756 0.192 9.78 ;
+    END
+  END u_ox__wdata[19]
+  PIN u_ox__wdata[1]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M4 ;
+        RECT  0 1.932 0.192 1.956 ;
+    END
+  END u_ox__wdata[1]
+  PIN u_ox__wdata[200]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M4 ;
+        RECT  0 88.188 0.192 88.212 ;
+    END
+  END u_ox__wdata[200]
+  PIN u_ox__wdata[201]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M4 ;
+        RECT  0 88.62 0.192 88.644 ;
+    END
+  END u_ox__wdata[201]
+  PIN u_ox__wdata[202]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M4 ;
+        RECT  0 89.052 0.192 89.076 ;
+    END
+  END u_ox__wdata[202]
+  PIN u_ox__wdata[203]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M4 ;
+        RECT  0 89.484 0.192 89.508 ;
+    END
+  END u_ox__wdata[203]
+  PIN u_ox__wdata[204]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M4 ;
+        RECT  0 89.916 0.192 89.94 ;
+    END
+  END u_ox__wdata[204]
+  PIN u_ox__wdata[205]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M4 ;
+        RECT  0 90.396 0.192 90.42 ;
+    END
+  END u_ox__wdata[205]
+  PIN u_ox__wdata[206]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M4 ;
+        RECT  0 90.828 0.192 90.852 ;
+    END
+  END u_ox__wdata[206]
+  PIN u_ox__wdata[207]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M4 ;
+        RECT  0 91.26 0.192 91.284 ;
+    END
+  END u_ox__wdata[207]
+  PIN u_ox__wdata[208]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M4 ;
+        RECT  0 91.692 0.192 91.716 ;
+    END
+  END u_ox__wdata[208]
+  PIN u_ox__wdata[209]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M4 ;
+        RECT  0 92.124 0.192 92.148 ;
+    END
+  END u_ox__wdata[209]
+  PIN u_ox__wdata[20]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M4 ;
+        RECT  0 10.188 0.192 10.212 ;
+    END
+  END u_ox__wdata[20]
+  PIN u_ox__wdata[210]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M4 ;
+        RECT  0 92.556 0.192 92.58 ;
+    END
+  END u_ox__wdata[210]
+  PIN u_ox__wdata[211]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M4 ;
+        RECT  0 92.988 0.192 93.012 ;
+    END
+  END u_ox__wdata[211]
+  PIN u_ox__wdata[212]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M4 ;
+        RECT  0 93.42 0.192 93.444 ;
+    END
+  END u_ox__wdata[212]
+  PIN u_ox__wdata[213]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M4 ;
+        RECT  0 93.852 0.192 93.876 ;
+    END
+  END u_ox__wdata[213]
+  PIN u_ox__wdata[214]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M4 ;
+        RECT  0 94.284 0.192 94.308 ;
+    END
+  END u_ox__wdata[214]
+  PIN u_ox__wdata[215]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M4 ;
+        RECT  0 94.716 0.192 94.74 ;
+    END
+  END u_ox__wdata[215]
+  PIN u_ox__wdata[216]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M4 ;
+        RECT  0 95.148 0.192 95.172 ;
+    END
+  END u_ox__wdata[216]
+  PIN u_ox__wdata[217]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M4 ;
+        RECT  0 95.58 0.192 95.604 ;
+    END
+  END u_ox__wdata[217]
+  PIN u_ox__wdata[218]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M4 ;
+        RECT  0 96.012 0.192 96.036 ;
+    END
+  END u_ox__wdata[218]
+  PIN u_ox__wdata[219]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M4 ;
+        RECT  0 96.444 0.192 96.468 ;
+    END
+  END u_ox__wdata[219]
+  PIN u_ox__wdata[21]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M4 ;
+        RECT  0 10.62 0.192 10.644 ;
+    END
+  END u_ox__wdata[21]
+  PIN u_ox__wdata[220]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M4 ;
+        RECT  0 96.876 0.192 96.9 ;
+    END
+  END u_ox__wdata[220]
+  PIN u_ox__wdata[221]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M4 ;
+        RECT  0 97.308 0.192 97.332 ;
+    END
+  END u_ox__wdata[221]
+  PIN u_ox__wdata[222]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M4 ;
+        RECT  0 97.74 0.192 97.764 ;
+    END
+  END u_ox__wdata[222]
+  PIN u_ox__wdata[223]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M4 ;
+        RECT  0 98.172 0.192 98.196 ;
+    END
+  END u_ox__wdata[223]
+  PIN u_ox__wdata[224]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M4 ;
+        RECT  0 98.604 0.192 98.628 ;
+    END
+  END u_ox__wdata[224]
+  PIN u_ox__wdata[225]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M4 ;
+        RECT  0 99.036 0.192 99.06 ;
+    END
+  END u_ox__wdata[225]
+  PIN u_ox__wdata[226]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M4 ;
+        RECT  0 99.468 0.192 99.492 ;
+    END
+  END u_ox__wdata[226]
+  PIN u_ox__wdata[227]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M4 ;
+        RECT  0 99.9 0.192 99.924 ;
+    END
+  END u_ox__wdata[227]
+  PIN u_ox__wdata[228]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M4 ;
+        RECT  0 100.332 0.192 100.356 ;
+    END
+  END u_ox__wdata[228]
+  PIN u_ox__wdata[229]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M4 ;
+        RECT  0 100.764 0.192 100.788 ;
+    END
+  END u_ox__wdata[229]
+  PIN u_ox__wdata[22]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M4 ;
+        RECT  0 11.052 0.192 11.076 ;
+    END
+  END u_ox__wdata[22]
+  PIN u_ox__wdata[230]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M4 ;
+        RECT  0 101.196 0.192 101.22 ;
+    END
+  END u_ox__wdata[230]
+  PIN u_ox__wdata[231]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M4 ;
+        RECT  0 101.628 0.192 101.652 ;
+    END
+  END u_ox__wdata[231]
+  PIN u_ox__wdata[232]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M4 ;
+        RECT  0 102.06 0.192 102.084 ;
+    END
+  END u_ox__wdata[232]
+  PIN u_ox__wdata[233]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M4 ;
+        RECT  0 102.492 0.192 102.516 ;
+    END
+  END u_ox__wdata[233]
+  PIN u_ox__wdata[234]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M4 ;
+        RECT  0 102.924 0.192 102.948 ;
+    END
+  END u_ox__wdata[234]
+  PIN u_ox__wdata[235]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M4 ;
+        RECT  0 103.356 0.192 103.38 ;
+    END
+  END u_ox__wdata[235]
+  PIN u_ox__wdata[236]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M4 ;
+        RECT  0 103.788 0.192 103.812 ;
+    END
+  END u_ox__wdata[236]
+  PIN u_ox__wdata[237]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M4 ;
+        RECT  0 104.22 0.192 104.244 ;
+    END
+  END u_ox__wdata[237]
+  PIN u_ox__wdata[238]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M4 ;
+        RECT  0 104.652 0.192 104.676 ;
+    END
+  END u_ox__wdata[238]
+  PIN u_ox__wdata[239]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M4 ;
+        RECT  0 105.084 0.192 105.108 ;
+    END
+  END u_ox__wdata[239]
+  PIN u_ox__wdata[23]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M4 ;
+        RECT  0 11.484 0.192 11.508 ;
+    END
+  END u_ox__wdata[23]
+  PIN u_ox__wdata[240]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M4 ;
+        RECT  0 105.516 0.192 105.54 ;
+    END
+  END u_ox__wdata[240]
+  PIN u_ox__wdata[241]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M4 ;
+        RECT  0 105.948 0.192 105.972 ;
+    END
+  END u_ox__wdata[241]
+  PIN u_ox__wdata[242]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M4 ;
+        RECT  0 106.38 0.192 106.404 ;
+    END
+  END u_ox__wdata[242]
+  PIN u_ox__wdata[243]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M4 ;
+        RECT  0 106.812 0.192 106.836 ;
+    END
+  END u_ox__wdata[243]
+  PIN u_ox__wdata[244]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M4 ;
+        RECT  0 107.292 0.192 107.316 ;
+    END
+  END u_ox__wdata[244]
+  PIN u_ox__wdata[245]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M4 ;
+        RECT  0 107.724 0.192 107.748 ;
+    END
+  END u_ox__wdata[245]
+  PIN u_ox__wdata[246]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M4 ;
+        RECT  0 108.156 0.192 108.18 ;
+    END
+  END u_ox__wdata[246]
+  PIN u_ox__wdata[247]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M4 ;
+        RECT  0 108.588 0.192 108.612 ;
+    END
+  END u_ox__wdata[247]
+  PIN u_ox__wdata[248]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M4 ;
+        RECT  0 109.02 0.192 109.044 ;
+    END
+  END u_ox__wdata[248]
+  PIN u_ox__wdata[249]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M4 ;
+        RECT  0 109.452 0.192 109.476 ;
+    END
+  END u_ox__wdata[249]
+  PIN u_ox__wdata[24]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M4 ;
+        RECT  0 11.916 0.192 11.94 ;
+    END
+  END u_ox__wdata[24]
+  PIN u_ox__wdata[250]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M4 ;
+        RECT  0 109.884 0.192 109.908 ;
+    END
+  END u_ox__wdata[250]
+  PIN u_ox__wdata[251]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M4 ;
+        RECT  0 110.316 0.192 110.34 ;
+    END
+  END u_ox__wdata[251]
+  PIN u_ox__wdata[252]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M4 ;
+        RECT  0 110.748 0.192 110.772 ;
+    END
+  END u_ox__wdata[252]
+  PIN u_ox__wdata[253]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M4 ;
+        RECT  0 111.18 0.192 111.204 ;
+    END
+  END u_ox__wdata[253]
+  PIN u_ox__wdata[254]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M4 ;
+        RECT  0 111.612 0.192 111.636 ;
+    END
+  END u_ox__wdata[254]
+  PIN u_ox__wdata[255]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M4 ;
+        RECT  0 112.044 0.192 112.068 ;
+    END
+  END u_ox__wdata[255]
+  PIN u_ox__wdata[256]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M4 ;
+        RECT  0 112.476 0.192 112.5 ;
+    END
+  END u_ox__wdata[256]
+  PIN u_ox__wdata[257]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M4 ;
+        RECT  0 112.908 0.192 112.932 ;
+    END
+  END u_ox__wdata[257]
+  PIN u_ox__wdata[258]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M4 ;
+        RECT  0 113.34 0.192 113.364 ;
+    END
+  END u_ox__wdata[258]
+  PIN u_ox__wdata[259]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M4 ;
+        RECT  0 113.772 0.192 113.796 ;
+    END
+  END u_ox__wdata[259]
+  PIN u_ox__wdata[25]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M4 ;
+        RECT  0 12.348 0.192 12.372 ;
+    END
+  END u_ox__wdata[25]
+  PIN u_ox__wdata[260]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M4 ;
+        RECT  0 114.204 0.192 114.228 ;
+    END
+  END u_ox__wdata[260]
+  PIN u_ox__wdata[261]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M4 ;
+        RECT  0 114.636 0.192 114.66 ;
+    END
+  END u_ox__wdata[261]
+  PIN u_ox__wdata[262]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M4 ;
+        RECT  0 115.068 0.192 115.092 ;
+    END
+  END u_ox__wdata[262]
+  PIN u_ox__wdata[263]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M4 ;
+        RECT  0 115.5 0.192 115.524 ;
+    END
+  END u_ox__wdata[263]
+  PIN u_ox__wdata[264]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M4 ;
+        RECT  0 115.932 0.192 115.956 ;
+    END
+  END u_ox__wdata[264]
+  PIN u_ox__wdata[265]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M4 ;
+        RECT  0 116.364 0.192 116.388 ;
+    END
+  END u_ox__wdata[265]
+  PIN u_ox__wdata[266]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M4 ;
+        RECT  0 116.796 0.192 116.82 ;
+    END
+  END u_ox__wdata[266]
+  PIN u_ox__wdata[267]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M4 ;
+        RECT  0 117.228 0.192 117.252 ;
+    END
+  END u_ox__wdata[267]
+  PIN u_ox__wdata[268]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M4 ;
+        RECT  0 117.66 0.192 117.684 ;
+    END
+  END u_ox__wdata[268]
+  PIN u_ox__wdata[269]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M4 ;
+        RECT  0 118.092 0.192 118.116 ;
+    END
+  END u_ox__wdata[269]
+  PIN u_ox__wdata[26]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M4 ;
+        RECT  0 12.78 0.192 12.804 ;
+    END
+  END u_ox__wdata[26]
+  PIN u_ox__wdata[270]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M4 ;
+        RECT  0 118.524 0.192 118.548 ;
+    END
+  END u_ox__wdata[270]
+  PIN u_ox__wdata[271]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M4 ;
+        RECT  0 118.956 0.192 118.98 ;
+    END
+  END u_ox__wdata[271]
+  PIN u_ox__wdata[272]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M4 ;
+        RECT  0 119.388 0.192 119.412 ;
+    END
+  END u_ox__wdata[272]
+  PIN u_ox__wdata[273]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M4 ;
+        RECT  0 119.82 0.192 119.844 ;
+    END
+  END u_ox__wdata[273]
+  PIN u_ox__wdata[274]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M4 ;
+        RECT  0 120.252 0.192 120.276 ;
+    END
+  END u_ox__wdata[274]
+  PIN u_ox__wdata[275]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M4 ;
+        RECT  0 120.684 0.192 120.708 ;
+    END
+  END u_ox__wdata[275]
+  PIN u_ox__wdata[276]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M4 ;
+        RECT  0 121.116 0.192 121.14 ;
+    END
+  END u_ox__wdata[276]
+  PIN u_ox__wdata[277]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M4 ;
+        RECT  0 121.548 0.192 121.572 ;
+    END
+  END u_ox__wdata[277]
+  PIN u_ox__wdata[278]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M4 ;
+        RECT  0 121.98 0.192 122.004 ;
+    END
+  END u_ox__wdata[278]
+  PIN u_ox__wdata[279]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M4 ;
+        RECT  0 122.412 0.192 122.436 ;
+    END
+  END u_ox__wdata[279]
+  PIN u_ox__wdata[27]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M4 ;
+        RECT  0 13.212 0.192 13.236 ;
+    END
+  END u_ox__wdata[27]
+  PIN u_ox__wdata[280]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M4 ;
+        RECT  0 122.844 0.192 122.868 ;
+    END
+  END u_ox__wdata[280]
+  PIN u_ox__wdata[281]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M4 ;
+        RECT  0 123.276 0.192 123.3 ;
+    END
+  END u_ox__wdata[281]
+  PIN u_ox__wdata[282]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M4 ;
+        RECT  0 123.708 0.192 123.732 ;
+    END
+  END u_ox__wdata[282]
+  PIN u_ox__wdata[283]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M4 ;
+        RECT  0 124.188 0.192 124.212 ;
+    END
+  END u_ox__wdata[283]
+  PIN u_ox__wdata[284]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M4 ;
+        RECT  0 124.62 0.192 124.644 ;
+    END
+  END u_ox__wdata[284]
+  PIN u_ox__wdata[285]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M4 ;
+        RECT  0 125.052 0.192 125.076 ;
+    END
+  END u_ox__wdata[285]
+  PIN u_ox__wdata[286]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M4 ;
+        RECT  0 125.484 0.192 125.508 ;
+    END
+  END u_ox__wdata[286]
+  PIN u_ox__wdata[287]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M4 ;
+        RECT  0 125.916 0.192 125.94 ;
+    END
+  END u_ox__wdata[287]
+  PIN u_ox__wdata[288]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M4 ;
+        RECT  0 126.348 0.192 126.372 ;
+    END
+  END u_ox__wdata[288]
+  PIN u_ox__wdata[28]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M4 ;
+        RECT  0 13.644 0.192 13.668 ;
+    END
+  END u_ox__wdata[28]
+  PIN u_ox__wdata[29]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M4 ;
+        RECT  0 14.076 0.192 14.1 ;
+    END
+  END u_ox__wdata[29]
+  PIN u_ox__wdata[2]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M4 ;
+        RECT  0 2.364 0.192 2.388 ;
+    END
+  END u_ox__wdata[2]
+  PIN u_ox__wdata[30]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M4 ;
+        RECT  0 14.508 0.192 14.532 ;
+    END
+  END u_ox__wdata[30]
+  PIN u_ox__wdata[31]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M4 ;
+        RECT  0 14.94 0.192 14.964 ;
+    END
+  END u_ox__wdata[31]
+  PIN u_ox__wdata[32]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M4 ;
+        RECT  0 15.372 0.192 15.396 ;
+    END
+  END u_ox__wdata[32]
+  PIN u_ox__wdata[33]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M4 ;
+        RECT  0 15.804 0.192 15.828 ;
+    END
+  END u_ox__wdata[33]
+  PIN u_ox__wdata[34]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M4 ;
+        RECT  0 16.236 0.192 16.26 ;
+    END
+  END u_ox__wdata[34]
+  PIN u_ox__wdata[35]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M4 ;
+        RECT  0 16.668 0.192 16.692 ;
+    END
+  END u_ox__wdata[35]
+  PIN u_ox__wdata[36]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M4 ;
+        RECT  0 17.1 0.192 17.124 ;
+    END
+  END u_ox__wdata[36]
+  PIN u_ox__wdata[37]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M4 ;
+        RECT  0 17.532 0.192 17.556 ;
+    END
+  END u_ox__wdata[37]
+  PIN u_ox__wdata[38]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M4 ;
+        RECT  0 17.964 0.192 17.988 ;
+    END
+  END u_ox__wdata[38]
+  PIN u_ox__wdata[39]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M4 ;
+        RECT  0 18.396 0.192 18.42 ;
+    END
+  END u_ox__wdata[39]
+  PIN u_ox__wdata[3]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M4 ;
+        RECT  0 2.796 0.192 2.82 ;
+    END
+  END u_ox__wdata[3]
+  PIN u_ox__wdata[40]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M4 ;
+        RECT  0 18.828 0.192 18.852 ;
+    END
+  END u_ox__wdata[40]
+  PIN u_ox__wdata[41]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M4 ;
+        RECT  0 19.26 0.192 19.284 ;
+    END
+  END u_ox__wdata[41]
+  PIN u_ox__wdata[42]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M4 ;
+        RECT  0 19.692 0.192 19.716 ;
+    END
+  END u_ox__wdata[42]
+  PIN u_ox__wdata[43]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M4 ;
+        RECT  0 20.124 0.192 20.148 ;
+    END
+  END u_ox__wdata[43]
+  PIN u_ox__wdata[44]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M4 ;
+        RECT  0 20.556 0.192 20.58 ;
+    END
+  END u_ox__wdata[44]
+  PIN u_ox__wdata[45]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M4 ;
+        RECT  0 20.988 0.192 21.012 ;
+    END
+  END u_ox__wdata[45]
+  PIN u_ox__wdata[46]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M4 ;
+        RECT  0 21.42 0.192 21.444 ;
+    END
+  END u_ox__wdata[46]
+  PIN u_ox__wdata[47]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M4 ;
+        RECT  0 21.852 0.192 21.876 ;
+    END
+  END u_ox__wdata[47]
+  PIN u_ox__wdata[48]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M4 ;
+        RECT  0 22.284 0.192 22.308 ;
+    END
+  END u_ox__wdata[48]
+  PIN u_ox__wdata[49]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M4 ;
+        RECT  0 22.764 0.192 22.788 ;
+    END
+  END u_ox__wdata[49]
+  PIN u_ox__wdata[4]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M4 ;
+        RECT  0 3.228 0.192 3.252 ;
+    END
+  END u_ox__wdata[4]
+  PIN u_ox__wdata[50]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M4 ;
+        RECT  0 23.196 0.192 23.22 ;
+    END
+  END u_ox__wdata[50]
+  PIN u_ox__wdata[51]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M4 ;
+        RECT  0 23.628 0.192 23.652 ;
+    END
+  END u_ox__wdata[51]
+  PIN u_ox__wdata[52]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M4 ;
+        RECT  0 24.06 0.192 24.084 ;
+    END
+  END u_ox__wdata[52]
+  PIN u_ox__wdata[53]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M4 ;
+        RECT  0 24.492 0.192 24.516 ;
+    END
+  END u_ox__wdata[53]
+  PIN u_ox__wdata[54]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M4 ;
+        RECT  0 24.924 0.192 24.948 ;
+    END
+  END u_ox__wdata[54]
+  PIN u_ox__wdata[55]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M4 ;
+        RECT  0 25.356 0.192 25.38 ;
+    END
+  END u_ox__wdata[55]
+  PIN u_ox__wdata[56]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M4 ;
+        RECT  0 25.788 0.192 25.812 ;
+    END
+  END u_ox__wdata[56]
+  PIN u_ox__wdata[57]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M4 ;
+        RECT  0 26.22 0.192 26.244 ;
+    END
+  END u_ox__wdata[57]
+  PIN u_ox__wdata[58]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M4 ;
+        RECT  0 26.652 0.192 26.676 ;
+    END
+  END u_ox__wdata[58]
+  PIN u_ox__wdata[59]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M4 ;
+        RECT  0 27.084 0.192 27.108 ;
+    END
+  END u_ox__wdata[59]
+  PIN u_ox__wdata[5]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M4 ;
+        RECT  0 3.66 0.192 3.684 ;
+    END
+  END u_ox__wdata[5]
+  PIN u_ox__wdata[60]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M4 ;
+        RECT  0 27.516 0.192 27.54 ;
+    END
+  END u_ox__wdata[60]
+  PIN u_ox__wdata[61]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M4 ;
+        RECT  0 27.948 0.192 27.972 ;
+    END
+  END u_ox__wdata[61]
+  PIN u_ox__wdata[62]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M4 ;
+        RECT  0 28.38 0.192 28.404 ;
+    END
+  END u_ox__wdata[62]
+  PIN u_ox__wdata[63]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M4 ;
+        RECT  0 28.812 0.192 28.836 ;
+    END
+  END u_ox__wdata[63]
+  PIN u_ox__wdata[64]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M4 ;
+        RECT  0 29.244 0.192 29.268 ;
+    END
+  END u_ox__wdata[64]
+  PIN u_ox__wdata[65]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M4 ;
+        RECT  0 29.676 0.192 29.7 ;
+    END
+  END u_ox__wdata[65]
+  PIN u_ox__wdata[66]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M4 ;
+        RECT  0 30.108 0.192 30.132 ;
+    END
+  END u_ox__wdata[66]
+  PIN u_ox__wdata[67]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M4 ;
+        RECT  0 30.54 0.192 30.564 ;
+    END
+  END u_ox__wdata[67]
+  PIN u_ox__wdata[68]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M4 ;
+        RECT  0 30.972 0.192 30.996 ;
+    END
+  END u_ox__wdata[68]
+  PIN u_ox__wdata[69]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M4 ;
+        RECT  0 31.404 0.192 31.428 ;
+    END
+  END u_ox__wdata[69]
+  PIN u_ox__wdata[6]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M4 ;
+        RECT  0 4.092 0.192 4.116 ;
+    END
+  END u_ox__wdata[6]
+  PIN u_ox__wdata[70]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M4 ;
+        RECT  0 31.836 0.192 31.86 ;
+    END
+  END u_ox__wdata[70]
+  PIN u_ox__wdata[71]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M4 ;
+        RECT  0 32.268 0.192 32.292 ;
+    END
+  END u_ox__wdata[71]
+  PIN u_ox__wdata[72]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M4 ;
+        RECT  0 32.7 0.192 32.724 ;
+    END
+  END u_ox__wdata[72]
+  PIN u_ox__wdata[73]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M4 ;
+        RECT  0 33.132 0.192 33.156 ;
+    END
+  END u_ox__wdata[73]
+  PIN u_ox__wdata[74]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M4 ;
+        RECT  0 33.564 0.192 33.588 ;
+    END
+  END u_ox__wdata[74]
+  PIN u_ox__wdata[75]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M4 ;
+        RECT  0 33.996 0.192 34.02 ;
+    END
+  END u_ox__wdata[75]
+  PIN u_ox__wdata[76]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M4 ;
+        RECT  0 34.428 0.192 34.452 ;
+    END
+  END u_ox__wdata[76]
+  PIN u_ox__wdata[77]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M4 ;
+        RECT  0 34.86 0.192 34.884 ;
+    END
+  END u_ox__wdata[77]
+  PIN u_ox__wdata[78]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M4 ;
+        RECT  0 35.292 0.192 35.316 ;
+    END
+  END u_ox__wdata[78]
+  PIN u_ox__wdata[79]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M4 ;
+        RECT  0 35.724 0.192 35.748 ;
+    END
+  END u_ox__wdata[79]
+  PIN u_ox__wdata[7]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M4 ;
+        RECT  0 4.524 0.192 4.548 ;
+    END
+  END u_ox__wdata[7]
+  PIN u_ox__wdata[80]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M4 ;
+        RECT  0 36.156 0.192 36.18 ;
+    END
+  END u_ox__wdata[80]
+  PIN u_ox__wdata[81]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M4 ;
+        RECT  0 36.588 0.192 36.612 ;
+    END
+  END u_ox__wdata[81]
+  PIN u_ox__wdata[82]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M4 ;
+        RECT  0 37.02 0.192 37.044 ;
+    END
+  END u_ox__wdata[82]
+  PIN u_ox__wdata[83]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M4 ;
+        RECT  0 37.452 0.192 37.476 ;
+    END
+  END u_ox__wdata[83]
+  PIN u_ox__wdata[84]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M4 ;
+        RECT  0 37.884 0.192 37.908 ;
+    END
+  END u_ox__wdata[84]
+  PIN u_ox__wdata[85]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M4 ;
+        RECT  0 38.316 0.192 38.34 ;
+    END
+  END u_ox__wdata[85]
+  PIN u_ox__wdata[86]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M4 ;
+        RECT  0 38.748 0.192 38.772 ;
+    END
+  END u_ox__wdata[86]
+  PIN u_ox__wdata[87]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M4 ;
+        RECT  0 39.18 0.192 39.204 ;
+    END
+  END u_ox__wdata[87]
+  PIN u_ox__wdata[88]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M4 ;
+        RECT  0 39.66 0.192 39.684 ;
+    END
+  END u_ox__wdata[88]
+  PIN u_ox__wdata[89]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M4 ;
+        RECT  0 40.092 0.192 40.116 ;
+    END
+  END u_ox__wdata[89]
+  PIN u_ox__wdata[8]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M4 ;
+        RECT  0 4.956 0.192 4.98 ;
+    END
+  END u_ox__wdata[8]
+  PIN u_ox__wdata[90]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M4 ;
+        RECT  0 40.524 0.192 40.548 ;
+    END
+  END u_ox__wdata[90]
+  PIN u_ox__wdata[91]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M4 ;
+        RECT  0 40.956 0.192 40.98 ;
+    END
+  END u_ox__wdata[91]
+  PIN u_ox__wdata[92]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M4 ;
+        RECT  0 41.388 0.192 41.412 ;
+    END
+  END u_ox__wdata[92]
+  PIN u_ox__wdata[93]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M4 ;
+        RECT  0 41.82 0.192 41.844 ;
+    END
+  END u_ox__wdata[93]
+  PIN u_ox__wdata[94]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M4 ;
+        RECT  0 42.252 0.192 42.276 ;
+    END
+  END u_ox__wdata[94]
+  PIN u_ox__wdata[95]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M4 ;
+        RECT  0 42.684 0.192 42.708 ;
+    END
+  END u_ox__wdata[95]
+  PIN u_ox__wdata[96]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M4 ;
+        RECT  0 43.116 0.192 43.14 ;
+    END
+  END u_ox__wdata[96]
+  PIN u_ox__wdata[97]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M4 ;
+        RECT  0 43.548 0.192 43.572 ;
+    END
+  END u_ox__wdata[97]
+  PIN u_ox__wdata[98]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M4 ;
+        RECT  0 43.98 0.192 44.004 ;
+    END
+  END u_ox__wdata[98]
+  PIN u_ox__wdata[99]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M4 ;
+        RECT  0 44.412 0.192 44.436 ;
+    END
+  END u_ox__wdata[99]
+  PIN u_ox__wdata[9]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M4 ;
+        RECT  0 5.388 0.192 5.412 ;
+    END
+  END u_ox__wdata[9]
+  PIN u_ox__wfull[0]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M4 ;
+        RECT  0 126.78 0.192 126.804 ;
+    END
+  END u_ox__wfull[0]
+  PIN u_ox__wr[0]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M4 ;
+        RECT  0 127.212 0.192 127.236 ;
+    END
+  END u_ox__wr[0]
+  PIN u_ox__wrst_n[0]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M4 ;
+        RECT  0 127.644 0.192 127.668 ;
+    END
+  END u_ox__wrst_n[0]
+  PIN u_rx__ovf[0]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  47.196 0 47.22 0.192 ;
+    END
+  END u_rx__ovf[0]
+  PIN u_rx__rd[0]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  47.484 0 47.508 0.192 ;
+    END
+  END u_rx__rd[0]
+  PIN u_rx__rdata[0]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  47.676 0 47.7 0.192 ;
+    END
+  END u_rx__rdata[0]
+  PIN u_rx__rdata[100]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  63.324 0 63.348 0.192 ;
+    END
+  END u_rx__rdata[100]
+  PIN u_rx__rdata[101]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  63.468 0 63.492 0.192 ;
+    END
+  END u_rx__rdata[101]
+  PIN u_rx__rdata[102]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  63.612 0 63.636 0.192 ;
+    END
+  END u_rx__rdata[102]
+  PIN u_rx__rdata[103]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  63.756 0 63.78 0.192 ;
+    END
+  END u_rx__rdata[103]
+  PIN u_rx__rdata[104]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  63.9 0 63.924 0.192 ;
+    END
+  END u_rx__rdata[104]
+  PIN u_rx__rdata[105]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  64.092 0 64.116 0.192 ;
+    END
+  END u_rx__rdata[105]
+  PIN u_rx__rdata[106]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  64.236 0 64.26 0.192 ;
+    END
+  END u_rx__rdata[106]
+  PIN u_rx__rdata[107]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  64.38 0 64.404 0.192 ;
+    END
+  END u_rx__rdata[107]
+  PIN u_rx__rdata[108]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  64.572 0 64.596 0.192 ;
+    END
+  END u_rx__rdata[108]
+  PIN u_rx__rdata[109]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  64.716 0 64.74 0.192 ;
+    END
+  END u_rx__rdata[109]
+  PIN u_rx__rdata[10]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  49.212 0 49.236 0.192 ;
+    END
+  END u_rx__rdata[10]
+  PIN u_rx__rdata[110]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  64.86 0 64.884 0.192 ;
+    END
+  END u_rx__rdata[110]
+  PIN u_rx__rdata[111]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  65.004 0 65.028 0.192 ;
+    END
+  END u_rx__rdata[111]
+  PIN u_rx__rdata[112]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  65.196 0 65.22 0.192 ;
+    END
+  END u_rx__rdata[112]
+  PIN u_rx__rdata[113]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  65.34 0 65.364 0.192 ;
+    END
+  END u_rx__rdata[113]
+  PIN u_rx__rdata[114]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  65.484 0 65.508 0.192 ;
+    END
+  END u_rx__rdata[114]
+  PIN u_rx__rdata[115]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  65.676 0 65.7 0.192 ;
+    END
+  END u_rx__rdata[115]
+  PIN u_rx__rdata[116]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  65.82 0 65.844 0.192 ;
+    END
+  END u_rx__rdata[116]
+  PIN u_rx__rdata[117]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  65.964 0 65.988 0.192 ;
+    END
+  END u_rx__rdata[117]
+  PIN u_rx__rdata[118]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  66.108 0 66.132 0.192 ;
+    END
+  END u_rx__rdata[118]
+  PIN u_rx__rdata[119]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  66.252 0 66.276 0.192 ;
+    END
+  END u_rx__rdata[119]
+  PIN u_rx__rdata[11]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  49.356 0 49.38 0.192 ;
+    END
+  END u_rx__rdata[11]
+  PIN u_rx__rdata[120]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  66.444 0 66.468 0.192 ;
+    END
+  END u_rx__rdata[120]
+  PIN u_rx__rdata[121]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  66.588 0 66.612 0.192 ;
+    END
+  END u_rx__rdata[121]
+  PIN u_rx__rdata[122]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  66.732 0 66.756 0.192 ;
+    END
+  END u_rx__rdata[122]
+  PIN u_rx__rdata[123]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  66.924 0 66.948 0.192 ;
+    END
+  END u_rx__rdata[123]
+  PIN u_rx__rdata[124]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  67.068 0 67.092 0.192 ;
+    END
+  END u_rx__rdata[124]
+  PIN u_rx__rdata[125]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  67.212 0 67.236 0.192 ;
+    END
+  END u_rx__rdata[125]
+  PIN u_rx__rdata[126]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  67.356 0 67.38 0.192 ;
+    END
+  END u_rx__rdata[126]
+  PIN u_rx__rdata[127]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  67.5 0 67.524 0.192 ;
+    END
+  END u_rx__rdata[127]
+  PIN u_rx__rdata[128]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  67.692 0 67.716 0.192 ;
+    END
+  END u_rx__rdata[128]
+  PIN u_rx__rdata[129]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  67.836 0 67.86 0.192 ;
+    END
+  END u_rx__rdata[129]
+  PIN u_rx__rdata[12]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  49.5 0 49.524 0.192 ;
+    END
+  END u_rx__rdata[12]
+  PIN u_rx__rdata[130]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  67.98 0 68.004 0.192 ;
+    END
+  END u_rx__rdata[130]
+  PIN u_rx__rdata[131]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  68.172 0 68.196 0.192 ;
+    END
+  END u_rx__rdata[131]
+  PIN u_rx__rdata[132]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  68.316 0 68.34 0.192 ;
+    END
+  END u_rx__rdata[132]
+  PIN u_rx__rdata[133]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  68.46 0 68.484 0.192 ;
+    END
+  END u_rx__rdata[133]
+  PIN u_rx__rdata[134]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  68.604 0 68.628 0.192 ;
+    END
+  END u_rx__rdata[134]
+  PIN u_rx__rdata[135]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  68.796 0 68.82 0.192 ;
+    END
+  END u_rx__rdata[135]
+  PIN u_rx__rdata[136]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  68.94 0 68.964 0.192 ;
+    END
+  END u_rx__rdata[136]
+  PIN u_rx__rdata[137]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  69.084 0 69.108 0.192 ;
+    END
+  END u_rx__rdata[137]
+  PIN u_rx__rdata[138]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  69.276 0 69.3 0.192 ;
+    END
+  END u_rx__rdata[138]
+  PIN u_rx__rdata[139]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  69.42 0 69.444 0.192 ;
+    END
+  END u_rx__rdata[139]
+  PIN u_rx__rdata[13]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  49.692 0 49.716 0.192 ;
+    END
+  END u_rx__rdata[13]
+  PIN u_rx__rdata[140]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  69.564 0 69.588 0.192 ;
+    END
+  END u_rx__rdata[140]
+  PIN u_rx__rdata[141]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  69.708 0 69.732 0.192 ;
+    END
+  END u_rx__rdata[141]
+  PIN u_rx__rdata[142]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  69.852 0 69.876 0.192 ;
+    END
+  END u_rx__rdata[142]
+  PIN u_rx__rdata[143]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  70.044 0 70.068 0.192 ;
+    END
+  END u_rx__rdata[143]
+  PIN u_rx__rdata[144]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  70.188 0 70.212 0.192 ;
+    END
+  END u_rx__rdata[144]
+  PIN u_rx__rdata[145]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  70.332 0 70.356 0.192 ;
+    END
+  END u_rx__rdata[145]
+  PIN u_rx__rdata[146]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  70.524 0 70.548 0.192 ;
+    END
+  END u_rx__rdata[146]
+  PIN u_rx__rdata[147]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  70.668 0 70.692 0.192 ;
+    END
+  END u_rx__rdata[147]
+  PIN u_rx__rdata[148]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  70.812 0 70.836 0.192 ;
+    END
+  END u_rx__rdata[148]
+  PIN u_rx__rdata[149]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  70.956 0 70.98 0.192 ;
+    END
+  END u_rx__rdata[149]
+  PIN u_rx__rdata[14]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  49.836 0 49.86 0.192 ;
+    END
+  END u_rx__rdata[14]
+  PIN u_rx__rdata[150]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  71.1 0 71.124 0.192 ;
+    END
+  END u_rx__rdata[150]
+  PIN u_rx__rdata[151]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  71.292 0 71.316 0.192 ;
+    END
+  END u_rx__rdata[151]
+  PIN u_rx__rdata[152]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  71.436 0 71.46 0.192 ;
+    END
+  END u_rx__rdata[152]
+  PIN u_rx__rdata[153]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  71.58 0 71.604 0.192 ;
+    END
+  END u_rx__rdata[153]
+  PIN u_rx__rdata[154]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  71.772 0 71.796 0.192 ;
+    END
+  END u_rx__rdata[154]
+  PIN u_rx__rdata[155]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  71.916 0 71.94 0.192 ;
+    END
+  END u_rx__rdata[155]
+  PIN u_rx__rdata[156]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  72.06 0 72.084 0.192 ;
+    END
+  END u_rx__rdata[156]
+  PIN u_rx__rdata[157]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  72.204 0 72.228 0.192 ;
+    END
+  END u_rx__rdata[157]
+  PIN u_rx__rdata[158]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  72.396 0 72.42 0.192 ;
+    END
+  END u_rx__rdata[158]
+  PIN u_rx__rdata[159]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  72.54 0 72.564 0.192 ;
+    END
+  END u_rx__rdata[159]
+  PIN u_rx__rdata[15]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  49.98 0 50.004 0.192 ;
+    END
+  END u_rx__rdata[15]
+  PIN u_rx__rdata[160]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  72.684 0 72.708 0.192 ;
+    END
+  END u_rx__rdata[160]
+  PIN u_rx__rdata[161]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  72.876 0 72.9 0.192 ;
+    END
+  END u_rx__rdata[161]
+  PIN u_rx__rdata[162]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  73.02 0 73.044 0.192 ;
+    END
+  END u_rx__rdata[162]
+  PIN u_rx__rdata[163]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  73.164 0 73.188 0.192 ;
+    END
+  END u_rx__rdata[163]
+  PIN u_rx__rdata[164]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  73.308 0 73.332 0.192 ;
+    END
+  END u_rx__rdata[164]
+  PIN u_rx__rdata[165]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  73.452 0 73.476 0.192 ;
+    END
+  END u_rx__rdata[165]
+  PIN u_rx__rdata[166]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  73.644 0 73.668 0.192 ;
+    END
+  END u_rx__rdata[166]
+  PIN u_rx__rdata[167]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  73.788 0 73.812 0.192 ;
+    END
+  END u_rx__rdata[167]
+  PIN u_rx__rdata[168]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  73.932 0 73.956 0.192 ;
+    END
+  END u_rx__rdata[168]
+  PIN u_rx__rdata[169]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  74.124 0 74.148 0.192 ;
+    END
+  END u_rx__rdata[169]
+  PIN u_rx__rdata[16]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  50.172 0 50.196 0.192 ;
+    END
+  END u_rx__rdata[16]
+  PIN u_rx__rdata[170]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  74.268 0 74.292 0.192 ;
+    END
+  END u_rx__rdata[170]
+  PIN u_rx__rdata[171]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  74.412 0 74.436 0.192 ;
+    END
+  END u_rx__rdata[171]
+  PIN u_rx__rdata[172]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  74.556 0 74.58 0.192 ;
+    END
+  END u_rx__rdata[172]
+  PIN u_rx__rdata[173]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  74.7 0 74.724 0.192 ;
+    END
+  END u_rx__rdata[173]
+  PIN u_rx__rdata[174]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  74.892 0 74.916 0.192 ;
+    END
+  END u_rx__rdata[174]
+  PIN u_rx__rdata[175]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  75.036 0 75.06 0.192 ;
+    END
+  END u_rx__rdata[175]
+  PIN u_rx__rdata[176]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  75.18 0 75.204 0.192 ;
+    END
+  END u_rx__rdata[176]
+  PIN u_rx__rdata[177]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  75.372 0 75.396 0.192 ;
+    END
+  END u_rx__rdata[177]
+  PIN u_rx__rdata[178]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  75.516 0 75.54 0.192 ;
+    END
+  END u_rx__rdata[178]
+  PIN u_rx__rdata[179]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  75.66 0 75.684 0.192 ;
+    END
+  END u_rx__rdata[179]
+  PIN u_rx__rdata[17]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  50.316 0 50.34 0.192 ;
+    END
+  END u_rx__rdata[17]
+  PIN u_rx__rdata[180]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  75.804 0 75.828 0.192 ;
+    END
+  END u_rx__rdata[180]
+  PIN u_rx__rdata[181]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  75.996 0 76.02 0.192 ;
+    END
+  END u_rx__rdata[181]
+  PIN u_rx__rdata[182]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  76.14 0 76.164 0.192 ;
+    END
+  END u_rx__rdata[182]
+  PIN u_rx__rdata[183]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  76.284 0 76.308 0.192 ;
+    END
+  END u_rx__rdata[183]
+  PIN u_rx__rdata[184]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  76.476 0 76.5 0.192 ;
+    END
+  END u_rx__rdata[184]
+  PIN u_rx__rdata[185]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  76.62 0 76.644 0.192 ;
+    END
+  END u_rx__rdata[185]
+  PIN u_rx__rdata[186]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  76.764 0 76.788 0.192 ;
+    END
+  END u_rx__rdata[186]
+  PIN u_rx__rdata[187]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  76.908 0 76.932 0.192 ;
+    END
+  END u_rx__rdata[187]
+  PIN u_rx__rdata[188]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  77.052 0 77.076 0.192 ;
+    END
+  END u_rx__rdata[188]
+  PIN u_rx__rdata[189]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  77.244 0 77.268 0.192 ;
+    END
+  END u_rx__rdata[189]
+  PIN u_rx__rdata[18]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  50.46 0 50.484 0.192 ;
+    END
+  END u_rx__rdata[18]
+  PIN u_rx__rdata[190]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  77.388 0 77.412 0.192 ;
+    END
+  END u_rx__rdata[190]
+  PIN u_rx__rdata[191]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  77.532 0 77.556 0.192 ;
+    END
+  END u_rx__rdata[191]
+  PIN u_rx__rdata[192]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  77.724 0 77.748 0.192 ;
+    END
+  END u_rx__rdata[192]
+  PIN u_rx__rdata[193]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  77.868 0 77.892 0.192 ;
+    END
+  END u_rx__rdata[193]
+  PIN u_rx__rdata[194]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  78.012 0 78.036 0.192 ;
+    END
+  END u_rx__rdata[194]
+  PIN u_rx__rdata[195]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  78.156 0 78.18 0.192 ;
+    END
+  END u_rx__rdata[195]
+  PIN u_rx__rdata[196]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  78.3 0 78.324 0.192 ;
+    END
+  END u_rx__rdata[196]
+  PIN u_rx__rdata[197]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  78.492 0 78.516 0.192 ;
+    END
+  END u_rx__rdata[197]
+  PIN u_rx__rdata[198]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  78.636 0 78.66 0.192 ;
+    END
+  END u_rx__rdata[198]
+  PIN u_rx__rdata[199]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  78.78 0 78.804 0.192 ;
+    END
+  END u_rx__rdata[199]
+  PIN u_rx__rdata[19]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  50.604 0 50.628 0.192 ;
+    END
+  END u_rx__rdata[19]
+  PIN u_rx__rdata[1]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  47.82 0 47.844 0.192 ;
+    END
+  END u_rx__rdata[1]
+  PIN u_rx__rdata[200]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  78.972 0 78.996 0.192 ;
+    END
+  END u_rx__rdata[200]
+  PIN u_rx__rdata[201]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  79.116 0 79.14 0.192 ;
+    END
+  END u_rx__rdata[201]
+  PIN u_rx__rdata[202]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  79.26 0 79.284 0.192 ;
+    END
+  END u_rx__rdata[202]
+  PIN u_rx__rdata[203]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  79.404 0 79.428 0.192 ;
+    END
+  END u_rx__rdata[203]
+  PIN u_rx__rdata[204]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  79.596 0 79.62 0.192 ;
+    END
+  END u_rx__rdata[204]
+  PIN u_rx__rdata[205]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  79.74 0 79.764 0.192 ;
+    END
+  END u_rx__rdata[205]
+  PIN u_rx__rdata[206]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  79.884 0 79.908 0.192 ;
+    END
+  END u_rx__rdata[206]
+  PIN u_rx__rdata[207]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  80.076 0 80.1 0.192 ;
+    END
+  END u_rx__rdata[207]
+  PIN u_rx__rdata[208]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  80.22 0 80.244 0.192 ;
+    END
+  END u_rx__rdata[208]
+  PIN u_rx__rdata[209]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  80.364 0 80.388 0.192 ;
+    END
+  END u_rx__rdata[209]
+  PIN u_rx__rdata[20]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  50.796 0 50.82 0.192 ;
+    END
+  END u_rx__rdata[20]
+  PIN u_rx__rdata[210]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  80.508 0 80.532 0.192 ;
+    END
+  END u_rx__rdata[210]
+  PIN u_rx__rdata[211]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  80.652 0 80.676 0.192 ;
+    END
+  END u_rx__rdata[211]
+  PIN u_rx__rdata[212]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  80.844 0 80.868 0.192 ;
+    END
+  END u_rx__rdata[212]
+  PIN u_rx__rdata[213]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  80.988 0 81.012 0.192 ;
+    END
+  END u_rx__rdata[213]
+  PIN u_rx__rdata[214]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  81.132 0 81.156 0.192 ;
+    END
+  END u_rx__rdata[214]
+  PIN u_rx__rdata[215]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  81.324 0 81.348 0.192 ;
+    END
+  END u_rx__rdata[215]
+  PIN u_rx__rdata[216]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  81.468 0 81.492 0.192 ;
+    END
+  END u_rx__rdata[216]
+  PIN u_rx__rdata[217]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  81.612 0 81.636 0.192 ;
+    END
+  END u_rx__rdata[217]
+  PIN u_rx__rdata[218]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  81.756 0 81.78 0.192 ;
+    END
+  END u_rx__rdata[218]
+  PIN u_rx__rdata[219]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  81.9 0 81.924 0.192 ;
+    END
+  END u_rx__rdata[219]
+  PIN u_rx__rdata[21]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  50.94 0 50.964 0.192 ;
+    END
+  END u_rx__rdata[21]
+  PIN u_rx__rdata[220]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  82.092 0 82.116 0.192 ;
+    END
+  END u_rx__rdata[220]
+  PIN u_rx__rdata[221]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  82.236 0 82.26 0.192 ;
+    END
+  END u_rx__rdata[221]
+  PIN u_rx__rdata[222]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  82.38 0 82.404 0.192 ;
+    END
+  END u_rx__rdata[222]
+  PIN u_rx__rdata[223]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  82.572 0 82.596 0.192 ;
+    END
+  END u_rx__rdata[223]
+  PIN u_rx__rdata[224]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  82.716 0 82.74 0.192 ;
+    END
+  END u_rx__rdata[224]
+  PIN u_rx__rdata[225]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  82.86 0 82.884 0.192 ;
+    END
+  END u_rx__rdata[225]
+  PIN u_rx__rdata[226]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  83.004 0 83.028 0.192 ;
+    END
+  END u_rx__rdata[226]
+  PIN u_rx__rdata[227]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  83.196 0 83.22 0.192 ;
+    END
+  END u_rx__rdata[227]
+  PIN u_rx__rdata[228]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  83.34 0 83.364 0.192 ;
+    END
+  END u_rx__rdata[228]
+  PIN u_rx__rdata[229]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  83.484 0 83.508 0.192 ;
+    END
+  END u_rx__rdata[229]
+  PIN u_rx__rdata[22]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  51.084 0 51.108 0.192 ;
+    END
+  END u_rx__rdata[22]
+  PIN u_rx__rdata[230]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  83.676 0 83.7 0.192 ;
+    END
+  END u_rx__rdata[230]
+  PIN u_rx__rdata[231]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  83.82 0 83.844 0.192 ;
+    END
+  END u_rx__rdata[231]
+  PIN u_rx__rdata[232]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  83.964 0 83.988 0.192 ;
+    END
+  END u_rx__rdata[232]
+  PIN u_rx__rdata[233]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  84.108 0 84.132 0.192 ;
+    END
+  END u_rx__rdata[233]
+  PIN u_rx__rdata[234]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  84.252 0 84.276 0.192 ;
+    END
+  END u_rx__rdata[234]
+  PIN u_rx__rdata[235]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  84.444 0 84.468 0.192 ;
+    END
+  END u_rx__rdata[235]
+  PIN u_rx__rdata[236]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  84.588 0 84.612 0.192 ;
+    END
+  END u_rx__rdata[236]
+  PIN u_rx__rdata[237]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  84.732 0 84.756 0.192 ;
+    END
+  END u_rx__rdata[237]
+  PIN u_rx__rdata[238]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  84.924 0 84.948 0.192 ;
+    END
+  END u_rx__rdata[238]
+  PIN u_rx__rdata[239]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  85.068 0 85.092 0.192 ;
+    END
+  END u_rx__rdata[239]
+  PIN u_rx__rdata[23]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  51.276 0 51.3 0.192 ;
+    END
+  END u_rx__rdata[23]
+  PIN u_rx__rdata[240]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  85.212 0 85.236 0.192 ;
+    END
+  END u_rx__rdata[240]
+  PIN u_rx__rdata[241]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  85.356 0 85.38 0.192 ;
+    END
+  END u_rx__rdata[241]
+  PIN u_rx__rdata[242]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  85.5 0 85.524 0.192 ;
+    END
+  END u_rx__rdata[242]
+  PIN u_rx__rdata[243]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  85.692 0 85.716 0.192 ;
+    END
+  END u_rx__rdata[243]
+  PIN u_rx__rdata[244]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  85.836 0 85.86 0.192 ;
+    END
+  END u_rx__rdata[244]
+  PIN u_rx__rdata[245]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  85.98 0 86.004 0.192 ;
+    END
+  END u_rx__rdata[245]
+  PIN u_rx__rdata[246]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  86.172 0 86.196 0.192 ;
+    END
+  END u_rx__rdata[246]
+  PIN u_rx__rdata[247]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  86.316 0 86.34 0.192 ;
+    END
+  END u_rx__rdata[247]
+  PIN u_rx__rdata[248]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  86.46 0 86.484 0.192 ;
+    END
+  END u_rx__rdata[248]
+  PIN u_rx__rdata[249]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  86.604 0 86.628 0.192 ;
+    END
+  END u_rx__rdata[249]
+  PIN u_rx__rdata[24]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  51.42 0 51.444 0.192 ;
+    END
+  END u_rx__rdata[24]
+  PIN u_rx__rdata[250]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  86.796 0 86.82 0.192 ;
+    END
+  END u_rx__rdata[250]
+  PIN u_rx__rdata[251]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  86.94 0 86.964 0.192 ;
+    END
+  END u_rx__rdata[251]
+  PIN u_rx__rdata[252]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  87.084 0 87.108 0.192 ;
+    END
+  END u_rx__rdata[252]
+  PIN u_rx__rdata[253]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  87.276 0 87.3 0.192 ;
+    END
+  END u_rx__rdata[253]
+  PIN u_rx__rdata[254]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  87.42 0 87.444 0.192 ;
+    END
+  END u_rx__rdata[254]
+  PIN u_rx__rdata[255]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  87.564 0 87.588 0.192 ;
+    END
+  END u_rx__rdata[255]
+  PIN u_rx__rdata[25]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  51.564 0 51.588 0.192 ;
+    END
+  END u_rx__rdata[25]
+  PIN u_rx__rdata[26]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  51.708 0 51.732 0.192 ;
+    END
+  END u_rx__rdata[26]
+  PIN u_rx__rdata[27]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  51.852 0 51.876 0.192 ;
+    END
+  END u_rx__rdata[27]
+  PIN u_rx__rdata[28]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  52.044 0 52.068 0.192 ;
+    END
+  END u_rx__rdata[28]
+  PIN u_rx__rdata[29]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  52.188 0 52.212 0.192 ;
+    END
+  END u_rx__rdata[29]
+  PIN u_rx__rdata[2]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  47.964 0 47.988 0.192 ;
+    END
+  END u_rx__rdata[2]
+  PIN u_rx__rdata[30]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  52.332 0 52.356 0.192 ;
+    END
+  END u_rx__rdata[30]
+  PIN u_rx__rdata[31]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  52.524 0 52.548 0.192 ;
+    END
+  END u_rx__rdata[31]
+  PIN u_rx__rdata[32]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  52.668 0 52.692 0.192 ;
+    END
+  END u_rx__rdata[32]
+  PIN u_rx__rdata[33]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  52.812 0 52.836 0.192 ;
+    END
+  END u_rx__rdata[33]
+  PIN u_rx__rdata[34]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  52.956 0 52.98 0.192 ;
+    END
+  END u_rx__rdata[34]
+  PIN u_rx__rdata[35]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  53.1 0 53.124 0.192 ;
+    END
+  END u_rx__rdata[35]
+  PIN u_rx__rdata[36]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  53.292 0 53.316 0.192 ;
+    END
+  END u_rx__rdata[36]
+  PIN u_rx__rdata[37]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  53.436 0 53.46 0.192 ;
+    END
+  END u_rx__rdata[37]
+  PIN u_rx__rdata[38]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  53.58 0 53.604 0.192 ;
+    END
+  END u_rx__rdata[38]
+  PIN u_rx__rdata[39]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  53.772 0 53.796 0.192 ;
+    END
+  END u_rx__rdata[39]
+  PIN u_rx__rdata[3]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  48.108 0 48.132 0.192 ;
+    END
+  END u_rx__rdata[3]
+  PIN u_rx__rdata[40]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  53.916 0 53.94 0.192 ;
+    END
+  END u_rx__rdata[40]
+  PIN u_rx__rdata[41]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  54.06 0 54.084 0.192 ;
+    END
+  END u_rx__rdata[41]
+  PIN u_rx__rdata[42]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  54.204 0 54.228 0.192 ;
+    END
+  END u_rx__rdata[42]
+  PIN u_rx__rdata[43]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  54.396 0 54.42 0.192 ;
+    END
+  END u_rx__rdata[43]
+  PIN u_rx__rdata[44]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  54.54 0 54.564 0.192 ;
+    END
+  END u_rx__rdata[44]
+  PIN u_rx__rdata[45]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  54.684 0 54.708 0.192 ;
+    END
+  END u_rx__rdata[45]
+  PIN u_rx__rdata[46]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  54.876 0 54.9 0.192 ;
+    END
+  END u_rx__rdata[46]
+  PIN u_rx__rdata[47]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  55.02 0 55.044 0.192 ;
+    END
+  END u_rx__rdata[47]
+  PIN u_rx__rdata[48]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  55.164 0 55.188 0.192 ;
+    END
+  END u_rx__rdata[48]
+  PIN u_rx__rdata[49]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  55.308 0 55.332 0.192 ;
+    END
+  END u_rx__rdata[49]
+  PIN u_rx__rdata[4]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  48.252 0 48.276 0.192 ;
+    END
+  END u_rx__rdata[4]
+  PIN u_rx__rdata[50]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  55.452 0 55.476 0.192 ;
+    END
+  END u_rx__rdata[50]
+  PIN u_rx__rdata[51]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  55.644 0 55.668 0.192 ;
+    END
+  END u_rx__rdata[51]
+  PIN u_rx__rdata[52]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  55.788 0 55.812 0.192 ;
+    END
+  END u_rx__rdata[52]
+  PIN u_rx__rdata[53]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  55.932 0 55.956 0.192 ;
+    END
+  END u_rx__rdata[53]
+  PIN u_rx__rdata[54]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  56.124 0 56.148 0.192 ;
+    END
+  END u_rx__rdata[54]
+  PIN u_rx__rdata[55]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  56.268 0 56.292 0.192 ;
+    END
+  END u_rx__rdata[55]
+  PIN u_rx__rdata[56]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  56.412 0 56.436 0.192 ;
+    END
+  END u_rx__rdata[56]
+  PIN u_rx__rdata[57]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  56.556 0 56.58 0.192 ;
+    END
+  END u_rx__rdata[57]
+  PIN u_rx__rdata[58]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  56.7 0 56.724 0.192 ;
+    END
+  END u_rx__rdata[58]
+  PIN u_rx__rdata[59]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  56.892 0 56.916 0.192 ;
+    END
+  END u_rx__rdata[59]
+  PIN u_rx__rdata[5]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  48.444 0 48.468 0.192 ;
+    END
+  END u_rx__rdata[5]
+  PIN u_rx__rdata[60]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  57.036 0 57.06 0.192 ;
+    END
+  END u_rx__rdata[60]
+  PIN u_rx__rdata[61]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  57.18 0 57.204 0.192 ;
+    END
+  END u_rx__rdata[61]
+  PIN u_rx__rdata[62]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  57.372 0 57.396 0.192 ;
+    END
+  END u_rx__rdata[62]
+  PIN u_rx__rdata[63]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  57.516 0 57.54 0.192 ;
+    END
+  END u_rx__rdata[63]
+  PIN u_rx__rdata[64]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  57.66 0 57.684 0.192 ;
+    END
+  END u_rx__rdata[64]
+  PIN u_rx__rdata[65]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  57.804 0 57.828 0.192 ;
+    END
+  END u_rx__rdata[65]
+  PIN u_rx__rdata[66]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  57.996 0 58.02 0.192 ;
+    END
+  END u_rx__rdata[66]
+  PIN u_rx__rdata[67]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  58.14 0 58.164 0.192 ;
+    END
+  END u_rx__rdata[67]
+  PIN u_rx__rdata[68]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  58.284 0 58.308 0.192 ;
+    END
+  END u_rx__rdata[68]
+  PIN u_rx__rdata[69]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  58.476 0 58.5 0.192 ;
+    END
+  END u_rx__rdata[69]
+  PIN u_rx__rdata[6]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  48.588 0 48.612 0.192 ;
+    END
+  END u_rx__rdata[6]
+  PIN u_rx__rdata[70]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  58.62 0 58.644 0.192 ;
+    END
+  END u_rx__rdata[70]
+  PIN u_rx__rdata[71]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  58.764 0 58.788 0.192 ;
+    END
+  END u_rx__rdata[71]
+  PIN u_rx__rdata[72]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  58.908 0 58.932 0.192 ;
+    END
+  END u_rx__rdata[72]
+  PIN u_rx__rdata[73]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  59.052 0 59.076 0.192 ;
+    END
+  END u_rx__rdata[73]
+  PIN u_rx__rdata[74]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  59.244 0 59.268 0.192 ;
+    END
+  END u_rx__rdata[74]
+  PIN u_rx__rdata[75]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  59.388 0 59.412 0.192 ;
+    END
+  END u_rx__rdata[75]
+  PIN u_rx__rdata[76]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  59.532 0 59.556 0.192 ;
+    END
+  END u_rx__rdata[76]
+  PIN u_rx__rdata[77]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  59.724 0 59.748 0.192 ;
+    END
+  END u_rx__rdata[77]
+  PIN u_rx__rdata[78]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  59.868 0 59.892 0.192 ;
+    END
+  END u_rx__rdata[78]
+  PIN u_rx__rdata[79]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  60.012 0 60.036 0.192 ;
+    END
+  END u_rx__rdata[79]
+  PIN u_rx__rdata[7]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  48.732 0 48.756 0.192 ;
+    END
+  END u_rx__rdata[7]
+  PIN u_rx__rdata[80]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  60.156 0 60.18 0.192 ;
+    END
+  END u_rx__rdata[80]
+  PIN u_rx__rdata[81]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  60.3 0 60.324 0.192 ;
+    END
+  END u_rx__rdata[81]
+  PIN u_rx__rdata[82]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  60.492 0 60.516 0.192 ;
+    END
+  END u_rx__rdata[82]
+  PIN u_rx__rdata[83]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  60.636 0 60.66 0.192 ;
+    END
+  END u_rx__rdata[83]
+  PIN u_rx__rdata[84]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  60.78 0 60.804 0.192 ;
+    END
+  END u_rx__rdata[84]
+  PIN u_rx__rdata[85]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  60.972 0 60.996 0.192 ;
+    END
+  END u_rx__rdata[85]
+  PIN u_rx__rdata[86]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  61.116 0 61.14 0.192 ;
+    END
+  END u_rx__rdata[86]
+  PIN u_rx__rdata[87]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  61.26 0 61.284 0.192 ;
+    END
+  END u_rx__rdata[87]
+  PIN u_rx__rdata[88]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  61.404 0 61.428 0.192 ;
+    END
+  END u_rx__rdata[88]
+  PIN u_rx__rdata[89]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  61.596 0 61.62 0.192 ;
+    END
+  END u_rx__rdata[89]
+  PIN u_rx__rdata[8]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  48.924 0 48.948 0.192 ;
+    END
+  END u_rx__rdata[8]
+  PIN u_rx__rdata[90]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  61.74 0 61.764 0.192 ;
+    END
+  END u_rx__rdata[90]
+  PIN u_rx__rdata[91]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  61.884 0 61.908 0.192 ;
+    END
+  END u_rx__rdata[91]
+  PIN u_rx__rdata[92]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  62.076 0 62.1 0.192 ;
+    END
+  END u_rx__rdata[92]
+  PIN u_rx__rdata[93]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  62.22 0 62.244 0.192 ;
+    END
+  END u_rx__rdata[93]
+  PIN u_rx__rdata[94]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  62.364 0 62.388 0.192 ;
+    END
+  END u_rx__rdata[94]
+  PIN u_rx__rdata[95]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  62.508 0 62.532 0.192 ;
+    END
+  END u_rx__rdata[95]
+  PIN u_rx__rdata[96]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  62.652 0 62.676 0.192 ;
+    END
+  END u_rx__rdata[96]
+  PIN u_rx__rdata[97]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  62.844 0 62.868 0.192 ;
+    END
+  END u_rx__rdata[97]
+  PIN u_rx__rdata[98]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  62.988 0 63.012 0.192 ;
+    END
+  END u_rx__rdata[98]
+  PIN u_rx__rdata[99]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  63.132 0 63.156 0.192 ;
+    END
+  END u_rx__rdata[99]
+  PIN u_rx__rdata[9]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  49.068 0 49.092 0.192 ;
+    END
+  END u_rx__rdata[9]
+  PIN u_rx__rempty[0]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  87.708 0 87.732 0.192 ;
+    END
+  END u_rx__rempty[0]
+  PIN u_rx__rrst_n[0]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M4 ;
+        RECT  0 128.076 0.192 128.1 ;
+    END
+  END u_rx__rrst_n[0]
+  PIN u_rx__wdata[0]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  88.044 0 88.068 0.192 ;
+    END
+  END u_rx__wdata[0]
+  PIN u_rx__wdata[100]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  103.692 0 103.716 0.192 ;
+    END
+  END u_rx__wdata[100]
+  PIN u_rx__wdata[101]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  103.836 0 103.86 0.192 ;
+    END
+  END u_rx__wdata[101]
+  PIN u_rx__wdata[102]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  104.028 0 104.052 0.192 ;
+    END
+  END u_rx__wdata[102]
+  PIN u_rx__wdata[103]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  104.172 0 104.196 0.192 ;
+    END
+  END u_rx__wdata[103]
+  PIN u_rx__wdata[104]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  104.316 0 104.34 0.192 ;
+    END
+  END u_rx__wdata[104]
+  PIN u_rx__wdata[105]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  104.46 0 104.484 0.192 ;
+    END
+  END u_rx__wdata[105]
+  PIN u_rx__wdata[106]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  104.604 0 104.628 0.192 ;
+    END
+  END u_rx__wdata[106]
+  PIN u_rx__wdata[107]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  104.796 0 104.82 0.192 ;
+    END
+  END u_rx__wdata[107]
+  PIN u_rx__wdata[108]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  104.94 0 104.964 0.192 ;
+    END
+  END u_rx__wdata[108]
+  PIN u_rx__wdata[109]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  105.084 0 105.108 0.192 ;
+    END
+  END u_rx__wdata[109]
+  PIN u_rx__wdata[10]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  89.58 0 89.604 0.192 ;
+    END
+  END u_rx__wdata[10]
+  PIN u_rx__wdata[110]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  105.276 0 105.3 0.192 ;
+    END
+  END u_rx__wdata[110]
+  PIN u_rx__wdata[111]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  105.42 0 105.444 0.192 ;
+    END
+  END u_rx__wdata[111]
+  PIN u_rx__wdata[112]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  105.564 0 105.588 0.192 ;
+    END
+  END u_rx__wdata[112]
+  PIN u_rx__wdata[113]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  105.708 0 105.732 0.192 ;
+    END
+  END u_rx__wdata[113]
+  PIN u_rx__wdata[114]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  105.852 0 105.876 0.192 ;
+    END
+  END u_rx__wdata[114]
+  PIN u_rx__wdata[115]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  106.044 0 106.068 0.192 ;
+    END
+  END u_rx__wdata[115]
+  PIN u_rx__wdata[116]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  106.188 0 106.212 0.192 ;
+    END
+  END u_rx__wdata[116]
+  PIN u_rx__wdata[117]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  106.332 0 106.356 0.192 ;
+    END
+  END u_rx__wdata[117]
+  PIN u_rx__wdata[118]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  106.524 0 106.548 0.192 ;
+    END
+  END u_rx__wdata[118]
+  PIN u_rx__wdata[119]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  106.668 0 106.692 0.192 ;
+    END
+  END u_rx__wdata[119]
+  PIN u_rx__wdata[11]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  89.772 0 89.796 0.192 ;
+    END
+  END u_rx__wdata[11]
+  PIN u_rx__wdata[120]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  106.812 0 106.836 0.192 ;
+    END
+  END u_rx__wdata[120]
+  PIN u_rx__wdata[121]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  106.956 0 106.98 0.192 ;
+    END
+  END u_rx__wdata[121]
+  PIN u_rx__wdata[122]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  107.148 0 107.172 0.192 ;
+    END
+  END u_rx__wdata[122]
+  PIN u_rx__wdata[123]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  107.292 0 107.316 0.192 ;
+    END
+  END u_rx__wdata[123]
+  PIN u_rx__wdata[124]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  107.436 0 107.46 0.192 ;
+    END
+  END u_rx__wdata[124]
+  PIN u_rx__wdata[125]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  107.628 0 107.652 0.192 ;
+    END
+  END u_rx__wdata[125]
+  PIN u_rx__wdata[126]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  107.772 0 107.796 0.192 ;
+    END
+  END u_rx__wdata[126]
+  PIN u_rx__wdata[127]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  107.916 0 107.94 0.192 ;
+    END
+  END u_rx__wdata[127]
+  PIN u_rx__wdata[128]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  108.06 0 108.084 0.192 ;
+    END
+  END u_rx__wdata[128]
+  PIN u_rx__wdata[129]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  108.204 0 108.228 0.192 ;
+    END
+  END u_rx__wdata[129]
+  PIN u_rx__wdata[12]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  89.916 0 89.94 0.192 ;
+    END
+  END u_rx__wdata[12]
+  PIN u_rx__wdata[130]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  108.396 0 108.42 0.192 ;
+    END
+  END u_rx__wdata[130]
+  PIN u_rx__wdata[131]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  108.54 0 108.564 0.192 ;
+    END
+  END u_rx__wdata[131]
+  PIN u_rx__wdata[132]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  108.684 0 108.708 0.192 ;
+    END
+  END u_rx__wdata[132]
+  PIN u_rx__wdata[133]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  108.876 0 108.9 0.192 ;
+    END
+  END u_rx__wdata[133]
+  PIN u_rx__wdata[134]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  109.02 0 109.044 0.192 ;
+    END
+  END u_rx__wdata[134]
+  PIN u_rx__wdata[135]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  109.164 0 109.188 0.192 ;
+    END
+  END u_rx__wdata[135]
+  PIN u_rx__wdata[136]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  109.308 0 109.332 0.192 ;
+    END
+  END u_rx__wdata[136]
+  PIN u_rx__wdata[137]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  109.452 0 109.476 0.192 ;
+    END
+  END u_rx__wdata[137]
+  PIN u_rx__wdata[138]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  109.644 0 109.668 0.192 ;
+    END
+  END u_rx__wdata[138]
+  PIN u_rx__wdata[139]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  109.788 0 109.812 0.192 ;
+    END
+  END u_rx__wdata[139]
+  PIN u_rx__wdata[13]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  90.06 0 90.084 0.192 ;
+    END
+  END u_rx__wdata[13]
+  PIN u_rx__wdata[140]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  109.932 0 109.956 0.192 ;
+    END
+  END u_rx__wdata[140]
+  PIN u_rx__wdata[141]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  110.124 0 110.148 0.192 ;
+    END
+  END u_rx__wdata[141]
+  PIN u_rx__wdata[142]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  110.268 0 110.292 0.192 ;
+    END
+  END u_rx__wdata[142]
+  PIN u_rx__wdata[143]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  110.412 0 110.436 0.192 ;
+    END
+  END u_rx__wdata[143]
+  PIN u_rx__wdata[144]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  110.556 0 110.58 0.192 ;
+    END
+  END u_rx__wdata[144]
+  PIN u_rx__wdata[145]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  110.748 0 110.772 0.192 ;
+    END
+  END u_rx__wdata[145]
+  PIN u_rx__wdata[146]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  110.892 0 110.916 0.192 ;
+    END
+  END u_rx__wdata[146]
+  PIN u_rx__wdata[147]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  111.036 0 111.06 0.192 ;
+    END
+  END u_rx__wdata[147]
+  PIN u_rx__wdata[148]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  111.228 0 111.252 0.192 ;
+    END
+  END u_rx__wdata[148]
+  PIN u_rx__wdata[149]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  111.372 0 111.396 0.192 ;
+    END
+  END u_rx__wdata[149]
+  PIN u_rx__wdata[14]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  90.204 0 90.228 0.192 ;
+    END
+  END u_rx__wdata[14]
+  PIN u_rx__wdata[150]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  111.516 0 111.54 0.192 ;
+    END
+  END u_rx__wdata[150]
+  PIN u_rx__wdata[151]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  111.66 0 111.684 0.192 ;
+    END
+  END u_rx__wdata[151]
+  PIN u_rx__wdata[152]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  111.804 0 111.828 0.192 ;
+    END
+  END u_rx__wdata[152]
+  PIN u_rx__wdata[153]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  111.996 0 112.02 0.192 ;
+    END
+  END u_rx__wdata[153]
+  PIN u_rx__wdata[154]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  112.14 0 112.164 0.192 ;
+    END
+  END u_rx__wdata[154]
+  PIN u_rx__wdata[155]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  112.284 0 112.308 0.192 ;
+    END
+  END u_rx__wdata[155]
+  PIN u_rx__wdata[156]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  112.476 0 112.5 0.192 ;
+    END
+  END u_rx__wdata[156]
+  PIN u_rx__wdata[157]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  112.62 0 112.644 0.192 ;
+    END
+  END u_rx__wdata[157]
+  PIN u_rx__wdata[158]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  112.764 0 112.788 0.192 ;
+    END
+  END u_rx__wdata[158]
+  PIN u_rx__wdata[159]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  112.908 0 112.932 0.192 ;
+    END
+  END u_rx__wdata[159]
+  PIN u_rx__wdata[15]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  90.396 0 90.42 0.192 ;
+    END
+  END u_rx__wdata[15]
+  PIN u_rx__wdata[160]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  113.052 0 113.076 0.192 ;
+    END
+  END u_rx__wdata[160]
+  PIN u_rx__wdata[161]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  113.244 0 113.268 0.192 ;
+    END
+  END u_rx__wdata[161]
+  PIN u_rx__wdata[162]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  113.388 0 113.412 0.192 ;
+    END
+  END u_rx__wdata[162]
+  PIN u_rx__wdata[163]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  113.532 0 113.556 0.192 ;
+    END
+  END u_rx__wdata[163]
+  PIN u_rx__wdata[164]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  113.724 0 113.748 0.192 ;
+    END
+  END u_rx__wdata[164]
+  PIN u_rx__wdata[165]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  113.868 0 113.892 0.192 ;
+    END
+  END u_rx__wdata[165]
+  PIN u_rx__wdata[166]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  114.012 0 114.036 0.192 ;
+    END
+  END u_rx__wdata[166]
+  PIN u_rx__wdata[167]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  114.156 0 114.18 0.192 ;
+    END
+  END u_rx__wdata[167]
+  PIN u_rx__wdata[168]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  114.348 0 114.372 0.192 ;
+    END
+  END u_rx__wdata[168]
+  PIN u_rx__wdata[169]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  114.492 0 114.516 0.192 ;
+    END
+  END u_rx__wdata[169]
+  PIN u_rx__wdata[16]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  90.54 0 90.564 0.192 ;
+    END
+  END u_rx__wdata[16]
+  PIN u_rx__wdata[170]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  114.636 0 114.66 0.192 ;
+    END
+  END u_rx__wdata[170]
+  PIN u_rx__wdata[171]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  114.828 0 114.852 0.192 ;
+    END
+  END u_rx__wdata[171]
+  PIN u_rx__wdata[172]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  114.972 0 114.996 0.192 ;
+    END
+  END u_rx__wdata[172]
+  PIN u_rx__wdata[173]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  115.116 0 115.14 0.192 ;
+    END
+  END u_rx__wdata[173]
+  PIN u_rx__wdata[174]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  115.26 0 115.284 0.192 ;
+    END
+  END u_rx__wdata[174]
+  PIN u_rx__wdata[175]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  115.404 0 115.428 0.192 ;
+    END
+  END u_rx__wdata[175]
+  PIN u_rx__wdata[176]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  115.596 0 115.62 0.192 ;
+    END
+  END u_rx__wdata[176]
+  PIN u_rx__wdata[177]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  115.74 0 115.764 0.192 ;
+    END
+  END u_rx__wdata[177]
+  PIN u_rx__wdata[178]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  115.884 0 115.908 0.192 ;
+    END
+  END u_rx__wdata[178]
+  PIN u_rx__wdata[179]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  116.076 0 116.1 0.192 ;
+    END
+  END u_rx__wdata[179]
+  PIN u_rx__wdata[17]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  90.684 0 90.708 0.192 ;
+    END
+  END u_rx__wdata[17]
+  PIN u_rx__wdata[180]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  116.22 0 116.244 0.192 ;
+    END
+  END u_rx__wdata[180]
+  PIN u_rx__wdata[181]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  116.364 0 116.388 0.192 ;
+    END
+  END u_rx__wdata[181]
+  PIN u_rx__wdata[182]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  116.508 0 116.532 0.192 ;
+    END
+  END u_rx__wdata[182]
+  PIN u_rx__wdata[183]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  116.652 0 116.676 0.192 ;
+    END
+  END u_rx__wdata[183]
+  PIN u_rx__wdata[184]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  116.844 0 116.868 0.192 ;
+    END
+  END u_rx__wdata[184]
+  PIN u_rx__wdata[185]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  116.988 0 117.012 0.192 ;
+    END
+  END u_rx__wdata[185]
+  PIN u_rx__wdata[186]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  117.132 0 117.156 0.192 ;
+    END
+  END u_rx__wdata[186]
+  PIN u_rx__wdata[187]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  117.324 0 117.348 0.192 ;
+    END
+  END u_rx__wdata[187]
+  PIN u_rx__wdata[188]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  117.468 0 117.492 0.192 ;
+    END
+  END u_rx__wdata[188]
+  PIN u_rx__wdata[189]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  117.612 0 117.636 0.192 ;
+    END
+  END u_rx__wdata[189]
+  PIN u_rx__wdata[18]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  90.876 0 90.9 0.192 ;
+    END
+  END u_rx__wdata[18]
+  PIN u_rx__wdata[190]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  117.756 0 117.78 0.192 ;
+    END
+  END u_rx__wdata[190]
+  PIN u_rx__wdata[191]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  117.948 0 117.972 0.192 ;
+    END
+  END u_rx__wdata[191]
+  PIN u_rx__wdata[192]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  118.092 0 118.116 0.192 ;
+    END
+  END u_rx__wdata[192]
+  PIN u_rx__wdata[193]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  118.236 0 118.26 0.192 ;
+    END
+  END u_rx__wdata[193]
+  PIN u_rx__wdata[194]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  118.428 0 118.452 0.192 ;
+    END
+  END u_rx__wdata[194]
+  PIN u_rx__wdata[195]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  118.572 0 118.596 0.192 ;
+    END
+  END u_rx__wdata[195]
+  PIN u_rx__wdata[196]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  118.716 0 118.74 0.192 ;
+    END
+  END u_rx__wdata[196]
+  PIN u_rx__wdata[197]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  118.908 0 118.932 0.192 ;
+    END
+  END u_rx__wdata[197]
+  PIN u_rx__wdata[198]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  119.004 0 119.028 0.192 ;
+    END
+  END u_rx__wdata[198]
+  PIN u_rx__wdata[199]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  119.196 0 119.22 0.192 ;
+    END
+  END u_rx__wdata[199]
+  PIN u_rx__wdata[19]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  91.02 0 91.044 0.192 ;
+    END
+  END u_rx__wdata[19]
+  PIN u_rx__wdata[1]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  88.188 0 88.212 0.192 ;
+    END
+  END u_rx__wdata[1]
+  PIN u_rx__wdata[200]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  119.34 0 119.364 0.192 ;
+    END
+  END u_rx__wdata[200]
+  PIN u_rx__wdata[201]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  119.484 0 119.508 0.192 ;
+    END
+  END u_rx__wdata[201]
+  PIN u_rx__wdata[202]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  119.676 0 119.7 0.192 ;
+    END
+  END u_rx__wdata[202]
+  PIN u_rx__wdata[203]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  119.82 0 119.844 0.192 ;
+    END
+  END u_rx__wdata[203]
+  PIN u_rx__wdata[204]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  119.964 0 119.988 0.192 ;
+    END
+  END u_rx__wdata[204]
+  PIN u_rx__wdata[205]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  120.108 0 120.132 0.192 ;
+    END
+  END u_rx__wdata[205]
+  PIN u_rx__wdata[206]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  120.252 0 120.276 0.192 ;
+    END
+  END u_rx__wdata[206]
+  PIN u_rx__wdata[207]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  120.444 0 120.468 0.192 ;
+    END
+  END u_rx__wdata[207]
+  PIN u_rx__wdata[208]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  120.588 0 120.612 0.192 ;
+    END
+  END u_rx__wdata[208]
+  PIN u_rx__wdata[209]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  120.732 0 120.756 0.192 ;
+    END
+  END u_rx__wdata[209]
+  PIN u_rx__wdata[20]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  91.164 0 91.188 0.192 ;
+    END
+  END u_rx__wdata[20]
+  PIN u_rx__wdata[210]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  120.924 0 120.948 0.192 ;
+    END
+  END u_rx__wdata[210]
+  PIN u_rx__wdata[211]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  121.068 0 121.092 0.192 ;
+    END
+  END u_rx__wdata[211]
+  PIN u_rx__wdata[212]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  121.212 0 121.236 0.192 ;
+    END
+  END u_rx__wdata[212]
+  PIN u_rx__wdata[213]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  121.356 0 121.38 0.192 ;
+    END
+  END u_rx__wdata[213]
+  PIN u_rx__wdata[214]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  121.548 0 121.572 0.192 ;
+    END
+  END u_rx__wdata[214]
+  PIN u_rx__wdata[215]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  121.692 0 121.716 0.192 ;
+    END
+  END u_rx__wdata[215]
+  PIN u_rx__wdata[216]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  121.836 0 121.86 0.192 ;
+    END
+  END u_rx__wdata[216]
+  PIN u_rx__wdata[217]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  122.028 0 122.052 0.192 ;
+    END
+  END u_rx__wdata[217]
+  PIN u_rx__wdata[218]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  122.172 0 122.196 0.192 ;
+    END
+  END u_rx__wdata[218]
+  PIN u_rx__wdata[219]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  122.316 0 122.34 0.192 ;
+    END
+  END u_rx__wdata[219]
+  PIN u_rx__wdata[21]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  91.308 0 91.332 0.192 ;
+    END
+  END u_rx__wdata[21]
+  PIN u_rx__wdata[220]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  122.508 0 122.532 0.192 ;
+    END
+  END u_rx__wdata[220]
+  PIN u_rx__wdata[221]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  122.604 0 122.628 0.192 ;
+    END
+  END u_rx__wdata[221]
+  PIN u_rx__wdata[222]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  122.796 0 122.82 0.192 ;
+    END
+  END u_rx__wdata[222]
+  PIN u_rx__wdata[223]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  122.94 0 122.964 0.192 ;
+    END
+  END u_rx__wdata[223]
+  PIN u_rx__wdata[224]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  123.084 0 123.108 0.192 ;
+    END
+  END u_rx__wdata[224]
+  PIN u_rx__wdata[225]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  123.276 0 123.3 0.192 ;
+    END
+  END u_rx__wdata[225]
+  PIN u_rx__wdata[226]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  123.42 0 123.444 0.192 ;
+    END
+  END u_rx__wdata[226]
+  PIN u_rx__wdata[227]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  123.564 0 123.588 0.192 ;
+    END
+  END u_rx__wdata[227]
+  PIN u_rx__wdata[228]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  123.708 0 123.732 0.192 ;
+    END
+  END u_rx__wdata[228]
+  PIN u_rx__wdata[229]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  123.852 0 123.876 0.192 ;
+    END
+  END u_rx__wdata[229]
+  PIN u_rx__wdata[22]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  91.452 0 91.476 0.192 ;
+    END
+  END u_rx__wdata[22]
+  PIN u_rx__wdata[230]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  124.044 0 124.068 0.192 ;
+    END
+  END u_rx__wdata[230]
+  PIN u_rx__wdata[231]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  124.188 0 124.212 0.192 ;
+    END
+  END u_rx__wdata[231]
+  PIN u_rx__wdata[232]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  124.332 0 124.356 0.192 ;
+    END
+  END u_rx__wdata[232]
+  PIN u_rx__wdata[233]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  124.524 0 124.548 0.192 ;
+    END
+  END u_rx__wdata[233]
+  PIN u_rx__wdata[234]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  124.668 0 124.692 0.192 ;
+    END
+  END u_rx__wdata[234]
+  PIN u_rx__wdata[235]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  124.812 0 124.836 0.192 ;
+    END
+  END u_rx__wdata[235]
+  PIN u_rx__wdata[236]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  124.956 0 124.98 0.192 ;
+    END
+  END u_rx__wdata[236]
+  PIN u_rx__wdata[237]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  125.148 0 125.172 0.192 ;
+    END
+  END u_rx__wdata[237]
+  PIN u_rx__wdata[238]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  125.292 0 125.316 0.192 ;
+    END
+  END u_rx__wdata[238]
+  PIN u_rx__wdata[239]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  125.436 0 125.46 0.192 ;
+    END
+  END u_rx__wdata[239]
+  PIN u_rx__wdata[23]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  91.644 0 91.668 0.192 ;
+    END
+  END u_rx__wdata[23]
+  PIN u_rx__wdata[240]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  125.628 0 125.652 0.192 ;
+    END
+  END u_rx__wdata[240]
+  PIN u_rx__wdata[241]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  125.772 0 125.796 0.192 ;
+    END
+  END u_rx__wdata[241]
+  PIN u_rx__wdata[242]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  125.916 0 125.94 0.192 ;
+    END
+  END u_rx__wdata[242]
+  PIN u_rx__wdata[243]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  126.108 0 126.132 0.192 ;
+    END
+  END u_rx__wdata[243]
+  PIN u_rx__wdata[244]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  126.204 0 126.228 0.192 ;
+    END
+  END u_rx__wdata[244]
+  PIN u_rx__wdata[245]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  126.396 0 126.42 0.192 ;
+    END
+  END u_rx__wdata[245]
+  PIN u_rx__wdata[246]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  126.54 0 126.564 0.192 ;
+    END
+  END u_rx__wdata[246]
+  PIN u_rx__wdata[247]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  126.684 0 126.708 0.192 ;
+    END
+  END u_rx__wdata[247]
+  PIN u_rx__wdata[248]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  126.876 0 126.9 0.192 ;
+    END
+  END u_rx__wdata[248]
+  PIN u_rx__wdata[249]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  127.02 0 127.044 0.192 ;
+    END
+  END u_rx__wdata[249]
+  PIN u_rx__wdata[24]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  91.788 0 91.812 0.192 ;
+    END
+  END u_rx__wdata[24]
+  PIN u_rx__wdata[250]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  127.164 0 127.188 0.192 ;
+    END
+  END u_rx__wdata[250]
+  PIN u_rx__wdata[251]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  127.308 0 127.332 0.192 ;
+    END
+  END u_rx__wdata[251]
+  PIN u_rx__wdata[252]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  127.452 0 127.476 0.192 ;
+    END
+  END u_rx__wdata[252]
+  PIN u_rx__wdata[253]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  127.644 0 127.668 0.192 ;
+    END
+  END u_rx__wdata[253]
+  PIN u_rx__wdata[254]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  127.788 0 127.812 0.192 ;
+    END
+  END u_rx__wdata[254]
+  PIN u_rx__wdata[255]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  127.932 0 127.956 0.192 ;
+    END
+  END u_rx__wdata[255]
+  PIN u_rx__wdata[25]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  91.932 0 91.956 0.192 ;
+    END
+  END u_rx__wdata[25]
+  PIN u_rx__wdata[26]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  92.124 0 92.148 0.192 ;
+    END
+  END u_rx__wdata[26]
+  PIN u_rx__wdata[27]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  92.268 0 92.292 0.192 ;
+    END
+  END u_rx__wdata[27]
+  PIN u_rx__wdata[28]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  92.412 0 92.436 0.192 ;
+    END
+  END u_rx__wdata[28]
+  PIN u_rx__wdata[29]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  92.556 0 92.58 0.192 ;
+    END
+  END u_rx__wdata[29]
+  PIN u_rx__wdata[2]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  88.332 0 88.356 0.192 ;
+    END
+  END u_rx__wdata[2]
+  PIN u_rx__wdata[30]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  92.748 0 92.772 0.192 ;
+    END
+  END u_rx__wdata[30]
+  PIN u_rx__wdata[31]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  92.892 0 92.916 0.192 ;
+    END
+  END u_rx__wdata[31]
+  PIN u_rx__wdata[32]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  93.036 0 93.06 0.192 ;
+    END
+  END u_rx__wdata[32]
+  PIN u_rx__wdata[33]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  93.18 0 93.204 0.192 ;
+    END
+  END u_rx__wdata[33]
+  PIN u_rx__wdata[34]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  93.372 0 93.396 0.192 ;
+    END
+  END u_rx__wdata[34]
+  PIN u_rx__wdata[35]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  93.516 0 93.54 0.192 ;
+    END
+  END u_rx__wdata[35]
+  PIN u_rx__wdata[36]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  93.66 0 93.684 0.192 ;
+    END
+  END u_rx__wdata[36]
+  PIN u_rx__wdata[37]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  93.804 0 93.828 0.192 ;
+    END
+  END u_rx__wdata[37]
+  PIN u_rx__wdata[38]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  93.996 0 94.02 0.192 ;
+    END
+  END u_rx__wdata[38]
+  PIN u_rx__wdata[39]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  94.14 0 94.164 0.192 ;
+    END
+  END u_rx__wdata[39]
+  PIN u_rx__wdata[3]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  88.524 0 88.548 0.192 ;
+    END
+  END u_rx__wdata[3]
+  PIN u_rx__wdata[40]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  94.284 0 94.308 0.192 ;
+    END
+  END u_rx__wdata[40]
+  PIN u_rx__wdata[41]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  94.476 0 94.5 0.192 ;
+    END
+  END u_rx__wdata[41]
+  PIN u_rx__wdata[42]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  94.62 0 94.644 0.192 ;
+    END
+  END u_rx__wdata[42]
+  PIN u_rx__wdata[43]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  94.764 0 94.788 0.192 ;
+    END
+  END u_rx__wdata[43]
+  PIN u_rx__wdata[44]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  94.908 0 94.932 0.192 ;
+    END
+  END u_rx__wdata[44]
+  PIN u_rx__wdata[45]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  95.052 0 95.076 0.192 ;
+    END
+  END u_rx__wdata[45]
+  PIN u_rx__wdata[46]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  95.244 0 95.268 0.192 ;
+    END
+  END u_rx__wdata[46]
+  PIN u_rx__wdata[47]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  95.388 0 95.412 0.192 ;
+    END
+  END u_rx__wdata[47]
+  PIN u_rx__wdata[48]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  95.532 0 95.556 0.192 ;
+    END
+  END u_rx__wdata[48]
+  PIN u_rx__wdata[49]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  95.724 0 95.748 0.192 ;
+    END
+  END u_rx__wdata[49]
+  PIN u_rx__wdata[4]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  88.668 0 88.692 0.192 ;
+    END
+  END u_rx__wdata[4]
+  PIN u_rx__wdata[50]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  95.868 0 95.892 0.192 ;
+    END
+  END u_rx__wdata[50]
+  PIN u_rx__wdata[51]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  96.012 0 96.036 0.192 ;
+    END
+  END u_rx__wdata[51]
+  PIN u_rx__wdata[52]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  96.156 0 96.18 0.192 ;
+    END
+  END u_rx__wdata[52]
+  PIN u_rx__wdata[53]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  96.348 0 96.372 0.192 ;
+    END
+  END u_rx__wdata[53]
+  PIN u_rx__wdata[54]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  96.492 0 96.516 0.192 ;
+    END
+  END u_rx__wdata[54]
+  PIN u_rx__wdata[55]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  96.636 0 96.66 0.192 ;
+    END
+  END u_rx__wdata[55]
+  PIN u_rx__wdata[56]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  96.78 0 96.804 0.192 ;
+    END
+  END u_rx__wdata[56]
+  PIN u_rx__wdata[57]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  96.972 0 96.996 0.192 ;
+    END
+  END u_rx__wdata[57]
+  PIN u_rx__wdata[58]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  97.116 0 97.14 0.192 ;
+    END
+  END u_rx__wdata[58]
+  PIN u_rx__wdata[59]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  97.26 0 97.284 0.192 ;
+    END
+  END u_rx__wdata[59]
+  PIN u_rx__wdata[5]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  88.812 0 88.836 0.192 ;
+    END
+  END u_rx__wdata[5]
+  PIN u_rx__wdata[60]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  97.404 0 97.428 0.192 ;
+    END
+  END u_rx__wdata[60]
+  PIN u_rx__wdata[61]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  97.596 0 97.62 0.192 ;
+    END
+  END u_rx__wdata[61]
+  PIN u_rx__wdata[62]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  97.74 0 97.764 0.192 ;
+    END
+  END u_rx__wdata[62]
+  PIN u_rx__wdata[63]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  97.884 0 97.908 0.192 ;
+    END
+  END u_rx__wdata[63]
+  PIN u_rx__wdata[64]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  98.076 0 98.1 0.192 ;
+    END
+  END u_rx__wdata[64]
+  PIN u_rx__wdata[65]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  98.22 0 98.244 0.192 ;
+    END
+  END u_rx__wdata[65]
+  PIN u_rx__wdata[66]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  98.364 0 98.388 0.192 ;
+    END
+  END u_rx__wdata[66]
+  PIN u_rx__wdata[67]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  98.508 0 98.532 0.192 ;
+    END
+  END u_rx__wdata[67]
+  PIN u_rx__wdata[68]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  98.652 0 98.676 0.192 ;
+    END
+  END u_rx__wdata[68]
+  PIN u_rx__wdata[69]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  98.844 0 98.868 0.192 ;
+    END
+  END u_rx__wdata[69]
+  PIN u_rx__wdata[6]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  88.956 0 88.98 0.192 ;
+    END
+  END u_rx__wdata[6]
+  PIN u_rx__wdata[70]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  98.988 0 99.012 0.192 ;
+    END
+  END u_rx__wdata[70]
+  PIN u_rx__wdata[71]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  99.132 0 99.156 0.192 ;
+    END
+  END u_rx__wdata[71]
+  PIN u_rx__wdata[72]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  99.324 0 99.348 0.192 ;
+    END
+  END u_rx__wdata[72]
+  PIN u_rx__wdata[73]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  99.468 0 99.492 0.192 ;
+    END
+  END u_rx__wdata[73]
+  PIN u_rx__wdata[74]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  99.612 0 99.636 0.192 ;
+    END
+  END u_rx__wdata[74]
+  PIN u_rx__wdata[75]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  99.756 0 99.78 0.192 ;
+    END
+  END u_rx__wdata[75]
+  PIN u_rx__wdata[76]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  99.948 0 99.972 0.192 ;
+    END
+  END u_rx__wdata[76]
+  PIN u_rx__wdata[77]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  100.092 0 100.116 0.192 ;
+    END
+  END u_rx__wdata[77]
+  PIN u_rx__wdata[78]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  100.236 0 100.26 0.192 ;
+    END
+  END u_rx__wdata[78]
+  PIN u_rx__wdata[79]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  100.38 0 100.404 0.192 ;
+    END
+  END u_rx__wdata[79]
+  PIN u_rx__wdata[7]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  89.1 0 89.124 0.192 ;
+    END
+  END u_rx__wdata[7]
+  PIN u_rx__wdata[80]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  100.572 0 100.596 0.192 ;
+    END
+  END u_rx__wdata[80]
+  PIN u_rx__wdata[81]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  100.716 0 100.74 0.192 ;
+    END
+  END u_rx__wdata[81]
+  PIN u_rx__wdata[82]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  100.86 0 100.884 0.192 ;
+    END
+  END u_rx__wdata[82]
+  PIN u_rx__wdata[83]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  101.004 0 101.028 0.192 ;
+    END
+  END u_rx__wdata[83]
+  PIN u_rx__wdata[84]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  101.196 0 101.22 0.192 ;
+    END
+  END u_rx__wdata[84]
+  PIN u_rx__wdata[85]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  101.34 0 101.364 0.192 ;
+    END
+  END u_rx__wdata[85]
+  PIN u_rx__wdata[86]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  101.484 0 101.508 0.192 ;
+    END
+  END u_rx__wdata[86]
+  PIN u_rx__wdata[87]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  101.676 0 101.7 0.192 ;
+    END
+  END u_rx__wdata[87]
+  PIN u_rx__wdata[88]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  101.82 0 101.844 0.192 ;
+    END
+  END u_rx__wdata[88]
+  PIN u_rx__wdata[89]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  101.964 0 101.988 0.192 ;
+    END
+  END u_rx__wdata[89]
+  PIN u_rx__wdata[8]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  89.292 0 89.316 0.192 ;
+    END
+  END u_rx__wdata[8]
+  PIN u_rx__wdata[90]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  102.108 0 102.132 0.192 ;
+    END
+  END u_rx__wdata[90]
+  PIN u_rx__wdata[91]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  102.252 0 102.276 0.192 ;
+    END
+  END u_rx__wdata[91]
+  PIN u_rx__wdata[92]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  102.444 0 102.468 0.192 ;
+    END
+  END u_rx__wdata[92]
+  PIN u_rx__wdata[93]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  102.588 0 102.612 0.192 ;
+    END
+  END u_rx__wdata[93]
+  PIN u_rx__wdata[94]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  102.732 0 102.756 0.192 ;
+    END
+  END u_rx__wdata[94]
+  PIN u_rx__wdata[95]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  102.924 0 102.948 0.192 ;
+    END
+  END u_rx__wdata[95]
+  PIN u_rx__wdata[96]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  103.068 0 103.092 0.192 ;
+    END
+  END u_rx__wdata[96]
+  PIN u_rx__wdata[97]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  103.212 0 103.236 0.192 ;
+    END
+  END u_rx__wdata[97]
+  PIN u_rx__wdata[98]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  103.356 0 103.38 0.192 ;
+    END
+  END u_rx__wdata[98]
+  PIN u_rx__wdata[99]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  103.548 0 103.572 0.192 ;
+    END
+  END u_rx__wdata[99]
+  PIN u_rx__wdata[9]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  89.436 0 89.46 0.192 ;
+    END
+  END u_rx__wdata[9]
+  PIN u_rx__wr[0]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  128.124 0 128.148 0.192 ;
+    END
+  END u_rx__wr[0]
+  PIN u_rx__wrst_n[0]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  128.268 0 128.292 0.192 ;
+    END
+  END u_rx__wrst_n[0]
+  PIN VSS
+    DIRECTION INOUT ;
+    USE GROUND ;
+    PORT
+      LAYER M5 ;
+        RECT  122.964 4.297 123.084 125.303 ;
+        RECT  118.644 4.297 118.764 125.303 ;
+        RECT  114.324 4.297 114.444 125.303 ;
+        RECT  110.004 4.297 110.124 125.303 ;
+        RECT  105.684 4.297 105.804 125.303 ;
+        RECT  101.364 4.297 101.484 125.303 ;
+        RECT  97.044 4.297 97.164 125.303 ;
+        RECT  92.724 4.297 92.844 125.303 ;
+        RECT  88.404 4.297 88.524 125.303 ;
+        RECT  84.084 4.297 84.204 125.303 ;
+        RECT  79.764 4.297 79.884 125.303 ;
+        RECT  75.444 4.297 75.564 125.303 ;
+        RECT  71.124 4.297 71.244 125.303 ;
+        RECT  66.804 4.297 66.924 125.303 ;
+        RECT  62.484 4.297 62.604 125.303 ;
+        RECT  58.164 4.297 58.284 125.303 ;
+        RECT  53.844 4.297 53.964 125.303 ;
+        RECT  49.524 4.297 49.644 125.303 ;
+        RECT  45.204 4.297 45.324 125.303 ;
+        RECT  40.884 4.297 41.004 125.303 ;
+        RECT  36.564 4.297 36.684 125.303 ;
+        RECT  32.244 4.297 32.364 125.303 ;
+        RECT  27.924 4.297 28.044 125.303 ;
+        RECT  23.604 4.297 23.724 125.303 ;
+        RECT  19.284 4.297 19.404 125.303 ;
+        RECT  14.964 4.297 15.084 125.303 ;
+        RECT  10.644 4.297 10.764 125.303 ;
+        RECT  6.324 4.297 6.444 125.303 ;
+    END
+  END VSS
+  PIN VDD
+    DIRECTION INOUT ;
+    USE POWER ;
+    PORT
+      LAYER M5 ;
+        RECT  123.156 4.311 123.276 125.289 ;
+        RECT  118.836 4.311 118.956 125.289 ;
+        RECT  114.516 4.311 114.636 125.289 ;
+        RECT  110.196 4.311 110.316 125.289 ;
+        RECT  105.876 4.311 105.996 125.289 ;
+        RECT  101.556 4.311 101.676 125.289 ;
+        RECT  97.236 4.311 97.356 125.289 ;
+        RECT  92.916 4.311 93.036 125.289 ;
+        RECT  88.596 4.311 88.716 125.289 ;
+        RECT  84.276 4.311 84.396 125.289 ;
+        RECT  79.956 4.311 80.076 125.289 ;
+        RECT  75.636 4.311 75.756 125.289 ;
+        RECT  71.316 4.311 71.436 125.289 ;
+        RECT  66.996 4.311 67.116 125.289 ;
+        RECT  62.676 4.311 62.796 125.289 ;
+        RECT  58.356 4.311 58.476 125.289 ;
+        RECT  54.036 4.311 54.156 125.289 ;
+        RECT  49.716 4.311 49.836 125.289 ;
+        RECT  45.396 4.311 45.516 125.289 ;
+        RECT  41.076 4.311 41.196 125.289 ;
+        RECT  36.756 4.311 36.876 125.289 ;
+        RECT  32.436 4.311 32.556 125.289 ;
+        RECT  28.116 4.311 28.236 125.289 ;
+        RECT  23.796 4.311 23.916 125.289 ;
+        RECT  19.476 4.311 19.596 125.289 ;
+        RECT  15.156 4.311 15.276 125.289 ;
+        RECT  10.836 4.311 10.956 125.289 ;
+        RECT  6.516 4.311 6.636 125.289 ;
+    END
+  END VDD
+  OBS
+    LAYER RVTN ;
+     RECT  0 0 128.303 129.6 ;
+    LAYER RVTP ;
+     RECT  0 0 128.303 129.6 ;
+    LAYER M1 ;
+     RECT  0 0 128.303 129.6 ;
+    LAYER M2 ;
+     RECT  0 0 128.303 129.6 ;
+    LAYER M3 ;
+     RECT  0 0 128.303 129.6 ;
+    LAYER M4 ;
+     RECT  0 0 128.303 129.6 ;
+    LAYER M5 ;
+     RECT  0 0 128.303 129.6 ;
+  END
+END qkd_hr_cdc_ci
+END LIBRARY

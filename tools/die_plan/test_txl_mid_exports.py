@@ -201,6 +201,20 @@ def test_rck4_lpl_actual_source_and_frozen_reader_refusal():
             raise AssertionError("frozen landing source silently accepted")
 
 
+def test_rm_local4_requires_wfull8():
+    for local4 in ("-DOT_S81_RM_LOCAL4", "OT_S81_RM_LOCAL4=1"):
+        with tempfile.TemporaryDirectory() as d:
+            for more in ([], ["-DOT_S81_RM_STAGED", "-DOT_S81_SERDES_RM_WPL8"]):
+                try:
+                    G.txl_mid_exports([], d, env={}, defines=[local4] + more)
+                except AssertionError as error:
+                    assert "OT_S81_RM_LOCAL4 without OT_S81_RM_WFULL8" in str(error)
+                else:
+                    raise AssertionError("RM_LOCAL4 without RM_WFULL8 accepted")
+            assert G.txl_mid_exports([], d, env={}, defines=[local4, "-DOT_S81_RM_STAGED", "-DOT_S81_RM_WFULL8"]) == []
+            assert G.txl_mid_exports([], d, env={}, defines=["-DOT_S81_RM_STAGED"]) == []
+
+
 def test_rck4_rm_wpl8_requires_local_empty_and_actual_source():
     import json
     with tempfile.TemporaryDirectory() as d:
