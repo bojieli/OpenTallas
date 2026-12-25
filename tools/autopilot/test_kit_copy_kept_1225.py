@@ -77,7 +77,7 @@ def test_the_driver_on_the_generation_host_keeps_the_kit(fleet):
     assert "SAME_MACHINE" in why and (f.gen(A) / "T" / "config.mk").exists() and not (f.tmp / "deleted").exists()
 
 
-@pytest.mark.parametrize("case", ["not made", "one file more", "other content", "source gone", "source down", "no machine-id", "ot-delete refuses", "empty copy"])
+@pytest.mark.parametrize("case", ["not made", "one file more", "other content", "source gone", "source down", "no machine-id", "ot-delete refuses", "empty copy", "unreadable file"])
 def test_anything_unproven_keeps_the_copy(fleet, case):
     f = fleet
     f.kit(A), f.kit(B)
@@ -99,6 +99,8 @@ def test_anything_unproven_keeps_the_copy(fleet, case):
     elif case == "empty copy":
         for p in (f.gen(B) / "T").iterdir():
             p.unlink()
+    elif case == "unreadable file":
+        (f.gen(B) / "T" / "config.mk").chmod(0)
     assert drop(f, B, made) and f.gen(B).exists() and not (f.tmp / "deleted").exists()
 
 
