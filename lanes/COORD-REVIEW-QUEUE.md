@@ -106479,3 +106479,15 @@ intel3: ok
   epyc14 | 549 / 1007 | 337 | 53.65 / 96 | ? / ? | -
   intel3 | 549 / 1007 | 104 | 76.81 / 112 | ? / ? | -
   intel2 | 615 / 1007 | 190 | 57.90 / 112 | ? / ? | -
+- 2026-12-24 22:06 PST FLEET-FIX HOST TABLE 06:06Z (from ot-run --status; read before submitting: existing lane folders only on DRAINING hosts; no kits/binds/routes on intel2 until its scratch2 > 200 GB)
+  | host | admits memory | waiters | scratch2 | new folders |
+  |---|---|---|---|---|
+  | intel2 | 425 GB | 0 | 191 GB free | new folders ok |
+  | epyc7 | 364 GB | 0 | 212 GB free | new folders ok |
+  | epyc8 | 352 GB | 0 | 240 GB free | new folders ok |
+  | epyc9 | 588 GB | 0 | 126 GB free | new folders ok |
+  | epyc10 | 297 GB | 0 | 137 GB free | new folders ok |
+  | epyc13 | 722 GB | 0 | 137 GB free | new folders ok |
+  | epyc14 | 480 GB | 0 | 337 GB free | new folders ok |
+  | intel3 | 308 GB | 0 | 104 GB free | new job folders REFUSED (DRAINING) |
+- 2026-12-24 22:06 PST DIED [private] ot-run oth-ubuntu-3262355-1798173742 on renewed-glider: rc=1 after 5028 s, ended 06:06:05, log /srv/opentallas-scratch2/claude/private/QC-SIGN-B/glue_vt2/dt.log, cmd: --hosts epyc9 --strict-host --max-wait 21600 --dir /srv/opentallas-scratch2/claude/private/QC-SIGN-B/glue_vt2/dt --mem 40 --threads 8 -- env | class=DESIGN-FAIL cause=DRC_TRUTH markers 708 class_a 563 class_b 0 class_l 9 real 2 odb 85eb6ae34b4a
