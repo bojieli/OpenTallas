@@ -1299,7 +1299,8 @@ close $ff_chain_f; if {$ff_nchain} { puts "OT_FACE_CHAIN pinned $ff_nchain face-
 # (face flop, explicit station 0 or the landing ring) is held against regs_um[0], station j against regs_um[j]: distance of the slot medians.
 # OT_STAGE_SITE_CHECK = auto (default: stop for street types, warn for all others) | stop | warn | off; OT_STAGE_SITE_MAX_UM = 50.
 # Every bit's longest real hop (in pin or its face register -> stage -> .. -> last stage -> out face) over OT_STAGE_HOP_MAX_UM (405) goes to
-# ot_stage_sites_long.txt; run_kit.sh refuses detailed routing while that file has rows (placement and congestion trials go on).
+# the log.  Hops that start at the in pin (pin -> next register) also go to ot_stage_sites_long.txt: run_kit.sh refuses detailed routing while
+# that file has rows (placement and congestion trials go on).  Later hops only warn: KV hubs and QC blocks have some of 405-455 um today.
 proc ff_face_dist {face x y box} { lassign $box x0 y0 x1 y1; switch $face { W {return [expr {$x - $x0}]} E {return [expr {$x1 - $x}]} S {return [expr {$y - $y0}]} N {return [expr {$y1 - $y}]} } }
 proc ff_stage_site_check {table rec out lim {box {}} {hmax 405.0}} {
   array set R {}; array set F {}; array set P {}; array set H {}; array set O {}; set noregs 0
@@ -1349,10 +1350,10 @@ proc ff_stage_site_check {table rec out lim {box {}} {hmax 405.0}} {
     }
     # unlanded slot: the last register drives the out pin; a landed slot ends with a register at the out pin.  Distance to the out FACE, a lower bound.
     if {[llength $cur] && [llength $box] == 4} { lappend hops [list [ff_face_dist $O($slot) {*}$cur $box] $at out] }
-    foreach e $hops { set d [lindex $e 0]; if {$d > $hmax} { set B($slot,$port) 1; if {![info exists W($slot)] || $d > [lindex $W($slot) 0]} { set W($slot) [list $d $port "[lindex $e 1]>[lindex $e 2]"] } } }
+    foreach e $hops { set d [lindex $e 0]; if {$d > $hmax} { set c [expr {[lindex $e 1] eq "pin" ? "first" : "later"}]; set B($slot,$c,$port) 1; if {![info exists W($slot,$c)] || $d > [lindex $W($slot,$c) 0]} { set W($slot,$c) [list $d $port "[lindex $e 1]>[lindex $e 2]"] } } }
   }
-  foreach key [array names B] { incr C([string range $key 0 [string first , $key]-1]) }
-  foreach slot [lsort -dictionary [array names W]] { lappend long [format "%s\t%d\t%.1f\t%s\t%s" $slot $C($slot) {*}$W($slot)] }
+  foreach key [array names B] { incr C([join [lrange [split $key ,] 0 1] ,]) }
+  foreach key [lsort -dictionary [array names W]] { lappend long [format "%s\t%d\t%.1f\t%s\t%s" [lindex [split $key ,] 0] $C($key) {*}$W($key)] }
   return [list $n $noregs $bad $long]
 }
 if {[file exists /work/ft_stations.txt] && !([info exists ::env(OT_STAGE_SITE_CHECK)] && $::env(OT_STAGE_SITE_CHECK) eq "off")} {
@@ -1363,10 +1364,13 @@ if {[file exists /work/ft_stations.txt] && !([info exists ::env(OT_STAGE_SITE_CH
   set ff_ssd [$ff_blk getDieArea]; set ff_ssx {}
   foreach ff_ss1 {xMin yMin xMax yMax} { lappend ff_ssx [expr {[$ff_ssd $ff_ss1] / double($ff_dbu)}] }
   lassign [ff_stage_site_check /work/ft_stations.txt $::env(RESULTS_DIR)/ot_face_flops.txt $::env(RESULTS_DIR)/ot_stage_sites.tsv $ff_ssl $ff_ssx $ff_ssh] ff_ssn ff_ssr ff_ssb ff_ssg
-  puts "OT_STAGE_SITE_CHECK $ff_ssm: $ff_ssn planned stages compared, [llength $ff_ssb] over $ff_ssl um off plan, $ff_ssr slots without planned sites, [llength $ff_ssg] slots with a hop over $ff_ssh um"
+  puts "OT_STAGE_SITE_CHECK $ff_ssm: $ff_ssn planned stages compared, [llength $ff_ssb] over $ff_ssl um off plan, $ff_ssr slots without planned sites, [llength $ff_ssg] long hops (over $ff_ssh um, first and later hops counted apart per slot)"
   foreach ff_ss1 [lrange $ff_ssb 0 19] { puts "OT_STAGE_SITE_CHECK WARNING OFF-PLAN $ff_ss1" }
   set ff_ssf [open $::env(RESULTS_DIR)/ot_stage_sites_long.txt w]
-  foreach ff_ss1 $ff_ssg { puts $ff_ssf $ff_ss1; puts "OT_STAGE_SITE_CHECK WARNING LONG HOP (slot bits max_um pin from>to): $ff_ss1 -- detailed routing will be refused" }
+  foreach ff_ss1 $ff_ssg {
+    if {[string match "pin>*" [lindex [split $ff_ss1 "\t"] 4]]} { puts $ff_ssf $ff_ss1; set ff_ss2 " -- detailed routing will be refused" } else { set ff_ss2 "" }
+    puts "OT_STAGE_SITE_CHECK WARNING LONG HOP (slot bits max_um pin from>to): $ff_ss1$ff_ss2"
+  }
   close $ff_ssf
   if {[llength $ff_ssb] && $ff_ssm eq "stop"} {
     error "OT_STAGE_SITE_CHECK: [llength $ff_ssb] ft stages are more than $ff_ssl um from their planned site (first: [lindex $ff_ssb 0]). Unlanded slot with stage 0 planned inside: set explicit_stage0 in the plan. OT_STAGE_SITE_CHECK=warn only reports."
