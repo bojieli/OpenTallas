@@ -1197,3 +1197,193 @@ def test_embedding_callers_drop_real_all_like_real_first():
         t = (base / f).read_text()
         assert t.count('k not in ("real_first", "real_all")') == n, f
         assert 'if k != "real_first"' not in t, f                                                      # no site strips real_first alone
+
+
+def test_zero_markers_record_pass_1_with_grid_and_shapes_else_no_pass(tmp_path, monkeypatch):
+    """COORD 12-24: a clean block (0 markers) runs no moved pass; passes[0] proves pass 1 ran on a gcell grid and loaded metal.  No grid -> passes stays empty (tally refuses); shape counts only if the log prints them"""
+    odb = tmp_path / "6_final.odb"
+    odb.write_bytes(b"test")
+    monkeypatch.setenv(T.LOAD_BOX_ENV, "1")
+    monkeypatch.setattr(T.subprocess, "check_output", lambda cmd, **kw: "sha256:feedbeef\n")
+    monkeypatch.setattr(T.subprocess, "check_call", _fake_docker(tmp_path, {"c": ""}, [], []))
+    lb = T.run(odb)["load_box"]
+    assert lb["passes"] == [dict(origin=[0, 0], step=[570, 570], lines="origin + 7k*step - 2000 and + 2000", markers=0, shape_layers=2, shapes=746290)]
+    monkeypatch.setattr(T.subprocess, "check_call", _fake_docker(tmp_path, {"c": ""}, [], [], shapes={"c": "[INFO] nothing loaded\n"}))
+    p0 = T.run(odb)["load_box"]["passes"][0]
+    assert p0["origin"] == [0, 0] and "shape_layers" not in p0 and "shapes" not in p0      # no DRT-0033 lines -> pass 1 still recorded by its grid, without shape counts
+    def nogrid(cmd, **kw):
+        _fake_docker(tmp_path, {"c": ""}, [], [])(cmd, **kw)
+        if kw.get("stdout") not in (None, T.subprocess.DEVNULL):
+            kw["stdout"].truncate(0)
+            kw["stdout"].write(SHAPES)
+    monkeypatch.setattr(T.subprocess, "check_call", nogrid)
+    assert T.run(odb)["load_box"]["passes"] == []                              # log names no gcell grid -> no pass
+
+
+# ---- parallel shifted passes (TOOLFIX): default off, identical result, memory ask follows the flag, a failing thread fails the run ----
+import subprocess as _sp          # noqa: E402
+import threading                  # noqa: E402
+import time                       # noqa: E402
+
+PAR_REPORTS = {"c": LB_RPT, "lb_1995_1995": FILL_RPT2, "lb_997_997": FILL_RPT3}
+
+
+def _par_docker(tmp_path, calls, reports=None, barrier=None, fail=None, slow=None, mems=None):
+    """_fake_docker plus: every moved odb carries its grid in its bytes (the receipt lists their sha256), the moved pass named in `slow` finishes late,
+    `barrier` makes the two moved check runs wait for each other (a serial run times out there), `fail` raises in that pass"""
+    inner = _fake_docker(tmp_path, reports or PAR_REPORTS, LB_GEO, calls)
+    seen = []
+
+    def docker(cmd, **kw):
+        if mems is not None:
+            mems.append(cmd[cmd.index("--memory") + 1])
+        name = Path(cmd[-1]).stem
+        moved_check = name.startswith("lb_") and cmd[-1].endswith(".tcl")
+        if moved_check:
+            seen.append(name)
+            if barrier is not None:
+                barrier.wait(timeout=10)
+            if slow and name == slow:
+                time.sleep(0.4)
+            if fail and name == fail:
+                raise _sp.CalledProcessError(7, cmd)
+        inner(cmd, **kw)
+        if "-python" in cmd and not any(s.endswith("drc_truth_geo.py") for s in cmd):
+            out = next(s for s in cmd if s.startswith("OUT=")).split("=", 1)[1]
+            scratch = Path(next(s[:-3] for s in cmd if s.endswith(":/w")))
+            (scratch / Path(out).name).write_bytes(Path(out).name.encode())            # distinct bytes per grid
+    docker.seen = seen
+    return docker
+
+
+def _par_odb(tmp_path):
+    odb = tmp_path / "6_final.odb"
+    odb.write_bytes(b"test")
+    return odb
+
+
+def test_parallel_flag_is_off_by_default_and_exact(monkeypatch):
+    monkeypatch.setenv(T.LOAD_BOX_ENV, "1")
+    monkeypatch.delenv(T.PAR_ENV, raising=False)
+    assert T.parallel_shifts_enabled() is False
+    for v in ("0", "", "true", "yes"):
+        monkeypatch.setenv(T.PAR_ENV, v)
+        assert T.parallel_shifts_enabled() is False
+    monkeypatch.setenv(T.PAR_ENV, "1")
+    assert T.parallel_shifts_enabled() is True
+    monkeypatch.delenv(T.LOAD_BOX_ENV)
+    assert T.parallel_shifts_enabled() is False                                  # without the load-box switch there are no shifted passes
+    assert T.parallel_shifts_enabled(True, True) is True and T.parallel_shifts_enabled(True) is False
+    monkeypatch.delenv(T.PAR_ENV)
+    assert T.parallel_shifts_enabled(None, True) is False
+
+
+def test_default_run_is_serial_and_asks_32g(tmp_path, monkeypatch):
+    monkeypatch.setenv(T.LOAD_BOX_ENV, "1")
+    monkeypatch.delenv(T.PAR_ENV, raising=False)
+    calls, mems = [], []
+    barrier = threading.Barrier(2, timeout=0.5)                                  # would be passed by a parallel run only
+    monkeypatch.setattr(T.subprocess, "check_call", _par_docker(tmp_path, calls, mems=mems))
+    started = []
+    orig = T.concurrent.futures.ThreadPoolExecutor
+    monkeypatch.setattr(T.concurrent.futures, "ThreadPoolExecutor", lambda *a, **k: started.append(1) or orig(*a, **k))
+    T.run(_par_odb(tmp_path))
+    assert not started and set(mems) == {"32g"}
+
+
+def test_parallel_result_is_identical_to_serial_and_the_passes_overlap(tmp_path, monkeypatch):
+    monkeypatch.setenv(T.LOAD_BOX_ENV, "1")
+    odb = _par_odb(tmp_path)
+    monkeypatch.setattr(T.subprocess, "check_call", _par_docker(tmp_path, []))
+    serial = T.run(odb, parallel_shifts=False)
+    (tmp_path / "p").mkdir()
+    barrier = threading.Barrier(2, timeout=10)
+    dk = _par_docker(tmp_path / "p", [], barrier=barrier, slow="lb_1995_1995")       # the first shifted pass ends LAST
+    monkeypatch.setattr(T.subprocess, "check_call", dk)
+    par = T.run(odb, parallel_shifts=True)
+    assert sorted(dk.seen) == ["lb_1995_1995", "lb_997_997"]
+    assert par == serial and len(par["load_box"]["pass_odb_sha256"]) == 3          # same verdicts, same receipt (incl. the order of the pass shas)
+    assert par["load_box"]["pass_odb_sha256"][1:] == [hashlib_sha(b"lb_1995_1995.odb"), hashlib_sha(b"lb_997_997.odb")]
+
+
+def hashlib_sha(b):
+    import hashlib
+    return hashlib.sha256(b).hexdigest()
+
+
+def test_parallel_env_switch_runs_in_threads_with_50g_containers(tmp_path, monkeypatch):
+    monkeypatch.setenv(T.LOAD_BOX_ENV, "1")
+    monkeypatch.setenv(T.PAR_ENV, "1")
+    mems = []
+    monkeypatch.setattr(T.subprocess, "check_call", _par_docker(tmp_path, [], barrier=threading.Barrier(2, timeout=10), mems=mems))
+    r = T.run(_par_odb(tmp_path))
+    assert set(mems) == {"50g"} and r["load_box"]["passes"][1:] and len(r["load_box"]["pass_odb_sha256"]) == 3
+
+
+def test_shifted_passes_run_only_when_a_candidate_lies_near_a_line_also_in_parallel(tmp_path, monkeypatch):
+    """pass 2 and 3 are fed to the judge together (it needs all three grids); like the serial run, none is made when no candidate is near a line"""
+    monkeypatch.setenv(T.LOAD_BOX_ENV, "1")
+    rpt = LB_RPT.replace("2.0030", "1.0000")
+    geo = [dict(LB_GEO[0], box=[1000, 9000, 1000, 9018])]
+    for par in (False, True):
+        calls = []
+        monkeypatch.setattr(T.subprocess, "check_call", _fake_docker(tmp_path, dict(c=rpt), geo, calls))
+        r = T.run(_par_odb(tmp_path), parallel_shifts=par)
+        assert len(calls) == 2 and len(r["load_box"]["passes"]) == 1, par
+
+
+@pytest.mark.parametrize("bad", ["lb_1995_1995", "lb_997_997"])
+def test_a_failing_pass_in_a_thread_fails_the_run(tmp_path, monkeypatch, bad):
+    monkeypatch.setenv(T.LOAD_BOX_ENV, "1")
+    calls = []
+    dk = _par_docker(tmp_path, calls, fail=bad, slow="lb_1995_1995")
+    monkeypatch.setattr(T.subprocess, "check_call", dk)
+    with pytest.raises(_sp.CalledProcessError):
+        T.run(_par_odb(tmp_path), parallel_shifts=True)
+    assert sorted(dk.seen) == ["lb_1995_1995", "lb_997_997"]                     # the sibling was waited for, not abandoned
+    monkeypatch.setenv(T.PAR_ENV, "1")
+    assert T.main(["--odb", str(_par_odb(tmp_path))]) == 3                       # CLI: a pass failed = exit 3
+    assert T.main(["--odb", str(_par_odb(tmp_path)), "--parallel-shifts"]) == 3
+
+
+def test_parallel_failure_of_the_validation_inside_a_thread_is_not_swallowed(tmp_path, monkeypatch):
+    monkeypatch.setenv(T.LOAD_BOX_ENV, "1")
+    reports = dict(PAR_REPORTS, lb_997_997=FILL_RPT3[:-30])                      # a moved pass with a cut-short report -> ValueError in the thread
+    monkeypatch.setattr(T.subprocess, "check_call", _par_docker(tmp_path, [], reports=reports))
+    with pytest.raises(ValueError):
+        T.run(_par_odb(tmp_path), parallel_shifts=True)
+
+
+def test_memory_ask_follows_the_flag():
+    assert T.admission_gb(False) == 40 and T.admission_gb(True) == 80
+    assert T.container_mem_gb(False, 32) == 32 and T.container_mem_gb(True, 32) == 50 and T.container_mem_gb(True, 64) == 64
+
+
+def test_signoff_asks_the_admission_for_two_passes_only_with_the_flag(tmp_path, monkeypatch):
+    import signoff as S
+    odb = tmp_path / "6_final.odb"
+    odb.write_bytes(b"x")
+    got = []
+    monkeypatch.setattr(T, "run", lambda *a, **k: got.append((a, k)) or dict(odb_sha256=SHA, real_candidates=0))
+    monkeypatch.setattr(S.Path, "is_file", lambda self: True)
+    monkeypatch.setenv("OT_STAGE1_DRC_TRUTH", "1")
+    monkeypatch.setenv(T.LOAD_BOX_ENV, "1")
+    disc = dict(odb=str(odb), base=str(tmp_path))
+    monkeypatch.delenv(T.PAR_ENV, raising=False)
+    S.drc_truth_check(disc, SHA)
+    monkeypatch.setenv(T.PAR_ENV, "1")
+    S.drc_truth_check(disc, SHA)
+    (a0, k0), (a1, k1) = got
+    assert k0["docker"][:3] == ("/usr/local/bin/ot-heavy", "--mem", "40") and k0["mem"] == 32
+    assert k1["docker"][:3] == ("/usr/local/bin/ot-heavy", "--mem", "80") and k1["mem"] == 50
+
+
+def test_cli_flag_turns_the_parallel_mode_on_and_without_it_nothing_changes(tmp_path, monkeypatch):
+    monkeypatch.setenv(T.LOAD_BOX_ENV, "1")
+    monkeypatch.delenv(T.PAR_ENV, raising=False)
+    odb = _par_odb(tmp_path)
+    for argv, want in (([], "32g"), (["--parallel-shifts"], "50g")):
+        mems = []
+        monkeypatch.setattr(T.subprocess, "check_call", _par_docker(tmp_path, [], mems=mems))
+        T.main(["--odb", str(odb)] + argv)
+        assert set(mems) == {want}, argv

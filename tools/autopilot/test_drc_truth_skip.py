@@ -19,7 +19,7 @@ def _result(sha, real, markers=None):
     markers = real if markers is None else markers
     return dict(schema=M.DRC_TRUTH_SCHEMA, odb_sha256=sha, tool_sha256=TOOL, report_markers=markers, class_a=markers - real, class_b=0, class_c=0, class_d=0,
                 class_e=0, class_l=0, real_candidates=real, eol_m4_m7_confirmed=0, eol_m4_m7_unjudged=0,
-                load_box=dict(passes=[dict(markers=markers)], real_before=markers, dismissed=markers - real, undecided_kept_real=0, real_after=real))
+                load_box=dict(passes=[dict(markers=markers, **(dict(origin=[0, 0], step=[570, 570], shape_layers=2, shapes=9) if markers == 0 else {}))], real_before=markers, dismissed=markers - real, undecided_kept_real=0, real_after=real))
 
 
 def truth_row(lanes, sha, unit, real, markers=None, lb="1", write_json=True, name=None):

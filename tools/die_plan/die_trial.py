@@ -625,11 +625,17 @@ def abstract_lef(P, tn, slots_only_pins=False, islands=None, module_name=None, l
 def clock_taps(P):
     """[(part, port, x_die, y_die)] every partition clock tap (R4 grid + early core taps), snapped as the kit."""
     out = []
-    for n, p in sorted(P.parts.items()):
+    pins, parts = {}, sorted(P.parts.items())
+    t0, step = time.time(), int(os.environ.get("OT_CLOCK_TAPS_LOG_EVERY", "25"))
+    for k, (n, p) in enumerate(parts):
         tn = p["type"]
-        for port, x, y in gen_phys.die_clock_pins(P, tn):
+        if tn not in pins:      # die_clock_pins(P, tn) depends on the type only (type frame): once per type, not per partition
+            pins[tn] = gen_phys.die_clock_pins(P, tn)
+        for port, x, y in pins[tn]:
             X, Y = P.to_die(n, (x, y))
             out.append((n, port, round(X, 3), round(Y, 3)))
+        if step and (k + 1) % step == 0:
+            print(f"clock_taps: {k + 1}/{len(parts)} partitions, {len(pins)} types, {time.time() - t0:.0f} s", file=sys.stderr, flush=True)
     return out
 
 
@@ -676,6 +682,7 @@ def die_m8_stripes(P):
     for dom in (P.die.get("pg", {}).get("domains") or []):
         rx0, ry0, rx1, ry1 = dom["rect_um"]
         import pg_regions
+        dom_out = []
         for g in pg_regions.stack13_rows(P.die, dom.get("grid", [])):
             if g["layer"] != "M8":
                 continue
@@ -685,8 +692,21 @@ def die_m8_stripes(P):
                 for j in range(k):
                     c = pos + j * g["pitch_um"] / k
                     if c - g["width_um"] / 2 < ry1:
-                        out.append((c - g["width_um"] / 2, min(ry1, c + g["width_um"] / 2), rx0, rx1))
+                        dom_out.append((c - g["width_um"] / 2, min(ry1, c + g["width_um"] / 2), rx0, rx1))
                 pos += g["pitch_um"]
+        # die.pg.domains[].gaps_um (pg_regions.gap_cuts, same cut as the PDN script): the domain's M8 stripes lose the gap's x extent
+        for gp in ([] if pg_regions.no_die_m8m9(P.die) else dom.get("gaps_um") or []):
+            if gp["layer"] != "M8":
+                continue
+            gr = gp["rect_um"]
+            cut = []
+            for y0, y1, x0, x1 in dom_out:
+                if y1 > gr[1] and y0 < gr[3]:
+                    cut += [(y0, y1, a, b) for a, b in pg_regions.cut_span(x0, x1, gr[0], gr[2])]
+                else:
+                    cut.append((y0, y1, x0, x1))
+            dom_out = cut
+        out += dom_out
     return sorted(out)
 
 

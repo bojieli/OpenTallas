@@ -88,6 +88,9 @@ def _kit(tmp_path, v, rtl=RTL):
     (k / "config.mk").write_text(
         "export DESIGN_NAME = lec_lk_t\nexport PLATFORM = asap7\nexport VERILOG_FILES = /work/rtl/lec_lk_t.sv\n"
         "export VERILOG_INCLUDE_DIRS = /work/rtl\nexport VERILOG_DEFINES = -DSYNTHESIS\nexport SYNTH_HDL_FRONTEND = slang\n")
+    # FLOP-ATTR-1: the netlist's lockup latches are inserted on purpose; the kit declares them (an undeclared one is a
+    # NOT EQUIVALENT difference, test_lec_flop_attrs.py)
+    (k / "lec_inserted_cells.json").write_text(json.dumps(dict(lockup_latch=2, reason="test fixture lockup latches")))
     return k
 
 
