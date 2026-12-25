@@ -105245,3 +105245,9 @@ intel3: ok
   | epyc14 | 238 GB | 0 | 146 GB free | new folders ok |
   | intel3 | 59 GB | 0 | 165 GB free | new folders ok |
 - 2026-12-24 17:29 PST DIED [TOOLFIX-reach] ot-run oth-ubuntu-1163724-1798161127 on outgoing-giraffe: rc=1 after 5974 s, ended 01:29:47, log /srv/opentallas-scratch2/claude/TOOLFIX-reach/qc/cmp2.log, cmd: --mem 90 --threads 4 --hosts epyc8 --dir /srv/opentallas-scratch2/claude/TOOLFIX-reach/qc -- bash /srv/opentallas-scratch2/claude/TOOLFIX-re | class=DESIGN-FAIL cause=OT-RUN-EVIDENCE ./cmp2.log: KIT_PREFLIGHT: 1 failures (nothing built; --no-kit-preflight skips this check, TRI | evidence=./cmp2.log: ot-heavy: waiting for memory on outgoing-giraffe: SIMPLE_PEAK: MemAvailable 104 - 48 headroom - 37 expected growth of 30 running [stage peaks 49 GB over 16 build procs] (x0) - 0 unstarted = 20 GB vs expected peak 90 GB of class 'run_cmp.sh' (p90 of its completed runs, else the request), 
+- 2026-12-24 17:29 PST S81-DSDV-DEAD 01:32Z:
+  kv512 W4 detailed route iteration 0, 10 %: 33,688 violations (V4 had 45,331 at 10 %; rule 'iteration 0 > 200,000' not hit). 50 %/100 % follow.
+  t3x: BIND CLEAN (epyc14): n_errors 0, n_advisories 0, plan sha 3d56bcfa..., 406 partitions/403 types, crossings 947. Chain started 01:28 (chaingT.sh = my strict chain, goal PLACE not GRT, rowless hook v2 lines added to config.mk with the 3 hook files sha-equal to t5Z's, no --priority die, M11 arm, no repair): spec -> kit -> rebuild -> 3_3/3_4 on epyc14 (margin there is only 37 GB, I move the arm to another host if it queues > 15 min). Before any GRT: picture, cut table on the placed db, pack_check.
+  t4c: bind still running on epyc7.
+  C5: lint finished in ~38 min, selrange running (14 min in) at 01:27Z; route expected ~02:00Z host time.
+  t8g_m5 ECO: iteration 1 at 80 % = 15 violations.
