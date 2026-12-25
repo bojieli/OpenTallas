@@ -1651,6 +1651,8 @@ def dly_lockup_cfg(budgets, tn):
         out["inst_seg"] = dict(c["inst_seg"])
     if (c.get("no_latch") or {}).get(tn):  # AUTOLOOP/GEN-KV: exact type only, measured delay->delay latches wired through
         out["no_latch_re"] = list(c["no_latch"][tn])
+    if (c.get("ring_stages") or {}).get(tn) is True:      # PAD-HOP-FORM 12-25: exact type only: hop latches in the stages beside a strap_pads ring
+        out["ring_stages"] = True
     if (c.get("hop_forms") or {}).get(tn):  # PAD-HOP-FORM 12-25: exact type only, file of pad_hop_forms.py: named latches become kept buffers
         import pad_hop_forms
         out["buf"] = pad_hop_forms.load_forms(HOP_FORM_ROOT / c["hop_forms"][tn], tn, HOP_FORM_ROOT)

@@ -142,6 +142,9 @@ def test_plan_key(tmp_path, monkeypatch):
     monkeypatch.setattr(gen_phys, "HOP_FORM_ROOT", tmp_path)
     b = {"r_dly_lockup": {"kv3": {"hop_forms": {"kv3_x": "f.json"}}}}
     assert gen_phys.dly_lockup_cfg(b, "kv3_x")["buf"] == ["u_fl_b_i"] and "buf" not in gen_phys.dly_lockup_cfg(b, "kv3_xe")
+    b = {"r_dly_lockup": {"kv3": {"ring_stages": {"kv3_x": True, "kv3_y": False}}}}
+    assert gen_phys.dly_lockup_cfg(b, "kv3_x")["ring_stages"] is True
+    assert not any("ring_stages" in gen_phys.dly_lockup_cfg(b, t) for t in ("kv3_xe", "kv3_y"))
 
 
 # ---- the kit pass
@@ -172,15 +175,24 @@ RING = """    wire [1:0] r8b_x_i, r8b_x_o, r8b_x;
 endmodule"""
 
 
+def test_ring_stages_untouched_without_the_key(capsys):
+    t = RTL.replace("endmodule", RING)
+    txt, lat, st = lk(t, pad_min_stations=8)
+    base = lk(pad_min_stations=8)
+    assert lat == base[1] and st == base[2] and all(x in txt for x in RING.splitlines()[1:4])
+    assert "2 ring stage lines" in capsys.readouterr().err
+    lk(t.replace("u_r8b_x_t ", "u_r8b_x_z "))          # no stop either: nothing changes for a kit without the key
+
+
 def test_ring_stages_get_their_hop_latches():
     t = RTL.replace("endmodule", RING)
-    _txt, lat, _st = lk(t, pad_min_stations=8)
+    _txt, lat, _st = lk(t, pad_min_stations=8, ring_stages=True)
     n = {x["inst"] for x in lat}
     assert {f"u_fl_r8b_x_f_sg{j}" for j in range(1, 9)} <= n and {f"u_fl_r8b_x_t_sg{j}" for j in range(1, 10)} <= n
     with pytest.raises(dl.LkError, match="would get no hop latch"):
-        lk(t.replace("u_r8b_x_t ", "u_r8b_x_z "))
+        lk(t.replace("u_r8b_x_t ", "u_r8b_x_z "), ring_stages=True)
     with pytest.raises(dl.LkError, match="form not understood"):
-        lk(t.replace(".q(r8b_x));", ".q({r8b_x[1], r8b_x[0]}));"))
+        lk(t.replace(".q(r8b_x));", ".q({r8b_x[1], r8b_x[0]}));"), ring_stages=True)
 
 
 @pytest.mark.skipif(shutil.which("iverilog") is None, reason="iverilog not installed")
