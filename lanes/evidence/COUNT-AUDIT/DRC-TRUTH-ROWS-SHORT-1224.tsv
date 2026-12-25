@@ -1,0 +1,3 @@
+# COUNT-AUDIT 12-24: two DRC-TRUTH-RESULTS rows with 6-7 fields instead of 10 (not a tally-readable row), moved out of the file before the next count run; written by the DRC-TRUTH pool. Not read by any counter.
+kv3_head_eighth_e0_BK	c82e9c74fc4c	770	0	L5	EOL3
+slw_fe_v2__cle312294d	df759cbb5707	1125	real76	L13	D33	EOL7
