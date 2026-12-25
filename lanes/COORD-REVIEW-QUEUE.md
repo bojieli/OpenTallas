@@ -86000,3 +86000,4 @@ epyc10: oth-ubuntu-3856800-1798224314.scope
 epyc13: ok
 epyc14: ok
 intel3: oth-ubuntu-3542211-1798214467.scope
+- OPS-LANE 12:25 PST trend: intel3 scratch2 152155 MB.
