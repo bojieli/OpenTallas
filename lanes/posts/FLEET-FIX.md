@@ -5018,3 +5018,9 @@
   - 02:15Z intel2 marker FAIL_route S81-DSDV-LIVE/iq_pack/gen/dsdv_slice_iq_C__t1 lane=S81-DSDV-LIVE | FAIL_route make exit 2: 3_5_place_dp.log: [ERROR DPL-0033] detailed placement checks failed during check place
   - 02:26Z intel3 containers 3 containers exit=137 (names in ot-deaths.log) lane=? | last: seamrev_4052dd2d8c exit=137 oth-ubuntu-567280-1798156263
 - 2026-12-24 18:39 PST FLEET-FIX [FLEET-FIX -> COORD] 02:39Z epyc9 scratch2 free 271.7 GB (+7.3 GB/h since watch start); epyc8 scratch2 free 126 GB; epyc9 root 153 GB free; OVFSTOP-10 compress job: files/GB orig/GB zst = 82 56.0042 6.40693; last manifest line: DONE 2026-12-23T18:1
+- 2026-12-24 18:45 PST FLEET-FIX 30-min disk line 02:45:06Z (epyc7/8 DISK-3, epyc14 DISK-2)
+  epyc9 ? GB free, change n/a GB, top writer: no process >1 MB/min (container/overlay writes not per pid)
+  epyc10 ? GB free, change n/a GB, top writer: no process >1 MB/min (container/overlay writes not per pid)
+  epyc13 ? GB free, change n/a GB, top writer: no process >1 MB/min (container/overlay writes not per pid)
+  intel2 ? GB free, change n/a GB, top writer: no process >1 MB/min (container/overlay writes not per pid)
+  intel3 ? GB free, change n/a GB, top writer: no process >1 MB/min (container/overlay writes not per pid)

@@ -105605,3 +105605,9 @@ intel3: ok
   6 t42 (slice t42__cl4bd1432c line): tree copy to epyc7 verified; waits for epyc7's gate.
 - OPS-LANE 18:41 PST trend: epyc10 scratch2 271494 MB (floor 50 GB), epyc14 scratch2 208545 MB (floor 150 GB).
 - OPS-LANE 18:44 PST trend: intel3 scratch2 158429 MB.
+- 2026-12-24 18:45 PST FLEET-FIX 30-min disk line 02:45:06Z (epyc7/8 DISK-3, epyc14 DISK-2)
+  epyc9 ? GB free, change n/a GB, top writer: no process >1 MB/min (container/overlay writes not per pid)
+  epyc10 ? GB free, change n/a GB, top writer: no process >1 MB/min (container/overlay writes not per pid)
+  epyc13 ? GB free, change n/a GB, top writer: no process >1 MB/min (container/overlay writes not per pid)
+  intel2 ? GB free, change n/a GB, top writer: no process >1 MB/min (container/overlay writes not per pid)
+  intel3 ? GB free, change n/a GB, top writer: no process >1 MB/min (container/overlay writes not per pid)
