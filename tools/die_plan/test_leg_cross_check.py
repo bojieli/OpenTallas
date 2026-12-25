@@ -23,16 +23,45 @@ def test_selftest():
     assert L.selftest() == 0
 
 
+def lefroot(tmp_path, t, body):
+    """the same made-up view for every core of the row: M6 shapes from body"""
+    for c in t["hard_cores"]:
+        c["lef"] = "physical/%s.lef" % c["inst"]
+        p = tmp_path / c["lef"]
+        p.parent.mkdir(parents=True, exist_ok=True)
+        p.write_text("MACRO m\n  OBS\n    LAYER M4 ;\n    RECT 0 0 9999 9999 ;\n%s  END\nEND m\n" % body)
+    return [str(tmp_path)]
+
+
+ALL = "".join("    LAYER M%d ;\n    RECT 0 0 9999 9999 ;\n" % m for m in range(6, 12))
+
+
+def xring(t, *a, **k):
+    return [(r["width"], r["cores"], r["kind"], r["need"], r["free"]) for r in L.check_type(t, *a, **k)[0] if r["bus"] == "xring_i0"]
+
+
 def test_red_row_names_bus_width_core():
-    rep = [r for r in L.check_type(row("leg_cross_red.json"))[0] if r["kind"] == "LEG-CROSS"]
-    assert [(r["bus"], r["width"], r["cores"]) for r in rep] == [("xring_i0", 1104, ["u_c.u_xr"])]
-    assert rep[0]["z"] > 350
+    (w, cores, kind, need, free), = xring(row("leg_cross_red.json"))                  # the sink is a region centre: never a pass
+    assert (w, cores, kind, free) == (1104, ["u_c.u_xr"], "UNSURE", None) and need > 5
+
+
+def test_free_tracks_decide(tmp_path):
+    t = row("leg_cross_red.json")                                                     # give the sink its bit places: verdict by numbers
+    e, = [e for e in t["internal_stations"] if e["conn"] == "bus:xring_i0"]
+    x, y = e.pop("to_um")
+    e["regs_um"].append([x, y])
+    a, b = lefroot(tmp_path / "a", t, ""), lefroot(tmp_path / "b", t, ALL)
+    (_, _, kind, need, free), = xring(t, a)
+    assert free > 30 and kind == ("STOP" if need > .5 * free else "NOTE")
+    assert xring(t, b)[0][2:] == ("STOP", need, 0)
+    assert xring(t, a, use=need / free * 1.01)[0][2] == "NOTE" and xring(t, a, use=need / free * .99)[0][2] == "STOP"
+    assert xring(t)[0][2] == "STOP"                                                   # no view
 
 
 def test_green_row_and_exit_codes(tmp_path):
     assert L.check_type(row("leg_cross_green.json"))[0] == []
     r = run(HERE / "fixtures" / "leg_cross_red.json", "--types", T)
-    assert r.returncode == 1 and "LEG-CROSS LONG xring_i0 width 1104" in r.stdout
+    assert r.returncode == 1 and "xring_i0 width 1104" in r.stdout and "UNKNOWN" in r.stdout
     assert run(HERE / "fixtures" / "leg_cross_green.json", "--types", T).returncode == 0
     assert run(HERE / "fixtures" / "leg_cross_green.json", "--types", "no_such_type").returncode == 2
     e = tmp_path / "e.json"
