@@ -786,6 +786,35 @@ def result_face_delay(ages):
     return next(iter(delays.values()), 1)
 
 
+def hub_boot_terms(ofs, environ=None):
+    """the calendar terms from the boot values of hub_C: OT_KV_HUB_BOOT_VALUES = value file of kv_hub_boot_fields (all fields).
+    Without the file a bound hub has no terms and the calendar stops at the first missing one (age_term); a run for the old
+    constant hub says so with OT_KV_HUB_BOOT_VALUES=none.  The hub sees R - HUB_START_DLY, so its export offset is
+    FR_OFS - HUB_START_DLY; everything that is given twice must agree."""
+    env = os.environ if environ is None else environ
+    path = env.get('OT_KV_HUB_BOOT_VALUES', '')
+    if not path:
+        return {}
+    if path == 'none':
+        return dict(exp_add=0, pv_lag=0)
+    from tools.qwen_kv_die import kv_hub_boot_fields as HB
+    v = json.loads(Path(path).read_text())
+    v = v.get('values', v)
+    HB.pack(v)                                               # every field present and in range
+    if ofs is None:
+        raise ValueError('OT_KV_HUB_BOOT_VALUES without OT_KV_AHUB_OFS: the hub binding is missing')
+    fr = v['FR_OFS'] - v['HUB_START_DLY']
+    bad = [f'{n}: {a} against {b}' for n, a, b in (
+        ('FR_OFS', v['FR_OFS'], ofs['FR_OFS']), ('AP_OFS', [v[f'AP_OFS.{s}'] for s in HB.STACKS], [x if x < 32768 else x - 65536 for x in ofs['AP_OFS']]),
+        ('PUB_GAP', v['PUB_GAP'], HUB_EXPORT_AFTER_PUB - fr),
+        ('OT_KV_ASTK_ZB_ADD', int(env.get('OT_KV_ASTK_ZB_ADD') or v['Z_ADD']), v['Z_ADD']),
+        ('OT_KV_ATTN_SERVICE_PAD', int(env.get('OT_KV_ATTN_SERVICE_PAD') or v['SERVICE_PAD']), v['SERVICE_PAD'])) if a != b]
+    if bad:
+        raise ValueError('hub_C boot values disagree: ' + '; '.join(bad))
+    return dict(fr_ofs=fr, exp_add=v['EXP_ADD'], pv_lag=v['PV_LAG'], pv_result_extra=v['D_RL_ADD'], astk_zb_add=v['Z_ADD'],
+                attn_service_pad=v['SERVICE_PAD'])
+
+
 def profile(kind, ages=None):
     if kind == 'component':
         return dict(kind='component', start_relays=0, att=0, rx=0, writer=0, kvn=0, groups=0, crossing=False,
@@ -811,6 +840,8 @@ def profile(kind, ages=None):
                 pv_floor=PV_FLOOR,
                 # DIE-KV-97 11-09: the bound ZB_ADD of qkd_kvs_attn_fl (bind param_regen.json; run_mu833.sh exports it)
                 astk_zb_add=int(os.environ.get('OT_KV_ASTK_ZB_ADD', '0')))
+    pr['hub_unbound'] = ofs is None and os.environ.get('OT_KV_HUB_UNBOUND', '') == '1'
+    pr.update(hub_boot_terms(ofs))
     if CONTROLLER_CORE:
         # One clock tree; no reset-relative beat origin. SAME_CLOCK RTL retains
         # the transport pipeline, with its first destination edge one cycle later.
@@ -845,6 +876,30 @@ def kv_params(pr):
 #    reports those contexts and kv_static_params FAILS (ATTN_CALENDAR PVFIN_PAIR_SKEW) until the RTL absorbs the skew.
 HUB_EXPORT_AFTER_PUB = 3
 PVFIN_SKEW = 1            # kv_static_die bindings qkd_pvfin SKEW
+# KV-HG 12-25: qkd_ahub_static_dw publishes the reciprocals 75 edges after HUB_RECIP, two later than the hub the law was measured on (73); one
+# edge too early faults every service (attention path with the real sequencer, stack control and hub: 73 faults, 75 is clean).  A profile
+# that binds the dw hub (fr_ofs known) carries the two edges; qkd_attn_cal_gen_r18 has them as a fixed value.
+HUB_DW_PUB_ADD = 2
+HUB_DW_PUB_AFTER_RECIP = 75
+
+
+def hub_pub_add(pr):
+    pr = pr or {}
+    if pr.get('fr_ofs') is None and pr.get('kind') == 'die' and not pr.get('hub_unbound'):
+        raise ValueError('die profile without fr_ofs: the hub binding is missing (unbound estimate: hub_unbound=True)')
+    return HUB_DW_PUB_ADD if pr.get('fr_ofs') is not None else 0
+
+
+def age_term(pr, key):
+    """a boot value of hub_C that moves the calendar.  With a bound hub (fr_ofs) it must be given; 0 has to be said."""
+    v = pr.get(key)
+    if v is None:
+        if pr.get('fr_ofs') is not None:
+            raise ValueError(f'{key} missing: the profile binds the attention hub (fr_ofs {pr["fr_ofs"]}); give the boot value of hub_C, 0 included')
+        v = 0
+    if not isinstance(v, int) or isinstance(v, bool) or v < 0:
+        raise ValueError(f'{key} must be a nonnegative integer, not {v!r}')
+    return v
 
 
 def rz_margin(pr):
@@ -876,6 +931,12 @@ def attention_calendar(T, pr, service_end=None):
             raise ValueError(f'astk_zb_add must be a nonnegative integer, not {zb!r}')
         for f in ('Z', 'HUB_Z', 'HUB_RECIP', 'HUB_PUB'):
             c[f] += zb - (law['dZ'] if law else 0)
+    # boot values of hub_C: EXP_ADD moves EXP and everything behind it; the dw hub publishes two edges later
+    for f in ('EXP', 'Z', 'HUB_Z', 'HUB_RECIP', 'HUB_PUB'):
+        c[f] += age_term(pr, 'exp_add')
+    c['HUB_PUB'] += hub_pub_add(pr)
+    if hub_pub_add(pr) and c['HUB_PUB'] - c['HUB_RECIP'] != HUB_DW_PUB_AFTER_RECIP:
+        raise ValueError(f"HUB_PUB - HUB_RECIP is {c['HUB_PUB'] - c['HUB_RECIP']}, the dw hub needs {HUB_DW_PUB_AFTER_RECIP}")
     po = [AC.w16_pair_out(T, 0) + pr['d_rl'] + d_erl, AC.w16_pair_out(T, 1) + pr['d_rl'] + d_erl]
     if pr.get('pv_floor'):
         # KV-FLOOR1: ctl_tbf ends FEED / publishes out_age on pair 0's issue count for both pairs (pv_floor_bench: P1 = P0
@@ -888,9 +949,15 @@ def attention_calendar(T, pr, service_end=None):
     result_extra = pr.get('pv_result_extra', 0)
     if not isinstance(result_extra, int) or result_extra < 0:
         raise ValueError('PV result-trunk extra age must be a nonnegative integer')
-    po = [p + result_extra for p in po]
+    # PV_LAG: edges the pair control starts after the calendar's own start (attention lanes); the pairs end that much later
+    po = [p + result_extra + age_term(pr, 'pv_lag') for p in po]
     mg = rz_margin(pr)
-    pv = max(c['EXP'] + AC.pv_after_exp_w16(T) + d_gap, c['HUB_PUB'] + mg - max(po))
+    pv0 = c['EXP'] + AC.pv_after_exp_w16(T) + d_gap
+    if zb:
+        # the generator counts PV_START from its Z age, so the bound Z base moves it by all of zb (qkd_attn_cal_gen_r17 / r18: pv8 = z7 + pvo7;
+        # compared over every context by rtl/test/kv_hubboot_1225/attn_cal_vs_compiler.py); the law's own estimate is not used then
+        pv0 += zb - d_gap - (law['dEXP'] if law else 0)
+    pv = max(pv0, c['HUB_PUB'] + mg - max(po))
     r = max(max(po), c['HUB_PUB'] + mg - pv)
     if service_end is not None:
         # service_cycles = PV_START + max(P, R) + 16 + 32 + F_DLY (KV-BOOTAGE: the face's RESULT_AGE PV_START + R + 16 +
