@@ -75,7 +75,8 @@ def test_store_depth_is_the_same_everywhere_in_the_tree():
 
 @pytest.mark.parametrize("depth,td,ab,msg", [
     (64, ON, ON, "depth differs"), (16, ON, ON + ["OT_PAIR_ELASTIC_DEPTH=64"], "depth differs"),
-    (16, [], ON, "missing in the type"), (16, ON, [], "missing in the as-built")])
+    (16, [], ON, "missing in the type"), (16, ON + ["OT_PAIR_ELASTIC_DEPTH=64"], [], "depth differs"),
+    (16, ON + ["OT_PAIR_ELASTIC_DEPTH=64"], ON + ["OT_PAIR_ELASTIC_DEPTH=16"], "depth differs")])
 def test_store_check_stops(depth, td, ab, msg):
     with pytest.raises(P.PairCdcError, match=msg):
         P.check_store({"elastic_depth": depth}, td, ab, ROOT)
@@ -87,6 +88,30 @@ def test_a_tool_with_another_depth_stops(monkeypatch, tool, name):
     monkeypatch.setattr(sys.modules[tool], name, 64)
     with pytest.raises(P.PairCdcError, match="depth differs"):
         P.check_store({"elastic_depth": 16}, ON, ON, ROOT)
+
+
+def test_the_type_define_alone_is_enough():
+    assert P.check_store({"elastic_depth": 16}, ON, [], ROOT, ["ot_x"]) == 16
+
+
+def _tree(tmp_path, body):
+    (tmp_path / "rtl").mkdir()
+    (tmp_path / "rtl/link.sv").write_text("module link(input clk);\n ctl u_c(.clk(clk));\nendmodule\nmodule ctl(input clk);\n" + body + "endmodule\n")
+    (tmp_path / "rtl/land.sv").write_text("module ot_qwen_slot_land(input clk);\nendmodule\n")
+    (tmp_path / "rtl/other.sv").write_text("module other(input clk);\n`ifdef OT_PAIR_ELASTIC\n ot_qwen_slot_land u(.clk(clk));\n`endif\nendmodule\n")
+    return P.store_users("module part(input clk);\n link u_l(.clk(clk));\nendmodule\n", tmp_path)
+
+
+def test_users_are_looked_up_below_the_type(tmp_path):
+    assert _tree(tmp_path, "`ifdef OT_PAIR_ELASTIC\n ot_qwen_slot_land u(.clk(clk));\n`else\n reg q;\n`endif\n") == ["ctl"]
+
+
+def test_a_tree_with_old_link_sources_stops(tmp_path):
+    """`other` reads the define, but this type does not use it: the define would be on and select nothing"""
+    users = _tree(tmp_path, " reg q;\n")
+    assert users == []
+    with pytest.raises(P.PairCdcError, match="selects nothing"):
+        P.check_store({"elastic_depth": 16}, ON, ON, ROOT, users)
 
 
 def test_rtl_with_another_default_stops(tmp_path):

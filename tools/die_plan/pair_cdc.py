@@ -29,8 +29,15 @@ class PairCdcError(ValueError):
     pass
 
 
-def store_depths(row, land_text, asbuilt_defines=()):
-    """-> {who: depth} of the landing store.  An as-built -D value overrides the RTL default, as in the elaboration."""
+def _depth_of(defines):
+    """the OT_PAIR_ELASTIC_DEPTH values a define list sets (a define without a value is 1, as in Verilog)"""
+    d = [str(x).removeprefix("-D").split("=", 1) for x in defines or []]
+    return [int(x[1]) if len(x) == 2 and x[1].strip().isdigit() else 1 for x in d if x[0].strip() == "OT_PAIR_ELASTIC_DEPTH"]
+
+
+def store_depths(row, land_text, asbuilt_defines=(), type_defines=()):
+    """-> {who: depth} of the landing store.  A -D value (as-built or of the type) overrides the RTL default, as in the
+    elaboration and in the kit's synthesis."""
     here = Path(__file__).resolve().parent
     for d in (str(here), str(here.parent / "diecomp")):
         if d not in sys.path:
@@ -40,24 +47,52 @@ def store_depths(row, land_text, asbuilt_defines=()):
     m = re.findall(r"^\s*`define\s+OT_PAIR_ELASTIC_DEPTH\s+(\d+)\s*$", land_text, re.M)
     if len(m) != 1:
         raise PairCdcError(f"{LAND_FILE}: expected one default of OT_PAIR_ELASTIC_DEPTH, found {m}")
-    ab = [str(x).removeprefix("-D").split("=", 1) for x in asbuilt_defines]
-    own = [x[1] for x in ab if x[0] == "OT_PAIR_ELASTIC_DEPTH" and len(x) == 2]
-    return {"plan row": int(row["elastic_depth"]), "RTL": int((own or m)[-1]), "rows_pair_elastic.py": rows_pair_elastic.ENTRIES,
-            "pair_link_latency.py": pair_link_latency.DEPTH}
+    d = {"plan row": int(row["elastic_depth"]), "RTL": int(m[-1]), "rows_pair_elastic.py": rows_pair_elastic.ENTRIES,
+         "pair_link_latency.py": pair_link_latency.DEPTH}
+    for who, defs in (("as-built defines", asbuilt_defines), ("type's verilog_defines", type_defines)):
+        own = _depth_of(defs)
+        if own:                       # the define guards the RTL default: with it the default is not used
+            d.pop("RTL", None)
+            d[who] = own[-1]
+    return d
 
 
-def check_store(row, type_defines, asbuilt_defines, root):
-    """stops the bind on a missing define or on two different depths; -> the depth"""
+def store_users(text, root, roots=("rtl",), files=(), prefer=()):
+    """modules below the bound type TEXT that instantiate the landing store under `ifdef OT_PAIR_ELASTIC, in the files the
+    bind selects.  Empty = the define selects nothing: the link stays non-elastic (KV tree of 11-16, found 12-25)."""
+    import bind_elab as E
+    root = Path(root)
+    pref = [str(p) if Path(p).is_absolute() else str(root / p) for p in prefer]
+    idx = E.module_index(list(roots), list(files), root)
+    guard = re.compile(r"`ifdef\s+" + DEFINE + r"\b(?:(?!`(?:else|endif)\b).)*?\b" + Path(LAND_FILE).stem + r"\b", re.S)
+    todo, seen, users = sorted(E.instantiated(text, idx)), set(), []
+    while todo:
+        m = todo.pop()
+        if m in seen:
+            continue
+        seen.add(m)
+        f, _ = E.pick(idx, m, pref)
+        body = E.module_body(f, m) if f else ""
+        if guard.search(body):
+            users.append(m)
+        todo += [x for x in E.instantiated(body, idx) if x not in seen]
+    return sorted(users)
+
+
+def check_store(row, type_defines, asbuilt_defines, root, users=None):
+    """stops the bind when the type lacks the define, when two depths differ, or when no selected source of the type reads the
+    define (USERS = store_users(); None = not looked up); -> the depth.  The define need not be die-wide: only the link's slot
+    control reads it, a leaf of the bind, and changing the as-built defines would invalidate a frozen split lane reference."""
     if not row:
         return None
-    ab = {str(x).removeprefix("-D").split("=", 1)[0] for x in asbuilt_defines or []}
-    for who, have in (("the type's verilog_defines", set(type_defines or [])), ("the as-built defines", ab)):
-        if DEFINE not in have:
-            raise PairCdcError(f"{DEFINE} is missing in {who} (rows_pair_elastic.py --asbuilt sets both)")
-    d = store_depths(row, (Path(root) / LAND_FILE).read_text(), asbuilt_defines or [])
+    if DEFINE not in {str(x).removeprefix("-D").split("=", 1)[0].strip() for x in type_defines or []}:
+        raise PairCdcError(f"{DEFINE} is missing in the type's verilog_defines (rows_pair_elastic.py sets it)")
+    if users is not None and not users:
+        raise PairCdcError(f"{DEFINE} selects nothing: no module of this type instantiates {Path(LAND_FILE).stem} (older link sources in the bind tree?)")
+    d = store_depths(row, (Path(root) / LAND_FILE).read_text(), asbuilt_defines or [], type_defines or [])
     if len(set(d.values())) != 1:
         raise PairCdcError(f"landing store depth differs: {d}")
-    return d["RTL"]
+    return next(iter(d.values()))
 
 
 def apply(text, row):
