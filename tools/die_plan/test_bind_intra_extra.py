@@ -33,11 +33,11 @@ def test_matching_link_gets_extra_and_others_not():
 # ---- su_c: pipeline registers on the three red -> su8 status nets (QC-PIPE-RTL 12-24) ---------------------------------------------------
 SU_C_TYPES = ("sle_su_c", "slw_su_c__cl92142dac", "slw_su_c__cl19bb38ef")
 RED = "dvs_W0.u_core.u_sub.u_red"
-SUVM = "dvs_W0.u_core.u_sub.u_suvm"
+SUVM = "dvs_W0.u_core.u_sub.u_suvm.u_su8"          # the leaf path of the real bind (slw_su_c__cl92142dac, 12-25)
 SU_C_RULES = [
-    {"src": r"(^|\.)u_red$", "port": r"^fault$", "sink": r"(^|\.)u_suvm$", "extra": 2, "class": "rf"},
-    {"src": r"(^|\.)u_red$", "port": r"^busy$", "sink": r"(^|\.)u_suvm$", "extra": 2, "class": "rb"},
-    {"src": r"(^|\.)u_red$", "port": r"^rd_v$", "sink": r"(^|\.)u_suvm$", "extra": 2, "class": "rv"},
+    {"src": r"(^|\.)u_red$", "port": r"^fault$", "sink": r"(^|\.)u_suvm\.u_su8$", "extra": 2, "class": "rf"},
+    {"src": r"(^|\.)u_red$", "port": r"^busy$", "sink": r"(^|\.)u_suvm\.u_su8$", "extra": 2, "class": "rb"},
+    {"src": r"(^|\.)u_red$", "port": r"^rd_v$", "sink": r"(^|\.)u_suvm\.u_su8$", "extra": 2, "class": "rv"},
 ]
 
 
@@ -92,8 +92,26 @@ def test_schema_accepts_status_class_and_rejects_others():
     import pytest
     import schema as SC
     sub = SC.SCHEMA["properties"]["budgets"]["properties"]["intra_extra_stages"]
-    ok = {"t": [{"src": "a", "port": "^fault$", "sink": "b", "extra": 2, "class": "rf"}]}
-    jsonschema.validate(ok, sub)
+    for c in ("rf", "rb", "rv"):
+        jsonschema.validate({"t": [{"src": "a", "port": "^fault$", "sink": "b", "extra": 2, "class": c}]}, sub)
+    jsonschema.validate({"t": SU_C_RULES}, sub)
     for bad in ({"t": [{"extra": 2, "class": "xx"}]}, {"t": [{"extra": 2, "klass": "rf"}]}):
         with pytest.raises(jsonschema.ValidationError):
             jsonschema.validate(bad, sub)
+
+
+def test_a_class_rule_that_matches_no_link_is_an_error():
+    """12-25: the real bind passed with the sink `u_suvm` (the leaf is u_suvm.u_su8) and carried no register at all."""
+    t = "slw_su_c__cl92142dac"
+    wrong = [dict(SU_C_RULES[0], sink=r"(^|\.)u_suvm$"), SU_C_RULES[1], {"src": "nothing$", "extra": 1}]
+    b, f = _bs({"intra_extra_stages": {t: wrong}}, t)
+    b.errors, b.warns = [], []
+    assert f(b, "P0", 0, "fault", 1, "red_fault") == 0
+    assert f(b, "P0", 0, "busy", 1, "red_busy") == 2
+    bind.Binder.intra_extra_unmatched(b)
+    assert len(b.errors) == 1 and "INTRA-EXTRA-NO-MATCH" in b.errors[0] and "rule=0 class=rf" in b.errors[0]
+    assert len(b.warns) == 1 and "rule=2 class=None" in b.warns[0]
+    b, f = _bs({}, t)
+    b.errors, b.warns = [], []
+    bind.Binder.intra_extra_unmatched(b)
+    assert not b.errors and not b.warns

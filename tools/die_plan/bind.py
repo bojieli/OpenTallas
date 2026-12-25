@@ -1909,6 +1909,7 @@ class Binder:
         self.cross_sink_alias = {}                           # composite (dst rel, port) -> member (rel, port)
         self.cross_stages = defaultdict(list)                # (sp, dp, src ci, port) -> [as-built stages]
         self.intra_dly = defaultdict(set)                    # part -> {(src ci, port, stages)}
+        self.intra_extra_hit = set()                         # (type, rule index) of the intra_extra_stages rules in use
         self.clk_dom = defaultdict(set)                      # part -> {domain}
         self.sinks = {}                                      # (ci, port, bit) -> descriptor
         self.reset_age = defaultdict(list)                   # part -> as-built release stages of replaced resets
@@ -1933,6 +1934,7 @@ class Binder:
                     self.sinks[(ci, pn, i)] = self._classify(p, ci, pn, i, s, cnt)
         if report_open_inputs:
             self.open_input_report()
+        self.intra_extra_unmatched()
         self.counts = dict(cnt)
         if self.pc:
             self.pc.apply_sinks()
@@ -2169,11 +2171,25 @@ class Binder:
             return 0
         ptype = {x["name"]: x["type"] for x in self.plan.get("partitions", [])}.get(p)
         n = 0
-        for r in rules.get(ptype, []):
+        hit = self.__dict__.setdefault("intra_extra_hit", set())
+        for k, r in enumerate(rules.get(ptype, [])):
             if (re.search(r.get("src", ""), self.F.cells[sci].path) and re.search(r.get("port", ""), spn)
                     and re.search(r.get("sink", ""), self.F.cells[ci].path)):
                 n = max(n, int(r["extra"]))
+                hit.add((ptype, k))
         return n
+
+    def intra_extra_unmatched(self):
+        """QC-PIPE-RTL 12-25: a budgets.intra_extra_stages rule that matched no link adds no register and said nothing (the first su_c
+        rows named the sink `u_suvm`, the bound leaf is `u_suvm.u_su8`: the bind passed without the stages).  After analyse:
+        a rule with a "class" (a plan row depends on it) is an error, a rule without one a warning."""
+        hit = self.__dict__.get("intra_extra_hit", set())
+        for t, rows in sorted(((self.plan.get("budgets") or {}).get("intra_extra_stages") or {}).items()):
+            for k, r in enumerate(rows):
+                if (t, k) not in hit:
+                    (self.errors if r.get("class") else self.warns).append(
+                        f"INTRA-EXTRA-NO-MATCH type={t} rule={k} class={r.get('class')} src={r.get('src')} port={r.get('port')} "
+                        f"sink={r.get('sink')}: no intra-partition link matches, no register added")
 
     def _src_desc(self, p, s, cnt, ci, pn, i):
         """a non-OR logical source as seen from partition p"""
