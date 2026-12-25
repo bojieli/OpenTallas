@@ -415,9 +415,9 @@ def test_the_walk_comes_after_every_cheap_rule_and_is_skipped_when_one_refuses(t
     root, lane = tree(tmp_path)
     walks = []
     monkeypatch.setattr(G, "run_find", lambda args, cap, ev: walks.append(args) or (None, "x"))
-    monkeypatch.setattr(G, "_refuse_running_only", lambda t, p=None: "a running job uses it")
+    monkeypatch.setattr(G, "_refuse_running_only", lambda t, p=None, sealed_ok=False: "a running job uses it")
     assert G.refuse(str(lane / "free")) == "a running job uses it" and walks == []        # a tree a job uses is refused with NO walk
-    monkeypatch.setattr(G, "_refuse_running_only", lambda t, p=None: None)
+    monkeypatch.setattr(G, "_refuse_running_only", lambda t, p=None, sealed_ok=False: None)
     G.refuse(str(lane / "free"))
     assert len(walks) == 1 and walks[0][:1] == ["-P"] and "KEEP-TREE" in walks[0]
     walks.clear()

@@ -110,6 +110,15 @@ proc rt_insert_relay {blk it dxy tag {seat_fn rt_legal_seat}} {
   $it connect $n2
   return 1
 }
+proc rt_clock_tap {ins} {
+  foreach ck [$ins getITerms] {
+    if {[[$ck getMTerm] getName] ni {CLK CLKN} || [$ck getNet] eq "NULL"} continue
+    set cn [[$ck getNet] getName]
+    if {$cn eq "clk"} { return 0 }
+    if {[regexp {^clk_t([0-9]+)$} $cn -> i]} { return $i }
+  }
+  return ""
+}
 proc rt_net_driver_xy {net} {
   foreach it [$net getITerms] { if {[$it isOutputSignal]} { return [[$it getInst] getLocation] } }
   return {}
@@ -154,7 +163,10 @@ proc rt_launch_source {net seen} {
   }
   if {[llength $drivers] != 1} { return {} }
   set ins [lindex $drivers 0]
-  if {[string match "*DFF*" [[$ins getMaster] getName]]} { return [list $net 0 [$ins getLocation]] }
+  if {[string match "*DFF*" [[$ins getMaster] getName]]} {
+    # RESET-TAP-ORDER 12-25: an unplaced launch flop reports the origin, not a place: no location then ({}), never a distance to it
+    return [list $net 0 [expr {[$ins getPlacementStatus] in {NONE UNPLACED} ? {} : [$ins getLocation]}]]
+  }
   if {![rt_is_inv $ins] && ![rt_is_buf $ins]} { return {} }
   set inputs {}
   foreach it [$ins getITerms] {
@@ -405,14 +417,6 @@ if {[llength $rt_taps] < 2 || $rt_have < 2} {
       }
     }
   }
-  set rt_launch {}
-  foreach tp $rt_taps {
-    set i [lindex $tp 0]
-    set net [rt_tapnet $rt_blk $i]
-    if {$net eq "NULL"} continue
-    set xy [rt_launch_xy $net {}]
-    if {[llength $xy] == 2} { dict set rt_launch $i $xy }
-  }
   # (1) synchroniser flops FIRM at their tap
   # listed in ot_face_flops.txt like the face flops, so face_flops_release.tcl hands them back to DPL (PLACED) to
   # legalise next to where GPL kept them (a FIRM DFFASRHQN pair is not row/padding-legal for check_placement)
@@ -432,8 +436,28 @@ if {[llength $rt_taps] < 2 || $rt_have < 2} {
   }
   }
   close $rt_out
+  # RESET-TAP-ORDER 12-25 (phy_bridge__8_12: 28 of 31 reset pins re-pointed to tap 1, up to 4.1 mm, TT setup -1893 ps): the launch positions are read
+  # AFTER (1).  Read before it, every u_rsync flop was still unplaced, all taps lay at the origin at the same distance and the first tap won each flop.
+  # A launch flop that is still unplaced counts at its tap point, where (1) or the reset tree wants it.
+  set rt_launch {}; set rt_unplaced {}
+  foreach tp $rt_taps {
+    set i [lindex $tp 0]
+    set net [rt_tapnet $rt_blk $i]
+    if {$net eq "NULL"} continue
+    set source [rt_launch_source $net {}]
+    if {[llength $source] != 3} continue
+    set xy [lindex $source 2]
+    if {[llength $xy] != 2} { set xy [lrange $tp 1 2]; lappend rt_unplaced $i }
+    dict set rt_launch $i $xy
+  }
+  if {[llength $rt_unplaced]} { puts "OT_RESET_TAPS launch flop not placed yet on tap(s) $rt_unplaced: the tap point is used" }
+  if {[dict size $rt_launch] > 1 && [llength [lsort -unique [dict values $rt_launch]]] == 1
+      && [llength [lsort -unique [lmap tp $rt_taps {lrange $tp 1 2}]]] > 1} {
+    error "OT_RESET_TAPS the launch flops of all [dict size $rt_launch] taps report one location ([lindex [dict values $rt_launch] 0]): no nearest tap can be chosen"
+  }
   # (2) FIRM flops -> nearest tap's synchroniser nets
   set rt_moved 0; set rt_keep 0; set rt_nopol 0; set rt_aff_refused 0; set rt_aff_l {}; set rt_relay_todo {}; set rt_relay_done 0
+  set rt_hop0 0; set rt_hop1 0; set rt_own 0; set rt_other 0; set rt_noclk 0; set rt_other_max 0; set rt_over {}
   set rt_cnt {}; set rt_leaf_n 0; set rt_leaf_max 0; set rt_leaf_bad {}
   foreach ins [$rt_blk getInsts] {
     # rt_repoint_only (landing_placement.tcl, after the landed line moved stations): only those flops
@@ -483,6 +507,18 @@ if {[llength $rt_taps] < 2 || $rt_have < 2} {
         }
       }
     }
+      # RESET-TAP-ORDER 12-25: the farthest pin before and after, so a log shows whether the re-point helped
+      if {[dict exists $rt_launch $k]} {
+        lassign [dict get $rt_launch $k] lx ly
+        set d_k [expr {abs($x - $lx) + abs($y - $ly)}]
+        if {$d_k > $rt_hop0} { set rt_hop0 $d_k }
+      }
+      if {$bd > $rt_hop1} { set rt_hop1 $bd }
+      if {[info exists rt_postplace] && $rt_postplace} {
+        set ck_i [rt_clock_tap $ins]
+        if {$ck_i eq ""} { incr rt_noclk } elseif {$ck_i eq $best} { incr rt_own } else { incr rt_other; if {$bd > $rt_other_max} { set rt_other_max $bd } }
+        if {$bd > 350 * $rt_dbu} { lappend rt_over "[$ins getName]/[[$it getMTerm] getName]:tap$best:[format %.1f [expr {$bd/double($rt_dbu)}]]um" }
+      }
       if {$best eq ""} { error "OT_RESET_LEAF no equal-polarity reset terminal for [$ins getName]" }
       dict incr rt_cnt $best
       incr rt_leaf_n
@@ -525,6 +561,10 @@ if {[llength $rt_taps] < 2 || $rt_have < 2} {
       }
     }
     puts [rt_relay_report $rt_relay_todo $rt_relay_done [expr {[info exists ::env(OT_RESET_RELAY)] ? $::env(OT_RESET_RELAY) : 0}]]
+  }
+  puts "OT_RESET_TAPS_HOP pin to launch flop, farthest: [format %.1f [expr {$rt_hop0/double($rt_dbu)}]] um before, [format %.1f [expr {$rt_hop1/double($rt_dbu)}]] um after"
+  if {[info exists rt_postplace] && $rt_postplace} {
+    puts "OT_RESET_TAPS_CHECK after placement: $rt_own reset pins on the tap of their own clock, $rt_other on another tap (farthest [format %.1f [expr {$rt_other_max/double($rt_dbu)}]] um), $rt_noclk without a clock tap net; [llength $rt_over] farther than 350 um: [lrange $rt_over 0 19]"
   }
   if {$rt_aff_refused} { puts "OT_RESET_AFFINITY_REFUSED $rt_aff_refused affinity override(s) refused (relay driver beyond or unmeasurable at $::env(OT_RESET_AFFINITY_MAX_DRIVER_UM) um), nearest tap used: [lrange $rt_aff_l 0 19]" }
   puts "OT_RESET_TAPS [llength $rt_taps] taps ([llength $rt_bad] without a synchroniser: their flops use the nearest tap that has one), $rt_sync synchroniser flops FIRM at their taps; FIRM flop reset/epoch pins: $rt_moved re-pointed (nearest tap, or the clock tap under TAP-PAIR AFFINITY), $rt_keep already there, $rt_nopol without a same-polarity net (kept); per tap: [lsort -stride 2 -integer -index 0 $rt_cnt]"
