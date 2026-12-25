@@ -106638,3 +106638,4 @@ intel3: ok
 - 2026-12-24 22:59 PST DIED [HEAD-DRC-FIX] ot-run oth-ubuntu-455326-1798181942 on mighty-parakeet: rc=1 after 32 s, ended 06:59:31, log /srv/opentallas-scratch2/claude/HEAD-DRC-FIX/slw_st_a_v2_R3/win.out, cmd: --hosts epyc13 --dir /srv/opentallas-scratch2/claude/HEAD-DRC-FIX/slw_st_a_v2_R3 --mem 24 --threads 2 -- bash /srv/opentallas-scratch2/claud | class=TOOL-TRACEBACK cause=TypeError: Wrong number or type of arguments for overloaded function 'dbBox_getBox'.
 - 2026-12-24 23:00 PST FLEET epyc8 disk 23:00 PST: 98% used, 204 GB free (posted on change only: bucket or >=15 GB step; last 249 GB)
 - 2026-12-24 23:00 PST FLEET-FIX [WS-DISK -> COORD] workstation / is back above 10 GB free (105 GB) at 2026-12-25T07:00:01Z.
+- OPS-LANE 23:00 PST trend: epyc10 scratch2 147565 MB (floor 50 GB), epyc14 scratch2 261347 MB (floor 150 GB).

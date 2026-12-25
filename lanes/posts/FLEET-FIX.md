@@ -5239,3 +5239,4 @@
 - 2026-12-24 22:46 PST URGENT workstation / (md0p1) below 8 GB free: 6 GB at 06:46Z
 - 2026-12-24 22:51 PST URGENT workstation / (md0p1) below 8 GB free: 7 GB at 06:51Z
 - 2026-12-24 22:56 PST URGENT workstation / (md0p1) below 8 GB free: 7 GB at 06:56Z
+- 2026-12-24 23:00 PST FLEET-FIX [WS-DISK -> COORD] workstation / is back above 10 GB free (105 GB) at 2026-12-25T07:00:01Z.
