@@ -174,7 +174,10 @@ def main(argv, guard=None, rmtree=None, rootrm=None, root_ok=None):
     if opts[:1] == ["--temp-folder"]:                   # TEMP-COPY 12-25
         if len(opts) != 2 or rest or not os.path.isdir(opts[1]):
             print("ot-delete: --temp-folder takes one existing folder", file=sys.stderr); return 2
-        print(load_temp_copy().make_folder(opts[1])); return 0
+        try:
+            print(load_temp_copy().make_folder(opts[1])); return 0
+        except ValueError as e:
+            print("ot-delete: --temp-folder: %s" % e, file=sys.stderr); return 2
     if "--temp-copy-of" in opts:
         dry = "--dry" in opts
         a = [x for x in opts if x != "--dry"] + rest

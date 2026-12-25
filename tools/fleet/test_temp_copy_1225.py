@@ -1,5 +1,5 @@
 """TEMP-COPY 12-25: a job may remove its own temporary copy of a listed database, and nothing else, through ot-delete --temp-copy-of"""
-import hashlib, importlib.machinery, importlib.util, json, mmap, os, shutil, subprocess, sys
+import hashlib, importlib.machinery, importlib.util, json, mmap, os, re, shutil, subprocess, sys
 
 import pytest
 
@@ -21,6 +21,10 @@ class Guard:
 
     def live_usage_refusal(self, t, fresh=False):
         return self.used
+
+
+if os.getsid(0) == 0:                    # the merge gate's `unshare -rpf`: the session leader is outside the namespace; begin a session of our own, as a job would
+    os.setsid()
 
 
 @pytest.fixture
@@ -108,6 +112,15 @@ def test_only_a_folder_of_the_same_job(w, capsys, monkeypatch):
     job = T.job_id()
     monkeypatch.setattr(T, "job_id", lambda: job + "x")
     kept(w, capsys, "another job")
+
+
+def test_a_job_whose_session_cannot_be_named_gets_no_folder_and_removes_nothing(w, capsys, monkeypatch):
+    monkeypatch.setattr(T, "UNIT", re.compile("(?!)"))
+    monkeypatch.setattr(T.os, "getsid", lambda pid: 0)
+    before = sorted(os.listdir(w.tmp))
+    assert w.otd.main(["--temp-folder", str(w.tmp)], guard=w.guard) == 2 and "can't be identified" in capsys.readouterr().err
+    assert sorted(os.listdir(w.tmp)) == before
+    kept(w, capsys, "can't be identified")
 
 
 def test_another_session_is_another_job(w):
