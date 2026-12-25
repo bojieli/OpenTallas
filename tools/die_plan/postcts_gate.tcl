@@ -244,6 +244,7 @@ set arr [lsort -real $arr]
 # TT-VCLK-MEASURED 12-25: the TT setup estimate times the ports against the measured arrival, as sign-off does; the band below still
 # compares the measurement with the plan value.  A kit from before that change (no ot_vclk_tt_bind in its helper) keeps the plan value.
 set ot_pg_port_vclk plan
+set ot_pg_ws_plan [expr {[sta::worst_slack_cmd max] * 1e12}]
 set ot_pg_vf [file join [file dirname [file normalize [info script]]] vclk_measured_hold.tcl]
 if {$ot_pg_C eq "TT" && [file isfile $ot_pg_vf]} {
   source $ot_pg_vf
@@ -273,10 +274,12 @@ set v [expr {$n && $ot_pg_band_verdict ne "FAIL" ? "PASS" : "FAIL"}]
 # KIT-OPS-5 11-14 (FABLE-METHOD lever 4, COORD): fail closed.  A post-CTS TT setup estimate below OT_POSTCTS_SETUP_STOP_PS
 # (default -150 ps; 0 or "off" disables) cannot be closed by routing (a route adds no register and moves no tap): the verdict is FAIL
 # with the SETUP_TRIAGE marker, which the kit runner treats as a stop whatever the band policy (the row becomes PLAN-TRIAGE).
+# TT-VCLK-MEASURED 12-25: the estimate now uses the measured arrival; the stop needs the plan value below the limit too, so no type is
+# newly stopped by the change of reference (only sign-off blocks, OWNER 11-03).
 set ot_pg_stop -150.0
 if {[info exists ::env(OT_POSTCTS_SETUP_STOP_PS)]} { set ot_pg_stop $::env(OT_POSTCTS_SETUP_STOP_PS) }
 set ot_pg_triage 0
-if {$ot_pg_C eq "TT" && $n && [string is double -strict $ot_pg_stop] && $ot_pg_stop < 0 && $ws < $ot_pg_stop} {
+if {$ot_pg_C eq "TT" && $n && [string is double -strict $ot_pg_stop] && $ot_pg_stop < 0 && $ws < $ot_pg_stop && $ot_pg_ws_plan < $ot_pg_stop} {
   set ot_pg_triage 1
   set v FAIL
 }

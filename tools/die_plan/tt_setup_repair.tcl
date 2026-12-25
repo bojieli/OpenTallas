@@ -636,7 +636,13 @@ if {[info exists ::ot_ov_stop] && $::ot_ov_stop ne ""} {
   exit 6
 }
 puts "OT_TT_SETUP_REPAIR cells [expr {[llength [get_cells *]] - $n0}] added; wns [format %.2f $w0] -> [format %.2f $w1] tns [format %.2f $t0] -> [format %.2f $t1]"
-if {$ot_tt_vclk ne ""} { ot_vclk_tt_check $ot_tt_vclk }
 set out $::env(ODB); if {[info exists ::env(OUT)] && $::env(OUT) ne ""} { set out $::env(OUT) }
+if {$ot_tt_vclk ne "" && ![ot_vclk_tt_check $ot_tt_vclk]} {
+  # run_kit.sh reloads OUT, tt_setup_keep.py sees no change and keeps the input database; the new guide would not belong to it
+  if {[file normalize $out] ne [file normalize $::env(ODB)]} { file copy -force $::env(ODB) $out }
+  if {[info exists ::env(OT_TT_SETUP_GUIDE)] && $::env(OT_TT_SETUP_GUIDE) ne ""} { file delete $::env(OT_TT_SETUP_GUIDE) }
+  puts "OT_TT_SETUP_REPAIR repaired database dropped (clock arrival moved)"
+  exit 0
+}
 write_db $out
 puts "OT_TT_SETUP_REPAIR wrote $out"

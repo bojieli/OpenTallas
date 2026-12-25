@@ -102,6 +102,7 @@ proc ot_vmh_pinreg_mean {} {
       if {[dict exists $regs $i]} { dict set bnd $i 1 }
     }
   }
+  set ::ot_vmh_bnd_pins [lmap i [dict keys $bnd] {dict get $regs $i}]      ;# clock pins of the boundary registers (ot_vmt_measure)
   set sum 0.0; set n 0; set bad 0; set clocks {}; set pcs {}; set pcn {}
   if {[llength [info commands ot_cf_refresh]]} { catch {ot_cf_refresh} }
   dict for {i unused} $bnd {
@@ -199,8 +200,15 @@ proc ot_vmt_select {percl bad} {
   if {$n == 0} { error "several clocks ([dict keys $percl]) and none is the local clock" }
   return [list [expr {$sum / $n}] $n clk_taps]
 }
+# is this clock pin on a hard macro?
+proc ot_vmt_hard_pin {p} { return [[[sta::sta_to_db_inst [$p instance]] getMaster] isBlock] }
 proc ot_vmt_measure {} {
   lassign [ot_vmh_pinreg_mean] mean n bad ncl
+  # only hard macros at the boundary (S81 BF wing): sign-off adds the clock tree inside the macro (signoff.py FF_HARD_*, about 297 ps on
+  # the wing), which this netlist does not show.  No value from here is comparable, so the caller keeps the plan value and marks it.
+  set soft 0
+  foreach p $::ot_vmh_bnd_pins { if {![ot_vmt_hard_pin $p]} { set soft 1; break } }
+  if {!$soft && [llength $::ot_vmh_bnd_pins]} { error "the boundary has only hard macros ([llength $::ot_vmh_bnd_pins]); sign-off adds the clock tree inside them" }
   return [ot_vmt_select $::ot_vmh_percl $bad]
 }
 # No gate here (OWNER 11-03: only sign-off blocks; COORD 12-25): an arrival that cannot be measured, or one that moved, is a loud mark
@@ -218,10 +226,12 @@ proc ot_vclk_tt_bind {virt} {
   return $mean
 }
 # the value the step worked with must still be the built tree's when the step ends
+# -> 1 = keep the repaired database, 0 = the tree moved: the caller hands back the database from before the repair
 proc ot_vclk_tt_check {used} {
-  if {$used eq ""} { return }
-  if {[catch {ot_vmt_measure} m]} { ot_vclk_tt_mark "NOT CHECKED at the end of the step: [string map {\n { }} $m]"; return }
+  if {$used eq ""} { return 1 }
+  if {[catch {ot_vmt_measure} m]} { ot_vclk_tt_mark "NOT CHECKED at the end of the step: [string map {\n { }} $m]"; return 1 }
   lassign $m mean n fam
-  if {abs($mean - $used) > 20.0} { ot_vclk_tt_mark [format "MOVED: port timing used %.3f ps, the built tree arrives at %.3f ps (limit 20)" $used $mean]; return }
+  if {abs($mean - $used) > 20.0} { ot_vclk_tt_mark [format "MOVED: port timing used %.3f ps, the built tree arrives at %.3f ps (limit 20); the database from before the repair stays" $used $mean]; return 0 }
   puts [format "OT_TT_VCLK check used %.3f built %.3f PASS" $used $mean]
+  return 1
 }

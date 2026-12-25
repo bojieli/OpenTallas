@@ -28,11 +28,13 @@ def _kit(kd, contract=None, ff=202.5):
     return kd
 
 
-def _tcl(kd, percl, body, bad=0):
+def _tcl(kd, percl, body, bad=0, pins="ff1 ff2"):
     """the kit's real helper; only the netlist query and the STA command are stubs"""
     script = f"""
 source {{{kd / 'vclk_measured_hold.tcl'}}}
-proc ot_vmh_pinreg_mean {{}} {{ set ::ot_vmh_percl $::PERCL; return [list 0 0 $::BAD 0] }}
+proc ot_vmh_pinreg_mean {{}} {{ set ::ot_vmh_percl $::PERCL; set ::ot_vmh_bnd_pins $::PINS; return [list 0 0 $::BAD 0] }}
+proc ot_vmt_hard_pin {{p}} {{ return [string match hard* $p] }}
+set ::PINS {{{pins}}}
 proc set_clock_latency {{args}} {{ puts "LATENCY $args" }}
 set ::PERCL {{{percl}}}; set ::BAD {bad}; set ::env(OT_VCLK_TT) 250.0
 {body}
@@ -72,9 +74,61 @@ def test_no_usable_measurement_is_a_loud_mark_and_never_an_error(tmp_path, percl
 @needs_tcl
 @pytest.mark.parametrize("used,ok", [(342.112, True), (323.0, True), (321.0, False), (250.0, False)])
 def test_a_value_more_than_20_ps_off_the_built_tree_is_marked(tmp_path, used, ok):
-    r = _tcl(_kit(tmp_path / "k"), BRIDGE, f"ot_vclk_tt_check {used}")
+    r = _tcl(_kit(tmp_path / "k"), BRIDGE, f"puts KEEP=[ot_vclk_tt_check {used}]")
     assert r.returncode == 0, r.stderr
-    assert ("OT_TT_VCLK MARK MOVED" in r.stdout) is not ok and ("PASS" in r.stdout) is ok
+    assert ("OT_TT_VCLK MARK MOVED" in r.stdout) is not ok and ("PASS" in r.stdout) is ok and f"KEEP={int(ok)}" in r.stdout
+
+
+@needs_tcl
+@pytest.mark.parametrize("pins,measured", [("hard1 hard2", False), ("hard1 ff1", True), ("ff1", True)])
+def test_a_boundary_of_hard_macros_only_keeps_the_plan_value(tmp_path, pins, measured):
+    """sign-off adds the clock tree inside the macros (S81 BF wing, about 297 ps); the bare pin arrival is no reference"""
+    r = _tcl(_kit(tmp_path / "k"), BRIDGE, "ot_vclk_tt_bind vclk", pins=pins)
+    assert r.returncode == 0, r.stderr
+    assert ("LATENCY" in r.stdout) is measured and ("MARK NOT MEASURED, plan value used: the boundary has only hard macros" in r.stdout) is not measured
+
+
+def _block(text, start, end):
+    return text[text.index(start):text.index(end, text.index(start))]
+
+
+@needs_tcl
+@pytest.mark.parametrize("ms", [0, 1])
+def test_the_two_scene_session_reads_the_tt_scene(tmp_path, ms):
+    b = _block((HERE / "tt_setup_repair.tcl").read_text(), 'set ot_tt_vclk ""', "proc ot_tt_wns")
+    (tmp_path / "vclk_measured_hold.tcl").write_text('proc ot_vclk_tt_bind {v} { return "scene=[expr {[info exists ::ot_ioref_scene] ? $::ot_ioref_scene : {}}]" }\n')
+    f = tmp_path / "t.tcl"
+    f.write_text(f"set ot_postplace 0; set ot_ms {ms}; set virt vclk\n{b}\nputs $ot_tt_vclk\n")
+    r = subprocess.run([TCLSH, str(f)], text=True, capture_output=True)
+    assert r.returncode == 0 and r.stdout.strip() == ("scene=TC" if ms else "scene="), r.stderr
+
+
+@needs_tcl
+@pytest.mark.parametrize("keep", [0, 1])
+def test_a_moved_tree_hands_back_the_database_from_before_the_repair(tmp_path, keep):
+    b = _block((HERE / "tt_setup_repair.tcl").read_text(), "set out $::env(ODB)", "write_db $out")
+    for n, t in (("in.odb", "before"), ("guide", "new")):
+        (tmp_path / n).write_text(t)
+    f = tmp_path / "t.tcl"
+    f.write_text(f"""set ::env(ODB) {tmp_path}/in.odb; set ::env(OUT) {tmp_path}/out.odb; set ::env(OT_TT_SETUP_GUIDE) {tmp_path}/guide
+set ot_tt_vclk 342.0; proc ot_vclk_tt_check {{u}} {{ return {keep} }}
+{b}
+set f [open $out w]; puts -nonewline $f repaired; close $f
+""")
+    r = subprocess.run([TCLSH, str(f)], text=True, capture_output=True)
+    assert r.returncode == 0, r.stderr
+    assert (tmp_path / "out.odb").read_text() == ("repaired" if keep else "before") and (tmp_path / "guide").exists() is bool(keep)
+
+
+@needs_tcl
+@pytest.mark.parametrize("plan,meas,stop", [(-60, -160, 0), (-160, -60, 0), (-160, -170, 1), (-10, -20, 0)])
+def test_the_setup_stop_hits_no_type_only_because_of_the_new_reference(tmp_path, plan, meas, stop):
+    g = (HERE / "postcts_gate.tcl").read_text()
+    b = _block(g, "set ot_pg_stop -150.0", "set fh ")
+    f = tmp_path / "t.tcl"
+    f.write_text(f"set ot_pg_C TT; set n 5; set ws {meas}; set ot_pg_ws_plan {plan}; set v PASS; set ot_pg_triage 0\n{b}\nputs TRIAGE=$ot_pg_triage\n")
+    r = subprocess.run([TCLSH, str(f)], text=True, capture_output=True)
+    assert f"TRIAGE={stop}" in r.stdout, r.stdout + r.stderr
 
 
 def test_the_reference_is_the_one_sign_off_takes(tmp_path):

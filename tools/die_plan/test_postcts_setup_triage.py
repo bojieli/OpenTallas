@@ -49,7 +49,7 @@ def test_gate_tcl_decision(ws, stop, expect):
     i = src.index("set ot_pg_stop -150.0")
     j = src.index("set fh [open /work/postcts_gate_")
     block = src[i:j]
-    script = (f"set n 5\nset ot_pg_C TT\nset ws {ws}\nset v PASS\n" + (f"set ::env(OT_POSTCTS_SETUP_STOP_PS) {stop}\n" if stop != "" else "")
+    script = (f"set n 5\nset ot_pg_C TT\nset ws {ws}\nset ot_pg_ws_plan {ws}\nset v PASS\n" + (f"set ::env(OT_POSTCTS_SETUP_STOP_PS) {stop}\n" if stop != "" else "")
               + block + "puts \"T=$ot_pg_triage V=$v\"\n")
     r = subprocess.run(["tclsh"], input=script, capture_output=True, text=True)
     assert f"T={expect}" in r.stdout, r.stdout + r.stderr
