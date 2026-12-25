@@ -107220,3 +107220,4 @@ intel3: ok
   NO-PROGRESS epyc14 v3a3_rt - stage 0.0 h job 77.6 h: no stage log, cpu idle 0.0 cores, job 77.6 h (hung)
   NO-PROGRESS intel3 v3a2_plan - stage 0.0 h job 78.3 h: no stage log, cpu idle 0.0 cores, job 78.3 h (hung)
 - 2026-12-25 00:53 PST DIED [hub-coord] ot-run oth-ubuntu-2078665-1798188700 on tolerant-swine: rc=1 after 118 s, ended 00:53:27, log /srv/opentallas-scratch2/claude/hub-coord/lanes/evidence/S81-CORE-LIBS-1225/log/gensdc.txt, cmd: --mem 8 --threads 1 --disk 1 --hosts epyc14 --dir /srv/opentallas-scratch2/claude/S81-LEAF-LIBS/t74/regen -- env PYTHONDONTWRITEBYTECODE=1 p | class=TOOL-TRACEBACK cause=reset_tree.ResetError: type ot_s81sl_leaf__t74: cannot uniquely resolve hard-core pin table inputs/core_pins/o
+- 2026-12-25 00:54 PST ALERT [OT-TOOLS-SYNC -> COORD] runtime sync FAILED, rt/current stays f9e6f537a417: RuntimeError: /srv/opentallas-scratch2/claude/rt: 87 GB free < 100 GB (OT_RT_MIN_FREE_GB); nothing written (pruned 1)
