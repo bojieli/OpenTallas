@@ -173,9 +173,6 @@ def _gen_kit(tmp_path, monkeypatch, lef_text, reconcile=False):
         P.types["fa"]["clock_pin_reconcile"] = {MASTER: str(PINS)}
     monkeypatch.setattr(gen_phys, "type_macros",
                         lambda P_, tn, root=None: [("u_r0.u_s1", MASTER, str(f), str(lib), 10.0, 20.0, "R0")])
-    import core_view_db             # the made-up view bears the name of a core with proven views: these tests are about the staging before that check
-    monkeypatch.setattr(core_view_db, "table", lambda path=None: {})
-    monkeypatch.setattr(core_view_db, "wrong_views", lambda path=None: {})
     return gen_phys.write_type_kit(P, "fa", tmp_path / "out", [], root=tmp_path)
 
 
@@ -194,6 +191,9 @@ def test_generation_obstructs_the_window_with_and_without_the_reconcile_key(tmp_
     assert ("rows" in rec) is reconcile
     assert "OT_CFG7_NET1454_OBS type fa" in capsys.readouterr().out
     assert GL.cfg7_net1454_obs(kd) == ([], True)
+    import core_view_db as CVD
+    row, = json.loads((kd / CVD.RECEIPT).read_text())["rows"]                      # the generator rewrote it: reported, no stop
+    assert row["status"] == "rewritten" and row["source_sha256"] == hashlib.sha256(lef([STUB]).encode()).hexdigest()
 
 
 def test_generation_strips_the_false_port_and_obstructs_it_once(tmp_path, monkeypatch):
@@ -210,7 +210,11 @@ def test_generation_strips_the_false_port_and_obstructs_it_once(tmp_path, monkey
 def test_generation_is_idempotent_over_a_regeneration(tmp_path, monkeypatch):
     kd = _gen_kit(tmp_path, monkeypatch, lef([STUB]))
     first = (kd / "macros" / "ot_s81_cfg7_seq_bfp.lef").read_bytes()
-    kd2 = _gen_kit(tmp_path / "again", monkeypatch, (kd / "macros" / "ot_s81_cfg7_seq_bfp.lef").read_text())
+    again = (kd / "macros" / "ot_s81_cfg7_seq_bfp.lef").read_text()
+    with pytest.raises(ValueError, match="CORE-VIEW-UNPROVEN ot_s81_cfg7_seq_bfp.lef"):       # nothing left to rewrite: a made-up view of a listed core stops
+        _gen_kit(tmp_path / "stops", monkeypatch, again)
+    monkeypatch.setenv("OT_CORE_VIEW_UNPROVEN", "ot_s81_cfg7_seq_bfp.lef:" + hashlib.sha256(again.encode()).hexdigest())
+    kd2 = _gen_kit(tmp_path / "again", monkeypatch, again)
     assert (kd2 / "macros" / "ot_s81_cfg7_seq_bfp.lef").read_bytes() == first
     assert json.loads((kd2 / C.RECEIPT).read_text())["net1454_obs"][0]["added"] is False
 

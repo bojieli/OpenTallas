@@ -10141,7 +10141,7 @@ def write_type_kit(P, tn, out, rtl_files, util=0.5, proof=False, root=None, hold
         for _row in _CPA.stage_kit_cfg7_obs(kd, {m: kd / "macros" / f.name for m, f in _cfg7_src.items()}, _cfg7_src):
             print("OT_CFG7_NET1454_OBS type %s: %s" % (tn, json.dumps(_row)))
         import core_view_db as _CVD        # CORE-CUTS 12-25: the views without cut blockages let a parent via land beside a core cut; last step on macros/*.lef
-        _CVD.stage_kit(kd)
+        _CVD.stage_kit(kd, sources={Path(_CR.resolve(lf, base)).name: _CR.resolve(lf, base) for _i, _m, lf, *_r in macros if lf})
     srcs = []
     for f in rtl_files:
         dst = kd / "rtl" / Path(f).name

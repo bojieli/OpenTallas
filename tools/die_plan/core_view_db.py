@@ -685,6 +685,13 @@ def _sha(b):
 ACCEPT = "OT_CORE_VIEW_UNPROVEN"            # "core.lef:0123456789ab,..." = these unproven views, by sha, are accepted for this kit; it stands in the receipt
 
 
+def _source_sha(path):
+    try:
+        return _sha(Path(path).read_bytes()) if path else None
+    except OSError:
+        return None
+
+
 def named_db(lef):
     """the database that KIT/macros/<master>.odb.sha names for the view (gen_phys.name_core_databases), or None"""
     import view_sources
@@ -695,13 +702,15 @@ def named_db(lef):
     return f, t[0] if t and re.fullmatch(r"[0-9a-f]{64}", t[0]) else None
 
 
-def stage_kit(kit, rows=None, store=None, log=print, accept=None, wrong=None):
+def stage_kit(kit, rows=None, store=None, log=print, accept=None, wrong=None, sources=None):
     """every kit macros/<name>.lef that is a listed present view becomes the proven view of the same core build (cut blockages added; pins, size and
     netlist view unchanged).  A proven view that the store lacks stops: a kit must not silently keep the view without cuts.
     12-25 (COORD, ot_s81_cfg7_seq_bfp c480e4ed3a22): another view of a listed core stops too, and so does a view whose kit names another database than the
     one it was proven against.  OT_CORE_VIEW_UNPROVEN accepts single views by sha.  The kit then names the proven database in macros/<master>.odb.sha.
     A view of wrong_views.tsv is replaced where core_cuts.tsv has the right one, else it stops; it can't be accepted.
-    -> receipt rows (KIT/core_cuts.json): replaced | proven (was already the proven view) | accepted (unproven, named in OT_CORE_VIEW_UNPROVEN)"""
+    sources {name: the file the staged view was copied from}: a view the generator itself rewrote (pruned pins, opened or added blockages) has a sha nobody
+    can list; it is reported, not stopped (COORD 12-25).  Without a readable source the view counts as untouched.
+    -> receipt rows (KIT/core_cuts.json): replaced | proven (was already the proven view) | accepted (unproven, named in OT_CORE_VIEW_UNPROVEN) | rewritten"""
     import lef_override
     rows = table() if rows is None else rows
     store = Path(store or lef_override.store_dir())
@@ -726,9 +735,15 @@ def stage_kit(kit, rows=None, store=None, log=print, accept=None, wrong=None):
             stop.append(f"{lef.name} {have[:12]}: WRONG VIEW, {w['reason']}")
             continue
         if row is None:
-            if any(lef.name == x.split(":")[0] and have.startswith(x.split(":")[1]) for x in accept):
+            src = _source_sha((sources or {}).get(lef.name))
+            if (lef.name, src) in wrong:
+                stop.append(f"{lef.name} {have[:12]}: rewritten from the WRONG VIEW {src[:12]}, {wrong[(lef.name, src)]['reason']}")
+            elif any(lef.name == x.split(":")[0] and have.startswith(x.split(":")[1]) for x in accept):
                 out.append(dict(name=lef.name, status="accepted", sha256=have, db_sha256=db, by=ACCEPT))
                 log(f"OT_CORE_CUTS WARNING {lef.name} {have[:12]}: unproven view of this core, accepted by {ACCEPT}")
+            elif src and src != have:
+                out.append(dict(name=lef.name, status="rewritten", sha256=have, source_sha256=src, source=str(sources[lef.name]), source_listed=(lef.name, src) in rows, db_sha256=db))
+                log(f"OT_CORE_CUTS WARNING {lef.name} {have[:12]}: rewritten by the generator from {src[:12]}, never compared with the core's database")
             else:
                 stop.append(f"{lef.name} {have[:12]}: a view of this core that was never compared with its database; it may hide its metal and via cuts")
             continue

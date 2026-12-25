@@ -360,6 +360,41 @@ def test_a_wrong_view_is_replaced_or_stops_and_is_never_accepted(tmp_path):
             C.stage_kit(k, table, store, log=said.append, accept=acc, wrong=wrong)
 
 
+def test_a_view_the_generator_rewrote_is_reported_and_an_untouched_one_stops(tmp_path):
+    k, store, rows, new = cuts_kit(tmp_path)
+    lef, src = k / "macros/core.lef", tmp_path / "plan/core.lef"
+    src.parent.mkdir()
+    src.write_bytes(b"MACRO core\nplan\n")
+    lef.write_bytes(b"MACRO core\nplan\nOBS\n")
+    said = []
+    r, = C.stage_kit(k, rows, store, log=said.append, accept="", wrong={}, sources={"core.lef": src})
+    assert r["status"] == "rewritten" and r["source_sha256"] == C._sha(src.read_bytes()) and r["source_listed"] is False
+    assert json.loads((k / C.RECEIPT).read_text())["rows"] == [r] and any("rewritten by the generator" in x for x in said)
+    assert lef.read_bytes() == b"MACRO core\nplan\nOBS\n" and not (k / "macros/core.odb.sha").exists()      # nothing claims it is proven
+    stops = lambda **q: pytest.raises(ValueError, match=q.pop("match", "never compared"))      # noqa: E731
+    lef.write_bytes(src.read_bytes())
+    with stops():                                                             # as in the plan: untouched
+        C.stage_kit(k, rows, store, log=said.append, accept="", wrong={}, sources={"core.lef": src})
+    lef.write_bytes(b"MACRO core\nother\n")
+    for sources in (None, {}, {"core.lef": tmp_path / "absent.lef"}, {"x.lef": src}):          # no source to compare with
+        with stops():
+            C.stage_kit(k, rows, store, log=said.append, accept="", wrong={}, sources=sources)
+    lef.write_bytes(b"MACRO core\nold\n")                                      # a listed view is replaced whatever the plan's file was
+    assert [r["status"] for r in C.stage_kit(k, rows, store, log=said.append, accept="", wrong={}, sources={"core.lef": src})] == ["replaced"]
+    assert lef.read_bytes() == new
+
+
+def test_a_wrong_view_stops_untouched_and_rewritten(tmp_path):
+    k, store, rows, _ = cuts_kit(tmp_path)
+    lef, src = k / "macros/core.lef", tmp_path / "plan.lef"
+    src.write_bytes(b"MACRO core\nplan\n")
+    row = dict(db_sha256="cd" * 32, reason="drawn from another version")
+    for data, name in ((b"MACRO core\nplan\n", src.read_bytes()), (b"MACRO core\nplan\nOBS\n", src.read_bytes()), (b"MACRO core\nplan\nOBS\n", b"MACRO core\nplan\nOBS\n")):
+        lef.write_bytes(data)
+        with pytest.raises(ValueError, match="WRONG VIEW.*drawn from another version"):
+            C.stage_kit(k, rows, store, log=lambda *_: None, accept="core.lef:" + C._sha(data), wrong={("core.lef", C._sha(name)): row}, sources={"core.lef": src})
+
+
 def test_a_note_of_the_table_is_said(tmp_path):
     k, store, rows, _ = cuts_kit(tmp_path)
     t = tmp_path / "t.tsv"
@@ -399,7 +434,7 @@ def test_the_committed_table_reads():
 def test_generation_calls_the_step_after_the_last_view_change():
     s = Path(C.__file__).with_name("gen_phys.py").read_text()
     assert s.count("core_view_db as _CVD") == 1
-    assert s.index("_CPA.stage_kit_cfg7_obs(") < s.index("_CVD.stage_kit(kd)") < s.index("srcs.append(f\"/work/rtl/{Path(f).name}\")")
+    assert s.index("_CPA.stage_kit_cfg7_obs(") < s.index("_CVD.stage_kit(kd, sources=") < s.index("srcs.append(f\"/work/rtl/{Path(f).name}\")")
 
 
 def test_a_repair_that_does_not_do_its_job_stops(tmp_path, monkeypatch):
