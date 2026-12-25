@@ -84185,3 +84185,15 @@ intel3: ok
 - OPS-LANE 05:15 PST trend: epyc10 scratch2 136295 MB (floor 50 GB), epyc14 scratch2 257532 MB (floor 150 GB).
 - 2026-12-25 05:15 PST NOTICE [NOPROG-WATCHDOG -> SIGN-QC-QFD-OWN] NO-PROGRESS on your own kit /srv/opentallas-scratch2/claude/QC-KRUN-2/cl89a/pack/odb (epyc13 oth-ubuntu-662710-1798160958 otrun, job 12.1 h): no new non-iteration log line for 12.0 h; last meaningful line 12.0 h ago (5/5 lines). Not cancelled (lane-own kit, COORD 11-22): cancel it yourself with ot-run --cancel <unit> if it cannot sign, or post KEEP oth-ubuntu-662710-1798160958 <why>.
 - 2026-12-25 05:16 PST FLEET bigproc intel2 05:16 PST: BIG pid 3210038 ppid 3209973 PSS 32.4 GB cgroup /user.slice/user-1000.slice/session-13458254.scope cmd: python3 -I kvchain.py /home/ubuntu/coord/lanes/evidence/KV-PV-S2/inserted-registers/kv3_pc/grpcheck.py cl23.v | parent: timeout 600 python3 -I kvchain.py /home/ubuntu/coord/lanes/evidence/KV-PV-S2/inserted-registers/kv3_pc/grpcheck.py cl23.v (outside ot-run; reported only, nothing stopped)
+- 2026-12-25 05:16 PST FLEET-FIX HOST TABLE 13:16Z (from ot-run --status; read before submitting: existing lane folders only on DRAINING hosts; no kits/binds/routes on intel2 until its scratch2 > 200 GB)
+  | host | admits memory | waiters | scratch2 | new folders |
+  |---|---|---|---|---|
+  | intel2 | 53 GB | 2 (93 GB, oldest 0.1 h) | 197 GB free | new folders ok |
+  | epyc7 | 128 GB | 0 | 166 GB free | new folders ok |
+  | epyc8 | 253 GB | 5 (218 GB, oldest 0.1 h) | 219 GB free | new folders ok |
+  | epyc9 | 255 GB | 2 (12 GB, oldest 0.0 h) | 205 GB free | new folders ok |
+  | epyc10 | 247 GB | 0 | 133 GB free | new job folders REFUSED (DRAINING) |
+  | epyc13 | 178 GB | 0 | 111 GB free | new job folders REFUSED (DRAINING) |
+  | epyc14 | 168 GB | 0 | 250 GB free | new folders ok |
+  | intel3 | 207 GB | 0 | 156 GB free | new folders ok |
+- 2026-12-25 05:16 PST DIED [HEAD-DRC-FIX] ot-run oth-ubuntu-3715914-1798204577 on renewed-glider: rc=3 after 12 s, ended 13:16:23, log /srv/opentallas-scratch2/claude/HEAD-DRC-FIX/pkt/qkd_hr_core_tx-530beb43933b/rb.log, cmd: --hosts epyc9 --strict-host --dir /srv/opentallas-scratch2/claude/HEAD-DRC-FIX/pkt/qkd_hr_core_tx-530beb43933b --mem 18 --threads 6 -- pytho | class=NO-PATTERN cause=OT-RUN-EVIDENCE ./rb.log: ROUTE_BIND REFUSED oom 5cb377f55144 re-check needs 32 GB: the iter0 session of a 111; job log tail: ./rb.log: ot-run: epyc9 admits 254 GB (avail 465, reserve 0, fresh 0, peak 398.8, headroom 0, waiters 0/0 GB, oldest 0.0 h) load 186/96 running 42 disk 205 GB ./rb.log: ot-run: io pressure full avg60: epyc9 0.1 % ./rb.log: ot-run: -> epyc9 
