@@ -294,13 +294,14 @@ def test_rom_out_ports_and_connections():
     for c in (".ck_i(clk)", ".por_n_i(bump_die_rst_n_i)", ".rom_rst_n_i(die_q[0])", ".fwd_epoch_i(d5_ep[0])", ".fwd_lrst_n_i(d5_lr[0])",
               ".rom_rst_n_o(bump_rom_rst_n_o)", ".fwd_epoch_o(bump_rom_fwd_epoch_o)", ".fwd_lrst_n_o(bump_rom_fwd_lrst_n_o)", ".rom_ck_o(bump_rom_ck_o)"):
         assert o.count(c) == 1, c
+    assert "ot_dp_dly #(.W(1), .D(4)) u_d5_lr (" in o and "ot_pair_strobe_tx #(.W(1), .D(5)) u_d5_ep (" in o     # the pad register is the fifth
     sv = (ROOT / "rtl/qwen_split/ot_pair_rom_out.sv").read_text()
     assert {p for p in P.re.findall(r"\.(\w+)\(", o.split("ot_pair_rom_out #(")[1])} - {"STG"} == set(
         P.re.findall(r"^    (?:input|output) +wire (\w+)", sv, P.re.M))
 
 
 @pytest.mark.parametrize("chg,msg", [({"rom_rst_n": "nope[0]"}, "no signal"), ({"fwd_epoch": "d5_lr[0]"}, "not the output of an ot_pair_strobe_tx"),
-                                     ({"ck": "clk_t99"}, "no signal"), ({"inst": "u_d5_lr"}, "already used")])
+                                     ({"ck": "clk_t99"}, "no signal"), ({"fwd_lrst_n": "die_q[0]"}, "one ot_dp_dly"), ({"inst": "u_d5_lr"}, "already used")])
 def test_rom_out_refusals(chg, msg):
     with pytest.raises(P.PairCdcError, match=msg):
         P.apply(K, {**RO, "rom_out": {**RO["rom_out"], **chg}})

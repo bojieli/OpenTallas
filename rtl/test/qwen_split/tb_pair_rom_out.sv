@@ -1,5 +1,6 @@
 `timescale 1ps/1ps
-// ot_pair_rom_out: the pads fall without a clock, release on the clock, follow the HOST, never glitch; MUT 1 = clear path cut.
+// ot_pair_rom_out: the pads fall without a clock, release on the clock, follow the HOST, never glitch; the link
+// reset is low in every die reset and one edge behind its input otherwise; MUT 1 = clear path cut.
 module tb_pair_rom_out;
     parameter integer MUT = 0;
     localparam integer STG = 6;
@@ -12,9 +13,10 @@ module tb_pair_rom_out;
     task chk(input ok, input [40*8-1:0] what); begin n = n + 1; if (ok !== 1'b1) begin bad = bad + 1; $display("BAD %0t %0s", $time, what); end end endtask
     always @(posedge clk) t_edge = $time;
     always @(rst_o) if (armed && rst_o === 1'b1) chk($time == t_edge, "release off the clock edge");
-    always @(ck_o or ep_o or lr_o) begin #0; chk(ck_o === clk && ep_o === ep && lr_o === lr, "forwarded level"); end
+    always @(ck_o or ep_o or lr_o) begin #0; chk(ck_o === clk && ep_o === ep, "forwarded level"); chk(!(lr_o === 1'b1 && rst_o === 1'b0), "link reset high in die reset"); end
+    reg lr_d = 0; always @(posedge clk) begin lr_d <= lr & rst_o; #1 if (por_n === 1'b1) chk(lr_o === (lr_d & rst_o), "link reset date"); end
     initial begin
-        #1000 por_n = 0; #10 chk(rst_o === 1'b0, "low without any clock"); armed = 1;
+        #1000 por_n = 0; #10 chk(rst_o === 1'b0 && lr_o === 1'b0, "low without any clock"); armed = 1;
         rom = 0; #5000 run = 1; repeat (12) @(negedge clk);
         por_n = 1; repeat (20) @(negedge clk); chk(rst_o === 1'b0, "stays low while the HOST holds");
         rom = 1; for (i = 1; i < STG; i = i + 1) begin @(negedge clk); chk(rst_o === 1'b0, "released early"); end
@@ -22,7 +24,7 @@ module tb_pair_rom_out;
         ep = 1; repeat (4) @(negedge clk); ep = 0; lr = 0; repeat (3) @(negedge clk); lr = 1;
         rom = 0; repeat (STG) @(negedge clk); chk(rst_o === 1'b0, "HOST pulls it low");
         rom = 1; repeat (STG + 2) @(negedge clk); chk(rst_o === 1'b1, "second release");
-        @(posedge clk) #100 run = 0; #3000 por_n = 0; #1 chk(rst_o === 1'b0, "falls with a stopped clock");
+        @(posedge clk) #100 run = 0; #3000 por_n = 0; #1 chk(rst_o === 1'b0 && lr_o === 1'b0, "falls with a stopped clock");
         #3000 por_n = 1; #3000 chk(rst_o === 1'b0, "no release without a clock");
         run = 1; @(negedge clk); chk(rst_o === 1'b0, "release takes edges"); repeat (3) @(negedge clk); chk(rst_o === 1'b1, "third release");
         for (i = 0; i < 200; i = i + 1) begin #(($random & 1023) + 300) por_n = 0; #1 chk(rst_o === 1'b0, "async clear"); #(($random & 2047) + 100) por_n = 1; repeat (4) @(negedge clk); chk(rst_o === 1'b1, "release"); end

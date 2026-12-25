@@ -19,7 +19,8 @@ start_out  (ROM die) one ot_qc_start_out (rtl/qwen_split/ot_qc_start_out.sv): th
         qc_start_o, the die-wide START.  The row and the type's pad qc_start_o belong together; one without the other stops the bind.
 rom_out    (KV die) one ot_pair_rom_out (rtl/qwen_split/ot_pair_rom_out.sv): the four levels the ROM die needs beside the UCIe macro
         become outputs, and the package's die reset comes in once more beside them (bump_die_rst_n_i, no path across the die).
-        fwd_epoch must come from an ot_pair_strobe_tx row of the same type.  Optional "ck": the clock pin that leaves (default clk),
+        fwd_epoch must come from an ot_pair_strobe_tx row of the same type; the ot_dp_dly that ends in fwd_lrst_n gives its last
+        register to the cell (one stage less, same date at the pad).  Optional "ck": the clock pin that leaves (default clk),
         "stages": edges from rom_rst_n to its pad.  The row and the type's five pads belong together.
 Only legal together with OT_PAIR_ELASTIC on both dies (the synchronised strobe lands on one of two edges): check_store() stops the
 bind when the define is missing on the type or in the as-built manifest, and when the landing store's depth differs between the plan
@@ -202,6 +203,11 @@ def _rom_out(text, ro):
         _signal(text, k, n)
     if not re.search(r"\bot_pair_strobe_tx\b[^;]*\.q\(" + re.escape(ro["fwd_epoch"].split("[")[0]) + r"\)", text):
         raise PairCdcError(f"rom_out: fwd_epoch {ro['fwd_epoch']} is not the output of an ot_pair_strobe_tx (cells row)")
+    dly = re.compile(r"(\bot_dp_dly #\(\.W\(1\), \.D\()(\d+)(\)\) \w+ \([^;]*\.q\(" + re.escape(ro["fwd_lrst_n"].split("[")[0]) + r"\)\);)")
+    hit = dly.findall(text)
+    if len(hit) != 1 or int(hit[0][1]) < 2:
+        raise PairCdcError(f"rom_out: fwd_lrst_n {ro['fwd_lrst_n']} must be the output of one ot_dp_dly of width 1 and depth >= 2")
+    text = dly.sub(lambda m: f"{m.group(1)}{int(m.group(2)) - 1}{m.group(3)}", text)
     port = re.compile(r"^    input  wire clk\b", re.M)
     if len(port.findall(text)) != 1 or len(re.findall(r"^endmodule\b", text, re.M)) != 1:
         raise PairCdcError("rom_out: expected one module with one plain `clk` input")
