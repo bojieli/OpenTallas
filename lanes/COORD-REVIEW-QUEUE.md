@@ -86397,3 +86397,14 @@ intel3: ok
 - 2026-12-25 14:21 PST DISK-RATE intel2 /srv/opentallas-scratch: free 41 GB, falling 0 GB/h, floor 50 GB in 0.0 h (state 3, was 0) LSOF+L1 holders: none (>=10 MB) on /srv/opentallas-scratch TOP-WRITERS on intel2 (written last hour): S81-SLICE-GUNIT 2 GB/h units oth-ubuntu-2224647-1798228938; moved 1 GB/h; KV-PV-REBUILD 1 GB/h; COUNT-AUDIT 0 GB/h; S81-COL-WAVE 0 GB/h units oth-ubuntu-860398-1798224910 (cron disk_rate.py; read-only)
 - OPS-LANE 14:22 PST trend: epyc10 scratch2 189076 MB (floor 50 GB), epyc14 scratch2 185131 MB (floor 150 GB).
 - 2026-12-25 14:23 PST FLEET-FIX [FLEET-FIX -> COORD] epyc10 watch 22:23Z: MemAvailable 736 GB; containers HEAD merged DRC 0.0 GB (declared 120), pvec137455 0.0 GB (declared 64, class peak 195). No new job over 32 GB on epyc10 (COORD).
+- 2026-12-25 14:25 PST FLEET disk hourly (scratch2 used%, avail): epyc8 99% 92G; epyc14 98% 181G; epyc9 98% 149G; epyc10 98% 189G; epyc7 99% 98G; intel3 96% 136G;
+- 2026-12-25 14:25 PST DIED [PVSO] ot-run oth-ubuntu-3923898-1798227758 on mighty-parakeet: rc=2 after 9751 s, ended 22:25:05 env=wave+6, log /srv/opentallas-scratch2/claude/PVSO/t2_r7e/place.log, cmd: --mem 32 --threads 8 --dir /srv/opentallas-scratch2/claude/PVSO/t2_r7e/kit/gen/svc_hi_dsdv_svc_pvso_entry__t2 --stage /srv/opentallas-scratc | class=ROUTE-FAIL cause=OT-RUN-EVIDENCE ./run_place.log: make: *** [Makefile:511: /work/run/results/asap7/dp_svc_hi_dsdv_svc_pvso_entr | evidence=./run_place.log: [INFO DPL-0303] Running algorithm for independent set matching. ./run_place.log: [INFO DPL-0300] Set matching objective is wirelength. ./run_place.log: [INFO DPL-0301] Pass 1 of matching; objective is 4.847837e+10. ./run_place.log: Elapsed time: 18:09.16[h:]min:sec. CPU time: user 1
+# UNIT-FAIL 2026-12-25 14:25:01 (hourly; failed systemd user/system units per live host)
+intel2: oth-ubuntu-1980868-1798231985.scope,count-alarm.service,count-hourly-hub.service,ff-watch.service,kvhubc-hubc-lease-renew.service
+epyc7: ok
+epyc8: ok
+epyc9: ok
+epyc10: ok
+epyc13: ok
+epyc14: ok
+intel3: ok
