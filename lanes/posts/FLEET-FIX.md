@@ -5425,3 +5425,4 @@
   | epyc14 | 112 GB | 6 (268 GB, oldest 0.9 h) | 302 GB free | new folders ok |
   | intel3 | refused | - | - | intel3 REFUSED (scratch disk /srv/opentallas-scratch has 86 GB free < floor 100 GB  |
 - 2026-12-25 02:23 PST FLEET-FIX ALARM intel3 scratch2 free 104 GB at/below 105 GB warning (floor 100). No further inputs.
+- 2026-12-25 02:36 PST FLEET-FIX ALARM intel3 scratch2 free 105 GB at/below 105 GB warning (floor 100). No further inputs.
