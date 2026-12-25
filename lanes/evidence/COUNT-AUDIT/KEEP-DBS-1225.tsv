@@ -1,4 +1,4 @@
-# written 2026-12-25T19:04:42Z rows 1429 counted 936 (S81 HEAD QC KV 847, of these signed 410) added since the last write 0
+# written 2026-12-25T19:10:00Z rows 1429 counted 936 (S81 HEAD QC KV 847, of these signed 410) added since the last write 0
 # COUNT: databases that must not lose their last copies. size_bytes = unpacked size from the archive index or the packet file, - if unknown or contradictory. Rewritten every 30 min by keeplist.py; rows are only added. Older than 60 min, or KEEP-DBS-ALERT.txt newer than this file: delete nothing. Paths from the archive index only, not checked for existence; workstation paths are left out since 12-25 11:00, the files are gone there (OWNER 12-23: archive only on agidock). A database missing here is NOT proven free: ask its lane.
 odb_sha256	class	unit	source	index_paths	size_bytes
 bec3c91afb56a2b8964fa0bd018a90b281a19c61ee2b1a94ca7e502dda3e9cf6	COUNTED	S81/bk_sel__t2	STAGE1-TALLY.tsv	/archive/opentallas-signed-1114/s81/bk_sel__t2__ax_bec3c91afb/6_final.odb	4573852206
