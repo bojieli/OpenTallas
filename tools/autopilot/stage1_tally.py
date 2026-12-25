@@ -1446,6 +1446,23 @@ def _write_locked(items, cache_path, coord, stamp=None):
     return rows
 
 
+def refusal_post(coord, err):
+    """one line in lanes/posts/COUNT-ALARM.md (where count_alarm posts) per NEW refusal of a publish; a post that cannot be written never hides the refusal itself"""
+    post = hub_coord.lanes(coord) / "posts" / "COUNT-ALARM.md"
+    text = "ALARM [stage1_tally -> COORD, TABLE-AUTO] COUNT NOT PUBLISHED, the last published numbers stay: %s" % " ".join(str(err).split())[:600]
+    try:
+        last = post.read_text().splitlines()[-1:] if post.exists() else []
+        if last and last[0].endswith(text):
+            return False
+        post.parent.mkdir(parents=True, exist_ok=True)
+        with open(post, "a") as f:
+            f.write("- %s %s\n" % (time.strftime("%Y-%m-%d %H:%M"), text))
+        return True
+    except OSError as e:
+        print("stage1_tally: the refusal could not be posted: %s" % e, file=sys.stderr)
+        return False
+
+
 def main(argv=None):
     import argparse
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
@@ -1460,7 +1477,11 @@ def main(argv=None):
     cache = hub_coord.cache_path(a.cache, default=str(Path.home() / ".local/state/fleet-viz/release_tree_plan_cache.json"))
     with open(a.tiers) as fh:
         items = list(csv.DictReader(fh, delimiter="\t", quoting=csv.QUOTE_NONE))
-    rows = write(items, cache, coord)
+    try:
+        rows = write(items, cache, coord)
+    except hub_coord.CoordError as e:                   # the last published numbers stay; COORD 12-24: say so at once, count_alarm only notices an old stamp after 90 minutes
+        refusal_post(coord, e)
+        raise
     if not rows:                                        # nothing published (counted unit left the plan, or inputs not committed): cron must see a failure, and no unpublished number is printed
         print("stage1_tally: nothing published (see the messages above)", file=sys.stderr)
         return 3

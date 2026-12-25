@@ -832,6 +832,7 @@ def _drc_state_no_pins(r):
 
 PIN_GAP_FILE = "evidence/PIN-GAP-RESULTS.tsv"
 PIN_GAP_COLUMNS = ("unit", "odb_sha256", "pairs", "min_gap_nm", "rule", "scan_file", "scan_sha256", "tool_sha256", "measured_at")
+PIN_GAP_BOXES = "pin_boxes"          # optional 10th column (COORD 12-24): how many pin boxes the scan read; once the header has it, a row with none or 0 is refused
 PIN_GAP_RULE = "rules_wide"          # COORD 12-24: this rule set decides (M7 end-to-end 72 nm); a row of another rule set proves nothing
 PIN_GAP_TOOLS = ("d236cb4180c730260604d630ace74ab58ac79352f45268661a3eebb3afca8ea2",       # hub PIN-GAP/rules_wide/pin_gap_rules.py: pair_gap_nm asks 72 nm tip to tip
                  "e38ea1a22c571ee40b7dbec53f5ed366a3cce3bc00cd10de2b3d0873d67107c8")       # tools/die_plan/pin_gap_rules.py: pair_gap_wide_nm, the same verdict
@@ -854,20 +855,22 @@ def pin_gap_rows(lanes):
     except (OSError, UnicodeDecodeError) as e:
         raise PinGapError("%s unreadable: %s" % (PIN_GAP_FILE, e))
     lines = [ln for ln in text.splitlines() if ln.strip() and not ln.startswith("#")]
-    if not lines or lines[0].split("\t") != list(PIN_GAP_COLUMNS):
-        raise PinGapError("%s: the first row must be exactly %s" % (PIN_GAP_FILE, " ".join(PIN_GAP_COLUMNS)))
+    hdr = lines[0].split("\t") if lines else []
+    if hdr not in (list(PIN_GAP_COLUMNS), list(PIN_GAP_COLUMNS) + [PIN_GAP_BOXES]):
+        raise PinGapError("%s: the first row must be exactly %s, optionally followed by %s" % (PIN_GAP_FILE, " ".join(PIN_GAP_COLUMNS), PIN_GAP_BOXES))
     out = {}
     for k, ln in enumerate(lines[1:], 1):
         c = ln.split("\t")
         why = ""
         if k == len(lines) - 1 and not text.endswith("\n"): why = "the last row ends without a newline: cut mid-write"
-        elif len(c) != len(PIN_GAP_COLUMNS): why = "%d columns, expected %d" % (len(c), len(PIN_GAP_COLUMNS))
+        elif len(c) != len(hdr): why = "%d columns, expected %d" % (len(c), len(hdr))
         elif not _HEX64.fullmatch(c[1]): why = "odb_sha256 is not 64 lowercase hex"
         elif not _UINT.fullmatch(c[2]): why = "pairs %r is not a count" % c[2]
         elif c[4] != PIN_GAP_RULE: why = "rule %r is not %s" % (c[4], PIN_GAP_RULE)
         elif not (_HEX64.fullmatch(c[6]) and _HEX64.fullmatch(c[7])): why = "scan_sha256 / tool_sha256 is not 64 lowercase hex"
         elif c[7] not in PIN_GAP_TOOLS: why = "tool %s is not one of the rules files with the 72 nm tip-to-tip rule" % c[7][:12]
         elif not (c[0].strip() and c[5].strip() and c[8].strip()): why = "unit, scan_file or measured_at is blank"
+        elif len(hdr) > len(PIN_GAP_COLUMNS) and not (_UINT.fullmatch(c[9]) and int(c[9]) > 0): why = "pin_boxes %r: the scan read no pin box" % c[9]
         if why:
             _PIN_SKIPPED.append((c[0].strip() or "?", (c[1][:12] if len(c) > 1 else "") or "?", why))
             continue

@@ -175,3 +175,44 @@ def test_the_repo_rules_file_is_accepted_and_asks_72_nm_tip_to_tip(tmp_path):
     assert R.pair_gap_wide_nm(a, (0, 472, 80, 800), "M7") == (72, "gap-in-y", 72)
     for tool in M.PIN_GAP_TOOLS:
         assert state(tmp_path, HEAD + line("x", A, 0, tool=tool), row("QC", "u", A)) == "proven"
+
+
+def test_a_scan_that_read_no_pin_box_is_no_scan(tmp_path, capsys):
+    """the optional 10th column: with it in the header every row needs a count above 0; without it the 9-column rows read as before"""
+    h10 = HEAD.rstrip("\n") + "\tpin_boxes\n"
+    ten = lambda u, s, n, b: line(u, s, n).rstrip("\n") + "\t%s\n" % b
+    ok = ten("y", B, 0, 5120)
+    assert state(tmp_path, h10 + ten("x", A, 0, 1) + ok, row("QC", "u", A)) == "proven"
+    for b in ("0", "", "-", "-3"):
+        assert state(tmp_path, h10 + ten("x", A, 0, b) + ok, row("QC", "u", A)) == "unknown", b
+        assert "the scan read no pin box" in capsys.readouterr().err
+    assert state(tmp_path, h10 + line("x", A, 0) + ok, row("QC", "u", A)) == "unknown"            # 9 columns under the 10-column header
+    assert state(tmp_path, HEAD + ten("x", A, 0, 7) + line("y", B, 0), row("QC", "u", A)) == "unknown"
+    ledger(tmp_path, h10.replace("pin_boxes", "boxes") + ok)
+    with pytest.raises(M.PinGapError):
+        M.pin_gap_rows(tmp_path)
+
+
+def test_a_refused_publish_keeps_the_numbers_and_posts_one_alarm(tmp_path, monkeypatch):
+    r, lanes = publish(tmp_path, HEAD + line("d", D, 0))
+    before = {f: (lanes / f).read_bytes() for f in ("PUBLISHED-COUNT.txt", "STAGE1-TALLY.tsv", S.DRC_SERIES, "STAGE1-SUMMARY.txt")}
+    tiers = tmp_path / "t.tsv"
+    tiers.write_text("die\telement\n")
+    monkeypatch.setattr(hub_coord, "resolve", lambda c: tmp_path)
+    run = lambda: S.main(["--tiers", str(tiers), "--cache", str(tmp_path / "c.json"), "--coord", str(tmp_path)])
+    post = lanes / "posts" / "COUNT-ALARM.md"
+    for text in ("", None, HEAD):
+        n = len(post.read_text().splitlines()) if post.exists() else 0
+        if text is None:
+            (lanes / M.PIN_GAP_FILE).unlink()
+        else:
+            ledger(lanes, text)
+        for _ in range(2):                                                             # the second run of the same refusal adds no line
+            with pytest.raises(hub_coord.CoordError):
+                run()
+        got = post.read_text().splitlines()
+        assert len(got) == n + 1 and "COUNT NOT PUBLISHED, the last published numbers stay" in got[-1] and "PIN-GAP" in got[-1]
+    assert before == {f: (lanes / f).read_bytes() for f in before}
+    post.unlink(); post.parent.rmdir(); post.parent.write_text("a file")                # not writable: the refusal still comes out
+    with pytest.raises(hub_coord.CoordError):
+        run()
