@@ -105000,3 +105000,4 @@ intel3: ok
   | epyc14 | 185 GB | 0 | 190 GB free | new folders ok |
   | intel3 | 84 GB | 1 (58 GB, oldest 0.1 h) | 171 GB free | new folders ok |
 - 2026-12-24 16:59 PST ALERT [FLEET-OPS-R -> COORD] lane quota: SIGN-QC-SLE on epyc14 wrote 43 GB in the last window (quota 150 GB/lane/6 h or 30 GB/1 h burst; alert only, nothing stopped); owner please prune or confirm
+- 2026-12-24 17:00 PST FLEET epyc8 disk 17:00 PST: 98% used, 203 GB free (posted on change only: bucket or >=15 GB step; last 220 GB)
