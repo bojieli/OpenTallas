@@ -7942,7 +7942,9 @@ def cmd_bind(a):
         _scoped = bool(only_types_requested())       # OT_BIND_ONLY_TYPES / --types: scoped unit bind
         try:
             import svc_arrival_check as SAC
-            _dec = SAC.bind_decision(out, B.base, plan_read_sha, allow=True if getattr(a, "allow_torn_words", False) else None, scoped=_scoped)
+            _slices = SAC.bound_slices(_path_types(B), (getattr(B, "probe_only", None) or {}).get("emitted") or ()) if _scoped else None
+            _dec = SAC.bind_decision(out, B.base, plan_read_sha, allow=True if getattr(a, "allow_torn_words", False) else None, scoped=_scoped,
+                                     slices=_slices, trial=True if getattr(a, "trial", False) else None)
         except Exception as exc:  # noqa: BLE001 - the check itself could not be loaded: loud, stops a full bind
             _dec = dict(summary=dict(verdict="UNDETERMINED", error=f"{type(exc).__name__}: {exc}"[:300], scoped=_scoped),
                         logs=[f"bind: SVC-ARRIVAL CHECK RAISED: {type(exc).__name__}: {exc}"[:400]],
@@ -7950,7 +7952,7 @@ def cmd_bind(a):
         rep["svc_arrival"] = _dec["summary"]
         for _ln in _dec["logs"]:
             print(_ln, flush=True)
-        if _dec["stop"]:   # SVC-ARRIVAL-STOP: full binds stop (rc 1, bind_report errors); scoped binds only record
+        if _dec["stop"]:   # SVC-ARRIVAL-STOP: full binds stop (rc 1, bind_report errors); scoped binds stop on torn words of their own slices
             svc_arrival_stop = list(_dec["stop"])
             B.errors.extend(f"SVC_ARRIVAL_STOP {ln}" for ln in svc_arrival_stop)
             rep["errors"], rep["n_errors"] = B.errors[:2000], len(B.errors)
@@ -10274,6 +10276,9 @@ def _main(argv=None):
             s.add_argument("--allow-torn-words", action="store_true",
                            help="s81: do not stop the bind on torn svc words / misaligned svc nodes (svc_arrival_check); recorded in "
                                 "bind_report svc_arrival.override + bind_svc_arrival.json (env OT_ALLOW_TORN_WORDS=1)")
+            s.add_argument("--trial", action="store_true",
+                           help="s81: a DO_NOT_COUNT bind: a scoped svc bind does not stop on a torn word of its own slices; loud log lines, "
+                                "OUT/DO_NOT_COUNT_TORN_WORDS.json (env OT_BIND_TRIAL=1)")
             s.add_argument("--omit-sink-sidecar", action="store_true",
                            help="strict scoped placement only: omit whole-die bind_sinks.json; "
                                 "omit this flag for verify, type_split or transport consumers")

@@ -430,15 +430,38 @@ def test_full_bind_stops(tmp_path, monkeypatch):
     assert dec["stop"] and "open_die_obligation" in dec["summary"] and dec["summary"]["open_die_obligation"] is None
 
 
-def test_scoped_bind_records_obligation_and_does_not_stop(tmp_path, monkeypatch):
+def test_scoped_bind_stops_on_its_own_torn_word_only(tmp_path, monkeypatch):
     monkeypatch.delenv(C.OVERRIDE_ENV, raising=False)
+    monkeypatch.delenv(C.TRIAL_ENV, raising=False)
     d = _torn_dir(tmp_path)
-    dec = C.bind_decision(d, TREE, "1" * 64, scoped=True)
-    assert dec["stop"] == []
-    ob = dec["summary"]["open_die_obligation"]
-    assert ob["torn_words"] == 1 and ob["findings"]
-    assert "bind: SVC-ARRIVAL OPEN DIE OBLIGATION (scoped bind, not stopped): 1 words, 0 nodes" in dec["logs"]
-    assert json.loads((d / "bind_svc_arrival.json").read_text())["open_die_obligation"]["torn_words"] == 1
+    full = C.bind_decision(d, TREE, "1" * 64)
+    a, b = sorted(C.word_slices(full["summary"]["stop"][0].split()[1]))
+    other = next(s for s in range(16) if s not in (a, b))
+    for slices, stops in (({a}, True), ({b, other}, True), (None, True), ({other}, False), (set(), False)):
+        dec = C.bind_decision(d, TREE, "1" * 64, scoped=True, slices=slices)
+        assert bool(dec["stop"]) is stops, slices
+        ob = dec["summary"]["open_die_obligation"]
+        assert ob["torn_words"] == 1 and ob["findings"]
+        assert "bind: SVC-ARRIVAL OPEN DIE OBLIGATION (scoped bind): 1 words, 0 nodes" in dec["logs"]
+        assert not (d / C.TRIAL_MARKER).exists()
+
+
+def test_scoped_svc_bind_stops_when_the_check_cannot_read_its_input(tmp_path, monkeypatch):
+    monkeypatch.delenv(C.OVERRIDE_ENV, raising=False)
+    monkeypatch.delenv(C.TRIAL_ENV, raising=False)
+    kw = dict(scoped=True)
+    assert C.bind_decision(tmp_path, TREE, "1" * 64, slices={8}, **kw)["stop"]
+    assert C.bind_decision(tmp_path, TREE, "1" * 64, slices=set(), **kw)["stop"] == []
+    assert C.bind_decision(tmp_path, TREE, "1" * 64, slices={8}, trial=True, **kw)["stop"] == []
+
+
+def test_scoped_trial_env_passes_with_marker(tmp_path, monkeypatch):
+    monkeypatch.setenv(C.TRIAL_ENV, "1")
+    d = _torn_dir(tmp_path)
+    dec = C.bind_decision(d, TREE, "1" * 64, scoped=True, slices=None)
+    assert dec["stop"] == [] and dec["summary"]["override"]["flag"] == "--trial"
+    assert json.loads((d / C.TRIAL_MARKER).read_text())["findings"]
+    assert C.bind_decision(d, TREE, "1" * 64)["stop"], "--trial does not open a full bind"
 
 
 def test_scoped_clean_has_no_obligation(tmp_path):
