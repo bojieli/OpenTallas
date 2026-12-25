@@ -407,10 +407,75 @@ def test_cli_override_rc_and_record(tmp_path, monkeypatch, capsys):
 
 
 def test_bind_py_call_site_enforces_stop():
-    """bind.py cmd_bind: flag exists, the stop findings go to B.errors and force rc 1; the override log line is printed."""
+    """bind.py cmd_bind: flag exists, scoped is derived from only_types_requested(), stop goes to B.errors and forces rc 1."""
     src = (Path(__file__).parent / "bind.py").read_text()
     assert '"--allow-torn-words"' in src
-    assert "svc_arrival_stop = list(rep[\"svc_arrival\"][\"stop\"])" in src
+    assert "_scoped = bool(only_types_requested())" in src
+    assert "SAC.bind_decision(out, B.base, plan_read_sha" in src and "scoped=_scoped)" in src
     assert "B.errors.extend(f\"SVC_ARRIVAL_STOP {ln}\" for ln in svc_arrival_stop)" in src
     assert "return 1 if rider_error or svc_arrival_stop or" in src
-    assert "OVERRIDE torn words allowed: {_ov['torn_words']} words, {_ov['misaligned_nodes']} nodes" in src
+    assert "for _ln in _dec[\"logs\"]:" in src
+
+
+# ---- three modes: (a) full bind stops, (b) scoped bind records an OPEN DIE OBLIGATION, (c) undetermined / raised is never silent ----
+def _torn_dir(tmp_path):
+    a, b = _ss(tmp_path / "p")
+    (tmp_path / "t").mkdir()
+    return make(tmp_path / "t", tear=("ss", a, b))
+
+
+def test_full_bind_stops(tmp_path, monkeypatch):
+    monkeypatch.delenv(C.OVERRIDE_ENV, raising=False)
+    dec = C.bind_decision(_torn_dir(tmp_path), TREE, "1" * 64)
+    assert dec["stop"] and "open_die_obligation" in dec["summary"] and dec["summary"]["open_die_obligation"] is None
+
+
+def test_scoped_bind_records_obligation_and_does_not_stop(tmp_path, monkeypatch):
+    monkeypatch.delenv(C.OVERRIDE_ENV, raising=False)
+    d = _torn_dir(tmp_path)
+    dec = C.bind_decision(d, TREE, "1" * 64, scoped=True)
+    assert dec["stop"] == []
+    ob = dec["summary"]["open_die_obligation"]
+    assert ob["torn_words"] == 1 and ob["findings"]
+    assert "bind: SVC-ARRIVAL OPEN DIE OBLIGATION (scoped bind, not stopped): 1 words, 0 nodes" in dec["logs"]
+    assert json.loads((d / "bind_svc_arrival.json").read_text())["open_die_obligation"]["torn_words"] == 1
+
+
+def test_scoped_clean_has_no_obligation(tmp_path):
+    dec = C.bind_decision(make(tmp_path), TREE, "1" * 64, scoped=True)
+    assert dec["stop"] == [] and dec["summary"]["open_die_obligation"] is None
+    assert not any("OPEN DIE" in x for x in dec["logs"])
+
+
+def test_override_in_full_bind_via_decision(tmp_path):
+    dec = C.bind_decision(_torn_dir(tmp_path), TREE, "1" * 64, allow=True)
+    assert dec["stop"] == [] and dec["summary"]["override"]["torn_words"] == 1
+    assert "bind: OVERRIDE torn words allowed: 1 words, 0 nodes" in dec["logs"]
+
+
+def test_root_go_offset_is_loud_named_reason_not_a_stop(tmp_path):
+    for scoped in (False, True):
+        dec = C.bind_decision(make(tmp_path / f"c{int(scoped)}") if (tmp_path / f"c{int(scoped)}").mkdir() is None else None,
+                              TREE, "1" * 64, scoped=scoped)
+        assert dec["stop"] == []
+        assert any(x.startswith("bind: SVC-ARRIVAL UNDETERMINED: root GO offset unproven: sid 9") for x in dec["logs"])
+
+
+def test_unreadable_input_is_loud_stops_full_records_scoped(tmp_path):
+    empty = tmp_path / "empty"
+    empty.mkdir()                                    # no bus_groups.json: report() turns it into a cannot-determine record
+    (empty / "bus_groups.json").write_text("{}")     # readable but nothing recognisable
+    full = C.bind_decision(empty, TREE, "1" * 64)
+    scoped = C.bind_decision(empty, TREE, "1" * 64, scoped=True)
+    assert any("SVC-ARRIVAL UNDETERMINED:" in x for x in full["logs"] + scoped["logs"])
+    assert full["stop"] and scoped["stop"] == []
+
+
+def test_raised_check_full_stops_scoped_records(monkeypatch, tmp_path):
+    def boom(*a, **k):
+        raise RuntimeError("boom")
+    monkeypatch.setattr(C, "bind_check", boom)
+    full = C.bind_decision(tmp_path, TREE, "1" * 64)
+    scoped = C.bind_decision(tmp_path, TREE, "1" * 64, scoped=True)
+    assert full["stop"] and "boom" in full["stop"][0] and full["logs"] == ["bind: SVC-ARRIVAL CHECK RAISED: RuntimeError: boom"]
+    assert scoped["stop"] == [] and scoped["logs"] == full["logs"] and scoped["summary"]["verdict"] == "UNDETERMINED"

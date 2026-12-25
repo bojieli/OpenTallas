@@ -620,7 +620,7 @@ def stop_lines(torn, nodes):
     return out
 
 
-def bind_check(out, tree, plan_sha256, allow=None):
+def bind_check(out, tree, plan_sha256, allow=None, scoped=False):
     """Check the exact plan being read by the native bind.  Torn words / misaligned nodes STOP the bind (default) unless
     allow (bind.py --allow-torn-words, or env OT_ALLOW_TORN_WORDS=1).  Returns the summary for bind_report plus
     'stop' (list of finding lines, [] = none) and 'override' (None, or the recorded override); bind.py enforces it.
@@ -631,16 +631,53 @@ def bind_check(out, tree, plan_sha256, allow=None):
     torn, nodes = stop_findings(rep)
     lines = stop_lines(torn, nodes)
     override = None
-    if lines and allow:
+    if scoped:        # scoped unit bind (OT_BIND_ONLY_TYPES / --types): never stopped; the findings are an OPEN DIE OBLIGATION
+        rep["open_die_obligation"] = dict(torn_words=len(torn), misaligned_nodes=len(nodes), findings=lines) if lines else None
+    elif lines and allow:
         override = dict(flag="--allow-torn-words", env=OVERRIDE_ENV, torn_words=len(torn), misaligned_nodes=len(nodes), findings=lines)
     rep["override"] = override
-    rep["stop"] = [] if override else lines
+    rep["stop"] = [] if override or scoped else lines
+    # UNDETERMINED is never silent: 'reason' entries = the check could not read / recognise its input (stops a full bind);
+    # the root GO offset (sid 9, no authenticated producer receipt) is a named, non-stopping reason.
+    undet = rep.get("undetermined") or []
+    rep["undetermined_reasons"] = [u.get("reason") or f"root GO offset unproven: sid {u.get('sid')} needs e_minus_w {u.get('required_e_minus_w')}"
+                                   for u in undet]
+    cannot = [u["reason"] for u in undet if u.get("reason")]
+    if cannot and not scoped:
+        rep["stop"] = rep["stop"] + [f"SVC_ARRIVAL_UNDETERMINED {r}" for r in cannot]
     path = Path(out) / "bind_svc_arrival.json"
     path.unlink(missing_ok=True)
     path.write_text(json.dumps(rep, indent=1) + "\n")
     res = {k: rep.get(k) for k in ("verdict", "adoption_ok", "conditions", "misaligned_nodes", "torn_words")}
-    res.update(override=override, stop=rep["stop"])
+    res.update(override=override, stop=rep["stop"], open_die_obligation=rep.get("open_die_obligation"),
+               undetermined_reasons=rep["undetermined_reasons"])
     return res
+
+
+def bind_decision(out, tree, plan_sha256, allow=None, scoped=False):
+    """What bind.py does with the check (one place, testable): {'summary': for bind_report['svc_arrival'], 'logs': lines to print,
+    'stop': lines that become bind errors + rc 1}.
+    full bind: torn words / misaligned nodes / cannot-determine / a raised check STOP (override: torn words / nodes only);
+    scoped bind: the same findings are recorded as summary['open_die_obligation'], rc unchanged.  Loud log lines in both modes."""
+    try:
+        res = bind_check(out, tree, plan_sha256, allow=allow, scoped=scoped)
+    except Exception as exc:  # noqa: BLE001
+        return raised_decision(exc, scoped)
+    logs = [f"bind: SVC-ARRIVAL UNDETERMINED: {r}" for r in res["undetermined_reasons"]]
+    if res.get("override"):
+        ov = res["override"]
+        logs.append(f"bind: OVERRIDE torn words allowed: {ov['torn_words']} words, {ov['misaligned_nodes']} nodes")
+    ob = res.get("open_die_obligation")
+    if ob:
+        logs.append(f"bind: SVC-ARRIVAL OPEN DIE OBLIGATION (scoped bind, not stopped): {ob['torn_words']} words, {ob['misaligned_nodes']} nodes")
+    return dict(summary=res, logs=logs, stop=list(res["stop"]))
+
+
+def raised_decision(exc, scoped):
+    msg = f"{type(exc).__name__}: {exc}"[:300]
+    return dict(summary=dict(verdict="UNDETERMINED", error=msg, scoped=scoped),
+                logs=[f"bind: SVC-ARRIVAL CHECK RAISED: {msg}"],
+                stop=[] if scoped else [f"SVC_ARRIVAL_CHECK_RAISED {msg}"])
 
 
 def enforce(res):
