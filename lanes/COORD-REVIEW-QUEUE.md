@@ -84714,3 +84714,4 @@ intel3: ok
   | epyc13 | 535 GB | 0 | 171 GB free | new folders ok |
   | epyc14 | 391 GB | 0 | 128 GB free | new folders ok |
   | intel3 | 411 GB | 0 | 142 GB free | new folders ok |
+- 2026-12-25 07:20 PST FLEET epyc14 scratch2 free 127 GB (< 150): fleet floor alarm
