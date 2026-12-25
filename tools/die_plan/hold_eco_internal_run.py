@@ -705,6 +705,8 @@ def route_env(threads, kit, allow_congestion, drt_end_iter, fz_env, die_spots_la
     top = max_routing_layer(cfg.read_text(errors="replace") if cfg.is_file() else "")
     if top:
         env += ["-e", "OT_HEI_MAX_LAYER=" + top]
+    if environ.get("OT_HEI_FORCE_TOP"):     # the route Tcl reads it; without this the variable was silently without effect (S81 leaf t74, 12-25)
+        env += ["-e", "OT_HEI_FORCE_TOP=" + environ["OT_HEI_FORCE_TOP"]]
     ropts = route_options_env(cfg)          # DETAILED_ROUTE_ARGS pin-access options of the unit's own config (route_opts.py); none: nothing added
     if ropts:
         env += ["-e", "OT_HEI_ROUTE_OPTS=" + ropts]
