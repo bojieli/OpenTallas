@@ -83904,3 +83904,4 @@ intel3: ok
 - 2026-12-25 04:10 PST FLEET ALERT epyc8 scratch2 free 93 GB (under 150). Nothing is paused (no pause mechanism): nothing (pause mechanism removed, OWNER 12-13; this line only reports). Other large out-of-scope writers need your OK: tell me which.
 - 2026-12-25 04:11 PST DISK-CANARY ALERT (FLEET-FIX, epyc7 watch): epyc10 256 MB dsync median of three samples = 29.423778991 s (samples 29.423778991,27.607058988,35.069280503, io PSI avg10/avg60 10.58 11.11) at 12:06Z (limit 20 s): big starts wait on epyc10 until it is under 20 s; no job stopped.
 - 2026-12-25 04:11 PST [PLACE-S81-LEAF watch] LIVE
+- OPS-LANE 04:12 PST trend: intel3 scratch2 149972 MB.
