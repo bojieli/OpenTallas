@@ -106393,3 +106393,4 @@ intel3: ok
   - 05:15Z epyc9 marker NEXT_ITERATION.json S81-LEAF-CLS/ot_s81sl_leaf__t39__b51e97e8ba44/kit lane=S81-* | }
   - 05:15Z epyc9 marker FAIL_route S81-LEAF-CLS/ot_s81sl_leaf__t39__b51e97e8ba44/kit/m9_before_pinfix lane=S81-* | FAIL_route make exit 21 (see run_route.log)
   - 05:24Z intel2 marker NEXT_ITERATION.json S81-LEAF-CLS/svc_hi_dsdv_svc_rs__t1_rs__a7a7a8716e/kit lane=M11-SVC-HI | }
+- OPS-LANE 21:30 PST trend: intel3 scratch2 116125 MB.

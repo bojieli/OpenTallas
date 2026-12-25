@@ -5177,3 +5177,7 @@
 - 2026-12-24 21:15 PST FLEET-FIX -> COORD NEW FAILED KIT(S) 05:15Z (read-only watch; owner lane in column; no restart by me):
   - 05:06Z epyc13 marker FAIL_POSTCTS private/QC-REBUILD-2/cbn_q00_orig/gen/cbn_q00__cldbcda913 lane=QC-REBUILD | FAIL_POSTCTS final GRT released TT/FF policy (grt_policy.json)
 - 2026-12-24 21:25 PST FLEET-FIX [FLEET-FIX -> COORD] epyc10 watch 05:25Z: MemAvailable 485 GB; containers HEAD merged DRC 0.0 GB (declared 120), pvec137455 0.0 GB (declared 64, class peak 195). No new job over 32 GB on epyc10 (COORD).
+- 2026-12-24 21:30 PST FLEET-FIX -> COORD NEW FAILED KIT(S) 05:30Z (read-only watch; owner lane in column; no restart by me):
+  - 05:15Z epyc9 marker NEXT_ITERATION.json S81-LEAF-CLS/ot_s81sl_leaf__t39__b51e97e8ba44/kit lane=S81-* | }
+  - 05:15Z epyc9 marker FAIL_route S81-LEAF-CLS/ot_s81sl_leaf__t39__b51e97e8ba44/kit/m9_before_pinfix lane=S81-* | FAIL_route make exit 21 (see run_route.log)
+  - 05:24Z intel2 marker NEXT_ITERATION.json S81-LEAF-CLS/svc_hi_dsdv_svc_rs__t1_rs__a7a7a8716e/kit lane=M11-SVC-HI | }
