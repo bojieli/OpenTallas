@@ -104910,3 +104910,4 @@ intel3: ok
 - 2026-12-24 16:40 PST ALERT [OT-TOOLS-SYNC -> COORD] runtime sync FAILED, rt/current stays dd9cb2f5eddd: exit 4 (see /home/ubuntu/merge-queue/log)
 - 2026-12-24 16:40 PST FLEET-FIX ALARM local machine / free 37 GB < 40 GB
 - 2026-12-24 16:40 PST FLEET epyc13 hourly: dockerd D-state 0 of 220 threads; io PSI avg10=29.30 avg60=30.27; load 132.26
+- 2026-12-24 16:40 PST DIED [QC-IDLE-5] ot-run otrun-outgoing-giraffe-303281 on outgoing-giraffe: rc=78 after 4 s, ended 00:40:54, log /srv/opentallas-scratch2/claude/QC-IDLE-5/coll_core_ring3/retap/dump.log, cmd: --hosts epyc8 --dir /srv/opentallas-scratch2/claude/QC-IDLE-5/coll_core_ring3/retap --mem 24 --threads 4 -- python3 -I tools/die_plan/sink_b | class=NOT-RUN cause=NOT-RUN SETUP: script /srv/opentallas-scratch2/claude/QC-IDLE-5/coll_core_ring3/retap/tools/die_plan/sink_bins
