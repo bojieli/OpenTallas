@@ -1,5 +1,4 @@
 time	host	lane	mode	targets	rc	waited_s	timeout	ended
-2026-12-18 04:55:32	tolerant-swine	KV-PV-REBUILD	kit	/srv/opentallas-scratch2/claude/KV-PV-REBUILD/c5_v1n_cdx17tm9/gen/kv3_pv_v1n:grt	124	1847	yes	-
 2026-12-18 05:26:20	tolerant-swine	KV-PV-REBUILD	kit	/srv/opentallas-scratch2/claude/KV-PV-REBUILD/c5_v1n_cdx17tm9/gen/kv3_pv_v1n:grt	124	1847	yes	-
 2026-12-18 05:51:57	tolerant-swine	-	status	oth-ubuntu-2506856-1797483752	21	1	no	-
 2026-12-18 05:52:02	tolerant-swine	-	status	oth-ubuntu-3697220-1797485904	71	2	no	-
