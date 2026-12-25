@@ -171,3 +171,5 @@
   [filed under] KV-LANE: KV-HG stood down (chain KV-HG > KV-LANE)
 - 2026-12-25 14:36 PST DONE [KV-HG] ot-run oth-ubuntu-3046600-1798233055 on renewed-glider: rc=0 after 5125 s, ended 22:36:15, log /srv/opentallas-scratch2/claude/KV-HG/ectlk/qkd_ectlk_q3__216x172.8.place.log, cmd: --hosts epyc9 --strict-host --dir /srv/opentallas-scratch2/claude/KV-HG/ectlk/trial_1300/qkd_ectlk_q3__216x172.8 --mem 16 --threads 8 -- env
   [filed under] KV-LANE: KV-HG stood down (chain KV-HG > KV-LANE)
+- 2026-12-25 14:37 PST DONE [KV-HG] ot-run oth-ubuntu-3039543-1798233049 on renewed-glider: rc=0 after 5199 s, ended 22:37:23, log /srv/opentallas-scratch2/claude/KV-HG/ectlk/qkd_ectlk_q0__216x172.8.place.log, cmd: --hosts epyc9 --strict-host --dir /srv/opentallas-scratch2/claude/KV-HG/ectlk/trial_1300/qkd_ectlk_q0__216x172.8 --mem 16 --threads 8 -- env
+  [filed under] KV-LANE: KV-HG stood down (chain KV-HG > KV-LANE)
