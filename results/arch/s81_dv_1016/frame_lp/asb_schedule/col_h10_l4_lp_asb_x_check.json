@@ -2,7 +2,7 @@
  "schema": "opentallas.s81.frame_schedule_asb_check.v1",
  "master": "col_h10_l4_lp_asb_x",
  "verdict": "PASS",
- "schedule_sha256": "b16114b37fdd9221184818350c8808967c47d1e0ae41893aab15ddafab27da5d",
+ "schedule_sha256": "26956625705ceac8cb3733f19e0f5f30404572d88b468fda4e93a5827c1e5a3b",
  "fails": [],
  "validation": {
   "rev": "a7faa4c3f51706682b6bed5bca057e0b5f1e99b3",
