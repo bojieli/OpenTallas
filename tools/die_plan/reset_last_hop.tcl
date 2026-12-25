@@ -2,7 +2,7 @@
 # By S81-LEAF-ROWS 12-25; gen_phys.py sources it as the LAST step of pre_cts.tcl in the S81 leaf / kv_leaf kits: placement and the kit's own reset steps are done, the clock
 # tree is not begun, so a stop costs no clock tree.  Needs no plan and no list: it reads the placed database only.
 # It judges ONLY the last hop to the async pin.  The distance from one reset copy to the next is NOT checked: a PASS does not say "reset tree checked".
-#   OT_RST_HOP_UM    limit, default 300        OT_RST_HOP_MODE  stop (default) | report
+#   OT_RST_HOP_UM    limit, default 300        OT_RST_HOP_MODE  stop (default) | report (only in a kit marked DO_NOT_COUNT; the mark gets a line)
 # STOP on: a hop over the limit, an unplaced end, a reset net whose driver is not a register or port (named, never dropped), or NO pin judged at all.
 # Not judged, only counted: async pins tied to a supply or constant, pins driven by an input port, reset pins of hard cores.
 proc ot_rst_xy {it} { set b [$it getBBox]; list [expr {([$b xMin]+[$b xMax])/2.0}] [expr {([$b yMin]+[$b yMax])/2.0}] }
@@ -32,6 +32,17 @@ proc ot_rst_stage {inst} {
   lassign [ot_rst_src [$d getNet]] kind t
   if {$kind in {reg core}} { return "$kind [[$t getInst] getName]/[[$t getMTerm] getName]" }
   return [expr {$kind eq "port" ? "port $t" : "unknown"}]
+}
+proc ot_rst_key {name} {
+  # the name a plan row uses for a register: without the bound prefix, escapes and the $_DFF_ ending
+  regsub {\$_[A-Za-z0-9_]*$} [string map {\\ {}} $name] {} name
+  return [regsub {^u_bound[./]} $name {}]
+}
+proc ot_rst_cure {copy pin near nd x y limit} {
+  # the plan entry that shortens the hop: the sink goes to a copy that is near enough, or a new copy is made and seated beside the sink
+  set c [ot_rst_key $copy]; set s [ot_rst_key [regsub {/[^/]*$} $pin {}]]; set f [regsub {__rs[0-9]+$} $c {}]
+  if {$nd >= 0 && $nd <= $limit} { set n [ot_rst_key $near]; if {[regsub {__rs[0-9]+$} $n {}] eq $f} { return "relay_split row flop $f: list sink $s under [expr {$n eq $f ? "no clone (the flop itself drives it)" : "clone $n"}]" } }
+  return [format "relay_split row flop %s: a new clone %s__rs<n> with sink %s, and relay_sites %s__rs<n> near (%.1f, %.1f)" $f $f $s $f $x $y]
 }
 proc ot_reset_last_hop {{limit 300.0} {show 40}} {
   set block [ord::get_db_block]; set u [$block getDbUnitsPerMicron]
@@ -70,6 +81,7 @@ proc ot_reset_last_hop {{limit 300.0} {show 40}} {
       if {$nd < 0 || $e < $nd} { set nd $e; set near $n }
     } }
     puts [format "RESET-LAST-HOP OVER %.1f um copy %s (%.2f %.2f) -> %s (%.2f %.2f) nearest other copy of the stage: %s" $h $cp [expr {$x2/$u}] [expr {$y2/$u}] $pin [expr {$x1/$u}] [expr {$y1/$u}] [expr {$nd < 0 ? "none found" : [format "%s %.1f um" $near $nd]}]]
+    puts "RESET-LAST-HOP CURE [ot_rst_key [regsub {/[^/]*$} $pin {}]] [format %.1f $h] um: [ot_rst_cure $cp $pin $near $nd [expr {$x1/$u}] [expr {$y1/$u}] $limit]"
   }
   foreach o [lrange $odd 0 $show-1] { puts "RESET-LAST-HOP not judged: $o" }
   set v [expr {$c(judged)==0 ? "NOTHING-JUDGED" : ([llength $over] || [llength $odd]) ? "STOP" : "PASS"}]
@@ -81,6 +93,12 @@ if {![info exists ::ot_rst_hop_noauto]} {
   set ot_v [ot_reset_last_hop [expr {[info exists ::env(OT_RST_HOP_UM)] ? $::env(OT_RST_HOP_UM) : 300.0}]]
   if {$ot_v ne "PASS"} {
     set ot_m [expr {$ot_v eq "NOTHING-JUDGED" ? "no reset pin was judged, which is no pass" : "a reset register is too far from the pin it drives, or a reset pin has no judgeable driver"}]
-    if {[info exists ::env(OT_RST_HOP_MODE)] && $::env(OT_RST_HOP_MODE) eq "report"} { puts "RESET-LAST-HOP report only, NOT stopped: $ot_m" } else { error "RESET-LAST-HOP: $ot_m" }
+    if {[info exists ::env(OT_RST_HOP_MODE)] && $::env(OT_RST_HOP_MODE) eq "report"} {
+      # a routability trial may go on, and only in a kit that can never count
+      set ot_k [expr {[info exists ::ot_rst_hop_kit] ? $::ot_rst_hop_kit : "/work"}]
+      if {![file exists $ot_k/DO_NOT_COUNT]} { error "RESET-LAST-HOP: OT_RST_HOP_MODE=report is for trials only and this kit has no DO_NOT_COUNT file: $ot_m" }
+      set ot_f [open $ot_k/DO_NOT_COUNT a]; puts $ot_f "RESET-LAST-HOP: went on past the stop: $ot_m"; close $ot_f
+      puts "RESET-LAST-HOP report only, NOT stopped: $ot_m (written to DO_NOT_COUNT)"
+    } else { error "RESET-LAST-HOP: $ot_m; the lines above name register, distance and row entry" }
   }
 }
