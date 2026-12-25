@@ -8326,7 +8326,7 @@ def run_gold(env, kit, gold_fe, lib_bbs, out, log, rec):
 def several_drivers(script, out, side, rec):
     """Unproven when the `check` of a gate script named a bit with several drivers.  Before flatten it names nets and cells of the netlist, after it also sees
     conflicts across modules"""
-    if GATE_DRIVER_CHECK not in script.splitlines():
+    if side != "gate" or GATE_DRIVER_CHECK not in script.splitlines():
         return
     try:
         text = Path(str(out / f"{side}.ys") + ".log").read_text(errors="replace")
@@ -8338,7 +8338,8 @@ def several_drivers(script, out, side, rec):
     first = [f"{b} (cells {', '.join(c for c, _t in d)})" if d else b for b, d in list(bits.items())[:20]]
     rec["multi_driven_bits"] = {side: {"n": len(bits), "first": first}}
     raise Unproven(f"{side}: bits of the netlist have several drivers ({len(bits)} reports) and yosys keeps only one of them, so another circuit would be compared: "
-                   f"{'; '.join(first[:6])}. Rename the old net of each such port in the database and write the netlist again")
+                   f"{'; '.join(first[:6])}. If two nets share a name in the netlist, rename the old net of each such port in the database and write the netlist again; if equal cells really drive one "
+                   "net in parallel, renaming doesn't help and this check can't prove the netlist")
 
 
 def run_side(env, script, out, side, log, rec):
