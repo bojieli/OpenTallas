@@ -473,6 +473,39 @@ def test_lec_bad_options_stop_before_the_proof(tmp_path, bad):
     assert not ran
 
 
+UCIE_CLOCKS = dict(edge_clocks=[dict(name='clk_coll_blk', xy=[0, 0], period_mult=6), dict(name='fclk_in_a', xy=[0, 0], period_mult=1)],
+                   hard_clock_sources=[dict(name='clk_ucie_fdi', source_port='clk_coll_blk', instance='u_bound.u_phy', pin='lclk', multiply_by=5)])
+
+
+@pytest.mark.parametrize('periods,clocks,rc', [
+    ({'clk_coll_blk': 4998, 'clk_ucie_fdi': 999.599976, 'fclk_in_a': 833}, UCIE_CLOCKS, 0),    # block with its own declared clocks
+    ({}, {}, 0),                                                                               # no other clock, budget without declarations
+    ({}, None, 0),                                                                             # kit without budget.json
+    ({'clk_coll_blk': 4998, 'clk_ucie_fdi': 999.6}, None, 6),                                  # same clocks, nothing declared
+    ({'clk': 999.6, 'clk_coll_blk': 4998, 'clk_ucie_fdi': 999.6}, UCIE_CLOCKS, 6),             # relaxed main clock behind declared slow ones
+    ({'clk': 4998, 'clk_coll_blk': 4998, 'clk_ucie_fdi': 999.6}, UCIE_CLOCKS, 6),
+    ({'vclk': 999.6, 'clk_coll_blk': 4998, 'clk_ucie_fdi': 999.6}, UCIE_CLOCKS, 6),
+    ({'clk_other': 1000, 'clk_coll_blk': 4998, 'clk_ucie_fdi': 999.6}, UCIE_CLOCKS, 6),        # undeclared clock
+    ({'clk_coll_blk': 4998, 'clk_ucie_fdi': 1249.5}, UCIE_CLOCKS, 6),                          # wrong ratio
+    ({'clk_coll_blk': 833, 'clk_ucie_fdi': 999.6}, UCIE_CLOCKS, 6),
+    ({'clk_coll_blk': 4998}, UCIE_CLOCKS, 6),                                                  # declared clock not constrained
+    ({'clk': 4998}, dict(edge_clocks=[dict(name='clk', xy=[0, 0], period_mult=6)]), 6),        # the block clock cannot be declared slower
+    ({'clk_ucie_fdi': 999.6}, dict(hard_clock_sources=UCIE_CLOCKS['hard_clock_sources']), 6),  # source port not declared
+])
+def test_each_clock_is_held_to_its_own_declared_period(tmp_path, periods, clocks, rc):
+    k = kit(tmp_path)
+    if clocks is not None:
+        (k/'budget.json').write_text(json.dumps(dict(clock=clocks)))
+
+    def execute(args, **kwargs):
+        c = kwargs['env']['OT_CORNER']
+        write_policy(k, c, kwargs)
+        kwargs['stdout'].write(''.join(f'SO PERIOD {n} {v}\n' for n, v in periods.items()))
+        (k/f'postcts_gate_{c.lower()}.json').write_text(json.dumps(passing(c)))
+        return SimpleNamespace(returncode=0)
+    assert gate.run(k, 'grt', execute=execute) == rc
+
+
 def test_generator_writes_what_the_gate_reads(tmp_path):
     src = Path(__file__).resolve().parents[2]/'physical/die_plan/s81/cores/legacy/gen_core_kit_legacy.py'
     text = src.read_text()
