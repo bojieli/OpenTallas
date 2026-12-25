@@ -5,7 +5,7 @@ from pathlib import Path
 import pytest
 
 SRC = (Path(__file__).resolve().parent / "face_flops.tcl").read_text()
-PROC = SRC[SRC.index("proc ff_stage_site_check"):SRC.index("if {[file exists /work/ft_stations.txt] && !([info exists ::env(OT_STAGE_SITE_CHECK)]")]
+PROC = SRC[SRC.index("proc ff_face_dist"):SRC.index("if {[file exists /work/ft_stations.txt] && !([info exists ::env(OT_STAGE_SITE_CHECK)]")]
 GEN = (Path(__file__).resolve().parent / "gen_phys.py").read_text()
 TAB = "# slot stations in_face out_face [x y ...]\nft0 3 S N 40 345 40 668 40 991\n"
 
@@ -14,7 +14,7 @@ def run(d, rec, tab=TAB, lim=50):
     if not shutil.which("tclsh"):
         pytest.skip("no tclsh")
     (d / "t").write_text(tab); (d / "r").write_text(rec)
-    (d / "x.tcl").write_text(PROC + f'\nlassign [ff_stage_site_check {d}/t {d}/r {d}/o {lim} {{0 0 80 1400}}] n r b g\nputs "$n|$r|[llength $b]|$b|$g"\n')
+    (d / "x.tcl").write_text(PROC + f'\nlassign [ff_stage_site_check {d}/t {d}/r {d}/o {lim} {{0 0 80 1390}}] n r b g\nputs "$n|$r|[llength $b]|$b|$g"\n')
     return subprocess.run(["tclsh", str(d / "x.tcl")], capture_output=True, text=True, check=True).stdout.strip().split("|")
 
 
@@ -61,7 +61,7 @@ def test_hook_modes(tmp_path, design, mode, stops):
     (tmp_path / "x.tcl").write_text(PROC + env + "proc blk {m} {return die}\nproc die {m} {return [dict get {xMin 0 yMin 0 xMax 80000 yMax 1400000} $m]}\nset ff_blk blk; set ff_dbu 1000\n" + hook)
     p = subprocess.run(["tclsh", str(tmp_path / "x.tcl")], capture_output=True, text=True)
     assert (p.returncode != 0) == stops, p.stderr
-    assert "OFF-PLAN ft0 stage 0" in p.stdout and "LONG FIRST HOP" in p.stdout and (tmp_path / "ot_stage_sites_long.txt").read_text().startswith("ft0\t5\t663.0")
+    assert "OFF-PLAN ft0 stage 0" in p.stdout and "LONG HOP" in p.stdout and (tmp_path / "ot_stage_sites_long.txt").read_text().startswith("ft0\t5\t663.0")
 
 
 def test_record_is_closed_before_it_is_read():
@@ -78,3 +78,15 @@ def test_routing_gate(tmp_path):
         sh = line.replace("\\$", "$").replace('\\"', '"').rstrip("\\").replace("$GOAL", goal).replace("/work", str(tmp_path))
         out = subprocess.run(["bash", "-c", f"rc=0; {sh} echo rc=$rc"], capture_output=True, text=True)
         assert f"rc={want}" in out.stdout, (goal, out)
+
+
+def test_every_hop_counts_not_only_the_first(tmp_path):
+    """single landed station: the ring drives the register at the out pin; single plain station and a gap in the middle or at the end are found too"""
+    one = "ft0 1 S N 40 0\n"
+    assert "ft0\t5\t1331.0\tft0_i[0]\tpin>lst0" in run(tmp_path, rows("S", 5) + rows("lst0", 1336), one)[4]
+    assert "st1>out" not in run(tmp_path, rows("S", 5) + rows("lst0", 1336), one)[4]
+    assert "\tpin>out" in run(tmp_path, rows("S", 5), one)[4]
+    ok = rows("S", 5) + rows("st0_explicit", 345) + rows("st1", 668)
+    assert "900.0" not in run(tmp_path, ok + rows("st2", 1000))[4] and run(tmp_path, ok + rows("st2", 1000))[4] == ""
+    assert "st1>st2" in run(tmp_path, ok + rows("st2", 1100))[4]
+    assert "st1>out" in run(tmp_path, ok, "ft0 2 S N 40 345 40 668\n")[4]

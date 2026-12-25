@@ -13171,7 +13171,7 @@ docker run --rm --name "$NAME" --cpus="$CPUS" --memory="${MEMC}g" --memory-swap=
     fi; \
     if [ \$rc = 0 ] && [ -z \"\$OT_S1\" ]; then python3 -I /work/legacy_gate.py /work grt; rc=\$?; \
       if [ \$rc != 0 ]; then echo 'FAIL_POSTCTS final GRT released TT/FF policy (grt_policy.json)' | tee -a \$( [ -f /work/probe_through.on ] && echo /work/PROBE_STOPS.log || echo /work/FAIL_POSTCTS); [ -f /work/probe_through.on ] || rc=6; fi; fi; fi; \
-  if [ \$rc = 0 ] && { [ $GOAL = route ] || [ $GOAL = finish ]; } && [ ! -f /work/stage_site_long.accept ] && cat /work/run/results/asap7/*/base/ot_stage_sites_long.txt 2>/dev/null | grep -q .; then echo 'FAIL_STAGE_SITE a route has a first hop over the limit, detailed routing refused (ot_stage_sites_long.txt: slot, bits, um, pin, stage; fix the plan row)' | tee -a /work/FAIL_STAGE_SITE; rc=7; fi; \
+  if [ \$rc = 0 ] && { [ $GOAL = route ] || [ $GOAL = finish ]; } && [ ! -f /work/stage_site_long.accept ] && cat /work/run/results/asap7/*/base/ot_stage_sites_long.txt 2>/dev/null | grep -q .; then echo 'FAIL_STAGE_SITE a route has a hop over the limit, detailed routing refused (ot_stage_sites_long.txt: slot, bits, um, pin, stage; fix the plan row)' | tee -a /work/FAIL_STAGE_SITE; rc=7; fi; \
   if [ \$rc = 0 ] && [ $GOAL != grt ]; then \$M $GOAL; rc=\$?; fi; \
   if [ \$rc = 0 ] && [ $GOAL = place ] && [ -f /work/postplace_measure.on ]; then PPM=\$(ls /work/run/results/asap7/*/base/3_place.odb 2>/dev/null | head -1); \
     if [ -n \"\$PPM\" ]; then OT_TT_SETUP_MEASURE=1 OT_POSTPLACE_WORST=1 ODB=\"\$PPM\" openroad -exit /work/tt_setup_repair.tcl > /work/postplace_setup.log 2>&1; \

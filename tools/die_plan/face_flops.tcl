@@ -1298,14 +1298,15 @@ close $ff_chain_f; if {$ff_nchain} { puts "OT_FACE_CHAIN pinned $ff_nchain face-
 # fE0_p6: 345 um) then gets one hop of first leg + first hop (662 um, planned 323) and no check saw it.  The first register behind the in pin
 # (face flop, explicit station 0 or the landing ring) is held against regs_um[0], station j against regs_um[j]: distance of the slot medians.
 # OT_STAGE_SITE_CHECK = auto (default: stop for street types, warn for all others) | stop | warn | off; OT_STAGE_SITE_MAX_UM = 50.
-# Every bit's first real hop (in pin or its face register -> the next placed stage) over OT_STAGE_HOP_MAX_UM (405) goes to
+# Every bit's longest real hop (in pin or its face register -> stage -> .. -> last stage -> out face) over OT_STAGE_HOP_MAX_UM (405) goes to
 # ot_stage_sites_long.txt; run_kit.sh refuses detailed routing while that file has rows (placement and congestion trials go on).
+proc ff_face_dist {face x y box} { lassign $box x0 y0 x1 y1; switch $face { W {return [expr {$x - $x0}]} E {return [expr {$x1 - $x}]} S {return [expr {$y - $y0}]} N {return [expr {$y1 - $y}]} } }
 proc ff_stage_site_check {table rec out lim {box {}} {hmax 405.0}} {
-  array set R {}; array set F {}; array set P {}; array set H {}; set noregs 0
+  array set R {}; array set F {}; array set P {}; array set H {}; array set O {}; set noregs 0
   set fh [open $table r]
   while {[gets $fh l] >= 0} {
     if {[string match "#*" $l] || [llength $l] < 4} continue
-    set k [lindex $l 1]; set xy [lrange $l 4 end]; set F([lindex $l 0]) [lindex $l 2]
+    set k [lindex $l 1]; set xy [lrange $l 4 end]; set F([lindex $l 0]) [lindex $l 2]; set O([lindex $l 0]) [lindex $l 3]
     if {[llength $xy] < 2 * $k} { incr noregs; continue }
     for {set j 0} {$j < $k} {incr j} { set R([lindex $l 0],$j) [lrange $xy [expr {2 * $j}] [expr {2 * $j + 1}]] }
   }
@@ -1317,9 +1318,7 @@ proc ff_stage_site_check {table rec out lim {box {}} {hmax 405.0}} {
     if {![regexp {^(.*)_i(\[\d+\])?$} $port -> slot]} continue
     if {[regexp {^[NSEW]$} $tag]} { set j face } elseif {$tag eq "st0_explicit"} { set j 0 } elseif {[regexp {^st(\d+)$} $tag -> j]} {} elseif {[regexp {^lst(\d+)$} $tag -> j]} { incr j } else continue
     if {[info exists F($slot)]} {
-      if {$j eq "face"} { set P($port) [list $x $y] } elseif {$tag in {st0_explicit st1 lst0}} {
-        if {$tag eq "st0_explicit" || ![info exists H($port)]} { set H($port) [list $slot $x $y $tag] }
-      }
+      if {$j eq "face"} { set P($port) [list $x $y] } else { lappend H($port) [list $j $x $y $tag] }
     }
     if {$j ne "face" && ![info exists R($slot,$j)]} continue
     if {$j eq "face" && ![info exists R($slot,0)]} continue
@@ -1338,15 +1337,21 @@ proc ff_stage_site_check {table rec out lim {box {}} {hmax 405.0}} {
     if {$d > $lim} { lappend bad [format "%s stage %d: planned %s, placed %.1f %.1f, %.1f um off" $slot $j $R($key) $px $py $d] }
   }
   close $fh
-  set long {}; array set W {}; array set C {}
-  foreach port [array names H] {
-    lassign $H($port) slot x y tag
-    if {[info exists P($port)]} { set d [expr {abs($x - [lindex $P($port) 0]) + abs($y - [lindex $P($port) 1])}] } elseif {[llength $box] == 4} {
-      lassign $box x0 y0 x1 y1
-      set d [switch $F($slot) { W {expr {$x - $x0}} E {expr {$x1 - $x}} S {expr {$y - $y0}} N {expr {$y1 - $y}} }]
-    } else continue
-    if {$d > $hmax} { incr C($slot); if {![info exists W($slot)] || $d > [lindex $W($slot) 0]} { set W($slot) [list $d $port $tag] } }
+  set long {}; array set W {}; array set C {}; array set B {}
+  foreach port [lsort -unique [concat [array names H] [array names P]]] {
+    regexp {^(.*)_i(\[\d+\])?$} $port -> slot
+    set q {}; if {[info exists H($port)]} { set q [lsort -integer -index 0 $H($port)] }
+    set hops {}; set at pin; set cur {}; if {[info exists P($port)]} { set cur $P($port) }
+    foreach e $q {
+      lassign $e j x y tag
+      if {[llength $cur]} { lappend hops [list [expr {abs($x - [lindex $cur 0]) + abs($y - [lindex $cur 1])}] $at $tag] } elseif {[llength $box] == 4} { lappend hops [list [ff_face_dist $F($slot) $x $y $box] $at $tag] }
+      set cur [list $x $y]; set at $tag
+    }
+    # unlanded slot: the last register drives the out pin; a landed slot ends with a register at the out pin.  Distance to the out FACE, a lower bound.
+    if {[llength $cur] && [llength $box] == 4} { lappend hops [list [ff_face_dist $O($slot) {*}$cur $box] $at out] }
+    foreach e $hops { set d [lindex $e 0]; if {$d > $hmax} { set B($slot,$port) 1; if {![info exists W($slot)] || $d > [lindex $W($slot) 0]} { set W($slot) [list $d $port "[lindex $e 1]>[lindex $e 2]"] } } }
   }
+  foreach key [array names B] { incr C([string range $key 0 [string first , $key]-1]) }
   foreach slot [lsort -dictionary [array names W]] { lappend long [format "%s\t%d\t%.1f\t%s\t%s" $slot $C($slot) {*}$W($slot)] }
   return [list $n $noregs $bad $long]
 }
@@ -1358,10 +1363,10 @@ if {[file exists /work/ft_stations.txt] && !([info exists ::env(OT_STAGE_SITE_CH
   set ff_ssd [$ff_blk getDieArea]; set ff_ssx {}
   foreach ff_ss1 {xMin yMin xMax yMax} { lappend ff_ssx [expr {[$ff_ssd $ff_ss1] / double($ff_dbu)}] }
   lassign [ff_stage_site_check /work/ft_stations.txt $::env(RESULTS_DIR)/ot_face_flops.txt $::env(RESULTS_DIR)/ot_stage_sites.tsv $ff_ssl $ff_ssx $ff_ssh] ff_ssn ff_ssr ff_ssb ff_ssg
-  puts "OT_STAGE_SITE_CHECK $ff_ssm: $ff_ssn planned stages compared, [llength $ff_ssb] over $ff_ssl um off plan, $ff_ssr slots without planned sites, [llength $ff_ssg] slots with a first hop over $ff_ssh um"
+  puts "OT_STAGE_SITE_CHECK $ff_ssm: $ff_ssn planned stages compared, [llength $ff_ssb] over $ff_ssl um off plan, $ff_ssr slots without planned sites, [llength $ff_ssg] slots with a hop over $ff_ssh um"
   foreach ff_ss1 [lrange $ff_ssb 0 19] { puts "OT_STAGE_SITE_CHECK WARNING OFF-PLAN $ff_ss1" }
   set ff_ssf [open $::env(RESULTS_DIR)/ot_stage_sites_long.txt w]
-  foreach ff_ss1 $ff_ssg { puts $ff_ssf $ff_ss1; puts "OT_STAGE_SITE_CHECK WARNING LONG FIRST HOP (slot bits max_um pin next): $ff_ss1 -- detailed routing will be refused" }
+  foreach ff_ss1 $ff_ssg { puts $ff_ssf $ff_ss1; puts "OT_STAGE_SITE_CHECK WARNING LONG HOP (slot bits max_um pin from>to): $ff_ss1 -- detailed routing will be refused" }
   close $ff_ssf
   if {[llength $ff_ssb] && $ff_ssm eq "stop"} {
     error "OT_STAGE_SITE_CHECK: [llength $ff_ssb] ft stages are more than $ff_ssl um from their planned site (first: [lindex $ff_ssb 0]). Unlanded slot with stage 0 planned inside: set explicit_stage0 in the plan. OT_STAGE_SITE_CHECK=warn only reports."
