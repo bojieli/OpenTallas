@@ -85281,3 +85281,5 @@ intel3: ok
   NO-PROGRESS epyc13 plan_V3A1_c5_v3 - stage 0.0 h job 87.3 h: no stage log, cpu idle 0.0 cores, job 87.3 h (hung)
   NO-PROGRESS epyc14 v3a3_rt - stage 0.0 h job 86.6 h: no stage log, cpu idle 0.01 cores, job 86.6 h (hung)
   NO-PROGRESS intel3 v3a2_plan - stage 0.0 h job 87.3 h: no stage log, cpu idle 0.0 cores, job 87.3 h (hung)
+- 2026-12-25 09:52 PST DIED [C1X-A] ot-run otrun-tolerant-swine-4054401 on tolerant-swine: rc=78 after 1 s, ended 09:52:38, log none, cmd: --hosts intel2 --strict-host --dir /srv/opentallas-scratch2/claude/C1X-A/t8g/c8 --mem 20 --threads 2 -- docker run --rm --network none --mem | class=NOT-RUN cause=NOT-RUN every requested host is draining: localhost DRAINING (111 of 140 GB scratch free); a draining host tak
+- 2026-12-25 09:52 PST FLEET epyc13 hourly: dockerd D-state 2 of 220 threads; io PSI avg10=24.79 avg60=24.24; load 131.24
