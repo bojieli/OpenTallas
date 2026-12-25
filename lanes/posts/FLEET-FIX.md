@@ -5096,3 +5096,4 @@
   - 03:28Z epyc9 containers 3 containers exit=137 (names in ot-deaths.log) lane=? | last: otc-665052-21547 exit=137 oth-ubuntu-549463-1798169073
   - 03:17Z epyc14 marker FAIL_route S81-LEAF-SIGN/cls/ot_s81sl_leaf__t2__14ab45cae1e2/kit/drt_stopped lane=S81-* | FAIL_route make exit 21 (see run_route.log)
   - 03:24Z intel3 containers 3 containers exit=137 (names in ot-deaths.log) lane=? | last: dpkit-sle_st_b_v1__pvc5a85fd4__pv38472fb8-3263934 exit=137 oth-ubuntu-3263417-1798153265
+- 2026-12-24 19:41 PST FLEET-FIX [FLEET-FIX -> COORD] epyc10 watch 03:41Z: MemAvailable 173 GB; containers HEAD merged DRC 0.0 GB (declared 120), pvec137455 0.0 GB (declared 64, class peak 195). No new job over 32 GB on epyc10 (COORD).
