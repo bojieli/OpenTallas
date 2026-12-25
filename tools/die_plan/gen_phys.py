@@ -12933,12 +12933,15 @@ KWCHILD
 # the dir is mounted read-write at /lintcache, and nothing else of the host is visible.  An unset or missing dir mounts nothing.
 # LINT-JOIN 12-24 (COORD): the cache is ON by default in a per-host dir (OT_RTL_LINT_CACHE= empty turns it off); only a PASS is stored (rtl_lint.py), key = RTL + defines + params + liberties
 OT_RTL_LINT_CACHE=${OT_RTL_LINT_CACHE-/srv/opentallas-scratch2/claude/lint-cache}; [ -z "$OT_RTL_LINT_CACHE" ] || mkdir -p "$OT_RTL_LINT_CACHE" 2>/dev/null || true
+# GATE-REUSE 12-24 (COORD): same for the selrange gate (OT_SELRANGE_CACHE, mounted at /selrangecache; empty = off); PASS only, key = sha of all inputs
+OT_SELRANGE_CACHE=${OT_SELRANGE_CACHE-/srv/opentallas-scratch2/claude/selrange-cache}; [ -z "$OT_SELRANGE_CACHE" ] || mkdir -p "$OT_SELRANGE_CACHE" 2>/dev/null || true
 LINTJ=${OT_LINT_JOIN:-}; case "$LINTJ" in ""|grt) ;; *) echo "FAIL_PREFLOOR OT_LINT_JOIN=$LINTJ (only grt or unset)" | tee -a "$K/FAIL_PREFLOOR"; exit 3 ;; esac
 GLJ=${OT_GEN_LINT_JOIN:-}; case "$GLJ" in ""|grt) ;; *) echo "FAIL_PREFLOOR OT_GEN_LINT_JOIN=$GLJ (only grt or unset)" | tee -a "$K/FAIL_PREFLOOR"; exit 3 ;; esac   # GEN-LINT-JOIN 12-24
 if [ -n "$GLJ" ]; then echo "GEN-LINT-JOIN $GLJ: kit gen_lint may still run (LINT_PENDING); no pre-grt hold or global route before its PASS for exactly this RTL hash"; fi
 MEMC=$MEM; if [ -n "$LINTJ" ]; then case "$MEM$OT_LINT_JOIN_MEM_GB" in *[!0-9]*) ;; *) MEMC=$((MEM + ${OT_LINT_JOIN_MEM_GB:-1})) ;; esac; fi   # LINT-JOIN MEM-UPLIFT 12-24: the lint beside the flow (measured yosys peak 0.09 GB QC, 0.46 GB S81 slice) shares the container cap: +1 GB
 if [ -n "$LINTJ" ]; then printf '{"schema": "opentallas.lint_join.v1", "OT_LINT_JOIN": "%s"}\n' "$LINTJ" > "$K/lint_join.json"; echo "LINT-JOIN $LINTJ: rtl_lint runs beside synth / floorplan / place and is joined before global route"; else rm -f "$K/lint_join.json"; fi
 LINTC=(); if [ -n "${OT_RTL_LINT_CACHE:-}" ] && [ -d "$OT_RTL_LINT_CACHE" ]; then LINTC=(-v "$OT_RTL_LINT_CACHE":/lintcache -e OT_RTL_LINT_CACHE=/lintcache -e OT_RTL_LINT_CACHE_HOST="$OT_RTL_LINT_CACHE"); echo "LINT-CACHE on: $OT_RTL_LINT_CACHE"; fi
+if [ -n "${OT_SELRANGE_CACHE:-}" ] && [ -d "$OT_SELRANGE_CACHE" ]; then LINTC+=(-v "$OT_SELRANGE_CACHE":/selrangecache -e OT_SELRANGE_CACHE=/selrangecache -e OT_SELRANGE_CACHE_HOST="$OT_SELRANGE_CACHE"); echo "SELRANGE-CACHE on: $OT_SELRANGE_CACHE"; fi
 # PRETHREADS (FLEET-LOAD 12-06: 40-90 kit containers per 96-core host each ran floorplan / placement / CTS at 8-32 threads, load 174-410, and  # KWRS-BEGIN
 # detail routes got a fraction of a core): every ORFS step except global_route / detail_route runs with at most OT_PREROUTE_THREADS (4; 0 = off)
 # openroad threads, and idle OpenMP threads sleep instead of spinning.  Inside the container only (flow.sh is patched there); routes keep CPUS.
