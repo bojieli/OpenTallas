@@ -107617,3 +107617,13 @@ intel3: ot-disk-autoprune.service
 - 2026-12-25 02:08 PST KIT-WAVE [s81] -> S81 die owner (COORD): 1 event(s): dsdv_slice_c1x_C__t7 LAUNCHED (kw-s81-dsdvslicec1xCt7-1-93160)
 - 2026-12-25 02:09 PST 01:06 hourly: signed any plan 659 | current 503 (was 659/503 at 00:51; +0/+0). Types signed: S81 72 + 46t HEAD 5 + 26t QC 68 + 105t KV 81 + 6t HBM 90 + 4t. Deferred kv:4,qc:12,s81:5, retired head:1,kv:24,qc:77,s81:33. VIS-COVERAGE 413/520 (79%); PROBE-PASS HEAD: v 16/23, PROBE-PASS 10; KV: v 48/54, PROBE-PASS 0; QC: v 53/68, PROBE-PASS 2; S81: v 296/375, PROBE-PASS 0; PRE-PASS 6. Same-window AUTOPILOT sign-offs (0): none. No change.
 - 2026-12-25 02:09 PST HOST-DOWN epyc10 since 12-25 10:06 UTC: timeout
+- 2026-12-25 02:09 PST FLEET HOSTS TABLE 2026-12-25 02:09 PST (thread cap = the per-host cap ot-fairshare enforces, shown in FAIRSHARE-STATUS; load vs hw threads):
+  host | MemAvail GB / total | scratch2 free GB | load1 / hw threads | job threads / fairshare cap | alert
+  epyc7 | 187 / 1007 | 219 | 184.40 / 96 | ? / ? | -
+  epyc8 | 251 / 1007 | 292 | 147.23 / 96 | ? / ? | -
+  epyc9 | 282 / 1007 | 190 | 139.43 / 96 | ? / ? | -
+  epyc10 | 205 / 1007 | 198 | 243.70 / 96 | ? / ? | -
+  epyc13 | 606 / 1007 | 152 | 116.28 / 96 | ? / ? | -
+  epyc14 | 283 / 1007 | 309 | 248.87 / 96 | ? / ? | -
+  intel3 | 599 / 1007 | 86 | 67.26 / 112 | ? / ? | -
+  intel2 | 240 / 1007 | 192 | 188.86 / 112 | ? / ? | -
