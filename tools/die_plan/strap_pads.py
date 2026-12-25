@@ -2,7 +2,7 @@
 """strap_pads.py -- PAD-RING 12-25 (KV-PV, COORD): landing pads whose depth is a parent-tied strap, so a new pad table needs no rebuild.
 
 Opt-in per type: plan partition_types[T].strap_pads = [row, ...]; absent = nothing changes.  A row names bits of ONE in-bus, or
-("source": "u_vport_W.out_v_hi" in place of "bus") of one leaf output whose readers inside the partition have kept stages:
+("source": "vport_W.out_v_hi" in place of "bus": the leaf's path inside the partition, without the bound module's u_) of one leaf output whose readers inside the partition have kept stages:
   {"bus": "i_vport_E_N_vo", "form": "ring", "bits": [[0, 511]], "lead": 1, "trail": 2, "pad": 40, "note": "..."}
   form "ring"       lead + ot_dp_dly_ram_cnt (SRAM ring, 4..130 cycles, 7-bit strap) + trail; range lead+trail+4 .. lead+trail+130.
                     A pad above 130 therefore needs lead + trail >= pad - 130 fixed stages, or a second ring in front:

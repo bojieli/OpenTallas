@@ -58,7 +58,7 @@ def _tree(tmp):
         "    (x,) = [x for x in r8['members'] if (x['sink'], x['sink_port']) == (m['sink'], m['port'])]\n"
         "    assert x['bound'] == m['bound'], 'stale R8 table'\n"
         "    add = e_min_pad\n"
-        "    return dict(source_r8_sha256='0', summary=dict(members=1), members=[dict(x, pad=x['pad'] + add, landed=x['landed'] + add, pv_v_pad=add)])\n")
+        "    return dict(plan_binding=dict(plan_sha256='new'), pv_rule=dict(version=2), own_vport=dict(rows=3), coverage=dict(complete=True), source_r8_sha256='0', summary=dict(members=1), members=[dict(x, pad=x['pad'] + add, landed=x['landed'] + add, pv_v_pad=add)])\n")
     return root
 
 
@@ -69,7 +69,7 @@ def test_regen_pv_v_rewrites_stale_table_and_reports_zero_stale(tmp_path, monkey
     old_id = "pvw_1__u_s0_b0.pe2[0:15]<-astk_WN_owner_7__u_owner.response_data@65"
     mem = dict(id=old_id, sink="pvw_1__u_s0_b0", sink_part="pv_N_0", sink_port="pe2", sink_bits=[[0, 15]],
                source="astk_WN_owner_7__u_owner.response_data", asbuilt=65, bound=69, pad=15, landed=84, lane="L56", pv_v_pad=15)
-    table = root / "pv.json"; table.write_text(json.dumps(dict(kind="kv_pv_v_landing", summary=dict(min_pe2_pad=10), note="n", members=[mem])))
+    table = root / "pv.json"; table.write_text(json.dumps(dict(kind="kv_pv_v_landing", summary=dict(min_pe2_pad=10), note="n", plan_binding=dict(plan_sha256="old"), pv_rule=dict(version=1), members=[mem])))
     base = root / "r8.json"                       # the refreshed base table: composite name, fresh bound 72
     base.write_text(json.dumps(dict(members=[dict(mem, id="comp_0.s0__pe2[0:15]<-astk_WN_owner_7__u_owner.response_data@65",
                                                   sink="comp_0", sink_port="s0__pe2", bound=72, pad=0, landed=72)])))
@@ -78,6 +78,8 @@ def test_regen_pv_v_rewrites_stale_table_and_reports_zero_stale(tmp_path, monkey
     ok, info = RG.regen_pv_v(table, base, "plan.json", ab, nv / "bus_groups.json", str(root), {}, 1)
     assert ok, info
     assert info["stale_before"] == 1 and info["stale_after"] == 0 and info["ids_kept"] == 1
+    t = json.loads(table.read_text())                                                       # plan, rule and coverage are the new table's (PV-V-RULE-2 12-25)
+    assert (t["plan_binding"], t["pv_rule"], t["own_vport"], t["coverage"]) == (dict(plan_sha256="new"), dict(version=2), dict(rows=3), dict(complete=True))
     (m,) = json.loads(table.read_text())["members"]
     assert m["id"] == old_id and m["bound"] == 72 and m["landed"] == 82 and m["pad"] == 10   # e-min-pad read from the old summary
 

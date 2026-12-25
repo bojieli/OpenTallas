@@ -20,8 +20,41 @@ BASE = Path('rtl/dsrom_sys/s81_dv/slice')
 
 def bind_defines():
     """the die bind's +define set (port_bind.json defines), e.g. cap14 OT_S81SL_KV_TRANSPORT selects xrt1/xrt3:
-    OT_S81_SELECTED_DEFINES=A,B,... (TOKc-S81 10-22); unset = none"""
-    return {d for d in os.environ.get('OT_S81_SELECTED_DEFINES', '').split(',') if d}
+    OT_S81_SELECTED_DEFINES=A,B,... (TOKc-S81 10-22).  A missing or empty list stops (12-25): it used to count as "no defines", so real
+    register cycles (vp SRAMREG, CFX) were scheduled as 0 without a word.  The word none = really no defines (tests, the unbound RTL)."""
+    v = os.environ.get('OT_S81_SELECTED_DEFINES', '').strip()
+    names = {d.strip() for d in v.split(',') if d.strip()}
+    if not names:
+        raise ValueError('OT_S81_SELECTED_DEFINES is not set: give the define list of the as-built manifest, or none')
+    if 'none' in names:
+        if names != {'none'}:
+            raise ValueError('OT_S81_SELECTED_DEFINES: none cannot be combined with other names')
+        return set()
+    return names
+
+
+@lru_cache(maxsize=8)
+def _names_in(files):
+    out = set()
+    for f in files:
+        text = re.sub(r'/\*.*?\*/|//[^\n]*', '', Path(f).read_text(errors='replace'), flags=re.S)
+        out.update(re.findall(r'`(?:ifdef|ifndef|elsif)\s+(\w+)', text))
+        out.update(re.findall(r'`(\w+)', text))
+    return frozenset(out)
+
+
+COMPILER_DEFINES = frozenset({'SVCQ_ENG_FG3'})       # read by dv_layer_compile itself (engine calendar), by no RTL of today
+
+
+def check_defines_are_read(defines, root):
+    """stop on a name no RTL source reads: a misspelt or retired define would be scheduled as if it did nothing.  Benches do not count."""
+    files = tuple(sorted(str(f) for d in ('rtl', 'physical/die_plan/s81/bind') for e in ('*.sv', '*.v', '*.svh', '*.vh')
+                         for f in (Path(root) / d).rglob(e)
+                         if f.is_file() and f.stat().st_size < 4_000_000 and not f.name.startswith('tb_')))
+    names = {re.sub(r'^(?:-D|\+define\+)', '', d).split('=', 1)[0] for d in defines}
+    unknown = sorted(names - COMPILER_DEFINES - _names_in(files)) if names else []
+    if unknown:
+        raise ValueError('OT_S81_SELECTED_DEFINES names defines no source reads: ' + ', '.join(unknown))
 
 
 def preprocess(text, defines=None):
@@ -92,7 +125,7 @@ def manifest_selection(source_root, name):
     if ab.get('rtl_roots'):
         raise ValueError('selected source manifest requires explicit files, not search roots')
     actual = bind_defines()
-    if actual and actual != set(ab.get('defines', [])):
+    if actual != set(ab.get('defines', [])):
         raise ValueError('selected source defines differ from as-built manifest')
     signature = tuple((f, Path(f).stat().st_size, Path(f).stat().st_mtime_ns) for f in files)
     idx = _manifest_index(str(source_root), signature, prefer, files)
@@ -106,28 +139,43 @@ def manifest_selection(source_root, name):
     return path, ab, idx, prefer
 
 
-XFIN_DLV_RE = re.compile(r'^OT_S81DV_XF_DLV(.*)$')
+XFIN_ENG = ('OT_S81DV_EOQ', 'OT_S81DV_ECQ')     # one more cycle each on the ENG totals e_*; rb_* unchanged
+XFIN_ALL = ('OT_S81DV_DLQ',)                    # one more cycle on rstd, the ENG totals and the finish faults
+XFIN_FREE = ('OT_S81DV_EOR', 'OT_S81DV_RSTQ')   # known, no cycle on an output (ot_s81dv_norm.sv header of EOR / RSTQ)
 
 
-def xfin_dlv_count(defines):
-    """n of the bare define OT_S81DV_XF_DLV<n>, 1..3, None = absent.  Any other spelling, two values or a mutant is refused, never priced
-    as the default."""
-    names = {re.sub(r'^(?:-D|\+define\+)', '', d) for d in defines}
-    mutants = sorted(n for n in names if n.startswith('OT_S81DV_MUT_DLV'))
+def bare_names(defines):
+    return {re.sub(r'^(?:-D|\+define\+)', '', d) for d in defines}
+
+
+def xfin_stage_counts(defines):
+    """{'DLV': n, 'RLV': n} of the bare defines OT_S81DV_XF_DLV<n> (stages to the finish cores) and OT_S81DV_XF_RLV<n> (stages back),
+    1..8, None = absent.  Any other spelling, two values, a mutant or an unpriced finish-core define is refused, never priced as 0."""
+    names = {n for n in bare_names(defines) if n.startswith('OT_S81DV_')}
+    mutants = sorted(n for n in names if n.startswith('OT_S81DV_MUT_'))
     if mutants:
         raise ValueError('xfin mutant defines are test-only: ' + ', '.join(mutants))
-    got = [m[1] for m in map(XFIN_DLV_RE.match, sorted(names)) if m]
-    if got and (len(got) != 1 or not re.fullmatch('[1-3]', got[0])):
-        raise ValueError('need exactly one of OT_S81DV_XF_DLV1 .. DLV3, got ' + ', '.join('OT_S81DV_XF_DLV' + g for g in got))
-    return int(got[0]) if got else None
+    out = {}
+    for fam in ('DLV', 'RLV'):
+        pre = 'OT_S81DV_XF_' + fam
+        got = sorted(n for n in names if n.startswith(pre))
+        if got and (len(got) != 1 or not re.fullmatch('[1-8]', got[0][len(pre):])):
+            raise ValueError(f'need exactly one of {pre}1 .. {fam}8, got ' + ', '.join(got))
+        out[fam] = int(got[0][len(pre):]) if got else None
+        names -= set(got)
+    other = sorted(names - set(XFIN_ENG + XFIN_ALL + XFIN_FREE))
+    if other:
+        raise ValueError('finish core defines without a cycle price: ' + ', '.join(other))
+    return out
 
 
 def xfin_delivery_contract(source_root, manifest, bound_rtl=None):
     """Resolve added NORM and ENG finish delivery cycles from selected source.
 
-    DLV = 1..3 (0 = the retired form) is the literal parameter, the die-wide define OT_S81DV_XF_DLV<n> or the same define in one plan
-    row (bound_type_defines).  delivery_cycles is the LATEST slice, which dates every later step; delivery_cycles_by_slice is written when a
-    plan row sets the option: rstd, the ENG totals and the finish faults of a slice leave by its own count, and its ring beats with them."""
+    DLV = 1..8 (0 = the retired form) is the literal parameter or the define OT_S81DV_XF_DLV<n>, RLV = 0..8 the define OT_S81DV_XF_RLV<n>,
+    die-wide or in the plan rows (bound_type_defines).  delivery_cycles = DLV + RLV (+ 1 for OT_S81DV_DLQ): rstd and the ENG totals leave by that count, the finish
+    faults without RLV (fault_cycles; ECQ moves them one more in ENG mode only, not included).  eng_extra_cycles = one each for OT_S81DV_EOQ and OT_S81DV_ECQ, on the ENG totals only.
+    All slices must agree: the norm results of the 16 slices share one static ring calendar, so a row that differs is a fault."""
     source_root = Path(source_root).resolve()
     _path, asbuilt, index, prefer = manifest_selection(source_root, manifest)
     import bind_elab                     # its directory is on the path once the manifest is indexed
@@ -138,12 +186,26 @@ def xfin_delivery_contract(source_root, manifest, bound_rtl=None):
         raise ValueError('selected xfin source is missing or ambiguous')
     path = Path(picked)
     raw = path.read_text()
-    bare = {re.sub(r'^(?:-D|\+define\+)', '', d) for d in asbuilt.get('defines', [])}
-    die_wide = xfin_dlv_count(bare)
-    rows = {s: v for s, v in ((s, xfin_dlv_count(d)) for s, d in bound_defines_by_slice().items()) if v is not None}
-    for value in sorted({die_wide, *rows.values()} - {None, 1}):
-        if not re.search(r'`(?:ifdef|elsif)\s+OT_S81DV_XF_DLV' + str(value) + r'\b', raw):
-            raise ValueError(f'OT_S81DV_XF_DLV{value} is set but the selected xfin source has no such form')
+    bare = bare_names(asbuilt.get('defines', []))
+    own = {k: bare_names(v) for k, v in sorted(bound_defines_by_slice().items())}
+    wide = xfin_stage_counts(bare)
+    counts = {k: xfin_stage_counts(v) for k, v in own.items()}
+
+    def common(what, by):
+        """the one value of all slices; None = set nowhere"""
+        if len(set(by.values())) > 1:
+            raise ValueError(f'{what} differs between the slices: ' + ', '.join(f'{k} {v}' for k, v in by.items()))
+        return next(iter(by.values()), None)
+
+    def has_form(name):
+        if not re.search(r'`(?:ifdef|elsif)\s+' + name + r'\b', raw):
+            raise ValueError(f'{name} is set but the selected xfin source has no such form')
+    extra = {}
+    for name in XFIN_ENG + XFIN_ALL:
+        extra[name] = int(name in bare or bool(common(name, {k: name in v for k, v in own.items()})))
+        if extra[name]:
+            has_form(name)
+    eng, dlq = (sum(extra[n] for n in names) for names in (XFIN_ENG, XFIN_ALL))
     clean = preprocess(re.sub(r'/\*.*?\*/|//[^\n]*', '', raw, flags=re.S), bare)
     match = re.search(r'\bmodule\s+' + module + r'\b(.*?)(?=\bendmodule\b)', clean, re.S)
     if not match:
@@ -159,22 +221,25 @@ def xfin_delivery_contract(source_root, manifest, bound_rtl=None):
             text = re.sub(r'/\*.*?\*/|//[^\n]*', '', file.read_text(), flags=re.S)
             for override, _instance in instances.findall(text):
                 explicit = re.search(r'\.DLV\s*\(\s*([^()]*)\s*\)', override)
-                if explicit and (rows or die_wide is not None):
+                if explicit and (wide['DLV'] or any(c['DLV'] for c in counts.values())):
                     raise ValueError('xfin DLV is set by an instance override and by OT_S81DV_XF_DLV<n>: ' + str(file))
                 value = explicit[1].strip() if explicit else str(default)
                 if not value.isdigit():
                     raise ValueError('xfin DLV override is not an integer literal in '+str(file))
                 cycles.add(int(value))
-    if len(cycles) > 1 or not (cycles or {default}) <= {0, 1, 2, 3}:
-        raise ValueError('unsupported mixed instance overrides or xfin DLV outside 0..3')
+    if len(cycles) > 1 or not (cycles or {default}) <= set(range(9)):
+        raise ValueError('unsupported mixed instance overrides or xfin DLV outside 0..8')
     base = next(iter(cycles or {default}))
-    result = dict(delivery_cycles=base,
-                  source=str(path.relative_to(source_root)),
-                  source_sha256=hashlib.sha256(path.read_bytes()).hexdigest())
-    if rows:
-        by_slice = {s: rows.get(s, base) for s in sorted(bound_defines_by_slice())}
-        result.update(delivery_cycles=max(by_slice.values()), delivery_cycles_by_slice=by_slice)
-    return result
+    stages = {}
+    for fam, default in (('DLV', base), ('RLV', 0)):
+        every = default if wide[fam] is None else wide[fam]
+        stages[fam] = common(f'OT_S81DV_XF_{fam}<n>', {k: every if c[fam] is None else c[fam] for k, c in counts.items()}) if counts else every
+        for n in sorted({wide[fam], *(c[fam] for c in counts.values())} - {None}):
+            if (fam, n) != ('DLV', 1):
+                has_form(f'OT_S81DV_XF_{fam}{n}')
+    return dict(delivery_cycles=stages['DLV'] + stages['RLV'] + dlq, fault_cycles=stages['DLV'] + dlq, eng_extra_cycles=eng,
+                source=str(path.relative_to(source_root)),
+                source_sha256=hashlib.sha256(path.read_bytes()).hexdigest())
 
 
 XS_PIPE_RE = re.compile(r'^OT_S81SL_XS_(XBPIPE|RDHOP)(.*)$')
@@ -429,8 +494,12 @@ def resolve(die, slice_inst, source_root=None):
         #     RHOP = H, mask carried as 8 bits; +2 + A + H output edges (NARROW: +10 + A + H).  Preprocessed text without them equal to
         #     e4abe482 in 8 define sets.  xs4_equiv.sh on this source: the e4abe482 list above, pipe / pipen for A = 1..6 and
         #     several (A, H), controls pipeerr / pipeshort / pipebank / pipenerr / pipenshort detected.
-        pipe_sha = '6c4c06874f47ab0496be2297a890b77ea8466165133eb94ba38b8e243141cefc'
-        narrow_shas = ('11a331863575ccdd21d766089edd84545dafaef9cd928bdefde8320cb4f2fb39', xout_sha, pipe_sha)
+        #   6a168490 = 6c4c0687 with the NARROW accumulator / hold loops written as 32-bit slices instead of single bits (yosys elaboration
+        #     time; lanes IQ-LEPW-KV512 and XS4-RTL 12-25).  Text without NARROW equal to 6c4c0687 in 9 define sets, so its default / RDQ /
+        #     HOPS / XOUT / XBPIPE receipts carry over.  NARROW forms: equivalence with e4abe482 and 6c4c0687 proven, xs4_equiv.sh repeated.
+        pipe_shas = ('6c4c06874f47ab0496be2297a890b77ea8466165133eb94ba38b8e243141cefc',
+                     '6a168490d6634dd09f2ea54dcfcb2e6894e0fde526a3b53bff31e80e2347e75c')
+        narrow_shas = ('11a331863575ccdd21d766089edd84545dafaef9cd928bdefde8320cb4f2fb39', xout_sha, *pipe_shas)
         if source_sha in ('560fdc504a2fc14a69fb41523157cabd861a558c5d11e3a6d9d5dfd1c32fd080',
                           '9af69351061670f790651f0bb729a4dea1b71a98641191ef29f3ba29e5dcb5e9', *narrow_shas):
             defines = xs_defines
@@ -450,7 +519,7 @@ def resolve(die, slice_inst, source_root=None):
             rdq = any(re.search(r'(?:\b|(?<=-D))OT_S81SL_XS4_RDQ\b', d) for d in defines)
             narrow = any(re.search(r'(?:\b|(?<=-D))OT_S81SL_XS4_NARROW\b', d) for d in defines)
             if pipe_a or pipe_h:
-                if source_sha != pipe_sha:
+                if source_sha not in pipe_shas:
                     raise ValueError('OT_S81SL_XS_XBPIPE / RDHOP is set but the selected XS4 source has no such stages')
                 if any(re.search(r'OT_S81SL_XS4_[RP]HOP', d) for d in defines):
                     raise ValueError('OT_S81SL_XS_XBPIPE / RDHOP excludes OT_S81SL_XS4_RHOP / PHOP')
@@ -470,11 +539,13 @@ def resolve(die, slice_inst, source_root=None):
                 added_out = 2 + hop_edges
             xout = sorted({m for d in defines for m in re.findall(r'(?:\b|(?<=-D))OT_S81SL_XS4_XOUT\w*(?:=\w*)?', d)})
             if xout:
-                if source_sha not in (xout_sha, pipe_sha):
+                if source_sha not in (xout_sha, *pipe_shas):
                     raise ValueError('OT_S81SL_XS4_XOUT is set but the selected XS4 source has no XOUT form')
-                if added_out or hop_edges or xout not in (['OT_S81SL_XS4_XOUT1'], ['OT_S81SL_XS4_XOUT4']):
+                # XS4-RTL 12-25: NARROW with XOUT2 and no hops, source 6a168490 only (xs4_equiv.sh narrowx, 21 cases)
+                narrow_out = narrow and source_sha == pipe_shas[1] and not hop_edges and xout == ['OT_S81SL_XS4_XOUT2']
+                if not narrow_out and (added_out or hop_edges or xout not in (['OT_S81SL_XS4_XOUT1'], ['OT_S81SL_XS4_XOUT4'])):
                     raise ValueError('no bench receipt for this XS4 output relay form: ' + ', '.join(xout))
-                added_out = int(xout[0][-1])
+                added_out += int(xout[0][-1])
         elif source_sha not in known:
             raise ValueError('changed XS4 source has no matching capture-stage receipt')
         added = 1
