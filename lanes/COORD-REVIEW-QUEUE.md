@@ -86223,3 +86223,16 @@ intel3: ok
 - OPS-LANE 13:25 PST trend: intel3 scratch2 143177 MB.
 - 2026-12-25 13:25 PST DIED [S81-SLICE] ot-run oth-ubuntu-945354-1798233932 on mighty-parakeet: rc=2 after 23 s, ended 21:25:52, log /srv/opentallas-scratch2/claude/S81-SLICE/parm/dsdv_gunit_l5/otrun.log, cmd: --mem 8 --threads 4 --hosts mighty-parakeet --strict-host --dir /srv/opentallas-scratch2/claude/S81-SLICE/parm/dsdv_gunit_l5 -- bash /srv/op | class=DESIGN-FAIL cause=OT-RUN-EVIDENCE ./lec.log: LEC UNPROVEN: dsdv_gunit_l5 yosys lint.ys failed: returncode=1; ERROR: Design elabo | evidence=./lec.log: LEC UNPROVEN: dsdv_gunit_l5 cp=None proved=None differs=None undecided=None yosys lint.ys failed: returncode=1; ERROR: Design elaboration failed; see full log for details (5.0 s) ./lec.log: LEC UNPROVEN: dsdv_gunit_l5 yosys lint.ys failed: returncode=1; ERROR: Design elaboration failed; s
 - 2026-12-25 13:26 PST DIED [S81-SLICE] ot-run oth-ubuntu-958844-1798233962 on mighty-parakeet: rc=2 after 12 s, ended 21:26:09, log /srv/opentallas-scratch2/claude/S81-SLICE/parm/dsdv_svc_sx_hrow/otrun.log, cmd: --mem 8 --threads 4 --hosts mighty-parakeet --strict-host --dir /srv/opentallas-scratch2/claude/S81-SLICE/parm/dsdv_svc_sx_hrow -- bash /srv | class=DESIGN-FAIL cause=OT-RUN-EVIDENCE ./lec.log: LEC UNPROVEN: dsdv_svc_sx_hrow yosys lint.ys failed: returncode=1; ERROR: Design el | evidence=./lec.log: LEC UNPROVEN: dsdv_svc_sx_hrow cp=None proved=None differs=None undecided=None yosys lint.ys failed: returncode=1; ERROR: Design elaboration failed; see full log for details (0.9 s) ./lec.log: LEC UNPROVEN: dsdv_svc_sx_hrow yosys lint.ys failed: returncode=1; ERROR: Design elaboration fai
+- OPS-LANE 13:27 PST trend: epyc10 scratch2 232548 MB (floor 50 GB), epyc14 scratch2 188056 MB (floor 150 GB).
+- 2026-12-25 13:27 PST FLEET-FIX HOST TABLE 21:27Z (from ot-run --status; read before submitting: existing lane folders only on DRAINING hosts; no kits/binds/routes on intel2 until its scratch2 > 200 GB)
+  | host | admits memory | waiters | scratch2 | new folders |
+  |---|---|---|---|---|
+  | intel2 | 325 GB | 0 | 140 GB free | new folders ok |
+  | epyc7 | 73 GB | 0 | 108 GB free | new job folders REFUSED (DRAINING) |
+  | epyc8 | 423 GB | 0 | 92 GB free | new folders ok |
+  | epyc9 | 320 GB | 0 | 149 GB free | new job folders REFUSED (DRAINING) |
+  | epyc10 | 315 GB | 0 | 226 GB free | new folders ok |
+  | epyc13 | 115 GB | 0 | 128 GB free | new job folders REFUSED (DRAINING) |
+  | epyc14 | 412 GB | 0 | 183 GB free | new folders ok |
+  | intel3 | 429 GB | 0 | 138 GB free | new job folders REFUSED (DRAINING) |
+- 2026-12-25 13:27 PST [PLACE-S81-LEAF watch] LIVE
