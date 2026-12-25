@@ -1078,11 +1078,33 @@ module dsdv_bk_selids #(
     always @(posedge ck or negedge rst) if (!rst) vr[0] <= 1'b0; else vr[0] <= vo[0];
     always @(posedge ck) vr[V-1:1] <= vo[V-1:1];
     wire [185:0] cp = vr[21 +: 186];
+`ifdef OT_BKSEL_IDSP
+    // S81-BKSEL-IDSP 12-25 (opt-in, 0 cycles): the beat decode is registered from vo beside vr, on the same edge and the same reset
+    // as vr[0], so jctl / eg_l / eg_h / hit / nz / gt equal the decode of vr every cycle and wv is a 3-input AND.
+    // Routed bk_sel__t2 (bec3c91a): cnt / armed / vr -> decode -> 276 o bits and 256 lo enables, 19-24 points, TT -268.05.
+    // hit compares with the ot of the NEXT cycle (ot loads only on jctl).
+    reg jctl, eg_l, eg_h, hit, nz, jnz; reg [15:0] gt;
+`else
     wire jctl = vr[0] && vr[3:1] == 3'd0 && cp[7:0] == 8'(UID) && cp[10:8] == 3'd3;
     wire eg = vr[0] && vr[3:1] == 3'(EK);
+`endif
     reg armed, e_h; reg [9:0] remaining, rk; reg [7:0] ot; reg [3:0] msk; reg [255:0] lo;
     wire [511:0] w = {vr[275:20], lo};
+`ifdef OT_BKSEL_IDSP
+    wire eg_v = vo[0] && vo[3:1] == 3'(EK);
+    wire [7:0] ot_n = jctl ? cp[68:61] : ot;
+    always @(posedge ck or negedge rst)
+        if (!rst) begin jctl <= 1'b0; eg_l <= 1'b0; eg_h <= 1'b0; hit <= 1'b0; end
+        else begin
+            jctl <= vo[0] && vo[3:1] == 3'd0 && vo[28:21] == 8'(UID) && vo[31:29] == 3'd3;
+            eg_l <= eg_v && !vo[6]; eg_h <= eg_v && vo[6];
+            hit  <= eg_v && vo[6] && vo[275:272] == 4'd3 && vo[271:264] == ot_n;
+        end
+    wire wv = armed && e_h && hit;
+`else
+    wire eg_l = eg && !vr[6], eg_h = eg && vr[6];
     wire wv = armed && eg && vr[6] && e_h && w[511:508] == 4'd3 && w[507:500] == ot;
+`endif
     wire [15:0] lv = w[335:320];
     // S81-BKSEL-R7 11-22: cnt / pre of lv = w[335:320] = vr[99:84] are registered from vo[99:84] beside vr (vr[V-1:1] is a
     // plain unreset copy of vo), so they equal the old combinational values every cycle after the first edge: 0 cycles.
@@ -1091,14 +1113,29 @@ module dsdv_bk_selids #(
     reg [4:0] cnt_d; reg [4:0] cnt; reg pre;
     always @* begin cnt_d = 5'd0; for (int i = 0; i < 16; i++) cnt_d = cnt_d + 5'(lv_d[i]); end
     always @(posedge ck) begin cnt <= cnt_d; pre <= ((lv_d + 16'd1) & lv_d) == 16'd0; end
-    always @(posedge ck) if (eg && !vr[6]) lo <= vr[275:20];
+`ifdef OT_BKSEL_IDSP
+    integer ig;
+    always @(posedge ck) begin
+        nz <= lv_d != 16'd0; jnz <= vo[61:52] != 10'd0;
+        for (ig = 0; ig < 16; ig = ig + 1) gt[ig] <= cnt_d > 5'(ig);
+    end
+`else
+    wire nz = cnt != 5'd0, jnz = cp[40:31] != 10'd0;
+    wire [15:0] gt = 16'd0;                                                 // not read: beat() compares with sc
+`endif
+    always @(posedge ck) if (eg_l) lo <= vr[275:20];
     reg w1v; reg [V-1:0] b1;
-    function automatic [V-1:0] beat(input [511:0] ww, input h, input [9:0] sf, input [4:0] sc, input [3:0] m);
+    function automatic [V-1:0] beat(input [511:0] ww, input h, input [9:0] sf, input [4:0] sc, input [3:0] m, input [15:0] g);
         reg [V-1:0] b; integer e, l;
         b = '0; b[0] = 1'b1; b[12:9] = 4'hB; b[20:13] = 8'hA5;
         for (e = 0; e < 8; e = e + 1) begin
             l = 8 * h + e + ((MUT == 2) ? 1 : 0);
-            if (8 * h + e < sc) b[21 + 21 * e +: 21] = (l < 16) ? {1'b0, ww[20 * l +: 20]} : 21'd0;
+`ifdef OT_BKSEL_IDSP
+            if (g[8 * h + e])
+`else
+            if (8 * h + e < sc)
+`endif
+                b[21 + 21 * e +: 21] = (l < 16) ? {1'b0, ww[20 * l +: 20]} : 21'd0;
         end
         b[189] = h; b[199:190] = sf; b[204:200] = sc; b[208:205] = m;
         beat = b;
@@ -1106,16 +1143,16 @@ module dsdv_bk_selids #(
     always @(posedge ck or negedge rst)
         if (!rst) begin armed <= 1'b0; e_h <= 1'b0; rk <= 10'd0; fault <= 1'b0; w1v <= 1'b0; o[0] <= 1'b0; end
         else begin
-            if (eg && !vr[6]) e_h <= 1'b1; else if (eg && vr[6]) e_h <= 1'b0;
+            if (eg_l) e_h <= 1'b1; else if (eg_h) e_h <= 1'b0;
             if (jctl) begin
                 if (armed) fault <= 1'b1;                                       // a job while one is open
-                armed <= cp[40:31] != 10'd0; rk <= 10'd0;
+                armed <= jnz; rk <= 10'd0;
             end else if (wv) begin
                 if (!pre || 10'(cnt) > remaining) fault <= 1'b1;
                 rk <= (MUT == 1) ? rk : rk + 10'(cnt);
                 if (10'(cnt) >= remaining) armed <= 1'b0;
             end
-            o[0] <= (wv && cnt != 5'd0) | w1v; w1v <= wv && cnt != 5'd0;   // an empty word (lv 0) sends nothing
+            o[0] <= (wv && nz) | w1v; w1v <= wv && nz;   // an empty word (lv 0) sends nothing
         end
     // DIE-S81-59 11-05: b1 has a reset, 0 cycles.  A held register whose constant bits (b[18], b[189]) never load before the
     // first wv: synth folds them, a free-init gold flop does not, so LEC read NOT EQUIVALENT with nothing different in
@@ -1128,7 +1165,7 @@ module dsdv_bk_selids #(
     // rst, set by a jctl at least one edge after release), so o / fault are unchanged (inductive proof w/bksel_ids/inv_S).
     localparam integer GB1 = 56, NB1 = (V + GB1 - 1) / GB1;
     wire [NB1-1:0] rb1;
-    wire [V-1:0] b1_d = beat(w, 1'b1, rk, cnt, msk);
+    wire [V-1:0] b1_d = beat(w, 1'b1, rk, cnt, msk, gt);
     genvar gb;
     for (gb = 0; gb < NB1; gb = gb + 1) begin : g_b1
         localparam integer LO = gb * GB1, HI = (gb * GB1 + GB1 > V) ? V : gb * GB1 + GB1;
@@ -1140,13 +1177,13 @@ module dsdv_bk_selids #(
 `else
     always @(posedge ck or negedge rst)
         if (!rst) b1 <= {V{1'b0}};
-        else if (wv) b1 <= beat(w, 1'b1, rk, cnt, msk);
+        else if (wv) b1 <= beat(w, 1'b1, rk, cnt, msk, gt);
 `endif
     always @(posedge ck) begin
         // S81-BKSEL-R7 11-22 (Codex remaining-count): while armed, remaining + rk == the job size cp[40:31]; 0 cycles.
         if (jctl) begin remaining <= cp[40:31]; ot <= cp[68:61]; msk <= cp[72:69]; end
         else if (wv && MUT != 1) remaining <= remaining - 10'(cnt);
-        o[V-1:1] <= (wv && cnt != 5'd0) ? beat(w, 1'b0, rk, cnt, msk) >> 1 : w1v ? b1 >> 1 : {(V-1){1'b0}};
+        o[V-1:1] <= (wv && nz) ? beat(w, 1'b0, rk, cnt, msk, gt) >> 1 : w1v ? b1 >> 1 : {(V-1){1'b0}};
     end
 endmodule
 
