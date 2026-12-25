@@ -107136,3 +107136,4 @@ intel3: ok
 - 2026-12-25 00:31 PST AUTO-EXPORT qwen_kvsys/kv3_head_eighth_e6 (spool intel2:/srv/opentallas-scratch2/claude/KV-SIGN/e6g/so_ctx/signoff.json) RTX-FULL-AGI-META qwen_kvsys/kv3_head_eighth_e6__ax_a1d45d7cb3 (full record rtx-pro, metadata+display AGIdock), ODB sha a1d45d7cb3e9, record 87b2fa41d431, TT 96.17 FF 7.32, INDEX rows on both
 - 00:31 DIE-QC epyc14 scratch2 free 261 GB, falling -311 GB/h, floor ETA n/a (not falling) h; exported 2004 tiles, region.odb deleted 1164
 - OPS-LANE 00:31 PST trend: intel3 scratch2 86712 MB.
+- OPS-LANE 00:31 PST trend: epyc10 scratch2 111194 MB (floor 50 GB), epyc14 scratch2 266810 MB (floor 150 GB).
