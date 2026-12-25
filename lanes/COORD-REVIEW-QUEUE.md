@@ -105528,3 +105528,14 @@ intel3: ok
 - 2026-12-24 18:30 PST FLEET epyc8 disk 18:30 PST: 99% used, 141 GB free (posted on change only: bucket or >=15 GB step; last 160 GB): below 200 GB (advisory only: disk is not an admission limit, owner 12-13; nothing is stopped by this line)
 - 2026-12-24 18:30 PST DIED [DRC-TRUTH-POOL] ot-run oth-ubuntu-3867760-1798152690 on civil-redfish: rc=2 after 13136 s, ended 02:30:22, log /srv/opentallas-scratch2/claude/DRC-TRUTH-POOL/dsdv_slice_c1x_C__t6-d28a1555ac70/run.log, cmd: --mem 48 --threads 8 --hosts epyc10 --dir /srv/opentallas-scratch2/claude/DRC-TRUTH-POOL/dsdv_slice_c1x_C__t6-d28a1555ac70 -- env OT_DRC_TRU | class=DESIGN-FAIL cause=OT-RUN-EVIDENCE ./run.log: DRC_TRUTH STOP load-box passes: 1 marker(s) reported with full context are missing  | evidence=./run.log: ot-run: epyc10 admits 119 GB (avail 258, reserve 0, fresh 0, peak 158.7, headroom 0, waiters 0/0 GB, oldest 0.0 h) load 109/96 running 32 disk 516 GB ./run.log: ot-run: io pressure full avg60: epyc10 0.4 % ./run.log: ot-run: -> epyc10 ./run.log: ot-run: rt pinned for this unit: OT_TOOLSTA
 - 2026-12-24 18:30 PST DISK-WARN epyc7 /srv/opentallas-scratch2: only 143 GB free (warning steps 150/100/75 GB, alert floor 50 GB) (cron disk_rate.py; read-only)
+- 2026-12-24 18:30 PST FLEET-FIX HOST TABLE 02:30Z (from ot-run --status; read before submitting: existing lane folders only on DRAINING hosts; no kits/binds/routes on intel2 until its scratch2 > 200 GB)
+  | host | admits memory | waiters | scratch2 | new folders |
+  |---|---|---|---|---|
+  | intel2 | 144 GB | 0 | 141 GB free | new folders ok |
+  | epyc7 | 30 GB | 0 | 135 GB free | new folders ok |
+  | epyc8 | 346 GB | 1 (35 GB, oldest 0.0 h) | 141 GB free | new folders ok |
+  | epyc9 | 233 GB | 0 | 284 GB free | new folders ok |
+  | epyc10 | 0 GB | 4 (139 GB, oldest 0.7 h) | 238 GB free | new folders ok |
+  | epyc13 | 193 GB | 0 | 234 GB free | new folders ok |
+  | epyc14 | 189 GB | 0 | 183 GB free | new folders ok |
+  | intel3 | 169 GB | 0 | 157 GB free | new folders ok |
