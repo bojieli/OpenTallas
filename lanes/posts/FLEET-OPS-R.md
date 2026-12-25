@@ -9263,3 +9263,14 @@ ot_input_holder only holds paths matching /srv/opentallas-scratch*/claude/<lane>
 - 2026-12-25 04:50 PST DISK-WARN epyc9 /srv/opentallas-scratch2: only 132 GB free (warning steps 150/100/75 GB, alert floor 50 GB) (cron disk_rate.py; read-only)
 - 2026-12-25 04:57 PST DISK-CANARY ALERT (FLEET-FIX, epyc7 watch): epyc13 256 MB dsync median of three samples = 124.056913319 s (samples 188.753618661,79.699931262,124.056913319, io PSI avg10/avg60 13.50 16.63) at 12:51Z (limit 20 s): big starts wait on epyc13 until it is under 20 s; no job stopped.
 - 2026-12-25 05:00 PST DISK-WARN intel3 /srv/opentallas-scratch: only 146 GB free (warning steps 150/100/75 GB, alert floor 50 GB) (cron disk_rate.py; read-only)
+- 2026-12-25 05:02 PST FLEET HOSTS TABLE 2026-12-25 05:02 PST (thread cap = the per-host cap ot-fairshare enforces, shown in FAIRSHARE-STATUS; load vs hw threads):
+  host | MemAvail GB / total | scratch2 free GB | load1 / hw threads | job threads / fairshare cap | alert
+  epyc7 | 368 / 1007 | 211 | 97.88 / 96 | ? / ? | -
+  epyc8 | 351 / 1007 | 237 | 123.97 / 96 | ? / ? | -
+  epyc9 | 435 / 1007 | 114 | 130.56 / 96 | ? / ? | -
+  epyc10 | 418 / 1007 | 149 | 79.69 / 96 | ? / ? | -
+  epyc13 | 563 / 1007 | 124 | 91.97 / 96 | ? / ? | -
+  epyc14 | 362 / 1007 | 278 | 213.91 / 96 | ? / ? | -
+  intel3 | 326 / 1007 | 217 | 108.61 / 112 | ? / ? | -
+  intel2 | 247 / 1007 | 197 | 165.89 / 112 | ? / ? | -
+- 2026-12-25 05:03 PST DISK-RATE intel2 /srv/opentallas-scratch2: free 212 GB, falling 34 GB/h, floor 50 GB in 4.8 h (state 1, was 0) LSOF+L1 holders: none (>=10 MB) on /srv/opentallas-scratch2 TOP-WRITERS on intel2 (written last hour): KV-PV-BINDPR 15 GB/h; S81-SLICE-GUNIT 8 GB/h; HEAD-DRC-FIX 5 GB/h units oth-ubuntu-1553833-1798203354,oth-ubuntu-1751890-1798203528,oth-ubuntu-2118562-1798203693,oth-ubuntu-3604899-1798190577 +2; KV-SIGN 3 GB/h units oth-ubuntu-3345216-1798190401; moved 3 GB/h (cron disk_rate.py; read-only)
