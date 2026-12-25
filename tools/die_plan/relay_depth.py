@@ -85,15 +85,19 @@ ALIGN_GROUP = ((re.compile(r"^dsfd_cfifo_crs"), re.compile(r"^(xa|xb|x2|cc)$")),
 # the largest any of them needs, ports without a row included.  A port set below is a separate stream of its pair: it is aligned
 # within itself and neither raises nor follows the rest.  Every entry carries its reason; an entry is added only after reading the
 # receiver's RTL.  (source module, sink module, SINK port, reason)
+GUNIT_LEAF = re.compile(r"^dsdv_gunit_l[0-5]$")
 PAIR_STREAMS = (
-    (re.compile(r"^dsdv_gunit_l4$"), re.compile(r"^dsdv_gunit_l5$"), re.compile(r"^rs_i$"),
-     "northbound rung: a feedthrough (dsdv_gunit_pass u_up) to vo_n, whose edges the die lane counts; no logic joins it to cw or the tail"),
-    (re.compile(r"^dsdv_gunit_l4$"), re.compile(r"^dsdv_gunit_l5$"), re.compile(r"^(launch|mx_v|mx_i|mx_y|t_set|t_w|t_row|t_lm|t_sm|sid_i)$"),
+    (GUNIT_LEAF, GUNIT_LEAF, re.compile(r"^r[ns]_i$"),
+     "gunit rung: a feedthrough (dsdv_gunit_pass; L2: the vstop) whose edges the die lane counts; its beats meet the unit's own "
+     "control rows only in scheduled slots, never as one word"),
+    (GUNIT_LEAF, GUNIT_LEAF, re.compile(r"^(hf|rf|f3|f4|f5)$"),
+     "sticky fault level into an OR of faults: joined to nothing"),
+    (GUNIT_LEAF, GUNIT_LEAF, re.compile(r"^sid_i$"),
+     "station id: static"),
+    (re.compile(r"^dsdv_gunit_l4$"), re.compile(r"^dsdv_gunit_l5$"), re.compile(r"^(launch|mx_v|mx_i|mx_y|t_set|t_w|t_row|t_lm|t_sm)$"),
      "tail stream: launch, mixes and job fields are timed against each other only; cw writes tables between jobs"),
     (re.compile(r"^dsdv_gunit_l0$"), re.compile(r"^dsdv_gunit_l4$"), re.compile(r"^j_(v|set|w|row|lm|sm)$"),
      "job fields: loaded at the job's first beat and static during the job, long before the first group (g_*) is used with them"),
-    (re.compile(r"^dsdv_gunit_l4$"), re.compile(r"^dsdv_gunit_l0$"), re.compile(r"^f4$"),
-     "sticky fault bit: a level, joined to nothing"),
 )
 
 
@@ -522,6 +526,17 @@ def type_rows(plan, tn, text, repo=None, plan_dir=None, limit=LIMIT, netlist=Non
                      inf_routes=sum(1 for v in router.cache.values() if v == float("inf")))
 
 
+def row_changes(old, new):
+    """added / removed rows and changed D against the rows the plan already has: cycles never move without a line in the output"""
+    def key(rows):
+        return {(r["inst"], r.get("port", "i" if r.get("side") == "sink" else "o"), r.get("side", "source"), str(r.get("bits") or "all")): int(r["D"])
+                for r in rows or []}
+    a, b = key(old), key(new)
+    name = lambda k: f"{k[0]}.{k[1]}" + ("" if k[3] == "all" else k[3].replace(" ", ""))  # noqa: E731
+    return dict(added=[f"{name(k)} D{b[k]}" for k in sorted(set(b) - set(a))], removed=[f"{name(k)} D{a[k]}" for k in sorted(set(a) - set(b))],
+                changed=[f"{name(k)} D{a[k]}->D{b[k]}" for k in sorted(set(a) & set(b)) if a[k] != b[k]])
+
+
 def blind_types(plan, reports):
     """RELAY-DEPTH-BLIND 11-19: types this run could not see.  A type with two or more hard cores that carry pin tables whose
     report measured 0 paths although the trace returned none either (no --repo: child sources not found) or every traced
@@ -638,6 +653,7 @@ def main(argv):
                                   netlist=nl.read_text() if nl and nl.is_file() else None,
                                   macro_paths=json.loads(mp.read_text()) if mp and mp.is_file() else None, pin_w=pw)
             cache[geo] = (rows, rep)
+        rep = dict(rep, changes=row_changes(t.get("relay_depth"), rows))
         if a.out_plan and rows:
             t["relay_depth"] = [dict(r) for r in rows]
         reports.append(dict(rep, rows_data=rows))
@@ -655,6 +671,11 @@ def main(argv):
         else:
             print(f"{r['type']}: {r['rows']} relay rows, +{r['extra_cycles']} stages, {r['paths_measured']} paths measured, "
                   f"unfixed {len(r['unfixed'])}{' (reused)' if r.get('reused') else ''}")
+            for x in r["pair_aligned"]:
+                print(f"  PAIR-DEPTH {r['type']}: {x['source']} -> {x['sink']}.{x['port']} raised D{x['was']} -> D{x['D']}")
+            for what, rows in r["changes"].items():
+                if rows and plan["partition_types"][r["type"]].get("relay_depth"):
+                    print(f"  ROWS-{what.upper()} {r['type']} {len(rows)}: {', '.join(rows[:8])}{' ...' if len(rows) > 8 else ''}")
     return 3 if blind and not any(r.get("paths_measured") for r in reports) else 0      # a run that saw nothing is not a clean run
 
 

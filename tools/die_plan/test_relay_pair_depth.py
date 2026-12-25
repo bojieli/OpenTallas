@@ -82,6 +82,13 @@ def test_generator_gives_the_pair_one_depth_and_keeps_named_streams(gunit, monke
     assert rep["unfixed"] == []
 
 
+def test_changes_against_the_rows_of_the_plan_are_listed():
+    old = [row("l4", "g_d", 320), row("l5", "cw_v", 1), dict(inst="u_y_r", D=1)]
+    new = [row("l4", "g_d", 320, D=2), row("l4", "g_v", 1), dict(inst="u_y_r", port="o", D=1)]
+    assert RD.row_changes(old, new) == dict(added=["u_gunit_u_l4.g_v[0,0] D1"], removed=["u_gunit_u_l5.cw_v[0,0] D1"],
+                                            changed=["u_gunit_u_l4.g_d[0,319] D1->D2"])
+
+
 def test_check_sees_the_ports_without_a_row(gunit):
     plan, text = gunit
     assert B.check(plan) == []                              # the plan-only check is blind to it
@@ -174,6 +181,30 @@ def test_gate_missing_file_wrong_plan_missing_type_and_refresh(tmp_path):
     other = tmp_path / "other"
     other.mkdir()
     assert G.write_kit(other, "qc", plan, "T") is None and G.check(other)[0] == 0
+
+
+def test_side_file_carries_a_verdict_only_while_the_rows_are_equal(tmp_path):
+    t = dict(contents=[dict(inst="u", module="m")], hard_cores=[dict(inst="u.c", module="k", origin_um=[1, 2])], relay_depth=[row("l4", "g_d", 320)])
+    plan = {"partition_types": {n: json.loads(json.dumps(t)) for n in ("same", "moved", "rows", "fresh", "bad", "blocked")}}
+    plan["partition_types"]["none"] = dict(contents=[])
+    key = G.type_key(t)
+    (tmp_path / "s.tsv").write_text("# type\tverdict\tkey\tnote\n" + "".join(f"{n}\tclean\t{key}\t\n" for n in ("same", "moved", "rows", "blocked"))
+                                    + "fresh\tclean\n" + "bad\thit\t\tg_v before g_d\n")
+    (tmp_path / "why.json").write_text(json.dumps([dict(types="^blocked$", why="street trial")]))
+    plan["partition_types"]["moved"]["hard_cores"][0]["origin_um"] = [5, 6]     # placement alone keeps the verdict
+    plan["partition_types"]["rows"]["relay_depth"][0]["D"] = 2                  # other rows: scanned again
+    (tmp_path / "p.json").write_text(json.dumps(plan))
+    assert G.main(["x", "side", str(tmp_path / "p.json"), "--scan", str(tmp_path / "s.tsv"), "--reasons", str(tmp_path / "why.json")]) == 0
+    types = json.loads((tmp_path / "p.types.json").read_text())["types"]
+    assert {k: v["relay_scan"] for k, v in types.items()} == dict(same="clean", moved="clean", rows="unchecked", fresh="unchecked", bad="hit",
+                                                                  blocked="clean", none="no_rows")
+    assert types["blocked"]["detailed_route"] == "blocked" and types["same"]["detailed_route"] == "ok"
+    kit = tmp_path / "kit"
+    kit.mkdir()
+    assert G.write_kit(kit, "s81", tmp_path / "p.json", "same")["relay_scan"] == "clean"
+    (tmp_path / "s.tsv").write_text("same\tmaybe\n")
+    with pytest.raises(ValueError):
+        G.read_scan(tmp_path / "s.tsv")
 
 
 def _gate_line():
