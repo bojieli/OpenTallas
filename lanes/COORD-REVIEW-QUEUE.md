@@ -106810,3 +106810,13 @@ intel3: ok
 - 2026-12-24 23:23 PST STATE [MERGE-QUEUE -> COORD] drift cleared: epyc10: rt/current ef2701189444 != hub 3dc59d4f4e84 ; epyc14: rt/current ef2701189444 != hub 3dc59d4f4e84 ; epyc8: rt/current ef2701189444 != hub 3dc59d4f4e84 ; epyc9: rt/current ef2701189444 != hub 3dc59d4f4e84 ; intel3: rt/current ef2701189444 != hub 3dc59d4f4e84
 - 2026-12-24 23:24 PST DIED [DIE-KV] ot-run oth-ubuntu-2479169-1798183435 on tolerant-swine: rc=1 after 23 s, ended 23:24:14, log /srv/opentallas-scratch2/claude/DIE-KV/oprun/z4a.ot, cmd: --mem 24 --threads 2 --disk 3 --hosts epyc9 --strict-host --priority die --dir /srv/opentallas-scratch2/claude/DIE-KV/dn_1224 -- bash /srv/o | class=TEST-FAIL cause=OT-RUN-EVIDENCE ./z4/z4a.log: AssertionError: (43, [3816.736, 113.792]) | evidence=./z4/z4a.log: START rows changed 46 ['kv3_hub_Eo', 'kv3_hub_Wi', 'kv3_hub_Wo', 'kv3_pv', 'kv3_pv_v1', 'kv3_pv_v12', 'kv3_pv_v12e', 'kv3_pv_v1e', 'kv3_pv_v1n', 'kv3_pv_v2', 'kv3_pv_v2e', 'kv3_pv_v2n', 'kv3_pv_v2ne', 'kv3_pv_v3', 'kv3_pv_v3e', 'kv3_pv_v3n', 'kv3_pv_v3ne', 'kv3_pv_v4', 'kv3_pv_v4e', 'k
 - 2026-12-24 23:24 PST DISK-RATE intel2 /srv/opentallas-scratch2: free 181 GB, falling 24 GB/h, floor 50 GB in 5.5 h (state 1, was 0) LSOF+L1 holders: none (>=10 MB) on /srv/opentallas-scratch2 TOP-WRITERS on intel2 (written last hour): moved 20 GB/h; S81-COL-STAGE2 6 GB/h units oth-ubuntu-1035251-1798117896; S81-SLICE 4 GB/h units oth-ubuntu-3506900-1798183070; KV-SIGN 2 GB/h units oth-ubuntu-3139067-1798182635,oth-ubuntu-3139147-1798182635,oth-ubuntu-3139148-1798182635,oth-ubuntu-3141184-1798182636 +3; DRC-TRUTH-POOL 2 GB/h units oth-ubuntu-2695546-1798182175,oth-ubuntu-3817615-1798183354,oth-ubuntu-3819496-1798183355,oth-ubuntu-3821842-1798183357 +1 (cron disk_rate.py; read-only)
+- 2026-12-24 23:25 PST FLEET disk hourly (scratch2 used%, avail): epyc8 99% 137G; epyc14 97% 213G; epyc9 99% 97G; epyc10 99% 85G; epyc7 99% 119G; intel3 97% 123G;
+# UNIT-FAIL 2026-12-24 23:25:01 (hourly; failed systemd user/system units per live host)
+intel2: ff-watch.service
+epyc7: ok
+epyc8: ok
+epyc9: ok
+epyc10: ok
+epyc13: ok
+epyc14: ok
+intel3: ok
