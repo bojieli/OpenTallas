@@ -1217,12 +1217,19 @@ def dedup_credit(die, st, tm, rows):
     return done
 
 
+def check_archive_listing(A, need, path):
+    """ARCHIVE-LISTING 12-25: a listing that failed (AGIdock timeout: only agidock_error in it) is not an empty archive; it stops the reader"""
+    if A.get('agidock_error') or A.get(need) is None:
+        raise RuntimeError('ARCHIVE LISTING UNUSABLE %s: %s; an empty archive must not be read from it' % (path, A.get('agidock_error') or 'no ' + need))
+    return A
+
+
 def read_archive_local(paths):
     """COUNT-DIRECT host AGIdock: the record is read from the archive listing the archive host pushes every 15 min
     (agidock_archive_index.json, key agidock_signoffs: the signoff.json of every archive entry that has no routed database).
     The hub holds no archive key, so there is no ssh; a path the listing does not carry is simply not read."""
-    A = json.loads((CACHE.parent / 'agidock_archive_index.json').read_text())
-    S = A.get('agidock_signoffs') or {}
+    f = CACHE.parent / 'agidock_archive_index.json'
+    S = check_archive_listing(json.loads(f.read_text()), 'agidock_signoffs', f)['agidock_signoffs']
     out = []
     for p in sorted(paths):
         d = S.get(p)
@@ -2383,10 +2390,11 @@ def _archive_gate():
 
 def archive_index_rows(path=None):
     """INDEX rows of agidock_archive_index.json (key agidock_index_tsv; header die element kind record db rtx_db size sha256 pack meta status src; sha256 = the
-    database, record = the sign-off record id) -> [dict]; an unreadable or missing file is no rows (nothing moved is then proven)"""
+    database, record = the sign-off record id) -> [dict]; an unreadable or missing file is no rows (nothing moved is then proven); a failed listing raises"""
+    f = pathlib.Path(path or (CACHE.parent / 'agidock_archive_index.json'))
     try:
-        A = json.loads(pathlib.Path(path or (CACHE.parent / 'agidock_archive_index.json')).read_text())
-        lines = [l for l in (A.get('agidock_index_tsv') or '').splitlines() if l.strip() and not l.startswith('#')]
+        A = check_archive_listing(json.loads(f.read_text()), 'agidock_index_tsv', f)
+        lines = [l for l in A['agidock_index_tsv'].splitlines() if l.strip() and not l.startswith('#')]
         head = lines[0].split('\t')
         return [dict(zip(head, l.split('\t'))) for l in lines[1:]]
     except (OSError, ValueError, IndexError, AttributeError):
