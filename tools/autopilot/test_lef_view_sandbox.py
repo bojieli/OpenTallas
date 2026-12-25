@@ -102,13 +102,13 @@ def test_an_absent_or_changed_view_stops_the_generation(world):
     assert p.returncode != 0 and "OT_LEF_STRICT" in p.stderr + p.stdout and not (kit / "macros/m.lef").exists()
 
 
-def test_only_the_stages_that_read_child_lefs_declare_the_store():
+def test_every_sandboxed_stage_declares_the_store():
     import shlex
     sp = {"src": "/srv/x/t", "action_mode": "declared"}
-    for stage, want in (("gen", True), ("preflight", True), ("gen_lint", True), ("kit_rtl", False)):
+    assert {"gen", "kit_topology", "kit_rtl"} <= KW.OTA_STAGES
+    for stage in sorted(KW.OTA_STAGES):
         a = shlex.split(KW.ota_wrap(sp, stage, "/srv/x/w", "true", "/srv/x/L", "b" * 16))
-        assert ("/srv/opentallas-scratch2/claude/lef_view_store" in a) is want
-        assert not want or a[a.index("/srv/opentallas-scratch2/claude/lef_view_store") - 1] == "--input"
+        assert a[a.index("/srv/opentallas-scratch2/claude/lef_view_store") - 1] == "--input", stage
 
 
 def test_checker_verdicts_and_exit_codes(tmp_path, capsys):
