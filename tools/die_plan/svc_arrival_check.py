@@ -599,7 +599,44 @@ OVERRIDE_ENV = "OT_ALLOW_TORN_WORDS"       # = bind.py --allow-torn-words (the r
 
 
 def allow_from_env(env=None):
-    return (os.environ if env is None else env).get(OVERRIDE_ENV) == "1"
+    """the word list file named by the environment, None without one"""
+    return (os.environ if env is None else env).get(OVERRIDE_ENV) or None
+
+
+class WordListError(ValueError):
+    """--allow-torn-words without a usable list of exact words: nothing is allowed"""
+
+
+def torn_word_list(allow):
+    """(entries, sha256) of the approved list, (empty, None) without the option.  One entry per line, first column: the word as the check
+    prints it (dn_09_08) or `sid 1` for a misaligned node; # = comment.  COORD 12-25: only the words of the list pass, a 25th stops."""
+    if not allow:
+        return frozenset(), None
+    if allow is True or str(allow) in ("1", "true", "yes"):
+        raise WordListError("a list file is required (one exact word per line)")
+    try:
+        data = Path(allow).read_bytes()
+        rows = [ln.split("\t")[0].strip() for ln in data.decode().splitlines()]
+    except (OSError, UnicodeDecodeError) as exc:
+        raise WordListError(f"list {allow}: {type(exc).__name__}: {exc}") from exc
+    entries = [x for x in rows if x and not x.startswith("#")]
+    bad = [x for x in entries if not re.fullmatch(r"\w+|sid \d+", x)]
+    if bad or not entries:
+        raise WordListError(f"list {allow}: " + (f"not an exact word: {bad[:3]}" if bad else "no word in it"))
+    return frozenset(entries), hashlib.sha256(data).hexdigest()
+
+
+def _sid(n):
+    try:
+        return f"sid {int(n.get('sid'))}"
+    except (TypeError, ValueError):
+        return "sid ?"
+
+
+def split_allowed(torn, nodes, entries):
+    """(allowed torn, allowed nodes, other torn, other nodes)"""
+    return ([t for t in torn if str(t["word"]) in entries], [n for n in nodes if _sid(n) in entries],
+            [t for t in torn if str(t["word"]) not in entries], [n for n in nodes if _sid(n) not in entries])
 
 
 def stop_findings(rep):
@@ -658,9 +695,13 @@ def owns_slices(slices):
     return slices is None or bool(slices)
 
 
-def scoped_override(allow, findings, torn_words):
-    return dict(flag="--allow-torn-words" if allow else "--trial", env=OVERRIDE_ENV if allow else TRIAL_ENV,
-                torn_words=torn_words, misaligned_nodes=0, findings=findings)
+def trial_override(findings, torn_words):
+    return dict(flag="--trial", env=TRIAL_ENV, torn_words=torn_words, misaligned_nodes=0, findings=findings)
+
+
+def list_override(allow, sha, torn, nodes, stale):
+    return dict(flag="--allow-torn-words", env=OVERRIDE_ENV, torn_words=len(torn), misaligned_nodes=len(nodes), findings=stop_lines(torn, nodes),
+                list=str(allow), list_sha256=sha, listed_not_found=stale)
 
 
 def write_marker(out, plan_sha256, override):
@@ -669,20 +710,27 @@ def write_marker(out, plan_sha256, override):
 
 def bind_check(out, tree, plan_sha256, allow=None, scoped=False, slices=None, trial=None):
     """Check the exact plan being read by the native bind.  Torn words / misaligned nodes STOP the bind (default) unless
-    allow (bind.py --allow-torn-words, or env OT_ALLOW_TORN_WORDS=1).  Returns the summary for bind_report plus
+    each is on the list `allow` (bind.py --allow-torn-words FILE, or env OT_ALLOW_TORN_WORDS=FILE).  Returns the summary for bind_report plus
     'stop' (list of finding lines, [] = none) and 'override' (None, or the recorded override); bind.py enforces it.
     The full record bind_svc_arrival.json carries the same 'override' and 'stop' fields.
     TORN-WORD-SCOPED 12-25: a scoped bind stops too when a torn word belongs to one of its own slices (`slices`; None = not known =
     every torn word), because the parts of the word arrive in different cycles on the plan's lanes whatever else is bound.  Only a bind
     marked as a trial (bind.py --trial / OT_BIND_TRIAL=1) or the torn-word override passes, and its OUT gets TRIAL_MARKER."""
-    allow = allow_from_env() if allow is None else bool(allow)
+    allow = allow_from_env() if allow is None else allow
     trial = trial_from_env() if trial is None else bool(trial)
+    list_error, entries, list_sha = [], frozenset(), None
+    try:
+        entries, list_sha = torn_word_list(allow)
+    except WordListError as exc:
+        list_error = [f"SVC_TORN_WORD_LIST {exc}"]
     marker = Path(out) / TRIAL_MARKER
     marker.unlink(missing_ok=True)
     rep = report(out, tree, e_off=None, use_go_file=False)
     rep["bound_identity"] = {"plan_sha256": plan_sha256, "bus_groups_sha256": groups_sha256(out)}
     torn, nodes = stop_findings(rep)
     lines = stop_lines(torn, nodes)
+    found = {str(t["word"]) for t in torn} | {_sid(n) for n in nodes}
+    stale = sorted(entries - found)
     override = None
     own = []
     # UNDETERMINED is never silent: 'reason' entries = the check could not read / recognise its input (stops a full bind);
@@ -697,23 +745,30 @@ def bind_check(out, tree, plan_sha256, allow=None, scoped=False, slices=None, tr
         # a seam (core <-> att half) is NOT judged here: it carries the P.V output word beside the exchange words, and that word may be padded on
         # its own (SVC-RTL 12-25; the word class seam_pv_NN comes with #1222), so unequal seam lanes alone are no proof of a torn word
         own = [t for t in torn if not str(t["word"]).startswith("seam_") and (slices is None or word_slices(t["word"]) & set(slices))]
-        if (own or cannot) and (allow or trial):       # whatever the flag lets through marks the bind, "cannot tell" too
-            override = scoped_override(allow, stop_lines(own, []) + cannot, len(own))
+        if trial and (own or cannot):                  # whatever the flag lets through marks the bind, "cannot tell" too
+            override = trial_override(stop_lines(own, []) + cannot, len(own))
+            own = []
+            cannot = []
+        elif own and entries:                          # the list opens its exact words only: not "cannot tell", not another word
+            listed, _, own, _ = split_allowed(own, [], entries)
+            if listed:
+                override = list_override(allow, list_sha, listed, [], stale)
         rep["open_die_obligation"] = dict(torn_words=len(torn), misaligned_nodes=len(nodes), findings=lines) if lines else None
-    elif lines and allow:
-        override = dict(flag="--allow-torn-words", env=OVERRIDE_ENV, torn_words=len(torn), misaligned_nodes=len(nodes), findings=lines)
+    elif lines and entries:
+        lt, ln_, torn_left, nodes_left = split_allowed(torn, nodes, entries)
+        lines = stop_lines(torn_left, nodes_left)
+        if lt or ln_:
+            override = list_override(allow, list_sha, lt, ln_, stale)
     rep["override"] = override
-    if scoped:
-        rep["stop"] = [] if override else stop_lines(own, []) + cannot
-    else:                                       # full bind: the override opens torn words / nodes only
-        rep["stop"] = ([] if override else lines) + cannot
+    rep["torn_word_list"] = dict(path=str(allow), sha256=list_sha, entries=len(entries), not_found=stale, error=list_error) if allow else None
+    rep["stop"] = (stop_lines(own, []) if scoped else lines) + cannot + list_error      # the list opens torn words / nodes only
     if override:
         write_marker(out, plan_sha256, override)
     path = Path(out) / "bind_svc_arrival.json"
     path.unlink(missing_ok=True)
     path.write_text(json.dumps(rep, indent=1) + "\n")
     res = {k: rep.get(k) for k in ("verdict", "adoption_ok", "conditions", "misaligned_nodes", "torn_words")}
-    res.update(override=override, stop=rep["stop"], open_die_obligation=rep.get("open_die_obligation"),
+    res.update(override=override, stop=rep["stop"], torn_word_list=rep["torn_word_list"], open_die_obligation=rep.get("open_die_obligation"),
                undetermined_reasons=rep["undetermined_reasons"])
     return res
 
@@ -727,16 +782,19 @@ def bind_decision(out, tree, plan_sha256, allow=None, scoped=False, slices=None,
     try:
         res = bind_check(out, tree, plan_sha256, allow=allow, scoped=scoped, slices=slices, trial=trial)
     except Exception as exc:  # noqa: BLE001
-        allow = allow_from_env() if allow is None else bool(allow)
-        passed = allow or (trial_from_env() if trial is None else trial)
+        passed = trial_from_env() if trial is None else bool(trial)       # a word list says nothing about a check that did not run
         dec = raised_decision(exc, scoped, stop=owns_slices(slices) and not passed)
         if scoped and passed and owns_slices(slices):
-            ov = scoped_override(allow, [f"SVC_ARRIVAL_CHECK_RAISED {type(exc).__name__}: {exc}"[:300]], 0)
+            ov = trial_override([f"SVC_ARRIVAL_CHECK_RAISED {type(exc).__name__}: {exc}"[:300]], 0)
             write_marker(out, plan_sha256, ov)
             dec["summary"]["override"] = ov
             dec["logs"].append(f"bind: DO_NOT_COUNT: {TRIAL_MARKER} written ({ov['flag']}): the arrival check did not run")
         return dec
     logs = [f"bind: SVC-ARRIVAL UNDETERMINED: {r}" for r in res["undetermined_reasons"]]
+    wl = res.get("torn_word_list")
+    if wl:
+        logs.append(f"bind: TORN WORD LIST {wl['path']} sha256 {wl['sha256']} entries {wl['entries']}")
+        logs += [f"bind: TORN WORD LIST: {x} is listed and not torn in this bind (take it off the list)" for x in wl["not_found"]]
     if res.get("override"):
         ov = res["override"]
         logs.append(f"bind: OVERRIDE torn words allowed: {ov['torn_words']} words, {ov['misaligned_nodes']} nodes")
@@ -760,8 +818,8 @@ def raised_decision(exc, scoped, stop=False):
 def enforce(res):
     """SystemExit naming the words / nodes with their counts when bind_check() found torn words / misaligned nodes and no override."""
     if res.get("stop"):
-        raise SystemExit("svc_arrival_check: STOP torn words / misaligned nodes (override: --allow-torn-words or "
-                         f"{OVERRIDE_ENV}=1):\n  " + "\n  ".join(res["stop"]))
+        raise SystemExit("svc_arrival_check: STOP torn words / misaligned nodes (override: --allow-torn-words FILE or "
+                         f"{OVERRIDE_ENV}=FILE, a list of exact words):\n  " + "\n  ".join(res["stop"]))
 
 
 def is_svc(name):
@@ -856,8 +914,8 @@ def main(argv=None):
     ap.add_argument("--tsv")
     ap.add_argument("--event-base", help="the live plan the switch replaces")
     ap.add_argument("--event-plan", help="the candidate plan")
-    ap.add_argument("--allow-torn-words", action="store_true",
-                    help=f"standalone: exit 0/2 instead of 1 on torn words / misaligned nodes (also env {OVERRIDE_ENV}=1); recorded in --json")
+    ap.add_argument("--allow-torn-words", metavar="FILE",
+                    help=f"standalone: exit 0 instead of 1 when every torn word / misaligned node is on this list (also env {OVERRIDE_ENV}=FILE); recorded in --json")
     a = ap.parse_args(argv)
     if a.event_base or a.event_plan:
         r = event_check(a.bind_dir, a.tree, a.event_base, a.event_plan)
@@ -865,8 +923,16 @@ def main(argv=None):
         return 0 if r["admit"] else 1
     rep = report(a.bind_dir, a.tree, a.baseline, a.go_offset)
     torn, nodes = stop_findings(rep)
-    allowed = bool(torn or nodes) and (a.allow_torn_words or allow_from_env())
-    rep["override"] = dict(flag="--allow-torn-words", env=OVERRIDE_ENV, torn_words=len(torn), misaligned_nodes=len(nodes)) if allowed else None
+    lst = a.allow_torn_words or allow_from_env()
+    try:
+        entries, list_sha = torn_word_list(lst)
+    except WordListError as exc:
+        print(f"svc_arrival_check: SVC_TORN_WORD_LIST {exc}")
+        return 1
+    _, _, torn_left, nodes_left = split_allowed(torn, nodes, entries)
+    allowed = bool(torn or nodes) and not torn_left and not nodes_left
+    stale = sorted(entries - {str(t["word"]) for t in torn} - {_sid(n) for n in nodes})
+    rep["override"] = list_override(lst, list_sha, torn, nodes, stale) if allowed else None
     if a.json:
         Path(a.json).write_text(json.dumps(rep, indent=1) + "\n")
     if a.tsv:
