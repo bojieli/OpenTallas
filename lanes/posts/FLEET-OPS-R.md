@@ -9054,3 +9054,14 @@ ot_input_holder only holds paths matching /srv/opentallas-scratch*/claude/<lane>
 - 2026-12-24 20:38 PST DISK-CANARY ALERT (FLEET-FIX, epyc7 watch): epyc13 256 MB dsync median of three samples = 125.394685864 s (samples 134.722779953,113.387535769,125.394685864, io PSI avg10/avg60 19.50 17.61) at 04:32Z (limit 20 s): big starts wait on epyc13 until it is under 20 s; no job stopped.
 - 2026-12-24 20:42 PST DISK-RATE intel2 /srv/opentallas-scratch: free 44 GB, falling 1 GB/h, floor 50 GB in 0.0 h (state 3, was 0) LSOF+L1 holders: none (>=10 MB) on /srv/opentallas-scratch TOP-WRITERS on intel2 (written last hour): moved 23 GB/h; HEAD-DRC-FIX 21 GB/h units oth-ubuntu-2154041-1798171435,oth-ubuntu-68650-1798173335; DRC-TRUTH-POOL 8 GB/h units oth-ubuntu-2185906-1798171458,oth-ubuntu-2195386-1798161124,oth-ubuntu-2312095-1798171555,oth-ubuntu-2433742-1798171642 +4; S81-LEAF-CLS 5 GB/h units oth-ubuntu-2292634-1798171540; private 2 GB/h units oth-ubuntu-3782885-1798172811 (cron disk_rate.py; read-only)
 - 2026-12-24 20:52 PST DISK-CANARY ALERT (FLEET-FIX, epyc7 watch): epyc13 256 MB dsync median of three samples = 65.651978521 s (samples 65.651978521,58.882833437,66.788493468, io PSI avg10/avg60 11.06 10.52) at 04:49Z (limit 20 s): big starts wait on epyc13 until it is under 20 s; no job stopped.
+- 2026-12-24 21:05 PST FLEET HOSTS TABLE 2026-12-24 21:05 PST (thread cap = the per-host cap ot-fairshare enforces, shown in FAIRSHARE-STATUS; load vs hw threads):
+  host | MemAvail GB / total | scratch2 free GB | load1 / hw threads | job threads / fairshare cap | alert
+  epyc7 | 470 / 1007 | 227 | 67.14 / 96 | ? / ? | -
+  epyc8 | 439 / 1007 | 266 | 105.51 / 96 | ? / ? | -
+  epyc9 | 524 / 1007 | 184 | 94.76 / 96 | ? / ? | -
+  epyc10 | 254 / 1007 | 152 | 138.47 / 96 | ? / ? | -
+  epyc13 | 569 / 1007 | 158 | 67.59 / 96 | ? / ? | -
+  epyc14 | 426 / 1007 | 342 | 73.28 / 96 | ? / ? | -
+  intel3 | 424 / 1007 | 127 | 151.68 / 112 | ? / ? | -
+  intel2 | 429 / 1007 | 213 | 102.14 / 112 | ? / ? | -
+- 2026-12-24 21:05 PST HOST-REPORT 2026-12-24 21:05 | tolera L100.98/112 units0 free215G | loved- L68.34/96 units22 free228G | outgoi L107.25/96 units27 free267G | renewe L96.09/96 units24 free185G | civil- L134.02/96 units32 free153G | mighty L67.83/96 units21 free159G | exact- L72.57/96 units11 free343G | helped L154.29/112 units35 free128G | HOST-CAPS ok (0 owned caps) | TOOL-COPY ok
