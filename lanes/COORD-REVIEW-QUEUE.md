@@ -83836,3 +83836,4 @@ intel3: ok
 - 2026-12-25 03:50 PST FLEET epyc8 disk 03:50 PST: 99% used, 124 GB free (posted on change only: bucket or >=15 GB step; last 148 GB): below 200 GB (advisory only: disk is not an admission limit, owner 12-13; nothing is stopped by this line)
 - 2026-12-25 03:50 PST FLEET hourly rt/current promotion: 150741e5c833 -> b84349620413 (rc 4); lanes that asked: STACK-TOOLS (9b4e183fc539), TOOL-CHECKS, KV-AREA-HUB
 - 2026-12-25 03:50 PST FLEET epyc14 scratch2 free 142 GB (< 150): fleet floor alarm
+- 2026-12-25 03:50 PST ALARM [S81-DEAD-TRIAGE -> COORD] epyc14 scratch2 free 143 GB < 145. Writers: dpkit-dsdv_slice_lepe_nh_mus_LP__t1-3068814  MB-upper;
