@@ -30,6 +30,7 @@ def _table():
     t += [('HUB_START_DLY', 0, 255), ('PV_LAG', -512, 511), ('D_RL_ADD', 0, 511), ('SERVICE_PAD', 0, 1023), ('Z_ADD', 0, 1023), ('EXP_ADD', 0, 1023)]    # qkd_kv_hub_start, qkd_kvs_attn_r18
     t += [(f'STACK_ADD.{s}', 0, 255) for s in STACKS] + [('PUB_GAP', 0, 1023)]
     t += [('STATUS_DELAY', 213, 511)]          # STATUS leaves this long after the RESULT run: longest fault lane into qkd_kvs_attn + 21; the link uses the same number
+    t += [('PV_START_FIX', 0, 1023)]            # 0: PV_START from the context; n: at least 1024 + n for every context (qkd_kvs_attn_r18)
     return tuple(t)
 
 
@@ -70,7 +71,7 @@ def merge(words, values):
     return [w | u << 40 for w, u in zip(words, pack(values))] + [words[-1]]
 
 
-ATTN = tuple(f[0] for f in FIELDS if f[0] in ('HUB_START_DLY', 'PV_LAG', 'D_RL_ADD', 'SERVICE_PAD', 'Z_ADD', 'EXP_ADD', 'PUB_GAP', 'STATUS_DELAY') or f[0].startswith('STACK_ADD'))
+ATTN = tuple(f[0] for f in FIELDS if f[0] in ('HUB_START_DLY', 'PV_LAG', 'D_RL_ADD', 'SERVICE_PAD', 'Z_ADD', 'EXP_ADD', 'PUB_GAP', 'STATUS_DELAY', 'PV_START_FIX') or f[0].startswith('STACK_ADD'))
 JOIN_REF, RESULT_FIX = 2, 6
 PAD_FIX, E_FIX, FIA_FIX = 3, 5, 1          # qkd_kv_lane_ring NB 6 / NB 9, control tile pin register (measured in tb_hub_lanes.sv)
 

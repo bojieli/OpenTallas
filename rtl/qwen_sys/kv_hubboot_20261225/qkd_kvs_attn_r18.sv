@@ -13,9 +13,11 @@
 //                own start; the one that starts earlier gets the difference, so all four deliver to the hub at the same time
 //   PUB_GAP      the result export (PV_START + R) must leave at least this long after HUB_PUB; violated = sticky fault (the hub
 //                exports on the R slot whether or not the reciprocals are there)
+//   PV_START_FIX 0 = PV_START as calculated from the context.  n = 1..1023: PV_START = max(calculated, 1024 + n), so every context starts
+//                its V pass at the same time; the V requests of the PC groups leave at a fixed time after vgo.  R follows (PV_START + R fixed)
 // Fixed here, not a field: HUB_PUB = HUB_RECIP + 75 (qkd_ahub_static_dw RECIP_RETURN = R_ISSUE + 71, publish >= return + 4).  r17 has
 // + 73 and the hub faults on every service (KV-PC-LDPR 2026-12-25); PV_START + R >= HUB_PUB + 2 follows it (481 -> 483).
-// A context that does not fit (R < P0) still sets the sticky fault.  MUT 9..15: PV_LAG, D_RL_ADD, SERVICE_PAD, Z_ADD, EXP_ADD, STACK_ADD, PUB_GAP ignored; 16: HUB_PUB
+// A context that does not fit (R < P0) still sets the sticky fault.  MUT 9..15: PV_LAG, D_RL_ADD, SERVICE_PAD, Z_ADD, EXP_ADD, STACK_ADD, PUB_GAP ignored; 20: PV_START_FIX ignored; 16: HUB_PUB
 // as r17 (bench only).
 module qkd_attn_cal_gen_r18 #(
  parameter integer G3S2=1,
@@ -32,7 +34,7 @@ module qkd_attn_cal_gen_r18 #(
 )(
  input wire ck,rst_n,
  input wire [24:0] cfg_cal,
- input wire [99:0] cfg_x,              // {STATUS_DELAY 9 (KV-RETIRE tail: STATUS waits for the longest fault lane), PUB_GAP 10, STACK_ADD EN ES WN WS 4 x 8, EXP_ADD 10, Z_ADD 10, SERVICE_PAD 10, D_RL_ADD 9, PV_LAG 10 signed}, static
+ input wire [109:0] cfg_x,              // {PV_START_FIX 10, STATUS_DELAY 9 (KV-RETIRE tail: STATUS waits for the longest fault lane), PUB_GAP 10, STACK_ADD EN ES WN WS 4 x 8, EXP_ADD 10, Z_ADD 10, SERVICE_PAD 10, D_RL_ADD 9, PV_LAG 10 signed}, static
  input wire go,
  input wire [13:0] ctx_t,
  input wire [15:0] epoch,
@@ -46,9 +48,10 @@ module qkd_attn_cal_gen_r18 #(
  localparam integer PUB_D=(MUT==16)?73:75;    // HUB_PUB - HUB_RECIP
  localparam [15:0] ZB_BASE=16'd265+ZB_ADD;   // ZB_ADD 0: 16'd265, the as-built Z base
  reg [24:0] cfg_q;reg [11:0] k_dr,k_po0,k_po1;reg [15:0] k_lm,k_rl;reg cfg_bad;
- reg [99:0] x_q;reg [15:0] k_zb,k_exp,k_pg;reg [15:0] k_pvo,k_se,k_tx,k_en;reg [9:0] k_dr0;
+ reg [109:0] x_q;reg [15:0] k_zb,k_exp,k_pg;reg [15:0] k_pvo,k_se,k_tx,k_en;reg [9:0] k_dr0;
  wire signed [9:0] c_pl=(MUT==9)?10'sd0:x_q[9:0];wire [8:0] c_da=(MUT==10)?9'd0:x_q[18:10];
  wire [9:0] c_sp=(MUT==11)?10'd0:x_q[28:19],c_za=(MUT==12)?10'd0:x_q[38:29],c_xa=(MUT==13)?10'd0:x_q[48:39],c_pg=(MUT==15)?10'd0:x_q[90:81];wire [8:0] c_sd=(MUT==19)?9'd213:x_q[99:91];  // MUT 19 (bench only): the old constant
+ wire [9:0] c_pf=(MUT==20)?10'd0:x_q[109:100];reg [15:0] k_pf;reg [16:0] k_rf;   // fixed PV_START and the R that goes with it (static)
  wire [7:0] c_dq=cfg_q[7:0],c_fd=cfg_q[24:17];wire [8:0] c_dr=(MUT==17)?{1'b0,cfg_q[15:8]}:cfg_q[16:8];  // MUT 17 (bench only): D_RL bit 8 dropped
  always @(posedge ck)begin
   cfg_q<=cfg_cal;x_q<=cfg_x;
@@ -60,6 +63,7 @@ module qkd_attn_cal_gen_r18 #(
   k_po1<=12'd137+12'(k_dr0);
   k_lm<=16'(151+5*G3S2)+16'(c_dq);
   k_rl<=k_se-16'(c_fd);
+  k_pf<=(c_pf==0)?16'd0:{6'd1,c_pf};k_rf<={1'b0,k_rl}-{1'b0,k_pf};
   cfg_bad<=(c_dq>8'(D_QK))||(c_dr>9'(D_RL))||(c_fd<8'd1)||(c_fd>8'(F_DLY));
  end
  // KV-ATTN4 r17: S1..S9 data reset = the landed rst_n (async assert / landed synchronous release, the same style as the
@@ -153,14 +157,15 @@ module qkd_attn_cal_gen_r18 #(
  end
  reg f9,pg9;reg [15:0] e9;reg [175:0] cal9;reg [15:0] p09;reg [16:0] r9;
  (* keep = "true", dont_touch = "true" *) reg [NV9-1:0] v9c;
+ wire pf8=pv8<k_pf;                 // the context would start its V pass earlier than the fixed time
  always @(posedge ck or negedge rst_n)if(!rst_n)v9c<=0;else v9c<={NV9{v8}};
  always @(posedge ck)if(MUT!=8&&!v8c[0])begin
   f9<=0;pg9<=0;e9<=0;r9<=0;p09<=0;cal9<=0;
  end else begin
   f9<=f8;e9<=e8;
-  r9<={1'b0,k_rl}-{1'b0,pv8};pg9<=(c_pg!=0)&&($signed(hp8)>$signed(k_pg));
+  r9<=pf8?k_rf:{1'b0,k_rl}-{1'b0,pv8};pg9<=(c_pg!=0)&&($signed(hp8)>$signed(k_pg));
   p09<=16'(po0_8);
-  cal9<={k_rl-pv8,16'(po1_8),16'(po0_8),pv8,hp8,hr8,hz8,hl8,z8,lmax8,exp8};
+  cal9<={pf8?k_rf[15:0]:k_rl-pv8,16'(po1_8),16'(po0_8),pf8?k_pf:pv8,hp8,hr8,hz8,hl8,z8,lmax8,exp8};
  end
  // S10: held result, the capture split over the v9 copies (<= 32 flops each)
  always @(posedge ck or negedge rst_n)begin
@@ -215,7 +220,7 @@ module qkd_kvs_attn_r18 #(parameter integer MUT=0,parameter integer NIS=24,param
     input wire [109:0] i_ctl,
     input wire [NIS-1:0] issue_c,
     input wire [2:0] run_c,
-    input wire [99:0] cfg_x
+    input wire [109:0] cfg_x
 );
     localparam integer NRV=19;
     wire [7:0] attn_root__cfg_pv_lead = i_ctl[7:0];
@@ -311,7 +316,7 @@ module qkd_kvs_attn_fl_r18 #(parameter integer MUT=0, parameter integer RETIRE_S
     output wire [164:0] ahs, output wire [536:0] prg,
     output wire [47:0] acal_WS, output wire [47:0] acal_WN, output wire [47:0] acal_ES, output wire [47:0] acal_EN,
     output wire [7:0] arh, input wire [109:0] i_ctl,
-    input wire [99:0] cfg_x                                    // hub_C boot fields, as qkd_attn_cal_gen_r18
+    input wire [109:0] cfg_x                                    // hub_C boot fields, as qkd_attn_cal_gen_r18
 );
     localparam integer NIS = 24;
     wire [533:0] fl_land__fin;

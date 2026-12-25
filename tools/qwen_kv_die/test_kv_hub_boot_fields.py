@@ -65,7 +65,7 @@ def lane_table(seed=1):
     end = max(hs[p] + pair[p]['trunk'] + 3 + x for p in (0, 1) for x in pair[p]['rh'].values())
     stack = dict(WS=dict(qi0=76, xo=52, token=70), WN=dict(qi0=73, xo=46, token=60), ES=dict(qi0=73, xo=47, token=60), EN=dict(qi0=73, xo=46, token=60))   # n30r2
     return dict(hxk=48, qk_age=37, stack=stack, port=port, pair=pair, ahub=dict(ap=dict(WS=-36, WN=-36, ES=-34, EN=-35), fr=-7),
-                attn={'HUB_START_DLY': 126, 'PV_LAG': 149, 'D_RL_ADD': end - hs[0] - 2 + 6, 'SERVICE_PAD': 576, 'STATUS_DELAY': 280, 'Z_ADD': 134, 'EXP_ADD': 70, 'STACK_ADD.WS': 0,
+                attn={'HUB_START_DLY': 126, 'PV_LAG': 149, 'D_RL_ADD': end - hs[0] - 2 + 6, 'SERVICE_PAD': 576, 'STATUS_DELAY': 280, 'PV_START_FIX': 186, 'Z_ADD': 134, 'EXP_ADD': 70, 'STACK_ADD.WS': 0,
                       'STACK_ADD.WN': 53, 'STACK_ADD.ES': 0, 'STACK_ADD.EN': 59, 'PUB_GAP': 176})
 
 

@@ -13,7 +13,7 @@ module tb_attn_status_late;
  reg rst_n=0;reg [109:0] ictl=0;reg rx_ev=0;reg [547:0] rx_pl=0;reg sl=0;reg [3:0] sk=0;reg [4:0] sb=0;reg [533:0] fin=0;reg [11:0] uf=0;
  integer SD=280,LANE=0,PIN=-1,CTX=300,PAD=926,DQK=70,HOLD=1,cnt=-1;
  wire txv;wire [547:0] txp;
- wire [99:0] cx={9'(SD),10'd176,8'd59,8'd0,8'd53,8'd0,10'd70,10'd133,10'(PAD),9'd245,10'd149};
+ wire [109:0] cx={10'd0,9'(SD),10'd176,8'd59,8'd0,8'd53,8'd0,10'd70,10'd133,10'(PAD),9'd245,10'd149};
  qkd_kvs_attn_fl_r18 #(.MUT(MUT),.RETIRE_STATIC(1)) u(.ck(ck),.rst_n(rst_n),.ufs_WS(uf[0]),.ufs_WN(uf[1]),.ufs_ES(uf[2]),.ufs_EN(uf[3]),
   .ufh(uf[4]),.ufp0(uf[5]),.ufp1(uf[6]),.uff(uf[7]),.ufk_WS(uf[8]),.ufk_WN(uf[9]),.ufk_ES(uf[10]),.ufk_EN(uf[11]),
   .d2d__srx({521'd0,rx_ev}),.d2d__rx_payload(rx_pl),.d2d__att_tx_slot(sl),.d2d__att_tx_kind(sk),.d2d__att_tx_beat(sb),.fin(fin),

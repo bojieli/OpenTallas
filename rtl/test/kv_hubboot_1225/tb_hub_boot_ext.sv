@@ -6,7 +6,7 @@
 // boot dispatcher and die configuration leaf, twice: A = today's image on the bare core, B = the image with the hub_C fields
 // through qkd_kv_hub_boot_ext.  B must equal A one edge later at the core face and in every core output.
 module tb_hub_boot_ext #(parameter integer MUT=0, parameter integer CASE=0);
- localparam integer NRST=43,NF=65,NW=95; localparam [63:0] SEAL=64'h514b5644_43464731;
+ localparam integer NRST=43,NF=66,NW=95; localparam [63:0] SEAL=64'h514b5644_43464731;
  `include "kv_hub_boot_fields.svh"
  function automatic [10*NF-1:0] lim(input integer hi); lim=hi?KVHB_MAX:KVHB_MIN; endfunction
  localparam [NF-1:0] SG=KVHB_SGN;

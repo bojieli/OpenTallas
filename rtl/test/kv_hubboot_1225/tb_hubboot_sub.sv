@@ -35,7 +35,7 @@ module tb_hubboot_sub; import hbv::*;
   eq("join0",s.pvw_0__u_ctl.cfg_join,`F(JOIN_GO_pair0));eq("join1",s.pvw_1__u_ctl.cfg_join,`F(JOIN_GO_pair1));
   eq("ap WS",$signed(s.ahub.strap_ofs_ap[7:0]),`F(AP_OFS_WS));eq("ap WN",$signed(s.ahub.strap_ofs_ap[15:8]),`F(AP_OFS_WN));eq("ap ES",$signed(s.ahub.strap_ofs_ap[23:16]),`F(AP_OFS_ES));eq("ap EN",$signed(s.ahub.strap_ofs_ap[31:24]),`F(AP_OFS_EN));eq("fr",$signed(s.ahub.strap_ofs_fr),`F(FR_OFS));
   eq("start lag",s.kvhb_start.lag,`F(HUB_START_DLY));
-  begin automatic logic[99:0] q=s.kvs_attn.cfg_x;eq("STATUS_DELAY",q[99:91],`F(STATUS_DELAY));eq("PV_LAG",$signed(q[9:0]),`F(PV_LAG));eq("D_RL_ADD",q[18:10],`F(D_RL_ADD));eq("SERVICE_PAD",q[28:19],`F(SERVICE_PAD));eq("Z_ADD",q[38:29],`F(Z_ADD));eq("EXP_ADD",q[48:39],`F(EXP_ADD));
+  begin automatic logic[109:0] q=s.kvs_attn.cfg_x;eq("PV_START_FIX",q[109:100],`F(PV_START_FIX));eq("STATUS_DELAY",q[99:91],`F(STATUS_DELAY));eq("PV_LAG",$signed(q[9:0]),`F(PV_LAG));eq("D_RL_ADD",q[18:10],`F(D_RL_ADD));eq("SERVICE_PAD",q[28:19],`F(SERVICE_PAD));eq("Z_ADD",q[38:29],`F(Z_ADD));eq("EXP_ADD",q[48:39],`F(EXP_ADD));
    eq("ST WS",q[56:49],`F(STACK_ADD_WS));eq("ST WN",q[64:57],`F(STACK_ADD_WN));eq("ST ES",q[72:65],`F(STACK_ADD_ES));eq("ST EN",q[80:73],`F(STACK_ADD_EN));eq("PUB_GAP",q[90:81],`F(PUB_GAP));end
   // lanes: random words, every path compared with its own boot value
   seen=0;for(c=0;c<2600;c=c+1)begin
