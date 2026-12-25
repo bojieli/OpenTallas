@@ -148,6 +148,7 @@ RUNNER_VARS = {
     "OT_PINREG_PAD_TOL": "cts",
     "OT_PREGRT_FF_HOLD": "cts",
     "OT_PREGRT_HOLD_GUARD": "cts",
+    "OT_PREGRT_HOLD_CORE_LAUNCH": "cts",
     "OT_PREGRT_HOLD_PORT_MARGIN": "cts",
     "OT_PREGRT_HOLD_PORT_GROUP": "cts",
     "OT_PREGRT_HOLD_OUT_GROUP": "cts",

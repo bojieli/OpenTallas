@@ -4388,6 +4388,9 @@
         "minimum": 0,
         "maximum": 100
        },
+       "pregrt_hold_core_launch": {
+        "type": "boolean"
+       },
        "landing_origin_export_copy": {
         "type": "boolean"
        },
@@ -12186,6 +12189,9 @@
      "type": "number",
      "minimum": 0,
      "maximum": 100
+    },
+    "pregrt_hold_core_launch": {
+     "type": "boolean"
     }
    }
   },
