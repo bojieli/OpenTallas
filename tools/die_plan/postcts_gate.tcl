@@ -244,7 +244,6 @@ set arr [lsort -real $arr]
 # TT-VCLK-MEASURED 12-25: the TT setup estimate times the ports against the measured arrival, as sign-off does; the band below still
 # compares the measurement with the plan value.  A kit from before that change (no ot_vclk_tt_bind in its helper) keeps the plan value.
 set ot_pg_port_vclk plan
-set ot_pg_ws_plan [expr {[sta::worst_slack_cmd max] * 1e12}]
 set ot_pg_vf [file join [file dirname [file normalize [info script]]] vclk_measured_hold.tcl]
 if {$ot_pg_C eq "TT" && [file isfile $ot_pg_vf]} {
   source $ot_pg_vf
@@ -271,27 +270,21 @@ set dev [expr {$n ? abs($mean - $ot_pg_bound) : 1e9}]
 set ot_pg_band_gate [expr {[info exists ::env(OT_POSTCTS_BAND_GATE)] && $::env(OT_POSTCTS_BAND_GATE) eq "1"}]
 set ot_pg_band_verdict [expr {$dev <= $ot_pg_tol ? "PASS" : ($ot_pg_band_policy eq "info" ? "INFO" : ($ot_pg_band_gate ? "FAIL" : "ADVISORY"))}]
 set v [expr {$n && $ot_pg_band_verdict ne "FAIL" ? "PASS" : "FAIL"}]
-# KIT-OPS-5 11-14 (FABLE-METHOD lever 4, COORD): fail closed.  A post-CTS TT setup estimate below OT_POSTCTS_SETUP_STOP_PS
-# (default -150 ps; 0 or "off" disables) cannot be closed by routing (a route adds no register and moves no tap): the verdict is FAIL
-# with the SETUP_TRIAGE marker, which the kit runner treats as a stop whatever the band policy (the row becomes PLAN-TRIAGE).
-# TT-VCLK-MEASURED 12-25: the estimate now uses the measured arrival; the stop needs the plan value below the limit too, so no type is
-# newly stopped by the change of reference (only sign-off blocks, OWNER 11-03).
+# SETUP-REPORT 12-25 (COORD, user's rule of 11-03: only sign-off blocks, a timing miss in the flow is reported): a post-CTS TT setup estimate below
+# OT_POSTCTS_SETUP_STOP_PS (default -150 ps; 0 or "off" = no report; the name is from 11-14, when it ended the kit) is named here, in the json and in
+# postcts_advisory.log.  It does not touch the verdict.
 set ot_pg_stop -150.0
 if {[info exists ::env(OT_POSTCTS_SETUP_STOP_PS)]} { set ot_pg_stop $::env(OT_POSTCTS_SETUP_STOP_PS) }
-set ot_pg_triage 0
-if {$ot_pg_C eq "TT" && $n && [string is double -strict $ot_pg_stop] && $ot_pg_stop < 0 && $ws < $ot_pg_stop && $ot_pg_ws_plan < $ot_pg_stop} {
-  set ot_pg_triage 1
-  set v FAIL
-}
+set ot_pg_triage [expr {$ot_pg_C eq "TT" && $n && [string is double -strict $ot_pg_stop] && $ot_pg_stop < 0 && $ws < $ot_pg_stop}]
 set fh [open /work/postcts_gate_${ot_pg_c}.json w]
-puts $fh [format "{\"port_vclk\": \"$ot_pg_port_vclk\", \"corner\": \"%s\", \"pinreg_n\": %d, \"pinreg_mean_ps\": %.2f, \"pinreg_min_ps\": %.2f, \"pinreg_max_ps\": %.2f, \"bound_ps\": %.4f, \"dev_ps\": %.2f, \"tol_ps\": %.1f, \"setup_wns_est_ps\": %.2f, \"hold_wns_est_ps\": %.2f, \"hold_wns_internal_est_ps\": %.2f, \"rc\": \"%s\", \"parasitics\": \"%s\", \"verdict\": \"%s\", \"band_policy\": \"%s\", \"band_verdict\": \"%s\"}" \
+puts $fh [format "{\"port_vclk\": \"$ot_pg_port_vclk\", \"corner\": \"%s\", \"pinreg_n\": %d, \"pinreg_mean_ps\": %.2f, \"pinreg_min_ps\": %.2f, \"pinreg_max_ps\": %.2f, \"bound_ps\": %.4f, \"dev_ps\": %.2f, \"tol_ps\": %.1f, \"setup_wns_est_ps\": %.2f, \"hold_wns_est_ps\": %.2f, \"hold_wns_internal_est_ps\": %.2f, \"rc\": \"%s\", \"parasitics\": \"%s\", \"verdict\": \"%s\", \"band_policy\": \"%s\", \"band_verdict\": \"%s\", \"setup_below_limit\": %s, \"setup_limit_ps\": \"%s\"}" \
   $ot_pg_C $n $mean [expr {$n ? [lindex $arr 0] : -1}] [expr {$n ? [lindex $arr end] : -1}] $ot_pg_bound $dev $ot_pg_tol $ws $hs $hsi \
-  [expr {[info exists ::env(LAYER_PARASITICS_FILE)] ? $::env(LAYER_PARASITICS_FILE) : "platform setRC.tcl"}] $ot_pg_mode $v $ot_pg_band_policy $ot_pg_band_verdict]
+  [expr {[info exists ::env(LAYER_PARASITICS_FILE)] ? $::env(LAYER_PARASITICS_FILE) : "platform setRC.tcl"}] $ot_pg_mode $v $ot_pg_band_policy $ot_pg_band_verdict [expr {$ot_pg_triage ? "true" : "false"}] $ot_pg_stop]
 close $fh
 # the last word stays the verdict (flow_canary baseline GATE_RE); an advisory band miss is named before it
 puts [format "OT_POSTCTS_GATE %s (%s) pinreg n %d mean %.2f bound %.2f dev %.2f tol %.1f setup_est %.2f hold_est %.2f %s%s" \
   $ot_pg_C $ot_pg_mode $n $mean $ot_pg_bound $dev $ot_pg_tol $ws $hs \
-  [expr {$ot_pg_band_verdict eq "ADVISORY" ? "ADVISORY band dev > tol (not a gate, OWNER 11-03) " : ""}][expr {$ot_pg_triage ? [format "SETUP_TRIAGE setup_est %.2f < %.0f ps (PLAN-TRIAGE) " $ws $ot_pg_stop] : ""}] $v]
+  [expr {$ot_pg_band_verdict eq "ADVISORY" ? "ADVISORY band dev > tol (not a gate, OWNER 11-03) " : ""}][expr {$ot_pg_triage ? [format "SETUP_REPORT setup_est %.2f < %.0f ps (not a stop, sign-off decides) " $ws $ot_pg_stop] : ""}] $v]
 # TOOL-RCCAL 11-29 (P-GRT-TT-NO-PATH-REPORT: the GRT TT step wrote WNS / TNS only, 0 Startpoint lines on tt_ctlm / coll_core / glue):
 # the TT gate writes its worst paths (report_checks, top 50 per path group) to postcts_paths_TT.rpt and a per-endpoint dump
 # (tt_path_dump.tcl; tt_corr.py correlates it with the CTS estimate) to postcts_paths_TT.tsv.  Diagnostics only: the verdict above

@@ -120,17 +120,6 @@ set f [open $out w]; puts -nonewline $f repaired; close $f
     assert (tmp_path / "out.odb").read_text() == ("repaired" if keep else "before") and (tmp_path / "guide").exists() is bool(keep)
 
 
-@needs_tcl
-@pytest.mark.parametrize("plan,meas,stop", [(-60, -160, 0), (-160, -60, 0), (-160, -170, 1), (-10, -20, 0)])
-def test_the_setup_stop_hits_no_type_only_because_of_the_new_reference(tmp_path, plan, meas, stop):
-    g = (HERE / "postcts_gate.tcl").read_text()
-    b = _block(g, "set ot_pg_stop -150.0", "set fh ")
-    f = tmp_path / "t.tcl"
-    f.write_text(f"set ot_pg_C TT; set n 5; set ws {meas}; set ot_pg_ws_plan {plan}; set v PASS; set ot_pg_triage 0\n{b}\nputs TRIAGE=$ot_pg_triage\n")
-    r = subprocess.run([TCLSH, str(f)], text=True, capture_output=True)
-    assert f"TRIAGE={stop}" in r.stdout, r.stdout + r.stderr
-
-
 def test_the_reference_is_the_one_sign_off_takes(tmp_path):
     for i, contract in enumerate((None, dict(kind="hard_core_latency"), dict(kind="hard_core_latency", io_reference_ps=dict(kind="plan_declared", tt=100.0, ff=80.0, basis="plan", source="test")))):
         for ff in (202.5, None):
@@ -169,6 +158,6 @@ def _mark_shell(tmp_path, logs):
 def test_the_runner_collects_marks_and_never_stops_on_one(tmp_path):
     f = tmp_path / "OT_TT_VCLK_MARK.txt"
     r = _mark_shell(tmp_path, {"tt_setup_repair.log": "x\nOT_TT_VCLK MARK MOVED: a\n", "tt_setup_measure_grt.log": "OT_TT_VCLK MARK NOT MEASURED b\n"})
-    assert "rc=0" in r.stdout and f.read_text().splitlines() == ["OT_TT_VCLK MARK MOVED: a", "OT_TT_VCLK MARK NOT MEASURED b"]
+    assert "rc=0" in r.stdout and f.read_text().splitlines() == ["OT_TT_VCLK MARK MOVED: a", "OT_TT_VCLK MARK NOT MEASURED b"] and "MARK MOVED: a" in r.stdout
     r = _mark_shell(tmp_path, {"tt_setup_repair.log": "OT_TT_VCLK measured 342\n", "tt_setup_measure_grt.log": ""})
     assert "rc=0" in r.stdout and not f.exists()          # a mark of an earlier run does not stay
