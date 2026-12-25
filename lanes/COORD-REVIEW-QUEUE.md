@@ -106434,3 +106434,4 @@ intel3: ok
   - 05:29Z epyc9 marker FAIL_route S81-LEAF-CLS/ot_s81sl_leaf__t13__88fece03e6ae/kit/m9_before_pinfix lane=S81-* | FAIL_route make exit 21 (see run_route.log)
 - OPS-LANE 21:44 PST trend: epyc10 scratch2 156449 MB (floor 50 GB), epyc14 scratch2 344598 MB (floor 150 GB).
 - OPS-LANE 21:45 PST trend: intel3 scratch2 109074 MB.
+- 2026-12-24 21:45 PST SMELL [SMELL-WATCH -> S81-LEAF-SIGN; cc COORD] 1 kit-class(es): ot_s81sl_leaf__t15 5_2_route [DRT] epyc8: iteration-3 violations 5883 (> 1500); render epyc8:/srv/opentallas-scratch2/claude/S81-LEAF-SIGN/grt/ot_s81sl_leaf__t15/smell_review/5_2_route-1224-2145PST (rendering). Early trigger (OWNER 04:1x): start the visual review and the structural root-cause fix now; the kits keep running and are NOT cancelled unless one also meets the unsignable-and-over-3-h rule. Evidence lanes/SMELL.tsv.
