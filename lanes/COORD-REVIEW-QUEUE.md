@@ -86001,3 +86001,15 @@ epyc13: ok
 epyc14: ok
 intel3: oth-ubuntu-3542211-1798214467.scope
 - OPS-LANE 12:25 PST trend: intel3 scratch2 152155 MB.
+- OPS-LANE 12:26 PST trend: epyc10 scratch2 234133 MB (floor 50 GB), epyc14 scratch2 90555 MB (floor 150 GB). ALARM epyc14 below 90 GB;
+- 2026-12-25 12:26 PST FLEET-FIX HOST TABLE 20:26Z (from ot-run --status; read before submitting: existing lane folders only on DRAINING hosts; no kits/binds/routes on intel2 until its scratch2 > 200 GB)
+  | host | admits memory | waiters | scratch2 | new folders |
+  |---|---|---|---|---|
+  | intel2 | 216 GB | 0 | 162 GB free | new folders ok |
+  | epyc7 | 66 GB | 2 (20 GB, oldest 0.0 h) | 132 GB free | new job folders REFUSED (DRAINING) |
+  | epyc8 | 521 GB | 0 | 67 GB free | new job folders REFUSED (DRAINING) |
+  | epyc9 | 644 GB | 0 | 145 GB free | new job folders REFUSED (DRAINING) |
+  | epyc10 | 392 GB | 0 | 227 GB free | new folders ok |
+  | epyc13 | 105 GB | 0 | 154 GB free | new folders ok |
+  | epyc14 | 382 GB | 0 | 88 GB free | new job folders REFUSED (DRAINING) |
+  | intel3 | 190 GB | 0 | 148 GB free | new job folders REFUSED (DRAINING) |
