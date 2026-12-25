@@ -11153,3 +11153,5 @@
 - 2026-12-24 17:50 PST FLEET epyc8 disk 17:50 PST: 98% used, 179 GB free (posted on change only: bucket or >=15 GB step; last 195 GB): below 200 GB (advisory only: disk is not an admission limit, owner 12-13; nothing is stopped by this line)
 - 2026-12-24 17:50 PST FLEET epyc14 scratch2 free 128 GB (< 150): fleet floor alarm
 - 2026-12-24 17:55 PST FLEET coord-tree watch (reset/checkout/stash/ref event on the hub ~/coord worktree): 1 new line(s) in /home/ubuntu/.local/state/coord-ref-updates.log: 2026-12-24 17:18:49 post-checkout flag=0 prev=3131ec12d629 new=3131ec12d629 user=ubuntu cwd=/home/ubuntu/coord cmd:[2498069 /usr/bin/git checkout -q -- RELEASE_TREE.md ] parent:[/bin/bash /home/ubuntu/coord/bin/coord-commit.sh QC-DRC-CLASS: QC-DRC-CLASS post lanes/posts/QC-DRC-CLASS.md ]
+- 2026-12-24 17:59 PST FLEET fleet-watch ALERT intel3: MEM<100GB. MemAvailable 95 GB of 1007, scratch2 free 162 GB, load 156.97 (hw threads 112), job threads ?/?. Redirect the next launches.
+- 2026-12-24 18:00 PST FLEET epyc14 scratch2 free 122 GB (< 150): fleet floor alarm
