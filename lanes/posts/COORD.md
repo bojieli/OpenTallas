@@ -11243,3 +11243,4 @@
 - 2026-12-24 23:55 PST FLEET hourly rt/current promotion: 83b7e6034749 -> 2d7f359551e3 (rc 4); lanes that asked: STACK-TOOLS (9b4e183fc539), TOOL-CHECKS, KV-AREA-HUB
 - 2026-12-25 00:00 PST FLEET epyc8 disk 00:00 PST: 99% used, 83 GB free (posted on change only: bucket or >=15 GB step; last 102 GB): below 200 GB (advisory only: disk is not an admission limit, owner 12-13; nothing is stopped by this line)
 - 2026-12-25 00:00 PST FLEET epyc14 scratch2 free 112 GB (< 150): fleet floor alarm
+- 2026-12-25 00:02 PST FLEET ALERT epyc8 scratch2 free 77 GB (under 150). Nothing is paused (no pause mechanism): nothing (pause mechanism removed, OWNER 12-13; this line only reports). Other large out-of-scope writers need your OK: tell me which.
