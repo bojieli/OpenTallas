@@ -3,6 +3,8 @@ import json
 import sys
 from pathlib import Path
 
+import pytest
+
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import ring_stage_rows as R  # noqa: E402
 
@@ -69,3 +71,19 @@ def test_command_line(tmp_path, capsys):
     f.write_text(json.dumps(p))
     assert R.main([str(f)]) == 1
     assert "dl_ev has D 3, not 1" in capsys.readouterr().out
+
+
+def test_stage_depth_is_zero_one_or_an_error():
+    p = good()
+    t = p["partition_types"]
+    assert R.stage_depth(t["c1x"]) == 1 and R.stage_depth(t["other"]) == 0
+    for r in rows(p):
+        r["D"] = 2
+    assert R.stage_depth(t["c1x"]) == 2                    # the caller compares: a calendar made for 1 must refuse this
+    for port in R.WIDTH:                                   # partial set, uneven set, unusable depth
+        for change in ("drop", 3, None, 0):
+            p = good()
+            r = next(r for r in rows(p) if r["port"] == port)
+            rows(p).remove(r) if change == "drop" else r.update(D=change)
+            with pytest.raises(ValueError):
+                R.stage_depth(p["partition_types"]["c1x"], "c1x")
