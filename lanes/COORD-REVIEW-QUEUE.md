@@ -105943,3 +105943,5 @@ intel3: ok
   - 03:39Z intel2 runitem runitem-hd_lep0N-d7e56c34  lane=? | (no error line in journal)
   - 03:35Z intel3 containers 3 containers exit=137 (names in ot-deaths.log) lane=? | last: dpkit-kv3_pv_v12-2526921 exit=137 oth-ubuntu-2524279-1798169646
 - OPS-LANE 19:49 PST trend: intel3 scratch2 142188 MB.
+- 2026-12-24 19:50 PST FLEET epyc8 disk 19:50 PST: 96% used, 300 GB free (posted on change only: bucket or >=15 GB step; last 75 GB)
+- 2026-12-24 19:50 PST FLEET epyc14 scratch2 free 141 GB (< 150): fleet floor alarm
