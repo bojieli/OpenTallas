@@ -24,6 +24,9 @@ module ot_s81sl_slice_c3x #(
     output wire            fault
 );
     wire [4:0] c_v_x, sw_v_x, lo_v_x, p_v_x; wire [159:0] c_d_x; wire rb_v_x; wire [31:0] rb_d_x;
+`ifdef OT_S81SL_RBWAIT
+    wire [4:0] rb_v_w; wire [31:0] rb_d_w; wire f_rbw;   // rstd wait per leaf (u_rbw)
+`endif
     wire gv_x; wire [1:0] gc_x; wire [31:0] gd_x;
     wire [49:0] sw_a_x; wire [39:0] sw_m_x; wire [1279:0] sw_d_x, lo_d_x; wire [159:0] p_d_x;
     wire [9:0] cw_v_x; wire [119:0] cw_a_x; wire [319:0] cw_d_x;
@@ -33,11 +36,31 @@ module ot_s81sl_slice_c3x #(
     wire [593:0] dn_x2, dn_l2;  wire [667:0] up_l2;  wire [666:0] up_x2;  wire f_l2;
     wire [593:0] dn_x3, dn_l3;  wire [667:0] up_l3;  wire [666:0] up_x3;  wire f_l3;
     wire [593:0] dn_x4, dn_l4;  wire [667:0] up_l4;  wire [666:0] up_x4;  wire f_l4;
+`ifdef OT_S81SL_RBWAIT
+    assign dn_x0 = {c_v_x[0], c_d_x, sw_v_x[0], sw_a_x[9:0], sw_m_x[7:0], sw_d_x[255:0], cw_v_x[1:0], cw_a_x[23:0], cw_d_x[63:0], rb_v_w[0], rb_d_w, gv_x, gc_x, gd_x};
+`else
     assign dn_x0 = {c_v_x[0], c_d_x, sw_v_x[0], sw_a_x[9:0], sw_m_x[7:0], sw_d_x[255:0], cw_v_x[1:0], cw_a_x[23:0], cw_d_x[63:0], rb_v_x, rb_d_x, gv_x, gc_x, gd_x};
+`endif
+`ifdef OT_S81SL_RBWAIT
+    assign dn_x1 = {c_v_x[1], c_d_x, sw_v_x[1], sw_a_x[19:10], sw_m_x[15:8], sw_d_x[511:256], cw_v_x[3:2], cw_a_x[47:24], cw_d_x[127:64], rb_v_w[1], rb_d_w, gv_x, gc_x, gd_x};
+`else
     assign dn_x1 = {c_v_x[1], c_d_x, sw_v_x[1], sw_a_x[19:10], sw_m_x[15:8], sw_d_x[511:256], cw_v_x[3:2], cw_a_x[47:24], cw_d_x[127:64], rb_v_x, rb_d_x, gv_x, gc_x, gd_x};
+`endif
+`ifdef OT_S81SL_RBWAIT
+    assign dn_x2 = {c_v_x[2], c_d_x, sw_v_x[2], sw_a_x[29:20], sw_m_x[23:16], sw_d_x[767:512], cw_v_x[5:4], cw_a_x[71:48], cw_d_x[191:128], rb_v_w[2], rb_d_w, gv_x, gc_x, gd_x};
+`else
     assign dn_x2 = {c_v_x[2], c_d_x, sw_v_x[2], sw_a_x[29:20], sw_m_x[23:16], sw_d_x[767:512], cw_v_x[5:4], cw_a_x[71:48], cw_d_x[191:128], rb_v_x, rb_d_x, gv_x, gc_x, gd_x};
+`endif
+`ifdef OT_S81SL_RBWAIT
+    assign dn_x3 = {c_v_x[3], c_d_x, sw_v_x[3], sw_a_x[39:30], sw_m_x[31:24], sw_d_x[1023:768], cw_v_x[7:6], cw_a_x[95:72], cw_d_x[255:192], rb_v_w[3], rb_d_w, gv_x, gc_x, gd_x};
+`else
     assign dn_x3 = {c_v_x[3], c_d_x, sw_v_x[3], sw_a_x[39:30], sw_m_x[31:24], sw_d_x[1023:768], cw_v_x[7:6], cw_a_x[95:72], cw_d_x[255:192], rb_v_x, rb_d_x, gv_x, gc_x, gd_x};
+`endif
+`ifdef OT_S81SL_RBWAIT
+    assign dn_x4 = {c_v_x[4], c_d_x, sw_v_x[4], sw_a_x[49:40], sw_m_x[39:32], sw_d_x[1279:1024], cw_v_x[9:8], cw_a_x[119:96], cw_d_x[319:256], rb_v_w[4], rb_d_w, gv_x, gc_x, gd_x};
+`else
     assign dn_x4 = {c_v_x[4], c_d_x, sw_v_x[4], sw_a_x[49:40], sw_m_x[39:32], sw_d_x[1279:1024], cw_v_x[9:8], cw_a_x[119:96], cw_d_x[319:256], rb_v_x, rb_d_x, gv_x, gc_x, gd_x};
+`endif
     assign lo_v_x = {up_x4[666], up_x3[666], up_x2[666], up_x1[666], up_x0[666]};
     assign lo_d_x = {up_x4[665:410], up_x3[665:410], up_x2[665:410], up_x1[665:410], up_x0[665:410]};
     assign p_v_x = {up_x4[409], up_x3[409], up_x2[409], up_x1[409], up_x0[409]};
@@ -71,6 +94,11 @@ module ot_s81sl_slice_c3x #(
     wire dl_ev, dl_wv, dl_vv, is_v, cfg_v, x_go, x_sv, x_rbv, f_xg, f_xr, f_cap, f_xf;
     wire [1103:0] dl_e, dl_w, ci_b; wire [275:0] dl_vb; wire [2:0] ci_dir; wire [159:0] is_d, cfg_d;
     wire [31:0] x_eps, x_s, x_rbd, x_scale; wire x_mode;
+`ifdef OT_S81SL_RBWAIT
+    // rstd wait per leaf (u_rbw, ot_s81sl_slice_glue.sv): between xrt and the leaf relays
+    ot_s81sl_rbw u_rbw (.clk(clk), .rst_n(rst_n), .go(x_go), .mode(x_mode), .w(c_d_x[145:96]), .i_v(rb_v_x), .i_d(rb_d_x),
+        .o_v(rb_v_w), .o_d(rb_d_w), .fault(f_rbw));
+`endif
     wire xe_v, eg_v, f_eg; wire [1:0] xe_c, eg_c; wire [31:0] xe_hh, xe_kk, xe_dd, eg_d; wire [7:0] x_si;
     wire [172:0] nx_wi, nx_ei, nx_eo, nx_wo; wire [1100:0] xw_d;
     ot_s81sl_xg u_xg (.clk(clk), .rst_n(rst_n), .sid(sid), .ri_w(ri_w), .ri_e(ri_e), .ro_e(ro_e), .ro_w(ro_w),
@@ -106,5 +134,9 @@ module ot_s81sl_slice_c3x #(
     ot_s81sl_rly #(.W(1104), .D(DX)) u_x2 (.clk(clk), .d(xw4), .q(xc[3311:2208]));
     ot_s81sl_rly #(.W(1104), .D(DX)) u_x3 (.clk(clk), .d(xw4), .q(xc[4415:3312]));
     ot_s81sl_ckf u_ckf (.clk(clk), .ck_line(ck_line), .ck_v(ck_v), .ck_xc(ck_xc), .ck_rt(ck_rt));
+`ifdef OT_S81SL_RBWAIT
+    ot_s81sl_sflt #(.N(11)) u_flt (.clk(clk), .f({f_l4, f_l3, f_l2, f_l1, f_l0, f_xg, f_xr, f_cap, f_xf, f_eg, f_rbw}), .q(fault));
+`else
     ot_s81sl_sflt u_flt (.clk(clk), .f({f_l4, f_l3, f_l2, f_l1, f_l0, f_xg, f_xr, f_cap, f_xf, f_eg}), .q(fault));
+`endif
 endmodule
