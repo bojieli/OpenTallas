@@ -1,0 +1,18 @@
+die	unit	odb_sha256	routed	signed	source
+HEAD	hd_ctl_e	a350408a6122c8533f49c0b600fe6b7ee1cebceb9703776f2c3b710bc57ab302	yes	yes	HEAD-DRC-FIX 12-24
+HEAD	hd_host_e	3bc2808210f1f52159a2266b33dc6d17e5f672d297a0ebc07148c99b8f89fa42	yes	yes	HEAD-DRC-FIX 12-24
+HEAD	hd_spn_eshim_tx	e430faed255bf284e1af9c4499e75071c2fb3ce39651e5e21489735ef79c423e	yes	yes	HEAD-DRC-FIX 12-24
+HEAD	hd_st_k5	db22e890b4430990306ffad80359525bba2d3517cdca4a772438daf0211ce20b	yes	yes	HEAD-DRC-FIX 12-24
+HEAD	hd_st_n4	112bac378925303308256a1bee51c1c6a5471a9d08031b0ac5399094c51cc90d	yes	yes	HEAD-DRC-FIX 12-24
+HEAD	hd_st_str	1ca61e990b4039c70ad0dbca3a3e4a1d59c550bf81710bf8e2ddb0537e40e2d1	yes	yes	HEAD-DRC-FIX 12-24
+KV	qkd_ectlk_q2	fbdad447fa52bbfe67a646148e1ed11eae6b79e963154fbce67ed63708f3d4a0	yes	yes	HEAD-DRC-FIX 12-24
+QC	cbf_q00__cl870de686	a0a3c821089e09c6c401154317ebe6e95079a409f4b4661f4a8189f036f05696	yes	no	HEAD-DRC-FIX 12-24; same_base_receipts_1224.tsv
+QC	cbf_q11	f7e6717e7a4aa7fbbeb15657ce591dfe74bd0a432f8158f222c8dfd46798e554	yes	yes	HEAD-DRC-FIX 12-24; same_base_receipts_1224.tsv
+QC	cbn_q00__cl622f65d2	76765eae966705addab77f83faf35e754cf53ed068216783a65097378d9bb204	yes	no	HEAD-DRC-FIX 12-24
+QC	cbx_q10__cl89936551_h	e30c31447553e92a72291b7461074a9ceb37cf5a68fd7d6a218c9255eeb04ba8	yes	yes	HEAD-DRC-FIX 12-24
+QC	coll_ft__cla4a25d77	c8760043925ca222c909abbc43a684f524cd26fa22e4f372adeabfe3bcfbb91a	yes	yes	HEAD-DRC-FIX 12-24
+QC	sle_fe_v1__cl1cbb7497	cbc1bc130d33fe598efdb3ac751387af194787c8220745bc376be37de79eaeb3	yes	yes	HEAD-DRC-FIX 12-24
+QC	sle_fe_v1__cl8210183c	5d973208ec9e78e0769bd809f4928c166f44186a28539b6e0b87f90ed924be57	yes	yes	HEAD-DRC-FIX 12-24; same_base_receipts_1224.tsv
+QC	sle_fe_v2	d5ff5524eae179ccf55773bc08c9cfba00480de141ad354590ead62e73cef51f	yes	no	HEAD-DRC-FIX 12-24; same_base_receipts_1224.tsv
+QC	sle_fw_v3	38f6db11ff4ce59c69b166cb1810a429b9ed1a07fd7bb9f3e642c5f6da7937fd	yes	yes	same_base_receipts_1224.tsv
+QC	slw_fe_v1__clfe325744__cl08d14f0d	bbef4a64f1d0540bd21f6c0e86b7a8dedd4331488b8d146baa5762987e782b0a	yes	yes	HEAD-DRC-FIX 12-24; same_base_receipts_1224.tsv

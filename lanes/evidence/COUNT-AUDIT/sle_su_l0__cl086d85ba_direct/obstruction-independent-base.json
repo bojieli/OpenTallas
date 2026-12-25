@@ -1,0 +1,24 @@
+{
+ "tool": "/srv/opentallas-scratch2/claude/rt/current/tools/die_plan/route_bind.py",
+ "tool_sha256": "519ad4e38794356519b2002e0d919137ad09acb793bb94cb51add87550e3bb61",
+ "image": "openroad/orfs:asap7lock-ot6",
+ "dbs": {
+  "be220": {
+   "path": "/srv/opentallas-scratch2/claude/COUNT/cl086obs/be220.odb",
+   "sha256": "be220b0affcafb0bdd9d636203e5e8b1ef325d3561933d7ce5091339b41bad05",
+   "count": 11535,
+   "set_sha256": "6dce49e61998960014854cf23732e20fbd22500e6d0ae320cfbb04485a076e2b",
+   "not_in_be220_but_in_be220": 0,
+   "in_be220_not_in_be220": 0
+  },
+  "n9fb7": {
+   "path": "/srv/opentallas-scratch2/claude/QC-REBUILD/rip/cl086d85ba/base.odb",
+   "sha256": "9fb7eae97178ab3bc76565c311f668020ba5369ad2a4337b29cfe0f6c44e55ff",
+   "count": 11535,
+   "set_sha256": "6dce49e61998960014854cf23732e20fbd22500e6d0ae320cfbb04485a076e2b",
+   "not_in_n9fb7_but_in_be220": 0,
+   "in_n9fb7_not_in_be220": 0
+  }
+ },
+ "at": "2026-12-25T06:58:27Z"
+}
