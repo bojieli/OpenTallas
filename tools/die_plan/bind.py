@@ -10363,6 +10363,8 @@ def _pg_run(a):
     """start the gate beside what follows (PLAN-GATE-BESIDE-1122), or run it now (OT_PLAN_GATE_PRE_SERIAL=1 / off / fork failed) -> rc"""
     if "PYTEST_CURRENT_TEST" in os.environ:   # tests call main() on toy plans
         return 0
+    import svc_arrival_check as SAC
+    SAC.note_gate_mode(a.out, a.plan, a.cmd, os.environ.get("OT_PLAN_GATE_PRE", "refuse"))        # before the gate starts: a kit may be made beside the bind
     if os.environ.get("OT_PLAN_GATE_PRE_SERIAL") == "1" or os.environ.get("OT_PLAN_GATE_PRE") == "off" or not _plan_gate_pre_start(a):
         return _plan_gate_pre(a)
     return 0

@@ -14396,6 +14396,9 @@ def write_phys(raw, out, rtl_root=None, types=None, util=0.5, proof=False, kit_r
             _dnc = json.loads(_kj.read_text()).get("do_not_count") if _kj.is_file() else None
             if _dnc:
                 S.mark_do_not_count(kits[-1], f"the bind is marked DO_NOT_COUNT ({_dnc.get('flag')})", _dnc.get("findings") or [])
+        if os.environ.get("OT_PLAN_GATE_PRE") == "warn":        # GATE-WARN 12-25 (COORD): also without a bind record that says so
+            import svc_arrival_check as SAC
+            S.mark_do_not_count(kits[-1], "this kit was generated with OT_PLAN_GATE_PRE=warn", [SAC.gate_warn_line(_plan_sha(raw, plan_path))])
         if overlay_receipt:
             (Path(kits[-1]) / "type_overlay.json").write_text(json.dumps(overlay_receipt, indent=1, sort_keys=True) + "\n")
         if tn in macro_paths:
