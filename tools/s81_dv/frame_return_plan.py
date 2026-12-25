@@ -589,7 +589,11 @@ def plan_phase(master, pairs, mat, x, nseg, seed=1, iters=4000, land_e=None, seg
             st = schedule['station_inputs'][f'e{pair}']
             assert st['all_x_inputs_equal_added_edges'], ('unaligned x calendar', pair)
             add, = st['added_edges']
-            assert all(c['added_edges'] == add for c in st['control'].values()), ('unaligned go/cfg', pair)
+            # an element returns a sum a fixed time after its last beat: the stages of the stream word count, not those of go.  A
+            # schedule that measured the word against go (q_word_minus_go) may have them apart; the go lead of the slice covers it.
+            ctl = {c['added_edges'] for c in st['control'].values()}
+            assert len(ctl) == 1, ('go / cfg / go_tag at different ages', pair, sorted(ctl))
+            assert ctl == {add} or (schedule.get('bound_plan') or {}).get('q_word_minus_go'), ('unaligned go/cfg', pair)
             # S81-FRAME-FIX-1 11-11: + the in-band station edges this frame has beyond the emission measurement's
             # frame (e.g. a qbank pin-cycle relay); 0 on the flat-equivalent frame
             off[pair] += add + inb[pair]

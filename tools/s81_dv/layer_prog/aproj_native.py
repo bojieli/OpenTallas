@@ -126,7 +126,7 @@ def programme(die, op, ctx, phases, frames, capture):
         raise ValueError('native a_proj requires exactly one shared source phase')
     sl = ctx['slice']; sid = die.slices()[sl]['sid']
     selected_source = resolve(die, sl)
-    cal = XC.compile_phase(P, S, 0, sid)
+    cal = XC.compile_phase(P, S, 0, sid, q_go_lead=ctx.get('q_go_lead', 0))
     raw_returns = [w[0] for f in frames if f.get('phase') is not None for w in f['ret']]
     if any(t != int(t) for t in raw_returns):
         raise ValueError('native frame return minimum has an unresolved fractional clock phase')

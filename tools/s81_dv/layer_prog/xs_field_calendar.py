@@ -33,7 +33,7 @@ STATIC CHECKS (every emission; a failed check raises CalendarFault):
   op level     rows time-ordered / unique / <= 4096, t < 2^24; one stream request an edge, stream windows of consecutive
                phases disjoint; tag reuse only after its retire; stream addresses inside the stream ROM; is_d delay
                line <= ND; period >= the op's measured floor; launch spacing == period; FP8 element constraints of
-               compile_pipeline (P >= 88, 2 P >= 195 + cfg_lead, cfg_lead >= 48); BF: spacing >= BF_SEG_LABEL_FLOOR.
+               compile_pipeline (P >= 88, 2 P >= 195 + cfg_lead, cfg_lead >= XC.CFG_TO_GO_MIN); BF: spacing >= BF_SEG_LABEL_FLOOR.
   layer level  the op segments of one slice field in execution order: an op's first accept after the previous op's
                last retire (tags / element banks / stream port / CAP domain never shared by two ops); calendar ROM
                rows of all segments <= 4096; is_d words on distinct edges, delay line <= ND over the whole layer.
@@ -164,14 +164,15 @@ def _t(w):
     return w >> 75
 
 
-def op_calendar(op, phase, stream, phases, slc=0, period=None, cfg_lead=CFG_LEAD, allow_below_floor=False):
+def op_calendar(op, phase, stream, phases, slc=0, period=None, cfg_lead=CFG_LEAD, allow_below_floor=False,
+                bf_hold=None, q_go_lead=0):
     """the pipelined slice xs calendar of one op's field phases (global field phase indices `phases` into the phase
     ROM words `phase` / stream ROM words `stream`).  Returns rows, segment-relative is_d words, per-phase records,
     static checks and the predicted span."""
     fam, floor, _fail, tail, _ev = floor_rec(op)
     P = floor if period is None else period
     try:
-        pipe = XC.compile_pipeline(phase, stream, list(phases), slc, P, cfg_lead=cfg_lead)
+        pipe = XC.compile_pipeline(phase, stream, list(phases), slc, P, cfg_lead=cfg_lead, bf_hold=bf_hold, q_go_lead=q_go_lead)
     except AssertionError as e:          # compile_pipeline's own structural asserts (stream overlap, tag reuse)
         raise CalendarFault(('compile_pipeline refused', op, P, str(e)[:200]))
     per = []
@@ -243,7 +244,7 @@ def static_checks(cal, allow_below_floor=False):
     need('launch_spacing_eq_period', all(b['launch'] - a['launch'] == P for a, b in zip(per, per[1:])))
     need('pipe_replay_period_ge_88', P >= 88)
     need('pipe_cfg_window_2P_ge_195_plus_cfg_lead', 2 * P >= 195 + cal['cfg_lead'])
-    need('pipe_cfg_lead_ge_48', cal['cfg_lead'] >= 48)
+    need('pipe_cfg_lead_ge_min', cal['cfg_lead'] >= XC.CFG_TO_GO_MIN)
     need('period_ge_measured_floor', P >= cal['floor'], (op, P, cal['floor']))
     if colrom_on():
         need('colrom_go_to_next_cfg_go_ge_guard', len(per) < 2 or P - cal['cfg_lead'] >= COLROM_GO_GUARD, (op, P, cal['cfg_lead']))
@@ -389,7 +390,8 @@ def frame_field(die, frame, fixd, ops, iters=None):
     return _FIELD[key]
 
 
-def compile_ops(die, sl, fixd, layer, periods=None, allow_below_floor=False, iters=None):
+def compile_ops(die, sl, fixd, layer, periods=None, allow_below_floor=False, iters=None, q_go_lead=0):
+    import xs_bf as XB
     import xs_place as XP
     ops = XP.XS_OPS.get(layer, XP.XS_OPS['L0']) + XP.BF_OPS.get(layer, XP.BF_OPS['L0'])
     fr0 = die.frames_of(sl)[0]
@@ -405,7 +407,8 @@ def compile_ops(die, sl, fixd, layer, periods=None, allow_below_floor=False, ite
             skipped[op] = f'{len(phs)} phase(s): nothing to overlap'
             continue
         cals.append(op_calendar(op, phase, stream, phs, slc=g, period=(periods or {}).get(op),
-                                allow_below_floor=allow_below_floor))
+                                allow_below_floor=allow_below_floor, q_go_lead=q_go_lead,
+                                bf_hold=XB.bf_hold_of(die, sl, op) if op in XB.BF_OPS else None))
     return dict(ops=ops, frame=fr0, phase=phase, stream=stream, by_op=by_op, cals=cals, skipped=skipped,
                 field_phases=len(rec['phases']))
 
@@ -446,7 +449,8 @@ def emit_files(die, op, ctx, sl):
     name = op['op']
     if name not in FLOORS:
         return None, SERIAL_ONLY.get(name, 'no measured floor')
-    r = compile_ops(die, sl, ctx['fixtures'], ctx.get('layer', 'L0'), ctx.get('field_periods'))
+    r = compile_ops(die, sl, ctx['fixtures'], ctx.get('layer', 'L0'), ctx.get('field_periods'),
+                    q_go_lead=ctx.get('q_go_lead', 0))
     cal = next((c for c in r['cals'] if c['op'] == name), None)
     if cal is None:
         return None, r['skipped'].get(name, 'not compiled')
@@ -496,7 +500,7 @@ def cmd_die(a):
         XCAP.verdict(stage=os.environ.get("OT_XS_STAGE"))
     die = C.Die(C.die_tree(a.die_ref, a.die_src))
     periods = dict((k, int(v)) for k, v in (x.split('=') for x in a.period))
-    summary = dict(schema='opentallas.s81_dv.xs_field_calendar.v1', slice=a.slice, periods_override=periods, layers={})
+    summary = dict(schema='opentallas.s81_dv.xs_field_calendar.v1', slice=a.slice, q_go_lead=0, die='unbound: no go lead', periods_override=periods, layers={})
     mu = [json.loads(Path(f).read_text()) for f in a.mu_cal]
     rc = 0
     for L in a.layers:
