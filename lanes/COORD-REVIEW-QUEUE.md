@@ -106150,3 +106150,15 @@ intel3: ok
 - 2026-12-24 20:24 PST DISK-RATE epyc9 /srv/opentallas-scratch2: free 147 GB, falling 18 GB/h, floor 50 GB in 5.4 h (state 1, was 0) LSOF+L1 holders: none (>=10 MB) on /srv/opentallas-scratch2 TOP-WRITERS on epyc9 (written last hour): DIE-HEAD-PIPE 45 GB/h; private 19 GB/h; S81-DSDV-DEAD 16 GB/h; KV-DIE-KIT 16 GB/h; S81-LEAF-CLS 12 GB/h (cron disk_rate.py; read-only)
 - 2026-12-24 20:25 PST NEEDS-ACTION [UNCOUNTED-SIGNED -> COORD + ? owner] ?/qkd_hr_core_order_BK_ctx signed but not counted for 3.1 h: missing gate export (set aside: not exported after one retry (spool age 2.2 h): /srv/opentallas-scratch2/claude/SIGN-KV2/golden1224/fresh/qkd_hr_core_order_BK/so_ctx/signoff.json); table lanes/UNCOUNTED-SIGNED.md
 - 2026-12-24 20:25 PST NEEDS-ACTION [UNCOUNTED-SIGNED -> COORD + ? owner] ?/kv3_head_eighth_e0_BK_ctx signed but not counted for 2.6 h: missing gate export (set aside: not exported after one retry (spool age 2.2 h): /srv/opentallas-scratch2/claude/SIGN-KV2/golden1224/fresh/kv3_head_eighth_e0_BK/so_ctx/signoff.json); table lanes/UNCOUNTED-SIGNED.md
+- OPS-LANE 20:24 PST trend: intel3 scratch2 137899 MB.
+- 2026-12-24 20:25 PST FLEET disk hourly (scratch2 used%, avail): epyc8 97% 228G; epyc14 98% 187G; epyc9 99% 123G; epyc10 98% 205G; epyc7 97% 236G; intel3 96% 135G;
+- 2026-12-24 20:25 PST DIED [QC-REBUILD] ot-run oth-ubuntu-2591747-1798172494 on renewed-glider: rc=3 after 217 s, ended 04:25:03, log /srv/opentallas-scratch2/claude/QC-REBUILD/clf43/row/trial5.log, cmd: --hosts epyc9 --strict-host --dir /srv/opentallas-scratch2/claude/QC-REBUILD/clf43/row --mem 24 --threads 2 --max-wait 7200 -- env OCC=/srv/ | class=NO-PATTERN cause=OT-RUN-EVIDENCE ./trial5.log: RC=3; job log tail: ./trial5.log: ] ./trial5.log: } ./trial5.log: RC=3 ./trial5.log: ] ./trial5.log: } ./trial5.log: RC=3
+# UNIT-FAIL 2026-12-24 20:25:02 (hourly; failed systemd user/system units per live host)
+intel2: ff-watch.service
+epyc7: ok
+epyc8: ok
+epyc9: ok
+epyc10: ok
+epyc13: ok
+epyc14: ok
+intel3: ok
