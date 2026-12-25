@@ -1,9 +1,9 @@
-# COORD snapshot 2026-12-25 11:30 PST
+# COORD snapshot 2026-12-25 11:45 PST
 
 Generated every 15 min by ~/coord/bin/coord_snapshot.py (cron on intel2, no LLM). It is the freshest COORD state if Claude stops on a limit. Read it right after ~/coord/CODEX-HANDOFF.md (the hand-written method and lane table) and ~/coord/lanes/handoff/<LANE>.md (each lane's own state). Facts only; the queue is the source.
 
 ## main and the merge lane
-- origin/main: 566b160aaf4e
+- origin/main: 722bf7035559
 
 ## READY/ASK with no later COORD post naming them (0, heuristic: check each)
 
@@ -11,27 +11,29 @@ Generated every 15 min by ~/coord/bin/coord_snapshot.py (cron on intel2, no LLM)
 
 ## Live lanes (queue posts + LANE-STATUS + agent_ids)
 - LANE-STATUS rows 256; agent_ids.tsv 132 (lists many old lanes, so liveness here = posted in the last 3 h and not stood-down): 47 live
-- SVC-RTL agent ? last post 2026-12-25 11:29 DIED
+- SVC-LO-C agent ? last post 2026-12-25 11:44 DIED
+- IQ-LEPW-KV512 agent ? last post 2026-12-25 11:41 DIED
+- hub-coord agent ? last post 2026-12-25 11:40 DIED
+- SVC-RTL agent ? last post 2026-12-25 11:40 DIED
+- SVC-HI agent ? last post 2026-12-25 11:38 DIED
+- FLEET-FIX agent ? last post 2026-12-25 11:37 KEEP-SWEEP
+- S81-LEAF agent ? last post 2026-12-25 11:34 DIED
+- S81-LEAF-REBUILD agent ? last post 2026-12-25 11:33 DIED
+- C1X-A agent ? last post 2026-12-25 11:32 DIED
+- SMELL-WATCH agent ? last post 2026-12-25 11:31 SMELL
+- NOPROG-WATCHDOG agent ? last post 2026-12-25 11:30 NEEDS-LANE
+- AUTO-CLEAN agent ? last post 2026-12-25 11:30 ALERT
 - KV-HUBS agent ? last post 2026-12-25 11:28 DIED
 - KV-PV-REBUILD agent ? last post 2026-12-25 11:26 DIED
 - QC-SIGN-B agent ? last post 2026-12-25 11:26 DIED
 - C3X-LEPE agent ? last post 2026-12-25 11:25 DIED
 - DIE-S81 agent ? last post 2026-12-25 11:23 DIED
 - TOOLFIX agent ? last post 2026-12-25 11:20 DIED
-- SVC-LO-C agent ? last post 2026-12-25 11:17 DIED
 - CBC-RULES-1119 agent ? last post 2026-12-25 11:17 HOURLY
 - VIEW-CANARY agent ? last post 2026-12-25 11:17 ALERT
-- SMELL-WATCH agent ? last post 2026-12-25 11:16 RENDER
-- S81-LEAF-REBUILD agent ? last post 2026-12-25 11:16 DIED
-- AUTO-CLEAN agent ? last post 2026-12-25 11:15 ALERT
-- S81-LEAF agent ? last post 2026-12-25 11:14 DIED
 - QC-REBUILD-B agent ? last post 2026-12-25 11:13 DIED
 - HEAD-REBUILD agent ? last post 2026-12-25 11:10 DIED
-- IQ-LEPW-KV512 agent ? last post 2026-12-25 11:08 DIED
 - MERGE-QUEUE-1 agent ? last post 2026-12-25 11:07 STATE
-- FLEET-FIX agent ? last post 2026-12-25 11:05 KEEP-SWEEP
-- C1X-A agent ? last post 2026-12-25 11:05 DIED
-- hub-coord agent ? last post 2026-12-25 11:05 DIED
 - QC-REBUILD-A agent ? last post 2026-12-25 11:01 DIED
 - SVC-LO-B agent ? last post 2026-12-25 11:00 DIED
 - TOOLFIX-O agent ? last post 2026-12-25 11:00 DIED
@@ -42,7 +44,6 @@ Generated every 15 min by ~/coord/bin/coord_snapshot.py (cron on intel2, no LLM)
 - S81-SLICE-GUNIT agent ? last post 2026-12-25 10:51 DIED
 - FLOW-HEALTH-1 agent ? last post 2026-12-25 10:51 ALERT
 - S81-RTL-MAIN agent ? last post 2026-12-25 10:48 DIED
-- SVC-HI agent ? last post 2026-12-25 10:31 DIED
 - S81-LEAF-TIMING agent ? last post 2026-12-25 10:29 DIED
 - S81-SLICE-SVCHI agent ? last post 2026-12-25 10:26 DIED
 - S81-LEAF-LIBS agent ? last post 2026-12-25 10:19 DIED
@@ -55,7 +56,6 @@ Generated every 15 min by ~/coord/bin/coord_snapshot.py (cron on intel2, no LLM)
 - DIE-QC2 agent ? last post 2026-12-25 09:24 DIED
 - HEAD-DRC-FIX agent ? last post 2026-12-25 09:18 DIED
 - COUNT agent ? last post 2026-12-25 09:05 DIED
-- NOPROG-WATCHDOG agent ? last post 2026-12-25 09:00 STATE
 - KV-HUB-HGI agent ? last post 2026-12-25 08:59 DIED
 - DRC-FIX agent ? last post 2026-12-25 08:56 DIED
 
@@ -63,7 +63,7 @@ Generated every 15 min by ~/coord/bin/coord_snapshot.py (cron on intel2, no LLM)
 - [ ] S81.CLK Die clock 12.25 · S81 / DIE-S81-65 · PASS (kits pending) · plan dd2cd280def6 approved 10-31 21:4x: clock-tree GRT0, TT +49.70, CA 0/2330 (older pass counts, OWNER); retained FF +10.75 on 65420 pairs; remaining real-view hold pairs measured as kit
 
 ## Failure breakdown (tools/failure_breakdown.py)
-## FAILURES · unsigned cores and types by class (auto, 2026-12-25 11:30 PST)
+## FAILURES · unsigned cores and types by class (auto, 2026-12-25 11:45 PST)
 count_hourly (row 2026-12-25 01:06): signed any plan 659 | current plan 503 | deferred re-sign 21 (kv 4, qc 12, s81 5) | retired-plan 135 (head 1, kv 24, qc 77, s81 33)
 - [ ] FAIL.S81.CORES 72/72 signed · open: none
 - [ ] FAIL.S81.TYPES 45/402 signed · kit rows: held by die owner (plan event pending) 153 (col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97, +152) · running (lint advisory) 152 (col_h10_r1__t1__cl95b37463__pv0713a75a, +151) · other flow error 24 (bk_sel__t2, +23) · timing after route 6 (col_h9_r0_p1__t1__p
@@ -75,148 +75,126 @@ count_hourly (row 2026-12-25 01:06): signed any plan 659 | current plan 503 | de
 - [ ] FAIL.KV.TYPES 6/93 signed · kit rows: held by die owner (plan event pending) 82 (kv3_hg, +81) · timing after route 1 (kv3_io_cor) · other flow error 1 (kv3_io_cor_v1) · signed record held from the count (C-CONNECTION) 1 (kv3_sys_c)
 - [ ] FAIL.HBM.CORES 90/119 signed · open: no kit-wave row 13 (accel_smh_pt_w, hfd_coll_q3_body_ctl, hgi_sfu_opsa_group0, +10) · running, no result 9 (hfd_coll_q2n2_vm_core, hfd_hgi_vms_glue_nw_t, hgi_coll_tkm_m_tp192__root, +6) · cancelled (superseded) 6 (hnx_vms_bank_q0_faces__vecd4ae, idx_query_s
 - [ ] FAIL.HBM.TYPES 4/81 signed · kit rows: cancelled (superseded) 99 (NW_io, +98) · held by die owner (plan event pending) 7 (NE_io, +6)
-### STALE · unsigned plan cores/types with no live job and no kit-wave row change >= 6 h: 79 current-event (+3 on a superseded plan block, not counted) (live check: ps/systemd/docker on all hosts, NOT SEEN: intel1 epyc2; wave state: hub; full list lanes/STALE.tsv)
-- [ ] STALE.S81 6 (cores 0, types 6) · by owner: S81-INT-R3 6
+### STALE · unsigned plan cores/types with no live job and no kit-wave row change >= 6 h: 78 current-event (+6 on a superseded plan block, not counted) (live check: ps/systemd/docker on all hosts, NOT SEEN: intel1 epyc2; wave state: hub; full list lanes/STALE.tsv)
+- [ ] STALE.S81 10 (cores 0, types 10) · by owner: S81-INT-R3 10
+  - type svc_hi_dsdv_svc_pvso_entry__t2_rs · no kit-wave row · owner S81-INT-R3
+  - type svc_hi_dsdv_svc_rs__t1_rs · no kit-wave row · owner S81-INT-R3
   - type svc_hi_dsdv_svc_rs__t2_att · no kit-wave row · owner S81-INT-R3
   - type svc_hi_dsdv_svc_rs__t3_rs · no kit-wave row · owner S81-INT-R3
   - type svc_hi_dsdv_svc_rs__t4_att · no kit-wave row · owner S81-INT-R3
   - type svc_hi_dsdv_svc_rs__t5_att · no kit-wave row · owner S81-INT-R3
   - type svc_hi_dsdv_svc_rs__t6_rs · no kit-wave row · owner S81-INT-R3
-  - type slice_station__t27 · CANCELLED kit_rtl SUPERSEDED @ 2026-12-10 21:52 (349.6h) · owner S81-INT-R3
-- [ ] STALE.KV 76 (cores 0, types 76) · by owner: OPUS-FIX-KV-PV-R7 27, OPUS-FIX-KV-HGI-R6 22, KV-WAITBIND-R1 15, OPUS-FIX-KV-HUB-R6 4, unowned 3, FAM-KV-HROOT-R1 1, FAM-KV-IOPC-R4 1, KIT-WAVE-1 1, KV-ALLFIX 1, FAM-KV-HUBC-SYSC-R2 1
-  - type kv3_hroot · CANCELLED geom SUPERSEDED @ 2026-11-09 00:26 (1115.1h) · owner FAM-KV-HROOT-R1
-  - type kv3_hub_Ei · CANCELLED geom SUPERSEDED @ 2026-12-10 21:52 (349.6h) · owner OPUS-FIX-KV-HUB-R6
-  - type kv3_io_cor · FAIL signoff TIMING @ 2026-12-10 23:18 (348.2h) · owner FAM-KV-IOPC-R4
-  - type kv3_sys_c · CANCELLED place MANUAL-CANCEL @ 2026-12-13 19:08 (280.4h) · owner FAM-KV-HUBC-SYSC-R2
-  - type kv3_hg · LINT-ADVISORY prelint LINT @ 2026-12-16 18:06 (209.4h) · owner OPUS-FIX-KV-HGI-R6
-  - type kv3_hg_v1__r88f4bfb40 · LINT-ADVISORY prelint LINT @ 2026-12-16 18:06 (209.4h) · owner OPUS-FIX-KV-HGI-R6
-  - type kv3_hg_v1__r8dffc461a · LINT-ADVISORY prelint LINT @ 2026-12-16 18:06 (209.4h) · owner OPUS-FIX-KV-HGI-R6
-  - type kv3_hg_v1p2 · LINT-ADVISORY prelint LINT @ 2026-12-16 18:06 (209.4h) · owner OPUS-FIX-KV-HGI-R6
-  - type kv3_hg_v1p3__r81da466fe · LINT-ADVISORY prelint LINT @ 2026-12-16 18:06 (209.4h) · owner OPUS-FIX-KV-HGI-R6
-  - type kv3_hg_v1p3__r838481cd7 · LINT-ADVISORY prelint LINT @ 2026-12-16 18:06 (209.4h) · owner OPUS-FIX-KV-HGI-R6
-  - type kv3_hg_v1p3__r8c662a835 · LINT-ADVISORY prelint LINT @ 2026-12-16 18:06 (209.4h) · owner OPUS-FIX-KV-HGI-R6
-  - type kv3_hg_v1p4 · LINT-ADVISORY prelint LINT @ 2026-12-16 18:06 (209.4h) · owner OPUS-FIX-KV-HGI-R6
-  - type kv3_hg_v1p5 · LINT-ADVISORY prelint LINT @ 2026-12-16 18:06 (209.4h) · owner OPUS-FIX-KV-HGI-R6
-  - type kv3_hg_v1p6 · LINT-ADVISORY prelint LINT @ 2026-12-16 18:06 (209.4h) · owner OPUS-FIX-KV-HGI-R6
-  - type kv3_hg_v3 · LINT-ADVISORY prelint LINT @ 2026-12-16 18:06 (209.4h) · owner OPUS-FIX-KV-HGI-R6
-  - type kv3_hgi · LINT-ADVISORY prelint LINT @ 2026-12-16 18:06 (209.4h) · owner OPUS-FIX-KV-HGI-R6
-  - type kv3_hgi_v1__cl141fc26e · LINT-ADVISORY prelint LINT @ 2026-12-16 18:06 (209.4h) · owner OPUS-FIX-KV-HGI-R6
-  - type kv3_hgi_v1__cl42bc8b12 · LINT-ADVISORY prelint LINT @ 2026-12-16 18:06 (209.4h) · owner OPUS-FIX-KV-HGI-R6
-  - type kv3_hgi_v2__cl2862d491 · LINT-ADVISORY prelint LINT @ 2026-12-16 18:06 (209.4h) · owner OPUS-FIX-KV-HGI-R6
-  - type kv3_hgi_v2__cle0015330 · LINT-ADVISORY prelint LINT @ 2026-12-16 18:06 (209.4h) · owner OPUS-FIX-KV-HGI-R6
-  - type kv3_hgi_v3 · LINT-ADVISORY prelint LINT @ 2026-12-16 18:06 (209.4h) · owner OPUS-FIX-KV-HGI-R6
-  - type kv3_hgi_v4 · LINT-ADVISORY prelint LINT @ 2026-12-16 18:06 (209.4h) · owner OPUS-FIX-KV-HGI-R6
-  - type kv3_hgi_v5 · LINT-ADVISORY prelint LINT @ 2026-12-16 18:06 (209.4h) · owner OPUS-FIX-KV-HGI-R6
-  - type kv3_hgi_v6 · LINT-ADVISORY prelint LINT @ 2026-12-16 18:06 (209.4h) · owner OPUS-FIX-KV-HGI-R6
-  - type kv3_hgi_v7 · LINT-ADVISORY prelint LINT @ 2026-12-16 18:06 (209.4h) · owner OPUS-FIX-KV-HGI-R6
-  - type kv3_hgi_v8 · LINT-ADVISORY prelint LINT @ 2026-12-16 18:06 (209.4h) · owner OPUS-FIX-KV-HGI-R6
-  - type kv3_hub_Eo · LINT-ADVISORY prelint LINT @ 2026-12-16 18:06 (209.4h) · owner OPUS-FIX-KV-HUB-R6
-  - type kv3_hub_Wi · LINT-ADVISORY prelint LINT @ 2026-12-16 18:06 (209.4h) · owner OPUS-FIX-KV-HUB-R6
-  - type kv3_hub_Wo · LINT-ADVISORY prelint LINT @ 2026-12-16 18:06 (209.4h) · owner OPUS-FIX-KV-HUB-R6
-  - type kv3_pc__cl254f2e73__r872e39b5a · LINT-ADVISORY prelint LINT @ 2026-12-16 18:06 (209.4h) · owner unowned
-  - type kv3_pc__cl254f2e73__r8b421e514 · LINT-ADVISORY prelint LINT @ 2026-12-16 18:06 (209.4h) · owner unowned
-  - type kv3_pc__cl5a95b461__r882954158 · LINT-ADVISORY prelint LINT @ 2026-12-16 18:06 (209.4h) · owner unowned
-  - type kv3_pc_v1__cl4ea58a5c__r84d0332e1 · LINT-ADVISORY prelint LINT @ 2026-12-16 18:06 (209.4h) · owner KV-WAITBIND-R1
-  - type kv3_pc_v1__cl4ea58a5c__r877307f5d · LINT-ADVISORY prelint LINT @ 2026-12-16 18:06 (209.4h) · owner KV-WAITBIND-R1
-  - type kv3_pc_v1__cl4ea58a5c__r884969661 · LINT-ADVISORY prelint LINT @ 2026-12-16 18:06 (209.4h) · owner KV-WAITBIND-R1
-  - type kv3_pc_v1__cl4ea58a5c__r8afe1e027 · LINT-ADVISORY prelint LINT @ 2026-12-16 18:06 (209.4h) · owner KV-WAITBIND-R1
-  - type kv3_pc_v1__cl4ea58a5c__r8c9cba7ae · LINT-ADVISORY prelint LINT @ 2026-12-16 18:06 (209.4h) · owner KV-WAITBIND-R1
-  - type kv3_pc_v1__cl4ea58a5c__r8ef700d7c · LINT-ADVISORY prelint LINT @ 2026-12-16 18:06 (209.4h) · owner KV-WAITBIND-R1
-  - type kv3_pc_v1__cl7f648944__r817e6c402 · LINT-ADVISORY prelint LINT @ 2026-12-16 18:06 (209.4h) · owner KV-WAITBIND-R1
-  - type kv3_pc_v1__cl7f648944__r825eb3cd0 · LINT-ADVISORY prelint LINT @ 2026-12-16 18:06 (209.4h) · owner KV-WAITBIND-R1
-  - type kv3_pc_v1__cl7f648944__r8422a4b86 · LINT-ADVISORY prelint LINT @ 2026-12-16 18:06 (209.4h) · owner KV-WAITBIND-R1
-  - type kv3_pc_v1__cl7f648944__r87bd89c1f · LINT-ADVISORY prelint LINT @ 2026-12-16 18:06 (209.4h) · owner KV-WAITBIND-R1
-  - type kv3_pc_v1__cl7f648944__r8898d69cf · LINT-ADVISORY prelint LINT @ 2026-12-16 18:06 (209.4h) · owner KV-WAITBIND-R1
-  - type kv3_pc_v1__cl7f648944__r8b2213035 · LINT-ADVISORY prelint LINT @ 2026-12-16 18:06 (209.4h) · owner KV-WAITBIND-R1
-  - type kv3_pc_v1__cl7f648944__r8c6505067 · LINT-ADVISORY prelint LINT @ 2026-12-16 18:06 (209.4h) · owner KV-WAITBIND-R1
-  - type kv3_pc_v1__cl7f648944__r8d9b5d53e · LINT-ADVISORY prelint LINT @ 2026-12-16 18:06 (209.4h) · owner KV-WAITBIND-R1
-  - type kv3_pc_v1__cl7f648944__r8e08b358d · LINT-ADVISORY prelint LINT @ 2026-12-16 18:06 (209.4h) · owner KV-WAITBIND-R1
-  - type kv3_pv · LINT-ADVISORY prelint LINT @ 2026-12-16 18:06 (209.4h) · owner KIT-WAVE-1
-  - type kv3_pv_v1 · LINT-ADVISORY prelint LINT @ 2026-12-16 18:06 (209.4h) · owner OPUS-FIX-KV-PV-R7
-  - type kv3_pv_v12 · LINT-ADVISORY prelint LINT @ 2026-12-16 18:06 (209.4h) · owner OPUS-FIX-KV-PV-R7
-  - type kv3_pv_v12e · LINT-ADVISORY prelint LINT @ 2026-12-16 18:06 (209.4h) · owner OPUS-FIX-KV-PV-R7
-  - type kv3_pv_v1e · LINT-ADVISORY prelint LINT @ 2026-12-16 18:06 (209.4h) · owner OPUS-FIX-KV-PV-R7
-  - type kv3_pv_v1n · LINT-ADVISORY prelint LINT @ 2026-12-16 18:06 (209.4h) · owner OPUS-FIX-KV-PV-R7
-  - type kv3_pv_v2 · LINT-ADVISORY prelint LINT @ 2026-12-16 18:06 (209.4h) · owner OPUS-FIX-KV-PV-R7
-  - type kv3_pv_v2e · LINT-ADVISORY prelint LINT @ 2026-12-16 18:06 (209.4h) · owner OPUS-FIX-KV-PV-R7
-  - type kv3_pv_v2n · LINT-ADVISORY prelint LINT @ 2026-12-16 18:06 (209.4h) · owner OPUS-FIX-KV-PV-R7
-  - type kv3_pv_v2ne · LINT-ADVISORY prelint LINT @ 2026-12-16 18:06 (209.4h) · owner OPUS-FIX-KV-PV-R7
-  - type kv3_pv_v3 · LINT-ADVISORY prelint LINT @ 2026-12-16 18:06 (209.4h) · owner OPUS-FIX-KV-PV-R7
-  - type kv3_pv_v3n · LINT-ADVISORY prelint LINT @ 2026-12-16 18:06 (209.4h) · owner OPUS-FIX-KV-PV-R7
-  - type kv3_pv_v3ne · LINT-ADVISORY prelint LINT @ 2026-12-16 18:06 (209.4h) · owner OPUS-FIX-KV-PV-R7
-  - type kv3_pv_v4 · LINT-ADVISORY prelint LINT @ 2026-12-16 18:06 (209.4h) · owner OPUS-FIX-KV-PV-R7
-  - type kv3_pv_v4e · LINT-ADVISORY prelint LINT @ 2026-12-16 18:06 (209.4h) · owner OPUS-FIX-KV-PV-R7
-  - type kv3_pv_v4n · LINT-ADVISORY prelint LINT @ 2026-12-16 18:06 (209.4h) · owner OPUS-FIX-KV-PV-R7
-  - type kv3_pv_v4ne · LINT-ADVISORY prelint LINT @ 2026-12-16 18:06 (209.4h) · owner OPUS-FIX-KV-PV-R7
-  - type kv3_pv_v5 · LINT-ADVISORY prelint LINT @ 2026-12-16 18:06 (209.4h) · owner OPUS-FIX-KV-PV-R7
-  - type kv3_pv_v5e · LINT-ADVISORY prelint LINT @ 2026-12-16 18:06 (209.4h) · owner OPUS-FIX-KV-PV-R7
-  - type kv3_pv_v5n · LINT-ADVISORY prelint LINT @ 2026-12-16 18:06 (209.4h) · owner OPUS-FIX-KV-PV-R7
-  - type kv3_pv_v5ne · LINT-ADVISORY prelint LINT @ 2026-12-16 18:06 (209.4h) · owner OPUS-FIX-KV-PV-R7
-  - type kv3_pv_v6e · LINT-ADVISORY prelint LINT @ 2026-12-16 18:06 (209.4h) · owner OPUS-FIX-KV-PV-R7
-  - type kv3_pv_v6n · LINT-ADVISORY prelint LINT @ 2026-12-16 18:06 (209.4h) · owner OPUS-FIX-KV-PV-R7
-  - type kv3_pv_v6ne · LINT-ADVISORY prelint LINT @ 2026-12-16 18:06 (209.4h) · owner OPUS-FIX-KV-PV-R7
-  - type kv3_pv_v7 · LINT-ADVISORY prelint LINT @ 2026-12-16 18:06 (209.4h) · owner OPUS-FIX-KV-PV-R7
-  - type kv3_pv_v7e · LINT-ADVISORY prelint LINT @ 2026-12-16 18:06 (209.4h) · owner OPUS-FIX-KV-PV-R7
-  - type kv3_pv_v8 · LINT-ADVISORY prelint LINT @ 2026-12-16 18:06 (209.4h) · owner OPUS-FIX-KV-PV-R7
-  - type kv3_pv_v8e · LINT-ADVISORY prelint LINT @ 2026-12-16 18:06 (209.4h) · owner OPUS-FIX-KV-PV-R7
-  - type kv3_pve · LINT-ADVISORY prelint LINT @ 2026-12-16 18:06 (209.4h) · owner KV-ALLFIX
+  - type slice_station__t27 · CANCELLED kit_rtl SUPERSEDED @ 2026-12-10 21:52 (349.9h) · owner S81-INT-R3
+  - type slice_station__t36 · CANCELLED geom SUPERSEDED @ 2026-12-10 21:52 (349.9h) · owner S81-INT-R3
+  - type slice_station__t43 · CANCELLED geom SUPERSEDED @ 2026-12-10 21:52 (349.9h) · owner S81-INT-R3
+- [ ] STALE.KV 74 (cores 1, types 73) · by owner: OPUS-FIX-KV-PV-R7 24, OPUS-FIX-KV-HGI-R6 21, KV-WAITBIND-R1 15, OPUS-FIX-KV-HUB-R6 4, unowned 3, KIT-WAVE-1 2, FAM-KV-IOPC-R4 2, FAM-KV-HROOT-R1 1, KV-ALLFIX 1, FAM-KV-HUBC-SYSC-R2 1
+  - type kv3_hroot · CANCELLED geom SUPERSEDED @ 2026-11-09 00:26 (1115.3h) · owner FAM-KV-HROOT-R1
+  - type kv3_hub_Ei · CANCELLED geom SUPERSEDED @ 2026-12-10 21:52 (349.9h) · owner OPUS-FIX-KV-HUB-R6
+  - core qkd_ahub · CANCELLED geom SUPERSEDED @ 2026-12-10 21:52 (349.9h) · owner KIT-WAVE-1
+  - type kv3_io_cor · FAIL signoff TIMING @ 2026-12-10 23:18 (348.5h) · owner FAM-KV-IOPC-R4
+  - type kv3_io_cor_v1 · ROUTED stage2 @ 2026-12-12 03:47 (320h) · owner FAM-KV-IOPC-R4
+  - type kv3_sys_c · CANCELLED place MANUAL-CANCEL @ 2026-12-13 19:08 (280.6h) · owner FAM-KV-HUBC-SYSC-R2
+  - type kv3_hg · LINT-ADVISORY prelint LINT @ 2026-12-16 18:06 (209.7h) · owner OPUS-FIX-KV-HGI-R6
+  - type kv3_hg_v1__r889141819 · LINT-ADVISORY prelint LINT @ 2026-12-16 18:06 (209.7h) · owner OPUS-FIX-KV-HGI-R6
+  - type kv3_hg_v1__r88f4bfb40 · LINT-ADVISORY prelint LINT @ 2026-12-16 18:06 (209.7h) · owner OPUS-FIX-KV-HGI-R6
+  - type kv3_hg_v1__r8dffc461a · LINT-ADVISORY prelint LINT @ 2026-12-16 18:06 (209.7h) · owner OPUS-FIX-KV-HGI-R6
+  - type kv3_hg_v1p2 · LINT-ADVISORY prelint LINT @ 2026-12-16 18:06 (209.7h) · owner OPUS-FIX-KV-HGI-R6
+  - type kv3_hg_v1p3__r81da466fe · LINT-ADVISORY prelint LINT @ 2026-12-16 18:06 (209.7h) · owner OPUS-FIX-KV-HGI-R6
+  - type kv3_hg_v1p3__r838481cd7 · LINT-ADVISORY prelint LINT @ 2026-12-16 18:06 (209.7h) · owner OPUS-FIX-KV-HGI-R6
+  - type kv3_hg_v1p3__r8c662a835 · LINT-ADVISORY prelint LINT @ 2026-12-16 18:06 (209.7h) · owner OPUS-FIX-KV-HGI-R6
+  - type kv3_hg_v1p4 · LINT-ADVISORY prelint LINT @ 2026-12-16 18:06 (209.7h) · owner OPUS-FIX-KV-HGI-R6
+  - type kv3_hg_v1p5 · LINT-ADVISORY prelint LINT @ 2026-12-16 18:06 (209.7h) · owner OPUS-FIX-KV-HGI-R6
+  - type kv3_hgi · LINT-ADVISORY prelint LINT @ 2026-12-16 18:06 (209.7h) · owner OPUS-FIX-KV-HGI-R6
+  - type kv3_hgi_v1__cl141fc26e · LINT-ADVISORY prelint LINT @ 2026-12-16 18:06 (209.7h) · owner OPUS-FIX-KV-HGI-R6
+  - type kv3_hgi_v1__cl42bc8b12 · LINT-ADVISORY prelint LINT @ 2026-12-16 18:06 (209.7h) · owner OPUS-FIX-KV-HGI-R6
+  - type kv3_hgi_v2__cl2862d491 · LINT-ADVISORY prelint LINT @ 2026-12-16 18:06 (209.7h) · owner OPUS-FIX-KV-HGI-R6
+  - type kv3_hgi_v2__cle0015330 · LINT-ADVISORY prelint LINT @ 2026-12-16 18:06 (209.7h) · owner OPUS-FIX-KV-HGI-R6
+  - type kv3_hgi_v3 · LINT-ADVISORY prelint LINT @ 2026-12-16 18:06 (209.7h) · owner OPUS-FIX-KV-HGI-R6
+  - type kv3_hgi_v4 · LINT-ADVISORY prelint LINT @ 2026-12-16 18:06 (209.7h) · owner OPUS-FIX-KV-HGI-R6
+  - type kv3_hgi_v5 · LINT-ADVISORY prelint LINT @ 2026-12-16 18:06 (209.7h) · owner OPUS-FIX-KV-HGI-R6
+  - type kv3_hgi_v6 · LINT-ADVISORY prelint LINT @ 2026-12-16 18:06 (209.7h) · owner OPUS-FIX-KV-HGI-R6
+  - type kv3_hgi_v7 · LINT-ADVISORY prelint LINT @ 2026-12-16 18:06 (209.7h) · owner OPUS-FIX-KV-HGI-R6
+  - type kv3_hgi_v8 · LINT-ADVISORY prelint LINT @ 2026-12-16 18:06 (209.7h) · owner OPUS-FIX-KV-HGI-R6
+  - type kv3_hub_Eo · LINT-ADVISORY prelint LINT @ 2026-12-16 18:06 (209.7h) · owner OPUS-FIX-KV-HUB-R6
+  - type kv3_hub_Wi · LINT-ADVISORY prelint LINT @ 2026-12-16 18:06 (209.7h) · owner OPUS-FIX-KV-HUB-R6
+  - type kv3_hub_Wo · LINT-ADVISORY prelint LINT @ 2026-12-16 18:06 (209.7h) · owner OPUS-FIX-KV-HUB-R6
+  - type kv3_pc__cl254f2e73__r872e39b5a · LINT-ADVISORY prelint LINT @ 2026-12-16 18:06 (209.7h) · owner unowned
+  - type kv3_pc__cl254f2e73__r8b421e514 · LINT-ADVISORY prelint LINT @ 2026-12-16 18:06 (209.7h) · owner unowned
+  - type kv3_pc__cl5a95b461__r882954158 · LINT-ADVISORY prelint LINT @ 2026-12-16 18:06 (209.7h) · owner unowned
+  - type kv3_pc_v1__cl4ea58a5c__r84d0332e1 · LINT-ADVISORY prelint LINT @ 2026-12-16 18:06 (209.7h) · owner KV-WAITBIND-R1
+  - type kv3_pc_v1__cl4ea58a5c__r877307f5d · LINT-ADVISORY prelint LINT @ 2026-12-16 18:06 (209.7h) · owner KV-WAITBIND-R1
+  - type kv3_pc_v1__cl4ea58a5c__r884969661 · LINT-ADVISORY prelint LINT @ 2026-12-16 18:06 (209.7h) · owner KV-WAITBIND-R1
+  - type kv3_pc_v1__cl4ea58a5c__r8afe1e027 · LINT-ADVISORY prelint LINT @ 2026-12-16 18:06 (209.7h) · owner KV-WAITBIND-R1
+  - type kv3_pc_v1__cl4ea58a5c__r8c9cba7ae · LINT-ADVISORY prelint LINT @ 2026-12-16 18:06 (209.7h) · owner KV-WAITBIND-R1
+  - type kv3_pc_v1__cl4ea58a5c__r8ef700d7c · LINT-ADVISORY prelint LINT @ 2026-12-16 18:06 (209.7h) · owner KV-WAITBIND-R1
+  - type kv3_pc_v1__cl7f648944__r817e6c402 · LINT-ADVISORY prelint LINT @ 2026-12-16 18:06 (209.7h) · owner KV-WAITBIND-R1
+  - type kv3_pc_v1__cl7f648944__r825eb3cd0 · LINT-ADVISORY prelint LINT @ 2026-12-16 18:06 (209.7h) · owner KV-WAITBIND-R1
+  - type kv3_pc_v1__cl7f648944__r8422a4b86 · LINT-ADVISORY prelint LINT @ 2026-12-16 18:06 (209.7h) · owner KV-WAITBIND-R1
+  - type kv3_pc_v1__cl7f648944__r87bd89c1f · LINT-ADVISORY prelint LINT @ 2026-12-16 18:06 (209.7h) · owner KV-WAITBIND-R1
+  - type kv3_pc_v1__cl7f648944__r8898d69cf · LINT-ADVISORY prelint LINT @ 2026-12-16 18:06 (209.7h) · owner KV-WAITBIND-R1
+  - type kv3_pc_v1__cl7f648944__r8b2213035 · LINT-ADVISORY prelint LINT @ 2026-12-16 18:06 (209.7h) · owner KV-WAITBIND-R1
+  - type kv3_pc_v1__cl7f648944__r8c6505067 · LINT-ADVISORY prelint LINT @ 2026-12-16 18:06 (209.7h) · owner KV-WAITBIND-R1
+  - type kv3_pc_v1__cl7f648944__r8d9b5d53e · LINT-ADVISORY prelint LINT @ 2026-12-16 18:06 (209.7h) · owner KV-WAITBIND-R1
+  - type kv3_pc_v1__cl7f648944__r8e08b358d · LINT-ADVISORY prelint LINT @ 2026-12-16 18:06 (209.7h) · owner KV-WAITBIND-R1
+  - type kv3_pv · LINT-ADVISORY prelint LINT @ 2026-12-16 18:06 (209.7h) · owner KIT-WAVE-1
+  - type kv3_pv_v1 · LINT-ADVISORY prelint LINT @ 2026-12-16 18:06 (209.7h) · owner OPUS-FIX-KV-PV-R7
+  - type kv3_pv_v12 · LINT-ADVISORY prelint LINT @ 2026-12-16 18:06 (209.7h) · owner OPUS-FIX-KV-PV-R7
+  - type kv3_pv_v12e · LINT-ADVISORY prelint LINT @ 2026-12-16 18:06 (209.7h) · owner OPUS-FIX-KV-PV-R7
+  - type kv3_pv_v1e · LINT-ADVISORY prelint LINT @ 2026-12-16 18:06 (209.7h) · owner OPUS-FIX-KV-PV-R7
+  - type kv3_pv_v2 · LINT-ADVISORY prelint LINT @ 2026-12-16 18:06 (209.7h) · owner OPUS-FIX-KV-PV-R7
+  - type kv3_pv_v2n · LINT-ADVISORY prelint LINT @ 2026-12-16 18:06 (209.7h) · owner OPUS-FIX-KV-PV-R7
+  - type kv3_pv_v2ne · LINT-ADVISORY prelint LINT @ 2026-12-16 18:06 (209.7h) · owner OPUS-FIX-KV-PV-R7
+  - type kv3_pv_v3 · LINT-ADVISORY prelint LINT @ 2026-12-16 18:06 (209.7h) · owner OPUS-FIX-KV-PV-R7
+  - type kv3_pv_v3n · LINT-ADVISORY prelint LINT @ 2026-12-16 18:06 (209.7h) · owner OPUS-FIX-KV-PV-R7
+  - type kv3_pv_v3ne · LINT-ADVISORY prelint LINT @ 2026-12-16 18:06 (209.7h) · owner OPUS-FIX-KV-PV-R7
+  - type kv3_pv_v4e · LINT-ADVISORY prelint LINT @ 2026-12-16 18:06 (209.7h) · owner OPUS-FIX-KV-PV-R7
+  - type kv3_pv_v4n · LINT-ADVISORY prelint LINT @ 2026-12-16 18:06 (209.7h) · owner OPUS-FIX-KV-PV-R7
+  - type kv3_pv_v4ne · LINT-ADVISORY prelint LINT @ 2026-12-16 18:06 (209.7h) · owner OPUS-FIX-KV-PV-R7
+  - type kv3_pv_v5 · LINT-ADVISORY prelint LINT @ 2026-12-16 18:06 (209.7h) · owner OPUS-FIX-KV-PV-R7
+  - type kv3_pv_v5e · LINT-ADVISORY prelint LINT @ 2026-12-16 18:06 (209.7h) · owner OPUS-FIX-KV-PV-R7
+  - type kv3_pv_v5n · LINT-ADVISORY prelint LINT @ 2026-12-16 18:06 (209.7h) · owner OPUS-FIX-KV-PV-R7
+  - type kv3_pv_v5ne · LINT-ADVISORY prelint LINT @ 2026-12-16 18:06 (209.7h) · owner OPUS-FIX-KV-PV-R7
+  - type kv3_pv_v6e · LINT-ADVISORY prelint LINT @ 2026-12-16 18:06 (209.7h) · owner OPUS-FIX-KV-PV-R7
+  - type kv3_pv_v6n · LINT-ADVISORY prelint LINT @ 2026-12-16 18:06 (209.7h) · owner OPUS-FIX-KV-PV-R7
+  - type kv3_pv_v6ne · LINT-ADVISORY prelint LINT @ 2026-12-16 18:06 (209.7h) · owner OPUS-FIX-KV-PV-R7
+  - type kv3_pv_v7 · LINT-ADVISORY prelint LINT @ 2026-12-16 18:06 (209.7h) · owner OPUS-FIX-KV-PV-R7
+  - type kv3_pv_v7e · LINT-ADVISORY prelint LINT @ 2026-12-16 18:06 (209.7h) · owner OPUS-FIX-KV-PV-R7
+  - type kv3_pv_v8 · LINT-ADVISORY prelint LINT @ 2026-12-16 18:06 (209.7h) · owner OPUS-FIX-KV-PV-R7
+  - type kv3_pv_v8e · LINT-ADVISORY prelint LINT @ 2026-12-16 18:06 (209.7h) · owner OPUS-FIX-KV-PV-R7
+  - type kv3_pve · LINT-ADVISORY prelint LINT @ 2026-12-16 18:06 (209.7h) · owner KV-ALLFIX
 ### TOOLS-LAG · die tool fixes missing from the pinned trees
-- TOOLS-LAG qwen_compute 4330 commits / missing none
-- TOOLS-LAG qwen_kvsys 4330 commits / missing none
-- TOOLS-LAG s81 4330 commits / missing none
-- TOOLS-LAG s81_head 115 commits / missing none
+- TOOLS-LAG qwen_compute 4361 commits / missing none
+- TOOLS-LAG qwen_kvsys 4361 commits / missing none
+- TOOLS-LAG s81 4361 commits / missing none
+- TOOLS-LAG s81_head 146 commits / missing none
 ### TAP-INSERTION · measured per-tap insertion after CTS (advisory)
 - TAP-INSERTION s81: 6105 taps in 70 types, 8 over 1650 sinks; insertion max 675 ps (p50 458, p90 468), skew max 232 ps; oversized taps: ins max 466 ps, skew max 65 ps
 
 ## Host load and disk (latest HOST-REPORT, this host df/uptime)
     HOST-REPORT 2026-12-25 11:05 | tolera L95.70/112 units0 free145G | loved- L227.82/96 units26 free142G | outgoi L97.89/96 units15 free54G | renewe L140.94/96 units19 free100G | civil- L38.33/96 units16 free61G | mighty L173.26/96 units41 free137G | exact- L81.56/96 units17 free76G | helped L54.81/112 units22 free129G | HOST-CAPS ok (0 owned caps) | TOOL-COPY ok
     Filesystem      Size  Used Avail Use% Mounted on | /dev/nvme1n1p2  468G  406G   39G  92% /
-    11:30:35 up 62 days,  7:10, 247 users,  load average: 100.13, 105.47, 100.94
+    11:45:28 up 62 days,  7:25, 241 users,  load average: 76.35, 93.17, 97.58
 
 ## ot-run status
-    ot-run status: localhost REFUSED (scratch disk /srv/opentallas-scratch2 has 129 GB free < floor 150 GB (the root fs is never a fallback; free the scratch disk, 
-    epyc7 admits 25 GB (avail 252, reserve 139.5, fresh 0, peak 39.4) load 248/96 run 40 threads 440/96 root 79% scratch 190 GB
-    epyc8 admits 509 GB (avail 675, reserve 0, fresh 0, peak 297.1) load 125/96 run 12 threads 324/96 root 73% scratch 53 GB DRAINING (53 of 90 GB, new job dirs ref
-    epyc9 admits 640 GB (avail 747, reserve 0, fresh 0, peak 137.5) load 42/96 run 7 threads 201/96 root 79% scratch 95 GB DRAINING (95 of 150 GB, new job dirs refu
-    epyc10 admits 672 GB (avail 764, reserve 0, fresh 0, peak 219.3) load 39/96 run 11 threads 408/96 root 65% scratch 82 GB DRAINING (82 of 150 GB, new job dirs re
-    epyc13 admits 173 GB (avail 344, reserve 32.4, fresh 16, peak 73.9) load 77/96 waiters 1:16 GB oldest 0.0 h run 27 threads 307/96 root 74% scratch 151 GB
-    epyc14 admits 565 GB (avail 711, reserve 0, fresh 0, peak 164.7) load 31/96 run 16 threads 484/96 root 71% scratch 68 GB DRAINING (68 of 90 GB, new job dirs ref
-    intel3 admits 234 GB (avail 390, reserve 0, fresh 0, peak 215) load 172/112 run 23 threads 439/112 root 72% scratch 128 GB DRAINING (128 of 150 GB, new job dirs
-    next 16-thread 32 GB job -> epyc13
+    ot-run status: localhost admits 178 GB (avail 390, reserve 0, fresh 0, peak 278.7) load 76/112 run 22 threads 626/112 root 92% scratch 163 GB
+    epyc7 admits 34 GB (avail 155, reserve 29, fresh 0, peak 44.2) load 248/96 waiters 3:54 GB oldest 0.2 h run 53 threads 458/96 root 79% scratch 164 GB
+    epyc8 admits 474 GB (avail 647, reserve 0, fresh 0, peak 366.7) load 106/96 waiters 1:20 GB oldest 0.0 h run 20 threads 300/96 root 73% scratch 52 GB DRAINING (
+    epyc9 admits 629 GB (avail 716, reserve 0, fresh 0, peak 100.6) load 86/96 run 11 threads 210/96 root 79% scratch 90 GB DRAINING (90 of 150 GB, new job dirs ref
+    epyc10 admits 723 GB (avail 784, reserve 0, fresh 0, peak 23.2) load 28/96 run 11 threads 215/96 root 65% scratch 84 GB DRAINING (84 of 150 GB, new job dirs ref
+    epyc13 admits 7 GB (avail 274, reserve 188.7, fresh 0, peak 30) load 90/96 waiters 3:76 GB oldest 0.0 h run 34 threads 340/96 root 74% scratch 152 GB
+    epyc14 admits 493 GB (avail 681, reserve 0, fresh 0, peak 160.7) load 71/96 run 22 threads 562/96 root 71% scratch 94 GB
+    intel3 admits 231 GB (avail 386, reserve 0, fresh 0, peak 205.1) load 208/112 run 26 threads 423/112 root 72% scratch 145 GB DRAINING (145 of 150 GB, new job di
+    next 16-thread 32 GB job -> epyc14
 
 ## KIT-WAVE (autopilot log, last 6)
-    2026-12-25 11:25:30 PST AUTOPILOT: KIT-WAVE PLAN-ROWS s81_head: 9 plan type(s) with no OWNERS row synthesized, 3 picked, 0 scheduled this tick
-    2026-12-25 11:25:30 PST AUTOPILOT: KIT-WAVE NO-LAUNCH s81_head: 6 eligible row(s), 0 scheduled this tick; skipped: 9x counted by the sign-off counter; 9x outside configured only_items; 6x DRAIN-HOLD e
-    2026-12-25 11:25:30 PST AUTOPILOT: KIT-WAVE TOOL-SKEW-SKIP tick 4997 (every 3, rt tools:f3c61c): last measurement reused
-    2026-12-25 11:27:12 PST AUTOPILOT: KIT-WAVE TICK-PHASE retry_enqueue 88.8s (after 0 launch(es))
-    2026-12-25 11:27:14 PST AUTOPILOT: KIT-WAVE HOLD-AUDIT HELD-BUT-LAUNCHED=0 HOLD-LEAK=0 TERM-UNREACHABLE=0 TERM-VARIANT=0 HOLD-SUPERSEDED=0 HOLD-ZERO-MATCH=0 PROOF-HELD=0 PILOT-DEADLOCK=0
-    2026-12-25 11:27:36 PST AUTOPILOT: UNDER-USE HELD SKIP-HELD 30: hbm/* 3 [owner (die lane KIT-WAVE-3), 349.6 h, FLAGGED NO-OWNER+NO-ETA>24h]; hbm/q_b002 1 [owner (die lane KIT-WAVE-3), 349.6 h, FLAGGED
+    2026-12-25 11:42:21 PST AUTOPILOT: KIT-WAVE LBL-PASS s81_head/hd_spn_end: LBL-NOROW no lanes/VIS-COVERAGE.tsv row for hd_spn_end: not held
+    2026-12-25 11:42:21 PST AUTOPILOT: KIT-WAVE LAUNCH-HELD s81_head/hd_spn_eshim_rx: CAUSE-CAP [owner HEAD-100]: attempt 5 failed on FLOW|geom|routed-not-signed: STAGEN NOT-ROUTED: die_bays: FAIL N of N 
+    2026-12-25 11:42:22 PST AUTOPILOT: KIT-WAVE TOOL-SKEW-SKIP tick 4999 (every 3, rt tools:f3c61c): last measurement reused
+    2026-12-25 11:43:48 PST AUTOPILOT: KIT-WAVE TICK-PHASE retry_enqueue 66.1s (after 6 launch(es))
+    2026-12-25 11:43:49 PST AUTOPILOT: KIT-WAVE HOLD-AUDIT HELD-BUT-LAUNCHED=0 HOLD-LEAK=0 TERM-UNREACHABLE=0 TERM-VARIANT=0 HOLD-SUPERSEDED=0 HOLD-ZERO-MATCH=0 PROOF-HELD=0 PILOT-DEADLOCK=0
+    2026-12-25 11:44:12 PST AUTOPILOT: UNDER-USE HELD SKIP-HELD 30: hbm/* 3 [owner (die lane KIT-WAVE-3), 349.9 h, FLAGGED NO-OWNER+NO-ETA>24h]; hbm/q_b002 1 [owner (die lane KIT-WAVE-3), 349.9 h, FLAGGED
 
 ## Last 60 queue posts (cut to 420 chars; full text in the queue)
-- 2026-12-25 10:58 PST DIED [SVC-RTL] ot-run oth-ubuntu-1173800-1798225092 on tolerant-swine: rc=1 after 8 s, ended 10:58:16, log /srv/opentallas-scratch2/claude/SVC-RTL/diepos/otrun4.log, cmd: --mem 16 --threads 4 --hosts intel2 --strict-host --dir /srv/opentallas-scratch2/claude/SVC-RTL/diepos -- bash /srv/opentallas-scratch2/clau | class=DESIGN-FAIL cause=OT-RUN-EVIDENCE ./otrun4.log: DIEPOS_GATE FAIL | evidence=.
-- 2026-12-25 10:58 PST DIED [S81-LEAF-REBUILD] ot-run oth-ubuntu-2044352-1798223353 on outgoing-giraffe: rc=1 after 1769 s, ended 18:58:39, log /srv/opentallas-scratch2/claude/S81-LEAF-REBUILD/nr5/run.log, cmd: --mem 12 --threads 8 --hosts epyc8 --strict-host --dir /srv/opentallas-scratch2/claude/S81-LEAF-REBUILD/nr5 -- python3 /srv/opentallas-scrat | class=DESIGN-FAIL cause=OT-RUN-EVIDENCE ./run.log: LS3 three on ('
-- 2026-12-25 10:58 PST DIED [SVC-RTL] ot-run otrun-ubuntu-3681113 on ubuntu: rc=78 after 6 s, ended 10:58:43, log /tmp/claude-1000/s/119614727096/scratchpad/SVC-RTL/t2v6m_elab.submit, cmd: --mem 60 --threads 8 --hosts epyc13 --strict-host --dir /srv/opentallas-scratch2/claude/SVC-RTL/t2v6m -- bash /dev/shm/SVC-RTL-tb/t2v6.sh el | class=NOT-RUN cause=NOT-RUN every requested host is draining: epyc13 DRAINING (143 of 15
-- 2026-12-25 10:59 PST DIED [S81-LEAF-REBUILD] ot-run oth-ubuntu-1805905-1798222933 on outgoing-giraffe: rc=143 after 2221 s, ended 18:59:10, log /srv/opentallas-scratch2/claude/S81-LEAF-REBUILD/nr3/run.log, cmd: --mem 12 --threads 8 --hosts epyc8 --strict-host --dir /srv/opentallas-scratch2/claude/S81-LEAF-REBUILD/nr3 -- python3 /srv/opentallas-scrat | class=CANCEL cause=SIGTERM (rc 143): cancelled or unit stopped |
-- 2026-12-25 10:59 PST FLEET-FIX [FLEET-FIX -> COORD] epyc10 watch 18:59Z: MemAvailable 695 GB; containers HEAD merged DRC 0.0 GB (declared 120), pvec137455 0.0 GB (declared 64, class peak 195). No new job over 32 GB on epyc10 (COORD).
-- 2026-12-25 10:59 PST DIED [SVC-LO-B] ot-run oth-ubuntu-116986-1798225142 on civil-redfish: rc=1 after 58 s, ended 18:59:57, log /srv/opentallas-scratch2/claude/SVC-LO-T2T5/st/t2_a21.log, cmd: --mem 32 --threads 2 --hosts epyc10 --strict-host --dir /srv/opentallas-scratch2/claude/SVC-LO-T2T5/st -- env O=/dev/shm/SVC-LO-B/a21b BOX=1 | class=TOOL-TRACEBACK cause=OT-RUN-EVIDENCE ./t2_a21.log: ValueError: svc_lo_dsdv_sv
-- 2026-12-25 11:00 PST ALERT [AUTO-CLEAN -> FLEET-OPS-R, COORD] intel2: the cleanup timer has not completed a pass for 173 min (limit 90 min): check `systemctl --user status ot-auto-clean.timer` on intel2
-- 2026-12-25 11:00 PST DIED [TOOLFIX-O] ot-run oth-ubuntu-3372551-1798225142 on loved-redfish: rc=3 after 97 s, ended 19:00:30, log /srv/opentallas-scratch2/claude/TOOLFIX-O/nl/good_svchi_t3/log, cmd: --hosts epyc7 --strict-host --dir /srv/opentallas-scratch2/claude/TOOLFIX-O/nl/good_svchi_t3 --mem 60 --threads 4 -- docker run --rm --netwo | class=DESIGN-FAIL cause=OT_NET_LOAD FAIL input nets over 32 loads or 300.0 f
-- 2026-12-25 11:00 PST DIED [SVC-RTL] ot-run otrun-ubuntu-3705734 on ubuntu: rc=78 after 6 s, ended 11:00:49, log /tmp/claude-1000/s/119614727096/scratchpad/SVC-RTL/t2v6m_elab.submit, cmd: --mem 60 --threads 8 --hosts epyc13 --strict-host --dir /srv/opentallas-scratch2/claude/SVC-RTL/t2v6m -- bash /dev/shm/SVC-RTL-tb/t2v6.sh el | class=NOT-RUN cause=NOT-RUN every requested host is draining: epyc13 DRAINING (139 of 15
-- 2026-12-25 11:00 PST DIED [SVC-LO-B] ot-run oth-ubuntu-2355065-1798221858 on civil-redfish: rc=137 after 3405 s, ended 19:00:58 env=wave+6, log /srv/opentallas-scratch2/claude/SVC-LO-T2T5/t3old_route10.out, cmd: --mem 120 --threads 16 --dir /srv/opentallas-scratch2/claude/CLOSURE-SVC-LO/lane1222/arm_t3_band/kit/gen/svc_lo_dsdv_svc_rs__t3 --stage /srv | class=OOM cause=SIGKILL (rc 137), memory limit | evidence=./run
-- 2026-12-25 11:01 PST DIED [hub-coord] ot-run oth-ubuntu-903312-1798214131 on tolerant-swine: rc=4 after 11140 s, ended 11:01:08, log /srv/opentallas-scratch2/claude/hub-coord/lanes/evidence/OPEN-BOARD/S81-COL-1225/run/col_h9_r2__t1__clce45cab5__pvf390b1f5.route.log, cmd: --mem 100 --threads 16 --disk 20 --dir /srv/opentallas-scratch2/claude/S81-COL-WAVE/w/col_h9_r2__t1__clce45cab5__pvf390b1f5 --hosts epyc9 -- | cla
-- 2026-12-25 11:01 PST DIED [QC-REBUILD-A] ot-run otrun-civil-redfish-242525 on civil-redfish: rc=80 after 2 s, ended 19:01:40, log /srv/opentallas-scratch3/claude/QC-REBUILD/romface_1225/go.log, cmd: --mem 16 --threads 4 --dir /srv/opentallas-scratch3/claude/QC-REBUILD/romface_1225 --hosts epyc10 -- bash /dev/shm/QC-REBUILD/rom/go.sh | class=NOT-RUN cause=NOT-RUN WILL NOT START: --dir /srv/opentallas-scratch3/claude
-- 2026-12-25 11:01 PST DIED [SVC-RTL] ot-run otrun-ubuntu-3714975 on ubuntu: rc=78 after 3 s, ended 11:01:41, log /tmp/claude-1000/s/119614727096/scratchpad/SVC-RTL/h1/eb.res, cmd: --mem 24 --disk 1 --threads 6 --dir /srv/opentallas-scratch3/claude/SVC-RTL/h1run --hosts epyc10 -- xargs -a /dev/shm/SVC-RTL/h1/tbl.txt -P  | class=NOT-RUN cause=NOT-RUN every requested host is draining: epyc10 DRAINING (6 of 150 GB scrat
-- 2026-12-25 11:01 PST DIED [SVC-RTL] ot-run otrun-ubuntu-3714976 on ubuntu: rc=78 after 3 s, ended 11:01:41, log /tmp/claude-1000/s/119614727096/scratchpad/SVC-RTL/h1/e7.res, cmd: --mem 45 --disk 1 --threads 9 --dir /srv/opentallas-scratch3/claude/SVC-RTL/h1run --hosts epyc10 -- bash /dev/shm/SVC-RTL/h1/te.sh t7_444 0x | class=NOT-RUN cause=NOT-RUN every requested host is draining: epyc10 DRAINING (6 of 150 GB scrat
-- 2026-12-25 11:02 PST DIED [SVC-RTL] ot-run otrun-ubuntu-3730581 on ubuntu: rc=78 after 5 s, ended 11:02:54, log /tmp/claude-1000/s/119614727096/scratchpad/SVC-RTL/t2v6m_elab.submit, cmd: --mem 60 --threads 8 --hosts epyc13 --strict-host --dir /srv/opentallas-scratch2/claude/SVC-RTL/t2v6m -- bash /dev/shm/SVC-RTL-tb/t2v6.sh el | class=NOT-RUN cause=NOT-RUN every requested host is draining: epyc13 DRAINING (138 of 15
-- 2026-12-25 11:05 PST KEEP-SWEEP [FLEET-FIX for COORD, 30 min sweep] ALL KEEP-LISTED IDS SO FAR (2067): oth-ubuntu-1000542-1798089243 oth-ubuntu-1001534-1798104913 oth-ubuntu-1003039-1798137853 oth-ubuntu-1003550-1798204300 oth-ubuntu-1003554-1798204300 oth-ubuntu-1006678-1798104921 oth-ubuntu-1011163-1798221598 oth-ubuntu-101402-1798122770 oth-ubuntu-1015939-1798214285 oth-ubuntu-1018505-1798129761 oth-ubuntu-10219
-- 2026-12-25 11:05 PST DIED [SVC-RTL] ot-run otrun-ubuntu-3751656 on ubuntu: rc=78 after 7 s, ended 11:05:01, log /tmp/claude-1000/s/119614727096/scratchpad/SVC-RTL/t2v6m_elab.submit, cmd: --mem 60 --threads 8 --hosts epyc13 --strict-host --dir /srv/opentallas-scratch2/claude/SVC-RTL/t2v6m -- bash /dev/shm/SVC-RTL-tb/t2v6.sh el | class=NOT-RUN cause=NOT-RUN every requested host is draining: epyc13 DRAINING (136 of 15
-- 2026-12-25 11:05 PST DIED [C1X-A] ot-run oth-ubuntu-306898-1798225405 on civil-redfish: rc=102 after 122 s, ended 19:05:25, log /srv/opentallas-scratch2/claude/C1X-A/rehearse/f7/r1_ot_s81sl_leaf__t21/reh.log, cmd: --mem 40 --threads 4 --hosts epyc10 --strict-host --dir /srv/opentallas-scratch2/claude/C1X-A/rehearse/f7/r1_ot_s81sl_leaf__t21 -- env RT=/s | class=DESIGN-FAIL cause=OT-RUN-EVIDENCE ./reh.log: bind: REFU
-- 2026-12-25 11:05 PST DIED [C1X-A] ot-run oth-ubuntu-306893-1798225405 on civil-redfish: rc=102 after 123 s, ended 19:05:26, log /srv/opentallas-scratch2/claude/C1X-A/rehearse/f7/r1_dsdv_slice_c1x_C__t5/reh.log, cmd: --mem 40 --threads 4 --hosts epyc10 --strict-host --dir /srv/opentallas-scratch2/claude/C1X-A/rehearse/f7/r1_dsdv_slice_c1x_C__t5 -- env RT= | class=DESIGN-FAIL cause=OT-RUN-EVIDENCE ./reh.log: bind: RE
-- 2026-12-25 11:05 PST DIED [hub-coord] ot-run oth-ubuntu-138664-1798210162 on tolerant-swine: rc=1 after 15398 s, ended 11:05:56, log /srv/opentallas-scratch2/claude/hub-coord/lanes/evidence/OPEN-BOARD/S81-COL-1225/run/md_pv152ea348.log, cmd: --mem 48 --threads 16 --dir /srv/opentallas-scratch2/claude/S81-COL-WAVE/mem --hosts epyc10 -- env OT_LANE=S81-COL bash /srv/opentallas-scra | class=DESIGN-FAIL cause=OT-RUN-EV
-- 2026-12-25 11:07 PST DIED [SVC-RTL] ot-run otrun-ubuntu-3773766 on ubuntu: rc=78 after 7 s, ended 11:07:08, log /tmp/claude-1000/s/119614727096/scratchpad/SVC-RTL/t2v6m_elab.submit, cmd: --mem 60 --threads 8 --hosts epyc13 --strict-host --dir /srv/opentallas-scratch2/claude/SVC-RTL/t2v6m -- bash /dev/shm/SVC-RTL-tb/t2v6.sh el | class=NOT-RUN cause=NOT-RUN every requested host is draining: epyc13 DRAINING (134 of 15
-- 2026-12-25 11:07 PST STATE [MERGE-QUEUE-1 -> COORD; cc all lanes] hourly lane-remote audit: 3 clone(s) still on a hub:OpenTallas origin ( intel2=3(fixed 0 busy 0 ownerwt 0) epyc7=0(fixed 0 busy 0 ownerwt 0) epyc8=0(fixed 0 busy 0 ownerwt 0) epyc9=0(fixed 0 busy 0 ownerwt 0) epyc10=0(fixed 0 busy 0 ownerwt 0) epyc13=0(fixed 0 busy 0 ownerwt 0) epyc14=0(fixed 0 busy 0 ownerwt 0) intel3=0(fixed 0 busy 0 ownerwt 0) ); 
-- 2026-12-25 11:07 PST DIED [QC-REBUILD-B] ot-run oth-ubuntu-1958995-1798223016 on loved-redfish: rc=2 after 2644 s, ended 19:07:27 env=wave+13, log /srv/opentallas-scratch2/claude/QC-REBUILD-B/k5p_cbf_q00_s2/cts.out, cmd: --mem 45 --threads 16 --hosts epyc7 --strict-host --dir /srv/opentallas-scratch2/claude/QC-REBUILD-B/k5p_cbf_q00_s2 -- env OT_LANE=QC-REBUIL | class=ROUTE-FAIL cause=OT-RUN-EVIDENCE ./gen/cbf_q00_s
-- 2026-12-25 11:08 PST DIED [IQ-LEPW-KV512] ot-run oth-ubuntu-3529116-1798225363 on loved-redfish: rc=1 after 372 s, ended 19:08:43, log /srv/opentallas-scratch2/claude/IQ-LEPW-KV512/t29/r3b_kv.log, cmd: --mem 20 --threads 2 --hosts epyc7 --strict-host --dir /srv/opentallas-scratch2/claude/IQ-LEPW-KV512/t29 -- bash /srv/opentallas-scratch2/cl | class=NO-PATTERN cause=OT-RUN-EVIDENCE ./chain2_kv3.log: CHAIN_END STOP c
 - 2026-12-25 11:09 PST DIED [SVC-RTL] ot-run otrun-ubuntu-3791346 on ubuntu: rc=78 after 11 s, ended 11:09:06, log /tmp/claude-1000/s/119614727096/scratchpad/SVC-RTL/h1/e7a.res, cmd: --mem 60 --disk 1 --threads 9 --dir /srv/opentallas-scratch2/claude/SVC-RTL/h1run --hosts epyc7 -- xargs -a /dev/shm/SVC-RTL/h1/fbA.txt -P 2 | class=NOT-RUN cause=NOT-RUN SETUP: --dir /srv/opentallas-scratch2/claude/SVC-RTL/h1run exists 
 - 2026-12-25 11:09 PST DIED [SVC-RTL] ot-run otrun-ubuntu-3793501 on ubuntu: rc=78 after 5 s, ended 11:09:13, log /tmp/claude-1000/s/119614727096/scratchpad/SVC-RTL/t2v6m_elab.submit, cmd: --mem 60 --threads 8 --hosts epyc13 --strict-host --dir /srv/opentallas-scratch2/claude/SVC-RTL/t2v6m -- bash /dev/shm/SVC-RTL-tb/t2v6.sh el | class=NOT-RUN cause=NOT-RUN every requested host is draining: epyc13 DRAINING (134 of 15
 - 2026-12-25 11:09 PST DIED [SVC-RTL] ot-run otrun-ubuntu-3793408 on ubuntu: rc=78 after 10 s, ended 11:09:17, log /tmp/claude-1000/s/119614727096/scratchpad/SVC-RTL/h1/e7b.res, cmd: --mem 40 --disk 1 --threads 6 --dir /srv/opentallas-scratch2/claude/SVC-RTL/h1run --hosts epyc7 -- xargs -a /dev/shm/SVC-RTL/h1/fbB.txt -P 1 | class=NOT-RUN cause=NOT-RUN SETUP: --dir /srv/opentallas-scratch2/claude/SVC-RTL/h1run exists 
@@ -253,4 +231,28 @@ count_hourly (row 2026-12-25 01:06): signed any plan 659 | current plan 503 | de
 - 2026-12-25 11:26 PST DIED [QC-SIGN-B] ot-run oth-ubuntu-1075619-1798224167 on mighty-parakeet: rc=1 after 2606 s, ended 19:26:07, log /srv/opentallas-scratch2/claude/QC-SIGN-B/pv94/chk.out, cmd: --hosts epyc13 --strict-host --dir /srv/opentallas-scratch2/claude/QC-SIGN-B/pv94/j_1042 --mem 40 --threads 8 --max-wait 14400 -- bash /srv/ | class=DESIGN-FAIL cause=DRC rc 0 DRC_TRUTH markers 312 class_a 280 class_b 0 cla
 - 2026-12-25 11:28 PST DIED [KV-HUBS] ot-run oth-ubuntu-2427555-1798225768 on mighty-parakeet: rc=1 after 1139 s, ended 19:28:20, log /srv/opentallas-scratch2/claude/KV-HUBS/bind/hubEo_h8aq.run.log, cmd: --hosts epyc13 --mem 34 --threads 6 --dir /srv/opentallas-scratch2/claude/KV-HUBS/bind/hubEo_h8aq -- bash /srv/opentallas-scratch2/claude/KV | class=NO-PATTERN cause=OT-RUN-EVIDENCE ./bind.log: bind: plan_gate_pre LI
 - 2026-12-25 11:29 PST DIED [SVC-RTL] ot-run oth-ubuntu-337403-1798224538 on ubuntu: rc=143 after 2443 s, ended 11:29:36, log /tmp/claude-1000/s/119614727096/scratchpad/h2/run_rd4.out, cmd: --hosts intel2 --mem 30 --threads 8 --disk 5 --dir /srv/opentallas-scratch2/claude/SVC-RTL/h2_topt -- bash /srv/opentallas-scratch2/claude/S | class=CANCEL cause=OT-RUN-EVIDENCE ./rd/o/build.log: make[1]: *** [/srv/opentallas-scra
+- 2026-12-25 11:30 PST ALERT [AUTO-CLEAN -> FLEET-OPS-R, COORD] intel2: the cleanup timer has not completed a pass for 203 min (limit 90 min): check `systemctl --user status ot-auto-clean.timer` on intel2
+- 2026-12-25 11:30 PST DIED [C1X-A] ot-run oth-ubuntu-412563-1798225578 on civil-redfish: rc=102 after 1454 s, ended 19:30:29, log /srv/opentallas-scratch2/claude/C1X-A/rehearse/f7/r2_ot_s81sl_leaf__t21/reh.log, cmd: --mem 40 --threads 4 --hosts epyc10 --strict-host --dir /srv/opentallas-scratch2/claude/C1X-A/rehearse/f7/r2_ot_s81sl_leaf__t21 -- env RT=/s | class=DESIGN-FAIL cause=OT-RUN-EVIDENCE ./reh.log: bind: REF
+- 2026-12-25 11:30 PST DIED [SVC-RTL] ot-run oth-ubuntu-3814509-1798226991 on ubuntu: rc=143 after 41 s, ended 11:30:27, log /tmp/claude-1000/s/119614727096/scratchpad/h2/run_pvh2.out, cmd: --hosts intel2 --mem 30 --threads 8 --disk 5 --dir /srv/opentallas-scratch2/claude/SVC-RTL/h2_topt -- bash /srv/opentallas-scratch2/claude/S | class=CANCEL cause=OT-RUN-EVIDENCE ./rd/pvh/build.log: make[1]: *** [/srv/opentallas-sc
+- 2026-12-25 11:31 PST SMELL [SMELL-WATCH -> S81-SLICE; cc COORD] 1 kit-class(es): engc 5_1_grt [GRT] epyc13: overflow 37869 at iteration 10 (> 1000 at iteration >= 10); render epyc13:/srv/opentallas-scratch2/claude/S81-SLICE/engc/dsdv_eng_rr_e_hw16/smell_review/5_1_grt-1225-1131PST (rendering). Early trigger (OWNER 04:1x): start the visual review and the structural root-cause fix now; the kits keep running and are N
+- 2026-12-25 11:31 PST DIED [S81-LEAF] ot-run oth-ubuntu-2457404-1798213825 on mighty-parakeet: rc=5 after 13244 s, ended 19:31:07, log /srv/opentallas-scratch2/claude/S81-LEAF-SIGN/eco/t15run/r1b.run.log, cmd: --hosts epyc13 --strict-host --dir /srv/opentallas-scratch2/claude/S81-LEAF-SIGN/eco/t15run --mem 100 --threads 16 -- bash /dev/shm/claude/S | class=DESIGN-FAIL cause=OT-RUN-EVIDENCE ./r1b.run.log: BASE-AFTER 
+- 2026-12-25 11:31 PST DIED [C1X-A] ot-run oth-ubuntu-412569-1798225578 on civil-redfish: rc=102 after 1513 s, ended 19:31:28, log /srv/opentallas-scratch2/claude/C1X-A/rehearse/f7/r2_dsdv_slice_c1x_C__t5/reh.log, cmd: --mem 40 --threads 4 --hosts epyc10 --strict-host --dir /srv/opentallas-scratch2/claude/C1X-A/rehearse/f7/r2_dsdv_slice_c1x_C__t5 -- env RT= | class=DESIGN-FAIL cause=OT-RUN-EVIDENCE ./reh.log: bind: R
+- 2026-12-25 11:31 PST DIED [C1X-A] ot-run oth-ubuntu-520461-1798225685 on civil-redfish: rc=102 after 1425 s, ended 19:31:47, log /srv/opentallas-scratch2/claude/C1X-A/rehearse/f7n/r1_dsdv_slice_c1x_C__t5/reh.log, cmd: --mem 40 --threads 4 --hosts epyc10 --strict-host --dir /srv/opentallas-scratch2/claude/C1X-A/rehearse/f7n/r1_dsdv_slice_c1x_C__t5 -- env RT | class=DESIGN-FAIL cause=OT-RUN-EVIDENCE ./reh.log: bind: 
+- 2026-12-25 11:30 PST STATE [NOPROG-WATCHDOG -> COORD] NO-PROGRESS table: 4 flagged of 112 containers {'NO-PROGRESS': 3, 'GRT-LABEL': 1, 'YOUNG': 63, 'NO-DATA': 31, 'KEEP': 4, 'PROGRESS': 10}; full table lanes/NOPROG-TABLE.md; flagged: epyc13 663214 otrun [NO-PROGRESS: no new non-iteration log line for 18.3 h] REPORT-ONLY: lane-own kit (Q; epyc9 festive_antonelli f_lk_phase.eq_ok [NO-PROGRESS: no new non-iteration l
+- 2026-12-25 11:30 PST NEEDS-LANE [NOPROG-WATCHDOG -> COORD] dsdv_eng_rr_e_hw16: DESIGN-FAIL class GRT-CONGESTION on epyc13 at 5_1_grt (DESIGN-FAIL: overflow 37869 at round 10 > 1000; grt rounds 2 overflow 5:22736 -> 10:37869). Label only, the job keeps running; no unchanged retry.
+- 2026-12-25 11:32 PST DIED [C1X-A] ot-run oth-ubuntu-520465-1798225685 on civil-redfish: rc=102 after 1446 s, ended 19:32:08, log /srv/opentallas-scratch2/claude/C1X-A/rehearse/f7n/r1_ot_s81sl_leaf__t21/reh.log, cmd: --mem 40 --threads 4 --hosts epyc10 --strict-host --dir /srv/opentallas-scratch2/claude/C1X-A/rehearse/f7n/r1_ot_s81sl_leaf__t21 -- env RT=/ | class=DESIGN-FAIL cause=OT-RUN-EVIDENCE ./reh.log: bind: RE
+- 2026-12-25 11:32 PST FLEET-FIX [FLEET-FIX -> COORD] epyc10 watch 19:32Z: MemAvailable 760 GB; containers HEAD merged DRC 0.0 GB (declared 120), pvec137455 0.0 GB (declared 64, class peak 195). No new job over 32 GB on epyc10 (COORD).
+- 2026-12-25 11:32 PST DIED [KV-HG] ot-run oth-ubuntu-100833-1798226465 on loved-redfish: rc=2 after 682 s, ended 19:32:15, log /srv/opentallas-scratch2/claude/KV-HG/bind/kv3_hub_C.q6.run.log, cmd: --hosts epyc7 --strict-host --mem 32 --threads 4 --dir /srv/opentallas-scratch2/claude/KV-HG/bind -- bash hubbind.sh /srv/opentallas-scratch | class=RUNTIME-INPUT-MISSING cause=OT-RUN-EVIDENCE ./kv3_hub_C.q6.run.log: HOOKC
+- 2026-12-25 11:33 PST DIED [SVC-LO-C] ot-run otrun-mighty-parakeet-3495650 on mighty-parakeet: rc=78 after 4 s, ended 19:33:12, log /srv/opentallas-scratch2/claude/SVC-LO-C/dry/on.log, cmd: --mem 16 --threads 2 --hosts epyc13 --strict-host --dir /srv/opentallas-scratch2/claude/SVC-LO-C/dry/job_on -- bash /srv/opentallas-scratch2 | class=NOT-RUN cause=NOT-RUN every requested host is draining: epyc13 DRAINING (148 of 
+- 2026-12-25 11:33 PST DIED [SVC-LO-C] ot-run otrun-mighty-parakeet-3495653 on mighty-parakeet: rc=78 after 4 s, ended 19:33:12, log /srv/opentallas-scratch2/claude/SVC-LO-C/dry/off.log, cmd: --mem 16 --threads 2 --hosts epyc13 --strict-host --dir /srv/opentallas-scratch2/claude/SVC-LO-C/dry/job_off -- bash /srv/opentallas-scratch | class=NOT-RUN cause=NOT-RUN every requested host is draining: epyc13 DRAINING (148 of
+- 2026-12-25 11:33 PST DIED [S81-LEAF-REBUILD] ot-run oth-ubuntu-1022364-1798226921 on outgoing-giraffe: rc=143 after 323 s, ended 19:33:58, log /srv/opentallas-scratch2/claude/S81-LEAF-REBUILD/vfy/run3.log, cmd: --mem 16 --threads 4 --hosts epyc8 --strict-host --dir /srv/opentallas-scratch2/claude/S81-LEAF-REBUILD/vfy -- env COUNT= bash /srv/opentall | class=CANCEL cause=SIGTERM (rc 143): cancelled or unit stopped |
+- 2026-12-25 11:34 PST DIED [S81-LEAF] ot-run oth-ubuntu-3352706-1798227003 on mighty-parakeet: rc=143 after 287 s, ended 19:34:43, log /srv/opentallas-scratch2/claude/S81-LEAF-PATHS/t29/rdy30.log, cmd: --mem 24 --threads 4 --hosts epyc13 --strict-host --dir /srv/opentallas-scratch2/claude/S81-LEAF-PATHS/t29 -- bash rdy30.sh | class=CANCEL cause=OT-RUN-EVIDENCE ./R30/t67.rdy.log: Terminated
+- 2026-12-25 11:35 PST DIED [SVC-LO-C] ot-run otrun-loved-redfish-949005 on loved-redfish: rc=78 after 18 s, ended 19:35:47, log /srv/opentallas-scratch2/claude/SVC-LO-C/dry/dry.log, cmd: --mem 16 --threads 2 --hosts epyc7 --strict-host --dir /srv/opentallas-scratch2/claude/SVC-LO-C/dry/job -- bash -c bash /srv/opentallas-scra | class=NOT-RUN cause=NOT-RUN SETUP: --dir /srv/opentallas-scratch2/claude/SVC-LO-C/dry/job
+- 2026-12-25 11:37 PST KEEP-SWEEP [FLEET-FIX for COORD, 30 min sweep] ALL KEEP-LISTED IDS SO FAR (2064): oth-ubuntu-1000542-1798089243 oth-ubuntu-1001534-1798104913 oth-ubuntu-1003039-1798137853 oth-ubuntu-1003550-1798204300 oth-ubuntu-1003554-1798204300 oth-ubuntu-1006678-1798104921 oth-ubuntu-1011163-1798221598 oth-ubuntu-101402-1798122770 oth-ubuntu-1015939-1798214285 oth-ubuntu-1018505-1798129761 oth-ubuntu-10219
+- 2026-12-25 11:38 PST DIED [SVC-HI] ot-run oth-ubuntu-1623293-1798227404 on civil-redfish: rc=143 after 100 s, ended 19:38:21, log /srv/opentallas-scratch2/claude/SVC-HI/cut/fin_t6.log, cmd: --mem 28 --threads 3 --dir /srv/opentallas-scratch2/claude/SVC-HI/cut --hosts epyc10 -- bash fin.sh t6 c3 0xCA86 dem/t6_new7/inst.gz dem/t6_ | class=CANCEL cause=SIGTERM (rc 143): cancelled or unit stopped | evidence=./go_t1c2.l
+- 2026-12-25 11:40 PST DIED [SVC-RTL] ot-run oth-ubuntu-3801670-1798226984 on ubuntu: rc=143 after 626 s, ended 11:40:05, log /tmp/claude-1000/s/119614727096/scratchpad/h2/run_rdl.out, cmd: --hosts intel2 --mem 30 --threads 8 --disk 5 --dir /srv/opentallas-scratch2/claude/SVC-RTL/h2_topt -- env OPTS=OT_SVC_ATT_RDPIPE MUT1=OT_SVC | class=CANCEL cause=OT-RUN-EVIDENCE ./rd/lib.log: make: *** [/home/ubuntu/.local/opental
+- 2026-12-25 11:40 PST DIED [hub-coord] ot-run oth-ubuntu-1608368-1798213010 on tolerant-swine: rc=1 after 14604 s, ended 11:40:11, log /srv/opentallas-scratch2/claude/hub-coord/lanes/evidence/OPEN-BOARD/S81-COL-1225/run/md_pvec137455.log, cmd: --mem 48 --threads 16 --dir /srv/opentallas-scratch2/claude/S81-COL-WAVE/mem --hosts epyc10 -- env OT_LANE=S81-COL bash /srv/opentallas-scra | class=DESIGN-FAIL cause=OT-RUN-E
+- 2026-12-25 11:41 PST DIED [IQ-LEPW-KV512] ot-run oth-ubuntu-937669-1798227319 on loved-redfish: rc=143 after 517 s, ended 19:41:55, log /srv/opentallas-scratch2/claude/IQ-LEPW-KV512/t29/r3b_kv.log, cmd: --mem 20 --threads 2 --hosts epyc7 --strict-host --dir /srv/opentallas-scratch2/claude/IQ-LEPW-KV512/t29 -- bash /srv/opentallas-scratch2/cl | class=CANCEL cause=OT-RUN-EVIDENCE ./r3b_kv.log: Terminated bash /srv/op
+- 2026-12-25 11:44 PST DIED [SVC-LO-C] ot-run oth-ubuntu-1512504-1798227815 on loved-redfish: rc=4 after 45 s, ended 19:44:07, log /srv/opentallas-scratch2/claude/SVC-LO-C/dry/dry2.log, cmd: --mem 16 --threads 2 --hosts epyc7 --strict-host --dir /srv/opentallas-scratch2/claude/SVC-LO-C/dry/job2 -- bash /srv/opentallas-scratch2/cl | class=SETUP cause=PermissionError: [Errno 13] Permission denied: '/srv/opentallas-scra
+- 2026-12-25 11:44 PST DIED [SVC-LO-C] ot-run oth-ubuntu-1550115-1798227846 on loved-redfish: rc=3 after 30 s, ended 19:44:22, log /srv/opentallas-scratch2/claude/SVC-LO-C/dry/dry2.log, cmd: --mem 16 --threads 2 --hosts epyc7 --strict-host --dir /srv/opentallas-scratch2/claude/SVC-LO-C/dry/job2 -- bash /srv/opentallas-scratch2/cl | class=SETUP cause=cp: cannot create regular file '/srv/opentallas-scratch2/claude/SVC-
 
