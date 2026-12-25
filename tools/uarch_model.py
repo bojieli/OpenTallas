@@ -9250,7 +9250,8 @@ def s81_l20_idxrd2_recompose():
             pl = dict(plan, facts=dict(plan["facts"], rom_slots=slots))
             (Path(td) / "p.json").write_text(json.dumps(pl))
             subprocess.run([sys.executable, str(ROOT / "tools/s81_dv/dv_price.py"), "--plan", str(Path(td) / "p.json"),
-                            "--out", str(Path(td) / "o.json")], check=True, capture_output=True)
+                            "--out", str(Path(td) / "o.json")], check=True, capture_output=True,
+                           env=dict(os.environ, OT_S81_SELECTED_DEFINES="OT_S81SL_KV_TRANSPORT"))     # this record's form, once the default
             pr = json.loads((Path(td) / "o.json").read_text())
         assert pr["geometry"]["stages_from_slots"] == stages
         w = pr["scenarios"]["dv_base"]["workloads"]
