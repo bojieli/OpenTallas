@@ -10946,7 +10946,7 @@ module qkd_host_root_admission_obsx_bo1_c45 #(
     .u_marker_consumer__marker_v(\g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs [612]),
     .u_marker_consumer__rst_n(kvhw_rr_host_rst_n_c_qkd_hr_core_queue),
     .u_marker_consumer__source_fault(\g_mu.u_rank.g_mu.u_control.g_mu.u_hc.fault ),
-    .u_queue__allow(\g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs [148]),
+    .u_queue__allow((\g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs [148] && kvrg_start_ok)),
     .u_queue__fault(\g_mu.u_rank.g_mu.u_control.g_mu.u_obs.flt [20]),
     .u_queue__in_cls(\g_mu.u_rank.g_mu.ing_cls ),
     .u_queue__in_crn(\g_mu.u_rank.g_mu.ing_crn ),

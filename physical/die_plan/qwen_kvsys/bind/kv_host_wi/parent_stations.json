@@ -215,6 +215,10 @@
     [
      "host__qkd_hr_core_peer",
      "u_peer_codec__service_ready"
+    ],
+    [
+     "host__qkd_hr_core_queue",
+     "u_queue__allow"
     ]
    ],
    "image_ready": "boot_image_ready",
@@ -229,7 +233,7 @@
   }
  },
  "source_sha256": "3b1b89ee3a90cd5856cefb33c1de4aa72c42ca3f7bfd67bdf74acfa5073e633a",
- "parent_sha256": "2e1fbba515d1c3705fe4822a53b83b957f06e99c51b28d273c75aba60eeb05e1",
+ "parent_sha256": "94028c29ba1bfc70f5b4cd77612f1099abafe352d98a155e81934f04c6b21ee3",
  "rows": [
   {
    "kind": "station",

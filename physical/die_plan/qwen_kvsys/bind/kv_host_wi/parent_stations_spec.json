@@ -213,6 +213,10 @@
    [
     "host__qkd_hr_core_peer",
     "u_peer_codec__service_ready"
+   ],
+   [
+    "host__qkd_hr_core_queue",
+    "u_queue__allow"
    ]
   ],
   "image_ready": "boot_image_ready",
