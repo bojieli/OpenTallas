@@ -5284,6 +5284,11 @@ def tree_netlist(nodes, taps, rep_um=450.0, site=None, tap_pad=None, tap_pad_sit
     cells, place, wires = [], [], []
     node_buf, parent_of = {}, {}
     off_leg = []
+    import clock_multi_driver as CMD
+    multi = CMD.used(nodes)
+    if multi and (DME_ACTUAL_MAX_UM is not None or BAY_CTX is not None or clock_cell != "buf"):
+        raise ValueError("nodes with drivers / cell / wire_um: every cell is placed by the tree; not with a pass that moves cells "
+                         "(physical DME, bay legalizer) or adds inverters (--clock-cell inv)")
     k = 0
 
     def net(i):
@@ -5351,9 +5356,14 @@ def tree_netlist(nodes, taps, rep_um=450.0, site=None, tap_pad=None, tap_pad_sit
                 raise ValueError(f"inv2: node {i} odd polarity (even legs violated)")
             if even and nd["inv_parity"] and nd["taps"]:
                 raise ValueError(f"inv2 edge-alt: node {i} carries taps at inverted polarity")
-        cells.append(f"  {CELL} {node_buf[i]} (.A({src}), .Y({net(i)}));")
+        cells.append(f"  {nd.get('cell') or CELL} {node_buf[i]} (.A({src}), .Y({net(i)}));")
         wires.append(net(i))
         place.append((node_buf[i], nd["x"], nd["y"]))
+        if nd.get("drivers"):
+            c_, p_ = CMD.rows(i, nd, node_buf[i], src, net(i), nd.get("cell") or CELL)
+            cells += c_
+            place += p_
+            parent_of.update({q[0]: prev_inst for q in p_ if nd["parent"] is not None})
     if off_leg:
         off_leg.sort(reverse=True)
         raise ValueError(f"--rep-off-leg-max {REP_OFF_LEG_MAX_UM:g}: {len(off_leg)} leg repeaters placed off their planned "
@@ -5617,9 +5627,15 @@ def load_stamped_tree(path, site=None, rep_um=150.0):
         v["taps"] = by.get(i, [])
         v["kids"] = list(v.get("kids", []))
     st = legalize_stamped_nodes(nodes, site) if site is not None else dict(nodes=len(nodes), moved=0, chains_dropped=0)
+    import clock_multi_driver as CMD
+    multi = CMD.used(nodes)
+    f = CMD.validate(nodes, st["moved"] if multi else 0)
+    if f:
+        raise ValueError(f"tree with several drivers per net: {len(f)} findings: " + "; ".join(f[:5]))
     STAMPED_INFO.clear()
+    STAMPED_INFO["inversions"] = (T.get("meta") or {}).get("inversions")
     STAMPED_INFO["trunk_pin"] = (T.get("meta") or {}).get("trunk_pin")
-    if site is not None:          # exact parity fix on the kit's own site map (clksite_stamp_native.fix_parity)
+    if site is not None and not multi:          # exact parity fix on the kit's own site map (clksite_stamp_native.fix_parity)
         import clksite_stamp_native as _csn
         fp = _csn.fix_parity(nodes, rep_um, site)
         st["parity"] = fp["stats"]
@@ -5911,6 +5927,13 @@ def clock_kit(P, out, leaf_um, rep_um, full_depth=False, site_legal=False, site_
         if unknown:
             raise ValueError(f"--tap-pad: not a tap port of this tree: {unknown[:5]}")
     (out / "ctree.v").write_text(v)
+    import clock_multi_driver as CMD
+    if CMD.used(nodes):
+        f = CMD.check(v, place, [t[0] for t in tap_ports], CMD.islands_of(P), site.legal if site is not None else None, STAMPED_INFO.get("inversions"))
+        print(f"MULTI-DRIVER {'FAIL' if f else 'PASS'} nets with several drivers {sum(1 for n in nodes.values() if n.get('drivers'))} findings {len(f)}", flush=True)
+        if f:
+            (out / "multi_driver_findings.txt").write_text("\n".join(f) + "\n")
+            raise ValueError(f"several drivers per net: {len(f)} findings: " + "; ".join(f[:5]))
     if DETOUR_ADAPTIVE:     # CLK-TOOL-7: widened-search retries of this process (DME fork workers keep their own)
         (out / "detour_adaptive.json").write_text(json.dumps(DETOUR_STATS, indent=1) + "\n")
     segs = []
