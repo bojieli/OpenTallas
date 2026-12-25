@@ -85242,3 +85242,4 @@ intel3: ok
 - 2026-12-25 09:38 PST FLEET load table: 2026-12-25T17:38:18Z | intel2 64.91/112 547GB MemAvailable, disk 98% used | epyc7 118.67/96 424GB MemAvailable, disk 99% used | epyc8 198.31/96 365GB MemAvailable, disk 100% used | epyc9 105.10/96 657GB MemAvailable, disk 100% used | epyc10 97.24/96 521GB MemAvailable, disk 99% used | epyc13 131.55/96 349GB MemAvailable, disk 97% used | epyc14 127.98/96 675GB MemAvailable, disk 99% used | intel3 36.61/112 665GB MemAvailable, disk 98% used
 - OPS-LANE 09:39 PST trend: epyc10 scratch2 128093 MB (floor 50 GB), epyc14 scratch2 81572 MB (floor 150 GB). ALARM epyc14 below 90 GB;
 - OPS-LANE 09:39 PST trend: intel3 scratch2 85109 MB.
+- 2026-12-25 09:40 PST FLEET epyc14 scratch2 free 90 GB (< 150): fleet floor alarm
