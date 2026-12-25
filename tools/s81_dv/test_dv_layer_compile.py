@@ -204,7 +204,8 @@ def test_events_g8():
     out = tree / 'prog'
     # This archived G8 event-packing fixture uses the historical FG3 dates.
     from unittest.mock import patch
-    legacy_defines = ','.join(filter(None, (os.environ.get('OT_S81_SELECTED_DEFINES', ''), 'SVCQ_ENG_FG3')))
+    given = os.environ['OT_S81_SELECTED_DEFINES']
+    legacy_defines = ','.join([d for d in given.split(',') if d != 'none'] + ['SVCQ_ENG_FG3'])
     with patch.dict(os.environ, {'OT_S81_SELECTED_DEFINES': legacy_defines}):
         C.compile_layer('L0', out, tree, 's_0S', fixtures=fx, svc_timing_profile='legacy_fg3')
     die = C.Die(tree)

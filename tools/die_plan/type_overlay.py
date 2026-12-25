@@ -840,7 +840,7 @@ def apply_validated(raw, ov, g0_full=False, plan_path=None, asbuilt=None):
 # individual gen invocations still validate their own overlay by default.
 _PREPARED_TYPE_OVERLAY = "kit-wave-prepared-type-overlay.v1"
 _PREPARED_TOOLS = ("type_overlay.py", "gen.py", "gen_phys.py", "schema.py",
-                   "reset_tree.py", "check.py", "cbc_rules.py", "collector_reach.py", "seam_hop.py")
+                   "reset_tree.py", "check.py", "cbc_rules.py", "collector_reach.py", "seam_hop.py", "seam_sum.py")
 _PREPARED_ENV = ("OT_REPO_ROOT", "OT_PLAN_ROOT", "OT_CBC_REACH_UM",
                  "OT_RESET_HOP_CAP_UM", "OT_FT_IN_BUDGET", "OT_RESETPUB_SOLVE")
 

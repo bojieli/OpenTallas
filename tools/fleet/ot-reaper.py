@@ -114,6 +114,12 @@ def guard_inputs(bad=None):
     return out
 
 
+def keep_src():
+    """keep_dbs.py beside this file, for the hosts.  Not readable: "" and the hosts delete nothing"""
+    try: return open(os.path.join(os.path.dirname(os.path.realpath(__file__)), "keep_dbs.py")).read()
+    except OSError as e: log(f"keep_dbs.py unreadable: {e}"); return ""
+
+
 HOST_PY = r'''
 import json, os, re, shutil, stat, subprocess, sys, time
 A = json.loads(sys.stdin.read())
@@ -183,6 +189,19 @@ def _held_paths():
         if str(line).startswith("/"): out.add(os.path.realpath(line)); out.add(str(line))
     return out, bad
 _SIG = _sig(); HELD, HELD_BAD = _held_paths(); HELD_SORTED = sorted(HELD)
+def _keep_check(src):
+    """the check ot-delete uses (tools/fleet/keep_dbs.py, sent along by the hub): why a path that holds a database of COUNT's keep list stays"""
+    import types
+    m = types.ModuleType("keep_dbs")
+    try: exec(compile(src or "", "keep_dbs.py", "exec"), m.__dict__); f = m.refusal
+    except Exception as e:
+        w = f"the check against COUNT's keep list is not usable ({type(e).__name__}: {e})"
+        return lambda p: w
+    def check(p):
+        try: return f(p) or ""
+        except Exception as e: return f"the check against COUNT's keep list failed ({type(e).__name__}: {e})"
+    return check
+keep_check = _keep_check(A.get("keep_src"))
 def _fresh():
     """the lists are read again when one of them changed (a job queued after the run started is held too)"""
     global _SIG, HELD, HELD_BAD, HELD_SORTED
@@ -208,7 +227,7 @@ def held(p):
     for q in {rp, p}:                         # a held path below this one
         k = bisect.bisect_left(HELD_SORTED, q.rstrip("/") + "/")
         if k < len(HELD_SORTED) and HELD_SORTED[k].startswith(q.rstrip("/") + "/"): return "input of a live/queued job: " + HELD_SORTED[k]
-    return ""
+    return keep_check(p)                      # last: it hashes
 def say(msg):
     try:
         sys.stdout.write(msg + "\n"); sys.stdout.flush()
@@ -619,7 +638,7 @@ def released_main():
         print('SKIP: unreadable job record',flush=True);return
     def one(host):
         own=[r for r in rows if r['host']==host or {r['host'],host}=={'intel2','localhost'}]
-        args=dict(dry=dry,quiet_min=20,refs=REFS,released=own)
+        args=dict(dry=dry,quiet_min=20,refs=REFS,released=own,keep_src=keep_src())
         try:
             result=subprocess.run(['ssh','-o','ConnectTimeout=15','-o','BatchMode=yes',host,command],input=json.dumps(args),capture_output=True,text=True,timeout=900)
             return host,result
@@ -768,7 +787,7 @@ def main():
     def one(h):
         arg = dict(refs=REFS, inputs=GUARD_INPUTS, dry=dry, quiet_min=20, jobs=jobs, roots=roots, hand_idle_h=HAND_IDLE_H,
                    hand=[] if "--no-hand" in sys.argv else [(r, HAND_NEVER) for r in HAND_ROOTS],
-                   gate_roots=GATE_ROOTS, gate_idle_h=GATE_IDLE_H, mentions=MENTIONS,
+                   gate_roots=GATE_ROOTS, gate_idle_h=GATE_IDLE_H, mentions=MENTIONS, keep_src=keep_src(),
                    umbrella_gb=0 if "--no-umbrella" in sys.argv else UMBRELLA_GB)
         try:
             r = subprocess.run(["ssh", "-o", "ConnectTimeout=20", "-o", "BatchMode=yes", h, "cat > /tmp/ot-reaper-arg.json && python3 -c " +

@@ -413,3 +413,39 @@ def test_port_offset_raises_only_that_tap():
     out2, arr2 = _run_common("set ::env(OT_STB_COMMON) 1\nset ::env(OT_STB_PORT_OFFSETS) clk_t1=20\n")
     assert "OT_STB_COMMON target 40.0 over 2 tap ports" in out2, out2
     assert 60 - 8 - 20 < arr2["g1"] <= 60 and 40 - 8 - 20 < arr2["h0"] <= 40, (arr2, out2)
+
+
+FCLK_TREE = """
+port fclk_in_a p0
+cell a0 M_BUFx2_ASAP7_75t_R p0 p_a0 5
+cell a1 M_BUFx2_ASAP7_75t_R p_a0 p_a1 5
+for {set i 0} {$i < 120} {incr i} { cell r$i M_DFFHQNx1_ASAP7_75t_R p_a1 "" }
+cell a2 M_BUFx2_ASAP7_75t_R p_a0 p_a2 70
+cell ro M_DFFHQNx1_ASAP7_75t_R p_a2 ""
+set ::env(OT_STB_PORTS) {clk clk_t1 fclk_in_a}
+set ::env(OT_STB_CAP_PORTS_RE) {^(clk(_[a-z]+[0-9]+)?|fclk_in_a)$}
+set ::env(OT_STB_COMMON) tap
+"""
+
+
+def test_clock_guard_rehomes_only_inside_the_own_clock():
+    """STB-CLOCK-GUARD 12-25: with a forwarded ring clock in the balanced family, a late sink never leaves its clock.  The mock puts
+    all cells at one place, so without the guard the first candidate (a clk leaf) wins and the ring sink ro changes its clock."""
+    out, _ = _run_common(FCLK_TREE)
+    assert "OT_STB ERROR" not in out, out
+    moves = [ln.split() for ln in out.splitlines() if ln.startswith("OT_STB_REHOME move")]
+    assert any(m[3] == "ro/CLK" for m in moves) and any(m[3] == "fo/CLK" for m in moves), out
+    for m in moves:
+        dst = m[m.index("->") + 1]
+        assert (m[2] == "fclk_in_a") == (dst == "fclk_in_a"), (m, out)
+
+
+def test_taps_equal_and_fclk_floor():
+    """STB-TAPS-EQUAL 12-25: all taps of the tap clock get the latest tap's target; the ring clock is raised to the floor.  Off = per tap."""
+    out, _ = _run_common(FCLK_TREE)
+    assert "OT_STB_COMMON tap clk target 10.0" in out and "OT_STB_COMMON tap clk_t1 target 40.0" in out, out
+    assert "OT_STB_COMMON tap fclk_in_a target 10.0" in out, out
+    out, arr = _run_common(FCLK_TREE + "set ::env(OT_STB_TAPS_EQUAL) 1\nset ::env(OT_STB_FCLK_MIN_PS) 55\n")
+    assert "OT_STB_COMMON tap clk target 40.0" in out and "OT_STB_COMMON tap clk_t1 target 40.0" in out, out
+    assert "OT_STB_COMMON tap fclk_in_a target 55.0" in out, out
+    assert 40 - 8 - 20 < arr["h0"] <= 40, (arr, out)

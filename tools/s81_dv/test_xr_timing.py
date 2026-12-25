@@ -58,4 +58,32 @@ class TimingTest(unittest.TestCase):
                                          xrt_transport_sources={XRT_PATH:sha})))
             self.assertTrue(check_run_source(c,d,str(e)).startswith('ENTRY '))
 
+class MainXrtTest(unittest.TestCase):
+    """main's own ot_s81sl_xrt.sv is qualified; a changed file, another landing form or the unmeasured option is not"""
+    def contract(self, edit=b'', form=2, die_wide='none', row=()):
+        import hashlib, os
+        from unittest import mock
+        import layer_prog.slice_source as SS
+        import xr_timing as X
+        text = (Path(__file__).resolve().parents[2] / XRT_PATH).read_bytes() + edit
+        got = dict(xr='ot_s81sl_xrt1', xr_source_path=XRT_PATH, xr_ring_land=form, wrapper_chain=['ot_s81sl_slice'],
+                   source_sha256={XRT_PATH: hashlib.sha256(text).hexdigest()})
+        with tempfile.TemporaryDirectory() as d, mock.patch.object(SS, 'resolve', return_value=got), \
+                mock.patch.object(SS, 'bound_type_defines', return_value=tuple(row)), \
+                mock.patch.dict(os.environ, {'OT_S81_SELECTED_DEFINES': die_wide}):
+            os.environ.pop('OT_S81_SELECTED_ASBUILT_MANIFEST', None)
+            return X.source_contract(d, d, {'u_s_0N': dict(master='ot_s81sl_slice')})
+    def test_main_file_has_seven(self):
+        c = self.contract()
+        self.assertEqual(c['v_ctl_inject'], 7)
+        self.assertEqual(inject_cycles({'timing_contract': c}), 7)
+    def test_changed_file_refused(self):
+        with self.assertRaisesRegex(ValueError, 'unqualified selected XRT source'): self.contract(edit=b'// x\n')
+    def test_other_landing_form_refused(self):
+        for form in (0, 1, None):
+            with self.assertRaisesRegex(ValueError, 'landing form'): self.contract(form=form)
+    def test_unmeasured_option_refused(self):
+        for kw in (dict(die_wide='OT_S81SL_LI_NORM_JOIN'), dict(row=['OT_S81SL_LI_NORM_JOIN=1']), dict(row=['-DOT_S81SL_LI_NORM_JOIN'])):
+            with self.assertRaisesRegex(ValueError, 'was not measured with OT_S81SL_LI_NORM_JOIN'): self.contract(**kw)
+
 if __name__ == "__main__": unittest.main()

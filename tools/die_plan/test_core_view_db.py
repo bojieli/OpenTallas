@@ -297,12 +297,119 @@ def test_stage_stops_when_the_store_is_absent_or_wrong(tmp_path):
     assert (k / "macros/core.lef").read_bytes() != new
 
 
-def test_stage_leaves_an_unlisted_view_and_says_so(tmp_path):
+def test_stage_stops_at_an_unproven_view_and_leaves_the_kit(tmp_path):
     k, store, rows, _ = cuts_kit(tmp_path)
-    (k / "macros/core.lef").write_bytes(b"third")
+    (k / "macros/core.lef").write_bytes(b"MACRO core\nthird\n")
+    with pytest.raises(ValueError, match="CORE-VIEW-UNPROVEN core.lef"):
+        C.stage_kit(k, rows, store, log=lambda *_: None, accept="")
+    assert (k / "macros/core.lef").read_bytes() == b"MACRO core\nthird\n" and not (k / C.RECEIPT).exists()
+
+
+def test_a_stop_changes_no_other_view(tmp_path):
+    k, store, rows, _ = cuts_kit(tmp_path)
+    rows = {**rows, ("z.lef", "1" * 64): dict(name="z.lef", base_sha256="1" * 64, sha256="2" * 64, db_sha256="3" * 64)}
+    before = (k / "macros/core.lef").read_bytes()
+    (k / "macros/z.lef").write_bytes(b"MACRO z\n")
+    with pytest.raises(ValueError, match="z.lef"):
+        C.stage_kit(k, rows, store, log=lambda *_: None, accept="")
+    assert (k / "macros/core.lef").read_bytes() == before and not (k / "macros/core.odb.sha").exists()
+
+
+def test_an_accepted_view_is_named_by_sha_and_stands_in_the_receipt(tmp_path):
+    k, store, rows, _ = cuts_kit(tmp_path)
+    (k / "macros/core.lef").write_bytes(b"MACRO core\nthird\n")
+    sha = C._sha(b"MACRO core\nthird\n")
+    r = C.stage_kit(k, rows, store, log=lambda *_: None, accept="core.lef:" + sha[:12])
+    assert r[0]["status"] == "accepted" and json.loads((k / C.RECEIPT).read_text())["rows"][0]["by"] == C.ACCEPT
+    with pytest.raises(ValueError, match="CORE-VIEW-UNPROVEN"):
+        C.stage_kit(k, rows, store, log=lambda *_: None, accept="core.lef:" + "0" * 12)
+    for bad in ("core.lef", "core.lef:", "core.lef:12", "*"):
+        with pytest.raises(ValueError, match="is not <name>"):
+            C.stage_kit(k, rows, store, log=lambda *_: None, accept=bad)
+
+
+def test_a_view_of_another_database_stops(tmp_path):
+    k, store, rows, new = cuts_kit(tmp_path)
+    old = (k / "macros/core.lef").read_bytes()
+    side = k / "macros/core.odb.sha"
+    side.write_text("cd" * 32 + " " + C._sha(old) + "\n")
+    with pytest.raises(ValueError, match="names core database cdcdcdcdcdcd"):
+        C.stage_kit(k, rows, store, log=lambda *_: None, accept="")
+    assert (k / "macros/core.lef").read_bytes() == old
+    side.write_text("ab" * 32 + " " + C._sha(old) + "\n")
+    assert C.stage_kit(k, rows, store, log=lambda *_: None, accept="")[0]["status"] == "replaced"
+    assert side.read_text() == "ab" * 32 + " " + C._sha(new) + "\n"           # the kit names the database and the view it now holds
+
+
+def test_a_wrong_view_is_replaced_or_stops_and_is_never_accepted(tmp_path):
+    k, store, rows, new = cuts_kit(tmp_path)
+    lef, side = k / "macros/core.lef", k / "macros/core.odb.sha"
+    sha = C._sha(lef.read_bytes())
+    wrong = {("core.lef", sha): dict(db_sha256="cd" * 32, reason="drawn from another version")}
+    acc = "core.lef:" + sha
     said = []
-    assert C.stage_kit(k, rows, store, log=said.append)[0]["status"] == "unknown"
-    assert (k / "macros/core.lef").read_bytes() == b"third" and "WARNING core.lef" in said[0]
+    side.write_text("ef" * 32 + " " + sha + "\n")               # a third database: nobody knows what this kit is
+    with pytest.raises(ValueError, match="names core database efef"):
+        C.stage_kit(k, rows, store, log=said.append, accept=acc, wrong=wrong)
+    side.write_text("cd" * 32 + " " + sha + "\n")               # the wrong view's own database: no reason to stop, the view goes
+    assert [r["status"] for r in C.stage_kit(k, rows, store, log=said.append, accept="", wrong=wrong)] == ["replaced"]
+    assert lef.read_bytes() == new and side.read_text().startswith("ab" * 32) and any("drawn from another version" in x for x in said)
+    lef.write_bytes(b"MACRO core\nold\n")
+    for table in ({}, {x: r for x, r in rows.items() if x[1] != sha}):          # no right view for it: stop, whatever was accepted
+        with pytest.raises(ValueError, match="WRONG VIEW, drawn from another version"):
+            C.stage_kit(k, table, store, log=said.append, accept=acc, wrong=wrong)
+
+
+def test_a_view_the_generator_rewrote_is_reported_and_an_untouched_one_stops(tmp_path):
+    k, store, rows, new = cuts_kit(tmp_path)
+    lef, src = k / "macros/core.lef", tmp_path / "plan/core.lef"
+    src.parent.mkdir()
+    src.write_bytes(b"MACRO core\nplan\n")
+    lef.write_bytes(b"MACRO core\nplan\nOBS\n")
+    said = []
+    r, = C.stage_kit(k, rows, store, log=said.append, accept="", wrong={}, sources={"core.lef": src})
+    assert r["status"] == "rewritten" and r["source_sha256"] == C._sha(src.read_bytes()) and r["source_listed"] is False
+    assert json.loads((k / C.RECEIPT).read_text())["rows"] == [r] and any("rewritten by the generator" in x for x in said)
+    assert lef.read_bytes() == b"MACRO core\nplan\nOBS\n" and not (k / "macros/core.odb.sha").exists()      # nothing claims it is proven
+    stops = lambda **q: pytest.raises(ValueError, match=q.pop("match", "never compared"))      # noqa: E731
+    lef.write_bytes(src.read_bytes())
+    with stops():                                                             # as in the plan: untouched
+        C.stage_kit(k, rows, store, log=said.append, accept="", wrong={}, sources={"core.lef": src})
+    lef.write_bytes(b"MACRO core\nother\n")
+    for sources in (None, {}, {"core.lef": tmp_path / "absent.lef"}, {"x.lef": src}):          # no source to compare with
+        with stops():
+            C.stage_kit(k, rows, store, log=said.append, accept="", wrong={}, sources=sources)
+    lef.write_bytes(b"MACRO core\nold\n")                                      # a listed view is replaced whatever the plan's file was
+    assert [r["status"] for r in C.stage_kit(k, rows, store, log=said.append, accept="", wrong={}, sources={"core.lef": src})] == ["replaced"]
+    assert lef.read_bytes() == new
+
+
+def test_a_wrong_view_stops_untouched_and_rewritten(tmp_path):
+    k, store, rows, _ = cuts_kit(tmp_path)
+    lef, src = k / "macros/core.lef", tmp_path / "plan.lef"
+    src.write_bytes(b"MACRO core\nplan\n")
+    row = dict(db_sha256="cd" * 32, reason="drawn from another version")
+    for data, name in ((b"MACRO core\nplan\n", src.read_bytes()), (b"MACRO core\nplan\nOBS\n", src.read_bytes()), (b"MACRO core\nplan\nOBS\n", b"MACRO core\nplan\nOBS\n")):
+        lef.write_bytes(data)
+        with pytest.raises(ValueError, match="WRONG VIEW.*drawn from another version"):
+            C.stage_kit(k, rows, store, log=lambda *_: None, accept="core.lef:" + C._sha(data), wrong={("core.lef", C._sha(name)): row}, sources={"core.lef": src})
+
+
+def test_a_note_of_the_table_is_said(tmp_path):
+    k, store, rows, _ = cuts_kit(tmp_path)
+    t = tmp_path / "t.tsv"
+    t.write_text(t.read_text().rstrip("\n") + "\tdatabase not counted yet\n")
+    said = []
+    C.stage_kit(k, C.table(t), store, log=said.append, accept="", wrong={})
+    assert any("NOTE core.lef" in x and "database not counted yet" in x for x in said)
+
+
+@pytest.mark.parametrize("row", ["a.lef\t" + "1" * 64 + "\t" + "2" * 64, "a.lef\t" + "1" * 63 + "\t" + "2" * 64 + "\tx", "a.lef\t" + "1" * 64 + "\t" + "2" * 64 + "\t ",
+                                 "\n".join(["a.lef\t" + "1" * 64 + "\t" + "2" * 64 + "\tx"] * 2)])
+def test_a_bad_row_of_the_wrong_views_stops(tmp_path, row):
+    (tmp_path / "w.tsv").write_text(row + "\n")
+    with pytest.raises(ValueError):
+        C.wrong_views(tmp_path / "w.tsv")
 
 
 def test_a_kit_without_listed_cores_gets_no_receipt(tmp_path):
@@ -320,12 +427,14 @@ def test_two_rows_for_one_view_stop(tmp_path):
 def test_the_committed_table_reads():
     rows = C.table()
     assert rows
+    for n, s in C.wrong_views():                                # a wrong view is never the proven one
+        assert (n, s) not in rows or rows[(n, s)]["sha256"] != s
 
 
 def test_generation_calls_the_step_after_the_last_view_change():
     s = Path(C.__file__).with_name("gen_phys.py").read_text()
     assert s.count("core_view_db as _CVD") == 1
-    assert s.index("_CPA.stage_kit_cfg7_obs(") < s.index("_CVD.stage_kit(kd)") < s.index("srcs.append(f\"/work/rtl/{Path(f).name}\")")
+    assert s.index("_CPA.stage_kit_cfg7_obs(") < s.index("_CVD.stage_kit(kd, sources=") < s.index("srcs.append(f\"/work/rtl/{Path(f).name}\")")
 
 
 def test_a_repair_that_does_not_do_its_job_stops(tmp_path, monkeypatch):

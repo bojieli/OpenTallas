@@ -79,6 +79,7 @@ if {[info exists ::env(OT_S81_VPW_XR_MID)] && $::env(OT_S81_VPW_XR_MID) ne ""} {
   foreach i $vb_ffs {if {[regexp {[._/]g_xr[._/]} [$i getName]]} {lappend vb_xr $i} else {lappend vb_rest $i}}
   if {[llength $vb_vs]!=1 || ![llength $vb_xr]} {
     puts "OT_VPW_XR_MID SKIP vs_cores=[llength $vb_vs] xr_ffs=[llength $vb_xr]"
+    if {![llength $vb_xr]} {puts "OT_VPW_XR_MID no g_xr, skipped: this vpw has no shared XR registers to move (with XRB the copies stay at their banks)"}
   } else {
     set q [[lindex $vb_vs 0] getBBox]
     # VS centre to far bank centre, the metric FABLE-PD-S81-0855 matched against the stopped kits (t11 643 um -289 ps ..
@@ -238,7 +239,13 @@ foreach bt [$vb_b getBTerms] {
 if {$vb_tap eq ""} {error "OT_VPW_BANK no standard clock tap"}
 set vb_clk [open /work/vpw_bank_clock.tcl w]
 puts $vb_clk {if {[info exists ::env(OT_TAP_GROUP_RE)] && $::env(OT_TAP_GROUP_RE) ne "" && $::env(OT_TAP_GROUP_RE) ne {^(.*[._/]vp[._/]g_wr1[._/]u_w)[._/]}} {error "OT_VPW_BANK conflicts with an existing clock group; combine groups explicitly"}}
-if {$vb_xr_n} {puts $vb_clk {set ::env(OT_TAP_GROUP_RE) {^(.*[._/]vp[._/]g_wr1[._/]u_w)[._/](?!g_xr[._/])}}} else {puts $vb_clk {set ::env(OT_TAP_GROUP_RE) {^(.*[._/]vp[._/]g_wr1[._/]u_w)[._/]}}}
+# XRB (OT_S81SL_VP_XRB): the per-bank copies g_xrb.g_b[k] (2 x ~900 FFs) stay beside their bank and take the nearest tap; in the group they would put ~2350 on one tap (limit 600).
+set vb_xrb_n 0
+foreach i $vb_ffs {if {[regexp {[._/]g_xrb[._/]} [$i getName]]} {incr vb_xrb_n}}
+if {$vb_xrb_n} {
+  puts $vb_clk {set ::env(OT_TAP_GROUP_RE) {^(.*[._/]vp[._/]g_wr1[._/]u_w)[._/](?!g_xrb?[._/])}}
+  puts "OT_VPW_BANK_CLOCK $vb_xrb_n g_xrb FFs are not in the tap group"
+} elseif {$vb_xr_n} {puts $vb_clk {set ::env(OT_TAP_GROUP_RE) {^(.*[._/]vp[._/]g_wr1[._/]u_w)[._/](?!g_xr[._/])}}} else {puts $vb_clk {set ::env(OT_TAP_GROUP_RE) {^(.*[._/]vp[._/]g_wr1[._/]u_w)[._/]}}}
 puts $vb_clk "set ::env(OT_TAP_GROUP_FIXED) {$vb_group:$vb_tap}"
 close $vb_clk
 puts "OT_VPW_BANK_CLOCK $vb_tap at [expr {$vb_td/double($vb_u)}]um from bank centroid"

@@ -148,9 +148,9 @@ def start_shifts(view, s, k, pads):
     T = {}
     for c in range(4):
         for r in range(4):
-            v = x(c, cl, 0) if near else x(c, f"c16_{s}_{nb}", 0) + x(c, f"c16_{s}_{nb}", 2) + x(c, cl, 0)
-            if r >= 2:
-                v += x(c, cl, 2)
+            # QCRB3 12-25: every row entry b_d of the column chain (rows 1 and 3 are partition-internal: delta 0 unless an INNER row re-sizes them)
+            v = x(c, cl, 0) if near else sum(x(c, f"c16_{s}_{nb}", q) for q in range(4)) + x(c, cl, 0)
+            v += sum(x(c, cl, q) for q in range(1, r + 1))
             T[(c, r)] = v + pads[c]
     return T
 

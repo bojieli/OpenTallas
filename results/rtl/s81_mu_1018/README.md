@@ -1,5 +1,7 @@
 # MU.TOK (S81): multi-user programme bench on the real dsdv_seq_host (MU-S81/TOK, 2026-10-19)
 
+> **Older programme, not today's die (12-25):** its dates were compiled without the two vector-processor stages of the built S81 die (`OT_S81SL_VP_SRAMREG`, `OT_S81SL_VP_CFX`). Do not use its dates for T28 or later. The files are kept unchanged; their sha256 stay valid.
+
 The question is whether the S81 sequencer can run the static shift calendar: user k runs the single-user layer programme
 shifted by shift_k, with its own {user, pos, tok} context, and user 0 stays cycle-identical. The vehicle is the smallest
 component that holds the mechanism. That is the real `dsdv_seq_host` (L0 link, L1 `dsdv_sh_sq` with
