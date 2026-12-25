@@ -10,8 +10,10 @@
 //   fwd_lrst_n_o   active low like its receiver.  The link end's own output is HIGH while the KV die is in reset (its request register
 //                  resets to 0), so the last register of this chain sits here: cleared with the die reset pad, falling with it, and low until that
 //                  pad has been released.  The binder shortens the chain in front by this one register: same date as before.
-// The input chain has no reset: the package reset must stay low until it is flushed (rom_rst_n_i's lane + STG edges of clock).
-module ot_pair_rom_out #(parameter integer STG = 6) (
+// The lane from the HOST and trv have no reset, and the package reset also stops the PLL: when the clock returns they still hold
+// the levels from before.  So the release waits FLUSH clock edges after por_n_i has risen, whatever the lane says.  FLUSH must be
+// longer than the lane of rom_rst_n_i, and shorter than the reserve of ot_pair_boot_hold if the HOST releases at once.
+module ot_pair_rom_out #(parameter integer STG = 6, FLUSH = 256) (
     input  wire clk,
     input  wire ck_i,
     input  wire por_n_i,        // active low, asynchronous
@@ -23,6 +25,9 @@ module ot_pair_rom_out #(parameter integer STG = 6) (
     output wire fwd_epoch_o,
     output wire fwd_lrst_n_o
 );
+    localparam integer CW = $clog2(FLUSH + 1);
+    (* keep = "true" *) reg [CW-1:0] fl;                                           // edges since por_n_i rose, saturating
+    wire flushed = (fl == FLUSH[CW-1:0]);
     initial if (STG < 4) $error("ot_pair_rom_out: STG >= 4 required");
     (* keep = "true" *) reg [STG-4:0] trv;                                        // travel, resetless
     (* keep = "true", dont_touch = "true", async_reg = "true" *) reg [1:0] rel;    // release of por_n_i on clk
@@ -30,8 +35,8 @@ module ot_pair_rom_out #(parameter integer STG = 6) (
     (* keep = "true", dont_touch = "true" *) reg lr_q;                            // drives only the pad
     always @(posedge clk) trv <= (trv << 1) | (STG - 3)'(rom_rst_n_i);
     always @(posedge clk or negedge por_n_i)
-        if (!por_n_i) begin rel <= 2'b00; rst_q <= 1'b0; lr_q <= 1'b0; end
-        else          begin rel <= {rel[0], trv[STG-4]}; rst_q <= rel[1]; lr_q <= fwd_lrst_n_i & rst_q & rel[1]; end
+        if (!por_n_i) begin fl <= {CW{1'b0}}; rel <= 2'b00; rst_q <= 1'b0; lr_q <= 1'b0; end
+        else          begin if (!flushed) fl <= fl + 1'b1; rel <= {rel[0], trv[STG-4] & flushed}; rst_q <= rel[1]; lr_q <= fwd_lrst_n_i & rst_q & rel[1]; end
     assign rom_ck_o = ck_i;
     assign rom_rst_n_o = rst_q;
     assign fwd_epoch_o = fwd_epoch_i;
