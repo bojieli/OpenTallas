@@ -272,3 +272,34 @@ def test_both_markers_travel_together(tmp_path):
     (tmp_path / SAC.TRIAL_MARKER).write_text(json.dumps(dict(do_not_count=True, flag="--trial", findings=["SVC_TORN_WORD x"])))
     d = SAC.bind_do_not_count(tmp_path)
     assert d["flag"] == "--trial, svc zero-cycle options" and len(d["findings"]) == 2 and d["do_not_count"] is True
+
+
+def closure(run_bind, kind):
+    return next(c.cell_contents for c in run_bind.__closure__ if isinstance(c.cell_contents, kind) and (kind is not dict or "partition_types" in c.cell_contents))
+
+
+@pytest.mark.parametrize("opts,scoped,stop,marked", [
+    (OPTS, True, "", True),
+    (OPTS, False, "", True),                                    # released per plan row: a full bind may carry them, but never uncounted
+    (OPTS[1:], True, "SVC_OPTIONS_INCOMPLETE type a", False),
+    (["OT_SVC_SRX=16"], False, "", False),
+])
+def test_cmd_bind_hands_the_plan_rows_to_the_check(run_bind, tmp_path, opts, scoped, stop, marked):
+    """the row's verilog_defines reach zero_cycle_options() through cmd_bind itself, not only in a direct call"""
+    closure(run_bind, dict)["partition_types"].update(a=dict(verilog_defines=opts), b=dict(verilog_defines=["OT_X"]), c={})
+    rc, B, rep = run_bind(clean, scoped=scoped)
+    assert rc == (1 if stop else 0) and any(str(e).startswith(stop) for e in rep["errors"]) is bool(stop)
+    d = SAC.bind_do_not_count(tmp_path / "out")
+    assert bool(d) is marked and (not marked or "type a" in d["findings"][0])
+
+
+def test_a_row_is_judged_with_the_die_wide_defines(tmp_path):
+    stop = SAC.zero_cycle_options(OPTS[:2], {"a": OPTS[2:]}, tmp_path, True)
+    assert len(stop) == 1 and stop[0].startswith("SVC_OPTIONS_INCOMPLETE the as-built manifest")      # type a itself has all four
+    assert "type a" in SAC.bind_do_not_count(tmp_path)["findings"][0]
+
+
+def test_a_leading_dash_d_in_the_manifest_is_the_same_define(tmp_path):
+    assert SAC.zero_cycle_options(["-D" + o for o in OPTS], {}, tmp_path, True) == []
+    assert SAC.bind_do_not_count(tmp_path)["do_not_count"] is True
+    assert "INCOMPLETE" in SAC.zero_cycle_options(["-D" + o + "=1" for o in OPTS[:3]], {}, tmp_path, True)[0]
