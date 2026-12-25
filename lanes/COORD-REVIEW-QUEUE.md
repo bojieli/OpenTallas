@@ -105611,3 +105611,4 @@ intel3: ok
   epyc13 ? GB free, change n/a GB, top writer: no process >1 MB/min (container/overlay writes not per pid)
   intel2 ? GB free, change n/a GB, top writer: no process >1 MB/min (container/overlay writes not per pid)
   intel3 ? GB free, change n/a GB, top writer: no process >1 MB/min (container/overlay writes not per pid)
+- 2026-12-24 18:45 PST FLEET load table: 2026-12-25T02:45:03Z | intel2 120.24/112 443GB MemAvailable, disk 96% used | epyc7 91.09/96 477GB MemAvailable, disk 99% used | epyc8 68.42/96 308GB MemAvailable, disk 99% used | epyc9 71.03/96 388GB MemAvailable, disk 97% used | epyc10 90.42/96 98GB MemAvailable, disk 97% used | epyc13 130.77/96 458GB MemAvailable, disk 97% used | epyc14 101.90/96 351GB MemAvailable, disk 98% used | intel3 83.04/112 261GB MemAvailable, disk 96% used
