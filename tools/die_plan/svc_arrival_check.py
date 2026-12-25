@@ -17,6 +17,11 @@ padded P.V output, so each slice is dated by its own stretches (record field so_
 (SVC_SO_PATH; the hardware does not report a gather word one cycle off).  Not checked here: the rs_pvslot* windows themselves, the compiler dates, equal latency inside the attention
 engines of the two cores, and added stages inside the dn / sx paths of a core (INTERNAL_HOP and FX are constants).
 
+With -DOT_SVC_GDX every slice has a start offset (0..127 cycles, loaded by the boot CFG frame).  The check then derives the
+smallest offsets that make all nodes meet (start_offsets) and judges the nodes, the P.V return and the SO dates with them;
+pv_pad = the stages to add per slice on its P.V output word to level its half.  While the E - W GO offset is not given, the
+offsets hold inside each half only.
+
 The score exchange (dsdv_svc_sx / dsdv_svc_sx_hrow) is a static schedule: a node adds operand a + operand b when they
 arrive and latches a sticky fault when a_v != b_v (dsdv_svc_sx_hrow.sv "wire mis").  Derivation of the arrival law
 (rtl/dsrom_sys/s81_dv/svc_rs unless stated):
@@ -404,10 +409,11 @@ def nbits_of(stages):
 
 # ------------------------------------------------------------------ arrival
 class Model:
-    def __init__(self, roles, lane, cut, sin, sout, e_off=0, spv=None):
+    def __init__(self, roles, lane, cut, sin, sout, e_off=0, spv=None, start=None):
         self.rs, self.sx, self.lane, self.cut, self.sin, self.sout = roles["rs"], roles["sx"], lane, cut, sin, sout
         self.spv = sout if spv is None else spv          # att -> rs seam of the P.V output word alone
         self.e_off = e_off
+        self.start = dict(start or {})                   # start offset of the slice's program behind gd (RTL OT_SVC_GDX)
         self._cs = {}
 
     def cs(self, s):
@@ -427,7 +433,9 @@ class Model:
     def share(self, s):
         t, terms, e = self.cs(s)
         gd = self.rs[s] >> 14
-        return t + gd + self.cut[s] + self.sin[s], terms + [f"gd{s:02d}={gd}", f"in cut {self.cut[s]}+seam {self.sin[s]}"], e
+        k = self.start.get(s, 0)
+        return (t + gd + k + self.cut[s] + self.sin[s],
+                terms + [f"gd{s:02d}={gd}"] + ([f"start offset {k}"] if k else []) + [f"in cut {self.cut[s]}+seam {self.sin[s]}"], e)
 
     def leaf(self, s):
         t, terms, e = self.share(s)
@@ -464,6 +472,42 @@ class Model:
                                 b_halves=sorted("E" if x >= 8 else "W" for x in eb),
                                 cross=(max(ea) >= 8) != (max(eb) >= 8)))
         return res
+
+    def leaves(self, u, code, depth=0):
+        """the slices whose own score beat is in the operand of slice u with source code `code`"""
+        need(depth < 40 and 1 <= code <= 5, f"sx role: bad source code {code} at {u}")
+        if code == 1:
+            return {u}
+        f = code - 2
+        n = nbr(u, f)
+        c = (self.sx[n] >> (6 + 3 * ((f + 2) % 4))) & 7
+        if c == 6:
+            return self.leaves(n, self.sx[n] & 7, depth + 1) | self.leaves(n, (self.sx[n] >> 3) & 7, depth + 1)
+        return self.leaves(n, c, depth + 1)
+
+    def solve_start(self, across):
+        """the smallest start offsets that make both operands of every node meet.  The nodes form one binary tree over the 16
+        slices, so delaying all slices of the earlier operand never disturbs a node below it.  across = False: the node that
+        joins the two halves is left alone (the E - W GO offset is not known) and each half starts at offset 0."""
+        half = lambda ls: {x >= 8 for x in ls}
+        pairs = []
+        for s in range(16):
+            ga, gb = self.sx[s] & 7, (self.sx[s] >> 3) & 7
+            if ga:
+                pairs.append((s, ga, gb, self.leaves(s, ga), self.leaves(s, gb)))
+        self.start = {s: 0 for s in range(16)}
+        for s, ga, gb, la, lb in sorted(pairs, key=lambda p: len(p[3] | p[4])):
+            need(not la & lb, f"sx role: node {s} adds a slice to itself")
+            if half(la) != half(lb) and not across:
+                continue
+            d = self.operand(s, ga)[0] - self.operand(s, gb)[0]
+            for x in (lb if d > 0 else la):
+                self.start[x] += abs(d)
+        for grp in ([range(16)] if across else [range(8), range(8, 16)]):
+            low = min(self.start[x] for x in grp)
+            for x in grp:
+                self.start[x] -= low
+        return dict(self.start)
 
     def scatter_in(self, s, f, depth=0):
         """time the scatter beat reaches slice s's pin flop on face f"""
@@ -544,7 +588,12 @@ def census(tree, roles, m, m0):
     ]
 
 
-def run(bind, tree, baseline="bound", e_off=None, use_go_file=True):
+START_MAX = 127                                          # 7 bits a slice in the boot CFG frame
+
+
+def run(bind, tree, baseline="bound", e_off=None, use_go_file=True, start=None):
+    """start: True = the slices have start offsets (default: the bind defines OT_SVC_GDX); the offsets are then derived here
+    and reported (start_offsets, pv_pad), and the nodes are judged with them"""
     bind = Path(bind)
     src = Sources(bind, tree)
     roles = load_roles(src)
@@ -583,8 +632,14 @@ def run(bind, tree, baseline="bound", e_off=None, use_go_file=True):
     if use_go_file and e_off is None and gof.is_file():
         e_off, src_off = int(json.loads(gof.read_text())["e_minus_w"]), str(gof)
     m = Model(roles, lane, cut, sin, sout, e_off or 0, spv)
+    start = "OT_SVC_GDX" in src.defines if start is None else start
+    offs = m.solve_start(across=e_off is not None) if start else None
+    offsets = offs and {f"{s:02d}": v for s, v in sorted(offs.items())}
     nodes = m.nodes()
     errors, undet = [], []
+    if offs and max(offs.values()) > START_MAX:
+        errors.append(dict(code="SVC_START_RANGE", why=f"a start offset above {START_MAX} cycles is needed: "
+                           + ", ".join(f"{s:02d}={v}" for s, v in sorted(offs.items()) if v > START_MAX)))
     for n in nodes:
         if n["cross"] and e_off is None:
             need(n["a_halves"] and set(n["a_halves"]) != set(n["b_halves"]), "root node halves")
@@ -608,10 +663,12 @@ def run(bind, tree, baseline="bound", e_off=None, use_go_file=True):
     nominal = roles["hop"] - INTERNAL_HOP
     m0 = Model(roles, lambda k, a, b: nominal, zero, zero, zero, 0)
     pv = {s: m.pv_at_entry(s, v) - m0.pv_at_entry(s, v) for s, v in sorted(roles["pvs"].items())}
-    pv_lat = {}
+    pv_lat, pad = {}, {}
     for half, own in (("W", [s for s in pv if s < 8]), ("E", [s for s in pv if s >= 8])):
         # the return tree merges without arbitration and the compiler books ONE P.V latency: every owner of a half
         # must arrive with the same delay (windows are back to back, and exchange words interleave in them)
+        for s in own:                                    # stages to add on the slice's P.V output word to level the half
+            pad[s] = max(pv[x] for x in own) - pv[s]
         if len({pv[s] for s in own}) > 1:
             errors.append(dict(code="SVC_PV_UNEQUAL", half=half, drift={f"{s:02d}": pv[s] for s in own}))
         elif own:
@@ -623,7 +680,7 @@ def run(bind, tree, baseline="bound", e_off=None, use_go_file=True):
     so_paths = None
     if roles["hop"] == INTERNAL_HOP:
         try:
-            so_paths = svc_cycles.paths_of(dict(lanes=lanes, slices=slices))
+            so_paths = svc_cycles.paths_of(dict(lanes=lanes, slices=slices, start_offsets=offsets))
             bad = svc_cycles.path_mismatches(so_paths, {f"{s:02d}": v for s, v in pv.items()})
         except (KeyError, ValueError) as e:
             bad = [f"{type(e).__name__}: {e}"]
@@ -637,15 +694,17 @@ def run(bind, tree, baseline="bound", e_off=None, use_go_file=True):
                 e_minus_w=e_off, e_minus_w_source=src_off,
                 misaligned_nodes=sum(n["status"] == "MISMATCH" for n in nodes), torn_words=len(torn),
                 pv_drift={f"{s:02d}": v for s, v in pv.items()}, pv_lat_add=pv_lat,
+                start_offsets=offsets,
+                pv_pad={f"{s:02d}": v for s, v in sorted(pad.items())},
                 errors=errors, undetermined=undet, nodes=nodes, torn=torn, other_unequal_svc_sinks=other,
                 slices=slices, lanes=lanes, so_paths=so_paths,
                 census=census(tree, roles, m, m0))
 
 
-def report(bind, tree, baseline="bound", e_off=None, use_go_file=True):
+def report(bind, tree, baseline="bound", e_off=None, use_go_file=True, start=None):
     """run(), with anything that cannot be read or recognised turned into an UNDETERMINED record"""
     try:
-        return run(bind, tree, baseline, e_off, use_go_file)
+        return run(bind, tree, baseline, e_off, use_go_file, start)
     except Exception as e:  # noqa: BLE001 - a crash is "cannot determine", never a pass
         return dict(schema="opentallas.die_plan.svc_arrival.v1", verdict="UNDETERMINED", bind=str(bind), errors=[],
                     adoption_ok=False, conditions=[ROOT], functional_signoff_ok=False,
@@ -672,6 +731,7 @@ def stop_findings(rep):
     nodes += [e for e in rep.get("errors") or [] if e.get("code") == "SVC_ARRIVAL_MISMATCH" and e.get("a") is None]   # per-node errors repeat the MISMATCH nodes
     nodes += [e for e in rep.get("errors") or [] if e.get("code") == "SVC_PV_UNEQUAL"]      # unequal P.V delay of a half: words collide at a merge
     nodes += [e for e in rep.get("errors") or [] if e.get("code") == "SVC_SO_PATH"]         # a gather word beside its date: silent in hardware
+    nodes += [e for e in rep.get("errors") or [] if e.get("code") == "SVC_START_RANGE"]     # the boot CFG frame cannot carry the offset
     return torn, nodes
 
 
@@ -850,6 +910,8 @@ def main(argv=None):
     ap.add_argument("--tree", required=True)
     ap.add_argument("--baseline", choices=("bound", "asbuilt"), default="bound")
     ap.add_argument("--go-offset", type=int, help="cs(rsv_11) - cs(rsv_05) in cycles")
+    ap.add_argument("--start-offsets", action="store_true",
+                    help="judge as if the bind had -DOT_SVC_GDX (default: only when it defines it): derive the slices' start offsets")
     ap.add_argument("--json")
     ap.add_argument("--tsv")
     ap.add_argument("--event-base", help="the live plan the switch replaces")
@@ -861,7 +923,7 @@ def main(argv=None):
         r = event_check(a.bind_dir, a.tree, a.event_base, a.event_plan)
         print("SVC_APPLY " + json.dumps(r))
         return 0 if r["admit"] else 1
-    rep = report(a.bind_dir, a.tree, a.baseline, a.go_offset)
+    rep = report(a.bind_dir, a.tree, a.baseline, a.go_offset, start=a.start_offsets or None)
     torn, nodes = stop_findings(rep)
     allowed = bool(torn or nodes) and (a.allow_torn_words or allow_from_env())
     rep["override"] = dict(flag="--allow-torn-words", env=OVERRIDE_ENV, torn_words=len(torn), misaligned_nodes=len(nodes)) if allowed else None
@@ -874,6 +936,10 @@ def main(argv=None):
         Path(a.tsv).write_text("\n".join(rows) + "\n")
     print(f"svc_arrival_check: {rep['verdict']} baseline={a.baseline} misaligned_nodes={rep.get('misaligned_nodes')} "
           f"torn_words={rep.get('torn_words')}")
+    if rep.get("start_offsets"):
+        print("   start offsets:", " ".join(f"{s}={v}" for s, v in rep["start_offsets"].items()))
+    if any((rep.get("pv_pad") or {}).values()):
+        print("   stages to add on the P.V output word:", " ".join(f"{s}={v}" for s, v in rep["pv_pad"].items() if v))
     print("   conditions:", ", ".join(rep.get("conditions", [])), "(blocks svc functional sign-off / count only)")
     for u in rep.get("undetermined", []):
         print("  ", u["code"], u.get("reason") or f"sid {u['sid']} needs e_minus_w {u['required_e_minus_w']}")
