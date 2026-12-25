@@ -63,17 +63,18 @@ def test_tap_clocks_are_pooled_by_samples_and_a_single_clock_stands_alone(tmp_pa
 
 @needs_tcl
 @pytest.mark.parametrize("percl,bad", [("", 0), (BRIDGE, 1), ("fclk_in_a {5 300.0} fclk_in_b {5 310.0}", 0)])
-def test_no_usable_measurement_refuses_instead_of_taking_the_plan_value(tmp_path, percl, bad):
+def test_no_usable_measurement_is_a_loud_mark_and_never_an_error(tmp_path, percl, bad):
     r = _tcl(_kit(tmp_path / "k"), percl, "ot_vclk_tt_bind vclk", bad)
-    assert r.returncode != 0 and "OT_TT_VCLK REFUSED" in r.stderr and "LATENCY" not in r.stdout
+    assert r.returncode == 0, r.stderr
+    assert "OT_TT_VCLK MARK NOT MEASURED, plan value used" in r.stdout and "LATENCY" not in r.stdout and "OT_TT_VCLK measured" not in r.stdout
 
 
 @needs_tcl
 @pytest.mark.parametrize("used,ok", [(342.112, True), (323.0, True), (321.0, False), (250.0, False)])
-def test_a_value_more_than_20_ps_off_the_built_tree_is_refused(tmp_path, used, ok):
+def test_a_value_more_than_20_ps_off_the_built_tree_is_marked(tmp_path, used, ok):
     r = _tcl(_kit(tmp_path / "k"), BRIDGE, f"ot_vclk_tt_check {used}")
-    assert (r.returncode == 0) is ok
-    assert ("OT_TT_VCLK REFUSED" in r.stderr) is not ok
+    assert r.returncode == 0, r.stderr
+    assert ("OT_TT_VCLK MARK MOVED" in r.stdout) is not ok and ("PASS" in r.stdout) is ok
 
 
 def test_the_reference_is_the_one_sign_off_takes(tmp_path):
@@ -92,12 +93,28 @@ def test_a_kit_whose_sign_off_keeps_the_sdc_value_is_left_alone(tmp_path):
     assert r.returncode == 0 and "USED=<>" in r.stdout and "LATENCY" not in r.stdout
 
 
-def test_every_step_that_times_ports_in_tt_uses_it_and_the_kit_stops():
+def test_every_step_that_times_ports_in_tt_uses_it():
     t = (HERE / "tt_setup_repair.tcl").read_text()
     assert t.index("ot_vclk_tt_bind $virt") > t.index("\not_tt_est\n") and t.index("ot_vclk_tt_check $ot_tt_vclk") < t.index("write_db $out")
     g = (HERE / "postcts_gate.tcl").read_text()
-    assert g.index("ot_vclk_tt_bind $ot_pg_virtual") < g.index("set ws [expr")
+    assert g.index("ot_vclk_tt_bind $ot_pg_virtual") < g.index("set ws [expr") and '\\"port_vclk\\": \\"$ot_pg_port_vclk\\"' in g
     s = (HERE / "gen_phys.py").read_text()
-    line = next(x for x in s.splitlines() if "OT_TT_VCLK REFUSED" in x)
-    assert "FAIL_POSTCTS" in line and "rc=4" in line
     assert s.count("stage_tt_vclk(kd)") == s.count('kd / "tt_setup_repair.tcl")') + s.count('for _f in ("tt_setup_repair.tcl"') + 1
+
+
+def _mark_shell(tmp_path, logs):
+    """the kit runner's own mark lines, executed in a scratch folder"""
+    s = (HERE / "gen_phys.py").read_text()
+    i = s.index("rm -f /work/OT_TT_VCLK_MARK.txt")
+    code = s[i:s.index("fi; fi; fi; fi; ", i)] + "fi"
+    for n, txt in logs.items():
+        (tmp_path / n).write_text(txt)
+    return subprocess.run(["bash", "-c", "rc=0; " + code.replace("/work/", f"{tmp_path}/") + "; echo rc=$rc"], text=True, capture_output=True)
+
+
+def test_the_runner_collects_marks_and_never_stops_on_one(tmp_path):
+    f = tmp_path / "OT_TT_VCLK_MARK.txt"
+    r = _mark_shell(tmp_path, {"tt_setup_repair.log": "x\nOT_TT_VCLK MARK MOVED: a\n", "tt_setup_measure_grt.log": "OT_TT_VCLK MARK NOT MEASURED b\n"})
+    assert "rc=0" in r.stdout and f.read_text().splitlines() == ["OT_TT_VCLK MARK MOVED: a", "OT_TT_VCLK MARK NOT MEASURED b"]
+    r = _mark_shell(tmp_path, {"tt_setup_repair.log": "OT_TT_VCLK measured 342\n", "tt_setup_measure_grt.log": ""})
+    assert "rc=0" in r.stdout and not f.exists()          # a mark of an earlier run does not stay
