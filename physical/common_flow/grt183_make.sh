@@ -254,6 +254,25 @@ OT_LAYER_TCL
   if head -n 1 "$SD/detail_route.tcl" | grep -qF "OT_GRT_ABORT gate"; then LGL=2; else LGL=1; fi
   sed -i "${LGL}i source $W/grt_layer_gate.tcl ;# OT_GRT_LAYER gate" "$SD/detail_route.tcl"
 fi
+# DIE-PADS 12-25 (COORD): detailed route of an S81 die block starts only when every pad the die needs over the block (power via-stack sites, clock / reset pads) is
+# blocked in the routed database (die_pads_block.py; pads from the database by the sign-off rule).  Kits built before the stack13 keepout had no blockage: leaf t1,
+# leaf t15 and eng t1 were routed through the pads.  Left out are only
+# blocks that end below M8 and kits that name another die (freeze / budget / provenance file); never decided by the block's name: columns are col_h9_* / col_h10_*.
+# Any answer but "blocked" holds, a check that could not run included.  Override:
+# OT_ALLOW_DIE_PADS_UNBLOCKED=<reason> in the launch environment.  Sourced after the abort and layer gates.
+if [ -f "$SD/detail_route.tcl" ] && ! grep -qF "OT_DIE_PADS gate" "$SD/detail_route.tcl"; then
+  if [ ! -f "$W/die_pads_block.py" ] || [ ! -f "$W/odb_short_scan.py" ]; then
+    echo "OT_DIE_PADS NOT-RUN: die_pads_block.py or odb_short_scan.py is not in this kit (generated before the gate shipped): the die pads are not checked before detailed route"
+  else
+    cat > "$W/die_pads_gate.tcl" <<OT_PADS_TCL
+set ot_dp_rc [catch {exec python3 -I $W/die_pads_block.py gate $W \$::env(RESULTS_DIR)/5_1_grt.odb 2>@1} ot_dp_out]
+puts \$ot_dp_out
+if {\$ot_dp_rc} { error "OT_DIE_PADS_HOLD the die's pads over this block are not shown to be blocked: detailed route refused" }
+OT_PADS_TCL
+    DPL=$(( $(grep -cE "OT_GRT_ABORT gate|OT_GRT_LAYER gate" "$SD/detail_route.tcl") + 1 ))
+    sed -i "${DPL}i source $W/die_pads_gate.tcl ;# OT_DIE_PADS gate" "$SD/detail_route.tcl"
+  fi
+fi
 # CONG-MACROS-UNKNOWN 12-16: a kit with macro LEFs and no review/macros.tsv gets its macros from its placed ODB at the top of the GRT
 # stage (placement final, the GRT has not loaded its design yet): failfast_rules.py cong-macros -> run/results/.../ot_cong_macros.tsv.
 # The overflow judge reads that file and never starts OpenROAD itself; without it the class of an overflow stop is UNLOCATED
