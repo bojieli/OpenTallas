@@ -105,6 +105,14 @@ module tb_s81sl_xs4_equiv (input wire clk);
         r_rst_n <= rst_n; r_gv <= g_v; r_gf <= g_fam; r_gi <= g_idx; r_gd <= g_d; r_isv <= is_v; r_isd <= is_d;
     end
 `endif
+    // compare window closed after an in-flight reset: 30 edges; a relay longer than 14 edges lets reset-free payload of pre-reset beats
+    // (xw_v = 0) arrive later than that, so it is RLY + 16 there (the program restarts at + 24, its first valid word comes after + 200)
+`ifdef XS4_TB_RELAY
+    localparam integer RSTW = RLY > 14 ? RLY + 16 : 30;
+`else
+    localparam integer RSTW = 30;
+`endif
+    integer rst_v = 0;                                                  // valid words of either side inside the closed window's tail
     wire a_xwv, a_f, b_xwv, b_f; wire [1100:0] a_xw, b_xw;
     ot_s81sl_xs_refm u_a (.clk(clk), .rst_n(r_rst_n), .g_v(r_gv), .g_fam(r_gf), .g_idx(r_gi), .g_d(r_gd),
         .is_v(r_isv), .is_d(r_isd), .xw_v(a_xwv), .xw_d(a_xw), .fault(a_f));
@@ -213,21 +221,21 @@ module tb_s81sl_xs4_equiv (input wire clk);
         // compare every edge (outputs of this edge are the values before the update)
 `ifdef XS_TB_XBPIPE
         // XBPIPE: same power-up note as RDQ below (unreset controller bits, xw_v = 0, reset released at 14)
-        if (cyc > RLY + 9 && !(rstat > 0 && cyc >= rstat && cyc < rstat + 30)) begin
+        if (cyc > RLY + 9 && !(rstat > 0 && cyc >= rstat && cyc < rstat + RSTW)) begin
 `elsif OT_S81SL_XS4_NARROW
         // NARROW: same power-up note as RDQ below, with the 11-edge relay (compare from cyc RLY + 9; reset released at 14)
-        if (cyc > RLY + 8 && !(rstat > 0 && cyc >= rstat && cyc < rstat + 30)) begin
+        if (cyc > RLY + 8 && !(rstat > 0 && cyc >= rstat && cyc < rstat + RSTW)) begin
 `elsif OT_S81SL_XS4_RDQ
         // RDQ: the reference is the default form with its INPUTS RLY edges late, the DUT has its read OUTPUTS 2 edges late.  The two differ
         // only where an output does not come from an input: the power-up level of l_sv (controller bits, no reset) reaches xw_d[282:281]
         // at cyc 10 in the reference and at cyc 12 in the DUT, with xw_v = 0 and rst_n still low (first release cyc 14).  Compare from 12.
-        if (cyc > 11 + `OT_S81SL_XS4_RHOP + `OT_S81SL_XS4_PHOP && !(rstat > 0 && cyc >= rstat && cyc < rstat + 30)) begin
+        if (cyc > 11 + `OT_S81SL_XS4_RHOP + `OT_S81SL_XS4_PHOP && !(rstat > 0 && cyc >= rstat && cyc < rstat + RSTW)) begin
 `elsif OT_S81SL_XS4_XOUT_TB
         // XOUT (S81-DSDV-OUTLINE 12-17): same power-up note as RDQ: the unreset controller bits reach xw_d[282:281] (xw_v = 0, rst_n low,
         // first release cyc 14) at cyc 10 in the reference and at cyc 10 + XOUT - 1 in the DUT.  Compare from 10 + XOUT.
-        if (cyc > 9 + `OT_S81SL_XS4_XOUT && !(rstat > 0 && cyc >= rstat && cyc < rstat + 30)) begin
+        if (cyc > 9 + `OT_S81SL_XS4_XOUT && !(rstat > 0 && cyc >= rstat && cyc < rstat + RSTW)) begin
 `else
-        if (cyc > 2 && !(rstat > 0 && cyc >= rstat && cyc < rstat + 30)) begin
+        if (cyc > 2 && !(rstat > 0 && cyc >= rstat && cyc < rstat + RSTW)) begin
 `endif
             if (a_f !== b_f) begin mism_f = mism_f + 1; if (mism_f <= 3) $display("MISMATCH fault cyc=%0d ref=%0d dut=%0d", cyc, a_f, b_f); end
             if (a_xw !== b_xw || a_xwv !== b_xwv) begin
@@ -257,6 +265,7 @@ module tb_s81sl_xs4_equiv (input wire clk);
                 if (b_f !== 1'b0) begin f_bad = f_bad + 1; if (f_bad <= 3) $display("MISMATCH frst cyc=%0d fault_p=0 but fault=%0d", cyc, b_f); end
             end
         end
+        if (rstat > 0 && cyc >= rstat + 30 && cyc < rstat + RSTW && (a_xwv || b_xwv || a_f !== b_f)) rst_v = rst_v + 1;
         if (rstat > 0 && cyc == rstat + 8) a_fault_at = -1;   // the restarted run is judged on its own
         if (cyc == ncyc) begin
             $display("XS4_EQUIV cycles=%0d events=%0d legal=%0d expfault=%0d inj=%0d injt=%0d rstat=%0d valid=%0d bf=%0d qnz=%0d ref_fault_at=%0d mismatches=%0d fault_mismatches=%0d post_fault_mismatches=%0d first_bad=%0d",
@@ -266,7 +275,7 @@ module tb_s81sl_xs4_equiv (input wire clk);
                      cv_par, cv_first, cv_qb, cv_bq, cv_rw);
 `endif
             if (frst != 0) $display("XS4_FRST fault_seen=%0d samples=%0d bad=%0d", f_seen, f_n, f_bad);
-            if (mism_pre == 0 && mism_f == 0 && (dense == 0 || nvalid > ncyc / 4) && (frst == 0 || (f_seen && f_n > 0 && f_bad == 0)) && (!legal || (a_fault_at < 0 && nvalid > 0 && nbf > 0 && nq > 0)) &&
+            if (mism_pre == 0 && mism_f == 0 && rst_v == 0 && (dense == 0 || nvalid > ncyc / 4) && (frst == 0 || (f_seen && f_n > 0 && f_bad == 0)) && (!legal || (a_fault_at < 0 && nvalid > 0 && nbf > 0 && nq > 0)) &&
                 (!expfault || a_fault_at >= 0))
                 $display("XS4_EQUIV PASS");
             else $display("XS4_EQUIV FAIL");
