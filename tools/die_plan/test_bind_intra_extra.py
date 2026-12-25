@@ -9,10 +9,31 @@ sys.path.insert(0, str(HERE))
 import bind  # noqa: E402
 import os  # noqa: E402
 import shutil  # noqa: E402
+import subprocess  # noqa: E402
 
 import pytest  # noqa: E402
 
-needs_yosys = pytest.mark.skipif(not (os.environ.get("OT_BIND_YOSYS") or shutil.which("docker")), reason="no Yosys")
+
+def _yosys_usable():
+    """the elaborator this host would use exists: the pinned / qualified native Yosys, else the ORFS image (docker alone is not enough)"""
+    import bind_elab as E
+    y = E.bind_yosys()
+    if y:
+        return shutil.which(str(y)) is not None
+    if not shutil.which("docker"):
+        return False
+    return subprocess.run(["docker", "image", "inspect", E.YOSYS_IMAGE], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL).returncode == 0
+
+
+def _elab_missing():
+    """what a real elaboration needs and this host / sparse checkout lacks ( = nothing)"""
+    if not (HERE.parent / "die_port_bind.py").is_file():
+        return "tools/die_port_bind.py is not in this (sparse) checkout"
+    return "" if _yosys_usable() else "no usable Yosys: neither the qualified native build nor the ORFS docker image"
+
+
+_MISSING = _elab_missing()
+needs_yosys = pytest.mark.skipif(bool(_MISSING), reason=_MISSING or "elaboration available")
 
 
 def _b(budgets):
