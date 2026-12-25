@@ -123,18 +123,18 @@ module ot_s81c_attn_tile_hc_h8_rt2 #(parameter integer PAIR = 0) (
  // Reset: one register for the sequencer; the stages of the list; one per core for its sender and its core.
  wire rx;wire[7:0]rq;
  begin:g_rst
-  ot_hdc_v41x_kreg #(.W(1),.R(0)) u_re(.clk(clk),.rst_n(rst_n),.d(rst_n),.q(rx));
+  ot_hdc_v41x_kreg #(.W(1),.R(0)) u_re(.clk(clk),.rst_n(1'b1),.d(rst_n),.q(rx));
   wire[8*(BD+1)-1:0]rc;
   assign rc[7:0]={8{rst_n}};
   for(genvar n=1;n<=BD;n++)begin:g_s
    for(genvar L=0;L<8;L=nxl(L,wid(n)))begin:g_g
     wire q;
-    ot_hdc_v41x_kreg #(.W(1),.R(0)) u_rb(.clk(clk),.rst_n(rst_n),.d(rc[8*(n-1)+L]),.q(q));
+    ot_hdc_v41x_kreg #(.W(1),.R(0)) u_rb(.clk(clk),.rst_n(1'b1),.d(rc[8*(n-1)+L]),.q(q));
     for(genvar p=L;p<8;p=nxm(p,wid(n)))begin:g_m assign rc[8*n+p]=q;end
    end
   end
   for(genvar p=0;p<8;p++)begin:g_k
-   ot_hdc_v41x_kreg #(.W(1),.R(0)) u_rp(.clk(clk),.rst_n(rst_n),.d(rc[8*BD+p]),.q(rq[p]));
+   ot_hdc_v41x_kreg #(.W(1),.R(0)) u_rp(.clk(clk),.rst_n(1'b1),.d(rc[8*BD+p]),.q(rq[p]));
   end
  end
  // Controls: the sequencer of ot_s81c_h8_rt2_load, one edge ahead of the load word and without its data path.
@@ -176,7 +176,7 @@ module ot_s81c_attn_tile_hc_h8_rt2 #(parameter integer PAIR = 0) (
   for(genvar n=1;n<=BD;n++)begin:g_s
    for(genvar L=0;L<8;L=nxl(L,wid(n)))begin:g_g
     wire[579:0]q;
-    ot_hdc_v41x_kreg #(.W(580),.R(0)) u_op(.clk(clk),.rst_n(rst_n),.d(opc[580*(8*(n-1)+L)+:580]),.q(q));
+    ot_hdc_v41x_kreg #(.W(580),.R(0)) u_op(.clk(clk),.rst_n(1'b1),.d(opc[580*(8*(n-1)+L)+:580]),.q(q));
     for(genvar p=L;p<8;p=nxm(p,wid(n)))begin:g_m assign opc[580*(8*n+p)+:580]=q;end
    end
   end
@@ -185,10 +185,10 @@ module ot_s81c_attn_tile_hc_h8_rt2 #(parameter integer PAIR = 0) (
   for(genvar n=1;n<=BD;n++)begin:g_s
    for(genvar L=0;L<8;L=nxl(L,wid(n)))begin:g_g
     wire[13:0]c;wire[511:0]w;
-    ot_hdc_v41x_kreg #(.W(14),.R(0)) u_lc(.clk(clk),.rst_n(rst_n),.d(lcc[14*(8*(n-1)+L)+:14]),.q(c));
-    ot_hdc_v41x_kreg #(.W(512),.R(0)) u_lw(.clk(clk),.rst_n(rst_n),.d(lwc[512*(8*(n-1)+L)+:512]),.q(w));
+    ot_hdc_v41x_kreg #(.W(14),.R(0)) u_lc(.clk(clk),.rst_n(1'b1),.d(lcc[14*(8*(n-1)+L)+:14]),.q(c));
+    ot_hdc_v41x_kreg #(.W(512),.R(0)) u_lw(.clk(clk),.rst_n(1'b1),.d(lwc[512*(8*(n-1)+L)+:512]),.q(w));
     for(genvar p=L;p<8;p=nxm(p,wid(n)))begin:g_x
-     ot_hdc_v41x_kreg #(.W(32),.R(0)) u_lx(.clk(clk),.rst_n(rst_n),.d(lxc[32*(8*(n-1)+p)+:32]),.q(lxc[32*(8*n+p)+:32]));   // core p's own 32 bits
+     ot_hdc_v41x_kreg #(.W(32),.R(0)) u_lx(.clk(clk),.rst_n(1'b1),.d(lxc[32*(8*(n-1)+p)+:32]),.q(lxc[32*(8*n+p)+:32]));   // core p's own 32 bits
      assign lcc[14*(8*n+p)+:14]=c;assign lwc[512*(8*n+p)+:512]=w;
     end
    end
@@ -204,8 +204,8 @@ module ot_s81c_attn_tile_hc_h8_rt2 #(parameter integer PAIR = 0) (
   else begin:g_ok assign od=opc[580*(8*SO+p)+:580];end
   wire[13:0]cd=lcc[14*(8*SL+p)+:14];
   wire[579:0]oq;wire[7:0]qg;
-  ot_hdc_v41x_kreg #(.W(580),.R(0)) u_op(.clk(clk),.rst_n(rst_n),.d(od),.q(oq));
-  ot_hdc_v41x_kreg #(.W(14),.R(0)) u_lc(.clk(clk),.rst_n(rst_n),.d(cd),.q({xv[p],xm[p],x2[p],xb[3*p+:3],qg}));
+  ot_hdc_v41x_kreg #(.W(580),.R(0)) u_op(.clk(clk),.rst_n(1'b1),.d(od),.q(oq));
+  ot_hdc_v41x_kreg #(.W(14),.R(0)) u_lc(.clk(clk),.rst_n(1'b1),.d(cd),.q({xv[p],xm[p],x2[p],xb[3*p+:3],qg}));
   assign xg[8*p+:8]=(MUT==2&&p==3)?cd[7:0]:qg;
   assign {yv[p],yb[3*p+:3],yi[576*p+:576]}=(MUT==1&&p==3)?od:oq;
  end
@@ -216,17 +216,17 @@ module ot_s81c_attn_tile_hc_h8_rt2 #(parameter integer PAIR = 0) (
   localparam integer SW=(MUT==8&&p==5&&BD>0)?BD-1:BD;
   wire[548:0]sd={xv[p]&rq[p],xm[p],xb[3*p+:3],lxc[32*(8*SW+p)+:32],lwc[512*(8*SW+p)+:512]};
  end
- ot_hdc_v41x_kreg #(.W(549),.R(0)) u_load_stage(.clk(clk),.rst_n(rst_n),.d(g_sd[0].sd),.q({sv[0],sm[0],sb[2:0],sw[543:0]}));
+ ot_hdc_v41x_kreg #(.W(549),.R(0)) u_load_stage(.clk(clk),.rst_n(1'b1),.d(g_sd[0].sd),.q({sv[0],sm[0],sb[2:0],sw[543:0]}));
  for(genvar p=1;p<8;p++)begin:g_pr
   if(MUT==5&&p==5)begin:g_miss   // count check only: core 5 shares the sender of core 4
    assign sv[p]=sv[4];assign sm[p]=sm[4];assign sb[3*p+:3]=sb[14:12];
    assign sw[544*p+:512]=sw[544*4+:512];
-   ot_hdc_v41x_kreg #(.W(32),.R(0)) u_wp(.clk(clk),.rst_n(rst_n),.d(g_sd[p].sd[543:512]),.q(sw[544*p+512+:32]));
+   ot_hdc_v41x_kreg #(.W(32),.R(0)) u_wp(.clk(clk),.rst_n(1'b1),.d(g_sd[p].sd[543:512]),.q(sw[544*p+512+:32]));
   end else begin:g_c
    wire[548:0]d;
    if(MUT==4&&p==5)begin:g_late reg[548:0]dl;always@(posedge clk)dl<=g_sd[p].sd;assign d=dl;end
    else begin:g_ok assign d=g_sd[p].sd;end
-   ot_hdc_v41x_kreg #(.W(549),.R(0)) u_ls(.clk(clk),.rst_n(rst_n),.d(d),.q({sv[p],sm[p],sb[3*p+:3],sw[544*p+:544]}));
+   ot_hdc_v41x_kreg #(.W(549),.R(0)) u_ls(.clk(clk),.rst_n(1'b1),.d(d),.q({sv[p],sm[p],sb[3*p+:3],sw[544*p+:544]}));
   end
  end
  wire[7:0]hv,hf;
@@ -244,9 +244,9 @@ module ot_s81c_attn_tile_hc_h8_rt2 #(parameter integer PAIR = 0) (
  localparam integer NG=(PAIR>=3)?8:4;      // sender / reset groups
  wire rx;wire[7:0]rq;
  generate if(PAIR==3)begin:g_rst   // kept-hierarchy copies: "(* keep *) reg" alone is folded by the flat synthesis
-  ot_hdc_v41x_kreg #(.W(1),.R(0)) u_re(.clk(clk),.rst_n(rst_n),.d(rst_n),.q(rx));
+  ot_hdc_v41x_kreg #(.W(1),.R(0)) u_re(.clk(clk),.rst_n(1'b1),.d(rst_n),.q(rx));
   for(genvar p=0;p<8;p++)begin:g_k
-   ot_hdc_v41x_kreg #(.W(1),.R(0)) u_rp(.clk(clk),.rst_n(rst_n),.d(rst_n),.q(rq[p]));
+   ot_hdc_v41x_kreg #(.W(1),.R(0)) u_rp(.clk(clk),.rst_n(1'b1),.d(rst_n),.q(rq[p]));
   end
  end else if(PAIR!=0)begin:g_rst
   (* keep = "true" *) reg [INPUT_STAGES-1:0] re;
@@ -294,7 +294,7 @@ module ot_s81c_attn_tile_hc_h8_rt2 #(parameter integer PAIR = 0) (
  for(genvar p=1;p<8;p++)begin:g_pr
   if(PAIR==3)begin:g_c   // kept: valid, mode, bank and the 544 word bits core p has pins for (the others are not registered)
    wire[1023:0]lw=xw[1024*p+:1024];wire[543:0]q;
-   ot_hdc_v41x_kreg #(.W(549),.R(0)) u_ls(.clk(clk),.rst_n(rst_n),.d({xv[p]&rq[p],xm[p],xb[3*p+:3],lw[768+16*p+:16],lw[512+16*p+:16],lw[511:0]}),.q({sv[p],sm[p],sb[3*p+:3],q}));
+   ot_hdc_v41x_kreg #(.W(549),.R(0)) u_ls(.clk(clk),.rst_n(1'b1),.d({xv[p]&rq[p],xm[p],xb[3*p+:3],lw[768+16*p+:16],lw[512+16*p+:16],lw[511:0]}),.q({sv[p],sm[p],sb[3*p+:3],q}));
    assign s2[p]=x2[p];assign sg[8*p+:8]=xg[8*p+:8];
    assign sw[1024*p+:1024]=1024'(q[511:0])|(1024'(q[527:512])<<(512+16*p))|(1024'(q[543:528])<<(768+16*p));
   end else if(PAIR!=0&&p<NG)begin:g_c
