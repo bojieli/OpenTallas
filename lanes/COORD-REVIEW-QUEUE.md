@@ -106394,3 +106394,4 @@ intel3: ok
   - 05:15Z epyc9 marker FAIL_route S81-LEAF-CLS/ot_s81sl_leaf__t39__b51e97e8ba44/kit/m9_before_pinfix lane=S81-* | FAIL_route make exit 21 (see run_route.log)
   - 05:24Z intel2 marker NEXT_ITERATION.json S81-LEAF-CLS/svc_hi_dsdv_svc_rs__t1_rs__a7a7a8716e/kit lane=M11-SVC-HI | }
 - OPS-LANE 21:30 PST trend: intel3 scratch2 116125 MB.
+- 2026-12-24 21:30 PST SMELL [SMELL-WATCH -> COORD; cc COORD] 2 kit-class(es): 1217 f_lk_phase.eq_ok [SILENT] epyc9: log silent 1.1 h (> 1 h); render no-odb-yet | kit 4_1_cts [CTS] epyc9: post-CTS setup -3605 ps (< -100); post-CTS hold -65 ps (< -50); render render-skipped: DO_NOT_COUNT arm: /srv/opentallas-scratch2/claude/TOOLFIX-O/rst812/kit/DO_NOT_COUNT. Early trigger (OWNER 04:1x): start the visual review and the structural root-cause fix now; the kits keep running and are NOT cancelled unless one also meets the unsignable-and-over-3-h rule. Evidence lanes/SMELL.tsv.
