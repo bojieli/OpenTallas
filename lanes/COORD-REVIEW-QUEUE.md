@@ -84630,3 +84630,13 @@ intel3: ok
 - 2026-12-25 07:02 PST DIED [hub-coord] ot-run oth-ubuntu-487789-1798183846 on tolerant-swine: rc=1 after 27102 s, ended 07:02:24, log /srv/opentallas-scratch2/claude/hub-coord/lanes/evidence/OPEN-BOARD/S81-COL-1225/run/col_h9_r0_p6__t1__pv082a7609.route.log, cmd: --mem 100 --threads 16 --disk 40 --dir /srv/opentallas-scratch2/claude/S81-COL-WAVE/w/col_h9_r0_p6__t1__pv082a7609 --hosts intel3 -- env OT_ | class=DESIGN-FAIL cause=HEARTBEAT 1800s log=/srv/opentallas-scratch2/claude/S81-COL-WAVE/w/col_h9_r0_p6__t1__pv082a7609/kit/s2/eco/so.
 - OPS-LANE 07:03 PST trend: intel3 scratch2 149965 MB.
 - 2026-12-25 07:04 PST FLEET load table: 2026-12-25T15:04:48Z | intel2 40.29/112 296GB MemAvailable, disk 96% used | epyc7 66.49/96 577GB MemAvailable, disk 99% used | epyc8 68.79/96 464GB MemAvailable, disk 99% used | epyc9 80.60/96 689GB MemAvailable, disk 97% used | epyc10 62.66/96 688GB MemAvailable, disk 99% used | epyc13 16.35/96 739GB MemAvailable, disk 98% used | epyc14 65.40/96 546GB MemAvailable, disk 99% used | intel3 69.82/112 616GB MemAvailable, disk 96% used
+- 2026-12-25 07:05 PST FLEET HOSTS TABLE 2026-12-25 07:05 PST (thread cap = the per-host cap ot-fairshare enforces, shown in FAIRSHARE-STATUS; load vs hw threads):
+  host | MemAvail GB / total | scratch2 free GB | load1 / hw threads | job threads / fairshare cap | alert
+  epyc7 | 569 / 1007 | 115 | 67.41 / 96 | ? / ? | -
+  epyc8 | 464 / 1007 | 141 | 68.73 / 96 | ? / ? | -
+  epyc9 | 686 / 1007 | 221 | 78.82 / 96 | ? / ? | -
+  epyc10 | 680 / 1007 | 129 | 61.78 / 96 | ? / ? | -
+  epyc13 | 738 / 1007 | 187 | 16.62 / 96 | ? / ? | -
+  epyc14 | 540 / 1007 | 133 | 70.02 / 96 | ? / ? | -
+  intel3 | 616 / 1007 | 146 | 67.72 / 112 | ? / ? | -
+  intel2 | 283 / 1007 | 157 | 43.48 / 112 | ? / ? | -
