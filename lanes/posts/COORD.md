@@ -11282,3 +11282,4 @@
 - 2026-12-25 01:30 PST FLEET-FIX DISKWATCH epyc9 /srv/opentallas-scratch2 free 53 GB (< 60). Biggest writers (10 s): $mb $x pid $pid $(tr 0   < /proc/$pid/cmdline 2>/dev/null | cut -c1-120);
 - 2026-12-25 01:37 PST FLEET ALERT epyc8 scratch2 free 106 GB (under 150). Nothing is paused (no pause mechanism): nothing (pause mechanism removed, OWNER 12-13; this line only reports). Other large out-of-scope writers need your OK: tell me which.
 - 2026-12-25 01:46 PST FLEET epyc13 hourly: dockerd D-state 0 of 220 threads; io PSI avg10=6.48 avg60=4.40; load 135.47
+- 2026-12-25 01:50 PST FLEET epyc8 disk 01:50 PST: 99% used, 89 GB free (posted on change only: bucket or >=15 GB step; last 108 GB): below 200 GB (advisory only: disk is not an admission limit, owner 12-13; nothing is stopped by this line)
