@@ -67,10 +67,11 @@ def build(a, srx, mut, nkv, np_, ref=False):
     if cur:
         srx, ref = a.srx, False
     srxa = 0 if (cur or not srx) else a.srxa
+    cc = a.core_copy if srxa else -1     # OT_SVC_CORE_COPY on the DUT only (-1: off, 0: on, 1..3: negative controls)
     xs = bool(a.eng_xs) and not ref
     ns = a.nstage if srx else 2
     band = a.band if srx else 0
-    tag = f"{a.dut}_srx{srx}_m{mut}" + (f"_ns{ns}" if ns != 2 else "") + (f"_band{band}m{a.bandm}t{a.bandt}" if band else "") + ("_hc" if a.hcore else "") + ("_xs" if xs else "") + ("_bc" if (a.bcast and not ref) else "") + (("_tcm" if a.tile_mut else "_tc") if (a.tile_core and not ref) else "") + (f"_a{srxa}" if srxa else "") + (f"_bub{a.bub}" if a.bub else "") + ("_gold" if a.golden else "")
+    tag = f"{a.dut}_srx{srx}_m{mut}" + (f"_ns{ns}" if ns != 2 else "") + (f"_band{band}m{a.bandm}t{a.bandt}" if band else "") + ("_hc" if a.hcore else "") + ("_xs" if xs else "") + ("_bc" if (a.bcast and not ref) else "") + (("_tcm" if a.tile_mut else "_tc") if (a.tile_core and not ref) else "") + (f"_a{srxa}" if srxa else "") + (f"_cc{cc}" if cc >= 0 else "") + (f"_xsx{a.xsx}" if (a.xsx and srx) else "") + (f"_bub{a.bub}" if a.bub else "") + ("_gold" if a.golden else "")
     if a.analyze_only:
         if not (a.work / f"run_{tag}.log").is_file():
             sys.exit(f"analysis log missing: run_{tag}.log")
@@ -85,6 +86,8 @@ def build(a, srx, mut, nkv, np_, ref=False):
         prm["SRXT"] = f"1024'h{a.srxt}"
     if srxa:
         prm["SRXA"] = f"64'd{srxa}"
+    if a.xsx and srx:
+        prm["XSX"] = a.xsx
     if a.bub:
         prm["BUB"] = a.bub
     r = "/work/root"
@@ -115,6 +118,7 @@ def build(a, srx, mut, nkv, np_, ref=False):
            *(["+define+OT_SVC_BCAST"] if (a.bcast and not ref) else []),
            *(["+define+OT_S81C_TILE_PAIR", "+define+OT_S81C_TILE_REACH" if a.bandt == 5 else "+define+OT_S81C_TILE_STAGE"] if (a.hcore and band and a.bandt) else []),
            *(["+define+OT_S81C_TILE_PAIR", "+define+OT_S81C_TILE_CORE"] if (a.tile_core and not ref) else []),
+           *(["+define+OT_SVC_CORE_COPY", f"+define+OT_SVC_CORE_COPY_MUT={cc}"] if cc >= 0 else []),
            *[x for y in ys for x in ("-y", f"{r}/{y}")],
            *[f"-G{k}={v}" for k, v in prm.items()],
            *["/work/out/h8_rt2_tcm.sv" if (a.tile_core and a.tile_mut and not ref and f.endswith("ot_s81c_attn_h8_rt2.sv")) else f"{r}/{f}" for f in files],
@@ -186,6 +190,8 @@ def main():
     ap.add_argument("--tile-core", action="store_true", help="DUT only (needs --hcore, no --bandt): +define+OT_S81C_TILE_PAIR +define+OT_S81C_TILE_CORE, one tile sender and reset register per core (PAIR 3), 0 cycles: the DUT must keep the same shifts")
     ap.add_argument("--tile-mut", action="store_true", help="with --tile-core: negative control, core 3 never loaded; the run must report FAIL")
     ap.add_argument("--srxa", type=int, default=0, help="DUT only (--dut s81 --bcast): SVC-LO-STG per-tile taps, 4 bits per tile as one integer (4951 = 0x1357: tiles 0..3 take stages 7, 5, 3, 1); zero added cycles")
+    ap.add_argument("--xsx", type=int, default=0, help="with --ref-current: engine XSX (extra tile output stages of the service stage set) on both sides")
+    ap.add_argument("--core-copy", type=int, default=-1, choices=(-1, 0, 1, 2, 3), help="with --srxa: the DUT gets +define+OT_SVC_CORE_COPY (per-core copies of the last registers, 0 cycles); 1..3 = its negative controls, the run must report FAIL")
     ap.add_argument("--ref-current", action="store_true", help="the reference is the DUT's own form (same --srx and defines) at SRXA 0 instead of the SRX 0 engine: every stream must then match cycle for cycle (shift 0) and strict lock-step is required")
     ap.add_argument("--bub", type=int, default=0, help="percent random bubbles on every input stream (bench BUB), reference and DUT alike")
     ap.add_argument("--resets", default="", help="with --ref-current: reset scenarios separated by ';', each a comma list of fraction:cycles-low pairs of the reference's no-reset run length, e.g. '0.37:64,0.61:9;0.5:1' (the bench restarts from job 0 after each reset); every scenario runs after the plain pass and must lock-step too")
@@ -201,6 +207,10 @@ def main():
         sys.exit("--tile-core needs --dut s81 --hcore and no --bandt; --tile-mut needs --tile-core")
     if a.srxa and (a.dut != "s81" or not a.bcast or a.band):
         sys.exit("--srxa needs --dut s81 --bcast and no --band")
+    if a.xsx and not a.ref_current:
+        sys.exit("--xsx needs --ref-current")
+    if a.core_copy >= 0 and not (a.srxa and a.hcore and a.ref_current):
+        sys.exit("--core-copy needs --srxa, --hcore and --ref-current")
     if a.resets and not a.ref_current:
         sys.exit("--resets needs --ref-current")
     n = a.srx + ((a.band + 1 + a.bandt) if a.band else 0)     # scores +n (band: capture stages + output register)
