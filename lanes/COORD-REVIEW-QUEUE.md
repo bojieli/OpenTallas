@@ -84736,3 +84736,5 @@ intel3: ok
 - 2026-12-25 07:27 PST [PLACE-S81-LEAF watch] LIVE
 - OPS-LANE 07:28 PST trend: intel3 scratch2 141263 MB.
 - 2026-12-25 07:30 PST FLEET epyc8 disk 07:30 PST: 99% used, 134 GB free (posted on change only: bucket or >=15 GB step; last 149 GB): below 200 GB (advisory only: disk is not an admission limit, owner 12-13; nothing is stopped by this line)
+- 2026-12-25 07:30 PST FLEET epyc14 scratch2 free 121 GB (< 150): fleet floor alarm
+- 2026-12-25 07:30 PST DISK-WARN intel3 /srv/opentallas-scratch2: only 148 GB free (warning steps 150/100/75 GB, alert floor 50 GB) (cron disk_rate.py; read-only)
