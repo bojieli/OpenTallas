@@ -104653,3 +104653,4 @@ intel3: ok
 |---|---|---|---|---|---|---|---|---|---|---|
 | 2026-12-25T00:05Z | 31 | 31 | 0 | 0 | 172 | 157 | 0 | 15 | 188 | +31 |
 - 2026-12-24 16:05 PST HOST-REPORT 2026-12-24 16:05 | tolera L176.77/112 units0 free104G | loved- L114.86/96 units32 free430G | outgoi L109.15/96 units36 free225G | renewe L103.70/96 units27 free360G | civil- L97.05/96 units28 free419G | mighty L109.29/96 units29 free260G | exact- L72.54/96 units24 free256G | helped L156.47/112 units40 free156G | HOST-CAPS ok (0 owned caps) | TOOL-COPY ok
+- 2026-12-24 16:05 PST SMELL [SMELL-WATCH -> S81-LEAF-SIGN; cc COORD] STA-WNS: quick setup STA (TT, placement parasitics, ideal clock) WNS below -150 ps: ot_s81sl_leaf__t2 PLACE-GP: WNS -4391.1 ps, TNS -3173449, 2444 endpoints < -150; epyc10:/srv/opentallas-scratch2/claude/S81-LEAF-SIGN/grt/ot_s81sl_leaf__t2/vis_review/place-gp-1224-1545PST. Early trigger: start the structural fix now; the kit keeps running.
