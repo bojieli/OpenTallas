@@ -1,4 +1,4 @@
-# 2026-12-25 00:31 counted units with a latest merged-DRC FAIL on the counted database / record, or a directory-only HOLD (COUNT-AUDIT 12-22): die unit signed stage1 database record reason; withheld=no
+# 2026-12-25 00:51 counted units with a latest merged-DRC FAIL on the counted database / record, or a directory-only HOLD (COUNT-AUDIT 12-22): die unit signed stage1 database record reason; withheld=no
 S81	col_h10_r0_p4__t1__pvcc166a6d	no	yes	6ccf2bb2e1d6	0482e5b14d94	merged-DRC FAIL on database 6ccf2bb2e1d6 record 0482e5b14d94: 35 new markers at hard cores {'V4.S.1-2-3': 34, 'V4.M5.AUX.2': 1}; landing check: 0 parent shapes on
 S81	col_h10_r1__t1__cl95b37463__pv6a7ae122	no	yes	a5e2ee3afb61	c55f7d64efcd	merged-DRC FAIL on database a5e2ee3afb61 record c55f7d64efcd: 321 new markers at hard cores {'M4.S.5': 202, 'V4.S.1-2-3': 14, 'M5.S.5': 100, 'V4.M5.AUX.2': 2, 'M4
 S81	col_h10_r1__t1__cl95b37463__pv74ebbc00	no	yes	14355a868a3a	dbcfcb44445f	merged-DRC FAIL on database 14355a868a3a record dbcfcb44445f: 26 new markers at hard cores {'V4.S.1-2-3': 21, 'M4.W.3': 3, 'V4.M5.AUX.2': 2}; landing check: 0 par
