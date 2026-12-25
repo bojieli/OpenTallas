@@ -1,0 +1,4 @@
+# COUNT 12-25: two trimmed KV-PV databases, low priority, after the running list; frees the two matching DEFs on epyc14 for review (nothing is approved by this)
+unit	expected_sha256	path
+kv3_pv_v2e	bd8f632c26ab71e87c76f5bdf9a7206df9d91a22a733a659358debbe8dc63e45	/archive/opentallas-signed-1114/qwen_kvsys/kv3_pv_v2e__ax_bd8f632c26/6_final.odb
+kv3_pv_v4e	1eb7d79a168207ffc35fb4e7d8b3321d19f85b1bbafadcd52733280e5d914e26	/archive/opentallas-signed-1114/qwen_kvsys/kv3_pv_v4e__ax_1eb7d79a16/6_final.odb
