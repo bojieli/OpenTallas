@@ -5076,3 +5076,4 @@
   - 03:11Z epyc9 containers 3 containers exit=137 (names in ot-deaths.log) lane=? | last: dpkit-dsdv_slice_kv512_C__t1-421486 exit=137 oth-ubuntu-408266-1798136475
   - 03:16Z epyc14 containers 3 containers exit=137 (names in ot-deaths.log) lane=? | last: dpkit-dsdv_slice_c1x_C__t4-1135923 exit=137 oth-ubuntu-1135433-1798158782
   - 03:11Z intel2 containers 2 containers exit=137 (names in ot-deaths.log) lane=? | last: prd-s2eco-dp_ot_s81sl_leaf__t2-804086 exit=137 oth-ubuntu-2313647-1798129803
+- 2026-12-24 19:21 PST FLEET-FIX [FLEET-FIX -> COORD] 03:21Z epyc9 scratch2 free 145.9 GB (+3.4 GB/h since watch start); epyc8 scratch2 free 83 GB; epyc9 root 153 GB free; OVFSTOP-10 compress job: files/GB orig/GB zst = 82 56.0042 6.40693; last manifest line: DONE 2026-12-23T18:1
