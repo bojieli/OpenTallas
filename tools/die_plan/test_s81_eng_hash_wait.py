@@ -88,8 +88,11 @@ def test_range(tmp_path):
         d = json.loads(netlist(tmp_path, f"w{w}", False, SIGNED + [f"OT_S81ENG_HXWAIT={w}"]).read_text())
         n[w] = len(d["modules"]["dsdv_eng_rr_e"]["netnames"]["u_lkp.u_e.lastl"]["bits"])
     assert n == {12: 12, 16: 16, 20: 20}
-    r, _ = elaborate(tmp_path, "w11", False, SIGNED + ["OT_S81ENG_HXWAIT=11"])
-    assert r.returncode != 0 and "HXWAIT" in r.stderr + r.stdout
+    for w in (11, 64):                                        # refused, and by the check of HXWAIT itself
+        r, _ = elaborate(tmp_path, f"w{w}", False, SIGNED + [f"OT_S81ENG_HXWAIT={w}"])
+        at = re.search(rf"{re.escape(Path(LKP).name)}:(\d+): ERROR: FATAL", r.stderr + r.stdout)     # yosys drops the text
+        assert r.returncode != 0 and at, (r.stderr + r.stdout)[-600:]
+        assert "HXWAIT" in (ROOT / LKP).read_text().splitlines()[int(at.group(1)) - 1]
 
 
 @needs_yosys
