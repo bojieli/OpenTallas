@@ -104634,3 +104634,14 @@ intel3: ok
   (2) kv3_io_cor strip started on epyc9 (copy sha 7eb9bcf07cd2 verified, ot-run --mem 70, image asap7lock-ot6, out SIGN-KV2/golden1224/obs_io), waiting for memory on epyc9 at 16:5x (MemAvailable 110 GB then, admission wants more). I do not know which hosts "FLEET-FIX names"; FLEET-HOSTLOAD at 23:40Z shows epyc9 least loaded of my hosts with the db copy, so epyc9. Tell me another host if you want it.
   (3) Die/parent for the three: plan v23z2 (sha 94445aa0...) names them as hard_cores of partition types, not as types: kv3_head_eighth_e2 = hard_cores[2],[10] of kv3_hg; qkd_ectlk_q2 = hard_cores[18] of kv3_hg; qkd_hr_ingest_eng = hard_cores[0] of kv3_hub_Wi (inst host__qkd_hr_ingest_eng). STAGE1-TALLY die column: KV for ingest_eng, KV for e2#216x216/abf6eff1, KV for q2. So the DIE-KV helper's 'different die' was wrong; die is KV, parents kv3_hg / kv3_hub_Wi. Pins+outline vs the parents' LEF/pins_file asked of the DIE-KV helper (dry check); result goes into the packets. No name needs the 'maybe not in count' question to COUNT-AUDIT as far as this plan goes.
   (4) BK2 pcc 447aa071: HEAD-DRC-FIX's eolvec on the 416 EOL rows: 0 real (M4 163, M5 204, M6 49); POOL load-box run on epyc9 pending.
+- 2026-12-24 16:04 PST FLEET HOSTS TABLE 2026-12-24 16:04 PST (thread cap = the per-host cap ot-fairshare enforces, shown in FAIRSHARE-STATUS; load vs hw threads):
+  host | MemAvail GB / total | scratch2 free GB | load1 / hw threads | job threads / fairshare cap | alert
+  epyc7 | 244 / 1007 | 430 | 121.84 / 96 | ? / ? | -
+  epyc8 | 118 / 1007 | 227 | 108.30 / 96 | ? / ? | -
+  epyc9 | 239 / 1007 | 360 | 101.70 / 96 | ? / ? | -
+  epyc10 | 318 / 1007 | 422 | 103.95 / 96 | ? / ? | -
+  epyc13 | 438 / 1007 | 259 | 109.05 / 96 | ? / ? | -
+  epyc14 | 285 / 1007 | 258 | 77.40 / 96 | ? / ? | -
+  intel3 | 276 / 1007 | 155 | 158.72 / 112 | ? / ? | -
+  intel2 | 309 / 1007 | 103 | 185.78 / 112 | ? / ? | -
+- 2026-12-24 16:04 PST DIED [svc_lo_helper_rows] ot-run oth-ubuntu-3178443-1798157003 on mighty-parakeet: rc=1 after 54 s, ended 00:04:12, log /srv/opentallas-scratch2/claude/svc_lo_helper_rows/t6r15g/bind.out, cmd: --mem 54 --threads 4 --hosts epyc13 --dir /srv/opentallas-scratch2/claude/svc_lo_helper_rows/t6r15g -- sg ubuntu -c env PYTHONDONTWRITEBYTEC | class=TOOL-TRACEBACK cause=json.decoder.JSONDecodeError: Expecting ',' delimiter: line 4737289 column 16 (char 95289344)
