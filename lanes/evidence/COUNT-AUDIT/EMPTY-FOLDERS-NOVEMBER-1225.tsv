@@ -1,0 +1,12 @@
+# COUNT 12-25 (COORD order): archive folders without any file whose folder time is in November 2026, cause unknown, not the deletion of 6 December; source EMPTY-FOLDERS-1225.tsv (b8de424f2b31)
+record	folder	folder_time_utc
+ARCHIVE-1106-epyc5.tsv	/archive/opentallas-signed-1106/epyc5/srv/opentallas-scratch2/claude/dq85/su2k/slw_su_l1__cla2a78701_vA/slw_su_l1__cla2a78701	2026-11-07T06:43
+ARCHIVE-1106-epyc5.tsv	/archive/opentallas-signed-1106/epyc5/srv/opentallas-scratch2/claude/dq85/su2k/slw_su_l1__cla2a78701_vB/slw_su_l1__cla2a78701	2026-11-07T06:43
+ARCHIVE-1106-epyc5.tsv	/archive/opentallas-signed-1106/epyc5/srv/opentallas-scratch2/claude/dq85/su2k/slw_su_l1__clcc9d0155_vA/slw_su_l1__clcc9d0155	2026-11-07T06:43
+ARCHIVE-1106-epyc5.tsv	/archive/opentallas-signed-1106/epyc5/srv/opentallas-scratch2/claude/dq85/su2k/slw_su_l1__clcc9d0155_vB/slw_su_l1__clcc9d0155	2026-11-07T06:43
+ARCHIVE-1106-intel2.tsv	/archive/opentallas-signed-1106/intel2/srv/opentallas-scratch2/claude/qc-a0c-b6/qfd_tile_nk_a0c_vB2h	2026-11-08T23:09
+ARCHIVE-1106-intel2.tsv	/archive/opentallas-signed-1106/intel2/srv/opentallas-scratch2/claude/qc-a0c-b6/qfd_tile_nk_a0c_vB2hp	2026-11-08T23:09
+ARCHIVE-1106-intel2.tsv	/archive/opentallas-signed-1106/intel2/srv/opentallas-scratch2/claude/qc-a0c-b6/qfd_tile_nl_a0c_vB2p	2026-11-08T23:09
+AUTOCLEAN-7-epyc6-archive.tsv	/archive/opentallas-signed-1106/epyc6	2026-11-08T19:04
+RETIRE-EPYC56-manifest.tsv	/archive/opentallas-signed-1106/epyc5/srv/opentallas-scratch2/claude/s81-romq-b5/hw_x8_sign	2026-11-07T03:07
+RETIRE-EPYC56-manifest.tsv	/archive/opentallas-signed-1106/epyc5/srv/opentallas-scratch3/claude/s81-romq-b4/he_sign	2026-11-06T17:20
