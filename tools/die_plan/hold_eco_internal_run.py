@@ -641,13 +641,51 @@ def freeze_why(flag, off, checkpoint, environ=None):
     return "off: resumed checkpoint without fz_state"
 
 
+def freeze_env_args(rt):
+    """the docker env/mount args of a frozen ECO route (OT_HEI_FREEZE_UNRELATED=1 and the clock lock): one place for the normal run and --release-only"""
+    return ["-e", "OT_HEI_FREEZE_UNRELATED=1", "-e", "OT_HEI_CLK_FREEZE=/clk_freeze.tcl", "-v", "%s:/clk_freeze.tcl:ro" % (Path(rt) / "tools/die_plan/clk_freeze.tcl")]
+
+
 def route_freeze_env(rt, flag, off, checkpoint, environ=None):
     """-> (freeze on?, docker env/mount args of the route container for it): the one place --freeze-unrelated / --no-freeze-unrelated / OT_HEI_FREEZE_UNRELATED / the
     checkpoint of a resume are turned into OT_HEI_FREEZE_UNRELATED=1 and the clock lock (none when the plain route is asked for)"""
     on = freeze_for_run(flag, off, checkpoint, environ)
     if not on:
         return False, []
-    return True, ["-e", "OT_HEI_FREEZE_UNRELATED=1", "-e", "OT_HEI_CLK_FREEZE=/clk_freeze.tcl", "-v", "%s:/clk_freeze.tcl:ro" % (Path(rt) / "tools/die_plan/clk_freeze.tcl")]
+    return True, freeze_env_args(rt)
+
+
+def docker_common(user, so1, previous, dry):
+    """the `docker run` prefix of every ECO container: as the caller, plus the sign-off corner's /nomcap mount (read from so1/tt/cmd.sh) unless a resumed
+    insert never used it.  Shared by the normal run and --release-only (RELEASE-ONLY 12-24)."""
+    common = ["docker", "run", "--rm"] + user
+    if previous is None or any(f.startswith("/nomcap/") for f in (previous / "ins/libs.txt").read_text().splitlines()):
+        common += [] if dry else nomcap_mount(so1 / "tt" / "cmd.sh")
+    return common
+
+
+def route_env(threads, kit, allow_congestion, drt_end_iter, fz_env, die_spots_layers=None, environ=None):
+    """the -e list of the ECO route container: OT_HEI_* entries, the kit's max layer and route options, allow_congestion, the drt end iteration, the freeze env and the
+    die-spot obstruction layers (None = no die spots).  The one construction of the normal run and --release-only (RELEASE-ONLY 12-24)."""
+    environ = os.environ if environ is None else environ
+    env = ["-e", "OT_HEI_IN=/out/ins.odb", "-e", "OT_HEI_CELLS=/out/hold_eco_internal_cells.tsv", "-e", "OT_HEI_OUT=/out/route",
+           "-e", "OT_HEI_LIBS=/out/libs.txt", "-e", "OT_HEI_PG_DIR=/work", "-e", "OT_HEI_THREADS=%d" % threads]
+    cfg = kit / "config.mk" if isinstance(kit, Path) else Path(kit) / "config.mk"
+    top = max_routing_layer(cfg.read_text(errors="replace") if cfg.is_file() else "")
+    if top:
+        env += ["-e", "OT_HEI_MAX_LAYER=" + top]
+    ropts = route_options_env(cfg)          # DETAILED_ROUTE_ARGS pin-access options of the unit's own config (route_opts.py); none: nothing added
+    if ropts:
+        env += ["-e", "OT_HEI_ROUTE_OPTS=" + ropts]
+        print("OT_HEI_ROUTE_OPTS from %s DETAILED_ROUTE_ARGS: %s" % (cfg, ropts), flush=True)
+    allow_cong = allow_congestion or int(environ.get("OT_HEI_ALLOW_CONGESTION") or 0)
+    if allow_cong > 0:
+        env += ["-e", "OT_HEI_ALLOW_CONGESTION=%d" % allow_cong]
+    env += drt_end_iter_env(drt_end_iter)
+    env += fz_env
+    if die_spots_layers:
+        env += ["-e", "OT_HEI_BLOCK_TSV=/out/spots.tsv", "-e", "OT_HEI_BLOCK_LAYERS=" + die_spots_layers]
+    return env
 
 
 RELEASE_CAP = 200
@@ -711,9 +749,9 @@ def release_env(env, extra, end_iter=RELEASE_END_ITER):
                    "-e", "OT_ECO_DRT_MAX_ITER=%d" % end_iter, "-e", "OT_HEI_EXTRA_NETS=" + release_extra_nets(extra)]
 
 
-def release_pass(ins, common, env, ro, kit, image, openroad, runner, copy=shutil.copyfile):
+def release_pass(ins, common, env, ro, kit, image, openroad, runner, copy=shutil.copyfile, end_iter=RELEASE_END_ITER):
     """S81-COL-STAGE2 12-22 (COORD): after a frozen ECO route that ended with DRC markers, release the frozen nets that touch a selected-vs-frozen marker
-    (database-checked, cap 200) and route once more from the routed database (end iteration 12).  Measured on col_h9_r1 pva2370bfd: the frozen route
+    (database-checked, cap 200) and route once more from the routed database (end iteration `end_iter`, default 12).  Measured on col_h9_r1 pva2370bfd: the frozen route
     ended at 169 violations; releasing 122 nets gave 1432, 47, 19, 0.  The second result replaces ins/route/hei_routed.odb + hei_drc.rpt only if it has fewer
     markers; the first stays in ins/route_pass1.  Returns the record for RESULT.json.  `runner(cmd, log)` runs a command and returns its exit code."""
     route = ins / "route"
@@ -743,7 +781,7 @@ def release_pass(ins, common, env, ro, kit, image, openroad, runner, copy=shutil
     copy(route / "hei_routed.odb", p2 / "in.odb")
     (p2 / "cells.tsv").write_text("capture\tstage\tname\tx_um\ty_um\torient\n")
     (p2 / "route").mkdir(exist_ok=True)
-    rc = runner(common + ["-v", "%s:/out" % ins, "-v", "%s:/ro:ro" % ro, "-v", "%s:/work:ro" % kit] + release_env(env, ok) +
+    rc = runner(common + ["-v", "%s:/out" % ins, "-v", "%s:/ro:ro" % ro, "-v", "%s:/work:ro" % kit] + release_env(env, ok, end_iter) +
                 [image, openroad, "-no_init", "-exit", "/ro/hold_eco_internal_route.tcl"], p2 / "route.log")
     r2 = p2 / "route"
     log2 = (p2 / "route.log").read_text(errors="replace") if (p2 / "route.log").is_file() else ""
@@ -881,6 +919,100 @@ def check_ask_floor(limit_gb, floor_gb=HOLD_ECO_ASK_FLOOR_GB, environ=None):
             "OT_HEI_ALLOW_SMALL_ASK='<reason>' for a small db whose own measured peak is lower" % (limit_gb, 100, 100))
 
 
+def count_obstructions(user, out, image, odb_dir, odb_name):
+    """the `LIM obstructions N` count of a database (obs.tcl of out/ins), None when the session printed none"""
+    o = subprocess.run(["docker", "run", "--rm"] + user + ["-v", "%s:/d:ro" % odb_dir, "-v", "%s:/ro:ro" % (Path(out) / "ins"),
+                       "-e", "OBS_ODB=/d/" + odb_name, image, OPENROAD, "-no_init", "-exit", "/ro/obs.tcl"],
+                       capture_output=True, text=True).stdout
+    for ln in o.splitlines():
+        if ln.startswith("LIM obstructions"):
+            return int(ln.split()[-1])
+    return None
+
+
+RELEASE_ONLY_NEEDS = ("ins/route/hei_routed.odb", "ins/route/hei_drc.rpt", "ins/route/selected_nets.txt", "ins/route/fz_state.tsv", "ins/ins.odb", "ins/libs.txt", "ins/route.log")
+TAIL_ARTIFACTS = ("so_run", "so_out", "so.log", "wv.tcl", "fill_in.tcl", "fill.log")
+
+
+def release_only(a, rt, base, kit, out, ro, user):
+    """RELEASE-ONLY 12-24 (COORD via QC-REBUILD-3): run ONLY the release pass on the existing --out of a frozen ECO run.  The container prefix and the route env come from
+    docker_common / route_env, the functions the normal run uses; the freeze, allow_congestion and die-spot layers are the ORIGINAL run's (RESULT.json / INSERTED.json).
+    TAIL CHOICE: the sign-off tail (obstructions, filler refill, write_verilog, so_run, sign-off) is NOT run: refill edits ins/route/hei_routed.odb in place and so_run
+    is created with mkdir(parents=True), so the tail is not idempotent from existing files.  After the pass this checks the obstruction count of the (possibly
+    replaced) database, writes RELEASE-ONLY.json and RESULT.json (old one kept as RESULT.json.pre-release), prints the next step and returns 0 (4 when the
+    obstruction count differs from the input's)."""
+    if not out.is_dir():
+        raise SystemExit("--release-only: %s is not an existing ECO output directory" % out)
+    for prior in ("ins/pass2/route", "ins/route_pass1", "RESULT.json.pre-release", "RELEASE-ONLY.json"):
+        if (out / prior).exists():
+            raise SystemExit("--release-only: %s/%s exists, a release pass already ran here (never overwrite a previous one)" % (out, prior))
+    src = [out / n for n in ("RESULT.json", "INSERTED.json") if (out / n).is_file()]
+    if not src:
+        raise SystemExit("--release-only: neither RESULT.json nor INSERTED.json in %s: the original run's settings are unknown" % out)
+    res = json.loads(src[0].read_text())
+    lim = res.get("limits", {})
+    for key, now in (("name", a.name), ("kit", str(kit)), ("base", str(base))):
+        if key in res and res[key] != now:
+            raise SystemExit("--release-only: the original run's %s is %s, not %s" % (key, res[key], now))
+    frozen = lim.get("freeze_unrelated")
+    if frozen is None:
+        frozen = (out / "ins/route/fz_state.tsv").is_file()
+    if not frozen:
+        raise SystemExit("--release-only: the original run was not frozen (limits.freeze_unrelated false): the release pass needs the frozen route")
+    miss = [f for f in RELEASE_ONLY_NEEDS if not (out / f).is_file()]
+    if miss:
+        raise SystemExit("--release-only: %s lacks %s (the first route's result): nothing to release from" % (out, ", ".join(miss)))
+    if "OT_HEI_ROUTE_DONE" not in (out / "ins/route.log").read_text(errors="replace"):
+        raise SystemExit("--release-only: %s/ins/route.log has no OT_HEI_ROUTE_DONE: the first route did not finish" % out)
+    allow = lim.get("allow_congestion")
+    if allow is None:
+        allow = a.allow_congestion or int(os.environ.get("OT_HEI_ALLOW_CONGESTION") or 0)
+        print("OT_RELEASE_ONLY allow_congestion not recorded by the original run: using %d (from --allow-congestion / OT_HEI_ALLOW_CONGESTION)" % allow, flush=True)
+    elif a.allow_congestion and a.allow_congestion != allow:
+        print("OT_RELEASE_ONLY --allow-congestion %d ignored: the original run used %d" % (a.allow_congestion, allow), flush=True)
+    rec_spots = res.get("die_spots")
+    spots_layers = None
+    if rec_spots or a.die_spots:
+        if not (out / "ins/spots.tsv").is_file():
+            raise SystemExit("--release-only: die spots asked or recorded but %s/ins/spots.tsv is missing" % out)
+        spots_layers = rec_spots["layers"] if rec_spots else a.die_spots_layers
+        if a.die_spots and not rec_spots and Path(a.die_spots).read_bytes() != (out / "ins/spots.tsv").read_bytes():
+            raise SystemExit("--release-only: --die-spots differs from %s/ins/spots.tsv" % out)
+    so1 = Path(a.first_signoff).resolve() if a.first_signoff else out / "so_first"
+    if not (so1 / "tt" / "cmd.sh").is_file():
+        raise SystemExit("--release-only: no %s/tt/cmd.sh (give --first-signoff): the /nomcap mount of the libraries is read from it" % so1)
+    common = docker_common(user, so1, None, False)
+    env = route_env(a.threads, kit, allow, lim.get("drt_end_iter", a.drt_end_iter), freeze_env_args(rt), spots_layers)
+    ins = out / "ins"
+    drv_log = (ins / "drv.log").read_text(errors="replace") if (ins / "drv.log").is_file() else ""
+    rec = release_pass(ins, common, env, ro, kit, a.image, OPENROAD, lambda cmd, log: run(cmd, log), end_iter=a.release_end_iter)
+    obs_in = count_obstructions(user, out, a.image, out / "in", "6_final.odb")
+    obs_out = count_obstructions(user, out, a.image, ins / "route", "hei_routed.odb")
+    ok = obs_in is not None and obs_in == obs_out
+    n_removed = filler_removed(drv_log) if drv_log else None
+    tail = [n for n in TAIL_ARTIFACTS if (out / n).exists()]
+    info = {"release_pass": rec, "release_end_iter": a.release_end_iter, "threads": a.threads, "obstructions_in": obs_in, "obstructions_out": obs_out,
+            "obstructions_ok": ok, "filler_removed": n_removed, "tail_artifacts_present": tail,
+            "route_container_env": [env[i + 1] for i in range(len(env) - 1) if env[i] == "-e"],
+            "next": "sign-off tail NOT run: it is not idempotent from existing files. Take ins/route/hei_routed.odb (%s) as the routed database; the filler refill "
+                    "(only when filler_removed > 0 and fill.log is absent) and the sign-off must be run on it, and any so_out/so_run listed in tail_artifacts_present was "
+                    "measured on the FIRST-pass database%s" % ("replaced by pass 2" if rec.get("adopted") else "unchanged: pass 2 was not adopted", " and is stale" if rec.get("adopted") and tail else "")}
+    (out / "RELEASE-ONLY.json").write_text(json.dumps(info, indent=1) + "\n")
+    if (out / "RESULT.json").is_file():
+        shutil.copy(out / "RESULT.json", out / "RESULT.json.pre-release")
+        old = json.loads((out / "RESULT.json").read_text())
+        old.setdefault("limits", {})["release_pass"] = rec
+        old["limits"]["obstructions_out_after_release"] = obs_out
+        old["release_only"] = {"end_iter": a.release_end_iter, "threads": a.threads, "signoff_stale": bool(rec.get("adopted") and tail)}
+        (out / "RESULT.json").write_text(json.dumps(old, indent=1) + "\n")
+    print("RELEASE-ONLY", json.dumps(rec))
+    print("RELEASE-ONLY next:", info["next"])
+    if not ok:
+        print("OT_LIMIT pg_obstructions_left input %s output %s (the route step's temporary PG obstructions must all be gone)" % (obs_in, obs_out))
+        return 4
+    return 0
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--base", required=True)
@@ -900,6 +1032,8 @@ def main(argv=None):
     ap.add_argument("--allow-port-nets", action="store_true", help="with --plan-file: a capture pin on a net that has a block port is allowed")
     ap.add_argument("--allow-congestion", type=int, default=0, metavar="N", help="ECO route: pass -allow_congestion to global_route and fail only when the congestion report counts more than N overflows (OT_HEI_ALLOW_CONGESTION; 0 = off, env OT_HEI_ALLOW_CONGESTION is the default)")
     ap.add_argument("--release-pass", action="store_true", help="after a frozen ECO route that ended with DRC markers: release the frozen nets that touch a selected-vs-frozen marker (cap 200, database-checked, never clock / reset) and route once more from the routed database, end iteration 12")
+    ap.add_argument("--release-end-iter", type=int, default=RELEASE_END_ITER, metavar="N", help="end iteration of the release pass's second route (OT_ECO_DRT_MAX_ITER, 1-22; default %d); with --release-pass or --release-only" % RELEASE_END_ITER)
+    ap.add_argument("--release-only", action="store_true", help="RELEASE-ONLY 12-24: run ONLY the release pass on an existing --out of a frozen ECO run (no insert, no first route, no sign-off tail); refuses when ins/route/hei_routed.odb, hei_drc.rpt, selected_nets.txt or the first route's result are missing, or the original run was not frozen; needs --first-signoff or out/so_first for the /nomcap mount")
     ap.add_argument("--drt-end-iter", type=int, default=0, metavar="N", help="ECO route: end the detail route at iteration N (OT_ECO_DRT_MAX_ITER; 0 = the guard's cap of 22)")
     ap.add_argument("--no-freeze-unrelated", action="store_true", help="HEI-FREEZE-DEFAULT 12-24: the plain ECO route (every net re-routed); the default freezes every unrelated net")
     ap.add_argument("--freeze-unrelated", action="store_true", help="ECO route: hold every net outside the ECO's own nets (nets of the inserted cells, nets a pin moved off) FIXED during the route and give its wire back byte for byte (post_route_drv/eco_freeze_unrelated.tcl; env OT_HEI_FREEZE_UNRELATED=1 is the default; off = today's route that re-routes ~2,000 unrelated nets)")
@@ -921,6 +1055,14 @@ def main(argv=None):
         refuse = check_ask_floor(own_memory_limit_gb())
         if refuse:
             raise SystemExit(refuse)
+    if not 1 <= a.release_end_iter <= 22:
+        raise SystemExit("--release-end-iter must be 1..22 (the route guard caps the detail route at 22), got %d" % a.release_end_iter)
+    if a.release_only:
+        bad = [n for n, v in (("--insert-tcl", a.insert_tcl), ("--plan-file", a.plan_file), ("--resume-route-from", a.resume_route_from), ("--avoid-short-scan", a.avoid_short_scan),
+                              ("--no-freeze-unrelated", a.no_freeze_unrelated), ("--wire-window", a.wire_window), ("--macro-entry-search", a.macro_entry_search),
+                              ("--avoid-frozen-m2", a.avoid_frozen_m2), ("--slot-radius-um", a.slot_radius_um), ("--dry-run", a.dry_run)) if v]
+        if bad:
+            raise SystemExit("--release-only runs on an existing --out and takes no insert / resume / dry-run option: %s" % " ".join(bad))
     if a.avoid_short_scan and (a.insert_tcl or a.resume_route_from):
         raise SystemExit("--avoid-short-scan requires a fresh default HB4 insert")
     retry_scan = a.avoid_short_scan.read_bytes() if a.avoid_short_scan else None
@@ -942,6 +1084,8 @@ def main(argv=None):
         routed = base / "5_route.odb"
     if not routed.is_file():
         raise SystemExit("no 6_final.odb / 5_route.odb in %s" % base)
+    if a.release_only:
+        return release_only(a, rt, base, kit, out, ro, ["-u", "%d:%d" % (os.getuid(), os.getgid())])
     if out.exists() and any(out.iterdir()):
         raise SystemExit("%s exists and is not empty (never overwrite a previous ECO)" % out)
     previous = a.resume_route_from.resolve() if a.resume_route_from is not None else None
@@ -980,9 +1124,7 @@ def main(argv=None):
     for c in ("ff", "tt"):
         if not dry and not (so1 / c / "session.tcl").is_file():
             return finish(3, "first sign-off has no %s/session.tcl: %s" % (c, so1))
-    common = ["docker", "run", "--rm"] + user
-    if prior is None or any(f.startswith("/nomcap/") for f in (previous / "ins/libs.txt").read_text().splitlines()):
-        common += [] if dry else nomcap_mount(so1 / "tt" / "cmd.sh")
+    common = docker_common(user, so1, previous if prior is not None else None, dry)
     if prior is not None:
         for f in RESUME_FILES:
             link_readonly(previous / f, out / f)
@@ -1146,26 +1288,14 @@ def main(argv=None):
     pending.write_text(json.dumps(res, indent=1) + "\n")
     pending.replace(inserted)
     (out / "ins" / "route").mkdir(exist_ok=True)
-    env = ["-e", "OT_HEI_IN=/out/ins.odb", "-e", "OT_HEI_CELLS=/out/hold_eco_internal_cells.tsv", "-e", "OT_HEI_OUT=/out/route",
-           "-e", "OT_HEI_LIBS=/out/libs.txt", "-e", "OT_HEI_PG_DIR=/work", "-e", "OT_HEI_THREADS=%d" % a.threads]
-    cfg = kit / "config.mk" if isinstance(kit, Path) else Path(kit) / "config.mk"
-    top = max_routing_layer(cfg.read_text(errors="replace") if cfg.is_file() else "")
-    if top:
-        env += ["-e", "OT_HEI_MAX_LAYER=" + top]
-    ropts = route_options_env(cfg)          # DETAILED_ROUTE_ARGS pin-access options of the unit's own config (route_opts.py); none: nothing added
-    if ropts:
-        env += ["-e", "OT_HEI_ROUTE_OPTS=" + ropts]
-        print("OT_HEI_ROUTE_OPTS from %s DETAILED_ROUTE_ARGS: %s" % (cfg, ropts), flush=True)
-    allow_cong = a.allow_congestion or int(os.environ.get("OT_HEI_ALLOW_CONGESTION") or 0)
-    if allow_cong > 0:
-        env += ["-e", "OT_HEI_ALLOW_CONGESTION=%d" % allow_cong]
-    env += drt_end_iter_env(a.drt_end_iter)
+    allow_cong_flag = a.allow_congestion
     freeze, fz_env = route_freeze_env(rt, a.freeze_unrelated, a.no_freeze_unrelated, grt_checkpoint(previous) if previous is not None else None)
-    env += fz_env
+    env = route_env(a.threads, kit, allow_cong_flag, a.drt_end_iter, fz_env, a.die_spots_layers if a.die_spots else None)
+    allow_cong = allow_cong_flag or int(os.environ.get("OT_HEI_ALLOW_CONGESTION") or 0)
     res["limits"]["freeze_unrelated"] = bool(freeze)
     res["limits"]["freeze_reason"] = freeze_why(a.freeze_unrelated, a.no_freeze_unrelated, grt_checkpoint(previous) if previous is not None else None)
-    if a.die_spots:
-        env += ["-e", "OT_HEI_BLOCK_TSV=/out/spots.tsv", "-e", "OT_HEI_BLOCK_LAYERS=" + a.die_spots_layers]
+    res["limits"]["allow_congestion"] = allow_cong        # RELEASE-ONLY 12-24: a later --release-only rebuilds the route env from the original run's values
+    res["limits"]["drt_end_iter"] = a.drt_end_iter
     extra = []
     checkpoint = grt_checkpoint(previous) if previous is not None else None
     restart = []
@@ -1193,16 +1323,10 @@ def main(argv=None):
         return finish(3, "incremental route failed (ins/route.log)")
 
     def obstructions(odb_dir, odb_name):
-        o = subprocess.run(["docker", "run", "--rm"] + user + ["-v", "%s:/d:ro" % odb_dir, "-v", "%s:/ro:ro" % (out / "ins"),
-                           "-e", "OBS_ODB=/d/" + odb_name, a.image, OPENROAD, "-no_init", "-exit", "/ro/obs.tcl"],
-                           capture_output=True, text=True).stdout
-        for ln in o.splitlines():
-            if ln.startswith("LIM obstructions"):
-                return int(ln.split()[-1])
-        return None
+        return count_obstructions(user, out, a.image, odb_dir, odb_name)
     if a.release_pass and freeze:
         res["limits"]["release_pass"] = release_pass(out / "ins", common, env, ro, kit, a.image, OPENROAD,
-                                                     lambda cmd, log: run(cmd, log))
+                                                     lambda cmd, log: run(cmd, log), end_iter=a.release_end_iter)
     obs_in, obs_out = obstructions(out / "in", "6_final.odb"), obstructions(out / "ins" / "route", "hei_routed.odb")
     res["limits"]["obstructions_in"], res["limits"]["obstructions_out"] = obs_in, obs_out
     if obs_in is None or obs_out is None or obs_in != obs_out:
