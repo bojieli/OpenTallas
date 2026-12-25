@@ -106558,3 +106558,13 @@ intel3: ok
 - 2026-12-24 22:20 PST FLEET load table: 2026-12-25T06:20:28Z | intel2 62.65/112 608GB MemAvailable, disk 95% used | epyc7 59.19/96 648GB MemAvailable, disk 97% used | epyc8 101.88/96 531GB MemAvailable, disk 97% used | epyc9 80.32/96 645GB MemAvailable, disk 99% used | epyc10 71.43/96 538GB MemAvailable, disk 98% used | epyc13 20.45/96 858GB MemAvailable, disk 99% used | epyc14 51.75/96 551GB MemAvailable, disk 96% used | intel3 75.52/112 539GB MemAvailable, disk 97% used
 - 2026-12-24 22:21 PST DISK-RATE intel2 /srv/opentallas-scratch2: free 205 GB, falling 29 GB/h, floor 50 GB in 5.4 h (state 1, was 0) LSOF+L1 holders: none (>=10 MB) on /srv/opentallas-scratch2 TOP-WRITERS on intel2 (written last hour): moved 20 GB/h; QC-SIGN-A 10 GB/h; QC-PIPE-RTL 9 GB/h units oth-ubuntu-1684641-1798149783; S81-LEAF-CLS 6 GB/h; DRC-TRUTH-POOL 4 GB/h units oth-ubuntu-2312095-1798171555,oth-ubuntu-2501807-1798171680,oth-ubuntu-2651861-1798171793 (cron disk_rate.py; read-only)
 - OPS-LANE 22:24 PST trend: epyc10 scratch2 171256 MB (floor 50 GB), epyc14 scratch2 345295 MB (floor 150 GB).
+- 2026-12-24 22:25 PST FLEET disk hourly (scratch2 used%, avail): epyc8 97% 241G; epyc14 96% 338G; epyc9 99% 127G; epyc10 98% 168G; epyc7 98% 220G; intel3 97% 105G;
+# UNIT-FAIL 2026-12-24 22:25:01 (hourly; failed systemd user/system units per live host)
+intel2: ff-watch.service
+epyc7: ok
+epyc8: ok
+epyc9: ok
+epyc10: ok
+epyc13: ok
+epyc14: ok
+intel3: ok
