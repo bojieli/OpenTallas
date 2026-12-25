@@ -85764,3 +85764,4 @@ epyc13: ok
 epyc14: ok
 intel3: oth-ubuntu-3542211-1798214467.scope
 - 2026-12-25 11:25 PST DIED [C3X-LEPE] ot-run otrun-renewed-glider-4139210 on renewed-glider: rc=78 after 0 s, ended 19:25:30, log /srv/opentallas-scratch2/claude/C3X-O/n/prec/prec30.log, cmd: --mem 24 --threads 2 --hosts epyc9 --strict-host --dir /dev/shm/C3X-LEPE -- bash /srv/opentallas-scratch2/claude/C3X-O/n/prec/run30.sh /dev/ | class=NOT-RUN cause=NOT-RUN --dir /dev/shm/C3X-LEPE is under /dev/shm, a RAM filesystem (its records spend memory and its disk hol
+- OPS-LANE 11:25 PST trend: epyc10 scratch2 74597 MB (floor 50 GB), epyc14 scratch2 64023 MB (floor 150 GB). ALARM epyc14 below 90 GB;
