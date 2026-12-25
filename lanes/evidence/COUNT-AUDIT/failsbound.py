@@ -15,7 +15,7 @@ for r in rd(E+"QC-STATION-UNITS-1225.tsv"):
     b=r[3]=="st_b"
     add("QC",r[0],r[1],"2b stations st_b" if b else "2a stations (cores, st_a)","simulated on source with the delays of bind8, tiles as a timing model","on the die, no rebuild: near word +41, S pair +1 (QC-SIGN-A, shown on three counted netlists); r5 to r7 open; 1 of 12 types not yet read" if b else "near word 41 clocks later (24 of 24 right; 40 and 42 fail)")
 for u,s in(("qfd_tile_nl_a0c","2fa6fa0a9c21"),("cbx_q10__cl89936551_h","e30c31447553"),("cbx_q10__cl89936551","19bd41672305"),("cbx_q10__cl94a12200_h","b46255cf0c0a")):
-    add("QC",u,s,"3 C16","simulated on source, one cluster","nl rebuilt with 4 stages more; three parents follow")
+    add("QC",u,s,"3 C16","simulated on source, all 48 clusters wrong as built, all 48 right with 4 clocks more (QC-SIGN-B; logs of all 48 to follow)","nl rebuilt with 4 stages more; three parents follow")
 add("S81","dsdv_bksel_c","11f32154a370","9 calculated only, not in the sum","calculated: 6 wait stages, T29 row asks for 18 by the source rule","core 18e1374ae095")
 for u,s in(("qkd_ectlk_q0","f2a913dd3c9b"),("qkd_ectlk_q1","526342d08f5b"),("qkd_ectlk_q2","fbdad447fa52"),("qkd_ectlk_q3","b298ae9b8e66")):
     add("KV",u,s,"9 calculated only, not in the sum","KV-HG: fixed value below the plan's round trip of 31 clocks"+("; built values of q3 not read by KV-HG" if u.endswith("3") else ""),"rebuild by KV-HG")
