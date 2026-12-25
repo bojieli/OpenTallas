@@ -1,4 +1,5 @@
 """svc_stage_count: a stage group that lost a stage, or registers that synthesis folded, must fail (no yosys needed)."""
+import json
 import subprocess
 import sys
 import tempfile
@@ -111,12 +112,33 @@ class T(unittest.TestCase):
     def test_netlist(self):
         rc, o = self.netlist_(full())
         self.assertEqual(rc, 0, o)
-        self.assertNotIn("not in this block", o)
+        self.assertNotIn("not in this netlist", o)
         for x in ("u.u_eng.g_v1.g_xsc[2].g_s[3].y", "u.g_wtx.g_s[1].g_k.u_d", "u.g_lsx.g_h[7].g_s[15].u_v", "u.g_selx.u_d.g_reg.r[4]",
                   "u.u_eng.g_trep[3].g_on.g_sx.g_kv.g_i[1].u_iv", "u.g_ptap[13].d"):
             rc, o = self.netlist_(full(drop=(x,)))
             self.assertEqual(rc, 1, x + "\n" + o)
         self.assertEqual(self.netlist_(([("u.x", 3)], []))[0], 1)
+
+    def test_absent_group_fails_unless_partial(self):
+        n, k = full()
+        half = ([(x, w) for x, w in n if "g_lsx" not in x], k)
+        rc, o = self.netlist_(half)
+        self.assertEqual(rc, 1, o)
+        self.assertIn("LSX", [x.split()[1] for x in o.splitlines() if x.startswith("BAD")])
+        self.assertEqual(self.netlist_(half, "--partial")[0], 0)
+        self.assertEqual(self.netlist_(([("u.x", 3)], []), "--partial")[0], 1)                # nothing at all is never a pass
+
+    def test_folded_bits_of_a_tap_dependent_group_fail(self):
+        with tempfile.TemporaryDirectory() as d:
+            key = next(g + "|" + p for g, p, _ in S.RULES if g == "XSX")
+            n, k = full()
+            w = next(w for x, w in n if "g_xsc[" in x)
+            Path(d, "b.json").write_text(json.dumps({key: {"per_stage": w}}))
+            for srxa in ("0xACF0", "0x458A"):
+                f = full(srxa=int(srxa, 0))
+                self.assertEqual(self.netlist_(f, "--bits", d + "/b.json", "--srxa", srxa)[0], 0)
+                thin = ([(x, w - 1 if "g_xsc[1]" in x else w) for x, w in f[0]], f[1])          # one register folded per stage, the stage still there
+                self.assertEqual(self.netlist_(thin, "--bits", d + "/b.json", "--srxa", srxa)[0], 1)
 
 
 if __name__ == "__main__":

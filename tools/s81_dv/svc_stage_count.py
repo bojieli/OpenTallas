@@ -178,7 +178,7 @@ def netlist(paths):
 
 
 def count_netlist(regs, want, srxa):
-    """per group (stages found, expected, bits); a group without any register is reported as absent: the block may hold only a part of the slice"""
+    """per group (stages found, expected, bits); a group without any register is reported as absent (ok None)"""
     rows, bad = [], 0
     for group, pat, how in RULES:
         rx, hit, bits = canon_rx(pat), collections.defaultdict(set), 0
@@ -235,9 +235,12 @@ def main_netlist(a, want):
     ref = json.load(open(a.bits)) if a.bits else {}
     for r in rows:
         if r["ok"] is None:
-            print(f"--   {r['group']:26} not in this block")
+            bad += not a.partial
+            print(("--   " if a.partial else "BAD  ") + f"{r['group']:26} not in this netlist")
             continue
         e = ref.get(r["group"] + "|" + r["where"])
+        if isinstance(e, dict):                          # bits a stage: groups whose number of stages follows the slice type's taps
+            e = e["per_stage"] * sum(r["expected"] if isinstance(r["expected"], list) else [r["expected"]])
         low = e is not None and r["bits"] < 0.98 * e
         bad += low
         print(("ok   " if r["ok"] and not low else "BAD  ") + f"{r['group']:26} " + ("instances" if "kept" in r["group"] else "stages")
@@ -261,6 +264,9 @@ def main(argv=None):
     ap.add_argument("--merged")
     ap.add_argument("--top")
     ap.add_argument("--netlist", nargs="+", metavar="1_synth_odb.v", help="mapped netlist(s) of one slice after synthesis (all blocks of a split slice together)")
+    ap.add_argument("--partial", action="store_true",
+                    help="the netlist holds only a part of the slice (one half): stage groups that are absent are named, not failed.  "
+                         "Then the other half has to be counted too")
     ap.add_argument("--bits", help="reference bits per group, svc_stage_bits.json; a group more than 2 %% below it fails (folded registers)")
     ap.add_argument("--srxa", type=lambda x: int(x, 0), default=0, help="the slice type's OT_SVC_SRXA")
     ap.add_argument("--slice", choices=("odd", "even"), required=True, help="odd slices carry the attention seam wrapper (one register more each way)")

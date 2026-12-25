@@ -1,4 +1,5 @@
 {
+ "XSX|u_eng\\.g_v1\\.g_xsc\\[(?P<k>\\d+)\\]\\.g_s\\[(\\d+)\\]\\.y$": {"per_stage": 264},
  "PVX|u_eng\\.g_pvx\\.g_k\\[(?P<k>\\d+)\\]\\.g_s\\[(\\d+)\\]\\.y$": 13728,
  "PVX|u_eng\\.g_pvx\\.v$": 13,
  "SELX|g_selx\\.v$": 15,

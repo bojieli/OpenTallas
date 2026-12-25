@@ -26,20 +26,20 @@ CHANGES = {
     "data logic": ("r + b", "r - b"), "swapped bit": ("a ^ b", "{a[6], a[7], a[5:0]} ^ b"), "hard macro input": (".a(r[2:0])", ".a(r[3:1])"),
     "reset value": ("v <= 0; else", "v <= 1; else"), "output": ("s & p", "s | p"), "memory address": ("m[a[2:0]]", "m[a[3:1]]"),
     "memory enable": ("if (v) m", "if (z) m"), "read address": ("mq <= m[r[2:0]]", "mq <= m[r[3:1]]"),
-    "one stage more": ("s <= r + b", "s <= p + b"), "clock edge": ("always @(posedge clk) w", "always @(negedge clk) w"),
+    "one stage more": ("s <= r + b", "s <= p + b"), "initial value": ("reg v;", "reg v = 1;"), "clock edge": ("always @(posedge clk) w", "always @(negedge clk) w"),
 }
 
 
 @unittest.skipUnless(YOSYS, "no yosys with write_rtlil (set YOSYS)")
 class T(unittest.TestCase):
     def netlist(self, d, name, src):
-        Path(d, name + ".v").write_text("(* blackbox *)" + src.lstrip())
+        Path(d, name + ".v").write_text(src.replace("module sram", "(* blackbox *) module sram").replace("module buf1", "(* blackbox *) module buf1"))
         subprocess.run([YOSYS, "-q", "-p", f"read_verilog {d}/{name}.v; hierarchy -top t; proc; flatten; opt_expr; opt_clean; "
                         f"memory_collect; opt_clean; write_rtlil {d}/{name}.il"], check=True, capture_output=True)
 
-    def same(self, src, *opt):
+    def same(self, src, *opt, gold=SRC):
         with tempfile.TemporaryDirectory() as d:
-            self.netlist(d, "a", SRC)
+            self.netlist(d, "a", gold)
             self.netlist(d, "b", src)
             r = subprocess.run([sys.executable, str(TOOL), d + "/a.il", d + "/b.il", "--top", "t", *opt], capture_output=True, text=True)
         self.assertEqual(r.stderr, "")                                    # a crash also ends with code 1
@@ -57,6 +57,24 @@ class T(unittest.TestCase):
     def test_rename(self):
         rc, o = self.same(SRC.replace("g_x", "g_y"), "--rename", "g_y=g_x")
         self.assertEqual(rc, 0, o)
+
+    def test_order_of_hard_cells(self):
+        """a net between two hard cells is named by its driver, whichever cell comes first in the file"""
+        two = SRC.replace("module t(", "module buf1(input a, output q); endmodule\nmodule t(").replace(
+            "generate if", "wire k0, k1; buf1 u_0(.a(r[0]), .q(k0)); buf1 u_1(.a(k0), .q(k1)); (* keep *) reg kk; always @(posedge clk) kk <= k1;\n  generate if")
+        a, b = "buf1 u_0(.a(r[0]), .q(k0)); ", "buf1 u_1(.a(k0), .q(k1)); "
+        self.assertEqual(self.same(two.replace(a + b, b + a), gold=two)[0], 0)
+        rc, o = self.same(two.replace(a + b, "buf1 u_0(.a(k1), .q(k0)); buf1 u_1(.a(r[0]), .q(k1)); "), gold=two)
+        self.assertEqual(rc, 1, o)
+        self.assertEqual(self.same(two.replace("u_1(.a(k0)", "u_1(.a(r[0])"), "--sat", YOSYS, gold=two)[0], 1)
+
+    def test_content_of_kept_modules(self):
+        kept = SRC.replace("module t(", "(* keep_hierarchy *) module kr(input clk, input d, output reg q); always @(posedge clk) q <= d; endmodule\nmodule t(").replace(
+            "generate if", "wire k0; kr u_0(.clk(clk), .d(r[0]), .q(k0)); (* keep *) reg kk; always @(posedge clk) kk <= k0;\n  generate if")
+        self.assertEqual(self.same(kept, gold=kept)[0], 0)
+        for x in ("q <= !d", "q <= d; initial q = 1"):
+            self.assertEqual(self.same(kept.replace("q <= d", x), gold=kept)[0], 1, x)
+        self.assertEqual(self.same(kept.replace("(posedge clk) q <= d", "(negedge clk) q <= d"), gold=kept)[0], 1)
 
     def test_register_without_partner_fails(self):
         rc, o = self.same(SRC.replace("mq", "nq"))

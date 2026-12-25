@@ -29,16 +29,35 @@ class Net:
     def __init__(self, path, top, ren=()):
         self.w, self.cells, self.par, self.io, self.ren = {}, {}, {}, {}, ren
         self.bitname = {}
-        inside = typ = None
+        self.outp, self.body = {}, {}             # other module -> its output ports, digest of its content
+        inside = typ = mod = None
+        auto = {}
+        self.init, last = {}, None                # initial values of the top's wires
         conns = []
         with open(path) as f:
             for line in f:
                 if line.startswith("module "):
-                    inside = line.split()[1] == "\\" + top
-                elif not inside or line.startswith(("  attribute", "    attribute")):
+                    mod = line.split()[1]
+                    inside = mod == "\\" + top
+                    self.outp[mod], auto = set(), {}
+                    self.body[mod] = hashlib.blake2b(digest_size=16)
+                elif mod is None:
+                    continue
+                elif not inside:
+                    if "attribute" not in line.split(None, 1)[:1] or line.startswith("  attribute \\init "):       # tool-made names by order of appearance
+                        self.body[mod].update(re.sub(r"\$\S*\$\d+", lambda m: "$%d" % auto.setdefault(m[0], len(auto)), line).encode())
+                    if line.startswith("  wire "):
+                        t = line.split()
+                        if "output" in t or "inout" in t:
+                            self.outp[mod].add(t[-1])
+                elif line.startswith(("  attribute", "    attribute")):
+                    if inside and line.startswith("  attribute \\init "):
+                        last = line.split()[-1]
                     continue
                 elif line.startswith("  wire "):
                     t = line.split()
+                    if last is not None:
+                        self.init[t[-1]], last = last, None
                     self.w[t[-1]] = int(t[t.index("width") + 1]) if "width" in t else 1
                     for d in ("input", "output", "inout"):
                         if d in t:
@@ -345,11 +364,13 @@ def compare(a, b, yosys=None, workdir=None):
         for nm, (typ, ps, con) in n.cells.items():
             if not typ.startswith("$"):
                 r[n.nice(nm)] = nm
+                if typ not in n.outp:
+                    raise SystemExit(f"no module {typ} in the netlist: the outputs of cell {nm} are unknown")
                 for p, v in con.items():
-                    for i, y in enumerate(v):
-                        if y >= 2 and y not in n.drv:
-                            outs.setdefault(y, (n.nice(nm), p, i))
-        return r, outs
+                    if p in n.outp[typ]:                                     # only a driver names its net, never a pin that reads it
+                        for i, y in enumerate(v):
+                            outs.setdefault(y, []).append((n.nice(nm), p, i))
+        return r, {y: sorted(v) for y, v in outs.items()}
     ha, oa = hard(a)
     hb, ob = hard(b)
     diff += [f"hard cell on one side only: {x}" for x in sorted(set(ha) ^ set(hb))]
@@ -371,7 +392,7 @@ def compare(a, b, yosys=None, workdir=None):
     for x in sorted(set(ha) & set(hb)):
         (ta, pa, xa), (tb, pb, xb) = a.cells[ha[x]], b.cells[hb[x]]
         ncell += 1
-        same = a.nice(ta) == b.nice(tb) and sorted(pa) == sorted(pb) and {p: len(v) for p, v in xa.items()} == {p: len(v) for p, v in xb.items()}
+        same = a.nice(ta) == b.nice(tb) and a.body[ta].digest() == b.body[tb].digest() and sorted(pa) == sorted(pb) and {p: len(v) for p, v in xa.items()} == {p: len(v) for p, v in xb.items()}
         check(f"hard cell inputs differ: {x}", [y for p in sorted(xa) for y in xa[p]], [y for p in sorted(xb) for y in xb[p]], same)
     wm = lambda n: {n.nice(k): v for k, v in n.cells.items() if v[0] in ("$mem_v2", "$mem") and par(v[1], "\\WR_PORTS")}
     ma, mb = wm(a), wm(b)
@@ -391,6 +412,8 @@ def compare(a, b, yosys=None, workdir=None):
     diff += [f"port only in the gate: {k}" for k in b.io if k not in a.io]
     print(f"registers {len(ffa)} / {len(ffb)}, compared {nbits}; hard cells {ncell}; written memories {len(ma)}; output bits {nout}; "
           f"undriven bits read {len(ca.free)} / {len(cb.free)}")
+    ia, ib = ({n.nice(k): v for k, v in n.init.items() if k.startswith("\\")} for n in (a, b))
+    diff += [f"initial value differs: {k}" for k in sorted(set(ia) | set(ib)) if ia.get(k) != ib.get(k)]
     if not nbits:
         diff.append("nothing compared")
     good = sat_prove(ca, cb, set().union(*(x for _, x in soft)), yosys, workdir) if yosys and soft else set()
@@ -412,6 +435,8 @@ def main(argv=None):
     a = ap.parse_args(argv)
     ren = [(re.compile(x.rsplit("=", 1)[0]), x.rsplit("=", 1)[1]) for x in a.rename]
     with tempfile.TemporaryDirectory() as t:
+        if a.keep:
+            Path(a.keep).mkdir(parents=True, exist_ok=True)
         d = compare(Net(a.gold, a.top, ren), Net(a.gate, a.top, ren), a.sat, a.keep or t)
     c = collections.Counter(re.sub(r"\[\d+\]", "[*]", x) for x in d)
     for x, n in c.most_common(40):

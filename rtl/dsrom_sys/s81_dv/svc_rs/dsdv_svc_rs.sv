@@ -524,6 +524,9 @@ module dsdv_svc_rs_c #(
     // R5 closure form: 8 physical lanes, 16 original logical lanes and reduction order.
 `ifdef OT_SVC_SRL
     // SVC-LO-SRL (SVC-RTL 12-24, opt-in): depth of every relay link inside the SM share, all slices equal (compiler SE / SO dates)
+`ifdef OT_SVC_LDX
+    generate if (1) begin : g_srl_ldx $error("dsdv_svc_rs: OT_SVC_SRL replaces OT_SVC_LDX, give only one of them"); end endgenerate
+`endif
     ot_s81_su_sms_fold2 #(.SRL(`OT_SVC_SRL)) u_sms (.clk(ck),
 `elsif OT_SVC_LDX
     // SVC-LO-LDX (SVC-LO-RTL 12-24, opt-in): extra stations on the SM lanes' output link (compiler SE dates)

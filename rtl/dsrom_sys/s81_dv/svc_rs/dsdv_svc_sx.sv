@@ -41,6 +41,8 @@
 //                                   X = XGO + XGI is on every gather hop (every face) and the role ROM must be the one made with
 //                                   svc_rs_embed.py --link-extra X --rom-lx (dsdv_svc_sx_roles_lx*.svh, selected by -DOT_SVC_SX_LX in
 //                                   dsdv_svc_sx_hrow); hop = T_OUT + T_IN + X.
+module dsdv_svc_sx #(
+// defaults inside the module text: tools that cut single modules out of the file must keep them
 `ifndef OT_SVC_SX_XSO
 `define OT_SVC_SX_XSO 0
 `endif
@@ -53,7 +55,6 @@
 `ifndef OT_SVC_SX_XGI
 `define OT_SVC_SX_XGI 0
 `endif
-module dsdv_svc_sx #(
     parameter integer MUT = 0,
     parameter integer NR = 1,              // relay stations per hop half (IN: NR, OUT: NR + 1)
     parameter integer XSO = `OT_SVC_SX_XSO, XSI = `OT_SVC_SX_XSI, XGO = `OT_SVC_SX_XGO, XGI = `OT_SVC_SX_XGI,   // RTL-STAGES extra stations
