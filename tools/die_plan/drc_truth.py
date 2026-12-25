@@ -687,7 +687,7 @@ def run(odb, image="openroad/orfs:asap7lock-ot6", threads=8, mem=32, docker=("do
 
         dismiss = None
         if lb:
-            grid = parse_grid((d / "check.log").read_text()) if marks else None
+            grid = parse_grid((d / "check.log").read_text())      # also for 0 markers: the start-run receipt (load_box.start_run) needs it
             shapes = parse_shapes((d / "check.log").read_text())
             if marks and grid is None:
                 raise ValueError("load-box passes: the check log names no single gcell grid (none, or two different ones)")
@@ -703,6 +703,12 @@ def run(odb, image="openroad/orfs:asap7lock-ot6", threads=8, mem=32, docker=("do
         res["load_box"].update(image=image, image_id=image_id, pass_odb_sha256=[sha] + [moved_sha[(q["origin"][0], q["step"][0], q["origin"][1], q["step"][1])]
                                                                 for q in res["load_box"]["passes"][1:]
                                                                 if (q["origin"][0], q["step"][0], q["origin"][1], q["step"][1]) in moved_sha])
+        # COORD 12-24 (DRC-TRUTH-POOL): pass 1 is recorded in passes[] also for 0 markers: the grid is parsed from the check log even without markers.  A clean block has no
+        # moved pass, so passes[0] is the only proof that the load-box run happened.  WHAT IT PROVES: the check_drc container exited 0, its report file was read and is complete,
+        # and the checker log named ONE gcell grid (origin + step).  WHAT IT CANNOT PROVE: that all metal was loaded; the loaded-shape counts (DRT-0033 lines: shape_layers,
+        # shapes) are added only if the log prints them.  No grid -> passes stays empty -> the tally refuses (fail closed, also for results of the older writer).
+        if res["load_box"]["passes"] and shapes:
+            res["load_box"]["passes"][0].update(shape_layers=len(shapes), shapes=sum(n for _, n in shapes))
     res.update(schema=SCHEMA, odb_sha256=sha, tool_sha256=hashlib.sha256((HERE / "drc_truth.py").read_bytes()).hexdigest(),
                geo_sha256=hashlib.sha256((HERE / "drc_truth_geo.py").read_bytes() + (HERE / "drc_truth_def.py").read_bytes()).hexdigest())
     return res
