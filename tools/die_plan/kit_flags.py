@@ -93,6 +93,11 @@ KIT_FLAGS = {
                "pass through",
         "budgets": (), "config": "OT_FWDCLK_BALANCE", "consumer": "cts_post.tcl",   # -> fwdclk_balance.tcl
         "default": "on (export OT_FWDCLK_BALANCE = 1 + cts_post.tcl hook); OT_FWDCLK_BALANCE=0 -> no export branch balance"},
+    "OT_FCLK_OUT_TRIAL": {
+        "set": "gen env, s81 only (fclk_out_guard.install, FCLK-OUT-GUARD 12-25): =1 writes fclk_out_trial.on, so a kit with forwarded clock outputs whose "
+               "balance does not run is marked DO_NOT_COUNT and runs on, instead of stopping at its start",
+        "budgets": (), "config": "", "consumer": "fclk_out_guard.py",
+        "default": "off: a missing balance stops the kit at its start"},
     "OT_LOOP_STRIP": {
         "set": "DEFAULT ON for dies in gen_phys.LOOP_STRIP_DIES (qwen_kvsys, s81); elsewhere opt-in: gen env / item_env OT_LOOP_STRIP=1; "
                "OT_LOOP_STRIP=0 turns it off.  A default die also gets export OT_STAGEBAL_UNCHAIN_TREE = 1 (stage_balance.tcl fan-out untree)",

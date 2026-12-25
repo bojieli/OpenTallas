@@ -1,0 +1,865 @@
+# Allowed distance data minus forwarded clock at the pins of the SENDER, ps. S81-LINT 2026-12-25. Limits come from the receiver; wire of data and clock counted as equally long.
+# Compare: TT latest data arrival - clock arrival <= max_TT ; FF earliest data arrival - clock arrival >= min_FF. Arrivals raw, no uncertainty added (25 ps receiver + 12.5 ps sender are already in min_FF; setup uncertainty 0; the -42 ps allowance is NOT used).
+# Data and clock on the same tap port: use one arrival for both. Different tap ports: subtract the tap windows from the room.
+# min_TT and max_FF are not measured and not needed for setup TT / hold FF. MEASURED = receiver database measured. PROVISIONAL = receiver not measured, strictest value of all measured leaf receivers of this kind. OPEN = no value, do not judge.
+type	port	clock_output	max_TT	min_TT	min_FF	max_FF	status	kind	receiver	receiver_state	source_db_sha12	note
+ot_s81sl_kv_leaf__t1	cland_fstart_out_ft0_o	fclk_out_ft0_o	open	open	open	open	OPEN	start	street_stn__s_3N_L2__s_3S_L4	new	-	receiver is a street block
+ot_s81sl_kv_leaf__t1	cland_fstart_out_ft1_o	fclk_out_ft1_o	open	open	open	open	OPEN	start	street_stn__s_3N_L2__s_3S_L4	new	-	receiver is a street block
+ot_s81sl_kv_leaf__t1	cland_up_fault	fclk_out_cland_up	748.0	open	50.1	open	MEASURED	status	ot_s81sl_leaf__t35	finished	db244bd7f5fb	-
+ot_s81sl_kv_leaf__t1	cland_up_ready	fclk_out_cland_up	748.3	open	50.1	open	MEASURED	status	ot_s81sl_leaf__t35	finished	db244bd7f5fb	-
+ot_s81sl_kv_leaf__t1	ft0_o	fclk_out_ft0_o	open	open	open	open	OPEN	data	street_stn__s_3N_L2__s_3S_L4	new	-	receiver is a street block
+ot_s81sl_kv_leaf__t1	ft1_o	fclk_out_ft1_o	open	open	open	open	OPEN	data	street_stn__s_3N_L2__s_3S_L4	new	-	receiver is a street block
+ot_s81sl_kv_leaf__t2	cland_fstart_out_ft12_o	fclk_out_ft12_o	open	open	open	open	OPEN	start	street_stn__s_2N_C__s_3N_L0	new	-	receiver is a street block
+ot_s81sl_kv_leaf__t2	cland_fstart_out_ft13_o	fclk_out_ft13_o	open	open	open	open	OPEN	start	street_stn__s_2N_C__s_3N_L0	new	-	receiver is a street block
+ot_s81sl_kv_leaf__t2	cland_fstart_out_ft14_o	fclk_out_ft14_o	open	open	open	open	OPEN	start	street_stn__s_2N_C__s_3N_L0	new	-	receiver is a street block
+ot_s81sl_kv_leaf__t2	cland_fstart_out_ft15_o	fclk_out_ft15_o	open	open	open	open	OPEN	start	street_stn__s_3N_L0__s_4N_L2	new	-	receiver is a street block
+ot_s81sl_kv_leaf__t2	cland_fstart_out_ft16_o	fclk_out_ft16_o	open	open	open	open	OPEN	start	street_stn__s_3N_L0__s_4N_L2	new	-	receiver is a street block
+ot_s81sl_kv_leaf__t2	cland_fstart_out_ft17_o	fclk_out_ft17_o	open	open	open	open	OPEN	start	street_stn__s_3N_L0__s_4N_L2	new	-	receiver is a street block
+ot_s81sl_kv_leaf__t2	cland_fstart_out_ft18_o	fclk_out_ft18_o	open	open	open	open	OPEN	start	street_stn__s_3N_L0__s_4N_C	new	-	receiver is a street block
+ot_s81sl_kv_leaf__t2	cland_fstart_out_ft19_o	fclk_out_ft19_o	open	open	open	open	OPEN	start	street_stn__s_3N_L0__s_4N_C	new	-	receiver is a street block
+ot_s81sl_kv_leaf__t2	cland_fstart_out_ft20_o	fclk_out_ft20_o	open	open	open	open	OPEN	start	street_stn__s_3N_L0__s_4N_C	new	-	receiver is a street block
+ot_s81sl_kv_leaf__t2	cland_fstart_out_ft21_o	fclk_out_ft21_o	open	open	open	open	OPEN	start	street_stn__s_3N_L0__s_4N_C	new	-	receiver is a street block
+ot_s81sl_kv_leaf__t2	cland_fstart_out_ft22_o	fclk_out_ft22_o	open	open	open	open	OPEN	start	street_stn__s_3N_L0__s_4N_C	new	-	receiver is a street block
+ot_s81sl_kv_leaf__t2	cland_fstart_out_ft4_o	fclk_out_ft4_o	open	open	open	open	OPEN	start	dsdv_slice_kv512_C__t1	new	-	receiver not measured
+ot_s81sl_kv_leaf__t2	cland_fstart_out_ft5_o	fclk_out_ft5_o	open	open	open	open	OPEN	start	dsdv_slice_kv512_C__t1	new	-	receiver not measured
+ot_s81sl_kv_leaf__t2	cland_fstart_out_ft6_o	fclk_out_ft6_o	open	open	open	open	OPEN	start	dsdv_slice_kv512_C__t1	new	-	receiver not measured
+ot_s81sl_kv_leaf__t2	cland_fstart_out_ft7_o	fclk_out_ft7_o	open	open	open	open	OPEN	start	dsdv_slice_kv512_C__t1	new	-	receiver not measured
+ot_s81sl_kv_leaf__t2	cland_fstart_out_ft8_o	fclk_out_ft8_o	open	open	open	open	OPEN	start	dsdv_slice_kv512_C__t1	new	-	receiver not measured
+ot_s81sl_kv_leaf__t2	cland_fstart_out_ft9_o	fclk_out_ft9_o	open	open	open	open	OPEN	start	dsdv_slice_kv512_C__t1	new	-	receiver not measured
+ot_s81sl_kv_leaf__t2	cland_fstart_out_leafup_o0	fclk_out_leafup_o0	open	open	open	open	OPEN	start	dsdv_slice_kv512_C__t1	new	-	receiver not measured
+ot_s81sl_kv_leaf__t2	cland_up_fault	fclk_out_cland_up	692.9	open	74.5	open	PROVISIONAL	status	ot_s81sl_leaf__t26	finished	-	receiver not measured
+ot_s81sl_kv_leaf__t2	cland_up_ready	fclk_out_cland_up	692.9	open	74.5	open	PROVISIONAL	status	ot_s81sl_leaf__t26	finished	-	receiver not measured
+ot_s81sl_kv_leaf__t2	ft12_o	fclk_out_ft12_o	open	open	open	open	OPEN	data	street_stn__s_2N_C__s_3N_L0	new	-	receiver is a street block
+ot_s81sl_kv_leaf__t2	ft13_o	fclk_out_ft13_o	open	open	open	open	OPEN	data	street_stn__s_2N_C__s_3N_L0	new	-	receiver is a street block
+ot_s81sl_kv_leaf__t2	ft14_o	fclk_out_ft14_o	open	open	open	open	OPEN	data	street_stn__s_2N_C__s_3N_L0	new	-	receiver is a street block
+ot_s81sl_kv_leaf__t2	ft15_o	fclk_out_ft15_o	open	open	open	open	OPEN	data	street_stn__s_3N_L0__s_4N_L2	new	-	receiver is a street block
+ot_s81sl_kv_leaf__t2	ft16_o	fclk_out_ft16_o	open	open	open	open	OPEN	data	street_stn__s_3N_L0__s_4N_L2	new	-	receiver is a street block
+ot_s81sl_kv_leaf__t2	ft17_o	fclk_out_ft17_o	open	open	open	open	OPEN	data	street_stn__s_3N_L0__s_4N_L2	new	-	receiver is a street block
+ot_s81sl_kv_leaf__t2	ft18_o	fclk_out_ft18_o	open	open	open	open	OPEN	data	street_stn__s_3N_L0__s_4N_C	new	-	receiver is a street block
+ot_s81sl_kv_leaf__t2	ft19_o	fclk_out_ft19_o	open	open	open	open	OPEN	data	street_stn__s_3N_L0__s_4N_C	new	-	receiver is a street block
+ot_s81sl_kv_leaf__t2	ft20_o	fclk_out_ft20_o	open	open	open	open	OPEN	data	street_stn__s_3N_L0__s_4N_C	new	-	receiver is a street block
+ot_s81sl_kv_leaf__t2	ft21_o	fclk_out_ft21_o	open	open	open	open	OPEN	data	street_stn__s_3N_L0__s_4N_C	new	-	receiver is a street block
+ot_s81sl_kv_leaf__t2	ft22_o	fclk_out_ft22_o	open	open	open	open	OPEN	data	street_stn__s_3N_L0__s_4N_C	new	-	receiver is a street block
+ot_s81sl_kv_leaf__t2	ft4_o	fclk_out_ft4_o	open	open	open	open	OPEN	data	dsdv_slice_kv512_C__t1	new	-	receiver not measured
+ot_s81sl_kv_leaf__t2	ft5_o	fclk_out_ft5_o	open	open	open	open	OPEN	data	dsdv_slice_kv512_C__t1	new	-	receiver not measured
+ot_s81sl_kv_leaf__t2	ft6_o	fclk_out_ft6_o	open	open	open	open	OPEN	data	dsdv_slice_kv512_C__t1	new	-	receiver not measured
+ot_s81sl_kv_leaf__t2	ft7_o	fclk_out_ft7_o	open	open	open	open	OPEN	data	dsdv_slice_kv512_C__t1	new	-	receiver not measured
+ot_s81sl_kv_leaf__t2	ft8_o	fclk_out_ft8_o	open	open	open	open	OPEN	data	dsdv_slice_kv512_C__t1	new	-	receiver not measured
+ot_s81sl_kv_leaf__t2	ft9_o	fclk_out_ft9_o	open	open	open	open	OPEN	data	dsdv_slice_kv512_C__t1	new	-	receiver not measured
+ot_s81sl_kv_leaf__t2	leafup_o0	fclk_out_leafup_o0	open	open	open	open	OPEN	data	dsdv_slice_kv512_C__t1	new	-	receiver not measured
+ot_s81sl_kv_leaf__t3	cland_fstart_out_ft5_o	fclk_out_ft5_o	64.4	open	-197.1	open	PROVISIONAL	start	ot_s81sl_kv_leaf__t4	finished	-	receiver not measured
+ot_s81sl_kv_leaf__t3	cland_fstart_out_ft6_o	fclk_out_ft6_o	64.4	open	-197.1	open	PROVISIONAL	start	ot_s81sl_kv_leaf__t4	finished	-	receiver not measured
+ot_s81sl_kv_leaf__t3	cland_fstart_out_ft7_o	fclk_out_ft7_o	64.4	open	-197.1	open	PROVISIONAL	start	ot_s81sl_kv_leaf__t4	finished	-	receiver not measured
+ot_s81sl_kv_leaf__t3	cland_fstart_out_ft8_o	fclk_out_ft8_o	64.4	open	-197.1	open	PROVISIONAL	start	ot_s81sl_kv_leaf__t4	finished	-	receiver not measured
+ot_s81sl_kv_leaf__t3	cland_up_fault	fclk_out_cland_up	open	open	open	open	OPEN	status	dsdv_slice_kv512_C__t1	new	-	receiver not measured
+ot_s81sl_kv_leaf__t3	cland_up_ready	fclk_out_cland_up	open	open	open	open	OPEN	status	dsdv_slice_kv512_C__t1	new	-	receiver not measured
+ot_s81sl_kv_leaf__t3	ft5_o	fclk_out_ft5_o	171.7	open	-188.3	open	PROVISIONAL	data	ot_s81sl_kv_leaf__t4	finished	-	receiver not measured
+ot_s81sl_kv_leaf__t3	ft6_o	fclk_out_ft6_o	171.7	open	-188.3	open	PROVISIONAL	data	ot_s81sl_kv_leaf__t4	finished	-	receiver not measured
+ot_s81sl_kv_leaf__t3	ft7_o	fclk_out_ft7_o	171.7	open	-188.3	open	PROVISIONAL	data	ot_s81sl_kv_leaf__t4	finished	-	receiver not measured
+ot_s81sl_kv_leaf__t3	ft8_o	fclk_out_ft8_o	171.7	open	-188.3	open	PROVISIONAL	data	ot_s81sl_kv_leaf__t4	finished	-	receiver not measured
+ot_s81sl_kv_leaf__t4	cland_fstart_out_ft0_o	fclk_out_ft0_o	64.4	open	-197.1	open	PROVISIONAL	start	ot_s81sl_kv_leaf__t3	finished	-	receiver not measured
+ot_s81sl_kv_leaf__t4	cland_fstart_out_ft1_o	fclk_out_ft1_o	64.4	open	-197.1	open	PROVISIONAL	start	ot_s81sl_kv_leaf__t3	finished	-	receiver not measured
+ot_s81sl_kv_leaf__t4	cland_fstart_out_ft2_o	fclk_out_ft2_o	64.4	open	-197.1	open	PROVISIONAL	start	ot_s81sl_kv_leaf__t3	finished	-	receiver not measured
+ot_s81sl_kv_leaf__t4	cland_fstart_out_ft3_o	fclk_out_ft3_o	64.4	open	-197.1	open	PROVISIONAL	start	ot_s81sl_kv_leaf__t3	finished	-	receiver not measured
+ot_s81sl_kv_leaf__t4	cland_fstart_out_leafup_o0	fclk_out_leafup_o0	64.4	open	-197.1	open	PROVISIONAL	start	ot_s81sl_kv_leaf__t3	finished	-	receiver not measured
+ot_s81sl_kv_leaf__t4	cland_up_fault	fclk_out_cland_up	692.9	open	74.5	open	PROVISIONAL	status	ot_s81sl_kv_leaf__t3	finished	-	receiver not measured
+ot_s81sl_kv_leaf__t4	cland_up_ready	fclk_out_cland_up	692.9	open	74.5	open	PROVISIONAL	status	ot_s81sl_kv_leaf__t3	finished	-	receiver not measured
+ot_s81sl_kv_leaf__t4	ft0_o	fclk_out_ft0_o	171.7	open	-188.3	open	PROVISIONAL	data	ot_s81sl_kv_leaf__t3	finished	-	receiver not measured
+ot_s81sl_kv_leaf__t4	ft1_o	fclk_out_ft1_o	171.7	open	-188.3	open	PROVISIONAL	data	ot_s81sl_kv_leaf__t3	finished	-	receiver not measured
+ot_s81sl_kv_leaf__t4	ft2_o	fclk_out_ft2_o	171.7	open	-188.3	open	PROVISIONAL	data	ot_s81sl_kv_leaf__t3	finished	-	receiver not measured
+ot_s81sl_kv_leaf__t4	ft3_o	fclk_out_ft3_o	171.7	open	-188.3	open	PROVISIONAL	data	ot_s81sl_kv_leaf__t3	finished	-	receiver not measured
+ot_s81sl_kv_leaf__t4	leafup_o0	fclk_out_leafup_o0	171.7	open	-188.3	open	PROVISIONAL	data	ot_s81sl_kv_leaf__t3	finished	-	receiver not measured
+ot_s81sl_kv_leaf__t5	cland_fstart_out_ft3_o	fclk_out_ft3_o	open	open	open	open	OPEN	start	street_stn__s_3N_L4__s_3N_x06	new	-	receiver is a street block
+ot_s81sl_kv_leaf__t5	cland_fstart_out_ft4_o	fclk_out_ft4_o	open	open	open	open	OPEN	start	street_stn__s_3N_L4__s_3N_x06	new	-	receiver is a street block
+ot_s81sl_kv_leaf__t5	cland_up_fault	fclk_out_cland_up	692.9	open	74.5	open	PROVISIONAL	status	ot_s81sl_kv_leaf__t4	finished	-	receiver not measured
+ot_s81sl_kv_leaf__t5	cland_up_ready	fclk_out_cland_up	692.9	open	74.5	open	PROVISIONAL	status	ot_s81sl_kv_leaf__t4	finished	-	receiver not measured
+ot_s81sl_kv_leaf__t5	ft3_o	fclk_out_ft3_o	open	open	open	open	OPEN	data	street_stn__s_3N_L4__s_3N_x06	new	-	receiver is a street block
+ot_s81sl_kv_leaf__t5	ft4_o	fclk_out_ft4_o	open	open	open	open	OPEN	data	street_stn__s_3N_L4__s_3N_x06	new	-	receiver is a street block
+ot_s81sl_leaf__t1	cland_fstart_out_ft13_o	fclk_out_ft13_o	open	open	open	open	OPEN	start	street_stn__s_0S_L2__s_1S_L2	new	-	receiver is a street block
+ot_s81sl_leaf__t1	cland_fstart_out_ft14_o	fclk_out_ft14_o	open	open	open	open	OPEN	start	street_stn__s_0S_L2__s_1S_L2	new	-	receiver is a street block
+ot_s81sl_leaf__t1	cland_fstart_out_ft15_o	fclk_out_ft15_o	open	open	open	open	OPEN	start	street_stn__s_0S_L2__s_1S_L2	new	-	receiver is a street block
+ot_s81sl_leaf__t1	cland_fstart_out_ft16_o	fclk_out_ft16_o	open	open	open	open	OPEN	start	street_stn__s_0S_L2__s_1S_L2	new	-	receiver is a street block
+ot_s81sl_leaf__t1	cland_fstart_out_ft17_o	fclk_out_ft17_o	open	open	open	open	OPEN	start	street_stn__s_0S_L2__s_1S_L2	new	-	receiver is a street block
+ot_s81sl_leaf__t1	cland_fstart_out_ft18_o	fclk_out_ft18_o	open	open	open	open	OPEN	start	street_stn__s_0S_L2__s_1S_L2	new	-	receiver is a street block
+ot_s81sl_leaf__t1	cland_fstart_out_ft19_o	fclk_out_ft19_o	open	open	open	open	OPEN	start	street_stn__s_0S_L2__s_1S_L2	new	-	receiver is a street block
+ot_s81sl_leaf__t1	cland_fstart_out_ft4_o	fclk_out_ft4_o	278.7	open	-264.4	open	MEASURED	start	slice_station__t8	signed	cd7a444931e7	-
+ot_s81sl_leaf__t1	cland_fstart_out_ft5_o	fclk_out_ft5_o	290.8	open	-241.2	open	MEASURED	start	slice_station__t8	signed	cd7a444931e7	-
+ot_s81sl_leaf__t1	cland_fstart_out_ft6_o	fclk_out_ft6_o	364.5	open	-284.9	open	MEASURED	start	slice_station__t8	signed	cd7a444931e7	-
+ot_s81sl_leaf__t1	cland_up_fault	fclk_out_cland_up	747.0	open	49.7	open	MEASURED	status	ot_s81sl_leaf__t2	finished	14ab45cae1e2	-
+ot_s81sl_leaf__t1	cland_up_ready	fclk_out_cland_up	748.7	open	51.3	open	MEASURED	status	ot_s81sl_leaf__t2	finished	14ab45cae1e2	-
+ot_s81sl_leaf__t1	ft13_o	fclk_out_ft13_o	open	open	open	open	OPEN	data	street_stn__s_0S_L2__s_1S_L2	new	-	receiver is a street block
+ot_s81sl_leaf__t1	ft14_o	fclk_out_ft14_o	open	open	open	open	OPEN	data	street_stn__s_0S_L2__s_1S_L2	new	-	receiver is a street block
+ot_s81sl_leaf__t1	ft15_o	fclk_out_ft15_o	open	open	open	open	OPEN	data	street_stn__s_0S_L2__s_1S_L2	new	-	receiver is a street block
+ot_s81sl_leaf__t1	ft16_o	fclk_out_ft16_o	open	open	open	open	OPEN	data	street_stn__s_0S_L2__s_1S_L2	new	-	receiver is a street block
+ot_s81sl_leaf__t1	ft17_o	fclk_out_ft17_o	open	open	open	open	OPEN	data	street_stn__s_0S_L2__s_1S_L2	new	-	receiver is a street block
+ot_s81sl_leaf__t1	ft18_o	fclk_out_ft18_o	open	open	open	open	OPEN	data	street_stn__s_0S_L2__s_1S_L2	new	-	receiver is a street block
+ot_s81sl_leaf__t1	ft19_o	fclk_out_ft19_o	open	open	open	open	OPEN	data	street_stn__s_0S_L2__s_1S_L2	new	-	receiver is a street block
+ot_s81sl_leaf__t1	ft4_o	fclk_out_ft4_o	406.5	open	-234.9	open	MEASURED	data	slice_station__t8	signed	cd7a444931e7	-
+ot_s81sl_leaf__t1	ft5_o	fclk_out_ft5_o	406.2	open	-239.4	open	MEASURED	data	slice_station__t8	signed	cd7a444931e7	-
+ot_s81sl_leaf__t1	ft6_o	fclk_out_ft6_o	378.9	open	-276.5	open	MEASURED	data	slice_station__t8	signed	cd7a444931e7	-
+ot_s81sl_leaf__t10	cland_fstart_out_ft6_o	fclk_out_ft6_o	298.9	open	-243.7	open	MEASURED	start	slice_station__t44	signed	ce1dfe82fe46	-
+ot_s81sl_leaf__t10	cland_fstart_out_ft7_o	fclk_out_ft7_o	301.5	open	-242.6	open	MEASURED	start	slice_station__t44	signed	ce1dfe82fe46	-
+ot_s81sl_leaf__t10	cland_up_fault	fclk_out_cland_up	729.3	open	29.3	open	MEASURED	status	ot_s81sl_leaf__t9	rebuild	acb58a66f706	-
+ot_s81sl_leaf__t10	cland_up_ready	fclk_out_cland_up	730.7	open	33.6	open	MEASURED	status	ot_s81sl_leaf__t9	rebuild	acb58a66f706	-
+ot_s81sl_leaf__t10	ft6_o	fclk_out_ft6_o	420.0	open	-250.1	open	MEASURED	data	slice_station__t44	signed	ce1dfe82fe46	-
+ot_s81sl_leaf__t10	ft7_o	fclk_out_ft7_o	403.7	open	-243.9	open	MEASURED	data	slice_station__t44	signed	ce1dfe82fe46	-
+ot_s81sl_leaf__t11	cland_fstart_out_ft2_o	fclk_out_ft2_o	64.4	open	-197.1	open	PROVISIONAL	start	ot_s81sl_leaf__t12	finished	-	receiver not measured
+ot_s81sl_leaf__t11	cland_fstart_out_leafup_o0	fclk_out_leafup_o0	64.4	open	-197.1	open	PROVISIONAL	start	ot_s81sl_leaf__t12	finished	-	receiver not measured
+ot_s81sl_leaf__t11	cland_up_fault	fclk_out_cland_up	692.9	open	74.5	open	PROVISIONAL	status	ot_s81sl_leaf__t12	finished	-	receiver not measured
+ot_s81sl_leaf__t11	cland_up_ready	fclk_out_cland_up	692.9	open	74.5	open	PROVISIONAL	status	ot_s81sl_leaf__t12	finished	-	receiver not measured
+ot_s81sl_leaf__t11	ft2_o	fclk_out_ft2_o	171.7	open	-188.3	open	PROVISIONAL	data	ot_s81sl_leaf__t12	finished	-	receiver not measured
+ot_s81sl_leaf__t11	leafup_o0	fclk_out_leafup_o0	171.7	open	-188.3	open	PROVISIONAL	data	ot_s81sl_leaf__t12	finished	-	receiver not measured
+ot_s81sl_leaf__t12	cland_fstart_out_ft0_o	fclk_out_ft0_o	open	open	open	open	OPEN	start	street_stn__s_0S_L2__s_1S_L2	new	-	receiver is a street block
+ot_s81sl_leaf__t12	cland_fstart_out_ft1_o	fclk_out_ft1_o	open	open	open	open	OPEN	start	street_stn__s_0S_L2__s_1S_L2	new	-	receiver is a street block
+ot_s81sl_leaf__t12	cland_fstart_out_ft2_o	fclk_out_ft2_o	open	open	open	open	OPEN	start	street_stn__s_0S_L2__s_1S_L2	new	-	receiver is a street block
+ot_s81sl_leaf__t12	cland_fstart_out_ft3_o	fclk_out_ft3_o	open	open	open	open	OPEN	start	street_stn__s_0S_L2__s_1S_L2	new	-	receiver is a street block
+ot_s81sl_leaf__t12	cland_fstart_out_ft4_o	fclk_out_ft4_o	64.4	open	-197.1	open	PROVISIONAL	start	ot_s81sl_leaf__t11	finished	-	receiver not measured
+ot_s81sl_leaf__t12	cland_up_fault	fclk_out_cland_up	692.9	open	74.5	open	PROVISIONAL	status	ot_s81sl_leaf__t21	finished	-	receiver not measured
+ot_s81sl_leaf__t12	cland_up_ready	fclk_out_cland_up	692.9	open	74.5	open	PROVISIONAL	status	ot_s81sl_leaf__t21	finished	-	receiver not measured
+ot_s81sl_leaf__t12	ft0_o	fclk_out_ft0_o	open	open	open	open	OPEN	data	street_stn__s_0S_L2__s_1S_L2	new	-	receiver is a street block
+ot_s81sl_leaf__t12	ft1_o	fclk_out_ft1_o	open	open	open	open	OPEN	data	street_stn__s_0S_L2__s_1S_L2	new	-	receiver is a street block
+ot_s81sl_leaf__t12	ft2_o	fclk_out_ft2_o	open	open	open	open	OPEN	data	street_stn__s_0S_L2__s_1S_L2	new	-	receiver is a street block
+ot_s81sl_leaf__t12	ft3_o	fclk_out_ft3_o	open	open	open	open	OPEN	data	street_stn__s_0S_L2__s_1S_L2	new	-	receiver is a street block
+ot_s81sl_leaf__t12	ft4_o	fclk_out_ft4_o	171.7	open	-188.3	open	PROVISIONAL	data	ot_s81sl_leaf__t11	finished	-	receiver not measured
+ot_s81sl_leaf__t13	cland_fstart_out_ft2_o	fclk_out_ft2_o	open	open	open	open	OPEN	start	dsdv_slice_c1x_C__t1	finished	-	receiver not measured
+ot_s81sl_leaf__t13	cland_fstart_out_ft3_o	fclk_out_ft3_o	open	open	open	open	OPEN	start	dsdv_slice_c1x_C__t1	finished	-	receiver not measured
+ot_s81sl_leaf__t13	cland_fstart_out_ft4_o	fclk_out_ft4_o	open	open	open	open	OPEN	start	dsdv_slice_c1x_C__t1	finished	-	receiver not measured
+ot_s81sl_leaf__t13	cland_fstart_out_leafup_o0	fclk_out_leafup_o0	open	open	open	open	OPEN	start	dsdv_slice_c1x_C__t1	finished	-	receiver not measured
+ot_s81sl_leaf__t13	cland_up_fault	fclk_out_cland_up	open	open	open	open	OPEN	status	dsdv_slice_c1x_C__t1	finished	-	receiver not measured
+ot_s81sl_leaf__t13	cland_up_ready	fclk_out_cland_up	open	open	open	open	OPEN	status	dsdv_slice_c1x_C__t1	finished	-	receiver not measured
+ot_s81sl_leaf__t13	ft2_o	fclk_out_ft2_o	open	open	open	open	OPEN	data	dsdv_slice_c1x_C__t1	finished	-	receiver not measured
+ot_s81sl_leaf__t13	ft3_o	fclk_out_ft3_o	open	open	open	open	OPEN	data	dsdv_slice_c1x_C__t1	finished	-	receiver not measured
+ot_s81sl_leaf__t13	ft4_o	fclk_out_ft4_o	open	open	open	open	OPEN	data	dsdv_slice_c1x_C__t1	finished	-	receiver not measured
+ot_s81sl_leaf__t13	leafup_o0	fclk_out_leafup_o0	open	open	open	open	OPEN	data	dsdv_slice_c1x_C__t1	finished	-	receiver not measured
+ot_s81sl_leaf__t14	cland_fstart_out_ft0_o	fclk_out_ft0_o	open	open	open	open	OPEN	start	street_stn__s_0S_L1__s_1S_L1	new	-	receiver is a street block
+ot_s81sl_leaf__t14	cland_fstart_out_ft3_o	fclk_out_ft3_o	339.9	open	-317.5	open	MEASURED	start	ot_s81sl_leaf__t15	finished	82730a196782	-
+ot_s81sl_leaf__t14	cland_fstart_out_ft4_o	fclk_out_ft4_o	147.7	open	-388.5	open	MEASURED	start	ot_s81sl_leaf__t15	finished	82730a196782	-
+ot_s81sl_leaf__t14	cland_fstart_out_ft5_o	fclk_out_ft5_o	open	open	open	open	OPEN	start	street_stn__s_0S_L1__s_1S_L1	new	-	receiver is a street block
+ot_s81sl_leaf__t14	cland_fstart_out_ft6_o	fclk_out_ft6_o	404.7	open	-307.7	open	MEASURED	start	ot_s81sl_leaf__t15	finished	82730a196782	-
+ot_s81sl_leaf__t14	cland_up_fault	fclk_out_cland_up	723.8	open	38.8	open	MEASURED	status	ot_s81sl_leaf__t23	finished	54781a9dff48	-
+ot_s81sl_leaf__t14	cland_up_ready	fclk_out_cland_up	743.5	open	56.2	open	MEASURED	status	ot_s81sl_leaf__t23	finished	54781a9dff48	-
+ot_s81sl_leaf__t14	ft0_o	fclk_out_ft0_o	open	open	open	open	OPEN	data	street_stn__s_0S_L1__s_1S_L1	new	-	receiver is a street block
+ot_s81sl_leaf__t14	ft3_o	fclk_out_ft3_o	327.8	open	-306.0	open	MEASURED	data	ot_s81sl_leaf__t15	finished	82730a196782	-
+ot_s81sl_leaf__t14	ft4_o	fclk_out_ft4_o	231.3	open	-252.0	open	MEASURED	data	ot_s81sl_leaf__t15	finished	82730a196782	-
+ot_s81sl_leaf__t14	ft5_o	fclk_out_ft5_o	open	open	open	open	OPEN	data	street_stn__s_0S_L1__s_1S_L1	new	-	receiver is a street block
+ot_s81sl_leaf__t14	ft6_o	fclk_out_ft6_o	408.4	open	-311.1	open	MEASURED	data	ot_s81sl_leaf__t15	finished	82730a196782	-
+ot_s81sl_leaf__t15	cland_fstart_out_ft0_o	fclk_out_ft0_o	64.4	open	-197.1	open	PROVISIONAL	start	ot_s81sl_leaf__t14	rebuild	-	receiver not measured
+ot_s81sl_leaf__t15	cland_fstart_out_leafup_o0	fclk_out_leafup_o0	64.4	open	-197.1	open	PROVISIONAL	start	ot_s81sl_leaf__t14	rebuild	-	receiver not measured
+ot_s81sl_leaf__t15	cland_up_fault	fclk_out_cland_up	692.9	open	74.5	open	PROVISIONAL	status	ot_s81sl_leaf__t24__cl2456157b	finished	-	receiver not measured
+ot_s81sl_leaf__t15	cland_up_ready	fclk_out_cland_up	692.9	open	74.5	open	PROVISIONAL	status	ot_s81sl_leaf__t24__cl2456157b	finished	-	receiver not measured
+ot_s81sl_leaf__t15	ft0_o	fclk_out_ft0_o	171.7	open	-188.3	open	PROVISIONAL	data	ot_s81sl_leaf__t14	rebuild	-	receiver not measured
+ot_s81sl_leaf__t15	leafup_o0	fclk_out_leafup_o0	171.7	open	-188.3	open	PROVISIONAL	data	ot_s81sl_leaf__t14	rebuild	-	receiver not measured
+ot_s81sl_leaf__t16	cland_fstart_out_ft0_o	fclk_out_ft0_o	open	open	open	open	OPEN	start	street_stn__s_0N_L2__s_1N_L2	new	-	receiver is a street block
+ot_s81sl_leaf__t16	cland_fstart_out_ft1_o	fclk_out_ft1_o	open	open	open	open	OPEN	start	street_stn__s_1N_L2__s_1S_x06	new	-	receiver is a street block
+ot_s81sl_leaf__t16	cland_fstart_out_ft2_o	fclk_out_ft2_o	open	open	open	open	OPEN	start	street_stn__s_0N_L2__s_1N_L2	new	-	receiver is a street block
+ot_s81sl_leaf__t16	cland_up_fault	fclk_out_cland_up	692.9	open	74.5	open	PROVISIONAL	status	ot_s81sl_leaf__t26	finished	-	receiver not measured
+ot_s81sl_leaf__t16	cland_up_ready	fclk_out_cland_up	692.9	open	74.5	open	PROVISIONAL	status	ot_s81sl_leaf__t26	finished	-	receiver not measured
+ot_s81sl_leaf__t16	ft0_o	fclk_out_ft0_o	open	open	open	open	OPEN	data	street_stn__s_0N_L2__s_1N_L2	new	-	receiver is a street block
+ot_s81sl_leaf__t16	ft1_o	fclk_out_ft1_o	open	open	open	open	OPEN	data	street_stn__s_1N_L2__s_1S_x06	new	-	receiver is a street block
+ot_s81sl_leaf__t16	ft2_o	fclk_out_ft2_o	open	open	open	open	OPEN	data	street_stn__s_0N_L2__s_1N_L2	new	-	receiver is a street block
+ot_s81sl_leaf__t17	cland_fstart_out_ft3_o	fclk_out_ft3_o	open	open	open	open	OPEN	start	dsdv_slice_c1x_C__t10	new	-	receiver not measured
+ot_s81sl_leaf__t17	cland_fstart_out_ft4_o	fclk_out_ft4_o	open	open	open	open	OPEN	start	dsdv_slice_c1x_C__t10	new	-	receiver not measured
+ot_s81sl_leaf__t17	cland_fstart_out_ft5_o	fclk_out_ft5_o	open	open	open	open	OPEN	start	dsdv_slice_c1x_C__t10	new	-	receiver not measured
+ot_s81sl_leaf__t17	cland_fstart_out_ft6_o	fclk_out_ft6_o	open	open	open	open	OPEN	start	dsdv_slice_c1x_C__t10	new	-	receiver not measured
+ot_s81sl_leaf__t17	cland_fstart_out_ft7_o	fclk_out_ft7_o	open	open	open	open	OPEN	start	dsdv_slice_c1x_C__t10	new	-	receiver not measured
+ot_s81sl_leaf__t17	cland_fstart_out_ft8_o	fclk_out_ft8_o	open	open	open	open	OPEN	start	dsdv_slice_c1x_C__t10	new	-	receiver not measured
+ot_s81sl_leaf__t17	cland_fstart_out_leafup_o0	fclk_out_leafup_o0	open	open	open	open	OPEN	start	dsdv_slice_c1x_C__t10	new	-	receiver not measured
+ot_s81sl_leaf__t17	cland_up_fault	fclk_out_cland_up	692.9	open	74.5	open	PROVISIONAL	status	ot_s81sl_kv_leaf__t2	new	-	receiver not measured
+ot_s81sl_leaf__t17	cland_up_ready	fclk_out_cland_up	692.9	open	74.5	open	PROVISIONAL	status	ot_s81sl_kv_leaf__t2	new	-	receiver not measured
+ot_s81sl_leaf__t17	ft3_o	fclk_out_ft3_o	open	open	open	open	OPEN	data	dsdv_slice_c1x_C__t10	new	-	receiver not measured
+ot_s81sl_leaf__t17	ft4_o	fclk_out_ft4_o	open	open	open	open	OPEN	data	dsdv_slice_c1x_C__t10	new	-	receiver not measured
+ot_s81sl_leaf__t17	ft5_o	fclk_out_ft5_o	open	open	open	open	OPEN	data	dsdv_slice_c1x_C__t10	new	-	receiver not measured
+ot_s81sl_leaf__t17	ft6_o	fclk_out_ft6_o	open	open	open	open	OPEN	data	dsdv_slice_c1x_C__t10	new	-	receiver not measured
+ot_s81sl_leaf__t17	ft7_o	fclk_out_ft7_o	open	open	open	open	OPEN	data	dsdv_slice_c1x_C__t10	new	-	receiver not measured
+ot_s81sl_leaf__t17	ft8_o	fclk_out_ft8_o	open	open	open	open	OPEN	data	dsdv_slice_c1x_C__t10	new	-	receiver not measured
+ot_s81sl_leaf__t17	leafup_o0	fclk_out_leafup_o0	open	open	open	open	OPEN	data	dsdv_slice_c1x_C__t10	new	-	receiver not measured
+ot_s81sl_leaf__t2	cland_fstart_out_ft10_o	fclk_out_ft10_o	open	open	open	open	OPEN	start	dsdv_slice_lepw_mus_C__t1	finished	-	receiver not measured
+ot_s81sl_leaf__t2	cland_fstart_out_ft4_o	fclk_out_ft4_o	open	open	open	open	OPEN	start	dsdv_slice_lepw_mus_C__t1	finished	-	receiver not measured
+ot_s81sl_leaf__t2	cland_fstart_out_ft5_o	fclk_out_ft5_o	open	open	open	open	OPEN	start	dsdv_slice_lepw_mus_C__t1	finished	-	receiver not measured
+ot_s81sl_leaf__t2	cland_fstart_out_ft6_o	fclk_out_ft6_o	open	open	open	open	OPEN	start	dsdv_slice_lepw_mus_C__t1	finished	-	receiver not measured
+ot_s81sl_leaf__t2	cland_fstart_out_ft7_o	fclk_out_ft7_o	open	open	open	open	OPEN	start	dsdv_slice_lepw_mus_C__t1	finished	-	receiver not measured
+ot_s81sl_leaf__t2	cland_fstart_out_ft8_o	fclk_out_ft8_o	open	open	open	open	OPEN	start	dsdv_slice_lepw_mus_C__t1	finished	-	receiver not measured
+ot_s81sl_leaf__t2	cland_fstart_out_ft9_o	fclk_out_ft9_o	open	open	open	open	OPEN	start	dsdv_slice_lepw_mus_C__t1	finished	-	receiver not measured
+ot_s81sl_leaf__t2	cland_fstart_out_leafup_o0	fclk_out_leafup_o0	open	open	open	open	OPEN	start	dsdv_slice_lepw_mus_C__t1	finished	-	receiver not measured
+ot_s81sl_leaf__t2	cland_up_fault	fclk_out_cland_up	open	open	open	open	OPEN	status	dsdv_slice_lepw_mus_C__t1	finished	-	receiver not measured
+ot_s81sl_leaf__t2	cland_up_ready	fclk_out_cland_up	open	open	open	open	OPEN	status	dsdv_slice_lepw_mus_C__t1	finished	-	receiver not measured
+ot_s81sl_leaf__t2	ft10_o	fclk_out_ft10_o	open	open	open	open	OPEN	data	dsdv_slice_lepw_mus_C__t1	finished	-	receiver not measured
+ot_s81sl_leaf__t2	ft4_o	fclk_out_ft4_o	open	open	open	open	OPEN	data	dsdv_slice_lepw_mus_C__t1	finished	-	receiver not measured
+ot_s81sl_leaf__t2	ft5_o	fclk_out_ft5_o	open	open	open	open	OPEN	data	dsdv_slice_lepw_mus_C__t1	finished	-	receiver not measured
+ot_s81sl_leaf__t2	ft6_o	fclk_out_ft6_o	open	open	open	open	OPEN	data	dsdv_slice_lepw_mus_C__t1	finished	-	receiver not measured
+ot_s81sl_leaf__t2	ft7_o	fclk_out_ft7_o	open	open	open	open	OPEN	data	dsdv_slice_lepw_mus_C__t1	finished	-	receiver not measured
+ot_s81sl_leaf__t2	ft8_o	fclk_out_ft8_o	open	open	open	open	OPEN	data	dsdv_slice_lepw_mus_C__t1	finished	-	receiver not measured
+ot_s81sl_leaf__t2	ft9_o	fclk_out_ft9_o	open	open	open	open	OPEN	data	dsdv_slice_lepw_mus_C__t1	finished	-	receiver not measured
+ot_s81sl_leaf__t2	leafup_o0	fclk_out_leafup_o0	open	open	open	open	OPEN	data	dsdv_slice_lepw_mus_C__t1	finished	-	receiver not measured
+ot_s81sl_leaf__t21	cland_fstart_out_ft4_o	fclk_out_ft4_o	open	open	open	open	OPEN	start	street_stn__s_2S_L2__s_3S_L2	new	-	receiver is a street block
+ot_s81sl_leaf__t21	cland_up_fault	fclk_out_cland_up	692.9	open	74.5	open	PROVISIONAL	status	ot_s81sl_leaf__t22	rebuild	-	receiver not measured
+ot_s81sl_leaf__t21	cland_up_ready	fclk_out_cland_up	692.9	open	74.5	open	PROVISIONAL	status	ot_s81sl_leaf__t22	rebuild	-	receiver not measured
+ot_s81sl_leaf__t21	ft4_o	fclk_out_ft4_o	open	open	open	open	OPEN	data	street_stn__s_2S_L2__s_3S_L2	new	-	receiver is a street block
+ot_s81sl_leaf__t22	cland_fstart_out_ft3_o	fclk_out_ft3_o	open	open	open	open	OPEN	start	dsdv_slice_c1x_C__t3	new	-	receiver not measured
+ot_s81sl_leaf__t22	cland_fstart_out_ft4_o	fclk_out_ft4_o	open	open	open	open	OPEN	start	dsdv_slice_c1x_C__t3	new	-	receiver not measured
+ot_s81sl_leaf__t22	cland_fstart_out_ft5_o	fclk_out_ft5_o	open	open	open	open	OPEN	start	dsdv_slice_c1x_C__t3	new	-	receiver not measured
+ot_s81sl_leaf__t22	cland_fstart_out_ft6_o	fclk_out_ft6_o	open	open	open	open	OPEN	start	dsdv_slice_c1x_C__t3	new	-	receiver not measured
+ot_s81sl_leaf__t22	cland_fstart_out_ft7_o	fclk_out_ft7_o	open	open	open	open	OPEN	start	dsdv_slice_c1x_C__t3	new	-	receiver not measured
+ot_s81sl_leaf__t22	cland_fstart_out_ft8_o	fclk_out_ft8_o	open	open	open	open	OPEN	start	dsdv_slice_c1x_C__t3	new	-	receiver not measured
+ot_s81sl_leaf__t22	cland_fstart_out_ft9_o	fclk_out_ft9_o	open	open	open	open	OPEN	start	dsdv_slice_c1x_C__t3	new	-	receiver not measured
+ot_s81sl_leaf__t22	cland_fstart_out_leafup_o0	fclk_out_leafup_o0	open	open	open	open	OPEN	start	dsdv_slice_c1x_C__t3	new	-	receiver not measured
+ot_s81sl_leaf__t22	cland_up_fault	fclk_out_cland_up	open	open	open	open	OPEN	status	dsdv_slice_iq_C__t1	new	-	receiver not measured
+ot_s81sl_leaf__t22	cland_up_ready	fclk_out_cland_up	open	open	open	open	OPEN	status	dsdv_slice_iq_C__t1	new	-	receiver not measured
+ot_s81sl_leaf__t22	ft3_o	fclk_out_ft3_o	open	open	open	open	OPEN	data	dsdv_slice_c1x_C__t3	new	-	receiver not measured
+ot_s81sl_leaf__t22	ft4_o	fclk_out_ft4_o	open	open	open	open	OPEN	data	dsdv_slice_c1x_C__t3	new	-	receiver not measured
+ot_s81sl_leaf__t22	ft5_o	fclk_out_ft5_o	open	open	open	open	OPEN	data	dsdv_slice_c1x_C__t3	new	-	receiver not measured
+ot_s81sl_leaf__t22	ft6_o	fclk_out_ft6_o	open	open	open	open	OPEN	data	dsdv_slice_c1x_C__t3	new	-	receiver not measured
+ot_s81sl_leaf__t22	ft7_o	fclk_out_ft7_o	open	open	open	open	OPEN	data	dsdv_slice_c1x_C__t3	new	-	receiver not measured
+ot_s81sl_leaf__t22	ft8_o	fclk_out_ft8_o	open	open	open	open	OPEN	data	dsdv_slice_c1x_C__t3	new	-	receiver not measured
+ot_s81sl_leaf__t22	ft9_o	fclk_out_ft9_o	open	open	open	open	OPEN	data	dsdv_slice_c1x_C__t3	new	-	receiver not measured
+ot_s81sl_leaf__t22	leafup_o0	fclk_out_leafup_o0	open	open	open	open	OPEN	data	dsdv_slice_c1x_C__t3	new	-	receiver not measured
+ot_s81sl_leaf__t23	cland_fstart_out_ft10_o	fclk_out_ft10_o	64.4	open	-197.1	open	PROVISIONAL	start	ot_s81sl_leaf__t33	rebuild	-	receiver not measured
+ot_s81sl_leaf__t23	cland_fstart_out_ft4_o	fclk_out_ft4_o	64.4	open	-197.1	open	PROVISIONAL	start	ot_s81sl_leaf__t24__cl2456157b	finished	-	receiver not measured
+ot_s81sl_leaf__t23	cland_fstart_out_ft5_o	fclk_out_ft5_o	64.4	open	-197.1	open	PROVISIONAL	start	ot_s81sl_leaf__t24__cl2456157b	finished	-	receiver not measured
+ot_s81sl_leaf__t23	cland_fstart_out_ft6_o	fclk_out_ft6_o	64.4	open	-197.1	open	PROVISIONAL	start	ot_s81sl_leaf__t24__cl2456157b	finished	-	receiver not measured
+ot_s81sl_leaf__t23	cland_fstart_out_ft7_o	fclk_out_ft7_o	64.4	open	-197.1	open	PROVISIONAL	start	ot_s81sl_leaf__t24__cl2456157b	finished	-	receiver not measured
+ot_s81sl_leaf__t23	cland_fstart_out_ft8_o	fclk_out_ft8_o	64.4	open	-197.1	open	PROVISIONAL	start	ot_s81sl_leaf__t33	rebuild	-	receiver not measured
+ot_s81sl_leaf__t23	cland_fstart_out_ft9_o	fclk_out_ft9_o	64.4	open	-197.1	open	PROVISIONAL	start	ot_s81sl_leaf__t33	rebuild	-	receiver not measured
+ot_s81sl_leaf__t23	cland_up_fault	fclk_out_cland_up	692.9	open	74.5	open	PROVISIONAL	status	ot_s81sl_leaf__t33	rebuild	-	receiver not measured
+ot_s81sl_leaf__t23	cland_up_ready	fclk_out_cland_up	692.9	open	74.5	open	PROVISIONAL	status	ot_s81sl_leaf__t33	rebuild	-	receiver not measured
+ot_s81sl_leaf__t23	ft10_o	fclk_out_ft10_o	171.7	open	-188.3	open	PROVISIONAL	data	ot_s81sl_leaf__t33	rebuild	-	receiver not measured
+ot_s81sl_leaf__t23	ft4_o	fclk_out_ft4_o	171.7	open	-188.3	open	PROVISIONAL	data	ot_s81sl_leaf__t24__cl2456157b	finished	-	receiver not measured
+ot_s81sl_leaf__t23	ft5_o	fclk_out_ft5_o	171.7	open	-188.3	open	PROVISIONAL	data	ot_s81sl_leaf__t24__cl2456157b	finished	-	receiver not measured
+ot_s81sl_leaf__t23	ft6_o	fclk_out_ft6_o	171.7	open	-188.3	open	PROVISIONAL	data	ot_s81sl_leaf__t24__cl2456157b	finished	-	receiver not measured
+ot_s81sl_leaf__t23	ft7_o	fclk_out_ft7_o	171.7	open	-188.3	open	PROVISIONAL	data	ot_s81sl_leaf__t24__cl2456157b	finished	-	receiver not measured
+ot_s81sl_leaf__t23	ft8_o	fclk_out_ft8_o	171.7	open	-188.3	open	PROVISIONAL	data	ot_s81sl_leaf__t33	rebuild	-	receiver not measured
+ot_s81sl_leaf__t23	ft9_o	fclk_out_ft9_o	171.7	open	-188.3	open	PROVISIONAL	data	ot_s81sl_leaf__t33	rebuild	-	receiver not measured
+ot_s81sl_leaf__t24__cl2456157b	cland_fstart_out_ft0_o	fclk_out_ft0_o	393.5	open	-305.8	open	MEASURED	start	ot_s81sl_leaf__t23	finished	54781a9dff48	-
+ot_s81sl_leaf__t24__cl2456157b	cland_fstart_out_ft1_o	fclk_out_ft1_o	367.4	open	-263.9	open	MEASURED	start	ot_s81sl_leaf__t23	finished	54781a9dff48	-
+ot_s81sl_leaf__t24__cl2456157b	cland_fstart_out_leafup_o0	fclk_out_leafup_o0	363.9	open	-275.6	open	MEASURED	start	ot_s81sl_leaf__t23	finished	54781a9dff48	-
+ot_s81sl_leaf__t24__cl2456157b	cland_up_fault	fclk_out_cland_up	692.9	open	74.5	open	PROVISIONAL	status	ot_s81sl_leaf__t34	finished	-	receiver not measured
+ot_s81sl_leaf__t24__cl2456157b	cland_up_ready	fclk_out_cland_up	692.9	open	74.5	open	PROVISIONAL	status	ot_s81sl_leaf__t34	finished	-	receiver not measured
+ot_s81sl_leaf__t24__cl2456157b	ft0_o	fclk_out_ft0_o	405.2	open	-309.9	open	MEASURED	data	ot_s81sl_leaf__t23	finished	54781a9dff48	-
+ot_s81sl_leaf__t24__cl2456157b	ft1_o	fclk_out_ft1_o	433.7	open	-271.0	open	MEASURED	data	ot_s81sl_leaf__t23	finished	54781a9dff48	-
+ot_s81sl_leaf__t24__cl2456157b	leafup_o0	fclk_out_leafup_o0	446.4	open	-269.6	open	MEASURED	data	ot_s81sl_leaf__t23	finished	54781a9dff48	-
+ot_s81sl_leaf__t24__cl81374cd8	cland_fstart_out_ft0_o	fclk_out_ft0_o	370.1	open	-307.8	open	MEASURED	start	ot_s81sl_leaf__t62	rebuild	d67a8288e282	-
+ot_s81sl_leaf__t24__cl81374cd8	cland_fstart_out_ft1_o	fclk_out_ft1_o	370.6	open	-280.2	open	MEASURED	start	ot_s81sl_leaf__t62	rebuild	d67a8288e282	-
+ot_s81sl_leaf__t24__cl81374cd8	cland_fstart_out_leafup_o0	fclk_out_leafup_o0	375.1	open	-276.8	open	MEASURED	start	ot_s81sl_leaf__t62	rebuild	d67a8288e282	-
+ot_s81sl_leaf__t24__cl81374cd8	cland_up_fault	fclk_out_cland_up	754.4	open	68.2	open	MEASURED	status	ot_s81sl_leaf__t53__cl958451dd	finished	87f450a0c32f	-
+ot_s81sl_leaf__t24__cl81374cd8	cland_up_ready	fclk_out_cland_up	747.7	open	59.8	open	MEASURED	status	ot_s81sl_leaf__t53__cl958451dd	finished	87f450a0c32f	-
+ot_s81sl_leaf__t24__cl81374cd8	ft0_o	fclk_out_ft0_o	385.7	open	-307.9	open	MEASURED	data	ot_s81sl_leaf__t62	rebuild	d67a8288e282	-
+ot_s81sl_leaf__t24__cl81374cd8	ft1_o	fclk_out_ft1_o	420.3	open	-274.0	open	MEASURED	data	ot_s81sl_leaf__t62	rebuild	d67a8288e282	-
+ot_s81sl_leaf__t24__cl81374cd8	leafup_o0	fclk_out_leafup_o0	433.3	open	-275.6	open	MEASURED	data	ot_s81sl_leaf__t62	rebuild	d67a8288e282	-
+ot_s81sl_leaf__t25__cl431c660f	cland_fstart_out_ft1_o	fclk_out_ft1_o	open	open	open	open	OPEN	start	slice_station__t21	signed	-	receiver not measured
+ot_s81sl_leaf__t25__cl431c660f	cland_fstart_out_ft2_o	fclk_out_ft2_o	open	open	open	open	OPEN	start	slice_station__t21	signed	-	receiver not measured
+ot_s81sl_leaf__t25__cl431c660f	cland_up_fault	fclk_out_cland_up	725.7	open	46.9	open	MEASURED	status	ot_s81sl_leaf__t53__cl958451dd	finished	87f450a0c32f	-
+ot_s81sl_leaf__t25__cl431c660f	cland_up_ready	fclk_out_cland_up	720.4	open	44.0	open	MEASURED	status	ot_s81sl_leaf__t53__cl958451dd	finished	87f450a0c32f	-
+ot_s81sl_leaf__t25__cl431c660f	ft1_o	fclk_out_ft1_o	open	open	open	open	OPEN	data	slice_station__t21	signed	-	receiver not measured
+ot_s81sl_leaf__t25__cl431c660f	ft2_o	fclk_out_ft2_o	open	open	open	open	OPEN	data	slice_station__t21	signed	-	receiver not measured
+ot_s81sl_leaf__t25__cl55642d17	cland_fstart_out_ft1_o	fclk_out_ft1_o	open	open	open	open	OPEN	start	street_stn__s_2N_L2__s_2S_L4	new	-	receiver is a street block
+ot_s81sl_leaf__t25__cl55642d17	cland_fstart_out_ft2_o	fclk_out_ft2_o	open	open	open	open	OPEN	start	street_stn__s_2N_L2__s_2S_L4	new	-	receiver is a street block
+ot_s81sl_leaf__t25__cl55642d17	cland_up_fault	fclk_out_cland_up	692.9	open	74.5	open	PROVISIONAL	status	ot_s81sl_leaf__t34	finished	-	receiver not measured
+ot_s81sl_leaf__t25__cl55642d17	cland_up_ready	fclk_out_cland_up	692.9	open	74.5	open	PROVISIONAL	status	ot_s81sl_leaf__t34	finished	-	receiver not measured
+ot_s81sl_leaf__t25__cl55642d17	ft1_o	fclk_out_ft1_o	open	open	open	open	OPEN	data	street_stn__s_2N_L2__s_2S_L4	new	-	receiver is a street block
+ot_s81sl_leaf__t25__cl55642d17	ft2_o	fclk_out_ft2_o	open	open	open	open	OPEN	data	street_stn__s_2N_L2__s_2S_L4	new	-	receiver is a street block
+ot_s81sl_leaf__t26	cland_fstart_out_ft1_o	fclk_out_ft1_o	open	open	open	open	OPEN	start	street_stn__s_2N_L2__s_2S_L4	new	-	receiver is a street block
+ot_s81sl_leaf__t26	cland_up_fault	fclk_out_cland_up	760.8	open	68.7	open	MEASURED	status	ot_s81sl_leaf__t35	finished	db244bd7f5fb	-
+ot_s81sl_leaf__t26	cland_up_ready	fclk_out_cland_up	739.4	open	47.4	open	MEASURED	status	ot_s81sl_leaf__t35	finished	db244bd7f5fb	-
+ot_s81sl_leaf__t26	ft1_o	fclk_out_ft1_o	open	open	open	open	OPEN	data	street_stn__s_2N_L2__s_2S_L4	new	-	receiver is a street block
+ot_s81sl_leaf__t27	cland_up_fault	fclk_out_cland_up	open	open	open	open	OPEN	status	gunit__t1	new	-	receiver not measured
+ot_s81sl_leaf__t27	cland_up_ready	fclk_out_cland_up	open	open	open	open	OPEN	status	gunit__t1	new	-	receiver not measured
+ot_s81sl_leaf__t28	cland_fstart_out_ft2_o	fclk_out_ft2_o	64.4	open	-197.1	open	PROVISIONAL	start	ot_s81sl_leaf__t29	rebuild	-	receiver not measured
+ot_s81sl_leaf__t28	cland_fstart_out_ft3_o	fclk_out_ft3_o	64.4	open	-197.1	open	PROVISIONAL	start	ot_s81sl_leaf__t29	rebuild	-	receiver not measured
+ot_s81sl_leaf__t28	cland_fstart_out_ft6_o	fclk_out_ft6_o	64.4	open	-197.1	open	PROVISIONAL	start	ot_s81sl_leaf__t29	rebuild	-	receiver not measured
+ot_s81sl_leaf__t28	cland_up_fault	fclk_out_cland_up	open	open	open	open	OPEN	status	dsdv_slice_c1x_C__t4	new	-	receiver not measured
+ot_s81sl_leaf__t28	cland_up_ready	fclk_out_cland_up	open	open	open	open	OPEN	status	dsdv_slice_c1x_C__t4	new	-	receiver not measured
+ot_s81sl_leaf__t28	ft2_o	fclk_out_ft2_o	171.7	open	-188.3	open	PROVISIONAL	data	ot_s81sl_leaf__t29	rebuild	-	receiver not measured
+ot_s81sl_leaf__t28	ft3_o	fclk_out_ft3_o	171.7	open	-188.3	open	PROVISIONAL	data	ot_s81sl_leaf__t29	rebuild	-	receiver not measured
+ot_s81sl_leaf__t28	ft6_o	fclk_out_ft6_o	171.7	open	-188.3	open	PROVISIONAL	data	ot_s81sl_leaf__t29	rebuild	-	receiver not measured
+ot_s81sl_leaf__t29	cland_fstart_out_ft0_o	fclk_out_ft0_o	64.4	open	-197.1	open	PROVISIONAL	start	ot_s81sl_leaf__t28	finished	-	receiver not measured
+ot_s81sl_leaf__t29	cland_fstart_out_leafup_o0	fclk_out_leafup_o0	64.4	open	-197.1	open	PROVISIONAL	start	ot_s81sl_leaf__t28	finished	-	receiver not measured
+ot_s81sl_leaf__t29	cland_up_fault	fclk_out_cland_up	692.9	open	74.5	open	PROVISIONAL	status	ot_s81sl_kv_leaf__t3	finished	-	receiver not measured
+ot_s81sl_leaf__t29	cland_up_ready	fclk_out_cland_up	692.9	open	74.5	open	PROVISIONAL	status	ot_s81sl_kv_leaf__t3	finished	-	receiver not measured
+ot_s81sl_leaf__t29	ft0_o	fclk_out_ft0_o	171.7	open	-188.3	open	PROVISIONAL	data	ot_s81sl_leaf__t28	finished	-	receiver not measured
+ot_s81sl_leaf__t29	leafup_o0	fclk_out_leafup_o0	171.7	open	-188.3	open	PROVISIONAL	data	ot_s81sl_leaf__t28	finished	-	receiver not measured
+ot_s81sl_leaf__t3	cland_fstart_out_ft10_o	fclk_out_ft10_o	open	open	open	open	OPEN	start	street_stn__s_0S_L1__s_1S_L1	new	-	receiver is a street block
+ot_s81sl_leaf__t3	cland_fstart_out_ft11_o	fclk_out_ft11_o	open	open	open	open	OPEN	start	street_stn__s_0S_L1__s_1S_L1	new	-	receiver is a street block
+ot_s81sl_leaf__t3	cland_fstart_out_ft12_o	fclk_out_ft12_o	open	open	open	open	OPEN	start	street_stn__s_0S_L1__s_1S_L1	new	-	receiver is a street block
+ot_s81sl_leaf__t3	cland_fstart_out_ft13_o	fclk_out_ft13_o	open	open	open	open	OPEN	start	street_stn__s_0S_L1__s_1S_L1	new	-	receiver is a street block
+ot_s81sl_leaf__t3	cland_fstart_out_ft14_o	fclk_out_ft14_o	open	open	open	open	OPEN	start	street_stn__s_0S_L1__s_1S_L1	new	-	receiver is a street block
+ot_s81sl_leaf__t3	cland_fstart_out_ft15_o	fclk_out_ft15_o	open	open	open	open	OPEN	start	street_stn__s_0S_L1__s_1S_L1	new	-	receiver is a street block
+ot_s81sl_leaf__t3	cland_fstart_out_ft6_o	fclk_out_ft6_o	open	open	open	open	OPEN	start	street_stn__s_0S_L1__s_0S_L3	new	-	receiver is a street block
+ot_s81sl_leaf__t3	cland_fstart_out_ft7_o	fclk_out_ft7_o	open	open	open	open	OPEN	start	street_stn__s_0S_L1__s_0S_L3	new	-	receiver is a street block
+ot_s81sl_leaf__t3	cland_fstart_out_ft8_o	fclk_out_ft8_o	open	open	open	open	OPEN	start	street_stn__s_0S_L1__s_0S_L3	new	-	receiver is a street block
+ot_s81sl_leaf__t3	cland_fstart_out_ft9_o	fclk_out_ft9_o	open	open	open	open	OPEN	start	street_stn__s_0S_L1__s_0S_L3	new	-	receiver is a street block
+ot_s81sl_leaf__t3	cland_up_fault	fclk_out_cland_up	692.9	open	74.5	open	PROVISIONAL	status	ot_s81sl_leaf__t4	finished	-	receiver not measured
+ot_s81sl_leaf__t3	cland_up_ready	fclk_out_cland_up	692.9	open	74.5	open	PROVISIONAL	status	ot_s81sl_leaf__t4	finished	-	receiver not measured
+ot_s81sl_leaf__t3	ft10_o	fclk_out_ft10_o	open	open	open	open	OPEN	data	street_stn__s_0S_L1__s_1S_L1	new	-	receiver is a street block
+ot_s81sl_leaf__t3	ft11_o	fclk_out_ft11_o	open	open	open	open	OPEN	data	street_stn__s_0S_L1__s_1S_L1	new	-	receiver is a street block
+ot_s81sl_leaf__t3	ft12_o	fclk_out_ft12_o	open	open	open	open	OPEN	data	street_stn__s_0S_L1__s_1S_L1	new	-	receiver is a street block
+ot_s81sl_leaf__t3	ft13_o	fclk_out_ft13_o	open	open	open	open	OPEN	data	street_stn__s_0S_L1__s_1S_L1	new	-	receiver is a street block
+ot_s81sl_leaf__t3	ft14_o	fclk_out_ft14_o	open	open	open	open	OPEN	data	street_stn__s_0S_L1__s_1S_L1	new	-	receiver is a street block
+ot_s81sl_leaf__t3	ft15_o	fclk_out_ft15_o	open	open	open	open	OPEN	data	street_stn__s_0S_L1__s_1S_L1	new	-	receiver is a street block
+ot_s81sl_leaf__t3	ft6_o	fclk_out_ft6_o	open	open	open	open	OPEN	data	street_stn__s_0S_L1__s_0S_L3	new	-	receiver is a street block
+ot_s81sl_leaf__t3	ft7_o	fclk_out_ft7_o	open	open	open	open	OPEN	data	street_stn__s_0S_L1__s_0S_L3	new	-	receiver is a street block
+ot_s81sl_leaf__t3	ft8_o	fclk_out_ft8_o	open	open	open	open	OPEN	data	street_stn__s_0S_L1__s_0S_L3	new	-	receiver is a street block
+ot_s81sl_leaf__t3	ft9_o	fclk_out_ft9_o	open	open	open	open	OPEN	data	street_stn__s_0S_L1__s_0S_L3	new	-	receiver is a street block
+ot_s81sl_leaf__t31	cland_fstart_out_ft5_o	fclk_out_ft5_o	open	open	open	open	OPEN	start	street_stn__s_2S_L2__s_3S_L2	new	-	receiver is a street block
+ot_s81sl_leaf__t31	cland_fstart_out_ft6_o	fclk_out_ft6_o	open	open	open	open	OPEN	start	street_stn__s_2S_L2__s_3S_L2	new	-	receiver is a street block
+ot_s81sl_leaf__t31	cland_up_fault	fclk_out_cland_up	692.9	open	74.5	open	PROVISIONAL	status	ot_s81sl_leaf__t32	rebuild	-	receiver not measured
+ot_s81sl_leaf__t31	cland_up_ready	fclk_out_cland_up	692.9	open	74.5	open	PROVISIONAL	status	ot_s81sl_leaf__t32	rebuild	-	receiver not measured
+ot_s81sl_leaf__t31	ft5_o	fclk_out_ft5_o	open	open	open	open	OPEN	data	street_stn__s_2S_L2__s_3S_L2	new	-	receiver is a street block
+ot_s81sl_leaf__t31	ft6_o	fclk_out_ft6_o	open	open	open	open	OPEN	data	street_stn__s_2S_L2__s_3S_L2	new	-	receiver is a street block
+ot_s81sl_leaf__t32	cland_fstart_out_ft5_o	fclk_out_ft5_o	open	open	open	open	OPEN	start	dsdv_slice_iq_C__t1	new	-	receiver not measured
+ot_s81sl_leaf__t32	cland_fstart_out_ft6_o	fclk_out_ft6_o	open	open	open	open	OPEN	start	dsdv_slice_iq_C__t1	new	-	receiver not measured
+ot_s81sl_leaf__t32	cland_fstart_out_ft7_o	fclk_out_ft7_o	open	open	open	open	OPEN	start	dsdv_slice_iq_C__t1	new	-	receiver not measured
+ot_s81sl_leaf__t32	cland_fstart_out_ft8_o	fclk_out_ft8_o	open	open	open	open	OPEN	start	dsdv_slice_iq_C__t1	new	-	receiver not measured
+ot_s81sl_leaf__t32	cland_fstart_out_leafup_o0	fclk_out_leafup_o0	open	open	open	open	OPEN	start	dsdv_slice_iq_C__t1	new	-	receiver not measured
+ot_s81sl_leaf__t32	cland_up_fault	fclk_out_cland_up	open	open	open	open	OPEN	status	dsdv_slice_iq_C__t1	new	-	receiver not measured
+ot_s81sl_leaf__t32	cland_up_ready	fclk_out_cland_up	open	open	open	open	OPEN	status	dsdv_slice_iq_C__t1	new	-	receiver not measured
+ot_s81sl_leaf__t32	ft5_o	fclk_out_ft5_o	open	open	open	open	OPEN	data	dsdv_slice_iq_C__t1	new	-	receiver not measured
+ot_s81sl_leaf__t32	ft6_o	fclk_out_ft6_o	open	open	open	open	OPEN	data	dsdv_slice_iq_C__t1	new	-	receiver not measured
+ot_s81sl_leaf__t32	ft7_o	fclk_out_ft7_o	open	open	open	open	OPEN	data	dsdv_slice_iq_C__t1	new	-	receiver not measured
+ot_s81sl_leaf__t32	ft8_o	fclk_out_ft8_o	open	open	open	open	OPEN	data	dsdv_slice_iq_C__t1	new	-	receiver not measured
+ot_s81sl_leaf__t32	leafup_o0	fclk_out_leafup_o0	open	open	open	open	OPEN	data	dsdv_slice_iq_C__t1	new	-	receiver not measured
+ot_s81sl_leaf__t33	cland_fstart_out_ft4_o	fclk_out_ft4_o	64.4	open	-197.1	open	PROVISIONAL	start	ot_s81sl_leaf__t34	finished	-	receiver not measured
+ot_s81sl_leaf__t33	cland_fstart_out_ft5_o	fclk_out_ft5_o	64.4	open	-197.1	open	PROVISIONAL	start	ot_s81sl_leaf__t34	finished	-	receiver not measured
+ot_s81sl_leaf__t33	cland_fstart_out_ft6_o	fclk_out_ft6_o	64.4	open	-197.1	open	PROVISIONAL	start	ot_s81sl_leaf__t34	finished	-	receiver not measured
+ot_s81sl_leaf__t33	cland_fstart_out_ft7_o	fclk_out_ft7_o	64.4	open	-197.1	open	PROVISIONAL	start	ot_s81sl_leaf__t34	finished	-	receiver not measured
+ot_s81sl_leaf__t33	cland_fstart_out_ft8_o	fclk_out_ft8_o	315.2	open	-218.9	open	MEASURED	start	ot_s81sl_leaf__t23	finished	54781a9dff48	-
+ot_s81sl_leaf__t33	cland_up_fault	fclk_out_cland_up	692.9	open	74.5	open	PROVISIONAL	status	ot_s81sl_leaf__t40__clf8bbdae1	rebuild	-	receiver not measured
+ot_s81sl_leaf__t33	cland_up_ready	fclk_out_cland_up	692.9	open	74.5	open	PROVISIONAL	status	ot_s81sl_leaf__t40__clf8bbdae1	rebuild	-	receiver not measured
+ot_s81sl_leaf__t33	ft4_o	fclk_out_ft4_o	171.7	open	-188.3	open	PROVISIONAL	data	ot_s81sl_leaf__t34	finished	-	receiver not measured
+ot_s81sl_leaf__t33	ft5_o	fclk_out_ft5_o	171.7	open	-188.3	open	PROVISIONAL	data	ot_s81sl_leaf__t34	finished	-	receiver not measured
+ot_s81sl_leaf__t33	ft6_o	fclk_out_ft6_o	171.7	open	-188.3	open	PROVISIONAL	data	ot_s81sl_leaf__t34	finished	-	receiver not measured
+ot_s81sl_leaf__t33	ft7_o	fclk_out_ft7_o	171.7	open	-188.3	open	PROVISIONAL	data	ot_s81sl_leaf__t34	finished	-	receiver not measured
+ot_s81sl_leaf__t33	ft8_o	fclk_out_ft8_o	428.1	open	-245.9	open	MEASURED	data	ot_s81sl_leaf__t23	finished	54781a9dff48	-
+ot_s81sl_leaf__t34	cland_fstart_out_ft0_o	fclk_out_ft0_o	64.4	open	-197.1	open	PROVISIONAL	start	ot_s81sl_leaf__t33	rebuild	-	receiver not measured
+ot_s81sl_leaf__t34	cland_fstart_out_ft1_o	fclk_out_ft1_o	64.4	open	-197.1	open	PROVISIONAL	start	ot_s81sl_leaf__t33	rebuild	-	receiver not measured
+ot_s81sl_leaf__t34	cland_fstart_out_ft2_o	fclk_out_ft2_o	64.4	open	-197.1	open	PROVISIONAL	start	ot_s81sl_leaf__t33	rebuild	-	receiver not measured
+ot_s81sl_leaf__t34	cland_fstart_out_leafup_o0	fclk_out_leafup_o0	64.4	open	-197.1	open	PROVISIONAL	start	ot_s81sl_leaf__t33	rebuild	-	receiver not measured
+ot_s81sl_leaf__t34	cland_up_fault	fclk_out_cland_up	692.9	open	74.5	open	PROVISIONAL	status	ot_s81sl_leaf__t40__clf8bbdae1	rebuild	-	receiver not measured
+ot_s81sl_leaf__t34	cland_up_ready	fclk_out_cland_up	692.9	open	74.5	open	PROVISIONAL	status	ot_s81sl_leaf__t40__clf8bbdae1	rebuild	-	receiver not measured
+ot_s81sl_leaf__t34	ft0_o	fclk_out_ft0_o	171.7	open	-188.3	open	PROVISIONAL	data	ot_s81sl_leaf__t33	rebuild	-	receiver not measured
+ot_s81sl_leaf__t34	ft1_o	fclk_out_ft1_o	171.7	open	-188.3	open	PROVISIONAL	data	ot_s81sl_leaf__t33	rebuild	-	receiver not measured
+ot_s81sl_leaf__t34	ft2_o	fclk_out_ft2_o	171.7	open	-188.3	open	PROVISIONAL	data	ot_s81sl_leaf__t33	rebuild	-	receiver not measured
+ot_s81sl_leaf__t34	leafup_o0	fclk_out_leafup_o0	171.7	open	-188.3	open	PROVISIONAL	data	ot_s81sl_leaf__t33	rebuild	-	receiver not measured
+ot_s81sl_leaf__t35	cland_fstart_out_ft2_o	fclk_out_ft2_o	open	open	open	open	OPEN	start	street_stn__s_3N_L2__s_3S_L4	new	-	receiver is a street block
+ot_s81sl_leaf__t35	cland_fstart_out_ft3_o	fclk_out_ft3_o	open	open	open	open	OPEN	start	street_stn__s_3N_L2__s_3S_L4	new	-	receiver is a street block
+ot_s81sl_leaf__t35	cland_up_fault	fclk_out_cland_up	692.9	open	74.5	open	PROVISIONAL	status	ot_s81sl_leaf__t40__clf8bbdae1	rebuild	-	receiver not measured
+ot_s81sl_leaf__t35	cland_up_ready	fclk_out_cland_up	692.9	open	74.5	open	PROVISIONAL	status	ot_s81sl_leaf__t40__clf8bbdae1	rebuild	-	receiver not measured
+ot_s81sl_leaf__t35	ft2_o	fclk_out_ft2_o	open	open	open	open	OPEN	data	street_stn__s_3N_L2__s_3S_L4	new	-	receiver is a street block
+ot_s81sl_leaf__t35	ft3_o	fclk_out_ft3_o	open	open	open	open	OPEN	data	street_stn__s_3N_L2__s_3S_L4	new	-	receiver is a street block
+ot_s81sl_leaf__t36	cland_fstart_out_ft0_o	fclk_out_ft0_o	open	open	open	open	OPEN	start	street_stn__s_4S_L4__s_5S_x00	new	-	receiver is a street block
+ot_s81sl_leaf__t36	cland_fstart_out_ft1_o	fclk_out_ft1_o	open	open	open	open	OPEN	start	street_stn__s_4S_L4__s_5S_x00	new	-	receiver is a street block
+ot_s81sl_leaf__t36	cland_fstart_out_ft2_o	fclk_out_ft2_o	open	open	open	open	OPEN	start	street_stn__s_4S_L4__s_5S_x00	new	-	receiver is a street block
+ot_s81sl_leaf__t36	cland_fstart_out_ft4_o	fclk_out_ft4_o	open	open	open	open	OPEN	start	street_stn__s_4S_L4__s_5S_x00	new	-	receiver is a street block
+ot_s81sl_leaf__t36	cland_fstart_out_ft5_o	fclk_out_ft5_o	open	open	open	open	OPEN	start	street_stn__s_4S_L4__s_5S_x00	new	-	receiver is a street block
+ot_s81sl_leaf__t36	cland_up_fault	fclk_out_cland_up	677.1	open	47.1	open	MEASURED	status	seqhost__t1	signed	95234b7118d9	-
+ot_s81sl_leaf__t36	cland_up_ready	fclk_out_cland_up	680.4	open	47.5	open	MEASURED	status	seqhost__t1	signed	95234b7118d9	-
+ot_s81sl_leaf__t36	ft0_o	fclk_out_ft0_o	open	open	open	open	OPEN	data	street_stn__s_4S_L4__s_5S_x00	new	-	receiver is a street block
+ot_s81sl_leaf__t36	ft1_o	fclk_out_ft1_o	open	open	open	open	OPEN	data	street_stn__s_4S_L4__s_5S_x00	new	-	receiver is a street block
+ot_s81sl_leaf__t36	ft2_o	fclk_out_ft2_o	open	open	open	open	OPEN	data	street_stn__s_4S_L4__s_5S_x00	new	-	receiver is a street block
+ot_s81sl_leaf__t36	ft4_o	fclk_out_ft4_o	open	open	open	open	OPEN	data	street_stn__s_4S_L4__s_5S_x00	new	-	receiver is a street block
+ot_s81sl_leaf__t36	ft5_o	fclk_out_ft5_o	open	open	open	open	OPEN	data	street_stn__s_4S_L4__s_5S_x00	new	-	receiver is a street block
+ot_s81sl_leaf__t37	cland_up_fault	fclk_out_cland_up	736.3	open	47.4	open	MEASURED	status	ot_s81sl_leaf__t36	finished	8ad69f8c62e0	-
+ot_s81sl_leaf__t37	cland_up_ready	fclk_out_cland_up	738.7	open	50.8	open	MEASURED	status	ot_s81sl_leaf__t36	finished	8ad69f8c62e0	-
+ot_s81sl_leaf__t38	cland_fstart_out_ft2_o	fclk_out_ft2_o	open	open	open	open	OPEN	start	street_stn__s_4S_C__s_4S_L0	new	-	receiver is a street block
+ot_s81sl_leaf__t38	cland_fstart_out_ft3_o	fclk_out_ft3_o	open	open	open	open	OPEN	start	street_stn__s_4S_C__s_4S_L0	new	-	receiver is a street block
+ot_s81sl_leaf__t38	cland_fstart_out_ft4_o	fclk_out_ft4_o	open	open	open	open	OPEN	start	street_stn__s_4S_C__s_4S_L0	new	-	receiver is a street block
+ot_s81sl_leaf__t38	cland_fstart_out_ft5_o	fclk_out_ft5_o	open	open	open	open	OPEN	start	street_stn__s_4S_C__s_4S_L0	new	-	receiver is a street block
+ot_s81sl_leaf__t38	cland_fstart_out_leafup_o0	fclk_out_leafup_o0	open	open	open	open	OPEN	start	street_stn__s_4S_C__s_4S_L0	new	-	receiver is a street block
+ot_s81sl_leaf__t38	cland_up_fault	fclk_out_cland_up	692.9	open	74.5	open	PROVISIONAL	status	ot_s81sl_leaf__t37	finished	-	receiver not measured
+ot_s81sl_leaf__t38	cland_up_ready	fclk_out_cland_up	692.9	open	74.5	open	PROVISIONAL	status	ot_s81sl_leaf__t37	finished	-	receiver not measured
+ot_s81sl_leaf__t38	ft2_o	fclk_out_ft2_o	open	open	open	open	OPEN	data	street_stn__s_4S_C__s_4S_L0	new	-	receiver is a street block
+ot_s81sl_leaf__t38	ft3_o	fclk_out_ft3_o	open	open	open	open	OPEN	data	street_stn__s_4S_C__s_4S_L0	new	-	receiver is a street block
+ot_s81sl_leaf__t38	ft4_o	fclk_out_ft4_o	open	open	open	open	OPEN	data	street_stn__s_4S_C__s_4S_L0	new	-	receiver is a street block
+ot_s81sl_leaf__t38	ft5_o	fclk_out_ft5_o	open	open	open	open	OPEN	data	street_stn__s_4S_C__s_4S_L0	new	-	receiver is a street block
+ot_s81sl_leaf__t38	leafup_o0	fclk_out_leafup_o0	open	open	open	open	OPEN	data	street_stn__s_4S_C__s_4S_L0	new	-	receiver is a street block
+ot_s81sl_leaf__t39	cland_fstart_out_ft2_o	fclk_out_ft2_o	64.4	open	-197.1	open	PROVISIONAL	start	ot_s81sl_leaf__t40__clf8bbdae1	rebuild	-	receiver not measured
+ot_s81sl_leaf__t39	cland_fstart_out_ft3_o	fclk_out_ft3_o	64.4	open	-197.1	open	PROVISIONAL	start	ot_s81sl_leaf__t40__clf8bbdae1	rebuild	-	receiver not measured
+ot_s81sl_leaf__t39	cland_fstart_out_ft4_o	fclk_out_ft4_o	open	open	open	open	OPEN	start	street_stn__s_4S_L1__s_5S_L1	new	-	receiver is a street block
+ot_s81sl_leaf__t39	cland_up_fault	fclk_out_cland_up	open	open	open	open	OPEN	status	dsdv_slice_c3x_C__t1	new	-	receiver not measured
+ot_s81sl_leaf__t39	cland_up_ready	fclk_out_cland_up	open	open	open	open	OPEN	status	dsdv_slice_c3x_C__t1	new	-	receiver not measured
+ot_s81sl_leaf__t39	ft2_o	fclk_out_ft2_o	171.7	open	-188.3	open	PROVISIONAL	data	ot_s81sl_leaf__t40__clf8bbdae1	rebuild	-	receiver not measured
+ot_s81sl_leaf__t39	ft3_o	fclk_out_ft3_o	171.7	open	-188.3	open	PROVISIONAL	data	ot_s81sl_leaf__t40__clf8bbdae1	rebuild	-	receiver not measured
+ot_s81sl_leaf__t39	ft4_o	fclk_out_ft4_o	open	open	open	open	OPEN	data	street_stn__s_4S_L1__s_5S_L1	new	-	receiver is a street block
+ot_s81sl_leaf__t4	cland_fstart_out_ft0_o	fclk_out_ft0_o	open	open	open	open	OPEN	start	street_stn__s_0S_L1__s_0S_L3	new	-	receiver is a street block
+ot_s81sl_leaf__t4	cland_fstart_out_ft1_o	fclk_out_ft1_o	open	open	open	open	OPEN	start	street_stn__s_0S_L1__s_0S_L3	new	-	receiver is a street block
+ot_s81sl_leaf__t4	cland_fstart_out_ft2_o	fclk_out_ft2_o	open	open	open	open	OPEN	start	street_stn__s_0S_L1__s_0S_L3	new	-	receiver is a street block
+ot_s81sl_leaf__t4	cland_fstart_out_leafup_o0	fclk_out_leafup_o0	open	open	open	open	OPEN	start	street_stn__s_0S_L1__s_0S_L3	new	-	receiver is a street block
+ot_s81sl_leaf__t4	cland_up_fault	fclk_out_cland_up	744.6	open	49.7	open	MEASURED	status	ot_s81sl_leaf__t15	finished	82730a196782	-
+ot_s81sl_leaf__t4	cland_up_ready	fclk_out_cland_up	745.5	open	48.0	open	MEASURED	status	ot_s81sl_leaf__t15	finished	82730a196782	-
+ot_s81sl_leaf__t4	ft0_o	fclk_out_ft0_o	open	open	open	open	OPEN	data	street_stn__s_0S_L1__s_0S_L3	new	-	receiver is a street block
+ot_s81sl_leaf__t4	ft1_o	fclk_out_ft1_o	open	open	open	open	OPEN	data	street_stn__s_0S_L1__s_0S_L3	new	-	receiver is a street block
+ot_s81sl_leaf__t4	ft2_o	fclk_out_ft2_o	open	open	open	open	OPEN	data	street_stn__s_0S_L1__s_0S_L3	new	-	receiver is a street block
+ot_s81sl_leaf__t4	leafup_o0	fclk_out_leafup_o0	open	open	open	open	OPEN	data	street_stn__s_0S_L1__s_0S_L3	new	-	receiver is a street block
+ot_s81sl_leaf__t40__cl86ea32b3	cland_fstart_out_ft1_o	fclk_out_ft1_o	open	open	open	open	OPEN	start	street_stn__s_4N_L4__s_4N_x06	new	-	receiver is a street block
+ot_s81sl_leaf__t40__cl86ea32b3	cland_up_fault	fclk_out_cland_up	692.9	open	74.5	open	PROVISIONAL	status	ot_s81sl_kv_leaf__t5	finished	-	receiver not measured
+ot_s81sl_leaf__t40__cl86ea32b3	cland_up_ready	fclk_out_cland_up	692.9	open	74.5	open	PROVISIONAL	status	ot_s81sl_kv_leaf__t5	finished	-	receiver not measured
+ot_s81sl_leaf__t40__cl86ea32b3	ft1_o	fclk_out_ft1_o	open	open	open	open	OPEN	data	street_stn__s_4N_L4__s_4N_x06	new	-	receiver is a street block
+ot_s81sl_leaf__t40__cl86ea32b3__sid5S	cland_fstart_out_ft1_o	fclk_out_ft1_o	378.4	open	-307.4	open	MEASURED	start	ot_s81sl_leaf__t50	finished	28c0e445c4c3	-
+ot_s81sl_leaf__t40__cl86ea32b3__sid5S	cland_up_fault	fclk_out_cland_up	689.4	open	47.3	open	MEASURED	status	slice_station__t17	signed	64c453af2476	-
+ot_s81sl_leaf__t40__cl86ea32b3__sid5S	cland_up_ready	fclk_out_cland_up	688.2	open	49.3	open	MEASURED	status	slice_station__t17	signed	64c453af2476	-
+ot_s81sl_leaf__t40__cl86ea32b3__sid5S	ft1_o	fclk_out_ft1_o	404.3	open	-304.1	open	MEASURED	data	ot_s81sl_leaf__t50	finished	28c0e445c4c3	-
+ot_s81sl_leaf__t40__clf8bbdae1	cland_fstart_out_ft0_o	fclk_out_ft0_o	64.4	open	-197.1	open	PROVISIONAL	start	ot_s81sl_leaf__t39	rebuild	-	receiver not measured
+ot_s81sl_leaf__t40__clf8bbdae1	cland_fstart_out_leafup_o0	fclk_out_leafup_o0	64.4	open	-197.1	open	PROVISIONAL	start	ot_s81sl_leaf__t39	rebuild	-	receiver not measured
+ot_s81sl_leaf__t40__clf8bbdae1	cland_up_fault	fclk_out_cland_up	692.9	open	74.5	open	PROVISIONAL	status	ot_s81sl_leaf__t39	rebuild	-	receiver not measured
+ot_s81sl_leaf__t40__clf8bbdae1	cland_up_ready	fclk_out_cland_up	692.9	open	74.5	open	PROVISIONAL	status	ot_s81sl_leaf__t39	rebuild	-	receiver not measured
+ot_s81sl_leaf__t40__clf8bbdae1	ft0_o	fclk_out_ft0_o	171.7	open	-188.3	open	PROVISIONAL	data	ot_s81sl_leaf__t39	rebuild	-	receiver not measured
+ot_s81sl_leaf__t40__clf8bbdae1	leafup_o0	fclk_out_leafup_o0	171.7	open	-188.3	open	PROVISIONAL	data	ot_s81sl_leaf__t39	rebuild	-	receiver not measured
+ot_s81sl_leaf__t41	cland_fstart_out_ft0_o	fclk_out_ft0_o	open	open	open	open	OPEN	start	street_stn__s_4N_L2__s_4S_x06	new	-	receiver is a street block
+ot_s81sl_leaf__t41	cland_fstart_out_ft2_o	fclk_out_ft2_o	open	open	open	open	OPEN	start	street_stn__s_3N_L0__s_4N_L2	new	-	receiver is a street block
+ot_s81sl_leaf__t41	cland_fstart_out_ft3_o	fclk_out_ft3_o	open	open	open	open	OPEN	start	street_stn__s_3N_L0__s_4N_L2	new	-	receiver is a street block
+ot_s81sl_leaf__t41	cland_fstart_out_ft4_o	fclk_out_ft4_o	open	open	open	open	OPEN	start	street_stn__s_3N_L0__s_4N_L2	new	-	receiver is a street block
+ot_s81sl_leaf__t41	cland_fstart_out_ft5_o	fclk_out_ft5_o	open	open	open	open	OPEN	start	street_stn__s_3N_L0__s_4N_L2	new	-	receiver is a street block
+ot_s81sl_leaf__t41	cland_fstart_out_leafup_o0	fclk_out_leafup_o0	open	open	open	open	OPEN	start	street_stn__s_3N_L0__s_4N_L2	new	-	receiver is a street block
+ot_s81sl_leaf__t41	cland_up_fault	fclk_out_cland_up	694.3	open	47.8	open	MEASURED	status	slice_station__t17	signed	64c453af2476	-
+ot_s81sl_leaf__t41	cland_up_ready	fclk_out_cland_up	694.0	open	47.4	open	MEASURED	status	slice_station__t17	signed	64c453af2476	-
+ot_s81sl_leaf__t41	ft0_o	fclk_out_ft0_o	open	open	open	open	OPEN	data	street_stn__s_4N_L2__s_4S_x06	new	-	receiver is a street block
+ot_s81sl_leaf__t41	ft2_o	fclk_out_ft2_o	open	open	open	open	OPEN	data	street_stn__s_3N_L0__s_4N_L2	new	-	receiver is a street block
+ot_s81sl_leaf__t41	ft3_o	fclk_out_ft3_o	open	open	open	open	OPEN	data	street_stn__s_3N_L0__s_4N_L2	new	-	receiver is a street block
+ot_s81sl_leaf__t41	ft4_o	fclk_out_ft4_o	open	open	open	open	OPEN	data	street_stn__s_3N_L0__s_4N_L2	new	-	receiver is a street block
+ot_s81sl_leaf__t41	ft5_o	fclk_out_ft5_o	open	open	open	open	OPEN	data	street_stn__s_3N_L0__s_4N_L2	new	-	receiver is a street block
+ot_s81sl_leaf__t41	leafup_o0	fclk_out_leafup_o0	open	open	open	open	OPEN	data	street_stn__s_3N_L0__s_4N_L2	new	-	receiver is a street block
+ot_s81sl_leaf__t43	cland_fstart_out_dn_s_4N_L0x1_o	fclk_out_dn_s_4N_L0x1_o	open	open	open	open	OPEN	start	street_stn__s_4N_L1__s_5N_L1	new	-	receiver is a street block
+ot_s81sl_leaf__t43	cland_fstart_out_ft3_o	fclk_out_ft3_o	64.4	open	-197.1	open	PROVISIONAL	start	ot_s81sl_leaf__t44__clf6cf8492	finished	-	receiver not measured
+ot_s81sl_leaf__t43	cland_fstart_out_ft4_o	fclk_out_ft4_o	64.4	open	-197.1	open	PROVISIONAL	start	ot_s81sl_leaf__t44__clf6cf8492	finished	-	receiver not measured
+ot_s81sl_leaf__t43	cland_fstart_out_ft5_o	fclk_out_ft5_o	64.4	open	-197.1	open	PROVISIONAL	start	ot_s81sl_leaf__t44__clf6cf8492	finished	-	receiver not measured
+ot_s81sl_leaf__t43	cland_up_fault	fclk_out_cland_up	open	open	open	open	OPEN	status	dsdv_slice_c1x_C__t5	new	-	receiver not measured
+ot_s81sl_leaf__t43	cland_up_ready	fclk_out_cland_up	open	open	open	open	OPEN	status	dsdv_slice_c1x_C__t5	new	-	receiver not measured
+ot_s81sl_leaf__t43	dn_s_4N_L0x1_o	fclk_out_dn_s_4N_L0x1_o	open	open	open	open	OPEN	data	street_stn__s_4N_L1__s_5N_L1	new	-	receiver is a street block
+ot_s81sl_leaf__t43	ft3_o	fclk_out_ft3_o	171.7	open	-188.3	open	PROVISIONAL	data	ot_s81sl_leaf__t44__clf6cf8492	finished	-	receiver not measured
+ot_s81sl_leaf__t43	ft4_o	fclk_out_ft4_o	171.7	open	-188.3	open	PROVISIONAL	data	ot_s81sl_leaf__t44__clf6cf8492	finished	-	receiver not measured
+ot_s81sl_leaf__t43	ft5_o	fclk_out_ft5_o	171.7	open	-188.3	open	PROVISIONAL	data	ot_s81sl_leaf__t44__clf6cf8492	finished	-	receiver not measured
+ot_s81sl_leaf__t44__clf4ea6d4b	cland_fstart_out_ft0_o	fclk_out_ft0_o	368.1	open	-317.4	open	MEASURED	start	ot_s81sl_leaf__t47	rebuild	326e7a0b8a85	-
+ot_s81sl_leaf__t44__clf4ea6d4b	cland_fstart_out_ft1_o	fclk_out_ft1_o	339.1	open	-267.9	open	MEASURED	start	ot_s81sl_leaf__t47	rebuild	326e7a0b8a85	-
+ot_s81sl_leaf__t44__clf4ea6d4b	cland_fstart_out_leafup_o0	fclk_out_leafup_o0	333.8	open	-273.2	open	MEASURED	start	ot_s81sl_leaf__t47	rebuild	326e7a0b8a85	-
+ot_s81sl_leaf__t44__clf4ea6d4b	cland_up_fault	fclk_out_cland_up	692.9	open	74.5	open	PROVISIONAL	status	ot_s81sl_leaf__t40__clf8bbdae1	rebuild	-	receiver not measured
+ot_s81sl_leaf__t44__clf4ea6d4b	cland_up_ready	fclk_out_cland_up	692.9	open	74.5	open	PROVISIONAL	status	ot_s81sl_leaf__t40__clf8bbdae1	rebuild	-	receiver not measured
+ot_s81sl_leaf__t44__clf4ea6d4b	ft0_o	fclk_out_ft0_o	368.7	open	-315.4	open	MEASURED	data	ot_s81sl_leaf__t47	rebuild	326e7a0b8a85	-
+ot_s81sl_leaf__t44__clf4ea6d4b	ft1_o	fclk_out_ft1_o	390.7	open	-266.1	open	MEASURED	data	ot_s81sl_leaf__t47	rebuild	326e7a0b8a85	-
+ot_s81sl_leaf__t44__clf4ea6d4b	leafup_o0	fclk_out_leafup_o0	410.9	open	-278.7	open	MEASURED	data	ot_s81sl_leaf__t47	rebuild	326e7a0b8a85	-
+ot_s81sl_leaf__t44__clf6cf8492	cland_fstart_out_ft0_o	fclk_out_ft0_o	381.1	open	-305.4	open	MEASURED	start	ot_s81sl_leaf__t43	finished	e993ad3343c6	-
+ot_s81sl_leaf__t44__clf6cf8492	cland_fstart_out_ft1_o	fclk_out_ft1_o	386.2	open	-273.5	open	MEASURED	start	ot_s81sl_leaf__t43	finished	e993ad3343c6	-
+ot_s81sl_leaf__t44__clf6cf8492	cland_fstart_out_leafup_o0	fclk_out_leafup_o0	370.0	open	-279.1	open	MEASURED	start	ot_s81sl_leaf__t43	finished	e993ad3343c6	-
+ot_s81sl_leaf__t44__clf6cf8492	cland_fstart_out_up_s_4N_L0x3_o	fclk_out_up_s_4N_L0x3_o	397.0	open	-280.7	open	MEASURED	start	ot_s81sl_leaf__t43	finished	e993ad3343c6	-
+ot_s81sl_leaf__t44__clf6cf8492	cland_up_fault	fclk_out_cland_up	692.9	open	74.5	open	PROVISIONAL	status	ot_s81sl_kv_leaf__t4	finished	-	receiver not measured
+ot_s81sl_leaf__t44__clf6cf8492	cland_up_ready	fclk_out_cland_up	692.9	open	74.5	open	PROVISIONAL	status	ot_s81sl_kv_leaf__t4	finished	-	receiver not measured
+ot_s81sl_leaf__t44__clf6cf8492	ft0_o	fclk_out_ft0_o	390.9	open	-305.7	open	MEASURED	data	ot_s81sl_leaf__t43	finished	e993ad3343c6	-
+ot_s81sl_leaf__t44__clf6cf8492	ft1_o	fclk_out_ft1_o	407.9	open	-279.6	open	MEASURED	data	ot_s81sl_leaf__t43	finished	e993ad3343c6	-
+ot_s81sl_leaf__t44__clf6cf8492	leafup_o0	fclk_out_leafup_o0	406.3	open	-281.6	open	MEASURED	data	ot_s81sl_leaf__t43	finished	e993ad3343c6	-
+ot_s81sl_leaf__t44__clf6cf8492	up_s_4N_L0x3_o	fclk_out_up_s_4N_L0x3_o	412.8	open	-274.5	open	MEASURED	data	ot_s81sl_leaf__t43	finished	e993ad3343c6	-
+ot_s81sl_leaf__t45	cland_fstart_out_ft0_o	fclk_out_ft0_o	353.4	open	-290.7	open	MEASURED	start	slice_station__t18	signed	b8f65c2094d7	-
+ot_s81sl_leaf__t45	cland_up_fault	fclk_out_cland_up	692.9	open	74.5	open	PROVISIONAL	status	ot_s81sl_leaf__t37	finished	-	receiver not measured
+ot_s81sl_leaf__t45	cland_up_ready	fclk_out_cland_up	692.9	open	74.5	open	PROVISIONAL	status	ot_s81sl_leaf__t37	finished	-	receiver not measured
+ot_s81sl_leaf__t45	ft0_o	fclk_out_ft0_o	380.2	open	-283.0	open	MEASURED	data	slice_station__t18	signed	b8f65c2094d7	-
+ot_s81sl_leaf__t46	cland_fstart_out_ft10_o	fclk_out_ft10_o	open	open	open	open	OPEN	start	dsdv_slice_c1x_C__t6	finished	-	receiver not measured
+ot_s81sl_leaf__t46	cland_fstart_out_ft4_o	fclk_out_ft4_o	open	open	open	open	OPEN	start	dsdv_slice_c1x_C__t6	finished	-	receiver not measured
+ot_s81sl_leaf__t46	cland_fstart_out_ft5_o	fclk_out_ft5_o	open	open	open	open	OPEN	start	dsdv_slice_c1x_C__t6	finished	-	receiver not measured
+ot_s81sl_leaf__t46	cland_fstart_out_ft6_o	fclk_out_ft6_o	open	open	open	open	OPEN	start	dsdv_slice_c1x_C__t6	finished	-	receiver not measured
+ot_s81sl_leaf__t46	cland_fstart_out_ft7_o	fclk_out_ft7_o	open	open	open	open	OPEN	start	dsdv_slice_c1x_C__t6	finished	-	receiver not measured
+ot_s81sl_leaf__t46	cland_fstart_out_ft8_o	fclk_out_ft8_o	open	open	open	open	OPEN	start	dsdv_slice_c1x_C__t6	finished	-	receiver not measured
+ot_s81sl_leaf__t46	cland_fstart_out_ft9_o	fclk_out_ft9_o	open	open	open	open	OPEN	start	dsdv_slice_c1x_C__t6	finished	-	receiver not measured
+ot_s81sl_leaf__t46	cland_fstart_out_leafup_o0	fclk_out_leafup_o0	open	open	open	open	OPEN	start	dsdv_slice_c1x_C__t6	finished	-	receiver not measured
+ot_s81sl_leaf__t46	cland_up_fault	fclk_out_cland_up	open	open	open	open	OPEN	status	dsdv_slice_c3x_C__t1	new	-	receiver not measured
+ot_s81sl_leaf__t46	cland_up_ready	fclk_out_cland_up	open	open	open	open	OPEN	status	dsdv_slice_c3x_C__t1	new	-	receiver not measured
+ot_s81sl_leaf__t46	ft10_o	fclk_out_ft10_o	open	open	open	open	OPEN	data	dsdv_slice_c1x_C__t6	finished	-	receiver not measured
+ot_s81sl_leaf__t46	ft4_o	fclk_out_ft4_o	open	open	open	open	OPEN	data	dsdv_slice_c1x_C__t6	finished	-	receiver not measured
+ot_s81sl_leaf__t46	ft5_o	fclk_out_ft5_o	open	open	open	open	OPEN	data	dsdv_slice_c1x_C__t6	finished	-	receiver not measured
+ot_s81sl_leaf__t46	ft6_o	fclk_out_ft6_o	open	open	open	open	OPEN	data	dsdv_slice_c1x_C__t6	finished	-	receiver not measured
+ot_s81sl_leaf__t46	ft7_o	fclk_out_ft7_o	open	open	open	open	OPEN	data	dsdv_slice_c1x_C__t6	finished	-	receiver not measured
+ot_s81sl_leaf__t46	ft8_o	fclk_out_ft8_o	open	open	open	open	OPEN	data	dsdv_slice_c1x_C__t6	finished	-	receiver not measured
+ot_s81sl_leaf__t46	ft9_o	fclk_out_ft9_o	open	open	open	open	OPEN	data	dsdv_slice_c1x_C__t6	finished	-	receiver not measured
+ot_s81sl_leaf__t46	leafup_o0	fclk_out_leafup_o0	open	open	open	open	OPEN	data	dsdv_slice_c1x_C__t6	finished	-	receiver not measured
+ot_s81sl_leaf__t47	cland_fstart_out_ft4_o	fclk_out_ft4_o	64.4	open	-197.1	open	PROVISIONAL	start	ot_s81sl_leaf__t44__clf4ea6d4b	finished	-	receiver not measured
+ot_s81sl_leaf__t47	cland_fstart_out_ft5_o	fclk_out_ft5_o	64.4	open	-197.1	open	PROVISIONAL	start	ot_s81sl_leaf__t44__clf4ea6d4b	finished	-	receiver not measured
+ot_s81sl_leaf__t47	cland_fstart_out_ft6_o	fclk_out_ft6_o	64.4	open	-197.1	open	PROVISIONAL	start	ot_s81sl_leaf__t44__clf4ea6d4b	finished	-	receiver not measured
+ot_s81sl_leaf__t47	cland_fstart_out_ft7_o	fclk_out_ft7_o	open	open	open	open	OPEN	start	street_stn__s_4S_L1__s_5S_L1	new	-	receiver is a street block
+ot_s81sl_leaf__t47	cland_fstart_out_ft8_o	fclk_out_ft8_o	open	open	open	open	OPEN	start	street_stn__s_4S_L1__s_5S_L1	new	-	receiver is a street block
+ot_s81sl_leaf__t47	cland_fstart_out_ft9_o	fclk_out_ft9_o	open	open	open	open	OPEN	start	street_stn__s_4S_L1__s_5S_L1	new	-	receiver is a street block
+ot_s81sl_leaf__t47	cland_up_fault	fclk_out_cland_up	692.9	open	74.5	open	PROVISIONAL	status	ot_s81sl_leaf__t40__clf8bbdae1	rebuild	-	receiver not measured
+ot_s81sl_leaf__t47	cland_up_ready	fclk_out_cland_up	692.9	open	74.5	open	PROVISIONAL	status	ot_s81sl_leaf__t40__clf8bbdae1	rebuild	-	receiver not measured
+ot_s81sl_leaf__t47	ft4_o	fclk_out_ft4_o	171.7	open	-188.3	open	PROVISIONAL	data	ot_s81sl_leaf__t44__clf4ea6d4b	finished	-	receiver not measured
+ot_s81sl_leaf__t47	ft5_o	fclk_out_ft5_o	171.7	open	-188.3	open	PROVISIONAL	data	ot_s81sl_leaf__t44__clf4ea6d4b	finished	-	receiver not measured
+ot_s81sl_leaf__t47	ft6_o	fclk_out_ft6_o	171.7	open	-188.3	open	PROVISIONAL	data	ot_s81sl_leaf__t44__clf4ea6d4b	finished	-	receiver not measured
+ot_s81sl_leaf__t47	ft7_o	fclk_out_ft7_o	open	open	open	open	OPEN	data	street_stn__s_4S_L1__s_5S_L1	new	-	receiver is a street block
+ot_s81sl_leaf__t47	ft8_o	fclk_out_ft8_o	open	open	open	open	OPEN	data	street_stn__s_4S_L1__s_5S_L1	new	-	receiver is a street block
+ot_s81sl_leaf__t47	ft9_o	fclk_out_ft9_o	open	open	open	open	OPEN	data	street_stn__s_4S_L1__s_5S_L1	new	-	receiver is a street block
+ot_s81sl_leaf__t5	cland_fstart_out_ft2_o	fclk_out_ft2_o	316.3	open	-311.0	open	MEASURED	start	ot_s81sl_leaf__t6	finished	cf3fe2bf8a83	-
+ot_s81sl_leaf__t5	cland_fstart_out_ft3_o	fclk_out_ft3_o	289.4	open	-348.3	open	MEASURED	start	ot_s81sl_leaf__t6	finished	cf3fe2bf8a83	-
+ot_s81sl_leaf__t5	cland_up_fault	fclk_out_cland_up	692.9	open	74.5	open	PROVISIONAL	status	ot_s81sl_leaf__t4	finished	-	receiver not measured
+ot_s81sl_leaf__t5	cland_up_ready	fclk_out_cland_up	692.9	open	74.5	open	PROVISIONAL	status	ot_s81sl_leaf__t4	finished	-	receiver not measured
+ot_s81sl_leaf__t5	ft2_o	fclk_out_ft2_o	341.2	open	-311.3	open	MEASURED	data	ot_s81sl_leaf__t6	finished	cf3fe2bf8a83	-
+ot_s81sl_leaf__t5	ft3_o	fclk_out_ft3_o	394.8	open	-344.6	open	MEASURED	data	ot_s81sl_leaf__t6	finished	cf3fe2bf8a83	-
+ot_s81sl_leaf__t50	cland_fstart_out_ft1_o	fclk_out_ft1_o	64.4	open	-197.1	open	PROVISIONAL	start	ot_s81sl_leaf__t40__cl86ea32b3__sid5S	finished	-	receiver port not measured on this clock
+ot_s81sl_leaf__t50	cland_up_fault	fclk_out_cland_up	694.9	open	48.0	open	MEASURED	status	slice_station__t17	signed	64c453af2476	-
+ot_s81sl_leaf__t50	cland_up_ready	fclk_out_cland_up	693.0	open	47.7	open	MEASURED	status	slice_station__t17	signed	64c453af2476	-
+ot_s81sl_leaf__t50	ft1_o	fclk_out_ft1_o	171.7	open	-188.3	open	PROVISIONAL	data	ot_s81sl_leaf__t40__cl86ea32b3__sid5S	finished	-	receiver port not measured on this clock
+ot_s81sl_leaf__t51	cland_fstart_out_ft2_o	fclk_out_ft2_o	open	open	open	open	OPEN	start	street_stn__s_5N_C__s_5N_L0	new	-	receiver is a street block
+ot_s81sl_leaf__t51	cland_fstart_out_ft3_o	fclk_out_ft3_o	open	open	open	open	OPEN	start	street_stn__s_5N_C__s_5N_L0	new	-	receiver is a street block
+ot_s81sl_leaf__t51	cland_fstart_out_leafup_o0	fclk_out_leafup_o0	open	open	open	open	OPEN	start	street_stn__s_5N_C__s_5N_L0	new	-	receiver is a street block
+ot_s81sl_leaf__t51	cland_up_fault	fclk_out_cland_up	692.9	open	74.5	open	PROVISIONAL	status	ot_s81sl_leaf__t41	rebuild	-	receiver not measured
+ot_s81sl_leaf__t51	cland_up_ready	fclk_out_cland_up	692.9	open	74.5	open	PROVISIONAL	status	ot_s81sl_leaf__t41	rebuild	-	receiver not measured
+ot_s81sl_leaf__t51	ft2_o	fclk_out_ft2_o	open	open	open	open	OPEN	data	street_stn__s_5N_C__s_5N_L0	new	-	receiver is a street block
+ot_s81sl_leaf__t51	ft3_o	fclk_out_ft3_o	open	open	open	open	OPEN	data	street_stn__s_5N_C__s_5N_L0	new	-	receiver is a street block
+ot_s81sl_leaf__t51	leafup_o0	fclk_out_leafup_o0	open	open	open	open	OPEN	data	street_stn__s_5N_C__s_5N_L0	new	-	receiver is a street block
+ot_s81sl_leaf__t52	cland_fstart_out_dn_s_4N_L0x2_o	fclk_out_dn_s_4N_L0x2_o	381.4	open	-294.1	open	MEASURED	start	ot_s81sl_leaf__t53__cl958451dd	finished	87f450a0c32f	-
+ot_s81sl_leaf__t52	cland_fstart_out_ft2_o	fclk_out_ft2_o	279.7	open	-339.2	open	MEASURED	start	ot_s81sl_leaf__t53__cl958451dd	finished	87f450a0c32f	-
+ot_s81sl_leaf__t52	cland_fstart_out_ft3_o	fclk_out_ft3_o	367.8	open	-284.8	open	MEASURED	start	ot_s81sl_leaf__t53__cl958451dd	finished	87f450a0c32f	-
+ot_s81sl_leaf__t52	cland_up_fault	fclk_out_cland_up	open	open	open	open	OPEN	status	dsdv_slice_c1x_C__t7	new	-	receiver not measured
+ot_s81sl_leaf__t52	cland_up_ready	fclk_out_cland_up	open	open	open	open	OPEN	status	dsdv_slice_c1x_C__t7	new	-	receiver not measured
+ot_s81sl_leaf__t52	dn_s_4N_L0x2_o	fclk_out_dn_s_4N_L0x2_o	407.6	open	-288.1	open	MEASURED	data	ot_s81sl_leaf__t53__cl958451dd	finished	87f450a0c32f	-
+ot_s81sl_leaf__t52	ft2_o	fclk_out_ft2_o	337.9	open	-281.7	open	MEASURED	data	ot_s81sl_leaf__t53__cl958451dd	finished	87f450a0c32f	-
+ot_s81sl_leaf__t52	ft3_o	fclk_out_ft3_o	428.7	open	-281.4	open	MEASURED	data	ot_s81sl_leaf__t53__cl958451dd	finished	87f450a0c32f	-
+ot_s81sl_leaf__t53__cl958451dd	cland_fstart_out_ft0_o	fclk_out_ft0_o	64.4	open	-197.1	open	PROVISIONAL	start	ot_s81sl_leaf__t52	finished	-	receiver not measured
+ot_s81sl_leaf__t53__cl958451dd	cland_fstart_out_leafup_o0	fclk_out_leafup_o0	64.4	open	-197.1	open	PROVISIONAL	start	ot_s81sl_leaf__t52	finished	-	receiver not measured
+ot_s81sl_leaf__t53__cl958451dd	cland_fstart_out_up_s_4N_L0x2_o	fclk_out_up_s_4N_L0x2_o	open	open	open	open	OPEN	start	street_stn__s_4N_L3__s_5N_L3	new	-	receiver is a street block
+ot_s81sl_leaf__t53__cl958451dd	cland_up_fault	fclk_out_cland_up	692.9	open	74.5	open	PROVISIONAL	status	ot_s81sl_leaf__t52	finished	-	receiver not measured
+ot_s81sl_leaf__t53__cl958451dd	cland_up_ready	fclk_out_cland_up	692.9	open	74.5	open	PROVISIONAL	status	ot_s81sl_leaf__t52	finished	-	receiver not measured
+ot_s81sl_leaf__t53__cl958451dd	ft0_o	fclk_out_ft0_o	171.7	open	-188.3	open	PROVISIONAL	data	ot_s81sl_leaf__t52	finished	-	receiver not measured
+ot_s81sl_leaf__t53__cl958451dd	leafup_o0	fclk_out_leafup_o0	171.7	open	-188.3	open	PROVISIONAL	data	ot_s81sl_leaf__t52	finished	-	receiver not measured
+ot_s81sl_leaf__t53__cl958451dd	up_s_4N_L0x2_o	fclk_out_up_s_4N_L0x2_o	open	open	open	open	OPEN	data	street_stn__s_4N_L3__s_5N_L3	new	-	receiver is a street block
+ot_s81sl_leaf__t53__clb66fa5cb	cland_fstart_out_ft0_o	fclk_out_ft0_o	64.4	open	-197.1	open	PROVISIONAL	start	ot_s81sl_leaf__t75	finished	-	receiver not measured
+ot_s81sl_leaf__t53__clb66fa5cb	cland_fstart_out_leafup_o0	fclk_out_leafup_o0	64.4	open	-197.1	open	PROVISIONAL	start	ot_s81sl_leaf__t75	finished	-	receiver not measured
+ot_s81sl_leaf__t53__clb66fa5cb	cland_fstart_out_up_s_2N_L0x3_o	fclk_out_up_s_2N_L0x3_o	64.4	open	-197.1	open	PROVISIONAL	start	ot_s81sl_leaf__t75	finished	-	receiver not measured
+ot_s81sl_leaf__t53__clb66fa5cb	cland_up_fault	fclk_out_cland_up	692.9	open	74.5	open	PROVISIONAL	status	ot_s81sl_leaf__t75	finished	-	receiver not measured
+ot_s81sl_leaf__t53__clb66fa5cb	cland_up_ready	fclk_out_cland_up	692.9	open	74.5	open	PROVISIONAL	status	ot_s81sl_leaf__t75	finished	-	receiver not measured
+ot_s81sl_leaf__t53__clb66fa5cb	ft0_o	fclk_out_ft0_o	171.7	open	-188.3	open	PROVISIONAL	data	ot_s81sl_leaf__t75	finished	-	receiver not measured
+ot_s81sl_leaf__t53__clb66fa5cb	leafup_o0	fclk_out_leafup_o0	171.7	open	-188.3	open	PROVISIONAL	data	ot_s81sl_leaf__t75	finished	-	receiver not measured
+ot_s81sl_leaf__t53__clb66fa5cb	up_s_2N_L0x3_o	fclk_out_up_s_2N_L0x3_o	171.7	open	-188.3	open	PROVISIONAL	data	ot_s81sl_leaf__t75	finished	-	receiver not measured
+ot_s81sl_leaf__t54__cl501e5681	cland_up_fault	fclk_out_cland_up	730.0	open	47.2	open	MEASURED	status	ot_s81sl_leaf__t53__cl958451dd	finished	87f450a0c32f	-
+ot_s81sl_leaf__t54__cl501e5681	cland_up_ready	fclk_out_cland_up	731.0	open	48.3	open	MEASURED	status	ot_s81sl_leaf__t53__cl958451dd	finished	87f450a0c32f	-
+ot_s81sl_leaf__t54__cl706d9749	cland_fstart_out_dn_s_2N_L0x4_o	fclk_out_dn_s_2N_L0x4_o	open	open	open	open	OPEN	start	slice_station__t45	signed	-	receiver not measured
+ot_s81sl_leaf__t54__cl706d9749	cland_up_fault	fclk_out_cland_up	692.9	open	74.5	open	PROVISIONAL	status	ot_s81sl_leaf__t53__clb66fa5cb	rebuild	-	receiver not measured
+ot_s81sl_leaf__t54__cl706d9749	cland_up_ready	fclk_out_cland_up	692.9	open	74.5	open	PROVISIONAL	status	ot_s81sl_leaf__t53__clb66fa5cb	rebuild	-	receiver not measured
+ot_s81sl_leaf__t54__cl706d9749	dn_s_2N_L0x4_o	fclk_out_dn_s_2N_L0x4_o	open	open	open	open	OPEN	data	slice_station__t45	signed	-	receiver not measured
+ot_s81sl_leaf__t55	cland_fstart_out_ft0_o	fclk_out_ft0_o	open	open	open	open	OPEN	start	street_stn__s_6S_L4__s_7S_x05	new	-	receiver is a street block
+ot_s81sl_leaf__t55	cland_fstart_out_ft1_o	fclk_out_ft1_o	363.9	open	-312.5	open	MEASURED	start	ot_s81sl_leaf__t56	finished	8edab3c04255	-
+ot_s81sl_leaf__t55	cland_fstart_out_ft2_o	fclk_out_ft2_o	open	open	open	open	OPEN	start	street_stn__s_6S_L4__s_7S_x05	new	-	receiver is a street block
+ot_s81sl_leaf__t55	cland_fstart_out_ft3_o	fclk_out_ft3_o	open	open	open	open	OPEN	start	street_stn__s_6S_L4__s_7S_x05	new	-	receiver is a street block
+ot_s81sl_leaf__t55	cland_fstart_out_ft6_o	fclk_out_ft6_o	359.7	open	-311.4	open	MEASURED	start	ot_s81sl_leaf__t56	finished	8edab3c04255	-
+ot_s81sl_leaf__t55	cland_fstart_out_ft7_o	fclk_out_ft7_o	361.9	open	-311.3	open	MEASURED	start	ot_s81sl_leaf__t56	finished	8edab3c04255	-
+ot_s81sl_leaf__t55	cland_fstart_out_ft8_o	fclk_out_ft8_o	365.3	open	-310.1	open	MEASURED	start	ot_s81sl_leaf__t56	finished	8edab3c04255	-
+ot_s81sl_leaf__t55	cland_fstart_out_leafup_o0	fclk_out_leafup_o0	348.8	open	-197.1	open	MEASURED	start	ot_s81sl_leaf__t56	finished	8edab3c04255	-
+ot_s81sl_leaf__t55	cland_up_fault	fclk_out_cland_up	614.9	open	49.7	open	MEASURED	status	slice_station__t18	signed	b8f65c2094d7	-
+ot_s81sl_leaf__t55	cland_up_ready	fclk_out_cland_up	613.8	open	48.9	open	MEASURED	status	slice_station__t18	signed	b8f65c2094d7	-
+ot_s81sl_leaf__t55	ft0_o	fclk_out_ft0_o	open	open	open	open	OPEN	data	street_stn__s_6S_L4__s_7S_x05	new	-	receiver is a street block
+ot_s81sl_leaf__t55	ft1_o	fclk_out_ft1_o	380.7	open	-311.7	open	MEASURED	data	ot_s81sl_leaf__t56	finished	8edab3c04255	-
+ot_s81sl_leaf__t55	ft2_o	fclk_out_ft2_o	open	open	open	open	OPEN	data	street_stn__s_6S_L4__s_7S_x05	new	-	receiver is a street block
+ot_s81sl_leaf__t55	ft3_o	fclk_out_ft3_o	open	open	open	open	OPEN	data	street_stn__s_6S_L4__s_7S_x05	new	-	receiver is a street block
+ot_s81sl_leaf__t55	ft6_o	fclk_out_ft6_o	391.8	open	-310.2	open	MEASURED	data	ot_s81sl_leaf__t56	finished	8edab3c04255	-
+ot_s81sl_leaf__t55	ft7_o	fclk_out_ft7_o	384.5	open	-311.6	open	MEASURED	data	ot_s81sl_leaf__t56	finished	8edab3c04255	-
+ot_s81sl_leaf__t55	ft8_o	fclk_out_ft8_o	381.4	open	-313.5	open	MEASURED	data	ot_s81sl_leaf__t56	finished	8edab3c04255	-
+ot_s81sl_leaf__t55	leafup_o0	fclk_out_leafup_o0	416.3	open	-278.4	open	MEASURED	data	ot_s81sl_leaf__t56	finished	8edab3c04255	-
+ot_s81sl_leaf__t56	cland_fstart_out_ft0_o	fclk_out_ft0_o	open	open	open	open	OPEN	start	street_stn__s_6S_L2__s_7S_L2	new	-	receiver is a street block
+ot_s81sl_leaf__t56	cland_fstart_out_ft1_o	fclk_out_ft1_o	open	open	open	open	OPEN	start	street_stn__s_6S_L2__s_7S_L2	new	-	receiver is a street block
+ot_s81sl_leaf__t56	cland_fstart_out_ft2_o	fclk_out_ft2_o	64.4	open	-197.1	open	PROVISIONAL	start	ot_s81sl_leaf__t55	finished	-	receiver not measured
+ot_s81sl_leaf__t56	cland_fstart_out_ft3_o	fclk_out_ft3_o	64.4	open	-197.1	open	PROVISIONAL	start	ot_s81sl_leaf__t55	finished	-	receiver not measured
+ot_s81sl_leaf__t56	cland_fstart_out_ft4_o	fclk_out_ft4_o	64.4	open	-197.1	open	PROVISIONAL	start	ot_s81sl_leaf__t55	finished	-	receiver not measured
+ot_s81sl_leaf__t56	cland_up_fault	fclk_out_cland_up	700.0	open	45.4	open	MEASURED	status	ot_s81sl_leaf__t45	rebuild	883264caf1d6	-
+ot_s81sl_leaf__t56	cland_up_ready	fclk_out_cland_up	692.9	open	42.4	open	MEASURED	status	ot_s81sl_leaf__t45	rebuild	883264caf1d6	-
+ot_s81sl_leaf__t56	ft0_o	fclk_out_ft0_o	open	open	open	open	OPEN	data	street_stn__s_6S_L2__s_7S_L2	new	-	receiver is a street block
+ot_s81sl_leaf__t56	ft1_o	fclk_out_ft1_o	open	open	open	open	OPEN	data	street_stn__s_6S_L2__s_7S_L2	new	-	receiver is a street block
+ot_s81sl_leaf__t56	ft2_o	fclk_out_ft2_o	171.7	open	-188.3	open	PROVISIONAL	data	ot_s81sl_leaf__t55	finished	-	receiver not measured
+ot_s81sl_leaf__t56	ft3_o	fclk_out_ft3_o	171.7	open	-188.3	open	PROVISIONAL	data	ot_s81sl_leaf__t55	finished	-	receiver not measured
+ot_s81sl_leaf__t56	ft4_o	fclk_out_ft4_o	171.7	open	-188.3	open	PROVISIONAL	data	ot_s81sl_leaf__t55	finished	-	receiver not measured
+ot_s81sl_leaf__t57	cland_fstart_out_ft4_o	fclk_out_ft4_o	open	open	open	open	OPEN	start	dsdv_slice_c1x_C__t8	new	-	receiver not measured
+ot_s81sl_leaf__t57	cland_fstart_out_ft5_o	fclk_out_ft5_o	open	open	open	open	OPEN	start	dsdv_slice_c1x_C__t8	new	-	receiver not measured
+ot_s81sl_leaf__t57	cland_fstart_out_ft6_o	fclk_out_ft6_o	open	open	open	open	OPEN	start	dsdv_slice_c1x_C__t8	new	-	receiver not measured
+ot_s81sl_leaf__t57	cland_fstart_out_ft7_o	fclk_out_ft7_o	open	open	open	open	OPEN	start	dsdv_slice_c1x_C__t8	new	-	receiver not measured
+ot_s81sl_leaf__t57	cland_fstart_out_ft8_o	fclk_out_ft8_o	open	open	open	open	OPEN	start	dsdv_slice_c1x_C__t8	new	-	receiver not measured
+ot_s81sl_leaf__t57	cland_fstart_out_ft9_o	fclk_out_ft9_o	open	open	open	open	OPEN	start	dsdv_slice_c1x_C__t8	new	-	receiver not measured
+ot_s81sl_leaf__t57	cland_fstart_out_leafup_o0	fclk_out_leafup_o0	open	open	open	open	OPEN	start	dsdv_slice_c1x_C__t8	new	-	receiver not measured
+ot_s81sl_leaf__t57	cland_up_fault	fclk_out_cland_up	open	open	open	open	OPEN	status	dsdv_slice_c1x_C__t6	finished	-	receiver not measured
+ot_s81sl_leaf__t57	cland_up_ready	fclk_out_cland_up	open	open	open	open	OPEN	status	dsdv_slice_c1x_C__t6	finished	-	receiver not measured
+ot_s81sl_leaf__t57	ft4_o	fclk_out_ft4_o	open	open	open	open	OPEN	data	dsdv_slice_c1x_C__t8	new	-	receiver not measured
+ot_s81sl_leaf__t57	ft5_o	fclk_out_ft5_o	open	open	open	open	OPEN	data	dsdv_slice_c1x_C__t8	new	-	receiver not measured
+ot_s81sl_leaf__t57	ft6_o	fclk_out_ft6_o	open	open	open	open	OPEN	data	dsdv_slice_c1x_C__t8	new	-	receiver not measured
+ot_s81sl_leaf__t57	ft7_o	fclk_out_ft7_o	open	open	open	open	OPEN	data	dsdv_slice_c1x_C__t8	new	-	receiver not measured
+ot_s81sl_leaf__t57	ft8_o	fclk_out_ft8_o	open	open	open	open	OPEN	data	dsdv_slice_c1x_C__t8	new	-	receiver not measured
+ot_s81sl_leaf__t57	ft9_o	fclk_out_ft9_o	open	open	open	open	OPEN	data	dsdv_slice_c1x_C__t8	new	-	receiver not measured
+ot_s81sl_leaf__t57	leafup_o0	fclk_out_leafup_o0	open	open	open	open	OPEN	data	dsdv_slice_c1x_C__t8	new	-	receiver not measured
+ot_s81sl_leaf__t58	cland_fstart_out_ft0_o	fclk_out_ft0_o	open	open	open	open	OPEN	start	street_stn__s_6S_L1__s_7S_L1	new	-	receiver is a street block
+ot_s81sl_leaf__t58	cland_fstart_out_ft3_o	fclk_out_ft3_o	64.4	open	-197.1	open	PROVISIONAL	start	ot_s81sl_leaf__t59	finished	-	receiver not measured
+ot_s81sl_leaf__t58	cland_fstart_out_ft4_o	fclk_out_ft4_o	64.4	open	-197.1	open	PROVISIONAL	start	ot_s81sl_leaf__t59	finished	-	receiver not measured
+ot_s81sl_leaf__t58	cland_fstart_out_ft5_o	fclk_out_ft5_o	64.4	open	-197.1	open	PROVISIONAL	start	ot_s81sl_leaf__t59	finished	-	receiver not measured
+ot_s81sl_leaf__t58	cland_fstart_out_ft6_o	fclk_out_ft6_o	64.4	open	-197.1	open	PROVISIONAL	start	ot_s81sl_leaf__t59	finished	-	receiver not measured
+ot_s81sl_leaf__t58	cland_fstart_out_ft7_o	fclk_out_ft7_o	open	open	open	open	OPEN	start	street_stn__s_6S_L1__s_7S_L1	new	-	receiver is a street block
+ot_s81sl_leaf__t58	cland_up_fault	fclk_out_cland_up	692.9	open	74.5	open	PROVISIONAL	status	ot_s81sl_leaf__t44__clf4ea6d4b	finished	-	receiver not measured
+ot_s81sl_leaf__t58	cland_up_ready	fclk_out_cland_up	692.9	open	74.5	open	PROVISIONAL	status	ot_s81sl_leaf__t44__clf4ea6d4b	finished	-	receiver not measured
+ot_s81sl_leaf__t58	ft0_o	fclk_out_ft0_o	open	open	open	open	OPEN	data	street_stn__s_6S_L1__s_7S_L1	new	-	receiver is a street block
+ot_s81sl_leaf__t58	ft3_o	fclk_out_ft3_o	171.7	open	-188.3	open	PROVISIONAL	data	ot_s81sl_leaf__t59	finished	-	receiver not measured
+ot_s81sl_leaf__t58	ft4_o	fclk_out_ft4_o	171.7	open	-188.3	open	PROVISIONAL	data	ot_s81sl_leaf__t59	finished	-	receiver not measured
+ot_s81sl_leaf__t58	ft5_o	fclk_out_ft5_o	171.7	open	-188.3	open	PROVISIONAL	data	ot_s81sl_leaf__t59	finished	-	receiver not measured
+ot_s81sl_leaf__t58	ft6_o	fclk_out_ft6_o	171.7	open	-188.3	open	PROVISIONAL	data	ot_s81sl_leaf__t59	finished	-	receiver not measured
+ot_s81sl_leaf__t58	ft7_o	fclk_out_ft7_o	open	open	open	open	OPEN	data	street_stn__s_6S_L1__s_7S_L1	new	-	receiver is a street block
+ot_s81sl_leaf__t59	cland_fstart_out_ft0_o	fclk_out_ft0_o	64.4	open	-197.1	open	PROVISIONAL	start	ot_s81sl_leaf__t58	finished	-	receiver not measured
+ot_s81sl_leaf__t59	cland_fstart_out_leafup_o0	fclk_out_leafup_o0	64.4	open	-197.1	open	PROVISIONAL	start	ot_s81sl_leaf__t58	finished	-	receiver not measured
+ot_s81sl_leaf__t59	cland_up_fault	fclk_out_cland_up	692.9	open	74.5	open	PROVISIONAL	status	ot_s81sl_leaf__t44__clf4ea6d4b	finished	-	receiver not measured
+ot_s81sl_leaf__t59	cland_up_ready	fclk_out_cland_up	692.9	open	74.5	open	PROVISIONAL	status	ot_s81sl_leaf__t44__clf4ea6d4b	finished	-	receiver not measured
+ot_s81sl_leaf__t59	ft0_o	fclk_out_ft0_o	171.7	open	-188.3	open	PROVISIONAL	data	ot_s81sl_leaf__t58	finished	-	receiver not measured
+ot_s81sl_leaf__t59	leafup_o0	fclk_out_leafup_o0	171.7	open	-188.3	open	PROVISIONAL	data	ot_s81sl_leaf__t58	finished	-	receiver not measured
+ot_s81sl_leaf__t6	cland_fstart_out_ft10_o	fclk_out_ft10_o	open	open	open	open	OPEN	start	street_stn__s_0N_L2__s_1N_L2	new	-	receiver is a street block
+ot_s81sl_leaf__t6	cland_fstart_out_ft11_o	fclk_out_ft11_o	open	open	open	open	OPEN	start	street_stn__s_0N_L2__s_1N_L2	new	-	receiver is a street block
+ot_s81sl_leaf__t6	cland_fstart_out_ft2_o	fclk_out_ft2_o	64.4	open	-197.1	open	PROVISIONAL	start	ot_s81sl_leaf__t5	finished	-	receiver not measured
+ot_s81sl_leaf__t6	cland_fstart_out_ft3_o	fclk_out_ft3_o	64.4	open	-197.1	open	PROVISIONAL	start	ot_s81sl_leaf__t5	finished	-	receiver not measured
+ot_s81sl_leaf__t6	cland_fstart_out_ft6_o	fclk_out_ft6_o	open	open	open	open	OPEN	start	street_stn__s_0N_L2__s_1N_L2	new	-	receiver is a street block
+ot_s81sl_leaf__t6	cland_fstart_out_ft7_o	fclk_out_ft7_o	open	open	open	open	OPEN	start	street_stn__s_0N_L2__s_1N_L2	new	-	receiver is a street block
+ot_s81sl_leaf__t6	cland_fstart_out_ft8_o	fclk_out_ft8_o	open	open	open	open	OPEN	start	street_stn__s_0N_L2__s_1N_L2	new	-	receiver is a street block
+ot_s81sl_leaf__t6	cland_fstart_out_ft9_o	fclk_out_ft9_o	open	open	open	open	OPEN	start	street_stn__s_0N_L2__s_1N_L2	new	-	receiver is a street block
+ot_s81sl_leaf__t6	cland_up_fault	fclk_out_cland_up	692.9	open	74.5	open	PROVISIONAL	status	ot_s81sl_leaf__t4	finished	-	receiver not measured
+ot_s81sl_leaf__t6	cland_up_ready	fclk_out_cland_up	692.9	open	74.5	open	PROVISIONAL	status	ot_s81sl_leaf__t4	finished	-	receiver not measured
+ot_s81sl_leaf__t6	ft10_o	fclk_out_ft10_o	open	open	open	open	OPEN	data	street_stn__s_0N_L2__s_1N_L2	new	-	receiver is a street block
+ot_s81sl_leaf__t6	ft11_o	fclk_out_ft11_o	open	open	open	open	OPEN	data	street_stn__s_0N_L2__s_1N_L2	new	-	receiver is a street block
+ot_s81sl_leaf__t6	ft2_o	fclk_out_ft2_o	171.7	open	-188.3	open	PROVISIONAL	data	ot_s81sl_leaf__t5	finished	-	receiver not measured
+ot_s81sl_leaf__t6	ft3_o	fclk_out_ft3_o	171.7	open	-188.3	open	PROVISIONAL	data	ot_s81sl_leaf__t5	finished	-	receiver not measured
+ot_s81sl_leaf__t6	ft6_o	fclk_out_ft6_o	open	open	open	open	OPEN	data	street_stn__s_0N_L2__s_1N_L2	new	-	receiver is a street block
+ot_s81sl_leaf__t6	ft7_o	fclk_out_ft7_o	open	open	open	open	OPEN	data	street_stn__s_0N_L2__s_1N_L2	new	-	receiver is a street block
+ot_s81sl_leaf__t6	ft8_o	fclk_out_ft8_o	open	open	open	open	OPEN	data	street_stn__s_0N_L2__s_1N_L2	new	-	receiver is a street block
+ot_s81sl_leaf__t6	ft9_o	fclk_out_ft9_o	open	open	open	open	OPEN	data	street_stn__s_0N_L2__s_1N_L2	new	-	receiver is a street block
+ot_s81sl_leaf__t60	cland_fstart_out_ft0_o	fclk_out_ft0_o	open	open	open	open	OPEN	start	street_stn__s_6N_L2__s_7N_L2	new	-	receiver is a street block
+ot_s81sl_leaf__t60	cland_fstart_out_ft1_o	fclk_out_ft1_o	366.8	open	-312.8	open	MEASURED	start	slice_station__t20	signed	95882c9cd9c5	-
+ot_s81sl_leaf__t60	cland_fstart_out_ft2_o	fclk_out_ft2_o	open	open	open	open	OPEN	start	street_stn__s_6N_L2__s_7N_L2	new	-	receiver is a street block
+ot_s81sl_leaf__t60	cland_up_fault	fclk_out_cland_up	642.6	open	47.0	open	MEASURED	status	slice_station__t20	signed	95882c9cd9c5	-
+ot_s81sl_leaf__t60	cland_up_ready	fclk_out_cland_up	645.1	open	47.4	open	MEASURED	status	slice_station__t20	signed	95882c9cd9c5	-
+ot_s81sl_leaf__t60	ft0_o	fclk_out_ft0_o	open	open	open	open	OPEN	data	street_stn__s_6N_L2__s_7N_L2	new	-	receiver is a street block
+ot_s81sl_leaf__t60	ft1_o	fclk_out_ft1_o	346.2	open	-309.5	open	MEASURED	data	slice_station__t20	signed	95882c9cd9c5	-
+ot_s81sl_leaf__t60	ft2_o	fclk_out_ft2_o	open	open	open	open	OPEN	data	street_stn__s_6N_L2__s_7N_L2	new	-	receiver is a street block
+ot_s81sl_leaf__t61	cland_fstart_out_ft3_o	fclk_out_ft3_o	open	open	open	open	OPEN	start	street_stn__s_6N_C__s_6N_L0	new	-	receiver is a street block
+ot_s81sl_leaf__t61	cland_fstart_out_ft4_o	fclk_out_ft4_o	open	open	open	open	OPEN	start	street_stn__s_6N_C__s_6N_L0	new	-	receiver is a street block
+ot_s81sl_leaf__t61	cland_fstart_out_ft5_o	fclk_out_ft5_o	open	open	open	open	OPEN	start	street_stn__s_6N_C__s_6N_L0	new	-	receiver is a street block
+ot_s81sl_leaf__t61	cland_fstart_out_ft6_o	fclk_out_ft6_o	open	open	open	open	OPEN	start	street_stn__s_6N_C__s_6N_L0	new	-	receiver is a street block
+ot_s81sl_leaf__t61	cland_fstart_out_ft7_o	fclk_out_ft7_o	open	open	open	open	OPEN	start	street_stn__s_6N_C__s_6N_L0	new	-	receiver is a street block
+ot_s81sl_leaf__t61	cland_fstart_out_ft8_o	fclk_out_ft8_o	open	open	open	open	OPEN	start	street_stn__s_6N_C__s_6N_L0	new	-	receiver is a street block
+ot_s81sl_leaf__t61	cland_fstart_out_ft9_o	fclk_out_ft9_o	open	open	open	open	OPEN	start	street_stn__s_6N_C__s_6N_L0	new	-	receiver is a street block
+ot_s81sl_leaf__t61	cland_fstart_out_leafup_o0	fclk_out_leafup_o0	open	open	open	open	OPEN	start	street_stn__s_6N_C__s_6N_L0	new	-	receiver is a street block
+ot_s81sl_leaf__t61	cland_up_fault	fclk_out_cland_up	711.1	open	28.1	open	MEASURED	status	ot_s81sl_leaf__t50	finished	28c0e445c4c3	-
+ot_s81sl_leaf__t61	cland_up_ready	fclk_out_cland_up	708.9	open	26.4	open	MEASURED	status	ot_s81sl_leaf__t50	finished	28c0e445c4c3	-
+ot_s81sl_leaf__t61	ft3_o	fclk_out_ft3_o	open	open	open	open	OPEN	data	street_stn__s_6N_C__s_6N_L0	new	-	receiver is a street block
+ot_s81sl_leaf__t61	ft4_o	fclk_out_ft4_o	open	open	open	open	OPEN	data	street_stn__s_6N_C__s_6N_L0	new	-	receiver is a street block
+ot_s81sl_leaf__t61	ft5_o	fclk_out_ft5_o	open	open	open	open	OPEN	data	street_stn__s_6N_C__s_6N_L0	new	-	receiver is a street block
+ot_s81sl_leaf__t61	ft6_o	fclk_out_ft6_o	open	open	open	open	OPEN	data	street_stn__s_6N_C__s_6N_L0	new	-	receiver is a street block
+ot_s81sl_leaf__t61	ft7_o	fclk_out_ft7_o	open	open	open	open	OPEN	data	street_stn__s_6N_C__s_6N_L0	new	-	receiver is a street block
+ot_s81sl_leaf__t61	ft8_o	fclk_out_ft8_o	open	open	open	open	OPEN	data	street_stn__s_6N_C__s_6N_L0	new	-	receiver is a street block
+ot_s81sl_leaf__t61	ft9_o	fclk_out_ft9_o	open	open	open	open	OPEN	data	street_stn__s_6N_C__s_6N_L0	new	-	receiver is a street block
+ot_s81sl_leaf__t61	leafup_o0	fclk_out_leafup_o0	open	open	open	open	OPEN	data	street_stn__s_6N_C__s_6N_L0	new	-	receiver is a street block
+ot_s81sl_leaf__t62	cland_fstart_out_ft0_o	fclk_out_ft0_o	open	open	open	open	OPEN	start	street_stn__s_6N_L1__s_7N_L1	new	-	receiver is a street block
+ot_s81sl_leaf__t62	cland_fstart_out_ft1_o	fclk_out_ft1_o	open	open	open	open	OPEN	start	street_stn__s_6N_L1__s_7N_L1	new	-	receiver is a street block
+ot_s81sl_leaf__t62	cland_fstart_out_ft5_o	fclk_out_ft5_o	64.4	open	-197.1	open	PROVISIONAL	start	ot_s81sl_leaf__t24__cl81374cd8	rebuild	-	receiver not measured
+ot_s81sl_leaf__t62	cland_fstart_out_ft6_o	fclk_out_ft6_o	64.4	open	-197.1	open	PROVISIONAL	start	ot_s81sl_leaf__t24__cl81374cd8	rebuild	-	receiver not measured
+ot_s81sl_leaf__t62	cland_fstart_out_ft7_o	fclk_out_ft7_o	64.4	open	-197.1	open	PROVISIONAL	start	ot_s81sl_leaf__t24__cl81374cd8	rebuild	-	receiver not measured
+ot_s81sl_leaf__t62	cland_fstart_out_ft8_o	fclk_out_ft8_o	64.4	open	-197.1	open	PROVISIONAL	start	ot_s81sl_leaf__t24__cl81374cd8	rebuild	-	receiver not measured
+ot_s81sl_leaf__t62	cland_up_fault	fclk_out_cland_up	open	open	open	open	OPEN	status	dsdv_slice_c1x_C__t7	new	-	receiver not measured
+ot_s81sl_leaf__t62	cland_up_ready	fclk_out_cland_up	open	open	open	open	OPEN	status	dsdv_slice_c1x_C__t7	new	-	receiver not measured
+ot_s81sl_leaf__t62	ft0_o	fclk_out_ft0_o	open	open	open	open	OPEN	data	street_stn__s_6N_L1__s_7N_L1	new	-	receiver is a street block
+ot_s81sl_leaf__t62	ft1_o	fclk_out_ft1_o	open	open	open	open	OPEN	data	street_stn__s_6N_L1__s_7N_L1	new	-	receiver is a street block
+ot_s81sl_leaf__t62	ft5_o	fclk_out_ft5_o	171.7	open	-188.3	open	PROVISIONAL	data	ot_s81sl_leaf__t24__cl81374cd8	rebuild	-	receiver not measured
+ot_s81sl_leaf__t62	ft6_o	fclk_out_ft6_o	171.7	open	-188.3	open	PROVISIONAL	data	ot_s81sl_leaf__t24__cl81374cd8	rebuild	-	receiver not measured
+ot_s81sl_leaf__t62	ft7_o	fclk_out_ft7_o	171.7	open	-188.3	open	PROVISIONAL	data	ot_s81sl_leaf__t24__cl81374cd8	rebuild	-	receiver not measured
+ot_s81sl_leaf__t62	ft8_o	fclk_out_ft8_o	171.7	open	-188.3	open	PROVISIONAL	data	ot_s81sl_leaf__t24__cl81374cd8	rebuild	-	receiver not measured
+ot_s81sl_leaf__t65	cland_fstart_out_ft11_o	fclk_out_ft11_o	open	open	open	open	OPEN	start	street_stn__s_6S_L2__s_7S_L2	new	-	receiver is a street block
+ot_s81sl_leaf__t65	cland_fstart_out_ft12_o	fclk_out_ft12_o	open	open	open	open	OPEN	start	street_stn__s_6S_L2__s_7S_L2	new	-	receiver is a street block
+ot_s81sl_leaf__t65	cland_fstart_out_ft13_o	fclk_out_ft13_o	open	open	open	open	OPEN	start	street_stn__s_6S_L2__s_7S_L2	new	-	receiver is a street block
+ot_s81sl_leaf__t65	cland_fstart_out_ft14_o	fclk_out_ft14_o	open	open	open	open	OPEN	start	street_stn__s_6S_L2__s_7S_L2	new	-	receiver is a street block
+ot_s81sl_leaf__t65	cland_fstart_out_ft15_o	fclk_out_ft15_o	open	open	open	open	OPEN	start	street_stn__s_6S_L2__s_7S_L2	new	-	receiver is a street block
+ot_s81sl_leaf__t65	cland_fstart_out_ft16_o	fclk_out_ft16_o	open	open	open	open	OPEN	start	street_stn__s_6S_L2__s_7S_L2	new	-	receiver is a street block
+ot_s81sl_leaf__t65	cland_fstart_out_ft2_o	fclk_out_ft2_o	365.7	open	-314.2	open	MEASURED	start	slice_station__t22	signed	ecff154087a4	-
+ot_s81sl_leaf__t65	cland_fstart_out_ft3_o	fclk_out_ft3_o	237.5	open	-226.4	open	MEASURED	start	slice_station__t22	signed	ecff154087a4	-
+ot_s81sl_leaf__t65	cland_fstart_out_ft4_o	fclk_out_ft4_o	235.2	open	-221.8	open	MEASURED	start	slice_station__t22	signed	ecff154087a4	-
+ot_s81sl_leaf__t65	cland_up_fault	fclk_out_cland_up	729.1	open	45.1	open	MEASURED	status	ot_s81sl_leaf__t56	finished	8edab3c04255	-
+ot_s81sl_leaf__t65	cland_up_ready	fclk_out_cland_up	726.1	open	58.2	open	MEASURED	status	ot_s81sl_leaf__t56	finished	8edab3c04255	-
+ot_s81sl_leaf__t65	ft11_o	fclk_out_ft11_o	open	open	open	open	OPEN	data	street_stn__s_6S_L2__s_7S_L2	new	-	receiver is a street block
+ot_s81sl_leaf__t65	ft12_o	fclk_out_ft12_o	open	open	open	open	OPEN	data	street_stn__s_6S_L2__s_7S_L2	new	-	receiver is a street block
+ot_s81sl_leaf__t65	ft13_o	fclk_out_ft13_o	open	open	open	open	OPEN	data	street_stn__s_6S_L2__s_7S_L2	new	-	receiver is a street block
+ot_s81sl_leaf__t65	ft14_o	fclk_out_ft14_o	open	open	open	open	OPEN	data	street_stn__s_6S_L2__s_7S_L2	new	-	receiver is a street block
+ot_s81sl_leaf__t65	ft15_o	fclk_out_ft15_o	open	open	open	open	OPEN	data	street_stn__s_6S_L2__s_7S_L2	new	-	receiver is a street block
+ot_s81sl_leaf__t65	ft16_o	fclk_out_ft16_o	open	open	open	open	OPEN	data	street_stn__s_6S_L2__s_7S_L2	new	-	receiver is a street block
+ot_s81sl_leaf__t65	ft2_o	fclk_out_ft2_o	329.6	open	-308.6	open	MEASURED	data	slice_station__t22	signed	ecff154087a4	-
+ot_s81sl_leaf__t65	ft3_o	fclk_out_ft3_o	408.7	open	-233.8	open	MEASURED	data	slice_station__t22	signed	ecff154087a4	-
+ot_s81sl_leaf__t65	ft4_o	fclk_out_ft4_o	408.2	open	-228.7	open	MEASURED	data	slice_station__t22	signed	ecff154087a4	-
+ot_s81sl_leaf__t66	cland_fstart_out_ft10_o	fclk_out_ft10_o	open	open	open	open	OPEN	start	dsdv_slice_lepe_nh_mus_C__t1	finished	-	receiver not measured
+ot_s81sl_leaf__t66	cland_fstart_out_ft4_o	fclk_out_ft4_o	open	open	open	open	OPEN	start	dsdv_slice_lepe_nh_mus_C__t1	finished	-	receiver not measured
+ot_s81sl_leaf__t66	cland_fstart_out_ft5_o	fclk_out_ft5_o	open	open	open	open	OPEN	start	dsdv_slice_lepe_nh_mus_C__t1	finished	-	receiver not measured
+ot_s81sl_leaf__t66	cland_fstart_out_ft6_o	fclk_out_ft6_o	open	open	open	open	OPEN	start	dsdv_slice_lepe_nh_mus_C__t1	finished	-	receiver not measured
+ot_s81sl_leaf__t66	cland_fstart_out_ft7_o	fclk_out_ft7_o	open	open	open	open	OPEN	start	dsdv_slice_lepe_nh_mus_C__t1	finished	-	receiver not measured
+ot_s81sl_leaf__t66	cland_fstart_out_ft8_o	fclk_out_ft8_o	open	open	open	open	OPEN	start	dsdv_slice_lepe_nh_mus_C__t1	finished	-	receiver not measured
+ot_s81sl_leaf__t66	cland_fstart_out_ft9_o	fclk_out_ft9_o	open	open	open	open	OPEN	start	dsdv_slice_lepe_nh_mus_C__t1	finished	-	receiver not measured
+ot_s81sl_leaf__t66	cland_fstart_out_leafup_o0	fclk_out_leafup_o0	open	open	open	open	OPEN	start	dsdv_slice_lepe_nh_mus_C__t1	finished	-	receiver not measured
+ot_s81sl_leaf__t66	cland_up_fault	fclk_out_cland_up	open	open	open	open	OPEN	status	dsdv_slice_c1x_C__t8	new	-	receiver not measured
+ot_s81sl_leaf__t66	cland_up_ready	fclk_out_cland_up	open	open	open	open	OPEN	status	dsdv_slice_c1x_C__t8	new	-	receiver not measured
+ot_s81sl_leaf__t66	ft10_o	fclk_out_ft10_o	open	open	open	open	OPEN	data	dsdv_slice_lepe_nh_mus_C__t1	finished	-	receiver not measured
+ot_s81sl_leaf__t66	ft4_o	fclk_out_ft4_o	open	open	open	open	OPEN	data	dsdv_slice_lepe_nh_mus_C__t1	finished	-	receiver not measured
+ot_s81sl_leaf__t66	ft5_o	fclk_out_ft5_o	open	open	open	open	OPEN	data	dsdv_slice_lepe_nh_mus_C__t1	finished	-	receiver not measured
+ot_s81sl_leaf__t66	ft6_o	fclk_out_ft6_o	open	open	open	open	OPEN	data	dsdv_slice_lepe_nh_mus_C__t1	finished	-	receiver not measured
+ot_s81sl_leaf__t66	ft7_o	fclk_out_ft7_o	open	open	open	open	OPEN	data	dsdv_slice_lepe_nh_mus_C__t1	finished	-	receiver not measured
+ot_s81sl_leaf__t66	ft8_o	fclk_out_ft8_o	open	open	open	open	OPEN	data	dsdv_slice_lepe_nh_mus_C__t1	finished	-	receiver not measured
+ot_s81sl_leaf__t66	ft9_o	fclk_out_ft9_o	open	open	open	open	OPEN	data	dsdv_slice_lepe_nh_mus_C__t1	finished	-	receiver not measured
+ot_s81sl_leaf__t66	leafup_o0	fclk_out_leafup_o0	open	open	open	open	OPEN	data	dsdv_slice_lepe_nh_mus_C__t1	finished	-	receiver not measured
+ot_s81sl_leaf__t67	cland_fstart_out_ft10_o	fclk_out_ft10_o	open	open	open	open	OPEN	start	street_stn__s_6S_L1__s_7S_L1	new	-	receiver is a street block
+ot_s81sl_leaf__t67	cland_fstart_out_ft11_o	fclk_out_ft11_o	open	open	open	open	OPEN	start	street_stn__s_6S_L1__s_7S_L1	new	-	receiver is a street block
+ot_s81sl_leaf__t67	cland_fstart_out_ft12_o	fclk_out_ft12_o	open	open	open	open	OPEN	start	street_stn__s_6S_L1__s_7S_L1	new	-	receiver is a street block
+ot_s81sl_leaf__t67	cland_fstart_out_ft13_o	fclk_out_ft13_o	open	open	open	open	OPEN	start	street_stn__s_6S_L1__s_7S_L1	new	-	receiver is a street block
+ot_s81sl_leaf__t67	cland_fstart_out_ft14_o	fclk_out_ft14_o	open	open	open	open	OPEN	start	street_stn__s_6S_L1__s_7S_L1	new	-	receiver is a street block
+ot_s81sl_leaf__t67	cland_fstart_out_ft15_o	fclk_out_ft15_o	open	open	open	open	OPEN	start	street_stn__s_6S_L1__s_7S_L1	new	-	receiver is a street block
+ot_s81sl_leaf__t67	cland_fstart_out_ft7_o	fclk_out_ft7_o	64.4	open	-197.1	open	PROVISIONAL	start	ot_s81sl_leaf__t68	rebuild	-	receiver not measured
+ot_s81sl_leaf__t67	cland_fstart_out_ft8_o	fclk_out_ft8_o	64.4	open	-197.1	open	PROVISIONAL	start	ot_s81sl_leaf__t68	rebuild	-	receiver not measured
+ot_s81sl_leaf__t67	cland_fstart_out_ft9_o	fclk_out_ft9_o	64.4	open	-197.1	open	PROVISIONAL	start	ot_s81sl_leaf__t68	rebuild	-	receiver not measured
+ot_s81sl_leaf__t67	cland_up_fault	fclk_out_cland_up	692.9	open	74.5	open	PROVISIONAL	status	ot_s81sl_leaf__t59	finished	-	receiver not measured
+ot_s81sl_leaf__t67	cland_up_ready	fclk_out_cland_up	692.9	open	74.5	open	PROVISIONAL	status	ot_s81sl_leaf__t59	finished	-	receiver not measured
+ot_s81sl_leaf__t67	ft10_o	fclk_out_ft10_o	open	open	open	open	OPEN	data	street_stn__s_6S_L1__s_7S_L1	new	-	receiver is a street block
+ot_s81sl_leaf__t67	ft11_o	fclk_out_ft11_o	open	open	open	open	OPEN	data	street_stn__s_6S_L1__s_7S_L1	new	-	receiver is a street block
+ot_s81sl_leaf__t67	ft12_o	fclk_out_ft12_o	open	open	open	open	OPEN	data	street_stn__s_6S_L1__s_7S_L1	new	-	receiver is a street block
+ot_s81sl_leaf__t67	ft13_o	fclk_out_ft13_o	open	open	open	open	OPEN	data	street_stn__s_6S_L1__s_7S_L1	new	-	receiver is a street block
+ot_s81sl_leaf__t67	ft14_o	fclk_out_ft14_o	open	open	open	open	OPEN	data	street_stn__s_6S_L1__s_7S_L1	new	-	receiver is a street block
+ot_s81sl_leaf__t67	ft15_o	fclk_out_ft15_o	open	open	open	open	OPEN	data	street_stn__s_6S_L1__s_7S_L1	new	-	receiver is a street block
+ot_s81sl_leaf__t67	ft7_o	fclk_out_ft7_o	171.7	open	-188.3	open	PROVISIONAL	data	ot_s81sl_leaf__t68	rebuild	-	receiver not measured
+ot_s81sl_leaf__t67	ft8_o	fclk_out_ft8_o	171.7	open	-188.3	open	PROVISIONAL	data	ot_s81sl_leaf__t68	rebuild	-	receiver not measured
+ot_s81sl_leaf__t67	ft9_o	fclk_out_ft9_o	171.7	open	-188.3	open	PROVISIONAL	data	ot_s81sl_leaf__t68	rebuild	-	receiver not measured
+ot_s81sl_leaf__t68	cland_fstart_out_ft0_o	fclk_out_ft0_o	64.4	open	-197.1	open	PROVISIONAL	start	ot_s81sl_leaf__t67	rebuild	-	receiver not measured
+ot_s81sl_leaf__t68	cland_fstart_out_ft1_o	fclk_out_ft1_o	64.4	open	-197.1	open	PROVISIONAL	start	ot_s81sl_leaf__t67	rebuild	-	receiver not measured
+ot_s81sl_leaf__t68	cland_fstart_out_ft2_o	fclk_out_ft2_o	64.4	open	-197.1	open	PROVISIONAL	start	ot_s81sl_leaf__t67	rebuild	-	receiver not measured
+ot_s81sl_leaf__t68	cland_fstart_out_ft3_o	fclk_out_ft3_o	64.4	open	-197.1	open	PROVISIONAL	start	ot_s81sl_leaf__t67	rebuild	-	receiver not measured
+ot_s81sl_leaf__t68	cland_fstart_out_leafup_o0	fclk_out_leafup_o0	64.4	open	-197.1	open	PROVISIONAL	start	ot_s81sl_leaf__t67	rebuild	-	receiver not measured
+ot_s81sl_leaf__t68	cland_up_fault	fclk_out_cland_up	692.9	open	74.5	open	PROVISIONAL	status	ot_s81sl_leaf__t59	finished	-	receiver not measured
+ot_s81sl_leaf__t68	cland_up_ready	fclk_out_cland_up	692.9	open	74.5	open	PROVISIONAL	status	ot_s81sl_leaf__t59	finished	-	receiver not measured
+ot_s81sl_leaf__t68	ft0_o	fclk_out_ft0_o	171.7	open	-188.3	open	PROVISIONAL	data	ot_s81sl_leaf__t67	rebuild	-	receiver not measured
+ot_s81sl_leaf__t68	ft1_o	fclk_out_ft1_o	171.7	open	-188.3	open	PROVISIONAL	data	ot_s81sl_leaf__t67	rebuild	-	receiver not measured
+ot_s81sl_leaf__t68	ft2_o	fclk_out_ft2_o	171.7	open	-188.3	open	PROVISIONAL	data	ot_s81sl_leaf__t67	rebuild	-	receiver not measured
+ot_s81sl_leaf__t68	ft3_o	fclk_out_ft3_o	171.7	open	-188.3	open	PROVISIONAL	data	ot_s81sl_leaf__t67	rebuild	-	receiver not measured
+ot_s81sl_leaf__t68	leafup_o0	fclk_out_leafup_o0	171.7	open	-188.3	open	PROVISIONAL	data	ot_s81sl_leaf__t67	rebuild	-	receiver not measured
+ot_s81sl_leaf__t69	cland_fstart_out_ft3_o	fclk_out_ft3_o	421.4	open	-249.2	open	MEASURED	start	ot_s81sl_leaf__t70	finished	b5e9e244b33a	-
+ot_s81sl_leaf__t69	cland_up_fault	fclk_out_cland_up	692.9	open	74.5	open	PROVISIONAL	status	ot_s81sl_leaf__t59	finished	-	receiver not measured
+ot_s81sl_leaf__t69	cland_up_ready	fclk_out_cland_up	692.9	open	74.5	open	PROVISIONAL	status	ot_s81sl_leaf__t59	finished	-	receiver not measured
+ot_s81sl_leaf__t69	ft3_o	fclk_out_ft3_o	449.6	open	-240.5	open	MEASURED	data	ot_s81sl_leaf__t70	finished	b5e9e244b33a	-
+ot_s81sl_leaf__t7	cland_fstart_out_ft3_o	fclk_out_ft3_o	open	open	open	open	OPEN	start	dsdv_slice_lepw_mu_C__t1	new	-	receiver not measured
+ot_s81sl_leaf__t7	cland_fstart_out_ft4_o	fclk_out_ft4_o	open	open	open	open	OPEN	start	dsdv_slice_lepw_mu_C__t1	new	-	receiver not measured
+ot_s81sl_leaf__t7	cland_fstart_out_ft5_o	fclk_out_ft5_o	open	open	open	open	OPEN	start	dsdv_slice_lepw_mu_C__t1	new	-	receiver not measured
+ot_s81sl_leaf__t7	cland_fstart_out_leafup_o0	fclk_out_leafup_o0	open	open	open	open	OPEN	start	dsdv_slice_lepw_mu_C__t1	new	-	receiver not measured
+ot_s81sl_leaf__t7	cland_up_fault	fclk_out_cland_up	open	open	open	open	OPEN	status	dsdv_slice_lepw_mu_C__t1	new	-	receiver not measured
+ot_s81sl_leaf__t7	cland_up_ready	fclk_out_cland_up	open	open	open	open	OPEN	status	dsdv_slice_lepw_mu_C__t1	new	-	receiver not measured
+ot_s81sl_leaf__t7	ft3_o	fclk_out_ft3_o	open	open	open	open	OPEN	data	dsdv_slice_lepw_mu_C__t1	new	-	receiver not measured
+ot_s81sl_leaf__t7	ft4_o	fclk_out_ft4_o	open	open	open	open	OPEN	data	dsdv_slice_lepw_mu_C__t1	new	-	receiver not measured
+ot_s81sl_leaf__t7	ft5_o	fclk_out_ft5_o	open	open	open	open	OPEN	data	dsdv_slice_lepw_mu_C__t1	new	-	receiver not measured
+ot_s81sl_leaf__t7	leafup_o0	fclk_out_leafup_o0	open	open	open	open	OPEN	data	dsdv_slice_lepw_mu_C__t1	new	-	receiver not measured
+ot_s81sl_leaf__t70	cland_fstart_out_ft10_o	fclk_out_ft10_o	open	open	open	open	OPEN	start	street_stn__s_6N_L2__s_7N_L2	new	-	receiver is a street block
+ot_s81sl_leaf__t70	cland_fstart_out_ft11_o	fclk_out_ft11_o	open	open	open	open	OPEN	start	street_stn__s_6N_L2__s_7N_L2	new	-	receiver is a street block
+ot_s81sl_leaf__t70	cland_fstart_out_ft2_o	fclk_out_ft2_o	64.4	open	-197.1	open	PROVISIONAL	start	ot_s81sl_leaf__t69	finished	-	receiver not measured
+ot_s81sl_leaf__t70	cland_fstart_out_ft3_o	fclk_out_ft3_o	64.4	open	-197.1	open	PROVISIONAL	start	ot_s81sl_leaf__t69	finished	-	receiver not measured
+ot_s81sl_leaf__t70	cland_fstart_out_ft4_o	fclk_out_ft4_o	64.4	open	-197.1	open	PROVISIONAL	start	ot_s81sl_leaf__t69	finished	-	receiver not measured
+ot_s81sl_leaf__t70	cland_fstart_out_ft6_o	fclk_out_ft6_o	open	open	open	open	OPEN	start	street_stn__s_6N_L2__s_7N_L2	new	-	receiver is a street block
+ot_s81sl_leaf__t70	cland_fstart_out_ft7_o	fclk_out_ft7_o	open	open	open	open	OPEN	start	street_stn__s_6N_L2__s_7N_L2	new	-	receiver is a street block
+ot_s81sl_leaf__t70	cland_fstart_out_ft8_o	fclk_out_ft8_o	open	open	open	open	OPEN	start	street_stn__s_6N_L2__s_7N_L2	new	-	receiver is a street block
+ot_s81sl_leaf__t70	cland_fstart_out_ft9_o	fclk_out_ft9_o	open	open	open	open	OPEN	start	street_stn__s_6N_L2__s_7N_L2	new	-	receiver is a street block
+ot_s81sl_leaf__t70	cland_up_fault	fclk_out_cland_up	646.5	open	50.6	open	MEASURED	status	slice_station__t20	signed	95882c9cd9c5	-
+ot_s81sl_leaf__t70	cland_up_ready	fclk_out_cland_up	641.3	open	50.4	open	MEASURED	status	slice_station__t20	signed	95882c9cd9c5	-
+ot_s81sl_leaf__t70	ft10_o	fclk_out_ft10_o	open	open	open	open	OPEN	data	street_stn__s_6N_L2__s_7N_L2	new	-	receiver is a street block
+ot_s81sl_leaf__t70	ft11_o	fclk_out_ft11_o	open	open	open	open	OPEN	data	street_stn__s_6N_L2__s_7N_L2	new	-	receiver is a street block
+ot_s81sl_leaf__t70	ft2_o	fclk_out_ft2_o	171.7	open	-188.3	open	PROVISIONAL	data	ot_s81sl_leaf__t69	finished	-	receiver not measured
+ot_s81sl_leaf__t70	ft3_o	fclk_out_ft3_o	171.7	open	-188.3	open	PROVISIONAL	data	ot_s81sl_leaf__t69	finished	-	receiver not measured
+ot_s81sl_leaf__t70	ft4_o	fclk_out_ft4_o	171.7	open	-188.3	open	PROVISIONAL	data	ot_s81sl_leaf__t69	finished	-	receiver not measured
+ot_s81sl_leaf__t70	ft6_o	fclk_out_ft6_o	open	open	open	open	OPEN	data	street_stn__s_6N_L2__s_7N_L2	new	-	receiver is a street block
+ot_s81sl_leaf__t70	ft7_o	fclk_out_ft7_o	open	open	open	open	OPEN	data	street_stn__s_6N_L2__s_7N_L2	new	-	receiver is a street block
+ot_s81sl_leaf__t70	ft8_o	fclk_out_ft8_o	open	open	open	open	OPEN	data	street_stn__s_6N_L2__s_7N_L2	new	-	receiver is a street block
+ot_s81sl_leaf__t70	ft9_o	fclk_out_ft9_o	open	open	open	open	OPEN	data	street_stn__s_6N_L2__s_7N_L2	new	-	receiver is a street block
+ot_s81sl_leaf__t71	cland_fstart_out_ft4_o	fclk_out_ft4_o	open	open	open	open	OPEN	start	street_stn__s_7N_C__s_7N_L0	new	-	receiver is a street block
+ot_s81sl_leaf__t71	cland_fstart_out_ft5_o	fclk_out_ft5_o	open	open	open	open	OPEN	start	street_stn__s_7N_C__s_7N_L0	new	-	receiver is a street block
+ot_s81sl_leaf__t71	cland_fstart_out_leafup_o0	fclk_out_leafup_o0	open	open	open	open	OPEN	start	street_stn__s_7N_C__s_7N_L0	new	-	receiver is a street block
+ot_s81sl_leaf__t71	cland_up_fault	fclk_out_cland_up	692.9	open	74.5	open	PROVISIONAL	status	ot_s81sl_leaf__t60	finished	-	receiver not measured
+ot_s81sl_leaf__t71	cland_up_ready	fclk_out_cland_up	692.9	open	74.5	open	PROVISIONAL	status	ot_s81sl_leaf__t60	finished	-	receiver not measured
+ot_s81sl_leaf__t71	ft4_o	fclk_out_ft4_o	open	open	open	open	OPEN	data	street_stn__s_7N_C__s_7N_L0	new	-	receiver is a street block
+ot_s81sl_leaf__t71	ft5_o	fclk_out_ft5_o	open	open	open	open	OPEN	data	street_stn__s_7N_C__s_7N_L0	new	-	receiver is a street block
+ot_s81sl_leaf__t71	leafup_o0	fclk_out_leafup_o0	open	open	open	open	OPEN	data	street_stn__s_7N_C__s_7N_L0	new	-	receiver is a street block
+ot_s81sl_leaf__t72	cland_fstart_out_ft10_o	fclk_out_ft10_o	64.4	open	-197.1	open	PROVISIONAL	start	ot_s81sl_leaf__t73	rebuild	-	receiver not measured
+ot_s81sl_leaf__t72	cland_fstart_out_ft11_o	fclk_out_ft11_o	64.4	open	-197.1	open	PROVISIONAL	start	ot_s81sl_leaf__t73	rebuild	-	receiver not measured
+ot_s81sl_leaf__t72	cland_fstart_out_ft12_o	fclk_out_ft12_o	64.4	open	-197.1	open	PROVISIONAL	start	ot_s81sl_leaf__t73	rebuild	-	receiver not measured
+ot_s81sl_leaf__t72	cland_fstart_out_ft13_o	fclk_out_ft13_o	64.4	open	-197.1	open	PROVISIONAL	start	ot_s81sl_leaf__t73	rebuild	-	receiver not measured
+ot_s81sl_leaf__t72	cland_fstart_out_ft14_o	fclk_out_ft14_o	open	open	open	open	OPEN	start	street_stn__s_6N_L1__s_7N_L1	new	-	receiver is a street block
+ot_s81sl_leaf__t72	cland_fstart_out_ft15_o	fclk_out_ft15_o	open	open	open	open	OPEN	start	street_stn__s_6N_L1__s_7N_L1	new	-	receiver is a street block
+ot_s81sl_leaf__t72	cland_fstart_out_ft16_o	fclk_out_ft16_o	open	open	open	open	OPEN	start	street_stn__s_6N_L1__s_7N_L1	new	-	receiver is a street block
+ot_s81sl_leaf__t72	cland_fstart_out_ft17_o	fclk_out_ft17_o	open	open	open	open	OPEN	start	street_stn__s_6N_L1__s_7N_L1	new	-	receiver is a street block
+ot_s81sl_leaf__t72	cland_fstart_out_ft18_o	fclk_out_ft18_o	open	open	open	open	OPEN	start	street_stn__s_6N_L1__s_7N_L1	new	-	receiver is a street block
+ot_s81sl_leaf__t72	cland_fstart_out_ft19_o	fclk_out_ft19_o	open	open	open	open	OPEN	start	street_stn__s_6N_L1__s_7N_L1	new	-	receiver is a street block
+ot_s81sl_leaf__t72	cland_up_fault	fclk_out_cland_up	open	open	open	open	OPEN	status	dsdv_slice_c1x_C__t9	new	-	receiver not measured
+ot_s81sl_leaf__t72	cland_up_ready	fclk_out_cland_up	open	open	open	open	OPEN	status	dsdv_slice_c1x_C__t9	new	-	receiver not measured
+ot_s81sl_leaf__t72	ft10_o	fclk_out_ft10_o	171.7	open	-188.3	open	PROVISIONAL	data	ot_s81sl_leaf__t73	rebuild	-	receiver not measured
+ot_s81sl_leaf__t72	ft11_o	fclk_out_ft11_o	171.7	open	-188.3	open	PROVISIONAL	data	ot_s81sl_leaf__t73	rebuild	-	receiver not measured
+ot_s81sl_leaf__t72	ft12_o	fclk_out_ft12_o	171.7	open	-188.3	open	PROVISIONAL	data	ot_s81sl_leaf__t73	rebuild	-	receiver not measured
+ot_s81sl_leaf__t72	ft13_o	fclk_out_ft13_o	171.7	open	-188.3	open	PROVISIONAL	data	ot_s81sl_leaf__t73	rebuild	-	receiver not measured
+ot_s81sl_leaf__t72	ft14_o	fclk_out_ft14_o	open	open	open	open	OPEN	data	street_stn__s_6N_L1__s_7N_L1	new	-	receiver is a street block
+ot_s81sl_leaf__t72	ft15_o	fclk_out_ft15_o	open	open	open	open	OPEN	data	street_stn__s_6N_L1__s_7N_L1	new	-	receiver is a street block
+ot_s81sl_leaf__t72	ft16_o	fclk_out_ft16_o	open	open	open	open	OPEN	data	street_stn__s_6N_L1__s_7N_L1	new	-	receiver is a street block
+ot_s81sl_leaf__t72	ft17_o	fclk_out_ft17_o	open	open	open	open	OPEN	data	street_stn__s_6N_L1__s_7N_L1	new	-	receiver is a street block
+ot_s81sl_leaf__t72	ft18_o	fclk_out_ft18_o	open	open	open	open	OPEN	data	street_stn__s_6N_L1__s_7N_L1	new	-	receiver is a street block
+ot_s81sl_leaf__t72	ft19_o	fclk_out_ft19_o	open	open	open	open	OPEN	data	street_stn__s_6N_L1__s_7N_L1	new	-	receiver is a street block
+ot_s81sl_leaf__t73	cland_fstart_out_ft0_o	fclk_out_ft0_o	64.4	open	-197.1	open	PROVISIONAL	start	ot_s81sl_leaf__t72	rebuild	-	receiver not measured
+ot_s81sl_leaf__t73	cland_fstart_out_ft1_o	fclk_out_ft1_o	64.4	open	-197.1	open	PROVISIONAL	start	ot_s81sl_leaf__t72	rebuild	-	receiver not measured
+ot_s81sl_leaf__t73	cland_fstart_out_ft2_o	fclk_out_ft2_o	64.4	open	-197.1	open	PROVISIONAL	start	ot_s81sl_leaf__t72	rebuild	-	receiver not measured
+ot_s81sl_leaf__t73	cland_fstart_out_ft3_o	fclk_out_ft3_o	64.4	open	-197.1	open	PROVISIONAL	start	ot_s81sl_leaf__t72	rebuild	-	receiver not measured
+ot_s81sl_leaf__t73	cland_fstart_out_ft4_o	fclk_out_ft4_o	64.4	open	-197.1	open	PROVISIONAL	start	ot_s81sl_leaf__t72	rebuild	-	receiver not measured
+ot_s81sl_leaf__t73	cland_fstart_out_ft5_o	fclk_out_ft5_o	64.4	open	-197.1	open	PROVISIONAL	start	ot_s81sl_leaf__t72	rebuild	-	receiver not measured
+ot_s81sl_leaf__t73	cland_fstart_out_ft6_o	fclk_out_ft6_o	64.4	open	-197.1	open	PROVISIONAL	start	ot_s81sl_leaf__t72	rebuild	-	receiver not measured
+ot_s81sl_leaf__t73	cland_fstart_out_leafup_o0	fclk_out_leafup_o0	64.4	open	-197.1	open	PROVISIONAL	start	ot_s81sl_leaf__t72	rebuild	-	receiver not measured
+ot_s81sl_leaf__t73	cland_up_fault	fclk_out_cland_up	724.8	open	39.5	open	MEASURED	status	ot_s81sl_leaf__t62	rebuild	d67a8288e282	-
+ot_s81sl_leaf__t73	cland_up_ready	fclk_out_cland_up	735.8	open	48.0	open	MEASURED	status	ot_s81sl_leaf__t62	rebuild	d67a8288e282	-
+ot_s81sl_leaf__t73	ft0_o	fclk_out_ft0_o	171.7	open	-188.3	open	PROVISIONAL	data	ot_s81sl_leaf__t72	rebuild	-	receiver not measured
+ot_s81sl_leaf__t73	ft1_o	fclk_out_ft1_o	171.7	open	-188.3	open	PROVISIONAL	data	ot_s81sl_leaf__t72	rebuild	-	receiver not measured
+ot_s81sl_leaf__t73	ft2_o	fclk_out_ft2_o	171.7	open	-188.3	open	PROVISIONAL	data	ot_s81sl_leaf__t72	rebuild	-	receiver not measured
+ot_s81sl_leaf__t73	ft3_o	fclk_out_ft3_o	171.7	open	-188.3	open	PROVISIONAL	data	ot_s81sl_leaf__t72	rebuild	-	receiver not measured
+ot_s81sl_leaf__t73	ft4_o	fclk_out_ft4_o	171.7	open	-188.3	open	PROVISIONAL	data	ot_s81sl_leaf__t72	rebuild	-	receiver not measured
+ot_s81sl_leaf__t73	ft5_o	fclk_out_ft5_o	171.7	open	-188.3	open	PROVISIONAL	data	ot_s81sl_leaf__t72	rebuild	-	receiver not measured
+ot_s81sl_leaf__t73	ft6_o	fclk_out_ft6_o	171.7	open	-188.3	open	PROVISIONAL	data	ot_s81sl_leaf__t72	rebuild	-	receiver not measured
+ot_s81sl_leaf__t73	leafup_o0	fclk_out_leafup_o0	171.7	open	-188.3	open	PROVISIONAL	data	ot_s81sl_leaf__t72	rebuild	-	receiver not measured
+ot_s81sl_leaf__t74	cland_fstart_out_ft6_o	fclk_out_ft6_o	215.3	open	-242.2	open	MEASURED	start	slice_station__t31	signed	e03de4d5ad1a	-
+ot_s81sl_leaf__t74	cland_fstart_out_ft7_o	fclk_out_ft7_o	259.2	open	-243.7	open	MEASURED	start	slice_station__t31	signed	e03de4d5ad1a	-
+ot_s81sl_leaf__t74	cland_up_fault	fclk_out_cland_up	692.9	open	74.5	open	PROVISIONAL	status	ot_s81sl_leaf__t73	rebuild	-	receiver not measured
+ot_s81sl_leaf__t74	cland_up_ready	fclk_out_cland_up	692.9	open	74.5	open	PROVISIONAL	status	ot_s81sl_leaf__t73	rebuild	-	receiver not measured
+ot_s81sl_leaf__t74	ft6_o	fclk_out_ft6_o	415.4	open	-244.0	open	MEASURED	data	slice_station__t31	signed	e03de4d5ad1a	-
+ot_s81sl_leaf__t74	ft7_o	fclk_out_ft7_o	407.9	open	-243.7	open	MEASURED	data	slice_station__t31	signed	e03de4d5ad1a	-
+ot_s81sl_leaf__t75	cland_fstart_out_dn_s_2N_L0x2_o	fclk_out_dn_s_2N_L0x2_o	64.4	open	-197.1	open	PROVISIONAL	start	ot_s81sl_leaf__t53__clb66fa5cb	rebuild	-	receiver not measured
+ot_s81sl_leaf__t75	cland_fstart_out_ft0_o	fclk_out_ft0_o	open	open	open	open	OPEN	start	street_stn__s_0N_L1__s_1N_L1	new	-	receiver is a street block
+ot_s81sl_leaf__t75	cland_fstart_out_ft1_o	fclk_out_ft1_o	open	open	open	open	OPEN	start	street_stn__s_0N_L1__s_1N_L1	new	-	receiver is a street block
+ot_s81sl_leaf__t75	cland_fstart_out_ft4_o	fclk_out_ft4_o	64.4	open	-197.1	open	PROVISIONAL	start	ot_s81sl_leaf__t53__clb66fa5cb	rebuild	-	receiver not measured
+ot_s81sl_leaf__t75	cland_fstart_out_ft5_o	fclk_out_ft5_o	64.4	open	-197.1	open	PROVISIONAL	start	ot_s81sl_leaf__t53__clb66fa5cb	rebuild	-	receiver not measured
+ot_s81sl_leaf__t75	cland_up_fault	fclk_out_cland_up	open	open	open	open	OPEN	status	dsdv_slice_c1x_C__t10	new	-	receiver not measured
+ot_s81sl_leaf__t75	cland_up_ready	fclk_out_cland_up	open	open	open	open	OPEN	status	dsdv_slice_c1x_C__t10	new	-	receiver not measured
+ot_s81sl_leaf__t75	dn_s_2N_L0x2_o	fclk_out_dn_s_2N_L0x2_o	171.7	open	-188.3	open	PROVISIONAL	data	ot_s81sl_leaf__t53__clb66fa5cb	rebuild	-	receiver not measured
+ot_s81sl_leaf__t75	ft0_o	fclk_out_ft0_o	open	open	open	open	OPEN	data	street_stn__s_0N_L1__s_1N_L1	new	-	receiver is a street block
+ot_s81sl_leaf__t75	ft1_o	fclk_out_ft1_o	open	open	open	open	OPEN	data	street_stn__s_0N_L1__s_1N_L1	new	-	receiver is a street block
+ot_s81sl_leaf__t75	ft4_o	fclk_out_ft4_o	171.7	open	-188.3	open	PROVISIONAL	data	ot_s81sl_leaf__t53__clb66fa5cb	rebuild	-	receiver not measured
+ot_s81sl_leaf__t75	ft5_o	fclk_out_ft5_o	171.7	open	-188.3	open	PROVISIONAL	data	ot_s81sl_leaf__t53__clb66fa5cb	rebuild	-	receiver not measured
+ot_s81sl_leaf__t8	cland_fstart_out_ft10_o	fclk_out_ft10_o	309.2	open	-253.4	open	MEASURED	start	ot_s81sl_leaf__t9	rebuild	acb58a66f706	-
+ot_s81sl_leaf__t8	cland_fstart_out_ft11_o	fclk_out_ft11_o	77.0	open	-335.3	open	MEASURED	start	ot_s81sl_leaf__t9	rebuild	acb58a66f706	-
+ot_s81sl_leaf__t8	cland_fstart_out_ft12_o	fclk_out_ft12_o	396.6	open	-273.1	open	MEASURED	start	ot_s81sl_leaf__t9	rebuild	acb58a66f706	-
+ot_s81sl_leaf__t8	cland_fstart_out_ft13_o	fclk_out_ft13_o	383.4	open	-283.8	open	MEASURED	start	ot_s81sl_leaf__t9	rebuild	acb58a66f706	-
+ot_s81sl_leaf__t8	cland_fstart_out_ft14_o	fclk_out_ft14_o	open	open	open	open	OPEN	start	street_stn__s_0N_L1__s_1N_L1	new	-	receiver is a street block
+ot_s81sl_leaf__t8	cland_fstart_out_ft15_o	fclk_out_ft15_o	open	open	open	open	OPEN	start	street_stn__s_0N_L1__s_1N_L1	new	-	receiver is a street block
+ot_s81sl_leaf__t8	cland_fstart_out_ft16_o	fclk_out_ft16_o	open	open	open	open	OPEN	start	street_stn__s_0N_L1__s_1N_L1	new	-	receiver is a street block
+ot_s81sl_leaf__t8	cland_fstart_out_ft17_o	fclk_out_ft17_o	open	open	open	open	OPEN	start	street_stn__s_0N_L1__s_1N_L1	new	-	receiver is a street block
+ot_s81sl_leaf__t8	cland_fstart_out_ft18_o	fclk_out_ft18_o	open	open	open	open	OPEN	start	street_stn__s_0N_L1__s_1N_L1	new	-	receiver is a street block
+ot_s81sl_leaf__t8	cland_fstart_out_ft19_o	fclk_out_ft19_o	open	open	open	open	OPEN	start	street_stn__s_0N_L1__s_1N_L1	new	-	receiver is a street block
+ot_s81sl_leaf__t8	cland_up_fault	fclk_out_cland_up	open	open	open	open	OPEN	status	dsdv_slice_lepw_mu_C__t1	new	-	receiver not measured
+ot_s81sl_leaf__t8	cland_up_ready	fclk_out_cland_up	open	open	open	open	OPEN	status	dsdv_slice_lepw_mu_C__t1	new	-	receiver not measured
+ot_s81sl_leaf__t8	ft10_o	fclk_out_ft10_o	434.1	open	-248.1	open	MEASURED	data	ot_s81sl_leaf__t9	rebuild	acb58a66f706	-
+ot_s81sl_leaf__t8	ft11_o	fclk_out_ft11_o	299.3	open	-188.3	open	MEASURED	data	ot_s81sl_leaf__t9	rebuild	acb58a66f706	-
+ot_s81sl_leaf__t8	ft12_o	fclk_out_ft12_o	414.4	open	-260.0	open	MEASURED	data	ot_s81sl_leaf__t9	rebuild	acb58a66f706	-
+ot_s81sl_leaf__t8	ft13_o	fclk_out_ft13_o	428.3	open	-284.2	open	MEASURED	data	ot_s81sl_leaf__t9	rebuild	acb58a66f706	-
+ot_s81sl_leaf__t8	ft14_o	fclk_out_ft14_o	open	open	open	open	OPEN	data	street_stn__s_0N_L1__s_1N_L1	new	-	receiver is a street block
+ot_s81sl_leaf__t8	ft15_o	fclk_out_ft15_o	open	open	open	open	OPEN	data	street_stn__s_0N_L1__s_1N_L1	new	-	receiver is a street block
+ot_s81sl_leaf__t8	ft16_o	fclk_out_ft16_o	open	open	open	open	OPEN	data	street_stn__s_0N_L1__s_1N_L1	new	-	receiver is a street block
+ot_s81sl_leaf__t8	ft17_o	fclk_out_ft17_o	open	open	open	open	OPEN	data	street_stn__s_0N_L1__s_1N_L1	new	-	receiver is a street block
+ot_s81sl_leaf__t8	ft18_o	fclk_out_ft18_o	open	open	open	open	OPEN	data	street_stn__s_0N_L1__s_1N_L1	new	-	receiver is a street block
+ot_s81sl_leaf__t8	ft19_o	fclk_out_ft19_o	open	open	open	open	OPEN	data	street_stn__s_0N_L1__s_1N_L1	new	-	receiver is a street block
+ot_s81sl_leaf__t9	cland_fstart_out_ft0_o	fclk_out_ft0_o	64.4	open	-197.1	open	PROVISIONAL	start	ot_s81sl_leaf__t8	finished	-	receiver not measured
+ot_s81sl_leaf__t9	cland_fstart_out_ft1_o	fclk_out_ft1_o	64.4	open	-197.1	open	PROVISIONAL	start	ot_s81sl_leaf__t8	finished	-	receiver not measured
+ot_s81sl_leaf__t9	cland_fstart_out_ft2_o	fclk_out_ft2_o	64.4	open	-197.1	open	PROVISIONAL	start	ot_s81sl_leaf__t8	finished	-	receiver not measured
+ot_s81sl_leaf__t9	cland_fstart_out_ft3_o	fclk_out_ft3_o	64.4	open	-197.1	open	PROVISIONAL	start	ot_s81sl_leaf__t8	finished	-	receiver not measured
+ot_s81sl_leaf__t9	cland_fstart_out_ft4_o	fclk_out_ft4_o	64.4	open	-197.1	open	PROVISIONAL	start	ot_s81sl_leaf__t8	finished	-	receiver not measured
+ot_s81sl_leaf__t9	cland_fstart_out_ft5_o	fclk_out_ft5_o	64.4	open	-197.1	open	PROVISIONAL	start	ot_s81sl_leaf__t8	finished	-	receiver not measured
+ot_s81sl_leaf__t9	cland_fstart_out_ft6_o	fclk_out_ft6_o	64.4	open	-197.1	open	PROVISIONAL	start	ot_s81sl_leaf__t8	finished	-	receiver not measured
+ot_s81sl_leaf__t9	cland_fstart_out_leafup_o0	fclk_out_leafup_o0	64.4	open	-197.1	open	PROVISIONAL	start	ot_s81sl_leaf__t8	finished	-	receiver not measured
+ot_s81sl_leaf__t9	cland_up_fault	fclk_out_cland_up	692.9	open	74.5	open	PROVISIONAL	status	ot_s81sl_leaf__t8	finished	-	receiver not measured
+ot_s81sl_leaf__t9	cland_up_ready	fclk_out_cland_up	692.9	open	74.5	open	PROVISIONAL	status	ot_s81sl_leaf__t8	finished	-	receiver not measured
+ot_s81sl_leaf__t9	ft0_o	fclk_out_ft0_o	171.7	open	-188.3	open	PROVISIONAL	data	ot_s81sl_leaf__t8	finished	-	receiver not measured
+ot_s81sl_leaf__t9	ft1_o	fclk_out_ft1_o	171.7	open	-188.3	open	PROVISIONAL	data	ot_s81sl_leaf__t8	finished	-	receiver not measured
+ot_s81sl_leaf__t9	ft2_o	fclk_out_ft2_o	171.7	open	-188.3	open	PROVISIONAL	data	ot_s81sl_leaf__t8	finished	-	receiver not measured
+ot_s81sl_leaf__t9	ft3_o	fclk_out_ft3_o	171.7	open	-188.3	open	PROVISIONAL	data	ot_s81sl_leaf__t8	finished	-	receiver not measured
+ot_s81sl_leaf__t9	ft4_o	fclk_out_ft4_o	171.7	open	-188.3	open	PROVISIONAL	data	ot_s81sl_leaf__t8	finished	-	receiver not measured
+ot_s81sl_leaf__t9	ft5_o	fclk_out_ft5_o	171.7	open	-188.3	open	PROVISIONAL	data	ot_s81sl_leaf__t8	finished	-	receiver not measured
+ot_s81sl_leaf__t9	ft6_o	fclk_out_ft6_o	171.7	open	-188.3	open	PROVISIONAL	data	ot_s81sl_leaf__t8	finished	-	receiver not measured
+ot_s81sl_leaf__t9	leafup_o0	fclk_out_leafup_o0	171.7	open	-188.3	open	PROVISIONAL	data	ot_s81sl_leaf__t8	finished	-	receiver not measured

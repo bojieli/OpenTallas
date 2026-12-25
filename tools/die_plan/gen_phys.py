@@ -11900,6 +11900,7 @@ puts "OT_CLAND preserved $cland_refirm legally packed cells FIRM through DPL"
     install_rowless_block(kd, tn, t)     # ROWLESS 12-24: plan key rowless_block; key absent = nothing written
     install_reg_chain_even(kd, tn, t)      # REG-CHAIN-EVEN 12-25: plan key reg_chain_even; key absent = nothing written
     install_repair_mode(kd, tn, t)       # REPAIR-MODE 12-23: plan key repair_mode 'stage1' = no 3_4 / 5_1 repair (nr_patch.sh); absent / 'none' = nothing
+    import fclk_out_guard; fclk_out_guard.install(kd, P.name, tn)     # FCLK-OUT-GUARD 12-25: S81 only, stop when the forwarded clock balance cannot run or misses a window; other dies: nothing written
     write_partition_freeze(P, tn, kd, planned_pins, private_clock_mesh=private_clock_info)
     if os.environ.get("OT_HOOK_MANIFEST", "0").strip() == "1":   # GENBUG-4 opt-in: hooks.manifest (kits stay byte-equal without it)
         import hook_manifest   # sha of every hook copied into the kit vs the generating tree (check vs main in the wave preflight)
@@ -13441,6 +13442,8 @@ def write_kit_runner(out, kits):
         for kit in kits:
             for name in ("exact_def_stack.py", "pinstack_def.py", "view_eol_lint.py", "view_eol_rule.py"):
                 shutil.copyfile(Path(__file__).with_name(name), Path(kit) / name)
+    import fclk_out_guard
+    runner = fclk_out_guard.runner(runner, kits)      # FCLK-OUT-GUARD 12-25: the check before global route when a kit here carries it, else the same bytes
     (out / "run_kit.sh").write_text(runner)
 
     # Preflight lives below this launcher. Bind the advisory to the exact script

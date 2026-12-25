@@ -188,7 +188,7 @@ def test_default_on_with_opt_out():
     gp = (HERE / "gen_phys.py").read_text()
     assert 'os.environ.get("OT_FWDCLK_BALANCE", "1").strip() != "0"' in gp
     assert 'os.environ.get("OT_FWDCLK_BALANCE", "").strip() == "1"' not in gp
-    assert "set lim [ot_fwb_knob OT_FWB_MAX 16]" in TCL.read_text()
+    assert "set lim [ot_fwb_knob OT_FWB_MAX 32]" in TCL.read_text()
 
 
 def test_rollback_after_padding_with_dont_touch_buffer_nets():
