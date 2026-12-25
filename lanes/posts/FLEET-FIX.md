@@ -5319,3 +5319,14 @@
   - 07:19Z intel2 runitem runitem-kv3_bb_hgi_EN_0__1-bd5dd8af  lane=KV-*(KV-WIDE/KV-PV-REBUILD) | (no error line in journal)
   - 07:20Z intel2 runitem runitem-kv3_bb_hgi_WN_0__1-63a2e775  lane=KV-*(KV-WIDE/KV-PV-REBUILD) | (no error line in journal)
   (+4 more in evidence/FLEET-FIX/FAILED-KITS.md)
+- 2026-12-24 23:37 PST FLEET-FIX HOST TABLE 07:37Z (from ot-run --status; read before submitting: existing lane folders only on DRAINING hosts; no kits/binds/routes on intel2 until its scratch2 > 200 GB)
+  | host | admits memory | waiters | scratch2 | new folders |
+  |---|---|---|---|---|
+  | intel2 | 223 GB | 0 | 151 GB free | new folders ok |
+  | epyc7 | 0 GB | 0 | 93 GB free | new folders ok |
+  | epyc8 | 160 GB | 0 | 131 GB free | new folders ok |
+  | epyc9 | 176 GB | 0 | 120 GB free | new job folders REFUSED (DRAINING) |
+  | epyc10 | 200 GB | 0 | 106 GB free | new job folders REFUSED (DRAINING) |
+  | epyc13 | refused | - | - | epyc13 REFUSED (scratch disk /srv/opentallas-scratch has 72 GB free < floor 80 GB  |
+  | epyc14 | 181 GB | 4 (340 GB, oldest 0.1 h) | 185 GB free | new folders ok |
+  | intel3 | 398 GB | 0 | 109 GB free | new job folders REFUSED (DRAINING) |
