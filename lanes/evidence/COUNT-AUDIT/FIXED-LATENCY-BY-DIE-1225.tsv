@@ -1,0 +1,132 @@
+# COUNT 12-25 (COORD order): counted databases of the four dies whose input/output paths were timed with a fixed clock latency instead of the built one; from TOOLFIX's FIXED-LATENCY-SIGNED-1225.tsv (bd75bde3c92e), die and signed state from STAGE1-TALLY.tsv. difference = built mean minus assumed latency in ps. Paths between registers are not affected. NOT a proof of a fault, no mark, no number changes: it depends on whether the die check uses the built value
+die	unit	odb_sha256	signed	corner	difference_ps	class	assumed_ps	built_mean_ps	worst_slack_ps	slack_minus_difference_ps	mode	record
+S81	dsdv_gunit_l1f_bf	5a662c50270a42a94c687ba04df7ae79649a77abcc7094ecb37c3deb86ee31fb	yes	ff	136.8	over 20	202.5	339.27	-42.2	-179.0	bound_ff	same
+S81	dsdv_bk_g	449a377934ec1686db79b558db313f37814d356408b9e1b3787fe5b536296bea	yes	ff	135.5	over 20	202.5	338.0	0.03	-135.5	bound_ff	same
+S81	dsdv_gunit_l1f_ba1	3d1df6a8acf23f90d6e708a2a43b76c2bc3ef86f83b0c21743938bfb93dfe33e	yes	ff	130.7	over 20	202.5	333.18	6.87	-123.8	bound_ff	same
+S81	dsdv_gunit_l1f_ba0	97866b7d4f8e13a3ecaafef656c085a2eabd488976e5e5eff75da04068d63452	yes	ff	110.1	over 20	202.5	312.63	2.34	-107.8	bound_ff	same
+S81	ot_v41_rom_elem_q_qxpq_w10_gb_he	8096babd0bb2994f3fb320b62a6c181c08cc048103e9ae0284f0cd4d660f51ce	yes	ff	91.5	over 20	361.26	452.75	0.02	-91.5	bound_ff	same
+S81	ot_s81dv_eng_finish	5a5c86d969e938fd54c8468787c79e6f891f0143cd433a66c280b3db63a09213	yes	ff	86.7	over 20	202.5	289.23	0.71	-86.0	bound_ff	same
+S81	ot_s81dv_norm_finish	647beff11680621e18f7b3b5698d338c6f2d2ec5569c9e83cf274948d1540598	yes	ff	86.3	over 20	202.5	288.83	5.0	-81.3	bound_ff	same
+S81	ot_s81sl_xrt3	8509377be625ac2fcc9c901082a9adf6bd3b6a4bfd2348cbcd1752c30c9075d9	yes	ff	78.6	over 20	202.5	281.11	0.34	-78.3	bound_ff	same
+S81	ot_s81sl_xrt1	6a1fb6f8764a4fcac3713bbbb03bf9819192715c3cb3775927eac44080a4ad56	yes	ff	56.4	over 20	202.5	258.88	0.14	-56.3	bound_ff	same
+S81	dsdv_bksel_q	ac34039bf1b1d98894b9777d4a8a6c4368e9408136a96b880c572ccd59bb3993	yes	ff	-39.4	over 20	635.0	595.56	10.04	-29.4	bound_ff	same
+S81	ot_s81sl_vsw	1b153a66d6971fdb5acb6d36cf6bdc2a1a0fe7a141160c20f3763a3f51b6ce75	yes	ff	38.1	over 20	202.5	240.64	10.18	-27.9	bound_ff	same
+S81	ot_v41_rom_elem_q_qxpq_w10_gb_hw	45250970cbb500f0127da86ec8133545988aa7c78fe7da9401cf50c643bfd8cf	yes	ff	-38.0	over 20	361.26	323.22	1.0	-37.0	bound_ff	same
+S81	ot_v41_bf16_half	3f6755b8bc626a24ec5ce3cf7a1c7572dfb9f24160d63e86d5b565c4a9d4aa37	yes	ff	35.9	over 20	202.5	238.36	0.01	-35.9	bound_ff	same
+S81	dsdv_svc_sx_hrow	1d90495c546d326d5bdd16b73d9f79b7819c3281b3a3107952942f90fc89e709	yes	ff	35.3	over 20	202.5	237.8	-93.68	-129.0	bound_ff	other record counted e74b36e14202
+S81	ot_s81sl_vs	812b98c5fe770eb5d3af4df1775068771b4f253d83d5a9c8f5010ffda3b15a8e	yes	ff	32.4	over 20	202.5	234.9	3.63	-28.8	bound_ff	same
+S81	dsdv_idx_tx_n32	5cf8b78f6ea476b00d8589ca31ef2979e4a801d4b3e4bcb3219bd7612ddbb2b4	yes	ff	-30.5	over 20	592.8	562.34	3.12	-27.4	bound_ff	same
+S81	dsdv_eng_rr_h1	016f78086baf43f40bfa035d957479d3796e2de480c71ca0630914223b49bd83	yes	ff	value not named in the record	-	None	211.69	3.46	None	none	same
+S81	ot_hdc_v41x_attn_tr_x#60.48x259.2/68272e2badc5bb26	4889224bfc96a4599da7e39768e314e295b6418099661a065c9af854f9c35c26	yes	ff	value not named in the record	-	None	160.18	20.52	None	none	other record counted 
+S81	ot_hdc_v41x_attn_tr_x#60.48x259.2/8ef509b60c09476d	363b6f50f8e30e2810ee0259abcc80a6f33ca53b7e0c3390ee5a8c6b0c445035	yes	ff	value not named in the record	-	None	153.93	15.36	None	none	other record counted 
+S81	ot_hdc_v41x_attn_tr_x#60.48x259.2/b90986717a7052f0	95a37e0cd9060b9582b54017411a719edeb7dab4904113a085272a5d906e51c7	yes	ff	value not named in the record	-	None	154.28	19.76	None	none	other record counted 
+S81	ot_hdc_v41x_attn_tr_x#60.48x259.2/d823c1b1a6d103cd	535da5d19c53bfffcca4ee05c2b8056a678ce7356baa58a3747329e3037eb0a9	yes	ff	value not named in the record	-	None	153.7	17.79	None	none	other record counted 
+S81	ot_s81_su_smc	9601dd59ebf8a79be21fe49c1e84fd5ef419b067ff0b0a5a11a2ed3cb5f72ea3	yes	ff	value not named in the record	-	None	193.63	8.8	None	none	other record counted 
+S81	ot_s81_su_smd_fold2	22342baf87893e93fdacc3780b87416f6600ec0c071e92654bf9997708ed6b70	yes	ff	value not named in the record	-	None	174.41	16.84	None	none	other record counted 
+S81	ot_s81_su_sml_fold2	b1717dab03b369281bae612d42ec31fad6f8c294019b2cf1a3cf9d4771c6ee7b	yes	ff	value not named in the record	-	None	210.46	15.75	None	none	other record counted 
+S81	ot_s81_su_smr	5a5694f83bce8e9b9f22b0931428e3465f577413444e6a09b60db3868d6e7929	yes	ff	value not named in the record	-	None	162.57	6.9	None	none	other record counted 
+S81	ot_s81_svc_idx_hslice_fp	31eac4678512dcaa9d9accadab228a1f4bd25de0effa86d594bd62380373744a	yes	ff	value not named in the record	-	None	188.24	-7.87	None	none	other record counted 
+S81	ot_s81_svc_merge_h4	c191ce94c32830945cbe9985790645584c928aaf2b27ca558d5c9dae6eb81dc8	yes	ff	value not named in the record	-	None	185.93	17.3	None	none	other record counted 
+S81	dsdv_bk_g	449a377934ec1686db79b558db313f37814d356408b9e1b3787fe5b536296bea	yes	tt	value not named in the record	-	None	412.1	74.41	None	none	same
+S81	dsdv_eng_rr_h1	016f78086baf43f40bfa035d957479d3796e2de480c71ca0630914223b49bd83	yes	tt	value not named in the record	-	None	263.18	107.28	None	none	same
+S81	dsdv_gunit_l1f_ba0	97866b7d4f8e13a3ecaafef656c085a2eabd488976e5e5eff75da04068d63452	yes	tt	value not named in the record	-	None	383.47	-11.91	None	none	same
+S81	dsdv_gunit_l3	5385ccbde304810cc5ce9304d79978eb697d92b46ce49711cbceb8c991894adb	yes	tt	value not named in the record	-	None	303.2	44.98	None	none	same
+S81	dsdv_gunit_l5	a616430069c62d07bbab505d76d412ff48723da6e62452f251c1c8f52c0c2d00	yes	tt	value not named in the record	-	None	494.05	2.34	None	none	same
+S81	dsdv_idx_tx_n32	5cf8b78f6ea476b00d8589ca31ef2979e4a801d4b3e4bcb3219bd7612ddbb2b4	yes	tt	value not named in the record	-	None	677.13	30.15	None	none	same
+S81	dsfd_bf_front_roots	cf4bae456ed11e9a60a72bbad99d574fb435b4e4b84af1ccfc641ca4417ba568	yes	tt	value not named in the record	-	None	273.16	0.0	None	none	same
+S81	dsfd_cfifo_crs4	be76a1e3db98eeabb130e39da5793ae596e08b82adafa2175e8d7995ae17aa09	yes	tt	value not named in the record	-	None	261.66	45.66	None	none	same
+S81	dsfd_node_NNfu	6a9459a0a974c0fb6d2b84da589efd42041cecf8121bb1ad528efdec566a2eed	yes	tt	value not named in the record	-	None	248.58	9.62	None	none	same
+S81	dsfd_qbank_N	7aed6bb4203d4e39702e3710f650da5c3a0f0711c318c3a3c5638d1234724ede	yes	tt	value not named in the record	-	None	262.08	317.41	None	none	same
+S81	dsfd_qbank_S	9449f1c8154a2d7a29d7b242651aef891deeec036ef640df25edd02baae3848b	yes	tt	value not named in the record	-	None	257.14	290.72	None	none	same
+S81	dsfd_su_t_rxsf	fd8a6e2aea5ef7b4c0af90fa8e6de586d5ec9e68ed6cad01ced77f5f0a25d934	yes	tt	value not named in the record	-	None	241.05	56.43	None	none	same
+S81	ot_dsrom_su_hcpost_lane_pr	ae9461d88bbb9cee88f01c74f3a1c0bf5fe5e130245dc7830a43b1689a249e44	yes	tt	value not named in the record	-	None	246.47	65.43	None	none	same
+S81	ot_hdc_v41x_attn_tr_x#60.48x259.2/68272e2badc5bb26	4889224bfc96a4599da7e39768e314e295b6418099661a065c9af854f9c35c26	yes	tt	value not named in the record	-	None	195.27	227.73	None	none	other record counted 
+S81	ot_hdc_v41x_attn_tr_x#60.48x259.2/8ef509b60c09476d	363b6f50f8e30e2810ee0259abcc80a6f33ca53b7e0c3390ee5a8c6b0c445035	yes	tt	value not named in the record	-	None	187.73	238.34	None	none	other record counted 
+S81	ot_hdc_v41x_attn_tr_x#60.48x259.2/b90986717a7052f0	95a37e0cd9060b9582b54017411a719edeb7dab4904113a085272a5d906e51c7	yes	tt	value not named in the record	-	None	188.1	233.99	None	none	other record counted 
+S81	ot_hdc_v41x_attn_tr_x#60.48x259.2/d823c1b1a6d103cd	535da5d19c53bfffcca4ee05c2b8056a678ce7356baa58a3747329e3037eb0a9	yes	tt	value not named in the record	-	None	187.52	218.16	None	none	other record counted 
+S81	ot_s81_mu72_lnland	cdf96f7c0c91ce8a90a3d6709638f9c9744c81a167ad6e725fda9c3afde2f09c	yes	tt	value not named in the record	-	None	260.39	457.89	None	none	same
+S81	ot_s81_mu72_lnland_nst	394a4bcc32e74b0ed852ef8bfa7f1c74c9f1edbe90b1691e82ad9a7ce7ab55f3	yes	tt	value not named in the record	-	None	260.54	454.32	None	none	same
+S81	ot_s81_sstn_base566	f13e2df909f5f71ceaa6ee667e2e0f619d425ea9297efb0f9a4b1e2603c4d771	yes	tt	value not named in the record	-	None	263.86	471.85	None	none	same
+S81	ot_s81_su_smc	9601dd59ebf8a79be21fe49c1e84fd5ef419b067ff0b0a5a11a2ed3cb5f72ea3	yes	tt	value not named in the record	-	None	234.54	158.74	None	none	other record counted 
+S81	ot_s81_su_smd_fold2	22342baf87893e93fdacc3780b87416f6600ec0c071e92654bf9997708ed6b70	yes	tt	value not named in the record	-	None	213.09	165.53	None	none	other record counted 
+S81	ot_s81_su_sml_fold2	b1717dab03b369281bae612d42ec31fad6f8c294019b2cf1a3cf9d4771c6ee7b	yes	tt	value not named in the record	-	None	256.74	155.25	None	none	other record counted 
+S81	ot_s81_su_smr	5a5694f83bce8e9b9f22b0931428e3465f577413444e6a09b60db3868d6e7929	yes	tt	value not named in the record	-	None	196.28	150.24	None	none	other record counted 
+S81	ot_s81_svc_idx_hslice_fp	31eac4678512dcaa9d9accadab228a1f4bd25de0effa86d594bd62380373744a	yes	tt	value not named in the record	-	None	228.99	172.34	None	none	other record counted 
+S81	ot_s81_svc_merge_h4	c191ce94c32830945cbe9985790645584c928aaf2b27ca558d5c9dae6eb81dc8	yes	tt	value not named in the record	-	None	225.97	169.87	None	none	other record counted 
+S81	ot_s81c_attn_hcore	b158a0182132830d6eee2db85eb5ae7676bf160300eb31c51ba9ea43f40bb405	yes	tt	value not named in the record	-	None	363.99	8.51	None	none	same
+S81	ot_s81dv_eng_finish	5a5c86d969e938fd54c8468787c79e6f891f0143cd433a66c280b3db63a09213	yes	tt	value not named in the record	-	None	352.94	13.76	None	none	same
+S81	ot_s81dv_norm_finish	647beff11680621e18f7b3b5698d338c6f2d2ec5569c9e83cf274948d1540598	yes	tt	value not named in the record	-	None	354.73	21.75	None	none	same
+S81	ot_s81sl_capc5r	1bd42f9b082c44956b4076c93a2c34bb743e0b46bfbfd774e9a40a76854ab5c6	yes	tt	value not named in the record	-	None	265.68	106.61	None	none	same
+S81	ot_s81sl_egg	5ea83db0b52c98ad60f8654cab8b9acb5c64daed0daea943cbecab00db339ec2	yes	tt	value not named in the record	-	None	275.03	27.96	None	none	same
+S81	ot_s81sl_egn	1864cc3e9ddd00023520f641f7c4f4be2992931df43884fdb4cc00e94aa959fd	yes	tt	value not named in the record	-	None	264.67	26.51	None	none	same
+S81	ot_s81sl_ve_m	2e13f623b612f5ba9598ac806206cdfdf325c27c871a6de596a820c2183c3505	yes	tt	value not named in the record	-	None	374.1	17.54	None	none	same
+S81	ot_s81sl_ve_s	cb9be51d939d5be99af44de23b52ac13b1352e860358b4f4a8abad4a24b67cb5	yes	tt	value not named in the record	-	None	251.26	29.69	None	none	same
+S81	ot_s81sl_vn_a	3dd80461ccd502d2b039ef1092ba84a8b3d94790d711b1902d9a569ba9030e53	yes	tt	value not named in the record	-	None	404.9	34.4	None	none	same
+S81	ot_s81sl_vq	9e4df6ba54ba9220f59a4c60b856aa1d3aebfa9fc98c7b062b2fe69b5169fe45	yes	tt	value not named in the record	-	None	341.37	97.97	None	none	same
+S81	ot_s81sl_vs	812b98c5fe770eb5d3af4df1775068771b4f253d83d5a9c8f5010ffda3b15a8e	yes	tt	value not named in the record	-	None	289.07	6.82	None	none	same
+S81	ot_s81sl_vsw	1b153a66d6971fdb5acb6d36cf6bdc2a1a0fe7a141160c20f3763a3f51b6ce75	yes	tt	value not named in the record	-	None	301.9	54.47	None	none	same
+S81	ot_s81sl_xrt1	6a1fb6f8764a4fcac3713bbbb03bf9819192715c3cb3775927eac44080a4ad56	yes	tt	value not named in the record	-	None	329.78	43.03	None	none	same
+S81	ot_s81sl_xrt3	8509377be625ac2fcc9c901082a9adf6bd3b6a4bfd2348cbcd1752c30c9075d9	yes	tt	value not named in the record	-	None	359.57	13.8	None	none	same
+S81	ot_v41_bf16_half	3f6755b8bc626a24ec5ce3cf7a1c7572dfb9f24160d63e86d5b565c4a9d4aa37	yes	tt	value not named in the record	-	None	303.17	16.29	None	none	same
+S81	ot_v41_bf_col3_c	9228721635f516867f592fc7ef8878d56432b5356622d938bca4cf77b62803e3	yes	tt	value not named in the record	-	None	434.57	26.54	None	none	same
+S81	ot_v41_rom_elem_q_qxpq_w10_gb_he	8096babd0bb2994f3fb320b62a6c181c08cc048103e9ae0284f0cd4d660f51ce	yes	tt	value not named in the record	-	None	555.02	30.13	None	none	same
+S81	ot_v41_rom_elem_q_qxpq_w10_gb_hw	45250970cbb500f0127da86ec8133545988aa7c78fe7da9401cf50c643bfd8cf	yes	tt	value not named in the record	-	None	410.11	12.0	None	none	same
+HEAD	ot_s81_kp4_dchn	5511893093730cd0579736508204326c08b4723af2870a2a3bc222810b7a6b13	yes	ff	-134.8	over 20	364.5	229.73	-100.56	-235.4	bound_ff	other record counted f5e5b38900b9
+HEAD	ot_s81hd_lep_pair	44c8f27e422f880fb3507807a7a96def8a809f5535db4282dabfc4185f0f19d0	yes	ff	86.7	over 20	364.5	451.18	-182.94	-269.6	bound_ff	same
+HEAD	ot_s81hd_elemA_cv	8b179951550a7d26e3b3619679e4a1778bb7f20876c0ba7da918bb5c7358324a	yes	ff	43.6	over 20	202.5	246.1	8.99	-34.6	bound_ff	other record counted 
+HEAD	ot_s81hd_elemB_cv	ec8e457d97320de5bc1b6075beb58f8d84323617fd05620c94a6593e1d184140	yes	ff	31.5	over 20	202.5	233.97	4.81	-26.7	bound_ff	other record counted 
+HEAD	ot_s81hd_he_epc	1d9d8d2b865eabafab94d1827edd27f5fa9e7b71387a0562169e3d4545c7eabc	yes	ff	-23.0	over 20	364.5	341.5	2.3	-20.7	bound_ff	same
+HEAD	hd_host_n	0bde47c08347c41a55a38ac8919332f6dd8b2ce475461d6cb9e0fa7522294b6a	yes	ff	value not named in the record	-	None	318.47	-167.92	None	none	same
+HEAD	hd_host_n	0bde47c08347c41a55a38ac8919332f6dd8b2ce475461d6cb9e0fa7522294b6a	yes	tt	value not named in the record	-	None	410.22	112.85	None	none	same
+QC	qfd_dv_s5_su8_rst3	db3f2140b67266e0388b969bc45c8336b0cbe91f623def4a76d3939c69f2a7bd	yes	ff	value not named in the record	-	None	191.52	2.39	None	none	same
+QC	qfd_tile_nl_a0c	2fa6fa0a9c212f087a5ac30d5783727811ee01569dfad47af0a80ebedbd231ca	yes	tt	81.8	over 20	692.6	774.38	25.56	-56.2	none	same
+QC	qfd_dv_s5_su8_rst3	db3f2140b67266e0388b969bc45c8336b0cbe91f623def4a76d3939c69f2a7bd	yes	tt	value not named in the record	-	None	240.03	93.04	None	none	same
+KV	qkd_kvs_ctl	38d497c78203ef6f1c2dade5b9e9bf867bb00cb6f0e56e2096640afca1c1a037	yes	ff	108.5	over 20	202.5	310.97	-169.1	-277.6	bound_ff	same
+KV	qkd_hr_cdc_hi	0525acf1e3e3ad20b1a8694312bdde20d5f550f9afbe8d81315b19819700dbae	yes	ff	-70.7	over 20	202.5	131.8	0.66	-70.0	bound_ff	same
+KV	qkd_hr_ingest_eng	97898d9e017f3ea2b2df19b3d72ce1011af17b6ae551a8139e2374501b1f4707	yes	ff	70.6	over 20	202.5	273.09	3.61	-67.0	bound_ff	same
+KV	qkd_hr_core_queue	13bf032b02795f2902a5503fbeac11f7697b642b6f175e9c18d33cb6a675e45a	yes	ff	-64.0	over 20	202.5	138.52	8.1	-55.9	bound_ff	same
+KV	qkd_kvs_pcf_h_head_p	a5b1e197a4d5e2fc756ff4d1a9b38395f59dd2070ecd0344a99b2603a430659b	yes	ff	-53.9	over 20	202.5	148.58	0.0	-53.9	bound_ff	same
+KV	qkd_kvs_pcf	bd980c62087255f6126ce03166b3ce85b22eea43ceb08d49d3eb782564449107	yes	ff	-53.4	over 20	202.5	149.1	10.02	-43.4	bound_ff	same
+KV	qkd_astk_ex_s	adf17ac642418214f5241177e1ce932b29f4b289bacd9777e94a021aec29aaa4	yes	ff	-50.1	over 20	202.5	152.4	0.8	-49.3	bound_ff	same
+KV	qkd_hr_core_tx	530beb43933b4681e553dc17908227d60741ba50f751c0829e38634f0ad1b9f0	yes	ff	-46.8	over 20	202.5	155.72	4.62	-42.2	bound_ff	same
+KV	qkd_hr_core_order	28051af9d158eb8ba5de1507ec518a64f9a0a15363ccc62d1076d7cd596333ac	yes	ff	45.7	over 20	202.5	248.22	6.66	-39.0	bound_ff	same
+KV	ot_qwen_tp8_pv_join_t#172.8x172.8/a837e3a580a0cb97	0b1241897b41fc5713b1554e9e27ae1271cfe1c7e97b724e3af8cc852cdc5ae4	yes	ff	-45.2	over 20	202.5	157.31	-28.92	-74.1	bound_ff	other record counted 9a719560909e
+KV	qkd_hr_cdc_pc	c8af405d209bb44730d7c2ecaca0e640226aa639c7d55df2169fe5014e578fab	yes	ff	-34.6	over 20	202.5	167.93	0.21	-34.4	bound_ff	same
+KV	ot_qwen_tp8_pv_join_t#172.8x172.8/85aaf398c3a917d9	ceda73b2ce306242fb26a3f230863561f0a4680677e905a911b1fcb1960be3d7	yes	ff	-32.9	over 20	202.5	169.62	5.17	-27.7	bound_ff	same
+KV	qkd_hr_phy_adp	0225e7973106445078a43ebfb44f2386faf31a7a30005ac8829ad86319fa9978	yes	ff	-30.6	over 20	202.5	171.9	6.3	-24.3	bound_ff	same
+KV	qkd_hr_phy_pad	c4e0930fa7b7136a70335f0a42c7112d936616119c0a2c88a75c50e88d9bb6d2	yes	ff	28.2	over 20	202.5	230.7	7.85	-20.4	bound_ff	same
+KV	qkd_hr_cdc_ch	295c7f931492fad0c94ceb9473431fa575000911255f29d266624d13eac3862c	yes	ff	28.0	over 20	202.5	230.52	5.1	-22.9	bound_ff	other record counted 987854974955
+KV	qkd_pv_fin_s8_pin	91bf0827f206c31d7d6175e4e35a24111248144b3cf41d4c40a6921a7dfb00e0	yes	ff	23.8	over 20	202.5	226.26	4.6	-19.2	bound_ff	same
+KV	qkd_kvs_pcc_h_head_p	a71fc358dc74c5ce3d045f545e99b666c5f4783f73a72643749721a747968c73	yes	ff	22.8	over 20	202.5	225.25	1.03	-21.8	bound_ff	same
+KV	qkd_kvs_pcc	c303603e63adf4eaa8b85a0fbf48b911d4fddcee89d74b54cfb9033bfc3820a9	yes	ff	22.2	over 20	202.5	224.68	2.02	-20.2	bound_ff	same
+KV	qkd_ectlk_q0	f2a913dd3c9ba9d3d1ec820fae29f2aecc4055df3fc309c187e7f793bfe7ee45	yes	ff	value not named in the record	-	None	293.28	-198.27	None	none	same
+KV	qkd_hr_core_order	28051af9d158eb8ba5de1507ec518a64f9a0a15363ccc62d1076d7cd596333ac	yes	tt	58.0	over 20	250.0	307.96	17.89	-40.1	none	same
+KV	qkd_hr_cdc_ch	295c7f931492fad0c94ceb9473431fa575000911255f29d266624d13eac3862c	yes	tt	32.5	over 20	250.0	282.46	98.2	65.7	none	other record counted 987854974955
+KV	kv3_astk	1aeabd409cf3779c7a268ce92567e063254e638f116a34a87eda72d77505328d	yes	tt	value not named in the record	-	None	241.97	1.65	None	none	same
+KV	kv3_head_eighth_e0	77bf22569002fa5bcccceb030dafd6e65f53840b0eda3065e386ed66601a7914	yes	tt	value not named in the record	-	None	246.92	52.49	None	none	same
+KV	kv3_head_eighth_e1	040dfb6e50c61aeacc72214d048d0eb4c6a7f9dbf2084565c48627bec473d7cc	yes	tt	value not named in the record	-	None	246.73	33.28	None	none	same
+KV	kv3_head_eighth_e2#216x216/abf6eff1c590d902	55128e5efb7bf570ea845913c8f4cc9598515a5adb15ae2aeb2e8a1059d76462	yes	tt	value not named in the record	-	None	252.05	99.81	None	none	same
+KV	kv3_head_eighth_e2#216x216/b3a92c917b78e6c5	2818b490504c3e6fabac8e7aab1491d954f11044042b9783c30bd813afacce38	yes	tt	value not named in the record	-	None	237.8	126.61	None	none	other record counted 71c1c786efe9
+KV	kv3_pv_pair	5361273f29fd1f66161b85d9237553dfa9053d12492cb807d2771d5f98cb29c2	yes	tt	value not named in the record	-	None	227.62	5.95	None	none	same
+KV	ot_qwen_tp8_pv_join_t#172.8x172.8/85aaf398c3a917d9	ceda73b2ce306242fb26a3f230863561f0a4680677e905a911b1fcb1960be3d7	yes	tt	value not named in the record	-	None	209.9	96.56	None	none	same
+KV	qkd_astk_ex_s	adf17ac642418214f5241177e1ce932b29f4b289bacd9777e94a021aec29aaa4	yes	tt	value not named in the record	-	None	189.33	101.89	None	none	same
+KV	qkd_ectlk_q0	f2a913dd3c9ba9d3d1ec820fae29f2aecc4055df3fc309c187e7f793bfe7ee45	yes	tt	value not named in the record	-	None	362.51	135.86	None	none	same
+KV	qkd_ectlk_q1	526342d08f5beec55845de4814124f0fbc979172cd41a717e2e8ee3c5b8c4abe	yes	tt	value not named in the record	-	None	238.65	138.22	None	none	same
+KV	qkd_ectlk_q2	fbdad447fa52bbfe67a646148e1ed11eae6b79e963154fbce67ed63708f3d4a0	yes	tt	value not named in the record	-	None	247.58	173.08	None	none	same
+KV	qkd_hr_cdc_hi	0525acf1e3e3ad20b1a8694312bdde20d5f550f9afbe8d81315b19819700dbae	yes	tt	value not named in the record	-	None	163.55	93.6	None	none	same
+KV	qkd_hr_cdc_pc	c8af405d209bb44730d7c2ecaca0e640226aa639c7d55df2169fe5014e578fab	yes	tt	value not named in the record	-	None	208.71	34.73	None	none	same
+KV	qkd_hr_core_peer	8ef3c886657059ab553faba1e65c86b42cd35548ec752a89787347be7c2cfe47	yes	tt	value not named in the record	-	None	270.75	18.47	None	none	same
+KV	qkd_hr_core_queue	13bf032b02795f2902a5503fbeac11f7697b642b6f175e9c18d33cb6a675e45a	yes	tt	value not named in the record	-	None	171.03	17.29	None	none	same
+KV	qkd_hr_core_rx	b37e8472aecbf0abf7af3cda905ee57fb29ef4fd5f098556222744b84695865f	yes	tt	value not named in the record	-	None	253.64	1.13	None	none	same
+KV	qkd_hr_core_tx	530beb43933b4681e553dc17908227d60741ba50f751c0829e38634f0ad1b9f0	yes	tt	value not named in the record	-	None	193.19	24.41	None	none	same
+KV	qkd_hr_ingest_eng	97898d9e017f3ea2b2df19b3d72ce1011af17b6ae551a8139e2374501b1f4707	yes	tt	value not named in the record	-	None	340.4	10.96	None	none	same
+KV	qkd_hr_phy_adp	0225e7973106445078a43ebfb44f2386faf31a7a30005ac8829ad86319fa9978	yes	tt	value not named in the record	-	None	207.39	98.99	None	none	same
+KV	qkd_hr_phy_pad	c4e0930fa7b7136a70335f0a42c7112d936616119c0a2c88a75c50e88d9bb6d2	yes	tt	value not named in the record	-	None	300.58	9.14	None	none	same
+KV	qkd_kvs_pcc	c303603e63adf4eaa8b85a0fbf48b911d4fddcee89d74b54cfb9033bfc3820a9	yes	tt	value not named in the record	-	None	279.54	11.27	None	none	same
+KV	qkd_kvs_pcc_h_head_p	a71fc358dc74c5ce3d045f545e99b666c5f4783f73a72643749721a747968c73	yes	tt	value not named in the record	-	None	280.65	18.58	None	none	same
+KV	qkd_kvs_pcf	bd980c62087255f6126ce03166b3ce85b22eea43ceb08d49d3eb782564449107	yes	tt	value not named in the record	-	None	185.99	19.07	None	none	same
+KV	qkd_kvs_pcf_h_head_p	a5b1e197a4d5e2fc756ff4d1a9b38395f59dd2070ecd0344a99b2603a430659b	yes	tt	value not named in the record	-	None	185.3	16.59	None	none	same
+KV	qkd_pv_fin_s8_pin	91bf0827f206c31d7d6175e4e35a24111248144b3cf41d4c40a6921a7dfb00e0	yes	tt	value not named in the record	-	None	274.96	151.58	None	none	same
+QC	slw_su_l1__cla2a78701	bfd909d09b7c810de195adabd31c821d744825c616be8017e660bb26e0e4e91b	no	ff	value not named in the record	-	None	None	1.91	None	none	same
+QC	qfd_tile_nk_a0c	f13163598a4b7448f7d5d70f9c2d56cc928ec4ad65a393ff90ebc2cdf2972436	no	tt	value not named in the record	-	None	733.24	12.52	None	none	same
+QC	slw_su_l1__cla2a78701	bfd909d09b7c810de195adabd31c821d744825c616be8017e660bb26e0e4e91b	no	tt	value not named in the record	-	None	None	111.62	None	none	same
