@@ -534,7 +534,7 @@ def test_so_paths_add_up_and_the_bind_writes_the_cycles_table(tmp_path):
     rep = json.loads((d / "bind_svc_arrival.json").read_text())
     assert dec["stop"] == [] and not _so(rep)
     for s, v in rep["pv_drift"].items():
-        assert sum(rep["so_paths"][s][k] for k in ("dn", "in", "pv", "rt")) == v
+        assert sum(rep["so_paths"][s][k] for k in ("dn", "start", "in", "pv", "rt")) == v
     tab = json.loads((d / "svc_cycles.json").read_text())
     assert tab["plan_sha256"] == "1" * 64 and tab["paths"] == rep["so_paths"] and tab["pv_drift"] == rep["pv_drift"]
     assert tab["adds"]["PIO"] is None and tab["adds"]["P_ARR"] is None      # measured, never invented by the bind
@@ -548,7 +548,7 @@ def test_so_paths_add_up_with_cut_slices_and_unequal_lanes(tmp_path):
     bump = {(k[:2], int(k[3:5]), int(k[6:8])): i % 5 for i, k in enumerate(sorted(base["lanes"]))}
     rep = run(make(tmp_path, lane=1, bump=bump, cut=(1, 4, 9, 14), pv={1: 5, 4: 2, 9: 7, 14: 1}), go_offset=0)[1]
     assert not _so(rep) and len(set(rep["pv_drift"].values())) > 4
-    assert all(sum(rep["so_paths"][s][k] for k in ("dn", "in", "pv", "rt")) == v for s, v in rep["pv_drift"].items())
+    assert all(sum(rep["so_paths"][s][k] for k in ("dn", "start", "in", "pv", "rt")) == v for s, v in rep["pv_drift"].items())
 
 
 def test_one_return_lane_off_its_drift_stops_the_full_bind(tmp_path, monkeypatch):
@@ -624,6 +624,7 @@ def test_start_offsets_align_uneven_lanes(tmp_path):
     assert not bad(rep) and rep["misaligned_nodes"] == 0 and all(n["diff"] == 0 for n in rep["nodes"])
     assert min(off.values()) == 0 and 0 < max(off.values()) <= C.START_MAX
     assert not _so(rep)                                                    # both derivations of the dates count the offsets
+    assert {s: p["start"] for s, p in rep["so_paths"].items()} == {s: off[s] for s in rep["so_paths"]}
 
 
 def test_start_offsets_are_zero_on_nominal_lanes(tmp_path):

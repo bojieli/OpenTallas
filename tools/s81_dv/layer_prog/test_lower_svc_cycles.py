@@ -19,7 +19,7 @@ ADDS = dict(PV_LAT_W=29, PV_LAT_E=38, PIO=77, P_ARR=64)
 _P = """00 11 0 0 0 18 16 | 01 8 8 3 5 8 8 | 02 12 0 0 0 17 11 | 03 3 3 3 20 3 3 | 04 18 0 0 0 11 11 | 05 0 12 3 17 0 0
 06 9 0 0 0 20 17 | 07 6 10 3 5 8 7 | 08 23 0 0 0 15 15 | 09 12 3 3 16 7 7 | 10 20 0 0 0 18 10 | 11 0 12 3 26 0 0
 12 23 0 0 0 15 13 | 13 5 12 3 16 5 5 | 14 20 0 0 0 18 20 | 15 10 3 3 12 13 13"""
-PATHS = {r.split()[0]: dict(zip(SC.PATH, map(int, r.split()[1:]))) for r in _P.replace('\n', ' | ').split(' | ')}
+PATHS = {r.split()[0]: dict(zip(SC.PATH, [*map(int, r.split()[1:]), 0])) for r in _P.replace('\n', ' | ').split(' | ')}
 SILENT = {'04': -1, '10': -1, '02': +1, '15': +1}          # RTL bench SVC-PV: wrong P.V words, no fault
 
 
@@ -148,7 +148,7 @@ def test_a_date_that_is_no_cycle_count_is_refused(tmp_path, v):
 
 
 @pytest.mark.parametrize('sid', SC.SIDS)
-@pytest.mark.parametrize('k', ['dn', 'in', 'pv', 'rt'])
+@pytest.mark.parametrize('k', ['dn', 'in', 'pv', 'rt', 'start'])
 def test_a_stretch_one_cycle_off_is_refused(tmp_path, sid, k):
     """SO words one cycle early or late raise no fault in hardware (RTL bench: slices 4 and 10)"""
     with pytest.raises(ValueError, match=f'slice {sid} dn'):
@@ -172,7 +172,9 @@ def test_paths_come_from_the_arrival_check():
     lanes['pr_09_07'] = 7                                    # P path between the halves: not on any return
     sl = {s: dict(cut_d=1, seam_in=2, seam_out=3, seam_pv=4) for s in SC.SIDS}
     p = SC.paths_of(dict(lanes=lanes, slices=sl))
-    assert p['05'] == {'dn': 0, 'in': 3, 'out': 4, 'pv': 5, 'rt': 0, 'up': 0}
+    assert p['05'] == {'dn': 0, 'in': 3, 'out': 4, 'pv': 5, 'rt': 0, 'up': 0, 'start': 0}
+    q = SC.paths_of(dict(lanes=lanes, slices=sl, start_offsets={'05': 83}))['05']
+    assert q == dict(p['05'], start=83)                      # never inside in: the operand rows do not wait for GO
     o = sorted(par)
     n = o.index('00') + o.index('01') + o.index('03')
     assert (p['00']['dn'], p['00']['rt'], p['00']['up']) == (300 + n, 600 + n, 900 + n)
@@ -180,6 +182,28 @@ def test_paths_come_from_the_arrival_check():
     del lanes['dn_05_03']
     with pytest.raises(ValueError, match='does not reach its entry'):
         SC.paths_of(dict(lanes=lanes, slices=sl))
+
+
+def test_the_start_offset_moves_no_operand_window(tmp_path):
+    """RTL (dsdv_svc_att.sv): gdx is added to the GO delay only.  Booked into the write window it raises the operand-row fault
+    in every slice with an offset above SOT_SLACK (16-slice bench 12-25, plans T28 and T29)"""
+    old, new = 'in', 'start'
+    moved = {s: {old: 0, new: q[old]} for s, q in PATHS.items() if q[old]}        # same P.V return, another reason for it
+    assert len(moved) > 5
+    j0, j = H8.synth(8), H8.synth(8)
+    (tmp_path / 'a').mkdir(), (tmp_path / 'b').mkdir()
+    s0, s = dated(j0, *files(tmp_path / 'a')), dated(j, *files(tmp_path / 'b', path=moved))
+    for sid in range(16):
+        t, q = L.tile_of(sid), PATHS[f'{sid:02d}']
+        h0, h = s0['sot']['heads'][t], s['sot']['heads'][t]
+        assert (h['first'] - s['at'][f'SMJ_OP{t}']) - (h0['first'] - s0['at'][f'SMJ_OP{t}']) == -q[old]
+    a, b = ([p['pv_first_half'] for p in x['passes']] for x in (s0, s))
+    assert a == b
+
+
+def test_a_v2_table_is_refused(tmp_path):
+    with pytest.raises(ValueError, match='schema'):
+        SC.load(*files(tmp_path, schema='opentallas.s81.svc_cycles.v2'))
 
 
 def test_only_the_simulated_programme_is_dated(tmp_path, monkeypatch):

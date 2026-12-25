@@ -1,4 +1,4 @@
-"""Per-plan lane cycles of the S81 svc programme (table made by the die plan owner, schema opentallas.s81.svc_cycles.v2).
+"""Per-plan lane cycles of the S81 svc programme (table made by the die plan owner, schema opentallas.s81.svc_cycles.v3).
 
 The svc dates in lower_svc.py are measured on lanes of nominal length.  A placed die adds relay stations to the GO, P and
 P.V lanes, so the same programme arrives later: per half (W = slices 0..7 behind u_rsv_05, E = slices 8..15 behind
@@ -7,7 +7,8 @@ u_rsv_11).  The table names those added cycles for ONE plan; this module reads i
   adds   PIO / P_ARR (P path, both halves) and PV_LAT_W / PV_LAT_E (P.V return): one value per half is enough, the owner
          slices of a half are padded to the same return
   paths  per slice, the added cycles of each stretch of its way: dn (entry -> slice), in / out (into and out of the
-         attention block; in includes the slice's start offset, OT_SVC_GDX), pv (its P.V output, with the slice's P.V pad of the same frame), rt (P.V / SO return tree, slice -> entry), up (done tree).  The SO rows do
+         attention block), start (the slice's start offset, OT_SVC_GDX: it delays the slice's GO only, so the P.V words
+         pay it and the SO operand rows do not; v2 had it inside in and booked the write windows late by it), pv (its P.V output, with the slice's P.V pad of the same frame), rt (P.V / SO return tree, slice -> entry), up (done tree).  The SO rows do
          not pass the padded P.V output, so their dates differ from slice to slice: written after in + out, at the entry
          after dn + rt, reported done after dn + up.
          paths_of() makes this section from the res.json of tools/die_plan/svc_arrival_check.py.
@@ -18,7 +19,7 @@ It refuses (ValueError) when
     case: with one owner one cycle off, 4 of 32 cases gave wrong P.V words and no fault (slices 4 and 10 early, 2 and 15
     late, RTL bench SVC-PV 12-24), so this check is the only guard;
   * the GO reaches the two halves at different cycles (e_minus_w), which no bench has covered;
-  * a slice's own stretches do not add up to its P.V return (dn + in + pv + rt);
+  * a slice's own stretches do not add up to its P.V return (dn + start + in + pv + rt);
   * the job is not the H8 programme with the SO gather, the only one simulated on placed lanes.
 """
 import gzip
@@ -26,12 +27,13 @@ import hashlib
 import json
 from pathlib import Path
 
-SCHEMA = 'opentallas.s81.svc_cycles.v2'
+SCHEMA = 'opentallas.s81.svc_cycles.v3'
 HALVES = ('W', 'E')
 ENTRY_HALF = {'u_rsv_05': 'W', 'u_rsv_11': 'E'}
 ADDS = ('PV_LAT_W', 'PV_LAT_E', 'PIO', 'P_ARR')
 SIDS = [f'{i:02d}' for i in range(16)]
-PATH = ('dn', 'in', 'out', 'pv', 'rt', 'up')
+PATH = ('dn', 'in', 'out', 'pv', 'rt', 'up', 'start')
+DRIFT = ('dn', 'start', 'in', 'pv', 'rt')                # the stretches a P.V word pays
 
 
 def sid_half(sid):
@@ -78,9 +80,9 @@ def path_mismatches(paths, drift):
     stretches, and one that arrives a cycle beside its date raises no fault in hardware (RTL bench SVC-PV 12-24)"""
     out = []
     for s in sorted(drift):
-        tot = sum(paths[s][k] for k in ('dn', 'in', 'pv', 'rt'))
+        tot = sum(paths[s][k] for k in DRIFT)
         if tot != drift[s]:
-            out.append(f'slice {s} dn + in + pv + rt = {tot}, its P.V returns after {drift[s]}')
+            out.append(f'slice {s} dn + start + in + pv + rt = {tot}, its P.V returns after {drift[s]}')
     return out
 
 
@@ -92,7 +94,7 @@ def paths_of(res):
         kind, a, b = k.split('_')
         lane[kind, a, b] = v
     parent = {b: a for kind, a, b in lane if kind == 'dn'}
-    start = res.get('start_offsets') or {}               # OT_SVC_GDX: the slice's program starts later, like a longer way in
+    start = res.get('start_offsets') or {}               # OT_SVC_GDX: the slice's GO waits; its SO operand rows do not
     pad = res.get('pv_pad') or {}                       # OT_SVC_GDX: cycles its P.V drain starts later; the SO rows do not pass it
     out = {}
     for s in SIDS:
@@ -104,8 +106,8 @@ def paths_of(res):
             c = parent[c]
         if c != ('05' if int(s) < 8 else '11'):
             raise ValueError(f'slice {s} does not reach its entry (ends at {c})')
-        out[s] = {'dn': dn, 'in': start.get(s, 0) + r['cut_d'] + r['seam_in'], 'out': r['cut_d'] + r['seam_out'],
-                  'pv': r['cut_d'] + r['seam_pv'] + pad.get(s, 0), 'rt': rt, 'up': up}
+        out[s] = {'dn': dn, 'in': r['cut_d'] + r['seam_in'], 'out': r['cut_d'] + r['seam_out'],
+                  'pv': r['cut_d'] + r['seam_pv'] + pad.get(s, 0), 'rt': rt, 'up': up, 'start': start.get(s, 0)}
     return out
 
 
