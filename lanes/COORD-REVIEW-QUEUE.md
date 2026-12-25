@@ -105489,3 +105489,4 @@ intel3: ok
   - 02:03Z epyc13 containers 1 containers exit=137 (names in ot-deaths.log) lane=? | last: otc-4057070-31438 exit=137 oth-ubuntu-3952257-1798126389
   - 02:11Z intel2 containers 2 containers exit=137 (names in ot-deaths.log) lane=? | last: prd-s2eco-dp_sle_su_l0__cl7a55c676-154281 exit=137 oth-ubuntu-152307-1798164228
   - 02:16Z intel3 containers 2 containers exit=137 (names in ot-deaths.log) lane=? | last: dpkit-dsdv_slice_c1x_C__t3-1927944 exit=137 oth-ubuntu-1927137-1798133710
+- 2026-12-24 18:21 PST FLEET fleet-watch ALERT epyc10: MEM<100GB. MemAvailable 88 GB of 1007, scratch2 free 246 GB, load 114.13 (hw threads 96), job threads ?/?. Redirect the next launches.
