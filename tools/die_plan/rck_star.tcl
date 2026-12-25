@@ -58,10 +58,32 @@ if {[$rks_blk findInst pce_rck_r0_drv] eq "NULL"} {
       foreach r $rks_rows($yy) {
         lassign $r x0 x1 orient sw
         if {$X < $x0 || $X + $rks_mw > $x1} continue
-        # RCK-STAR-UNIQUE: TritonCTS keeps one sink per location, a second trunk buffer on the same site would lose its input
+        # RCK-STAR-UNIQUE: TritonCTS keeps one sink per location, a second trunk buffer on the same site would lose its input.
+        # A taken site (also one of another driver, serdes__t1 12-25: r38_s0 on h5_drv) moves to the nearest free one, <= 24 um away
         set xs [expr {$x0 + round(($X - $x0) / double($sw)) * $sw}]
-        if {[info exists ::rks_at($xs,$yy)]} { error "OT_RCK_STAR: [$inst getName] and $::rks_at($xs,$yy) on the same site ($xs, $yy)" }
+        if {[info exists ::rks_at($xs,$yy)]} {
+          set best {}; set lim [expr {round(24 * $rks_u)}]
+          for {set jj [expr {max(0, $j - 12)}]} {$jj <= $j + 12 && $jj < [llength $rks_ys]} {incr jj} {
+            set y2 [lindex $rks_ys $jj]; set dy [expr {abs($y2 - $yy)}]
+            foreach r2 $rks_rows($y2) {
+              lassign $r2 a0 a1 o2 w2
+              for {set k -20} {$k <= 20} {incr k} {
+                set x2 [expr {$a0 + round(($xs + $k * $rks_mw - $a0) / double($w2)) * $w2}]
+                if {$x2 < $a0 || $x2 + $rks_mw > $a1} continue
+                set d [expr {abs($x2 - $xs) + $dy}]
+                if {$d > $lim || ([llength $best] && $d >= [lindex $best 0])} continue
+                set hit 0
+                if {[info exists ::rks_rowx($y2)]} { foreach q $::rks_rowx($y2) { if {abs($q - $x2) < $rks_mw} { set hit 1; break } } }
+                if {!$hit} { set best [list $d $x2 $y2 $o2] }
+              }
+            }
+          }
+          if {![llength $best]} { error "OT_RCK_STAR: [$inst getName] and $::rks_at($xs,$yy) on the same site ($xs, $yy), no free site within 24 um" }
+          puts "OT_RCK_STAR_MOVED [$inst getName] off $::rks_at($xs,$yy) by [format %.2f [expr {[lindex $best 0] / $rks_u}]] um"
+          lassign $best d xs yy orient
+        }
         set ::rks_at($xs,$yy) [$inst getName]
+        lappend ::rks_rowx($yy) $xs
         $inst setOrient $orient
         $inst setLocation $xs $yy
         $inst setPlacementStatus PLACED

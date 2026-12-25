@@ -321,6 +321,31 @@ def test_plan_with_shared_first_station_fails_closed(monkeypatch):
         RS.plan(big_geom())
 
 
-def test_hook_refuses_two_trunk_buffers_on_one_site():
-    hook = (HERE / 'rck_star.tcl').read_text()
-    assert '::rks_at($xs,$yy)' in hook and 'on the same site' in hook
+PLACE = r'''
+set src [read [open [lindex $argv 0]]]
+eval [string range $src [string first "  proc rks_place" $src] [expr {[string first "  proc rks_stage" $src] - 1}]]
+set rks_u 1000.0; set rks_mw 1674; set rks_ys {0 270 540 810}
+foreach y $rks_ys { set rks_rows($y) [list [list 0 20034 R0 54]] }
+proc mk n { proc $n {m args} "switch \$m getName {return $n} setLocation {puts \"AT $n \$args\"} default {}" }
+foreach {n x y} {a 1.0 0.1 b 1.0 0.1 c 1.0 0.1 d 1.0 0.1 e 1.0 0.1 edge 18.0 0.8 edge2 18.0 0.8} { mk $n; rks_place $n $x $y }
+set rks_ys {0}; array unset rks_rows; set rks_rows(0) {{0 1674 R0 54}}; array unset ::rks_at; array unset ::rks_rowx
+rks_place a 0 0; puts "FULL [catch {rks_place b 0 0} e] $e"
+'''
+
+
+def test_hook_moves_a_trunk_buffer_off_a_taken_site_and_stops_when_the_row_is_full(tmp_path):
+    """serdes__t1__clfe1f0815 12-25: stations of two drivers on one site stopped a healthy kit; TritonCTS keeps one sink per location"""
+    import shutil
+    import subprocess
+    if not shutil.which('tclsh'):
+        pytest.skip('tclsh unavailable')
+    (tmp_path / 't.tcl').write_text(PLACE)
+    r = subprocess.run(['tclsh', str(tmp_path / 't.tcl'), str(HERE / 'rck_star.tcl')], capture_output=True, text=True)
+    assert r.returncode == 0, r.stderr
+    head, full = r.stdout.split('FULL ')
+    at = [(l.split()[1], int(l.split()[2]), int(l.split()[3])) for l in head.splitlines() if l.startswith('AT ')][:-1]
+    assert [n for n, _, _ in at] == ['a', 'b', 'c', 'd', 'e', 'edge', 'edge2']
+    assert all(y in (0, 270, 540, 810) and 0 <= x <= 20034 - 1674 and x % 54 == 0 for _, x, y in at)
+    assert not [(p, q) for i, p in enumerate(at) for q in at[i + 1:] if p[2] == q[2] and abs(p[1] - q[1]) < 1674]          # no overlap
+    assert head.count('OT_RCK_STAR_MOVED') == 5 and 'OT_RCK_STAR_MOVED b off a' in head
+    assert full.startswith('1 OT_RCK_STAR: b and a on the same site (0, 0)')
