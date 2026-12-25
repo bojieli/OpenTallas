@@ -27,6 +27,15 @@ set ot_cap_receipt [open /work/native_cell_count.json w]
 puts $ot_cap_receipt [format {{"schema":"opentallas.native_cell_count.v1","stage":"pre_floorplan","stdcells":%d,"macros":%d,"limit":%d}} $ot_cap_std $ot_cap_macros $ot_cap_limit]
 close $ot_cap_receipt
 puts "OT_NATIVE_CELL_CAP actual_std=$ot_cap_std macros=$ot_cap_macros limit=$ot_cap_limit"
+# FP-METRICS-SIZE 12-25 (KVLEAF): ORFS ends 2_1 with report_metrics, a full timing report on cells that have no place yet.  Measured: 4 to 5 min at 1.09 M cells, 66 of 82 min at
+# 8.6 M (kv_leaf t2).  Above OT_FP_METRICS_MAX_CELLS (default 2000000, 0 = never skip) this step runs without it; an own SKIP_REPORT_METRICS = 1 stays.  Only the 2_1 process sees this.
+set ot_cap_fm 2000000
+if {[info exists ::env(OT_FP_METRICS_MAX_CELLS)] && [string is integer -strict [string trim $::env(OT_FP_METRICS_MAX_CELLS)]]} { set ot_cap_fm [string trim $::env(OT_FP_METRICS_MAX_CELLS)] }
+if {$ot_cap_fm > 0 && $ot_cap_std > $ot_cap_fm} {
+ set ::env(SKIP_REPORT_METRICS) 1
+ puts "OT_FP_METRICS skipped: $ot_cap_std standard cells above $ot_cap_fm (floorplan timing report left out, OT_FP_METRICS_MAX_CELLS=0 keeps it)"
+}
+unset ot_cap_fm
 # KV-HUBPV-1118 11-18 (COORD FABLE-FLOW-1750 G, OWNER 11-14 remove cell caps): the in-kit stop was DELETED here (FLOW-OPS-0900 11-21: CELL-CAP below REPORTS at floorplan; stop only with OT_CELL_CAP_STOP=1).  Six KV types (hub_C 709k, pv_v3 432k ...) died here
 # with r576 at the place stage although the wave already lets them through; the count is only reported (the receipt above keeps the number).
 if {$ot_cap_std > $ot_cap_split} {
