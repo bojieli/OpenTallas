@@ -105062,3 +105062,5 @@ intel3: ok
   - 00:53Z epyc14 marker FAIL_PREFLOOR.old1 RS-T6-ROWS/b/kit_t6_rs_r15bsg/gen/svc_hi_dsdv_svc_rs__t6_rs lane=M11-SVC-HI | FAIL_PREFLOOR kit_preflight
   - 00:52Z epyc14 containers 3 containers exit=137 (names in ot-deaths.log) lane=? | last: ot-rb-1354560-0-check exit=137 
   - 01:01Z intel3 containers 1 containers exit=137 (names in ot-deaths.log) lane=? | last: dpkit-kv3_pv_v3e-2038529 exit=137 oth-ubuntu-1778394-1798158689
+- OPS-LANE 17:08 PST trend: intel3 scratch2 177589 MB.
+- 2026-12-24 17:08 PST FLEET-FIX local machine / free 41 GB, back above 40 GB
