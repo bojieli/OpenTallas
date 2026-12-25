@@ -3,12 +3,15 @@
 
 {"elastic_depth": 16,
  "cells": [{"inst": "u_d5_bump_fwd_epoch_o", "cell": "ot_pair_strobe_rx"}, ...],
- "ckrst": {"inst": "u_kv_ckrst", "flush": 512}}
+ "ckrst": {"inst": "u_kv_ckrst", "flush": 512},
+ "boot_hold": {"inst": "u_pair_boot_hold", "link": "u_d2d_kv", "rst_n": "i_host_link_rst_n_q[0]", "rom_rst_n": "i_host_die_rst_n_q[0]"}}
 
 cells   an emitted delay `ot_dp_dly #(.W(w), .D(d)) <inst> (...)` becomes `<cell> #(.W(w), .D(d)) <inst> (...)`: same ports, same
         depth, same instance name (rtl/qwen_split/ot_pair_ctl_cdc.sv).  A row that matches no such delay is an error, never a no-op.
 ckrst   one ot_pair_ckrst_rx (rtl/qwen_split/ot_pair_ckrst_rx.sv): the forwarded clock and reset pads come in, the root of the
         die clock tree and the root of the die reset spine go out.  Its flops run on the partition's `clk`; it has no other reset.
+boot_hold  (KV die) one ot_pair_boot_hold (rtl/qwen_split/ot_pair_boot_hold.sv) in front of the link end's host_boot_begin: the first
+        epoch strobe waits until the ROM die has left reset.  rst_n / rom_rst_n name signals of the bound text.
 Only legal together with OT_PAIR_ELASTIC on both dies (the synchronised strobe lands on one of two edges): check_store() stops the
 bind when the define is missing on the type or in the as-built manifest, and when the landing store's depth differs between the plan
 row (elastic_depth), the RTL as the bind elaborates it, and the two tools that judge the link.
@@ -114,6 +117,9 @@ def apply(text, row):
         if int(hit[0][1]) < MIN_D[cell]:
             raise PairCdcError(f"{inst}: depth {hit[0][1]} is below the {MIN_D[cell]} stages {cell} needs")
         text = pat.sub(lambda m: f"{cell} #(.W({m.group(1)}), .D({m.group(2)})) {inst} ", text)
+    bh = row.get("boot_hold")
+    if bh:
+        text = _boot_hold(text, bh)
     ck = row.get("ckrst")
     if ck:
         for _, n in CKRST_PORTS:
@@ -128,6 +134,22 @@ def apply(text, row):
                 ".rst_n_pad_i(bump_kv_rst_n_pad_i), .ck_root_o(kv_ck_root_o), .clk(clk), .die_rst_n_o(kv_die_rst_n_o));\n")
         text = re.sub(r"^endmodule\b", lambda m: call + m.group(0), text, flags=re.M)
     return text
+
+
+def _boot_hold(text, bh):
+    q = bh["inst"] + "_go"
+    if re.search(r"\b" + re.escape(q) + r"\b", text) or re.search(r"\b" + re.escape(bh["inst"]) + r"\b", text):
+        raise PairCdcError(f"boot_hold: the name {bh['inst']} is already used in this type")
+    for k in ("rst_n", "rom_rst_n"):
+        if not re.search(r"^\s*(?:input\s+|output\s+)?wire\b[^;\n]*\b" + re.escape(bh[k].split("[")[0]) + r"\b", text, re.M):
+            raise PairCdcError(f"boot_hold: {k} {bh[k]} is no signal of this type")
+    pat = re.compile(r"^(    \w+(?: #\([^;]*?\))? " + re.escape(bh["link"]) + r" \([^;]*?\.host_boot_begin\()([^()]+)(\)[^;]*;)", re.M | re.S)
+    hit = pat.findall(text)
+    if len(hit) != 1:
+        raise PairCdcError(f"boot_hold: {len(hit)} instance(s) {bh['link']} with one host_boot_begin, expected exactly 1")
+    new = (f"    wire {q};\n    (* keep = \"true\" *) ot_pair_boot_hold #(.HOLD({bh.get('hold', 2048)})) {bh['inst']} (.clk(clk), .rst_n({bh['rst_n']}), "
+           f".rom_rst_n({bh['rom_rst_n']}), .req_i({hit[0][1].strip()}), .go_o({q}));\n")
+    return pat.sub(lambda m: new + m.group(1) + q + m.group(3), text)
 
 
 def port_text(direction, name):

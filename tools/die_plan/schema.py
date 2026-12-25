@@ -2171,7 +2171,10 @@ SCHEMA["properties"]["partition_types"]["additionalProperties"]["properties"]["p
             "properties": {"inst": {"type": "string", "minLength": 1}, "note": {"type": "string"},
                            "cell": {"enum": ["ot_pair_strobe_tx", "ot_pair_strobe_rx", "ot_pair_rst_rx"]}}}},
         "ckrst": {"type": "object", "additionalProperties": False, "required": ["inst"],
-                  "properties": {"inst": {"type": "string", "minLength": 1}, "flush": {"type": "integer", "minimum": 64}, "note": {"type": "string"}}}}}
+                  "properties": {"inst": {"type": "string", "minLength": 1}, "flush": {"type": "integer", "minimum": 64}, "note": {"type": "string"}}},
+        "boot_hold": {"type": "object", "additionalProperties": False, "required": ["inst", "link", "rst_n", "rom_rst_n"],
+                      "properties": {**{k: {"type": "string", "minLength": 1} for k in ("inst", "link", "rst_n", "rom_rst_n", "note")},
+                                     "hold": {"type": "integer", "minimum": 1024}}}}}
 SCHEMA["properties"]["partition_types"]["additionalProperties"]["properties"]["relay_branch"] = {
     "type": "array", "items": {"type": "object", "additionalProperties": False, "required": ["inst", "copies"],
         "properties": {"inst": {"type": "string", "minLength": 1}, "optional": {"type": "boolean"}, "note": {"type": "string"},

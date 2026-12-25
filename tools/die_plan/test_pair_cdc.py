@@ -131,3 +131,42 @@ def test_port_form_equals_the_bump_ports():
     for d, n in P.CKRST_PORTS:
         b = dict(dir=d, width=1, dport=n)
         assert eval(form) == "    " + P.port_text(d, n) and eval(form) + "," in o.split("\n")
+
+
+B = """module kv_part (
+    input  wire clk
+);
+    wire [0:0] boot_q;
+    wire [0:0] link_q;
+    wire [0:0] die_q;
+    ot_other #(.W(2)) u_other (.host_boot_begin(boot_q[0]), .clk(clk));
+    qkd_link #(.NL(2), .TXDP(5)) u_d2d_kv (
+        .ck(clk),
+        .host_boot_begin(boot_q[0]),
+        .rst_n(link_q[0])
+    );
+endmodule
+"""
+BH = {"inst": "u_pair_boot_hold", "link": "u_d2d_kv", "rst_n": "link_q[0]", "rom_rst_n": "die_q[0]"}
+
+
+def test_boot_hold_sits_only_in_front_of_the_named_link():
+    o = P.apply(B, {"boot_hold": BH})
+    assert o.count("u_pair_boot_hold_go") == 3 and ".req_i(boot_q[0])" in o and "u_other (.host_boot_begin(boot_q[0])" in o
+    assert "        .host_boot_begin(u_pair_boot_hold_go),\n" in o and "#(.HOLD(2048))" in o
+    keep = [x for x in o.split("\n") if "u_pair_boot_hold" not in x]
+    assert keep == [x for i, x in enumerate(B.split("\n")) if i != 9]
+
+
+@pytest.mark.parametrize("chg,msg", [({"link": "u_none"}, "0 instance"), ({"rst_n": "nope_q[0]"}, "no signal"),
+                                     ({"rom_rst_n": "nope"}, "no signal"), ({"inst": "u_other"}, "already used")])
+def test_boot_hold_refusals(chg, msg):
+    with pytest.raises(P.PairCdcError, match=msg):
+        P.apply(B, {"boot_hold": {**BH, **chg}})
+
+
+def test_boot_hold_outlasts_the_rom_reset():
+    """default HOLD >= receiver FLUSH + synchroniser + twice the longest spine (149 stages), read from the RTL"""
+    r = P.Path(__file__).resolve().parents[2] / "rtl/qwen_split"
+    num = lambda f, n: int(P.re.search(r"\b" + n + r" = (\d+)", (r / f).read_text()).group(1))
+    assert num("ot_pair_boot_hold.sv", "HOLD") == 2048 >= num("ot_pair_ckrst_rx.sv", "FLUSH") + num("ot_pair_ckrst_rx.sv", "SYNC") + 2 * (149 + 259)
