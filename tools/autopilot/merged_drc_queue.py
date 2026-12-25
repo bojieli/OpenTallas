@@ -825,8 +825,26 @@ def rec_is_this_runs_result(u, name, rec, started):
     return started is not None and mtime >= started
 
 
+KEPT_LIST = "staged-kept.tsv"             # WORK/staged-kept.tsv on HOST: time (UTC), record, path, bytes, sha256 (measured when listed)
+
+
+def keep_staged(path, name):
+    """12-25: list every database (*.odb, *.odb.zst) under `path` on HOST in WORK/staged-kept.tsv for a later clean-up that compares the shas; deletes nothing.
+    -> the listed rows; a failure is printed and leaves the files as they are"""
+    cmd = ("[ -d %s ] || exit 0; set -o pipefail; find %s -type f '(' -name '*.odb' -o -name '*.odb.zst' ')' -print0 | while IFS= read -r -d '' f; do "
+           "printf '%%s\\t%%s\\t%%s\\t%%s\\t%%s\\n' \"$(date -u +%%FT%%TZ)\" %s \"$f\" \"$(stat -c %%s \"$f\")\" \"$(sha256sum < \"$f\" | cut -d' ' -f1)\"; "
+           "done | tee -a %s" % (shlex.quote(path), shlex.quote(path), shlex.quote(name), shlex.quote("%s/%s" % (WORK, KEPT_LIST))))
+    try:
+        rows = [r for r in (sh(HOST, "bash -c " + shlex.quote(cmd), timeout=3600) or "").splitlines() if r]
+    except Exception as e:  # noqa: BLE001
+        print("MDRC staged databases of %s not listed (they stay): %s" % (name, e), flush=True)
+        return None
+    print("MDRC kept %d staged database(s) of %s, listed in %s/%s" % (len(rows), name, WORK, KEPT_LIST), flush=True)
+    return rows
+
+
 def finish(u, units, name, offered, started=None):
-    """the run has ended: drop its exact offer, remember the candidates, read its record"""
+    """the run has ended: drop its exact offer, remember the candidates, read its record, list its staged database"""
     if offered:
         drop_exact_offer(name)
     try:                                  # the per-record links (core-run/<record>): links only, the core builds stay
@@ -836,13 +854,9 @@ def finish(u, units, name, offered, started=None):
     note_tried(u, units)
     rec = read_record(name)
     if rec_is_this_runs_result(u, name, rec, started):
-        # FLEET-FIX 12-23 (epyc13 MERGED-DRC/rec ~162 GB): the unpacked copy (6_final.odb / .def, 1.4-3.4 GB per unit) is this run's own input; the finished
-        # record (out/drc/<name>/record.json) is the result.  PR-REVIEW #961: only a WHITELISTED verdict of THIS run (names the staged database sha, else is
-        # newer than the run's start) frees it; UNVERIFIABLE / NOT RUN / PENDING / WAIVED / no verdict / a stale record of the same name keep the inputs.
-        try:
-            sh(HOST, "rm -rf %s" % shlex.quote("%s/rec/%s" % (WORK, name)))
-        except Exception as e:  # noqa: BLE001
-            print("MDRC rec not removed for %s: %s" % (name, e), flush=True)
+        # FLEET-FIX 12-23 freed the unpacked copy (6_final.odb / .def, 1.4-3.4 GB per unit) here with rm -rf.  12-25: the staged database is a copy of a COUNTED
+        # database, and nobody deletes one of those without comparing its full sha256 with COUNT's keep list first.  So it stays and is only listed.
+        keep_staged("%s/rec/%s" % (WORK, name), name)
     return rec
 
 
@@ -1072,10 +1086,14 @@ def named(units, prefixes):
 
 
 def drop_exact_offer(name):
-    """remove the exact builds copied for one record (WORK/core-exact/<record>); a failure only leaves the copies"""
+    """remove the exact builds copied for one record (WORK/core-exact/<record>); a failure only leaves the copies.  12-25: a copy that holds a database is
+    not removed but listed (keep_staged)"""
+    path = "%s/core-exact/%s" % (WORK, name)
+    rows = keep_staged(path, name)
+    if rows is None or rows:
+        return
     try:
-        sh(HOST, "python3 -I -c 'import shutil,sys; shutil.rmtree(sys.argv[1], ignore_errors=True)' %s"
-           % shlex.quote("%s/core-exact/%s" % (WORK, name)))
+        sh(HOST, "python3 -I -c 'import shutil,sys; shutil.rmtree(sys.argv[1], ignore_errors=True)' %s" % shlex.quote(path))
     except Exception as e:  # noqa: BLE001
         print("MDRC exact offer not removed for %s: %s" % (name, e), flush=True)
 
@@ -1091,8 +1109,31 @@ def claim(name):
     return lock
 
 
+MIN_FREE_GB = int(os.environ.get("MDRC_MIN_FREE_GB", "150"))     # the build host's scratch limit (ot-run's own default for new job folders)
+UNIT_GB = 8                                                      # what one unit may leave: its staged database and DEF, merged layouts, reports
+
+
+def free_gb():
+    """free GB of WORK's disk on HOST, or None when it cannot be read"""
+    try:
+        return int(re.sub(r"\D", "", sh(HOST, "df -BG --output=avail %s | tail -n 1" % shlex.quote(WORK), timeout=60)))
+    except (subprocess.SubprocessError, OSError, ValueError):
+        return None
+
+
+def room_for(n):
+    """True when HOST keeps MIN_FREE_GB after `n` more units (12-25: every finished unit leaves its database there); an unreadable disk is no room"""
+    free = free_gb()
+    ok = free is not None and free - n * UNIT_GB >= MIN_FREE_GB
+    if not ok:
+        print("%s WAIT disk: %s has %s GB free under %s, %d more unit(s) need %d GB above the limit of %d GB; not started, the next run tries again or use another MDRC_HOST"
+              % (time.strftime("%H:%M"), HOST, "unreadable" if free is None else free, WORK, n, n * UNIT_GB, MIN_FREE_GB), flush=True)
+    return ok
+
+
 def run_pending(todo, units, most, one=None, pub=None):
-    """start up to `most` unclaimed records at once (ot-run admits them by memory); verdicts publish one at a time"""
+    """start up to `most` unclaimed records at once (ot-run admits them by memory); verdicts publish one at a time.  Each new start needs disk room on HOST
+    (room_for); a run that is already going is re-attached whatever the disk says"""
     import threading
     one, pub, serial, threads = one or run_one, pub or publish, threading.Lock(), []
 
@@ -1111,6 +1152,9 @@ def run_pending(todo, units, most, one=None, pub=None):
         if len(threads) >= most:
             break
         lock = claim(name_of(u))
+        if lock and not room_for(len(threads) + 1) and not live_run(name_of(u)):
+            lock.close()
+            continue
         if lock:
             threads.append(threading.Thread(target=work, args=(u, lock)))
             threads[-1].start()

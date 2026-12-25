@@ -1691,7 +1691,32 @@ def _own_view_tree(P, tn, reach=None):
     return copy.deepcopy(memo[key])
 
 
+def _relay_sites(P, tn, T):
+    """RESET-RELAY-SITES 12-25: optional plan seats reset.relay_sites_um {relay q: [x, y]} of internal wire relays (no tap, no pin);
+    absent = unchanged.  Same relays, nets and depth; ResetError on a hop over the type's reach (relay_um)."""
+    sites = ((P.types.get(tn) or {}).get("reset") or {}).get("relay_sites_um")
+    if not sites or T is None:
+        return T
+    import copy
+    T = copy.deepcopy(T)                      # the tree may come from the process-wide cache
+    by = {r["q"]: r for r in T["relays"]}
+    for q, xy in sites.items():
+        if q not in by or by[q].get("kind") not in ("wire", "pad"):
+            raise ResetError(f"type {tn}: reset.relay_sites_um names {q}, not an internal relay")
+        by[q]["xy"] = (float(xy[0]), float(xy[1]))
+    lim = relay_um(P, tn)
+    for r in T["relays"]:
+        a = by[r["d"]]["xy"] if r["d"] in by else T["root"]
+        if (r["q"] in sites or r["d"] in sites) and _man(a, r["xy"]) > lim + 1e-6:
+            raise ResetError(f"type {tn}: reset.relay_sites_um: hop {_man(a, r['xy']):.1f} um {r['d']} -> {r['q']} exceeds the reach {lim:g}")
+    return T
+
+
 def for_type(P, tn, reach=None):
+    return _relay_sites(P, tn, _for_type_base(P, tn, reach))
+
+
+def _for_type_base(P, tn, reach=None):
     """the reset tree of a plan type (see for_type_uncached), from the process-wide RESET-TREE-CACHE-1124 when it holds it"""
     import copy
     own = _own_view_tree(P, tn, reach)

@@ -686,7 +686,9 @@ KIT_TOOL_DEPENDENCIES = {
     "hold_gate.tcl": ("vclk_corner.tcl",),
     "face_guard_core.py": ("face_guard.py",),
     "core_preflight.py": ("signoff.py", "face_guard.py"),
-    "kit_contract.py": ("core_io_reference.py", "bound_macro_paths.py"),
+    "kit_contract.py": ("core_io_reference.py", "bound_macro_paths.py", "pin_width.py"),
+    "master_slice.py": ("pin_width.py",),
+    "core_infra.py": ("pin_width.py",),
 }
 
 
@@ -5947,15 +5949,15 @@ REBOUND_NOTE = "REBOUND, timing not repeated"
 
 
 def rebind_lib_host(path, kit=None):
-    """host file of a library path a record names (the corner receipt holds container paths): a host path as is, /work/nomcap/X in nomcap_dir(),
-    a kit-relative /kit or /work/kit path in the kit dir; None when it lives in the ORFS image (checked by image id) or cannot be found"""
+    """host file of a library path a record names (the corner receipt holds container paths): a host path as is, /work/nomcap/X or /nomcap/X in nomcap_dir(),
+    a kit-relative /kit or /work/kit path in the kit dir, and any other /work path there too (a kitless.py session mounts its kit at /work); None when it lives in the ORFS image (checked by image id) or cannot be found"""
     path = str(path or "")
     if os.path.isfile(path) and not path.startswith("/OpenROAD-flow-scripts/"):
         return Path(path)
     nd = nomcap_dir()
-    if path.startswith("/work/nomcap/") and nd is not None and (nd / Path(path).name).is_file():
+    if path.startswith(("/work/nomcap/", "/nomcap/")) and nd is not None and (nd / Path(path).name).is_file():
         return nd / Path(path).name
-    for pre in ("/work/kit/", "/kit/"):
+    for pre in ("/work/kit/", "/kit/", "/work/"):
         if kit and path.startswith(pre) and (Path(kit) / path[len(pre):]).is_file():
             return Path(kit) / path[len(pre):]
     return None

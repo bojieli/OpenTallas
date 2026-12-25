@@ -660,3 +660,17 @@ def test_unknown_limit_stays_fail_open_but_says_the_check_was_skipped(capsys):
     assert H.check_ask_floor(None, environ={}) is None
     out = capsys.readouterr().out
     assert "ASK-FLOOR check skipped" in out and "unreadable or unlimited" in out
+
+
+@pytest.mark.parametrize("scale", (1.0, 1e12))
+@pytest.mark.parametrize("slacks", ((20.0, 700.0), (700.0, 20.0)))
+def test_an_endpoint_of_two_path_groups_has_the_room_of_its_worst_row(tmp_path, slacks, scale):
+    """12-25, sle_hc2 pv0d63d22b: ep_tt.tsv holds one row per endpoint and path group; the last one won, 693.55 instead of 262.91"""
+    (tmp_path / "tt").mkdir()
+    (tmp_path / "ff").mkdir()
+    tt = tmp_path / "tt" / "ep_tt.tsv"
+    tt.write_text("endpoint\ttt_setup_slack_ps\n" + "".join(f"u_a/D\t{s * scale}\n" for s in slacks) + f"u_b/D\t{300.0 * scale}\n")
+    (tmp_path / "ff" / "ep_ff.tsv").write_text("endpoint\tstartpoint\tstart_kind\tend_kind\tff_hold_slack_ps\nu_a/D\tu_s/Q\treg\treg\t-5.0\n")
+    assert H.supplied_room(tt, [("u_a/D", 1)], 0.0, 40.0) and not H.supplied_room(tt, [("u_b/D", 1)], 0.0, 40.0)
+    assert H.merge_endpoints(tmp_path, tmp_path / "m.tsv") == 1
+    assert (tmp_path / "m.tsv").read_text().splitlines()[1].split("\t")[5] == "20.000"

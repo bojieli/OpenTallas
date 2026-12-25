@@ -1,0 +1,351 @@
+{
+ "base": {
+  "receipt": "n30base",
+  "vport_bounds": {
+   "DQ": 104,
+   "RT": 150
+  }
+ },
+ "references": {
+  "main1225": {
+   "sha256": "fd7596dddfce79ca22a185c220b7963a51e3f7ebfb2a813de14ec32a0a51e5e1",
+   "payload_sha256": "98c19c8ff5e8e8e6616b9b9814475391d3e8c101687bc56de9f4d2eefeca8be1",
+   "proof": {
+    "ot_qwen_tp8_pv_wide_ctl_tbf": "yosys-equiv-induct",
+    "qkd_astk_ep_s_e": "interface-identical",
+    "qkd_astk_er_owner_st": "interface-identical",
+    "qkd_astk_er_owner_st_head": "interface-identical",
+    "qkd_d2d_static_sfm": "interface-identical",
+    "qkd_ectl3_kiss_st_cols": "interface-identical",
+    "qkd_host_pc_slice_die": "interface-identical",
+    "qkd_host_root_admission_obsx_bo1_c45": "interface-identical",
+    "qkd_kvs_grp_r2c": "interface-identical",
+    "qkd_pv16_vport_b": "yosys-equiv-induct"
+   },
+   "modules": [
+    {
+     "module": "kv3_astk",
+     "file": "physical/die_plan/qwen_kvsys/plan_of_record/inputs/composed_rtl/c6b9852b87c66735beaa7d419caccbb7c7463f870b6f69849502bdf353e1761a.sv",
+     "sha256": "5e106cd7340692192d9c6f589c30f0f1fc9c33a70bc77b889159fd3dc9efbbc7"
+    },
+    {
+     "module": "ot_qfd_serdes_112g_x6_phy_c45",
+     "file": "physical/die_plan/qwen_kvsys/bind/kv45/serdes_c45.sv",
+     "sha256": "2e46960f347ecd4b9a3894af98dfa42112afa4838afa48afdec8a4d5e8dcddda"
+    },
+    {
+     "module": "ot_qwen_tp8_pv_join_t",
+     "file": "rtl/hdc/nearhbm/ot_qwen_tp8_pv_wide_pair.sv",
+     "sha256": "ed485a9951a534ed7afab3d9acb28a15a57c0117f6ca37b0610aed991fbb61ce"
+    },
+    {
+     "module": "ot_qwen_tp8_pv_wide_ctl_tbf",
+     "file": "rtl/hdc/nearhbm/ot_qwen_tp8_pv_wide_ctl_tbf.sv",
+     "sha256": "2e9106c57311aa9811a0e1daf66778b4785325e94730a21a6ce3eb92d1d05bbe"
+    },
+    {
+     "module": "qkd_ahub_static_dw",
+     "file": "rtl/hdc/nearhbm/qkd_ahub_static_dw.sv",
+     "sha256": "a1eab2e4ec493016c72b0b5a86f4e8a4ad776253aba11dc4a35363273dcc111d"
+    },
+    {
+     "module": "qkd_astk_ep_s_e",
+     "file": "rtl/qwen_sys/kv_plan_leaves_1023/qkd_astk_ep_s_e.sv",
+     "sha256": "319b779a7e1e80b9de03ced9da245e1510c4d82b6ebcdd747a9c8307380f831a"
+    },
+    {
+     "module": "qkd_astk_ep_s_head_e",
+     "file": "rtl/qwen_sys/kv_plan_leaves_1023/qkd_astk_ep_s_head_e.sv",
+     "sha256": "44f1008bd31b9a3bc7bd708d523a8310c14217171f99e7acefc4faa1e64ca95c"
+    },
+    {
+     "module": "qkd_astk_er_owner_st",
+     "file": "rtl/qwen_sys/split_20261014/qkd_astk_er_owner_st.sv",
+     "sha256": "d794b2d8260179ac80891e4952e5180e9371fa45b8f65b0b8babf1114c92a294"
+    },
+    {
+     "module": "qkd_astk_er_owner_st_head",
+     "file": "rtl/qwen_sys/kv_plan_leaves_1023/qkd_astk_er_owner_st_head.sv",
+     "sha256": "5a1cc3b9f078a3120701cdd031ddfad18d0e0f8293bca33cad10e7852ecdb697"
+    },
+    {
+     "module": "qkd_ctrl_kc",
+     "file": "rtl/qwen_sys/kv_die_20261009/qkd_ctrl_strip.sv",
+     "sha256": "affe67bee2e52c1b579a9af12009edb86bcb9653d42f9e51d21037b62ce57d9d"
+    },
+    {
+     "module": "qkd_d2d_cal_seq_pin_bc4",
+     "file": "physical/die_plan/qwen_kvsys/dcal_rom/bind/position2144b19/qkd_d2d_cal_seq_bc4_rom64.sv",
+     "sha256": "34dcdc148a3471eae2a7732b0407b0c8a614b3180d72e3c6a04a09e29d2155e8"
+    },
+    {
+     "module": "qkd_d2d_static_sfm",
+     "file": "rtl/qwen_sys/d2d_static_20261015/ot_qwen_d2d_sfm.sv",
+     "sha256": "5b29156fa01d0412f20dfddf9aa2a128a976d574372c69cbada5c9ebe9a2cbb4"
+    },
+    {
+     "module": "qkd_ectl3_kiss_st_cols",
+     "file": "physical/die_plan/qwen_kvsys/cores/harden/ectlk_q/qkd_ectl3_kiss_st_cols.sv",
+     "sha256": "df18f72b50039f6aad86e4239a7920e6eade03139816f838f48606e6a3a4a3aa"
+    },
+    {
+     "module": "qkd_embgw_boot_s",
+     "file": "rtl/qwen_sys/static_embedding_20261014/qkd_embgw_boot_s.sv",
+     "sha256": "a7f3d504629ada23cd0cacd8a3663e2d9a82c4581077f7fbec8932042a5554a0"
+    },
+    {
+     "module": "qkd_hbm3e_phy_pc4",
+     "file": "physical/die_plan/qwen_kvsys/bind/models/kv_phy_slices.sv",
+     "sha256": "7a41d2d1705e076e7a193ecd50f89b94dc26d0439cc75b35c9959820702d2837"
+    },
+    {
+     "module": "qkd_host_pc_slice_die",
+     "file": "rtl/qwen_sys/split_20261014/qkd_host_pc_slice_die.sv",
+     "sha256": "ef95c410a6a38f8f4f00f862f26b4d1215da8d2011cd363d168916f7a5791863"
+    },
+    {
+     "module": "qkd_host_root_admission_obsx_bo1_c45",
+     "file": "physical/die_plan/qwen_kvsys/bind/kv_host_wi/parent.sv",
+     "sha256": "33e677eac13a96f8330208fac541f9e191b368258a81236995c0d799322be40c"
+    },
+    {
+     "module": "qkd_hp_or2",
+     "file": "rtl/qwen_sys/kv_health_20261019/qkd_hp_or2.sv",
+     "sha256": "ba8bf8a77e52dce6fbc7379e108ae34af537fd980dadbb8d91585e010c26ffdf"
+    },
+    {
+     "module": "qkd_kvs_attn_fl",
+     "file": "rtl/lib/face_land/qkd_kvs_attn_fl_r17.sv",
+     "sha256": "1d5072140fc9e06bb1fd434b31f12773002210c17a36414de41c999751f26f0d"
+    },
+    {
+     "module": "qkd_kvs_ctl",
+     "file": "rtl/qwen_sys/static_kv_die_20261017/qkd_kvs_ctl_nc32.sv",
+     "sha256": "34bd3b3d226932df4d96f7da98e433aa9617a8e373eb3efaf9447d775b857b78"
+    },
+    {
+     "module": "qkd_kvs_emb",
+     "file": "rtl/qwen_sys/static_kv_die_20261017/qkd_kvs_tiles_hroot_ff_k_hl_mu_ba_n32_pj_nc32.sv",
+     "sha256": "30733438e4702242b4bfaf4cb6670769a149feab54266c0aa68d54742fd17f68"
+    },
+    {
+     "module": "qkd_kvs_grp_h_r2c",
+     "file": "physical/die_plan/qwen_kvsys/bind/kv45/group_r2c_native.sv",
+     "sha256": "963182feeba10a8cc970784543d8a79cd7784a16a68e8932934ad675193b592e"
+    },
+    {
+     "module": "qkd_kvs_grp_r2c",
+     "file": "physical/die_plan/qwen_kvsys/bind/kv45/group_r2c_native.sv",
+     "sha256": "38d2ff0ca7c13b6371973ed72ebf8f220e438ce7fdd1f7711d04df11e189c616"
+    },
+    {
+     "module": "qkd_kvs_hroot",
+     "file": "rtl/qwen_sys/static_kv_die_20261017/qkd_kvs_tiles_hroot_ff_k_hl_mu_ba_n32_pj_nc32.sv",
+     "sha256": "67ad7b485c2502335601947ceaa449d60e37b3cf7414307814bc0a510cd4f342"
+    },
+    {
+     "module": "qkd_pll_analog_model",
+     "file": "rtl/qwen_sys/split_20261014/qkd_pll_analog_model.sv",
+     "sha256": "40f3031ae4d67254f7d354f9554d28e84d8a46485c21da4f31323df3cd127183"
+    },
+    {
+     "module": "qkd_pv16_vport_b",
+     "file": "rtl/qwen_sys/kv_bootage_20261019/qkd_pv16_vport_b.sv",
+     "sha256": "e21281c4f87d41a9e2d9d2a74bfb46eeaef0270d610c9e320c34e7e8ba23ab03"
+    },
+    {
+     "module": "qkd_rlyi_258s",
+     "file": "rtl/qwen_sys/split_20261014/qkd_pv_rtrunk.sv",
+     "sha256": "ce079820d860210710a36198d614372d655bc64c94cc2342ad10f9708075ecb0"
+    },
+    {
+     "module": "qkd_seq_core_static_s",
+     "file": "rtl/qwen_sys/static_kv_20261014/qkd_seq_static_s.sv",
+     "sha256": "cdb6800426a248d7ccdbd4444b813c02cf1f4c103df5a1f052c8b8592d7b07f2"
+    },
+    {
+     "module": "qkd_seq_fan_s",
+     "file": "rtl/qwen_sys/static_kv_20261014/qkd_seq_static_s.sv",
+     "sha256": "1d3e1fe6d8e4bdcb4b21455e2659751ee79a66e1be6c426abfaf23140e2ce484"
+    },
+    {
+     "module": "qkd_seq_xs_s",
+     "file": "rtl/qwen_sys/static_kv_20261014/qkd_seq_static_s.sv",
+     "sha256": "10192b5bb396d98ebbcbdb3f70c972bd02429017fa4f99bc48f68e0858d2162d"
+    },
+    {
+     "module": "qkh_head_sstage",
+     "file": "rtl/qwen_sys/split_20261014/qkh_head_stages.sv",
+     "sha256": "a0ec95f3375916790c385fea4c2f58e6021091ca73cd9542169706e14c1deff7"
+    }
+   ]
+  },
+  "n30base": {
+   "sha256": "16ca21444d523ae4d31e367ecf174143300010a97959702a4eb9011ce63e77de",
+   "payload_sha256": "98c19c8ff5e8e8e6616b9b9814475391d3e8c101687bc56de9f4d2eefeca8be1",
+   "proof": {
+    "ot_qwen_tp8_pv_wide_ctl_tbf": "yosys-equiv-induct",
+    "qkd_d2d_static_sfm": "interface-identical",
+    "qkd_host_root_admission_obsx_bo1_c45": "interface-identical",
+    "qkd_pv16_vport_b": "yosys-equiv-induct"
+   },
+   "modules": [
+    {
+     "module": "kv3_astk",
+     "file": "physical/die_plan/qwen_kvsys/plan_of_record/inputs/composed_rtl/c6b9852b87c66735beaa7d419caccbb7c7463f870b6f69849502bdf353e1761a.sv",
+     "sha256": "5e106cd7340692192d9c6f589c30f0f1fc9c33a70bc77b889159fd3dc9efbbc7"
+    },
+    {
+     "module": "ot_qfd_serdes_112g_x6_phy_c45",
+     "file": "physical/die_plan/qwen_kvsys/bind/kv45/serdes_c45.sv",
+     "sha256": "2e46960f347ecd4b9a3894af98dfa42112afa4838afa48afdec8a4d5e8dcddda"
+    },
+    {
+     "module": "ot_qwen_tp8_pv_join_t",
+     "file": "rtl/hdc/nearhbm/ot_qwen_tp8_pv_wide_pair.sv",
+     "sha256": "ed485a9951a534ed7afab3d9acb28a15a57c0117f6ca37b0610aed991fbb61ce"
+    },
+    {
+     "module": "ot_qwen_tp8_pv_wide_ctl_tbf",
+     "file": "rtl/hdc/nearhbm/ot_qwen_tp8_pv_wide_ctl_tbf.sv",
+     "sha256": "2e9106c57311aa9811a0e1daf66778b4785325e94730a21a6ce3eb92d1d05bbe"
+    },
+    {
+     "module": "qkd_ahub_static_dw",
+     "file": "rtl/hdc/nearhbm/qkd_ahub_static_dw.sv",
+     "sha256": "a1eab2e4ec493016c72b0b5a86f4e8a4ad776253aba11dc4a35363273dcc111d"
+    },
+    {
+     "module": "qkd_astk_ep_s_e",
+     "file": "rtl/qwen_sys/kv_plan_leaves_1023/qkd_astk_ep_s_e.sv",
+     "sha256": "2fcb885f421c937ff5bb54271699299c694d15de6edd2b53807c7e0b31adbcc4"
+    },
+    {
+     "module": "qkd_astk_ep_s_head_e",
+     "file": "rtl/qwen_sys/kv_plan_leaves_1023/qkd_astk_ep_s_head_e.sv",
+     "sha256": "44f1008bd31b9a3bc7bd708d523a8310c14217171f99e7acefc4faa1e64ca95c"
+    },
+    {
+     "module": "qkd_astk_er_owner_st",
+     "file": "rtl/qwen_sys/split_20261014/qkd_astk_er_owner_st.sv",
+     "sha256": "01508877dafe559d64f9e1723dd53aa2d4bcd8f13577ea0d63538ee03b31f535"
+    },
+    {
+     "module": "qkd_astk_er_owner_st_head",
+     "file": "rtl/qwen_sys/kv_plan_leaves_1023/qkd_astk_er_owner_st_head.sv",
+     "sha256": "d56331688c9a31b40209c95fc4f50d2ca6a2220284bf1e9539470d752758114a"
+    },
+    {
+     "module": "qkd_ctrl_kc",
+     "file": "rtl/qwen_sys/kv_die_20261009/qkd_ctrl_strip.sv",
+     "sha256": "affe67bee2e52c1b579a9af12009edb86bcb9653d42f9e51d21037b62ce57d9d"
+    },
+    {
+     "module": "qkd_d2d_cal_seq_pin_bc4",
+     "file": "physical/die_plan/qwen_kvsys/dcal_rom/bind/position2144b19/qkd_d2d_cal_seq_bc4_rom64.sv",
+     "sha256": "34dcdc148a3471eae2a7732b0407b0c8a614b3180d72e3c6a04a09e29d2155e8"
+    },
+    {
+     "module": "qkd_d2d_static_sfm",
+     "file": "rtl/qwen_sys/d2d_static_20261015/ot_qwen_d2d_sfm.sv",
+     "sha256": "5b29156fa01d0412f20dfddf9aa2a128a976d574372c69cbada5c9ebe9a2cbb4"
+    },
+    {
+     "module": "qkd_ectl3_kiss_st_cols",
+     "file": "physical/die_plan/qwen_kvsys/cores/harden/ectlk_q/qkd_ectl3_kiss_st_cols.sv",
+     "sha256": "d008bfc70d05007c77ef1d2073831cc792854c7736fed7867fec4bbcc8594508"
+    },
+    {
+     "module": "qkd_embgw_boot_s",
+     "file": "rtl/qwen_sys/static_embedding_20261014/qkd_embgw_boot_s.sv",
+     "sha256": "a7f3d504629ada23cd0cacd8a3663e2d9a82c4581077f7fbec8932042a5554a0"
+    },
+    {
+     "module": "qkd_hbm3e_phy_pc4",
+     "file": "physical/die_plan/qwen_kvsys/bind/models/kv_phy_slices.sv",
+     "sha256": "7a41d2d1705e076e7a193ecd50f89b94dc26d0439cc75b35c9959820702d2837"
+    },
+    {
+     "module": "qkd_host_pc_slice_die",
+     "file": "rtl/qwen_sys/split_20261014/qkd_host_pc_slice_die.sv",
+     "sha256": "d69817922d62ab4bd182719498a38e7848a0dd99ad9e2ea0c3f944e092db005d"
+    },
+    {
+     "module": "qkd_host_root_admission_obsx_bo1_c45",
+     "file": "physical/die_plan/qwen_kvsys/bind/kv_host_wi/parent.sv",
+     "sha256": "33e677eac13a96f8330208fac541f9e191b368258a81236995c0d799322be40c"
+    },
+    {
+     "module": "qkd_hp_or2",
+     "file": "rtl/qwen_sys/kv_health_20261019/qkd_hp_or2.sv",
+     "sha256": "ba8bf8a77e52dce6fbc7379e108ae34af537fd980dadbb8d91585e010c26ffdf"
+    },
+    {
+     "module": "qkd_kvs_attn_fl",
+     "file": "rtl/lib/face_land/qkd_kvs_attn_fl_r17.sv",
+     "sha256": "1d5072140fc9e06bb1fd434b31f12773002210c17a36414de41c999751f26f0d"
+    },
+    {
+     "module": "qkd_kvs_ctl",
+     "file": "rtl/qwen_sys/static_kv_die_20261017/qkd_kvs_ctl_nc32.sv",
+     "sha256": "34bd3b3d226932df4d96f7da98e433aa9617a8e373eb3efaf9447d775b857b78"
+    },
+    {
+     "module": "qkd_kvs_emb",
+     "file": "rtl/qwen_sys/static_kv_die_20261017/qkd_kvs_tiles_hroot_ff_k_hl_mu_ba_n32_pj_nc32.sv",
+     "sha256": "30733438e4702242b4bfaf4cb6670769a149feab54266c0aa68d54742fd17f68"
+    },
+    {
+     "module": "qkd_kvs_grp_h_r2c",
+     "file": "physical/die_plan/qwen_kvsys/bind/kv45/group_r2c_native.sv",
+     "sha256": "963182feeba10a8cc970784543d8a79cd7784a16a68e8932934ad675193b592e"
+    },
+    {
+     "module": "qkd_kvs_grp_r2c",
+     "file": "physical/die_plan/qwen_kvsys/bind/kv45/group_r2c_native.sv",
+     "sha256": "905680a6b549bcd9ac92d89e242b1b672e7981862d877a1fcfd39f17fd5c6d42"
+    },
+    {
+     "module": "qkd_kvs_hroot",
+     "file": "rtl/qwen_sys/static_kv_die_20261017/qkd_kvs_tiles_hroot_ff_k_hl_mu_ba_n32_pj_nc32.sv",
+     "sha256": "67ad7b485c2502335601947ceaa449d60e37b3cf7414307814bc0a510cd4f342"
+    },
+    {
+     "module": "qkd_pll_analog_model",
+     "file": "rtl/qwen_sys/split_20261014/qkd_pll_analog_model.sv",
+     "sha256": "40f3031ae4d67254f7d354f9554d28e84d8a46485c21da4f31323df3cd127183"
+    },
+    {
+     "module": "qkd_pv16_vport_b",
+     "file": "rtl/qwen_sys/kv_bootage_20261019/qkd_pv16_vport_b.sv",
+     "sha256": "e21281c4f87d41a9e2d9d2a74bfb46eeaef0270d610c9e320c34e7e8ba23ab03"
+    },
+    {
+     "module": "qkd_rlyi_258s",
+     "file": "rtl/qwen_sys/split_20261014/qkd_pv_rtrunk.sv",
+     "sha256": "ce079820d860210710a36198d614372d655bc64c94cc2342ad10f9708075ecb0"
+    },
+    {
+     "module": "qkd_seq_core_static_s",
+     "file": "rtl/qwen_sys/static_kv_20261014/qkd_seq_static_s.sv",
+     "sha256": "cdb6800426a248d7ccdbd4444b813c02cf1f4c103df5a1f052c8b8592d7b07f2"
+    },
+    {
+     "module": "qkd_seq_fan_s",
+     "file": "rtl/qwen_sys/static_kv_20261014/qkd_seq_static_s.sv",
+     "sha256": "1d3e1fe6d8e4bdcb4b21455e2659751ee79a66e1be6c426abfaf23140e2ce484"
+    },
+    {
+     "module": "qkd_seq_xs_s",
+     "file": "rtl/qwen_sys/static_kv_20261014/qkd_seq_static_s.sv",
+     "sha256": "10192b5bb396d98ebbcbdb3f70c972bd02429017fa4f99bc48f68e0858d2162d"
+    },
+    {
+     "module": "qkh_head_sstage",
+     "file": "rtl/qwen_sys/split_20261014/qkh_head_stages.sv",
+     "sha256": "a0ec95f3375916790c385fea4c2f58e6021091ca73cd9542169706e14c1deff7"
+    }
+   ]
+  }
+ }
+}

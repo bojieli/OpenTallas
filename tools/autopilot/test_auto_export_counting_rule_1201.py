@@ -81,6 +81,7 @@ def test_merged_drc_records_run_in_parallel_and_never_twice(tmp_path, monkeypatc
     units = [dict(die="s81", element="e%d" % i, odb_sha="%d" % i * 8) for i in range(3)]
     ran, pub = [], []
     held = Q.claim(Q.name_of(units[0]))
+    monkeypatch.setattr(Q, "room_for", lambda n: True)
     n = Q.run_pending(units, units, 6, one=lambda u, a: ran.append(u["element"]) or {"verdict": "PASS"}, pub=lambda r: pub.append(r))
     held.close()
     assert n == 2 and sorted(ran) == ["e1", "e2"] and len(pub) == 2

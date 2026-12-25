@@ -8,18 +8,9 @@
   assign y=a&b;
 endmodule
 
-(* keep_hierarchy="yes" *) module ot_qwen_cal_runreg(input wire ck,rst_n,d, output reg q);
-  always @(posedge ck or negedge rst_n) if(!rst_n) q<=1'b0; else q<=d;
-endmodule
-
 module ot_qwen_d2d_cal_sysface32 #(
   parameter integer NE=32, AW=$clog2(NE), G=NE/16, NB=(NE+31)/32,
-  parameter integer MUT=0,
-  // RUNDUP=1 (opt-in, default 0 = unchanged netlist): a second `running`
-  // register run_c, same reset and next-state function as `running`, drives
-  // fire/cnt-decrement so the long calendar/table-write fanout of `running`
-  // no longer sits on the rep/cur/cnt setup paths. run_c==running every cycle.
-  parameter integer RUNDUP=0
+  parameter integer MUT=0
 ) (
   input wire ck,
   // reset 0: control+rep/bcur <=32FF; 1:cur32FF; 2:cnt14FF;
@@ -114,26 +105,11 @@ module ot_qwen_d2d_cal_sysface32 #(
   reg [13:0] cnt;
   reg [4:0] rep,bcur;
   reg [AW:0] ptr;
-  wire run_f;
-  wire fire=run_f&&cnt==14'd1;
+  wire fire=running&&cnt==14'd1;
   wire step=rep==0&&!cur[17];
   wire [5+2*G-1:0] adv;
   for(i=0;i<5+2*G;i=i+1) begin:g_advance
     ot_qwen_syscal32_and u_advance(.a(fire),.b(step),.y(adv[i]));
-  end
-  if(RUNDUP!=0) begin:g_rundup
-    // The copy lives behind a non-flattened module boundary so synthesis
-    // cannot merge it back into `running` (identical flops are merged otherwise).
-    wire run_c, run_d;
-    assign run_d=halt_k[5]?1'b0:start_k[5]?1'b1:(fire&&rep==0&&cur[17]&&MUT!=7)?1'b0:run_c;
-    ot_qwen_cal_runreg u_run_c(.ck(ck),.rst_n(rst_n[0]),.d(run_d),.q(run_c));
-    assign run_f=run_c;
-`ifdef OT_FORMAL
-    // one-step inductive invariant: both registers hold the same value
-    always @* assert(run_c==running);
-`endif
-  end else begin:g_norundup
-    assign run_f=running;
   end
   always @(posedge ck or negedge rst_n[0]) begin
     if(!rst_n[0]) begin
@@ -174,7 +150,7 @@ module ot_qwen_d2d_cal_sysface32 #(
     if(!rst_n[2]) cnt<=0;
     else if(!halt_k[4]&&start_k[4]) cnt<=first[31:18];
     else if(!halt_k[4]&&adv[4]) cnt<=nxt[31:18];
-    else if(!halt_k[4]&&run_f&&cnt!=1) cnt<=cnt-1'b1;
+    else if(!halt_k[4]&&running&&cnt!=1) cnt<=cnt-1'b1;
   always @(posedge ck or negedge rst_n[0])
     if(!rst_n[0]) begin rep<=0;bcur<=0;end
     else if(!halt_k[3]&&start_k[3]) begin rep<=first[4:0];bcur<=first[9:5];end

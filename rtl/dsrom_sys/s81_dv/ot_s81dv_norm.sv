@@ -772,7 +772,19 @@ module ot_s81dv_xfin #(
     // fan-out becomes two placed hops.  rb_* and e_* leave one cycle later (consumers are valid-qualified); the result
     // clear (epd, e_v) follows the delayed go; the finish faults are ignored in the delayed-go cycle (stale, sticky).
     // DLV = 0 is the previous form bit for bit.
+    // DLV = 2 / 3 (SVC-RTL 12-25, for finish-core rows wider than one hop from the landing registers): DLV - 1 more stages in front
+    // of every core's own copy (g_dlvx_n.g_x[k] for u_f, g_cp[c].g_dlvx_e.g_x[k] for u_e, the last stage is
+    // g_dlvx_n / g_dlvx_e *_r; valid, tag, base, data, go and eps together),
+    // so each stage can sit part of the way.  rb_*, e_* and the finish faults leave DLV - 1 cycles later than with DLV = 1, all by
+    // the same amount; the result clear and the window that ignores the previous go's finish faults follow the delayed go.
+    // Select per plan row with the bare define OT_S81DV_XF_DLV1 / 2 / 3 (none = 1); price: slice_source.xfin_delivery_contract.
+`ifdef OT_S81DV_XF_DLV3
+    parameter integer DLV = 3,
+`elsif OT_S81DV_XF_DLV2
+    parameter integer DLV = 2,
+`else
     parameter integer DLV = 1,
+`endif
     // FAM-S81-SLICE-R6 11-23 (COORD all-causes ruling; S81-DIE-R5 398cc43ec9b): XFP = 1 clocks the rb_* / e_* / fault
     // output stage on the RISING edge (+1 cycle on rstd, ENG totals and fault; consumers are valid-qualified, the compiler
     // edge is dv_layer_compile XFIN last_partial_to_rstd).  The falling-edge face gave the finish-core -> u_xr hop
@@ -1012,8 +1024,68 @@ module ot_s81dv_xfin #(
         end
     endgenerate
     wire [2:0] nf_v; wire [3*8-1:0] nf_b; wire [3*NVL*32-1:0] nf_d; wire nf_go; wire [31:0] nf_eps;
+    generate if (DLV < 0 || DLV > 3) begin : g_dlv_bad
+        OT_S81DV_XF_DLV_must_be_0_to_3 u_bad_parameter ();
+    end endgenerate
+`ifdef OT_S81DV_XF_DLV3
+`define OT_S81DV_XF_DLV_CHK
+`endif
+`ifdef OT_S81DV_XF_DLV2
+`ifdef OT_S81DV_XF_DLV_CHK
+    OT_S81DV_XF_DLV2_and_DLV3_are_exclusive u_bad_define ();
+`endif
+`define OT_S81DV_XF_DLV_CHK
+`endif
+`ifdef OT_S81DV_XF_DLV1
+`ifdef OT_S81DV_XF_DLV_CHK
+    OT_S81DV_XF_DLV1_excludes_DLV2_and_DLV3 u_bad_define1 ();
+`endif
+`endif
+`undef OT_S81DV_XF_DLV_CHK
     generate
-        if (DLV != 0) begin : g_dlv_n
+        if (DLV > 1) begin : g_gox
+            (* keep *) reg [DLV-2:0] go_xr;    // go of the result clear, one bit a stage
+            wire go_mid;                       // a go is in one of the extra stages (between go_c / DLQ and go_f)
+            always @(posedge clk) go_xr <= {go_xr, dq_go};
+`ifdef OT_S81DV_MUT_DLVF    // bench mutant: the fault window does not follow the delayed go
+            assign go_mid = 1'b0;
+`else
+            assign go_mid = |go_xr;
+`endif
+        end
+    endgenerate
+    generate
+        if (DLV > 1) begin : g_dlvx_n
+            wire [2:0] w_v [0:DLV-1]; wire [3*8-1:0] w_b [0:DLV-1]; wire [3*NVL*32-1:0] w_d [0:DLV-1];
+            wire w_go [0:DLV-1]; wire [31:0] w_eps [0:DLV-1];
+            assign w_v[0] = dq_v & {3{!dq_md}}; assign w_b[0] = dq_b; assign w_d[0] = dq_d; assign w_go[0] = dq_go; assign w_eps[0] = dq_eps;
+            for (genvar kx = 0; kx < DLV - 1; kx = kx + 1) begin : g_x
+                (* keep *) reg [2:0] v_x; (* keep *) reg [3*8-1:0] b_x; (* keep *) reg [3*NVL*32-1:0] d_x;
+                (* keep *) reg go_x; (* keep *) reg [31:0] eps_x;
+                always @(posedge clk or negedge rstn) if (!rstn) v_x <= 3'b000; else v_x <= w_v[kx];
+                always @(posedge clk) begin b_x <= w_b[kx]; d_x <= w_d[kx]; go_x <= w_go[kx]; eps_x <= w_eps[kx]; end
+`ifdef OT_S81DV_MUT_DLVD    // bench mutant: the extra stages delay only the data
+                assign w_v[kx+1] = w_v[kx]; assign w_b[kx+1] = w_b[kx]; assign w_go[kx+1] = w_go[kx]; assign w_eps[kx+1] = w_eps[kx];
+`else
+                assign w_v[kx+1] = v_x; assign w_b[kx+1] = b_x; assign w_eps[kx+1] = eps_x;
+`ifdef OT_S81DV_MUT_DLVG    // bench mutant: go is not delayed with its data
+                assign w_go[kx+1] = w_go[kx];
+`else
+                assign w_go[kx+1] = go_x;
+`endif
+`endif
+                assign w_d[kx+1] = d_x;
+            end
+            reg go_fr;
+            always @(posedge clk) go_fr <= g_gox.go_xr[DLV-2];
+            assign go_f = go_fr;
+            (* keep *) reg [2:0] v_r; (* keep *) reg [3*8-1:0] b_r; (* keep *) reg [3*NVL*32-1:0] d_r;
+            (* keep *) reg go_r; (* keep *) reg [31:0] eps_r;
+            always @(posedge clk or negedge rstn) if (!rstn) v_r <= 3'b000; else v_r <= w_v[DLV-1];
+            always @(posedge clk) begin b_r <= w_b[DLV-1]; d_r <= w_d[DLV-1]; go_r <= w_go[DLV-1]; eps_r <= w_eps[DLV-1]; end
+            assign nf_v = v_r; assign nf_b = b_r; assign nf_d = d_r; assign nf_go = go_r; assign nf_eps = eps_r;
+        end
+        if (DLV == 1) begin : g_dlv_n
             reg go_fr;
             always @(posedge clk) go_fr <= dq_go;
             assign go_f = go_fr;
@@ -1022,7 +1094,8 @@ module ot_s81dv_xfin #(
             always @(posedge clk or negedge rstn) if (!rstn) v_r <= 3'b000; else v_r <= dq_v & {3{!dq_md}};
             always @(posedge clk) begin b_r <= dq_b; d_r <= dq_d; go_r <= dq_go; eps_r <= dq_eps; end
             assign nf_v = v_r; assign nf_b = b_r; assign nf_d = d_r; assign nf_go = go_r; assign nf_eps = eps_r;
-        end else begin : g_dlv_n0
+        end
+        if (DLV == 0) begin : g_dlv_n0
             assign go_f = dq_go;
             assign nf_v = dq_v & {3{!dq_md}}; assign nf_b = dq_b; assign nf_d = dq_d; assign nf_go = dq_go;
             assign nf_eps = dq_eps;
@@ -1048,13 +1121,41 @@ module ot_s81dv_xfin #(
                 assign fv[pp] = dq_md && dq_v[pp] && dq_b[pp * 8 + 4 +: 2] == cc && dq_b[pp * 8 + 6 +: 2] != 2'd3;
             end
             wire [2:0] ef_v; wire [3*2-1:0] ef_t; wire [3*8-1:0] ef_b; wire [3*NVL*32-1:0] ef_d; wire ef_go;
-            if (DLV != 0) begin : g_dlv_e
+            if (DLV > 1) begin : g_dlvx_e
+                wire [2:0] w_v [0:DLV-1]; wire [3*2-1:0] w_t [0:DLV-1]; wire [3*8-1:0] w_b [0:DLV-1];
+                wire [3*NVL*32-1:0] w_d [0:DLV-1]; wire w_go [0:DLV-1];
+                assign w_v[0] = fv; assign w_t[0] = ft; assign w_b[0] = fb; assign w_d[0] = dq_d; assign w_go[0] = dq_go;
+                for (genvar kx = 0; kx < DLV - 1; kx = kx + 1) begin : g_x
+                    (* keep *) reg [2:0] v_x; (* keep *) reg [3*2-1:0] t_x; (* keep *) reg [3*8-1:0] b_x;
+                    (* keep *) reg [3*NVL*32-1:0] d_x; (* keep *) reg go_x;
+                    always @(posedge clk or negedge rstn) if (!rstn) v_x <= 3'b000; else v_x <= w_v[kx];
+                    always @(posedge clk) begin t_x <= w_t[kx]; b_x <= w_b[kx]; d_x <= w_d[kx]; go_x <= w_go[kx]; end
+`ifdef OT_S81DV_MUT_DLVD
+                    assign w_v[kx+1] = w_v[kx]; assign w_t[kx+1] = w_t[kx]; assign w_b[kx+1] = w_b[kx]; assign w_go[kx+1] = w_go[kx];
+`else
+                    assign w_v[kx+1] = v_x; assign w_t[kx+1] = t_x; assign w_b[kx+1] = b_x;
+`ifdef OT_S81DV_MUT_DLVG
+                    assign w_go[kx+1] = w_go[kx];
+`else
+                    assign w_go[kx+1] = go_x;
+`endif
+`endif
+                    assign w_d[kx+1] = d_x;
+                end
+                (* keep *) reg [2:0] v_r; (* keep *) reg [3*2-1:0] t_r; (* keep *) reg [3*8-1:0] b_r;
+                (* keep *) reg [3*NVL*32-1:0] d_r; (* keep *) reg go_r;
+                always @(posedge clk or negedge rstn) if (!rstn) v_r <= 3'b000; else v_r <= w_v[DLV-1];
+                always @(posedge clk) begin t_r <= w_t[DLV-1]; b_r <= w_b[DLV-1]; d_r <= w_d[DLV-1]; go_r <= w_go[DLV-1]; end
+                assign ef_v = v_r; assign ef_t = t_r; assign ef_b = b_r; assign ef_d = d_r; assign ef_go = go_r;
+            end
+            if (DLV == 1) begin : g_dlv_e
                 (* keep *) reg [2:0] v_r; (* keep *) reg [3*2-1:0] t_r; (* keep *) reg [3*8-1:0] b_r;
                 (* keep *) reg [3*NVL*32-1:0] d_r; (* keep *) reg go_r;
                 always @(posedge clk or negedge rstn) if (!rstn) v_r <= 3'b000; else v_r <= fv;
                 always @(posedge clk) begin t_r <= ft; b_r <= fb; d_r <= dq_d; go_r <= dq_go; end
                 assign ef_v = v_r; assign ef_t = t_r; assign ef_b = b_r; assign ef_d = d_r; assign ef_go = go_r;
-            end else begin : g_dlv_e0
+            end
+            if (DLV == 0) begin : g_dlv_e0
                 assign ef_v = fv; assign ef_t = ft; assign ef_b = fb; assign ef_d = dq_d; assign ef_go = dq_go;
             end
             wire er_v; wire [31:0] er_hh, er_kk, er_dd;
@@ -1134,13 +1235,25 @@ module ot_s81dv_xfin #(
     // DLV = 1: the finish faults (rf, cf: sticky until their own, delayed go) still show the previous go in the go_f cycle
     wire fin_f;
     generate
-        if (FLR != 0) begin : g_flr
+        if (DLV > 1 && FLR != 0) begin : g_flrx
+            (* keep *) reg rf_r; (* keep *) reg [3:0] cf_r;
+            wire go_w = go_c || go_q2 || g_gox.go_mid || go_f;   // the previous go's sticky core faults stay visible until the delayed go arrives
+            always @(posedge clk or negedge rstn)
+                if (!rstn) begin rf_r <= 1'b0; cf_r <= 4'd0; end
+                else begin rf_r <= rf && !go_w; cf_r <= cf & {4{!go_w}}; end
+            assign fin_f = rf_r || (|cf_r);
+        end
+        if (DLV > 1 && FLR == 0) begin : g_flrx0
+            assign fin_f = !(go_c || go_q2 || g_gox.go_mid || go_f) && (rf || (|cf));
+        end
+        if (DLV <= 1 && FLR != 0) begin : g_flr
             (* keep *) reg rf_r; (* keep *) reg [3:0] cf_r;
             always @(posedge clk or negedge rstn)
                 if (!rstn) begin rf_r <= 1'b0; cf_r <= 4'd0; end
                 else begin rf_r <= rf && !go_f && !go_c && !go_q2; cf_r <= cf & {4{!go_f && !go_c && !go_q2}}; end
             assign fin_f = rf_r || (|cf_r);
-        end else begin : g_flr0
+        end
+        if (DLV <= 1 && FLR == 0) begin : g_flr0
             assign fin_f = !go_f && !(DLQ != 0 && (go_c || go_q2)) && (rf || (|cf));
         end
     endgenerate

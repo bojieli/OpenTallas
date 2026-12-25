@@ -1125,15 +1125,20 @@ def write_lec_options(kd, rec, mod, modern):
     {"superset_vec": bool} -> KIT/lec_options.json, the same file and schema gen_phys type kits write.  lec_async.sh
     (start / watch / identity) and legacy_gate.py lec read it, so OT_LEC_SUPERSET_VEC no longer depends on who
     launched the kit (bksel P pk2: EQUIVALENT with it, UNPROVEN 204 o_line points without).  The proof receipts still
-    gate it (lec.py superset_vec.all_shown).  No opt-in: no file (a regenerated kit drops a stale one)."""
+    gate it (lec.py superset_vec.all_shown).  No opt-in: no file (a regenerated kit drops a stale one).
+    "gold_frontend": "verilog" | "slang" = the reader of the RTL side (legacy_gate.py passes it to lec.py); without it
+    lec.py takes the reader that synthesis did not use.  The same reader on both sides cannot see a misread RTL."""
     opts = rec.get("lec", {})
-    if not isinstance(opts, dict) or set(opts) - {"superset_vec"} or any(type(v) is not bool for v in opts.values()):
-        raise SystemExit(f"{mod}: recipe lec accepts only boolean superset_vec")
+    if (not isinstance(opts, dict) or set(opts) - {"superset_vec", "gold_frontend"}
+            or type(opts.get("superset_vec", False)) is not bool
+            or opts.get("gold_frontend", "slang") not in ("verilog", "slang")):
+        raise SystemExit(f"{mod}: recipe lec accepts only boolean superset_vec and gold_frontend verilog | slang")
     path = Path(kd) / "lec_options.json"
-    if opts.get("superset_vec", False):
+    keep = {k: v for k, v in opts.items() if v is not False}
+    if keep:
         if not modern:
-            raise SystemExit(f"{mod}: recipe lec.superset_vec needs the modern kit (lec.py + lec_async.sh)")
-        path.write_text(json.dumps(dict(superset_vec=True), sort_keys=True) + "\n")
+            raise SystemExit(f"{mod}: recipe lec.{sorted(keep)[0]} needs the modern kit (lec.py + lec_async.sh)")
+        path.write_text(json.dumps(keep, sort_keys=True) + "\n")
     elif path.exists():
         path.unlink()
 
@@ -2332,10 +2337,13 @@ def main():
         print("face_hold_pad: " + json.dumps(face_hold_pad.stage(kd, REPO / _fhp if not Path(str(_fhp)).is_absolute() else _fhp)),
               file=sys.stderr)
     _sp = a.seam_pad or rec.get("seam_pad")
-    if _sp:                                     # SEAM-PAD-R3: per-pin parent-seam hold (LOCAL_PASS_NEEDS_PARENT cores)
+
+    def _seam_pad(hook):                        # SEAM-PAD-R3: per-pin parent-seam hold (LOCAL_PASS_NEEDS_PARENT cores)
         import seam_pad_per_pin
-        print("seam_pad: " + json.dumps(seam_pad_per_pin.stage(kd, REPO / _sp if not Path(str(_sp)).is_absolute() else _sp)),
-              file=sys.stderr)
+        print("seam_pad: " + json.dumps(seam_pad_per_pin.stage(kd, REPO / _sp if not Path(str(_sp)).is_absolute() else _sp,
+                                                               hook=hook)), file=sys.stderr)
+    if _sp and not rt:                          # with regional taps the PRE_CTS script is written further down
+        _seam_pad("hold_budget.tcl")
     land = rec.get("land_slots") or {}
     if land:
         payload,fgc=land_slot_contract(rec,buses_in)
@@ -2600,6 +2608,8 @@ def main():
            *(flow_cfg if modern else [])]
     if rt:
         (kd / "regional_pre_cts.tcl").write_text("source /work/face_capture_release.tcl\nsource /work/regional_taps.tcl\n")
+        if _sp:
+            _seam_pad("regional_pre_cts.tcl")
         cfg += ["export PRE_CTS_TCL = /work/regional_pre_cts.tcl"]
         # KW-FIX-24/LEAFOPT (COORD 21:0x (1)): the planned trunk / H-tree / regional taps own the clock tree
         core_flow.leaf_repeat_plan_optout(cfg, "S81 regional-tap kit")
