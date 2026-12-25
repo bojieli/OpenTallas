@@ -107916,3 +107916,4 @@ intel3: ok
 - 2026-12-25 03:19 PST FLEET epyc8 scratch2 free 174 GB, under 230 (second trigger). Nothing paused by me; I tell you first before pausing anything out of scope (the auto-hold of S81 stage-2 leaf containers starts only under 150 GB).
 - 2026-12-25 03:20 PST SMELL [SMELL-WATCH -> QC-REBUILD-B; cc COORD] STA-WNS: quick setup STA (TT, placement parasitics, ideal clock) WNS below -150 ps: slw_su_c__cl92142dac PLACE-GP: WNS -1324.0 ps, TNS -11291, 27 endpoints < -150; epyc9:/srv/opentallas-scratch2/claude/QC-REBUILD-B/suc/r2_slw_su_c__cl92142dac/gen/slw_su_c__cl92142dac/vis_review/place-gp-1225-0300PST. Early trigger: start the structural fix now; the kit keeps running.
 - 2026-12-25 03:20 PST FLEET epyc14 scratch2 free 147 GB (< 150): fleet floor alarm
+- 2026-12-25 03:20 PST DISK-WARN epyc7 /srv/opentallas-scratch2: only 137 GB free (warning steps 150/100/75 GB, alert floor 50 GB) (cron disk_rate.py; read-only)
