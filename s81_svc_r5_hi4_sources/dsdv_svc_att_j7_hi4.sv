@@ -652,6 +652,9 @@ module dsdv_svc_att_j7_hi4 #(
     // start; and the free-running phase rounds the P start up by 0 or 1 clock, by the edge on which this slice's reset released.  The
     // phase set here is the parity of gd + gdx, counted from the CFG frame.  CFG and GO reach a slice over the same path, so for one GO
     // the rounding is the same in every slice and for every gdx.  Send it once, with the engine idle and before the first GO.
+    // It is an ordinary CFG frame otherwise: wb, stack, allq and the P.V owner load from it too, so it must carry their real values
+    // (compiler: boot_cfg).  A frame during a job is not caught here; the compiler sends it only at boot.  gd <= 33 in both role
+    // tables and gdx <= 127, so the 8-bit sum cannot wrap.
 `ifdef OT_SVC_GDX
     reg [6:0] gdx_r; reg [7:0] gd_s; reg cal_sync, cal_ph;
     wire gdx_ld = hdr_mine && h_type == 4'd12 && q_d[170];
@@ -1605,14 +1608,18 @@ module dsdv_svc_att_j7_hi4 #(
                 eq_v <= rc <= 10'(H);
 `endif
                 ekv_v <= rc <= nbeat;
-                                  // a row not landed at its release cycle
+`ifndef OT_SVC_EIX
+                if (rc <= nbeat && |rel_bad) fc[10] <= 1'b1;                  // a row not landed at its release cycle
+`endif
 `ifdef OT_SVC_NATIVE_RT2_CALENDAR
 `else
                 if (rc >= 10'(H) && rc >= nbeat) run <= 1'b0;
 `endif
                 rc <= rc + 1'b1;
             end
+`ifdef OT_SVC_EIX
             if (ea_c && |rel_bad) fc[10] <= 1'b1;                     // (row check at the memory read)
+`endif
             if (ee_j && !ej_ready) fc[11] <= 1'b1;
             if (ee_q && !eq_ready) fc[12] <= 1'b1;
             if (ee_k && !kv_ready) fc[13] <= 1'b1;
