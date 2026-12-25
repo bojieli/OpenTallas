@@ -85255,3 +85255,4 @@ intel3: ok
 - 2026-12-25 09:43 PST FLEET-FIX DISKWATCH epyc8 /srv/opentallas-scratch2 free 59 GB (< 60). Biggest writers (10 s): $mb $x pid $pid $(tr 0   < /proc/$pid/cmdline 2>/dev/null | cut -c1-120);$mb $x pid $pid $(tr 0   < /proc/$pid/cmdline 2>/dev/null | cut -c1-120);
 - OPS-LANE 09:44 PST trend: epyc10 scratch2 128785 MB (floor 50 GB), epyc14 scratch2 95018 MB (floor 150 GB).
 - OPS-LANE 09:44 PST trend: intel3 scratch2 88595 MB.
+- 2026-12-25 09:44 PST FLEET hub scratch2 free is back above 100 GB (109 GB).

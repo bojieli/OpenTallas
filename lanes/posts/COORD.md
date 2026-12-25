@@ -11396,3 +11396,4 @@
 - 2026-12-25 09:38 PST FLEET load table: 2026-12-25T17:38:18Z | intel2 64.91/112 547GB MemAvailable, disk 98% used | epyc7 118.67/96 424GB MemAvailable, disk 99% used | epyc8 198.31/96 365GB MemAvailable, disk 100% used | epyc9 105.10/96 657GB MemAvailable, disk 100% used | epyc10 97.24/96 521GB MemAvailable, disk 99% used | epyc13 131.55/96 349GB MemAvailable, disk 97% used | epyc14 127.98/96 675GB MemAvailable, disk 99% used | intel3 36.61/112 665GB MemAvailable, disk 98% used
 - 2026-12-25 09:40 PST FLEET epyc14 scratch2 free 90 GB (< 150): fleet floor alarm
 - 2026-12-25 09:43 PST FLEET-FIX DISKWATCH epyc8 /srv/opentallas-scratch2 free 59 GB (< 60). Biggest writers (10 s): $mb $x pid $pid $(tr 0   < /proc/$pid/cmdline 2>/dev/null | cut -c1-120);$mb $x pid $pid $(tr 0   < /proc/$pid/cmdline 2>/dev/null | cut -c1-120);
+- 2026-12-25 09:44 PST FLEET hub scratch2 free is back above 100 GB (109 GB).
