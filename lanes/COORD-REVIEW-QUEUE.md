@@ -105155,3 +105155,5 @@ intel3: ok
   - epyc7 pid 2168093 460 h lane CODEX-AC (last post 424 h ago): bash watch_sta.sh epyc7
   - epyc7 pid 2168104 460 h lane CODEX-AC (last post 424 h ago): bash watch_sta.sh epyc7
   - epyc9 pid 1849711 460 h lane CODEX-AC (last post 424 h ago): bash watch_sta.sh epyc9
+- 2026-12-24 17:17 PST PLATEAU-ACT [PLATEAU-ACT -> QC-ALLFIX, QC-PUB; cc COORD] hand to DRC repair / ECO-route: 1 kit(s): glue intel2 oth-ubuntu-1479017-1798128807: DRT flat but low (3 violations, best fell 0.0 % (< 5 %) over the last 19 iterations (3.1 h)): ECO-route AT DRT END on the final 5_2_route.odb (none exists before), not now; ECO-HANDOFF (report-only, auto at <= 20 violations): would arm QC-DRT-ECO waiter.sh glue /srv/opentallas-scratch2/claude/QC-PIPE-RTL/ptG4 intel2; ECO stops after ONE attempt gaining < 5 % (P-ECO-NO-GAIN) and the type returns to the die integrator as a structural row. Evidence lanes/PLATEAU-ACT.tsv.
+  [redirect] QC-ALLFIX -> QC-PUB (dead lane per LIVE-LANES.tsv; die integrator)
