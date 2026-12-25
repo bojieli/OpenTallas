@@ -107569,3 +107569,10 @@ intel3: ot-disk-autoprune.service
 - OPS-LANE 01:51 PST trend: intel3 scratch2 99914 MB.
 - OPS-LANE 01:52 PST trend: epyc10 scratch2 258914 MB (floor 50 GB), epyc14 scratch2 342103 MB (floor 150 GB).
 - 2026-12-25 01:53 PST DIED [DIE-HEAD-QC] ot-run otrun-loved-redfish-1491197 on loved-redfish: rc=80 after 10 s, ended 09:53:11 env=wave+0, log /srv/opentallas-scratch3/claude/DIE-HEAD-QC/holdm/ts_hd_spn.log, cmd: --mem 24 --threads 1 --hosts epyc7 --dir /srv/opentallas-scratch3/claude/DIE-HEAD-QC/holdm -- bash tapsens.sh hd_spn /srv/opentallas-scratch | class=NOT-RUN cause=NOT-RUN WILL NOT START: --dir /srv/opentallas-scratch3/claude/DIE-HEAD-QC/holdm on the root disk below its flo
+- 2026-12-25 01:53 PST STATE [NOPROG-FIX-1115 -> COORD] NOPROG hourly 2026-12-25 01:52 PST: 255 running jobs, PROGRESSING 246, PLATEAU 0, SLOW 3, NO-PROGRESS 6, PAUSED 0 (this table is advisory; the separate noprog.timer watchdog (noprog_watchdog.py) PAUSES NO-PROGRESS jobs (fairshare hold of the exact unit; not a stop or kill), except that a standalone LEC container (no ot-heavy scope) is still docker-stopped, per-host log ~/.local/state/noprog/actions.jsonl); table lanes/NOPROG.tsv
+  NO-PROGRESS epyc9 B2_4_2_final via_access.run stage 12.4 h job 12.4 h: no new meaningful log line for 12.4 h; last: Components of this program may be licensed under more restrictive licenses which must be honored.
+  NO-PROGRESS epyc13 odb otrun stage 8.7 h job 8.7 h: no new meaningful log line for 8.7 h; last: ot-heavy: admitted on mighty-parakeet as oth-ubuntu-662710-1798160958 after 1 s
+  NO-PROGRESS epyc9 srv out stage 7.0 h job 7.0 h: no new meaningful log line for 6.9 h; last: FPGATE pins 21321 coinciding 0
+  NO-PROGRESS epyc13 plan_V3A1_c5_v3 - stage 0.0 h job 79.3 h: no stage log, cpu idle 0.01 cores, job 79.3 h (hung)
+  NO-PROGRESS epyc14 v3a3_rt - stage 0.0 h job 78.6 h: no stage log, cpu idle 0.0 cores, job 78.6 h (hung)
+  NO-PROGRESS intel3 v3a2_bind - stage 0.0 h job 79.3 h: no stage log, cpu idle 0.0 cores, job 79.3 h (hung)
