@@ -12,6 +12,9 @@ sidecar root (362.4, 1447.2) depth 7, old source nodes and bands, boot budget 17
   regenerate:  ... --out NEW.json [--asbuilt AB --asbuilt-out NEWAB --root TREE]
                selected rows are rebuilt from the plan; exit 1 (nothing written) when the plan does not state enough
 
+               The row of a routed type is never rebuilt, that would change its RTL: --tally STAGE1-TALLY.tsv is required, and a
+               stale type is only rebuilt when the tally says stage1 = no for it or --new-layout names it (a new layout of
+               that type is being made).  A type the tally does not list is refused too: nobody has said it is unrouted.
   after bind:  landing_row_sync.py --bound BOUND_DIR (--types A,B | --all) [--max-hop UM]
                exit 1 when reset_placements[T].collector.max_hop_um of a type is above the limit (700 um, COORD's rule for S81
                rows 12-25) or is not stated: a stale row binds with 0 errors and puts collector stations at old tap numbers
@@ -245,6 +248,21 @@ def changed_types(old, plan):
                   if t not in old["partition_types"] or contract(old, t) != contract(plan, t) or entry(old, t) != entry(plan, t))
 
 
+def routed_state(path, types):
+    """{type: 'yes' | 'no' | None (not listed)} from STAGE1-TALLY.tsv; any row that is not plainly 'no' counts as routed"""
+    with open(path) as f:
+        rows = [l.rstrip("\n").split("\t") for l in f if l.strip() and not l.startswith("#")]
+    if not rows or not {"unit", "stage1"} <= set(rows[0]):
+        raise SyncError(f"{path} is not a STAGE1-TALLY table (no unit / stage1 column)")
+    iu, i1 = rows[0].index("unit"), rows[0].index("stage1")
+    out = dict.fromkeys(types)
+    for c in rows[1:]:
+        if len(c) > iu and c[iu] in out:
+            no = len(c) > i1 and c[i1] == "no" and out[c[iu]] != "yes"
+            out[c[iu]] = "no" if no else "yes"
+    return out
+
+
 def bound_hops(clock, types, limit):
     """-> ([(type, max hop)], [errors]) of the collectors in a bind_clock_landings.json"""
     got, bad = [], []
@@ -279,6 +297,8 @@ def main(argv=None):
     g.add_argument("--since", metavar="OLDPLAN")
     g.add_argument("--all", action="store_true")
     ap.add_argument("--out")
+    ap.add_argument("--tally", help="STAGE1-TALLY.tsv, required with --out")
+    ap.add_argument("--new-layout", default="", metavar="A,B", help="routed types of which a new layout is being made")
     ap.add_argument("--asbuilt")
     ap.add_argument("--asbuilt-out")
     ap.add_argument("--root", help="tree the as-built's clock_landing_table path is relative to")
@@ -300,6 +320,8 @@ def main(argv=None):
         ap.error("--plan and --sidecar are required")
     if bool(a.asbuilt) != bool(a.asbuilt_out) or (a.asbuilt and not (a.out and a.root)):
         ap.error("--asbuilt, --asbuilt-out, --root and --out go together")
+    if a.out and not a.tally:
+        ap.error("--out needs --tally STAGE1-TALLY.tsv (the row of a routed type is never rebuilt)")
     plan = json.load(open(a.plan))
     raw = open(a.sidecar, "rb").read()
     side = json.loads(raw)
@@ -317,10 +339,21 @@ def main(argv=None):
     for tn, fs in stale.items():
         for f, txt in fs:
             print(f"STALE {tn} {f}: {txt}")
-    for b in bad:
-        print(f"LANDING-ROW-SYNC ERROR {b}", file=sys.stderr)
+    if a.out:
+        redo = {t for t in a.new_layout.split(",") if t}
+        try:
+            state = routed_state(a.tally, stale)
+        except (OSError, SyncError) as e:
+            print(f"LANDING-ROW-SYNC ERROR {e}", file=sys.stderr)
+            return 1
+        for tn in stale:
+            if state[tn] != "no" and tn not in redo:
+                bad.append(f"{tn}: " + ("is routed" if state[tn] else "is not in the tally, so it is not known to be unrouted")
+                           + "; its row is not rebuilt (--new-layout only when a new layout of it is being made)")
     rest = [t for t in every if t not in types and contract(plan, t).get("collector_tree")
             and contract(plan, t)["collector_tree"] != side["collector"]["types"][t].get("tree")]
+    for b in bad:
+        print(f"LANDING-ROW-SYNC ERROR {b}", file=sys.stderr)
     if rest:
         print(f"NOTE {len(rest)} type(s) that were not selected also carry another tree than the plan: {rest[:3]}")
     print(f"LANDING-ROW-SYNC selected {len(types)} stale {len(stale)} errors {len(bad)}")

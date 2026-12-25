@@ -3,6 +3,8 @@ import copy
 import hashlib
 import json
 
+import pytest
+
 import landing_row_sync as L
 
 T = "svc"
@@ -52,6 +54,12 @@ def files(tmp_path, *objs):
         (tmp_path / n).write_text(json.dumps(o))
         out.append(str(tmp_path / n))
     return out
+
+
+def tally(tmp_path, *rows):
+    p = tmp_path / "tally.tsv"
+    p.write_text("# 2026-12-24 stage1_tally.py\ndie\tunit\tkind\tstage1\tbasis\n" + "".join(f"S81\t{u}\ttype\t{y}\t\n" for u, y in rows))
+    return ["--tally", str(p)]
 
 
 def test_stale_row_is_named_field_by_field():
@@ -167,7 +175,8 @@ def test_cli_check_and_out(tmp_path, capsys):
     cap = capsys.readouterr().out
     assert f"STALE {T} tree: root [0, 100.0] depth 2 relays 2 -> root [1000, 100.0] depth 5 relays 5" in cap
     out, abo = tmp_path / "new.json", tmp_path / "newab.json"
-    full = base + ["--since", o, "--out", str(out), "--asbuilt", ab, "--asbuilt-out", str(abo), "--root", str(tmp_path)]
+    full = base + ["--since", o, "--out", str(out), "--asbuilt", ab, "--asbuilt-out", str(abo), "--root", str(tmp_path),
+                   *tally(tmp_path, (T, "no"))]
     assert L.main(full) == 0
     a = json.loads(abo.read_text())
     assert a == dict(clock_landing_table="new.json", inputs=[dict(sha256=hashlib.sha256(out.read_bytes()).hexdigest())])
@@ -184,7 +193,8 @@ def test_cli_clean_row_keeps_the_bytes(tmp_path):
     s = tmp_path / "side.json"
     s.write_text(json.dumps(side, indent=3))
     assert L.main(["--plan", p, "--sidecar", str(s), "--types", T]) == 0
-    assert L.main(["--plan", p, "--sidecar", str(s), "--types", T, "--out", str(tmp_path / "n.json")]) == 0
+    assert L.main(["--plan", p, "--sidecar", str(s), "--types", T, "--out", str(tmp_path / "n.json"),
+                   *tally(tmp_path, (T, "yes"))]) == 0        # nothing stale: a routed type passes
     assert (tmp_path / "n.json").read_bytes() == s.read_bytes()
 
 
@@ -193,11 +203,11 @@ def test_cli_refusal_writes_nothing(tmp_path):
     plan["partition_types"][T]["clock"]["landing_contract"]["pins"] = []
     p, s, ab = files(tmp_path, ("plan.json", plan), ("side.json", side), ("ab.json", dict(clock_landing_table="else.json")))
     out = tmp_path / "n.json"
-    assert L.main(["--plan", p, "--sidecar", s, "--types", T, "--out", str(out)]) == 1 and not out.exists()
+    assert L.main(["--plan", p, "--sidecar", s, "--types", T, "--out", str(out), *tally(tmp_path, (T, "no"))]) == 1 and not out.exists()
     _, plan, _ = fixture()
     p, = files(tmp_path, ("plan.json", plan))
     assert L.main(["--plan", p, "--sidecar", s, "--types", T, "--out", str(out), "--asbuilt", ab, "--asbuilt-out",
-                   str(tmp_path / "x.json"), "--root", str(tmp_path)]) == 1 and not out.exists()
+                   str(tmp_path / "x.json"), "--root", str(tmp_path), *tally(tmp_path, (T, "no"))]) == 1 and not out.exists()
 
 
 def test_mask_children_follow(tmp_path):
@@ -230,3 +240,20 @@ def test_bound_hop_limit(tmp_path, capsys):
     assert run({T: 5.0, "b": 900.0}, "--all") == 1 and run({T: 5.0, "b": None}, "--all") == 0
     assert run({}, "--all") == 1
     assert run({T: float("nan")}, "--types", T) == 1
+
+
+def test_routed_row_is_never_rebuilt(tmp_path, capsys):
+    _, plan, side = fixture()
+    p, s = files(tmp_path, ("plan.json", plan), ("side.json", side))
+    out = tmp_path / "n.json"
+    run = lambda *arg: L.main(["--plan", p, "--sidecar", s, "--types", T, "--out", str(out), *arg])
+    for rows, why in (([(T, "yes")], "is routed"), ([("else", "no")], "is not in the tally"), ([(T, "")], "is routed"),
+                      ([(T, "yes"), (T, "no")], "is routed"), ([(T, "no"), (T, "yes")], "is routed")):
+        assert run(*tally(tmp_path, *rows)) == 1 and not out.exists(), rows
+        assert why in capsys.readouterr().err
+    assert run(*tally(tmp_path, (T, "yes")), "--new-layout", "else") == 1 and not out.exists()
+    (tmp_path / "empty").write_text("")
+    assert run("--tally", str(tmp_path / "empty")) == 1 and run("--tally", str(tmp_path / "gone")) == 1 and not out.exists()
+    with pytest.raises(SystemExit):
+        run()
+    assert run(*tally(tmp_path, (T, "yes")), "--new-layout", f"else,{T}") == 0 and out.exists()
