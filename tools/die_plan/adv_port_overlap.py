@@ -35,19 +35,24 @@ def collisions(raw, plan_path):
     P = S.Plan(raw, Path(plan_path))
     ports = _ports(raw)
     occ, err = collections.defaultdict(set), []
+    # a partition without a type (a scoped PRE keeps every port, so an out-of-scope partition has no type) is not checked:
+    # a port whose both ends are such partitions / @die never reaches the expensive port_pins call
+    typed = {q["name"] for q in raw.get("partitions") or [] if q.get("type")}
     for x in ports:
         if "face" not in x or "window_um" not in x:
             continue
         s, d = x["src"]["part"], x["dst"]["part"]
+        if s not in typed and d not in typed:
+            continue
         try:
             v = P.port_pins(x["id"])
         except Exception as e:  # noqa: BLE001 a port whose pins cannot be computed is named, never clean
             err.append((x["id"], f"{type(e).__name__}: {str(e)[:100]}"))
             continue
         for _b, ln, c in v:
-            if s != DIE_PART:
+            if s != DIE_PART and s in typed:
                 occ[(s, x["face"], ln, round(c, 4))].add(x["id"])
-            if d != DIE_PART:
+            if d != DIE_PART and d in typed:
                 occ[(d, OPP[x["face"]] if s != DIE_PART else x["face"], ln, round(c, 4))].add(x["id"])
     pair = collections.Counter()
     for (part, face, _ln, _c), ids in occ.items():
