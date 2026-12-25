@@ -171,6 +171,9 @@ module ot_s81_svc_attn_s #(
     output wire                   p_ready,
     // pv
     output reg                    pv_v,
+`ifdef OT_SVC_PVQ_SEL_COPY
+    output wire                   pv_vn,     // D input of pv_v, for the kept word selects of the P.V buffer (dsdv_svc_att)
+`endif
     output reg  [7:0]             pv_c,
     output reg  [NL*(D/TD)*H*32-1:0] pv_y,
     output reg  [NL*(D/TD)*H-1:0] pv_f,
@@ -1581,6 +1584,9 @@ module ot_s81_svc_attn_s #(
     end else begin : g_pvx0
         assign x_ov = m_ov[0]; assign x_y = m_y; assign x_f = m_f;
     end endgenerate
+`ifdef OT_SVC_PVQ_SEL_COPY
+    assign pv_vn = x_ov;
+`endif
     localparam integer PVXC = (SRXMUT == 7 && PVX > 0) ? PVX - 1 : PVX;
     wire [7:0] m_c;
     ot_hdc_v41x_dly #(.W(8), .D(FX * MLEV + ((MFAN != 0) ? 1 : 0) + ((BANDX != 0) ? BANDM : 0) + PVXC)) u_mc (.clk(clk), .d(t_c), .q(m_c));

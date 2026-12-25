@@ -49,16 +49,24 @@ module tb_svc_att_pvq_lock;
     task automatic gap; @(negedge clk); qv = 0; q = 0; repeat (4) @(negedge clk); endtask
     function automatic [511:0] hdr(input integer typ, input integer len); reg [511:0] h; h = 0; h[511:508] = 4'(typ); h[503] = 1; h[491:480] = 12'(len); return h; endfunction
     integer w, j, wait_n, p, tmo;
+    // what the flop form did in fault-free cycles: writes, back-to-back writes, full buffer, write while a word drains, write at the edge
+    // the read pointer moves, writes of a slice that does not own the job (+ownflip=1: 1 job in 4; its write pointer stands still)
+    integer ownflip = 0, cv_wr = 0, cv_b2b = 0, cv_full = 0, cv_wr_rd = 0, cv_wr_mv = 0, cv_nown = 0, cv_mv = 0; reg wr_q = 0;
+    always @(posedge clk) if (rst_n && f_fc == 0) begin
+        wr_q <= u_f.pv_v; cv_wr += 32'(u_f.pv_v); cv_b2b += 32'(u_f.pv_v && wr_q); cv_full += 32'(4'(u_f.pvw - u_f.pvr) == 4'd8);
+        cv_wr_rd += 32'(u_f.pv_v && u_f.dr_on); cv_nown += 32'(u_f.pv_v && !u_f.pvown);
+        cv_mv += 32'(u_f.pvown && u_f.dr_on && u_f.p_i == 3'd4); cv_wr_mv += 32'(u_f.pv_v && u_f.pvown && u_f.dr_on && u_f.p_i == 3'd4);
+    end
     integer ev [0:31]; reg [31:0] prev_fc = 0; integer ib;
     reg [511:0] h;
     initial begin
-        if ($value$plusargs("seed=%d", SEED)) ; void'($value$plusargs("pvolo=%d", pvolo)); void'($value$plusargs("pvohi=%d", pvohi)); void'($value$plusargs("strmax=%d", strmax)); for (ib = 0; ib < 32; ib++) ev[ib] = 0; rng = 32'h9E37_79B9 ^ SEED;
+        if ($value$plusargs("seed=%d", SEED)) ; void'($value$plusargs("pvolo=%d", pvolo)); void'($value$plusargs("pvohi=%d", pvohi)); void'($value$plusargs("strmax=%d", strmax)); void'($value$plusargs("ownflip=%d", ownflip)); for (ib = 0; ib < 32; ib++) ev[ib] = 0; rng = 32'h9E37_79B9 ^ SEED;
         repeat (4) @(negedge clk); rst_n = 1;
         for (job_no = 1; job_no <= NJOB; job_no++) begin
             p = (MODE == 0) ? job_no % 2 : rnd() % 2;
             pvo = (MODE == 0) ? 100 : (MODE == 2) ? ((rnd() % 4 == 0) ? pvohi : pvolo + rnd() % (pvohi - pvolo + 1)) : 20 + rnd() % 120; pvstride = (MODE == 0) ? 1 : (MODE == 2) ? 1 + rnd() % strmax : 1 + rnd() % 2;
             if (MODE == 0 || (MODE == 1 && rnd() % 3 == 0) || MODE == 2) begin @(negedge clk); qv = 0; rst_n = 0; repeat (4) @(negedge clk); rst_n = 1; nrst++; end
-            h = hdr(12, 0); h[32] = 1; word(h); gap();
+            h = hdr(12, 0); h[32] = 1; if (ownflip != 0 && rnd() % 4 == 0) h[31:30] = 2'd1; word(h); gap();
             h = hdr(2, 0); h[98:89] = 32; word(h); gap();
             h = hdr(7, 2); h[19:10] = 32; word(h);
             for (j = 0; j < 2; j++) begin h = 0; for (w = 0; w < 16; w++) h[32*w +: 32] = 32'(80 + w + 256*j); word(h); end gap();
@@ -75,10 +83,11 @@ module tb_svc_att_pvq_lock;
         end
         repeat (1500) @(negedge clk);
         $display("PVQ_LOCK seed=%0d mode=%0d jobs=%0d cycles=%0d checks=%0d warm_resets=%0d done_cycles=%0d fault_cycles=%0d done_timeouts=%0d", SEED, MODE, NJOB, cyc, chk, nrst, ndone, nfault, waitdone);
+        $display("PVQ_LOCK_COV fault_free: writes=%0d back_to_back=%0d full=%0d write_in_drain=%0d write_at_move=%0d moves=%0d not_owner_writes=%0d", cv_wr, cv_b2b, cv_full, cv_wr_rd, cv_wr_mv, cv_mv, cv_nown);
         $display("PVQ_LOCK_CLEAN fault_free_checks=%0d macro_mismatch_fault_free=%0d mutant_mismatch_fault_free=%0d", chk_clean, err_clean, err_mm_clean);
         for (ib = 0; ib < 32; ib++) if (ev[ib] != 0) $display("PVQ_LOCK_FAULT_EVENTS bit=%0d first_set_events=%0d", ib, ev[ib]);
-        $display("%s macro form vs flop form: mismatching cycles=%0d first=%0d", err == 0 ? "PASS" : "FAIL", err, first_err);
-        $display("%s mutant (macro read one cycle late) vs flop form: mismatching cycles=%0d first=%0d", err_mm != 0 ? "CAUGHT" : "MISSED", err_mm, first_mm);
+        $display("%s form m vs flop form: mismatching cycles=%0d first=%0d", err == 0 ? "PASS" : "FAIL", err, first_err);
+        $display("%s mutant vs flop form: mismatching cycles=%0d first=%0d", err_mm != 0 ? "CAUGHT" : "MISSED", err_mm, first_mm);
         $finish;
     end
     always @(posedge clk) begin
@@ -114,7 +123,8 @@ module ot_s81_svc_attn_s #(
     input wire kv_v, input wire [NL-1:0] kv_m, input wire [NL*(D/32)*265-1:0] kv_w, output wire kv_ready,
     output reg sc_v, output reg [15:0] sc_row, output reg [NL-1:0] sc_m, output reg [NL*H*32-1:0] sc_y, output reg [NL*H-1:0] sc_f, input wire sc_cr,
     input wire p_v, input wire [PWORDS*TD*16-1:0] p_w, output wire p_ready,
-    output reg pv_v, output reg [7:0] pv_c, output reg [NL*(D/TD)*H*32-1:0] pv_y, output reg [NL*(D/TD)*H-1:0] pv_f, input wire pv_cr,
+    output reg pv_v, output wire pv_vn, output reg [7:0] pv_c,   // pv_vn: only OT_SVC_PVQ_SEL_COPY connects it
+    output reg [NL*(D/TD)*H*32-1:0] pv_y, output reg [NL*(D/TD)*H-1:0] pv_f, input wire pv_cr,
     output wire qk_iss, output wire pv_iss, output wire [TX_NT*TXI-1:0] tx_i, input wire [TX_NT*TXO-1:0] tx_o
 );
 wire slot;
@@ -128,6 +138,8 @@ assign qk_iss=0;assign pv_iss=0;assign tx_i=0;
 wire ov,om;wire[1023:0]ow;wire[7:0]og;wire af;
 ot_s81c_h8_rt2_load ex(.clk(clk),.rst_n(rst_n),.ld_v((q_v&&q_ready)||pop),.ld_mode(pop),.ld_bank(3'd0),.ld_grp(pop?8'(2*pidx):8'(nq)),.ld_w(pop?sk[skr]:1024'(q_w)),.ld_w2v(pop),.out_v(ov),.out_mode(om),.out_bank(),.out_grp(og),.out_w(ow),.out_w2v(),.fault(af));
 integer rel;
+wire signed [31:0] rel_n = pulse - tb_svc_att_pvq_lock.pvo;
+assign pv_vn = pulse != 0 && rel_n >= 0 && (rel_n % tb_svc_att_pvq_lock.pvstride) == 0 && (rel_n / tb_svc_att_pvq_lock.pvstride) < 8;
 always @(posedge clk or negedge rst_n)begin
  if(!rst_n)begin nq<=0;nkv<=0;pulse<=0;pidx<=0;pouts<=0;skn<=0;skr<=0;skw<=0;pv_v<=0;pv_c<=0;end
  else begin
@@ -139,7 +151,7 @@ always @(posedge clk or negedge rst_n)begin
   if(ov&&om)pouts<=pouts+1;
   if(job_v)pulse<=1;else if(pulse!=0)pulse<=pulse+1;
   rel = pulse - tb_svc_att_pvq_lock.pvo;
-  pv_v <= pulse != 0 && rel >= 0 && (rel % tb_svc_att_pvq_lock.pvstride) == 0 && (rel / tb_svc_att_pvq_lock.pvstride) < 8;
+  pv_v <= pv_vn;
   pv_c <= 8'(rel / tb_svc_att_pvq_lock.pvstride);
  end
 end

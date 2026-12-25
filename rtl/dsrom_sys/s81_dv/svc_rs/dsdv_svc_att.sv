@@ -1128,6 +1128,9 @@ module dsdv_svc_att #(
         .sc_v(sc_v), .sc_row(sc_row), .sc_m(sc_m), .sc_y(sc_y), .sc_f(sc_f), .sc_cr(1'b0),
         .p_v(ee_p), .p_w(ee_pw), .p_ready(ep_ready),
         .pv_v(pv_v), .pv_c(pv_c), .pv_y(pv_y), .pv_f(pv_f), .pv_cr(1'b0),
+`ifdef OT_SVC_PVQ_SEL_COPY
+        .pv_vn(pv_vn),
+`endif
         .qk_iss(), .pv_iss());
     assign l_v = sc_v;
     assign l_d = {sc_row, sc_m, sc_y, sc_f};
@@ -1135,7 +1138,17 @@ module dsdv_svc_att #(
     // ------------------------------------------------------------------ P.V words (owner slices)
     localparam integer PVB = 8 + NT*H*32 + NT*H;
     localparam integer PA = $clog2(PVQ);
-`ifndef OT_SVC_PVQ_MACRO
+`ifdef OT_SVC_PVQ_SEL_COPY
+    wire pv_vn;                                          // D input of the engine's pv_v
+`ifdef OT_SVC_PVQ_MACRO
+    // no such module = compile error in every tool ($fatal is only a warning under -Wno-fatal); the macro has its own select
+    OT_SVC_PVQ_SEL_COPY_excludes_OT_SVC_PVQ_MACRO u_bad_macro ();
+`endif
+`ifndef OT_SVC_MERGE_H4
+    OT_SVC_PVQ_SEL_COPY_needs_OT_SVC_MERGE_H4 u_bad_merge ();   // engine output pv_vn
+`endif
+`elsif OT_SVC_PVQ_MACRO
+`else
     reg [PVB-1:0] pvq [0:PVQ-1];
 `endif
     reg [PA:0] pvw, pvr;
@@ -1159,6 +1172,48 @@ module dsdv_svc_att #(
     wire [PVB-1:0] pb;
     dsdv_svc_mem_ar #(.W(PVB), .DEPTH(PVQ), .AW(PA), .MUT(PVQ_MUT)) u_pvq_mem (
         .clk(clk), .ra_n(pvr_n[PA-1:0]), .we(pv_v), .wa(pvw[PA-1:0]), .wd({pv_c, pv_y, pv_f}), .rd(pb));
+`elsif OT_SVC_PVQ_SEL_COPY
+    // SVC-RTL 12-25 (opt-in; undefined = as built; needs -DOT_SVC_MERGE_H4): decoded word selects of the P.V buffer, one kept
+    // one-hot set per 32 data bits.  As built, pv_v and pvw drive the enables of all PVQ x PVB flops (8 x 1,064 on H8) and
+    // pvr drives the PVQ:1 read mux of PVB bits; here each select register drives at most 32 of them.  The selects are
+    // clocked from the D inputs of pv_v (pv_vn, the engine's x_ov), pvw and pvr, so every write and read is at its old edge:
+    // zero added cycles, same depth, order and faults 15 / 19.  Resets as the registers they copy: pv_v 0, pvr 0 (= word 0).
+    // Bench negative controls, each in group 3 only: _MUT1 = write select one cycle late, _MUT2 = read select from a wrong
+    // pointer, _MUT3 = the group never writes.
+    localparam integer PVG = 32, PVNG = (PVB + PVG - 1) / PVG;
+    wire [PA:0] pvw_n = (pvown && pv_v) ? pvw + 1'b1 : pvw;
+    wire [PA:0] pvr_n = (pvown && dr_on && p_i == 3'd4) ? pvr + 1'b1 : pvr;
+    wire [PVB-1:0] pvd = {pv_c, pv_y, pv_f};
+    wire [PVB-1:0] pb;
+    for (genvar gq = 0; gq < PVNG; gq = gq + 1) begin : g_pvq
+        localparam integer W = (gq == PVNG - 1) ? PVB - PVG*gq : PVG;
+        wire [PVQ-1:0] ws, rs, ws_n, rs_n, rq;
+        wire [W*(PVQ+1)-1:0] ra;                         // AND-OR read, word by word
+        assign ra[0 +: W] = {W{1'b0}};
+        // kept hierarchy: yosys merges equal registers of one module whatever their attributes.  rq bit 0 is stored inverted, so
+        // the reset to 0 selects word 0.
+        ot_hdc_v41x_kreg #(.W(PVQ), .R(1)) u_ws (.clk(clk), .rst_n(rn_e), .d(ws_n), .q(ws));
+        ot_hdc_v41x_kreg #(.W(PVQ), .R(1)) u_rs (.clk(clk), .rst_n(rn_a), .d(rs_n ^ PVQ'(1)), .q(rq));
+        assign rs = rq ^ PVQ'(1);
+        for (genvar gw = 0; gw < PVQ; gw = gw + 1) begin : g_w
+`ifdef OT_SVC_PVQ_SEL_COPY_MUT1
+            assign ws_n[gw] = (gq == 3) ? pv_v && pvw[PA-1:0] == PA'(gw) : pv_vn && pvw_n[PA-1:0] == PA'(gw);
+`elsif OT_SVC_PVQ_SEL_COPY_MUT3
+            assign ws_n[gw] = (gq != 3) && pv_vn && pvw_n[PA-1:0] == PA'(gw);
+`else
+            assign ws_n[gw] = pv_vn && pvw_n[PA-1:0] == PA'(gw);
+`endif
+`ifdef OT_SVC_PVQ_SEL_COPY_MUT2
+            assign rs_n[gw] = ((gq == 3) ? pvr_n[PA-1:0] ^ PA'(1) : pvr_n[PA-1:0]) == PA'(gw);
+`else
+            assign rs_n[gw] = pvr_n[PA-1:0] == PA'(gw);
+`endif
+            reg [W-1:0] m;
+            always @(posedge clk) if (ws[gw]) m <= pvd[PVG*gq +: W];
+            assign ra[W*(gw+1) +: W] = ra[W*gw +: W] | (m & {W{rs[gw]}});
+        end
+        assign pb[PVG*gq +: W] = ra[W*PVQ +: W];
+    end
 `else
     always @(posedge clk) if (pv_v) pvq[pvw[PA-1:0]] <= {pv_c, pv_y, pv_f};
     wire [PVB-1:0] pb = pvq[pvr[PA-1:0]];
