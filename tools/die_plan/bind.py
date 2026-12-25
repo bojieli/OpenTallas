@@ -4506,7 +4506,9 @@ class Binder:
             BRC.emitted(f, tn, self._emitted_reset_trees[tn], provenance=prov)
         # su_l0 12-25: a requested core_input_lockup that is not in the finished RTL, bit by bit, is an error (it was rc 0)
         import core_input_lockup_rtl
-        self.errors.extend(core_input_lockup_rtl.audit(self.plan, tn, f, t.get("hard_cores")))
+        lockup_errors = core_input_lockup_rtl.audit(self.plan, tn, f, t.get("hard_cores"))
+        if lockup_errors:
+            self.errors.extend(lockup_errors)
         files.append(f)
 
     def emit(self, out):

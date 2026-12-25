@@ -135,11 +135,16 @@ def test_materialize_without_the_row_is_unchanged(tmp_path, monkeypatch):
     assert "core_input_lockup" not in B0.bound_group_records["t0"][0] and not hasattr(B1, "lockup_seen")
 
 
-def test_the_emitter_calls_the_audit_on_the_file_it_wrote():
-    src = Path(bind.__file__).read_text()
-    i = src.index("core_input_lockup_rtl.audit(self.plan, tn, f, t.get(\"hard_cores\"))")
-    assert src.index("files.extend(bound_groups.materialize(self, tn, f))") < i
-    assert src[i:].split("\n")[1].strip() == "files.append(f)"
+@pytest.mark.parametrize("jobs", ["1", "4"])
+def test_the_emitter_audits_every_finished_file_serial_and_parallel(tmp_path, monkeypatch, jobs):
+    """the real Binder.emit: the errors of forked emit workers reach the bind's own list too"""
+    import test_bind_wavefront as W
+    monkeypatch.setenv("OT_BIND_EMIT_J", jobs)
+    monkeypatch.setattr(LK, "audit", lambda plan, tn, path, hc=(): [f"LOCKUP_NOT_EMITTED {tn}"] if "endmodule" in Path(path).read_text()[-60:] else ["EARLY"])
+    b = W.emitter(W.plan())
+    b.errors = []
+    b.emit(tmp_path)
+    assert len(b.types) > 1 and sorted(b.errors) == [f"LOCKUP_NOT_EMITTED {t}" for t in sorted(b.types)]
 
 
 # ---- audit on the leaf form
