@@ -416,6 +416,48 @@ if {[catch {
     pg_np_apply
   }
   pg_np_end
+  # HOLD-PORT-GROUP 12-25 (hd_lep0N): OT_PREGRT_HOLD_PORT_GROUP = "margin setup_floor glob ... ; margin setup_floor glob ..." builds the FF hold
+  # of the named input ports to a margin of their own with the planned pad only (a sender whose clock taps may arrive apart needs more than the
+  # rest).  OT_PREGRT_HOLD_PORT_MARGIN is no substitute: it is the base margin of EVERY path, so 35 there sends all ordinary register pairs
+  # through repair_timing (hd_lep0N: 2,600 cells in 16 min, thousands of ends left).  A pad never leaves less than the TT setup floor; ends still
+  # below their margin are listed in pregrt_hold_port_group.tsv.  Unset = no pass.  run_kit.sh hands this session a fixed list of variables, so
+  # config.mk is read when the environment has none.
+  set pg_g_cfg [expr {[info exists ::env(OT_PREGRT_HOLD_PORT_GROUP)] ? $::env(OT_PREGRT_HOLD_PORT_GROUP) : ""}]
+  if {$pg_g_cfg eq "" && ![catch {set pg_f [open [file join [file dirname [file normalize [info script]]] config.mk]]}]} {
+    regexp -line {^export OT_PREGRT_HOLD_PORT_GROUP *= *(.*)$} [read $pg_f] -> pg_g_cfg; close $pg_f
+  }
+  if {[string trim $pg_g_cfg] ne ""} {
+    set pg_g_floor [expr {[info exists ::env(OT_HOLD_PAD_SETUP_FLOOR)] ? $::env(OT_HOLD_PAD_SETUP_FLOOR) : ""}]
+    set pg_g_dir [file dirname [file normalize [info script]]]; set pg_g_i 0
+    catch {file delete [file join $pg_g_dir pregrt_hold_port_group.tsv]}
+    foreach pg_g_one [split $pg_g_cfg ";"] {
+      set pg_g_w [regexp -all -inline {\S+} $pg_g_one]
+      if {![llength $pg_g_w]} { continue }
+      incr pg_g_i
+      if {[catch {
+        lassign $pg_g_w pg_g_m pg_g_f
+        if {![string is double -strict $pg_g_m] || ![string is double -strict $pg_g_f] || [llength $pg_g_w] < 3} { error "want: margin setup_floor glob ..." }
+        set ::ot_hp_from {}
+        foreach pg_p $pg_in { foreach pg_g [lrange $pg_g_w 2 end] { if {[string match $pg_g [get_full_name $pg_p]]} { lappend ::ot_hp_from $pg_p; break } } }
+        if {![llength $::ot_hp_from]} { error "no input port matches [lrange $pg_g_w 2 end]" }
+        set ::env(OT_HOLD_PAD_SETUP_FLOOR) $pg_g_f
+        for {set pg_ps 1} {$pg_ps <= 3} {incr pg_ps} {
+          set pg_g_n [ot_hold_pad port_group${pg_g_i}_$pg_ps $pg_g_m 0 $pg_g_dir]
+          puts "OT_PREGRT_FF_HOLD port group $pg_g_i pass $pg_ps ports [llength $::ot_hp_from] margin $pg_g_m setup_floor $pg_g_f cells $pg_g_n"
+          if {$pg_g_n <= 0} { break }
+        }
+        set pg_f [open [file join $pg_g_dir pregrt_hold_port_group.tsv] a]; set pg_g_n 0
+        foreach pg_pe [find_timing_paths -path_delay min -from $::ot_hp_from -group_path_count 3000000 -endpoint_path_count 1 -slack_max [expr {$pg_g_m - 1e-3}]] {
+          puts $pg_f "$pg_g_m	[format %.2f [get_property $pg_pe slack]]	[get_full_name [get_property $pg_pe startpoint]]	[get_full_name [get_property $pg_pe endpoint]]"; incr pg_g_n
+        }
+        close $pg_f
+        puts "OT_PREGRT_FF_HOLD port group $pg_g_i ends below $pg_g_m after the build: $pg_g_n"
+      } pg_g_err]} { puts "OT_PREGRT_FF_HOLD port group $pg_g_i ERROR [lindex [split $pg_g_err "
+"] 0]: the ports keep the base build" }
+    }
+    if {$pg_g_floor eq ""} { unset -nocomplain ::env(OT_HOLD_PAD_SETUP_FLOOR) } else { set ::env(OT_HOLD_PAD_SETUP_FLOOR) $pg_g_floor }
+    unset -nocomplain ::ot_hp_from
+  }
   # repair_timing seats a hold cell at its driver, on a macro in a macro-dominated tile (V1: 23 cells): legalize all of them
   set pg_nh 0
   foreach pg_i [$pg_blk getInsts] {
