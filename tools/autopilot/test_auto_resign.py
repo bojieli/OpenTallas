@@ -736,6 +736,15 @@ def test_retire_tools_deletes_through_ot_delete_only(ap, monkeypatch):
     assert out[0][0].endswith("t-old") and seen == ["ot-delete /r/claude/auto-resign/tools/t-old"]
 
 
+def test_a_path_a_keep_marker_holds_is_named_once_a_day_even_when_the_line_is_cut(ap):
+    sys_path = str(Path(AR.__file__).resolve().parents[1] / "fleet" / "keep_markers.py")
+    assert 'AGAIN = "%s"' % AR.REFUSED_AGAIN in open(sys_path).read()       # both sides use the same words
+    ap.rpy = lambda host, code, args, timeout=0: dict(tags=["/r/t"], content=[])
+    for tail, again in (("", False), (AR.REFUSED_AGAIN, True)):
+        ap.sh = lambda cmd, timeout=0, input=None: (0, "SKIP /r/t: keep marker " + "x" * 300 + tail + "\n", "")
+        assert AR.retire_tools(ap, "h1", "/r", set())[0][1].endswith(AR.REFUSED_AGAIN) == again
+
+
 def test_shared_files_are_read_only_and_a_per_tag_write_never_reaches_the_other_tag(tmp_path):
     import os, stat, subprocess
     if os.geteuid() == 0:
