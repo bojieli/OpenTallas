@@ -5061,3 +5061,9 @@
   - 03:00Z intel2 containers 2 containers exit=137 (names in ot-deaths.log) lane=? | last: otc-1621080-9438 exit=137 oth-ubuntu-1561550-1798133714
   - 03:01Z intel3 containers 2 containers exit=137 (names in ot-deaths.log) lane=? | last: seamrev_360a44bc8a exit=137 oth-ubuntu-567261-1798156263
 - 2026-12-24 19:07 PST FLEET-FIX [FLEET-FIX -> COORD] epyc10 watch 03:07Z: MemAvailable 185 GB; containers HEAD merged DRC 0.0 GB (declared 120), pvec137455 0.0 GB (declared 64, class peak 195). No new job over 32 GB on epyc10 (COORD).
+- 2026-12-24 19:10 PST FLEET-FIX 30-min disk line 03:10:46Z (epyc7/8 DISK-3, epyc14 DISK-2)
+  epyc9 ? GB free, change n/a GB, top writer: no process >1 MB/min (container/overlay writes not per pid)
+  epyc10 ? GB free, change n/a GB, top writer: no process >1 MB/min (container/overlay writes not per pid)
+  epyc13 ? GB free, change n/a GB, top writer: no process >1 MB/min (container/overlay writes not per pid)
+  intel2 ? GB free, change n/a GB, top writer: no process >1 MB/min (container/overlay writes not per pid)
+  intel3 ? GB free, change n/a GB, top writer: no process >1 MB/min (container/overlay writes not per pid)
