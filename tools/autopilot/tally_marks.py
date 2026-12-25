@@ -371,6 +371,10 @@ class DrcTruthError(RuntimeError):
     """DRC-TRUTH-RESULTS.tsv itself is unusable (unreadable, wrong header): no row can be trusted.  A single bad ROW is never this error: it is SKIPPED and named (_TRUTH_SKIPPED)"""
 
 
+def _grid2(v):
+    return isinstance(v, list) and len(v) == 2 and all(isinstance(x, int) and not isinstance(x, bool) for x in v)
+
+
 def _uint(v):
     return isinstance(v, int) and not isinstance(v, bool) and v >= 0
 
@@ -457,8 +461,18 @@ def _one_truth_row(n, c, ev, bad):
     lbx = d.get("load_box")
     if not isinstance(lbx, dict): bad(n, "result.json has no load_box receipt (a run without OT_DRC_TRUTH_LOAD_BOX=1)")
     ps = lbx.get("passes")
-    if not (isinstance(ps, list) and ps and all(isinstance(p, dict) and _uint(p.get("markers")) for p in ps)):
+    if not (isinstance(ps, list) and all(isinstance(p, dict) and _uint(p.get("markers")) for p in ps)):
         bad(n, "load_box.passes is not a list of completed passes")
+    if not ps:
+        bad(n, "load_box.passes is empty: no completed pass (a 0-marker run of an older drc_truth.py does not prove that the load-box run happened)")
+    if d.get("report_markers") == 0:       # a clean block runs no moved pass: passes[0] alone must prove that pass 1 ran and the checker named its gcell grid
+        p0, o, st = ps[0], ps[0].get("origin"), ps[0].get("step")
+        sl, sh = p0.get("shape_layers"), p0.get("shapes")
+        # DOCUMENTED LIMIT: the grid-only proof says 'the load-box run happened' (container exit 0, complete report, one named gcell grid); it does NOT prove that the metal was loaded.
+        # the loaded-shape counts (DRT-0033 lines) are optional, because a real zero-violation check log may not print them; if either is given both must be consistent
+        shapes_ok = (sl is None and sh is None) or (_uint(sl) and sl > 0 and _uint(sh) and sh >= sl)
+        if not (len(ps) == 1 and _grid2(o) and _grid2(st) and st[0] > 0 and st[1] > 0 and shapes_ok):
+            bad(n, "report_markers is 0 and load_box.passes[0] does not prove that pass 1 ran (one pass, origin + step of the gcell grid; shape counts, if given, consistent)")
     cls = [d.get(k) for k in ("class_a", "class_b", "class_c", "class_d", "class_e", "class_l", "real_candidates")]
     if not (all(_uint(v) for v in cls) and _uint(d.get("report_markers"))): bad(n, "a class count or report_markers is missing or not a count")
     if sum(cls) != d["report_markers"]: bad(n, "classes add up to %d, report_markers is %d (a truncated or inconsistent report)" % (sum(cls), d["report_markers"]))
