@@ -40,15 +40,12 @@ import hashlib
 import json
 import math
 import re
-import sys
 from functools import cached_property
 from pathlib import Path
 
-import pin_width as PW
-
 TT_PS, FF_PS = 250.0, 202.5          # METHODOLOGY 12.3 common core latency (TT setup / FF hold)
 TOL = 1e-3
-CLOCK_PIN_MIN = PW.CLOCK_ENTRY_SIZE  # GEOM-21 length; legal minimum width of M5
+CLOCK_PIN_MIN = (0.048, 0.48)        # GEOM-21
 MIN_CHANNEL_UM = 10.8                # 2 x 4.32 halo + 8 rows (HBM-MU-QUAD-6 ASK 07:52; ruling pending)
 RC_CAL_LAYERS = ("M2", "M3", "M4", "M5", "M6", "M7")
 
@@ -438,7 +435,7 @@ def clock_pin_geometry(kd):
     ports, err, seen = clock_ports(kd), [], {}
     if not ports:
         return ["no clock port found (constraint.sdc create_clock / pins.json clock)"], dict(applies=True)
-    entries, widths = [], []             # widths: kits drawn before 2026-12-25 only warn, a running build is not stopped
+    entries = []
 
     def judge(src, name, layer, x, y, w, h):
         seen[_base(name)] = seen.get(_base(name), 0) + 1
@@ -446,8 +443,6 @@ def clock_pin_geometry(kd):
             err.append(f"{src}: clock {name} on {layer}, not M5")
         if w is None or h is None or w < CLOCK_PIN_MIN[0] - 1e-6 or h < CLOCK_PIN_MIN[1] - 1e-6:
             err.append(f"{src}: clock {name} pin_size {w}x{h} < {CLOCK_PIN_MIN[0]}x{CLOCK_PIN_MIN[1]} (GEOM-21)")
-        elif PW.error(layer, w, h):
-            widths.append(f"{src}: clock {name}: {PW.error(layer, w, h)}; redraw the pin before detailed route")
         if layer == "M5" and x is not None:
             try:
                 if not MS.on_track(kd, "M5", x, y):
@@ -523,8 +518,7 @@ def clock_pin_geometry(kd):
             err.append(f"clock {p}: no static placement found in any kit file (cannot verify M5 entry)")
     return list(dict.fromkeys(err)), dict(applies=True, clock_ports=sorted(ports), placements=seen,
                                           entries=[list(e) for e in entries if e[0] != "pins.json"],
-                                          pins_json_warnings=list(dict.fromkeys(warnings))[:20],
-                                          pin_width_warnings=list(dict.fromkeys(widths))[:20])
+                                          pins_json_warnings=list(dict.fromkeys(warnings))[:20])
 
 
 # ---------------------------------------------------------------------------------------------- 4 RC calibration
@@ -2142,8 +2136,6 @@ def run_all(kd, plan_dir=None, *, plan=None):
                 errors, info = fn(kd)
         except Exception as error:
             errors, info = [f"check could not run: {type(error).__name__}: {error}"], dict(applies=True)
-        for w in info.get("pin_width_warnings", ()):
-            print(f"WARNING {name} {w}", file=sys.stderr)
         if name in MACRO_GEOMETRY_CHECKS and errors == [MACRO_PLAN_UNAVAILABLE]:
             verdict, errors = "SKIP", []
             info["reason"] = MACRO_PLAN_UNAVAILABLE

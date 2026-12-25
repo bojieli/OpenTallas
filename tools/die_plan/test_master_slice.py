@@ -277,7 +277,7 @@ def test_clock_entry_has_routable_via_access(tmp_path):
                   "place_pin -pin_name {din[0]} -layer M7 -location {0 0} -pin_size {0.032 0.192}\n")
     MS._consume_io(tmp_path, good_slice(kind="core"), "clk")
     lines = io.read_text().splitlines()
-    assert "-pin_size {0.024 0.48}" in lines[0]
+    assert "-pin_size {0.048 0.48}" in lines[0]
     # GEOM-21: centre snapped onto the nearest M5 track (ASAP7 platform x_offset 0.012 / pitch 0.048; 432.0 is 12 nm off)
     assert "-location {432.0120 432.0000}" in lines[0]
     assert "-pin_size {0.032 0.192}" in lines[1]
@@ -319,10 +319,10 @@ def test_clock_entry_snap_uses_kit_tracks_and_origin(tmp_path):
 def test_kit_check_clock_entry_on_track_and_size(tmp_path):
     kd, sl = _clock_kit(tmp_path)
     MS._consume_io(kd, sl, "clk")
-    assert "-location {432.0120 432.0000} -pin_size {0.024 0.48}" in (kd / "io.tcl").read_text()
+    assert "-location {432.0120 432.0000} -pin_size {0.048 0.48}" in (kd / "io.tcl").read_text()
     assert _clock_issues(kd) == []
     # off-track centre (the c15b form: slice centre unsnapped) -> FAIL
-    (kd / "io.tcl").write_text("place_pin -pin_name {clk} -layer M5 -location {432.0000 432.0000} -pin_size {0.024 0.48}\n")
+    (kd / "io.tcl").write_text("place_pin -pin_name {clk} -layer M5 -location {432.0000 432.0000} -pin_size {0.048 0.48}\n")
     iss = _clock_issues(kd)
     assert any("off the M5 routing track" in i for i in iss), iss
     # on-track but the old small shape -> FAIL
@@ -404,8 +404,8 @@ def test_multi_root_consume_and_check(tmp_path):
     assert _ck_issues(kd)                                   # generator placement != slice -> FAIL before consuming
     MS._consume_io(kd, sl, None)
     io = (kd / "io.tcl").read_text()
-    assert "{cr} -layer M5 -location {109.9800 50.0000} -pin_size {0.024 0.48}" in io      # M5 track snap
-    assert "{xk[0]} -layer M5 -location {30.0120 5.0000} -pin_size {0.024 0.48}" in io
+    assert "{cr} -layer M5 -location {109.9800 50.0000} -pin_size {0.048 0.48}" in io      # M5 track snap
+    assert "{xk[0]} -layer M5 -location {30.0120 5.0000} -pin_size {0.048 0.48}" in io
     assert _ck_issues(kd) == []
     rep = MS.check_kit(kd)
     assert rep["checks"]["slice_pins"]["clock_entries"] == ["cr", "xk[0]"]
@@ -463,6 +463,6 @@ def test_bound_core_clock_entry_keeps_io_clock_shape(tmp_path):
     (kd/"io.tcl").write_text("place_pin -pin_name {clk} -layer M5 -location {0 64.8} -pin_size {0.024 0.084}\n")
     MS.kit_apply(kd,sl["type"],sl["outline_um"],src,clock_ports=["clk"])
     io=(kd/"io.tcl").read_text()
-    assert "86.4120 64.8000" in io and "0.024 0.48" in io
+    assert "86.4120 64.8000" in io and "0.048 0.48" in io
     assert "place_pin -pin_name {clk}" not in (kd/"master_slice.tcl").read_text()
-    assert MS.slice_placements(kd,sl,"clk")["clk"] == ("M5",86.412,64.8,(0.024,0.48))
+    assert MS.slice_placements(kd,sl,"clk")["clk"] == ("M5",86.412,64.8,(0.048,0.48))

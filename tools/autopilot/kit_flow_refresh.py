@@ -779,7 +779,6 @@ def refresh(kit, stage, rt=RT, dry=False, index=None, src=None, sha=None, die_sr
 # new version imports a NEW file would die at its first stage (12-03: refreshed merged_gds_drc.py without view_sources.py -> every
 # kit with macro LEFs would sign merged_gds_drc NOT RUN)
 IMPORTED = {"merged_gds_drc.py": ("view_sources.py",), "merged_drc_record.py": ("view_sources.py",),
-            "kit_contract.py": ("pin_width.py",), "master_slice.py": ("pin_width.py",), "core_infra.py": ("pin_width.py",),       # PIN-WIDTH 12-25
             "kit_preflight.py": ("pin_track.py", "kit_hooks_check.py")}       # PINTRACK-1219: kit_preflight's macro_pin_track check; HOOK-FILES 12-25: its hook_files check
 
 

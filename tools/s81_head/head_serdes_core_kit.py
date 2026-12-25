@@ -63,7 +63,7 @@ def interior_io(orig, G):
         inner = [p for p in pinlist if p["name"] in ("clk", "rst_n")]
         text, rows = orig([p for p in pinlist if p not in inner], w, h, tag)
         for p in inner:
-            size = [0.024, 0.48] if p["name"] == "clk" else [0.024, 0.192]
+            size = [0.048, 0.48] if p["name"] == "clk" else [0.024, 0.192]
             text += (f"place_pin -pin_name {{{p['name']}}} -layer M5 "
                      f"-location {{{p['x']:.4f} {p['y']:.4f}}} "
                      f"-pin_size {{{size[0]} {size[1]}}}\n")

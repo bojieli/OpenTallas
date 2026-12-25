@@ -53,11 +53,10 @@ def test_refuse_drift_or_occupied_tracks(name, x):
 
 
 def test_placed_dimensions_preserve_geom21():
-    clk = 'place_pin -pin_name {clk} -layer M5 -location {103.6440 163.9200} -pin_size {0.0240 0.4800}'
+    clk = 'place_pin -pin_name {clk} -layer M5 -location {103.6440 163.9200} -pin_size {0.0480 0.4800}'
     data = 'place_pin -pin_name {dl_w[835]} -layer M5 -location {103.7880 164.1180} -pin_size {0.0240 0.0840}'
     xrt.verify_access([clk, data])
-    xrt.verify_access([clk.replace('0.0240 0.48', '0.0480 0.48'), data])      # kit generated before 2026-12-25
-    for lines in ([clk.replace('0.0240 0.48', '0.0360 0.48'), data],
+    for lines in ([clk.replace('0.0480', '0.0240'), data],
                   [clk, data.replace('103.7880', '103.7400')], [clk, data, data]):
         with pytest.raises(ValueError):
             xrt.verify_access(lines)
