@@ -315,8 +315,9 @@ def test_read_repo_file_no_git_known_path_skips_with_named_reason_unknown_path_f
             with pytest.raises(BaseException) as ei:
                 read_repo_file("physical/x.tcl", root=d, known={"physical/x.tcl"})
             assert type(ei.value).__name__ == "Skipped" and "absent from this partial checkout" in str(ei.value) and "physical/x.tcl" in str(ei.value)
-            with pytest.raises(AssertionError, match="not a committed path"):
+            with pytest.raises(BaseException) as ej:
                 read_repo_file("physical/other.tcl", root=d, known={"physical/x.tcl"})
+            assert type(ej.value).__name__ == "AssertionError" and "not a committed path" in str(ej.value)   # a FAIL, not a skip
         finally:
             if old is None: os.environ.pop("GIT_CEILING_DIRECTORIES")
             else: os.environ["GIT_CEILING_DIRECTORIES"] = old
