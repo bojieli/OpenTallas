@@ -85236,3 +85236,4 @@ intel3: ok
 - OPS-LANE 09:34 PST trend: epyc10 scratch2 115688 MB (floor 50 GB), epyc14 scratch2 77816 MB (floor 150 GB). ALARM epyc14 below 90 GB;
 - OPS-LANE 09:34 PST trend: intel3 scratch2 88277 MB.
 - 2026-12-25 09:34 PST DISK-CANARY ALERT (FLEET-FIX, epyc7 watch): epyc13 256 MB dsync median of three samples = 106.617437492 s (samples 166.736284464,106.617437492,99.623096543, io PSI avg10/avg60 29.30 29.83) at 17:28Z (limit 20 s): big starts wait on epyc13 until it is under 20 s; no job stopped.
+- 2026-12-25 09:35 PST FLEET-FIX ALARM local machine / free 39 GB < 40 GB
