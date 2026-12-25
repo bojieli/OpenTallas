@@ -85796,3 +85796,4 @@ intel3: oth-ubuntu-3542211-1798214467.scope
 - 2026-12-25 11:35 PST HOST-DOWN epyc7 since 12-25 19:33 UTC: Connection to 93.115.25.103 port 22 timed out
 - OPS-LANE 11:35 PST trend: epyc10 scratch2 84124 MB (floor 50 GB), epyc14 scratch2 76573 MB (floor 150 GB). ALARM epyc14 below 90 GB;
 - 2026-12-25 11:35 PST DIED [SVC-LO-C] ot-run otrun-loved-redfish-949005 on loved-redfish: rc=78 after 18 s, ended 19:35:47, log /srv/opentallas-scratch2/claude/SVC-LO-C/dry/dry.log, cmd: --mem 16 --threads 2 --hosts epyc7 --strict-host --dir /srv/opentallas-scratch2/claude/SVC-LO-C/dry/job -- bash -c bash /srv/opentallas-scra | class=NOT-RUN cause=NOT-RUN SETUP: --dir /srv/opentallas-scratch2/claude/SVC-LO-C/dry/job exists on none of the candidate hosts (e
+- 2026-12-25 11:36 PST HOST-DOWN epyc7 since 12-25 19:33 UTC: Connection to 93.115.25.103 port 22 timed out
