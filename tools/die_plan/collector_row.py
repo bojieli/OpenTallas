@@ -100,8 +100,9 @@ def lines(found):
 
 
 def select(raw, requested):
-    """names, patterns and split bases as bind's --types reads them"""
+    """names, patterns and split bases as bind's --types reads them; T__v1 (a variant the bind makes itself) asks for its plan type T"""
     import fnmatch
+    requested = set(requested) | {re.sub(r"__v\d+$", "", r) for r in requested}
     T = raw["partition_types"]
     keys = {t: {t, (T[t] or {}).get("split_of") or t, t.split("__v")[0]} for t in T}
     return {t for t in T if any(fnmatch.fnmatchcase(k, r) for k in keys[t] for r in requested)}

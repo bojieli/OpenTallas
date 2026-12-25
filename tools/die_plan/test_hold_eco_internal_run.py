@@ -504,10 +504,13 @@ def test_release_candidates_are_the_frozen_side_of_selected_vs_frozen_markers_on
     assert got == ["_22190_", "u_bound.u_y.r[0][4]"]
 
 
-def test_release_candidates_honour_the_cap_and_sort():
-    rpt = "".join("violation type: Short\n\tsrcs: net:d%03d net:t\n\tbbox = (1, 1) - (2, 2) on Layer M2\n" % i for i in range(300))
-    got = H.release_candidates(rpt, ["t"], cap=200)
-    assert len(got) == 200 and got == sorted(got)
+def many(n):
+    return "".join("violation type: Short\n\tsrcs: net:d%04d net:t\n\tbbox = (1, 1) - (2, 2) on Layer M2\n" % i for i in reversed(range(n)))
+
+
+@pytest.mark.parametrize("n", [200, 201, 297, 2500])
+def test_release_candidates_are_never_cut(n):
+    assert H.release_candidates(many(n), ["t"]) == ["d%04d" % i for i in range(n)]
 
 
 def test_release_extra_nets_escapes_bus_brackets_for_tcl():
@@ -584,6 +587,27 @@ def test_release_pass_does_nothing_without_markers_or_without_an_accepted_net(tm
     run2, calls2 = _runner(ins2, 0, ok=())
     rec = H.release_pass(ins2, [], [], Path("/ro"), Path("/kit"), "img", "openroad", run2)
     assert "skipped" in rec and not calls2                # two frozen nets: no second route
+
+
+def test_release_pass_frees_every_net_the_markers_name_and_says_so(tmp_path, capsys):
+    names = ["d%04d" % i for i in range(297)]               # as many as col_h9_r1 pv4ef1b59c needed
+    ins = _fake_ins(tmp_path, rpt=many(297))
+    (ins / "route" / "selected_nets.txt").write_text("t\n")
+    run, calls = _runner(ins, 0, ok=names)
+    rec = H.release_pass(ins, [], [], Path("/ro"), Path("/kit"), "img", "openroad", run, copy=lambda s, d: Path(d).write_text(Path(s).read_text()))
+    assert (ins / "pass2" / "rel_in.txt").read_text().split() == names
+    assert "OT_HEI_EXTRA_NETS=" + " ".join("{%s}" % n for n in names) in calls[1][0]
+    assert (rec["candidates"], rec["released"], rec["dropped"], rec["markers_not_judged"], rec["markers_pass2"]) == (297, 297, 0, 0, 0)
+    assert "297 frozen net(s) to release, 297 released, 0 refused" in capsys.readouterr().out
+
+
+def test_release_pass_stops_before_a_list_no_command_can_hold(tmp_path, capsys):
+    ins = _fake_ins(tmp_path, rpt=many(20000))
+    (ins / "route" / "selected_nets.txt").write_text("t\n")
+    run, calls = _runner(ins, 0, ok=["d%04d" % i for i in range(20000)])
+    rec = H.release_pass(ins, [], [], Path("/ro"), Path("/kit"), "img", "openroad", run, copy=lambda s, d: Path(d).write_text(Path(s).read_text()))
+    assert "20000 nets to route again" in rec["skipped"] and "STOP, 20000 nets" in capsys.readouterr().out and "adopted" not in rec
+    assert len(calls) == 1 and (ins / "route" / "hei_routed.odb").read_text() == "pass1" and H.drc_markers((ins / "route" / "hei_drc.rpt").read_text())
 
 
 CLOCK_PAIR = "violation type: Short\n\tsrcs: net:clknet_leaf_20_clk net:u_y.r\\[0\\]\\[227\\]\n\tbbox = (195.2230, 177.7320) - (195.2510, 177.7500) on Layer M2\n"

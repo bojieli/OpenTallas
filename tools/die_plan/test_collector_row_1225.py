@@ -117,8 +117,9 @@ def bind(tmp_path, monkeypatch):
         raw, tab = plan_table(edit)
         raw["die"]["name"] = die
         (tmp_path / "p.json").write_text(json.dumps(raw))
-        (tmp_path / "ab.json").write_text(json.dumps({"base": str(tmp_path), "clock_landing_table": "l.json"} if table is not None else {}))
-        (tmp_path / "l.json").write_text(json.dumps(tab) if table else "{")
+        (tmp_path / "ab.json").write_text(json.dumps({"base": str(tmp_path / "tree"), "clock_landing_table": "l.json"} if table is not None else {}))
+        (tmp_path / "tree").mkdir(exist_ok=True)                  # the table lies in the as-built's base, not beside the as-built
+        (tmp_path / "tree/l.json").write_text(json.dumps(tab) if table else "{")
         (tmp_path / "p.release.json").write_text(json.dumps({"schema_py": R.sha256(tmp_path / "tools/die_plan/schema.py")}))
         monkeypatch.setenv("OT_BIND_ONLY_TYPES", types)
         return B._bind_release(argparse.Namespace(plan=str(tmp_path / "p.json"), asbuilt=str(tmp_path / "ab.json"), out=str(tmp_path / "out"), trial=trial,
@@ -132,6 +133,12 @@ def test_a_counting_bind_stops_on_its_own_type_only(bind, capsys):
     assert bind.rec()["verdict"] == "STOP"
     assert bind("same__t1") == 0 and bind.rec()["verdict"] == "RELEASED"
     assert bind("g__t1", edit=None) == 0
+
+
+def test_a_variant_name_checks_the_row_of_its_plan_type(bind, capsys):
+    """bind takes T__v1, a variant it makes itself; the plan and the table only know T"""
+    assert bind("g__t1__v1") == 2 and "STOP COLLECTOR-ROW g__t1" in capsys.readouterr().out
+    assert bind("same__t1__v2") == 0 and bind.rec()["verdict"] == "RELEASED"
 
 
 def test_a_full_bind_a_trial_and_other_dies_are_told(bind, capsys):
