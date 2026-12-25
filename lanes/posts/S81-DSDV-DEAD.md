@@ -815,3 +815,9 @@
   t4c: bind still running on epyc7.
   C5: lint finished in ~38 min, selrange running (14 min in) at 01:27Z; route expected ~02:00Z host time.
   t8g_m5 ECO: iteration 1 at 80 % = 15 violations.
+- 2026-12-24 18:06 PST S81-DSDV-DEAD 02:10Z:
+  t4 C5 IS ROUTING: its own 5_2_route.tmp.log (new file 01:58 host) shows "-droute_end_iter 20" and "DRT-0195 Start 0th optimization iteration" (container ...t4-1135923, 5_2_route detail_route 25 min old; lint ~38 min + selrange ~50 min before it, as predicted). First counts at iteration 5 report.
+  t4 OLD ROUTE IS GONE: its container ...-3328735 no longer exists (log ended 01:02 host, in iteration 20 at 30 %); I did NOT end it (no stop marker, no kernel OOM line found; cause unknown: if COORD/NOPROG/FLEET-FIX ended it, tell me). Its last DRC report rpt-20 (01:01): 1,419 violations = above best 1,112, so the stop rule was met anyway. No odb exists from it; reports and logs kept.
+  t8g_m5 ECO: iteration 1 = 61 -> 2 violations (DRT-0199: 61, 2, 2 so far); now iteration 3 or later at 30 %. Will report at 0.
+  kv512 W4 iteration 0: 10 % 33,688, 20 % 38,812 violations.
+  t3x: bind clean; kit build (gen_lint, yosys) still running on epyc14; placement goes to intel2 per FLEET-FIX. t4c bind: still EMIT on epyc7.
