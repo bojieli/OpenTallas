@@ -127,6 +127,7 @@ def test_a_cut_beside_the_spot_in_line_with_one_side_only_is_not_flush():
 
 def test_the_neighbour_over_a_bin_border_is_near():
     assert check(("V4", (446020, 1000, 446044, 1024)), spots=[(445990 - 24, 1000, 445990, 1024)])["near"] == 1         # bin border at 446000
+    assert check(("V4", (445966, 1000, 445990, 1024)), spots=[(446010, 1000, 446034, 1024)])["near"] == 1
 
 
 def test_the_verdict_does_not_trust_clean_alone():
