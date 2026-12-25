@@ -105838,3 +105838,13 @@ intel3: ok
 - 2026-12-24 19:24 PST ALERT [OT-TOOLS-SYNC -> COORD] runtime sync FAILED, rt/current stays 4199b6843476: RuntimeError: /srv/opentallas-scratch2/claude/rt: 100 GB free < 100 GB (OT_RT_MIN_FREE_GB); nothing written (pruned 0)
 - 2026-12-24 19:24 PST DISK-RATE intel2 /srv/opentallas-scratch2: free 105 GB, falling 57 GB/h, floor 50 GB in 1.0 h (state 3, was 2) LSOF+L1 holders: none (>=10 MB) on /srv/opentallas-scratch2 TOP-WRITERS on intel2 (written last hour): QC-PIPE-RTL 34 GB/h units oth-ubuntu-1684641-1798149783; moved 20 GB/h; S81-COL-STAGE2 5 GB/h units oth-ubuntu-1035251-1798117896; S81-OUTLINE-FIT 5 GB/h; S81-LEAF-SIGN 4 GB/h units oth-ubuntu-2596470-1798167443 AUTO-RETIRE rc 0: df before: 99G / df after: 99G; deleted 0,  ALERT top writer lane QC-PIPE-RTL (/srv/opentallas-scratch2/claude/QC-PIPE-RTL, 34 GB written in the last hour) on intel2: its scratch falls to the floor within the hour; ot-run logs an ADVISORY line for new work under it but still admits it (disk is not an admission limit, owner 12-13); nothing is held or stopped; running units untouched (cron disk_rate.py; read-only)
 - 2026-12-24 19:25 PST NEEDS-ACTION [UNCOUNTED-SIGNED -> COORD + ? owner] ?/qkd_ectlk_q2_ctx signed but not counted for 3.2 h: missing gate export (set aside: not exported after one retry (spool age 2.3 h): /srv/opentallas-scratch2/claude/SIGN-KV2/golden1224/fresh/qkd_ectlk_q2/so_ctx/signoff.json); table lanes/UNCOUNTED-SIGNED.md
+- 2026-12-24 19:25 PST FLEET disk hourly (scratch2 used%, avail): epyc8 99% 81G; epyc14 98% 166G; epyc9 99% 118G; epyc10 97% 227G; epyc7 99% 123G; intel3 97% 113G;
+# UNIT-FAIL 2026-12-24 19:25:01 (hourly; failed systemd user/system units per live host)
+intel2: ff-watch.service,signed-store-ingest.service
+epyc7: ok
+epyc8: ok
+epyc9: ok
+epyc10: ok
+epyc13: ok
+epyc14: ok
+intel3: ok
