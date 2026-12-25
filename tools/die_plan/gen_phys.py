@@ -8297,11 +8297,41 @@ def grt_nonport_hold_chain(kd, tool_dir=None, required=True):
     return base
 
 
+# MACRO-FF-NAME 12-25 (S81-LEAF t27: global route stopped 10:53Z, hours after placement): the expected library name was fixed at generation, but an exchanged library
+# of the same cell can carry another name in its header.  The name is read from the FF file's header when the check runs; the FILE is bound by sha256, to the one
+# seen at generation or to the last LIB_EXCHANGE.json entry of that file (proof_libs.py and the lanes' exchange write it).
+MACRO_FF_GUARD = r"""
+proc ot_macro_ff_expected {master file sha} {
+  set k [file dirname [file normalize [info script]]]
+  set f $k/macros/$file
+  if {![file isfile $f]} {error "MACRO_FF no FF library $file for $master"}
+  set now [lindex [exec sha256sum $f] 0]
+  if {$now ne $sha} {
+    set last ""
+    if {[file isfile $k/LIB_EXCHANGE.json]} {
+      set h [open $k/LIB_EXCHANGE.json]; set t [read $h]; close $h
+      set pat "\"lib\"\\s*:\\s*\"[string map {. \\.} $file]\"\\s*,\\s*\"before\"\\s*:\\s*\"\[0-9a-f\]*\"\\s*,\\s*\"after\"\\s*:\\s*\"(\[0-9a-f\]+)\""
+      foreach {- last} [regexp -all -inline -- $pat $t] {}
+    }
+    if {$now ne $last} {error "MACRO_FF unrecorded library $file for $master: $now, generated with $sha, last exchange [expr {$last eq "" ? "none" : $last}]"}
+  }
+  foreach c {_tt _typ} {
+    set tt $k/macros/[regsub {_ff(\.lib(?:\.gz)?)$} $file "$c\\1"]
+    if {$tt ne $f && [file isfile $tt] && [lindex [exec sha256sum $tt] 0] eq $now} {error "MACRO_FF the TT library stands in the FF place: $file for $master"}
+  }
+  set h [open $f]
+  if {[string match *.gz $file]} {zlib push gunzip $h}
+  set head [read $h 65536]; close $h
+  if {![regexp {\mlibrary\s*\(\s*"?([^\s")]+)} $head -> name]} {error "MACRO_FF no Liberty library in $file"}
+  return $name/$master
+}"""
+
+
 def macro_ff_repair_stage(kd, macros, mlib):
     """Separate the requested FF repair stage from the original macro/CTS config."""
     import gzip
     ff = _corner_libs(mlib, kd, "ff")
-    expected = {}
+    expected, source = {}, {}
     for name in ff:
         path = kd / "macros" / Path(name).name
         text = gzip.open(path, "rt").read() if path.suffix == ".gz" else path.read_text()
@@ -8313,6 +8343,13 @@ def macro_ff_repair_stage(kd, macros, mlib):
                 if master in expected:
                     raise ValueError(f"FF repair: duplicate timing master {master}")
                 expected[master] = f"{library[1]}/{master}"
+                source[master] = (path.name, _hashlib.sha256(path.read_bytes()).hexdigest())
+    for name in ff:                       # the check before global route refuses it too, hours later
+        path = kd / "macros" / Path(name).name
+        for c in ("_tt", "_typ"):
+            tt = path.with_name(re.sub(r"_ff(\.lib(?:\.gz)?)$", c + r"\1", path.name))
+            if tt != path and tt.is_file() and tt.read_bytes() == path.read_bytes():
+                raise ValueError(f"FF repair: {path.name} and {tt.name} are the same file")
     missing = {m[1] for m in macros} - expected.keys()
     if missing:
         raise ValueError(f"FF repair: missing actual FF macro cells {sorted(missing)}")
@@ -8324,10 +8361,11 @@ def macro_ff_repair_stage(kd, macros, mlib):
         "override export ADDITIONAL_LIBS = $(filter /work/macros/%,$(BC_LIB_FILES))\n"
         "override export PRE_GLOBAL_ROUTE_TCL = /work/macro_ff_pre_grt.tcl\n"
         "override export OT_VCLK_CORNER = ff\n")
-    guard = ['if {$::env(CORNER) ne "BC" || $::env(CORNERS) ne "bc"} {error "MACRO_FF wrong repair mode"}']
+    guard = ['if {$::env(CORNER) ne "BC" || $::env(CORNERS) ne "bc"} {error "MACRO_FF wrong repair mode"}', MACRO_FF_GUARD.strip()]
     for master, cell in sorted(expected.items()):
-        guard += [f"set cells [get_lib_cells -quiet */{master}]",
-                  f'if {{[llength $cells] != 1 || [get_full_name [lindex $cells 0]] ne "{cell}"}} {{error "MACRO_FF wrong or ambiguous cell {master}"}}']
+        guard += [f"set want [ot_macro_ff_expected {master} {source[master][0]} {source[master][1]}]   ;# at generation: {cell}",
+                  f"set cells [get_lib_cells -quiet */{master}]",
+                  f'if {{[llength $cells] != 1 || [get_full_name [lindex $cells 0]] ne $want}} {{error "MACRO_FF wrong or ambiguous cell {master}: [llength $cells] loaded, wanted $want"}}']
     guard += ['puts "MACRO_FF actual FF master inventory PASS"',
               'source $::env(OT_MACRO_FF_BASE_PRE_GRT)']
     (kd / "macro_ff_pre_grt.tcl").write_text("\n".join(guard) + "\n")

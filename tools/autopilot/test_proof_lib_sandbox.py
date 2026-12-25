@@ -80,3 +80,9 @@ def test_the_default_store_is_the_one_the_tool_reads(monkeypatch):
 def test_the_check_and_its_receipt_never_force_a_rebuild():
     stage = KR.classify({"proof_libs.py": "x", "proof_libs.json": "{}"}, ["proof_libs.py", "proof_libs.json"], {})
     assert set(stage.values()) == {KR.GATE}
+
+
+def test_the_receipts_are_records_but_the_check_before_global_route_is_an_input():
+    """an exchange is seen by the changed library itself; its record alone rebuilds nothing"""
+    import kit_resume as KR
+    assert {"proof_libs.py", "proof_libs.json", "LIB_EXCHANGE.json"} <= KR.GATE_ROOTS and "macro_ff_pre_grt.tcl" not in KR.GATE_ROOTS

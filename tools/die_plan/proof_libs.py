@@ -355,6 +355,18 @@ def judge_kit(kit, store, sources=None):
     return out
 
 
+def record_exchange(kit, libs):
+    """LIB_EXCHANGE.json, the form the lanes' own exchange writes: a list, one entry per exchange.  macro_ff_pre_grt.tcl accepts a library that differs from
+    the generator's only when it is the last one recorded here.  Written before the files: a run that stops in between leaves a record, never an unrecorded file"""
+    if not libs:
+        return
+    p = Path(kit) / "LIB_EXCHANGE.json"
+    old = json.loads(p.read_text()) if p.is_file() else []
+    t = p.with_name(p.name + ".partial")
+    t.write_text(json.dumps(old + [dict(time=time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), why="PROOF-LIBS: the proven libraries of the counted databases", libs=libs)], indent=1) + "\n")
+    os.replace(t, p)
+
+
 def replace_libs(kit, store, found, keep_old=True, log=print):
     """put the proven libraries in place of the staged ones for every row that differs.  All of them are checked against the staged LEFs before the
     first is written; the file time stays (make would redo synthesis for a newer library)"""
@@ -369,6 +381,7 @@ def replace_libs(kit, store, found, keep_old=True, log=print):
             if bad:
                 raise ProofLibError(f"{r['core']} {c}: the proven library {r['proof'][c][:12]} does not fit the staged LEF: " + "; ".join(bad))
             new.append((r, c, f, s))
+    record_exchange(kit, [dict(lib=f.name, before=r["have"][c], after=r["proof"][c]) for r, c, f, s in new])
     for r, c, f, s in new:
         st = f.stat()
         if keep_old:
