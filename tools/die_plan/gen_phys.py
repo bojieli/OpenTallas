@@ -5807,8 +5807,10 @@ def stb_common_exports(t):
         return []
     if spec is True:
         spec = {}
-    if not isinstance(spec, dict) or set(spec) - {"outlier_ps", "rehome_um", "max_ps", "scope", "offset_ps"}:
-        raise ValueError("clock.stb_common must be true or a dict of outlier_ps / rehome_um / max_ps / scope / offset_ps")
+    if not isinstance(spec, dict) or set(spec) - {"outlier_ps", "rehome_um", "max_ps", "scope", "offset_ps",
+                                                    "rounds", "cap_ports_re", "taps_equal", "fclk_min_ps", "port_hold_pad"}:
+        raise ValueError("clock.stb_common must be true or a dict of outlier_ps / rehome_um / max_ps / scope / offset_ps / "
+                         "rounds / cap_ports_re / taps_equal / fclk_min_ps / port_hold_pad")
     # STB-PERTAP 11-24: scope "tap" = outliers re-homed but each tap keeps its own target; offset_ps {port: ps} adds a
     # declared-arrival offset to that tap target (either scope).
     scope = spec.get("scope", "type")
@@ -5823,12 +5825,26 @@ def stb_common_exports(t):
     if offs:
         out.append("export OT_STB_PORT_OFFSETS = " + " ".join(f"{k}={float(v):g}" for k, v in sorted(offs.items())))
     for k, env, lo, hi in (("outlier_ps", "OT_STB_OUTLIER_PS", 0, 400), ("rehome_um", "OT_STB_REHOME_UM", 0, 600),
-                           ("max_ps", "OT_STB_COMMON_MAX_PS", 50, 2000)):
+                           ("max_ps", "OT_STB_COMMON_MAX_PS", 50, 2000), ("rounds", "OT_STB_ROUNDS", 1, 40),
+                           ("fclk_min_ps", "OT_STB_FCLK_MIN_PS", 0, 600)):
         if k in spec:
             v = spec[k]
             if isinstance(v, bool) or not isinstance(v, (int, float)) or not lo <= float(v) <= hi:
                 raise ValueError(f"clock.stb_common.{k} must be a number in [{lo}, {hi}]")
             out.append(f"export {env} = {float(v):g}")
+    # STB-TAPS-EQUAL 12-25 (opt-in keys, absent = no line): ring clock ports by pattern, equal taps, hold cells at named input ports
+    if spec.get("cap_ports_re"):
+        re.compile(spec["cap_ports_re"])
+        out.append("export OT_STB_CAP_PORTS_RE = " + spec["cap_ports_re"].replace("$", "$$"))
+    if (spec.get("taps_equal") or "fclk_min_ps" in spec) and spec.get("scope") != "tap":
+        raise ValueError("clock.stb_common.taps_equal / fclk_min_ps need scope \"tap\" (the hook reads them only there)")
+    if spec.get("taps_equal"):
+        out.append("export OT_STB_TAPS_EQUAL = 1")
+    if spec.get("port_hold_pad"):
+        ports = spec["port_hold_pad"]
+        if not isinstance(ports, list) or any(not re.fullmatch(r"[A-Za-z_][A-Za-z0-9_]*", str(x)) for x in ports):
+            raise ValueError("clock.stb_common.port_hold_pad must be a list of input port names")
+        out.append("export OT_PORT_HOLD_PAD = " + " ".join(ports))
     return out
 
 

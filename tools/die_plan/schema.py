@@ -890,6 +890,11 @@ SCHEMA = {
                                             "rehome_um": {"type": "number", "minimum": 0, "maximum": 600},
                                             "max_ps": {"type": "number", "minimum": 50, "maximum": 2000},
                                             "scope": {"enum": ["type", "tap"]},
+                                            "rounds": {"type": "integer", "minimum": 1, "maximum": 40},
+                                            "cap_ports_re": {"type": "string"},
+                                            "taps_equal": {"type": "boolean"},
+                                            "fclk_min_ps": {"type": "number", "minimum": 0, "maximum": 600},
+                                            "port_hold_pad": {"type": "array", "items": {"type": "string"}},
                                             "offset_ps": {"type": "object", "additionalProperties": {
                                                 "type": "number", "minimum": -300, "maximum": 300}}}}]},
                         # Default-off: short reg-to-reg pair tap affinity before CTS (QC-TYPES-6 11-07).
@@ -1149,6 +1154,8 @@ SCHEMA = {
                         "tap_um": _xy, "sync_stages": {"type": "integer", "minimum": 2},
                         # per-type reset relay reach (reset_tree.relay_um): only tightens the die reset.relay_um
                         "relay_um": {"type": "number", "exclusiveMinimum": 25, "maximum": 405},
+                        # RESET-RELAY-SITES 12-25 (opt-in): seat of one reset relay {relay net: [x, y]}, reset_tree.for_type
+                        "relay_sites_um": {"type": "object", "additionalProperties": _xy},
                         # per-type relay planning slack (reset_tree.plan_margin_um): only widens the default 25 um
                         "plan_margin_um": {"type": "number", "minimum": 25, "maximum": 300},
                         # reset column mode (reset_tree.column_spec): entry/exit on one line, straight relay chain

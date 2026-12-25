@@ -94,3 +94,47 @@ if {[file exists [file join $cp_dir cell_census.tcl]]} {
 } else { puts "OT_CELL_CENSUS WARN stage=cts: cell_census.tcl is not in the kit, no recount" }
 # CTS-POST-RPT-1 11-19: CTS-stage timing on the post-hook netlist (4_cts_final.rpt is written before this hook)
 if {[file exists [file join $cp_dir cts_post_report.tcl]]} { uplevel #0 [list source [file join $cp_dir cts_post_report.tcl]] }
+# PORT-HOLD-PAD 12-25 (opt-in OT_PORT_HOLD_PAD="port port ...", unset = unchanged): single-bit input ports that end at one register get delay cells in front of
+# that register's D until the port hold slack is >= OT_PORT_HOLD_MARGIN_PS (default 30) while its setup slack stays >= OT_PORT_HOLD_SETUP_PS (default 100).
+if {[info exists ::env(OT_PORT_HOLD_PAD)] && $::env(OT_PORT_HOLD_PAD) ne ""} {
+  proc ot_php_slack {port mode} {
+    set pe [lindex [find_timing_paths -path_delay $mode -from [get_ports $port] -group_path_count 1] 0]
+    if {$pe eq ""} { return "" }
+    return [list [get_property $pe slack] [get_full_name [get_property $pe endpoint]]]
+  }
+  proc ot_php_run {} {
+    set blk [ord::get_db_block]
+    set mg [expr {[info exists ::env(OT_PORT_HOLD_MARGIN_PS)] ? double($::env(OT_PORT_HOLD_MARGIN_PS)) : 30.0}]
+    set su [expr {[info exists ::env(OT_PORT_HOLD_SETUP_PS)] ? double($::env(OT_PORT_HOLD_SETUP_PS)) : 100.0}]
+    set m [[ord::get_db] findMaster HB4xp67_ASAP7_75t_R]
+    if {$m eq "NULL"} { error "OT_PORT_HOLD_PAD: no HB4 master" }
+    foreach port $::env(OT_PORT_HOLD_PAD) {
+      if {[$blk findBTerm $port] eq "NULL"} { puts "OT_PORT_HOLD_PAD $port: no such port"; continue }
+      set n 0
+      estimate_parasitics -placement
+      set s0 [ot_php_slack $port min]
+      while {$n < 24} {
+        set s [ot_php_slack $port min]
+        if {$s eq "" || [lindex $s 0] >= $mg} break
+        set e [lindex $s 1]; set i [string last / $e]
+        set it [[$blk findInst [string range $e 0 [expr {$i - 1}]]] findITerm [string range $e [expr {$i + 1}] end]]
+        set old [$it getNet]; set k $n
+        while {[$blk findInst "ot_php_${port}_$k"] ne "NULL"} { incr k }
+        set b [odb::dbInst_create $blk $m "ot_php_${port}_$k"]
+        set nn [odb::dbNet_create $blk "ot_php_n_${port}_$k"]
+        lassign [[$it getInst] getLocation] x y
+        $b setLocation $x $y; $b setPlacementStatus PLACED
+        set dt [$old isDoNotTouch]; $old setDoNotTouch 0
+        $it disconnect; [$b findITerm A] connect $old; [$b findITerm Y] connect $nn; $it connect $nn
+        $old setDoNotTouch $dt
+        $b setDoNotTouch 1
+        incr n
+        estimate_parasitics -placement
+      }
+      set s1 [ot_php_slack $port min]; set s2 [ot_php_slack $port max]
+      puts "OT_PORT_HOLD_PAD $port: $n HB4 cells, hold [lindex $s0 0] -> [lindex $s1 0] (wanted $mg), setup [lindex $s2 0] at [lindex $s1 1]"
+      if {[lindex $s2 0] ne "" && [lindex $s2 0] < $su} { puts "OT_PORT_HOLD_PAD WARN $port: setup under $su" }
+    }
+  }
+  ot_php_run
+}
