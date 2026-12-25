@@ -84528,3 +84528,5 @@ intel3: ok
   | epyc13 | 354 GB | 0 | 193 GB free | new folders ok |
   | epyc14 | 282 GB | 0 | 180 GB free | new folders ok |
   | intel3 | 323 GB | 0 | 159 GB free | new folders ok |
+- OPS-LANE 06:18 PST trend: intel3 scratch2 163626 MB.
+- 2026-12-25 06:18 PST DIED [private] ot-run oth-ubuntu-3994230-1798207428 on mighty-parakeet: rc=143 after 885 s, ended 14:18:30, log /srv/opentallas-scratch2/claude/private/QC-SIGN-B/rsu/all3.out, cmd: --hosts mighty-parakeet --strict-host --dir /srv/opentallas-scratch2/claude/private/QC-SIGN-B/rsu/j3 --mem 50 --threads 4 --max-wait 14400 - | class=CANCEL cause=SIGTERM (rc 143): cancelled or unit stopped
