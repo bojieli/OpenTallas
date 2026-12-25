@@ -84542,3 +84542,4 @@ intel3: ok
 - OPS-LANE 06:21 PST trend: epyc10 scratch2 183387 MB (floor 50 GB), epyc14 scratch2 181414 MB (floor 150 GB).
 - OPS-LANE 06:23 PST trend: intel3 scratch2 163561 MB.
 - 2026-12-25 06:23 PST FLEET ALERT epyc8 scratch2 free 148 GB (under 150). Nothing is paused (no pause mechanism): nothing (pause mechanism removed, OWNER 12-13; this line only reports). Other large out-of-scope writers need your OK: tell me which.
+- 2026-12-25 06:23 PST FLEET-FIX [FLEET-FIX -> COORD] epyc10 watch 14:23Z: MemAvailable 633 GB; containers HEAD merged DRC 0.0 GB (declared 120), pvec137455 0.0 GB (declared 64, class peak 195). No new job over 32 GB on epyc10 (COORD).
