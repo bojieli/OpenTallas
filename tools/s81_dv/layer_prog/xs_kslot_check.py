@@ -123,7 +123,7 @@ def mu_ret(ab, shifts, period):
 
 def check_layer(die, sl, fixd, layer, mu, periods=None, inject=None):
     import xs_place as XP
-    r = XF.compile_ops(die, sl, fixd, layer, periods)
+    r = XF.compile_ops(die, sl, fixd, layer, periods)            # unbound die: no go lead
     _, _, _, rec = XF.frame_field(die, r['frame'], fixd, r['ops'])
     phx = {p['phase']: p for p in rec['phases']}
     bad = []

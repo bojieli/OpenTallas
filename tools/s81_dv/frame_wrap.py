@@ -677,7 +677,7 @@ def main(argv=None):
     e.add_argument('--record', default='results/arch/s81_dv_1016/frame')
     e.add_argument('--rstp', action='store_true', help='qxpq_w10 RSTP 1 (claude/qxpq-rst-1017; not on main yet)')
     e.add_argument('--cpr', action='store_true',
-                   help='bind CLOSED Q RSTP=1 CPR=1; compile matching XS with OT_XS_Q_CPR=1 (Q launch one edge early)')
+                   help='bind CLOSED Q RSTP=1 CPR=1; compile matching XS with q_go_lead 1 (Q launch one edge early)')
     e.add_argument('--bf-front', choices=('roots', 'static'), default='roots',
                    help='BF front master: roots = dsfd_bf_front_roots (closed view h03, native PASS; default), static = '
                         'dsfd_bf_front_static (the c26l source binding, no view)')

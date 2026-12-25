@@ -321,6 +321,21 @@ def meas_for(meas, master, land_e, frame=None, op=None, frame_instance=None):
     return None, None
 
 
+def bf_hold_of(die, sl, op, meas=None):
+    """the word hold (xs_calendar.BF_HOLD) the BF programmes of a slice's frames were measured with: one stream serves them all, so
+    records that differ are a fault.  None = words sent once (records without the key)"""
+    meas = load_meas() if meas is None else meas
+    got = {}
+    for fr in die.frames_of(sl):
+        m = die.inst[fr]['master']
+        rec, _ = meas_for(meas, LX.base_master(m), LX.land_e(LX.frame_lk(die, fr)), frame_variant(m), op=op, frame_instance=fr)
+        if rec is not None:
+            got.setdefault(tuple(rec['bf_hold']) if rec.get('bf_hold') else None, []).append(fr)
+    if len(got) > 1:
+        raise ValueError(f'{op} on {sl}: BF programmes measured with different word holds {got}')
+    return next(iter(got), None)
+
+
 def leaf(p, j):
     return f'e{p}{"we"[j]}.r'
 
@@ -486,7 +501,7 @@ def cmd_measure(a):
     ret_ok = sorted(w[0] for w in ret) == sorted(got) and P.nfaults(rep_) == 0
     ok &= ret_ok
     rec = dict(key=key, op=meta['op'], field_phase=meta['field_phase'], die_frame=meta['die_frame'], ok=bool(ok),
-               frame=a.frame or 'l4', land_e=land_e, ret_composed=sorted(w[0] for w in ret), ret_run=sorted(got),
+               frame=a.frame or 'l4', land_e=land_e, **({'bf_hold': meta['bf_hold']} if meta.get('bf_hold') else {}), ret_composed=sorted(w[0] for w in ret), ret_run=sorted(got),
                ret_self_check=bool(ret_ok), log=str(a.log), ret_lat=ret_lat, leaf_ret_corr=corr,
                ret_uncorrected=sorted(w[0] for w in P.compose(topo0, lv)[1]),
                desc=desc, fits=fits, pv=edges, pv_all={k: v for k, v in pv.items()},

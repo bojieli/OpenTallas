@@ -28,8 +28,7 @@ def main():
  assert phase_sequence and phase_sequence[0]==0 and all(0<=v<field['nphases']for v in phase_sequence)
  epoch=256;receipts={}
  for label,lead in [('old',0),('advance1',1)]:
-  os.environ['OT_XS_Q_CPR']=str(lead)
-  c=X.compile_pipeline(P,S,phase_sequence,0,a.period,cfg_lead=63,acc_gap=20,retire_gap=30)
+  c=X.compile_pipeline(P,S,phase_sequence,0,a.period,cfg_lead=63,acc_gap=20,retire_gap=30,q_go_lead=lead)
   d=a.out/label;d.mkdir();L.xs_roms(raw,d)
   (d/'pq_calendar_action.viamap.hex').write_text(viamap([v&((1<<72)-1)for v in c['packed']]))
   (d/'pq_calendar_time.viamap.hex').write_text(viamap([v>>72 for v in c['packed']]))
