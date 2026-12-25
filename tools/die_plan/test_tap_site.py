@@ -190,3 +190,13 @@ def test_plan_gate_runs_the_check_and_a_crash_stops_a_plan_that_asks_for_it(monk
     assert G.check_tapsite(f)[0].startswith("FAIL TAPSITE-UNCHECKED")
     f.write_text(json.dumps(_win(None)))
     assert G.check_tapsite(f)[0].startswith("WARN TAPSITE-UNCHECKED")
+
+
+def test_window_star_leaves_out_types_with_offsets():
+    """their window rows are never read by name (gen_phys.tap_window_tcl), so a stale one is harmless (KV v1n, v3)"""
+    raw = {"partition_types": {"a": {}, "b": {}},
+           "clock": {"tap_offset": {"per_port_ps": {"b": {"clk_t0": 1}}},
+                     "tap_window": {"sites_required": "*", "per_port_ps": {"a": {"clk_t0": 9}, "b": {"clk_t0": 9}}}}}
+    assert TS.guard_tables(raw) == {"a": ["tap_window"]}
+    raw["clock"]["tap_window"]["sites_required"] = ["b"]
+    assert TS.guard_tables(raw) == {"b": ["tap_window"]}

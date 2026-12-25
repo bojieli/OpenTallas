@@ -272,7 +272,7 @@ def stamp_from_baseline(raw, braw, base_path, types=None, force=False):
 
 def guard_tables(raw):
     """{type: [table]} of the name-keyed tap rows that must be site-proven: plan clock.tap_offset.sites_required and
-    clock.tap_window.sites_required = [type, ...] or "*" = every type with a per-port row in that table.  HEAD-HL9 12-05: the HEAD East
+    clock.tap_window.sites_required = [type, ...] or "*" = every type with a per-port row in that table (window: without offset rows).  HEAD-HL9 12-05: the HEAD East
     split renumbered clk_t<i> while the rows kept the old names (26 of 66 rows > 25 ps off at their own site) and a new type had no row
     at all (flat 200 ps window on every cross-tap pair).  S81 T28 12-25: the same with window rows, which had no such key before."""
     pt, out = raw.get("partition_types") or {}, {}
@@ -281,6 +281,9 @@ def guard_tables(raw):
         req = tab.get("sites_required")
         if req == "*" or req is True:
             req = [t for t, v in (tab.get("per_port_ps") or {}).items() if v]
+            if fld == "tap_window":          # gen_phys.tap_window_tcl: a type with offsets never reads its window rows by name
+                offs = ((raw.get("clock") or {}).get("tap_offset") or {}).get("per_port_ps") or {}
+                req = [t for t in req if not offs.get(t)]
         for t in req or ():
             if t in pt:
                 out.setdefault(t, []).append(fld)
