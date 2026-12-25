@@ -106834,3 +106834,4 @@ intel3: ok
 - 2026-12-24 23:30 PST DIED [SVC-LO-A] ot-run otrun-civil-redfish-1594956 on civil-redfish: rc=78 after 2 s, ended 07:30:08, log /srv/opentallas-scratch2/claude/CLOSURE-SVC-LO/lane1222/svcloA/st/t7_fin.log, cmd: --mem 14 --threads 2 --dir /srv/opentallas-scratch2/claude/CLOSURE-SVC-LO/lane1222/svcloA/st/run_t7 --hosts epyc10 --strict-host --no-spill  | class=NOT-RUN cause=NOT-RUN every requested host is draining: epyc10 DRAINING (76 of 150 GB scratch free); a draining host takes n
 - 2026-12-24 23:30 PST DISK-WARN epyc8 /srv/opentallas-scratch2: only 140 GB free (warning steps 150/100/75 GB, alert floor 50 GB) (cron disk_rate.py; read-only)
 - OPS-LANE 23:30 PST trend: epyc10 scratch2 78395 MB (floor 50 GB), epyc14 scratch2 202929 MB (floor 150 GB).
+- OPS-LANE 23:30 PST trend: intel3 scratch2 117210 MB.
