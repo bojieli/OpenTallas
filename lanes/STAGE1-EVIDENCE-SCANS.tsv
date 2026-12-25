@@ -1,4 +1,4 @@
-# 2026-12-25 00:05 EVIDENCE rows with the numbers of their pin-aware scan (sweep result of that database sha256). pins_expected: '-' until the scan is run with --expect-pins (TOOL-CHECKS guard)
+# 2026-12-25 00:31 EVIDENCE rows with the numbers of their pin-aware scan (sweep result of that database sha256). pins_expected: '-' until the scan is run with --expect-pins (TOOL-CHECKS guard)
 die	unit	odb_sha256	shorts	wired	nets	pins_inspected	pins_expected	pg	powered_macros	basis	merged_drc_witness_sha_run	scan_flag	scanner_cell_pins	scanner_version
 S81	bk_sel__t2	bec3c91afb56a2b8964fa0bd018a90b281a19c61ee2b1a94ca7e502dda3e9cf6	0	279745	279853	4750	-	-	7	EVIDENCE	-	pins-expected-unchecked	CELL-PINS-UNKNOWN	-
 S81	col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97	d53b346e4e5e509725293e2e7e4e00d29cbc5ef4a88919e5af9fc9afe58bc293	not scanned	-	-	-	-	-	-	EVIDENCE	-	NOT-SCANNED	-	-
@@ -614,7 +614,7 @@ QC	sle_su_l1__clc6d66f5b	290b70f4259f44f63b74798081d5fe5ca161f6aee6838a4ad994f48
 QC	slw_fe_v1__cl95cd1d0c	c0c3f6b5222bb4bbdbfee0e9a8cd25bf4222ff61711dc826635c8bf2382c9362	not scanned	-	-	-	-	-	-	EVIDENCE	-	NOT-SCANNED	-	-
 QC	slw_fe_v1__clfe325744__cl08d14f0d	bbef4a64f1d0540bd21f6c0e86b7a8dedd4331488b8d146baa5762987e782b0a	0	388473	389097	14561	-	-	0	EVIDENCE	-	pins-expected-unchecked	CELL-PINS-UNKNOWN	-
 QC	slw_fe_v1__clfe325744__cldb4efe33	fc92725ab1f8cc371f19f7a0756130040a4283b0ce1a8b97bb56350b3debc018	not scanned	-	-	-	-	-	-	EVIDENCE	-	NOT-SCANNED	-	-
-QC	slw_fe_v2__cle312294d	ad1a053eb5257e68b3580480d0d70e28313e52c1c7b6f0b792f00fffd0838579	0	414695	414787	14563	-	-	0	EVIDENCE	-	pins-expected-unchecked	CELL-PINS-UNKNOWN	-
+QC	slw_fe_v2__cle312294d	df759cbb57077c19e18b2ea8d2d07a151ca20db4c9150264ee122da70ec04390	not scanned	-	-	-	-	-	-	EVIDENCE	-	NOT-SCANNED	-	-
 QC	slw_fe_v2__clf110fab2	17c9dd12fb228b656105d68dfea00636bbced50f0c83c8fa09f4769daaed3280	not scanned	-	-	-	-	-	-	EVIDENCE	-	NOT-SCANNED	-	-
 QC	slw_fw_v1__clf51c11d8__cl592e3d37	7896ec9040cedf8433b1857837ecc91a22543000b7fde2c61f59905d8fe3b636	not scanned	-	-	-	-	-	-	EVIDENCE	-	NOT-SCANNED	-	-
 QC	slw_fw_v2__cl8537f156	5697ba96490ac45050e1d72008fba262543a92a11fee6bd47b19f107efcf1529	not scanned	-	-	-	-	-	-	EVIDENCE	-	NOT-SCANNED	-	-
