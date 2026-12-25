@@ -7,6 +7,8 @@ clock are a suspect LEC EQUIVALENT (lec.py compared no clock edge before PR #119
   tcl                     print the OpenROAD Tcl that counts the instance masters of every db listed in $ODB_LIST
                           (file: key<TAB>path per line; one container run for many dbs); output lines
                           `ODBSCAN<TAB>key<TAB>master<TAB>count` / `ODBERR<TAB>key<TAB>message`
+  (the Tcl also lists the instance names of the negative-edge flops: `ODBNEG<TAB>key<TAB>name`; the report groups them by
+                          name pattern, NAME_GROUPS, and gives name_verdict DESIGNED-NAMED / MIXED / UNNAMED)
   report --units U --scan S [--repo DIR]   merge the Tcl output with U (key<TAB>unit<TAB>family<TAB>db sha12<TAB>sha check<TAB>path)
                           and the RTL of the unit found under DIR (kits/<unit>*/rtl): one table row per unit
 Verdict: OK (no negative-edge flop, or a cause in the RTL) / SUSPICIOUS (negative-edge flops, RTL found, no falling-edge
@@ -34,12 +36,15 @@ while {[gets $fh line] >= 0} {
     odb::read_db $db $path
     set block [[$db getChip] getBlock]
     array unset cnt
+    set negs {}
     foreach inst [$block getInsts] {
       set m [[$inst getMaster] getName]
       if {![info exists cnt($m)]} { set cnt($m) 0 }
       incr cnt($m)
+      if {[regexp {^(DFFL|SDFL|DFFASRL)} $m]} { lappend negs [$inst getName] }
     }
     foreach m [lsort [array names cnt]] { puts "ODBSCAN\t$key\t$m\t$cnt($m)" }
+    foreach n [lsort $negs] { puts "ODBNEG\t$key\t$n" }
     odb::dbDatabase_destroy $db
   } msg]} { puts "ODBERR\t$key\t[string map {\n { } \t { }} $msg]" }
 }
@@ -48,6 +53,51 @@ exit
 """
 
 BASE = re.compile(r"_ASAP7_75t_[RLS]+$")
+
+
+# instance-name groups of negative-edge flops, in match order.  Derived from the repo: bind.py / gen_rtl.py emit the
+# lockup stations as ot_dp_lk instances (u_lk_nk_<reg>_<port>, u_fl_<o>_<k>; plan clock.core_input_lockup, ft_hop_lockup,
+# relay_lockup), the clock landing rings (u_cland_*), the falling-edge relays as ot_dp_rrelay_nl / ot_dp_rrelay_fn (gen_rtl uses_relay_lockup "negedge"), and
+# the S81 / QC RTL names its half-cycle registers win_n / res_n / roll_n ("NEGEDGE window register", dsdv_eng_rr_split.sv)
+NAME_GROUPS = [
+    ("lockup", re.compile(r"ot_dp_lk|u_lk_|u_fl_|lockup|core_input_lock|ft_hop", re.I)),
+    ("negrl-relay", re.compile(r"rrelay_nl|rrelay_fn|negrl", re.I)),
+    # forwarded-clock landing rings: bind.py _KIT_LAND_INST ot_dp_clk_landing* instances named u_cland_<bus>, cells u_ring.*
+    ("clock-landing-ring", re.compile(r"u_cland_|u_ring|clk_landing", re.I)),
+    # falling-edge capture of the reset / run entry pins: bind.py root_entry_negedge, reset_tree u_rst_in / u_run_in
+    ("reset-entry-negedge", re.compile(r"(^|[./])u_(rst|run)_in[./]", re.I)),
+    ("half-cycle-reg", re.compile(r"(^|[._\\/])(win_n|res_n|roll_n)(\b|[\[_\d])|_negedge|negedge_", re.I)),
+]
+
+
+def group_names(names):
+    """negative-edge flop instance names -> ({group: n}, {group: first 5 names}); unmatched names are group 'other'"""
+    cnt, ex = {}, {}
+    for n in names:
+        g = next((g for g, rx in NAME_GROUPS if rx.search(n)), "other")
+        cnt[g] = cnt.get(g, 0) + 1
+        if len(ex.setdefault(g, [])) < 5:
+            ex[g].append(n)
+    return cnt, ex
+
+
+def name_verdict(cnt):
+    """DESIGNED-NAMED: every negative-edge instance name matches a designed pattern; MIXED: some do; UNNAMED: none; - : none"""
+    n = sum(cnt.values())
+    if n == 0:
+        return "-"
+    other = cnt.get("other", 0)
+    return "DESIGNED-NAMED" if other == 0 else ("UNNAMED" if other == n else "MIXED")
+
+
+def parse_names(text):
+    """Tcl output -> {key: [negative-edge flop instance names]}"""
+    out = {}
+    for ln in text.splitlines():
+        f = ln.split("\t")
+        if f[0] == "ODBNEG" and len(f) >= 3:
+            out.setdefault(f[1], []).append(f[2])
+    return out
 
 
 def parse_scan(text):
@@ -104,18 +154,19 @@ def verdict(c, rtl):
 
 
 COLS = ["family", "unit", "key", "db_sha12", "sha_check", "pos", "neg", "latch", "icg", "other", "rtl_negedge", "rtl_latch",
-        "verdict", "note", "path"]
+        "verdict", "name_groups", "name_verdict", "name_examples", "note", "path"]
 
 
 def report(units_txt, scan_txt, repo=None):
     counts, errs = parse_scan(scan_txt)
+    negnames = parse_names(scan_txt)
     rows = []
     for ln in units_txt.splitlines():
         if not ln.strip() or ln.startswith("#"):
             continue
         key, unit, fam, sha12, shachk, path = (ln.split("\t") + [""] * 6)[:6]
         r = dict(family=fam, unit=unit, key=key, db_sha12=sha12, sha_check=shachk, path=path, pos="-", neg="-", latch="-",
-                 icg="-", other="-", rtl_negedge="-", rtl_latch="-")
+                 icg="-", other="-", rtl_negedge="-", rtl_latch="-", name_groups="-", name_verdict="-", name_examples="-")
         if shachk != "match":
             r.update(verdict="SHA-MISMATCH" if shachk == "MISMATCH" else "UNREADABLE",
                      note="db not scanned: " + ("sha differs from the counted sha" if shachk == "MISMATCH" else shachk))
@@ -128,6 +179,11 @@ def report(units_txt, scan_txt, repo=None):
                 r["rtl_negedge"], r["rtl_latch"] = rtl[1], rtl[2]
             r.update({k: c[k] for k in ("pos", "neg", "latch", "icg", "other")})
             r["verdict"], r["note"] = verdict(c, rtl)
+            if negnames.get(key):
+                g, ex = group_names(negnames[key])
+                r["name_groups"] = ",".join(f"{k}={v}" for k, v in sorted(g.items()))
+                r["name_verdict"] = name_verdict(g)
+                r["name_examples"] = "; ".join(f"{k}: " + " | ".join(v) for k, v in sorted(ex.items()))
         rows.append(r)
     return rows
 

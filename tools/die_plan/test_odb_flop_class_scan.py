@@ -87,9 +87,33 @@ def test_tcl_counts_a_tiny_synthetic_db(tmp_path):
     counts, errs = o.parse_scan(r.stdout)
     assert counts.get("k1") == {"DFFHQNx1": 1, "DFFLQNx1": 2, "DLLx1": 1}, (r.stdout[-800:], r.stderr[-400:])
     assert "k2" in errs and o.classes(counts["k1"])["neg"] == 2
+    assert o.parse_names(r.stdout) == {"k1": ["f2", "f3"]}, r.stdout[-400:]
+
+
+LK = ["u_bound.u_cland_x_i/u_ring.dch[3].sd_c[1]$_DFFE_NP_", "u_a.u_lk_nk_r0_p/q", "u_rst_in/cap_f$_DFF_N_",
+      "x.u_rrelay_nl/q", "a.win_n[2]"]
+
+
+def test_name_groups_and_verdict():
+    cnt, ex = o.group_names(LK)
+    assert cnt == {"clock-landing-ring": 1, "lockup": 1, "reset-entry-negedge": 1, "negrl-relay": 1, "half-cycle-reg": 1}
+    assert o.name_verdict(cnt) == "DESIGNED-NAMED"
+    cnt, ex = o.group_names(LK + ["core/u_x/foo_reg$_DFF_N_"] * 7)
+    assert cnt["other"] == 7 and ex["other"] == ["core/u_x/foo_reg$_DFF_N_"] * 5 and len(ex["lockup"]) == 1
+    assert o.name_verdict(cnt) == "MIXED"
+    assert o.name_verdict({"other": 3}) == "UNNAMED" and o.name_verdict({}) == "-"
+    assert o.parse_names("ODBNEG\tk\ta\nODBSCAN\tk\tDFFLQNx1\t1\nODBNEG\tk\tb\nODBNEG\tj\tc\n") == {"k": ["a", "b"], "j": ["c"]}
 
 
 @pytest.mark.parametrize("old,new,test", [
+    ('"DESIGNED-NAMED" if other == 0 else', '"DESIGNED-NAMED" if True else', "test_name_groups_and_verdict"),
+    ('("UNNAMED" if other == n else "MIXED")', '"MIXED"', "test_name_groups_and_verdict"),
+    ('next((g for g, rx in NAME_GROUPS if rx.search(n)), "other")', '"other"', "test_name_groups_and_verdict"),
+    ('r"u_cland_|u_ring|clk_landing"', 'r"zzz"', "test_name_groups_and_verdict"),
+    ('r"ot_dp_lk|u_lk_|', 'r"ot_dp_lk|', "test_name_groups_and_verdict"),
+    ("if len(ex.setdefault(g, [])) < 5:", "if True:", "test_name_groups_and_verdict"),
+    ('if f[0] == "ODBNEG" and len(f) >= 3:', "if False:", "test_name_groups_and_verdict"),
+    ("DFFL|SDFL|DFFASRL", "DFFLX", "test_tcl_counts_a_tiny_synthetic_db"),
     ('if m.startswith("ICG"):', 'if False:', "test_parse_and_classes"),
     ("if rtl[1] > 0:", "if True:", "test_verdicts"),
     ('if shachk != "match":', 'if False:', "test_verdicts"),
