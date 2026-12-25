@@ -8,7 +8,7 @@ mkdir -p "$O"
 if [ ! -x "$O/obj/Vtb_s81c_tile_core_copy" ]; then
   # the reference: the same file without the option, its tile renamed
   { echo '`undef OT_SVC_CORE_COPY'; sed -n '/^module ot_s81c_attn_tile_hc_h8_rt2/,/^endmodule/p' $V/ot_s81c_attn_h8_rt2.sv | sed 's/ot_s81c_attn_tile_hc_h8_rt2/ot_s81c_attn_tile_hc_h8_ref/'; } > "$O/ref.sv"
-  "$VL" -DOT_SVC_H8 -DOT_S81C_HCORE_CTLA -DOT_S81C_HCORE_RST_TIMED -DOT_SVC_CORE_COPY -DOT_SVC_CORE_COPY_MUT="$M" -DOT_SVC_CC_W="$W" -DOT_SVC_CC_MASK="$K" --binary --top-module tb_s81c_tile_core_copy -Mdir "$O/obj" -j 4 --build-jobs ${J:-8} --output-split 20000 --output-split-cfuncs 2000 -Wno-fatal -Wno-WIDTH -Wno-TIMESCALEMOD -fno-inline --unroll-count 16 --unroll-limit 131072 -MAKEFLAGS OPT_SLOW=-O0 -CFLAGS -O0 \
+  "$VL" -DOT_SVC_H8 -DOT_S81C_HCORE_CTLA -DOT_S81C_HCORE_RST_TIMED -DOT_SVC_CORE_COPY -DOT_SVC_CORE_COPY_MUT="$M" -DOT_SVC_CC_W="$W" -DOT_SVC_CC_MASK="$K" --binary --top-module tb_s81c_tile_core_copy -Mdir "$O/obj" -j 4 --build-jobs ${J:-8} --output-split 20000 --output-split-cfuncs 2000 -Wno-fatal -Wno-WIDTH -Wno-TIMESCALEMOD -fno-inline --unroll-count 16 --unroll-limit 131072 -MAKEFLAGS OPT_SLOW=-O0 -CFLAGS -O1 \
     $V/ot_hdc_v41x_attn_tile_s.sv $V/ot_hdc_v41x_attn_s.sv $V/ot_hdc_v41x_kreg.sv $V/ot_hdc_v41x_attn_tile_lat.sv \
     $V/ot_hdc_v41x_attn_tile.sv $V/ot_hdc_v41x_attn.sv $V/ot_hdc_v41x_attn_staging.sv \
     physical/asap7_memory_macros/ot_sram_1r1w_256x256_m2_r2c2/ot_sram_1r1w_256x256_m2_r2c2.v \
@@ -17,9 +17,9 @@ if [ ! -x "$O/obj/Vtb_s81c_tile_core_copy" ]; then
     $V/ot_s81c_attn_hcore.sv $V/ot_s81c_attn_hcore_h8.sv $V/ot_s81c_attn_h8_rt2.sv \
     $V/test/tb_s81c_tile_core_copy.sv "$O/ref.sv" > "$O/build.log" 2>&1 || { tail -30 "$O/build.log"; exit 1; }
 fi
-rc=0
-for s in 1 2 3; do
-  "$O/obj/Vtb_s81c_tile_core_copy" +seed=$s > "$O/seed$s.log" 2>&1
+rc=0; S=${SEEDS:-1 2 3}
+for s in $S; do "$O/obj/Vtb_s81c_tile_core_copy" +seed=$s > "$O/seed$s.log" 2>&1 & done; wait
+for s in $S; do
   grep '^CORE_COPY' "$O/seed$s.log" | sed "s/^/W=$W mask=$K mut=$M /"
   grep -q '^CORE_COPY PASS$' "$O/seed$s.log" || rc=1
 done
