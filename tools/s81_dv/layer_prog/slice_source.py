@@ -349,6 +349,22 @@ def resolve(die, slice_inst, source_root=None):
         elif source_sha not in known:
             raise ValueError('changed XS4 source has no matching capture-stage receipt')
         added = 1
+    if streamer == 'ot_s81sl_xs' and streamer not in unelaborated:
+        # XBPIPE (lane IQ-LEPW 12-24): register stages around the x-buffer macros of ot_s81sl_xs; every output is A + 2 edges
+        # later, no capture edge (tools/s81_slice/xs_xbpipe.sh).  Bare defines OT_S81SL_XS_XBPIPE1 / 2 only; anything else that
+        # names the option or a mutant is refused, never priced as 0.
+        defines = bind_defines() if selected_defines is None else selected_defines
+        names = {re.sub(r'^(?:-D|\+define\+)', '', d) for d in defines}
+        mutants = sorted(n for n in names if n.startswith('OT_S81SL_XS_MUT_'))
+        if mutants:
+            raise ValueError('x streamer mutant defines are test-only: ' + ', '.join(mutants))
+        pipe = sorted(n for n in names if n.startswith('OT_S81SL_XS_XBPIPE'))
+        if pipe:
+            if len(pipe) != 1 or pipe[0] not in ('OT_S81SL_XS_XBPIPE1', 'OT_S81SL_XS_XBPIPE2'):
+                raise ValueError('need exactly one of OT_S81SL_XS_XBPIPE1 / OT_S81SL_XS_XBPIPE2, got ' + ', '.join(pipe))
+            if pipe[0] not in (source_root / resolved_paths[streamer]).read_text():
+                raise ValueError(pipe[0] + ' is set but the selected x streamer source has no XBPIPE form')
+            added_out = int(pipe[0][-1]) + 2
     result = dict(schema='opentallas.s81.selected_slice_source.v1', slice=slice_inst,
                 die_master=die.inst[slice_inst]['master'], wrapper_chain=chain,
                 xg=xg, ring=ring, streamer=streamer, capture=cap,
