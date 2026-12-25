@@ -104953,3 +104953,4 @@ intel3: ok
   52 min | KV-PV-REBUILD | ..s2q5_pv_v1n_1224/c5_v1n_s2q5_1224/gen/kv3_pv_v1n | asked epyc8 | declared 72 -> keep (?) | gate@epyc8 ot-heavy: waiting for memory on outgoing-giraffe: SIMPLE_PEAK: MemAvailable 50 - 48 headro | admits now: epyc14
   17 min | KV-TIME-SIGN | ../srv/opentallas-scratch2/claude/KV-TIME-SIGN | asked epyc10 | declared 75 -> keep (?) | gate@epyc10 ot-heavy: BLOCKED 10 min on civil-redfish by memory: SIMPLE_PEAK: MemAvailable 98 - 48 hea | admits now: epyc14
   16 min | KV-TIME-SIGN | ../srv/opentallas-scratch2/claude/KV-TIME-SIGN | asked intel3 | declared 55 -> keep (?) | gate@intel3 ot-heavy: BLOCKED 10 min on helped-puma by memory: SIMPLE_ADMIT: MemAvailable 30 GB - 48 h | admits now: epyc14,epyc8
+- OPS-LANE 16:50 PST trend: epyc10 scratch2 391856 MB (floor 50 GB), epyc14 scratch2 202132 MB (floor 150 GB).
