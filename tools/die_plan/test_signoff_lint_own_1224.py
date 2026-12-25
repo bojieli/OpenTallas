@@ -143,3 +143,16 @@ def test_verify_sees_a_context_file_changed_after_the_lint(tmp_path, calls):
 
 def test_ports_digest_ignores_order_and_repeats():
     assert signoff.ports_digest(dict(DB, inputs=["b", "a", "b"])) == signoff.ports_digest(DB)
+
+
+@pytest.mark.parametrize("ctx, db, foreign", [
+    (["d[3]", "d[0]"], ["d"], []),                    # bits in the context, the bus name in the database
+    (["d"], ["d[3]", "d[0]"], []),                    # the other way round
+    (["m[1][2]"], ["m"], []),                         # two indices
+    (["d[3]", "e[3]"], ["d"], ["e[3]"]),              # named as the context writes it
+    (["d_x[3]"], ["d"], ["d_x[3]"])])
+def test_foreign_ports_compares_bus_names_on_both_sides(tmp_path, calls, ctx, db, foreign):
+    ports = dict(DB, inputs=db)
+    assert signoff.foreign_ports(dict(CTX, inputs=ctx), ports) == foreign
+    r = run(tmp_path, ports=ports, inputs=ctx)
+    assert (r["verdict"], r["n_foreign_ports"]) == ("FAIL" if foreign else "PASS", len(foreign))
