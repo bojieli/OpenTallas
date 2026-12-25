@@ -106226,3 +106226,5 @@ intel3: ok
 - 2026-12-24 20:43 PST FLEET epyc13 hourly: dockerd D-state 1 of 220 threads; io PSI avg10=12.32 avg60=12.88; load 95.25
 - OPS-LANE 20:43 PST trend: epyc10 scratch2 176242 MB (floor 50 GB), epyc14 scratch2 358834 MB (floor 150 GB).
 - OPS-LANE 20:44 PST trend: intel3 scratch2 135535 MB.
+- 2026-12-24 20:45 PST AUTO-EXPORT qwen_kvsys/kv3_bb_hg_WS_4__3 (spool epyc14:/srv/opentallas-scratch2/claude/KV-BRIDGE/k_hg_WS_4__3/kv3_bb_hg_WS_4__3/stage1/signoff.json) ARCHIVED-STREAM qwen_kvsys/kv3_bb_hg_WS_4__3__ax_572ecef0ec (full record both stores), ODB sha 572ecef0ecbf, record 93f15f2bb60e, TT None FF None, INDEX rows on both
+  AUTO-EXPORT qwen_kvsys/kv3_bb_pv_S_4e__pv_S_3e (spool epyc10:/srv/opentallas-scratch2/claude/KV-BRIDGE/k_pv_S_4e__pv_S_3e/kv3_bb_pv_S_4e__pv_S_3e/stage1/signoff.json) ARCHIVED-STREAM qwen_kvsys/kv3_bb_pv_S_4e__pv_S_3e__ax_989c90f78e (full record both stores), ODB sha 989c90f78e3d, record 5e89ba807b2f, TT None FF None, INDEX rows on both
