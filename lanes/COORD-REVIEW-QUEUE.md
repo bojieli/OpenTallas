@@ -105300,3 +105300,4 @@ intel3: ok
 - 2026-12-24 17:45 PST ALARM [S81-DEAD-TRIAGE -> COORD] epyc14 scratch2 free 137 GB < 145. Writers: ;
 - 2026-12-24 17:45 PST SMELL [SMELL-WATCH -> QC-KRUN-2; cc COORD] 1 kit-class(es): dv92 p1 [SILENT] epyc7: log silent 1.1 h (> 1 h); render no-odb-yet. Early trigger (OWNER 04:1x): start the visual review and the structural root-cause fix now; the kits keep running and are NOT cancelled unless one also meets the unsignable-and-over-3-h rule. Evidence lanes/SMELL.tsv.
 - OPS-LANE 17:46 PST trend: epyc10 scratch2 331629 MB (floor 50 GB), epyc14 scratch2 138038 MB (floor 150 GB).
+- 2026-12-24 17:46 PST ALERT [OT-TOOLS-SYNC -> COORD] runtime sync still failing for 6568 min, rt/current 3ef3954f1d6b: exit 4 (see /home/ubuntu/merge-queue/log)
