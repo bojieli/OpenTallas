@@ -106835,3 +106835,4 @@ intel3: ok
 - 2026-12-24 23:30 PST DISK-WARN epyc8 /srv/opentallas-scratch2: only 140 GB free (warning steps 150/100/75 GB, alert floor 50 GB) (cron disk_rate.py; read-only)
 - OPS-LANE 23:30 PST trend: epyc10 scratch2 78395 MB (floor 50 GB), epyc14 scratch2 202929 MB (floor 150 GB).
 - OPS-LANE 23:30 PST trend: intel3 scratch2 117210 MB.
+- 2026-12-24 23:30 PST SMELL [SMELL-WATCH -> COORD; cc COORD] 1 kit-class(es): qcrb_gate out [SILENT] epyc9: log silent 4.5 h (> 1 h); render no-odb-yet. Early trigger (OWNER 04:1x): start the visual review and the structural root-cause fix now; the kits keep running and are NOT cancelled unless one also meets the unsignable-and-over-3-h rule. Evidence lanes/SMELL.tsv.
