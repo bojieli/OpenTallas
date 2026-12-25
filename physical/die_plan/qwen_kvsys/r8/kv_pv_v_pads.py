@@ -139,7 +139,7 @@ def receiver_view(B):
     names = RC._load(B.dir / "bind_names.json")
     sinks = RC._load(B.dir / "bind_sinks.json")
     if names is None or sinks is None:
-        return B, dict(complete=False, reason="bind_names.json and bind_sinks.json required for receiver coverage")
+        return B, dict(complete=False, reason="bind_names.json and bind_sinks.json (plain, .zst or .gz) required for receiver coverage")
     partitions = {leaf: pin.split(".", 1)[0] for pin, leaf in names.items()}
     pipes = RC._load(B.dir / "bind_core_input_pipe.json") or {}
     indexed = {}

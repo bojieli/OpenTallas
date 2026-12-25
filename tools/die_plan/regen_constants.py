@@ -61,13 +61,8 @@ SCHEMA = "opentallas.die_plan.regen_constants.v1"
 
 # ------------------------------------------------------------------------------------------------------------ inputs
 def _load(p):
-    p = Path(p)
-    for q in (p, Path(str(p) + ".gz")):
-        if q.exists():
-            op = gzip.open if q.suffix == ".gz" else open
-            with op(q, "rt") as f:
-                return json.load(f)
-    return None
+    import bind_files as BF
+    return BF.load(p, None)           # plain, .zst or .gz; damaged = an error, never None
 
 
 class Bound:

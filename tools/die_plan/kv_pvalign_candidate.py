@@ -13,7 +13,11 @@ import collections
 import hashlib
 import json
 import re
+import sys
 from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import bind_files as BF  # noqa: E402  (plain, .zst or .gz)
 
 BANK = re.compile(r"    // as-built (native_composite_pv_\w+)\n    kv3_pv_pair (\w+) \(\n(.*?)\n    \);", re.S)
 
@@ -63,7 +67,7 @@ def generate(bind, manifest, out, strip_map=None):
             if error > 0 and not r["intra"]:
                 raise ValueError(f"Cannot take an earlier tap from a crossing at {key}")
             groups[r["sink"]][r["port"]].append(dict(r, error=error, strip_depth=strip_depth))
-    sinks = json.loads((bind / "bind_sinks.json").read_bytes())
+    sinks = BF.load(bind / "bind_sinks.json")
     changes, files = [], []
     seen = set()
     for f in sorted((bind / "rtl").glob("kv3_pv*.sv")):

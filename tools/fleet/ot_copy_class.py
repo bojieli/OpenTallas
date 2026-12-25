@@ -150,7 +150,7 @@ SRC_PY = r"""
 import os, sys
 p = sys.argv[1]
 need = ("bind.f", "native_topology.json", "asbuilt.json", "rtl")
-miss = [x for x in need if not os.path.exists(os.path.join(p, x))] if os.path.lexists(os.path.join(p, "bind_report.json")) else []
+miss = [x for x in need if not any(os.path.exists(os.path.join(p, x + z)) for z in (("", ".zst", ".gz") if x == "asbuilt.json" else ("",)))] if os.path.lexists(os.path.join(p, "bind_report.json")) else []
 if not os.path.isdir(p):
     print("NO " + p + " is not a directory here")
 elif miss:

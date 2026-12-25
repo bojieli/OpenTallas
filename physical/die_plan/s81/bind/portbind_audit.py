@@ -25,7 +25,9 @@ import bind as BD  # noqa: E402
 
 BD._AB_OVERRIDE["path"] = abf
 raw = BD.load_plan(plan)
-yjs = json.loads((out / "asbuilt.json").read_text())
+import bind_files as BF  # noqa: E402  (plain, .zst or .gz)
+
+yjs = BF.load(out / "asbuilt.json")
 B = BD.Binder(raw, yjs, Path(plan).parent, BD.plan_base(plan, raw))
 B.map_cells()
 B.analyse()

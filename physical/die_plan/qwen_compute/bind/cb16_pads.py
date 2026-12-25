@@ -18,8 +18,11 @@ a head that carries one of them has the module default (0 extra edges) on the ot
 """
 import json, re, sys
 from collections import defaultdict
+from pathlib import Path
+sys.path.insert(0, str(Path(__file__).resolve().parents[4] / 'tools/die_plan'))
+import bind_files as BF  # noqa: E402  (plain, .zst or .gz)
 bdir, table, outp = sys.argv[1:4]
-sinks = json.load(open(bdir + "/bind_sinks.json"))
+sinks = BF.load(bdir + "/bind_sinks.json")
 bg = json.load(open(bdir + "/bus_groups.json"))
 names = json.load(open(bdir + "/bind_names.json"))
 part_of = {leaf: k.split(".", 1)[0] for k, leaf in names.items()}

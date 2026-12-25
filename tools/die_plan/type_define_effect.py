@@ -28,6 +28,9 @@ import re
 import sys
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import bind_files as BF  # noqa: E402  (asbuilt.json / bind_sinks.json: plain, .zst or .gz)
+
 USE_RE = re.compile(r"`(?:ifdef|ifndef|elsif|undef)\s+([A-Za-z_]\w*)|`([A-Za-z_]\w*)")
 DIRECTIVES = {"ifdef", "ifndef", "elsif", "else", "endif", "undef", "define", "include", "timescale", "default_nettype",
               "resetall", "celldefine", "endcelldefine", "line", "pragma", "begin_keywords", "end_keywords",
@@ -565,7 +568,7 @@ def bind_check(plan, ab, out, base, roots=None):
     realized = set()
     notes = []
     if rec.get("verdict") == "REALIZED":
-        if ((out / "asbuilt.json").is_file() and rec.get("asbuilt_sha256") == _sha(out / "asbuilt.json")
+        if (BF.exists(out / "asbuilt.json") and rec.get("asbuilt_sha256") == BF.sha256(out / "asbuilt.json")
                 and rec.get("request_scope") == request_scope(plan)):
             realized = {tuple(x) for x in rec.get("realized", [])}
         else:

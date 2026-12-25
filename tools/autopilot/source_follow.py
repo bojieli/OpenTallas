@@ -443,7 +443,7 @@ if blocked and not fresh_elab:
  raise RuntimeError("cached elaboration source changed; fresh die elaboration required: "+", ".join(sorted(blocked)))
 if fresh_elab:
  print("SOURCE-FOLLOW fresh die elaboration: changed elaborated sources "+", ".join(sorted(blocked)),flush=True)
- if bind.exists() and not (bind/"asbuilt.json").exists(): shutil.rmtree(bind)
+ if bind.exists() and not any((bind/("asbuilt.json"+x)).exists() for x in ("",".zst",".gz")): shutil.rmtree(bind)
  bind.mkdir(parents=True,exist_ok=True)
 elif not bind.exists(): run(["cp","-a","--reflink=auto",oldbind,str(bind)])
 # Rebase both compiled structural files and canonical repository sources.
@@ -499,7 +499,7 @@ for name in ("bind.f","asbuilt_sources.json","provenance_elab.json"):
 plan=pathlib.Path(str(d["plan"]).replace(oldsrc,str(src)))
 print("SOURCE_FOLLOW untracked inputs copied:",copy_untracked_inputs(oldsrc,src),flush=True)
 materialize_clock_mesh(src,plan,lambda obj: subprocess.check_output(["git","-C",str(repo),"show",obj]))
-if fresh_elab and not (bind/"asbuilt.json").exists():
+if fresh_elab and not any((bind/("asbuilt.json"+x)).exists() for x in ("",".zst",".gz")):
  run([sys.executable,"tools/die_plan/bind.py","elab",str(plan),"--out",str(bind),"--asbuilt",str(recipe),"--mem",str(int(opts.get("elab_mem_gb",12)))],cwd=src)
 run([sys.executable,"tools/die_plan/bind.py","bind",str(plan),"--out",str(bind),"--asbuilt",str(recipe),"--strict"],cwd=src)
 r=json.load(open(bind/"bind_report.json")); errors=r.get("errors")

@@ -15,6 +15,10 @@ import json
 import re
 import tempfile
 from pathlib import Path
+import sys
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import bind_files as BF  # noqa: E402  (asbuilt.json / bind_sinks.json: plain, .zst or .gz)
 
 import bind_elab as E
 
@@ -144,7 +148,7 @@ def type_defines(out):
     if not p.is_file():
         return []
     rec = json.loads(p.read_text())
-    return sorted(rec.get("added") or []) if rec.get("asbuilt_sha256") and js.is_file() and rec["asbuilt_sha256"] == TDE._sha(js) else []
+    return sorted(rec.get("added") or []) if rec.get("asbuilt_sha256") and BF.exists(js) and rec["asbuilt_sha256"] == BF.sha256(js) else []
 
 
 def ports(yjs, ab, base, extra=()):

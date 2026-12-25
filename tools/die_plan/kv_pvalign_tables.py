@@ -14,6 +14,9 @@ half_skews() is also the lane model of kv_pv_receiver_regen.py (elastic front si
 import collections, hashlib, json, re, sys
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import bind_files as BF  # noqa: E402  (plain, .zst or .gz)
+
 SINK = re.compile(r"^(.*)\.(\w+)\[(\d+)\]$")
 NATIVE = re.compile(r"^(native_composite_pv_[NS]_\d+e?_pvg\d+_p\d+)\.(s[01])__(\w+)$")
 
@@ -106,11 +109,11 @@ def derive(sinks, pipes):
 
 def main(argv):
     b = Path(argv[1])
-    sinks = json.loads((b / "bind_sinks.json").read_text())
+    sinks = BF.load(b / "bind_sinks.json")
     pf = b / "bind_core_input_pipe.json"
     pipes = json.loads(pf.read_text()) if pf.is_file() else {}
     t = derive(sinks, pipes)
-    t["bind"] = dict(dir=str(b), bind_sinks_sha256=sha(b / "bind_sinks.json"), core_input_pipe_sha256=sha(pf) if pf.is_file() else None)
+    t["bind"] = dict(dir=str(b), bind_sinks_sha256=BF.sha256(b / "bind_sinks.json"), core_input_pipe_sha256=sha(pf) if pf.is_file() else None)
     Path(argv[2]).write_text(json.dumps(t, indent=0) + "\n")
     print(f"kv_pvalign_tables: {len(t['v_rows'])} V rows, header rows {[(h['vport'], h['D']) for h in t['hdr']]}")
     return 0

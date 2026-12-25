@@ -28,7 +28,11 @@ Every function returns finding lines `FAIL <CLASS> ...` / `WARN <CLASS> ...` lik
 import json
 import os
 import re
+import sys
 from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import bind_files as BF  # noqa: E402  (asbuilt.json, plain or .zst / .gz)
 
 MAX_LINES = 12
 
@@ -252,14 +256,14 @@ def _tables(ab, base):
 
 def check_rowsink(plan_path, plan, ab, ab_path, elab_dir, yjs=None):
     ep = Path(elab_dir) / "asbuilt.json"
-    if yjs is None and not ep.is_file():
-        return []
+    if yjs is None and not BF.exists(ep):
+        return [f"WARN ROWSINK not checked: no {ep} (neither plain nor .zst / .gz)"]
     if ab.get("land_align") != "r8" or not ab.get("land_r8"):
         return []
     if ab.get("compose"):
         return ["WARN ROWSINK skipped: asbuilt.compose renames table members (bind _compose_rename)"]
     base = _base(plan_path, ab, ab_path) or "."
-    yjs = yjs or json.loads(ep.read_text())
+    yjs = yjs or BF.load(ep)
     cells = leaf_paths(yjs, ab["top"], ab.get("substitute_parent", []))
     byid, bycanon = None, None
     out, n_bad, n_rows, n_skip = [], 0, 0, 0
@@ -398,8 +402,8 @@ def check_modules(plan_path, plan, ab, ab_path, elab_dir, yjs=None):
     out = []
     if leaves:
         ep0 = Path(elab_dir) / "asbuilt.json" if elab_dir else None
-        if yjs is None and ep0 is not None and ep0.is_file():
-            yjs = json.loads(ep0.read_text())
+        if yjs is None and ep0 is not None and BF.exists(ep0):
+            yjs = BF.load(ep0)
         if yjs is None:
             out.append(f"WARN MODULES sub_core_leaf leaves {sorted(leaves)} not checked (leaf instance names: needs the elab netlist, --elab-dir)")
         else:
@@ -414,8 +418,8 @@ def check_modules(plan_path, plan, ab, ab_path, elab_dir, yjs=None):
     base = _base(plan_path, ab, ab_path)
     have = set()
     ep = Path(elab_dir) / "asbuilt.json" if elab_dir else None
-    if yjs is None and ep is not None and ep.is_file():
-        yjs = json.loads(ep.read_text())
+    if yjs is None and ep is not None and BF.exists(ep):
+        yjs = BF.load(ep)
     if yjs is not None:
         for k, m in yjs["modules"].items():
             have.add(k)
@@ -503,10 +507,19 @@ def check_all(tree, plan_path, plan_raw, asbuilt=None, elab_dir=None, ref_tools=
         out += check_toolstale(tree, ref_tools, toolstale_level)
     ab_path = asbuilt
     ab = json.loads(Path(asbuilt).read_text()) if asbuilt else plan_raw.get("asbuilt")
-    if ab and elab_dir and (Path(elab_dir) / "asbuilt.json").is_file():
+    need = [c for c in ("RELAYSINK", "LEAFPARAM", "ROWSINK", "MODULES") if c not in skip]
+    if ab and elab_dir and need and not BF.exists(Path(elab_dir) / "asbuilt.json"):       # BIND-ZST 12-25: these checks used to be left out in silence
+        out.append(f"FAIL ELABNET {elab_dir}/asbuilt.json is missing (neither plain nor .zst / .gz): {', '.join(need)} NOT checked against the elaborated die; "
+                   "restore it, name another --elab-dir, or --skip these classes")
+        if "MODULES" not in skip:
+            out += check_modules(plan_path, plan_raw, ab, ab_path, None)
+    elif ab and elab_dir and BF.exists(Path(elab_dir) / "asbuilt.json"):
         yjs = None
         if "ROWSINK" not in skip or "MODULES" not in skip or "RELAYSINK" not in skip or "LEAFPARAM" not in skip:
-            yjs = json.loads((Path(elab_dir) / "asbuilt.json").read_text())
+            try:
+                yjs = BF.load(Path(elab_dir) / "asbuilt.json")
+            except (ValueError, OSError, RuntimeError) as e:
+                return out + [f"FAIL ELABNET the elaborated netlist cannot be read, {', '.join(need)} NOT checked: {str(e)[:400]}"]
         if "RELAYSINK" not in skip:                     # B1 (FABLE-FLOW-0230): relay_depth rows vs the elaborated leaves
             try:
                 out += check_relaysink(plan_raw, ab, yjs, ab_path)

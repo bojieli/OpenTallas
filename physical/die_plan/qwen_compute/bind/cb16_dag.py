@@ -4,13 +4,15 @@ The as-built reduction order is fixed. Intra-partition relations are equalities;
 only additional nonnegative, whole-port delay. A longest-path difference-constraint solve gives the earliest
 feasible phase at every actual fabric/leaf/node output. Positive cycles are rejected rather than inventing relays.
 """
-import argparse,json,re
+import argparse,json,re,sys
 from pathlib import Path
 from collections import defaultdict
+sys.path.insert(0, str(Path(__file__).resolve().parents[4] / 'tools/die_plan'))
+import bind_files as BF  # noqa: E402  (plain, .zst or .gz)
 ROOT='$epoch'
 
 def load(bound,table):
-    sinks=json.loads((bound/'bind_sinks.json').read_text());groups=json.loads((bound/'bus_groups.json').read_text())
+    sinks=BF.load(bound/'bind_sinks.json');groups=json.loads((bound/'bus_groups.json').read_text())
     r8={m['id']:m for m in json.loads(table.read_text())['members']};asb={};gid=defaultdict(set)
     for g in groups['landing']:
         if not g['sink'].startswith('c16_'):continue

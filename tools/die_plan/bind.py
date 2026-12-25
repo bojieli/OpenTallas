@@ -7441,15 +7441,16 @@ def cmd_elab(a):
 
 
 def load_asbuilt_netlist(out):
-    """the elaborated as-built netlist of a bind dir: OUT/asbuilt.json, else OUT/asbuilt.json.gz (a packaged cached
-    elaboration ships gzipped: GitHub rejects files > 100 MB; the KV bind9_asbuilt netlist is 262 MB raw)"""
-    import gzip
+    """the elaborated as-built netlist of a bind dir: OUT/asbuilt.json, else its .zst (disk relief on old binds) or .gz (a packaged cached
+    elaboration ships gzipped: GitHub rejects files > 100 MB; the KV bind9_asbuilt netlist is 262 MB raw).  bind_files.py"""
+    import bind_files as BF
     out = Path(out)
-    for q in (out / "asbuilt.json", out / "asbuilt.json.gz"):
-        if q.is_file():
-            with (gzip.open(q, "rt") if q.suffix == ".gz" else open(q)) as f:
-                return json.load(f)
-    raise BindError(f"{out}: no asbuilt.json or asbuilt.json.gz (run bind.py elab, or stage the packaged cached elaboration)")
+    try:
+        return BF.load(out / "asbuilt.json")
+    except BF.Missing as e:
+        raise BindError(f"{out}: no asbuilt.json, asbuilt.json.zst or asbuilt.json.gz (run bind.py elab, or stage the packaged cached elaboration): {e}") from e
+    except (BF.Damaged, RuntimeError) as e:
+        raise BindError(f"{out}: the elaborated netlist cannot be read: {e}") from e
 
 
 _LRP_INDEX = {}      # id(Binder) -> {type: (type dict, {local reset pin: [module or None]})}  (Binder._local_reset_pin)
@@ -8098,6 +8099,8 @@ def cmd_bind(a):
         print("bind: omitted bind_sinks.json for scoped placement (no whole-die sink proof)", flush=True)
     else:
         _fresh_write_text(out / "bind_sinks.json", json.dumps(sinks))
+        import bind_files as BF
+        BF.supersede(out / "bind_sinks.json")
         try:
             import bind_share
             bind_share.share_identical(str(out / "bind_sinks.json"))   # KIT-SLIM-1118: identical per-attempt copies share one inode
@@ -10334,9 +10337,9 @@ def _pg_warn_key(a, key, G, mode):
         h = hashlib.sha256(key.encode())
         for f in (getattr(G, "__file__", None), __file__):
             h.update(Path(f).read_bytes() if f else b"-")
-        ab = Path(a.out) / "asbuilt.json"
+        import bind_files as BF
         h.update(repr((_prev_bind_plan(a), mode, _pg_elab_dir(a) is None,
-                       (ab.stat().st_size, ab.stat().st_mtime_ns) if ab.is_file() else None)).encode())
+                       [(q.suffix, q.stat().st_size, q.stat().st_mtime_ns) for q in BF.forms(Path(a.out) / "asbuilt.json")])).encode())
         h.update(json.dumps(sorted((k, v) for k, v in os.environ.items()
                                    if k.startswith(("OT_PLAN_GATE", "OT_PRE", "OT_BIND_REF_TOOLS")))).encode())
         return h.hexdigest()[:24]
@@ -10578,7 +10581,7 @@ def _main(argv=None):
             ap.error("--omit-sink-sidecar cannot be used with OT_DIE_SIGNOFF_RECORD")
         out = Path(a.out)
         sinks = out / "bind_sinks.json"
-        if sinks.exists() or sinks.is_symlink() or any((out / "rtl").glob("*_bound_top.sv")):
+        if any(os.path.lexists(str(sinks) + x) for x in ("", ".zst", ".gz")) or any((out / "rtl").glob("*_bound_top.sv")):
             ap.error("--omit-sink-sidecar requires an OUT without a previous sink sidecar or die top")
     # KW-FIX-45 11-12 (COORD): a plan's sibling files (cores, cells, census, die_io.json, macro_pins, sink_bins, r8) resolve
     # relative to the plan folder; links into other lanes' trees made binds depend on foreign files.  OT_BIND_PLAN_PACKAGE:

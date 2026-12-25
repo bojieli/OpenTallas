@@ -22,6 +22,8 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 REPO = HERE.parents[1]
+sys.path.insert(0, str(REPO / "tools/die_plan"))
+import bind_files as BF  # noqa: E402  (asbuilt.json / bind_sinks.json: plain, .zst or .gz)
 PLAN = "plan_row_KVREBIND.json"
 ENV = {"PYTHONDONTWRITEBYTECODE": "1", "OT_WIREPIPE": "0", "OT_RST_COPIES_MAX": "64", "OT_PLAN_GATE_PRE": "warn"}
 
@@ -75,7 +77,7 @@ def inside(a):
         os.chmod(table, 0o644)
         shutil.copyfile(derived, table)
     bind = passdir / "bind"
-    cmds = (["elab"] if not (bind / "asbuilt.json").is_file() else []) + ["r8-prepass"]
+    cmds = (["elab"] if not BF.exists(bind / "asbuilt.json") else []) + ["r8-prepass"]
     for c in cmds:
         with open(passdir / f"{c}.log", "w") as f:
             rc = subprocess.run([sys.executable, "-B", "tools/die_plan/bind.py", c, str(plan), "--out", str(bind), "--asbuilt", asb,
