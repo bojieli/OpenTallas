@@ -292,3 +292,60 @@ def test_hub_at_pad_with_long_hops_is_shallow_and_still_equal():
         assert max(abs(a[0] - b[0]) + abs(a[1] - b[1]) for a, b in zip(P[1:], P[2:])) <= 201.0
     ex = PC.star_exports(splan(hop_um=200.0, hub_at_pad=True), 'mid')
     assert 'export OT_RCK_STAR_HUB_AT_PAD = 1' in ex and 'export OT_RCK_STAR_HOP_UM = 200' in ex
+
+
+def test_first_stations_of_one_driver_never_share_a_site():
+    # the driver sits 4 um off a macro edge: the columns left of it are illegal and are moved right in 1-um steps
+    rows = RS.Rows([(197.0, 80.0 + 0.27 * i, 400.0, 80.27 + 0.27 * i) for i in range(150)])
+    ks = list(range(15))
+    dest = {k: (10.0 + 9.0 * k, 50.0) for k in ks}
+    pts = list(RS._starts((204.0, 100.0), ks, dest, rows, 2.4).values())
+    assert len({(round(x, 3), round(y, 3)) for x, y in pts}) == len(ks)
+    assert all(rows.ok(*p) for p in pts)
+    for i, a in enumerate(pts):
+        for b in pts[:i]:
+            assert abs(a[0] - b[0]) >= 2.2 or abs(a[1] - b[1]) >= 0.26
+
+
+def test_plan_with_shared_first_station_fails_closed(monkeypatch):
+    real = RS._starts
+
+    def same(centre, ks, *a, **k):
+        o = real(centre, ks, *a, **k)
+        v = sorted(o)
+        if len(v) > 1:
+            o[v[1]] = o[v[0]]
+        return o
+    monkeypatch.setattr(RS, '_starts', same)
+    with pytest.raises(ValueError, match='same point'):
+        RS.plan(big_geom())
+
+
+PLACE = r'''
+set src [read [open [lindex $argv 0]]]
+eval [string range $src [string first "  proc rks_place" $src] [expr {[string first "  proc rks_stage" $src] - 1}]]
+set rks_u 1000.0; set rks_mw 1674; set rks_ys {0 270 540 810}
+foreach y $rks_ys { set rks_rows($y) [list [list 0 20034 R0 54]] }
+proc mk n { proc $n {m args} "switch \$m getName {return $n} setLocation {puts \"AT $n \$args\"} default {}" }
+foreach {n x y} {a 1.0 0.1 b 1.0 0.1 c 1.0 0.1 d 1.0 0.1 e 1.0 0.1 edge 18.0 0.8 edge2 18.0 0.8} { mk $n; rks_place $n $x $y }
+set rks_ys {0}; array unset rks_rows; set rks_rows(0) {{0 1674 R0 54}}; array unset ::rks_at; array unset ::rks_rowx
+rks_place a 0 0; puts "FULL [catch {rks_place b 0 0} e] $e"
+'''
+
+
+def test_hook_moves_a_trunk_buffer_off_a_taken_site_and_stops_when_the_row_is_full(tmp_path):
+    """serdes__t1__clfe1f0815 12-25: stations of two drivers on one site stopped a healthy kit; TritonCTS keeps one sink per location"""
+    import shutil
+    import subprocess
+    if not shutil.which('tclsh'):
+        pytest.skip('tclsh unavailable')
+    (tmp_path / 't.tcl').write_text(PLACE)
+    r = subprocess.run(['tclsh', str(tmp_path / 't.tcl'), str(HERE / 'rck_star.tcl')], capture_output=True, text=True)
+    assert r.returncode == 0, r.stderr
+    head, full = r.stdout.split('FULL ')
+    at = [(l.split()[1], int(l.split()[2]), int(l.split()[3])) for l in head.splitlines() if l.startswith('AT ')][:-1]
+    assert [n for n, _, _ in at] == ['a', 'b', 'c', 'd', 'e', 'edge', 'edge2']
+    assert all(y in (0, 270, 540, 810) and 0 <= x <= 20034 - 1674 and x % 54 == 0 for _, x, y in at)
+    assert not [(p, q) for i, p in enumerate(at) for q in at[i + 1:] if p[2] == q[2] and abs(p[1] - q[1]) < 1674]          # no overlap
+    assert head.count('OT_RCK_STAR_MOVED') == 5 and 'OT_RCK_STAR_MOVED b off a' in head
+    assert full.startswith('1 OT_RCK_STAR: b and a on the same site (0, 0)')
