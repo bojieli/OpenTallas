@@ -4523,7 +4523,7 @@ def split_foreign_port_errors(errs, types, raw):
     # COORD 12-24: only a port with an end on a partition of the own types (ALL their instances) enters the kit.
     # COORD 12-25 (SVC-HI): a port on a lane THROUGH the own type with both ends on other blocks is foreign too.  The kit takes the lane's cycles
     # (Plan.lane_natural: stations + boundary flops + fixed + landing cycles), never the position of such a port:
-    # moving all 68 such ports of S81 svc_hi rs t6_rs by 51.84 um left all 335 kit files byte-identical.
+    # moving all 68 such ports of S81 svc_hi rs t6_rs by 51.84 um left all 373 files of the finished generation byte-identical.
     read = {pid for pid, pr in ports.items() if {(pr.get(k) or {}).get("part") for k in ("src", "dst")} & own}
     mine, foreign = [], []
     for e in errs:
