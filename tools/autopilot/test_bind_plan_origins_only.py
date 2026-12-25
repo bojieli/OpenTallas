@@ -263,3 +263,88 @@ def test_remote_run_path_accepts_through_the_run_hook(tmp_path):
     finally:
         KW.Path.is_file = real
     assert calls and rec["bind_plan_diff"] == "origins-only"
+
+
+# ---- PR-REVIEW-2 additions: nested diffs, order, sidecar sha, spec / result record ----------------------------------------------------------------
+def test_nested_extra_key_in_a_partition_or_type_is_refused(tmp_path):
+    b = plan()
+    b["partitions"][0]["meta"] = {"a": 1}
+    k = moved_plan()
+    k["partitions"][0]["meta"] = {"a": 1, "b": 2}
+    assert "meta differs" in refused(tmp_path / "a", k, bind=b)
+    k["partitions"][0]["meta"] = {"a": 1}                      # control: equal nested dict, origin-only -> accepted
+    sp, *_ = put(tmp_path / "c", b, k)
+    assert KW.bind_plan_refusal(sp, record={}) is None
+    k = moved_plan()
+    k["partition_types"]["kv"]["params"]["EXTRA"] = 1
+    refused(tmp_path / "b", k)
+
+
+def test_nested_list_one_longer_or_shorter_is_refused(tmp_path):
+    b = plan()
+    b["partitions"][1]["tags"] = [1, 2]
+    for i, tags in enumerate(([1, 2, 3], [1])):                 # zip() would truncate to the common prefix
+        k = moved_plan()
+        k["partitions"][1]["tags"] = tags
+        refused(tmp_path / f"p{i}", k, bind=b)
+    for i, hc in enumerate(([{"inst": "c0", "origin_um": [1.0, 2.0], "outline_um": [5, 5]}] * 2, [])):
+        k = moved_plan()
+        k["partition_types"]["svc"]["hard_cores"] = hc
+        refused(tmp_path / f"t{i}", k)
+    k = moved_plan()
+    k["lanes"].append({"id": "l1", "depth": 3})
+    refused(tmp_path / "l", k)
+
+
+def test_swapped_partition_order_is_refused_even_with_a_moved_origin(tmp_path):
+    k = moved_plan()
+    k["partitions"][0], k["partitions"][1] = k["partitions"][1], k["partitions"][0]
+    assert "name/order" in refused(tmp_path, k)
+
+
+def test_clock_landing_sidecar_with_the_wrong_sha_is_refused(tmp_path):
+    other = dict(SIDE, note="another sidecar with the same regions")
+    sp, *_ = put(tmp_path, plan(), moved_plan(), landing=landing(SIDE), sidecar=other)      # the file exists, but is not the one the bind hashed
+    assert "sidecar cannot be found" in KW.bind_plan_refusal(sp, record={})
+    sp, *_ = put(tmp_path / "ok", plan(), moved_plan(), landing=landing(SIDE), sidecar=SIDE)  # control: right bytes
+    assert KW.bind_plan_refusal(sp, record={}) is None
+
+
+def run_item_of(tmp_path, bind_plan, kit_plan, **extra):
+    import test_kit_wave_stop_before_place as SB
+    sp, b, k = put(tmp_path / "t", bind_plan, kit_plan)
+    d = tmp_path / "run"
+    d.mkdir()
+    kit = d / "w" / "gen" / "T"
+    fake = SB.Fake(kit)
+    from unittest.mock import patch
+    spec = {"plan": str(Path(sp["src"]) / sp["plan"]), "src": sp["src"], "kit_rtl": sp["kit_rtl"], "stop_before_place": True}
+    spec.update(extra)
+    with patch.object(KW, "repick_stage_hosts", lambda sp, cfg_path=None, **_kw: sp), patch.object(KW, "PLACE_POLL_S", 0), patch.object(KW.subprocess, "run", fake):
+        rc = KW.run_item(SB.make_spec(d, **spec))
+    return rc, json.loads((d / "result.json").read_text()), kit, b, k
+
+
+def test_run_item_records_the_diff_in_result_and_kit_provenance(tmp_path):
+    rc, res, kit, b, k = run_item_of(tmp_path, plan(), moved_plan())
+    assert rc == 0, res
+    assert res["bind_plan_diff"]["bind_plan_sha"] == b and res["bind_plan_diff"]["kit_plan_sha"] == k
+    assert res["bind_plan_diff"]["bind_plan_diff"] == "origins-only"
+    rec = json.loads((kit / "kit_env_provenance.json").read_text())["bind_plan_diff"]
+    assert rec == res["bind_plan_diff"]
+    assert json.loads((tmp_path / "run" / "bind_plan_diff.json").read_text()) == rec
+
+
+def test_run_item_drops_a_stale_spec_record_and_keeps_none_when_shas_agree(tmp_path):
+    stale = {"bind_plan_diff": "origins-only", "bind_plan_sha": "x", "kit_plan_sha": "y", "moved_partitions": []}
+    rc, res, kit, b, k = run_item_of(tmp_path, plan(), plan(), bind_plan_diff=stale)         # same plan: the spec's record must not survive
+    assert rc == 0, res
+    assert "bind_plan_diff" not in res and json.loads((kit / "kit_env_provenance.json").read_text())["bind_plan_diff"] is None
+    assert not (tmp_path / "run" / "bind_plan_diff.json").exists()
+
+
+def test_run_item_refusal_leaves_no_record(tmp_path):
+    p = moved_plan()
+    p["ports"][0]["window_um"] = [0, 12]
+    rc, res, kit, b, k = run_item_of(tmp_path, plan(), p)
+    assert rc != 0 and res["stage"] == "bind_plan" and res["tail"].startswith("BIND-PLAN-MISMATCH") and "bind_plan_diff" not in res
