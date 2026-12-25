@@ -85806,3 +85806,6 @@ intel3: oth-ubuntu-3542211-1798214467.scope
 - 2026-12-25 11:38 PST HOST-DOWN epyc7 since 12-25 19:33 UTC: Connection to 93.115.25.103 port 22 timed out
 - 2026-12-25 11:39 PST HOST-DOWN epyc7 since 12-25 19:33 UTC: Connection to 93.115.25.103 port 22 timed out
 - 2026-12-25 11:39 PST HOST-UP epyc7 after 5 min
+- 2026-12-25 11:40 PST FLEET epyc14 scratch2 free 81 GB (< 150): fleet floor alarm
+- 2026-12-25 11:40 PST HOST-DOWN epyc7 since 12-25 19:33 UTC: Connection to 93.115.25.103 port 22 timed out
+- 2026-12-25 11:40 PST DIED [SVC-RTL] ot-run oth-ubuntu-3801670-1798226984 on ubuntu: rc=143 after 626 s, ended 11:40:05, log /tmp/claude-1000/s/119614727096/scratchpad/h2/run_rdl.out, cmd: --hosts intel2 --mem 30 --threads 8 --disk 5 --dir /srv/opentallas-scratch2/claude/SVC-RTL/h2_topt -- env OPTS=OT_SVC_ATT_RDPIPE MUT1=OT_SVC | class=CANCEL cause=OT-RUN-EVIDENCE ./rd/lib.log: make: *** [/home/ubuntu/.local/opentallas-tools/verilator-5.050/share/verilator/ | evidence=./rd/lib.log: ot-heavy: verilator build -j8 capped to -j1 (30 GB / 30 GB per cc1plus) ./rd/lib.log: make: Entering directory '/srv/opentallas-scratch2/claude/SVC-RTL/h2_topt/rd/o/obj/Vot_s81_svc_attn_s_b' ./rd/lib.log: ccache g++ -I. -MMD -I/home/ubuntu/.local/opentallas-tools/verilator-5.050/share/
