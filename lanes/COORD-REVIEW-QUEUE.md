@@ -86598,3 +86598,6 @@ intel3: ok
   NO-PROGRESS epyc14 v3a3_rt - stage 0.0 h job 92.6 h: no stage log, cpu idle 0.0 cores, job 92.6 h (hung)
   NO-PROGRESS intel3 v3a2_plan - stage 0.0 h job 93.3 h: no stage log, cpu idle 0.01 cores, job 93.3 h (hung)
 - OPS-LANE 15:53 PST trend: epyc10 scratch2 188808 MB (floor 50 GB), epyc14 scratch2 181133 MB (floor 150 GB).
+- 2026-12-25 15:55 PST FLEET COORD-GUARD refusal (size/append guard refused a post; add a legit in-place path to ~/coord/bin/inplace_posts.txt): 3 new line(s) in /home/ubuntu/coord/lanes/COORD-GUARD-REFUSALS.tsv: 2026-12-25 15:22:11	lanes/NOPROG.tsv(16177->7153)	NOPROG-FIX-1115: NOPROG.tsv refresh	1721481	/usr/bin/python3 -I /home/ubuntu/.local/lib/noprog/noprog_stage.py tick  	size-guard: new size under 50% of HEAD
+  2026-12-25 15:37:11	lanes/NOPROG.tsv(16177->5806)	NOPROG-FIX-1115: NOPROG.tsv refresh	2392692	/usr/bin/python3 -I /home/ubuntu/.local/lib/noprog/noprog_stage.py tick  	size-guard: new size under 50% of HEAD
+  2026-12-25 15:52:12	lanes/NOPROG.tsv(16177->4822)	NOPROG-FIX-1115: NOPROG.tsv refresh	3077177	/usr/bin/python3 -I /home/ubuntu/.local/lib/noprog/noprog_stage.py tick  	size-guard: new size under 50% of HEAD
