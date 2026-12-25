@@ -1,0 +1,8 @@
+# SHADOW. routed counted types whose measured database outline differs from the new plan (S81 T22 fbf1019b2e98, HEAD 663d6e8856cd, QC v5b 6aa25337a87c, KV v23z4a 2680cfe30e46). Compared: 618 of 619 routed types; open: S81 col_h10_r0_p1__t1__cl911743eb (db c5742f7254eb)
+die	unit	stage1	signed	basis	db_w	db_h	plan_w	plan_h
+HEAD	hd_lep0N	yes	no	DB-OUTLINE	1071.36	1408.32	1209.6	1667.52
+KV	kv3_hub_Eo	yes	no	DB-OUTLINE	1278.72	1676.16	3818.88	1676.16
+KV	kv3_hub_Wo	yes	no	short-scan+pindump	1278.72	1676.16	3818.88	1676.16
+KV	kv3_io_ft	yes	yes	DB-OUTLINE+short-scan+pindump	1200.96	1036.8	3741.12	1036.8
+KV	kv3_io_ft_v1	yes	yes	DB-OUTLINE+short-scan+pindump	1278.72	1036.8	3818.88	1036.8
+KV	kv3_sys_c	yes	no	DB-OUTLINE	2160.0	1036.8	4320.0	1036.8

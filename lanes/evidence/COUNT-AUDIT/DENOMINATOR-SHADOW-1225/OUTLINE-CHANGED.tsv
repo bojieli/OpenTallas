@@ -1,3 +1,4 @@
+# SUPERSEDED 12-24 23:55 by OUTLINE-MISFIT-DB.tsv: the rows with basis counted plan compared plan with plan, not the database; do not use
 # SHADOW. counted units whose outline in the new plan differs from the measured db outline (basis db) or, without one on file, from the counted plan
 die	unit	stage1	signed	basis	old_w	old_h	new_w	new_h
 S81	dsdv_slice_c1x_C__t10	no	no	counted plan	1442.88	1226.88	2350.08	1918.08
