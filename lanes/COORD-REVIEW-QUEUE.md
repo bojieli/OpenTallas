@@ -106432,3 +106432,4 @@ intel3: ok
   - 05:37Z epyc8 runitem runitem-svc_lo_dsdv_svc_rs__t4-c8380760  lane=CLOSURE-SVC-LO | (no error line in journal)
   - 05:29Z epyc9 marker NEXT_ITERATION.json S81-LEAF-CLS/ot_s81sl_leaf__t13__88fece03e6ae/kit lane=S81-* | }
   - 05:29Z epyc9 marker FAIL_route S81-LEAF-CLS/ot_s81sl_leaf__t13__88fece03e6ae/kit/m9_before_pinfix lane=S81-* | FAIL_route make exit 21 (see run_route.log)
+- OPS-LANE 21:44 PST trend: epyc10 scratch2 156449 MB (floor 50 GB), epyc14 scratch2 344598 MB (floor 150 GB).
