@@ -105893,3 +105893,4 @@ intel3: ok
   | epyc13 | 113 GB | 0 | 197 GB free | new folders ok |
   | epyc14 | 241 GB | 1 (32 GB, oldest 0.0 h) | 151 GB free | new folders ok |
   | intel3 | refused | - | - | intel3 REFUSED (scratch disk /srv/opentallas-scratch has 89 GB free < floor 100 GB  |
+- 2026-12-24 19:32 PST DIED [DIE-KV] ot-run otrun-tolerant-swine-189815 on tolerant-swine: rc=78 after 3 s, ended 19:32:37, log none, cmd: --mem 28 --threads 4 --hosts intel3 --strict-host --dir /srv/opentallas-scratch2/claude/DIE-KV/views_v23z2e -- bash /srv/opentallas-scratch2 | class=RAIL-KILL cause=NOT-RUN no host qualifies (intel3: scratch disk /srv/opentallas-scratch has 88 GB free < floor 100 GB (the roo
