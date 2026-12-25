@@ -791,17 +791,35 @@ TRIAL_MARKER = "DO_NOT_COUNT_TORN_WORDS.json"
 ELAB_MARKER = "DO_NOT_COUNT_OLD_ELABORATION.json"  # = elab_fresh.MARKER
 PADS_MARKER = "DO_NOT_COUNT_STALE_PADS.json"       # = pad_table_check.MARKER; spelled out, this file also travels alone (publish_apply.py)
 VPORT_MARKER = "DO_NOT_COUNT_VPORT_LIMITS.json"         # vport_limits.bind_check: a trial beyond a V port's compiled limits
+GATE_ENV = "OT_PLAN_GATE_PRE"
+GATE_WARN_MARKER = "DO_NOT_COUNT_PLAN_GATE_WARN.json"   # GATE-WARN 12-25 (COORD): the plan gate of this bind only warned
 
 
 def trial_from_env(env=None):
     return (os.environ if env is None else env).get(TRIAL_ENV) == "1"
 
 
+def gate_warn_line(plan_sha):
+    return f"PLAN-GATE-WARN {GATE_ENV}=warn: the plan gate of die plan {plan_sha} only warned, its findings stopped nothing; never export"
+
+
+def note_gate_mode(out, plan, cmd, mode):
+    """GATE-WARN 12-25 (COORD): a bind or elab with OT_PLAN_GATE_PRE=warn marks OUT, so that every kit made from it is marked, whoever starts the kit and with
+    whatever environment.  Only a bind whose gate refuses again takes the marker away; `off` and a new elab leave it."""
+    marker = Path(out) / GATE_WARN_MARKER
+    if mode == "warn":
+        sha = hashlib.sha256(Path(plan).read_bytes()).hexdigest()
+        marker.parent.mkdir(parents=True, exist_ok=True)
+        marker.write_text(json.dumps(dict(do_not_count=True, flag=f"{GATE_ENV}=warn", plan_sha256=sha, findings=[gate_warn_line(sha)]), indent=1) + "\n")
+    elif mode != "off" and cmd in ("bind", "all"):
+        marker.unlink(missing_ok=True)
+
+
 def bind_do_not_count(out):
-    """the markers a bind left in OUT (trial / torn-word override, svc zero-cycle options) as one dict, {} without one; an unreadable marker
+    """the markers a bind left in OUT (trial / torn-word override, svc zero-cycle options, plan gate on warn) as one dict, {} without one; an unreadable marker
     still counts as one"""
     got = []
-    for name in (TRIAL_MARKER, OPTIONS_MARKER, PADS_MARKER, VPORT_MARKER, ELAB_MARKER):
+    for name in (TRIAL_MARKER, OPTIONS_MARKER, PADS_MARKER, VPORT_MARKER, ELAB_MARKER, GATE_WARN_MARKER):
         p = Path(out) / name
         if not p.is_file():
             continue
