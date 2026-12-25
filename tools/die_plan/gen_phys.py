@@ -1631,6 +1631,9 @@ def zl_netlist_hook(kd):
     return False
 
 
+HOP_FORM_ROOT = Path(__file__).resolve().parent.parent.parent
+
+
 def dly_lockup_cfg(budgets, tn):
     """budgets.r_dly_lockup {type base: {"seg": N, "tail_groups": G}} (XTAP-C, FABLE-FIX-KV-PV 11-20, kit_dly_lockup.py): the pad delay
     lines of the types whose name starts with a listed base (longest base wins) are split into segments of <= N stages (default 8;
@@ -1648,6 +1651,11 @@ def dly_lockup_cfg(budgets, tn):
         out["inst_seg"] = dict(c["inst_seg"])
     if (c.get("no_latch") or {}).get(tn):  # AUTOLOOP/GEN-KV: exact type only, measured delay->delay latches wired through
         out["no_latch_re"] = list(c["no_latch"][tn])
+    if (c.get("ring_stages") or {}).get(tn) is True:      # PAD-HOP-FORM 12-25: exact type only: hop latches in the stages beside a strap_pads ring
+        out["ring_stages"] = True
+    if (c.get("hop_forms") or {}).get(tn):  # PAD-HOP-FORM 12-25: exact type only, file of pad_hop_forms.py: named latches become kept buffers
+        import pad_hop_forms
+        out["buf"] = pad_hop_forms.load_forms(HOP_FORM_ROOT / c["hop_forms"][tn], tn, HOP_FORM_ROOT)
     if c.get("out_latch_re"):              # LANDFACE 11-29: these reader registers count as hard-core reads (u_fl_<base>_o latch)
         out["core_re"] = str(c["out_latch_re"])
     return out
