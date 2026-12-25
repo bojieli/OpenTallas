@@ -2148,6 +2148,50 @@ def clean_after_place(rc, env=None):
     return ""
 
 
+OT_DELETE = '"$HOME"/.local/bin/ot-delete'
+
+
+def sync_kit_cmd(W, host, hub, src, stamp):
+    """KIT-COPY 12-25 (COORD: a failed start deleted the only copy of a fresh kit, three lanes): the shell that copies W/gen to one host.  It says
+    KW_COPY_NEW when no W/gen was there, i.e. this run made the copy.  A W/gen that was there loses nothing: a file that the copy would remove or
+    overwrite goes to W/gen.replaced_<stamp>.  src = the rsync source (host:/dir/ or a local dir), host = the target (None / hub = this host)."""
+    q = shlex.quote
+    see = f"mkdir -p {q(W)} && {{ [ -e {q(W)}/gen ] || echo KW_COPY_NEW; }} && mkdir -p {q(W)}/gen"
+    dst = f"{W}/gen/" if not _ssh(host, hub) else f"{host}:{W}/gen/"
+    return (f"{shlex.join(remote_argv(host, hub, see))} && rsync -a --delete --backup --backup-dir={q(f'{W}/gen.replaced_{stamp}')} "
+            f"-e 'ssh -o BatchMode=yes -o ControlPath=none' {q(src)} {q(dst)}")
+
+
+def copy_proof_cmd(W, x, G, hub):
+    """the shell that proves W/gen on x is a second copy: x is another machine than the gen host G (machine-id, never the name: a driver started on
+    the gen host took itself for the hub), and every file of it is on G with the same sha256.  rc 0 = proven; anything unknown is not."""
+    w = shlex.quote(f"{W}/gen")
+    at = lambda h, c: shlex.join(remote_argv(h, hub, c))      # noqa: E731
+    return (f"set -o pipefail; A=$({at(x, 'cat /etc/machine-id')}) && B=$({at(G, 'cat /etc/machine-id')}) && [ -n \"$A\" ] && [ -n \"$B\" ] || "
+            f"{{ echo KW_COPY_UNPROVEN machine-id not read; exit 4; }}; [ \"$A\" != \"$B\" ] || {{ echo KW_COPY_SAME_MACHINE; exit 5; }}; "
+            + at(x, f"cd {w} && find . -type f -print0 | xargs -0 -r sha256sum") + " | "
+            + at(G, f"cd {w} && sha256sum -c --quiet --strict") + " || { echo KW_COPY_UNPROVEN: a file is missing or different on the gen host; exit 6; }")
+
+
+def drop_copy(run, W, x, G, hub, spec_dir, made, stage):
+    """The one way a kit copy is given up: only a copy this run made (made), proven by copy_proof_cmd, and through ot-delete, whose refusal
+    stands.  -> '' when it was handed to ot-delete, else why it stays"""
+    if x not in made:
+        return "this run did not make that copy"
+    rc, txt = run(stage + "_proof", ["bash", "-c", copy_proof_cmd(W, x, G, hub)], idempotent=True)
+    if rc:
+        return "not proven to be a second copy: " + (re.findall(r"KW_COPY_\S.*", txt or "") or [f"rc {rc}"])[-1][:200]
+    rc, txt = run(stage, remote_argv(x, hub, kit_guard_rm_cmd(W, spec_dir, f"{OT_DELETE} {shlex.quote(W + '/gen')}")))
+    if rc or re.search(r"(?m)^SKIP ", txt or ""):
+        return "ot-delete kept it: " + ((txt or "").strip().splitlines() or [f"rc {rc}"])[-1][:200]
+    return ""
+
+
+def place_host_verdict(rc, txt):
+    """'' = the host can run the place stage; 'missing' = it says itself that the die tree or the rt tools are not there (exit 97); 'unknown' = no answer"""
+    return "" if rc == 0 else "missing" if rc == 97 else "unknown"
+
+
 PROBE_KEEP = ".layer_probe_keep"
 
 
@@ -15210,10 +15254,13 @@ def _run_item(spec_path, resume_reviewed=False, prepared=None, *, active_work):
         # runs) relays: gen host -> hub -> other hosts, and the placed kit comes back the same way.
         SSHE = "-e 'ssh -o BatchMode=yes -o ControlPath=none'"
         on_hub = G in ("localhost", hub)
+        made_copies, copy_stamp = set(), time.strftime("%m%d_%H%M%S", time.gmtime())     # KIT-COPY 12-25: the hosts whose W/gen this run made
         if not on_hub:
-            rc, txt = run("sync_hub", idempotent=True, argv=["bash", "-c", f"mkdir -p {q(W)}/gen && rsync -a --delete {SSHE} {G}:{q(W)}/gen/ {q(W)}/gen/"])
+            rc, txt = run("sync_hub", idempotent=True, argv=["bash", "-c", sync_kit_cmd(W, hub, hub, f"{G}:{W}/gen/", copy_stamp)])
             if rc:
                 return fail("sync_hub", txt)
+            if "KW_COPY_NEW" in txt:
+                made_copies.add(hub)
         # AUTOBUILD-PIPE-5 10-31: the queue's own sdc_lint on the hub copy of the kit when the wave src's lint differs
         sk = src_skew_check(sp, K)
         if sk and sp.get("die") in SRC_SKEW_ADVISORY_DIES:
@@ -15297,8 +15344,8 @@ def _run_item(spec_path, resume_reviewed=False, prepared=None, *, active_work):
                     # removed only when it is a relay copy, i.e. this process does not run on the gen host and the kit is present there
                     _ok, _why = hub_copy_removable(G, hub, K)
                     if _ok:
-                        run("clean_hub", ["bash", "-c", kit_guard_rm_cmd(W, out, f"rm -rf {q(W)}/gen")])   # pre-place relay copy (lint only)
-                    else:
+                        _why = drop_copy(run, W, hub, G, hub, out, made_copies, "clean_hub")               # pre-place relay copy (lint only)
+                    if _why:
                         print(f"KW_CLEAN_HUB_SKIP {_why}", flush=True)
                 m, t = sp["place_mem_gb"], sp["place_threads"]
                 prun = (runner.format(kit=K, work=W) if core else f"{W}/gen/run_kit.sh")
@@ -15312,11 +15359,11 @@ def _run_item(spec_path, resume_reviewed=False, prepared=None, *, active_work):
             clean_later = []
             phosts = [G] if rs or pinned else ([h for h in sp["hosts"] if h not in unprepared_runtime_hosts] or [G])
             for h in ([] if rs or pinned else [h for h in phosts if h not in (G, hub, "localhost") and h not in stage_drain()]):     # FLOW-OPS-0900 fix 4: no relay copy onto a draining host
-                cp = (f"ssh -o ConnectTimeout=20 -o BatchMode=yes -o ControlPath=none {h} mkdir -p {q(W)}/gen && "
-                      f"rsync -a --delete {SSHE} {q(W)}/gen/ {h}:{q(W)}/gen/")
-                rc, txt = run(f"sync_{h}", ["bash", "-c", cp], idempotent=True)
+                rc, txt = run(f"sync_{h}", ["bash", "-c", sync_kit_cmd(W, h, hub, f"{W}/gen/", copy_stamp)], idempotent=True)
                 if rc:
                     return fail(f"sync_{h}", txt)
+                if "KW_COPY_NEW" in txt:
+                    made_copies.add(h)
             m, t = sp["place_mem_gb"], sp["place_threads"]
             if not rs and not pinned:      # FLEET-WATCH-R5 / FLOW-OPS-0900 fix 4: the spec's frozen host list (die `hosts`, e.g. intel1 on KV-D26) is re-checked against the drain state, no fall-back to
                 phosts = [h for h in phosts if h not in stage_drain()] or [G]      # the capped list: only the gen host, where the kit already is
@@ -15363,8 +15410,9 @@ def _run_item(spec_path, resume_reviewed=False, prepared=None, *, active_work):
             _rcp = after_place(K, *resume_verify(rs, rc, txt))
             if _rcp == 0 and clean_later:
                 for x in clean_later:
-                    run(f"clean_{x}", (["bash", "-c", kit_guard_rm_cmd(W, out, f"rm -rf {q(W)}/gen")] if x == hub else
-                                       ["ssh", "-o", "ConnectTimeout=20", "-o", "BatchMode=yes", "-o", "ControlPath=none", x, kit_guard_rm_cmd(W, out, f"rm -rf {q(W)}/gen")]))
+                    _why = drop_copy(run, W, x, G, hub, out, made_copies, f"clean_{x}")
+                    if _why:
+                        print(f"KW_CLEAN_SKIP {T}: {x} keeps {W}/gen: {_why}", flush=True)
             elif clean_later:
                 print(f"KW_CLEAN_SKIP {T}: after_place rc {_rcp}: {','.join(clean_later)} keep their gen/", flush=True)
             return _rcp
@@ -15647,8 +15695,30 @@ def _run_item(spec_path, resume_reviewed=False, prepared=None, *, active_work):
         print(f"KW_RT_TOOLS {sp.get('tools_sha')} {tsrc}", flush=True)
         return None
 
+    def check_place_hosts():
+        """PLACE-HOST 12-25 (COORD): the place stage needs the die tree and the rt tools on its own host.  That showed only after the whole kit
+        generation (exit 97, 18 min later).  Asked here with the very command the stage starts with, before bind and generation."""
+        if sp.get("dry_gen") or sp.get("stop_before_place") or sp.get("stop_after_synth") or sp.get("place_spill_hosts") in ([], [G]):
+            return None
+        rest = [h for h in dict.fromkeys(sp["hosts"]) if h not in (G, "localhost") and h not in roamer.others and h not in unprepared_runtime_hosts]
+        gone = {}
+        for h in rest:
+            rc, txt = rt_prepare_step(run, f"place_host_{h}", remote_argv(h, hub, rt_tree_cmd(sp) + "true"), time.monotonic() + RT_OPTIONAL_PREPARE_S)
+            v = place_host_verdict(rc, txt)
+            if v == "missing":
+                gone[h] = ((re.findall(r"KW_RT_TOOLS FAIL: .*", txt or "") or [f"rc {rc}"])[-1])[:300]
+                unprepared_runtime_hosts.add(h)
+            if v:
+                print(f"KW_PLACE_HOST {h} {'dropped: ' + gone[h] if v == 'missing' else f'did not answer (rc {rc}), kept'}", flush=True)
+        if gone and not [h for h in sp["hosts"] if h not in unprepared_runtime_hosts]:
+            return fail("place_host", "KW_PLACE_HOST FAIL: no host of the place stage has the die tree and the rt tools; nothing was generated. "
+                        + "; ".join(f"{h}: {w}" for h, w in gone.items()), f"{G}:{tsrc}")
+        return None
+
     if sp.get("tools_rt"):
         _r = compose_rt()
+        if _r is None:
+            _r = check_place_hosts()
         if _r is not None:
             return _r
     if porous_wanted(sp):

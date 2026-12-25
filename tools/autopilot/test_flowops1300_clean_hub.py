@@ -26,5 +26,5 @@ def test_relay_copy_removed_only_when_the_gen_host_is_another_machine_with_the_k
 
 def test_clean_hub_goes_through_the_check():
     src = inspect.getsource(KW._run_item)   # P-MAIN-TESTS-RED 11-29: run_item became a wrapper; the body is _run_item
-    i = src.index('run("clean_hub"')
+    i = src.index('made_copies, "clean_hub")')
     assert "hub_copy_removable(G, hub, K)" in src[max(0, i - 600):i]
