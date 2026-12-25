@@ -154,24 +154,24 @@ def solve(topo, start, families=(0, XB), others=(), margin=1, line_margin=None, 
     base_r, base_l = {}, {}
     for o in others:
         for b in _beats(o):
-            base_r.setdefault(o['slice'], []).append(o['t'] + b)
+            base_r.setdefault(o['slice'], set()).update(range(o['t'] + b - gapr + 1, o['t'] + b + gapr))      # edges no first beat may take
             for lane, sh in _lanes(topo, off, o['slice'], o.get('lines', 'both')):
                 base_l.setdefault(lane, set()).add(o['t'] + b + sh)
 
     def place(order):
-        router = {n: list(v) for n, v in base_r.items()}
+        router = {n: set(v) for n, v in base_r.items()}
         line = {ln: set(v) for ln, v in base_l.items()}
         got, end = {}, 0
         for e, n, k in order:
             for t in range(e, e + limit[n] + 1):
-                if any(abs(t + f - x) < gapr for f in families for x in router.get(n, ())):
+                if any(t + f in router.get(n, ()) for f in families):
                     continue
                 if any(t + f + sh + g in line.get(lane, ()) for f in families for lane, sh in lanes[n] for g in range(1 - gapl, gapl)):
                     continue
                 break
             else:
                 return None
-            router.setdefault(n, []).extend(t + f for f in families)
+            router.setdefault(n, set()).update(x for f in families for x in range(t + f - gapr + 1, t + f + gapr))
             for lane, sh in lanes[n]:
                 line.setdefault(lane, set()).update(t + f + sh for f in families)
             got[n, k] = t - e
