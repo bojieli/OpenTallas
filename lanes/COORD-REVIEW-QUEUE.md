@@ -107628,3 +107628,5 @@ intel3: ot-disk-autoprune.service
   intel3 | 599 / 1007 | 86 | 67.26 / 112 | ? / ? | -
   intel2 | 240 / 1007 | 192 | 188.86 / 112 | ? / ? | -
 - 2026-12-25 02:10 PST FLEET epyc8 disk 02:10 PST: 96% used, 299 GB free (posted on change only: bucket or >=15 GB step; last 115 GB)
+- 2026-12-25 02:10 PST DISK-WARN intel3 /srv/opentallas-scratch2: only 93 GB free (warning steps 150/100/75 GB, alert floor 50 GB) (cron disk_rate.py; read-only)
+- 2026-12-25 02:10 PST HOST-DOWN epyc10 since 12-25 10:06 UTC: timeout
