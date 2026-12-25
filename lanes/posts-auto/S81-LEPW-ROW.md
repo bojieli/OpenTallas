@@ -1,0 +1,1 @@
+- 2026-12-25 06:04 PST DONE [S81-LEPW-ROW] ot-run oth-ubuntu-73855-1798206861 on ubuntu: rc=0 after 635 s, ended 06:04:40, log /tmp/claude-1000/s/119614727096/scratchpad/S81-LEPW-ROW/run_a1.txt, cmd: --mem 24 --threads 2 --hosts epyc7 --dir /srv/opentallas-scratch2/claude/S81-LEPW-ROW -- bash run1.sh /dev/shm/S81-SLICE-nhlp/base.json a1
