@@ -1,51 +1,51 @@
 #die	unit	odb_sha256	state	basis
-S81	dsdv_bk_g	449a377934ec1686db79b558db313f37814d356408b9e1b3787fe5b536296bea	unknown	only a different record in the archive folder, db sha not named in it; that one reads clean
-S81	dsdv_bksel_c	11f32154a3702de62b26f106d0d699aa23f926ba256e0c77d618653047684c89	unknown	only a different record in the archive folder, db sha not named in it; that one reads clean
+S81	dsdv_bk_g	449a377934ec1686db79b558db313f37814d356408b9e1b3787fe5b536296bea	clean	hub signed-store record c4c0b3ae30ec (sha match False, bound to counted db True)
+S81	dsdv_bksel_c	11f32154a3702de62b26f106d0d699aa23f926ba256e0c77d618653047684c89	clean	counted record agidock:/archive/opentallas-signed-1106/intel3/srv/opentallas-scratch2/claude/SIGN-S81-1222/resign/tp4/dsdv_bksel_c/so2/signoff.json
 S81	dsdv_bksel_q	ac34039bf1b1d98894b9777d4a8a6c4368e9408136a96b880c572ccd59bb3993	clean	counted record
-S81	dsdv_eng_rr_e	e2eb598de76e5a04a7c631c47e7b6537028fcd95fb83af9f93ee42159fc49e84	unknown	only a different record in the archive folder, db sha not named in it; that one reads clean
+S81	dsdv_eng_rr_e	e2eb598de76e5a04a7c631c47e7b6537028fcd95fb83af9f93ee42159fc49e84	clean	hub signed-store record 63e15c4d79da (sha match False, bound to counted db True)
 S81	dsdv_eng_rr_h0	e85ca92d5794c62955f1d9e3d95b8544074b32704e7fc38ee78cac209f6635ae	clean	counted record
 S81	dsdv_eng_rr_h1	016f78086baf43f40bfa035d957479d3796e2de480c71ca0630914223b49bd83	clean	counted record
 S81	dsdv_gunit_l0	e6f3fe53fc6c10510a83eb1d1651e341f0146e1dbe22dee9998d4bbb707aaca1	clean	counted record
-S81	dsdv_gunit_l0r	244d2bde6236398e5e35493b2a19bf026752d72b725155f57be725d3f3ece786	unknown	only a different record in the archive folder, db sha not named in it; that one reads clean
+S81	dsdv_gunit_l0r	244d2bde6236398e5e35493b2a19bf026752d72b725155f57be725d3f3ece786	clean	hub signed-store record d0e2a6623b2a (sha match False, bound to counted db True)
 S81	dsdv_gunit_l1	086790649becaa2e2191283bd3698899ff54f6d1e3b2098d8a9306d6b5f8a610	clean	counted record
-S81	dsdv_gunit_l1c	c295dfdfac284a2db85a2bf445253fd391b600f1dab9de1752d88883e2164168	unknown	only a different record in the archive folder, db sha not named in it; that one reads clean
+S81	dsdv_gunit_l1c	c295dfdfac284a2db85a2bf445253fd391b600f1dab9de1752d88883e2164168	clean	hub signed-store record 2660b71164e8 (sha match False, bound to counted db True)
 S81	dsdv_gunit_l1f_ba0	97866b7d4f8e13a3ecaafef656c085a2eabd488976e5e5eff75da04068d63452	clean	counted record
 S81	dsdv_gunit_l1f_ba1	3d1df6a8acf23f90d6e708a2a43b76c2bc3ef86f83b0c21743938bfb93dfe33e	clean	counted record
 S81	dsdv_gunit_l1f_bf	5a662c50270a42a94c687ba04df7ae79649a77abcc7094ecb37c3deb86ee31fb	clean	counted record
 S81	dsdv_gunit_l2	aa3bd19808065211f3e610f65d179765d650be79f4b8e1094879adf56df7cc0e	clean	counted record
-S81	dsdv_gunit_l3	5385ccbde304810cc5ce9304d79978eb697d92b46ce49711cbceb8c991894adb	unknown	only a different record in the archive folder, db sha not named in it; that one reads clean
-S81	dsdv_gunit_l4	bd39039f564b000d70203de1930effd85038192ff724658ec06391d29661b03a	unknown	only a different record in the archive folder, db sha not named in it; that one reads clean
+S81	dsdv_gunit_l3	5385ccbde304810cc5ce9304d79978eb697d92b46ce49711cbceb8c991894adb	clean	counted record agidock:/archive/opentallas-signed-1106/epyc10/srv/opentallas-scratch2/claude/SIGN-S81-1222/resign/tp/dsdv_gunit_l3/so2/signoff.json
+S81	dsdv_gunit_l4	bd39039f564b000d70203de1930effd85038192ff724658ec06391d29661b03a	clean	counted record agidock:/archive/opentallas-signed-1106/epyc10/srv/opentallas-scratch2/claude/S81-LEAF-SIGN/ks/dsdv_gunit_l4/so3/signoff.json
 S81	dsdv_gunit_l4r	85fe04f1d36d7035bd12ddd3a9e43a1ac74c0c3b15b32b6bbe1e3adf31f86976	clean	counted record
-S81	dsdv_gunit_l5	a616430069c62d07bbab505d76d412ff48723da6e62452f251c1c8f52c0c2d00	unknown	only a different record in the archive folder, db sha not named in it; that one reads clean
+S81	dsdv_gunit_l5	a616430069c62d07bbab505d76d412ff48723da6e62452f251c1c8f52c0c2d00	clean	counted record agidock:/archive/opentallas-signed-1106/intel2/srv/opentallas-scratch2/claude/ss29/resign/gl5_l/signoff/signoff.json
 S81	dsdv_gunit_l5f	bf40b340c5f41fc96d12580ded736e5eb6ab7eba0597175368baaecc6b0f7841	clean	counted record
-S81	dsdv_idx_tx_n32	5cf8b78f6ea476b00d8589ca31ef2979e4a801d4b3e4bcb3219bd7612ddbb2b4	unknown	only a different record in the archive folder, db sha not named in it; that one reads clean
-S81	dsfd_bf_front_roots	cf4bae456ed11e9a60a72bbad99d574fb435b4e4b84af1ccfc641ca4417ba568	unknown	only a different record in the archive folder, db sha not named in it; that one reads clean
-S81	dsfd_cfifo_crs4	be76a1e3db98eeabb130e39da5793ae596e08b82adafa2175e8d7995ae17aa09	unknown	only a different record in the archive folder, db sha not named in it; that one reads clean
-S81	dsfd_coll_lane_e_safe8_ntf	78b18bc6b81dcc6200728590678dce9ba782d5ece66059a2fff925c7146831ff	unknown	only a different record in the archive folder, db sha not named in it; that one reads clean
-S81	dsfd_coll_lane_w_safe8_ntf	1dd595852586df8c17a93935cc315f8187a626e53156abeaf10481382ba44bf2	unknown	only a different record in the archive folder, db sha not named in it; that one reads clean
+S81	dsdv_idx_tx_n32	5cf8b78f6ea476b00d8589ca31ef2979e4a801d4b3e4bcb3219bd7612ddbb2b4	clean	hub signed-store record a307853e68a4 (sha match False, bound to counted db True)
+S81	dsfd_bf_front_roots	cf4bae456ed11e9a60a72bbad99d574fb435b4e4b84af1ccfc641ca4417ba568	clean	hub signed-store record 3ad323860e44 (sha match False, bound to counted db True)
+S81	dsfd_cfifo_crs4	be76a1e3db98eeabb130e39da5793ae596e08b82adafa2175e8d7995ae17aa09	clean	counted record agidock:/archive/opentallas-signed-1106/epyc9/srv/opentallas-scratch2/claude/SIGN-S81-1222/resign/rw2/dsfd_cfifo_crs4/so/signoff.json
+S81	dsfd_coll_lane_e_safe8_ntf	78b18bc6b81dcc6200728590678dce9ba782d5ece66059a2fff925c7146831ff	clean	counted record intel2:/srv/opentallas-scratch2/claude/moved/home__ubuntu__OpenTallas/physical/die_plan/s81/cores/views/dsfd_coll_lane_e_safe8_ntf_signed_1107/signoff.json
+S81	dsfd_coll_lane_w_safe8_ntf	1dd595852586df8c17a93935cc315f8187a626e53156abeaf10481382ba44bf2	clean	counted record intel2:/srv/opentallas-scratch2/claude/moved/home__ubuntu__OpenTallas/physical/die_plan/s81/cores/views/dsfd_coll_lane_w_safe8_ntf_signed_1107/signoff.json
 S81	dsfd_node_LLd	932488f00d60758bae20087894806a0b2467d3c4c4c8331c74d16704c33aec3a	clean	counted record
 S81	dsfd_node_LLfd	f9cb03b476b4181314a4d1e6277bef1ece6268cd416e0eba2ea1e0add4424f00	clean	counted record
 S81	dsfd_node_LLfu	db095894cb860bfacf04db9041d23e498022f34210060ca6db8491b909a2d7e5	clean	counted record
 S81	dsfd_node_NNfd	8b35d3feaf5791000cf1f89cfbf3de54db3067520d4d21bf3cb146b152c7a8be	clean	counted record
-S81	dsfd_node_NNfu	6a9459a0a974c0fb6d2b84da589efd42041cecf8121bb1ad528efdec566a2eed	unknown	only a different record in the archive folder, db sha not named in it; that one reads clean
-S81	dsfd_qbank_N	7aed6bb4203d4e39702e3710f650da5c3a0f0711c318c3a3c5638d1234724ede	unknown	only a different record in the archive folder, db sha not named in it; that one reads clean
-S81	dsfd_qbank_S	9449f1c8154a2d7a29d7b242651aef891deeec036ef640df25edd02baae3848b	unknown	only a different record in the archive folder, db sha not named in it; that one reads clean
-S81	dsfd_rstg	4491a8aa8e79cc53b6a721631992cd5634305ae5d36ae6c1108d73cb8d1f17e5	unknown	only a different record in the archive folder, db sha not named in it; that one reads clean
+S81	dsfd_node_NNfu	6a9459a0a974c0fb6d2b84da589efd42041cecf8121bb1ad528efdec566a2eed	clean	counted record agidock:/archive/opentallas-signed-1106/intel2/srv/opentallas-scratch2/claude/moved/home__ubuntu__OpenTallas/physical/die_plan/s81/cores/views/dsfd_node_NNfu/signoff.json
+S81	dsfd_qbank_N	7aed6bb4203d4e39702e3710f650da5c3a0f0711c318c3a3c5638d1234724ede	clean	counted record agidock:/archive/opentallas-signed-1106/intel2/srv/opentallas-scratch2/claude/hub-coord/lanes/evidence/SIGN-S81/planfree/fresh/fresh_dsfd_qbank_N.rw.signoff.json
+S81	dsfd_qbank_S	9449f1c8154a2d7a29d7b242651aef891deeec036ef640df25edd02baae3848b	clean	counted record agidock:/archive/opentallas-signed-1106/epyc9/srv/opentallas-scratch2/claude/SIGN-S81-1222/resign/tp2/dsfd_qbank_S/so2/signoff.json
+S81	dsfd_rstg	4491a8aa8e79cc53b6a721631992cd5634305ae5d36ae6c1108d73cb8d1f17e5	clean	counted record agidock:/archive/opentallas-signed-1106/intel2/srv/opentallas-scratch2/claude/counted/s81/dsfd_rstg/resign_holdeco_d-s81/signoff/signoff.json
 S81	dsfd_su_t_rxsb	b2a569ff51bb8daa3950da5033ded9cb1f38955f94da48fcc8910e2e37255eed	clean	counted record
-S81	dsfd_su_t_rxsf	fd8a6e2aea5ef7b4c0af90fa8e6de586d5ec9e68ed6cad01ced77f5f0a25d934	unknown	only a different record in the archive folder, db sha not named in it; that one reads clean
+S81	dsfd_su_t_rxsf	fd8a6e2aea5ef7b4c0af90fa8e6de586d5ec9e68ed6cad01ced77f5f0a25d934	clean	hub signed-store record 74a3ba103088 (sha match False, bound to counted db True)
 S81	iqf__t1	36c61bad9f9c417c6197b92a7c80d2472e601b88efae7c732fc24b24fa329c8c	clean	counted record
-S81	ot_dsrom_su_hcpost_lane_pr	ae9461d88bbb9cee88f01c74f3a1c0bf5fe5e130245dc7830a43b1689a249e44	unknown	only a different record in the archive folder, db sha not named in it; that one reads clean
+S81	ot_dsrom_su_hcpost_lane_pr	ae9461d88bbb9cee88f01c74f3a1c0bf5fe5e130245dc7830a43b1689a249e44	clean	counted record agidock:/archive/opentallas-signed-1106/intel2/srv/opentallas-scratch2/claude/hub-coord/lanes/evidence/SIGN-S81/planfree/fresh/fresh_ot_dsrom_su_hcpost_lane_pr.signoff.json
 S81	ot_hdc_v41x_attn_tr_x#60.48x259.2/68272e2badc5bb26	4889224bfc96a4599da7e39768e314e295b6418099661a065c9af854f9c35c26	clean	counted record
 S81	ot_hdc_v41x_attn_tr_x#60.48x259.2/8ef509b60c09476d	363b6f50f8e30e2810ee0259abcc80a6f33ca53b7e0c3390ee5a8c6b0c445035	clean	counted record
 S81	ot_hdc_v41x_attn_tr_x#60.48x259.2/b90986717a7052f0	95a37e0cd9060b9582b54017411a719edeb7dab4904113a085272a5d906e51c7	clean	counted record
 S81	ot_hdc_v41x_attn_tr_x#60.48x259.2/d823c1b1a6d103cd	535da5d19c53bfffcca4ee05c2b8056a678ce7356baa58a3747329e3037eb0a9	clean	counted record
 S81	ot_s81_cfg7_seq	9de8cd8147e5a4ad070c5e03f74f536f90fe8bfb7ed5203fd238ef9669d32c74	clean	counted record
-S81	ot_s81_cfg7_seq_bfp	ba6f142adeaaa0e64e5348c8551aefbe4ecfdd51600d1c3e93ae00736ba2bfa1	unknown	only a different record in the archive folder, db sha not named in it; that one reads clean
-S81	ot_s81_kp4_dchn	3afdd80f74adcaa464c8a2b848c81c49f1cb1e58812e61c19644945c2ca5e4e6	unknown	only a different record in the archive folder, db sha not named in it; that one reads clean
-S81	ot_s81_mu72_lnland	cdf96f7c0c91ce8a90a3d6709638f9c9744c81a167ad6e725fda9c3afde2f09c	unknown	only a different record in the archive folder, db sha not named in it; that one reads clean
-S81	ot_s81_mu72_lnland_nst	394a4bcc32e74b0ed852ef8bfa7f1c74c9f1edbe90b1691e82ad9a7ce7ab55f3	unknown	only a different record in the archive folder, db sha not named in it; that one reads clean
-S81	ot_s81_sstn_base566	f13e2df909f5f71ceaa6ee667e2e0f619d425ea9297efb0f9a4b1e2603c4d771	unknown	only a different record in the archive folder, db sha not named in it; that one reads clean
-S81	ot_s81_sstn_payload536	4508bc7cafa28ae278bef594493cf29aeee9f196771d4e31e1a3870cab88e679	unknown	only a different record in the archive folder, db sha not named in it; that one reads clean
+S81	ot_s81_cfg7_seq_bfp	ba6f142adeaaa0e64e5348c8551aefbe4ecfdd51600d1c3e93ae00736ba2bfa1	clean	counted record agidock:/archive/opentallas-signed-1106/epyc10/srv/opentallas-scratch2/claude/S81-LEAF-SIGN/ks/ot_s81_cfg7_seq_bfp/so3/signoff.json
+S81	ot_s81_kp4_dchn	3afdd80f74adcaa464c8a2b848c81c49f1cb1e58812e61c19644945c2ca5e4e6	clean	counted record intel2:/srv/opentallas-scratch2/claude/moved/home__ubuntu__.cache/opentallas/views/0831a3f5c668047b7de99cdc43f9f68e5857a862.l1/kp4_e13a_corner/signoff.json
+S81	ot_s81_mu72_lnland	cdf96f7c0c91ce8a90a3d6709638f9c9744c81a167ad6e725fda9c3afde2f09c	clean	counted record intel2:/srv/opentallas-scratch2/claude/moved/home__ubuntu__OpenTallas/physical/die_plan/s81/cores/views/ot_s81_mu72_lnland_signed_1107/signoff.json
+S81	ot_s81_mu72_lnland_nst	394a4bcc32e74b0ed852ef8bfa7f1c74c9f1edbe90b1691e82ad9a7ce7ab55f3	clean	counted record intel2:/srv/opentallas-scratch2/claude/moved/home__ubuntu__OpenTallas/physical/die_plan/s81/cores/views/ot_s81_mu72_lnland_nst_signed_1107/signoff.json
+S81	ot_s81_sstn_base566	f13e2df909f5f71ceaa6ee667e2e0f619d425ea9297efb0f9a4b1e2603c4d771	clean	hub signed-store record 93d5f534ad41 (sha match False, bound to counted db True)
+S81	ot_s81_sstn_payload536	4508bc7cafa28ae278bef594493cf29aeee9f196771d4e31e1a3870cab88e679	clean	other record naming this db agidock:/archive/opentallas-signed-1106/intel2/srv/opentallas-scratch2/claude/SIGN-S81-1222/resign/tp/ot_s81_sstn_payload536/so2/signoff.json
 S81	ot_s81_su_smc	9601dd59ebf8a79be21fe49c1e84fd5ef419b067ff0b0a5a11a2ed3cb5f72ea3	clean	counted record
 S81	ot_s81_su_smd_fold2	22342baf87893e93fdacc3780b87416f6600ec0c071e92654bf9997708ed6b70	clean	counted record
 S81	ot_s81_su_sml_fold2	b1717dab03b369281bae612d42ec31fad6f8c294019b2cf1a3cf9d4771c6ee7b	clean	counted record
@@ -55,23 +55,23 @@ S81	ot_s81_svc_merge_h4	c191ce94c32830945cbe9985790645584c928aaf2b27ca558d5c9dae
 S81	ot_s81c_attn_hcore	b158a0182132830d6eee2db85eb5ae7676bf160300eb31c51ba9ea43f40bb405	clean	counted record
 S81	ot_s81dv_eng_finish	5a5c86d969e938fd54c8468787c79e6f891f0143cd433a66c280b3db63a09213	clean	counted record
 S81	ot_s81dv_norm_finish	647beff11680621e18f7b3b5698d338c6f2d2ec5569c9e83cf274948d1540598	clean	counted record
-S81	ot_s81sl_capc5r	1bd42f9b082c44956b4076c93a2c34bb743e0b46bfbfd774e9a40a76854ab5c6	unknown	only a different record in the archive folder, db sha not named in it; that one reads clean
+S81	ot_s81sl_capc5r	1bd42f9b082c44956b4076c93a2c34bb743e0b46bfbfd774e9a40a76854ab5c6	clean	hub signed-store record 7420f321e78a (sha match False, bound to counted db True)
 S81	ot_s81sl_egg	5ea83db0b52c98ad60f8654cab8b9acb5c64daed0daea943cbecab00db339ec2	clean	counted record
 S81	ot_s81sl_egn	1864cc3e9ddd00023520f641f7c4f4be2992931df43884fdb4cc00e94aa959fd	clean	counted record
-S81	ot_s81sl_leaf__t74	bd961f957426767b00d955d510aff11975d378bd9e44acc83b6b61b635736413	unknown	counted record from agidock
+S81	ot_s81sl_leaf__t74	bd961f957426767b00d955d510aff11975d378bd9e44acc83b6b61b635736413	unknown	no copy of a record for this db found (cache entries 0)
 S81	ot_s81sl_ve_m	2e13f623b612f5ba9598ac806206cdfdf325c27c871a6de596a820c2183c3505	clean	counted record
 S81	ot_s81sl_ve_s	cb9be51d939d5be99af44de23b52ac13b1352e860358b4f4a8abad4a24b67cb5	clean	counted record
 S81	ot_s81sl_vn_a	3dd80461ccd502d2b039ef1092ba84a8b3d94790d711b1902d9a569ba9030e53	clean	counted record
 S81	ot_s81sl_vn_b	6f5aa3e40382a34fa3aac532a9c2943df2cb6c576e5139443b36862b52012efe	clean	counted record
-S81	ot_s81sl_vq	9e4df6ba54ba9220f59a4c60b856aa1d3aebfa9fc98c7b062b2fe69b5169fe45	unknown	only a different record in the archive folder, db sha not named in it; that one reads clean
-S81	ot_s81sl_vs	812b98c5fe770eb5d3af4df1775068771b4f253d83d5a9c8f5010ffda3b15a8e	unknown	only a different record in the archive folder, db sha not named in it; that one reads clean
-S81	ot_s81sl_vsw	1b153a66d6971fdb5acb6d36cf6bdc2a1a0fe7a141160c20f3763a3f51b6ce75	unknown	only a different record in the archive folder, db sha not named in it; that one reads clean
-S81	ot_s81sl_xrt1	6a1fb6f8764a4fcac3713bbbb03bf9819192715c3cb3775927eac44080a4ad56	unknown	only a different record in the archive folder, db sha not named in it; that one reads clean
+S81	ot_s81sl_vq	9e4df6ba54ba9220f59a4c60b856aa1d3aebfa9fc98c7b062b2fe69b5169fe45	clean	counted record intel2:/srv/opentallas-scratch2/claude/moved/home__ubuntu__OpenTallas/physical/die_plan/s81/cores/holdeco_1030/ot_s81sl_vq/signoff.json
+S81	ot_s81sl_vs	812b98c5fe770eb5d3af4df1775068771b4f253d83d5a9c8f5010ffda3b15a8e	clean	counted record agidock:/archive/opentallas-signed-1106/intel2/srv/opentallas-scratch2/claude/moved/home__ubuntu__OpenTallas/physical/die_plan/s81/cores/views/vs5_1105/ot_s81sl_vs/signoff.json
+S81	ot_s81sl_vsw	1b153a66d6971fdb5acb6d36cf6bdc2a1a0fe7a141160c20f3763a3f51b6ce75	clean	other record naming this db agidock:/archive/opentallas-signed-1106/epyc10/srv/opentallas-scratch2/claude/S81-LEAF-SIGN/ks/ot_s81sl_vsw/so3/signoff.json
+S81	ot_s81sl_xrt1	6a1fb6f8764a4fcac3713bbbb03bf9819192715c3cb3775927eac44080a4ad56	clean	counted record intel2:/srv/opentallas-scratch2/claude/moved/home__ubuntu__OpenTallas/physical/die_plan/s81/cores/views/xrt_rfj_1104/ot_s81sl_xrt1/signoff.json
 S81	ot_s81sl_xrt3	8509377be625ac2fcc9c901082a9adf6bd3b6a4bfd2348cbcd1752c30c9075d9	clean	counted record
 S81	ot_v41_bf16_half	3f6755b8bc626a24ec5ce3cf7a1c7572dfb9f24160d63e86d5b565c4a9d4aa37	clean	counted record
 S81	ot_v41_bf_col3_c	9228721635f516867f592fc7ef8878d56432b5356622d938bca4cf77b62803e3	clean	counted record
-S81	ot_v41_rom_elem_q_qxpq_w10_gb_he	8096babd0bb2994f3fb320b62a6c181c08cc048103e9ae0284f0cd4d660f51ce	unknown	only a different record in the archive folder, db sha not named in it; that one reads clean
-S81	ot_v41_rom_elem_q_qxpq_w10_gb_hw	45250970cbb500f0127da86ec8133545988aa7c78fe7da9401cf50c643bfd8cf	unknown	only a different record in the archive folder, db sha not named in it; that one reads clean
+S81	ot_v41_rom_elem_q_qxpq_w10_gb_he	8096babd0bb2994f3fb320b62a6c181c08cc048103e9ae0284f0cd4d660f51ce	clean	hub signed-store record 1e98435529d2 (sha match False, bound to counted db True)
+S81	ot_v41_rom_elem_q_qxpq_w10_gb_hw	45250970cbb500f0127da86ec8133545988aa7c78fe7da9401cf50c643bfd8cf	clean	hub signed-store record 62644f7ff97f (sha match False, bound to counted db True)
 S81	seqhost__t1	95234b7118d95ca10dd7dfaac0e48d8c0b83e186e0d13c113330e1f4aed1fe81	clean	counted record
 S81	slice_station__t12	8480dba3396b5c97d9b0213a3f2acfa2fd83a4f675d9bee65d54ec633c265f62	clean	counted record
 S81	slice_station__t14	7ce56cbb8f8f7099c5a26b8ca43d149ba588e0cbbba9ee61cd9b8c6a6f7fec08	clean	counted record
@@ -165,17 +165,17 @@ QC	coll_ftn	08d954a4d337e73dbb449b5cf06369f20712c3f3c7b60b0c86909f4fca2c4b55	cle
 QC	coll_n	35798622b3a6226fd42181bc11e4139c1caa72826524650c525dc2ec328cfb22	clean	counted record
 QC	coll_s	58d05a2d1e29032fdba3494abea492390caefa7c7e48936a91beccd341a98dc7	clean	counted record
 QC	native59	c9a484041d47ee93280ecbae7f6e7b5e6cd6f23a40a4906407761a1ac6844e91	clean	counted record
-QC	ot_coll_fold_slice	182b8bf904a9fd7a8fe732059bef6216b959603a4804cd547f7dea83d16f14a4	unknown	only a different record in the archive folder, db sha not named in it; that one reads clean
+QC	ot_coll_fold_slice	182b8bf904a9fd7a8fe732059bef6216b959603a4804cd547f7dea83d16f14a4	clean	hub signed-store record 2e2469166b50 (sha match False, bound to counted db True)
 QC	qc_cland_w515_n_d8_local32_codex	395b61bb6c6621da2766fd81e1c52da1b75d7a034991f2a05489251e41827a13	clean	counted record
 QC	qc_cland_w515_n_d8_nb_codex	de26bc1017ae61f64b44c662db2664fd0ece1ae94c88bfb55e23c66bade188a1	clean	counted record
 QC	qc_cland_w515_n_d8_rsf_codex	214a7e3e12bd94ce205a704a434347361878a6024e7ecc12a70ef1ed2ef1b866	clean	counted record
 QC	qc_cland_w517_s_d4_bci00_codex	490eda320d4e20cf050e27e264a18ae880fb638141f6d4e9acccb056ba369076	clean	counted record
 QC	qc_cland_w517_s_d4_bci10_codex	adefc742cfcdffe467176736b9474197bdc4a4947cab251dea54d8f2d9ad060c	clean	counted record
 QC	qfd_dv_s5_ctl_repair4_leaf	4a7cfd4f3e83eca5768acf6c9d22f048c72c9ed60b62d2a342aff7f97721e09e	clean	counted record
-QC	qfd_dv_s5_red2_leaf	468d77ec169eb744814f992998759b8fc76b6dfdc67ea88a53af33f4a43e9d1b	unknown	only a different record in the archive folder, db sha not named in it; that one reads clean
-QC	qfd_dv_s5_sc2_leaf	09dbfae5cdcdea83dc2a30840efe6946e73ef942367231dee3bb2723c8402137	unknown	only a different record in the archive folder, db sha not named in it; that one reads clean
-QC	qfd_dv_s5_sc2_leaf_dn0	637aa27a7f9f71999340f0bb4e09aa0c01e7b9e78ac0154e9cb87016393287cf	unknown	only a different record in the archive folder, db sha not named in it; that one reads clean
-QC	qfd_dv_s5_sc2_leaf_up0	974b11c41536cd868c8c33c3a7415a5b78843937285366a9474da578a926aa5c	unknown	only a different record in the archive folder, db sha not named in it; that one reads clean
+QC	qfd_dv_s5_red2_leaf	468d77ec169eb744814f992998759b8fc76b6dfdc67ea88a53af33f4a43e9d1b	clean	hub signed-store record 1122586a813b (sha match False, bound to counted db True)
+QC	qfd_dv_s5_sc2_leaf	09dbfae5cdcdea83dc2a30840efe6946e73ef942367231dee3bb2723c8402137	clean	hub signed-store record 5a101fddc5a8 (sha match False, bound to counted db True)
+QC	qfd_dv_s5_sc2_leaf_dn0	637aa27a7f9f71999340f0bb4e09aa0c01e7b9e78ac0154e9cb87016393287cf	clean	hub signed-store record 3cc7c2b57fdb (sha match False, bound to counted db True)
+QC	qfd_dv_s5_sc2_leaf_up0	974b11c41536cd868c8c33c3a7415a5b78843937285366a9474da578a926aa5c	clean	hub signed-store record addfb9342185 (sha match False, bound to counted db True)
 QC	qfd_dv_s5_su8_rst3	db3f2140b67266e0388b969bc45c8336b0cbe91f623def4a76d3939c69f2a7bd	clean	counted record
 QC	qfd_dv_s8_crh_rp1	a6f9421e0a6dcda4b74c9e8f5067c527f1943ad3902c7f69dcb7d9d721c427af	clean	counted record
 QC	qfd_dv_s8_station_tail1_h15_n9_s11_bt3	2e448249c932d982a7a823f10de54c657e4e1d358b008f1eeabb41688ae7a131	clean	counted record
@@ -184,8 +184,8 @@ QC	qfd_dv_s8_station_tail1_h17_n7_s8_bt3	c69d4268f0d7c06d62f6b03c1ec344b631f5c90
 QC	qfd_dv_s8_station_tail1_h17_n9_s10_bt3	c6f80412a2d88805665372887d4cc6cac359fa3c2e5969fa2ff928c5ba96c69f	clean	counted record
 QC	qfd_dv_s8_tap_bounded	790e3201db0025122947a835c46f468a1fdc7b002498216ea709f2010546456c	clean	counted record from agidock
 QC	qfd_dv_s8x_btab	aba225c442d947e3851d251005eb8a59bf9cc9a7eaefa30bdac0996a053e27b9	clean	counted record
-QC	qfd_dv_s8x_prog	66fba74578449eb3eb3fe47f5270ab18a4664b99ce5f4fa760977144dc0a5527	unknown	only a different record in the archive folder, db sha not named in it; that one reads clean
-QC	qfd_dv_s8x_vmr	4c6148c307afa972c93b199327a4102c197667b0d38a0548dae06cdbb81d9cdf	unknown	only a different record in the archive folder, db sha not named in it; that one reads clean
+QC	qfd_dv_s8x_prog	66fba74578449eb3eb3fe47f5270ab18a4664b99ce5f4fa760977144dc0a5527	clean	hub signed-store record 1756e1285b37 (sha match False, bound to counted db True)
+QC	qfd_dv_s8x_vmr	4c6148c307afa972c93b199327a4102c197667b0d38a0548dae06cdbb81d9cdf	clean	counted record intel2:/srv/opentallas-scratch2/claude/moved/home__ubuntu__OpenTallas/physical/die_plan/qwen_compute/ft_physical_1106/vmr/signoff.json
 QC	qfd_qc_su_lane_w_l0	e8bdca2ee03a081fb398bc3b94c0a805a277223ef78868943a8d63f14dd1dd88	clean	counted record
 QC	qfd_qc_su_lane_w_l1	a2b1791919d3133aebfedd87d0f395b84eebe40b5550c9a5d82d040529c4db43	clean	counted record
 QC	qfd_qc_su_lane_w_l2	88ed5c607e68d4e09c95b8164629d92c0409d2d1f3bccdcbccf1be6e83cd93f9	clean	counted record
@@ -199,26 +199,26 @@ QC	sle_cland_w120_s_s3	26712989e61081e68bcd6f2c41dd0e487874a11a136b6fcc986c1b38b
 QC	sle_cland_w2104_s_s34	346edbc718dbe4774a0860bd7c11f7b2cdad75bbc5d444cd23afa9c353d4e6b7	clean	counted record
 QC	sle_cland_w257_e_s6	5175e2cf48c76f065cb5514ca452de5158aab574ef37fc3514c040e8008c1971	clean	counted record from agidock
 QC	sle_cland_w269_w_s6	b2e5faccabc3f228c0466164f2603ea2126d65a7f7bfaee7c96fe7c8c3debe8a	clean	counted record from agidock
-QC	sle_cland_w2_e_200	d300246f87203723f395039b7ad00f996edf9ab01834ef5b9323003b84d66f3c	unknown	only a different record in the archive folder, db sha not named in it; that one reads clean
+QC	sle_cland_w2_e_200	d300246f87203723f395039b7ad00f996edf9ab01834ef5b9323003b84d66f3c	clean	counted record intel2:/srv/opentallas-scratch2/claude/moved/home__ubuntu__OpenTallas/physical/ref_tile/qc_sul1_split_1106/views/sle_cland_w2_e_200/landing_evidence/signoff.json
 QC	sle_cland_w457_e_s9	dbc8f86a87b7fdce6a7802e921382d240bc028763c655c704560baf79d7000a1	clean	counted record
 QC	sle_cland_w457_s_s9	30dbd2e88292a219ecdeecc201c6ae0334fe2f9161ea5ac4bbf996015bcceff1	clean	counted record from agidock
-QC	sle_cland_w515_n	205980c56fa4111a6c71f99ada4a40027240c7889ac8a4da44775668fe33cba7	unknown	only a different record in the archive folder, db sha not named in it; that one reads clean
-QC	sle_cland_w515_n_300	2e19de443f80d83ecef14debda3c24a258557380e8d81eb98bc06ecbec927481	unknown	only a different record in the archive folder, db sha not named in it; that one reads clean
-QC	sle_cland_w515_n_301	2a8cf1b9ce6c606210cb600f7dc606dd740e5bc52832a093e089487515bc90e8	unknown	only a different record in the archive folder, db sha not named in it; that one reads clean
-QC	sle_cland_w515_s_200	c2ab3f6d9990ed2b3e3c422feb7d26ba78c67c722ad6f420a22ac8ed5afeeafe	unknown	only a different record in the archive folder, db sha not named in it; that one reads clean
+QC	sle_cland_w515_n	205980c56fa4111a6c71f99ada4a40027240c7889ac8a4da44775668fe33cba7	clean	hub signed-store record 5bf5637fb962 (sha match False, bound to counted db True)
+QC	sle_cland_w515_n_300	2e19de443f80d83ecef14debda3c24a258557380e8d81eb98bc06ecbec927481	clean	hub signed-store record 12433d50081a (sha match False, bound to counted db True)
+QC	sle_cland_w515_n_301	2a8cf1b9ce6c606210cb600f7dc606dd740e5bc52832a093e089487515bc90e8	clean	hub signed-store record d14231ba9d55 (sha match False, bound to counted db True)
+QC	sle_cland_w515_s_200	c2ab3f6d9990ed2b3e3c422feb7d26ba78c67c722ad6f420a22ac8ed5afeeafe	clean	counted record intel2:/srv/opentallas-scratch2/claude/moved/home__ubuntu__OpenTallas/physical/ref_tile/qc_sul1_split_1106/views/sle_cland_w515_s_200/landing_evidence/signoff.json
 QC	sle_cland_w515_s_201	98a58c711347a6dc47a653e1652825a7d62924a4e6d975d58d6abffa9acadad8	clean	counted record
 QC	sle_cland_w517_n_200	ee80414b943db3e6da3bb7b708e1c0ac652515b43e0ae56b52ce1c5b4d6a0970	clean	counted record
 QC	sle_cland_w517_n_s10	dfa901519e28f705e8d0f9d365a54c4f92c124bf390ddba60823f873cef8cf4e	clean	counted record
 QC	sle_cland_w517_n_s10_1	d252a0b34577d08283d60a1f2dc2f46f6ec4a240229188d75172fb2c9933c150	clean	counted record from agidock
 QC	sle_cland_w517_n_s10_2	fc082a9674e9048a2ba32b1a553392b22b0c3192b04ca8ef32346ff3fcad0319	clean	counted record
-QC	sle_cland_w517_s_300	367a8fa384c3bc0e1a4042063dfafe9ca12967de5410860b378eafd2092926cd	unknown	only a different record in the archive folder, db sha not named in it; that one reads clean
-QC	sle_cland_w517_s_301	6b8b334b2fcb2e712341c490ce1deb92353fa6ec23ae397fafc9cba729ebdcfa	unknown	only a different record in the archive folder, db sha not named in it; that one reads clean
+QC	sle_cland_w517_s_300	367a8fa384c3bc0e1a4042063dfafe9ca12967de5410860b378eafd2092926cd	clean	hub signed-store record 148a9865806f (sha match False, bound to counted db True)
+QC	sle_cland_w517_s_301	6b8b334b2fcb2e712341c490ce1deb92353fa6ec23ae397fafc9cba729ebdcfa	clean	hub signed-store record 6887937d89db (sha match False, bound to counted db True)
 QC	sle_cland_w537_e_s10	46a425d7916a05288fc8d22b873d473cb864c6f3f50b6b760f6b977d853537f3	clean	counted record from agidock
 QC	sle_cland_w537_s_s10	6d023b78b1ab7b8e49ada3bf7d48bc9218dc25f8141a516d37166099eee4b061	clean	counted record
 QC	sle_cland_w537_w_s10	ce8245d4bec293b5b76aa78d1fe65eae3e5821ea1479d4ff127cf2ab87c285a9	clean	counted record
 QC	sle_cland_w653_w_s12	607df2b4b8d9dfff3f2bc90eff6c3bf554092d9320626bf5ee1a238e9a3e8bee	clean	counted record from agidock
-QC	sle_cland_w765_e_200	ea34fa385307a73be9cf8dbae7f587777f2218d274aec1a3e1e907eba98f04a3	unknown	only a different record in the archive folder, db sha not named in it; that one reads clean
-QC	sle_cland_w767_e_200	0da2c80b20489a540e5caa1709ecbf875ed59676a4047da7470d72accf729bc2	unknown	only a different record in the archive folder, db sha not named in it; that one reads clean
+QC	sle_cland_w765_e_200	ea34fa385307a73be9cf8dbae7f587777f2218d274aec1a3e1e907eba98f04a3	clean	counted record intel2:/srv/opentallas-scratch2/claude/moved/home__ubuntu__OpenTallas/physical/ref_tile/qc_sul1_split_1106/views/sle_cland_w765_e_200/landing_evidence/signoff.json
+QC	sle_cland_w767_e_200	0da2c80b20489a540e5caa1709ecbf875ed59676a4047da7470d72accf729bc2	clean	counted record intel2:/srv/opentallas-scratch2/claude/moved/home__ubuntu__OpenTallas/physical/ref_tile/qc_sul1_split_1106/views/sle_cland_w767_e_200/landing_evidence/signoff.json
 QC	sle_cland_w94_s_s3	ec9cb20bdffa8c249e44157f6c29c7b36f80aa8eb3a64ab42c43582fe8fb19d2	clean	counted record from agidock
 QC	sle_fe_v1__cl1cbb7497	cbc1bc130d33fe598efdb3ac751387af194787c8220745bc376be37de79eaeb3	clean	counted record
 QC	sle_fe_v1__cl8210183c	5d973208ec9e78e0769bd809f4928c166f44186a28539b6e0b87f90ed924be57	clean	counted record
@@ -320,17 +320,17 @@ QC	sta_region_nb0_h17_n7_s8_bt3	0831b8de6b6eda5655290be3aac760de8c53d7f581e51dfe
 QC	sta_region_nb0_h18_n7_s8_bt3	55d011c83e63b9bee93c8e5fa338d84d2200727fc92368cb478dd9400f7b346c	clean	counted record
 QC	tt_ctlm	5f74eea2716f07053922e23a65852f25d653114ed1e26b2c23194cb1694e2ab8	clean	counted record
 KV	kv3_astk	1aeabd409cf3779c7a268ce92567e063254e638f116a34a87eda72d77505328d	clean	counted record
-KV	kv3_head_eighth_e0	77bf22569002fa5bcccceb030dafd6e65f53840b0eda3065e386ed66601a7914	unknown	only a different record in the archive folder, db sha not named in it; that one reads clean
-KV	kv3_head_eighth_e1	040dfb6e50c61aeacc72214d048d0eb4c6a7f9dbf2084565c48627bec473d7cc	unknown	only a different record in the archive folder, db sha not named in it; that one reads clean
-KV	kv3_head_eighth_e2#216x216/abf6eff1c590d902	55128e5efb7bf570ea845913c8f4cc9598515a5adb15ae2aeb2e8a1059d76462	unknown	no record found
+KV	kv3_head_eighth_e0	77bf22569002fa5bcccceb030dafd6e65f53840b0eda3065e386ed66601a7914	clean	counted record agidock:/archive/opentallas-signed-1106/intel2/srv/opentallas-scratch2/claude/moved/home__ubuntu__OpenTallas/physical/die_plan/qwen_kvsys/hgclk_1030/views/kv3_head_eighth_e0/signoff.json
+KV	kv3_head_eighth_e1	040dfb6e50c61aeacc72214d048d0eb4c6a7f9dbf2084565c48627bec473d7cc	clean	KV-SIGN fresh record, same db KV-SIGN/kv3_head_eighth_e1/040dfb6e.signoff.json
+KV	kv3_head_eighth_e2#216x216/abf6eff1c590d902	55128e5efb7bf570ea845913c8f4cc9598515a5adb15ae2aeb2e8a1059d76462	clean	KV-SIGN fresh record, same db KV-SIGN/clockproof/kv3_head_eighth_e2_216x216_abf6eff1c590d902__so_ctx2__signoff.json
 KV	kv3_head_eighth_e2#216x216/b3a92c917b78e6c5	2818b490504c3e6fabac8e7aab1491d954f11044042b9783c30bd813afacce38	clean	counted record
-KV	kv3_head_eighth_e5	4df37ad00029dbaef36537280055b4668a523e11ab30eebe93d7a071cbb4936b	unknown	only a different record in the archive folder, db sha not named in it; that one reads clean
+KV	kv3_head_eighth_e5	4df37ad00029dbaef36537280055b4668a523e11ab30eebe93d7a071cbb4936b	clean	KV-SIGN fresh record, same db KV-SIGN/clockproof/kv3_head_eighth_e5__so7__signoff.json
 KV	kv3_head_eighth_e6	3cae5d9d05c73614dd3b0b10f57e612126c1398ec0c01eaf97c854eaca6ecf3e	clean	counted record
 KV	kv3_io_ft	7e9e4e8583f5c175edb57fba51439f01fe6c4211cbc6492c9b8fc20662af3124	clean	counted record
 KV	kv3_io_ft_v1	2d6ac1eb336ccfa11080f681133258bd402825e254a0e769251f521842138f2b	clean	counted record
 KV	kv3_phy	60610883b0bed2ebed0fde13b58c19d1b37feddf7a8035fc85a735d0387803de	clean	counted record
 KV	kv3_phy_v1	aedd76dfead60b6e5bc0cdf65936718541efced1d996535f69604605d75b202a	clean	counted record
-KV	kv3_pv_pair	5361273f29fd1f66161b85d9237553dfa9053d12492cb807d2771d5f98cb29c2	unknown	only a different record in the archive folder, db sha not named in it; that one reads clean
+KV	kv3_pv_pair	5361273f29fd1f66161b85d9237553dfa9053d12492cb807d2771d5f98cb29c2	clean	counted record agidock:/archive/opentallas-signed-1106/intel2/srv/opentallas-scratch2/claude/moved/home__ubuntu__OpenTallas/physical/die_plan/qwen_kvsys/pvview_1103/views/kv3_pv_pair/signoff.json
 KV	kv3_sys_SD	19eca0f83f6ffa02a74e2a1deceb9e54329f609564fe126b8f986abbb33435e7	clean	counted record
 KV	kv3_sys_SD_v1	6cc7338aae978b2efe7fd95319149c9ad62e5c6c56abff7701c76f11e98e6e58	clean	counted record
 KV	kv_cland_w1045_ns_ddbeb	cf978a33ed9515e2d9172ccb0f1fc01d417be8dbcca16fe5caae0edf2d885a50	clean	counted record
@@ -365,15 +365,15 @@ KV	kv_cland_w44_ew_aca8a	4f2d939a29ec532d057f719e9c83bd5252b994bcc9262259cd59959
 KV	kv_cland_w523_ew_05742	42b0eef99c4d7ca896aac17ef1ce569d716a6ace1259474f9149e329dc2cc64a	clean	counted record
 KV	kv_cland_w523_ew_23deb	1e2a838a32f5507af7d26728fdd2bf705c3302c05343fa38a44bbf5d1a77cc14	clean	counted record from agidock
 KV	kv_cland_w523_ns_23deb	e4c20515d46adfbe42ac7a9a9f148ae3a1bacf1a294738a321b234f209b2c6d0	clean	counted record from agidock
-KV	kv_cland_w524_ns_52911	640afcd339d88817c900a98808d367d32514f756ff74f40cd8f69e40f54e4c1a	unknown	only a different record in the archive folder, db sha not named in it; that one reads clean
-KV	kv_cland_w525_ns_4e51a	9bcd23e17a40748488d6dc60dd8e9d50cf70b16e23953a7778a9afed51677431	unknown	only a different record in the archive folder, db sha not named in it; that one reads clean
+KV	kv_cland_w524_ns_52911	640afcd339d88817c900a98808d367d32514f756ff74f40cd8f69e40f54e4c1a	clean	counted record agidock:/archive/opentallas-signed-1106/intel2/srv/opentallas-scratch2/claude/SIGN-KV2/golden1224/fresh/kv_cland_w524_ns_52911/so_ctx/signoff.json
+KV	kv_cland_w525_ns_4e51a	9bcd23e17a40748488d6dc60dd8e9d50cf70b16e23953a7778a9afed51677431	clean	counted record agidock:/archive/opentallas-signed-1106/intel2/srv/opentallas-scratch2/claude/SIGN-KV2/golden1224/fresh/kv_cland_w525_ns_4e51a/so_ctx/signoff.json
 KV	kv_cland_w544_ns_695d2	9a1e0a5f6695db1b928627d43672a8fb9cdd0c139e5ba7c0b29234db05ba051c	clean	counted record from agidock
 KV	kv_cland_w549_ew_bf94f	46e111a26d0c7252b5f1c0d8cce04a6f6d8d25a87c1a50da9497084af8ecc8dc	clean	counted record
 KV	kv_cland_w549_ns_ebde9	6765fee14f68245fd58c648d18eeeb997816121fdf9e56fa785d45fb543b0d90	clean	counted record from agidock
 KV	kv_cland_w550_ns_45e4b	ea5671d1f19f2c4dd701cb034dd52239d3fc31278264ba38aa648efc59e35ec7	clean	counted record from agidock
 KV	kv_cland_w553_ns_b2e63	cc7e1752fbbeed2f768efeda1edff983e5287a6bef1dbf5f04d489a811512469	clean	counted record from agidock
 KV	kv_cland_w573_ns_a0a9f	9ca7304cdbb51d126d57f7e6e3d111464fbddc62c0afa2ca5dae1140bf362d1f	clean	counted record from agidock
-KV	kv_cland_w652_ns_2a350	0136c2c909ec48b19d2dc02578e1aa8269c8d96d99dda02c5bdc0be03c6f19a8	unknown	only a different record in the archive folder, db sha not named in it; that one reads clean
+KV	kv_cland_w652_ns_2a350	0136c2c909ec48b19d2dc02578e1aa8269c8d96d99dda02c5bdc0be03c6f19a8	clean	counted record agidock:/archive/opentallas-signed-1106/intel2/srv/opentallas-scratch2/claude/SIGN-KV2/golden1224/fresh/kv_cland_w652_ns_2a350/so_ctx/signoff.json
 KV	kv_cland_w653_ns_304c2	3bec4ea2e7ba978658582ea04440c3f826d5d50b0247a29dca100c1939690ff8	clean	counted record from agidock
 KV	kv_cland_w65_ew_43b80	3f1fb265340d189ea3f29beea486aa1201f510ffaff579710d24484d613f95fd	clean	counted record
 KV	kv_cland_w672_ns_3ae78	a6595addd9e9122c8dd68bcb5d8144baede94d2b8b465c25a2c41e46c7d81e9f	clean	counted record from agidock
@@ -381,8 +381,8 @@ KV	kv_cland_w781_ns_9f2d9	d3fa5c917a8d7a997de8166aedbdc8b55973f241bda28db80216cd
 KV	kv_cland_w800_ns_d4b51	9f324c9700ccac9cd19bc68186fadc3267bc52e2ee2982cb346e16d84b2b628e	clean	counted record from agidock
 KV	kv_cland_w83_ew_4b021	ad0600703407942e120486a50569d22d61fd270d1db4fd9d1bc59b0805707149	clean	counted record
 KV	kv_cland_w909_ns_e56d0	48ab4a56b79c742a1d69e6a56c718ccaef181200e0c40435ffc1c607ac7e1ca3	clean	counted record from agidock
-KV	ot_qwen_tp8_pv_join_t#172.8x172.8/85aaf398c3a917d9	ceda73b2ce306242fb26a3f230863561f0a4680677e905a911b1fcb1960be3d7	unknown	only a different record in the archive folder, db sha not named in it; that one reads clean
-KV	qkd_astk_ex_s	adf17ac642418214f5241177e1ce932b29f4b289bacd9777e94a021aec29aaa4	unknown	only a different record in the archive folder, db sha not named in it; that one reads clean
+KV	ot_qwen_tp8_pv_join_t#172.8x172.8/85aaf398c3a917d9	ceda73b2ce306242fb26a3f230863561f0a4680677e905a911b1fcb1960be3d7	clean	KV-SIGN fresh record, same db KV-SIGN/clockproof/ot_qwen_tp8_pv_join_t_172.8x172.8_85aaf398c3a917d9__so2__signoff.json
+KV	qkd_astk_ex_s	adf17ac642418214f5241177e1ce932b29f4b289bacd9777e94a021aec29aaa4	clean	other record naming this db agidock:/archive/opentallas-signed-1106/intel2/srv/opentallas-scratch2/claude/SIGN-KV2/golden1224/fresh/qkd_astk_ex_s/so_rb/signoff.json
 KV	qkd_ectlk_q0	f2a913dd3c9ba9d3d1ec820fae29f2aecc4055df3fc309c187e7f793bfe7ee45	clean	counted record
 KV	qkd_ectlk_q1	526342d08f5beec55845de4814124f0fbc979172cd41a717e2e8ee3c5b8c4abe	clean	KV-SIGN fresh record, same db
 KV	qkd_ectlk_q2	fbdad447fa52bbfe67a646148e1ed11eae6b79e963154fbce67ed63708f3d4a0	clean	counted record
@@ -391,18 +391,18 @@ KV	qkd_hr_cdc_ci	7412ad1a9036b741a1512f3148df5672a649f18cc4af10dcb3f2bbaccd54521
 KV	qkd_hr_cdc_hi	0525acf1e3e3ad20b1a8694312bdde20d5f550f9afbe8d81315b19819700dbae	clean	counted record
 KV	qkd_hr_cdc_pc	c8af405d209bb44730d7c2ecaca0e640226aa639c7d55df2169fe5014e578fab	clean	KV-SIGN fresh record, same db
 KV	qkd_hr_core_guard	26b9c1f683a42dcf4db96806191b16e21bf3be86f5ec254f846114ea03b6bebd	clean	counted record
-KV	qkd_hr_core_order	0cfa3044f7d86771aaba2331e550604f5bdaa61a32aa49f96af435c922b56144	unknown	only a different record in the archive folder, db sha not named in it; that one reads clean
+KV	qkd_hr_core_order	0cfa3044f7d86771aaba2331e550604f5bdaa61a32aa49f96af435c922b56144	clean	KV-SIGN fresh record, same db KV-SIGN/clockproof/qkd_hr_core_order_ctl.signoff.json
 KV	qkd_hr_core_peer	8ef3c886657059ab553faba1e65c86b42cd35548ec752a89787347be7c2cfe47	clean	counted record
 KV	qkd_hr_core_prompt	1fb4ba2952c9e0e3d96bb99c676db86e4a73996609cee98b1878c7bf25db2dbc	clean	KV-SIGN fresh record, same db
-KV	qkd_hr_core_queue	13bf032b02795f2902a5503fbeac11f7697b642b6f175e9c18d33cb6a675e45a	unknown	only a different record in the archive folder, db sha not named in it; that one reads clean
+KV	qkd_hr_core_queue	13bf032b02795f2902a5503fbeac11f7697b642b6f175e9c18d33cb6a675e45a	clean	hub signed-store record b2a3746f66d1 (sha match False, bound to counted db True)
 KV	qkd_hr_core_rx	b37e8472aecbf0abf7af3cda905ee57fb29ef4fd5f098556222744b84695865f	clean	KV-SIGN fresh record, same db
 KV	qkd_hr_core_tx	530beb43933b4681e553dc17908227d60741ba50f751c0829e38634f0ad1b9f0	clean	KV-SIGN fresh record, same db
 KV	qkd_hr_ingest_eng	97898d9e017f3ea2b2df19b3d72ce1011af17b6ae551a8139e2374501b1f4707	clean	counted record from agidock
-KV	qkd_hr_phy_adp	0225e7973106445078a43ebfb44f2386faf31a7a30005ac8829ad86319fa9978	unknown	only a different record in the archive folder, db sha not named in it; that one reads clean
+KV	qkd_hr_phy_adp	0225e7973106445078a43ebfb44f2386faf31a7a30005ac8829ad86319fa9978	clean	hub signed-store record 3dccf9dbbca2 (sha match False, bound to counted db True)
 KV	qkd_hr_phy_pad	c4e0930fa7b7136a70335f0a42c7112d936616119c0a2c88a75c50e88d9bb6d2	clean	counted record
 KV	qkd_kvs_ctl	38d497c78203ef6f1c2dade5b9e9bf867bb00cb6f0e56e2096640afca1c1a037	clean	counted record
-KV	qkd_kvs_pcc	c303603e63adf4eaa8b85a0fbf48b911d4fddcee89d74b54cfb9033bfc3820a9	unknown	only a different record in the archive folder, db sha not named in it; that one reads clean
+KV	qkd_kvs_pcc	c303603e63adf4eaa8b85a0fbf48b911d4fddcee89d74b54cfb9033bfc3820a9	clean	KV-SIGN fresh record, same db KV-SIGN/clockproof/qkd_kvs_pcc_ctl.signoff.json
 KV	qkd_kvs_pcc_h_head_p	a71fc358dc74c5ce3d045f545e99b666c5f4783f73a72643749721a747968c73	clean	KV-SIGN fresh record, same db
 KV	qkd_kvs_pcf	bd980c62087255f6126ce03166b3ce85b22eea43ceb08d49d3eb782564449107	clean	KV-SIGN fresh record, same db
 KV	qkd_kvs_pcf_h_head_p	a5b1e197a4d5e2fc756ff4d1a9b38395f59dd2070ecd0344a99b2603a430659b	clean	counted record
-KV	qkd_pv_fin_s8_pin	91bf0827f206c31d7d6175e4e35a24111248144b3cf41d4c40a6921a7dfb00e0	unknown	only a different record in the archive folder, db sha not named in it; that one reads clean
+KV	qkd_pv_fin_s8_pin	91bf0827f206c31d7d6175e4e35a24111248144b3cf41d4c40a6921a7dfb00e0	clean	counted record agidock:/archive/opentallas-signed-1106/intel2/srv/opentallas-scratch2/claude/SIGN-KV2/golden1224/fresh/qkd_pv_fin_s8_pin/so_rb/signoff.json
