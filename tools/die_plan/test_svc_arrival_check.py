@@ -1,6 +1,7 @@
 """svc_arrival_check on synthetic bus_groups + die netlist + cores, with the tree's real role ROMs."""
 import hashlib
 import json
+import os
 import re
 from pathlib import Path
 
@@ -30,6 +31,17 @@ endmodule
 """
 
 
+def hbm_beat(s, pc, part=None, late=0, credit_late=0, drop=(), late_port="r_data"):
+    mem, lo = [], 280 * pc
+    for port, w in (("r_beat", 4), ("r_data", 200), ("r_data", 56), ("r_tag", 17), ("rv", 1), ("rk", 1)):
+        n = 11 + (credit_late if port == "rk" else late if port == late_port and w != 200 else 0)
+        if port not in drop:
+            mem.append(dict(source=f"u_ctrl_{s:02d}.rd", sink_port=port, source_bits=[[lo, lo + w - 1]], sink_bits=[[0, w - 1]], asbuilt_stages=22,
+                            landed_stages=n, lane="LB" if n > 11 else "LA"))
+        lo += w
+    return dict(sink=f"u_rsv_{s:02d}.u.g_pc[{pc}].u_pc", sink_part=part or f"svc_{s}", src_part=f"hbm_{s}", members=mem)
+
+
 def make(tmp, lane=0, bump=None, tear=None, cut=(), group72=False, types=None):
     """lane: stages on every lane; bump: {(kind, a, b): extra}; tear: (kind, a, b); cut: sids with the cut core"""
     defines = {"OT_SVC_H8": "", **({"OT_SVC_GROUP72": ""} if group72 else {})}
@@ -53,7 +65,7 @@ def make(tmp, lane=0, bump=None, tear=None, cut=(), group72=False, types=None):
         wires = [f".p{i}(w_{k}_{a:02d}_{b:02d}_lnd[0:0])" for i, (a, b, k) in
                  enumerate((a, b, k) for (a, b), ks in links.items() if b == s for k in sorted(ks))]
         t = (types or {}).get(s, "dsdv_svc_rs_fv_hi" if s in cut else "dsdv_svc_rs_fv_lo")
-        die.append(f"  {t} #(.X(1)) u_rsv_{s:02d} (.ck(ck), {', '.join(wires)});")
+        die.append(f"  {t} #(.X(1)) u_rsv_{s:02d} (.ck(ck), {', '.join(wires)}, .rv({{w_hrd_{s:02d}_lnd[557:557], w_hrd_{s:02d}_lnd[277:277]}}));")
     die.append("endmodule")
 
     def group(sink, source, parts, sink_part="p_rs", src_part="q_rs"):
@@ -76,6 +88,9 @@ def make(tmp, lane=0, bump=None, tear=None, cut=(), group72=False, types=None):
                 if tear == (kind, a, b) and width > 1:
                     parts = [(1, n), (width - 1, n + 2)]
                 group(f"u_rsv_{b:02d}.${cell}", f"u_rsv_{a:02d}.$9.Y", parts)
+    for s in range(16):                          # HBM controller -> slice, two channels, from a partition of its own
+        for pc in (0, 1):
+            land.append(hbm_beat(s, pc))
     for s in cut:
         group(f"u_rsv_{s:02d}.u.u_att.$driver$cq_v", f"u_rsv_{s:02d}.u.$driver$cs.Q", [(8, 0)], f"svc_{s}", f"svc_{s}_rs")
         group(f"u_rsv_{s:02d}.u.$76", f"u_rsv_{s:02d}.u.u_att.$driver$l_d.Q", [(8, 0)], f"svc_{s}_rs", f"svc_{s}")
@@ -333,7 +348,7 @@ def _latency_strict(monkeypatch):
     monkeypatch.setenv("OT_LATENCY_STRICT", "1")
 
 
-# ---- SVC-ARRIVAL-STOP: torn words / misaligned nodes stop the bind unless --allow-torn-words / OT_ALLOW_TORN_WORDS=1 ----
+# ---- SVC-ARRIVAL-STOP: torn words / misaligned nodes stop the bind unless a list names them (--allow-torn-words FILE / OT_ALLOW_TORN_WORDS=FILE) ----
 def _ss(tmp_path):
     tmp_path.mkdir(exist_ok=True)
     base = run(make(tmp_path), go_offset=0)[1]
@@ -371,6 +386,64 @@ def test_clean_passes(tmp_path, monkeypatch):
     assert json.loads((tmp_path / "bind_svc_arrival.json").read_text())["override"] is None
 
 
+def wordlist(tmp_path, *rows):
+    f = tmp_path / "words.tsv"
+    f.write_text("# approved words\n" + "".join(f"{x}\tnote\n" for x in rows))
+    return str(f)
+
+
+REP = dict(verdict="FAIL", torn=[dict(word="dn_09_08", stages={"a": 1}), dict(word="ss_11_13", stages={"b": 2})],
+           nodes=[dict(status="MISMATCH", sid=4, a=1, b=2, diff=1)], errors=[])
+
+
+@pytest.mark.parametrize("scoped,slices,rows,left,passed", [
+    (False, None, ["dn_09_08", "ss_11_13", "sid 4"], [], 2),
+    (False, None, ["dn_09_08", "ss_11_13"], ["sid 4"], 2),              # a node needs its own entry
+    (False, None, ["dn_09_08", "sid 4"], ["ss_11_13"], 1),              # the word that is not on the list still stops
+    (True, {9}, ["dn_09_08"], [], 1),
+    (True, {11}, ["dn_09_08"], ["ss_11_13"], 0),
+    (True, {9, 11}, ["dn_09_08"], ["ss_11_13"], 1),
+    (True, {9}, ["dn_09_0"], ["dn_09_08"], 0)])                         # exact words, no prefix
+def test_the_list_opens_exactly_its_own_words(monkeypatch, tmp_path, scoped, slices, rows, left, passed):
+    monkeypatch.setattr(C, "groups_sha256", lambda d: "0" * 64)
+    monkeypatch.setattr(C, "report", lambda *a, **k: json.loads(json.dumps(REP)))
+    f = wordlist(tmp_path, *rows)
+    dec = C.bind_decision(tmp_path, TREE, "1" * 64, scoped=scoped, slices=slices, allow=f, trial=False)
+    assert len(dec["stop"]) == len(left) and all(w in x for w, x in zip(left, dec["stop"]))
+    ov = dec["summary"]["override"]
+    assert (ov["torn_words"] if ov else 0) == passed and (tmp_path / C.TRIAL_MARKER).exists() is bool(passed)
+    sha = __import__("hashlib").sha256(Path(f).read_bytes()).hexdigest()
+    assert any(sha in x for x in dec["logs"]) and (not ov or json.loads((tmp_path / C.TRIAL_MARKER).read_text())["list_sha256"] == sha)
+
+
+def test_a_listed_word_that_is_not_torn_any_more_is_reported(monkeypatch, tmp_path):
+    monkeypatch.setattr(C, "groups_sha256", lambda d: "0" * 64)
+    monkeypatch.setattr(C, "report", lambda *a, **k: json.loads(json.dumps(REP)))
+    dec = C.bind_decision(tmp_path, TREE, "1" * 64, scoped=True, slices={9}, allow=wordlist(tmp_path, "dn_09_08", "ss_11_13", "up_03_01"), trial=False)
+    named = [x for x in dec["logs"] if "listed and not torn" in x]
+    assert dec["stop"] == [] and len(named) == 1 and "up_03_01" in named[0]
+
+
+@pytest.mark.parametrize("bad", [True, "1", "missing.tsv", "empty", "text"])
+def test_the_switch_without_a_usable_list_lets_nothing_through(monkeypatch, tmp_path, bad):
+    monkeypatch.setattr(C, "groups_sha256", lambda d: "0" * 64)
+    monkeypatch.setattr(C, "report", lambda *a, **k: json.loads(json.dumps(REP)))
+    bad = {"missing.tsv": str(tmp_path / "missing.tsv"), "empty": wordlist(tmp_path)}.get(bad, bad)
+    if bad == "text":
+        bad = wordlist(tmp_path, "dn (805) svc_09 -> svc_08")
+    for scoped in (False, True):
+        dec = C.bind_decision(tmp_path, TREE, "1" * 64, scoped=scoped, slices={9}, allow=bad, trial=False)
+        assert any("SVC_TORN_WORD dn_09_08" in x for x in dec["stop"]) and any("SVC_TORN_WORD_LIST" in x for x in dec["stop"])
+        assert not (tmp_path / C.TRIAL_MARKER).exists()
+
+
+def test_a_list_does_not_open_a_check_that_did_not_run(monkeypatch, tmp_path):
+    f = wordlist(tmp_path, "dn_09_08")
+    assert C.bind_decision(tmp_path / "nothing", TREE, "1" * 64, scoped=True, slices={9}, allow=f, trial=False)["stop"]
+    monkeypatch.setattr(C, "bind_check", lambda *a, **k: 1 / 0)
+    assert C.bind_decision(tmp_path, TREE, "1" * 64, scoped=True, slices={9}, allow=f, trial=False)["stop"]
+
+
 @pytest.mark.parametrize("via", ["arg", "env"])
 def test_override_passes_and_is_recorded(tmp_path, monkeypatch, via):
     monkeypatch.delenv(C.OVERRIDE_ENV, raising=False)
@@ -378,10 +451,10 @@ def test_override_passes_and_is_recorded(tmp_path, monkeypatch, via):
     (tmp_path / "t").mkdir()
     d = make(tmp_path / "t", tear=("ss", a, b))
     if via == "env":
-        monkeypatch.setenv(C.OVERRIDE_ENV, "1")
+        monkeypatch.setenv(C.OVERRIDE_ENV, wordlist(tmp_path, f"ss_{a:02d}_{b:02d}"))
         res = C.bind_check(d, TREE, "1" * 64)
     else:
-        res = C.bind_check(d, TREE, "1" * 64, allow=True)
+        res = C.bind_check(d, TREE, "1" * 64, allow=wordlist(tmp_path, f"ss_{a:02d}_{b:02d}"))
     C.enforce(res)                                    # passes
     ov = res["override"]
     assert ov["torn_words"] == 1 and ov["flag"] == "--allow-torn-words" and ov["findings"]
@@ -390,7 +463,7 @@ def test_override_passes_and_is_recorded(tmp_path, monkeypatch, via):
 
 
 def test_override_without_findings_records_nothing(tmp_path):
-    res = C.bind_check(make(tmp_path), TREE, "1" * 64, allow=True)
+    res = C.bind_check(make(tmp_path), TREE, "1" * 64, allow=wordlist(tmp_path, "dn_09_08"))
     assert res["override"] is None and res["stop"] == []
 
 
@@ -401,7 +474,9 @@ def test_cli_override_rc_and_record(tmp_path, monkeypatch, capsys):
     d = make(tmp_path / "t", tear=("ss", a, b))
     args = [str(d), "--tree", str(TREE), "--go-offset", "0", "--json", str(d / "o.json")]
     assert C.main(args) == 1
-    assert C.main(args + ["--allow-torn-words"]) == 0
+    assert C.main(args + ["--allow-torn-words", wordlist(tmp_path, "dn_01_00")]) == 1 and C.main(args + ["--allow-torn-words", "1"]) == 1
+    capsys.readouterr()
+    assert C.main(args + ["--allow-torn-words", wordlist(tmp_path, f"ss_{a:02d}_{b:02d}")]) == 0
     assert "OVERRIDE torn words allowed: 1 words, 0 nodes" in capsys.readouterr().out
     assert json.loads((d / "o.json").read_text())["override"]["torn_words"] == 1
 
@@ -430,15 +505,49 @@ def test_full_bind_stops(tmp_path, monkeypatch):
     assert dec["stop"] and "open_die_obligation" in dec["summary"] and dec["summary"]["open_die_obligation"] is None
 
 
-def test_scoped_bind_records_obligation_and_does_not_stop(tmp_path, monkeypatch):
+def test_scoped_bind_stops_on_its_own_torn_word_only(tmp_path, monkeypatch):
     monkeypatch.delenv(C.OVERRIDE_ENV, raising=False)
+    monkeypatch.delenv(C.TRIAL_ENV, raising=False)
     d = _torn_dir(tmp_path)
-    dec = C.bind_decision(d, TREE, "1" * 64, scoped=True)
-    assert dec["stop"] == []
-    ob = dec["summary"]["open_die_obligation"]
-    assert ob["torn_words"] == 1 and ob["findings"]
-    assert "bind: SVC-ARRIVAL OPEN DIE OBLIGATION (scoped bind, not stopped): 1 words, 0 nodes" in dec["logs"]
-    assert json.loads((d / "bind_svc_arrival.json").read_text())["open_die_obligation"]["torn_words"] == 1
+    full = C.bind_decision(d, TREE, "1" * 64)
+    a, b = sorted(C.word_slices(full["summary"]["stop"][0].split()[1]))
+    other = next(s for s in range(16) if s not in (a, b))
+    for slices, stops in (({a}, True), ({b, other}, True), (None, True), ({other}, False), (set(), False)):
+        dec = C.bind_decision(d, TREE, "1" * 64, scoped=True, slices=slices)
+        assert bool(dec["stop"]) is stops, slices
+        ob = dec["summary"]["open_die_obligation"]
+        assert ob["torn_words"] == 1 and ob["findings"]
+        assert "bind: SVC-ARRIVAL OPEN DIE OBLIGATION (scoped bind): 1 words, 0 nodes" in dec["logs"]
+        assert not (d / C.TRIAL_MARKER).exists()
+
+
+def test_scoped_svc_bind_stops_when_the_check_cannot_read_its_input(tmp_path, monkeypatch):
+    monkeypatch.delenv(C.OVERRIDE_ENV, raising=False)
+    monkeypatch.delenv(C.TRIAL_ENV, raising=False)
+    kw = dict(scoped=True)
+    assert C.bind_decision(tmp_path, TREE, "1" * 64, slices={8}, **kw)["stop"]
+    assert C.bind_decision(tmp_path, TREE, "1" * 64, slices=set(), **kw)["stop"] == []
+    assert C.bind_decision(tmp_path, TREE, "1" * 64, slices={8}, trial=True, **kw)["stop"] == []
+
+
+def test_unequal_seam_lanes_alone_do_not_stop_a_scoped_bind(monkeypatch, tmp_path):
+    monkeypatch.setattr(C, "groups_sha256", lambda d: "0" * 64)
+    rep = lambda w: dict(verdict="FAIL", torn=[dict(word=w, stages={"asbuilt 0 landed 2": 1884, "asbuilt 0 landed 15": 514})], nodes=[], errors=[])
+    for word, stops in (("seam_out_09", False), ("dn_09_08", True)):
+        monkeypatch.setattr(C, "report", lambda *a, _w=word, **k: rep(_w))
+        dec = C.bind_decision(tmp_path, TREE, "1" * 64, scoped=True, slices={9}, allow=False, trial=False)
+        assert bool(dec["stop"]) is stops and dec["summary"]["open_die_obligation"]["torn_words"] == 1
+        named = [x for x in dec["logs"] if "SEAM NOT JUDGED" in x]
+        assert len(named) == (0 if stops else 1) and all(word in x and "1884" in x for x in named)      # by name, with its bit counts
+
+
+def test_scoped_trial_env_passes_with_marker(tmp_path, monkeypatch):
+    monkeypatch.setenv(C.TRIAL_ENV, "1")
+    d = _torn_dir(tmp_path)
+    dec = C.bind_decision(d, TREE, "1" * 64, scoped=True, slices=None)
+    assert dec["stop"] == [] and dec["summary"]["override"]["flag"] == "--trial"
+    assert json.loads((d / C.TRIAL_MARKER).read_text())["findings"]
+    assert C.bind_decision(d, TREE, "1" * 64)["stop"], "--trial does not open a full bind"
 
 
 def test_scoped_clean_has_no_obligation(tmp_path):
@@ -448,7 +557,9 @@ def test_scoped_clean_has_no_obligation(tmp_path):
 
 
 def test_override_in_full_bind_via_decision(tmp_path):
-    dec = C.bind_decision(_torn_dir(tmp_path), TREE, "1" * 64, allow=True)
+    d = _torn_dir(tmp_path)
+    word = C.bind_decision(d, TREE, "1" * 64)["stop"][0].split()[1].rstrip(":")
+    dec = C.bind_decision(d, TREE, "1" * 64, allow=wordlist(tmp_path, word))
     assert dec["stop"] == [] and dec["summary"]["override"]["torn_words"] == 1
     assert "bind: OVERRIDE torn words allowed: 1 words, 0 nodes" in dec["logs"]
 
@@ -466,9 +577,10 @@ def test_unreadable_input_is_loud_stops_full_records_scoped(tmp_path):
     empty.mkdir()                                    # no bus_groups.json: report() turns it into a cannot-determine record
     (empty / "bus_groups.json").write_text("{}")     # readable but nothing recognisable
     full = C.bind_decision(empty, TREE, "1" * 64)
-    scoped = C.bind_decision(empty, TREE, "1" * 64, scoped=True)
+    scoped = C.bind_decision(empty, TREE, "1" * 64, scoped=True, slices=set())          # emits no svc slice
+    unknown = C.bind_decision(empty, TREE, "1" * 64, scoped=True)                       # svc slices not recognised
     assert any("SVC-ARRIVAL UNDETERMINED:" in x for x in full["logs"] + scoped["logs"])
-    assert full["stop"] and scoped["stop"] == []
+    assert full["stop"] and scoped["stop"] == [] and unknown["stop"] == full["stop"]
 
 
 def test_raised_check_full_stops_scoped_records(monkeypatch, tmp_path):
@@ -476,6 +588,177 @@ def test_raised_check_full_stops_scoped_records(monkeypatch, tmp_path):
         raise RuntimeError("boom")
     monkeypatch.setattr(C, "bind_check", boom)
     full = C.bind_decision(tmp_path, TREE, "1" * 64)
-    scoped = C.bind_decision(tmp_path, TREE, "1" * 64, scoped=True)
+    scoped = C.bind_decision(tmp_path, TREE, "1" * 64, scoped=True, slices=set())
+    assert C.bind_decision(tmp_path, TREE, "1" * 64, scoped=True)["stop"] == full["stop"]
     assert full["stop"] and "boom" in full["stop"][0] and full["logs"] == ["bind: SVC-ARRIVAL CHECK RAISED: RuntimeError: boom"]
     assert scoped["stop"] == [] and scoped["logs"] == full["logs"] and scoped["summary"]["verdict"] == "UNDETERMINED"
+
+
+@pytest.mark.parametrize("raises", [False, True])
+@pytest.mark.parametrize("slices,own", [({9}, True), (None, True), (set(), False)])
+@pytest.mark.parametrize("flag", ["", "trial", "list"])
+def test_scoped_bind_that_cannot_tell(monkeypatch, tmp_path, raises, slices, own, flag):
+    """undetermined or raised: a bind with own (or unrecognised) svc slices stops; --trial lets it pass with the marker, a word
+    list does not; one without svc
+    slices passes unmarked"""
+    monkeypatch.setattr(C, "groups_sha256", lambda d: "0" * 64)
+
+    def rep(*a, **k):
+        if raises:
+            raise ValueError("no bus_groups")
+        return dict(verdict="UNDETERMINED", torn=[], nodes=[], errors=[], undetermined=[dict(reason="cannot read")])
+    monkeypatch.setattr(C, "report", rep)
+    dec = C.bind_decision(tmp_path, TREE, "1" * 64, scoped=True, slices=slices, allow=wordlist(tmp_path, "dn_09_08") if flag == "list" else None, trial=flag == "trial")
+    assert bool(dec["stop"]) is (own and flag != "trial")
+    d = C.bind_do_not_count(tmp_path)
+    assert bool(d) is (own and flag == "trial")
+    if d:
+        assert ("no bus_groups" if raises else "cannot read") in d["findings"][0] and any("DO_NOT_COUNT" in x for x in dec["logs"])
+
+
+# ---- HBM read beat and the slices named with a torn word (SVC-RTL 12-25) ----
+def edit_groups(d, f):
+    """f(list of landing groups) changes it in place"""
+    p = d / "bus_groups.json"
+    bg = json.loads(p.read_text())
+    f(bg["landing"])
+    p.write_text(json.dumps(bg))
+
+
+def add_hbm(d, pc=1, **kw):
+    """slice 13's own beat on one channel, sunk in svc_13_att"""
+    def f(land):
+        land[:] = [g for g in land if not g["sink"].startswith("u_rsv_13.u.g_pc")] + [hbm_beat(13, k, "svc_13_att", **(kw if k == pc else {})) for k in (0, 1)]
+    edit_groups(d, f)
+
+
+def test_hbm_read_beat(tmp_path):
+    add_hbm(make(tmp_path))
+    assert run(tmp_path)[1]["torn"] == []
+
+
+def test_hbm_credit_may_arrive_apart(tmp_path):
+    add_hbm(make(tmp_path), credit_late=3)
+    assert run(tmp_path)[1]["torn"] == []
+
+
+def test_hbm_read_beat_missing_a_port_cannot_determine(tmp_path):
+    add_hbm(make(tmp_path), drop=("r_tag",))
+    rep = run(tmp_path)[1]
+    assert rep["verdict"] == "UNDETERMINED" and "HBM read beat of slice 13" in str(rep["undetermined"])      # not only the open root offset
+
+
+def test_torn_hbm_read_beat_names_its_slices(tmp_path):
+    add_hbm(make(tmp_path), late=2)
+    rc, rep = run(tmp_path)
+    assert rc == 1 and [t["word"] for t in rep["torn"]] == ["hbm_13_pc1"]
+    assert rep["torn"][0]["slices"] == ["svc_13_att"] and rep["torn"][0]["slices_complete"] is False       # no bit-to-lane map
+    leaf = [["leaf", "u_ctrl_13", "rd", b] for b in range(560)]
+    buses = [dict(lane="LA", src="hbm_13", dst="svc_13_att", source_bits=leaf), dict(lane="L0", src="hbm_13", dst="svc_12", source_bits=leaf),
+             dict(lane="LB", src="svc_12", dst="svc_13_att", source_bits=[["forward", "L0", b] for b in range(560)])]
+    lat = tmp_path / "bind_latency.json"
+    lat.write_text(json.dumps(dict(buses=buses)))
+    t = run(tmp_path)[1]["torn"][0]
+    assert t["slices"] == ["svc_12", "svc_13_att"] and t["slices_complete"] is True
+    os.utime(lat, (1, 1))                                                                                    # map of an older bind: not used
+    assert run(tmp_path)[1]["torn"][0]["slices_complete"] is False
+
+
+def test_a_listed_word_does_not_hide_a_check_that_cannot_tell(monkeypatch, tmp_path):
+    monkeypatch.setattr(C, "groups_sha256", lambda d: "0" * 64)
+    monkeypatch.setattr(C, "report", lambda *a, **k: dict(json.loads(json.dumps(REP)), nodes=[], undetermined=[dict(reason="cannot read")]))
+    f = wordlist(tmp_path, "dn_09_08", "ss_11_13")
+    for scoped in (False, True):
+        dec = C.bind_decision(tmp_path, TREE, "1" * 64, scoped=scoped, slices={9}, allow=f, trial=False)
+        assert dec["stop"] == ["SVC_ARRIVAL_UNDETERMINED cannot read"]
+
+
+def test_a_torn_hbm_read_beat_stops_its_own_slice(tmp_path):
+    add_hbm(make(tmp_path), late=2)
+    for slices, stops in (({13}, True), ({12}, False)):
+        assert bool(C.bind_decision(tmp_path, TREE, "1" * 64, scoped=True, slices=slices, trial=False)["stop"]) is stops
+
+
+@pytest.mark.parametrize("pc", [0, 1])
+@pytest.mark.parametrize("port", ["r_beat", "r_data", "r_tag", "rv"])
+def test_each_port_of_the_beat_can_tear_it(tmp_path, pc, port):
+    add_hbm(make(tmp_path), pc=pc, late=1, late_port=port)
+    assert [t["word"] for t in run(tmp_path)[1]["torn"]] == [f"hbm_13_pc{pc}"]
+
+
+def test_a_map_without_the_lane_or_the_bit_is_not_complete(tmp_path):
+    add_hbm(make(tmp_path), late=2)
+    leaf = [["leaf", "u_ctrl_13", "rd", b] for b in range(560)]
+    la, lb = (dict(lane=n, src="hbm_13", dst="svc_13_att", source_bits=leaf) for n in ("LA", "LB"))
+    for buses, full in (([la, lb], True), ([la], False), ([la, dict(lb, source_bits=leaf[:300])], False)):
+        (tmp_path / "bind_latency.json").write_text(json.dumps(dict(buses=buses)))
+        assert run(tmp_path)[1]["torn"][0]["slices_complete"] is full
+
+
+def rename(a, b, key="sink"):
+    def f(land):
+        n = 0
+        for g in land:
+            if a in g[key]:
+                g[key] = g[key].replace(a, b)
+                n += 1
+        assert n
+    return f
+
+
+def drop(a):
+    def f(land):
+        n = len(land)
+        land[:] = [g for g in land if a not in g["sink"]]
+        assert len(land) < n
+    return f
+
+
+@pytest.mark.parametrize("change, says", [
+    (rename("u_pc", "u_pcx"), "HBM read beat of 2 channel(s) not found"),
+    (rename("u_rsv_05.u.g_pc[0].u_pc", "u_rsv_05.u.g_qc[0].u_pc"), "HBM read beat of 1 channel(s) not found"),
+    (drop("u_rsv_05.u.g_pc"), "HBM read beat of 2 channel(s) not found"),
+    (drop("u_rsv_05.u.g_pc[1]"), "HBM read beat of 1 channel(s) not found"),
+    (rename("g_pc[1]", "g_pc[2]"), "the die text has 2"),
+    (rename(".$", ".x$"), "no unique"),
+    (lambda land: (rename(".u_att.", ".u_atx.")(land), [m.update(source=m["source"].replace(".u_att.", ".u_atx.")) for g in land for m in g["members"]]), "no att seam"),
+])
+def test_a_word_whose_receiver_is_not_found_is_never_clean(tmp_path, change, says):
+    edit_groups(make(tmp_path, cut=(3,)), change)
+    rep = run(tmp_path, go_offset=0)[1]
+    assert rep["verdict"] == "UNDETERMINED" and says in str(rep["undetermined"]), rep["undetermined"]
+    assert C.bind_decision(tmp_path, TREE, "1" * 64, scoped=True, slices={5}, trial=False)["stop"]
+
+
+@pytest.mark.parametrize("old, new, says", [("w_dn_", "w_dx_", "not found in the die text"), ("w_ss_", "w_sx_", "not found in the die text"),
+                                            (".rv(", ".rvx(", "no HBM read valid port")])
+def test_a_port_the_die_text_does_not_name_is_never_clean(tmp_path, old, new, says):
+    f = make(tmp_path) / "die.v"
+    assert old in f.read_text()
+    f.write_text(f.read_text().replace(old, new))
+    rep = run(tmp_path, go_offset=0)[1]
+    assert rep["verdict"] == "UNDETERMINED" and says in str(rep["undetermined"]), rep["undetermined"]
+
+
+@pytest.mark.parametrize("gone, verdict", [("u_rsv_05.u.g_pc", "PASS"), ("u_rsv_05.u.g_pc[0]", "UNDETERMINED")])
+def test_slice_and_controller_in_one_partition_have_no_beat_to_judge(tmp_path, gone, verdict):
+    def f(land):
+        drop(gone)(land)
+        one = dict(asbuilt_stages=0, landed_stages=0, sink_bits=[[0, 0]])
+        land.append(dict(sink="u_rsv_05.u.x", sink_part="svc_5", src_part="eng", members=[dict(one, source="eng.q")]))
+        land.append(dict(sink="u_phy_hbm", sink_part="phy_hbm", src_part="svc_5", members=[dict(one, source="u_ctrl_05.k_v")]))
+        for g in land:
+            g["sink_part"] = "svc_5" if g["sink"].startswith("u_rsv_05") else g["sink_part"]
+            g["src_part"] = "svc_5" if g["members"][0]["source"].startswith(("u_rsv_05", "u_ctrl_05")) else g["src_part"]
+    edit_groups(make(tmp_path), f)
+    assert run(tmp_path, go_offset=0)[1]["verdict"] == verdict
+
+
+def test_a_beat_with_the_right_bit_count_but_a_missing_port_cannot_tell(tmp_path):
+    def f(land):
+        for g in land:
+            for m in g["members"]:
+                if g["sink"].startswith("u_rsv_05.u.g_pc[0]") and m["sink_port"] == "rv":
+                    m["sink_port"] = "r_tag"
+    edit_groups(make(tmp_path), f)
+    assert "bits of" in str(run(tmp_path, go_offset=0)[1]["undetermined"])

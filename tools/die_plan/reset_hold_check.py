@@ -31,6 +31,18 @@ def measure(RTL, TOPF, RESET, H=0, GEN=True, RING=4, A_SPINE=25, SPINE_RE="", ST
     INST = re.compile(r"(?m)^[ \t]*(?:\(\*.*?\*\)\s*)?([A-Za-z_]\w*)\s+(#\((?:[^()]|\((?:[^()]|\([^()]*\))*\))*\)\s*)?([A-Za-z_][\w$]*)\s*\(\s*\.")
     KW = {'module','input','output','inout','wire','reg','assign','always','if','else','begin','end','case','for','generate','genvar','initial','function','task','localparam','parameter','return'}
     IDB = re.compile(r"\b([A-Za-z_][\w$]*)\b(?:\s*\[\s*(\d+)\s*\])?")
+    # delay lines whose depth is a strap: cell -> (cycles at strap 0, largest strap value).  Depth = the constant on the pin, or the
+    # largest value the die top ties to that partition input over the instances of the type; a value that cannot be read counts as the largest.
+    STRAP_LINES={'ot_dp_dly_ram_cnt':(4,126),'ot_dp_dly_cnt':(0,15)}; TIES={}
+    def const(x):
+        m=re.fullmatch(r"\s*(?:\d+)?'([bdh])([0-9a-fA-F_]+)\s*",x)
+        return int(m.group(2).replace('_',''),{'b':2,'d':10,'h':16}[m.group(1)]) if m else None
+    def strapped(mod,mt,x,top):
+        v=const(x)
+        if v is None:
+            m=re.fullmatch(r"\s*(\w+)\s*(?:\[[^\]]*\])?\s*",x); t=TIES.get((mod,m.group(1))) if m else None
+            v=max(t) if t and None not in t else top
+        return STRAP_LINES[mt][0]+v
     def strip(t):
         t = re.sub(r"/\*.*?\*/", " ", t, flags=re.S)
         return re.sub(r"//[^\n]*", "", t)
@@ -68,7 +80,8 @@ def measure(RTL, TOPF, RESET, H=0, GEN=True, RING=4, A_SPINE=25, SPINE_RE="", ST
             if mt.startswith(CTRL): continue
             def P(k,d=1):
                 x=re.search(r"\.%s\(\s*(\d+)"%k,par); return int(x.group(1)) if x else d
-            if mt.startswith('ot_dp_dly'): w=P('D')
+            if mt in STRAP_LINES: w=strapped(mod,mt,cs.get('strap_cnt',''),P('DMAX',STRAP_LINES[mt][1]))
+            elif mt.startswith('ot_dp_dly'): w=P('D')
             elif mt=='ot_dp_st': w=1
             elif mt.startswith('ot_dp_clk_landing') or mt.startswith('ot_dp_landing'): w=RING
             elif mt.startswith('ot_dp_lk'): w=0
@@ -103,6 +116,12 @@ def measure(RTL, TOPF, RESET, H=0, GEN=True, RING=4, A_SPINE=25, SPINE_RE="", ST
                 _m=re.search(r"\bmodule\s+(\w+)",strip(open(os.path.join(RTL,f)).read()))
                 if _m: _mf.setdefault(_m.group(1),f)
             except Exception: pass
+    _b=_tt[_tt.index(');'):]
+    for m in INST.finditer(_b):
+        if m.group(1) in _mf:
+            lp=_b.index('(',m.end(3))
+            for k,x in conns(_b[lp+1:close(_b,lp)]).items():
+                if 'strap' in k: TIES.setdefault((m.group(1),k),[]).append(const(x))
     log('PARTITION MODULES in top',len(_used & set(_mf)))
     for f in sorted(set(_mf[m] for m in _used if m in _mf)):
         if True: 
@@ -307,6 +326,15 @@ def provided(plan_path=None, host_contract=0):
     return dict(counter=counter, host_contract=int(host_contract), total=counter + int(host_contract))
 
 
+def spine_nets(rtl_dir):
+    """net names of the bound RTL that look like a reset spine (ri_*, die_rst*); comments do not count"""
+    out = set()
+    for f in sorted(p for p in Path(rtl_dir).rglob("*") if p.suffix in (".v", ".sv")):
+        t = re.sub(r"//[^\n]*", "", re.sub(r"/\*.*?\*/", " ", f.read_text(), flags=re.S))
+        out |= set(re.findall(r"\b(?:ri_|die_rst)\w*", t))
+    return sorted(out)
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("bind_dir")
@@ -322,6 +350,10 @@ def main(argv=None):
     a = ap.parse_args(argv)
     sys.setrecursionlimit(10 ** 7)
     bd = Path(a.bind_dir)
+    spines = [] if a.spine_re else spine_nets(bd / "rtl")
+    if spines:                                       # a spine counted as a plain wave gives too large a need, and nobody sees why
+        print(f"RESET-HOLD WARNING: --spine-re is empty, but {len(spines)} net name(s) look like a reset spine ({', '.join(spines[:4])}); "
+              'use --spine-re "ri_|die_rst"')
     rows = measure(str(bd / "rtl"), a.top, str(bd / "bind_reset.json"), H=0, SPINE_RE=a.spine_re, START_RE=a.start_re)
     s = summary(rows)
     pv = provided(a.plan, a.host_contract)
@@ -330,7 +362,7 @@ def main(argv=None):
     sh = short_at(rows, pv["total"])
     verdict = "PASS" if sh["pins"] == 0 else "SHORT"
     out = dict(verdict=verdict, need=s["need"], provided=pv, short=sh, pins=s["pins"], parts=s["parts"], worst=s["worst"],
-               enforce=a.enforce, bind_dir=str(bd))
+               enforce=a.enforce, bind_dir=str(bd), spine_nets_unnamed=len(spines))
     print(f"RESET-HOLD {verdict}: need {s['need']} clk, provided {pv['total']} (counter {pv['counter']} + host "
           f"{pv['host_contract']}); short {sh['pins']} pins / {sh['parts']} parts / {len(sh['types'])} types; "
           f"{s['pins']} wavefront core reset pins in {s['parts']} parts")

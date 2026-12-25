@@ -858,10 +858,18 @@ module ot_s81sl_vn_sp #(
     output wire          fault
 );
     wire hqv_a, hqv_b, f_a, f_b, c_v; wire [255:0] hqd_a, hqd_b; wire [30:0] c_s; wire [63:0] y_a, y_b;
-    ot_s81sl_vn_a #(.LM(LM), .LA(LA)) u_a (.clk(clk), .rst_n(rst_n), .hw_v(hw_v), .hw_j(hw_j), .hw_hf(hw_hf), .hw_d(hw_d),
+    // D8E-RSTRELAY: one kept relay per hard-core reset pin (u_a, u_b), +1 reset edge, 0 data cycles
+`ifdef OT_S81SL_CRR
+    wire rs_crr_a, rs_crr_b;
+    ot_s81sl_crr u_crr_a (.clk(clk), .d(rst_n), .q(rs_crr_a));
+    ot_s81sl_crr u_crr_b (.clk(clk), .d(rst_n), .q(rs_crr_b));
+`else
+    wire rs_crr_a = rst_n, rs_crr_b = rst_n;
+`endif
+    ot_s81sl_vn_a #(.LM(LM), .LA(LA)) u_a (.clk(clk), .rst_n(rs_crr_a), .hw_v(hw_v), .hw_j(hw_j), .hw_hf(hw_hf), .hw_d(hw_d),
         .hr_v(hr_v), .hr_j(hr_j), .hr_hf(hr_hf), .hq_v(hqv_a), .hq_d(hqd_a), .wl_v(wl_v), .wl_i(wl_i), .wl_d(wl_d[127:0]),
         .n_go(n_go), .n_pre(n_pre), .rb_v(rb_v), .rb_d(rb_d), .y(y_a), .c_v(c_v), .c_s(c_s), .fault(f_a));
-    ot_s81sl_vn_b #(.LM(LM), .LA(LA), .XRD(XRD)) u_b (.clk(clk), .rst_n(rst_n), .hw_v(hw_v), .hw_j(hw_j), .hw_hf(hw_hf), .hw_d(hw_d),
+    ot_s81sl_vn_b #(.LM(LM), .LA(LA), .XRD(XRD)) u_b (.clk(clk), .rst_n(rs_crr_b), .hw_v(hw_v), .hw_j(hw_j), .hw_hf(hw_hf), .hw_d(hw_d),
         .hr_v(hr_v), .hr_j(hr_j), .hr_hf(hr_hf), .hq_v(hqv_b), .hq_d(hqd_b), .wl_v(wl_v), .wl_i(wl_i), .wl_d(wl_d[255:128]),
         .n_go(n_go), .n_pre(n_pre), .rb_v(rb_v), .rb_d(rb_d), .c_v(c_v), .c_s(c_s), .p_v(p_v), .p_d(p_d),
         .y_v(y_v), .y_i(y_i), .y(y_b), .fault(f_b));

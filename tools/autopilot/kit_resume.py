@@ -113,7 +113,7 @@ RUNNER_ROOTS = {"orfs_hold_mm.py": "synth", "native_bb.py": "synth", "partition_
                 "signed_parent_synth_prep.sh": "synth", "tapbal_grt.tcl": "cts", "macro_ff_repair.mk": "grt"}
 # Gates / proofs / sign-off: re-run by run_kit.sh on every invocation (their verdicts are never reused).
 GATE_ROOTS = {"PROVENANCE.json", "PROVENANCE.generated.json", "type_overlay.json", "LEC_TOOL.json", "kit_preflight.py", "sdc_lint.py", "rtl_lint.py", "rtl_lint.ys", "selrange_gate.py", "port_bind_gate.py",
-              "face_guard.py", "reg_fanout_gate.py", "hold_gate.tcl", "postcts_gate.tcl", "legacy_gate.py",
+              "face_guard.py", "reg_fanout_gate.py", "net_load_gate.tcl", "hold_gate.tcl", "postcts_gate.tcl", "legacy_gate.py",
               "grt_policy.json", "pin_audit.py", "native_pin_contract.py", "audit_pins.json", "lec.py", "lec_async.sh", "lec_completed_transfer.py", "lec_options.json",
               "lec_async.on", "lec_async.identity", "signoff.py", "lec_options.json", "straps.json",
               "grt183_make.sh", "grt183_resume.tcl"}      # FLOW-28: inert unless a run stops on GRT-0183; a kit with no such stop rebuilds nothing
@@ -122,6 +122,7 @@ GATE_ROOTS = {"PROVENANCE.json", "PROVENANCE.generated.json", "type_overlay.json
 RUNNER_ROOTS["clk_leaf_repeat_default.tcl"] = "cts"
 # KW-FIX-25/AUTORENDER 11-06: advisory renders, read stage ODBs only and write run/layout_review; no stage output depends on them
 GATE_ROOTS |= {"layout_render_hook.sh", "layout_render.tcl", "layout_smells.py"}
+GATE_ROOTS |= {"die_pads_block.py", "odb_short_scan.py"}   # DIE-PADS 12-25: reads the 5_1_grt database before detailed route, writes a report only
 GATE_ROOTS |= {"routecut.py", "routecut_dump.py", "routecut.tcl"}   # CHECK-ROUTECUT 11-29: reads 3_place.odb, writes reports only
 # The floorplan hook changes special wires before writing the PDN database.
 PG_FLOORPLAN = {"pg_macro_reach.py", "pg_macro_reach.tcl", "pg_macro_jog.tcl", "pg_gunit.tcl", "pg_gunit.py"}
@@ -148,6 +149,8 @@ RUNNER_VARS = {
     "OT_PREGRT_FF_HOLD": "cts",
     "OT_PREGRT_HOLD_GUARD": "cts",
     "OT_PREGRT_HOLD_PORT_MARGIN": "cts",
+    "OT_PREGRT_HOLD_PORT_GROUP": "cts",
+    "OT_PREGRT_HOLD_OUT_GROUP": "cts",
     "OT_PREGRT_HOLD_R2R_MARGIN": "cts",
     "OT_PREGRT_HOLD_R2R_CHUNK_BUFS": "cts",
     "OT_PREGRT_SKIP_SETUP_PS": "cts",
@@ -158,6 +161,7 @@ RUNNER_VARS = {
 STAGE_LOCAL_GRT = ("OT_GRT_ABORT", "OT_GRT_ABORT_ITER", "OT_GRT_ABORT_ITER_OVF", "OT_GRT_ABORT_FINAL_OVF", "OT_GRT_ABORT_FALL_SPAN", "OT_GRT_ABORT_FALL_PCT",
                    "OT_GRT_ABORT_LAST_WAIT", "OT_GRT_RESID_MAX", "OT_GRT_RESID_BINS", "OT_GRT_RESID_SINGLE")
 RUNNER_VARS.update({v: "grt" for v in STAGE_LOCAL_GRT})
+RUNNER_VARS["OT_NET_LOAD_GATE"] = "grt"          # net_load_gate.tcl judges the finished 4_cts.odb and changes nothing
 _KNOB = (r"[ \t]*(?:override[ \t]+)?export[ \t]+(?:%s)[ \t]*[:?]?=[ \t]*-?\d+[ \t]*(?:#[^\n\r]*)?(?<!\\)\r?(?:\n|\Z)" % "|".join(STAGE_LOCAL_GRT))
 # a knob line: a PLAIN integer value only (the one failfast_rules.config_values reads) -- a value with make syntax ($(eval ...), $(shell ...), backticks, `;`, a continuation) has side
 # effects on the rest of config.mk or on every make run, so such a line is not stripped and the file no longer equals the known-unchanged sha.  Its own `# comment` may not end in a
@@ -705,6 +709,30 @@ def ck_identity(K, ck):
         except OSError:
             break
     return out
+
+
+HOLD_WRITE_S = 120          # pregrt_ff_hold.tcl prints its last line and then writes and renames 4_cts.odb
+
+
+def hold_repair_wrote_cts(K, ck, old, new, applied):
+    """RESUME-HOLD 12-25 (KV-BRIDGE-PC kv3_bb_pc_EN_0__1 / WS_3__2): the pre-GRT hold repair (OT_PREGRT_FF_HOLD) replaces 4_cts.odb inside the global route run, after
+    resume.json recorded it; the next start then repeated CTS and lost a finished global route.  True only when the log proves that the content now on disk is that write:
+    the last run of the step finished without a fallback, 4_cts.odb is the only output that changed, and it was written right after the log and after the plan.  A later edit
+    has a later time, so CTS runs again as before; so does a copy that lost its file times (resume.json no longer has the time it names itself)."""
+    if not old or not new or not applied or {n for n in set(old) | set(new) if old.get(n) != new.get(n)} != {"4_cts.odb"}:
+        return False
+    log = os.path.join(K, "pregrt_ff_hold.log")
+    try:
+        with open(log, errors="replace") as f:
+            text = f.read()
+        t_log = os.path.getmtime(log)
+        t_db = os.path.getmtime(os.path.join(K, ck["base"], "4_cts.odb"))
+        t_plan = os.path.getmtime(os.path.join(K, RESUME_FILE))
+    except OSError:
+        return False
+    if not re.search(r"^OT_PREGRT_FF_HOLD after ", text, re.M) or "OT_PREGRT_FF_HOLD FALLBACK" in text or ERR_LINE.search(text):
+        return False
+    return abs(t_plan - applied) <= 5 and applied <= t_log <= t_db + 1 and t_db - t_log <= HOLD_WRITE_S
 
 
 def vpw_clock_record_required(K):
@@ -1552,6 +1580,9 @@ def auto_plan(K, goal="route", now=None, why_out=None, prior=None, reviewed_repo
         cur_id = ck_identity(K, ck)
         for s in prior.get("reused_steps", []):
             if s in prior["ck_id"] and s in IDX and IDX[s] <= IDX[valid] and cur_id.get(s) != prior["ck_id"][s]:
+                if s == "cts" and hold_repair_wrote_cts(K, ck, prior["ck_id"][s], cur_id.get(s), prior.get("applied")):
+                    print("KW_RESUME_AUTO 4_cts.odb was rewritten by this kit's own pre-GRT hold repair after the earlier plan (pregrt_ff_hold.log): kept", file=sys.stderr)
+                    continue
                 valid = STEPS[max(IDX[s] - 1, 0)]
                 valid_why = f"output of {s} differs from the content the earlier resume plan recorded"
                 if s == "synth":

@@ -38,3 +38,21 @@ def test_tap_scope_and_offsets():
 def test_bad_tap_spec_refused(bad):
     with pytest.raises(ValueError):
         G.stb_common_exports({"clock": {"stb_common": bad}})
+
+
+def test_taps_equal_ring_and_port_pad_keys():
+    """STB-TAPS-EQUAL / PORT-HOLD-PAD 12-25: opt-in keys, no line when absent, $ doubled for make."""
+    e = G.stb_common_exports({"clock": {"stb_common": {"scope": "tap", "rounds": 12, "cap_ports_re": "^clk$", "taps_equal": True,
+                                                       "fclk_min_ps": 285, "port_hold_pad": ["arst_n", "start_i"]}}})
+    for x in ("OT_STB_ROUNDS = 12", "OT_STB_CAP_PORTS_RE = ^clk$$", "OT_STB_TAPS_EQUAL = 1", "OT_STB_FCLK_MIN_PS = 285",
+              "OT_PORT_HOLD_PAD = arst_n start_i"):
+        assert "export " + x in e, (x, e)
+    old = " ".join(G.stb_common_exports({"clock": {"stb_common": {"scope": "tap", "outlier_ps": 30}}}))
+    assert not any(k in old for k in ("ROUNDS", "CAP_PORTS_RE", "TAPS_EQUAL", "FCLK_MIN", "HOLD_PAD")), old
+
+
+@pytest.mark.parametrize("bad", [{"taps_equal": True}, {"fclk_min_ps": 285}, {"scope": "tap", "rounds": 0},
+                                 {"scope": "tap", "port_hold_pad": "arst_n"}, {"scope": "tap", "port_hold_pad": ["a b"]}])
+def test_bad_new_keys_refused(bad):
+    with pytest.raises(ValueError):
+        G.stb_common_exports({"clock": {"stb_common": bad}})

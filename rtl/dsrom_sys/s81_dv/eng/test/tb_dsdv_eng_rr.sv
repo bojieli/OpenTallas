@@ -21,10 +21,12 @@ module tb_dsdv_eng_rr;
     parameter integer CS = 2;                  // relay stages a chain hop (die stations between controller slots)
     parameter integer RD = 5;                  // controller of the bench reader
     parameter [1:0] RANK = 2'd2;
+    parameter [0:0] LAYER = 1'b1;              // hash layer: 0 = H0, 1 = H1 (H0 is one edge slower in the split)
     localparam [29:0] PCBASE = 30'h1000_0000;
     integer SEED = 1, LAT = 100, NW = 6;
+    integer RDQ = 12;                          // open reader requests a lane before a window (0 = no reader traffic: age probe only)
     initial begin
-        void'($value$plusargs("SEED=%d", SEED)); void'($value$plusargs("LAT=%d", LAT)); void'($value$plusargs("NW=%d", NW));
+        void'($value$plusargs("SEED=%d", SEED)); void'($value$plusargs("LAT=%d", LAT)); void'($value$plusargs("RDQ=%d", RDQ)); void'($value$plusargs("NW=%d", NW));
     end
     reg ck = 0, ckh = 0, rst = 0;
     always begin #417 ck = 1; #416 ck = 0; end
@@ -39,48 +41,76 @@ module tb_dsdv_eng_rr;
     endfunction
     // ------------------------------------------------------------------ DUT cluster
     reg  [52:0]  f_ks = 0;
+    longint t_ks = 0;                          // edge of the last f_ks start
     wire [42:0]  rco_h; wire [267:0] pci_h;
     reg  [275:0] vi_s = 0, vi_n = 0; wire [275:0] vo_s, vo_n; wire [3:0] st;
     dsdv_eng_rr_c #(.RETURN_AGE(RETURN_AGE), .PCBASE(PCBASE), .XQ_MUT(XQ_MUT)) u_rr (.ck(ck), .rst_n(rst), .cfg_en(1'b1),
-        .cfg_layer(1'b1), .cfg_rank(RANK), .f_ks(f_ks), .rco(rco_h), .pci(pci_h), .vi_s(vi_s), .vo_s(vo_s), .vi_n(vi_n),
+        .cfg_layer(LAYER), .cfg_rank(RANK), .f_ks(f_ks), .rco(rco_h), .pci(pci_h), .vi_s(vi_s), .vo_s(vo_s), .vi_n(vi_n),
         .vo_n(vo_n), .st(st));
 `ifdef OT_S81ENG_RR_SPLIT_LOCKSTEP
     // CORE-S81-ENG 10-23: the three-core split (dsdv_eng_rr_split = cores E + H0 + H1) runs in LOCKSTEP beside the monolith on
     // the same inputs; every output bit is compared on every edge after reset release (and the crossing against the
     // monolith's lookup -> xq nets).  SPLIT_MUT 1 / 2 = negative controls (hash crossing bit flip / layer halves swapped).
     parameter integer SPLIT_MUT = 0;
+    // S81-RTL-MAIN 12-25: relay rows of a plan and E's hash wait.  With HXWAIT = 12 + D the split requests its rows D edges
+    // after the monolith; it is given the responses D edges later too, so the response of a request is never early.
+    // rco is compared D edges apart; vo_s, vo_n and st at the same edge (the emission is timed by RETURN_AGE).
+    parameter integer ROW_IN0 = 0, ROW_IN1 = 0, ROW_RES = 0;
+    parameter integer HXW = 12;                // the wait in force: compiled (OT_S81ENG_HXWAIT) or from the boot word
+    localparam integer LK_D = HXW - 12;
+    wire [42:0] rco_hd; wire [267:0] pci_hd;
+    dsdv_eng_rr_rows #(.W(268), .N(LK_D)) u_lk_pci (.ck(ck), .d(pci_h), .q(pci_hd));
+    dsdv_eng_rr_rows #(.W(43), .N(LK_D)) u_lk_rco (.ck(ck), .d(rco_h), .q(rco_hd));
     wire [42:0] rco_sp; wire [275:0] vo_s_sp, vo_n_sp; wire [3:0] st_sp;
-    dsdv_eng_rr_split #(.RETURN_AGE(RETURN_AGE), .PCBASE(PCBASE), .XQ_MUT(XQ_MUT), .SPLIT_MUT(SPLIT_MUT)) u_sp (.ck(ck),
-        .rst_n(rst), .cfg_en(1'b1), .cfg_layer(1'b1), .cfg_rank(RANK), .f_ks(f_ks), .rco(rco_sp), .pci(pci_h), .vi_s(vi_s),
+    // the split's own compiled age; BOOT_WORD 1: the bench sends RETURN_AGE and the wait HXW as a boot word on the
+    // rung (2: north rung, 3: wrong unit id, 4: only as raw fragment of an XQ train, 5: without the flags, 6: age out of range)
+    parameter integer SPLIT_AGE = RETURN_AGE, BOOT_WORD = 0;
+    dsdv_eng_rr_split_rows #(.RETURN_AGE(SPLIT_AGE), .PCBASE(PCBASE), .XQ_MUT(XQ_MUT), .SPLIT_MUT(SPLIT_MUT),
+        .ROW_IN0(ROW_IN0), .ROW_IN1(ROW_IN1), .ROW_RES(ROW_RES)) u_sp (.ck(ck),
+        .rst_n(rst), .cfg_en(1'b1), .cfg_layer(LAYER), .cfg_rank(RANK), .f_ks(f_ks), .rco(rco_sp), .pci(pci_hd), .vi_s(vi_s),
         .vo_s(vo_s_sp), .vi_n(vi_n), .vo_n(vo_n_sp), .st(st_sp));
+    longint lk_unf = 0;                        // edges with a wrong rung word while the split's fault st[1] is not set
     longint lk_cyc = 0, lk_bad = 0, lk_xv = 0, lk_rco = 0, lk_vo = 0;
     always @(negedge ck) if (rst) begin
         lk_cyc <= lk_cyc + 1;
         if (u_rr.o_v) lk_xv <= lk_xv + 1;
         if (rco_h[0]) lk_rco <= lk_rco + 1;
         if (vo_s[0] || vo_n[0]) lk_vo <= lk_vo + 1;
-        if (rco_sp !== rco_h || vo_s_sp !== vo_s || vo_n_sp !== vo_n || st_sp !== st ||
+        if ((vo_s_sp !== vo_s || vo_n_sp !== vo_n) && !st_sp[1]) lk_unf <= lk_unf + 1;
+        if (rco_sp !== rco_hd || vo_s_sp !== vo_s || vo_n_sp !== vo_n || st_sp !== st ||
             u_sp.hx_w !== u_rr.u_lkp.u_e.win_n) begin
             lk_bad <= lk_bad + 1;
             if (lk_bad < 4) $display("TB_ENG_RR_LOCKSTEP mismatch cyc %0d rco %0d vo_s %0d vo_n %0d st %b/%b", cyc,
-                                     rco_sp !== rco_h, vo_s_sp !== vo_s, vo_n_sp !== vo_n, st_sp, st);
+                                     rco_sp !== rco_hd, vo_s_sp !== vo_s, vo_n_sp !== vo_n, st_sp, st);
         end
     end
     // S81-KITS-RTLA 10-24: the H cores capture in_w in one pin flop (+1 edge): the crossing res_m is the monolith's hres
     // one ck edge later.  Both change on negedges only, so they are compared at posedge against last posedge's hres.
     // DIE-S81-51/RF-C 11-03: H0 (res_m[575:0]) is the RE-FORM _pr half = one more edge (+2 vs hres); H1 stays +1.
-    reg [1151:0] lk_hres_d, lk_hres_d2, lk_hres_d3; longint lk_xbad = 0; reg lk_arm = 0;
-    always @(posedge ck) begin
+    // hx_w launched at posedge (HXW_POS) and every relay row add one edge each.
 `ifdef OT_S81ENG_HXW_POS
-        // S81-ENGRR-B7 11-07: with hx_w launched at posedge the H cores see it one edge later than the monolith's negedge hres path.
-        if (rst && lk_arm && {u_sp.res_m[1151:576], u_sp.res_m[575:0]} !== {lk_hres_d2[1151:576], lk_hres_d3[575:0]}) begin
+    localparam integer LK_P = 2;
 `else
-        if (rst && lk_arm && {u_sp.res_m[1151:576], u_sp.res_m[575:0]} !== {lk_hres_d[1151:576], lk_hres_d2[575:0]}) begin
+    localparam integer LK_P = 1;
 `endif
+    localparam integer LK_X1 = LK_P + ROW_IN1 + ROW_RES, LK_X0 = LK_P + 1 + ROW_IN0 + ROW_RES;
+    reg [1151:0] lk_hres_d [1:16]; longint lk_xbad = 0; reg lk_arm = 0; integer lk_i;
+    longint lk_age = 0;
+    // dates of the request words at core E's rco pins and of the fragments at its rung pins, in edges from the f_ks start
+    longint rq_f = 0, rq_l = 0, xq_f = 0, xq_l = 0; integer rq_n = 0, xq_c = 0;
+    always @(negedge ck) if (rst) begin
+        if (f_ks[52]) begin rq_n = 0; xq_c = 0; end
+        if (rco_sp[0]) begin if (rq_n == 0) rq_f = cyc - t_ks; rq_l = cyc - t_ks; rq_n = rq_n + 1; end
+        if (u_sp.u_e.u_xq.tx) begin if (xq_c == 0) xq_f = cyc - t_ks + 1; xq_l = cyc - t_ks + 1; xq_c = xq_c + 1; end
+    end
+    always @(posedge ck) begin
+        if (rst && lk_arm && {u_sp.res_m[1151:576], u_sp.res_m[575:0]} !== {lk_hres_d[LK_X1][1151:576], lk_hres_d[LK_X0][575:0]}) begin
             lk_xbad <= lk_xbad + 1;
             if (lk_xbad < 4) $display("TB_ENG_RR_LOCKSTEP crossing mismatch cyc %0d", cyc);
         end
-        lk_hres_d <= u_rr.u_lkp.u_e.hres; lk_hres_d2 <= lk_hres_d; lk_hres_d3 <= lk_hres_d2; lk_arm <= rst;
+        lk_hres_d[1] <= u_rr.u_lkp.u_e.hres; for (lk_i = 2; lk_i <= 16; lk_i = lk_i + 1) lk_hres_d[lk_i] <= lk_hres_d[lk_i - 1];
+        lk_arm <= rst;
+        if (u_sp.u_e.u_lkp.u_e.hr_valid && u_sp.u_e.u_lkp.u_e.age > lk_age) lk_age <= u_sp.u_e.u_lkp.u_e.age;
     end
 `endif
     // ------------------------------------------------------------------ taps, chains, controllers, PHY
@@ -126,10 +156,49 @@ module tb_dsdv_eng_rr;
         rdmem = mem.exists(key) ? mem[key] : pdat(a, pc);
     endfunction
     typedef struct packed { longint rdy_t; logic [29:0] a; logic [3:0] ln; logic [16:0] tg; } ent_t;
+    integer pq_max = 0; longint lat_max = 0;   // OT_ENG_TB_PCC: most requests in a channel, longest read (ckh, lanes included)
+    integer PHYD = 0; initial void'($value$plusargs("PHYD=%d", PHYD));
     integer e_ovf = 0;                         // DS85-RG3: PHY queue overruns (credit contract)
     genvar gp;
     generate for (k = 0; k < 16; k = k + 1) begin : g_phy
         for (gp = 0; gp < 2; gp = gp + 1) begin : g_pc
+`ifdef OT_ENG_TB_PCC
+            // S81-RTL-MAIN 12-25: the real channel controller ot_s81_hbm_pcc (refresh, bank timing) with its device model,
+            // 1 + PHYD ckh of lane each way; the data comes from the bench image as in the plain model below
+            localparam integer QMSK = 511;
+            reg [64:0] rqp [0:QMSK]; reg [21:0] rsp [0:QMSK]; reg [8:0] pw = 0; integer pi;
+            initial for (pi = 0; pi <= QMSK; pi = pi + 1) begin rqp[pi] = 0; rsp[pi] = 0; end
+            wire [8:0] pr = pw - 9'd1 - 9'(PHYD); wire [64:0] rqo_ = rqp[pr]; wire [21:0] rso_ = rsp[pr];
+            wire q_rdy, r_v; wire [16:0] r_tag; wire [3:0] r_beat; wire [2:0] dc; wire [3:0] dbk; wire [20:0] drw; wire [4:0] dcl;
+            wire [255:0] dw, dr; wire [31:0] ds; wire drv, vio;
+            ot_s81_hbm_pcc u_p (.clk(ckh), .rst_n(rst), .q_v(rqo_[0]), .q_rdy(q_rdy), .q_addr(rqo_[30:1]), .q_len(rqo_[34:31]),
+                .q_tag(rqo_[51:35]), .q_we(1'b0), .q_wdata(256'd0), .q_wstrb(32'd0), .wr_done(), .r_v(r_v), .r_rdy(1'b1),
+                .r_tag(r_tag), .r_beat(r_beat), .r_data(), .d_cmd(dc), .d_bank(dbk), .d_row(drw), .d_col(dcl), .d_wdata(dw),
+                .d_wstrb(ds), .d_rv(drv), .d_rdata(dr), .n_ref(), .n_rd());
+            ot_s81_hbm3e_dev_bm u_dv (.clk(ckh), .rst_n(rst), .d_cmd(dc), .d_bank(dbk), .d_row(drw), .d_col(dcl), .d_wdata(dw),
+                .d_wstrb(ds), .d_rv(drv), .d_rdata(dr), .viol(vio), .viol_code());
+            reg [29:0] aq [$]; reg [3:0] lq [$]; longint tq [$]; integer nq = 0; reg [255:0] rdat = 0; reg [21:0] rs1 = 0;
+            assign krdy[k][gp] = 1'b1; assign kwd[k][gp] = 1'b0;
+            assign krv[k][gp] = rs1[0]; assign krt[k][17 * gp +: 17] = rs1[21:5]; assign krb[k][4 * gp +: 4] = rs1[4:1];
+            assign krd[k][256 * gp +: 256] = rdat;
+            always @(posedge ckh) begin
+                pw <= pw + 1;
+                rqp[pw] <= {13'd0, ktg[k][17 * gp +: 17], kln[k][4 * gp +: 4], kad[k][30 * gp +: 30], kv[k][gp]};
+                rsp[pw] <= {r_tag, r_beat, r_v};
+                if (rst && rqo_[0] && !q_rdy) begin e_ovf = e_ovf + 1; $display("TB_ENG_RR channel controller %0d.%0d refused a request", k, gp); end
+                if (kv[k][gp]) begin aq.push_back(kad[k][30 * gp +: 30]); lq.push_back(kln[k][4 * gp +: 4]); tq.push_back(hcyc); nq = nq + 1; if (nq > pq_max) pq_max = nq; end
+                rs1 <= rso_;
+                if (rso_[0]) begin
+                    rdat <= rdmem(2 * k + gp, aq[0] + 30'(rso_[4:1]));
+                    if (rso_[4:1] + 4'd1 == lq[0]) begin
+                        if (hcyc - tq[0] > lat_max) lat_max = hcyc - tq[0];
+                        void'(aq.pop_front()); void'(lq.pop_front()); void'(tq.pop_front()); nq = nq - 1;
+                    end
+                end
+                if (rs1[0] && !krrdy[k][gp]) begin e_ovf = e_ovf + 1; $display("TB_ENG_RR response refused %0d.%0d", k, gp); end
+                if (vio) begin e_ovf = e_ovf + 1; end
+            end
+`else
             ent_t q[$];
             reg [3:0] bt = 0; reg rv = 0; reg [16:0] rtg = 0; reg [3:0] rbt = 0; reg [255:0] rdat = 0;
             // DS85-RG3 11-10: PHY face contract since S81-TRANSPORT-FIX (930bc9c0c2): the controller presents by end-to-end
@@ -149,12 +218,15 @@ module tb_dsdv_eng_rr;
                     if (bt + 4'd1 == q[0].ln) begin bt <= 0; void'(q.pop_front()); end else bt <= bt + 4'd1;
                 end
             end
+`endif
         end
     end endgenerate
     // ------------------------------------------------------------------ Engram rows (written when the lookup requests)
+    integer e_unf = 0;                         // wrong row beats while the fault st[1] is not set
     integer errs = 0, e_win = 0, e_ob = 0, e_xq = 0, e_rd = 0, e_rung = 0, e_flt = 0;
     integer win_n = 0, ob_n = 0, xq_n [0:1], rd_rq = 0, rd_beats = 0, rd_pops = 0, rung_n = 0;
     reg [7:0] rowb [0:5][0:271];
+    // log lines carry the window by count (48 row beats, 24 trains a window): at GAP 1 the next window has already started
     integer req_j = 0;
     always @(negedge ck) if (rst && u_rr.hq_v) begin : g_fill
         integer j, kk, off; reg [31:0] crc, m; longint atom, key; reg [35:0] ba;
@@ -187,13 +259,13 @@ module tb_dsdv_eng_rr;
         j = u_rr.o_col - 5'(6 * RANK);
         for (kk = 0; kk < 32; kk = kk + 1) exp_[8 * kk +: 8] = rowb[j][32 * u_rr.o_beat + kk];
         exp_[263:256] = rowb[j][256 + u_rr.o_beat];
-        if (u_rr.o_d !== exp_) begin e_ob = e_ob + 1; if (e_ob <= 4) $display("TB_ENG_RR row beat mismatch col %0d beat %0d", u_rr.o_col, u_rr.o_beat); end
-        $display("OB %0d %0d %0d %h", win_n - 1, u_rr.o_col, u_rr.o_beat, u_rr.o_d);
+        if (u_rr.o_d !== exp_) begin e_ob = e_ob + 1; if (!st[1]) e_unf = e_unf + 1; if (e_ob <= 4) $display("TB_ENG_RR row beat mismatch col %0d beat %0d", u_rr.o_col, u_rr.o_beat); end
+        $display("OB %0d %0d %0d %h", ob_n / 48, u_rr.o_col, u_rr.o_beat, u_rr.o_d);
         ob_n = ob_n + 1;
     end
     // latency record (priced into the compiler schedule): f_ks start -> win_v / first request / max response age at the
     // lookup engine / first and last XQ fragment on the rung
-    longint t_ks = 0, l_win = 0, l_rq = 0, l_x0 = 0, l_x1 = 0; integer age_max = 0, nfr = 0;
+    longint l_win = 0, l_rq = 0, l_x0 = 0, l_x1 = 0; integer age_max = 0, nfr = 0;
     always @(negedge ck) if (rst) begin
         if (f_ks[52]) begin t_ks = cyc; nfr = 0; end
         if (u_rr.win_v) l_win = cyc - t_ks;
@@ -230,7 +302,7 @@ module tb_dsdv_eng_rr;
                 if (fn[d] == 0 && !(v[0] && v[3:1] == 3'd1)) begin e_xq = e_xq + 1; $display("TB_ENG_RR dir %0d train without XQ header", d); end
                 fb[d][276 * fn[d] +: 276] = v;
                 if (fn[d] == 3) begin
-                    $display("XQ %0d %0d %0d %h", d, win_n - 1, fb[d][20:13], fb[d][552:21]);
+                    $display("XQ %0d %0d %0d %h", d, xq_n[d] / 24, fb[d][20:13], fb[d][552:21]);
                     if (fb[d][20:13] < 8'(24 * RANK) || fb[d][20:13] >= 8'(24 * RANK + 24)) begin e_xq = e_xq + 1; $display("TB_ENG_RR idx %0d outside the rank", fb[d][20:13]); end
                     xq_n[d] = xq_n[d] + 1; fn[d] = 0;
                 end else fn[d] = fn[d] + 1;
@@ -270,12 +342,24 @@ module tb_dsdv_eng_rr;
         endcase
     endfunction
     // ------------------------------------------------------------------ stimulus
-    localparam integer SP = RETURN_AGE + 64 + 400;     // edges between windows (> lookup II)
+    parameter integer GAP = 400;                       // idle edges between windows; the lookup needs at least 1: active falls RETURN_AGE + 64 edges after the accept
+    localparam integer SP = RETURN_AGE + 64 + GAP;     // edges between windows
     initial begin : g_run
         integer w, u, p, n, kk, users [0:5], posn [0:63]; reg [20:0] tok; longint t0, tw;
         users[0] = 3; users[1] = 7; users[2] = 3; users[3] = 9; users[4] = 3; users[5] = 7;
         for (u = 0; u < 64; u = u + 1) posn[u] = 0;
         repeat (20) @(posedge ck); rst = 1; t0 = cyc;
+`ifdef OT_S81ENG_RR_SPLIT_LOCKSTEP
+        if (BOOT_WORD != 0) begin : g_aw
+            reg [275:0] aw;
+            repeat (60) @(negedge ck);
+            aw = 276'd0; aw[0] = 1'b1; aw[41] = 1'b1; aw[49:42] = (BOOT_WORD == 3) ? 8'hE7 : 8'hE6; aw[50] = BOOT_WORD != 5; aw[65] = aw[50]; aw[71:66] = HXW[5:0];
+            aw[64:51] = (BOOT_WORD == 6) ? 14'd63 : RETURN_AGE[13:0];
+            if (BOOT_WORD == 4) begin vi_s = {272'd0, 3'd1, 1'b1}; repeat (2) begin @(negedge ck); vi_s = aw; end @(negedge ck); vi_s = 276'd1 << 100; end
+            else if (BOOT_WORD == 2) vi_n = aw; else vi_s = aw;
+            @(negedge ck); vi_s = 276'd0; vi_n = 276'd0;
+        end
+`endif
         n = 0;
         for (w = 0; w < NW; w = w + 1) begin
             tw = t0 + 200 + w * SP;
@@ -293,7 +377,7 @@ module tb_dsdv_eng_rr;
                 @(negedge ck);
                 vi_s = 0; vi_n = 0; rdr_rq[0] = 0; rdr_rq[46] = 0;
                 rdr_rq[1] = 1; rdr_rq[47] = 1;
-                for (p = 0; p < 2; p = p + 1) if (own[p] < 12 && mix(64'h5600_0000 + cyc * 2 + p) % 3 == 0) begin : g_i
+                for (p = 0; p < 2; p = p + 1) if (own[p] < RDQ && mix(64'h5600_0000 + cyc * 2 + p) % 3 == 0) begin : g_i
                     rq_t r; reg [31:0] m;
                     m = mix(64'h5700_0000 + n);
                     r.a = 30'(50000 + 16 * n + p); r.ln = 4'(1 + m[1:0]); r.t = rtag(n);
@@ -313,7 +397,7 @@ module tb_dsdv_eng_rr;
             f_ks = {1'b1, 10'(u), tok, 21'(posn[u])}; posn[u] = posn[u] + 1;
             @(negedge ck); f_ks = 0; rdr_rq[1] = own[0] > 0; rdr_rq[47] = own[1] > 0;
         end
-        while (cyc < t0 + 200 + NW * SP) begin @(negedge ck); rdr_rq[1] = own[0] > 0; rdr_rq[47] = own[1] > 0; end
+        while (cyc < t0 + 200 + NW * SP + (GAP < 200 ? 200 : 0)) begin @(negedge ck); rdr_rq[1] = own[0] > 0; rdr_rq[47] = own[1] > 0; end
         // ------------------------------------------------------------------ verdict
         if (win_n != NW) begin e_win = e_win + 1; $display("TB_ENG_RR windows %0d != %0d", win_n, NW); end
         if (ob_n != 48 * NW) begin e_ob = e_ob + 1; $display("TB_ENG_RR row beats %0d != %0d", ob_n, 48 * NW); end
@@ -326,8 +410,13 @@ module tb_dsdv_eng_rr;
 `ifdef OT_S81ENG_RR_SPLIT_LOCKSTEP
         $display("TB_ENG_RR_LOCKSTEP split_mut %0d cycles %0d row_beats %0d rco_words %0d rung_words %0d mismatches %0d",
                  SPLIT_MUT, lk_cyc, lk_xv, lk_rco, lk_vo, lk_bad + lk_xbad);
+        $display("TB_ENG_RR_LOCKSTEP_CFG layer %0d wait %0d rows in0 %0d in1 %0d res %0d output_mismatches %0d crossing_mismatches %0d max_response_age %0d / RETURN_AGE %0d split_st %b unflagged_rung %0d unflagged_rows %0d",
+                 LAYER, 12 + LK_D, ROW_IN0, ROW_IN1, ROW_RES, lk_bad, lk_xbad, lk_age, RETURN_AGE, st_sp, lk_unf, e_unf);
+        $display("TB_ENG_RR_LOCKSTEP_DATES (split, edges from the f_ks start, last window) request words %0d first %0d last %0d ; fragments %0d first %0d last %0d",
+                 rq_n, rq_f, rq_l, xq_c, xq_f, xq_l);
         if (lk_bad != 0 || lk_xbad != 0 || lk_xv == 0) errs = errs + 1;
 `endif
+        if (pq_max != 0) $display("TB_ENG_RR_HBM channel queue max %0d longest read %0d ckh (PHYD %0d each way) max_response_age %0d / RETURN_AGE %0d", pq_max, lat_max, PHYD, age_max, RETURN_AGE);
         $display("TB_ENG_RR_LAT (edges from the f_ks start, last window) win_v %0d first_request %0d max_response_age %0d / RETURN_AGE %0d first_fragment %0d last_fragment %0d",
                  l_win, l_rq, age_max, RETURN_AGE, l_x0 + 1, l_x1 + 1);
         $display("TB_ENG_RR_STATS xq_mut %0d tap_mut %0d seed %0d lat %0d windows %0d row_beats %0d xq %0d/%0d reader rq %0d beats %0d pops %0d rung %0d errs win %0d ob %0d xq %0d rd %0d rung %0d flt %0d",

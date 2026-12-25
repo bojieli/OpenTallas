@@ -890,6 +890,11 @@ SCHEMA = {
                                             "rehome_um": {"type": "number", "minimum": 0, "maximum": 600},
                                             "max_ps": {"type": "number", "minimum": 50, "maximum": 2000},
                                             "scope": {"enum": ["type", "tap"]},
+                                            "rounds": {"type": "integer", "minimum": 1, "maximum": 40},
+                                            "cap_ports_re": {"type": "string"},
+                                            "taps_equal": {"type": "boolean"},
+                                            "fclk_min_ps": {"type": "number", "minimum": 0, "maximum": 600},
+                                            "port_hold_pad": {"type": "array", "items": {"type": "string"}},
                                             "offset_ps": {"type": "object", "additionalProperties": {
                                                 "type": "number", "minimum": -300, "maximum": 300}}}}]},
                         # Default-off: short reg-to-reg pair tap affinity before CTS (QC-TYPES-6 11-07).
@@ -1149,6 +1154,8 @@ SCHEMA = {
                         "tap_um": _xy, "sync_stages": {"type": "integer", "minimum": 2},
                         # per-type reset relay reach (reset_tree.relay_um): only tightens the die reset.relay_um
                         "relay_um": {"type": "number", "exclusiveMinimum": 25, "maximum": 405},
+                        # RESET-RELAY-SITES 12-25 (opt-in): seat of one reset relay {relay net: [x, y]}, reset_tree.for_type
+                        "relay_sites_um": {"type": "object", "additionalProperties": _xy},
                         # per-type relay planning slack (reset_tree.plan_margin_um): only widens the default 25 um
                         "plan_margin_um": {"type": "number", "minimum": 25, "maximum": 300},
                         # reset column mode (reset_tree.column_spec): entry/exit on one line, straight relay chain
@@ -1578,6 +1585,18 @@ SCHEMA = {
                                  "properties": {"rx_in_max_ps": {"type": "number", "exclusiveMinimum": 0},
                                                 "rx_in_raw_max_ps": {"type": "number", "exclusiveMinimum": 0},
                                                 "note": {"type": "string"}}},
+            # one time per seam for both sides, with the built values of finished blocks (seam_sum.py)
+            "seam_sum": {"type": "object", "additionalProperties": False, "required": ["ft_ps", "bus_ps", "pin_lead_ps", "lead_ff_per_tt", "built"], "properties": {
+                "ft_ps": _pos, "bus_ps": _pos, "floor_ps": _pos, "wire_ps_per_um": _pos, "note": {"type": "string"},
+                "wire_ps": {"type": "object", "additionalProperties": _nonneg}, "lead_ff_per_tt": _pos,
+                "pin_lead_ps": {"type": "object", "additionalProperties": {"type": "object", "additionalProperties": False, "required": ["tt", "ff"],
+                                                                           "properties": {"tt": {"type": "number"}, "ff": {"type": "number"}}}},
+                "built": {"type": "object", "additionalProperties": {"type": "object", "additionalProperties": False, "properties": {
+                    side: {"type": "object", "additionalProperties": {"type": "object", "additionalProperties": False, "required": ["max"],
+                                                                      "properties": {"max": {"type": "number"}, "min": {"type": "number"}, "note": {"type": "string"}}}}
+                    for side in ("in", "out")} | {"note": {"type": "string"}, "zero": {"enum": ["clock pin"]}} | {
+                    k: {"type": "object", "additionalProperties": False, "properties": {"tt": {"type": "number"}, "ff": {"type": "number"}}}
+                    for k in ("planned_insertion_ps", "measured_clock_ps")}}}}},
             "face_xing": {"enum": ["budgeted", "forwarded_landing"]},
             "spine": {"type": "object", "additionalProperties": False, "properties": {
                 "layers": {"type": "array", "items": _layer}, "root_um": _xy,
@@ -1735,6 +1754,11 @@ SCHEMA = {
                     "tol": {"anyOf": [{"type": "integer", "minimum": 0}, {"const": "any"}]}, "note": {"type": "string"}}}},
             # S81-COLGEN-3 11-17: acknowledgement that the token sim / compiler consumed the internal pipe cycles declared in
             # bind_core_input_pipe.json (relay_depth stages); digest = lane_asbuilt_latency.internal_pipe_digest of that record
+            # 12-25: {partition type: cycles} a RELAYED query frame leaves the lep later than all other traffic of the same link lane
+            # (OT_S81SL_LEP_RXQ1: 1); not a lane budget.  bound_ctl_lanes.query_relay_cycles stops while it is not booked
+            "lep_query_relay": {"type": "object", "additionalProperties": {
+                "type": "object", "additionalProperties": False, "required": ["cycles"],
+                "properties": {"cycles": {"type": "integer", "minimum": 0}, "note": {"type": "string"}}}},
             # KV-INT-R2 11-26: extra cycles the PC read-landing consumer (kv_static_programme profile landing_uncertainty) waits after
             # the PHY->PCC ingress relay_depth stages (kv3_pc* pc__pi); default 0 -> landing_uncertainty stays 1
             "pc_landing_extra": {"type": "integer", "minimum": 0, "maximum": 64},
@@ -2163,6 +2187,24 @@ SCHEMA["properties"]["partition_types"]["additionalProperties"]["properties"]["r
                                "sinks": {"type": "array", "minItems": 1, "items": {"type": "string", "minLength": 1}}}}}}}}
 # S81-RLYBR-1 11-19 (COORD family class, relay_branch.py): per-branch copies of a relay whose sinks fit no common reach box
 # (bind.py, 0 added stages per copy; far branches also carry relay_depth sink rows)
+# flush max / hold min: the two rows sit in two dies' plans, so the schema alone keeps the KV hold longer than the ROM release
+# KV-ROM pair link 12-25 (pair_cdc.py): cells of the forwarded epoch / reset pads, clock + reset receiver; absent = byte-identical
+SCHEMA["properties"]["partition_types"]["additionalProperties"]["properties"]["pair_cdc"] = {
+    "type": "object", "additionalProperties": False, "required": ["elastic_depth"], "properties": {
+        "note": {"type": "string"}, "elastic_depth": {"enum": [16, 32, 64]},
+        "cells": {"type": "array", "minItems": 1, "items": {"type": "object", "additionalProperties": False, "required": ["inst", "cell"],
+            "properties": {"inst": {"type": "string", "minLength": 1}, "note": {"type": "string"},
+                           "cell": {"enum": ["ot_pair_strobe_tx", "ot_pair_strobe_rx", "ot_pair_rst_rx"]}}}},
+        "ckrst": {"type": "object", "additionalProperties": False, "required": ["inst"],
+                  "properties": {"inst": {"type": "string", "minLength": 1}, "flush": {"type": "integer", "minimum": 64, "maximum": 512}, "note": {"type": "string"}}},
+        "boot_hold": {"type": "object", "additionalProperties": False, "required": ["inst", "link", "rst_n", "rom_rst_n"],
+                      "properties": {**{k: {"type": "string", "minLength": 1} for k in ("inst", "link", "rst_n", "rom_rst_n", "note")},
+                                     "hold": {"type": "integer", "minimum": 2048}}},
+        "rom_out": {"type": "object", "additionalProperties": False, "required": ["inst", "rom_rst_n", "fwd_epoch", "fwd_lrst_n"],
+                    "properties": {**{k: {"type": "string", "minLength": 1} for k in ("inst", "rom_rst_n", "fwd_epoch", "fwd_lrst_n", "ck", "note")},
+                                   "flush": {"type": "integer", "minimum": 64, "maximum": 1023}, "stages": {"type": "integer", "minimum": 4, "maximum": 32}}},
+        "start_out": {"type": "object", "additionalProperties": False, "required": ["inst", "face"],
+                      "properties": {k: {"type": "string", "minLength": 1} for k in ("inst", "face", "note")}}}}
 SCHEMA["properties"]["partition_types"]["additionalProperties"]["properties"]["relay_branch"] = {
     "type": "array", "items": {"type": "object", "additionalProperties": False, "required": ["inst", "copies"],
         "properties": {"inst": {"type": "string", "minLength": 1}, "optional": {"type": "boolean"}, "note": {"type": "string"},
@@ -2209,6 +2251,11 @@ SCHEMA["properties"]["partition_types"]["additionalProperties"]["properties"]["g
 # REPAIR-MODE (12-23; absent = unchanged kit, 'none' = same): 'stage1' = gen_phys.install_repair_mode skips repair_design in 3_4 and the 5_1 incremental
 # repair (SKIP_INCREMENTAL_REPAIR=1); the kit is NOT TIMING-READY (marker NOT_TIMING_READY).
 SCHEMA["properties"]["partition_types"]["additionalProperties"]["properties"]["repair_mode"] = {"enum": ["none", "stage1"]}
+# REG-CHAIN-EVEN (12-25; absent = unchanged kit, {} = on with the defaults): gen_phys.install_reg_chain_even spreads pure register chains evenly after global placement
+SCHEMA["properties"]["partition_types"]["additionalProperties"]["properties"]["reg_chain_even"] = {
+    "type": "object", "additionalProperties": False, "properties": {
+        "hop_um": {"type": "number", "exclusiveMinimum": 0}, "bad_um": {"type": "number", "exclusiveMinimum": 0},
+        "fill": {"type": "number", "exclusiveMinimum": 0, "maximum": 1}, "report_only": {"type": "boolean"}}}
 # IDSTRAP-HALO (12-24): keep-out (um) of an ID/count strap pin site around every hard core; absent = 0 (only a site inside a core moves); 8.64 = the kits bound with 1ad7d3b81c
 SCHEMA["properties"]["partition_types"]["additionalProperties"]["properties"]["idstrap_halo_um"] = {"type": "number", "minimum": 0}
 # IDSTRAP-INCORE (12-24): "keep" = ID/count strap pin sites inside a core stay where the plan puts them (counted dbs built so); needs idstrap_incore_reason; absent / "move" = they move out
@@ -2440,6 +2487,17 @@ SCHEMA["properties"]["partition_types"]["additionalProperties"]["properties"]["c
 SCHEMA["properties"]["partition_types"]["additionalProperties"]["properties"]["r8_strap_pad_max"] = {
     "type": "integer", "minimum": 15,
     "description": "Declared capacity of this type's R8 static pad banks; binder emits enough count bits and DMAX stages. Absent = 15."}
+# PAD-RING 12-25 (strap_pads.py): landing pads of the named in-bus bits (or kept stages behind a leaf output) as SRAM rings / register banks with a parent-tied depth
+SCHEMA["properties"]["partition_types"]["additionalProperties"]["properties"]["strap_pads"] = {
+    "type": "array", "items": {"type": "object", "additionalProperties": False, "required": ["form"], "properties": {
+        "bus": {"type": "string", "pattern": "^[A-Za-z][A-Za-z0-9_]*$"}, "out_bus": {"type": "string", "pattern": "^[A-Za-z][A-Za-z0-9_]*$"},
+        "source": {"type": "string", "pattern": "^[^ ]+\\.\\w+$"}, "form": {"enum": ["ring", "registers"]},
+        "bits": {"type": "array", "minItems": 1, "items": {"type": "array", "minItems": 2, "maxItems": 2,
+                                                           "items": {"type": "integer", "minimum": 0}}},
+        "lead": {"type": "integer", "minimum": 0}, "trail": {"type": "integer", "minimum": 0},
+        "fixed_ring": {"type": "integer", "minimum": 4, "maximum": 130},
+        "pad": {"type": "integer", "minimum": 1}, "note": {"type": "string"},
+        "sites_um": {"type": "array", "items": _xy}}}}
 # R-REACH (RULEBOOK-1113, tools/die_plan/reach_rules.py): reach_homes = where the soft logic of the named face buses is
 # placed (rule 2, macro barriers; rule 3, bus windows); budgets.r_reach = G0 severity of check "r_reach".
 SCHEMA["properties"]["partition_types"]["additionalProperties"]["properties"]["reach_homes"] = {
@@ -2552,6 +2610,12 @@ SCHEMA["properties"]["partition_types"]["additionalProperties"]["properties"]["r
     "properties": {"cap": {"type": "integer", "minimum": 1}, "radius_um": {"type": "number", "exclusiveMinimum": 0},
                    "fanout": {"type": "integer", "minimum": 2}, "bbox_um": {"type": "number", "minimum": 0},
                    "refuse_re": {"type": "string", "minLength": 1}}}
+# whole_word_lanes 12-25 (SVC-RTL, whole_word_lanes.py): named as-built words go whole onto one plan lane before the bind packs by order.
+SCHEMA["properties"]["whole_word_lanes"] = {"type": "array", "minItems": 1, "items": {
+    "type": "object", "additionalProperties": False, "required": ["lane", "pins", "rebuild"], "properties": {
+        "lane": {"type": "string", "minLength": 1}, "note": {"type": "string"},
+        "pins": {"type": "array", "minItems": 1, "items": {"type": "string", "minLength": 1}},
+        "rebuild": {"type": "array", "minItems": 1, "maxItems": 2, "items": {"type": "string", "minLength": 1}}}}}
 # DIRECT-NETS 12-24 (COORD ruling, DIE-S81 brief DIRECT-NETS-VALIDATOR-BRIEF-1224): rigid pairs whose two ends are offset along the face by
 # <= DIRECT_NET_MAX_OFFSET_UM are accepted as direct die nets ONLY if the port id is listed here and the pin-to-pin length (along-face
 # offset + gap: the declared width_um of the port's die channel if it has one, else the gap between the two partitions' facing faces) is
@@ -4510,10 +4574,9 @@ def plan_scope_mode(env=None, trial=False, types=None):
 
 def split_foreign_port_errors(errs, types, raw):
     """OT_PLAN_VALIDATE_SCOPE=type: -> (errors that still refuse, foreign port-geometry errors).  A foreign error is a PORT-GEOMETRY error
-    (exact text patterns above) whose port id is in the plan and that has no end on a partition of the kit's own types (all instances) and
-    lies on no lane that has such a port.  Everything else refuses as today: every non-geometry error, every
-    error of an own port (both ends of an own<->partner port), every port on a lane through an own partition, and every geometry error line that cannot be mapped
-    exactly (port id not in the plan, text not one of the known forms)."""
+    (exact text patterns above) whose port id is in the plan and that has no end on a partition of the kit's own types (all instances).
+    Everything else refuses as today: every non-geometry error, every error of an own port (both ends of an own<->partner port), and every
+    geometry error line that cannot be mapped exactly (port id not in the plan, text not one of the known forms)."""
     keep = set(types or ())
     if not keep:                       # no selection: the whole plan is the kit's, nothing is foreign
         return list(errs), []
@@ -4521,13 +4584,11 @@ def split_foreign_port_errors(errs, types, raw):
     own = {n for n, tn in parts.items() if tn in keep}
     ports = {pr.get("id"): pr for pr in raw.get("ports", [])}
     # exact mapping: a port id that is not in the plan, an end on a partition that is not in the plan, or text that is no known form refuses HERE (not only through validate())
-    # COORD 12-24: only a port with an end on a partition of the own types (ALL their instances) enters the kit, and so does every port of a LANE
-    # that has such a port (the lane's latency table / through-lane is read by the kit).  A partner's other ports do not.
+    # COORD 12-24: only a port with an end on a partition of the own types (ALL their instances) enters the kit.
+    # COORD 12-25 (SVC-HI): a port on a lane THROUGH the own type with both ends on other blocks is foreign too.  The kit takes the lane's cycles
+    # (Plan.lane_natural: stations + boundary flops + fixed + landing cycles), never the position of such a port:
+    # moving all 68 such ports of S81 svc_hi rs t6_rs by 51.84 um left all 373 files of the finished generation byte-identical.
     read = {pid for pid, pr in ports.items() if {(pr.get(k) or {}).get("part") for k in ("src", "dst")} & own}
-    for ln in raw.get("lanes", []):
-        lp = [p for p in ln.get("ports", []) if isinstance(p, str)]
-        if set(lp) & read:
-            read |= set(lp)
     mine, foreign = [], []
     for e in errs:
         m = _PORT_GEOM_ERR.match(e)
@@ -4550,8 +4611,20 @@ def write_foreign_receipt(kit, plan_sha, foreign):
     (kit / PLAN_FOREIGN_FILE).write_text(json.dumps(dict(schema="opentallas.plan_validate_foreign.v1", scope="type", plan_sha256=plan_sha,
                                                          errors=list(foreign)), indent=1) + "\n")
     (kit / PLAN_ERRORS_MARKER).write_text(
-        f"{len(foreign)} port-geometry error(s) of the die plan {plan_sha[:12]} on blocks outside this kit's type and its direct partners were "
+        f"{len(foreign)} port-geometry error(s) of the die plan {plan_sha[:12]} with no end on this kit's type were "
         f"not stopped ({PLAN_SCOPE_ENV}=type, trial kit); see {PLAN_FOREIGN_FILE}.  Never counted, signed off, exported for count or bound.\n")
+
+
+def mark_do_not_count(kit, why, findings):
+    """adds a reason to the kit's DO_NOT_COUNT_PLAN_ERRORS marker, which sign-off, export, backfill, tally and die bind all refuse"""
+    kit = Path(kit)
+    kit.mkdir(parents=True, exist_ok=True)
+    text = "\n".join([f"KNOWN-DEFECT {why}.  Never counted, signed off, exported for count or bound; never export.", *map(str, findings)]) + "\n"
+    for name in (PLAN_ERRORS_MARKER, "DO_NOT_COUNT"):         # DO_NOT_COUNT: the name the counter copy on the hub reads (COUNT 12-25)
+        have = (kit / name).read_text(errors="replace") if (kit / name).is_file() else ""
+        if text not in have:                                  # a marker that is there keeps its text; the same reason stands in it once
+            with (kit / name).open("a") as f:
+                f.write(("\n" if have and not have.endswith("\n") else "") + text)
 
 
 def spare_end_errors(P, use):

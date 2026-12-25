@@ -504,10 +504,13 @@ def test_release_candidates_are_the_frozen_side_of_selected_vs_frozen_markers_on
     assert got == ["_22190_", "u_bound.u_y.r[0][4]"]
 
 
-def test_release_candidates_honour_the_cap_and_sort():
-    rpt = "".join("violation type: Short\n\tsrcs: net:d%03d net:t\n\tbbox = (1, 1) - (2, 2) on Layer M2\n" % i for i in range(300))
-    got = H.release_candidates(rpt, ["t"], cap=200)
-    assert len(got) == 200 and got == sorted(got)
+def many(n):
+    return "".join("violation type: Short\n\tsrcs: net:d%04d net:t\n\tbbox = (1, 1) - (2, 2) on Layer M2\n" % i for i in reversed(range(n)))
+
+
+@pytest.mark.parametrize("n", [200, 201, 297, 2500])
+def test_release_candidates_are_never_cut(n):
+    assert H.release_candidates(many(n), ["t"]) == ["d%04d" % i for i in range(n)]
 
 
 def test_release_extra_nets_escapes_bus_brackets_for_tcl():
@@ -558,9 +561,13 @@ def test_release_pass_routes_only_the_database_checked_nets_and_adopts_a_better_
     run, calls = _runner(ins, 0)
     rec = H.release_pass(ins, ["docker", "run"], ["-e", "OT_HEI_IN=/out/ins.odb"], Path("/ro"), Path("/kit"), "img", "openroad", run,
                          copy=lambda s, d: Path(d).write_text(Path(s).read_text()))
-    assert rec["released"] == 1 and rec["dropped"] == 1 and rec["markers_pass1"] == 7 and rec["markers_pass2"] == 0 and rec["adopted"]
+    assert rec["released"] == 1 and rec["dropped"] == 1 and rec["markers_pass1"] == 7 and rec["adopted"]
+    # FROZEN-PAIR 12-25: the two pairs of frozen nets were not routed again: still open, in the count and in the report every reader takes
+    assert rec["markers_not_judged"] == 2 and rec["markers_pass2"] == 2
+    assert [m[2][1] for m in H.drc_markers((ins / "route" / "hei_drc.rpt").read_text())] == ["net:u_bound.u_y.r[0][254]", "net:data_b"]
     route_cmd = calls[1][0]
-    assert "OT_HEI_EXTRA_NETS={_22190_}" in route_cmd and "OT_ECO_DRT_MAX_ITER=12" in route_cmd and "OT_HEI_IN=/out/pass2/in.odb" in route_cmd
+    own = ("clktrim_13_drv_n", "clktrim_1_drv_n", "clktrim_2_drv_n", "clktrim_7_drv_n", "clktrim_9_drv_n")
+    assert "OT_HEI_EXTRA_NETS=" + " ".join("{%s}" % n for n in ("_22190_", *sorted(own))) in route_cmd and "OT_ECO_DRT_MAX_ITER=12" in route_cmd and "OT_HEI_IN=/out/pass2/in.odb" in route_cmd
     assert (ins / "route" / "hei_routed.odb").read_text() == "pass2" and (ins / "route_pass1" / "hei_routed.odb").read_text() == "pass1"
     assert (ins / "pass2" / "in.odb").read_text() == "pass1"
 
@@ -576,10 +583,56 @@ def test_release_pass_does_nothing_without_markers_or_without_an_accepted_net(tm
     ins = _fake_ins(tmp_path, rpt="")
     run, calls = _runner(ins, 0)
     assert H.release_pass(ins, [], [], Path("/ro"), Path("/kit"), "img", "openroad", run)["skipped"] == "no DRC markers" and not calls
-    ins2 = _fake_ins(tmp_path / "b")
+    ins2 = _fake_ins(tmp_path / "b", rpt="violation type: Short\n\tsrcs: net:d net:e\n\tbbox = (1, 1) - (2, 2) on Layer M2\n")
     run2, calls2 = _runner(ins2, 0, ok=())
     rec = H.release_pass(ins2, [], [], Path("/ro"), Path("/kit"), "img", "openroad", run2)
-    assert "skipped" in rec and len(calls2) == 1          # only the database check ran, no second route
+    assert "skipped" in rec and not calls2                # two frozen nets: no second route
+
+
+def test_release_pass_frees_every_net_the_markers_name_and_says_so(tmp_path, capsys):
+    names = ["d%04d" % i for i in range(297)]               # as many as col_h9_r1 pv4ef1b59c needed
+    ins = _fake_ins(tmp_path, rpt=many(297))
+    (ins / "route" / "selected_nets.txt").write_text("t\n")
+    run, calls = _runner(ins, 0, ok=names)
+    rec = H.release_pass(ins, [], [], Path("/ro"), Path("/kit"), "img", "openroad", run, copy=lambda s, d: Path(d).write_text(Path(s).read_text()))
+    assert (ins / "pass2" / "rel_in.txt").read_text().split() == names
+    assert "OT_HEI_EXTRA_NETS=" + " ".join("{%s}" % n for n in names) in calls[1][0]
+    assert (rec["candidates"], rec["released"], rec["dropped"], rec["markers_not_judged"], rec["markers_pass2"]) == (297, 297, 0, 0, 0)
+    assert "297 frozen net(s) to release, 297 released, 0 refused" in capsys.readouterr().out
+
+
+def test_release_pass_stops_before_a_list_no_command_can_hold(tmp_path, capsys):
+    ins = _fake_ins(tmp_path, rpt=many(20000))
+    (ins / "route" / "selected_nets.txt").write_text("t\n")
+    run, calls = _runner(ins, 0, ok=["d%04d" % i for i in range(20000)])
+    rec = H.release_pass(ins, [], [], Path("/ro"), Path("/kit"), "img", "openroad", run, copy=lambda s, d: Path(d).write_text(Path(s).read_text()))
+    assert "20000 nets to route again" in rec["skipped"] and "STOP, 20000 nets" in capsys.readouterr().out and "adopted" not in rec
+    assert len(calls) == 1 and (ins / "route" / "hei_routed.odb").read_text() == "pass1" and H.drc_markers((ins / "route" / "hei_drc.rpt").read_text())
+
+
+CLOCK_PAIR = "violation type: Short\n\tsrcs: net:clknet_leaf_20_clk net:u_y.r\\[0\\]\\[227\\]\n\tbbox = (195.2230, 177.7320) - (195.2510, 177.7500) on Layer M2\n"
+
+
+def test_a_short_against_a_clock_net_gets_the_own_net_routed_again(tmp_path):
+    """S81-COL col_h9_r1 pv152ea348: pass 1 reported this short, pass 2 fixed both nets and reported 0, the short scan found it"""
+    ins = _fake_ins(tmp_path, rpt=CLOCK_PAIR)
+    (ins / "route" / "selected_nets.txt").write_text("u_y.r\\[0\\]\\[227\\]\n")
+    run, calls = _runner(ins, 0)
+    rec = H.release_pass(ins, [], [], Path("/ro"), Path("/kit"), "img", "openroad", run, copy=lambda s, d: Path(d).write_text(Path(s).read_text()))
+    assert len(calls) == 1 and "OT_HEI_EXTRA_NETS={u_y.r\\[0\\]\\[227\\]}" in calls[0][0]
+    assert rec["own_nets_again"] == 1 and rec["markers_pass2"] == rec["markers_not_judged"] == 0 and rec["adopted"]
+
+
+def test_a_frozen_net_the_database_check_drops_gets_its_partner_routed_again(tmp_path):
+    ins = _fake_ins(tmp_path, rpt="violation type: Short\n\tsrcs: net:u_bound.u_y.r\\[0\\]\\[4\\] net:clktrim_13_drv_n\n\tbbox = (1, 1) - (2, 2) on Layer M2\n")
+    run, calls = _runner(ins, 0, ok=())
+    rec = H.release_pass(ins, [], [], Path("/ro"), Path("/kit"), "img", "openroad", run, copy=lambda s, d: Path(d).write_text(Path(s).read_text()))
+    assert "OT_HEI_EXTRA_NETS={clktrim_13_drv_n}" in calls[1][0] and rec["dropped"] == 1 and rec["markers_pass2"] == 0
+
+
+def test_a_marker_is_not_counted_twice_and_the_pieces_are_the_report():
+    assert "".join(H.marker_blocks(RPT)) == RPT and len(H.marker_blocks(RPT)) == len(H.drc_markers(RPT)) == 7
+    assert H.unjudged_markers(RPT, ["data_b"]) == [b for b in H.marker_blocks(RPT) if "net:data_a" not in b]
 
 
 def test_main_runs_the_release_pass_after_the_frozen_route_only():
@@ -660,3 +713,25 @@ def test_unknown_limit_stays_fail_open_but_says_the_check_was_skipped(capsys):
     assert H.check_ask_floor(None, environ={}) is None
     out = capsys.readouterr().out
     assert "ASK-FLOOR check skipped" in out and "unreadable or unlimited" in out
+
+
+@pytest.mark.parametrize("scale", (1.0, 1e12))
+@pytest.mark.parametrize("slacks", ((20.0, 700.0), (700.0, 20.0)))
+def test_an_endpoint_of_two_path_groups_has_the_room_of_its_worst_row(tmp_path, slacks, scale):
+    """12-25, sle_hc2 pv0d63d22b: ep_tt.tsv holds one row per endpoint and path group; the last one won, 693.55 instead of 262.91"""
+    (tmp_path / "tt").mkdir()
+    (tmp_path / "ff").mkdir()
+    tt = tmp_path / "tt" / "ep_tt.tsv"
+    tt.write_text("endpoint\ttt_setup_slack_ps\n" + "".join(f"u_a/D\t{s * scale}\n" for s in slacks) + f"u_b/D\t{300.0 * scale}\n")
+    (tmp_path / "ff" / "ep_ff.tsv").write_text("endpoint\tstartpoint\tstart_kind\tend_kind\tff_hold_slack_ps\nu_a/D\tu_s/Q\treg\treg\t-5.0\n")
+    assert H.supplied_room(tt, [("u_a/D", 1)], 0.0, 40.0) and not H.supplied_room(tt, [("u_b/D", 1)], 0.0, 40.0)
+    assert H.merge_endpoints(tmp_path, tmp_path / "m.tsv") == 1
+    assert (tmp_path / "m.tsv").read_text().splitlines()[1].split("\t")[5] == "20.000"
+
+
+def test_a_marker_the_second_route_reports_itself_is_counted_once(tmp_path):
+    pair = "violation type: Short\n\tsrcs: net:a net:b\n\tbbox = (1, 1) - (2, 2) on Layer M2\n"      # what _runner's second route reports
+    ins = _fake_ins(tmp_path, rpt=CLOCK_PAIR.replace("u_y.r\\[0\\]\\[227\\]", "clktrim_1_drv_n") + pair)
+    run, _ = _runner(ins, 1)
+    rec = H.release_pass(ins, [], [], Path("/ro"), Path("/kit"), "img", "openroad", run, copy=lambda s, d: Path(d).write_text(Path(s).read_text()))
+    assert rec["markers_not_judged"] == 1 and rec["markers_pass2"] == 1 and (ins / "route" / "hei_drc.rpt").read_text() == pair

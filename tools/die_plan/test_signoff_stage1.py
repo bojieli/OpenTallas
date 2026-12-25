@@ -297,3 +297,21 @@ def test_other_database_pg_verdict_with_evidence_naming_no_database_is_not_bound
     assert signoff.stage1_pg_die_bound(pg, ss, SHA, 5, "5_2_route.json") == (True, "")                  # same database, evidence without a sha: bound
     assert not signoff.stage1_pg_die_bound(dict(pg, odb_sha256="0" * 64), ss, SHA, 5, "5_2_route.json")[0]
     assert not signoff.stage1_pg_die_bound({k: v for k, v in pg.items() if k != "odb_sha256"}, ss, SHA, 5, "5_2_route.json")[0]
+
+
+def test_a_routed_record_carries_the_mark_of_a_partly_judged_plan(tmp_path):
+    """GATE-SCOPE 12-25: the stage-1 record too; the tier does not change"""
+    import json
+
+    import bind_gate_scope as GSC
+    d = _disc(tmp_path)
+    kit = tmp_path / "gskit"
+    kit.mkdir()
+    d["kit"] = str(kit)
+    GSC.write_note(kit, dict(schema=GSC.SCHEMA, state="done", plan_sha256="ab" * 32, bound=["ta"], not_judged={}))
+    clean = signoff.stage1_record(d, tmp_path / "a", scan=_scan(), pg=_pg())
+    GSC.write_note(kit, dict(schema=GSC.SCHEMA, state="done", plan_sha256="ab" * 32, bound=["ta"], not_judged={"glue": ["FAIL X glue"]}))
+    signoff.stage1_record(d, tmp_path / "b", scan=_scan(), pg=_pg())
+    rec = json.loads((tmp_path / "b" / "signoff.json").read_text())
+    assert "plan_gate_scope" not in clean["checks"] and rec["checks"]["plan_gate_scope"]["types"] == ["glue"]
+    assert rec["tier"] == clean["tier"] == "ROUTED" and rec["reasons"] == clean["reasons"]

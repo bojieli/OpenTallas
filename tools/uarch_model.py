@@ -9238,7 +9238,7 @@ def s81_l20_idxrd2_recompose():
     dv_price single-user rate on the CURRENT MU3 geometry with only rom_slots changed (stage-hop cost of the extra
     stages).  Non-layer dies are not slot-law bound (held at 52; sensitivity: scaled + TP4-rounded).  A duplicated
     group copies the dies holding one layer's weights: ceil(layer_dies / 40)."""
-    import subprocess, tempfile
+    import os, subprocess, tempfile
     plan = json.loads((ROOT / "results/arch/s81_l20_1019/parent_model/inputs/current_mu3_plan.json").read_text())
     rows = {}
     for slots in (1130, 1070):
@@ -9250,7 +9250,8 @@ def s81_l20_idxrd2_recompose():
             pl = dict(plan, facts=dict(plan["facts"], rom_slots=slots))
             (Path(td) / "p.json").write_text(json.dumps(pl))
             subprocess.run([sys.executable, str(ROOT / "tools/s81_dv/dv_price.py"), "--plan", str(Path(td) / "p.json"),
-                            "--out", str(Path(td) / "o.json")], check=True, capture_output=True)
+                            "--out", str(Path(td) / "o.json")], check=True, capture_output=True,
+                           env=dict(os.environ, OT_S81_SELECTED_DEFINES="OT_S81SL_KV_TRANSPORT"))     # this record's form, once the default
             pr = json.loads((Path(td) / "o.json").read_text())
         assert pr["geometry"]["stages_from_slots"] == stages
         w = pr["scenarios"]["dv_base"]["workloads"]

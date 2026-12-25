@@ -188,6 +188,13 @@ def record_drc_mark(rec):
     return "record DRC rule FAIL: %s of %s markers (router %s)" % (rule, t.get("report_markers", "?"), t.get("router_drc", "?"))
 
 
+def plan_unjudged_mark(rec):
+    """GATE-SCOPE 12-25 (COORD): -> "PLAN GATE PARTLY UNJUDGED (plan ...): ..." of a record whose kit came from a bind that left findings on other types
+    unjudged (signoff.put_gate_scope_mark), else ''.  A mark, never a count change."""
+    c = ((rec or {}).get("checks") or {}).get("plan_gate_scope")
+    return str(c.get("mark") or "") if isinstance(c, dict) else ""
+
+
 def wire_top(rec):
     """-> the highest metal layer number that carries SIGNAL / CLOCK wire in the record's own route evidence (0 = not recorded).  Read from checks.route_layer.wire_layers
     (signoff.route_layer_check: {"M2": nets, ..., "M11": nets}), else the record's short_scan.wire_layers census; a layer counts only with a non-zero count.  COORD 12-19:
@@ -382,6 +389,7 @@ def classify_record(rec, row, *, clean=False, recheck=None, scans=None, pwr=None
         truth_ok, truth_note = False, hook_note
     out["routed_drc"] = ev["drc_router"] == 0 and truth_ok
     out["record_drc"] = record_drc_mark(rec)
+    out["plan_unjudged"] = plan_unjudged_mark(rec)
     out["wire_top"] = wire_top(rec)
     out["grt_overflow"] = "" if grt_overflow(rec) is None else grt_overflow(rec)
     out["routed_timing"] = out["timing_label"] == "EXTRACTED" and timing_passes(ev)
@@ -1146,7 +1154,9 @@ def classify_all(index_json, coord, cache_path=None, record_cache=None):
     from count_signoff import index_record
     from merged_drc_gate import load_record_dbs
     a = json.loads(Path(index_json).read_text())
-    lines = (a.get("agidock_index_tsv") or "").splitlines()
+    if a.get("agidock_error") or not a.get("agidock_index_tsv"):       # ARCHIVE-LISTING 12-25: a failed listing is not an empty archive
+        raise SystemExit("ARCHIVE LISTING UNUSABLE %s: %s; no tiers written" % (index_json, a.get("agidock_error") or "no agidock_index_tsv"))
+    lines = a["agidock_index_tsv"].splitlines()
     head = lines[0].split("\t")
     rows = [dict(zip(head, ln.split("\t"))) for ln in lines[1:]]
     bodies = record_bodies(a, record_cache)
@@ -1269,7 +1279,7 @@ def rate_lines(items, stamp):
 
 COLS = ("tier", "signed_off", "routed", "routed_drc", "routed_timing", "die", "element", "record", "odb_sha256", "plan", "reason",
         "drc_router", "drc_fresh_check", "short_scan", "short_basis", "power", "power_label", "tt_ps", "ff_ps", "timing_label", "merged_drc", "label", "source", "stage2_record", "tier_basis", "signed_conflict",
-        "routed_evidence", "routed_drc_evidence", "routed_timing_evidence", "src", "repair_unproven", "archive_pending", "generated", "scan_die_um", "deck_mark", "deck_signed", "deck_hold", "record_drc", "wire_top", "grt_overflow", "receipt_binding")     # appended LAST: positional readers of the older columns keep their index
+        "routed_evidence", "routed_drc_evidence", "routed_timing_evidence", "src", "repair_unproven", "archive_pending", "generated", "scan_die_um", "deck_mark", "deck_signed", "deck_hold", "record_drc", "wire_top", "grt_overflow", "receipt_binding", "plan_unjudged")     # appended LAST: positional readers of the older columns keep their index
 
 
 def to_tsv(items):

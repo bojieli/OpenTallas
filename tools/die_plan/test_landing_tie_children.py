@@ -50,7 +50,7 @@ class _P:
         lc = dict(pins=pins, **({"tieable_children": tieable} if tieable else {}))
         self.types = {"T": {"outline_um": [100, 100], "clock": {"landing_contract": lc, "edge_clocks": []}}}
         self.parts = {"a": {"type": "T"}}
-        self.layers = {"M7": 7}
+        self.layers = {"M7": {"dir": "V", "pitch_um": 0.064, "offset_um": 0.032}}   # as in a real plan (landing_contract.on_track)
         self.clock = {"landing_network": {"edges": [], "root_observer": {"part": "a", "module": "m", "fault_port": "f", "ready_port": "r"}}}
 
 

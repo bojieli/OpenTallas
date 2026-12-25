@@ -159,3 +159,11 @@ def test_cli_flag_reaches_write_kit(tmp_path, monkeypatch):
     assert "require_views" not in got
     DT.main(["kit", "p.json", "--out", str(tmp_path / "k"), "--require-views", "a,b"])
     assert got["require_views"] == "a,b"
+
+
+@pytest.mark.parametrize("spec", ["", " ", ","])
+def test_an_empty_option_text_stops_the_kit(tmp_path, cli, spec):
+    """a launch script with an unset variable (--require-views "$X") must not run without the check"""
+    views, pf, vd = inputs(tmp_path)
+    assert "no type named" in stop(kit_args(pf, vd, tmp_path / "k", "--require-views", spec))
+    assert not (tmp_path / "k" / "kit.json").exists()

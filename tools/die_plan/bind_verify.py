@@ -31,6 +31,8 @@ VERIFY_RULES = {
         {"module": "ot_dp_dly_keep", "map": {"q": "d"}, "drop_in": ["clk"], "stages": 1, "stages_param": "D"},
         {"module": "ot_dp_dly_cnt", "map": {"q": "d"}, "drop_in": ["clk", "strap_cnt"],
          "stages": 0, "stages_port": "strap_cnt"},
+        {"module": "ot_dp_dly_ram_cnt", "map": {"q": "d"}, "drop_in": ["clk", "strap_cnt"],      # PAD-RING 12-25: 4 + strap
+         "stages": 4, "stages_port": "strap_cnt", "stages_add": 4},
         {"module": "ot_dp_rsync", "map": {"q": "a"}, "drop_in": ["clk"], "stages": 2, "stages_param": "S"},
         {"module": "ot_dp_rrelay", "map": {"q": "d"}, "drop_in": ["clk"], "stages": 1},
         # KV-D23-REACH reset spine relay copy (reset_replicate form rsync): D stages after the synchroniser, traced through d

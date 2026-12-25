@@ -670,3 +670,22 @@ def test_view_taps_do_not_move_reset_relays():
     T1 = RT.for_type(P1, "fa")
     assert [(r["name"], r["q"], r["xy"]) for r in T1["relays"]] == [(r["name"], r["q"], r["xy"]) for r in base["relays"]]
     assert "view_taps" in P1.types["fa"]["clock"]                                            # restored after the call
+
+
+def test_relay_sites_move_only_named_internal_relays(monkeypatch):
+    """RESET-RELAY-SITES 12-25: reset.relay_sites_um seats an internal relay; same relays, nets and depth; a tap relay or unknown name is refused."""
+    from types import SimpleNamespace
+    monkeypatch.setattr(RT, "relay_um", lambda P, tn: 405.0)
+    T = {"root": [0.0, 0.0], "relays": [dict(name="u_rrl_0", xy=[10.0, 10.0], d="rst_root_n", q="rst_rl_0", depth=1, tap=None, kind="wire"),
+                    dict(name="u_rrl_1", xy=[20.0, 10.0], d="rst_rl_0", q="rst_n_t0", depth=2, tap=0, kind="tap")]}
+    P = lambda sites: SimpleNamespace(types={"a": {"reset": {"relay_sites_um": sites} if sites else {}}})  # noqa: E731
+    base = copy.deepcopy(T)
+    assert RT._relay_sites(P(None), "a", T) is T and T == base
+    M = RT._relay_sites(P({"rst_rl_0": [15, 12]}), "a", T)
+    assert T == base                          # the input (a cached tree) is not changed
+    assert tuple(M["relays"][0]["xy"]) == (15.0, 12.0) and M["relays"][1] == base["relays"][1]
+    for bad in ("rst_n_t0", "rst_rl_9"):
+        with pytest.raises(RT.ResetError):
+            RT._relay_sites(P({bad: [1, 1]}), "a", copy.deepcopy(T))
+    with pytest.raises(RT.ResetError, match="exceeds the reach"):
+        RT._relay_sites(P({"rst_rl_0": [400, 12]}), "a", T)

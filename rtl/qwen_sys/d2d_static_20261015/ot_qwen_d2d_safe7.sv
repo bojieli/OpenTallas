@@ -128,10 +128,19 @@ module ot_qwen_static_slot_ctl_s7 #(parameter integer FW = 548, CW = 16, PW = FW
     reg [PW-1:0] rf;
     reg ea;                         // internal epoch_abort
     wire ea_w;
+`ifdef OT_QC_GS_LINK
+    // S81-RTL-MAIN 12-25: the received frame's CRC check is split at rf (0 cycles), see ot_qwen_crc_split_ne
+    wire [CW-1:0] tx_crc; wire rx_crc_ne;
+    ot_qwen_crc_split_ne #(.DW(FW+19),.CW(CW)) u_rx_crc(.clk(clk),.d_n(p_rx_flit[FW+18:0]),.crc_n(p_rx_flit[PW-1-:CW]),.ne(rx_crc_ne));
+    wire crc_bad=rv && ev && rx_crc_ne;
+`else
     wire [CW-1:0] tx_crc, rx_crc;
+`endif
     ot_qwen_crc_parallel #(.DW(FW+19),.CW(CW)) u_tx_crc(.d(body),.q(tx_crc));
+`ifndef OT_QC_GS_LINK
     ot_qwen_crc_parallel #(.DW(FW+19),.CW(CW)) u_rx_crc(.d(rf[FW+18:0]),.q(rx_crc));
     wire crc_bad=rv && ev && (rx_crc!==rf[PW-1-:CW]);
+`endif
     wire slot_bad=rv && ev && (rf[FW+7:FW]!=={2'b00,es} || rf[FW+17-:8]!==re ||
                          rf[FW+8]!==1'b1 || rf[FW+9]!==1'b0 || rf[FW+18]!==1'b0);
     wire w_at_cmd = |(written & cmd_oh);
@@ -143,8 +152,13 @@ module ot_qwen_static_slot_ctl_s7 #(parameter integer FW = 548, CW = 16, PW = FW
     // PAIR-ELASTIC 12-06: latency-insensitive receive (ot_qwen_slot_land): frames land by their own header, the RX
     // calendar event is the read date.  Cause bits [3:0] = {overwrite, not arrived, format/epoch, crc}.
     wire [3:0] l_fault; wire l_take; wire [FW-1:0] l_data;
+`ifdef OT_QC_GS_LINK
+    ot_qwen_slot_land_gs #(.FW(FW),.CW(CW),.PW(PW)) u_land(.clk(clk),.rst_n(rst_n[0]),.epoch_begin(epoch_begin),.epoch_abort(ea),
+        .rv(rv),.rf(rf),.crc_ne_i(rx_crc_ne),.fslot_n(p_rx_flit[FW+5:FW]),.re(re),.ev(ev),.es(es),.fault(l_fault),.take(l_take),.data(l_data));
+`else
     ot_qwen_slot_land #(.FW(FW),.CW(CW),.PW(PW)) u_land(.clk(clk),.rst_n(rst_n[0]),.epoch_begin(epoch_begin),.epoch_abort(ea),
         .rv(rv),.rf(rf),.rx_crc(rx_crc),.re(re),.ev(ev),.es(es),.fault(l_fault),.take(l_take),.data(l_data));
+`endif
     wire [7:0] new_fault={cmd_wv && (cmd_ov!==1'b1),write_collision,unread_slot,v3 && !p_tx_up,l_fault};
 `else
     wire [7:0] new_fault={cmd_wv && (cmd_ov!==1'b1),write_collision,unread_slot,v3 && !p_tx_up,

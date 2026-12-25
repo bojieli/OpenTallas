@@ -33,9 +33,28 @@ XRT_MODEL = {'cfc3feb9b99bf96dada241b4f6323c116e888eddd25d0ad504f5cde0ba170b64':
              # ONLY for RING_LAND 2, the RF-J form every bound S81 slice uses (XRT_FORMS): bench tools/s81_slice/xrt_rfj_eq.sh, REF_REV 844ead2a8b
              # (= 59a53960), RL 2 / FL 2 / OL 1, PDC 0, HB 0+1, seeds 1+2, every output every cycle PASS; mutants
              # rfj_rpos / rfj_fpos / olat_pos FAIL (receipt epyc7 s81-plan-1/xrtq).  RING_LAND 1 (+1 edge) and 0 (not benched here) stay unqualified.
-             'd2a543e4fd9f25b13ccece85058652ecb9ccae366353738b6da20346e9c030a9': 7}
+             'd2a543e4fd9f25b13ccece85058652ecb9ccae366353738b6da20346e9c030a9': 7,
+             # S81-RTL-MAIN 12-25: main since 1259fd8b5aa = d2a543e4 plus the option OT_S81SL_LI_NORM_JOIN, off by default.  Same bench,
+             # same reference 844ead2a8b, RL 2 / FL 2 / OL 1, PDC 0, HB 0+1, seeds 1+2, 20,000 cycles: every output equal in every cycle;
+             # rfj_rpos / rfj_fpos / olat_pos FAIL for both HB.  Only RING_LAND 2 and only without the option (XRT_OFF).
+             '7f104a20954860bf650a5e8c43b319ce1249d135937f1948e3ebf6cbfe328573': 7}
 # sha -> the RING_LAND forms its XRT_MODEL age was measured for (absent = form-independent, the pre-RF-B sources)
-XRT_FORMS = {'d2a543e4fd9f25b13ccece85058652ecb9ccae366353738b6da20346e9c030a9': {2}}
+XRT_FORMS = {'d2a543e4fd9f25b13ccece85058652ecb9ccae366353738b6da20346e9c030a9': {2},
+             '7f104a20954860bf650a5e8c43b319ce1249d135937f1948e3ebf6cbfe328573': {2}}
+# sha -> options of that source the age was NOT measured with (LI_NORM_JOIN moves the norm partials by one edge: outputs differ in the bench)
+XRT_OFF = {'7f104a20954860bf650a5e8c43b319ce1249d135937f1948e3ebf6cbfe328573': {'OT_S81SL_LI_NORM_JOIN'}}
+
+
+def set_options(name, root):
+    """bare names of every define set for one slice: OT_S81_SELECTED_DEFINES, the selected manifest, the slice's plan row"""
+    import json
+    import re
+    from layer_prog.slice_source import bind_defines, bound_type_defines
+    got = set(bind_defines()) | set(bound_type_defines(name))
+    manifest = os.environ.get('OT_S81_SELECTED_ASBUILT_MANIFEST')
+    if manifest:
+        got |= set(json.loads((Path(root) / manifest).read_text()).get('defines', []))
+    return {re.sub(r'^(?:-D|\+define\+)', '', d).split('=')[0] for d in got}
 
 
 def bound_xrt_ring_land(rtl_dir):
@@ -76,6 +95,9 @@ def source_contract(tree, fallback, instances=None, xrt_ring_land=None):
             form = xrt_ring_land if xrt_ring_land is not None else r.get('xr_ring_land')
             if family == 'XRT' and sha in XRT_FORMS and form not in XRT_FORMS[sha]:
                 raise ValueError(f'unqualified selected XRT landing form RING_LAND {form} of {sha}')
+            off = XRT_OFF.get(sha, set()) & set_options(name, root) if family == 'XRT' else ()
+            if off:
+                raise ValueError(f'selected XRT source {sha[:12]} was not measured with ' + ', '.join(sorted(off)))
             if pins.setdefault(path, sha) != sha:
                 raise ValueError('selected transports disagree on source '+path)
             selected[name] = dict(master=r['xr'], family=family, source_path=path, source_sha256=sha,

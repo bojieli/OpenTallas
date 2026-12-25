@@ -15,6 +15,7 @@
                                    the hub tree against git, the legacy kw38/rt tree against its own HEAD while a unit still
                                    runs it, and each host's active ot-run backend against tools/fleet/ot-run of RT/current.
                                    --post appends DRIFT lines to the review queue when the drift set changes.
+  ot-tools-sync hold add SHA UNTIL REASON | hold list | hold rm SHA    (RT/rt-hold: follow does not promote a main it holds; see hold_lines)
   ot-tools-sync follow             (1-2 min timer, OWNER 11-18) fetch origin/main; when it moved and RT/current is an ancestor of it, run `sync`
                                    (fast-forward only: a main that does not contain RT/current is logged and skipped); no-op otherwise.
   ot-tools-sync status             current version per host.
@@ -2792,9 +2793,9 @@ def requalify(name, root=None):
     return 0
 
 
-def newest_green(cur, full, root=None):
+def newest_green(cur, full, root=None, hold=None):
     """the newest qualified-green candidate strictly after rt/current and on main (fast-forward), else ''"""
-    root = root or RT
+    root = root or RT                                      # hold(g, cur_full) -> a hold line or None: held candidates are skipped (logged HOLD), never promoted
     best, best_n = "", -1
     try:
         cur_full = git("rev-parse", f"{cur}^{{commit}}").strip()
@@ -2810,10 +2811,209 @@ def newest_green(cur, full, root=None):
             continue
         if not (runtime_ancestor(cur_full, g) and runtime_ancestor(g, full)):
             continue
+        h = hold(g, cur_full) if hold else None
+        if h:
+            hold_log_once(g, h, cur)
+            continue
         n = int(git("rev-list", "--count", f"{cur_full}..{g}").strip() or 0)
         if n > best_n:
             best, best_n = g, n
     return best
+
+
+# ---------------------------------------------------------------- RT/rt-hold: a hold on promotion (COORD 12-24)
+# `follow` (a timer, cannot read messages) promoted rt/current to a main COORD had asked, by message only, not to promote.  RT/rt-hold lines:
+# `sha<TAB>until<TAB>reason<TAB>set_by`; '#' and blank lines ignored; sha = 12 hex or `*` (everything); until = YYYY-MM-DD (holds through that UTC day) or YYYY-MM-DDTHH:MMZ,
+# or `release` (12-25: no end date; only `hold rm` ends it).
+# A line matches the candidate main when sha12(candidate) == sha, or the held sha is an ancestor of the candidate and not already in rt/current (everything later that contains it).
+HOLD_LOG_EVERY_S = 3600
+HOLD_ERR_BY = "ot-tools-sync"
+
+
+def hold_file():
+    return RT / "rt-hold"
+
+
+def _hold_until(txt):
+    if txt == "release":
+        return float("inf")
+    for fmt, add in (("%Y-%m-%dT%H:%MZ", 0), ("%Y-%m-%d", 86400)):
+        try:
+            return calendar.timegm(time.strptime(txt, fmt)) + add
+        except ValueError:
+            pass
+    raise ValueError(f"until {txt!r} is not YYYY-MM-DD, YYYY-MM-DDTHH:MMZ or release")
+
+
+def hold_lines(path=None, now=None):
+    """-> [(sha, until_text, reason, set_by)] of the UNEXPIRED, well-formed lines; missing file = [].  An unreadable / undecodable / truncated file or ANY malformed non-comment line
+    -> one synthetic hold on everything (set_by HOLD_ERR_BY) whose reason names the file and the problem"""
+    f = Path(path) if path is not None else hold_file()
+    now = time.time() if now is None else now
+    try:
+        raw = f.read_text()
+        if raw and not raw.endswith("\n"):
+            raise ValueError("truncated: no final newline (writes are whole-file tmp + rename)")
+    except FileNotFoundError:
+        return []
+    except (OSError, ValueError) as e:                     # a file that cannot be read / decoded fails CLOSED: a hold on everything, never "no hold"
+        return [("*", "unreadable", f"HOLD-FILE UNREADABLE {f}: {type(e).__name__}: {e}"[:300], HOLD_ERR_BY)]
+    out = []
+    for n, line in enumerate(raw.splitlines(), 1):
+        if not line.strip() or line.lstrip().startswith("#"):
+            continue
+        c = [x.strip() for x in line.split("\t")]
+        try:
+            if len(c) != 4 or not (c[0] == "*" or re.fullmatch(r"[0-9a-f]{12}", c[0])) or not c[2] or not c[3]:
+                raise ValueError("need sha (12 hex or *), until, reason, set_by")
+            end = _hold_until(c[1])
+        except ValueError as e:
+            return [("*", "unreadable", f"HOLD-FILE MALFORMED LINE {n} in {f}: {line.strip()[:120]}"[:300], HOLD_ERR_BY)]   # a typo must not vanish: fails CLOSED
+        if end > now:
+            out.append((c[0], c[1], c[2], c[3]))
+    return out
+
+
+def _is_ancestor(anc, desc):
+    return S.run(["git", "-C", str(REPO), "merge-base", "--is-ancestor", anc, desc]).returncode == 0
+
+
+def hold_match(full, cur_full="", lines=None, ancestor=None, resolve=None):
+    """-> the first unexpired hold line (sha, until, reason, set_by) that holds candidate `full`, else None"""
+    ancestor = ancestor or _is_ancestor
+    resolve = resolve or (lambda s: git("rev-parse", f"{s}^{{commit}}").strip())
+    for h in (hold_lines() if lines is None else lines):
+        if h[0] == "*" or h[0] == sha12(full):
+            return h
+        try:
+            hf = resolve(h[0])
+        except Exception:                                  # noqa: BLE001 - a sha this clone does not know can only match by equality
+            continue
+        if ancestor(hf, full) and not (cur_full and ancestor(hf, cur_full)):
+            return h
+    return None
+
+
+def hold_spent(cur_full, lines=None, ancestor=None, resolve=None):
+    """-> the unexpired hold lines whose commit rt/current already contains: they hold nothing any more (12-25: a hold was spent by another promoter, unseen,
+    and the next follow promoted an untested main)"""
+    ancestor = ancestor or _is_ancestor
+    resolve = resolve or (lambda s: git("rev-parse", f"{s}^{{commit}}").strip())
+    out = []
+    for h in (hold_lines() if lines is None else lines) if cur_full else ():
+        try:
+            if h[0] != "*" and ancestor(resolve(h[0]), cur_full):
+                out.append(h)
+        except Exception:                                  # noqa: BLE001 - a sha this clone does not know is not in rt/current
+            continue
+    return out
+
+
+def _current_full():
+    try:
+        return git("rev-parse", f"{current()}^{{commit}}").strip() if current() else ""
+    except Exception:                                      # noqa: BLE001 - no clone or an unknown current: nothing can be said about spent lines
+        return ""
+
+
+def hold_log_mark(key, now_ts=None):
+    """True when `key` was not logged within the last hour (state RT/.rt-hold-logged.json)"""
+    now_ts = time.time() if now_ts is None else now_ts
+    sf = RT / ".rt-hold-logged.json"
+    try:
+        st = json.loads(sf.read_text())
+    except (OSError, ValueError):
+        st = {}
+    if key in st and now_ts - st[key] < HOLD_LOG_EVERY_S:
+        return False
+    st = {k: v for k, v in st.items() if now_ts - v < 2 * HOLD_LOG_EVERY_S}
+    st[key] = now_ts
+    try:
+        tmp = RT / f".rt-hold-logged.{os.getpid()}"
+        tmp.write_text(json.dumps(st))
+        os.replace(tmp, sf)
+    except OSError:
+        pass
+    return True
+
+
+def hold_log_once(full, h, cur, now_ts=None):
+    """the HOLD line, once per candidate and hold line per hour"""
+    if not hold_log_mark(f"{sha12(full)}:{h[0]}", now_ts):
+        return False
+    if h[3] == HOLD_ERR_BY and h[1] == "unreadable":
+        log(f"follow: {h[2]}; no promotion; rt/current stays {cur or '-'}")
+    else:
+        log(f"follow: HOLD {sha12(full)} {h[2]} (set by {h[3]} until {h[1]}); rt/current stays {cur or '-'}")
+    return True
+
+
+def hold_write(lines_text):
+    f = hold_file()
+    f.parent.mkdir(parents=True, exist_ok=True)
+    tmp = f.with_name(f".rt-hold.{os.getpid()}.tmp")
+    tmp.write_text(lines_text)
+    os.replace(tmp, f)
+
+
+def hold_cli(args, out=print, who=None):
+    """`hold add SHA UNTIL REASON` / `hold list` / `hold rm SHA`; the file is written whole through tmp + rename"""
+    f = hold_file()
+    who = who or os.environ.get("SUDO_USER") or os.environ.get("USER") or "unknown"
+    sub = args[0] if args else "list"
+    try:
+        raw = f.read_text()
+    except FileNotFoundError:
+        raw = ""
+    except (OSError, ValueError) as e:
+        if sub in ("add", "rm"):
+            out(f"hold {sub}: {f} cannot be read ({type(e).__name__}: {e}); not rewriting it, fix or remove it by hand")
+            return 1
+        raw = ""
+    keep = raw.splitlines()
+    if sub in ("add", "rm"):
+        bad = [h for h in hold_lines() if h[3] == HOLD_ERR_BY and h[1] == "unreadable"]
+        if bad:
+            out(f"hold {sub}: not rewriting {f}: {bad[0][2]}; fix or delete that line by hand first")
+            return 1
+    if sub == "list":
+        out(f"hold file: {f}")
+        lines = hold_lines()
+        spent = hold_spent(_current_full(), lines)
+        for h in lines:
+            out("\t".join(h) + ("\tSPENT: rt/current already contains it, it holds NOTHING" if h in spent else ""))
+        return 0
+    if sub == "add":
+        if len(args) < 4:
+            out("hold add SHA UNTIL REASON   (SHA = 12 hex or *; UNTIL = YYYY-MM-DD, YYYY-MM-DDTHH:MMZ or release = until `hold rm`)")
+            return 2
+        sha, until, reason = args[1], args[2], " ".join(args[3:]).replace("\t", " ")
+        if not (sha == "*" or re.fullmatch(r"[0-9a-f]{12}", sha)):
+            out(f"hold add: SHA must be 12 hex or *: {sha}")
+            return 2
+        try:
+            _hold_until(until)
+        except ValueError as e:
+            out(f"hold add: {e}")
+            return 2
+        if hold_spent(_current_full(), [(sha, until, reason, who)]):
+            out(f"hold add: rt/current already contains {sha}, that line would hold nothing; hold everything: hold add '*' {until} REASON")
+            return 2
+        keep = [l for l in keep if l.split("\t")[0].strip() != sha]
+        keep.append("\t".join((sha, until, reason, who)))
+        hold_write("\n".join(keep) + "\n")
+        out(f"hold added: {sha} until {until}; file {f}")
+        return 0
+    if sub == "rm":
+        if len(args) != 2:
+            out("hold rm SHA")
+            return 2
+        left = [l for l in keep if l.split("\t")[0].strip() != args[1]]
+        hold_write("\n".join(left) + ("\n" if left else ""))
+        out(f"hold removed: {len(keep) - len(left)} line(s) for {args[1]}; file {f}")
+        return 0
+    out("hold: add | list | rm")
+    return 2
 
 
 def follow(hosts=True):
@@ -2855,8 +3055,20 @@ def follow_locked(hosts):
         if not cur_full or S.run(["git", "-C", str(REPO), "merge-base", "--is-ancestor", cur_full, full]).returncode != 0:
             log(f"follow: origin/main {sha12(full)} does not contain rt/current {cur}; not fast-forward, skipped")
             return 0
+    for h in hold_spent(cur_full):
+        if hold_log_mark(f"spent:{h[0]}"):
+            log(f"follow: HOLD-SPENT {h[0]} {h[2]} (set by {h[3]} until {h[1]}): rt/current {cur} already contains it, it holds NOTHING; to hold everything: hold add '*' release REASON")
+    held = hold_match(full, cur_full)                      # COORD 12-24: RT/rt-hold, the timer cannot read messages
+    if held:                                               # the held main is skipped, not the tick: an older qualified-green candidate that does not contain the held commit still goes
+        hold_log_once(full, held, cur)
+        g = newest_green(cur, full, hold=hold_match) if cur and release_mode() == "gated" else ""
+        if not g:
+            return 0
+        rc = sync_guarded(g, hosts, False, operation=sync_locked)
+        log(f"release: promoted qualified {sha12(g)} (main {sha12(full)} is on hold) rc={rc}")
+        return rc
     if release_mode() == "gated":                           # TOOL-RELEASE: an older candidate qualified green while main moved on: promote it first
-        g = newest_green(cur, full) if cur else ""
+        g = newest_green(cur, full, hold=hold_match) if cur else ""
         if g and sha12(g) != sha12(full):
             rc = sync_guarded(g, hosts, False, operation=sync_locked)
             log(f"release: promoted qualified {sha12(g)} (main is {sha12(full)}) rc={rc}")
@@ -2984,7 +3196,7 @@ def main():
 
 def _main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("cmd", choices=["sync", "drift", "status", "prune", "follow", "catchup", "dedupe", "materialize", "requalify", "release-mode"])
+    ap.add_argument("cmd", choices=["sync", "drift", "status", "prune", "follow", "catchup", "dedupe", "materialize", "requalify", "release-mode", "hold"])
     ap.add_argument("shas", nargs="*", help="materialize: commits to build as RT/<sha12> without flipping current")
     ap.add_argument("--hosts", default="", help="materialize: comma-separated hosts to copy to")
     ap.add_argument("--sha", default="")
@@ -2996,7 +3208,30 @@ def _main():
     ap.add_argument("--dry", action="store_true", help="prune: print the snapshots a real run would remove (name, GB, age h) and remove nothing")
     ap.add_argument("--expect-plan", default="", help="prune: refuse (nothing removed) unless the plan fingerprint equals the PLAN line of the dry list")
     a = ap.parse_args()
+    if a.cmd == "hold":
+        return hold_cli(a.shas)
     if a.cmd == "sync":
+        if a.coalesce_latest:                              # the merge hook is automatic, not a hand sync: it honours the hold
+            try:
+                full = fetch_runtime_main()
+                cur = current()
+                cf = git("rev-parse", f"{cur}^{{commit}}").strip() if cur else ""
+                held = hold_match(full, cf)
+            except Exception:                              # noqa: BLE001 - no verdict possible: do not block
+                held = None
+            if held:
+                hold_log_once(full, held, cur)
+                return 0
+        else:
+            try:                                           # explicit sync: ignores the hold, says so
+                full = git("rev-parse", f"{a.sha}^{{commit}}").strip() if a.sha else fetch_runtime_main()
+                cur = current()
+                cf = git("rev-parse", f"{cur}^{{commit}}").strip() if cur else ""
+                held = hold_match(full, cf)
+                if held:
+                    log(f"WARNING: sync {sha12(full)} is on HOLD ({held[2]}; set by {held[3]} until {held[1]}); explicit sync ignores the hold")
+            except Exception:                              # noqa: BLE001
+                pass
         if a.coalesce_latest:
             from functools import partial
             RELEASE_ACTIVE.set(True)                       # TOOL-RELEASE: the merge hook offers main like the follower does
