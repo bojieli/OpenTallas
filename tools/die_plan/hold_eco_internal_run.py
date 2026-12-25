@@ -730,8 +730,8 @@ def route_env(threads, kit, allow_congestion, drt_end_iter, fz_env, die_spots_la
     return env
 
 
-RELEASE_CAP = 200
 RELEASE_END_ITER = 12
+RELEASE_LIST_BYTES = 120000
 _RELEASE_SKIP_NAME = re.compile(r"clk|clock|rst|reset|^VDD|^VSS", re.I)
 
 
@@ -750,10 +750,11 @@ def drc_markers(rpt_text):
     return out
 
 
-def release_candidates(rpt_text, selected, cap=RELEASE_CAP):
+def release_candidates(rpt_text, selected):
     """S81-COL-STAGE2 12-22 (COORD): the frozen nets to release for a second route pass.  A marker between a selected net and a frozen net names that
     frozen net; markers on a cell pin / macro / power net / one net alone, and markers between two selected or two frozen nets, name nothing.  Names that
-    look like a clock or a reset (or a power net) are never released; the database check (release_check.tcl) judges the rest.  Sorted, at most `cap`."""
+    look like a clock or a reset (or a power net) are never released; the database check (release_check.tcl) judges the rest.  Sorted, and always all of them: a list cut at 200
+    left col_h9_r1 pv4ef1b59c, which needed 297, with 176 shorts the second report did not show (COORD 12-25)."""
     sel = {s.replace("\\", "") for s in selected}
     rel = set()
     for _t, _layer, src in drc_markers(rpt_text):
@@ -763,7 +764,7 @@ def release_candidates(rpt_text, selected, cap=RELEASE_CAP):
         flags = [n in sel for n in nets[:2]]
         if any(flags) and not all(flags):
             rel.update(n for n in nets[:2] if n not in sel and not _RELEASE_SKIP_NAME.search(n))
-    return sorted(rel)[:cap]
+    return sorted(rel)
 
 
 def marker_blocks(rpt_text):
@@ -866,7 +867,7 @@ def release_env(env, extra, end_iter=RELEASE_END_ITER):
 
 def release_pass(ins, common, env, ro, kit, image, openroad, runner, copy=shutil.copyfile, end_iter=RELEASE_END_ITER):
     """S81-COL-STAGE2 12-22 (COORD): after a frozen ECO route that ended with DRC markers, release the frozen nets that touch a selected-vs-frozen marker
-    (database-checked, cap 200) and route once more from the routed database (end iteration `end_iter`, default 12).  Measured on col_h9_r1 pva2370bfd: the frozen route
+    (database-checked, all of them) and route once more from the routed database (end iteration `end_iter`, default 12).  Measured on col_h9_r1 pva2370bfd: the frozen route
     ended at 169 violations; releasing 122 nets gave 1432, 47, 19, 0.  The second result replaces ins/route/hei_routed.odb + hei_drc.rpt only if it has fewer
     markers; the first stays in ins/route_pass1.  FROZEN-PAIR 12-25: a marker whose frozen net may not be released gets the ECO's own net routed again, and a
     marker with no net routed again stays in the adopted report and count.  Returns the record for RESULT.json.  `runner(cmd, log)` runs a command and returns its exit code."""
@@ -902,6 +903,13 @@ def release_pass(ins, common, env, ro, kit, image, openroad, runner, copy=shutil
         return rec
     left = unjudged_markers(rpt, ok)
     rec["markers_not_judged"] = len(left)
+    print("RELEASE-PASS: %d marker(s) of pass 1; %d frozen net(s) to release, %d released, %d refused by the database check (pass2/relchk.log); %d own net(s) routed "
+          "again; %d marker(s) not judged again, kept in the count" % (n1, rec["candidates"], rec["released"], rec["dropped"], rec["own_nets_again"], len(left)), flush=True)
+    size = len(release_extra_nets(ok))
+    if size > RELEASE_LIST_BYTES:                           # one argument of a command holds 128 KiB
+        rec["skipped"] = "%d nets to route again, their list of %d bytes does not fit into one command argument (%d): the first result stays" % (len(ok), size, RELEASE_LIST_BYTES)
+        print("RELEASE-PASS: STOP, " + rec["skipped"], flush=True)
+        return rec
     copy(route / "hei_routed.odb", p2 / "in.odb")
     (p2 / "cells.tsv").write_text("capture\tstage\tname\tx_um\ty_um\torient\n")
     (p2 / "route").mkdir(exist_ok=True)
@@ -1310,7 +1318,7 @@ def main(argv=None):
     ap.add_argument("--skip-setup-room", action="store_true", help="with --plan-file: do not judge pre-insert setup room (port-load pins are not endpoints)")
     ap.add_argument("--allow-port-nets", action="store_true", help="with --plan-file: a capture pin on a net that has a block port is allowed")
     ap.add_argument("--allow-congestion", type=int, default=0, metavar="N", help="ECO route: pass -allow_congestion to global_route and fail only when the congestion report counts more than N overflows (OT_HEI_ALLOW_CONGESTION; 0 = off, env OT_HEI_ALLOW_CONGESTION is the default)")
-    ap.add_argument("--release-pass", action="store_true", help="after a frozen ECO route that ended with DRC markers: release the frozen nets that touch a selected-vs-frozen marker (cap 200, database-checked, never clock / reset) and route once more from the routed database, end iteration 12")
+    ap.add_argument("--release-pass", action="store_true", help="after a frozen ECO route that ended with DRC markers: release the frozen nets that touch a selected-vs-frozen marker (all of them, database-checked, never clock / reset) and route once more from the routed database, end iteration 12")
     ap.add_argument("--release-end-iter", type=int, default=RELEASE_END_ITER, metavar="N", help="end iteration of the release pass's second route (OT_ECO_DRT_MAX_ITER, 1-22; default %d); with --release-pass or --release-only" % RELEASE_END_ITER)
     ap.add_argument("--release-only", action="store_true", help="RELEASE-ONLY 12-24: run ONLY the release pass on an existing --out of a frozen ECO run (no insert, no first route, no sign-off tail); refuses when ins/route/hei_routed.odb, hei_drc.rpt, selected_nets.txt or the first route's result are missing, or the original run was not frozen; needs --first-signoff or out/so_first for the /nomcap mount. EXIT CODES of --release-only: 5 = release pass done but the final gates (filler refill, sign-off) have NOT run, never read it as signed; 4 = obstruction count differs; 3/other = refusal (SystemExit text); 0 is never returned")
     ap.add_argument("--release-only-force-tail-exists", action="store_true", help="with --release-only: go on although so_run / so_out / fill.log exist (the first-pass database may then have been refilled and the sign-off was measured on it); recorded in RELEASE-ONLY.json")
