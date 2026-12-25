@@ -183,6 +183,36 @@ def test_floor_by_phase_and_size():
     assert H.ROUTE_FLOOR_ON is False and f("route", 1.0e9) == 95            # off until the peaks of the insert and the refill are measured
 
 
+@pytest.mark.parametrize("name, column", [
+    ("dp_col_h9_r0_p6__t1__pv082a7609", True), ("col_h10_r2__t1__clac068e56", True), ("col_h9_r1__t1", True), ("ot_s81sl_leaf__t15", False),
+    ("dp_sle_col_h9_r1__t1", False), ("col_pg3", False), ("cbn_col_h9", False), ("col_h9_r1x__t1", False)])
+def test_what_a_column_is(name, column):
+    assert H.is_column(name) is column
+
+
+def test_the_column_floor_is_the_highest_peak_plus_a_quarter(monkeypatch):
+    assert max(gb for gb, _ in H.COLUMN_PEAKS_GB.values()) * 1.25 <= H.column_floor_gb() == 60
+    assert all(H.is_column(n) for n in H.COLUMN_PEAKS_GB)
+    monkeypatch.setitem(H.COLUMN_PEAKS_GB, "col_h1_r1__t1", (60.0, "test"))
+    assert H.column_floor_gb() == 75                                         # a higher peak raises the floor by itself
+    assert [H.ask_floor_gb(p, b, column=True) for p in ("whole", "route", "signoff") for b in (None, 3e9)] == [75] * 6
+
+
+def test_main_lets_a_column_in_at_its_own_floor_only(world, monkeypatch):
+    monkeypatch.delenv("OT_HEI_ALLOW_SMALL_ASK", raising=False)
+    args = list(world.first) + ["--out", str(world.tmp / "o"), "--stop-after-route"]
+    col = list(args)
+    col[col.index("--name") + 1] = "dp_col_h9_r0_p6__t1__pv082a7609"
+    for limit, a, ok in ((60, args, False), (59, col, False), (60, col, True)):
+        monkeypatch.setattr(H, "own_memory_limit_gb", lambda *x, **k: float(limit))
+        if ok:                                                               # past the floor: stopped by the next check, this world's insert has another name
+            with pytest.raises(SystemExit, match="needs a matching legal insert"):
+                H.main(a)
+        else:
+            with pytest.raises(SystemExit, match="refusing, this job's memory limit is %d" % limit):
+                H.main(a)
+
+
 @pytest.mark.parametrize("on, limit, stops", [(False, 80, True), (True, 80, False), (True, 60, True)])
 def test_main_uses_the_floor_of_the_route_job(world, monkeypatch, on, limit, stops):
     monkeypatch.setattr(H, "ROUTE_FLOOR_ON", on)
