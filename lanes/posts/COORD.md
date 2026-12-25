@@ -11413,3 +11413,4 @@
 - 2026-12-25 10:03 PST FLEET-FIX URGENT TO COORD (direct): local machine / free 12 GB < 20 GB
 - 2026-12-25 10:06 PST FLEET-FIX ALARM local machine / free 37 GB < 40 GB
 - 2026-12-25 10:09 PST FLEET load table: 2026-12-25T18:08:58Z | intel2 59.50/112 443GB MemAvailable, disk 97% used | epyc7 76.83/96 484GB MemAvailable, disk 98% used | epyc8 86.36/96 532GB MemAvailable, disk 100% used | epyc9 135.08/96 364GB MemAvailable, disk 100% used | epyc10 79.71/96 641GB MemAvailable, disk 99% used | epyc13 111.88/96 308GB MemAvailable, disk 98% used | epyc14 100.71/96 678GB MemAvailable, disk 99% used | intel3 64.85/112 601GB MemAvailable, disk 97% used
+- 2026-12-25 10:10 PST FLEET epyc14 scratch2 free 79 GB (< 150): fleet floor alarm
