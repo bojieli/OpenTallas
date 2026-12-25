@@ -4978,3 +4978,9 @@
   - 01:50Z epyc9 KW_FAIL run_dry.log QC-REBUILD/w2104_gen lane=QC-REBUILD | KW_FAIL kit_rtl: bind: PLAN-PACKAGE WARNING plan folder /srv/opentallas-scratch2/claude/QC-REBUILD/cla4f_s2/pl
   - 01:56Z epyc14 containers 3 containers exit=137 (names in ot-deaths.log) lane=? | last: dpkit-dsdv_slice_c1x_C__t7-2302249 exit=137 oth-ubuntu-2301845-1798163217
 - 2026-12-24 18:18 PST FLEET-FIX [FLEET-FIX -> COORD] 02:18Z epyc9 scratch2 free 294.4 GB (+8.1 GB/h since watch start); epyc8 scratch2 free 156 GB; epyc9 root 153 GB free; OVFSTOP-10 compress job: files/GB orig/GB zst = 82 56.0042 6.40693; last manifest line: DONE 2026-12-23T18:1
+- 2026-12-24 18:19 PST FLEET-FIX 30-min disk line 02:19:14Z (epyc7/8 DISK-3, epyc14 DISK-2)
+  epyc9 ? GB free, change n/a GB, top writer: no process >1 MB/min (container/overlay writes not per pid)
+  epyc10 ? GB free, change n/a GB, top writer: no process >1 MB/min (container/overlay writes not per pid)
+  epyc13 ? GB free, change n/a GB, top writer: no process >1 MB/min (container/overlay writes not per pid)
+  intel2 ? GB free, change n/a GB, top writer: no process >1 MB/min (container/overlay writes not per pid)
+  intel3 ? GB free, change n/a GB, top writer: no process >1 MB/min (container/overlay writes not per pid)
