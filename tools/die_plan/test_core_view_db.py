@@ -373,3 +373,9 @@ END core
     new, rec = C.repair(view(tmp_path, text=lef), t)
     assert rec["pins_trimmed"] == ["a"] and rec["line_ends_closed"] == 1
     assert V.summary(new) == {} and C.compare(C.parse_lef(new), t)["ok"]
+
+
+@pytest.mark.parametrize("name,view,db", (("dsfd_coll_lane_e_safe8_ntf.lef", "166ae9865553", "60046b98047d"), ("dsfd_coll_lane_w_safe8_ntf.lef", "8b80884ba3f8", "251f67210279")))
+def test_every_listed_view_of_a_collective_lane_ends_at_its_trimmed_build(name, view, db):
+    """12-25: one build per lane core (24 nm clock pin)"""
+    assert {(r["sha256"][:12], r["db_sha256"][:12]) for (n, _s), r in C.table().items() if n == name} == {(view, db)}
