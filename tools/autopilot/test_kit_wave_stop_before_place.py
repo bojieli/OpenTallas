@@ -29,7 +29,9 @@ class Fake:
             p = REAL_RUN(argv, capture_output=True, text=True, timeout=60)
             return SimpleNamespace(returncode=p.returncode, stdout=p.stdout, stderr=p.stderr)
         out = ""
-        if "stack13_postgen" in s:
+        if "KW_KIT_HASH" in s:
+            out = "KW_KIT_HASH " + "a" * 64 + "\n"
+        elif "stack13_postgen" in s:
             out = "STACK13_POSTGEN PRESENT /w/gen/T: stack13_kit.json present\n"
         elif "KW_GEOM_TOOLS_OK" in s:
             out = re.search(r"KW_GEOM_TOOLS_OK [0-9a-f]{16}", s).group(0) + "\n"
@@ -92,3 +94,41 @@ def test_stop_before_place_fails_when_the_record_cannot_be_written(tmp_path):
     with patch.object(KW, "write_env_provenance", lambda *a, **k: "boom"):
         rc, res, fake, kit = go(tmp_path, stop_before_place=True)
     assert rc != 0 and res.get("verdict") != "DRY-PASS"
+    assert res.get("stage") == "env_provenance" and "ENV-PROVENANCE boom" in json.dumps(res)
+
+
+def test_stop_before_place_does_not_claim_the_dedup_identity(tmp_path):
+    claims = []
+
+    def claim(*a, **k):
+        claims.append(a)
+        return "owner", "T"
+    with patch.object(KW, "ident_claim", claim):
+        rc, res, fake, kit = go(tmp_path, stop_before_place=True, dedup_group="g1")
+    assert rc == 0 and res["stage"] == "kit_ready"
+    assert claims == [] and not any("KW_KIT_HASH" in c for c in fake.calls)
+
+
+def test_dedup_group_is_still_claimed_without_the_switch(tmp_path):      # control: the guard above is what keeps the claim away
+    claims = []
+
+    def claim(*a, **k):
+        claims.append(a)
+        return "owner", "T"
+    with patch.object(KW, "ident_claim", claim):
+        go(tmp_path, dedup_group="g1")
+    assert len(claims) == 1
+
+
+def test_stop_before_place_under_explicit_resume_stops_before_the_resume_step(tmp_path):
+    calls = []
+
+    def prep(sp, K, prun, run, remote, res):
+        calls.append(K)
+        return "cts"
+    private = {"lane": "X"}
+    with patch.object(KW, "resume_prepare", prep), patch.object(KW, "private_plan_visual_policy", lambda sp: ""), patch.object(KW, "private_spec_stale", lambda *a, **k: ""):
+        rc, res, fake, kit = go(tmp_path, stop_before_place=True, private=private, resume_from={"latest_start": "cts"})
+    assert rc == 0, res
+    assert res["stage"] == "kit_ready" and (kit / "kit_env_provenance.json").is_file()
+    assert calls == [] and not any(PLACE.search(c) for c in fake.calls)       # the explicit resume step (resume_prepare) never ran

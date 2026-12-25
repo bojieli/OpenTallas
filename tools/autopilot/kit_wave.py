@@ -14930,6 +14930,9 @@ def _run_item(spec_path, resume_reviewed=False, prepared=None, *, active_work):
 
     def place_prepared_kit(runner, core):
         _dg = sp.get("dedup_group") or ""
+        if _dg and sp.get("stop_before_place"):       # STOP-BEFORE-PLACE: this unit never places, so it must not claim the kit identity as owner (later identical kits would DEDUP onto it)
+            print(f"KW_DEDUP_IGNORED {T}: spec stop_before_place; dedup_group {_dg} not claimed", flush=True)
+            _dg = ""
         if _dg:                                       # WF-1 11-14 (friction 7): one build per kit identity
             try:
                 _hrc, _ht = run("kit_identity", remote(f"python3 -I -c {q(KIT_HASH_PY)} {q(K)} {q(T)}"), idempotent=True)
