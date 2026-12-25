@@ -84963,3 +84963,13 @@ intel3: ok
 - OPS-LANE 08:24 PST trend: intel3 scratch2 116833 MB.
 - 2026-12-25 08:24 PST DIED [S81-LEAF] ot-run oth-ubuntu-3064170-1798214904 on mighty-parakeet: rc=7 after 956 s, ended 16:24:17, log /srv/opentallas-scratch2/claude/S81-LEAF-PATHS/t28b/B/t71.log, cmd: --mem 75 --threads 8 --hosts epyc13 --strict-host --dir /srv/opentallas-scratch2/claude/S81-LEAF-PATHS/t28b/B/t71 -- env RTF=RT.d050 bash /s | class=RUNTIME-INPUT-MISSING cause=FileNotFoundError: [Errno 2] No such file or directory: 'bound/bind_report.json' | evidence=./bound/plan_gate_pre.log: PRE-TIME START REMAPBASE (PRE at 0 s) ./bound/plan_gate_pre.log: PRE-TIME START PENDING-COVERED (PRE at 0 s)
 - 2026-12-25 08:24 PST DISK-RATE intel2 /srv/opentallas-scratch2: free 107 GB, falling 60 GB/h, floor 50 GB in 0.9 h (state 3, was 1) LSOF+L1 holders: none (>=10 MB) on /srv/opentallas-scratch2 TOP-WRITERS on intel2 (written last hour): moved 21 GB/h; KV-HG 8 GB/h; private 8 GB/h units oth-ubuntu-3295118-1798214485; XS4-RTL 6 GB/h; S81-COL-STAGE2 5 GB/h units oth-ubuntu-1035251-1798117896 AUTO-RETIRE rc 0: df before: 100G / df after: 100G; deleted 0,  ALERT top writer lane moved (/srv/opentallas-scratch2/claude/moved, 21 GB written in the last hour) on intel2: its scratch falls to the floor within the hour; ot-run logs an ADVISORY line for new work under it but still admits it (disk is not an admission limit, owner 12-13); nothing is held or stopped; running units untouched (cron disk_rate.py; read-only)
+- 2026-12-25 08:25 PST FLEET disk hourly (scratch2 used%, avail): epyc8 99% 111G; epyc14 99% 128G; epyc9 99% 103G; epyc10 99% 127G; epyc7 99% 120G; intel3 97% 113G;
+# UNIT-FAIL 2026-12-25 08:25:01 (hourly; failed systemd user/system units per live host)
+intel2: count-alarm.service,count-hourly-hub.service,ff-watch.service
+epyc7: ok
+epyc8: oth-ubuntu-905322-1798215619.scope
+epyc9: ok
+epyc10: ok
+epyc13: ok
+epyc14: ok
+intel3: ok
