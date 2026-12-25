@@ -14,7 +14,8 @@
 // PASS = m 0 mismatching cycles AND ml, mq caught AND every bank written by a PC writer and by ROWS AND every read lane
 // has nonzero reads AND (ROWX = 1) export reads and same-bank double reads > 0 AND f fault cycles <= 10 % of checks.
 // plusargs as tb_svc_att_cut_prog (+seed= +nop= +po_k= +pvo_k= +gogap= +lat= +latr= +wrst= +hwn=) + +xwait= (cycles
-// between ROWS and the export frame).
+// between ROWS and the export frame).  +nsel= selected rows of every op, +ownm= every n-th of them is held here, +pc1=1 all of
+// those in PC 0: with slow reads (+lat=) this fills the fetch FIFO (full_stalls of RDP_COV; run_att_timing_opts.sh).  +diepos=1: CFG [57], die position 0 valid.
 module tb_svc_att_land_prog;
     parameter integer ROWX = 0;
     parameter integer MAXCYC = 60000;
@@ -30,7 +31,7 @@ module tb_svc_att_land_prog;
     reg clk = 0; always #0.5 clk = ~clk;
     reg rst_n = 0;
     integer XWAIT = 300, OWNM = 3, XE = 0;
-    integer cyc = 0, SEED = 1, NOP = 4, PO_K = 200, PVO_K = 250, GOGAP = 300, LAT = 6, LATR = 8, WRST = 1, HWN = 24;
+    integer cyc = 0, SEED = 1, NOP = 4, PO_K = 200, PVO_K = 250, GOGAP = 300, LAT = 6, LATR = 8, WRST = 1, HWN = 24, NSX = 0, OWNX = 0, PC1 = 0, DPOS = 0;
     // ---------------------------------------------------------------- stimulus
     reg q_v = 0; reg [511:0] q_d = 0; reg hw_v = 0; reg [290:0] hw_d = 0;
     reg [1:0] qrk = 0, qwd = 0, qrv = 0; reg [511:0] qr_data = 0; reg [33:0] qr_tag = 0; reg [7:0] qr_beat = 0;
@@ -66,17 +67,19 @@ module tb_svc_att_land_prog;
         if ($value$plusargs("latr=%d", LATR)) ;
         if ($value$plusargs("wrst=%d", WRST)) ;
         if ($value$plusargs("hwn=%d", HWN)) ;
+        if ($value$plusargs("nsel=%d", NSX)) ; if ($value$plusargs("ownm=%d", OWNX)) ; if ($value$plusargs("pc1=%d", PC1)) ;
+        if ($value$plusargs("diepos=%d", DPOS)) ;
         if ($value$plusargs("xwait=%d", XWAIT)) ;
         rp = 32'h9E37_79B9 ^ SEED; rh = 32'h85EB_CA6B ^ (SEED << 3); rm = 32'hC2B2_AE35 ^ (SEED << 7);
         idle(8); rst_n = 1'b1; idle(30);
         for (o = 0; o < NOP; o = o + 1) begin
-            WC = (o % 2 == 0) ? 12 : 7; NS = (o % 2 == 0) ? 40 : 25; WF = (o % 2 == 0) ? 100 : 125;
+            WC = (o % 2 == 0) ? 12 : 7; NS = NSX != 0 ? NSX : (o % 2 == 0) ? 40 : 25; WF = (o % 2 == 0) ? 100 : 125;
             US = (o % 2 == 0) ? 3 : 9; TG = (o % 2 == 0) ? 8'h5a : 8'h21;
-            T = WC + NS; NPW = (T + 3) / 4; OWNM = (ROWX != 0 && o % 2 == 0) ? 4 : 3;
+            T = WC + NS; NPW = (T + 3) / 4; OWNM = OWNX != 0 ? OWNX : (ROWX != 0 && o % 2 == 0) ? 4 : 3;
             PO = 2 * T + PO_K; PVO = PO + 2 * NPW + 8 * ((T + 31) / 32) + PVO_K;
             $display("PROG op=%0d T=%0d wcount=%0d nsel=%0d wfirst=%0d user=%0d tag=%02h PO=%0d PVO=%0d cyc=%0d", o, T, WC, NS, WF, US, TG, PO, PVO, cyc);
             // CFG: WB 0x100, ST valid 0, ALLQ, PV identity owner {user, tag} valid
-            w = 0; w[29:0] = 30'h100; w[32] = 1'b1; w[31:30] = 2'd0; w[54] = 1'b1; w[53] = 1'b1; w[50:33] = {10'(US), TG};
+            w = 0; w[29:0] = 30'h100; w[32] = 1'b1; w[31:30] = 2'd0; w[54] = 1'b1; w[53] = 1'b1; w[50:33] = {10'(US), TG}; if (DPOS != 0) w[57] = 1'b1;
             word(hdr(4'd12, 12'd0, w, 1'b1)); n_frames = n_frames + 1; idle(2);
             // OWN_ROW x WC: the window slots WF .. WF + WC - 1 of user US
             for (r = 0; r < WC; r = r + 1) begin
@@ -96,7 +99,7 @@ module tb_svc_att_land_prog;
             // else held by another die of this stack (r % 3 == 1) or another stack (r % 3 == 2)
             for (r = 0; r < NS; r = r + 1) begin
                 rp = xs(rp);
-                if (r % OWNM == 0) sid_g[r] = {11'(rp), 12'(3 * r + o), 1'(r >> 1), 2'd0, 2'd0, 4'(r % 16)};
+                if (r % OWNM == 0) sid_g[r] = {11'(rp), 12'(3 * r + o), PC1 != 0 ? 1'b0 : 1'(r >> 1), 2'd0, 2'd0, 4'(r % 16)};
                 else if (r % OWNM == 1) sid_g[r] = {11'(rp), 12'(rp >> 11), 1'(rp), 2'd0, 2'd1, 4'(rp)};
                 else sid_g[r] = {11'(rp), 12'(rp >> 11), 1'(rp), 2'd2, 2'(rp), 4'(rp)};
             end

@@ -541,6 +541,11 @@ module dsdv_svc_att #(
     reg [3:0] cr [0:1];
     reg [15:0] wk [0:1]; reg [4:0] wk_w [0:1], wk_r [0:1];   // write-kind FIFO (1 = host) for the wd pulses
     reg [1:0] iss_host;
+    // SVC-WQNE (SVC-RTL 12-25, -DOT_SVC_WQ_NE; undefined = as built): "queue q of PC p holds a request" as a register, with exactly the value
+    // of wq_w != wq_r at every edge, so the choice of the request starts at one flop per queue instead of a 4-bit compare.  0 cycles.
+`ifdef OT_SVC_WQ_NE
+    reg [1:0] wq_ne [0:2];
+`endif
     integer p, c3;
     reg [340:0] nreq [0:1]; reg [1:0] nv; reg [2:0] npop [0:1]; reg [1:0] nwin, nsc, nf;
     reg [25:0] e; reg [11:0] o144;
@@ -550,13 +555,25 @@ module dsdv_svc_att #(
             nreq[p] = '0; nv[p] = 1'b0; npop[p] = 3'd7; nwin[p] = 1'b0; nsc[p] = 1'b0; nf[p] = 1'b0;
             if (cr[p] != 0) begin
 `ifdef OT_SVC_ATT_MEM_MACRO
+`ifdef OT_SVC_WQ_NE
+                if (wq_ne[2][p]) begin nv[p] = 1; nreq[p] = WQ_RDREG ? '0 : wq_hd[2][p]; npop[p] = 3'd2; end
+                else if (wq_ne[0][p]) begin nv[p] = 1; nreq[p] = WQ_RDREG ? '0 : wq_hd[0][p]; npop[p] = 3'd0; end
+                else if (wq_ne[1][p]) begin nv[p] = 1; nreq[p] = WQ_RDREG ? '0 : wq_hd[1][p]; npop[p] = 3'd1; end
+`else
                 if (wq_w[2][p] != wq_r[2][p]) begin nv[p] = 1; nreq[p] = WQ_RDREG ? '0 : wq_hd[2][p]; npop[p] = 3'd2; end
                 else if (wq_w[0][p] != wq_r[0][p]) begin nv[p] = 1; nreq[p] = WQ_RDREG ? '0 : wq_hd[0][p]; npop[p] = 3'd0; end
                 else if (wq_w[1][p] != wq_r[1][p]) begin nv[p] = 1; nreq[p] = WQ_RDREG ? '0 : wq_hd[1][p]; npop[p] = 3'd1; end
+`endif
+`else
+`ifdef OT_SVC_WQ_NE
+                if (wq_ne[2][p]) begin nv[p] = 1; nreq[p] = wq[2][p][wq_r[2][p][2:0]]; npop[p] = 3'd2; end
+                else if (wq_ne[0][p]) begin nv[p] = 1; nreq[p] = wq[0][p][wq_r[0][p][2:0]]; npop[p] = 3'd0; end
+                else if (wq_ne[1][p]) begin nv[p] = 1; nreq[p] = wq[1][p][wq_r[1][p][2:0]]; npop[p] = 3'd1; end
 `else
                 if (wq_w[2][p] != wq_r[2][p]) begin nv[p] = 1; nreq[p] = wq[2][p][wq_r[2][p][2:0]]; npop[p] = 3'd2; end
                 else if (wq_w[0][p] != wq_r[0][p]) begin nv[p] = 1; nreq[p] = wq[0][p][wq_r[0][p][2:0]]; npop[p] = 3'd0; end
                 else if (wq_w[1][p] != wq_r[1][p]) begin nv[p] = 1; nreq[p] = wq[1][p][wq_r[1][p][2:0]]; npop[p] = 3'd1; end
+`endif
 `endif
                 else if (wr_on[p]) begin
                     nv[p] = 1; nwin[p] = 1;
@@ -579,6 +596,25 @@ module dsdv_svc_att #(
             end
         end
     end
+
+`ifdef OT_SVC_WQ_NE
+    // next state of each bit from the pointers' flops, selected by push and pop: the pointers move exactly as in the clocked block below
+    for (genvar gwq = 0; gwq < 3; gwq = gwq + 1) begin : g_wqne
+        for (genvar gwp = 0; gwp < 2; gwp = gwp + 1) begin : g_p
+            wire psh = wpush[gwq] && wpush_pc[gwq] == 1'(gwp);
+            wire pop = nv[gwp] && npop[gwp] == 3'(gwq);
+            wire [3:0] w0 = wq_w[gwq][gwp], w1 = w0 + 4'd1, r0 = wq_r[gwq][gwp], r1 = r0 + 4'd1;
+            wire n_keep = psh ? w1 != r0 : w0 != r0, n_pop = psh ? w1 != r1 : w0 != r1;
+            always @(posedge clk or negedge rn_a)
+                if (!rn_a) wq_ne[gwq][gwp] <= 1'b0;
+`ifdef OT_SVC_WQ_NE_MUT
+                else wq_ne[gwq][gwp] <= n_keep;                                      // bench negative control: a pop does not empty the queue
+`else
+                else wq_ne[gwq][gwp] <= pop ? n_pop : n_keep;
+`endif
+        end
+    end
+`endif
 
     // ------------------------------------------------------------------ landing (slot-addressed: no overflow)
 `ifndef OT_SVC_ATT_LAND_SRAM
@@ -635,6 +671,17 @@ module dsdv_svc_att #(
     wire [MWP-1:0] mw_p0 = q_d;
     wire [MWR-1:0] mw_r0 = {qr_data, qr_tag, qr_beat};
     wire [MWS-1:0] mw_s0 = {rw_slot, rw_bits, rk_m0 && rk_m1, rk_rank >= nsel};
+    // SVC-LANDX (SVC-RTL 12-25, -DOT_SVC_LANDX=K, 1 <= K < MWX, landing SRAM form only; undefined = as built): the landing write of a
+    // PC response (slot adder, 144-bit row shift, enable) is computed K stages in front of the end of MWX and travels finished
+    // through its own K kept stages to the memory, instead of adder + shift + the whole way in one cycle.  Same edge, 0 cycles.
+    // wcount is read K edges earlier: it moves only at a WIN_LOAD outside a job, and no response of a job is on its way then.
+`ifdef OT_SVC_LANDX
+    localparam integer LANDX = `OT_SVC_LANDX;
+    generate if (LANDX < 1 || LANDX >= MWX) begin : g_bad_landx
+        $error("dsdv_svc_att: OT_SVC_LANDX must be 1 .. OT_SVC_MWX - 1");
+    end endgenerate
+    wire [1:0] y_rv; wire [511:0] y_rd; wire [33:0] y_rt; wire [7:0] y_rb;       // the response K stages before the end
+`endif
     generate if (MWX > 0) begin : g_mwx
         wire [6*(MWX+1)-1:0] cv; wire [MWQ*(MWX+1)-1:0] cq; wire [MWP*(MWX+1)-1:0] cp; wire [MWR*(MWX+1)-1:0] cr_; wire [MWS*(MWX+1)-1:0] cs_;
         assign cv[5:0] = mw_v0; assign cq[MWQ-1:0] = mw_q0; assign cp[MWP-1:0] = mw_p0; assign cr_[MWR-1:0] = mw_r0; assign cs_[MWS-1:0] = mw_s0;
@@ -657,6 +704,10 @@ module dsdv_svc_att #(
         assign {m_rd, m_rt, m_rb} = cr_[MWR*MWX +: MWR];
 `endif
         assign {m_rws, m_rwb, m_rk2, m_rkr} = cs_[MWS*MWX +: MWS];
+`ifdef OT_SVC_LANDX
+        assign y_rv = cv[6*(MWX - LANDX) + 2 +: 2];
+        assign {y_rd, y_rt, y_rb} = cr_[MWR*(MWX - LANDX) +: MWR];
+`endif
     end else begin : g_mwx0
         assign {m_qv, m_pv, m_rv, m_rwv, m_rkv} = mw_v0; assign {m_qa, m_qd} = mw_q0; assign m_pd = mw_p0;
         assign {m_rd, m_rt, m_rb} = mw_r0; assign {m_rws, m_rwb, m_rk2, m_rkr} = mw_s0;
@@ -790,10 +841,45 @@ module dsdv_svc_att #(
 `ifdef OT_SVC_ATT_LAND_SRAM
     wire [2:0] land_we;
     wire [29:0] land_wa;
+`ifdef OT_SVC_LANDX
+    wire [19:0] y_slot;                              // slot of the SEL row that lands now, per PC (= wcount + tag)
+`endif
     wire [767:0] land_wd;
     wire [NL*12-1:0] land_ra;
     wire [NL*256-1:0] lrd;
     for (genvar pc = 0; pc < 2; pc = pc + 1) begin : g_land_pc
+`ifdef OT_SVC_LANDX
+        reg [255:0] yhold;                           // hold[pc] as it is K edges earlier
+        always @(posedge clk) if (y_rv[pc] && is_sel && beat == 4'd0) yhold <= data;
+        wire [16:0] tg = y_rt[17*pc +: 17];
+        wire [3:0] beat = y_rb[4*pc +: 4];
+        wire [255:0] data = y_rd[256*pc +: 256];
+        wire [511:0] pair_data = {data, yhold};
+        wire rv = y_rv[pc];
+        wire [11:0] offset = 12'(tg[13:10]) * 12'd144;
+        wire is_win = tg[16:15] == 2'd0;
+        wire is_sel = tg[16:15] == 2'd2;
+        wire w_we = rv && (is_win || (is_sel && ((beat == 4'd0 &&
+                                   32'(offset[7:0]) + 144 <= 256) || beat == 4'd1)));
+        wire [9:0] w_wa = is_win ? {2'd0, tg[7:0]} : 10'(wcount) + tg[9:0];
+        wire [143:0] sel_data = beat == 4'd0 ? 144'(data >> offset[7:0]) :
+                                144'(pair_data >> offset[7:0]);
+        wire [255:0] w_wd = is_win ? data : {112'd0, sel_data};
+        wire [LANDX:0] ce; wire [(LANDX + 1)*276-1:0] cw;
+        assign ce[0] = w_we; assign cw[275:0] = {w_wa, w_wa, w_wd};      // the slot twice: memory address and pres index
+        for (genvar gl = 1; gl <= LANDX; gl = gl + 1) begin : g_x
+            ot_hdc_v41x_kreg #(.W(1), .R(1)) u_e (.clk(clk), .rst_n(rn_a), .d(ce[gl-1]), .q(ce[gl]));
+            ot_hdc_v41x_kreg #(.W(266)) u_w (.clk(clk), .rst_n(1'b1), .d(cw[276*(gl-1) +: 266]), .q(cw[276*gl +: 266]));
+            ot_hdc_v41x_kreg #(.W(10)) u_p (.clk(clk), .rst_n(1'b1), .d(cw[276*(gl-1) + 266 +: 10]), .q(cw[276*gl + 266 +: 10]));
+        end
+`ifdef OT_SVC_LANDX_MUT
+        assign land_wd[256*pc +: 256] = cw[276*(LANDX-1) +: 256];                    // bench negative control: the row one stage short
+`else
+        assign land_wd[256*pc +: 256] = cw[276*LANDX +: 256];
+`endif
+        assign land_we[pc] = ce[LANDX]; assign land_wa[10*pc +: 10] = cw[276*LANDX + 256 +: 10];
+        assign y_slot[10*pc +: 10] = cw[276*LANDX + 266 +: 10];
+`else
         wire [16:0] tg = m_rt[17*pc +: 17];
         wire [11:0] offset = 12'(tg[13:10]) * 12'd144;
         wire [3:0] beat = m_rb[4*pc +: 4];
@@ -807,6 +893,7 @@ module dsdv_svc_att #(
         wire [143:0] sel_data = beat == 4'd0 ? 144'(data >> offset[7:0]) :
                                 144'(pair_data >> offset[7:0]);
         assign land_wd[256*pc +: 256] = is_win ? data : {112'd0, sel_data};
+`endif
     end
     assign land_we[2] = m_rwv;
     assign land_wa[20 +: 10] = m_rws;
@@ -1514,7 +1601,15 @@ module dsdv_svc_att #(
                     2'd0: pres[tg[7:0]] <= 1'b1;
                     2'd1: spres[{tg[1], tg[0]}] <= 1'b1;
                     2'd2: if ((32'(o144[7:0]) + 144 <= 256 && m_rb[4*k +: 4] == 4'd0) || m_rb[4*k +: 4] == 4'd1)
+`ifdef OT_SVC_LANDX
+`ifdef OT_SVC_ATT_LAND_SRAM
+                              pres[y_slot[10*k +: 10]] <= 1'b1;
+`else
                               pres[10'(wcount) + tg[9:0]] <= 1'b1;
+`endif
+`else
+                              pres[10'(wcount) + tg[9:0]] <= 1'b1;
+`endif
                     default: fc[4] <= 1'b1;                                   // a response to no read
                 endcase
             end
