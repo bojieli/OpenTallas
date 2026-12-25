@@ -14229,7 +14229,7 @@ def write_phys(raw, out, rtl_root=None, types=None, util=0.5, proof=False, kit_r
                                   validate_types=types, typed_scope=bool(overlay_receipt),
                                   foreign_out=foreign_errs if plan_scope == "type" else None)
     if foreign_errs:
-        print(f"PLAN_VALIDATE_SCOPE=type: {len(foreign_errs)} port-geometry error(s) outside {sorted(types or ())} (no port end on it, no lane through it) NOT stopped "
+        print(f"PLAN_VALIDATE_SCOPE=type: {len(foreign_errs)} port-geometry error(s) outside {sorted(types or ())} (no port end on it) NOT stopped "
               f"(kits get DO_NOT_COUNT_PLAN_ERRORS):\n  " + "\n  ".join(foreign_errs), file=sys.stderr)
     P, macro_paths = _bound_kit_plan(raw, kit_rtl, plan_path)
     lands = None
