@@ -85862,3 +85862,4 @@ intel3: oth-ubuntu-3542211-1798214467.scope
   -- lanes/evidence/COUNT-AUDIT/HASH-44-SIGNED-1225.tsv lanes/evidence/COUNT-AUDIT/COPIES-847-1225.tsv ] <- [58759 /bin/bash bin/coord-commit.sh COUNT: copies table corrected (delete manifests no longer read as copies; folders removed by the cleaner taken out)
   Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
   lanes/evidence/COUNT-AUDIT/HASH-44-SIGNED-1225.tsv lanes/evidence/COUNT-AUDIT/COPIES-847-1225.tsv ] <- [5293 bash -s ] <- [5274 sshd-session: ubuntu@notty               ] <- [4431 sshd-session: ubuntu [priv]              ] <- [64535 sshd: /usr/sbin/sshd -D [listener] 1 of 200-500 startups ]
+- OPS-LANE 11:55 PST trend: intel3 scratch2 158835 MB.
