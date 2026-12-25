@@ -4990,6 +4990,11 @@ def hold_out_min_sdc_ps(P, tn=None):
     return hold_out_min_ps(P, tn) + tap_window_io_shift(P, tn)[1]
 
 
+def net_load_mode(P):
+    """warn on every die: so far the limits have only been seen to catch one bad kit, not to pass good ones.  `stop` waits for passing runs on counted databases (PR-REVIEW, #1418)"""
+    return "warn"
+
+
 def hold_in_min_ps(P, tn=None):
     """seam-hold padding: the kit's min input delay vs vclk (ps); tn = the receiving type (clock.seam_hold.by_type)."""
     return seam_hold(P, tn)["in_min_ps"]
@@ -10727,6 +10732,8 @@ def write_type_kit(P, tn, out, rtl_files, util=0.5, proof=False, root=None, hold
            # KW-FIX-13 11-05: opt-in per item (item_env, commas for spaces), e.g. -noshare where yosys share does not finish
            *([f"export SYNTH_ARGS = {os.environ['OT_SYNTH_ARGS'].replace(',', ' ')}"] if os.environ.get("OT_SYNTH_ARGS") else []),
            f"export OT_HOLD_IN_MIN = {t_lib(hold_in_min_ps(P, tn)):.4f}",
+           # S81-LINT / PVSO 12-25: net_load_gate.tcl reads 4_cts.odb: a counting s81 kit stops on an input net over 32 loads or 0.3 pF, every other kit only reports it
+           f"export OT_NET_LOAD_GATE = {net_load_mode(P)}",
            # DIE-HEAD-59 11-03: opt-in per item (kit_wave item_env reaches gen only): hold_gate.tcl stop base
            *([f"export OT_HOLD_STOP_PS = {os.environ['OT_HOLD_STOP_PS']}"] if os.environ.get("OT_HOLD_STOP_PS") else []),
            # OWNER 11-13 R-MINIMAL / EXPERT-REVIEW-3 (B) (PROFILE-1): in-kit stops that end a build before route are ADVISORY
@@ -11693,6 +11700,7 @@ puts "OT_CLAND preserved $cland_refirm legally packed cells FIRM through DPL"
         shutil.copyfile(Path(__file__).with_name("hop_census.py"), kd / "hop_census.py")
         (kd / "hop_census.on").write_text(_hc + "\n")
     shutil.copyfile(Path(__file__).with_name("hold_gate.tcl"), kd / "hold_gate.tcl")
+    shutil.copyfile(Path(__file__).with_name("net_load_gate.tcl"), kd / "net_load_gate.tcl")
     # LEC 10-24: RTL vs synthesised netlist equivalence (run_kit.sh, right after face_guard; NOT EQUIVALENT stops)
     shutil.copyfile(Path(__file__).with_name("lec.py"), kd / "lec.py")
     # FLOW-21 / COORD 11-01: the pre-route LEC runs beside place/CTS/route (lec_async.sh, OT_LEC_ASYNC=0 = inline)
@@ -13213,6 +13221,12 @@ docker run --rm --name "$NAME" --cpus="$CPUS" --memory="${MEMC}g" --memory-swap=
     rm -f \"\$C.pg_tmp\"; if [ \$pgrc -ge 128 ]; then echo \"OT_PREGRT_FF_HOLD CRASH step rc \$pgrc (pregrt_ff_hold.log): the tool died (signal \$((pgrc-128))); 4_cts.odb is the UNREPAIRED copy and is not sent to GRT\" | tee -a /work/pregrt_ff_hold_fallback.log; echo \"FAIL_POSTCTS pregrt_ff_hold crashed rc \$pgrc (pregrt_ff_hold.log): no unrepaired 4_cts.odb goes to GRT\" | tee -a /work/FAIL_POSTCTS; rc=9; \
     elif [ \$pgrc != 0 ]; then echo \"OT_PREGRT_FF_HOLD FALLBACK step rc \$pgrc (pregrt_ff_hold.log): 4_cts.odb unchanged, the in-flow GRT hold repair takes the whole debt\" | tee -a /work/pregrt_ff_hold_fallback.log; echo \"PREGRT_HOLD_FALLBACK tool rc \$pgrc: 4_cts.odb unchanged (pregrt_ff_hold.log)\" | tee -a /work/pregrt_ff_hold_fallback.log; \
     elif grep -q 'OT_PREGRT_FF_HOLD FALLBACK' /work/pregrt_ff_hold.log; then grep -h 'OT_PREGRT_FF_HOLD FALLBACK' /work/pregrt_ff_hold.log | tail -1 | sed 's/^.*OT_PREGRT_FF_HOLD FALLBACK */PREGRT_HOLD_FALLBACK guard /' | tee -a /work/pregrt_ff_hold_fallback.log; fi; fi; \
+  if [ \$rc = 0 ] && [ -z \"\$G5X\" ] && { [ $GOAL = cts ] || [ $GOAL = grt ] || [ $GOAL = route ] || [ $GOAL = finish ]; } && grep -Eq '^export OT_NET_LOAD_GATE = (stop|warn)' /work/config.mk; then \
+    PLIBS=\"\$(\$M print-BC_LIB_FILES 2>/dev/null | sed -n 's/^BC_LIB_FILES *[:=] *//p')\" ODB=\"\$(ls /work/run/results/asap7/*/base/4_cts.odb 2>/dev/null | head -1)\" PLATFORM_DIR=/OpenROAD-flow-scripts/flow/platforms/asap7 OUT=/work/net_load.tsv \
+      LAYER_PARASITICS_FILE=\$(sed -n 's/^export LAYER_PARASITICS_FILE = //p' /work/config.mk) openroad -exit /work/net_load_gate.tcl > /work/net_load.log 2>&1; nlrc=\$?; grep -h OT_NET_LOAD /work/net_load.log | tail -1; \
+    if [ \$nlrc != 0 ]; then NLW='NOT CHECKED, the step did not finish (net_load.log)'; [ \$nlrc = 3 ] && NLW='input nets above the limit without a buffer tree (net_load.tsv)'; \
+      if grep -q '^export OT_NET_LOAD_GATE = stop' /work/config.mk; then echo \"FAIL_POSTCTS net load after CTS: \$NLW\" | tee -a \$( [ -f /work/probe_through.on ] && echo /work/PROBE_STOPS.log || echo /work/FAIL_POSTCTS); [ -f /work/probe_through.on ] || rc=4; \
+      else echo \"WARN net load after CTS: \$NLW\" | tee -a /work/net_load_warn.log; fi; fi; fi; \
   CA=\$(stat -c %Y \$(ls /work/run/results/asap7/*/base/4_cts.odb 2>/dev/null | head -1) 2>/dev/null); CS=1; [ -z \"\$OT_S1\" ] && CS=2; if [ \$rc = 0 ] && [ -n \"\${CTSRAN:-}\" ] && [ -n \"\$CA\" ] && [ \"\$CM\" != \"\$CB\" ]; then echo \"stage=\$CS odb_mtime=\$CA\" > /work/4_cts.stage; fi; \
   HM=; if [ \$rc = 0 ] && [ -z \"\$OT_S1\" ] && [ ! -f /work/HOLD_SKIPPED_SETUP ]; then HMR=\$(\$M print-OT_HOLD_FF_MARGIN 2> /work/hold_margin_read.log); hmr=\$?; \
     if [ \$hmr != 0 ]; then cat /work/hold_margin_read.log; echo 'FAIL_POSTCTS hold margin Make read' | tee -a /work/FAIL_POSTCTS; rc=9; \
