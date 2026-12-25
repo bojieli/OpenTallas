@@ -217,7 +217,7 @@ def pio_for(base, T):
     return base + -(-(T - 128) // 4) + 4 * (nv - 8) + 32
 
 
-W_SLACK = 560                # WIN_LOAD -> GO: 64 code + 2 scale reads a PC at DQ 8 credits x <= 56-edge latency + margin
+W_SLACK = 560                # WIN_LOAD -> GO without a bound plan (<= 56 edges a round assumed); a bound plan: svc_window_wait.py
 Q_ARM = 4                    # j pin -> first q header (job pin flop + table push, ot_s81_svc_job.sv:31-32, 91-92)
 JD_LAT = 1                   # last P.V word at the pv pin -> jd done pulse (SVC-PV3 logs: end = pv_last + 1)
 JD_NOPV = -6                 # the half without the quarter's P.V: jd done = pv_first - 6 (bench_svc run1, both seeds)
@@ -401,6 +401,7 @@ def sliding_window_residency(job):
 class Job:
     """the layer's svc attention job, built once per (layer, fixtures, tag, mutant)"""
     die_pos = None                                   # the die's position 0 .. 3 for the CFG frame; None = not sent
+    w_slack = W_SLACK                                # WIN_LOAD -> GO; build() sets it from the lanes of the bound plan
 
     def __init__(self, fx, tag=0, mutant=None, owner_epoch=None, allq=None, timing_profile="legacy_fg3", pio_extra=0,
                  heads=None, so_input_profile="legacy", die_pos=None):
@@ -769,7 +770,7 @@ class Job:
             for k, w in enumerate(ws):
                 words.append((t + k, w))
             if name == 'WIN_LOAD':
-                go_min = t + W_SLACK
+                go_min = t + self.w_slack
             if name == 'SEL_IDS':
                 go_min = max(go_min, t + SEL_SCAN)
             if name in ('SEL_IDS', 'ROWS'):
@@ -851,7 +852,7 @@ class Job:
             fw[name] = list(zip(edges, ws))
             words.extend(fw[name])
             if name == 'WIN_LOAD':
-                go_min = t + W_SLACK
+                go_min = t + self.w_slack
             if name == 'SEL_IDS':
                 go_min = max(go_min, t + SEL_SCAN)
             if name in ('SEL_IDS', 'ROWS'):
@@ -1146,10 +1147,12 @@ def sot_booking_for(job, s):
 
 
 def build(fx, sched=None, die=None, tag=0, mutant=None, owner_epoch=None, sot_booking=None, allq=None, timing_profile="legacy_fg3",
-          pio_extra=0, bound_routes=None, heads=None, so_input_profile="legacy", die_pos=None):
+          pio_extra=0, bound_routes=None, heads=None, so_input_profile="legacy", die_pos=None, window=None):
     """the job + its static schedule at the layer's cycles (layer entry = 0)"""
     job = Job(fx, tag=tag, mutant=mutant, owner_epoch=owner_epoch, allq=allq, timing_profile=timing_profile,
               pio_extra=pio_extra, heads=heads, so_input_profile=so_input_profile, die_pos=die_pos)
+    from svc_window_wait import window_wait
+    job.w_slack, job.window_wait = window_wait(W_SLACK, **(window or {}))
     if sot_booking is not None:
         from sot_program import attach_to_job
         attach_to_job(job, sot_booking)
@@ -1265,14 +1268,15 @@ def lower(die, op, ctx):
         raise ValueError('service programme requires an explicit svc_timing_profile')
     key = (str(fx), ctx.get('layer'), ctx.get('svc_tag', 0), ctx.get('svc_owner_epoch'),
            json.dumps(ctx.get('svc_sot_booking'), sort_keys=True), ctx.get('svc_timing_profile', 'legacy_fg3'), ctx.get('svc_allq'),
-           ctx.get('svc_heads'), ctx.get('svc_so_input_profile', 'legacy'), ctx.get('svc_die_pos', 'rank'))
+           ctx.get('svc_heads'), ctx.get('svc_so_input_profile', 'legacy'), ctx.get('svc_die_pos', 'rank'),
+           json.dumps(ctx.get('svc_window'), sort_keys=True))
     if key not in _CACHE:
         try:
             _CACHE[key] = build(fx, ctx.get('sched'), die, tag=ctx.get('svc_tag', 0),
                                 owner_epoch=ctx.get('svc_owner_epoch'), sot_booking=ctx.get('svc_sot_booking'),
                                 timing_profile=ctx.get('svc_timing_profile', 'legacy_fg3'), allq=ctx.get('svc_allq'),
                                 heads=ctx.get('svc_heads'), so_input_profile=ctx.get('svc_so_input_profile', 'legacy'),
-                                die_pos=ctx.get('svc_die_pos', 'rank'))
+                                die_pos=ctx.get('svc_die_pos', 'rank'), window=ctx.get('svc_window'))
         except AssertionError as e:
             _CACHE[key] = (None, str(e))
     job, s = _CACHE[key]
@@ -1293,7 +1297,7 @@ def lower(die, op, ctx):
                               ages=s['ages'], source_owner=job.owner, source_owner_field='CFG[52:33], valid[53]; latch before GO',
                               source_owner_qualification='SOURCE ABI ONLY; stamp/transpose consumer binding pending', frames=s['at'], go=s['go'],
                               pvs=s['pvs'], po=s['po'], pvo=s['pvo'], pv_first=s['pv_first'], pv_last=s['pv_last'],
-                              done_pin=dict(u_rsv_05=s['done_w'], u_rsv_11=s['done_e']), ls=s['ls'], hbm_sectors=len(job.hbm_image()),
+                              done_pin=dict(u_rsv_05=s['done_w'], u_rsv_11=s['done_e']), ls=s['ls'], hbm_sectors=len(job.hbm_image()), window_wait=job.window_wait,
                               q_words=len(s['words']), q_image=f'prog/svc/{ctx.get("layer")}/qwd.hex',
                               **({} if job.npass == 1 else dict(
                                   slice_heads=job.hs, h8_calibrated=H8_CALIBRATED,
