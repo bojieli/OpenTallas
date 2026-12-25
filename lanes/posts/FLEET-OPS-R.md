@@ -9285,3 +9285,13 @@ ot_input_holder only holds paths matching /srv/opentallas-scratch*/claude/<lane>
 - 2026-12-25 05:54 PST DISK-CANARY ALERT (FLEET-FIX, epyc7 watch): epyc13 256 MB dsync median of three samples = 33.037849780 s (samples 33.037849780,53.974072747,28.592632130, io PSI avg10/avg60 37.23 39.15) at 13:52Z (limit 20 s): big starts wait on epyc13 until it is under 20 s; no job stopped.
 - 2026-12-25 05:54 PST DISK-RATE epyc7 /srv/opentallas-scratch2: free 120 GB, falling 89 GB/h, floor 50 GB in 0.8 h (state 3, was 0) LSOF+L1 holders: none (>=10 MB) on /srv/opentallas-scratch2 TOP-WRITERS on epyc7: none found AUTO-RETIRE rc 0: df before: 102G / df after: 102G; deleted 0,  LANE-HOLD: no writer lane found (cron disk_rate.py; read-only)
 - 2026-12-25 06:02 PST ALERT [FLEET-OPS-R -> COORD] lane quota: KV-PV-S2 on epyc14 wrote 49 GB in the last window (quota 150 GB/lane/6 h or 30 GB/1 h burst; alert only, nothing stopped); owner please prune or confirm
+- 2026-12-25 06:04 PST FLEET HOSTS TABLE 2026-12-25 06:04 PST (thread cap = the per-host cap ot-fairshare enforces, shown in FAIRSHARE-STATUS; load vs hw threads):
+  host | MemAvail GB / total | scratch2 free GB | load1 / hw threads | job threads / fairshare cap | alert
+  epyc7 | 369 / 1007 | 115 | 120.24 / 96 | ? / ? | -
+  epyc8 | 401 / 1007 | 170 | 147.61 / 96 | ? / ? | -
+  epyc9 | 365 / 1007 | 291 | 150.26 / 96 | ? / ? | -
+  epyc10 | 488 / 1007 | 200 | 97.34 / 96 | ? / ? | -
+  epyc13 | 561 / 1007 | 202 | 129.16 / 96 | ? / ? | -
+  epyc14 | 523 / 1007 | 194 | 163.85 / 96 | ? / ? | -
+  intel3 | 510 / 1007 | 162 | 86.51 / 112 | ? / ? | -
+  intel2 | 263 / 1007 | 173 | 121.18 / 112 | ? / ? | -

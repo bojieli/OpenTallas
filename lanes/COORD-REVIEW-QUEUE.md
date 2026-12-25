@@ -84435,3 +84435,13 @@ intel3: ok
 - 2026-12-25 06:03 PST DIED [private] ot-run oth-ubuntu-829692-1798206313 on renewed-glider: rc=1 after 1113 s, ended 14:03:40, log /srv/opentallas-scratch2/claude/private/QC-REBUILD-2/v5sbind2/sle_su_c/bind.log, cmd: --plan-job bind --mem 48 --hosts epyc9 --strict-host --dir /srv/opentallas-scratch2/claude/private/QC-REBUILD-2/su3tree -- env OT_LANE=QC-RE | class=NO-PATTERN cause=bind: plan_gate_pre (beside the bind) refused rc 2; the outputs in /srv/opentallas-scratch2/claude/private/QC-
 - 2026-12-25 06:04 PST DIED [C1X-A] ot-run oth-ubuntu-3883202-1798190814 on tolerant-swine: rc=1 after 16658 s, ended 06:04:26, log /srv/opentallas-scratch2/claude/C1X-A/t8g/g/drc_truth.log, cmd: --hosts intel2 --dir /srv/opentallas-scratch2/claude/C1X-A/t8g --mem 65 --threads 16 -- env OT_LANE=C1X-A PYTHONDONTWRITEBYTECODE=1 OT_DRC_T | class=DESIGN-FAIL cause=OT-RUN-EVIDENCE ./g/drc_truth.log: DRC_TRUTH markers 3217 class_a 2556 class_b 0 class_l 82 real 1 odb 1caa03f | evidence=./g/drc_truth.log: ot-run: io pressure full avg60: localhost 0.0 % ./g/drc_truth.log: ot-run: -> localhost (will queue: admits 118 GB < 65 GB) ./g/drc_truth.log: ot-run: rt pinned for this unit: OT_TOOLSTALE_RT=/srv/opentallas-scratch2/claude/rt/73978111bb35 (current; TOOLSTALE reference for the who
 - 2026-12-25 06:04 PST DIED [private] ot-run oth-ubuntu-830688-1798206313 on renewed-glider: rc=1 after 1161 s, ended 14:04:28, log /srv/opentallas-scratch2/claude/private/QC-REBUILD-2/v5sbind2/slw_su_c__cl92142dac/bind.log, cmd: --plan-job bind --mem 48 --hosts epyc9 --strict-host --dir /srv/opentallas-scratch2/claude/private/QC-REBUILD-2/su3tree -- env OT_LANE=QC-RE | class=NO-PATTERN cause=bind: plan_gate_pre (beside the bind) refused rc 2; the outputs in /srv/opentallas-scratch2/claude/private/QC-
+- 2026-12-25 06:04 PST FLEET HOSTS TABLE 2026-12-25 06:04 PST (thread cap = the per-host cap ot-fairshare enforces, shown in FAIRSHARE-STATUS; load vs hw threads):
+  host | MemAvail GB / total | scratch2 free GB | load1 / hw threads | job threads / fairshare cap | alert
+  epyc7 | 369 / 1007 | 115 | 120.24 / 96 | ? / ? | -
+  epyc8 | 401 / 1007 | 170 | 147.61 / 96 | ? / ? | -
+  epyc9 | 365 / 1007 | 291 | 150.26 / 96 | ? / ? | -
+  epyc10 | 488 / 1007 | 200 | 97.34 / 96 | ? / ? | -
+  epyc13 | 561 / 1007 | 202 | 129.16 / 96 | ? / ? | -
+  epyc14 | 523 / 1007 | 194 | 163.85 / 96 | ? / ? | -
+  intel3 | 510 / 1007 | 162 | 86.51 / 112 | ? / ? | -
+  intel2 | 263 / 1007 | 173 | 121.18 / 112 | ? / ? | -
