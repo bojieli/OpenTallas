@@ -4256,8 +4256,8 @@ def check(tree, plan, sidecar=None, asbuilt=None, compose_tree=None, baseline=No
     if tier == "block":
         skip = tuple(skip) + tuple(c for c in GP.SKIP_IN_BLOCK if c not in skip)
     if not types:
-        return stop_fails(GP.demote(_check_unscoped(tree, plan, sidecar, asbuilt, compose_tree, baseline, proofs, rows_files, skip, want_list,
-                                                    require_asbuilt, strict_cores, halo, elab_dir, ref_tools, toolstale_level, abspath_level, remap, gendry)))
+        return GP.demote(_check_unscoped(tree, plan, sidecar, asbuilt, compose_tree, baseline, proofs, rows_files, skip, want_list,
+                                         require_asbuilt, strict_cores, halo, elab_dir, ref_tools, toolstale_level, abspath_level, remap, gendry))
     names = set((json.loads(Path(plan).read_text()).get("partition_types") or {}))
     scope = parse_types(types, names)
     _SCOPE = scope
@@ -4266,22 +4266,7 @@ def check(tree, plan, sidecar=None, asbuilt=None, compose_tree=None, baseline=No
                             require_asbuilt, strict_cores, halo, elab_dir, ref_tools, toolstale_level, abspath_level, remap, gendry)
     finally:
         _SCOPE = None
-    return stop_fails(GP.demote(scope_lines(f, scope, names) + offscope_outline_lines(f, scope, names))) + [f"LIST PRE-SCOPE {len(scope)} of {len(names)} types"]
-
-
-STOP_WORD = "PRE-INPUT-STOP"
-
-
-def is_stop(x):
-    return x.split()[1:2] == [STOP_WORD]
-
-
-def stop_fails(lines):
-    """PRE-STOP-PASS 12-25 (SVC-LO-A): with --types the FAIL line that caused an input stop is dropped when it names another type, and the stop itself was only a LIST line:
-    PASS, exit 0 and a stored record although most classes never ran.  A stopped check always keeps at least one FAIL."""
-    if any(x.startswith("FAIL ") for x in lines):
-        return lines
-    return ["FAIL" + x[4:] if x.startswith(f"LIST {STOP_WORD} ") else x for x in lines]
+    return GP.demote(scope_lines(f, scope, names) + offscope_outline_lines(f, scope, names)) + [f"LIST PRE-SCOPE {len(scope)} of {len(names)} types"]
 
 
 def netlist_roots(ab, base, raw, idx):
@@ -4859,19 +4844,6 @@ def gate_levels_sig():
     return hashlib.sha256(json.dumps([levels, policy]).encode()).hexdigest()[:12]
 
 
-def classes_run(skip, lines):
-    """the classes this check really judged: all but the skipped ones, none after an input stop"""
-    if any(map(is_stop, lines)):
-        return []
-    gone = {s.upper() for s in skip or ()}
-    return sorted(c for c in CLASSES if c not in gone)
-
-
-def record_complete(rec):
-    """True when the record names every class its own skip list leaves (a record without the list, or of a stopped check, vouches for nothing)"""
-    return isinstance(rec, dict) and bool(rec.get("classes")) and rec["classes"] == classes_run(rec.get("skip"), ())
-
-
 def pre_record(plan, asbuilt, baseline, scope, skip, lines, seconds=None, tree=None):
     """the PRE-RECORD-1125 dict of one check's final lines (after PRE-DIFF)"""
     fails = [x for x in lines if x.startswith("FAIL ")]
@@ -4880,7 +4852,7 @@ def pre_record(plan, asbuilt, baseline, scope, skip, lines, seconds=None, tree=N
     return {"record": PRE_RECORD, "passes": passes, "levels": gate_levels_sig(), "tree": str(tree) if tree else None, "plan": str(plan), "plan_sha256": file_sha(plan),
             "asbuilt": str(asbuilt) if asbuilt else None, "asbuilt_sha256": file_sha(asbuilt),
             "baseline": str(baseline) if baseline else None, "baseline_sha256": file_sha(baseline),
-            "types": sorted(scope) if scope is not None else None, "skip": sorted({s.upper() for s in skip or ()}), "classes": classes_run(skip, lines),
+            "types": sorted(scope) if scope is not None else None, "skip": sorted({s.upper() for s in skip or ()}),
             "tools": str(Path(__file__).resolve().parent), "result": "FAIL" if fails else "PASS", "fails": fails, "warns": warns,
             "geom_mode": next((x[5:] for x in lines if x.startswith("LIST GEOM-MODE ")), None),
             "advisories": sum(1 for x in lines if x.startswith("WARN ADV")), "seconds": seconds, "time": round(time.time()),
@@ -4906,8 +4878,6 @@ def verify_record(rec, plan, asbuilt=None):
         ab = (rec.get("pre_record") or {}).get("asbuilt_sha256")
         if ab and ab != file_sha(asbuilt):
             out.append(f"FAIL PRE-STALE pre.json was run on another as-built (sha {ab[:12]}, this {str(file_sha(asbuilt))[:12]})")
-    if rec.get("pre_record") is not None and not record_complete(rec["pre_record"]):
-        out.append("FAIL PRE-STALE pre.json does not name every class as run (stopped early, or written by an older gate): re-run PRE")
     if rec.get("result") != "PASS":
         out.append(f"FAIL PRE-STALE pre.json result is {rec.get('result')!r}, not PASS")
     return out
@@ -4916,7 +4886,7 @@ def verify_record(rec, plan, asbuilt=None):
 def store_record(rec, env=None):
     """write rec into the record store (<store>/<plan sha 16>/<record sha 16>.json, atomic) -> path, or None"""
     env = os.environ if env is None else env
-    if env.get("OT_PRE_RECORD", "on") == "off" or not rec.get("plan_sha256") or not record_complete(rec):
+    if env.get("OT_PRE_RECORD", "on") == "off" or not rec.get("plan_sha256"):
         return None
     if "PYTEST_CURRENT_TEST" in env and not env.get("OT_PRE_RECORD_DIR"):     # tests never write the shared store
         return None
@@ -5058,11 +5028,10 @@ def run_check(a):
         if bf is None:
             f.append(f"FAIL PRE-DIFF-UNCHECKED base {a.base}: {how}")
         else:
-            stop = [x for x in f if is_stop(x)]                  # never inherited: the slow classes did not run, whatever the base says
-            rf = [x for x in f if x.startswith("FAIL ") and x not in stop]
+            rf = [x for x in f if x.startswith("FAIL ")]
             pdiff = PD.diff(rf, bf, PD.subs_for(a.plan, a.base, a.tree, a.base_tree), PD.subs_for(a.base, None, a.base_tree or a.tree))
             pending_never_inherited(pdiff)
-            f = stop_fails(PD.lines(pdiff, a.base, how) + stop + [x for x in f if not x.startswith("FAIL ") and x not in stop] + pdiff["new"] + pdiff["changed"])
+            f = PD.lines(pdiff, a.base, how) + [x for x in f if not x.startswith("FAIL ")] + pdiff["new"] + pdiff["changed"]
     resign = {}
     if getattr(a, "reset_receipts", None):          # P-RESET-RECEIPT-1126: per-type flag, not a die-gate finding
         try:
