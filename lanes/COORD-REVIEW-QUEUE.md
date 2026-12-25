@@ -84559,3 +84559,4 @@ intel3: ok
 - OPS-LANE 06:26 PST trend: epyc10 scratch2 177588 MB (floor 50 GB), epyc14 scratch2 174365 MB (floor 150 GB).
 - 2026-12-25 06:27 PST [PLACE-S81-LEAF watch] LIVE
 - 2026-12-25 06:27 PST DIED [KV-HUBS] ot-run oth-ubuntu-1335084-1798207036 on renewed-glider: rc=1 after 1807 s, ended 14:27:17, log /srv/opentallas-scratch2/claude/KV-HUBS/bind/canary10_sysc.run.log, cmd: --hosts epyc9 --strict-host --mem 34 --threads 4 --dir /srv/opentallas-scratch2/claude/KV-HUBS/bind/canary10_sysc -- bash /srv/opentallas-sc | class=NO-PATTERN cause=OT-RUN-EVIDENCE ./bind.log: bind: plan_gate_pre LIST RESET-TREE-CACHE 113 tree(s) read, 369 cache hit(s), 0 so; job log tail: ./bind.log: bind: plan_gate_pre WARN DERIVEDNAME kv3_pv_v3: 8 station end(s) name a leaf that is not in the type's contents / hard_cores (internal_stations.0.launch = leaf u_vport_W (bus:o_astk_E__u_strip_g_er_chain_u_er_g_owner_N__u_owner_
+- OPS-LANE 06:28 PST trend: intel3 scratch2 158037 MB.
