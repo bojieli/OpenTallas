@@ -14239,7 +14239,7 @@ def write_phys(raw, out, rtl_root=None, types=None, util=0.5, proof=False, kit_r
     if _TSITE.guard_types(raw):
         _gerr = _TSITE.guard_errors(raw, P, types)
         if _gerr:
-            raise gen_rtl.GenError("clock.tap_offset.sites_required: stale-keyed tap rows:\n  " + "\n  ".join(_gerr[:20]))
+            raise gen_rtl.GenError("clock.tap_offset / tap_window sites_required: stale-keyed tap rows:\n  " + "\n  ".join(_gerr[:20]))
     # KV-KITS-23: hard PHY partitions may contain ordinary mapped boundary glue.
     # Explicit bound RTL is mandatory: a plan-only hard macro must never become
     # a synthesized shell merely because this switch is present.

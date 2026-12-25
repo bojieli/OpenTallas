@@ -1461,6 +1461,7 @@ SCHEMA = {
             # Requires clock.seam_hold; window_ps <= T/4 is checked in gen_phys.
             "tap_window": {"type": "object", "additionalProperties": False, "required": ["window_ps"],
                            "properties": {"window_ps": _nonneg, "note": {"type": "string"},
+                                          "sites_required": {"anyOf": [{"type": "array", "items": {"type": "string"}}, {"enum": ["*", True]}]},   # tap_site.guard_types (TAPSITE 12-25)
                                           # DIE-S81-41 (COORD 2026-10-31 05:2x): per-type W override (measured
                                           # related-pair damage of the type's regions); unlisted types keep window_ps
                                           "per_type_ps": {"type": "object", "additionalProperties": _nonneg},
