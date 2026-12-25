@@ -7885,6 +7885,15 @@ def cmd_bind(a):
         _fresh_write_text(out / "bind_align_groups.json", json.dumps(ag_rep, indent=1) + "\n")
         rep["align_groups"] = ag_rep["summary"]
         B.errors.extend(ag_errs)
+    # PC-GROUP-LD 12-25: kv3_pc types: equal stages slg <-> four cores and LD within the landing calendar, read in the bound RTL
+    if files:
+        import pc_group_bind_check
+        _pcg = pc_group_bind_check.bind_check(out, files, getattr(B, "_emit_set", None) or set(B.by_type), B.base)
+        if _pcg is not None:
+            for _l in _pcg["lines"]:
+                print(f"bind: {_l}", flush=True)
+            rep["pc_group"] = {k: _pcg.get(k) for k in ("mode", "refuse", "checked", "failed")}
+            B.errors.extend(_pcg["errors"])
     # LF-CS-GATE (S81-LEAF-FLOOR-2 11-12, COORD): plan leaf station depth == bound depth per (type, class); strict
     if B.ab.get("leaf_cs_depth_gate"):
         import leaf_cs_depth as LCD

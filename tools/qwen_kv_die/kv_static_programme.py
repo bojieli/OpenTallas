@@ -631,6 +631,9 @@ def plan_pc_group_depths(plan_path=None):
     path = plan_path or os.environ.get('OT_KV_PLAN_JSON')
     if not path:
         return {}
+    bound = bound_pc_groups(path)
+    if bound is not None:
+        return {tn: r['go'] for tn, r in bound.items()}
     plan = json.loads(Path(path).read_text())
     types = plan.get('partition_types') or {}
     placed = plan.get('partitions')
@@ -654,6 +657,76 @@ def plan_pc_group_depths(plan_path=None):
             raise ValueError(f'{tn}: group-bus relay_depth rows carry different D {sorted(distinct)}')
         result[tn] = distinct.pop() if distinct else 0
     return result
+
+
+LEGACY_DEPTHS = 'legacy-declared'
+
+
+def bound_pc_groups(plan_path=None):
+    """KV-LD-BOUND 12-25: per deployed kv3_pc type the group round trip counted in the BOUND RTL (tools/qwen_kv_die/pc_group_depth.py
+    table, OT_KV_PC_GROUP_DEPTHS): {type: dict(go, back, ld_max)}.  The declared relay_depth rows miss the as-built inner stages and the
+    whole return direction, so they never set LD.  One landing calendar serves the four PCs of a group: unequal go or back depths of the
+    four cores have no legal LD and stop the compile.  Returns None without a plan, or when the caller asks by name for the
+    declared-row image of record (OT_KV_PC_GROUP_DEPTHS=legacy-declared: LD 1 / opt-in OT_KV_LD_PER_GROUP, faults on the bound die)."""
+    path = plan_path or os.environ.get('OT_KV_PLAN_JSON')
+    if not path:
+        return None
+    table = os.environ.get('OT_KV_PC_GROUP_DEPTHS')
+    if table == LEGACY_DEPTHS:
+        return None
+    plan = json.loads(Path(path).read_text())
+    types = plan.get('partition_types') or {}
+    placed = plan.get('partitions')
+    names = sorted({n for n in (types if placed is None else {p['type'] for p in placed}) if n.startswith('kv3_pc')})
+    if not names:
+        return None
+    if not table:
+        raise ValueError(f'OT_KV_PC_GROUP_DEPTHS is not set: the landing LD of {len(names)} kv3_pc types comes from the bound RTL '
+                         '(tools/qwen_kv_die/pc_group_depth.py table)')
+    got = json.loads(Path(table).read_text())
+    if got.get('schema') != 'opentallas.kv_pc_group_depth.v1':
+        raise ValueError(f'{table}: not a kv_pc_group_depth table')
+    want = hashlib.sha256(Path(path).read_bytes()).hexdigest()
+    if got.get('plan_sha256') != want:
+        raise ValueError(f'{table}: made for plan {str(got.get("plan_sha256"))[:12]}, not for {want[:12]} ({path})')
+    out = {}
+    for tn in names:
+        r = (got.get('types') or {}).get(tn)
+        if r is None:
+            raise ValueError(f'{tn}: no bound RTL depth in {table}')
+        for k in ('go', 'back'):
+            v = r.get(k)
+            if not isinstance(v, list) or len(v) != 4 or any(type(d) is not int or d < 0 for d in v):
+                raise ValueError(f'{tn}: bound {k} depths {v!r}: four integers >= 0 expected')
+            if len(set(v)) != 1:
+                raise ValueError(f'{tn}: the four cores of the group have different bound {k} depths {v}; one landing calendar cannot serve them')
+        if type(r.get('core_edges')) is not int or r['core_edges'] < 1:
+            raise ValueError(f'{tn}: no return edge count of the bound cores ({r.get("core_edges")!r})')
+        if r.get('ld_max') not in (8, 16):
+            raise ValueError(f'{tn}: landing calendar LD range {r.get("ld_max")!r}: 8 or 16 expected')
+        ld = r['core_edges'] + r['go'][0] + r['back'][0]
+        if ld > r['ld_max']:
+            raise ValueError(f'{tn}: LD {ld} = {r["core_edges"]} + go {r["go"][0]} + back {r["back"][0]} is over the calendar range {r["ld_max"]}')
+        out[tn] = dict(go=r['go'][0], back=r['back'][0], ld=ld, ld_max=r['ld_max'])
+    return out
+
+
+def plan_pc_group_ld(plan_path=None):
+    """{calendar group (WS_0 .. EN_7): LD} from the bound RTL; {} for the legacy image"""
+    path = plan_path or os.environ.get('OT_KV_PLAN_JSON')
+    bound = bound_pc_groups(path)
+    if bound is None:
+        return {}
+    ld = {}
+    for part in json.loads(Path(path).read_text()).get('partitions') or []:
+        if part['type'].startswith('kv3_pc'):
+            m = PC_GROUP_NAME.match(part.get('name', ''))
+            if not m or m.group(1) in ld:
+                raise ValueError(f'PC instance {part.get("name")!r}: expected one pc_<stack>_<group> instance per calendar group')
+            ld[m.group(1)] = bound[part['type']]['ld']
+    if len(ld) != 32:
+        raise ValueError(f'the landing LD needs all 32 calendar groups, plan places {len(ld)}')
+    return ld
 
 
 PC_GROUP_NAME = re.compile(r'^pc_((?:WS|WN|ES|EN)_[0-7])$')
@@ -740,7 +813,7 @@ def profile(kind, ages=None):
                 v_rl=ages['pv']['RL'], d_rl=ages['pv']['RL'] - 19,
                 pv_result_extra=int(ages['pv'].get('RESULT_TRUNK_EXTRA', 0)),
                 attn_service_pad=int(os.environ.get('OT_KV_ATTN_SERVICE_PAD', '0')), d_qk=QKH32.calendar_d_qk(ages['qk']['QK_ISSUE_AGE'], AC.QK_CONSUME),
-                phase=ages['phase_launch'], link_ages=L, ld=L['return_to_landing_ld']['LD'], rc=3, landing_uncertainty=1 + plan_pc_landing_extra(), cal_pin_edges=CAL_PIN_EDGES + plan_pc_group_extra(), pc_group_pads=plan_pc_group_pads(),
+                phase=ages['phase_launch'], link_ages=L, ld=L['return_to_landing_ld']['LD'], rc=3, landing_uncertainty=1 + plan_pc_landing_extra(), cal_pin_edges=CAL_PIN_EDGES + plan_pc_group_extra(), pc_group_pads=plan_pc_group_pads(), pc_group_ld=plan_pc_group_ld(),
                 rd_shape=dict(K=RD_SHAPE_K, V=RD_SHAPE_V), astk_law=astk_law() if ASTK_EXPAND else None,
                 # KV-BOOTAGE 10-19: the result face's boot F_DLY (kv_bootage image; 1 = the closed face law, unchanged)
                 f_dly=result_face_delay(ages),
@@ -1393,12 +1466,15 @@ def compile_all(pr, epoch=0x0b0b, program_words=None, workdir=None, die_cfg_word
             if not (0 <= xu < 768 and 0 <= h0_l < 256 and 0 <= h0 - 3 < 256 and 0 <= pr['ld'] <= 8 and 0 <= pr['rc'] < 16):
                 raise ValueError(f'group {stn}{g}: calendar constant outside its field')
             ident = (s << 3) | g
-            # KV-R5F-BENCH 12-04 (opt-in OT_KV_LD_PER_GROUP=1, default off = image of record): the landing expected_put must meet the
-            # PC's actual_valid on the SAME edge.  Measured on the bound RTL (tools/qwen_kv_die/ld_bench/): actual_valid is
-            # r_put + 2 (return slot input flop + output flop) + the group-bus stages D of that group, so LD = 2 + D (image
-            # of record: LD 1 for every group).  D of a group = deepest compiled depth - its pad.
+            # KV-R5F-BENCH 12-04 / KV-LD-BOUND 12-25: the landing expected_put must meet the PC's actual_valid on the SAME edge:
+            # LD = fixed return edges of the bound core (4 for the split cores) + go + back stages of the group bus, counted in the bound RTL
+            # (plan_pc_group_ld).  Without that table (component profile, or legacy-declared by name): LD of the ages file, or the
+            # declared-row depth with OT_KV_LD_PER_GROUP=1.
+            ld_by = pr.get('pc_group_ld') or {}
             ld_g = pr['ld']
-            if os.environ.get('OT_KV_LD_PER_GROUP') == '1':
+            if ld_by:
+                ld_g = ld_by[f'{stn}_{g}']
+            elif os.environ.get('OT_KV_LD_PER_GROUP') == '1':
                 d_g = (pr.get('cal_pin_edges', CAL_PIN_EDGES) - CAL_PIN_EDGES) - (pr.get('pc_group_pads') or {}).get(f'{stn}_{g}', 0)
                 ld_g = LD_RETURN_BASE + d_g
                 if not 0 <= ld_g <= 8:
