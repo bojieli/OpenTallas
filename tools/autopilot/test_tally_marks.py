@@ -1261,8 +1261,8 @@ def test_strap_margin_refuses_each_condition_alone(tmp_path, name, kw, expect):
 
 def test_real_markers_are_only_accepted_under_the_strap_margin_basis_and_the_row_counts_must_add_up(tmp_path):
     assert "does not show every marker" in (_strap_refusal(tmp_path, "edge", waiver=dict(basis=M.EDGE_BASIS, real="0", artefact="1196"))[0] or "")
-    assert "must be >= 1 and artefact" in _strap_refusal(tmp_path, "r0b", waiver=dict(real="0", artefact="1196"))[0]
-    assert "must be >= 1 and artefact" in _strap_refusal(tmp_path, "sum", waiver=dict(artefact="1190"))[0]
+    assert "must be >= 1" in _strap_refusal(tmp_path, "r0b", waiver=dict(real="0", artefact="1196"))[0]
+    assert "artefact + real 1193 is not the 1196 distinct" in _strap_refusal(tmp_path, "sum", waiver=dict(artefact="1190"))[0]
     assert "undecided/anomaly not 0" in _strap_refusal(tmp_path, "und", waiver=dict(undecided="1"))[0]
     assert "waiver row says real" in _strap_refusal(tmp_path, "cnt", waiver=dict(real="4", artefact="1192"))[0]
 
@@ -1313,3 +1313,67 @@ def test_a_strap_margin_row_with_a_marker_repeated_in_two_passes_passes_and_a_wr
         v["reported_per_pass"] = [v["reported_per_pass"][0], v["reported_per_pass"][1], v["reported_per_pass"][2] - 1]
     why, dismissed, _ = _strap_refusal(tmp_path, "rep_bad", vmod=wrong)
     assert why and "reported_per_pass says" in why and dismissed is None
+
+
+# ---- WAIVER-DUP 12-25 (COUNT; slw_fe_v2__cle312294d: 1125 blocks, 1087 distinct, 38 markers printed twice, only a drc_truth row) ---------------------
+def _dup_case(tmp_path, monkeypatch, name, dup=2, raw=None, real=16, waiver=None, sweep=None, **kw):
+    """the strap fixture with the first `dup` blocks of the pass 1 report printed twice; the only count of the database is a drc_truth row (markers = raw blocks)"""
+    d = tmp_path / name
+    d.mkdir()
+    total = 1196 + dup
+    sha, r = _strap_fixture(d, sweep_rows=sweep or ["# no sweep row"], waiver=dict(dict(sweep_total=str(total)), **(waiver or {})), **kw)
+    e = d / "evidence" / "EDGE-WAIVER" / sha
+    blocks = (e / "p1.rpt").read_text().split("violation type:")
+    (e / "p1.rpt").write_text("violation type:".join(blocks + blocks[1:1 + dup]))
+    (e / "p1.done.txt").write_text("rc=0 markers=%d\n" % total)
+    monkeypatch.setattr(M, "drc_truth_check", lambda lanes, rows: [dict(sha=sha, unit="u", real=real, real_before=real, unjudged=0, markers=total if raw is None else raw)])
+    M.set_sweep(d, [r])
+    return (M._EDGE_BAD[0][1] if M._EDGE_BAD else None), M._EDGE.get(sha), M.drc_state(r)
+
+
+def test_markers_printed_twice_with_only_a_drc_truth_row_pass(tmp_path, monkeypatch):
+    assert _dup_case(tmp_path, monkeypatch, "ok") == (None, 16, "proven")
+    assert _dup_case(tmp_path, monkeypatch, "nodup", dup=0) == (None, 16, "proven")
+
+
+@pytest.mark.parametrize("name,kw,expect", [
+    ("raw_plus_one", dict(waiver={"sweep_total": "1199"}), "own total"),
+    ("raw_minus_one", dict(waiver={"sweep_total": "1197"}), "own total"),
+    ("distinct_as_total", dict(waiver={"sweep_total": "1196"}), "own total"),
+    ("row_and_waiver_agree_on_a_wrong_raw_count", dict(raw=1199, waiver={"sweep_total": "1199"}), "is not the 1198 violation blocks"),
+    ("row_and_waiver_agree_on_the_distinct_count", dict(raw=1196, waiver={"sweep_total": "1196"}), "is not the 1198 violation blocks"),
+    ("artefact_counts_the_raw_blocks", dict(waiver={"artefact": "1195"}), "is not the 1196 distinct"),
+    ("artefact_one_short", dict(waiver={"artefact": "1192"}), "is not the 1196 distinct"),
+    ("verdict_counts_raw_blocks", dict(vmod=lambda v: v["markers"].__setitem__(0, 1198)), "1198 of 1196 distinct"),
+    ("sweep_real", dict(waiver={"sweep_real": "15"}), "not the current sweep count"),
+    ("margin_row_removed", dict(rows=_margin_rows([0, 1])), "1 missing"),
+    ("margin_71", dict(rows=_margin_rows([0, 1, 2], over={1: {"dist_a_nm": "71", "dist_b_nm": "71"}})), "below the required"),
+])
+def test_markers_printed_twice_refuse_each_wrong_number(tmp_path, monkeypatch, name, kw, expect):
+    why, dismissed, state = _dup_case(tmp_path, monkeypatch, name, **kw)
+    assert why is not None and expect in why and dismissed is None and state == "fail", (name, why)
+
+
+def test_a_sweep_rows_total_stays_valid_next_to_a_drc_truth_row(tmp_path, monkeypatch):
+    sweep = ["u\t%s\tOK\t16\t1198\t2026-12-14\t1\t64\tfinal\t-" % ("a" * 64)]
+    assert _dup_case(tmp_path, monkeypatch, "both", raw=1300, sweep=sweep) == (None, 16, "proven")      # the report has the sweep row's 1198 blocks
+
+
+def test_a_drc_truth_total_does_not_outlive_its_read(tmp_path, monkeypatch):
+    assert _dup_case(tmp_path, monkeypatch, "first")[1] == 16
+    monkeypatch.undo()
+    M._SWEEP.clear()
+    M._apply_drc_truth(tmp_path / "first")
+    assert not M._TRUTH_TOTAL
+
+
+def test_the_markers_column_of_a_real_drc_truth_row_reaches_the_waiver_check(tmp_path):
+    """no mock: DRC-TRUTH-RESULTS.tsv + result.json are read by drc_truth_rows"""
+    from test_drc_truth_results import put, result, tsv
+    sha, r = _strap_fixture(tmp_path, sweep_rows=["# no sweep row"])
+    tsv(tmp_path, put(tmp_path, "u", result(sha, real=16, before=16, markers=1196)))
+    M.set_sweep(tmp_path, [r])
+    assert not M._EDGE_BAD and M._EDGE[sha] == 16 and M.drc_state(r) == "proven" and M._TRUTH_TOTAL == {(sha, 16): 1196}
+    tsv(tmp_path, put(tmp_path, "u", result(sha, real=16, before=16, markers=1197)))
+    M.set_sweep(tmp_path, [r])
+    assert "own total" in M._EDGE_BAD[0][1] and not M._EDGE
