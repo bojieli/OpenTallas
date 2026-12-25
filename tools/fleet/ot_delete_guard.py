@@ -1048,6 +1048,50 @@ def keep_tree_below(target, scan_s=None, now=None):
     return None
 
 
+# SEALED-BELOW 12-25 (COORD, DISK red controls KV-HGI-WIDE/tree_i2 and KV-AREA/hgiland): sealed_refusal() looks at the target and ABOVE it, so a parent of a sealed tree was
+# deletable together with the tree.  Only the two markers that make a tree sealed on purpose; a SHA256SUMS below is an ordinary checksum list of a job folder.
+SEALED_BELOW_MARKERS = (".fork.json", "sealed.json")
+
+
+def below_refusal(target, ptext=None, sealed_ok=False, scan_s=None, now=None):
+    """one walk below a directory target for KEEP-TREE and for the markers of a sealed tree; a walk that cannot finish refuses.  sealed_ok = the target's own marker is answered
+    by a verified archive receipt (sealed_delete.py): only that one, a sealed tree further below still refuses.  A marker inside an abandoned replicate partial does not count."""
+    cap = KEEP_TREE_SCAN_S if scan_s is None else scan_s
+    ab = os.path.abspath(target)
+    names = [KEEP_TREE, *SEALED_BELOW_MARKERS]
+    pred = [x for n in names for x in ("-o", "-name", n)][1:]
+    for p in dict.fromkeys([ab, os.path.realpath(ab)]):
+        if not os.path.isdir(p) or os.path.islink(p):
+            continue
+        r, err = run_find(["-P", p, "(", *pred, ")", "-print0"], cap, {})
+        if r is None:
+            return "KEEP-TREE / sealed-tree scan below %s %s: cannot tell whether a %s or a sealed tree is in it (retried next pass)" % (p, err, KEEP_TREE)
+        for m in sorted(x for x in r.stdout.split("\0") if x):
+            d, name = os.path.split(m)
+            if name == KEEP_TREE:
+                why = keep_tree_read(m, now)
+                if why:
+                    return "a directory below keeps the tree: " + why
+            elif not (sealed_ok and d == p) and not _in_free_partial(d, ptext):
+                return "a sealed source tree lies below it (%s holds %s)" % (d, name)
+    return None
+
+
+def _in_free_partial(d, ptext=None):
+    """True when d is at or below a `*.replicating-<pid>` partial that nothing holds: its copied marker seals nothing (sealed_refusal, FLEET-FIX 12-18)"""
+    parts = d.split("/")
+    for n in range(5, len(parts) + 1):
+        if REPLICATING.match(parts[n - 1]):
+            return _partial_holder("/".join(parts[:n]), ptext) is None
+    return False
+
+
+def protected_below(target, protected):
+    """entries of the protected list at or below target.  Information only (OWNER 12-06: listings do not hold a folder back)"""
+    t = canon(os.path.abspath(target))
+    return sorted(p for p in protected or () if p == t or p.startswith(t + "/"))
+
+
 def keep_tree_refusal(target, scan_s=None, now=None):
     """-> a refusal reason when `target` (or its real path) is at or below a directory holding KEEP-TREE, is a KEEP-TREE file, or is a directory with a KEEP-TREE below it; None otherwise"""
     return keep_tree_up(target, now) or keep_tree_below(target, scan_s, now)
@@ -2210,7 +2254,7 @@ def refuse(target, protected=None, ptext=None, why_list=None, current=None, allo
     EVID.clear()
     why = _refuse_running_only(target, ptext, sealed_ok)
     if not why:
-        why = keep_tree_below(target)                     # the walk only when nothing cheaper refused (a tree a job uses is refused with no walk)
+        why = below_refusal(target, ptext, sealed_ok)     # the walk only when nothing cheaper refused (a tree a job uses is refused with no walk)
     EVID["why"] = why
     return why
 
