@@ -85741,3 +85741,14 @@ intel3: ok
 - 2026-12-25 11:20 PST DIED [TOOLFIX] ot-run oth-ubuntu-2952718-1798226441 on mighty-parakeet: rc=1 after 14 s, ended 19:20:48, log none, cmd: --mem 8 --threads 1 --hosts epyc13 --dir /srv/opentallas-scratch2/claude/TOOLFIX-HELPER/near -- docker run --rm --network none --user 1000:1 | class=NO-LOG cause=rc 1 after 14 s: no log at none (the job named no log; stdout/stderr were not files)
 - 2026-12-25 11:21 PST DISK-WARN epyc14 /srv/opentallas-scratch2: only 63 GB free (warning steps 150/100/75 GB, alert floor 50 GB) (cron disk_rate.py; read-only)
 - 2026-12-25 11:23 PST DIED [DIE-S81] ot-run oth-ubuntu-3542211-1798214467 on tolerant-swine: rc=137 after 12125 s, ended 11:23:10, log /home/ubuntu/s81kO/gallk5r.log, cmd: --mem 60 --threads 10 --strict-host --hosts intel3 --dir /srv/opentallas-scratch2/claude/S81-DIE-KIT/gateall_k5r -- /srv/opentallas-scratch2 | class=OOM cause=bash: line 2: 3542211 Killed BASH_ENV=/srv/opentallas-scratch2/claude/rt/current/tools/fleet/shim-bin/path.sh 
+- 2026-12-25 11:25 PST FLEET-FIX HOST TABLE 19:25Z (from ot-run --status; read before submitting: existing lane folders only on DRAINING hosts; no kits/binds/routes on intel2 until its scratch2 > 200 GB)
+  | host | admits memory | waiters | scratch2 | new folders |
+  |---|---|---|---|---|
+  | intel2 | 234 GB | 0 | 124 GB free | new job folders REFUSED (DRAINING) |
+  | epyc7 | 24 GB | 0 | 197 GB free | new folders ok |
+  | epyc8 | 520 GB | 0 | 54 GB free | new job folders REFUSED (DRAINING) |
+  | epyc9 | 641 GB | 0 | 97 GB free | new job folders REFUSED (DRAINING) |
+  | epyc10 | 645 GB | 0 | 71 GB free | new job folders REFUSED (DRAINING) |
+  | epyc13 | 139 GB | 0 | 146 GB free | new job folders REFUSED (DRAINING) |
+  | epyc14 | 586 GB | 0 | 62 GB free | new job folders REFUSED (DRAINING) |
+  | intel3 | 222 GB | 0 | 128 GB free | new job folders REFUSED (DRAINING) |
