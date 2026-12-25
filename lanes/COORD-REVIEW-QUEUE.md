@@ -105066,3 +105066,13 @@ intel3: ok
 - 2026-12-24 17:08 PST FLEET-FIX local machine / free 41 GB, back above 40 GB
 - 2026-12-24 17:08 PST DIED [private] ot-run oth-ubuntu-1747680-1798157147 on civil-redfish: rc=1 after 3781 s, ended 01:08:43, log /srv/opentallas-scratch2/claude/private/SIGN-QC-QFD-OWN/NKLIST/cbn_q01__cld9ff4c40_stepA_DO_NOT_COUNT/submit.out, cmd: --hosts civil-redfish --strict-host --dir /srv/opentallas-scratch2/claude/private/SIGN-QC-QFD-OWN/NKLIST/cbn_q01__cld9ff4c40_stepA_DO_NOT_CO | class=DESIGN-FAIL cause=OT-RUN-EVIDENCE ./so.log: - drc: NOT RUN | evidence=./so.log: RT /srv/opentallas-scratch2/claude/rt/3416006ee556 ./so.log: SIGNOFF WARNING no flow tag (--flow-tag / $OT_FLOW_TAG) and none derivable: no kit rt pin (PROVENANCE/AUTOPILOT/freeze.json) and no git revision of the tree running signoff.py; record is stamped flow_tag UNRESOLVED ./so.log: SIGN
 - 2026-12-24 17:09 PST 16:01 hourly: signed any plan 653 | current 501 (was 653/501 at 15:14; +0/+0). Types signed: S81 71 + 46t HEAD 5 + 26t QC 68 + 104t KV 81 + 6t HBM 90 + 4t. Deferred kv:3,qc:13,s81:6, retired head:1,kv:23,qc:75,s81:31. VIS-COVERAGE 413/520 (79%); PROBE-PASS HEAD: v 16/23, PROBE-PASS 10; KV: v 48/54, PROBE-PASS 0; QC: v 53/68, PROBE-PASS 2; S81: v 296/375, PROBE-PASS 0; PRE-PASS 6. Same-window AUTOPILOT sign-offs (0): none. No change.
+- 2026-12-24 17:09 PST FLEET HOSTS TABLE 2026-12-24 17:09 PST (thread cap = the per-host cap ot-fairshare enforces, shown in FAIRSHARE-STATUS; load vs hw threads):
+  host | MemAvail GB / total | scratch2 free GB | load1 / hw threads | job threads / fairshare cap | alert
+  epyc7 | 329 / 1007 | 281 | 110.10 / 96 | ? / ? | -
+  epyc8 | 182 / 1007 | 195 | 134.69 / 96 | ? / ? | -
+  epyc9 | 272 / 1007 | 332 | 99.70 / 96 | ? / ? | -
+  epyc10 | 144 / 1007 | 375 | 132.68 / 96 | ? / ? | -
+  epyc13 | 318 / 1007 | 207 | 127.13 / 96 | ? / ? | -
+  epyc14 | 443 / 1007 | 176 | 54.40 / 96 | ? / ? | -
+  intel3 | 234 / 1007 | 174 | 138.49 / 112 | ? / ? | -
+  intel2 | 380 / 1007 | 148 | 137.38 / 112 | ? / ? | -
