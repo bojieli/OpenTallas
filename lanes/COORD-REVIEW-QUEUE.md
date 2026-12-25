@@ -106973,3 +106973,5 @@ intel3: ok
 - 2026-12-25 00:00 PST DIED [KV-HGI-WIDE] ot-run oth-ubuntu-3363748-1798185304 on renewed-glider: rc=1 after 306 s, ended 08:00:04, log /srv/opentallas-scratch2/claude/KV-HUBS/bind/pairregen2.log, cmd: --hosts epyc9 --strict-host --mem 48 --threads 8 --dir /srv/opentallas-scratch2/claude/KV-HUBS/bind/pairregen2 -- env PYTHONDONTWRITEBYTECOD | class=VERDICT-FAIL cause={"verdict": "FAIL", "why": "Refuse: compiler root /srv/opentallas-scratch2/claude/KV-HGI-WIDE/bind/tree_cl: no
 - 2026-12-25 00:00 PST FLEET epyc14 scratch2 free 112 GB (< 150): fleet floor alarm
 - 2026-12-25 00:00 PST DISK-WARN epyc8 /srv/opentallas-scratch2: only 88 GB free (warning steps 150/100/75 GB, alert floor 50 GB) (cron disk_rate.py; read-only)
+- OPS-LANE 00:01 PST trend: epyc10 scratch2 109917 MB (floor 50 GB), epyc14 scratch2 110132 MB (floor 150 GB).
+- OPS-LANE 00:01 PST trend: intel3 scratch2 89957 MB.
