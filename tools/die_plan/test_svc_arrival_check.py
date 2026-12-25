@@ -1,6 +1,7 @@
 """svc_arrival_check on synthetic bus_groups + die netlist + cores, with the tree's real role ROMs."""
 import hashlib
 import json
+import os
 import re
 from pathlib import Path
 
@@ -599,3 +600,64 @@ def test_scoped_bind_that_cannot_tell(monkeypatch, tmp_path, raises, slices, own
     assert bool(d) is (own and flag == "trial")
     if d:
         assert ("no bus_groups" if raises else "cannot read") in d["findings"][0] and any("DO_NOT_COUNT" in x for x in dec["logs"])
+
+
+# ---- HBM read beat and the slices named with a torn word (SVC-RTL 12-25) ----
+def add_hbm(d, late=0, credit_late=0, drop=()):
+    f = d / "bus_groups.json"
+    bg = json.loads(f.read_text())
+    mem, lo = [], 0
+    for port, w, n in (("r_beat", 4, 11), ("r_data", 200, 11), ("r_data", 56, 11 + late), ("r_tag", 17, 11), ("rv", 1, 11), ("rk", 1, 11 + credit_late)):
+        if port not in drop:
+            mem.append(dict(source="u_ctrl_13.rd", sink_port=port, source_bits=[[lo, lo + w - 1]], sink_bits=[[0, w - 1]], asbuilt_stages=22,
+                            landed_stages=n, lane="LB" if n > 11 else "LA"))
+        lo += w
+    bg["landing"].append(dict(sink="u_rsv_13.u.g_pc[1].u_pc", sink_part="svc_13_att", src_part="hbm_13", members=mem))
+    f.write_text(json.dumps(bg))
+
+
+def test_hbm_read_beat(tmp_path):
+    add_hbm(make(tmp_path))
+    assert run(tmp_path)[1]["torn"] == []
+
+
+def test_hbm_credit_may_arrive_apart(tmp_path):
+    add_hbm(make(tmp_path), credit_late=3)
+    assert run(tmp_path)[1]["torn"] == []
+
+
+def test_hbm_read_beat_missing_a_port_cannot_determine(tmp_path):
+    add_hbm(make(tmp_path), drop=("r_tag",))
+    rep = run(tmp_path)[1]
+    assert rep["verdict"] == "UNDETERMINED" and "HBM read beat of slice 13" in str(rep["undetermined"])      # not only the open root offset
+
+
+def test_torn_hbm_read_beat_names_its_slices(tmp_path):
+    add_hbm(make(tmp_path), late=2)
+    rc, rep = run(tmp_path)
+    assert rc == 1 and [t["word"] for t in rep["torn"]] == ["hbm_13_pc1"]
+    assert rep["torn"][0]["slices"] == ["svc_13_att"] and rep["torn"][0]["slices_complete"] is False       # no bit-to-lane map
+    leaf = [["leaf", "u_ctrl_13", "rd", b] for b in range(280)]
+    buses = [dict(lane="LA", src="hbm_13", dst="svc_13_att", source_bits=leaf), dict(lane="L0", src="hbm_13", dst="svc_12", source_bits=leaf),
+             dict(lane="LB", src="svc_12", dst="svc_13_att", source_bits=[["forward", "L0", b] for b in range(280)])]
+    lat = tmp_path / "bind_latency.json"
+    lat.write_text(json.dumps(dict(buses=buses)))
+    t = run(tmp_path)[1]["torn"][0]
+    assert t["slices"] == ["svc_12", "svc_13_att"] and t["slices_complete"] is True
+    os.utime(lat, (1, 1))                                                                                    # map of an older bind: not used
+    assert run(tmp_path)[1]["torn"][0]["slices_complete"] is False
+
+
+def test_a_listed_word_does_not_hide_a_check_that_cannot_tell(monkeypatch, tmp_path):
+    monkeypatch.setattr(C, "groups_sha256", lambda d: "0" * 64)
+    monkeypatch.setattr(C, "report", lambda *a, **k: dict(json.loads(json.dumps(REP)), nodes=[], undetermined=[dict(reason="cannot read")]))
+    f = wordlist(tmp_path, "dn_09_08", "ss_11_13")
+    for scoped in (False, True):
+        dec = C.bind_decision(tmp_path, TREE, "1" * 64, scoped=scoped, slices={9}, allow=f, trial=False)
+        assert dec["stop"] == ["SVC_ARRIVAL_UNDETERMINED cannot read"]
+
+
+def test_a_torn_hbm_read_beat_stops_its_own_slice(tmp_path):
+    add_hbm(make(tmp_path), late=2)
+    for slices, stops in (({13}, True), ({12}, False)):
+        assert bool(C.bind_decision(tmp_path, TREE, "1" * 64, scoped=True, slices=slices, trial=False)["stop"]) is stops
