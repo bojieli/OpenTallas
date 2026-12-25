@@ -1,0 +1,297 @@
+"""COORD 12-25: no deletion tool lets a database of COUNT's keep list go.  Real files, the real list builder, the real guard and the real ot-delete."""
+import bz2
+import gzip
+import hashlib
+import importlib.machinery
+import importlib.util
+import io
+import lzma
+import os
+import shutil
+import subprocess
+import sys
+import tarfile
+import time
+
+import pytest
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
+import keep_dbs as K  # noqa: E402
+import ot_delete_guard as G  # noqa: E402
+
+DB = os.urandom(1500000)                        # does not compress: a packed copy has nearly the same size, but not the same
+OTHER = os.urandom(1500000)                     # same size, other bytes
+SHA = hashlib.sha256(DB).hexdigest()
+FILL = [hashlib.sha256(b"%d" % i).hexdigest() for i in range(5)]
+
+
+class World:
+    def __init__(self, tmp, mp):
+        self.tmp = tmp
+        for n in ("LOCAL", "SEEN", "CACHE", "KEEP", "RELEASES", "STOP"):
+            mp.setattr(K, n, str(tmp / ("l_" + n.lower())))
+        mp.setattr(K, "MAX_AGE_S", 3600)
+        self.kit = tmp / "srv" / "claude" / "LANE" / "arm" / "kit"
+        self.kit.mkdir(parents=True)
+
+    def lists(self, size=len(DB), shas=(SHA,), written=None, rows=None, releases="", stop=False, header_rows=None):
+        t = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(time.time() if written is None else written))
+        body = ["%s\tCOUNTED\tQC/unit_a\tTALLY\t/archive/x\t%s" % (s, size) for s in shas] + ["%s\tCOUNTED\tQC/fill\tTALLY\t/archive/y\t-" % s for s in FILL[:rows]]
+        open(K.KEEP, "w").write("# written %s rows %d counted 9\n# text\nodb_sha256\tclass\tunit\tsource\tindex_paths\tsize_bytes\n%s\n"
+                                % (t, header_rows or len(body), "\n".join(body)))
+        open(K.RELEASES, "w").write("# only COUNT writes here\n" + releases)
+        if stop:
+            open(K.STOP, "w").write("x")
+            os.utime(K.STOP, (time.time() + 5,) * 2)
+        open(K.LOCAL, "w").write(K.build())
+
+    def put(self, rel, data=DB):
+        f = self.kit / rel
+        f.parent.mkdir(parents=True, exist_ok=True)
+        f.write_bytes(data)
+        return f
+
+
+@pytest.fixture
+def w(tmp_path, monkeypatch):
+    x = World(tmp_path, monkeypatch)
+    x.lists()
+    return x
+
+
+def tar_of(data, name="base/6_final.odb", mode="w"):
+    b = io.BytesIO()
+    with tarfile.open(fileobj=b, mode=mode) as t:
+        i = tarfile.TarInfo(name)
+        i.size = len(data)
+        t.addfile(i, io.BytesIO(data))
+    return b.getvalue()
+
+
+def zst(data):
+    return subprocess.run(["zstd", "-cq"], input=data, capture_output=True, check=True).stdout
+
+
+HIDDEN = {
+    "as it is": ("run/results/base/6_final.odb", lambda d: d),
+    "renamed": ("notes.bin", lambda d: d),
+    "deep": ("a/b/c/d/e/f/g/h/i/j/x.odb", lambda d: d),
+    "zst": ("6_final.odb.zst", zst),
+    "zst through a pipe, renamed": ("old.dat", zst),
+    "gz": ("6_final.odb.gz", gzip.compress),
+    "gz in two members": ("x", lambda d: gzip.compress(d[:700000]) + gzip.compress(d[700000:])),
+    "xz": ("6_final.odb.xz", lambda d: lzma.compress(d, preset=0)),
+    "bz2": ("6_final.odb.bz2", bz2.compress),
+    "tar": ("kit.tar", tar_of),
+    "tar, member renamed": ("kit.tar", lambda d: tar_of(d, "x")),
+    "tar.gz": ("kit.tgz", lambda d: tar_of(d, mode="w:gz")),
+    "tar.zst": ("kit.bak", lambda d: zst(tar_of(d))),
+}
+
+
+@pytest.mark.skipif(not shutil.which("zstd"), reason="zstd")
+@pytest.mark.parametrize("how", HIDDEN)
+def test_a_listed_database_refuses_the_whole_target_and_an_unlisted_one_does_not(w, how):
+    name, pack = HIDDEN[how]
+    w.put("log.txt", b"text")
+    f = w.put(name, pack(OTHER))
+    assert K.refusal(w.kit) is None and K.refusal(f) is None
+    f = w.put(name, pack(DB))
+    for target in (f, f.parent, w.kit, w.kit.parent):
+        why = K.refusal(target)
+        assert why and "QC/unit_a" in why and SHA[:12] in why and str(f) in why
+        assert K.refusal(target) == why                    # from the cache too
+
+
+def test_a_hard_link_is_the_database(w):
+    f = w.put("6_final.odb")
+    g = w.tmp / "srv/claude/LANE/other.bin"
+    os.link(f, g)
+    assert K.refusal(g)
+
+
+def test_a_symlink_is_not(w, tmp_path):
+    f = tmp_path / "real.odb"
+    f.write_bytes(DB)
+    os.symlink(f, w.kit / "6_final.odb")
+    assert K.refusal(w.kit) is None and K.refusal(w.kit / "6_final.odb") is None
+
+
+def test_a_wrong_or_missing_size_in_the_list_does_not_hide_a_database(w):
+    w.put("6_final.odb")
+    for size in (12345, "-"):
+        w.lists(size=size)
+        assert SHA[:12] in K.refusal(w.kit)
+
+
+def test_new_bytes_in_the_same_file_are_read_again(w):
+    f = w.put("6_final.odb", OTHER)
+    assert K.refusal(f) is None
+    t = os.stat(f)
+    f.write_bytes(DB)
+    os.utime(f, ns=(t.st_atime_ns, t.st_mtime_ns))         # same name, size and mtime
+    assert K.refusal(f)
+
+
+BAD_LISTS = {
+    "missing": lambda w: os.unlink(K.LOCAL),
+    "too old": lambda w: w.lists(written=time.time() - 3700),
+    "from the future": lambda w: w.lists(written=time.time() + 3700),
+    "shorter than before": lambda w: w.lists(rows=2),
+    "cut off": lambda w: open(K.LOCAL, "r+").truncate(os.path.getsize(K.LOCAL) - 40),
+    "a row lost on the way": lambda w: open(K.LOCAL, "w").write(K.build().replace("keep\t%s\t-\tQC/fill\n" % FILL[0], "")) and os.unlink(K.SEEN),
+    "empty": lambda w: open(K.LOCAL, "w").close(),
+    "stopped by COUNT": lambda w: w.lists(stop=True),
+}
+
+
+@pytest.mark.parametrize("how", BAD_LISTS)
+def test_without_a_good_list_nothing_that_may_be_a_database_goes(w, how):
+    small, odb, big = w.put("a/log.txt", b"text"), w.put("b/x.odb", b"tiny"), w.put("c/any", OTHER)
+    assert all(K.refusal(x) is None for x in (small, odb, big))
+    BAD_LISTS[how](w)
+    assert K.refusal(small) is None
+    assert K.refusal(odb) and K.refusal(big) and K.refusal(w.kit)
+
+
+def test_the_age_limit_is_an_hour():
+    assert "\nMAX_AGE_S = 3600\n" in open(K.__file__).read()
+
+
+def test_a_list_just_young_enough_is_used(w):
+    f = w.put("c/any", OTHER)
+    w.lists(written=time.time() - 3500)
+    assert K.refusal(f) is None
+
+
+@pytest.mark.skipif(os.getuid() == 0, reason="root reads everything")
+def test_what_cannot_be_read_is_refused(w):
+    f = w.put("d/6_final.odb", OTHER)
+    os.chmod(f, 0)
+    assert "can't be checked" in K.refusal(w.kit)
+    os.chmod(f, 0o644)
+    os.chmod(f.parent, 0)
+    try:
+        assert "can't be checked" in K.refusal(w.kit)
+    finally:
+        os.chmod(f.parent, 0o755)
+
+
+@pytest.mark.parametrize("name,data", (("x.odb.zst", zst(OTHER)[:-90000] if shutil.which("zstd") else b""), ("x.odb.gz", gzip.compress(OTHER)[:-90000]), ("x.odb.lz4", OTHER),
+                                       ("k.tar", tar_of(gzip.compress(OTHER), "x.odb.gz"))),
+                         ids=("zst", "gz", "lz4", "tar"))       # without ids the bytes go into pytest's environment, and no program starts any more
+def test_what_cannot_be_unpacked_is_refused(w, name, data):
+    w.put(name, data)
+    why = K.refusal(w.kit)
+    assert "can't be checked" in why and str(w.kit / name) in why
+
+
+def test_only_a_release_of_this_sha_for_this_path_lets_it_go(w):
+    f, me = w.put("6_final.odb"), os.uname().nodename
+    row = "%s\t%s\tCOUNT\tsecond copy\t2026-12-25\n"
+    for where in ("*", "%s:/" % me, "elsewhere:%s" % f, "%s:%s" % (me, w.kit.parent / "ki"), str(f), ""):
+        w.lists(releases=row % (SHA, where))
+        assert K.refusal(f), where
+    w.lists(releases=row % (FILL[0], "%s:%s" % (me, f)))
+    assert K.refusal(f)
+    w.lists(releases="%s\t%s:%s\t\t\n" % (SHA, me, f))              # nobody signed it
+    assert K.refusal(f)
+    for where in ("%s:%s" % (me, f), "%s:%s" % (me, w.kit)):
+        w.lists(releases=row % (SHA, where))
+        assert K.refusal(f) is None and K.refusal(w.kit) is None
+    w.put("copy2/6_final.odb")
+    w.lists(releases=row % (SHA, "%s:%s" % (me, f)))
+    assert "copy2" in K.refusal(w.kit)                              # the released copy does not free another one
+    w.lists(releases=row % (SHA, "hostalias:%s" % w.kit))
+    assert K.refusal(f) and K.refusal(f, hosts=("hostalias",)) is None
+
+
+@pytest.mark.parametrize("bad", ("header count", "a broken row", "no header"))
+def test_the_hub_does_not_push_a_broken_list(w, bad):
+    if bad == "header count":
+        with pytest.raises(ValueError):
+            w.lists(header_rows=99)
+        return
+    text = open(K.KEEP).read()
+    open(K.KEEP, "w").write(text + "abc\tCOUNTED\n" if bad == "a broken row" else text.split("\n", 1)[1])
+    with pytest.raises(ValueError):
+        K.build()
+
+
+def test_no_environment_variable_changes_the_answer(w, monkeypatch):
+    f = w.put("6_final.odb")
+    monkeypatch.setattr(G, "_refuse_running_only", lambda *a, **k: None)
+    monkeypatch.setattr(G, "below_refusal", lambda *a, **k: None)
+    monkeypatch.setattr(G, "refuse_legacy", lambda *a, **k: None)
+    monkeypatch.setattr(G, "counted_db_refusal", lambda *a, **k: None)
+    assert "KEEP-DBS" in G.refuse(str(f)) and "KEEP-DBS" in G.EVID["why"]
+    monkeypatch.setenv("OT_GUARD_LEGACY", "1")
+    monkeypatch.setenv("HOME", str(w.tmp / "nowhere"))
+    assert "KEEP-DBS" in G.refuse(str(f))
+    src = open(K.__file__).read()
+    assert "os.environ" not in src and "getenv" not in src and "expanduser" not in src
+
+
+def test_a_fault_in_the_check_or_its_absence_refuses(w, monkeypatch):
+    f = w.put("x.txt", b"text")
+    monkeypatch.setattr(K, "refusal", lambda *a, **k: 1 / 0)
+    assert "nothing is deleted" in G.keep_dbs_refusal(str(f))
+    monkeypatch.setitem(sys.modules, "keep_dbs", None)
+    assert "nothing is deleted" in G.keep_dbs_refusal(str(f))
+
+
+@pytest.fixture
+def otd():
+    loader = importlib.machinery.SourceFileLoader("ot_delete_keep", os.path.join(HERE, "ot-delete"))
+    m = importlib.util.module_from_spec(importlib.util.spec_from_loader("ot_delete_keep", loader))
+    loader.exec_module(m)
+    return m
+
+
+@pytest.mark.parametrize("args", (["--sealed-receipt", "/dev/null", "--execute"], ["--approved", "--execute"], ["--db-copy", "--execute"]))
+def test_ot_deletes_other_ways_ask_too(w, otd, capsys, args):
+    f = w.put("6_final.odb")
+    assert otd.main(args + [str(f)], guard=G) == 1
+    assert "KEEP-DBS" in capsys.readouterr().out and f.exists()
+
+
+def test_ot_delete_itself(w, otd, capsys, monkeypatch):
+    f, ok = w.put("a/6_final.odb"), w.put("b/6_final.odb", OTHER)
+    monkeypatch.setattr(G, "_refuse_running_only", lambda *a, **k: None)
+    monkeypatch.setattr(G, "below_refusal", lambda *a, **k: None)
+    for n in ("live_usage_refusal", "kit_consumer_refusal", "kit_live_refusal"):
+        monkeypatch.setattr(G, n, lambda *a, **k: None)
+    monkeypatch.setattr(otd, "manifest", lambda t: None)
+    monkeypatch.setattr(otd, "predelete", lambda t: None)
+    monkeypatch.setattr(G, "log_liveness", lambda *a, **k: None)
+    otd.main([str(f.parent), str(ok.parent)], guard=G)
+    out = capsys.readouterr().out
+    assert "SKIP %s: KEEP-DBS" % f.parent in out and f.exists() and not ok.exists()
+
+
+def test_the_sweep_asks_the_guard():
+    """ot_sweep deletes nothing the guard has not let go: every rmtree / unlink sits in _rm, and _rm is only called after G.refuse"""
+    src = open(os.path.join(HERE, "ot_sweep.py")).read()
+    assert src.count("G.refuse(cp)") == 1 and src.index("G.refuse(cp)") < src.index("G.log_liveness(G.liveness_row(cp, \"ot-sweep\", \"delete\"")
+
+
+def test_the_hub_pushes_the_list_and_keeps_the_old_one_when_it_is_broken(w, monkeypatch, tmp_path, capsys):
+    import fleet_live_sync as S
+    sent = []
+    monkeypatch.setattr(S, "collect", lambda *a: None)
+    monkeypatch.setattr(S, "answered", lambda *a: True)
+    monkeypatch.setattr(S, "pull_liveness", lambda h: True)
+    monkeypatch.setattr(S, "push", lambda h, files: sent.append([(open(a).read(), b) for a, b in files]) or True)
+    args = ["--hosts", "h1", "--state", str(tmp_path / "st"), "--kit-wave", "/nonexistent"]
+    S.main(args)
+    mine = [t for t, dst in sent[0] if dst == ".local/state/ot-delete-guard/keep_dbs.tsv"]
+    assert len(mine) == 1 and SHA in mine[0] and K.LOCAL.endswith("l_local")
+    open(K.KEEP, "w").write("# written 2026-12-25T00:00:00Z rows 5 x\n")
+    S.main(args)
+    assert not [1 for _t, dst in sent[1] if "keep_dbs" in dst] and "keep list not rebuilt" in capsys.readouterr().err
+
+
+def test_the_two_names_of_the_list_agree():
+    src = open(K.__file__).read()
+    assert '"/.local/state/ot-delete-guard/keep_dbs.tsv"' in src
