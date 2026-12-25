@@ -106823,3 +106823,4 @@ intel3: ok
 - OPS-LANE 23:25 PST trend: epyc10 scratch2 84944 MB (floor 50 GB), epyc14 scratch2 216219 MB (floor 150 GB).
 - OPS-LANE 23:25 PST trend: intel3 scratch2 124991 MB.
 - 2026-12-24 23:26 PST [PLACE-S81-LEAF watch] LIVE
+- 2026-12-24 23:27 PST DIED [DIE-HEAD] ot-run oth-ubuntu-2751553-1798183630 on loved-redfish: rc=1 after 17 s, ended 07:27:22, log /srv/opentallas-scratch2/claude/DIE-HEAD/qc3cell/fix1.log, cmd: --mem 16 --threads 2 --hosts epyc7 -- env FIX=1 OT_DIE_PG_MODEL=stack13 OT_CLOCK_BAY_MAX_MOVE_UM=600 OT_CLOCK_BAY_REACH_UM=600 OT_REPO_ROOT= | class=TOOL-TRACEBACK cause=TypeError: '<' not supported between instances of 'tuple' and 'list' | evidence=./.local/state/ot-deaths.log: 1798183583 mem 529 ./.local/state/ot-deaths.log: 1798183593 mem 520 ./.local/state/ot-deaths.log: 1798183603 mem 519 ./.local/state/ot-deaths.log: 1798183613 mem 555 ./.local/state/ot-deaths.log: 1798183623 mem 545 ./.local/state/ot-deaths.log: 1798183633 mem 551
