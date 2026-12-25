@@ -103,7 +103,9 @@ module qkd_attn_cal_gen_r18 #(
   end
   m3<=11'(ns2-12'd1);mm3<=11'(ns2-12'd65);nbig3<=ns2<=12'd1024;
   po0_3<=12'(k_po0+{c0_2,4'd0});
-  po1_3<=big1?12'(k_po0+{c1_2,4'd0}):k_po1;
+  // P1 = P0: the control tiles run with END_FLOOR 1 and end both pairs together (r17 took pair 1's own count: 16 or 32 too early
+  // for contexts with T mod 256 in 1..128, the join pvfin faults).  MUT 18 (bench only): the r17 form
+  po1_3<=(MUT==18)?(big1?12'(k_po0+{c1_2,4'd0}):k_po1):12'(k_po0+{c0_2,4'd0});
  end
  reg v4,f4;reg [15:0] e4;reg [3:0][9:0] zv4;reg [7:0] scan4;reg [11:0] po0_4,po1_4;reg [8:0] adj4;
  wire [6:0] lo7=mm3[6:0];

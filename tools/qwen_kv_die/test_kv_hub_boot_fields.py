@@ -51,7 +51,7 @@ def test_merge_keeps_the_old_words_and_seal():
 def lane_table(seed=1):
     import random
     r = random.Random(seed)
-    port, pair = {}, []
+    port, pair, hs = {}, [], []
     for p in (0, 1):
         ps = [f'{s}_{k}' for s in (F.STACKS[p], F.STACKS[p + 2]) for k in range(4)]
         trunk = r.randint(100, 125)
@@ -60,9 +60,11 @@ def lane_table(seed=1):
         h = max(port[n]['rq'] + port[n]['vport'] + port[n]['ret'] for n in ps) + 3
         for n in ps:
             port[n]['vb'] = h + trunk - port[n]['rq'] - port[n]['vport']
-        pair.append(dict(trunk=trunk, flag=r.randint(90, 190), join=3, rh={n: r.randint(88, 125) for n in ('a0', 'a1', 'b0', 'b1')}))
+        pair.append(dict(trunk=trunk, flag=r.randint(90, 190), join=3, sum_depth=2, rh={n: r.randint(88, 125) for n in ('a0', 'a1', 'b0', 'b1')}))
+        hs.append(h)
+    end = max(hs[p] + pair[p]['trunk'] + 3 + x for p in (0, 1) for x in pair[p]['rh'].values())
     return dict(port=port, pair=pair, ahub=dict(ap=dict(WS=-36, WN=-36, ES=-34, EN=-35), fr=-7),
-                attn={'HUB_START_DLY': 126, 'PV_LAG': 149, 'D_RL_ADD': 259, 'SERVICE_PAD': 576, 'Z_ADD': 127, 'EXP_ADD': 69, 'STACK_ADD.WS': 0,
+                attn={'HUB_START_DLY': 126, 'PV_LAG': 149, 'D_RL_ADD': end - hs[0] - 2 + 6, 'SERVICE_PAD': 576, 'Z_ADD': 127, 'EXP_ADD': 69, 'STACK_ADD.WS': 0,
                       'STACK_ADD.WN': 53, 'STACK_ADD.ES': 0, 'STACK_ADD.EN': 59, 'PUB_GAP': 176})
 
 
@@ -76,13 +78,13 @@ def test_derive_aligns_every_lane():
             for n in ps:
                 q = t['port'][n]
                 assert q['rq'] + q['vport'] + q['ret'] + 3 + v[f'RET_PAD.{n}'] == fia - 1
-                assert v[f'E_DLY.{n}'] + 4 + q['e'] == fia - 1 + trunk
+                assert v[f"E_DLY.{n}"] + F.E_FIX + q["e"] == fia - 1 + trunk
         assert min(v[f'RET_PAD.{n}'] for n in t['port']) == 0
         assert min(v[f'RH_PAD.pair{p}.{n}'] for p in (0, 1) for n in ('a0', 'a1', 'b0', 'b1')) == 0
         assert facts['shortest reset (cycles)'] > 200
 
 
-@pytest.mark.parametrize('change', ['vb', 'ret', 'e', 'rh', 'port', 'slot'])
+@pytest.mark.parametrize('change', ['vb', 'ret', 'e', 'rh', 'port', 'slot', 'join2', 'late2', 'nolate', 'drl+', 'drl-'])
 def test_derive_stops(change):
     t = lane_table()
     if change == 'vb':
@@ -90,16 +92,33 @@ def test_derive_stops(change):
     elif change == 'ret':
         t['port']['WS_1']['ret'] = 0
     elif change == 'e':
-        t['port']['EN_3']['e'] = 60
+        t["port"]["EN_3"]["e"] = -400          # E delay past its 511
     elif change == 'rh':
         t['pair'][1]['rh']['b1'] += 90
     elif change == 'port':
         del t['port']['WN_0']
+    elif change == 'join2':                                 # the go of today's hub_C with a sum lane of depth 2; result ages moved along
+        t['pair'] = [dict(p, join=2) for p in t['pair']]
+        t['attn']['D_RL_ADD'] -= 1
+    elif change == 'late2':
+        t['pair'][1]['sum_depth'] = 3
+    elif change == 'nolate':
+        del t['pair'][0]['sum_depth']
+    elif change in ('drl+', 'drl-'):
+        t['attn']['D_RL_ADD'] += 1 if change == 'drl+' else -1
     else:
         t['pair'][0]['flag'] = 511
         t['pair'][0]['trunk'] = 511
-    with pytest.raises(ValueError):
+    with pytest.raises(ValueError, match={'join2': 'JOIN_GO 2 ', 'late2': 'JOIN_GO 3 ', 'nolate': 'sum_depth', 'drl+': 'D_RL_ADD', 'drl-': 'D_RL_ADD'}.get(change)):
         F.derive(t)
+
+
+def test_join2_does_not_go_into_an_image():
+    v = vals()
+    v['JOIN_GO.pair1'] = 2
+    with pytest.raises(ValueError, match='JOIN_GO.pair1 = 2'):
+        F.pack(v)
+
 
 
 def test_die_cfg_image_carries_the_values():
