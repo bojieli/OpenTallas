@@ -1,0 +1,5 @@
+# odb_sha256 8480dba3396b5c97d9b0213a3f2acfa2fd83a4f675d9bee65d54ec633c265f62
+rule	layer	box_nm	net	required_layer_nm	required_net_nm	required_nm	dist_a_nm	method_a	dist_b_nm	method_b	nearest_layer	nearest_net	nearest_box_nm
+Metal Spacing	M6	71749,1207024,71822,1207056	clknet_2_2_0_clk_t9_regs	72	32	72	80	HDF-meas3.py (strap_class, d to real strap)	80	DRC-FIX meas_b.py (dbWirePathItr/SBox; requirement dbTechLayer.getSpacing(288,40) from the PARALLELRUNLENGTH table)	M6	VSS	6324,1207104,1438512,1207392
+Metal Spacing	M6	390650,14704,390719,14736	clknet_0_clk_t17	72	64	72	80	HDF-meas3.py (strap_class, d to real strap)	80	DRC-FIX meas_b.py (dbWirePathItr/SBox; requirement dbTechLayer.getSpacing(288,40) from the PARALLELRUNLENGTH table)	M6	VSS	6324,14784,1438512,15072
+Metal Spacing	M6	71784,1207024,71822,1207056	clknet_2_2_0_clk_t9_regs	72	32	72	80	HDF-meas3.py (strap_class, d to real strap)	80	DRC-FIX meas_b.py (dbWirePathItr/SBox; requirement dbTechLayer.getSpacing(288,40) from the PARALLELRUNLENGTH table)	M6	VSS	6324,1207104,1438512,1207392
