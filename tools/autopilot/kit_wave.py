@@ -14930,6 +14930,9 @@ def _run_item(spec_path, resume_reviewed=False, prepared=None, *, active_work):
 
     def place_prepared_kit(runner, core):
         _dg = sp.get("dedup_group") or ""
+        if _dg and sp.get("stop_before_place"):       # STOP-BEFORE-PLACE: this unit never places, so it must not claim the kit identity as owner (later identical kits would DEDUP onto it)
+            print(f"KW_DEDUP_IGNORED {T}: spec stop_before_place; dedup_group {_dg} not claimed", flush=True)
+            _dg = ""
         if _dg:                                       # WF-1 11-14 (friction 7): one build per kit identity
             try:
                 _hrc, _ht = run("kit_identity", remote(f"python3 -I -c {q(KIT_HASH_PY)} {q(K)} {q(T)}"), idempotent=True)
@@ -14998,6 +15001,18 @@ def _run_item(spec_path, resume_reviewed=False, prepared=None, *, active_work):
             _epw = env_provenance_record(K)
             if _epw and sp.get("private") and not _s1_advisory("ENV-PROVENANCE", _epw):
                 return fail("env_provenance", "ENV-PROVENANCE " + _epw, f"{G}:{K}")
+            if sp.get("stop_before_place"):
+                if _epw:                       # the whole point of this stop is a kit WITH the record: never report it without
+                    return fail("env_provenance", "ENV-PROVENANCE " + _epw, f"{G}:{K}")
+                # STOP-BEFORE-PLACE 12-24 (TOOLFIX, COORD + c3x launcher): the official switch for "every kit stage, no place".  dry_gen stops after
+                # preflight (publish gate: its kit never gets kit_env_provenance.json / flow_refresh), so a chain that waits for the kit files
+                # ended KIT_FAIL.  Here gen, lint, preflight, route preflight, resume_fp, sync_hub, selfcontained, flow_refresh and
+                # env_provenance have run and the kit is complete; the unit stops before explicit-resume, place_mode and PLACE.  stage "kit_ready"
+                # (never "preflight") keeps published_place_ready / published_gen_origin, which need a dry_gen preflight result, from taking it.
+                res.update(stage="kit_ready", verdict="DRY-PASS", stop_before_place=True, evidence=f"{G}:{K}")
+                (out / "result.json").write_text(json.dumps(res, indent=1))
+                print(f"KW_STOP_BEFORE_PLACE {T}: kit complete (env provenance written); PLACE not started (spec stop_before_place)", flush=True)
+                return 0
             if explicit_resume:
                 explicit_rs = resume_prepare(sp, K, prun0, run, remote, res)
                 if explicit_rs == "nochange" or cts_restart_refusal(sp, explicit_rs, res):
