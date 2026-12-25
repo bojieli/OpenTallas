@@ -17,9 +17,16 @@ t14: ot_s81sl_vpw #(.SPR(0), .XRB(0)) under a requested OT_S81SL_VP_SPR / _XRB).
                 preferred file, e.g. a portfix copy without the hunk): no effect anywhere
   DEAD          no file in the elab closure or under the RTL roots reads it: the request selects nothing
 
+SWITCH-NO-EFFECT 12-25 (COORD, S81-LEAF-PATHS t11 / t26, IQ-LEPW-KV512): the bind does NOT read a type's sources again with the row's macros; it takes over
+the parameters fixed when the netlist was elaborated.  So a macro of the row that is BIND_IGNORED, NOT_SELECTED or DEAD leaves a block other than its row says.
+    counting S81 bind of named types   stops for those types, whatever OT_BIND_TYPE_DEFINES or the stage say; other types are listed
+    trial                              lists, but stops for OT_S81SL_XS_* / OT_S81SL_XS4_*: they change how many cycles the x buffer takes (DIE-S81)
+    full bind, other dies              as OT_BIND_TYPE_DEFINES says
+
     python3 tools/die_plan/type_define_effect.py census --plan P.json --asbuilt AB.json --elab-out DIR [--json OUT]
 """
 import argparse
+import fnmatch
 import hashlib
 from collections import Counter
 import json
@@ -177,7 +184,8 @@ def classify(plan, ab, sources, wide_roots=(), scan=None, types=None, prefer=())
                 v = "NOT_SELECTED"
             else:
                 v = "DEAD"
-            rows.append(dict(type=tn, define=d, verdict=v, die_wide=d in die, ports=ports,
+            bm = sorted({m for f in br for m, rd in scan.reads(f)[3].items() if m in keep and d in rd})
+            rows.append(dict(type=tn, define=d, verdict=v, die_wide=d in die, ports=ports, body_modules=bm,
                              body_readers=br, leaf_readers=lr, other_readers=live_other[:20],
                              shadowed_readers=[dict(file=f, selected={m: selected[m] for m in sorted(scan.reads(f)[2])})
                                                for f in shadowed[:10]]))
@@ -554,11 +562,54 @@ def _elab_pass(plan, ab, base, out, mem, part_of, elab_fn, load_fn, flatten_fn, 
     return rec
 
 
-def bind_check(plan, ab, out, base, roots=None):
+STOP_DIES = ("s81",)
+CYCLES_RE = re.compile(r"OT_S81SL_XS4?_")            # x buffer: without the macro a slice delivers earlier than the calendar expects
+
+
+def bound_types(plan, requested):
+    """plan types a bind of `requested` (names, patterns, split bases as in bind.py only_types_select) builds; T__v1, a variant the bind makes itself, asks for
+    its plan type T.  A request that matches nothing judges every type: it must not pass by a typo"""
+    T = plan.get("partition_types") or {}
+    keys = {t: {t, (T[t] or {}).get("split_of") or t, t.split("__v")[0]} for t in T}
+    hit = lambda r: {t for t in T if any(fnmatch.fnmatchcase(k, r) for k in keys[t])}      # noqa: E731
+    got = [hit(r) or hit(re.sub(r"__v\d+$", "", r)) for r in requested]
+    return set().union(*got) if all(got) else set(T)
+
+
+# macros the generator itself reads, no RTL source: gen_phys.qn_alternate_stations; bind.py writes the module that reads it (ot_dp_dly)
+GENERATOR_READS = {"OT_ST_QNALT": "gen_phys.py", "OT_DLY_CPL": "bind.py"}
+
+
+def must_stop(r, bound, trial):
+    """does this row without effect stop the bind?  bound: the types being built, None = a full bind (it also holds blocks routed long ago) or another die"""
+    if r["verdict"] == "DEAD" and r["define"] in GENERATOR_READS:
+        return False
+    return bound is not None and r["type"] in bound and (not trial or bool(CYCLES_RE.match(r["define"])))
+
+
+def remedy(r):
+    if r["verdict"] == "BIND_IGNORED":
+        return (f"module(s) {', '.join(r.get('body_modules') or [Path(f).name for f in r['body_readers']][:4])} were elaborated without it and the bind takes that over: "
+                f"run bind.py elab with {r['define']} in the as-built `defines`, or take it out of the row")
+    if r["verdict"] == "NOT_SELECTED":
+        return "the bind takes the module from another file: name the file that reads it in the as-built `prefer`, or take the switch out of the row"
+    return "no source of this tree knows it: bind with the tree that has the newer source, or take the switch out of the row"
+
+
+def bind_check(plan, ab, out, base, roots=None, die=None, requested=None, trial=False):
     """bind-time assertion: every requested per-type define took effect.  -> (errors, warnings) as strings.
-    A realized pair counts only when the receipt's adopted asbuilt.json is the one in OUT now."""
+    A realized pair counts only when the receipt's adopted asbuilt.json is the one in OUT now.
+    die / requested (types of this bind, None = all) / trial decide the stop of SWITCH-NO-EFFECT; without them: as OT_BIND_TYPE_DEFINES says."""
     out = Path(out)
-    if mode() == "off" or not has_defines(plan) or not (out / "asbuilt_sources.json").is_file():
+    if not has_defines(plan):
+        return [], []
+    bound = bound_types(plan, requested) if die in STOP_DIES and requested else None
+    if bound is not None and not any(plan["partition_types"][t].get("verilog_defines") for t in bound):
+        bound = None
+    if not (out / "asbuilt_sources.json").is_file():
+        x = f"TYPE_DEFINE_SOURCES_MISSING {out / 'asbuilt_sources.json'} is absent: it is not known whether the switches of the bound types took effect; run bind.py elab here"
+        return ([], []) if bound is None else ([], [x]) if trial else ([x], [])
+    if mode() == "off" and bound is None:
         return [], []
     rp = out / RECEIPT
     rec = json.loads(rp.read_text()) if rp.is_file() else {}
@@ -577,7 +628,11 @@ def bind_check(plan, ab, out, base, roots=None):
         return [f"TYPE_DEFINE_SOURCES_MISSING {e} (the reused ELAB names host-local paths: bind on the host that has "
                 f"them, or re-run the elab here)"], []
     rows = classify(plan, ab, sources, roots or [str(Path(base) / "rtl")], prefer=pref)
-    msgs = [f"TYPE_DEFINE_NOEFFECT {describe(r)}" for r in failures(rows, realized)]
+    bad = failures(rows, realized)
+    stop = [f"TYPE_DEFINE_NOEFFECT {describe(r)}: {remedy(r)}" for r in bad if must_stop(r, bound, trial)]
+    if mode() == "off":
+        return stop, []
+    msgs = [f"TYPE_DEFINE_NOEFFECT {describe(r)}" for r in bad if not must_stop(r, bound, trial)]
     if rec.get("verdict") == "CONFLICT":
         msgs.append(f"TYPE_DEFINE_CONFLICT added {rec.get('added')} changes types outside at least one requesting scope: "
                     f"{json.dumps(rec.get('outside'))[:600]} (make the RTL read the define only inside the requesting "
@@ -593,11 +648,11 @@ def bind_check(plan, ab, out, base, roots=None):
             try:                                          # STAGE1-PROFILE: a define without effect is a lint finding in stage 1
                 import stage_profile as _SP
                 if _SP.advisory("TYPE_DEFINE_NOEFFECT", f"{len(noeff)} define(s) without effect; first: {noeff[0][:200]}"):
-                    return [m for m in msgs if m not in noeff], noeff
+                    return stop + [m for m in msgs if m not in noeff], noeff
             except ImportError:
                 pass
-        return (msgs, [])
-    return ([], msgs)
+        return (stop + msgs, [])
+    return (stop, msgs)
 
 
 

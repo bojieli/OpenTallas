@@ -7561,7 +7561,7 @@ def _bind_through_landings(a, *, report_open_inputs=True):
     for _m in EPW.bind_report(yjs, B.ab, out):
         print(f"   {_m}")
     import type_define_effect as TDE          # TYPE-DEFINES-1123: every requested per-type define took effect
-    _td_err, _td_warn = TDE.bind_check(raw, B.ab, out, B.base)
+    _td_err, _td_warn = TDE.bind_check(raw, B.ab, out, B.base, die=(raw.get("die") or {}).get("name"), requested=only_types_requested(), trial=trial)
     B.errors.extend(_td_err)
     B.warns.extend(_td_warn)
     for _m in _td_err + _td_warn:
