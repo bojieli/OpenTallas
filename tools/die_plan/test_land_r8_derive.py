@@ -64,6 +64,8 @@ def test_options_are_taken_from_the_current_table(tmp_path):
 def test_cli_derive_writes_atomically_and_check_gates(tmp_path, monkeypatch):
     import schema as S
     monkeypatch.setattr(S, "load", lambda p: RAW)
+    monkeypatch.chdir(tmp_path)
+    (tmp_path / "plan.json").write_text("{}")
     _, text = _table(tmp_path, bus_groups())
     tab = tmp_path / "r8_sw2.json"
     tab.write_text(text)
@@ -77,6 +79,7 @@ def test_cli_derive_writes_atomically_and_check_gates(tmp_path, monkeypatch):
     assert twin.read_text() == text                      # the hard-linked copy is untouched
     assert tab.read_text() != text
     assert D.main(["check", "plan.json", str(bg), "--table", str(tab)]) == 0
+    assert json.loads(tab.read_text())["plan_binding"] == dict(plan_sha256=D.hashlib.sha256(b"{}").hexdigest())       # PAD-TABLE-STOP 12-25
     r = json.loads(rep.read_text())
     assert r["diff"]["changed"] == 2 and r["diff"]["lanes"] == {"L2": 2} and r["out_sha256"]
 

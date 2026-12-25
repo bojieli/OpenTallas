@@ -34,6 +34,18 @@ def load(path):
 LEC_ENV_KEYS = {'OT_LEC_RAW_BASE_STEPS': (0, 16)}
 
 
+def lec_options(kit):
+    """KIT/lec_options.json: {"superset_vec": bool, "gold_frontend": "verilog" | "slang"}, each key optional, at least one."""
+    opt = Path(kit) / 'lec_options.json'
+    if not opt.is_file():
+        return {}
+    d = json.loads(opt.read_text())
+    if (not isinstance(d, dict) or not d or set(d) - {'superset_vec', 'gold_frontend'}
+            or type(d.get('superset_vec', False)) is not bool or d.get('gold_frontend', 'slang') not in ('verilog', 'slang')):
+        raise ValueError('lec_options.json accepts only {"superset_vec": bool, "gold_frontend": "verilog" | "slang"}')
+    return d
+
+
 def lec_env(kit):
     cfg = Path(kit) / 'config.mk'
     text = cfg.read_text() if cfg.is_file() else ''
@@ -48,11 +60,8 @@ def lec_env(kit):
             env[key] = found[0]
     # DIE-S81-85 11-09: the kit's recorded proof policy (KIT/lec_options.json, gen_core_kit_legacy / gen_phys) beats an
     # unset shell; a shell value that differs from the kit is refused (the same rule as lec_async.sh kit_lec_options).
-    opt = Path(kit) / 'lec_options.json'
-    if opt.is_file():
-        d = json.loads(opt.read_text())
-        if not isinstance(d, dict) or set(d) != {'superset_vec'} or type(d['superset_vec']) is not bool:
-            raise ValueError('lec_options.json must be exactly {"superset_vec": bool}')
+    d = lec_options(kit)
+    if 'superset_vec' in d:
         want = '1' if d['superset_vec'] else '0'
         have = os.environ.get('OT_LEC_SUPERSET_VEC')
         if have not in (None, '') and (have == '1') != (want == '1'):
@@ -380,13 +389,15 @@ def run(kit, stage, netlist=None, execute=subprocess.run):
             log = kit / 'lec_run.log'
             retain(log)
             env = dict(os.environ, **lec_env(kit))
+            gold = lec_options(kit).get('gold_frontend')
             with log.open('w') as stream:
                 result = execute([sys.executable, '-I', str(tool), str(kit), '--netlist', str(netlist),
-                                  '--out', str(out)], stdout=stream, stderr=subprocess.STDOUT, env=env)
+                                  '--out', str(out), *(['--gold-frontend', gold] if gold else [])],
+                                 stdout=stream, stderr=subprocess.STDOUT, env=env)
             verdict = load(receipt).get('verdict')
             if result.returncode != 0 or verdict != 'EQUIVALENT':
                 raise ValueError(f'LEC {verdict}, exit {result.returncode}')
-            print('OT_LEGACY_GATE LEC EQUIVALENT')
+            print('OT_LEGACY_GATE LEC EQUIVALENT' + (f' (RTL side read by {gold}, set in lec_options.json)' if gold else ''))
             return 0
         if stage != 'grt':
             raise ValueError(f'unknown gate {stage}')

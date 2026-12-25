@@ -417,6 +417,38 @@ def kit_stage(kit, environ=None):
     return int(v) if v in ("1", "2", "3") else 1
 
 
+def gate_scope_mark(kit):
+    """GATE-SCOPE 12-25: None, or the mark of a kit whose bind left plan findings on other types unjudged (bind_gate_scope.kit_mark).  The kit's own
+    file decides that there is a question; without the tool that reads it the mark says so."""
+    roots = [Path(kit)] + [Path(r) for r in (kit_config(kit)[1],) if r]
+    if not any((r / "plan_gate_scope.json").is_file() for r in roots):
+        return None
+    try:
+        import bind_gate_scope
+    except ImportError as e:
+        return dict(mark=f"PLAN GATE PARTLY UNJUDGED (plan unknown): plan_gate_scope.json is in the kit but bind_gate_scope.py is missing ({e})", plan_sha256="", types=[], bound=[])
+    return bind_gate_scope.kit_mark(*roots)
+
+
+def put_gate_scope_mark(rec, kit):
+    """the mark goes into checks.plan_gate_scope and the advisories of the record; it is no reason and changes no verdict (COORD 12-25)"""
+    m = gate_scope_mark(kit) if kit else None
+    if m:
+        rec.setdefault("checks", {})["plan_gate_scope"] = dict(verdict="REPORT", **m)
+        rec["advisories"] = [a for a in (rec.get("advisories") or []) if not str(a).startswith("PLAN GATE PARTLY UNJUDGED")] + [m["mark"]]
+        print(f"SIGNOFF MARK {m['mark']}", flush=True)
+
+
+def own_plan_fault(kit):
+    """-> the finding lines a bind or generation wrote about the kit's OWN type (schema.mark_do_not_count: KNOWN-DEFECT ...), else ''.  Set-aside
+    errors of other types in the same marker (write_foreign_receipt) are not a fault of this type."""
+    try:
+        text = (Path(kit) / "DO_NOT_COUNT_PLAN_ERRORS").read_text(errors="replace")
+    except OSError:
+        return ""
+    return text[text.index("KNOWN-DEFECT"):].strip()[:300] if "KNOWN-DEFECT" in text else ""
+
+
 def refuse_not_timing_ready(kit, environ=None):
     """REPAIR-MODE 12-23: `signoff.py run` of a kit that carries the NOT_TIMING_READY marker, in the kit itself OR in its parent kit (kit_config root:
     an ECO folder below a marked kit is the same no-repair route), is refused WHATEVER the stage is: the full record has no stage field, so a stage
@@ -595,7 +627,8 @@ STAGE1_DIE_BUNDLE = ("routed_tier_check.py",)       # a RUN without it goes on: 
 PG_BUNDLE = ("pg_connectivity.py", "pg_connectivity.tcl", "pg_fast.py", "pg_uf.cpp")
 # P-MERGED-GDS-NOT-RUN (QC-DRT-ECO-R2 11-26): an ECO pass dir runs the STAGED signoff.py; without these three the merged-GDS gate import fails and the
 # fail-closed branch records "NOT RUN" on kits that bind only generated memory macros (gate_check = not applicable): 5 QC kits held by that alone.
-OPTIONAL_SIGNOFF_BUNDLE = ("kit_tap_related_pairs.tcl",   # DIE-TIMING 11-30: never staged, so no record carried related_pairs.json
+OPTIONAL_SIGNOFF_BUNDLE = ("bind_gate_scope.py",                 # GATE-SCOPE 12-25: read only by a kit with plan_gate_scope.json
+                           "kit_tap_related_pairs.tcl",   # DIE-TIMING 11-30: never staged, so no record carried related_pairs.json
                            "odb_short_scan.py",           # LIB-INTEG 12-05 short gate (a bundle without it falls back to the runtime copy)
                            "child_clock_witness.py", "parent_boundary.py", "hard_landing.py",
                            "die_pg_flow.py", "pic2.py", "die_pg_stack14.py", "merged_gds_drc.py", "merged_gds_drc_pya.py", "merged_net_witness.py", "merged_net_witness_odb.py", "abstract_exact.py", "abstract_detail.py", "kvpc_exact_m45.py", "view_sources.py")
@@ -676,7 +709,7 @@ KIT_TOOL_DEPENDENCIES = {
     "multivt.py": ("nomcap.py",),
     "kit_preflight.py": ("sdc_lint.py", "rtl_lint.py", "master_slice.py", "core_infra.py", "core_infra.tcl", "ft_ports.py",
                          "kit_contract.py", "die_sta_related.py", "data_droop.py", "cap_estimate.py", "view_eol_rule.py",
-                         "pin_track.py"),
+                         "pin_track.py", "kit_hooks_check.py"),
     "postcts_gate.tcl": ("pinreg_measure.tcl", "clock_family.tcl"),
     "pinreg_pad.tcl": ("pinreg_measure.tcl", "clock_family.tcl"),
     "tap_balance.tcl": ("clock_family.tcl", "clk_obs_halo.tcl"),
@@ -686,7 +719,9 @@ KIT_TOOL_DEPENDENCIES = {
     "hold_gate.tcl": ("vclk_corner.tcl",),
     "face_guard_core.py": ("face_guard.py",),
     "core_preflight.py": ("signoff.py", "face_guard.py"),
-    "kit_contract.py": ("core_io_reference.py", "bound_macro_paths.py"),
+    "kit_contract.py": ("core_io_reference.py", "bound_macro_paths.py", "pin_width.py"),
+    "master_slice.py": ("pin_width.py",),
+    "core_infra.py": ("pin_width.py",),
 }
 
 
@@ -4029,11 +4064,86 @@ def drc_check(route):
     return ("NOT RUN" if count is None else ("PASS" if count == 0 else "FAIL")), kw
 
 
+PORT_KEYS = ("clock_ports", "inputs", "outputs")
+
+
+def ports_digest(d):
+    """sha256 of the clock / input / output port lists (sorted, de-duplicated): the identity of an interface"""
+    return hashlib.sha256(json.dumps({k: sorted(set(d.get(k) or ())) for k in PORT_KEYS}, sort_keys=True).encode()).hexdigest()
+
+
+def lint_identity(sdc_bytes, ports, ctx_ports=None, ctx_file=None):
+    """TOOLFIX 12-24 (COORD / COUNT-AUDIT, HEAD dchn): what the lint block must carry so a re-lint is not needed to tell WHICH SDC and WHICH ports were judged.
+    sdc_sha256 = the SDC bytes linted; ports_sha256 = the ports of the database being signed; lint_ports_sha256 = the ports the lint context held.
+    The two shas are of the names as written: they differ for the same interface when the context names a bus by its base or holds only part of the ports, so
+    n_foreign_ports (context ports the database lacks, foreign_ports) says whether the context belongs to this database."""
+    r = dict(sdc_sha256=hashlib.sha256(sdc_bytes).hexdigest(), ports_sha256=ports_digest(ports))
+    if ctx_ports is not None:
+        r["lint_ports_sha256"] = ports_digest(ctx_ports)
+        r["lint_context"] = str(ctx_file)
+        r["n_foreign_ports"] = len(foreign_ports(ctx_ports, ports))
+    return r
+
+
+def foreign_ports(ctx_ports, ports):
+    """port names the lint context holds that the database does not have (an SDC context copied from another unit)"""
+    # a bus is named by its base in the lint context (fclk_in_x) and bit by bit in the database ports (fclk_in_x[0]): compare bases
+    base = lambda n: re.sub(r"(\[[^\]]*\])+$", "", n)
+    have = {base(n) for k in PORT_KEYS for n in (ports.get(k) or ())}
+    return sorted({n for k in PORT_KEYS for n in (ctx_ports.get(k) or ()) if base(n) not in have})
+
+
+LINT_ERRORS_FILE = "sdc_lint_errors.json"       # *.json beside the record: auto_export takes it along
+LINT_INLINE_BYTES = 1 << 20
+LINT_INLINE_KEPT = 40
+
+
+def store_lint_errors(blk, out):
+    """LINT-FULL 12-25 (COUNT: 31 of 32 signed records with lint FAIL held 40 of their errors, the rest was lost): the record keeps EVERY lint error.  A list over
+    LINT_INLINE_BYTES goes to <record dir>/sdc_lint_errors.json; the block then names the file, its sha256 and n_errors, and `errors` holds the first entries
+    plus one TRUNCATED line, so a reader that judges the list alone (count_signoff.timing_masked) sees an entry it cannot excuse and never a complete-looking list."""
+    err = blk.get("errors") or []
+    if len(json.dumps(err)) <= LINT_INLINE_BYTES:
+        return blk
+    data = (json.dumps(err, indent=1) + "\n").encode()
+    (Path(out) / LINT_ERRORS_FILE).write_bytes(data)
+    sha = hashlib.sha256(data).hexdigest()
+    blk.update(errors=err[:LINT_INLINE_KEPT] + [f"TRUNCATED: {LINT_INLINE_KEPT} of {len(err)} errors listed here; all of them in {LINT_ERRORS_FILE} sha256 {sha}"],
+               n_errors=len(err), errors_file=LINT_ERRORS_FILE, errors_sha256=sha)
+    return blk
+
+
+def lint_errors_side_file(rec, rec_dir):
+    """-> (path or None, reason or None) of the side file a record names; the reason says that it is missing or has another sha256"""
+    blk = rec.get("sdc_lint") or {}
+    if not blk.get("errors_file"):
+        return None, None
+    p = Path(rec_dir) / Path(blk["errors_file"]).name
+    if not p.is_file():
+        return None, f"lint error list {p} is missing"
+    if hashlib.sha256(p.read_bytes()).hexdigest() != blk.get("errors_sha256"):
+        return None, f"lint error list {p} has another sha256 than the record names"
+    return p, None
+
+
 def run_sdc_lint(disc, ports, margin_policy=None):
     import sdc_lint
-    text = Path(disc["sdc"]).read_text()
+    sdc_bytes = Path(disc["sdc"]).read_bytes()
+    text = sdc_bytes.decode()
+    ident = lint_identity(sdc_bytes, ports or {})
+    if not any((ports or {}).get(k) for k in PORT_KEYS):
+        return dict(verdict="NOT RUN", mode="no database ports", reason="the database port list is empty: the lint context cannot be compared with the database", errors=[], n_errors=0,
+                    tool_error=True, sdc=disc["sdc"], sdc_source=disc["sdc_source"], **ident)
     if disc.get("sdc_lint_ctx"):
         ctx = json.loads(Path(disc["sdc_lint_ctx"]).read_text())
+        ident = lint_identity(sdc_bytes, ports, ctx, disc["sdc_lint_ctx"])
+        foreign = foreign_ports(ctx, ports)
+        if foreign or "donor" in str(ctx.get("insertion_ps_source") or ""):
+            # the word "donor" is used only where a foreign file really is the context (dchn 12-24: the label alone had misled COUNT-AUDIT)
+            why = (f"donor sdc_lint.json: the lint context names {len(foreign)} port(s) that are not ports of this database ({', '.join(foreign[:8])}{' ...' if len(foreign) > 8 else ''})"
+                   if foreign else f"donor sdc_lint.json: insertion_ps_source {ctx.get('insertion_ps_source')}")
+            return dict(verdict="FAIL", mode="kit sdc_lint.json (FOREIGN CONTEXT)", errors=[why], n_errors=1, sdc=disc["sdc"], sdc_source=disc["sdc_source"],
+                        insertion_ps_source="donor sdc_lint.json", foreign_ports=foreign[:40], **ident)
         mode = "kit sdc_lint.json"
         for k_ in ("seam_hold_source", "hold_out_min_source", "kit_context_source", "fwd_ring_source"):
             if ctx.get(k_):
@@ -4061,6 +4171,7 @@ def run_sdc_lint(disc, ports, margin_policy=None):
                    clock_ports=ports["clock_ports"], inputs=ports["inputs"], outputs=ports["outputs"],
                    unc_setup_ps=su, unc_hold_ps=hu, time_unit_ps=1.0)
         mode = f"derived (plan period 833, insertion from SDC vclk latency, tol 40, SDC contract {su:g}/{hu:g})"
+        ident = lint_identity(sdc_bytes, ports, ports, "derived from the database ports")
     if disc.get("ft_ports"):                  # 12.2a1: the characterised kit interface model must carry every arc
         ctx["ft_ports"] = json.loads(Path(disc["ft_ports"]).read_text())
         ctx["ft_interface"] = disc.get("ft_interface_model")
@@ -4075,21 +4186,21 @@ def run_sdc_lint(disc, ports, margin_policy=None):
         stale = []
     if stale:
         return dict(verdict="NOT RUN", mode=mode, reason=f"TOOL ERROR: {getattr(sdc_lint, '__file__', 'sdc_lint')} lint() has no argument {', '.join(stale)} (a stale sdc_lint.py against a newer kit context); the SDC was not evaluated",
-                    errors=[], n_errors=0, tool_error=True, sdc=disc["sdc"], sdc_source=disc["sdc_source"])
+                    errors=[], n_errors=0, tool_error=True, sdc=disc["sdc"], sdc_source=disc["sdc_source"], **ident)
     try:
         err = sdc_lint.lint(text, **ctx)
     except getattr(sdc_lint, "SdcLintError", ()) as e:       # a parser limit of the lint is a FAIL with the reason, never a pass
         err = [f"sdc_lint could not evaluate the SDC: {e}"]
     except Exception as e:                    # any other exception: the lint did not run
         return dict(verdict="NOT RUN", mode=mode, reason=f"TOOL ERROR: sdc_lint.lint raised {type(e).__name__}: {str(e)[:200]}; the SDC was not evaluated",
-                    errors=[], n_errors=0, tool_error=True, sdc=disc["sdc"], sdc_source=disc["sdc_source"])
-    res = dict(verdict="PASS" if not err else "FAIL", mode=mode, errors=err[:40], n_errors=len(err),
-               sdc=disc["sdc"], sdc_source=disc["sdc_source"])
+                    errors=[], n_errors=0, tool_error=True, sdc=disc["sdc"], sdc_source=disc["sdc_source"], **ident)
+    res = dict(verdict="PASS" if not err else "FAIL", mode=mode, errors=err, n_errors=len(err),
+               sdc=disc["sdc"], sdc_source=disc["sdc_source"], **ident)
     if disc.get("sdc_lint_ctx"):
         # TOOLFIX 12-23 (SIGN-QC-REST coll_n ks897): kitless writes the field only when it SYNTHESISES sdc_lint.json; a donor's sdc_lint.json (copied
         # from the build that routed the database, older than #897) has none, and the record then carried the key nowhere.  Always say where the TT
         # insertion came from: the field, or "donor sdc_lint.json" (the original build's own context, independent of this SDC).
-        res["insertion_ps_source"] = ctx.get("insertion_ps_source") if ctx.get("insertion_ps_source") is not None else "donor sdc_lint.json (no insertion_ps_source field)"
+        res["insertion_ps_source"] = ctx.get("insertion_ps_source") if ctx.get("insertion_ps_source") is not None else "kit sdc_lint.json (no insertion_ps_source field; its ports are the database's own)"
     return res
 
 
@@ -4737,7 +4848,7 @@ def evaluate(rec, insertion_target=None):
     # other blocks that were set aside for the trial): it is never SIGNED, whatever its numbers are
     _pk = (rec.get("inputs") or {}).get("kit")
     if _pk and (Path(_pk) / "DO_NOT_COUNT_PLAN_ERRORS").is_file():
-        put("plan_errors", "FAIL", marker=str(Path(_pk) / "DO_NOT_COUNT_PLAN_ERRORS"), note="kit generated with OT_PLAN_VALIDATE_SCOPE=type: plan errors set aside (plan_validate_foreign.json)")
+        put("plan_errors", "FAIL", marker=str(Path(_pk) / "DO_NOT_COUNT_PLAN_ERRORS"), note="kit generated with OT_PLAN_VALIDATE_SCOPE=type: plan errors set aside (plan_validate_foreign.json)", own_fault=own_plan_fault(_pk))
     for k in BLOCKING + (("macro_libs",) if "macro_libs" in ch else ()) + (("ft_interface",) if "ft_interface" in ch else ()) + \
             (("lec_superset",) if "lec_superset" in ch else ()) + (("timing_modes",) if "timing_modes" in ch else ()) + \
             (("plan_errors",) if "plan_errors" in ch else ()) + \
@@ -4780,6 +4891,7 @@ def evaluate(rec, insertion_target=None):
     hook_blockage_guard(rec)
     m9_reservation_guard(rec)
     route_layer_guard(rec)
+    plan_scope_guard(rec)
     postroute_sdc_guard(rec)
     return _SP.guard_release(rec)
 
@@ -4838,6 +4950,20 @@ def sdc_provenance_waiver(rec, kit):
     if got != row["sdc_sha256"]:
         return None, "kit constraint.sdc sha256 %s differs from the waiver row's %s" % (got[:12], row["sdc_sha256"][:12])
     return row, None
+
+
+def plan_scope_guard(rec):
+    """GATE-SCOPE 12-25 (COORD): a kit whose bind has a finding on the kit's OWN type (plan_errors with own_fault) is NOT SIGNED under every profile; the
+    minimal profile keeps only the drc / setup / hold reasons, so the check was reported and the record still said SIGNED.  What was not judged on
+    other types is a mark."""
+    c = (rec.get("checks") or {}).get("plan_errors")
+    if c and c.get("verdict") == "FAIL" and c.get("own_fault"):
+        rec["reasons"] = [r for r in (rec.get("reasons") or []) if not str(r).startswith("plan_errors:")] + [f"plan_errors: FAIL ({c['own_fault']})"]
+        rec["verdict"] = "NOT SIGNED"
+        for k in ("local_verdict", "release_qualified"):
+            if k in rec:
+                rec[k] = "NOT SIGNED" if k == "local_verdict" else False
+    put_gate_scope_mark(rec, (rec.get("inputs") or {}).get("kit"))
 
 
 def postroute_sdc_guard(rec):
@@ -5285,7 +5411,8 @@ def cmd_run(a):
     consumed = None if a.dry else odb_sha_before(disc)
     if consumed:                      # COUNT-INTEG 12-05 (COORD): every record, a re-sign too, names the database it judged
         disc["odb_sha256"] = consumed
-    with cf.ThreadPoolExecutor(len(corners)) as ex:
+    # SPLIT 12-25 (S81-COL): one corner after the other for a lower memory peak; the corners share nothing, so the results are the same
+    with cf.ThreadPoolExecutor(1 if os.environ.get("OT_SIGNOFF_SERIAL_CORNERS") == "1" else len(corners)) as ex:
         futs = {c: ex.submit(run_corner, c, disc, out, a.image, a.docker, a.dry, a.ff_vclk, droop, mpol, retain_clock, parent_targets, parent_std_limit) for c in corners}
         rec["corners"] = {c: f.result() for c, f in futs.items()}
     if not a.dry:
@@ -5314,7 +5441,7 @@ def cmd_run(a):
             (out / "ft_interface.json").write_text(json.dumps(model, indent=1) + "\n")
         disc["ft_interface_model"] = model
         rec["ft_interface"] = dict(declaration=decl, model=model, path=str(mp))
-    rec["sdc_lint"] = run_sdc_lint(disc, ports, mpol) if ports else dict(verdict="NOT RUN", reason="no STA session finished")
+    rec["sdc_lint"] = store_lint_errors(run_sdc_lint(disc, ports, mpol), out) if ports else dict(verdict="NOT RUN", reason="no STA session finished")
     if rec["sdc_lint"]["verdict"] == "PASS" and disc.get("sdc_lint_ctx"):
         proof = _SP.edge_clock_evidence(Path(disc["sdc"]).read_bytes(), Path(disc["sdc_lint_ctx"]).read_bytes())
         if proof:
@@ -5463,6 +5590,7 @@ def stage1_record(disc, out, image=IMAGE, docker=DOCKER_DEFAULT, name=None, prio
                            **({"drc_truth": {k: v for k, v in truth.items() if k not in ("real_first", "real_all")} | {"real_first": truth.get("real_first", [])[:5]}} if truth else {})),
                pg_connectivity=pgc, backfill_of=pr.get("name") and disc.get("record"), orfs_image=image_record(image, docker))
     auto_export_scan_mark(rec)
+    put_gate_scope_mark(rec, disc.get("kit"))
     (out / "signoff.json").write_text(json.dumps(rec, indent=1, sort_keys=True, default=str) + "\n")
     return rec
 
@@ -5642,6 +5770,22 @@ def notreal_masters(rec):
     return sorted(n for n in found if not any(m != n and m.startswith(n) for m in found))
 
 
+def carry_do_not_count(report, rec):
+    """COUNT 12-25: a kit with DO_NOT_COUNT_PLAN_ERRORS passes its markers on to a report folder outside the kit, where the export and the
+    counter look.  -> True when the kit is marked.  Only that marker counts: a lone DO_NOT_COUNT in a kit keeps its old meaning."""
+    kit = (rec.get("inputs") or {}).get("kit")
+    if not kit or not (Path(kit) / "DO_NOT_COUNT_PLAN_ERRORS").is_file():
+        return False
+    for name in ("DO_NOT_COUNT_PLAN_ERRORS", "DO_NOT_COUNT"):
+        src, dst = Path(kit) / name, Path(report) / name
+        if src.is_file() and not dst.exists():
+            try:
+                dst.write_text(src.read_text(errors="replace"))
+            except OSError as exc:
+                print(f"DO_NOT_COUNT marker not copied to {dst}: {exc}")
+    return True
+
+
 def auto_export_enqueue(signoff, rec):
     """AUTO-EXPORT-1118 (OWNER r711): an R-MINIMAL SIGNED record is spooled for the hub export to AGIdock + rtx-pro
     (tools/autopilot/auto_export.py drain).  Inline, not a bundle import, so every kit copy of signoff.py carries it.
@@ -5650,6 +5794,8 @@ def auto_export_enqueue(signoff, rec):
     from archive discovery, except the Codex private-canary marker of a database lifted in lanes/CODEX-DNC-LIFT.tsv
     (codex_lift.py). OT_EXPORT_DIE / OT_EXPORT_ELEMENT / OT_EXPORT_KIND are INDEX hints."""
     try:
+        if carry_do_not_count(Path(signoff).parent, rec):       # marked kit: never spooled, also when the report lies outside the kit
+            return None
         if notreal_masters(rec):          # NOTREAL-GATE 12-22: placeholder masters in the database: never spooled, whatever the verdict says
             return None
         # COUNT-11 12-03: a record whose only open item is the counter-gated merged-GDS DRC is spooled too (auto_export judges it again);
@@ -5852,15 +5998,15 @@ REBOUND_NOTE = "REBOUND, timing not repeated"
 
 
 def rebind_lib_host(path, kit=None):
-    """host file of a library path a record names (the corner receipt holds container paths): a host path as is, /work/nomcap/X in nomcap_dir(),
-    a kit-relative /kit or /work/kit path in the kit dir; None when it lives in the ORFS image (checked by image id) or cannot be found"""
+    """host file of a library path a record names (the corner receipt holds container paths): a host path as is, /work/nomcap/X or /nomcap/X in nomcap_dir(),
+    a kit-relative /kit or /work/kit path in the kit dir, and any other /work path there too (a kitless.py session mounts its kit at /work); None when it lives in the ORFS image (checked by image id) or cannot be found"""
     path = str(path or "")
     if os.path.isfile(path) and not path.startswith("/OpenROAD-flow-scripts/"):
         return Path(path)
     nd = nomcap_dir()
-    if path.startswith("/work/nomcap/") and nd is not None and (nd / Path(path).name).is_file():
+    if path.startswith(("/work/nomcap/", "/nomcap/")) and nd is not None and (nd / Path(path).name).is_file():
         return nd / Path(path).name
-    for pre in ("/work/kit/", "/kit/"):
+    for pre in ("/work/kit/", "/kit/", "/work/"):
         if kit and path.startswith(pre) and (Path(kit) / path[len(pre):]).is_file():
             return Path(kit) / path[len(pre):]
     return None
@@ -5936,7 +6082,8 @@ def cmd_rebind(a):
     old = json.loads(old_bytes)
     base = Path(a.base).resolve()
     disc = discover(base, kit=a.kit, sdc=a.sdc)
-    why = rebind_refusals(old, disc, a.image)
+    lint_side, lint_why = lint_errors_side_file(old, rpath.parent)
+    why = rebind_refusals(old, disc, a.image) + ([lint_why] if lint_why else [])
     if why:
         print("REBIND REFUSED: " + "; ".join(why))
         return 4
@@ -5949,6 +6096,8 @@ def cmd_rebind(a):
         shutil.rmtree(out, ignore_errors=True)       # the directory this call created for bind_route's scratch: no record is left behind on a refusal
         return 4
     rec = json.loads(old_bytes)
+    if lint_side is not None:
+        shutil.copyfile(lint_side, out / lint_side.name)          # the new record names the same side file
     rec["route"] = route
     if a.insertion_target is None and disc.get("sdc_lint_ctx"):
         a.insertion_target = float(json.loads(Path(disc["sdc_lint_ctx"]).read_text())["insertion_ps"])
@@ -5962,6 +6111,56 @@ def cmd_rebind(a):
     for r in rec["reasons"]:
         print(f"  - {r}")
     return export_gate_rc(rec, out / "signoff.json", 0 if rec["verdict"] == "SIGNED" else 1)
+
+
+def verify_lint_block(rec):
+    """-> list of reasons a record's sdc_lint block does not show which SDC and which ports it judged (empty = it does)."""
+    blk = (rec.get("checks") or {}).get("sdc_lint") or rec.get("sdc_lint") or {}
+    why = []
+    if not blk:
+        return ["no sdc_lint block"]
+    if "donor" in str(blk.get("insertion_ps_source") or "") or "donor" in str(blk.get("mode") or ""):
+        why.append("lint context is a donor's (foreign file)")
+    if not blk.get("sdc_sha256"):
+        why.append("no sdc_sha256: the SDC the lint judged is not recorded")
+    elif blk.get("sdc") and Path(blk["sdc"]).is_file() and hashlib.sha256(Path(blk["sdc"]).read_bytes()).hexdigest() != blk["sdc_sha256"]:
+        why.append("sdc_sha256 differs from the sha256 of the SDC file now at blk.sdc")
+    if not blk.get("ports_sha256"):
+        why.append("no ports_sha256")
+    elif blk.get("lint_ports_sha256") and blk["lint_ports_sha256"] != blk["ports_sha256"] and blk.get("verdict") == "PASS" and blk.get("n_foreign_ports") != 0:
+        why.append(f"lint_ports_sha256 differs from the database ports_sha256 on a PASS and n_foreign_ports is {blk.get('n_foreign_ports', 'not recorded')}")
+    if blk.get("lint_ports_sha256") and blk.get("lint_context") and Path(blk["lint_context"]).is_file():
+        try:
+            now = ports_digest(json.loads(Path(blk["lint_context"]).read_text()))
+        except (OSError, ValueError, AttributeError, TypeError) as e:
+            now = f"unreadable: {type(e).__name__}"
+        if now != blk["lint_ports_sha256"]:
+            why.append(f"lint_ports_sha256 differs from the ports of the lint context now at {blk['lint_context']} ({now[:24]})")
+    return why
+
+
+def _load_ports(path):
+    d = json.loads(Path(path).read_text())
+    if all(k in d for k in PORT_KEYS):
+        return {k: d[k] for k in PORT_KEYS}
+    for x in (d.get("corners") or {}).values():
+        if x.get("done") and all(k in x for k in PORT_KEYS):
+            return {k: x[k] for k in PORT_KEYS}
+    raise SystemExit(f"{path}: no clock_ports/inputs/outputs")
+
+
+def cmd_relint(a):
+    if a.verify:
+        why = verify_lint_block(json.loads(Path(a.verify).read_text()))
+        print(json.dumps(dict(record=a.verify, ok=not why, reasons=why), indent=1))
+        return 0 if not why else 1
+    if not (a.sdc and a.ports and a.out):
+        raise SystemExit("relint needs --sdc --ports --out (or --verify RECORD)")
+    disc = dict(sdc=a.sdc, sdc_source="relint", **({"sdc_lint_ctx": a.ctx} if a.ctx else {}))
+    res = run_sdc_lint(disc, _load_ports(a.ports), a.margin_policy)
+    Path(a.out).write_text(json.dumps(res, indent=1) + "\n")
+    print(f"relint {res['verdict']} n_errors {res.get('n_errors')} sdc_sha256 {res.get('sdc_sha256', '')[:12]} ports_sha256 {res.get('ports_sha256', '')[:12]}")
+    return 0 if res["verdict"] == "PASS" else 1
 
 
 def main(argv=None):
@@ -6020,6 +6219,14 @@ def main(argv=None):
     s1.add_argument("--out", required=True)
     s1.add_argument("--image", default=IMAGE)
     s1.add_argument("--docker", default=DOCKER_DEFAULT)
+    rl = sub.add_parser("relint", help="LINT-OWN 12-24: re-run ONLY the sdc_lint of a unit (SDC + kit sdc_lint.json + the database port list, no STA): writes the lint block with sdc_sha256 / "
+                                       "ports_sha256 / lint_ports_sha256; a context that names ports the database lacks is FAIL 'donor'.  --verify RECORD instead checks an existing record's lint block")
+    rl.add_argument("--sdc")
+    rl.add_argument("--ctx", help="the kit's sdc_lint.json (omit: derived context from the database ports)")
+    rl.add_argument("--ports", help="the database ports: a ports json (clock_ports/inputs/outputs) or a sign-off record (the first finished corner)")
+    rl.add_argument("--out")
+    rl.add_argument("--margin-policy", choices=_SL.MARGIN_POLICIES, default=None)
+    rl.add_argument("--verify", metavar="RECORD", help="check the lint block of an existing sign-off record: sha of its SDC file, a lint_ports_sha256, no donor label")
     rb = sub.add_parser("rebind", help="bind a finished record to the route_bind receipt that arrived after its timing (no timing repeated; "
                         "refuses on any sha difference or missing sha); writes a NEW record, never the old one")
     rb.add_argument("--record", required=True)
@@ -6061,6 +6268,8 @@ def main(argv=None):
         return 1 if lp else 0
     if a.cmd == "refresh-coverage":
         return cmd_refresh_coverage(a)
+    if a.cmd == "relint":
+        return cmd_relint(a)
     if a.cmd == "rebind":
         return cmd_rebind(a)
     if a.cmd == "stage1":

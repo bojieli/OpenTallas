@@ -295,12 +295,23 @@ def _bus_order(t,bus):
     return 'lsb_low'
 
 
+def _one_rect_band(band,label):
+    """ONE-RECT-BAND 12-25 (kv_leaf t2, svc_lo t2 / t3: kits lost at generation): a stamp may write rects_um with one entry.  Equal to rect_um it says nothing
+    new, and the band is read exactly as one without rects_um; a different entry is two contradicting boxes: ValueError"""
+    one=band.get('rects_um')
+    if not isinstance(one,list) or len(one)!=1:return band
+    if not isinstance(one[0],(list,tuple)) or list(one[0])!=list(band.get('rect_um') or []):
+        raise ValueError(f"{label}: the only rects_um entry {one[0]} is not the band's rect_um {band.get('rect_um')}")
+    return {k:v for k,v in band.items() if k!='rects_um'}
+
+
 def band_rects(tn,name,band,t=None):
     """DIE-S81-47 11-01: the rect(s) of a landing band, nearest the bus pin first.  A band with rects_um (2..N disjoint
     rects; plan fix where no single legal rect exists, clock_landing_plan.fill_failed_bands) emits one cland_groups entry
     per rect with the same prefix and ring tag, and landing_placement.tcl packs the ring over them in that order.  Bands
     without rects_um return [rect_um] (unchanged output)."""
     if band.get('placement')=='FAIL' or not band.get('rect_um'):raise ValueError(f'{tn}.{name}: landing band absent')
+    band=_one_rect_band(band,f'{tn}.{name}')
     # Optional measured FF-only fill window. The outer reserved band remains
     # unchanged; a wide logic-sized band need not spread its FFs far past the
     # actual bus pins after its combinational logic is released to GPL.
@@ -373,6 +384,7 @@ def vertical_bands_with_x_fill(typ, pins):
     shape = {"partition_types": {name: typ}}
     conflicts = []
     for bus, band in bands.items():
+        band = _one_rect_band(band, f"{name}.{bus}")
         if (
             band.get("fill_axis") != "x"
             or band.get("ring_place") != "ff"
@@ -401,6 +413,7 @@ def _native_role_banks(tn, name, band, typ):
     cfg = band.get('native_role_banks')
     if cfg is None:
         return None
+    band = _one_rect_band(band, f'{tn}.{name}')
     if not isinstance(cfg, dict) or cfg.get('schema') != 'opentallas.landing_native_role_banks.v1':
         raise ValueError(f'{tn}.{name}: native_role_banks schema')
     if band.get('ring_place') != 'ff' or any(k in band for k in ('rects_um', 'ff_rect_um')):
@@ -1174,6 +1187,7 @@ def _dsel_cone_tcl(c, t=None):
     scoped_words = []
     local_chunks = ((t or {}).get("clock") or {}).get("landing_ring_wreg") or {}
     for name, band in sorted((c or {}).get('bands', {}).items()):
+        band = _one_rect_band(band, f"landing band {name}")
         v = band.get('dsel_cone')
         launch = band.get('dsel_data_launch')
         word_scope = band.get('dsel_data_scope')
@@ -1311,6 +1325,7 @@ def _pinslot_profile_tcl(tn, c, t):
     for name, band in (c or {}).get('bands', {}).items():
         if 'pinslot_profile' not in band:
             continue
+        band = _one_rect_band(band, f'{tn}.{name}')
         cfg = band['pinslot_profile']
         hint = f'{tn}.{name}: pinslot_profile'
         required = {'inset_um', 'guard_east_um', 'guard_seats_um'}

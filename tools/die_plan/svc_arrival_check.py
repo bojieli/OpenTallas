@@ -12,6 +12,8 @@ What blocks (die s81; SVC-SCHED/GATE2 12-04):
  * ROOT_GO_UNPROVEN (the E/W GO offset of the root node: no authenticated producer receipt) is reported and does NOT
    refuse adoption; it means svc functional sign-off / count is not proven (record field functional_signoff_ok).
  * any other event: report only.
+Torn words cover the exchange, GO, P.V and seam words and the HBM read beat controller -> slice.  Each names its service partitions
+(slices): both ends, and the ones that only pass it on when bind_latency.json is there (slices_complete).
 Not checked here: the P.V / return-tree windows (rs_pvslot*), the compiler dates, equal latency inside the attention
 engines of the two cores, and added stages inside the dn / sx paths of a core (INTERNAL_HOP and FX are constants).
 
@@ -298,6 +300,37 @@ def nbr(s, f):
 
 
 # ------------------------------------------------------------------ lanes
+def die_links(roles):
+    """the links the role ROMs ask for, {(a, b): kinds}: what the die text must name.  A word nobody looks for is never clean."""
+    links = {}
+    for s in range(16):
+        par = (roles["rs"][s] >> 8) & 7
+        if par:
+            p = nbr(s, par - 1)
+            links.setdefault((p, s), set()).add("dn")
+            links.setdefault((s, p), set()).update(("up", "pr"))
+        for f in range(4):
+            for kind, lo in (("sg", 6), ("ss", 24)):
+                if (roles["sx"][s] >> (lo + 3 * f)) & 7:
+                    links.setdefault((s, nbr(s, f)), set()).add(kind)
+    return links
+
+
+def die_channels(src):
+    """{slice: HBM pseudo channels}: the bits of its read valid port rv in the die text"""
+    out = {}
+    for m in re.finditer(r"^\s*dsdv_svc_rs\w*\s+(?:#\(.*?\)\s*)?u_rsv_(\d\d)\s*\((.*)\);\s*$", src.die_text, re.M):
+        rv = re.search(r"\.rv\(([^()]*)\)", m.group(2))
+        out[int(m.group(1))] = sum(int(h) - int(l) + 1 for h, l in re.findall(r"\[(\d+):(\d+)\]", rv.group(1))) if rv else 0
+    return out
+
+
+def parts_of(bg, cell):
+    """the partitions that hold cells of one die instance, by bus_groups"""
+    c = re.compile(re.escape(cell) + r"\b")
+    return {g["sink_part"] for g in bg["landing"] if c.match(g["sink"])} | {g["src_part"] for g in bg["landing"] if any(c.match(m["source"]) for m in g["members"])}
+
+
 def die_slices(src):
     types, links = {}, {}
     for m in re.finditer(r"^\s*(dsdv_svc_rs\w*)\s+(?:#\(.*?\)\s*)?u_rsv_(\d\d)\s*\((.*)\);\s*$", src.die_text, re.M):
@@ -320,8 +353,8 @@ def nbits(ranges):
 
 
 def read_lanes(bg, links):
-    """(words, seams, other): words[(kind,a,b)] = {(asbuilt, landed): bits}; seams[(s,'in'|'out')] likewise"""
-    cells, seams, other = {}, {}, []
+    """(words, seams, other, members): words[(kind,a,b)] = {(asbuilt, landed): bits}; seams[(s,'in'|'out')] likewise"""
+    cells, seams, other, mem = {}, {}, [], {}      # mem: the same words -> [(sink part, source part, member)], for Routes
     for g in bg["landing"]:
         gm = {}
         for m in g["members"]:
@@ -335,11 +368,13 @@ def read_lanes(bg, links):
             if a is not None and a != b and cm:
                 c = cells.setdefault((a, b), {}).setdefault(int(cm.group(1)), {})
                 c[key] = c.get(key, 0) + w
+                mem.setdefault((a, b, int(cm.group(1))), []).append((g["sink_part"], g["src_part"], m))
             elif a == b and g["sink_part"] != g["src_part"] and g["sink_part"].startswith("svc_"):
                 way = "in" if ".u_att." in g["sink"] else "out" if ".u_att." in m["source"] else None
                 if way:
                     c = seams.setdefault((b, way), {})
                     c[key] = c.get(key, 0) + w
+                    mem.setdefault((b, way), []).append((g["sink_part"], g["src_part"], m))
         if g["sink_part"].startswith("svc_") and len({l - a for a, l in gm}) > 1:
             other.append(dict(sink=g["sink"], sink_part=g["sink_part"], src_part=g["src_part"],
                               stages=[dict(asbuilt=a, landed=l, bits=n) for (a, l), n in sorted(gm.items())]))
@@ -353,16 +388,96 @@ def read_lanes(bg, links):
             if kind in kinds:
                 need(len(by_w.get(w, [])) == 1, f"lane {kind} {a:02d}->{b:02d}: no unique {w}-bit word in bus_groups")
                 words[(kind, a, b)] = dict(cc[by_w[w][0]])
+                mem[(kind, a, b)] = mem[(a, b, by_w[w][0])]
         sk = [k for k in ("sg", "ss") if k in kinds]       # wrapper order: gather before scatter (cell numbers)
         for w in (1, 1076):
             got = sorted(by_w.get(w, []))
             need(len(got) == len(sk), f"link {a:02d}->{b:02d}: {len(got)} {w}-bit words for {sk}")
             for k, n in zip(sk, got):
                 d = words.setdefault((k, a, b), {})
+                mem.setdefault((k, a, b), []).extend(mem[(a, b, n)])
                 for key, bits in cc[n].items():
                     d[key] = d.get(key, 0) + bits
     other = [o for o in other if not re.fullmatch(r"u_rsv_\d\d\.\$\d+", o["sink"]) and ".u_att." not in o["sink"]]
-    return words, seams, other
+    return words, seams, other, mem
+
+
+HBM_PORTS = {"r_data": 256, "r_tag": 17, "r_beat": 4, "rv": 1}      # one read beat; rk (credit) and wd (write done) are pulses of their own
+
+
+def hbm_returns(bg, channels):
+    """{(slice, pseudo channel): ({(asbuilt, landed): bits}, members)}: the read beat controller -> slice, which the slice takes
+    on one edge (dsfd_svc_pc: rv qualifies r_data, r_tag and r_beat).  Every channel of the die text must be found; it may be missing
+    only when slice and controller sit in one and the same partition, because then nothing crosses."""
+    out = {}
+    for g in bg["landing"]:
+        sm = re.match(r"u_rsv_(\d\d)\b.*\bg_pc\[(\d)\]\.u_pc$", g["sink"])
+        if not sm:
+            continue
+        for m in g["members"]:
+            if m["source"].startswith("u_ctrl_") and m.get("sink_port") in HBM_PORTS:
+                st, mem = out.setdefault((int(sm.group(1)), int(sm.group(2))), ({}, []))
+                key = (m["asbuilt_stages"], m["landed_stages"])
+                st[key] = st.get(key, 0) + nbits(m["sink_bits"])
+                mem.append((g["sink_part"], g["src_part"], m))
+    for (s, pc), (st, _) in out.items():
+        need(sum(st.values()) == sum(HBM_PORTS.values()), f"HBM read beat of slice {s} channel {pc}: {sum(st.values())} bits in bus_groups")
+        for port, w in HBM_PORTS.items():
+            n = sum(nbits(m["sink_bits"]) for _, _, m in out[(s, pc)][1] if m["sink_port"] == port)
+            need(n == w, f"HBM read beat of slice {s} channel {pc}: {n} bits of {port} in bus_groups, need {w}")
+    for s in range(16):
+        n = channels.get(s, 0)
+        need(n, f"slice {s:02d}: no HBM read valid port rv in the die text")
+        got = {pc for t, pc in out if t == s}
+        need(got <= set(range(n)), f"slice {s:02d}: HBM channels {sorted(got)} in bus_groups, the die text has {n}")
+        if got != set(range(n)):
+            here, ctrl = parts_of(bg, f"u_rsv_{s:02d}"), parts_of(bg, f"u_ctrl_{s:02d}")
+            need(not got and len(here) == 1 and here == ctrl,
+                 f"slice {s:02d}: HBM read beat of {n - len(got)} channel(s) not found in bus_groups (slice in {sorted(here)}, controller in {sorted(ctrl)})")
+    return out
+
+
+class Routes:
+    """bit-to-lane map of bind_latency.json: which lanes, end to end, carry a source bit into its last lane.  The bind writes that
+    file after this check, so inside a bind (or beside an older one) there is no map and only the two end partitions are named."""
+
+    def __init__(self, bind):
+        lat, bg = Path(bind) / "bind_latency.json", Path(bind) / "bus_groups.json"
+        self.ok = lat.is_file() and lat.stat().st_mtime >= bg.stat().st_mtime
+        self.bus = {b["lane"]: b for b in json.loads(lat.read_text())["buses"]} if self.ok else {}
+        self.by = {}
+
+    def parts(self, lane, k):
+        """(leaf bit, partitions passed) of bit k of a lane"""
+        seen = []
+        while True:
+            b = self.bus[lane]
+            seen += [b["src"], b["dst"]]
+            x = b["source_bits"][k]
+            if x[0] != "forward":
+                return tuple(x[1:4]), seen
+            need(len(seen) < 80, f"bind_latency: forward loop at lane {lane}")
+            lane, k = x[1], x[2]
+
+    def slices(self, members):
+        """(service partitions the word starts in, passes or ends in, map complete)"""
+        out, full = set(), self.ok
+        for sink_part, src_part, m in members:
+            out |= {sink_part, src_part}
+            lane = m.get("lane")
+            if lane not in self.bus:
+                full = False
+                continue
+            if lane not in self.by:
+                t = self.by[lane] = {}
+                for k in range(len(self.bus[lane]["source_bits"])):
+                    leaf, seen = self.parts(lane, k)
+                    t.setdefault(leaf, set()).update(seen)
+            cell, _, port = m["source"].rpartition(".")
+            hit = [self.by[lane][(cell, port, b)] for lo, hi in m.get("source_bits", []) for b in range(lo, hi + 1) if (cell, port, b) in self.by[lane]]
+            full = full and bool(hit) and len(hit) == nbits(m["source_bits"])
+            out |= set().union(*hit)
+        return sorted(p for p in out if p.startswith("svc_")), full
 
 
 # ------------------------------------------------------------------ arrival
@@ -511,16 +626,30 @@ def run(bind, tree, baseline="bound", e_off=None, use_go_file=True):
     src = Sources(bind, tree)
     roles = load_roles(src)
     types, links = die_slices(src)
-    words, seams, other = read_lanes(json.loads((bind / "bus_groups.json").read_text()), links)
+    bg = json.loads((bind / "bus_groups.json").read_text())
+    want = die_links(roles)
+    miss = sorted(f"{k}_{a:02d}_{b:02d}" for (a, b), ks in want.items() for k in ks - links.get((a, b), set()))
+    need(not miss, f"links of the role ROMs not found in the die text: {miss}")
+    words, seams, other, mem = read_lanes(bg, links)
+    for s in range(16):
+        here = {p for p in parts_of(bg, f"u_rsv_{s:02d}") if p.startswith("svc_")}
+        need(len(here) < 2 or {(s, "in"), (s, "out")} <= set(seams), f"slice {s:02d} sits in {sorted(here)} but no att seam was found in bus_groups")
+    routes = Routes(bind)
     val = (lambda a, l: l) if baseline == "bound" else (lambda a, l: l - a)
 
     torn = []
+
+    def judge(word, st, members):
+        if len({val(*k) for k in st}) > 1:
+            slices, full = routes.slices(members)
+            torn.append(dict(word=word, stages={f"asbuilt {k[0]} landed {k[1]}": n for k, n in st.items()}, slices=slices, slices_complete=full))
+
     for (kind, a, b), st in sorted(words.items()):
-        if len({val(*k) for k in st}) > 1:
-            torn.append(dict(word=f"{kind}_{a:02d}_{b:02d}", stages={f"asbuilt {k[0]} landed {k[1]}": n for k, n in st.items()}))
+        judge(f"{kind}_{a:02d}_{b:02d}", st, mem[(kind, a, b)])
     for (s, way), st in sorted(seams.items()):
-        if len({val(*k) for k in st}) > 1:
-            torn.append(dict(word=f"seam_{way}_{s:02d}", stages={f"asbuilt {k[0]} landed {k[1]}": n for k, n in st.items()}))
+        judge(f"seam_{way}_{s:02d}", st, mem[(s, way)])
+    for (s, pc), (st, members) in sorted(hbm_returns(bg, die_channels(src)).items()):
+        judge(f"hbm_{s:02d}_pc{pc}", st, members)
 
     def lane(kind, a, b):
         need((kind, a, b) in words, f"no {kind} lane {a:02d}->{b:02d}")
@@ -599,7 +728,44 @@ OVERRIDE_ENV = "OT_ALLOW_TORN_WORDS"       # = bind.py --allow-torn-words (the r
 
 
 def allow_from_env(env=None):
-    return (os.environ if env is None else env).get(OVERRIDE_ENV) == "1"
+    """the word list file named by the environment, None without one"""
+    return (os.environ if env is None else env).get(OVERRIDE_ENV) or None
+
+
+class WordListError(ValueError):
+    """--allow-torn-words without a usable list of exact words: nothing is allowed"""
+
+
+def torn_word_list(allow):
+    """(entries, sha256) of the approved list, (empty, None) without the option.  One entry per line, first column: the word as the check
+    prints it (dn_09_08) or `sid 1` for a misaligned node; # = comment.  COORD 12-25: only the words of the list pass, a 25th stops."""
+    if not allow:
+        return frozenset(), None
+    if allow is True or str(allow) in ("1", "true", "yes"):
+        raise WordListError("a list file is required (one exact word per line)")
+    try:
+        data = Path(allow).read_bytes()
+        rows = [ln.split("\t")[0].strip() for ln in data.decode().splitlines()]
+    except (OSError, UnicodeDecodeError) as exc:
+        raise WordListError(f"list {allow}: {type(exc).__name__}: {exc}") from exc
+    entries = [x for x in rows if x and not x.startswith("#")]
+    bad = [x for x in entries if not re.fullmatch(r"\w+|sid \d+", x)]
+    if bad or not entries:
+        raise WordListError(f"list {allow}: " + (f"not an exact word: {bad[:3]}" if bad else "no word in it"))
+    return frozenset(entries), hashlib.sha256(data).hexdigest()
+
+
+def _sid(n):
+    try:
+        return f"sid {int(n.get('sid'))}"
+    except (TypeError, ValueError):
+        return "sid ?"
+
+
+def split_allowed(torn, nodes, entries):
+    """(allowed torn, allowed nodes, other torn, other nodes)"""
+    return ([t for t in torn if str(t["word"]) in entries], [n for n in nodes if _sid(n) in entries],
+            [t for t in torn if str(t["word"]) not in entries], [n for n in nodes if _sid(n) not in entries])
 
 
 def stop_findings(rep):
@@ -620,71 +786,230 @@ def stop_lines(torn, nodes):
     return out
 
 
-def bind_check(out, tree, plan_sha256, allow=None, scoped=False):
+TRIAL_ENV = "OT_BIND_TRIAL"                # = bind.py --trial: a DO_NOT_COUNT bind
+TRIAL_MARKER = "DO_NOT_COUNT_TORN_WORDS.json"
+ELAB_MARKER = "DO_NOT_COUNT_OLD_ELABORATION.json"  # = elab_fresh.MARKER
+PADS_MARKER = "DO_NOT_COUNT_STALE_PADS.json"       # = pad_table_check.MARKER; spelled out, this file also travels alone (publish_apply.py)
+VPORT_MARKER = "DO_NOT_COUNT_VPORT_LIMITS.json"         # vport_limits.bind_check: a trial beyond a V port's compiled limits
+GATE_ENV = "OT_PLAN_GATE_PRE"
+GATE_WARN_MARKER = "DO_NOT_COUNT_PLAN_GATE_WARN.json"   # GATE-WARN 12-25 (COORD): the plan gate of this bind only warned
+
+
+def trial_from_env(env=None):
+    return (os.environ if env is None else env).get(TRIAL_ENV) == "1"
+
+
+def gate_warn_line(plan_sha):
+    return f"PLAN-GATE-WARN {GATE_ENV}=warn: the plan gate of die plan {plan_sha} only warned, its findings stopped nothing; never export"
+
+
+def note_gate_mode(out, plan, cmd, mode):
+    """GATE-WARN 12-25 (COORD): a bind or elab with OT_PLAN_GATE_PRE=warn marks OUT, so that every kit made from it is marked, whoever starts the kit and with
+    whatever environment.  Only a bind whose gate refuses again takes the marker away; `off` and a new elab leave it."""
+    marker = Path(out) / GATE_WARN_MARKER
+    if mode == "warn":
+        sha = hashlib.sha256(Path(plan).read_bytes()).hexdigest()
+        marker.parent.mkdir(parents=True, exist_ok=True)
+        marker.write_text(json.dumps(dict(do_not_count=True, flag=f"{GATE_ENV}=warn", plan_sha256=sha, findings=[gate_warn_line(sha)]), indent=1) + "\n")
+    elif mode != "off" and cmd in ("bind", "all"):
+        marker.unlink(missing_ok=True)
+
+
+def bind_do_not_count(out):
+    """the markers a bind left in OUT (trial / torn-word override, svc zero-cycle options, plan gate on warn) as one dict, {} without one; an unreadable marker
+    still counts as one"""
+    got = []
+    for name in (TRIAL_MARKER, OPTIONS_MARKER, PADS_MARKER, VPORT_MARKER, ELAB_MARKER, GATE_WARN_MARKER):
+        p = Path(out) / name
+        if not p.is_file():
+            continue
+        try:
+            d = json.loads(p.read_text())
+            got.append(d if isinstance(d, dict) and d else dict(findings=[f"{name}: marker without content"]))
+        except (OSError, ValueError) as exc:
+            got.append(dict(findings=[f"{name}: unreadable marker: {exc}"]))
+    if not got:
+        return {}
+    return dict(got[0], do_not_count=True, flag=", ".join(str(d.get("flag")) for d in got),
+                findings=[x for d in got for x in d.get("findings") or ["marker without findings"]])
+
+
+# SVC-OPTIONS 12-25 (SVC-RTL): registers moved without a cycle or a port changing; released per type, all four or none, and never counted until
+# the bench has run with the same mix of types
+ZERO_CYCLE_OPTIONS = ("OT_SVC_PBUF_RAQ", "OT_S81_SVC_PBUF_RDREG", "OT_SVC_RS_ROLE_STATIC", "OT_SVC_PVQ_MACRO")
+OPTIONS_MARKER = "DO_NOT_COUNT_SVC_OPTIONS.json"
+
+
+def zero_cycle_options(defines, type_defines, out, scoped):
+    """-> stop lines of the four options; writes / removes OPTIONS_MARKER in OUT.  defines = the manifest's die-wide defines,
+    type_defines = {type: its plan row's verilog_defines} (the kit reads those even where the bind does not)."""
+    marker = Path(out) / OPTIONS_MARKER
+    marker.unlink(missing_ok=True)
+    wide = {str(d).removeprefix("-D").split("=", 1)[0].strip() for d in defines or ()}
+    stop, on = [], []
+    for where, extra in [("the as-built manifest", ()), *((f"type {t}", v) for t, v in sorted((type_defines or {}).items()))]:
+        own = {str(d).split("=", 1)[0].strip() for d in extra or ()}
+        if extra and not own & set(ZERO_CYCLE_OPTIONS):
+            continue                                       # a type row without an option adds nothing to the manifest's own line
+        have = [o for o in ZERO_CYCLE_OPTIONS if o in wide | own]
+        if not have or (where != "the as-built manifest" and not own):
+            continue
+        missing = [o for o in ZERO_CYCLE_OPTIONS if o not in have]
+        if missing:
+            stop.append(f"SVC_OPTIONS_INCOMPLETE {where}: {', '.join(have)} without {', '.join(missing)} (all four or none)")
+        else:
+            on.append(where)
+    if "the as-built manifest" in on and not scoped:
+        stop.append("SVC_OPTIONS_DIE_WIDE the as-built manifest switches the four options on in all 16 slices: not allowed in a full die bind")
+    if on:
+        marker.write_text(json.dumps(dict(do_not_count=True, flag="svc zero-cycle options", findings=[
+            f"SVC_OPTIONS {w}: zero-cycle options, gating bench with this mix of types not run" for w in on]), indent=1) + "\n")
+    return stop
+
+
+def word_slices(word):
+    """slice numbers a torn word belongs to: dn_09_08 -> {9, 8}, seam_in_11 -> {11}"""
+    return {int(x) for x in re.findall(r"_(\d\d)(?!\d)", str(word))}
+
+
+def bound_slices(path_types, emitted):
+    """svc slices (u_rsv_NN) that own a cell of an emitted type; path_types = bind._path_types().
+    None (= every torn word stops) when an svc type is emitted and no slice is recognised: a renamed cell must not disarm the stop"""
+    emitted = set(emitted)
+    got = {int(n) for path, tys in path_types.items() if emitted & set(tys) for n in re.findall(r"\bu_rsv_(\d\d)\b", str(path))}
+    return got if got or not any(is_svc(t) for t in emitted) else None
+
+
+def owns_slices(slices):
+    """a scoped bind answers for svc slices: a non-empty set, or None (= an svc type is emitted and no slice was recognised)"""
+    return slices is None or bool(slices)
+
+
+def trial_override(findings, torn_words):
+    return dict(flag="--trial", env=TRIAL_ENV, torn_words=torn_words, misaligned_nodes=0, findings=findings)
+
+
+def list_override(allow, sha, torn, nodes, stale):
+    return dict(flag="--allow-torn-words", env=OVERRIDE_ENV, torn_words=len(torn), misaligned_nodes=len(nodes), findings=stop_lines(torn, nodes),
+                list=str(allow), list_sha256=sha, listed_not_found=stale)
+
+
+def write_marker(out, plan_sha256, override):
+    (Path(out) / TRIAL_MARKER).write_text(json.dumps(dict(do_not_count=True, plan_sha256=plan_sha256, **override), indent=1) + "\n")
+
+
+def bind_check(out, tree, plan_sha256, allow=None, scoped=False, slices=None, trial=None):
     """Check the exact plan being read by the native bind.  Torn words / misaligned nodes STOP the bind (default) unless
-    allow (bind.py --allow-torn-words, or env OT_ALLOW_TORN_WORDS=1).  Returns the summary for bind_report plus
+    each is on the list `allow` (bind.py --allow-torn-words FILE, or env OT_ALLOW_TORN_WORDS=FILE).  Returns the summary for bind_report plus
     'stop' (list of finding lines, [] = none) and 'override' (None, or the recorded override); bind.py enforces it.
-    The full record bind_svc_arrival.json carries the same 'override' and 'stop' fields."""
-    allow = allow_from_env() if allow is None else bool(allow)
+    The full record bind_svc_arrival.json carries the same 'override' and 'stop' fields.
+    TORN-WORD-SCOPED 12-25: a scoped bind stops too when a torn word belongs to one of its own slices (`slices`; None = not known =
+    every torn word), because the parts of the word arrive in different cycles on the plan's lanes whatever else is bound.  Only a bind
+    marked as a trial (bind.py --trial / OT_BIND_TRIAL=1) or the torn-word override passes, and its OUT gets TRIAL_MARKER."""
+    allow = allow_from_env() if allow is None else allow
+    trial = trial_from_env() if trial is None else bool(trial)
+    list_error, entries, list_sha = [], frozenset(), None
+    try:
+        entries, list_sha = torn_word_list(allow)
+    except WordListError as exc:
+        list_error = [f"SVC_TORN_WORD_LIST {exc}"]
+    marker = Path(out) / TRIAL_MARKER
+    marker.unlink(missing_ok=True)
     rep = report(out, tree, e_off=None, use_go_file=False)
     rep["bound_identity"] = {"plan_sha256": plan_sha256, "bus_groups_sha256": groups_sha256(out)}
     torn, nodes = stop_findings(rep)
     lines = stop_lines(torn, nodes)
+    found = {str(t["word"]) for t in torn} | {_sid(n) for n in nodes}
+    stale = sorted(entries - found)
     override = None
-    if scoped:        # scoped unit bind (OT_BIND_ONLY_TYPES / --types): never stopped; the findings are an OPEN DIE OBLIGATION
-        rep["open_die_obligation"] = dict(torn_words=len(torn), misaligned_nodes=len(nodes), findings=lines) if lines else None
-    elif lines and allow:
-        override = dict(flag="--allow-torn-words", env=OVERRIDE_ENV, torn_words=len(torn), misaligned_nodes=len(nodes), findings=lines)
-    rep["override"] = override
-    rep["stop"] = [] if override or scoped else lines
+    own = []
     # UNDETERMINED is never silent: 'reason' entries = the check could not read / recognise its input (stops a full bind);
     # the root GO offset (sid 9, no authenticated producer receipt) is a named, non-stopping reason.
     undet = rep.get("undetermined") or []
     rep["undetermined_reasons"] = [u.get("reason") or f"root GO offset unproven: sid {u.get('sid')} needs e_minus_w {u.get('required_e_minus_w')}"
                                    for u in undet]
-    cannot = [u["reason"] for u in undet if u.get("reason")]
-    if cannot and not scoped:
-        rep["stop"] = rep["stop"] + [f"SVC_ARRIVAL_UNDETERMINED {r}" for r in cannot]
+    cannot = [f"SVC_ARRIVAL_UNDETERMINED {u['reason']}" for u in undet if u.get("reason")]
+    if scoped and not owns_slices(slices):      # a scoped bind that emits no svc slice: "cannot tell" is recorded, not its own fault
+        cannot = []
+    if scoped:        # scoped unit bind (OT_BIND_ONLY_TYPES / --types): torn words of its own slices stop; every finding is an OPEN DIE OBLIGATION
+        # a seam (core <-> att half) is NOT judged here: it carries the P.V output word beside the exchange words, and that word may be padded on
+        # its own (SVC-RTL 12-25; the word class seam_pv_NN comes with #1222), so unequal seam lanes alone are no proof of a torn word
+        own = [t for t in torn if not str(t["word"]).startswith("seam_") and (slices is None or word_slices(t["word"]) & set(slices))]
+        if trial and (own or cannot):                  # whatever the flag lets through marks the bind, "cannot tell" too
+            override = trial_override(stop_lines(own, []) + cannot, len(own))
+            own = []
+            cannot = []
+        elif own and entries:                          # the list opens its exact words only: not "cannot tell", not another word
+            listed, _, own, _ = split_allowed(own, [], entries)
+            if listed:
+                override = list_override(allow, list_sha, listed, [], stale)
+        rep["open_die_obligation"] = dict(torn_words=len(torn), misaligned_nodes=len(nodes), findings=lines) if lines else None
+    elif lines and entries:
+        lt, ln_, torn_left, nodes_left = split_allowed(torn, nodes, entries)
+        lines = stop_lines(torn_left, nodes_left)
+        if lt or ln_:
+            override = list_override(allow, list_sha, lt, ln_, stale)
+    rep["override"] = override
+    rep["torn_word_list"] = dict(path=str(allow), sha256=list_sha, entries=len(entries), not_found=stale, error=list_error) if allow else None
+    rep["stop"] = (stop_lines(own, []) if scoped else lines) + cannot + list_error      # the list opens torn words / nodes only
+    if override:
+        write_marker(out, plan_sha256, override)
     path = Path(out) / "bind_svc_arrival.json"
     path.unlink(missing_ok=True)
     path.write_text(json.dumps(rep, indent=1) + "\n")
     res = {k: rep.get(k) for k in ("verdict", "adoption_ok", "conditions", "misaligned_nodes", "torn_words")}
-    res.update(override=override, stop=rep["stop"], open_die_obligation=rep.get("open_die_obligation"),
+    res.update(override=override, stop=rep["stop"], torn_word_list=rep["torn_word_list"], open_die_obligation=rep.get("open_die_obligation"),
                undetermined_reasons=rep["undetermined_reasons"])
     return res
 
 
-def bind_decision(out, tree, plan_sha256, allow=None, scoped=False):
+def bind_decision(out, tree, plan_sha256, allow=None, scoped=False, slices=None, trial=None):
     """What bind.py does with the check (one place, testable): {'summary': for bind_report['svc_arrival'], 'logs': lines to print,
     'stop': lines that become bind errors + rc 1}.
     full bind: torn words / misaligned nodes / cannot-determine / a raised check STOP (override: torn words / nodes only);
-    scoped bind: the same findings are recorded as summary['open_die_obligation'], rc unchanged.  Loud log lines in both modes."""
+    scoped bind: a torn word of one of its own slices STOPS (not with --trial / the override: then loud + TRIAL_MARKER in OUT); every
+    other finding is recorded as summary['open_die_obligation'], rc unchanged.  Loud log lines in both modes."""
     try:
-        res = bind_check(out, tree, plan_sha256, allow=allow, scoped=scoped)
+        res = bind_check(out, tree, plan_sha256, allow=allow, scoped=scoped, slices=slices, trial=trial)
     except Exception as exc:  # noqa: BLE001
-        return raised_decision(exc, scoped)
+        passed = trial_from_env() if trial is None else bool(trial)       # a word list says nothing about a check that did not run
+        dec = raised_decision(exc, scoped, stop=owns_slices(slices) and not passed)
+        if scoped and passed and owns_slices(slices):
+            ov = trial_override([f"SVC_ARRIVAL_CHECK_RAISED {type(exc).__name__}: {exc}"[:300]], 0)
+            write_marker(out, plan_sha256, ov)
+            dec["summary"]["override"] = ov
+            dec["logs"].append(f"bind: DO_NOT_COUNT: {TRIAL_MARKER} written ({ov['flag']}): the arrival check did not run")
+        return dec
     logs = [f"bind: SVC-ARRIVAL UNDETERMINED: {r}" for r in res["undetermined_reasons"]]
+    wl = res.get("torn_word_list")
+    if wl:
+        logs.append(f"bind: TORN WORD LIST {wl['path']} sha256 {wl['sha256']} entries {wl['entries']}")
+        logs += [f"bind: TORN WORD LIST: {x} is listed and not torn in this bind (take it off the list)" for x in wl["not_found"]]
     if res.get("override"):
         ov = res["override"]
         logs.append(f"bind: OVERRIDE torn words allowed: {ov['torn_words']} words, {ov['misaligned_nodes']} nodes")
+        logs.append(f"bind: DO_NOT_COUNT: {TRIAL_MARKER} written ({ov['flag']})")
+        logs += [f"bind: DO_NOT_COUNT {x}" for x in ov["findings"]]
     ob = res.get("open_die_obligation")
     if ob:
-        logs.append(f"bind: SVC-ARRIVAL OPEN DIE OBLIGATION (scoped bind, not stopped): {ob['torn_words']} words, {ob['misaligned_nodes']} nodes")
+        logs.append(f"bind: SVC-ARRIVAL OPEN DIE OBLIGATION (scoped bind): {ob['torn_words']} words, {ob['misaligned_nodes']} nodes")
+        logs += [f"bind: SVC-ARRIVAL SEAM NOT JUDGED (a tear here did not stop this bind): {x}" for x in ob.get("findings") or []
+                 if x.startswith("SVC_TORN_WORD seam_")]      # COORD 12-25: listed by name until #1222 judges the P.V word apart
     return dict(summary=res, logs=logs, stop=list(res["stop"]))
 
 
-def raised_decision(exc, scoped):
+def raised_decision(exc, scoped, stop=False):
     msg = f"{type(exc).__name__}: {exc}"[:300]
     return dict(summary=dict(verdict="UNDETERMINED", error=msg, scoped=scoped),
                 logs=[f"bind: SVC-ARRIVAL CHECK RAISED: {msg}"],
-                stop=[] if scoped else [f"SVC_ARRIVAL_CHECK_RAISED {msg}"])
+                stop=[] if scoped and not stop else [f"SVC_ARRIVAL_CHECK_RAISED {msg}"])
 
 
 def enforce(res):
     """SystemExit naming the words / nodes with their counts when bind_check() found torn words / misaligned nodes and no override."""
     if res.get("stop"):
-        raise SystemExit("svc_arrival_check: STOP torn words / misaligned nodes (override: --allow-torn-words or "
-                         f"{OVERRIDE_ENV}=1):\n  " + "\n  ".join(res["stop"]))
+        raise SystemExit("svc_arrival_check: STOP torn words / misaligned nodes (override: --allow-torn-words FILE or "
+                         f"{OVERRIDE_ENV}=FILE, a list of exact words):\n  " + "\n  ".join(res["stop"]))
 
 
 def is_svc(name):
@@ -779,8 +1104,8 @@ def main(argv=None):
     ap.add_argument("--tsv")
     ap.add_argument("--event-base", help="the live plan the switch replaces")
     ap.add_argument("--event-plan", help="the candidate plan")
-    ap.add_argument("--allow-torn-words", action="store_true",
-                    help=f"standalone: exit 0/2 instead of 1 on torn words / misaligned nodes (also env {OVERRIDE_ENV}=1); recorded in --json")
+    ap.add_argument("--allow-torn-words", metavar="FILE",
+                    help=f"standalone: exit 0 instead of 1 when every torn word / misaligned node is on this list (also env {OVERRIDE_ENV}=FILE); recorded in --json")
     a = ap.parse_args(argv)
     if a.event_base or a.event_plan:
         r = event_check(a.bind_dir, a.tree, a.event_base, a.event_plan)
@@ -788,8 +1113,16 @@ def main(argv=None):
         return 0 if r["admit"] else 1
     rep = report(a.bind_dir, a.tree, a.baseline, a.go_offset)
     torn, nodes = stop_findings(rep)
-    allowed = bool(torn or nodes) and (a.allow_torn_words or allow_from_env())
-    rep["override"] = dict(flag="--allow-torn-words", env=OVERRIDE_ENV, torn_words=len(torn), misaligned_nodes=len(nodes)) if allowed else None
+    lst = a.allow_torn_words or allow_from_env()
+    try:
+        entries, list_sha = torn_word_list(lst)
+    except WordListError as exc:
+        print(f"svc_arrival_check: SVC_TORN_WORD_LIST {exc}")
+        return 1
+    _, _, torn_left, nodes_left = split_allowed(torn, nodes, entries)
+    allowed = bool(torn or nodes) and not torn_left and not nodes_left
+    stale = sorted(entries - {str(t["word"]) for t in torn} - {_sid(n) for n in nodes})
+    rep["override"] = list_override(lst, list_sha, torn, nodes, stale) if allowed else None
     if a.json:
         Path(a.json).write_text(json.dumps(rep, indent=1) + "\n")
     if a.tsv:

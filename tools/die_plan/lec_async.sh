@@ -250,8 +250,9 @@ cmd=$1; shift
 kit_lec_options() {
   local K=$1 v
   [ -f "$K/lec_options.json" ] || return 0
-  v=$(python3 -I -c 'import json,sys; d=json.load(open(sys.argv[1])); assert set(d)=={"superset_vec"} and type(d["superset_vec"]) is bool; print(int(d["superset_vec"]))' "$K/lec_options.json") \
-    || { echo 'LEC_ASYNC lec_options.json invalid: exactly {"superset_vec": true|false}' >&2; return 11; }
+  v=$(python3 -I -c 'import json,sys; d=json.load(open(sys.argv[1])); assert d and not set(d)-{"superset_vec","gold_frontend"} and type(d.get("superset_vec",False)) is bool and d.get("gold_frontend","slang") in ("verilog","slang"); print(int(d["superset_vec"]) if "superset_vec" in d else "")' "$K/lec_options.json") \
+    || { echo 'LEC_ASYNC lec_options.json invalid: only {"superset_vec": true|false, "gold_frontend": "verilog"|"slang"}' >&2; return 11; }
+  [ -n "$v" ] || return 0   # gold_frontend alone: legacy_gate.py passes it on; no superset_vec policy in this kit
   if [ -z "${OT_LEC_SUPERSET_VEC+x}" ]; then
     [ "$v" = 1 ] && export OT_LEC_SUPERSET_VEC=1
   elif [ "${OT_LEC_SUPERSET_VEC}" != "$v" ] && ! { [ "$v" = 0 ] && [ -z "${OT_LEC_SUPERSET_VEC}" ]; }; then

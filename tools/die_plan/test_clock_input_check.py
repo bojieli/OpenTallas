@@ -1,0 +1,81 @@
+"""CLOCK-INPUT-CHECK 12-25: the post-CTS hard stop, run in tclsh on mock odb objects (no OpenROAD needed)."""
+import shutil
+import subprocess
+from pathlib import Path
+
+import pytest
+
+HERE = Path(__file__).resolve().parent
+MOCK = r"""
+# net: {name sigtype driver-iterm loads bterm-dirs}; objects are procs
+proc master {n seq blk} { proc $n {m} [list switch -- \$m getName [list return $n] isSequential [list return $seq] isBlock [list return $blk] isFiller {return 0} isEndCap {return 0}]
+  set b [info body $n]; proc $n {m} $b }
+proc obj {n pairs} { set ::O($n) $pairs; proc $n {m} "dict get \$::O($n) \$m" }
+proc cell {name mast pins} { set its {}
+  foreach {p dir sig net} $pins { set it ${name}_$p; obj mt_$it [list getName $p getSigType $sig]
+    obj $it [list getInst $name getNet [expr {$net eq "-" ? "NULL" : "n_$net"}] getMTerm mt_$it isInputSignal [expr {$dir eq "I"}]]
+    lappend its $it; if {$dir eq "O" && $net ne "-"} { set ::DRV($net) $it } }
+  obj $name [list getName $name getMaster $mast getITerms $its]; lappend ::INSTS $name }
+proc net {n sig bdir} { set bt {}; if {$bdir ne ""} { obj b_$n [list getIoType $bdir]; lappend bt b_$n }
+  obj n_$n [list getName $n getId $n getSigType $sig getBTerms $bt getFirstOutput [expr {[info exists ::DRV($n)] ? $::DRV($n) : "NULL"}]] }
+namespace eval ord {}; proc ord::get_db_block {} { return blk }; proc blk {m} { return $::INSTS }
+obj BUF {getName BUFx2_ASAP7_75t_R isSequential 0 isBlock 0 isFiller 0 isEndCap 0}
+obj FF {getName DFFHQNx1_ASAP7_75t_R isSequential 1 isBlock 0 isFiller 0 isEndCap 0}
+obj TIE {getName TIEHIx1_ASAP7_75t_R isSequential 0 isBlock 0 isFiller 0 isEndCap 0}
+obj RAM {getName ram isSequential 0 isBlock 1 isFiller 0 isEndCap 0}
+"""
+
+
+def run(tmp_path, b1_in='a', r1_ck='g', extra='', nets=''):
+    t = MOCK + f"""
+cell b0 BUF {{A I SIGNAL clk Y O SIGNAL a}}
+cell b1 BUF {{A I SIGNAL {b1_in} Y O SIGNAL b}}
+cell b2 BUF {{A I SIGNAL b Y O SIGNAL g}}
+cell r0 FF {{CLK I CLOCK a D I SIGNAL d QN O SIGNAL q0}}
+cell r1 FF {{CLK I CLOCK {r1_ck} D I SIGNAL d QN O SIGNAL q1}}
+{extra}
+net clk CLOCK INPUT; net d SIGNAL INPUT
+foreach n {{a b g q0 q1 nowhere {nets}}} {{ net $n SIGNAL "" }}
+if {{[catch {{source {{{HERE / 'clock_input_check.tcl'}}}}} e]}} {{ puts "STOP $e"; exit 3 }}
+"""
+    f = tmp_path / 't.tcl'
+    f.write_text(t)
+    return subprocess.run(['tclsh', str(f)], capture_output=True, text=True)
+
+
+needs_tcl = pytest.mark.skipif(shutil.which('tclsh') is None, reason='tclsh not installed')
+
+
+@needs_tcl
+def test_good_design_passes(tmp_path):
+    r = run(tmp_path)
+    assert r.returncode == 0, r.stdout + r.stderr
+    assert 'registers 2 open_inputs 0 undriven_inputs 0 registers_without_clock 0' in r.stdout
+
+
+@needs_tcl
+@pytest.mark.parametrize('kw, want', [
+    (dict(b1_in='-'), 'open_inputs 1 undriven_inputs 0 registers_without_clock 1'),         # the serdes defect: buffer lost its input
+    (dict(r1_ck='-'), 'open_inputs 1 undriven_inputs 0 registers_without_clock 1'),
+    (dict(b1_in='nowhere'), 'open_inputs 0 undriven_inputs 1 registers_without_clock 1'),
+])
+def test_lost_input_stops_the_flow(tmp_path, kw, want):
+    r = run(tmp_path, **kw)
+    assert r.returncode == 3 and 'stop before routing' in r.stdout and want in r.stdout, r.stdout + r.stderr
+
+
+@needs_tcl
+def test_open_macro_pin_and_tied_clock_are_only_counted(tmp_path):
+    r = run(tmp_path, r1_ck='one', nets='one',
+            extra='cell t0 TIE {H O SIGNAL one}\ncell m0 RAM {CK I CLOCK clk SPARE I SIGNAL -}')
+    assert r.returncode == 0 and 'clock_tied 1 macro_inputs_open 1' in r.stdout, r.stdout + r.stderr
+
+
+def test_hook_is_shipped_and_runs_after_the_last_clock_edit():
+    post = (HERE / 'cts_post.tcl').read_text()
+    line = 'uplevel #0 [list source [file join $cp_dir clock_input_check.tcl]]'
+    assert post.count(line) == 1
+    at = post.index(line)
+    for before in ('tap_balance.tcl]]', 'chn_ck_pad.tcl]]', 'core_ck_delay.tcl]]', 'rst_removal.tcl]]', 'ot_pg_require_bound cts_post'):
+        assert post.rindex(before) < at, before
+    assert '"clock_input_check.tcl"' in (HERE / 'gen_phys.py').read_text()

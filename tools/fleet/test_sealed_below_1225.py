@@ -36,6 +36,31 @@ def test_what_holds_no_sealed_tree_stays_deletable(lane):
     assert G.refuse(str(lane / "tree_i2/rt")) is None                                  # a sibling of the sealed tree
 
 
+@pytest.mark.parametrize("d", ["rtl", "tools", "physical"])
+def test_a_source_tree_sealed_only_by_a_checksum_list_holds_its_parent(lane, d):
+    (lane / "plain/sub" / d).mkdir()
+    assert G.refuse(str(lane / "plain")) is None
+    (lane / "plain/sub/SHA256SUMS").write_text("0  f\n")
+    assert "plain/sub holds SHA256SUMS" in G.refuse(str(lane / "plain"))
+    assert G.below_refusal(str(lane / "plain/sub"), sealed_ok=True) is None            # its own marker, answered by a receipt
+
+
+def test_the_parents_of_a_tree_mat_source_folder_are_refused(lane):
+    (lane / "plain/tree_mat/source_x/rtl").mkdir(parents=True)
+    for t in ("plain", "plain/tree_mat"):
+        assert "sealed source tree lies below" in G.refuse(str(lane / t)) and "tree_mat/source_x" in G.refuse(str(lane / t))
+    (lane / "plain/tree_mat/source_x").rename(lane / "plain/tree_mat/other")
+    (lane / "plain/source_notes").mkdir()                                              # the name alone, outside tree_mat, seals nothing
+    assert G.refuse(str(lane / "plain")) is None
+
+
+def test_the_legacy_switch_does_not_turn_the_rule_off(lane, monkeypatch):
+    monkeypatch.setenv("OT_GUARD_LEGACY", "1")
+    monkeypatch.setattr(G, "refuse_legacy", lambda *a, **k: None)
+    assert "sealed source tree lies below" in G.refuse(str(lane / "tree_i2"))
+    assert G.refuse(str(lane / "plain")) is None
+
+
 def test_sealed_json_and_a_marker_owned_by_a_directory_name(lane):
     (lane / "plain/sub/sealed.json").write_text("{}")
     assert "holds sealed.json" in G.refuse(str(lane / "plain"))

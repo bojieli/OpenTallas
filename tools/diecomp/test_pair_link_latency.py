@@ -145,17 +145,26 @@ def test_elastic_window_replaces_the_exact_numbers(tmp_path):
         qc, kv, prof = binds(tmp_path / f"p{pkg}", pkg=pkg, knobs=dict(LINK_PHY=11, CAL_OFS=-7))
         d = L.derive(qc, kv, prof)
         assert d["CAL_OFS"] == -7 - pkg
-        bad, _ = L.check(d, slack, prof, elastic=64)
+        bad, _ = L.check(d, slack, prof, elastic=L.DEPTH)
         assert bad == [] and d["elastic"]["c_to_k_margin"] == 5 - pkg and d["elastic"]["k_to_c_margin"] == 5 + pkg
         assert L.check(d, slack, prof)[0]                 # the exact check refuses the slack image
         assert L.main(["check", "--elastic", "--qc-bind", str(qc), "--kv-bind", str(kv), "--image", str(slack), "--profile", str(prof)]) == 0
     # today's exact image: inside the window only at its own package value (margin 0 both ways)
     qc, kv, prof = binds(tmp_path / "x0", pkg=0, knobs=dict(LINK_PHY=6, CAL_OFS=-7))
-    assert L.check(L.derive(qc, kv, prof), img(6, -7), prof, elastic=64)[0] == []
+    assert L.check(L.derive(qc, kv, prof), img(6, -7), prof, elastic=L.DEPTH)[0] == []
     qc, kv, prof = binds(tmp_path / "x1", pkg=1, knobs=dict(LINK_PHY=6, CAL_OFS=-7))
-    bad, _ = L.check(L.derive(qc, kv, prof), img(6, -7), prof, elastic=64)
+    bad, _ = L.check(L.derive(qc, kv, prof), img(6, -7), prof, elastic=L.DEPTH)
     assert len(bad) == 1 and "C->K" in bad[0] and "AFTER" in bad[0]
     # too early for the store, and knobs that are not the image's
     qc, kv, prof = binds(tmp_path / "x2", pkg=0, knobs=dict(LINK_PHY=6, CAL_OFS=-7))
     bad, _ = L.check(L.derive(qc, kv, prof), img(30, -7), prof, elastic=16)
     assert sum("early" in b for b in bad) == 2 and sum("profile knob" in b for b in bad) == 1
+
+
+def test_crossing_cells_count_as_the_delay_they_replace(tmp_path):
+    """pair_cdc.py puts synchronisers of the same D in place of the ot_dp_dly on the forwarded epoch and reset"""
+    a = tmp_path / "a.sv"; b = tmp_path / "b.sv"
+    a.write_text("    ot_dp_dly #(.W(1), .D(5)) u_e (.clk(clk), .d(x), .q(y));\n")
+    for cell in ("ot_pair_strobe_tx", "ot_pair_strobe_rx", "ot_pair_rst_rx"):
+        b.write_text(a.read_text().replace("ot_dp_dly", cell))
+        assert L.Part(b).back("y") == L.Part(a).back("y") == (5, ["u_e"], "x")

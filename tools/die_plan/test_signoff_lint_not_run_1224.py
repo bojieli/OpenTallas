@@ -17,7 +17,7 @@ def run(tmp_path, monkeypatch, lint, **extra):
     sdc.write_text("create_clock -name clk -period 833\n")
     c = tmp_path / "sdc_lint.json"
     c.write_text(json.dumps(dict(CTX, **extra)))
-    return signoff.run_sdc_lint(dict(sdc=str(sdc), sdc_lint_ctx=str(c), sdc_source="kit"), {})
+    return signoff.run_sdc_lint(dict(sdc=str(sdc), sdc_lint_ctx=str(c), sdc_source="kit"), dict(clock_ports=["ck"], inputs=[], outputs=[]))
 
 
 def stale_lint(text, period_ps=None, insertion_ps=None, insertion_tol_ps=None, clock_ports=None, inputs=None, outputs=None, **_unused):

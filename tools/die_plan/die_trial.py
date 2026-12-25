@@ -579,12 +579,14 @@ def abstract_lef(P, tn, slots_only_pins=False, islands=None, module_name=None, l
             d = "INPUT" if name.startswith("ri_") else "OUTPUT" if name.startswith("rs_") else "INOUT"
             L += pin(name, d, "SIGNAL", [(ln, x - hw, y - .216, x + hw, y + .216)])
     if landing_infra:
+        import landing_contract
         import landing_route
-        for p in landing_route.scalar_pins(P, tn):
-            x,y = p['xy_um']
+        for p in landing_route.scalar_pins(P, tn):       # box as landing_contract.io_tcl draws it: on the track, drawn width
+            x,y = landing_contract.on_track(P, p['layer'], *p['xy_um'])
+            hw,hh = (float(v)/2 for v in landing_contract.pin_size(p['layer']).split())
             L += pin(p['name'], 'INPUT' if p['dir']=='in' else 'OUTPUT',
                      'CLOCK' if p['kind']=='clock' else 'SIGNAL',
-                     [(p['layer'], x-.04, y-.216, x+.04, y+.216)])
+                     [(p['layer'], x-hw, y-hh, x+hw, y+hh)])
     # PG: the kit's M7 stripes only, as pdngen builds them (kit_pg_m7)
     for net, rects in kit_pg_m7(t).items():
         rects = [("M7", *r) for r in rects]
@@ -677,36 +679,22 @@ TAP_PIN_PG_GAP_OVERRIDE = None
 
 
 def die_m8_stripes(P):
-    """sorted (y0, y1, x0, x1) of every die M8 PG stripe: the die grid (pg_stripes) and the grids of die.pg.domains"""
-    out = [(b, d, a, c) for L, a, b, c, d in pg_stripes(P) if L == "M8"]
-    for dom in (P.die.get("pg", {}).get("domains") or []):
-        rx0, ry0, rx1, ry1 = dom["rect_um"]
-        import pg_regions
-        dom_out = []
-        for g in pg_regions.stack13_rows(P.die, dom.get("grid", [])):
-            if g["layer"] != "M8":
-                continue
-            k = max(1, len(g.get("nets", ["VDD", "VSS"])))
-            pos = ry0 + g["offset_um"]
-            while pos < ry1:
-                for j in range(k):
-                    c = pos + j * g["pitch_um"] / k
-                    if c - g["width_um"] / 2 < ry1:
-                        dom_out.append((c - g["width_um"] / 2, min(ry1, c + g["width_um"] / 2), rx0, rx1))
-                pos += g["pitch_um"]
-        # die.pg.domains[].gaps_um (pg_regions.gap_cuts, same cut as the PDN script): the domain's M8 stripes lose the gap's x extent
-        for gp in ([] if pg_regions.no_die_m8m9(P.die) else dom.get("gaps_um") or []):
-            if gp["layer"] != "M8":
-                continue
-            gr = gp["rect_um"]
-            cut = []
-            for y0, y1, x0, x1 in dom_out:
-                if y1 > gr[1] and y0 < gr[3]:
-                    cut += [(y0, y1, a, b) for a, b in pg_regions.cut_span(x0, x1, gr[0], gr[2])]
-                else:
-                    cut.append((y0, y1, x0, x1))
-            dom_out = cut
-        out += dom_out
+    """sorted (y0, y1, x0, x1) of every die M8 PG stripe.  A plan without die.pg.domains: the die grid (pg_stripes).  A plan with domains: the
+    pdngen model of the real PDN script (pg_regions.model_rects, the ONE PDN RULE): the domain stripes sit on the DIE lattice (offset + n*pitch/2
+    from the die origin, not from the domain's lower edge), the die grid exists only outside the domain regions (pg_regions.regions), and a stripe
+    end on an inner region edge is trimmed to its last same-net crossing, and die.pg.domains[].gaps_um is cut (model_rects), so model and PDN cannot differ."""
+    import pg_regions
+    if not (P.die.get("pg", {}).get("domains") or []):
+        return sorted((b, d, a, c) for L, a, b, c, d in pg_stripes(P) if L == "M8")
+    die = dict(P.die, outline_um=[P.W, P.H])
+    # a stripe the die grid already had keeps the float values pg_stripes gave it (pos += pitch drifts by ~1e-9 um at 25 mm): tap_pin_pg_clear
+    # decides exact 0.16 um clearances with a 1e-9 tolerance, so re-deriving the same metal from integer dbu would flip taps that sit on that edge
+    keep = {tuple(round(v, 6) for v in t): t for t in ((b, d, a, c) for L, a, b, c, d in pg_stripes(P) if L == "M8")}
+    out = []
+    for _n, L, x0, y0, x1, y1 in pg_regions.model_rects(die):
+        if L == "M8":
+            t = (y0 / pg_regions.DBU, y1 / pg_regions.DBU, x0 / pg_regions.DBU, x1 / pg_regions.DBU)
+            out.append(keep.get(tuple(round(v, 6) for v in t), t))
     return sorted(out)
 
 
@@ -8957,7 +8945,7 @@ def write_kit(plan_path, out, views=None, leaf_um=600.0, rep_um=450.0, coarse=0.
     except Exception as exc:   # noqa: BLE001 - report only: the gate never aborts a die kit
         print('ft_leg_gate: WARNING cannot judge the plan (%s: %s); die kit continues' % (type(exc).__name__, str(exc)[:200]), flush=True)
     view_ok, view_refused = closed_view_candidates(P, views)
-    req_rec = check_required_views(P, views, view_ok, view_refused, require_views) if require_views else None
+    req_rec = check_required_views(P, views, view_ok, view_refused, require_views) if require_views is not None else None
     _vt_run, _vt_waived = ensure_view_taps(P, view_ok, views, NO_VIEW_TAPS_WAIVER)
     require_taps_on_pins(P, view_ok, NO_VIEW_TAPS_WAIVER)
     globals()["PORT_CHECK_VIEWS"] = dict(view_ok)       # the written ports are checked against the same counted views (require_written_ports, in clock_kit)
@@ -10497,7 +10485,7 @@ def main(argv=None):
                           block_metal=a.block_metal, block_metal_gate=a.block_metal_gate, bay_openings=a.bay_openings,
                           block_metal_require=a.block_metal_require, block_metal_merge_nm=a.block_metal_merge_nm,
                           view_pins=a.view_pins, view_pins_require=a.view_pins_require, view_pin_waiver=tuple(a.allow_view_pin_mismatch),
-                          **({"require_views": a.require_views} if a.require_views else {}),
+                          **({"require_views": a.require_views} if a.require_views is not None else {}),
                           route_netlist_form=a.route_netlist, bound_top=a.bound_top,
                           tree_form=a.tree_form,
                           tree_opts={**{k: float(v) for k, v in (o.split("=") for o in a.tree_opt)},

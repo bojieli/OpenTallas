@@ -31,9 +31,19 @@ module ot_qwen_status_obs_v1_state(
     wire full_lo,full_hi;
     ot_qwen_status_obs_full32 u_full_lo(.lo(base_lo),.hi(base_hi),.full(full_lo));
     ot_qwen_status_obs_full32 u_full_hi(.lo(base_lo),.hi(base_hi),.full(full_hi));
+`ifdef OT_QC_GS_LINK
+    // S81-RTL-MAIN 12-25: same function; the counter is advanced without waiting for the epoch comparison, which only selects (base 0 -> 0 + event)
+    wire hfull=(&count_lo)&&(&count_hi);
+    wire same=!ch_lo&&!ch_hi;
+    wire [15:0] hold_lo=count_lo+{15'd0,obs_native[59]}, hold_hi=count_hi+{15'd0,(obs_native[59]&&(&count_lo))};
+    wire [15:0] next_lo=ch_lo?{15'd0,obs_native[59]}:(obs_native[59]&&hfull&&same)?16'hffff:hold_lo;
+    wire [15:0] next_hi=(obs_native[59]&&hfull&&same)?16'hffff:ch_hi?{15'd0,(obs_native[59]&&!ch_lo&&(&count_lo))}:ch_lo?count_hi:hold_hi;
+    wire overflow_now=(!ch_id&&overflow)||(obs_native[59]&&hfull&&same);
+`else
     wire [15:0] next_lo=(obs_native[59]&&full_lo)?16'hffff:base_lo+{15'd0,obs_native[59]};
     wire [15:0] next_hi=(obs_native[59]&&full_hi)?16'hffff:base_hi+{15'd0,(obs_native[59]&&(&base_lo))};
     wire overflow_now=(!ch_id&&overflow)||(obs_native[59]&&full_lo);
+`endif
     always @(posedge ck or negedge rst_n[0])
         if(!rst_n[0]) begin ep_lo<=0;count_lo<=0;end
         else begin ep_lo<=epoch16;count_lo<=next_lo;end

@@ -27,7 +27,7 @@
 // l_sector: return slot output register + relays).  At most one HBM edge per core edge, so one put per edge.
 //
 // Boot constants (cfg_we / cfg_addr / cfg_data, written once at boot by the programme loader):
-//   0: {stack[1:0], group[2:0]}   1: XU[9:0]   2: H0[7:0]   3: {LD[3:0] (0..8), RC[3:0]}
+//   0: {stack[1:0], group[2:0]}   1: XU[9:0]   2: H0[7:0]   3: {LD (0..8; LDX 1: 0..16), RC[3:0]}
 //   4: K pacing {GAP[3:0], P0[8:0]}   5: V pacing {GAP[3:0], P0[8:0]}   (P0 >= 256: none)
 // Faults (sticky, never move a slot): a pass start while a pass is still putting, vgo before the layer's kgo.
 // MUT (bench negative controls): 1 = V sector uses o[7] for the 128 bit, 2 = phase drifts one unit a beat,
@@ -49,7 +49,11 @@
 // OT_LI_RESET_ORIGIN_MUT (bench only): 1 = early origin (ta = XU: earliest phase assumed, pops before publication),
 // 2 = no in-window slack (SL forced 0: fails when the start toggle is captured one HBM edge late).
 // Bench: tools/qwen_static_kv/run_li_reset_origin.sh.
-module qkd_kv_landing_cal #(parameter integer MUT = 0, parameter integer PH0 = 0, parameter integer SAME_CLOCK = 0) (
+module qkd_kv_landing_cal #(parameter integer MUT = 0, parameter integer PH0 = 0, parameter integer SAME_CLOCK = 0,
+    // LDX 1 (KV-BRIDGE-PC 2026-12-25, opt-in, for landing groups whose core buses carry stages): landing delay LD 0..16, boot
+    // word 3 bits [8:4], delay line 16 deep.  LDX 0 (default) = the original: LD = word 3 bits [7:4], line 8 deep, LD 0..8.
+    // An image with LD <= 8 has bit 8 = 0 and means the same delay in both forms.
+    parameter integer LDX = 0) (
     input wire ck, rst_n,
     input wire cfg_we, input wire [7:0] cfg_addr, input wire [63:0] cfg_data,
     input wire kgo, input wire vgo,
@@ -69,7 +73,7 @@ module qkd_kv_landing_cal #(parameter integer MUT = 0, parameter integer PH0 = 0
         else begin kgo_q <= kgo; vgo_q <= vgo; we_q <= cfg_we; end
     always @(posedge ck) begin ad_q <= cfg_addr; cd_q <= cfg_data; ctx_q <= ctx_t; ep_q <= epoch; ly_q <= layer; end
     // ---- boot constants ----
-    reg [1:0] s_c; reg [2:0] e_c; reg [9:0] xu_c; reg [7:0] h0_c; reg [3:0] rc_c, ld_c, kg_c, vg_c; reg [8:0] kp_c, vp_c;
+    reg [1:0] s_c; reg [2:0] e_c; reg [9:0] xu_c; reg [7:0] h0_c; reg [3:0] rc_c, kg_c, vg_c; reg [LDX ? 4 : 3 : 0] ld_c; reg [8:0] kp_c, vp_c;
 `ifdef OT_LI_RESET_ORIGIN
     reg [10:0] sl_c;                                    // boot constant 6: in-window slack of the start crossing (u)
     always @(posedge ck or negedge rn)
@@ -82,7 +86,7 @@ module qkd_kv_landing_cal #(parameter integer MUT = 0, parameter integer PH0 = 0
             8'd0: begin s_c <= cd_q[4:3]; e_c <= cd_q[2:0]; end
             8'd1: xu_c <= cd_q[9:0];
             8'd2: h0_c <= cd_q[7:0];
-            8'd3: begin rc_c <= cd_q[3:0]; ld_c <= cd_q[7:4]; end
+            8'd3: begin rc_c <= cd_q[3:0]; ld_c <= cd_q[(LDX ? 8 : 7):4]; end
             8'd4: begin kp_c <= cd_q[8:0]; kg_c <= cd_q[12:9]; end
             8'd5: begin vp_c <= cd_q[8:0]; vg_c <= cd_q[12:9]; end
             default: ;
@@ -211,19 +215,22 @@ module qkd_kv_landing_cal #(parameter integer MUT = 0, parameter integer PH0 = 0
         end
     // ---- outputs: return slots now, landing LD edges later (all registered) ----
     wire put_now = emit && i < n && !start;
-    reg [10:0] dl [0:7];                                // LD 0..8 (return slot output register + <= 6 relays)
+    localparam integer LDN = LDX ? 16 : 8;               // delay line depth = largest LD
+    localparam integer LDA = LDX ? 4 : 3;
+    wire [LDA-1:0] ld_i = LDA'(ld_c - 1'b1);
+    reg [10:0] dl [0:LDN-1];                            // LD 0..8 (return slot output register + <= 6 relays), LDX 1: 0..16
     integer k;
     always @(posedge ck or negedge rn)
-        if (!rn) begin r_put <= 0; l_put <= 0; for (k = 0; k < 8; k = k + 1) dl[k] <= 0; end
+        if (!rn) begin r_put <= 0; l_put <= 0; for (k = 0; k < LDN; k = k + 1) dl[k] <= 0; end
         else begin
             r_put <= {4{put_now}};
             dl[0] <= {put_now, sec};
-            for (k = 1; k < 8; k = k + 1) dl[k] <= dl[k-1];
-            l_put <= {4{(ld_c == 0) ? put_now : dl[3'(ld_c - 4'd1)][10]}};
+            for (k = 1; k < LDN; k = k + 1) dl[k] <= dl[k-1];
+            l_put <= {4{(ld_c == 0) ? put_now : dl[ld_i][10]}};
         end
     always @(posedge ck) begin
         r_sector <= {4{sec}};
-        l_sector <= {4{(ld_c == 0) ? sec : dl[3'(ld_c - 4'd1)][9:0]}};
+        l_sector <= {4{(ld_c == 0) ? sec : dl[ld_i][9:0]}};
         if (start) begin r_epoch <= ep_q; r_layer <= ly_q; end
         if (kgo_q) begin l_epoch <= ep_q; l_layer <= ly_q; end
     end

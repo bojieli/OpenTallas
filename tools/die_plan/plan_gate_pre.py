@@ -347,7 +347,7 @@ import gate_policy as GP  # noqa: E402
 PROOF_SCHEMA = "opentallas.rows_proof.v1"
 ROWS_KEY = "consumer_localization"
 LIST_KEYS = ("files", "prefer", "netlist", "rtl_roots", "hard_params")
-CLASSES = ("SCHEMA", "INPUT", "TOOLS", "ROWS", "GEOM", "KITFIT", "FIXEDCYC", "ROWSINK", "MODULES", "TOOLSTALE", "LANDREMAP", "ABSPATH", "ISTCYC", "DEADIN", "TAPNAME", "R8STALE", "RELAYSINK", "EMITNAME", "RESETPUB", "RESETID", "MACROGHOST", "SEATMATCH", "ANCHORDRY", "TOOLROOT", "SITEGRID", "GENDRY", "DEPTH", "RSTREACH", "DERIVEDNAME", "ENTRYFOOT", "ISTPRICE", "RSTPIN", "RSTNAMES", "RELAYNAMES", "STNXREF", "LATPKG", "TREEPRE", "ADVISORY", "COMPOSEDROP", "FTSITE", "R8BOUND", "HALOCORNER", "MONLEG", "STRAPREACH", "CABIND", "INOUTLINE", "SITE-OFF-OUTLINE", "TAPREACH", "STALETABLE", "VIEWOBS", "PHASE-BIND", "LEAFPARAM", "FENCEGEOM", "CORETAPMEAN", "TAPREBIND", "STARTSETTLE", "ASBUILT", "STNINV", "SOFTREACH", "ABSTRACT-BLANKET-OBS", "KVHALO", "BANDREACH", "PINTRACK")
+CLASSES = ("SCHEMA", "INPUT", "TOOLS", "ROWS", "GEOM", "KITFIT", "FIXEDCYC", "ROWSINK", "MODULES", "TOOLSTALE", "LANDREMAP", "ABSPATH", "ISTCYC", "DEADIN", "TAPNAME", "R8STALE", "RELAYSINK", "EMITNAME", "RESETPUB", "RESETID", "MACROGHOST", "SEATMATCH", "ANCHORDRY", "TOOLROOT", "SITEGRID", "GENDRY", "DEPTH", "RSTREACH", "DERIVEDNAME", "ENTRYFOOT", "ISTPRICE", "RSTPIN", "RSTNAMES", "RELAYNAMES", "STNXREF", "LATPKG", "TREEPRE", "ADVISORY", "COMPOSEDROP", "FTSITE", "R8BOUND", "HALOCORNER", "MONLEG", "STRAPREACH", "CABIND", "INOUTLINE", "SITE-OFF-OUTLINE", "TAPREACH", "STALETABLE", "VIEWOBS", "PHASE-BIND", "LEAFPARAM", "FENCEGEOM", "CORETAPMEAN", "TAPREBIND", "STARTSETTLE", "ASBUILT", "STNINV", "SOFTREACH", "ABSTRACT-BLANKET-OBS", "KVHALO", "BANDREACH", "PINTRACK", "RELAYPLACE")
 # GEOM scope.  Stations of the adopted plans already lie over planned cores (KV 7u: 335 sites over head/pvg cores; S81 B6gE 51,
 # QC S4q7e 24: through-stations over native / lane cores), and G0 accepts them, so a plain "no site inside any core" would refuse
 # every adopted plan.  Default: refuse the overlaps with the landing ring cores the ring split adds (instance name cl_*), the
@@ -939,18 +939,26 @@ def geom_overlaps(raw, halo=0.0):
     return out
 
 
-def check_relay_names_types(raw, scope=None):
+def check_relay_names_types(raw, scope=None, tree=None, plan=None):
     """RELAYNAMES (12-24 COORD; lepw_mu bind_lepw9rm and c1x t7 bind_t7sp1r bound with 0 errors and died in kit-rtl: native reset requires unique explicit relay
     names/nets): FAIL RELAYNAMES per problem of relay_names_check.check_relay_names for every non-hard type with a reset section (all, or the --types scope), named
-    by type and by the colliding name / net.  A tree that cannot be built is FAIL RELAYNAMES-UNCHECKED."""
+    by type and by the colliding name / net.  A tree that cannot be built is FAIL RELAYNAMES-UNCHECKED.
+    RELAYNAMES-FAST 12-25: a fresh Plan per type solved the die-wide wavefront again for every type (QC, 127 types: 9,795 s).  The class now reads the trees RESETWARM
+    solved: the shared Plan of the plan file, with the inputs of --tree, as the other reset classes do; missing trees are solved in one pool."""
     sys.path.insert(0, str(Path(__file__).resolve().parent))
     import relay_names_check as RN
     out = []
-    for tn, t in sorted((raw.get("partition_types") or {}).items()):
-        if t.get("hard") or not t.get("reset") or (scope is not None and tn not in scope):
-            continue
+    todo = [tn for tn, t in sorted((raw.get("partition_types") or {}).items()) if not t.get("hard") and t.get("reset") and (scope is None or tn in scope)]
+    P, ready = None, set()
+    if plan is not None and todo:
         try:
-            probs = RN.check_relay_names(raw, tn)
+            P = _shared_plan(plan, raw)
+            ready = _in_tree(tree, lambda: RN.warm(P, todo))
+        except Exception as e:  # noqa: BLE001 - costs only time, every type is then solved on its own Plan
+            print(f"RELAYNAMES: no shared plan: {type(e).__name__}: {str(e)[:160]}", file=sys.stderr)
+    for tn in todo:
+        try:
+            probs = _in_tree(tree, lambda: RN.check_relay_names(raw, tn, P if tn in ready else None))
         except Exception as e:  # noqa: BLE001 - named, never silent
             out.append(f"FAIL RELAYNAMES-UNCHECKED type {tn}: {type(e).__name__}: {str(e)[:160]}")
             continue
@@ -2884,6 +2892,9 @@ def chain_remap_base(plan):
         return None, "", f"receipt chain of {plan} unreadable ({e})"
 
 
+IS_THE_PLAN = " is the plan itself"
+
+
 def remap_base(plan, explicit=None, baseline=None, *, keep_identical=False):
     """(path, how) of the LANDREMAP / ISTCYC base (REMAP-BASE-1122); (None, why) when none resolves or it is the plan itself.
     Order: --remap-base, --baseline-plan, $OT_PLAN_REMAP_BASE, the plan's receipt-chain root (REMAP-BASE-CHAIN-1216, sha-verified),
@@ -2907,7 +2918,7 @@ def remap_base(plan, explicit=None, baseline=None, *, keep_identical=False):
             if not Path(c).is_file():
                 continue
             if not keep_identical and (Path(c).resolve() == Path(plan).resolve() or Path(c).read_bytes() == Path(plan).read_bytes()):
-                return None, f"{how} {c} is the plan itself"
+                return None, f"{how} {c}{IS_THE_PLAN}"
         except OSError:
             continue
         return str(c), how
@@ -3593,6 +3604,8 @@ class PreTimer:
             if dt >= float(os.environ.get("OT_PRE_TIME_TRACE_S") or 30):
                 print(f"PRE-TIME {self.cur} {dt:.0f} s (PRE at {now - self.t0:.0f} s)", file=sys.stderr, flush=True)
         self.cur, self.t = label, now
+        if label:                                            # 12-25 (IQ-LEPW): 40 min of silence named no class; the running one is the last START line
+            print(f"PRE-TIME START {label} (PRE at {now - self.t0:.0f} s)", file=sys.stderr, flush=True)
 
     def line(self):
         self.mark(None)
@@ -3868,9 +3881,11 @@ def _check_unscoped(tree, plan, sidecar=None, asbuilt=None, compose_tree=None, b
         findings += _in_tree(tree, lambda: check_tapoff(plan))   # REPO-ROOT: plan-relative sink_bins from --tree, not the rt checkout
     _pt.mark("TAPREBIND")
     if "TAPREBIND" not in skip:                          # TAPREBIND-1216: tap names rebound to other sites vs the base, seconds
-        _tp, _tb = str(Path(plan).absolute()), (rb if rb else remap_base(plan, remap, baseline)[0])
+        _tp, (_tb, _tbhow) = str(Path(plan).absolute()), ((rb, "") if rb else remap_base(plan, remap, baseline))
         _tb = str(Path(_tb).absolute()) if _tb else None   # absolute: _in_tree chdirs to --tree
-        findings += _in_tree(tree, lambda: check_taprebind(_tp, _tb))
+        # BIND-RELEASE 12-25: a released plan bound with itself as the base: its moves were judged at the release, nothing moved since
+        findings += ([f"LIST TAPREBIND 0 changed type(s): {_tbhow}"] if not _tb and _tbhow.endswith(IS_THE_PLAN)
+                     else _in_tree(tree, lambda: check_taprebind(_tp, _tb)))
     _pt.mark("FTSITE")
     if "FTSITE" not in skip:                             # FTSITE-1124: off-core / colliding explicit FT bit sites, WARN only
         findings += check_ftsite(plan)
@@ -3993,6 +4008,11 @@ def _check_unscoped(tree, plan, sidecar=None, asbuilt=None, compose_tree=None, b
         sys.path.insert(0, str(Path(__file__).resolve().parent))
         import site_grid as SG
         findings += SG.findings(_load(plan) or {})
+    _pt.mark("RELAYPLACE")
+    if "RELAYPLACE" not in skip:                         # RELAYPLACE 12-25: die reset relays inside blocks that do not hold them, seconds
+        sys.path.insert(0, str(Path(__file__).resolve().parent))
+        import relay_place_check as RP
+        findings += RP.findings(_load(plan) or {})
     _pt.mark("FENCEGEOM")
     if "FENCEGEOM" not in skip:                          # FENCEGEOM-1127: zero-area / sub-row / outside / singleton fences, seconds
         sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -4067,7 +4087,7 @@ def _check_unscoped(tree, plan, sidecar=None, asbuilt=None, compose_tree=None, b
             findings.append(f"WARN LATPKG not checked: {type(e).__name__}: {str(e)[:200]}")
     _pt.mark("RELAYNAMES")
     if "RELAYNAMES" not in skip and os.environ.get("OT_PRE_RELAYNAMES") != "off":      # RELAYNAMES 12-24 (COORD): the kit stops on a relay name / q net used twice, after the bind
-        findings += check_relay_names_types(_load(plan) or {}, _SCOPE)
+        findings += check_relay_names_types(_load(plan) or {}, _SCOPE, tree, plan)
     _pt.mark("RSTNAMES")
     if "RSTNAMES" not in skip:                           # RST-NAMES-1124: report only
         findings += rstnames_findings(tree, plan, rb or baseline)
