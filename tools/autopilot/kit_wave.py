@@ -19627,6 +19627,15 @@ OTA_STAGES = frozenset(("kit_rtl", "type_overlay", "kit_topology", "gen", "gen_l
 OTA_TOOL_ROOT = "/srv/opentallas-scratch2/ot-store/tools"
 
 
+OTA_LEF_STAGES = ("gen", "gen_lint", "preflight")
+
+
+def lef_view_store(sp):
+    """the store of the corrected child LEFs (lef_override.STORE_DEFAULT; the spec's gen_env or this env may name another one)"""
+    ge = sp.get("gen_env") if isinstance(sp.get("gen_env"), dict) else {}
+    return str(ge.get("OT_LEF_VIEW_STORE") or os.environ.get("OT_LEF_VIEW_STORE") or "/srv/opentallas-scratch2/claude/lef_view_store").rstrip("/")
+
+
 def action_cache_on(sp):
     """DEFAULT ON (COORD ruling 506f8ff 11-29): spec field action_cache, else OT_ACTION_CACHE, else on; false / 0 / off turns it off"""
     v = sp.get("action_cache")
@@ -19710,6 +19719,8 @@ def ota_wrap(sp, stage, W, cmd, tsrc, bundle, tokens=(), *, local_runtime=False)
             args += f" --refs {q(str(bo).rstrip('/') + '/provenance_bind.json')}"  # ot_action resolves it on the run host
             for n in ("asbuilt_sources.json", "bind.f"):  # and the recorded sources kit_rtl compares with (as-built + bind filelist)
                 args += f" --ref-files {q(str(bo).rstrip('/') + '/' + n)}"
+        if stage in OTA_LEF_STAGES:                    # LEF-VIEW-STOP 12-25: gen_phys takes corrected child LEFs from this store; undeclared it looked absent
+            args += f" --input {q(lef_view_store(sp))}"  # inside the sandbox.  --input: its files are part of the action key by content
         args += f" --immutable {q(snap_root_of(W))}"   # kit-store snaps/<id> are content-addressed: a snap's name is its content
         if stage == "gen_lint":                        # kit_gen_lint elaborates in the flow image, mounting only the kit dir (under W)
             img = ((sp.get("gen_env") or {}) if isinstance(sp.get("gen_env"), dict) else {}).get("OT_ORFS_IMAGE") \

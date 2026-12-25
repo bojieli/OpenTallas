@@ -1,0 +1,139 @@
+"""LEF-VIEW-STOP 12-25 (S81-SLICE / S81-LEAF, COORD): the generation runs in the action cache's sandbox, which hid the store of the corrected child LEFs; the kit took the
+uncorrected view and the wrong result was stored.  These tests run lef_override.select through the command kit_wave.ota_wrap really builds."""
+import hashlib
+import json
+import os
+import shutil
+import subprocess
+import sys
+from pathlib import Path
+
+import pytest
+
+from test_kit_wave import KW
+
+DP = Path(KW.__file__).resolve().parents[1] / "die_plan"
+sys.path.insert(0, str(DP))
+import lef_view_check as LVC  # noqa: E402
+
+BWRAP = shutil.which("bwrap") and subprocess.run(["bwrap", "--unshare-user", "--ro-bind", "/", "/", "true"], capture_output=True).returncode == 0
+BASE, NEW = "OLD VIEW\n", "CORRECTED VIEW\n"
+GEN = '''import json, sys
+from pathlib import Path
+sys.path.insert(0, sys.argv[1])
+import lef_override as L
+import shutil
+kit = Path(sys.argv[2]); (kit / "macros").mkdir(parents=True)
+f = L.select(sys.argv[1] + "/m.lef", Path)
+shutil.copyfile(f, kit / "macros/m.lef")
+L.write_receipt(kit, [("i", "m", f, None, 0, 0, "R0")])
+print("KIT DONE")
+'''
+
+
+def sha(t):
+    return hashlib.sha256(t.encode()).hexdigest()
+
+
+@pytest.fixture
+def world(tmp_path, monkeypatch):
+    if not BWRAP:
+        pytest.skip("bwrap cannot run here")
+    root = tmp_path                       # below /tmp, which the sandbox replaces by an empty one: only declared folders are visible (~/.cache always is)
+    b, d = KW.ota_bundle()
+    monkeypatch.setattr(KW, "OTA_TOOL_ROOT", str(root / "tools"))
+    assert subprocess.run(KW.ota_install_argv("localhost", "localhost", b, d)).returncode == 0
+    src, store = root / "src", root / "store"
+    (src / "lef_overrides").mkdir(parents=True)
+    shutil.copy(DP / "lef_override.py", src)
+    (src / "gen.py").write_text(GEN)
+    (src / "m.lef").write_text(BASE)
+    (src / "lef_overrides/map.json").write_text(json.dumps({"m.lef": {"base_sha256": sha(BASE), "sha256": sha(NEW), "md5": hashlib.md5(NEW.encode()).hexdigest(), "external": True}}))
+    (store / sha(NEW)).mkdir(parents=True)
+    (store / sha(NEW) / "m.lef").write_text(NEW)
+    env = dict(os.environ, OT_STORE=str(root / "cas"), OT_ACTION_SANDBOX="auto", OT_LEF_VIEW_STORE=str(store))
+    env.pop("OT_LEF_STRICT", None)
+
+    def gen(name, declare=True, **extra):
+        W = root / "runs" / name
+        (W / "logs").mkdir(parents=True)
+        sp = {"src": str(src), "action_mode": "declared", "gen_env": {"OT_LEF_VIEW_STORE": str(store)}}
+        line = KW.ota_wrap(sp, "gen", str(W), f"python3 -I {src}/gen.py {src} {W}/kit", str(src), b)
+        if not declare:
+            assert line.count(f" --input {store}") == 1
+            line = line.replace(f" --input {store}", "")
+        p = subprocess.run(["bash", "-c", line], capture_output=True, text=True, env=dict(env, **extra))
+        return p, W / "kit"
+    return gen, src, store, json.loads((src / "lef_overrides/map.json").read_text())
+
+
+def test_the_kit_takes_the_corrected_view_inside_the_sandbox(world):
+    gen, src, store, rows = world
+    p, kit = gen("a1")
+    assert p.returncode == 0 and "KIT DONE" in p.stdout, p.stderr
+    assert "sandbox on" in p.stderr and "OT-ACTION STORED gen" in p.stderr, p.stderr             # really the declared sandbox, not a plain re-run
+    assert (kit / "macros/m.lef").read_text() == NEW
+    assert [x[1] for x in LVC.check(kit, rows)] == ["OK"]
+    p, kit = gen("a2")
+    assert "OT-ACTION HIT gen" in p.stderr and (kit / "macros/m.lef").read_text() == NEW
+
+
+def test_the_old_wiring_made_the_wrong_kit_and_its_stored_result_is_not_served_again(world):
+    """the fault as it was: store not declared, absent view = advisory.  The poisoned entry stays in the cache; the repaired command has another key"""
+    gen, src, store, rows = world
+    p, kit = gen("old", declare=False, OT_LEF_STRICT="0")
+    assert p.returncode == 0 and "OT-ACTION STORED gen" in p.stderr and (kit / "macros/m.lef").read_text() == BASE
+    assert [x[1] for x in LVC.check(kit, rows)] == ["WRONG"]
+    p, kit = gen("undeclared", declare=False)                       # not declared but strict: the run stops, the path it names is learned, a plain re-run sees the store
+    assert kit.joinpath("macros/m.lef").read_text() == NEW if p.returncode == 0 else not (kit / "macros/m.lef").exists()
+    p, kit = gen("new")
+    assert p.returncode == 0 and "OT-ACTION HIT" not in p.stderr and (kit / "macros/m.lef").read_text() == NEW
+
+
+def test_an_absent_or_changed_view_stops_the_generation(world):
+    gen, src, store, rows = world
+    f = store / sha(NEW) / "m.lef"
+    assert gen("ok")[0].returncode == 0
+    f.write_text("ANOTHER VIEW\n")                                  # the key covers the content of the store: no hit on the good result
+    p, kit = gen("changed")
+    assert p.returncode != 0 and "pinned sha256" in p.stderr + p.stdout and not (kit / "macros/m.lef").exists()
+    f.unlink()
+    p, kit = gen("absent")
+    assert p.returncode != 0 and "OT_LEF_STRICT" in p.stderr + p.stdout and not (kit / "macros/m.lef").exists()
+
+
+def test_only_the_stages_that_read_child_lefs_declare_the_store():
+    import shlex
+    sp = {"src": "/srv/x/t", "action_mode": "declared"}
+    for stage, want in (("gen", True), ("preflight", True), ("gen_lint", True), ("kit_rtl", False)):
+        a = shlex.split(KW.ota_wrap(sp, stage, "/srv/x/w", "true", "/srv/x/L", "b" * 16))
+        assert ("/srv/opentallas-scratch2/claude/lef_view_store" in a) is want
+        assert not want or a[a.index("/srv/opentallas-scratch2/claude/lef_view_store") - 1] == "--input"
+
+
+def test_checker_verdicts_and_exit_codes(tmp_path, capsys):
+    rows = {"m.lef": {"base_sha256": sha(BASE), "sha256": sha(NEW)}}
+    (tmp_path / "map.json").write_text(json.dumps(rows))
+
+    def kit(name, text, receipt=None):
+        k = tmp_path / name
+        (k / "macros").mkdir(parents=True)
+        (k / "config.mk").write_text("")
+        (k / "macros/m.lef").write_text(text)
+        (k / "macros/other.lef").write_text("x")
+        if receipt:
+            (k / "lef_override.json").write_text(json.dumps(receipt))
+        return str(k)
+    app = {"rows": [{"lef": "m.lef", "sha256": sha(NEW)}]}
+    old = {"rows": [{"lef": "m.lef", "sha256": "0" * 64}]}
+    fell = {"rows": [], "fallbacks": [{"lef": "m.lef"}]}
+    cases = {"good": (NEW, None, "OK", 0), "bad": (BASE, None, "WRONG", 1), "bad_receipt_lies": (BASE, app, "WRONG", 1), "pruned": ("P", app, "OK", 0),
+             "pruned_old_map": ("P", old, "UNKNOWN", 1), "pruned_fell": ("P", fell, "WRONG", 1), "repaired": (NEW, fell, "OK", 0), "unknown": ("P", None, "UNKNOWN", 1)}
+    for n, (text, rec, verdict, rc) in cases.items():
+        assert LVC.main([kit(n, text, rec), "--map", str(tmp_path / "map.json")]) == rc, n
+        assert capsys.readouterr().out.startswith(verdict + " m.lef"), n
+    (tmp_path / "empty/macros").mkdir(parents=True)
+    assert LVC.main([str(tmp_path / "empty"), "--map", str(tmp_path / "map.json")]) == 2
+    assert LVC.main(["--scan", str(tmp_path), "--since", "2020-01-01", "--map", str(tmp_path / "map.json")]) == 1
+    out = capsys.readouterr().out
+    assert out.count("\nWRONG\t") + out.startswith("WRONG\t") == 3 and "END kits 8 views 8 bad 5" in out
