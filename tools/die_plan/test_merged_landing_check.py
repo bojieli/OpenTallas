@@ -406,3 +406,35 @@ def test_core_files_are_read_plain_or_packed_and_a_missing_one_is_none(tmp_path)
     with gzip.open(tmp_path / "b.ports.json.gz", "wt") as f:
         json.dump({"y": 2}, f)
     assert L.read_core(tmp_path, "a", "metal") == {"x": 1} and L.read_core(tmp_path, "b", "ports") == {"y": 2} and L.read_core(tmp_path, "a", "ports") is None
+
+
+def test_a_core_with_a_missing_file_is_named(tmp_path):
+    """S81-STREET 12-25: metal without the pin file gave real_pins_checked 0 and opens 0, which reads like a pass"""
+    import json
+    insts = [("u", "core", "R0", 0, 0, 1000, 2000, {}), ("v", "bare", "R0", 5000, 0, 10, 10, {})]
+    (tmp_path / "core.metal.json").write_text(json.dumps(CORE))
+    named = lambda ports: L.foreign_check(tmp_path, insts, ports).result()["cores_not_compared"]
+    assert named({}) == {"core": 1, "bare": 1}
+    assert named({"core": {}, "bare": {}}) == {"bare": 1}                # pins alone aren't enough either
+    (tmp_path / "bare.metal.json").write_text(json.dumps(CORE))
+    assert named({"core": {}, "bare": {}}) == {}
+
+
+def test_a_block_terminal_without_wire_on_a_foreign_core_net_is_a_contact():
+    import types
+    net = types.SimpleNamespace(getName=lambda: "na", getBTerms=lambda: [types.SimpleNamespace(getBPins=lambda: [types.SimpleNamespace(
+        getBoxes=lambda: [_R("M4", (10300, 20172, 10340, 20196))])])])
+    f = L.Foreign({"core": CORE}, [("u", "core", "R0", 10000, 20000, 1000, 2000, {"a": "na"})])
+    chk = L.Landing([])
+    L.feed_terminals(net, "SIGNAL", lambda layer: layer.getName(), chk, f)
+    r = f.result()
+    assert [(e["parent_net"], e["core_net"]) for e in r["foreign_examples"]] == [("na", "inner")] and not chk.wired
+
+
+def test_a_contact_far_inside_a_large_core_is_found_in_every_orientation():
+    """cores are looked up on a 40 um grid: a contact in a later cell of the grid than the core's corner"""
+    w, h, big = 130000, 90000, L.CELL * 20
+    core = dict(nets=[["inner", "SIGNAL", []]], metal=[["M4", 121000, 81000, 121500, 81024, 0]])
+    assert w > 3 * big and h > 2 * big
+    for o in ("R0", "R180", "MX", "MY", "R90", "R270", "MXR90", "MYR90"):
+        assert foreign([("M4", (121100, 81000, 121140, 81024), "na", "SIGNAL")], o, core=core, w=w, h=h)["foreign"] == 1, o

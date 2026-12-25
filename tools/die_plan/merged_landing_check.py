@@ -5,9 +5,11 @@ removes every overlap inside the core's pin-purpose shapes, whatever net the pad
 special wire, block terminal) that overlaps or abuts a pin shape of a macro instance must be on the net bound to that instance pin.
 
   12-25: with MLC_CORES=folder (<master>.metal.json[.gz] and <master>.ports.json[.gz], written from the counted core databases with
-  MLC_METAL / MLC_PORTS) also every parent shape, supply included, against ALL metal of the cores (Foreign): "foreign" = parent metal on another net
-  of the core, "no_supply" = a core without contact to its supply.  The merged DRC sees neither: metal of one layer merges.
-  MLC_SHIFT=dx,dy moves the parent's wires (control: a good parent must then fail).
+  MLC_METAL / MLC_PORTS) also every parent shape (wires, vias, patches, supply, block terminals) against the cores' own metal (Foreign): "foreign" =
+  parent metal on another net of the core, "no_supply" = a core without contact to its supply.  The merged DRC sees neither: metal of one layer merges.
+  The cores' metal = wires, vias, patches and pins on M4 to M11.  NOT covered: M1 to M3, and the metal of macros nested inside a core.
+  "cores_not_compared" names every core type with a missing file: without metal no foreign check, without ports no check for open pins.
+  MLC_SHIFT=dx,dy moves the parent's wires (control: a good parent must then fail), in DATABASE UNITS: 10 is 10 nm at 1,000 per um, 2.5 nm at 4,000.
 
   openroad -python -exit merged_landing_check.py      env MLC_ODB, MLC_OUT (json); MLC_MUTATE=1 swaps the nets of two landed pins in
                                                       memory (negative control: the result must then be non-zero)
@@ -115,7 +117,7 @@ class Foreign:
     contacts: a parent shape on core metal that is neither a pin bound to the same net nor the same supply.  supply: per instance and POWER / GROUND the number
     of parent supply shapes on the core's own metal of that supply (0 = the core has no such supply, sle_ctl e27a4a4b9636)."""
 
-    def __init__(self, cores, insts):
+    def __init__(self, cores, insts, no_ports=()):
         self.core, self.insts, self.at = {}, list(insts), collections.defaultdict(list)
         for m, d in cores.items():
             ix, sh = collections.defaultdict(list), []
@@ -133,7 +135,7 @@ class Foreign:
                     for k in range(y // self.big, (y + h) // self.big + 1):
                         self.at[g, k].append((i, x, y, x + w, y + h))
         self.contacts, self.supply = {}, {(n, u): 0 for n, m, *_r in self.insts if m in self.core for u in PG}
-        self.not_compared = collections.Counter(m for _n, m, *_r in self.insts if m not in self.core)
+        self.not_compared = collections.Counter(m for _n, m, *_r in self.insts if m not in self.core or m in no_ports)      # no_ports: open pins were not judged
 
     def feed(self, layer, rect, net, net_use):
         if layer not in self.layers:
@@ -276,6 +278,22 @@ def core_metal(odb, blk, layers=("M4", "M5", "M6", "M7", "M8", "M9", "M10", "M11
     return dict(nets=nets, metal=metal)
 
 
+def terminal_shapes(net):
+    """(tech layer, rect) of every block terminal of a parent net"""
+    for bt in net.getBTerms():
+        for bp in bt.getBPins():
+            for b in bp.getBoxes():
+                yield b.getTechLayer(), (b.xMin(), b.yMin(), b.xMax(), b.yMax())
+
+
+def feed_terminals(net, use, lname, chk, over=None):
+    """the block terminals of a parent net into both checks; a terminal is no wire: it doesn't make its net 'wired'"""
+    for layer, rc in terminal_shapes(net):
+        chk.feed(lname(layer), rc, net.getName(), use, wire=False)
+        if over is not None:
+            over.feed(lname(layer), rc, net.getName(), use)
+
+
 def read_core(folder, master, kind):
     """<master>.<kind>.json or .json.gz of the folder, kind = metal (MLC_METAL) or ports (MLC_PORTS) of the counted core database; None = not there"""
     for f, op in ((os.path.join(folder, f"{master}.{kind}.json"), open), (os.path.join(folder, f"{master}.{kind}.json.gz"), gzip.open)):
@@ -283,6 +301,12 @@ def read_core(folder, master, kind):
             with op(f, "rt") as fh:
                 return json.load(fh)
     return None
+
+
+def foreign_check(folder, insts, ports):
+    """Foreign over the metal files of `folder`; ports = {master: its pin metal} as read for the check of open pins"""
+    cm = {m: read_core(folder, m, "metal") for m in {i[1] for i in insts}}
+    return Foreign({m: d for m, d in cm.items() if d is not None}, insts, no_ports=set(cm) - set(ports))
 
 
 def main():
@@ -352,8 +376,7 @@ def main():
     shift = [int(v) for v in os.environ.get("MLC_SHIFT", "0,0").split(",")]      # control: every parent wire moved by this many dbu
     over = None
     if os.environ.get("MLC_CORES"):                    # folder of read_core(): the counted core databases
-        cm = {m: read_core(os.environ["MLC_CORES"], m, "metal") for m in {i[1] for i in insts}}
-        over = Foreign({m: d for m, d in cm.items() if d is not None}, insts)
+        over = foreign_check(os.environ["MLC_CORES"], insts, metal)
 
     def feed(layer, rc, net, use):
         rc = rc[0] + shift[0], rc[1] + shift[1], rc[2] + shift[0], rc[3] + shift[1]
@@ -376,10 +399,7 @@ def main():
     pitr, path, pshape = odb.dbWirePathItr(), odb.dbWirePath(), odb.dbWirePathShape()
     for n in blk.getNets():
         net, use = n.getName(), n.getSigType()
-        for bt in n.getBTerms():
-            for bp in bt.getBPins():
-                for b in bp.getBoxes():
-                    chk.feed(lname(b.getTechLayer()), (b.xMin(), b.yMin(), b.xMax(), b.yMax()), net, use, wire=False)
+        feed_terminals(n, use, lname, chk, over)
         for sw in n.getSWires():
             for s in sw.getWires():
                 if s.isVia():
