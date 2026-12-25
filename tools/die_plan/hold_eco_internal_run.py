@@ -691,6 +691,30 @@ def relchk_ok(text):
     return [ln.split()[1] for ln in text.splitlines() if ln.startswith("RELCHK ") and ln.split()[2:3] == ["OK"]]
 
 
+def parse_extra_nets(text):
+    """--extra-nets: odb net names (escaped brackets as the database spells them, e.g. u.w\\[21\\]) separated by white space, or @FILE with one
+    name per line; '' -> [].  EXTRA-NETS 12-24 (S81-COLUMNS): the named nets are ripped and routed again with the ECO's own nets (the route Tcl
+    already takes OT_HEI_EXTRA_NETS; an unknown name stops it with "missing extra net").  Duplicates drop, order kept."""
+    text = (text or "").strip()
+    if text.startswith("@"):
+        text = Path(text[1:]).read_text()
+    out = []
+    for n in text.split():
+        if n not in out:
+            out.append(n)
+    return out
+
+
+def route_extra_env(extra, restart):
+    """the route container's EXTRA / resume arguments: named nets (the Tcl then starts at the global route) else the checkpoint restart"""
+    return ["-e", "OT_HEI_EXTRA_NETS=" + " ".join("{%s}" % n for n in extra)] if extra else restart
+
+
+def second_pass_extra(broken, user_extra):
+    """DRT-0206 second pass: the nets the router could not walk, then the user's --extra-nets, once each"""
+    return list(broken) + [n for n in user_extra if n not in broken]
+
+
 def release_extra_nets(names):
     """OT_HEI_EXTRA_NETS value: Tcl list of odb net names, [ ] escaped"""
     return " ".join("{%s}" % n.replace("[", "\\[").replace("]", "\\]") for n in names)
@@ -901,6 +925,7 @@ def main(argv=None):
     ap.add_argument("--allow-congestion", type=int, default=0, metavar="N", help="ECO route: pass -allow_congestion to global_route and fail only when the congestion report counts more than N overflows (OT_HEI_ALLOW_CONGESTION; 0 = off, env OT_HEI_ALLOW_CONGESTION is the default)")
     ap.add_argument("--release-pass", action="store_true", help="after a frozen ECO route that ended with DRC markers: release the frozen nets that touch a selected-vs-frozen marker (cap 200, database-checked, never clock / reset) and route once more from the routed database, end iteration 12")
     ap.add_argument("--drt-end-iter", type=int, default=0, metavar="N", help="ECO route: end the detail route at iteration N (OT_ECO_DRT_MAX_ITER; 0 = the guard's cap of 22)")
+    ap.add_argument("--extra-nets", default="", metavar="NAMES|@FILE", help="ECO route: also rip and route again these odb nets (white space separated, escaped brackets as in the database; @FILE = one per line). An unknown name stops the route. Default: none (the route is unchanged)")
     ap.add_argument("--no-freeze-unrelated", action="store_true", help="HEI-FREEZE-DEFAULT 12-24: the plain ECO route (every net re-routed); the default freezes every unrelated net")
     ap.add_argument("--freeze-unrelated", action="store_true", help="ECO route: hold every net outside the ECO's own nets (nets of the inserted cells, nets a pin moved off) FIXED during the route and give its wire back byte for byte (post_route_drv/eco_freeze_unrelated.tcl; env OT_HEI_FREEZE_UNRELATED=1 is the default; off = today's route that re-routes ~2,000 unrelated nets)")
     ap.add_argument("--avoid-short-scan", type=Path, help="HB4 retry only: prior short_scan.json from this block in the same coordinate frame. Exclude pad sites within 36 nm of projected short boxes. Does not obstruct routing or replace the fresh scan.")
@@ -1166,7 +1191,10 @@ def main(argv=None):
     res["limits"]["freeze_reason"] = freeze_why(a.freeze_unrelated, a.no_freeze_unrelated, grt_checkpoint(previous) if previous is not None else None)
     if a.die_spots:
         env += ["-e", "OT_HEI_BLOCK_TSV=/out/spots.tsv", "-e", "OT_HEI_BLOCK_LAYERS=" + a.die_spots_layers]
-    extra = []
+    user_extra = parse_extra_nets(a.extra_nets)
+    extra = list(user_extra)
+    if user_extra:
+        res["limits"]["extra_nets"] = user_extra
     checkpoint = grt_checkpoint(previous) if previous is not None else None
     restart = []
     if checkpoint is not None:
@@ -1174,16 +1202,18 @@ def main(argv=None):
         res["resumed_stage"] = "detail_route"
     elif previous is not None:
         res["resumed_stage"] = "global_route"
+    retried = False
     for _ in range(2):          # a second pass only for DRT-0206: the nets it names are ripped and routed again
         route_rc = run(common + ["--name", eco_container(a.name, os.getpid()), "-v", "%s:/out" % (out / "ins"), "-v", "%s:/ro:ro" % ro, "-v", "%s:/work:ro" % kit] + env
-                       + (["-e", "OT_HEI_EXTRA_NETS=" + " ".join("{%s}" % n for n in extra)] if extra else restart)
+                       + route_extra_env(extra, restart)
                        + [a.image, OPENROAD, "-no_init", "-exit", "/ro/hold_eco_internal_route.tcl"], out / "ins" / "route.log")
         broken = broken_nets((out / "ins" / "route.log").read_text(errors="replace"))
-        if extra or not broken:
+        if retried or not broken:
             break
-        extra = broken
+        retried = True
+        extra = second_pass_extra(broken, user_extra)
         shutil.copyfile(out / "ins" / "route.log", out / "ins" / "route_drt0206.log")
-        res["limits"]["rerouted_broken_nets"] = extra
+        res["limits"]["rerouted_broken_nets"] = broken
     note = route_exit_note(route_rc, Path("/proc/meminfo").read_text())
     res["limits"]["route_exit"] = note
     with open(out / "ins" / "route.log", "a") as fh:
