@@ -1193,14 +1193,22 @@ def compile_layer(layer, out, tree, sl='s_0S', smoke=True, workload=None, fixtur
             raise ValueError('fixture programmes require explicit --svc-timing-profile matching the selected service engine')
         defines = {d for d in os.environ.get('OT_S81_SELECTED_DEFINES', '').split(',') if d}
         expected = 'legacy_fg3' if 'SVCQ_ENG_FG3' in defines else 'closing_allq'
+        # SVC-STAGES: the frozen common stage set (-DOT_SVC_SRX=16 ... all of it, layer_prog/lower_svc.STAGE_SET) has one profile
+        import lower_svc as _svc_stage_dates
+        svc_stages = _svc_stage_dates.stages_of_defines(defines)
         # S81-A1: an SRX build (-DOT_SVC_SRX=<n>) runs the tile subsystem n edges later; only n = 0 / 7 have dates
-        srx = {int(d.split('=', 1)[1]) for d in defines if d.startswith('OT_SVC_SRX=')} or {0}
+        srx = {0} if svc_stages else {int(d.split('=', 1)[1]) for d in defines if d.startswith('OT_SVC_SRX=')} or {0}
         if len(srx) != 1 or not srx <= {0, 7}:
             raise ValueError(f'OT_SVC_SRX {sorted(srx)} has no service timing dates (0 or 7)')
         if srx == {7}:
             expected += '_srx7'
         # S81-SVC-J9: -DOT_SVC_ENG_XS (two kept engine stages) only has dates on top of SRX 7 with the closing engine
-        if 'OT_SVC_ENG_XS' in defines:
+        if svc_stages:
+            if expected != 'closing_allq' or not {'OT_SVC_ENG_XS', 'OT_SVC_NATIVE_RT2_CALENDAR'} <= defines:
+                raise ValueError('the service stage set has dates only with the closing_allq engine, OT_SVC_ENG_XS and '
+                                 'OT_SVC_NATIVE_RT2_CALENDAR')
+            expected += '_stages1'
+        elif 'OT_SVC_ENG_XS' in defines:
             if expected != 'closing_allq_srx7':
                 raise ValueError('OT_SVC_ENG_XS has service timing dates only with OT_SVC_SRX=7 and the closing_allq engine')
             expected += '_xs'
@@ -1584,7 +1592,7 @@ def main(argv=None):
                     help='Checkpoint-derived Engram sidecars for actual attention-entry native rows and NX partials')
     ap.add_argument('--svc-owner-epoch', type=int, choices=range(4), default=None,
                     help='Opt-in static SO launch-owner fields in CFG; source binding required')
-    ap.add_argument('--svc-timing-profile', choices=('legacy_fg3', 'closing_allq', 'legacy_fg3_srx7', 'closing_allq_srx7', 'closing_allq_srx7_xs'), default=None,
+    ap.add_argument('--svc-timing-profile', choices=('legacy_fg3', 'closing_allq', 'legacy_fg3_srx7', 'closing_allq_srx7', 'closing_allq_srx7_xs', 'closing_allq_stages1'), default=None,
                     help='Service engine timing calendar; closing_allq requires actual ALLQ+SMT source')
     ap.add_argument('--svc-cycles', type=Path, default=None,
                     help='lane cycles table of the bound plan (layer_prog/svc_cycles.py): per-half P.V latency, PIO, P_ARR '

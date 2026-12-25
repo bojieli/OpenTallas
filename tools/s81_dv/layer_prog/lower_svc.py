@@ -111,6 +111,7 @@ GW_ARR = 9                   # read edge -> first gather word at the entry pv pi
 GW_SP = 48                   # entry arrival spacing of consecutive heads of a half (a head's 24 words span 31 edges)
 GW_MARGIN = 16               # booked entry stamp window margin each side
 SO_RETIRE = 40               # read -> retire (dsdv_sm_so_target: 8th beat at read + 34)
+SO_WT = 0                    # stages in front of the whole target (WTX): actual retire later, booked retire unchanged
 JD_SO = 6                    # last booked retire (+ up tree) -> entry jd done pulse (bench_sot cal: 8 gave +2)
 SO_ORDER = [g for k in range(8) for g in (k, k + 8)]   # operand frames E / W interleaved (see Job._frames)
 # on-die P path constants (share cycles; measured by tb_svc_lower, results/rtl/s81_layer_tput_1018/compiler/bench_svc_p):
@@ -156,6 +157,50 @@ def apply_asbuilt_dates(path):
     set_att_k(d['ATT_K'])
     set_tap_dates(d['SETAP_D'], d['PTAP_D'], int(os.environ.get('OT_SVC_PIO_SE_MOVE', '0')))
     return d
+# SVC-STAGES (SVC-RTL 12-24): the common register-stage set of all 16 slices (hub evidence ZERO-NARROW/SVC-STAGES-SET.json; rtl
+# `OT_SVC_<name>=n, every one 0 / undefined = as built).  All or nothing: one compiled schedule serves every slice, so a partial set
+# has no dates.  STAGE_SET is the frozen set; stage_moves() is the only place where a stage becomes a date.
+#   engine   scores leave SRX + 2 (ENG_XS) + XSX + EIX edges later, the P.V a further SRX + 2 + XSX + PVX + EIX after the p feed
+#   P path   scores -> LSX -> exchange -> SETAP -> SM (SRL: e rows 4 edges per stage above 2) -> PBX -> pbuf -> P beat -> LSX ->
+#            exchange -> PTAP -> P frame -> dn -> MWX -> p store -> engine
+#   SO       operand rows -> SM (o rows 2 edges per SRL stage) -> WTX -> target (configuration waits the same WTX) -> TGX -> gather
+#   landing  ROWS / q / window words wait MWX in front of their memories, SEL_IDS waits SELX
+STAGE_SET = dict(SRX=16, XSX=12, PVX=13, SRL=16, WTX=12, TGX=10, LSX=15, SETAP_D=18, PTAP_D=14, SELX=15, PBX=15, MWX=13, EIX=24)
+SVC_STAGES = 0
+def stage_moves(s=STAGE_SET):
+    """-> added edges per date against the closing_allq engine without stages (SETAP_D / PTAP_D included, set_tap_dates not used)"""
+    eng = s['SRX'] + 2 + s['XSX'] + s['EIX']
+    pio = eng + s['LSX'] + s['SETAP_D'] + 4 * (s['SRL'] - 2) + s['PBX']
+    return dict(PIO=pio + pio % 2,                       # the p feed keeps its II = 2 slot (native RT2 load calendar)
+                P_ARR=s['LSX'] + s['PTAP_D'] + s['MWX'], KPV=eng + s['PVX'],
+                SOT_W_LAT=2 * (s['SRL'] - 2), SO_LAT=2 * (s['SRL'] - 2), SE_LAT=4 * (s['SRL'] - 2), DEN_LAT0=2 * (s['SRL'] - 2),   # measured, SRL 2 / 3 / 16: e +4, den +6, o +2 a stage
+                # WTX moves the whole target in time (configuration, operation, rows), so the gather words arrive WTX later but the
+                # booked retire inside the target stays; TGX lies behind the banks and moves both (bench SVC-RTL-WLME, 12-24)
+                GW_ARR=s['WTX'] + s['TGX'], SO_RETIRE=s['TGX'], SO_WT=s['WTX'],
+                SEL_SCAN=s['SELX'], ROWS_SLACK=s['MWX'], W_SLACK=s['MWX'])
+def set_stage_dates(on):
+    """apply (1) or remove (0) the moves of the frozen set; idempotent.  PIO / KPV sit in the service timing profile"""
+    global SVC_STAGES
+    on = int(on)
+    if on not in (0, 1):
+        raise ValueError('svc stages: 0 (as built) or 1 (the frozen set)')
+    if on and (SVC_SETAP_D or SVC_PTAP_D):
+        raise ValueError('svc stages: SETAP_D / PTAP_D belong to the set, do not give them separately')
+    for k, v in stage_moves().items():
+        if k not in ('PIO', 'KPV'):
+            globals()[k] += (on - SVC_STAGES) * v
+    SVC_STAGES = on
+def stages_of_defines(defines):
+    """0 = no stage define, 1 = exactly the frozen set; anything else is refused by name"""
+    have = {k: v for k, _, v in (str(d).partition('=') for d in defines)}
+    names = {k: 'OT_SVC_' + k for k in STAGE_SET}
+    got = {k: have[n] for k, n in names.items() if n in have}
+    if not (set(got) - {'SRX', 'SETAP_D', 'PTAP_D'}):
+        return 0                                         # those three existed before the set and keep their own dates
+    bad = [f'{names[k]}={got.get(k, "missing")} (set: {v})' for k, v in STAGE_SET.items() if str(got.get(k)) != str(v)]
+    if bad:
+        raise ValueError('svc stages: not the frozen common set: ' + ', '.join(bad))
+    return 1
 # S10-SVC UATT-LOOP (12-02) attention loop relief (rtl `OT_SVC_ATT_LOOPX, dsdv_svc_att).  L1: the P-feed enable is issued LX_PE_N
 # cycles ahead and relayed, so the GO word needs PO >= LX_PE_N + 1 (rtl fault 31).  L5 / L6 / L1 / L2 move no date.  Off by
 # default (SVC_LX_PE_N = 0: no rule).  Env OT_SVC_ATT_LOOPX=1 (OT_SVC_LX_PE_N, default 3) or lower_svc --svc-loopx.
@@ -189,6 +234,9 @@ SERVICE_TIMING = {
     # --rt2-calendar --eng-xs: data-equal at exactly those shifts, mutants caught).  So PIO +10 (P after the SM e rows, on
     # the slot), KPV +9 on top of PO.
     'closing_allq_srx7_xs': dict(pio=297 + 10, kpv=78 + 9, engine_profile='closing', srx=7, eng_xs=2),
+    # SVC-STAGES (SVC-RTL 12-24): the frozen common stage set, needs set_stage_dates(1).
+    'closing_allq_stages1': dict(pio=297 + stage_moves()['PIO'], kpv=78 + stage_moves()['KPV'], engine_profile='closing',
+                                 srx=STAGE_SET['SRX'], eng_xs=2, stages=1),
 }
 
 # TOK-DS-CMP (10-26): compressed-row (DSA) layers -- 128 window rows + the indexer's nsel selected compressed rows,
@@ -355,9 +403,11 @@ def hdr(typ, ln, tag, spec=0, pos=777, user=USER, end=False, mask=1):
     return w | (pos & ((1 << 21) - 1)) << 459 | (user & 1023) << 449 | (spec & ((1 << 449) - 1))
 
 
-def cfg_spec(wb=WB, stack=ST, owner=None, tag=0, user=USER, allq=False):
+def cfg_spec(wb=WB, stack=ST, owner=None, tag=0, user=USER, allq=False, gdx=None):
     """Optional source launch identity, disjoint from legacy CFG bits [32:0]; [54] = ALLQ (RTLGAP-SO, dsdv_svc_att
-    -DOT_SVC_ALLQ: allq_r <= q_d[54] on every CFG header)"""
+    -DOT_SVC_ALLQ: allq_r <= q_d[54] on every CFG header).  gdx (dsdv_svc_att -DOT_SVC_GDX): the 16 start offsets by tile, [58 + 7 tile +: 7],
+    with [170] = 1: the slice loads its offset and sets its RT2 load phase.  Only for boot_cfg: a job's own CFG frame may arrive while the
+    previous job still runs, and moving the phase then would hit a replay slot."""
     if not 0 <= wb < 2**30 or stack not in range(4):
         raise ValueError('CFG window base or stack outside source field')
     spec = wb | (1 << 32) | (stack << 30) | (int(bool(allq)) << 54)
@@ -367,7 +417,18 @@ def cfg_spec(wb=WB, stack=ST, owner=None, tag=0, user=USER, allq=False):
         if owner & 255 != tag or (owner >> 8) & 1023 != user:
             raise ValueError('Source owner differs from the actual job tag/user')
         spec |= (owner << 33) | (1 << 53)
+    if gdx is not None:
+        if len(gdx) != 16 or any(type(g) is not int or not 0 <= g < 128 for g in gdx):
+            raise ValueError('GDX needs 16 start offsets of 0..127 cycles')
+        spec |= (1 << 170) | sum(g << (58 + 7 * t) for t, g in enumerate(gdx))
     return spec
+
+
+def boot_cfg(gdx, wb=WB, stack=ST):
+    """The one CFG frame that loads the start offsets and the load phase (-DOT_SVC_GDX): once after reset, before the first job, to every slice
+    over the q stream.  Both halves of the die need the same parity of (first GO - this frame), else the root node sees a P start rounded on
+    one side only."""
+    return ('CFG.boot', [hdr(12, 0, 0, spec=cfg_spec(wb=wb, stack=stack, gdx=gdx))])
 
 
 def job_word(nframes, tag):
@@ -426,6 +487,8 @@ class Job:
             raise ValueError(f'unknown service timing profile {timing_profile!r}')
         self.timing_profile = timing_profile
         self.timing = SERVICE_TIMING[timing_profile]
+        if self.timing.get('stages', 0) != SVC_STAGES:       # PIO / KPV of one stage set with the other dates of another
+            raise ValueError(f'service timing profile {timing_profile} needs set_stage_dates({self.timing.get("stages", 0)}), active: {SVC_STAGES}')
         import rtl_hdc_v41x_attn_campaign as C
         self.C, V = C, C.V
         fx = Path(fx)
@@ -1130,7 +1193,7 @@ def sot_booking_for(job, s):
         if last_q is not None:
             # Real completion: gather arrival, return, retire, up-tree and JD.
             done_offset = max(GW_SP * k - GW_ARR - RT_HOP * d - cyc[t]['rt'] +
-                              SO_RETIRE + UP_HOP * d + cyc[t]['up'] for k, (t, d) in enumerate(hs)) + JD_SO
+                              SO_RETIRE + SO_WT + UP_HOP * d + cyc[t]['up'] for k, (t, d) in enumerate(hs)) + JD_SO
             old_done = a0 + done_offset
             # The source edge is followed by the entry pin and A0 q sample.
             # A0 may retire with its final q word at that sample, and the
@@ -1146,7 +1209,7 @@ def sot_booking_for(job, s):
             heads[t] = dict(first=pw1 + SOT_INST + wr[t][0], last=pw1 + SOT_INST + wr[t][1],
                             read=pw1 + SOT_INST + rd, retire=pw1 + SOT_INST + rd + SO_RETIRE)
             arr[t] = (a, a + 31, d, half)
-            last = max(last, pw1 + SOT_INST + DN_HOP * d + cyc[t]['dn'] + rd + SO_RETIRE + UP_HOP * d + cyc[t]['up'])
+            last = max(last, pw1 + SOT_INST + DN_HOP * d + cyc[t]['dn'] + rd + SO_RETIRE + SO_WT + UP_HOP * d + cyc[t]['up'])
         done[half] = last + JD_SO
     install = pw1 + SOT_INST
     gx0 = install - 1                                  # dsdv_sm_gx counts from the sot cfg_v edge (one before install)
@@ -1485,6 +1548,7 @@ def main(argv=None):
         set_loopx(3)
     if a.svc_setap_d is not None or a.svc_ptap_d is not None:
         set_tap_dates(SVC_SETAP_D if a.svc_setap_d is None else a.svc_setap_d, SVC_PTAP_D if a.svc_ptap_d is None else a.svc_ptap_d)
+    set_stage_dates(SERVICE_TIMING[a.timing_profile].get('stages', 0))
     owner_epoch = None if a.owner_epoch == 'none' else int(a.owner_epoch)
     sched = json.loads(Path(a.sched).read_text()) if a.sched else None
     die = None
