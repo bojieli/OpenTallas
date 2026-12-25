@@ -39,6 +39,9 @@ module tb_s81sl_xs4_equiv (input wire clk);
 `ifdef OT_S81SL_XS4_NARROW
 `define XS4_TB_RELAY
 `endif
+`ifdef XS4_TB_RLY_FORCE
+`define XS4_TB_RELAY
+`endif
 // XS_TB_XBPIPE (= A + 2, tools/s81_slice/xs_xbpipe.sh): the DUT is ot_s81sl_xs itself in its XBPIPE form, whose outputs are the
 // reference's XS_TB_XBPIPE edges later; the coverage counters below prove that the corner cases of the form were exercised
 `ifdef XS_TB_XBPIPE
@@ -64,6 +67,8 @@ module tb_s81sl_xs4_equiv (input wire clk);
 `endif
 `ifdef XS_TB_XBPIPE
     localparam integer RLY = `XS_TB_XBPIPE;
+`elsif XS4_TB_RLY_FORCE
+    localparam integer RLY = `XS4_TB_RLY_FORCE;                       // the script's own count (xs4_equiv.sh pipe)
 `elsif OT_S81SL_XS4_NARROW
     localparam integer RLY = 11 + `OT_S81SL_XS4_RHOP + `OT_S81SL_XS4_PHOP + `OT_S81SL_XS4_XOUT;
 `elsif OT_S81SL_XS4_WREG

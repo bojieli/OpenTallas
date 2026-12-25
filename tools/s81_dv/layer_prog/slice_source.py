@@ -145,6 +145,58 @@ def xfin_delivery_contract(source_root, manifest, bound_rtl=None):
                 source_sha256=hashlib.sha256(path.read_bytes()).hexdigest())
 
 
+XS_PIPE_RE = re.compile(r'^OT_S81SL_XS_(XBPIPE|RDHOP)(.*)$')
+
+
+def xs_pipe_counts(defines):
+    """(A, H) of OT_S81SL_XS_XBPIPE<A> / OT_S81SL_XS_RDHOP<H>, 1..6 each, 0 = absent (lane XS4-RTL 12-25).  Both x streamers read
+    the same names and add A + H + 2 output edges (NARROW: A + H + 10).  Any other spelling is refused, never priced as 0."""
+    got = {'XBPIPE': [], 'RDHOP': []}
+    for d in sorted({re.sub(r'^(?:-D|\+define\+)', '', d) for d in defines}):
+        m = XS_PIPE_RE.match(d)
+        if m:
+            got[m[1]].append(m[2])
+    for k, v in got.items():
+        if v and (len(v) != 1 or not re.fullmatch('[1-6]', v[0])):
+            raise ValueError(f'need exactly one of OT_S81SL_XS_{k}1 .. {k}6, got ' + ', '.join(f'OT_S81SL_XS_{k}{x}' for x in v))
+    a, h = (int(v[0]) if v else 0 for v in (got['XBPIPE'], got['RDHOP']))
+    return a, h
+
+
+def bound_type_defines(slice_inst, bound_dir=None):
+    """the plan row's own verilog_defines of a slice (partition s_<col><tier>_C -> u_s_<col><tier>), from the plan the bind names in
+    provenance_bind.json (OT_BOUND_DATA) or OT_S81_TYPE_DEFINES_PLAN; () without either.  The as-built manifest holds only die-wide
+    defines, so without this a stage count set in one row would be scheduled as 0 extra edges.  A named plan that is absent fails."""
+    env = os.environ.get('OT_S81_TYPE_DEFINES_PLAN')
+    bound_dir = bound_dir or os.environ.get('OT_BOUND_DATA')
+    if env:
+        cands = [Path(env)]
+    else:
+        prov = Path(bound_dir) / 'provenance_bind.json' if bound_dir else None
+        if prov is None or not prov.exists():
+            return ()
+        rel = json.loads(prov.read_text()).get('provenance', {}).get('plan')
+        if not rel:
+            return ()
+        cands = [Path(rel)] if Path(rel).is_absolute() else [a / rel for a in (*Path(bound_dir).resolve().parents, ROOT)]
+    path = next((c for c in cands if c.is_file()), None)
+    if path is None:
+        raise ValueError(f'plan of the bind not found for the per-type defines: {cands[0]} (set OT_S81_TYPE_DEFINES_PLAN)')
+    return _type_defines_index(str(path), path.stat().st_mtime_ns).get(slice_inst, ())
+
+
+@lru_cache(maxsize=4)
+def _type_defines_index(path, _mtime):
+    plan = json.loads(Path(path).read_text())
+    types = plan.get('partition_types') or {}
+    out = {}
+    for part in plan.get('partitions') or []:
+        m = re.match(r'^(s_[0-7][NS])_C$', part.get('name', ''))
+        if m:
+            out['u_' + m[1]] = tuple(types.get(part.get('type'), {}).get('verilog_defines') or ())
+    return out
+
+
 def bound_selected_masters(bound_dir=None):
     """{instance: master} the strict bind SELECTED for each slice (asbuilt_sources.json selected_parameter_overrides:
     selected_source = <hash>_<module>.sv).  The bound die netlist may still name a retired master (iq_w3, sukv_raw512_w3);
@@ -283,6 +335,10 @@ def resolve(die, slice_inst, source_root=None):
                              f'definition of {child_master}: {e}') from e
     added = 0
     added_out = 0
+    # the x streamer's stages come from the die-wide defines plus the slice's own plan row
+    xs_defines = set(bind_defines() if selected_defines is None else selected_defines) | {
+        d for d in bound_type_defines(slice_inst) if d.startswith('OT_S81SL_XS')}
+    pipe_a, pipe_h = xs_pipe_counts(xs_defines)
     if streamer == 'ot_s81sl_xs4':
         # capture-stage receipts: XS4 sources whose streamer capture adds exactly ONE edge.
         #   974ec6f3 = the native xs4 (xg5 lineage ab6b3f7b4), capture stage measured.
@@ -323,10 +379,15 @@ def resolve(die, slice_inst, source_root=None):
         #     xout1 / xout4 22/22, negative controls mutnsel mutnwr mutrdq mutphop mutxout4 mutfrst4 detected.  XOUTn: +n output
         #     edges in the default form.  Not benched, so refused: XOUT2, XOUT3, the numeric spelling, XOUT with NARROW or RDQ.
         xout_sha = 'e4abe48244d7f68f239766212f6c4e98fd255eab30350be3dbb11db890295ccf'
-        narrow_shas = ('11a331863575ccdd21d766089edd84545dafaef9cd928bdefde8320cb4f2fb39', xout_sha)
+        #   20c489e0 = e4abe482 plus the bare plan-row defines OT_S81SL_XS_XBPIPE<A> / RDHOP<H>, 1..6 (lane XS4-RTL 12-25): RDQ + PHOP = A,
+        #     RHOP = H, mask carried as 8 bits; +2 + A + H output edges (NARROW: +10 + A + H).  Preprocessed text without them equal to
+        #     e4abe482 in 8 define sets.  xs4_equiv.sh on this source: the e4abe482 list above, pipe / pipen for A = 1..6 and
+        #     several (A, H), controls pipeerr / pipeshort / pipebank / pipenerr / pipenshort detected.
+        pipe_sha = '20c489e0a7d2eefed5146297d472e93cace1470dc8ea09a07b76610b479445c5'
+        narrow_shas = ('11a331863575ccdd21d766089edd84545dafaef9cd928bdefde8320cb4f2fb39', xout_sha, pipe_sha)
         if source_sha in ('560fdc504a2fc14a69fb41523157cabd861a558c5d11e3a6d9d5dfd1c32fd080',
                           '9af69351061670f790651f0bb729a4dea1b71a98641191ef29f3ba29e5dcb5e9', *narrow_shas):
-            defines = bind_defines() if selected_defines is None else selected_defines
+            defines = xs_defines
             # An ifdef is active whenever defined, including NAME=0 or a nonnumeric value.
             unsupported = sorted({mode for d in defines for mode in re.findall(
                 r'(?:\b|(?<=-D))OT_S81SL_(?:XS4_WREG|XS(?:4)?_MUT_\w+)\b', d)})
@@ -341,6 +402,16 @@ def resolve(die, slice_inst, source_root=None):
                             raise ValueError('OT_S81SL_XS4_' + hn + ' needs a numeric value')
                         hop_edges += int(hm.group(1))
             rdq = any(re.search(r'(?:\b|(?<=-D))OT_S81SL_XS4_RDQ\b', d) for d in defines)
+            narrow = any(re.search(r'(?:\b|(?<=-D))OT_S81SL_XS4_NARROW\b', d) for d in defines)
+            if pipe_a or pipe_h:
+                if source_sha != pipe_sha:
+                    raise ValueError('OT_S81SL_XS_XBPIPE / RDHOP is set but the selected XS4 source has no such stages')
+                if any(re.search(r'OT_S81SL_XS4_[RP]HOP', d) for d in defines):
+                    raise ValueError('OT_S81SL_XS_XBPIPE / RDHOP excludes OT_S81SL_XS4_RHOP / PHOP')
+                if not (pipe_a or rdq or narrow):
+                    raise ValueError('OT_S81SL_XS_RDHOP needs OT_S81SL_XS_XBPIPE, OT_S81SL_XS4_RDQ or OT_S81SL_XS4_NARROW')
+                hop_edges = pipe_a + pipe_h
+                rdq = rdq or not narrow
             if any(re.search(r'(?:\b|(?<=-D))OT_S81SL_XS4_NARROW\b', d) for d in defines):
                 if source_sha not in narrow_shas:
                     raise ValueError('OT_S81SL_XS4_NARROW is set but the selected XS4 source has no NARROW form')
@@ -353,7 +424,7 @@ def resolve(die, slice_inst, source_root=None):
                 added_out = 2 + hop_edges
             xout = sorted({m for d in defines for m in re.findall(r'(?:\b|(?<=-D))OT_S81SL_XS4_XOUT\w*(?:=\w*)?', d)})
             if xout:
-                if source_sha != xout_sha:
+                if source_sha not in (xout_sha, pipe_sha):
                     raise ValueError('OT_S81SL_XS4_XOUT is set but the selected XS4 source has no XOUT form')
                 if added_out or hop_edges or xout not in (['OT_S81SL_XS4_XOUT1'], ['OT_S81SL_XS4_XOUT4']):
                     raise ValueError('no bench receipt for this XS4 output relay form: ' + ', '.join(xout))
@@ -362,27 +433,26 @@ def resolve(die, slice_inst, source_root=None):
             raise ValueError('changed XS4 source has no matching capture-stage receipt')
         added = 1
     if streamer == 'ot_s81sl_xs' and streamer not in unelaborated:
-        # XBPIPE (lane IQ-LEPW 12-24): register stages around the x-buffer macros of ot_s81sl_xs; every output is A + 2 edges
-        # later, no capture edge (tools/s81_slice/xs_xbpipe.sh).  Bare defines OT_S81SL_XS_XBPIPE1 / 2 only; anything else that
-        # names the option or a mutant is refused, never priced as 0.
-        defines = bind_defines() if selected_defines is None else selected_defines
-        names = {re.sub(r'^(?:-D|\+define\+)', '', d) for d in defines}
-        mutants = sorted(n for n in names if n.startswith('OT_S81SL_XS_MUT_'))
+        # XBPIPE (lane IQ-LEPW 12-24, 1..6 and RDHOP lane XS4-RTL 12-25): register stages around the x-buffer macros of ot_s81sl_xs;
+        # every output is A + 2 + H edges later, no capture edge (tools/s81_slice/xs_xbpipe.sh).  Mutant defines are refused.
+        mutants = sorted(n for n in (re.sub(r'^(?:-D|\+define\+)', '', d) for d in xs_defines) if n.startswith('OT_S81SL_XS_MUT_'))
         if mutants:
             raise ValueError('x streamer mutant defines are test-only: ' + ', '.join(mutants))
-        pipe = sorted(n for n in names if n.startswith('OT_S81SL_XS_XBPIPE'))
-        if pipe:
-            if len(pipe) != 1 or pipe[0] not in ('OT_S81SL_XS_XBPIPE1', 'OT_S81SL_XS_XBPIPE2'):
-                raise ValueError('need exactly one of OT_S81SL_XS_XBPIPE1 / OT_S81SL_XS_XBPIPE2, got ' + ', '.join(pipe))
-            if pipe[0] not in (source_root / resolved_paths[streamer]).read_text():
-                raise ValueError(pipe[0] + ' is set but the selected x streamer source has no XBPIPE form')
-            added_out = int(pipe[0][-1]) + 2
+        if pipe_h and not pipe_a:
+            raise ValueError('OT_S81SL_XS_RDHOP needs OT_S81SL_XS_XBPIPE')
+        if pipe_a:
+            text = (source_root / resolved_paths[streamer]).read_text()
+            for name in [f'OT_S81SL_XS_XBPIPE{pipe_a}'] + ([f'OT_S81SL_XS_RDHOP{pipe_h}'] if pipe_h else []):
+                if not re.search(r'`(?:ifdef|elsif)\s+' + name + r'\b', text):
+                    raise ValueError(name + ' is set but the selected x streamer source has no XBPIPE form')
+            added_out = pipe_a + 2 + pipe_h
     result = dict(schema='opentallas.s81.selected_slice_source.v1', slice=slice_inst,
                 die_master=die.inst[slice_inst]['master'], wrapper_chain=chain,
                 xg=xg, ring=ring, streamer=streamer, capture=cap,
                 xr=xr, xr_source_path=xr_path, xr_ring_land=xr_ring_land,
                 selected_hb=hb,
                 streamer_added_capture_edges=added, streamer_added_output_edges=added_out,
+                streamer_defines=sorted(xs_defines & {d for d in xs_defines if 'OT_S81SL_XS' in d}),
                 unelaborated_children=unelaborated, source_sha256=sources,
                 source_root=str(source_root), explicit_source_root=explicit, physical_binding_qualified=False,
                 qualification='SOURCE RESOLUTION ONLY; exact kit/netlist inventory and runtime clocks remain required')

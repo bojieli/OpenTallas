@@ -78,6 +78,60 @@
 `define OT_S81SL_XS4_ROM(n) ot_rom_4096x72_m8 #(.INSTANCE(INSTANCE == "" ? n : {INSTANCE, ".", n}))
 `endif
 
+// XBPIPE / RDHOP (lane XS4-RTL 12-25): bare plan-row defines, the same names, counts and added edges as in ot_s81sl_xs (a plan row
+// may only carry bare names, so RHOP = H / PHOP = K could not be selected there).  Default off = the forms above unchanged.
+//   OT_S81SL_XS_XBPIPE<A>, A = 1 .. 6   RDQ + PHOP = A (with NARROW: PHOP = A)
+//   OT_S81SL_XS_RDHOP<H>,  H = 1 .. 6   RHOP = H, needs XBPIPE, RDQ or NARROW
+//   xw_v / xw_d / fault = the default form 2 + A + H edges later (NARROW: 10 + A + H).
+//   Kept flops per x-buffer macro (24): 280 A (g_bank[s].g_mac[m].u_hr / u_hw .g_st[i].r; the mask travels as 8 bits) + 512
+//   (g_rdq[s].g_m[m].l at the macro pins, .h next) + 256 H (g_rdq[s].g_m[m].u_rh.g_st[i].r, after .h).
+//   Per exponent macro (6): 36 A + 40 + 20 H.  Beside the stage-3 mux: 1,119 (2 + A + H) select / frame flops.
+//   A different PHOP / RHOP set beside them, a count out of range or an RDHOP without read stages stops the elaboration.
+`ifndef OT_S81SL_XS_XBPIPE
+`ifdef OT_S81SL_XS_XBPIPE6
+`define OT_S81SL_XS_XBPIPE 6
+`elsif OT_S81SL_XS_XBPIPE5
+`define OT_S81SL_XS_XBPIPE 5
+`elsif OT_S81SL_XS_XBPIPE4
+`define OT_S81SL_XS_XBPIPE 4
+`elsif OT_S81SL_XS_XBPIPE3
+`define OT_S81SL_XS_XBPIPE 3
+`elsif OT_S81SL_XS_XBPIPE2
+`define OT_S81SL_XS_XBPIPE 2
+`elsif OT_S81SL_XS_XBPIPE1
+`define OT_S81SL_XS_XBPIPE 1
+`endif
+`endif
+`ifndef OT_S81SL_XS_RDHOP
+`ifdef OT_S81SL_XS_RDHOP6
+`define OT_S81SL_XS_RDHOP 6
+`elsif OT_S81SL_XS_RDHOP5
+`define OT_S81SL_XS_RDHOP 5
+`elsif OT_S81SL_XS_RDHOP4
+`define OT_S81SL_XS_RDHOP 4
+`elsif OT_S81SL_XS_RDHOP3
+`define OT_S81SL_XS_RDHOP 3
+`elsif OT_S81SL_XS_RDHOP2
+`define OT_S81SL_XS_RDHOP 2
+`elsif OT_S81SL_XS_RDHOP1
+`define OT_S81SL_XS_RDHOP 1
+`endif
+`endif
+`ifdef OT_S81SL_XS_XBPIPE
+`ifndef OT_S81SL_XS4_NARROW
+`ifndef OT_S81SL_XS4_RDQ
+`define OT_S81SL_XS4_RDQ
+`endif
+`endif
+`ifndef OT_S81SL_XS4_PHOP
+`define OT_S81SL_XS4_PHOP `OT_S81SL_XS_XBPIPE
+`endif
+`endif
+`ifdef OT_S81SL_XS_RDHOP
+`ifndef OT_S81SL_XS4_RHOP
+`define OT_S81SL_XS4_RHOP `OT_S81SL_XS_RDHOP
+`endif
+`endif
 `ifndef OT_S81SL_XS4_RHOP
 `define OT_S81SL_XS4_RHOP 0
 `endif
@@ -1243,14 +1297,34 @@ module ot_s81sl_xs4 #(parameter INSTANCE = "") (
 `else
     localparam integer PHOP_R = PHOP;
 `endif
+`ifdef OT_S81SL_XS_XBPIPE
+    generate if (`OT_S81SL_XS_XBPIPE < 1 || `OT_S81SL_XS_XBPIPE > 6 || PHOP != `OT_S81SL_XS_XBPIPE) begin : g_xb_bad
+        OT_S81SL_XS_XBPIPE_must_be_1_to_6_and_equal_PHOP u_bad_define ();
+    end endgenerate
+`endif
+`ifdef OT_S81SL_XS_RDHOP
+    generate if (`OT_S81SL_XS_RDHOP < 1 || `OT_S81SL_XS_RDHOP > 6 || RHOP != `OT_S81SL_XS_RDHOP) begin : g_xh_bad
+        OT_S81SL_XS_RDHOP_must_be_1_to_6_and_equal_RHOP_and_needs_XBPIPE_RDQ_or_NARROW u_bad_define ();
+    end endgenerate
+`endif
     wire [255:0] mrd [0:2][0:7];
     wire [63:0]  erd [0:2][0:1];
     generate for (gs = 0; gs < 3; gs = gs + 1) begin : g_bank
         for (gm = 0; gm < 8; gm = gm + 1) begin : g_mac
             wire p_re, p_we; wire [6:0] p_ra, p_wa; wire [255:0] p_wd, p_wm;
             ot_s81sl_xs4_hop #(.W(8), .N(`OT_XS4_RPN(gm))) u_hr (.clk(clk), .d({mr_e[gm], mr_a[gm]}), .q({p_re, p_ra}));
+`ifdef OT_S81SL_XS_XBPIPE
+            // the write mask is one bit per 32 data bits (g_mk): 8 mask flops and wires a stage instead of 256
+            wire [7:0] h_m, p_m;
+            for (gj = 0; gj < 8; gj = gj + 1) begin : g_hm
+                assign h_m[gj] = mw_m[gs][gm][32*gj]; assign p_wm[32*gj +: 32] = {32{p_m[gj]}};
+            end
+            ot_s81sl_xs4_hop #(.W(272), .N(PHOP)) u_hw (.clk(clk),
+                .d({mw_e[gs][gm], mw_a[gs][gm], mw_d[gs][gm], h_m}), .q({p_we, p_wa, p_wd, p_m}));
+`else
             ot_s81sl_xs4_hop #(.W(520), .N(PHOP)) u_hw (.clk(clk),
                 .d({mw_e[gs][gm], mw_a[gs][gm], mw_d[gs][gm], mw_m[gs][gm]}), .q({p_we, p_wa, p_wd, p_wm}));
+`endif
             ot_sram_1r1w_128x256_m1_r2c2 u_mem (
                 .clk(clk), .r_ce_in(p_re), .r_addr_in(p_ra), .rd_out(mrd[gs][gm]),
                 .w_ce_in(p_we), .w_addr_in(p_wa), .wd_in(p_wd), .w_mask_in(p_wm),
