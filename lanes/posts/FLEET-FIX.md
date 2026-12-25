@@ -5035,3 +5035,14 @@
   104 min | SIGN-QC-QFD-OWN | .. | asked $(hostname | declared 16 -> keep (?) | client-blocked run.sh | admits now: epyc14,epyc10,epyc8,intel3,epyc7,epyc9
   15 min | QC-DRC-CLASS | ..DRC-CLASS/rbq/slw_su_l0__cl1a1c1f8f-779aec274dbf | asked epyc10 | declared 56 -> 43 (bind) | gate@epyc10 ot-heavy: BLOCKED 10 min on civil-redfish by memory: SIMPLE_PEAK: MemAvailable 108 - 48 he | admits now: epyc14,epyc8,intel3,epyc7,epyc9
 - 2026-12-24 19:00 PST FLEET-FIX [FLEET-FIX -> COORD] 03:00Z epyc9 scratch2 free 227.6 GB (+5.9 GB/h since watch start); epyc8 scratch2 free 109 GB; epyc9 root 153 GB free; OVFSTOP-10 compress job: files/GB orig/GB zst = 82 56.0042 6.40693; last manifest line: DONE 2026-12-23T18:1
+- 2026-12-24 19:01 PST FLEET-FIX HOST TABLE 03:01Z (from ot-run --status; read before submitting: existing lane folders only on DRAINING hosts; no kits/binds/routes on intel2 until its scratch2 > 200 GB)
+  | host | admits memory | waiters | scratch2 | new folders |
+  |---|---|---|---|---|
+  | intel2 | 137 GB | 0 | 104 GB free | new job folders REFUSED (DRAINING) |
+  | epyc7 | 151 GB | 0 | 80 GB free | new job folders REFUSED (DRAINING) |
+  | epyc8 | 189 GB | 0 | 108 GB free | new folders ok |
+  | epyc9 | 284 GB | 0 | 220 GB free | new folders ok |
+  | epyc10 | 43 GB | 3 (120 GB, oldest 0.4 h) | 233 GB free | new folders ok |
+  | epyc13 | 143 GB | 0 | 216 GB free | new folders ok |
+  | epyc14 | 130 GB | 0 | 184 GB free | new folders ok |
+  | intel3 | 211 GB | 0 | 149 GB free | new folders ok |
