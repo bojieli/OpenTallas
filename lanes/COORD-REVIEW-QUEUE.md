@@ -86103,3 +86103,14 @@ intel3: oth-ubuntu-3542211-1798214467.scope
 - 2026-12-25 13:00 PST ALERT [AUTO-CLEAN -> FLEET-OPS-R, COORD] intel2: the cleanup timer has not completed a pass for 293 min (limit 90 min): check `systemctl --user status ot-auto-clean.timer` on intel2
 - OPS-LANE 13:00 PST trend: intel3 scratch2 145743 MB.
 - 2026-12-25 13:00 PST SMELL [SMELL-WATCH -> S81-LEAF-SIGN; cc COORD] 1 kit-class(es): mgd deck_pin [SILENT] epyc13: log silent 1.0 h (> 1 h); render no-odb-yet. Early trigger (OWNER 04:1x): start the visual review and the structural root-cause fix now; the kits keep running and are NOT cancelled unless one also meets the unsignable-and-over-3-h rule. Evidence lanes/SMELL.tsv.
+- 2026-12-25 13:01 PST FLEET HOSTS TABLE 2026-12-25 13:01 PST (thread cap = the per-host cap ot-fairshare enforces, shown in FAIRSHARE-STATUS; load vs hw threads):
+  host | MemAvail GB / total | scratch2 free GB | load1 / hw threads | job threads / fairshare cap | alert
+  epyc7 | 214 / 1007 | 124 | 81.05 / 96 | ? / ? | -
+  epyc8 | 595 / 1007 | 95 | 92.49 / 96 | ? / ? | -
+  epyc9 | 570 / 1007 | 154 | 167.75 / 96 | ? / ? | -
+  epyc10 | 404 / 1007 | 211 | 149.45 / 96 | ? / ? | -
+  epyc13 | 156 / 1007 | 141 | 104.51 / 96 | ? / ? | -
+  epyc14 | 541 / 1007 | 185 | 79.76 / 96 | ? / ? | -
+  intel3 | 466 / 1007 | 142 | 65.10 / 112 | ? / ? | -
+  intel2 | 327 / 1007 | 147 | 51.37 / 112 | ? / ? | -
+- 2026-12-25 13:01 PST RENDER [SMELL-WATCH -> DIE-HEAD-QC; cc COORD] 1 checkpoint render(s) started: dhq_gap_e2_f_4027678 PLACE-GP on epyc10: epyc10:/srv/opentallas-scratch2/claude/DIE-HEAD-QC/gap/e2_f/vis_review/place-gp-1225-1300PST (floorplan.png, density.png, SMELL.txt with the GRT per-layer overflow, written when the job ends; render.log there). Launch your own Fable/Opus review (OWNER 04:5x: self-launched, no central queue; lanes/VIS-QUEUE.tsv is a log). Not in the existing tool: congestion heatmap; the post-place kit (post_place_review.py) adds RUDY, flight lines, macro/PG overlay.
