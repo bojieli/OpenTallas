@@ -377,10 +377,11 @@ def _num(x, what):
         raise SdcLintError(f"{what}: not a number: {x}")
 
 
-def hard_clock_source_sdc(row):
-    """The only permitted SDC form for a declared related macro source."""
+def hard_clock_source_sdc(row, port=None):
+    """The only permitted SDC form for a declared related macro source.  port: the database name of the source port when it is a one-bit
+    vector (sdc_bit0 writes 'ck[0]'); default = the declared name."""
     src = row['source_port']
-    return (f"create_generated_clock -name {row['name']} -master_clock {src} -source [get_ports {{{src}}}] "
+    return (f"create_generated_clock -name {row['name']} -master_clock {src} -source [get_ports {{{port or src}}}] "
             f"-multiply_by {row['multiply_by']} [get_pins {{{row['instance']}/{row['pin']}}}]")
 
 
@@ -556,6 +557,7 @@ def lint(text, *, period_ps, insertion_ps, insertion_tol_ps, clock_ports, inputs
     pad_env = set()
     ft_env = set()                    # ft ports reached by set_load / set_driving_cell
     clk_src = {}                      # port -> clock
+    clk_tok = {}            # clock -> the port names of its create_clock as written
     latency = {}                      # clock -> source latency (ps)
     port_lat = {}                     # clock port -> source latency (ps) (CP2 early core taps)
     port_win = {}                     # clock port -> {"early"|"late": ps} (plan clock.tap_window)
@@ -711,7 +713,9 @@ def lint(text, *, period_ps, insertion_ps, insertion_tol_ps, clock_ports, inputs
                 name = w[2]
                 row = hard_sources[name]
                 source = row['source_port']
-                if cmd.strip() != hard_clock_source_sdc(row):
+                # the source port spelled exactly as in the master's own create_clock: 'ck', or 'ck[0]' for a one-bit vector (sdc_bit0)
+                tok = clk_tok.get(source, [source])
+                if tok not in ([source], [source + "[0]"]) or cmd.strip() != hard_clock_source_sdc(row, tok[0]):
                     err.append(f"hard_clock: {name} differs from its declared macro pin and synchronous source")
                 elif name in ctx.clocks or name in ctx.gclocks or clk_src.get(source) != source:
                     err.append(f"hard_clock: {name} duplicates a clock or has no declared source port {source}")
@@ -876,6 +880,7 @@ def lint(text, *, period_ps, insertion_ps, insertion_tol_ps, clock_ports, inputs
                     if p in clk_src:
                         err.append(f"clocks: port {p} is the source of two clocks")
                     clk_src[p] = nm
+                clk_tok[nm] = _port_tokens(ctx, obj, src) if obj is not None else []
                 continue
             if c == "set_clock_latency":
                 if "-source" not in w:
