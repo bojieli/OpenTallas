@@ -1,4 +1,4 @@
-module qkd_ectlk_reference #(parameter integer QK_ISSUE_AGE = 37, parameter integer RESPONSE_LAT = 26, parameter integer HXK = 15) (
+module qkd_ectlk_reference #(parameter integer QK_ISSUE_AGE = 42, parameter integer RESPONSE_LAT = 31, parameter integer HXK = 48) (
 
     input wire [15:0] rsp_epoch,
     input wire [5:0] rsp_layer,
@@ -66,7 +66,7 @@ module qkd_ectlk_reference #(parameter integer QK_ISSUE_AGE = 37, parameter inte
 endmodule
 
 
-module qkd_ectlk_q0 #(parameter integer QK_ISSUE_AGE = 37, parameter integer RESPONSE_LAT = 26, parameter integer HXK = 15) (
+module qkd_ectlk_q0 #(parameter integer QK_ISSUE_AGE = 42, parameter integer RESPONSE_LAT = 31, parameter integer HXK = 48) (
     input wire [0:0] ck,
     input wire [15:0] rsp_epoch,
     input wire [5:0] rsp_layer,
@@ -2752,7 +2752,7 @@ module qkd_ectlk_q0 #(parameter integer QK_ISSUE_AGE = 37, parameter integer RES
     );
 endmodule
 
-module qkd_ectlk_q1 #(parameter integer QK_ISSUE_AGE = 37, parameter integer RESPONSE_LAT = 26, parameter integer HXK = 15) (
+module qkd_ectlk_q1 #(parameter integer QK_ISSUE_AGE = 42, parameter integer RESPONSE_LAT = 31, parameter integer HXK = 48) (
     input wire [0:0] ck,
     input wire [0:0] rst_n,
     input wire [282:0] si,
@@ -5593,7 +5593,7 @@ module qkd_ectlk_q1 #(parameter integer QK_ISSUE_AGE = 37, parameter integer RES
     );
 endmodule
 
-module qkd_ectlk_q2 #(parameter integer QK_ISSUE_AGE = 37, parameter integer RESPONSE_LAT = 26, parameter integer HXK = 15) (
+module qkd_ectlk_q2 #(parameter integer QK_ISSUE_AGE = 42, parameter integer RESPONSE_LAT = 31, parameter integer HXK = 48) (
     input wire [0:0] ck,
     input wire [0:0] rst_n,
     input wire [14:0] si,
@@ -8437,7 +8437,7 @@ module qkd_ectlk_q2 #(parameter integer QK_ISSUE_AGE = 37, parameter integer RES
     );
 endmodule
 
-module qkd_ectlk_q3 #(parameter integer QK_ISSUE_AGE = 37, parameter integer RESPONSE_LAT = 26, parameter integer HXK = 15) (
+module qkd_ectlk_q3 #(parameter integer QK_ISSUE_AGE = 42, parameter integer RESPONSE_LAT = 31, parameter integer HXK = 48) (
     input wire [0:0] ck,
     input wire [0:0] rst_n,
     input wire [536:0] si,
@@ -11304,7 +11304,7 @@ module qkd_ectlk_q3 #(parameter integer QK_ISSUE_AGE = 37, parameter integer RES
     );
 endmodule
 
-module qkd_ectlk_columns #(parameter integer QK_ISSUE_AGE = 37, parameter integer RESPONSE_LAT = 26) (
+module qkd_ectlk_columns #(parameter integer QK_ISSUE_AGE = 42, parameter integer RESPONSE_LAT = 31) (
     input wire [3:0] ck,
     input wire [15:0] rsp_epoch,
     input wire [5:0] rsp_layer,
@@ -11336,12 +11336,12 @@ module qkd_ectlk_columns #(parameter integer QK_ISSUE_AGE = 37, parameter intege
     output wire [0:0] req_valid
 );
     // KV-R3 11-17: u_q0..u_q3 are the hardened quarter macros (liberty/LEF cells in every kit and in synth), fixed
-    // netlists built at QK_ISSUE_AGE 37 / RESPONSE_LAT 26 (signed views kvhg1_views_1116, q*_m10_p2 mem.json params).
+    // netlists built at QK_ISSUE_AGE 42 / RESPONSE_LAT 31 / HXK 48 (KV plan n30, 12-25; the 37 / 26 views no longer fit).
     // A macro cell has no parameters, so the values are NOT forwarded to it; any other parent value fails
     // elaboration here (no silent latency change).
     generate
-        if (QK_ISSUE_AGE != 37 || RESPONSE_LAT != 26) begin : g_param_mismatch
-            qkd_ectlk_columns__hard_quarters_built_at_37_26 u_param_mismatch ();
+        if (QK_ISSUE_AGE != 42 || RESPONSE_LAT != 31) begin : g_param_mismatch
+            qkd_ectlk_columns__hard_quarters_built_at_42_31 u_param_mismatch ();
         end
     endgenerate
     wire [270:0] q0_so;
@@ -14907,7 +14907,7 @@ module qkd_ectlk_columns #(parameter integer QK_ISSUE_AGE = 37, parameter intege
     );
 endmodule
 
-module qkd_ectlk_columns_legacy #(parameter integer QK_ISSUE_AGE = 37, parameter integer RESPONSE_LAT = 26) (
+module qkd_ectlk_columns_legacy #(parameter integer QK_ISSUE_AGE = 42, parameter integer RESPONSE_LAT = 31) (
     input wire [15:0] rsp_epoch,
     input wire [5:0] rsp_layer,
     input wire [13:0] rsp_t,

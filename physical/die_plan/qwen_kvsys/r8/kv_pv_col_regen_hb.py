@@ -82,6 +82,17 @@ def compare(boot, values):
     return bad
 
 
+def score_depth(params, values):
+    """HXK (score tag depth) of every head controller from the value table; the cores refuse a value they were not built at"""
+    n = values.get("ECTL_HXK")
+    if not isinstance(n, int) or not 13 <= n <= 63:
+        raise ValueError(f"ECTL_HXK: {n} in the value file, 13..63 expected")
+    ectl = [p for p in params.values() if "RESPONSE_LAT" in p]
+    for p in ectl:
+        p["HXK"] = n
+    return dict(value=n, controllers=len(ectl))
+
+
 def regen(ctx):
     r = _load("kv_pv_col_regen_d24", HERE / "kv_pv_col_regen_d24.py").regen(view(ctx))
     keep, boot = split(ctx, r["params"])
@@ -93,6 +104,7 @@ def regen(ctx):
         if bad:
             raise ValueError("boot values do not fit the bound lanes: " + "; ".join(bad))
         rec["boot_values_file"] = f
+        rec["ectl_hxk"] = score_depth(keep, d.get("values", d))
     else:
         rec["boot_values_status"] = "NOT COMPARED: OT_KV_HUB_BOOT_VALUES not set"
     return dict(r, params=keep, record=rec)

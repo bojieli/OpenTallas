@@ -117,13 +117,13 @@ def derive(tab):
     v.update({f'AP_OFS.{s}': tab['ahub']['ap'][s] for s in STACKS}, FR_OFS=tab['ahub']['fr'], **{n: tab['attn'][n] for n in ATTN})
     # scores and tokens at the farthest stack (KV-PC-LDPR, hub bench with the real controller, 2026-12-25): one edge less faults
     st = tab.get('stack') or {}
-    if set(st) != set(STACKS) or type(tab.get('hxk')) is not int:
-        err.append('stack {WS WN ES EN: qi0, xo, token} and hxk are required for D_QK and Z_ADD')
+    if set(st) != set(STACKS) or type(tab.get('hxk')) is not int or type(tab.get('qk_age')) is not int:
+        err.append('stack {WS WN ES EN: qi0, xo, token}, hxk and qk_age are required for D_QK and Z_ADD')
     else:
-        qk = {q: tab['hxk'] + st[q]['qi0'] + st[q]['xo'] - 27 - v[f'STACK_ADD.{q}'] for q in STACKS}
+        qk = {q: tab['qk_age'] + tab['hxk'] + st[q]['qi0'] + st[q]['xo'] - 64 - v[f'STACK_ADD.{q}'] for q in STACKS}
         za = {q: st[q]['qi0'] + st[q]['token'] - 12 for q in STACKS}                  # measured for WS (STACK_ADD 0)
         facts['D_QK'] = max(qk.values())
-        facts['OT_KV_QK_CHAIN_ADD'] = facts['D_QK'] - (3 + tab['hxk'] - 13)          # calendar_d_qk without the chains
+        facts['OT_KV_QK_CHAIN_ADD'] = facts['D_QK'] - (tab['qk_age'] - 34 + tab['hxk'] - 13)          # calendar_d_qk without the chains
         facts['D_QK per stack'], facts['Z_ADD at least'] = qk, max(za.values())
         if v['Z_ADD'] < max(za.values()):
             err.append(f'Z_ADD {v["Z_ADD"]}, the token lanes need {max(za.values())}')

@@ -21,8 +21,9 @@ def design():
 
 
 P = {"pvw_0__u_ctl": {"TRUNK_D": 111, "FLAG_D": 123, "FIRST_INPUT_AGE": 511}, "pvw_1__u_ctl": {"TRUNK_D": 111, "FLAG_D": 123},
-     "kvs_attn": {"ZB_ADD": 133, "FR_LEAD": 2}, "ectl_WS_0": {"RESPONSE_LAT": 26}}
+     "kvs_attn": {"ZB_ADD": 133, "FR_LEAD": 2}, "ectl_WS_0": {"RESPONSE_LAT": 31}}
 V = {"TRUNK_D.pair0": 111, "TRUNK_D.pair1": 111, "FLAG_D.pair0": 123, "FLAG_D.pair1": 123, "Z_ADD": 133, "JOIN_GO.pair0": 3, "JOIN_GO.pair1": 3}
+W = dict(V, ECTL_HXK=48)
 
 
 def test_view_leaves_the_real_cells_alone():
@@ -37,7 +38,7 @@ def test_view_leaves_the_real_cells_alone():
 
 def test_split_and_wrong_by_one():
     keep, boot = H.split(design(), P)
-    assert keep == {"pvw_0__u_ctl": {"FIRST_INPUT_AGE": 511}, "kvs_attn": {"FR_LEAD": 2}, "ectl_WS_0": {"RESPONSE_LAT": 26}}
+    assert keep == {"pvw_0__u_ctl": {"FIRST_INPUT_AGE": 511}, "kvs_attn": {"FR_LEAD": 2}, "ectl_WS_0": {"RESPONSE_LAT": 31}}
     assert {r["field"]: r["bound"] for r in boot} == {k: v for k, v in V.items() if not k.startswith("JOIN")}
     assert H.compare(boot, V) == []
     for r in boot:
@@ -61,10 +62,14 @@ def test_regen_runs_the_hook_chain_and_stops_on_a_value_wrong_by_one(monkeypatch
     monkeypatch.setattr(H, "_load", fake)
     f = tmp_path / "v.json"
     monkeypatch.setenv("OT_KV_HUB_BOOT_VALUES", str(f))
-    f.write_text(json.dumps(dict(values=V)))
+    f.write_text(json.dumps(dict(values=W)))
     r = H.regen(design())
-    assert r["record"]["boot_values_file"] == str(f) and r["params"]["ectl_WS_0"] == {"RESPONSE_LAT": 26}
-    f.write_text(json.dumps(dict(values=dict(V, **{"TRUNK_D.pair1": 112}))))
+    assert r["record"]["boot_values_file"] == str(f) and r["params"]["ectl_WS_0"] == {"RESPONSE_LAT": 31, "HXK": 48}
+    assert r["record"]["ectl_hxk"] == dict(value=48, controllers=1)
+    f.write_text(json.dumps(dict(values=V)))
+    with pytest.raises(ValueError, match="ECTL_HXK"):
+        H.regen(design())
+    f.write_text(json.dumps(dict(values=dict(W, **{"TRUNK_D.pair1": 112}))))
     with pytest.raises(ValueError, match="TRUNK_D.pair1"):
         H.regen(design())
     monkeypatch.delenv("OT_KV_HUB_BOOT_VALUES")
