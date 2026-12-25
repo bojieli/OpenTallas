@@ -1,0 +1,1 @@
+- 2026-12-25 01:55 PST DONE [KVLEAF] ot-run oth-ubuntu-2661812-1798191209 on tolerant-swine: rc=0 after 1326 s, ended 01:55:30, log /srv/opentallas-scratch2/claude/KVLEAF/lm.out, cmd: --mem 48 --threads 10 --hosts epyc10 --dir /srv/opentallas-scratch2/claude/KVLEAF/lm -- docker run --rm --name kvleaf-lm --cpus=10 --memory=
