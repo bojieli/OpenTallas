@@ -68,7 +68,7 @@ VIAS = [
 ]
 
 
-def tcl(gaps_text, twice=True, drop_stub=False):
+def tcl(gaps_text, twice=True, stripes=None, vias=None):
     t = [f'read_lef {LEF_DIR}/asap7_tech_1x_201209.lef', f'read_lef {LEF_DIR}/asap7sc7p5t_28_R_1x_220121a.lef',
          'set vf /tmp/ot_gaps_empty_%d.v' % os.getpid(), 'set fh [open $vf w]; puts $fh "module top(); endmodule"; close $fh',
          'read_verilog $vf', 'link_design top',
@@ -78,9 +78,9 @@ def tcl(gaps_text, twice=True, drop_stub=False):
          'set ::stub_calls 0',
          'proc pdngen {args} {', '  incr ::stub_calls; set ::stub_args $args', '  set b [ord::get_db_block]; set tech [ord::get_db_tech]', '  set sw [dict create]',
          '  foreach n {VDDPHY VSS} { dict set sw $n [odb::dbSWire_create [$b findNet $n] ROUTED] }']
-    for net, layer, x0, y0, x1, y1 in STRIPES:
+    for net, layer, x0, y0, x1, y1 in STRIPES if stripes is None else stripes:
         t.append(f'  odb::dbSBox_create [dict get $sw {net}] [$tech findLayer {layer}] {x0} {y0} {x1} {y1} STRIPE')
-    for net, via, x, y in VIAS:
+    for net, via, x, y in VIAS if vias is None else vias:
         t.append(f'  odb::dbSBox_create [dict get $sw {net}] [$tech findVia {via}] {x} {y} STRIPE')
     t.append('}')
     t.append(gaps_text)
@@ -134,3 +134,37 @@ def test_without_the_wrapper_nothing_is_cut():
     stripes, vias, calls, _ = run(tcl('', twice=False))
     assert calls == 1 and len(stripes) == len(STRIPES) and len(vias) == len(VIAS)
     assert ('VDDPHY', 'M8', 29280, 20640, 74400, 22560) in stripes and ('VDDPHY', 'VIA89', 41000, 21600) in vias
+
+
+# flush edges (PR-REVIEW-4: six boundary mutants stayed green).  M8 gap x 40000..42000, y 21000..22200; M9 gap x 30000..31000, y 25000..27000
+FLUSH = [   # (stripe, the pieces that must be left)
+    (('VSS', 'M8', 40000, 20640, 60000, 22560), [(42000, 20640, 60000, 22560)]),      # starts at the gap's near edge: no zero-width piece at 40000
+    (('VSS', 'M8', 30000, 20640, 42000, 22560), [(30000, 20640, 40000, 22560)]),      # ends at the far edge: no zero-width piece at 42000
+    (('VSS', 'M8', 40000, 20640, 42000, 22560), []),                                  # exactly the gap's width
+    (('VSS', 'M8', 42000, 20640, 60000, 22560), None),                                # only touches: far x edge -> whole
+    (('VSS', 'M8', 20000, 20640, 40000, 22560), None),                                # near x edge
+    (('VSS', 'M8', 30000, 19080, 60000, 21000), None),                                # near y edge
+    (('VSS', 'M8', 30000, 22200, 60000, 24120), None),                                # far y edge
+    (('VSS', 'M9', 29280, 25000, 31200, 40000), [(29280, 27000, 31200, 40000)]),      # the same four cases on the vertical layer
+    (('VSS', 'M9', 29280, 10000, 31200, 27000), [(29280, 10000, 31200, 25000)]),
+    (('VSS', 'M9', 29280, 25000, 31200, 27000), []),
+    (('VSS', 'M9', 29280, 27000, 31200, 40000), None),
+    (('VSS', 'M9', 29280, 10000, 31200, 25000), None),
+    (('VSS', 'M9', 31000, 10000, 32920, 40000), None),
+    (('VSS', 'M9', 28080, 10000, 30000, 40000), None)]
+# VIA89 boxes are 40 x 40 dbu: these four only touch the M8 gap, one per edge; the fifth reaches 1 dbu into it
+FLUSH_VIAS = [('VSS', 'VIA89', 42020, 21600), ('VSS', 'VIA89', 39980, 21600), ('VSS', 'VIA89', 41000, 20980), ('VSS', 'VIA89', 41000, 22220)]
+VIA_IN = ('VSS', 'VIA89', 42019, 21600)
+
+
+@pytest.mark.parametrize('i', range(len(FLUSH)))
+def test_a_stripe_flush_with_a_gap_edge_leaves_no_empty_piece_and_a_touching_one_is_whole(i):
+    stripe, left = FLUSH[i]
+    stripes, vias, calls, out = run(tcl(R.gaps_tcl(die(GAPS)), stripes=[stripe], vias=[]))
+    assert stripes == [stripe[:2] + p for p in ([stripe[2:]] if left is None else left)], out[-600:]
+    assert f'OT_PG_GAPS shapes_cut={0 if left is None else 1}' in out.splitlines()
+
+
+def test_a_via_that_only_touches_the_gap_stays():
+    stripes, vias, calls, out = run(tcl(R.gaps_tcl(die(GAPS)), stripes=[], vias=FLUSH_VIAS + [VIA_IN]))
+    assert vias == sorted(FLUSH_VIAS) and 'OT_PG_GAPS shapes_cut=1' in out.splitlines(), out[-600:]
