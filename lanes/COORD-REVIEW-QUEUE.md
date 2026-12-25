@@ -83818,3 +83818,4 @@ intel3: ok
   | epyc14 | 85 GB | 9 (414 GB, oldest 0.1 h) | 148 GB free | new folders ok |
   | intel3 | 132 GB | 0 | 168 GB free | new folders ok |
 - OPS-LANE 03:44 PST trend: epyc10 scratch2 201509 MB (floor 50 GB), epyc14 scratch2 151625 MB (floor 150 GB).
+- 2026-12-25 03:44 PST ALERT [OT-TOOLS-SYNC -> COORD] runtime sync still failing for 7166 min, rt/current b84349620413: exit 4 (see /home/ubuntu/merge-queue/log)
