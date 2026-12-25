@@ -1049,8 +1049,10 @@ def keep_tree_below(target, scan_s=None, now=None):
 
 
 # SEALED-BELOW 12-25 (COORD, DISK red controls KV-HGI-WIDE/tree_i2 and KV-AREA/hgiland): sealed_refusal() looks at the target and ABOVE it, so a parent of a sealed tree was
-# deletable together with the tree.  Only the two markers that make a tree sealed on purpose; a SHA256SUMS below is an ordinary checksum list of a job folder.
-SEALED_BELOW_MARKERS = (".fork.json", "sealed.json")
+# deletable together with the tree.  Every marker of SEALED_MARKERS counts, but a SHA256SUMS only beside one of SOURCE_DIRS: most are ordinary checksum lists of job or result
+# folders (epyc9 12-25: 310 of 312).  A tree_mat/source_* folder below counts without a marker, as it does for a target inside it.
+SEALED_BELOW_MARKERS = (".fork.json", "sealed.json", "SHA256SUMS")
+SOURCE_DIRS = ("rtl", "tools", "physical")
 
 
 def below_refusal(target, ptext=None, sealed_ok=False, scan_s=None, now=None):
@@ -1063,7 +1065,7 @@ def below_refusal(target, ptext=None, sealed_ok=False, scan_s=None, now=None):
     for p in dict.fromkeys([ab, os.path.realpath(ab)]):
         if not os.path.isdir(p) or os.path.islink(p):
             continue
-        r, err = run_find(["-P", p, "(", *pred, ")", "-print0"], cap, {})
+        r, err = run_find(["-P", p, "(", "-type", "d", "-path", "*/tree_mat/source_*", "-prune", "-o", *pred, ")", "-print0"], cap, {})
         if r is None:
             return "KEEP-TREE / sealed-tree scan below %s %s: cannot tell whether a %s or a sealed tree is in it (retried next pass)" % (p, err, KEEP_TREE)
         for m in sorted(x for x in r.stdout.split("\0") if x):
@@ -1072,6 +1074,11 @@ def below_refusal(target, ptext=None, sealed_ok=False, scan_s=None, now=None):
                 why = keep_tree_read(m, now)
                 if why:
                     return "a directory below keeps the tree: " + why
+            elif name not in SEALED_BELOW_MARKERS:
+                if not _in_free_partial(m, ptext):
+                    return "a sealed source tree lies below it (%s)" % m
+            elif name == "SHA256SUMS" and not any(os.path.isdir(os.path.join(d, x)) for x in SOURCE_DIRS):
+                continue
             elif not (sealed_ok and d == p) and not _in_free_partial(d, ptext):
                 return "a sealed source tree lies below it (%s holds %s)" % (d, name)
     return None
@@ -2234,7 +2241,7 @@ def refuse(target, protected=None, ptext=None, why_list=None, current=None, allo
     DISK-EPYC10 12-16 on the target; an EXPLICIT one (lane / COORD text, not a keep_renew auto marker) also on any dir above it strictly below the lane
     dir, or any dir below a dir target; 48 h cap, 20 GB floor; a lane dir's own
     marker only makes ot_sweep skip the lane), counted DBs, spool, and the kit around the target (KIT-SCOPE 12-17: a live or 48 h-recent kit protects every part of it).  OT_GUARD_LEGACY=1 restores the old rule set (tests of those rules only)
-    EXCEPT the counted-db rule (ARCHIVED-BYTES 12-16, COORD): legacy mode runs counted_db_refusal first, against the same verified-bytes list, and
+    EXCEPT the rule for sealed trees and KEEP-TREE below the target (12-25) and the counted-db rule (ARCHIVED-BYTES 12-16, COORD): legacy mode runs counted_db_refusal first, against the same verified-bytes list, and
     says so on stderr and in alerts.log whenever it refuses."""
     kt0_ = keep_tree_up(target)                           # KEEP-TREE 12-22: the cheap half first (target + ancestors), in the running-only and the legacy rule set alike
     if kt0_:
@@ -2250,7 +2257,7 @@ def refuse(target, protected=None, ptext=None, why_list=None, current=None, allo
             sys.stderr.write("ot_delete_guard: OT_GUARD_LEGACY=1 is set (legacy rule set active); the counted-db rule still applies: %s\n" % cd_)
             guard_alert("OT_GUARD_LEGACY=1 active; counted-db rule enforced: " + cd_)
             return cd_
-        return refuse_legacy(target, protected, ptext, why_list, current, allow, trimmed_dirs) or keep_tree_below(target)
+        return refuse_legacy(target, protected, ptext, why_list, current, allow, trimmed_dirs) or below_refusal(target, ptext, sealed_ok)      # the legacy switch does not turn the walk below off
     EVID.clear()
     why = _refuse_running_only(target, ptext, sealed_ok)
     if not why:
