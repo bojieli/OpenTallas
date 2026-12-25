@@ -84517,3 +84517,14 @@ intel3: ok
   - epyc7 pid 2168104 473 h lane CODEX-AC (last post 437 h ago): bash watch_sta.sh epyc7
   - epyc9 pid 1849711 473 h lane CODEX-AC (last post 437 h ago): bash watch_sta.sh epyc9
 - 2026-12-25 06:17 PST DIED [S81-SLICE] ot-run otrun-mighty-parakeet-334741 on mighty-parakeet: rc=1 after 0 s, ended 14:17:22, log /srv/opentallas-scratch2/claude/S81-SLICE/enge2/synth.log, cmd: --hosts epyc13 --strict-host --dir /srv/opentallas-scratch2/claude/S81-SLICE/enge2 -- bash /srv/opentallas-scratch2/claude/S81-SLICE/enge2/r | class=SETUP cause=died after 0 s with no log: the command failed at start (rc 1)
+- 2026-12-25 06:18 PST FLEET-FIX HOST TABLE 14:18Z (from ot-run --status; read before submitting: existing lane folders only on DRAINING hosts; no kits/binds/routes on intel2 until its scratch2 > 200 GB)
+  | host | admits memory | waiters | scratch2 | new folders |
+  |---|---|---|---|---|
+  | intel2 | 92 GB | 0 | 169 GB free | new folders ok |
+  | epyc7 | 28 GB | 0 | 122 GB free | new job folders REFUSED (DRAINING) |
+  | epyc8 | 264 GB | 1 (40 GB, oldest 0.0 h) | 156 GB free | new folders ok |
+  | epyc9 | 235 GB | 0 | 252 GB free | new folders ok |
+  | epyc10 | 447 GB | 0 | 193 GB free | new folders ok |
+  | epyc13 | 354 GB | 0 | 193 GB free | new folders ok |
+  | epyc14 | 282 GB | 0 | 180 GB free | new folders ok |
+  | intel3 | 323 GB | 0 | 159 GB free | new folders ok |
