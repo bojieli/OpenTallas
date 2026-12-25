@@ -106625,3 +106625,4 @@ intel3: ok
   NO-PROGRESS epyc13 plan_V3A1_c5_v3 - stage 0.0 h job 76.3 h: no stage log, cpu idle 0.0 cores, job 76.3 h (hung)
   NO-PROGRESS epyc14 v3a3_rt - stage 0.0 h job 75.6 h: no stage log, cpu idle 0.0 cores, job 75.6 h (hung)
   NO-PROGRESS intel3 v3a2_plan - stage 0.0 h job 76.3 h: no stage log, cpu idle 0.0 cores, job 76.3 h (hung)
+- 2026-12-24 22:52 PST DIED [SVC-LO-C] ot-run oth-ubuntu-3701655-1798181535 on tolerant-swine: rc=1 after 13 s, ended 22:52:26, log /srv/opentallas-scratch2/claude/hub-coord/lanes/tmp_spreado/stamp_rsw3c.log, cmd: --mem 16 --threads 2 --hosts intel3 --strict-host --dir /srv/opentallas-scratch2/claude/SPREAD-O/bind -- bash /srv/opentallas-scratch2/claud | class=TOOL-TRACEBACK cause=NameError: name 'clock_landing_table' is not defined
