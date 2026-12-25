@@ -1,6 +1,6 @@
 die	class	units	fix_route
 HEAD	keepout	26	ECO
-HEAD	die-obligation	23	ECO
+HEAD	die-obligation	24	ECO
 HEAD	layout-to-replace	1	re-route
 HEAD	mdrc-recheck	1	check-only
 HEAD	old-stack	1	re-route
@@ -14,7 +14,7 @@ QC	record-DRC-rule FAIL	3	ECO
 QC	slot-fit	3	re-route
 QC	signed-source-unverified	2	re-sign-off
 QC	router-DRC>0	1	ECO
-S81	die-obligation	266	ECO
+S81	die-obligation	294	ECO
 S81	merged-deck-not-run	165	check-only
 S81	record-DRC-rule FAIL	118	ECO
 S81	layout-to-replace	86	re-route
@@ -31,8 +31,8 @@ S81	signed-source-unverified	7	re-sign-off
 S81	pin-moved	5	re-route
 S81	gate-unverifiable	2	re-sign-off
 S81	slot-not-checked	1	check-only
+KV	die-obligation	83	ECO
 KV	layout-to-replace	80	re-route
-KV	die-obligation	65	ECO
 KV	router-DRC>0	43	ECO
 KV	record-DRC-rule FAIL	18	ECO
 KV	keepout	6	ECO
