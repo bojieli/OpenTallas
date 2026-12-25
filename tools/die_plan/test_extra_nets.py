@@ -114,3 +114,89 @@ def test_route_selects_the_named_nets_and_stops_on_an_unknown_one(tmp_path):
     (tmp_path / "ripped.txt").unlink()
     p = _tcl(tmp_path, "{data} {nosuch}")
     assert p.returncode != 0 and "missing extra net nosuch" in p.stderr and not (tmp_path / "ripped.txt").exists(), p.stderr
+
+
+# ---- the route loop and the flag wiring end to end (PR-REVIEW-4 on #1186)
+def _passes(tmp_path, logs, user, restart=("-v", "/c:/resume:ro")):
+    """run route_passes with a fake route: pass k writes logs[k] to the route log and returns rc k"""
+    log = tmp_path / "route.log"
+    seen, res = [], {"limits": {}}
+
+    def run_pass(xe):
+        seen.append(list(xe))
+        log.write_text(logs[len(seen) - 1])
+        return len(seen) - 1
+    rc = H.route_passes(run_pass, log, user, list(restart), res)
+    return rc, seen, res
+
+
+BROKEN = "DRT-0206\ncheckConnectivity break, net clkA\ncheckConnectivity break, net clkB\n"
+RESUME = ["-v", "/c:/resume:ro"]
+
+
+def test_loop_no_user_nets_clean_route_is_one_pass_unchanged(tmp_path):
+    rc, seen, res = _passes(tmp_path, ["fine\n"], [])
+    assert rc == 0 and seen == [RESUME] and res["limits"] == {}                        # the checkpoint restart, nothing recorded
+
+
+def test_loop_drt0206_once_retries_with_the_broken_nets_only(tmp_path):
+    rc, seen, res = _passes(tmp_path, [BROKEN, "fine\n"], [])
+    assert rc == 1 and seen == [RESUME, ["-e", "OT_HEI_EXTRA_NETS={clkA} {clkB}"]]
+    assert res["limits"] == {"rerouted_broken_nets": ["clkA", "clkB"]} and (tmp_path / "route_drt0206.log").read_text() == BROKEN
+
+
+def test_loop_drt0206_twice_stops_after_two_passes(tmp_path):
+    second = "DRT-0206\ncheckConnectivity break, net other\n"
+    rc, seen, res = _passes(tmp_path, [BROKEN, second, "never\n"], [])
+    assert len(seen) == 2 and rc == 1                                                   # no third pass, no loop on the second failure
+    assert (tmp_path / "route_drt0206.log").read_text() == BROKEN and res["limits"]["rerouted_broken_nets"] == ["clkA", "clkB"]   # the second failure is not recorded as a retry
+
+
+def test_loop_user_nets_only_go_into_the_first_pass_and_stay_in_the_second(tmp_path):
+    rc, seen, res = _passes(tmp_path, ["fine\n"], ["u1", "u2"])
+    assert seen == [["-e", "OT_HEI_EXTRA_NETS={u1} {u2}"]] and res["limits"]["extra_nets"] == ["u1", "u2"]   # a user net ends the checkpoint restart
+    rc, seen, res = _passes(tmp_path, [BROKEN, "fine\n"], ["u1", "clkA"])
+    assert seen[0] == ["-e", "OT_HEI_EXTRA_NETS={u1} {clkA}"]
+    assert seen[1] == ["-e", "OT_HEI_EXTRA_NETS={clkA} {clkB} {u1}"]
+    assert res["limits"]["extra_nets"] == ["u1", "clkA"] and res["limits"]["rerouted_broken_nets"] == ["clkA", "clkB"]
+
+
+def test_runner_reads_the_option_before_any_work(monkeypatch):
+    seen = []
+
+    class Stop(Exception):
+        pass
+
+    def parse(text):
+        seen.append(text)
+        raise Stop
+    monkeypatch.setattr(H, "parse_extra_nets", parse)
+    for argv, want in ((["--extra-nets", "a b"], "a b"), ([], "")):
+        seen.clear()
+        with pytest.raises(Stop):
+            H.main(["--base", "x", "--kit", "x", "--name", "x", "--out", "x", "--dry-run"] + argv)
+        assert seen == [want]
+
+
+def test_runner_reads_a_missing_file_as_an_error():
+    with pytest.raises(OSError):
+        H.parse_extra_nets("@/nonexistent/nets.txt")
+
+
+def test_stage2_flag_reaches_the_global_and_the_first_eco_call(monkeypatch):
+    got = {}
+    monkeypatch.setattr(S2, "run", lambda a: got.update(nets=S2.HEI_EXTRA_NETS) or 0)
+    monkeypatch.setattr(S2, "HEI_EXTRA_NETS", "")
+    S2.main(["run", "--kit", "k", "--base", "b", "--name", "n", "--out", "o", "--steps", "pads", "--hei-extra-nets", "x y"])
+    assert got["nets"] == "x y"
+    S2.main(["run", "--kit", "k", "--base", "b", "--name", "n", "--out", "o", "--steps", "pads"])
+    assert got["nets"] == ""
+
+    calls = []
+    monkeypatch.setattr(S2, "memory_wait", lambda gb: {"waited_for_memory_s": 0, "enough": True})
+    monkeypatch.setattr(S2, "record_memory", lambda *a, **k: None)
+    monkeypatch.setattr(S2, "cgroup_memory_peak_gb", lambda: 0)
+    monkeypatch.setattr(S2, "eco_once", lambda *a, **k: calls.append(k) or (0, {}))
+    S2.eco("k", "b", "n", "so", Path("/o"), 4, "plan", extra_nets=True)
+    S2.eco("k", "b", "n", "so", Path("/o"), 4, "plan")
+    assert calls[0].get("extra_nets") is True and "extra_nets" not in calls[1]
