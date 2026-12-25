@@ -11197,3 +11197,7 @@
 - 2026-12-24 20:03 PST FLEET-FIX URGENT TO COORD (direct): local machine / free 19 GB < 20 GB
 - 2026-12-24 20:07 PST FLEET-FIX ALARM local machine / free 20 GB < 40 GB
 - 2026-12-24 20:07 PST FLEET hourly rt/current promotion: 7ddbd7d59361 -> da1c83cbbf8e (rc 4); lanes that asked: STACK-TOOLS (9b4e183fc539), TOOL-CHECKS, KV-AREA-HUB
+- 2026-12-24 20:10 PST FLEET epyc8 disk 20:10 PST: 97% used, 236 GB free (posted on change only: bucket or >=15 GB step; last 253 GB)
+- 2026-12-24 20:10 PST FLEET epyc14 scratch2 free 119 GB (< 150): fleet floor alarm
+- 2026-12-24 20:10 PST FLEET bigproc epyc7 20:10 PST: BIG pid 3925243 ppid 3925214 PSS 52.7 GB cgroup /user.slice/user-1000.slice/session-7359682.scope cmd: python3 -I /srv/opentallas-scratch2/claude/rt/priv_dh_m8free2_gate/tools/die_plan/die_trial.py kit /srv/opentallas-scratch2/claude/DIE-HEAD/k4n/plan_f64/plan_new.json --o | parent: python3 -I run_kit4n.py kit4n_f64sp5 (outside ot-run; reported only, nothing stopped)
+- 2026-12-24 20:10 PST FLEET-FIX URGENT TO COORD (direct): local machine / free 19 GB < 20 GB

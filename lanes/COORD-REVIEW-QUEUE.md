@@ -106048,3 +106048,4 @@ intel3: ok
 - 2026-12-24 20:09 PST DIED [DIE-QC2] ot-run oth-ubuntu-3398184-1798160734 on civil-redfish: rc=2 after 11046 s, ended 04:09:34, log /srv/opentallas-scratch2/claude/QC-REBUILD-3/x_e1_bind_out.log, cmd: --plan-job bind --mem 48 --hosts epyc10 --dir /srv/opentallas-scratch2/claude/DIE-QC2/bind_s4r -- env OT_REPO_ROOT=/srv/opentallas-scratch2/ | class=NO-PATTERN cause=bind: plan_gate_pre (beside the bind) refused rc 2; the outputs in /srv/opentallas-scratch2/claude/QC-REBUILD-
 - OPS-LANE 20:09 PST trend: intel3 scratch2 142579 MB.
 - 2026-12-24 20:10 PST FLEET epyc8 disk 20:10 PST: 97% used, 236 GB free (posted on change only: bucket or >=15 GB step; last 253 GB)
+- 2026-12-24 20:10 PST FLEET epyc14 scratch2 free 119 GB (< 150): fleet floor alarm
