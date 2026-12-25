@@ -1026,10 +1026,10 @@ ROUTE_FLOOR_GB = ((1.8e9, 68), (2.2e9, 90))      # (database bytes up to, GiB)
 
 
 # COLUMN-FLOOR 12-25 (COORD): S81 columns, every phase: the highest measured peak plus a quarter, rounded up to 5.  Peaks in GiB; "cgroup" = memory.peak of the router's
-# container, read while it ran (so a lower bound), "router log" = the router's own number (DRT-0267).  The two sign-off corners take about 15 each, at the same time.  ot-run gives
+# container, read while it ran (so a lower bound; the two on epyc7 were stopped by a disk guard at 09:44 PST before they ended), "router log" = the router's own number (DRT-0267).  The two sign-off corners take about 15 each, at the same time.  ot-run gives
 # every container the job's limit as its own --memory: one that needs more is killed (rc 137), named in RESULT.json, and the host is not touched.
-COLUMN_PEAKS_GB = {"col_h9_r0_p6__t1__pv082a7609": (47.6, "cgroup, epyc7 prd-s2eco-dp_col_h9_r0_p6__t1__pv082a7609-2896536"),
-                   "col_h10_r0_p4__t1__pvd8c0565f": (43.2, "cgroup, epyc7 prd-s2eco-dp_col_h10_r0_p4__t1__pvd8c0565f-2904892"),
+COLUMN_PEAKS_GB = {"col_h9_r0_p6__t1__pv082a7609": (48.9, "cgroup, epyc7 prd-s2eco-dp_col_h9_r0_p6__t1__pv082a7609-2896536"),
+                   "col_h10_r0_p4__t1__pvd8c0565f": (45.2, "cgroup, epyc7 prd-s2eco-dp_col_h10_r0_p4__t1__pvd8c0565f-2904892"),
                    "col_h10_r2__t1__clac068e56": (42.0, "router log"),
                    "col_h9_r2__t1__clce45cab5__pvf390b1f5": (40.2, "router log, epyc9"),
                    "col_h9_r0_p4__t1__clcb2fbfe8__pvec137455": (40.0, "router log")}
