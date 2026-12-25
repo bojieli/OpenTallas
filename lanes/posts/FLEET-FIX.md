@@ -5046,3 +5046,17 @@
   | epyc13 | 143 GB | 0 | 216 GB free | new folders ok |
   | epyc14 | 130 GB | 0 | 184 GB free | new folders ok |
   | intel3 | 211 GB | 0 | 149 GB free | new folders ok |
+- 2026-12-24 19:05 PST FLEET-FIX -> COORD NEW FAILED KIT(S) 03:05Z (read-only watch; owner lane in column; no restart by me):
+  - 03:00Z epyc7 containers 1 containers exit=137 (names in ot-deaths.log) lane=? | last: dpkit-kv3_pv_v5e-1764440 exit=137 oth-ubuntu-1762067-1798160720
+  - 02:47Z epyc8 runitem runitem-cbf_q00_s2-1ef59ecb  lane=QC-* | (no error line in journal)
+  - 03:00Z epyc8 runitem runitem-svc_lo_dsdv_svc_rs__t7-da2a6f00  lane=CLOSURE-SVC-LO | (no error line in journal)
+  - 02:57Z epyc9 runitem runitem-serdes__t1__clfe1f0815-d7d97ffd  lane=? | (no error line in journal)
+  - 02:56Z epyc9 marker NEXT_ITERATION.json S81-LEAF-SIGN/pool/ot_s81sl_leaf__t54__cl501e5681__00b8204798ee/kit lane=S81-* | }
+  - 02:49Z epyc9 containers 1 containers exit=137 (names in ot-deaths.log) lane=? | last: seamrev_0b6158240b exit=137 oth-ubuntu-1156472-1798159993
+  - 02:57Z epyc10 containers 5 containers exit=137 (names in ot-deaths.log) lane=? | last: dpkit-svc_lo_dsdv_svc_rs__t2-2650246 exit=137 oth-ubuntu-2649407-1798150162
+  - 02:59Z epyc13 containers 2 containers exit=137 (names in ot-deaths.log) lane=? | last: otc-3261102-25591 exit=137 oth-ubuntu-3259905-1798166990
+  - 02:56Z epyc14 marker NEXT_ITERATION.json S81-LEAF-SIGN/pool/ot_s81sl_kv_leaf__t5__9caefad63bc5/kit lane=S81-* | }
+  - 02:57Z epyc14 containers 2 containers exit=137 (names in ot-deaths.log) lane=? | last: dpkit-kv3_pv_v3-1721416 exit=137 oth-ubuntu-1721119-1798161072
+  - 02:57Z intel2 marker NEXT_ITERATION.json S81-LEAF-SIGN/pool/ot_s81sl_leaf__t25__cl55642d17__1ed7b1db553d/kit lane=S81-* | }
+  - 03:00Z intel2 containers 2 containers exit=137 (names in ot-deaths.log) lane=? | last: otc-1621080-9438 exit=137 oth-ubuntu-1561550-1798133714
+  - 03:01Z intel3 containers 2 containers exit=137 (names in ot-deaths.log) lane=? | last: seamrev_360a44bc8a exit=137 oth-ubuntu-567261-1798156263
