@@ -106422,3 +106422,4 @@ intel3: ok
 - OPS-LANE 21:40 PST trend: intel3 scratch2 109466 MB.
 - 2026-12-24 21:40 PST AUTO-EXPORT qwen_kvsys/kv3_bb_hg_WN_0__1 (spool epyc7:/srv/opentallas-scratch2/claude/KV-BRIDGE/k_hg_WN_0__1/kv3_bb_hg_WN_0__1/stage1/signoff.json) ARCHIVED-STREAM qwen_kvsys/kv3_bb_hg_WN_0__1__ax_2c0159fcaf (full record both stores), ODB sha 2c0159fcaf5b, record c1e6d6ebad0a, TT None FF None, INDEX rows on both
 - 2026-12-24 21:40 PST DIED [QC-SIGN-A] ot-run oth-ubuntu-1774474-1798171720 on outgoing-giraffe: rc=1 after 5506 s, ended 05:40:22, log /srv/opentallas-scratch2/claude/QC-SIGN-A/slw_fe_v1_cl08_2a0b1150/run/submit.out, cmd: --mem 40 --threads 8 --hosts epyc8 --strict-host --dir /srv/opentallas-scratch2/claude/QC-SIGN-A/slw_fe_v1_cl08_2a0b1150/run -- bash /srv/op | class=NO-PATTERN cause=ot-run: io pressure full avg60: epyc8 2.1 %
+- 2026-12-24 21:41 PST FLEET-FIX ALARM intel3 scratch2 free 105 GB at/below 105 GB warning (floor 100). No further inputs.
