@@ -1,0 +1,11 @@
+# COUNT 12-25 for COORD: counted types (four dies) whose built outline differs from the plan the counter uses (KV: C5 slot list and draft n29). Text only, no number change. Not decided for 8 S81 types: built outline not on record.
+die	unit	database	state	built_um	plan_um	other
+S81	ot_s81sl_leaf__t3	c72fd9380e18	stage 1	1918.08x2039.04	1512.00x1278.72	T28 trial plan k7r has the built outline
+S81	ot_s81sl_leaf__t57	8ac5a3cc729f	stage 1	1546.56x1369.44	1546.56x1226.88	T28 trial plan k7r has the built outline
+S81	ot_s81sl_leaf__t6	cf3fe2bf8a83	stage 1	1658.88x1278.72	1512.00x1278.72	T28 trial plan k7r has the built outline
+S81	svc_hi_dsdv_svc_rs__t2_att	225750b3054b	stage 1	1512.00x1857.60	1512.00x1736.64	T28 trial plan k7r 2255.04x2920.32
+S81	svc_hi_dsdv_svc_rs__t3_rs	0c1a5dd5adc3	stage 1	777.60x2747.52	388.80x2747.52	T28 trial plan k7r 1572.48x2747.52
+KV	kv3_hub_Eo	49e6b9e631df	stage 1	1278.72x1676.16	3818.88x1676.16	n29 the same as the plan
+KV	kv3_hub_Wo	edf4290de338	stage 1	1278.72x1676.16	3818.88x1676.16	n29 the same as the plan
+KV	kv3_io_ft	7e9e4e8583f5	SIGNED	1200.96x1036.80	3741.12x1036.80	n29 the same; not compared by the counter since 12-13 (row commented out in SLOT-OUTLINES)
+KV	kv3_io_ft_v1	2d6ac1eb336c	SIGNED	1278.72x1036.80	3818.88x1036.80	n29 the same; not compared by the counter since 12-13 (row commented out in SLOT-OUTLINES)
