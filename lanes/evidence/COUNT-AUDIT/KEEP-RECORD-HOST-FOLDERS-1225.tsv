@@ -298,3 +298,4 @@ path	hosts	signed_units
 /srv/opentallas-scratch2/claude/rt/d9331416cd1d	epyc10,epyc13,epyc14,epyc7,epyc8,epyc9,intel2,intel3	RT
 /srv/opentallas-scratch2/claude/rt/e46b3d1cbc8f	epyc10,epyc13,epyc14,epyc7,epyc8,epyc9,intel2,intel3	RT
 /srv/opentallas-scratch2/claude/rt/eac842b3990b	epyc10,epyc14,epyc9,intel3	RT
+/srv/opentallas-scratch2/claude/ATTEND/svc_t4_m9/kit/macros	epyc8	models (lib, lef, gds) of dsdv_svc_sx_hrow 18c4522527f3
