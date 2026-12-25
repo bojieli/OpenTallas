@@ -84350,3 +84350,4 @@ intel3: ok
   NO-PROGRESS intel3 v3a2_plan - stage 0.0 h job 83.3 h: no stage log, cpu idle 0.0 cores, job 83.3 h (hung)
 - 2026-12-25 05:53 PST DISK-RATE intel2 /srv/opentallas-scratch2: free 191 GB, falling 24 GB/h, floor 50 GB in 5.8 h (state 1, was 0) LSOF+L1 holders: none (>=10 MB) on /srv/opentallas-scratch2 TOP-WRITERS on intel2 (written last hour): moved 24 GB/h; XS4-RTL 8 GB/h; KV-PV-BINDPR 7 GB/h; KV-HG 5 GB/h; DRC-TRUTH-POOL 2 GB/h units oth-ubuntu-243354-1798195124 (cron disk_rate.py; read-only)
 - OPS-LANE 05:53 PST trend: intel3 scratch2 173957 MB.
+- 2026-12-25 05:54 PST DISK-CANARY ALERT (FLEET-FIX, epyc7 watch): epyc13 256 MB dsync median of three samples = 33.037849780 s (samples 33.037849780,53.974072747,28.592632130, io PSI avg10/avg60 37.23 39.15) at 13:52Z (limit 20 s): big starts wait on epyc13 until it is under 20 s; no job stopped.
