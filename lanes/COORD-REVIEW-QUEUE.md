@@ -106224,3 +106224,4 @@ intel3: ok
 - 2026-12-24 20:41 PST [PLACE-S81-LEAF watch] LIVE
 - 2026-12-24 20:42 PST DISK-RATE intel2 /srv/opentallas-scratch: free 44 GB, falling 1 GB/h, floor 50 GB in 0.0 h (state 3, was 0) LSOF+L1 holders: none (>=10 MB) on /srv/opentallas-scratch TOP-WRITERS on intel2 (written last hour): moved 23 GB/h; HEAD-DRC-FIX 21 GB/h units oth-ubuntu-2154041-1798171435,oth-ubuntu-68650-1798173335; DRC-TRUTH-POOL 8 GB/h units oth-ubuntu-2185906-1798171458,oth-ubuntu-2195386-1798161124,oth-ubuntu-2312095-1798171555,oth-ubuntu-2433742-1798171642 +4; S81-LEAF-CLS 5 GB/h units oth-ubuntu-2292634-1798171540; private 2 GB/h units oth-ubuntu-3782885-1798172811 (cron disk_rate.py; read-only)
 - 2026-12-24 20:43 PST FLEET epyc13 hourly: dockerd D-state 1 of 220 threads; io PSI avg10=12.32 avg60=12.88; load 95.25
+- OPS-LANE 20:43 PST trend: epyc10 scratch2 176242 MB (floor 50 GB), epyc14 scratch2 358834 MB (floor 150 GB).
