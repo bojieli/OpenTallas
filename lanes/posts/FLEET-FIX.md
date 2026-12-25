@@ -5024,3 +5024,10 @@
   epyc13 ? GB free, change n/a GB, top writer: no process >1 MB/min (container/overlay writes not per pid)
   intel2 ? GB free, change n/a GB, top writer: no process >1 MB/min (container/overlay writes not per pid)
   intel3 ? GB free, change n/a GB, top writer: no process >1 MB/min (container/overlay writes not per pid)
+- 2026-12-24 18:51 PST FLEET-FIX -> COORD NEW FAILED KIT(S) 02:51Z (read-only watch; owner lane in column; no restart by me):
+  - 02:35Z epyc7 containers 2 containers exit=137 (names in ot-deaths.log) lane=? | last: seamrev_14c78f33d0 exit=137 oth-ubuntu-1155606-1798159856
+  - 02:40Z epyc10 marker FAIL_PLACE_HPWL S81-DSDV-DEAD/b5/armb_t8sp1i/gen/dsdv_slice_c1x_C__t8 lane=S81-DSDV-DEAD | PLACE-HPWL: global placement left at HPWL 7.5845e+07 um = 1.89 x its converged minimum (limit 1.3; per netlist
+  - 02:46Z epyc10 containers 6 containers exit=137 (names in ot-deaths.log) lane=? | last: dpkit-ot_s81sl_kv_leaf__t2-1002181 exit=137 oth-ubuntu-974809-1798138059
+  - 02:40Z epyc14 containers 3 containers exit=137 (names in ot-deaths.log) lane=? | last: otc-3241951-28556 exit=137 oth-ubuntu-3241184-1798166406
+  - 02:37Z intel2 containers 1 containers exit=137 (names in ot-deaths.log) lane=? | last: prd-s2eco-dp_sle_su_l0__cl7a55c676-586741 exit=137 oth-ubuntu-585111-1798164783
+  - 02:46Z intel3 containers 2 containers exit=137 (names in ot-deaths.log) lane=? | last: seamrev_fc17d56e82 exit=137 oth-ubuntu-567283-1798156263
