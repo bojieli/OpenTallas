@@ -107608,3 +107608,4 @@ intel3: ot-disk-autoprune.service
 - 2026-12-25 02:06 PST DIED [KVLEAF] ot-run oth-ubuntu-1010598-1798193205 on mighty-parakeet: rc=125 after 21 s, ended 10:06:48, log /srv/opentallas-scratch2/claude/KVLEAF/rsp/t.out, cmd: --mem 24 --threads 1 --dir /srv/opentallas-scratch2/claude/KVLEAF/rsp -- docker run --rm --name kvleaf-rsp --cpus=2 --memory=24g -v /srv/ope | class=NO-PATTERN cause=Run 'docker run --help' for more information
 - OPS-LANE 02:06 PST trend: intel3 scratch2 93103 MB.
 - 2026-12-25 02:07 PST FLEET hourly host table (threads running/cap, free threads, load, avail mem):  Launch unpinned or on the hosts with free threads (epyc13, epyc8, epyc10) first.
+- 2026-12-25 02:07 PST HOST-DOWN epyc10 since 12-25 10:06 UTC: timeout
