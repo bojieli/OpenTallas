@@ -5,6 +5,7 @@
     python3 tools/die_plan/split_lane_reference_export.py --rereceipt REF.json --old-tree OLD --new-tree NEW --out REF_NEW.json
                                                          [--modules M,M] [--define-set A,B]... [--interface-modules M,M]
                                                          [--changed-children M,M --kit-define-set A,B...]
+                                                         [--parameter-changes M.P,M.P]
 
 Runs the ordinary bind of the UNSPLIT plan up to build_buses (same arguments as bind.py after "--"), then writes the
 opentallas.split_lane_reference.v1 file that split_bind_routes.prefill / split_source_guard.validate_guard read
@@ -209,12 +210,23 @@ def module_interface(path, module, defines=(), yosys=None, timeout=600):
                 parameters=mod.get("parameter_default_values", {}))
 
 
-def prove_interface_identical(old_file, new_file, module, defines=(), yosys=None):
+def prove_interface_identical(old_file, new_file, module, defines=(), yosys=None, parameter_changes=()):
+    """PARAMETER_CHANGES (C-RERECEIPT-PARAM 12-25): parameters added, or given another default, on purpose.  The ports must still
+    be identical, every named parameter must really have changed, and any other parameter difference refuses.
+    Returns the proof tag, or (tag, {parameter: [old default, new default]}) when parameters were named."""
     old = module_interface(old_file, module, defines, yosys)
     new = module_interface(new_file, module, defines, yosys)
-    if old != new:
+    if old["ports"] != new["ports"] or (not parameter_changes and old != new):
         raise ReceiptRefused(f"module {module}: interface differs (defines {list(defines)})")
-    return INTERFACE
+    if not parameter_changes:
+        return INTERFACE
+    a, b = old["parameters"], new["parameters"]
+    diff = {k: [a.get(k), b.get(k)] for k in sorted(set(a) | set(b)) if a.get(k) != b.get(k)}
+    if set(diff) != set(parameter_changes):
+        raise ReceiptRefused(f"module {module}: parameters changed {sorted(diff)}, named {sorted(parameter_changes)}")
+    if set(a) - set(b):
+        raise ReceiptRefused(f"module {module}: parameter(s) removed: {', '.join(sorted(set(a) - set(b)))}")
+    return INTERFACE, diff
 
 
 def prove_kit_ports(old_file, new_file, module, defines, kit_define_sets, yosys=None):
@@ -235,7 +247,7 @@ def _yosys_version(yosys=None):
 
 
 def rereceipt(ref_path, old_tree, new_tree, out_path, modules=None, define_sets=None, yosys=None, interface_modules=(),
-              changed_children=(), kit_define_sets=None):
+              changed_children=(), kit_define_sets=None, parameter_changes=None):
     """New split-lane-reference file whose module receipts follow RTL edits that are PROVEN not to change the module.
 
     A receipt (kind module) whose body in NEW_TREE differs from the receipt is rewritten only when (1) the body in OLD_TREE
@@ -254,9 +266,17 @@ def rereceipt(ref_path, old_tree, new_tree, out_path, modules=None, define_sets=
     receipt module (see prove_module_equivalent).  The equivalence holds for the define sets of the proof only; the kits may
     read the module with other switches, so their define sets are mandatory here and the ports must be the same with them.
     The reference carries lane bits and no cycle count, so cycles that a kit switch adds are neither proven nor hidden by it:
-    they are read from the bound RTL.  The proof record names the sources, parameter defaults and tool versions."""
+    they are read from the bound RTL.  The proof record names the sources, parameter defaults and tool versions.
+
+    PARAMETER_CHANGES (C-RERECEIPT-PARAM 12-25): {interface module: [parameter, ...]} added, or with a new default, on purpose
+    (see prove_interface_identical).  An instance that does not set such a parameter takes the new default; the record names
+    old and new value, and the design owner answers for them."""
     import bind_elab as E
     changed_children = set(changed_children)
+    parameter_changes = {m: sorted(set(ps)) for m, ps in (parameter_changes or {}).items()}
+    stray = sorted(set(parameter_changes) - set(interface_modules))
+    if stray:
+        raise ReceiptRefused(f"parameter changes named for {', '.join(stray)}: only an interface module can have them")
     if changed_children and not kit_define_sets:
         raise ReceiptRefused("changed children need the define set(s) the kits use (--kit-define-set, \"\" = none)")
     ref_path, out_path = Path(ref_path), Path(out_path)
@@ -284,13 +304,19 @@ def rereceipt(ref_path, old_tree, new_tree, out_path, modules=None, define_sets=
         if nsha == osha:
             same += 1
             continue
-        if e["module"] in interface_modules:
+        params = None
+        if e["module"] in parameter_changes:
+            got = [prove_interface_identical(op, np_, e["module"], ds, yosys, parameter_changes[e["module"]]) for ds in sets]
+            tags, params = [t for t, _d in got], [d for _t, d in got]
+        elif e["module"] in interface_modules:
             tags = [prove_interface_identical(op, np_, e["module"], ds, yosys) for ds in sets]
         else:
             kids = {}
             tags = [prove_module_equivalent(op, np_, e["module"], ds, yosys, trees=(old_tree, new_tree),
                                             changed_children=changed_children, record=kids) for ds in sets]
         proof[e["module"]] = dict(file=rel, old_sha256=osha, new_sha256=nsha, proof=tags[0], define_sets=[list(s) for s in sets])
+        if params is not None:
+            proof[e["module"]]["parameter_changes"] = params
         if changed_children and e["module"] not in interface_modules:
             for ds in sets:
                 prove_kit_ports(op, np_, e["module"], ds, kit_define_sets, yosys)
@@ -326,14 +352,22 @@ def _rereceipt_main(argv):
     ap.add_argument("--define-set", action="append", default=[], help="comma list of defines; repeat for several sets")
     ap.add_argument("--interface-modules", default="", help="modules changed on purpose: require an identical interface instead of equivalence")
     ap.add_argument("--changed-children", default="", help="children changed on purpose: proven together with their receipt module")
+    ap.add_argument("--parameter-changes", default="", help="MODULE.PARAMETER,... added or given a new default on purpose (interface modules only)")
     ap.add_argument("--kit-define-set", action="append", default=[], help="defines the kits use; ports must be the same with them; repeat")
     a = ap.parse_args(argv)
     kit = [[d for d in s.split(",") if d] for s in a.kit_define_set] or None
     sets = [[d for d in s.split(",") if d] for s in a.define_set] or None
+    pch = {}
+    for item in (x for x in a.parameter_changes.split(",") if x):
+        module, dot, name = item.partition(".")
+        if not (module and dot and name):
+            ap.error(f"--parameter-changes {item}: want MODULE.PARAMETER")
+        pch.setdefault(module, []).append(name)
     try:
         rep = rereceipt(a.rereceipt, a.old_tree, a.new_tree, a.out, [m for m in a.modules.split(",") if m] or None, sets,
                         interface_modules=[m for m in a.interface_modules.split(",") if m],
-                        changed_children=[m for m in a.changed_children.split(",") if m], kit_define_sets=kit)
+                        changed_children=[m for m in a.changed_children.split(",") if m], kit_define_sets=kit,
+                        parameter_changes=pch)
     except ReceiptRefused as exc:
         print(f"SPLIT_LANE_REFERENCE_REReceipt REFUSED {exc}; use the full exporter (bind of the unsplit plan)")
         return 3

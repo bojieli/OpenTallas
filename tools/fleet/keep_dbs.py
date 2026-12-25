@@ -4,15 +4,15 @@ written rule).  ot_delete_guard.refuse() asks refusal() for every target, so ot-
 ot-delete also asks it for --sealed-receipt, --approved and --db-copy.
 
 refusal(target) looks at every regular file of the target, whatever its name:
-  every file with ".odb" in its name is hashed (sha256), and so is every file whose size is in the list (a renamed database); a packed file (zst, gz, xz, bz2,
-  found by its first bytes) is unpacked and its content hashed; the members of a tar, packed or not, are treated like files.  A listed sha refuses the WHOLE target.
-It also refuses when it cannot tell: a file or folder it cannot read, a list that is missing, damaged, older than MAX_AGE_S, or shorter than one this host has seen.
+  every file is hashed (sha256) that starts with DB, has ".odb" in its name or has a size of the list; a packed file (zst, pzstd, gz, xz, lzma, bz2, zip, found
+  by its first bytes) is unpacked and its content hashed; the members of a tar or zip are treated like files.  A listed sha refuses the WHOLE target.
+It also refuses when it cannot tell: another packing, packed content that is packed again, a file or folder it cannot read, a list that is missing, damaged, older than MAX_AGE_S, or shorter than one this host has seen.
 There is no switch and no environment variable.  The one way past it is COUNT's written release (RELEASES on the hub) of the
 sha at one path; a release for all copies at once does not exist.
 
 On the hub, fleet_live_sync.py (every 2 min) runs build(): KEEP + RELEASES -> one file, pushed to LOCAL on every host.
 usage: keep_dbs.py check PATH...    what the guard would say (exit 1 = refused)"""
-import bz2, calendar, gzip, hashlib, json, lzma, os, pwd, re, stat, subprocess, sys, tarfile, time
+import bz2, calendar, gzip, hashlib, json, lzma, os, pwd, re, stat, subprocess, sys, tarfile, time, zipfile
 
 HOME = pwd.getpwuid(os.getuid()).pw_dir              # not $HOME: a changed environment must not point the check at another list
 LOCAL = HOME + "/.local/state/ot-delete-guard/keep_dbs.tsv"
@@ -150,8 +150,16 @@ def files_of(target):
                 continue
 
 
-MAGIC = ((b"\x28\xb5\x2f\xfd", "zst"), (b"\x1f\x8b", "gz"), (b"\xfd7zXZ\0", "xz"), (b"BZh", "bz2"))
+DB = b"EHTABDAN"                                      # the first bytes of every OpenROAD database, whatever its name or size
+MAGIC = tuple((b"%c\x2a\x4d\x18" % i, "zst") for i in range(0x50, 0x60)) + (          # a skippable frame first: pzstd
+    (b"\x28\xb5\x2f\xfd", "zst"), (b"\x1f\x8b", "gz"), (b"\xfd7zXZ\0", "xz"), (b"\x5d\0\0", "xz"), (b"BZh", "bz2"), (b"PK\3\4", "zip"),
+    (b"\x04\x22\x4d\x18", ""), (b"\x02\x21\x4c\x18", ""), (b"7z\xbc\xaf\x27\x1c", ""), (b"Rar!", ""), (b"LZIP", ""), (b"\x1f\x9d", ""))       # "": known, not looked into
 PACK_NAME = re.compile(r"\.odb[^/]*\.(zst|zstd|gz|xz|bz2|lz4|lzma|7z|zip|rar|Z|br|lz)$")
+
+
+def packing(head):
+    """how the bytes are packed: a kind of MAGIC, or None for not packed"""
+    return next((k for x, k in MAGIC if head.startswith(x)), None)
 
 
 class Zst:
@@ -207,29 +215,47 @@ def is_tar(head):
     return head[257:262] == b"ustar"
 
 
+def member_sha(name, size, g, wanted):
+    """sha of a file inside an archive when it may be a database, else None; g: its bytes"""
+    head = g.read(512)
+    if PACK_NAME.search(name) or size >= PACKED and (packing(head) is not None or is_tar(head)):
+        raise ValueError("a packed file inside an archive is not looked into: " + name)
+    return digest(g, head)[0] if head.startswith(DB) or wanted(name, size) else None
+
+
 def tar_shas(f, wanted):
     """[(member, sha)] of the members of the tar stream f that may be a database"""
     out = []
     with tarfile.open(fileobj=f, mode="r|") as t:
         for m in t:
-            if not m.isreg():
-                continue
-            g = t.extractfile(m)
-            head = g.read(512)
-            if m.size >= PACKED and any(head.startswith(x) for x, _k in MAGIC) or PACK_NAME.search(m.name):
-                raise ValueError("a packed file inside an archive is not looked into: " + m.name)
-            if wanted(m.name, m.size):
-                out.append((m.name, digest(g, head)[0]))
-    return out
+            if m.isreg():
+                out.append((m.name, member_sha(m.name, m.size, t.extractfile(m), wanted)))
+    return [x for x in out if x[1]]
+
+
+def zip_shas(p, wanted):
+    out = []
+    with zipfile.ZipFile(p) as z:
+        for m in z.infolist():
+            if not m.is_dir():
+                with z.open(m) as g:
+                    out.append((m.filename, member_sha(m.filename, m.file_size, g, wanted)))
+    return [x for x in out if x[1]]
 
 
 def packed_shas(p, kind, wanted):
-    """[(member or '', sha)] of a packed file: its content, or the members of the tar in it"""
+    """[(member or '', sha)] of a packed file: its content, or the members of the archive"""
+    if kind == "zip":
+        return zip_shas(p, wanted)
+    if not kind:
+        raise ValueError("this packing is not looked into")
     f = unpack(p, kind)
     try:
         head = Joined(b"", f).read(512)
         if is_tar(head):
             return tar_shas(Joined(head, f), wanted)
+        if packing(head) is not None:
+            raise ValueError("its content is packed again")
         return [("", digest(f, head)[0])]
     finally:
         f.close()
@@ -283,26 +309,24 @@ def refusal(target, now=None, hosts=()):
     def wanted(name, size):
         return size in sizes or ".odb" in os.path.basename(name)
     cache, hosts = _load_cache(), {os.uname().nodename, *hosts}
-    known = len(cache)
+    known, t0 = len(cache), time.time_ns()
     p = target
     try:
         for p, st in files_of(target):
             with_name = ".odb" in os.path.basename(p)
-            if not wanted(p, st.st_size) and st.st_size < PACKED:
-                continue
             key = "%s|%d|%d|%d|%d" % (p, st.st_ino, st.st_size, st.st_mtime_ns, st.st_ctime_ns)
             with open(p, "rb") as f:
                 head = f.read(512)
-                kind = next((k for x, k in MAGIC if head.startswith(x)), None)
+                kind = packing(head) if with_name or st.st_size >= PACKED else None
                 found = []
-                if wanted(p, st.st_size):
+                if head.startswith(DB) or wanted(p, st.st_size):
                     if key not in cache:
                         cache[key] = digest(f, head)[0]
                     found.append(("", cache[key]))
                 if is_tar(head):
                     f.seek(0)
                     found += tar_shas(f, wanted)
-            if kind:
+            if kind is not None:
                 found += packed_shas(p, kind, wanted)
             elif with_name and PACK_NAME.search(p):
                 raise ValueError("this packing is not looked into")
@@ -312,11 +336,12 @@ def refusal(target, now=None, hosts=()):
                             % (p, " (member %s)" % member if member else "", rows[sha][1] or "?", sha[:12]))
     except FileNotFoundError:
         return "KEEP-DBS: %s changed while it was checked" % p
-    except (OSError, EOFError, ValueError, lzma.LZMAError, tarfile.TarError, subprocess.SubprocessError) as e:
+    except (OSError, EOFError, ValueError, lzma.LZMAError, tarfile.TarError, zipfile.BadZipFile, RuntimeError, NotImplementedError, subprocess.SubprocessError) as e:
         return "KEEP-DBS: %s can't be checked against COUNT's keep list (%s: %s)" % (getattr(e, "filename", None) or p, type(e).__name__, str(e)[:120])
     finally:
-        if len(cache) != known:
-            _save_cache(cache)
+        new = {k: v for k, v in cache.items() if int(k.rsplit("|", 1)[1]) < t0 - 2 * 10**9}        # a file changed just now can change again within one tick of its times
+        if len(new) != known:
+            _save_cache(new)
     return None
 
 

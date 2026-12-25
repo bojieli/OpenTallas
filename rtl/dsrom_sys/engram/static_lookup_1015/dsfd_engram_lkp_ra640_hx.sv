@@ -20,6 +20,10 @@ module ot_s81_engram_lookup_ra640_hx #(
     parameter integer ABW   = 36,          // HBM byte address bits (2 stacks, 45 GB)
     parameter [ABW-1:0] BASE = {ABW{1'b0}},// region base (32-B aligned)
     parameter integer PIPE  = 0,           // 1: one-hot replicated atom select (+1 stage), linear-split CRC
+    // Edges from the 4th hash feed to the capture of the hash result (hdone).  12 = the signed netlist.  See the table
+    // of path stages at dsdv_eng_rr_e in dsdv_eng_rr_split.sv; one edge too few loads a stale residue without a fault.
+    parameter integer HXWAIT     = 12,
+    parameter integer BOOT_CFG    = 0,           // 1: service age and hash wait are the inputs age_i, hxw_i (sampled while no window is active)
     parameter integer HXL   = 0,           // RF-G: 1 = res_c (pin face flop) -> res_c2 landing stage (+1 ck on hres)
     // CRCMAT (sys-takeover 2026-10-09, opt-in; define OT_ENGRAM_CRCMAT or the parameter): every CRC term as an explicit
     // GF(2) matrix (per output bit a reduction XOR of a constant-masked vector -> balanced XOR trees, depth log2 256 = 8)
@@ -49,6 +53,8 @@ module ot_s81_engram_lookup_ra640_hx #(
     input  wire                     cfg_layer,       // Engram layer index (0: layer 1, 1: layer 14)
     input  wire [1:0]               cfg_rank,        // TP rank of this die
     // CORE-S81-ENG hash-external ports (the hash runs in its own hard cores)
+    input  wire [13:0]              age_i,           // BOOT_CFG 1: service age (else unused)
+    input  wire [5:0]               hxw_i,           // BOOT_CFG 1: hash result wait (else unused)
     output wire [67:0]              hx_w,            // = win_n (ck negedge window register)
     input  wire [1151:0]            hx_res,          // hash res_n (column negedge) -> res_c
     // window (lead flit)
@@ -104,6 +110,10 @@ module ot_s81_engram_lookup_ra640_hx #(
         $fatal(1,"static lookup requires explicit service age32..65000, six columns, PIPE1");
     end
 
+    if (HXWAIT < 12 || HXWAIT > 63) begin : g_bad_hxwait
+        $fatal(1,"HXWAIT (edges from the 4th hash feed to the result capture) must be 12..63");
+    end
+
     // ---- column constants -----------------------------------------------------------
     function automatic [63:0] col_base(input integer l, input integer rk, input integer j);
         integer i;
@@ -132,10 +142,39 @@ module ot_s81_engram_lookup_ra640_hx #(
     wire [CPR-1:0] seen_rd;              // seen[b][hr_idx], read inside bank b with its own hr_idx copy
     wire [7:0] active_c;                 // kept copies of active (same D, reset, edge): one per acceptance group
     wire win_acc = win_valid && !active;
-    wire response_ok = hr_valid && active && age < RETURN_AGE &&
+    // The four dates of a window, all used with active only.  BOOT_CFG 1: the service age A is a register loaded from age_i
+    // while no window is active; every date is one equality of the age counter one edge ahead, held in a flop.
+    wire age_lt, age_eq, age_go, age_end;   // age < A, age == A, age >= A + 2, age == A + 63
+    generate if (BOOT_CFG != 0) begin : g_age
+        reg [13:0] ra;
+        reg [14:0] ra_m1, ra_p1, ra_p62;     // settled two edges after the load; first used A - 1 edges after a window
+        reg lt_q, eq_q, go_q, end_q;
+        always @(posedge clk_ctl) begin
+            if (!active) ra <= age_i;
+            ra_m1 <= {1'b0, ra} - 15'd1; ra_p1 <= {1'b0, ra} + 15'd1; ra_p62 <= {1'b0, ra} + 15'd62;
+        end
+        always @(posedge clk_ctl `OT_ARST(rrst[0]))
+            if (!rrst[0]) begin lt_q <= 1'b0; eq_q <= 1'b0; go_q <= 1'b0; end_q <= 1'b0; end
+            else begin
+                eq_q  <= active && age == {1'd0, ra_m1};
+                end_q <= active && age == {1'd0, ra_p62};
+                if (win_acc) begin lt_q <= 1'b1; go_q <= 1'b0; end
+                else begin
+                    if (active && age == {1'd0, ra_m1}) lt_q <= 1'b0;
+                    if (active && age == {1'd0, ra_p1}) go_q <= 1'b1;
+                end
+            end
+        assign age_lt = lt_q, age_eq = eq_q, age_go = go_q, age_end = end_q;
+    end else begin : g_age_c
+        assign age_lt = age < RETURN_AGE, age_eq = age == RETURN_AGE, age_go = age >= RETURN_AGE + 2, age_end = age == RETURN_AGE + 63;
+    end endgenerate
+    // A response after the service age is never used silently: at age A every atom must have been seen, else protocol_bad; a
+    // response outside active, at age >= A or seen before is refused and sets protocol_bad too.  Sticky, st[1] of core E.
+    // The 7-bit tag {row, atom} is used again by the next window, so after such a fault later rows are not to be trusted.
+    wire response_ok = hr_valid && active && age_lt &&
         hr_slot == slot && hr_tag < CPR && hr_idx < 9 && !(|(seen_rd & ({{(CPR-1){1'b0}}, 1'b1} << hr_tag)));
     // next state of active (exactly the always block below), feeding the kept copies
-    wire active_nx = win_acc ? 1'b1 : (active && age==RETURN_AGE+63) ? 1'b0 : active;
+    wire active_nx = win_acc ? 1'b1 : (active && age_end) ? 1'b0 : active;
     genvar acc;
     generate for (acc=0; acc<8; acc=acc+1) begin : g_active_c
         (* keep = 1 *) ot_s81eng_kqr #(.W(1)) u_a (.clk(clk_ctl), .rst_n(rrst[0]), .d(active_nx), .q(active_c[acc]));
@@ -148,12 +187,12 @@ module ot_s81_engram_lookup_ra640_hx #(
             if(active) age<=age+1'b1;
             if(win_valid && active) protocol_bad<=1;
             if(hr_valid && !response_ok) protocol_bad<=1;
-            if(active && age == RETURN_AGE) begin
+            if(active && age_eq) begin
                 if(st != S_EMIT) protocol_bad<=1;
                 for(sr=0;sr<CPR;sr=sr+1) if(seen[sr]!=9'h1ff) protocol_bad<=1;
             end
             // Fixed drainage includes all select/FIFO/CRC output registers.
-            if(active && age==RETURN_AGE+63) active<=0;
+            if(active && age_end) active<=0;
             if(win_acc) begin
                 active<=1;age<=0;
             end
@@ -193,12 +232,32 @@ module ot_s81_engram_lookup_ra640_hx #(
     wire [QW*ENG_LAYERS*ENG_COLS-1:0] hres;
     assign hx_w = win_n;                      // CORE-S81-ENG: hash in hard cores (was u_hash)
     assign hres = hx_res;
-    reg [12:1] lastl;                        // marks the 4th feed through the hash latency
-    always @(posedge clk_ctl `OT_ARST(rrst[1])) begin
-        if (!rrst[1]) lastl <= 12'd0;
-        else lastl <= {lastl[11:1], hfeed && fcnt == 2'd3};
-    end
-    wire hdone = lastl[12];
+    // hdone = the 4th feed HXWAIT edges later; hdone_d = its next value (the kept copies below take it too)
+    wire hdone, hdone_d;
+    reg [HXWAIT:1] lastl;                    // BOOT_CFG 0: the 4th feed on its way through the hash latency
+    generate if (BOOT_CFG != 0) begin : g_hxw
+        // the wait as a value W: a counter from the 4th feed on, 1 one edge after it
+        reg [5:0] hw, hw_m2, hc;
+        reg       hrun, hpre, hdone_q;
+        always @(posedge clk_ctl) begin
+            if (!active) hw <= hxw_i;
+            hw_m2 <= hw - 6'd2;
+        end
+        always @(posedge clk_ctl `OT_ARST(rrst[1]))
+            if (!rrst[1]) begin hc <= 6'd0; hrun <= 1'b0; hpre <= 1'b0; hdone_q <= 1'b0; end
+            else begin
+                hpre <= hrun && hc == hw_m2; hdone_q <= hpre;
+                if (hfeed && fcnt == 2'd3) begin hrun <= 1'b1; hc <= 6'd1; end
+                else if (hrun) begin hc <= hc + 6'd1; if (hc == hw_m2) hrun <= 1'b0; end
+            end
+        assign hdone = hdone_q, hdone_d = hpre;
+    end else begin : g_hxw_c
+        always @(posedge clk_ctl `OT_ARST(rrst[1])) begin
+            if (!rrst[1]) lastl <= {HXWAIT{1'b0}};
+            else lastl <= {lastl[HXWAIT-1:1], hfeed && fcnt == 2'd3};
+        end
+        assign hdone = lastl[HXWAIT], hdone_d = lastl[HXWAIT-1];
+    end endgenerate
     // hash -> core hop: column negedge res_n -> core posedge res_c (no logic between them)
     reg [QW*ENG_LAYERS*ENG_COLS-1:0] res_c;
     always @(posedge clk) res_c <= hres;                  // landing face register (at its hx_res pin)
@@ -243,7 +302,7 @@ module ot_s81_engram_lookup_ra640_hx #(
         crank <= cfg_rank;
     end
     // n32: per-column kept copies of the static straps (one cycle later; static after reset) and of hdone
-    // (= lastl[12] <= lastl[11], same edge, async reset like lastl)
+    // (<= hdone_d, same edge and reset as hdone itself)
     genvar gj, gc;
     generate
         for (gj = 0; gj < CPR; gj = gj + 1) begin : g_col
@@ -263,8 +322,8 @@ module ot_s81_engram_lookup_ra640_hx #(
             wire [1:0] hd;
             (* keep = 1 *) ot_s81eng_kq  #(.W(8)) u_csr (.clk(clk), .d(csel), .q(csel_r));
             (* keep = 1 *) ot_s81eng_kq  #(.W(8)) u_csb (.clk(clk), .d(csel), .q(csel_b));
-            (* keep = 1 *) ot_s81eng_kqr #(.W(1)) u_hd0 (.clk(clk_ctl), .rst_n(rrst[2]), .d(lastl[11]), .q(hd[0]));
-            (* keep = 1 *) ot_s81eng_kqr #(.W(1)) u_hd1 (.clk(clk_ctl), .rst_n(rrst[2]), .d(lastl[11]), .q(hd[1]));
+            (* keep = 1 *) ot_s81eng_kqr #(.W(1)) u_hd0 (.clk(clk_ctl), .rst_n(rrst[2]), .d(hdone_d), .q(hd[0]));
+            (* keep = 1 *) ot_s81eng_kqr #(.W(1)) u_hd1 (.clk(clk_ctl), .rst_n(rrst[2]), .d(hdone_d), .q(hd[1]));
             integer m;
             always @(*) begin
                 res_m = {QW{1'b0}}; cb_m = {ABW{1'b0}};
@@ -456,7 +515,7 @@ module ot_s81_engram_lookup_ra640_hx #(
 
     wire      row_ok = (ej < CPR[2:0]);
     wire      room = 1'b1;
-    wire      e0_go = (st == S_EMIT) && active && age >= RETURN_AGE + 2 && !emit_done_r && row_ok && ek < 4'd8 && room;
+    wire      e0_go = (st == S_EMIT) && active && age_go && !emit_done_r && row_ok && ek < 4'd8 && room;
 `ifdef OT_S81ENG_MACRO_F6
     wire[255:0] e1_lo,e1_hi,e1_a8;
 `else
@@ -788,6 +847,8 @@ module dsfd_engram_lkp_ra640_hx #(
     parameter integer NSLOT      = 8,
     parameter integer SLW        = 3,
     parameter integer RETURN_AGE = 1536,
+    parameter integer HXWAIT     = 12,        // hash result wait (see u_e)
+    parameter integer BOOT_CFG    = 0,         // 1: service age and hash wait from age_i, hxw_i (see u_e)
     parameter integer HXL        = 0          // RF-G landing stage (see u_e)
 ) (
     input  wire                  ck,
@@ -802,6 +863,8 @@ module dsfd_engram_lkp_ra640_hx #(
 `endif
     input  wire                  cfg_layer,
     input  wire [1:0]            cfg_rank,
+    input  wire [13:0]           age_i,     // BOOT_CFG 1: service age (else unused)
+    input  wire [5:0]            hxw_i,     // BOOT_CFG 1: hash result wait (else unused)
     output wire [67:0]           hx_w,
     input  wire [1151:0]         hx_res,
     // window (compiler slot)
@@ -873,12 +936,12 @@ module dsfd_engram_lkp_ra640_hx #(
     wire [SLW-1:0] e_os, e_sts;
     wire [263:0] e_od;
     ot_s81_engram_lookup_ra640_hx #(.RETURN_AGE(RETURN_AGE), .ROWSTRIPE(ROWSTRIPE), .NR(4), .CPR(6), .NSLOT(NSLOT), .ABW(36),
-                                  .PIPE(1), .HXL(HXL)) u_e (
+                                  .PIPE(1), .HXL(HXL), .HXWAIT(HXWAIT), .BOOT_CFG(BOOT_CFG)) u_e (
         .clk(ck), .clk_ctl(ck_s), .clk_rd(ck_rd), .clk_em(ck_n), .clk_seed(ck_seed), .clk_hash(ck_hash), .rst_n(rst_n),
 `ifdef OT_S81ENG_RR_N32
         .rst_regions(rst_regions),
 `endif
-        .cfg_layer(cl_q), .cfg_rank(cr_q), .hx_w(hx_w), .hx_res(hx_res),
+        .cfg_layer(cl_q), .cfg_rank(cr_q), .age_i(age_i), .hxw_i(hxw_i), .hx_w(hx_w), .hx_res(hx_res),
         .win_valid(wv_q), .win_slot(ws_q), .win_ids(wid_q),
         .hq_valid(e_hqv), .hq_atom(e_hqa), .hq_len(), .hq_tag(e_hqt),
         .hr_valid(hrv_q), .hr_slot(hrs_q), .hr_tag(hrt_q), .hr_tag_w(hrt_w), .hr_idx(hri_q), .win_valid_c(wv_c), .hr_idx_w(hri_w), .hr_data(hrd_q),

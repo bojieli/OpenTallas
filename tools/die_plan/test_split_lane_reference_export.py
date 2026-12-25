@@ -69,7 +69,7 @@ def test_export_waits_for_pre_and_clean_buses(tmp_path, monkeypatch, exists, ser
             self.errors = errors
 
     def invoke(argv):
-        rc = bind._pg_run(SimpleNamespace(out=str(tmp_path)))
+        rc = bind._pg_run(SimpleNamespace(out=str(tmp_path), plan=str(tmp_path / "plan.json"), cmd="all"))
         if rc:
             return rc
         b = Binder()

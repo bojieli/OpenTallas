@@ -2187,7 +2187,9 @@ SCHEMA["properties"]["partition_types"]["additionalProperties"]["properties"]["p
                   "properties": {"inst": {"type": "string", "minLength": 1}, "flush": {"type": "integer", "minimum": 64, "maximum": 512}, "note": {"type": "string"}}},
         "boot_hold": {"type": "object", "additionalProperties": False, "required": ["inst", "link", "rst_n", "rom_rst_n"],
                       "properties": {**{k: {"type": "string", "minLength": 1} for k in ("inst", "link", "rst_n", "rom_rst_n", "note")},
-                                     "hold": {"type": "integer", "minimum": 2048}}}}}
+                                     "hold": {"type": "integer", "minimum": 2048}}},
+        "start_out": {"type": "object", "additionalProperties": False, "required": ["inst", "face"],
+                      "properties": {k: {"type": "string", "minLength": 1} for k in ("inst", "face", "note")}}}}
 SCHEMA["properties"]["partition_types"]["additionalProperties"]["properties"]["relay_branch"] = {
     "type": "array", "items": {"type": "object", "additionalProperties": False, "required": ["inst", "copies"],
         "properties": {"inst": {"type": "string", "minLength": 1}, "optional": {"type": "boolean"}, "note": {"type": "string"},
@@ -4604,8 +4606,10 @@ def mark_do_not_count(kit, why, findings):
     kit.mkdir(parents=True, exist_ok=True)
     text = "\n".join([f"KNOWN-DEFECT {why}.  Never counted, signed off, exported for count or bound; never export.", *map(str, findings)]) + "\n"
     for name in (PLAN_ERRORS_MARKER, "DO_NOT_COUNT"):         # DO_NOT_COUNT: the name the counter copy on the hub reads (COUNT 12-25)
-        with (kit / name).open("a") as f:
-            f.write(text)
+        have = (kit / name).read_text(errors="replace") if (kit / name).is_file() else ""
+        if text not in have:                                  # a marker that is there keeps its text; the same reason stands in it once
+            with (kit / name).open("a") as f:
+                f.write(("\n" if have and not have.endswith("\n") else "") + text)
 
 
 def spare_end_errors(P, use):

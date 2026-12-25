@@ -798,7 +798,11 @@ endmodule
 // CTL cfg op on the rung, dsdv_eng_cfg), st[3:0] replaced by the 1-bit sticky fault.  Parameters keep their defaults in
 // the die (die.v passes none); they exist for the benches.
 module dsdv_eng_rr #(
+`ifdef OT_S81ENG_BOOT_CFG
+    parameter integer RETURN_AGE = 4096,       // in force without a boot word; the same number in dsdv_eng_rr_e, _split and dsdv_eng_rr
+`else
     parameter integer RETURN_AGE = 1536,
+`endif
     parameter [29:0] PCBASE = 30'd0,
     parameter integer XQ_MUT = 0,
     parameter integer CFG_MUT = 0
