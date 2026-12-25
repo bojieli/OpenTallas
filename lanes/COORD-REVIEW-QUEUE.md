@@ -105603,3 +105603,4 @@ intel3: ok
   4 serdes clb45: DRC-TRUTH-POOL runs strict drc_truth on the whole report (30 Lef58EolKeepOut M4-M7 rows kept as candidates; verdict from geometry), ~2 h on epyc8 at 90 GB.
   5 t36: db pins vs plan taps (hub pin dump): db has clk and clk_t1..clk_t75, 76 of 76 by name; 19 of them sit 0.512 um off their plan position. DIE-S81 judges grid snap, so the plan row only removes clk_t76..clk_t115 from clock.taps and landing_contract.collector_tree.taps (goes into T15/T16); I re-run the pin fit on that plan when DIE-S81 sends path+sha. die_keepout (4 relay spots 0.80 um from a tap column) unaffected, rechecked after the row.
   6 t42 (slice t42__cl4bd1432c line): tree copy to epyc7 verified; waits for epyc7's gate.
+- OPS-LANE 18:41 PST trend: epyc10 scratch2 271494 MB (floor 50 GB), epyc14 scratch2 208545 MB (floor 150 GB).
