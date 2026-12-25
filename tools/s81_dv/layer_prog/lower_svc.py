@@ -361,11 +361,12 @@ SO_INPUT_GAP = dict(
 SO_ALLQ_GAP = dict(
     module='entry PVSO ingress + on-die half exchange (RTLGAP-SO, ALLQ die)',
     port='entry pv words (E tiles 0..7 / W tiles 8..15) -> per-half transpose -> SMJ kind 5 + 16 operand frames on q',
-    missing='G10 cross-die exchange is NOT needed (ALLQ: all 512 dims on this die, bench_allq). Remaining HW: (1) bind '
-            'the transposer/serializer (codex/s81-pv-so-assembly-1021 dsdv_pv_so_ingress) at BOTH entries, each for its '
-            'half\'s 8 heads; (2) the half exchange XH of the other half\'s 8-head 256-b record halves on existing lanes '
-            '(W->E: tq_05_07 dn, fc_07_09 score gather, tr_09_11 return; E->W: tq_11_09, pr_09_07 P-path lane, tr_07_05), '
-            '320 records each way, concurrent with the drain; (3) SOT14 booking dates + deferred END. The programme '
+    missing='G10 cross-die exchange is NOT needed (ALLQ: all 512 dims on this die, bench_allq). The hardware is in the entry slice '
+            '(rtl/dsrom_sys/s81_dv/pv_so/dsdv_svc_rs_pvso_entry.sv, PVSO_ENABLE): dsdv_pv_half_join_h8 joins the own half with the other '
+            'entry\'s half (562 b words over the lanes attn svc_05 <-> svc_11, 320 records each way), dsdv_pv_so_ingress_h8 stores the records '
+            'and issues the SO job. Remaining, programme only: the private CFG frame of dsdv_pv_so_program_h8 with the four window starts '
+            '(local_first, peer_first, local_first1, peer_first1; 16 b each) dated from the lanes of the plan, SOT14 booking dates + '
+            'deferred END. Not benched yet: the exchange over lanes of real length. The programme '
             '(so_frames: SMJ kind 5 + 16 operand frames, 534 words; per half 6 + 8 x 33 = 270) is lowered and '
             'bench-proven on the 16 real SM shares with the RTL P.V (bench_so).')
 
