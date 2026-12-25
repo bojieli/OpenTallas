@@ -1,15 +1,17 @@
 {
  "dsfd_coll_lane_e_safe8_ntf.lef": {
   "base_sha256": "7dd372f620449413c670bf693fe160917de2f24f6d985ca14c7d21ebc409be63",
-  "sha256": "ea957b8472c634a82ed62dc0a504296443393c9ba5ae0b459f6196b1925dd420",
-  "md5": "5fab0279d555a5b3d9deda4606778179",
-  "source": "FABLE-FIX-S81-LEPE 11-19 DRT-0073: ck[0] is an interior M5 pin under the blanket M6 OBS; abstract_detail.py splice --pin-window-um 1.0 --top-layer M7 on the signed routed ODB (window 2.05 x 2.53 um on M6, exact core metal kept: 0.99 of 5.18 um2); receipt dsfd_coll_lane_e_safe8_ntf.splice.json"
+  "sha256": "b9ade13ac7b9313e5efe0b794381ab748fac84a3a410058bbe2868c6a246cb62",
+  "md5": "61ebd307708ba700d56c10a9b4173d31",
+  "external": true,
+  "source": "ABSTRACT-EXPORT 12-18 (owner: fix abstracts at source from the signed DB): exact M4-M6 view of counted ODB 78b18bc6b81d for dsfd_coll_lane_e_safe8_ntf (abstract_exact.py form, layers M5,M6, receipt verdict OK, pin_eol {}; formed on the lef_override base, replaces the old override row); store = content-addressed outside git. abstract_exact.add_cut_obs (41fbf403) on efed0859240cc1e3119847cd11972d3e6eb41bf7c594ffe037f76166e158a3a1 with cuts SHA256 9f22c8d380e3bb08c05bab623a60371f39a5865830c346430f3754071f5edc49 from signed ODB"
  },
  "dsfd_coll_lane_w_safe8_ntf.lef": {
   "base_sha256": "5774eb26b80a8a599a63560deef08bdca8e9a50cc5085ab7459db17e998329bf",
-  "sha256": "558ead4d85b6f4bc15046f2ee75834183bcc8ac72e95da81f0aa2cefb03e6af1",
-  "md5": "ccfd26ab6b2777bc7192cf50eff55516",
-  "source": "FABLE-FIX-S81-LEPE 11-19 DRT-0073: ck[0] is an interior M5 pin under the blanket M6 OBS; abstract_detail.py splice --pin-window-um 1.0 --top-layer M7 on the signed routed ODB (window 2.05 x 2.53 um on M6, exact core metal kept: 0.99 of 5.18 um2); receipt dsfd_coll_lane_w_safe8_ntf.splice.json"
+  "sha256": "03271a8398bfd4258c4f5563990e005aac4a8b7450d1b175b00eba039907e845",
+  "md5": "5d5c8c8be743823761e078ac104e0acb",
+  "external": true,
+  "source": "ABSTRACT-EXPORT 12-18 (owner: fix abstracts at source from the signed DB): exact M4-M6 view of counted ODB 1dd595852586 for dsfd_coll_lane_w_safe8_ntf (abstract_exact.py form, layers M5,M6, receipt verdict OK, pin_eol {}; formed on the lef_override base, replaces the old override row); store = content-addressed outside git. abstract_exact.add_cut_obs (41fbf403) on bd711bad210bbc92150c1f7216503dddb20ffa813f8811b05733ccb0799b9d17 with cuts SHA256 9f22c8d380e3bb08c05bab623a60371f39a5865830c346430f3754071f5edc49 from signed ODB"
  },
  "qfd_dv_s8x_vmr.lef": {
   "base_sha256": "6dd379d21ce4d095f3b08683b4d0124ba1d3fb057d4787fc54daa28196ae270b",
@@ -19,15 +21,17 @@
  },
  "dsdv_bksel_c.lef": {
   "base_sha256": "30d472575082edf355f9f2f1e4abde2b39295ec789457fd2c284e91afb0a3a0b",
-  "sha256": "9fcbb88a49d685110fa4e211fdc67a73fbe5b3c796cf1ff6ff06a4d0388c8fd1",
-  "md5": "4da5ef62a1aeff0a8d424b95eec5ec2b",
-  "source": "S81-BKSEL-R6 11-21 DRT-0073 (bk_sel__t2 GRT pin access, also alone in porous_views probe): the clock pin is the only 0.048-um M5 pin of the signed view (the child clock was routed wide), at the outline edge under the blanket M1-M6 OBS, and TritonRoute finds no access point; every 0.024-um data pin has access. The PORT rect is narrowed to the 0.024-um on-track centre of the same signed metal: ck[0] M5 386.388..386.436 -> 386.400..386.424 (view bksel_c_qrx_1117). Probe of the corrected view: 0 DRT-0073. Pins/OBS/SIZE/PG otherwise byte-identical; netlist, Liberty, LEC untouched. || DSDV-PG 12-06 PWR-PRECHECK UNPOWERED (bk_sel__t2): the signed view carried one blanket OBS rect on M6 over M5 supply pins, so no tile strap or pg_macro_jog could reach them; abstract_detail.py splice (bloat 0) of the SAME signed routed ODB replaces only the M6 OBS with the exact metal (M6 10435 rects); check_ok, pins identical; receipt dsdv_bksel_c.splice.json. Static plan-stage pg_precheck: UNPOWERED -> PARTIAL. The clock-pin narrowing above is kept (same one line)."
+  "sha256": "e63805a7e0039b68d51086ae7347193f07059ff445d1444b31845cf288cf9489",
+  "md5": "a991e6e6512a801746f2e8dedb58c299",
+  "external": true,
+  "source": "QRX 1117 counted ODB e1f3b821e2ab for dsdv_bksel_c. 24nm clock strip, bloat 0 detail and restricted QRX pin stacks. abstract_exact.py form (41fbf403) M4,M5,M6 with cuts SHA256 921be6d1e66a31962254856e2dee6a670c659ffc967bcbf78a34cf69bdcbe7b5. 3487 V4, 631 V5, zero exposed metal, zero pin EOL findings."
  },
  "dsdv_bksel_q.lef": {
   "base_sha256": "11447d06bb79742f78bcf1ecf500c0ab0c3fe63a24fb9a72c72194ae08040772",
-  "sha256": "59283d186cfe080fcb79f4079d4a266cb5536ee21f1f389ed5e4de8840e5889e",
-  "md5": "21fe7eadfe3c77a1bdad044c13dc658a",
-  "source": "S81-BKSEL-R6 11-21 DRT-0073 (bk_sel__t2 GRT pin access, also alone in porous_views probe): the clock pin is the only 0.048-um M5 pin of the signed view (the child clock was routed wide), at the outline edge under the blanket M1-M6 OBS, and TritonRoute finds no access point; every 0.024-um data pin has access. The PORT rect is narrowed to the 0.024-um on-track centre of the same signed metal: ck M5 304.548..304.596 -> 304.560..304.584 (view bksel_eco3_1117). Probe of the corrected view: 0 DRT-0073. Pins/OBS/SIZE/PG otherwise byte-identical; netlist, Liberty, LEC untouched. || DSDV-PG 12-06 PWR-PRECHECK UNPOWERED (bk_sel__t2): the signed view carried one blanket OBS rect on M6+M7 over M5 supply pins, so no tile strap or pg_macro_jog could reach them; abstract_detail.py splice (bloat 0) of the SAME signed routed ODB replaces only the M6+M7 OBS with the exact metal (M6 44381 rects, M7 16617 rects); check_ok, pins identical; receipt dsdv_bksel_q.splice.json. Static plan-stage pg_precheck: UNPOWERED -> PARTIAL. The clock-pin narrowing above is kept (same one line)."
+  "sha256": "c64422b30fa748852497f1235bf6acd8cfeaacf959dfaa4425109385d24a41d5",
+  "md5": "491b1515594ea32c1540f6cbe6756968",
+  "external": true,
+  "source": "ABSTRACT-EXPORT 12-18 (owner: fix abstracts at source from the signed DB): exact M4-M6 view of counted ODB ac34039bf1b1 for dsdv_bksel_q (abstract_exact.py form, layers M5, receipt verdict OK, pin_eol {}; formed on the lef_override base, replaces the old override row); store = content-addressed outside git. abstract_exact.add_cut_obs (41fbf403) on 49a6d702c2fba218b82bd72af22c7b52f02f25f5f7330913c0d69ca0bf337234 with cuts SHA256 a801f21a289e295266fe5069ef909e2baeb651e8661d725a5bac320c13e7cdfd from signed ODB"
  },
  "qkd_kvs_ctl.lef": {
   "base_sha256": "a2df4fbd0f8428d0677ef48284f5c8933e53c4586bd4e7e3a01bf0136d98c1aa",
@@ -49,9 +53,10 @@
  },
  "dsdv_gunit_l1f_bf.lef": {
   "base_sha256": "34e6eb67639471426eae4b6353b5844f17e59fe15f1dbf79205c3a28d87f543f",
-  "source": "DSDV-PG 12-06 PWR-PRECHECK UNPOWERED (gunit__t1): the signed view carried one blanket OBS rect on M6 over M5 supply pins, so no tile strap or pg_macro_jog could reach them; abstract_detail.py splice (bloat 0) of the SAME signed routed ODB replaces only the M6 OBS with the exact metal (M6 114820 rects); check_ok, pins identical; receipt dsdv_gunit_l1f_bf.splice.json. Static plan-stage pg_precheck: UNPOWERED -> PARTIAL.",
-  "sha256": "3f280d68d3da95bd9ca6cc467ee7d892a86b4d5d20216c0809a61077fa3dd342",
-  "md5": "da63829681195d4117c0b4985f806bb7"
+  "sha256": "fa6623e924b7eab1aa6b9667c2d60adadecf4dd27f8d59a81dc9d888f707fe4d",
+  "md5": "039703716527df47f745f344c1da2119",
+  "external": true,
+  "source": "ABSTRACT-EXPORT 12-18 (owner: fix abstracts at source from the signed DB): exact M4-M6 view of counted ODB 5a662c50270a for dsdv_gunit_l1f_bf (abstract_exact.py form, layers M4,M5, receipt verdict OK, pin_eol {}; formed on the lef_override base, replaces the old override row); store = content-addressed outside git. abstract_exact.add_cut_obs (41fbf403) on 43ee63558d151bb47f8a6a21b0163cb84e8c852f8c53352722b8bda01d61e4bd with cuts SHA256 8a36bef8a9340a4cec54940e77f7fca25e10ecd62f38a85916590a1ff2284140 from signed ODB"
  },
  "qkd_ahub.lef": {
   "base_sha256": "47752058bbde46b826838824a8232553be62de539fdb9566c7a1f824d3c2758d",

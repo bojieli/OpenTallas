@@ -80,6 +80,25 @@ def test_receipt_only_when_used(tmp_path, monkeypatch):
 FIVE_OVERRIDDEN = ("dsdv_bksel_c.lef", "dsdv_bksel_q.lef", "dsdv_gunit_l1f_bf.lef", "dsfd_coll_lane_e_safe8_ntf.lef", "dsfd_coll_lane_w_safe8_ntf.lef")
 
 
+def test_five_reformed_views_bind_the_counted_source_databases():
+    # Independent of the store and of the corrected view digests. A view
+    # regenerated for the same macro must still come from its counted ODB.
+    expected = {
+        "dsdv_bksel_c.lef": "e1f3b821e2ab8dfd9e4bfac2b27794de9892e3393ce2318fbce85183a4afc3ca",
+        "dsdv_bksel_q.lef": "ac34039bf1b1d98894b9777d4a8a6c4368e9408136a96b880c572ccd59bb3993",
+        "dsdv_gunit_l1f_bf.lef": "5a662c50270a42a94c687ba04df7ae79649a77abcc7094ecb37c3deb86ee31fb",
+        "dsfd_coll_lane_e_safe8_ntf.lef": "78b18bc6b81dcc6200728590678dce9ba782d5ece66059a2fff925c7146831ff",
+        "dsfd_coll_lane_w_safe8_ntf.lef": "1dd595852586df8c17a93935cc315f8187a626e53156abeaf10481382ba44bf2",
+    }
+    assert set(expected) == set(FIVE_OVERRIDDEN)
+    rows = json.loads((L.DIR / "map.json").read_text())
+    manifest = (L.DIR / "EXTERNAL-VIEWS.tsv").read_text().splitlines()[1:]
+    for name, source in expected.items():
+        view = rows[name]["sha256"]
+        matches = [line.split("\t")[1:5] for line in manifest if line.startswith(view + "\t")]
+        assert matches == [[rows[name]["md5"], rows[name]["base_sha256"], source, Path(name).stem]], name
+
+
 def setup_external(tmp_path, monkeypatch, base="BASE\n", new="NEW\n"):
     d, p = setup(tmp_path, monkeypatch, base, new)
     store = tmp_path / "store"; store.mkdir()
@@ -124,8 +143,27 @@ def test_map_external_rows_are_pinned_and_do_not_shadow_existing_rows():
     for k, v in ext.items():
         assert len(v["sha256"]) == 64 and len(v["md5"]) == 32 and len(v["base_sha256"]) == 64 and v["sha256"] != v["base_sha256"], k
         assert not (here / k).exists(), k
-    for k in FIVE_OVERRIDDEN:
-        assert not rows[k].get("external"), k      # COORD 12-18: kept on their corrected-LEF rows until re-formed views are probed (follow-up PR)
+    # Gate on the unchanged PLAN view. The new hashes include the signed
+    # core's cut OBS and its metal and pin corrections, including the QRX C clock.
+    ovr = {
+        "dsdv_gunit_l1f_bf.lef": ("34e6eb6763947142", "fa6623e924b7eab1", {"V4": 2882, "V5": 494}),
+        "dsdv_bksel_c.lef": ("30d472575082edf3", "e63805a7e0039b68", {"V4": 3487, "V5": 631}),
+        "dsdv_bksel_q.lef": ("11447d06bb79742f", "c64422b30fa74885", {"V4": 725, "V5": 11}),
+        "dsfd_coll_lane_e_safe8_ntf.lef": ("7dd372f620449413", "b9ade13ac7b9313e", {"V4": 2218, "V5": 29}),
+        "dsfd_coll_lane_w_safe8_ntf.lef": ("5774eb26b80a8a59", "03271a8398bfd425", {"V4": 2218, "V5": 29}),
+    }
+    assert set(ovr) == set(FIVE_OVERRIDDEN)
+    for k, (base, new, counts) in ovr.items():
+        assert rows[k]["external"] and rows[k]["base_sha256"].startswith(base) and rows[k]["sha256"].startswith(new), k
+        view = L.store_dir() / rows[k]["sha256"] / k
+        if view.is_file():
+            import abstract_exact as AE
+            raw = view.read_bytes()
+            assert hashlib.sha256(raw).hexdigest() == rows[k]["sha256"], k
+            assert hashlib.md5(raw).hexdigest() == rows[k]["md5"], k
+            obs = AE.existing_cut_obs(raw.decode().splitlines())
+            assert {layer: len(rects) for layer, rects in obs.items()} == counts, k
+        assert not (here / (k[:-4] + ".splice.json")).exists(), k       # the old corrected LEFs and receipts are gone (git history keeps them)
 
 
 def test_external_row_with_non_hex_sha_is_refused(tmp_path, monkeypatch):

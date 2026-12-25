@@ -7,6 +7,7 @@ from pathlib import Path
 
 import pytest
 
+import abstract_exact as AE
 import lef_override as LO
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -14,8 +15,10 @@ CASES = [("dsdv_bksel_c.lef", "ck[0]", "physical/die_plan/s81/cores/views/bksel_
          ("dsdv_bksel_q.lef", "ck", "physical/die_plan/s81/cores/views/bksel_eco3_1117/dsdv_bksel_q/dsdv_bksel_q.lef")]
 
 
-def _head(text):
-    return text[:text.index("\n  OBS\n")]
+# The full narrowed PORT in nm. Re-forming the view may add smaller via
+# enclosures, but those must not widen the clock strip or replace its full span.
+CLOCK_PORT = {"ck[0]": (386400, 129120, 386424, 129600),
+              "ck": (304560, 647520, 304584, 648000)}
 
 
 def _obs_rects(text, layer):
@@ -24,64 +27,60 @@ def _obs_rects(text, layer):
     return len(re.findall(r"RECT", b.group(1))) if b else 0
 
 
-def _m5_rect(text, pin):
-    m = re.search(r"  PIN " + re.escape(pin) + r"\n.*?LAYER M5 ;\n\s*RECT\s+([\d.]+) ([\d.]+) ([\d.]+) ([\d.]+) ;", text, re.S)
-    assert m, pin
-    return tuple(map(float, m.groups()))
+def _check_clock(text, pin):
+    rects = [r for layer, r in AE.non_pg_pins(text.splitlines()).get(pin, ()) if layer == "M5"]
+    expected = CLOCK_PORT[pin]
+    assert expected in rects, (pin, rects)
+    x0, y0, x1, y1 = expected
+    assert all(x0 <= a < c <= x1 and y0 <= b < d <= y1 for a, b, c, d in rects), (pin, rects)
+
+
+@pytest.mark.parametrize("pin", CLOCK_PORT)
+def test_narrow_clock_rejects_widening_and_neighbor_substitution(pin):
+    # Runs even when the content-addressed store is absent.
+    x0, y0, x1, y1 = CLOCK_PORT[pin]
+    rect = f"    RECT  {x0/1000} {y0/1000} {x1/1000} {y1/1000} ;"
+    wide = f"    RECT  {(x0-12)/1000} {y0/1000} {(x1+12)/1000} {y1/1000} ;"
+    text = f"  PIN {pin}\n    LAYER M5 ;\n{rect}\n  END {pin}\n"
+    _check_clock(text, pin)
+    for invalid in (text.replace(rect, wide), text.replace(rect, rect+"\n"+wide),
+                    text.replace(rect, "") + text.replace(pin, "neighbor")):
+        with pytest.raises(AssertionError):
+            _check_clock(invalid, pin)
+
+
+def _store_view(name):
+    """the re-formed view from the content-addressed store (not in git); skip where this host does not carry it"""
+    row = json.loads((LO.DIR / "map.json").read_text())[name]
+    assert row["external"]
+    f = LO.store_dir() / row["sha256"] / name
+    if not f.is_file():
+        pytest.skip("store view not on this host")
+    b = f.read_bytes()
+    assert hashlib.sha256(b).hexdigest() == row["sha256"] and hashlib.md5(b).hexdigest() == row["md5"]
+    return row, f.read_text()
 
 
 @pytest.mark.parametrize("name,pin,base_rel", CASES)
-def test_corrected_bksel_lef_matches_map_and_narrows_only_the_clock_pin(name, pin, base_rel):
-    new = LO.DIR / name
-    row = json.loads((LO.DIR / "map.json").read_text())[name]
-    b = new.read_bytes()
-    assert hashlib.sha256(b).hexdigest() == row["sha256"] and hashlib.md5(b).hexdigest() == row["md5"]
-    x0, y0, x1, y1 = _m5_rect(new.read_text(), pin)
-    assert abs((x1 - x0) - 0.024) < 1e-9
-    assert round(((x0 + x1) / 2 * 1000) % 12) == 0     # centre on the 0.024-um half-pitch grid of the 0.048 M5 tracks
+def test_reformed_bksel_view_keeps_the_narrowed_clock_pin_and_is_gated_by_the_plan_view(name, pin, base_rel):
+    row, text = _store_view(name)
     base = ROOT / base_rel
-    if not base.is_file():
-        pytest.skip("plan view not in this checkout")
-    assert hashlib.sha256(base.read_bytes()).hexdigest() == row["base_sha256"]
-    # DSDV-PG 12-06: the row also replaces the blanket upper-layer OBS by the exact metal of the signed routed ODB (PWR-PRECHECK
-    # UNPOWERED: M5 supply pins sealed under one M6 / M7 OBS rect); everything before the OBS section still differs by one line
-    old, cur = _head(base.read_text()).splitlines(), _head(new.read_text()).splitlines()
-    assert len(old) == len(cur)
-    diff = [(a, c) for a, c in zip(old, cur) if a != c]
-    assert len(diff) == 1                               # only the clock PORT rect changed outside the OBS section
-    ox0, oy0, ox1, oy1 = _m5_rect(base.read_text(), pin)
-    assert abs((ox1 - ox0) - 0.048) < 1e-9 and (oy0, oy1) == (y0, y1)
-    assert ox0 < x0 < x1 < ox1                          # a subset of the signed metal
+    if base.is_file():
+        assert hashlib.sha256(base.read_bytes()).hexdigest() == row["base_sha256"]      # the gate is the PLAN view, as before
+    _check_clock(text, pin)
 
 
-DETAILED = [("dsdv_bksel_q.lef", ("M6", "M7"), "physical/die_plan/s81/cores/views/bksel_eco3_1117/dsdv_bksel_q/dsdv_bksel_q.lef"),
-            ("dsdv_bksel_c.lef", ("M6",), "physical/die_plan/s81/cores/views/bksel_c_qrx_1117/dsdv_bksel_c/dsdv_bksel_c.lef"),
-            ("dsdv_gunit_l1f_bf.lef", ("M6",), "physical/die_plan/s81/cores/views/dsdv_gunit_l1f_bf_signed_1116/dsdv_gunit_l1f_bf.lef")]
+DETAILED = [("dsdv_bksel_q.lef", ("M6", "M7"), ("M5",)), ("dsdv_bksel_c.lef", ("M6",), ("M4", "M5")), ("dsdv_gunit_l1f_bf.lef", ("M6",), ("M4", "M5"))]
 
 
-@pytest.mark.parametrize("name,layers,base_rel", DETAILED)
-def test_detailed_upper_layer_obs_rows_keep_pins_and_lower_obs(name, layers, base_rel):
-    """DSDV-PG 12-06 (bk_sel__t2 / gunit__t1 PWR-PRECHECK UNPOWERED): exact OBS on the layers above the M5 supply pins, from the
-    signed routed ODB; the receipt names the base, the map row the shipped file."""
-    new = LO.DIR / name
-    row = json.loads((LO.DIR / "map.json").read_text())[name]
-    rec = json.loads((LO.DIR / name.replace(".lef", ".splice.json")).read_text())
-    assert hashlib.sha256(new.read_bytes()).hexdigest() == row["sha256"] and hashlib.md5(new.read_bytes()).hexdigest() == row["md5"]
-    assert rec["base_sha256"] == row["base_sha256"] and rec["check_ok"] and rec["detail_pins_equal_base"]
-    assert tuple(rec["layers_detailed"]) == layers
-    text = new.read_text()
+@pytest.mark.parametrize("name,layers,exact_now", DETAILED)
+def test_reformed_view_keeps_exact_upper_obs_and_blanket_m1_m3(name, layers, exact_now):
+    """DSDV-PG 12-06 exact OBS above the M5 supply pins (PWR-PRECHECK) is kept (> 1000 rects, no blanket rect); M1-M3 stay one blanket rect each;
+    the layers abstract_exact replaced on 12-18 (receipt layers, only the blanket-qualified ones) are exact now, not blanket"""
+    _row, text = _store_view(name)
     for lay in layers:
-        assert _obs_rects(text, lay) == rec["rects"][lay] > 1000          # no blanket rect left, and enough rects for pg_macro_jog
-    for lay in ("M1", "M2", "M3", "M4", "M5"):
-        assert _obs_rects(text, lay) == 1                                  # lower layers stay blanket
-    base = ROOT / base_rel
-    if not base.is_file():
-        pytest.skip("plan view not in this checkout")
-    assert hashlib.sha256(base.read_bytes()).hexdigest() == row["base_sha256"]
-    old, cur = _head(base.read_text()).splitlines(), _head(text).splitlines()
-    assert len(old) == len(cur) and sum(a != c for a, c in zip(old, cur)) <= 1     # at most the earlier clock-pin narrowing
-    for lay in ("M1", "M2", "M3", "M4", "M5"):
-        b = re.search(r"\n  OBS\n(.*?)\n  END\n", base.read_text(), re.S).group(1)
-        c = re.search(r"\n  OBS\n(.*?)\n  END\n", text, re.S).group(1)
-        pat = r"LAYER " + lay + r" ;\n\s*RECT [^;]+;"
-        assert re.search(pat, b).group(0).split() == re.search(pat, c).group(0).split()
+        assert _obs_rects(text, lay) > 1000, lay
+    for lay in ("M1", "M2", "M3"):
+        assert _obs_rects(text, lay) == 1, lay
+    for lay in exact_now:
+        assert _obs_rects(text, lay) > 1, lay
