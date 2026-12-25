@@ -105811,3 +105811,5 @@ intel3: ok
   - epyc7 pid 2168104 462 h lane CODEX-AC (last post 426 h ago): bash watch_sta.sh epyc7
   - epyc9 pid 1849711 462 h lane CODEX-AC (last post 426 h ago): bash watch_sta.sh epyc9
 - OPS-LANE 19:17 PST trend: epyc10 scratch2 220101 MB (floor 50 GB), epyc14 scratch2 178023 MB (floor 150 GB).
+- 2026-12-25 03:17 UTC FFEXACT renewed-glider SWAP kit=/srv/opentallas-scratch2/claude/SIGN-S81-1222/rebuild/serdes__t1__clfe1f0815/gen/serdes__t1__clfe1f0815 modules=ot_s81_kp4_dchn:cc493b64ea79->8bc587a4f5b9 reason=FF-LIB-EXACT (FUNC-DEFECTS 11-30): superseded _ff.lib carried no real FF model (
+- 2026-12-24 19:17 PST DONE 19:17 hourly: 655 any / 501 current (+0 / +0 vs 18:05). VIS-COVERAGE: 413/520 types with a verdict (79%); PROBE-PASS 12 [-> COORD] commit rc=0. cur/any delta shown vs previous hour.
