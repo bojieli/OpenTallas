@@ -4,7 +4,7 @@
   "max": 144
  },
  "COUNT-ALIAS.tsv": {
-  "last": 21,
+  "last": 22,
   "max": 22
  },
  "COUNT-DO-NOT-COUNT.tsv": {
@@ -24,8 +24,8 @@
   "max": 1438
  },
  "DIE-BOUND.tsv": {
-  "last": 128,
-  "max": 128
+  "last": 129,
+  "max": 129
  },
  "DIE-OBLIGATION.tsv": {
   "last": 632,
@@ -76,8 +76,8 @@
   "max": 1
  },
  "evidence/PIN-GAP-RESULTS.tsv": {
-  "last": 753,
-  "max": 753
+  "last": 754,
+  "max": 754
  },
  "evidence/S81-DRC-SWEEP-RESULTS.tsv": {
   "last": 15,
