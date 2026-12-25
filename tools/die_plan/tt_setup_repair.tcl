@@ -562,6 +562,8 @@ if {$w0 < $mg || $ot_tt_design || $ot_ls || ($ot_ms && $ot_ms_h0 < $ot_ms_hm)} {
     # OVERLAP-FIX 12-24 (QC-PIPE-RTL / COORD, glue g2: 6 wire* repair buffers left overlapping 4 locked taps and each other, check_placement rc 1, the router never repairs it):
     # no db leaves this step with an overlap.  Moves only movable cells (PLACED, not tap / fill / macro / clock) to the nearest free site; the GRT incremental
     # route session is still open here, so the nets of the moved cells are routed by the -end_incremental below.  A pair with no movable cell, or anything left = stop (exit 6, db saved).
+    # What run_kit.sh does with that exit 6: CTS stage = FAIL_POSTCTS CTS_REPAIR_TCL_ERROR (step rc 6), rc 4, the kit STOPS, 4_cts.odb stays unrepaired (a kit with known overlaps must
+    # not go on); GRT stage = FALLBACK, 5_1_grt.odb stays the unrepaired db and the kit goes on, the log carries `OVERLAP LEFT <n>` and the check_placement before detailed route catches it.
     set ::ot_ov_stop ""
     if {[file exists /work/ot_overlap_fix.tcl]} {
       source /work/ot_overlap_fix.tcl

@@ -2,7 +2,7 @@
 
 Static part (always runs): the helper is staged into every kit that stages tt_setup_repair.tcl, the step sources it inside its GRT incremental-route
 session, a failure stops the step (exit 6) and saves the db.  Executed part (needs OpenROAD): tiny db cases for every limit / class filter / coordinate /
-check of the helper, 8 + 35 mutants of the helper (each must change the outcome of a case), the NEW BLOCK of tt_setup_repair.tcl cut out of the real file and
+check of the helper, 41 mutants of the helper (each must change the outcome of a case), the NEW BLOCK of tt_setup_repair.tcl cut out of the real file and
 run on the tiny db (helper present: fixed, or exit 6 with <ODB>.overlap_fail.odb; helper absent: the SKIPPED line), and the generated run_kit.sh's CTS and
 GRT steps executed with a stub openroad that exits 6 (no openroad needed for those).
 OpenROAD: `openroad` on PATH (with /OpenROAD-flow-scripts/flow/platforms/asap7/lef, or OVF_PLATFORM_LEF), or OT_OVF_CMD = a shell template with {work} (a dir holding
@@ -44,7 +44,7 @@ def test_step_runs_the_fix_inside_the_open_incremental_route_session_and_stops_o
     assert i_ref < i_fix < i_end          # after the last legalization, before the route session ends (moved cells' nets are routed)
     assert "-fail_db" in TT[i_fix:i_fix + 200]
     stop = TT[TT.index('if {[info exists ::ot_ov_stop]'):]
-    assert "exit 6" in stop[:400]         # a failure stops the step; run_kit.sh keeps the unrepaired db (FALLBACK)
+    assert "exit 6" in stop[:400]         # a failure stops the step (CTS stage: run_kit.sh FAIL_POSTCTS CTS_REPAIR_TCL_ERROR rc 6 -> rc 4, the kit stops, 4_cts.odb unrepaired; GRT stage: FALLBACK, goes on, 'OVERLAP LEFT <n>' in the log)
     assert stop.index("exit 6") < stop.index("write_db $out")   # and no db is written as the kept result
     assert "OT_OVERLAP_FIX SKIPPED" in TT     # an old kit without the helper says so loudly
 
@@ -137,20 +137,20 @@ def test_unmovable_cells_stop_the_stage_and_save_the_db(tmp_path, case, status):
     assert r["rc"] == 1 and "OT_OVERLAP_FIX FAIL" in r["msg"] and r["faildb"]
     # the stage refuses BEFORE any move ("no movable cell"): ODB itself would refuse to move a FIRM / LOCKED instance, but with another message, after the attempt
     assert "1 overlap(s) with no movable cell" in r["msg"], r["msg"]
+    assert "OVERLAP LEFT 1\n" in r["out"]     # the log line that lets a kit which goes on (GRT-stage FALLBACK) be caught by the check_placement before detailed route
     assert r["insts"][name] == (486, 1620, status)        # nothing moved
     assert r["overlaps"] == 1
 
 
 def test_no_free_site_stops(tmp_path):
     r = _run(tmp_path, "nofree", SRC)
-    assert r["rc"] == 1 and "no free site" in r["msg"] and r["faildb"]
+    assert r["rc"] == 1 and "no free site" in r["msg"] and r["faildb"] and re.search(r"OVERLAP LEFT [1-9]\d*\n", r["out"])
 
 
 def test_offgrid_cell_alone_returns_early_without_check_placement(tmp_path):
-    # no overlap: the helper returns before check_placement ("db untouched"); the independent check_placement still reads rc 1.  This is the scope of the
-    # helper (overlaps), NOT a check that the db is legal: the case below reaches check_placement.
+    # no overlap of its scope: the helper moves nothing, but it must NOT call the db untouched while check_placement reports an error: 'OVERLAP NOT COVERED: n'
     r = _run(tmp_path, "offgrid", SRC)
-    assert r["rc"] == 0 and "db untouched" in r["out"] and r["cp"] == 1 and r["overlaps"] == 0
+    assert r["rc"] == 0 and "OVERLAP NOT COVERED: 1\n" in r["out"] and "(db untouched)" not in r["out"] and r["cp"] == 1 and r["overlaps"] == 0
 
 
 def test_check_placement_rc_stops_the_stage_after_a_fixed_overlap(tmp_path):
@@ -158,7 +158,7 @@ def test_check_placement_rc_stops_the_stage_after_a_fixed_overlap(tmp_path):
     r = _run(tmp_path, "cp_after_fix", SRC)
     assert r["rc"] == 1 and "0 overlap(s) left, check_placement rc 1" in r["msg"] and r["faildb"] and r["overlaps"] == 0 and r["cp"] == 1
     assert r["insts"]["wire1"][:2] == (648, 1620)         # the overlap was fixed first
-    assert "left 0 check_placement_rc 1" in r["out"]
+    assert "left 0 check_placement_rc 1" in r["out"] and "OVERLAP LEFT 0\n" in r["out"]
 
 
 @pytest.mark.parametrize("cls,master", [("FILL", "FILLERxp5"), ("DECAP", "DECAPx1"), ("TAP_X", "custom TAP_X (not TAPCELL*)"), ("TAPCELL", "TAPCELL")])
@@ -179,9 +179,10 @@ def test_tall_cell_blocks_both_of_its_rows(tmp_path):
 
 def test_two_row_placed_cell_overlapping_a_tap_is_outside_the_sweep(tmp_path):
     # KNOWN SCOPE LIMIT, pinned so a change is seen: the sweep covers single-row cells only (header: "overlaps of single-row cells"), so a two-row PLACED cell
-    # on a tap is neither found nor moved and the helper returns 0 without check_placement; the independent check_placement reads rc 1.
+    # on a tap is neither found nor moved; the helper returns 0 but says OVERLAP NOT COVERED (check_placement rc 1) instead of "db untouched".
     r = _run(tmp_path, "tall_ovl", SRC)
-    assert r["rc"] == 0 and r["msg"] == "0" and "db untouched" in r["out"] and r["insts"]["tallV"][:2] == (540, 1620) and r["cp"] == 1
+    assert r["rc"] == 0 and r["msg"] == "0" and r["insts"]["tallV"][:2] == (540, 1620) and r["cp"] == 1
+    assert "OVERLAP NOT COVERED: 2\n" in r["out"] and "(db untouched)" not in r["out"]      # overlap (1) + padding (1) checks of check_placement
 
 
 def test_macro_off_the_row_grid_blocks_the_rows_it_covers(tmp_path):
@@ -193,7 +194,8 @@ def test_macro_off_the_row_grid_blocks_the_rows_it_covers(tmp_path):
 def test_macro_under_a_buffer_is_outside_the_sweep(tmp_path):
     # KNOWN SCOPE LIMIT, pinned: macros are skipped by the finder, so a buffer on a macro is not found; independent check_placement rc 1
     r = _run(tmp_path, "blk_find", SRC)
-    assert r["rc"] == 0 and "db untouched" in r["out"] and r["insts"]["bufB2"][:2] == (486, 1620) and r["cp"] == 1
+    assert r["rc"] == 0 and r["insts"]["bufB2"][:2] == (486, 1620) and r["cp"] == 1
+    assert re.search(r"OVERLAP NOT COVERED: [1-9]\d*\n", r["out"]) and "(db untouched)" not in r["out"]
 
 
 def test_site_alignment_left_edge_is_rounded_up_and_right_edge_down(tmp_path):
@@ -259,7 +261,7 @@ def test_move_that_changes_another_cell_stops_the_stage(tmp_path):
 def test_overlap_left_after_the_move_stops_the_stage_even_if_check_placement_is_silent(tmp_path):
     # simulated defects: the move does nothing and check_placement returns rc 0: only the helper's own sweep sees the one overlap left
     r = _run(tmp_path, "sab_scene", SRC, OVF_SAB="noop_blind")
-    assert r["rc"] == 1 and "1 overlap(s) left, check_placement rc 0" in r["msg"] and r["faildb"] and r["overlaps"] == 1
+    assert r["rc"] == 1 and "1 overlap(s) left, check_placement rc 0" in r["msg"] and r["faildb"] and r["overlaps"] == 1 and "OVERLAP LEFT 1\n" in r["out"]
 
 
 def test_unknown_option_is_an_error(tmp_path):
@@ -269,7 +271,8 @@ def test_unknown_option_is_an_error(tmp_path):
 
 # ---- mutants: every guard must change the outcome of a case (a guard that nothing observes is inert) -----------------------------------------------------
 def _sig(r):
-    return (r["rc"], r["msg"], r["faildb"], r["overlaps"], r["cp"], tuple(sorted(r["insts"].items())), tuple(sorted(r["info"].items())))
+    return (r["rc"], r["msg"], r["faildb"], r["overlaps"], r["cp"], tuple(sorted(r["insts"].items())), tuple(sorted(r["info"].items())),
+            tuple(l for l in r["out"].splitlines() if l.startswith("OVERLAP ") or "(db untouched" in l))
 
 
 def _edit(src, pairs):
@@ -326,6 +329,12 @@ MUTANTS = [
     ("other_cells_changed_guard_off", [("if {$other} { set fail \"$other other cells changed\" }", "")], "sab_scene", {"OVF_SAB": "other"}),
     ("final_check_left_ne0_to_gt1", [("$left != 0 ||", "$left > 1 ||")], "sab_scene", {"OVF_SAB": "noop_blind"}),
     ("check_placement_rc_dropped", [(" || $rc != 0)", ")")], "cp_after_fix", {}),
+    ("not_covered_line_dropped", [('puts "OVERLAP NOT COVERED: $cn"; ', '')], "offgrid", {}),
+    ("not_covered_says_untouched", [('if {$crc != 0} {', 'if {0} {')], "tall_ovl", {}),
+    ("not_covered_count_wrong", [('puts "OVERLAP NOT COVERED: $cn"', 'puts "OVERLAP NOT COVERED: 1"')], "tall_ovl", {}),
+    ("cp_count_not_summed", [("incr n $c }", "set n $c }")], "tall_ovl", {}),
+    ("overlap_left_line_dropped", [('    puts "OVERLAP LEFT $left"\n', '')], "firm", {}),
+    ("overlap_left_count_wrong", [('puts "OVERLAP LEFT $left"', 'puts "OVERLAP LEFT 0"')], "firm", {}),
     ("unknown_option_accepted", [("default {error \"ot_overlap_fix: unknown option $k\"}", "default {}")], "clean", {"OVF_ARGS": "-bogus 1"}),
 ]
 
@@ -385,6 +394,7 @@ def test_tt_step_with_an_unmovable_overlap_exits_6_and_writes_the_overlap_fail_d
     r = _tt(tmp_path, "firm")
     assert r["rc"] == 6, r["out"][-1200:]
     assert r["failodb"] and not r["written"] and not r["continued"]
+    assert "OVERLAP LEFT 1\n" in r["out"]       # in the step's own log (what the GRT-stage FALLBACK leaves behind)
     assert "OT_TT_SETUP_REPAIR OT_OVERLAP_FIX FAIL tt_setup_repair" in r["out"] and "OT_OVERLAP_FIX STOP: the step ends without a kept db" in r["out"]
 
 

@@ -32,6 +32,20 @@ proc ::ot_ov_movable {i} {
   if {[::ot_ov_on_clock $i]} { return 0 }
   return 1
 }
+# check_placement as (rc, error count): the count is the sum of the "<check> failed (N)" figures of its -verbose text (read through the string redirect;
+# an OpenROAD without it gives rc and count 1 when rc != 0)
+proc ::ot_ov_cp {} {
+  if {[catch {sta::redirect_string_begin}]} {
+    set rc [catch {check_placement -verbose}]
+    return [list $rc [expr {$rc != 0}]]
+  }
+  set rc [catch {check_placement -verbose}]
+  set txt [sta::redirect_string_end]
+  set n 0
+  foreach {all c} [regexp -all -inline {check failed \((\d+)\)} $txt] { incr n $c }
+  if {$rc != 0 && $n == 0} { set n 1 }
+  return [list $rc $n]
+}
 proc ::ot_ov_find {blk} {
   set rows [dict create]
   foreach i [$blk getInsts] {
@@ -112,7 +126,12 @@ proc ::ot_overlap_fix {stage args} {
   foreach {k v} $args { switch -- $k { -grt {set grt $v} -fail_db {set faildb $v} default {error "ot_overlap_fix: unknown option $k"} } }
   set blk [ord::get_db_block]; set dbu [$blk getDbUnitsPerMicron]
   set ov [::ot_ov_find $blk]
-  if {![llength $ov]} { puts "OT_OVERLAP_FIX $stage overlaps 0 (db untouched)"; return 0 }
+  if {![llength $ov]} {
+    # nothing of this helper's scope found: the db is only called untouched when check_placement agrees (two-row cells and macros are not swept here)
+    lassign [::ot_ov_cp] crc cn
+    if {$crc != 0} { puts "OVERLAP NOT COVERED: $cn"; puts "OT_OVERLAP_FIX $stage overlaps 0 (db untouched, but check_placement rc $crc: not covered by this helper)"; return 0 }
+    puts "OT_OVERLAP_FIX $stage overlaps 0 (db untouched)"; return 0
+  }
   set movers {}; set stuck 0
   foreach p $ov {
     lassign $p a b
@@ -146,10 +165,11 @@ proc ::ot_overlap_fix {stage args} {
     puts [format "OT_OVERLAP_FIX $stage moved [$i getName] old %.3f %.3f new %.3f %.3f disp %.3f um" [expr {$x0/double($dbu)}] [expr {$y0/double($dbu)}] [expr {$x1/double($dbu)}] [expr {$y1/double($dbu)}] $d]
   }
   set left [llength [::ot_ov_find $blk]]
-  set rc [catch {check_placement -verbose} cmsg]
+  lassign [::ot_ov_cp] rc cn
   puts "OT_OVERLAP_FIX $stage overlaps [llength $ov] moved [llength $movers] max_disp_um $maxd left $left check_placement_rc $rc"
   if {$fail eq "" && ($left != 0 || $rc != 0)} { set fail "$left overlap(s) left, check_placement rc $rc" }
   if {$fail ne ""} {
+    puts "OVERLAP LEFT $left"
     if {$faildb ne ""} { catch {write_db $faildb}; puts "OT_OVERLAP_FIX $stage failed db saved: $faildb" }
     error "OT_OVERLAP_FIX FAIL $stage: $fail"
   }
