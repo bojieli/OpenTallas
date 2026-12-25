@@ -1,0 +1,586 @@
+# S81 clock target per type and clock pin, FIRST VERSION. common register time TT 530 FF 405.9 ps after the common tree point; target_offset = common register time - inner delay; for measured leaves the target aims at FF (hold decides, setup has room): inner delay FF / tree ratio, moved only where a port group needs it for 60 ps margin; pin_lead = how far the die clock comes before the common register time (inner delay TT, tree-scaled in FF). A tree set for TT gives FF = TT x 0.766 (trial tree y7); FF_rest = register arrival left in FF after that. MISSING rows carry a provisional number, not a measurement. Leaf values: mean over all boundary registers where S81-LEAF-TIMING has them, else middle at the ring readers, slice and column values at the start registers, not yet at all data ports. Early and late are taken as given by the source; whether the clock pin window is inside them is not checked. PLANNED FF is TT x ratio, the constraint files use other FF values. Not shown that the tree reaches these targets. plan 09e022841308. DO_NOT_COUNT
+type	block_names	clock_pin	state	inner_TT_early	inner_TT_late	inner_FF_early	inner_FF_late	target_offset_TT	target_offset_FF_ideal	target_offset_FF_reachable	FF_rest	half_spread_TT	pin_lead_TT	pin_lead_FF	port_group_mean_TT_min_max	source	db_sha12	lane_for_missing
+bk_sel__t2	bk_sel	all	PLANNED	450.0	450.0	344.6	344.6	80.0	61.3	61.3	-0.0	0.0	450.0	344.6		to be built: plan row; FF = TT x 0.766		
+col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97	fE1_p1_b0	all	MISSING	419.9	419.9	322.8	322.8	108.5	83.1	83.1	0.0	0.0	421.5	322.8		median of 23 measured col pins, NOT measured for this type	d53b346e4e5e	S81-COL
+col_h10_r0_p1__t1__cl574cc59d__pv67036687	fE2_p1_b0	clk_t53	MEASURED	467.7	467.7	352.1	352.1	70.3	53.8	53.8	0.0	0.0	459.7	352.1		S81-COL START-PIN-COL-v1, start register only	6238d9779d74	
+col_h10_r0_p1__t1__cl574cc59d__pv67036687	fE2_p1_b0	clk_t111	MEASURED	406.0	406.0	303.7	303.7	133.5	102.2	102.2	0.0	0.0	396.5	303.7		S81-COL START-PIN-COL-v1, start register sf	6238d9779d74	
+col_h10_r0_p1__t1__cl574cc59d__pvb095fa2f	fW0_p1_b0	all	MISSING	419.9	419.9	322.8	322.8	108.5	83.1	83.1	0.0	0.0	421.5	322.8		median of 23 measured col pins, NOT measured for this type	d5e1b006d791	S81-COL
+col_h10_r0_p1__t1__cl574cc59d__pvd7af8531	fW1_p1_b0	clk_t140	MEASURED	457.3	457.3	344.9	344.9	79.7	61.0	61.0	0.0	0.0	450.3	344.9		S81-COL START-PIN-COL-v1, start register only	b3c4be001819	
+col_h10_r0_p1__t1__cl574cc59d__pvd7af8531	fW1_p1_b0	clk_t110	MEASURED	410.5	410.5	310.5	310.5	124.6	95.4	95.4	0.0	0.0	405.4	310.5		S81-COL START-PIN-COL-v1, start register sf	b3c4be001819	
+col_h10_r0_p1__t1__cl574cc59d__pvf60ac9dc	fW2_p1_b0	all	MISSING	419.9	419.9	322.8	322.8	108.5	83.1	83.1	0.0	0.0	421.5	322.8		median of 23 measured col pins, NOT measured for this type	c2bc6ea0e7b0	S81-COL
+col_h10_r0_p1__t1__cl911743eb	fE0_p1_b0	all	MISSING	419.9	419.9	322.8	322.8	108.5	83.1	83.1	0.0	0.0	421.5	322.8		median of 23 measured col pins, NOT measured for this type	c5742f7254eb	S81-COL
+col_h10_r0_p4__t1__pv07945c1e	fW1_p4_b0	clk_t19	MEASURED	417.7	417.7	321.4	321.4	110.4	84.5	84.5	0.0	0.0	419.6	321.4		S81-COL START-PIN-COL-v1, start register only	0bf4facd8e9e	
+col_h10_r0_p4__t1__pv5b623e07	fE2_p4_b0	clk_t19	MEASURED	422.1	422.1	323.3	323.3	107.9	82.6	82.6	0.0	0.0	422.1	323.3		S81-COL START-PIN-COL-v1, start register only	fe0ee74f2ce3	
+col_h10_r0_p4__t1__pvc9270d09	fE0_p4_b0	clk_t19	MEASURED	419.9	419.9	322.8	322.8	108.5	83.1	83.1	0.0	0.0	421.5	322.8		S81-COL START-PIN-COL-v1, start register only	f9a844c6fa31	
+col_h10_r0_p4__t1__pvcc166a6d	fW0_p4_b0	all	MISSING	419.9	419.9	322.8	322.8	108.5	83.1	83.1	0.0	0.0	421.5	322.8		median of 23 measured col pins, NOT measured for this type	6ccf2bb2e1d6	S81-COL
+col_h10_r0_p4__t1__pvd11cc58b	fW2_p4_b0	all	MISSING	419.9	419.9	322.8	322.8	108.5	83.1	83.1	0.0	0.0	421.5	322.8		median of 23 measured col pins, NOT measured for this type	d272492bb9e2	S81-COL
+col_h10_r0_p4__t1__pvd8c0565f	fE1_p4_b0	all	MISSING	419.9	419.9	322.8	322.8	108.5	83.1	83.1	0.0	0.0	421.5	322.8		median of 23 measured col pins, NOT measured for this type	cac259c2d11f	S81-COL
+col_h10_r1__t1__cl95b37463__pv0713a75a	fW1_p1_b1	all	MISSING	419.9	419.9	322.8	322.8	108.5	83.1	83.1	0.0	0.0	421.5	322.8		median of 23 measured col pins, NOT measured for this type	a0d8c765d698	S81-COL
+col_h10_r1__t1__cl95b37463__pv1a6ec9c2	fE2_p4_b1	all	MISSING	419.9	419.9	322.8	322.8	108.5	83.1	83.1	0.0	0.0	421.5	322.8		median of 23 measured col pins, NOT measured for this type	05ce123ec269	S81-COL
+col_h10_r1__t1__cl95b37463__pv69c7e9a6	fW0_p1_b1	all	MISSING	419.9	419.9	322.8	322.8	108.5	83.1	83.1	0.0	0.0	421.5	322.8		median of 23 measured col pins, NOT measured for this type	5306ee5ea948	S81-COL
+col_h10_r1__t1__cl95b37463__pv6a7ae122	fW2_p4_b1	all	MISSING	419.9	419.9	322.8	322.8	108.5	83.1	83.1	0.0	0.0	421.5	322.8		median of 23 measured col pins, NOT measured for this type	a5e2ee3afb61	S81-COL
+col_h10_r1__t1__cl95b37463__pv74ebbc00	fE1_p1_b1	all	MISSING	419.9	419.9	322.8	322.8	108.5	83.1	83.1	0.0	0.0	421.5	322.8		median of 23 measured col pins, NOT measured for this type	14355a868a3a	S81-COL
+col_h10_r1__t1__cl95b37463__pv799da6f8	fE1_p4_b1	all	MISSING	419.9	419.9	322.8	322.8	108.5	83.1	83.1	0.0	0.0	421.5	322.8		median of 23 measured col pins, NOT measured for this type	da2efebb335e	S81-COL
+col_h10_r1__t1__cl95b37463__pv86f5e3b9	fE0_p1_b1	all	MISSING	419.9	419.9	322.8	322.8	108.5	83.1	83.1	0.0	0.0	421.5	322.8		median of 23 measured col pins, NOT measured for this type	7421ab7f3544	S81-COL
+col_h10_r1__t1__cl95b37463__pva3a8bfd1	fE0_p4_b1	all	MISSING	419.9	419.9	322.8	322.8	108.5	83.1	83.1	0.0	0.0	421.5	322.8		median of 23 measured col pins, NOT measured for this type	38a826856ef9	S81-COL
+col_h10_r1__t1__cl95b37463__pvce76611c	fE2_p1_b1	all	MISSING	419.9	419.9	322.8	322.8	108.5	83.1	83.1	0.0	0.0	421.5	322.8		median of 23 measured col pins, NOT measured for this type	807207d7bc35	S81-COL
+col_h10_r1__t1__cl95b37463__pve28d14fa	fW2_p1_b1	all	MISSING	419.9	419.9	322.8	322.8	108.5	83.1	83.1	0.0	0.0	421.5	322.8		median of 23 measured col pins, NOT measured for this type	3885ec8341d8	S81-COL
+col_h10_r1__t1__cl95b37463__pvf724da2a	fW1_p4_b1	all	MISSING	419.9	419.9	322.8	322.8	108.5	83.1	83.1	0.0	0.0	421.5	322.8		median of 23 measured col pins, NOT measured for this type	1ae0049372fb	S81-COL
+col_h10_r1__t1__cld01bb4ae	fW0_p4_b1	all	MISSING	419.9	419.9	322.8	322.8	108.5	83.1	83.1	0.0	0.0	421.5	322.8		median of 23 measured col pins, NOT measured for this type	154534a97e67	S81-COL
+col_h10_r2__t1__cl1f5d6c2a__pv0c1de895	fE0_p4_b2	all	MISSING	419.9	419.9	322.8	322.8	108.5	83.1	83.1	0.0	0.0	421.5	322.8		median of 23 measured col pins, NOT measured for this type	e4417da4b584	S81-COL
+col_h10_r2__t1__cl1f5d6c2a__pv16277ca6	fE1_p4_b2	all	MISSING	419.9	419.9	322.8	322.8	108.5	83.1	83.1	0.0	0.0	421.5	322.8		median of 23 measured col pins, NOT measured for this type	b078aeffe1d4	S81-COL
+col_h10_r2__t1__cl1f5d6c2a__pv418d3dc0	fW2_p4_b2	all	MISSING	419.9	419.9	322.8	322.8	108.5	83.1	83.1	0.0	0.0	421.5	322.8		median of 23 measured col pins, NOT measured for this type	b192c2742352	S81-COL
+col_h10_r2__t1__cl1f5d6c2a__pvcd889288	fE2_p4_b2	all	MISSING	419.9	419.9	322.8	322.8	108.5	83.1	83.1	0.0	0.0	421.5	322.8		median of 23 measured col pins, NOT measured for this type	33cd83a7f725	S81-COL
+col_h10_r2__t1__cl1f5d6c2a__pvec003743	fE0_p1_b2	all	MISSING	419.9	419.9	322.8	322.8	108.5	83.1	83.1	0.0	0.0	421.5	322.8		median of 23 measured col pins, NOT measured for this type	0fcaa31d2d43	S81-COL
+col_h10_r2__t1__cl1f5d6c2a__pvf1512c16	fW1_p4_b2	all	MISSING	419.9	419.9	322.8	322.8	108.5	83.1	83.1	0.0	0.0	421.5	322.8		median of 23 measured col pins, NOT measured for this type	ea77ecb52dd1	S81-COL
+col_h10_r2__t1__cl8b686b3e	fW0_p4_b2	all	MISSING	419.9	419.9	322.8	322.8	108.5	83.1	83.1	0.0	0.0	421.5	322.8		median of 23 measured col pins, NOT measured for this type	4264c707faf2	S81-COL
+col_h10_r2__t1__cl99efd374__pv1619ecc6	fE1_p1_b2	all	MISSING	419.9	419.9	322.8	322.8	108.5	83.1	83.1	0.0	0.0	421.5	322.8		median of 23 measured col pins, NOT measured for this type	67adbf718d29	S81-COL
+col_h10_r2__t1__cl99efd374__pv4c1f67ff	fW2_p1_b2	all	MISSING	419.9	419.9	322.8	322.8	108.5	83.1	83.1	0.0	0.0	421.5	322.8		median of 23 measured col pins, NOT measured for this type	18660808913a	S81-COL
+col_h10_r2__t1__cl99efd374__pv7a8a5452	fE2_p1_b2	all	MISSING	419.9	419.9	322.8	322.8	108.5	83.1	83.1	0.0	0.0	421.5	322.8		median of 23 measured col pins, NOT measured for this type	bff460761ff0	S81-COL
+col_h10_r2__t1__cl99efd374__pv9ae398c2	fW1_p1_b2	all	MISSING	419.9	419.9	322.8	322.8	108.5	83.1	83.1	0.0	0.0	421.5	322.8		median of 23 measured col pins, NOT measured for this type	29ce08615689	S81-COL
+col_h10_r2__t1__clac068e56	fW0_p1_b2	all	MISSING	419.9	419.9	322.8	322.8	108.5	83.1	83.1	0.0	0.0	421.5	322.8		median of 23 measured col pins, NOT measured for this type	4cbe8dd5e47b	S81-COL
+col_h9_r0_p1__t1__pv697f40c9	fE5_p1_b0	all	MISSING	419.9	419.9	322.8	322.8	108.5	83.1	83.1	0.0	0.0	421.5	322.8		median of 23 measured col pins, NOT measured for this type	83bc475c5f82	S81-COL
+col_h9_r0_p1__t1__pv8c197f8e	fW4_p1_b0	all	MISSING	419.9	419.9	322.8	322.8	108.5	83.1	83.1	0.0	0.0	421.5	322.8		median of 23 measured col pins, NOT measured for this type	ef96afb3acdf	S81-COL
+col_h9_r0_p1__t1__pva2e3974f	fW5_p1_b0	all	MISSING	419.9	419.9	322.8	322.8	108.5	83.1	83.1	0.0	0.0	421.5	322.8		median of 23 measured col pins, NOT measured for this type	a645e533c46c	S81-COL
+col_h9_r0_p1__t1__pvb3e2a60a	fW3_p1_b0	all	MISSING	419.9	419.9	322.8	322.8	108.5	83.1	83.1	0.0	0.0	421.5	322.8		median of 23 measured col pins, NOT measured for this type	e26b34e1859d	S81-COL
+col_h9_r0_p1__t1__pvb49c16c8	fE3_p1_b0	all	MISSING	419.9	419.9	322.8	322.8	108.5	83.1	83.1	0.0	0.0	421.5	322.8		median of 23 measured col pins, NOT measured for this type	f765c97fab35	S81-COL
+col_h9_r0_p1__t1__pvf9acce4c	fE4_p1_b0	all	MISSING	419.9	419.9	322.8	322.8	108.5	83.1	83.1	0.0	0.0	421.5	322.8		median of 23 measured col pins, NOT measured for this type	036482d9b330	S81-COL
+col_h9_r0_p2__t1__cl0045af7b__pv622a6f97	fE2_p2_b0	clk_t49	MEASURED	429.6	429.6	331.4	331.4	97.3	74.5	74.5	0.0	0.0	432.7	331.4		S81-COL START-PIN-COL-v1, start register only	6a2480d0776f	
+col_h9_r0_p2__t1__cl0045af7b__pv622a6f97	fE2_p2_b0	clk_t19	MEASURED	402.9	402.9	303.3	303.3	134.0	102.6	102.6	0.0	0.0	396.0	303.3		S81-COL START-PIN-COL-v1, start register sf	6a2480d0776f	
+col_h9_r0_p2__t1__cl0045af7b__pv6882e5ea	fW4_p2_b0	all	MISSING	419.9	419.9	322.8	322.8	108.5	83.1	83.1	0.0	0.0	421.5	322.8		median of 23 measured col pins, NOT measured for this type	9dfb925d7a56	S81-COL
+col_h9_r0_p2__t1__cl0045af7b__pva2793873	fE4_p2_b0	all	MISSING	419.9	419.9	322.8	322.8	108.5	83.1	83.1	0.0	0.0	421.5	322.8		median of 23 measured col pins, NOT measured for this type	8a120fce13ba	S81-COL
+col_h9_r0_p2__t1__cl0045af7b__pvd86cb19a	fW3_p2_b0	all	MISSING	419.9	419.9	322.8	322.8	108.5	83.1	83.1	0.0	0.0	421.5	322.8		median of 23 measured col pins, NOT measured for this type	f17fe0276e31	S81-COL
+col_h9_r0_p2__t1__cl0045af7b__pve183b536	fE3_p2_b0	all	MISSING	419.9	419.9	322.8	322.8	108.5	83.1	83.1	0.0	0.0	421.5	322.8		median of 23 measured col pins, NOT measured for this type	cbdcf3cf0379	S81-COL
+col_h9_r0_p2__t1__cl9f71e63d__pv11b73b67	fW2_p2_b0	all	MISSING	419.9	419.9	322.8	322.8	108.5	83.1	83.1	0.0	0.0	421.5	322.8		median of 23 measured col pins, NOT measured for this type	27f1e05557c3	S81-COL
+col_h9_r0_p2__t1__cl9f71e63d__pv2744f675	fE5_p2_b0	all	MISSING	419.9	419.9	322.8	322.8	108.5	83.1	83.1	0.0	0.0	421.5	322.8		median of 23 measured col pins, NOT measured for this type	a9b783df5ecb	S81-COL
+col_h9_r0_p2__t1__cl9f71e63d__pv291547b4	fW0_p2_b0	all	MISSING	419.9	419.9	322.8	322.8	108.5	83.1	83.1	0.0	0.0	421.5	322.8		median of 23 measured col pins, NOT measured for this type	cb39b6c98c7f	S81-COL
+col_h9_r0_p2__t1__cl9f71e63d__pv5752c4ff	fE0_p2_b0	all	MISSING	419.9	419.9	322.8	322.8	108.5	83.1	83.1	0.0	0.0	421.5	322.8		median of 23 measured col pins, NOT measured for this type	7aa56f55803c	S81-COL
+col_h9_r0_p2__t1__cl9f71e63d__pva4376595	fE1_p2_b0	all	MISSING	419.9	419.9	322.8	322.8	108.5	83.1	83.1	0.0	0.0	421.5	322.8		median of 23 measured col pins, NOT measured for this type	9d8dd5976d29	S81-COL
+col_h9_r0_p2__t1__cl9f71e63d__pvabc9823e	fW1_p2_b0	clk_t49	MEASURED	438.7	438.7	339.6	339.6	86.6	66.3	66.3	0.0	0.0	443.4	339.6		S81-COL START-PIN-COL-v1, start register only	7365be64b7e9	
+col_h9_r0_p2__t1__cl9f71e63d__pvabc9823e	fW1_p2_b0	clk_t19	MEASURED	406.1	406.1	308.5	308.5	127.2	97.4	97.4	0.0	0.0	402.8	308.5		S81-COL START-PIN-COL-v1, start register sf	7365be64b7e9	
+col_h9_r0_p2__t1__cl9f71e63d__pvef55eb84	fW5_p2_b0	all	MISSING	419.9	419.9	322.8	322.8	108.5	83.1	83.1	0.0	0.0	421.5	322.8		median of 23 measured col pins, NOT measured for this type	f3f46ea3e5bb	S81-COL
+col_h9_r0_p3__t1__cl0cd90c0e__pv110cabb8	fE3_p3_b0	all	MISSING	419.9	419.9	322.8	322.8	108.5	83.1	83.1	0.0	0.0	421.5	322.8		median of 23 measured col pins, NOT measured for this type	90ca0374b8bc	S81-COL
+col_h9_r0_p3__t1__cl0cd90c0e__pv13474472	fW3_p3_b0	all	MISSING	419.9	419.9	322.8	322.8	108.5	83.1	83.1	0.0	0.0	421.5	322.8		median of 23 measured col pins, NOT measured for this type	1e258fdb7691	S81-COL
+col_h9_r0_p3__t1__cl0cd90c0e__pv4cfde03b	fE4_p3_b0	clk_t50	MEASURED	408.4	408.4	307.8	307.8	128.1	98.1	98.1	0.0	0.0	401.9	307.8		S81-COL START-PIN-COL-v1, start register only	973d821302f1	
+col_h9_r0_p3__t1__cl0cd90c0e__pv5b02e93b	fE5_p3_b0	clk_t50	MEASURED	430.2	430.2	325.6	325.6	104.9	80.3	80.3	0.0	0.0	425.1	325.6		S81-COL START-PIN-COL-v1, start register only	050014874197	
+col_h9_r0_p3__t1__cl0cd90c0e__pv8d734760	fW5_p3_b0	clk_t50	MEASURED	430.2	430.2	325.6	325.6	104.9	80.3	80.3	0.0	0.0	425.1	325.6		S81-COL START-PIN-COL-v1, start register only	916ae6446f08	
+col_h9_r0_p3__t1__cl0cd90c0e__pvcb7f0079	fW4_p3_b0	all	MISSING	419.9	419.9	322.8	322.8	108.5	83.1	83.1	0.0	0.0	421.5	322.8		median of 23 measured col pins, NOT measured for this type	156725189dee	S81-COL
+col_h9_r0_p3__t1__cl31d0dc4b	fW0_p3_b0	all	MISSING	419.9	419.9	322.8	322.8	108.5	83.1	83.1	0.0	0.0	421.5	322.8		median of 23 measured col pins, NOT measured for this type	410ee0a9ec5c	S81-COL
+col_h9_r0_p3__t1__cl8ce97bcb__pv1489a898	fE0_p3_b0	all	MISSING	419.9	419.9	322.8	322.8	108.5	83.1	83.1	0.0	0.0	421.5	322.8		median of 23 measured col pins, NOT measured for this type	fb770e839440	S81-COL
+col_h9_r0_p3__t1__cl8ce97bcb__pv625eef47	fW2_p3_b0	clk_t66	MEASURED	417.1	417.1	315.8	315.8	117.7	90.1	90.1	0.0	0.0	412.3	315.8		S81-COL START-PIN-COL-v1, start register only	43e52da14bef	
+col_h9_r0_p3__t1__cl8ce97bcb__pvc11684b5	fE1_p3_b0	all	MISSING	419.9	419.9	322.8	322.8	108.5	83.1	83.1	0.0	0.0	421.5	322.8		median of 23 measured col pins, NOT measured for this type	67ef464ad636	S81-COL
+col_h9_r0_p3__t1__cl8ce97bcb__pvcd8810ba	fE2_p3_b0	all	MISSING	419.9	419.9	322.8	322.8	108.5	83.1	83.1	0.0	0.0	421.5	322.8		median of 23 measured col pins, NOT measured for this type	cc8c970063fe	S81-COL
+col_h9_r0_p3__t1__cl8ce97bcb__pvd2159f4a	fW1_p3_b0	all	MISSING	419.9	419.9	322.8	322.8	108.5	83.1	83.1	0.0	0.0	421.5	322.8		median of 23 measured col pins, NOT measured for this type	9e79837063af	S81-COL
+col_h9_r0_p4__t1__cl8ef405e8__pv70731479	fE3_p4_b0	clk_t19	MEASURED	457.4	457.4	347.8	347.8	75.9	58.1	58.1	0.0	0.0	454.1	347.8		S81-COL START-PIN-COL-v1, start register only	fad8703337f9	
+col_h9_r0_p4__t1__cl8ef405e8__pv775e5cef	fW3_p4_b0	all	MISSING	419.9	419.9	322.8	322.8	108.5	83.1	83.1	0.0	0.0	421.5	322.8		median of 23 measured col pins, NOT measured for this type	ca6722e68ab8	S81-COL
+col_h9_r0_p4__t1__cl8ef405e8__pv89bf360c	fW4_p4_b0	all	MISSING	419.9	419.9	322.8	322.8	108.5	83.1	83.1	0.0	0.0	421.5	322.8		median of 23 measured col pins, NOT measured for this type	c8999ad6dc2b	S81-COL
+col_h9_r0_p4__t1__cl8ef405e8__pv91095415	fE4_p4_b0	all	MISSING	419.9	419.9	322.8	322.8	108.5	83.1	83.1	0.0	0.0	421.5	322.8		median of 23 measured col pins, NOT measured for this type	2b278abdc6ea	S81-COL
+col_h9_r0_p4__t1__clcb2fbfe8__pv3544fb31	fE5_p4_b0	all	MISSING	419.9	419.9	322.8	322.8	108.5	83.1	83.1	0.0	0.0	421.5	322.8		median of 23 measured col pins, NOT measured for this type	d1dadd477f21	S81-COL
+col_h9_r0_p4__t1__clcb2fbfe8__pvec137455	fW5_p4_b0	clk_t19	MEASURED	411.3	411.3	314.3	314.3	119.6	91.6	91.6	0.0	0.0	410.4	314.3		S81-COL START-PIN-COL-v1, start register only	465e57d4e49f	
+col_h9_r0_p5__t1__pv35382794	fW0_p5_b0	all	MISSING	419.9	419.9	322.8	322.8	108.5	83.1	83.1	0.0	0.0	421.5	322.8		median of 23 measured col pins, NOT measured for this type	3ac4e60d61f7	S81-COL
+col_h9_r0_p5__t1__pv5c8f2166	fE4_p5_b0	all	MISSING	419.9	419.9	322.8	322.8	108.5	83.1	83.1	0.0	0.0	421.5	322.8		median of 23 measured col pins, NOT measured for this type	ba02a68a535b	S81-COL
+col_h9_r0_p5__t1__pv8995e794	fE0_p5_b0	all	MISSING	419.9	419.9	322.8	322.8	108.5	83.1	83.1	0.0	0.0	421.5	322.8		median of 23 measured col pins, NOT measured for this type	175d93fc3a2c	S81-COL
+col_h9_r0_p5__t1__pvb22875c0	fW2_p5_b0	all	MISSING	419.9	419.9	322.8	322.8	108.5	83.1	83.1	0.0	0.0	421.5	322.8		median of 23 measured col pins, NOT measured for this type	840057f96a57	S81-COL
+col_h9_r0_p5__t1__pvbca8d846	fW5_p5_b0	clk_t56	MEASURED	486.1	486.1	372.3	372.3	43.9	33.6	33.6	0.0	0.0	486.1	372.3		S81-COL START-PIN-COL-v1, start register only	8b57bd0e8972	
+col_h9_r0_p5__t1__pvbca8d846	fW5_p5_b0	clk_t47	MEASURED	417.1	417.1	312.7	312.7	121.7	93.2	93.2	0.0	0.0	408.3	312.7		S81-COL START-PIN-COL-v1, start register sf	8b57bd0e8972	
+col_h9_r0_p5__t1__pvc1b82625	fE5_p5_b0	all	MISSING	419.9	419.9	322.8	322.8	108.5	83.1	83.1	0.0	0.0	421.5	322.8		median of 23 measured col pins, NOT measured for this type	32683fdfb57a	S81-COL
+col_h9_r0_p5__t1__pvc6e5797f	fE2_p5_b0	all	MISSING	419.9	419.9	322.8	322.8	108.5	83.1	83.1	0.0	0.0	421.5	322.8		median of 23 measured col pins, NOT measured for this type	1ae3ac64656b	S81-COL
+col_h9_r0_p5__t1__pvc93af856	fW3_p5_b0	clk_t56	MEASURED	462.3	462.3	353.0	353.0	69.1	52.9	52.9	0.0	0.0	460.9	353.0		S81-COL START-PIN-COL-v1, start register only	980df6e7f636	
+col_h9_r0_p5__t1__pvc93af856	fW3_p5_b0	clk_t47	MEASURED	413.3	413.3	311.8	311.8	122.9	94.1	94.1	0.0	0.0	407.1	311.8		S81-COL START-PIN-COL-v1, start register sf	980df6e7f636	
+col_h9_r0_p5__t1__pveda1ecc9	fE1_p5_b0	all	MISSING	419.9	419.9	322.8	322.8	108.5	83.1	83.1	0.0	0.0	421.5	322.8		median of 23 measured col pins, NOT measured for this type	f4e6ccb6c802	S81-COL
+col_h9_r0_p5__t1__pvee6f8140	fE3_p5_b0	all	MISSING	419.9	419.9	322.8	322.8	108.5	83.1	83.1	0.0	0.0	421.5	322.8		median of 23 measured col pins, NOT measured for this type	b630bf4472fb	S81-COL
+col_h9_r0_p5__t1__pvf71da13a	fW4_p5_b0	all	MISSING	419.9	419.9	322.8	322.8	108.5	83.1	83.1	0.0	0.0	421.5	322.8		median of 23 measured col pins, NOT measured for this type	f6f1ca21d9ab	S81-COL
+col_h9_r0_p5__t1__pvf731e6ec	fW1_p5_b0	clk_t56	MEASURED	468.3	468.3	358.2	358.2	62.3	47.7	47.7	0.0	0.0	467.7	358.2		S81-COL START-PIN-COL-v1, start register only	565df11e90d5	
+col_h9_r0_p5__t1__pvf731e6ec	fW1_p5_b0	clk_t47	MEASURED	415.0	415.0	313.6	313.6	120.5	92.3	92.3	0.0	0.0	409.5	313.6		S81-COL START-PIN-COL-v1, start register sf	565df11e90d5	
+col_h9_r0_p6__t1__pv0012ba28	fE1_p6_b0	all	MISSING	419.9	419.9	322.8	322.8	108.5	83.1	83.1	0.0	0.0	421.5	322.8		median of 23 measured col pins, NOT measured for this type	d017e9caee93	S81-COL
+col_h9_r0_p6__t1__pv082a7609	fW0_p6_b0	all	MISSING	419.9	419.9	322.8	322.8	108.5	83.1	83.1	0.0	0.0	421.5	322.8		median of 23 measured col pins, NOT measured for this type	a8b459f2b26a	S81-COL
+col_h9_r0_p6__t1__pv6398a5b7	fE5_p6_b0	all	MISSING	419.9	419.9	322.8	322.8	108.5	83.1	83.1	0.0	0.0	421.5	322.8		median of 23 measured col pins, NOT measured for this type	25ccf311eaed	S81-COL
+col_h9_r0_p6__t1__pv7808008f	fW3_p6_b0	all	MISSING	419.9	419.9	322.8	322.8	108.5	83.1	83.1	0.0	0.0	421.5	322.8		median of 23 measured col pins, NOT measured for this type	1d1dffa020fc	S81-COL
+col_h9_r0_p6__t1__pv8241ebb8	fE2_p6_b0	all	MISSING	419.9	419.9	322.8	322.8	108.5	83.1	83.1	0.0	0.0	421.5	322.8		median of 23 measured col pins, NOT measured for this type	d98d25b7d3b1	S81-COL
+col_h9_r0_p6__t1__pv87853a7e	fW1_p6_b0	all	MISSING	419.9	419.9	322.8	322.8	108.5	83.1	83.1	0.0	0.0	421.5	322.8		median of 23 measured col pins, NOT measured for this type	00efc9910aaa	S81-COL
+col_h9_r0_p6__t1__pv8d617470	fE0_p6_b0	all	MISSING	419.9	419.9	322.8	322.8	108.5	83.1	83.1	0.0	0.0	421.5	322.8		median of 23 measured col pins, NOT measured for this type	2ea3299e4b25	S81-COL
+col_h9_r0_p6__t1__pv9da72aa7	fW4_p6_b0	all	MISSING	419.9	419.9	322.8	322.8	108.5	83.1	83.1	0.0	0.0	421.5	322.8		median of 23 measured col pins, NOT measured for this type	9a6d47c0181e	S81-COL
+col_h9_r0_p6__t1__pvb38a9d6c	fE4_p6_b0	all	MISSING	419.9	419.9	322.8	322.8	108.5	83.1	83.1	0.0	0.0	421.5	322.8		median of 23 measured col pins, NOT measured for this type	eb2bcbada60e	S81-COL
+col_h9_r0_p6__t1__pvbdbd69f2	fE3_p6_b0	all	MISSING	419.9	419.9	322.8	322.8	108.5	83.1	83.1	0.0	0.0	421.5	322.8		median of 23 measured col pins, NOT measured for this type	776604a8dccc	S81-COL
+col_h9_r0_p6__t1__pvde240d6d	fW2_p6_b0	all	MISSING	419.9	419.9	322.8	322.8	108.5	83.1	83.1	0.0	0.0	421.5	322.8		median of 23 measured col pins, NOT measured for this type	6015e83c92b2	S81-COL
+col_h9_r0_p6__t1__pvea45abf3	fW5_p6_b0	all	MISSING	419.9	419.9	322.8	322.8	108.5	83.1	83.1	0.0	0.0	421.5	322.8		median of 23 measured col pins, NOT measured for this type	07b8d5669bab	S81-COL
+col_h9_r1__t1__cl49d7a23e__pv047ea3b3	fW5_p6_b1	all	MISSING	419.9	419.9	322.8	322.8	108.5	83.1	83.1	0.0	0.0	421.5	322.8		median of 23 measured col pins, NOT measured for this type	09ad8fd83837	S81-COL
+col_h9_r1__t1__cl49d7a23e__pv0a45e191	fE5_p4_b1	all	MISSING	419.9	419.9	322.8	322.8	108.5	83.1	83.1	0.0	0.0	421.5	322.8		median of 23 measured col pins, NOT measured for this type	5cc4e0df2bf5	S81-COL
+col_h9_r1__t1__cl49d7a23e__pv0bab1162	fE3_p6_b1	all	MISSING	419.9	419.9	322.8	322.8	108.5	83.1	83.1	0.0	0.0	421.5	322.8		median of 23 measured col pins, NOT measured for this type	6b7ea6d39a75	S81-COL
+col_h9_r1__t1__cl49d7a23e__pv0bdbc3f3	fE2_p2_b1	all	MISSING	419.9	419.9	322.8	322.8	108.5	83.1	83.1	0.0	0.0	421.5	322.8		median of 23 measured col pins, NOT measured for this type	6c7c9ef94eb4	S81-COL
+col_h9_r1__t1__cl49d7a23e__pv11c696bc	fW4_p1_b1	all	MISSING	419.9	419.9	322.8	322.8	108.5	83.1	83.1	0.0	0.0	421.5	322.8		median of 23 measured col pins, NOT measured for this type	ba18037fb91d	S81-COL
+col_h9_r1__t1__cl49d7a23e__pv11dcdcd2	fE0_p3_b1	all	MISSING	419.9	419.9	322.8	322.8	108.5	83.1	83.1	0.0	0.0	421.5	322.8		median of 23 measured col pins, NOT measured for this type	e2df965b88df	S81-COL
+col_h9_r1__t1__cl49d7a23e__pv152ea348	fE5_p5_b1	all	MISSING	419.9	419.9	322.8	322.8	108.5	83.1	83.1	0.0	0.0	421.5	322.8		median of 23 measured col pins, NOT measured for this type	c7d0ac34f77e	S81-COL
+col_h9_r1__t1__cl49d7a23e__pv15cef3f7	fE2_p3_b1	all	MISSING	419.9	419.9	322.8	322.8	108.5	83.1	83.1	0.0	0.0	421.5	322.8		median of 23 measured col pins, NOT measured for this type	6ba0c1ce357b	S81-COL
+col_h9_r1__t1__cl49d7a23e__pv1c15776f	fW1_p2_b1	all	MISSING	419.9	419.9	322.8	322.8	108.5	83.1	83.1	0.0	0.0	421.5	322.8		median of 23 measured col pins, NOT measured for this type	ebeba66226bb	S81-COL
+col_h9_r1__t1__cl49d7a23e__pv2cabd9a9	fE5_p6_b1	all	MISSING	419.9	419.9	322.8	322.8	108.5	83.1	83.1	0.0	0.0	421.5	322.8		median of 23 measured col pins, NOT measured for this type	bd15ff616c3c	S81-COL
+col_h9_r1__t1__cl49d7a23e__pv2ec9c8a9	fW2_p2_b1	all	MISSING	419.9	419.9	322.8	322.8	108.5	83.1	83.1	0.0	0.0	421.5	322.8		median of 23 measured col pins, NOT measured for this type	d637d4c0ffcd	S81-COL
+col_h9_r1__t1__cl49d7a23e__pv2f96c04f	fW0_p2_b1	all	MISSING	419.9	419.9	322.8	322.8	108.5	83.1	83.1	0.0	0.0	421.5	322.8		median of 23 measured col pins, NOT measured for this type	f1bdeb29969d	S81-COL
+col_h9_r1__t1__cl49d7a23e__pv36da905c	fE4_p1_b1	all	MISSING	419.9	419.9	322.8	322.8	108.5	83.1	83.1	0.0	0.0	421.5	322.8		median of 23 measured col pins, NOT measured for this type	da759d5ef3f3	S81-COL
+col_h9_r1__t1__cl49d7a23e__pv3a0a8b60	fW3_p1_b1	all	MISSING	419.9	419.9	322.8	322.8	108.5	83.1	83.1	0.0	0.0	421.5	322.8		median of 23 measured col pins, NOT measured for this type	6bab71545be8	S81-COL
+col_h9_r1__t1__cl49d7a23e__pv4108910d	fE5_p1_b1	all	MISSING	419.9	419.9	322.8	322.8	108.5	83.1	83.1	0.0	0.0	421.5	322.8		median of 23 measured col pins, NOT measured for this type	a16539c0b86e	S81-COL
+col_h9_r1__t1__cl49d7a23e__pv4593e8e5	fE2_p5_b1	all	MISSING	419.9	419.9	322.8	322.8	108.5	83.1	83.1	0.0	0.0	421.5	322.8		median of 23 measured col pins, NOT measured for this type	ce5527399f63	S81-COL
+col_h9_r1__t1__cl49d7a23e__pv461b5256	fE3_p1_b1	all	MISSING	419.9	419.9	322.8	322.8	108.5	83.1	83.1	0.0	0.0	421.5	322.8		median of 23 measured col pins, NOT measured for this type	ff32ff4c9204	S81-COL
+col_h9_r1__t1__cl49d7a23e__pv47efee8f	fE5_p2_b1	all	MISSING	419.9	419.9	322.8	322.8	108.5	83.1	83.1	0.0	0.0	421.5	322.8		median of 23 measured col pins, NOT measured for this type	bcdb0eb0be85	S81-COL
+col_h9_r1__t1__cl49d7a23e__pv49636389	fW3_p6_b1	all	MISSING	419.9	419.9	322.8	322.8	108.5	83.1	83.1	0.0	0.0	421.5	322.8		median of 23 measured col pins, NOT measured for this type	facae726dd8e	S81-COL
+col_h9_r1__t1__cl49d7a23e__pv49f0ba38	fE2_p6_b1	all	MISSING	419.9	419.9	322.8	322.8	108.5	83.1	83.1	0.0	0.0	421.5	322.8		median of 23 measured col pins, NOT measured for this type	0924f31c891a	S81-COL
+col_h9_r1__t1__cl49d7a23e__pv4bd36c74	fE1_p3_b1	all	MISSING	419.9	419.9	322.8	322.8	108.5	83.1	83.1	0.0	0.0	421.5	322.8		median of 23 measured col pins, NOT measured for this type	10c2f437e253	S81-COL
+col_h9_r1__t1__cl49d7a23e__pv4ef1b59c	fW2_p5_b1	all	MISSING	419.9	419.9	322.8	322.8	108.5	83.1	83.1	0.0	0.0	421.5	322.8		median of 23 measured col pins, NOT measured for this type	726b1a0dd863	S81-COL
+col_h9_r1__t1__cl49d7a23e__pv534ef85e	fE4_p5_b1	all	MISSING	419.9	419.9	322.8	322.8	108.5	83.1	83.1	0.0	0.0	421.5	322.8		median of 23 measured col pins, NOT measured for this type	7817baefdf72	S81-COL
+col_h9_r1__t1__cl49d7a23e__pv58f6356d	fW4_p4_b1	all	MISSING	419.9	419.9	322.8	322.8	108.5	83.1	83.1	0.0	0.0	421.5	322.8		median of 23 measured col pins, NOT measured for this type	570a8a26d69c	S81-COL
+col_h9_r1__t1__cl49d7a23e__pv5bdf9f51	fW0_p6_b1	all	MISSING	419.9	419.9	322.8	322.8	108.5	83.1	83.1	0.0	0.0	421.5	322.8		median of 23 measured col pins, NOT measured for this type	c48098f62d3a	S81-COL
+col_h9_r1__t1__cl49d7a23e__pv5ffbfb8b	fW0_p5_b1	all	MISSING	419.9	419.9	322.8	322.8	108.5	83.1	83.1	0.0	0.0	421.5	322.8		median of 23 measured col pins, NOT measured for this type	5d95e933b0c9	S81-COL
+col_h9_r1__t1__cl49d7a23e__pv62bca836	fE0_p5_b1	all	MISSING	419.9	419.9	322.8	322.8	108.5	83.1	83.1	0.0	0.0	421.5	322.8		median of 23 measured col pins, NOT measured for this type	4df8d492e5e3	S81-COL
+col_h9_r1__t1__cl49d7a23e__pv637e5d47	fE3_p2_b1	all	MISSING	419.9	419.9	322.8	322.8	108.5	83.1	83.1	0.0	0.0	421.5	322.8		median of 23 measured col pins, NOT measured for this type	e4001e521fd7	S81-COL
+col_h9_r1__t1__cl49d7a23e__pv6c1e320a	fE1_p2_b1	all	MISSING	419.9	419.9	322.8	322.8	108.5	83.1	83.1	0.0	0.0	421.5	322.8		median of 23 measured col pins, NOT measured for this type	23b88411f183	S81-COL
+col_h9_r1__t1__cl49d7a23e__pv70f04488	fW2_p6_b1	all	MISSING	419.9	419.9	322.8	322.8	108.5	83.1	83.1	0.0	0.0	421.5	322.8		median of 23 measured col pins, NOT measured for this type	100f1462a785	S81-COL
+col_h9_r1__t1__cl49d7a23e__pv7466df46	fW3_p5_b1	all	MISSING	419.9	419.9	322.8	322.8	108.5	83.1	83.1	0.0	0.0	421.5	322.8		median of 23 measured col pins, NOT measured for this type	7ed57fefc077	S81-COL
+col_h9_r1__t1__cl49d7a23e__pv87d52780	fW1_p3_b1	all	MISSING	419.9	419.9	322.8	322.8	108.5	83.1	83.1	0.0	0.0	421.5	322.8		median of 23 measured col pins, NOT measured for this type	254ea9d8e0bd	S81-COL
+col_h9_r1__t1__cl49d7a23e__pv88891f20	fE4_p4_b1	all	MISSING	419.9	419.9	322.8	322.8	108.5	83.1	83.1	0.0	0.0	421.5	322.8		median of 23 measured col pins, NOT measured for this type	6a8a2440b61e	S81-COL
+col_h9_r1__t1__cl49d7a23e__pv8aaf8508	fE4_p6_b1	all	MISSING	419.9	419.9	322.8	322.8	108.5	83.1	83.1	0.0	0.0	421.5	322.8		median of 23 measured col pins, NOT measured for this type	705ab55898a7	S81-COL
+col_h9_r1__t1__cl49d7a23e__pv8ea75ee5	fW3_p4_b1	all	MISSING	419.9	419.9	322.8	322.8	108.5	83.1	83.1	0.0	0.0	421.5	322.8		median of 23 measured col pins, NOT measured for this type	4750ab266d51	S81-COL
+col_h9_r1__t1__cl49d7a23e__pv9a5bd576	fE1_p6_b1	all	MISSING	419.9	419.9	322.8	322.8	108.5	83.1	83.1	0.0	0.0	421.5	322.8		median of 23 measured col pins, NOT measured for this type	04e8346443ae	S81-COL
+col_h9_r1__t1__cl49d7a23e__pv9c5966b7	fW2_p3_b1	all	MISSING	419.9	419.9	322.8	322.8	108.5	83.1	83.1	0.0	0.0	421.5	322.8		median of 23 measured col pins, NOT measured for this type	f17e61046115	S81-COL
+col_h9_r1__t1__cl49d7a23e__pva2370bfd	fW0_p3_b1	all	MISSING	419.9	419.9	322.8	322.8	108.5	83.1	83.1	0.0	0.0	421.5	322.8		median of 23 measured col pins, NOT measured for this type	c733c0d798a1	S81-COL
+col_h9_r1__t1__cl49d7a23e__pva7e46565	fW4_p2_b1	all	MISSING	419.9	419.9	322.8	322.8	108.5	83.1	83.1	0.0	0.0	421.5	322.8		median of 23 measured col pins, NOT measured for this type	e138c410dead	S81-COL
+col_h9_r1__t1__cl49d7a23e__pvac06e607	fE0_p6_b1	all	MISSING	419.9	419.9	322.8	322.8	108.5	83.1	83.1	0.0	0.0	421.5	322.8		median of 23 measured col pins, NOT measured for this type	cf7e74ebb639	S81-COL
+col_h9_r1__t1__cl49d7a23e__pvadb6c679	fW5_p2_b1	all	MISSING	419.9	419.9	322.8	322.8	108.5	83.1	83.1	0.0	0.0	421.5	322.8		median of 23 measured col pins, NOT measured for this type	7ec8c6500890	S81-COL
+col_h9_r1__t1__cl49d7a23e__pvadbd1880	fW5_p1_b1	all	MISSING	419.9	419.9	322.8	322.8	108.5	83.1	83.1	0.0	0.0	421.5	322.8		median of 23 measured col pins, NOT measured for this type	3411d51b7c60	S81-COL
+col_h9_r1__t1__cl49d7a23e__pvafa6f454	fE3_p4_b1	all	MISSING	419.9	419.9	322.8	322.8	108.5	83.1	83.1	0.0	0.0	421.5	322.8		median of 23 measured col pins, NOT measured for this type	9210e59d7f6d	S81-COL
+col_h9_r1__t1__cl49d7a23e__pvb2dac3cf	fW1_p6_b1	all	MISSING	419.9	419.9	322.8	322.8	108.5	83.1	83.1	0.0	0.0	421.5	322.8		median of 23 measured col pins, NOT measured for this type	a4597a935fd0	S81-COL
+col_h9_r1__t1__cl49d7a23e__pvbb600efe	fE4_p2_b1	all	MISSING	419.9	419.9	322.8	322.8	108.5	83.1	83.1	0.0	0.0	421.5	322.8		median of 23 measured col pins, NOT measured for this type	53c485bea061	S81-COL
+col_h9_r1__t1__cl49d7a23e__pvc22584f3	fW4_p6_b1	all	MISSING	419.9	419.9	322.8	322.8	108.5	83.1	83.1	0.0	0.0	421.5	322.8		median of 23 measured col pins, NOT measured for this type	c43c2b4bd149	S81-COL
+col_h9_r1__t1__cl49d7a23e__pvc25aad1b	fW5_p4_b1	all	MISSING	419.9	419.9	322.8	322.8	108.5	83.1	83.1	0.0	0.0	421.5	322.8		median of 23 measured col pins, NOT measured for this type	54ca50a0254a	S81-COL
+col_h9_r1__t1__cl49d7a23e__pvc382fb14	fE0_p2_b1	all	MISSING	419.9	419.9	322.8	322.8	108.5	83.1	83.1	0.0	0.0	421.5	322.8		median of 23 measured col pins, NOT measured for this type	8a33d5dfda04	S81-COL
+col_h9_r1__t1__cl49d7a23e__pvcb813ee7	fE3_p5_b1	all	MISSING	419.9	419.9	322.8	322.8	108.5	83.1	83.1	0.0	0.0	421.5	322.8		median of 23 measured col pins, NOT measured for this type	14700c219382	S81-COL
+col_h9_r1__t1__cl49d7a23e__pve273b259	fW3_p2_b1	all	MISSING	419.9	419.9	322.8	322.8	108.5	83.1	83.1	0.0	0.0	421.5	322.8		median of 23 measured col pins, NOT measured for this type	4ed2203f9eb2	S81-COL
+col_h9_r1__t1__cl49d7a23e__pve3f8a86c	fW5_p5_b1	all	MISSING	419.9	419.9	322.8	322.8	108.5	83.1	83.1	0.0	0.0	421.5	322.8		median of 23 measured col pins, NOT measured for this type	81c3c653fc85	S81-COL
+col_h9_r1__t1__cl49d7a23e__pvebe696ff	fE1_p5_b1	all	MISSING	419.9	419.9	322.8	322.8	108.5	83.1	83.1	0.0	0.0	421.5	322.8		median of 23 measured col pins, NOT measured for this type	a15e15a5c63c	S81-COL
+col_h9_r1__t1__cl49d7a23e__pvf0f1ccb2	fW1_p5_b1	all	MISSING	419.9	419.9	322.8	322.8	108.5	83.1	83.1	0.0	0.0	421.5	322.8		median of 23 measured col pins, NOT measured for this type	12948f19de5b	S81-COL
+col_h9_r1__t1__cl49d7a23e__pvfed9fee6	fW4_p5_b1	all	MISSING	419.9	419.9	322.8	322.8	108.5	83.1	83.1	0.0	0.0	421.5	322.8		median of 23 measured col pins, NOT measured for this type	c075babafa18	S81-COL
+col_h9_r1__t1__clf32cde8d__pv387d6579	fE4_p3_b1	all	MISSING	419.9	419.9	322.8	322.8	108.5	83.1	83.1	0.0	0.0	421.5	322.8		median of 23 measured col pins, NOT measured for this type	984fe6ab1e23	S81-COL
+col_h9_r1__t1__clf32cde8d__pv3b9ba75c	fW3_p3_b1	all	MISSING	419.9	419.9	322.8	322.8	108.5	83.1	83.1	0.0	0.0	421.5	322.8		median of 23 measured col pins, NOT measured for this type	9186940091d6	S81-COL
+col_h9_r1__t1__clf32cde8d__pv48cfde67	fE5_p3_b1	all	MISSING	419.9	419.9	322.8	322.8	108.5	83.1	83.1	0.0	0.0	421.5	322.8		median of 23 measured col pins, NOT measured for this type	70b1e85a41de	S81-COL
+col_h9_r1__t1__clf32cde8d__pv63f488e9	fE3_p3_b1	all	MISSING	419.9	419.9	322.8	322.8	108.5	83.1	83.1	0.0	0.0	421.5	322.8		median of 23 measured col pins, NOT measured for this type	4e1ccc2d0987	S81-COL
+col_h9_r1__t1__clf32cde8d__pvd9381c1d	fW5_p3_b1	all	MISSING	419.9	419.9	322.8	322.8	108.5	83.1	83.1	0.0	0.0	421.5	322.8		median of 23 measured col pins, NOT measured for this type	2ee381d808e0	S81-COL
+col_h9_r1__t1__clf32cde8d__pvee46d7b8	fW4_p3_b1	all	MISSING	419.9	419.9	322.8	322.8	108.5	83.1	83.1	0.0	0.0	421.5	322.8		median of 23 measured col pins, NOT measured for this type	9f0ac1ebe600	S81-COL
+col_h9_r2__t1__cl774acf45__pv11b6518d	fE3_p2_b2	all	MISSING	419.9	419.9	322.8	322.8	108.5	83.1	83.1	0.0	0.0	421.5	322.8		median of 23 measured col pins, NOT measured for this type	cb07f83643a7	S81-COL
+col_h9_r2__t1__cl774acf45__pv858fb2ba	fE5_p2_b2	all	MISSING	419.9	419.9	322.8	322.8	108.5	83.1	83.1	0.0	0.0	421.5	322.8		median of 23 measured col pins, NOT measured for this type	b1535bdcab70	S81-COL
+col_h9_r2__t1__cl774acf45__pve3ab90e7	fW5_p2_b2	all	MISSING	419.9	419.9	322.8	322.8	108.5	83.1	83.1	0.0	0.0	421.5	322.8		median of 23 measured col pins, NOT measured for this type	458ea7d87b5e	S81-COL
+col_h9_r2__t1__cl774acf45__pvea45273b	fW4_p2_b2	all	MISSING	419.9	419.9	322.8	322.8	108.5	83.1	83.1	0.0	0.0	421.5	322.8		median of 23 measured col pins, NOT measured for this type	e154bb54a943	S81-COL
+col_h9_r2__t1__cl774acf45__pvf8d9f9e5	fE4_p2_b2	all	MISSING	419.9	419.9	322.8	322.8	108.5	83.1	83.1	0.0	0.0	421.5	322.8		median of 23 measured col pins, NOT measured for this type	c87464933e3e	S81-COL
+col_h9_r2__t1__cl87f3ff59	fW3_p2_b2	all	MISSING	419.9	419.9	322.8	322.8	108.5	83.1	83.1	0.0	0.0	421.5	322.8		median of 23 measured col pins, NOT measured for this type	0ccb02c41f4a	S81-COL
+col_h9_r2__t1__clb8d86cd5__pv6a2b031b	fW5_p1_b2	all	MISSING	419.9	419.9	322.8	322.8	108.5	83.1	83.1	0.0	0.0	421.5	322.8		median of 23 measured col pins, NOT measured for this type	90516563fd89	S81-COL
+col_h9_r2__t1__clb8d86cd5__pv8d57997d	fE3_p1_b2	all	MISSING	419.9	419.9	322.8	322.8	108.5	83.1	83.1	0.0	0.0	421.5	322.8		median of 23 measured col pins, NOT measured for this type	f571df9e53e4	S81-COL
+col_h9_r2__t1__clb8d86cd5__pv982ec12c	fW3_p1_b2	all	MISSING	419.9	419.9	322.8	322.8	108.5	83.1	83.1	0.0	0.0	421.5	322.8		median of 23 measured col pins, NOT measured for this type	9b90bf36c14f	S81-COL
+col_h9_r2__t1__clb8d86cd5__pvb2cd22a7	fE5_p1_b2	all	MISSING	419.9	419.9	322.8	322.8	108.5	83.1	83.1	0.0	0.0	421.5	322.8		median of 23 measured col pins, NOT measured for this type	d7fb8d0bd954	S81-COL
+col_h9_r2__t1__clb8d86cd5__pvf0595d0f	fW4_p1_b2	all	MISSING	419.9	419.9	322.8	322.8	108.5	83.1	83.1	0.0	0.0	421.5	322.8		median of 23 measured col pins, NOT measured for this type	88f5dfdd343b	S81-COL
+col_h9_r2__t1__clb8d86cd5__pvf1445dce	fE4_p1_b2	all	MISSING	419.9	419.9	322.8	322.8	108.5	83.1	83.1	0.0	0.0	421.5	322.8		median of 23 measured col pins, NOT measured for this type	f28f5b652513	S81-COL
+col_h9_r2__t1__clc9ad8f7e__pv45d0c698	fE2_p2_b2	all	MISSING	419.9	419.9	322.8	322.8	108.5	83.1	83.1	0.0	0.0	421.5	322.8		median of 23 measured col pins, NOT measured for this type	d437428910fe	S81-COL
+col_h9_r2__t1__clc9ad8f7e__pv81a5dbf4	fW0_p2_b2	all	MISSING	419.9	419.9	322.8	322.8	108.5	83.1	83.1	0.0	0.0	421.5	322.8		median of 23 measured col pins, NOT measured for this type	e09ed8e08bef	S81-COL
+col_h9_r2__t1__clc9ad8f7e__pvcf44b14c	fW2_p2_b2	all	MISSING	419.9	419.9	322.8	322.8	108.5	83.1	83.1	0.0	0.0	421.5	322.8		median of 23 measured col pins, NOT measured for this type	bfd780f15298	S81-COL
+col_h9_r2__t1__clc9ad8f7e__pvf079625b	fW1_p2_b2	all	MISSING	419.9	419.9	322.8	322.8	108.5	83.1	83.1	0.0	0.0	421.5	322.8		median of 23 measured col pins, NOT measured for this type	3bd1c5f0cc89	S81-COL
+col_h9_r2__t1__clc9ad8f7e__pvfef7c177	fE1_p2_b2	all	MISSING	419.9	419.9	322.8	322.8	108.5	83.1	83.1	0.0	0.0	421.5	322.8		median of 23 measured col pins, NOT measured for this type	9aa57e497dcb	S81-COL
+col_h9_r2__t1__clce45cab5__pv06a1adf6	fE4_p5_b2	all	MISSING	419.9	419.9	322.8	322.8	108.5	83.1	83.1	0.0	0.0	421.5	322.8		median of 23 measured col pins, NOT measured for this type	308fea781d3d	S81-COL
+col_h9_r2__t1__clce45cab5__pv09b9967e	fE0_p2_b2	all	MISSING	419.9	419.9	322.8	322.8	108.5	83.1	83.1	0.0	0.0	421.5	322.8		median of 23 measured col pins, NOT measured for this type	9322fba901f6	S81-COL
+col_h9_r2__t1__clce45cab5__pv14626557	fE1_p3_b2	all	MISSING	419.9	419.9	322.8	322.8	108.5	83.1	83.1	0.0	0.0	421.5	322.8		median of 23 measured col pins, NOT measured for this type	f611675c7741	S81-COL
+col_h9_r2__t1__clce45cab5__pv1aac64f0	fW5_p5_b2	all	MISSING	419.9	419.9	322.8	322.8	108.5	83.1	83.1	0.0	0.0	421.5	322.8		median of 23 measured col pins, NOT measured for this type	773619d12e18	S81-COL
+col_h9_r2__t1__clce45cab5__pv22267ca0	fW4_p4_b2	all	MISSING	419.9	419.9	322.8	322.8	108.5	83.1	83.1	0.0	0.0	421.5	322.8		median of 23 measured col pins, NOT measured for this type	d8dda1a86f76	S81-COL
+col_h9_r2__t1__clce45cab5__pv2833ee2b	fE0_p6_b2	all	MISSING	419.9	419.9	322.8	322.8	108.5	83.1	83.1	0.0	0.0	421.5	322.8		median of 23 measured col pins, NOT measured for this type	0103f73bdb2b	S81-COL
+col_h9_r2__t1__clce45cab5__pv2f87774f	fE5_p4_b2	all	MISSING	419.9	419.9	322.8	322.8	108.5	83.1	83.1	0.0	0.0	421.5	322.8		median of 23 measured col pins, NOT measured for this type	682ecb9b5eae	S81-COL
+col_h9_r2__t1__clce45cab5__pv31e47bd5	fW1_p3_b2	all	MISSING	419.9	419.9	322.8	322.8	108.5	83.1	83.1	0.0	0.0	421.5	322.8		median of 23 measured col pins, NOT measured for this type	ce318e14f2ae	S81-COL
+col_h9_r2__t1__clce45cab5__pv37074264	fE3_p3_b2	all	MISSING	419.9	419.9	322.8	322.8	108.5	83.1	83.1	0.0	0.0	421.5	322.8		median of 23 measured col pins, NOT measured for this type	dc1fa379fbd5	S81-COL
+col_h9_r2__t1__clce45cab5__pv40e9fb5a	fW2_p6_b2	all	MISSING	419.9	419.9	322.8	322.8	108.5	83.1	83.1	0.0	0.0	421.5	322.8		median of 23 measured col pins, NOT measured for this type	9a048ecff444	S81-COL
+col_h9_r2__t1__clce45cab5__pv467913cc	fE3_p4_b2	all	MISSING	419.9	419.9	322.8	322.8	108.5	83.1	83.1	0.0	0.0	421.5	322.8		median of 23 measured col pins, NOT measured for this type	2fd7851362bb	S81-COL
+col_h9_r2__t1__clce45cab5__pv4754d912	fE3_p6_b2	all	MISSING	419.9	419.9	322.8	322.8	108.5	83.1	83.1	0.0	0.0	421.5	322.8		median of 23 measured col pins, NOT measured for this type	5b38b88064ca	S81-COL
+col_h9_r2__t1__clce45cab5__pv4937edd4	fW0_p6_b2	all	MISSING	419.9	419.9	322.8	322.8	108.5	83.1	83.1	0.0	0.0	421.5	322.8		median of 23 measured col pins, NOT measured for this type	c0c8cb357298	S81-COL
+col_h9_r2__t1__clce45cab5__pv6827937d	fW1_p6_b2	all	MISSING	419.9	419.9	322.8	322.8	108.5	83.1	83.1	0.0	0.0	421.5	322.8		median of 23 measured col pins, NOT measured for this type	0741305f98c1	S81-COL
+col_h9_r2__t1__clce45cab5__pv7a260fc0	fW0_p3_b2	all	MISSING	419.9	419.9	322.8	322.8	108.5	83.1	83.1	0.0	0.0	421.5	322.8		median of 23 measured col pins, NOT measured for this type	c4bce1dd72a0	S81-COL
+col_h9_r2__t1__clce45cab5__pv7b8853b5	fE1_p5_b2	all	MISSING	419.9	419.9	322.8	322.8	108.5	83.1	83.1	0.0	0.0	421.5	322.8		median of 23 measured col pins, NOT measured for this type	86379dd93f46	S81-COL
+col_h9_r2__t1__clce45cab5__pv7c30fd4e	fW0_p5_b2	all	MISSING	419.9	419.9	322.8	322.8	108.5	83.1	83.1	0.0	0.0	421.5	322.8		median of 23 measured col pins, NOT measured for this type	aa7bd57f3726	S81-COL
+col_h9_r2__t1__clce45cab5__pv843b0fff	fW5_p6_b2	all	MISSING	419.9	419.9	322.8	322.8	108.5	83.1	83.1	0.0	0.0	421.5	322.8		median of 23 measured col pins, NOT measured for this type	23b9718b78dc	S81-COL
+col_h9_r2__t1__clce45cab5__pv8b5a5980	fW3_p5_b2	all	MISSING	419.9	419.9	322.8	322.8	108.5	83.1	83.1	0.0	0.0	421.5	322.8		median of 23 measured col pins, NOT measured for this type	fe445cf716c7	S81-COL
+col_h9_r2__t1__clce45cab5__pv9a22736e	fW3_p6_b2	all	MISSING	419.9	419.9	322.8	322.8	108.5	83.1	83.1	0.0	0.0	421.5	322.8		median of 23 measured col pins, NOT measured for this type	769ccd207105	S81-COL
+col_h9_r2__t1__clce45cab5__pv9cc104a8	fE5_p5_b2	all	MISSING	419.9	419.9	322.8	322.8	108.5	83.1	83.1	0.0	0.0	421.5	322.8		median of 23 measured col pins, NOT measured for this type	3f29bfa5bbc8	S81-COL
+col_h9_r2__t1__clce45cab5__pv9e92407b	fW4_p5_b2	all	MISSING	419.9	419.9	322.8	322.8	108.5	83.1	83.1	0.0	0.0	421.5	322.8		median of 23 measured col pins, NOT measured for this type	ef76d5e566fb	S81-COL
+col_h9_r2__t1__clce45cab5__pva119e808	fW5_p4_b2	all	MISSING	419.9	419.9	322.8	322.8	108.5	83.1	83.1	0.0	0.0	421.5	322.8		median of 23 measured col pins, NOT measured for this type	13b342aef5ad	S81-COL
+col_h9_r2__t1__clce45cab5__pva8c07948	fE1_p6_b2	all	MISSING	419.9	419.9	322.8	322.8	108.5	83.1	83.1	0.0	0.0	421.5	322.8		median of 23 measured col pins, NOT measured for this type	f3cf8a5e5d33	S81-COL
+col_h9_r2__t1__clce45cab5__pvaa9a1324	fW3_p3_b2	all	MISSING	419.9	419.9	322.8	322.8	108.5	83.1	83.1	0.0	0.0	421.5	322.8		median of 23 measured col pins, NOT measured for this type	9ade7f9d83d8	S81-COL
+col_h9_r2__t1__clce45cab5__pvb11188eb	fW4_p3_b2	all	MISSING	419.9	419.9	322.8	322.8	108.5	83.1	83.1	0.0	0.0	421.5	322.8		median of 23 measured col pins, NOT measured for this type	fc69088ce8e0	S81-COL
+col_h9_r2__t1__clce45cab5__pvb3258867	fE2_p5_b2	all	MISSING	419.9	419.9	322.8	322.8	108.5	83.1	83.1	0.0	0.0	421.5	322.8		median of 23 measured col pins, NOT measured for this type	6591813687d6	S81-COL
+col_h9_r2__t1__clce45cab5__pvb3f647ea	fW3_p4_b2	all	MISSING	419.9	419.9	322.8	322.8	108.5	83.1	83.1	0.0	0.0	421.5	322.8		median of 23 measured col pins, NOT measured for this type	74d82dddd405	S81-COL
+col_h9_r2__t1__clce45cab5__pvb6ec679e	fE2_p3_b2	all	MISSING	419.9	419.9	322.8	322.8	108.5	83.1	83.1	0.0	0.0	421.5	322.8		median of 23 measured col pins, NOT measured for this type	6be730b5e570	S81-COL
+col_h9_r2__t1__clce45cab5__pvb7e88dd2	fW2_p5_b2	all	MISSING	419.9	419.9	322.8	322.8	108.5	83.1	83.1	0.0	0.0	421.5	322.8		median of 23 measured col pins, NOT measured for this type	7735787aab64	S81-COL
+col_h9_r2__t1__clce45cab5__pvc6132d1e	fE3_p5_b2	all	MISSING	419.9	419.9	322.8	322.8	108.5	83.1	83.1	0.0	0.0	421.5	322.8		median of 23 measured col pins, NOT measured for this type	72276405c498	S81-COL
+col_h9_r2__t1__clce45cab5__pvcd1d9f5f	fW4_p6_b2	all	MISSING	419.9	419.9	322.8	322.8	108.5	83.1	83.1	0.0	0.0	421.5	322.8		median of 23 measured col pins, NOT measured for this type	a4317523803e	S81-COL
+col_h9_r2__t1__clce45cab5__pvd2454d1a	fE4_p3_b2	all	MISSING	419.9	419.9	322.8	322.8	108.5	83.1	83.1	0.0	0.0	421.5	322.8		median of 23 measured col pins, NOT measured for this type	67955cacb5ba	S81-COL
+col_h9_r2__t1__clce45cab5__pvd60e699f	fW1_p5_b2	all	MISSING	419.9	419.9	322.8	322.8	108.5	83.1	83.1	0.0	0.0	421.5	322.8		median of 23 measured col pins, NOT measured for this type	8078806e8bd9	S81-COL
+col_h9_r2__t1__clce45cab5__pvdc7d4221	fE5_p3_b2	all	MISSING	419.9	419.9	322.8	322.8	108.5	83.1	83.1	0.0	0.0	421.5	322.8		median of 23 measured col pins, NOT measured for this type	8d4bc140a872	S81-COL
+col_h9_r2__t1__clce45cab5__pve0486b40	fW2_p3_b2	all	MISSING	419.9	419.9	322.8	322.8	108.5	83.1	83.1	0.0	0.0	421.5	322.8		median of 23 measured col pins, NOT measured for this type	3744cf01d466	S81-COL
+col_h9_r2__t1__clce45cab5__pve0bffaf8	fW5_p3_b2	all	MISSING	419.9	419.9	322.8	322.8	108.5	83.1	83.1	0.0	0.0	421.5	322.8		median of 23 measured col pins, NOT measured for this type	90d5c5f8a874	S81-COL
+col_h9_r2__t1__clce45cab5__pve171243a	fE2_p6_b2	all	MISSING	419.9	419.9	322.8	322.8	108.5	83.1	83.1	0.0	0.0	421.5	322.8		median of 23 measured col pins, NOT measured for this type	731fea3bca2f	S81-COL
+col_h9_r2__t1__clce45cab5__pvf390b1f5	fE4_p6_b2	all	MISSING	419.9	419.9	322.8	322.8	108.5	83.1	83.1	0.0	0.0	421.5	322.8		median of 23 measured col pins, NOT measured for this type	e2709e3f3cbd	S81-COL
+col_h9_r2__t1__clce45cab5__pvf57acd2b	fE0_p3_b2	all	MISSING	419.9	419.9	322.8	322.8	108.5	83.1	83.1	0.0	0.0	421.5	322.8		median of 23 measured col pins, NOT measured for this type	c4d4300a8a59	S81-COL
+col_h9_r2__t1__clce45cab5__pvf9c773d5	fE4_p4_b2	all	MISSING	419.9	419.9	322.8	322.8	108.5	83.1	83.1	0.0	0.0	421.5	322.8		median of 23 measured col pins, NOT measured for this type	32da61da9a65	S81-COL
+col_h9_r2__t1__clce45cab5__pvfb42a1ad	fE0_p5_b2	all	MISSING	419.9	419.9	322.8	322.8	108.5	83.1	83.1	0.0	0.0	421.5	322.8		median of 23 measured col pins, NOT measured for this type	9087aaab17b5	S81-COL
+col_h9_r2__t1__clce45cab5__pvfd79e8b6	fE5_p6_b2	all	MISSING	419.9	419.9	322.8	322.8	108.5	83.1	83.1	0.0	0.0	421.5	322.8		median of 23 measured col pins, NOT measured for this type	efef1c3b8dac	S81-COL
+dsdv_slice_c1x_C__t1	s_1S_C	all	PLANNED	250.0	250.0	191.5	191.5	280.0	214.4	214.4	0.0	0.0	250.0	191.5		to be built: plan row; FF = TT x 0.766		
+dsdv_slice_c1x_C__t10	s_1N_C	all	PLANNED	450.0	450.0	344.6	344.6	80.0	61.3	61.3	-0.0	0.0	450.0	344.6		to be built: plan row; FF = TT x 0.766		
+dsdv_slice_c1x_C__t3	s_2S_C	all	PLANNED	250.0	250.0	191.5	191.5	280.0	214.4	214.4	0.0	0.0	250.0	191.5		to be built: plan row; FF = TT x 0.766		
+dsdv_slice_c1x_C__t4	s_2N_C	all	PLANNED	250.0	250.0	191.5	191.5	280.0	214.4	214.4	0.0	0.0	250.0	191.5		to be built: plan row; FF = TT x 0.766		
+dsdv_slice_c1x_C__t5	s_4N_C	all	PLANNED	250.0	250.0	191.5	191.5	280.0	214.4	214.4	0.0	0.0	250.0	191.5		to be built: plan row; FF = TT x 0.766		
+dsdv_slice_c1x_C__t6	s_5S_C	all	PLANNED	450.0	450.0	344.6	344.6	80.0	61.3	61.3	-0.0	0.0	450.0	344.6		to be built: plan row; FF = TT x 0.766		
+dsdv_slice_c1x_C__t7	s_5N_C	all	PLANNED	250.0	250.0	191.5	191.5	280.0	214.4	214.4	0.0	0.0	250.0	191.5		to be built: plan row; FF = TT x 0.766		
+dsdv_slice_c1x_C__t8	s_6S_C	all	PLANNED	250.0	250.0	191.5	191.5	280.0	214.4	214.4	0.0	0.0	250.0	191.5		to be built: plan row; FF = TT x 0.766		
+dsdv_slice_c1x_C__t9	s_6N_C	all	PLANNED	250.0	250.0	191.5	191.5	280.0	214.4	214.4	0.0	0.0	250.0	191.5		to be built: plan row; FF = TT x 0.766		
+dsdv_slice_c3x_C__t1	s_4S_C	all	PLANNED	450.0	450.0	344.6	344.6	80.0	61.3	61.3	-0.0	0.0	450.0	344.6		to be built: plan row; FF = TT x 0.766		
+dsdv_slice_iq_C__t1	s_3S_C	all	PLANNED	450.0	450.0	344.6	344.6	80.0	61.3	61.3	-0.0	0.0	450.0	344.6		to be built: plan row; FF = TT x 0.766		
+dsdv_slice_kv512_C__t1	s_3N_C	all	PLANNED	450.0	450.0	344.6	344.6	80.0	61.3	61.3	-0.0	0.0	450.0	344.6		to be built: plan row; FF = TT x 0.766		
+dsdv_slice_lepe_mu_C__t1	s_7N_C	all	PLANNED	450.0	450.0	344.6	344.6	80.0	61.3	61.3	-0.0	0.0	450.0	344.6		to be built: plan row; FF = TT x 0.766		
+dsdv_slice_lepe_mu_LP__t2	s_7N_LP	all	MISSING	250.0	250.0	191.5	191.5	280.0	214.4	214.4	0.0	0.0	250.0	191.5		plan value, NOT measured for this type	7f5c9e6ec7b3	no lane yet
+dsdv_slice_lepe_nh_mus_C__t1	s_7S_C	all	PLANNED	450.0	450.0	344.6	344.6	80.0	61.3	61.3	-0.0	0.0	450.0	344.6		to be built: plan row; FF = TT x 0.766		
+dsdv_slice_lepe_nh_mus_LP__t1	s_7S_LP	all	PLANNED	250.0	250.0	191.5	191.5	280.0	214.4	214.4	0.0	0.0	250.0	191.5		to be built: plan row; FF = TT x 0.766		
+dsdv_slice_lepw_mu_C__t1	s_0N_C	all	PLANNED	250.0	250.0	191.5	191.5	280.0	214.4	214.4	0.0	0.0	250.0	191.5		to be built: plan row; FF = TT x 0.766		
+dsdv_slice_lepw_mu_LP__t2	s_0N_LP	all	MISSING	250.0	250.0	191.5	191.5	280.0	214.4	214.4	0.0	0.0	250.0	191.5		plan value, NOT measured for this type	f6e03dc3ea4a	no lane yet
+dsdv_slice_lepw_mus_C__t1	s_0S_C	all	PLANNED	250.0	250.0	191.5	191.5	280.0	214.4	214.4	0.0	0.0	250.0	191.5		to be built: plan row; FF = TT x 0.766		
+dsdv_slice_lepw_mus_LP__t2	s_0S_LP	all	PLANNED	250.0	250.0	191.5	191.5	280.0	214.4	214.4	0.0	0.0	250.0	191.5		to be built: plan row; FF = TT x 0.766		
+eng__t1	eng	all	MISSING	250.0	250.0	191.5	191.5	280.0	214.4	214.4	0.0	0.0	250.0	191.5		plan value, NOT measured for this type	2f74180ff515	no lane yet
+gunit__t1	gunit	all	PLANNED	450.0	450.0	344.6	344.6	80.0	61.3	61.3	-0.0	0.0	450.0	344.6		to be built: plan row; FF = TT x 0.766		
+iqf__t1	iqf	all	MISSING	250.0	250.0	191.5	191.5	280.0	214.4	214.4	0.0	0.0	250.0	191.5		plan value, NOT measured for this type	36c61bad9f9c	no lane yet
+ot_s81sl_kv_leaf__t1	s_3N_L2	all	MEASURED	412.4	511.9	311.3	397.5	97.6	53.4	74.8	21.4	49.8	432.4	331.1	418..472	S81-LEAF-TIMING PORT-REG-CLOCKS-v1, mean over all boundary registers (counted)	d9827f3f7ac5	
+ot_s81sl_kv_leaf__t2	s_3N_L0	all	PLANNED	450.0	450.0	344.6	344.6	80.0	61.3	61.3	-0.0	0.0	450.0	344.6		to be built: plan row; FF = TT x 0.766		
+ot_s81sl_kv_leaf__t3	s_3N_L1	all	MEASURED	354.8	516.1	273.2	412.6	78.2	59.9	59.9	0.0	80.7	451.8	346.0	413..480	S81-LEAF-TIMING PORT-REG-CLOCKS-v1, mean over all boundary registers (counted)	caac73d4b90a	
+ot_s81sl_kv_leaf__t4	s_3N_L3	all	PLANNED	450.0	450.0	344.6	344.6	80.0	61.3	61.3	-0.0	0.0	450.0	344.6		to be built: plan row; FF = TT x 0.766		
+ot_s81sl_kv_leaf__t5	s_3N_L4	all	MEASURED	345.6	518.5	264.3	421.0	84.7	55.9	64.9	9.0	86.4	445.3	341.0	428..464	S81-LEAF-TIMING PORT-REG-CLOCKS-v1, mean over all boundary registers (counted)	9caefad63bc5	
+ot_s81sl_leaf__t1	s_0S_L2	all	PLANNED	450.0	450.0	344.6	344.6	80.0	61.3	61.3	-0.0	0.0	450.0	344.6		to be built: plan row; FF = TT x 0.766		
+ot_s81sl_leaf__t10	s_0N_L4	all	PLANNED	450.0	450.0	344.6	344.6	80.0	61.3	61.3	-0.0	0.0	450.0	344.6		to be built: plan row; FF = TT x 0.766		
+ot_s81sl_leaf__t11	s_1S_L4	all	PLANNED	450.0	450.0	344.6	344.6	80.0	61.3	61.3	-0.0	0.0	450.0	344.6		to be built: plan row; FF = TT x 0.766		
+ot_s81sl_leaf__t13	s_1S_L0	all	PLANNED	450.0	450.0	344.6	344.6	80.0	61.3	61.3	-0.0	0.0	450.0	344.6		to be built: plan row; FF = TT x 0.766		
+ot_s81sl_leaf__t14	s_1S_L1	all	PLANNED	450.0	450.0	344.6	344.6	80.0	61.3	61.3	-0.0	0.0	450.0	344.6		to be built: plan row; FF = TT x 0.766		
+ot_s81sl_leaf__t15	s_1S_L3	all	MEASURED	396.1	504.2	307.5	401.0	77.8	68.0	59.6	-8.5	54.0	452.2	346.4	410..473	S81-LEAF-TIMING PORT-REG-CLOCKS-v1, mean over all boundary registers (counted)	82730a196782	
+ot_s81sl_leaf__t16	s_1N_L2	all	PLANNED	450.0	450.0	344.6	344.6	80.0	61.3	61.3	-0.0	0.0	450.0	344.6		to be built: plan row; FF = TT x 0.766		
+ot_s81sl_leaf__t17	s_1N_L0	all	MEASURED	372.8	486.8	295.2	396.2	85.8	65.7	65.7	0.0	57.0	444.2	340.2	384..469	S81-LEAF-TIMING PORT-REG-CLOCKS-v1, mean over all boundary registers (counted)	64ca9989eceb	
+ot_s81sl_leaf__t2	s_0S_L0	all	PLANNED	450.0	450.0	344.6	344.6	80.0	61.3	61.3	-0.0	0.0	450.0	344.6		to be built: plan row; FF = TT x 0.766		
+ot_s81sl_leaf__t21	s_2S_L2	all	PLANNED	450.0	450.0	344.6	344.6	80.0	61.3	61.3	-0.0	0.0	450.0	344.6		to be built: plan row; FF = TT x 0.766		
+ot_s81sl_leaf__t22	s_2S_L0	all	PLANNED	450.0	450.0	344.6	344.6	80.0	61.3	61.3	-0.0	0.0	450.0	344.6		to be built: plan row; FF = TT x 0.766		
+ot_s81sl_leaf__t23	s_2S_L1	all	MEASURED	414.9	537.5	312.7	426.9	74.7	57.2	57.2	0.0	61.3	455.3	348.7	428..489	S81-LEAF-TIMING PORT-REG-CLOCKS-v1, mean over all boundary registers (counted)	54781a9dff48	
+ot_s81sl_leaf__t24__cl2456157b	s_2S_L3	all	PLANNED	450.0	450.0	344.6	344.6	80.0	61.3	61.3	-0.0	0.0	450.0	344.6		to be built: plan row; FF = TT x 0.766		
+ot_s81sl_leaf__t24__cl81374cd8	s_6N_L3	all	PLANNED	450.0	450.0	344.6	344.6	80.0	61.3	61.3	-0.0	0.0	450.0	344.6		to be built: plan row; FF = TT x 0.766		
+ot_s81sl_leaf__t25__cl431c660f	s_6N_L4	all	PLANNED	450.0	450.0	344.6	344.6	80.0	61.3	61.3	-0.0	0.0	450.0	344.6		to be built: plan row; FF = TT x 0.766		
+ot_s81sl_leaf__t25__cl55642d17	s_2S_L4	all	PLANNED	450.0	450.0	344.6	344.6	80.0	61.3	61.3	-0.0	0.0	450.0	344.6		to be built: plan row; FF = TT x 0.766		
+ot_s81sl_leaf__t26	s_2N_L2	all	PLANNED	450.0	450.0	344.6	344.6	80.0	61.3	61.3	-0.0	0.0	450.0	344.6		to be built: plan row; FF = TT x 0.766		
+ot_s81sl_leaf__t27	s_2N_L0	all	MEASURED	425.5	450.0	321.2	356.2	98.9	63.0	75.8	12.8	12.2	431.1	330.1	426..440	S81-LEAF-TIMING PORT-REG-CLOCKS-v1, mean over all boundary registers (counted)	820f1f9b990d	
+ot_s81sl_leaf__t28	s_2N_L1	all	MEASURED	381.0	533.6	290.3	432.1	50.9	39.0	39.0	0.0	76.3	479.1	366.9	426..506	S81-LEAF-TIMING PORT-REG-CLOCKS-v1, mean over all boundary registers (counted)	101debc7fb67	
+ot_s81sl_leaf__t29	s_2N_L3	all	PLANNED	450.0	450.0	344.6	344.6	80.0	61.3	61.3	-0.0	0.0	450.0	344.6		to be built: plan row; FF = TT x 0.766		
+ot_s81sl_leaf__t30	s_2N_L4	all	MEASURED	368.3	500.7	278.9	412.3	88.2	50.9	67.6	16.7	66.2	441.8	338.3	448..488	S81-LEAF-TIMING PORT-REG-CLOCKS-v1, mean over all boundary registers (counted)	4550973dd2d7	
+ot_s81sl_leaf__t31	s_3S_L2	all	PLANNED	450.0	450.0	344.6	344.6	80.0	61.3	61.3	-0.0	0.0	450.0	344.6		to be built: plan row; FF = TT x 0.766		
+ot_s81sl_leaf__t32	s_3S_L0	all	PLANNED	450.0	450.0	344.6	344.6	80.0	61.3	61.3	-0.0	0.0	450.0	344.6		to be built: plan row; FF = TT x 0.766		
+ot_s81sl_leaf__t33	s_3S_L1	all	PLANNED	450.0	450.0	344.6	344.6	80.0	61.3	61.3	-0.0	0.0	450.0	344.6		to be built: plan row; FF = TT x 0.766		
+ot_s81sl_leaf__t34	s_3S_L3	all	MEASURED	399.0	488.8	307.4	391.7	63.4	64.3	48.6	-15.8	44.9	466.6	357.4	407..489	S81-LEAF-TIMING PORT-REG-CLOCKS-v1, mean over all boundary registers (counted)	3de436490ecc	
+ot_s81sl_leaf__t37	s_4S_L2	all	PLANNED	450.0	450.0	344.6	344.6	80.0	61.3	61.3	-0.0	0.0	450.0	344.6		to be built: plan row; FF = TT x 0.766		
+ot_s81sl_leaf__t38	s_4S_L0	all	PLANNED	450.0	450.0	344.6	344.6	80.0	61.3	61.3	-0.0	0.0	450.0	344.6		to be built: plan row; FF = TT x 0.766		
+ot_s81sl_leaf__t39	s_4S_L1	all	PLANNED	450.0	450.0	344.6	344.6	80.0	61.3	61.3	-0.0	0.0	450.0	344.6		to be built: plan row; FF = TT x 0.766		
+ot_s81sl_leaf__t4	s_0S_L3	all	MEASURED	405.1	496.9	308.8	392.3	60.9	58.3	46.6	-11.7	45.9	469.1	359.3	411..485	S81-LEAF-TIMING PORT-REG-CLOCKS-v1, mean over all boundary registers (counted)	552db020076f	
+ot_s81sl_leaf__t40__cl86ea32b3	s_4N_L4	all	MEASURED	397.6	654.4	317.4	556.9	1.9	25.2	1.4	-23.8	128.4	528.1	404.5	403..529	S81-LEAF-TIMING PORT-REG-CLOCKS-v1, mean over all boundary registers (counted)	b82fabb6a335	
+ot_s81sl_leaf__t40__cl86ea32b3__sid5S	s_5S_L4	all	PLANNED	450.0	450.0	344.6	344.6	80.0	61.3	61.3	-0.0	0.0	450.0	344.6		to be built: plan row; FF = TT x 0.766		
+ot_s81sl_leaf__t40__clf8bbdae1	s_4S_L3	all	PLANNED	450.0	450.0	344.6	344.6	80.0	61.3	61.3	-0.0	0.0	450.0	344.6		to be built: plan row; FF = TT x 0.766		
+ot_s81sl_leaf__t41	s_4N_L2	all	PLANNED	450.0	450.0	344.6	344.6	80.0	61.3	61.3	-0.0	0.0	450.0	344.6		to be built: plan row; FF = TT x 0.766		
+ot_s81sl_leaf__t42	s_4N_L0	all	MEASURED	431.8	459.4	330.1	356.5	95.5	66.1	73.2	7.1	13.8	434.5	332.7	440..442	S81-LEAF-TIMING PORT-REG-CLOCKS-v1, mean over all boundary registers (counted)	8a54ca49a9ce	
+ot_s81sl_leaf__t43	s_4N_L1	all	MEASURED	75.8	423.4	59.7	360.6	398.2	271.5	305.0	33.5	173.8	131.8	100.9	89..414	S81-LEAF-TIMING PORT-REG-CLOCKS-v1, mean over all boundary registers (counted)	e993ad3343c6	
+ot_s81sl_leaf__t44__clf4ea6d4b	s_5S_L3	all	PLANNED	450.0	450.0	344.6	344.6	80.0	61.3	61.3	-0.0	0.0	450.0	344.6		to be built: plan row; FF = TT x 0.766		
+ot_s81sl_leaf__t44__clf6cf8492	s_4N_L3	all	PLANNED	450.0	450.0	344.6	344.6	80.0	61.3	61.3	-0.0	0.0	450.0	344.6		to be built: plan row; FF = TT x 0.766		
+ot_s81sl_leaf__t45	s_5S_L2	all	PLANNED	450.0	450.0	344.6	344.6	80.0	61.3	61.3	-0.0	0.0	450.0	344.6		to be built: plan row; FF = TT x 0.766		
+ot_s81sl_leaf__t46	s_5S_L0	all	PLANNED	450.0	450.0	344.6	344.6	80.0	61.3	61.3	-0.0	0.0	450.0	344.6		to be built: plan row; FF = TT x 0.766		
+ot_s81sl_leaf__t47	s_5S_L1	all	PLANNED	450.0	450.0	344.6	344.6	80.0	61.3	61.3	-0.0	0.0	450.0	344.6		to be built: plan row; FF = TT x 0.766		
+ot_s81sl_leaf__t50	s_5N_L2	all	MEASURED	388.9	573.5	296.4	487.4	64.9	49.7	49.7	0.0	92.3	465.1	356.2	391..515	S81-LEAF-TIMING PORT-REG-CLOCKS-v1, mean over all boundary registers (counted)	28c0e445c4c3	
+ot_s81sl_leaf__t51	s_5N_L0	all	MEASURED	336.1	594.9	257.0	503.2	74.4	57.0	57.0	0.0	129.4	455.6	348.9	409..478	S81-LEAF-TIMING PORT-REG-CLOCKS-v1, mean over all boundary registers (counted)	f1deca607355	
+ot_s81sl_leaf__t52	s_5N_L1	all	PLANNED	450.0	450.0	344.6	344.6	80.0	61.3	61.3	-0.0	0.0	450.0	344.6		to be built: plan row; FF = TT x 0.766		
+ot_s81sl_leaf__t53__cl958451dd	s_5N_L3	all	PLANNED	450.0	450.0	344.6	344.6	80.0	61.3	61.3	-0.0	0.0	450.0	344.6		to be built: plan row; FF = TT x 0.766		
+ot_s81sl_leaf__t53__clb66fa5cb	s_1N_L3	all	PLANNED	450.0	450.0	344.6	344.6	80.0	61.3	61.3	-0.0	0.0	450.0	344.6		to be built: plan row; FF = TT x 0.766		
+ot_s81sl_leaf__t54__cl706d9749	s_1N_L4	all	PLANNED	450.0	450.0	344.6	344.6	80.0	61.3	61.3	-0.0	0.0	450.0	344.6		to be built: plan row; FF = TT x 0.766		
+ot_s81sl_leaf__t55	s_6S_L4	all	MEASURED	393.4	528.1	305.4	430.2	74.0	49.5	56.7	7.2	67.4	456.0	349.2	402..526	S81-LEAF-TIMING PORT-REG-CLOCKS-v1, mean over all boundary registers (counted)	4d1c9d6fb93f	
+ot_s81sl_leaf__t56	s_6S_L2	all	PLANNED	450.0	450.0	344.6	344.6	80.0	61.3	61.3	-0.0	0.0	450.0	344.6		to be built: plan row; FF = TT x 0.766		
+ot_s81sl_leaf__t57	s_6S_L0	all	PLANNED	450.0	450.0	344.6	344.6	80.0	61.3	61.3	-0.0	0.0	450.0	344.6		to be built: plan row; FF = TT x 0.766		
+ot_s81sl_leaf__t58	s_6S_L1	all	MEASURED	398.3	521.6	300.6	419.5	64.9	49.7	49.7	0.0	61.7	465.1	356.2	410..495	S81-LEAF-TIMING PORT-REG-CLOCKS-v1, mean over all boundary registers (counted)	4c7eb3da324b	
+ot_s81sl_leaf__t59	s_6S_L3	all	MEASURED	389.1	530.2	304.0	421.8	93.1	71.3	71.3	0.0	70.6	436.9	334.6	400..474	S81-LEAF-TIMING PORT-REG-CLOCKS-v1, mean over all boundary registers (counted)	ac960ddeb9c2	
+ot_s81sl_leaf__t6	s_0N_L2	all	PLANNED	450.0	450.0	344.6	344.6	80.0	61.3	61.3	-0.0	0.0	450.0	344.6		to be built: plan row; FF = TT x 0.766		
+ot_s81sl_leaf__t60	s_6N_L2	all	MEASURED	383.1	521.1	295.8	412.1	75.9	58.1	58.1	0.0	69.0	454.1	347.8	423..503	S81-LEAF-TIMING PORT-REG-CLOCKS-v1, mean over all boundary registers (repaired, not counted)	f4d18c64c5fb	
+ot_s81sl_leaf__t62	s_6N_L1	all	MEASURED	361.7	682.2	272.6	585.0	65.5	44.8	50.2	5.4	160.3	464.5	355.7	409..548	S81-LEAF-TIMING PORT-REG-CLOCKS-v1, mean over all boundary registers (counted)	d67a8288e282	
+ot_s81sl_leaf__t65	s_7S_L2	all	MEASURED	81.7	486.9	64.0	414.3	200.2	230.3	153.3	-77.0	202.6	329.8	252.6	87..366	S81-LEAF-TIMING PORT-REG-CLOCKS-v1, mean over all boundary registers (counted)	531813074fef	
+ot_s81sl_leaf__t66	s_7S_L0	all	MEASURED	53.8	405.4	43.0	344.0	310.2	261.9	237.6	-24.4	175.8	219.8	168.4	54..285	S81-LEAF-TIMING PORT-REG-CLOCKS-v1, mean over all boundary registers (counted)	c625ce53c3a8	
+ot_s81sl_leaf__t67	s_7S_L1	all	PLANNED	450.0	450.0	344.6	344.6	80.0	61.3	61.3	-0.0	0.0	450.0	344.6		to be built: plan row; FF = TT x 0.766		
+ot_s81sl_leaf__t68	s_7S_L3	all	PLANNED	450.0	450.0	344.6	344.6	80.0	61.3	61.3	-0.0	0.0	450.0	344.6		to be built: plan row; FF = TT x 0.766		
+ot_s81sl_leaf__t69	s_7S_L4	all	PLANNED	450.0	450.0	344.6	344.6	80.0	61.3	61.3	-0.0	0.0	450.0	344.6		to be built: plan row; FF = TT x 0.766		
+ot_s81sl_leaf__t7	s_0N_L0	all	MEASURED	78.4	556.3	61.4	481.4	377.4	289.0	289.0	0.0	238.9	152.6	116.9	89..357	S81-LEAF-TIMING PORT-REG-CLOCKS-v1, mean over all boundary registers (counted)	eba5dfd8d8bf	
+ot_s81sl_leaf__t70	s_7N_L2	all	MEASURED	389.2	485.6	302.8	378.0	37.4	63.4	28.7	-34.8	48.2	492.6	377.3	403..486	S81-LEAF-TIMING PORT-REG-CLOCKS-v1, mean over all boundary registers (counted)	b5e9e244b33a	
+ot_s81sl_leaf__t71	s_7N_L0	all	PLANNED	450.0	450.0	344.6	344.6	80.0	61.3	61.3	-0.0	0.0	450.0	344.6		to be built: plan row; FF = TT x 0.766		
+ot_s81sl_leaf__t72	s_7N_L1	all	MEASURED	53.1	382.4	41.9	330.4	288.2	268.3	220.7	-47.6	164.6	241.8	185.2	85..382	S81-LEAF-TIMING PORT-REG-CLOCKS-v1, mean over all boundary registers (counted)	a40f8b91b395	
+ot_s81sl_leaf__t73	s_7N_L3	all	PLANNED	450.0	450.0	344.6	344.6	80.0	61.3	61.3	-0.0	0.0	450.0	344.6		to be built: plan row; FF = TT x 0.766		
+ot_s81sl_leaf__t74	s_7N_L4	all	MEASURED	354.4	521.0	267.2	418.2	82.2	61.0	63.0	1.9	83.3	447.8	342.9	389..463	S81-LEAF-TIMING PORT-REG-CLOCKS-v1, mean over all boundary registers (repaired, not counted), sha differs from the tally	95c31f40f9	
+ot_s81sl_leaf__t75	s_1N_L1	all	PLANNED	450.0	450.0	344.6	344.6	80.0	61.3	61.3	-0.0	0.0	450.0	344.6		to be built: plan row; FF = TT x 0.766		
+ot_s81sl_leaf__t8	s_0N_L1	all	MEASURED	69.2	438.5	55.8	372.9	344.5	256.9	263.9	7.0	184.7	185.5	142.0	91..353	S81-LEAF-TIMING PORT-REG-CLOCKS-v1, mean over all boundary registers (counted)	e22982c4bc2f	
+ot_s81sl_leaf__t9	s_0N_L3	all	PLANNED	450.0	450.0	344.6	344.6	80.0	61.3	61.3	-0.0	0.0	450.0	344.6		to be built: plan row; FF = TT x 0.766		
+phy__t1	phy_hbm	all	MISSING	250.0	250.0	191.5	191.5	280.0	214.4	214.4	0.0	0.0	250.0	191.5		plan value, NOT measured for this type		no lane yet
+phy_bridge__2	phy_br_2	all	PLANNED	250.0	250.0	191.5	191.5	280.0	214.4	214.4	0.0	0.0	250.0	191.5		to be built: plan row; FF = TT x 0.766		
+phy_bridge__4	phy_br_4	all	PLANNED	250.0	250.0	191.5	191.5	280.0	214.4	214.4	0.0	0.0	250.0	191.5		to be built: plan row; FF = TT x 0.766		
+phy_bridge__6	phy_br_6	all	PLANNED	250.0	250.0	191.5	191.5	280.0	214.4	214.4	0.0	0.0	250.0	191.5		to be built: plan row; FF = TT x 0.766		
+phy_bridge__8_12	phy_br_8_12	all	PLANNED	250.0	250.0	191.5	191.5	280.0	214.4	214.4	0.0	0.0	250.0	191.5		to be built: plan row; FF = TT x 0.766		
+phy_bridge__eng	phy_br_eng	all	PLANNED	250.0	250.0	191.5	191.5	280.0	214.4	214.4	0.0	0.0	250.0	191.5		to be built: plan row; FF = TT x 0.766		
+seqhost__t1	seqhost	all	MISSING	250.0	250.0	191.5	191.5	280.0	214.4	214.4	0.0	0.0	250.0	191.5		plan value, NOT measured for this type	95234b7118d9	no lane yet
+serdes__t12	lk_WS3	all	MISSING	250.0	250.0	191.5	191.5	280.0	214.4	214.4	0.0	0.0	250.0	191.5		plan value, NOT measured for this type	1bb207089abd	S81-LEAF
+serdes__t13	lk_EN2	all	MISSING	250.0	250.0	191.5	191.5	280.0	214.4	214.4	0.0	0.0	250.0	191.5		plan value, NOT measured for this type	d043fb8c0095	S81-LEAF
+serdes__t14	lk_WS2,lk_EN3	all	MISSING	250.0	250.0	191.5	191.5	280.0	214.4	214.4	0.0	0.0	250.0	191.5		plan value, NOT measured for this type	ce9a8eaacceb	S81-LEAF
+serdes__t15__cla2127225	lk_WS0	all	MISSING	250.0	250.0	191.5	191.5	280.0	214.4	214.4	0.0	0.0	250.0	191.5		plan value, NOT measured for this type	b4c927be3323	S81-LEAF
+serdes__t15__cla3d02796	lk_EN0	all	MISSING	250.0	250.0	191.5	191.5	280.0	214.4	214.4	0.0	0.0	250.0	191.5		plan value, NOT measured for this type	374ebeb77310	S81-LEAF
+serdes__t16	lk_WS1,lk_EN1	all	MISSING	250.0	250.0	191.5	191.5	280.0	214.4	214.4	0.0	0.0	250.0	191.5		plan value, NOT measured for this type	00dbe49ff45e	S81-LEAF
+serdes__t1__clb45db5be	lk_ES0	all	MISSING	250.0	250.0	191.5	191.5	280.0	214.4	214.4	0.0	0.0	250.0	191.5		plan value, NOT measured for this type	f2ba6fd5b97a	S81-LEAF
+serdes__t1__clfe1f0815	lk_WN1	all	MISSING	250.0	250.0	191.5	191.5	280.0	214.4	214.4	0.0	0.0	250.0	191.5		plan value, NOT measured for this type	87de3decb61c	S81-LEAF
+serdes__t2	lk_WN2,lk_ES1	all	MISSING	250.0	250.0	191.5	191.5	280.0	214.4	214.4	0.0	0.0	250.0	191.5		plan value, NOT measured for this type	baf0542a19ae	S81-LEAF
+serdes__t3	lk_WN0	all	MISSING	250.0	250.0	191.5	191.5	280.0	214.4	214.4	0.0	0.0	250.0	191.5		plan value, NOT measured for this type	b7828cdfd29d	S81-LEAF
+serdes__t4	lk_WN3	all	MISSING	250.0	250.0	191.5	191.5	280.0	214.4	214.4	0.0	0.0	250.0	191.5		plan value, NOT measured for this type	2a88e45d3258	S81-LEAF
+slice_station__t12	s_1S_x06	all	MISSING	244.0	244.0	186.6	186.6	286.4	219.4	219.4	0.0	0.0	243.6	186.6		median of 12 measured slice_station pins, NOT measured for this type	8480dba3396b	S81-LEAF
+slice_station__t14	s_2S_x00	all	MISSING	244.0	244.0	186.6	186.6	286.4	219.4	219.4	0.0	0.0	243.6	186.6		median of 12 measured slice_station pins, NOT measured for this type	7ce56cbb8f8f	S81-LEAF
+slice_station__t17	s_4S_x06	all	MISSING	244.0	244.0	186.6	186.6	286.4	219.4	219.4	0.0	0.0	243.6	186.6		median of 12 measured slice_station pins, NOT measured for this type	64c453af2476	S81-LEAF
+slice_station__t18	s_5S_x00	all	MISSING	244.0	244.0	186.6	186.6	286.4	219.4	219.4	0.0	0.0	243.6	186.6		median of 12 measured slice_station pins, NOT measured for this type	b8f65c2094d7	S81-LEAF
+slice_station__t20	s_6S_x06	all	MISSING	244.0	244.0	186.6	186.6	286.4	219.4	219.4	0.0	0.0	243.6	186.6		median of 12 measured slice_station pins, NOT measured for this type	95882c9cd9c5	S81-LEAF
+slice_station__t21	s_6N_x06	clk_t1	MEASURED	239.5	239.8	183.9	184.2	289.7	221.9	221.9	0.0	0.2	240.3	184.1		S81-LEAF start_pin_slice_serdes, start register	53357fa67e99	
+slice_station__t22	s_7S_x05	all	MISSING	244.0	244.0	186.6	186.6	286.4	219.4	219.4	0.0	0.0	243.6	186.6		median of 12 measured slice_station pins, NOT measured for this type	ecff154087a4	S81-LEAF
+slice_station__t23	s_7S_x10	all	MISSING	244.0	244.0	186.6	186.6	286.4	219.4	219.4	0.0	0.0	243.6	186.6		median of 12 measured slice_station pins, NOT measured for this type	802ae928d711	S81-LEAF
+slice_station__t24__cl64811a5d	s_7S_x12	all	MISSING	244.0	244.0	186.6	186.6	286.4	219.4	219.4	0.0	0.0	243.6	186.6		median of 12 measured slice_station pins, NOT measured for this type	2500b281e082	S81-LEAF
+slice_station__t24__cl66b71008	s_7S_x14	all	MISSING	244.0	244.0	186.6	186.6	286.4	219.4	219.4	0.0	0.0	243.6	186.6		median of 12 measured slice_station pins, NOT measured for this type	78f16043ab30	S81-LEAF
+slice_station__t24__cleece78ec	s_7S_x11	clk_t18	MEASURED	232.4	232.7	183.5	183.7	290.3	222.3	222.3	0.0	0.1	239.7	183.6		S81-LEAF start_pin_slice_serdes, start register	c9cb8372f676	
+slice_station__t25	s_7S_x13	all	MISSING	244.0	244.0	186.6	186.6	286.4	219.4	219.4	0.0	0.0	243.6	186.6		median of 12 measured slice_station pins, NOT measured for this type	d638287211d3	S81-LEAF
+slice_station__t26	s_7S_x15	all	MISSING	244.0	244.0	186.6	186.6	286.4	219.4	219.4	0.0	0.0	243.6	186.6		median of 12 measured slice_station pins, NOT measured for this type	302c490acc00	S81-LEAF
+slice_station__t27	s_7S_x16	all	MISSING	244.0	244.0	186.6	186.6	286.4	219.4	219.4	0.0	0.0	243.6	186.6		median of 12 measured slice_station pins, NOT measured for this type	8b90db0d1e38	S81-LEAF
+slice_station__t28	s_7S_x17	clk_t26	MEASURED	252.2	252.2	197.7	197.7	271.9	208.2	208.2	0.0	0.0	258.1	197.7		S81-LEAF start_pin_slice_serdes, start register	0c6ee24bef95	
+slice_station__t29__cl2e5c855a	s_7S_x19	all	MISSING	244.0	244.0	186.6	186.6	286.4	219.4	219.4	0.0	0.0	243.6	186.6		median of 12 measured slice_station pins, NOT measured for this type	8f7584274fa0	S81-LEAF
+slice_station__t29__clc7772371	s_7N_x10	all	MISSING	244.0	244.0	186.6	186.6	286.4	219.4	219.4	0.0	0.0	243.6	186.6		median of 12 measured slice_station pins, NOT measured for this type	70a2bc6f2d48	S81-LEAF
+slice_station__t30__cl1653104c	s_7S_x111	all	MISSING	244.0	244.0	186.6	186.6	286.4	219.4	219.4	0.0	0.0	243.6	186.6		median of 12 measured slice_station pins, NOT measured for this type	995cbe227b4e	S81-LEAF
+slice_station__t30__cl6a190133	s_7N_x11	clk_t30	MEASURED	245.7	245.7	186.7	186.7	286.2	219.2	219.2	0.0	0.0	243.8	186.7		S81-LEAF start_pin_slice_serdes, start register	95312924e432	
+slice_station__t30__cl6a190133	s_7N_x11	clk_t15	MEASURED	223.7	223.7	167.7	167.7	311.0	238.2	238.2	0.0	0.0	219.0	167.7		S81-LEAF start_pin_slice_serdes, start register sf	95312924e432	
+slice_station__t30__clcedefe91	s_7S_x110	all	MISSING	244.0	244.0	186.6	186.6	286.4	219.4	219.4	0.0	0.0	243.6	186.6		median of 12 measured slice_station pins, NOT measured for this type	117bc5b0d758	S81-LEAF
+slice_station__t31	s_7N_x06	all	MISSING	244.0	244.0	186.6	186.6	286.4	219.4	219.4	0.0	0.0	243.6	186.6		median of 12 measured slice_station pins, NOT measured for this type	e03de4d5ad1a	S81-LEAF
+slice_station__t36	s_0S_x01	all	MISSING	244.0	244.0	186.6	186.6	286.4	219.4	219.4	0.0	0.0	243.6	186.6		median of 12 measured slice_station pins, NOT measured for this type	e5d96e5c3099	S81-LEAF
+slice_station__t37	s_0S_x04	all	MISSING	244.0	244.0	186.6	186.6	286.4	219.4	219.4	0.0	0.0	243.6	186.6		median of 12 measured slice_station pins, NOT measured for this type	104868a26ad5	S81-LEAF
+slice_station__t38	s_0S_x05	all	MISSING	244.0	244.0	186.6	186.6	286.4	219.4	219.4	0.0	0.0	243.6	186.6		median of 12 measured slice_station pins, NOT measured for this type	cc1075f5bd7a	S81-LEAF
+slice_station__t40__cl1ea9de02	s_7N_x15	clk_t71	MEASURED	245.2	245.2	186.4	186.4	286.6	219.5	219.5	0.0	0.0	243.4	186.4		S81-LEAF start_pin_slice_serdes, start register	a8dd95b08e41	
+slice_station__t40__clc8fb2c8c	s_7N_x14	all	MISSING	244.0	244.0	186.6	186.6	286.4	219.4	219.4	0.0	0.0	243.6	186.6		median of 12 measured slice_station pins, NOT measured for this type	9f3656dbcce3	S81-LEAF
+slice_station__t41	s_0N_x03	all	MISSING	244.0	244.0	186.6	186.6	286.4	219.4	219.4	0.0	0.0	243.6	186.6		median of 12 measured slice_station pins, NOT measured for this type	614ed61551e6	S81-LEAF
+slice_station__t42__cl4bd1432c	s_0N_x05	all	MISSING	244.0	244.0	186.6	186.6	286.4	219.4	219.4	0.0	0.0	243.6	186.6		median of 12 measured slice_station pins, NOT measured for this type	8bd2121bfdf6	S81-LEAF
+slice_station__t42__clcf44e680	s_0N_x04	all	MISSING	244.0	244.0	186.6	186.6	286.4	219.4	219.4	0.0	0.0	243.6	186.6		median of 12 measured slice_station pins, NOT measured for this type	2aceb8575afc	S81-LEAF
+slice_station__t43	s_0N_x06	all	MISSING	244.0	244.0	186.6	186.6	286.4	219.4	219.4	0.0	0.0	243.6	186.6		median of 12 measured slice_station pins, NOT measured for this type	fd6be3b58e65	S81-LEAF
+slice_station__t44	s_0N_x16	clk_t24	MEASURED	222.2	222.5	177.1	177.3	298.6	228.7	228.7	0.0	0.2	231.4	177.2		S81-LEAF start_pin_slice_serdes, start register	ce1dfe82fe46	
+slice_station__t45	s_1N_x06	clk_t3	MEASURED	263.2	263.2	211.3	211.3	254.1	194.6	194.6	0.0	0.0	275.9	211.3		S81-LEAF start_pin_slice_serdes, start register	ebe92d811b18	
+slice_station__t46	s_2N_x06	clk_t7	MEASURED	261.9	261.9	201.9	201.9	266.4	204.0	204.0	0.0	0.0	263.6	201.9		S81-LEAF start_pin_slice_serdes, start register	482eb348126f	
+slice_station__t46	s_2N_x06	clk_t11	MEASURED	242.7	243.0	188.8	188.8	283.5	217.1	217.1	-0.0	0.2	246.5	188.8		S81-LEAF start_pin_slice_serdes, start register sf	482eb348126f	
+slice_station__t47	s_3N_x06	all	MISSING	244.0	244.0	186.6	186.6	286.4	219.4	219.4	0.0	0.0	243.6	186.6		median of 12 measured slice_station pins, NOT measured for this type	c2dc95fc54f9	S81-LEAF
+slice_station__t48	s_4N_x06	clk_t15	MEASURED	232.5	232.5	178.1	178.1	297.5	227.8	227.8	0.0	0.0	232.5	178.1		S81-LEAF start_pin_slice_serdes, start register	a7e31d21e348	
+slice_station__t49	s_0S_x00	all	MISSING	244.0	244.0	186.6	186.6	286.4	219.4	219.4	0.0	0.0	243.6	186.6		median of 12 measured slice_station pins, NOT measured for this type	305256a8ff57	S81-LEAF
+slice_station__t50__cl39451317	s_0S_x02	all	MISSING	244.0	244.0	186.6	186.6	286.4	219.4	219.4	0.0	0.0	243.6	186.6		median of 12 measured slice_station pins, NOT measured for this type	21369e0804bf	S81-LEAF
+slice_station__t50__cld84c9e24	s_0S_x03	all	MISSING	244.0	244.0	186.6	186.6	286.4	219.4	219.4	0.0	0.0	243.6	186.6		median of 12 measured slice_station pins, NOT measured for this type	96906eca8b5a	S81-LEAF
+slice_station__t51	s_7N_x13	all	MISSING	244.0	244.0	186.6	186.6	286.4	219.4	219.4	0.0	0.0	243.6	186.6		median of 12 measured slice_station pins, NOT measured for this type	dd1ff9c1618d	S81-LEAF
+slice_station__t52	s_7N_x16	all	MISSING	244.0	244.0	186.6	186.6	286.4	219.4	219.4	0.0	0.0	243.6	186.6		median of 12 measured slice_station pins, NOT measured for this type	ccbe27ba2702	S81-LEAF
+slice_station__t6__cl0755c26e	s_0N_x00	clk_t29	MEASURED	245.5	245.5	189.6	189.6	282.4	216.3	216.3	0.0	0.0	247.6	189.6		S81-LEAF start_pin_slice_serdes, start register	9ddb5ef3d482	
+slice_station__t6__cl54a9ceeb	s_0S_x07	all	MISSING	244.0	244.0	186.6	186.6	286.4	219.4	219.4	0.0	0.0	243.6	186.6		median of 12 measured slice_station pins, NOT measured for this type	782d4ed3a8cd	S81-LEAF
+slice_station__t7__cl362204c4	s_0S_x08	all	MISSING	244.0	244.0	186.6	186.6	286.4	219.4	219.4	0.0	0.0	243.6	186.6		median of 12 measured slice_station pins, NOT measured for this type	fe57ca07208a	S81-LEAF
+slice_station__t7__cl503f4913	s_0N_x01	all	MISSING	244.0	244.0	186.6	186.6	286.4	219.4	219.4	0.0	0.0	243.6	186.6		median of 12 measured slice_station pins, NOT measured for this type	27c7f2c1012f	S81-LEAF
+slice_station__t7__cl945bc067	s_0S_x09	all	MISSING	244.0	244.0	186.6	186.6	286.4	219.4	219.4	0.0	0.0	243.6	186.6		median of 12 measured slice_station pins, NOT measured for this type	5e648d2f11c6	S81-LEAF
+slice_station__t8	s_0S_x13	all	MISSING	244.0	244.0	186.6	186.6	286.4	219.4	219.4	0.0	0.0	243.6	186.6		median of 12 measured slice_station pins, NOT measured for this type	cd7a444931e7	S81-LEAF
+street_stn__70bd38df	stp__s_0S_x13__s_1S_L4__pass	all	MISSING	250.0	250.0	191.5	191.5	280.0	214.4	214.4	0.0	0.0	250.0	191.5		plan value, NOT measured for this type		no lane yet
+street_stn__8b69f373	stp__s_3S_C__s_4S_C__pass	all	MISSING	250.0	250.0	191.5	191.5	280.0	214.4	214.4	0.0	0.0	250.0	191.5		plan value, NOT measured for this type		no lane yet
+street_stn__bk_sel__gunit	st__bk_sel__gunit__jog	all	MISSING	250.0	250.0	191.5	191.5	280.0	214.4	214.4	0.0	0.0	250.0	191.5		plan value, NOT measured for this type		no lane yet
+street_stn__bk_sel__s_6N_x06	st__bk_sel__s_6N_x06__jog	all	MISSING	250.0	250.0	191.5	191.5	280.0	214.4	214.4	0.0	0.0	250.0	191.5		plan value, NOT measured for this type		no lane yet
+street_stn__eng__phy_br_eng	st__eng__phy_br_eng__jog	all	MISSING	250.0	250.0	191.5	191.5	280.0	214.4	214.4	0.0	0.0	250.0	191.5		plan value, NOT measured for this type		no lane yet
+street_stn__eng__svc_14	st__eng__svc_14__jog	all	MISSING	250.0	250.0	191.5	191.5	280.0	214.4	214.4	0.0	0.0	250.0	191.5		plan value, NOT measured for this type		no lane yet
+street_stn__fE0_p1_b0__fE0_p1_b1	st__fE0_p1_b0__fE0_p1_b1__jog	all	MISSING	250.0	250.0	191.5	191.5	280.0	214.4	214.4	0.0	0.0	250.0	191.5		plan value, NOT measured for this type		no lane yet
+street_stn__fE0_p2_b0__fE0_p2_b1	st__fE0_p2_b0__fE0_p2_b1__jog	all	MISSING	250.0	250.0	191.5	191.5	280.0	214.4	214.4	0.0	0.0	250.0	191.5		plan value, NOT measured for this type		no lane yet
+street_stn__fE0_p3_b0__fE0_p3_b1	st__fE0_p3_b0__fE0_p3_b1__jog	all	MISSING	250.0	250.0	191.5	191.5	280.0	214.4	214.4	0.0	0.0	250.0	191.5		plan value, NOT measured for this type		no lane yet
+street_stn__fE0_p4_b0__fE0_p4_b1	st__fE0_p4_b0__fE0_p4_b1__jog	all	MISSING	250.0	250.0	191.5	191.5	280.0	214.4	214.4	0.0	0.0	250.0	191.5		plan value, NOT measured for this type		no lane yet
+street_stn__fE0_p5_b0__fE0_p5_b1	st__fE0_p5_b0__fE0_p5_b1__jog	all	MISSING	250.0	250.0	191.5	191.5	280.0	214.4	214.4	0.0	0.0	250.0	191.5		plan value, NOT measured for this type		no lane yet
+street_stn__fE0_p6_b0__fE0_p6_b1	st__fE0_p6_b0__fE0_p6_b1__jog	all	MISSING	250.0	250.0	191.5	191.5	280.0	214.4	214.4	0.0	0.0	250.0	191.5		plan value, NOT measured for this type		no lane yet
+street_stn__fE1_p1_b0__fE1_p2_b0	st__fE1_p1_b0__fE1_p2_b0__jog	all	MISSING	250.0	250.0	191.5	191.5	280.0	214.4	214.4	0.0	0.0	250.0	191.5		plan value, NOT measured for this type		no lane yet
+street_stn__fE1_p1_b1__fE1_p1_b2	st__fE1_p1_b1__fE1_p1_b2__jog	all	MISSING	250.0	250.0	191.5	191.5	280.0	214.4	214.4	0.0	0.0	250.0	191.5		plan value, NOT measured for this type		no lane yet
+street_stn__fE1_p2_b1__fE1_p2_b2	st__fE1_p2_b1__fE1_p2_b2__jog	all	MISSING	250.0	250.0	191.5	191.5	280.0	214.4	214.4	0.0	0.0	250.0	191.5		plan value, NOT measured for this type		no lane yet
+street_stn__fE1_p3_b1__fE1_p3_b2	st__fE1_p3_b1__fE1_p3_b2__jog	all	MISSING	250.0	250.0	191.5	191.5	280.0	214.4	214.4	0.0	0.0	250.0	191.5		plan value, NOT measured for this type		no lane yet
+street_stn__fE1_p4_b1__fE1_p4_b2	st__fE1_p4_b1__fE1_p4_b2__jog	all	MISSING	250.0	250.0	191.5	191.5	280.0	214.4	214.4	0.0	0.0	250.0	191.5		plan value, NOT measured for this type		no lane yet
+street_stn__fE1_p5_b1__fE1_p5_b2	st__fE1_p5_b1__fE1_p5_b2__jog	all	MISSING	250.0	250.0	191.5	191.5	280.0	214.4	214.4	0.0	0.0	250.0	191.5		plan value, NOT measured for this type		no lane yet
+street_stn__fE1_p6_b1__fE1_p6_b2	st__fE1_p6_b1__fE1_p6_b2__jog	all	MISSING	250.0	250.0	191.5	191.5	280.0	214.4	214.4	0.0	0.0	250.0	191.5		plan value, NOT measured for this type		no lane yet
+street_stn__fW0_p1_b0__fW0_p1_b1	st__fW0_p1_b0__fW0_p1_b1__jog	all	MISSING	250.0	250.0	191.5	191.5	280.0	214.4	214.4	0.0	0.0	250.0	191.5		plan value, NOT measured for this type		no lane yet
+street_stn__fW0_p2_b0__fW0_p2_b1	st__fW0_p2_b0__fW0_p2_b1__jog	all	MISSING	250.0	250.0	191.5	191.5	280.0	214.4	214.4	0.0	0.0	250.0	191.5		plan value, NOT measured for this type		no lane yet
+street_stn__fW0_p3_b0__fW0_p3_b1	st__fW0_p3_b0__fW0_p3_b1__jog	all	MISSING	250.0	250.0	191.5	191.5	280.0	214.4	214.4	0.0	0.0	250.0	191.5		plan value, NOT measured for this type		no lane yet
+street_stn__fW0_p4_b0__fW0_p4_b1	st__fW0_p4_b0__fW0_p4_b1__jog	all	MISSING	250.0	250.0	191.5	191.5	280.0	214.4	214.4	0.0	0.0	250.0	191.5		plan value, NOT measured for this type		no lane yet
+street_stn__fW0_p5_b0__fW0_p5_b1	st__fW0_p5_b0__fW0_p5_b1__jog	all	MISSING	250.0	250.0	191.5	191.5	280.0	214.4	214.4	0.0	0.0	250.0	191.5		plan value, NOT measured for this type		no lane yet
+street_stn__fW0_p6_b0__fW0_p6_b1	st__fW0_p6_b0__fW0_p6_b1__jog	all	MISSING	250.0	250.0	191.5	191.5	280.0	214.4	214.4	0.0	0.0	250.0	191.5		plan value, NOT measured for this type		no lane yet
+street_stn__fW1_p1_b1__fW1_p1_b2	st__fW1_p1_b1__fW1_p1_b2__jog	all	MISSING	250.0	250.0	191.5	191.5	280.0	214.4	214.4	0.0	0.0	250.0	191.5		plan value, NOT measured for this type		no lane yet
+street_stn__fW1_p2_b1__fW1_p2_b2	st__fW1_p2_b1__fW1_p2_b2__jog	all	MISSING	250.0	250.0	191.5	191.5	280.0	214.4	214.4	0.0	0.0	250.0	191.5		plan value, NOT measured for this type		no lane yet
+street_stn__fW1_p3_b1__fW1_p3_b2	st__fW1_p3_b1__fW1_p3_b2__jog	all	MISSING	250.0	250.0	191.5	191.5	280.0	214.4	214.4	0.0	0.0	250.0	191.5		plan value, NOT measured for this type		no lane yet
+street_stn__fW1_p4_b1__fW1_p4_b2	st__fW1_p4_b1__fW1_p4_b2__jog	all	MISSING	250.0	250.0	191.5	191.5	280.0	214.4	214.4	0.0	0.0	250.0	191.5		plan value, NOT measured for this type		no lane yet
+street_stn__fW1_p5_b1__fW1_p5_b2	st__fW1_p5_b1__fW1_p5_b2__jog	all	MISSING	250.0	250.0	191.5	191.5	280.0	214.4	214.4	0.0	0.0	250.0	191.5		plan value, NOT measured for this type		no lane yet
+street_stn__fW1_p6_b1__fW1_p6_b2	st__fW1_p6_b1__fW1_p6_b2__jog	all	MISSING	250.0	250.0	191.5	191.5	280.0	214.4	214.4	0.0	0.0	250.0	191.5		plan value, NOT measured for this type		no lane yet
+street_stn__fW3_p1_b0__s_0N_x00	st__fW3_p1_b0__s_0N_x00__jog	all	MISSING	250.0	250.0	191.5	191.5	280.0	214.4	214.4	0.0	0.0	250.0	191.5		plan value, NOT measured for this type		no lane yet
+street_stn__fW4_p1_b0__s_0N_x03	st__fW4_p1_b0__s_0N_x03__jog	all	MISSING	250.0	250.0	191.5	191.5	280.0	214.4	214.4	0.0	0.0	250.0	191.5		plan value, NOT measured for this type		no lane yet
+street_stn__fW5_p1_b0__s_0N_x06	st__fW5_p1_b0__s_0N_x06__jog	all	MISSING	250.0	250.0	191.5	191.5	280.0	214.4	214.4	0.0	0.0	250.0	191.5		plan value, NOT measured for this type		no lane yet
+street_stn__iqf__lk_WS3	st__iqf__lk_WS3__jog	all	MISSING	250.0	250.0	191.5	191.5	280.0	214.4	214.4	0.0	0.0	250.0	191.5		plan value, NOT measured for this type		no lane yet
+street_stn__iqf__svc_0	st__iqf__svc_0__jog	all	MISSING	250.0	250.0	191.5	191.5	280.0	214.4	214.4	0.0	0.0	250.0	191.5		plan value, NOT measured for this type		no lane yet
+street_stn__lk_WN3__s_0N_x06	st__lk_WN3__s_0N_x06__jog	all	MISSING	250.0	250.0	191.5	191.5	280.0	214.4	214.4	0.0	0.0	250.0	191.5		plan value, NOT measured for this type		no lane yet
+street_stn__lk_WS0__lk_WS3	st__lk_WS0__lk_WS3__jog	all	MISSING	250.0	250.0	191.5	191.5	280.0	214.4	214.4	0.0	0.0	250.0	191.5		plan value, NOT measured for this type		no lane yet
+street_stn__phy_br_2__svc_2	st__phy_br_2__svc_2__jog	all	MISSING	250.0	250.0	191.5	191.5	280.0	214.4	214.4	0.0	0.0	250.0	191.5		plan value, NOT measured for this type		no lane yet
+street_stn__phy_br_4__svc_4	st__phy_br_4__svc_4__jog	all	MISSING	250.0	250.0	191.5	191.5	280.0	214.4	214.4	0.0	0.0	250.0	191.5		plan value, NOT measured for this type		no lane yet
+street_stn__phy_br_6__svc_6	st__phy_br_6__svc_6__jog	all	MISSING	250.0	250.0	191.5	191.5	280.0	214.4	214.4	0.0	0.0	250.0	191.5		plan value, NOT measured for this type		no lane yet
+street_stn__phy_br_8_12__phy_hbm	st__phy_br_8_12__phy_hbm__jog	all	MISSING	250.0	250.0	191.5	191.5	280.0	214.4	214.4	0.0	0.0	250.0	191.5		plan value, NOT measured for this type		no lane yet
+street_stn__phy_br_8_12__svc_10	st__phy_br_8_12__svc_10__jog	all	MISSING	250.0	250.0	191.5	191.5	280.0	214.4	214.4	0.0	0.0	250.0	191.5		plan value, NOT measured for this type		no lane yet
+street_stn__phy_br_8_12__svc_12	st__phy_br_8_12__svc_12__jog	all	MISSING	250.0	250.0	191.5	191.5	280.0	214.4	214.4	0.0	0.0	250.0	191.5		plan value, NOT measured for this type		no lane yet
+street_stn__phy_br_8_12__svc_8	st__phy_br_8_12__svc_8__jog	all	MISSING	250.0	250.0	191.5	191.5	280.0	214.4	214.4	0.0	0.0	250.0	191.5		plan value, NOT measured for this type		no lane yet
+street_stn__phy_br_eng__phy_hbm	st__phy_br_eng__phy_hbm__jog	all	MISSING	250.0	250.0	191.5	191.5	280.0	214.4	214.4	0.0	0.0	250.0	191.5		plan value, NOT measured for this type		no lane yet
+street_stn__s_0N_C__s_0N_L1	st__s_0N_C__s_0N_L1__jog	all	MISSING	250.0	250.0	191.5	191.5	280.0	214.4	214.4	0.0	0.0	250.0	191.5		plan value, NOT measured for this type		no lane yet
+street_stn__s_0N_C__s_0N_LP	st__s_0N_C__s_0N_LP__jog	all	MISSING	250.0	250.0	191.5	191.5	280.0	214.4	214.4	0.0	0.0	250.0	191.5		plan value, NOT measured for this type		no lane yet
+street_stn__s_0N_C__s_1N_C	st__s_0N_C__s_1N_C__jog	all	MISSING	250.0	250.0	191.5	191.5	280.0	214.4	214.4	0.0	0.0	250.0	191.5		plan value, NOT measured for this type		no lane yet
+street_stn__s_0N_L0__s_0N_L2	st__s_0N_L0__s_0N_L2__jog	all	MISSING	250.0	250.0	191.5	191.5	280.0	214.4	214.4	0.0	0.0	250.0	191.5		plan value, NOT measured for this type		no lane yet
+street_stn__s_0N_L1__s_0N_x03	st__s_0N_L1__s_0N_x03__jog	all	MISSING	250.0	250.0	191.5	191.5	280.0	214.4	214.4	0.0	0.0	250.0	191.5		plan value, NOT measured for this type		no lane yet
+street_stn__s_0N_L1__s_1N_L1	st__s_0N_L1__s_1N_L1__jog	all	MISSING	250.0	250.0	191.5	191.5	280.0	214.4	214.4	0.0	0.0	250.0	191.5		plan value, NOT measured for this type		no lane yet
+street_stn__s_0N_L2__s_1N_L2	st__s_0N_L2__s_1N_L2__jog	all	MISSING	250.0	250.0	191.5	191.5	280.0	214.4	214.4	0.0	0.0	250.0	191.5		plan value, NOT measured for this type		no lane yet
+street_stn__s_0N_LP__s_0N_x01	st__s_0N_LP__s_0N_x01__jog	all	MISSING	250.0	250.0	191.5	191.5	280.0	214.4	214.4	0.0	0.0	250.0	191.5		plan value, NOT measured for this type		no lane yet
+street_stn__s_0N_x00__s_0N_x01	st__s_0N_x00__s_0N_x01__jog	all	MISSING	250.0	250.0	191.5	191.5	280.0	214.4	214.4	0.0	0.0	250.0	191.5		plan value, NOT measured for this type		no lane yet
+street_stn__s_0N_x06__s_0N_x16	st__s_0N_x06__s_0N_x16__jog	all	MISSING	250.0	250.0	191.5	191.5	280.0	214.4	214.4	0.0	0.0	250.0	191.5		plan value, NOT measured for this type		no lane yet
+street_stn__s_0N_x16__s_1N_x06	st__s_0N_x16__s_1N_x06__jog	all	MISSING	250.0	250.0	191.5	191.5	280.0	214.4	214.4	0.0	0.0	250.0	191.5		plan value, NOT measured for this type		no lane yet
+street_stn__s_0S_C__s_0S_L1	st__s_0S_C__s_0S_L1__jog	all	MISSING	250.0	250.0	191.5	191.5	280.0	214.4	214.4	0.0	0.0	250.0	191.5		plan value, NOT measured for this type		no lane yet
+street_stn__s_0S_C__s_1S_C	st__s_0S_C__s_1S_C__jog	all	MISSING	250.0	250.0	191.5	191.5	280.0	214.4	214.4	0.0	0.0	250.0	191.5		plan value, NOT measured for this type		no lane yet
+street_stn__s_0S_L1__s_0S_L3	st__s_0S_L1__s_0S_L3__jog	all	MISSING	250.0	250.0	191.5	191.5	280.0	214.4	214.4	0.0	0.0	250.0	191.5		plan value, NOT measured for this type		no lane yet
+street_stn__s_0S_L1__s_0S_x07	st__s_0S_L1__s_0S_x07__jog	all	MISSING	250.0	250.0	191.5	191.5	280.0	214.4	214.4	0.0	0.0	250.0	191.5		plan value, NOT measured for this type		no lane yet
+street_stn__s_0S_L1__s_1S_L1	st__s_0S_L1__s_1S_L1__jog	all	MISSING	250.0	250.0	191.5	191.5	280.0	214.4	214.4	0.0	0.0	250.0	191.5		plan value, NOT measured for this type		no lane yet
+street_stn__s_0S_L2__s_0S_x13	st__s_0S_L2__s_0S_x13__jog	all	MISSING	250.0	250.0	191.5	191.5	280.0	214.4	214.4	0.0	0.0	250.0	191.5		plan value, NOT measured for this type		no lane yet
+street_stn__s_0S_L2__s_1S_L2	st__s_0S_L2__s_1S_L2__jog	all	MISSING	250.0	250.0	191.5	191.5	280.0	214.4	214.4	0.0	0.0	250.0	191.5		plan value, NOT measured for this type		no lane yet
+street_stn__s_0S_LP__s_0S_x07	st__s_0S_LP__s_0S_x07__jog	all	MISSING	250.0	250.0	191.5	191.5	280.0	214.4	214.4	0.0	0.0	250.0	191.5		plan value, NOT measured for this type		no lane yet
+street_stn__s_0S_x00__s_0S_x01	st__s_0S_x00__s_0S_x01__jog	all	MISSING	250.0	250.0	191.5	191.5	280.0	214.4	214.4	0.0	0.0	250.0	191.5		plan value, NOT measured for this type		no lane yet
+street_stn__s_0S_x03__s_0S_x04	st__s_0S_x03__s_0S_x04__jog	all	MISSING	250.0	250.0	191.5	191.5	280.0	214.4	214.4	0.0	0.0	250.0	191.5		plan value, NOT measured for this type		no lane yet
+street_stn__s_0S_x07__s_0S_x08	st__s_0S_x07__s_0S_x08__jog	all	MISSING	250.0	250.0	191.5	191.5	280.0	214.4	214.4	0.0	0.0	250.0	191.5		plan value, NOT measured for this type		no lane yet
+street_stn__s_0S_x13__stp__s_0S_x13__s_1S_L4__pass	st__s_0S_x13__stp__s_0S_x13__s_1S_L4__pass__jog	all	MISSING	250.0	250.0	191.5	191.5	280.0	214.4	214.4	0.0	0.0	250.0	191.5		plan value, NOT measured for this type		no lane yet
+street_stn__s_0S_x13__svc_1	st__s_0S_x13__svc_1__jog	all	MISSING	250.0	250.0	191.5	191.5	280.0	214.4	214.4	0.0	0.0	250.0	191.5		plan value, NOT measured for this type		no lane yet
+street_stn__s_0S_x13__svc_1_rs	st__s_0S_x13__svc_1_rs__jog	all	MISSING	250.0	250.0	191.5	191.5	280.0	214.4	214.4	0.0	0.0	250.0	191.5		plan value, NOT measured for this type		no lane yet
+street_stn__s_1N_C__s_2N_C	st__s_1N_C__s_2N_C__jog	all	MISSING	250.0	250.0	191.5	191.5	280.0	214.4	214.4	0.0	0.0	250.0	191.5		plan value, NOT measured for this type		no lane yet
+street_stn__s_1N_L0__s_1N_L2	st__s_1N_L0__s_1N_L2__jog	all	MISSING	250.0	250.0	191.5	191.5	280.0	214.4	214.4	0.0	0.0	250.0	191.5		plan value, NOT measured for this type		no lane yet
+street_stn__s_1N_L1__s_2N_L1	st__s_1N_L1__s_2N_L1__jog	all	MISSING	250.0	250.0	191.5	191.5	280.0	214.4	214.4	0.0	0.0	250.0	191.5		plan value, NOT measured for this type		no lane yet
+street_stn__s_1N_L2__s_1S_x06	st__s_1N_L2__s_1S_x06__jog	all	MISSING	250.0	250.0	191.5	191.5	280.0	214.4	214.4	0.0	0.0	250.0	191.5		plan value, NOT measured for this type		no lane yet
+street_stn__s_1N_L2__s_2N_L2	st__s_1N_L2__s_2N_L2__jog	all	MISSING	250.0	250.0	191.5	191.5	280.0	214.4	214.4	0.0	0.0	250.0	191.5		plan value, NOT measured for this type		no lane yet
+street_stn__s_1N_x06__s_2N_x06	st__s_1N_x06__s_2N_x06__jog	all	MISSING	250.0	250.0	191.5	191.5	280.0	214.4	214.4	0.0	0.0	250.0	191.5		plan value, NOT measured for this type		no lane yet
+street_stn__s_1S_C__s_1S_L1	st__s_1S_C__s_1S_L1__jog	all	MISSING	250.0	250.0	191.5	191.5	280.0	214.4	214.4	0.0	0.0	250.0	191.5		plan value, NOT measured for this type		no lane yet
+street_stn__s_1S_C__s_2S_C	st__s_1S_C__s_2S_C__jog	all	MISSING	250.0	250.0	191.5	191.5	280.0	214.4	214.4	0.0	0.0	250.0	191.5		plan value, NOT measured for this type		no lane yet
+street_stn__s_1S_L1__s_2S_L1	st__s_1S_L1__s_2S_L1__jog	all	MISSING	250.0	250.0	191.5	191.5	280.0	214.4	214.4	0.0	0.0	250.0	191.5		plan value, NOT measured for this type		no lane yet
+street_stn__s_1S_L2__s_1S_L4	st__s_1S_L2__s_1S_L4__jog	all	MISSING	250.0	250.0	191.5	191.5	280.0	214.4	214.4	0.0	0.0	250.0	191.5		plan value, NOT measured for this type		no lane yet
+street_stn__s_1S_L2__s_2S_L2	st__s_1S_L2__s_2S_L2__jog	all	MISSING	250.0	250.0	191.5	191.5	280.0	214.4	214.4	0.0	0.0	250.0	191.5		plan value, NOT measured for this type		no lane yet
+street_stn__s_1S_L4__s_2S_x00	st__s_1S_L4__s_2S_x00__jog	all	MISSING	250.0	250.0	191.5	191.5	280.0	214.4	214.4	0.0	0.0	250.0	191.5		plan value, NOT measured for this type		no lane yet
+street_stn__s_2N_C__s_2N_L1	st__s_2N_C__s_2N_L1__jog	all	MISSING	250.0	250.0	191.5	191.5	280.0	214.4	214.4	0.0	0.0	250.0	191.5		plan value, NOT measured for this type		no lane yet
+street_stn__s_2N_C__s_3N_L0	st__s_2N_C__s_3N_L0__jog	all	MISSING	250.0	250.0	191.5	191.5	280.0	214.4	214.4	0.0	0.0	250.0	191.5		plan value, NOT measured for this type		no lane yet
+street_stn__s_2N_L2__s_2S_L4	st__s_2N_L2__s_2S_L4__jog	all	MISSING	250.0	250.0	191.5	191.5	280.0	214.4	214.4	0.0	0.0	250.0	191.5		plan value, NOT measured for this type		no lane yet
+street_stn__s_2N_L2__s_3N_L0	st__s_2N_L2__s_3N_L0__jog	all	MISSING	250.0	250.0	191.5	191.5	280.0	214.4	214.4	0.0	0.0	250.0	191.5		plan value, NOT measured for this type		no lane yet
+street_stn__s_2N_L4__s_2N_x06	st__s_2N_L4__s_2N_x06__jog	all	MISSING	250.0	250.0	191.5	191.5	280.0	214.4	214.4	0.0	0.0	250.0	191.5		plan value, NOT measured for this type		no lane yet
+street_stn__s_2S_C__s_2S_L1	st__s_2S_C__s_2S_L1__jog	all	MISSING	250.0	250.0	191.5	191.5	280.0	214.4	214.4	0.0	0.0	250.0	191.5		plan value, NOT measured for this type		no lane yet
+street_stn__s_2S_L2__s_3S_L2	st__s_2S_L2__s_3S_L2__jog	all	MISSING	250.0	250.0	191.5	191.5	280.0	214.4	214.4	0.0	0.0	250.0	191.5		plan value, NOT measured for this type		no lane yet
+street_stn__s_2S_x00__svc_5_rs	st__s_2S_x00__svc_5_rs__jog	all	MISSING	250.0	250.0	191.5	191.5	280.0	214.4	214.4	0.0	0.0	250.0	191.5		plan value, NOT measured for this type		no lane yet
+street_stn__s_3N_C__s_3N_L1	st__s_3N_C__s_3N_L1__jog	all	MISSING	250.0	250.0	191.5	191.5	280.0	214.4	214.4	0.0	0.0	250.0	191.5		plan value, NOT measured for this type		no lane yet
+street_stn__s_3N_L0__s_3N_L2	st__s_3N_L0__s_3N_L2__jog	all	MISSING	250.0	250.0	191.5	191.5	280.0	214.4	214.4	0.0	0.0	250.0	191.5		plan value, NOT measured for this type		no lane yet
+street_stn__s_3N_L0__s_4N_C	st__s_3N_L0__s_4N_C__jog	all	MISSING	250.0	250.0	191.5	191.5	280.0	214.4	214.4	0.0	0.0	250.0	191.5		plan value, NOT measured for this type		no lane yet
+street_stn__s_3N_L0__s_4N_L2	st__s_3N_L0__s_4N_L2__jog	all	MISSING	250.0	250.0	191.5	191.5	280.0	214.4	214.4	0.0	0.0	250.0	191.5		plan value, NOT measured for this type		no lane yet
+street_stn__s_3N_L2__s_3S_L4	st__s_3N_L2__s_3S_L4__jog	all	MISSING	250.0	250.0	191.5	191.5	280.0	214.4	214.4	0.0	0.0	250.0	191.5		plan value, NOT measured for this type		no lane yet
+street_stn__s_3N_L4__s_3N_x06	st__s_3N_L4__s_3N_x06__jog	all	MISSING	250.0	250.0	191.5	191.5	280.0	214.4	214.4	0.0	0.0	250.0	191.5		plan value, NOT measured for this type		no lane yet
+street_stn__s_3N_x06__s_4N_x06	st__s_3N_x06__s_4N_x06__jog	all	MISSING	250.0	250.0	191.5	191.5	280.0	214.4	214.4	0.0	0.0	250.0	191.5		plan value, NOT measured for this type		no lane yet
+street_stn__s_3N_x06__s_4N_x06__e	st__s_3N_x06__s_4N_x06__jog_e	all	MISSING	250.0	250.0	191.5	191.5	280.0	214.4	214.4	0.0	0.0	250.0	191.5		plan value, NOT measured for this type		no lane yet
+street_stn__s_3S_C__s_3S_L1	st__s_3S_C__s_3S_L1__jog	all	MISSING	250.0	250.0	191.5	191.5	280.0	214.4	214.4	0.0	0.0	250.0	191.5		plan value, NOT measured for this type		no lane yet
+street_stn__s_3S_C__s_4S_C	st__s_3S_C__s_4S_C__jog	all	MISSING	250.0	250.0	191.5	191.5	280.0	214.4	214.4	0.0	0.0	250.0	191.5		plan value, NOT measured for this type		no lane yet
+street_stn__s_3S_C__stp__s_3S_C__s_4S_C__pass	st__s_3S_C__stp__s_3S_C__s_4S_C__pass__jog	all	MISSING	250.0	250.0	191.5	191.5	280.0	214.4	214.4	0.0	0.0	250.0	191.5		plan value, NOT measured for this type		no lane yet
+street_stn__s_3S_L2__seqhost	st__s_3S_L2__seqhost__jog	all	MISSING	250.0	250.0	191.5	191.5	280.0	214.4	214.4	0.0	0.0	250.0	191.5		plan value, NOT measured for this type		no lane yet
+street_stn__s_4N_C__s_5N_C	st__s_4N_C__s_5N_C__jog	all	MISSING	250.0	250.0	191.5	191.5	280.0	214.4	214.4	0.0	0.0	250.0	191.5		plan value, NOT measured for this type		no lane yet
+street_stn__s_4N_L1__s_5N_L1	st__s_4N_L1__s_5N_L1__jog	all	MISSING	250.0	250.0	191.5	191.5	280.0	214.4	214.4	0.0	0.0	250.0	191.5		plan value, NOT measured for this type		no lane yet
+street_stn__s_4N_L2__s_4S_x06	st__s_4N_L2__s_4S_x06__jog	all	MISSING	250.0	250.0	191.5	191.5	280.0	214.4	214.4	0.0	0.0	250.0	191.5		plan value, NOT measured for this type		no lane yet
+street_stn__s_4N_L2__s_5N_L2	st__s_4N_L2__s_5N_L2__jog	all	MISSING	250.0	250.0	191.5	191.5	280.0	214.4	214.4	0.0	0.0	250.0	191.5		plan value, NOT measured for this type		no lane yet
+street_stn__s_4N_L3__s_5N_L3	st__s_4N_L3__s_5N_L3__jog	all	MISSING	250.0	250.0	191.5	191.5	280.0	214.4	214.4	0.0	0.0	250.0	191.5		plan value, NOT measured for this type		no lane yet
+street_stn__s_4N_L4__s_4N_x06	st__s_4N_L4__s_4N_x06__jog	all	MISSING	250.0	250.0	191.5	191.5	280.0	214.4	214.4	0.0	0.0	250.0	191.5		plan value, NOT measured for this type		no lane yet
+street_stn__s_4S_C__s_4S_L0	st__s_4S_C__s_4S_L0__jog	all	MISSING	250.0	250.0	191.5	191.5	280.0	214.4	214.4	0.0	0.0	250.0	191.5		plan value, NOT measured for this type		no lane yet
+street_stn__s_4S_C__s_4S_L1	st__s_4S_C__s_4S_L1__jog	all	MISSING	250.0	250.0	191.5	191.5	280.0	214.4	214.4	0.0	0.0	250.0	191.5		plan value, NOT measured for this type		no lane yet
+street_stn__s_4S_C__s_5S_C	st__s_4S_C__s_5S_C__jog	all	MISSING	250.0	250.0	191.5	191.5	280.0	214.4	214.4	0.0	0.0	250.0	191.5		plan value, NOT measured for this type		no lane yet
+street_stn__s_4S_L1__s_5S_L1	st__s_4S_L1__s_5S_L1__jog	all	MISSING	250.0	250.0	191.5	191.5	280.0	214.4	214.4	0.0	0.0	250.0	191.5		plan value, NOT measured for this type		no lane yet
+street_stn__s_4S_L4__s_5S_x00	st__s_4S_L4__s_5S_x00__jog	all	MISSING	250.0	250.0	191.5	191.5	280.0	214.4	214.4	0.0	0.0	250.0	191.5		plan value, NOT measured for this type		no lane yet
+street_stn__s_4S_L4__seqhost	st__s_4S_L4__seqhost__jog	all	MISSING	250.0	250.0	191.5	191.5	280.0	214.4	214.4	0.0	0.0	250.0	191.5		plan value, NOT measured for this type		no lane yet
+street_stn__s_5N_L0__s_5N_L2	st__s_5N_L0__s_5N_L2__jog	all	MISSING	250.0	250.0	191.5	191.5	280.0	214.4	214.4	0.0	0.0	250.0	191.5		plan value, NOT measured for this type		no lane yet
+street_stn__s_5S_C__s_5S_L1	st__s_5S_C__s_5S_L1__jog	all	MISSING	250.0	250.0	191.5	191.5	280.0	214.4	214.4	0.0	0.0	250.0	191.5		plan value, NOT measured for this type		no lane yet
+street_stn__s_5S_L0__s_5S_L2	st__s_5S_L0__s_5S_L2__jog	all	MISSING	250.0	250.0	191.5	191.5	280.0	214.4	214.4	0.0	0.0	250.0	191.5		plan value, NOT measured for this type		no lane yet
+street_stn__s_5S_x00__svc_11_rs	st__s_5S_x00__svc_11_rs__jog	all	MISSING	250.0	250.0	191.5	191.5	280.0	214.4	214.4	0.0	0.0	250.0	191.5		plan value, NOT measured for this type		no lane yet
+street_stn__s_6N_C__s_6N_L0	st__s_6N_C__s_6N_L0__jog	all	MISSING	250.0	250.0	191.5	191.5	280.0	214.4	214.4	0.0	0.0	250.0	191.5		plan value, NOT measured for this type		no lane yet
+street_stn__s_6N_C__s_7N_C	st__s_6N_C__s_7N_C__jog	all	MISSING	250.0	250.0	191.5	191.5	280.0	214.4	214.4	0.0	0.0	250.0	191.5		plan value, NOT measured for this type		no lane yet
+street_stn__s_6N_L0__s_6N_L2	st__s_6N_L0__s_6N_L2__jog	all	MISSING	250.0	250.0	191.5	191.5	280.0	214.4	214.4	0.0	0.0	250.0	191.5		plan value, NOT measured for this type		no lane yet
+street_stn__s_6N_L1__s_7N_L1	st__s_6N_L1__s_7N_L1__jog	all	MISSING	250.0	250.0	191.5	191.5	280.0	214.4	214.4	0.0	0.0	250.0	191.5		plan value, NOT measured for this type		no lane yet
+street_stn__s_6N_L2__s_7N_L2	st__s_6N_L2__s_7N_L2__jog	all	MISSING	250.0	250.0	191.5	191.5	280.0	214.4	214.4	0.0	0.0	250.0	191.5		plan value, NOT measured for this type		no lane yet
+street_stn__s_6N_x06__s_7N_x06	st__s_6N_x06__s_7N_x06__jog	all	MISSING	250.0	250.0	191.5	191.5	280.0	214.4	214.4	0.0	0.0	250.0	191.5		plan value, NOT measured for this type		no lane yet
+street_stn__s_6S_C__s_6S_L1	st__s_6S_C__s_6S_L1__jog	all	MISSING	250.0	250.0	191.5	191.5	280.0	214.4	214.4	0.0	0.0	250.0	191.5		plan value, NOT measured for this type		no lane yet
+street_stn__s_6S_C__s_7S_C	st__s_6S_C__s_7S_C__jog	all	MISSING	250.0	250.0	191.5	191.5	280.0	214.4	214.4	0.0	0.0	250.0	191.5		plan value, NOT measured for this type		no lane yet
+street_stn__s_6S_L1__s_7S_L1	st__s_6S_L1__s_7S_L1__jog	all	MISSING	250.0	250.0	191.5	191.5	280.0	214.4	214.4	0.0	0.0	250.0	191.5		plan value, NOT measured for this type		no lane yet
+street_stn__s_6S_L2__s_7S_L2	st__s_6S_L2__s_7S_L2__jog	all	MISSING	250.0	250.0	191.5	191.5	280.0	214.4	214.4	0.0	0.0	250.0	191.5		plan value, NOT measured for this type		no lane yet
+street_stn__s_6S_L4__s_7S_x05	st__s_6S_L4__s_7S_x05__jog	all	MISSING	250.0	250.0	191.5	191.5	280.0	214.4	214.4	0.0	0.0	250.0	191.5		plan value, NOT measured for this type		no lane yet
+street_stn__s_6S_L4__svc_13	st__s_6S_L4__svc_13__jog	all	MISSING	250.0	250.0	191.5	191.5	280.0	214.4	214.4	0.0	0.0	250.0	191.5		plan value, NOT measured for this type		no lane yet
+street_stn__s_7N_C__s_7N_L0	st__s_7N_C__s_7N_L0__jog	all	MISSING	250.0	250.0	191.5	191.5	280.0	214.4	214.4	0.0	0.0	250.0	191.5		plan value, NOT measured for this type		no lane yet
+street_stn__s_7N_C__s_7N_L1	st__s_7N_C__s_7N_L1__jog	all	MISSING	250.0	250.0	191.5	191.5	280.0	214.4	214.4	0.0	0.0	250.0	191.5		plan value, NOT measured for this type		no lane yet
+street_stn__s_7N_LP__s_7N_x11	st__s_7N_LP__s_7N_x11__jog	all	MISSING	250.0	250.0	191.5	191.5	280.0	214.4	214.4	0.0	0.0	250.0	191.5		plan value, NOT measured for this type		no lane yet
+street_stn__s_7N_LP__s_7N_x13	st__s_7N_LP__s_7N_x13__jog	all	MISSING	250.0	250.0	191.5	191.5	280.0	214.4	214.4	0.0	0.0	250.0	191.5		plan value, NOT measured for this type		no lane yet
+street_stn__s_7S_C__s_7S_L1	st__s_7S_C__s_7S_L1__jog	all	MISSING	250.0	250.0	191.5	191.5	280.0	214.4	214.4	0.0	0.0	250.0	191.5		plan value, NOT measured for this type		no lane yet
+street_stn__s_7S_LP__s_7S_x19	st__s_7S_LP__s_7S_x19__jog	all	MISSING	250.0	250.0	191.5	191.5	280.0	214.4	214.4	0.0	0.0	250.0	191.5		plan value, NOT measured for this type		no lane yet
+street_stn__s_7S_x05__svc_15	st__s_7S_x05__svc_15__jog	all	MISSING	250.0	250.0	191.5	191.5	280.0	214.4	214.4	0.0	0.0	250.0	191.5		plan value, NOT measured for this type		no lane yet
+street_stn__s_7S_x05__svc_15_rs	st__s_7S_x05__svc_15_rs__jog	all	MISSING	250.0	250.0	191.5	191.5	280.0	214.4	214.4	0.0	0.0	250.0	191.5		plan value, NOT measured for this type		no lane yet
+street_stn__s_7S_x10__s_7S_x11	st__s_7S_x10__s_7S_x11__jog	all	MISSING	250.0	250.0	191.5	191.5	280.0	214.4	214.4	0.0	0.0	250.0	191.5		plan value, NOT measured for this type		no lane yet
+street_stn__s_7S_x12__s_7S_x13	st__s_7S_x12__s_7S_x13__jog	all	MISSING	250.0	250.0	191.5	191.5	280.0	214.4	214.4	0.0	0.0	250.0	191.5		plan value, NOT measured for this type		no lane yet
+street_stn__s_7S_x13__svc_15_rs	st__s_7S_x13__svc_15_rs__jog	all	MISSING	250.0	250.0	191.5	191.5	280.0	214.4	214.4	0.0	0.0	250.0	191.5		plan value, NOT measured for this type		no lane yet
+street_stn__s_7S_x14__s_7S_x15	st__s_7S_x14__s_7S_x15__jog	all	MISSING	250.0	250.0	191.5	191.5	280.0	214.4	214.4	0.0	0.0	250.0	191.5		plan value, NOT measured for this type		no lane yet
+street_stn__svc_0__svc_1_rs	st__svc_0__svc_1_rs__jog	all	MISSING	250.0	250.0	191.5	191.5	280.0	214.4	214.4	0.0	0.0	250.0	191.5		plan value, NOT measured for this type		no lane yet
+street_stn__svc_10__svc_11	st__svc_10__svc_11__jog	all	MISSING	250.0	250.0	191.5	191.5	280.0	214.4	214.4	0.0	0.0	250.0	191.5		plan value, NOT measured for this type		no lane yet
+street_stn__svc_10__svc_12	st__svc_10__svc_12__jog	all	MISSING	250.0	250.0	191.5	191.5	280.0	214.4	214.4	0.0	0.0	250.0	191.5		plan value, NOT measured for this type		no lane yet
+street_stn__svc_10__svc_8	st__svc_10__svc_8__jog	all	MISSING	250.0	250.0	191.5	191.5	280.0	214.4	214.4	0.0	0.0	250.0	191.5		plan value, NOT measured for this type		no lane yet
+street_stn__svc_11__svc_9	st__svc_11__svc_9__jog	all	MISSING	250.0	250.0	191.5	191.5	280.0	214.4	214.4	0.0	0.0	250.0	191.5		plan value, NOT measured for this type		no lane yet
+street_stn__svc_11_rs__svc_13_att	st__svc_11_rs__svc_13_att__jog	all	MISSING	250.0	250.0	191.5	191.5	280.0	214.4	214.4	0.0	0.0	250.0	191.5		plan value, NOT measured for this type		no lane yet
+street_stn__svc_12__svc_13	st__svc_12__svc_13__jog	all	MISSING	250.0	250.0	191.5	191.5	280.0	214.4	214.4	0.0	0.0	250.0	191.5		plan value, NOT measured for this type		no lane yet
+street_stn__svc_12__svc_13_att	st__svc_12__svc_13_att__jog	all	MISSING	250.0	250.0	191.5	191.5	280.0	214.4	214.4	0.0	0.0	250.0	191.5		plan value, NOT measured for this type		no lane yet
+street_stn__svc_12__svc_14	st__svc_12__svc_14__jog	all	MISSING	250.0	250.0	191.5	191.5	280.0	214.4	214.4	0.0	0.0	250.0	191.5		plan value, NOT measured for this type		no lane yet
+street_stn__svc_13__svc_13_att	st__svc_13__svc_13_att__jog	all	MISSING	250.0	250.0	191.5	191.5	280.0	214.4	214.4	0.0	0.0	250.0	191.5		plan value, NOT measured for this type		no lane yet
+street_stn__svc_14__svc_15	st__svc_14__svc_15__jog	all	MISSING	250.0	250.0	191.5	191.5	280.0	214.4	214.4	0.0	0.0	250.0	191.5		plan value, NOT measured for this type		no lane yet
+street_stn__svc_14__svc_15_rs	st__svc_14__svc_15_rs__jog	all	MISSING	250.0	250.0	191.5	191.5	280.0	214.4	214.4	0.0	0.0	250.0	191.5		plan value, NOT measured for this type		no lane yet
+street_stn__svc_2__svc_3	st__svc_2__svc_3__jog	all	MISSING	250.0	250.0	191.5	191.5	280.0	214.4	214.4	0.0	0.0	250.0	191.5		plan value, NOT measured for this type		no lane yet
+street_stn__svc_2__svc_4	st__svc_2__svc_4__jog	all	MISSING	250.0	250.0	191.5	191.5	280.0	214.4	214.4	0.0	0.0	250.0	191.5		plan value, NOT measured for this type		no lane yet
+street_stn__svc_3__svc_3_att	st__svc_3__svc_3_att__jog	all	MISSING	250.0	250.0	191.5	191.5	280.0	214.4	214.4	0.0	0.0	250.0	191.5		plan value, NOT measured for this type		no lane yet
+street_stn__svc_3__svc_5_rs	st__svc_3__svc_5_rs__jog	all	MISSING	250.0	250.0	191.5	191.5	280.0	214.4	214.4	0.0	0.0	250.0	191.5		plan value, NOT measured for this type		no lane yet
+street_stn__svc_4__svc_5	st__svc_4__svc_5__jog	all	MISSING	250.0	250.0	191.5	191.5	280.0	214.4	214.4	0.0	0.0	250.0	191.5		plan value, NOT measured for this type		no lane yet
+street_stn__svc_6__svc_7	st__svc_6__svc_7__jog	all	MISSING	250.0	250.0	191.5	191.5	280.0	214.4	214.4	0.0	0.0	250.0	191.5		plan value, NOT measured for this type		no lane yet
+street_stn__svc_6__svc_7_rs	st__svc_6__svc_7_rs__jog	all	MISSING	250.0	250.0	191.5	191.5	280.0	214.4	214.4	0.0	0.0	250.0	191.5		plan value, NOT measured for this type		no lane yet
+street_stn__svc_6__svc_8	st__svc_6__svc_8__jog	all	MISSING	250.0	250.0	191.5	191.5	280.0	214.4	214.4	0.0	0.0	250.0	191.5		plan value, NOT measured for this type		no lane yet
+street_stn__svc_7__svc_7_rs	st__svc_7__svc_7_rs__jog	all	MISSING	250.0	250.0	191.5	191.5	280.0	214.4	214.4	0.0	0.0	250.0	191.5		plan value, NOT measured for this type		no lane yet
+street_stn__svc_7__svc_9_att	st__svc_7__svc_9_att__jog	all	MISSING	250.0	250.0	191.5	191.5	280.0	214.4	214.4	0.0	0.0	250.0	191.5		plan value, NOT measured for this type		no lane yet
+street_stn__svc_8__svc_9	st__svc_8__svc_9__jog	all	MISSING	250.0	250.0	191.5	191.5	280.0	214.4	214.4	0.0	0.0	250.0	191.5		plan value, NOT measured for this type		no lane yet
+street_stn__svc_9__svc_9_att	st__svc_9__svc_9_att__jog	all	MISSING	250.0	250.0	191.5	191.5	280.0	214.4	214.4	0.0	0.0	250.0	191.5		plan value, NOT measured for this type		no lane yet
+svc_hi_dsdv_svc_pvso_entry__t1	svc_5	all	PLANNED	450.0	450.0	344.6	344.6	80.0	61.3	61.3	-0.0	0.0	450.0	344.6		to be built: plan row; FF = TT x 0.766		
+svc_hi_dsdv_svc_pvso_entry__t1_rs	svc_5_rs	all	MISSING	450.0	450.0	344.6	344.6	80.0	61.3	61.3	0.0	0.0	450.0	344.6		plan value, NOT measured for this type	1c00e338d43e	no lane yet
+svc_hi_dsdv_svc_pvso_entry__t2	svc_11	all	PLANNED	450.0	450.0	344.6	344.6	80.0	61.3	61.3	-0.0	0.0	450.0	344.6		to be built: plan row; FF = TT x 0.766		
+svc_hi_dsdv_svc_pvso_entry__t2_rs	svc_11_rs	all	MISSING	450.0	450.0	344.6	344.6	80.0	61.3	61.3	0.0	0.0	450.0	344.6		plan value, NOT measured for this type	6b205ef77aee	no lane yet
+svc_hi_dsdv_svc_rs__t1	svc_1	all	PLANNED	450.0	450.0	344.6	344.6	80.0	61.3	61.3	-0.0	0.0	450.0	344.6		to be built: plan row; FF = TT x 0.766		
+svc_hi_dsdv_svc_rs__t1_rs	svc_1_rs	all	MISSING	450.0	450.0	344.6	344.6	80.0	61.3	61.3	0.0	0.0	450.0	344.6		plan value, NOT measured for this type	a7a7a8716e1e	no lane yet
+svc_hi_dsdv_svc_rs__t2	svc_3	all	PLANNED	450.0	450.0	344.6	344.6	80.0	61.3	61.3	-0.0	0.0	450.0	344.6		to be built: plan row; FF = TT x 0.766		
+svc_hi_dsdv_svc_rs__t2_att	svc_3_att	all	PLANNED	450.0	450.0	344.6	344.6	80.0	61.3	61.3	-0.0	0.0	450.0	344.6		to be built: plan row; FF = TT x 0.766		
+svc_hi_dsdv_svc_rs__t3	svc_7	all	PLANNED	450.0	450.0	344.6	344.6	80.0	61.3	61.3	-0.0	0.0	450.0	344.6		to be built: plan row; FF = TT x 0.766		
+svc_hi_dsdv_svc_rs__t3_rs	svc_7_rs	all	PLANNED	450.0	450.0	344.6	344.6	80.0	61.3	61.3	-0.0	0.0	450.0	344.6		to be built: plan row; FF = TT x 0.766		
+svc_hi_dsdv_svc_rs__t4	svc_9	all	PLANNED	450.0	450.0	344.6	344.6	80.0	61.3	61.3	-0.0	0.0	450.0	344.6		to be built: plan row; FF = TT x 0.766		
+svc_hi_dsdv_svc_rs__t4_att	svc_9_att	all	PLANNED	450.0	450.0	344.6	344.6	80.0	61.3	61.3	-0.0	0.0	450.0	344.6		to be built: plan row; FF = TT x 0.766		
+svc_hi_dsdv_svc_rs__t5	svc_13	all	PLANNED	450.0	450.0	344.6	344.6	80.0	61.3	61.3	-0.0	0.0	450.0	344.6		to be built: plan row; FF = TT x 0.766		
+svc_hi_dsdv_svc_rs__t5_att	svc_13_att	all	PLANNED	450.0	450.0	344.6	344.6	80.0	61.3	61.3	-0.0	0.0	450.0	344.6		to be built: plan row; FF = TT x 0.766		
+svc_hi_dsdv_svc_rs__t6	svc_15	all	PLANNED	450.0	450.0	344.6	344.6	80.0	61.3	61.3	-0.0	0.0	450.0	344.6		to be built: plan row; FF = TT x 0.766		
+svc_hi_dsdv_svc_rs__t6_rs	svc_15_rs	all	PLANNED	450.0	450.0	344.6	344.6	80.0	61.3	61.3	-0.0	0.0	450.0	344.6		to be built: plan row; FF = TT x 0.766		
+svc_lo_dsdv_svc_rs__t1	svc_2	all	PLANNED	450.0	450.0	344.6	344.6	80.0	61.3	61.3	-0.0	0.0	450.0	344.6		to be built: plan row; FF = TT x 0.766		
+svc_lo_dsdv_svc_rs__t2	svc_4	all	PLANNED	450.0	450.0	344.6	344.6	80.0	61.3	61.3	-0.0	0.0	450.0	344.6		to be built: plan row; FF = TT x 0.766		
+svc_lo_dsdv_svc_rs__t3	svc_6	all	PLANNED	450.0	450.0	344.6	344.6	80.0	61.3	61.3	-0.0	0.0	450.0	344.6		to be built: plan row; FF = TT x 0.766		
+svc_lo_dsdv_svc_rs__t4	svc_8	all	PLANNED	450.0	450.0	344.6	344.6	80.0	61.3	61.3	-0.0	0.0	450.0	344.6		to be built: plan row; FF = TT x 0.766		
+svc_lo_dsdv_svc_rs__t5	svc_10	all	PLANNED	450.0	450.0	344.6	344.6	80.0	61.3	61.3	-0.0	0.0	450.0	344.6		to be built: plan row; FF = TT x 0.766		
+svc_lo_dsdv_svc_rs__t6	svc_12	all	PLANNED	450.0	450.0	344.6	344.6	80.0	61.3	61.3	-0.0	0.0	450.0	344.6		to be built: plan row; FF = TT x 0.766		
+svc_lo_dsdv_svc_rs__t7	svc_14	all	PLANNED	450.0	450.0	344.6	344.6	80.0	61.3	61.3	-0.0	0.0	450.0	344.6		to be built: plan row; FF = TT x 0.766		
+svc_lo_dsdv_svc_rs_w__t1	svc_0	all	PLANNED	450.0	450.0	344.6	344.6	80.0	61.3	61.3	-0.0	0.0	450.0	344.6		to be built: plan row; FF = TT x 0.766		
+ot_s81sl_leaf__t12	s_1S_L2	all	MISSING	-	-	-	-	-	-	-	-	-	-	-	-	NO VALUE: finished leaves measured so far lie between 81 and 593 ps, plan 450 is not a safe guess	e8f56012eb84	S81-LINT / S81-LEAF-TIMING
+ot_s81sl_leaf__t3	s_0S_L1	all	MISSING	-	-	-	-	-	-	-	-	-	-	-	-	NO VALUE: finished leaves measured so far lie between 81 and 593 ps, plan 450 is not a safe guess	c72fd9380e18	S81-LINT / S81-LEAF-TIMING
+ot_s81sl_leaf__t35	s_3S_L4	all	MISSING	-	-	-	-	-	-	-	-	-	-	-	-	NO VALUE: finished leaves measured so far lie between 81 and 593 ps, plan 450 is not a safe guess	db244bd7f5fb	S81-LINT / S81-LEAF-TIMING
+ot_s81sl_leaf__t36	s_4S_L4	all	MISSING	-	-	-	-	-	-	-	-	-	-	-	-	NO VALUE: finished leaves measured so far lie between 81 and 593 ps, plan 450 is not a safe guess	8ad69f8c62e0	S81-LINT / S81-LEAF-TIMING
+ot_s81sl_leaf__t5	s_0S_L4	all	MISSING	-	-	-	-	-	-	-	-	-	-	-	-	NO VALUE: finished leaves measured so far lie between 81 and 593 ps, plan 450 is not a safe guess	f9095e2b4271	S81-LINT / S81-LEAF-TIMING
+ot_s81sl_leaf__t54__cl501e5681	s_5N_L4	all	MISSING	-	-	-	-	-	-	-	-	-	-	-	-	NO VALUE: finished leaves measured so far lie between 81 and 593 ps, plan 450 is not a safe guess	00b8204798ee	S81-LINT / S81-LEAF-TIMING
+ot_s81sl_leaf__t61	s_6N_L0	all	MISSING	-	-	-	-	-	-	-	-	-	-	-	-	NO VALUE: finished leaves measured so far lie between 81 and 593 ps, plan 450 is not a safe guess	5d085c234677	S81-LINT / S81-LEAF-TIMING
