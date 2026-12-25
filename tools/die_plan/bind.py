@@ -3170,16 +3170,21 @@ class Binder:
         # members re-size the intra-partition ot_dp_dly of one (sink leaf.port <- source leaf @ as-built stages) edge
         inner, extra_info = [], []
         # R8-ALL-MEMBERS 11-24: which table each member came from (an extra table owns the ids it lists)
-        origin = {m["id"]: Path(f).name for m in js["members"]}
+        # keyed by full path: two tables of one file name are two tables (review of #1295)
+        paths = [Path(f)] + [Path(x) if Path(x).is_absolute() else Path(self.base) / x for x in self.ab.get("land_r8_extra", [])]
+        label = {str(x): x.name if sum(y.name == x.name for y in paths) == 1 else str(x) for x in paths}
+        origin = {m["id"]: label[str(Path(f))] for m in js["members"]}
         self.r8_bad = []
-        table_plans = {Path(f).name: (PTC.table_plan(js), Path(f))}
+        table_plans = {label[str(Path(f))]: (PTC.table_plan(js), Path(f))}
+        table_faults = {}
         for xf in self.ab.get("land_r8_extra", []):
             xf = Path(xf) if Path(xf).is_absolute() else Path(self.base) / xf
             xj = json.loads(xf.read_text())
-            table_plans[xf.name] = (PTC.table_plan(xj), xf)
+            table_plans[label[str(xf)]] = (PTC.table_plan(xj), xf)
+            table_faults[label[str(xf)]] = PTC.pv_rule_faults(xj)
             xm = {m["id"]: m for m in xj["members"] if not m["id"].startswith("INNER:")}
             inner += [m for m in xj["members"] if m["id"].startswith("INNER:")]
-            origin.update({m["id"]: xf.name for m in xj["members"]})
+            origin.update({m["id"]: label[str(xf)] for m in xj["members"]})
             ids = {m["id"] for m in js["members"]}
             js["members"] = [xm.get(m["id"], m) for m in js["members"]] + [m for i, m in xm.items() if i not in ids]
             extra_info.append(dict(table=str(xf), sha=hashlib.sha256(xf.read_bytes()).hexdigest()[:16],
@@ -3196,10 +3201,14 @@ class Binder:
         st = self.pad_stats
         self._r8_origin = origin
         padded = defaultdict(lambda: defaultdict(int))       # PAD-TABLE-STOP 12-25: which partitions each table pads
+        parts = defaultdict(set)
         for m in [*js["members"], *inner]:
+            part = self.cpart.get(cidx.get(m["sink"])) or m.get("sink_part")
+            parts[origin.get(m["id"])].add(part)
             if PTC.pad_of(dict(m, rec_asbuilt=m.get("asbuilt"))) > 0:
-                padded[origin.get(m["id"])][self.cpart.get(cidx.get(m["sink"])) or m.get("sink_part")] += 1
-        self.r8_tables = [dict(table=n, plan_sha256=p, file=str(x), sha256=hashlib.sha256(x.read_bytes()).hexdigest(), padded=dict(padded[n]))
+                padded[origin.get(m["id"])][part] += 1
+        self.r8_tables = [dict(table=n, plan_sha256=p, file=str(x), sha256=hashlib.sha256(x.read_bytes()).hexdigest(), padded=dict(padded[n]),
+                               parts=sorted(map(str, parts[n])), faults=table_faults.get(n) or [])
                           for n, (p, x) in table_plans.items()]
         st.update(mode="r8", table=str(f), table_sha=hashlib.sha256(Path(f).read_bytes()).hexdigest()[:16],
                   table_summary=js.get("summary", {}), members=0, stale=0, uncovered=0, excluded_bits=0,
