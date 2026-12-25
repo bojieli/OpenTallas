@@ -10415,6 +10415,8 @@ def _pre_record_find(a, base, G, skip=(), env=None, *, allow_scoped=True):
             continue
         if any(rec.get(k) != v for k, v in want.items()):
             continue
+        if hasattr(G, "record_complete") and not G.record_complete(rec):
+            continue                                     # PRE-STOP-PASS 12-25: stopped at a missing input, or no list of the classes that ran
         if hasattr(G, "gate_levels_sig") and rec.get("levels") != G.gate_levels_sig():
             continue                                     # PREGAP 11-29: made under other class levels (a WARN -> FAIL promotion)
         if not set(rec.get("skip") or ()) <= mine or any(x.split()[1].endswith("-UNCHECKED") for x in rec.get("fails") or [] if len(x.split()) > 1):

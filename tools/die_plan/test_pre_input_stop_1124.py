@@ -6,6 +6,7 @@ import types
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import bind  # noqa: E402
 import plan_gate_pre as G  # noqa: E402
 
 
@@ -95,3 +96,57 @@ def test_timer_line(capsys):
     starts = [x for x in capsys.readouterr().err.splitlines() if x.startswith("PRE-TIME START ")]
     assert [x.split()[2] for x in starts] == ["A", "B"]                       # the class that runs now is always the last START line
     assert t.line().startswith("LIST PRE-TIME ") and "A " in t.line()
+
+
+# ---------------------------------------------------------------- PRE-STOP-PASS 12-25 (SVC-LO-A): a stopped check with --types ended as PASS, exit 0, and was stored
+def _stopped(tmp_path, monkeypatch, lines, types=None):
+    plan = tmp_path / "plan.json"
+    plan.write_text(json.dumps({"partition_types": {"A": {}, "B": {}}}))
+    monkeypatch.setattr(G, "_check_unscoped", lambda *a, **k: list(lines))
+    return plan, G.check(str(tmp_path), str(plan), types=types)
+
+
+OTHER = ["FAIL INPUT-MISSING B: x.lef", "LIST PRE-INPUT-STOP 1 missing-input finding(s) above; the slow classes were not run"]
+
+
+def test_a_stop_caused_by_another_type_still_fails(tmp_path, monkeypatch):
+    _plan, f = _stopped(tmp_path, monkeypatch, OTHER, types="A")
+    assert [x.split()[1] for x in f if x.startswith("FAIL ")] == ["PRE-INPUT-STOP"]
+    _plan, f = _stopped(tmp_path, monkeypatch, OTHER)                       # one FAIL line per cause, as before
+    assert [x.split()[1] for x in f if x.startswith("FAIL ")] == ["INPUT-MISSING"]
+    _plan, f = _stopped(tmp_path, monkeypatch, ["WARN GEOM A x"], types="A")   # not stopped: no FAIL appears
+    assert not [x for x in f if x.startswith("FAIL ")]
+
+
+def test_the_command_says_fail_and_stores_nothing(tmp_path, monkeypatch, capsys):
+    monkeypatch.setenv("OT_PRE_RECORD_DIR", str(tmp_path / "store"))
+    plan, _f = _stopped(tmp_path, monkeypatch, OTHER)
+    j = tmp_path / "pre.json"
+    assert G.main(["check", "--tree", str(tmp_path), "--plan", str(plan), "--types", "A", "--json", str(j)]) == 1
+    assert "PLAN-GATE-PRE FAIL" in capsys.readouterr().out and not (tmp_path / "store").exists()
+    assert json.loads(j.read_text())["result"] == "FAIL" and json.loads(j.read_text())["pre_record"]["classes"] == []
+
+
+def test_a_record_names_every_class_that_ran(tmp_path, monkeypatch):
+    monkeypatch.setenv("OT_PRE_RECORD_DIR", str(tmp_path / "store"))
+    plan, _f = _stopped(tmp_path, monkeypatch, [])
+    rec = G.pre_record(plan, None, None, None, ("geom",), [])
+    assert "GEOM" not in rec["classes"] and len(rec["classes"]) == len(set(G.CLASSES)) - 1 and G.record_complete(rec) and G.store_record(rec)
+    for bad in ({k: v for k, v in rec.items() if k != "classes"}, dict(rec, classes=[]), dict(rec, classes=rec["classes"][1:]), dict(rec, skip=[])):
+        assert not G.record_complete(bad) and G.store_record(bad) is None
+    assert not G.record_complete(G.pre_record(plan, None, None, None, (), OTHER)) and not G.record_complete(None)
+
+
+def test_the_bind_and_the_verify_step_refuse_a_record_without_the_list(tmp_path, monkeypatch):
+    monkeypatch.setenv("OT_PRE_RECORD_DIR", str(tmp_path / "store"))
+    plan, _f = _stopped(tmp_path, monkeypatch, [])
+    a = types.SimpleNamespace(plan=str(plan), asbuilt=None, out=str(tmp_path / "o"), cmd="bind")
+    p = G.store_record(G.pre_record(plan, None, None, None, (), []))
+    rec = json.loads(p.read_text())
+    assert bind._pre_record_find(a, None, G) is not None
+    ok = {"plan_sha256": rec["plan_sha256"], "result": "PASS", "pre_record": rec}
+    assert G.verify_record(ok, plan) == []
+    del rec["classes"]
+    p.write_text(json.dumps(rec))
+    assert bind._pre_record_find(a, None, G) is None
+    assert any("does not name every class" in x for x in G.verify_record(dict(ok, pre_record=rec), plan))
