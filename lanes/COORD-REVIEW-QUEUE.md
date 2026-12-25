@@ -105382,3 +105382,14 @@ intel3: ok
 - 2026-12-24 17:59 PST FLEET fleet-watch ALERT intel3: MEM<100GB. MemAvailable 95 GB of 1007, scratch2 free 162 GB, load 156.97 (hw threads 112), job threads ?/?. Redirect the next launches.
 - 2026-12-24 18:00 PST FLEET epyc14 scratch2 free 122 GB (< 150): fleet floor alarm
 - 2026-12-24 18:00 PST FLEET watch: intel3 MemAvailable 9.4% (line 10%, level 1). Top 3 by memory: 77 GB /seamrev_903368b7a1 paused=false oth-ubuntu-566733-1798156263;70 GB /seamrev_4052dd2d8c paused=false oth-ubuntu-567280-1798156263;62 GB /prd-s2eco-dp_phy_bridge__8_12-192964 paused=false oth-ubuntu-3595681-1798128451; No action by me.
+- 2026-12-24 18:00 PST FLEET HOSTS TABLE 2026-12-24 18:00 PST (thread cap = the per-host cap ot-fairshare enforces, shown in FAIRSHARE-STATUS; load vs hw threads):
+  host | MemAvail GB / total | scratch2 free GB | load1 / hw threads | job threads / fairshare cap | alert
+  epyc7 | 414 / 1007 | 206 | 115.31 / 96 | ? / ? | -
+  epyc8 | 439 / 1007 | 168 | 54.04 / 96 | ? / ? | -
+  epyc9 | 250 / 1007 | 301 | 114.74 / 96 | ? / ? | -
+  epyc10 | 214 / 1007 | 284 | 136.54 / 96 | ? / ? | -
+  epyc13 | ? / ? | 207 | ? / ? | ? / ? | -
+  epyc14 | 474 / 1007 | 121 | 69.57 / 96 | ? / ? | -
+  intel3 | 95 / 1007 | 162 | 156.97 / 112 | ? / ? | MEM<100GB
+  intel2 | 341 / 1007 | 152 | 144.13 / 112 | ? / ? | -
+- 2026-12-24 18:00 PST DISK-RATE epyc7 /srv/opentallas-scratch2: free 221 GB, falling 111 GB/h, floor 50 GB in 1.5 h (state 2, was 0) LSOF+L1 holders: none (>=10 MB) on /srv/opentallas-scratch2 TOP-WRITERS on epyc7: none found AUTO-RETIRE rc 0: df before: 204G / df after: 204G; deleted 0,  (cron disk_rate.py; read-only)

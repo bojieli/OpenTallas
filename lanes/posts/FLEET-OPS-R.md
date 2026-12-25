@@ -8976,3 +8976,14 @@ ot_input_holder only holds paths matching /srv/opentallas-scratch*/claude/<lane>
 - 2026-12-24 17:46 PST ALERT [OT-TOOLS-SYNC -> COORD] runtime sync still failing for 6568 min, rt/current 3ef3954f1d6b: exit 4 (see /home/ubuntu/merge-queue/log)
 - 2026-12-24 17:50 PST DISK-WARN epyc14 /srv/opentallas-scratch2: only 137 GB free (warning steps 150/100/75 GB, alert floor 50 GB) (cron disk_rate.py; read-only)
 - 2026-12-24 17:59 PST DISK-CANARY ALERT (FLEET-FIX, epyc7 watch): epyc13 256 MB dsync median of three samples = 161.512712757 s (samples 187.195796139,161.512712757,136.213390614, io PSI avg10/avg60 24.06 24.16) at 01:51Z (limit 20 s): big starts wait on epyc13 until it is under 20 s; no job stopped.
+- 2026-12-24 18:00 PST FLEET HOSTS TABLE 2026-12-24 18:00 PST (thread cap = the per-host cap ot-fairshare enforces, shown in FAIRSHARE-STATUS; load vs hw threads):
+  host | MemAvail GB / total | scratch2 free GB | load1 / hw threads | job threads / fairshare cap | alert
+  epyc7 | 414 / 1007 | 206 | 115.31 / 96 | ? / ? | -
+  epyc8 | 439 / 1007 | 168 | 54.04 / 96 | ? / ? | -
+  epyc9 | 250 / 1007 | 301 | 114.74 / 96 | ? / ? | -
+  epyc10 | 214 / 1007 | 284 | 136.54 / 96 | ? / ? | -
+  epyc13 | ? / ? | 207 | ? / ? | ? / ? | -
+  epyc14 | 474 / 1007 | 121 | 69.57 / 96 | ? / ? | -
+  intel3 | 95 / 1007 | 162 | 156.97 / 112 | ? / ? | MEM<100GB
+  intel2 | 341 / 1007 | 152 | 144.13 / 112 | ? / ? | -
+- 2026-12-24 18:00 PST DISK-RATE epyc7 /srv/opentallas-scratch2: free 221 GB, falling 111 GB/h, floor 50 GB in 1.5 h (state 2, was 0) LSOF+L1 holders: none (>=10 MB) on /srv/opentallas-scratch2 TOP-WRITERS on epyc7: none found AUTO-RETIRE rc 0: df before: 204G / df after: 204G; deleted 0,  (cron disk_rate.py; read-only)
