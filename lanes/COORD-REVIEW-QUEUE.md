@@ -105957,3 +105957,5 @@ intel3: ok
   NO-PROGRESS epyc13 plan_V3A1_c5_v3 - stage 0.0 h job 73.3 h: no stage log, cpu idle 0.0 cores, job 73.3 h (hung)
   NO-PROGRESS epyc14 v3a3_rt - stage 0.0 h job 72.6 h: no stage log, cpu idle 0.0 cores, job 72.6 h (hung)
   NO-PROGRESS intel3 v3a2_plan - stage 0.0 h job 73.3 h: no stage log, cpu idle 0.0 cores, job 73.3 h (hung)
+- 2026-12-24 19:53 PST FLEET watch: epyc10 MemAvailable 8.5% (line 10%, level 1). Top 3 by memory: 57 GB /kvt_hubCpathA_tt paused=false oth-ubuntu-3863879-1798161734;55 GB /dpkit-kv3_pv_v7-2548007 paused=false oth-ubuntu-2463257-1798168227;50 GB /dpkit-svc_lo_dsdv_svc_rs__t5-1767962 paused=false oth-ubuntu-1614646-1798166384; No action by me.
+- 2026-12-24 19:53 PST ALERT [OT-TOOLS-SYNC -> COORD] runtime sync FAILED, rt/current stays 7ddbd7d59361: exit 4 (see /home/ubuntu/merge-queue/log)
