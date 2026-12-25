@@ -37,8 +37,6 @@ class Tree(unittest.TestCase):
         me = self
 
         class St:
-            dirs = [tempfile.mkdtemp(dir=me.t)]
-
             def sizes(self, paths):
                 return {p: os.path.getsize(me.t + p) for p in paths if os.path.isfile(me.t + p)}
 
@@ -46,16 +44,29 @@ class Tree(unittest.TestCase):
                 me.read.append(p)
                 return cat(p) if cat else ["cat", me.t + p]
         St.rows = rows
-        self.work = St.dirs[0]
         return St()
+
+    def send(self, h, dst, source, z, sha, need):
+        """the worker's send with a local shell in place of ssh; what lands on the target is collected and removed"""
+        self.need = need
+        got = E.pipe_file(source, z, ["sh", "-c", E.sink_script(self.t + "/target" + dst, sha, need)])
+        d = os.path.dirname(self.t + "/target" + dst)
+        for f in os.listdir(d):
+            self.assertEqual(f, os.path.basename(dst))                   # never a partial file left
+            with open(os.path.join(d, f), "rb") as fh:
+                self.pushed.append(fh.read())
+            os.unlink(os.path.join(d, f))
+        return got
 
     def go(self, rows, request=None, corrections=(), cat=None, local=()):
         def push(h, src, dst):
             with open(src, "rb") as f:
                 self.pushed.append(f.read())
         with contextlib.redirect_stdout(io.StringIO()):
-            done = E.work([request or req()], [], list(local), self.t + "/no-local", push, corrections=corrections, store=self.store(rows, cat))
-        self.assertEqual(os.listdir(self.work), [])                      # the work copy is always gone
+            before = set(os.listdir(tempfile.gettempdir())), os.listdir(self.t)
+            done = E.work([request or req()], [], list(local), self.t + "/no-local", push, corrections=corrections, store=self.store(rows, cat), send=self.send)
+            made = [x for x in os.listdir(self.t) if x not in before[1]] + [x for x in set(os.listdir(tempfile.gettempdir())) - before[0] if x.startswith((".store", ".zst"))]
+        self.assertIn(made, ([], ["target"]))                           # no copy on this host
         return done
 
     def ok(self, rows, path, **kw):
@@ -137,14 +148,33 @@ class RedControls(Tree):
         self.refused([row()], "no signed export row for record bbbbbbbbbbbb", request=req(record=RID2))
         self.refused([row(sha256="")], "index row without a sha256")
 
-    def test_too_little_space_reads_nothing(self):
-        self.put(A + "/s81/e/6_final.odb.zst", zst(DATA)); old = E.pick_workdir
-        E.pick_workdir = lambda src, need, dirs=None: old(src, need, lambda d: E.ZST_MARGIN + 6999, dirs)
+    def test_too_little_space_on_the_target_reads_nothing_and_stays_pending(self):
+        self.put(A + "/s81/e/6_final.odb.zst", zst(DATA)); old = E.SINK_MARGIN; E.SINK_MARGIN = 1 << 60
         try:
-            self.refused([row(db=A + "/s81/e/6_final.odb")], "not enough free space", "need 7000")
+            self.assertEqual(self.go([row(db=A + "/s81/e/6_final.odb")]), [])
+            self.assertRaisesRegex(OSError, "not enough free space .[0-9]+ bytes free", E.pipe_file, ["true"], False, ["sh", "-c", E.sink_script(self.t + "/n/x", SHA, 1)])
         finally:
-            E.pick_workdir = old
-        self.assertEqual(self.read, [])
+            E.SINK_MARGIN = old
+        self.assertEqual((self.pushed, self.need), ([], len(DATA)))      # the unpacked size of the index row
+
+    def test_an_existing_target_file_is_never_replaced(self):
+        self.put(A + "/s81/e/6_final.odb"); self.put("/target/kit/6_final.odb", OTHER)
+        d = self.go([row(db=A + "/s81/e/6_final.odb")])
+        self.assertEqual((d[0]["status"], self.pushed), ("UNRESTORABLE", [OTHER])); self.assertIn("it is not replaced", d[0]["why"])
+        self.pushed.clear(); self.put("/target/kit/6_final.odb"); self.ok([row(db=A + "/s81/e/6_final.odb")], A + "/s81/e/6_final.odb")      # the right file is there: done
+
+    def test_a_file_that_appears_during_the_copy_is_not_replaced(self):
+        self.put("/a/x"); d = self.t + "/target/x"
+        self.assertRaises(OSError, E.pipe_file, ["sh", "-c", "cat '%s/a/x'; until ls '%s'.restore-* > /dev/null 2>&1; do sleep 0.05; done; echo other > '%s'" % (self.t, d, d)], False, ["sh", "-c", E.sink_script(d, SHA, 1)])
+        with open(d) as f:
+            self.assertEqual((f.read(), os.listdir(self.t + "/target")), ("other\n", ["x"]))
+
+    def test_a_target_that_goes_away_stays_pending(self):
+        self.put(A + "/s81/e/6_final.odb"); self.put(A + "/s81/e/6_final.odb.zst", zst(DATA))
+        for z in (False, True):
+            src = ["cat", self.t + A + "/s81/e/6_final.odb" + (".zst" if z else "")]
+            self.assertRaises(OSError, E.pipe_file, src, z, ["sh", "-c", "head -c 10 > /dev/null; exit 255"])
+            self.assertRaises(OSError, E.pipe_file, src, z, ["sh", "-c", "cat > /dev/null; exit 255"])
 
 
 class Corrections(Tree):
@@ -233,12 +263,14 @@ class Worker(Tree):
         st = W.ArchiveStore(["sh", "-c"])  # the 'ssh' of this test is a shell: remote paths are given with the temp prefix
         p = self.t + A + "/s81/e/6 final.odb.zst"
         self.assertEqual(st.sizes([p, p + ".no"]), {p: os.path.getsize(p)})
-        self.assertEqual(E.stream_sha(st.cat(p), True, self.t + "/out"), (SHA, None))
+        self.assertEqual(E.pipe_file(st.cat(p), True, ["sh", "-c", E.sink_script(self.t + "/o ut", SHA, 1)]), (SHA, None))
+        with open(self.t + "/o ut", "rb") as f:
+            self.assertEqual(f.read(), DATA)
         self.assertRaises(OSError, st.text, "exit 255")
 
-    def run_main(self, corr_rc=0):
+    def run_main(self, corr_rc=0, free=60 << 30, host="epyc13"):
         calls = []; self.put(A + "/s81/e/6_final.odb"); me = self
-        os.makedirs(self.t + "/exp")
+        os.makedirs(self.t + "/exp", exist_ok=True)
         with open(self.t + "/exp/INDEX.tsv", "w") as f:
             f.write("\t".join(HDR) + "\n")
         class R:
@@ -247,23 +279,63 @@ class Worker(Tree):
             calls.append((cmd[-1], kw.get("input")))
             return R(Corrections.TXT if "CORRECTIONS" in cmd[-1] else "", corr_rc if "CORRECTIONS" in cmd[-1] else 0)
         st = self.store([row(db=A + "/s81/e/6_final.odb")])
-        old = W.subprocess, W.ssh_read, W.push, W.ArchiveStore
+        old = W.subprocess, W.ssh_read, W.push, W.ArchiveStore, W.send, W.shutil
         W.subprocess = type("P", (), {"run": staticmethod(fake)})
-        W.ssh_read = lambda hub, rel: [req()] if rel == W.QUEUE else []
+        W.ssh_read = lambda hub, rel: [req(host=host)] if rel == W.QUEUE else []
         def push(h, src, dst):
             with open(src, "rb") as f:
                 me.pushed.append(f.read())
-        W.push, W.ArchiveStore = push, lambda ssh: st
+        W.push, W.ArchiveStore, W.send = push, lambda ssh: st, self.send
+        W.shutil = type("S", (), {"disk_usage": staticmethod(lambda p: type("U", (), {"free": free if p == "/" else 0})())})
         try:
             with contextlib.redirect_stdout(io.StringIO()):
                 W.main(["--export", self.t + "/exp"])
         finally:
-            W.subprocess, W.ssh_read, W.push, W.ArchiveStore = old
+            W.subprocess, W.ssh_read, W.push, W.ArchiveStore, W.send, W.shutil = old
         return calls
 
     def test_the_worker_pushes_from_the_archive_and_writes_the_done_row(self):
         calls = self.run_main()
         self.assertEqual(self.pushed, [DATA]); self.assertIn("restore_done", calls[-1][0]); self.assertIn('"status": "DONE"', calls[-1][1])
+
+    def test_with_too_little_space_on_the_root_disk_nothing_is_done(self):
+        self.assertEqual((self.run_main(free=(50 << 30) - 1), self.pushed, self.read), ([], [], []))
+
+    def test_only_fleet_hosts_are_written_to(self):
+        for h in ("localhost", "rtx-pro", "agidock", W.ARCHIVE_HOST, W.ARCHIVE_HOST.split("@")[1], "-oProxyCommand=x"):
+            self.assertEqual((self.run_main(host=h), self.pushed, self.read), ([], [], []), h)
+
+    def test_fetch_moved_brings_back_small_records_only(self):
+        home = self.t + "/home"; os.makedirs(home + "/bin/ot-local-archive"); base = "s81/e/"; calls = []
+        with open(home + "/bin/ot-local-archive/local_archive.py", "w") as f:
+            f.write("")
+        with open(home + "/bin/ot-local-archive/ledger.tsv", "w") as f:
+            for n, z in (("a.json", 5), ("s.json", 5), ("big.spef", W.MOVED_MAX + 1), ("6_final.odb", 5)):
+                f.write("\t".join(("t", "VERIFIED", "copied", base + n, str(z), "s", "/x")) + "\n")
+        old = W.subprocess, W.os.path.expanduser
+        W.subprocess = type("P", (), {"run": staticmethod(lambda cmd, **k: calls.append(cmd[4:]))}); W.os.path.expanduser = lambda p: p.replace("~", home)
+        try:
+            W.fetch_moved([req(key="original-kit", path="/k/" + n) for n in ("a.json", "big.spef", "6_final.odb", "unknown")] + [req(), req(key="signoff", path="/k/s.json")], [row(db=A + "/s81/e/6_final.odb")], self.t + "/exp")
+        finally:
+            W.subprocess, W.os.path.expanduser = old
+        self.assertEqual(calls, [[self.t + "/exp/s81/e/a.json"]])
+
+    def test_a_stored_record_is_unpacked_in_the_given_place_up_to_the_limit(self):
+        self.put("/r/x.json.zst", zst(DATA)); wd = tempfile.mkdtemp(dir=self.t)
+        p, d, why = E.plain_file(self.t + "/r/x.json", (wd,), 20 * os.path.getsize(self.t + "/r/x.json.zst"))
+        self.assertEqual((os.path.dirname(d), why), (wd, None))
+        self.assertIn("over the limit", E.plain_file(self.t + "/r/x.json", (wd,), 100)[2])
+        self.assertEqual((W.WORK_DIRS, W.WORK_MAX, W.ROOT_FREE), (("/dev/shm",), 8 << 30, 50 << 30))
+
+    def test_a_local_zst_database_goes_straight_through(self):
+        self.put("/no-local/s81/e/6_final.odb.zst", zst(DATA)); old = E.zstd_stream; unpacked = []
+        E.zstd_stream = lambda z, d: unpacked.append(z) or old(z, d)
+        try:
+            d = self.go([], local=[row(db=A + "/s81/e/6_final.odb")])
+        finally:
+            E.zstd_stream = old
+        self.assertEqual(unpacked, [])
+        self.assertEqual((d[0]["status"], self.pushed, self.read), ("DONE", [DATA], []))
 
     def test_without_the_corrections_file_the_worker_stops(self):
         self.assertRaises(OSError, self.run_main, 1); self.assertEqual(self.pushed, [])
