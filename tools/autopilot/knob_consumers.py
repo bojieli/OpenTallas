@@ -11,6 +11,7 @@ KNOB_CONSUMERS = {
     "OT_KV_HEAD_KST": "bind-time: the KV binder reads it from the environment (tools/autopilot/publish_apply.py:345, ot_build_hub.py:70)",
     "OT_GEN_M8_GRANT": "gen-time switch: tools/die_plan/m8_grant.py:382 GRANT_ENV maps OT_GEN_M8_GRANT / OT_GEN_M9_GRANT; kit_wave.py passes it on the gen command line",
     "OT_PLAN_VALIDATE_SCOPE": "gen-time: tools/die_plan/schema.py plan_scope_mode() reads it from the gen env through the constant PLAN_SCOPE_ENV",
+    "OT_GPL_PLAIN_OPTIN": "gen-time: tools/die_plan/gen_phys.py gpl_plain_optin_on() reads it from the gen env through the constant GPL_PLAIN_OPTIN_FLAG; the kit gets plain global placement",
     "OT_POROUS_VIEWS": "gen-time: tools/die_plan/porous_views.py:54 ENV = OT_POROUS_VIEWS, read from the gen env (env.get(ENV))",
     "OT_TAP_EST": "set-by-script: tools/die_plan/tapbal_grt.tcl:65 (and tap_balance_grt.tcl:12,22) sets ::env(OT_TAP_EST) grt itself for the GRT tap pre-pass (switch OT_TAP_GRT_PRE / clock.tap_grt_pre); tap_balance.tcl:77 only reads that value, a gen-env request is never an input",
     "OT_FLOW_TAG": "label: flow tag stamped into the env record (tools/autopilot/env_provenance.py); excluded from every form key",
