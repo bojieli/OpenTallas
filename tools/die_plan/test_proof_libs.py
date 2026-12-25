@@ -147,6 +147,20 @@ def test_a_differing_library_is_replaced_logged_and_the_latencies_follow(world):
     assert run(k)[0] == 0 and json.loads((k / "proof_libs.json").read_text())["cores"][0]["replaced"]["tt"] == dict(old=sha(OLD), new=sha(NEW))
 
 
+def test_a_replacement_is_recorded_for_the_check_before_global_route(world):
+    """LIB_EXCHANGE.json: what a lane recorded earlier stays, ours comes last; a kit that needs no replacement gets no record"""
+    k = make_kit(world / "k")
+    (k / "LIB_EXCHANGE.json").write_text(json.dumps([dict(time="t", why="a lane", libs=[])]))
+    run(k)
+    first, ours = json.loads((k / "LIB_EXCHANGE.json").read_text())
+    assert first["why"] == "a lane"
+    assert sorted((d["lib"], d["before"], d["after"]) for d in ours["libs"]) == [("ot_tcore_ff.lib", sha(OLD_FF), sha(NEW_FF)), ("ot_tcore_tt.lib", sha(OLD), sha(NEW))]
+    run(k)
+    assert len(json.loads((k / "LIB_EXCHANGE.json").read_text())) == 2
+    run(make_kit(world / "k2", NEW, NEW_FF))
+    assert not (world / "k2/LIB_EXCHANGE.json").exists()
+
+
 def test_latencies_are_caught_up_after_a_run_that_stopped_half_way(world):
     k = make_kit(world / "k")
     txt, js = (k / "core_latency.txt").read_text(), (k / "core_latency.json").read_text()
@@ -370,7 +384,39 @@ def test_generation_takes_the_proven_libraries_before_it_writes_the_latencies(tm
     assert rec["cores"][0]["status"] == "replaced" and rec["cores"][0]["instances"] == 1 and rec["build_stop"] is False
     assert "OT_PROOF_LIBS REPLACED ot_tcore tt" in capsys.readouterr().out
     assert (src / "proof_libs.py").read_bytes() == (HERE / "proof_libs.py").read_bytes() and (src / "merged_drc_record.py").is_file()
+    assert rec["latency_drift"] == [] and signoff.KIT_TOOL_DEPENDENCIES["proof_libs.py"] == ("merged_drc_record.py",)
     assert not (kits["mid"] / "proof_libs.json").exists()                                           # no inner core: nothing written
+
+
+def test_generation_names_the_view_file_of_every_core(tmp_path, monkeypatch):
+    """a kit step may rewrite the staged LEF; the file the plan names keeps the identity"""
+    asked, real, ended, end = [], PL.stage_kit, [], PL.finish_latency
+    monkeypatch.setattr(PL, "finish_latency", lambda kit, **kw: (ended.append((Path(kit).name, (Path(kit) / "core_latency.txt").is_file())), end(kit, **kw)))
+    monkeypatch.setattr(PL, "stage_kit", lambda kit, **kw: (asked.append(kw), real(kit, **kw))[1])
+    generate(tmp_path, monkeypatch, make_store(tmp_path / "store"))
+    src = next(kw for kw in asked if kw["instances"])
+    assert src["instances"] == {"ot_tcore": 1} and Path(src["sources"]["ot_tcore"]).read_text() == T.LEF
+    assert ("src", True) in ended                                                                 # the tap offsets are compared once the rows exist
+
+
+@pytest.mark.parametrize("proven", [True, False])
+def test_a_sign_off_run_asks_for_the_proof_of_its_cores(tmp_path, monkeypatch, proven):
+    """signoff.py run from end to end with the corner sessions and docker replaced"""
+    import test_signoff_pg_connectivity as TP
+    k = make_kit(tmp_path / "k", NEW if proven else OLD, NEW_FF)
+    monkeypatch.setenv("OT_PROOF_LIB_STORE", str(make_store(tmp_path / "store")))
+    corners = TP.record()["corners"]
+    for c in ("tt", "ff"):
+        corners[c]["macro_libs"] = [str(k / f"macros/ot_tcore_{c}.lib")]
+    monkeypatch.setattr(TP, "record", lambda *a, **kw: dict(corners=corners))
+    log = TP.SYN_PASS
+    try:
+        TP.test_cmd_run_runs_the_check_automatically(tmp_path, monkeypatch, log, "PASS")
+    except AssertionError:
+        pass                                                                                      # its own last lines judge other gates
+    rec = json.loads((tmp_path / "out/signoff.json").read_text())
+    assert rec["proven_libs"]["verdict"] == rec["checks"]["proven_libs"]["verdict"] == ("PASS" if proven else "FAIL")
+    assert proven or (rec["verdict"] != "SIGNED" and "ot_tcore" in str(rec["reasons"]))
 
 
 def test_generation_finds_a_core_by_the_view_a_kit_step_rewrote(tmp_path):

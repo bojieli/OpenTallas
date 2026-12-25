@@ -10133,9 +10133,7 @@ def write_type_kit(P, tn, out, rtl_files, util=0.5, proof=False, root=None, hold
     # PROOF-LIBS (COORD 12-25): the inner cores are timed with the proven libraries of their counted databases (proof_libs.py).  After the last step
     # that writes macros/*.lef, before core_latency_files reads a clock insertion from a library
     import proof_libs as _PL
-    _pl_n = {}
-    for _m in macros:
-        _pl_n[_m[1]] = _pl_n.get(_m[1], 0) + 1
+    _pl_n = {_c: sum(_m[1] == _c for _m in macros) for _c in {_m[1] for _m in macros}}
     _PL.stage_kit(kd, die=P.die.get("name") if isinstance(getattr(P, "die", None), dict) else None, instances=_pl_n,
                   sources={_m[1]: _CR.resolve(_m[2], base) for _m in macros if _m[2]})
     srcs = []
