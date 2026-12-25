@@ -159,6 +159,7 @@ def test_run_item_refuses_before_the_first_build_stage(here, tmp_path, monkeypat
 
     def only_the_early_look(argv, *a, **k):                                    # any build command fails the test instead of running
         assert argv[:2] == ["bash", "-c"] and argv[2].startswith(("ls ", "python3 -I -c ")), argv
+        assert k.get("timeout") == KW.ENV_EARLY_TIMEOUT_S <= 120, k                # a hung host must not hold the launch for the 600 s of roam_sh
         return real(argv, *a, **k)
     monkeypatch.setattr(KW.subprocess, "run", only_the_early_look)
     sp = here(REF["hub_Wo"], hub="localhost", root=str(tmp_path / "root"), ot_run="/nonexistent/ot-run", place_mem_gb=1, place_threads=1)
@@ -193,3 +194,22 @@ def test_env_check_command(here, tmp_path, monkeypatch):
     (d / "spec.json").write_text(json.dumps(sp))
     p = subprocess.run([sys.executable, str(HERE / "kit_wave.py"), "env-check", str(d / "spec.json")], capture_output=True, text=True, env=env)
     assert p.returncode == 0 and "ENV-EARLY OK" in p.stdout, p.stdout + p.stderr
+
+
+def test_a_host_that_answers_too_late_decides_nothing(here, tmp_path, monkeypatch, capsys):
+    before_1237(monkeypatch)
+    sp = here(REF["svc_hi_rs_t1"])
+    sp["gen_host"] = "localhost"
+    d, _ = run_item(tmp_path, sp, monkeypatch)
+    real = subprocess.run
+    seen = []
+
+    def slow_search(argv, *a, **k):
+        seen.append(k.get("timeout"))
+        if "python3 -I -c" in argv[-1]:
+            raise subprocess.TimeoutExpired(argv, k["timeout"])
+        return real(argv, *a, **k)
+    monkeypatch.setattr(KW.subprocess, "run", slow_search)
+    monkeypatch.setattr(sys, "argv", ["kit_wave.py", "env-check", str(d / "spec.json")])
+    assert KW.main() in (0, None)
+    assert "could not be searched" in capsys.readouterr().out and seen and set(seen) == {KW.ENV_EARLY_TIMEOUT_S}

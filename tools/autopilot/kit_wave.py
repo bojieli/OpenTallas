@@ -73,7 +73,7 @@ import subprocess
 import sys
 import time
 from contextlib import ExitStack
-from functools import wraps
+from functools import partial, wraps
 from pathlib import Path
 
 # python3 -I does not put the script directory on sys.path: the sibling modules below (and every CLI subcommand) need it
@@ -13932,6 +13932,9 @@ def env_effect_refusal(sp, run, remote, K):
                                  EE.describe_unreached(EE.unreached(env, cfg_txt))) if x)
 
 
+ENV_EARLY_TIMEOUT_S = 120                                  # per remote call; no answer in time = decided after generation
+
+
 def env_early_refusal(sp, spec_path, sh):
     """ENV-EARLY 12-25 (COORD: eight kits lost 15..40 min each to an environment refusal that came only after generation): the part of env_effect_refusal and of the
     ENV-PROVENANCE check (run_kit.sh, before place) that the spec alone already decides.  Both later checks stay as they are.  sh(host, cmd) -> (rc, text).
@@ -14419,19 +14422,6 @@ def _run_item(spec_path, resume_reviewed=False, prepared=None, *, active_work):
         (out / "result.json").write_text(json.dumps(res, indent=1))
         return 1
 
-    if not (resume_reviewed or prepared or reviewed_station):
-        try:
-            _ea = env_early_refusal(sp, spec_path, roam_sh)
-        except Exception as e:                           # noqa: BLE001 - an early copy of later checks: its own fault never stops a launch
-            print(f"KW_STAGE env_early {now_s()} :: NOT RUN {type(e).__name__}: {e}", flush=True)
-            _ea = {"refuse": []}
-        if _ea["refuse"]:                                # ENV-EARLY 12-25: before bind / kit-RTL / gen
-            _est, _etx = _ea["refuse"][0][0], "; ".join(t for _, t in _ea["refuse"])
-            print(f"KW_STAGE {_est} {now_s()} :: LAUNCH-REFUSED {sp['die']}/{T}: {_etx}", flush=True)
-            res.update(stage=_est, verdict="FAIL", cls="FLOW", tail=f"LAUNCH-REFUSED (not built, spec check): {_etx}")
-            (out / "result.json").write_text(json.dumps(res, indent=1))
-            return 1
-
     def _status_text():                                  # REPIN-1121: `ot-run --status` (per host: what it admits now)
         try:
             return subprocess.run([sp["ot_run"], "--status"], stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, timeout=120).stdout or ""
@@ -14676,6 +14666,18 @@ def _run_item(spec_path, resume_reviewed=False, prepared=None, *, active_work):
     _ceil_why = stack13_ceiling_refusal(sp.get("gen_env") or {})
     if _ceil_why:                                        # LAYER-DEFAULT 12-17: a ceiling below M9 without OT_ALLOW_LOW_STACK + reason never generates or resumes (every path of run_item passes here)
         return fail("stack13_ceiling", "LAUNCH-REFUSED (routing ceiling): " + _ceil_why)
+    if not (resume_reviewed or prepared or reviewed_station):
+        try:
+            _ea = env_early_refusal(sp, spec_path, partial(roam_sh, timeout=ENV_EARLY_TIMEOUT_S))
+        except Exception as e:                           # noqa: BLE001 - an early copy of later checks: its own fault never stops a launch
+            print(f"KW_STAGE env_early {now_s()} :: NOT RUN {type(e).__name__}: {e}", flush=True)
+            _ea = {"refuse": []}
+        if _ea["refuse"]:                                # ENV-EARLY 12-25: before bind / kit-RTL / gen
+            _est, _etx = _ea["refuse"][0][0], "; ".join(t for _, t in _ea["refuse"])
+            print(f"KW_STAGE {_est} {now_s()} :: LAUNCH-REFUSED {sp['die']}/{T}: {_etx}", flush=True)
+            res.update(stage=_est, verdict="FAIL", cls="FLOW", tail=f"LAUNCH-REFUSED (not built, spec check): {_etx}")
+            (out / "result.json").write_text(json.dumps(res, indent=1))
+            return 1
     _s13mode = stack13_resume_mode(sp)
     if (resume_from or resume_reviewed) and _s13mode:
         # STACK13-POSTGEN 12-16: a resume skips gen and the post-gen step; a row asking for stack13 (env, or the plan) never resumes an M8 kit
@@ -28479,7 +28481,10 @@ def main(argv=None):
 
         def _sh(host, cmd):
             argv = [] if host in (None, "localhost", self_alias()) else _ssh(host, None)
-            p = subprocess.run((argv + [cmd]) if argv else ["bash", "-c", cmd], stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, timeout=300)
+            try:
+                p = subprocess.run((argv + [cmd]) if argv else ["bash", "-c", cmd], stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, timeout=ENV_EARLY_TIMEOUT_S)
+            except subprocess.TimeoutExpired:
+                return 124, ""
             return p.returncode, p.stdout or ""
         return env_early_report(_sp, os.path.abspath(a.spec), _sh)
     if a.cmd == "run-item":
