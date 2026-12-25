@@ -106272,3 +106272,15 @@ intel3: ok
 - 2026-12-24 21:02 PST AUTO-EXPORT qwen_kvsys/kv3_bb_hgi_EN_0__1 (spool epyc7:/srv/opentallas-scratch2/claude/KV-BRIDGE/k_hgi_EN_0__1/kv3_bb_hgi_EN_0__1/stage1/signoff.json) ARCHIVED-STREAM qwen_kvsys/kv3_bb_hgi_EN_0__1__ax_88622be9a8 (full record both stores), ODB sha 88622be9a81a, record 69dbce3e2a8a, TT None FF None, INDEX rows on both
 - 2026-12-24 21:02 PST DIED [SVC-LO-RTL] ot-run oth-ubuntu-1614646-1798166384 on civil-redfish: rc=2 after 8552 s, ended 05:02:08 env=wave+6, log /srv/opentallas-scratch2/claude/SVC-LO-RTL-QC/t5_grt.out, cmd: --mem 48 --threads 8 --dir /srv/opentallas-scratch2/claude/CLOSURE-SVC-LO/lane1222/arm_t5_band/kit/gen/svc_lo_dsdv_svc_rs__t5 --stage /srv/o | class=ROUTE-FAIL cause=OT-RUN-EVIDENCE ./run_grt.log: make: *** [Makefile:603: do-grt] Error 2 | evidence=./run_grt.log: [INFO GRT-0088] Layer M11 Track-Pitch = 0.1240 line-2-Via Pitch: 0.1240 ./run_grt.log: [INFO GRT-0003] Macros: 178 ./run_grt.log: [INFO GRT-0004] Blockages: 14025467 ./run_grt.log: Elapsed time: 2:09:31.75[h:]min:sec. CPU time: user 43591.53 sys 256.18 (564%). Peak memory: 100476812KB
 - OPS-LANE 21:03 PST trend: epyc10 scratch2 156053 MB (floor 50 GB), epyc14 scratch2 349300 MB (floor 150 GB).
+- OPS-LANE 21:05 PST trend: intel3 scratch2 130591 MB.
+- 2026-12-24 21:05 PST FLEET-FIX HOST TABLE 05:05Z (from ot-run --status; read before submitting: existing lane folders only on DRAINING hosts; no kits/binds/routes on intel2 until its scratch2 > 200 GB)
+  | host | admits memory | waiters | scratch2 | new folders |
+  |---|---|---|---|---|
+  | intel2 | 247 GB | 0 | 214 GB free | new folders ok |
+  | epyc7 | 265 GB | 0 | 227 GB free | new folders ok |
+  | epyc8 | 289 GB | 0 | 266 GB free | new folders ok |
+  | epyc9 | 307 GB | 0 | 184 GB free | new folders ok |
+  | epyc10 | 119 GB | 0 | 152 GB free | new folders ok |
+  | epyc13 | 446 GB | 0 | 158 GB free | new folders ok |
+  | epyc14 | 298 GB | 0 | 342 GB free | new folders ok |
+  | intel3 | 229 GB | 0 | 127 GB free | new job folders REFUSED (DRAINING) |
