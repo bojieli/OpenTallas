@@ -5332,3 +5332,6 @@
   | intel3 | 398 GB | 0 | 109 GB free | new job folders REFUSED (DRAINING) |
 - 2026-12-24 23:42 PST FLEET-FIX [FLEET-FIX -> COORD] epyc10 watch 07:42Z: MemAvailable 405 GB; containers HEAD merged DRC 0.0 GB (declared 120), pvec137455 0.0 GB (declared 64, class peak 195). No new job over 32 GB on epyc10 (COORD).
 - 2026-12-24 23:43 PST FLEET-FIX ALARM intel3 scratch2 free 104 GB at/below 105 GB warning (floor 100). No further inputs.
+- 2026-12-24 23:49 PST FLEET-FIX -> COORD NEW FAILED KIT(S) 07:49Z (read-only watch; owner lane in column; no restart by me):
+  - 07:27Z epyc10 KW_FAIL runitem.log PHY-BRIDGE/o1/arm_beng2 lane=? | KW_FAIL place: INING (80 of 90 GB scratch free): --dir /srv/opentallas-scratch2/claude/PHY-BRIDGE/o1/arm_beng2
+  - 07:27Z epyc10 KW_FAIL CHAIN.log PHY-BRIDGE/o1/arm_beng2 lane=? | 2026-12-25T07:27:45Z run-item rc=1: KW_FAIL place: INING (80 of 90 GB scratch free): --dir /srv/opentallas-scr
