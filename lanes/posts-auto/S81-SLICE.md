@@ -1,0 +1,1 @@
+- 2026-12-24 23:26 PST DONE [S81-SLICE] ot-run oth-ubuntu-2406764-1798182840 on outgoing-giraffe: rc=0 after 733 s, ended 07:26:06, log /srv/opentallas-scratch2/claude/S81-SLICE/lepw_mu/lo.out, cmd: --hosts epyc8 --strict-host --dir /srv/opentallas-scratch2/claude/S81-SLICE/lepw_mu --mem 84 --threads 16 -- env OT_LANE=S81-SLICE bash /srv
