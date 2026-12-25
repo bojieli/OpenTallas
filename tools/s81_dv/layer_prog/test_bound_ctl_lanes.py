@@ -95,6 +95,18 @@ def test_mu_rx_window():
         assert BC.required_return_latency(n, rx_book()) == need + 1
 
 
+def test_mu_rx_sender_lane_and_worst_path():
+    m = BC.mu_transport(BC.load(bind()))
+    # the out lane is the sender's: 0S (41) -> 7N, never the receiver's own (89)
+    assert BC.rx_arrivals(m, rx_book(tx='0S')) == {'7N': 4 + 1 + 41 + 20 + 88, '0N': 4 + 1 + 41 + 20 + 78}
+    # several paths into one end LP: the worst counts, first or last in the book
+    worst, short = rx_book(turn=300), rx_book()
+    for paths in (worst['paths'] + short['paths'], short['paths'] + worst['paths']):
+        b = dict(worst, paths=paths)
+        assert BC.rx_arrivals(m, b) == {'7N': 4 + 1 + 89 + 300 + 88, '0N': 4 + 1 + 89 + 300 + 78}
+        assert BC.required_return_latency(m, b) == 483
+
+
 def test_mu_rx_book_has_no_defaults():
     m = BC.mu_transport(BC.load(bind()))
     for k in BC.RX_TERMS:
