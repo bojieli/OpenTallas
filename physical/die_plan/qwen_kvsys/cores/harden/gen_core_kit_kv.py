@@ -34,9 +34,9 @@ REPO = HERE.parents[4]
 CORE_MARGIN_UM = 4.32
 PIN_LEN_UM = 0.192
 INTERIOR_TOL_UM = 0.5   # KV-CORES-R2: plan pin farther than this from every face = interior entry pin (12.8a)
-# COORD 10-27 04:44 SHARED SLICE RULE (DRT-0255, GEOM-REVIEW-19): a centre-entry CLOCK port is at least 0.048 x 0.48
-# (full routing-track width x via-access length) on its track; same shape as master_slice._consume_io
-CLK_PORT_W_UM, CLK_PORT_L_UM = 0.048, 0.48
+# COORD 10-27 04:44 SHARED SLICE RULE (DRT-0255, GEOM-REVIEW-19): a centre-entry CLOCK port is at least 0.024 x 0.48
+# (minimum width x via-access length) on its track; same shape as master_slice._consume_io
+CLK_PORT_W_UM, CLK_PORT_L_UM = 0.024, 0.48   # width: legal M5 minimum (pin_width.py); 0.048 broke M5.W.3
 LAYER_W = dict(M2=0.018, M3=0.018, M4=0.024, M5=0.024, M6=0.032, M7=0.032)
 # CORES-KITS/KVX 10-26: M3 core pins (vertical, N/S faces) on the M3 track grid of M123_TRACKS (0.009 + k 0.036):
 # the re-used pv_join view keeps 1024 S-face M3 pins (plan v3.9e pv_join_pins.json; r4..r6 closed with them)
@@ -361,7 +361,7 @@ def io_tcl(pins, w, h, tid, clk_pins=()):
                 sz = (lw, PIN_LEN_UM) if vert else (PIN_LEN_UM, lw)
             out.append(f"place_pin -pin_name {{{p['name']}}} -layer {p['layer']} -location {{{x:.4f} {y:.4f}}} "
                        f"-pin_size {{{sz[0]:.4f} {sz[1]:.4f}}}   ;# 12.8a interior entry"
-                       + (" (clock port >= 0.048x0.48)" if p["name"] in clk_pins else ""))
+                       + (" (clock port >= 0.024x0.48)" if p["name"] in clk_pins else ""))
             b, i = split_name(p["name"])
             rows.append(dict(bus=b, bit=i, layer=p["layer"], x=round(x, 4), y=round(y, 4), face="interior",
                              size=[sz[0], sz[1]], clock=p["name"] in clk_pins))
@@ -1887,11 +1887,11 @@ def main():
     allp = pins + added
     clk_set = {n for n, c in cj["pin_class"].items() if c in ("clk", "clk_unused")}
     io, prow = io_tcl(allp + ft_pins, w, h, tid, clk_set | ft_names)   # ft ports: interior M5, clock size
-    # kit check (COORD 10-27 shared slice rule): every interior clock entry pin is >= 0.048 x 0.48 (on-track: checked above)
+    # kit check (COORD 10-27 shared slice rule): every interior clock entry pin is >= 0.024 x 0.48 (on-track: checked above)
     bad = [r for r in prow if r["face"] == "interior" and r.get("clock")
            and (min(r["size"]) < CLK_PORT_W_UM - 1e-9 or max(r["size"]) < CLK_PORT_L_UM - 1e-9)]
     if bad:
-        raise SystemExit(f"{tid}: interior clock port below 0.048x0.48: {bad[:3]}")
+        raise SystemExit(f"{tid}: interior clock port below 0.024x0.48: {bad[:3]}")
     (kd / "io.tcl").write_text(io)
     (kd / "pins.json").write_text(json.dumps(prow) + "\n")
     (kd / "pins_added.json").write_text(json.dumps(dict(module=mod, plan_pins=len(pins), added=added,
