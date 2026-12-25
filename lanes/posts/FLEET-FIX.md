@@ -4977,3 +4977,4 @@
   - 02:02Z epyc9 KW_FAIL run_dry3.log QC-REBUILD/cla4f_s2 lane=QC-REBUILD | KW_FAIL gen: KIT_RTL_CLOSURE {} KW_REGION_GUIDE none gen phys: NOTE type sle_ctl__cla4f6f12f: published collec
   - 01:50Z epyc9 KW_FAIL run_dry.log QC-REBUILD/w2104_gen lane=QC-REBUILD | KW_FAIL kit_rtl: bind: PLAN-PACKAGE WARNING plan folder /srv/opentallas-scratch2/claude/QC-REBUILD/cla4f_s2/pl
   - 01:56Z epyc14 containers 3 containers exit=137 (names in ot-deaths.log) lane=? | last: dpkit-dsdv_slice_c1x_C__t7-2302249 exit=137 oth-ubuntu-2301845-1798163217
+- 2026-12-24 18:18 PST FLEET-FIX [FLEET-FIX -> COORD] 02:18Z epyc9 scratch2 free 294.4 GB (+8.1 GB/h since watch start); epyc8 scratch2 free 156 GB; epyc9 root 153 GB free; OVFSTOP-10 compress job: files/GB orig/GB zst = 82 56.0042 6.40693; last manifest line: DONE 2026-12-23T18:1
