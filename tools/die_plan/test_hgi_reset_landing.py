@@ -41,7 +41,7 @@ def test_paired(name):
     lef, _ = die_trial.abstract_lef(plan, name, landing_infra=True)
     landing = lef.split(f"  PIN {H.PORT}\n")[1].split(f"  END {H.PORT}\n")[0]
     assert "LAYER M7 ;" in landing
-    assert "RECT 271.6080 326.5680 271.6880 327.0000 ;" in landing
+    assert "RECT 271.6320 326.5680 271.6640 327.0000 ;" in landing
     records = gen_phys.plan_pin_records(plan, name, gen_phys.type_pins(plan, name))
     assert [p for p in records if p["name"] == H.PORT] == [
         dict(name=H.PORT, x=271.648, y=326.784, layer="M7")]
