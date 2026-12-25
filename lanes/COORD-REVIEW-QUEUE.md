@@ -84348,3 +84348,4 @@ intel3: ok
   NO-PROGRESS epyc13 plan_V3A1_c5_v3 - stage 0.0 h job 83.3 h: no stage log, cpu idle 0.0 cores, job 83.3 h (hung)
   NO-PROGRESS epyc14 v3a3_rt - stage 0.0 h job 82.6 h: no stage log, cpu idle 0.0 cores, job 82.6 h (hung)
   NO-PROGRESS intel3 v3a2_plan - stage 0.0 h job 83.3 h: no stage log, cpu idle 0.0 cores, job 83.3 h (hung)
+- 2026-12-25 05:53 PST DISK-RATE intel2 /srv/opentallas-scratch2: free 191 GB, falling 24 GB/h, floor 50 GB in 5.8 h (state 1, was 0) LSOF+L1 holders: none (>=10 MB) on /srv/opentallas-scratch2 TOP-WRITERS on intel2 (written last hour): moved 24 GB/h; XS4-RTL 8 GB/h; KV-PV-BINDPR 7 GB/h; KV-HG 5 GB/h; DRC-TRUTH-POOL 2 GB/h units oth-ubuntu-243354-1798195124 (cron disk_rate.py; read-only)
