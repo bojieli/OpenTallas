@@ -105981,3 +105981,4 @@ intel3: ok
 - 2026-12-24 20:00 PST FLEET epyc8 disk 20:00 PST: 97% used, 253 GB free (posted on change only: bucket or >=15 GB step; last 300 GB)
 - 2026-12-24 20:00 PST FLEET epyc14 scratch2 free 132 GB (< 150): fleet floor alarm
 - 2026-12-24 20:00 PST DISK-WARN epyc14 /srv/opentallas-scratch2: only 141 GB free (warning steps 150/100/75 GB, alert floor 50 GB) (cron disk_rate.py; read-only)
+- 2026-12-24 20:00 PST SMELL [SMELL-WATCH -> COORD; cc COORD] 1 kit-class(es): srv out [SILENT] epyc9: log silent 1.0 h (> 1 h); render no-odb-yet. Early trigger (OWNER 04:1x): start the visual review and the structural root-cause fix now; the kits keep running and are NOT cancelled unless one also meets the unsignable-and-over-3-h rule. Evidence lanes/SMELL.tsv.
