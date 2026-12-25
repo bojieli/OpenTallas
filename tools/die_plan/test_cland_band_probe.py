@@ -110,3 +110,69 @@ def test_the_tcl_counts_macro_halos_unions_per_row_and_ignores_movable_cells():
     kit = (DP / "landing_placement.tcl").read_text()
     assert "int(ceil(double([$m getWidth])/0.4*$sp/$ff_sw))*$ff_sw" in kit and "int(ceil(double([[$i getMaster] getWidth])/0.4*$sp/$ff_sw))*$ff_sw" in t
     assert "set need [expr {$need+double($rw)*$ff_rh}]" in kit and "set need [expr {$need+double($rw)*$ff_rh}]" in t
+
+
+FAKE_DB = r'''
+# the few OpenDB calls the probe makes, on made-up boxes; 1000 units per um
+proc read_db {f} {}
+proc obj {name body} { proc $name {m args} "switch -- \$m $body" }
+proc box {name x0 y0 x1 y1} { obj $name "xMin {return $x0} yMin {return $y0} xMax {return $x1} yMax {return $y1}"; return $name }
+namespace eval ord { proc get_db_block {} { return ::blk } }
+obj site {getWidth {return 100} getHeight {return 1000}}
+set ::rows {}; set ::insts {}; set ::blks {}
+proc row {n x0 y0 x1 y1} { box $n.b $x0 $y0 $x1 $y1; obj $n "getBBox {return $n.b} getSite {return site}"; lappend ::rows $n }
+proc inst {n block w halo x0 y0 x1 y1} {
+  box $n.b $x0 $y0 $x1 $y1
+  if {$halo ne "NULL"} { box $n.h {*}$halo; set halo $n.h }
+  obj $n.m "isBlock {return $block} getWidth {return $w}"
+  obj $n "getMaster {return $n.m} getBBox {return $n.b} getHalo {return $halo} getName {return {$n}}"; lappend ::insts $n
+}
+proc blockage {n x0 y0 x1 y1} { box $n.b $x0 $y0 $x1 $y1; obj $n "getBBox {return $n.b}"; lappend ::blks $n }
+obj ::blk {getDbUnitsPerMicron {return 1000} getRows {return $::rows} getInsts {return $::insts} getBlockages {return $::blks}}
+'''
+
+
+def measure(tmp_path, body, bands="  {u_g {0 0 100 2} ring:g}"):
+    """the real cland_band_probe.tcl in tclsh; two rows of 100 x 1 um at y 0 and 1 -> {tag: row of the table}"""
+    (tmp_path / "lp.tcl").write_text("set cland_groups {\n" + bands + "\n}\n")
+    drv = tmp_path / "drv.tcl"
+    drv.write_text(FAKE_DB + "row r0 0 0 100000 1000\nrow r1 0 1000 100000 2000\n" + body + f"\nsource {{{DP / 'cland_band_probe.tcl'}}}\n")
+    env = dict(PATH="/usr/bin:/bin", PROBE_ODB="x", PROBE_TCL=str(tmp_path / "lp.tcl"), PROBE_OUT=str(tmp_path / "o.tsv"))
+    p = subprocess.run(["tclsh", str(drv)], capture_output=True, text=True, env=env)
+    assert p.returncode == 0, p.stdout + p.stderr
+    head, *rows = [ln.split("\t") for ln in (tmp_path / "o.tsv").read_text().splitlines()]
+    return {r[1]: {k: v if k in ("prefix", "tag") else float(v) for k, v in zip(head, r)} for r in rows}
+
+
+@pytest.mark.parametrize("body, free", [
+    ("", 200.0),
+    ("blockage a 10000 0 30000 1000\nblockage b 20000 0 50000 1000", 160.0),                        # overlap 20..30 counted once: 40 of row 0
+    ("blockage a 10000 0 50000 1000\nblockage b 20000 0 30000 1000", 160.0),                        # b inside a
+    ("blockage b 20000 0 30000 1000\nblockage a 10000 0 50000 1000", 160.0),                        # the same, listed the other way round
+    ("blockage a 10000 0 20000 1000\nblockage b 20000 0 30000 1000", 180.0),                        # they touch
+    ("blockage a -5000 1500 10000 9000\nblockage b 95000 -10 200000 2000", 180.0),                  # cut at both row ends; a takes the whole of row 1
+    ("blockage a 0 2000 100000 3000", 200.0),                                                       # above both rows
+    ("inst m 1 0 {3000 0 7000 0} 40000 0 60000 1000", 170.0),                                       # 20 um macro + 3 left + 7 right
+    ("inst m 1 0 {0 0 0 500} 40000 0 60000 1000", 160.0),                                           # upper halo reaches into row 1
+    ("inst m 1 0 {0 500 0 0} 40000 1000 60000 2000", 160.0),                                        # lower halo reaches into row 0
+    ("inst m 1 0 NULL 40000 0 60000 1000", 180.0),
+    ("inst m 1 0 {3000 0 0 0} 40000 0 60000 1000\nblockage b 30000 0 38000 1000", 170.0),            # 37..60 and 30..38 overlap by 1 um: 30 covered
+    ("inst u_x 0 50 NULL 40000 0 60000 1000", 200.0)])                                              # a standard cell is movable: no cover
+def test_the_measurement_itself_on_small_boxes(tmp_path, body, free):
+    r = measure(tmp_path, body)["ring:g"]
+    assert (r["band_um2"], r["row_sites_um2"], r["free_um2"], r["covered_by_macro_um2"]) == (200.0, 200.0, free, 200.0 - free)
+
+
+def test_band_window_row_area_and_need(tmp_path):
+    body = "\n".join(["inst u_g/a 0 500 NULL 0 0 1 1", "inst top.u_g.b 0 410 NULL 0 0 1 1", "inst u_g2/c 0 500 NULL 0 0 1 1", "inst u_g/ram 1 9000 NULL 0 5000 1 5001"])
+    t = measure(tmp_path, body, "  {u_g {10 0.5 30 3} ring:g}\n  {u_g {10 0.5 30 3} ring:g@2.0}\n  {u_g {0 0 100 2} other}")
+    assert set(t) == {"ring:g", "ring:g@2.0"}                                    # only the ring bands
+    r = t["ring:g"]
+    assert (r["band_um2"], r["row_sites_um2"], r["free_um2"]) == (50.0, 30.0, 30.0)          # rows cover y 0.5 .. 2 of the band
+    assert (r["cells"], r["need_um2"]) == (2, 2.4)                               # ceil(500/0.4/100) = 13 and ceil(410/0.4/100) = 11 sites of 0.1 um2
+    assert t["ring:g@2.0"]["need_um2"] == 4.6                                    # spacing 2: 25 + 21 sites
+
+
+def test_boxes_are_cut_at_the_band_not_at_the_row(tmp_path):
+    r = measure(tmp_path, "blockage a 0 0 15000 2000\nblockage b 28000 0 60000 1000", "  {u_g {10 0.5 30 1.5} ring:g}")["ring:g"]
+    assert (r["row_sites_um2"], r["free_um2"]) == (20.0, 14.0)                   # 0.5 um of each row; a takes 5 um in both, b 2 um in row 0
