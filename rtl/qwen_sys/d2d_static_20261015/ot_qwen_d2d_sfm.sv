@@ -741,7 +741,11 @@ module ot_qwen_d2d_recovery_sfm #(
     parameter integer MASTER = 1, DRAIN = 32, RSTC = 16, BUMP = 3, NEB = 12,
     // 1 = the epoch counter starts at 0 after every link reset, as the far end's does after its die reset (a renewed host
     // reset resets both).  The calendar receipt (cal_sfg seen) stays on por_n.  0 = counter on por_n only, as built.
-    parameter integer EPOCH_LRST = 0
+    parameter integer EPOCH_LRST = 0,
+    // 1 = no link reset without a die reset: reset_req and recovery_clear are ignored.  After a link fault the link drains and stays
+    // stopped with transport_fault set and link_up low until rst_n, which the host's full reset lowers on both dies.  fwd_link_rst_n
+    // is then constant 1.  0 = the host can reset and clear the link alone, as built.
+    parameter integer LINK_RST_LOCK = 0
 ) (
     input  wire       ck,
     input  wire       por_n,
@@ -786,6 +790,8 @@ module ot_qwen_d2d_recovery_sfm #(
     assign retrained = (st == S_READY);
     assign recovering = (st != S_RUN);
     wire begin_now = MASTER ? eq[BUMP-1] : fq[BUMP-1];
+    wire rst_req_l = (LINK_RST_LOCK != 0) ? 1'b0 : reset_req;
+    wire rec_clr_l = (LINK_RST_LOCK != 0) ? 1'b0 : recovery_clear;
     wire ep_rst_n = (EPOCH_LRST != 0) ? rst_n : por_n;
     always @(posedge ck or negedge ep_rst_n)
         if (!ep_rst_n) begin epoch <= 8'd0; end
@@ -801,7 +807,7 @@ module ot_qwen_d2d_recovery_sfm #(
         case (st)
         S_RUN:     if (abort && !ebc[NEB+2]) begin st_d = MASTER ? S_DRAIN : S_READY; cnt_d = 1'b1; end
         S_DRAIN:   if (!(p_tx_v || p_rx_v) && n == DRAIN - 1) st_d = S_DRAINED;
-        S_DRAINED: if (reset_req) st_d = S_RST;
+        S_DRAINED: if (rst_req_l) st_d = S_RST;
         S_RST:     if (n == RSTC - 1) st_d = S_TRAIN;
         S_TRAIN:   if (seen && p_tx_up) st_d = S_READY;
         S_READY:   ;
@@ -843,13 +849,13 @@ module ot_qwen_d2d_recovery_sfm #(
                 end
             end
             S_DRAIN: if (p_tx_v || p_rx_v) n <= 0; else if (n == DRAIN - 1) ; else n <= n + 1;
-            S_DRAINED: if (reset_req) begin n <= 0; lrst <= 1; end
+            S_DRAINED: if (rst_req_l) begin n <= 0; lrst <= 1; end
             S_RST: begin
                 if (!p_tx_up) seen <= 1;
                 if (n == RSTC - 1) lrst <= 0; else n <= n + 1;
             end
             S_TRAIN: ;
-            S_READY: if (MASTER && recovery_clear) fep <= 1'b1;
+            S_READY: if (MASTER && rec_clr_l) fep <= 1'b1;
             default: ;
             endcase
         end
@@ -869,7 +875,7 @@ module qkd_d2d_static_core_sfm #(parameter integer MUT = 0, parameter integer NL
     // port-3 TX lane removed (no KV->compute port-3 traffic in the compiled program; the end faults a port-3 TX event)
     parameter integer NTX = 4,
     parameter integer OVL = 0, parameter integer SAFE_RC = 1, parameter integer MUTFO = 0,
-    parameter integer SRAMV = 1, parameter integer FEG = 1, parameter integer OBS1_COMPAT = 1, parameter integer EPOCH_LRST = 0) (   // MU-D2D-OVL 10-19: 1 = overlapping request / response segments
+    parameter integer SRAMV = 1, parameter integer FEG = 1, parameter integer OBS1_COMPAT = 1, parameter integer EPOCH_LRST = 0, parameter integer LINK_RST_LOCK = 0) (   // MU-D2D-OVL 10-19: 1 = overlapping request / response segments
     input  wire         ck,                              // core D2D clock (PLL core trunk, 1.2 GHz; one CTS root incl. the slot-store SRAMs)
     input  wire         por_n, rst_n,
     input  wire         cfg_tx_we, cfg_rx_we, input wire [5:0] cfg_addr, input wire [31:0] cfg_data,
@@ -951,7 +957,7 @@ module qkd_d2d_static_core_sfm #(parameter integer MUT = 0, parameter integer NL
     wire [NTX-1:0] tv; wire [NTX*FW-1:0] tp;
     wire eb, ab, endf, lu, dr, seen, rt, rec; wire [7:0] ep, fc, tf;
     wire s_vm, s_co, s_cb, s_cf, s_ea, s_ar, s_fr, s_f, kvn_f;
-    ot_qwen_d2d_recovery_sfm #(.MASTER(1), .NEB(NEB), .EPOCH_LRST(EPOCH_LRST)) u_rec (.ck(ck), .por_n(local_por_n[0]), .rst_n(local_rst_n[0]), .abort(ab | endf),
+    ot_qwen_d2d_recovery_sfm #(.MASTER(1), .NEB(NEB), .EPOCH_LRST(EPOCH_LRST), .LINK_RST_LOCK(LINK_RST_LOCK)) u_rec (.ck(ck), .por_n(local_por_n[0]), .rst_n(local_rst_n[0]), .abort(ab | endf),
         .fault_cause(fc), .end_fault(endf), .p_tx_up(fdi_tx_up), .p_tx_v(fdi_tx_v), .p_rx_v(fdi_rx_v),
         .reset_req(host_link_reset_req), .recovery_clear(host_recovery_clear), .boot_begin(host_boot_begin),
         .fwd_epoch_i(1'b0), .fwd_epoch_o(fwd_epoch), .fwd_link_rst_n(fwd_link_rst_n), .phy_rst_n(phy_rst_n),
@@ -1016,7 +1022,8 @@ module qkd_d2d_static_sfm #(parameter integer MUT = 0, parameter integer NL = 2,
     // (no word sent for KV_RTT edges), KV_RTT >= the bound kvn word -> writer -> PC intake -> drain guard -> kvs_ctl oobs ->
     // sys_c round trip; 0 (default) = unchanged netlist.
     parameter integer KV_RTT = 0,
-    parameter integer EPOCH_LRST = 0) (
+    parameter integer EPOCH_LRST = 0,
+    parameter integer LINK_RST_LOCK = 0) (
     input  wire ck,
     input  wire por_n,
     input  wire rst_n,
@@ -1470,7 +1477,7 @@ module qkd_d2d_static_sfm #(parameter integer MUT = 0, parameter integer NL = 2,
     reg q_fault;
     always @(posedge ck) q_fault <= c_fault;
     assign fault = PR ? q_fault : c_fault;
-    qkd_d2d_static_core_sfm #(.OBS1_COMPAT(OBS1_COMPAT), .EPOCH_LRST(EPOCH_LRST), .SRAMV(SRAMV), .FEG(FEG), .MUT(MUT), .MUTFO(MUTFO), .SAFE_RC(SAFE_RC), .NL(NL), .NTX(NTX), .TXDP(PR ? TXDP : {8'd1, 8'd1, 8'd2, 8'd1})) u_core (.ck(ck), .por_n(por_n), .rst_n(rst_n), .cfg_tx_we(c_cfg_tx_we), .cfg_rx_we(c_cfg_rx_we), .cfg_addr(c_cfg_addr), .cfg_data(c_cfg_data), .cal_start(c_cal_start), .cal_seg(c_cal_seg), .cal_start_rx(1'b0), .cal_seg_rx(1'b0), .cal_user_tx(2'd0), .cal_user_rx(2'd0), .tx_user(), .rx_user(), .host_link_reset_req(c_host_link_reset_req), .host_recovery_clear(c_host_recovery_clear), .host_boot_begin(c_host_boot_begin), .fwd_epoch(c_fwd_epoch), .fwd_link_rst_n(c_fwd_link_rst_n), .att_tx_slot(c_att_tx_slot), .att_tx_kind(c_att_tx_kind), .att_tx_beat(c_att_tx_beat), .att_tx_v(c_att_tx_v), .att_tx_payload(c_att_tx_payload), .att_rx_v(c_att_rx_v), .att_rx_slot(c_att_rx_slot), .att_rx_kind(c_att_rx_kind), .att_rx_beat(c_att_rx_beat), .rx_payload(c_rx_payload), .emb_tx_slot(c_emb_tx_slot), .emb_tx_v(c_emb_tx_v), .emb_tx_payload(c_emb_tx_payload), .record_tx_observed_v(c_record_tx_observed_v), .record_tx(c_record_tx), .record_send_kind(c_record_send_kind), .record_witness_slot(c_record_witness_slot), .record_rx_v(c_record_rx_v), .record_rx(c_record_rx), .kvn_compiled_identity(c_kvn_compiled_identity), .kvn_compiled_generation(c_kvn_compiled_generation), .kvn_word_valid(c_kvn_word_valid), .kvn_word_tag(c_kvn_word_tag), .kvn_word_data(c_kvn_word_data), .kvn_word_identity(c_kvn_word_identity), .kvn_word_generation(c_kvn_word_generation), .kvn_word_slot(c_kvn_word_slot), .kvn_word_index(c_kvn_word_index), .status_epoch16(c_status_epoch16), .serdes_up(c_serdes_up), .kv_drained_local(c_kv_drained_local), .kv_flush_local(c_kv_flush_local), .host_drained_local(c_host_drained_local), .kv_active_local(c_kv_active_local), .link_up(c_link_up), .transport_fault(c_transport_fault), .native_links_drained(c_native_links_drained), .native_link_reset_seen(c_native_link_reset_seen), .native_retrained(c_native_retrained), .abort_drained(c_abort_drained), .native_kv_drained(c_native_kv_drained), .native_vm_drained(c_native_vm_drained), .native_collective_drained(c_native_collective_drained), .native_host_drained(c_native_host_drained), .native_collective_busy(c_native_collective_busy), .native_kv_flush(c_native_kv_flush), .native_admit_ready(c_native_admit_ready), .crom_fault(c_crom_fault), .execution_active(c_execution_active), .engine_result_v(c_engine_result_v), .engine_result_done(c_engine_result_done), .engine_result_fault(c_engine_result_fault), .engine_result_cause(c_engine_result_cause), .engine_result_tag(c_engine_result_tag), .engine_result_gen(c_engine_result_gen), .engine_result_token(c_engine_result_token), .engine_result_value(c_engine_result_value), .engine_result_cycles(c_engine_result_cycles), .fdi_tx_up(c_fdi_tx_up), .fdi_tx_v(c_fdi_tx_v), .fdi_tx_flit(c_fdi_tx_flit), .fdi_rx_v(c_fdi_rx_v), .fdi_rx_flit(c_fdi_rx_flit), .phy_rst_n(c_phy_rst_n), .epoch_abort(c_epoch_abort), .recovery_cycles(c_recovery_cycles), .fault(c_fault), .sf_start(q_sf_start), .sf_seg(q_sf_seg), .sf_cfg_addr(q_sf_cfg_addr), .sf_cfg_data(q_sf_cfg_data), .sf_cfg_base(q_sf_cfg_base), .fg_we(q_fg_we), .fg_addr(q_fg_addr));
+    qkd_d2d_static_core_sfm #(.OBS1_COMPAT(OBS1_COMPAT), .EPOCH_LRST(EPOCH_LRST), .LINK_RST_LOCK(LINK_RST_LOCK), .SRAMV(SRAMV), .FEG(FEG), .MUT(MUT), .MUTFO(MUTFO), .SAFE_RC(SAFE_RC), .NL(NL), .NTX(NTX), .TXDP(PR ? TXDP : {8'd1, 8'd1, 8'd2, 8'd1})) u_core (.ck(ck), .por_n(por_n), .rst_n(rst_n), .cfg_tx_we(c_cfg_tx_we), .cfg_rx_we(c_cfg_rx_we), .cfg_addr(c_cfg_addr), .cfg_data(c_cfg_data), .cal_start(c_cal_start), .cal_seg(c_cal_seg), .cal_start_rx(1'b0), .cal_seg_rx(1'b0), .cal_user_tx(2'd0), .cal_user_rx(2'd0), .tx_user(), .rx_user(), .host_link_reset_req(c_host_link_reset_req), .host_recovery_clear(c_host_recovery_clear), .host_boot_begin(c_host_boot_begin), .fwd_epoch(c_fwd_epoch), .fwd_link_rst_n(c_fwd_link_rst_n), .att_tx_slot(c_att_tx_slot), .att_tx_kind(c_att_tx_kind), .att_tx_beat(c_att_tx_beat), .att_tx_v(c_att_tx_v), .att_tx_payload(c_att_tx_payload), .att_rx_v(c_att_rx_v), .att_rx_slot(c_att_rx_slot), .att_rx_kind(c_att_rx_kind), .att_rx_beat(c_att_rx_beat), .rx_payload(c_rx_payload), .emb_tx_slot(c_emb_tx_slot), .emb_tx_v(c_emb_tx_v), .emb_tx_payload(c_emb_tx_payload), .record_tx_observed_v(c_record_tx_observed_v), .record_tx(c_record_tx), .record_send_kind(c_record_send_kind), .record_witness_slot(c_record_witness_slot), .record_rx_v(c_record_rx_v), .record_rx(c_record_rx), .kvn_compiled_identity(c_kvn_compiled_identity), .kvn_compiled_generation(c_kvn_compiled_generation), .kvn_word_valid(c_kvn_word_valid), .kvn_word_tag(c_kvn_word_tag), .kvn_word_data(c_kvn_word_data), .kvn_word_identity(c_kvn_word_identity), .kvn_word_generation(c_kvn_word_generation), .kvn_word_slot(c_kvn_word_slot), .kvn_word_index(c_kvn_word_index), .status_epoch16(c_status_epoch16), .serdes_up(c_serdes_up), .kv_drained_local(c_kv_drained_local), .kv_flush_local(c_kv_flush_local), .host_drained_local(c_host_drained_local), .kv_active_local(c_kv_active_local), .link_up(c_link_up), .transport_fault(c_transport_fault), .native_links_drained(c_native_links_drained), .native_link_reset_seen(c_native_link_reset_seen), .native_retrained(c_native_retrained), .abort_drained(c_abort_drained), .native_kv_drained(c_native_kv_drained), .native_vm_drained(c_native_vm_drained), .native_collective_drained(c_native_collective_drained), .native_host_drained(c_native_host_drained), .native_collective_busy(c_native_collective_busy), .native_kv_flush(c_native_kv_flush), .native_admit_ready(c_native_admit_ready), .crom_fault(c_crom_fault), .execution_active(c_execution_active), .engine_result_v(c_engine_result_v), .engine_result_done(c_engine_result_done), .engine_result_fault(c_engine_result_fault), .engine_result_cause(c_engine_result_cause), .engine_result_tag(c_engine_result_tag), .engine_result_gen(c_engine_result_gen), .engine_result_token(c_engine_result_token), .engine_result_value(c_engine_result_value), .engine_result_cycles(c_engine_result_cycles), .fdi_tx_up(c_fdi_tx_up), .fdi_tx_v(c_fdi_tx_v), .fdi_tx_flit(c_fdi_tx_flit), .fdi_rx_v(c_fdi_rx_v), .fdi_rx_flit(c_fdi_rx_flit), .phy_rst_n(c_phy_rst_n), .epoch_abort(c_epoch_abort), .recovery_cycles(c_recovery_cycles), .fault(c_fault), .sf_start(q_sf_start), .sf_seg(q_sf_seg), .sf_cfg_addr(q_sf_cfg_addr), .sf_cfg_data(q_sf_cfg_data), .sf_cfg_base(q_sf_cfg_base), .fg_we(q_fg_we), .fg_addr(q_fg_addr));
 endmodule
 
 module qkd_d2d_static_ovl_sfm #(parameter integer MUT = 0, parameter integer NL = 2, parameter integer NTX = 4, parameter integer SAFE_RC = 1, parameter integer MUTFO = 0, parameter integer SRAMV = 1, parameter integer FEG = 1, parameter integer PR = 1, parameter integer OBS1_COMPAT = 1, parameter [31:0] TXDP = 32'd0) (
