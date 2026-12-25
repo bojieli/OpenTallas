@@ -807,6 +807,13 @@ def split_dnc(recs, rows):
     return kept, gone
 
 
+def mgd_waiting(g):
+    """a held record that may still give TILE credit: only one WAITING for its merged DRC.  A measured FAIL (KNOWN-DEFECT[C-MERGED-DRC] ... FAIL) and a DO_NOT_COUNT
+    marker (also one that names C-MERGED-DRC as known_defect) never do (COUNT-AUDIT 12-24: ot_s81_bftile__t1, 460 markers, gave 12 S81 columns credit)."""
+    r = str(g.get('retired', ''))
+    return r.startswith('MERGED-DRC-PENDING') and 'FAIL' not in r.upper()
+
+
 def split_mgd(recs, done, failed=frozenset()):
     """OWNER 11-30: -> (kept, pending). A record that needs the merged-layout DRC counts only when lanes/MERGED-DRC.tsv passes its
     sign-off sha, or its host:dir, or the routed database; a routed database whose LATEST decisive verdict is a FAIL is a known defect."""
@@ -1105,6 +1112,7 @@ def scan_host(h, known=()):
     if r.returncode != 0 and not r.stdout.strip():
         raise RuntimeError('%s: rc %d %s' % (h, r.returncode, r.stderr.strip()[-200:]))
     lines = r.stdout.strip().splitlines()
+    if not lines: raise RuntimeError('%s: empty answer (rc %d) %s' % (h, r.returncode, r.stderr.strip()[-200:]))   # was IndexError
     recs = json.loads(lines[-1])
     if any(l in ('OT_WALK_RC=124', 'OT_WALK_RC=137', 'OT_READ_RC=124') for l in lines):   # a cut READ marks the host PARTIAL too
         PARTIAL.add(h)
@@ -1236,9 +1244,13 @@ def read_direct(h, paths):
     if r.returncode == 255 and not r.stdout.strip() and 'resolve hostname' in r.stderr:   # the hub reading its own paths (it has no name for itself)
         r = sh(['bash', '-c', scan_cmd(roots=' ')], DIRECT_READ_S, input=''.join(p + '\n' for p in paths))
     lines = r.stdout.strip().splitlines()
+    if not lines: raise RuntimeError('%s: empty answer (rc %d) %s' % (h, r.returncode, r.stderr.strip()[-200:]))   # was IndexError, a log line only
     recs = json.loads(lines[-1])
     for x in recs: x['scan_host'] = h; x['direct'] = True
     return recs
+
+
+DIRECT_FAILED = {}    # host -> reason: a direct read that failed in this refresh (the last read is kept; the host is PARTIAL and the headline says so)
 
 
 def direct_records(log=lambda *a: None):
@@ -1253,6 +1265,7 @@ def direct_records(log=lambda *a: None):
             try: rs = fu.result(timeout=DIRECT_READ_S + 30)
             except Exception as e:
                 rs = last.get(h) or []; log('direct read %s failed (%s); last read kept (%d)' % (h, str(e)[:80], len(rs)))
+                DIRECT_FAILED[h] = '%s %s' % (type(e).__name__, str(e)[:160])
             new[h] = rs; out += rs
     try:
         t = f.with_suffix('.tmp'); t.write_text(json.dumps(new)); os.replace(t, f)
@@ -2402,7 +2415,7 @@ def refresh(log=lambda *a: None, old=None):
     errs = []
     for g in sweep_stale_tmp():
         log('removed stale scratch dir %s' % g)
-    UNREACHABLE.clear(); PARTIAL.clear()
+    UNREACHABLE.clear(); PARTIAL.clear(); DIRECT_FAILED.clear()
     res = dict(generated=time.time(), errors=errs, dies={}, plans={}, provenance_rule='v1')
     sha = None
     r = sh(['git', '-C', str(REPO), 'fetch', '-q', 'origin', 'main'] if not NO_FETCH else ['true'], 180)
@@ -2505,6 +2518,8 @@ def refresh(log=lambda *a: None, old=None):
                 recs += dr; scanned.append('direct:%d' % len(dr)); log('direct reads: %d records not in the store' % len(dr))
             except Exception as e:
                 errs.append('DIRECT read: %s' % e)
+            for h in sorted(DIRECT_FAILED):
+                PARTIAL.add(h); errs.append('DIRECT read %s failed (%s); its last direct read is kept, records signed since then wait' % (h, DIRECT_FAILED[h]))
             for f, h in futs.items():
                 try:
                     recs += f.result(timeout=SCAN_SSH_S + 60); scanned.append(h)
@@ -2525,7 +2540,9 @@ def refresh(log=lambda *a: None, old=None):
         recs, gone = split_ported_holds(recs); res['retired_records'] += gone
         # OWNER 12-06: merged DRC is stage 3.  A tile record waiting only for its merged DRC still counts for stage-1 TILE credit (exported routing +
         # contract/LEF bind); a merged-DRC FAIL (real defect) stays out.  Every other known defect (route short, unpowered macros, ...) still keeps the tile out.
-        _mgd = lambda g: str(g.get('retired', '')).startswith(('MERGED-DRC-PENDING', 'KNOWN-DEFECT[C-MERGED-DRC]')) or g.get('known_defect') == 'C-MERGED-DRC'
+        # COUNT-AUDIT 12-24: only a record WAITING for its merged DRC passes.  A measured FAIL (retired 'KNOWN-DEFECT[C-MERGED-DRC] (full merged-layout DRC FAIL ...)') and a DO_NOT_COUNT
+        # marker (retired 'DO_NOT_COUNT ...', also when its text names C-MERGED-DRC) stay out: 12 S81 columns had credit from failed tiles (ot_s81_bftile__t1: 460 markers).
+        _mgd = mgd_waiting
         tile_recs = recs + [{k: v for k, v in g.items() if k not in ('retired', 'known_defect')} for g in list(gone) + list(dnc_gone) if _mgd(g)]
         names = retired_names()
         res['signed_records'] = recs; res['scanned'] = scanned
