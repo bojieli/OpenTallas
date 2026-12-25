@@ -107001,3 +107001,15 @@ intel3: ok
 - OPS-LANE 00:06 PST trend: epyc10 scratch2 111495 MB (floor 50 GB), epyc14 scratch2 110612 MB (floor 150 GB).
 - 2026-12-25 00:06 PST DIED [KV-HUBS] ot-run oth-ubuntu-3657106-1798185983 on renewed-glider: rc=1 after 18 s, ended 08:06:34, log /srv/opentallas-scratch2/claude/KV-HUBS/bind/pairregen3.log, cmd: --hosts epyc9 --strict-host --mem 16 --threads 8 --dir /srv/opentallas-scratch2/claude/KV-HUBS/bind/pairregen3 -- env PYTHONDONTWRITEBYTECOD | class=VERDICT-FAIL cause={"verdict": "FAIL", "why": "Refuse: run_mu833.sh img_need rc 1 (log /srv/opentallas-scratch2/claude/KV-HUBS/bi | evidence=./img_need.log: File "/srv/opentallas-scratch2/claude/KV-HUBS/bind/main_cd866aab/physical/die_plan/qwen_kvsys/boot_v36/kv_boot_v36.py", line 267, in prep ./img_need.log: P_bnd[k], r = bound_value(v, path_members(G, k), k) ./img_need.log: ~~~~~~~~~~~~^^^^^^ ./img_need.log: File "/srv/opentallas-scrat
 - 2026-12-25 00:07 PST FLEET hourly host table (threads running/cap, free threads, load, avail mem):  Launch unpinned or on the hosts with free threads (epyc13, epyc8, epyc10) first.
+- 2026-12-25 00:07 PST AUTO-EXPORT s81/phy_bridge__eng (spool epyc13:/srv/opentallas-scratch2/claude/PHY-BRIDGE/bridge/kit_phy_bridge__eng/phy_bridge__eng/s2close/i2_pads/eco/so_out/signoff.json) RTX-FULL-AGI-META s81/phy_bridge__eng__ax_7da13b290d (full record rtx-pro, metadata+display AGIdock), ODB sha 7da13b290d6c, record c8fd4a390f9d, TT 148.36 FF -121.5 (hold, input-port starts only; internal >= 0), INDEX rows on both
+- 2026-12-25 00:07 PST FLEET HOSTS TABLE 2026-12-25 00:07 PST (thread cap = the per-host cap ot-fairshare enforces, shown in FAIRSHARE-STATUS; load vs hw threads):
+  host | MemAvail GB / total | scratch2 free GB | load1 / hw threads | job threads / fairshare cap | alert
+  epyc7 | 547 / 1007 | 151 | 98.49 / 96 | ? / ? | -
+  epyc8 | 413 / 1007 | 108 | 141.23 / 96 | ? / ? | -
+  epyc9 | 277 / 1007 | 181 | 171.09 / 96 | ? / ? | -
+  epyc10 | 487 / 1007 | 104 | 136.92 / 96 | ? / ? | -
+  epyc13 | 444 / 1007 | 66 | 157.86 / 96 | ? / ? | -
+  epyc14 | 283 / 1007 | 124 | 144.63 / 96 | ? / ? | -
+  intel3 | 470 / 1007 | 92 | 172.49 / 112 | ? / ? | -
+  intel2 | 404 / 1007 | 107 | 231.66 / 112 | ? / ? | -
+- 2026-12-25 00:07 PST DIED [SVC-LO-B] ot-run oth-ubuntu-2674655-1798185608 on civil-redfish: rc=127 after 433 s, ended 08:07:16, log /srv/opentallas-scratch2/claude/SVC-LO-T2T5/st/t3_a2.log, cmd: --mem 16 --threads 2 --hosts epyc10 --strict-host --dir /srv/opentallas-scratch2/claude/SVC-LO-T2T5/st -- bash /srv/opentallas-scratch2/clau | class=SETUP cause=OT-RUN-EVIDENCE ./t3_a2.log: /srv/opentallas-scratch2/claude/SVC-LO-T2T5/st/a2/arm2.sh: line 11: t3_a2: comman | evidence=./t3_a2.log: File "/srv/opentallas-scratch2/claude/SVC-LO-T2T5/st/rowf_post.py", line 30, in <module> ./t3_a2.log: T = RT.for_type(schema.Plan(P, out), tn); old = lc["collector_tree"] ./t3_a2.log: File "/srv/opentallas-scratch2/claude/rt/f9b70b2f1705/tools/die_plan/reset_tree.py", line 1715, in for_
