@@ -720,7 +720,7 @@ class Prog:
         # dsdv_seq_host 0x13, a write is legal while no job is held).  The layer's table is virtual here; finish() boots
         # only the templates a job's rows use, re-indexed (row 'tix' = the global index), and split_jobs cuts on both
         # budgets.  ctl_templates.json / events keep the global index.
-        assert len(self.templates) < 1024, 'CTL template table: > 1024 distinct beats in one layer'
+        assert len(self.templates) < 4096, 'CTL template table: > 4096 distinct beats in one layer'      # virtual; split_jobs keeps the job budget (128)
         self.templates.append(payload)
         self.tnames.append(name)
         return len(self.templates) - 1
@@ -930,6 +930,10 @@ def norm_leaf_waits(die, prog, sub, plan_sha256, all_slices, bound=False):
     if all_slices:
         from layer_prog import norm_quant as NQT
         roots, _ = NQT.predicted_edges(dict(events=prog.events), die, 0)       # delivery stages are part of finish_to_rb
+        half = sorted(i for i, e in roots.items() if e != int(e))
+        if half and bound:
+            raise ValueError(f'rb edge of {half} is not a whole cycle')
+        roots = {i: math.ceil(e) for i, e in roots.items()}     # the unbound die has half-cycle links: test programmes only
     else:
         roots = {sub['slice']: math.ceil(sub['rstd'])}      # one slice: only the distances between its own leaves count
     named = {}
@@ -965,7 +969,8 @@ def norm_leaf_waits(die, prog, sub, plan_sha256, all_slices, bound=False):
             raise ValueError(f'{inst} {tag}: two leaves meet at the slice router: {bad[0]}')
     r = LW.apply(prog, local, plan_sha256, start, (ENG['VN'], ENG['VS']), others=others)
     skew = {i: [a - b for a, b in zip(local['slices'][i]['rb_to_router'], local['slices'][i]['cmd_to_router'])] for i in start}
-    return dict(r, status='SOLVED', rb_edge=start, slices=len(start), rb_after_cmd=skew)
+    return dict(r, status='SOLVED', rb_edge=start, slices=len(start), rb_after_cmd=skew,
+                finish_edge=roots, finish_to_rb={i: doc['slices'][named[i]]['finish_to_rb'] for i in start})
 
 
 def norms_without_date(ops, which, bound):
@@ -980,6 +985,7 @@ def vq_mode_check(die, prog, sub, leaf_waits):
     """stop when a command sets the u_vq mode of a leaf while the vector before it is still being sent (leaf_wait.vq_mode_conflicts).
     The hardware does not check it.  The waits delay the norm of a leaf, the next command stays where it is"""
     from layer_prog import leaf_wait as LW
+    LW.check_result(leaf_waits)
     rb = leaf_waits.get('rb_edge') or {sub['slice']: math.ceil(sub['rstd'])}
     by_sid = {v['sid']: (n, math.ceil(ctl_path(die, n)['edges'])) for n, v in die.slices().items()}
     end = {(str(e['inst']), e['issue']): int(re.search(r'busy until (\d+)', e['payload']).group(1))
