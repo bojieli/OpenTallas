@@ -10124,6 +10124,8 @@ def _bind_release(a):
         for var, bad in (("OT_PLAN_GATE_PRE", "off"), ("OT_TREE_PRECHECK", "off")):
             if os.environ.get(var) == bad:
                 stop.append(f"PRECHECK-NOT-RUN all of it: {var}=off is not allowed for a released plan")
+    _row_stop, _row_note = _BR.collector_findings(E.REPO, a.plan, a.asbuilt, die, only_types_requested(), trial)
+    stop, note = stop + _row_stop, note + _row_note
     for x in note:
         print(f"bind: LIST {x}", flush=True)
     _BR.record(a.out, a.plan, named, stop, note, trial)
