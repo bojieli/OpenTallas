@@ -11463,8 +11463,16 @@ puts "OT_CLAND preserved $cland_refirm legally packed cells FIRM through DPL"
     ft_kit_slots, ft_snapped = ft_bit_sites_snap(ft_kit_slots, _fca[:2], core_box=_fca, blocks=ft_type_blocks(t))
     if ft_snapped:
         print(f"[gen] {tn}: FT_SITE_SNAP {ft_snapped} explicit bit sites snapped to the core site/row grid")
-    from ft_bit_sites import check_placed_macros
-    check_placed_macros(ft_kit_slots, placed if macros else [])
+    from ft_bit_sites import clear_placed_macros
+    from ft_site_legalize import fixed_sites as ft_fixed_sites
+    ft_kit_slots, ft_final_moves = clear_placed_macros(ft_kit_slots, placed if macros else [], _fca, blocks=ft_type_blocks(t),
+                                                       fixed=ft_fixed_sites(t))
+    if ft_final_moves:                       # FT-SITE-FINAL-MACRO 12-25: only a kit that stopped here before gets this file
+        (kd / "ft_site_final_macro.json").write_text(json.dumps(dict(
+            schema="opentallas.ft_site_final_macro.v1", type=tn, moved=len(ft_final_moves), max_um=max(m[3] for m in ft_final_moves),
+            sites=[dict(site=m[0], from_um=m[1], to_um=m[2], um=m[3]) for m in ft_final_moves]), indent=1) + "\n")
+        print(f"[gen] {tn}: FT_SITE_FINAL_MACRO {len(ft_final_moves)} explicit bit site(s) moved off final core positions, "
+              f"farthest {max(m[3] for m in ft_final_moves):g} um (ft_site_final_macro.json)")
     (kd / "ft_bit_sites.tcl").write_text(ft_bit_sites_table(ft_kit_slots))
     if ft_kit_slots:
         try:                                 # advisory report only: never a gen failure
@@ -13035,7 +13043,7 @@ if [ -n "$S1" ] && [ "${OT_S1_FAST:-1}" != 0 ] && [ -f "$S1F" ]; then python3 -I
 # synth-stage resume input: editing it discards the placement checkpoint).  It is read after make's own config.mk export,
 # which is why plain OT_ROUTECUT cannot do this.  Unset here stays unset in the container, so the default path is unchanged.
 docker run --rm --name "$NAME" --cpus="$CPUS" --memory="${MEMC}g" --memory-swap="${MEMC}g" -v "$K":/work "${CHILD_RO[@]}" "${LINTC[@]}" -e OT_FLOW_TAG="$FT" \
-  -e HUID=$(id -u) -e HGID=$(id -g) -e OT_S1="$S1" -e OT_LAYOUT_RENDER="${OT_LAYOUT_RENDER:-${S1:+0}}" -e OT_GRT_RESID_MAX="${OT_GRT_RESID_MAX:-${S1:+999}}" -e OT_ROUTECUT_FORCE="${OT_ROUTECUT_FORCE:-}" -e OT_LINT_JOIN="$LINTJ" -e OT_GEN_LINT_JOIN="$GLJ" "${LEC_MATCH_DOCKER[@]}" "${GRTD[@]}" ${KWRS_GRTA}-e OT_KIT_IR=${OT_KIT_IR:-defer} -e OT_LEC_HINTS_PRESEED="${OT_LEC_HINTS_PRESEED:-0}" -e OT_LEC_EARLY_COMPARE="${OT_LEC_EARLY_COMPARE:-0}" -e OT_LEC_SUPERSET_VEC="${OT_LEC_SUPERSET_VEC:-$LEC_SUPERSET_DEFAULT}" -w /OpenROAD-flow-scripts/flow "$GIMAGE" bash -lc "source /OpenROAD-flow-scripts/env.sh >/dev/null 2>&1; \
+  -e HUID=$(id -u) -e HGID=$(id -g) -e OT_S1="$S1" -e OT_STAGE_SITE_CHECK="${OT_STAGE_SITE_CHECK:-}" -e OT_STAGE_SITE_MAX_UM="${OT_STAGE_SITE_MAX_UM:-}" -e OT_STAGE_HOP_MAX_UM="${OT_STAGE_HOP_MAX_UM:-}" -e OT_LAYOUT_RENDER="${OT_LAYOUT_RENDER:-${S1:+0}}" -e OT_GRT_RESID_MAX="${OT_GRT_RESID_MAX:-${S1:+999}}" -e OT_ROUTECUT_FORCE="${OT_ROUTECUT_FORCE:-}" -e OT_LINT_JOIN="$LINTJ" -e OT_GEN_LINT_JOIN="$GLJ" "${LEC_MATCH_DOCKER[@]}" "${GRTD[@]}" ${KWRS_GRTA}-e OT_KIT_IR=${OT_KIT_IR:-defer} -e OT_LEC_HINTS_PRESEED="${OT_LEC_HINTS_PRESEED:-0}" -e OT_LEC_EARLY_COMPARE="${OT_LEC_EARLY_COMPARE:-0}" -e OT_LEC_SUPERSET_VEC="${OT_LEC_SUPERSET_VEC:-$LEC_SUPERSET_DEFAULT}" -w /OpenROAD-flow-scripts/flow "$GIMAGE" bash -lc "source /OpenROAD-flow-scripts/env.sh >/dev/null 2>&1; \
   M='make DESIGN_CONFIG=/work/config.mk WORK_HOME=/work/run FLOW_VARIANT=base NUM_CORES=$CPUS'; ${KWRS_PT}${KWRS_F}${KWRS_M}${KWRS_G}rc=0; if [ -f /work/orfs_hold_mm.py ] && grep -q 'def patch_intermediate_power' /work/orfs_hold_mm.py; then python3 -I /work/orfs_hold_mm.py /OpenROAD-flow-scripts/flow/scripts --metrics-only > /work/orfs_metrics.log 2>&1 || { cat /work/orfs_metrics.log; echo 'INTERMEDIATE_POWER optimization unavailable: full power reporting retained'; }; fi; \
   python3 -I /work/native_bb.py /OpenROAD-flow-scripts/flow/scripts/synth_preamble.tcl --physical-synth /OpenROAD-flow-scripts/flow/scripts/synth.tcl || exit 9; \
   [ ! -f /work/abc_kit.script ] || cp /work/abc_kit.script /OpenROAD-flow-scripts/flow/scripts/abc_speed.script || exit 9; \
@@ -13165,6 +13173,7 @@ docker run --rm --name "$NAME" --cpus="$CPUS" --memory="${MEMC}g" --memory-swap=
     fi; \
     if [ \$rc = 0 ] && [ -z \"\$OT_S1\" ]; then python3 -I /work/legacy_gate.py /work grt; rc=\$?; \
       if [ \$rc != 0 ]; then echo 'FAIL_POSTCTS final GRT released TT/FF policy (grt_policy.json)' | tee -a \$( [ -f /work/probe_through.on ] && echo /work/PROBE_STOPS.log || echo /work/FAIL_POSTCTS); [ -f /work/probe_through.on ] || rc=6; fi; fi; fi; \
+  if [ \$rc = 0 ] && { [ $GOAL = route ] || [ $GOAL = finish ]; } && [ ! -f /work/stage_site_long.accept ] && cat /work/run/results/asap7/*/base/ot_stage_sites_long.txt 2>/dev/null | grep -q .; then echo 'FAIL_STAGE_SITE a route has a first hop over the limit, detailed routing refused (ot_stage_sites_long.txt: slot, bits, um, pin, stage; fix the plan row)' | tee -a /work/FAIL_STAGE_SITE; rc=7; fi; \
   if [ \$rc = 0 ] && [ $GOAL != grt ]; then \$M $GOAL; rc=\$?; fi; \
   if [ \$rc = 0 ] && [ $GOAL = place ] && [ -f /work/postplace_measure.on ]; then PPM=\$(ls /work/run/results/asap7/*/base/3_place.odb 2>/dev/null | head -1); \
     if [ -n \"\$PPM\" ]; then OT_TT_SETUP_MEASURE=1 OT_POSTPLACE_WORST=1 ODB=\"\$PPM\" openroad -exit /work/tt_setup_repair.tcl > /work/postplace_setup.log 2>&1; \

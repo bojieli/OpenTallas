@@ -1279,30 +1279,115 @@ def _bit_groups(t):
     return out
 
 
-def legalize_bit_sites(t, here, radius_um=60.0):
-    """explicit bit sites (ft_slots, internal_stations bit_sites_um / face_bit_sites_um) that lie on a macro (+halo) are re-legalised
-    with ft_bit_sites.legalize_slots (positions only; the default radius 16.2 is too small after a spread, KV-PV-REBUILD used 60).
-    returns (n_moves, max_um, error or None)."""
+BIT_SITE_W, BIT_ROW_H = 0.054, 0.27          # core site grid (x, y); origin 0,0
+BIT_EDGE_EPS = 1e-3                            # a bit footprint closer than this to a macro box counts as touching
+
+
+def _bit_overlap_free(x, y, w, h, rs, buckets, me, pad):
+    """footprint (x, y, w, h) clear of every macro box (grown by pad + BIT_EDGE_EPS) and of every OTHER occupied site (buckets: row index -> [(x, y, w, h, id)])."""
+    g = pad + BIT_EDGE_EPS
+    for a, b, c, d in rs:
+        if a - g < x + w and x < c + g and b - g < y + h and y < d + g:
+            return False
+    r0 = int(round(y / BIT_ROW_H))
+    for r in range(r0 - int(h / BIT_ROW_H) - 1, r0 + int(h / BIT_ROW_H) + 2):
+        for x2, y2, w2, h2, i2 in buckets.get(r, ()):
+            if i2 != me and x2 < x + w - 1e-9 and x < x2 + w2 - 1e-9 and y2 < y + h - 1e-9 and y < y2 + h2 - 1e-9:
+                return False
+    return True
+
+
+def legalize_bit_sites(t, here, radius_um=60.0, pad_um=0.0):
+    """explicit bit sites (ft_slots, internal_stations bit_sites_um / face_bit_sites_um): every site that touches a macro (+halo, +pad_um) or
+    overlaps another site is moved to the nearest free site of the core grid, via an OCCUPANCY GRID: sites that are fine stay, then each bad
+    site (in station / bit order) takes the nearest free legal grid position (x weighted 2:1 against y) that no other site holds -- so two
+    sites never end on one place (the old ft_bit_sites.legalize_slots left 1,220 moved sites overlapping each other: RS t6 q4).  Afterwards
+    the positions of each station stage are re-assigned to its bits in the stage's ORIGINAL order (row-major (y, x)), so the bit order of a
+    station is kept and its wires do not cross.  Positions only (stations, stage count, windows, pins unchanged).
+    returns (n_moves, max_um, error or None); error = a site with no free position within radius_um (nothing moved then)."""
     groups = _bit_groups(t)
     rs = halo_rects(t)
-    if not any(_on_macro(p, rs, 0.0) for _, _, g in groups for st in g["bit_sites_um"] for p in st):
-        return 0, 0.0, None
-    sys.path.insert(0, str(here))
-    import ft_bit_sites as F
     W, H = t["outline_um"]
-    try:                                             # ONE call: a moved bit must not land on a bit of another group
-        out, moves = F.legalize_slots([g for _, _, g in groups], (0.0, 0.0), (0.0, 0.0, W, H), blocks=rs, radius_um=radius_um)
-    except Exception as ex:                          # no free site within the radius
-        return 0, 0.0, str(ex)[:300]
-    for (kind, k, _), o in zip(groups, out):
-        new = o["bit_sites_um"]
+    pts = []                                     # [x, y, w, h, id, (gi, stage, bit)]
+    for gi, (kind, k, g) in enumerate(groups):
+        w, h = g.get("bit_site_cell_um") or (1.404, 0.27)
+        for j, st in enumerate(g["bit_sites_um"]):
+            for b, (x, y) in enumerate(st):
+                pts.append([float(x), float(y), float(w), float(h), len(pts), (gi, j, b)])
+    buckets = {}
+    for p in pts:
+        buckets.setdefault(int(round(p[1] / BIT_ROW_H)), []).append((p[0], p[1], p[2], p[3], p[4]))
+    for p in pts:
+        p.append(p[0]), p.append(p[1])           # original position (index 6, 7)
+    bad = [p for p in pts if not _bit_overlap_free(p[0], p[1], p[2], p[3], rs, buckets, p[4], pad_um)]
+    if not bad:
+        return 0, 0.0, None
+    g = pad_um + BIT_EDGE_EPS
+    nr, nc = int(radius_um / BIT_ROW_H), int(radius_um / BIT_SITE_W)
+    for p in bad:                                # each bad site leaves its place first, so a bad neighbour may take it
+        buckets[int(round(p[1] / BIT_ROW_H))].remove((p[0], p[1], p[2], p[3], p[4]))
+    drs = sorted(range(-nr, nr + 1), key=abs)
+    for p in bad:
+        x, y, w, h, i = p[:5]
+        c0, r0 = int(round(x / BIT_SITE_W)), int(round(y / BIT_ROW_H))
+        best = None
+        for dr in drs:
+            if best and abs(dr) * BIT_ROW_H >= best[0]:
+                break
+            yy = round((r0 + dr) * BIT_ROW_H, 6)
+            if yy < -1e-6 or yy + h > H + 1e-6:
+                continue
+            ivs = [(a_ - g - w, c_ + g) for a_, b_, c_, d_ in rs if b_ - g < yy + h and yy < d_ + g]      # x ranges blocked by a macro in this row
+            for sgn in (1, -1):                  # scan right, then left, jumping over macros
+                dc = 0 if sgn == 1 else -1
+                while abs(dc) <= nc:
+                    cost = 2 * abs(dc) * BIT_SITE_W + abs(dr) * BIT_ROW_H
+                    if (best and cost >= best[0]) or abs(dc) * BIT_SITE_W + abs(dr) * BIT_ROW_H > radius_um + 1e-9:
+                        break
+                    xx = round((c0 + dc) * BIT_SITE_W, 6)
+                    hit = next(((lo, hi) for lo, hi in ivs if lo < xx < hi), None)
+                    if hit:                      # inside a macro's blocked range: jump to its edge on the grid
+                        nd = (math.ceil(hit[1] / BIT_SITE_W - 1e-9) - c0) if sgn == 1 else (math.floor(hit[0] / BIT_SITE_W + 1e-9) - c0)
+                        dc = nd if nd * sgn > dc * sgn else dc + sgn           # always make progress
+                        continue
+                    if -1e-6 <= xx and xx + w <= W + 1e-6 and _bit_overlap_free(xx, yy, w, h, rs, buckets, i, pad_um):
+                        best = (cost, xx, yy)
+                        break
+                    dc += sgn
+        if not best:
+            return 0, 0.0, "bit site %s at [%.3f, %.3f]: no free grid site within %.1f um" % (p[5], x, y, radius_um)
+        p[0], p[1] = best[1], best[2]
+        buckets.setdefault(int(round(p[1] / BIT_ROW_H)), []).append((p[0], p[1], p[2], p[3], i))
+    # order within each station stage: the stage keeps its ORIGINAL row-major bit order
+    stages = {}
+    for p in pts:
+        stages.setdefault(p[5][:2], []).append(p)
+    for lst in stages.values():
+        lst.sort(key=lambda q: q[5][2])
+        orig_keys = [(round(q[7], 4), q[6]) for q in lst]
+        cur = [(round(q[1], 4), q[0]) for q in lst]
+        if orig_keys == sorted(orig_keys) and cur != sorted(cur):     # planned row-major order broken by the moves: re-deal the same positions
+            for q, (yy, xx) in zip(lst, sorted((q[1], q[0]) for q in lst)):
+                q[0], q[1] = xx, yy
+    mv, mx = 0, 0.0
+    for p in pts:
+        kind, k, _ = groups[p[5][0]]
+        d = abs(p[0] - p[6]) + abs(p[1] - p[7])
+        if d > 1e-9:
+            mv += 1
+            mx = max(mx, d)
+    for gi, (kind, k, g) in enumerate(groups):
+        sts = [[[0.0, 0.0] for _ in st] for st in g["bit_sites_um"]]
+        for p in pts:
+            if p[5][0] == gi:
+                sts[p[5][1]][p[5][2]] = [round(p[0], 6), round(p[1], 6)]
         if kind == "ft":
-            t["ft_slots"][k] = o
+            t["ft_slots"][k] = dict(g, bit_sites_um=sts)
         elif kind == "is":
-            t["internal_stations"][k]["bit_sites_um"] = new
+            t["internal_stations"][k]["bit_sites_um"] = sts
         else:
-            t["internal_stations"][k]["face_bit_sites_um"] = new[0]
-    return len(moves), max([m[3] for m in moves] or [0.0]), None
+            t["internal_stations"][k]["face_bit_sites_um"] = sts[0]
+    return mv, mx, None
 
 
 def bit_overlaps(t):
@@ -1582,6 +1667,9 @@ def main(argv=None):
     ap.add_argument("--band-buses", default=None, help="comma list: only these landing bands are keep-clear and gated (default all)")
     ap.add_argument("--no-spread", action="store_true", help="skip the spreading: only the keep-clear (bands, --keep-clear) pass moves macros")
     ap.add_argument("--group-mode", choices=("mem", "gap", "none"), default="mem")
+    ap.add_argument("--shift", action="append", default=None, metavar="REGEX,DX,DY",
+                    help="after the spread: move every macro whose instance name matches REGEX (re.search) by DX,DY um (repeatable; followers move with it; overlap / outline are re-verified)")
+    ap.add_argument("--bit-pad", type=float, default=0.0, help="keep bit sites this far (um) off every macro box (RS t6: 1.0)")
     ap.add_argument("--bit-radius", type=float, default=60.0, help="radius for ft_bit_sites.legalize_slots after the move")
     ap.add_argument("--tap-rule60", action="store_true", help="taps follow only a macro within the follow radius (old rule) instead of the sinks they fed")
     ap.add_argument("--follow-radius", type=float, default=60.0)
@@ -1620,6 +1708,25 @@ def main(argv=None):
     global BAND_BUSES
     BAND_BUSES = set(a.band_buses.split(",")) if a.band_buses else None
     t, ms, old, cur, disp, info = spread(P, a.type, a.floor, a.min_gap, a.margin, (a.grow_x, a.grow_y), demand, a.hot_factor, a.net_span, a.group_gap, a.group_mode, a.keep_clear, a.no_spread)
+    if a.shift:
+        import re as _re
+        W_, H_ = t["outline_um"]
+        moved_i = set()
+        for spec in a.shift:
+            pat, dx, dy = spec.rsplit(",", 2)
+            dx, dy = float(dx), float(dy)
+            for i, m in enumerate(ms):
+                if _re.search(pat, m["inst"]):
+                    m["origin_um"] = [round(m["origin_um"][0] + dx, 6), round(m["origin_um"][1] + dy, 6)]
+                    cur[i] = (cur[i][0] + dx, cur[i][1] + dy, cur[i][2] + dx, cur[i][3] + dy)
+                    disp[i] = (disp[i][0] + dx, disp[i][1] + dy)
+                    moved_i.add(i)
+        serr = [re_.sub(r"overlap (\d+) (\d+)", lambda mo: "overlap %s %s" % (ms[int(mo.group(1))]["inst"], ms[int(mo.group(2))]["inst"]), e) for e in verify(cur, cur, W_, H_, free=moved_i) for re_ in (_re,)]
+        if serr:
+            print("--shift: " + "; ".join(serr[:5]), file=sys.stderr)
+            if a.report:
+                json.dump({"type": a.type, "row_errors": ["shift: " + e for e in serr[:20]]}, open(a.report, "w"), indent=1)
+            return 3
     if orig_org is not None:                                  # followers and the report measure against the ORIGINAL placement
         old = []
         disp = []
@@ -1674,7 +1781,7 @@ def main(argv=None):
         mp, err, dropped = renumber_extra_relays(P, a.type, here)
         rep["extra_relays_renumbered"], rep["reset_tree_error"], rep["extra_relays_dropped"] = mp, err, dropped
         t = P["partition_types"][a.type]
-    nb, mb_, err_b = legalize_bit_sites(t, here, a.bit_radius)
+    nb, mb_, err_b = legalize_bit_sites(t, here, a.bit_radius, a.bit_pad)
     rep["bit_sites_relegalised"] = nb
     rep["bit_sites_edge_nudged"] = nudge_edge_bit_sites(t)
     rep["bit_sites_max_move_um"] = mb_
