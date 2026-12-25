@@ -4578,6 +4578,10 @@ class Binder:
             _tw = _time.time()
             W = RT.wf_plan(P)
             print(f"bind: EMIT-HEAD wavefront reset plan {_time.time() - _tw:.1f} s", flush=True)
+            if only_types_select(self.by_type, self.types) is None:          # a bind of some types does not build the die START
+                late = start_settle_errors(self.plan, getattr(self, "_clock_landing_table", None), W["max_release"])
+                if late:
+                    self.errors.extend(late)
             missing = set(W["parts"]) - set(self.members)
             if missing:
                 raise BindError(f"wavefront reset carriers lack bound partitions: {sorted(missing)[:10]}")
@@ -7560,6 +7564,23 @@ def _seal_gate(who):
     except Exception as exc:                 # noqa: BLE001 -- a broken gate never stops a bind
         print(f"bind: WARN seal gate off ({type(exc).__name__}: {exc})", flush=True)
         return 0
+
+
+def start_settle_errors(raw, landing, max_release):
+    """BIND-SETTLE-STOP 12-25 (DIE-S81: 1245 cycles pass at release 331, bound 1222, and must stop at release 357, bound 1248): the die START may leave the root landing only
+    after the last partition has left reset.  plan_gate_pre.check_startsettle says so (START-SETTLE), but a bind with OT_PLAN_GATE_PRE=off or =warn went on.  Uses the
+    release this bind has just solved.  -> error lines; no landing table or no collector depths = nothing to compare, said in one printed line"""
+    import plan_gate_pre
+    import spine_relays
+    rel = int(max_release) + spine_relays.release_extra(raw)
+    need = plan_gate_pre.start_settle_bound(landing, rel)
+    if need is None:
+        print("bind: START_SETTLE not compared: the as-built has no landing table with collector boot depths", flush=True)
+        return []
+    have = int((landing.get("count_aligned") or {}).get("root_settle_cycles") or 64)
+    print(f"bind: START_SETTLE root_settle_cycles {have}, bound {need} at release {rel}", flush=True)
+    return [] if have >= need else [f"START_SETTLE root_settle_cycles {have} < {need} (last reset release {rel} + ring training + collector depths): START can leave the root "
+                                    f"landing before the last partition leaves reset; set count_aligned.root_settle_cycles >= {need} in the landing table"]
 
 
 def unknown_plan_keys(raw):
