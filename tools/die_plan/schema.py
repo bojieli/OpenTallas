@@ -3126,6 +3126,10 @@ SCHEMA["properties"]["partition_types"]["additionalProperties"]["properties"]["r
 # private kit copy of the bound module (bind.py kit-rtl -> kit_transport_keep.py; 0 added cycles); absent = byte-identical
 SCHEMA["properties"]["partition_types"]["additionalProperties"]["properties"]["transport_keep"] = {
     "type": "array", "items": {"type": "string", "minLength": 1}}
+# S81 T29 12-25: the same for every relay_depth stage (u_y_xd_*) of every type, without a list per type; absent = byte-identical
+SCHEMA["properties"]["transport_keep_relays"] = {"anyOf": [{"type": "boolean"}, {
+    "type": "object", "additionalProperties": False, "required": ["except"], "properties": {
+        "except": {"type": "array", "items": {"type": "string", "minLength": 1}}, "note": {"type": "string"}}}]}
 # SLE-CTL-RTL 12-22 (opt-in, class PAD-LOOKAHEAD): soft leaves with a look-ahead form that hold the last `pre` stages of the
 # R8 pad in front of them, in the private kit copy of the bound module (bind.py kit-rtl -> kit_pad_lookahead.py; pad + leaf
 # depth unchanged, 0 added cycles); nc = how many low bits of the leaf's split port are early; absent = byte-identical

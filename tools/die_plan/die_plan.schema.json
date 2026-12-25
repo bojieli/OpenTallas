@@ -13968,6 +13968,32 @@
      "type": "string"
     }
    }
+  },
+  "transport_keep_relays": {
+   "anyOf": [
+    {
+     "type": "boolean"
+    },
+    {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "except"
+     ],
+     "properties": {
+      "except": {
+       "type": "array",
+       "items": {
+        "type": "string",
+        "minLength": 1
+       }
+      },
+      "note": {
+       "type": "string"
+      }
+     }
+    }
+   ]
   }
  }
 }
