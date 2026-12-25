@@ -2255,7 +2255,29 @@ def live_export(proc="/proc"):
 _LEGACY_SAID = []
 
 
+def keep_dbs_refusal(target):
+    """KEEP-DBS 12-25 (COORD): no rule set, switch or marker lets a target go that holds a database of COUNT's keep list (keep_dbs.py beside this file; without it
+    nothing is deleted)"""
+    here = os.path.dirname(os.path.abspath(__file__))
+    try:
+        if here not in sys.path:
+            sys.path.append(here)
+        import keep_dbs
+        return keep_dbs.refusal(os.path.abspath(target), hosts={os.uname().nodename, self_alias()})
+    except Exception as e:                            # noqa: BLE001  whatever goes wrong here must not let a database go
+        return "KEEP-DBS: the check against COUNT's keep list failed (%s: %s): nothing is deleted" % (type(e).__name__, str(e)[:160])
+
+
 def refuse(target, protected=None, ptext=None, why_list=None, current=None, allow=None, trimmed_dirs=None, sealed_ok=False):
+    """_refuse_rules(), and when these let the target go, COUNT's keep list"""
+    why = _refuse_rules(target, protected, ptext, why_list, current, allow, trimmed_dirs, sealed_ok)
+    if not why:
+        why = keep_dbs_refusal(target)
+        EVID["why"] = why
+    return why
+
+
+def _refuse_rules(target, protected=None, ptext=None, why_list=None, current=None, allow=None, trimmed_dirs=None, sealed_ok=False):
     """OWNER 12-06 (COORD relay, hosts being terminated): NO hold-back rule.  Only (a) a symlink / alias, (b) a path too shallow to be a job folder and
     (c) a path a RUNNING process or container uses (cwd, open file, command line, docker mount) is refused.  Listings, protect.d, leases, .keep,
     ages, signed-unexported, ancestor protects: all gone.  Exceptions kept since: sealed trees, the bounded .ot-keep-until marker (R34-1209; since
