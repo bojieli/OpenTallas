@@ -107317,3 +107317,14 @@ intel3: ok
   intel2 | 375 / 1007 | 91 | 131.54 / 112 | ? / ? | -
 - 2026-12-25 01:09 PST ALERT [OT-TOOLS-SYNC -> COORD] runtime sync FAILED, rt/current stays f9e6f537a417: RuntimeError: /srv/opentallas-scratch2/claude/rt: 91 GB free < 100 GB (OT_RT_MIN_FREE_GB); nothing written (pruned 0)
 - 2026-12-25 01:09 PST 00:51 hourly: signed any plan 659 | current 503 (was 659/502 at 00:31; +0/+1). Types signed: S81 72 + 46t HEAD 5 + 26t QC 68 + 105t KV 81 + 6t HBM 90 + 4t. Deferred kv:4,qc:12,s81:5, retired head:1,kv:24,qc:77,s81:33. VIS-COVERAGE 413/520 (79%); PROBE-PASS HEAD: v 16/23, PROBE-PASS 10; KV: v 48/54, PROBE-PASS 0; QC: v 53/68, PROBE-PASS 2; S81: v 296/375, PROBE-PASS 0; PRE-PASS 6. Same-window AUTOPILOT sign-offs (0): none. Record of delta not identified (counter keeps no per-record diff).
+- 2026-12-25 01:09 PST FLEET-FIX HOST TABLE 09:09Z (from ot-run --status; read before submitting: existing lane folders only on DRAINING hosts; no kits/binds/routes on intel2 until its scratch2 > 200 GB)
+  | host | admits memory | waiters | scratch2 | new folders |
+  |---|---|---|---|---|
+  | intel2 | refused | - | - |  REFUSED (scratch disk /srv/opentallas-scratch2 has 97 GB free < floor 100 GB  |
+  | epyc7 | 12 GB | 4 (232 GB, oldest 0.1 h) | 269 GB free | new folders ok |
+  | epyc8 | 4 GB | 4 (106 GB, oldest 0.1 h) | 141 GB free | new folders ok |
+  | epyc9 | 232 GB | 0 | 80 GB free | new job folders REFUSED (DRAINING) |
+  | epyc10 | 338 GB | 3 (362 GB, oldest 0.2 h) | 75 GB free | new job folders REFUSED (DRAINING) |
+  | epyc13 | refused | - | - | epyc13 REFUSED (scratch disk /srv/opentallas-scratch has 37 GB free < floor 80 GB  |
+  | epyc14 | 138 GB | 8 (428 GB, oldest 0.1 h) | 113 GB free | new folders ok |
+  | intel3 | refused | - | - | intel3 REFUSED (scratch disk /srv/opentallas-scratch has 52 GB free < floor 100 GB  |
