@@ -1,7 +1,7 @@
 # COUNT 12-25 (COORD order): counted databases whose agidock path the archive index does not name and whose workstation file is gone (kv3_head_eighth_e6: workstation file exists); last known copy unclear, release no copy
 # 12-25 11:45: the 44 signed rows were taken out: a second copy on a build host was hashed in full (evidence/FLEET/hash44-1225-*.tsv)
 # 12-25 12:15 PST: 51 more rows taken out: the full sha of one copy was read today and matches (evidence/COUNT-AUDIT/HASHED-TODAY-1225.tsv)
-3c1202c8b6fe74ddf8ae1f00d8f66feebd970c618b9c068a4f35adaa9476a5c0	KV/kv3_pv_v6	no	3758912614
+# settled 12-25: 3c1202c8b6fe74ddf8ae1f00d8f66feebd970c618b9c068a4f35adaa9476a5c0	KV/kv3_pv_v6	no	3758912614	hashed copy agidock:/archive/opentallas-signed-1114/qwen_kvsys/kv3_pv_v6__ax_3c1202c8b6/6_final.odb (FLEET 12-25)
 # settled 12-25: 566976b2730646fd30faee387e233a75e2bceac7fe98af6a61b3d28be7f06905	HEAD/hd_lep0N	no	1669871312	hashed copy intel2:/srv/opentallas-scratch2/claude/SIGN-HEAD/bays26/hd_lep0N/6_final.odb
 # settled 12-25: 76765eae966705addab77f83faf35e754cf53ed068216783a65097378d9bb204	QC/cbn_q00__cl622f65d2	no	1902479283	hashed copy intel3:/srv/opentallas-scratch3/claude/SIGN-QC-REST/cbn_q00__cl622f65d2/base.odb
 # settled 12-25: 0114babfbd990434b02a6ff3f87718b66380d45255f353bdbf5e90da5dc19f4a	QC/cbn_q00__cldbcda913	no	1835508571	hashed copy intel3:/srv/opentallas-scratch3/claude/SIGN-QC-REST/cbn_q00__cldbcda913/so1/sobase/6_final.odb
