@@ -31,7 +31,18 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))   # python3 -I drops the script folder: tap_site / schema / retap live here
 
 TOL_UM = 9.0
+WINDOW_TOL_UM = 40.0        # a window row is a per-tap uncertainty: the same tap up to this far away keeps it (COORD 2026-12-25)
 STAMP = "tap_sites_um"
+
+
+def _rows(raw, tn, fld):
+    return (((raw.get("clock") or {}).get(fld) or {}).get("per_port_ps") or {}).get(tn) or {}
+
+
+def type_tol(raw, tn):
+    """how far a tap may have moved and still own its rows: WINDOW_TOL_UM for a type with only window rows, else TOL_UM (an arrival
+    offset is a value of one place)"""
+    return WINDOW_TOL_UM if _rows(raw, tn, "tap_window") and not _rows(raw, tn, "tap_offset") else TOL_UM
 
 
 def _is_core(p):
@@ -185,7 +196,7 @@ def rekey_plan(raw, plan_path, types=None, P=None, log=print):
         except Exception as e:  # noqa: BLE001
             log(f"TAPKEY-SITE {tn}: grid not evaluable ({type(e).__name__}), stamped tables left as written")
             continue
-        r = rekey_type(raw, tn, sites)
+        r = rekey_type(raw, tn, sites, type_tol(raw, tn))
         if r and (r["renamed"] or r["unsited"]):
             log(f"TAPKEY-SITE {tn}: re-keyed by site: {r['renamed']} of {r['stamped']} stamped taps renamed, {len(r['unsited'])} unsited "
                 f"({','.join(r['unsited'][:6])}); " + "; ".join(f"{k} {v['renamed']} renamed / {v['dropped']} dropped" for k, v in r["tables"].items()))
@@ -259,49 +270,74 @@ def stamp_from_baseline(raw, braw, base_path, types=None, force=False):
     return n
 
 
+def guard_tables(raw):
+    """{type: [table]} of the name-keyed tap rows that must be site-proven: plan clock.tap_offset.sites_required and
+    clock.tap_window.sites_required = [type, ...] or "*" = every type with a per-port row in that table.  HEAD-HL9 12-05: the HEAD East
+    split renumbered clk_t<i> while the rows kept the old names (26 of 66 rows > 25 ps off at their own site) and a new type had no row
+    at all (flat 200 ps window on every cross-tap pair).  S81 T28 12-25: the same with window rows, which had no such key before."""
+    pt, out = raw.get("partition_types") or {}, {}
+    for fld in ("tap_offset", "tap_window"):
+        tab = (raw.get("clock") or {}).get(fld) or {}
+        req = tab.get("sites_required")
+        if req == "*" or req is True:
+            req = [t for t, v in (tab.get("per_port_ps") or {}).items() if v]
+        for t in req or ():
+            if t in pt:
+                out.setdefault(t, []).append(fld)
+    return out
+
+
 def guard_types(raw):
-    """types whose name-keyed tap rows must be site-proven: plan clock.tap_offset.sites_required = [type, ...] (or "*" = every type
-    with a per-port offset row).  HEAD-HL9 12-05: the HEAD East split renumbered clk_t<i> while the rows kept the old names (26 of 66
-    rows > 25 ps off at their own site) and a new type had no row at all (flat 200 ps window on every cross-tap pair)."""
-    req = ((raw.get("clock") or {}).get("tap_offset") or {}).get("sites_required")
-    if not req:
-        return []
-    off = ((raw.get("clock") or {}).get("tap_offset") or {}).get("per_port_ps") or {}
-    pt = raw.get("partition_types") or {}
-    if req == "*" or req is True:
-        return sorted(t for t in pt if off.get(t))
-    return sorted(t for t in req if t in pt)
+    return sorted(guard_tables(raw))
 
 
-def guard_errors(raw, P, types=None, tol=TOL_UM):
-    """[message] for every guarded type whose per-port tap_offset rows are not proven to sit at their own current tap site:
-    no stamp; a row port that is not a current grid tap (stale name); a row whose stamped site is > tol from the current site of
-    the same name; a grid tap without a row (the type would take the flat window).  Run AFTER rekey_plan, so a renumbered
+def guard_errors(raw, P, types=None, tol=None):
+    """[message] for every guarded type whose per-port rows (the tables guard_tables names) are not proven to sit at their own current tap
+    site: no stamp; a row port that is not a current grid tap (stale name); a row whose stamped site is > tol (type_tol) from the current
+    site of the same name; a grid tap without a row (the type would take the flat window).  Run AFTER rekey_plan, so a renumbered
     stamped type is already moved onto the current grid."""
     errs = []
-    off = ((raw.get("clock") or {}).get("tap_offset") or {}).get("per_port_ps") or {}
-    for tn in guard_types(raw):
+    for tn, flds in sorted(guard_tables(raw).items()):
         if types and tn not in types:
             continue
-        rows = off.get(tn) or {}
-        st = _stamped(raw, tn)
+        st, tl = _stamped(raw, tn), type_tol(raw, tn) if tol is None else tol
+        tabs = [(f, _rows(raw, tn, f)) for f in flds]
         if st is None:
-            errs.append(f"{tn}: tap_offset rows carry no clock.{STAMP} site stamp (cannot prove they sit at their own tap)")
+            errs.append(f"{tn}: {' / '.join(f for f, _r in tabs)} rows carry no clock.{STAMP} site stamp (cannot prove they sit at their own tap)")
             continue
         try:
             cur = current_sites(P, raw, tn)
         except Exception as e:  # noqa: BLE001
             errs.append(f"{tn}: tap grid not evaluable ({type(e).__name__}: {str(e)[:80]})")
             continue
-        bad = sorted(p for p in rows if not _is_core(p) and p not in cur)
-        moved = sorted(p for p in rows if p in cur and p in st and abs(st[p][0] - cur[p][0]) + abs(st[p][1] - cur[p][1]) > tol)
-        nostamp = sorted(p for p in rows if p in cur and p not in st)
-        missing = sorted(p for p in cur if p not in rows)
-        for what, ps in (("row ports that are not current taps", bad), ("rows whose stamped site is not the tap's current site", moved),
-                         ("rows without a site stamp", nostamp), ("grid taps without a row (flat window)", missing)):
-            if ps:
-                errs.append(f"{tn}: {len(ps)} {what}: {','.join(ps[:6])}")
+        for fld, rows in tabs:
+            bad = sorted(p for p in rows if not _is_core(p) and p not in cur)
+            moved = sorted(p for p in rows if p in cur and p in st and abs(st[p][0] - cur[p][0]) + abs(st[p][1] - cur[p][1]) > tl)
+            nostamp = sorted(p for p in rows if p in cur and p not in st)
+            missing = sorted(p for p in cur if p not in rows)
+            for what, ps in (("row ports that are not current taps", bad),
+                             ("rows whose stamped site is not the tap's current site", moved),
+                             ("rows without a site stamp", nostamp), ("grid taps without a row (flat window)", missing)):
+                if ps:
+                    errs.append(f"{tn}: {len(ps)} {fld} {what}: {','.join(ps[:6])}")
     return errs
+
+
+def gate(plan_path):
+    """plan gate class TAPSITE -> finding lines: the guard on the plan AS THE KIT READS IT (stamped tables re-keyed first)"""
+    raw = json.loads(Path(plan_path).read_text())
+    out = []
+    ck = raw.get("clock") or {}
+    for fld in ("tap_offset", "tap_window"):
+        tab = ck.get(fld) or {}
+        if tab.get("per_port_ps") and not tab.get("sites_required"):
+            out.append(f"WARN TAPSITE clock.{fld}: {len(tab['per_port_ps'])} types with per-port rows and no sites_required: rows on a moved "
+                       "tap would not be seen (tap_site.py stamp, then sites_required = \"*\")")
+    if guard_types(raw):
+        P = _plan(raw, plan_path)
+        rekey_plan(raw, plan_path, guard_types(raw), P=P, log=lambda m: None)
+        out += [f"FAIL TAPSITE {e}" for e in guard_errors(raw, P)]
+    return out
 
 
 def needs_rekey(raw):
@@ -354,7 +390,7 @@ def main(argv=None):
             if types and tn not in types:
                 continue
             try:
-                r = check_type(raw, tn, current_sites(P, raw, tn))
+                r = check_type(raw, tn, current_sites(P, raw, tn), type_tol(raw, tn))
             except Exception as e:  # noqa: BLE001
                 print(f"{tn}\tNOT-EVALUABLE\t{type(e).__name__}")
                 continue

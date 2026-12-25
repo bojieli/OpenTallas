@@ -347,7 +347,7 @@ import gate_policy as GP  # noqa: E402
 PROOF_SCHEMA = "opentallas.rows_proof.v1"
 ROWS_KEY = "consumer_localization"
 LIST_KEYS = ("files", "prefer", "netlist", "rtl_roots", "hard_params")
-CLASSES = ("SCHEMA", "INPUT", "TOOLS", "ROWS", "GEOM", "KITFIT", "FIXEDCYC", "ROWSINK", "MODULES", "TOOLSTALE", "LANDREMAP", "ABSPATH", "ISTCYC", "DEADIN", "TAPNAME", "R8STALE", "RELAYSINK", "EMITNAME", "RESETPUB", "RESETID", "MACROGHOST", "SEATMATCH", "ANCHORDRY", "TOOLROOT", "SITEGRID", "GENDRY", "DEPTH", "RSTREACH", "DERIVEDNAME", "ENTRYFOOT", "ISTPRICE", "RSTPIN", "RSTNAMES", "RELAYNAMES", "STNXREF", "LATPKG", "TREEPRE", "ADVISORY", "COMPOSEDROP", "FTSITE", "R8BOUND", "HALOCORNER", "MONLEG", "STRAPREACH", "CABIND", "INOUTLINE", "SITE-OFF-OUTLINE", "TAPREACH", "STALETABLE", "VIEWOBS", "PHASE-BIND", "LEAFPARAM", "FENCEGEOM", "CORETAPMEAN", "TAPREBIND", "STARTSETTLE", "ASBUILT", "STNINV", "SOFTREACH", "ABSTRACT-BLANKET-OBS", "KVHALO", "BANDREACH", "PINTRACK", "RELAYPLACE")
+CLASSES = ("SCHEMA", "INPUT", "TOOLS", "ROWS", "GEOM", "KITFIT", "FIXEDCYC", "ROWSINK", "MODULES", "TOOLSTALE", "LANDREMAP", "ABSPATH", "ISTCYC", "DEADIN", "TAPNAME", "R8STALE", "RELAYSINK", "EMITNAME", "RESETPUB", "RESETID", "MACROGHOST", "SEATMATCH", "ANCHORDRY", "TOOLROOT", "SITEGRID", "GENDRY", "DEPTH", "RSTREACH", "DERIVEDNAME", "ENTRYFOOT", "ISTPRICE", "RSTPIN", "RSTNAMES", "RELAYNAMES", "STNXREF", "LATPKG", "TREEPRE", "ADVISORY", "COMPOSEDROP", "FTSITE", "R8BOUND", "HALOCORNER", "MONLEG", "STRAPREACH", "CABIND", "INOUTLINE", "SITE-OFF-OUTLINE", "TAPREACH", "STALETABLE", "VIEWOBS", "PHASE-BIND", "LEAFPARAM", "FENCEGEOM", "CORETAPMEAN", "TAPREBIND", "TAPSITE", "STARTSETTLE", "ASBUILT", "STNINV", "SOFTREACH", "ABSTRACT-BLANKET-OBS", "KVHALO", "BANDREACH", "PINTRACK", "RELAYPLACE")
 # GEOM scope.  Stations of the adopted plans already lie over planned cores (KV 7u: 335 sites over head/pvg cores; S81 B6gE 51,
 # QC S4q7e 24: through-stations over native / lane cores), and G0 accepts them, so a plain "no site inside any core" would refuse
 # every adopted plan.  Default: refuse the overlaps with the landing ring cores the ring split adds (instance name cl_*), the
@@ -2405,6 +2405,16 @@ def check_tapoff(plan, max_list=6):
     return out + warn
 
 
+def check_tapsite(plan):
+    """TAPSITE (S81 T28 12-25): tap_site.gate, the kit's own place check of the per-port clock rows, before any bind"""
+    import tap_site
+    try:
+        return tap_site.gate(str(Path(plan).absolute()))
+    except Exception as e:  # noqa: BLE001 - a plan that asks for the check and does not get it stops; without the key it is SCHEMA's finding
+        lvl = "FAIL" if '"sites_required"' in Path(plan).read_text() else "WARN"
+        return [f"{lvl} TAPSITE-UNCHECKED {type(e).__name__}: {str(e)[:200]}"]
+
+
 def check_taprebind(plan, remap_base_path=None):
     """TAPREBIND-1216 lines (tap_rebind.findings).  Bases: the root of the plan's override receipt chain (the plan the override was
     derived from) AND the remap base (the plan of record) when it is another plan, so an unreceipted edit before a receipted override
@@ -3876,6 +3886,9 @@ def _check_unscoped(tree, plan, sidecar=None, asbuilt=None, compose_tree=None, b
     _pt.mark("TAPOFF")
     if "TAPOFF" not in skip:                             # TAPOFF-1123: appended taps with no tap_offset row, seconds
         findings += _in_tree(tree, lambda: check_tapoff(plan))   # REPO-ROOT: plan-relative sink_bins from --tree, not the rt checkout
+    _pt.mark("TAPSITE")
+    if "TAPSITE" not in skip:                            # TAPSITE 12-25: a per-port clock row must sit at its own tap (sites_required)
+        findings += _in_tree(tree, lambda: check_tapsite(plan))
     _pt.mark("TAPREBIND")
     if "TAPREBIND" not in skip:                          # TAPREBIND-1216: tap names rebound to other sites vs the base, seconds
         _tp, _tb = str(Path(plan).absolute()), (rb if rb else remap_base(plan, remap, baseline)[0])

@@ -10542,6 +10542,22 @@
       "note": {
        "type": "string"
       },
+      "sites_required": {
+       "anyOf": [
+        {
+         "type": "array",
+         "items": {
+          "type": "string"
+         }
+        },
+        {
+         "enum": [
+          "*",
+          true
+         ]
+        }
+       ]
+      },
       "per_type_ps": {
        "type": "object",
        "additionalProperties": {
