@@ -3933,7 +3933,8 @@ def insertion_band_record(kit):
                                      and (d.get("pinreg_n") or 0) > 0),
                           gate_verdict=d.get("verdict"), band_verdict=d.get("band_verdict"),
                           band_policy=d.get("band_policy"), parasitics=d.get("parasitics"),
-                          setup_wns_est_ps=d.get("setup_wns_est_ps"), hold_wns_est_ps=d.get("hold_wns_est_ps"))
+                          setup_wns_est_ps=d.get("setup_wns_est_ps"), hold_wns_est_ps=d.get("hold_wns_est_ps"),
+                          **({"setup_below_report_limit_ps": d.get("setup_limit_ps")} if d.get("setup_below_limit") else {}))
     grt_ff = None
     f = kd / "vclk_measured_band.json"
     if f.is_file():
