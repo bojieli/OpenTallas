@@ -49,7 +49,7 @@ module dsdv_hostb_seqhost_mux #(parameter integer HOSTB_ENABLE=0, STATIC_KS6=0,
     input  wire [31:0]   mu_rt_7n, mu_rt_0n
 );
  wire [514:0] issue_host;wire [52:0] issue_ks;
- wire [76:0] t_core;wire [3:0] t_mf;wire [2:0] hostb_fault;   // former outputs, internal (bench taps)
+ wire [76:0] t_core,t_st;wire [3:0] t_mf;wire [2:0] hostb_fault;   // former outputs, internal (bench taps)
  dsdv_hostb_source #(.HOSTB_ENABLE(HOSTB_ENABLE),.STATIC_KS6(STATIC_KS6),
  .STATIC_KS_SPAN(STATIC_KS_SPAN),.STATIC_KS_GRAPH_TAG(STATIC_KS_GRAPH_TAG)) u_source(
  .ck(ck),.rst_n(rst_n),.select_hbe(select_hbe),.upstream_fault(|t_mf),
@@ -72,8 +72,8 @@ module dsdv_hostb_seqhost_mux #(parameter integer HOSTB_ENABLE=0, STATIC_KS6=0,
  // Without a collector both inputs carry their old nets and the register is the inline form below, bit-for-bit.
  dsdv_hostb_dstat #(.FMUT(FMUT)) u_dst(.ck(ck),.rst_n(rst_n),.sid_ri(sid_ri),.vid_ri(vid_ri),.alive_i(t_core[76]),
   .own_ev(|t_mf | (|hostb_fault)),.core_f(t_core[75]),.core_wf(|t_core[74:71]),.sid_ro(sid_ro),.vid_ro(vid_ro),
-  .alive_o(t_host[76]),.st(t_host[75:71]));
- assign t_host[70:0]=t_core[70:0];
+  .alive_o(t_st[76]),.st(t_st[75:71]));
+ assign t_st[70:0]=t_core[70:0];
 `else
  wire [0:0] frn;ot_rst_relay #(.REGIONS(1)) u_frr(.clk(ck),.rst_n_in(rst_n),.rst_n(frn));
  reg sid_q,vid_q,own_f,sid_f,vid_f,sid_h,vid_h;reg [4:0] st_q;
@@ -88,7 +88,13 @@ module dsdv_hostb_seqhost_mux #(parameter integer HOSTB_ENABLE=0, STATIC_KS6=0,
                   :{t_core[75]|own_f|sid_f|vid_f,sid_f,vid_f,(FMUT==2)?1'b0:own_f,|t_core[74:71]};
   end
  assign sid_ro=sid_h;assign vid_ro=vid_h;
- assign t_host={t_core[76],st_q,t_core[70:0]};
+ assign t_st={t_core[76],st_q,t_core[70:0]};
+`endif
+ // STATUS HOLD (S81-RTL-MAIN 12-25, off by default): OT_S81_STATUS_HOLD = clocks, 0 = no time limit.  See dsdv_hostb_status_hold below.
+`ifdef OT_S81_STATUS_HOLD
+ dsdv_hostb_status_hold #(.N(`OT_S81_STATUS_HOLD)) u_sthold(.ck(ck),.rst_n(rst_n),.host_v(f_host[0]),.d(t_st),.q(t_host));
+`else
+ assign t_host=t_st;
 `endif
 endmodule
 
@@ -117,5 +123,32 @@ module dsdv_hostb_dstat #(parameter integer FMUT=0) (
                   :{core_f|own_f|sid_f|vid_f,sid_f,vid_f,(FMUT==2)?1'b0:own_f,core_wf};
   end
  assign sid_ro=sid_h;assign vid_ro=vid_h;assign alive_o=alive_i;assign st=st_q;
+endmodule
+
+// STATUS HOLD: without it the alive bit rises right after reset and the s_7N endpoint sends a status frame before any other
+// die or the host has spoken.  In a start-up with two resets that frame crosses the links between the resets.
+// Here the 12 status bits stay 0 until the host has sent a word OR N clocks have passed since this unit's reset release,
+// then they follow their source (one edge later; t_v / t_d are not touched).  Bits set while held are sent at the end.
+//  N > 0: time limit.  For a lane with a host at the other end: the host driver waits for the alive frame before it sends
+//         (results/token_pass/ds_native_host_1106).  N has to be longer than the gap between the two resets.
+//  N = 0: no limit, the host speaks first.  For a die whose s_7N pair A ends at ANOTHER s_7N (TP d+2 circuit, stage dies):
+//         that end accepts ring / HOST / KS frames only and takes any status frame as a sticky protocol fault (perr).
+module dsdv_hostb_status_hold #(parameter integer N=16384)(
+    input  wire        ck, rst_n, host_v,
+    input  wire [76:0] d,
+    output wire [76:0] q
+);
+ localparam integer CW=N>0?$clog2(N+1):1;
+ initial if(N<0)$fatal(1,"dsdv_hostb_status_hold: N < 0");
+ wire [0:0] rn;ot_rst_relay #(.REGIONS(1)) u_rr(.clk(ck),.rst_n_in(rst_n),.rst_n(rn));
+ reg [CW-1:0] cnt;reg open_q;reg [11:0] st;
+ always @(posedge ck or negedge rn[0])
+  if(!rn[0])begin cnt<=0;open_q<=1'b0;st<=12'd0;end
+  else begin
+   if(N>0&&!open_q)cnt<=cnt+1'b1;
+   if(host_v||(N>0&&cnt==CW'(N-1)))open_q<=1'b1;
+   st<=open_q?d[76:65]:12'd0;
+  end
+ assign q={st,d[64:0]};
 endmodule
 `default_nettype wire
