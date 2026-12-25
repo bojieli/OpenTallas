@@ -7728,6 +7728,18 @@ def core_pg_grids(P, tn, macros, root=None, exclude=()):
     return t
 
 
+# PDN-FAST-INSTS 12-25 (KVLEAF): define_pdn_grid -macro -instances runs one regexp over ALL instance names per pattern.  183
+# macros x 8.6 M instances took about an hour of the KV leaf's power grid step.  From this many patterns on, pdn.tcl first
+# sources pdn_fast_insts.tcl (direct lookup of literal names, same grids).  Kits with fewer patterns keep their bytes.
+PDN_FAST_INSTS_MIN = 50
+
+
+def pdn_fast_insts_head(pdn):
+    """the line put before a pdn.tcl text with many macro grid patterns, else ''"""
+    n = sum(ln.count("{^") for ln in pdn.splitlines() if ln.startswith("define_pdn_grid -macro "))
+    return "" if n < PDN_FAST_INSTS_MIN else f"source /work/pdn_fast_insts.tcl ;# PDN-FAST-INSTS: {n} macro patterns\n"
+
+
 def _fmt_um(v):
     return f"{float(v):.4f}".rstrip("0").rstrip(".")
 
@@ -10325,6 +10337,10 @@ def write_type_kit(P, tn, out, rtl_files, util=0.5, proof=False, root=None, hold
     if os.environ.get("OT_S81_SVC_LIVE_SITES") == "1":
         import s81_svc_live_sites
         pdn = s81_svc_live_sites.wrap_pdn(tn, pdn, enabled=True)
+    fast = pdn_fast_insts_head(pdn)
+    if fast:
+        pdn = fast + pdn
+        shutil.copyfile(Path(__file__).with_name("pdn_fast_insts.tcl"), kd / "pdn_fast_insts.tcl")
     if native_sram_paths:
         pdn = NSP.wrapper("pdn.tcl", pdn)
     (kd / "pdn.tcl").write_text(pdn)
