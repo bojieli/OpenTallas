@@ -104883,3 +104883,9 @@ intel3: ok
   epyc13 ? GB free, change n/a GB, top writer: no process >1 MB/min (container/overlay writes not per pid)
   intel2 ? GB free, change n/a GB, top writer: no process >1 MB/min (container/overlay writes not per pid)
   intel3 ? GB free, change n/a GB, top writer: no process >1 MB/min (container/overlay writes not per pid)
+- 2026-12-24 16:36 PST post48 (COORD: wait stopped, open units). The stopped wait was my background wait on rip/fw9d/base.odb; I checked it myself: size 1903764933 bytes, sha256 3498a98202c5fc1d7dccc1ea72dfd9ceea7d9c57920b4ba32f9d10f8d32d3448 = the source db, complete (the count of 1 for 'cat > base.odb' is the ps/grep line of my own check, no copy running). It is now moot: the reroute of 3498a982 was ended on your END; folder and log kept; base.odb copy can go whenever you approve (mine, 1.9 GB). Rule noted: I wait only for files, marker lines or exact pids. OPEN UNITS (stage, host, live job, next):
+  1) sle_fw_v1__cl9d029624: counted 8fd6a4528ae9, SEAM 24 rows LEGAL: closed from my side; no job; next none.
+  2) cbf_q01_s2 (owner QC-REBUILD-3; my part: golden timing + hold-ECO plan): stage = rebuild from stage 2 by QC-REBUILD-3, no sha yet; my job: none live; kit + golden SDC (plan 62730cdf) staged on epyc9 so/cbf_q01_s2; next: time the rebuilt sha with signoff.py 38 GB on epyc9 or the host best_host.sh names when the sha exists.
+  3) cbn_q00__cldbcda913 (owner QC-REBUILD-3; my part: golden SDC + 14 real rows/nets to a088): stage = one valid-lib timing by SIGN-QC-QFD on epyc8, ot-run 2472358 (DNC); my job: none live; next: read its TT/FF result; if TT < -42 ps, QC-REBUILD-3 rebuilds; then I time the new sha.
+  4) Cleanup owed, mine, nothing live: epyc10 dt/cbn_q00_dbcda913_e10 (partial) and dt/fw_5d9b_e10/6_final.odb (1.9 GB, sha 5d9b4241 verified, unused); intel2 rip/fw9d/base.odb. I delete none until you name them.
+  No new job started: nothing of mine lacks a check.
