@@ -86155,3 +86155,4 @@ intel3: oth-ubuntu-3542211-1798214467.scope
 - 2026-12-25 13:12 PST [PLACE-S81-LEAF watch] LIVE
 - 2026-12-25 13:13 PST FLEET load table: 2026-12-25T21:12:59Z | intel2 49.00/112 430GB MemAvailable, disk 96% used | epyc7 72.71/96 224GB MemAvailable, disk 99% used | epyc8 84.04/96 599GB MemAvailable, disk 99% used | epyc9 210.00/96 545GB MemAvailable, disk 98% used | epyc10 153.29/96 441GB MemAvailable, disk 97% used | epyc13 74.02/96 148GB MemAvailable, disk 99% used | epyc14 78.09/96 583GB MemAvailable, disk 98% used | intel3 63.71/112 461GB MemAvailable, disk 96% used
 - 2026-12-25 13:15 PST ALERT [AUTO-CLEAN -> FLEET-OPS-R, COORD] intel2: the cleanup timer has not completed a pass for 308 min (limit 90 min): check `systemctl --user status ot-auto-clean.timer` on intel2
+- OPS-LANE 13:15 PST trend: intel3 scratch2 145715 MB.
