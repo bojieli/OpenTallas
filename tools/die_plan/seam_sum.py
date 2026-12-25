@@ -142,6 +142,17 @@ def off_clock(P):
     return out
 
 
+def exceptions(P, tn):
+    """[text]: seams of tn whose finished side has bits outside the used value (they stand in that type's own row, so they go with it when the type is rebuilt)"""
+    out = set()
+    for _i, st, sb, rt, db in _seams(P):
+        for me, t, side, port in ((rt, st, "out", sb), (st, rt, "in", db)):
+            v = _built(cfg(P), t, side, port) if me == tn else {}
+            if v.get("except_bits"):
+                out.add(f"{t} {port} bits {','.join(map(str, v['except_bits']))} are NOT covered by this limit (database {v['db']}): {v['note']}")
+    return sorted(out)
+
+
 def _ports(P):
     """{(side, type, port)} of every port of the die"""
     got = P.__dict__.get("_seam_sum_ports")
@@ -164,6 +175,8 @@ def check_table(P):
             for port, v in (row.get(side) or {}).items():
                 if tn in P.types and (side, tn, port) not in _ports(P):
                     bad.append(f"{tn} {side} {port}")
+                if ("except_bits" in v or "db" in v) and not (v.get("except_bits") and v.get("db") and v.get("note")):
+                    bad.append(f"{tn} {side} {port}: an exception needs except_bits, db (sha of the measured database) and note (why)")
                 if "min" in v and v["min"] > v["max"]:
                     bad.append(f"{tn} {side} {port}: min {v['min']:g} > max {v['max']:g}")
     if bad:
@@ -285,6 +298,7 @@ def sdc_lines(P, tn):
     return (f"# clock.seam_sum: one time per seam for both sides, {len(lim['in'])} input(s), {len(lim['out'])} output(s), "
             f"{len(miss)} port(s) of finished neighbours without a built value\n"
             + "".join(f"# seam_sum NOT CHECKED: {m}\n" for m in miss + [f"{t} pin_lead_ps, its planned insertion is assumed" for t in missing_lead(P, tn)])
+            + "".join(f"# seam_sum EXCEPTION: {m}\n" for m in exceptions(P, tn))
             + "".join(f"{cmd} {k} {G.t_lib(v):.4f} -clock vclk [get_ports {{{' '.join(_sel(P, tn, p) for p in sorted(ps))}}}]\n" for (cmd, k, v), ps in sorted(grp.items())))
 
 

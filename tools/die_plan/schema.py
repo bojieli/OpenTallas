@@ -1593,7 +1593,8 @@ SCHEMA = {
                                                                            "properties": {"tt": {"type": "number"}, "ff": {"type": "number"}}}},
                 "built": {"type": "object", "additionalProperties": {"type": "object", "additionalProperties": False, "properties": {
                     side: {"type": "object", "additionalProperties": {"type": "object", "additionalProperties": False, "required": ["max"],
-                                                                      "properties": {"max": {"type": "number"}, "min": {"type": "number"}, "note": {"type": "string"}}}}
+                                                                      "properties": {"max": {"type": "number"}, "min": {"type": "number"}, "note": {"type": "string"}, "db": {"type": "string"},
+                                                                                     "except_bits": {"type": "array", "items": {"type": "integer", "minimum": 0}}}}}
                     for side in ("in", "out")} | {"note": {"type": "string"}, "zero": {"enum": ["clock pin"]}} | {
                     k: {"type": "object", "additionalProperties": False, "properties": {"tt": {"type": "number"}, "ff": {"type": "number"}}}
                     for k in ("planned_insertion_ps", "measured_clock_ps")}}}}},
