@@ -58,9 +58,43 @@ def test_schema_takes_the_row_and_refuses_a_typo():
     import jsonschema
     import schema
     s = schema.SCHEMA["properties"]["partition_types"]["additionalProperties"]["properties"]["pair_cdc"]
-    jsonschema.validate({"cells": [{"inst": "u_a", "cell": "ot_pair_strobe_tx"}], "ckrst": {"inst": "u_b"}}, s)
-    with pytest.raises(jsonschema.ValidationError):
-        jsonschema.validate({"cells": [{"inst": "u_a", "cell": "ot_pair_strobe"}]}, s)
+    jsonschema.validate({"elastic_depth": 16, "cells": [{"inst": "u_a", "cell": "ot_pair_strobe_tx"}], "ckrst": {"inst": "u_b"}}, s)
+    for bad in ({"elastic_depth": 16, "cells": [{"inst": "u_a", "cell": "ot_pair_strobe"}]}, {"ckrst": {"inst": "u_b"}}):
+        with pytest.raises(jsonschema.ValidationError):
+            jsonschema.validate(bad, s)
+
+
+ROOT = Path(__file__).resolve().parents[2]
+ON = ["OT_PAIR_ELASTIC"]
+
+
+def test_store_depth_is_the_same_everywhere_in_the_tree():
+    assert P.check_store({"elastic_depth": 16}, ON, ["-DOT_PAIR_ELASTIC"], ROOT) == 16
+    assert P.check_store(None, [], [], ROOT) is None
+
+
+@pytest.mark.parametrize("depth,td,ab,msg", [
+    (64, ON, ON, "depth differs"), (16, ON, ON + ["OT_PAIR_ELASTIC_DEPTH=64"], "depth differs"),
+    (16, [], ON, "missing in the type"), (16, ON, [], "missing in the as-built")])
+def test_store_check_stops(depth, td, ab, msg):
+    with pytest.raises(P.PairCdcError, match=msg):
+        P.check_store({"elastic_depth": depth}, td, ab, ROOT)
+
+
+@pytest.mark.parametrize("tool,name", [("rows_pair_elastic", "ENTRIES"), ("pair_link_latency", "DEPTH")])
+def test_a_tool_with_another_depth_stops(monkeypatch, tool, name):
+    P.check_store({"elastic_depth": 16}, ON, ON, ROOT)
+    monkeypatch.setattr(sys.modules[tool], name, 64)
+    with pytest.raises(P.PairCdcError, match="depth differs"):
+        P.check_store({"elastic_depth": 16}, ON, ON, ROOT)
+
+
+def test_rtl_with_another_default_stops(tmp_path):
+    f = tmp_path / P.LAND_FILE
+    f.parent.mkdir(parents=True)
+    f.write_text((ROOT / P.LAND_FILE).read_text().replace("OT_PAIR_ELASTIC_DEPTH 16", "OT_PAIR_ELASTIC_DEPTH 64"))
+    with pytest.raises(P.PairCdcError, match="depth differs"):
+        P.check_store({"elastic_depth": 16}, ON, ON, tmp_path)
 
 
 def test_port_form_equals_the_bump_ports():

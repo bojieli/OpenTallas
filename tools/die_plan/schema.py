@@ -2165,8 +2165,8 @@ SCHEMA["properties"]["partition_types"]["additionalProperties"]["properties"]["r
 # (bind.py, 0 added stages per copy; far branches also carry relay_depth sink rows)
 # KV-ROM pair link 12-25 (pair_cdc.py): cells of the forwarded epoch / reset pads, clock + reset receiver; absent = byte-identical
 SCHEMA["properties"]["partition_types"]["additionalProperties"]["properties"]["pair_cdc"] = {
-    "type": "object", "additionalProperties": False, "minProperties": 1, "properties": {
-        "note": {"type": "string"},
+    "type": "object", "additionalProperties": False, "required": ["elastic_depth"], "properties": {
+        "note": {"type": "string"}, "elastic_depth": {"enum": [16, 32, 64]},
         "cells": {"type": "array", "minItems": 1, "items": {"type": "object", "additionalProperties": False, "required": ["inst", "cell"],
             "properties": {"inst": {"type": "string", "minLength": 1}, "note": {"type": "string"},
                            "cell": {"enum": ["ot_pair_strobe_tx", "ot_pair_strobe_rx", "ot_pair_rst_rx"]}}}},
