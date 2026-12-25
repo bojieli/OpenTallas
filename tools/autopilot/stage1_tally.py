@@ -1229,11 +1229,11 @@ def publish_scan_requests(items, rows, swept):
 def die_fit_fits(path):
     """lanes/DIE-FIT.tsv (die, unit, stage1, signed, db 12 hex, verdict, ...) -> {(die, unit, db12)} of the rows whose verdict is FITS.  A missing file is an EMPTY set (no swap
     via a DIE-BOUND pin without a FITS row: fail closed), not 'no requirement'."""
-    out = set()
-    for f in tally_marks._lines(path):
-        if len(f) >= 6 and f[5].strip() == "FITS":
-            out.add((f[0].strip(), f[1].strip(), f[4].strip()))
-    return out
+    newest = {}
+    for f in tally_marks._lines(path):                  # PLAN-SUPERSEDE 12-25: the file only grows; the NEWEST (last) row of a (die, unit, db12) decides
+        if len(f) >= 6:
+            newest[(f[0].strip(), f[1].strip(), f[4].strip())] = f[5].strip()
+    return {k for k, v in newest.items() if v == "FITS"}
 
 
 WITHHOLD_ENV = "OT_COUNT_WITHHOLD_MDRC_WARN"       # COORD 12-22: withholding is a switch, default OFF until the list has been seen
