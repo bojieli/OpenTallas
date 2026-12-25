@@ -85047,3 +85047,13 @@ intel3: ok
 - 2026-12-25 08:51 PST DISK-WARN epyc14 /srv/opentallas-scratch2: only 97 GB free (warning steps 150/100/75 GB, alert floor 50 GB) (cron disk_rate.py; read-only)
 - 2026-12-25 08:51 PST DIED [hub-coord] ot-run oth-ubuntu-3763815-1798185116 on tolerant-swine: rc=1 after 32378 s, ended 08:51:28, log /srv/opentallas-scratch2/claude/hub-coord/lanes/evidence/OPEN-BOARD/S81-COL-1225/run/col_h10_r0_p4__t1__pvd8c0565f.route.log, cmd: --mem 100 --threads 16 --disk 40 --dir /srv/opentallas-scratch2/claude/S81-COL-WAVE/w/col_h10_r0_p4__t1__pvd8c0565f --hosts epyc8 -- env OT_ | class=DESIGN-FAIL cause=HEARTBEAT 1800s log=/srv/opentallas-scratch2/claude/S81-COL-WAVE/w/col_h10_r0_p4__t1__pvd8c0565f/kit/s2/eco/so
 - 2026-12-25 08:51 PST FLEET epyc13 hourly: dockerd D-state 2 of 220 threads; io PSI avg10=30.52 avg60=33.89; load 126.04
+- 2026-12-25 08:52 PST STATE [NOPROG-FIX-1115 -> COORD] NOPROG hourly 2026-12-25 08:52 PST: 133 running jobs, PROGRESSING 122, PLATEAU 0, SLOW 2, NO-PROGRESS 9, PAUSED 0 (this table is advisory; the separate noprog.timer watchdog (noprog_watchdog.py) PAUSES NO-PROGRESS jobs (fairshare hold of the exact unit; not a stop or kill), except that a standalone LEC container (no ot-heavy scope) is still docker-stopped, per-host log ~/.local/state/noprog/actions.jsonl); table lanes/NOPROG.tsv
+  NO-PROGRESS epyc13 odb otrun stage 15.7 h job 15.7 h: no new meaningful log line for 15.7 h; last: ot-heavy: admitted on mighty-parakeet as oth-ubuntu-662710-1798160958 after 1 s
+  NO-PROGRESS epyc9 srv out stage 14.0 h job 14.0 h: no new meaningful log line for 13.9 h; last: FPGATE pins 21321 coinciding 0
+  NO-PROGRESS epyc9 1217 f_lk_phase.eq_ok stage 12.4 h job 12.4 h: no new meaningful log line for 12.4 h; last: [induction step 18] Solving problem with 33599 variables and 103424 clauses..
+  NO-PROGRESS epyc13 lt net stage 7.1 h job 7.1 h: no new meaningful log line for 7.1 h; last: Time spent: 52% 2x read_rtlil (7 sec), 31% 2x write_verilog (4 sec), ...
+  NO-PROGRESS epyc13 kitc_132229 sta stage 2.1 h job 2.1 h: last event 1.1 h ago, log write 1.1 h ago (82836 lines), cpu idle (hung)
+  NO-PROGRESS epyc13 kitc_132229 sta stage 2.1 h job 2.1 h: last event 1.1 h ago, log write 1.1 h ago (82780 lines), cpu idle (hung)
+  NO-PROGRESS epyc13 plan_V3A1_c5_v3 - stage 0.0 h job 86.3 h: no stage log, cpu idle 0.0 cores, job 86.3 h (hung)
+  NO-PROGRESS epyc14 v3a3_rt - stage 0.0 h job 85.6 h: no stage log, cpu idle 0.0 cores, job 85.6 h (hung)
+  NO-PROGRESS intel3 v3a2_bind - stage 0.0 h job 86.3 h: no stage log, cpu idle 0.0 cores, job 86.3 h (hung)

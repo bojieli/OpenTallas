@@ -5955,3 +5955,13 @@ ot_input_holder only holds paths matching /srv/opentallas-scratch*/claude/<lane>
   NO-PROGRESS epyc13 plan_V3A1_c5_v3 - stage 0.0 h job 85.3 h: no stage log, cpu idle 0.0 cores, job 85.3 h (hung)
   NO-PROGRESS epyc14 v3a3_rt - stage 0.0 h job 84.6 h: no stage log, cpu idle 0.0 cores, job 84.6 h (hung)
   NO-PROGRESS intel3 v3a2_plan - stage 0.0 h job 85.3 h: no stage log, cpu idle 0.0 cores, job 85.3 h (hung)
+- 2026-12-25 08:52 PST STATE [NOPROG-FIX-1115 -> COORD] NOPROG hourly 2026-12-25 08:52 PST: 133 running jobs, PROGRESSING 122, PLATEAU 0, SLOW 2, NO-PROGRESS 9, PAUSED 0 (this table is advisory; the separate noprog.timer watchdog (noprog_watchdog.py) PAUSES NO-PROGRESS jobs (fairshare hold of the exact unit; not a stop or kill), except that a standalone LEC container (no ot-heavy scope) is still docker-stopped, per-host log ~/.local/state/noprog/actions.jsonl); table lanes/NOPROG.tsv
+  NO-PROGRESS epyc13 odb otrun stage 15.7 h job 15.7 h: no new meaningful log line for 15.7 h; last: ot-heavy: admitted on mighty-parakeet as oth-ubuntu-662710-1798160958 after 1 s
+  NO-PROGRESS epyc9 srv out stage 14.0 h job 14.0 h: no new meaningful log line for 13.9 h; last: FPGATE pins 21321 coinciding 0
+  NO-PROGRESS epyc9 1217 f_lk_phase.eq_ok stage 12.4 h job 12.4 h: no new meaningful log line for 12.4 h; last: [induction step 18] Solving problem with 33599 variables and 103424 clauses..
+  NO-PROGRESS epyc13 lt net stage 7.1 h job 7.1 h: no new meaningful log line for 7.1 h; last: Time spent: 52% 2x read_rtlil (7 sec), 31% 2x write_verilog (4 sec), ...
+  NO-PROGRESS epyc13 kitc_132229 sta stage 2.1 h job 2.1 h: last event 1.1 h ago, log write 1.1 h ago (82836 lines), cpu idle (hung)
+  NO-PROGRESS epyc13 kitc_132229 sta stage 2.1 h job 2.1 h: last event 1.1 h ago, log write 1.1 h ago (82780 lines), cpu idle (hung)
+  NO-PROGRESS epyc13 plan_V3A1_c5_v3 - stage 0.0 h job 86.3 h: no stage log, cpu idle 0.0 cores, job 86.3 h (hung)
+  NO-PROGRESS epyc14 v3a3_rt - stage 0.0 h job 85.6 h: no stage log, cpu idle 0.0 cores, job 85.6 h (hung)
+  NO-PROGRESS intel3 v3a2_bind - stage 0.0 h job 86.3 h: no stage log, cpu idle 0.0 cores, job 86.3 h (hung)
