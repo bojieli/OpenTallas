@@ -107103,3 +107103,4 @@ intel3: ok
   - 08:00Z epyc14 containers 2 containers exit=137 (names in ot-deaths.log) lane=? | last: otc-3532764-5529 exit=137 oth-ubuntu-3527959-1798184599
   - 08:05Z intel2 containers 2 containers exit=137 (names in ot-deaths.log) lane=? | last: lp-tt-1940232 exit=137 oth-ubuntu-1900018-1798185491
   - 08:10Z intel3 containers 4 containers exit=137 (names in ot-deaths.log) lane=? | last: otc-1424828-14251 exit=137 oth-ubuntu-1423430-1798185825
+- 2026-12-25 00:18 PST DIED [S81-LEAF] ot-run otrun-outgoing-giraffe-448422 on outgoing-giraffe: rc=78 after 6 s, ended 08:18:32, log none, cmd: --hosts epyc8 --strict-host --dir /srv/opentallas-scratch2/claude/S81-LEAF-PATHS/ls --mem 12 --threads 8 -- python3 /srv/opentallas-scratch2 | class=NOT-RUN cause=NOT-RUN SETUP: NOT-RUN SETUP missing input /srv/opentallas-scratch2/claude/S81-LEAF-PATHS/ls/o
