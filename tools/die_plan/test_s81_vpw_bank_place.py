@@ -198,3 +198,45 @@ def test_vpw_bank_aff_types_exports_only_listed_types():
     assert gen_phys._vpw_bank_aff(b, "ot_s81sl_leaf__t31") == ["export OT_S81_VPW_BANK_AFF = 1"]
     assert gen_phys._vpw_bank_aff(b, "ot_s81sl_leaf__t3") == []
     assert gen_phys._vpw_bank_aff({}, "ot_s81sl_leaf__t31") == []
+
+
+def _group(tmp_path, names):
+    """the names that the written group rule puts on one tap, matched by Tcl itself as the CTS step does"""
+    src = "set ::env(OT_TAP_GROUP_RE) {}\nsource vpw_bank_clock.tcl\nforeach n [split [read stdin] \\n] {if {$n ne {} && [regexp $::env(OT_TAP_GROUP_RE) $n]} {puts $n}}\n"
+    (tmp_path / "match.tcl").write_text(src)
+    r = subprocess.run(["tclsh", "match.tcl"], input="\n".join(names), text=True, capture_output=True, cwd=tmp_path)
+    assert r.returncode == 0, r.stderr
+    return r.stdout.splitlines()
+
+
+@pytest.mark.parametrize("env, text", [({}, None), ({"OT_S81_VPW_XR_MID": "600:500"}, "no g_xr, skipped")])
+def test_the_per_bank_xr_copies_are_not_in_the_tap_group(tmp_path, env, text):
+    """XRB on (S81-LEAF 12-25): 2 x 907 copies plus the 540 shared FFs would sit on one tap, limit 600.  With and without XR_MID; the copies keep their bank sites."""
+    r = _run(tmp_path, AFF, {"OT_S81_VPW_BANK_AFF": "1", **env})
+    assert r.returncode == 0, r.stdout + r.stderr
+    names = list(_sites(tmp_path))
+    assert len(names) == 7 and sum("g_xrb" in n for n in names) == 2
+    got = _group(tmp_path, names)
+    assert len(got) == 5 and not any("g_xrb" in n for n in got)
+    assert "2 g_xrb FFs are not in the tap group" in r.stdout and "g_xrb" not in "".join(_group(tmp_path, [n.replace("\\", "") for n in names]))
+    assert (text in r.stdout) if text else ("XR_MID" not in r.stdout)
+
+
+def test_without_xrb_the_group_file_is_the_old_one(tmp_path):
+    """byte for byte, in both forms"""
+    head = ('if {[info exists ::env(OT_TAP_GROUP_RE)] && $::env(OT_TAP_GROUP_RE) ne "" && $::env(OT_TAP_GROUP_RE) ne {^(.*[._/]vp[._/]g_wr1[._/]u_w)[._/]}} '
+            '{error "OT_VPW_BANK conflicts with an existing clock group; combine groups explicitly"}\n')
+    for env, tail in (({}, ""), ({"OT_S81_VPW_XR_MID": "600:500"}, "(?!g_xr[._/])")):
+        d = tmp_path / ("m" if env else "p")
+        d.mkdir()
+        assert _run(d, XR_FAR, env).returncode == 0
+        got = (d / "vpw_bank_clock.tcl").read_text().splitlines(True)
+        assert "".join(got[:2]) == head + "set ::env(OT_TAP_GROUP_RE) {^(.*[._/]vp[._/]g_wr1[._/]u_w)[._/]" + tail + "}\n" and len(got) == 3
+
+
+def test_a_real_leaf_stays_under_600_registers_on_the_tap(tmp_path):
+    """the counts of a leaf with XRB: 540 shared FFs and 907 copies per bank; one tap takes at most 600"""
+    assert _run(tmp_path, AFF).returncode == 0
+    u = "u_bound.u_u_lf4_u_vp_g_wr1_u_w."
+    names = [f"{u}wdo_q[{i // 270}][{i % 270}]$_DFF_P_" for i in range(540)] + [f"{u}g_xrb.g_b[{b}].sw_d_q[{i}]$_DFF_P_" for b in (0, 1) for i in range(907)]
+    assert len(names) == 2354 and len(_group(tmp_path, names)) == 540 <= 600

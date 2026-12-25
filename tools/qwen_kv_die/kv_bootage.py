@@ -60,7 +60,12 @@ if WIDE:
 # VPORT_RT WIDE (TOKEN 12-09, KV-AREA/COORD P1): OT_KV_VPORT_RT=<n> raises the vport RT bound 95 -> n (n <= 239: SLM = DQ + RT + 1 <= 255 with DQ 15; 159 = the planned value, delay line 64 stages deeper per vport; no die-cfg word or image change: the RT field is already 8 bit).  Default off: every text unchanged.
 VPORT_RT_BOUND = int(os.environ.get('OT_KV_VPORT_RT', '95'))
 assert 95 <= VPORT_RT_BOUND <= 239, 'OT_KV_VPORT_RT must be 95..239 (SLM = DQ + RT + 1 <= 255)'
-BOUNDS = dict(PV_LEAD=63, F_DLY=127, D_QK=255, D_RL=511 if WIDE else 255, VPORT_RT=VPORT_RT_BOUND, VPORT_DQ=15,
+# VPORT_DQ (DIE-KV 12-25): OT_KV_VPORT_DQ=<n> raises the request wait bound 15 -> n.  DQ is the rest of the common response time minus a
+# port's own way, so near and far ports of a wide plan differ by about 100.  Both fields stay 8 bit; plan n30 uses DQ 104 / RT 150.
+# tools/die_plan/vport_limits.py stops a bind whose lanes exceed the bound port's own DQ / RT.
+VPORT_DQ_BOUND = int(os.environ.get('OT_KV_VPORT_DQ', '15'))
+assert 15 <= VPORT_DQ_BOUND and VPORT_DQ_BOUND + VPORT_RT_BOUND + 1 <= 255, 'OT_KV_VPORT_DQ must be >= 15 and DQ + RT + 1 <= 255 (8 bit slot index)'
+BOUNDS = dict(PV_LEAD=63, F_DLY=127, D_QK=255, D_RL=511 if WIDE else 255, VPORT_RT=VPORT_RT_BOUND, VPORT_DQ=VPORT_DQ_BOUND,
               PV_FIRST_INPUT_AGE=511 if WIDE else 255)
 MIN = dict(PV_LEAD=0, F_DLY=1, D_QK=0, D_RL=0, VPORT_RT=1, VPORT_DQ=0, PV_FIRST_INPUT_AGE=1)
 NAGE = 19

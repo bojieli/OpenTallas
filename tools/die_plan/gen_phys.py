@@ -4484,8 +4484,9 @@ def plain_seam_split(P, only=None):
     external in-budget is <= rx_in_max_ps and the in-face path keeps the freed setup for its hold pads (the window shift
     cancels against the early capture tap, so the raw cap is what the face path gains).  The cut is taken from the
     sender only where the sender bus is an ft slot output (registered: its last station) and every die port of that
-    sender type bus is a plain lane: output max = T - the largest receiver input max of those ports.  Any other sender
-    keeps its budget, so O + I <= T holds on every seam.  -> {"in": {type: {port: ps}}, "out": {type: {port: ps}}}.
+    sender type bus is a plain lane: output max = T - the smallest receiver input max of those ports.  Any other sender
+    keeps its budget.  A seam is safe when T - O <= I, O + I >= T (the sender's latest arrival is not later than the receiver
+    assumes): an ordinary-bus sender into a cut receiver does NOT get there with this key alone, clock.seam_sum (seam_sum.py) does.  -> {"in": {type: {port: ps}}, "out": {type: {port: ps}}}.
     only=TYPE (FLOW-SPEED 12-01): the caller reads that type's rows alone ("in"[TYPE], "out"[TYPE]), which depend only on the die
     ports it receives or sends, so only those ports' receiver types have their tap grids solved (one type's kit generation solved
     every receiver type of the die, about 6 of its 8 minutes on S81)."""
@@ -4529,7 +4530,7 @@ def plain_seam_split(P, only=None):
     rout = {}
     for (st, sb), rx in sorted(src.items()):
         if all(p for _r, _b, p in rx):
-            v = round(T - max(rin.get(r, {}).get(b, full) for r, b, _p in rx), 4)
+            v = round(T - min(rin.get(r, {}).get(b, full) for r, b, _p in rx), 4)
             if v > sh * T + 1e-6:
                 rout.setdefault(st, {})[sb] = v
     res = {"in": rin, "out": rout}
@@ -4987,6 +4988,11 @@ def tap_window_io_shift(P, tn=None):
 def hold_out_min_sdc_ps(P, tn=None):
     """the output min delay WRITTEN in the kit SDC / gate / sign-off overlay: contract hold_out_min_ps + window."""
     return hold_out_min_ps(P, tn) + tap_window_io_shift(P, tn)[1]
+
+
+def net_load_mode(P):
+    """warn on every die: so far the limits have only been seen to catch one bad kit, not to pass good ones.  `stop` waits for passing runs on counted databases (PR-REVIEW, #1418)"""
+    return "warn"
 
 
 def hold_in_min_ps(P, tn=None):
@@ -6194,6 +6200,8 @@ def sdc(P, tn, pins, bit0=frozenset()):
     # at kit level).  0 = the neighbour's face flop holds at the budgeted insertion; tightening only.
     out += (f"set_output_delay -min {t_lib(hold_out_min_sdc_ps(P, tn)):.4f} -clock vclk [all_outputs]\n")
     out += die_sta_sdc_lines(P, tn, "outputs")
+    import seam_sum                      # clock.seam_sum: one time per seam for both sides; absent: nothing
+    out += seam_sum.sdc_lines(P, tn)
     import reset_tree as RT
     fp = RT.pad_false_path_pins(P, tn)
     if fp:
@@ -6223,7 +6231,11 @@ def sdc(P, tn, pins, bit0=frozenset()):
                 + "\n".join(ml) + "\n")
     import pad_clock as PC
     import sdc_bit0
-    return sdc_bit0.bit0_get_ports(PC.sdc(P, tn, out), frozenset(bit0) & clock_port_names(P, tn))
+    out = PC.sdc(P, tn, out)
+    bad = seam_sum.check_sdc(P, tn, out)
+    if bad:
+        raise ValueError("clock.seam_sum: the finished constraints do not hold the seam table: " + "; ".join(bad[:10]))
+    return sdc_bit0.bit0_get_ports(out, frozenset(bit0) & clock_port_names(P, tn))
 
 
 def clock_port_names(P, tn):
@@ -10141,7 +10153,7 @@ def write_type_kit(P, tn, out, rtl_files, util=0.5, proof=False, root=None, hold
         for _row in _CPA.stage_kit_cfg7_obs(kd, {m: kd / "macros" / f.name for m, f in _cfg7_src.items()}, _cfg7_src):
             print("OT_CFG7_NET1454_OBS type %s: %s" % (tn, json.dumps(_row)))
         import core_view_db as _CVD        # CORE-CUTS 12-25: the views without cut blockages let a parent via land beside a core cut; last step on macros/*.lef
-        _CVD.stage_kit(kd)
+        _CVD.stage_kit(kd, sources={Path(_CR.resolve(lf, base)).name: _CR.resolve(lf, base) for _i, _m, lf, *_r in macros if lf})
     srcs = []
     for f in rtl_files:
         dst = kd / "rtl" / Path(f).name
@@ -10720,6 +10732,8 @@ def write_type_kit(P, tn, out, rtl_files, util=0.5, proof=False, root=None, hold
            # KW-FIX-13 11-05: opt-in per item (item_env, commas for spaces), e.g. -noshare where yosys share does not finish
            *([f"export SYNTH_ARGS = {os.environ['OT_SYNTH_ARGS'].replace(',', ' ')}"] if os.environ.get("OT_SYNTH_ARGS") else []),
            f"export OT_HOLD_IN_MIN = {t_lib(hold_in_min_ps(P, tn)):.4f}",
+           # S81-LINT / PVSO 12-25: net_load_gate.tcl reads 4_cts.odb: a counting s81 kit stops on an input net over 32 loads or 0.3 pF, every other kit only reports it
+           f"export OT_NET_LOAD_GATE = {net_load_mode(P)}",
            # DIE-HEAD-59 11-03: opt-in per item (kit_wave item_env reaches gen only): hold_gate.tcl stop base
            *([f"export OT_HOLD_STOP_PS = {os.environ['OT_HOLD_STOP_PS']}"] if os.environ.get("OT_HOLD_STOP_PS") else []),
            # OWNER 11-13 R-MINIMAL / EXPERT-REVIEW-3 (B) (PROFILE-1): in-kit stops that end a build before route are ADVISORY
@@ -11577,6 +11591,10 @@ puts "OT_CLAND preserved $cland_refirm legally packed cells FIRM through DPL"
     _ec = edge_clock_pins(P, tn)
     if _ec:
         bud["clock"]["edge_clocks"] = [dict(name=n, xy=[x, y], period_mult=m) for n, x, y, m in _ec]
+    import hard_clock_source as _HCS
+    _hc = _HCS.sources(P, tn)
+    if _hc:      # only a type with a clock from a hard-macro output (legacy_gate.declared_periods reads it); every other budget.json unchanged
+        bud["clock"]["hard_clock_sources"] = list(_hc.values())
     # DH56-IOHP 11-03: a plan clock.ring_hold kit takes the measured sender min on its forwarded ring inputs
     # (sdc_lint._io_hold_ctx hold_in_min_ports_ps), so signoff.py applies the same parent obligation; without the plan
     # digest here that obligation could never be met (io_hold_qualification: 'parent plan differs').
@@ -11686,6 +11704,7 @@ puts "OT_CLAND preserved $cland_refirm legally packed cells FIRM through DPL"
         shutil.copyfile(Path(__file__).with_name("hop_census.py"), kd / "hop_census.py")
         (kd / "hop_census.on").write_text(_hc + "\n")
     shutil.copyfile(Path(__file__).with_name("hold_gate.tcl"), kd / "hold_gate.tcl")
+    shutil.copyfile(Path(__file__).with_name("net_load_gate.tcl"), kd / "net_load_gate.tcl")
     # LEC 10-24: RTL vs synthesised netlist equivalence (run_kit.sh, right after face_guard; NOT EQUIVALENT stops)
     shutil.copyfile(Path(__file__).with_name("lec.py"), kd / "lec.py")
     # FLOW-21 / COORD 11-01: the pre-route LEC runs beside place/CTS/route (lec_async.sh, OT_LEC_ASYNC=0 = inline)
@@ -13206,6 +13225,12 @@ docker run --rm --name "$NAME" --cpus="$CPUS" --memory="${MEMC}g" --memory-swap=
     rm -f \"\$C.pg_tmp\"; if [ \$pgrc -ge 128 ]; then echo \"OT_PREGRT_FF_HOLD CRASH step rc \$pgrc (pregrt_ff_hold.log): the tool died (signal \$((pgrc-128))); 4_cts.odb is the UNREPAIRED copy and is not sent to GRT\" | tee -a /work/pregrt_ff_hold_fallback.log; echo \"FAIL_POSTCTS pregrt_ff_hold crashed rc \$pgrc (pregrt_ff_hold.log): no unrepaired 4_cts.odb goes to GRT\" | tee -a /work/FAIL_POSTCTS; rc=9; \
     elif [ \$pgrc != 0 ]; then echo \"OT_PREGRT_FF_HOLD FALLBACK step rc \$pgrc (pregrt_ff_hold.log): 4_cts.odb unchanged, the in-flow GRT hold repair takes the whole debt\" | tee -a /work/pregrt_ff_hold_fallback.log; echo \"PREGRT_HOLD_FALLBACK tool rc \$pgrc: 4_cts.odb unchanged (pregrt_ff_hold.log)\" | tee -a /work/pregrt_ff_hold_fallback.log; \
     elif grep -q 'OT_PREGRT_FF_HOLD FALLBACK' /work/pregrt_ff_hold.log; then grep -h 'OT_PREGRT_FF_HOLD FALLBACK' /work/pregrt_ff_hold.log | tail -1 | sed 's/^.*OT_PREGRT_FF_HOLD FALLBACK */PREGRT_HOLD_FALLBACK guard /' | tee -a /work/pregrt_ff_hold_fallback.log; fi; fi; \
+  if [ \$rc = 0 ] && [ -z \"\$G5X\" ] && { [ $GOAL = cts ] || [ $GOAL = grt ] || [ $GOAL = route ] || [ $GOAL = finish ]; } && grep -Eq '^export OT_NET_LOAD_GATE = (stop|warn)' /work/config.mk; then \
+    PLIBS=\"\$(\$M print-BC_LIB_FILES 2>/dev/null | sed -n 's/^BC_LIB_FILES *[:=] *//p')\" ODB=\"\$(ls /work/run/results/asap7/*/base/4_cts.odb 2>/dev/null | head -1)\" PLATFORM_DIR=/OpenROAD-flow-scripts/flow/platforms/asap7 OUT=/work/net_load.tsv \
+      LAYER_PARASITICS_FILE=\$(sed -n 's/^export LAYER_PARASITICS_FILE = //p' /work/config.mk) openroad -exit /work/net_load_gate.tcl > /work/net_load.log 2>&1; nlrc=\$?; grep -h OT_NET_LOAD /work/net_load.log | tail -1; \
+    if [ \$nlrc != 0 ]; then NLW='NOT CHECKED, the step did not finish (net_load.log)'; [ \$nlrc = 3 ] && NLW='input nets above the limit without a buffer tree (net_load.tsv)'; \
+      if grep -q '^export OT_NET_LOAD_GATE = stop' /work/config.mk; then echo \"FAIL_POSTCTS net load after CTS: \$NLW\" | tee -a \$( [ -f /work/probe_through.on ] && echo /work/PROBE_STOPS.log || echo /work/FAIL_POSTCTS); [ -f /work/probe_through.on ] || rc=4; \
+      else echo \"WARN net load after CTS: \$NLW\" | tee -a /work/net_load_warn.log; fi; fi; fi; \
   CA=\$(stat -c %Y \$(ls /work/run/results/asap7/*/base/4_cts.odb 2>/dev/null | head -1) 2>/dev/null); CS=1; [ -z \"\$OT_S1\" ] && CS=2; if [ \$rc = 0 ] && [ -n \"\${CTSRAN:-}\" ] && [ -n \"\$CA\" ] && [ \"\$CM\" != \"\$CB\" ]; then echo \"stage=\$CS odb_mtime=\$CA\" > /work/4_cts.stage; fi; \
   HM=; if [ \$rc = 0 ] && [ -z \"\$OT_S1\" ] && [ ! -f /work/HOLD_SKIPPED_SETUP ]; then HMR=\$(\$M print-OT_HOLD_FF_MARGIN 2> /work/hold_margin_read.log); hmr=\$?; \
     if [ \$hmr != 0 ]; then cat /work/hold_margin_read.log; echo 'FAIL_POSTCTS hold margin Make read' | tee -a /work/FAIL_POSTCTS; rc=9; \
@@ -14389,6 +14414,9 @@ def write_phys(raw, out, rtl_root=None, types=None, util=0.5, proof=False, kit_r
         if kit_rtl and tn in kit_rtl and (Path(kit_rtl[tn]).parent/'kit_topology.json').is_file():
             import kit_topology
             kit_topology.stage_inventory(Path(kit_rtl[tn]).parent,kits[-1],top=t['module'])
+        if kit_rtl and tn in kit_rtl:           # BIND-RELEASE 12-25: the bind's record of the released files goes with the kit
+            import bind_release
+            bind_release.to_kit(Path(kit_rtl[tn]).with_name("kit_rtl.json"), kits[-1])
         if foreign_errs:
             S.write_foreign_receipt(kits[-1], _plan_sha(raw, plan_path), foreign_errs)
         if kit_rtl and tn in kit_rtl:           # TORN-WORD-SCOPED 12-25: the kit of a trial bind with torn svc words is never counted
@@ -14396,6 +14424,12 @@ def write_phys(raw, out, rtl_root=None, types=None, util=0.5, proof=False, kit_r
             _dnc = json.loads(_kj.read_text()).get("do_not_count") if _kj.is_file() else None
             if _dnc:
                 S.mark_do_not_count(kits[-1], f"the bind is marked DO_NOT_COUNT ({_dnc.get('flag')})", _dnc.get("findings") or [])
+            import bind_gate_scope as GSC            # GATE-SCOPE 12-25: findings the plan gate of a bind of some types did not judge go with the kit
+            if GSC.kit_rtl_to_kit(_kj, kits[-1]):
+                print(f"GATE-SCOPE {tn}: the bind's plan gate left findings on other types unjudged ({GSC.NOTE} in the kit); sign-off needs a later full gate")
+        if os.environ.get("OT_PLAN_GATE_PRE") == "warn":        # GATE-WARN 12-25 (COORD): also without a bind record that says so
+            import svc_arrival_check as SAC
+            S.mark_do_not_count(kits[-1], "this kit was generated with OT_PLAN_GATE_PRE=warn", [SAC.gate_warn_line(_plan_sha(raw, plan_path))])
         if overlay_receipt:
             (Path(kits[-1]) / "type_overlay.json").write_text(json.dumps(overlay_receipt, indent=1, sort_keys=True) + "\n")
         if tn in macro_paths:

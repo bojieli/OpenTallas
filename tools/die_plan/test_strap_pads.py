@@ -78,6 +78,32 @@ def test_a_pad_without_table_value_needs_the_wanted_depth():
     assert hit[(1, "x", 2)][3] == 5 and B.sinks[(1, "x", 2)][7] == 9        # the table wins where it has a pad
 
 
+@pytest.mark.parametrize("msb,ok", [(6, True), (5, False), (3, False), (7, False)])
+def test_a_ring_port_must_be_seven_bits(msb, ok):
+    t = (f"module m (\n    input wire clk,\n    input wire [{msb}:0] strap_r8pad_i_s_0,\n    input wire a, output wire q);\n"
+         "    ot_dp_dly_ram_cnt #(.W(1)) u_r8b_x_s0 (.clk(clk), .strap_cnt(strap_r8pad_i_s_0), .d(a), .q(q));  // strap_pads ring\nendmodule\n")
+    assert LEC.structure_ok(t) is ok
+
+
+def test_a_bit_that_owes_die_stages_is_refused():
+    B = _binder({"a": [9] * 4}, [dict(ROW, bits=[[1, 2]])])
+    B.die_bits = {(1, "x", 3): 2}                    # another bit: no matter
+    assert SP.plan_sites(B, {"T": ["a"]}, bind.short_id)[0]
+    B.die_bits = {(1, "x", 2): 2}
+    with pytest.raises(ValueError, match=r"i_s\[2\] also owes die stages"):
+        SP.plan_sites(B, {"T": ["a"]}, bind.short_id)
+
+
+def test_the_older_strap_sites_leave_claimed_bits_alone():
+    B = _binder({"a": [9] * 4, "b": [12] * 4}, [dict(ROW, bits=[[0, 1]])])
+    B.errors = []
+    B.r8_strap_sites({"T": ["a", "b"]})
+    assert {k[2] for k in B.r8sp} == {0, 1, 2, 3}    # without the claim every bit is offered
+    B.strap_pad_bits = SP.plan_sites(B, {"T": ["a", "b"]}, bind.short_id)[:2]
+    B.r8_strap_sites({"T": ["a", "b"]})
+    assert {k[2] for k in B.r8sp} == {2, 3} and [r["bits"] for r in B.r8_sites["T"].values()] == [[2, 3]] and not B.errors
+
+
 @pytest.mark.parametrize("pad,row,msg", [
     (3, ROW, r"pad 3 is outside 4\.\.130"), (131, ROW, r"pad 131 is outside 4\.\.130"), (8, dict(ROW, form="registers"), r"outside 0\.\.7"),
     (9, dict(ROW, bits=[[0, 4]]), "outside the 4-bit bus"), (9, dict(ROW, bits=[[0, 2], [2, 3]]), "named twice"),

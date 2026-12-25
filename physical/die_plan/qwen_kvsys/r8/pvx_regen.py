@@ -176,8 +176,8 @@ def col_table(V, COL, r8, min_pad, src):
                              pad_flops_cmd=flops["cmd"], pad_flops_flag=flops["flag"], pad_flops=flops["cmd"] + flops["flag"]))
 
 
-def v_table(V, VP, r8, e_min_pad, src, residual=None):
-    rows = VP.rule(V, e_min_pad)
+def v_table(V, VP, r8, e_min_pad, src, extra, head, residual=None):
+    rows = VP.rule(V, extra, e_min_pad)
     out, flops = [], collections.Counter()
     emin = None
     residual = residual or {}
@@ -192,10 +192,10 @@ def v_table(V, VP, r8, e_min_pad, src, residual=None):
         if add:
             out.append(dict(x, pad=x["pad"] + add, landed=m["target"], pv_v_pad=add))
             flops[m["kind"]] += add * m["bits"]
-    return dict(schema="opentallas.die_plan.r8_extra.v1", die="qwen_kvsys", kind="kv_pv_v_landing", source_bind=src,
+    return dict(schema="opentallas.die_plan.r8_extra.v1", die="qwen_kvsys", kind="kv_pv_v_landing", **head, source_bind=src,
                 source_r8_sha256=hashlib.sha256(json.dumps(r8, sort_keys=True).encode()).hexdigest(),
-                note=("DIE-KV-16 PV V-word landing: every bank V-D-H = 0 (V vs its command vs its vport header, as-built "
-                      "relative timing); astk pe2 one offset per source.  Law code r8/kv_pv_v_pads.py rule() | FABLE-FIX-KV-PV 11-19: "
+                note=("DIE-KV-16 PV V-word landing: every bank V-D-H = the stages inserted into its command strip (V vs its command vs its "
+                      "vport header, reference = source RTL); astk pe2 one offset per source.  Law code r8/kv_pv_v_pads.py rule() | FABLE-FIX-KV-PV 11-19: "
                       f"re-derived by pvx_regen.py on the col-padded commands (composite names mapped back; --e-min-pad {int(e_min_pad)}"
                       + (f"; {sum(1 for v_ in residual.values() if v_)} V members keep the V-D-H residual of the table of record "
                          f"{sorted(set(v_ for v_ in residual.values() if v_))}" if any(residual.values()) else "") + ")"),
@@ -228,6 +228,10 @@ def main(argv=None):
                     help="the tables of record and the land_r8 table they stand on: every V member keeps the V-D-H residual it has "
                          "in the table of record (the 7p V table carries -5 on 488 members of vports _1 / _2 that the tree's rule() "
                          "does not produce; its generator p7/kv7p_pvx.py is lost, so the residual is carried, not re-derived)")
+    ap.add_argument("--plan", required=True, help="plan file the tables are for (its sha256 goes into plan_binding)")
+    ap.add_argument("--netlist", help="die netlist .v / .v.gz (default: asbuilt.netlist)")
+    ap.add_argument("--own-vport", help="V table of `kv_pv_v_pads.py pads` on a full bind of this plan: its INNER: rows (V words of a bank's own partition, which "
+                                        "an R8 table cannot hold) go into OUT_V")
     ap.add_argument("--src", default="", help="text for source_bind")
     a = ap.parse_args(argv)
     tree = Path(a.tree).resolve()
@@ -244,6 +248,18 @@ def main(argv=None):
         print(f"PVX_REGEN FAIL EMPTY: no pvw_<c>__u_s<k>_b<b> bank members in the R8 view ({len(V.rows)} rows, {V.unmapped} unmapped composite bits): "
               "wrong R8 table / compose file for this bind; nothing written")
         return 3
+    nl = Path(a.netlist) if a.netlist else tree / (ab["netlist"][0] if isinstance(ab["netlist"], list) else ab["netlist"])
+    nl_text = VP.read_netlist(nl)
+    extra, groups = VP.strip_extra(nl_text)
+    plan_sha = hashlib.sha256(Path(a.plan).read_bytes()).hexdigest()
+    head = VP.head(plan_sha, groups, nl_text)
+    inner, own, cover = [], None, None
+    if a.own_vport:
+        t = json.load(open(a.own_vport))
+        if (t.get("plan_binding") or {}).get("plan_sha256") != plan_sha or t.get("pv_rule") != head["pv_rule"]:
+            print(f"PVX_REGEN FAIL OWN-VPORT: {a.own_vport} is for plan {t.get('plan_binding')} rule {t.get('pv_rule')}, this run for {head}; nothing written")
+            return 3
+        inner, own, cover = [m for m in t["members"] if m["id"].startswith("INNER:")], t.get("own_vport"), t.get("coverage")
     rep = dict(view_members=len(V.rows), unmapped_composite_bits=V.unmapped, extra_first={})
     for f in a.extra_first:
         rep["extra_first"][f] = V.apply(json.load(open(f)))
@@ -260,14 +276,14 @@ def main(argv=None):
             raise SystemExit("pvx: the column table of record is not reproduced on its own R8 table: no basis for the V residual")
         VO.apply(o_col)
         rec = {m["id"]: m["landed"] for m in o_v["members"]}
-        for r_ in VP.rule(VO, 0):
+        for r_ in VP.rule(VO, extra, 0):
             residual[r_["_id"]] = rec.get(r_["_id"], VO.by_id[r_["_id"]]["landed"]) - r_["target"]
         rep["record_residual_hist"] = dict(collections.Counter(str(v_) for v_ in residual.values()))
         rep["record_residual_kinds"] = dict(collections.Counter(re.search(r"\.(pv2|pe2)\[", k).group(1) for k, v_ in residual.items() if v_))
-    vt = v_table(V, VP, r8, a.e_min_pad, a.src or str(a.r8), residual)
+    vt = v_table(V, VP, r8, a.e_min_pad, a.src or str(a.r8), extra, head, residual)
     rep["v"] = vt["summary"]
     V.apply(vt)
-    chk = VP.rule(V, 0)
+    chk = VP.rule(V, extra, 0)
     rep["v_d_h_bad_after"] = sum(1 for r_ in chk if r_["vdh"] != residual.get(r_["_id"], 0))
     rep["banks"] = len({r_["sink"] for r_ in chk})
     if a.check_col:
@@ -277,6 +293,10 @@ def main(argv=None):
     if (not col["members"] or not vt["members"]) and not a.allow_empty:
         print(f"PVX_REGEN FAIL EMPTY: col members {len(col['members'])}, v members {len(vt['members'])}; nothing written (EMPTY-GUARD-1125)")
         return 3
+    col["plan_binding"] = head["plan_binding"]
+    vt["members"] += inner
+    vt["own_vport"], vt["coverage"] = own, cover
+    rep["own_vport"] = own or "NOT CHECKED: no --own-vport table; bind.py refuses the V table without it"
     Path(a.out_col).write_text(json.dumps(col, indent=1) + "\n")
     Path(a.out_v).write_text(json.dumps(vt, indent=1) + "\n")
     print("PVX_REGEN " + json.dumps(rep))

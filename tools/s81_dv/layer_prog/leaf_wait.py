@@ -36,7 +36,7 @@ STEP = 4                 # ot_s81sl_vq: leaf k drives its beats 4 k cycles after
 XB = 20                  # XB beat after the XQ beat of the same leaf (vq)
 BEAT = 4                 # cycles of one beat at the router input
 WAIT_LSB = 96            # XFIN_GO body: leaf k = [96 + bits * k +: bits], the rest up to 159 is 0
-WAIT_BITS_MAX = 12       # five fields in the free 64 bits
+WAIT_BITS_MAX = 10       # the wait input of ot_s81sl_rbw is 5 x 10 bits (the command body would hold 12)
 
 
 class LeafWaitError(ValueError):
@@ -51,6 +51,8 @@ def _int(x, what, low=0):
 
 def body_bits(waits, bits):
     """the wait field of an XFIN_GO body (mode NORM)"""
+    if _int(bits, "width of a wait") > WAIT_BITS_MAX:
+        raise LeafWaitError(f"waits of {bits} bits, the wait block takes {WAIT_BITS_MAX} at most")
     if len(waits) != 5:
         raise LeafWaitError('five waits required')
     out = 0
