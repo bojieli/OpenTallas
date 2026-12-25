@@ -1,0 +1,26 @@
+{
+ "parent_def": "/srv/opentallas-scratch2/claude/QC-KRUN/mdrc_clc6d66f5b/in/6_final_odb.def",
+ "parent_def_sha256": "4e7eb7b26c7e906ab8dd375ede15d19cc3dc82034e739191aca73df025834c38",
+ "allow_empty": "(^|>)ot_(sram|rom)_.*$",
+ "halo_um": 1.0,
+ "deck": "beol",
+ "cores": [
+  "qfd_qc_su_lane_w_l4",
+  "qfd_qc_su_lane_w_l5",
+  "qfd_qc_su_lane_w_l6",
+  "qfd_qc_su_lane_w_l7"
+ ],
+ "tool_sha256": "3113669bcc8d48ebf1368170199473743776414c26104140a8b7ed560ed27e35",
+ "core_sha256": {
+  "qfd_qc_su_lane_w_l4": "b679baa414c588ccf05d7ee5e3ff10367ae7d2b67d2c51f98138990034a1f96d",
+  "qfd_qc_su_lane_w_l5": "a9b3f61a406d89666e0b4113881f29b73fa0907a082c7a9274a606c629ba0bb1",
+  "qfd_qc_su_lane_w_l6": "1e3fb02dcaea503d2f881fc9e547a1e9126565503e0fad658b8b09b32d61c7f7",
+  "qfd_qc_su_lane_w_l7": "e779126ba032ee9a6d853d4938dae4a1a707770e00bd1c2822c1e9c25a70baee"
+ },
+ "core_db_sha256": {
+  "qfd_qc_su_lane_w_l4": "b679baa414c588ccf05d7ee5e3ff10367ae7d2b67d2c51f98138990034a1f96d",
+  "qfd_qc_su_lane_w_l5": "a9b3f61a406d89666e0b4113881f29b73fa0907a082c7a9274a606c629ba0bb1",
+  "qfd_qc_su_lane_w_l6": "1e3fb02dcaea503d2f881fc9e547a1e9126565503e0fad658b8b09b32d61c7f7",
+  "qfd_qc_su_lane_w_l7": "e779126ba032ee9a6d853d4938dae4a1a707770e00bd1c2822c1e9c25a70baee"
+ }
+}
