@@ -106197,3 +106197,15 @@ intel3: ok
 - OPS-LANE 20:33 PST trend: epyc10 scratch2 197488 MB (floor 50 GB), epyc14 scratch2 360028 MB (floor 150 GB). ALARM epyc10 fell 100 GB in 30 min; du diff: snapshot /home/ubuntu/.local/state/disk-snapshots/civil-redfish-2026-12-25.tsv;
 - 2026-12-24 20:33 PST RENDER [SMELL-WATCH -> KV-INT-R3, COORD; cc KV-INT-R3] 1 checkpoint render(s) started: kv3_pv_v3e PLACE-GP on epyc14: epyc14:/srv/opentallas-scratch2/claude/KV-PV-REBUILD/pvkit_1224/kv3_pv_v3e_sp/c5_v3e_sp/gen/kv3_pv_v3e/vis_review/place-gp-1224-2030PST (floorplan.png, density.png, SMELL.txt with the GRT per-layer overflow, written when the job ends; render.log there). Launch your own Fable/Opus review (OWNER 04:5x: self-launched, no central queue; lanes/VIS-QUEUE.tsv is a log). Not in the existing tool: congestion heatmap; the post-place kit (post_place_review.py) adds RUDY, flight lines, macro/PG overlay.
   [redirect] KV-INT-R3 -> COORD (dead lane per LIVE-LANES.tsv; die integrator)
+- 2026-12-24 20:34 PST FLEET-FIX HOST TABLE 04:34Z (from ot-run --status; read before submitting: existing lane folders only on DRAINING hosts; no kits/binds/routes on intel2 until its scratch2 > 200 GB)
+  | host | admits memory | waiters | scratch2 | new folders |
+  |---|---|---|---|---|
+  | intel2 | 103 GB | 0 | 207 GB free | new folders ok |
+  | epyc7 | 98 GB | 0 | 214 GB free | new folders ok |
+  | epyc8 | 364 GB | 0 | 277 GB free | new folders ok |
+  | epyc9 | 241 GB | 2 (72 GB, oldest 0.0 h) | 133 GB free | new folders ok |
+  | epyc10 | 204 GB | 0 | 187 GB free | new folders ok |
+  | epyc13 | 193 GB | 0 | 167 GB free | new folders ok |
+  | epyc14 | 165 GB | 0 | 351 GB free | new folders ok |
+  | intel3 | 194 GB | 0 | 137 GB free | new job folders REFUSED (DRAINING) |
+- 2026-12-24 20:34 PST DIED [QC-REBUILD] ot-run oth-ubuntu-4133111-1798169337 on mighty-parakeet: rc=1 after 3919 s, ended 04:34:10, log /srv/opentallas-scratch2/claude/QC-REBUILD/cl27/so.log, cmd: --mem 45 --threads 8 --disk 12 --hosts epyc13 --strict-host --dir /srv/opentallas-scratch2/claude/QC-REBUILD/cl27 -- env OT_LANE=QC-REBUILD  | class=DESIGN-FAIL cause=OT-RUN-EVIDENCE ./so.log: - hold_ff: FAIL WNS -2.82 ps < 0 | evidence=./so.log: SIGNOFF WARNING no flow tag (--flow-tag / $OT_FLOW_TAG) and none derivable: no kit rt pin (PROVENANCE/AUTOPILOT/freeze.json) and no git revision of the tree running signoff.py; record is stamped flow_tag UNRESOLVED ./so.log: SIGNOFF WARN route: route binding not established (no route check
