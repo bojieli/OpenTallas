@@ -83998,3 +83998,6 @@ epyc10: oth-ubuntu-3317727-1798197055.scope,oth-ubuntu-4041804-1798198192.scope
 epyc13: ok
 epyc14: oth-ubuntu-1840444-1798196609.scope
 intel3: ok
+- 2026-12-25 04:26 PST [PLACE-S81-LEAF watch] LIVE
+- 2026-12-25 04:26 PST DIED [SVC-LO-C] ot-run otrun-civil-redfish-2279307 on civil-redfish: rc=78 after 3 s, ended 12:26:57, log /srv/opentallas-scratch2/claude/PHY-BRIDGE/o1/gate_812.out, cmd: --hosts epyc10 --strict-host --mem 34 --threads 4 --dir /srv/opentallas-scratch2/claude/PHY-BRIDGE/o1/gate_812 -- bash /srv/opentallas-scrat | class=NOT-RUN cause=NOT-RUN every requested host is draining: epyc10 DRAINING (136 of 150 GB scratch free); a draining host takes 
+- 2026-12-25 04:26 PST DIED [SVC-LO-C] ot-run otrun-civil-redfish-2279308 on civil-redfish: rc=78 after 4 s, ended 12:26:58, log /srv/opentallas-scratch2/claude/PHY-BRIDGE/o1/gate_eng.out, cmd: --hosts epyc10 --strict-host --mem 34 --threads 4 --dir /srv/opentallas-scratch2/claude/PHY-BRIDGE/o1/gate_eng -- bash /srv/opentallas-scrat | class=NOT-RUN cause=NOT-RUN every requested host is draining: epyc10 DRAINING (136 of 150 GB scratch free); a draining host takes 
