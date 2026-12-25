@@ -252,8 +252,8 @@ module tb_svc_att_land_prog;
     dsdv_svc_att_ml #(.H(H), .SRAM_MACRO(1), .PV_IDENTITY(1), .ROWX(ROWX)) u_ml (`ATT_PORTS_F(ml));
     dsdv_svc_att_mq #(.H(H), .SRAM_MACRO(1), .PV_IDENTITY(1), .ROWX(ROWX)) u_mq (`ATT_PORTS_F(mq));
     // ---------------------------------------------------------------- landing-store coverage (m's u_land_mem ports)
-    wire [2:0] lv_we = u_m.u_land_mem.we; wire [29:0] lv_wa = u_m.u_land_mem.wa; wire [47:0] lv_ra = u_m.u_land_mem.ra;
-    wire [1023:0] lv_rd = u_m.u_land_mem.rd; wire lv_xem = u_m.x_em;
+    wire [2:0] lv_we = u_m.land_we; wire [29:0] lv_wa = u_m.land_wa; wire [47:0] lv_ra = u_m.land_ra;
+    wire [1023:0] lv_rd = u_m.lrd; wire lv_xem = u_m.x_em;
     integer cw [0:3][0:2], cr [0:3], cnz [0:3], cx_rd = 0, cx_nz = 0, cx_same = 0;
     initial for (int b = 0; b < 4; b++) begin cr[b] = 0; cnz[b] = 0; for (int w = 0; w < 3; w++) cw[b][w] = 0; end
     reg [3:0] lv_re_q = 0; reg lv_xem_q = 0;

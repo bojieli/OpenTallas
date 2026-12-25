@@ -54,7 +54,8 @@ if [ -n "${ENGLIB:-}" ]; then
   LB=$(realpath "$ENGLIB"); [ "$(cat "$LB/engine.sum")" = "$SUM" ] || { echo "ENGLIB $LB is of another engine text or define set"; exit 1; }
 else
   LB=$O/englib; mkdir -p "$LB"
-  "$VL" --cc --exe --main --timing --hierarchical -fno-inline -Mdir "$LB" "${ARG[@]}" "${CP[@]}" "$O/src/hier.vlt" "${REST[@]}" > "$O/pre.log" 2>&1 || bad "$O/pre.log"
+  # MAKE=true: write the rules only; Verilator would otherwise run its second pass (the flattening one) right here
+  MAKE=true "$VL" --cc --exe --main --timing --hierarchical -fno-inline -Mdir "$LB" "${ARG[@]}" "${CP[@]}" "$O/src/hier.vlt" "${REST[@]}" > "$O/pre.log" 2>&1 || bad "$O/pre.log"
   T=($(grep -oE "^Vot_s81_svc_attn_s[A-Za-z0-9_]*/libot_[A-Za-z0-9_]*\.a" "$LB/Vtb_svc_att_land_prog_hier.mk" | sort -u)); [ ${#T[@]} -gt 0 ] || { echo "no engine library rule"; exit 1; }
   make -C "$LB" -f Vtb_svc_att_land_prog_hier.mk OPT_SLOW=-O0 "${T[@]}" > "$O/lib.log" 2>&1 || bad "$O/lib.log"
   echo "$SUM" > "$LB/engine.sum"

@@ -677,6 +677,8 @@ module dsdv_svc_att #(
     // wcount is read K edges earlier: it moves only at a WIN_LOAD outside a job, and no response of a job is on its way then.
 `ifdef OT_SVC_LANDX
     localparam integer LANDX = `OT_SVC_LANDX;
+    // -DOT_SVC_LANDX_BANK (needs LANDX; undefined = one register set per PC): the last stage exists once per memory bank (g_x[LANDX].g_b[b]
+    // u_e / u_w, kept registers), each copy drives only the write pins of its bank (dsdv_svc_land_mem_b).  Same edge, 0 cycles.
     generate if (LANDX < 1 || LANDX >= MWX) begin : g_bad_landx
         $error("dsdv_svc_att: OT_SVC_LANDX must be 1 .. OT_SVC_MWX - 1");
     end endgenerate
@@ -843,6 +845,13 @@ module dsdv_svc_att #(
     wire [29:0] land_wa;
 `ifdef OT_SVC_LANDX
     wire [19:0] y_slot;                              // slot of the SEL row that lands now, per PC (= wcount + tag)
+`ifdef OT_SVC_LANDX_BANK
+    wire [11:0] land_bwe; wire [119:0] land_bwa; wire [3071:0] land_bwd;             // per bank b and writer w: index 3 b + w
+    for (genvar b = 0; b < 4; b = b + 1) begin : g_land_rows                         // the ROWS writer has no copies
+        assign land_bwe[3*b + 2] = m_rwv; assign land_bwa[10*(3*b + 2) +: 10] = m_rws;
+        assign land_bwd[256*(3*b + 2) +: 256] = {112'd0, m_rwb};
+    end
+`endif
 `endif
     wire [767:0] land_wd;
     wire [NL*12-1:0] land_ra;
@@ -850,7 +859,6 @@ module dsdv_svc_att #(
     for (genvar pc = 0; pc < 2; pc = pc + 1) begin : g_land_pc
 `ifdef OT_SVC_LANDX
         reg [255:0] yhold;                           // hold[pc] as it is K edges earlier
-        always @(posedge clk) if (y_rv[pc] && is_sel && beat == 4'd0) yhold <= data;
         wire [16:0] tg = y_rt[17*pc +: 17];
         wire [3:0] beat = y_rb[4*pc +: 4];
         wire [255:0] data = y_rd[256*pc +: 256];
@@ -859,6 +867,7 @@ module dsdv_svc_att #(
         wire [11:0] offset = 12'(tg[13:10]) * 12'd144;
         wire is_win = tg[16:15] == 2'd0;
         wire is_sel = tg[16:15] == 2'd2;
+        always @(posedge clk) if (y_rv[pc] && is_sel && beat == 4'd0) yhold <= data;
         wire w_we = rv && (is_win || (is_sel && ((beat == 4'd0 &&
                                    32'(offset[7:0]) + 144 <= 256) || beat == 4'd1)));
         wire [9:0] w_wa = is_win ? {2'd0, tg[7:0]} : 10'(wcount) + tg[9:0];
@@ -867,17 +876,47 @@ module dsdv_svc_att #(
         wire [255:0] w_wd = is_win ? data : {112'd0, sel_data};
         wire [LANDX:0] ce; wire [(LANDX + 1)*276-1:0] cw;
         assign ce[0] = w_we; assign cw[275:0] = {w_wa, w_wa, w_wd};      // the slot twice: memory address and pres index
+`ifdef OT_SVC_LANDX_BANK
+        wire [1023:0] bwd;                           // the word at the copy of each bank
+`endif
         for (genvar gl = 1; gl <= LANDX; gl = gl + 1) begin : g_x
+`ifdef OT_SVC_LANDX_BANK
+            if (gl != LANDX) begin : g_s
+                ot_hdc_v41x_kreg #(.W(1), .R(1)) u_e (.clk(clk), .rst_n(rn_a), .d(ce[gl-1]), .q(ce[gl]));
+                ot_hdc_v41x_kreg #(.W(266)) u_w (.clk(clk), .rst_n(1'b1), .d(cw[276*(gl-1) +: 266]), .q(cw[276*gl +: 266]));
+            end
+            for (genvar b = 0; b < (gl == LANDX ? 4 : 0); b = b + 1) begin : g_b
+                ot_hdc_v41x_kreg #(.W(1), .R(1)) u_e (.clk(clk), .rst_n(rn_a), .d(ce[gl-1]), .q(land_bwe[3*b + pc]));
+`ifdef OT_SVC_LANDX_BANK_MUT                         // bench negative control: bank 2's copy takes the word one stage early
+                ot_hdc_v41x_kreg #(.W(266)) u_w (.clk(clk), .rst_n(1'b1), .d(cw[276*(b == 2 ? gl-2 : gl-1) +: 266]), .q({land_bwa[10*(3*b + pc) +: 10], bwd[256*b +: 256]}));
+`else
+                ot_hdc_v41x_kreg #(.W(266)) u_w (.clk(clk), .rst_n(1'b1), .d(cw[276*(gl-1) +: 266]), .q({land_bwa[10*(3*b + pc) +: 10], bwd[256*b +: 256]}));
+`endif
+            end
+`else
             ot_hdc_v41x_kreg #(.W(1), .R(1)) u_e (.clk(clk), .rst_n(rn_a), .d(ce[gl-1]), .q(ce[gl]));
             ot_hdc_v41x_kreg #(.W(266)) u_w (.clk(clk), .rst_n(1'b1), .d(cw[276*(gl-1) +: 266]), .q(cw[276*gl +: 266]));
+`endif
             ot_hdc_v41x_kreg #(.W(10)) u_p (.clk(clk), .rst_n(1'b1), .d(cw[276*(gl-1) + 266 +: 10]), .q(cw[276*gl + 266 +: 10]));
         end
+`ifdef OT_SVC_LANDX_BANK
+        for (genvar b = 0; b < 4; b = b + 1) begin : g_bw
+`ifdef OT_SVC_LANDX_MUT
+            assign land_bwd[256*(3*b + pc) +: 256] = cw[276*(LANDX-1) +: 256];       // bench negative control: the row one stage short
+`else
+            assign land_bwd[256*(3*b + pc) +: 256] = bwd[256*b +: 256];
+`endif
+        end
+        assign land_we[pc] = land_bwe[pc]; assign land_wa[10*pc +: 10] = land_bwa[10*pc +: 10];      // bank 0's copy, read by the bench only
+        assign land_wd[256*pc +: 256] = land_bwd[256*pc +: 256];
+`else
 `ifdef OT_SVC_LANDX_MUT
         assign land_wd[256*pc +: 256] = cw[276*(LANDX-1) +: 256];                    // bench negative control: the row one stage short
 `else
         assign land_wd[256*pc +: 256] = cw[276*LANDX +: 256];
 `endif
         assign land_we[pc] = ce[LANDX]; assign land_wa[10*pc +: 10] = cw[276*LANDX + 256 +: 10];
+`endif
         assign y_slot[10*pc +: 10] = cw[276*LANDX + 266 +: 10];
 `else
         wire [16:0] tg = m_rt[17*pc +: 17];
@@ -923,8 +962,16 @@ module dsdv_svc_att #(
 `else
     localparam bit LAND_MUT = 1'b0;
 `endif
+`ifdef OT_SVC_LANDX_BANK
+`ifndef OT_SVC_LANDX
+    if (1) begin : g_bad_landx_bank $error("dsdv_svc_att: OT_SVC_LANDX_BANK needs OT_SVC_LANDX"); end
+`endif
+    dsdv_svc_land_mem_b #(.ROWX(RX), .MUT(LAND_MUT)) u_land_mem (
+        .clk(clk), .we(land_bwe), .wa(land_bwa), .wd(land_bwd), .ra(land_ra), .rd(lrd));
+`else
     dsdv_svc_land_mem #(.ROWX(RX), .MUT(LAND_MUT)) u_land_mem (
         .clk(clk), .we(land_we), .wa(land_wa), .wd(land_wd), .ra(land_ra), .rd(lrd));
+`endif
 `else
     reg [255:0] lrd [0:NL-1];
 `endif
@@ -1865,6 +1912,71 @@ module dsdv_svc_sel_mask (
     always @* begin
         visible = committed;
         if (pending) visible[pending_rank] = pending_owned;
+    end
+endmodule
+`endif
+
+`ifdef OT_SVC_LANDX_BANK
+// dsdv_svc_land_mem (dsdv_svc_mem_ar.sv) with write enable, address and word per bank: index 3 b + w for bank b and writer w.
+module dsdv_svc_land_mem_b #(
+    parameter bit ROWX = 1,
+    parameter bit MUT = 0
+)(
+    input  wire                clk,
+    input  wire [11:0]         we,
+    input  wire [119:0]        wa,
+    input  wire [3071:0]       wd,
+    input  wire [47:0]         ra,
+    output wire [1023:0]       rd
+);
+    localparam integer ROWS_PER_BANK = 160;
+    localparam integer WORDS = 4 * ROWS_PER_BANK;
+
+    wire [255:0] bank_rd [0:3][0:3];
+    for (genvar b = 0; b < 4; b = b + 1) begin : g_bank
+        reg [1:0] writer [0:ROWS_PER_BANK-1];
+        wire [2:0] bank_we;
+        for (genvar w = 0; w < 3; w = w + 1) begin : g_wsel
+            assign bank_we[w] = we[3*b + w] && 32'(wa[10*(3*b + w) +: 10]) < WORDS && wa[10*(3*b + w) +: 2] == 2'(b);
+        end
+        always @(posedge clk) begin
+            // Match nonblocking write order in the flop reference: ROWS,
+            // then PC1, then PC0 in descending priority on the same row.
+            for (integer i = 0; i < 3; i = i + 1) begin
+                integer w;
+                w = MUT ? (2 - i) : i;
+                if (bank_we[w])
+                    writer[wa[10*(3*b + w) + 2 +: 8]] <= 2'(w);
+            end
+        end
+        for (genvar r = 0; r < 4; r = r + 1) begin : g_read
+            if ((ROWX && r < 2) || r == b) begin : g_replica
+                wire bank_re = 32'(ra[12*r +: 12]) < WORDS && ra[12*r +: 2] == 2'(b);
+                wire [7:0] ra_row = ra[12*r + 2 +: 8];
+                reg [1:0] rd_writer;
+                reg rd_valid;
+                wire [255:0] src_rd [0:2];
+                always @(posedge clk) begin
+                    rd_valid <= bank_re;
+                    if (bank_re)
+                        rd_writer <= writer[ra_row];
+                end
+                for (genvar w = 0; w < 3; w = w + 1) begin : g_writer
+                    ot_sram_1r1w_160x256_m1_r0c0 u_mem (
+                        .clk(clk), .r_ce_in(bank_re), .r_addr_in(ra_row), .rd_out(src_rd[w]),
+                        .w_ce_in(bank_we[w]), .w_addr_in(wa[10*(3*b + w) + 2 +: 8]), .wd_in(wd[256*(3*b + w) +: 256]),
+                        .w_mask_in({256{1'b1}}));
+                end
+                assign bank_rd[r][b] = rd_valid ? src_rd[rd_writer] : 256'd0;
+            end else begin : g_absent
+                assign bank_rd[r][b] = 256'd0;
+            end
+        end
+    end
+    // Each selected bank drives one captured word. The remaining banks
+    // supply zero; no extra capture or hold edge is introduced.
+    for (genvar r = 0; r < 4; r = r + 1) begin : g_res
+        assign rd[256*r +: 256] = bank_rd[r][0] | bank_rd[r][1] | bank_rd[r][2] | bank_rd[r][3];
     end
 endmodule
 `endif
