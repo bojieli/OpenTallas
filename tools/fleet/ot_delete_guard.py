@@ -2775,13 +2775,64 @@ def counted_db_refusal(t, counted=None, archived=None, cache_path=None, alert_pa
     return hit
 
 
+SHM = "/dev/shm"
+SHM_OWNER = {}                       # {path: lane}: folders ot-delete was given with --shm-owner
+
+
+def _sudo_grep(text, files):
+    return subprocess.run(["sudo", "-n", "env", "LC_ALL=C", "grep", "-lF", "--", text] + files, capture_output=True, text=True, timeout=60)
+
+
+def shm_refusal(t):
+    """SHM 12-25 (FLEET: lanes' own folders /dev/shm/NAME filled the quota and nothing could remove them): why t is not a folder below /dev/shm that is
+    wholly ours and mapped by nobody, or None.  All other rules (open files, markers, counted databases, COUNT's keep list) are asked as for every path"""
+    if not t.startswith(SHM + "/") or os.path.realpath(t) != t or not os.path.isdir(t):
+        return "too shallow to be a job folder, and --shm-owner is for a folder below %s only" % SHM
+    uid, dev = os.getuid(), os.lstat(SHM).st_dev
+
+    def stop(e):
+        raise e
+    try:
+        for r, ds, fs in os.walk(t, onerror=stop):
+            for p in [r] + [os.path.join(r, n) for n in ds + fs]:
+                st = os.lstat(p)
+                if st.st_uid != uid:
+                    return "%s belongs to another user" % p
+                if st.st_dev != dev:
+                    return "%s is on another file system" % p
+        rest = []
+        for q in os.listdir("/proc"):
+            if q.isdigit():
+                try:
+                    with open("/proc/%s/maps" % q, errors="replace") as f:
+                        if any(" %s/" % t in ln for ln in f):
+                            return "pid %s has a file of it mapped" % q
+                except (FileNotFoundError, ProcessLookupError):
+                    continue
+                except PermissionError:
+                    rest.append("/proc/%s/maps" % q)
+        if rest:                                            # other users' processes; one that has ended meanwhile is not an error
+            r = _sudo_grep(" %s/" % t, rest)
+            if r.stdout.strip():
+                return "%s has a file of it mapped" % r.stdout.split()[0]
+            if any("No such" not in ln for ln in r.stderr.splitlines()):
+                return "the mapped files of other users' processes can't be read: %s" % r.stderr.strip()[:120]
+    except (OSError, subprocess.SubprocessError) as e:
+        return "%s can't be checked (%s)" % (getattr(e, "filename", None) or t, type(e).__name__)
+    return None
+
+
 def _refuse_running_only(target, ptext=None, sealed_ok=False):
     ab = os.path.abspath(target)
     t = canon(ab)
     if os.path.islink(target) or canon(os.path.realpath(target)) != t:
         return "symlink or realpath differs"
     if len([x for x in t.split("/") if x]) < 5:
-        return "too shallow to be a job folder"
+        if ab not in SHM_OWNER:
+            return "too shallow to be a job folder"
+        why = shm_refusal(ab)
+        if why:
+            return why
     sr_ = sealed_refusal(t, ptext, root_marker_ok=sealed_ok)
     if sr_:
         return sr_
