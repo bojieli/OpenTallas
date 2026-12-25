@@ -84463,3 +84463,5 @@ intel3: ok
 - OPS-LANE 06:11 PST trend: epyc10 scratch2 203159 MB (floor 50 GB), epyc14 scratch2 190967 MB (floor 150 GB).
 - 2026-12-25 06:12 PST [PLACE-S81-LEAF watch] LIVE
 - 2026-12-25 06:13 PST DIED [S81-LEAF] ot-run oth-ubuntu-1409538-1798207869 on outgoing-giraffe: rc=143 after 125 s, ended 14:13:07, log /srv/opentallas-scratch2/claude/S81-LEAF-ROWS/solve_k2.out, cmd: --mem 24 --threads 5 --hosts epyc8 --strict-host --dir /srv/opentallas-scratch2/claude/S81-LEAF-ROWS/svw -- bash /srv/opentallas-scratch2/cl | class=CANCEL cause=SIGTERM (rc 143): cancelled or unit stopped
+- OPS-LANE 06:13 PST trend: intel3 scratch2 169412 MB.
+- 2026-12-25 06:13 PST FLEET epyc8 scratch2 free 160 GB, under 230 (second trigger). Nothing paused by me; I tell you first before pausing anything out of scope (the auto-hold of S81 stage-2 leaf containers starts only under 150 GB).
