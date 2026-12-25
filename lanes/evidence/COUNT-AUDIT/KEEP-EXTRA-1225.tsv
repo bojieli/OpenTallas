@@ -12,3 +12,5 @@ e08e92a876c53d02f0ee3113359ffb31d8bb2010d27da160e242f3f30e8198b9	KV/kv3_hgi_v1__
 ecc1b622ced40099435e9b41a225298a3edb54aa2d4a256bbc085e624cc81cff	KV/kv3_hgi_v1__cl141fc26e	routed packet of KV-HUB-HGI, epyc13 KVHGI-cl141-eol, base of the hold and tap repair
 d4aad17ba0946e9431f0b1ded671508086046bb81999dfab95abe257cfa21b7c	KV/kv3_hgi_v1__cl42bc8b12	base of a repair by KV-SIGN
 93be48b63b9d29ce9d2457978063b1285d0bf05e0557e2b801712c5c9713d42b	QC/slw_st_b_v1__cl6357f1cc__pvffd43fdc	hold repair packet of QC-SIGN-B, epyc7 hold_pvffd
+470743d7ac3b192213ff5162a7e04d67697337e2b281ec9cb54a3a1b55cb6542	S81/ot_s81_cfg7_seq	core version 196 counted S81 columns were routed with (SWEEP-CFG7-216)
+c94b46f58cb3d2da2cf8984c12a799e1038de93b4ea20ab3bbc69d7f7a74a774	S81/ot_s81_cfg7_seq	new core candidate of S81-COL, lands in 214 of 216 counted columns

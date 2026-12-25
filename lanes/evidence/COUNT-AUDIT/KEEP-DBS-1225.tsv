@@ -1,4 +1,4 @@
-# written 2026-12-25T16:40:00Z rows 1424 counted 936 (S81 HEAD QC KV 847, of these signed 410) added since the last write 5
+# written 2026-12-25T16:58:31Z rows 1426 counted 936 (S81 HEAD QC KV 847, of these signed 410) added since the last write 2
 # COUNT: databases that must not lose their last copies. size_bytes = unpacked size from the archive index or the packet file, - if unknown or contradictory. Rewritten every 30 min by keeplist.py; rows are only added. Older than 60 min, or KEEP-DBS-ALERT.txt newer than this file: delete nothing. Paths from the archive index only. A database missing here is NOT proven free: ask its lane.
 odb_sha256	class	unit	source	index_paths	size_bytes
 bec3c91afb56a2b8964fa0bd018a90b281a19c61ee2b1a94ca7e502dda3e9cf6	COUNTED	S81/bk_sel__t2	STAGE1-TALLY.tsv	/home/ubuntu/signed-export-1114/s81/bk_sel__t2__ax_bec3c91afb/6_final.odb | /archive/opentallas-signed-1114/s81/bk_sel__t2__ax_bec3c91afb/6_final.odb	4573852206
@@ -943,13 +943,13 @@ fc0e0d70a6539b71fe32e4230222a7d5b9a2253fc1b07d887912f87a0f110d1a	CANDIDATE, BASE
 b12800051d24b17cfa92b84307ec5b44c1148c1e81f5ccca87c4ef068c0eeca2	CANDIDATE, BASE OR RECORD	QC/sta_cland_w515_s_s10	DIE-BOUND.tsv	/home/ubuntu/signed-export-1114/qwen_compute/sle_st_a_v1__cl67389ecd__ax_b12800051d/6_final.odb	24658373
 1eb5e1297019279dcb10c833b5ee39008dfe092986a1c986b5632aba4b212213	CANDIDATE, BASE OR RECORD	HEAD/hd_tile	DIE-BOUND.tsv	/home/ubuntu/signed-export-1114/s81_head/hd_tile__ax_1eb5e12970/6_final.odb	524707884
 327cae364328569b35f06902bf08d261947c49cb754ac3f8cea8f644602ddeb2	CANDIDATE, BASE OR RECORD	HEAD/hd_lep0N_w	DIE-BOUND.tsv	/home/ubuntu/signed-export-1114/s81_head/hd_lep0N_w__ax_327cae3643/6_final.odb	850006101
+e1ddaace178544ff2cda1be6ef3ce982d38bb73d4444600a492dd35c8c8d92b2	PACKET OR ITS BASE	QC/sle_fw_v2__cl6740750e	DIE-BOUND.tsv	/archive/opentallas-signed-1114/qwen_compute/sle_fw_v2__cl6740750e__ax_e1ddaace17/6_final.odb | /archive/opentallas-signed-1114/qwen_compute/sle_fw_v2__cl6740750e__ax_e1ddaace17__r2f273a6b74/6_final.odb	1923215073
 3ab144f93a889d671a24d30a7ada523dfa7be479c5e0588c5a4bf2753487e0c6	PACKET OR ITS BASE	QC/slw_st_a_v2__clf4365a62	ARCHIVE-WAITING-1225.tsv	/archive/opentallas-signed-1114/qwen_compute/slw_st_a_v2__clf4365a62__ax_3ab144f93a/6_final.odb	1067416125
 d1aea55f21eb9e16bfe3845c2915039af4c193ff0ce46e4026171614997f3f3e	PACKET OR ITS BASE	QC/slw_su_l0__cl1a1c1f8f	ARCHIVE-WAITING-1225.tsv	/archive/opentallas-signed-1114/qwen_compute/slw_su_l0__cl1a1c1f8f__ax_d1aea55f21/6_final.odb	929146197
 30c21744fcf501ac265de89e1f0f50ee0fa59b777982d7b3f11a9f858e510249	CANDIDATE, BASE OR RECORD	QC/sle_su_l1__cl5ea486db	ARCHIVE-WAITING-1225.tsv	/archive/opentallas-signed-1114/qwen_compute/sle_su_l1__cl5ea486db__ax_30c21744fc/6_final.odb	935061889
 23d8dabaa522e23ed1502e2061234691ee0dcf58b24f3c9a212b4e827e4829cc	WAITING CANDIDATE	QC/slw_su_l1__cla2a78701	ARCHIVE-WAITING-1225.tsv	/archive/opentallas-signed-1114/qwen_compute/slw_su_l1__cla2a78701__ax_23d8dabaa5/6_final.odb	843178076
 60046b98047dbc57e933e0e2d40ade366be7ce6a7fa4ec3ffe1be51be8ae0dce	WAITING CANDIDATE	S81/dsfd_coll_lane_e_safe8_ntf	ARCHIVE-WAITING-1225.tsv		227257560
 251f67210279f843ba7cdf6daa5c1289e4ff81f99186b88f4ffdf7a0862cf28e	WAITING CANDIDATE	S81/dsfd_coll_lane_w_safe8_ntf	ARCHIVE-WAITING-1225.tsv		227257560
-e1ddaace178544ff2cda1be6ef3ce982d38bb73d4444600a492dd35c8c8d92b2	PACKET OR ITS BASE	QC/sle_fw_v2__cl6740750e	ARCHIVE-WAITING-1225.tsv	/archive/opentallas-signed-1114/qwen_compute/sle_fw_v2__cl6740750e__ax_e1ddaace17/6_final.odb | /archive/opentallas-signed-1114/qwen_compute/sle_fw_v2__cl6740750e__ax_e1ddaace17__r2f273a6b74/6_final.odb	1923215073
 01e35725f8290de9e16e951fb239d70739a84202019431c0bfce62bea326bc72	WAITING CANDIDATE	KV/qkd_hr_cdc_ci	ARCHIVE-WAITING-1225.tsv		90618925
 cc691eba9eca772d1b134c7016f820246e7c9fa9fd419b155ea500875d7347e2	WAITING CANDIDATE	KV/qkd_hr_core_guard	ARCHIVE-WAITING-1225.tsv		57437309
 b2ffa454af0e75d43db1ae55be74329178d8449df3be1041dc336f72f92f9a28	WAITING CANDIDATE	S81/ot_s81sl_egn	ARCHIVE-WAITING-1225.tsv		113074423
@@ -1144,6 +1144,8 @@ e08e92a876c53d02f0ee3113359ffb31d8bb2010d27da160e242f3f30e8198b9	BASE OF A RUNNI
 ecc1b622ced40099435e9b41a225298a3edb54aa2d4a256bbc085e624cc81cff	BASE OF A RUNNING REPAIR	KV/kv3_hgi_v1__cl141fc26e	KEEP-EXTRA-1225.tsv: routed packet of KV-HUB-HGI, epyc13 KVHGI-cl141-eol, base of the hold and tap repair		-
 d4aad17ba0946e9431f0b1ded671508086046bb81999dfab95abe257cfa21b7c	BASE OF A RUNNING REPAIR	KV/kv3_hgi_v1__cl42bc8b12	KEEP-EXTRA-1225.tsv: base of a repair by KV-SIGN		-
 93be48b63b9d29ce9d2457978063b1285d0bf05e0557e2b801712c5c9713d42b	PACKET OR ITS BASE	QC/slw_st_b_v1__cl6357f1cc__pvffd43fdc	KEEP-EXTRA-1225.tsv: hold repair packet of QC-SIGN-B, epyc7 hold_pvffd		-
+470743d7ac3b192213ff5162a7e04d67697337e2b281ec9cb54a3a1b55cb6542	PACKET OR ITS BASE	S81/ot_s81_cfg7_seq	KEEP-EXTRA-1225.tsv: core version 196 counted S81 columns were routed with (SWEEP-CFG7-216)	/home/ubuntu/signed-export-1114/s81/ot_s81_cfg7_seq__ax_470743d7ac/6_final.odb	4831929
+c94b46f58cb3d2da2cf8984c12a799e1038de93b4ea20ab3bbc69d7f7a74a774	PACKET OR ITS BASE	S81/ot_s81_cfg7_seq	KEEP-EXTRA-1225.tsv: new core candidate of S81-COL, lands in 214 of 216 counted columns		-
 de3812028c2646afcdc34d3763802e6be08d49e62c78c7001671668a0f1f5669	PACKET OR ITS BASE	ot_s81sl_xrt3	trim-packets old_db_sha256		-
 e921a5c69d254a43f3ce371b496a8d2ad1294a8ad9002579be7dfc9241c6617a	PACKET OR ITS BASE	ot_s81sl_xrt1	trim-packets old_db_sha256		-
 550451afc2a177cc3524ee6934303af179bf7930d85123e423fc36dc34ca9b91	PACKET OR ITS BASE	qkd_hr_phy_pad	trim-packets new_db_sha256		41370320
