@@ -107739,3 +107739,14 @@ intel3: ok
 - 2026-12-25 02:41 PST DIED [S81-STREET] ot-run oth-ubuntu-404445-1798195151 on renewed-glider: rc=7 after 147 s, ended 10:41:32, log /srv/opentallas-scratch2/claude/S81-STREET/t9/red30/street_stn__s_3S_C__stp__s_3S_C__s_4S_C__pass/run_route.log, cmd: --mem 16 --threads 4 --hosts epyc9 --strict-host --dir /srv/opentallas-scratch2/claude/S81-STREET/t9/red30/street_stn__s_3S_C__stp__s_3S_C__ | class=DESIGN-FAIL cause=FAIL_STAGE_SITE a route has a first hop over the limit, detailed routing refused (ot_stage_sites_long.txt: slo | evidence=./stale_reports/run_route.log: STAGE1-FAST {"kit": "/srv/opentallas-scratch2/claude/S81-STREET/t9/red30/street_stn__s_3S_C__stp__s_3S_C__s_4S_C__pass", "step": "-", "done": [], "balance": "skipped", "applied": ["cell_census.tcl", "cts_post_report.tcl", "tap_insertion.tcl", "rst_tree.tcl", "leaf_affi
 - 2026-12-25 02:41 PST [PLACE-S81-LEAF watch] LIVE
 - OPS-LANE 02:42 PST trend: intel3 scratch2 99422 MB.
+- 2026-12-25 02:42 PST FLEET-FIX HOST TABLE 10:42Z (from ot-run --status; read before submitting: existing lane folders only on DRAINING hosts; no kits/binds/routes on intel2 until its scratch2 > 200 GB)
+  | host | admits memory | waiters | scratch2 | new folders |
+  |---|---|---|---|---|
+  | intel2 | 45 GB | 3 (164 GB, oldest 0.1 h) | 213 GB free | new folders ok |
+  | epyc7 | 24 GB | 3 (176 GB, oldest 0.1 h) | 181 GB free | new folders ok |
+  | epyc8 | 136 GB | 8 (336 GB, oldest 0.1 h) | 230 GB free | new folders ok |
+  | epyc9 | 258 GB | 7 (304 GB, oldest 0.1 h) | 148 GB free | new job folders REFUSED (DRAINING) |
+  | epyc10 | 186 GB | 4 (284 GB, oldest 1.1 h) | 147 GB free | new job folders REFUSED (DRAINING) |
+  | epyc13 | 257 GB | 0 | 141 GB free | new job folders REFUSED (DRAINING) |
+  | epyc14 | 62 GB | 10 (246 GB, oldest 0.1 h) | 229 GB free | new folders ok |
+  | intel3 | refused | - | - | intel3 REFUSED (scratch disk /srv/opentallas-scratch has 96 GB free < floor 100 GB  |

@@ -5426,3 +5426,14 @@
   | intel3 | refused | - | - | intel3 REFUSED (scratch disk /srv/opentallas-scratch has 86 GB free < floor 100 GB  |
 - 2026-12-25 02:23 PST FLEET-FIX ALARM intel3 scratch2 free 104 GB at/below 105 GB warning (floor 100). No further inputs.
 - 2026-12-25 02:36 PST FLEET-FIX ALARM intel3 scratch2 free 105 GB at/below 105 GB warning (floor 100). No further inputs.
+- 2026-12-25 02:42 PST FLEET-FIX HOST TABLE 10:42Z (from ot-run --status; read before submitting: existing lane folders only on DRAINING hosts; no kits/binds/routes on intel2 until its scratch2 > 200 GB)
+  | host | admits memory | waiters | scratch2 | new folders |
+  |---|---|---|---|---|
+  | intel2 | 45 GB | 3 (164 GB, oldest 0.1 h) | 213 GB free | new folders ok |
+  | epyc7 | 24 GB | 3 (176 GB, oldest 0.1 h) | 181 GB free | new folders ok |
+  | epyc8 | 136 GB | 8 (336 GB, oldest 0.1 h) | 230 GB free | new folders ok |
+  | epyc9 | 258 GB | 7 (304 GB, oldest 0.1 h) | 148 GB free | new job folders REFUSED (DRAINING) |
+  | epyc10 | 186 GB | 4 (284 GB, oldest 1.1 h) | 147 GB free | new job folders REFUSED (DRAINING) |
+  | epyc13 | 257 GB | 0 | 141 GB free | new job folders REFUSED (DRAINING) |
+  | epyc14 | 62 GB | 10 (246 GB, oldest 0.1 h) | 229 GB free | new folders ok |
+  | intel3 | refused | - | - | intel3 REFUSED (scratch disk /srv/opentallas-scratch has 96 GB free < floor 100 GB  |
