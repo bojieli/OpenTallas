@@ -284,25 +284,3 @@ def test_only_the_neighbourhood_of_the_asked_type_is_worked_out(monkeypatch):
     assert asked == []
     S.limits(P, "leaf")
     assert ("up2", "dn_i") in asked and ("up2", "b_i") not in asked
-
-
-EXC = {"max": 100.0, "min": -100.0, "except_bits": [3, 5], "db": "d67a8288e282", "note": "leaf is being corrected"}
-
-
-def test_an_exception_is_named_in_the_kits_that_use_the_value():
-    P = _with({"leaf": {"in": {"ft0_i": EXC}}})
-    text = S.sdc_lines(P, "up")
-    assert "# seam_sum EXCEPTION: leaf ft0_i bits 3,5 are NOT covered by this limit (database d67a8288e282): leaf is being corrected\n" in text
-    assert "EXCEPTION" not in S.sdc_lines(P, "up2")                     # its seam with leaf is another port
-    assert S.limits(P, "up")["out"]["o"]["max"] == S.limits(_with({"leaf": {"in": {"ft0_i": {"max": 100.0, "min": -100.0}}}}), "up")["out"]["o"]["max"]
-    assert "EXCEPTION" not in S.sdc_lines(_with({}), "up")              # leaf is rebuilt: its row and the exception are gone
-
-
-def test_an_exception_on_a_finished_sender_is_named_too():
-    assert "leaf ft0_o bits 3,5" in S.sdc_lines(_with({"leaf": {"out": {"ft0_o": EXC}}}), "up2")
-
-
-@pytest.mark.parametrize("gone", ["db", "note", "except_bits"])
-def test_an_incomplete_exception_stops(gone):
-    with pytest.raises(ValueError, match="an exception needs"):
-        S.limits(_with({"leaf": {"in": {"ft0_i": {k: v for k, v in EXC.items() if k != gone}}}}), "up")

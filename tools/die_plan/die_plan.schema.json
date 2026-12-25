@@ -11116,16 +11116,6 @@
             },
             "note": {
              "type": "string"
-            },
-            "db": {
-             "type": "string"
-            },
-            "except_bits": {
-             "type": "array",
-             "items": {
-              "type": "integer",
-              "minimum": 0
-             }
             }
            }
           }
@@ -11147,16 +11137,6 @@
             },
             "note": {
              "type": "string"
-            },
-            "db": {
-             "type": "string"
-            },
-            "except_bits": {
-             "type": "array",
-             "items": {
-              "type": "integer",
-              "minimum": 0
-             }
             }
            }
           }
