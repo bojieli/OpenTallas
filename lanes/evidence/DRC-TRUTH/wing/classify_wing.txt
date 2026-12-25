@@ -1,0 +1,34 @@
+ARTIFACT-A Lef58EolKeepOut M3 [496728, 113321, 496728, 113341] ['net360'] inside own solid metal
+ARTIFACT-A Lef58EolKeepOut M3 [496728, 113321, 496746, 113341] ['net360'] inside own solid metal
+ARTIFACT-A Lef58EolKeepOut M3 [496728, 139481, 496728, 139495] ['so_row[32]'] inside own solid metal
+ARTIFACT-A Lef58EolKeepOut M3 [496728, 139481, 496746, 139495] ['so_row[32]'] inside own solid metal
+ARTIFACT-A Lef58EolKeepOut M3 [496746, 113321, 496746, 113341] ['net360'] inside own solid metal
+ARTIFACT-A Lef58EolKeepOut M3 [496746, 139481, 496746, 139495] ['so_row[32]'] inside own solid metal
+ARTIFACT-A Lef58EolKeepOut M3 [496764, 93785, 496764, 93793] ['net566'] inside own solid metal
+ARTIFACT-A Lef58EolKeepOut M3 [496764, 93785, 496782, 93793] ['net566'] inside own solid metal
+ARTIFACT-A Lef58EolKeepOut M3 [496782, 93785, 496782, 93793] ['net566'] inside own solid metal
+ARTIFACT-A Lef58EolKeepOut M5 [496764, 95355, 496764, 95377] ['net455'] inside own solid metal
+ARTIFACT-A Lef58EolKeepOut M5 [496764, 95355, 496788, 95377] ['net455'] inside own solid metal
+ARTIFACT-A Lef58EolKeepOut M5 [496788, 95355, 496788, 95377] ['net455'] inside own solid metal
+ARTIFACT-A Lef58SpacingEndOfLine M3 [496728, 113321, 496746, 113341] ['net360'] inside own solid metal
+ARTIFACT-A Lef58SpacingEndOfLine M3 [496728, 139481, 496746, 139495] ['so_row[32]'] inside own solid metal
+ARTIFACT-A Lef58SpacingEndOfLine M3 [496764, 93785, 496782, 93793] ['net566'] inside own solid metal
+ARTIFACT-A Lef58SpacingEndOfLine M5 [496764, 95355, 496788, 95377] ['net455'] inside own solid metal
+ARTIFACT-A Metal Spacing M3 [496728, 139481, 496746, 139495] ['so_row[32]'] inside own solid metal
+ARTIFACT-A Metal Spacing M3 [496764, 93785, 496782, 93793] ['net566'] inside own solid metal
+ARTIFACT-B Metal Spacing M4 [496177, 109716, 496217, 109740] ['net331', 'net351'] gap 24 nm, merged parallel run 1853 nm, marker run 40 nm = via pad
+ARTIFACT-B Metal Spacing M4 [496717, 86004, 496757, 86028] ['net105', 'net186'] gap 24 nm, merged parallel run 473 nm, marker run 40 nm = via pad
+ARTIFACT-B Metal Spacing M4 [496753, 93780, 496793, 93804] ['net211', 'net566'] gap 24 nm, merged parallel run 860 nm, marker run 40 nm = via pad
+ARTIFACT-B Metal Spacing M4 [496753, 161892, 496793, 161916] ['so_idx[29]', 'so_idx[31]'] gap 24 nm, merged parallel run 1715 nm, marker run 40 nm = via pad
+ARTIFACT-B Metal Spacing M4 [497329, 77796, 497369, 77820] ['net263', 'net268'] gap 24 nm, merged parallel run 1220 nm, marker run 40 nm = via pad
+ARTIFACT-B Metal Spacing M4 [498517, 77796, 498557, 77820] ['net263', 'net268'] gap 24 nm, merged parallel run 1220 nm, marker run 40 nm = via pad
+ARTIFACT-A Metal Spacing M5 [496764, 95355, 496788, 95377] ['net455'] inside own solid metal
+
+('Lef58EolKeepOut', 'M3', 'ARTIFACT-A') 9
+('Lef58EolKeepOut', 'M5', 'ARTIFACT-A') 3
+('Lef58SpacingEndOfLine', 'M3', 'ARTIFACT-A') 3
+('Lef58SpacingEndOfLine', 'M5', 'ARTIFACT-A') 1
+('Metal Spacing', 'M3', 'ARTIFACT-A') 2
+('Metal Spacing', 'M4', 'ARTIFACT-B') 6
+('Metal Spacing', 'M5', 'ARTIFACT-A') 1
+TOTAL 25 REAL-CANDIDATE 0

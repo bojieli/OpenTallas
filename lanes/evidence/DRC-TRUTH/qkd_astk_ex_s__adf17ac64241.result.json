@@ -1,0 +1,240 @@
+{
+ "spacing_probes": {
+  "M4": {
+   "layer": "M4",
+   "dbu": 1000,
+   "widths": [
+    24,
+    25,
+    26,
+    120
+   ],
+   "runs": [
+    20,
+    43,
+    44,
+    106,
+    1632
+   ],
+   "spacing": [
+    [
+     24,
+     24,
+     24,
+     24,
+     24
+    ],
+    [
+     24,
+     24,
+     24,
+     24,
+     24
+    ],
+    [
+     72,
+     72,
+     72,
+     72,
+     72
+    ],
+    [
+     72,
+     72,
+     72,
+     72,
+     72
+    ]
+   ]
+  }
+ },
+ "report_markers": 316,
+ "class_a": 253,
+ "class_b": 0,
+ "class_c": 48,
+ "class_d": 5,
+ "class_e": 5,
+ "class_l": 5,
+ "load_box": {
+  "rule": "dismiss only within 60 nm of a load-box line of every reporting pass AND absent (no marker on the layer within 100 nm) in a pass whose lines are >= clearance away",
+  "mtsafedist_nm": 2000,
+  "tol_nm": 60,
+  "near_nm": 100,
+  "clearance_nm": {
+   "M1-M7": 200,
+   "M8/M9/Pad/V8/V9 spacing and cut rules": 1100
+  },
+  "never_dismissed": [
+   "min-cut rules",
+   "markers without a box or layer",
+   "marker boxes longer than 1000 nm"
+  ],
+  "passes": [
+   {
+    "origin": [
+     0,
+     0
+    ],
+    "step": [
+     570,
+     570
+    ],
+    "lines": "origin + 7k*step - 2000 and + 2000",
+    "markers": 316
+   },
+   {
+    "origin": [
+     1995,
+     1995
+    ],
+    "step": [
+     570,
+     570
+    ],
+    "lines": "origin + 7k*step - 2000 and + 2000",
+    "markers": 1272
+   }
+  ],
+  "real_before": 5,
+  "dismissed": 5,
+  "undecided_kept_real": 0,
+  "real_after": 0,
+  "dismissed_markers": [
+   {
+    "rule": "Metal Spacing",
+    "layer": "M1",
+    "box": [
+     65835,
+     12314,
+     65844,
+     12326
+    ],
+    "nets": [
+     "u_exp.g_h\\[1\\].u_m.u.m_round\\[12\\]"
+    ],
+    "nm_to_lines": [
+     0,
+     339
+    ],
+    "reported": [
+     true,
+     false
+    ]
+   },
+   {
+    "rule": "Corner Spacing",
+    "layer": "M2",
+    "box": [
+     36276,
+     17946,
+     36283,
+     17964
+    ],
+    "nets": [
+     "net10686"
+    ],
+    "nm_to_lines": [
+     0,
+     361
+    ],
+    "reported": [
+     true,
+     false
+    ]
+   },
+   {
+    "rule": "Corner Spacing",
+    "layer": "M2",
+    "box": [
+     119220,
+     53856,
+     119227,
+     53874
+    ],
+    "nets": [
+     "net10057"
+    ],
+    "nm_to_lines": [
+     0,
+     468
+    ],
+    "reported": [
+     true,
+     false
+    ]
+   },
+   {
+    "rule": "Corner Spacing",
+    "layer": "M2",
+    "box": [
+     150215,
+     53856,
+     150223,
+     53874
+    ],
+    "nets": [
+     "net10090"
+    ],
+    "nm_to_lines": [
+     0,
+     1392
+    ],
+    "reported": [
+     true,
+     false
+    ]
+   },
+   {
+    "rule": "Lef58EolKeepOut",
+    "layer": "M2",
+    "box": [
+     141669,
+     37116,
+     141678,
+     37134
+    ],
+    "nets": [
+     "_039130_"
+    ],
+    "nm_to_lines": [
+     19,
+     1201
+    ],
+    "reported": [
+     true,
+     false
+    ]
+   }
+  ]
+ },
+ "real_candidates": 0,
+ "eol_m4_m7_confirmed": 0,
+ "eol_m4_m7_unjudged": 0,
+ "by_rule": {
+  "ARTIFACT-A Lef58EolKeepOut M2": 12,
+  "ARTIFACT-A Lef58EolKeepOut M3": 168,
+  "ARTIFACT-A Lef58EolKeepOut M4": 6,
+  "ARTIFACT-A Lef58SpacingEndOfLine M2": 2,
+  "ARTIFACT-A Lef58SpacingEndOfLine M3": 10,
+  "ARTIFACT-A Lef58SpacingEndOfLine M4": 2,
+  "ARTIFACT-A Metal Spacing M1": 1,
+  "ARTIFACT-A Metal Spacing M2": 4,
+  "ARTIFACT-A Metal Spacing M3": 47,
+  "ARTIFACT-A Metal Spacing M4": 1,
+  "ARTIFACT-C Corner Spacing M2": 20,
+  "ARTIFACT-C Corner Spacing M3": 26,
+  "ARTIFACT-C Corner Spacing M4": 2,
+  "ARTIFACT-D Min Width M3": 5,
+  "ARTIFACT-E Lef58EolKeepOut M3": 5,
+  "ARTIFACT-L Corner Spacing M2": 3,
+  "ARTIFACT-L Lef58EolKeepOut M2": 1,
+  "ARTIFACT-L Metal Spacing M1": 1
+ },
+ "real_rule_layer_examples": [],
+ "real_rule_layers_omitted": 0,
+ "real_first": [],
+ "schema": "opentallas.drc_truth.v1",
+ "odb_sha256": "adf17ac642418214f5241177e1ce932b29f4b289bacd9777e94a021aec29aaa4",
+ "tool_sha256": "61cc00834b7b66eb0eae9c6934a9b47106afeca63dc111a36eb3a44a07ff42b2",
+ "geo_sha256": "66967a45501c1fa912957de8733bf285c52494534169dca4642c4a019776e79e"
+}

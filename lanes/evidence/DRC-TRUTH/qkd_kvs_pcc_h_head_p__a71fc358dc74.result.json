@@ -1,0 +1,441 @@
+{
+ "spacing_probes": {
+  "M4": {
+   "layer": "M4",
+   "dbu": 1000,
+   "widths": [
+    24,
+    25,
+    26,
+    120
+   ],
+   "runs": [
+    20,
+    43,
+    44,
+    106,
+    1632
+   ],
+   "spacing": [
+    [
+     24,
+     24,
+     24,
+     24,
+     24
+    ],
+    [
+     24,
+     24,
+     24,
+     24,
+     24
+    ],
+    [
+     72,
+     72,
+     72,
+     72,
+     72
+    ],
+    [
+     72,
+     72,
+     72,
+     72,
+     72
+    ]
+   ]
+  }
+ },
+ "report_markers": 587,
+ "class_a": 489,
+ "class_b": 0,
+ "class_c": 68,
+ "class_d": 11,
+ "class_e": 7,
+ "class_l": 12,
+ "load_box": {
+  "rule": "dismiss only within 60 nm of a load-box line of every reporting pass AND absent (no marker on the layer within 100 nm) in a pass whose lines are >= clearance away",
+  "mtsafedist_nm": 2000,
+  "tol_nm": 60,
+  "near_nm": 100,
+  "clearance_nm": {
+   "M1-M7": 200,
+   "M8/M9/Pad/V8/V9 spacing and cut rules": 1100
+  },
+  "never_dismissed": [
+   "min-cut rules",
+   "markers without a box or layer",
+   "marker boxes longer than 1000 nm"
+  ],
+  "passes": [
+   {
+    "origin": [
+     0,
+     0
+    ],
+    "step": [
+     570,
+     570
+    ],
+    "lines": "origin + 7k*step - 2000 and + 2000",
+    "markers": 587
+   },
+   {
+    "origin": [
+     1995,
+     1995
+    ],
+    "step": [
+     570,
+     570
+    ],
+    "lines": "origin + 7k*step - 2000 and + 2000",
+    "markers": 1870
+   },
+   {
+    "origin": [
+     997,
+     997
+    ],
+    "step": [
+     570,
+     570
+    ],
+    "lines": "origin + 7k*step - 2000 and + 2000",
+    "markers": 750
+   }
+  ],
+  "real_before": 12,
+  "dismissed": 12,
+  "undecided_kept_real": 0,
+  "real_after": 0,
+  "dismissed_markers": [
+   {
+    "rule": "Corner Spacing",
+    "layer": "M2",
+    "box": [
+     80447,
+     125676,
+     80455,
+     125694
+    ],
+    "nets": [
+     "net14440"
+    ],
+    "nm_to_lines": [
+     0,
+     642,
+     983
+    ],
+    "reported": [
+     true,
+     false,
+     false
+    ]
+   },
+   {
+    "rule": "Corner Spacing",
+    "layer": "M2",
+    "box": [
+     123648,
+     197496,
+     123655,
+     197514
+    ],
+    "nets": [
+     "net3225"
+    ],
+    "nm_to_lines": [
+     0,
+     30,
+     951
+    ],
+    "reported": [
+     true,
+     false,
+     false
+    ]
+   },
+   {
+    "rule": "Corner Spacing",
+    "layer": "M2",
+    "box": [
+     136392,
+     161586,
+     136399,
+     161604
+    ],
+    "nets": [
+     "net16748"
+    ],
+    "nm_to_lines": [
+     0,
+     727,
+     983
+    ],
+    "reported": [
+     true,
+     false,
+     false
+    ]
+   },
+   {
+    "rule": "Corner Spacing",
+    "layer": "M2",
+    "box": [
+     180564,
+     197496,
+     180571,
+     197514
+    ],
+    "nets": [
+     "net3699"
+    ],
+    "nm_to_lines": [
+     0,
+     1009,
+     983
+    ],
+    "reported": [
+     true,
+     false,
+     false
+    ]
+   },
+   {
+    "rule": "Lef58EolKeepOut",
+    "layer": "M2",
+    "box": [
+     141646,
+     195912,
+     141646,
+     195930
+    ],
+    "nets": [
+     "_007084_",
+     "_027931_"
+    ],
+    "nm_to_lines": [
+     4,
+     397,
+     991
+    ],
+    "reported": [
+     true,
+     false,
+     false
+    ]
+   },
+   {
+    "rule": "Lef58EolKeepOut",
+    "layer": "M2",
+    "box": [
+     141647,
+     195912,
+     141647,
+     195930
+    ],
+    "nets": [
+     "_007084_",
+     "_027931_"
+    ],
+    "nm_to_lines": [
+     3,
+     397,
+     990
+    ],
+    "reported": [
+     true,
+     false,
+     false
+    ]
+   },
+   {
+    "rule": "Lef58EolKeepOut",
+    "layer": "M2",
+    "box": [
+     213466,
+     208836,
+     213466,
+     208854
+    ],
+    "nets": [
+     "_091283_",
+     "net15534"
+    ],
+    "nm_to_lines": [
+     4,
+     1351,
+     991
+    ],
+    "reported": [
+     true,
+     false,
+     false
+    ]
+   },
+   {
+    "rule": "Lef58EolKeepOut",
+    "layer": "M2",
+    "box": [
+     213467,
+     208836,
+     213467,
+     208854
+    ],
+    "nets": [
+     "_091283_",
+     "net15534"
+    ],
+    "nm_to_lines": [
+     3,
+     1351,
+     990
+    ],
+    "reported": [
+     true,
+     false,
+     false
+    ]
+   },
+   {
+    "rule": "Lef58EolKeepOut",
+    "layer": "M3",
+    "box": [
+     58878,
+     145602,
+     58896,
+     145611
+    ],
+    "nets": [
+     "clknet_leaf_300_ck[0]"
+    ],
+    "nm_to_lines": [
+     19,
+     949,
+     21
+    ],
+    "reported": [
+     true,
+     false,
+     false
+    ]
+   },
+   {
+    "rule": "Lef58EolKeepOut",
+    "layer": "M5",
+    "box": [
+     228,
+     9979,
+     252,
+     9979
+    ],
+    "nets": [
+     "i_next[46]",
+     "i_next[49]"
+    ],
+    "nm_to_lines": [
+     1,
+     223,
+     988
+    ],
+    "reported": [
+     true,
+     false,
+     false
+    ]
+   },
+   {
+    "rule": "Lef58EolKeepOut",
+    "layer": "M5",
+    "box": [
+     7380,
+     117701,
+     7404,
+     117701
+    ],
+    "nets": [
+     "net14668",
+     "net19827"
+    ],
+    "nm_to_lines": [
+     1,
+     571,
+     393
+    ],
+    "reported": [
+     true,
+     false,
+     false
+    ]
+   },
+   {
+    "rule": "Lef58EolKeepOut",
+    "layer": "M5",
+    "box": [
+     8580,
+     57861,
+     8604,
+     57861
+    ],
+    "nets": [
+     "u_leaf.u_pc.chain_o\\[228\\]",
+     "u_leaf.u_pc.chain_o\\[90\\]"
+    ],
+    "nm_to_lines": [
+     1,
+     595,
+     986
+    ],
+    "reported": [
+     true,
+     false,
+     false
+    ]
+   }
+  ]
+ },
+ "real_candidates": 0,
+ "eol_m4_m7_confirmed": 3,
+ "eol_m4_m7_unjudged": 0,
+ "by_rule": {
+  "ARTIFACT-A Lef58EolKeepOut M2": 48,
+  "ARTIFACT-A Lef58EolKeepOut M3": 199,
+  "ARTIFACT-A Lef58EolKeepOut M4": 42,
+  "ARTIFACT-A Lef58EolKeepOut M5": 39,
+  "ARTIFACT-A Lef58EolKeepOut M6": 15,
+  "ARTIFACT-A Lef58SpacingEndOfLine M2": 5,
+  "ARTIFACT-A Lef58SpacingEndOfLine M3": 23,
+  "ARTIFACT-A Lef58SpacingEndOfLine M4": 10,
+  "ARTIFACT-A Lef58SpacingEndOfLine M5": 13,
+  "ARTIFACT-A Lef58SpacingEndOfLine M6": 5,
+  "ARTIFACT-A Metal Spacing M1": 1,
+  "ARTIFACT-A Metal Spacing M2": 16,
+  "ARTIFACT-A Metal Spacing M3": 53,
+  "ARTIFACT-A Metal Spacing M4": 6,
+  "ARTIFACT-A Metal Spacing M5": 9,
+  "ARTIFACT-A Metal Spacing M6": 5,
+  "ARTIFACT-C Corner Spacing M2": 29,
+  "ARTIFACT-C Corner Spacing M3": 32,
+  "ARTIFACT-C Corner Spacing M4": 6,
+  "ARTIFACT-C Corner Spacing M7": 1,
+  "ARTIFACT-D Min Width M2": 1,
+  "ARTIFACT-D Min Width M3": 7,
+  "ARTIFACT-D Min Width M5": 3,
+  "ARTIFACT-E Lef58EolKeepOut M2": 1,
+  "ARTIFACT-E Lef58EolKeepOut M3": 6,
+  "ARTIFACT-L Corner Spacing M2": 4,
+  "ARTIFACT-L Lef58EolKeepOut M2": 4,
+  "ARTIFACT-L Lef58EolKeepOut M3": 1,
+  "ARTIFACT-L Lef58EolKeepOut M5": 3
+ },
+ "real_rule_layer_examples": [],
+ "real_rule_layers_omitted": 0,
+ "real_first": [],
+ "schema": "opentallas.drc_truth.v1",
+ "odb_sha256": "a71fc358dc74c5ce3d045f545e99b666c5f4783f73a72643749721a747968c73",
+ "tool_sha256": "61cc00834b7b66eb0eae9c6934a9b47106afeca63dc111a36eb3a44a07ff42b2",
+ "geo_sha256": "66967a45501c1fa912957de8733bf285c52494534169dca4642c4a019776e79e"
+}

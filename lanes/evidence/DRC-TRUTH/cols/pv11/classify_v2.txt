@@ -1,0 +1,562 @@
+ARTIFACT-C Corner Spacing M2 [281255, 89766, 281263, 89784] ['u_bound.u_lpad_frame_int_i1.r\\[0\\]\\[308\\]', 'u_bound.u_lpad_frame_int_i1.r\\[0\\]\\[360\\]'] marker corner is not a corner of the merged metal (quadrants 2/1)
+ARTIFACT-C Corner Spacing M2 [328955, 89766, 328963, 89784] ['_15713_', 'u_bound.u_lpad_frame_int_i1.r\\[0\\]\\[403\\]'] marker corner is not a corner of the merged metal (quadrants 2/1)
+ARTIFACT-C Corner Spacing M2 [403187, 1202976, 403195, 1202994] ['u_bound.u_ist_frame_int_o0_1/_0970_', 'u_bound.u_ist_frame_int_o0_1/_1009_'] marker corner is not a corner of the merged metal (quadrants 2/1)
+ARTIFACT-C Corner Spacing M2 [427091, 17946, 427099, 17964] ['u_bound.u_bin_frame_int_i1/net121581', 'u_bound.u_bin_frame_int_i1/net121601'] marker corner is not a corner of the merged metal (quadrants 2/1)
+REAL-CANDIDATE Corner Spacing M2 [473711, 161586, 473719, 161604] ['_16805_', '_17339_'] true corner to corner dx 8 dy 18
+ARTIFACT-C Corner Spacing M2 [597083, 951606, 597091, 951624] ['net95914', 'u_bound.u_u_lpl_10_w.ir\\[125\\]'] marker corner is not a corner of the merged metal (quadrants 2/1)
+REAL-CANDIDATE Corner Spacing M2 [599064, 53856, 599071, 53874] ['net85462'] short or non-net source
+REAL-CANDIDATE Corner Spacing M2 [601655, 53856, 601663, 53874] ['u_bound.u_u_lpl_9_r.g_chunk\\[0\\].wr'] short or non-net source
+ARTIFACT-C Corner Spacing M2 [612527, 17946, 612535, 17964] ['u_bound.u_ist_frame_int_o1_3/_043_', 'u_bound.u_lpad_frame_int_i1.r\\[3\\]\\[867\\]'] marker corner is not a corner of the merged metal (quadrants 2/1)
+ARTIFACT-C Corner Spacing M2 [629375, 520686, 629383, 520704] ['net96237', 'net96769'] marker corner is not a corner of the merged metal (quadrants 2/1)
+ARTIFACT-C Corner Spacing M2 [641903, 412956, 641911, 412974] ['net118186', 'u_bound.u_u_y_x2_4_0.u.r\\[131\\]'] marker corner is not a corner of the merged metal (quadrants 2/1)
+REAL-CANDIDATE Corner Spacing M2 [645287, 53856, 645295, 53874] ['_13552_', '_13573_'] true corner to corner dx 8 dy 18
+ARTIFACT-C Corner Spacing M2 [645323, 53856, 645331, 53874] ['_13552_', '_13560_'] marker corner is not a corner of the merged metal (quadrants 2/1)
+ARTIFACT-C Corner Spacing M2 [654287, 377046, 654295, 377064] ['_07092_', 'net102756'] marker corner is not a corner of the merged metal (quadrants 2/1)
+ARTIFACT-C Corner Spacing M2 [663827, 1167066, 663835, 1167084] ['net81336', 'net81631'] marker corner is not a corner of the merged metal (quadrants 2/1)
+ARTIFACT-C Corner Spacing M2 [668075, 53856, 668083, 53874] ['_03129_', 'u_bound.u_lpad_frame_int_i1.r\\[4\\]\\[344\\]'] marker corner is not a corner of the merged metal (quadrants 2/1)
+ARTIFACT-C Corner Spacing M2 [672647, 1167066, 672655, 1167084] ['net81525', 'net81631'] marker corner is not a corner of the merged metal (quadrants 2/1)
+ARTIFACT-C Corner Spacing M2 [687479, 377046, 687487, 377064] ['_07088_', '_07092_'] marker corner is not a corner of the merged metal (quadrants 2/1)
+ARTIFACT-C Corner Spacing M2 [693167, 377046, 693175, 377064] ['_07092_', 'net101820'] marker corner is not a corner of the merged metal (quadrants 2/1)
+ARTIFACT-C Corner Spacing M2 [706631, 412956, 706639, 412974] ['clknet_leaf_11_clk_t47_regs', 'u_bound.u_u_y_rt_10a_1.u.r\\[4\\]'] marker corner is not a corner of the merged metal (quadrants 2/1)
+ARTIFACT-C Corner Spacing M2 [735395, 484776, 735403, 484794] ['u_bound.u_u_y_xa_5_0.i\\[255\\]', 'u_bound.u_u_y_xb_5_0.i\\[44\\]'] marker corner is not a corner of the merged metal (quadrants 1/2)
+ARTIFACT-C Corner Spacing M2 [742883, 412956, 742891, 412974] ['_04300_', '_04307_'] marker corner is not a corner of the merged metal (quadrants 2/1)
+ARTIFACT-C Corner Spacing M2 [832163, 412956, 832171, 412974] ['_04127_', '_04164_'] marker corner is not a corner of the merged metal (quadrants 2/1)
+ARTIFACT-C Corner Spacing M2 [841415, 448866, 841423, 448884] ['net100372', 'net109353'] marker corner is not a corner of the merged metal (quadrants 2/1)
+ARTIFACT-C Corner Spacing M2 [1136039, 484776, 1136047, 484794] ['net108534', 'net108548'] marker corner is not a corner of the merged metal (quadrants 1/2)
+REAL-CANDIDATE Corner Spacing M2 [1136075, 484776, 1136083, 484794] ['net108477', 'net108548'] true corner to corner dx 8 dy 18
+ARTIFACT-C Corner Spacing M2 [1136111, 484776, 1136119, 484794] ['net108477', 'net108521'] marker corner is not a corner of the merged metal (quadrants 2/1)
+ARTIFACT-C Corner Spacing M2 [1146335, 448866, 1146343, 448884] ['_17963_', 'net87774'] marker corner is not a corner of the merged metal (quadrants 2/1)
+ARTIFACT-C Corner Spacing M2 [1239971, 843876, 1239979, 843894] ['_05024_', '_13347_'] marker corner is not a corner of the merged metal (quadrants 2/1)
+REAL-CANDIDATE Corner Spacing M3 [257346, 1210883, 257364, 1210891] ['u_bound.u_ist_frame_int_o0_2/_1033_', 'u_bound.u_ist_frame_int_o0_2/_1062_'] true corner to corner dx 18 dy 8
+ARTIFACT-C Corner Spacing M3 [305226, 1196033, 305244, 1196041] ['u_bound.u_ist_frame_int_o0_2/net72375', 'u_bound.u_ist_frame_int_o0_2/net72399'] marker corner is not a corner of the merged metal (quadrants 2/1)
+ARTIFACT-C Corner Spacing M3 [329166, 1201127, 329184, 1201135] ['u_bound.frame_int_o0_is1_q\\[103\\]', 'u_bound.frame_int_o0_is1_q\\[215\\]'] marker corner is not a corner of the merged metal (quadrants 2/1)
+ARTIFACT-C Corner Spacing M3 [353106, 509621, 353124, 509629] ['net77495', 'net77572'] marker corner is not a corner of the merged metal (quadrants 2/1)
+REAL-CANDIDATE Corner Spacing M3 [400986, 1192217, 401004, 1192225] ['u_bound.u_ist_frame_int_o0_1/net73194', 'u_bound.u_ist_frame_int_o0_2/net72536'] true corner to corner dx 18 dy 8
+ARTIFACT-C Corner Spacing M3 [400986, 1196537, 401004, 1196545] ['u_bound.u_ist_frame_int_o0_1/net73066', 'u_bound.u_ist_frame_int_o0_2/net72572'] marker corner is not a corner of the merged metal (quadrants 1/2)
+REAL-CANDIDATE Corner Spacing M3 [472806, 1198589, 472824, 1198597] ['u_bound.frame_int_o0_is0_q\\[238\\]', 'u_bound.u_ist_frame_int_o0_1/net73122'] true corner to corner dx 18 dy 8
+ARTIFACT-C Corner Spacing M3 [520686, 1195145, 520704, 1195159] ['u_bound.frame_int_o0_is0_q\\[611\\]', 'u_bound.u_ist_frame_int_o0_0/_1090_'] marker corner is not a corner of the merged metal (quadrants 2/1)
+ARTIFACT-C Corner Spacing M3 [592506, 956201, 592524, 956215] ['net78889', 'u_bound.u_u_y_xa_6_0.u.r\\[221\\]'] marker corner is not a corner of the merged metal (quadrants 1/2)
+REAL-CANDIDATE Corner Spacing M3 [616446, 414617, 616464, 414625] ['u_bound.u_u_y_x2_4_0.u.r\\[60\\]', 'u_bound.u_u_y_x2_4_0.u.r\\[8\\]'] true corner to corner dx 18 dy 8
+REAL-CANDIDATE Corner Spacing M3 [712206, 363785, 712224, 363793] ['net7730', 'net81142'] true corner to corner dx 18 dy 8
+ARTIFACT-C Corner Spacing M3 [712206, 410765, 712224, 410773] ['u_bound.u_u_y_rt_10a_1.u.r\\[0\\]', 'u_bound.u_u_y_rt_10b_1.u.r\\[21\\]'] marker corner is not a corner of the merged metal (quadrants 1/2)
+REAL-CANDIDATE Corner Spacing M3 [736146, 290111, 736164, 290119] ['clknet_leaf_37_clk_t37_regs', 'net78600'] true corner to corner dx 18 dy 8
+ARTIFACT-C Corner Spacing M3 [760086, 1175099, 760104, 1175107] ['u_bound.u_u_y_x2_6_0.u.r\\[387\\]', 'u_bound.u_u_y_x2_6_0.u.r\\[502\\]'] marker corner is not a corner of the merged metal (quadrants 1/2)
+ARTIFACT-C Corner Spacing M3 [803970, 1190489, 803988, 1190497] ['net7303', 'net94226'] marker corner is not a corner of the merged metal (quadrants 1/2)
+REAL-CANDIDATE Corner Spacing M3 [807966, 602201, 807984, 602203] ['net6676', 'net6770'] true corner to corner dx 18 dy 2
+REAL-CANDIDATE Corner Spacing M3 [903726, 513017, 903744, 513031] ['net74521', 'u_bound.frame_int_o1_is0_q\\[184\\]'] true corner to corner dx 18 dy 14
+ARTIFACT-C Corner Spacing M3 [999486, 53627, 999504, 53635] ['net80707', 'net8204'] marker corner is not a corner of the merged metal (quadrants 1/2)
+REAL-CANDIDATE Corner Spacing M3 [1167066, 178133, 1167084, 178141] ['net115503', 'net115557'] true corner to corner dx 18 dy 8
+REAL-CANDIDATE Corner Spacing M3 [1187010, 174389, 1187028, 174391] ['net114750'] true corner to corner dx 18 dy 2
+REAL-CANDIDATE Corner Spacing M3 [1238886, 884681, 1238904, 884695] ['u_bound.u_u_y_rt_18b_0.u.r\\[50\\]', 'u_bound.u_u_y_rt_18b_1.u.r\\[38\\]'] true corner to corner dx 18 dy 14
+ARTIFACT-C Corner Spacing M3 [1238886, 884723, 1238904, 884731] ['_06485_', 'u_bound.u_u_y_rt_18b_1.u.r\\[38\\]'] marker corner is not a corner of the merged metal (quadrants 1/2)
+REAL-CANDIDATE Corner Spacing M3 [1286766, 177521, 1286784, 177529] ['_22274_', 'u_bound.u_y_xd_u_e6_u_e_xs_q0_0_0.r\\[0\\]\\[228\\]'] true corner to corner dx 18 dy 8
+ARTIFACT-C Corner Spacing M3 [1334646, 582287, 1334664, 582295] ['clknet_leaf_16_clk_t44', 'u_bound.u_y_xd_u_e9_u_e_xs_q1_0_0.r\\[0\\]\\[154\\]'] marker corner is not a corner of the merged metal (quadrants 2/1)
+REAL-CANDIDATE Corner Spacing M3 [1334646, 582323, 1334664, 582331] ['_25963_', 'clknet_leaf_16_clk_t44'] true corner to corner dx 18 dy 8
+REAL-CANDIDATE Corner Spacing M3 [1406466, 800489, 1406484, 800491] ['_03866_', 'clknet_leaf_8_clk_t21_regs'] true corner to corner dx 18 dy 2
+REAL-CANDIDATE Corner Spacing M4 [302321, 173556, 302353, 173580] ['net117234', 'net117272'] true corner to corner dx 32 dy 24
+ARTIFACT-C Corner Spacing M4 [356645, 1198980, 356677, 1199004] ['u_bound.u_ist_frame_int_o0_2/net71659', 'u_bound.u_ist_frame_int_o0_2/net72613'] marker corner is not a corner of the merged metal (quadrants 1/2)
+ARTIFACT-C Corner Spacing M4 [361685, 17940, 361717, 17964] ['_16647_', '_16654_'] marker corner is not a corner of the merged metal (quadrants 2/1)
+REAL-CANDIDATE Corner Spacing M4 [378281, 173556, 378289, 173580] ['net116191', 'net117248'] true corner to corner dx 8 dy 24
+REAL-CANDIDATE Corner Spacing M4 [404207, 1198980, 404233, 1199004] ['u_bound.u_ist_frame_int_o0_1/net73121', 'u_bound.u_ist_frame_int_o0_1/net73241'] true corner to corner dx 26 dy 24
+REAL-CANDIDATE Corner Spacing M4 [444095, 177540, 444121, 177564] ['net117041', 'u_bound.u_y_xd_u_e5_u_w_xs_e0_0_0.r\\[0\\]\\[4\\]'] true corner to corner dx 26 dy 24
+ARTIFACT-C Corner Spacing M4 [449705, 177540, 449713, 177564] ['net117143', 'u_bound.u_y_xd_u_e5_u_w_xs_q0_0_0.r\\[0\\]\\[41\\]'] marker corner is not a corner of the merged metal (quadrants 2/1)
+REAL-CANDIDATE Corner Spacing M4 [483977, 1194996, 484009, 1195020] ['u_bound.u_ist_frame_int_o0_1/net72729', 'u_bound.u_ist_frame_int_o0_1/net72969'] true corner to corner dx 32 dy 24
+ARTIFACT-C Corner Spacing M4 [490385, 1194996, 490417, 1195020] ['u_bound.u_ist_frame_int_o0_1/net72748', 'u_bound.u_ist_frame_int_o0_1/net72829'] marker corner is not a corner of the merged metal (quadrants 2/1)
+REAL-CANDIDATE Corner Spacing M4 [497690, 177540, 497713, 177564] ['_21563_', 'clknet_leaf_11_clk_t1_regs'] marker corners do not touch the nets' metal
+REAL-CANDIDATE Corner Spacing M4 [497759, 177540, 497761, 177564] ['_21563_', 'net75905'] true corner to corner dx 2 dy 24
+ARTIFACT-C Corner Spacing M4 [497801, 177540, 497833, 177564] ['_21541_', 'net75905'] marker corner is not a corner of the merged metal (quadrants 1/2)
+ARTIFACT-C Corner Spacing M4 [507887, 113700, 507913, 113724] ['_10811_', '_10842_'] marker corner is not a corner of the merged metal (quadrants 1/2)
+ARTIFACT-C Corner Spacing M4 [525125, 492756, 525157, 492780] ['net99569', 'net99667'] marker corner is not a corner of the merged metal (quadrants 2/1)
+ARTIFACT-C Corner Spacing M4 [559037, 1163076, 559069, 1163100] ['net81834', 'net82046'] marker corner is not a corner of the merged metal (quadrants 2/1)
+ARTIFACT-C Corner Spacing M4 [559505, 1194996, 559537, 1195020] ['u_bound.u_u_lpl_11_w.q\\[188\\]', 'u_bound.u_u_lpl_11_w.q\\[34\\]'] marker corner is not a corner of the merged metal (quadrants 2/1)
+ARTIFACT-C Corner Spacing M4 [563825, 1194996, 563857, 1195020] ['u_bound.u_u_lpl_11_w.q\\[54\\]', 'u_bound.u_u_lpl_11_w.q\\[90\\]'] marker corner is not a corner of the merged metal (quadrants 2/1)
+ARTIFACT-C Corner Spacing M4 [568145, 1194996, 568177, 1195020] ['u_bound.u_u_lpl_11_w.q\\[188\\]', 'u_bound.u_u_lpl_11_w.q\\[54\\]'] marker corner is not a corner of the merged metal (quadrants 2/1)
+ARTIFACT-C Corner Spacing M4 [585425, 1194996, 585457, 1195020] ['u_bound.u_u_lpl_11_w.q\\[188\\]', 'u_bound.u_u_lpl_11_w.q\\[34\\]'] marker corner is not a corner of the merged metal (quadrants 2/1)
+REAL-CANDIDATE Corner Spacing M4 [587654, 1194996, 587689, 1195020] ['u_bound.u_u_lpl_11_w.q\\[188\\]', 'u_bound.u_u_lpl_11_w.q\\[34\\]'] marker corners do not touch the nets' metal
+ARTIFACT-C Corner Spacing M4 [589745, 1194996, 589777, 1195020] ['u_bound.u_u_lpl_11_w.q\\[188\\]', 'u_bound.u_u_lpl_11_w.q\\[34\\]'] marker corner is not a corner of the merged metal (quadrants 2/1)
+ARTIFACT-C Corner Spacing M4 [619769, 492756, 619801, 492780] ['net99891', 'net99990'] marker corner is not a corner of the merged metal (quadrants 1/2)
+ARTIFACT-C Corner Spacing M4 [797105, 1194996, 797137, 1195020] ['_01954_', 'net93337'] marker corner is not a corner of the merged metal (quadrants 2/1)
+REAL-CANDIDATE Corner Spacing M4 [804863, 1194996, 804872, 1195020] ['_08255_', 'u_bound.u_u_lpl_13_w.q\\[88\\]'] marker corners do not touch the nets' metal
+ARTIFACT-C Corner Spacing M4 [848873, 460836, 848905, 460860] ['net100562', 'net99434'] marker corner is not a corner of the merged metal (quadrants 1/2)
+ARTIFACT-C Corner Spacing M4 [849053, 460836, 849085, 460860] ['net98347', 'net99620'] marker corner is not a corner of the merged metal (quadrants 1/2)
+ARTIFACT-C Corner Spacing M4 [1065125, 81780, 1065157, 81804] ['net80495', 'net80546'] marker corner is not a corner of the merged metal (quadrants 2/1)
+ARTIFACT-C Corner Spacing M4 [1069445, 81780, 1069477, 81804] ['net80495', 'net80546'] marker corner is not a corner of the merged metal (quadrants 2/1)
+ARTIFACT-C Corner Spacing M4 [1073765, 81780, 1073797, 81804] ['net80495', 'net80546'] marker corner is not a corner of the merged metal (quadrants 2/1)
+ARTIFACT-C Corner Spacing M4 [1148321, 432900, 1148353, 432924] ['net87753', 'u_bound.u_u_y_rt_12a_0.i\\[27\\]'] marker corner is not a corner of the merged metal (quadrants 1/2)
+ARTIFACT-C Corner Spacing M4 [1181585, 177540, 1181617, 177564] ['net114729', 'net115318'] marker corner is not a corner of the merged metal (quadrants 1/2)
+REAL-CANDIDATE Corner Spacing M5 [780036, 1189691, 780060, 1189701] ['net93936', 'u_bound.u_ist_frame_int_o0_0/net86484'] true corner to corner dx 24 dy 10
+REAL-CANDIDATE Corner Spacing M5 [780036, 1193659, 780060, 1193665] ['u_bound.u_ist_frame_int_o0_0/net86682', 'u_bound.u_ist_frame_int_o0_0/net87242'] true corner to corner dx 24 dy 6
+REAL-CANDIDATE Corner Spacing M5 [943620, 440927, 943644, 440965] ['net98790', 'net99000'] true corner to corner dx 24 dy 38
+REAL-CANDIDATE Corner Spacing M5 [1167060, 509569, 1167084, 509573] ['net79572', 'net79664'] marker corners do not touch the nets' metal
+ARTIFACT-C Corner Spacing M6 [808079, 1159088, 808081, 1159120] ['net93617', 'net93629'] marker corner is not a corner of the merged metal (quadrants 2/1)
+ARTIFACT-A Lef58EolKeepOut M3 [65808, 1221143, 65808, 1221151] ['clknet_leaf_10_clk_t16'] inside own solid metal
+ARTIFACT-A Lef58EolKeepOut M3 [65808, 1221143, 65826, 1221151] ['clknet_leaf_10_clk_t16'] inside own solid metal
+ARTIFACT-A Lef58EolKeepOut M3 [65826, 1221143, 65826, 1221151] ['clknet_leaf_10_clk_t16'] inside own solid metal
+ARTIFACT-A Lef58EolKeepOut M3 [113724, 1221497, 113724, 1221511] ['u_bound.u_bout_frame_int_o0/_0592_'] inside own solid metal
+ARTIFACT-A Lef58EolKeepOut M3 [113724, 1221497, 113742, 1221511] ['u_bound.u_bout_frame_int_o0/_0592_'] inside own solid metal
+ARTIFACT-A Lef58EolKeepOut M3 [113742, 1221497, 113742, 1221511] ['u_bound.u_bout_frame_int_o0/_0592_'] inside own solid metal
+ARTIFACT-A Lef58EolKeepOut M3 [185508, 174617, 185508, 174631] ['u_bound.u_y_xd_u_e5_u_e_xs_q0_0_0.r\\[0\\]\\[15\\]'] inside own solid metal
+ARTIFACT-A Lef58EolKeepOut M3 [185508, 174617, 185526, 174631] ['u_bound.u_y_xd_u_e5_u_e_xs_q0_0_0.r\\[0\\]\\[15\\]'] inside own solid metal
+ARTIFACT-A Lef58EolKeepOut M3 [185526, 174617, 185526, 174631] ['u_bound.u_y_xd_u_e5_u_e_xs_q0_0_0.r\\[0\\]\\[15\\]'] inside own solid metal
+ARTIFACT-A Lef58EolKeepOut M3 [209448, 1201289, 209448, 1201297] ['u_bound.u_ist_frame_int_o0_2/_0539_'] inside own solid metal
+ARTIFACT-A Lef58EolKeepOut M3 [209448, 1201289, 209466, 1201297] ['u_bound.u_ist_frame_int_o0_2/_0539_'] inside own solid metal
+ARTIFACT-A Lef58EolKeepOut M3 [209448, 1210883, 209448, 1210903] ['u_bound.u_ist_frame_int_o0_2/_0617_'] inside own solid metal
+ARTIFACT-A Lef58EolKeepOut M3 [209448, 1210883, 209466, 1210903] ['u_bound.u_ist_frame_int_o0_2/_0617_'] inside own solid metal
+ARTIFACT-A Lef58EolKeepOut M3 [209466, 1201289, 209466, 1201297] ['u_bound.u_ist_frame_int_o0_2/_0539_'] inside own solid metal
+ARTIFACT-A Lef58EolKeepOut M3 [209466, 1210883, 209466, 1210903] ['u_bound.u_ist_frame_int_o0_2/_0617_'] inside own solid metal
+ARTIFACT-A Lef58EolKeepOut M3 [209484, 585023, 209484, 585031] ['net113656'] inside own solid metal
+ARTIFACT-A Lef58EolKeepOut M3 [209484, 585023, 209502, 585031] ['net113656'] inside own solid metal
+ARTIFACT-A Lef58EolKeepOut M3 [209484, 1196393, 209484, 1196401] ['u_bound.u_ist_frame_int_o0_2/_0407_'] inside own solid metal
+ARTIFACT-A Lef58EolKeepOut M3 [209484, 1196393, 209502, 1196401] ['u_bound.u_ist_frame_int_o0_2/_0407_'] inside own solid metal
+ARTIFACT-A Lef58EolKeepOut M3 [209484, 1209353, 209484, 1209361] ['u_bound.u_ist_frame_int_o0_2/_0494_'] inside own solid metal
+ARTIFACT-A Lef58EolKeepOut M3 [209484, 1209353, 209502, 1209361] ['u_bound.u_ist_frame_int_o0_2/_0494_'] inside own solid metal
+ARTIFACT-A Lef58EolKeepOut M3 [209484, 1214159, 209484, 1214167] ['u_bound.u_ist_frame_int_o0_2/_0619_'] inside own solid metal
+ARTIFACT-A Lef58EolKeepOut M3 [209484, 1214159, 209502, 1214167] ['u_bound.u_ist_frame_int_o0_2/_0619_'] inside own solid metal
+ARTIFACT-A Lef58EolKeepOut M3 [209502, 585023, 209502, 585031] ['net113656'] inside own solid metal
+ARTIFACT-A Lef58EolKeepOut M3 [209502, 1196393, 209502, 1196401] ['u_bound.u_ist_frame_int_o0_2/_0407_'] inside own solid metal
+ARTIFACT-A Lef58EolKeepOut M3 [209502, 1209353, 209502, 1209361] ['u_bound.u_ist_frame_int_o0_2/_0494_'] inside own solid metal
+ARTIFACT-A Lef58EolKeepOut M3 [209502, 1214159, 209502, 1214167] ['u_bound.u_ist_frame_int_o0_2/_0619_'] inside own solid metal
+ARTIFACT-A Lef58EolKeepOut M3 [257364, 5321, 257364, 5341] ['u_bound.u_bin_frame_int_i1/_0155_'] inside own solid metal
+ARTIFACT-A Lef58EolKeepOut M3 [257364, 5321, 257382, 5341] ['u_bound.u_bin_frame_int_i1/_0155_'] inside own solid metal
+ARTIFACT-A Lef58EolKeepOut M3 [257364, 1211417, 257364, 1211431] ['u_bound.u_ist_frame_int_o0_2/_1015_'] inside own solid metal
+ARTIFACT-A Lef58EolKeepOut M3 [257364, 1211417, 257382, 1211431] ['u_bound.u_ist_frame_int_o0_2/_1015_'] inside own solid metal
+ARTIFACT-A Lef58EolKeepOut M3 [257382, 5321, 257382, 5341] ['u_bound.u_bin_frame_int_i1/_0155_'] inside own solid metal
+ARTIFACT-A Lef58EolKeepOut M3 [257382, 1211417, 257382, 1211431] ['u_bound.u_ist_frame_int_o0_2/_1015_'] inside own solid metal
+ARTIFACT-A Lef58EolKeepOut M3 [281304, 1222223, 281304, 1222231] ['frame_int_i0[94]'] inside own solid metal
+ARTIFACT-A Lef58EolKeepOut M3 [281304, 1222223, 281322, 1222231] ['frame_int_i0[94]'] inside own solid metal
+ARTIFACT-A Lef58EolKeepOut M3 [281322, 1222223, 281322, 1222231] ['frame_int_i0[94]'] inside own solid metal
+ARTIFACT-E Lef58EolKeepOut M3 [281934, 21943, 281952, 21943] ['u_bound.u_lpad_frame_int_i1.r\\[0\\]\\[927\\]', 'u_bound.u_lpad_frame_int_i1.r\\[0\\]\\[990\\]'] drawn from the side of class-D patch [281952, 21929, 281970, 21944], other net 18 nm to the side
+ARTIFACT-A Lef58EolKeepOut M3 [305244, 173897, 305244, 173911] ['net117267'] inside own solid metal
+ARTIFACT-A Lef58EolKeepOut M3 [305244, 173897, 305262, 173911] ['net117267'] inside own solid metal
+ARTIFACT-A Lef58EolKeepOut M3 [305262, 173897, 305262, 173911] ['net117267'] inside own solid metal
+ARTIFACT-A Lef58EolKeepOut M3 [377028, 22889, 377028, 22891] ['u_bound.u_lpad_frame_int_i1.r\\[1\\]\\[1026\\]'] inside own solid metal
+ARTIFACT-A Lef58EolKeepOut M3 [377028, 22889, 377046, 22891] ['u_bound.u_lpad_frame_int_i1.r\\[1\\]\\[1026\\]'] inside own solid metal
+ARTIFACT-A Lef58EolKeepOut M3 [377028, 22889, 377046, 22919] ['u_bound.u_lpad_frame_int_i1.r\\[1\\]\\[1026\\]'] inside own solid metal
+ARTIFACT-A Lef58EolKeepOut M3 [377028, 134105, 377028, 134131] ['u_bound.u_lpad_frame_int_i1.r\\[1\\]\\[45\\]'] inside own solid metal
+ARTIFACT-A Lef58EolKeepOut M3 [377028, 134105, 377046, 134131] ['u_bound.u_lpad_frame_int_i1.r\\[1\\]\\[45\\]'] inside own solid metal
+ARTIFACT-A Lef58EolKeepOut M3 [377046, 22889, 377046, 22891] ['u_bound.u_lpad_frame_int_i1.r\\[1\\]\\[1026\\]'] inside own solid metal
+ARTIFACT-A Lef58EolKeepOut M3 [377046, 134105, 377046, 134131] ['u_bound.u_lpad_frame_int_i1.r\\[1\\]\\[45\\]'] inside own solid metal
+ARTIFACT-A Lef58EolKeepOut M3 [377064, 23279, 377064, 23287] ['_16654_'] inside own solid metal
+ARTIFACT-A Lef58EolKeepOut M3 [377064, 23279, 377082, 23287] ['_16654_'] inside own solid metal
+ARTIFACT-A Lef58EolKeepOut M3 [377082, 23279, 377082, 23287] ['_16654_'] inside own solid metal
+ARTIFACT-E Lef58EolKeepOut M3 [398862, 827923, 398880, 827923] ['_04818_', 'clknet_leaf_1_clk_t51_regs'] drawn from the side of class-D patch [398880, 827915, 398898, 827924], other net 18 nm to the side
+ARTIFACT-A Lef58EolKeepOut M3 [400968, 1202585, 400968, 1202611] ['u_bound.u_ist_frame_int_o0_2/net72561'] inside own solid metal
+ARTIFACT-A Lef58EolKeepOut M3 [400968, 1202585, 400986, 1202611] ['u_bound.u_ist_frame_int_o0_2/net72561'] inside own solid metal
+ARTIFACT-A Lef58EolKeepOut M3 [400986, 1202585, 400986, 1202611] ['u_bound.u_ist_frame_int_o0_2/net72561'] inside own solid metal
+ARTIFACT-A Lef58EolKeepOut M3 [424944, 166601, 424944, 166621] ['u_bound.u_lpad_frame_int_i1.r\\[1\\]\\[77\\]'] inside own solid metal
+ARTIFACT-A Lef58EolKeepOut M3 [424944, 166601, 424962, 166621] ['u_bound.u_lpad_frame_int_i1.r\\[1\\]\\[77\\]'] inside own solid metal
+ARTIFACT-A Lef58EolKeepOut M3 [424944, 176873, 424944, 176881] ['u_bound.u_lpad_frame_int_i1.r\\[1\\]\\[9\\]'] inside own solid metal
+ARTIFACT-A Lef58EolKeepOut M3 [424944, 176873, 424962, 176881] ['u_bound.u_lpad_frame_int_i1.r\\[1\\]\\[9\\]'] inside own solid metal
+ARTIFACT-A Lef58EolKeepOut M3 [424962, 166601, 424962, 166621] ['u_bound.u_lpad_frame_int_i1.r\\[1\\]\\[77\\]'] inside own solid metal
+ARTIFACT-A Lef58EolKeepOut M3 [424962, 176873, 424962, 176881] ['u_bound.u_lpad_frame_int_i1.r\\[1\\]\\[9\\]'] inside own solid metal
+ARTIFACT-A Lef58EolKeepOut M3 [472788, 6989, 472788, 7015] ['u_bound.u_bout_frame_int_o1/net69564'] inside own solid metal
+ARTIFACT-A Lef58EolKeepOut M3 [472788, 6989, 472806, 7015] ['u_bound.u_bout_frame_int_o1/net69564'] inside own solid metal
+ARTIFACT-A Lef58EolKeepOut M3 [472788, 104249, 472788, 104251] ['u_bound.u_u_y_xb_4_bs5_0.u.r\\[11\\]'] inside own solid metal
+ARTIFACT-A Lef58EolKeepOut M3 [472788, 104249, 472806, 104251] ['u_bound.u_u_y_xb_4_bs5_0.u.r\\[11\\]'] inside own solid metal
+ARTIFACT-A Lef58EolKeepOut M3 [472788, 104249, 472806, 104279] ['u_bound.u_u_y_xb_4_bs5_0.u.r\\[11\\]'] inside own solid metal
+ARTIFACT-A Lef58EolKeepOut M3 [472788, 111721, 472806, 111751] ['net78223'] inside own solid metal
+ARTIFACT-A Lef58EolKeepOut M3 [472788, 111749, 472788, 111751] ['net78223'] inside own solid metal
+ARTIFACT-A Lef58EolKeepOut M3 [472788, 111749, 472806, 111751] ['net78223'] inside own solid metal
+ARTIFACT-A Lef58EolKeepOut M3 [472788, 138713, 472788, 138727] ['_17037_'] inside own solid metal
+ARTIFACT-A Lef58EolKeepOut M3 [472788, 138713, 472806, 138727] ['_17037_'] inside own solid metal
+ARTIFACT-A Lef58EolKeepOut M3 [472788, 501689, 472788, 501691] ['_11200_'] inside own solid metal
+ARTIFACT-A Lef58EolKeepOut M3 [472788, 501689, 472806, 501691] ['_11200_'] inside own solid metal
+ARTIFACT-A Lef58EolKeepOut M3 [472788, 501689, 472806, 501719] ['_11200_'] inside own solid metal
+ARTIFACT-A Lef58EolKeepOut M3 [472788, 825161, 472788, 825187] ['net91854'] inside own solid metal
+ARTIFACT-A Lef58EolKeepOut M3 [472788, 825161, 472806, 825187] ['net91854'] inside own solid metal
+ARTIFACT-A Lef58EolKeepOut M3 [472788, 828841, 472806, 828871] ['net92153'] inside own solid metal
+ARTIFACT-A Lef58EolKeepOut M3 [472788, 828869, 472788, 828871] ['net92153'] inside own solid metal
+ARTIFACT-A Lef58EolKeepOut M3 [472788, 828869, 472806, 828871] ['net92153'] inside own solid metal
+ARTIFACT-A Lef58EolKeepOut M3 [472788, 1190093, 472788, 1190119] ['u_bound.u_ist_frame_int_o0_1/net72743'] inside own solid metal
+ARTIFACT-A Lef58EolKeepOut M3 [472788, 1190093, 472806, 1190119] ['u_bound.u_ist_frame_int_o0_1/net72743'] inside own solid metal
+ARTIFACT-A Lef58EolKeepOut M3 [472788, 1193881, 472806, 1193911] ['u_bound.u_ist_frame_int_o0_1/net73071'] inside own solid metal
+ARTIFACT-A Lef58EolKeepOut M3 [472788, 1193909, 472788, 1193911] ['u_bound.u_ist_frame_int_o0_1/net73071'] inside own solid metal
+ARTIFACT-A Lef58EolKeepOut M3 [472788, 1193909, 472806, 1193911] ['u_bound.u_ist_frame_int_o0_1/net73071'] inside own solid metal
+ARTIFACT-A Lef58EolKeepOut M3 [472788, 1198553, 472788, 1198561] ['u_bound.u_ist_frame_int_o0_1/net73122'] inside own solid metal
+ARTIFACT-A Lef58EolKeepOut M3 [472788, 1198553, 472806, 1198561] ['u_bound.u_ist_frame_int_o0_1/net73122'] inside own solid metal
+ARTIFACT-A Lef58EolKeepOut M3 [472806, 6989, 472806, 7015] ['u_bound.u_bout_frame_int_o1/net69564'] inside own solid metal
+ARTIFACT-A Lef58EolKeepOut M3 [472806, 104249, 472806, 104251] ['u_bound.u_u_y_xb_4_bs5_0.u.r\\[11\\]'] inside own solid metal
+ARTIFACT-A Lef58EolKeepOut M3 [472806, 111749, 472806, 111751] ['net78223'] inside own solid metal
+ARTIFACT-A Lef58EolKeepOut M3 [472806, 138713, 472806, 138727] ['_17037_'] inside own solid metal
+ARTIFACT-A Lef58EolKeepOut M3 [472806, 501689, 472806, 501691] ['_11200_'] inside own solid metal
+ARTIFACT-A Lef58EolKeepOut M3 [472806, 825161, 472806, 825187] ['net91854'] inside own solid metal
+ARTIFACT-A Lef58EolKeepOut M3 [472806, 828869, 472806, 828871] ['net92153'] inside own solid metal
+ARTIFACT-A Lef58EolKeepOut M3 [472806, 1190093, 472806, 1190119] ['u_bound.u_ist_frame_int_o0_1/net72743'] inside own solid metal
+ARTIFACT-A Lef58EolKeepOut M3 [472806, 1193909, 472806, 1193911] ['u_bound.u_ist_frame_int_o0_1/net73071'] inside own solid metal
+ARTIFACT-A Lef58EolKeepOut M3 [472806, 1198553, 472806, 1198561] ['u_bound.u_ist_frame_int_o0_1/net73122'] inside own solid metal
+ARTIFACT-E Lef58EolKeepOut M3 [503262, 105737, 503280, 105737] ['net105875', 'net106503'] drawn from the side of class-D patch [503244, 105736, 503262, 105745], other net 18 nm to the side
+ARTIFACT-A Lef58EolKeepOut M3 [520668, 1202057, 520668, 1202071] ['u_bound.u_ist_frame_int_o0_0/_0618_'] inside own solid metal
+ARTIFACT-A Lef58EolKeepOut M3 [520668, 1202057, 520686, 1202071] ['u_bound.u_ist_frame_int_o0_0/_0618_'] inside own solid metal
+ARTIFACT-A Lef58EolKeepOut M3 [520686, 1202057, 520686, 1202071] ['u_bound.u_ist_frame_int_o0_0/_0618_'] inside own solid metal
+ARTIFACT-A Lef58EolKeepOut M3 [520704, 100499, 520704, 100519] ['u_bound.u_lpad_frame_int_i1.r\\[2\\]\\[474\\]'] inside own solid metal
+ARTIFACT-A Lef58EolKeepOut M3 [520704, 100499, 520722, 100519] ['u_bound.u_lpad_frame_int_i1.r\\[2\\]\\[474\\]'] inside own solid metal
+ARTIFACT-A Lef58EolKeepOut M3 [520704, 110873, 520704, 110875] ['net104857'] inside own solid metal
+ARTIFACT-A Lef58EolKeepOut M3 [520704, 110873, 520722, 110875] ['net104857'] inside own solid metal
+ARTIFACT-A Lef58EolKeepOut M3 [520704, 110873, 520722, 110903] ['net104857'] inside own solid metal
+ARTIFACT-A Lef58EolKeepOut M3 [520704, 493897, 520722, 493927] ['net99303'] inside own solid metal
+ARTIFACT-A Lef58EolKeepOut M3 [520704, 493925, 520704, 493927] ['net99303'] inside own solid metal
+ARTIFACT-A Lef58EolKeepOut M3 [520704, 493925, 520722, 493927] ['net99303'] inside own solid metal
+ARTIFACT-A Lef58EolKeepOut M3 [520704, 1188095, 520704, 1188103] ['u_bound.u_ist_frame_int_o0_0/_0223_'] inside own solid metal
+ARTIFACT-A Lef58EolKeepOut M3 [520704, 1188095, 520722, 1188103] ['u_bound.u_ist_frame_int_o0_0/_0223_'] inside own solid metal
+ARTIFACT-A Lef58EolKeepOut M3 [520704, 1194521, 520704, 1194547] ['u_bound.u_u_lpl_10_w.q\\[85\\]'] inside own solid metal
+ARTIFACT-A Lef58EolKeepOut M3 [520704, 1194521, 520722, 1194547] ['u_bound.u_u_lpl_10_w.q\\[85\\]'] inside own solid metal
+ARTIFACT-A Lef58EolKeepOut M3 [520722, 100499, 520722, 100519] ['u_bound.u_lpad_frame_int_i1.r\\[2\\]\\[474\\]'] inside own solid metal
+ARTIFACT-A Lef58EolKeepOut M3 [520722, 110873, 520722, 110875] ['net104857'] inside own solid metal
+ARTIFACT-A Lef58EolKeepOut M3 [520722, 493925, 520722, 493927] ['net99303'] inside own solid metal
+ARTIFACT-A Lef58EolKeepOut M3 [520722, 1188095, 520722, 1188103] ['u_bound.u_ist_frame_int_o0_0/_0223_'] inside own solid metal
+ARTIFACT-A Lef58EolKeepOut M3 [520722, 1194521, 520722, 1194547] ['u_bound.u_u_lpl_10_w.q\\[85\\]'] inside own solid metal
+ARTIFACT-A Lef58EolKeepOut M3 [568584, 1197481, 568602, 1197511] ['u_bound.u_ist_frame_int_o0_0/net86379'] inside own solid metal
+ARTIFACT-A Lef58EolKeepOut M3 [568584, 1197509, 568584, 1197511] ['u_bound.u_ist_frame_int_o0_0/net86379'] inside own solid metal
+ARTIFACT-A Lef58EolKeepOut M3 [568584, 1197509, 568602, 1197511] ['u_bound.u_ist_frame_int_o0_0/net86379'] inside own solid metal
+ARTIFACT-A Lef58EolKeepOut M3 [568602, 1197509, 568602, 1197511] ['u_bound.u_ist_frame_int_o0_0/net86379'] inside own solid metal
+ARTIFACT-A Lef58EolKeepOut M3 [616428, 41441, 616428, 41449] ['clknet_leaf_31_clk_t73_regs'] inside own solid metal
+ARTIFACT-A Lef58EolKeepOut M3 [616428, 41441, 616446, 41449] ['clknet_leaf_31_clk_t73_regs'] inside own solid metal
+ARTIFACT-A Lef58EolKeepOut M3 [616446, 41441, 616446, 41449] ['clknet_leaf_31_clk_t73_regs'] inside own solid metal
+ARTIFACT-A Lef58EolKeepOut M3 [640404, 972281, 640404, 972301] ['u_bound.u_u_lpl_11_w.ir\\[41\\]'] inside own solid metal
+ARTIFACT-A Lef58EolKeepOut M3 [640404, 972281, 640422, 972301] ['u_bound.u_u_lpl_11_w.ir\\[41\\]'] inside own solid metal
+ARTIFACT-A Lef58EolKeepOut M3 [640404, 983081, 640404, 983101] ['net76612'] inside own solid metal
+ARTIFACT-A Lef58EolKeepOut M3 [640404, 983081, 640422, 983101] ['net76612'] inside own solid metal
+ARTIFACT-A Lef58EolKeepOut M3 [640422, 972281, 640422, 972301] ['u_bound.u_u_lpl_11_w.ir\\[41\\]'] inside own solid metal
+ARTIFACT-A Lef58EolKeepOut M3 [640422, 983081, 640422, 983101] ['net76612'] inside own solid metal
+ARTIFACT-A Lef58EolKeepOut M3 [664308, 412079, 664308, 412087] ['_04002_'] inside own solid metal
+ARTIFACT-A Lef58EolKeepOut M3 [664308, 412079, 664326, 412087] ['_04002_'] inside own solid metal
+ARTIFACT-A Lef58EolKeepOut M3 [664326, 412079, 664326, 412087] ['_04002_'] inside own solid metal
+ARTIFACT-A Lef58EolKeepOut M3 [688248, 970079, 688248, 970087] ['clknet_2_2_0_clk_t49_regs'] inside own solid metal
+ARTIFACT-A Lef58EolKeepOut M3 [688248, 970079, 688266, 970087] ['clknet_2_2_0_clk_t49_regs'] inside own solid metal
+ARTIFACT-A Lef58EolKeepOut M3 [688266, 970079, 688266, 970087] ['clknet_2_2_0_clk_t49_regs'] inside own solid metal
+ARTIFACT-A Lef58EolKeepOut M3 [712224, 107753, 712224, 107761] ['net105287'] inside own solid metal
+ARTIFACT-A Lef58EolKeepOut M3 [712224, 107753, 712242, 107761] ['net105287'] inside own solid metal
+ARTIFACT-A Lef58EolKeepOut M3 [712242, 107753, 712242, 107761] ['net105287'] inside own solid metal
+ARTIFACT-A Lef58EolKeepOut M3 [784008, 1188239, 784008, 1188247] ['net93942'] inside own solid metal
+ARTIFACT-A Lef58EolKeepOut M3 [784008, 1188239, 784026, 1188247] ['net93942'] inside own solid metal
+ARTIFACT-A Lef58EolKeepOut M3 [784026, 1188239, 784026, 1188247] ['net93942'] inside own solid metal
+ARTIFACT-A Lef58EolKeepOut M3 [784044, 933401, 784044, 933421] ['net88829'] inside own solid metal
+ARTIFACT-A Lef58EolKeepOut M3 [784044, 933401, 784062, 933421] ['net88829'] inside own solid metal
+ARTIFACT-A Lef58EolKeepOut M3 [784044, 938297, 784044, 938317] ['net89177'] inside own solid metal
+ARTIFACT-A Lef58EolKeepOut M3 [784044, 938297, 784062, 938317] ['net89177'] inside own solid metal
+ARTIFACT-A Lef58EolKeepOut M3 [784044, 941999, 784044, 942007] ['net88718'] inside own solid metal
+ARTIFACT-A Lef58EolKeepOut M3 [784044, 941999, 784062, 942007] ['net88718'] inside own solid metal
+ARTIFACT-A Lef58EolKeepOut M3 [784044, 1188329, 784044, 1188343] ['net93810'] inside own solid metal
+ARTIFACT-A Lef58EolKeepOut M3 [784044, 1188329, 784062, 1188343] ['net93810'] inside own solid metal
+ARTIFACT-A Lef58EolKeepOut M3 [784044, 1189913, 784044, 1189921] ['net93924'] inside own solid metal
+ARTIFACT-A Lef58EolKeepOut M3 [784044, 1189913, 784062, 1189921] ['net93924'] inside own solid metal
+ARTIFACT-A Lef58EolKeepOut M3 [784044, 1191001, 784062, 1191031] ['u_bound.u_ist_frame_int_o0_0/net86666'] inside own solid metal
+ARTIFACT-A Lef58EolKeepOut M3 [784044, 1191029, 784044, 1191031] ['u_bound.u_ist_frame_int_o0_0/net86666'] inside own solid metal
+ARTIFACT-A Lef58EolKeepOut M3 [784044, 1191029, 784062, 1191031] ['u_bound.u_ist_frame_int_o0_0/net86666'] inside own solid metal
+ARTIFACT-A Lef58EolKeepOut M3 [784062, 933401, 784062, 933421] ['net88829'] inside own solid metal
+ARTIFACT-A Lef58EolKeepOut M3 [784062, 938297, 784062, 938317] ['net89177'] inside own solid metal
+ARTIFACT-A Lef58EolKeepOut M3 [784062, 941999, 784062, 942007] ['net88718'] inside own solid metal
+ARTIFACT-A Lef58EolKeepOut M3 [784062, 1188329, 784062, 1188343] ['net93810'] inside own solid metal
+ARTIFACT-A Lef58EolKeepOut M3 [784062, 1189913, 784062, 1189921] ['net93924'] inside own solid metal
+ARTIFACT-A Lef58EolKeepOut M3 [784062, 1191029, 784062, 1191031] ['u_bound.u_ist_frame_int_o0_0/net86666'] inside own solid metal
+ARTIFACT-A Lef58EolKeepOut M3 [831888, 1190399, 831888, 1190407] ['u_bound.u_u_y_rt_20b_5.u.r\\[62\\]'] inside own solid metal
+ARTIFACT-A Lef58EolKeepOut M3 [831888, 1190399, 831906, 1190407] ['u_bound.u_u_y_rt_20b_5.u.r\\[62\\]'] inside own solid metal
+ARTIFACT-A Lef58EolKeepOut M3 [831906, 1190399, 831906, 1190407] ['u_bound.u_u_y_rt_20b_5.u.r\\[62\\]'] inside own solid metal
+ARTIFACT-A Lef58EolKeepOut M3 [831924, 462569, 831924, 462583] ['net99925'] inside own solid metal
+ARTIFACT-A Lef58EolKeepOut M3 [831924, 462569, 831942, 462583] ['net99925'] inside own solid metal
+ARTIFACT-A Lef58EolKeepOut M3 [831942, 462569, 831942, 462583] ['net99925'] inside own solid metal
+ARTIFACT-A Lef58EolKeepOut M3 [975528, 40169, 975528, 40171] ['u_bound.u_ist_frame_int_o1_2/net70137'] inside own solid metal
+ARTIFACT-A Lef58EolKeepOut M3 [975528, 40169, 975546, 40171] ['u_bound.u_ist_frame_int_o1_2/net70137'] inside own solid metal
+ARTIFACT-A Lef58EolKeepOut M3 [975528, 40169, 975546, 40199] ['u_bound.u_ist_frame_int_o1_2/net70137'] inside own solid metal
+ARTIFACT-A Lef58EolKeepOut M3 [975528, 53401, 975546, 53431] ['net104650'] inside own solid metal
+ARTIFACT-A Lef58EolKeepOut M3 [975528, 53429, 975528, 53431] ['net104650'] inside own solid metal
+ARTIFACT-A Lef58EolKeepOut M3 [975528, 53429, 975546, 53431] ['net104650'] inside own solid metal
+ARTIFACT-A Lef58EolKeepOut M3 [975546, 40169, 975546, 40171] ['u_bound.u_ist_frame_int_o1_2/net70137'] inside own solid metal
+ARTIFACT-A Lef58EolKeepOut M3 [975546, 53429, 975546, 53431] ['net104650'] inside own solid metal
+ARTIFACT-A Lef58EolKeepOut M3 [975564, 445289, 975564, 445303] ['_11583_'] inside own solid metal
+ARTIFACT-A Lef58EolKeepOut M3 [975564, 445289, 975582, 445303] ['_11583_'] inside own solid metal
+ARTIFACT-A Lef58EolKeepOut M3 [975582, 445289, 975582, 445303] ['_11583_'] inside own solid metal
+ARTIFACT-A Lef58EolKeepOut M3 [1023408, 584201, 1023408, 584221] ['u_bound.lp_u_e9_u_w_xs_q0_0\\[13\\]'] inside own solid metal
+ARTIFACT-A Lef58EolKeepOut M3 [1023408, 584201, 1023426, 584221] ['u_bound.lp_u_e9_u_w_xs_q0_0\\[13\\]'] inside own solid metal
+ARTIFACT-A Lef58EolKeepOut M3 [1023426, 584201, 1023426, 584221] ['u_bound.lp_u_e9_u_w_xs_q0_0\\[13\\]'] inside own solid metal
+ARTIFACT-A Lef58EolKeepOut M3 [1023444, 178217, 1023444, 178231] ['u_bound.u_y_xd_u_e6_u_w_xs_q0_0_0.r\\[0\\]\\[17\\]'] inside own solid metal
+ARTIFACT-A Lef58EolKeepOut M3 [1023444, 178217, 1023462, 178231] ['u_bound.u_y_xd_u_e6_u_w_xs_q0_0_0.r\\[0\\]\\[17\\]'] inside own solid metal
+ARTIFACT-A Lef58EolKeepOut M3 [1023462, 178217, 1023462, 178231] ['u_bound.u_y_xd_u_e6_u_w_xs_q0_0_0.r\\[0\\]\\[17\\]'] inside own solid metal
+ARTIFACT-A Lef58EolKeepOut M3 [1047348, 584879, 1047348, 584887] ['net111850'] inside own solid metal
+ARTIFACT-A Lef58EolKeepOut M3 [1047348, 584879, 1047366, 584887] ['net111850'] inside own solid metal
+ARTIFACT-A Lef58EolKeepOut M3 [1047366, 584879, 1047366, 584887] ['net111850'] inside own solid metal
+ARTIFACT-A Lef58EolKeepOut M3 [1143108, 437801, 1143108, 437815] ['u_bound.u_u_y_rt_12a_0.i\\[7\\]'] inside own solid metal
+ARTIFACT-A Lef58EolKeepOut M3 [1143108, 437801, 1143126, 437815] ['u_bound.u_u_y_rt_12a_0.i\\[7\\]'] inside own solid metal
+ARTIFACT-A Lef58EolKeepOut M3 [1143126, 437801, 1143126, 437815] ['u_bound.u_u_y_rt_12a_0.i\\[7\\]'] inside own solid metal
+ARTIFACT-A Lef58EolKeepOut M3 [1167084, 579857, 1167084, 579865] ['net111837'] inside own solid metal
+ARTIFACT-A Lef58EolKeepOut M3 [1167084, 579857, 1167102, 579865] ['net111837'] inside own solid metal
+ARTIFACT-A Lef58EolKeepOut M3 [1167102, 579857, 1167102, 579865] ['net111837'] inside own solid metal
+ARTIFACT-E Lef58EolKeepOut M3 [1311822, 177557, 1311840, 177557] ['_22035_', 'u_bound.u_y_xd_u_e6_u_e_xs_q1_0_1.r\\[0\\]\\[22\\]'] drawn from the side of class-D patch [1311804, 177556, 1311822, 177565], other net 18 nm to the side
+ARTIFACT-A Lef58EolKeepOut M3 [1334628, 174281, 1334628, 174289] ['u_bound.u_y_xd_u_e6_u_e_xs_q1_0_0.r\\[0\\]\\[196\\]'] inside own solid metal
+ARTIFACT-A Lef58EolKeepOut M3 [1334628, 174281, 1334646, 174289] ['u_bound.u_y_xd_u_e6_u_e_xs_q1_0_0.r\\[0\\]\\[196\\]'] inside own solid metal
+ARTIFACT-A Lef58EolKeepOut M3 [1334646, 174281, 1334646, 174289] ['u_bound.u_y_xd_u_e6_u_e_xs_q1_0_0.r\\[0\\]\\[196\\]'] inside own solid metal
+ARTIFACT-A Lef58EolKeepOut M3 [1358604, 830723, 1358604, 830743] ['net91429'] inside own solid metal
+ARTIFACT-A Lef58EolKeepOut M3 [1358604, 830723, 1358622, 830743] ['net91429'] inside own solid metal
+ARTIFACT-A Lef58EolKeepOut M3 [1358622, 830723, 1358622, 830743] ['net91429'] inside own solid metal
+ARTIFACT-A Lef58EolKeepOut M4 [509501, 496764, 509521, 496764] ['net97834'] inside own solid metal
+ARTIFACT-A Lef58EolKeepOut M4 [509501, 496764, 509521, 496788] ['net97834'] inside own solid metal
+ARTIFACT-A Lef58EolKeepOut M4 [509501, 496788, 509521, 496788] ['net97834'] inside own solid metal
+ARTIFACT-A Lef58EolKeepOut M4 [514937, 1194972, 514945, 1194972] ['u_bound.u_ist_frame_int_o0_0/_0626_'] inside own solid metal
+ARTIFACT-A Lef58EolKeepOut M4 [514937, 1194972, 514945, 1194996] ['u_bound.u_ist_frame_int_o0_0/_0626_'] inside own solid metal
+ARTIFACT-A Lef58EolKeepOut M4 [514937, 1194996, 514945, 1194996] ['u_bound.u_ist_frame_int_o0_0/_0626_'] inside own solid metal
+ARTIFACT-A Lef58EolKeepOut M4 [522959, 1194972, 522997, 1194972] ['u_bound.u_ist_frame_int_o0_0/_0603_'] inside own solid metal
+ARTIFACT-A Lef58EolKeepOut M4 [522959, 1194972, 522997, 1194996] ['u_bound.u_ist_frame_int_o0_0/_0603_'] inside own solid metal
+ARTIFACT-A Lef58EolKeepOut M4 [522959, 1194996, 522997, 1194996] ['u_bound.u_ist_frame_int_o0_0/_0603_'] inside own solid metal
+ARTIFACT-A Lef58EolKeepOut M4 [620021, 45852, 620053, 45852] ['u_bound.u_u_lpl_9_r.g_chunk\\[10\\].wr'] inside own solid metal
+ARTIFACT-A Lef58EolKeepOut M4 [620021, 45852, 620053, 45876] ['u_bound.u_u_lpl_9_r.g_chunk\\[10\\].wr'] inside own solid metal
+ARTIFACT-A Lef58EolKeepOut M4 [620021, 45876, 620053, 45876] ['u_bound.u_u_lpl_9_r.g_chunk\\[10\\].wr'] inside own solid metal
+ARTIFACT-A Lef58EolKeepOut M4 [624767, 109692, 624769, 109692] ['net104544'] inside own solid metal
+ARTIFACT-A Lef58EolKeepOut M4 [624767, 109692, 624769, 109716] ['net104544'] inside own solid metal
+ARTIFACT-A Lef58EolKeepOut M4 [624767, 109692, 624809, 109692] ['net104544'] inside own solid metal
+ARTIFACT-A Lef58EolKeepOut M4 [624767, 109692, 624809, 109716] ['net104544'] inside own solid metal
+ARTIFACT-A Lef58EolKeepOut M4 [624767, 109716, 624769, 109716] ['net104544'] inside own solid metal
+ARTIFACT-A Lef58EolKeepOut M4 [624767, 109716, 624809, 109716] ['net104544'] inside own solid metal
+ARTIFACT-A Lef58EolKeepOut M4 [642341, 975564, 642373, 975564] ['net11118'] inside own solid metal
+ARTIFACT-A Lef58EolKeepOut M4 [642341, 975564, 642373, 975588] ['net11118'] inside own solid metal
+ARTIFACT-A Lef58EolKeepOut M4 [642341, 975588, 642373, 975588] ['net11118'] inside own solid metal
+ARTIFACT-A Lef58EolKeepOut M4 [693713, 492732, 693745, 492732] ['net100280'] inside own solid metal
+ARTIFACT-A Lef58EolKeepOut M4 [693713, 492732, 693745, 492756] ['net100280'] inside own solid metal
+ARTIFACT-A Lef58EolKeepOut M4 [693713, 492756, 693745, 492756] ['net100280'] inside own solid metal
+ARTIFACT-A Lef58EolKeepOut M4 [813119, 1194972, 813121, 1194972] ['u_bound.u_u_lpl_13_w.q\\[294\\]'] inside own solid metal
+ARTIFACT-A Lef58EolKeepOut M4 [813119, 1194972, 813121, 1194996] ['u_bound.u_u_lpl_13_w.q\\[294\\]'] inside own solid metal
+ARTIFACT-A Lef58EolKeepOut M4 [813119, 1194972, 813161, 1194972] ['u_bound.u_u_lpl_13_w.q\\[294\\]'] inside own solid metal
+ARTIFACT-A Lef58EolKeepOut M4 [813119, 1194972, 813161, 1194996] ['u_bound.u_u_lpl_13_w.q\\[294\\]'] inside own solid metal
+ARTIFACT-A Lef58EolKeepOut M4 [813119, 1194996, 813121, 1194996] ['u_bound.u_u_lpl_13_w.q\\[294\\]'] inside own solid metal
+ARTIFACT-A Lef58EolKeepOut M4 [813119, 1194996, 813161, 1194996] ['u_bound.u_u_lpl_13_w.q\\[294\\]'] inside own solid metal
+ARTIFACT-A Lef58EolKeepOut M4 [1179551, 177564, 1179565, 177564] ['net114604'] inside own solid metal
+ARTIFACT-A Lef58EolKeepOut M4 [1179551, 177564, 1179565, 177588] ['net114604'] inside own solid metal
+ARTIFACT-A Lef58EolKeepOut M4 [1179551, 177588, 1179565, 177588] ['net114604'] inside own solid metal
+ARTIFACT-A Lef58EolKeepOut M4 [1186223, 177564, 1186225, 177564] ['net115422'] inside own solid metal
+ARTIFACT-A Lef58EolKeepOut M4 [1186223, 177564, 1186225, 177588] ['net115422'] inside own solid metal
+ARTIFACT-A Lef58EolKeepOut M4 [1186223, 177564, 1186265, 177564] ['net115422'] inside own solid metal
+ARTIFACT-A Lef58EolKeepOut M4 [1186223, 177564, 1186265, 177588] ['net115422'] inside own solid metal
+ARTIFACT-A Lef58EolKeepOut M4 [1186223, 177588, 1186225, 177588] ['net115422'] inside own solid metal
+ARTIFACT-A Lef58EolKeepOut M4 [1186223, 177588, 1186265, 177588] ['net115422'] inside own solid metal
+REAL-CANDIDATE Lef58EolKeepOut M4 [1187029, 579108, 1187029, 579132] ['net110734', 'net111905'] two-net non-spacing
+ARTIFACT-A Lef58EolKeepOut M4 [1329761, 177564, 1329793, 177564] ['u_bound.u_y_xd_u_e6_u_e_xs_q1_0_1.r\\[0\\]\\[226\\]'] inside own solid metal
+ARTIFACT-A Lef58EolKeepOut M4 [1329761, 177564, 1329793, 177588] ['u_bound.u_y_xd_u_e6_u_e_xs_q1_0_1.r\\[0\\]\\[226\\]'] inside own solid metal
+ARTIFACT-A Lef58EolKeepOut M4 [1329761, 177588, 1329793, 177588] ['u_bound.u_y_xd_u_e6_u_e_xs_q1_0_1.r\\[0\\]\\[226\\]'] inside own solid metal
+ARTIFACT-A Lef58EolKeepOut M5 [141660, 1225535, 141660, 1225541] ['frame_int_o0[622]'] inside own solid metal
+ARTIFACT-A Lef58EolKeepOut M5 [141660, 1225535, 141684, 1225541] ['frame_int_o0[622]'] inside own solid metal
+ARTIFACT-A Lef58EolKeepOut M5 [141684, 1225535, 141684, 1225541] ['frame_int_o0[622]'] inside own solid metal
+ARTIFACT-A Lef58EolKeepOut M5 [205452, 173563, 205452, 173569] ['net117288'] inside own solid metal
+ARTIFACT-A Lef58EolKeepOut M5 [205452, 173563, 205476, 173569] ['net117288'] inside own solid metal
+ARTIFACT-A Lef58EolKeepOut M5 [205452, 174143, 205452, 174149] ['net117537'] inside own solid metal
+ARTIFACT-A Lef58EolKeepOut M5 [205452, 174143, 205476, 174149] ['net117537'] inside own solid metal
+ARTIFACT-A Lef58EolKeepOut M5 [205452, 582203, 205452, 582241] ['net113461'] inside own solid metal
+ARTIFACT-A Lef58EolKeepOut M5 [205452, 582203, 205476, 582241] ['net113461'] inside own solid metal
+ARTIFACT-A Lef58EolKeepOut M5 [205476, 173563, 205476, 173569] ['net117288'] inside own solid metal
+ARTIFACT-A Lef58EolKeepOut M5 [205476, 174143, 205476, 174149] ['net117537'] inside own solid metal
+ARTIFACT-A Lef58EolKeepOut M5 [205476, 582203, 205476, 582241] ['net113461'] inside own solid metal
+ARTIFACT-A Lef58EolKeepOut M5 [460860, 1202111, 460860, 1202117] ['u_bound.u_ist_frame_int_o0_1/net73256'] inside own solid metal
+ARTIFACT-A Lef58EolKeepOut M5 [460860, 1202111, 460884, 1202117] ['u_bound.u_ist_frame_int_o0_1/net73256'] inside own solid metal
+ARTIFACT-A Lef58EolKeepOut M5 [460884, 1202111, 460884, 1202117] ['u_bound.u_ist_frame_int_o0_1/net73256'] inside own solid metal
+ARTIFACT-A Lef58EolKeepOut M5 [492732, 502079, 492732, 502085] ['u_bound.u_u_y_xb_5_0.u.r\\[27\\]'] inside own solid metal
+ARTIFACT-A Lef58EolKeepOut M5 [492732, 502079, 492756, 502085] ['u_bound.u_u_y_xb_5_0.u.r\\[27\\]'] inside own solid metal
+ARTIFACT-A Lef58EolKeepOut M5 [492756, 502079, 492756, 502085] ['u_bound.u_u_y_xb_5_0.u.r\\[27\\]'] inside own solid metal
+ARTIFACT-A Lef58EolKeepOut M5 [492780, 1195007, 492780, 1195013] ['u_bound.frame_int_o0_is0_q\\[451\\]'] inside own solid metal
+ARTIFACT-A Lef58EolKeepOut M5 [492780, 1195007, 492804, 1195013] ['u_bound.frame_int_o0_is0_q\\[451\\]'] inside own solid metal
+ARTIFACT-A Lef58EolKeepOut M5 [492804, 1195007, 492804, 1195013] ['u_bound.frame_int_o0_is0_q\\[451\\]'] inside own solid metal
+ARTIFACT-A Lef58EolKeepOut M5 [556572, 1201467, 556572, 1201489] ['u_bound.u_ist_frame_int_o0_0/_0139_'] inside own solid metal
+ARTIFACT-A Lef58EolKeepOut M5 [556572, 1201467, 556596, 1201489] ['u_bound.u_ist_frame_int_o0_0/_0139_'] inside own solid metal
+ARTIFACT-A Lef58EolKeepOut M5 [556596, 1201467, 556596, 1201489] ['u_bound.u_ist_frame_int_o0_0/_0139_'] inside own solid metal
+ARTIFACT-A Lef58EolKeepOut M5 [556620, 955487, 556620, 955525] ['net81552'] inside own solid metal
+ARTIFACT-A Lef58EolKeepOut M5 [556620, 955487, 556644, 955525] ['net81552'] inside own solid metal
+ARTIFACT-A Lef58EolKeepOut M5 [556644, 955487, 556644, 955525] ['net81552'] inside own solid metal
+ARTIFACT-A Lef58EolKeepOut M5 [620412, 64799, 620412, 64837] ['u_bound.u_lpad_frame_int_i1.r\\[3\\]\\[41\\]'] inside own solid metal
+ARTIFACT-A Lef58EolKeepOut M5 [620412, 64799, 620436, 64837] ['u_bound.u_lpad_frame_int_i1.r\\[3\\]\\[41\\]'] inside own solid metal
+ARTIFACT-A Lef58EolKeepOut M5 [620436, 64799, 620436, 64837] ['u_bound.u_lpad_frame_int_i1.r\\[3\\]\\[41\\]'] inside own solid metal
+ARTIFACT-A Lef58EolKeepOut M5 [656364, 1078271, 656364, 1078277] ['net94431'] inside own solid metal
+ARTIFACT-A Lef58EolKeepOut M5 [656364, 1078271, 656388, 1078277] ['net94431'] inside own solid metal
+ARTIFACT-A Lef58EolKeepOut M5 [656388, 1078271, 656388, 1078277] ['net94431'] inside own solid metal
+ARTIFACT-A Lef58EolKeepOut M5 [780012, 600763, 780012, 600769] ['net96994'] inside own solid metal
+ARTIFACT-A Lef58EolKeepOut M5 [780012, 600763, 780036, 600769] ['net96994'] inside own solid metal
+ARTIFACT-A Lef58EolKeepOut M5 [780012, 1188283, 780012, 1188289] ['u_bound.u_ist_frame_int_o0_0/net86486'] inside own solid metal
+ARTIFACT-A Lef58EolKeepOut M5 [780012, 1188283, 780036, 1188289] ['u_bound.u_ist_frame_int_o0_0/net86486'] inside own solid metal
+ARTIFACT-A Lef58EolKeepOut M5 [780036, 600763, 780036, 600769] ['net96994'] inside own solid metal
+ARTIFACT-A Lef58EolKeepOut M5 [780036, 1188283, 780036, 1188289] ['u_bound.u_ist_frame_int_o0_0/net86486'] inside own solid metal
+ARTIFACT-A Lef58EolKeepOut M5 [780060, 1189755, 780060, 1189777] ['net93936'] inside own solid metal
+ARTIFACT-A Lef58EolKeepOut M5 [780060, 1189755, 780084, 1189777] ['net93936'] inside own solid metal
+ARTIFACT-A Lef58EolKeepOut M5 [780060, 1193711, 780060, 1193733] ['u_bound.u_ist_frame_int_o0_0/net87242'] inside own solid metal
+ARTIFACT-A Lef58EolKeepOut M5 [780060, 1193711, 780084, 1193733] ['u_bound.u_ist_frame_int_o0_0/net87242'] inside own solid metal
+ARTIFACT-A Lef58EolKeepOut M5 [780084, 1189755, 780084, 1189777] ['net93936'] inside own solid metal
+ARTIFACT-A Lef58EolKeepOut M5 [780084, 1193711, 780084, 1193733] ['u_bound.u_ist_frame_int_o0_0/net87242'] inside own solid metal
+ARTIFACT-A Lef58EolKeepOut M5 [811932, 953519, 811932, 953541] ['net93527'] inside own solid metal
+ARTIFACT-A Lef58EolKeepOut M5 [811932, 953519, 811956, 953541] ['net93527'] inside own solid metal
+ARTIFACT-A Lef58EolKeepOut M5 [811956, 953519, 811956, 953541] ['net93527'] inside own solid metal
+REAL-CANDIDATE Lef58EolKeepOut M5 [956388, 452881, 956412, 452881] ['_09721_', 'net97811'] two-net non-spacing
+ARTIFACT-A Lef58EolKeepOut M5 [975516, 53471, 975516, 53509] ['net104650'] inside own solid metal
+ARTIFACT-A Lef58EolKeepOut M5 [975516, 53471, 975540, 53509] ['net104650'] inside own solid metal
+ARTIFACT-A Lef58EolKeepOut M5 [975540, 53471, 975540, 53509] ['net104650'] inside own solid metal
+ARTIFACT-A Lef58EolKeepOut M5 [1003500, 826559, 1003500, 826565] ['clknet_leaf_21_clk_t24_regs'] inside own solid metal
+ARTIFACT-A Lef58EolKeepOut M5 [1003500, 826559, 1003524, 826565] ['clknet_leaf_21_clk_t24_regs'] inside own solid metal
+ARTIFACT-A Lef58EolKeepOut M5 [1003524, 826559, 1003524, 826565] ['clknet_leaf_21_clk_t24_regs'] inside own solid metal
+ARTIFACT-A Lef58EolKeepOut M6 [179515, 580560, 179521, 580560] ['net113866'] inside own solid metal
+ARTIFACT-A Lef58EolKeepOut M6 [179515, 580560, 179521, 580592] ['net113866'] inside own solid metal
+ARTIFACT-A Lef58EolKeepOut M6 [179515, 580592, 179521, 580592] ['net113866'] inside own solid metal
+ARTIFACT-A Lef58EolKeepOut M6 [467131, 1091280, 467137, 1091280] ['u_bound.u_u_e8w.ci\\[651\\]'] inside own solid metal
+ARTIFACT-A Lef58EolKeepOut M6 [467131, 1091280, 467137, 1091312] ['u_bound.u_u_e8w.ci\\[651\\]'] inside own solid metal
+ARTIFACT-A Lef58EolKeepOut M6 [467131, 1091312, 467137, 1091312] ['u_bound.u_u_e8w.ci\\[651\\]'] inside own solid metal
+ARTIFACT-A Lef58EolKeepOut M6 [579387, 117712, 579409, 117712] ['net85423'] inside own solid metal
+ARTIFACT-A Lef58EolKeepOut M6 [579387, 117712, 579409, 117744] ['net85423'] inside own solid metal
+ARTIFACT-A Lef58EolKeepOut M6 [579387, 117744, 579409, 117744] ['net85423'] inside own solid metal
+ARTIFACT-A Lef58EolKeepOut M6 [638907, 987536, 638929, 987536] ['u_bound.u_u_y_xb_6_0.u.r\\[152\\]'] inside own solid metal
+ARTIFACT-A Lef58EolKeepOut M6 [638907, 987536, 638929, 987568] ['u_bound.u_u_y_xb_6_0.u.r\\[152\\]'] inside own solid metal
+ARTIFACT-A Lef58EolKeepOut M6 [638907, 987568, 638929, 987568] ['u_bound.u_u_y_xb_6_0.u.r\\[152\\]'] inside own solid metal
+REAL-CANDIDATE Lef58EolKeepOut M6 [808079, 1159088, 808081, 1159120] ['net93617', 'net93629'] two-net non-spacing
+ARTIFACT-A Lef58EolKeepOut M7 [500752, 1203507, 500752, 1203525] ['u_bound.frame_int_o0_is0_q\\[563\\]'] inside own solid metal
+ARTIFACT-A Lef58EolKeepOut M7 [500752, 1203507, 500784, 1203525] ['u_bound.frame_int_o0_is0_q\\[563\\]'] inside own solid metal
+ARTIFACT-A Lef58EolKeepOut M7 [500784, 1203507, 500784, 1203525] ['u_bound.frame_int_o0_is0_q\\[563\\]'] inside own solid metal
+ARTIFACT-A Metal Spacing M3 [65808, 1221143, 65826, 1221151] ['clknet_leaf_10_clk_t16'] inside own solid metal
+ARTIFACT-A Metal Spacing M3 [113724, 1221497, 113742, 1221511] ['u_bound.u_bout_frame_int_o0/_0592_'] inside own solid metal
+ARTIFACT-A Metal Spacing M3 [185508, 174617, 185526, 174631] ['u_bound.u_y_xd_u_e5_u_e_xs_q0_0_0.r\\[0\\]\\[15\\]'] inside own solid metal
+ARTIFACT-A Metal Spacing M3 [209448, 1201289, 209466, 1201297] ['u_bound.u_ist_frame_int_o0_2/_0539_'] inside own solid metal
+ARTIFACT-A Metal Spacing M3 [209484, 585023, 209502, 585031] ['net113656'] inside own solid metal
+ARTIFACT-A Metal Spacing M3 [209484, 1196393, 209502, 1196401] ['u_bound.u_ist_frame_int_o0_2/_0407_'] inside own solid metal
+ARTIFACT-A Metal Spacing M3 [209484, 1209353, 209502, 1209361] ['u_bound.u_ist_frame_int_o0_2/_0494_'] inside own solid metal
+ARTIFACT-A Metal Spacing M3 [209484, 1214159, 209502, 1214167] ['u_bound.u_ist_frame_int_o0_2/_0619_'] inside own solid metal
+ARTIFACT-A Metal Spacing M3 [257364, 1211417, 257382, 1211431] ['u_bound.u_ist_frame_int_o0_2/_1015_'] inside own solid metal
+ARTIFACT-A Metal Spacing M3 [281304, 1222223, 281322, 1222231] ['frame_int_i0[94]'] inside own solid metal
+ARTIFACT-A Metal Spacing M3 [305244, 173897, 305262, 173911] ['net117267'] inside own solid metal
+ARTIFACT-A Metal Spacing M3 [377028, 22889, 377046, 22891] ['u_bound.u_lpad_frame_int_i1.r\\[1\\]\\[1026\\]'] inside own solid metal
+ARTIFACT-A Metal Spacing M3 [377064, 23279, 377082, 23287] ['_16654_'] inside own solid metal
+ARTIFACT-A Metal Spacing M3 [424944, 176873, 424962, 176881] ['u_bound.u_lpad_frame_int_i1.r\\[1\\]\\[9\\]'] inside own solid metal
+ARTIFACT-A Metal Spacing M3 [472788, 104249, 472806, 104251] ['u_bound.u_u_y_xb_4_bs5_0.u.r\\[11\\]'] inside own solid metal
+ARTIFACT-A Metal Spacing M3 [472788, 111749, 472806, 111751] ['net78223'] inside own solid metal
+ARTIFACT-A Metal Spacing M3 [472788, 138713, 472806, 138727] ['_17037_'] inside own solid metal
+ARTIFACT-A Metal Spacing M3 [472788, 501689, 472806, 501691] ['_11200_'] inside own solid metal
+ARTIFACT-A Metal Spacing M3 [472788, 828869, 472806, 828871] ['net92153'] inside own solid metal
+ARTIFACT-A Metal Spacing M3 [472788, 1193909, 472806, 1193911] ['u_bound.u_ist_frame_int_o0_1/net73071'] inside own solid metal
+ARTIFACT-A Metal Spacing M3 [472788, 1198553, 472806, 1198561] ['u_bound.u_ist_frame_int_o0_1/net73122'] inside own solid metal
+ARTIFACT-A Metal Spacing M3 [520668, 1202057, 520686, 1202071] ['u_bound.u_ist_frame_int_o0_0/_0618_'] inside own solid metal
+ARTIFACT-A Metal Spacing M3 [520704, 110873, 520722, 110875] ['net104857'] inside own solid metal
+ARTIFACT-A Metal Spacing M3 [520704, 493925, 520722, 493927] ['net99303'] inside own solid metal
+ARTIFACT-A Metal Spacing M3 [520704, 1188095, 520722, 1188103] ['u_bound.u_ist_frame_int_o0_0/_0223_'] inside own solid metal
+ARTIFACT-A Metal Spacing M3 [568584, 1197509, 568602, 1197511] ['u_bound.u_ist_frame_int_o0_0/net86379'] inside own solid metal
+ARTIFACT-A Metal Spacing M3 [616428, 41441, 616446, 41449] ['clknet_leaf_31_clk_t73_regs'] inside own solid metal
+ARTIFACT-A Metal Spacing M3 [664308, 412079, 664326, 412087] ['_04002_'] inside own solid metal
+ARTIFACT-A Metal Spacing M3 [688248, 970079, 688266, 970087] ['clknet_2_2_0_clk_t49_regs'] inside own solid metal
+ARTIFACT-A Metal Spacing M3 [712224, 107753, 712242, 107761] ['net105287'] inside own solid metal
+ARTIFACT-A Metal Spacing M3 [784008, 1188239, 784026, 1188247] ['net93942'] inside own solid metal
+ARTIFACT-A Metal Spacing M3 [784044, 941999, 784062, 942007] ['net88718'] inside own solid metal
+ARTIFACT-A Metal Spacing M3 [784044, 1188329, 784062, 1188343] ['net93810'] inside own solid metal
+ARTIFACT-A Metal Spacing M3 [784044, 1189913, 784062, 1189921] ['net93924'] inside own solid metal
+ARTIFACT-A Metal Spacing M3 [784044, 1191029, 784062, 1191031] ['u_bound.u_ist_frame_int_o0_0/net86666'] inside own solid metal
+ARTIFACT-A Metal Spacing M3 [831888, 1190399, 831906, 1190407] ['u_bound.u_u_y_rt_20b_5.u.r\\[62\\]'] inside own solid metal
+ARTIFACT-A Metal Spacing M3 [831924, 462569, 831942, 462583] ['net99925'] inside own solid metal
+ARTIFACT-A Metal Spacing M3 [975528, 40169, 975546, 40171] ['u_bound.u_ist_frame_int_o1_2/net70137'] inside own solid metal
+ARTIFACT-A Metal Spacing M3 [975528, 53429, 975546, 53431] ['net104650'] inside own solid metal
+ARTIFACT-A Metal Spacing M3 [975564, 445289, 975582, 445303] ['_11583_'] inside own solid metal
+ARTIFACT-A Metal Spacing M3 [1023444, 178217, 1023462, 178231] ['u_bound.u_y_xd_u_e6_u_w_xs_q0_0_0.r\\[0\\]\\[17\\]'] inside own solid metal
+ARTIFACT-A Metal Spacing M3 [1047348, 584879, 1047366, 584887] ['net111850'] inside own solid metal
+ARTIFACT-A Metal Spacing M3 [1143108, 437801, 1143126, 437815] ['u_bound.u_u_y_rt_12a_0.i\\[7\\]'] inside own solid metal
+ARTIFACT-A Metal Spacing M3 [1167084, 579857, 1167102, 579865] ['net111837'] inside own solid metal
+ARTIFACT-A Metal Spacing M3 [1334628, 174281, 1334646, 174289] ['u_bound.u_y_xd_u_e6_u_e_xs_q1_0_0.r\\[0\\]\\[196\\]'] inside own solid metal
+ARTIFACT-A Metal Spacing M4 [509501, 496764, 509521, 496788] ['net97834'] inside own solid metal
+ARTIFACT-A Metal Spacing M4 [514937, 1194972, 514945, 1194996] ['u_bound.u_ist_frame_int_o0_0/_0626_'] inside own solid metal
+ARTIFACT-A Metal Spacing M4 [624767, 109692, 624769, 109716] ['net104544'] inside own solid metal
+ARTIFACT-A Metal Spacing M4 [813119, 1194972, 813121, 1194996] ['u_bound.u_u_lpl_13_w.q\\[294\\]'] inside own solid metal
+ARTIFACT-A Metal Spacing M4 [1179551, 177564, 1179565, 177588] ['net114604'] inside own solid metal
+ARTIFACT-A Metal Spacing M4 [1186223, 177564, 1186225, 177588] ['net115422'] inside own solid metal
+ARTIFACT-A Metal Spacing M5 [141660, 1225535, 141684, 1225541] ['frame_int_o0[622]'] inside own solid metal
+ARTIFACT-A Metal Spacing M5 [205452, 173563, 205476, 173569] ['net117288'] inside own solid metal
+ARTIFACT-A Metal Spacing M5 [205452, 174143, 205476, 174149] ['net117537'] inside own solid metal
+ARTIFACT-A Metal Spacing M5 [460860, 1202111, 460884, 1202117] ['u_bound.u_ist_frame_int_o0_1/net73256'] inside own solid metal
+ARTIFACT-A Metal Spacing M5 [492732, 502079, 492756, 502085] ['u_bound.u_u_y_xb_5_0.u.r\\[27\\]'] inside own solid metal
+ARTIFACT-A Metal Spacing M5 [492780, 1195007, 492804, 1195013] ['u_bound.frame_int_o0_is0_q\\[451\\]'] inside own solid metal
+ARTIFACT-A Metal Spacing M5 [556572, 1201467, 556596, 1201489] ['u_bound.u_ist_frame_int_o0_0/_0139_'] inside own solid metal
+ARTIFACT-A Metal Spacing M5 [656364, 1078271, 656388, 1078277] ['net94431'] inside own solid metal
+ARTIFACT-A Metal Spacing M5 [780012, 600763, 780036, 600769] ['net96994'] inside own solid metal
+ARTIFACT-A Metal Spacing M5 [780012, 1188283, 780036, 1188289] ['u_bound.u_ist_frame_int_o0_0/net86486'] inside own solid metal
+ARTIFACT-A Metal Spacing M5 [780060, 1189755, 780084, 1189777] ['net93936'] inside own solid metal
+ARTIFACT-A Metal Spacing M5 [780060, 1193711, 780084, 1193733] ['u_bound.u_ist_frame_int_o0_0/net87242'] inside own solid metal
+ARTIFACT-A Metal Spacing M5 [811932, 953519, 811956, 953541] ['net93527'] inside own solid metal
+ARTIFACT-A Metal Spacing M5 [1003500, 826559, 1003524, 826565] ['clknet_leaf_21_clk_t24_regs'] inside own solid metal
+ARTIFACT-A Metal Spacing M6 [179515, 580560, 179521, 580592] ['net113866'] inside own solid metal
+ARTIFACT-A Metal Spacing M6 [467131, 1091280, 467137, 1091312] ['u_bound.u_u_e8w.ci\\[651\\]'] inside own solid metal
+ARTIFACT-A Metal Spacing M6 [579387, 117712, 579409, 117744] ['net85423'] inside own solid metal
+ARTIFACT-A Metal Spacing M6 [638907, 987536, 638929, 987568] ['u_bound.u_u_y_xb_6_0.u.r\\[152\\]'] inside own solid metal
+ARTIFACT-A Metal Spacing M7 [500752, 1203507, 500784, 1203525] ['u_bound.frame_int_o0_is0_q\\[563\\]'] inside own solid metal
+ARTIFACT-A Lef58SpacingEndOfLine M3 [185508, 174617, 185526, 174631] ['u_bound.u_y_xd_u_e5_u_e_xs_q0_0_0.r\\[0\\]\\[15\\]'] inside own solid metal
+ARTIFACT-A Lef58SpacingEndOfLine M3 [305244, 173897, 305262, 173911] ['net117267'] inside own solid metal
+ARTIFACT-A Lef58SpacingEndOfLine M3 [377028, 134105, 377046, 134131] ['u_bound.u_lpad_frame_int_i1.r\\[1\\]\\[45\\]'] inside own solid metal
+ARTIFACT-A Lef58SpacingEndOfLine M3 [400968, 1202585, 400986, 1202611] ['u_bound.u_ist_frame_int_o0_2/net72561'] inside own solid metal
+ARTIFACT-A Lef58SpacingEndOfLine M3 [472788, 138713, 472806, 138727] ['_17037_'] inside own solid metal
+ARTIFACT-A Lef58SpacingEndOfLine M3 [472788, 1190093, 472806, 1190119] ['u_bound.u_ist_frame_int_o0_1/net72743'] inside own solid metal
+ARTIFACT-A Lef58SpacingEndOfLine M3 [568584, 1197509, 568602, 1197511] ['u_bound.u_ist_frame_int_o0_0/net86379'] inside own solid metal
+ARTIFACT-A Lef58SpacingEndOfLine M3 [616428, 41441, 616446, 41449] ['clknet_leaf_31_clk_t73_regs'] inside own solid metal
+ARTIFACT-A Lef58SpacingEndOfLine M3 [640404, 972281, 640422, 972301] ['u_bound.u_u_lpl_11_w.ir\\[41\\]'] inside own solid metal
+ARTIFACT-A Lef58SpacingEndOfLine M3 [831888, 1190399, 831906, 1190407] ['u_bound.u_u_y_rt_20b_5.u.r\\[62\\]'] inside own solid metal
+ARTIFACT-A Lef58SpacingEndOfLine M3 [975564, 445289, 975582, 445303] ['_11583_'] inside own solid metal
+ARTIFACT-A Lef58SpacingEndOfLine M3 [1167084, 579857, 1167102, 579865] ['net111837'] inside own solid metal
+ARTIFACT-A Lef58SpacingEndOfLine M4 [509501, 496764, 509521, 496788] ['net97834'] inside own solid metal
+ARTIFACT-A Lef58SpacingEndOfLine M4 [514937, 1194972, 514945, 1194996] ['u_bound.u_ist_frame_int_o0_0/_0626_'] inside own solid metal
+ARTIFACT-A Lef58SpacingEndOfLine M4 [522959, 1194972, 522997, 1194996] ['u_bound.u_ist_frame_int_o0_0/_0603_'] inside own solid metal
+ARTIFACT-A Lef58SpacingEndOfLine M4 [620021, 45852, 620053, 45876] ['u_bound.u_u_lpl_9_r.g_chunk\\[10\\].wr'] inside own solid metal
+ARTIFACT-A Lef58SpacingEndOfLine M4 [624767, 109692, 624769, 109716] ['net104544'] inside own solid metal
+ARTIFACT-A Lef58SpacingEndOfLine M4 [642341, 975564, 642373, 975588] ['net11118'] inside own solid metal
+ARTIFACT-A Lef58SpacingEndOfLine M4 [693713, 492732, 693745, 492756] ['net100280'] inside own solid metal
+ARTIFACT-A Lef58SpacingEndOfLine M4 [813119, 1194972, 813121, 1194996] ['u_bound.u_u_lpl_13_w.q\\[294\\]'] inside own solid metal
+ARTIFACT-A Lef58SpacingEndOfLine M4 [1179551, 177564, 1179565, 177588] ['net114604'] inside own solid metal
+ARTIFACT-A Lef58SpacingEndOfLine M4 [1186223, 177564, 1186225, 177588] ['net115422'] inside own solid metal
+ARTIFACT-A Lef58SpacingEndOfLine M4 [1329761, 177564, 1329793, 177588] ['u_bound.u_y_xd_u_e6_u_e_xs_q1_0_1.r\\[0\\]\\[226\\]'] inside own solid metal
+ARTIFACT-A Lef58SpacingEndOfLine M5 [141660, 1225535, 141684, 1225541] ['frame_int_o0[622]'] inside own solid metal
+ARTIFACT-A Lef58SpacingEndOfLine M5 [205452, 173563, 205476, 173569] ['net117288'] inside own solid metal
+ARTIFACT-A Lef58SpacingEndOfLine M5 [205452, 174143, 205476, 174149] ['net117537'] inside own solid metal
+ARTIFACT-A Lef58SpacingEndOfLine M5 [205452, 582203, 205476, 582241] ['net113461'] inside own solid metal
+ARTIFACT-A Lef58SpacingEndOfLine M5 [460860, 1202111, 460884, 1202117] ['u_bound.u_ist_frame_int_o0_1/net73256'] inside own solid metal
+ARTIFACT-A Lef58SpacingEndOfLine M5 [492732, 502079, 492756, 502085] ['u_bound.u_u_y_xb_5_0.u.r\\[27\\]'] inside own solid metal
+ARTIFACT-A Lef58SpacingEndOfLine M5 [492780, 1195007, 492804, 1195013] ['u_bound.frame_int_o0_is0_q\\[451\\]'] inside own solid metal
+ARTIFACT-A Lef58SpacingEndOfLine M5 [556572, 1201467, 556596, 1201489] ['u_bound.u_ist_frame_int_o0_0/_0139_'] inside own solid metal
+ARTIFACT-A Lef58SpacingEndOfLine M5 [556620, 955487, 556644, 955525] ['net81552'] inside own solid metal
+ARTIFACT-A Lef58SpacingEndOfLine M5 [620412, 64799, 620436, 64837] ['u_bound.u_lpad_frame_int_i1.r\\[3\\]\\[41\\]'] inside own solid metal
+ARTIFACT-A Lef58SpacingEndOfLine M5 [656364, 1078271, 656388, 1078277] ['net94431'] inside own solid metal
+ARTIFACT-A Lef58SpacingEndOfLine M5 [780012, 600763, 780036, 600769] ['net96994'] inside own solid metal
+ARTIFACT-A Lef58SpacingEndOfLine M5 [780012, 1188283, 780036, 1188289] ['u_bound.u_ist_frame_int_o0_0/net86486'] inside own solid metal
+ARTIFACT-A Lef58SpacingEndOfLine M5 [780060, 1189755, 780084, 1189777] ['net93936'] inside own solid metal
+ARTIFACT-A Lef58SpacingEndOfLine M5 [780060, 1193711, 780084, 1193733] ['u_bound.u_ist_frame_int_o0_0/net87242'] inside own solid metal
+ARTIFACT-A Lef58SpacingEndOfLine M5 [811932, 953519, 811956, 953541] ['net93527'] inside own solid metal
+ARTIFACT-A Lef58SpacingEndOfLine M5 [975516, 53471, 975540, 53509] ['net104650'] inside own solid metal
+ARTIFACT-A Lef58SpacingEndOfLine M5 [1003500, 826559, 1003524, 826565] ['clknet_leaf_21_clk_t24_regs'] inside own solid metal
+ARTIFACT-A Lef58SpacingEndOfLine M6 [179515, 580560, 179521, 580592] ['net113866'] inside own solid metal
+ARTIFACT-A Lef58SpacingEndOfLine M6 [467131, 1091280, 467137, 1091312] ['u_bound.u_u_e8w.ci\\[651\\]'] inside own solid metal
+ARTIFACT-A Lef58SpacingEndOfLine M6 [579387, 117712, 579409, 117744] ['net85423'] inside own solid metal
+ARTIFACT-A Lef58SpacingEndOfLine M6 [638907, 987536, 638929, 987568] ['u_bound.u_u_y_xb_6_0.u.r\\[152\\]'] inside own solid metal
+ARTIFACT-A Lef58SpacingEndOfLine M7 [500752, 1203507, 500784, 1203525] ['u_bound.frame_int_o0_is0_q\\[563\\]'] inside own solid metal
+ARTIFACT-D Min Width M3 [281952, 21929, 281970, 21944] ['u_bound.u_lpad_frame_int_i1.r\\[0\\]\\[990\\]'] patch 18x15 joins own metal, merged height 43
+ARTIFACT-D Min Width M3 [398880, 827915, 398898, 827924] ['_04818_'] patch 18x9 joins own metal, merged height 37
+ARTIFACT-D Min Width M3 [421812, 17945, 421830, 17960] ['u_bound.u_lpad_frame_int_i1.r\\[1\\]\\[1058\\]'] patch 18x15 joins own metal, merged height 49
+ARTIFACT-D Min Width M3 [503244, 105736, 503262, 105745] ['net106503'] patch 18x9 joins own metal, merged height 37
+ARTIFACT-D Min Width M3 [1311804, 177556, 1311822, 177565] ['_22035_'] patch 18x9 joins own metal, merged height 37
+ARTIFACT-D Min Width M4 [1187028, 579084, 1187041, 579108] ['net111905'] patch 13x24 joins own metal, merged width 59
+ARTIFACT-D Min Width M5 [956364, 452859, 956388, 452882] ['net97811'] patch 24x23 joins own metal, merged height 77
+REAL-CANDIDATE Short M5 [588492, 1157701, 588516, 1157755] ['net79078'] short or non-net source
+REAL-CANDIDATE Short M5 [624444, 959109, 624468, 959163] ['u_bound.u_u_y_xb_6_0.u.r\\[206\\]'] short or non-net source
+
+('Corner Spacing', 'M2', 'ARTIFACT-C') 24
+('Corner Spacing', 'M2', 'REAL-CANDIDATE') 5
+('Corner Spacing', 'M3', 'ARTIFACT-C') 12
+('Corner Spacing', 'M3', 'REAL-CANDIDATE') 14
+('Corner Spacing', 'M4', 'ARTIFACT-C') 22
+('Corner Spacing', 'M4', 'REAL-CANDIDATE') 9
+('Corner Spacing', 'M5', 'REAL-CANDIDATE') 4
+('Corner Spacing', 'M6', 'ARTIFACT-C') 1
+('Lef58EolKeepOut', 'M3', 'ARTIFACT-A') 195
+('Lef58EolKeepOut', 'M3', 'ARTIFACT-E') 4
+('Lef58EolKeepOut', 'M4', 'ARTIFACT-A') 42
+('Lef58EolKeepOut', 'M4', 'REAL-CANDIDATE') 1
+('Lef58EolKeepOut', 'M5', 'ARTIFACT-A') 54
+('Lef58EolKeepOut', 'M5', 'REAL-CANDIDATE') 1
+('Lef58EolKeepOut', 'M6', 'ARTIFACT-A') 12
+('Lef58EolKeepOut', 'M6', 'REAL-CANDIDATE') 1
+('Lef58EolKeepOut', 'M7', 'ARTIFACT-A') 3
+('Lef58SpacingEndOfLine', 'M3', 'ARTIFACT-A') 12
+('Lef58SpacingEndOfLine', 'M4', 'ARTIFACT-A') 11
+('Lef58SpacingEndOfLine', 'M5', 'ARTIFACT-A') 18
+('Lef58SpacingEndOfLine', 'M6', 'ARTIFACT-A') 4
+('Lef58SpacingEndOfLine', 'M7', 'ARTIFACT-A') 1
+('Metal Spacing', 'M3', 'ARTIFACT-A') 45
+('Metal Spacing', 'M4', 'ARTIFACT-A') 6
+('Metal Spacing', 'M5', 'ARTIFACT-A') 14
+('Metal Spacing', 'M6', 'ARTIFACT-A') 4
+('Metal Spacing', 'M7', 'ARTIFACT-A') 1
+('Min Width', 'M3', 'ARTIFACT-D') 5
+('Min Width', 'M4', 'ARTIFACT-D') 1
+('Min Width', 'M5', 'ARTIFACT-D') 1
+('Short', 'M5', 'REAL-CANDIDATE') 2
+TOTAL 529 REAL-CANDIDATE 37

@@ -1,0 +1,5 @@
+ot-run: intel3         admits   120 GB (avail 260, reserve 0, fresh 0, peak 383.3, headroom 0, waiters 0/0 GB, oldest 0.0 h) load 201/112 running 45 disk 1926 GB 
+ot-run: -> intel3
+ot-run: rt pinned for this unit: OT_TOOLSTALE_RT=/srv/opentallas-scratch2/claude/rt/9ae6377900da (current; TOOLSTALE reference for the whole run)
+ot-heavy: admitted on helped-puma as oth-ubuntu-1633746-1796806527 after 0 s
+ot-run: RAN on intel3 (unit oth-ubuntu-1633746-1796806527): exit 0

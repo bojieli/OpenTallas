@@ -1,0 +1,5 @@
+ot-run: epyc14         admits   212 GB (avail 400, reserve 0, fresh 0, peak 246.8, headroom 0, waiters 0/0 GB, oldest 0.0 h) load 154/96 running 43 disk 2880 GB 
+ot-run: -> epyc14
+ot-run: rt pinned for this unit: OT_TOOLSTALE_RT=/srv/opentallas-scratch2/claude/rt/9ae6377900da (current; TOOLSTALE reference for the whole run)
+ot-heavy: admitted on exact-sole as oth-ubuntu-1714615-1796806537 after 1 s
+ot-run: RAN on epyc14 (unit oth-ubuntu-1714615-1796806537): exit 0

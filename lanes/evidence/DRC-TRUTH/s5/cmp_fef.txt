@@ -1,0 +1,8 @@
+M4.S.5 deck parent_only edges 3598 explained by a scan site 3542 not explained 56
+  first unexplained deck edges [(712228, 712253, 1033860), (1075108, 1075151, 493572), (640105, 640148, 1054908), (712228, 712253, 1054164), (513508, 513533, 869796), (661741, 661748, 64404), (640129, 640148, 1049100), (1075108, 1075133, 490524)]
+  scan sites 4076 inside deck windows 1771 of those in the deck parent_only list 1771
+  deck GATING M4.S.5 366 of which also a parent-only scan site 0
+M5.S.5 deck parent_only edges 1338 explained by a scan site 1300 not explained 38
+  first unexplained deck edges [(582532, 582575, 1297764), (484331, 484340, 770004), (63940, 63983, 735540), (582532, 582575, 1297812), (582532, 582575, 1296588), (1162753, 1162772, 521868), (582532, 582575, 1297788), (484331, 484340, 770028)]
+  scan sites 1346 inside deck windows 650 of those in the deck parent_only list 650
+  deck GATING M5.S.5 112 of which also a parent-only scan site 0

@@ -1,0 +1,19 @@
+OpenROAD 26Q3-1510-g6cb3f2b704 
+Features included (+) or not (-): +GPU +GUI +Python
+This program is licensed under the BSD-3 license. See the LICENSE file for details.
+Components of this program may be licensed under more restrictive licenses which must be honored.
+nets 2984 with NDR 0 []
+net105 SIGNAL NDR None wiretype ROUTED iterms [('BUFx2_ASAP7_75t_L', 'Y'), ('ot_v41_bf_col3_c', 'i2x_q0[145]')] bterms []
+net186 SIGNAL NDR None wiretype ROUTED iterms [('BUFx2_ASAP7_75t_L', 'Y'), ('ot_v41_bf_col3_c', 'i2x_q0[218]')] bterms []
+net211 SIGNAL NDR None wiretype ROUTED iterms [('BUFx2_ASAP7_75t_L', 'Y'), ('ot_v41_bf_col3_c', 'i2x_q0[240]')] bterms []
+net263 SIGNAL NDR None wiretype ROUTED iterms [('BUFx2_ASAP7_75t_L', 'Y'), ('ot_v41_bf_col3_c', 'i2x_q0[57]')] bterms []
+net268 SIGNAL NDR None wiretype ROUTED iterms [('BUFx2_ASAP7_75t_L', 'Y'), ('ot_v41_bf_col3_c', 'i2x_q0[61]')] bterms []
+net331 SIGNAL NDR None wiretype ROUTED iterms [('BUFx2_ASAP7_75t_L', 'Y'), ('ot_v41_bf_col3_c', 'i2x_q1[118]')] bterms []
+net351 SIGNAL NDR None wiretype ROUTED iterms [('BUFx2_ASAP7_75t_L', 'Y'), ('ot_v41_bf_col3_c', 'i2x_q1[136]')] bterms []
+net360 SIGNAL NDR None wiretype ROUTED iterms [('BUFx2_ASAP7_75t_L', 'Y'), ('ot_v41_bf_col3_c', 'i2x_q1[144]')] bterms []
+net455 SIGNAL NDR None wiretype ROUTED iterms [('BUFx2_ASAP7_75t_L', 'Y'), ('ot_v41_bf_col3_c', 'i2x_q1[22]')] bterms []
+net566 SIGNAL NDR None wiretype ROUTED iterms [('BUFx2_ASAP7_75t_L', 'Y'), ('ot_v41_bf_col3_c', 'i2x_q1[9]')] bterms []
+so_idx[29] SIGNAL NDR None wiretype ROUTED iterms [('HB4xp67_ASAP7_75t_R', 'A')] bterms ['so_idx[29]']
+so_idx[31] SIGNAL NDR None wiretype ROUTED iterms [('HB4xp67_ASAP7_75t_R', 'A')] bterms ['so_idx[31]']
+so_row[32] SIGNAL NDR None wiretype ROUTED iterms [('HB4xp67_ASAP7_75t_R', 'A')] bterms ['so_row[32]']
+vias [('VIA56', [('M5', -12, -27, 12, 27), ('M6', -23, -16, 23, 16), ('V5', -12, -16, 12, 16)]), ('VIA45', [('M4', -23, -12, 23, 12), ('M5', -12, -23, 12, 23), ('V4', -12, -12, 12, 12)]), ('VIA34', [('M3', -9, -17, 9, 17), ('M4', -20, -12, 20, 12), ('V3', -9, -12, 9, 12)]), ('VIA23', [('M2', -14, -9, 14, 9), ('M3', -9, -14, 9, 14), ('V2', -9, -9, 9, 9)])]
