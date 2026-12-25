@@ -400,21 +400,31 @@ def drc_truth_rows(lanes):
     if lines[0][1].split("\t") != list(DRC_TRUTH_COLUMNS):
         raise DrcTruthError("%s row %s: the header must be exactly %s" % (DRC_TRUTH_FILE, lines[0][0], "\t".join(DRC_TRUTH_COLUMNS)))
     cut = text and not text.endswith("\n")          # a last line without its newline is a row cut mid-write: skipped, never read
-    out, by_sha = [], {}
+    out = []
     for k, (n, ln) in enumerate(lines[1:], 1):
         c = ln.split("\t")
         try:
             if cut and k == len(lines) - 1:
                 bad(n, "the last row ends without a newline: cut mid-write")
-            one = _one_truth_row(n, c, ev, bad, by_sha)
+            one = _one_truth_row(n, c, ev, bad)
         except _Skip as e:
             _TRUTH_SKIPPED.append(((c[1].strip() if len(c) > 1 and c[1].strip() else "?"), (c[0][:12] if c else "?") or "?", str(e)))
             continue
         out.append(one)
+    # two valid rows of ONE database with different real counts: which is right is a measurement, not a typo: BOTH are skipped (the sweep count stands)
+    reals = defaultdict(set)
+    for o in out:
+        reals[o["sha"]].add(o["real"])
+    clash = {k for k, v in reals.items() if len(v) > 1}
+    if clash:
+        for o in out:
+            if o["sha"] in clash:
+                _TRUTH_SKIPPED.append((o["unit"], o["sha"][:12], "two rows of this database disagree on real (%s): both skipped" % "/".join(map(str, sorted(reals[o["sha"]])))))
+        out = [o for o in out if o["sha"] not in clash]
     return out
 
 
-def _one_truth_row(n, c, ev, bad, by_sha):
+def _one_truth_row(n, c, ev, bad):
     if len(c) != len(DRC_TRUTH_COLUMNS):
         bad(n, "%d columns, expected %d" % (len(c), len(DRC_TRUTH_COLUMNS)))
     sha, unit, markers, real, real_before, rel, rsha, tsha, lb, _time = c
@@ -461,8 +471,6 @@ def _one_truth_row(n, c, ev, bad, by_sha):
     if lbx["real_before"] != int(real_before): bad(n, "real_before %s, result.json %s" % (real_before, lbx["real_before"]))
     if d["report_markers"] != int(markers): bad(n, "markers %s, result.json report_markers %s" % (markers, d["report_markers"]))
     if not (_uint(d.get("eol_m4_m7_confirmed")) and _uint(d.get("eol_m4_m7_unjudged"))): bad(n, "eol_m4_m7_confirmed / eol_m4_m7_unjudged missing")
-    if sha in by_sha and by_sha[sha][0] != int(real): bad(n, "database %s has two rows with real %d and %s" % (sha[:12], by_sha[sha][0], real))
-    by_sha[sha] = (int(real), unit)
     return dict(sha=sha, unit=unit, real=int(real), real_before=int(real_before), unjudged=d["eol_m4_m7_unjudged"])
 
 
