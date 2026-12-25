@@ -142,7 +142,7 @@ def test_foreign_file_and_other_file_system(d, monkeypatch):
     class St:
         def __init__(self, st, **k):
             self.st_uid, self.st_dev, self.st_mode = k.get("uid", st.st_uid), k.get("dev", st.st_dev), st.st_mode
-    for k, text in ((dict(uid=0), "another user"), (dict(dev=1), "another file system")):
+    for k, text in ((dict(uid=os.getuid() + 1), "another user"), (dict(dev=1), "another file system")):
         monkeypatch.setattr(os, "lstat", lambda p, k=k, **kw: St(real(p), **k) if str(p).endswith("f.bin") else real(p, **kw))
         assert text in G.shm_refusal(d)
 
@@ -150,6 +150,8 @@ def test_foreign_file_and_other_file_system(d, monkeypatch):
 def test_unreadable_folder(d, run):
     os.chmod(d + "/sub", 0)
     try:
+        if os.access(d + "/sub", os.R_OK):
+            pytest.skip("user 0 (also in a user namespace) can read every folder")
         run("--shm-owner", d, "X", d)
         assert os.path.isdir(d + "/sub")
     finally:
