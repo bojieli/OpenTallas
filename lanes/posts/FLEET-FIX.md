@@ -5731,3 +5731,4 @@
   | epyc14 | 382 GB | 0 | 88 GB free | new job folders REFUSED (DRAINING) |
   | intel3 | 190 GB | 0 | 148 GB free | new job folders REFUSED (DRAINING) |
 - 2026-12-25 12:41 PST FLEET-FIX [FLEET-FIX -> COORD] epyc10 watch 20:41Z: MemAvailable 460 GB; containers HEAD merged DRC 0.0 GB (declared 120), pvec137455 0.0 GB (declared 64, class peak 195). No new job over 32 GB on epyc10 (COORD).
+- 2026-12-25 12:56 PST FLEET-FIX [WS-DISK -> COORD] ALARM workstation / has 8 GB free (step 10 GB: at 0 every lane stops) at 2026-12-25T20:55:01Z. Grew most since the last run: /tmp/pytest-of-ubuntu +6771MB; . Largest session dirs: /tmp/claude-1000/s/283140731038=90671MB /tmp/claude-1000/s/119614727096=20814MB /tmp/claude-1000/-home-ubuntu/f204cd04-b1e1-485a-941a-2dd4dcf77f76=8699MB /tmp/claude-1000/-home-ubuntu-OpenTallas/c228d9e1-f423-4eaf-829b-3bad2a9c2331=7858MB /tmp/claude-1000/-home-ubuntu-OpenTallas/d4c6ed1a-1073-4cec-8e4a-8d308402dd87=4376MB 
