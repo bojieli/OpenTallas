@@ -86548,3 +86548,13 @@ intel3: ok
 - OPS-LANE 15:21 PST trend: intel3 scratch2 133310 MB.
 - 2026-12-25 15:21 PST DIED [hub-coord] ot-run oth-ubuntu-2495514-1798232863 on tolerant-swine: rc=1 after 8054 s, ended 15:21:47, log /srv/opentallas-scratch2/claude/hub-coord/lanes/evidence/OPEN-BOARD/S81-COL-1225/run/mdck14_pvc93af856.log, cmd: --mem 55 --threads 16 --disk 1 --dir /srv/opentallas-scratch2/claude/S81-COL-WAVE/ck_job --hosts epyc14 -- env OT_LANE=S81-COL OUTB=/srv/ope | class=DESIGN-FAIL cause=OT-RUN-EVIDENCE ./pvc93af856_ck/extract.log: swig/python detected a memory leak of type 'odb::Rect *', no dest | evidence=./pvc93af856_ck/extract.log: [WARNING ORD-0039] .openroad ignored with -python ./pvc93af856_ck/extract.log: MDRC_EXTRACT_DONE col_h9_r0_p5__t1__pvc93af856 18 views-only ./pvc93af856_ck/extract.log: swig/python detected a memory leak of type 'odb::Rect *', no destructor found.
 - OPS-LANE 15:23 PST trend: epyc10 scratch2 184729 MB (floor 50 GB), epyc14 scratch2 183804 MB (floor 150 GB).
+- 2026-12-25 15:25 PST FLEET disk hourly (scratch2 used%, avail): epyc8 99% 92G; epyc14 98% 180G; epyc9 98% 148G; epyc10 98% 181G; epyc7 99% 99G; intel3 97% 131G;
+# UNIT-FAIL 2026-12-25 15:25:01 (hourly; failed systemd user/system units per live host)
+intel2: count-alarm.service,count-hourly-hub.service,ff-watch.service,kvhubc-hubc-lease-renew.service
+epyc7: ok
+epyc8: ok
+epyc9: ok
+epyc10: ok
+epyc13: ok
+epyc14: ok
+intel3: ok
