@@ -320,6 +320,19 @@ def load(env=None):
         return json.load(f)
 
 
+def check_result(r):
+    """stop when solved waits reach the u_vq mode check incomplete: a slice without its waits, or a start edge without the slice's own delay"""
+    if r.get('status') != 'SOLVED':
+        return
+    rb = r.get('rb_edge') or {}
+    for f in ('waits', 'finish_edge', 'finish_to_rb', 'rb_after_cmd'):
+        if not rb or set(r.get(f) or {}) != set(rb):
+            raise LeafWaitError(f'solved waits without {f} of every slice')
+    for n, t in rb.items():
+        if t != r['finish_edge'][n] + r['finish_to_rb'][n]:
+            raise LeafWaitError(f'{n}: start edge {t} is not the finish edge {r["finish_edge"][n]} + finish_to_rb {r["finish_to_rb"][n]}')
+
+
 def _is_norm_go(payload):
     return payload >> 16 & 0x1F == 1 and not payload >> (26 + 32) & 1
 

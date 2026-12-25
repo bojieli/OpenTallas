@@ -13,6 +13,8 @@ cd "$ROOT"
 # The define list of the build: OT_S81_SELECTED_DEFINES, or the manifest of the bound die; without either nothing is compiled.
 . "$H/../selected_defines.sh"; if [ -n "${OT_BOUND_DATA_MANIFEST:-}" ]; then ot_s81_manifest_defines "$OT_BOUND_DATA_MANIFEST" || exit 2
 elif [ -z "${OT_S81_SELECTED_DEFINES:-}" ]; then echo "compile_layers.sh: set OT_S81_SELECTED_DEFINES (the defines of the die in <tree>, or none)" >&2; exit 2; fi
+# The arrivals of the bound plan (layer_prog/leaf_wait.py).  Without a bound die: none.  With one the caller must name the file: the compiler stops.
+[ -n "${OT_BOUND_DATA:-}" ] || export OT_S81_SLICE_ARRIVALS=${OT_S81_SLICE_ARRIVALS:-none}
 # LP parents add per-path ages: never compile against stale flat/archive timing.
 # Explicit caller models remain subject to lower_xs source-hash validation.
 if [ -z "${OT_XS_FRAME_SCHEDULE_DIR:-}" ]; then

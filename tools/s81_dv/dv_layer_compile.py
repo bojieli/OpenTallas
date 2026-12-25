@@ -965,7 +965,8 @@ def norm_leaf_waits(die, prog, sub, plan_sha256, all_slices, bound=False):
             raise ValueError(f'{inst} {tag}: two leaves meet at the slice router: {bad[0]}')
     r = LW.apply(prog, local, plan_sha256, start, (ENG['VN'], ENG['VS']), others=others)
     skew = {i: [a - b for a, b in zip(local['slices'][i]['rb_to_router'], local['slices'][i]['cmd_to_router'])] for i in start}
-    return dict(r, status='SOLVED', rb_edge=start, slices=len(start), rb_after_cmd=skew)
+    return dict(r, status='SOLVED', rb_edge=start, slices=len(start), rb_after_cmd=skew,
+                finish_edge=roots, finish_to_rb={i: doc['slices'][named[i]]['finish_to_rb'] for i in start})
 
 
 def norms_without_date(ops, which, bound):
@@ -980,6 +981,7 @@ def vq_mode_check(die, prog, sub, leaf_waits):
     """stop when a command sets the u_vq mode of a leaf while the vector before it is still being sent (leaf_wait.vq_mode_conflicts).
     The hardware does not check it.  The waits delay the norm of a leaf, the next command stays where it is"""
     from layer_prog import leaf_wait as LW
+    LW.check_result(leaf_waits)
     rb = leaf_waits.get('rb_edge') or {sub['slice']: math.ceil(sub['rstd'])}
     by_sid = {v['sid']: (n, math.ceil(ctl_path(die, n)['edges'])) for n, v in die.slices().items()}
     end = {(str(e['inst']), e['issue']): int(re.search(r'busy until (\d+)', e['payload']).group(1))

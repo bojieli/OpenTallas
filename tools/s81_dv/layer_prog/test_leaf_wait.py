@@ -261,3 +261,51 @@ def test_apply_refuses_early_next_go_context_and_shared_word():
     p = Prog([(m, 900) for m in START]); p.templates[0] |= 1 << 15
     with pytest.raises(W.LeafWaitError, match='one slice'):
         W.apply(p, doc(), SHA, START, (0,))
+
+
+@pytest.mark.parametrize('bad, text', [
+    (lambda s: s.update({name(0, 'N'): 1000.5}), 'not a whole cycle'),
+    (lambda s: s.update(s_9N_C=1000), 'unknown slice'),
+])
+def test_bad_start_edges_stop(bad, text):
+    s = dict(START); bad(s)
+    with pytest.raises(W.LeafWaitError, match=text):
+        W.waits_for(doc(), SHA, s)
+
+
+def test_go_must_come_before_the_norm_result():
+    W.apply(Prog([(m, 999) for m in START]), doc(), SHA, START, (0,))
+    with pytest.raises(W.LeafWaitError, match='XFIN_GO reaches the slice at 1000'):
+        W.apply(Prog([(m, 1000) for m in START]), doc(), SHA, START, (0,))
+
+
+def test_used_wait_field_is_not_overwritten():
+    n = max(START, key=lambda m: any(W.waits_for(doc(), SHA, START)['waits'][m]))
+    p = Prog([(m, 900) for m in START])
+    p.templates[p.rows[list(START).index(n)]['tix']] |= 1 << (26 + W.WAIT_LSB)
+    with pytest.raises(W.LeafWaitError, match='already uses the wait field'):
+        W.apply(p, doc(), SHA, START, (0,))
+
+
+def test_final_check_is_used_with_the_margin(monkeypatch):
+    """the solver is replaced by one that returns waits without margin: only the check after it can refuse them"""
+    topo = W.validate(doc(), SHA)
+    tight = W.solve(topo, START, margin=0)
+    assert not W.collisions(topo, START, tight['waits']) and W.collisions(topo, START, tight['waits'], margin=1, line_margin=0)
+    monkeypatch.setattr(W, 'solve', lambda *a, **k: tight)
+    with pytest.raises(W.LeafWaitError, match='beat collisions'):
+        W.waits_for(doc(), SHA, START)
+
+
+def solved():
+    return dict(status='SOLVED', rb_edge={'a': 130}, finish_edge={'a': 100}, finish_to_rb={'a': 30}, waits={'a': [0] * 5}, rb_after_cmd={'a': [0] * 5})
+
+
+def test_result_check():
+    W.check_result(solved()); W.check_result(dict(status='NONE'))
+    for f in ('rb_edge', 'finish_edge', 'finish_to_rb', 'waits', 'rb_after_cmd'):
+        r = solved(); r.pop(f)
+        with pytest.raises(W.LeafWaitError, match='of every slice'):
+            W.check_result(r)
+    with pytest.raises(W.LeafWaitError, match='start edge 100 is not'):
+        W.check_result(dict(solved(), rb_edge={'a': 100}))

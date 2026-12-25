@@ -81,3 +81,62 @@ def test_layer_records_its_open_norm(tmp_path, monkeypatch):
     out.mkdir()
     r = C.compile_layer('L0', out, tree, 's_0S')
     assert r['smoke']['vq_mode']['norms_without_date'] == ['ffn.quant'] and r['smoke']['vq_mode']['layer_change'] == 'UNKNOWN'
+
+
+def test_start_edge_holds_the_slices_own_delay(tmp_path, monkeypatch):
+    """finish_to_rb of the arrivals moves the start edge by exactly as much"""
+    at, d = {}, T.doc()
+    for x in (30, 71):
+        for s in d['slices'].values():
+            s['finish_to_rb'] = x
+        monkeypatch.setattr(T, 'doc', lambda d=d: json.loads(json.dumps(d)))
+        (tmp_path / str(x)).mkdir()
+        w, _ = build(tmp_path / str(x), monkeypatch)
+        at[x] = w['rb_edge']['u_s_0S']
+        assert at[x] == w['finish_edge']['u_s_0S'] + x
+    assert at[71] - at[30] == 41
+
+
+@pytest.fixture
+def mode_args(tmp_path, monkeypatch):
+    """the arguments of the real mode check, taken from one compiled layer"""
+    got, real = [], C.vq_mode_check
+    monkeypatch.setattr(C, 'vq_mode_check', lambda *a: got.append(a) or real(*a))
+    build(tmp_path, monkeypatch)
+    monkeypatch.setattr(C, 'vq_mode_check', real)
+    return got[0]
+
+
+def test_mode_check_counts_the_waits(mode_args):
+    die, prog, sub, w = mode_args
+    C.vq_mode_check(die, prog, sub, w)
+    late = dict(w, waits={n: [x + 6500 for x in v] for n, v in w['waits'].items()})
+    with pytest.raises(ValueError, match='sets the u_vq mode'):
+        C.vq_mode_check(die, prog, sub, late)
+    with pytest.raises(ValueError, match='solved waits without waits'):
+        C.vq_mode_check(die, prog, sub, {k: v for k, v in w.items() if k != 'waits'})
+
+
+def test_command_after_a_norm_without_a_date_stops(mode_args):
+    die, prog, sub, w = mode_args
+    other = 'u_s_7N'
+    f = ('rb_edge', 'waits', 'finish_edge', 'finish_to_rb', 'rb_after_cmd')
+    moved = dict(w, **{k: {other: w[k]['u_s_0S']} for k in f})          # the date belongs to another slice, this one's norm has none
+    with pytest.raises(ValueError, match='follows a norm whose end is not known'):
+        C.vq_mode_check(die, prog, dict(sub, slice=other), moved)
+
+
+def test_none_is_refused_for_a_bound_plan(monkeypatch):
+    monkeypatch.setenv('OT_S81_SLICE_ARRIVALS', 'none')
+    assert C.norm_leaf_waits(None, None, None, None, False)['status'] == 'NONE'
+    with pytest.raises(ValueError, match='needs the arrivals of that plan'):
+        C.norm_leaf_waits(None, None, None, None, False, bound=True)
+
+
+def test_arrivals_with_exchanged_sids_stop(tmp_path, monkeypatch):
+    d = T.doc()
+    a, b = d['slices'][T.name(0, 'S')], d['slices'][T.name(0, 'N')]
+    a['sid'], b['sid'] = b['sid'], a['sid']
+    monkeypatch.setattr(T, 'doc', lambda: json.loads(json.dumps(d)))
+    with pytest.raises(ValueError, match='another sid'):
+        build(tmp_path, monkeypatch)
