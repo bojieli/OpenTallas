@@ -14,11 +14,13 @@ marker's date and text.
 KEEP-DBS (12-25): a path that holds a database of COUNT's keep list, renamed or packed too, is SKIPPED by every way through this tool; only COUNT's written
 release lets it go (keep_dbs.py).  ot-delete --release PATH WHO REASON PATH names who released that path and why; it is logged, and does not count while a date
 in a marker still runs (keep_markers.py).
-SHM (12-25): ot-delete --shm-owner PATH LANE PATH deletes a folder below /dev/shm that is not as deep as a job folder.  LANE is the lane it belongs to and is
-logged; every file in it must be ours, none open or mapped, and all other rules stay.
+CALLER (12-25): every deletion needs the lane or tool that asks: ot-delete --caller LANE PATH..., or OT_DELETE_CALLER=NAME for a tool.  Without it nothing goes.
+The name is in the log with the command line.
+SHM (12-25): /dev/shm/<LANE>/<entry> and /dev/shm/<LANE> may go, a folder or one file, when every file in it is ours and none is open or mapped; all other rules
+stay.  <LANE> is the caller's own when it is the caller's name, also with a date (-1225); another lane's needs a list COORD approved (approved_list.py).
 TEMP-COPY (12-25): D=$(ot-delete --temp-folder PARENT) makes a folder for the calling job's own copies; ot-delete --temp-copy-of SOURCE FILE removes a copy in it,
 a listed database too, when SOURCE (/path or HOST:/path) is another file with the same sha256 now (temp_copy.py).  ot-delete --own-fork PATH RUN PATH is what row_gate says for a fork it made itself."""
-import importlib.util, os, shutil, subprocess, sys, time
+import importlib.util, os, re, shutil, subprocess, sys, time
 
 HERE = os.path.dirname(os.path.realpath(__file__))
 
@@ -116,20 +118,44 @@ def take_own_forks(opts):
     return out, None
 
 
-def take_shm_owners(opts):
-    """cut every `--shm-owner PATH LANE` out of opts -> ({abs path: lane}, error or None)"""
-    out = {}
-    while "--shm-owner" in opts:
-        i = opts.index("--shm-owner")
-        a = opts[i + 1:i + 3]
-        if len(a) < 2 or any(not x.strip() or x.startswith("-") for x in a) or "/" in a[1]:
-            return out, "--shm-owner takes PATH LANE"
-        out[os.path.abspath(a[0])] = a[1].strip()
-        del opts[i:i + 3]
-    return out, None
+NAME = re.compile(r"[A-Za-z0-9][A-Za-z0-9._-]{1,59}")
 
 
-SHM_LOG = os.path.expanduser("~/.local/state/ot-delete-guard/shm-delete.log")
+def take_caller(opts):
+    """cut `--caller NAME` out of opts -> (name or None, error or None); without the option OT_DELETE_CALLER, for tools"""
+    name = os.environ.get("OT_DELETE_CALLER") or None
+    if "--caller" in opts:
+        i = opts.index("--caller")
+        name = opts[i + 1] if len(opts) > i + 1 else ""
+        del opts[i:i + 2]
+    if "--caller" in opts or (name is not None and not NAME.fullmatch(name)):
+        return None, "--caller takes one lane or tool name"
+    return name, None
+
+
+def own_shm(t, who):
+    """t lies in a folder of the caller below /dev/shm: named like the lane, or the lane and a date"""
+    a = t.split("/")
+    return len(a) > 3 and a[1:3] == ["dev", "shm"] and re.fullmatch(re.escape(who) + r"(-\d+)?", a[3]) is not None
+
+
+def load_approved():
+    sp = importlib.util.spec_from_file_location("approved_list", os.path.join(HERE, "approved_list.py"))
+    m = importlib.util.module_from_spec(sp); sp.loader.exec_module(m)
+    return m
+
+
+NO_CALLER_LOG = os.path.expanduser("~/.local/state/ot-delete-guard/no-caller.log")
+
+
+def no_caller(targets):
+    """a deletion without a name: nothing goes, and the command line that asked is kept, so that a clean-up step without a name is found"""
+    print("SKIP %s: no name: say who deletes, --caller LANE (a tool: OT_DELETE_CALLER)" % ", ".join(targets))
+    try:
+        with open(NO_CALLER_LOG, "a") as f:
+            f.write("%s\t%s\t%s\n" % (time.strftime("%FT%TZ", time.gmtime()), " ".join(targets), _caller().replace("\t", " ")))
+    except OSError as e:
+        print("ot-delete: %s can't be written (%s)" % (NO_CALLER_LOG, e), file=sys.stderr)
 
 
 def _caller():
@@ -196,22 +222,24 @@ def main(argv, guard=None, rmtree=None, rootrm=None, root_ok=None):
             print(load_temp_copy().make_folder(opts[1])); return 0
         except ValueError as e:
             print("ot-delete: --temp-folder: %s" % e, file=sys.stderr); return 2
+    who, err = take_caller(opts)                        # CALLER 12-25
+    if err:
+        print("ot-delete: %s (nothing deleted)" % err, file=sys.stderr); return 2
     if "--temp-copy-of" in opts:
         dry = "--dry" in opts
         a = [x for x in opts if x != "--dry"] + rest
         if len(a) != 3 or a[0] != "--temp-copy-of" or any(not x or x.startswith("-") for x in a[1:]):
             print("ot-delete: --temp-copy-of takes SOURCE FILE and combines with --dry only (nothing deleted)", file=sys.stderr); return 2
         t = os.path.abspath(a[2])
+        if not who and not dry:
+            no_caller([t]); return 1
         why, _marks = load_markers().check(t)
-        ok, text = (False, why) if why else load_temp_copy().remove(a[1], t, guard or load_guard(), _caller(), dry)
+        ok, text = (False, why) if why else load_temp_copy().remove(a[1], t, guard or load_guard(), "%s: %s" % (who, _caller()), dry)
         print(text if ok else "SKIP %s: --temp-copy-of: %s" % (t, text)); return 0 if ok else 1
     releases, err = take_releases(opts)                 # KEEP-MARKERS 12-25
     if err:
         print("ot-delete: %s (nothing deleted)" % err, file=sys.stderr); return 2
     owned, err = take_own_forks(opts)                  # OWN-FORK 12-25: row_gate / row_compose, a fork they made themselves
-    if err:
-        print("ot-delete: %s (nothing deleted)" % err, file=sys.stderr); return 2
-    shm, err = take_shm_owners(opts)                    # SHM 12-25: lanes' own folders below /dev/shm
     if err:
         print("ot-delete: %s (nothing deleted)" % err, file=sys.stderr); return 2
     receipt = None                                      # SEALED-DELETE 12-22: --sealed-receipt FILE [--execute] TREE (sealed_delete.py); dry run unless --execute
@@ -239,12 +267,14 @@ def main(argv, guard=None, rmtree=None, rootrm=None, root_ok=None):
     targets = [a for a in opts if a != "--dry"] + rest
     if not targets:
         print(__doc__); return 2
-    stray = [p for p in [*releases, *owned, *shm] if p not in [os.path.abspath(t) for t in targets]]
+    stray = [p for p in [*releases, *owned] if p not in [os.path.abspath(t) for t in targets]]
     if stray:
-        print("ot-delete: --release / --own-fork / --shm-owner names a path that is not deleted here: %s (nothing deleted)" % ", ".join(stray), file=sys.stderr); return 2
+        print("ot-delete: --release / --own-fork names a path that is not deleted here: %s (nothing deleted)" % ", ".join(stray), file=sys.stderr); return 2
+    if not who and not dry and not ((receipt or approved or db_copy) and not execute):
+        no_caller([os.path.abspath(t) for t in targets]); return 0         # exit 0: a clean-up step in a running job must not fail
     km = load_markers()
     g = guard or load_guard()
-    g.SHM_OWNER = shm
+    g.SHM_OK = True                                     # lanes' folders below /dev/shm: the loop below has asked whose they are
     g.MARKERS_CHECKED = True                            # marked() below asks for every keep marker, with the release
 
     def marked(t, simulate):
@@ -257,7 +287,7 @@ def main(argv, guard=None, rmtree=None, rootrm=None, root_ok=None):
             why, marks = km.check(t, released=bool(rel), find=getattr(g, "run_find", None), own=t in owned)
         if not why and marks and not simulate:
             try:
-                km.log_release(t, rel[0], rel[1], marks, _caller())
+                km.log_release(t, rel[0], rel[1], marks, "%s: %s" % (who, _caller()))
             except OSError as e:
                 why = "the release cannot be logged (%s)" % e
         if why:
@@ -322,6 +352,14 @@ def main(argv, guard=None, rmtree=None, rootrm=None, root_ok=None):
         ours = t in owned                                                  # marked() below proves the run id; its own .fork.json is then answered, everything else the guard asks stays
         if t not in releases and not ours and km.above(t)[0] and marked(t, dry):       # cheap: before the guard walks the tree
             continue
+        lists = ""
+        if t.startswith("/dev/shm/"):
+            if not who:
+                no_caller([t]); continue
+            if not own_shm(t, who):
+                why, lists = load_approved().refusal(t, {g.self_alias()} if hasattr(g, "self_alias") else ())
+                if why:
+                    print("SKIP %s: it is not a folder of %s, and %s" % (t, who, why)); continue
         kw = dict(sealed_ok=True) if ours else {}
         why = g.refuse(t, protected, **kw) if protected is not None else g.refuse(t, **kw)
         if why:
@@ -338,14 +376,10 @@ def main(argv, guard=None, rmtree=None, rootrm=None, root_ok=None):
             print("MANIFEST %s -> %s" % (t, mf))
         if live_now(t):
             continue
-        if hasattr(g, "log_liveness"):
-            g.log_liveness(g.liveness_row(t, "ot-delete", "delete", caller=_caller()))      # fsynced before the delete
-        if t in shm:
-            try:
-                with open(SHM_LOG, "a") as f:
-                    f.write("%s\t%s\t%s\t%s\n" % (time.strftime("%FT%TZ", time.gmtime()), t, shm[t], _caller().replace("\t", " ")))
-            except OSError as e:
-                print("SKIP %s: the deletion cannot be logged (%s)" % (t, e)); continue
+        if hasattr(g, "log_liveness"):                                 # fsynced before the delete
+            logged = g.log_liveness(g.liveness_row(t, "ot-delete", "delete", caller=_caller(), who=who, **({"approved": lists} if lists else {})))
+            if not logged and t.startswith("/dev/shm/"):
+                print("SKIP %s: the deletion cannot be logged" % t); continue
         try:
             if os.path.isfile(t) and not os.path.islink(t):
                 os.unlink(t)

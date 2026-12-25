@@ -2217,7 +2217,7 @@ def log_liveness(row, path=None):
     try:
         p = path or os.environ.get("OT_LIVENESS_LOG")
         if not p:
-            if not str(row.get("path", "")).startswith("/srv/"):
+            if not str(row.get("path", "")).startswith(("/srv/", "/dev/shm/")):
                 return False
             p = LIVENESS_LOG
         os.makedirs(os.path.dirname(p), exist_ok=True)
@@ -2776,7 +2776,7 @@ def counted_db_refusal(t, counted=None, archived=None, cache_path=None, alert_pa
 
 
 SHM = "/dev/shm"
-SHM_OWNER = {}                       # {path: lane}: folders ot-delete was given with --shm-owner
+SHM_OK = False                       # ot-delete sets it (it has asked who the caller is); for every other caller of refuse() a path near /dev/shm stays too shallow
 
 
 def _sudo_grep(text, files):
@@ -2784,16 +2784,16 @@ def _sudo_grep(text, files):
 
 
 def shm_refusal(t):
-    """SHM 12-25 (FLEET: lanes' own folders /dev/shm/NAME filled the quota and nothing could remove them): why t is not a folder below /dev/shm that is
+    """SHM 12-25 (FLEET: lanes' own folders /dev/shm/NAME filled the quota and nothing could remove them): why t is not a folder or file below /dev/shm that is
     wholly ours and mapped by nobody, or None.  All other rules (open files, markers, counted databases, COUNT's keep list) are asked as for every path"""
-    if not t.startswith(SHM + "/") or os.path.realpath(t) != t or not os.path.isdir(t):
-        return "too shallow to be a job folder, and --shm-owner is for a folder below %s only" % SHM
+    if not t.startswith(SHM + "/") or os.path.realpath(t) != t or not (os.path.isdir(t) or os.path.isfile(t)):
+        return "not a folder or regular file below %s" % SHM
     uid, dev = os.getuid(), os.lstat(SHM).st_dev
 
     def stop(e):
         raise e
     try:
-        for r, ds, fs in os.walk(t, onerror=stop):
+        for r, ds, fs in os.walk(t, onerror=stop) if os.path.isdir(t) else [(t, [], [])]:
             for p in [r] + [os.path.join(r, n) for n in ds + fs]:
                 st = os.lstat(p)
                 if st.st_uid != uid:
@@ -2805,14 +2805,14 @@ def shm_refusal(t):
             if q.isdigit():
                 try:
                     with open("/proc/%s/maps" % q, errors="replace") as f:
-                        if any(" %s/" % t in ln for ln in f):
+                        if any(" %s/" % t in ln or ln.rstrip("\n").endswith(" " + t) for ln in f):
                             return "pid %s has a file of it mapped" % q
                 except (FileNotFoundError, ProcessLookupError):
                     continue
                 except PermissionError:
                     rest.append("/proc/%s/maps" % q)
         if rest:                                            # other users' processes; one that has ended meanwhile is not an error
-            r = _sudo_grep(" %s/" % t, rest)
+            r = _sudo_grep(" %s%s" % (t, "/" if os.path.isdir(t) else ""), rest)
             if r.stdout.strip():
                 return "%s has a file of it mapped" % r.stdout.split()[0]
             if any("No such" not in ln for ln in r.stderr.splitlines()):
@@ -2827,12 +2827,12 @@ def _refuse_running_only(target, ptext=None, sealed_ok=False):
     t = canon(ab)
     if os.path.islink(target) or canon(os.path.realpath(target)) != t:
         return "symlink or realpath differs"
-    if len([x for x in t.split("/") if x]) < 5:
-        if ab not in SHM_OWNER:
-            return "too shallow to be a job folder"
+    if ab.startswith(SHM + "/"):
         why = shm_refusal(ab)
         if why:
             return why
+    if len([x for x in t.split("/") if x]) < 5 and not (SHM_OK and ab.startswith(SHM + "/")):
+        return "too shallow to be a job folder"
     sr_ = sealed_refusal(t, ptext, root_marker_ok=sealed_ok)
     if sr_:
         return sr_

@@ -1,6 +1,8 @@
-"""FLEET 12-25: ot-delete --shm-owner PATH LANE PATH, for lanes' own folders below /dev/shm.  The real tool, the real guard, real folders of this test"""
+"""COORD 12-25: ot-delete for /dev/shm/<LANE>/<entry>, the name of the caller, and lists COORD approved.  The real tool, the real guard, real folders of this test"""
+import hashlib
 import importlib.machinery
 import importlib.util
+import json
 import mmap
 import os
 import shutil
@@ -13,12 +15,14 @@ import pytest
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import keep_dbs as K  # noqa: E402
+import approved_list as A  # noqa: E402
+import fleet_live_sync as FS  # noqa: E402
 import ot_delete_guard as G  # noqa: E402
 
 
 @pytest.fixture
 def d():
-    p = "/dev/shm/tfx-shmtest-%d" % os.getpid()
+    p = "/dev/shm/TFXSHM-%d" % os.getpid()
     os.makedirs(p + "/sub")
     with open(p + "/sub/f.bin", "wb") as f:
         f.write(b"x" * 5000)
@@ -34,11 +38,16 @@ def run(tmp_path, monkeypatch, capsys):
     loader = importlib.machinery.SourceFileLoader("ot_delete_shm", os.path.join(HERE, "ot-delete"))
     m = importlib.util.module_from_spec(importlib.util.spec_from_loader("ot_delete_shm", loader))
     loader.exec_module(m)
-    monkeypatch.setattr(m, "SHM_LOG", str(tmp_path / "shm.log"))
+    monkeypatch.setattr(m, "NO_CALLER_LOG", str(tmp_path / "no-caller.log"))
+    monkeypatch.setenv("OT_LIVENESS_LOG", str(tmp_path / "shm.log"))
+    monkeypatch.delenv("OT_DELETE_CALLER", raising=False)
+    monkeypatch.setenv("OT_HOST_ALIAS", "epyc8")
+    monkeypatch.setattr(A, "DIR", str(tmp_path / "approved"))
+    monkeypatch.setattr(m, "load_approved", lambda: A)
     monkeypatch.setattr(m, "manifest", lambda t: None)
     monkeypatch.setattr(m, "predelete", lambda t: None)
     monkeypatch.setattr(m, "load_guard", lambda: G)
-    monkeypatch.setattr(G, "SHM_OWNER", {})
+    monkeypatch.setattr(G, "SHM_OK", False)
     monkeypatch.setitem(G._CACHE, "t", float("-inf"))           # the process list of the test before
     monkeypatch.delenv("OT_GUARD_LEGACY", raising=False)        # conftest.py sets the old rules, and these have no depth rule
 
@@ -51,59 +60,148 @@ def run(tmp_path, monkeypatch, capsys):
 
 
 def test_named_lane_deletes_and_is_logged(d, run):
-    rc, out = run("--shm-owner", d, "COUNT", d)
+    rc, out = run("--caller", "TFXSHM", d)
     assert rc == 0 and "DELETED" in out and not os.path.exists(d)
-    a = open(run.m.SHM_LOG).read().split("\t")
-    assert a[1:3] == [d, "COUNT"]
+    a = json.loads(open(os.environ["OT_LIVENESS_LOG"]).readlines()[-1])
+    assert (a["path"], a["who"], a["verdict"]) == (d, "TFXSHM", "delete") and a["caller"]
 
 
-def test_subfolder(d, run):
-    run("--shm-owner", d + "/sub", "COUNT", d + "/sub")
-    assert os.path.isdir(d) and not os.path.exists(d + "/sub")
-
-
-def test_without_a_lane_as_before(d, run):
-    assert "too shallow" in run(d)[1] and os.path.isdir(d)
-
-
-def test_the_lane_counts_for_its_own_path_only(d, run):
-    e = d + "b"
-    os.mkdir(e)
+def test_entry_folder_and_file(d, run):
+    f = shutil.copy2(d + "/sub/f.bin", d + "/one.bin")
+    os.utime(f, (1, 1))
+    st = os.stat(f).st_ctime
+    G_min, G.RECENT_MIN = G.RECENT_MIN, 0                         # the copy was made just now
     try:
-        out = run("--shm-owner", d, "COUNT", d, e)[1]
-        assert os.path.isdir(e) and "SKIP %s: too shallow" % e in out and not os.path.exists(d)
-        assert run("--shm-owner", d, "COUNT", e)[0] == 2 and os.path.isdir(e)
+        run("--caller", "TFXSHM", d + "/sub", f)
     finally:
-        shutil.rmtree(e, ignore_errors=True)
+        G.RECENT_MIN = G_min
+    assert st and os.path.isdir(d) and not os.path.exists(d + "/sub") and not os.path.exists(f)
 
 
-@pytest.mark.parametrize("a", [["X"], [], ["X", ""], ["X", "-n"], ["X", "/a/b"]])
+@pytest.mark.parametrize("name", [None, "env"])
+def test_no_name_no_deletion_and_the_asker_is_kept(d, run, monkeypatch, name):
+    if name:
+        monkeypatch.setenv("OT_DELETE_CALLER", "TFXSHM")          # what the tools use
+        assert "DELETED" in run(d)[1] and not os.path.exists(d)
+        return
+    rc, out = run(d)
+    assert rc == 0 and "no name" in out and os.path.isdir(d)
+    a = open(run.m.NO_CALLER_LOG).read().split("\t")
+    assert a[1] == d and a[2].strip()
+
+
+@pytest.mark.parametrize("opt", [["--approved", "--execute"], ["--db-copy", "--execute"], ["--sealed-receipt", "/r", "--execute"], ["--temp-copy-of", "/x"]])
+def test_no_other_way_without_a_name(d, run, opt):
+    assert "no name" in run(*opt, d)[1] and os.path.isdir(d)
+
+
+def test_another_lanes_folder_needs_a_list(d, run):
+    for who in ("TFX", "TFXSHM-X", "COUNT", "TFXSH."):
+        out = run("--caller", who, d)[1]
+        assert "not a folder of %s" % who in out and "send the list to COORD" in out and os.path.isdir(d)
+
+
+@pytest.mark.parametrize("a", [["--caller"], ["--caller", ""], ["--caller", "-n"], ["--caller", "/a/b"], ["--caller", "a b"], ["--caller", "A", "--caller", "B"]])
 def test_incomplete_option(d, run, a):
-    assert run("--shm-owner", *[d if x == "X" else x for x in a])[0] == 2 and os.path.isdir(d)
+    assert run(d, *a)[0] == 2 and os.path.isdir(d)
+
+
+def approve(d, tmp_path, *, host="epyc8", start=-60, end=3600, n=None, paths=None, written=None, edit=None):
+    lst = tmp_path / "list.tsv"
+    rows = paths or [(d, "tree", "5000", "-")]
+    lst.write_text("path\ttype\tbytes\tsha256\n" + "".join("\t".join(r) + "\n" for r in rows))
+    sha = hashlib.sha256(lst.read_bytes()).hexdigest()
+    utc = lambda s: time.strftime("%FT%TZ", time.gmtime(time.time() + s))
+    hub = tmp_path / "hub.tsv"
+    hub.write_text("\t".join([sha, str(lst), host, str(n if n is not None else len(rows)), "5000", utc(start), utc(end), "COORD", "test"]) + "\n")
+    if edit:
+        lst.write_text(lst.read_text() + edit)
+    os.makedirs(A.DIR, exist_ok=True)
+    for name, text in A.build(str(hub), written and time.time() + written):
+        with open(A.DIR + "/" + name, "w") as f:
+            f.write(text)
+    return sha
+
+
+def test_approved_list_of_another_lane(d, run, tmp_path):
+    sha = approve(d, tmp_path)
+    assert "DELETED" in run("--caller", "FLEET-DISK2", d)[1] and not os.path.exists(d)
+    a = json.loads(open(os.environ["OT_LIVENESS_LOG"]).readlines()[-1])
+    assert a["who"] == "FLEET-DISK2" and a["approved"] == "COORD, list " + sha[:12]
+
+
+@pytest.mark.parametrize("k, text", [
+    (dict(host="epyc9"), "no approved list"), (dict(end=-5), "no approved list"), (dict(start=7200, end=9000), "no approved list"), (dict(end=90000), "no approved list"),
+    (dict(n=2), "has 1 paths, approved are 2"), (dict(written=-4000), "hub was not reached"), (dict(edit="/srv/x\ttree\t1\t-\n"), "no approved list"),
+    (dict(paths=[("/dev/shm/TFXSHM-other", "tree", "1", "-")]), "no approved list"), (dict(paths=[("PATH", "file", "5000", "0" * 64)]), "the list says file")])
+def test_a_list_that_does_not_fit(d, run, tmp_path, k, text):
+    if k.get("paths"):
+        k = dict(k, paths=[tuple(d if x == "PATH" else x for x in r) for r in k["paths"]])
+    approve(d, tmp_path, **k)
+    out = run("--caller", "FLEET-DISK2", d)[1]
+    assert text in out and "send the list to COORD" in out and os.path.isdir(d)
+
+
+def test_a_list_file_changed_on_the_host(d, run, tmp_path):
+    sha = approve(d, tmp_path)
+    with open("%s/%s.tsv" % (A.DIR, sha), "a") as f:
+        f.write("/dev/shm/x\ttree\t1\t-\n")
+    assert "is damaged" in run("--caller", "FLEET-DISK2", d)[1] and os.path.isdir(d)
+    t = open(A.DIR + "/table.tsv").read()
+    open(A.DIR + "/table.tsv", "w").write(t.replace("# end\n", ""))
+    assert "table of approved lists is damaged" in run("--caller", "FLEET-DISK2", d)[1] and os.path.isdir(d)
+
+
+def test_approved_file_must_still_be_the_same(d, run, tmp_path, monkeypatch):
+    f = d + "/sub/f.bin"
+    sha = hashlib.sha256(b"x" * 5000).hexdigest()
+    approve(d, tmp_path, paths=[(f, "file", "5000", sha)])
+    with open(f, "r+b") as h:
+        h.write(b"y")
+    os.utime(f, (1, 1))
+    assert "not the one that was approved" in run("--caller", "FLEET-DISK2", f)[1] and os.path.exists(f)
+    with open(f, "r+b") as h:
+        h.write(b"x")
+    os.utime(f, (1, 1))
+    monkeypatch.setattr(G, "RECENT_MIN", 0)
+    assert "DELETED" in run("--caller", "FLEET-DISK2", f)[1] and not os.path.exists(f)
+
+
+def test_the_hub_sends_table_and_lists(tmp_path, monkeypatch):
+    approve("/dev/shm/x", tmp_path)
+    monkeypatch.setattr(A, "HUB", str(tmp_path / "hub.tsv"))
+    sent = {}
+    monkeypatch.setattr(FS, "collect", lambda hosts, state: None)
+    monkeypatch.setattr(FS, "pull_liveness", lambda h: True)
+    monkeypatch.setattr(FS, "push", lambda h, files: sent.update({dst: open(src).read() for src, dst in files}) or True)
+    FS.main(["--hosts", "epyc8", "--state", str(tmp_path / "state"), "--kit-wave", str(tmp_path / "none")])
+    names = [n for n in sent if "/approved/" in n]
+    assert len(names) == 2 and names[-1].endswith("/table.tsv") and "rows 1" in sent[names[-1]]     # the lists before the table that names them
 
 
 @pytest.mark.parametrize("p", ["/dev/shm", "/dev/shm/", "/dev", "/", "/srv/opentallas-scratch2/claude", "/dev/shm/../shm", os.path.expanduser("~")])
 def test_other_places_stay_too_shallow(run, p):
-    assert "too shallow" in (G.shm_refusal(os.path.abspath(p)) or "")
-    G.SHM_OWNER = {os.path.abspath(p): "X"}
-    assert G.refuse(os.path.abspath(p))
+    G.SHM_OK = True
+    assert G.shm_refusal(os.path.abspath(p)) and G.refuse(os.path.abspath(p))
 
 
-def test_link_and_single_file(d, run):
+def test_other_callers_of_the_guard_are_not_opened(d, run):
+    assert "too shallow" in G.refuse(d)                           # ot-sweep, ot-autoclean: they name no lane
+
+
+def test_link(d, run):
     os.symlink(d, d + "l")
     try:
-        run("--shm-owner", d + "l", "X", d + "l")
+        run("--caller", "TFXSHM", d + "l")
         assert os.path.islink(d + "l") and os.path.isdir(d)
     finally:
         os.unlink(d + "l")
-    f = shutil.copy(d + "/sub/f.bin", d + "/f.bin")
-    assert "folder below" in run("--shm-owner", f, "X", f)[1] and os.path.exists(f)
 
 
 def test_open_file(d, run):
     p = subprocess.Popen(["sleep", "60"], stdin=open(d + "/sub/f.bin"), cwd="/")
     try:
-        run("--shm-owner", d, "X", d)
+        run("--caller", "TFXSHM", d)
         assert os.path.exists(d + "/sub/f.bin")
     finally:
         p.kill(); p.wait()
@@ -114,7 +212,7 @@ def test_mapped_file_whose_descriptor_is_closed(d, run):
     p = subprocess.Popen([sys.executable, "-c", code], stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True, cwd="/")
     try:
         p.stdin.write(d + "/sub/f.bin\n"); p.stdin.flush(); p.stdout.readline()
-        assert "mapped" in run("--shm-owner", d, "X", d)[1] and os.path.exists(d + "/sub/f.bin")
+        assert "mapped" in run("--caller", "TFXSHM", d)[1] and os.path.exists(d + "/sub/f.bin")
     finally:
         p.kill(); p.wait()
 
@@ -152,7 +250,7 @@ def test_unreadable_folder(d, run):
     try:
         if os.access(d + "/sub", os.R_OK):
             pytest.skip("user 0 (also in a user namespace) can read every folder")
-        run("--shm-owner", d, "X", d)
+        run("--caller", "TFXSHM", d)
         assert os.path.isdir(d + "/sub")
     finally:
         os.chmod(d + "/sub", 0o755)
@@ -160,7 +258,7 @@ def test_unreadable_folder(d, run):
 
 def test_marker_and_counted_database_still_stop(d, run, tmp_path, monkeypatch):
     open(d + "/.keep", "w").write("x")
-    run("--shm-owner", d, "X", d)
+    run("--caller", "TFXSHM", d)
     assert os.path.isdir(d)
     os.unlink(d + "/.keep")
     os.utime(d, (1, 1))                                          # else the rule for paths written just now answers first
@@ -169,9 +267,41 @@ def test_marker_and_counted_database_still_stop(d, run, tmp_path, monkeypatch):
     monkeypatch.setattr(K, "SEEN", str(tmp_path / "seen"))
     monkeypatch.setattr(K, "CACHE", str(tmp_path / "cache"))
     open(K.LOCAL, "w").write(K.HEAD % (time.time(), 1) + "\nkeep\t%s\t5000\tQC/u\n# end\n" % sha)
-    assert "QC/u" in run("--shm-owner", d, "X", d)[1] and os.path.exists(d + "/sub/f.bin")
+    assert "QC/u" in run("--caller", "TFXSHM", d)[1] and os.path.exists(d + "/sub/f.bin")
+
+
+@pytest.mark.parametrize("where, name", [("", ".fork.json"), ("/sub", "sealed.json"), ("", "KEEP"), ("/sub", ".keep_stage_odbs"), ("", ".ot-keep-until")])
+def test_seal_and_keep_marker_stop(d, run, monkeypatch, where, name):
+    with open(d + where + "/" + name, "w") as f:
+        f.write(time.strftime("%FT%TZ\n", time.gmtime(time.time() + 7200)))
+    for q in (d + where + "/" + name, d + "/sub", d):
+        os.utime(q, (1, 1))
+    monkeypatch.setattr(G, "RECENT_MIN", 0)
+    assert "SKIP" in run("--caller", "TFXSHM", d)[1] and os.path.exists(d + "/sub/f.bin")
+
+
+@pytest.mark.parametrize("old, new, args", [
+    ("            if not own_shm(t, who):\n", "            if False:\n", ["--caller", "OTHER"]),
+    ('(-\\d+)?"', '.*"', ["--caller", "TFX"]),
+    ("    if not who and not dry and not ((receipt or approved or db_copy) and not execute):\n", "    if False:\n", []),
+    ("            if not who:\n                no_caller([t]); continue\n", "            who = who or 'TFXSHM'\n", [])])
+def test_each_stop_is_needed(d, run, monkeypatch, old, new, args):
+    """with the line broken the folder goes (the two stops for a missing name back each other up: both are broken together)"""
+    src = open(os.path.join(HERE, "ot-delete")).read()
+    assert src.count(old) == 1
+    src = src.replace(old, new)
+    if not args:
+        src = src.replace("    if not who and not dry and not ((receipt or approved or db_copy) and not execute):\n", "    if False:\n").replace(
+            "            if not who:\n                no_caller([t]); continue\n", "            who = who or 'TFXSHM'\n")
+    m = importlib.util.module_from_spec(importlib.util.spec_from_loader("ot_delete_mut", None))
+    m.__file__ = os.path.join(HERE, "ot-delete")
+    exec(compile(src, "ot-delete", "exec"), m.__dict__)
+    m.manifest = m.predelete = lambda t: None
+    m.load_guard = lambda: G
+    m.main([*args, d])
+    assert not os.path.exists(d)
 
 
 def test_no_log_no_deletion(d, run, tmp_path):
-    run.m.SHM_LOG = str(tmp_path / "missing" / "x.log")
-    assert "cannot be logged" in run("--shm-owner", d, "X", d)[1] and os.path.isdir(d)
+    open(str(tmp_path / "file"), "w").close(); os.environ["OT_LIVENESS_LOG"] = str(tmp_path / "file" / "x.log")
+    assert "cannot be logged" in run("--caller", "TFXSHM", d)[1] and os.path.isdir(d)
