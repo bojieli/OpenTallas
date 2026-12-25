@@ -84927,3 +84927,4 @@ intel3: ok
   - epyc7 pid 2168093 475 h lane CODEX-AC (last post 439 h ago): bash watch_sta.sh epyc7
   - epyc7 pid 2168104 475 h lane CODEX-AC (last post 439 h ago): bash watch_sta.sh epyc7
   - epyc9 pid 1849711 475 h lane CODEX-AC (last post 439 h ago): bash watch_sta.sh epyc9
+- 2026-12-25 08:17 PST DIED [hub-coord] ot-run oth-ubuntu-555015-1798186241 on tolerant-swine: rc=1 after 29206 s, ended 08:17:14, log /srv/opentallas-scratch2/claude/hub-coord/lanes/evidence/OPEN-BOARD/S81-COL-1225/run/col_h9_r0_p5__t1__pvf71da13a.route.log, cmd: --mem 100 --threads 16 --disk 40 --dir /srv/opentallas-scratch2/claude/S81-COL-WAVE/w/col_h9_r0_p5__t1__pvf71da13a --hosts epyc7 -- env OT_S | class=DESIGN-FAIL cause=HEARTBEAT 1200s log=/srv/opentallas-scratch2/claude/S81-COL-WAVE/w/col_h9_r0_p5__t1__pvf71da13a/kit/s2/eco/so.
