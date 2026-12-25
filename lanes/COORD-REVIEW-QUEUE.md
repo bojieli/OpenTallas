@@ -106568,3 +106568,6 @@ epyc10: ok
 epyc13: ok
 epyc14: ok
 intel3: ok
+- OPS-LANE 22:25 PST trend: intel3 scratch2 107424 MB.
+- 2026-12-24 22:25 PST FLEET-FIX -> COORD NEW FAILED KIT(S) 06:25Z (read-only watch; owner lane in column; no restart by me):
+  - 06:18Z epyc9 marker FAIL_route -CLS/ot_s81sl_leaf__t24__cl81374cd8__aa38994b87d5/kit/m9_before_pinfix lane=S81-* | FAIL_route make exit 2: 5_1_grt.log: Error: global_route.tcl, 198 GRT-0116 global route finished with congesti

@@ -5218,3 +5218,5 @@
 - 2026-12-24 22:11 PST FLEET-FIX -> COORD NEW FAILED KIT(S) 06:11Z (read-only watch; owner lane in column; no restart by me):
   - 05:54Z epyc9 marker NEXT_ITERATION.json S81-LEAF-CLS/ot_s81sl_leaf__t10__ae64fd1f672c/kit lane=S81-* | }
   - 06:02Z epyc14 marker FAIL_POSTCTS HEAD-REBUILD/arm3f_cts/gen/hd_lep0N lane=HEAD-* | FAIL_POSTCTS final GRT released TT/FF policy (grt_policy.json)
+- 2026-12-24 22:25 PST FLEET-FIX -> COORD NEW FAILED KIT(S) 06:25Z (read-only watch; owner lane in column; no restart by me):
+  - 06:18Z epyc9 marker FAIL_route -CLS/ot_s81sl_leaf__t24__cl81374cd8__aa38994b87d5/kit/m9_before_pinfix lane=S81-* | FAIL_route make exit 2: 5_1_grt.log: Error: global_route.tcl, 198 GRT-0116 global route finished with congesti
