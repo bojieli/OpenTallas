@@ -4,7 +4,10 @@ module tb;
  reg [115:0] cmd_q; reg [1037:0] chd_q; reg tw_we; reg [1:0] tw_kind; reg [23:0] tw_addr; reg [1023:0] tw_data;
  wire [115:0] cc_r, cc_d; wire [1037:0] ch_r, ch_d; wire [1023:0] vd_r, vd_d; wire [23:0] va_r, va_d; wire [1:0] vk_r, vk_d; wire vw_r, vw_d, f_r, f_d;
  localparam NW=89;
- qfd_dv_s8_rp1_ref #(.NW(NW)) r(.ck(ck),.rst_n(rst_n),.cmd_q(cmd_q),.chd_q(chd_q),.tw_we(tw_we),.tw_kind(tw_kind),.tw_addr(tw_addr),.tw_data(tw_data),
+ // VREG=2: the dut sees chd one cycle early; the reference sees it at its nominal cycle
+ reg [1037:0] chd_n; always @(posedge ck) chd_n<=chd_q;
+ wire [1037:0] chd_ref = (`VREG==2) ? chd_n : chd_q;
+ qfd_dv_s8_rp1_ref #(.NW(NW)) r(.ck(ck),.rst_n(rst_n),.cmd_q(cmd_q),.chd_q(chd_ref),.tw_we(tw_we),.tw_kind(tw_kind),.tw_addr(tw_addr),.tw_data(tw_data),
    .ctl_cmd(cc_r),.ctl_chd(ch_r),.vtw_we(vw_r),.vtw_kind(vk_r),.vtw_addr(va_r),.vtw_data(vd_r),.fault(f_r),.w519_cp({NW{1'b0}}),.w518_cp({NW{1'b0}}));
  qfd_dv_s8_rp1 #(.NW(NW),.VREG(`VREG)) d(.ck(ck),.rst_n(rst_n),.cmd_q(cmd_q),.chd_q(chd_q),.tw_we(tw_we),.tw_kind(tw_kind),.tw_addr(tw_addr),.tw_data(tw_data),
    .ctl_cmd(cc_d),.ctl_chd(ch_d),.vtw_we(vw_d),.vtw_kind(vk_d),.vtw_addr(va_d),.vtw_data(vd_d),.fault(f_d),.w519_cp({NW{1'b0}}),.w518_cp({NW{1'b0}}));
@@ -28,7 +31,7 @@ module tb;
    if (rst_n) begin
      cyc<=cyc+1;
      if (cc_r!==cc_d || ch_r!==ch_d || f_r!==f_d) err_ctl<=err_ctl+1;
-     if (`VREG) begin
+     if (`VREG==1) begin
        if (cyc>4 && (p_vd!==vd_d || p_va!==va_d || p_vk!==vk_d || p_vw!==vw_d)) err_vtw<=err_vtw+1;
      end else begin
        if (vd_r!==vd_d || va_r!==va_d || vk_r!==vk_d || vw_r!==vw_d) err_vtw<=err_vtw+1;
@@ -37,10 +40,10 @@ module tb;
      if (r.rp_arm) armc<=armc+1;
      if (vw_r) mixc<=mixc+1;
      // packed p1/p2 station inputs: vtw bits from rp1 + w1_* (from u_ctl, delayed by the bind row D=1 when VREG)
-     if (`VREG) begin
+     if (`VREG==1) begin
        if (cyc>4 && ({vd_d[475:0],va_d,w1_dly}!==p1_ref_d || {vw_d,vk_d,vd_d[1023:476]}!==p2_ref_d)) err_bus<=err_bus+1;
      end else begin
-       if ({vd_d[475:0],va_d,w1_in}!=={vd_r[475:0],va_r,w1_in}) err_bus<=err_bus+1;
+       if ({vd_d[475:0],va_d,w1_in}!=={vd_r[475:0],va_r,w1_in} || {vw_d,vk_d,vd_d[1023:476]}!=={vw_r,vk_r,vd_r[1023:476]}) err_bus<=err_bus+1;
      end
      p1_ref_d<={vd_r[475:0],va_r,w1_in}; p2_ref_d<={vw_r,vk_r,vd_r[1023:476]}; w1_dly<=w1_in;
      p_vd<=vd_r; p_va<=va_r; p_vk<=vk_r; p_vw<=vw_r;
