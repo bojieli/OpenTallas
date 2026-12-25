@@ -5497,3 +5497,14 @@
   | epyc13 | 178 GB | 0 | 111 GB free | new job folders REFUSED (DRAINING) |
   | epyc14 | 168 GB | 0 | 250 GB free | new folders ok |
   | intel3 | 207 GB | 0 | 156 GB free | new folders ok |
+- 2026-12-25 05:47 PST FLEET-FIX HOST TABLE 13:47Z (from ot-run --status; read before submitting: existing lane folders only on DRAINING hosts; no kits/binds/routes on intel2 until its scratch2 > 200 GB)
+  | host | admits memory | waiters | scratch2 | new folders |
+  |---|---|---|---|---|
+  | intel2 | 64 GB | 5 (327 GB, oldest 0.1 h) | 180 GB free | new folders ok |
+  | epyc7 | 163 GB | 0 | 120 GB free | new job folders REFUSED (DRAINING) |
+  | epyc8 | 266 GB | 0 | 175 GB free | new folders ok |
+  | epyc9 | 243 GB | 0 | 318 GB free | new folders ok |
+  | epyc10 | 230 GB | 0 | 201 GB free | new folders ok |
+  | epyc13 | 171 GB | 0 | 172 GB free | new folders ok |
+  | epyc14 | 364 GB | 0 | 211 GB free | new folders ok |
+  | intel3 | 233 GB | 0 | 175 GB free | new folders ok |
