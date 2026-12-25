@@ -3905,6 +3905,21 @@ def relay_sites_unmatched(kit):
     return {"n": len(keys), "keys": keys[:10]}
 
 
+def fclk_out_record(kit):
+    """FCLK-OUT-GUARD 12-25: forwarded clock outputs against their receivers' windows, as fclk_out_guard.py measured them (after the clock step, on the routed
+    database).  Information for the lanes and the die STA, never a reason.  None when the kit has no such result."""
+    out = {}
+    for stage in ("cts", "routed"):
+        f = Path(kit) / f"fclk_out_{stage}.json"
+        if f.is_file():
+            try:
+                d = json.loads(f.read_text())
+                out[stage] = {k: d.get(k) for k in ("verdict", "warnings", "stops", "odb_sha256", "limits_sha256")}
+            except (OSError, ValueError) as exc:
+                out[stage] = dict(verdict="UNREADABLE", error=str(exc)[:200])
+    return out or None
+
+
 def insertion_band_record(kit):
     """KW-FIX-4/BAND 11-03 (OWNER 19:12, all dies): the in-flow per-corner clock-insertion window is ADVISORY -- a core
     stopped only by it routes on and counts on its own sign-off; the band moves to die STA (the die tap delay absorbs
@@ -5483,6 +5498,12 @@ def cmd_run(a):
     band = insertion_band_record(disc["kit"]) if disc.get("kit") else None   # KW-FIX-4/BAND: information for die STA, not a reason
     if band is not None:
         rec["insertion_band"] = band
+    fclk_out = fclk_out_record(disc["kit"]) if disc.get("kit") else None
+    if fclk_out is not None:
+        rec["fclk_out"] = fclk_out
+        for stage, r in fclk_out.items():
+            for w in r.get("warnings") or ():
+                print(f"SIGNOFF ADVISORY fclk_out {stage}: {w}")
     seat_miss = relay_sites_unmatched(disc["kit"]) if disc.get("kit") else None   # SEAT-MISS: advisory, for the plan owner
     if seat_miss is not None:
         rec["relay_sites_unmatched"] = seat_miss

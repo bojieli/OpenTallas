@@ -16,8 +16,8 @@
 #   hook keeps the near tap and pads each early export branch AT ITS PORT with clock buffers until the measured
 #   d-f max is at or below OT_FWB_HI, never letting d-f min fall below OT_FWB_LO.
 #
-# What: per output port fclk_out_<x> that has data ports <x>[*] and/or cland_fstart_out_<x>[*] (an export with no data bus,
-# e.g. cland_up, is skipped): measure, from the clk source edge, the data arrival max/min over its bus pins and the clock
+# What: per output port fclk_out_<x> that has data ports <x>[*] and/or cland_fstart_out_<x>[*] (an export with no data bus is
+# skipped, cland_up always, by name: ot_fwb_never): measure, from the clk source edge, the data arrival max/min over its bus pins and the clock
 # arrival max/min at the fclk port pin, per scene; d-f max = Dmax - Fmax, d-f min = Dmin - Fmin (worst scene).  While
 # d-f max > HI, insert ONE buffer between the port and its net (placed at the port, clamped into the core), re-estimate
 # placement parasitics, re-measure; keep it only when d-f max drops by >= OT_FWB_GAIN and d-f min stays >= LO, else
@@ -25,7 +25,7 @@
 # per port (default 12).  Inserted cells and nets are CLOCK / dont_touch; no SDC, port, function or tap change.
 # A port already in the window, or late (d-f max <= HI), is never touched: this hook only delays.
 # Lines: OT_FWB <port> ... per step, OT_FWB DONE <port> buffers=n d-f max a -> b min c -> d, OT_FWB SUMMARY.
-# Knobs: OT_FWB_HI (60), OT_FWB_LO (-285), OT_FWB_GAIN (2), OT_FWB_MAX (16), OT_FWB_BUFS, OT_FWB_CLOCK (clk),
+# Knobs: OT_FWB_HI (60), OT_FWB_LO (-285), OT_FWB_GAIN (2), OT_FWB_MAX (32), OT_FWB_BUFS, OT_FWB_CLOCK (clk),
 #   OT_FWB_WIN_HI (171.6) / OT_FWB_WIN_LO (-385): the stock receiver window; a port left outside it prints OT_FWB WINDOW-FAIL.
 # Safety (Opus reviews 11-29): any error rolls back every buffer and net this run made (ports back on their own nets), so
 # 4_1_cts.odb is either fully balanced and legalized or carries none of its buffers (cells DPL already moved stay legal); names are unique on a re-run; the final DONE / SUMMARY
@@ -51,6 +51,11 @@ proc ot_fwb_window {dfmax dfmin whi wlo} {
   # PASS / FAIL against the stock receiver window, NA when no arrival pair
   if {$dfmax eq "" || $dfmin eq ""} { return NA }
   expr {($dfmax <= $whi && $dfmin >= $wlo) ? "PASS" : "FAIL"}
+}
+proc ot_fwb_never {x} {
+  # forwarded clocks this hook must not touch, by name: cland_up carries the status bits of a landing ring, which leave with the clock's own edge;
+  # a delayed clock there breaks their hold (S81-LINT 12-25).  Before, it was left alone only because no data bus has its name
+  expr {$x in {cland_up}}
 }
 proc ot_fwb_bus_of {port} {
   # fclk_out_<x>[0] / fclk_out_<x> -> <x>
@@ -231,7 +236,7 @@ proc ot_fwb_run {} {
   set hi [ot_fwb_knob OT_FWB_HI 60]
   set lo [ot_fwb_knob OT_FWB_LO -285]
   set gain [ot_fwb_knob OT_FWB_GAIN 2]
-  set lim [ot_fwb_knob OT_FWB_MAX 16]
+  set lim [ot_fwb_knob OT_FWB_MAX 32]
   set clock [ot_fwb_knob OT_FWB_CLOCK clk]
   set ladder {}
   foreach nm [ot_fwb_knob OT_FWB_BUFS "BUFx4_ASAP7_75t_R BUFx2_ASAP7_75t_R HB1xp67_ASAP7_75t_R"] {
@@ -250,6 +255,7 @@ proc ot_fwb_run {} {
     set port [$bt getName]
     set x [ot_fwb_bus_of $port]
     if {$x eq "" || [$bt getIoType] ne "OUTPUT" || [$bt getNet] eq "NULL"} continue
+    if {[ot_fwb_never $x]} { puts "OT_FWB $port skip: status clock, never delayed"; continue }
     set dpins {}
     foreach pat [list "$x\[*\]" "cland_fstart_out_$x\[*\]"] {
       foreach p [get_ports -quiet [list $pat]] { lappend dpins [sta::get_port_pin_error pin $p] }
