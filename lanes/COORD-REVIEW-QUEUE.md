@@ -104875,3 +104875,4 @@ intel3: ok
   C3 (epyc8) IS DEAD, I had it wrong before: its 3_4 stopped 21:55Z (31 s) on the PLACE-HPWL gate: "global placement left at HPWL 3.5223e+07 um = 1.32 x its converged minimum (limit 1.3)". The density-capped hook costs 32 % wire length; the gate is not switched off. C5 is the only t4 replacement; old route stays until C5's detailed route prints iteration lines.
   t8g ECO t8g_m5: iteration 1 at 50 % = 39 violations, no iteration-1 final yet; I report at 0 and then 6_final + record + archive + COUNT-AUDIT. If it flattens I reroute clk_c1/dl_w[835] only.
   kv512 W4: still no 'Completing' line in iteration 0 at 00:35Z (44 min).
+- 2026-12-24 16:36 PST DISK-CANARY ALERT (FLEET-FIX, epyc7 watch): epyc13 256 MB dsync median of three samples = 275.941938492 s (samples 287.718997441,275.941938492,221.535770896, io PSI avg10/avg60 31.49 30.20) at 00:23Z (limit 20 s): big starts wait on epyc13 until it is under 20 s; no job stopped.
