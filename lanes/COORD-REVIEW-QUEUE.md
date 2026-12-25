@@ -105848,3 +105848,7 @@ epyc10: ok
 epyc13: ok
 epyc14: ok
 intel3: ok
+- 2026-12-24 19:25 PST AUTO-EXPORT qwen_compute/sle_fw_v2__cl6740750e (spool intel3:/srv/opentallas-scratch2/claude/SIGN-QC-SLE/fw2_trim_1224/C3/so2/signoff.json) ARCHIVED-STREAM qwen_compute/sle_fw_v2__cl6740750e__ax_e1ddaace17__r2f273a6b74 (full record both stores), ODB sha e1ddaace1785, record 2f273a6b7461, TT -37.62 FF -116.87 (hold, input-port starts only; internal >= 0), INDEX rows on both
+  AUTO-EXPORT qwen_kvsys/kv3_bb_hg_WS_3__2 (spool epyc14:/srv/opentallas-scratch2/claude/KV-BRIDGE/kz2_hg_WS_3__2/kv3_bb_hg_WS_3__2/stage1/signoff.json) ARCHIVED-STREAM qwen_kvsys/kv3_bb_hg_WS_3__2__ax_a544178717 (full record both stores), ODB sha a544178717eb, record 1b4ab67851d0, TT None FF None, INDEX rows on both
+  AUTO-EXPORT qwen_compute/dp_cbf_q00__cl870de686 (spool epyc7:/srv/opentallas-scratch2/claude/SIGN-QC-REST/cbn_so/cbf_q00__cl870de686/so62b/out/signoff.json) ARCHIVED-STREAM qwen_compute/dp_cbf_q00__cl870de686__ax_a0a3c82108__r940d54c016 (full record both stores), ODB sha a0a3c821089e, record 940d54c01610, TT 20.73 FF -93.31 (hold, input-port starts only; internal >= 0), INDEX rows on both
+- 2026-12-24 19:25 PST ALERT [OT-TOOLS-SYNC -> COORD] runtime sync FAILED, rt/current stays 4199b6843476: RuntimeError: /srv/opentallas-scratch2/claude/rt: 98 GB free < 100 GB (OT_RT_MIN_FREE_GB); nothing written (pruned 0)
