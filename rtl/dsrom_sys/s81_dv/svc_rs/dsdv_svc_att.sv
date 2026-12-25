@@ -1306,7 +1306,53 @@ module dsdv_svc_att #(
         .clk(clk), .ra_n(pvr_n[PA-1:0]), .we(pv_v), .wa(pvw[PA-1:0]), .wd({pv_c, pv_y, pv_f}), .rd(pb));
 `else
     always @(posedge clk) if (pv_v) pvq[pvw[PA-1:0]] <= {pv_c, pv_y, pv_f};
+`ifdef OT_SVC_PVQ_HEAD
+    // SVC-RTL 12-25 (opt-in; undefined = as built): the P.V head entry as a register in front of the p_i word select (was
+    // pvr -> PVQ:1 mux of PVB bits -> p_i select -> drain word).  pvh is the flop-array word pvq[pvr] in every cycle in which
+    // that entry has been written since the reset: on the advance it takes entry pvr + 1 (pvr1, a pointer flop of its own),
+    // and a write that hits the entry which is the head after this edge goes into pvh as well.  Zero added cycles.  Only an
+    // underflowing drain after a warm reset (fault 19, the entry was never written) can show another stale word than the array.
+    // Bench negative control: OT_SVC_PVQ_HEAD_MUT = the write into the head entry is not captured.
+    reg  [PVB-1:0] pvh;
+    reg  [PA-1:0]  pvr1;
+    wire pvh_adv = pvown && dr_on && p_i == 3'd4;
+`ifdef OT_SVC_PVQ_HEAD_MUT
+    wire pvh_hit = 1'b0;
+`else
+    wire pvh_hit = pv_v && (pvh_adv ? pvw[PA-1:0] == pvr1 : pvw[PA-1:0] == pvr[PA-1:0]);
+`endif
+    always @(posedge clk or negedge rn_a)
+        if (!rn_a) pvr1 <= PA'(1);
+        else if (pvh_adv) pvr1 <= pvr1 + 1'b1;
+    always @(posedge clk)
+        if (pvh_hit) pvh <= {pv_c, pv_y, pv_f};
+        else if (pvh_adv) pvh <= pvq[pvr1];
+    wire [PVB-1:0] pb = pvh;
+`ifdef OT_SVC_MEM_COV
+    integer hcv_w = 0, hcv_adv = 0, hcv_hit0 = 0, hcv_hit1 = 0, hcv_rd = 0, hcv_bad = 0;
+    always @(posedge clk) if (rn_a) begin
+        if (pv_v) hcv_w <= hcv_w + 1;
+        if (pvh_adv) hcv_adv <= hcv_adv + 1;
+        if (pvh_hit && !pvh_adv) hcv_hit0 <= hcv_hit0 + 1;
+        if (pvh_hit && pvh_adv) hcv_hit1 <= hcv_hit1 + 1;
+        if (dr_on && pvr != pvw) begin
+            hcv_rd <= hcv_rd + 1;
+            if (pvh !== pvq[pvr[PA-1:0]]) hcv_bad <= hcv_bad + 1;
+        end
+    end
+    final $display("PVH_COV %m writes=%0d advances=%0d write_into_head=%0d write_at_advance=%0d reads=%0d reads_wrong=%0d",
+                   hcv_w, hcv_adv, hcv_hit0, hcv_hit1, hcv_rd, hcv_bad);
+`endif
+`else
     wire [PVB-1:0] pb = pvq[pvr[PA-1:0]];
+`endif
+`endif
+`ifdef OT_SVC_PVQ_HEAD
+`ifdef OT_SVC_PVQ_MACRO
+    if (1) begin : g_bad_pvq
+        $error("OT_SVC_PVQ_HEAD and OT_SVC_PVQ_MACRO exclude each other: the macro form has no flop array to read the next entry from");
+    end
+`endif
 `endif
     // S81-ROWX export word: 2 ROW HALVES (list entries x_k0 / x_k1), head flag on word 0 of every 5
     function automatic [255:0] xhalf(input v, input [3:0] t, input [9:0] r, input [143:0] b);
@@ -1436,6 +1482,20 @@ module dsdv_svc_att #(
         if (LR_MUT != 1 && (sw_adv ? nb_h1 : nb_h0)) begin sw_nh <= sw_pay_n; sw_bh <= sw_pay_b; end
         else if (sw_adv) begin sw_nh <= sw_n[sw_r1]; sw_bh <= sw_base[sw_r1]; end
     assign sw_nc = sw_nh; assign sw_bc = sw_bh;
+`ifdef OT_SVC_MEM_COV
+    integer rcv_step = 0, rcv_adv = 0, rcv_psh = 0, rcv_emp = 0, rcv_ref = 0, rcv_full = 0, rcv_ring = 0;
+    always @(posedge clk) if (rn_a) begin
+        if (sw_step) rcv_step <= rcv_step + 1;
+        if (sw_adv) rcv_adv <= rcv_adv + 1;
+        if (fq_push) rcv_psh <= rcv_psh + 1;
+        if (fq_push && fq_w[sid_g[8]] == fq_r[sid_g[8]] + 5'(nf[sid_g[8]])) rcv_emp <= rcv_emp + 1;
+        if (nf != 0) rcv_ref <= rcv_ref + 1;
+        if (sw_have && g_own && f_full) rcv_full <= rcv_full + 1;
+        if ((nwin != 0 || nsc != 0) && ring != 0) rcv_ring <= rcv_ring + 1;
+    end
+    final $display("RDP_COV %m scan_steps=%0d scan_entries_done=%0d fifo_pushes=%0d push_into_empty_head=%0d fifo_pops=%0d full_stalls=%0d ring_requests=%0d",
+                   rcv_step, rcv_adv, rcv_psh, rcv_emp, rcv_ref, rcv_full, rcv_ring);
+`endif
 `else
     assign sw_nc = sw_n[sw_r[4:0]]; assign sw_bc = sw_base[sw_r[4:0]];
     dsdv_svc_mem_la #(.W(512), .AW(5), .MUT(MEM_MUT)) u_sw_mem (
