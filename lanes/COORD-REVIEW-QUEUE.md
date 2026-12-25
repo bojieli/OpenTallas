@@ -105378,3 +105378,4 @@ intel3: ok
   | epyc13 | 70 GB | 0 | 251 GB free | new folders ok |
   | epyc14 | 309 GB | 0 | 123 GB free | new folders ok |
   | intel3 | 16 GB | 0 | 162 GB free | new folders ok |
+- 2026-12-24 17:59 PST DISK-CANARY ALERT (FLEET-FIX, epyc7 watch): epyc13 256 MB dsync median of three samples = 161.512712757 s (samples 187.195796139,161.512712757,136.213390614, io PSI avg10/avg60 24.06 24.16) at 01:51Z (limit 20 s): big starts wait on epyc13 until it is under 20 s; no job stopped.
