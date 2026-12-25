@@ -131,3 +131,68 @@ def test_a_marker_that_is_there_keeps_its_text(tmp_path, old):
     for name in ("DO_NOT_COUNT", S.PLAN_ERRORS_MARKER):
         t = (tmp_path / name).read_text()
         assert t.startswith(old) and t.count(LINE) == 1 and len(t.splitlines()) == 2 + bool(old)
+
+
+# ---- what a refusing bind says (COORD 12-25) ------------------------------------------------------------------------------
+def test_the_stop_names_every_finding_of_the_bound_types_with_its_fix(gate, capsys):
+    assert gate(None, findings=["FAIL TAPOFF-MISSING ta: 3 tap port(s)", "FAIL NEWCLASS-X something", "FAIL RESETPUB-UNCHECKED ta: no tree", "WARN Z ta"]) == 2
+    t = capsys.readouterr().out
+    t = t[t.index("REFUSED by plan_gate_pre: 3 finding(s)"):]
+    for want in ("- TAPOFF-MISSING ta: 3", "tap_offset_cover.py fill", "- NEWCLASS-X", "no fix is noted", "check itself did not run", "marked DO_NOT_COUNT for good"):
+        assert want in t, want
+    assert "Z ta" not in t and "not stopping" not in t
+
+
+def test_findings_on_other_types_are_only_a_number():
+    import bind_gate_scope as G
+    from test_bind_gate_scope import RAW as raw
+    sc = G.Scope(raw, {"ta"})
+    near = next(t for t in sc.why)
+    t = "\n".join(G.stop_message(["FAIL SCHEMA-INVALID x", f"FAIL RESETID {near}: n", "FAIL RESETID ta: m"], sc, {"far": ["FAIL RESETID far: secret", "FAIL TAPNAME far: q"]}, "P.json"))
+    assert t.startswith("REFUSED by plan_gate_pre: 3 finding(s) stop this bind of ta") and "not stopping: 2 finding(s) on 1 other type(s)" in t and "secret" not in t
+    assert t.index("on the bound types: 1") < t.index("- RESETID ta: m") < t.index("on direct neighbours or the whole plan: 2") < t.index("- SCHEMA-INVALID x")
+    assert t.count("--republish-reset") == 2
+
+
+def test_every_blocking_class_of_the_gate_has_a_fix():
+    import bind_gate_scope as G
+    import gate_policy as GPOL
+    import plan_gate_pre as P
+    said = {"STARTSETTLE": "START-SETTLE", "VIEWOBS": "VIEW-NOOBS", "ASBUILT": "INPUT-NO-ASBUILT"}           # the class, and the word its lines carry
+    missing = [c for c in P.CLASSES if c not in GPOL.REPORT_ONLY and G.fix(f"FAIL {said.get(c, c)} x") == G.NO_FIX
+               and G.fix(f"FAIL ADV-{c} x") == G.NO_FIX and G.fix(f"FAIL {c}-MISSING x") == G.NO_FIX]
+    assert missing == []
+    assert G.fix("FAIL SCHEMA-UNKNOWN-KEY 'x' x3") == G.FIX["SCHEMA"] and G.fix("FAIL LANDREMAP-NOREMAP ta: 1") == G.FIX["LANDREMAP-NOREMAP"]
+
+
+# ---- kv_rebind_head.py: strict unless asked ---------------------------------------------------------------------------------
+@pytest.mark.parametrize("args,reused,gate_env,marked", [
+    ([], None, "refuse", False), (["--plan-gate", "warn"], None, "warn", True),
+    ([], {"plan_gate": "refuse"}, "refuse", False), ([], {}, "refuse", True), ([], {"plan_gate": "warn"}, "refuse", True)])
+def test_kv_rebind_head_is_strict_unless_asked(tmp_path, monkeypatch, args, reused, gate_env, marked):
+    sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "diecomp"))
+    import kv_rebind_head as K
+    monkeypatch.setenv("OT_PLAN_GATE_PRE", "warn")                            # a variable left over in the shell is no choice
+    r8 = json.dumps(dict(r8_table="t", changed=0, added=0, removed=0))
+    seen = []
+
+    def run(cmd, env=None, **_k):
+        d = Path(cmd[cmd.index("--inside") + 1])
+        seen.append(env["OT_PLAN_GATE_PRE"])
+        (d / "r8-prepass.log").write_text(r8)
+        (d / "plan.json").write_text("{}")
+        (d / "bind/bus_groups.json").write_text("{}")
+        return type("R", (), dict(returncode=0))()
+    monkeypatch.setattr(K.subprocess, "run", run)
+    (tmp_path / "bb").mkdir()
+    (tmp_path / "bb/bus_groups.json").write_text("{}")
+    a = ["--src", str(tmp_path), "--tools", str(tmp_path), "--base", "p.json", "--asbuilt", "a", "--base-bind", str(tmp_path / "bb"), "--out", str(tmp_path / "o"), *args]
+    if reused is not None:
+        (tmp_path / "old/pass1/bind").mkdir(parents=True)
+        (tmp_path / "old/pass1/r8.log").write_text(r8)
+        (tmp_path / "old/rebind.json").write_text(json.dumps(reused))
+        a += ["--reuse", str(tmp_path / "old")]
+    assert K.main(a) == 0 and seen == [gate_env]
+    d = C.bind_do_not_count(tmp_path / "o/bind")
+    assert bool(d) is marked and (not marked or d["findings"] == [LINE])
+    assert json.loads((tmp_path / "o/rebind.json").read_text())["plan_gate"] == ("warn" if marked else "refuse")
