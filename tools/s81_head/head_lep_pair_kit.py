@@ -57,7 +57,7 @@ FILES = [SV,
 # OT_COLL_NATIVE32, ot_s81ph_link_ep_safe4.sv uses nxt_rw2/una_rw2 undeclared (rtl_lint FAIL, first lep_pair run)
 DEFINES = ("OT_COLL_NATIVE32", "OT_COLL_NATIVE32_OFF")
 INTERIOR_TOL_UM = 0.5
-CLK_PORT_W_UM, CLK_PORT_L_UM = 0.024, 0.48
+CLK_PORT_W_UM, CLK_PORT_L_UM = 0.048, 0.48
 M5_PITCH, M5_OFF = 0.048, 0.024
 
 

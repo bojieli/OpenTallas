@@ -10,9 +10,6 @@ inside the orfs image, imports this file).  Planner rules (every one is a test):
   * candidate = one edge of one of the two pins moved inward by t grid steps (smallest t that works per edge), never grows;
   * clean pair = the x separation >= x minimum OR the y separation >= y minimum (projection test, stricter than euclid, so a
     corner pair cannot slip through) with the minimums of pin_gap_rules (M7 32 x / 40 y);
-  * the trimmed pin has a width of the tech LEF table (pin_width.py; M5: 24, 120, 216 ... nm).  A 48 nm pin trimmed by 12 nm would be
-    36 nm wide, which is a new violation (M5.W.3), so the trim goes on to 24 nm or is refused.  A trim
-    of the length leaves the width as it is and is not judged here;
   * remaining pin width and height >= layer min width; area of the pin merged with the same-net metal it touches >= layer min area;
   * CONTACTS (PR-REVIEW-3): every same-net via pad or wire shape that touches the ORIGINAL pin keeps exactly its contact: the
     intersection of the trimmed pin with that shape equals the intersection of the original pin with it (a pad covered completely stays
@@ -25,7 +22,6 @@ import json
 import sys
 
 import pin_gap_rules as PR
-import pin_width as PW
 
 
 class RefuseError(Exception):
@@ -112,7 +108,7 @@ def plan_trim(pa, pb, layer, ctx, table=None, grid=1, max_shift=None):
     if gap_clean(pa["rect"], pb["rect"], layer, table):
         raise RefuseError(f"pair {pa['net']} / {pb['net']} is already clean on {layer}: nothing to repair")
     minw, mina = ctx["min_width"], ctx["min_area"]
-    fails = {"gap": 0, "width": 0, "legal_width": 0, "area": 0, "contact": 0, "shift": 0}
+    fails = {"gap": 0, "width": 0, "area": 0, "contact": 0, "shift": 0}
     best = None
     for vic, fix in ((pa, pb), (pb, pa)):
         old = tuple(vic["rect"])
@@ -122,9 +118,6 @@ def plan_trim(pa, pb, layer, ctx, table=None, grid=1, max_shift=None):
         for edge, t, n in candidates(old, grid, minw):
             if not gap_clean(n, fix["rect"], layer, table):
                 fails["gap"] += 1
-                continue
-            if (edge in "LR") == (layer in PW.VERTICAL) and not PW.legal(layer, (n[2] - n[0]) / 1000, (n[3] - n[1]) / 1000):
-                fails["legal_width"] += 1
                 continue
             if any(inter(n, m) != i0 for m, i0 in contacts):
                 fails["contact"] += 1

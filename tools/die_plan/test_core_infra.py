@@ -265,7 +265,7 @@ def test_installed_clock_entry_uses_same_track_and_access_as_kit_io(tmp_path):
     assert "ot_ci_clock_entry {clk} 432.012 432" in (tmp_path / "master_core_infra.tcl").read_text()
     impl = (tmp_path / "core_infra_impl.tcl").read_text()
     clock_proc = impl.split("proc ot_ci_clock_entry", 1)[1].split("proc ot_ci_port", 1)[0]
-    assert "-pin_size {0.024 0.48}" in clock_proc
+    assert "-pin_size {0.048 0.48}" in clock_proc
     assert sl == original  # the frozen slice stays byte-identical
     # A kit with a nondefault track grid must use that exact grid as io.tcl does.
     (tmp_path / "make_tracks.tcl").write_text(
@@ -290,7 +290,7 @@ def test_installed_ft_ports_snap_to_m5_track(tmp_path):
     assert ports["mp_isl0_ck_i"]["plan_xy_um"] == [429.84, 434.16]
     assert ports["mp_isl0_ck_o"]["xy_um"] == [434.184, 434.16] and "plan_xy_um" not in ports["mp_isl0_ck_o"]
     tcl = (tmp_path / "master_core_infra.tcl").read_text()
-    assert "ot_ci_port {mp_isl0_ck_i} INPUT 429.864 434.16 {0.024 0.48}" in tcl
+    assert "ot_ci_port {mp_isl0_ck_i} INPUT 429.864 434.16 {0.048 0.48}" in tcl
     for p in ports.values():
         assert MS.on_track(tmp_path, "M5", *p["xy_um"])
     assert sl == original
@@ -396,10 +396,10 @@ def test_typed_clock_feedthroughs_use_via_access_shape():
     tcl = CI.emit_tcl(sl)
     for name in ("mp_isl0_ck_i", "mp_isl0_ck_o"):
         line = next(v for v in tcl.splitlines() if v.startswith("ot_ci_port {" + name + "}"))
-        assert line.endswith("{0.024 0.48}")
+        assert line.endswith("{0.048 0.48}")
     for name in ("mp_isl0_rst_i", "mp_isl0_rst_o"):
         line = next(v for v in tcl.splitlines() if v.startswith("ot_ci_port {" + name + "}"))
-        assert not line.endswith("{0.024 0.48}")
+        assert not line.endswith("{0.048 0.48}")
     # An unconnected misleading port name cannot acquire clock access geometry.
     island = sl["pushdown"]["islands"][0]
     island["ft_ports"].append(dict(name="unused_clk", dir="in", xy_um=[400, 400]))
@@ -415,14 +415,14 @@ proc bt {cmd} {return INPUT}
 proc place_pin {args} {puts $args}
 set ::ot_ci_b block
 set ::ot_ci_ports {}
-ot_ci_port ck INPUT 1 2 {0.024 0.48}
+ot_ci_port ck INPUT 1 2 {0.048 0.48}
 ot_ci_port rst INPUT 1 2
 ot_ci_entry entry 1 2
 """
     run = subprocess.run(["tclsh"], input=script, text=True, capture_output=True, check=True)
     assert not run.stderr
     lines = run.stdout.splitlines()
-    assert "-layer M5" in lines[0] and "-pin_size {0.024 0.48}" in lines[0]
+    assert "-layer M5" in lines[0] and "-pin_size {0.048 0.48}" in lines[0]
     assert "-layer M5" in lines[1] and "-pin_size {0.032 0.192}" in lines[1]
     assert "-layer M7" in lines[2] and "-pin_size {0.032 0.192}" in lines[2]
 

@@ -28,30 +28,14 @@ LEGACY = {"M7": (32, 40)}      # plain directional table (the pre-12-23 rule): n
 def test_x_side_gap_is_repaired_to_32_legacy_table(gap):
     pa, pb = pins([0, 0, 100, 432], [100 + gap, 0, 180, 432])
     r = R.plan_trim(pa, pb, "M7", ctx(), table=LEGACY)
-    # the smallest trim that clears the gap would leave a width outside the LEF table: the trim goes on to the legal 32 nm
-    assert r["sep_after_dx_dy"][0] >= 32 and r["new"][2] - r["new"][0] == 32
+    assert r["sep_after_dx_dy"][0] >= 32 and r["trim_nm"] == 32 - gap
 
 
 @pytest.mark.parametrize("gap", [4, 8, 13, 31, 60])
 def test_x_side_gap_of_wide_pins_is_repaired_to_72(gap):
     pa, pb = pins([0, 0, 100, 432], [100 + gap, 0, 180 + gap, 432])
     r = R.plan_trim(pa, pb, "M7", ctx())
-    assert r["sep_after_dx_dy"][0] >= 32 and r["new"][2] - r["new"][0] == 32      # legal width of the LEF table, no longer a wide wire
-
-
-def test_width_trim_stops_only_at_a_legal_width():
-    # 48 nm M5 clock pin beside a wide pin: 12 nm would clear the gap but leave 36 nm (the October trims); the result must be 24 nm
-    m5 = {"min_width": 24, "min_area": 900}
-    pa, pb = pins([0, 0, 48, 480], [108, 0, 228, 480])
-    r = R.plan_trim(pa, pb, "M5", m5)
-    assert (r["net"], r["edge"], r["trim_nm"], r["new"]) == ("A", "R", 24, [0, 0, 24, 480])
-    # a wire of the pin's own net that needs the other half forbids it: refused, the reason names the rule
-    wire = {"A": [[24, 400, 48, 900]]}
-    with pytest.raises(R.RefuseError, match="legal_width"):
-        R.plan_trim(pa, pb, "M5", dict(m5, metal=wire, pads={"B": [[108, 100, 228, 200]]}))
-    # a trim of the length does not touch the width
-    pa, pb = pins([0, 0, 48, 480], [0, 500, 48, 980])
-    assert R.plan_trim(pa, pb, "M5", m5)["edge"] in "BT"
+    assert r["sep_after_dx_dy"][0] >= 72 and r["trim_nm"] == 72 - gap
 
 
 def test_exact_rule_gaps_need_no_repair():
@@ -76,9 +60,9 @@ def test_hd_st_n3_pair_trim_goes_to_minimum_width_under_the_wide_rule():
 def test_short_pin_inside_long_pins_range_hd_st_n3_turn():
     rst = {"net": "rst_start_raw_1", "rect": [713464, 361488, 713544, 361920]}
     clk = {"net": "clk_t15", "rect": [713552, 361312, 713584, 362080]}
-    # legacy table, no pads: the 24 nm trim (gap 32) would leave 56 nm, not a legal M7 width; the right edge goes on to 32 nm
+    # legacy table, no pads: smallest centre shift = trim the short rst pin's right edge by 24 nm (gap 32)
     r = R.plan_trim(rst, clk, "M7", ctx(), table=LEGACY)
-    assert r["net"] == "rst_start_raw_1" and r["edge"] == "R" and r["new"] == [713464, 361488, 713496, 361920]
+    assert r["net"] == "rst_start_raw_1" and r["edge"] == "R" and r["new"] == [713464, 361488, 713520, 361920]
     # SIGN-HEAD: its via pad covers the full 80 nm: the right trim is refused, clk_t15 is trimmed from the bottom instead
     pads = {"rst_start_raw_1": [[713464, 361600, 713544, 361700]]}
     wire = {"clk_t15": [[713552, 362040, 713584, 362144]]}

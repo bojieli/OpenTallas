@@ -122,15 +122,13 @@ def verify(kit, *, module=MODULE, both_faces=False):
     lines = (kit / 'io.tcl').read_text().splitlines()
     expected = []
     for clock, bus, cy, dy in faces(both_faces):
-        # 0.024 is the legal width; kits generated before 2026-12-25 carry the retired 0.048 and stay readable
-        expected.append((clock, 56.172, cy / 1000, ('0.0240 0.4800', '0.0480 0.4800')))
-        expected.extend((f'{bus}[{bit}]', x / 1000, dy / 1000, ('0.0240 0.0840',))
+        expected.append((clock, 56.172, cy / 1000, '0.0480 0.4800'))
+        expected.extend((f'{bus}[{bit}]', x / 1000, dy / 1000, '0.0240 0.0840')
                         for bit, (_, x) in MOVES_NM.items())
-    for name, x, y, sizes in expected:
+    for name, x, y, size in expected:
         start = f'place_pin -pin_name {{{name}}} '
-        allowed = [start + f'-layer M5 -location {{{x:.4f} {y:.4f}}} -pin_size {{{size}}}' for size in sizes]
-        found = [s for s in lines if s.startswith(start)]
-        if len(found) != 1 or found[0] not in allowed:
+        line = start + f'-layer M5 -location {{{x:.4f} {y:.4f}}} -pin_size {{{size}}}'
+        if [s for s in lines if s.startswith(start)] != [line]:
             raise ValueError(f'unexpected H2 placement of {name}')
 
 
