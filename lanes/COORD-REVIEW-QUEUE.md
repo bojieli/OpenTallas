@@ -85628,3 +85628,4 @@ intel3: ok
 - 2026-12-25 11:05 PST DIED [SVC-RTL] ot-run otrun-ubuntu-3751656 on ubuntu: rc=78 after 7 s, ended 11:05:01, log /tmp/claude-1000/s/119614727096/scratchpad/SVC-RTL/t2v6m_elab.submit, cmd: --mem 60 --threads 8 --hosts epyc13 --strict-host --dir /srv/opentallas-scratch2/claude/SVC-RTL/t2v6m -- bash /dev/shm/SVC-RTL-tb/t2v6.sh el | class=NOT-RUN cause=NOT-RUN every requested host is draining: epyc13 DRAINING (136 of 150 GB scratch free); a draining host takes 
 - OPS-LANE 11:05 PST trend: intel3 scratch2 131812 MB.
 - 2026-12-25 11:05 PST FLEET epyc13 dirty 0 GB (> 20), D-state procs 88, IO pressure full avg10=17.11
+- OPS-LANE 11:05 PST trend: epyc10 scratch2 62217 MB (floor 50 GB), epyc14 scratch2 75850 MB (floor 150 GB). ALARM epyc14 below 90 GB;
