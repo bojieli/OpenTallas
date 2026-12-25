@@ -1,3 +1,7 @@
+# ROUTE-THREADS: openroad runs ONE thread (sta::thread_count 1) unless a count is set; detailed_route then needs ~2 h per iteration (nk_t5 12-24).
+# Keep a count the caller already set (openroad -threads N, an earlier set_thread_count: sta::thread_count > 1), else OT_THREADS, else 16.
+if {[sta::thread_count] <= 1} { set_thread_count [expr {[info exists ::env(OT_THREADS)] && $::env(OT_THREADS) ne "" ? $::env(OT_THREADS) : 16}] }
+puts "ECO THREADS (sta::thread_count) [sta::thread_count]"
 # ===== S81-CORES-KITS-7 attn_hcore rt22m near-miss ECO (form = DIE-S81-36/HOLDECO, owner 12.19 measured arrivals + 10 ps margin) =====
 # + TT slew repeaters on 3 long W-column nets + 4 setup-cone upsizes; hold buffers at the load pin xy
 set P /OpenROAD-flow-scripts/flow/platforms/asap7

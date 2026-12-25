@@ -1,3 +1,7 @@
+# ROUTE-THREADS: openroad runs ONE thread (sta::thread_count 1) unless a count is set; detailed_route then needs ~2 h per iteration (nk_t5 12-24).
+# Keep a count the caller already set (openroad -threads N, an earlier set_thread_count: sta::thread_count > 1), else OT_THREADS, else 16.
+if {[sta::thread_count] <= 1} { set_thread_count [expr {[info exists ::env(OT_THREADS)] && $::env(OT_THREADS) ne "" ? $::env(OT_THREADS) : 16}] }
+puts "ECO THREADS (sta::thread_count) [sta::thread_count]"
 # FLOW-SHARED-4 2026-10-27 (COORD ruling 1): QC warm hold ECO as ONE OpenROAD session (ORFS 'make run RUN_SCRIPT=').
 # Same shape as the kit's own one-session eco.tcl (F4J/F4K): load the routed DB, remove fillers, read the route's guides,
 # global_route -start_incremental, repair_timing -hold, detailed_placement, -end_incremental, detailed_route, fill, RCX.
