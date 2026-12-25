@@ -475,10 +475,15 @@ def block_node_parts(P, taps, prefixes):
     return {n: v for n, v in by.items() if len(v) > 1}
 
 
-def tree_reach_um(tree):
-    """balanced wire length below the root node: the standard legs of every level + the last mile"""
-    m = tree["meta"]
-    return sum(v["std_um"] * v["cuts"] for v in m["level_segments"].values()) + sum(m["last_mile_pad_um"])
+def tree_reach_um(T, top):
+    """longest wire way from cell `top` down to a tap: the balance brings the other taps to it"""
+    out, far, todo = {n["drv"]: n["branches"] for n in T.nets}, 0.0, [(top, 0.0)]
+    while todo:
+        c, um = todo.pop()
+        if c.startswith("port:"):
+            far = max(far, um)
+        todo += [(ld, um + L) for L, _, ld, _ in out.get(c, [])]
+    return far
 
 
 def free_node(c, pts, K, W, H):
@@ -504,6 +509,13 @@ def free_node(c, pts, K, W, H):
     return best[2], best[3]
 
 
+def check_hops(T, limit_um):
+    """--hop-bays promises that no wire is longer than the hop limit, whatever made the wire: stop with its name otherwise"""
+    geo, drv, load = max((g, n["drv"], ld) for n in T.nets for _, _, ld, g in n["branches"])
+    if geo > limit_um + 1e-6:
+        raise ValueError(f"hop of {geo:.1f} um from {drv} to {load} is longer than the limit of {limit_um:.1f} um")
+
+
 def graft_block(P, T, tree, part, taps, leaf_um, rep_um, keep, K, idx, hop_bays=False):
     """one common node for all taps of `part`: a balanced tree of its own from the middle of its taps (free_node when a macro is there), fed by
     one branch off the die tree.  The branch leaves the DEEPEST die tree node from which feed + block tree is not longer than the way
@@ -519,15 +531,15 @@ def graft_block(P, T, tree, part, taps, leaf_um, rep_um, keep, K, idx, hop_bays=
             if r[0] < x1 and r[2] > x0 and r[1] < y1 and r[3] > y0]
     try:
         B, sub = build(Q, leaf_um, rep_um, "off", taps=[(t[0], t[1], t[2] - x0, t[3] - y0, 0.0) for t in taps], keep=near,
-                       hop_bays=hop_bays, frame_y=y0)
+                       hop_bays=hop_bays, frame_y=y0, free_centre=True)
     except ValueError as e:
         raise ValueError(f"block {part} ({P.parts[part]['type']}): {e}") from e
     pre = f"b{idx}_"
     ports = {f"{t['port']}" for t in sub["taps"]}
     nm = lambda c: c if c.startswith("port:") else pre + c
     nn = lambda n: n if n in ports else pre + n
-    below = tree_reach_um(sub)
-    top = sub["taps"][0]["path"][0]                         # the block's common node
+    top = sub["root_node"]                                  # the block's common node
+    below = tree_reach_um(B, top)
     cx, cy = B.cells[top]["x"] + x0, B.cells[top]["y"] + y0
     m = tree["meta"]
     down = {m["levels"]: sum(m["last_mile_pad_um"])}
@@ -591,7 +603,9 @@ def graft_block(P, T, tree, part, taps, leaf_um, rep_um, keep, K, idx, hop_bays=
 
 def build(P, leaf_um=1000.0, rep_um=450.0, core_early="off", taps=None, keep=None, window=None, aware_levels=None,
           pad="sta", domain_corridors=False, domain_clear_um=8.64, leaf_pad=None, max_fanout=0, hop_bays=False,
-          cell="buf", block_nodes=None, frame_y=0.0):
+          cell="buf", block_nodes=None, frame_y=0.0, free_centre=False):
+    """free_centre (block trees only): the common node leaves a macro (free_node) and the tree starts there, without a trunk.  The die tree
+    keeps its node in the middle of the taps: a moved node would make a new trunk from the clock entry (review of #1253)."""
     if block_nodes:
         if pad != "sta" or cell != "buf" or max_fanout or domain_corridors:
             raise ValueError("block_nodes needs pad=sta, cell=buf and no max_fanout / domain_corridors")
@@ -609,6 +623,8 @@ def build(P, leaf_um=1000.0, rep_um=450.0, core_early="off", taps=None, keep=Non
         K = KeepIndex(keep, die=(float(P.W), float(P.H)))
         tree["meta"]["block_nodes"] = [graft_block(P, T, tree, n, v, leaf_um, rep_um, keep, K, i, hop_bays)
                                        for i, (n, v) in enumerate(sorted(blocks.items()))]
+        if hop_bays:
+            check_hops(T, MAX_SEG_X * rep_um)
         tree["meta"].update(taps=len(taps), cells=len(T.cells))
         return T, tree
     W, H = float(P.W), float(P.H)
@@ -765,8 +781,9 @@ def build(P, leaf_um=1000.0, rep_um=450.0, core_early="off", taps=None, keep=Non
             prev = (x, y)
         return out
     # trunk (root -> the die-region centre): common to every tap
-    c0 = free_node(npos[(0, 0)], [(t[2], t[3]) for t in taps], K, W, H)
-    npos[(0, 0)] = c0
+    if free_centre:
+        root = npos[(0, 0)] = free_node(npos[(0, 0)], [(t[2], t[3]) for t in taps], K, W, H)
+    c0 = npos[(0, 0)]
     tl = abs(c0[0] - root[0]) + abs(c0[1] - root[1])
     trunk = []
     if tl > 1e-6:
@@ -1089,10 +1106,8 @@ def build(P, leaf_um=1000.0, rep_um=450.0, core_early="off", taps=None, keep=Non
     if hop_bays and pad == "sta":
         tap_xy = {"port:" + t["port"]: tuple(t["xy"]) for t in tap_rows}
         extra_b = defaultdict(list)
-        for n in list(nets):
-            if n["drv"] not in T.cells:
-                continue
-            a_ = (T.cells[n["drv"]]["x"], T.cells[n["drv"]]["y"])
+        for n in list(nets):                          # the trunk from the clock entry is cut like every other wire
+            a_ = root if n["drv"] == "port:root" else (T.cells[n["drv"]]["x"], T.cells[n["drv"]]["y"])
             for bi, (L, layer, load, geo) in enumerate(n["branches"]):
                 if geo <= max_seg:
                     continue
@@ -1139,6 +1154,7 @@ def build(P, leaf_um=1000.0, rep_um=450.0, core_early="off", taps=None, keep=Non
             for c in pth:
                 new += hop_path.get(c, []) + [c]
             path_of[k_] = new
+        check_hops(T, max_seg)
     root_inv = False
 
     def tap_depth():

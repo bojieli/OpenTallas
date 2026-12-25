@@ -1,6 +1,7 @@
 """die_clock.py --block-nodes: every tap of a street / bridge type hangs under one clock node of its own, and --tapwin stops the
 build when a type leaves the window of the plan or was not measured."""
 import argparse
+import hashlib
 import json
 import re
 import shutil
@@ -125,7 +126,8 @@ def test_block_tree_geometry(walls):
             s += L
         return s
     block = max(way("port:" + t["port"], b["node"]) for t in tree["taps"] if t["part"] == "pfb")
-    assert .95 * block < b["block_um"] < 1.15 * block         # planned before the last mile is legal
+    assert abs(b["block_um"] - block) < .1
+    assert not any(v["kind"] == "trunk" for c, v in T.cells.items() if c.startswith("b0_"))      # the feed goes to the node, not past it
     block = b["block_um"]
     m = tree["meta"]
     down = {m["levels"]: sum(m["last_mile_pad_um"])}
@@ -274,3 +276,88 @@ def test_run_and_balance_end_with_the_gate(tmp_path, monkeypatch, cmd):
         monkeypatch.setattr(DC, "balance", lambda *x, r=bal: r)
         monkeypatch.setattr(DC, "tapwin_gate", lambda *x, r=gate: r)
         assert getattr(DC, cmd)(a) == want
+
+
+WALL = [(200.0, 1200.0, 2600.0, 2500.0, "k")]          # covers the middle of the taps
+
+
+def digest(T, tree):
+    r = lambda v: [r(x) for x in v] if isinstance(v, (list, tuple)) else {k: r(x) for k, x in v.items()} if isinstance(v, dict) else round(v, 3) if isinstance(v, float) else v
+    d = r([T.cells, T.nets, T.ports, tree["taps"], tree["nodes"], tree["meta"]["hop_bays"]])
+    return hashlib.sha256(json.dumps(d, sort_keys=True).encode()).hexdigest()[:16]
+
+
+# taken with die_clock.py of main 3a4e4b37a6c, before the block nodes.  A change here changes the clock tree of every die: only on purpose
+MAIN = [(dict(), "9d00babc16317451"), (dict(keep=WALL), "ca9a2dae773256ed"), (dict(keep=WALL, hop_bays=True), "0753ec0f453664cc"),
+        (dict(keep=WALL, hop_bays=True, cell="inv"), "0753ec0f453664cc"), (dict(keep=WALL, pad="leg"), "89066ef471d37e58")]
+
+
+@pytest.mark.parametrize("kw, want", MAIN)
+def test_without_the_new_options_the_tree_is_the_one_of_main(monkeypatch, kw, want):
+    monkeypatch.setattr(DC, "CELL_MODE", kw.get("cell", "buf"))
+    assert digest(*DC.build(S.Plan(json.loads(PLAN.read_text())), leaf_um=300.0, **kw)) == want
+
+
+def longest(T):
+    return max(g for n in T.nets for *_, g in n["branches"])
+
+
+@pytest.mark.parametrize("cell", ["buf", "inv"])
+def test_hop_bays_cuts_the_trunk_from_the_clock_entry(monkeypatch, cell):
+    """clock entry in a corner, a macro between it and the first place for a repeater"""
+    monkeypatch.setattr(DC, "CELL_MODE", cell)
+    P = S.Plan(json.loads(PLAN.read_text()))
+    P.clock = dict(P.clock, spine=dict(root_um=[400.0, 5.0]))
+    keep = [(1.0, 1.0, P.W - 1, P.H * .45, "k")]
+    lim = DC.MAX_SEG_X * 450.0
+    T, tree = DC.build(P, leaf_um=300.0, keep=keep, cell=cell)
+    root = next(n for n in T.nets if n["name"] == "root")
+    assert root["branches"][0][3] > lim, "the case needs a long first hop"
+    T, tree = DC.build(P, leaf_um=300.0, keep=keep, hop_bays=True, cell=cell)
+    assert longest(T) <= lim + 1e-6
+    paths, at = real_paths(T), {c: (v["x"], v["y"]) for c, v in T.cells.items()}
+    at["port:root"] = (400.0, 5.0)
+    assert [n["name"] for n in T.nets if n["drv"] == "port:root"] == ["root"]
+    for t in tree["taps"]:                                  # build leaves far-slide repeaters out of the recorded path, never one of these
+        real, rec = paths[t["port"]], set(t["path"])
+        assert [c for c in real if c in rec] == t["path"] and not any(c.startswith("hb") for c in real if c not in rec)
+    for n in T.nets:                                        # the wire of each hop is as long as its way
+        for _, _, ld, g in n["branches"]:
+            if n["drv"] in at and ld in at and T.cells[ld]["kind"] != "dummy" and g > DC.STUB_UM:
+                assert g >= abs(at[n["drv"]][0] - at[ld][0]) + abs(at[n["drv"]][1] - at[ld][1]) - .01
+
+
+def test_block_node_beside_a_macro_leaves_no_long_hop():
+    """block in a corner with a macro over its middle: feed, moved node and block tree stay within the hop limit"""
+    P = S.Plan(json.loads(PLAN.read_text()))
+    a, b, c, d = P.rect("pfb")
+    P.rect = lambda n, r=P.rect: (a + 200.0, b + 900.0, c - 200.0, d - 1100.0) if n == "pfb" else r(n)
+    x0, y0, x1, y1 = P.rect("pfb")
+    keep = [(x0 + 100, y0 + 200, x1 - 20, y1 - 200, "wall")] + WALL
+    rows = [("pfb", f"clk_t{i}", x0 + x, y0 + y, 0.0) for i, (x, y) in enumerate([(30, 40), (980, 60), (45, 1610), (1000, 1580), (500, 90)])]
+    rows += [("pfa", f"clk_t{i}{j}", 60.0 + 330 * i, 100.0 + 430 * j, 0.0) for i in range(5) for j in range(9)]
+    T, tree = DC.build(P, leaf_um=300.0, taps=rows, keep=keep, block_nodes=[P.parts["pfb"]["type"]], hop_bays=True)
+    n = T.cells[tree["meta"]["block_nodes"][0]["node"]]
+    assert not DC.KeepIndex(keep).hit(n["x"], n["y"]) and longest(T) <= DC.MAX_SEG_X * 450.0 + 1e-6
+
+
+def test_a_long_hop_stops_the_build_by_name():
+    T = DC.Tree()
+    T.nets = [dict(name="root", drv="port:root", branches=[(900.0, "M8", "tr0", 900.0)])]
+    with pytest.raises(ValueError, match="900.0 um from port:root to tr0"):
+        DC.check_hops(T, 517.5)
+    DC.check_hops(T, 900.0)
+
+
+def test_every_hop_bays_build_is_checked(monkeypatch):
+    P, tn = grouped()
+    seen = []
+    monkeypatch.setattr(DC, "check_hops", lambda T, lim: seen.append((T, lim)))
+    T, _ = DC.build(P, leaf_um=300.0, hop_bays=True)
+    assert seen == [(T, DC.MAX_SEG_X * 450.0)]
+    seen.clear()
+    T, _ = DC.build(P, leaf_um=300.0, hop_bays=True, block_nodes=[tn])
+    assert seen[-1][0] is T and len(seen) == 2 + sum(p["type"] == tn for p in P.parts.values())      # die tree, each block, and all together
+    seen.clear()
+    DC.build(P, leaf_um=300.0)
+    assert not seen
