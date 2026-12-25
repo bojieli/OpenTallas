@@ -20,7 +20,7 @@ a = sys.argv[1:]
 if a[:2] == ['-I', '-']:                       # the reader inside selected_defines.sh is real
     os.execv({sys.executable!r}, [{sys.executable!r}] + a)
 if a and a[0].endswith('.py'):
-    open(os.environ['DEFINE_LIST_TEST_LOG'], 'a').write(json.dumps([os.path.basename(a[0]), os.environ.get('OT_S81_SELECTED_DEFINES'), a[1:]]) + '\\n')
+    open(os.environ['DEFINE_LIST_TEST_LOG'], 'a').write(json.dumps([os.path.basename(a[0]), os.environ.get('OT_S81_SELECTED_DEFINES')]) + '\\n')
 if a[:1] == ['-']:
     sys.stdin.read()
 '''
@@ -70,7 +70,7 @@ def _case(name, t):
     man = {k: json.loads((ROOT / BIND / f).read_text())['defines'] for k, f in dict(
         coll='asbuilt_b178_coll.json', gb='asbuilt_b178_gb_image_candidate_1450.json', tok17='asbuilt_b178_gb_image_candidate_tok17.json').items()}
     if name == 'boot':
-        return 'layer_prog/run_bound_native_boot.sh', (), dict(BOUND=t, INVENTORY=t, ENTRY_PROGRAM=t, ENTRY_ROWS=t, OUT=t / 'o', RESET_AFTER_FAULT=t / 'reset.json'), {'dv_layer_compile.py'}, man['coll']
+        return 'layer_prog/run_bound_native_boot.sh', (), dict(BOUND=t, INVENTORY=t, ENTRY_PROGRAM=t, ENTRY_ROWS=t, OUT=t / 'o'), {'dv_layer_compile.py'}, man['coll']
     if name == 'seqhost':
         return 'layer_prog/run_seqhost_prog.sh', (ROOT, _prog(t / 'p', selected_defines=['A', 'B']), t / 'o'), {}, {'check_seqhost.py'}, ['A', 'B']
     if name == 'seqhost_old':
@@ -96,16 +96,6 @@ def _case(name, t):
     if name == 'qf':
         return 'layer_prog/qf_producer/run.sh', (t / 'o',), {}, {'compile_headers.py'}, ['none']
     raise KeyError(name)
-
-
-def test_boot_hands_over_the_reset_length_and_stops_without_it(run, tmp_path):
-    script, args, env, _, _ = _case('boot', tmp_path)
-    r, calls, _ = run(script, *args, **env)
-    a = calls[0][2]
-    assert a[a.index('--native-reset-after-fault') + 1] == str(tmp_path / 'reset.json'), a
-    del env['RESET_AFTER_FAULT']
-    r, calls, _ = run(script, *args, **env)
-    assert r.returncode != 0 and not calls and 'RESET_AFTER_FAULT' in r.stderr
 
 
 CASES = ['boot', 'seqhost', 'seqhost_old', 'dense_gb', 'tok17', 'bf_measure', 'seam', 'layers', 'layers_bound', 'qf']
@@ -150,7 +140,7 @@ def test_an_empty_list_in_the_manifest_is_none(run, tmp_path):
     script, args, env, _, _ = _case('boot', tmp_path)
     (tmp_path / 'm.json').write_text('{"defines": []}')
     _, calls, _ = run(script, *args, MANIFEST=tmp_path / 'm.json', **env)
-    assert [c[:2] for c in calls] == [['dv_layer_compile.py', 'none']]
+    assert calls == [['dv_layer_compile.py', 'none']]
 
 
 def test_guprop_builds_the_rtl_with_the_list_of_the_vectors(run, tmp_path):

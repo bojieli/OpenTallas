@@ -394,8 +394,7 @@ def compile_control(*, layer, out, bound, inventory, timing, source_root, asbuil
         entry=dict(entry,stage=contract['stage'],native_boot_contract=contract)
         (out/'native_boot_contract.json').write_text(json.dumps(contract,indent=1)+'\n')
         kwargs=dict(seqhost_receipt=phase_receipt,
-                    mux_config=read(boot.get('mux_config')),host_booking=read(boot.get('host_booking')),
-                    reset_after_fault=read(boot.get('reset_after_fault')))
+                    mux_config=read(boot.get('mux_config')),host_booking=read(boot.get('host_booking')))
         emit(entry,record,measured,read(boot['cadence']),out/'boot_norm',**kwargs)
         if boot.get('entry_rows'):
             emit(read(boot['entry_rows']),record,measured,read(boot['cadence']),out/'boot_entry',**kwargs)

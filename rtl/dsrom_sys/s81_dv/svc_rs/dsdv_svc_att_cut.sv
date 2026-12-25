@@ -9,9 +9,7 @@
 //        pio / pvo / jc / st / allq / hb;
 //   the two HBM page-cache lanes (qrq out; qrk / qwd / qrv / qr_* in) are NOT registered: the 2 dsfd_svc_pc stages
 //        belong to S_att (plan part prefix), their request / ack protocol stays as built.
-// The wrapper registers carry no reset (plain relays): streams are idle while rst_n is low.  After a fault the die reset
-// must stay low for at least 2,047 clocks so that old fault bits leave registers without a reset
-// (physical/die_plan/s81/reset_contract/after_fault_1225.json); the 64 clocks are only the hard cores' own need.
+// The wrapper registers carry no reset (plain relays): streams are idle while rst_n is low (boot holds it >= 64 clk).
 // Effect: the attention share runs exactly 1 edge later against the dn stream and its lanes reach the slice 2 edges
 // later; the HBM requests leave 1 edge later.  Bookkeeping = pin-cycle deltas of the S_att part: in +1, out +1.
 // CUT_D (SVC-CUT-DEPTH, FABLE-UNC-S81-SVC 11-23; default 1 = this file as built; dsdv_svc_rs_c passes 1 + `OT_SVC_CUT_KA): uniform

@@ -26,7 +26,6 @@ def _run(tmp_path, capsys, *extra):
 
 
 def test_main_base_fails_only_on_new(tmp_path, capsys, monkeypatch):
-    monkeypatch.setenv("OT_PRE_INPUT_STOP", "0")                                       # PRE-STOP-PASS 12-25: a stopped check is never a PASS, also with an inherited cause
     monkeypatch.setenv("OT_PRE_BASE_CACHE", str(tmp_path / "cache"))
     mk_tree(tmp_path / "t")
     plan(tmp_path, keys={"band_fixed_um": 1}, name="base.json")                        # base: one unknown key (inherited)

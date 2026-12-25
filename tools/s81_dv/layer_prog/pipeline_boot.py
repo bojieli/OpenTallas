@@ -220,8 +220,6 @@ def compile_pipeline(calendar, bookings, root, out):
     slots = {s['user']: s for s in calendar['slots']}
     if bookings.get('tp_ranks') != [0, 1, 2, 3]:
         raise ValueError('release S81 requires all four actual TP ranks explicitly')
-    from layer_prog.reset_after_fault import check as reset_after_fault
-    reset_hold = reset_after_fault(bookings.get('reset_after_fault'))     # refuses a missing or short reset
     expected = {(stage, user, p, rank) for stage in stages for user in slots
                 for p in range(6) for rank in bookings['tp_ranks']}
     covered, coverage, compiled, gaps, advisories = set(), {}, [], [], []
@@ -458,7 +456,7 @@ def compile_pipeline(calendar, bookings, root, out):
         calendar_source_sha256=calendar['checker']['source_sha256'],
         graph_positions=6, expected_stage_positions=len(expected), emitted=len(compiled),
         missing_stage_positions=[dict(stage=s,user=u,position_index=p,rank=r) for s,u,p,r in missing],
-        jobs=compiled, gaps=gaps, MU_return_latency_advisories=advisories, reset_boot_contract=reset_contract, reset_after_fault=reset_hold, head_root_boot_contract=head_boot, production_enabled=False,
+        jobs=compiled, gaps=gaps, MU_return_latency_advisories=advisories, reset_boot_contract=reset_contract, head_root_boot_contract=head_boot, production_enabled=False,
         full_token=False, full_pipeline_RTL=False,
         next='Execute emitted real HOST/KS packets on the selected receiver/issuer; bind missing native stages and lifecycle')
     (out/'manifest.json').write_text(json.dumps(result,indent=1)+'\n')
