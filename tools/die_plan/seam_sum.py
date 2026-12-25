@@ -134,10 +134,27 @@ def _built(c, tn, side, port):
     return ((c["built"].get(tn) or {}).get(side) or {}).get(port) or {}
 
 
+def off_clock(P):
+    """[(type, side, port)]: measured ports whose seams are not timed on the common clock (the receiver lands on a forwarded clock, or a die pad): named, not used"""
+    known, out = {("out", r[1], r[2]) for r in _seams(P)} | {("in", r[3], r[4]) for r in _seams(P)}, []
+    for tn, row in (cfg(P) or {}).get("built", {}).items():
+        out += [(tn, side, port) for side in ("out", "in") for port in row.get(side) or {} if tn in P.types and (side, tn, port) not in known and (side, tn, port) in _ports(P)]
+    return out
+
+
+def _ports(P):
+    """{(side, type, port)} of every port of the die"""
+    got = P.__dict__.get("_seam_sum_ports")
+    if got is None:
+        got = P.__dict__["_seam_sum_ports"] = {(side, P.parts[pr[end]["part"]]["type"], gen_rtl.sv_id(pr[end]["bus"])) for pr in P.ports.values()
+                                               for side, end in (("out", "src"), ("in", "dst")) if pr[end]["part"] in P.parts}
+    return got
+
+
 def check_table(P):
-    """every name in the table is a type and a port of that type which has a seam: a wrong name would silently fall back to the shared time"""
+    """every name in the table is a type and a port of that type: a wrong name would silently fall back to the shared time"""
     c = cfg(P)
-    known, ids = {"out": {(st, sb) for _i, st, sb, _r, _d in _seams(P)}, "in": {(rt, db) for _i, _s, _b, rt, db in _seams(P)}}, {r[0] for r in _seams(P)}
+    ids = {r[0] for r in _seams(P)}
     bad = [f"wire_ps {i}" for i in c.get("wire_ps") or {} if i not in ids]
     bad += [tn for tn in [*c.get("built", {}), *(c.get("pin_lead_ps") or {})] if tn not in P.types]
     for tn, row in c.get("built", {}).items():
@@ -145,12 +162,12 @@ def check_table(P):
             bad.append(f"{tn}: field zero must say \"clock pin\", the times are read from there")
         for side in ("out", "in"):
             for port, v in (row.get(side) or {}).items():
-                if tn in P.types and (tn, port) not in known[side]:
+                if tn in P.types and (side, tn, port) not in _ports(P):
                     bad.append(f"{tn} {side} {port}")
                 if "min" in v and v["min"] > v["max"]:
                     bad.append(f"{tn} {side} {port}: min {v['min']:g} > max {v['max']:g}")
     if bad:
-        raise ValueError("clock.seam_sum: wrong entry (every name must be a type, and a port of it with a seam timed on the common clock): " + "; ".join(bad[:10]))
+        raise ValueError("clock.seam_sum: wrong entry (every name must be a type and a port of it): " + "; ".join(bad[:10]))
 
 
 def _index(P):
@@ -348,6 +365,8 @@ def main(argv=None):
     lost = missing_lead(P) if cfg(P) else []
     for t in lost:
         print(f"# NOT CHECKED, no pin_lead_ps: {t}")
+    for t, side, port in off_clock(P):
+        print(f"# not used, no seam on the common clock: {t} {side} {port}")
     miss = unchecked(P)
     for m in miss:
         print("# NOT CHECKED, no built value: %s %s %s (seam %s)" % m)

@@ -48,6 +48,7 @@ def _simple(monkeypatch):
     monkeypatch.setattr(G, "hold_out_min_sdc_ps", lambda P, tn=None: 0.0)
     monkeypatch.setattr(G, "insertion_binding", lambda P, tn: {"tt": 450.0, "ff": 364.5})
     monkeypatch.delenv("OT_BIND_TRIAL", raising=False)
+    monkeypatch.setattr(S.cbc_rules, "REACH_UM_PER_HOP", 300.0)                # tools/conftest.py sets another reach for the whole suite
     monkeypatch.setenv("OT_FT_IN_BUDGET", "fixed")
 
 
@@ -229,11 +230,17 @@ def test_a_long_seam_needs_its_own_wire_value():
 
 
 @pytest.mark.parametrize("built, text", [({"nope": {}}, "nope"), ({"leaf": {"in": {"ft7_i": {"max": 1.0}}}}, "leaf in ft7_i"),
-                                         ({"leaf": {"out": {"ft1_o": {"max": 1.0}}}}, "leaf out ft1_o"),
+                                         ({"leaf": {"out": {"ft0_i": {"max": 1.0}}}}, "leaf out ft0_i"),
                                          ({"leaf": {"in": {"ft0_i": {"max": 1.0, "min": 500.0}}}}, "min 864.5 > max 451")])
 def test_wrong_names_in_the_table_stop(built, text):
     with pytest.raises(ValueError, match=re.escape(text)):
         S.limits(_with(built), "up")
+
+
+def test_a_measured_port_on_a_forwarded_clock_is_named_and_not_used():
+    P = _with({"leaf": {"in": {"ft0_i": {"max": 395.0}}, "out": {"ft0_o": {"max": 200.0}, "ft1_o": {"max": 9999.0}}}})
+    assert S.limits(P, "up")["out"]["o"]["max"] == 395.0 and S.limits(P, "land") == {"in": {}, "out": {}}
+    assert S.off_clock(P) == [("leaf", "out", "ft1_o")] and S.unchecked(P) == []
 
 
 def test_a_wire_value_for_an_unknown_seam_stops():
