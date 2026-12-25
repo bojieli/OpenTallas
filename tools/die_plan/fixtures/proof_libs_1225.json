@@ -1,0 +1,307 @@
+{
+ "note": "shas only, read 12-25: red = the old kit cbn_q00__cldbcda913 (QC-REBUILD-B cbn_v5d, epyc9) with the libraries it had; pass = slw_su_c__cl92142dac after its libraries were replaced by hand",
+ "red": [
+  {
+   "core": "qc_cland_w515_n_d8_local32_codex",
+   "lef_sha256": "f6a54b0c510ea1e6c5e13c290fb811edc5d44b8203d6e9ac0603fa4b6534b4f7",
+   "tt": "074ee3691bcc1c1256bf3938e9dc61ed4faf18a515d981931c4c992d377b7802",
+   "ff": "a66562e8b254e35958cc9f9462863e8efc558405993086e159ee115c7d6a016f"
+  },
+  {
+   "core": "qc_cland_w515_n_d8_nb_codex",
+   "lef_sha256": "b5778bf52a932bd81c8ff752570dcffd956f862574b56204b8c7c2b469f223aa",
+   "tt": "cae48a4d67003a829cc1f8d9363b74efd875d67804eff999020bbfdadf32aad7",
+   "ff": "01ccda358f5129ca6735e81f1fcac2ea94fb7176460d0e228340e2ba32844dd0"
+  },
+  {
+   "core": "qc_cland_w515_n_d8_rsf_codex",
+   "lef_sha256": "500dc65d28eb7fe2f6b7ac67da19a6e6c7ed9c9dda791e9fef5dc205aac5da98",
+   "tt": "4ad345552c5f190d72c0071ca340d36d8de8f6205c5b1bdfeab0b9409d6bfac1",
+   "ff": "39f0c444ded86ecb7217ac71fec3dbeacca571592ab167ff65079bfd16fb7a07"
+  },
+  {
+   "core": "qc_cland_w517_s_d4_bci00_codex",
+   "lef_sha256": "3e75cbca0e63e4c240efd66792332ff8db2d8a6c4d1c86d8350a0ddb4fad7d3d",
+   "tt": "05f5623bbdbdaaf9c48e0f27263236bd213ed8dcdb5d90744fbde029c958c36c",
+   "ff": "aec0043120af7c53e7b28184c5faef871c668c74842439c5ee62cf9c41b7975a"
+  },
+  {
+   "core": "qc_cland_w517_s_d4_bci10_codex",
+   "lef_sha256": "826d1b83df59b7903ef2f5eef30610577f4c7e000bf133607363ea57dcd66a85",
+   "tt": "92cf049668dd14e82b54f36cb7ed8a0143a594d9ccae00bc39e69097db6e7445",
+   "ff": "75385c4357cfef27455385cac0fd97dcebd152c72e41c66706839047e4ebd4cc"
+  },
+  {
+   "core": "qfd_tile_nk_a0c",
+   "lef_sha256": "bf7ceb5288be79b4a85162d6761cf4526862e681f522a7c63be38691c76cb49a",
+   "tt": "fd32d49a8c8883aa8f0e7d62ef928bd1060f767c8ca734504ad624051c292913",
+   "ff": "5c67353c5afd15798cf20d5417153c4f55b11b87168b8676af2be79c43410d5a"
+  }
+ ],
+ "pass": [
+  {
+   "core": "qfd_dv_s5_red2_leaf",
+   "lef_sha256": "452e6a9dbe85370c06383959f157cac76b9b7df7fd1eb31fe2def8e22ddba96e",
+   "tt": "4500fd81eda734497afc124669626c5fef5bbd2e9558a940244ecf1ca955930f",
+   "ff": "0b066765e9c25ed350a2cdcd11deec01effdd200039b6c4bb2b887abf7a7e98f"
+  },
+  {
+   "core": "qfd_dv_s5_su8_rst3",
+   "lef_sha256": "ee271289ec324b8ce40be6f5e1d3ed381835aebf406094cb4fab6d2610543b32",
+   "tt": "590499f0ca3e1ca9e0381b82d325f991751b9912b30ab467049112644cedf68c",
+   "ff": "7ff3e6fc1037da55880bf20677eeb24df993bb03d5c851b3b35c7fde7a72aa38"
+  },
+  {
+   "core": "qfd_dv_s8_crh_rp1",
+   "lef_sha256": "ec20056a5612ed24fe2ea476b8b9c1ee1435258739f8f83c79982ecd9e130286",
+   "tt": "221c31601164e8f2e8b51c9b8530b7f94f15868bc2307bec21319ba5a842c8ec",
+   "ff": "bc4a6ff833137b61f489c65d49508fcd6264c5084e1b40fef4b96d2cdba453af"
+  },
+  {
+   "core": "qfd_dv_s8x_btab",
+   "lef_sha256": "213db1da6a54390b846824695ff5d1833e10616e17309a2990de0475cdf43202",
+   "tt": "22b4abc75b56e814b4eaa4d1e5d42c5638dcd658c34c8b344997d0e6b5333b08",
+   "ff": "e1cf0bc1e89a05735df8c84e452255f866a364059056e900dc10b56e119930e0"
+  },
+  {
+   "core": "qfd_dv_s8x_prog",
+   "lef_sha256": "6bc71b579885d18beb598941b76710c08e9233d77b2fda0c7e92d4a9cb304440",
+   "tt": "4a01a0477a863801aec8bb55d3594ed43b75c5e5a6309afdcffb7ad5f296d0ad",
+   "ff": "455985730720924046d91f40b4acb80d4ad9e974a5a8d4a812223034af10ad32"
+  },
+  {
+   "core": "qfd_dv_s8x_vmr",
+   "lef_sha256": "810c88c59f19ba3e66f7ca4359f99647bde7725f1eae4ee7e2bc4e62e4e1ba32",
+   "tt": "4d41fe3cda28f36b0a088106cf249b60b878a9760d2b0d6c4492f87cdcfc45e6",
+   "ff": "14e46d85914411e4858ca7081b23e383b48b10af4f5fbda3271a41a296cd0e0a"
+  }
+ ],
+ "views": [
+  [
+   "qc_cland_w515_n_d8_local32_codex.lef",
+   "f6a54b0c510ea1e6c5e13c290fb811edc5d44b8203d6e9ac0603fa4b6534b4f7",
+   "5cf1b097c95e581ec30fa004614fc8ad6c82226b7f6d4f65b276400ede2de690",
+   "395b61bb6c6621da2766fd81e1c52da1b75d7a034991f2a05489251e41827a13"
+  ],
+  [
+   "qc_cland_w515_n_d8_nb_codex.lef",
+   "b5778bf52a932bd81c8ff752570dcffd956f862574b56204b8c7c2b469f223aa",
+   "7800a735b3bee602cafd33cfb76ba27e97e2d6f284cd554c2b136954cbefb4b2",
+   "de26bc1017ae61f64b44c662db2664fd0ece1ae94c88bfb55e23c66bade188a1"
+  ],
+  [
+   "qc_cland_w515_n_d8_rsf_codex.lef",
+   "500dc65d28eb7fe2f6b7ac67da19a6e6c7ed9c9dda791e9fef5dc205aac5da98",
+   "b362be71f94537fa678f22396e44cf66e517f841363e10040a0866c2b5e1bbcd",
+   "214a7e3e12bd94ce205a704a434347361878a6024e7ecc12a70ef1ed2ef1b866"
+  ],
+  [
+   "qc_cland_w517_s_d4_bci00_codex.lef",
+   "3e75cbca0e63e4c240efd66792332ff8db2d8a6c4d1c86d8350a0ddb4fad7d3d",
+   "e741839511a755a5bd797fe21e5c055f8fc247a070383c6a511188be30d18e8c",
+   "490eda320d4e20cf050e27e264a18ae880fb638141f6d4e9acccb056ba369076"
+  ],
+  [
+   "qc_cland_w517_s_d4_bci10_codex.lef",
+   "826d1b83df59b7903ef2f5eef30610577f4c7e000bf133607363ea57dcd66a85",
+   "97f75ede41498865468848aca975b09ad327b2603a4da0874c777a7e775dc95e",
+   "adefc742cfcdffe467176736b9474197bdc4a4947cab251dea54d8f2d9ad060c"
+  ],
+  [
+   "qfd_dv_s5_red2_leaf.lef",
+   "22f446d2ea27f728084dadd6bc9ff13e6614c7dfb4dd3bf6ec78e56445f62cf0",
+   "8049a9ff574a4cac482eec6eafbaf29967e131ba1c69cea97a98f5b1eb67ca2d",
+   "468d77ec169eb744814f992998759b8fc76b6dfdc67ea88a53af33f4a43e9d1b"
+  ],
+  [
+   "qfd_dv_s5_red2_leaf.lef",
+   "28464935bdcab2917f0706ddd976609f885fcb68526c122d78868316f47a6f7c",
+   "452e6a9dbe85370c06383959f157cac76b9b7df7fd1eb31fe2def8e22ddba96e",
+   "468d77ec169eb744814f992998759b8fc76b6dfdc67ea88a53af33f4a43e9d1b"
+  ],
+  [
+   "qfd_dv_s5_su8_rst3.lef",
+   "09a91e480d80a8e166ab78e229dcf2f018b25399e87717b8c105a7b416ed2da2",
+   "ee271289ec324b8ce40be6f5e1d3ed381835aebf406094cb4fab6d2610543b32",
+   "db3f2140b67266e0388b969bc45c8336b0cbe91f623def4a76d3939c69f2a7bd"
+  ],
+  [
+   "qfd_dv_s8_crh_rp1.lef",
+   "6c9e07fc3651866aa34e07a0df65a696d35561f9e807d714689848b672c5762f",
+   "ec20056a5612ed24fe2ea476b8b9c1ee1435258739f8f83c79982ecd9e130286",
+   "a6f9421e0a6dcda4b74c9e8f5067c527f1943ad3902c7f69dcb7d9d721c427af"
+  ],
+  [
+   "qfd_dv_s8x_btab.lef",
+   "c89c6cde6416ef42c030e270af8baf54a47599c64f39850b7d6440a9e665b668",
+   "213db1da6a54390b846824695ff5d1833e10616e17309a2990de0475cdf43202",
+   "aba225c442d947e3851d251005eb8a59bf9cc9a7eaefa30bdac0996a053e27b9"
+  ],
+  [
+   "qfd_dv_s8x_prog.lef",
+   "bc740a3a105e43fb29e17edeaad5c44365ddd4c7e1dbd49db2ceccfa3c8348f1",
+   "6bc71b579885d18beb598941b76710c08e9233d77b2fda0c7e92d4a9cb304440",
+   "66fba74578449eb3eb3fe47f5270ab18a4664b99ce5f4fa760977144dc0a5527"
+  ],
+  [
+   "qfd_dv_s8x_vmr.lef",
+   "c6bb9dd3255ae6695a778d614d1b1be7e2e7a5408a7978eced5b4c48c2ab5ccb",
+   "810c88c59f19ba3e66f7ca4359f99647bde7725f1eae4ee7e2bc4e62e4e1ba32",
+   "4c6148c307afa972c93b199327a4102c197667b0d38a0548dae06cdbb81d9cdf"
+  ]
+ ],
+ "proof": [
+  {
+   "core": "qfd_tile_nl_a0c__SUPERSEDED-0e593a1b",
+   "counted_db_sha256": "0e593a1b4435e40ec47d582ce51c4eda97a65df7801d2afd130d2e7f679af246",
+   "ff_sha256": "571d2b639e25eb3b6e39e21605644157d834e882a18502e569647f8feba19b65",
+   "tt_sha256": "d4b84e87d71e732b90cfddd154db669d5ecf8ba336ea45e4c3efd95557c5113d",
+   "host_path": "intel2:/srv/opentallas-scratch2/claude/SIGN-QC-SLW/libs7/so_nl_0e59/so/qfd_tile_nl_a0c_ff.lib",
+   "note": " counted nl 0e593a1b (cbx_q10__cl94a12200_h parent); own FF hold fails; for parent timing only; children rawfault_m3 b5b51b5a/d1edc8b5 + romleaf f31f0a47/f22b2a42; rt 2a1b51b93b52"
+  },
+  {
+   "core": "ot_qwen_tile_romleaf__INVALID-DO-NOT-USE",
+   "counted_db_sha256": "1a624166f4f624040e2c1d20c23136f3f448b74b07d2420611e9acf52406f764",
+   "ff_sha256": "303f7278ffad4609e26203ef4c6e5f31988f0d756a563ca918f36cb7bc807870",
+   "tt_sha256": "614fac0d72376341036ccce6a2a2b210b3ea088ab51ac8aeadb6ce5138174e0a",
+   "host_path": "intel2:/srv/opentallas-scratch2/claude/SIGN-QC-SLW/libs7/so_ot_qwen_tile_romleaf_B/so/ot_qwen_tile_romleaf_ff.lib",
+   "note": " NOT VALID: built WITHOUT the ot_rom_4096x266_m8 child macro; valid pair = archived ot_qwen_tile_romleaf__ax_1a624166f4 ff f31f0a4733ed81de55e2a5499beb43665144bd37f32005f4a20f9a485cbeb590 / tt f22b2a4237b733e80342b42219c26fb453895da5cd7e006c3c318ce7574c5719"
+  },
+  {
+   "core": "ot_s81hd_elemA_cv__INVALID-DO-NOT-USE",
+   "counted_db_sha256": "8b179951550a7d26e3b3619679e4a1778bb7f20876c0ba7da918bb5c7358324a",
+   "ff_sha256": "f3881c4df8afc95d7b93de97d9e5ebc9428e3eb82feef7b0191979d11fcb3e86",
+   "tt_sha256": "a06f450f758a56ba7f47c1cbdd5dd003de768014e208c216df85655887c61fff",
+   "host_path": "intel2:/srv/opentallas-scratch2/claude/SIGN-QC-SLW/libs7/so_ot_s81hd_elemA_cv/so/ot_s81hd_elemA_cv_ff.lib",
+   "note": " no record SDC (generated clocks-only: clk 833 ps, setup uncert 0, propagated); per SIGN-HEAD option (b); INVALID (COUNT 12-25, COORD word): the TT and FF library contain no clock_tree_path of the core, so hold at its data pins looks too good; LIBS rebuilds"
+  },
+  {
+   "core": "ot_s81hd_elemB_cv__INVALID-DO-NOT-USE",
+   "counted_db_sha256": "ec8e457d97320de5bc1b6075beb58f8d84323617fd05620c94a6593e1d184140",
+   "ff_sha256": "c89c18b7e41623ae62acc374adfbd63ba04439357f322b9bebb52f2f024b9771",
+   "tt_sha256": "0517de96ab43b25eed17673f7b607128f8e823fbad9059fcab12c8e4ecd9b24c",
+   "host_path": "intel2:/srv/opentallas-scratch2/claude/SIGN-QC-SLW/libs7/so_ot_s81hd_elemB_cv/so/ot_s81hd_elemB_cv_ff.lib",
+   "note": " no record SDC (generated clocks-only: clk 833 ps, setup uncert 0, propagated); per SIGN-HEAD option (b); INVALID (COUNT 12-25, COORD word): the TT and FF library contain no clock_tree_path of the core, so hold at its data pins looks too good; LIBS rebuilds"
+  },
+  {
+   "core": "qfd_dv_s5_red2_leaf",
+   "counted_db_sha256": "468d77ec169eb744814f992998759b8fc76b6dfdc67ea88a53af33f4a43e9d1b",
+   "ff_sha256": "0b066765e9c25ed350a2cdcd11deec01effdd200039b6c4bb2b887abf7a7e98f",
+   "tt_sha256": "4500fd81eda734497afc124669626c5fef5bbd2e9558a940244ecf1ca955930f",
+   "host_path": "intel2:/srv/opentallas-scratch2/claude/SIGN-QC-SLW/libs7/so_qfd_dv_s5_red2_leaf/so/qfd_dv_s5_red2_leaf_ff.lib",
+   "note": ""
+  },
+  {
+   "core": "qfd_dv_s5_su8_rst3",
+   "counted_db_sha256": "db3f2140b67266e0388b969bc45c8336b0cbe91f623def4a76d3939c69f2a7bd",
+   "ff_sha256": "7ff3e6fc1037da55880bf20677eeb24df993bb03d5c851b3b35c7fde7a72aa38",
+   "tt_sha256": "590499f0ca3e1ca9e0381b82d325f991751b9912b30ab467049112644cedf68c",
+   "host_path": "intel2:/srv/opentallas-scratch2/claude/SIGN-QC-SLW/libs7/so_qfd_dv_s5_su8_rst3/so/qfd_dv_s5_su8_rst3_ff.lib",
+   "note": ""
+  },
+  {
+   "core": "qfd_dv_s8_crh_rp1",
+   "counted_db_sha256": "a6f9421e0a6dcda4b74c9e8f5067c527f1943ad3902c7f69dcb7d9d721c427af",
+   "ff_sha256": "bc4a6ff833137b61f489c65d49508fcd6264c5084e1b40fef4b96d2cdba453af",
+   "tt_sha256": "221c31601164e8f2e8b51c9b8530b7f94f15868bc2307bec21319ba5a842c8ec",
+   "host_path": "intel2:/srv/opentallas-scratch2/claude/SIGN-QC-SLW/libs7/so_qfd_dv_s8_crh_rp1/so/qfd_dv_s8_crh_rp1_ff.lib",
+   "note": ""
+  },
+  {
+   "core": "qfd_dv_s8x_btab",
+   "counted_db_sha256": "aba225c442d947e3851d251005eb8a59bf9cc9a7eaefa30bdac0996a053e27b9",
+   "ff_sha256": "e1cf0bc1e89a05735df8c84e452255f866a364059056e900dc10b56e119930e0",
+   "tt_sha256": "22b4abc75b56e814b4eaa4d1e5d42c5638dcd658c34c8b344997d0e6b5333b08",
+   "host_path": "intel2:/srv/opentallas-scratch2/claude/SIGN-QC-SLW/libs7/so_qfd_dv_s8x_btab/so/qfd_dv_s8x_btab_ff.lib",
+   "note": ""
+  },
+  {
+   "core": "qfd_dv_s8x_prog",
+   "counted_db_sha256": "66fba74578449eb3eb3fe47f5270ab18a4664b99ce5f4fa760977144dc0a5527",
+   "ff_sha256": "455985730720924046d91f40b4acb80d4ad9e974a5a8d4a812223034af10ad32",
+   "tt_sha256": "4a01a0477a863801aec8bb55d3594ed43b75c5e5a6309afdcffb7ad5f296d0ad",
+   "host_path": "intel2:/srv/opentallas-scratch2/claude/SIGN-QC-SLW/libs7/so_qfd_dv_s8x_prog/so/qfd_dv_s8x_prog_ff.lib",
+   "note": ""
+  },
+  {
+   "core": "qfd_dv_s8x_vmr",
+   "counted_db_sha256": "4c6148c307afa972c93b199327a4102c197667b0d38a0548dae06cdbb81d9cdf",
+   "ff_sha256": "14e46d85914411e4858ca7081b23e383b48b10af4f5fbda3271a41a296cd0e0a",
+   "tt_sha256": "4d41fe3cda28f36b0a088106cf249b60b878a9760d2b0d6c4492f87cdcfc45e6",
+   "host_path": "intel2:/srv/opentallas-scratch2/claude/SIGN-QC-SLW/libs7/so_qfd_dv_s8x_vmr/so/qfd_dv_s8x_vmr_ff.lib",
+   "note": ""
+  },
+  {
+   "core": "qfd_qc_su_lane_w_l1__INVALID-DO-NOT-USE",
+   "counted_db_sha256": "bcadfa7b9d3c0c758397f2d89263200e4797a9140a98542a29101556ac10748b",
+   "ff_sha256": "814bfe87474ac295c24c1ac9df8c8ec8c452331e4a8ff956bbf50bb15a698e3a",
+   "tt_sha256": "69791077e4a65633ef555a01ce05f841e0048336fb6fb37b19b66b2ff213c5b8",
+   "host_path": "intel2:/srv/opentallas-scratch2/claude/SIGN-QC-SLW/libs7/so_qfd_qc_su_lane_w_l1R/so/qfd_qc_su_lane_w_l1_ff.lib",
+   "note": "other db of the same name (not the tally-counted db), do not use"
+  },
+  {
+   "core": "qfd_qc_su_lane_w_l4__INVALID-DO-NOT-USE",
+   "counted_db_sha256": "8a0c23318a4ad329fc2fb03d022485eade636ab7b7403ae3919754f8ebb9d8c6",
+   "ff_sha256": "7d35ea67deb8b027d999764d9efc4a3bb644d4214025d6ecd84628f07b419554",
+   "tt_sha256": "c073f89b22f752fd26a2f9e920c8542ce578b161a4dd7106654f10bb950ade0b",
+   "host_path": "intel2:/srv/opentallas-scratch2/claude/SIGN-QC-SLW/libs7/so_qfd_qc_su_lane_w_l4R/so/qfd_qc_su_lane_w_l4_ff.lib",
+   "note": "other db of the same name (not the tally-counted db), do not use"
+  },
+  {
+   "core": "sta_region_nb0_h17_n7_s8_bt3",
+   "counted_db_sha256": "0831b8de6b6eda5655290be3aac760de8c53d7f581e51dfe420f92bd62b58677",
+   "ff_sha256": "1e611cc0587dbebef0fc5bef4cce55eb2e968cceacb6289412f48199cf3ba659",
+   "tt_sha256": "7d1ca11c7efe00be1b459710f34679f14eae6be45b11780b6c802ee576ef5d37",
+   "host_path": "intel2:/srv/opentallas-scratch2/claude/SIGN-QC-SLW/libs7/so_rgh17/so/sta_region_nb0_h17_n7_s8_bt3_ff.lib",
+   "note": ""
+  },
+  {
+   "core": "sta_region_nb0_h17_n7_s8_bt3",
+   "counted_db_sha256": "0831b8de6b6eda5655290be3aac760de8c53d7f581e51dfe420f92bd62b58677",
+   "ff_sha256": "3d34f1c7a264f36d57ecb7bd6e8f909bb1876f23275d6dfc96c9ea793e1f0dc8",
+   "tt_sha256": "188508c62412c1a0cd04b29346a9c25dd317e367ac7410b0cb7644ad9a0d62e1",
+   "host_path": "intel2:/srv/opentallas-scratch2/claude/SIGN-QC-SLW/libs7/so_sta_region_nb0_h17_n7_s8_bt3/so/sta_region_nb0_h17_n7_s8_bt3_ff.lib",
+   "note": ""
+  },
+  {
+   "core": "qc_cland_w515_n_d8_local32_codex",
+   "counted_db_sha256": "395b61bb6c6621da2766fd81e1c52da1b75d7a034991f2a05489251e41827a13",
+   "ff_sha256": "80f8b0775f82602e99ef6c41583b80a3292ab4f132cf9eeccb24be91ce370d8a",
+   "tt_sha256": "003819dcdaebfcb456285f8780945ce75aab30bc109585fa77d61f693ccff708",
+   "host_path": "intel2:/srv/opentallas-scratch2/claude/private/SIGN-QC-QFD-OWN/NKLIST/cland/so_qc_cland_w515_n_d8_local32_codex_DO_NOT_COUNT/so/qc_cland_w515_n_d8_local32_codex_ff.lib",
+   "note": "dir name ends _DO_NOT_COUNT is QFD naming, db is the counted db"
+  },
+  {
+   "core": "qc_cland_w515_n_d8_nb_codex",
+   "counted_db_sha256": "de26bc1017ae61f64b44c662db2664fd0ece1ae94c88bfb55e23c66bade188a1",
+   "ff_sha256": "e392641bf6560f81bb72b7e85ed6e87d19986ab0149e347cab2fa91e8af54b71",
+   "tt_sha256": "523286cc9f5e6aa74a0b911a428a246c19624dec16a012808af57a8f1116a815",
+   "host_path": "intel2:/srv/opentallas-scratch2/claude/private/SIGN-QC-QFD-OWN/NKLIST/cland/so_qc_cland_w515_n_d8_nb_codex_DO_NOT_COUNT/so/qc_cland_w515_n_d8_nb_codex_ff.lib",
+   "note": "dir name ends _DO_NOT_COUNT is QFD naming, db is the counted db"
+  },
+  {
+   "core": "qc_cland_w515_n_d8_rsf_codex",
+   "counted_db_sha256": "214a7e3e12bd94ce205a704a434347361878a6024e7ecc12a70ef1ed2ef1b866",
+   "ff_sha256": "95aa59713d77fa35e62b6ad97c2f9c0aa58432d83802267b7925bb4ebf123f13",
+   "tt_sha256": "df26cfd298636a58c5eaeba8f90e88d9590cdbf055a2637989415bb86892394a",
+   "host_path": "intel2:/srv/opentallas-scratch2/claude/private/SIGN-QC-QFD-OWN/NKLIST/cland/so_qc_cland_w515_n_d8_rsf_codex_DO_NOT_COUNT/so/qc_cland_w515_n_d8_rsf_codex_ff.lib",
+   "note": "dir name ends _DO_NOT_COUNT is QFD naming, db is the counted db"
+  },
+  {
+   "core": "qc_cland_w517_s_d4_bci00_codex",
+   "counted_db_sha256": "490eda320d4e20cf050e27e264a18ae880fb638141f6d4e9acccb056ba369076",
+   "ff_sha256": "83111e057665c4a08a6d223dfff6bf460eac230fadef671ffacf1135c8fd99f7",
+   "tt_sha256": "2909cb6c0c5843e7504284b0000deb9d65bf7cc72de15838c6b0b709b8f9ed05",
+   "host_path": "intel2:/srv/opentallas-scratch2/claude/private/SIGN-QC-QFD-OWN/NKLIST/cland/so_qc_cland_w517_s_d4_bci00_codex_DO_NOT_COUNT/so/qc_cland_w517_s_d4_bci00_codex_ff.lib",
+   "note": "dir name ends _DO_NOT_COUNT is QFD naming, db is the counted db"
+  },
+  {
+   "core": "qc_cland_w517_s_d4_bci10_codex",
+   "counted_db_sha256": "adefc742cfcdffe467176736b9474197bdc4a4947cab251dea54d8f2d9ad060c",
+   "ff_sha256": "f1400ea0a71f72cb33c99e7c21970bd4bfb2e88c5a21ce2ab9860e4028e16a88",
+   "tt_sha256": "f28a128787bf6e32500fc2d7ad3e357df6405eac95d62fd8427ed69711f9d8d0",
+   "host_path": "intel2:/srv/opentallas-scratch2/claude/private/SIGN-QC-QFD-OWN/NKLIST/cland/so_qc_cland_w517_s_d4_bci10_codex_DO_NOT_COUNT/so/qc_cland_w517_s_d4_bci10_codex_ff.lib",
+   "note": "dir name ends _DO_NOT_COUNT is QFD naming, db is the counted db"
+  }
+ ]
+}

@@ -662,6 +662,7 @@ def require_signoff_bundle():
 # Dependencies of standalone kit hooks.  Existing custom hooks stay byte-identical;
 # their missing shared helpers are shipped by the same bundle as the sign-off tool.
 KIT_TOOL_DEPENDENCIES = {
+    "proof_libs.py": ("merged_drc_record.py",),        # PROOF-LIBS 12-25: generated()
     "die_real_block_check.py": ("strap_tie.py",),      # imported lazily by the bay check (KIT-STAGE-IMPORT gate)
     "abstract_exact.py": ("view_eol_lint.py", "view_eol_rule.py"),
     "view_eol_rule.py": ("merged_drc_record.py",),   # check --core (lazy import of false_pg_ports)   # VIEWEOL 11-29 (TOOL-VIEWLINT): form() lints the view it writes
@@ -4814,7 +4815,9 @@ def evaluate(rec, insertion_target=None):
     _pk = (rec.get("inputs") or {}).get("kit")
     if _pk and (Path(_pk) / "DO_NOT_COUNT_PLAN_ERRORS").is_file():
         put("plan_errors", "FAIL", marker=str(Path(_pk) / "DO_NOT_COUNT_PLAN_ERRORS"), note="kit generated with OT_PLAN_VALIDATE_SCOPE=type: plan errors set aside (plan_validate_foreign.json)")
-    for k in BLOCKING + (("macro_libs",) if "macro_libs" in ch else ()) + (("ft_interface",) if "ft_interface" in ch else ()) + \
+    if "proven_libs" in rec:                  # PROOF-LIBS 12-25; a record of an older tool has no such key and gets no such check
+        put("proven_libs", rec["proven_libs"]["verdict"], **{k: v for k, v in rec["proven_libs"].items() if k != "verdict"})
+    for k in BLOCKING + (("proven_libs",) if "proven_libs" in ch else ()) + (("macro_libs",) if "macro_libs" in ch else ()) + (("ft_interface",) if "ft_interface" in ch else ()) + \
             (("lec_superset",) if "lec_superset" in ch else ()) + (("timing_modes",) if "timing_modes" in ch else ()) + \
             (("plan_errors",) if "plan_errors" in ch else ()) + \
             (("netlist_alias",) if "netlist_alias" in ch else ()) + (("fwd_pads",) if "fwd_pads" in ch else ()) + \
@@ -5043,7 +5046,7 @@ def _detail(k, c):
         return f" ({c['reason']})"
     if k == "macro_libs":
         return f" {c.get('missing')}"
-    if k in ("unlinked_instances", "hook_blockages"):
+    if k in ("unlinked_instances", "hook_blockages", "proven_libs"):
         return " " + "; ".join(c.get("problems") or [])
     if k == "lec_superset" and c.get("problems"):
         return " " + "; ".join(c["problems"][:3])
@@ -5412,6 +5415,8 @@ def cmd_run(a):
     if rec["children"]["unbound"]:
         print(f"SIGNOFF ADVISORY children: {rec['children']['unbound']} of {len(rec['children']['masters'])} macro masters "
               f"without a proven child ODB sha256 (Liberty and LEF sha256 recorded)")
+    import proof_libs
+    rec["proven_libs"] = proof_libs.signoff_verdict(rec["children"], disc.get("kit"), print)     # COORD 12-25: no proof row or another library = not signed
     evaluate(rec, a.insertion_target)
     band = insertion_band_record(disc["kit"]) if disc.get("kit") else None   # KW-FIX-4/BAND: information for die STA, not a reason
     if band is not None:
@@ -5926,6 +5931,9 @@ def cmd_verdict(a):
     if getattr(a, "rescore_unconstrained", False):
         for c, (b, n) in rescore_check_setup(rec, a.record, getattr(a, "kit", None)).items():
             print(f"RESCORE {c} unconstrained {b} -> {n} (UNCONST-IN-HARDVIEW: endpoints under SIGNED hard-core views)")
+    if "proven_libs" in rec:              # a proof row that came later proves the libraries this record was timed with, without a new run
+        import proof_libs
+        rec["proven_libs"] = proof_libs.signoff_verdict(rec.get("children"), getattr(a, "kit", None) or (rec.get("inputs") or {}).get("kit"))
     evaluate(rec, a.insertion_target)
     if getattr(a, "rescore_unconstrained", False) and getattr(a, "write", False):
         Path(a.record).write_text(json.dumps(rec, indent=1) + "\n")

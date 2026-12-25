@@ -19738,6 +19738,12 @@ def lef_view_store(sp):
     return str(ge.get("OT_LEF_VIEW_STORE") or os.environ.get("OT_LEF_VIEW_STORE") or "/srv/opentallas-scratch2/claude/lef_view_store").rstrip("/")
 
 
+def proof_lib_store(sp):
+    """the store of the proven child libraries (proof_libs.STORE_DEFAULT; the spec's gen_env or this env may name another one)"""
+    ge = sp.get("gen_env") if isinstance(sp.get("gen_env"), dict) else {}
+    return str(ge.get("OT_PROOF_LIB_STORE") or os.environ.get("OT_PROOF_LIB_STORE") or "/srv/opentallas-scratch2/claude/proof_lib_store").rstrip("/")
+
+
 def action_cache_on(sp):
     """DEFAULT ON (COORD ruling 506f8ff 11-29): spec field action_cache, else OT_ACTION_CACHE, else on; false / 0 / off turns it off"""
     v = sp.get("action_cache")
@@ -19823,6 +19829,7 @@ def ota_wrap(sp, stage, W, cmd, tsrc, bundle, tokens=(), *, local_runtime=False)
                 args += f" --ref-files {q(str(bo).rstrip('/') + '/' + n)}"
         args += f" --input {q(lef_view_store(sp))}"    # LEF-VIEW-STOP 12-25: corrected child LEFs (gen, and kit_topology / kit_rtl through type_macros); undeclared
         # the store looked absent inside the sandbox.  Every stage, not a list of stages.  --input: the files read are part of the action key by content
+        args += f" --input {q(proof_lib_store(sp))}"   # PROOF-LIBS 12-25: the same for the proven child libraries (gen)
         args += f" --immutable {q(snap_root_of(W))}"   # kit-store snaps/<id> are content-addressed: a snap's name is its content
         if stage == "gen_lint":                        # kit_gen_lint elaborates in the flow image, mounting only the kit dir (under W)
             img = ((sp.get("gen_env") or {}) if isinstance(sp.get("gen_env"), dict) else {}).get("OT_ORFS_IMAGE") \
