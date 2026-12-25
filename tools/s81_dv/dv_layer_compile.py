@@ -68,6 +68,13 @@ from layer_prog.rstop_model import (RSTOP_HOP, RSTOP_XMID_DEFINE, RSTOP_XMID_EXT
 from layer_prog import rstop_model as _RSTOP  # noqa: E402
 
 
+def bound_control_ctx(bound, plan):
+    """lowering context of the statically scheduled control lanes: the bind's depths and the plan's booked query relay cycle
+    (stops when a type selects RXQ1 without booking it)"""
+    from layer_prog import bound_ctl_lanes as BCL
+    return dict(bound_ctl=BCL.load(bound), query_relay=BCL.query_relay_cycles(json.loads(Path(plan).read_text())))
+
+
 def bound_rstop_xmid(bound_dir, prov_plan, tree=None):
     """the bind's own plan -> (xmid slices, plan path); fails closed (layer_prog.rstop_model.bound_rstop_xmid)"""
     return _RSTOP.bound_rstop_xmid(bound_dir, prov_plan, ROOT, tree)
@@ -1247,8 +1254,7 @@ def compile_layer(layer, out, tree, sl='s_0S', smoke=True, workload=None, fixtur
         ctx['bound_image_selectors'] = B['image_selectors']
         # S81-PLAN-1 11-10: the statically scheduled control lanes (idx / TP4 / query / MU / svc unit) from the same bind
         from layer_prog import bound_ctl_lanes as BCL
-        ctx['bound_ctl'] = BCL.load(B['bound'])
-        ctx['query_relay'] = BCL.query_relay_cycles(json.loads(Path(xmid_plan).read_text()))   # stops when RXQ1 is not booked
+        ctx.update(bound_control_ctx(B['bound'], xmid_plan))
         # S81-PLAN-1 11-10: Engram lookup RETURN_AGE from the bind's own RTL (main 1536, candidate 640), never main's
         from layer_prog import lower_eng as LENG
         ra, found = LENG.bound_return_age(Path(B['bound']) / 'rtl')

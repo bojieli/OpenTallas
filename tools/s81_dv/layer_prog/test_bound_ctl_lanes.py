@@ -256,6 +256,40 @@ def test_query_relay_cycle_must_be_booked():
     assert [BC.query_offset(t1, h) - BC.query_offset(t0, h) for h in range(4)] == [0, 0, 1, 2]
 
 
+def _relay_plan(*types):
+    """types = (name, RXQ1 selected); each has a query port and books what it selects"""
+    return dict(latency=dict(lanes={}, lep_query_relay={n: dict(cycles=1) for n, on in types if on}),
+                partition_types={n: dict(verilog_defines=['OT_S81SL_LEP_RXQ1'] if on else [], buses=[dict(name='ql_o0')])
+                                 for n, on in types})
+
+
+def test_booked_query_relay_reaches_the_reader_start(tmp_path):
+    """bind + plan files -> the compiler's lowering context -> lower_bk.lower: one relayed hop starts one edge later"""
+    import dv_layer_compile as C
+    fx = _fx(tmp_path)
+    (tmp_path / 'bind').mkdir()
+    (tmp_path / 'bind/bind_latency.json').write_text(json.dumps(bind()))
+    straps = dict(uid=0x5B, ik=4, ek=5)
+    die = type('Die', (), dict(links={}, strap=lambda self, inst, k: straps[k]))()
+    kd = 4
+    depth = {d: p['depth'] for d, p in LB.job_rank_tree_rd(fx, k_dies=kd, t_q=200)[0].items()}
+    assert {0, 1, 2} <= set(depth.values())
+
+    def starts(*types):
+        f = tmp_path / 'plan.json'
+        f.write_text(json.dumps(_relay_plan(*types)))
+        ctx = dict(layer='L20', fixtures=fx, idx_tree='rd', shard_k=kd, **C.bound_control_ctx(tmp_path / 'bind', f))
+        out = {}
+        for d in depth:
+            r = LB.lower(die, dict(op='attn.idx.topk_local', start=200.0, end=900.0), dict(ctx, shard_die=d))
+            out[d] = next(e['cycle'] for e in r['events'] if e['port'] == 'vi_s')
+        return out
+    base = starts(('lep', False))
+    for types in ([('lep', True)], [('lep_a', True), ('lep_b', False)], [('lep_a', False), ('lep_b', True)]):
+        got = starts(*types)                                         # two types: the slower one dates every hop
+        assert {d: got[d] - base[d] for d in depth} == {d: max(h - 1, 0) for d, h in depth.items()}
+
+
 def test_rx_return_need_stops_on_unbooked_relay(tmp_path, capsys):
     from layer_prog import rx_return_need as RN
     p = dict(latency=dict(lanes={k: dict(cycles=BASE.get(k, 1)) for k in BC.LANES}),
