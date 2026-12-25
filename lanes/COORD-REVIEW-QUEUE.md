@@ -84557,3 +84557,4 @@ epyc14: ok
 intel3: ok
 - 2026-12-25 06:25 PST DISK-CANARY ALERT (FLEET-FIX, epyc7 watch): epyc13 256 MB dsync median of three samples = 72.877892599 s (samples 72.877892599,77.651084254,64.618227084, io PSI avg10/avg60 40.83 41.02) at 14:22Z (limit 20 s): big starts wait on epyc13 until it is under 20 s; no job stopped.
 - OPS-LANE 06:26 PST trend: epyc10 scratch2 177588 MB (floor 50 GB), epyc14 scratch2 174365 MB (floor 150 GB).
+- 2026-12-25 06:27 PST [PLACE-S81-LEAF watch] LIVE
