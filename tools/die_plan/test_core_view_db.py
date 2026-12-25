@@ -348,3 +348,28 @@ def test_a_power_strap_with_a_shorter_end_is_shortened_and_not_dropped(tmp_path)
     text, rec = C.repair(f, t)
     assert rec == {"pins_trimmed": ["VDD"]}
     assert sorted(C.parse_lef(text)["pins"]["VDD"]["shapes"]) == [("M5", (1000, 1000, 1120, 9000)), ("M5", (5000, 1500, 5120, 9000))]      # the third has no metal
+
+
+def test_a_pin_cut_back_beside_a_blockage_end_gets_the_line_end_repair(tmp_path):
+    """dsdv_svc_sx_hrow and ot_s81_cfg7_seq 12-25: kit_preflight col_view_eol refused the first versions (317 and 101 pins)"""
+    import view_eol_rule as V
+    lef = """MACRO core
+  SIZE 10.000 BY 10.000 ;
+  PIN a
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT 0.000 1.000 0.100 1.024 ;
+    END
+  END a
+  OBS
+    LAYER M5 ;
+      RECT 0.100 1.000 0.600 1.024 ;
+  END
+END core
+"""
+    t = dict(schema="opentallas.core_view_db.v1", block="core", size=[10000, 10000], macros_inside=0, cuts={},
+             pins={"a": dict(use="SIGNAL", shapes=[["M5", 0, 1000, 84, 1024]])}, metal={"M5": [[0, 1000, 84, 1024], [110, 1000, 600, 1024]]})
+    new, rec = C.repair(view(tmp_path, text=lef), t)
+    assert rec["pins_trimmed"] == ["a"] and rec["line_ends_closed"] == 1
+    assert V.summary(new) == {} and C.compare(C.parse_lef(new), t)["ok"]

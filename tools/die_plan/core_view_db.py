@@ -495,6 +495,12 @@ def repair(path, truth, text=None, open_access=False, keep=()):
     if lost:
         rec["pins_without_legal_via"] = dict(sorted(lost.items()))
         rec["cuts_left_out"] = {k: len(r) - len(cuts.get(k, ())) for k, r in sorted(before["cuts"].items()) if len(r) > len(cuts.get(k, ()))}
+    import view_eol_rule
+    if text != old and view_eol_rule.failures(text):        # a pin cut back beside a blockage: the same end-of-line repair kit_preflight col_view_eol asks for
+        text, eol = view_eol_rule.fix_text(text)
+        if eol["after"]:
+            raise ValueError(f"{path}: {eol['after']} pin ends stay beside a blockage end (view_eol_rule)")
+        rec["line_ends_closed"] = eol["added"]
     if text == old:
         return None, {k: x for k, x in rec.items() if k.startswith("pins_with")}
     after = compare(parse_lef(text, path), truth)
