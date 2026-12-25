@@ -114,3 +114,42 @@ def test_command_line(tmp_path, capsys, n, rc, word):
         (tmp_path / f).write_text(json.dumps(d))
     assert C.main(["--plan", str(tmp_path / "p"), "--table", str(tmp_path / "t")]) == rc
     assert word in capsys.readouterr().out
+
+
+LAST = "ot_dp_landing_relay u_cland_rstart_rx (.clk(clk), .rst_raw_n(r), .d(cland_rstart_rx_p0), .q(cland_start));"
+assert LAST in REL
+
+
+@pytest.mark.parametrize("extra,word", [
+    ("    ot_dp_landing_relay u_z (.clk(clk), .rst_raw_n(r), .d(s0), .q(cland_start));\n", "3 registers, counted 1 + 1"),
+    ("    always @(posedge clk) cland_start <= s0;\n", "ends at ?cland_start")])
+def test_register_behind_the_last_receive_stage_fails(extra, word):
+    e = run(b=REL.replace(LAST, LAST.replace("cland_start)", "s0)") + "\n" + extra))
+    assert len(e) == 1 and word in e[0]
+
+
+@pytest.mark.parametrize("par", ["#(.STAGES(3))", "#(.W(1), .N(2))", "#(3)"])
+def test_register_with_other_parameters_is_refused(par):
+    assert "parameters" in run(b=REL.replace(LAST, LAST.replace("relay u_", f"relay {par} u_")))[0]
+    assert "parameters" in run(a=ORG.replace("relay u_cland_rstart_tx (", f"relay {par} u_cland_rstart_tx ("))[0]
+
+
+@pytest.mark.parametrize("ifdef", [False, True])
+@pytest.mark.parametrize("swap", [False, True])
+def test_two_drivers_and_ifdef_are_refused(ifdef, swap):
+    two = [f"    ot_die_mon_relay u_x (.clk(c), .ready_i({NET}), .ready_o(clock_landing_n1));\n",
+           f"    BUFx8_ASAP7_75t_R u_b (.A({NET}), .Y(clock_landing_n1));\n"]
+    two = two[::-1] if swap else two
+    txt = "`ifdef X\n" + two[0] + "`else\n" + two[1] + "`endif\n" if ifdef else "".join(two)
+    e = run(top=TOP % ("clock_landing_n1", txt))
+    assert ("`ifdef" if ifdef else "two drivers") in e[0]
+
+
+@pytest.mark.parametrize("d,ok", [("cland_rstart_rx_p0", True), ("cland_rstart_in", False)])
+def test_early_start_copy_is_one_register_ahead(d, ok):
+    e = run(b=REL.replace("endmodule", f"    assign cland_start_d = {d};\nendmodule"))
+    assert e == [] if ok else "cland_start_d has 0 registers" in e[0]
+
+
+def test_body_with_ifdef_is_refused():
+    assert "`ifdef" in run(b=REL.replace("endmodule", "`ifdef X\n`endif\nendmodule"))[0]

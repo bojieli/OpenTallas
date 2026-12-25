@@ -10,7 +10,8 @@ for small numbers without any fault (rings, 12-25: 1 .. 3 registers at depth 8 a
   TOP    (--top) in the bound die top the net of the second block's cland_rstart_in comes from the origin block's tx pin with 0 registers
          in between; a driver that is neither a wire, an assign, a buffer nor a known register is refused, not passed over
   BODY   (--body) in the bound block bodies the registers between the origin start and cland_rstart_out (origin), and between
-         cland_rstart_in and the block's own start (second block), are 1 + tx and 1 + rx
+         cland_rstart_in and the block's own cland_start (second block), are 1 + tx and 1 + rx; cland_start_d has one less
+  A net with two drivers, a register with parameters other than W and R, and a text with `ifdef are refused.
   WANT   (--want) the depth agreed for a line
 
 One output line per relay line, then CLAND_RELAY PASS or FAIL; exit 0 / 1, exit 2 when nothing could be checked."""
@@ -34,7 +35,7 @@ IN = ("d", "D", "A", "a", "ready_i", "i")
 def netlist(text):
     """({net: (instance, module, input net)}, {instance name: (module, {pin: net})}) of one Verilog text"""
     text = re.sub(r"//[^\n]*", "", re.sub(r"/\*.*?\*/", "", text, flags=re.S))
-    drv, inst = {}, {}
+    drv, inst, bad = {}, {}, {}
     for m in INST.finditer(text):
         mod, name, pins = m.group(1), m.group(3).strip(), dict(PIN.findall(m.group(4)))
         if mod in ("module", "assign", "always", "wire", "input", "output", "initial", "if", "else"):
@@ -43,9 +44,18 @@ def netlist(text):
         if REG.match(mod) or BUF.match(mod):
             o = next((pins[p] for p in OUT if p in pins), None)
             if o is not None:
+                if o in drv:
+                    bad[o] = "two drivers"
+                extra = [p for p in re.findall(r"\.(\w+)\s*\(", m.group(2) or "") if p not in ("W", "R")]
+                if REG.match(mod) and (extra or (m.group(2) and not re.search(r"\.\w+\s*\(", m.group(2)))):
+                    bad[o] = f"parameters {' '.join((m.group(2) or '').split())} of {name}"
                 drv[o] = (name, mod, next((pins[p] for p in IN if p in pins), None))
     for m in ASG.finditer(text):
-        drv.setdefault(m.group(1), ("assign", "assign", m.group(2).strip()))
+        if m.group(1) in drv:
+            bad[m.group(1)] = "two drivers"
+        drv[m.group(1)] = ("assign", "assign", m.group(2).strip())
+    for n, why in bad.items():
+        drv[n] = (why, None, None)
     return drv, inst
 
 
@@ -56,7 +66,10 @@ def walk(drv, net, stop):
         if net in seen or net not in drv:
             return n, names, None if net in seen or net is None else f"?{net}"
         seen.add(net)
-        name, mod, net = drv[net]
+        name, mod, src = drv[net]
+        if mod is None:
+            return n, names, f"?{net}: {name}"
+        net = src
         if REG.match(mod):
             n += 1
             names.append(name)
@@ -109,7 +122,9 @@ def check(plan, table, top=None, bodies=None, want=None):
                 err.append(f"{len(e['relays'])} uncounted die register(s) planned on the line")
         if part in want and want[part] != st:
             err.append(f"agreed depth {want[part]}, table {st}")
-        if top is not None:
+        if top is not None and "`if" in top:
+            err.append("top: `ifdef in the text, a register could hide in a branch")
+        elif top is not None:
             a, b = byinst.get(org), byinst.get(part)
             pin = e["src"]["bus"] if e else "cland_rstart_out"
             if not a or not b or pin not in a or "cland_rstart_in" not in b:
@@ -125,14 +140,20 @@ def check(plan, table, top=None, bodies=None, want=None):
                                       (part, rx, None, {"cland_rstart_in"})):
             if ptype[p] not in bodies:
                 continue
-            d, i = netlist(bodies[ptype[p]])
-            net = first or next((v[1].get("q") for k, v in i.items() if k == "u_cland_rstart_rx"), None)
-            n, names, end = walk(d, net, stop) if net else (0, [], None)
+            if "`if" in bodies[ptype[p]]:
+                err.append(f"body {p}: `ifdef in the text, a register could hide in a branch")
+                continue
+            d, _ = netlist(bodies[ptype[p]])
+            n, names, end = walk(d, first or "cland_start", stop)
             msg.append(f"body {p} {n}")
             if end not in stop:
                 err.append(f"body {p}: the line does not lead to {'/'.join(stop)} (ends at {end})")
             elif n != 1 + extra:
                 err.append(f"body {p}: {n} registers, counted 1 + {extra}: {', '.join(names)}")
+            if first is None and "cland_start_d" in d:         # the copy one register earlier, which start-copy writers use
+                n, names, end = walk(d, "cland_start_d", stop)
+                if end not in stop or n != extra:
+                    err.append(f"body {p}: cland_start_d has {n} registers (ends at {end}), counted {extra}")
         out.append((part, msg, err))
     used = {ptype[p] for r in relays for p in (r, parts[r]["src"])}
     out += [(t, [], ["--body type is on no relay line, nothing of it was checked"]) for t in sorted(set(bodies) - used)]
