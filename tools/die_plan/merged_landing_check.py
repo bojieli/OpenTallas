@@ -4,10 +4,16 @@ The merged-GDS DRC cannot see it: a parent pad on a core pin merges with the pin
 removes every overlap inside the core's pin-purpose shapes, whatever net the pad belongs to.  Here every parent shape (wire, patch, via,
 special wire, block terminal) that overlaps or abuts a pin shape of a macro instance must be on the net bound to that instance pin.
 
+  12-25: with MLC_CORES=folder (<master>.metal.json[.gz] and <master>.ports.json[.gz], written from the counted core databases with
+  MLC_METAL / MLC_PORTS) also every parent shape, supply included, against ALL metal of the cores (Foreign): "foreign" = parent metal on another net
+  of the core, "no_supply" = a core without contact to its supply.  The merged DRC sees neither: metal of one layer merges.
+  MLC_SHIFT=dx,dy moves the parent's wires (control: a good parent must then fail).
+
   openroad -python -exit merged_landing_check.py      env MLC_ODB, MLC_OUT (json); MLC_MUTATE=1 swaps the nets of two landed pins in
                                                       memory (negative control: the result must then be non-zero)
 """
 import collections
+import gzip
 import json
 import os
 
@@ -94,8 +100,72 @@ class Landing:
     def result(self):
         opens = self.opens()
         return dict(schema="opentallas.macro_landing.v2", pins=len(self.pins), landed_pin_shapes=len(self.landed),
-                    violations=len(self.bad), examples=list(self.bad.values())[:20],
-                    real_pins_checked=len({(r[2], r[3]) for r in self.real}), opens=len(opens), open_examples=opens[:20])
+                    violations=len(self.bad),
+                    examples=[dict(e, pin_net_wired=e["pin_net"] in self.wired) for e in self.bad.values()],
+                    real_pins_checked=len({(r[2], r[3]) for r in self.real}), opens=len(opens), open_examples=opens)
+
+
+INVERSE = {"R90": "R270", "R270": "R90"}
+
+
+class Foreign:
+    """12-25 COORD (S81 column 1388603f59c8: 21 parent wires sat on the metal of ANOTHER net of the core): every parent shape over a core against ALL routed
+    metal of the core database, not only against the pins its view shows.
+      cores  {master: core_metal() of its database}     insts [(name, master, orient, x, y, w, h, {core pin: parent net})]
+    contacts: a parent shape on core metal that is neither a pin bound to the same net nor the same supply.  supply: per instance and POWER / GROUND the number
+    of parent supply shapes on the core's own metal of that supply (0 = the core has no such supply, sle_ctl e27a4a4b9636)."""
+
+    def __init__(self, cores, insts):
+        self.core, self.insts, self.at = {}, list(insts), collections.defaultdict(list)
+        for m, d in cores.items():
+            ix, sh = collections.defaultdict(list), []
+            for layer, a, b, c, e, k in d["metal"]:
+                for g in bins((a, b, c, e)):
+                    ix[(layer,) + g].append(len(sh))
+                sh.append((a, b, c, e, k))
+            self.core[m] = ix, sh, d["nets"]
+        self.big = 20 * CELL
+        for i, (_n, m, o, x, y, w, h, _b) in enumerate(self.insts):
+            if m in self.core:
+                w, h = (h, w) if "90" in o or "270" in o else (w, h)
+                for g in range(x // self.big, (x + w) // self.big + 1):
+                    for k in range(y // self.big, (y + h) // self.big + 1):
+                        self.at[g, k].append((i, x, y, x + w, y + h))
+        self.contacts, self.supply = {}, {(n, u): 0 for n, m, *_r in self.insts if m in self.core for u in PG}
+        self.not_compared = collections.Counter(m for _n, m, *_r in self.insts if m not in self.core)
+
+    def feed(self, layer, rect, net, net_use):
+        near = {q for g in range(rect[0] // self.big, rect[2] // self.big + 1) for k in range(rect[1] // self.big, rect[3] // self.big + 1)
+                for q in self.at.get((g, k), ())}
+        for i, x0, y0, x1, y1 in near:
+            c = max(rect[0], x0) - x0, max(rect[1], y0) - y0, min(rect[2], x1) - x0, min(rect[3], y1) - y0
+            if c[0] >= c[2] or c[1] >= c[3]:
+                continue                                                        # beside the core: an abutted wire meets only pins, Landing judges those
+            name, m, o, _x, _y, _w, _h, bound = self.insts[i]
+            q = place(c, INVERSE.get(o, o), 0, 0, x1 - x0, y1 - y0)
+            ix, sh, nets = self.core[m]
+            for k in {k for g in bins(q) for k in ix.get((layer,) + g, ())}:
+                if not touch(sh[k], q):
+                    continue
+                cnet, use, ports = nets[sh[k][4]]
+                if use in PG:
+                    if use == net_use:
+                        self.supply[name, use] += 1
+                        continue
+                elif any(bound.get(p) == net for p in ports):
+                    continue
+                self.contacts.setdefault((name, net, cnet), dict(inst=name, master=m, parent_net=net, parent_use=net_use, core_net=cnet, core_use=use,
+                                                                 core_pins=ports, layer=layer, shape=list(rect)))
+
+    def result(self, wired=()):
+        out = []
+        for e in self.contacts.values():
+            b = next(i[7] for i in self.insts if i[0] == e["inst"])
+            nets = [b[p] for p in e["core_pins"] if b.get(p)]
+            out.append(dict(e, pin_net_wired=not nets or any(n in wired for n in nets)))    # False: the pin's new net has no wire yet (hold pad before the route)
+        return dict(foreign=len(out), foreign_pending=sum(1 for e in out if not e["pin_net_wired"]), foreign_examples=out,
+                    no_supply=[list(k) for k, v in sorted(self.supply.items()) if not v], supply_landings={f"{n} {u}": v for (n, u), v in sorted(self.supply.items())},
+                    cores_not_compared=dict(self.not_compared))
 
 
 def wire_patches(odb, wire):
@@ -160,6 +230,58 @@ def port_metal(odb, blk):
     return out
 
 
+def core_metal(odb, blk, layers=("M4", "M5", "M6", "M7", "M8", "M9", "M10", "M11")):
+    """{nets: [[name, use, [ports]]], metal: [[layer, x0, y0, x1, y1, net index]]} dbu from the die lower left: all pins and wires of all nets of a core database"""
+    die = blk.getDieArea()
+    x0, y0 = die.xMin(), die.yMin()
+    pitr, path, ps = odb.dbWirePathItr(), odb.dbWirePath(), odb.dbWirePathShape()
+    nets, metal = [], []
+    for n in blk.getNets():
+        k, had = len(nets), len(metal)
+
+        def add(layer, a, b, c, d):
+            if layer is not None and layer.getName() in layers:
+                metal.append([layer.getName(), a - x0, b - y0, c - x0, d - y0, k])
+
+        def via(v, xy):
+            for b in v.getBoxes() if v is not None else ():
+                add(b.getTechLayer(), xy[0] + b.xMin(), xy[1] + b.yMin(), xy[0] + b.xMax(), xy[1] + b.yMax())
+        for bt in n.getBTerms():
+            for bp in bt.getBPins():
+                for b in bp.getBoxes():
+                    add(b.getTechLayer(), b.xMin(), b.yMin(), b.xMax(), b.yMax())
+        for sw in n.getSWires():
+            for s in sw.getWires():
+                if s.isVia():
+                    via(s.getTechVia() or s.getBlockVia(), s.getViaXY())
+                else:
+                    add(s.getTechLayer(), s.xMin(), s.yMin(), s.xMax(), s.yMax())
+        w = n.getWire()
+        if w is not None:
+            pitr.begin(w)
+            while pitr.getNextPath(path):
+                while pitr.getNextShape(ps):
+                    s = ps.shape
+                    if s.isVia():
+                        via(s.getTechVia() or s.getVia(), s.getViaXY())
+                    else:
+                        add(s.getTechLayer(), s.xMin(), s.yMin(), s.xMax(), s.yMax())
+            for layer, a, b, c, d in wire_patches(odb, w):
+                add(layer, a, b, c, d)
+        if len(metal) > had:
+            nets.append([n.getName(), str(n.getSigType()), [bt.getName() for bt in n.getBTerms()]])
+    return dict(nets=nets, metal=metal)
+
+
+def read_core(folder, master, kind):
+    """<master>.<kind>.json or .json.gz of the folder, kind = metal (MLC_METAL) or ports (MLC_PORTS) of the counted core database; None = not there"""
+    for f, op in ((os.path.join(folder, f"{master}.{kind}.json"), open), (os.path.join(folder, f"{master}.{kind}.json.gz"), gzip.open)):
+        if os.path.isfile(f):
+            with op(f, "rt") as fh:
+                return json.load(fh)
+    return None
+
+
 def main():
     import odb
     db = odb.dbDatabase.create()
@@ -169,6 +291,9 @@ def main():
     if os.environ.get("MLC_PORTS"):                    # dump a core's port metal (input of MLC_REAL)
         with open(os.environ["MLC_PORTS"], "w") as fh:
             json.dump(port_metal(odb, blk), fh)
+        if os.environ.get("MLC_METAL"):                # all metal of the core (input of MLC_CORES)
+            with open(os.environ["MLC_METAL"], "w") as fh:
+                json.dump(core_metal(odb, blk), fh)
         return
     names = {}
 
@@ -180,17 +305,23 @@ def main():
             names[k] = layer.getName()
         return names[k]
 
-    pins, real = [], []
+    pins, real, insts = [], [], []
     metal = {}
     if os.environ.get("MLC_REAL"):
         with open(os.environ["MLC_REAL"]) as fh:
             metal = json.load(fh)                      # {master: {pin: [[layer, x0, y0, x1, y1] nm from the core's lower left]}}
+    if os.environ.get("MLC_CORES"):
+        for m in {i.getMaster().getName() for i in blk.getInsts() if i.getMaster().isBlock()} - set(metal):
+            got = read_core(os.environ["MLC_CORES"], m, "ports")
+            if got is not None:
+                metal[m] = got
     for inst in blk.getInsts():
         m = inst.getMaster()
         if not m.isBlock():
             continue
         orient, (x, y), (ox, oy) = str(inst.getOrient()), inst.getLocation(), m.getOrigin()
         w, h = m.getWidth(), m.getHeight()
+        insts.append((inst.getName(), m.getName(), orient, x, y, w, h, {it.getMTerm().getName(): it.getNet().getName() for it in inst.getITerms() if it.getNet() is not None}))
         for it in inst.getITerms():
             mt, net = it.getMTerm(), it.getNet()
             use = mt.getSigType()
@@ -213,6 +344,17 @@ def main():
         pins[a] = pins[a][:4] + (nb,) + pins[a][5:]
         pins[b] = pins[b][:4] + (na,) + pins[b][5:]
     chk = Landing(pins, real)
+    shift = [int(v) for v in os.environ.get("MLC_SHIFT", "0,0").split(",")]      # control: every parent wire moved by this many dbu
+    over = None
+    if os.environ.get("MLC_CORES"):                    # folder of read_core(): the counted core databases
+        cm = {m: read_core(os.environ["MLC_CORES"], m, "metal") for m in {i[1] for i in insts}}
+        over = Foreign({m: d for m, d in cm.items() if d is not None}, insts)
+
+    def feed(layer, rc, net, use):
+        rc = rc[0] + shift[0], rc[1] + shift[1], rc[2] + shift[0], rc[3] + shift[1]
+        chk.feed(layer, rc, net, use)
+        if over is not None and layer.startswith("M"):
+            over.feed(layer, rc, net, use)
     vcache = {}
 
     def via_rects(via, tag):
@@ -238,9 +380,9 @@ def main():
                         via, tag = s.getBlockVia(), "block"
                     x, y = s.getViaXY()
                     for layer, a, b, c, d in via_rects(via, tag):
-                        chk.feed(layer, (x + a, y + b, x + c, y + d), net, use)
+                        feed(layer, (x + a, y + b, x + c, y + d), net, use)
                 else:
-                    chk.feed(lname(s.getTechLayer()), (s.xMin(), s.yMin(), s.xMax(), s.yMax()), net, use)
+                    feed(lname(s.getTechLayer()), (s.xMin(), s.yMin(), s.xMax(), s.yMax()), net, use)
         w = n.getWire()
         if w is None:
             continue
@@ -254,15 +396,18 @@ def main():
                         via, tag = s.getVia(), "block"
                     x, y = s.getViaXY()
                     for layer, a, b, c, d in via_rects(via, tag):
-                        chk.feed(layer, (x + a, y + b, x + c, y + d), net, use)
+                        feed(layer, (x + a, y + b, x + c, y + d), net, use)
                 else:
-                    chk.feed(lname(s.getTechLayer()), (s.xMin(), s.yMin(), s.xMax(), s.yMax()), net, use)
+                    feed(lname(s.getTechLayer()), (s.xMin(), s.yMin(), s.xMax(), s.yMax()), net, use)
         for layer, a, b, c, d in wire_patches(odb, w):
-            chk.feed(lname(layer), (a, b, c, d), net, use)
+            feed(lname(layer), (a, b, c, d), net, use)
     out = chk.result()
+    if over is not None:
+        out.update(over.result(chk.wired))
     with open(os.environ["MLC_OUT"], "w") as fh:
         json.dump(out, fh, indent=1)
-    print("MACRO_LANDING", json.dumps({k: out[k] for k in ("pins", "landed_pin_shapes", "violations", "real_pins_checked", "opens")}))
+    print("MACRO_LANDING", json.dumps({k: out[k] for k in ("pins", "landed_pin_shapes", "violations", "real_pins_checked", "opens")}
+                                      | ({k: out[k] for k in ("foreign", "foreign_pending", "no_supply", "cores_not_compared")} if over is not None else {})))
 
 
 if os.environ.get("MLC_ODB"):

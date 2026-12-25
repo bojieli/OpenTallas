@@ -346,3 +346,63 @@ def test_large_window_dispatch_obeys_memory_and_job_caps():
     assert dispatch(M.DECK, 2, 384) == ["2"]
     assert dispatch(M.DECK, 1, 48) == ["1"]
     assert dispatch("/out/beol.lydrc", 4, 64) == ["4"]
+
+
+# ---------------------------------------------------------------- 12-25: contacts with other nets of the core, supply (Foreign)
+# ot_s81_cfg7_seq u_u_s5 q3[42] in column 1388603f59c8: the parent's via sat on q3[41], 72 nm beside its own pin
+CORE = dict(nets=[["a", "SIGNAL", ["a"]], ["inner", "SIGNAL", []], ["VDD", "POWER", ["VDD"]], ["b", "SIGNAL", ["b"]]],
+            metal=[["M4", 0, 100, 500, 124, 0], ["M4", 100, 172, 500, 196, 1], ["M5", 600, 0, 720, 2000, 2], ["M4", 0, 400, 500, 424, 3]])
+
+
+def foreign(shapes, orient="R0", wired=("na",), core=CORE, w=1000, h=2000):
+    f = L.Foreign({"core": core}, [("u", "core", orient, 10000, 20000, w, h, {"a": "na", "b": "pad", "VDD": "VDD"}), ("v", "other", "R0", 0, 0, 10, 10, {})])
+    for layer, r, net, use in shapes:
+        f.feed(layer, L.place(r, orient, 10000, 20000, w, h), net, use)
+    return f.result(set(wired))
+
+
+def test_a_wire_on_the_metal_of_another_core_net_is_a_contact_in_every_orientation():
+    for o in ("R0", "R180", "MX", "MY", "R90", "R270", "MXR90", "MYR90"):
+        r = foreign([("M4", (300, 172, 340, 196), "na", "SIGNAL"), ("M4", (300, 100, 340, 124), "na", "SIGNAL")], o)
+        assert [(e["inst"], e["parent_net"], e["core_net"], e["pin_net_wired"]) for e in r["foreign_examples"]] == [("u", "na", "inner", True)], o
+        assert (r["foreign"], r["foreign_pending"]) == (1, 0)
+
+
+def test_own_pin_other_layer_and_metal_beside_the_core_are_no_contact():
+    assert foreign([("M4", (300, 100, 340, 124), "na", "SIGNAL"), ("M6", (300, 172, 340, 196), "na", "SIGNAL"), ("M4", (300, 130, 340, 160), "na", "SIGNAL")])["foreign"] == 0
+
+
+def test_planted_shifts_of_a_good_landing_are_found():
+    # the landing covers 100..124; the next net begins at 172: 10 nm keeps its pin, 50 and 500 nm lose it or reach another net
+    real = [("M4", (0, 100, 500, 124), "u", "a", "na")]
+    for d, opens, contact in ((0, 0, 0), (10, 0, 0), (50, 1, 1), (300, 1, 1), (500, 1, 0)):
+        c = L.Landing([], real)
+        c.feed("M4", (300, 100 + d, 340, 124 + d), "na", "SIGNAL")
+        assert (len(c.opens()), foreign([("M4", (300, 100 + d, 340, 124 + d), "na", "SIGNAL")])["foreign"]) == (opens, contact), d
+
+
+def test_a_contact_with_a_pin_whose_net_has_no_wire_yet_is_pending():
+    w = [("M4", (300, 400, 340, 424), "na", "SIGNAL")]
+    assert foreign(w)["foreign_pending"] == 1 and foreign(w, wired=("na", "pad"))["foreign_pending"] == 0
+
+
+def test_supply_on_its_own_strap_counts_and_a_shifted_strap_is_a_contact_without_supply():
+    # sle_ctl e27a4a4b9636: the core's straps 1.07 um beside the parent's vias
+    ok = foreign([("M5", (600, 0, 720, 100), "VDD", "POWER")])
+    assert ok["foreign"] == 0 and ok["supply_landings"]["u POWER"] == 1 and ["u", "POWER"] not in ok["no_supply"]
+    bad = foreign([("M4", (100, 172, 220, 196), "VDD", "POWER")])
+    assert bad["foreign"] == 1 and ["u", "POWER"] in bad["no_supply"]
+    assert foreign([("M5", (600, 0, 720, 100), "VSS", "GROUND")])["foreign"] == 1        # the other supply is a short, not a supply
+
+
+def test_a_core_without_its_metal_is_named_not_passed():
+    assert foreign([])["cores_not_compared"] == {"other": 1}
+
+
+def test_core_files_are_read_plain_or_packed_and_a_missing_one_is_none(tmp_path):
+    import gzip
+    import json
+    (tmp_path / "a.metal.json").write_text(json.dumps({"x": 1}))
+    with gzip.open(tmp_path / "b.ports.json.gz", "wt") as f:
+        json.dump({"y": 2}, f)
+    assert L.read_core(tmp_path, "a", "metal") == {"x": 1} and L.read_core(tmp_path, "b", "ports") == {"y": 2} and L.read_core(tmp_path, "a", "ports") is None
