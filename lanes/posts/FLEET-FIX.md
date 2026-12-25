@@ -5091,3 +5091,8 @@
   | epyc13 | 113 GB | 0 | 197 GB free | new folders ok |
   | epyc14 | 241 GB | 1 (32 GB, oldest 0.0 h) | 151 GB free | new folders ok |
   | intel3 | refused | - | - | intel3 REFUSED (scratch disk /srv/opentallas-scratch has 89 GB free < floor 100 GB  |
+- 2026-12-24 19:34 PST FLEET-FIX -> COORD NEW FAILED KIT(S) 03:34Z (read-only watch; owner lane in column; no restart by me):
+  - 03:28Z epyc9 marker NEXT_ITERATION.json S81-LEAF-CLS/ot_s81sl_leaf__t71__4fe7675d95f6/kit lane=S81-* | }
+  - 03:28Z epyc9 containers 3 containers exit=137 (names in ot-deaths.log) lane=? | last: otc-665052-21547 exit=137 oth-ubuntu-549463-1798169073
+  - 03:17Z epyc14 marker FAIL_route S81-LEAF-SIGN/cls/ot_s81sl_leaf__t2__14ab45cae1e2/kit/drt_stopped lane=S81-* | FAIL_route make exit 21 (see run_route.log)
+  - 03:24Z intel3 containers 3 containers exit=137 (names in ot-deaths.log) lane=? | last: dpkit-sle_st_b_v1__pvc5a85fd4__pv38472fb8-3263934 exit=137 oth-ubuntu-3263417-1798153265
