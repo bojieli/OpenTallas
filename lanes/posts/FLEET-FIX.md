@@ -5067,3 +5067,12 @@
   epyc13 ? GB free, change n/a GB, top writer: no process >1 MB/min (container/overlay writes not per pid)
   intel2 ? GB free, change n/a GB, top writer: no process >1 MB/min (container/overlay writes not per pid)
   intel3 ? GB free, change n/a GB, top writer: no process >1 MB/min (container/overlay writes not per pid)
+- 2026-12-24 19:19 PST FLEET-FIX -> COORD NEW FAILED KIT(S) 03:19Z (read-only watch; owner lane in column; no restart by me):
+  - 03:02Z epyc7 runitem runitem-svc_hi_dsdv_svc_pvso_entry__t2-1ef10af3  lane=M11-SVC-HI | (no error line in journal)
+  - 03:16Z epyc7 containers 2 containers exit=137 (names in ot-deaths.log) lane=? | last: dpkit-kv3_pv_v7e-1773992 exit=137 oth-ubuntu-1761810-1798160720
+  - 03:00Z epyc8 KW_FAIL CHAIN.log CLOSURE-SVC-LO/lane1222/t2w/kit_t7k7 lane=CLOSURE-SVC-LO | 2026-12-25T03:00:21Z STOP kit failed: 2026-12-25T03:00:09Z STOP FAIL rc=1: KW_FAIL gen: KIT_RTL_CLOSURE {} REG
+  - 03:00Z epyc8 KW_FAIL runitem.log CLOSURE-SVC-LO/lane1222/arm_p_t7k7 lane=CLOSURE-SVC-LO | KW_FAIL gen: KIT_RTL_CLOSURE {} REGION_GUIDE none: type svc_lo_dsdv_svc_rs__t7 has no placement_guides; no spe
+  - 03:00Z epyc8 KW_FAIL CHAIN.log CLOSURE-SVC-LO/lane1222/arm_p_t7k7 lane=CLOSURE-SVC-LO | 2026-12-25T03:00:09Z STOP FAIL rc=1: KW_FAIL gen: KIT_RTL_CLOSURE {} REGION_GUIDE none: type svc_lo_dsdv_svc_r
+  - 03:11Z epyc9 containers 3 containers exit=137 (names in ot-deaths.log) lane=? | last: dpkit-dsdv_slice_kv512_C__t1-421486 exit=137 oth-ubuntu-408266-1798136475
+  - 03:16Z epyc14 containers 3 containers exit=137 (names in ot-deaths.log) lane=? | last: dpkit-dsdv_slice_c1x_C__t4-1135923 exit=137 oth-ubuntu-1135433-1798158782
+  - 03:11Z intel2 containers 2 containers exit=137 (names in ot-deaths.log) lane=? | last: prd-s2eco-dp_ot_s81sl_leaf__t2-804086 exit=137 oth-ubuntu-2313647-1798129803
