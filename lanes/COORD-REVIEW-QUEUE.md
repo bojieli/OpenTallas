@@ -107108,3 +107108,5 @@ intel3: ok
 - 2026-12-25 00:20 PST RENDER [SMELL-WATCH -> SIGN-S81-1222; cc COORD] 1 checkpoint render(s) started: serdes__t1 PLACE-GP on epyc9: epyc9:/srv/opentallas-scratch2/claude/SIGN-S81-1222/rebuild/serdes__t1__clfe1f0815/gen/serdes__t1__clfe1f0815/vis_review/place-gp-1225-0015PST (floorplan.png, density.png, SMELL.txt with the GRT per-layer overflow, written when the job ends; render.log there). Launch your own Fable/Opus review (OWNER 04:5x: self-launched, no central queue; lanes/VIS-QUEUE.tsv is a log). Not in the existing tool: congestion heatmap; the post-place kit (post_place_review.py) adds RUDY, flight lines, macro/PG overlay.
 - 2026-12-25 00:20 PST FLEET epyc8 disk 00:20 PST: 98% used, 158 GB free (posted on change only: bucket or >=15 GB step; last 104 GB): below 200 GB (advisory only: disk is not an admission limit, owner 12-13; nothing is stopped by this line)
 - 2026-12-25 00:20 PST FLEET epyc14 scratch2 free 100 GB (< 150): fleet floor alarm
+- OPS-LANE 00:21 PST trend: intel3 scratch2 86177 MB.
+- OPS-LANE 00:21 PST trend: epyc10 scratch2 100879 MB (floor 50 GB), epyc14 scratch2 98787 MB (floor 150 GB).
