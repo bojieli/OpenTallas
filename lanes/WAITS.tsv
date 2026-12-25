@@ -1,12 +1,4 @@
 time	host	lane	mode	targets	rc	waited_s	timeout	ended
-2026-12-17 16:01:31	tolerant-swine	RELAUNCH-ALL-M9	kit	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/33aebeb712/private/RELAUNCH-ALL-M9/col_h10_r0_p1__t1__cl574cc59d__pvb095fa2f_1217020842/gen/col_h10_r0_p1__t1__cl574cc59d__pvb095fa2f:cts	124	1853	yes	-
-2026-12-17 16:02:08	tolerant-swine	KV-PV-REBUILD	kit	/srv/opentallas-scratch2/claude/KV-PV-REBUILD/c5_v3ne_p9m9/gen/kv3_pv_v3ne:route	124	1809	yes	-
-2026-12-17 16:03:09	tolerant-swine	KV-PV-REBUILD	kit	/srv/opentallas-scratch2/claude/KV-PV-REBUILD/c5_v3ne_p9m9/gen/kv3_pv_v3ne:route	0	61	no	-
-2026-12-17 16:03:38	tolerant-swine	KV-PV-REBUILD	kit	/srv/opentallas-scratch2/claude/KV-PV-REBUILD/c5_v1_p9m9/gen/kv3_pv_v1:route	124	1813	yes	-
-2026-12-17 16:03:47	tolerant-swine	KV-PV-REBUILD	kit	/srv/opentallas-scratch2/claude/KV-PV-REBUILD/c5_v1e_cdx17fm9/gen/kv3_pv_v1e:route	124	1809	yes	-
-2026-12-17 16:10:31	civil-redfish	KV-PV-STRAP	kit	/srv/opentallas-scratch2/claude/KV-PV-STRAP/pilot2_v6n/work/gen/kv3_pv_v6n:route	124	1815	yes	-
-2026-12-17 16:22:12	tolerant-swine	KV-PV-REBUILD	kit	/srv/opentallas-scratch2/claude/KV-PV-REBUILD/c5_v3e_cdx17fm9/gen/kv3_pv_v3e:route	124	1809	yes	-
-2026-12-17 16:27:15	tolerant-swine	RELAUNCH-ALL-M9	kit	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/33aebeb712/private/RELAUNCH-ALL-M9/col_h10_r0_p1__t1__cl574cc59d__pvb095fa2f_1217020842/gen/col_h10_r0_p1__t1__cl574cc59d__pvb095fa2f:cts	0	1545	no	-
 2026-12-17 16:33:47	tolerant-swine	KV-PV-REBUILD	kit	/srv/opentallas-scratch2/claude/KV-PV-REBUILD/c5_v1_p9m9/gen/kv3_pv_v1:route	124	1808	yes	-
 2026-12-17 16:33:55	tolerant-swine	KV-PV-REBUILD	kit	/srv/opentallas-scratch2/claude/KV-PV-REBUILD/c5_v1e_cdx17fm9/gen/kv3_pv_v1e:route	124	1808	yes	-
 2026-12-17 16:40:46	civil-redfish	KV-PV-STRAP	kit	/srv/opentallas-scratch2/claude/KV-PV-STRAP/pilot2_v6n/work/gen/kv3_pv_v6n:route	124	1814	yes	-
@@ -1931,3 +1923,7 @@ time	host	lane	mode	targets	rc	waited_s	timeout	ended
 2026-12-24 23:42:45	outgoing-giraffe	-	kit	/srv/opentallas-scratch2/claude/QC-RESET-PINS/hc2_rebuild2/gen/slw_hc2__cla3497502__cl16607c7a:cts	124	1819	yes	-
 2026-12-24 23:46:34	outgoing-giraffe	QC-REBUILD-3	kit	/srv/opentallas-scratch2/claude/QC-REBUILD-3/q01k2/gen/cbf_q01_s2:cts	124	1815	yes	-
 2026-12-24 23:54:00	renewed-glider	QC-REBUILD-2	kit	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/qwen_compute_qc_r002t_cland23_1209/private/QC-REBUILD-2/slw_su_c__cl92142dac_1224142103/gen/slw_su_c__cl92142dac:grt	124	1814	yes	-
+2026-12-25 00:02:47	outgoing-giraffe	QC-IDLE-5	kit	/srv/opentallas-scratch2/claude/QC-IDLE-5/coll_core_ring3/launch_sc6/gen/slw_sc_v1__cl64543eaf__cl5e017c6f:grt	124	1821	yes	-
+2026-12-25 00:13:03	outgoing-giraffe	-	kit	/srv/opentallas-scratch2/claude/QC-RESET-PINS/hc2_rebuild2/gen/slw_hc2__cla3497502__cl16607c7a:cts	124	1818	yes	-
+2026-12-25 00:16:49	outgoing-giraffe	QC-REBUILD-3	kit	/srv/opentallas-scratch2/claude/QC-REBUILD-3/q01k2/gen/cbf_q01_s2:cts	124	1815	yes	-
+2026-12-25 00:24:14	renewed-glider	QC-REBUILD-2	kit	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/qwen_compute_qc_r002t_cland23_1209/private/QC-REBUILD-2/slw_su_c__cl92142dac_1224142103/gen/slw_su_c__cl92142dac:grt	124	1814	yes	-
