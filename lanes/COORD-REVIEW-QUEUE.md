@@ -105381,3 +105381,4 @@ intel3: ok
 - 2026-12-24 17:59 PST DISK-CANARY ALERT (FLEET-FIX, epyc7 watch): epyc13 256 MB dsync median of three samples = 161.512712757 s (samples 187.195796139,161.512712757,136.213390614, io PSI avg10/avg60 24.06 24.16) at 01:51Z (limit 20 s): big starts wait on epyc13 until it is under 20 s; no job stopped.
 - 2026-12-24 17:59 PST FLEET fleet-watch ALERT intel3: MEM<100GB. MemAvailable 95 GB of 1007, scratch2 free 162 GB, load 156.97 (hw threads 112), job threads ?/?. Redirect the next launches.
 - 2026-12-24 18:00 PST FLEET epyc14 scratch2 free 122 GB (< 150): fleet floor alarm
+- 2026-12-24 18:00 PST FLEET watch: intel3 MemAvailable 9.4% (line 10%, level 1). Top 3 by memory: 77 GB /seamrev_903368b7a1 paused=false oth-ubuntu-566733-1798156263;70 GB /seamrev_4052dd2d8c paused=false oth-ubuntu-567280-1798156263;62 GB /prd-s2eco-dp_phy_bridge__8_12-192964 paused=false oth-ubuntu-3595681-1798128451; No action by me.
