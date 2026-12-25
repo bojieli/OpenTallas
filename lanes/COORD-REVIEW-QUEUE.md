@@ -107454,3 +107454,13 @@ intel3: ok
 - 2026-12-25 01:24 PST DIED [HEAD-DRC-FIX] ot-run oth-ubuntu-3638730-1798190608 on tolerant-swine: rc=1 after 96 s, ended 01:24:59, log /srv/opentallas-scratch2/claude/HEAD-DRC-FIX/coredeck/qkd_ectlk_q0/run.log, cmd: --hosts intel2 --strict-host --dir /srv/opentallas-scratch2/claude/HEAD-DRC-FIX/coredeck/qkd_ectlk_q0 --mem 30 --threads 2 -- bash /srv/open | class=TOOL-TRACEBACK cause=OT-RUN-EVIDENCE ./core.log: ERROR: RuntimeError: Duplicate MACRO name: ot_sram_1r1w_128x256_m1_r2c2 (inside MA
 - 2026-12-25 01:24 PST DIED [HEAD-REBUILD] ot-run oth-ubuntu-2182783-1798190650 on renewed-glider: rc=1 after 55 s, ended 09:24:57, log /srv/opentallas-scratch2/claude/HEAD-REBUILD/drv/ff.log, cmd: --mem 16 --threads 2 --hosts epyc9 --strict-host --dir /srv/opentallas-scratch2/claude/HEAD-REBUILD/drv -- docker run --rm --name hrb-drv -- | class=NO-PATTERN cause=OT-RUN-EVIDENCE ./ff.log: Error 562: ctl.tcl line 1, read_spef -quiet is not a known keyword or flag.; job log tail: ./ff.log: Warning 198: /d/6_final.v line 197532, module DECAPx4_ASAP7_75t_SL not found. Creating black box for FILLER_ECO_1021_912. ./ff.log: Warning 198: /d/6_final.v line 201249, module DECAPx6_ASAP7_75t_SL not found. Creating black box f
 - 2026-12-25 01:25 PST DIED [HEAD-DRC-FIX] ot-run oth-ubuntu-3638455-1798190608 on tolerant-swine: rc=1 after 99 s, ended 01:25:02, log /srv/opentallas-scratch2/claude/HEAD-DRC-FIX/coredeck/ot_s81hd_elemB_cv/run.log, cmd: --hosts intel2 --strict-host --dir /srv/opentallas-scratch2/claude/HEAD-DRC-FIX/coredeck/ot_s81hd_elemB_cv --mem 30 --threads 2 -- bash /srv | class=TOOL-TRACEBACK cause=OT-RUN-EVIDENCE ./core.log: ERROR: RuntimeError: Duplicate MACRO name: ot_rom_4096x274_m8 (inside MACRO) (line
+- 2026-12-25 01:25 PST FLEET disk hourly (scratch2 used%, avail): epyc8 99% 116G; epyc14 98% 144G; epyc9 99% 71G; epyc10100% 65G; epyc7 97% 226G; intel3 99% 41G;
+# UNIT-FAIL 2026-12-25 01:25:01 (hourly; failed systemd user/system units per live host)
+intel2: ff-watch.service,signed-store-ingest.service
+epyc7: oth-ubuntu-18493-1798185442.scope
+epyc8: ok
+epyc9: ok
+epyc10: oth-ubuntu-3974054-1798187481.scope,oth-ubuntu-994373-1798189180.scope
+epyc13: ok
+epyc14: ok
+intel3: ot-disk-autoprune.service
