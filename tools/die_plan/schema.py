@@ -1585,6 +1585,18 @@ SCHEMA = {
                                  "properties": {"rx_in_max_ps": {"type": "number", "exclusiveMinimum": 0},
                                                 "rx_in_raw_max_ps": {"type": "number", "exclusiveMinimum": 0},
                                                 "note": {"type": "string"}}},
+            # one time per seam for both sides, with the built values of finished blocks (seam_sum.py)
+            "seam_sum": {"type": "object", "additionalProperties": False, "required": ["ft_ps", "bus_ps", "die_clock", "built"], "properties": {
+                "ft_ps": _pos, "bus_ps": _pos, "floor_ps": _pos, "wire_ps_per_um": _pos, "note": {"type": "string"},
+                "wire_ps": {"type": "object", "additionalProperties": _nonneg}, "die_clock": {"enum": ["evens planned", "pins together"]},
+                "pin_lead_ps": {"type": "object", "additionalProperties": {"type": "object", "additionalProperties": False, "required": ["tt", "ff"],
+                                                                           "properties": {"tt": {"type": "number"}, "ff": {"type": "number"}}}},
+                "built": {"type": "object", "additionalProperties": {"type": "object", "additionalProperties": False, "properties": {
+                    side: {"type": "object", "additionalProperties": {"type": "object", "additionalProperties": False, "required": ["max"],
+                                                                      "properties": {"max": {"type": "number"}, "min": {"type": "number"}, "note": {"type": "string"}}}}
+                    for side in ("in", "out")} | {"note": {"type": "string"}, "zero": {"enum": ["clock pin"]}} | {
+                    k: {"type": "object", "additionalProperties": False, "properties": {"tt": {"type": "number"}, "ff": {"type": "number"}}}
+                    for k in ("planned_insertion_ps", "measured_clock_ps")}}}}},
             "face_xing": {"enum": ["budgeted", "forwarded_landing"]},
             "spine": {"type": "object", "additionalProperties": False, "properties": {
                 "layers": {"type": "array", "items": _layer}, "root_um": _xy,

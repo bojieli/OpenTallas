@@ -1,0 +1,245 @@
+"""clock.seam_sum: one time per seam for both sides (seam_sum.py)."""
+import copy
+import re
+import sys
+from pathlib import Path
+from types import SimpleNamespace
+
+import pytest
+
+HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE))
+import gen_phys as G  # noqa: E402
+import landing_contract as LC  # noqa: E402
+import seam_sum as S  # noqa: E402
+
+T = 833.0
+CFG = {"ft_ps": 480.0, "bus_ps": 333.0, "die_clock": "evens planned", "built": {}}
+#   up   --bus-->  leaf.ft0_i      ordinary bus into a plain slot input (t9 -> t62)
+#   leaf --ft0_o--> up2.dn_i       slot output into an ordinary bus, 40 um apart
+#   up   --bus2--> up2.b_i         ordinary bus to ordinary bus
+#   leaf --ft1_o--> land.ft0_i     lands on a forwarded clock
+
+
+def _plan(cfg=CFG, gap=40.0, window=0.0):
+    slot = lambda n: {"name": n}
+    types = {"up": {"buses": [{"name": "o", "dir": "out", "width": 8}, {"name": "bus2", "dir": "out", "width": 1}]},
+             "leaf": {"ft_slots": [slot("ft0"), slot("ft1")]},
+             "up2": {"buses": [{"name": "dn_i", "dir": "in", "width": 8}, {"name": "b_i", "dir": "in", "width": 1}]},
+             "land": {"ft_slots": [slot("ft0")]}}
+    parts = {n: {"type": t} for n, t in (("pu", "up"), ("pl", "leaf"), ("p2", "up2"), ("pr", "land"))}
+    rect = {"pu": (0, 0, 100, 100), "pl": (100, 0, 200, 100), "p2": (0, 100, 200 + gap, 200), "pr": (200 + gap, 0, 300, 100)}
+    rect["p2"] = (0, 100 + gap, 200, 200 + gap)
+    rect["p2b"] = None
+    e = lambda p, b: {"part": p, "bus": b}
+    ports = {"x0": {"src": e("pu", "o"), "dst": e("pl", "ft0_i")}, "x1": {"src": e("pl", "ft0_o"), "dst": e("p2", "dn_i")},
+             "x2": {"src": e("pu", "bus2"), "dst": e("p2", "b_i")}, "x3": {"src": e("pl", "ft1_o"), "dst": e("pr", "ft0_i")}}
+    clock = {"ft_hop_in_share": 0.16, "plain_seam_split": {"rx_in_max_ps": 480.0, "rx_in_raw_max_ps": 580.0},
+             "tap_window": {"window_ps": 100.0, "related_pair_ps": 100.0, "per_type_ps": {}}, "seam_hold": {"sender_ps": 0.0, "seam_ps": 40.0}}
+    if cfg:
+        clock["seam_sum"] = copy.deepcopy(cfg)
+    return SimpleNamespace(die={"period_ps": T}, clock=clock, types=types, parts=parts, ports=ports, rect=rect.get)
+
+
+@pytest.fixture(autouse=True)
+def _simple(monkeypatch):
+    monkeypatch.setattr(LC, "ring_input_ports", lambda P, tn: [("fclk_in_ft0_i", ["ft0_i[*]"])] if tn == "land" else [])
+    monkeypatch.setattr(G, "tap_window_io_shift", lambda P, tn=None: (-100.0, 100.0))
+    monkeypatch.setattr(G, "hold_out_min_sdc_ps", lambda P, tn=None: 0.0)
+    monkeypatch.setattr(G, "insertion_binding", lambda P, tn: {"tt": 450.0, "ff": 364.5})
+    monkeypatch.setenv("OT_FT_IN_BUDGET", "fixed")
+
+
+def _with(built, **kw):
+    """the tests write times after the planned virtual clock (450 TT / 364.5 FF); the table counts from the clock pin"""
+    built = copy.deepcopy(built)
+    for row in built.values():
+        for side in ("in", "out"):
+            for v in row.get(side, {}).values():
+                row["zero"] = "clock pin"
+                v["max"] += 450.0
+                if "min" in v:
+                    v["min"] += 364.5
+    return _plan(dict(CFG, built=built, **kw))
+
+
+def _gaps(P):
+    return {r[0]: r[7] for r in S.pairs(P)}
+
+
+def test_without_the_key_nothing_is_written_and_the_hole_is_seen():
+    P = _plan(None)
+    assert S.limits(P, "up") == {} and S.sdc_lines(P, "up") == "" and S.check_sdc(P, "up", "") == []
+    g = _gaps(P)
+    assert g["x0"] == pytest.approx(666.4 - 480.0) and "x3" not in g          # t9 -> t62: 186 ps too late, and every kit passes
+    assert g["x2"] > 500
+
+
+def test_both_new_share_one_time_and_the_wire_is_in_the_sum():
+    P = _plan()
+    up, leaf, up2 = (S.limits(P, t) for t in ("up", "leaf", "up2"))
+    assert up["out"]["o"]["max"] == 480.0 == leaf["in"]["ft0_i"]["max"]
+    assert up2["in"]["dn_i"]["max"] == 333.0 and leaf["out"]["ft0_o"]["max"] == 333.0 - 0.65 * 40
+    assert up["out"]["bus2"]["max"] == 333.0 - 0.65 * 40
+    assert "ft1_o" not in leaf["out"] and S.limits(P, "land") == {"in": {}, "out": {}}
+    assert all(g <= 0.0 for g in _gaps(P).values()) and S.unchecked(P) == []
+
+
+def test_a_new_sender_is_never_looser_than_today():
+    P = _plan(dict(CFG, bus_ps=700.0), gap=0.0)
+    assert S.limits(P, "up")["out"]["bus2"]["max"] == pytest.approx(0.8 * T) and S.limits(P, "up2")["in"]["b_i"]["max"] == 700.0
+
+
+def test_finished_receiver_limits_the_new_sender():
+    P = _with({"leaf": {"in": {"ft0_i": {"max": 395.0, "min": -30.0}}, "out": {"ft0_o": {"max": 200.0}}}})
+    r = S.limits(P, "up")["out"]["o"]
+    assert (r["max"], r["min"]) == (395.0, -30.0) and S.limits(P, "leaf") == {}
+    txt = S.sdc_lines(P, "up")
+    assert "set_output_delay -max %.4f -clock vclk [get_ports {o[*]}]" % G.t_lib(T - 395.0) in txt
+    assert "set_output_delay -min 0.0000" in txt or "set_output_delay -min %.4f" % G.t_lib(0.0) in txt      # never looser than today
+    assert "NOT CHECKED" not in txt
+
+
+def test_finished_sender_sets_the_new_receivers_input_delay_both_ways():
+    P = _with({"up": {"out": {"o": {"max": 170.0, "min": 12.0}, "bus2": {"max": 150.0}}}})
+    r = S.limits(P, "leaf")["in"]["ft0_i"]
+    assert (r["max"], r["min"]) == (170.0, 12.0)
+    txt = S.sdc_lines(P, "leaf")
+    assert "set_input_delay -max %.4f -clock vclk [get_ports {ft0_i[*]}]" % G.t_lib(170.0) in txt
+    assert "set_input_delay -min %.4f -clock vclk [get_ports {ft0_i[*]}]" % G.t_lib(12.0) in txt
+    assert S.limits(P, "up2")["in"]["b_i"] == dict(max=150.0 + 26.0, min=None, src={"built"}, err=[])
+
+
+def test_a_finished_side_without_a_value_counts_with_todays_limit_and_is_named():
+    P = _with({"leaf": {}})
+    assert S.limits(P, "up")["out"]["o"]["max"] == 480.0
+    assert ("leaf", "in", "ft0_i", "x0") in S.unchecked(P) and ("leaf", "out", "ft0_o", "x1") in S.unchecked(P)
+    assert "# seam_sum NOT CHECKED: leaf in ft0_i\n" in S.sdc_lines(P, "up") and "1 port(s) of finished neighbours" in S.sdc_lines(P, "up")
+
+
+def test_the_strictest_receiver_and_the_latest_sender_decide():
+    P = _with({"leaf": {"in": {"ft0_i": {"max": 395.0, "min": -30.0}}}})
+    P.parts["pl2"], P.types["leaf2"] = {"type": "leaf2"}, {"ft_slots": [{"name": "ft0"}]}
+    P.clock["seam_sum"]["built"]["leaf2"] = {"zero": "clock pin", "in": {"ft0_i": {"max": 750.0, "min": 354.5}}}
+    real = P.rect
+    P.rect = lambda n: real(n) or (100, 0, 200, 100)
+    P.ports["x9"] = {"src": {"part": "pu", "bus": "o"}, "dst": {"part": "pl2", "bus": "ft0_i"}}
+    r = S.limits(P, "up")["out"]["o"]
+    assert (r["max"], r["min"], r["by"][1]) == (300.0, -10.0, "leaf2")
+    P = _with({"up": {"out": {"o": {"max": 170.0, "min": 12.0}}}, "u3": {"out": {"o": {"max": 260.0, "min": -5.0}}}})
+    P.parts["p3"], P.types["u3"] = {"type": "u3"}, {"buses": [{"name": "o", "dir": "out", "width": 8}]}
+    P.rect = lambda n: real(n) or (100, 0, 200, 100)
+    P.ports["x9"] = {"src": {"part": "p3", "bus": "o"}, "dst": {"part": "pl", "bus": "ft0_i"}}
+    r = S.limits(P, "leaf")["in"]["ft0_i"]
+    assert (r["max"], r["min"]) == (260.0, -5.0)
+    P.ports = dict(reversed(P.ports.items()))
+    del P._seam_sum_rx, P._seam_sum_index, P._seam_sum_seams
+    r = S.limits(P, "leaf")["in"]["ft0_i"]
+    assert (r["max"], r["min"]) == (260.0, -5.0)                          # in either order of the ports
+    del P.clock["seam_sum"]["built"]["u3"]["out"]["o"]["min"], P._seam_sum_rx
+    assert S.limits(P, "leaf")["in"]["ft0_i"]["min"] is None              # one sender without an earliest arrival: today's value stays
+
+
+INS = {"leaf": {"tt": 300.0, "ff": 240.0}}
+FAST = {"up": {"zero": "clock pin", "planned_insertion_ps": {"tt": 450.0, "ff": 364.5}, "measured_clock_ps": {"tt": 199.0, "ff": 160.0},
+               "out": {"o": {"max": 380.0, "min": 310.0}}}}
+SLOW = {"leaf": {"zero": "clock pin", "planned_insertion_ps": {"tt": 400.0, "ff": 320.0}, "in": {"ft0_i": {"max": 700.0, "min": 330.0}}}}
+
+
+@pytest.mark.parametrize("mode, lead, rx, tx, both", [
+    ("evens planned", {}, (380.0 - 450.0, 310.0 - 364.5), (700.0 - 400.0, 330.0 - 320.0), 480.0),
+    ("pins together", {}, (380.0 - 300.0, 310.0 - 240.0), (700.0 - 450.0, 330.0 - 364.5), 480.0 + 300.0 - 450.0),
+    ("evens planned", {"up": {"tt": 199.0, "ff": 160.0}}, (380.0 - 199.0, 310.0 - 160.0), None, None)])
+def test_the_table_counts_from_the_clock_pin(monkeypatch, mode, lead, rx, tx, both):
+    """times after a finished block's clock pin -> times after the new block's virtual clock, for each way the die clock can reach the pins"""
+    monkeypatch.setattr(G, "insertion_binding", lambda P, tn: INS.get(tn, {"tt": 450.0, "ff": 364.5}))
+    P = _plan(dict(CFG, die_clock=mode, pin_lead_ps=lead, built=FAST))
+    r = S.limits(P, "leaf")["in"]["ft0_i"]
+    assert (r["max"], r["min"]) == rx and _gaps(P)["x0"] == 0.0
+    if tx:
+        P = _plan(dict(CFG, die_clock=mode, built=SLOW))
+        r = S.limits(P, "up")["out"]["o"]
+        assert (r["max"], r["min"]) == tx and _gaps(P)["x0"] == 0.0
+        P = _plan(dict(CFG, die_clock=mode))
+        assert S.limits(P, "up")["out"]["o"]["max"] == both and _gaps(P)["x0"] == 0.0
+
+
+def test_a_missing_value_is_moved_with_the_finished_blocks_own_insertion():
+    P = _plan(dict(CFG, die_clock="pins together", built={"leaf": {"planned_insertion_ps": {"tt": 400.0, "ff": 320.0}}}))
+    assert S.limits(P, "up")["out"]["o"]["max"] == 480.0 + 400.0 - 450.0 and _gaps(P)["x0"] == 0.0
+
+
+def test_times_without_the_zero_point_are_refused():
+    P = _plan(dict(CFG, built={"leaf": {"in": {"ft0_i": {"max": 700.0}}}}))
+    with pytest.raises(ValueError, match='leaf: field zero must say "clock pin"'):
+        S.limits(P, "up")
+
+
+def test_an_impossible_seam_stops_with_its_name():
+    P = _with({"leaf": {"in": {"ft0_i": {"max": 67.6}}}})
+    with pytest.raises(ValueError, match=r"seam x0: up o would have 67\.6 ps .* because leaf ft0_i .*its built value"):
+        S.limits(P, "up")
+    P = _with({"up": {"out": {"o": {"max": 760.0}}}})
+    with pytest.raises(ValueError, match="too late for a register"):
+        S.limits(P, "leaf")
+
+
+def test_a_long_seam_needs_its_own_wire_value():
+    P = _plan(gap=341.0)
+    with pytest.raises(ValueError, match=r"seam x1: 341\.0 um .*wire_ps"):
+        S.limits(P, "leaf")
+    assert S.limits(P, "land") == {"in": {}, "out": {}}                       # a type without a long seam is not held up
+    assert len(S.pairs(P)) == 3
+    P = _plan(dict(CFG, wire_ps={"x1": 150.0, "x2": 90.0}), gap=341.0)
+    assert S.limits(P, "leaf")["out"]["ft0_o"]["max"] == 183.0 and S.limits(P, "up")["out"]["bus2"]["max"] == 243.0
+
+
+@pytest.mark.parametrize("built, text", [({"nope": {}}, "nope"), ({"leaf": {"in": {"ft7_i": {"max": 1.0}}}}, "leaf in ft7_i"),
+                                         ({"leaf": {"out": {"ft1_o": {"max": 1.0}}}}, "leaf out ft1_o"),
+                                         ({"leaf": {"in": {"ft0_i": {"max": 1.0, "min": 500.0}}}}, "min 864.5 > max 451")])
+def test_wrong_names_in_the_table_stop(built, text):
+    with pytest.raises(ValueError, match=re.escape(text)):
+        S.limits(_with(built), "up")
+
+
+def test_a_wire_value_for_an_unknown_seam_stops():
+    with pytest.raises(ValueError, match="wire_ps x77"):
+        S.limits(_plan(dict(CFG, wire_ps={"x77": 1.0})), "up")
+
+
+def test_the_finished_text_is_checked_against_the_table():
+    P = _plan()
+    base = "set_input_delay -max 0.1 -clock vclk $non_clk_in\nset_output_delay -max 0.1 -clock vclk [all_outputs]\n"
+    good = base + S.sdc_lines(P, "leaf")
+    assert S.check_sdc(P, "leaf", good) == []
+    late = "set_input_delay -max %.4f -clock vclk [get_ports {ft0_i[*]}]\n" % G.t_lib(300.0)      # a later line takes the port back
+    assert ["leaf ft0_i" in x for x in S.check_sdc(P, "leaf", good + late)] == [True]
+    out = "set_output_delay -max %.4f -clock vclk [get_ports {ft0_o[*]}]\n" % G.t_lib(133.0)
+    assert "ft0_o" in S.check_sdc(P, "leaf", good + out)[0]
+    same = "set_input_delay -max %.4f -clock fclk [get_ports {ft0_i[*]}]\n" % G.t_lib(480.0)
+    assert "on fclk" in S.check_sdc(P, "leaf", good + same)[0]              # the right number against another clock is no seam time
+    assert len(S.check_sdc(P, "leaf", base)) == 2 and len(S.check_sdc(P, "leaf", "")) == 2
+
+
+def test_schema_takes_the_key_and_refuses_an_unknown_field():
+    import schema
+    prop = schema.SCHEMA["properties"]["clock"]["properties"]["seam_sum"]
+    def errs(v):
+        e = []
+        schema._check(v, prop, "$", e)
+        return e
+    good = dict(CFG, built={"t": {"in": {"a": {"max": 1.0, "min": -2.0}}}, "u": {}}, wire_ps={"x": 3.0})
+    assert errs(good) == []
+    for bad in (dict(good, wire=1), dict(good, bus_ps=0), {k: v for k, v in good.items() if k != "die_clock"}, dict(good, die_clock="maybe"), dict(good, built={"t": {"in": {"a": {"min": 1.0}}}}), dict(good, built={"t": {"side": {}}}), dict(good, built={"t": {"zero": "vclk"}}), {"built": {}}):
+        assert errs(bad), bad
+
+
+def test_only_the_neighbourhood_of_the_asked_type_is_worked_out(monkeypatch):
+    """a finished type without a value costs its whole tap grid: never for a kit that has no seam with it"""
+    P = _with({"up2": {}}, floor_ps=10.0)
+    asked, real = [], S.legacy_ps
+    monkeypatch.setattr(S, "legacy_ps", lambda P, tn, port, side: asked.append((tn, port)) or real(P, tn, port, side))
+    S.limits(P, "land")
+    assert asked == []
+    S.limits(P, "leaf")
+    assert ("up2", "dn_i") in asked and ("up2", "b_i") not in asked
