@@ -388,6 +388,14 @@ module ot_hdc_v41x_attn_tile_s #(
         initial $error("ot_hdc_v41x_attn_tile_s: OT_ATTN_HCORE needs the H8 S81 engine parameters");
     end endgenerate
 `ifdef OT_SVC_H8_REUSE_RT2
+`ifdef OT_SVC_CORE_COPY
+`ifdef OT_S81C_TILE_REACH
+    initial $error("ot_hdc_v41x_attn_tile_s: OT_SVC_CORE_COPY excludes OT_S81C_TILE_REACH");
+`elsif OT_S81C_TILE_STAGE
+    initial $error("ot_hdc_v41x_attn_tile_s: OT_SVC_CORE_COPY excludes OT_S81C_TILE_STAGE");
+`endif
+    ot_s81c_attn_tile_hc_h8_cc u_hc (   // per-core copies of the last registers; the parent taps one stage earlier
+`else
     ot_s81c_attn_tile_hc_h8_rt2
 `ifdef OT_S81C_TILE_REACH
         #(.PAIR(5))            // five distributed per-core input stages, parent tags +5
@@ -399,6 +407,7 @@ module ot_hdc_v41x_attn_tile_s #(
         #(.PAIR(1))            // HARD-S81-SVC-1 11-13: reset + load word registered once per core pair (no cycle moves)
 `endif
         u_hc (
+`endif
 `else
     ot_s81c_attn_tile_hc_h8 u_hc (
 `endif

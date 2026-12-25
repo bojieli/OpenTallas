@@ -11,6 +11,13 @@
 `define OT_SVC_TREP_D 0
 `endif
 `endif
+// OT_SVC_CORE_COPY (default off): the transposer bundle, iv and the load controls of every tile leave the relay trunk
+// one stage earlier (a_k - 1); that stage stands once per head core in ot_s81c_attn_tile_hc_h8_cc.  No cycle moves.
+`ifdef OT_SVC_CORE_COPY
+`define OT_SVC_CC_N - 1
+`else
+`define OT_SVC_CC_N
+`endif
 module ot_s81_svc_attn_s #(
     parameter integer H = 16,          // heads per die
     parameter integer D = 512,         // head_dim
@@ -268,6 +275,21 @@ module ot_s81_svc_attn_s #(
         if (PVX < 0 || PVX > 15 || (PVX > 0 && PV_CRED != 0)) begin : g_bad_pvx
             initial $error("ot_s81_svc_attn_s: PVX must be 0 .. 15 and needs PV_CRED 0");
         end
+`ifdef OT_SVC_CORE_COPY
+        if (SRXA == 64'd0) begin : g_bad_cc
+            initial $error("ot_s81_svc_attn_s: OT_SVC_CORE_COPY needs SRXA (the tap moves one stage towards the source)");
+        end
+`ifndef OT_SVC_H8_REUSE_RT2
+        begin : g_bad_cc_tile
+            initial $error("ot_s81_svc_attn_s: OT_SVC_CORE_COPY needs the tile of OT_SVC_H8_REUSE_RT2");
+        end
+`endif
+        for (genvar gc = 0; gc < NT; gc = gc + 1) begin : g_chk_cc
+            if (SRXA[gc*4 +: 4] == 4'd1) begin : g_bad
+                initial $error("ot_s81_svc_attn_s: OT_SVC_CORE_COPY needs taps of at least 2");
+            end
+        end
+`endif
         if (SRXA != 64'd0 && (SRX < 2 || TREP == 0 || V != 1 || TEXT != 0 || BANDX != 0)) begin : g_bad_srxa
             initial $error("ot_s81_svc_attn_s: SRXA needs SRX >= 2, TREP != 0, V 1, TEXT 0, BANDX 0");
         end
@@ -937,7 +959,7 @@ module ot_s81_svc_attn_s #(
                 wire [TD*18-1:0] qk_x;
                 wire [SRXW-1:0]  zo;               // SRX > 0: this tile's stage-SRX bundle
                 if (SRX > 0) begin : g_bz
-                    localparam integer A = (SRXA[gk*4 +: 4] == 4'd0) ? SRX : SRXA[gk*4 +: 4];   // SVC-LO-STG tap
+                    localparam integer A = (SRXA[gk*4 +: 4] == 4'd0) ? SRX `OT_SVC_CC_N : SRXA[gk*4 +: 4] `OT_SVC_CC_N;   // SVC-LO-STG tap
                     localparam integer AZ = (SRXMUT == 5 && gk == NT - 1) ? ((A < SRX) ? A + 1 : A - 1) : A;
                     assign zo = srx_sv[(AZ*NT + gk)*SRXW +: SRXW];
                     wire [SRXW-1:0] zf_m = srx_sv[((A - 1)*NT + gk)*SRXW +: SRXW];   // SRXMUT 3 only
@@ -1079,7 +1101,7 @@ module ot_s81_svc_attn_s #(
                     ot_hdc_v41x_kreg #(.W(TRC), .R(0)) u_c (.clk(clk), .rst_n(rst_n),
                         .d({n_ld_mode, n_ld_w2v, n_ld_bank, n_ibank, n_ld_grp}), .q(cq));
                 end else begin : g_sx
-                    localparam integer A = (SRXA[gk*4 +: 4] == 4'd0) ? SRX : SRXA[gk*4 +: 4];   // SVC-LO-STG tap (0: SRX)
+                    localparam integer A = (SRXA[gk*4 +: 4] == 4'd0) ? SRX `OT_SVC_CC_N : SRXA[gk*4 +: 4] `OT_SVC_CC_N;   // SVC-LO-STG tap (0: SRX)
                     localparam integer SRXL_T = (SRXMUT == 2) ? ((SRXA != 64'd0 && A == 1) ? A + 1 : A - 1) : A;
                     // stage set (XSX > 0): the valid lines of all tiles start from one register each and carry equal values, so
                     // synthesis folds them into one chain unless every stage is a kept-hierarchy register
@@ -1159,7 +1181,7 @@ module ot_s81_svc_attn_s #(
     reg [TD-1:0] sck_ipad [0:63];
     integer sck_n = 0, sck_i, sck_h, sck_k, sck_d, sck_c, sck_g;
     integer sck_lq [0:15], sck_iq [0:15];
-    localparam integer SCK_A = (SRXA[3:0] == 4'd0) ? SRX : SRXA[3:0];   // tile 0's tap (SRXA 0: SRX)
+    localparam integer SCK_A = (SRXA[3:0] == 4'd0) ? SRX `OT_SVC_CC_N : SRXA[3:0] `OT_SVC_CC_N;   // tile 0's tap (SRXA 0: SRX)
     integer sck_q;
     always @(posedge clk) begin
         for (sck_q = 15; sck_q > 0; sck_q = sck_q - 1) begin sck_lq[sck_q] <= sck_lq[sck_q - 1]; sck_iq[sck_q] <= sck_iq[sck_q - 1]; end

@@ -135,3 +135,90 @@ module ot_s81c_attn_tile_hc_h8_rt2 #(parameter integer PAIR = 0) (
   end endgenerate
   assign ov=hv[0];assign oflt=hf|{8{af_out}};
 endmodule
+
+`ifdef OT_SVC_CORE_COPY
+// OT_SVC_CORE_COPY (SVC-RTL 12-25, default off): the last registers in front of the eight head cores stand once PER
+// CORE.  A 4 x 2 tile has no point nearer than about 560 um to its farthest core, and without this option the operand
+// bus (ib, 576 bits), iv, ibank, the load group and ld_w2v cross that way from ONE register per tile without a stop.
+// The parent (ot_s81_svc_attn_s) taps the transposer bundle, iv and the load controls ONE relay stage earlier
+// (a_k - 1); the stage taken away there stands here, beside each core.  So no output moves by a cycle, whatever a_k.
+// The load WORD keeps its tap a_k: it already has a register per core (u_load_stage / g_pr[p].g_c.u_ls).
+//   ld_v, ld_mode, ld_bank, ld_grp, ld_w2v, iv, ibank, ib : one edge EARLIER than at PAIR 3
+//   ld_w                                                  : as at PAIR 3
+// Registers added per tile: 8 x 594 per core (ib 576, ld_grp 8, ld_bank 3, ibank 3, ld_v, ld_mode, ld_w2v, iv), + 4 per tile.
+// Core and sender paths (g_h[g].u_c, u_load_stage, g_pr[p].g_c.u_ls, g_rst.*) are those of PAIR 3.
+// Negative controls: OT_SVC_CORE_COPY_MUT = 1 core 3 takes the operand bus without its register, 2 the load group of
+// core 3 without its register, 3 the load word's half select not delayed with the word.
+`ifndef OT_SVC_CORE_COPY_MUT
+`define OT_SVC_CORE_COPY_MUT 0
+`endif
+module ot_s81c_attn_tile_hc_h8_cc (
+ input wire clk,rst_n,ld_v,ld_mode,input wire[2:0]ld_bank,input wire[7:0]ld_grp,
+ input wire[1023:0]ld_w,input wire ld_w2v,iv,input wire[2:0]ibank,input wire[575:0]ib,
+ output wire ov,output wire[255:0]oy,output wire[7:0]oflt
+);
+ localparam integer MUT=`OT_SVC_CORE_COPY_MUT;
+ wire rx;wire[7:0]rq;
+ generate begin:g_rst
+  (* keep = "true" *) reg re;
+  (* keep = "true" *) reg[7:0]rp;
+  always@(posedge clk)begin re<=rst_n;rp<={8{rst_n}};end
+  assign rx=re;assign rq=rp;
+ end endgenerate
+ // Controls: the sequencer of ot_s81c_h8_rt2_load, one edge ahead of the load word and without its data path.
+ reg pending,af;reg[2:0]bank_s;reg[7:0]group_s;
+ wire bad_group=ld_mode&&(ld_grp[0]||ld_grp>8'd6);
+ wire av=pending||(ld_v&&!bad_group);wire am=pending||ld_mode;wire a2=(pending||ld_mode)?1'b1:ld_w2v;
+ wire[2:0]ab=pending?bank_s:ld_bank;wire[7:0]ag=pending?group_s:(ld_mode?{ld_grp[6:0],1'b0}:ld_grp);
+ always@(posedge clk)begin
+  if(!rx)begin pending<=0;af<=0;end
+  else begin
+   if(ld_v&&(pending||bad_group))af<=1;
+   pending<=!pending&&ld_v&&ld_mode&&!bad_group&&ld_w2v;
+  end
+  if(ld_v&&ld_mode&&!pending)begin bank_s<=ld_bank;group_s<={ld_grp[6:0],1'b0}+8'd2;end
+ end
+ // Load word at its own tap: the same half select, with the selects registered once.
+ function automatic[1023:0]expand(input[511:0]x);
+  expand=0;
+  for(integer row=0;row<4;row++)for(integer h=0;h<8;h++)
+   expand[16*(16*row+h)+:16]=x[16*(8*row+h)+:16];
+ endfunction
+ reg pend_q,mode_q,take_q;reg[511:0]second;
+ wire pend=(MUT==3)?pending:pend_q;
+ always@(posedge clk)begin
+  pend_q<=pending;mode_q<=ld_mode;take_q<=ld_v&&ld_mode&&!pending;
+  if(take_q)second<=ld_w[1023:512];
+ end
+ wire[1023:0]aw=pend?expand(second):(mode_q?expand(ld_w[511:0]):ld_w);
+ // One register per core for everything that has no register of its own on the way.
+ wire[7:0]xv,xm,x2,yv;wire[8*3-1:0]xb,yb;wire[8*8-1:0]xg;wire[8*576-1:0]yi;
+ for(genvar p=0;p<8;p++)begin:g_in
+  (* keep = "true" *) reg qv,qm,q2,jv;
+  (* keep = "true" *) reg[2:0]qb,jb;
+  (* keep = "true" *) reg[7:0]qg;
+  (* keep = "true" *) reg[575:0]ji;
+  always@(posedge clk)begin qv<=av;qm<=am;q2<=a2;jv<=iv;qb<=ab;jb<=ibank;qg<=ag;ji<=ib;end
+  assign xv[p]=qv;assign xm[p]=qm;assign x2[p]=q2;assign xb[3*p+:3]=qb;
+  assign xg[8*p+:8]=(MUT==2&&p==3)?ag:qg;
+  assign yv[p]=jv;assign yb[3*p+:3]=jb;assign yi[576*p+:576]=(MUT==1&&p==3)?ib:ji;
+ end
+ wire[7:0]sv,sm,s2;wire[8*3-1:0]sb;wire[8*8-1:0]sg;wire[8*1024-1:0]sw;
+ ot_s81c_hcore_load_stage u_load_stage(.clk(clk),.rst_n(rq[0]),.ld_v(xv[0]),.ld_mode(xm[0]),.ld_bank(xb[2:0]),.ld_grp(xg[7:0]),.ld_w(aw),.ld_w2v(x2[0]),.out_v(sv[0]),.out_mode(sm[0]),.out_bank(sb[2:0]),.out_grp(sg[7:0]),.out_w(sw[1023:0]),.out_w2v(s2[0]));
+ for(genvar p=1;p<8;p++)begin:g_pr
+  if(1)begin:g_c
+   (* keep = "true" *) ot_s81c_hcore_load_stage u_ls(.clk(clk),.rst_n(rq[p]),.ld_v(xv[p]),.ld_mode(xm[p]),.ld_bank(xb[3*p+:3]),.ld_grp(xg[8*p+:8]),.ld_w(aw),.ld_w2v(x2[p]),.out_v(sv[p]),.out_mode(sm[p]),.out_bank(sb[3*p+:3]),.out_grp(sg[8*p+:8]),.out_w(sw[1024*p+:1024]),.out_w2v(s2[p]));
+  end
+ end
+ wire[7:0]hv,hf;
+ for(genvar g=0;g<8;g++)begin:g_h
+  wire[63:0]wp;
+  for(genvar w=0;w<2;w++)for(genvar j=0;j<2;j++)begin:g_wp
+   assign wp[16*(2*w+j)+:16]=sw[1024*g+w*512+16*(16*j+g)+:16];
+  end
+  ot_s81c_attn_hcore u_c(.clk(clk),.rst_n(rq[g]),.gid(8'(g)),.ld_v(sv[g]),.ld_mode(sm[g]),.ld_bank(sb[3*g+:3]),.ld_grp(sg[8*g+:8]),.ld_w(sw[1024*g+:512]),.ld_wp(wp),.ld_w2v(s2[g]),.iv(yv[g]),.ibank(yb[3*g+:3]),.ib(yi[576*g+:576]),.ov(hv[g]),.oy(oy[32*g+:32]),.oflt(hf[g]));
+ end
+ reg af_q;always@(posedge clk)af_q<=af;
+ assign ov=hv[0];assign oflt=hf|{8{af_q}};
+endmodule
+`endif
