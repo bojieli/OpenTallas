@@ -272,6 +272,7 @@ def core_obs(t):
 # windows in every instance (12.2a1 type identity).  A window over a planned hard core is NOT opened (the core's
 # OBS stays): that site needs an in-core pushdown island (12.2a1), reported as island_in_core.
 ISLAND_CELL_UM = (1.62, 0.27)     # BUFx24_ASAP7_75t_R footprint (die_clock_mesh BUF_W x ROW_Y)
+ISLAND_BODY_MAX_UM = (2.052, 0.27)  # CKINVDCx20_ASAP7_75t_R, the widest die clock cell (--clock-cell inv*)
 ISLAND_SNAP_UM = 0.5              # die_clock_128.SITE_SNAP_UM: plan site -> placed cell
 ISLAND_MARGIN_UM = 0.25           # pin stack pads (M2 0.019) + OBS spacing, rounded up
 ISLAND_GRID_UM = (0.054, 0.27)    # site width / row height (ASAP7 7.5T)
@@ -1512,13 +1513,13 @@ def clock_site(P):
     if BAY_DME and BAY_MAPS:
         import clock_bay_legal
         site.bay = clock_bay_legal.BayNear(P, BAY_MAPS)
-    w, h = ISLAND_CELL_UM
     if DME_ACTUAL_MAX_UM is None and not CLOCK_BODY_SITES:
         # a die clock island (channel with clock_channel true) has rows and supply only inside its rectangle: the whole cell
-        # must lie in it, not just its lower-left corner (in_part's 0.5 um margin let a 1.62-um cell stick out 1.12 um)
+        # must lie in it, not just its lower-left corner (in_part's 0.5 um margin let a 2.052-um inverter stick out 1.55 um)
         isl = {tuple(c["rect_um"]) for c in P.die.get("channels", []) or [] if c.get("rect_um") and c.get("clock_channel") is True}
-        site.parts = [(a, b, c - max(0.0, w - 0.5), d - max(0.0, h - 0.5)) if (a, b, c, d) in isl else (a, b, c, d) for a, b, c, d in site.parts]
+        site.parts = [(a, b, c - (ISLAND_BODY_MAX_UM[0] - 0.5), d - max(0.0, ISLAND_BODY_MAX_UM[1] - 0.5)) if (a, b, c, d) in isl else (a, b, c, d) for a, b, c, d in site.parts]
         return site
+    w, h = ISLAND_CELL_UM
     site.parts = [(a,b,c-w,d-h) for a,b,c,d in site.parts]
     site.forb = [(r[0]-w,r[1]-h,*r[2:]) for r in site.forb]
     site.idx = {}
