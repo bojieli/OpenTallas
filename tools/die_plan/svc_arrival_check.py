@@ -12,7 +12,9 @@ What blocks (die s81; SVC-SCHED/GATE2 12-04):
  * ROOT_GO_UNPROVEN (the E/W GO offset of the root node: no authenticated producer receipt) is reported and does NOT
    refuse adoption; it means svc functional sign-off / count is not proven (record field functional_signoff_ok).
  * any other event: report only.
-Not checked here: the P.V / return-tree windows (rs_pvslot*), the compiler dates, equal latency inside the attention
+Checked for the P.V return tree: equal added delay of all owners of a half (SVC_PV_UNEQUAL).  The SO gather words leave the same slices without passing the
+padded P.V output, so each slice is dated by its own stretches (record field so_paths): they must add up to the slice's P.V drift
+(SVC_SO_PATH; the hardware does not report a gather word one cycle off).  Not checked here: the rs_pvslot* windows themselves, the compiler dates, equal latency inside the attention
 engines of the two cores, and added stages inside the dn / sx paths of a core (INTERNAL_HOP and FX are constants).
 
 The score exchange (dsdv_svc_sx / dsdv_svc_sx_hrow) is a static schedule: a node adds operand a + operand b when they
@@ -62,6 +64,10 @@ import os
 import re
 import sys
 from pathlib import Path
+
+if not Path(__file__).with_name("svc_cycles.py").is_file():      # publish_apply sends both files into one folder; in the repository it lies with the compiler
+    sys.path.append(str(Path(__file__).resolve().parents[1] / "s81_dv/layer_prog"))
+import svc_cycles  # noqa: E402  (per-slice stretches of the SO dates: one derivation for the bind and the compiler)
 
 INTERNAL_HOP, FX = 5, 5
 ROOT = "ROOT_GO_UNPROVEN"
@@ -288,6 +294,9 @@ def load_roles(src):
         body = rst[rst.index("function automatic [9:0] rs_pvslot_all"):]
         body = body[:body.index("endfunction")]
         pvs = {int(s): int(v) for s, v in re.findall(r"4'd(\d+):\s*rs_pvslot_all = 10'd(\d+)", body)}
+    else:                                                 # no OT_SVC_ALLQ: the per-stage owners, index {st, sid}
+        pvs = {int(i) & 15: int(v) for i, v in re.findall(r"6'd(\d+):\s*rs_pvslot = 8'd(\d+)", rst)}
+    need(any(s < 8 for s in pvs) and any(s >= 8 for s in pvs), "rs role ROM: no P.V drain slots for both halves")
     files = [str(rsf), str(sxf)]
     return dict(rs=rs, sx=sx, hop=hop, pvs=pvs, files=files,
                 sha256={f: hashlib.sha256(Path(f).read_bytes()).hexdigest() for f in files})
@@ -320,8 +329,10 @@ def nbits(ranges):
 
 
 def read_lanes(bg, links):
-    """(words, seams, other): words[(kind,a,b)] = {(asbuilt, landed): bits}; seams[(s,'in'|'out')] likewise"""
+    """(words, seams, other): words[(kind,a,b)] = {(asbuilt, landed): bits}; seams[(s,'in'|'out'|'pv')] likewise"""
     cells, seams, other = {}, {}, []
+    # the att half's P.V output word (pv_ov + pv_od) is its own seam class 'pv'
+    pvsrc = pv_out_sources(bg)
     for g in bg["landing"]:
         gm = {}
         for m in g["members"]:
@@ -337,6 +348,8 @@ def read_lanes(bg, links):
                 c[key] = c.get(key, 0) + w
             elif a == b and g["sink_part"] != g["src_part"] and g["sink_part"].startswith("svc_"):
                 way = "in" if ".u_att." in g["sink"] else "out" if ".u_att." in m["source"] else None
+                if way == "out" and m["source"] in pvsrc:
+                    way = "pv"
                 if way:
                     c = seams.setdefault((b, way), {})
                     c[key] = c.get(key, 0) + w
@@ -365,10 +378,35 @@ def read_lanes(bg, links):
     return words, seams, other
 
 
+def pv_out_sources(bg):
+    """Source cells of the att half's P.V output word: pv_od[512:0] = the driver of u_den_stamp.pv_d (cell $n of the att half's
+    port gates), pv_ov = the 1-bit cell $n-1 (dsdv_svc_att lists pv_ov directly before pv_od).  run() needs 514 bits per cut slice."""
+    out, one = set(), set()
+    for g in bg["landing"]:
+        for m in g["members"]:
+            if ".u_att." not in m["source"]:
+                continue
+            if re.fullmatch(r"u_rsv_\d\d(\.u)*\.u_den_stamp", g["sink"]) and m["sink_port"] == "pv_d":
+                out.add(m["source"])
+            elif nbits(m["sink_bits"]) == 1:
+                one.add(m["source"])
+    for src in list(out):
+        cm = re.fullmatch(r"(.*\.u_att\.\$)(\d+)(\.Y)", src)
+        v = cm and f"{cm.group(1)}{int(cm.group(2)) - 1}{cm.group(3)}"
+        if v in one:
+            out.add(v)
+    return out
+
+
+def nbits_of(stages):
+    return sum(stages.values())
+
+
 # ------------------------------------------------------------------ arrival
 class Model:
-    def __init__(self, roles, lane, cut, sin, sout, e_off=0):
+    def __init__(self, roles, lane, cut, sin, sout, e_off=0, spv=None):
         self.rs, self.sx, self.lane, self.cut, self.sin, self.sout = roles["rs"], roles["sx"], lane, cut, sin, sout
+        self.spv = sout if spv is None else spv          # att -> rs seam of the P.V output word alone
         self.e_off = e_off
         self._cs = {}
 
@@ -450,7 +488,7 @@ class Model:
         return self.scatter_in(s, ts - 1) if ts <= 4 else self.node_lane(s)
 
     def pv_at_entry(self, s, pvs):
-        t = self.share(s)[0] + pvs + self.cut[s] + self.sout[s]
+        t = self.share(s)[0] + pvs + self.cut[s] + self.spv[s]
         cur = s
         while (self.rs[cur] >> 8) & 7:
             p = nbr(cur, ((self.rs[cur] >> 8) & 7) - 1)
@@ -527,22 +565,24 @@ def run(bind, tree, baseline="bound", e_off=None, use_go_file=True):
         st = words[(kind, a, b)]
         return val(*max(st, key=st.get))            # a torn word is already an E1 error; majority bits for E2
 
-    cores, cut, sin, sout = {}, {}, {}, {}
+    cores, cut, sin, sout, spv = {}, {}, {}, {}, {}
     for s in range(16):
         core, att, depth = cut_of(src, types[s])
         cores[s] = dict(type=types[s], core=core, att=att, cut_d=depth)
         cut[s] = depth
-        for way, d in (("in", sin), ("out", sout)):
+        for way, d in (("in", sin), ("out", sout), ("pv", spv)):
             st = seams.get((s, way))
             d[s] = val(*max(st, key=st.get)) if st else 0
+        if (s, "out") in seams:                       # a cut slice whose P.V word is not found = cannot determine
+            need(nbits_of(seams.get((s, "pv"), {})) == 514, f"slice {s:02d}: P.V output word is not 514 bits at the att seam")
         need(((s, "in") in seams) == ((s, "out") in seams), f"slice {s:02d}: one-way att seam in bus_groups")
-        cores[s].update(seam_in=sin[s], seam_out=sout[s])
+        cores[s].update(seam_in=sin[s], seam_out=sout[s], seam_pv=spv[s])
 
     src_off = "--go-offset" if e_off is not None else None
     gof = bind / "svc_go_arrival.json"
     if use_go_file and e_off is None and gof.is_file():
         e_off, src_off = int(json.loads(gof.read_text())["e_minus_w"]), str(gof)
-    m = Model(roles, lane, cut, sin, sout, e_off or 0)
+    m = Model(roles, lane, cut, sin, sout, e_off or 0, spv)
     nodes = m.nodes()
     errors, undet = [], []
     for n in nodes:
@@ -567,6 +607,27 @@ def run(bind, tree, baseline="bound", e_off=None, use_go_file=True):
     zero = {s: 0 for s in range(16)}
     nominal = roles["hop"] - INTERNAL_HOP
     m0 = Model(roles, lambda k, a, b: nominal, zero, zero, zero, 0)
+    pv = {s: m.pv_at_entry(s, v) - m0.pv_at_entry(s, v) for s, v in sorted(roles["pvs"].items())}
+    pv_lat = {}
+    for half, own in (("W", [s for s in pv if s < 8]), ("E", [s for s in pv if s >= 8])):
+        # the return tree merges without arbitration and the compiler books ONE P.V latency: every owner of a half
+        # must arrive with the same delay (windows are back to back, and exchange words interleave in them)
+        if len({pv[s] for s in own}) > 1:
+            errors.append(dict(code="SVC_PV_UNEQUAL", half=half, drift={f"{s:02d}": pv[s] for s in own}))
+        elif own:
+            pv_lat[half] = pv[own[0]]
+    # the SO gather dates: per-slice stretches from the same lanes, derived apart from pv_drift (layer_prog/svc_cycles.py, which
+    # the compiler reads).  The derivation counts lanes on top of the RTL's own hop, so it holds for the hop ROM of that depth only
+    lanes = {f"{k}_{a:02d}_{b:02d}": lane(k, a, b) for k, a, b in sorted(words)}
+    slices = {f"{s:02d}": cores[s] for s in cores}
+    so_paths = None
+    if roles["hop"] == INTERNAL_HOP:
+        try:
+            so_paths = svc_cycles.paths_of(dict(lanes=lanes, slices=slices))
+            bad = svc_cycles.path_mismatches(so_paths, {f"{s:02d}": v for s, v in pv.items()})
+        except (KeyError, ValueError) as e:
+            bad = [f"{type(e).__name__}: {e}"]
+        errors += [dict(code="SVC_SO_PATH", why=b) for b in bad]
     verdict = "FAIL" if errors else "UNDETERMINED" if undet else "PASS"
     # no authenticated producer receipt for the E/W GO offset exists: a given offset is a model, never a proof
     return dict(schema="opentallas.die_plan.svc_arrival.v1", verdict=verdict, baseline=baseline, bind=str(bind),
@@ -575,9 +636,9 @@ def run(bind, tree, baseline="bound", e_off=None, use_go_file=True):
                 tree=str(tree), rom_hop=roles["hop"], rom_files=roles["files"],
                 e_minus_w=e_off, e_minus_w_source=src_off,
                 misaligned_nodes=sum(n["status"] == "MISMATCH" for n in nodes), torn_words=len(torn),
+                pv_drift={f"{s:02d}": v for s, v in pv.items()}, pv_lat_add=pv_lat,
                 errors=errors, undetermined=undet, nodes=nodes, torn=torn, other_unequal_svc_sinks=other,
-                slices={f"{s:02d}": cores[s] for s in cores},
-                lanes={f"{k}_{a:02d}_{b:02d}": lane(k, a, b) for k, a, b in sorted(words)},
+                slices=slices, lanes=lanes, so_paths=so_paths,
                 census=census(tree, roles, m, m0))
 
 
@@ -609,12 +670,20 @@ def stop_findings(rep):
     torn = list(rep.get("torn") or [])
     nodes = [n for n in rep.get("nodes") or [] if n.get("status") == "MISMATCH"]
     nodes += [e for e in rep.get("errors") or [] if e.get("code") == "SVC_ARRIVAL_MISMATCH" and e.get("a") is None]   # per-node errors repeat the MISMATCH nodes
+    nodes += [e for e in rep.get("errors") or [] if e.get("code") == "SVC_PV_UNEQUAL"]      # unequal P.V delay of a half: words collide at a merge
+    nodes += [e for e in rep.get("errors") or [] if e.get("code") == "SVC_SO_PATH"]         # a gather word beside its date: silent in hardware
     return torn, nodes
 
 
 def stop_lines(torn, nodes):
     out = [f"SVC_TORN_WORD {t['word']}: stage counts {t['stages']}" for t in torn]
     for n in nodes:
+        if n.get("code") == "SVC_PV_UNEQUAL":
+            out.append(f"SVC_PV_UNEQUAL half {n['half']}: P.V arrival drift per owner {n['drift']} (must be equal)")
+            continue
+        if n.get("code") == "SVC_SO_PATH":
+            out.append(f"SVC_SO_PATH {n['why']}")
+            continue
         out.append(f"SVC_MISALIGNED_NODE sid {n.get('sid')} a {n.get('a')} b {n.get('b')} diff {n.get('diff')}"
                    + (f" required_e_minus_w {n['required_e_minus_w']}" if n.get("required_e_minus_w") else ""))
     return out
@@ -648,6 +717,12 @@ def bind_check(out, tree, plan_sha256, allow=None, scoped=False):
     path = Path(out) / "bind_svc_arrival.json"
     path.unlink(missing_ok=True)
     path.write_text(json.dumps(rep, indent=1) + "\n")
+    # the compiler's cycles table of this plan; only from a bind without findings, never from an overridden or scoped one
+    tpath = Path(out) / "svc_cycles.json"
+    tpath.unlink(missing_ok=True)
+    table = None if lines or cannot or scoped else svc_cycles.bind_table(rep, plan_sha256)
+    if table is not None:
+        tpath.write_text(json.dumps(table, indent=1) + "\n")
     res = {k: rep.get(k) for k in ("verdict", "adoption_ok", "conditions", "misaligned_nodes", "torn_words")}
     res.update(override=override, stop=rep["stop"], open_die_obligation=rep.get("open_die_obligation"),
                undetermined_reasons=rep["undetermined_reasons"])
@@ -803,7 +878,8 @@ def main(argv=None):
     for u in rep.get("undetermined", []):
         print("  ", u["code"], u.get("reason") or f"sid {u['sid']} needs e_minus_w {u['required_e_minus_w']}")
     for e in rep.get("errors", []):
-        print("  ", e["code"], f"sid {e['sid']:02d} a {e['a']} b {e['b']} diff {e['diff']}" if "sid" in e else f"{e['word']} {e['stages']}")
+        print("  ", e["code"], f"sid {e['sid']:02d} a {e['a']} b {e['b']} diff {e['diff']}" if "sid" in e else
+              e["why"] if "why" in e else f"half {e['half']} added delay per owner {e['drift']}" if "half" in e else f"{e['word']} {e['stages']}")
     if allowed:
         print(f"OVERRIDE torn words allowed: {len(torn)} words, {len(nodes)} nodes")
         return 0

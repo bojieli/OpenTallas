@@ -1,0 +1,209 @@
+"""Per-plan lane cycles of the S81 svc programme (table made by the die plan owner, schema opentallas.s81.svc_cycles.v2).
+
+The svc dates in lower_svc.py are measured on lanes of nominal length.  A placed die adds relay stations to the GO, P and
+P.V lanes, so the same programme arrives later: per half (W = slices 0..7 behind u_rsv_05, E = slices 8..15 behind
+u_rsv_11).  The table names those added cycles for ONE plan; this module reads it and never holds a number of its own.
+
+  adds   PIO / P_ARR (P path, both halves) and PV_LAT_W / PV_LAT_E (P.V return): one value per half is enough, the owner
+         slices of a half are padded to the same return
+  paths  per slice, the added cycles of each stretch of its way: dn (entry -> slice), in / out (into and out of the
+         attention block), pv (its P.V output), rt (P.V / SO return tree, slice -> entry), up (done tree).  The SO rows do
+         not pass the padded P.V output, so their dates differ from slice to slice: written after in + out, at the entry
+         after dn + rt, reported done after dn + up.
+         paths_of() makes this section from the res.json of tools/die_plan/svc_arrival_check.py.
+
+It refuses (ValueError) when
+  * the table was made for another plan than the bound one (sha256 of the uncompressed plan json bytes);
+  * an owner slice of a half does not return its P.V after exactly the half's latency.  The hardware does not catch every
+    case: with one owner one cycle off, 4 of 32 cases gave wrong P.V words and no fault (slices 4 and 10 early, 2 and 15
+    late, RTL bench SVC-PV 12-24), so this check is the only guard;
+  * the GO reaches the two halves at different cycles (e_minus_w), which no bench has covered;
+  * a slice's own stretches do not add up to its P.V return (dn + in + pv + rt);
+  * the job is not the H8 programme with the SO gather, the only one simulated on placed lanes.
+"""
+import gzip
+import hashlib
+import json
+from pathlib import Path
+
+SCHEMA = 'opentallas.s81.svc_cycles.v2'
+HALVES = ('W', 'E')
+ENTRY_HALF = {'u_rsv_05': 'W', 'u_rsv_11': 'E'}
+ADDS = ('PV_LAT_W', 'PV_LAT_E', 'PIO', 'P_ARR')
+SIDS = [f'{i:02d}' for i in range(16)]
+PATH = ('dn', 'in', 'out', 'pv', 'rt', 'up')
+
+
+def sid_half(sid):
+    return 'W' if int(sid) < 8 else 'E'
+
+
+def plan_sha(path):
+    b = Path(path).read_bytes()
+    return hashlib.sha256(gzip.decompress(b) if b[:2] == b'\x1f\x8b' else b).hexdigest()
+
+
+def _count(name, v):
+    if type(v) is not int or v < 0:
+        raise ValueError(f'svc cycles table: {name} = {v!r} is not a count of added cycles')
+    return v
+
+
+def check_drift(adds, drift):
+    """every owner slice returns its P.V after its half's latency, to the cycle"""
+    if sorted(drift) != SIDS:
+        raise ValueError(f'svc cycles table: pv_drift names slices {sorted(drift)}, not 00..15')
+    bad = [f'slice {s}: {v} cycles, half {sid_half(s)} is dated {adds["PV_LAT_" + sid_half(s)]}'
+           for s, v in sorted(drift.items()) if v != adds['PV_LAT_' + sid_half(s)]]
+    if bad:
+        raise ValueError('svc cycles table: P.V return differs inside a half (wrong words, no fault in hardware): '
+                         + '; '.join(bad))
+
+
+def check_paths(paths, drift):
+    if sorted(paths) != SIDS:
+        raise ValueError(f'svc cycles table: paths names slices {sorted(paths)}, not 00..15')
+    for s in SIDS:
+        if set(paths[s]) != set(PATH):
+            raise ValueError(f'svc cycles table: paths of slice {s} has {sorted(paths[s])}, expected {sorted(PATH)}')
+        for k in PATH:
+            _count(f'paths {s} {k}', paths[s][k])
+    bad = path_mismatches(paths, drift)
+    if bad:
+        raise ValueError('svc cycles table: ' + '; '.join(bad))
+
+
+def path_mismatches(paths, drift):
+    """the slices of drift whose own stretches do not add up to their P.V return.  An SO gather word is dated from these
+    stretches, and one that arrives a cycle beside its date raises no fault in hardware (RTL bench SVC-PV 12-24)"""
+    out = []
+    for s in sorted(drift):
+        tot = sum(paths[s][k] for k in ('dn', 'in', 'pv', 'rt'))
+        if tot != drift[s]:
+            out.append(f'slice {s} dn + in + pv + rt = {tot}, its P.V returns after {drift[s]}')
+    return out
+
+
+def paths_of(res):
+    """the paths section from a svc_arrival_check res.json (its lanes and slices records).  The dn, return and done trees
+    of a half have the same edges; a slice's parent is the source of its dn lane (the entries 05 / 11 have none)."""
+    lane = {}
+    for k, v in res['lanes'].items():
+        kind, a, b = k.split('_')
+        lane[kind, a, b] = v
+    parent = {b: a for kind, a, b in lane if kind == 'dn'}
+    out = {}
+    for s in SIDS:
+        r, c, dn, rt, up = res['slices'][s], s, 0, 0, 0
+        while c in parent:
+            dn += lane['dn', parent[c], c]
+            rt += lane['pr', c, parent[c]]
+            up += lane['up', c, parent[c]]
+            c = parent[c]
+        if c != ('05' if int(s) < 8 else '11'):
+            raise ValueError(f'slice {s} does not reach its entry (ends at {c})')
+        out[s] = {'dn': dn, 'in': r['cut_d'] + r['seam_in'], 'out': r['cut_d'] + r['seam_out'],
+                  'pv': r['cut_d'] + r['seam_pv'], 'rt': rt, 'up': up}
+    return out
+
+
+def bind_table(res, plan_sha256):
+    """the cycles table as far as a bind knows it, or None.  PIO, P_ARR and the E - W GO offset are measured, not bound:
+    they stay null, and load() refuses the table until they are filled in"""
+    lat, drift = res.get('pv_lat_add') or {}, res.get('pv_drift') or {}
+    if set(lat) != set(HALVES) or sorted(drift) != SIDS or not res.get('so_paths'):
+        return None
+    return dict(schema=SCHEMA, plan=None, plan_sha256=plan_sha256, e_minus_w=res.get('e_minus_w'),
+                adds=dict(PV_LAT_W=lat['W'], PV_LAT_E=lat['E'], PIO=None, P_ARR=None), pv_drift=drift,
+                paths=res['so_paths'], source='svc_arrival_check.py at the bind')
+
+
+def load(table, plan):
+    """the validated table for the bound plan file"""
+    raw = Path(table).read_bytes()
+    t = json.loads(raw)
+    if t.get('schema') != SCHEMA:
+        raise ValueError(f'svc cycles table {table}: schema {t.get("schema")!r}, expected {SCHEMA}')
+    have = plan_sha(plan)
+    if t.get('plan_sha256') != have:
+        raise ValueError(f'svc cycles table {table} is for plan {t.get("plan_sha256")}, the bound plan {plan} is {have}')
+    adds = t.get('adds') or {}
+    if set(adds) != set(ADDS):
+        raise ValueError(f'svc cycles table: adds {sorted(adds)}, expected {sorted(ADDS)}')
+    for k in ADDS:
+        _count(k, adds[k])
+    if t.get('e_minus_w') != 0:
+        raise ValueError(f'svc cycles table: GO reaches E {t.get("e_minus_w")!r} cycles after W; only 0 is simulated')
+    check_drift(adds, t.get('pv_drift') or {})
+    paths = t.get('paths') or {}
+    check_paths(paths, t['pv_drift'])
+    return dict(adds=adds, paths=paths, plan=t.get('plan'), plan_sha256=have, provisional=bool(t.get('provisional')),
+                table_sha256=hashlib.sha256(raw).hexdigest())
+
+
+def add(cyc, name):
+    """an added date of the P path, 0 without a table"""
+    return 0 if cyc is None else cyc['adds'][name]
+
+
+def so_path(cyc, sid):
+    """added cycles of slice sid's SO rows: write (operand row -> o row, at the slice), dn (entry -> slice), rt (gather
+    word -> entry), up (done -> entry); 0 without a table"""
+    if cyc is None:
+        return dict(write=0, dn=0, rt=0, up=0)
+    p = cyc['paths'][f'{int(sid):02d}']
+    return dict(write=p['in'] + p['out'], dn=p['dn'], rt=p['rt'], up=p['up'])
+
+
+def half_first(cyc, pv_first):
+    """nominal first P.V word at the entries -> the cycle at each half's entry"""
+    return {h: pv_first + (0 if cyc is None else cyc['adds']['PV_LAT_' + h]) for h in HALVES}
+
+
+def go_dates(w):
+    """the PO / PVO / PIO fields of an emitted GO word (spec [47:0], dsdv_svc_att.sv) -- what the hardware will use"""
+    return dict(po=w & 0xFFFF, pvo=(w >> 16) & 0xFFFF, pio=(w >> 32) & 0xFFFF)
+
+
+def pass_dates(s):
+    """a schedule of lower_svc -> its passes as check_schedule wants them, dates decoded from the emitted GO words"""
+    out = []
+    for p in s.get('passes') or [s]:
+        name = 'GO' if 'k' not in p or p['k'] == 0 else f'GO.{p["k"]}'
+        (cycle, w), = s['frame_words'][name]
+        out.append(dict(go=cycle, pv={h: [p['pv_first_half'][h], p['pv_last_half'][h]] for h in HALVES}, **go_dates(w)))
+    return out
+
+
+def check_schedule(table, ref, got):
+    """compare a dated programme with the same job's programme without a table.  Reads the table file again and derives the
+    expected difference per pass, so an error in the scheduler's own sums does not hide itself.
+    ref / got: list of passes {go, po, pvo, pio (decoded from the emitted GO word), pv: {half: [first, last]}}"""
+    a = json.loads(Path(table).read_text())['adds']
+    err = []
+    if len(ref) != len(got):
+        err.append(f'{len(got)} passes, {len(ref)} without the table')
+    for k, (r, g) in enumerate(zip(ref, got)):
+        move = dict(pio=a['PIO'], po=a['PIO'] + a['P_ARR'], pvo=a['PIO'] + a['P_ARR'])
+        for f, m in move.items():
+            if g[f] != r[f] + m:
+                err.append(f'pass {k} {f.upper()} {g[f]}, table gives {r[f] + m}')
+        for h in HALVES:
+            for i, end in enumerate(('first', 'last')):
+                exp = r['pv'][h][i] - r['go'] + move['pvo'] + a['PV_LAT_' + h]
+                if g['pv'][h][i] - g['go'] != exp:
+                    err.append(f'pass {k} half {h} {end} P.V word GO + {g["pv"][h][i] - g["go"]}, table gives GO + {exp}')
+    if err:
+        raise ValueError('svc cycles: programme dates differ from the table: ' + '; '.join(err))
+
+
+def main(argv=None):
+    import argparse
+    ap = argparse.ArgumentParser(description='print the "paths" section of a cycles table from svc_arrival_check res.json')
+    ap.add_argument('res')
+    paths = paths_of(json.loads(Path(ap.parse_args(argv).res).read_text()))
+    print(json.dumps(paths, indent=1))
+
+
+if __name__ == '__main__':
+    main()

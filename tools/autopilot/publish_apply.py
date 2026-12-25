@@ -251,6 +251,13 @@ def bind_check_full(obj, run=subprocess.run):
 
 # SVC-SCHED/GATE2 12-04: S81 static svc schedule.  The check runs on a candidate host (plans and bind live there) from the
 # sources of THIS checkout, sent on stdin, so a host runtime that does not carry them yet cannot skip it.
+SVC_SOURCES = {"svc_arrival_check.py": "die_plan", "gate_scope.py": "die_plan", "svc_cycles.py": "s81_dv/layer_prog"}      # every module the check imports, folder under tools/
+
+
+def svc_sources():
+    return {n: (HERE.parent / d / n).read_text() for n, d in SVC_SOURCES.items()}
+
+
 SVC_BOOT = r"""
 import json, sys, tempfile
 from pathlib import Path
@@ -282,9 +289,8 @@ def svc_check(obj, live, run=subprocess.run):
     base = live["plan"] if os.path.isabs(live["plan"]) else str(Path(live.get("src") or "") / live["plan"])
     kr = A.marker_kit_rtl(m)
     hosts = list((m.get("config") or {}).get("gen_hosts") or m.get("hosts") or live.get("gen_hosts") or [])
-    dp = HERE.parent / "die_plan"
     payload = json.dumps(dict(bind=kr.get("bind_out") or "/nonexistent-no-bind", tree=tree, base_plan=base, plan=plan,
-                              sources={n: (dp / n).read_text() for n in ("svc_arrival_check.py", "gate_scope.py")}))
+                              sources=svc_sources()))
     err = []
     for h in hosts:
         p = run(["ssh", "-o", "BatchMode=yes", "-o", "ControlPath=none", "-o", "ConnectTimeout=15", h,
