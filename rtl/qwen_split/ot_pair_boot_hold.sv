@@ -8,6 +8,10 @@
 //              edges of the same forwarded clock later (ot_pair_ckrst_rx FLUSH + synchroniser + reset spine); HOLD must exceed it.
 //   req_i      request, one or more cycles; kept until it can go out.  go_o: one cycle, one edge after both conditions hold.
 // rom_rst_n low again (soft reset) restarts the count and keeps an open request; rst_n low drops it.
+// rom_rst_n is this die's own register, in this clock: nothing crosses a clock domain here, and the ROM die sends no "out of reset" level
+// back (no bump for it).  The count is exact because the ROM die runs on this die's forwarded clock.
+// LIMIT: the request isn't repeated.  The HOST's soft reset takes link and ROM reset low together and asks again, that works; a reset of
+// the ROM die ALONE after the start leaves the link stopped until the HOST runs a soft reset.
 // Default off: nothing instantiates this module until a plan row asks for it.
 // =====================================================================================================================
 module ot_pair_boot_hold #(parameter integer HOLD = 2048) (

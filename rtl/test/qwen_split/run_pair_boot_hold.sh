@@ -13,7 +13,9 @@ one() { local g; g=$(timeout 60 vvp -n "$O/$1.vvp" "${@:3}" < /dev/null | tee -a
 : > "$O/log"
 for c in "100 3000 1 0" "100 3000 50 0" "3000 3000 1 0" "3400 3000 1 0" "5046 3000 1 0" "5047 3000 1 0" "5048 3000 1 0" "5049 3000 1 0" "5050 3000 3 0" "8000 3000 1 0" "100 3000 1 1" "3300 3000 1 1" "3710 3000 1 1"; do
   read -r q r l s <<< "$c"; one new PASS +REQ=$q +REL=$r +LEN=$l +SOFT=$s; done
-one old PASS +REQ=8000 +REL=3000
+for q in 100 3400 6000; do one new PASS +REQ=$q +REL=3000 +FULL=1; one new PASS +REQ=$q +REL=3000 +ROMONLY=1; done
+one old PASS +REQ=7000 +REL=3000
+one old FAIL +REQ=7000 +REL=3000 +FULL=1
 one old FAIL +REQ=100 +REL=3000
 one old FAIL +REQ=3400 +REL=3000
 one short FAIL +REQ=100 +REL=3000
