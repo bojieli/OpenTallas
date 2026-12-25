@@ -3,11 +3,12 @@ none of the new stages; only the kits showed it, by an unconnected input l_th.  
 
 Before the netlist is read, the bind selects the sources again, from its own tree and manifest, and compares
     sources     by content: every file the elaboration would read now against the checksums in OUT/asbuilt_sources.json (paths do not matter, the record may name another tree)
+    includes    every file those pull in with `include, transitively, against `includes` of the record
     settings    defines, top, dissolve ... : asbuilt_sources.json `settings`; an older record has them in OUT/asbuilt.ys
 and, on the netlist itself, every port the modules of the tree declare against the elaborated modules.
 
     stop     a difference; a port of the tree the elaborated module lacks, or the other way round
-    report   no record, or one without checksums or settings: NOT CHECKED, never "clean"; the port check still runs
+    report   no record, or one without checksums, included files or settings: NOT CHECKED, never "clean"; the port check still runs
     trial    bind.py --trial: no stop, OUT/DO_NOT_COUNT_OLD_ELABORATION.json marks the bind and its kits"""
 import hashlib
 import json
@@ -28,20 +29,21 @@ def _sha(p):
 
 
 def current(ab, base):
-    """{sha256: path} of the files an elaboration of this manifest reads in this tree now"""
+    """-> {sha256: path} of the files an elaboration of this manifest reads in this tree now, and the same of the files they include"""
     with tempfile.TemporaryDirectory(prefix="elab_fresh_") as td:
         ab = dict(ab, netlist=E.stage_netlists(ab, base, Path(td)))
         tops, full, lib, _rec = E.plan_sources(ab, base, None, shim_dir=Path(td))
-        return {_sha(f): (str(f) if not str(f).startswith(td) else "generated " + Path(f).name) for f in tops + full + lib}
+        text = lambda f: str(f) if not str(f).startswith(td) else "generated " + Path(f).name      # noqa: E731
+        return {_sha(f): text(f) for f in tops + full + lib}, {h: text(f) for f, h in E.include_files(tops + full + lib)[0].items()}
 
 
 def _short(paths):
     return Path(str(paths)).name
 
 
-def sources(rec, now):
-    """-> lines, one per file that differs.  A file is its content; names only pair old and new for the text"""
-    old = {h: p for p, h in (rec.get("sha256") or {}).items() if Path(p).name != E.KEEP_TOP}
+def sources(old, now, what="source"):
+    """old: {path: sha256} of the record, now: {sha256: path} -> lines, one per file that differs.  A file is its content; names only pair old and new for the text"""
+    old = {h: p for p, h in (old or {}).items() if Path(p).name != E.KEEP_TOP}
     gone, new = {h: old[h] for h in old if h not in now}, {h: now[h] for h in now if h not in old}
     by = {}
     for h, p in gone.items():
@@ -52,7 +54,7 @@ def sources(rec, now):
     for name, (a, b) in sorted(by.items()):
         o, n = ", ".join(sorted(h[:12] for h, _ in a)), ", ".join(sorted(h[:12] for h, _ in b))
         where = (b or a)[0][1]
-        out.append(f"source {name}: elaborated {o or 'without it'}, the tree of this bind has {n or 'none / does not read it'} ({where})")
+        out.append(f"{what} {name}: elaborated {o or 'without it'}, the tree of this bind has {n or 'none / does not read it'} ({where})")
     return out
 
 
@@ -107,13 +109,19 @@ def check_record(out, ab, base):
         return res
     if rec.get("sha256"):
         try:
-            now = current(ab, base)
+            now, inc = current(ab, base)
         except (E.ElabError, OSError) as e:
             res["stop"].append(f"{CLASS} this tree and manifest cannot be elaborated: {e}")
             return res
         res["sources"] = len(now)
-        res["stop"] += [f"{CLASS} {x}" for x in sources(rec, now)]
+        res["stop"] += [f"{CLASS} {x}" for x in sources(rec["sha256"], now)]
         res["checked"].append("sources")
+        if isinstance(rec.get("includes"), dict):
+            res["stop"] += [f"{CLASS} {x}" for x in sources(rec["includes"], inc, "included file")]
+            res["checked"].append("includes")
+        elif inc:
+            names = sorted({_short(p) for p in inc.values()})
+            res["report"].append(f"{CLASS} included files NOT CHECKED: {p} is older than their checksums ({len(names)}: {', '.join(names[:8])})")
     else:
         res["report"].append(f"{CLASS} NOT CHECKED: {p} has no source checksums")
     try:
@@ -129,10 +137,20 @@ def check_record(out, ab, base):
     return res
 
 
-def ports(yjs, ab, base):
-    """-> (lines, modules compared).  Ports by name: every module of the netlist against its declaration in the tree of this bind"""
+def type_defines(out):
+    """defines of the partition types the netlist in OUT was elaborated with besides the manifest's (OT_BIND_TYPE_DEFINES=on puts such a variant in place)"""
+    import type_define_effect as TDE
+    p, js = Path(out) / TDE.RECEIPT, Path(out) / "asbuilt.json"
+    if not p.is_file():
+        return []
+    rec = json.loads(p.read_text())
+    return sorted(rec.get("added") or []) if rec.get("asbuilt_sha256") and js.is_file() and rec["asbuilt_sha256"] == TDE._sha(js) else []
+
+
+def ports(yjs, ab, base, extra=()):
+    """-> (lines, modules compared).  Ports by name: every module of the netlist against its declaration in the tree of this bind.  extra: type_defines(OUT)"""
     import elab_port_width as W
-    defs = [d.removeprefix("-D") for d in ab.get("defines", [])]
+    defs = [d.removeprefix("-D") for d in [*ab.get("defines", []), *extra]]
     with tempfile.TemporaryDirectory(prefix="elab_fresh_") as td:
         ab = dict(ab, netlist=E.stage_netlists(ab, base, Path(td)))
         tops, full, lib, _rec = E.plan_sources(ab, base, None, shim_dir=Path(td))

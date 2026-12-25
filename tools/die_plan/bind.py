@@ -7388,7 +7388,7 @@ def _bind_through_landings(a, *, report_open_inputs=True):
     yjs = load_asbuilt_netlist(out)
     phase("loaded netlist and topology")
     if fresh is not None:
-        more, n = EF.ports(yjs, raw["asbuilt"], plan_base(a.plan, raw))
+        more, n = EF.ports(yjs, raw["asbuilt"], plan_base(a.plan, raw), EF.type_defines(out))
         elab_fresh_stop(out, dict(fresh, stop=fresh["stop"] + more, modules=n, checked=fresh["checked"] + ["ports"]), trial)
         phase(f"compared the ports of {n} elaborated modules")
     B = Binder(raw, yjs, Path(a.plan).parent, plan_base(a.plan, raw))

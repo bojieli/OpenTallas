@@ -1020,6 +1020,27 @@ def stage_netlists(ab, base, out):
     return nl
 
 
+def include_files(files, inc_files=()):
+    """the files `files` pull in with `include, transitively, found as the front end finds them (folder of the file, then the -I folders of yosys_script)
+    -> ({path: sha256}, [names found nowhere: behind an `ifdef that is off, or a macro])"""
+    incs = sorted({str(Path(f).parent) for f in [*files, *inc_files]})
+    todo, seen, got, lost = [str(f) for f in files], set(), {}, set()
+    while todo:
+        f = todo.pop()
+        if f in seen:
+            continue
+        seen.add(f)
+        for m in INCLUDE_RE.finditer(_strip(Path(f).read_text(errors="replace"))):
+            name = m.group(1) or m.group(2)
+            hit = next((c for c in [Path(f).parent / name] + [Path(d) / name for d in incs] if c.is_file()), None) if name else None
+            if hit is None:
+                lost.add(name or "(macro)")
+                continue
+            got[str(hit)] = ElabCache._sha(hit)
+            todo.append(str(hit))
+    return got, sorted(lost)
+
+
 def elab_settings(ab, base):
     """what an elaboration takes from the manifest besides its source files (elab_fresh.py compares it before a bind reuses the netlist)"""
     pvar = {r["module"] for r in ab.get("substitute_parent", [])}
@@ -1145,6 +1166,7 @@ def elab(ab, base, out_dir, mem_gb=32, idx=None, on_sources=None):
     # ASBUILT-SRC-PORTABLE-1129: the record names its tree root and every source's content hash, so a reused ELAB read on
     # another host / tree copy maps its absolute paths onto that tree and proves the content (portable_sources)
     rec.update(base=str(Path(base).resolve()), sha256=_source_shas(tops + full + lib), settings=asked)
+    rec["includes"], rec["includes_not_found"] = include_files(tops + full + lib)
     (out / "asbuilt_sources.json").write_text(json.dumps(dict(rec, tops=tops, full=full, lib=lib), indent=1))
     return rec
 
