@@ -185,7 +185,10 @@ def rx_arrivals(mu_t, book):
             raise ValueError(f'mu_rt path {i} ({tx} -> {rx}): negative delay')
         out.setdefault(rx, []).append(v['sender_start'] + v['event_delay'] + 1 + mu_t[tx]['out'] + v['turnaround']
                                       + mu_t[rx]['ret'])
-    miss = sorted(ep for ep, t in mu_t.items() if 'ret' in t and ep not in out)
+    none = book.get('untagged') or {}          # {returning end LP: reason}: its link carries no tag window, so it returns no mu_rt
+    if any(ep not in mu_t or 'ret' not in mu_t[ep] or ep in out or not str(why).strip() for ep, why in none.items()):
+        raise ValueError(f'mu_rt book: untagged {none} must name returning end LPs without a path, each with a reason')
+    miss = sorted(ep for ep, t in mu_t.items() if 'ret' in t and ep not in out and ep not in none)
     if miss:
         raise ValueError(f'mu_rt book has no path into {miss}')
     early = {ep: min(a) for ep, a in out.items() if min(a) < 1}

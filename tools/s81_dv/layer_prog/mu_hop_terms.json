@@ -1,0 +1,32 @@
+{
+ "schema": "opentallas.s81.mu_hop_terms.v1",
+ "note": "Terms of mu_hop_calendar.py, each {\"edges\": n, \"source\": text}.  null = nobody has measured or compiled it yet; the tool lists it and never replaces it.  lep = register-free form (RXQ1 0, TXP 0, RIP 0, ROS 0); the plan's defines add their registers.  rate = {\"beats\", \"edges\", \"source\"} the pair of lanes really carries.  Known claims, not measured on the bound form: 0.764 beats / edge off-die (ot_s81sl_slice_lep.sv header), jitter 2 (dv_mu_calendar RX_JIT).",
+ "lep": {
+  "ro_to_lo": {
+   "edges": 6,
+   "source": "measured, tools/s81_slice/lep_hop.sh on the portfix178 lep, 12-25"
+  },
+  "li_to_rt": {
+   "edges": 3,
+   "source": "measured, tools/s81_slice/lep_hop.sh on the portfix178 lep, 12-25"
+  },
+  "li_to_ri": {
+   "edges": 3,
+   "source": "measured, tools/s81_slice/lep_hop.sh on the portfix178 lep, 12-25"
+  },
+  "lead": {
+   "edges": 1,
+   "source": "measured, tools/s81_slice/lep_hop.sh on the portfix178 lep, 12-25"
+  }
+ },
+ "cable": null,
+ "kit_to_return": null,
+ "untagged": {
+  "7N": "s_7N carries TP traffic only, no tag window (dv_mu_calendar circuits.tp_ports)"
+ },
+ "program": {},
+ "tile_tx": null,
+ "tile_rx": null,
+ "jitter": null,
+ "rate": null
+}

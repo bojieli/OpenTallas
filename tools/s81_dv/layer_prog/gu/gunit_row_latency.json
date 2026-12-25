@@ -1,0 +1,5 @@
+{
+ "schema": "opentallas.s81.gunit_row_latency.v1",
+ "note": "key = lower_gu.rows_key(relay_depth rows of the gunit partition).  Entry: hc / router = [vo_n, vo_s] edges from the last beat on vi_n to the first row, rw_gap, form_hc / form_router = lower_gu's RTL-form values at the measurement, source.",
+ "sets": {}
+}

@@ -169,6 +169,44 @@ def cw_addr(set_, row):
     return (set_ & 1) << 8 | row
 
 
+ROW_LATENCY = Path(__file__).resolve().parent / 'gu/gunit_row_latency.json'
+
+
+def rows_key(rows):
+    """sha256 of the partition's relay_depth rows: the registers the bind puts between the gunit cores, invisible in rtl/"""
+    import hashlib
+    key = sorted(([r['inst'], r['port'], r.get('bits'), r.get('side', 'sink'), r['D']] for r in rows), key=str)
+    return hashlib.sha256(json.dumps(key, separators=(',', ':')).encode()).hexdigest()
+
+
+def latencies(rows, table=None):
+    """dict(hc=[N, S], router=[N, S], rw_gap) for the gunit the program runs on.  No relay rows: the values of the RTL form above.
+    With rows: the entry measured for exactly these rows (DIE-S81 / S81-GUNIT 12-25); no entry stops the compiler."""
+    if not rows:
+        return dict(hc=[HC_LAT_N, HC_LAT_S], router=[RT_LAT_N, RT_LAT_S], rw_gap=RW_GAP)
+    table = table if table is not None else json.loads(ROW_LATENCY.read_text())
+    k = rows_key(rows)
+    e = table['sets'].get(k)
+    if e is None:
+        raise ValueError(f'gunit latency not measured for the {len(rows)} relay_depth rows of this plan (key {k}): run the gunit bench on '
+                         f'the bound partition and add the entry to {ROW_LATENCY.name}')
+    if e.get('form_hc') != [HC_LAT_N, HC_LAT_S] or e.get('form_router') != [RT_LAT_N, RT_LAT_S]:
+        raise ValueError(f'gunit latency entry {k[:12]} was measured on another RTL form')
+    return {x: e[x] for x in ('hc', 'router', 'rw_gap')}
+
+
+def output_conflicts(events):
+    """two gunit CTL rows on one output edge (an HC row and a router row): a sticky fault of dsdv_gunit_l2"""
+    seen, bad = {}, []
+    for e in events:
+        if e.get('inst') == 'u_gunit' and e.get('dir') == 'out' and e.get('kind') == 'CTL':
+            k = (e['port'], e['cycle'])
+            if k in seen:
+                bad.append((*k, seen[k], e['tag']))
+            seen[k] = e['tag']
+    return bad
+
+
 def job_router(set_, ne, row, lmask, smask):
     """dsdv_gunit_l1.sv:96 {set [40], ne [39:31], row [30:21], lmask [20:16], smask [15:0]}"""
     return (set_ & 1) << 40 | (ne & 0x1FF) << 31 | (row & 0x3FF) << 21 | (lmask & 0x1F) << 16 | (smask & 0xFFFF)
@@ -355,6 +393,7 @@ def lower(die, op, ctx):
     set_ = lidx & 1                                  # two table sets: layer parity (the next layer boots beside)
     cw_age = die.links[CW_LINK]['age_edges']
     sid_gu = die.strap('u_gunit', 'sid')
+    lt = latencies(ctx.get('gunit_rows'))
     bench = 'results/rtl/s81_layer_tput_1018/compiler/bench_gu'
     res = dict(status='LOWERED', unit='dsdv_gunit', insts=['u_gunit', 'u_seqhost'], gap=None, rows=[], templates=[],
                gunit_rows=[], svc_jobs=[], files={}, events=[], bench=bench, deps=[])
@@ -384,7 +423,7 @@ def lower(die, op, ctx):
                               for p in plan]
             tl = max(p['cycle'] for p in plan if p['port'] == 'vi_n')
             for i in range(6):
-                for port, lat in (('vo_n', HC_LAT_N), ('vo_s', HC_LAT_S)):
+                for port, lat in zip(('vo_n', 'vo_s'), lt['hc']):
                     res['events'].append(dict(cycle=tl + lat + i, inst='u_gunit', port=port, dir='out', kind='CTL',
                                               tag=f'{pre}hc.coef_row{i}', payload=f'row {row + i} m f (coefficients)'))
             res['files'][f'prog/gu/{pre}hc.plan.json'] = json.dumps(dict(
@@ -418,14 +457,14 @@ def lower(die, op, ctx):
                                tag=f"ffn.router.sc{p['row']}", payload='scores 7 r .. 7 r + 6 (allgathered; dependency)')
                           for p in plan]
         tl = max(p['cycle'] for p in plan if p['port'] == 'vi_n')
-        outs = [('ids', 0, 0)] + [(f'w{i}', i + 1, RW_GAP + i) for i in range(2)]
+        outs = [('ids', 0, 0)] + [(f'w{i}', i + 1, lt['rw_gap'] + i) for i in range(2)]
         for tag, dr, extra in outs:
-            for port, lat in (('vo_n', RT_LAT_N), ('vo_s', RT_LAT_S)):
+            for port, lat in zip(('vo_n', 'vo_s'), lt['router']):
                 res['events'].append(dict(cycle=tl + lat + extra, inst='u_gunit', port=port, dir='out', kind='CTL',
                                           tag=f'ffn.router.{tag}', payload=f'row {row + dr}'))
         res['files']['prog/gu/ffn.router.plan.json'] = json.dumps(dict(
             t_issue=issue, t_sc0=t0, t_last_sc=tl, set=set_, row=row, ne=NE, sid_gunit=sid_gu, cw_age=cw_age,
-            rw_gap=RW_GAP, rt_lat=[RT_LAT_N, RT_LAT_S], bf_defines=list(bf_defines()), beats=plan), indent=0) + '\n'
+            rw_gap=lt['rw_gap'], rt_lat=lt['router'], bf_defines=list(bf_defines()), beats=plan), indent=0) + '\n'
         err = encode(res, ctx.get('fixtures'), sid_gu, row)
         if err:
             res['encode_gap'] = err

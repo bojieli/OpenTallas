@@ -1,0 +1,20 @@
+{
+ "schema": "opentallas.s81.iface_groups.v1",
+ "note": "Signals that one consumer uses on the same edge: every member must arrive with the same number of cycles.  lanes = plan latency.lanes ids ({e} = each of ends); rows = partition_types[type].relay_depth D on the sink ports of inst.  basis: rtl = read in the consumer's RTL, by name = grouped by port name only, not proven.",
+ "lanes": [
+  {"id": "ring_to_lep", "ends": ["s_0N", "s_0S", "s_7N", "s_7S"], "members": ["kd_{e}", "lepf__{e}_C__{e}_LP"], "consumer": "u_lep.ro of the LP slice: data bits 1103:1 and valid bit 0", "basis": "rtl"}
+ ],
+ "rows": [
+  {"id": "lep_li0", "inst": "u_lep", "ports": ["li0_v", "li0_d"], "basis": "rtl"},
+  {"id": "lep_li1", "inst": "u_lep", "ports": ["li1_v", "li1_d"], "basis": "rtl"},
+  {"id": "lep_li2", "inst": "u_lep", "ports": ["li2_v", "li2_d"], "basis": "rtl"},
+  {"id": "lep_li3", "inst": "u_lep", "ports": ["li3_v", "li3_d"], "basis": "rtl"},
+  {"id": "gunit_l4_g", "inst": "u_gunit_u_l4", "ports": ["g_v", "g_d", "g_acc", "g_i"], "basis": "S81-GUNIT 12-25"},
+  {"id": "gunit_l4_hct5", "inst": "u_gunit_u_l4", "ports": ["hct5_v", "hct5_b"], "basis": "S81-GUNIT 12-25"},
+  {"id": "gunit_l4_cw", "inst": "u_gunit_u_l4", "ports": ["cw_v", "cw_a", "cw_d"], "basis": "S81-GUNIT 12-25"},
+  {"id": "gunit_l5_cw", "inst": "u_gunit_u_l5", "ports": ["cw_v", "cw_a", "cw_d"], "basis": "S81-GUNIT 12-25"},
+  {"id": "gunit_l4_r", "inst": "u_gunit_u_l4", "ports": ["r_v", "r_y", "r_f"], "basis": "by name"},
+  {"id": "gunit_l4r_ss", "inst": "u_gunit_u_l4r", "ports": ["ss_v", "ss"], "basis": "by name"},
+  {"id": "xr_eg", "inst": "*_u_sl_u_xr", "ports": ["eg_v", "eg_c", "eg_d"], "basis": "by name"}
+ ]
+}

@@ -1248,7 +1248,14 @@ def compile_layer(layer, out, tree, sl='s_0S', smoke=True, workload=None, fixtur
         # S81-PLAN-1 11-10: the statically scheduled control lanes (idx / TP4 / query / MU / svc unit) from the same bind
         from layer_prog import bound_ctl_lanes as BCL
         ctx['bound_ctl'] = BCL.load(B['bound'])
-        ctx['query_relay'] = BCL.query_relay_cycles(json.loads(Path(xmid_plan).read_text()))   # stops when RXQ1 is not booked
+        bound_plan = json.loads(Path(xmid_plan).read_text())
+        ctx['query_relay'] = BCL.query_relay_cycles(bound_plan)                 # stops when RXQ1 is not booked
+        from layer_prog import iface_groups as IG
+        torn = IG.torn(bound_plan)
+        if torn:
+            raise ValueError(f'--bound-data: data and valid of one consumer arrive on different edges: {torn}')
+        ctx['gunit_rows'] = [r for p in bound_plan.get('partitions') or [] if p.get('name') == 'gunit'
+                             for r in bound_plan['partition_types'][p['type']].get('relay_depth') or []]
         # S81-PLAN-1 11-10: Engram lookup RETURN_AGE from the bind's own RTL (main 1536, candidate 640), never main's
         from layer_prog import lower_eng as LENG
         ra, found = LENG.bound_return_age(Path(B['bound']) / 'rtl')
@@ -1323,6 +1330,10 @@ def compile_layer(layer, out, tree, sl='s_0S', smoke=True, workload=None, fixtur
                    status='GAP', gaps=[dict(zip(('module', 'port', 'missing'), GAP_FRAME_PLACE)),
                                         dict(zip(('module', 'port', 'missing'), GAP_XS_ROM))])
         (out / 'prog/frame_cfg7' / f'{f}.json').write_text(json.dumps(rec, indent=1) + '\n')
+    from layer_prog import lower_gu as LGU
+    two = LGU.output_conflicts(prog.events)
+    if two:
+        raise ValueError(f'two gunit rows on one output edge (HC against router): {two[:4]}')
     n_row_ctl = row_ctl_events(die, prog)
     clash = line_slot_conflicts(die, prog)
     if clash:
