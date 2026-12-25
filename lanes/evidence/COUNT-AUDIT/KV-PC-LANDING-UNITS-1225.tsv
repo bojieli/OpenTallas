@@ -1,0 +1,28 @@
+# COUNT 12-25 (COORD order): counted KV units with the landing group (qkd_kvs_grp_r2c / qkd_kvs_grp_h_r2c with qkd_kv_landing_cal) or a PC core that always reads 256 K and 256 V rows. PRECAUTION ONLY, no mark, no number changes; which half changes is open. KV-PC-LDPR: in the bench with one group in WS contexts 1 to 7,800 fail, 7,930 to 8,192 pass, at the values run; RTL only
+unit	odb_sha256	signed	contains	basis	already_in_logic_fault_list
+kv3_pc__cl254f2e73__r872e39b5a	80948f3e59bd71dc7a8b07e2cc92b3e3c66b21af7b04077e895f07e695586280	no	landing group and PC cores	cores counted in the archived final netlist, group read in the bound source	yes
+kv3_pc__cl254f2e73__r8b421e514	667f4b4c86b59eff73010e4172792ee88231cb0fa3ea38a2a87afb67f6450f26	no	landing group and PC cores	cores counted in the archived final netlist, group read in the bound source	yes
+kv3_pc__cl5a95b461__r85c02c25c	40be98be55634ffc9a7ceab834f0b4233a6024d3e6b4387c21bf91d1ea61f7a5	no	landing group and PC cores	cores counted in the archived final netlist, group read in the bound source	yes
+kv3_pc__cl5a95b461__r882954158	d49ae1f873521cc462fd2c0da72de99895770eafc03d2320f1bc0366023b85a9	no	landing group and PC cores	cores counted in the archived final netlist, group read in the bound source	yes
+kv3_pc_v1__cl23f6a148	0ef20d0d60c82fea5bf3932faed979f707c804f967f68554a4fbf291bc5d0ce3	no	landing group and PC cores	cores counted in the archived final netlist, group read in the bound source	yes
+kv3_pc_v1__cl4ea58a5c__r828e1c2a5	72bff9d57f2789d8332efade594987da8cdce16344a2e7dced0e2ceead7cc01d	no	landing group and PC cores	cores counted in the archived final netlist, group read in the bound source	yes
+kv3_pc_v1__cl4ea58a5c__r84d0332e1	92236583bd0dfd6db0aadbf72cbf1c6351903f0485b9abcd7ece209d9d323118	no	landing group and PC cores	cores counted in the archived final netlist, group read in the bound source	yes
+kv3_pc_v1__cl4ea58a5c__r877307f5d	044bb9c7b7e329d3e0730ecf83564abd0643f377b191d63e4fcaaa1ba55d582a	no	landing group and PC cores	cores counted in the archived final netlist, group read in the bound source	yes
+kv3_pc_v1__cl4ea58a5c__r884969661	791e2d8e4e8651cb6d4cf1f62ee2e86b101d9e5d6329c12a34998a3fb6c3585d	no	landing group and PC cores	cores counted in the archived final netlist, group read in the bound source	yes
+kv3_pc_v1__cl4ea58a5c__r8afe1e027	662a9945fa08be3a20a65f4a3721baa6fabaa7dd41e4804ff53313a7b58eb140	no	landing group and PC cores	cores counted in the archived final netlist, group read in the bound source	yes
+kv3_pc_v1__cl4ea58a5c__r8c9cba7ae	6ac4ca3432d706192d2025a23f9317aee12f3f56af7c18bef22df2c0fdb4151d	no	landing group and PC cores	cores counted in the archived final netlist, group read in the bound source	yes
+kv3_pc_v1__cl4ea58a5c__r8ef700d7c	f65a96e5658153c953452a6df729917ea1e8034338dba24df46ac7eb1896a800	no	landing group and PC cores	cores counted in the archived final netlist, group read in the bound source	yes
+kv3_pc_v1__cl7f648944__r817e6c402	88ea75f4d13c1de7d19bd160f11048593dd9c3877dd95e19ebc4a2770b1baff6	no	landing group and PC cores	cores counted in the archived final netlist, group read in the bound source	yes
+kv3_pc_v1__cl7f648944__r825eb3cd0	730ff3b4d1f0badcd0e49697a4a4eef21d1f5442ba134b9933a62cf4f9c737ed	no	landing group and PC cores	cores counted in the archived final netlist, group read in the bound source	yes
+kv3_pc_v1__cl7f648944__r8422a4b86	12296e1cec6ec3b50a1577d34719a244001b42cf8f3a22cfef64ffa788b2d018	no	landing group and PC cores	netlist census missing for this one, group read in the bound source	yes
+kv3_pc_v1__cl7f648944__r87bd89c1f	06d5aa11b0ab0cf8f242d993f3b86c3ae25beb524a0f897c23b14148e3413698	no	landing group and PC cores	cores counted in the archived final netlist, group read in the bound source	yes
+kv3_pc_v1__cl7f648944__r8898d69cf	f25b6bc9d9e960f1b1c995548a2e69bbe38b73a953e4c90270e9352ff51e1a6d	no	landing group and PC cores	cores counted in the archived final netlist, group read in the bound source	yes
+kv3_pc_v1__cl7f648944__r8b2213035	9fdbe3b26490e0c02ec9de052037779b4fa6dc4f08cfee5942652ec1f3417d70	no	landing group and PC cores	cores counted in the archived final netlist, group read in the bound source	yes
+kv3_pc_v1__cl7f648944__r8c6505067	68f21ed431db17cbe1378b4099a77d44b0a9af606ad2ea21cfdc29e30b798ce5	no	landing group and PC cores	cores counted in the archived final netlist, group read in the bound source	yes
+kv3_pc_v1__cl7f648944__r8d9b5d53e	38e760a56c2b7323f772a2ca007ed97ab9d4087a90aff59dfdbd5b0376864079	no	landing group and PC cores	cores counted in the archived final netlist, group read in the bound source	yes
+kv3_pc_v1__cl7f648944__r8e08b358d	0b884f725e0c0439fcc092b0ead65f15fe07928a4678c541f2e7b013204c3787	no	landing group and PC cores	cores counted in the archived final netlist, group read in the bound source	yes
+kv3_pc_v1__cl7f648944__r8e7d31598	3c69bd6864af4454c1caa38b62b2f92d88f3ccc23085eb0cb8da348f544f5973	no	landing group and PC cores	cores counted in the archived final netlist, group read in the bound source	yes
+kv3_pc_v1__cl7f648944__r8f64f1de3	c7d74a9a3e860c5a725be79ec66ab3836c0c6f7073ca49a67dd2bca30305b3d0	no	landing group and PC cores	cores counted in the archived final netlist, group read in the bound source	yes
+kv3_pc_v3	0bc45d3340940c5148a67725a5b7da8861d4ad789029e07f1f5819c3566b0a15	no	landing group and PC cores	cores counted in the archived final netlist, group read in the bound source	yes
+qkd_kvs_pcc	c303603e63adf4eaa8b85a0fbf48b911d4fddcee89d74b54cfb9033bfc3820a9	yes	PC core only, reads always 256 rows	RTL source, KV-PC-LDPR	yes
+qkd_kvs_pcc_h_head_p	a71fc358dc74c5ce3d045f545e99b666c5f4783f73a72643749721a747968c73	yes	PC core only, reads always 256 rows	RTL source, KV-PC-LDPR	yes
