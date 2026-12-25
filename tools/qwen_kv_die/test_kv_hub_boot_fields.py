@@ -62,7 +62,8 @@ def lane_table(seed=1):
             port[n]['vb'] = h + trunk - port[n]['rq'] - port[n]['vport']
         pair.append(dict(trunk=trunk, flag=r.randint(90, 190), join=3, rh={n: r.randint(88, 125) for n in ('a0', 'a1', 'b0', 'b1')}))
     return dict(port=port, pair=pair, ahub=dict(ap=dict(WS=-36, WN=-36, ES=-34, EN=-35), fr=-7),
-                attn=dict(HUB_START_DLY=126, PV_LAG=126, D_RL_ADD=259, SERVICE_PAD=480, Z_ADD=83))
+                attn={'HUB_START_DLY': 126, 'PV_LAG': 149, 'D_RL_ADD': 259, 'SERVICE_PAD': 576, 'Z_ADD': 127, 'EXP_ADD': 69, 'STACK_ADD.WS': 0,
+                      'STACK_ADD.WN': 53, 'STACK_ADD.ES': 0, 'STACK_ADD.EN': 59, 'PUB_GAP': 176})
 
 
 def test_derive_aligns_every_lane():

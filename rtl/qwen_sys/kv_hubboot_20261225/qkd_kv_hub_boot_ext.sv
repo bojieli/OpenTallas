@@ -17,7 +17,7 @@
 // (the compiled depth of its ring), or the ISA image (target 0) before all values are checked.
 // MUT (bench controls): 1 = bits not masked, 2 = parity off, 3 = presence off, 4 = range off, 5 = fields swapped, 6 = seal masked,
 //     7 = word after the seal accepted, 8 = value without its present bit accepted.
-module qkd_kv_hub_boot_ext #(parameter integer NRST = 43, parameter integer NAGE = 19, parameter integer NF = 58, parameter integer MUT = 0,
+module qkd_kv_hub_boot_ext #(parameter integer NRST = 43, parameter integer NAGE = 19, parameter integer NF = 64, parameter integer MUT = 0,
     parameter [10*NF-1:0] FMIN = {10*NF{1'b0}}, parameter [10*NF-1:0] FMAX = {10*NF{1'b1}}, parameter [NF-1:0] FSGN = {NF{1'b0}}) (
     input  wire         ck, por_n,
     input  wire [142:0] i_pr, input wire [3:0] i_target, input wire i_ready, i_fault, input wire [15:0] i_epoch, input wire [63:0] i_digest,
