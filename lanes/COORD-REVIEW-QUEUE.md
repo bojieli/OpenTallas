@@ -107292,3 +107292,4 @@ intel3: ok
 - 2026-12-25 01:06 PST FLEET ALERT epyc8 scratch2 free 143 GB (under 150). Nothing is paused (no pause mechanism): nothing (pause mechanism removed, OWNER 12-13; this line only reports). Other large out-of-scope writers need your OK: tell me which.
 - OPS-LANE 01:06 PST trend: intel3 scratch2 57822 MB.
 - 2026-12-25 01:06 PST FLEET-FIX DISKWATCH intel3 /srv/opentallas-scratch2 free 57 GB (< 60). Biggest writers (10 s): none above 1 MB/s
+- 2026-12-25 01:06 PST DIED [SVC-LO-C] ot-run otrun-renewed-glider-1605129 on renewed-glider: rc=78 after 2 s, ended 09:06:54, log none, cmd: --hosts epyc9 --mem 6 --threads 1 --dir /srv/opentallas-scratch2/claude/PHY-BRIDGE/o1/winsdc -- python3 sdcwin.py br1d/jog_s2.plan.json phy_ | class=NOT-RUN cause=NOT-RUN every requested host is draining: epyc9 DRAINING (83 of 150 GB scratch free); a draining host takes no
