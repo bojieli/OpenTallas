@@ -19,3 +19,4 @@ s81_head	dp_hd_ctl_n	hd_ctl_n	2026-12-20
 qwen_kvsys	kq_kv_cland_w1057_ns_94a44_synth0	kv_cland_w1057_ns_94a44	2026-12-22
 qwen_kvsys	hc_qkd_hr_core_guard__120_96x120_96	qkd_hr_core_guard	2026-12-22
 qwen_compute	codex_btab_mif1_1847	qfd_dv_s8x_btab	2026-12-22
+qwen_compute	sle_fw_v2__cl6740750e.ctl_2f273a6b74	sle_fw_v2__cl6740750e	2026-12-25
