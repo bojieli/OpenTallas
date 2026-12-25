@@ -87,8 +87,11 @@ def test_bind_presence_stops_for_only_scoped_active_clock_inventory(tmp_path, mo
     assert "inactive.json" not in output
 
 
-def test_timer_line():
+def test_timer_line(capsys):
     t = G.PreTimer()
     t.mark("A")
     t.mark("B")
+    t.mark(None)
+    starts = [x for x in capsys.readouterr().err.splitlines() if x.startswith("PRE-TIME START ")]
+    assert [x.split()[2] for x in starts] == ["A", "B"]                       # the class that runs now is always the last START line
     assert t.line().startswith("LIST PRE-TIME ") and "A " in t.line()

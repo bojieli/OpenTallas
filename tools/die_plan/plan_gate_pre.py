@@ -3601,6 +3601,8 @@ class PreTimer:
             if dt >= float(os.environ.get("OT_PRE_TIME_TRACE_S") or 30):
                 print(f"PRE-TIME {self.cur} {dt:.0f} s (PRE at {now - self.t0:.0f} s)", file=sys.stderr, flush=True)
         self.cur, self.t = label, now
+        if label:                                            # 12-25 (IQ-LEPW): 40 min of silence named no class; the running one is the last START line
+            print(f"PRE-TIME START {label} (PRE at {now - self.t0:.0f} s)", file=sys.stderr, flush=True)
 
     def line(self):
         self.mark(None)
