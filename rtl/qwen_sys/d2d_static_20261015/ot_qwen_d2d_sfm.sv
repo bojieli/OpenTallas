@@ -68,6 +68,11 @@ endmodule
 
 module ot_qwen_static_slot_ctl_sfm #(
     parameter integer FW=548, CW=16, PW=FW+19+CW, MUTFO=0
+`ifdef OT_KV_SYSC_WEST_ABORT_CRC_EARLY
+    , WEST_ABORT_CRC_EARLY=1
+`else
+    , WEST_ABORT_CRC_EARLY=0
+`endif
 )(
     input wire clk,
     input wire rst_n,
@@ -146,6 +151,64 @@ module ot_qwen_static_slot_ctl_sfm #(
 `endif
     // epoch_abort / cmd_wv / v1 copies on their masters' D nets: [12:4] -> ab_c (end halt), [3:0] written quarters
     wire ab_d  = eb_c[0] ? 1'b0 : (epoch_abort | (|new_fault));
+    // The west halt copies consume the same-cycle fault as the legacy copies.
+    // Move only the checksum comparison across the existing receive capture.
+    wire [12:0] abort_copy_d;
+    generate if (WEST_ABORT_CRC_EARLY != 0) begin : g_west_abort_crc
+        (* keep = "true", dont_touch = "true" *) reg mismatch_q;
+        always @(posedge clk) mismatch_q <= (rx_crc_late !== p_rx_flit[PW-1-:CW]);
+`ifdef OT_PAIR_ELASTIC
+        // the landing store judges the CRC at arrival, not at the calendar's read event
+        wire bad_crc = rv && (WEST_ABORT_CRC_EARLY == 2 ? 1'b0 : mismatch_q);
+`else
+        wire bad_crc = rv && ev && (WEST_ABORT_CRC_EARLY == 2 ? 1'b0 : mismatch_q);
+`endif
+        // Match the written table *after* the existing capture edge. The
+        // launch slot itself is captured by cws_c on that same edge. Keeping
+        // both sets of lookup results keeps the captured-slot RAM-read muxes
+        // out of the remote west abort cycle without changing table age.
+        (* keep = "true", dont_touch = "true" *) reg [3:0] written_match_q;
+        (* keep = "true", dont_touch = "true" *) reg [3:0] read_match_q;
+        for (genvar quarter = 0; quarter < 4; quarter = quarter + 1) begin : g_written_match
+            localparam integer BASE = 16 * quarter;
+            reg [15:0] updated;
+            always @* begin
+                updated = written[BASE +: 16];
+                if (eb_c[4+quarter]) begin
+                    updated = 16'd0;
+                end else begin
+                    for (integer slot = 0; slot < 16; slot = slot + 1) begin
+                        if (cwv_c[quarter] && !abc[quarter] &&
+                            cws_c[6*quarter +: 6] == BASE + slot)
+                            updated[slot] = 1'b1;
+                        if (v1_c[quarter] && !abc[quarter] &&
+                            s1_c[6*quarter +: 6] == BASE + slot)
+                            updated[slot] = 1'b0;
+                    end
+                end
+            end
+            always @(posedge clk or negedge rst_n)
+                if (!rst_n) begin
+                    written_match_q[quarter] <= 1'b0;
+                    read_match_q[quarter] <= 1'b0;
+                end else begin
+                    written_match_q[quarter] <=
+                        (wr_slot[5:4] == quarter) && updated[wr_slot[3:0]];
+                    read_match_q[quarter] <=
+                        (s1_d[5:4] == quarter) && updated[s1_d[3:0]];
+                end
+        end
+        wire west_write_collision = cmd_wv &&
+            ((v2 && cmd_ws == s2) || (v3 && cmd_ws == s3) || (v4 && cmd_ws == s4) ||
+             ((|written_match_q) && !(v1 && s1 == cmd_ws)));
+        wire west_unread_slot = v1 && !(|read_match_q) && !(cmd_wv && cmd_ws == s1);
+        wire west_abort_d = eb_c[0] ? 1'b0 :
+            (epoch_abort | new_fault[7] | west_write_collision | west_unread_slot |
+             (|new_fault[4:1]) | bad_crc);
+        assign abort_copy_d = {ab_d, {8{west_abort_d}}, {4{ab_d}}};
+    end else begin : g_shared_abort
+        assign abort_copy_d = {13{ab_d}};
+    end endgenerate
     wire cwv_d = eb_c[0] ? 1'b0 : (wr_v && !epoch_abort);
     wire v1_d  = eb_c[0] ? 1'b0 : (rd_v && !epoch_abort);
     (* keep = "true", dont_touch = "true" *) reg [12:0] abc;
@@ -153,7 +216,7 @@ module ot_qwen_static_slot_ctl_sfm #(
     (* keep = "true", dont_touch = "true" *) reg [3:0] v1_c;
     (* keep = "true", dont_touch = "true" *) always @(posedge clk or negedge rst_n)
         if (!rst_n) begin abc <= 13'd0; cwv_c <= 4'd0; v1_c <= 4'd0; end
-        else begin abc <= {13{ab_d}}; cwv_c <= {4{cwv_d}}; v1_c <= {4{v1_d}}; end
+        else begin abc <= abort_copy_d; cwv_c <= {4{cwv_d}}; v1_c <= {4{v1_d}}; end
     assign ab_c = abc[12:4];
     always @(posedge clk)begin
         cmd_ws<=wr_slot;cmd_ov<=wr_observed_v;

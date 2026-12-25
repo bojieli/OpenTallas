@@ -37,7 +37,9 @@ def main(argv=None):
     if (a.kit is None) != (a.kit_to_return is None):
         ap.error('--kit and --kit-to-return go together')
     try:
-        mu = BC.mu_transport(plan_ages(json.loads(Path(a.plan).read_text())))
+        plan = json.loads(Path(a.plan).read_text())
+        BC.query_relay_cycles(plan)                      # stops when OT_S81SL_LEP_RXQ1 is on and its relay cycle is not booked
+        mu = BC.mu_transport(plan_ages(plan))
         book = json.loads(Path(a.book).read_text()) if a.book else None
         r = BC.judge_return_latency(mu, book, a.rl if a.kit is None else a.kit + a.kit_to_return)
     except (ValueError, OSError) as exc:

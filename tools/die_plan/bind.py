@@ -6498,6 +6498,12 @@ class Binder:
             same = relay_branch.copies_distinct(text, rb_rep)
             if same:      # flattened synthesis (opt_merge) would fold the copy back into the relay
                 self._et_err(f"relay_branch {tn}: copy inputs identical to the relay (no per-instance reset region): {same[:4]}")
+        if t.get("pair_cdc"):     # KV-ROM pair link: synchronisers / clock + reset receiver of the forwarded pads (pair_cdc.py)
+            import pair_cdc
+            try:
+                text = pair_cdc.bind_text(text, t, self.ab, self.base)
+            except pair_cdc.PairCdcError as exc:
+                raise BindError(f"pair_cdc {tn}: {exc}") from exc
         return text, pnames
 
     def default_domain(self, p):
@@ -6581,6 +6587,12 @@ class Binder:
             ports += [f"    input  wire [{len(self.F.top_ports[n][1]) - 1}:0] {sv_id(n)}" for n in io]
         bumps = self.bump_pins()
         ports += [f"    {b['dir']:6} wire [{b['width'] - 1}:0] {b['dport']}" for p in sorted(bumps) for b in bumps[p]]
+        import pair_cdc
+        try:
+            ckrst = pair_cdc.die_ports({p: self.types[self.parts[p]["type"]] for p in self.members}, self.members)
+        except pair_cdc.PairCdcError as exc:
+            raise BindError(f"pair_cdc: {exc}") from exc
+        ports += [f"    {pair_cdc.port_text(d, n)}" for _, d, n in ckrst]
         wires, insts = [], []
         reset_in, reset_out = {}, {}
         P = self.wavefront_plan()
@@ -6663,6 +6675,7 @@ class Binder:
                 actual = self.io_bindings(p)[n]["name"] if self.ab.get("io_roles") else n
                 cs.append(f"        .io_{sv_id(n)}({sv_id(actual)})")
             cs += [f"        .{b['pport']}({b['dport']})" for b in bumps.get(p, [])]
+            cs += [f"        .{n}({n})" for q, _, n in ckrst if q == p]
             for port, w in sorted(conn[p]):
                 cs.append(f"        .{port}({w})")
             pstr = (" #(" + ", ".join(ov) + ")") if ov else ""
@@ -7942,7 +7955,9 @@ def cmd_bind(a):
         _scoped = bool(only_types_requested())       # OT_BIND_ONLY_TYPES / --types: scoped unit bind
         try:
             import svc_arrival_check as SAC
-            _dec = SAC.bind_decision(out, B.base, plan_read_sha, allow=True if getattr(a, "allow_torn_words", False) else None, scoped=_scoped)
+            _slices = SAC.bound_slices(_path_types(B), (getattr(B, "probe_only", None) or {}).get("emitted") or ()) if _scoped else None
+            _dec = SAC.bind_decision(out, B.base, plan_read_sha, allow=getattr(a, "allow_torn_words", None) or None, scoped=_scoped,
+                                     slices=_slices, trial=True if getattr(a, "trial", False) else None)
         except Exception as exc:  # noqa: BLE001 - the check itself could not be loaded: loud, stops a full bind
             _dec = dict(summary=dict(verdict="UNDETERMINED", error=f"{type(exc).__name__}: {exc}"[:300], scoped=_scoped),
                         logs=[f"bind: SVC-ARRIVAL CHECK RAISED: {type(exc).__name__}: {exc}"[:400]],
@@ -7950,11 +7965,19 @@ def cmd_bind(a):
         rep["svc_arrival"] = _dec["summary"]
         for _ln in _dec["logs"]:
             print(_ln, flush=True)
-        if _dec["stop"]:   # SVC-ARRIVAL-STOP: full binds stop (rc 1, bind_report errors); scoped binds only record
+        if _dec["stop"]:   # SVC-ARRIVAL-STOP: full binds stop (rc 1, bind_report errors); scoped binds stop on torn words of their own slices
             svc_arrival_stop = list(_dec["stop"])
             B.errors.extend(f"SVC_ARRIVAL_STOP {ln}" for ln in svc_arrival_stop)
             rep["errors"], rep["n_errors"] = B.errors[:2000], len(B.errors)
         print(f"bind: svc arrival {rep['svc_arrival']}", flush=True)
+        import svc_arrival_check as SAC
+        _opt = SAC.zero_cycle_options(B.ab.get("defines"), {t: d.get("verilog_defines") for t, d in (raw.get("partition_types") or {}).items()}, out, _scoped)
+        if _opt:           # SVC-OPTIONS 12-25: the four options only together, and die-wide never in a full bind
+            for _ln in _opt:
+                print(f"bind: STOP {_ln}", flush=True)
+            svc_arrival_stop += _opt
+            B.errors.extend(_opt)
+            rep["errors"], rep["n_errors"] = B.errors[:2000], len(B.errors)
     # LOCAL-RESET-RAW-1: landing_local_resets raw names re-picked on this bind's relay set (clock_landings._local_resets); the plan
     # write-back is local_reset_writeback.py PLAN bind_local_reset_rederived.json OUT.  No re-pick = no file.
     _lr = getattr(getattr(B, "clock_landings", None), "local_reset_rederived", None)
@@ -8059,7 +8082,7 @@ def cmd_bind(a):
         print("  ", e)
     rider_error = bool(B.pc and B.pc.riders and any(e.startswith("PLAN_RIDER_") for e in B.errors))
     if svc_arrival_stop:
-        print("bind: STOP svc arrival (override: --allow-torn-words or OT_ALLOW_TORN_WORDS=1):\n  " + "\n  ".join(svc_arrival_stop), flush=True)
+        print("bind: STOP svc arrival (override: --allow-torn-words FILE or OT_ALLOW_TORN_WORDS=FILE, a list of exact words):\n  " + "\n  ".join(svc_arrival_stop), flush=True)
     return 1 if rider_error or svc_arrival_stop or (B.errors and a.strict) else 0
 
 
@@ -9688,6 +9711,11 @@ def cmd_kit_rtl(a):
         man["source_postcheck"] = {"path": str(source_receipt),
                                    "sha256": source_postcheck_sha,
                                    "original_bind_result": "FAIL"}
+    import svc_arrival_check as SAC         # TORN-WORD-SCOPED 12-25: a trial bind's marker travels with the kit RTL (gen_phys marks the kit)
+    _dnc = SAC.bind_do_not_count(out)
+    if _dnc:
+        man["do_not_count"] = _dnc
+        print(f"bind: kit-rtl {tn}: DO_NOT_COUNT ({_dnc.get('flag')}): {len(_dnc.get('findings') or [])} finding(s)", flush=True)
     (kd / "kit_rtl.json").write_text(json.dumps(man, indent=1))
     # Physical provider specialization follows the declared plan in normal bind
     # mode, including unattended kit-wave source updates. Functional bind stays unchanged.
@@ -10271,9 +10299,13 @@ def _main(argv=None):
         s.add_argument("--allow-external-paths", action="store_true",
                        help="diagnostic only: do not fail on absolute / out-of-repository paths in an in-repo manifest")
         if n == "bind":
-            s.add_argument("--allow-torn-words", action="store_true",
-                           help="s81: do not stop the bind on torn svc words / misaligned svc nodes (svc_arrival_check); recorded in "
-                                "bind_report svc_arrival.override + bind_svc_arrival.json (env OT_ALLOW_TORN_WORDS=1)")
+            s.add_argument("--allow-torn-words", metavar="FILE",
+                           help="s81: do not stop the bind on the torn svc words / misaligned svc nodes named in FILE (svc_arrival_check.torn_word_list: "
+                                "one exact word per line; any other one still stops); recorded in "
+                                "bind_report svc_arrival.override + bind_svc_arrival.json (env OT_ALLOW_TORN_WORDS=FILE)")
+            s.add_argument("--trial", action="store_true",
+                           help="s81: a DO_NOT_COUNT bind: a scoped svc bind does not stop on a torn word of its own slices; loud log lines, "
+                                "OUT/DO_NOT_COUNT_TORN_WORDS.json (env OT_BIND_TRIAL=1)")
             s.add_argument("--omit-sink-sidecar", action="store_true",
                            help="strict scoped placement only: omit whole-die bind_sinks.json; "
                                 "omit this flag for verify, type_split or transport consumers")

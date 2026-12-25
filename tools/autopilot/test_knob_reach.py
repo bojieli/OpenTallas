@@ -5,6 +5,8 @@ import os
 import sys
 from pathlib import Path
 
+import pytest
+
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import env_effect as EE  # noqa: E402
 import kit_wave as KW  # noqa: E402
@@ -59,6 +61,19 @@ def test_the_plan_scope_option_reaches_through_its_constant_and_an_unread_option
     import schema                                                             # the declaration names a real reader
     monkeypatch.setenv("OT_PLAN_VALIDATE_SCOPE", "type")
     assert schema.PLAN_SCOPE_ENV == "OT_PLAN_VALIDATE_SCOPE" and schema.plan_scope_mode(None, True, ["T"]) == "type"
+
+
+@pytest.mark.parametrize("key, const, reader", [("OT_GPL_PLAIN_OPTIN", "GPL_PLAIN_OPTIN_FLAG", "gpl_plain_optin_on"), ("OT_GPL_SVC_LO_RECIPE", "SVC_LO_RECIPE_FLAG", "gpl_svc_lo_recipe_on")])
+def test_a_placement_option_reaches_through_its_constant_and_an_unused_twin_is_still_refused(monkeypatch, key, const, reader):
+    """12-25 (PVSO t1_r9d / t2_r7c): gen_phys.py reads these keys through constants; kits that use one were refused as 'reaches nothing'"""
+    un = EE.unreached({key: "1", key + "2": "1"}, "", known=set())
+    assert [u[0] for u in un] == [key + "2"]
+    monkeypatch.syspath_prepend(str(Path(__file__).resolve().parents[1] / "die_plan"))
+    import gen_phys                                                           # the declaration names a real reader
+    monkeypatch.delenv(key, raising=False)
+    assert not getattr(gen_phys, reader)()
+    monkeypatch.setenv(key, "1")
+    assert getattr(gen_phys, const) == key and getattr(gen_phys, reader)()
 
 
 def _runner(cfg_text):

@@ -1626,6 +1626,12 @@ def run(a):
             SETTLE = int(a.root_settle)
         if SETTLE < 1:
             raise ResolveError("root SETTLE must be >= 1")
+    else:
+        import root_settle as RS
+        try:
+            RS.resolve(None, RS.die_of(raw), SETTLE, "START tree resolve (--root-settle)")
+        except RS.RootSettleMissing as exc:
+            raise ResolveError(str(exc)) from None
     base = copy.deepcopy(raw)
     if "provider" in base["clock"]["landing_network"]["start_tree"]:
         raise ResolveError("plan already carries a START provider")

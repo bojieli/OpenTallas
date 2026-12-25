@@ -184,6 +184,9 @@ ROUTECUT_FILES = ("routecut.py", "routecut_dump.py", "routecut.tcl")   # CHECK-R
 PG_MACRO_REACH_FILES = ("pg_macro_reach.py", "pg_macro_reach.tcl", "pg_macro_jog.tcl", "pg_gunit.tcl", "pg_gunit.py")
 
 
+DIE_PADS_FILES = ("die_pads_block.py", "odb_short_scan.py")
+
+
 def stage_grt183(kd):
     """FLOW-28 11-04: every kit carries the GRT-0183 fresh-process re-run its runner's make goes through (grt183_make.sh,
     grt183_resume.tcl, ROOT 10-15).  Inert unless an incremental GRT-0183 kills stage 5_1_grt.  KW-FIX-24: + the
@@ -205,6 +208,9 @@ def stage_grt183(kd):
         shutil.copyfile(TOOL / f, Path(kd) / f)
     # GRT-FLOW-FIX 12-17: the run-time GRT-0021 layer check (grt183_make.sh runs `ot_m12_hold.py grt-layer` after a successful GRT; a flag, never a stop)
     shutil.copyfile(TOOL.parents[0] / "fleet" / "ot_m12_hold.py", Path(kd) / "ot_m12_hold.py")
+    # DIE-PADS 12-25: the check before detailed route that the die's pads are blocked (not for kits of another die; grt183_make.sh hooks it in)
+    for f in DIE_PADS_FILES:
+        shutil.copyfile(TOOL / f, Path(kd) / f)
 
 
 CLK_ROOT_CROSS_TCL, CLK_ROOT_CROSS_PY = "clk_root_cross.tcl", "clk_root_cross.py"

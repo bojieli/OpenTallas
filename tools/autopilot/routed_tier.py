@@ -1146,7 +1146,9 @@ def classify_all(index_json, coord, cache_path=None, record_cache=None):
     from count_signoff import index_record
     from merged_drc_gate import load_record_dbs
     a = json.loads(Path(index_json).read_text())
-    lines = (a.get("agidock_index_tsv") or "").splitlines()
+    if a.get("agidock_error") or not a.get("agidock_index_tsv"):       # ARCHIVE-LISTING 12-25: a failed listing is not an empty archive
+        raise SystemExit("ARCHIVE LISTING UNUSABLE %s: %s; no tiers written" % (index_json, a.get("agidock_error") or "no agidock_index_tsv"))
+    lines = a["agidock_index_tsv"].splitlines()
     head = lines[0].split("\t")
     rows = [dict(zip(head, ln.split("\t"))) for ln in lines[1:]]
     bodies = record_bodies(a, record_cache)
