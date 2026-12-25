@@ -1,0 +1,48 @@
+# COUNT 12-25, prepared for COORD, changes nothing. Signed units whose timing record was read with at least one core library (SRAM/ROM macros do not count). setup_margin = TT setup slack + 42 ps; TIGHT = under 14 ps.
+# internal_hold_margin: the records hold only the number of violators (0), not the slack of passing paths; 'at least N' = worst FF hold slack over ALL paths, port paths included, so the internal margin is not smaller
+die	unit	odb_sha12	tt_setup_ps	setup_margin_ps	setup	internal_hold_margin	n_core_libs	core_libs
+S81	dsdv_bksel_q	ac34039bf1b1	-41.23	0.77	TIGHT	at least 10.0	2	ot_s81ph_hq_pk2_tc,ot_s81ph_native_sel_hist_bank
+QC	cbn_q11__cl5cc92dfe	b353a1f9b2a1	-40.47	1.53	TIGHT	not in record	1	qfd_tile_nk_a0c
+HEAD	hd_lep0N_w	3f2844b7b7be	-38.36	3.64	TIGHT	not in record	1	ot_s81hd_lep_pair
+HEAD	hd_tile	f64f1cffa6db	-31.35	10.65	TIGHT	not in record	2	ot_s81hd_elemA_cv,ot_s81hd_elemB_cv
+QC	slw_su_l1__clcc9d0155	54dc3460bb4b	-26.23	15.77	ok	not in record	10	qfd_qc_su_lane_w_l4,qfd_qc_su_lane_w_l5,qfd_qc_su_lane_w_l6,qfd_qc_su_lane_w_l7,sle_cland_w2_e_200,sle_cland_w515_s_200,sle_cland_w515_s_201,sle_cland_w517_n_200,sle_cland_w765_e_200,sle_cland_w767_e_200
+QC	cbn_q01__clab6e67f2	bedb9975fedc	-24.3	17.7	ok	not in record	1	qfd_tile_nk_a0c
+KV	kv3_sys_SD_v1	6cc7338aae97	-23.31	18.69	ok	not in record	1	ot_qfd_serdes_112g_x6_phy_w521
+KV	kv3_phy_v1	aedd76dfead6	-21.33	20.67	ok	not in record	1	qkd_hbm3e_phy_pc4
+QC	cbn_q00__cld7bf7197	a3f3e72c8116	-16.85	25.15	ok	not in record	1	qfd_tile_nk_a0c
+QC	cbn_q11__cl49ae4555	9d13c03eed0d	-14.44	27.56	ok	not in record	1	qfd_tile_nk_a0c
+QC	cbf_q11	f7e6717e7a4a	-12.37	29.63	ok	not in record	1	qfd_tile_nk_a0c
+QC	sle_st_a_v2__pv4242de79	6f9520954736	-11.3	30.7	ok	not in record	7	sta_cland_w1081_e_s18,sta_cland_w1574_e_s26,sta_cland_w515_s_s10_2,sta_cland_w515_s_s10_3,sta_cland_w537_s_s10_1,sta_cland_w632_e_s11,sta_region_nb0_h17_n7_s8_bt3
+QC	slw_st_a_v1__clfc5867a6__pvdf8e5ca4	dc021ef13ce5	-10.08	31.92	ok	not in record	8	qfd_dv_s8_station_tail1_h15_n9_s11_bt3,sta_cland_w1081_e_s18,sta_cland_w1574_e_s26,sta_cland_w259_s_s6,sta_cland_w515_s_s10,sta_cland_w515_s_s10_1,sta_cland_w537_s_s10,sta_cland_w632_e_s11
+HEAD	hd_host_e	3bc2808210f1	-9.76	32.24	ok	not in record	1	ot_s81hd_he_epc
+QC	sle_st_a_v2__pv30dda31f__pv88773f93	6a8404ddec6b	-9.71	32.29	ok	not in record	7	sta_cland_w1081_e_s18,sta_cland_w1574_e_s26,sta_cland_w515_s_s10_2,sta_cland_w515_s_s10_3,sta_cland_w537_s_s10_1,sta_cland_w632_e_s11,sta_region_nb0_h18_n7_s8_bt3
+QC	sle_st_a_v1__cl989804f6__cled3c1d7b	d76815d11287	-7.64	34.36	ok	not in record	8	qfd_dv_s8_station_tail1_h17_n7_s8_bt3,sta_cland_w1081_e_s18,sta_cland_w1574_e_s26,sta_cland_w259_s_s6,sta_cland_w515_s_s10,sta_cland_w515_s_s10_1,sta_cland_w537_s_s10,sta_cland_w632_e_s11
+QC	slw_st_a_v1__clb036e152	efd2331074f1	-7.31	34.69	ok	at least 6.3	8	qfd_dv_s8_station_tail1_h16_n9_s11_bt3,sta_cland_w1081_e_s18,sta_cland_w1574_e_s26,sta_cland_w259_s_s6,sta_cland_w515_s_s10,sta_cland_w515_s_s10_1,sta_cland_w537_s_s10,sta_cland_w632_e_s11
+QC	sle_st_a_v1__cl67389ecd	19e249e2b0a9	-7.26	34.74	ok	not in record	8	qfd_dv_s8_station_tail1_h17_n9_s10_bt3,sta_cland_w1081_e_s18,sta_cland_w1574_e_s26,sta_cland_w259_s_s6,sta_cland_w515_s_s10,sta_cland_w515_s_s10_1,sta_cland_w537_s_s10,sta_cland_w632_e_s11
+QC	slw_st_a_v1__clfc5867a6__pvf82a6c28	0135ad654407	-6.65	35.35	ok	not in record	8	qfd_dv_s8_station_tail1_h16_n9_s11_bt3,sta_cland_w1081_e_s18,sta_cland_w1574_e_s26,sta_cland_w259_s_s6,sta_cland_w515_s_s10,sta_cland_w515_s_s10_1,sta_cland_w537_s_s10,sta_cland_w632_e_s11
+QC	sle_st_a_v2__pv30dda31f__pvd2ec7769	3d152b307e71	-4.61	37.39	ok	not in record	7	sta_cland_w1081_e_s18,sta_cland_w1574_e_s26,sta_cland_w515_s_s10_2,sta_cland_w515_s_s10_3,sta_cland_w537_s_s10_1,sta_cland_w632_e_s11,sta_region_nb0_h17_n7_s8_bt3
+QC	cbx_q10__cl89936551_h	e30c31447553	3.67	45.67	ok	not in record	2	qfd_tile_nk_a0c,qfd_tile_nl_a0c
+QC	sle_su_l1__clc6d66f5b	290b70f4259f	12.29	54.29	ok	not in record	4	qfd_qc_su_lane_w_l4,qfd_qc_su_lane_w_l5,qfd_qc_su_lane_w_l6,qfd_qc_su_lane_w_l7
+KV	kv3_phy	60610883b0be	14.57	56.57	ok	not in record	1	qkd_hbm3e_phy_pc4
+KV	qkd_kvs_ctl	38d497c78203	21.79	63.79	ok	not in record	1	ctl_sram_1r1w_64x128_p192
+QC	qfd_tile_nl_a0c	2fa6fa0a9c21	25.56	67.56	ok	bound 3.5, below 4	2	ot_qwen_tile_lsl_rawfault_m3,ot_qwen_tile_romleaf
+QC	sle_su_l0__cl086d85ba	9fb7eae97178	26.67	68.67	ok	not in record	4	qfd_qc_su_lane_w_l0,qfd_qc_su_lane_w_l1,qfd_qc_su_lane_w_l2,qfd_qc_su_lane_w_l3
+QC	cbn_q01__cldd6ea846	666e79b70ea7	30.47	72.47	ok	not in record	1	qfd_tile_nk_a0c
+QC	cbf_q01	ba8a826d1a4d	38.13	80.13	ok	not in record	1	qfd_tile_nk_a0c
+QC	sle_sc_v1__cl115da35f	1c4c88463481	46.19	88.19	ok	not in record	1	qfd_dv_s5_sc2_leaf
+QC	cbn_q01__cld9ff4c40	cebe1f666110	49.16	91.16	ok	not in record	1	qfd_tile_nk_a0c
+HEAD	hd_serdes	7853e16df296	51.75	93.75	ok	not in record	1	ot_s81_kp4_dchn
+QC	cbf_q00__cl1b5a6458	c34a34d8e201	53.73	95.73	ok	not in record	1	qfd_tile_nk_a0c
+KV	kv3_sys_SD	19eca0f83f6f	70.94	112.94	ok	not in record	1	ot_qfd_serdes_112g_x6_phy_w522
+QC	slw_su_l0__cl1e5219ea	068d339bfd31	82.58	124.58	ok	not in record	4	qfd_qc_su_lane_w_l0,qfd_qc_su_lane_w_l1,qfd_qc_su_lane_w_l2,qfd_qc_su_lane_w_l3
+QC	slw_sc_v1__cl63e5a7a2	4fe56771b3d7	86.18	128.18	ok	not in record	1	qfd_dv_s5_sc2_leaf
+QC	slw_st_a_v2__cl9f076a5c	895e932fdef8	89.75	131.75	ok	not in record	7	sta_cland_w1081_e_s18,sta_cland_w1574_e_s26,sta_cland_w515_s_s10_2,sta_cland_w515_s_s10_3,sta_cland_w537_s_s10_1,sta_cland_w632_e_s11,sta_region_nb0_h15_n9_s11_bt3
+QC	slw_sc_v3	f41b0d20bec3	100.73	142.73	ok	not in record	1	qfd_dv_s5_sc2_leaf_up0
+QC	slw_sc_v2	0770787d88ac	101.18	143.18	ok	not in record	1	qfd_dv_s5_sc2_leaf
+QC	slw_sc_v1__cl64543eaf__cl4590432d	6dce7e14bb5e	104.31	146.31	ok	not in record	1	qfd_dv_s5_sc2_leaf
+S81	ot_s81sl_capc5r	1bd42f9b082c	106.61	148.61	ok	bound 0.1, below 4	4	ot_s81sl_cap_ed,ot_s81sl_cap_ld,ot_s81sl_cap_rt,ot_s81sl_cap_tr
+QC	sle_sc_v2	85583f4ccb19	113.82	155.82	ok	not in record	1	qfd_dv_s5_sc2_leaf
+QC	sle_sc_v3	1d09c5f62d59	121.18	163.18	ok	not in record	1	qfd_dv_s5_sc2_leaf_dn0
+QC	sle_st_a_v1__cl989804f6__cl18eece69	7bf7521a79f1	121.54	163.54	ok	not in record	8	qfd_dv_s8_station_tail1_h17_n7_s8_bt3,sta_cland_w1081_e_s18,sta_cland_w1574_e_s26,sta_cland_w259_s_s6,sta_cland_w515_s_s10,sta_cland_w515_s_s10_1,sta_cland_w537_s_s10,sta_cland_w632_e_s11
+QC	sle_sc_v1__cl7479a5ec	120559d9505b	133.48	175.48	ok	not in record	1	qfd_dv_s5_sc2_leaf
+QC	slw_su_l0__cl76fb247e	71b0c50a66a6	140.59	182.59	ok	not in record	4	qfd_qc_su_lane_w_l0,qfd_qc_su_lane_w_l1,qfd_qc_su_lane_w_l2,qfd_qc_su_lane_w_l3
