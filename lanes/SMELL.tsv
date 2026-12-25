@@ -9159,3 +9159,6 @@ t	kit	die	type	stage	trigger	value	render	owner
 1798163107	/srv/opentallas-scratch2/claude/QC-KRUN-2/dv92	?	dv92	p1	SILENT	log silent 1.1 h (> 1 h)	no-odb-yet	QC-KRUN-2
 1798163107	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81_head/kit-wave/s81_head/head_rp21z20NF15f_r18w14a_1130/private/HEAD-REBUILD/hd_lep0N_1224164703/gen/hd_lep0N	HEAD	hd_lep0N	3_3_place_gp	PLACE	timing-driven repair looping: 10 timing-driven passes (> 8)	epyc9:/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81_head/kit-wave/s81_head/head_rp21z20NF15f_r18w14a_1130/private/HEAD-REBUILD/hd_lep0N_1224164703/gen/hd_lep0N/smell_review/3_3_place_gp-1224-1745PST (rendering)	HEAD-WEST
 1798163107	/srv/opentallas-scratch2/claude/QC-SLW-PROOF/f43rb5run1/gen/slw_st_a_v2__clf4365a62	?	slw_st_a_v2__clf4365a62	GRT	CHECKPOINT	GRT render rendering	epyc9:/srv/opentallas-scratch2/claude/QC-SLW-PROOF/f43rb5run1/gen/slw_st_a_v2__clf4365a62/vis_review/grt-1224-1745PST	QC-SLW-PROOF
+1798164011	/srv/opentallas-scratch2/claude/SEAM-REVIEW/m8c911/r2/rg	?	rg	regrid3	SILENT	log silent 1.1 h (> 1 h)	no-odb-yet	SEAM-REVIEW
+1798164011	/srv/opentallas-scratch2/claude/SEAM-REVIEW/m8c911/r1/chk	?	chk	check	SILENT	log silent 1.0 h (> 1 h)	no-odb-yet	SEAM-REVIEW
+1798164011	/srv/opentallas-scratch2/claude/SEAM-REVIEW/m8d53/b/chk	?	chk	check	SILENT	log silent 2.1 h (> 1 h)	no-odb-yet	SEAM-REVIEW
