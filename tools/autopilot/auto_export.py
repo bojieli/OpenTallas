@@ -44,6 +44,7 @@ SPOOL_REL = '.local/state/ot-auto-export/spool'
 WALL_S = float(os.environ.get('OT_AUTO_EXPORT_WALL_S', 900))
 SPOOL_POLL_S = float(os.environ.get('OT_AUTO_EXPORT_SPOOL_POLL_S', 300))   # FLOW-FLEET-R1: spools re-read this often while a scan drain runs
 AGI_ROOT = '/archive/opentallas-signed-1114'
+AGI_BYSHA = '/archive/opentallas-trials-1223/by-sha'      # second place of counted databases, see agi_archive_path
 RTX_ROOT = os.environ.get('OT_RTX_ROOT', '/home/ubuntu/signed-export-1114')
 AGI = ['ssh', '-i', os.path.join(HOME, '.ssh/agidock_ot'), '-o', 'IdentitiesOnly=yes', '-o', 'ControlPath=none',
        '-o', 'BatchMode=yes', '-o', 'ConnectTimeout=20', 'ubuntu@155.103.253.53']
@@ -3261,6 +3262,13 @@ def index_searches(rows, shas):
     return out
 
 
+def agi_archive_path(p, sha):
+    """is `p` a place on AGIdock where the bytes of database `sha` count as archived?  AGI_ROOT, or (FLEET 12-25) the content-addressed folder AGI_BYSHA with
+    exactly the name <first two digits>/<sha>.odb or .odb.zst; every other file beside or below that folder's parent does not count.  The bytes themselves
+    (unpacked) are hashed by archive_lookup / bytes_check before a path gets here."""
+    return under_root(p, AGI_ROOT) or p in ['%s/%s/%s.odb%s' % (AGI_BYSHA, sha[:2], sha, z) for z in ('', '.zst')]
+
+
 def index_db_items(rows, column, root):
     """-> [(path, size, sha256)] of well-formed INDEX rows whose `column` (4 db, 5 rtx_db) is a *.odb under root (garbled rows, other paths, the NO-DB
     rows whose rtx_db is their signoff.json: none)"""
@@ -3360,7 +3368,7 @@ def build_guard_archived(rows, lookup=None, rtx_report=None, counted=(), now=Non
     if rtx is None:
         return unverified(why)
     lines = ['%s\tagidock\t%s\t%d\t%d\n' % (r[0], r[2], s[1], r[3]) for s, r in zip(searches, res)
-             if r[1] == 'ok' and r[0] == s[0] and under_root(r[2], AGI_ROOT) and row_fresh(r[3], now)]
+             if r[1] == 'ok' and r[0] == s[0] and agi_archive_path(r[2], r[0]) and row_fresh(r[3], now)]
     rtx_ok = [(k, v) for k, v in sorted(rtx.items()) if k in rtx_rows and row_fresh(v, now)]
     lines += ['%s\trtx-pro\t%s\t%d\t%d\n' % (k[0], k[1], k[2], v) for k, v in rtx_ok]
     st = collections.Counter(r[1] for r in res)
