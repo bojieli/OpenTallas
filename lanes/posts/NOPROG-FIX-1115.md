@@ -5981,3 +5981,11 @@ ot_input_holder only holds paths matching /srv/opentallas-scratch*/claude/<lane>
   NO-PROGRESS epyc13 plan_V3A1_c5_v3 - stage 0.0 h job 88.3 h: no stage log, cpu idle 0.0 cores, job 88.3 h (hung)
   NO-PROGRESS epyc14 v3a3_rt - stage 0.0 h job 87.6 h: no stage log, cpu idle 0.0 cores, job 87.6 h (hung)
   NO-PROGRESS intel3 v3a2_root - stage 0.0 h job 88.3 h: no stage log, cpu idle 0.0 cores, job 88.3 h (hung)
+- 2026-12-25 11:52 PST STATE [NOPROG-FIX-1115 -> COORD] NOPROG hourly 2026-12-25 11:52 PST: 126 running jobs, PROGRESSING 118, PLATEAU 0, SLOW 1, NO-PROGRESS 7, PAUSED 0 (this table is advisory; the separate noprog.timer watchdog (noprog_watchdog.py) PAUSES NO-PROGRESS jobs (fairshare hold of the exact unit; not a stop or kill), except that a standalone LEC container (no ot-heavy scope) is still docker-stopped, per-host log ~/.local/state/noprog/actions.jsonl); table lanes/NOPROG.tsv
+  NO-PROGRESS epyc13 odb otrun stage 18.7 h job 18.7 h: no new meaningful log line for 18.7 h; last: ot-heavy: admitted on mighty-parakeet as oth-ubuntu-662710-1798160958 after 1 s
+  NO-PROGRESS epyc9 srv out stage 17.0 h job 17.0 h: no new meaningful log line for 16.9 h; last: FPGATE pins 21321 coinciding 0
+  NO-PROGRESS epyc9 1217 f_lk_phase.eq_ok stage 15.4 h job 15.4 h: no new meaningful log line for 15.4 h; last: [induction step 18] Solving problem with 33599 variables and 103424 clauses..
+  NO-PROGRESS epyc13 lt net stage 10.1 h job 10.1 h: no new meaningful log line for 10.1 h; last: Time spent: 52% 2x read_rtlil (7 sec), 31% 2x write_verilog (4 sec), ...
+  NO-PROGRESS epyc13 plan_V3A1_c5_v3 - stage 0.0 h job 89.3 h: no stage log, cpu idle 0.0 cores, job 89.3 h (hung)
+  NO-PROGRESS epyc14 v3a3_rt - stage 0.0 h job 88.6 h: no stage log, cpu idle 0.0 cores, job 88.6 h (hung)
+  NO-PROGRESS intel3 v3a2_plan - stage 0.0 h job 89.3 h: no stage log, cpu idle 0.0 cores, job 89.3 h (hung)
