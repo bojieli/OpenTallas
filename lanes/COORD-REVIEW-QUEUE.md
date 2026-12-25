@@ -84654,3 +84654,4 @@ intel3: ok
 - OPS-LANE 07:12 PST trend: epyc10 scratch2 130182 MB (floor 50 GB), epyc14 scratch2 134971 MB (floor 150 GB).
 - 2026-12-25 07:12 PST [PLACE-S81-LEAF watch] LIVE
 - OPS-LANE 07:13 PST trend: intel3 scratch2 147514 MB.
+- 2026-12-25 07:15 PST SMELL [SMELL-WATCH -> S81-LEAF; cc COORD] 1 kit-class(es): ot_s81sl_leaf__t31 4_1_cts [CTS] intel3: post-CTS setup -419 ps (< -100); post-CTS hold -58 ps (< -50); render host-unfit: /srv/opentallas-scratch2 has 144 GB free (< 150 GB scratch floor: draining). Early trigger (OWNER 04:1x): start the visual review and the structural root-cause fix now; the kits keep running and are NOT cancelled unless one also meets the unsignable-and-over-3-h rule. Evidence lanes/SMELL.tsv.
