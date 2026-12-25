@@ -49,5 +49,8 @@ fi
 rm -rf -- "$stage"
 
 # COORD 11-25 archive reserve. The cron entry holds the existing pull lock.
-export OT_RTX_RESERVE_GB=${OT_RTX_RESERVE_GB:-90}
+export OT_RTX_RESERVE_GB=${OT_RTX_RESERVE_GB:-0}      # OWNER 12-06 (COORD 12-22 approved): export is never blocked by disk (the installed copy had this already)
+# DB-ZST 12-24: rtx-pull is what writes the routed databases to AGIdock, so the switch belongs here (the hub drain, where it was set, writes metadata only).
+# Needs every reader of the archive to take 6_final.odb.zst, merged_drc_queue.py included.  Old behaviour: OT_EXPORT_DB_ZST=0
+export OT_EXPORT_DB_ZST=${OT_EXPORT_DB_ZST:-1}
 exec /usr/bin/timeout 21000 "$python" -I "$D/auto_export.py" rtx-pull --hub intel2 >>"$D/rtx.log" 2>&1

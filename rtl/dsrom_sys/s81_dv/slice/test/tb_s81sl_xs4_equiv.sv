@@ -13,12 +13,14 @@
 //   +frst=1        with +inj and +rstat: the fault is set before the reset; while the reset window is open, once the sticky flop u_b.fault_p is
 //                  clear the registered output fault must be clear in the same sample (a mid-run reset clears fault within the pipeline depth);
 //                  at least one such sample must exist
+//   +dense=1       (with tb_s81sl_xs_ctl_rand.sv) no program: random gather beats, parity words and stream heads on most edges, legal or
+//                  not; the data path never looks at a fault, so xw is compared on every edge, also after the reference has faulted
 //   +rstat=<cyc>   in-flight reset: rst_n low 8 edges at <cyc>, the program restarts at <cyc> + 24 (iteration 0);
 //                  compare suspended for 30 edges; the restarted program must match (and not fault if +legal)
 // Prints XS4_EQUIV PASS|FAIL.
 module tb_s81sl_xs4_equiv (input wire clk);
     integer cyc = 0, ncyc = 3000, seed = 1, legal = 0, expfault = 0, inj = 0, injt = 0, rstat = 0, frst = 0, f_seen = 0, f_n = 0, f_bad = 0;
-    integer nev = 0, ep = 0, pbase = 0;
+    integer dense = 0, nev = 0, ep = 0, pbase = 0;
     integer mism_pre = 0, mism_post = 0, mism_f = 0, first_bad = -1, a_fault_at = -1, nvalid = 0, nbf = 0, nq = 0;
     integer last_src = 0, last_fam = 0, last_bt = 0, last_gid = 0, burst = 0;
     reg [1023:0] stim_name;
@@ -37,6 +39,16 @@ module tb_s81sl_xs4_equiv (input wire clk);
 `ifdef OT_S81SL_XS4_NARROW
 `define XS4_TB_RELAY
 `endif
+// XS_TB_XBPIPE (= A + 2, tools/s81_slice/xs_xbpipe.sh): the DUT is ot_s81sl_xs itself in its XBPIPE form, whose outputs are the
+// reference's XS_TB_XBPIPE edges later; the coverage counters below prove that the corner cases of the form were exercised
+`ifdef XS_TB_XBPIPE
+`define XS4_TB_RELAY
+`define XS_TB_DUT ot_s81sl_xs
+`define XS_TB_FAULT_P fault
+`else
+`define XS_TB_DUT ot_s81sl_xs4
+`define XS_TB_FAULT_P fault_p
+`endif
 `ifdef XS4_TB_RELAY
     // S81-XG-NARROW 12-08: the NARROW form declares +10 latency: 11-edge reference relay
     // DSDV 12-05: the RDQ form declares +2 latency (macro read landing pair); with WREG +3: RLY-edge reference relay
@@ -50,7 +62,9 @@ module tb_s81sl_xs4_equiv (input wire clk);
 `else
 `define XS4_TB_RLY_BASE 1
 `endif
-`ifdef OT_S81SL_XS4_NARROW
+`ifdef XS_TB_XBPIPE
+    localparam integer RLY = `XS_TB_XBPIPE;
+`elsif OT_S81SL_XS4_NARROW
     localparam integer RLY = 11 + `OT_S81SL_XS4_RHOP + `OT_S81SL_XS4_PHOP + `OT_S81SL_XS4_XOUT;
 `elsif OT_S81SL_XS4_WREG
     localparam integer RLY = 4 + `OT_S81SL_XS4_RHOP + `OT_S81SL_XS4_PHOP + `OT_S81SL_XS4_XOUT;
@@ -89,8 +103,26 @@ module tb_s81sl_xs4_equiv (input wire clk);
     wire a_xwv, a_f, b_xwv, b_f; wire [1100:0] a_xw, b_xw;
     ot_s81sl_xs_refm u_a (.clk(clk), .rst_n(r_rst_n), .g_v(r_gv), .g_fam(r_gf), .g_idx(r_gi), .g_d(r_gd),
         .is_v(r_isv), .is_d(r_isd), .xw_v(a_xwv), .xw_d(a_xw), .fault(a_f));
-    ot_s81sl_xs4 u_b (.clk(clk), .rst_n(rst_n), .g_v(g_v), .g_fam(g_fam), .g_idx(g_idx), .g_d(g_d),
+    `XS_TB_DUT u_b (.clk(clk), .rst_n(rst_n), .g_v(g_v), .g_fam(g_fam), .g_idx(g_idx), .g_d(g_d),
         .is_v(is_v), .is_d(is_d), .xw_v(b_xwv), .xw_d(b_xw), .fault(b_f));
+
+`ifdef XS_TB_XBPIPE
+    // corner coverage in the DUT: a parity change with a beat of the same family on the edge before / the same edge (the beat is in the
+    // write pipe while the parity moves); a read whose beat was captured on the edge before (first legal edge); q -> BF and BF -> q heads
+    // on consecutive edges; a buffer read and write on one edge
+    integer cv_par = 0, cv_first = 0, cv_qb = 0, cv_bq = 0, cv_rw = 0, cs;
+    reg [2:0] c_v = 0, c_f = 0; reg [20:0] c_i = 0; reg c_pq = 0, c_q = 0, c_b = 0;
+    always @(posedge clk) begin
+        c_v <= u_b.gv_q; c_f <= u_b.gf_q; c_i <= u_b.gi_q; c_pq <= u_b.wpar_q; c_q <= |u_b.r1_qg; c_b <= |u_b.r1_bg;
+        if (u_b.o_gw && u_b.o_gw_par != (u_b.o_gw_fam ? u_b.wpar_b : u_b.wpar_q))
+            for (cs = 0; cs < 3; cs = cs + 1) if (u_b.gv_q[cs] && u_b.gf_q[cs] == u_b.o_gw_fam) cv_par = cv_par + 1;
+        for (cs = 0; cs < 3; cs = cs + 1)
+            if (u_b.r1_qg[0] && c_v[cs] && !c_f[cs] && c_i[7*cs +: 7] == u_b.r1_qbeat0 && c_pq == u_b.r1_qpar) cv_first = cv_first + 1;
+        if (c_q && |u_b.r1_bg) cv_qb = cv_qb + 1;
+        if (c_b && |u_b.r1_qg) cv_bq = cv_bq + 1;
+        if ((|u_b.gv_q) && ((|u_b.r1_qg) || (|u_b.r1_bg))) cv_rw = cv_rw + 1;
+    end
+`endif
 
     function automatic [31:0] hmix(input integer a, input integer b, input integer c, input integer d);
         reg [31:0] x;
@@ -106,6 +138,7 @@ module tb_s81sl_xs4_equiv (input wire clk);
         void'($value$plusargs("legal=%d", legal)); void'($value$plusargs("expfault=%d", expfault));
         void'($value$plusargs("inj=%d", inj)); void'($value$plusargs("injt=%d", injt));
         void'($value$plusargs("rstat=%d", rstat)); void'($value$plusargs("frst=%d", frst));
+        void'($value$plusargs("dense=%d", dense));
         if (!$value$plusargs("stim=%s", stim_name)) begin $display("XS4_EQUIV FAIL no +stim"); $finish; end
         void'($urandom(seed));
         fd = $fopen(stim_name, "r");
@@ -161,9 +194,22 @@ module tb_s81sl_xs4_equiv (input wire clk);
                 for (w = 0; w < 32; w = w + 1) n_gd[1024*s + 32*w +: 32] = $urandom;
             end
         end
+        if (dense != 0) begin
+            n_isv = 1'b0; n_isd = 0;
+            if (pc == 20) begin n_isv = 1'b1; n_isd[123] = 1'b1; n_isd[131:124] = 8'd3; end
+            else if (pc > 30 && $urandom % 3 == 0) begin n_isv = 1'b1; n_isd[120] = 1'b1; n_isd[122:121] = 2'($urandom); end
+            for (s = 0; s < 3; s = s + 1) begin
+                n_gv[s] = pc > 20 && ($urandom % 4 != 0); n_gf[s] = $urandom % 2;
+                n_gi[7*s +: 7] = 7'($urandom % (n_gf[s] ? 24 : 12));
+                for (w = 0; w < 32; w = w + 1) n_gd[1024*s + 32*w +: 32] = $urandom;
+            end
+        end
         g_v <= n_gv; g_fam <= n_gf; g_idx <= n_gi; g_d <= n_gd; is_v <= n_isv; is_d <= n_isd;
         // compare every edge (outputs of this edge are the values before the update)
-`ifdef OT_S81SL_XS4_NARROW
+`ifdef XS_TB_XBPIPE
+        // XBPIPE: same power-up note as RDQ below (unreset controller bits, xw_v = 0, reset released at 14)
+        if (cyc > RLY + 9 && !(rstat > 0 && cyc >= rstat && cyc < rstat + 30)) begin
+`elsif OT_S81SL_XS4_NARROW
         // NARROW: same power-up note as RDQ below, with the 11-edge relay (compare from cyc RLY + 9; reset released at 14)
         if (cyc > RLY + 8 && !(rstat > 0 && cyc >= rstat && cyc < rstat + 30)) begin
 `elsif OT_S81SL_XS4_RDQ
@@ -180,7 +226,7 @@ module tb_s81sl_xs4_equiv (input wire clk);
 `endif
             if (a_f !== b_f) begin mism_f = mism_f + 1; if (mism_f <= 3) $display("MISMATCH fault cyc=%0d ref=%0d dut=%0d", cyc, a_f, b_f); end
             if (a_xw !== b_xw || a_xwv !== b_xwv) begin
-                if (a_fault_at < 0 || cyc <= a_fault_at + 4) begin
+                if (dense != 0 || a_fault_at < 0 || cyc <= a_fault_at + 4) begin
                     mism_pre = mism_pre + 1;
                     if (first_bad < 0) first_bad = cyc;
                     if (mism_pre <= 4) begin
@@ -201,7 +247,7 @@ module tb_s81sl_xs4_equiv (input wire clk);
         end
         if (frst != 0 && rstat > 0) begin
             if (cyc < rstat && b_f === 1'b1) f_seen = 1;
-            if (cyc >= rstat && cyc <= rstat + 8 && f_seen && u_b.fault_p === 1'b0) begin
+            if (cyc >= rstat && cyc <= rstat + 8 && f_seen && u_b.`XS_TB_FAULT_P === 1'b0) begin
                 f_n = f_n + 1;
                 if (b_f !== 1'b0) begin f_bad = f_bad + 1; if (f_bad <= 3) $display("MISMATCH frst cyc=%0d fault_p=0 but fault=%0d", cyc, b_f); end
             end
@@ -210,8 +256,12 @@ module tb_s81sl_xs4_equiv (input wire clk);
         if (cyc == ncyc) begin
             $display("XS4_EQUIV cycles=%0d events=%0d legal=%0d expfault=%0d inj=%0d injt=%0d rstat=%0d valid=%0d bf=%0d qnz=%0d ref_fault_at=%0d mismatches=%0d fault_mismatches=%0d post_fault_mismatches=%0d first_bad=%0d",
                      ncyc, nev, legal, expfault, inj, injt, rstat, nvalid, nbf, nq, a_fault_at, mism_pre, mism_f, mism_post, first_bad);
+`ifdef XS_TB_XBPIPE
+            $display("XS_COVER parity_change_in_flight=%0d first_edge_read=%0d q_then_bf=%0d bf_then_q=%0d read_and_write=%0d",
+                     cv_par, cv_first, cv_qb, cv_bq, cv_rw);
+`endif
             if (frst != 0) $display("XS4_FRST fault_seen=%0d samples=%0d bad=%0d", f_seen, f_n, f_bad);
-            if (mism_pre == 0 && mism_f == 0 && (frst == 0 || (f_seen && f_n > 0 && f_bad == 0)) && (!legal || (a_fault_at < 0 && nvalid > 0 && nbf > 0 && nq > 0)) &&
+            if (mism_pre == 0 && mism_f == 0 && (dense == 0 || nvalid > ncyc / 4) && (frst == 0 || (f_seen && f_n > 0 && f_bad == 0)) && (!legal || (a_fault_at < 0 && nvalid > 0 && nbf > 0 && nq > 0)) &&
                 (!expfault || a_fault_at >= 0))
                 $display("XS4_EQUIV PASS");
             else $display("XS4_EQUIV FAIL");
