@@ -140,6 +140,13 @@
 `ifdef OT_SVC_LX_L12
 `define OT_SVC_LX_ANY
 `endif
+`ifdef OT_SVC_GDX
+`define SVC_ATT_PVS pvs_e   // drain slot + the slice's pad (see SVC-GDX)
+`define SVC_ATT_GDM 9       // start delay counter: gd + gdx <= 33 + 511
+`else
+`define SVC_ATT_PVS pvs     // as built: the preprocessed text is unchanged
+`define SVC_ATT_GDM 7
+`endif
 module dsdv_svc_att #(
     parameter integer MUT = 0,
     parameter integer DIE_ID = 0,
@@ -645,7 +652,7 @@ module dsdv_svc_att #(
     end endgenerate
 
     // SVC-GDX (SVC-RTL 12-25, -DOT_SVC_GDX; undefined = as built): the slice's start delay is the role table's gd + gdx.  A CFG frame
-    // with [170] = 1 loads gdx = [58 + 7 tile +: 7] and sets the phase of the RT2 load calendar (own and engine's); other CFG frames
+    // with [58] = 1 loads gdx = [59 + 9 tile +: 9] and sets the phase of the RT2 load calendar (own and engine's); other CFG frames
     // change neither (reset: gdx 0, phase from the local reset release, as built).  Two reasons, both for the score-exchange nodes,
     // whose two operands must meet on one edge: where the slice's own operand is the early one no lane can delay it alone, only its
     // start; and the free-running phase rounds the P start up by 0 or 1 clock, by the edge on which this slice's reset released.  The
@@ -653,22 +660,27 @@ module dsdv_svc_att #(
     // the rounding is the same in every slice and for every gdx.  Send it once, with the engine idle and before the first GO.
     // It is an ordinary CFG frame otherwise: wb, stack, allq and the P.V owner load from it too, so it must carry their real values
     // (compiler: boot_cfg).  A frame during a job is not caught here; the compiler sends it only at boot.  gd <= 33 in both role
-    // tables and gdx <= 127, so the 8-bit sum cannot wrap.
+    // tables and gdx <= 511, so the 10-bit sum cannot wrap.  (The first draft had 7 bits a value; plan T28h needs up to 196 and a pad of 124.)
+    // The same frame loads pvd = [203 + 9 tile +: 9]: the slice's P.V drain window starts pvd cycles later (pvs_e = pvs + pvd).  The
+    // return paths of a half differ once the lanes between the slices differ; pvd levels them, so the windows stay disjoint at the entry
+    // pins (tools/die_plan/svc_arrival_check.py: pv_pad).  Only the read side of the P.V buffer moves; it holds all 8 beats of a job.
+    // reset: pvd 0 = as built.  pvs <= 1023 only outside a job (reset value, never an ALLQ owner's slot), slots end below 512.
 `ifdef OT_SVC_GDX
-    reg [6:0] gdx_r; reg [7:0] gd_s; reg cal_sync, cal_ph;
-    wire gdx_ld = hdr_mine && h_type == 4'd12 && q_d[170];
+    reg [8:0] gdx_r, pvd_r; reg [9:0] gd_s; reg [10:0] pvs_e; reg cal_sync, cal_ph;
+    wire gdx_ld = hdr_mine && h_type == 4'd12 && q_d[58];
     always @(posedge clk or negedge rn_a)
-        if (!rn_a) begin gdx_r <= 7'd0; cal_sync <= 1'b0; end
+        if (!rn_a) begin gdx_r <= 9'd0; pvd_r <= 9'd0; cal_sync <= 1'b0; end
         else begin
             cal_sync <= gdx_ld;
-            if (gdx_ld) gdx_r <= q_d[58 + 7*tile +: 7];
+            if (gdx_ld) gdx_r <= q_d[59 + 9*tile +: 9];
+            if (gdx_ld) pvd_r <= q_d[203 + 9*tile +: 9];
         end
-    always @(posedge clk) begin gd_s <= gd + 8'(gdx_r); cal_ph <= gd[0] ^ q_d[58 + 7*tile]; end
+    always @(posedge clk) begin pvs_e <= 11'(pvs) + 11'(pvd_r); gd_s <= 10'(gd) + 10'(gdx_r); cal_ph <= gd[0] ^ q_d[59 + 9*tile]; end
 `else
     wire [7:0] gd_s = gd;
 `endif
     // ------------------------------------------------------------------ static program (GO + gd)
-    reg [7:0] go_cnt; reg go_arm; reg go;
+    reg [`SVC_ATT_GDM:0] go_cnt; reg go_arm; reg go;
     reg [15:0] po, pvo, pio, jc;                    // compiled p-feed start / P.V drain base / P injection start; cycles since the share's start
     reg dr_arm, dr_on; reg [2:0] dbeat;
     reg [9:0] rc; reg run;                           // program cycle
@@ -750,7 +762,7 @@ module dsdv_svc_att #(
     localparam integer XW = $clog2(XN);
     reg [9:0] x_rk [0:XN-1];                         // ranks of the rows this die / stack holds, rank order
     reg [XW:0] x_n;
-    reg x_arm, x_on, x_em; reg [7:0] x_gc; reg [15:0] xo, xc; reg [5:0] nxw, xi; reg [6:0] xb; reg x_last; reg [2:0] x5;
+    reg x_arm, x_on, x_em; reg [`SVC_ATT_GDM:0] x_gc; reg [15:0] xo, xc; reg [5:0] nxw, xi; reg [6:0] xb; reg x_last; reg [2:0] x5;
     // S81-ROWX2 rank-order slots: x_ro mode, x_np passes left after this one, x_xp pass period, x_t the next word-0
     // cycle (- 1), x_wb = p NXW (the pass's first word index), x_ovf the held list overflowed (RO = 0 exports: fault 24)
     reg x_ro, x_ovf; reg [3:0] x_np; reg [11:0] x_xp; reg [15:0] x_t; reg [9:0] x_wb;
@@ -1203,7 +1215,7 @@ module dsdv_svc_att #(
 `else
     wire lx_pvown_n = tile[3:2] == ((hdr_mine && h_type == 4'd12 && q_d[32]) ? q_d[31:30] : st_r);
 `endif
-    wire lx_hit_n = lx_pvown_n && lx_dr_arm_n && !lx_go_n && lx_jc_n == lx_pvo_n + 16'(pvs);
+    wire lx_hit_n = lx_pvown_n && lx_dr_arm_n && !lx_go_n && lx_jc_n == lx_pvo_n + 16'(`SVC_ATT_PVS);
     always @(posedge clk or negedge rn_a)
         if (!rn_a) lx_hit_q <= 1'b0; else lx_hit_q <= lx_hit_n;
     (* keep *) reg [LX_NC-1:0] lx_dr_on;
@@ -1231,7 +1243,7 @@ module dsdv_svc_att #(
 `ifndef SYNTHESIS
     integer lcc;
     always @(posedge clk) if (rn_a) begin
-        if (lx_hit_q !== (pvown && dr_arm && !go && jc == pvo + 16'(pvs))) begin $display("LXCHK_L5 %m t=%0t hit_q=%b", $time, lx_hit_q); if (lx_mut == 0) $fatal(1, "LXCHK"); end
+        if (lx_hit_q !== (pvown && dr_arm && !go && jc == pvo + 16'(`SVC_ATT_PVS))) begin $display("LXCHK_L5 %m t=%0t hit_q=%b", $time, lx_hit_q); if (lx_mut == 0) $fatal(1, "LXCHK"); end
         for (lcc = 0; lcc < LX_NC; lcc = lcc + 1)
             if (lx_dr_on[lcc] !== dr_on || lx_pi[lcc] !== p_i) begin $display("LXCHK_L5 %m t=%0t copy=%0d dr_on=%b/%b p_i=%0d/%0d", $time, lcc, lx_dr_on[lcc], dr_on, lx_pi[lcc], p_i); if (lx_mut == 0) $fatal(1, "LXCHK"); end
     end
@@ -1540,7 +1552,7 @@ module dsdv_svc_att #(
                     if (!q_d[30] && x_ovf) fc[24] <= 1'b1;           // held-list export after the list overflowed XN
                     x_arm <= 1'b1; x_gc <= gd_s; xo <= q_d[15:0]; nxw <= q_d[21:16]; xb <= q_d[28:22]; x_last <= q_d[29];
                     x_ro <= q_d[30]; x_np <= q_d[30] ? q_d[34:31] : 4'd0; x_xp <= q_d[46:35]; x_wb <= 0;
-                    x_t <= q_d[15:0] + 16'(pvs);
+                    x_t <= q_d[15:0] + 16'(`SVC_ATT_PVS);
                 end else if (x_arm) begin
                     if (x_gc == 0) begin x_arm <= 1'b0; x_on <= 1'b1; xc <= 16'd1; end
                     else x_gc <= x_gc - 1'b1;
@@ -1659,7 +1671,7 @@ module dsdv_svc_att #(
 `ifdef OT_SVC_LX_L5
                 if (lx_hit_q) begin dr_arm <= 1'b0; dr_on <= 1'b1; p_i <= 0; dbeat <= 0; end
 `else
-                if (dr_arm && !go && jc == pvo + 16'(pvs)) begin dr_arm <= 1'b0; dr_on <= 1'b1; p_i <= 0; dbeat <= 0; end
+                if (dr_arm && !go && jc == pvo + 16'(`SVC_ATT_PVS)) begin dr_arm <= 1'b0; dr_on <= 1'b1; p_i <= 0; dbeat <= 0; end
 `endif
                 if (dr_on) begin
                     pv_ov <= 1'b1;
