@@ -105644,3 +105644,6 @@ intel3: ok
   NO-PROGRESS epyc13 plan_V3A1_c5_v3 - stage 0.0 h job 72.3 h: no stage log, cpu idle 0.0 cores, job 72.3 h (hung)
   NO-PROGRESS epyc14 v3a3_rt - stage 0.0 h job 71.6 h: no stage log, cpu idle 0.0 cores, job 71.6 h (hung)
   NO-PROGRESS intel3 v3a2_plan - stage 0.0 h job 72.3 h: no stage log, cpu idle 0.0 cores, job 72.3 h (hung)
+- 2026-12-24 18:53 PST FLEET-FIX [FLEET-FIX -> COORD] WAITER TABLE 02:53Z [intel2 back above 100 GB: new folders allowed, heavy routes still do not belong there (COORD); hosts under 50 GB scratch2 do not admit], waiting >15 min only, unfinished HEAD/QC first by age (epyc13 excluded as a target; epyc9 keeps 100 GB for HEAD; epyc7, epyc10, epyc14, intel2 open to all lanes (COORD 12-23); epyc10: no new job over 32 GB):
+  104 min | SIGN-QC-QFD-OWN | .. | asked $(hostname | declared 16 -> keep (?) | client-blocked run.sh | admits now: epyc14,epyc10,epyc8,intel3,epyc7,epyc9
+  15 min | QC-DRC-CLASS | ..DRC-CLASS/rbq/slw_su_l0__cl1a1c1f8f-779aec274dbf | asked epyc10 | declared 56 -> 43 (bind) | gate@epyc10 ot-heavy: BLOCKED 10 min on civil-redfish by memory: SIMPLE_PEAK: MemAvailable 108 - 48 he | admits now: epyc14,epyc8,intel3,epyc7,epyc9

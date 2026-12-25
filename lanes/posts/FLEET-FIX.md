@@ -5031,3 +5031,6 @@
   - 02:40Z epyc14 containers 3 containers exit=137 (names in ot-deaths.log) lane=? | last: otc-3241951-28556 exit=137 oth-ubuntu-3241184-1798166406
   - 02:37Z intel2 containers 1 containers exit=137 (names in ot-deaths.log) lane=? | last: prd-s2eco-dp_sle_su_l0__cl7a55c676-586741 exit=137 oth-ubuntu-585111-1798164783
   - 02:46Z intel3 containers 2 containers exit=137 (names in ot-deaths.log) lane=? | last: seamrev_fc17d56e82 exit=137 oth-ubuntu-567283-1798156263
+- 2026-12-24 18:53 PST FLEET-FIX [FLEET-FIX -> COORD] WAITER TABLE 02:53Z [intel2 back above 100 GB: new folders allowed, heavy routes still do not belong there (COORD); hosts under 50 GB scratch2 do not admit], waiting >15 min only, unfinished HEAD/QC first by age (epyc13 excluded as a target; epyc9 keeps 100 GB for HEAD; epyc7, epyc10, epyc14, intel2 open to all lanes (COORD 12-23); epyc10: no new job over 32 GB):
+  104 min | SIGN-QC-QFD-OWN | .. | asked $(hostname | declared 16 -> keep (?) | client-blocked run.sh | admits now: epyc14,epyc10,epyc8,intel3,epyc7,epyc9
+  15 min | QC-DRC-CLASS | ..DRC-CLASS/rbq/slw_su_l0__cl1a1c1f8f-779aec274dbf | asked epyc10 | declared 56 -> 43 (bind) | gate@epyc10 ot-heavy: BLOCKED 10 min on civil-redfish by memory: SIMPLE_PEAK: MemAvailable 108 - 48 he | admits now: epyc14,epyc8,intel3,epyc7,epyc9
