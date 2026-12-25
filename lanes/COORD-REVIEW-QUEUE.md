@@ -105251,3 +105251,5 @@ intel3: ok
   t4c: bind still running on epyc7.
   C5: lint finished in ~38 min, selrange running (14 min in) at 01:27Z; route expected ~02:00Z host time.
   t8g_m5 ECO: iteration 1 at 80 % = 15 violations.
+- 2026-12-24 17:30 PST FLEET epyc14 scratch2 free 145 GB (< 150): fleet floor alarm
+- 2026-12-24 17:30 PST DIED [S81-DIE-KIT] ot-run oth-ubuntu-549124-1798158909 on loved-redfish: rc=143 after 3313 s, ended 01:30:07, log /srv/opentallas-scratch2/claude/S81-DIE-KIT/dry9a.log, cmd: --mem 20 --threads 8 --hosts epyc7 --dir /srv/opentallas-scratch2/claude/S81-DIE-KIT -- bash -c cd /srv/opentallas-scratch2/claude/S81-INT-R | class=CANCEL cause=SIGTERM (rc 143): cancelled or unit stopped | evidence=./dry9a.log: OT_LEF_OVERRIDE {"lef": "ot_s81sl_vn_a_tpl.lef", "action": "applied", "md5": "c450e5095dddada966e1b87e5512242a"} ./dry9a.log: OT_VIEW_LEF {"lib": "physical/die_plan/s81/cores/views/ot_dsrom_su_hcpost_lane_pr_signed_1101/ot_dsrom_su_hcpost_lane_pr_tt.lib", "action": "view LEF used", "pla
