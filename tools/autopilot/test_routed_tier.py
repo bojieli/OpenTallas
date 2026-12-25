@@ -592,3 +592,33 @@ def test_a_stale_scan_of_this_database_is_re_scan_pending_in_either_place():
         x = c(stage2_profile())
         T.drop_unswept(x, r, swept={})
         assert x["reason"] == T.NO_PIN_PAIR_RESCAN, place
+
+
+# TOOLFIX 12-24: a route-DRC receipt must name the record's routed database (UNPROVEN-RECEIPT remark; the unit stays counted)
+FRAG = "receipt; receipt for these DB bytes: router /x/route_binding.json"
+FOREIGN = "016f78086baf" + "4" * 52
+
+
+def receipt_rec(binding, db=H):
+    r = rec(db=db, source=FRAG)
+    r["route"] = {"drc": 0, "binding": binding} if binding is not None else {"drc": 0}
+    return r
+
+
+def test_receipt_of_another_database_is_unproven_remark_only():
+    x = c(receipt_rec(dict(state="BOUND-RECEIPT", odb_sha256=FOREIGN)))
+    assert x["receipt_binding"].startswith("UNPROVEN-RECEIPT") and "016f78086baf" in x["receipt_binding"]
+    assert x["routed"] and x["routed_drc"]          # remark only: nobody leaves the count by this check
+
+
+def test_receipt_equal_sha_digest_proof_and_missing_binding():
+    assert c(receipt_rec(dict(state="BOUND-RECEIPT", odb_sha256=H)))["receipt_binding"] is None
+    proof = dict(equal=True, seed_sha=FOREIGN, final_sha=H)
+    assert c(receipt_rec(dict(state="BOUND-RECEIPT", odb_sha256=FOREIGN, digest=proof)))["receipt_binding"] is None
+    for bad in (dict(equal=True, seed_sha=FOREIGN), dict(equal=False, seed_sha=FOREIGN, final_sha=H), dict(equal=True, final_sha=H)):
+        got = c(receipt_rec(dict(state="BOUND-RECEIPT", odb_sha256=FOREIGN, digest=bad)))
+        assert got["receipt_binding"].startswith("UNPROVEN-RECEIPT") and got["routed"]
+    for b in (None, dict(state="BOUND-RECEIPT"), dict(state="BOUND-RECEIPT", odb_sha256="short")):
+        got = c(receipt_rec(b))
+        assert got["receipt_binding"].startswith("UNPROVEN-RECEIPT") and got["routed"]
+    assert c(rec())["receipt_binding"] is None      # a plain 5_2_route.json count is not a receipt

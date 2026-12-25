@@ -423,6 +423,32 @@ def pin_metal_missing(rec, odb_sha=None):
     return "macro unit recorded without the pin-metal check result (sign-off tools older than 12-08 14:35Z): record again"
 
 
+RECEIPT_FRAGMENT = "receipt for these DB bytes"
+
+
+def receipt_binding_remark(rec, rsha, src_=""):
+    """TOOLFIX 12-24 -> None, or the 'UNPROVEN-RECEIPT: ...' remark.  A route-DRC receipt (text fragment 'receipt for these DB bytes', or a
+    BOUND-RECEIPT binding) counts for the record's routed database only when route.binding.odb_sha256 IS that database, or the binding's
+    digest proof (digest.equal true) names BOTH shas.  19 counted records carried the receipt of database 016f78086baf (another layout):
+    the text fragment alone never named a database.  Remark only for now: the caller keeps the unit counted."""
+    route = rec.get("route") if isinstance(rec, dict) else None
+    binding = route.get("binding") if isinstance(route, dict) else None
+    if RECEIPT_FRAGMENT not in (src_ or "") and not (isinstance(binding, dict) and binding.get("state") == "BOUND-RECEIPT"):
+        return None
+    if not isinstance(binding, dict):
+        return "UNPROVEN-RECEIPT: receipt text but no route.binding"
+    bsha = binding.get("odb_sha256")
+    if not (isinstance(bsha, str) and len(bsha) == 64):
+        return "UNPROVEN-RECEIPT: route.binding names no database sha"
+    if bsha == rsha:
+        return None
+    proof = binding.get("digest")
+    if (isinstance(proof, dict) and proof.get("equal") is True
+            and {rsha, bsha} <= {v for v in proof.values() if isinstance(v, str)}):
+        return None
+    return "UNPROVEN-RECEIPT: receipt is of database %s, record routed database %s" % (bsha[:12], rsha[:12])
+
+
 def _routed_reason(rec, row, ev, rid, rsha, out, scans, pwr, record_db, clean=False, recheck=None):
     """-> why the record is not ROUTED (tier 1), or None.  Mutates out for sidecar-filled columns."""
     from merged_drc_gate import record_db_sha
@@ -464,6 +490,7 @@ def _routed_reason(rec, row, ev, rid, rsha, out, scans, pwr, record_db, clean=Fa
         out["verified_recheck"] = True
     elif ev["drc_router"] is None or not ("5_2_route" in src_ or "receipt for these DB bytes" in src_ or src_ == "route.binding BOUND-RECEIPT odb %s" % rsha):
         return no("router DRC count from 5_2_route.json not recorded")
+    out["receipt_binding"] = None if native else receipt_binding_remark(rec, rsha, src_)     # remark only: never changes the tier
     scan, shorts = ev["short_scan"], ev["short_scan_shorts"]
     if ev["short_scan_odb"] not in (None, rsha):
         return no("short scan was of another database (%s)" % ev["short_scan_odb"][:12])
@@ -1242,7 +1269,7 @@ def rate_lines(items, stamp):
 
 COLS = ("tier", "signed_off", "routed", "routed_drc", "routed_timing", "die", "element", "record", "odb_sha256", "plan", "reason",
         "drc_router", "drc_fresh_check", "short_scan", "short_basis", "power", "power_label", "tt_ps", "ff_ps", "timing_label", "merged_drc", "label", "source", "stage2_record", "tier_basis", "signed_conflict",
-        "routed_evidence", "routed_drc_evidence", "routed_timing_evidence", "src", "repair_unproven", "archive_pending", "generated", "scan_die_um", "deck_mark", "deck_signed", "deck_hold", "record_drc", "wire_top", "grt_overflow")
+        "routed_evidence", "routed_drc_evidence", "routed_timing_evidence", "src", "repair_unproven", "receipt_binding", "archive_pending", "generated", "scan_die_um", "deck_mark", "deck_signed", "deck_hold", "record_drc", "wire_top", "grt_overflow")
 
 
 def to_tsv(items):
