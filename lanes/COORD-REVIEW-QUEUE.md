@@ -84781,3 +84781,5 @@ intel3: ok
   | epyc13 | 716 GB | 0 | 155 GB free | new folders ok |
   | epyc14 | 565 GB | 0 | 87 GB free | new job folders REFUSED (DRAINING) |
   | intel3 | 472 GB | 0 | 134 GB free | new job folders REFUSED (DRAINING) |
+- 2026-12-25 07:50 PST FLEET epyc14 scratch2 free 88 GB (< 150): fleet floor alarm
+- 2026-12-25 07:50 PST DIED [S81-SLICE] ot-run oth-ubuntu-2438690-1798213796 on mighty-parakeet: rc=1 after 9 s, ended 15:50:01, log /srv/opentallas-scratch2/claude/S81-SLICE/enge2/newreg.log, cmd: --mem 16 --threads 2 --hosts epyc13 --strict-host --dir /srv/opentallas-scratch2/claude/S81-SLICE/enge2 -- bash /srv/opentallas-scratch2/cla | class=TOOL-TRACEBACK cause=OT-RUN-EVIDENCE ./newreg.log: [ERROR STA-2600] -filter parsing failed at '=='. | evidence=./newreg.log: [WARNING STA-1212] /OpenROAD-flow-scripts/flow/platforms/asap7/lib/NLDM/asap7sc7p5t_SIMPLE_RVT_TT_nldm_211120.lib.gz line 13376, timing group from output port. ./newreg.log: [WARNING STA-1212] /OpenROAD-flow-scripts/flow/platforms/asap7/lib/NLDM/asap7sc7p5t_SIMPLE_RVT_TT_nldm_211120.li
