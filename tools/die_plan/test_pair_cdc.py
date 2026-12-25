@@ -61,3 +61,14 @@ def test_schema_takes_the_row_and_refuses_a_typo():
     jsonschema.validate({"cells": [{"inst": "u_a", "cell": "ot_pair_strobe_tx"}], "ckrst": {"inst": "u_b"}}, s)
     with pytest.raises(jsonschema.ValidationError):
         jsonschema.validate({"cells": [{"inst": "u_a", "cell": "ot_pair_strobe"}]}, s)
+
+
+def test_port_form_equals_the_bump_ports():
+    """gen_phys writes a pad pin as `name[0]`: the port must be a one-bit vector, exactly as bind.py writes bump ports."""
+    src = (Path(__file__).resolve().parent / "bind.py").read_text()
+    form = """f"    {b['dir']:6} wire [{b['width'] - 1}:0] {b['dport']}\""""
+    assert src.count(form) == 1 and "pair_cdc.port_text(d, n)" in src
+    o = P.apply(T, {"ckrst": {"inst": "u_kv_ckrst"}})
+    for d, n in P.CKRST_PORTS:
+        b = dict(dir=d, width=1, dport=n)
+        assert eval(form) == "    " + P.port_text(d, n) and eval(form) + "," in o.split("\n")

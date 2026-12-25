@@ -49,11 +49,16 @@ def apply(text, row):
         ends = re.findall(r"^endmodule\b", text, re.M)
         if len(port.findall(text)) != 1 or len(ends) != 1:
             raise PairCdcError("ckrst: expected one module with one plain `clk` input")
-        text = port.sub(lambda m: "".join(f"    {d:6} wire {n},\n" for d, n in CKRST_PORTS) + m.group(0), text)
+        text = port.sub(lambda m: "".join(f"    {port_text(d, n)},\n" for d, n in CKRST_PORTS) + m.group(0), text)
         call = (f"    (* keep = \"true\" *) ot_pair_ckrst_rx #(.FLUSH({ck.get('flush', 512)})) {ck['inst']} (.ck_pad_i(bump_kv_ck_pad_i), "
                 ".rst_n_pad_i(bump_kv_rst_n_pad_i), .ck_root_o(kv_ck_root_o), .clk(clk), .die_rst_n_o(kv_die_rst_n_o));\n")
         text = re.sub(r"^endmodule\b", lambda m: call + m.group(0), text, flags=re.M)
     return text
+
+
+def port_text(direction, name):
+    """one port declaration, in the form of the binder's bump ports: the kit's pin placer names a pad pin `name[0]`."""
+    return f"{direction:6} wire [0:0] {name}"
 
 
 def die_ports(types, members):

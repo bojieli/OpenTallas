@@ -6592,7 +6592,7 @@ class Binder:
             ckrst = pair_cdc.die_ports({p: self.types[self.parts[p]["type"]] for p in self.members}, self.members)
         except pair_cdc.PairCdcError as exc:
             raise BindError(f"pair_cdc: {exc}") from exc
-        ports += [f"    {d:6} wire {n}" for _, d, n in ckrst]
+        ports += [f"    {pair_cdc.port_text(d, n)}" for _, d, n in ckrst]
         wires, insts = [], []
         reset_in, reset_out = {}, {}
         P = self.wavefront_plan()
