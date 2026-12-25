@@ -28,8 +28,8 @@
   "max": 117
  },
  "DIE-OBLIGATION.tsv": {
-  "last": 417,
-  "max": 417
+  "last": 418,
+  "max": 418
  },
  "EXPORT-HOLD.tsv": {
   "last": 30,
@@ -74,6 +74,10 @@
  "evidence/COUNTED-BYTES-GONE.tsv": {
   "last": 1,
   "max": 1
+ },
+ "evidence/PIN-GAP-RESULTS.tsv": {
+  "last": 742,
+  "max": 742
  },
  "evidence/S81-DRC-SWEEP-RESULTS.tsv": {
   "last": 15,
