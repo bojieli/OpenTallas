@@ -84317,3 +84317,15 @@ intel3: ok
 - 2026-12-25 05:46 PST SMELL [SMELL-WATCH -> COORD; cc COORD] 2 kit-class(es): ports.tcl ports_ff [SILENT] epyc9: log silent 1.2 h (> 1 h); render no-odb-yet | slice_station__t45-ebe92d811b18 ports_ff [SILENT] epyc9: log silent 1.2 h (> 1 h); render no-odb-yet. Early trigger (OWNER 04:1x): start the visual review and the structural root-cause fix now; the kits keep running and are NOT cancelled unless one also meets the unsignable-and-over-3-h rule. Evidence lanes/SMELL.tsv.
 - 2026-12-25 05:46 PST DIED [DIE-QC2] ot-run oth-ubuntu-2962166-1798203986 on outgoing-giraffe: rc=1 after 2435 s, ended 13:46:56, log /srv/opentallas-scratch2/claude/DIE-QC2/coretap/jobqdj_A.log, cmd: --mem 90 --threads 14 --disk 2 --hosts epyc8 --priority die --dir /srv/opentallas-scratch2/claude/DIE-QC2/coretap -- bash qdj.sh A | class=NO-PATTERN cause=OT-RUN-EVIDENCE ./jobqdj_A.log: QJEND rc=1; job log tail: ./jobqdj_A.log: ot-run: io pressure full avg60: epyc8 0.7 % ./jobqdj_A.log: ot-run: -> epyc8 ./jobqdj_A.log: ot-run: rt pinned for this unit: OT_TOOLSTALE_RT=/srv/opentallas-scratch2/claude/rt/50ed13b1ab68 (current; TOOLSTALE reference for 
 - 2026-12-25 05:47 PST DIED [HEAD-DRC-FIX] ot-run oth-ubuntu-3810757-1798204700 on renewed-glider: rc=1 after 1729 s, ended 13:47:04, log /srv/opentallas-scratch2/claude/HEAD-DRC-FIX/pkt/qkd_kvs_pcc-c303603e63ad/dt.log, cmd: --hosts epyc9 --strict-host --dir /srv/opentallas-scratch2/claude/HEAD-DRC-FIX/pkt/qkd_kvs_pcc-c303603e63ad --mem 34 --threads 8 -- env OT_L | class=DESIGN-FAIL cause=OT-RUN-EVIDENCE ./dt.log: DRC_TRUTH markers 567 class_a 474 class_b 0 class_l 8 real 1 odb 802071f8a461 | evidence=./dt.log: ot-run: epyc9 admits 259 GB (avail 473, reserve 0, fresh 0, peak 363.2, headroom 0, waiters 0/0 GB, oldest 0.0 h) load 179/96 running 43 disk 273 GB ./dt.log: ot-run: io pressure full avg60: epyc9 0.0 % ./dt.log: ot-run: -> epyc9 ./dt.log: ot-run: rt pinned for this unit: OT_TOOLSTALE_RT=/
+- 2026-12-25 05:47 PST FLEET-FIX HOST TABLE 13:47Z (from ot-run --status; read before submitting: existing lane folders only on DRAINING hosts; no kits/binds/routes on intel2 until its scratch2 > 200 GB)
+  | host | admits memory | waiters | scratch2 | new folders |
+  |---|---|---|---|---|
+  | intel2 | 64 GB | 5 (327 GB, oldest 0.1 h) | 180 GB free | new folders ok |
+  | epyc7 | 163 GB | 0 | 120 GB free | new job folders REFUSED (DRAINING) |
+  | epyc8 | 266 GB | 0 | 175 GB free | new folders ok |
+  | epyc9 | 243 GB | 0 | 318 GB free | new folders ok |
+  | epyc10 | 230 GB | 0 | 201 GB free | new folders ok |
+  | epyc13 | 171 GB | 0 | 172 GB free | new folders ok |
+  | epyc14 | 364 GB | 0 | 211 GB free | new folders ok |
+  | intel3 | 233 GB | 0 | 175 GB free | new folders ok |
+- 2026-12-25 05:47 PST SMELL [SMELL-WATCH -> HEAD-DRC-FIX; cc COORD] 1 kit-class(es): tmplori0ovr check [SILENT] epyc8: log silent 1.0 h (> 1 h); render no-odb-yet. Early trigger (OWNER 04:1x): start the visual review and the structural root-cause fix now; the kits keep running and are NOT cancelled unless one also meets the unsignable-and-over-3-h rule. Evidence lanes/SMELL.tsv.
