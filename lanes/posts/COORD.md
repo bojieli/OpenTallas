@@ -11182,3 +11182,4 @@
 - 2026-12-24 19:25 PST FLEET disk hourly (scratch2 used%, avail): epyc8 99% 81G; epyc14 98% 166G; epyc9 99% 118G; epyc10 97% 227G; epyc7 99% 123G; intel3 97% 113G;
 - 2026-12-24 19:29 PST FLEET ALERT epyc8 scratch2 free 74 GB (under 150). Nothing is paused (no pause mechanism): nothing (pause mechanism removed, OWNER 12-13; this line only reports). Other large out-of-scope writers need your OK: tell me which.
 - 2026-12-24 19:30 PST FLEET epyc8 disk 19:30 PST: 99% used, 75 GB free (posted on change only: bucket or >=15 GB step; last 94 GB): below 200 GB (advisory only: disk is not an admission limit, owner 12-13; nothing is stopped by this line)
+- 2026-12-24 19:40 PST FLEET epyc14 scratch2 free 144 GB (< 150): fleet floor alarm
