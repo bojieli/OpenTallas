@@ -29,3 +29,36 @@ mk_glue_armd.py OUT_DIR (after mk_glue_repair.py --all and mk_glue_cal23.py): th
 keep_hierarchy flops at the source, the core takes result_fault/result data (ev_res_a), tok/pos (ev_res_b) and result_v/cal_fault (ev_res) from them; same edge, same
 value, no added latency.  Proof: tools/qwen_split/record32/prove_armd.sh COUNTED_CAL_SV (one-step induction, NE 16 and 64); mutants --mutate=A|B must be red.
 Not built (measured not needed): an e-calendar config-write station.
+
+## stage 5 (S81-RTL-MAIN 12-25): cure of the setup groups arm D left open
+Run order: mk_glue_repair.py --all, mk_glue_cal23.py, mk_glue_armd.py, mk_glue_stages.py OUT_DIR, mk_glue_start_out.py.  Every edit is behind a switch, all off by default
+(off = arm D text, checked by run_glue_stages.sh).  Switches go into the glue kit's VERILOG_DEFINES; no port of the face, d2d_rom or the mu modules changes.
+
+| switch | what is registered earlier | cycles |
+|---|---|---|
+| OT_QC_GS_REC | record checks of the received word alone (qfd_sf_rx_pre / _img); qfd_sys_face_record_port_n32p; own BEGIN / AUTH copies of the boot FSM | 0 |
+| OT_QC_GS_HEAD | descriptor owner decode, 416 local enables (qfd_mu_head_context_tx_lctx32p) | 0 |
+| OT_QC_GS_GO | first-token count, END events of the token calendar; the start reads the face fault from one register | data 0; a fault blocks a token start 1 cycle later |
+| OT_QC_GS_EMB | row header slot, header / reserved checks | data 0; emb_fault +1 |
+| OT_QC_GS_LINK | CRC result and slot select beside the landing register, status observers (d2d_rom) | 0 |
+| OT_QC_GS_MUF | mu_fault in two landing registers | mu_fault +2 |
+
+Worst arm D slack at TT after clock tree (ps, estimated wires) and owner.  RTL = this stage; SEAT = registers / ROM / bus stations placed by the row (QC-REBUILD-A):
+| group | arm D | cure |
+|---|---|---|
+| coll_fltv -> obs_fault | -174 | SEAT |
+| record begin/auth -> pidx, rom_a; rx_payload -> record | -167 | RTL REC |
+| program_ready -> record enables (6 gates, unchanged by REC; the route detours 803 um) | -125 | SEAT: program_ready beside its loads |
+| descriptor tag -> head_tx | -147 | RTL HEAD |
+| faults -> u_cal_t, tcyc | -139 | RTL GO |
+| cal_e -> emb_fault, row_ep | -106 | RTL EMB + SEAT |
+| rom_qr -> dh_prog, tt_pw, c_dhw, c_ttw; seq_dc; q_slot, kv_word | -123 | SEAT (ROM moved, bus stations) |
+| mu_fault -> mu_flt_o | -112 | RTL MUF + SEAT of the two stages |
+| ctx_x | -93 | SEAT |
+| d_rom rf -> rx_v, epoch -> fault, epoch -> tx_payload | -78 | RTL LINK |
+| reset leaf -> record | +20 | SEAT of the reset leaves within 300 um |
+No slack is claimed for this stage: the kit measures it.  Structure: rx_record -> record registers 13 -> 7 gates.
+
+Proofs: regen_n32.sh --pre (SAT, every next state and output against the original source), prove_head_pre.sh, prove_link_stages.sh (--mutate=... must be red),
+rtl/test/qwen_split/run_glue_stages.sh (lockstep with arm D: traffic, 16 fault injections, late faults, resets, each switch alone, one red control per stage),
+run_slot_ctl_elastic_forms.sh with EXTRA=-DOT_QC_GS_LINK, synth_glue_stages.sh (the equal copies are still there after synthesis; --mutate must be red).
