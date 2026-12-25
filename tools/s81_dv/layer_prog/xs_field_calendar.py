@@ -164,14 +164,15 @@ def _t(w):
     return w >> 75
 
 
-def op_calendar(op, phase, stream, phases, slc=0, period=None, cfg_lead=CFG_LEAD, allow_below_floor=False):
+def op_calendar(op, phase, stream, phases, slc=0, period=None, cfg_lead=CFG_LEAD, allow_below_floor=False,
+                bf_hold=None, q_go_lead=0):
     """the pipelined slice xs calendar of one op's field phases (global field phase indices `phases` into the phase
     ROM words `phase` / stream ROM words `stream`).  Returns rows, segment-relative is_d words, per-phase records,
     static checks and the predicted span."""
     fam, floor, _fail, tail, _ev = floor_rec(op)
     P = floor if period is None else period
     try:
-        pipe = XC.compile_pipeline(phase, stream, list(phases), slc, P, cfg_lead=cfg_lead)
+        pipe = XC.compile_pipeline(phase, stream, list(phases), slc, P, cfg_lead=cfg_lead, bf_hold=bf_hold, q_go_lead=q_go_lead)
     except AssertionError as e:          # compile_pipeline's own structural asserts (stream overlap, tag reuse)
         raise CalendarFault(('compile_pipeline refused', op, P, str(e)[:200]))
     per = []
@@ -389,7 +390,8 @@ def frame_field(die, frame, fixd, ops, iters=None):
     return _FIELD[key]
 
 
-def compile_ops(die, sl, fixd, layer, periods=None, allow_below_floor=False, iters=None):
+def compile_ops(die, sl, fixd, layer, periods=None, allow_below_floor=False, iters=None, q_go_lead=0):
+    import xs_bf as XB
     import xs_place as XP
     ops = XP.XS_OPS.get(layer, XP.XS_OPS['L0']) + XP.BF_OPS.get(layer, XP.BF_OPS['L0'])
     fr0 = die.frames_of(sl)[0]
@@ -405,7 +407,8 @@ def compile_ops(die, sl, fixd, layer, periods=None, allow_below_floor=False, ite
             skipped[op] = f'{len(phs)} phase(s): nothing to overlap'
             continue
         cals.append(op_calendar(op, phase, stream, phs, slc=g, period=(periods or {}).get(op),
-                                allow_below_floor=allow_below_floor))
+                                allow_below_floor=allow_below_floor, q_go_lead=q_go_lead,
+                                bf_hold=XB.bf_hold_of(die, sl, op) if op in XB.BF_OPS else None))
     return dict(ops=ops, frame=fr0, phase=phase, stream=stream, by_op=by_op, cals=cals, skipped=skipped,
                 field_phases=len(rec['phases']))
 
@@ -446,7 +449,8 @@ def emit_files(die, op, ctx, sl):
     name = op['op']
     if name not in FLOORS:
         return None, SERIAL_ONLY.get(name, 'no measured floor')
-    r = compile_ops(die, sl, ctx['fixtures'], ctx.get('layer', 'L0'), ctx.get('field_periods'))
+    r = compile_ops(die, sl, ctx['fixtures'], ctx.get('layer', 'L0'), ctx.get('field_periods'),
+                    q_go_lead=ctx.get('q_go_lead', 0))
     cal = next((c for c in r['cals'] if c['op'] == name), None)
     if cal is None:
         return None, r['skipped'].get(name, 'not compiled')

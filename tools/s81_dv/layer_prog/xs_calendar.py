@@ -130,21 +130,42 @@ def ring_order(nbeat, slc):
     return [own, W, E]
 
 
-def q_command_lead(fam):
-    """CPR captures Q go/tag once; BF16 phases retain their original launch.
+def q_command_lead(fam, q_go_lead):
+    """edges the launch row of an FP8 phase goes ahead (bound_q_go.lead: elements with GO_BOUNDARY=1 register go once more).
 
-    Match frame_wrap --cpr with OT_XS_Q_CPR=1. The launch row alone
-    advances: the element's internal go, stream requests and return edges stay
-    at their existing logical times.
-    """
-    if fam:
-        return 0
-    import os
-    return int(os.environ.get('OT_XS_Q_CPR', '0') == '1')
+    The launch row alone advances: the element's internal go, stream requests and return edges stay at their logical times.
+    BF16 phases keep their launch."""
+    if q_go_lead not in (0, 1):
+        raise ValueError(f'q go lead {q_go_lead}: 0 or 1 edge')
+    return 0 if fam else q_go_lead
 
 
-def compile_phase(P, S, ph, slc, mutant=None):
-    """the xs programme of one field phase: calendar rows, is_d words, gather arrivals, predicted shift D"""
+# BF word hold (12-25): the bound frames bring the x2 word up to 2 edges late or 1 edge early against xa / xb of the same word.
+# Each BF word is sent on 4 consecutive beats; only the third carries the position the front matches (the others carry pos ^ 2:
+# pos[0] stays, so the x parity of the streamer does not change).  A front may then use data from 2 beats before to 1 beat after
+# the matching one: match minus data = -BF_HOLD[0] .. +BF_HOLD[1] (frame_schedule_asb --front-ages checks every front of the plan).
+# Words cannot be closer than 4 edges (one issue an edge, 4 issues a word) nor 5 to 7 (front FIFO of 8 issues, integer issue period).
+BF_HOLD = (2, 1)
+BF_HOLD_LATE = 3              # edges the first match moves behind its unheld beat
+BF_HOLD_POS = 2               # pos of the beats that must not match
+
+
+def hold_beats(words, offs, hold=BF_HOLD):
+    """[(edge offset, word index, matches)] of a BF phase whose words are held; the no-op words of the stream are not sent"""
+    b, a = hold
+    out, t = [], None
+    for i, (w, o) in enumerate(zip(words, offs)):
+        if not w & 1:
+            continue
+        t = o + BF_HOLD_LATE if t is None else max(o + BF_HOLD_LATE, t + a + b + 1)
+        out += [(t + d, i, d == 0) for d in range(-b, a + 1)]
+    return out
+
+
+def compile_phase(P, S, ph, slc, mutant=None, bf_hold=None, q_go_lead=0):
+    """the xs programme of one field phase: calendar rows, is_d words, gather arrivals, predicted shift D
+    bf_hold = (beats before, beats after) the matching one, for a BF phase of a bound die; None = every word sent once;
+    q_go_lead = edges the launch row of an FP8 phase goes ahead (bound_q_go.lead)"""
     from pq_calendar import action_word
     pw = phase_word(P, ph)
     fam, K, nb, sbase = pw['bf'], pw['K'], pw['nb'], pw['sbase']
@@ -161,13 +182,15 @@ def compile_phase(P, S, ph, slc, mutant=None):
     tg = tc + CFG_TO_GO + (1 if mutant == 'shift' else 0)
     ev(a, accept_tag=0)
     ev(tc, cfg=1, cfg_tag=0)
-    ev(tg - q_command_lead(fam), launch=1, launch_tag=0)
+    ev(tg - q_command_lead(fam, q_go_lead), launch=1, launch_tag=0)
     # payload delay XDLY behind cc and the xs beat latency (CTL_TO_BEAT - CTL_TO_CC = 6 = GO_TO_BEAT + XDLY)
     assert CTL_TO_BEAT - CTL_TO_CC == GO_TO_BEAT + XDLY
-    ts = [tg + o - GO_TO_BEAT for o in offs]
-    for i, t in enumerate(ts):
-        ev(t, stream_req=1, stream_tag=0, stream_pos=0, stream_fam=fam, stream_lastpos=int(i == nb - 1),
-           stream_lastop=int(i == nb - 1))
+    beats = hold_beats(words, offs, bf_hold) if fam and bf_hold else [(o, i, True) for i, o in enumerate(offs)]
+    ts = [tg + o - GO_TO_BEAT for o, _, _ in beats]
+    seq = [(i, 0 if m else BF_HOLD_POS) for _, i, m in beats]
+    for n, (t, (i, pos)) in enumerate(zip(ts, seq)):
+        ev(t, stream_req=1, stream_tag=0, stream_pos=pos, stream_fam=fam, stream_lastpos=int(n == len(ts) - 1),
+           stream_lastop=int(n == len(ts) - 1))
         ev(t + ADDR_LEAD, stream_addr=sbase + i)
     tr = max(ts) + ADDR_LEAD + 30
     ev(tr, retire_mask=1)
@@ -191,9 +214,9 @@ def compile_phase(P, S, ph, slc, mutant=None):
             arr.append([GA0 + n + (0 if src == 0 else 1), src, fam, g])
     ctl = lambda t: TS + GO_LAT + t + OFF + XS_LAG          # noqa: E731  controller capture edge of row t
     head = {}                                     # beat -> first stream-head edge reading it
-    for i, w in enumerate(words):
-        for g in beats_of(w, fam):
-            head.setdefault(g, ctl(ts[i]) + 6)
+    for t, (i, _) in zip(ts, seq):
+        for g in beats_of(words[i], fam):
+            head.setdefault(g, ctl(t) + 6)
     if mutant == 'late':                          # the beat read first arrives one edge after its stream head
         g0 = min(head, key=lambda g: head[g])
         for x in arr:
@@ -202,8 +225,8 @@ def compile_phase(P, S, ph, slc, mutant=None):
     slack = min(head[g] - it for it, _, _, g in arr if g in head)
     D = ctl(tc) + CTL_TO_CC - CFG_WORD
     stalls = offs[-1] - (GO_TO_BEAT + nb - 1)
-    return dict(rows=rows, packed=packed, iss=iss, arr=arr, D=D, ts=ts, tg=tg, tc=tc,
-                go_command_lead_edges=q_command_lead(fam), nbeat_x=nbeat, slack=slack,
+    return dict(rows=rows, packed=packed, iss=iss, arr=arr, D=D, ts=ts, seq=seq, tg=tg, tc=tc,
+                go_command_lead_edges=q_command_lead(fam, q_go_lead), nbeat_x=nbeat, slack=slack,
                 stall_edges=stalls, off_load=off_load, fam=fam, K=K, nb=nb, sbase=sbase, cal_rows=len(tt),
                 end_iter=ctl(max(tt)) + 40)
 
@@ -239,7 +262,7 @@ def beats_of(w, fam):
 # configuration load (26 words) must start after the bank it writes (phase i-1's) drained: walk end + DRAIN (127);
 # swap needs the load finished and walking low; go >= swap + 22 (replay 17 + RT + QM5 stage).  Hence
 #   period >= 88 (replay) and 2 * period >= 195 + cfg_lead, cfg_lead >= 48   ->   period >= 122 at DRAIN 127.
-def compile_pipeline(P, S, phases, slc, period, cfg_lead=48, acc_gap=10, retire_gap=6, tags=(0, 2)):
+def compile_pipeline(P, S, phases, slc, period, cfg_lead=48, acc_gap=10, retire_gap=6, tags=(0, 2), bf_hold=None, q_go_lead=0):
     from pq_calendar import action_word
     rows = {}
 
@@ -251,7 +274,7 @@ def compile_pipeline(P, S, phases, slc, period, cfg_lead=48, acc_gap=10, retire_
     per = []
     tg0 = None
     for n, ph in enumerate(phases):
-        c = compile_phase(P, S, ph, slc)
+        c = compile_phase(P, S, ph, slc, bf_hold=bf_hold, q_go_lead=q_go_lead)
         if tg0 is None:
             tg0 = c['tg']
         sh = tg0 + n * period - c['tg']                 # phase n's rows move by sh (its launch -> tg0 + n * period)
@@ -263,12 +286,12 @@ def compile_pipeline(P, S, phases, slc, period, cfg_lead=48, acc_gap=10, retire_
         assert ta >= 0, ('accept before the segment start', n, ta)
         ev(ta, accept_tag=tag)
         ev(tc, cfg=1, cfg_tag=tag)
-        ev(tg - q_command_lead(c['fam']), launch=1, launch_tag=tag)
+        ev(tg - q_command_lead(c['fam'], q_go_lead), launch=1, launch_tag=tag)
         ts = [t + sh for t in c['ts']]
-        for i, t in enumerate(ts):
-            ev(t, stream_req=1, stream_tag=tag, stream_pos=0, stream_fam=c['fam'],
-               stream_lastpos=int(i == c['nb'] - 1), stream_lastop=int(i == c['nb'] - 1))
-            ev(t + ADDR_LEAD, stream_addr=c['sbase'] + i)
+        for i, (t, (wi, pos)) in enumerate(zip(ts, c['seq'])):
+            ev(t, stream_req=1, stream_tag=tag, stream_pos=pos, stream_fam=c['fam'],
+               stream_lastpos=int(i == len(ts) - 1), stream_lastop=int(i == len(ts) - 1))
+            ev(t + ADDR_LEAD, stream_addr=c['sbase'] + wi)
         tr = max(ts) + ADDR_LEAD + retire_gap
         ev(tr, retire_mask=1 << tag)
         per.append(dict(phase=ph, tag=tag, accept=ta, cfg=tc, launch=tg, stream=[ts[0], ts[-1]], retire=tr,

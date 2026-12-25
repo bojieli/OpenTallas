@@ -740,9 +740,16 @@ def front_ages(yjs, top, seam_extra=None, rd_extra=None):
     return out
 
 
-def front_check(asbuilt, bound):
+def bf_hold_range():
+    from layer_prog import xs_calendar
+    return tuple(xs_calendar.BF_HOLD)
+
+
+def front_check(asbuilt, bound, hold=None):
     """The as-built RTL is aligned (frame bench); the plan may only move all bits of one front together.
-    -> ({front: added edges}, [fault])"""
+    hold = (before, after): the calendar sends every BF word on before + 1 + after beats and the match on the one in the middle
+    (layer_prog/xs_calendar.BF_HOLD); then each data bit may arrive up to `before` edges after or `after` edges before the match.
+    -> ({front: added edges of the match}, [fault])"""
     moved, bad = {}, []
     for f, pins in sorted(asbuilt.items()):
         runs = collections.defaultdict(lambda: collections.defaultdict(list))
@@ -756,6 +763,17 @@ def front_check(asbuilt, bound):
         if len(runs) == 1:
             moved[f] = next(iter(runs))
         elif runs:
+            if hold is not None:
+                at = {q: {d for d, pp in runs.items() if q in pp} for q in FRONT_PINS}
+                m, ctl = at['xb_meta'], at['go'] | at['cfg'] | at['f_prog']
+                off = {q: sorted({min(m) - d for d in at[q]}) for q in ('x0', 'x1', 'xb_data') if at[q]} if len(m) == 1 else {}
+                if off and len(ctl) <= 1 and all(-hold[0] <= v <= hold[1] for vs in off.values() for v in vs):
+                    moved[f] = min(m)
+                    continue
+                if off:
+                    bad.append(f'FRONT_RANGE {f}: match minus data ' + ', '.join(f'{q} {v}' for q, v in off.items())
+                               + f', allowed -{hold[0]}..+{hold[1]}' + ('' if len(ctl) <= 1 else f'; controls apart {sorted(ctl)}'))
+                    continue
             say = lambda q: ', '.join(f'{p}[{max(b)}:{min(b)}]' + ('' if len(b) == max(b) - min(b) + 1 else f' ({len(b)} bits)') for p, b in q.items())
             bad.append(f'FRONT_TORN {f}: ' + '; '.join(f'+{d} on {say(q)}' for d, q in sorted(runs.items())))
     return moved, bad
@@ -1108,6 +1126,8 @@ def main():
     ap.add_argument('--control-seam-offset', action='append', default=[], metavar='SEAM=N',
                     help='FAILING CONTROL only: trace seam SEAM (u_s01 ...) N stages off the bound plan; the plan check '
                          'must then FAIL (the receipt is marked control and is never a schedule of record)')
+    ap.add_argument('--bf-hold', action='store_true',
+                    help='with --front-ages: the calendar holds every BF word (xs_calendar.BF_HOLD); fail on a front outside its range')
     ap.add_argument('--front-ages', action='store_true',
                     help='check that data, valid and controls of every BF front move together (always on for a plan with '
                          'bit_cycles); without it the receipt says fronts_checked false')
@@ -1206,11 +1226,14 @@ def main():
     RD_ROWS[:] = rd_rows if rd_extra else []
     RD_ON[0] = bool(rd_extra)
     fronts, front_bad = None, []
+    if a.bf_hold and not a.front_ages:
+        raise ValueError('--bf-hold judges the fronts: it needs --front-ages')
     if bound is not None and (a.front_ages or split_rows):
         base = front_ages(selected_json, ab_top)                                # RTL alone
         SEAM_BITS.update(split_rows)
-        fronts, front_bad = front_check(base, front_ages(selected_json, ab_top, dict(SEAM_EXTRA) or None, rd_extra))
-        bound.update(seam_bit_cycles=split_rows, front_added_edges=fronts)
+        fronts, front_bad = front_check(base, front_ages(selected_json, ab_top, dict(SEAM_EXTRA) or None, rd_extra),
+                                        bf_hold_range() if a.bf_hold else None)
+        bound.update(bf_hold=bf_hold_range() if a.bf_hold else None, seam_bit_cycles=split_rows, front_added_edges=fronts)
     SEAM_BITS.update(split_rows)
     meas_ab = measure(selected_json, ab_top, dict(SEAM_EXTRA) or None, rd_extra)
     RD_NET.clear()

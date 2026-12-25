@@ -1245,6 +1245,8 @@ def compile_layer(layer, out, tree, sl='s_0S', smoke=True, workload=None, fixtur
                svc_allq=('OT_SVC_ALLQ' in {d for d in os.environ.get('OT_S81_SELECTED_DEFINES', '').split(',') if d}) if svc_timing_profile is not None else None, line_avoid={k: frozenset(v) for k, v in (line_avoid or {}).items()})
     if bound_data is not None:
         ctx['bound_image_selectors'] = B['image_selectors']
+        from layer_prog import bound_q_go
+        ctx['q_go_lead'] = bound_q_go.lead(Path(B['bound']) / 'rtl')   # q elements that register go once more
         # S81-PLAN-1 11-10: the statically scheduled control lanes (idx / TP4 / query / MU / svc unit) from the same bind
         from layer_prog import bound_ctl_lanes as BCL
         ctx['bound_ctl'] = BCL.load(B['bound'])

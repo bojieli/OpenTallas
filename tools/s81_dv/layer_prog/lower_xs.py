@@ -441,12 +441,10 @@ def frame_manifest():
 def gb_provider_under_test():
     """TOK-ALL-15 bench-only admission: the native GB composition bench exercises the unqualified provider itself.
 
-    Requires the native calendar Q issue advance (OT_XS_Q_CPR=1, xs_calendar.q_command_lead). It never marks the
+    Its calendar must launch FP8 phases one edge early (xs_calendar q_go_lead=1). It never marks the
     provider qualified; unset (the default) keeps the GB guard exactly as before."""
     if os.environ.get('OT_XS_GB_PROVIDER_UNDER_TEST', '0') != '1':
         return False
-    if os.environ.get('OT_XS_Q_CPR', '0') != '1':
-        raise ValueError('GB provider under test requires the native Q issue advance OT_XS_Q_CPR=1')
     return True
 
 

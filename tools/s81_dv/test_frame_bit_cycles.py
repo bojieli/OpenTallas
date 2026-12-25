@@ -80,6 +80,19 @@ def test_front_moved_as_one_passes_and_a_split_word_is_named():
     assert '+1 on go[1:1]' in F.front_check(base, one)[1][0]
 
 
+def test_held_words_allow_two_late_to_one_early():
+    base, hold = front(), F.bf_hold_range()
+    assert hold == (2, 1)
+    say = lambda **late: F.front_check(base, front(**late), hold)
+    assert say(xb_data=2) == ({'e13': 0}, []) and say(x0=2, x1=1) == ({'e13': 0}, [])          # data after the match
+    assert say(xb_meta=1) == ({'e13': 1}, [])                                                  # data one edge before it
+    for late in (dict(xb_data=3), dict(x0=3), dict(xb_meta=2), dict(x1=3, xb_data=1)):
+        moved, bad = say(**late)
+        assert moved == {} and bad[0].startswith('FRONT_RANGE e13'), late
+    assert 'controls apart' in say(cfg=1, xb_data=1)[1][0]                                     # cfg and go must stay together
+    assert F.front_check(base, front(xb_data=1))[1][0].startswith('FRONT_TORN')                # without the hold: as before
+
+
 def test_front_with_another_source_is_not_measured_silently():
     other = front()
     other['e13'][('x0', 0)] = {'ret': 20}
