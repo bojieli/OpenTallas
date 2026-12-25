@@ -85256,3 +85256,6 @@ intel3: ok
 - OPS-LANE 09:44 PST trend: epyc10 scratch2 128785 MB (floor 50 GB), epyc14 scratch2 95018 MB (floor 150 GB).
 - OPS-LANE 09:44 PST trend: intel3 scratch2 88595 MB.
 - 2026-12-25 09:44 PST FLEET hub scratch2 free is back above 100 GB (109 GB).
+- 2026-12-25 09:45 PST ALERT [AUTO-CLEAN -> FLEET-OPS-R, COORD] intel2: the cleanup timer has not completed a pass for 98 min (limit 90 min): check `systemctl --user status ot-auto-clean.timer` on intel2
+- 2026-12-25 09:45 PST DIED [hub-coord] ot-run oth-ubuntu-2879189-1798218125 on tolerant-swine: rc=7 after 2589 s, ended 09:45:01, log /srv/opentallas-scratch2/claude/hub-coord/lanes/evidence/OPEN-BOARD/S81-COL-1225/run/c3_pv082a7609.log, cmd: --mem 100 --threads 16 --disk 10 --dir /srv/opentallas-scratch2/claude/S81-COL-WAVE/w/col_h9_r0_p6__t1__pv082a7609 --hosts epyc7 -- env OT_S | class=NO-PATTERN cause=C3 17:44:31 pv082a7609 STOP disk
+- 2026-12-25 09:45 PST DIED [hub-coord] ot-run oth-ubuntu-2878134-1798218123 on tolerant-swine: rc=7 after 2591 s, ended 09:45:01, log /srv/opentallas-scratch2/claude/hub-coord/lanes/evidence/OPEN-BOARD/S81-COL-1225/run/c3_pvd8c0565f.log, cmd: --mem 100 --threads 16 --disk 10 --dir /srv/opentallas-scratch2/claude/S81-COL-WAVE/w/col_h10_r0_p4__t1__pvd8c0565f --hosts epyc7 -- env OT_ | class=NO-PATTERN cause=C3 17:44:31 pvd8c0565f STOP disk
