@@ -628,6 +628,18 @@ def trial_from_env(env=None):
     return (os.environ if env is None else env).get(TRIAL_ENV) == "1"
 
 
+def bind_do_not_count(out):
+    """the trial / override marker a scoped bind left in OUT -> dict, {} without one; an unreadable marker still counts as one"""
+    p = Path(out) / TRIAL_MARKER
+    if not p.is_file():
+        return {}
+    try:
+        d = json.loads(p.read_text())
+        return d if isinstance(d, dict) and d else dict(do_not_count=True, findings=["marker without content"])
+    except (OSError, ValueError) as exc:
+        return dict(do_not_count=True, findings=[f"unreadable marker: {exc}"])
+
+
 def word_slices(word):
     """slice numbers a torn word belongs to: dn_09_08 -> {9, 8}, seam_in_11 -> {11}"""
     return {int(x) for x in re.findall(r"_(\d\d)(?!\d)", str(word))}
@@ -660,7 +672,9 @@ def bind_check(out, tree, plan_sha256, allow=None, scoped=False, slices=None, tr
     override = None
     own = []
     if scoped:        # scoped unit bind (OT_BIND_ONLY_TYPES / --types): torn words of its own slices stop; every finding is an OPEN DIE OBLIGATION
-        own = [t for t in torn if slices is None or word_slices(t["word"]) & set(slices)]
+        # a seam (core <-> att half) is NOT judged here: it carries the P.V output word beside the exchange words, and that word may be padded on
+        # its own (SVC-RTL 12-25; the word class seam_pv_NN comes with #1222), so unequal seam lanes alone are no proof of a torn word
+        own = [t for t in torn if not str(t["word"]).startswith("seam_") and (slices is None or word_slices(t["word"]) & set(slices))]
         if own and (allow or trial):
             override = dict(flag="--allow-torn-words" if allow else "--trial", env=OVERRIDE_ENV if allow else TRIAL_ENV,
                             torn_words=len(own), misaligned_nodes=0, findings=stop_lines(own, []))

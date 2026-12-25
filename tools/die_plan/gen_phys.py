@@ -14317,6 +14317,11 @@ def write_phys(raw, out, rtl_root=None, types=None, util=0.5, proof=False, kit_r
             kit_topology.stage_inventory(Path(kit_rtl[tn]).parent,kits[-1],top=t['module'])
         if foreign_errs:
             S.write_foreign_receipt(kits[-1], _plan_sha(raw, plan_path), foreign_errs)
+        if kit_rtl and tn in kit_rtl:           # TORN-WORD-SCOPED 12-25: the kit of a trial bind with torn svc words is never counted
+            _kj = Path(kit_rtl[tn]).with_name("kit_rtl.json")
+            _dnc = json.loads(_kj.read_text()).get("do_not_count") if _kj.is_file() else None
+            if _dnc:
+                S.mark_do_not_count(kits[-1], "torn svc words were not stopped (trial bind)", _dnc.get("findings") or [])
         if overlay_receipt:
             (Path(kits[-1]) / "type_overlay.json").write_text(json.dumps(overlay_receipt, indent=1, sort_keys=True) + "\n")
         if tn in macro_paths:

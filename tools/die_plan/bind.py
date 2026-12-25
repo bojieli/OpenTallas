@@ -9690,6 +9690,11 @@ def cmd_kit_rtl(a):
         man["source_postcheck"] = {"path": str(source_receipt),
                                    "sha256": source_postcheck_sha,
                                    "original_bind_result": "FAIL"}
+    import svc_arrival_check as SAC         # TORN-WORD-SCOPED 12-25: a trial bind's marker travels with the kit RTL (gen_phys marks the kit)
+    _dnc = SAC.bind_do_not_count(out)
+    if _dnc:
+        man["do_not_count"] = _dnc
+        print(f"bind: kit-rtl {tn}: DO_NOT_COUNT ({_dnc.get('flag')}): {len(_dnc.get('findings') or [])} torn word(s)", flush=True)
     (kd / "kit_rtl.json").write_text(json.dumps(man, indent=1))
     # Physical provider specialization follows the declared plan in normal bind
     # mode, including unattended kit-wave source updates. Functional bind stays unchanged.

@@ -455,6 +455,15 @@ def test_scoped_svc_bind_stops_when_the_check_cannot_read_its_input(tmp_path, mo
     assert C.bind_decision(tmp_path, TREE, "1" * 64, slices={8}, trial=True, **kw)["stop"] == []
 
 
+def test_unequal_seam_lanes_alone_do_not_stop_a_scoped_bind(monkeypatch, tmp_path):
+    monkeypatch.setattr(C, "groups_sha256", lambda d: "0" * 64)
+    rep = lambda w: dict(verdict="FAIL", torn=[dict(word=w, stages={"asbuilt 0 landed 2": 1884, "asbuilt 0 landed 15": 514})], nodes=[], errors=[])
+    for word, stops in (("seam_out_09", False), ("dn_09_08", True)):
+        monkeypatch.setattr(C, "report", lambda *a, _w=word, **k: rep(_w))
+        dec = C.bind_decision(tmp_path, TREE, "1" * 64, scoped=True, slices={9}, allow=False, trial=False)
+        assert bool(dec["stop"]) is stops and dec["summary"]["open_die_obligation"]["torn_words"] == 1
+
+
 def test_scoped_trial_env_passes_with_marker(tmp_path, monkeypatch):
     monkeypatch.setenv(C.TRIAL_ENV, "1")
     d = _torn_dir(tmp_path)
