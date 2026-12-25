@@ -5097,3 +5097,11 @@
   - 03:17Z epyc14 marker FAIL_route S81-LEAF-SIGN/cls/ot_s81sl_leaf__t2__14ab45cae1e2/kit/drt_stopped lane=S81-* | FAIL_route make exit 21 (see run_route.log)
   - 03:24Z intel3 containers 3 containers exit=137 (names in ot-deaths.log) lane=? | last: dpkit-sle_st_b_v1__pvc5a85fd4__pv38472fb8-3263934 exit=137 oth-ubuntu-3263417-1798153265
 - 2026-12-24 19:41 PST FLEET-FIX [FLEET-FIX -> COORD] epyc10 watch 03:41Z: MemAvailable 173 GB; containers HEAD merged DRC 0.0 GB (declared 120), pvec137455 0.0 GB (declared 64, class peak 195). No new job over 32 GB on epyc10 (COORD).
+- 2026-12-24 19:48 PST FLEET-FIX -> COORD NEW FAILED KIT(S) 03:48Z (read-only watch; owner lane in column; no restart by me):
+  - 03:33Z epyc8 containers 1 containers exit=137 (names in ot-deaths.log) lane=? | last: dpkit-dsdv_slice_lepe_mu_C__t1-3227134 exit=137 oth-ubuntu-3141044-1798148233
+  - 03:44Z epyc9 containers 2 containers exit=137 (names in ot-deaths.log) lane=? | last: dpkit-kv3_hub_Wo-1267857 exit=137 oth-ubuntu-1266695-1798170166
+  - 03:40Z epyc10 containers 4 containers exit=137 (names in ot-deaths.log) lane=? | last: otc-3267321-19951 exit=137 oth-ubuntu-3261331-1798169912
+  - 03:43Z epyc13 containers 2 containers exit=137 (names in ot-deaths.log) lane=? | last: otc-332751-4038 exit=137 oth-ubuntu-330765-1798170148
+  - 03:43Z epyc14 containers 2 containers exit=137 (names in ot-deaths.log) lane=? | last: otc-4178039-9916 exit=137 oth-ubuntu-4177533-1798170172
+  - 03:39Z intel2 runitem runitem-hd_lep0N-d7e56c34  lane=? | (no error line in journal)
+  - 03:35Z intel3 containers 3 containers exit=137 (names in ot-deaths.log) lane=? | last: dpkit-kv3_pv_v12-2526921 exit=137 oth-ubuntu-2524279-1798169646
