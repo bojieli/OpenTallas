@@ -84017,3 +84017,12 @@ intel3: ok
 - 2026-12-25 04:29 PST DIED [SVC-LO-B] ot-run oth-ubuntu-1238806-1798201716 on outgoing-giraffe: rc=1 after 74 s, ended 12:29:43, log /srv/opentallas-scratch2/claude/SVC-LO-B-GATE/t3_b4/gate.log, cmd: --mem 40 --threads 4 --hosts epyc8 --strict-host --dir /srv/opentallas-scratch2/claude/SVC-LO-B-GATE/t3_b4 -- env -u OT_PLAN_GATE_PRE PYTHON | class=DESIGN-FAIL cause=OT-RUN-EVIDENCE ./gate.log: PLAN-GATE-PRE FAIL tree=/srv/opentallas-scratch2/claude/SVC-LO-T3/tree3 plan=/srv/ | evidence=./gate.log: FAIL SCHEMA-UNKNOWN-KEY 'ft_core_detour' x1 not in /srv/opentallas-scratch2/claude/SVC-LO-T3/tree3/tools/die_plan/schema.py (first: $: unknown key 'ft_core_detour'); the plan comes from a newer schema than this bind tree (overlay/tool mismatch) ./gate.log: FAIL SCHEMA-UNKNOWN-KEY 'ft_pol
 - 2026-12-25 04:29 PST DIED [SVC-LO-B] ot-run oth-ubuntu-2352429-1798201716 on civil-redfish: rc=1 after 95 s, ended 12:29:52, log /srv/opentallas-scratch2/claude/SVC-LO-B-GATE/t2_s5/gate.log, cmd: --mem 40 --threads 4 --hosts epyc10 --strict-host --dir /srv/opentallas-scratch2/claude/SVC-LO-B-GATE/t2_s5 -- env -u OT_PLAN_GATE_PRE PYTHO | class=DESIGN-FAIL cause=OT-RUN-EVIDENCE ./gate.log: PLAN-GATE-PRE FAIL tree=/srv/opentallas-scratch2/claude/SVC-LO-T2T5/ttree plan=/sr | evidence=./gate.log: FAIL SCHEMA-UNKNOWN-KEY 'ft_core_detour' x1 not in /srv/opentallas-scratch2/claude/SVC-LO-T2T5/ttree/tools/die_plan/schema.py (first: $: unknown key 'ft_core_detour'); the plan comes from a newer schema than this bind tree (overlay/tool mismatch) ./gate.log: FAIL SCHEMA-UNKNOWN-KEY 'ft_p
 - 2026-12-25 04:29 PST FLEET load table: 2026-12-25T12:29:50Z | intel2 97.60/112 255GB MemAvailable, disk 95% used | epyc7 136.74/96 368GB MemAvailable, disk 99% used | epyc8 84.86/96 567GB MemAvailable, disk 98% used | epyc9 191.35/96 283GB MemAvailable, disk 98% used | epyc10 139.53/96 309GB MemAvailable, disk 99% used | epyc13 162.43/96 335GB MemAvailable, disk 99% used | epyc14 167.27/96 383GB MemAvailable, disk 95% used | intel3 113.54/112 410GB MemAvailable, disk 97% used
+- 2026-12-25 04:30 PST WAITER w8 EVENT 12:30:00Z
+  CHANGE:
+  3c3
+  < armP 2
+  ---
+  > armP 0
+  7d6
+  < M-T7b chain=4 stage=place 2026-12 grt=17 fails=0
+- 2026-12-25 04:30 PST FLEET epyc8 disk 04:30 PST: 98% used, 171 GB free (posted on change only: bucket or >=15 GB step; last 91 GB): below 200 GB (advisory only: disk is not an admission limit, owner 12-13; nothing is stopped by this line)
