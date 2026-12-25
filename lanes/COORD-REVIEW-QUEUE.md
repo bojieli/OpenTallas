@@ -84602,3 +84602,4 @@ intel3: ok
 - 2026-12-25 06:49 PST DIED [S81-RTL-MAIN] ot-run oth-ubuntu-3144246-1798204218 on ubuntu: rc=1 after 5943 s, ended 06:49:13, log /tmp/claude-1000/s/119614727096/scratchpad/rtlmain/lec_e.out, cmd: --mem 60 --threads 8 --hosts epyc8 --strict-host --dir /srv/opentallas-scratch2/claude/S81-RTL-MAIN/lec_e/j -- bash /srv/opentallas-scratch2 | class=DESIGN-FAIL cause=LEC NOT EQUIVALENT: dsdv_eng_rr_e 29 compare points differ (first: ff:u_dut.u_xq.u_aq.u_scale.u_partition.err[
 - 2026-12-25 06:50 PST FLEET epyc14 scratch2 free 141 GB (< 150): fleet floor alarm
 - 2026-12-25 06:50 PST DISK-WARN epyc10 /srv/opentallas-scratch2: only 146 GB free (warning steps 150/100/75 GB, alert floor 50 GB) (cron disk_rate.py; read-only)
+- 2026-12-25 06:50 PST FLEET epyc13 hourly: dockerd D-state 1 of 220 threads; io PSI avg10=22.18 avg60=22.25; load 27.98
