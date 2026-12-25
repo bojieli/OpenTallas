@@ -4936,3 +4936,14 @@
   - 01:25Z intel2 runitem runitem-hd_lep0N-218b534f  lane=? | (no error line in journal)
 - 2026-12-24 17:37 PST FLEET-FIX [FLEET-FIX -> COORD] 01:37Z epyc9 scratch2 free 319.7 GB (+9.1 GB/h since watch start); epyc8 scratch2 free 185 GB; epyc9 root 153 GB free; OVFSTOP-10 compress job: files/GB orig/GB zst = 82 56.0042 6.40693; last manifest line: DONE 2026-12-23T18:1
 - 2026-12-24 17:40 PST FLEET-FIX ALARM workstation / free 29 GB at/below the 30 GB line.
+- 2026-12-24 17:52 PST FLEET-FIX -> COORD NEW FAILED KIT(S) 01:52Z (read-only watch; owner lane in column; no restart by me):
+  - 01:47Z epyc9 KW_FAIL run_dry2.log QC-REBUILD/cla4f_s2 lane=QC-REBUILD | KW_FAIL gen: KIT_RTL_CLOSURE {} KW_REGION_GUIDE none gen phys: NOTE type sle_ctl__cla4f6f12f: published collec
+  - 01:47Z epyc10 containers 1 containers exit=137 (names in ot-deaths.log) lane=? | last: kvt_hubCpathD_ff exit=137 oth-ubuntu-2521344-1798158783
+  - 01:46Z epyc13 containers 3 containers exit=137 (names in ot-deaths.log) lane=? | last: otc-1267428-23578 exit=137 oth-ubuntu-1265729-1798162428
+  - 01:47Z epyc14 marker FAIL_PREFLOOR S81-DSDV-LIVE/b6L14/t7fp_cts/dsdv_slice_c1x_C__t7 lane=S81-DSDV-LIVE | FAIL_PREFLOOR dont_use_check
+  - 01:37Z epyc14 marker NEXT_ITERATION.json KV-WIDE/kit_pv_v3_G2d_nr/work/gen/kv3_pv_v3 lane=KV-PV-REBUILD | }
+  - 01:47Z epyc14 containers 3 containers exit=137 (names in ot-deaths.log) lane=? | last: dpkit-dsdv_slice_c1x_C__t7-2200172 exit=137 oth-ubuntu-2199671-1798162825
+  - 01:36Z intel3 containers 1 containers exit=137 (names in ot-deaths.log) lane=? | last: otc-1063386-26541 exit=137 oth-ubuntu-1048642-1798157190
+- 2026-12-24 17:52 PST FLEET-FIX [FLEET-FIX -> COORD] WAITER TABLE 01:52Z [intel2 back above 100 GB: new folders allowed, heavy routes still do not belong there (COORD); hosts under 50 GB scratch2 do not admit], waiting >15 min only, unfinished HEAD/QC first by age (epyc13 excluded as a target; epyc9 keeps 100 GB for HEAD; epyc7, epyc10, epyc14, intel2 open to all lanes (COORD 12-23); epyc10: no new job over 32 GB):
+  42 min | SIGN-QC-QFD-OWN | .. | asked $(hostname | declared 16 -> keep (?) | client-blocked run.sh | admits now: epyc14,epyc8,intel3,epyc7,epyc9
+  29 min | KV-TIME-SIGN | ../srv/opentallas-scratch2/claude/KV-TIME-SIGN | asked epyc10 | declared 75 -> keep (?) | gate@epyc10 ot-heavy: BLOCKED 20 min on civil-redfish by memory: SIMPLE_PEAK: MemAvailable 101 - 48 he | admits now: epyc14,epyc7
