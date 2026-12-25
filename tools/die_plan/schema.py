@@ -1586,9 +1586,9 @@ SCHEMA = {
                                                 "rx_in_raw_max_ps": {"type": "number", "exclusiveMinimum": 0},
                                                 "note": {"type": "string"}}},
             # one time per seam for both sides, with the built values of finished blocks (seam_sum.py)
-            "seam_sum": {"type": "object", "additionalProperties": False, "required": ["ft_ps", "bus_ps", "die_clock", "built"], "properties": {
+            "seam_sum": {"type": "object", "additionalProperties": False, "required": ["ft_ps", "bus_ps", "pin_lead_ps", "built"], "properties": {
                 "ft_ps": _pos, "bus_ps": _pos, "floor_ps": _pos, "wire_ps_per_um": _pos, "note": {"type": "string"},
-                "wire_ps": {"type": "object", "additionalProperties": _nonneg}, "die_clock": {"enum": ["evens planned", "pins together"]},
+                "wire_ps": {"type": "object", "additionalProperties": _nonneg}, "lead_ff_per_tt": _pos,
                 "pin_lead_ps": {"type": "object", "additionalProperties": {"type": "object", "additionalProperties": False, "required": ["tt", "ff"],
                                                                            "properties": {"tt": {"type": "number"}, "ff": {"type": "number"}}}},
                 "built": {"type": "object", "additionalProperties": {"type": "object", "additionalProperties": False, "properties": {

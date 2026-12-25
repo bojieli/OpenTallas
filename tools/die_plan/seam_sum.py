@@ -9,7 +9,7 @@ input delay that an ordinary-bus sender never followed), so both kits could pass
   finished receiver        its built need is the new sender's limit
   both finished            nothing is written; pairs() lists the seam
 
-clock.seam_sum = {ft_ps, bus_ps, die_clock, pin_lead_ps {TYPE: {tt, ff}}, floor_ps (default 100), wire_ps_per_um (default 0.65), wire_ps {PORT ID: ps}, built: {TYPE: {"out": {PORT: {max, min}},
+clock.seam_sum = {ft_ps, bus_ps, pin_lead_ps {TYPE: {tt, ff}}, lead_ff_per_tt, floor_ps (default 100), wire_ps_per_um (default 0.65), wire_ps {PORT ID: ps}, built: {TYPE: {"out": {PORT: {max, min}},
 "in": {PORT: {max, min}}}}}.  The wire between two blocks that do not touch belongs to the sum: sender + wire + receiver = period.  Its length is the distance of the two
 outlines; above one hop (cbc_rules.REACH_UM_PER_HOP) the seam needs its own value in wire_ps, else the generator stops.
 A type named in "built" is finished.  Its times are ps at the port after the clock reaches the block's CLOCK PIN (field zero: "clock pin", refused without it):
@@ -17,11 +17,13 @@ the real clock inside a finished block is not the planned one, and a time agains
 worst over bits and copies and holds the finished block's own tap window and its half of the clock uncertainty (from the slack).  The new block's own window is in its
 own clock constraints.
 
-When the die clock reaches the pins decides how two blocks compare, so the plan has to say it (die_clock, no default):
-  "evens planned"   the die tree reaches a block earlier by that block's PLANNED insertion, all planned registers switch together
-  "pins together"   the die clock reaches all clock pins at the same time; blocks with 250 and 450 ps insertion are then 200 ps apart
-pin_lead_ps {TYPE: {tt, ff}} = one block's own lead before the common time, when the tree is built differently for it.  out = the latest / earliest arrival the sender delivers, in = the latest / earliest arrival the receiver takes.  A finished type without an
+The die tree delivers to every block at its own target: arrival at the clock pins = common register time minus the block's lead (COORD 12-25).  pin_lead_ps {TYPE:
+{tt, ff}} is that lead; ff is what the tree delivers there when it is set for tt, not the inner delay at ff.  A block without an entry has its planned insertion as
+lead (ff = lead_ff_per_tt x tt when the plan gives that ratio).  For a block to be built that is the target; for a FINISHED one it is an assumption: named NOT CHECKED,
+and a counting kit with such a neighbour stops (OT_BIND_TRIAL=1, a trial that never counts, goes on).
+out = the latest / earliest arrival the sender delivers, in = the latest / earliest arrival the receiver takes.  A finished type without an
 entry for a port counts with the limits of today's generator and is named as not checked.  Inputs landing on a forwarded clock and die pads are not timed on vclk and stay out."""
+import bind_release
 import cbc_rules
 import gen_rtl
 
@@ -106,12 +108,21 @@ def insertion_ps(P, tn, corner):
 
 
 def lead_ps(P, tn, corner):
-    """how long before the common time the die clock reaches the block's clock pin"""
+    """how long before the common register time the die clock reaches the block's clock pins"""
     c = cfg(P)
-    own = (c.get("pin_lead_ps") or {}).get(tn) or {}
-    if corner in own:
+    own = (c.get("pin_lead_ps") or {}).get(tn)
+    if own:
         return float(own[corner])
-    return insertion_ps(P, tn, corner) if c["die_clock"] == "evens planned" else 0.0
+    if corner == "ff" and c.get("lead_ff_per_tt"):
+        return float(c["lead_ff_per_tt"]) * insertion_ps(P, tn, "tt")
+    return insertion_ps(P, tn, corner)
+
+
+def missing_lead(P, tn=None):
+    """[finished type]: no lead in the table although it has a seam with a block to be built (tn = only the seams of that type)"""
+    c = cfg(P)
+    fin, have = c.get("built", {}), c.get("pin_lead_ps") or {}
+    return sorted({t for _i, st, _b, rt, _d in _seams(P) if (st in fin) != (rt in fin) and (tn is None or tn in (st, rt)) for t in (st, rt) if t in fin and t not in have})
 
 
 def _move(P, frm, to, corner):
@@ -215,6 +226,9 @@ def limits(P, tn):
         return {}
     T, floor = float(P.die["period_ps"]), float(c.get("floor_ps", FLOOR_PS))
     rx, tx = _index(P)
+    lost = missing_lead(P, tn)
+    if lost and not bind_release.is_trial():
+        raise ValueError(f"{tn}: NOT CHECKED, clock.seam_sum.pin_lead_ps has no entry (when the die clock reaches the pins) for the finished neighbour(s) {', '.join(lost)}")
     out = {"in": {p: _receiver(P, t, p) for t, p in rx if t == tn}, "out": {p: _sender(P, t, p) for t, p in tx if t == tn}}
     err = sorted({e for side in out.values() for r in side.values() for e in r["err"]})
     if err:                                                  # only the types at a long seam stop, not the whole die
@@ -253,7 +267,7 @@ def sdc_lines(P, tn):
     miss = sorted({f"{b[0]} {b[1]} {b[2]}" for b in unchecked(P, tn)})
     return (f"# clock.seam_sum: one time per seam for both sides, {len(lim['in'])} input(s), {len(lim['out'])} output(s), "
             f"{len(miss)} port(s) of finished neighbours without a built value\n"
-            + "".join(f"# seam_sum NOT CHECKED: {m}\n" for m in miss)
+            + "".join(f"# seam_sum NOT CHECKED: {m}\n" for m in miss + [f"{t} pin_lead_ps, its planned insertion is assumed" for t in missing_lead(P, tn)])
             + "".join(f"{cmd} {k} {G.t_lib(v):.4f} -clock vclk [get_ports {{{' '.join(_sel(P, tn, p) for p in sorted(ps))}}}]\n" for (cmd, k, v), ps in sorted(grp.items())))
 
 
@@ -293,7 +307,7 @@ def check_sdc(P, tn, text):
 
 
 def pairs(P):
-    """every seam timed on the common clock: [(port id, sender type, port, receiver type, port, arrival, need, gap, state)], both times after each block's own clock pin, the gap counts the difference of the two pins (without the key: "evens planned"); gap > 0 = the sender may be later than the
+    """every seam timed on the common clock: [(port id, sender type, port, receiver type, port, arrival, need, gap, state)], both times after each block's own clock pin, the gap counts the difference of the two pins (without the key: planned insertions evened by the tree); gap > 0 = the sender may be later than the
     receiver assumes; state: both finished / sender finished / receiver finished / both new"""
     c = cfg(P)
     fin = (c or {}).get("built", {})
@@ -331,11 +345,14 @@ def main(argv=None):
     long = sorted({e for r in rows for e in _wire(P, r[0])[1]})
     for e in long:
         print("# LONG " + e)
+    lost = missing_lead(P) if cfg(P) else []
+    for t in lost:
+        print(f"# NOT CHECKED, no pin_lead_ps: {t}")
     miss = unchecked(P)
     for m in miss:
         print("# NOT CHECKED, no built value: %s %s %s (seam %s)" % m)
     print(f"# {len(miss)} seam(s) of a block to be built with a finished one that has no built value")
-    return 1 if miss or long or any(r[7] > 0.05 and r[8] != "both finished" for r in rows) else 0
+    return 1 if miss or long or lost or any(r[7] > 0.05 and r[8] != "both finished" for r in rows) else 0
 
 
 if __name__ == "__main__":

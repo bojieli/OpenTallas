@@ -11039,7 +11039,7 @@
      "required": [
       "ft_ps",
       "bus_ps",
-      "die_clock",
+      "pin_lead_ps",
       "built"
      ],
      "properties": {
@@ -11069,11 +11069,9 @@
         "minimum": 0
        }
       },
-      "die_clock": {
-       "enum": [
-        "evens planned",
-        "pins together"
-       ]
+      "lead_ff_per_tt": {
+       "type": "number",
+       "exclusiveMinimum": 0
       },
       "pin_lead_ps": {
        "type": "object",

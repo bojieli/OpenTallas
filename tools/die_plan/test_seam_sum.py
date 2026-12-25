@@ -14,7 +14,7 @@ import landing_contract as LC  # noqa: E402
 import seam_sum as S  # noqa: E402
 
 T = 833.0
-CFG = {"ft_ps": 480.0, "bus_ps": 333.0, "die_clock": "evens planned", "built": {}}
+CFG = {"ft_ps": 480.0, "bus_ps": 333.0, "pin_lead_ps": {}, "built": {}}
 #   up   --bus-->  leaf.ft0_i      ordinary bus into a plain slot input (t9 -> t62)
 #   leaf --ft0_o--> up2.dn_i       slot output into an ordinary bus, 40 um apart
 #   up   --bus2--> up2.b_i         ordinary bus to ordinary bus
@@ -47,6 +47,7 @@ def _simple(monkeypatch):
     monkeypatch.setattr(G, "tap_window_io_shift", lambda P, tn=None: (-100.0, 100.0))
     monkeypatch.setattr(G, "hold_out_min_sdc_ps", lambda P, tn=None: 0.0)
     monkeypatch.setattr(G, "insertion_binding", lambda P, tn: {"tt": 450.0, "ff": 364.5})
+    monkeypatch.delenv("OT_BIND_TRIAL", raising=False)
     monkeypatch.setenv("OT_FT_IN_BUDGET", "fixed")
 
 
@@ -60,7 +61,7 @@ def _with(built, **kw):
                 v["max"] += 450.0
                 if "min" in v:
                     v["min"] += 364.5
-    return _plan(dict(CFG, built=built, **kw))
+    return _plan(dict(CFG, built=built, pin_lead_ps={t: {"tt": 450.0, "ff": 364.5} for t in built if t != "nope"}, **kw))
 
 
 def _gaps(P):
@@ -120,6 +121,7 @@ def test_a_finished_side_without_a_value_counts_with_todays_limit_and_is_named()
 def test_the_strictest_receiver_and_the_latest_sender_decide():
     P = _with({"leaf": {"in": {"ft0_i": {"max": 395.0, "min": -30.0}}}})
     P.parts["pl2"], P.types["leaf2"] = {"type": "leaf2"}, {"ft_slots": [{"name": "ft0"}]}
+    P.clock["seam_sum"]["pin_lead_ps"]["leaf2"] = {"tt": 450.0, "ff": 364.5}
     P.clock["seam_sum"]["built"]["leaf2"] = {"zero": "clock pin", "in": {"ft0_i": {"max": 750.0, "min": 354.5}}}
     real = P.rect
     P.rect = lambda n: real(n) or (100, 0, 200, 100)
@@ -146,31 +148,63 @@ FAST = {"up": {"zero": "clock pin", "planned_insertion_ps": {"tt": 450.0, "ff": 
 SLOW = {"leaf": {"zero": "clock pin", "planned_insertion_ps": {"tt": 400.0, "ff": 320.0}, "in": {"ft0_i": {"max": 700.0, "min": 330.0}}}}
 
 
-@pytest.mark.parametrize("mode, lead, rx, tx, both", [
-    ("evens planned", {}, (380.0 - 450.0, 310.0 - 364.5), (700.0 - 400.0, 330.0 - 320.0), 480.0),
-    ("pins together", {}, (380.0 - 300.0, 310.0 - 240.0), (700.0 - 450.0, 330.0 - 364.5), 480.0 + 300.0 - 450.0),
-    ("evens planned", {"up": {"tt": 199.0, "ff": 160.0}}, (380.0 - 199.0, 310.0 - 160.0), None, None)])
-def test_the_table_counts_from_the_clock_pin(monkeypatch, mode, lead, rx, tx, both):
-    """times after a finished block's clock pin -> times after the new block's virtual clock, for each way the die clock can reach the pins"""
+@pytest.fixture
+def ins(monkeypatch):
     monkeypatch.setattr(G, "insertion_binding", lambda P, tn: INS.get(tn, {"tt": 450.0, "ff": 364.5}))
-    P = _plan(dict(CFG, die_clock=mode, pin_lead_ps=lead, built=FAST))
+
+
+@pytest.mark.parametrize("lead", [{"tt": 450.0, "ff": 364.5}, {"tt": 199.0, "ff": 152.0}])
+def test_a_finished_sender_counts_from_its_clock_pin_and_the_trees_lead(ins, lead):
+    """time after the finished block's clock pin -> after the common register time: minus the lead of the die tree, whatever the new block's insertion is"""
+    P = _plan(dict(CFG, pin_lead_ps={"up": lead}, built=FAST))
     r = S.limits(P, "leaf")["in"]["ft0_i"]
-    assert (r["max"], r["min"]) == rx and _gaps(P)["x0"] == 0.0
-    if tx:
-        P = _plan(dict(CFG, die_clock=mode, built=SLOW))
-        r = S.limits(P, "up")["out"]["o"]
-        assert (r["max"], r["min"]) == tx and _gaps(P)["x0"] == 0.0
-        P = _plan(dict(CFG, die_clock=mode))
-        assert S.limits(P, "up")["out"]["o"]["max"] == both and _gaps(P)["x0"] == 0.0
+    assert (r["max"], r["min"]) == (380.0 - lead["tt"], 310.0 - lead["ff"]) and _gaps(P)["x0"] == 0.0
+
+
+def test_a_finished_receiver_and_a_new_block_with_its_own_lead(ins):
+    P = _plan(dict(CFG, pin_lead_ps={"leaf": {"tt": 280.0, "ff": 230.0}}, built=SLOW))
+    r = S.limits(P, "up")["out"]["o"]
+    assert (r["max"], r["min"]) == (700.0 - 280.0, 330.0 - 230.0) and _gaps(P)["x0"] == 0.0
+    P.clock["seam_sum"]["pin_lead_ps"]["up"] = {"tt": 400.0, "ff": 350.0}       # the tree reaches the new block 50 / 14.5 ps later than its planned insertion asks
+    del P._seam_sum_tx
+    r = S.limits(P, "up")["out"]["o"]
+    assert (r["max"], r["min"]) == (420.0 - 50.0, 100.0 - 14.5) and _gaps(P)["x0"] == 0.0
+
+
+def test_new_blocks_with_different_planned_insertions_share_the_common_time(ins):
+    P = _plan()
+    assert S.limits(P, "up")["out"]["o"]["max"] == 480.0 == S.limits(P, "leaf")["in"]["ft0_i"]["max"] and _gaps(P)["x0"] == 0.0
+    P = _plan(dict(CFG, pin_lead_ps={"leaf": {"tt": 350.0, "ff": 280.0}}))      # the tree reaches the new receiver 50 ps early: its registers switch early, the sender follows
+    assert S.limits(P, "up")["out"]["o"]["max"] == 430.0 and _gaps(P)["x0"] == 0.0
+
+
+def test_the_trees_ratio_sets_the_ff_lead_of_blocks_without_an_entry(ins):
+    P = _plan(dict(CFG, lead_ff_per_tt=0.766, pin_lead_ps={"up": {"tt": 199.0, "ff": 152.0}}, built=FAST))
+    r = S.limits(P, "leaf")["in"]["ft0_i"]
+    assert r["max"] == 380.0 - 199.0 and r["min"] == pytest.approx(310.0 - 152.0 + 0.766 * 300.0 - 240.0)
+
+
+def test_a_finished_neighbour_without_a_lead_stops_a_counting_kit(monkeypatch):
+    P = _with({"leaf": {"in": {"ft0_i": {"max": 395.0}}, "out": {"ft0_o": {"max": 200.0}}}})
+    P.clock["seam_sum"]["pin_lead_ps"] = {}
+    for tn in ("up", "up2"):
+        with pytest.raises(ValueError, match=tn + ": NOT CHECKED, clock.seam_sum.pin_lead_ps .* leaf"):
+            S.limits(P, tn)
+    assert S.limits(P, "leaf") == {} and S.missing_lead(P) == ["leaf"]
+    monkeypatch.setenv("OT_BIND_TRIAL", "1")
+    assert S.limits(P, "up")["out"]["o"]["max"] == 395.0
+    assert "# seam_sum NOT CHECKED: leaf pin_lead_ps, its planned insertion is assumed\n" in S.sdc_lines(P, "up")
+    P.clock["seam_sum"]["built"].update({t: {} for t in ("up", "up2")})
+    assert S.missing_lead(P) == []                                            # both sides finished: only listed
 
 
 def test_a_missing_value_is_moved_with_the_finished_blocks_own_insertion():
-    P = _plan(dict(CFG, die_clock="pins together", built={"leaf": {"planned_insertion_ps": {"tt": 400.0, "ff": 320.0}}}))
-    assert S.limits(P, "up")["out"]["o"]["max"] == 480.0 + 400.0 - 450.0 and _gaps(P)["x0"] == 0.0
+    P = _plan(dict(CFG, pin_lead_ps={"leaf": {"tt": 430.0, "ff": 350.0}}, built={"leaf": {"planned_insertion_ps": {"tt": 400.0, "ff": 320.0}}}))
+    assert S.limits(P, "up")["out"]["o"]["max"] == 480.0 + 400.0 - 430.0 and _gaps(P)["x0"] == 0.0
 
 
 def test_times_without_the_zero_point_are_refused():
-    P = _plan(dict(CFG, built={"leaf": {"in": {"ft0_i": {"max": 700.0}}}}))
+    P = _plan(dict(CFG, pin_lead_ps={"leaf": {"tt": 1.0, "ff": 1.0}}, built={"leaf": {"in": {"ft0_i": {"max": 700.0}}}}))
     with pytest.raises(ValueError, match='leaf: field zero must say "clock pin"'):
         S.limits(P, "up")
 
@@ -230,7 +264,7 @@ def test_schema_takes_the_key_and_refuses_an_unknown_field():
         return e
     good = dict(CFG, built={"t": {"in": {"a": {"max": 1.0, "min": -2.0}}}, "u": {}}, wire_ps={"x": 3.0})
     assert errs(good) == []
-    for bad in (dict(good, wire=1), dict(good, bus_ps=0), {k: v for k, v in good.items() if k != "die_clock"}, dict(good, die_clock="maybe"), dict(good, built={"t": {"in": {"a": {"min": 1.0}}}}), dict(good, built={"t": {"side": {}}}), dict(good, built={"t": {"zero": "vclk"}}), {"built": {}}):
+    for bad in (dict(good, wire=1), dict(good, bus_ps=0), {k: v for k, v in good.items() if k != "pin_lead_ps"}, dict(good, pin_lead_ps={"t": {"tt": 1.0}}), dict(good, built={"t": {"in": {"a": {"min": 1.0}}}}), dict(good, built={"t": {"side": {}}}), dict(good, built={"t": {"zero": "vclk"}}), {"built": {}}):
         assert errs(bad), bad
 
 
