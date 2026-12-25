@@ -781,6 +781,22 @@ def kv_params(pr):
 #    reports those contexts and kv_static_params FAILS (ATTN_CALENDAR PVFIN_PAIR_SKEW) until the RTL absorbs the skew.
 HUB_EXPORT_AFTER_PUB = 3
 PVFIN_SKEW = 1            # kv_static_die bindings qkd_pvfin SKEW
+# KV-HG 12-25: qkd_ahub_static_dw publishes the reciprocals 75 edges after HUB_RECIP, two later than the hub the law was measured on (73); one
+# edge too early faults every service (attention path with the real sequencer, stack control and hub: 73 faults, 75 is clean).  A profile
+# that binds the dw hub (fr_ofs known) carries the two edges; qkd_attn_cal_gen_r18 has them as a fixed value.
+HUB_DW_PUB_ADD = 2
+HUB_DW_PUB_AFTER_RECIP = 75
+
+
+def hub_pub_add(pr):
+    return HUB_DW_PUB_ADD if (pr or {}).get('fr_ofs') is not None else 0
+
+
+def age_term(pr, key):
+    v = pr.get(key) or 0
+    if not isinstance(v, int) or isinstance(v, bool) or v < 0:
+        raise ValueError(f'{key} must be a nonnegative integer, not {v!r}')
+    return v
 
 
 def rz_margin(pr):
@@ -812,6 +828,12 @@ def attention_calendar(T, pr, service_end=None):
             raise ValueError(f'astk_zb_add must be a nonnegative integer, not {zb!r}')
         for f in ('Z', 'HUB_Z', 'HUB_RECIP', 'HUB_PUB'):
             c[f] += zb - (law['dZ'] if law else 0)
+    # boot values of hub_C: EXP_ADD moves EXP and everything behind it; the dw hub publishes two edges later
+    for f in ('EXP', 'Z', 'HUB_Z', 'HUB_RECIP', 'HUB_PUB'):
+        c[f] += age_term(pr, 'exp_add')
+    c['HUB_PUB'] += hub_pub_add(pr)
+    if hub_pub_add(pr) and c['HUB_PUB'] - c['HUB_RECIP'] != HUB_DW_PUB_AFTER_RECIP:
+        raise ValueError(f"HUB_PUB - HUB_RECIP is {c['HUB_PUB'] - c['HUB_RECIP']}, the dw hub needs {HUB_DW_PUB_AFTER_RECIP}")
     po = [AC.w16_pair_out(T, 0) + pr['d_rl'] + d_erl, AC.w16_pair_out(T, 1) + pr['d_rl'] + d_erl]
     if pr.get('pv_floor'):
         # KV-FLOOR1: ctl_tbf ends FEED / publishes out_age on pair 0's issue count for both pairs (pv_floor_bench: P1 = P0
@@ -824,7 +846,8 @@ def attention_calendar(T, pr, service_end=None):
     result_extra = pr.get('pv_result_extra', 0)
     if not isinstance(result_extra, int) or result_extra < 0:
         raise ValueError('PV result-trunk extra age must be a nonnegative integer')
-    po = [p + result_extra for p in po]
+    # PV_LAG: edges the pair control starts after the calendar's own start (attention lanes); the pairs end that much later
+    po = [p + result_extra + age_term(pr, 'pv_lag') for p in po]
     mg = rz_margin(pr)
     pv = max(c['EXP'] + AC.pv_after_exp_w16(T) + d_gap, c['HUB_PUB'] + mg - max(po))
     r = max(max(po), c['HUB_PUB'] + mg - pv)

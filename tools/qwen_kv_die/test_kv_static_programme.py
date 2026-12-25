@@ -95,6 +95,30 @@ class Programme(unittest.TestCase):
         with self.assertRaises(ValueError):
             C.attention_calendar(8192, dict(pr, astk_zb_add=-1))
 
+    def test_dw_hub_publishes_two_edges_later_and_boot_terms(self):
+        """KV-HG 12-25: HUB_PUB = HUB_RECIP + 75 with the dw hub (73 faults every service), EXP_ADD and PV_LAG move what they name"""
+        old = dict(d_qk=0, d_rl=0, pv_floor=True)
+        for T in (1, 128, 129, 2048, 5000, 7936, 8192):
+            a = C.attention_calendar(T, old)
+            b = C.attention_calendar(T, dict(old, fr_ofs=0))
+            self.assertEqual((a['HUB_PUB'] - a['HUB_RECIP'], b['HUB_PUB'] - b['HUB_RECIP']), (73, 75))
+            self.assertGreaterEqual(b['PV_START'] + b['R'], b['HUB_PUB'] + C.HUB_EXPORT_AFTER_PUB)
+            self.assertEqual({f: b[f] - a[f] for f in ('LMAX', 'EXP', 'Z', 'HUB_Z', 'HUB_RECIP')}, dict(LMAX=0, EXP=0, Z=0, HUB_Z=0, HUB_RECIP=0))
+            c = C.attention_calendar(T, dict(old, fr_ofs=0, exp_add=69))
+            self.assertEqual([c[f] - b[f] for f in ('LMAX', 'EXP', 'Z', 'HUB_Z', 'HUB_RECIP', 'HUB_PUB')], [0, 69, 69, 69, 69, 69])
+            d = C.attention_calendar(T, dict(old, fr_ofs=0, pv_lag=149))
+            self.assertEqual((d['P0'] - b['P0'], d['P1'] - b['P1'], d['EXP'], d['HUB_PUB']), (149, 149, b['EXP'], b['HUB_PUB']))
+        for bad in (dict(exp_add=-1), dict(pv_lag=1.5), dict(exp_add=True)):
+            with self.assertRaises(ValueError):
+                C.attention_calendar(100, dict(old, **bad))
+        keep = C.HUB_DW_PUB_ADD
+        try:
+            C.HUB_DW_PUB_ADD = 1              # red control: one edge short must stop the compiler
+            with self.assertRaises(ValueError):
+                C.attention_calendar(100, dict(old, fr_ofs=0))
+        finally:
+            C.HUB_DW_PUB_ADD = keep
+
     def test_attention_words_follow_the_link_slot(self):
         for r in (self.comp, self.die):
             a = r['attention']
