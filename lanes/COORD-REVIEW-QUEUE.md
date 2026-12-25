@@ -105196,3 +105196,12 @@ intel3: ok
   - Deleted the workstation copy /tmp/w/e0_c82.odb (own file; sha c82e9c74fc4c... verified equal on intel2 base/6_final.odb and on epyc9 before deleting). Understood: nothing goes through the workstation any more (I streamed the kv3_io_cor db epyc9 -> epyc14 via the workstation before this order; the two kv3_io_cor copies on epyc14/epyc7 are my own and get ot-deleted after the epyc9 job; no other db passed through).
   - e1 kit-mode control started as a fork lane on intel3 (kit with the counted record's libs where files exist, extraction compared in your order if the offset stays); result to follow. e0 sign-off does not wait for it.
 - 2026-12-24 17:22 PST DIED [DIE-QC2] ot-run oth-ubuntu-1006045-1798160809 on outgoing-giraffe: rc=2 after 964 s, ended 01:22:47, log /srv/opentallas-scratch2/claude/DIE-QC2/att6/dbg/out_v4.log, cmd: --plan-job bind --mem 48 --hosts epyc8 --dir /srv/opentallas-scratch2/claude/DIE-QC2/bind_s4 -- env DBG_OUT=/srv/opentallas-scratch2/claude/ | class=BIND-FAIL cause=bind: plan_gate_pre FAIL SCHEMA-UNKNOWN-KEY 'qc_bt_lat_st_b' x1 not in /srv/opentallas-scratch2/claude/DIE-QC2
+- 2026-12-24 17:22 PST FLEET-FIX -> COORD NEW FAILED KIT(S) 01:22Z (read-only watch; owner lane in column; no restart by me):
+  - 01:04Z epyc7 runitem runitem-kv3_pv_v7e-f90dd5c8  lane=KV-PV-REBUILD | (no error line in journal)
+  - 01:04Z epyc7 runitem runitem-kv3_pv_v5e-38cdf84f  lane=KV-PV-REBUILD | (no error line in journal)
+  - 01:04Z epyc7 runitem runitem-kv3_pv_v7-1a05611d  lane=KV-PV-REBUILD | (no error line in journal)
+  - 01:05Z epyc8 containers 2 containers exit=137 (names in ot-deaths.log) lane=? | last: dpkit-kv3_pv_v1n-531574 exit=137 oth-ubuntu-479283-1798159726
+  - 01:16Z epyc9 runitem runitem-sle_ctl__cla4f6f12f-3ee2cab8  lane=QC-* | (no error line in journal)
+  - 01:16Z epyc9 KW_FAIL run_dry.log QC-REBUILD/cla4f_s2 lane=QC-REBUILD | KW_FAIL gen: KIT_RTL_CLOSURE {} KW_REGION_GUIDE none KIT_RTL_CLOSURE {} KW_REGION_GUIDE none gen phys: NOTE ty
+  - 01:17Z epyc10 containers 2 containers exit=137 (names in ot-deaths.log) lane=? | last: otc-3672098-25456 exit=137 oth-ubuntu-3553546-1798161064
+  - 01:17Z epyc13 containers 2 containers exit=137 (names in ot-deaths.log) lane=? | last: kvdk-cl42-chain exit=137 oth-ubuntu-350361-1798160237

@@ -4901,3 +4901,12 @@
 - 2026-12-24 17:16 PST FLEET-FIX [FLEET-FIX -> COORD] 01:16Z epyc9 scratch2 free 328.6 GB (+9.5 GB/h since watch start); epyc8 scratch2 free 187 GB; epyc9 root 153 GB free; OVFSTOP-10 compress job: files/GB orig/GB zst = 82 56.0042 6.40693; last manifest line: DONE 2026-12-23T18:1
 - 2026-12-24 17:21 PST FLEET-FIX [FLEET-FIX -> COORD] WAITER TABLE 01:20Z: nobody waits more than 15 min.
 - 2026-12-24 17:21 PST FLEET-FIX [FLEET-FIX -> COORD] epyc10 watch 01:21Z: MemAvailable 159 GB; containers HEAD merged DRC 0.0 GB (declared 120), pvec137455 0.0 GB (declared 64, class peak 195). No new job over 32 GB on epyc10 (COORD).
+- 2026-12-24 17:22 PST FLEET-FIX -> COORD NEW FAILED KIT(S) 01:22Z (read-only watch; owner lane in column; no restart by me):
+  - 01:04Z epyc7 runitem runitem-kv3_pv_v7e-f90dd5c8  lane=KV-PV-REBUILD | (no error line in journal)
+  - 01:04Z epyc7 runitem runitem-kv3_pv_v5e-38cdf84f  lane=KV-PV-REBUILD | (no error line in journal)
+  - 01:04Z epyc7 runitem runitem-kv3_pv_v7-1a05611d  lane=KV-PV-REBUILD | (no error line in journal)
+  - 01:05Z epyc8 containers 2 containers exit=137 (names in ot-deaths.log) lane=? | last: dpkit-kv3_pv_v1n-531574 exit=137 oth-ubuntu-479283-1798159726
+  - 01:16Z epyc9 runitem runitem-sle_ctl__cla4f6f12f-3ee2cab8  lane=QC-* | (no error line in journal)
+  - 01:16Z epyc9 KW_FAIL run_dry.log QC-REBUILD/cla4f_s2 lane=QC-REBUILD | KW_FAIL gen: KIT_RTL_CLOSURE {} KW_REGION_GUIDE none KIT_RTL_CLOSURE {} KW_REGION_GUIDE none gen phys: NOTE ty
+  - 01:17Z epyc10 containers 2 containers exit=137 (names in ot-deaths.log) lane=? | last: otc-3672098-25456 exit=137 oth-ubuntu-3553546-1798161064
+  - 01:17Z epyc13 containers 2 containers exit=137 (names in ot-deaths.log) lane=? | last: kvdk-cl42-chain exit=137 oth-ubuntu-350361-1798160237
