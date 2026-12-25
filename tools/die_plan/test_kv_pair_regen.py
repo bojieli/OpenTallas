@@ -231,8 +231,14 @@ def test_moved_lanes_make_the_boot_image_stale(tmp_path, monkeypatch):
     assert called == [1] and r["why"] is None                            # boot only: regenerated, no second bind
 
 
-def test_compile_env_is_the_recipe_alone(tmp_path, monkeypatch):
-    seen = []
+@pytest.mark.parametrize("table", [None, "pc_group_depths.json"])
+def test_compile_env_is_the_recipe_alone(tmp_path, monkeypatch, table):
+    seen, asked = [], []
+
+    def depths(bind, plan, out, tools):
+        asked.append((bind, plan, out, tools))
+        return table and out / table
+    monkeypatch.setattr(PR, "pc_group_depths", depths)
 
     def run(cmd, env=None, **k):
         seen.append(env)
@@ -240,13 +246,17 @@ def test_compile_env_is_the_recipe_alone(tmp_path, monkeypatch):
         (Path(cmd[3]) / "service_pad.json").write_text('{"pad": 160}')
         return type("P", (), dict(returncode=0))()
     monkeypatch.setattr(PR.subprocess, "run", run)
-    dirty = dict(PATH="/bin", OT_KV_MU_FRAME_F="3", OT_KV_ATTN_SERVICE_PAD="1", D2D_CAL_OFS="9", KST="1", OT_BIND_YOSYS="y")
+    dirty = dict(PATH="/bin", OT_KV_MU_FRAME_F="3", OT_KV_ATTN_SERVICE_PAD="1", D2D_CAL_OFS="9", KST="1", OT_BIND_YOSYS="y",
+                 OT_KV_PC_GROUP_DEPTHS="legacy-declared")
     (tmp_path / "out_").mkdir()
     img, pad = PR.compile_pair(tmp_path, tmp_path / "plan", tmp_path / "out_", tmp_path, dict(env=dict(CST="7")), VALUES, env0=dirty)
     first, second = seen
     assert pad == 160 and "OT_KV_MU_FRAME_F" not in first and "KST" not in first and "D2D_CAL_OFS" not in first
     assert "OT_KV_ATTN_SERVICE_PAD" not in first and second["OT_KV_ATTN_SERVICE_PAD"] == "160" and first["CST"] == "7"
     assert first["OT_KV_ASTK_ZB_ADD"] == "97" and first["OT_BIND_YOSYS"] == "y"
+    # KV-LD-BOUND: both compiles read the table made from THIS bind and plan; a caller's own setting never gets through
+    assert asked == [(tmp_path, tmp_path / "plan", tmp_path / "out_", tmp_path)]
+    assert [e.get("OT_KV_PC_GROUP_DEPTHS") for e in seen] == [table and str((tmp_path / "out_" / table).resolve())] * 2
 
 
 def test_pinned_recipe_beside_the_tool():
