@@ -1,4 +1,4 @@
-# written 2026-12-25T18:54:25Z rows 1429 counted 936 (S81 HEAD QC KV 847, of these signed 410) added since the last write 1
+# written 2026-12-25T19:04:42Z rows 1429 counted 936 (S81 HEAD QC KV 847, of these signed 410) added since the last write 0
 # COUNT: databases that must not lose their last copies. size_bytes = unpacked size from the archive index or the packet file, - if unknown or contradictory. Rewritten every 30 min by keeplist.py; rows are only added. Older than 60 min, or KEEP-DBS-ALERT.txt newer than this file: delete nothing. Paths from the archive index only, not checked for existence; workstation paths are left out since 12-25 11:00, the files are gone there (OWNER 12-23: archive only on agidock). A database missing here is NOT proven free: ask its lane.
 odb_sha256	class	unit	source	index_paths	size_bytes
 bec3c91afb56a2b8964fa0bd018a90b281a19c61ee2b1a94ca7e502dda3e9cf6	COUNTED	S81/bk_sel__t2	STAGE1-TALLY.tsv	/archive/opentallas-signed-1114/s81/bk_sel__t2__ax_bec3c91afb/6_final.odb	4573852206
@@ -721,14 +721,14 @@ d49ae1f873521cc462fd2c0da72de99895770eafc03d2320f1bc0366023b85a9	COUNTED	KV/kv3_
 0ef20d0d60c82fea5bf3932faed979f707c804f967f68554a4fbf291bc5d0ce3	COUNTED	KV/kv3_pc_v1__cl23f6a148	STAGE1-TALLY.tsv	/archive/opentallas-signed-1114/qwen_kvsys/kv3_pc_v1__cl23f6a148__ax_0ef20d0d60/6_final.odb	2089923419
 72bff9d57f2789d8332efade594987da8cdce16344a2e7dced0e2ceead7cc01d	COUNTED	KV/kv3_pc_v1__cl4ea58a5c__r828e1c2a5	STAGE1-TALLY.tsv; LAST KNOWN COPY UNCLEAR	NONE NAMED IN THE INDEX	2070919420
 92236583bd0dfd6db0aadbf72cbf1c6351903f0485b9abcd7ece209d9d323118	COUNTED	KV/kv3_pc_v1__cl4ea58a5c__r84d0332e1	STAGE1-TALLY.tsv	/archive/opentallas-signed-1114/qwen_kvsys/kv3_pc_v1__cl4ea58a5c__r84d0332e1__ax_92236583bd/6_final.odb	2142871494
-044bb9c7b7e329d3e0730ecf83564abd0643f377b191d63e4fcaaa1ba55d582a	COUNTED	KV/kv3_pc_v1__cl4ea58a5c__r877307f5d	STAGE1-TALLY.tsv; LAST KNOWN COPY UNCLEAR	NONE NAMED IN THE INDEX	2082207258
+044bb9c7b7e329d3e0730ecf83564abd0643f377b191d63e4fcaaa1ba55d582a	COUNTED	KV/kv3_pc_v1__cl4ea58a5c__r877307f5d	STAGE1-TALLY.tsv	NONE NAMED IN THE INDEX	2082207258
 791e2d8e4e8651cb6d4cf1f62ee2e86b101d9e5d6329c12a34998a3fb6c3585d	COUNTED	KV/kv3_pc_v1__cl4ea58a5c__r884969661	STAGE1-TALLY.tsv; LAST KNOWN COPY UNCLEAR	NONE NAMED IN THE INDEX	2075090504
 662a9945fa08be3a20a65f4a3721baa6fabaa7dd41e4804ff53313a7b58eb140	COUNTED	KV/kv3_pc_v1__cl4ea58a5c__r8afe1e027	STAGE1-TALLY.tsv; LAST KNOWN COPY UNCLEAR	NONE NAMED IN THE INDEX	2073241265
 6ac4ca3432d706192d2025a23f9317aee12f3f56af7c18bef22df2c0fdb4151d	COUNTED	KV/kv3_pc_v1__cl4ea58a5c__r8c9cba7ae	STAGE1-TALLY.tsv; LAST KNOWN COPY UNCLEAR	NONE NAMED IN THE INDEX	2074776548
 f65a96e5658153c953452a6df729917ea1e8034338dba24df46ac7eb1896a800	COUNTED	KV/kv3_pc_v1__cl4ea58a5c__r8ef700d7c	STAGE1-TALLY.tsv; LAST KNOWN COPY UNCLEAR	NONE NAMED IN THE INDEX	2071804594
 88ea75f4d13c1de7d19bd160f11048593dd9c3877dd95e19ebc4a2770b1baff6	COUNTED	KV/kv3_pc_v1__cl7f648944__r817e6c402	STAGE1-TALLY.tsv; LAST KNOWN COPY UNCLEAR	NONE NAMED IN THE INDEX	2078954946
 730ff3b4d1f0badcd0e49697a4a4eef21d1f5442ba134b9933a62cf4f9c737ed	COUNTED	KV/kv3_pc_v1__cl7f648944__r825eb3cd0	STAGE1-TALLY.tsv; LAST KNOWN COPY UNCLEAR	NONE NAMED IN THE INDEX	2081129395
-12296e1cec6ec3b50a1577d34719a244001b42cf8f3a22cfef64ffa788b2d018	COUNTED	KV/kv3_pc_v1__cl7f648944__r8422a4b86	STAGE1-TALLY.tsv; LAST KNOWN COPY UNCLEAR	NONE NAMED IN THE INDEX	2083155191
+12296e1cec6ec3b50a1577d34719a244001b42cf8f3a22cfef64ffa788b2d018	COUNTED	KV/kv3_pc_v1__cl7f648944__r8422a4b86	STAGE1-TALLY.tsv	NONE NAMED IN THE INDEX	2083155191
 06d5aa11b0ab0cf8f242d993f3b86c3ae25beb524a0f897c23b14148e3413698	COUNTED	KV/kv3_pc_v1__cl7f648944__r87bd89c1f	STAGE1-TALLY.tsv; LAST KNOWN COPY UNCLEAR	NONE NAMED IN THE INDEX	2078483225
 f25b6bc9d9e960f1b1c995548a2e69bbe38b73a953e4c90270e9352ff51e1a6d	COUNTED	KV/kv3_pc_v1__cl7f648944__r8898d69cf	STAGE1-TALLY.tsv	/archive/opentallas-signed-1114/qwen_kvsys/kv3_pc_v1__cl7f648944__r8898d69cf__ax_f25b6bc9d9/6_final.odb	2143694610
 9fdbe3b26490e0c02ec9de052037779b4fa6dc4f08cfee5942652ec1f3417d70	COUNTED	KV/kv3_pc_v1__cl7f648944__r8b2213035	STAGE1-TALLY.tsv; LAST KNOWN COPY UNCLEAR	NONE NAMED IN THE INDEX	2077224322
