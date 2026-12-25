@@ -107042,3 +107042,4 @@ intel3: ok
 - OPS-LANE 00:16 PST trend: intel3 scratch2 87449 MB.
 - OPS-LANE 00:16 PST trend: epyc10 scratch2 109859 MB (floor 50 GB), epyc14 scratch2 108606 MB (floor 150 GB).
 - 2026-12-25 00:16 PST SMELL [SMELL-WATCH -> DRC-TRUTH-POOL; cc COORD] 1 kit-class(es): tmpyr29w7nu check [SILENT] epyc14: log silent 1.0 h (> 1 h); render no-odb-yet. Early trigger (OWNER 04:1x): start the visual review and the structural root-cause fix now; the kits keep running and are NOT cancelled unless one also meets the unsignable-and-over-3-h rule. Evidence lanes/SMELL.tsv.
+- 2026-12-25 00:16 PST DISK-CANARY ALERT (FLEET-FIX, epyc7 watch): epyc13 256 MB dsync median of three samples = 106.101131219 s (samples 139.858944547,106.101131219,77.233227021, io PSI avg10/avg60 14.59 15.67) at 08:11Z (limit 20 s): big starts wait on epyc13 until it is under 20 s; no job stopped.
