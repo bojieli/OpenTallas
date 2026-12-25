@@ -1,6 +1,6 @@
 """The free-space floor of signed_store_ingest.py: it must act INSIDE a running transfer, and a cut-off transfer must never count as archived.
 Everything runs on local temp folders: 'host' and 'archive' are bash -c on this machine; no ssh, no network, no real store."""
-import importlib.util, json, os, pathlib, sys, time, types
+import importlib.util, json, os, pathlib, subprocess, sys, threading, time, types
 
 import pytest
 
@@ -70,6 +70,26 @@ def test_floor_acts_inside_the_running_transfer(ing, tmp_path, later):
     assert time.time() - t < 2.0                                                     # the whole transfer takes about 3 s at this rate
     time.sleep(0.5); a = sum(p.stat().st_size for p in (tmp_path / 'o').rglob('*') if p.is_file()); time.sleep(0.7)
     assert a == sum(p.stat().st_size for p in (tmp_path / 'o').rglob('*') if p.is_file()) < 12 << 20      # nothing keeps writing after it
+
+
+def test_an_answer_that_arrives_after_the_transfer_sends_no_signal(ing, tmp_path, monkeypatch):
+    """the free-space query may take a minute; when the children are already reaped, their group numbers may belong to another job"""
+    calls, n, late, done = [], [0], threading.Event(), threading.Event()
+    def free():
+        n[0] += 1
+        if n[0] < 2: return OK                                                       # the read before the transfer
+        late.wait(20); done.set(); return LOW                                        # the first read inside it answers only after the end
+    ing.archive_free = free; monkeypatch.setattr(ing.os, 'killpg', lambda *a: calls.append(a))
+    assert ing.stream('h', str(tmp_path / 'o'), ing.t_todo) is True
+    late.set(); assert done.wait(5); time.sleep(0.5)
+    assert n[0] == 2 and calls == []
+
+
+def test_kill_leaves_a_reaped_child_alone(ing, monkeypatch):
+    calls = []; monkeypatch.setattr(ing.os, 'killpg', lambda *a: calls.append(a))
+    p = subprocess.Popen(['true'], start_new_session=True); p.wait(); ing._kill(p); assert calls == []
+    p = subprocess.Popen(['sleep', '30'], start_new_session=True); ing._kill(p); assert calls == [(p.pid, 9)]
+    p.kill(); p.wait()
 
 
 def test_cut_off_transfer_is_not_archived_and_the_next_pass_replaces_it(ing, tmp_path):

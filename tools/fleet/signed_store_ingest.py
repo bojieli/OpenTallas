@@ -316,7 +316,10 @@ def below_floor(when):
 
 
 def _kill(p):
-    """end a pipeline started with start_new_session: the group is our own child's, never another process"""
+    """end a pipeline started with start_new_session: the group is our own child's, never another process.
+    Once the child is reaped its number may belong to another job: then no signal is sent."""
+    if p.poll() is not None:
+        return
     try:
         os.killpg(p.pid, 9)
     except (ProcessLookupError, PermissionError):
@@ -350,7 +353,10 @@ def stream(host, base, todo, overwrite=False):
 
     def _watch():
         while not stop.wait(FREE_EVERY_S):
-            if below_floor('inside the stream'):
+            low = below_floor('inside the stream')
+            if stop.is_set():     # the query can take a minute: the transfer ended meanwhile, nothing is left to stop
+                return
+            if low:
                 over.set(); _kill(p1); _kill(p2); return     # a cut-off file on the archive differs from the host hash and is replaced by the next pass
     if MIN_FREE_B: threading.Thread(target=_watch, daemon=True).start()
     try:
