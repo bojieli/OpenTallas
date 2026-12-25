@@ -331,3 +331,151 @@ def test_rs_rom_is_the_one_the_bound_slice_includes(tmp_path):
 def _latency_strict(monkeypatch):
     """these tests assert the refusing (hard) mode; the default is advisory (OWNER 12-06), see test_row_gate_latency_last.py"""
     monkeypatch.setenv("OT_LATENCY_STRICT", "1")
+
+
+# ---- SVC-ARRIVAL-STOP: torn words / misaligned nodes stop the bind unless --allow-torn-words / OT_ALLOW_TORN_WORDS=1 ----
+def _ss(tmp_path):
+    tmp_path.mkdir(exist_ok=True)
+    base = run(make(tmp_path), go_offset=0)[1]
+    return next((int(k[3:5]), int(k[6:8])) for k in base["lanes"] if k.startswith("ss_"))
+
+
+def test_stop_torn_word(tmp_path, monkeypatch):
+    monkeypatch.delenv(C.OVERRIDE_ENV, raising=False)
+    a, b = _ss(tmp_path / "p")
+    (tmp_path / "t").mkdir()
+    d = make(tmp_path / "t", tear=("ss", a, b))
+    res = C.bind_check(d, TREE, "1" * 64)
+    assert res["stop"] and any(f"ss_{a:02d}_{b:02d}" in x and "stage counts" in x for x in res["stop"])
+    with pytest.raises(SystemExit) as e:
+        C.enforce(res)
+    assert f"ss_{a:02d}_{b:02d}" in str(e.value) and "--allow-torn-words" in str(e.value)
+    assert json.loads((d / "bind_svc_arrival.json").read_text())["stop"] == res["stop"]
+
+
+def test_stop_misaligned_node(tmp_path, monkeypatch):
+    monkeypatch.delenv(C.OVERRIDE_ENV, raising=False)
+    d = make(tmp_path, lane=3)                       # hop 5 ROM with +3 lanes: misaligned nodes (see test_uniform_plus3_hop5_rom_fails)
+    res = C.bind_check(d, TREE, "1" * 64)
+    assert res["misaligned_nodes"] and len(res["stop"]) == res["misaligned_nodes"] and all("SVC_MISALIGNED_NODE sid" in x for x in res["stop"] if "NODE" in x)
+    with pytest.raises(SystemExit) as e:
+        C.enforce(res)
+    assert "SVC_MISALIGNED_NODE sid" in str(e.value)
+
+
+def test_clean_passes(tmp_path, monkeypatch):
+    monkeypatch.delenv(C.OVERRIDE_ENV, raising=False)
+    res = C.bind_check(make(tmp_path), TREE, "1" * 64)
+    assert res["stop"] == [] and res["override"] is None
+    C.enforce(res)                                    # no SystemExit
+    assert json.loads((tmp_path / "bind_svc_arrival.json").read_text())["override"] is None
+
+
+@pytest.mark.parametrize("via", ["arg", "env"])
+def test_override_passes_and_is_recorded(tmp_path, monkeypatch, via):
+    monkeypatch.delenv(C.OVERRIDE_ENV, raising=False)
+    a, b = _ss(tmp_path / "p")
+    (tmp_path / "t").mkdir()
+    d = make(tmp_path / "t", tear=("ss", a, b))
+    if via == "env":
+        monkeypatch.setenv(C.OVERRIDE_ENV, "1")
+        res = C.bind_check(d, TREE, "1" * 64)
+    else:
+        res = C.bind_check(d, TREE, "1" * 64, allow=True)
+    C.enforce(res)                                    # passes
+    ov = res["override"]
+    assert ov["torn_words"] == 1 and ov["flag"] == "--allow-torn-words" and ov["findings"]
+    rec = json.loads((d / "bind_svc_arrival.json").read_text())
+    assert rec["override"]["torn_words"] == 1 and rec["stop"] == []
+
+
+def test_override_without_findings_records_nothing(tmp_path):
+    res = C.bind_check(make(tmp_path), TREE, "1" * 64, allow=True)
+    assert res["override"] is None and res["stop"] == []
+
+
+def test_cli_override_rc_and_record(tmp_path, monkeypatch, capsys):
+    monkeypatch.delenv(C.OVERRIDE_ENV, raising=False)
+    a, b = _ss(tmp_path / "p")
+    (tmp_path / "t").mkdir()
+    d = make(tmp_path / "t", tear=("ss", a, b))
+    args = [str(d), "--tree", str(TREE), "--go-offset", "0", "--json", str(d / "o.json")]
+    assert C.main(args) == 1
+    assert C.main(args + ["--allow-torn-words"]) == 0
+    assert "OVERRIDE torn words allowed: 1 words, 0 nodes" in capsys.readouterr().out
+    assert json.loads((d / "o.json").read_text())["override"]["torn_words"] == 1
+
+
+def test_bind_py_call_site_enforces_stop():
+    """bind.py cmd_bind: flag exists, scoped is derived from only_types_requested(), stop goes to B.errors and forces rc 1."""
+    src = (Path(__file__).parent / "bind.py").read_text()
+    assert '"--allow-torn-words"' in src
+    assert "_scoped = bool(only_types_requested())" in src
+    assert "SAC.bind_decision(out, B.base, plan_read_sha" in src and "scoped=_scoped)" in src
+    assert "B.errors.extend(f\"SVC_ARRIVAL_STOP {ln}\" for ln in svc_arrival_stop)" in src
+    assert "return 1 if rider_error or svc_arrival_stop or" in src
+    assert "for _ln in _dec[\"logs\"]:" in src
+
+
+# ---- three modes: (a) full bind stops, (b) scoped bind records an OPEN DIE OBLIGATION, (c) undetermined / raised is never silent ----
+def _torn_dir(tmp_path):
+    a, b = _ss(tmp_path / "p")
+    (tmp_path / "t").mkdir()
+    return make(tmp_path / "t", tear=("ss", a, b))
+
+
+def test_full_bind_stops(tmp_path, monkeypatch):
+    monkeypatch.delenv(C.OVERRIDE_ENV, raising=False)
+    dec = C.bind_decision(_torn_dir(tmp_path), TREE, "1" * 64)
+    assert dec["stop"] and "open_die_obligation" in dec["summary"] and dec["summary"]["open_die_obligation"] is None
+
+
+def test_scoped_bind_records_obligation_and_does_not_stop(tmp_path, monkeypatch):
+    monkeypatch.delenv(C.OVERRIDE_ENV, raising=False)
+    d = _torn_dir(tmp_path)
+    dec = C.bind_decision(d, TREE, "1" * 64, scoped=True)
+    assert dec["stop"] == []
+    ob = dec["summary"]["open_die_obligation"]
+    assert ob["torn_words"] == 1 and ob["findings"]
+    assert "bind: SVC-ARRIVAL OPEN DIE OBLIGATION (scoped bind, not stopped): 1 words, 0 nodes" in dec["logs"]
+    assert json.loads((d / "bind_svc_arrival.json").read_text())["open_die_obligation"]["torn_words"] == 1
+
+
+def test_scoped_clean_has_no_obligation(tmp_path):
+    dec = C.bind_decision(make(tmp_path), TREE, "1" * 64, scoped=True)
+    assert dec["stop"] == [] and dec["summary"]["open_die_obligation"] is None
+    assert not any("OPEN DIE" in x for x in dec["logs"])
+
+
+def test_override_in_full_bind_via_decision(tmp_path):
+    dec = C.bind_decision(_torn_dir(tmp_path), TREE, "1" * 64, allow=True)
+    assert dec["stop"] == [] and dec["summary"]["override"]["torn_words"] == 1
+    assert "bind: OVERRIDE torn words allowed: 1 words, 0 nodes" in dec["logs"]
+
+
+def test_root_go_offset_is_loud_named_reason_not_a_stop(tmp_path):
+    for scoped in (False, True):
+        dec = C.bind_decision(make(tmp_path / f"c{int(scoped)}") if (tmp_path / f"c{int(scoped)}").mkdir() is None else None,
+                              TREE, "1" * 64, scoped=scoped)
+        assert dec["stop"] == []
+        assert any(x.startswith("bind: SVC-ARRIVAL UNDETERMINED: root GO offset unproven: sid 9") for x in dec["logs"])
+
+
+def test_unreadable_input_is_loud_stops_full_records_scoped(tmp_path):
+    empty = tmp_path / "empty"
+    empty.mkdir()                                    # no bus_groups.json: report() turns it into a cannot-determine record
+    (empty / "bus_groups.json").write_text("{}")     # readable but nothing recognisable
+    full = C.bind_decision(empty, TREE, "1" * 64)
+    scoped = C.bind_decision(empty, TREE, "1" * 64, scoped=True)
+    assert any("SVC-ARRIVAL UNDETERMINED:" in x for x in full["logs"] + scoped["logs"])
+    assert full["stop"] and scoped["stop"] == []
+
+
+def test_raised_check_full_stops_scoped_records(monkeypatch, tmp_path):
+    def boom(*a, **k):
+        raise RuntimeError("boom")
+    monkeypatch.setattr(C, "bind_check", boom)
+    full = C.bind_decision(tmp_path, TREE, "1" * 64)
+    scoped = C.bind_decision(tmp_path, TREE, "1" * 64, scoped=True)
+    assert full["stop"] and "boom" in full["stop"][0] and full["logs"] == ["bind: SVC-ARRIVAL CHECK RAISED: RuntimeError: boom"]
+    assert scoped["stop"] == [] and scoped["logs"] == full["logs"] and scoped["summary"]["verdict"] == "UNDETERMINED"

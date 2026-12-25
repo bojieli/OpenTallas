@@ -592,18 +592,99 @@ def report(bind, tree, baseline="bound", e_off=None, use_go_file=True):
 
 
 def groups_sha256(bind_dir):
-    with (Path(bind_dir) / "bus_groups.json").open("rb") as groups:
-        return hashlib.file_digest(groups, "sha256").hexdigest()
+    return hashlib.sha256((Path(bind_dir) / "bus_groups.json").read_bytes()).hexdigest()   # not hashlib.file_digest: absent on python 3.10
 
 
-def bind_check(out, tree, plan_sha256):
-    """Record a diagnostic on the exact plan being read by the native bind."""
+OVERRIDE_ENV = "OT_ALLOW_TORN_WORDS"       # = bind.py --allow-torn-words (the repo's other binds: --allow-* flags, OT_* env)
+
+
+def allow_from_env(env=None):
+    return (os.environ if env is None else env).get(OVERRIDE_ENV) == "1"
+
+
+def stop_findings(rep):
+    """(torn words, misaligned nodes) of a report: the findings that STOP the bind.  Torn = bits of ONE svc word with different
+    stage counts (rep['torn'], code SVC_TORN_WORD).  Misaligned = a node whose two operands arrive in different cycles
+    (rep['nodes'] status MISMATCH) or the no-single-GO-offset mismatch (code SVC_ARRIVAL_MISMATCH).  Same definitions as run()."""
+    torn = list(rep.get("torn") or [])
+    nodes = [n for n in rep.get("nodes") or [] if n.get("status") == "MISMATCH"]
+    nodes += [e for e in rep.get("errors") or [] if e.get("code") == "SVC_ARRIVAL_MISMATCH" and e.get("a") is None]   # per-node errors repeat the MISMATCH nodes
+    return torn, nodes
+
+
+def stop_lines(torn, nodes):
+    out = [f"SVC_TORN_WORD {t['word']}: stage counts {t['stages']}" for t in torn]
+    for n in nodes:
+        out.append(f"SVC_MISALIGNED_NODE sid {n.get('sid')} a {n.get('a')} b {n.get('b')} diff {n.get('diff')}"
+                   + (f" required_e_minus_w {n['required_e_minus_w']}" if n.get("required_e_minus_w") else ""))
+    return out
+
+
+def bind_check(out, tree, plan_sha256, allow=None, scoped=False):
+    """Check the exact plan being read by the native bind.  Torn words / misaligned nodes STOP the bind (default) unless
+    allow (bind.py --allow-torn-words, or env OT_ALLOW_TORN_WORDS=1).  Returns the summary for bind_report plus
+    'stop' (list of finding lines, [] = none) and 'override' (None, or the recorded override); bind.py enforces it.
+    The full record bind_svc_arrival.json carries the same 'override' and 'stop' fields."""
+    allow = allow_from_env() if allow is None else bool(allow)
     rep = report(out, tree, e_off=None, use_go_file=False)
     rep["bound_identity"] = {"plan_sha256": plan_sha256, "bus_groups_sha256": groups_sha256(out)}
+    torn, nodes = stop_findings(rep)
+    lines = stop_lines(torn, nodes)
+    override = None
+    if scoped:        # scoped unit bind (OT_BIND_ONLY_TYPES / --types): never stopped; the findings are an OPEN DIE OBLIGATION
+        rep["open_die_obligation"] = dict(torn_words=len(torn), misaligned_nodes=len(nodes), findings=lines) if lines else None
+    elif lines and allow:
+        override = dict(flag="--allow-torn-words", env=OVERRIDE_ENV, torn_words=len(torn), misaligned_nodes=len(nodes), findings=lines)
+    rep["override"] = override
+    rep["stop"] = [] if override or scoped else lines
+    # UNDETERMINED is never silent: 'reason' entries = the check could not read / recognise its input (stops a full bind);
+    # the root GO offset (sid 9, no authenticated producer receipt) is a named, non-stopping reason.
+    undet = rep.get("undetermined") or []
+    rep["undetermined_reasons"] = [u.get("reason") or f"root GO offset unproven: sid {u.get('sid')} needs e_minus_w {u.get('required_e_minus_w')}"
+                                   for u in undet]
+    cannot = [u["reason"] for u in undet if u.get("reason")]
+    if cannot and not scoped:
+        rep["stop"] = rep["stop"] + [f"SVC_ARRIVAL_UNDETERMINED {r}" for r in cannot]
     path = Path(out) / "bind_svc_arrival.json"
     path.unlink(missing_ok=True)
     path.write_text(json.dumps(rep, indent=1) + "\n")
-    return {k: rep.get(k) for k in ("verdict", "adoption_ok", "conditions", "misaligned_nodes", "torn_words")}
+    res = {k: rep.get(k) for k in ("verdict", "adoption_ok", "conditions", "misaligned_nodes", "torn_words")}
+    res.update(override=override, stop=rep["stop"], open_die_obligation=rep.get("open_die_obligation"),
+               undetermined_reasons=rep["undetermined_reasons"])
+    return res
+
+
+def bind_decision(out, tree, plan_sha256, allow=None, scoped=False):
+    """What bind.py does with the check (one place, testable): {'summary': for bind_report['svc_arrival'], 'logs': lines to print,
+    'stop': lines that become bind errors + rc 1}.
+    full bind: torn words / misaligned nodes / cannot-determine / a raised check STOP (override: torn words / nodes only);
+    scoped bind: the same findings are recorded as summary['open_die_obligation'], rc unchanged.  Loud log lines in both modes."""
+    try:
+        res = bind_check(out, tree, plan_sha256, allow=allow, scoped=scoped)
+    except Exception as exc:  # noqa: BLE001
+        return raised_decision(exc, scoped)
+    logs = [f"bind: SVC-ARRIVAL UNDETERMINED: {r}" for r in res["undetermined_reasons"]]
+    if res.get("override"):
+        ov = res["override"]
+        logs.append(f"bind: OVERRIDE torn words allowed: {ov['torn_words']} words, {ov['misaligned_nodes']} nodes")
+    ob = res.get("open_die_obligation")
+    if ob:
+        logs.append(f"bind: SVC-ARRIVAL OPEN DIE OBLIGATION (scoped bind, not stopped): {ob['torn_words']} words, {ob['misaligned_nodes']} nodes")
+    return dict(summary=res, logs=logs, stop=list(res["stop"]))
+
+
+def raised_decision(exc, scoped):
+    msg = f"{type(exc).__name__}: {exc}"[:300]
+    return dict(summary=dict(verdict="UNDETERMINED", error=msg, scoped=scoped),
+                logs=[f"bind: SVC-ARRIVAL CHECK RAISED: {msg}"],
+                stop=[] if scoped else [f"SVC_ARRIVAL_CHECK_RAISED {msg}"])
+
+
+def enforce(res):
+    """SystemExit naming the words / nodes with their counts when bind_check() found torn words / misaligned nodes and no override."""
+    if res.get("stop"):
+        raise SystemExit("svc_arrival_check: STOP torn words / misaligned nodes (override: --allow-torn-words or "
+                         f"{OVERRIDE_ENV}=1):\n  " + "\n  ".join(res["stop"]))
 
 
 def is_svc(name):
@@ -698,12 +779,17 @@ def main(argv=None):
     ap.add_argument("--tsv")
     ap.add_argument("--event-base", help="the live plan the switch replaces")
     ap.add_argument("--event-plan", help="the candidate plan")
+    ap.add_argument("--allow-torn-words", action="store_true",
+                    help=f"standalone: exit 0/2 instead of 1 on torn words / misaligned nodes (also env {OVERRIDE_ENV}=1); recorded in --json")
     a = ap.parse_args(argv)
     if a.event_base or a.event_plan:
         r = event_check(a.bind_dir, a.tree, a.event_base, a.event_plan)
         print("SVC_APPLY " + json.dumps(r))
         return 0 if r["admit"] else 1
     rep = report(a.bind_dir, a.tree, a.baseline, a.go_offset)
+    torn, nodes = stop_findings(rep)
+    allowed = bool(torn or nodes) and (a.allow_torn_words or allow_from_env())
+    rep["override"] = dict(flag="--allow-torn-words", env=OVERRIDE_ENV, torn_words=len(torn), misaligned_nodes=len(nodes)) if allowed else None
     if a.json:
         Path(a.json).write_text(json.dumps(rep, indent=1) + "\n")
     if a.tsv:
@@ -718,6 +804,9 @@ def main(argv=None):
         print("  ", u["code"], u.get("reason") or f"sid {u['sid']} needs e_minus_w {u['required_e_minus_w']}")
     for e in rep.get("errors", []):
         print("  ", e["code"], f"sid {e['sid']:02d} a {e['a']} b {e['b']} diff {e['diff']}" if "sid" in e else f"{e['word']} {e['stages']}")
+    if allowed:
+        print(f"OVERRIDE torn words allowed: {len(torn)} words, {len(nodes)} nodes")
+        return 0
     return {"PASS": 0, "FAIL": 1}.get(rep["verdict"], 2)
 
 
