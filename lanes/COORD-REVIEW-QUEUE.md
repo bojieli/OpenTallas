@@ -107036,3 +107036,4 @@ intel3: ok
 - OPS-LANE 00:11 PST trend: intel3 scratch2 91527 MB.
 - OPS-LANE 00:11 PST trend: epyc10 scratch2 114481 MB (floor 50 GB), epyc14 scratch2 119642 MB (floor 150 GB).
 - 2026-12-25 00:11 PST [PLACE-S81-LEAF watch] LIVE
+- 2026-12-25 00:11 PST FLEET bigproc intel2 00:11 PST: POOL parent pid 3626508 has 25 'python3' workers outside ot-run; parent cmd: /usr/lib/systemd/systemd --user (outside ot-run; reported only, nothing stopped)
