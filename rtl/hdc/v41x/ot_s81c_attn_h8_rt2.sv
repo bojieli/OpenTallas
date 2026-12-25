@@ -114,6 +114,11 @@ module ot_s81c_attn_tile_hc_h8_rt2 #(parameter integer PAIR = 0) (
  function automatic integer nxm(input integer g,input integer w);
   nxm=8;for(integer i=7;i>g;i--)if(ld(i,w)==ld(g,w))nxm=i;
  endfunction
+ // Both walks as constant tables, 4 bits per core and stage: yosys folds a shifted constant in a loop step, but no function call.
+ function automatic [191:0] walk(input integer m);
+  walk=0;for(integer n=1;n<=BD&&n<=6;n++)for(integer g=0;g<8;g++)walk[4*(8*(n-1)+g)+:4]=(m!=0)?nxm(g,wid(n)):nxl(g,wid(n));
+ endfunction
+ localparam [191:0] NXL=walk(0),NXM=walk(1);
  function automatic integer okw(input integer dummy);
   okw=1;for(integer i=1;i<=BD;i++)if(wid(i)!=1&&wid(i)!=2&&wid(i)!=4)okw=0;
  endfunction
@@ -127,10 +132,10 @@ module ot_s81c_attn_tile_hc_h8_rt2 #(parameter integer PAIR = 0) (
   wire[8*(BD+1)-1:0]rc;
   assign rc[7:0]={8{rst_n}};
   for(genvar n=1;n<=BD;n++)begin:g_s
-   for(genvar L=0;L<8;L=nxl(L,wid(n)))begin:g_g
+   for(genvar L=0;L<8;L=(NXL>>(4*(8*(n-1)+L)))&15)begin:g_g
     wire q;
     ot_hdc_v41x_kreg #(.W(1),.R(0)) u_rb(.clk(clk),.rst_n(1'b1),.d(rc[8*(n-1)+L]),.q(q));
-    for(genvar p=L;p<8;p=nxm(p,wid(n)))begin:g_m assign rc[8*n+p]=q;end
+    for(genvar p=L;p<8;p=(NXM>>(4*(8*(n-1)+p)))&15)begin:g_m assign rc[8*n+p]=q;end
    end
   end
   for(genvar p=0;p<8;p++)begin:g_k
@@ -174,20 +179,20 @@ module ot_s81c_attn_tile_hc_h8_rt2 #(parameter integer PAIR = 0) (
  end
  begin:g_ob
   for(genvar n=1;n<=BD;n++)begin:g_s
-   for(genvar L=0;L<8;L=nxl(L,wid(n)))begin:g_g
+   for(genvar L=0;L<8;L=(NXL>>(4*(8*(n-1)+L)))&15)begin:g_g
     wire[579:0]q;
     ot_hdc_v41x_kreg #(.W(580),.R(0)) u_op(.clk(clk),.rst_n(1'b1),.d(opc[580*(8*(n-1)+L)+:580]),.q(q));
-    for(genvar p=L;p<8;p=nxm(p,wid(n)))begin:g_m assign opc[580*(8*n+p)+:580]=q;end
+    for(genvar p=L;p<8;p=(NXM>>(4*(8*(n-1)+p)))&15)begin:g_m assign opc[580*(8*n+p)+:580]=q;end
    end
   end
  end
  begin:g_lb
   for(genvar n=1;n<=BD;n++)begin:g_s
-   for(genvar L=0;L<8;L=nxl(L,wid(n)))begin:g_g
+   for(genvar L=0;L<8;L=(NXL>>(4*(8*(n-1)+L)))&15)begin:g_g
     wire[13:0]c;wire[511:0]w;
     ot_hdc_v41x_kreg #(.W(14),.R(0)) u_lc(.clk(clk),.rst_n(1'b1),.d(lcc[14*(8*(n-1)+L)+:14]),.q(c));
     ot_hdc_v41x_kreg #(.W(512),.R(0)) u_lw(.clk(clk),.rst_n(1'b1),.d(lwc[512*(8*(n-1)+L)+:512]),.q(w));
-    for(genvar p=L;p<8;p=nxm(p,wid(n)))begin:g_x
+    for(genvar p=L;p<8;p=(NXM>>(4*(8*(n-1)+p)))&15)begin:g_x
      ot_hdc_v41x_kreg #(.W(32),.R(0)) u_lx(.clk(clk),.rst_n(1'b1),.d(lxc[32*(8*(n-1)+p)+:32]),.q(lxc[32*(8*n+p)+:32]));   // core p's own 32 bits
      assign lcc[14*(8*n+p)+:14]=c;assign lwc[512*(8*n+p)+:512]=w;
     end
