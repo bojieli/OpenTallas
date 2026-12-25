@@ -181,3 +181,39 @@ def test_wrong_rows_stop(case):
     change(p, t)
     with pytest.raises((LandingError, CAB.BindError), match=text):
         Landings(p, t)
+
+
+def tapped(port="clk_t3", optin=True):
+    """the street of street() at real size, its forwarded clock leaves on another planned tap than clk"""
+    p, t = street()
+    p["die"] = dict(name="tapdie", outline_um=[1610, 800], reach_um=405)
+    p["partition_types"]["S"]["outline_um"] = [800, 800]
+    p["partitions"][1]["origin_um"] = [820, 0]
+    for r in t["regions"]:
+        r["box_um"] = dict(rs=[10, 0, 810, 800], r1=[820, 0, 830, 10]).get(r["tag"], r["box_um"])
+    p["partition_types"]["S"]["clock"] = dict(landing_contract=dict(forwarded_clock_only_inputs=optin, pins=[
+        dict(name="fclk_out_ft0_o", dir="out", kind="clock", layer="M8", xy_um=[799, 1.5], source_clock_port=port)]))
+    return p, t
+
+
+def test_forwarded_clock_leaves_on_a_planned_tap_the_leaf_does_not_have():
+    """T28 trial bind 12-25: 'forwarded clock source clk_t5 of ft0_o is not an input of the street' on a street whose plan has the tap"""
+    c, rtl, top = bound(*tapped())
+    s = rtl["S"]
+    assert s.count("input wire clk_t3") == 1 and "assign fclk_out_ft0_o = clk_t3;" in s
+    assert "ot_dp_landing_relay u_cland_leg_ft0_0 (.clk(clk)," in s          # data and start relays stay on the street's clock
+    assert re.search(r"s_mod s \([^;]*\.clk_t3\(clk_region_\w+\)", top)
+    assert c.manifest()["forwarded_clock_only_inputs"] == {"S": ["clk_t3"]}
+
+
+def test_forwarded_clock_port_already_there_is_not_doubled(monkeypatch):
+    monkeypatch.setitem(BODY, "S", S.replace(" input wire clk,", " input wire clk,\n input wire clk_t3,"))
+    c, rtl, _ = bound(*tapped())
+    assert rtl["S"].count("input wire clk_t3") == 1 and c.forwarded_clock_only_inputs == {}
+
+
+@pytest.mark.parametrize("arg, text", [(dict(port="clk_t99"), "not a planned physical tap"), (dict(optin=False), "not an input port")])
+def test_forwarded_clock_from_an_unknown_or_undeclared_tap_stops(arg, text):
+    p, t = tapped(**arg)
+    with pytest.raises(LandingError, match=text):
+        Landings(p, t).type_rtl("S", S)

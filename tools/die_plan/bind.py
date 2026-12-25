@@ -3170,16 +3170,21 @@ class Binder:
         # members re-size the intra-partition ot_dp_dly of one (sink leaf.port <- source leaf @ as-built stages) edge
         inner, extra_info = [], []
         # R8-ALL-MEMBERS 11-24: which table each member came from (an extra table owns the ids it lists)
-        origin = {m["id"]: Path(f).name for m in js["members"]}
+        # keyed by full path: two tables of one file name are two tables (review of #1295)
+        paths = [Path(f)] + [Path(x) if Path(x).is_absolute() else Path(self.base) / x for x in self.ab.get("land_r8_extra", [])]
+        label = {str(x): x.name if sum(y.name == x.name for y in paths) == 1 else str(x) for x in paths}
+        origin = {m["id"]: label[str(Path(f))] for m in js["members"]}
         self.r8_bad = []
-        table_plans = {Path(f).name: (PTC.table_plan(js), Path(f))}
+        table_plans = {label[str(Path(f))]: (PTC.table_plan(js), Path(f))}
+        table_faults = {}
         for xf in self.ab.get("land_r8_extra", []):
             xf = Path(xf) if Path(xf).is_absolute() else Path(self.base) / xf
             xj = json.loads(xf.read_text())
-            table_plans[xf.name] = (PTC.table_plan(xj), xf)
+            table_plans[label[str(xf)]] = (PTC.table_plan(xj), xf)
+            table_faults[label[str(xf)]] = PTC.pv_rule_faults(xj)
             xm = {m["id"]: m for m in xj["members"] if not m["id"].startswith("INNER:")}
             inner += [m for m in xj["members"] if m["id"].startswith("INNER:")]
-            origin.update({m["id"]: xf.name for m in xj["members"]})
+            origin.update({m["id"]: label[str(xf)] for m in xj["members"]})
             ids = {m["id"] for m in js["members"]}
             js["members"] = [xm.get(m["id"], m) for m in js["members"]] + [m for i, m in xm.items() if i not in ids]
             extra_info.append(dict(table=str(xf), sha=hashlib.sha256(xf.read_bytes()).hexdigest()[:16],
@@ -3196,10 +3201,14 @@ class Binder:
         st = self.pad_stats
         self._r8_origin = origin
         padded = defaultdict(lambda: defaultdict(int))       # PAD-TABLE-STOP 12-25: which partitions each table pads
+        parts = defaultdict(set)
         for m in [*js["members"], *inner]:
+            part = self.cpart.get(cidx.get(m["sink"])) or m.get("sink_part")
+            parts[origin.get(m["id"])].add(part)
             if PTC.pad_of(dict(m, rec_asbuilt=m.get("asbuilt"))) > 0:
-                padded[origin.get(m["id"])][self.cpart.get(cidx.get(m["sink"])) or m.get("sink_part")] += 1
-        self.r8_tables = [dict(table=n, plan_sha256=p, file=str(x), sha256=hashlib.sha256(x.read_bytes()).hexdigest(), padded=dict(padded[n]))
+                padded[origin.get(m["id"])][part] += 1
+        self.r8_tables = [dict(table=n, plan_sha256=p, file=str(x), sha256=hashlib.sha256(x.read_bytes()).hexdigest(), padded=dict(padded[n]),
+                               parts=sorted(map(str, parts[n])), faults=table_faults.get(n) or [])
                           for n, (p, x) in table_plans.items()]
         st.update(mode="r8", table=str(f), table_sha=hashlib.sha256(Path(f).read_bytes()).hexdigest()[:16],
                   table_summary=js.get("summary", {}), members=0, stale=0, uncovered=0, excluded_bits=0,
@@ -6760,6 +6769,8 @@ class Binder:
         import pair_cdc
         try:
             ckrst = pair_cdc.die_ports({p: self.types[self.parts[p]["type"]] for p in self.members}, self.members)
+            for _p, _l, _n, _f in pair_cdc.check_rom_lane(self.plan, self.members):
+                print(f"bind: PAIR_ROM_LANE {_p} reset lane {_l}: {_n} cycles, flush {_f}", flush=True)
         except pair_cdc.PairCdcError as exc:
             raise BindError(f"pair_cdc: {exc}") from exc
         ports += [f"    {pair_cdc.port_text(d, n)}" for _, d, n in ckrst]
@@ -7901,6 +7912,8 @@ def cmd_bind(a):
         print(f"bind: WARN BIND_STREAM off ({type(exc).__name__}: {exc})", flush=True)
     B.uniform_inner()
     B.regen_params()
+    import kv_guard_link_check as KGL           # after the leaf parameters: the values the bound RTL gets
+    B.errors.extend(KGL.errors(B))
     try:
         B.position_bank_layout = PB.layout(B)
     except ValueError as exc:
@@ -8111,6 +8124,14 @@ def cmd_bind(a):
             schema="opentallas.die_plan.bind_bin_copies.v1", sinks=B.bin_copy_sinks), indent=1, sort_keys=True) + "\n")
     bg = B.bus_groups()
     rep["bus_groups"] = bg["summary"]
+    # VPORT-LIMITS (KV-PV 12-25): landed round trips / request wait of every KV V port vs the DQ / RT the port is bound with
+    import vport_limits
+    _vp_rec, _vp_errs = vport_limits.bind_check(B, bg, only_types_select(B.by_type, B.types), out,
+                                                trial=True if getattr(a, "trial", False) else None, plan_sha=plan_read_sha)
+    if _vp_rec is not None:
+        _fresh_write_text(out / "bind_vport_limits.json", json.dumps(_vp_rec, indent=1) + "\n")
+        rep["vport_limits"] = {k: _vp_rec[k] for k in ("errors", "trial", "findings", "complete", "FIRST_INPUT_AGE")}
+        B.errors.extend(_vp_errs)
     # DIE-HBM-92-LCHK F4: R8 on every bind + declared fixed-latency contracts vs the landed deltas (bind correctness)
     import latency_consumers as LC
     lc = LC.check(LC.binder_leaves(B, yjs), bg, B.param_regen, B.ab, raw,
@@ -9419,6 +9440,15 @@ def kit_filelist_outside(files, roots):
     return bad
 
 
+def kit_leaf_modules(btxt, bound_primitives):
+    """the modules the bound text BTXT instantiates whose sources the kit needs, without the binder's own cells; the cells of a
+    pair_cdc row stand behind a keep attribute and are added by name"""
+    import pair_cdc
+    return sorted((set(re.findall(r"^\s+(\w+)\s+(?:#\(.*?\)\s+)?u_\w+\s*\(", btxt, re.M)) -
+                   set(re.findall(r"^module\s+(\w+)", btxt, re.M)) - bound_primitives -
+                   {"ot_dp_st", "ot_dp_dly", "ot_dp_dly_keep", "ot_dp_or", "ot_dp_and", "ot_dp_rsync", "ot_reset_sync", "ot_dp_rrelay", "ot_dp_rrelay_nl", "ot_dp_rgate", "ot_dp_rsync_s2", "ot_dp_rsync_s3", "ot_dp_lockq", "ot_dp_rtail"}) | pair_cdc.kit_leaves(btxt))
+
+
 def cmd_kit_rtl(a):
     """bind.py kit-rtl PLAN --out BIND_OUT --type T [--variant V] [--kit DIR]  (COORD 18:04 G3 KIT RTL OWNERSHIP)
     The G3 kit RTL of plan partition type T = the BOUND partition module (bind.py output: as-built leaves, boundary
@@ -9815,9 +9845,7 @@ def cmd_kit_rtl(a):
     # source-tree leaf index. In particular ot_dp_lk appears in D26 lockup kits.
     bind_cells = (out / "rtl" / "bind_cells.sv").read_text()
     bound_primitives = set(re.findall(r"^\s*module\s+(\w+)", bind_cells, re.M))
-    leafm = sorted(set(re.findall(r"^\s+(\w+)\s+(?:#\(.*?\)\s+)?u_\w+\s*\(", btxt, re.M)) -
-                   set(re.findall(r"^module\s+(\w+)", btxt, re.M)) - bound_primitives -
-                   {"ot_dp_st", "ot_dp_dly", "ot_dp_dly_keep", "ot_dp_or", "ot_dp_and", "ot_dp_rsync", "ot_reset_sync", "ot_dp_rrelay", "ot_dp_rrelay_nl", "ot_dp_rgate", "ot_dp_rsync_s2", "ot_dp_rsync_s3", "ot_dp_lockq", "ot_dp_rtail"})
+    leafm = kit_leaf_modules(btxt, bound_primitives)
     if spb_geometry:
         leafm = [name for name in leafm if name != 'ot_hbm_spb0_regs']
     picks = {}
@@ -10124,6 +10152,8 @@ def _bind_release(a):
         for var, bad in (("OT_PLAN_GATE_PRE", "off"), ("OT_TREE_PRECHECK", "off")):
             if os.environ.get(var) == bad:
                 stop.append(f"PRECHECK-NOT-RUN all of it: {var}=off is not allowed for a released plan")
+    _row_stop, _row_note = _BR.collector_findings(E.REPO, a.plan, a.asbuilt, die, only_types_requested(), trial)
+    stop, note = stop + _row_stop, note + _row_note
     for x in note:
         print(f"bind: LIST {x}", flush=True)
     _BR.record(a.out, a.plan, named, stop, note, trial)
@@ -10394,6 +10424,8 @@ def _pre_record_find(a, base, G, skip=(), env=None, *, allow_scoped=True):
             continue
         if any(rec.get(k) != v for k, v in want.items()):
             continue
+        if hasattr(G, "record_complete") and not G.record_complete(rec):
+            continue                                     # PRE-STOP-PASS 12-25: stopped at a missing input, or no list of the classes that ran
         if hasattr(G, "gate_levels_sig") and rec.get("levels") != G.gate_levels_sig():
             continue                                     # PREGAP 11-29: made under other class levels (a WARN -> FAIL promotion)
         if not set(rec.get("skip") or ()) <= mine or any(x.split()[1].endswith("-UNCHECKED") for x in rec.get("fails") or [] if len(x.split()) > 1):

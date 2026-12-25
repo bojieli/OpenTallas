@@ -109,6 +109,10 @@ def main(argv):
     sinks = json.loads((b / "bind_sinks.json").read_text())
     pf = b / "bind_core_input_pipe.json"
     pipes = json.loads(pf.read_text()) if pf.is_file() else {}
+    halves = half_skews(sinks, pipes)
+    print(f"kv_pvalign_tables: {len({(h['sink'], h['port']) for h in halves})} banks, {len(halves)} V half words")
+    if not halves:
+        raise SystemExit(f"{b}: no PV bank with a V word in bind_sinks.json (banks 0, words 0): no table written")
     t = derive(sinks, pipes)
     t["bind"] = dict(dir=str(b), bind_sinks_sha256=sha(b / "bind_sinks.json"), core_input_pipe_sha256=sha(pf) if pf.is_file() else None)
     Path(argv[2]).write_text(json.dumps(t, indent=0) + "\n")

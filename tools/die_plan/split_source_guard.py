@@ -10,6 +10,7 @@ import json
 from pathlib import Path
 
 import bind_elab as E
+import kv_base_check as KBC
 from split_bind_routes import cell_fingerprint
 
 
@@ -192,5 +193,9 @@ def validate_guard(reference, b):
             raise SourceGuardError(f"unknown RTL receipt kind {kind!r}")
         if entry.get("sha256") != cache[key]:
             raise SourceGuardError(f"RTL source body changed: {path} ({module or kind})")
-    return dict(enabled=True, source_graph_sha256=graph, source_rules_sha256=rules,
+    base_errors = KBC.bind_errors(reference, b)      # acts only in a tree that declares a KV base
+    if base_errors:
+        raise SourceGuardError("; ".join(base_errors))
+    base = KBC.record(b.base)
+    return dict(**({"kv_base": base} if base else {}), enabled=True, source_graph_sha256=graph, source_rules_sha256=rules,
                 module_receipts=modules, include_receipts=includes)

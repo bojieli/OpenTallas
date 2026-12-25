@@ -711,6 +711,7 @@ class Prog:
         self.port_valid = []         # [{inst, ports, bit}]: the valid bit of a lane bundle (LB2-S81/EVENTS strict check)
         self.retire_fences = []      # static END minima; never change real per-command ACK edges
         self.retire_not_before = 0
+        self.eng_totals = []         # layer_prog/xfin_go.py: date of the last total of every Engram go
 
     def template(self, name, payload):
         if payload in self.templates:
@@ -1489,6 +1490,9 @@ def compile_layer(layer, out, tree, sl='s_0S', smoke=True, workload=None, fixtur
         sub['leaf_waits'] = norm_leaf_waits(die, prog, sub, plan_sha, entry_norm == 'all', bound=real)
         sub['vq_mode'] = dict(vq_mode_check(die, prog, sub, sub['leaf_waits']), layer_change='UNKNOWN',
                               norms_without_date=norms_without_date(sched['ops'], qop['op'].rsplit('.', 1)[0], real))
+    # a finish-core go that would cut off the Engram totals before it stops here (the core itself raises no fault)
+    from layer_prog.xfin_go import check as xfin_go_check
+    eng_go_limits = xfin_go_check(prog)
     files = {}
     for rel, text in prog.files.items():
         (out / rel).parent.mkdir(parents=True, exist_ok=True)
@@ -1677,6 +1681,7 @@ def main(argv=None):
     ap.add_argument('--native-boot-seqhost-timing', type=Path, help='Original source-qualified seqhost reset/KS phase receipt')
     ap.add_argument('--native-entry-rows', type=Path, help='Optional actual entry writes, encoded in template-table batches')
     ap.add_argument('--native-mux-config', type=Path, help='Explicit programme-specific MU tracker/window values')
+    ap.add_argument('--native-reset-after-fault', type=Path, help='JSON {host_hold_clocks, root_counter_clocks, clock_running}: length of the reset after a fault (layer_prog/reset_after_fault.py)')
     ap.add_argument('--native-host-booking', type=Path, help='Explicit candidate host pin-event dates')
     ap.add_argument('--entry-engram-inputs', default=None,
                     help='Checkpoint-derived Engram sidecars for actual attention-entry native rows and NX partials')
@@ -1693,9 +1698,9 @@ def main(argv=None):
     a = ap.parse_args(argv)
     if a.retime_native_entry and not a.native_entry_program:
         ap.error('--retime-native-entry requires the actual native entry command record')
-    boot_inputs=(a.native_boot_cadence,a.native_boot_seqhost_timing,a.native_entry_rows,a.native_mux_config,a.native_host_booking)
-    if a.compose_native_boot and not (a.bound_control_only and a.native_entry_program and a.native_boot_cadence and a.native_boot_seqhost_timing):
-        ap.error('--compose-native-boot requires native control, entry programme, cadence and original seqhost timing')
+    boot_inputs=(a.native_boot_cadence,a.native_boot_seqhost_timing,a.native_entry_rows,a.native_mux_config,a.native_host_booking,a.native_reset_after_fault)
+    if a.compose_native_boot and not (a.bound_control_only and a.native_entry_program and a.native_boot_cadence and a.native_boot_seqhost_timing and a.native_reset_after_fault):
+        ap.error('--compose-native-boot requires native control, entry programme, cadence, original seqhost timing and --native-reset-after-fault')
     if any(boot_inputs) and not a.compose_native_boot:
         ap.error('native boot inputs require --compose-native-boot')
     if a.bound_control_only:
@@ -1709,7 +1714,8 @@ def main(argv=None):
             entry_program=a.native_entry_program,retime_entry=a.retime_native_entry,
             boot=dict(cadence=a.native_boot_cadence,seqhost_receipt=a.native_boot_seqhost_timing,
                       entry_rows=a.native_entry_rows,mux_config=a.native_mux_config,
-                      host_booking=a.native_host_booking) if a.compose_native_boot else None))
+                      host_booking=a.native_host_booking,
+                      reset_after_fault=a.native_reset_after_fault) if a.compose_native_boot else None))
     if (a.bound_data is None) != (a.bound_data_manifest is None) or (a.bound_data_diagnostic and a.bound_data is None):
         ap.error('--bound-data needs --bound-data-manifest (and --bound-data-diagnostic only with --bound-data)')
     if a.bound_data is not None and (a.mu_cal or a.mu_ctx or a.dense_stage):
