@@ -192,6 +192,31 @@ class TestExportView(unittest.TestCase):
         prov = json.loads((Path(self.tmp.name) / "v" / "m" / "provenance.json").read_text())
         self.assertTrue(prov["views_status"].startswith("incomplete"))
 
+    def _zst_only(self, kit):
+        base = kit.parent / "base"
+        (base / "6_final.odb").rename(base / "6_final.odb.zst")
+
+    def test_zst_only_unit_still_gets_the_stale_signoff_check(self):               # TOOLFIX 12-24: was silently skipped (odb_not_newer_than_signoff null)
+        kit, _ = mk_run(self.tmp.name)
+        self._zst_only(kit)
+        res = EV.export(str(kit), str(kit / "signoff" / "signoff.json"), str(Path(self.tmp.name) / "v"), "s81")
+        self.assertTrue(res["complete"], res["problems"])
+        prov = json.loads((Path(self.tmp.name) / "v" / "m" / "provenance.json").read_text())
+        self.assertIs(prov["export"]["odb_not_newer_than_signoff"], True)
+        self.assertTrue(prov["export"]["odb"].endswith("6_final.odb.zst"))
+        kit2, _ = mk_run(self.tmp.name + "/b", generated="2000-01-01T00:00:00-07:00")
+        self._zst_only(kit2)
+        res = EV.export(str(kit2), str(kit2 / "signoff" / "signoff.json"), str(Path(self.tmp.name) / "v2"), "s81")
+        self.assertFalse(res["complete"])
+        self.assertTrue(any("6_final.odb.zst is newer than signoff" in p for p in res["problems"]), res["problems"])
+
+    def test_an_unchecked_freshness_is_a_visible_problem_not_a_silent_null(self):
+        kit, _ = mk_run(self.tmp.name)
+        (kit.parent / "base" / "6_final.odb").unlink()                            # neither name
+        res = EV.export(str(kit), str(kit / "signoff" / "signoff.json"), str(Path(self.tmp.name) / "v"), "s81")
+        self.assertFalse(res["complete"])
+        self.assertTrue(any(p.startswith("NOT CHECKED: stale sign-off check") for p in res["problems"]), res["problems"])
+
 
 class TestClosedView(unittest.TestCase):
     """KITPACK-CLOSE-1115 (COORD r221 F1): an exported view is closed; deleting the build dir changes nothing."""

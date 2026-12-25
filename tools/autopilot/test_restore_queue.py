@@ -37,6 +37,29 @@ class Queue(unittest.TestCase):
         rows[0]["record"] = "f" * 64
         self.assertIn("no signed export row", E.work(rows, [], E.load_index(self.root), self.root, lambda *a: 0)[0]["why"])
 
+    def zst_only(self, data=b"ODBDATA"):
+        import subprocess
+        p = self.root + "/s81/elemA/6_final.odb"
+        os.unlink(p)
+        open(p + ".zst", "wb").write(subprocess.run(["zstd", "-q", "-c"], input=data, capture_output=True).stdout)
+
+    def test_a_zst_only_unit_is_pushed_as_the_plain_hash_checked_bytes(self):             # TOOLFIX 12-24: was UNRESTORABLE 'export file missing'
+        self.zst_only(); rows = self.rows(["/x/xbase/6_final.odb"]); got = []
+        done = E.work(rows, [], E.load_index(self.root), self.root, lambda h, s, d: got.append((h, open(s, "rb").read(), d)))
+        self.assertEqual((done[0]["status"], got), ("DONE", [("epyc10", b"ODBDATA", "/x/xbase/6_final.odb")]))
+        self.assertEqual(sorted(os.listdir(self.root + "/s81/elemA")), ["6_final.odb.zst", "signoff.json"])      # the work temp is gone, the archive untouched
+
+    def test_a_zst_only_unit_with_wrong_bytes_or_a_broken_zst_is_never_pushed(self):
+        pushed = []; self.zst_only(b"OTHER"); rows = self.rows(["/x/xbase/6_final.odb"])
+        d = E.work(rows, [], E.load_index(self.root), self.root, lambda *a: pushed.append(a))
+        self.assertEqual(d[0]["status"], "UNRESTORABLE"); self.assertIn("does not match", d[0]["why"])
+        open(self.root + "/s81/elemA/6_final.odb.zst", "wb").write(b"junk")
+        d = E.work(rows, [], E.load_index(self.root), self.root, lambda *a: pushed.append(a))
+        self.assertEqual(d[0]["status"], "UNRESTORABLE"); self.assertIn("broken", d[0]["why"])
+        os.unlink(self.root + "/s81/elemA/6_final.odb.zst")                                   # neither name: still 'missing'
+        d = E.work(rows, [], E.load_index(self.root), self.root, lambda *a: pushed.append(a))
+        self.assertIn("export file missing", d[0]["why"]); self.assertEqual(pushed, [])
+
     def test_a_down_host_stays_pending(self):
         rows = self.rows(["/x/xbase/6_final.odb"])
         def push(h, s, d): raise OSError("host down")

@@ -170,12 +170,15 @@ def export(kit, signoff, out_root, die, base=None, lec=None, src_commit=None, fl
         if not kitblk.get("pins_sha256"):
             kitblk.update(pins_sha256=sha256(pf), pins_sha256_basis="kit pins.json (no freeze/core pins_sha256)")
     odb = os.path.join(base, "6_final.odb")
+    odb_seen = odb if os.path.isfile(odb) else (odb + ".zst" if os.path.isfile(odb + ".zst") else None)   # DB-ZST: a zst-only unit still has a stale-sign-off check (the .zst mtime)
     gen = parse_time(sdoc.get("generated"))
     fresh = None
-    if os.path.isfile(odb) and gen is not None:
-        fresh = os.path.getmtime(odb) <= gen + 60
+    if odb_seen and gen is not None:
+        fresh = os.path.getmtime(odb_seen) <= gen + 60
         if not fresh:
-            problems.append("6_final.odb is newer than signoff.json generated (stale sign-off record)")
+            problems.append(os.path.basename(odb_seen) + " is newer than signoff.json generated (stale sign-off record)")
+    else:
+        problems.append("NOT CHECKED: stale sign-off check (" + ("no 6_final.odb or 6_final.odb.zst in " + base if not odb_seen else "signoff.json has no readable 'generated' time") + ")")
     if (so.get("verdict") or "").upper() not in ("SIGNED", "PASS", "SIGNED-OFF", "SIGNED_OFF"):
         problems.append(f"signoff.json verdict {so.get('verdict')!r} is not SIGNED")
     prov.update(verdict=f"SIGNED (signoff.py verdict {so.get('verdict')}"
@@ -185,7 +188,7 @@ def export(kit, signoff, out_root, die, base=None, lec=None, src_commit=None, fl
     prov["export"] = dict(tool="tools/autopilot/export_view.py (autopilot PROBE_VIEW_READ + view_payload)",
                           exported=datetime.datetime.now().astimezone().isoformat(timespec="seconds"),
                           kit=kit, base=base, signoff=os.path.realpath(signoff), signoff_sha256=sha256(signoff),
-                          signoff_generated=sdoc.get("generated"), odb=odb if os.path.isfile(odb) else None,
+                          signoff_generated=sdoc.get("generated"), odb=odb_seen,
                           odb_not_newer_than_signoff=fresh, lec=lec, note=note, lib_basis=lib_basis or None,
                           files_sha256={k: sha256(v) for k, v in sorted(view["files"].items())})
     prov["export"]["lib_corner"] = gates["lib_corner"] = lib_corner

@@ -1957,6 +1957,7 @@ def export_agi_meta(u):
         bad = [f for f, s_ in want.items() if got.get(f) != s_]
         if bad:
             return 'sha mismatch on AGIdock: %s' % bad[:5]
+    agi_zst_libs(part, dest, u['shas'], [f for _, f in core])      # TOOLFIX 12-24: the metadata copy stores a view .lib as .lib.zst like the rtx stream path (plain sha re-checked; readers: agi_sha_check, archive_gate VIEW_EXT, stage2_restore fetch)
     soft_bad = []                      # best effort: an edited binding file (changed since the hub hashed it) is listed, never refused
     for _, f in binding:
         r_ = agi('cd %s && sha256sum %s' % (shlex.quote(part), shlex.quote(f)), timeout=600)

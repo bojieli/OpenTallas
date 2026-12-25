@@ -9,7 +9,7 @@ Anything else is reported unrestorable (a re-sign copy's signoff.json is another
 The export lives off the fleet (AGIdock /archive/opentallas-signed-1114, rtx-pro ~/signed-export-1114).  fetch(src_path, dst) is injected: a local copy in tests, `ssh HOST cat` or rsync from a
 configured export host in production (kit_wave.json option signed_export = {"root": ..., "ssh": "host or ''"}); no option = this stage does nothing."""
 import subprocess
-import csv, hashlib, json, os
+import csv, hashlib, json, os, shutil, tempfile
 
 
 def sha256_file(p):
@@ -251,12 +251,30 @@ def work(queue_rows, done_rows, index_rows, root, push, hash_file=sha256_file, n
             if kind == "dir":
                 push(r["host"], None, r["path"])
             else:
-                if not os.path.exists(src):
-                    out.append(dict(r, status="UNRESTORABLE", why="export file missing: " + src, done=now or time.time())); continue
-                got = hash_file(src)
-                if not check_sha(got, want):
-                    out.append(dict(r, status="UNRESTORABLE", why="export file sha256 %s does not match the signed record" % got[:12], done=now or time.time())); continue
-                push(r["host"], src, r["path"])
+                plain_dir = None
+                try:
+                    if not os.path.exists(src):
+                        # DB-ZST (TOOLFIX 12-24): a unit stored only as <src>.zst restores through the same fetch_plain the request path uses;
+                        # the hash and the push are of the decompressed plain bytes
+                        if not os.path.exists(src + ".zst"):
+                            out.append(dict(r, status="UNRESTORABLE", why="export file missing: " + src, done=now or time.time())); continue
+                        try:
+                            plain_dir = tempfile.mkdtemp(prefix=".zstwork-", dir=os.path.dirname(src))
+                        except OSError:
+                            plain_dir = tempfile.mkdtemp(prefix=".zstwork-")
+                        plain = os.path.join(plain_dir, "plain")
+                        try:
+                            fetch_plain(shutil.copyfile, src, plain)
+                        except RuntimeError as e:        # broken .zst: never pushed, never silently retried as 'absent'
+                            out.append(dict(r, status="UNRESTORABLE", why=str(e), done=now or time.time())); continue
+                        src = plain
+                    got = hash_file(src)
+                    if not check_sha(got, want):
+                        out.append(dict(r, status="UNRESTORABLE", why="export file sha256 %s does not match the signed record" % got[:12], done=now or time.time())); continue
+                    push(r["host"], src, r["path"])
+                finally:
+                    if plain_dir:
+                        shutil.rmtree(plain_dir, ignore_errors=True)
             out.append(dict(r, status="DONE", done=now or time.time()))
         except Exception as e:
             pass                                    # transient (host down): stays pending, retried next run
