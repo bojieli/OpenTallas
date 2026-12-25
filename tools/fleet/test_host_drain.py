@@ -128,3 +128,24 @@ def test_hub_unreachable_without_a_copy_is_said(tmp_path, monkeypatch, capsys):
     (tmp_path / "c").mkdir(exist_ok=True)
     (tmp_path / "c/drain.json").write_text("[]")                                              # a damaged copy counts as none
     assert HD.load_caps(now=1000, fetch=lambda: "") == {"epyc9": 90}
+
+
+def test_a_damaged_copy_never_stops_a_start_and_is_fetched_again(tmp_path, monkeypatch, capsys):
+    """PR #1226 review: {"caps": [..]} or a text as limit raised in load_caps() / cap_of() and ended ot-run"""
+    _off_hub(tmp_path, monkeypatch, local='{"host_drain": {"epyc9": 90}}')
+    (tmp_path / "c").mkdir()
+    f = tmp_path / "c/drain.json"
+    for text in ('[]', '5', '{"t": 1000, "caps": [1]}', '{"t": 1000, "caps": "abc"}', '{"t": 1000, "caps": {"epyc9": "x"}}', '{"t": 1000, "caps": {"epyc9": null}}',
+                 '{"t": 1000, "caps": {"epyc9": 150, "epyc8": -1}}', '{"t": "a", "caps": {}}', '{"t": 1000, "ca', '\xff'):
+        for now in (1010, 1500, 9000):
+            f.write_bytes(text.encode("latin1"))
+            assert HD.load_caps(now=now, fetch=lambda: "") == {"epyc9": 90}, (text, now)
+            assert HD.load_caps(now=now, fetch=lambda: HUB_CFG) == FRESH, (text, now)
+    assert "no copy" in capsys.readouterr().err
+    f.unlink()
+    for answer in ('[1]', '{"dies": [1]}', '{"host_drain": [1]}', 'null'):                    # the hub's own file damaged: as if it did not answer
+        assert HD.load_caps(now=1000, fetch=lambda: answer) in ({"epyc9": 90}, {}), answer
+        if f.exists():
+            f.unlink()
+    (tmp_path / "kit_wave.json").write_text('{"host_drain": [1]}')
+    assert HD.load_caps(now=1000, fetch=lambda: "") == {}

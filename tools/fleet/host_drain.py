@@ -60,7 +60,7 @@ def _file_caps():
                 caps = caps_from_cfg(json.load(config))
                 _LOCAL_CAPS = key, caps
             return caps.copy()
-    except (OSError, ValueError):
+    except (OSError, ValueError, TypeError, AttributeError):
         return None
 
 
@@ -78,6 +78,8 @@ def load_caps(now=None, fetch=None):
     try:
         c = json.load(open(CACHE))
         cached, age = c.get("caps") or {}, now - float(c.get("t", 0))
+        if caps_from_cfg({"host_drain": cached}) != cached:          # not {host: GB > 0} as written here: damaged, counts as no copy
+            raise ValueError("damaged drain cache")
         if 0 <= age < CACHE_S:
             return cached
     except (OSError, ValueError, TypeError, AttributeError):
@@ -90,7 +92,7 @@ def load_caps(now=None, fetch=None):
         else:
             txt = fetch()
         caps = caps_from_cfg(json.loads(txt)) if txt.strip() else None
-    except (OSError, ValueError, subprocess.SubprocessError):
+    except (OSError, ValueError, TypeError, AttributeError, subprocess.SubprocessError):
         caps = None
     if caps is None:
         if cached is not None and 0 <= age <= CACHE_OLD_S:
