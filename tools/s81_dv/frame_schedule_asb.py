@@ -79,6 +79,9 @@ CAP = 96          # depth cap: a data path deeper than this is a loop (reported)
 ELEMS = ('ot_v41_rom_elem_q_qxpq_w10', 'ot_v41_rom_elem_q_qxpq_w10_gb', 'ot_v41_rom_elem_q_qxpq_w10_gb_split')
 BOUND_EXTRA = {}  # --bound-plan: plan-derived stages per seam (never perturbed by a control); expectation side
 SEAM_EXTRA = {}  # --bound-plan: as-built seam instance (u_s01, ...) -> register stages added after its 2 flops
+SEAM_BITS = {}   # --bound-plan lanes with bit_cycles: seam -> [(lo, hi, cycles)]
+FRONT = 'dsfd_bf_front_roots'
+FRONT_PINS = ('x0', 'x1', 'xb_data', 'xb_meta', 'go', 'cfg', 'f_prog')      # one word and its valid / controls: used on one edge
 RD_NET = {}      # --schedule-relay-depth: net bit -> stages a relay_depth relay row adds after that relay output
 RD_PIN = {}      # --schedule-relay-depth: (end-point cell, port, bit index) -> stages a relay_depth sink row adds at that pin
 SROOT = [None]   # selected-source root (--source-root: the bind's own frame root, layer_prog/frame_root.py); None = ROOT
@@ -291,14 +294,46 @@ def module_of(cell_type):
 def seam_extra_bits(mod, extra):
     """bits of each top-level seam's q net -> the stages the bound plan adds after that seam"""
     out = {}
-    for seam, k in extra.items():
+    for seam in sorted(set(extra or {}) | set(SEAM_BITS)):
+        k, rows = (extra or {}).get(seam, 0), SEAM_BITS.get(seam)
         net = mod['netnames'].get(f'{seam}.q')
         if net is None:
             raise ValueError(f'bound plan seam {seam} has no {seam}.q net in the traced frame')
-        for b in net['bits']:
+        for i, b in enumerate(net['bits']):
             if isinstance(b, int):
-                out[b] = k
+                out[b] = k + bit_adjust(rows, i)
+                if out[b] < 0:
+                    raise ValueError(f'{seam} bit {i}: bit_cycles below the as-built seam')
     return out
+
+
+def seam_bit_cycles(plan, master, frame_parts=None):
+    """{'u_s12': [(lo, hi, cycles)]}: the fi lanes' bit_cycles (bits of the lane's port that arrive `cycles` off the lane's own
+    number, opt-in 12-25), one list over all traced instances; empty for a plan without the key"""
+    ptype = {p['name']: p['type'] for p in plan['partitions']}
+    ports = {p['id']: p for p in plan['ports']} if isinstance(plan['ports'], list) else plan['ports']
+    by = collections.defaultdict(set)
+    for ln in plan['lanes']:
+        if not ln['id'].startswith('fi_'):
+            continue
+        a, b = ports[ln['ports'][0]]['src']['part'], ports[ln['ports'][-1]]['dst']['part']
+        if not ptype[a].startswith(master + '_r') or (frame_parts is not None and (a not in frame_parts or b not in frame_parts)):
+            continue
+        rows = sorted((r['bits'][0], r['bits'][1], r['cycles']) for r in ln.get('bit_cycles') or [])
+        w = ports[ln['ports'][0]].get('width')
+        if any(lo < 0 or hi < lo or c == 0 or (w is not None and hi >= w) for lo, hi, c in rows) or \
+                any(x[1] >= y[0] for x, y in zip(rows, rows[1:])):
+            raise ValueError(f'lane {ln["id"]}: bit_cycles rows overlap, leave the port or change nothing: {rows}')
+        i, j = (re.match(master + r'_r(\d)', ptype[q]).group(1) for q in (a, b))
+        by[f'u_s{i}{j}'].add(tuple(rows))
+    bad = {k: v for k, v in by.items() if len(v) != 1}
+    if bad:
+        raise ValueError(f'bound plan: {master} bit_cycles differ between frame instances {sorted(bad)}; use --frame-instance')
+    return {k: list(next(iter(v))) for k, v in sorted(by.items()) if next(iter(v))}
+
+
+def bit_adjust(rows, k):
+    return next((c for lo, hi, c in rows or () if lo <= k <= hi), 0)
 
 
 def bound_seam_depths(plan, master, frame_parts=None):
@@ -480,7 +515,7 @@ def trace(yjs, top, seam_extra=None, rd_extra=None):
     if rd_extra:
         yjs = instance_named_cells(yjs, top)
     mod = yjs['modules'][top]
-    xbits = seam_extra_bits(mod, seam_extra) if seam_extra else {}
+    xbits = seam_extra_bits(mod, seam_extra) if seam_extra or SEAM_BITS else {}
     rd_net, rd_edge, rd_pin = relay_depth_index(mod, rd_extra) if rd_extra else ({}, {}, {})
     RD_NET.clear()
     RD_NET.update(rd_net)
@@ -675,6 +710,11 @@ def measure(yjs, top, seam_extra=None, rd_extra=None):
             src = [k for k in nn if re.fullmatch(r'u_r\d\.lpl_' + mm.group(2) + r'_d', k) and not k.startswith(f'u_r{mm.group(1)}.')]
             if len(src) == 1:
                 res['links'][f'seam lpl_{mm.group(2)} {src[0].split(".")[0]}->r{mm.group(1)}'] = cross(src[0], net)
+                if SEAM_BITS:                    # which seam bits this word travels on
+                    seam = f'u_s{src[0][3]}{mm.group(1)}'
+                    at = {b: i for i, b in enumerate(nn.get(seam + '.d', {}).get('bits', [])) if isinstance(b, int)}
+                    res.setdefault('lpl_adjust', {})[mm.group(2)] = sorted({bit_adjust(SEAM_BITS.get(seam), at[b])
+                                                                           for b in nn[src[0]]['bits'] if b in at}) or [0]
     for pn, p in mod['ports'].items():
         if p['direction'] == 'output' and pn in ('xo', 'ret'):
             s = set()
@@ -683,6 +723,42 @@ def measure(yjs, top, seam_extra=None, rd_extra=None):
                 s |= {(lab, d + RD_NET.get(b, 0)) for lab, d in labels.get(b, set())} if isinstance(b, int) else set()
             res['links'][f'->{pn}'] = sorted(s)
     return res
+
+
+def front_ages(yjs, top, seam_extra=None, rd_extra=None):
+    """{front: {(port, bit): {source: depth}}} of every BF front (frame_wrap S81-BF-GOBF: payload and control at one depth)"""
+    mod, cells, kind, labels = trace(yjs, top, seam_extra, rd_extra)
+    out = {}
+    for cn, m in kind.items():
+        if m.split('$')[0] == FRONT:
+            con = cells[cn]['connections']
+            miss = [p for p in FRONT_PINS if p not in con]
+            if miss:
+                raise ValueError(f'{cn}: BF front without pins {miss}')
+            out[inst_name(cn)] = {(p, k): dict(pin_labels(cells, labels, cn, p, k)) for p in FRONT_PINS
+                                  for k, b in enumerate(con[p]) if isinstance(b, int)}
+    return out
+
+
+def front_check(asbuilt, bound):
+    """The as-built RTL is aligned (frame bench); the plan may only move all bits of one front together.
+    -> ({front: added edges}, [fault])"""
+    moved, bad = {}, []
+    for f, pins in sorted(asbuilt.items()):
+        runs = collections.defaultdict(lambda: collections.defaultdict(list))
+        for (p, k), src in sorted(pins.items()):
+            now = bound.get(f, {}).get((p, k), {})
+            if not src or set(src) != set(now):
+                bad.append(f'FRONT_SOURCE {f}.{p}[{k}]: sources {sorted(src)} as-built, {sorted(now)} bound')
+                continue
+            for d in {now[s] - src[s] for s in src}:
+                runs[d][p].append(k)
+        if len(runs) == 1:
+            moved[f] = next(iter(runs))
+        elif runs:
+            say = lambda q: ', '.join(f'{p}[{max(b)}:{min(b)}]' + ('' if len(b) == max(b) - min(b) + 1 else f' ({len(b)} bits)') for p, b in q.items())
+            bad.append(f'FRONT_TORN {f}: ' + '; '.join(f'+{d} on {say(q)}' for d, q in sorted(runs.items())))
+    return moved, bad
 
 
 def selected_frame_parts(plan, ab, frame, top, die_text):
@@ -961,8 +1037,11 @@ def schedule(meas_v, meas_t, meas_ab, lp_sched, plan_map, master, var, src_sha, 
     for k, v in sorted(meas_ab['links'].items()):
         mm = re.fullmatch(r'fint (r\d)->(r\d)', k)
         if mm:
-            prow(f'frame_int {mm.group(1)}->{mm.group(2)} (band port to band port)', v,
-                 lanes.get((mm.group(1), mm.group(2)), ['no plan lane']),
+            want = lanes.get((mm.group(1), mm.group(2)), ['no plan lane'])
+            split = SEAM_BITS.get(f'u_s{mm.group(1)[1:]}{mm.group(2)[1:]}')
+            if split and len(want) == 1:
+                want = sorted({want[0]} | {want[0] + c for _, _, c in split})
+            prow(f'frame_int {mm.group(1)}->{mm.group(2)} (band port to band port)', v, want,
                  'physical/die_plan/s81/die_plan.json latency.lanes fi_* cycles (boundary + stations + fixed_cycles)', k)
         mm = re.fullmatch(r'seam lpl_(\d+) (u_r\d)->(r\d)', k)
         if mm:
@@ -977,7 +1056,7 @@ def schedule(meas_v, meas_t, meas_ab, lp_sched, plan_map, master, var, src_sha, 
                          'bind/rtl ot_dp_dly walk vs plan rows')
                 sink = got
             prow(f'seam lpl_{mm.group(1)} {mm.group(2)[2:]}->{mm.group(3)} (writer data to reader station)', v,
-                 [le['seam_K_plus_1'] + ext + sink], f'{PLAN_MAP.format(m=master)} latency_edges.seam_K_plus_1'
+                 [le['seam_K_plus_1'] + ext + sink + c for c in meas_ab.get('lpl_adjust', {}).get(mm.group(1), [0])], f'{PLAN_MAP.format(m=master)} latency_edges.seam_K_plus_1'
                  + (f' + {ext} bound-plan stages on {seam} (frame compiler must schedule this read {ext} later)'
                     if ext else ''), k)
     sched = dict(schema='opentallas.s81.frame_schedule.v1', source_sha256=src_sha,
@@ -1029,6 +1108,9 @@ def main():
     ap.add_argument('--control-seam-offset', action='append', default=[], metavar='SEAM=N',
                     help='FAILING CONTROL only: trace seam SEAM (u_s01 ...) N stages off the bound plan; the plan check '
                          'must then FAIL (the receipt is marked control and is never a schedule of record)')
+    ap.add_argument('--front-ages', action='store_true',
+                    help='check that data, valid and controls of every BF front move together (always on for a plan with '
+                         'bit_cycles); without it the receipt says fronts_checked false')
     ap.add_argument('--manifest', default=MANIFEST,
                     help='selected source manifest within this source root; canonical default unchanged')
     ap.add_argument('--source-root', type=Path, default=None,
@@ -1067,6 +1149,8 @@ def main():
         short = {k: d for k, d in depths.items() if d < 2}
         if short:
             raise ValueError(f'bound plan seam shallower than the as-built 2 flops: {short}')
+        SEAM_BITS.clear()
+        SEAM_BITS.update(seam_bit_cycles(plan_raw, m, set(frame_parts.values()) if frame_parts else None))
         SEAM_EXTRA.clear()
         SEAM_EXTRA.update({k: d - 2 for k, d in depths.items() if d > 2})
         BOUND_EXTRA.clear()
@@ -1103,6 +1187,8 @@ def main():
     vw = work / 'validate'
     vw.mkdir(exist_ok=True)
     js_v, _ = elaborate(lp_top, False, vw, a.mem_gb, lp_files)
+    split_rows = dict(SEAM_BITS)
+    SEAM_BITS.clear()                            # the LP frames are flat: no bound seam, no split
     meas_v = measure(json.loads(js_v.read_text()), lp_top)
     vrows, vfails = validate(meas_v, lp_sched)
     # (2) head: the twin (what the LP calendar is on current RTL) and the as-built frame
@@ -1119,6 +1205,13 @@ def main():
     rd_extra = relay_depth_extra(rd_rows, m) if (a.schedule_relay_depth and bound is not None and rd_rows) else None
     RD_ROWS[:] = rd_rows if rd_extra else []
     RD_ON[0] = bool(rd_extra)
+    fronts, front_bad = None, []
+    if bound is not None and (a.front_ages or split_rows):
+        base = front_ages(selected_json, ab_top)                                # RTL alone
+        SEAM_BITS.update(split_rows)
+        fronts, front_bad = front_check(base, front_ages(selected_json, ab_top, dict(SEAM_EXTRA) or None, rd_extra))
+        bound.update(seam_bit_cycles=split_rows, front_added_edges=fronts)
+    SEAM_BITS.update(split_rows)
     meas_ab = measure(selected_json, ab_top, dict(SEAM_EXTRA) or None, rd_extra)
     RD_NET.clear()
     RD_PIN.clear()
@@ -1167,7 +1260,9 @@ def main():
         sched['source_root'] = str(sroot())
     if RD_INTERNAL:
         sched['relay_depth_internal_skipped'] = sorted(set(RD_INTERNAL))
-    fails += pf
+    fails += pf + front_bad
+    if bound is not None:
+        bound['fronts_checked'] = fronts is not None
     if bound is not None and bound['relay_depth_rows'] and not bound.get('relay_depth_scheduled'):
         fails.append(f"RELAY_DEPTH_UNSCHEDULED {bound['relay_depth_rows']} relay_depth rows (+{bound['relay_depth_cycles']} "
                      f"stages) on {m} band types are in the bound plan but not in the traced as-built frame: the frame "
