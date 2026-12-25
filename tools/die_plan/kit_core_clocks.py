@@ -354,6 +354,8 @@ def swap_ahub_boundary(bound, hard_cores):
     qkd_ahub_ck7_r27: the view bakes AP_OFS / FR_OFS in, so the bound table must be exactly its build table.
     qkd_ahub_ck7_strap (KV-AHUB-RH1 11-21): the view has strap_ofs_ap[31:0] / strap_ofs_fr[7:0] ID-strap inputs; the
     bound table is read and tied to them here (constants at the parent, OWNER 10-25 option B), any 8-bit table.
+    KV-HG 12-25: qkd_ahub_static_dw_st already has the two strap ports, fed by the boot fields of hub_C: strap view only, the
+    connections stay as they are and nothing is tied.
 
     The parent's plan already projects am[35:2],am[0]; bit 1 is not exposed.
     All seven ck pins belong to the same core domain. No state or cycle changes.
@@ -365,15 +367,19 @@ def swap_ahub_boundary(bound, hard_cores):
             continue
         if core.get("module") != "qkd_ahub" or core.get("inst") != "ahub":
             raise ValueError("AHUB boundary adapter requires qkd_ahub ahub")
-        pat = re.compile(r"^([ \t]+)qkd_ahub_static_dw[ \t]+#\(([^\n]*)\)[ \t]+u_ahub[ \t]*\(", re.M)
+        pat = re.compile(r"^([ \t]+)qkd_ahub_static_dw(_st)?[ \t]+#\(([^\n]*)\)[ \t]+u_ahub[ \t]*\(", re.M)
         heads = list(pat.finditer(bound))
         if len(heads) != 1:
             raise ValueError(f"AHUB boundary: expected one native u_ahub, got {len(heads)}")
         head = heads[0]
-        params = dict(re.findall(r"\.(\w+)\(([^()]*)\)", head.group(2)))
+        params = dict(re.findall(r"\.(\w+)\(([^()]*)\)", head.group(3)))
+        booted = head.group(2) is not None
         params = {k: re.sub(r"[\s_]", "", v).lower() for k, v in params.items()}
         ties = []
-        if adapter == "qkd_ahub_ck7_r27":
+        if booted:
+            if adapter != "qkd_ahub_ck7_strap" or params != {"Z_IN_STRIDE": "4"}:
+                raise ValueError(f"AHUB boundary: qkd_ahub_static_dw_st needs the strap view and only Z_IN_STRIDE 4: {adapter} {params}")
+        elif adapter == "qkd_ahub_ck7_r27":
             expected = {"AP_OFS": "64'hffe0ffdfffdfffdf", "FR_OFS": "-7", "Z_IN_STRIDE": "4"}
             if params != expected:
                 raise ValueError(f"AHUB boundary: native parameter signature changed: {params}")
@@ -401,12 +407,17 @@ def swap_ahub_boundary(bound, hard_cores):
             net = values[0].strip()
             body = re.sub(r"\." + pin + r"\([^()]*\)", "." + pin + "({" + net + "[35:2], " + net + "[0]})", body, count=1)
             projections[pin] = dict(native=net, kept_bits="35:2,0", unexposed_bit=1)
+        if booted:
+            for pin in ("strap_ofs_ap", "strap_ofs_fr"):
+                got = re.findall(r"\." + pin + r"\(([^()]*)\)", body)
+                if len(got) != 1 or not re.search(r"[A-Za-z_]", re.sub(r"\d*'[hbd][0-9a-fA-F_]+", "", got[0])):
+                    raise ValueError(f"AHUB boundary: {pin} of qkd_ahub_static_dw_st is not driven by boot fields: {got}")
         if ties:
             if re.search(r"\.strap_ofs_", body):
                 raise ValueError("AHUB boundary: native instance already connects strap_ofs_*")
             body = body.rstrip() + ",\n" + ",\n".join(f"{head.group(1)}    .{p}({v})" for p, v in ties)
         bound = bound[:head.start()] + head.group(1) + "qkd_ahub u_ahub (" + body + bound[end:]
-        receipt.append(dict(inst="ahub", module="qkd_ahub", native_leaf="u_ahub", native_module="qkd_ahub_static_dw",
+        receipt.append(dict(inst="ahub", module="qkd_ahub", native_leaf="u_ahub", native_module="qkd_ahub_static_dw" + ("_st" if booted else ""),
                             adapter=adapter, native_params=params, clock_net=clock, clock_copies=7,
                             am_projection=projections, cycles_changed=0,
                             tieoffs=[dict(pin=p, value=v, kind="id_strap") for p, v in ties]))
