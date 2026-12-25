@@ -21,7 +21,8 @@ engines of the two cores, and added stages inside the dn / sx paths of a core (I
 
 With -DOT_SVC_GDX every slice has a start offset (0..127 cycles, loaded by the boot CFG frame).  The check then derives the
 smallest offsets that make all nodes meet (start_offsets) and judges the nodes, the P.V return and the SO dates with them;
-pv_pad = the stages to add per slice on its P.V output word to level its half.  While the E - W GO offset is not given, the
+pv_pad = the cycles each slice's P.V drain must start later to level its half (0..127): with -DOT_SVC_GDX the slice loads them from
+the same frame, so the return is judged with them; without it they are stages to add, and the unequal half stops.  While the E - W GO offset is not given, the
 offsets hold inside each half only.
 
 The score exchange (dsdv_svc_sx / dsdv_svc_sx_hrow) is a static schedule: a node adds operand a + operand b when they
@@ -640,7 +641,7 @@ def census(tree, roles, m, m0):
         dict(item="root P beat 2-cycle cadence under pwin", kind="static window, valid-driven beats",
              cite=cite(tree, r + "dsdv_svc_rs.sv", r"wire rtp"), bind="root tap drift sid 09 = %d" % rel[9]),
         dict(item="rs_pvslot_all P.V drain slots; return tree merges without arbitration", kind="static (two words in a cycle = fault)",
-             cite=cite(tree, r + "dsdv_svc_att.sv", r"jc == pvo \+ 16'\(pvs\)") + ", " + cite(tree, r + "dsdv_svc_rs.sv", r"two words in one cycle"),
+             cite=cite(tree, r + "dsdv_svc_att.sv", r"jc == pvo \+ 16'\((pvs|`SVC_ATT_PVS)\)") + ", " + cite(tree, r + "dsdv_svc_rs.sv", r"two words in one cycle"),
              bind="arrival-at-entry drift per owner sid: %s; per-half (min,max): %s (unequal = windows overlap / gap)" % (pv, spread)),
         dict(item="P return on the dn stream (entry pinj)", kind="static window",
              cite=cite(tree, r + "dsdv_svc_rs.sv", r"wire pinj ="), bind="dn stages per link as lane table; P_ARR must cover the longest path"),
@@ -660,6 +661,7 @@ def census(tree, roles, m, m0):
 
 
 START_MAX = 127                                          # 7 bits a slice in the boot CFG frame
+PAD_MAX = 127                                            # 7 bits a slice in the same frame (dsdv_svc_att pvd_r)
 
 
 def run(bind, tree, baseline="bound", e_off=None, use_go_file=True, start=None):
@@ -748,6 +750,11 @@ def run(bind, tree, baseline="bound", e_off=None, use_go_file=True, start=None):
         # must arrive with the same delay (windows are back to back, and exchange words interleave in them)
         for s in own:                                    # stages to add on the slice's P.V output word to level the half
             pad[s] = max(pv[x] for x in own) - pv[s]
+        if offs is not None:                             # -DOT_SVC_GDX: the slice drains its P.V words pad cycles later
+            if own and max(pad[s] for s in own) > PAD_MAX:
+                errors.append(dict(code="SVC_PV_PAD_RANGE", half=half, why=f"a P.V pad above {PAD_MAX} cycles is needed: "
+                                   + ", ".join(f"{s:02d}={pad[s]}" for s in own if pad[s] > PAD_MAX)))
+            pv.update({s: pv[s] + pad[s] for s in own})
         if len({pv[s] for s in own}) > 1:
             errors.append(dict(code="SVC_PV_UNEQUAL", half=half, drift={f"{s:02d}": pv[s] for s in own}))
         elif own:
@@ -759,7 +766,8 @@ def run(bind, tree, baseline="bound", e_off=None, use_go_file=True, start=None):
     so_paths = None
     if roles["hop"] == INTERNAL_HOP:
         try:
-            so_paths = svc_cycles.paths_of(dict(lanes=lanes, slices=slices, start_offsets=offsets))
+            so_paths = svc_cycles.paths_of(dict(lanes=lanes, slices=slices, start_offsets=offsets,
+                                              pv_pad=offs is not None and {f"{s:02d}": v for s, v in pad.items()}))
             bad = svc_cycles.path_mismatches(so_paths, {f"{s:02d}": v for s, v in pv.items()})
         except (KeyError, ValueError) as e:
             bad = [f"{type(e).__name__}: {e}"]
@@ -810,7 +818,7 @@ def stop_findings(rep):
     nodes += [e for e in rep.get("errors") or [] if e.get("code") == "SVC_ARRIVAL_MISMATCH" and e.get("a") is None]   # per-node errors repeat the MISMATCH nodes
     nodes += [e for e in rep.get("errors") or [] if e.get("code") == "SVC_PV_UNEQUAL"]      # unequal P.V delay of a half: words collide at a merge
     nodes += [e for e in rep.get("errors") or [] if e.get("code") == "SVC_SO_PATH"]         # a gather word beside its date: silent in hardware
-    nodes += [e for e in rep.get("errors") or [] if e.get("code") == "SVC_START_RANGE"]     # the boot CFG frame cannot carry the offset
+    nodes += [e for e in rep.get("errors") or [] if e.get("code") in ("SVC_START_RANGE", "SVC_PV_PAD_RANGE")]     # the boot CFG frame cannot carry the value
     return torn, nodes
 
 
@@ -822,6 +830,9 @@ def stop_lines(torn, nodes):
             continue
         if n.get("code") == "SVC_SO_PATH":
             out.append(f"SVC_SO_PATH {n['why']}")
+            continue
+        if n.get("code") in ("SVC_START_RANGE", "SVC_PV_PAD_RANGE"):
+            out.append(f"{n['code']} {n['why']}")
             continue
         out.append(f"SVC_MISALIGNED_NODE sid {n.get('sid')} a {n.get('a')} b {n.get('b')} diff {n.get('diff')}"
                    + (f" required_e_minus_w {n['required_e_minus_w']}" if n.get("required_e_minus_w") else ""))
@@ -1018,7 +1029,7 @@ def main(argv=None):
     if rep.get("start_offsets"):
         print("   start offsets:", " ".join(f"{s}={v}" for s, v in rep["start_offsets"].items()))
     if any((rep.get("pv_pad") or {}).values()):
-        print("   stages to add on the P.V output word:", " ".join(f"{s}={v}" for s, v in rep["pv_pad"].items() if v))
+        print("   P.V pads (cycles the drain starts later; stages on the output word without OT_SVC_GDX):", " ".join(f"{s}={v}" for s, v in rep["pv_pad"].items() if v))
     print("   conditions:", ", ".join(rep.get("conditions", [])), "(blocks svc functional sign-off / count only)")
     for u in rep.get("undetermined", []):
         print("  ", u["code"], u.get("reason") or f"sid {u['sid']} needs e_minus_w {u['required_e_minus_w']}")

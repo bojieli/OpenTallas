@@ -7,7 +7,7 @@ u_rsv_11).  The table names those added cycles for ONE plan; this module reads i
   adds   PIO / P_ARR (P path, both halves) and PV_LAT_W / PV_LAT_E (P.V return): one value per half is enough, the owner
          slices of a half are padded to the same return
   paths  per slice, the added cycles of each stretch of its way: dn (entry -> slice), in / out (into and out of the
-         attention block; in includes the slice's start offset, OT_SVC_GDX), pv (its P.V output), rt (P.V / SO return tree, slice -> entry), up (done tree).  The SO rows do
+         attention block; in includes the slice's start offset, OT_SVC_GDX), pv (its P.V output, with the slice's P.V pad of the same frame), rt (P.V / SO return tree, slice -> entry), up (done tree).  The SO rows do
          not pass the padded P.V output, so their dates differ from slice to slice: written after in + out, at the entry
          after dn + rt, reported done after dn + up.
          paths_of() makes this section from the res.json of tools/die_plan/svc_arrival_check.py.
@@ -93,6 +93,7 @@ def paths_of(res):
         lane[kind, a, b] = v
     parent = {b: a for kind, a, b in lane if kind == 'dn'}
     start = res.get('start_offsets') or {}               # OT_SVC_GDX: the slice's program starts later, like a longer way in
+    pad = res.get('pv_pad') or {}                       # OT_SVC_GDX: cycles its P.V drain starts later; the SO rows do not pass it
     out = {}
     for s in SIDS:
         r, c, dn, rt, up = res['slices'][s], s, 0, 0, 0
@@ -104,7 +105,7 @@ def paths_of(res):
         if c != ('05' if int(s) < 8 else '11'):
             raise ValueError(f'slice {s} does not reach its entry (ends at {c})')
         out[s] = {'dn': dn, 'in': start.get(s, 0) + r['cut_d'] + r['seam_in'], 'out': r['cut_d'] + r['seam_out'],
-                  'pv': r['cut_d'] + r['seam_pv'], 'rt': rt, 'up': up}
+                  'pv': r['cut_d'] + r['seam_pv'] + pad.get(s, 0), 'rt': rt, 'up': up}
     return out
 
 

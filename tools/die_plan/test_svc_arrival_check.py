@@ -658,13 +658,35 @@ def test_start_offsets_without_go_offset_leave_the_root_open(tmp_path):
 
 
 def test_pv_pad_levels_the_halves(tmp_path):
+    """the slice drains pad cycles later: the return is level, and the SO dates (which do not pass the pad) still add up"""
+    rc, rep = gdx(uneven(tmp_path), "--go-offset", "4")
+    pad, own = rep["pv_pad"], {"W": [f"{s:02d}" for s in range(8)], "E": [f"{s:02d}" for s in range(8, 16)]}
+    assert rc == 0 and rep["verdict"] == "PASS" and not _so(rep)
+    for h, sids in own.items():
+        assert len({rep["pv_drift"][s] for s in sids}) == 1 and rep["pv_lat_add"][h] == rep["pv_drift"][sids[0]]
+        assert min(pad[s] for s in sids) == 0 and any(pad[s] for s in sids)
+    real = C.svc_cycles.paths_of                                          # red control: one pad one cycle off in the frame
+    C.svc_cycles.paths_of = lambda r: real(dict(r, pv_pad=dict(r["pv_pad"], **{"06": r["pv_pad"]["06"] + 1})))
+    try:
+        rc, rep = gdx(tmp_path, "--go-offset", "4")
+        assert rc == 1 and [e["why"][:8] for e in rep["errors"]] == ["slice 06"]
+    finally:
+        C.svc_cycles.paths_of = real
+
+
+def test_unequal_return_still_stops_without_the_define(tmp_path):
+    rep = run(uneven(tmp_path), go_offset=4)[1]
+    assert any(e["code"] == "SVC_PV_UNEQUAL" for e in rep["errors"])
+
+
+def test_pv_pad_out_of_range_stops(tmp_path):
     al = tuple(range(16))
-    base = run(make(tmp_path), go_offset=0)[1]
-    bump = {(k[:2], int(k[3:5]), int(k[6:8])): (7 * i) % 11 for i, k in enumerate(sorted(base["lanes"]))}
-    pad = {int(s): v for s, v in gdx(make(tmp_path, bump=bump, cut=al), "--go-offset", "4")[1]["pv_pad"].items()}
-    assert any(pad.values())
-    rc, rep = gdx(make(tmp_path, bump=bump, cut=al, pv=pad), "--go-offset", "4")
-    assert rc == 0 and rep["verdict"] == "PASS" and set(rep["pv_lat_add"]) == {"W", "E"}
+    for extra, stops in ((127, False), (128, True)):
+        rc, rep = gdx(make(tmp_path, cut=al, pv={3: extra}), "--go-offset", "0")
+        hit = [e for e in rep["errors"] if e["code"] == "SVC_PV_PAD_RANGE"]
+        assert bool(hit) == stops == (rc == 1)
+        if stops:
+            assert any(x.startswith("SVC_PV_PAD_RANGE a P.V pad above 127") for x in C.stop_lines(*C.stop_findings(rep)))
 
 
 def test_start_offset_out_of_range_stops(tmp_path):

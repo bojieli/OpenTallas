@@ -66,3 +66,16 @@ def test_boot_cfg_offsets():
     for bad in (g[:15], g[:15] + [128], g[:15] + [-1], g[:15] + [1.0]):
         with pytest.raises(ValueError, match='GDX'):
             L.boot_cfg(bad)
+
+
+def test_boot_cfg_pv_pads():
+    g, p = list(range(16)), [127, 0, 25] + [3 * t for t in range(13)]
+    (w,) = L.boot_cfg(g, pvd=p)[1]
+    assert [w >> (171 + 7 * t) & 127 for t in range(16)] == p and [w >> (58 + 7 * t) & 127 for t in range(16)] == g
+    assert w ^ L.boot_cfg(g)[1][0] == sum(x << (171 + 7 * t) for t, x in enumerate(p))      # nothing else moves, header included
+    assert L.hdr(12, 0, 0, spec=L.cfg_spec()) >> 171 & ((1 << 112) - 1) == 0
+    for bad in (p[:15], p[:15] + [128], p[:15] + [-1], p[:15] + [1.0]):
+        with pytest.raises(ValueError, match='PVD'):
+            L.boot_cfg(g, pvd=bad)
+    with pytest.raises(ValueError, match='only together'):
+        L.cfg_spec(pvd=p)
