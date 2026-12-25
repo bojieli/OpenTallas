@@ -12,7 +12,16 @@ import pytest
 
 ROOT = Path(__file__).resolve().parents[2]
 CALL = re.compile(r"""(^|[;{\[ \t"'])detailed_route([ \t]|$)""")
-HAS_THREADS = re.compile(r"set_thread_count|-threads|NUM_CORES")
+HAS_THREADS_CMD = re.compile(r"(^|[\s;{\[\"'])(set_thread_count\b|-{1,2}threads\b|NUM_CORES=)")
+
+
+def has_threads(text):
+    """a REAL thread command: comment lines and trailing `# ...` comments are removed first, so a comment that only mentions it does not count"""
+    for ln in text.splitlines():
+        ln = re.sub(r"(^|[\s;])#.*$", "", ln)
+        if HAS_THREADS_CMD.search(ln):
+            return True
+    return False
 EXT = (".tcl", ".tcl.in", ".sh", ".mk", ".py", ".in")
 SKIP = ("results/", "tools/w2_c1_eco_current/", "tools/physloop/tests/")
 CHANGED = """physical/die_plan/qwen_compute/cores/legacy/hold_1s.tcl
@@ -23,13 +32,13 @@ physical/die_plan/s81/cores/holdeco_1030/ot_s81sl_ve_m/eco1_tail.tcl
 physical/die_plan/s81/cores/holdeco_1030/ot_s81sl_vq/eco1_tail.tcl
 physical/die_plan/s81/cores/holdeco_1030/ot_s81sl_vq/eco2_tail.tcl
 physical/die_plan/s81/cores/holdeco_1030/ot_s81sl_vq/eco3_tail.tcl
-physical/qwen_o4_int8_shard/detailed_route.tcl
-physical/qwen_o4_scale_ingress/detailed_route.tcl
-physical/qwen_o4_scale_ingress/route_registered.tcl
-tools/qwen_o4_int8_arith_droute.tcl
 tools/die_plan/complete_clock_landing/route.tcl""".split()
 # files that contain the word/call but get their threads elsewhere, or only mention it in prose
 ALLOW = {
+    "physical/qwen_o4_int8_shard/detailed_route.tcl": "sha bound in results/physical_hdc/asap7/qwen_o4_int8_shard/global_route.json; not edited",
+    "physical/qwen_o4_scale_ingress/detailed_route.tcl": "sha bound in results/physical_hdc/asap7/qwen_o4_scale_ingress/physical.json; not edited",
+    "physical/qwen_o4_scale_ingress/route_registered.tcl": "sha bound in results/physical_hdc/asap7/qwen_o4_scale_ingress/registered/physical.json; not edited",
+    "tools/qwen_o4_int8_arith_droute.tcl": "sha bound in 3000+ physical/ref_tile gate_result.json / source_binding_history records and results/.../direct_route.json; not edited",
     "tools/die_plan/clk_freeze.tcl": "library sourced into sessions that own the thread count; detailed_route only in comments/puts text",
     "tools/die_plan/post_route_drv/eco_drt_guard.tcl": "wrapper around detailed_route, sourced by sessions that call set_thread_count (hold_eco*, eco2_session, capskew_eco_route)",
     "tools/die_plan/merged_seam_obs.py": "docstring only",
@@ -38,28 +47,46 @@ ALLOW = {
 }
 
 
+def _hit_lines(text):
+    return sum(1 for ln in text.splitlines() if CALL.search(ln) and not ln.lstrip().startswith("#"))
+
+
 @functools.lru_cache(maxsize=1)
 def _scan():
-    # OT_RT_SCAN_REPO / OT_RT_SCAN_REF: scan another repo's ref instead of this index (used where this checkout's packs cannot be mapped)
-    repo, ref = os.environ.get("OT_RT_SCAN_REPO", str(ROOT)), os.environ.get("OT_RT_SCAN_REF")
-    cmd = ["git", "-C", repo, "-c", "core.packedGitWindowSize=16m", "-c", "core.packedGitLimit=256m", "grep", *(["--cached"] if not ref else []), "-I", "-n", "-E", CALL.pattern, *([ref] if ref else []), "--", "*.tcl", "*.sh", "*.py", "*.in", "*.mk", ":!results", ":!tools/w2_c1_eco_current", ":!tools/physloop/tests"]
+    """{path: n call lines}.  Default: walk this checkout (no git needed).  OT_RT_SCAN_REPO + OT_RT_SCAN_REF: `git grep` that repo's ref instead
+    (for a sparse checkout, where the walk would see only a few files)."""
+    hits = {}
+    ref = os.environ.get("OT_RT_SCAN_REF")
+    if not ref:
+        for d, dirs, files in os.walk(ROOT):
+            rel_d = os.path.relpath(d, ROOT).replace(os.sep, "/")
+            dirs[:] = [x for x in dirs if x != ".git" and not (rel_d + "/" + x + "/" if rel_d != "." else x + "/").startswith(SKIP)]
+            for fn in files:
+                f = (rel_d + "/" + fn) if rel_d != "." else fn
+                if not f.endswith(EXT) or fn.startswith("test_"):
+                    continue
+                try:
+                    n = _hit_lines(Path(d, fn).read_text(errors="replace"))
+                except OSError:
+                    continue
+                if n:
+                    hits[f] = n
+        return hits
+    repo = os.environ.get("OT_RT_SCAN_REPO", str(ROOT))
+    cmd = ["git", "-C", repo, "-c", "core.packedGitWindowSize=16m", "-c", "core.packedGitLimit=256m", "grep", "-I", "-n", "-E", CALL.pattern, ref, "--",
+           "*.tcl", "*.sh", "*.py", "*.in", "*.mk", ":!results", ":!tools/w2_c1_eco_current", ":!tools/physloop/tests"]
     for _ in range(6):  # a loaded host sometimes fails to mmap a pack: retry
         out = subprocess.run(cmd, capture_output=True, text=True)
         if out.returncode in (0, 1):
             break
     else:
-        pytest.skip("git grep failed 6x (host memory mapping): " + out.stderr[:200])
-    hits = {}
+        pytest.fail("git grep failed 6x: " + out.stderr[:200])
     for ln in out.stdout.splitlines():
-        if ref and ln.startswith(ref + ":"):
-            ln = ln[len(ref) + 1:]
+        ln = ln[len(ref) + 1:]
         f, _, rest = ln.split(":", 2)
-        if not f.endswith(EXT) or f.startswith(SKIP) or os.path.basename(f).startswith("test_"):
+        if not f.endswith(EXT) or f.startswith(SKIP) or os.path.basename(f).startswith("test_") or rest.lstrip().startswith("#"):
             continue
-        if rest.lstrip().startswith("#"):
-            continue
-        hits.setdefault(f, 0)
-        hits[f] += 1
+        hits[f] = hits.get(f, 0) + 1
     return hits
 
 
@@ -76,7 +103,7 @@ def test_every_detailed_route_script_has_threads():
     for f in sorted(_scan()):
         if f in ALLOW:
             continue
-        if not HAS_THREADS.search(_text(f)):
+        if not has_threads(_text(f)):
             bad.append(f)
     assert not bad, "scripts calling detailed_route with NO thread count (openroad runs 1 thread): %s" % bad
 
@@ -84,7 +111,7 @@ def test_every_detailed_route_script_has_threads():
 def test_allowlist_is_live():
     """an ALLOW entry that no longer mentions detailed_route (or now has threads) is stale: remove it"""
     hits = _scan()
-    stale = [f for f in ALLOW if f not in hits or HAS_THREADS.search(_text(f))]
+    stale = [f for f in ALLOW if f not in hits or has_threads(_text(f))]
     assert not stale, stale
 
 
@@ -116,3 +143,12 @@ def test_block_executes_in_openroad(env, args, want):
         e.update(env)
         r = subprocess.run(["openroad", "-no_init", *args, "-exit", str(Path(d) / "t.tcl")], capture_output=True, text=True, env=e, timeout=120)
     assert "ECO THREADS (sta::thread_count) %s\n" % want in r.stdout, r.stdout + r.stderr
+
+
+def test_has_threads_needs_a_real_command():
+    assert has_threads("read_db x\nset_thread_count 8\ndetailed_route\n")
+    assert has_threads("openroad -threads 4 -exit x.tcl")
+    assert has_threads("if {[sta::thread_count] <= 1} { set_thread_count 16 }")
+    assert not has_threads("# set_thread_count 8 would help\ndetailed_route\n")
+    assert not has_threads("detailed_route -verbose 1 ;# no -threads here\n")
+    assert not has_threads("read_db x\ndetailed_route\n")
