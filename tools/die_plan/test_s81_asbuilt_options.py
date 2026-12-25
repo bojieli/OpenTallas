@@ -8,6 +8,7 @@ and every switch has a red control: without it the first comparison must be DIFF
 """
 import gzip
 import hashlib
+import json
 import os
 import re
 import shutil
@@ -64,6 +65,11 @@ def equal(a, b):
     return r.returncode == 0
 
 
+def qualify_copies(j):
+    names = {m for d in json.loads(j.read_text())["modules"].values() for m in d["netnames"]}
+    return {m.group(0) for m in (re.search(r"g_tx\S*g_std_qualify\.u_(memory|state|pointer)\b", x) for x in names if "$" not in x) if m}
+
+
 LEAF = [VP, VN, VE]
 XR = [("LF_VP_XR", "5'b11111")]
 # (the as-built portfix178 slice module has no LF_VP_XR of its own: its wrappers set VP_XR on the leaves)
@@ -79,7 +85,7 @@ ASBUILT = {   # name: files, top, defines of the kits, parameters, switches this
     "w3": ([W3, PF] + LEAF, "ot_s81sl_slice_w3", KIT, XR, [WR, CR]),
     "iq_w3": ([W3, PF] + LEAF, "ot_s81sl_slice_iq_w3", KIT, XR, [WR, CR]),
     "sukv_w3": ([W3, PF] + LEAF, "ot_s81sl_slice_sukv_raw512_w3", KIT, XR, [WR, CR]),
-    "lep_txq3": ([LEP], "ot_s81sl_slice_lep", ["SYNTHESIS", "OT_S81SL_LEP_TXQ3"], [], []),
+    "lep_txq3": ([LEP], "ot_s81sl_lep_mu", ["SYNTHESIS", "OT_S81SL_LEP_TXQ3"], [("RX_SRAM", 1)], []),
 }
 BEFORE = {    # this tree without a new switch = main before.  w3 of main never elaborated with the portfix178 slice (KV_XD missing there).
     "vp": ([VP], "ot_s81sl_vp", KIT[:2], []),
@@ -94,6 +100,7 @@ BEFORE = {    # this tree without a new switch = main before.  w3 of main never 
     "iq_w3": ([W3, SL] + LEAF, "ot_s81sl_slice_iq_w3", KIT[:2], []),
     "sukv_w3": ([W3, SL] + LEAF, "ot_s81sl_slice_sukv_raw512_w3", KIT[:2], []),
     "lep": ([LEP], "ot_s81sl_slice_lep", ["SYNTHESIS"], []),
+    "lep_mu": ([LEP], "ot_s81sl_lep_mu", ["SYNTHESIS"], [("RX_SRAM", 1)]),
 }
 
 
@@ -111,8 +118,10 @@ def test_asbuilt_options_give_the_asbuilt_netlist(tmp_path, n):
             continue        # refused the same way
         elif s == CR or n == "vp_xr0":
             assert not equal(a, netlist(tmp_path, "r" + s, "new", f, top, d + [x for x in sw if x != s], par))
-    if n == "lep_txq3":
-        assert not equal(a, netlist(tmp_path, "r", "new", f, top, ["SYNTHESIS"], par))
+    if n == "lep_txq3":     # three kept copies of one function: the registers cannot tell, the copies in the netlist can
+        r = netlist(tmp_path, "r", "new", f, top, ["SYNTHESIS"], par)
+        q = [qualify_copies(x) for x in (a, tmp_path / "b.json", r)]
+        assert q[0] == q[1] and q[0] and len(q[0]) % 3 == 0 and not q[2], [len(x) for x in q]
 
 
 @needs_yosys
