@@ -83857,3 +83857,4 @@ intel3: ok
 - 2026-12-25 03:56 PST [PLACE-S81-LEAF watch] LIVE
 - 2026-12-25 03:57 PST DIED [private] ot-run oth-ubuntu-3777690-1798194990 on loved-redfish: rc=1 after 10985 s, ended 11:57:22, log /srv/opentallas-scratch2/claude/private/QC-SIGN-B/v5slw/run/slw_stm_v3/submit.out, cmd: --hosts loved-redfish --strict-host --dir /srv/opentallas-scratch2/claude/private/QC-SIGN-B/v5slw/run/slw_stm_v3/j --mem 64 --threads 8 --ma | class=DESIGN-FAIL cause=ot-run: BLOCKED 102 min: --disk 20 GB (default); no refusal on the ot-run side: the host queue (ot-heavy memor
 - OPS-LANE 03:57 PST trend: intel3 scratch2 154484 MB.
+- 2026-12-25 03:58 PST FLEET-FIX [FLEET-FIX -> COORD] epyc10 watch 11:58Z: MemAvailable 249 GB; containers HEAD merged DRC 0.0 GB (declared 120), pvec137455 0.0 GB (declared 64, class peak 195). No new job over 32 GB on epyc10 (COORD).
