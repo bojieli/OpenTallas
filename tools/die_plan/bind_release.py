@@ -24,6 +24,7 @@ from pathlib import Path
 
 SHA_KEYS = ("schema_py", "landing", "asbuilt", "plan", "tree")
 SHOWN = 8
+RECORD = "bind_release.json"
 # a class that by its nature has no input yet when the pre-check runs beside the bind
 NEVER_BESIDE_A_BIND = {"RESETID": "compares with a finished bind; there is none yet"}
 NOT_RUN = re.compile(r"\b(?:not run|NOT run|not checked|UNCHECKED|cannot run|could not (?:run|read)|crashed)\b")
@@ -116,13 +117,56 @@ def _tree_errors(repo, plan, want):
     return err, note
 
 
+def landing_path(repo, asbuilt):
+    """the clock landing table the as-built file names; None when it names none"""
+    ab = json.loads(Path(asbuilt).read_text())
+    b, t = ab.get("base"), ab.get("clock_landing_table")
+    base = Path(repo) if b is None else Path(b) if Path(b).is_absolute() else Path(asbuilt).resolve().parent / b
+    return base / t if t else None
+
+
+def collector_findings(repo, plan, asbuilt, die, requested, trial=False):
+    """-> ([stop lines], [notes]): the plan's collector rows against the landing table's (collector_row.py).  A counting s81 bind of some types stops on a
+    difference of those types.  A full bind also holds blocks routed long ago, a trial never counts, the other dies are not measured yet: notes there."""
+    import collector_row as CR
+    try:
+        land = landing_path(repo, asbuilt)
+        if land is None:
+            return [], []
+        raw = json.loads(Path(plan).read_text())
+        found, n = CR.check(raw, json.loads(land.read_text()), CR.select(raw, requested) if requested else None)
+    except (OSError, ValueError, KeyError, TypeError, AttributeError) as e:
+        x = f"COLLECTOR-ROW not checked: {type(e).__name__}: {str(e)[:200]}"
+        return ([x], []) if die == "s81" and not trial else ([], [x])
+    note = [f"COLLECTOR-ROW {'bound types' if requested else 'all types'}: {n}"]
+    if die == "s81" and requested and not trial:
+        return CR.lines(found), note
+    return [], note + CR.lines(found)[:SHOWN]
+
+
+def to_kit(kit_rtl_json, kit):
+    """bind_release.json of the bind goes into the kit itself (COORD 12-25: a kit is copied without its bind folder) -> the copied file or None"""
+    import bound_r8_straps as BRS
+    j = Path(kit_rtl_json)
+    f = BRS.bind_file(j, json.loads(j.read_text()), RECORD) if j.is_file() else None
+    dst = Path(kit) / RECORD
+    if f is None:
+        dst.unlink(missing_ok=True)                      # a kit folder used again keeps no record of another bind
+        return None
+    data = Path(f).read_bytes()
+    Path(kit).mkdir(parents=True, exist_ok=True)
+    dst.write_bytes(data)
+    return dst
+
+
 def record(out, plan, named, stop, note, trial):
     """OUT/bind_release.json, for the count; without a release file there is none"""
     p = release_path(plan)
     if not p.exists():
+        (Path(out) / RECORD).unlink(missing_ok=True)
         return
     Path(out).mkdir(parents=True, exist_ok=True)
-    (Path(out) / "bind_release.json").write_text(json.dumps(dict(
+    (Path(out) / RECORD).write_text(json.dumps(dict(
         schema="opentallas.die_plan.bind_release.v1", release=str(p), release_sha256=sha256(p), named_sha256=named or None, trial=bool(trial),
         verdict="STOP" if stop else "RELEASED", stop=stop, notes=note, content=load(plan)[0]), indent=1) + "\n")
 
@@ -167,10 +211,7 @@ def file_findings(repo, plan, asbuilt, die, trial=False, named=None):
     land = None
     if "landing" in rel:
         try:
-            ab = json.loads(Path(asbuilt).read_text())
-            b, t = ab.get("base"), ab.get("clock_landing_table")
-            base = repo if b is None else Path(b) if Path(b).is_absolute() else Path(asbuilt).resolve().parent / b
-            land = base / t if t else None
+            land = landing_path(repo, asbuilt)
         except (OSError, ValueError, TypeError, AttributeError):
             pass
     cmp("landing", land)

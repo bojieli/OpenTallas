@@ -12,7 +12,8 @@ from pathlib import Path
 # reader resolves a sidecar kit copy first, then bind_out; a miss names each path tried and the host.
 KIT_BIND_DIR = "bind_sidecars"
 KIT_BIND_SIDECARS = ("bind_parent_id_straps.json", "bind_r8pad_strap_audit.json", "bind_count_strap_audit.json",
-                     "bind_report.json", "bind_tie_audit.json")
+                     "bind_report.json", "bind_tie_audit.json", "bind_release.json")
+NOT_AGED = ("bind_release.json",)          # written before the live stream starts and renewed or removed by every bind: never one of an earlier bind
 
 
 def stage_kit_sidecars(bind_out, kd, newer_than=None):
@@ -25,7 +26,7 @@ def stage_kit_sidecars(bind_out, kd, newer_than=None):
         src = Path(bind_out) / name
         if not src.is_file():
             continue
-        if newer_than is not None and src.stat().st_mtime < newer_than:
+        if newer_than is not None and name not in NOT_AGED and src.stat().st_mtime < newer_than:
             continue
         data = src.read_bytes()
         dst.mkdir(parents=True, exist_ok=True)
