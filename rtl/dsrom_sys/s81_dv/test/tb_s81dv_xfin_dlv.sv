@@ -9,6 +9,9 @@
 // RV = n: set B also has n return stages (OT_S81DV_XF_RLV<n>): rb_* and e_* n later, fault not.  CAL: the digits the checks assume instead of
 // DLVS (a calendar with another value than the RTL must FAIL).
 // +gapo=G sets the go distance 1 -> 2: a go on, just before and just after the ENG totals of a good job must drop the same ones as A.
+// ECQ delays the ENG data, not the go: a go that cuts off totals (gapo below the last total) cuts one cycle more of them than in A.  Those
+// differences, only in the first cycles after that go, are counted as cut; the go distance that keeps all 64 totals grows by one with ECQ.
+// +crb=1 / +ce=1: the checks expect rb_* / e_* one cycle later than the RTL gives them (must FAIL).
 // +gap=G sets the go distance 2 -> 3, +gape=G 4 -> 5, so the new go can be placed on, just before and just after the old fault.
 // +define+XFIN_DLV_REPLAY: the group's 80 partials and golden rstd are replayed from np.mem (cycle after go, index, value; last line = rstd),
 // written by the full bench, which checks them through the golden y vectors.
@@ -78,8 +81,8 @@ module tb_s81dv_xfin_dlv #(parameter [63:0] DLVS = 64'h2222222222222222, paramet
     end endgenerate
     // ---- job calendar
     integer i, q, n = 0, gap = 1200, gape = 1200, gapo = 1200, dE, dR, fE, T [0:NJ], err = 0, ord = 0, shift = 0, ny = 0;
-    integer ne [0:NJ-1], nrb [0:NJ-1], tf [0:1], tfe [0:1]; reg [NJ-1:0] fseen [0:1]; integer first_r [0:1], first_e [0:1], last_e [0:1], nea = 0, neb = 0;
-    initial begin void'($value$plusargs("gap=%d", gap)); void'($value$plusargs("gape=%d", gape)); void'($value$plusargs("gapo=%d", gapo)); void'($value$plusargs("ord=%d", ord));
+    integer ne [0:NJ-1], nrb [0:NJ-1], tf [0:1], tfe [0:1]; reg [NJ-1:0] fseen [0:1]; integer first_r [0:1], first_e [0:1], last_e [0:1], nea = 0, neb = 0, cut = 0, crb = 0, ce = 0;
+    initial begin void'($value$plusargs("gap=%d", gap)); void'($value$plusargs("gape=%d", gape)); void'($value$plusargs("gapo=%d", gapo)); void'($value$plusargs("crb=%d", crb)); void'($value$plusargs("ce=%d", ce)); void'($value$plusargs("ord=%d", ord));
         T[0] = 100; T[1] = 1300; T[2] = 1300 + gapo; T[3] = T[2] + gap; T[4] = T[3] + 1200; T[5] = T[4] + gape; T[6] = T[5] + 1200;
         for (i = 0; i < NJ; i = i + 1) begin ne[i] = 0; nrb[i] = 0; end fseen[0] = 0; fseen[1] = 0; tf[0] = -1; tf[1] = -1; tfe[0] = -1; tfe[1] = -1;
         first_r[0] = -1; first_r[1] = -1; first_e[0] = -1; first_e[1] = -1; last_e[0] = -1; last_e[1] = -1; end
@@ -102,14 +105,14 @@ module tb_s81dv_xfin_dlv #(parameter [63:0] DLVS = 64'h2222222222222222, paramet
         if (y_v) begin ny = ny + 1;
             if (job == 0 || job == 3) for (j = 0; j < N; j = j + 1) if (y[j*32 +: 32] !== ey[y_i * N + j]) begin err = err + 1; if (err < 6) $display("Y MISMATCH job %0d beat %0d", job, y_i); end end
         for (i = 0; i < NS; i = i + 1) begin
-            sh = dls[4*i +: 4] == 15 ? 0 : dls[4*i +: 4] - 1; dR = dls[4*i +: 4] == 15 ? 0 : sh + RV; dE = dls[4*i +: 4] == 15 ? 0 : sh + EQ + CQ + RV; fE = jm && dls[4*i +: 4] != 15 ? sh + CQ : sh;
+            sh = dls[4*i +: 4] == 15 ? 0 : dls[4*i +: 4] - 1; dR = dls[4*i +: 4] == 15 ? 0 : sh + RV + crb; dE = dls[4*i +: 4] == 15 ? 0 : sh + EQ + CQ + RV + ce; fE = job == 4 && dls[4*i +: 4] != 15 ? sh + CQ : sh;       // job 4: the fault comes with the data; job 5: with its go (cores left unfinished)
             // B against A delayed by DLV - 1 (index 0 = this cycle)
             if (rb_v[1][i] !== (dR == 0 ? rb_v[0][i] : hr[dR][i]) || (rb_v[1][i] && rb_d[1][i] !== (dR == 0 ? rb_d[0][i] : hd[dR][i]))
               || e_v[1][i] !== (dE == 0 ? e_v[0][i] : hv[dE][i]) || (e_v[1][i] && ed[1][i] !== (dE == 0 ? ed[0][i] : he[dE][i]))) begin
-                shift = shift + 1; if (shift < 6 && rst_n && cyc > 40) $display("OPTION DIFFERS slice %0d cycle %0d job %0d rb %b/%b e %b/%b", i, cyc, job, rb_v[1][i], dR == 0 ? rb_v[0][i] : hr[dR][i], e_v[1][i], dE == 0 ? e_v[0][i] : hv[dE][i]); end
+                if (CQ != 0 && job == 2 && cyc - t0 <= 12 + dE) cut = cut + 1; else shift = shift + 1; if (shift < 6 && rst_n && cyc > 40) $display("OPTION DIFFERS slice %0d cycle %0d job %0d rb %b/%b e %b/%b", i, cyc, job, rb_v[1][i], dR == 0 ? rb_v[0][i] : hr[dR][i], e_v[1][i], dE == 0 ? e_v[0][i] : hv[dE][i]); end
             fexp = flt[0][i]; for (q = 1; q <= fE; q = q + 1) fexp = fexp && hf[q][i];
             if (flt[1][i] !== fexp) begin fd = fd + 1; if (fd < 6 && cyc > 40) $display("FAULT DIFFERS slice %0d cycle %0d job %0d at go + %0d: %b", i, cyc, job, cyc - t0, flt[1][i]); end
-            if (cyc < 40 || MIX != 0) begin shift = 0; fd = 0; end
+            if (cyc < 40 || MIX != 0) begin shift = 0; cut = 0; fd = 0; end
             if (job == 1 || job == 2) begin nea = nea + e_v[0][i]; neb = neb + e_v[1][i]; end
             if (rb_v[1][i] && job >= 0) begin nrb[job] = nrb[job] + 1;
 `ifdef XFIN_DLV_REPLAY
@@ -128,9 +131,9 @@ module tb_s81dv_xfin_dlv #(parameter [63:0] DLVS = 64'h2222222222222222, paramet
         for (i = 0; i < NS; i = i + 1) begin hd[1][i] <= rb_d[0][i]; he[1][i] <= ed[0][i];
             for (hh = 2; hh < 20; hh = hh + 1) begin hd[hh][i] <= hd[hh-1][i]; he[hh][i] <= he[hh-1][i]; end end
         if (cyc == T[6]) begin
-            $display("DVXFINDLV dlvs=%h gap=%0d gape=%0d ord=%0d value_err=%0d differs_from_architecture=%0d rstd=%0d,%0d totals=%0d,%0d fault A=%b B=%b fault_differs=%0d first_rstd A=%0d B=%0d gf=%b eoq=%0d ecq=%0d rlv=%0d cal=%h mix=%0d gapo=%0d totals_job1 A=%0d B=%0d at A=%0d..%0d B=%0d..%0d",
-                DLVS, gap, gape, ord, err, shift, nrb[0], nrb[3], ne[1], ne[5], fseen[0], fseen[1], fd, first_r[0], first_r[1], gf, EQ, CQ, RV, dls, MIX, gapo, nea, neb, first_e[0], last_e[0], first_e[1], last_e[1]);
-            if (err == 0 && shift == 0 && !$isunknown(DLVS) && nrb[0] == NS && nrb[3] == NS && (gapo != 1200 ? nea == neb : ne[1] == 4*NS) && ne[5] == 4*NS && fd == 0 && fseen[1][1:0] == 0 && fseen[1][2] && fseen[1][4]) $display("PASS"); else $display("FAIL");
+            $display("DVXFINDLV dlvs=%h gap=%0d gape=%0d ord=%0d value_err=%0d differs_from_architecture=%0d rstd=%0d,%0d totals=%0d,%0d fault A=%b B=%b fault_differs=%0d first_rstd A=%0d B=%0d gf=%b eoq=%0d ecq=%0d rlv=%0d cal=%h mix=%0d gapo=%0d cut=%0d totals_job1 A=%0d B=%0d at A=%0d..%0d B=%0d..%0d",
+                DLVS, gap, gape, ord, err, shift, nrb[0], nrb[3], ne[1], ne[5], fseen[0], fseen[1], fd, first_r[0], first_r[1], gf, EQ, CQ, RV, dls, MIX, gapo, cut, nea, neb, first_e[0], last_e[0], first_e[1], last_e[1]);
+            if (err == 0 && shift == 0 && !$isunknown(DLVS) && nrb[0] == NS && nrb[3] == NS && (gapo != 1200 && (CQ == 0 || nea < 4*NS) ? CQ != 0 || nea == neb : neb == 4*NS || gapo != 1200 && cut != 0) && ne[5] == 4*NS && fd == 0 && fseen[1][1:0] == 0 && fseen[1][2] && fseen[1][4]) $display("PASS"); else $display("FAIL");
             $display("ARCH_CLEAN %0d", fseen[0][1:0] == 0); $finish;
         end
     end
