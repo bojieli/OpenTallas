@@ -1120,9 +1120,28 @@ module dsdv_bk_selids #(
     // DIE-S81-59 11-05: b1 has a reset, 0 cycles.  A held register whose constant bits (b[18], b[189]) never load before the
     // first wv: synth folds them, a free-init gold flop does not, so LEC read NOT EQUIVALENT with nothing different in
     // function: o reads b1 only on w1v, which follows the wv that loads it.
+`ifdef OT_BKSEL_RB1
+    // S81-BKSEL-R7 J9 (COORD 22:3x, IDS-RSPLIT): the one tap relay rst (u_rrl_30, depth 10) drove all 199 kept b1 reset pins
+    // through one INVx3 and 1.1 ns of wire (C kit post-CTS recovery -243 ps).  b1 now takes its reset from NB1 local copies
+    // u_rb1[g] (dsdv_bk_rrd D=1, kept plain flops, d = rst), each resetting <= GB1 = 56 bits, so the placer seats each copy at
+    // its own b1 group.  b1 assert / release move 1 edge later; b1 is read only through w1v, which needs armed (reset with
+    // rst, set by a jctl at least one edge after release), so o / fault are unchanged (inductive proof w/bksel_ids/inv_S).
+    localparam integer GB1 = 56, NB1 = (V + GB1 - 1) / GB1;
+    wire [NB1-1:0] rb1;
+    wire [V-1:0] b1_d = beat(w, 1'b1, rk, cnt, msk);
+    genvar gb;
+    for (gb = 0; gb < NB1; gb = gb + 1) begin : g_b1
+        localparam integer LO = gb * GB1, HI = (gb * GB1 + GB1 > V) ? V : gb * GB1 + GB1;
+        dsdv_bk_rrd #(.D(1)) u_rb1 (.ck(ck), .d(rst), .q(rb1[gb]));
+        always @(posedge ck or negedge rb1[gb])
+            if (!rb1[gb]) b1[HI-1:LO] <= {(HI-LO){1'b0}};
+            else if (wv) b1[HI-1:LO] <= b1_d[HI-1:LO];
+    end
+`else
     always @(posedge ck or negedge rst)
         if (!rst) b1 <= {V{1'b0}};
         else if (wv) b1 <= beat(w, 1'b1, rk, cnt, msk);
+`endif
     always @(posedge ck) begin
         // S81-BKSEL-R7 11-22 (Codex remaining-count): while armed, remaining + rk == the job size cp[40:31]; 0 cycles.
         if (jctl) begin remaining <= cp[40:31]; ot <= cp[68:61]; msk <= cp[72:69]; end
