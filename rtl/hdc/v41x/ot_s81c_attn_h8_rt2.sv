@@ -236,11 +236,17 @@ module ot_s81c_attn_tile_hc_h8_rt2 #(parameter integer PAIR = 0) (
   ot_s81c_attn_hcore u_c(.clk(clk),.rst_n(rq[g]),.gid(8'(g)),.ld_v(sv[g]),.ld_mode(sm[g]),.ld_bank(sb[3*g+:3]),.ld_grp(xg[8*g+:8]),.ld_w(sw[544*g+:512]),.ld_wp(wp),.ld_w2v(x2[g]),.iv(yv[g]),.ibank(yb[3*g+:3]),.ib(yi[576*g+:576]),.ov(hv[g]),.oy(oy[32*g+:32]),.oflt(hf[g]));
  end
  reg[BD:0]af_q;always@(posedge clk)af_q<=(BD+1)'({af_q,af});   // the sequencer runs 1 + BD edges early: same fault cycle
- // The reset walks the list with the data, so the cores enter it BD + 1 edges after rst_n falls.  Until then their valid
- // and fault bits are masked here (rst_n itself, then live for BD + 2 edges): both outputs behave as with rst_n at the cores.
- reg[BD:0]rl;reg live;always@(posedge clk)begin rl<=(BD+1)'({rl,rst_n});live<=&{rl,rst_n};end
- wire cut=(MUT==10)?1'b1:(rst_n&live);
- assign ov=hv[0]&cut;assign oflt=(hf&{8{cut}})|{8{af_q[BD]&((MUT==10)|live)}};
+ // The reset walks the list with the data, so the cores enter it BD + 1 edges later than as built.  Until then their valid bit
+ // is cut here, from the edge on where the as-built cores clear it (with OT_S81C_HCORE_RST_TIMED two edges after rst_n), and so
+ // is the late copy of the sequencer fault: ov is the as-built ov in every cycle, oflt wherever ov is 1 (it is data otherwise).
+ reg[BD:0]rl;reg cut_v,cut_f;
+ always@(posedge clk)begin rl<=(BD+1)'({rl,rst_n});cut_v<=&rl;cut_f<=&{rl,rst_n};end
+`ifdef OT_S81C_HCORE_RST_TIMED
+ wire kv=(MUT==10)|cut_v;
+`else
+ wire kv=(MUT==10)|(cut_v&cut_f&rst_n);
+`endif
+ assign ov=hv[0]&kv;assign oflt=hf|{8{af_q[BD]&((MUT==10)|cut_f)}};
 `else
  // PAIR 5: five per-core input stages, placed along the source-to-core path.
  // All input lanes and the local reset move together; outputs leave five edges later.

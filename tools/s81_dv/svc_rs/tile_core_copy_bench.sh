@@ -23,4 +23,9 @@ for s in $S; do
   grep '^CORE_COPY' "$O/seed$s.log" | sed "s/^/W=$W mask=$K mut=$M /"
   grep -q '^CORE_COPY PASS$' "$O/seed$s.log" || rc=1
 done
+if [ "$M" = 0 ]; then   # loads cut by a reset and never repeated: the data must differ, the valid bit not
+  "$O/obj/Vtb_s81c_tile_core_copy" +seed=1 +norel=1 > "$O/norel.log" 2>&1 || true
+  grep '^CORE_COPY' "$O/norel.log" | sed "s/^/W=$W mask=$K mut=$M norel /"
+  grep -q '^CORE_COPY NOREL_DIFF$' "$O/norel.log" || rc=1
+fi
 exit $rc
