@@ -9,7 +9,7 @@ The RTL checks availability and conflicts as faults only; the bench requires eve
 
 Golden: results/arch/qwen_tp8_1012/SPEC.md section 3 via tools/hdc_golden (same as tools/qwen_coll_tp8_bench.py):
   Pp = part(p, die 0) + part(p, die 1);  sum = ((P0 + P1) + P2) + P3;  all-gather word k = TP8 rank k mod 8, index k / 8.
---mutant-define D (OT_TP8S_MUT_OWNER / _GATHER / _RANK / _RLAT / _PFX with --pf-pipe): some positive case must FAIL.
+--mutant-define D (OT_TP8S_MUT_OWNER / _GATHER / _RANK / _RLAT / _PFX with --pf-pipe, _FSEN / _FSX / _FSRED / _FSRST with --fs-pipe): some case must FAIL.
 Exit 0 iff every case passes (positive cases exact; fault cases raise their fault class)."""
 import argparse
 import hashlib
@@ -196,9 +196,15 @@ def main():
     a = ap.parse_args()
     if a.copy_assert:
         SRC.insert(len(SRC) - 1, ROOT / "rtl/test/tb_coll_tp8_copy_assert.sv")
+    if a.fs_pipe:   # valid / token / copy alignment checker (the data check cannot see the fold-slice valid)
+        SRC.insert(len(SRC) - 1, ROOT / "rtl/test/tb_coll_tp8_fspipe_assert.sv")
     a.out = a.out.resolve()
     a.out.mkdir(parents=True, exist_ok=True)
     cases = PRODUCTION_CASES if a.production else UNIT_CASES
+    if a.fs_pipe and not a.production:
+        # reset in the middle of a message: 4-cycle reset pulse while words are in flight; the data of that message is lost by
+        # design (kind "reset": the pass criterion is the alignment checker, not the sums)
+        cases = cases + [("fs_reset_mid_message", 8, 8, "r", "reset", {"RSTMID": 1000})]
     if a.only:
         cases = [c for c in cases if re.search(a.only, c[0])]
     if a.xu or a.xs:   # link-latency negative control: one positive shape, every die must flag the link schedule
@@ -247,7 +253,12 @@ def main():
         txt = run.stdout
         (a.out / f"{name}.log").write_text(txt + run.stderr)
         m = RES.search(txt)
-        ok = run.returncode == 0 and bool(m) and any(l.strip() == "PASS" for l in txt.splitlines())
+        if kind == "reset":
+            fsl = [l for l in txt.splitlines() if l.startswith("TP8S_FSPIPE checked")]
+            nums = [int(x) for x in re.findall(r"=(\d+)", fsl[0])] if fsl else [0]
+            ok = run.returncode == 0 and bool(m) and "TP8S_FSPIPE" not in (txt + run.stderr).replace("TP8S_FSPIPE checked", "") and bool(fsl) and min(nums) > 0
+        else:
+            ok = run.returncode == 0 and bool(m) and any(l.strip() == "PASS" for l in txt.splitlines())
         g = m.groups() if m else None
         span = (max(p["last_out"] for p in prog) - prog[0]["first_slot"] + 1)
         print(f"case {name} kind={kind} latu={a.latu} lats={a.lats} xu={a.xu} xs={a.xs} mutant={a.mutant_define or '-'} "

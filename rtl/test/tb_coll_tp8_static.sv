@@ -45,9 +45,11 @@ module tb_coll_tp8_static #(
     reg [31:0] IVAL;
     string dir;
     reg [3:0] rcnt = 0;
-    wire rst_n = (rcnt == 4'hF);
-    always @(posedge clk) if (!rst_n) rcnt <= rcnt + 1'b1;
+    integer RSTMID = -1;             // +RSTMID=n: a 4-cycle reset pulse (every die) at cycle n, in the middle of a message
     reg [31:0] cyc = 0;
+    wire rst_mid = (RSTMID >= 0) && (cyc >= RSTMID) && (cyc < RSTMID + 4);
+    wire rst_n = (rcnt == 4'hF) && !rst_mid;
+    always @(posedge clk) if (rcnt != 4'hF) rcnt <= rcnt + 1'b1;
     always @(posedge clk) cyc <= cyc + 1;
 
     wire [ND-1:0] iv, ov, ol, oe, flt, upv, dpv, urv, drv;
@@ -188,6 +190,7 @@ module tb_coll_tp8_static #(
         if (!$value$plusargs("LATE=%d", LATE)) LATE = -1;
         if (!$value$plusargs("CONF=%d", CONF)) CONF = 0;
         if (!$value$plusargs("MAXCYC=%d", MAXCYC)) MAXCYC = 400000;
+        if (!$value$plusargs("RSTMID=%d", RSTMID)) RSTMID = -1;
         $readmemh({dir, "/part.hex"}, part);
         $readmemh({dir, "/sum.hex"}, sum);
         $readmemh({dir, "/cmd.hex"}, cmdv);

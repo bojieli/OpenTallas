@@ -307,7 +307,13 @@ module ot_coll_tp8_static #(
     // fold-source relay (FSPIPE): red_in follows the data by the same one cycle
     wire [NS-1:0] red_f;
     generate for (gr = 0; gr < NS; gr = gr + 1) begin : g_redf
+`ifdef OT_TP8S_MUT_FSRED
+        assign red_f[gr] = red_s[gr];     // mutant: red_in is not delayed with the data -> the fold-slice valid is one cycle early; only the alignment checker sees it
+`elsif OT_TP8S_MUT_FSRST
+        ot_coll_rep_reg #(.W(1), .ID(412 + gr), .RST(0)) u_rf (.clk(clk), .rst_n(rs_p), .d(red_s[gr]), .q(red_f[gr]));   // mutant: relay not reset
+`else
         ot_coll_rep_reg #(.W(1), .ID(412 + gr), .RST(1)) u_rf (.clk(clk), .rst_n(rs_p), .d(red_s[gr]), .q(red_f[gr]));
+`endif
     end endgenerate
 `ifdef OT_TP8S_MUT_FSX
     localparam integer FSX = 0;           // mutant: the reduce token is not delayed with the data -> the bench must go red
