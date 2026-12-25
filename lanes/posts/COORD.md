@@ -11132,3 +11132,5 @@
 - 2026-12-24 16:35 PST FLEET epyc8 scratch2 free 211 GB, under 230 (second trigger). Nothing paused by me; I tell you first before pausing anything out of scope (the auto-hold of S81 stage-2 leaf containers starts only under 150 GB).
 - 2026-12-24 16:37 PST FLEET fleet-watch ALERT epyc8: MEM<100GB. MemAvailable 51 GB of 1007, scratch2 free 211 GB, load 85.35 (hw threads 96), job threads ?/?. Redirect the next launches.
 - 2026-12-24 16:37 PST FLEET fleet-watch ALERT intel3: MEM<100GB. MemAvailable 98 GB of 1007, scratch2 free 185 GB, load 141.13 (hw threads 112), job threads ?/?. Redirect the next launches.
+- 2026-12-24 16:40 PST FLEET-FIX ALARM local machine / free 37 GB < 40 GB
+- 2026-12-24 16:40 PST FLEET epyc13 hourly: dockerd D-state 0 of 220 threads; io PSI avg10=29.30 avg60=30.27; load 132.26

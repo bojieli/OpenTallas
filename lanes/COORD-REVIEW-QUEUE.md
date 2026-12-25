@@ -104909,3 +104909,4 @@ intel3: ok
 - OPS-LANE 16:40 PST trend: epyc10 scratch2 397105 MB (floor 50 GB), epyc14 scratch2 221163 MB (floor 150 GB).
 - 2026-12-24 16:40 PST ALERT [OT-TOOLS-SYNC -> COORD] runtime sync FAILED, rt/current stays dd9cb2f5eddd: exit 4 (see /home/ubuntu/merge-queue/log)
 - 2026-12-24 16:40 PST FLEET-FIX ALARM local machine / free 37 GB < 40 GB
+- 2026-12-24 16:40 PST FLEET epyc13 hourly: dockerd D-state 0 of 220 threads; io PSI avg10=29.30 avg60=30.27; load 132.26
