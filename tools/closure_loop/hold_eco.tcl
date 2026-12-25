@@ -195,6 +195,7 @@ puts "OT_ECO filter: [llength [dict get $win fixable]] endpoints repaired, $nx e
 
 # ---- snapshot, repair, legalise
 set block [ord::get_db_block]
+set ot_gate_existing [lmap i [[ord::get_db_block] getInsts] {$i getName}]
 # GUIDE-PRESERVING re-route (OT_GUIDES=1, default): the routed db still holds the route's GRT guides (grt::have_routes).
 # Incremental GRT around the repair re-guides only the nets the ECO touches; every wire is then stripped and DRT routes
 # from scratch on the ORIGINAL guides for all untouched nets.  Measured on ctrl_pc 3f0455126 with NO ECO cell at all:
@@ -447,6 +448,18 @@ foreach net [$block getNets] {
 }
 puts "OT_ECO reroute: $ninst new/moved/resized instances, $nstrip wires stripped, [dict size $fz] nets frozen"
 set ra [expr {[envd OT_RES_AWARE 1] ? "-resistance_aware" : ""}]
+# ECO PLACE GATE (tools/die_plan/eco_place_gate.tcl): no route on an illegal placement or on new cells without power/ground.
+# Loader: OT_ECO_GATE_TCL, this script's directory, every ancestor of it that has tools/die_plan/eco_place_gate.tcl, /work, /out, cwd.  Fails closed.
+if {![llength [info procs ot_eco_place_gate]]} {
+  set ot_gw [file normalize [file dirname [info script]]]
+  set ot_gc [expr {[info exists ::env(OT_ECO_GATE_TCL)] && $::env(OT_ECO_GATE_TCL) ne "" ? [list $::env(OT_ECO_GATE_TCL)] : {}}]
+  lappend ot_gc [file join $ot_gw eco_place_gate.tcl]
+  while {1} { lappend ot_gc [file join $ot_gw tools die_plan eco_place_gate.tcl]; set ot_up [file dirname $ot_gw]; if {$ot_up eq $ot_gw} break; set ot_gw $ot_up }
+  lappend ot_gc /work/eco_place_gate.tcl /out/eco_place_gate.tcl [file join [pwd] eco_place_gate.tcl]
+  foreach g $ot_gc { if {[file exists $g]} { source $g; break } }
+  if {![llength [info procs ot_eco_place_gate]]} { puts "ECO PLACE GATE FAIL eco_place_gate.tcl not found (tried: $ot_gc)"; exit 1 }
+}
+ot_eco_place_gate $ot_gate_existing {hold_eco.tcl}
 if {$guides} { global_route -end_incremental -allow_congestion {*}$ra } else { global_route -allow_congestion -congestion_iterations 30 {*}$ra }
 # Preserve guides by default because fresh GRT has measured setup-regression
 # risk. An explicitly requested fallback is valid if the unchanged final
