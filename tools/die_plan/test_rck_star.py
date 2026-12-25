@@ -292,3 +292,35 @@ def test_hub_at_pad_with_long_hops_is_shallow_and_still_equal():
         assert max(abs(a[0] - b[0]) + abs(a[1] - b[1]) for a, b in zip(P[1:], P[2:])) <= 201.0
     ex = PC.star_exports(splan(hop_um=200.0, hub_at_pad=True), 'mid')
     assert 'export OT_RCK_STAR_HUB_AT_PAD = 1' in ex and 'export OT_RCK_STAR_HOP_UM = 200' in ex
+
+
+def test_first_stations_of_one_driver_never_share_a_site():
+    # the driver sits 4 um off a macro edge: the columns left of it are illegal and are moved right in 1-um steps
+    rows = RS.Rows([(197.0, 80.0 + 0.27 * i, 400.0, 80.27 + 0.27 * i) for i in range(150)])
+    ks = list(range(15))
+    dest = {k: (10.0 + 9.0 * k, 50.0) for k in ks}
+    pts = list(RS._starts((204.0, 100.0), ks, dest, rows, 2.4).values())
+    assert len({(round(x, 3), round(y, 3)) for x, y in pts}) == len(ks)
+    assert all(rows.ok(*p) for p in pts)
+    for i, a in enumerate(pts):
+        for b in pts[:i]:
+            assert abs(a[0] - b[0]) >= 2.2 or abs(a[1] - b[1]) >= 0.26
+
+
+def test_plan_with_shared_first_station_fails_closed(monkeypatch):
+    real = RS._starts
+
+    def same(centre, ks, *a, **k):
+        o = real(centre, ks, *a, **k)
+        v = sorted(o)
+        if len(v) > 1:
+            o[v[1]] = o[v[0]]
+        return o
+    monkeypatch.setattr(RS, '_starts', same)
+    with pytest.raises(ValueError, match='same point'):
+        RS.plan(big_geom())
+
+
+def test_hook_refuses_two_trunk_buffers_on_one_site():
+    hook = (HERE / 'rck_star.tcl').read_text()
+    assert '::rks_at($xs,$yy)' in hook and 'on the same site' in hook

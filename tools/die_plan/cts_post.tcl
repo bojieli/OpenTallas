@@ -84,6 +84,10 @@ if {[file exists [file join $cp_dir cland_fclk_slew.tcl]]} {
   uplevel #0 ot_cfs_check
 }
 # CLAND-FCLK-SLEW (end check)
+# CLOCK-INPUT-CHECK 12-25: a cell that lost an input in CTS, or a register without a clock, stops the kit here (clock_input_check.tcl)
+if {[file exists [file join $cp_dir clock_input_check.tcl]]} {
+  uplevel #0 [list source [file join $cp_dir clock_input_check.tcl]]
+} else { puts "OT_CLOCK_INPUT WARN: clock_input_check.tcl is not in the kit, lost clock sinks are not checked" }
 # VSN6-B 11-11 S7: loud non-tap cell census against the 400k run cap (cell_census.tcl, ADVISORY)
 if {[file exists [file join $cp_dir cell_census.tcl]]} {
   uplevel #0 [list source [file join $cp_dir cell_census.tcl]]; ot_cell_census cts

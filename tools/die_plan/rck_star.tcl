@@ -58,8 +58,12 @@ if {[$rks_blk findInst pce_rck_r0_drv] eq "NULL"} {
       foreach r $rks_rows($yy) {
         lassign $r x0 x1 orient sw
         if {$X < $x0 || $X + $rks_mw > $x1} continue
+        # RCK-STAR-UNIQUE: TritonCTS keeps one sink per location, a second trunk buffer on the same site would lose its input
+        set xs [expr {$x0 + round(($X - $x0) / double($sw)) * $sw}]
+        if {[info exists ::rks_at($xs,$yy)]} { error "OT_RCK_STAR: [$inst getName] and $::rks_at($xs,$yy) on the same site ($xs, $yy)" }
+        set ::rks_at($xs,$yy) [$inst getName]
         $inst setOrient $orient
-        $inst setLocation [expr {$x0 + round(($X - $x0) / double($sw)) * $sw}] $yy
+        $inst setLocation $xs $yy
         $inst setPlacementStatus PLACED
         return
       }
