@@ -11,7 +11,8 @@ the longer of the two sides, but the port has ONE slot tap for both, so unequal 
     FIRST_INPUT_AGE = max(RL) + 1      reported (its bound belongs to the pair control, not to the port)
 
 Errors (never latency-advisory: a compiled limit, no boot image can cure it): VPORT_RT_LIMIT, VPORT_DQ_LIMIT, VPORT_SIDES,
-VPORT_LANE_MISSING.  A scoped bind (--types) is judged on the ports of the emitted types only; the other ports are reported.
+VPORT_LANE_MISSING, VPORT_TYPE_UNKNOWN.  A scoped bind (--types) is judged on the ports of the emitted types and on ports of
+unknown type; the other ports are reported.
 A --trial bind reports the same list without a stop and is DO_NOT_COUNT (see bind_check).
 
     python3 tools/die_plan/vport_limits.py BIND_DIR [--dq N --rt N] [--json OUT]      exit 0 clean, 3 on a finding
@@ -26,6 +27,12 @@ from pathlib import Path
 RT_SEG, RL_BASE = 9, 4            # = regen_constants.VPORT_RT_SEG / VPORT_RL_BASE (kv_static_params: 4 + W + RT)
 MODULE = re.compile(r"qkd_pv16_vport_b\b")
 CTL = re.compile(r"pvw_\d(__|\.)u_ctl$")
+
+
+HELP = ("VPORT_LIMITS_HELP {n} finding(s) stop this bind; per port in bind_vport_limits.json.  A type WITHOUT a V port (hub_*, hgi, pc, "
+        "sys_c, ...) is not affected: bind it scoped (--types TYPE).  A type WITH one needs lanes that fit, its own DQ / RT raised "
+        "(partition_types[T].leaf_params, module qkd_pv16_vport_b; OT_KV_VPORT_DQ / OT_KV_VPORT_RT for the boot tables), or, for a space "
+        "trial that never counts, --trial (OT_BIND_TRIAL=1)")
 
 
 def is_vport(module):
@@ -79,8 +86,10 @@ def check(landing, ports, scope=None):
     for p in sorted(ports):
         q = ports[p]
         g = got.get(p) or dict(vq={}, rsp={}, req=set(), ret=set())
-        row = rows[p] = dict(type=q.get("type"), judged=scope is None or q.get("type") in scope, limit=dict(DQ=q["DQ"], RT=q["RT"]),
+        row = rows[p] = dict(type=q.get("type"), judged=scope is None or q.get("type") in scope or not q.get("type"), limit=dict(DQ=q["DQ"], RT=q["RT"]),
                              sides={}, RT=None, request=None, ret=None, DQ=None, findings=[])
+        if not q.get("type"):           # a scoped bind cannot tell whether this port is its own: never silently "another type's"
+            finding(p, "VPORT_TYPE_UNKNOWN", "the port's partition type cannot be determined")
         slgs = sorted(set(g["vq"]) | set(g["rsp"]))
         if len(slgs) != 2:
             finding(p, "VPORT_LANE_MISSING", f"{len(slgs)} answering group(s) {slgs}, need 2")
@@ -138,7 +147,7 @@ def bind_check(B, bg, scope=None, out=None, trial=None, plan_sha=None):
     trial = SAC.trial_from_env() if trial is None else bool(trial)
     rec["trial"] = bool(errs and trial and out is not None)
     if not rec["trial"]:
-        return rec, errs
+        return rec, errs + ([HELP.format(n=len(errs))] if errs else [])
     for e in errs:
         print(f"bind: DO_NOT_COUNT {e}", flush=True)
     (Path(out) / SAC.VPORT_MARKER).write_text(json.dumps(dict(do_not_count=True, flag="V port limits (--trial)", plan_sha256=plan_sha, findings=errs), indent=1) + "\n")

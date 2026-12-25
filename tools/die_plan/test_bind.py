@@ -5,6 +5,7 @@ examples/bind_tiny die: a GEN-style die top with relays, a reset repeater, a fau
 structural parent and a declared strap.  Needs Yosys ($OT_BIND_YOSYS or the ORFS docker image); skipped otherwise.
 """
 import copy
+import hashlib
 import json
 import os
 import re
@@ -29,6 +30,17 @@ def run(plan, out, *cmds):
         if rc:
             return rc
     return 0
+
+
+def plan_sha(plan):
+    return hashlib.sha256(Path(plan).read_bytes()).hexdigest()
+
+
+def name_plan(plan, *tables):
+    """PAD-TABLE-STOP 12-25: a pad table names the plan it was made for"""
+    for t in tables:
+        t.write_text(json.dumps(dict(json.loads(t.read_text()), plan_binding=dict(plan_sha256=plan_sha(plan)))))
+    return plan
 
 
 def plan_copy(tmp_path, name, edit):
@@ -493,7 +505,7 @@ def test_land_r8(tmp_path, monkeypatch):
         p["asbuilt"]["land_align"] = "r8"
     plan = plan_copy(tmp_path, "die_plan_lanes.json", edit)
     raw = json.loads(plan.read_text())
-    tab, sm = R8.write_pads(raw, bg, tmp_path / "r8")
+    tab, sm = R8.write_pads(raw, bg, tmp_path / "r8", plan_sha=plan_sha(plan))
     assert sm["max_pad"] == 3
     out = tmp_path / "o"
     assert run(plan, out, "elab", "bind", "verify") == 0, report(out)["errors"][:5]
@@ -532,7 +544,7 @@ def test_land_r8_pad_tree(tmp_path):
     land = {}
     for tree in (False, True):
         plan = plan_copy(tmp_path, "die_plan_lanes.json", lambda p: edit(p, tree))
-        R8.write_pads(json.loads(plan.read_text()), bg, tmp_path / "r8")
+        R8.write_pads(json.loads(plan.read_text()), bg, tmp_path / "r8", plan_sha=plan_sha(plan))
         out = tmp_path / f"o_{int(tree)}"
         assert run(plan, out, "elab", "bind", "verify") == 0, report(out)["errors"][:5]
         assert verify(out)["verdict"] == "PASS"

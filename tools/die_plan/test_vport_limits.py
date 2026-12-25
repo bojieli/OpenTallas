@@ -83,6 +83,12 @@ def test_scoped_bind_judges_only_its_own_ports():
     assert VL.check(_landing(), _ports(rt=31), scope={"kv3_pv_v1n"})[1]
 
 
+def test_port_of_unknown_type_is_a_finding_in_every_bind():
+    for scope in (None, {"kv3_hub_C"}):
+        rec, errs = VL.check(_landing(), {"vport_EN_0": dict(DQ=104, RT=150, type=None)}, scope=scope)
+        assert _cls(errs) == ["VPORT_TYPE_UNKNOWN"] and rec["ports"]["vport_EN_0"]["judged"]
+
+
 def test_errors_are_never_latency_advisory():
     land = _landing(vq=(50, 49), ret=None)
     for e in VL.check(land, _ports(rt=31))[1]:
@@ -99,7 +105,9 @@ def _binder(dq, rt):
 def test_bind_check_reads_the_bound_parameters():
     assert VL.binder_ports(_binder("104", "150")) == {"vport_EN_0": dict(DQ=104, RT=150, type="kv3_pv_v1n")}
     assert not VL.bind_check(_binder("104", "150"), dict(landing=_landing()))[1]
-    assert _cls(VL.bind_check(_binder("15", "31"), dict(landing=_landing()))[1]) == ["VPORT_RT_LIMIT"]
+    errs = VL.bind_check(_binder("15", "31"), dict(landing=_landing()))[1]
+    assert _cls(errs) == ["VPORT_LIMITS_HELP", "VPORT_RT_LIMIT"] and errs[-1] == VL.HELP.format(n=1)
+    assert "--types" in VL.HELP and "--trial" in VL.HELP and not LP.is_advisory(errs[-1], {})
     empty = _binder("1", "1")
     empty.F.cells = empty.F.cells[1:]
     assert VL.bind_check(empty, dict(landing=[])) == (None, [])
@@ -115,7 +123,7 @@ def test_bind_py_runs_the_check(tmp_path):
     env = dict(a=NS(trial=False), plan_read_sha="p" * 64, B=B, bg=dict(landing=_landing()), rep=rep, out=tmp_path, json=json, only_types_select=lambda a, b: None,
                _fresh_write_text=lambda f, t: wrote.update({f.name: json.loads(t)}))
     exec(re.sub(r"^    ", "", block, flags=re.M), env)
-    assert _cls(B.errors) == ["VPORT_RT_LIMIT"] and rep["vport_limits"]["errors"] == 1
+    assert _cls(B.errors) == ["VPORT_LIMITS_HELP", "VPORT_RT_LIMIT"] and rep["vport_limits"]["errors"] == 1
     assert wrote["bind_vport_limits.json"]["ports"]["vport_EN_0"]["RT"] == 100
     B.errors.clear()
     env.update(a=NS(trial=True), only_types_select=lambda a, b: {"kv3_pv_v1n"})
