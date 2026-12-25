@@ -175,7 +175,7 @@ def drop(f):
     (lambda d: d['slices']['s_1S_C'].pop('finish_to_rb'), 'finish_to_rb'),
     (lambda d: d['slices']['s_1S_C']['rb_to_router'].__setitem__(2, None), 'integer'),
     (lambda d: d['slices']['s_1S_C'].pop('rb_wait_bits'), 'rb_wait_bits'),
-    (lambda d: d['slices']['s_1S_C'].update(rb_wait_bits=13), 'fit at most'),
+    (lambda d: d['slices']['s_1S_C'].update(rb_wait_bits=11), 'fit at most'),
     (lambda d: d['slices']['s_1S_C'].update(rb_wait_bits=10), 'different width'),
     (lambda d: d['slices']['s_0S_C'].update(rb_wait_bits=0), 'without the wait block .*s_0S_C'),
     (lambda d: d['slices']['s_4N_C'].update(rb_to_router=[400, 24, 58, 46, 55]), None),
@@ -194,7 +194,7 @@ def test_too_dense_stops():
         W.waits_for(doc(), SHA, START, others=vs)
 
 
-@pytest.mark.parametrize('bits', [7, 10, 12])
+@pytest.mark.parametrize('bits', [7, 10])
 def test_field(bits):
     w = [0, 1, (1 << bits) - 1, 64, 5]
     body = W.body_bits(w, bits)
@@ -202,6 +202,15 @@ def test_field(bits):
     assert (body << 26) >> 122 & 0x7F == 0 and (body << 26) >> (122 + bits) & 0x7F == 1          # payload186 p[122 + bits k +: bits]
     with pytest.raises(W.LeafWaitError, match=str(1 << bits)):
         W.body_bits([0, 0, 0, 0, 1 << bits], bits)
+
+
+def test_wait_of_1024_is_refused():
+    assert W.body_waits(W.body_bits([1023] * 5, 10), 10) == [1023] * 5
+    with pytest.raises(W.LeafWaitError, match='wait of leaf 2 is 1024'):
+        W.body_bits([0, 0, 1024, 0, 0], 10)
+    for bits in (11, 12):       # a wider field would hold it, the wait block would not
+        with pytest.raises(W.LeafWaitError, match='takes 10 at most'):
+            W.body_bits([0, 0, 1024, 0, 0], bits)
 
 
 def test_line_margin_needs_the_wide_field():
