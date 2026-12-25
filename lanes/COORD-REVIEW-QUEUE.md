@@ -85922,3 +85922,4 @@ intel3: oth-ubuntu-3542211-1798214467.scope
 - OPS-LANE 12:10 PST trend: intel3 scratch2 152409 MB.
 - OPS-LANE 12:11 PST trend: epyc10 scratch2 224903 MB (floor 50 GB), epyc14 scratch2 91928 MB (floor 150 GB). ALARM epyc14 below 90 GB;
 - 2026-12-25 12:11 PST FLEET load table: 2026-12-25T20:11:48Z | intel2 107.91/112 316GB MemAvailable, disk 96% used | epyc7 180.79/96 135GB MemAvailable, disk 99% used | epyc8 66.92/96 653GB MemAvailable, disk 100% used | epyc9 70.74/96 707GB MemAvailable, disk 99% used | epyc10 22.26/96 853GB MemAvailable, disk 98% used | epyc13 76.36/96 278GB MemAvailable, disk 98% used | epyc14 73.08/96 523GB MemAvailable, disk 99% used | intel3 99.27/112 384GB MemAvailable, disk 96% used
+- 2026-12-25 12:12 PST [PLACE-S81-LEAF watch] LIVE
