@@ -107844,3 +107844,14 @@ intel3: ok
 - 2026-12-25 03:11 PST [PLACE-S81-LEAF watch] LIVE
 - 2026-12-25 03:12 PST KIT-WAVE [s81] -> S81 die owner (COORD): 1 event(s): dsdv_slice_c1x_C__t7 FAIL FLOW (INPUT-MISSING: an input is on no host; no retry until the inputs change @stack13_postgen: INPUT-MISSING /srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81) evid epyc10:/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/33aebeb712/items/dsdv_slice_c1x_C__t7/gen/dsdv_slice_c1x_C__t7
 - OPS-LANE 03:12 PST trend: intel3 scratch2 137891 MB.
+- 2026-12-25 03:13 PST FLEET-FIX HOST TABLE 11:13Z (from ot-run --status; read before submitting: existing lane folders only on DRAINING hosts; no kits/binds/routes on intel2 until its scratch2 > 200 GB)
+  | host | admits memory | waiters | scratch2 | new folders |
+  |---|---|---|---|---|
+  | intel2 | 106 GB | 0 | 216 GB free | new folders ok |
+  | epyc7 | 36 GB | 1 (84 GB, oldest 0.0 h) | 142 GB free | new job folders REFUSED (DRAINING) |
+  | epyc8 | 103 GB | 14 (595 GB, oldest 0.1 h) | 177 GB free | new folders ok |
+  | epyc9 | 138 GB | 23 (1033 GB, oldest 0.2 h) | 268 GB free | new folders ok |
+  | epyc10 | 68 GB | 4 (272 GB, oldest 1.7 h) | 207 GB free | new folders ok |
+  | epyc13 | 105 GB | 0 | 122 GB free | new job folders REFUSED (DRAINING) |
+  | epyc14 | 131 GB | 8 (369 GB, oldest 0.0 h) | 161 GB free | new folders ok |
+  | intel3 | 185 GB | 0 | 130 GB free | new job folders REFUSED (DRAINING) |
