@@ -5,13 +5,13 @@
 // EXP_ADD is Z_ADD of the reference plus EXP on top.  HUB_PUB + 2 (HUB_RECIP + 75) and PV_START + R >= HUB_PUB + 2 with it are
 // applied to the reference here, from the published law, not from the r18 text.  PUB_GAP: fault iff PV_START + R < HUB_PUB + gap.
 module tb_attn_cal_r18;
- parameter integer Q=3,D=80,F=92,LAG=0,ADD=0,PAD=0,ZA=0,XA=0,PG=0,OFF=0,ERR=0,MUT=0;   // OFF: D_RL above the 9 bits of the reference: reference with S - OFF, its P0 / P1 later by OFF
+ parameter integer Q=3,D=80,F=92,LAG=0,ADD=0,PAD=0,ZA=0,XA=0,PG=0,OFF=0,ERR=0,SDL=280,MUT=0;   // OFF: D_RL above the 9 bits of the reference: reference with S - OFF, its P0 / P1 later by OFF
  localparam integer S=D+ADD-OFF;localparam bit BIG=S>255;initial if(BIG&&ZA+XA!=0)$fatal(1,"the wide reference has no Z_ADD");
  reg ck=0,rst_n=0;always #1 ck=~ck;reg go=0;reg[13:0] T=0;reg[15:0] ep=0;
  wire[175:0] a,b,w;wire[15:0] ax,at,ae,ac,bx,bt,be,bc;wire ad,av,af,bd,bv,bf,wd,wf;
- qkd_attn_cal_gen_r17 #(.SERVICE_END(1777+PAD),.ZB_ADD(ZA+XA)) u17(.ck(ck),.rst_n(rst_n),.cfg_cal({8'(F),8'(BIG?0:S),8'(Q)}),.go(go),.ctx_t(T),.epoch(ep),.cal(a),.rx_cmd(ax),.tx_first(at),.end_age(ae),.cal_epoch(ac),.done(ad),.valid(av),.fault(af));
+ qkd_attn_cal_gen_r17 #(.SERVICE_END(1777+PAD),.STATUS_DELAY(SDL),.ZB_ADD(ZA+XA)) u17(.ck(ck),.rst_n(rst_n),.cfg_cal({8'(F),8'(BIG?0:S),8'(Q)}),.go(go),.ctx_t(T),.epoch(ep),.cal(a),.rx_cmd(ax),.tx_first(at),.end_age(ae),.cal_epoch(ac),.done(ad),.valid(av),.fault(af));
  qkd_attn_cal_gen_bw #(.G3S2(1),.RX_CMD(2),.STRETCH(1),.SERVICE_END(1777+PAD)) ubw(.ck(ck),.rst_n(rst_n),.cfg_cal({8'(F),9'(S),8'(Q)}),.go(go),.ctx_t(T),.epoch(ep),.cal(w),.rx_cmd(),.tx_first(),.end_age(),.cal_epoch(),.done(wd),.valid(),.fault(wf));
- qkd_attn_cal_gen_r18 #(.MUT(MUT)) u18(.ck(ck),.rst_n(rst_n),.cfg_cal({8'(F),9'(D),8'(Q)}),.cfg_x({10'(PG),32'd0,10'(XA),10'(ZA),10'(PAD),9'(ADD),10'(LAG)}),.go(go),.ctx_t(T),.epoch(ep),.cal(b),.rx_cmd(bx),.tx_first(bt),.end_age(be),.cal_epoch(bc),.done(bd),.valid(bv),.fault(bf));
+ qkd_attn_cal_gen_r18 #(.MUT(MUT)) u18(.ck(ck),.rst_n(rst_n),.cfg_cal({8'(F),9'(D),8'(Q)}),.cfg_x({9'(SDL),10'(PG),32'd0,10'(XA),10'(ZA),10'(PAD),9'(ADD),10'(LAG)}),.go(go),.ctx_t(T),.epoch(ep),.cal(b),.rx_cmd(bx),.tx_first(bt),.end_age(be),.cal_epoch(bc),.done(bd),.valid(bv),.fault(bf));
  integer t,errs=0,n=0,ff=0,ef=0,first=0,need=0,nT=0,x;wire[175:0] r=BIG?w:a;integer d,pvx,rx;
  integer df=0;reg[8*200-1:0] dn;initial begin if($value$plusargs("dump=%s",dn))df=$fopen(dn,"w");repeat(6)@(negedge ck);rst_n=1;repeat(8)@(negedge ck);
   for(t=1;t<=8204;t=t+1)begin go=t<=8192;T=14'(t);ep=16'(t);@(posedge ck);#0.1;

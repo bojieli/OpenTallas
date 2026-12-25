@@ -83,7 +83,7 @@ module tb_hub_lanes;
   if(errs!=0&&fi<0)$display("  job %0d beats %0d %0d time %0d %0d out_age %0d %0d TT %0d fault %b ref %b",c,nb[0],nb[1],t0[0]-ts,t0[1]-ts,oa[0],oa[1],TT,flt,rflt);end endtask
  initial begin
   if(!$value$plusargs("seed=%d",seed))seed=1;if($value$plusargs("cf=%d",CF))begin end if($value$plusargs("tx=%d",TX))begin end if($value$plusargs("miss=%d",miss))begin end if(!$value$plusargs("f=%d",fi))fi=-1;if(!$value$plusargs("d=%d",fd))fd=0;if(!$value$plusargs("late=%h",late))late=0;if(!$value$plusargs("ord=%d",od))od=-1;
-  for(i=0;i<NF;i=i+1)v[i]=0;
+  for(i=0;i<NF;i=i+1)v[i]=0;v[KVHB_STATUS_DELAY]=280;
   for(p=0;p<2;p=p+1)begin TD[p]=rnd(100,125);FD[p]=rnd(90,190);JG[p]=3;H[p]=0;
    for(i=0;i<16;i=i+1)if((i/4)%2==p)begin RQ[i]=rnd(40,70);VP[i]=rnd(100,110);RL[i]=rnd(60,80);if(RQ[i]+VP[i]+RL[i]+F6>H[p])H[p]=RQ[i]+VP[i]+RL[i]+F6;end end
   // both pairs end together: the shorter one gets a later first input age (longer common pads would do the same)
@@ -92,7 +92,7 @@ module tb_hub_lanes;
    for(j=0;j<4;j=j+1)v[13+4*p+j]=mx-(H[p]+TD[p]+JG[p]+RH[4*p+j]+F6);
    for(i=0;i<16;i=i+1)if((i/4)%2==p)begin VB[i]=H[p]+TD[p]-RQ[i]-VP[i];EL[i]=($test$plusargs("longe"))?rnd(1,30):rnd(130,220);v[21+i]=H[p]+TD[p]-F8-EL[i];v[37+i]=H[p]-(RQ[i]+VP[i]+RL[i]+F6);end end
   TT=mx-(H[0]+TD[0]+JG[0])+6+TX;
-  for(i=0;i<NF;i=i+1)if(v[i]<0||v[i]>511||(i>=13&&i<21&&v[i]>63)||(i>=37&&v[i]>63)||(i>=21&&i<37&&v[i]>511))begin $display("HUB_LANES RANGE seed=%0d field %0d = %0d",seed,i,v[i]);$finish;end
+  for(i=0;i<NF;i=i+1)if(v[i]<0||v[i]>511||(i>=13&&i<21&&v[i]>63)||(i>=37&&i<53&&v[i]>63)||(i>=21&&i<37&&v[i]>511))begin $display("HUB_LANES RANGE seed=%0d field %0d = %0d",seed,i,v[i]);$finish;end
   if(fi>=0)begin if(v[fi]+fd<0)fd=-fd;v[fi]=v[fi]+fd;end
   repeat(8)@(negedge ck);por_n=1;repeat(8)@(negedge ck);
   for(j=0;j<96;j=j+1)begin i=(j==od)?j+1:(j==od+1&&od>=0)?j-1:j;   // +ord=N: words N and N + 1 swapped

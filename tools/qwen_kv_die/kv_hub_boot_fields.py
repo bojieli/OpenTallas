@@ -29,6 +29,7 @@ def _table():
     t += [(f'RET_PAD.{s}_{k}', 0, 63) for s in STACKS for k in range(4)]
     t += [('HUB_START_DLY', 0, 255), ('PV_LAG', -512, 511), ('D_RL_ADD', 0, 511), ('SERVICE_PAD', 0, 1023), ('Z_ADD', 0, 1023), ('EXP_ADD', 0, 1023)]    # qkd_kv_hub_start, qkd_kvs_attn_r18
     t += [(f'STACK_ADD.{s}', 0, 255) for s in STACKS] + [('PUB_GAP', 0, 1023)]
+    t += [('STATUS_DELAY', 213, 511)]          # STATUS leaves this long after the RESULT run: longest fault lane into qkd_kvs_attn + 21; the link uses the same number
     return tuple(t)
 
 
@@ -69,14 +70,15 @@ def merge(words, values):
     return [w | u << 40 for w, u in zip(words, pack(values))] + [words[-1]]
 
 
-ATTN = tuple(f[0] for f in FIELDS if f[0] in ('HUB_START_DLY', 'PV_LAG', 'D_RL_ADD', 'SERVICE_PAD', 'Z_ADD', 'EXP_ADD', 'PUB_GAP') or f[0].startswith('STACK_ADD'))
+ATTN = tuple(f[0] for f in FIELDS if f[0] in ('HUB_START_DLY', 'PV_LAG', 'D_RL_ADD', 'SERVICE_PAD', 'Z_ADD', 'EXP_ADD', 'PUB_GAP', 'STATUS_DELAY') or f[0].startswith('STACK_ADD'))
 JOIN_REF, RESULT_FIX = 2, 6
 PAD_FIX, E_FIX, FIA_FIX = 3, 5, 1          # qkd_kv_lane_ring NB 6 / NB 9, control tile pin register (measured in tb_hub_lanes.sv)
 
 
 def derive(tab):
     """lane table of a released plan -> ({field: value}, facts).  Registered cycles pin to pin:
-    pair[p]: trunk, flag, join, sum_depth, rh {a0, a1, b0, b1};  port['WS_0'..]: rq, vport, ret, vb, e;  ahub: ap {WS..}, fr.
+    pair[p]: trunk, flag, join, sum_depth, rh {a0, a1, b0, b1};  port['WS_0'..]: rq, vport, ret, vb, e;  ahub: ap {WS..}, fr;
+    stack[WS..]: qi0 (command lane of slice 0), xo (all score lanes to the control), token (all token lanes);  hxk (controller).
     sum_depth: registers of the slowest bank sum (command lane + sum lane) more than the join go of the same pair has
     (rtl/test/kv_pvalign_join/join_paths.py counts both lanes in the bound netlist).  JOIN_GO covers JOIN_GO - 1 of them: 2 with a
     sum lane ts0 of depth 2 adds the old sum and nothing faults, so the table has to say the depth and a smaller JOIN_GO stops.
@@ -113,6 +115,20 @@ def derive(tab):
     if tab['attn']['D_RL_ADD'] != add:
         err.append(f'D_RL_ADD {tab["attn"]["D_RL_ADD"]}, the result lanes give {add}')
     v.update({f'AP_OFS.{s}': tab['ahub']['ap'][s] for s in STACKS}, FR_OFS=tab['ahub']['fr'], **{n: tab['attn'][n] for n in ATTN})
+    # scores and tokens at the farthest stack (KV-PC-LDPR, hub bench with the real controller, 2026-12-25): one edge less faults
+    st = tab.get('stack') or {}
+    if set(st) != set(STACKS) or type(tab.get('hxk')) is not int:
+        err.append('stack {WS WN ES EN: qi0, xo, token} and hxk are required for D_QK and Z_ADD')
+    else:
+        qk = {q: tab['hxk'] + st[q]['qi0'] + st[q]['xo'] - 27 - v[f'STACK_ADD.{q}'] for q in STACKS}
+        za = {q: st[q]['qi0'] + st[q]['token'] - 12 for q in STACKS}                  # measured for WS (STACK_ADD 0)
+        facts['D_QK'] = max(qk.values())
+        facts['OT_KV_QK_CHAIN_ADD'] = facts['D_QK'] - (3 + tab['hxk'] - 13)          # calendar_d_qk without the chains
+        facts['D_QK per stack'], facts['Z_ADD at least'] = qk, max(za.values())
+        if v['Z_ADD'] < max(za.values()):
+            err.append(f'Z_ADD {v["Z_ADD"]}, the token lanes need {max(za.values())}')
+        if not 0 <= facts['D_QK'] <= 255:
+            err.append(f'D_QK = {facts["D_QK"]} not in 0..255')
     # a reset must outlast every ring with its lane behind or in front of it (the rings have no reset)
     need = {n: max(v[f'RET_PAD.{n}'] + PAD_FIX + port[n]['vport'] + port[n]['ret'], v[f'E_DLY.{n}'] + E_FIX + port[n]['e']) for n in port}
     need.update({f'result.pair{p}.{n}': v[f'RH_PAD.pair{p}.{n}'] + PAD_FIX + pair[p]['rh'][n] for p in (0, 1) for n in pair[p]['rh']})

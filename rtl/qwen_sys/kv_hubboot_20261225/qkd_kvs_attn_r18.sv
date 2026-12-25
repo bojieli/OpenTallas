@@ -26,14 +26,13 @@ module qkd_attn_cal_gen_r18 #(
  parameter integer F_DLY=127,
  parameter integer SERVICE_END=1777,
  parameter integer NV9=16,
- parameter integer STATUS_DELAY=0,   // KV-RETIRE: compiler-priced STATUS tail (end += STATUS_DELAY); service/result unchanged
  parameter integer ZB_ADD=0,         // DIE-KV-97 / KV-TRANSPORT-FIX 11-09: Z base later by the bound ASTK chain (last-EP arrival) + the
                                      // never-applied ASTK expansion gap; bind hook kv_ep_offset_regen.py; 0 = the as-built timing
  parameter integer MUT=0
 )(
  input wire ck,rst_n,
  input wire [24:0] cfg_cal,
- input wire [90:0] cfg_x,              // {PUB_GAP 10, STACK_ADD EN ES WN WS 4 x 8, EXP_ADD 10, Z_ADD 10, SERVICE_PAD 10, D_RL_ADD 9, PV_LAG 10 signed}, static
+ input wire [99:0] cfg_x,              // {STATUS_DELAY 9 (KV-RETIRE tail: STATUS waits for the longest fault lane), PUB_GAP 10, STACK_ADD EN ES WN WS 4 x 8, EXP_ADD 10, Z_ADD 10, SERVICE_PAD 10, D_RL_ADD 9, PV_LAG 10 signed}, static
  input wire go,
  input wire [13:0] ctx_t,
  input wire [15:0] epoch,
@@ -47,15 +46,15 @@ module qkd_attn_cal_gen_r18 #(
  localparam integer PUB_D=(MUT==16)?73:75;    // HUB_PUB - HUB_RECIP
  localparam [15:0] ZB_BASE=16'd265+ZB_ADD;   // ZB_ADD 0: 16'd265, the as-built Z base
  reg [24:0] cfg_q;reg [11:0] k_dr,k_po0,k_po1;reg [15:0] k_lm,k_rl;reg cfg_bad;
- reg [90:0] x_q;reg [15:0] k_zb,k_exp,k_pg;reg [15:0] k_pvo,k_se,k_tx,k_en;reg [9:0] k_dr0;
+ reg [99:0] x_q;reg [15:0] k_zb,k_exp,k_pg;reg [15:0] k_pvo,k_se,k_tx,k_en;reg [9:0] k_dr0;
  wire signed [9:0] c_pl=(MUT==9)?10'sd0:x_q[9:0];wire [8:0] c_da=(MUT==10)?9'd0:x_q[18:10];
- wire [9:0] c_sp=(MUT==11)?10'd0:x_q[28:19],c_za=(MUT==12)?10'd0:x_q[38:29],c_xa=(MUT==13)?10'd0:x_q[48:39],c_pg=(MUT==15)?10'd0:x_q[90:81];
+ wire [9:0] c_sp=(MUT==11)?10'd0:x_q[28:19],c_za=(MUT==12)?10'd0:x_q[38:29],c_xa=(MUT==13)?10'd0:x_q[48:39],c_pg=(MUT==15)?10'd0:x_q[90:81];wire [8:0] c_sd=(MUT==19)?9'd213:x_q[99:91];  // MUT 19 (bench only): the old constant
  wire [7:0] c_dq=cfg_q[7:0],c_fd=cfg_q[24:17];wire [8:0] c_dr=(MUT==17)?{1'b0,cfg_q[15:8]}:cfg_q[16:8];  // MUT 17 (bench only): D_RL bit 8 dropped
  always @(posedge ck)begin
   cfg_q<=cfg_cal;x_q<=cfg_x;
   k_zb<=ZB_BASE+16'(11'(c_za)+11'(c_xa));k_exp<=16'd15+16'(c_xa);k_pg<=k_rl-16'(c_pg);
   k_dr0<=10'(c_dr)+10'(c_da);k_se<=16'(SERVICE_END-48)+16'(c_sp);k_pvo<=16'(c_pl)-16'd64;
-  k_tx<=16'(TXF)+16'(c_sp);k_en<=16'(TXF+34+STATUS_DELAY)+16'(c_sp);
+  k_tx<=16'(TXF)+16'(c_sp);k_en<=16'(TXF+34)+16'(c_sd)+16'(c_sp);
   k_dr<=12'(k_dr0);
   k_po0<=12'd153+12'(k_dr0);
   k_po1<=12'd137+12'(k_dr0);
@@ -181,7 +180,7 @@ module qkd_attn_cal_gen_r18 #(
  end
 endmodule
 
-module qkd_kvs_attn_r18 #(parameter integer MUT=0,parameter integer NIS=24,parameter integer RETIRE_STATIC=0,parameter integer STATUS_DELAY=0,parameter integer ZB_ADD=0,parameter integer FR_LEAD=0)(
+module qkd_kvs_attn_r18 #(parameter integer MUT=0,parameter integer NIS=24,parameter integer RETIRE_STATIC=0,parameter integer ZB_ADD=0,parameter integer FR_LEAD=0)(
     input wire ck,
     input wire rst_n,
     input wire [0:0] ufs_WS,
@@ -216,7 +215,7 @@ module qkd_kvs_attn_r18 #(parameter integer MUT=0,parameter integer NIS=24,param
     input wire [109:0] i_ctl,
     input wire [NIS-1:0] issue_c,
     input wire [2:0] run_c,
-    input wire [90:0] cfg_x
+    input wire [99:0] cfg_x
 );
     localparam integer NRV=19;
     wire [7:0] attn_root__cfg_pv_lead = i_ctl[7:0];
@@ -247,6 +246,11 @@ module qkd_kvs_attn_r18 #(parameter integer MUT=0,parameter integer NIS=24,param
     wire [15:0] w_root__age,w_root__ep;wire [5:0] w_root__layer;wire [13:0] w_root__ctx;wire [175:0] w_root__cal;
     qkd_attn_fault_root_r17 #(.ND(8), .NC(4), .MUT(MUT)) u_afr (.ck(ck), .rst_n(rst_n),
         .d({uff, ufp1, ufp0, ufh, ufs_EN, ufs_ES, ufs_WN, ufs_WS}), .c({ufk_EN, ufk_ES, ufk_WN, ufk_WS}), .unit_fault(w_afr__unit_fault));
+    // KV-HG 2026-12-25: a unit fault that comes in while a layer runs is held until reset.  The result face holds it only up to the end
+    // of the service; a 1-cycle fault in the wait for STATUS would be forgotten and STATUS would report success.  Outside a layer
+    // nothing is held, as before.  MUT 20 (bench only): not held.
+    wire w_busy;reg uf_h;
+    always @(posedge ck or negedge rst_n)if(!rst_n)uf_h<=1'b0;else if(w_busy&&(|w_afr__unit_fault)&&MUT!=20)uf_h<=1'b1;
     qkd_native_attention_programme_r17 #(.MUT(MUT), .NIS(NIS), .NRV(NRV), .RETIRE_STATIC(RETIRE_STATIC)) u_attn (.ck(ck), .rst_n(rst_n), .issue(issue_c), .run(run_c),
         .fused_program_capability(attn__fused_program_capability), .authority_valid(attn__authority_valid),
         .authority_epoch(attn__authority_epoch), .authority_token(attn__authority_token), .authority_position(attn__authority_position),
@@ -258,9 +262,9 @@ module qkd_kvs_attn_r18 #(parameter integer MUT=0,parameter integer NIS=24,param
         .request_position(w_attn__request_position), .request_calendar(w_attn__request_calendar), .q_valid(w_attn__q_valid),
         .q_beat(w_attn__q_beat), .q_data(w_attn__q_data), .result_valid(w_face__result_valid), .result_beat(w_face__result_beat),
         .result_data(w_face__result_data), .result_epoch(w_face__result_epoch), .result_layer(w_face__result_layer),
-        .result_done(w_face__result_done), .service_fault(w_face__service_fault), .result_reserved(), .busy(), .fault(), .age(),
+        .result_done(w_face__result_done), .service_fault(w_face__service_fault | uf_h), .result_reserved(), .busy(w_busy), .fault(), .age(),
         .prg_l(prg));
-    qkd_attn_cal_gen_r18 #(.G3S2(1), .RX_CMD(2), .TX_SHIFT(1), .SERVICE_END(1777), .D_QK(255), .D_RL(511), .F_DLY(127), .STATUS_DELAY(STATUS_DELAY), .ZB_ADD(ZB_ADD), .MUT(MUT))
+    qkd_attn_cal_gen_r18 #(.G3S2(1), .RX_CMD(2), .TX_SHIFT(1), .SERVICE_END(1777), .D_QK(255), .D_RL(511), .F_DLY(127), .ZB_ADD(ZB_ADD), .MUT(MUT))
         u_attn_cal (.ck(ck), .rst_n(rst_n), .cfg_x(cfg_x), .cfg_cal({attn_cal__cfg_cal__0, attn_cal__cfg_cal__1, attn_cal__cfg_cal__2}),
         .go(attn_cal__go), .ctx_t(attn_cal__ctx_t), .epoch(attn__authority_epoch), .cal(w_attn_cal__cal), .rx_cmd(w_attn_cal__rx_cmd),
         .tx_first(w_attn_cal__tx_first), .end_age(w_attn_cal__end_age), .cal_epoch(), .done(), .valid(), .fault());
@@ -296,7 +300,7 @@ module qkd_kvs_attn_r18 #(parameter integer MUT=0,parameter integer NIS=24,param
     assign arh = w_face__hdr_l;
 endmodule
 
-module qkd_kvs_attn_fl_r18 #(parameter integer MUT=0, parameter integer RETIRE_STATIC=0, parameter integer STATUS_DELAY=0, parameter integer ZB_ADD=0, parameter integer FR_LEAD=0) (
+module qkd_kvs_attn_fl_r18 #(parameter integer MUT=0, parameter integer RETIRE_STATIC=0, parameter integer ZB_ADD=0, parameter integer FR_LEAD=0) (
     input wire ck, input wire rst_n,
     input wire ufs_WS, input wire ufs_WN, input wire ufs_ES, input wire ufs_EN,
     input wire ufh, input wire ufp0, input wire ufp1, input wire uff,
@@ -307,7 +311,7 @@ module qkd_kvs_attn_fl_r18 #(parameter integer MUT=0, parameter integer RETIRE_S
     output wire [164:0] ahs, output wire [536:0] prg,
     output wire [47:0] acal_WS, output wire [47:0] acal_WN, output wire [47:0] acal_ES, output wire [47:0] acal_EN,
     output wire [7:0] arh, input wire [109:0] i_ctl,
-    input wire [90:0] cfg_x                                    // hub_C boot fields, as qkd_attn_cal_gen_r18
+    input wire [99:0] cfg_x                                    // hub_C boot fields, as qkd_attn_cal_gen_r18
 );
     localparam integer NIS = 24;
     wire [533:0] fl_land__fin;
@@ -318,7 +322,7 @@ module qkd_kvs_attn_fl_r18 #(parameter integer MUT=0, parameter integer RETIRE_S
     always @(posedge ck) fl_iss_c <= {NIS{i_ctl[34]}};
     (* keep = "true", dont_touch = "true" *) reg [2:0] fl_run_c;
     always @(posedge ck) fl_run_c <= {3{i_ctl[35]}};
-    qkd_kvs_attn_r18 #(.MUT(MUT), .NIS(NIS), .RETIRE_STATIC(RETIRE_STATIC), .STATUS_DELAY(STATUS_DELAY), .ZB_ADD(ZB_ADD), .FR_LEAD(FR_LEAD)) u_core (.ck(ck), .rst_n(rst_n), .ufs_WS(ufs_WS), .ufs_WN(ufs_WN), .ufs_ES(ufs_ES),
+    qkd_kvs_attn_r18 #(.MUT(MUT), .NIS(NIS), .RETIRE_STATIC(RETIRE_STATIC), .ZB_ADD(ZB_ADD), .FR_LEAD(FR_LEAD)) u_core (.ck(ck), .rst_n(rst_n), .ufs_WS(ufs_WS), .ufs_WN(ufs_WN), .ufs_ES(ufs_ES),
         .ufs_EN(ufs_EN), .ufh(ufh), .ufp0(ufp0), .ufp1(ufp1), .uff(uff), .ufk_WS(ufk_WS), .ufk_WN(ufk_WN), .ufk_ES(ufk_ES),
         .ufk_EN(ufk_EN), .d2d__srx(d2d__srx), .d2d__rx_payload(d2d__rx_payload), .d2d__att_tx_slot(d2d__att_tx_slot),
         .d2d__att_tx_kind(d2d__att_tx_kind), .d2d__att_tx_beat(d2d__att_tx_beat), .fin(fl_land__fin),

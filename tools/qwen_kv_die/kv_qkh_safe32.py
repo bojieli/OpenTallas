@@ -41,9 +41,18 @@ def capture_hxk():
     return KST.hxk(13 + data_edges())
 
 
+def token_chain_add(environ=None):
+    """OT_KV_QK_CHAIN_ADD: extra edges until the last stack has all scores when the token chain has link stations (hub_C n30,
+    measured by the hub bench).  One source for the calendar compiler and the age word of the boot image; default 0."""
+    v = int((os.environ if environ is None else environ).get('OT_KV_QK_CHAIN_ADD') or 0)
+    if not 0 <= v <= 255:
+        raise ValueError(f'OT_KV_QK_CHAIN_ADD {v} not in 0..255')
+    return v
+
+
 def calendar_d_qk(issue_age, base_consume=34):
     # Fetch/issue age is unchanged. Only the post-issue score path moves.
-    return KST.d_qk(issue_age - base_consume + data_edges())
+    return KST.d_qk(issue_age - base_consume + data_edges()) + token_chain_add()
 
 
 def configure(views, rtl):

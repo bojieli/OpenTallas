@@ -57,7 +57,7 @@ def bounds(path=BOOTAGE):
 
 
 # boot-age modules of the narrow (WIDE=0) and wide (WIDE=1, tools/qwen_kv_die/kv_bootage.py SUCC) successor sets
-WIDE_MODS = {"qkd_kv_die_cfg_aw", "qkd_attn_cal_gen_bw", "ot_qwen_tp8_pv_wide_ctl_tbfw"}
+WIDE_MODS = {"qkd_kv_die_cfg_aw", "qkd_attn_cal_gen_bw", "ot_qwen_tp8_pv_wide_ctl_tbfw", "ot_qwen_tp8_pv_wide_ctl_tbfl"}
 NARROW_MODS = {"qkd_kv_die_cfg_a", "qkd_attn_cal_gen_b", "ot_qwen_tp8_pv_wide_ctl_tb", "ot_qwen_tp8_pv_wide_ctl_tbf"}
 
 
@@ -88,7 +88,7 @@ def regen(ctx):
             change["RT"] = rt
             if dq != 15:                    # OT_KV_VPORT_DQ; 15 = the RTL default, record and parameters unchanged
                 change["DQ"] = dq
-        if (re.fullmatch(r"ot_qwen_tp8_pv_wide_ctl_tbf(?:_p)?", c.module)
+        if (re.fullmatch(r"ot_qwen_tp8_pv_wide_ctl_tbf(?:_p|l)?", c.module)
                 or re.fullmatch(r"qkd_pvw_die_t(?:_f)?_b[af]", c.module)) and "FIRST_INPUT_AGE" in available:
             change["FIRST_INPUT_AGE"] = fia
         if change:
