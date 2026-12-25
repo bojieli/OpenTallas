@@ -214,23 +214,42 @@ def test_install_appends_last_and_once(tmp_path, monkeypatch):
     assert (tmp_path / "loop_strip.tcl").read_text() == TCL
 
 
-# mock block: seated inverter a, seated b (stays), movable c; repair_design makes all three wider
+# mock block: seated inverters a (FIRM) and b (LOCKED), movable c, hard block r; repair_design gives a a wider, b a narrower and c a wider master
 SEAT = """
 proc estimate_parasitics args {}
-foreach {m w} {INVx8 540 CKINVDCx20 1080 RAM 90000} { proc $m {op} "switch -- \\$op { getName { return $m } getWidth { return $w } isBlock { return [expr {{$m} eq {RAM}}] } }" }
-array set M {a INVx8 b CKINVDCx20 c INVx8 r RAM}; array set S {a FIRM b LOCKED c PLACED r FIRM}
-foreach k {a b c r} { proc $k {op {v {}}} "global M S SWAPOK; switch -- \\$op { getName { return $k } getMaster { return \\$M($k) } getPlacementStatus { return \\$S($k) } swapMaster { if {!\\$SWAPOK} { return 0 }; set M($k) \\$v; return 1 } }" }
+foreach {m} {INVx8 CKINVDCx20 INVx1 RAM} { proc $m {op} "switch -- \\$op { getName { return $m } isBlock { return \\[string equal $m RAM\\] } }" }
+array set M {a INVx8 b INVx8 c INVx8 r RAM}; array set S {a FIRM b LOCKED c PLACED r FIRM}; array set X {a 0 b 810 c 1620 r 9000}
+foreach k {a b c r} { proc $k {op {v {}}} "global M S X SWAPOK; switch -- \\$op { getName { return $k } getMaster { return \\$M($k) } getPlacementStatus { return \\$S($k) } getLocation { return \\"\\$X($k) 0\\" } getOrient { return R0 } getITerms { return {${k}_in ${k}_out} } swapMaster { if {!\\$SWAPOK} { return 0 }; set M($k) \\$v; return 1 } }" }
+foreach k {a b c r} { proc ${k}_in {op} "switch -- \\$op { isOutputSignal { return 0 } getNet { return net } }"; proc ${k}_out {op} "switch -- \\$op { isOutputSignal { return 1 } getNet { return net_$k } }"; proc net_$k {op} "return n_$k" }
 proc net {op args} { switch -- $op { getSigType { return SIGNAL } getId { return 1 } default { return 0 } } }
 proc end {op} { return net }
 proc blk {op} { return [expr {$op eq "getInsts" ? {a b c r} : {}}] }
-proc repair_design args { global M; foreach k {a c} { set M($k) CKINVDCx20 } }
+proc repair_design args { global M; set M(a) CKINVDCx20; set M(b) INVx1; set M(c) CKINVDCx20 }
+proc report_check_types args { puts "CHECK $args" }
 """
 
 
-def test_a_seated_cell_grown_by_the_repair_goes_back_and_a_movable_one_does_not():
-    out = run(SEAT + "set SWAPOK 1; puts [ls_repair blk end]; puts \"$M(a) $M(b) $M(c)\"")
-    assert out == ["OT_LOOP_STRIP 1 seated cells grown by the repair put back to their size", "1", "INVx8 CKINVDCx20 CKINVDCx20"]
+def test_seated_cells_go_back_to_their_master_and_a_movable_one_does_not():
+    out = run(SEAT + "set SWAPOK 1; set s [ls_seated blk]; puts [ls_repair blk end]; puts \"$M(a) $M(b) $M(c)\"; ls_reseat_report preplace $::ls_back; ls_seat_check preplace $s")
+    assert out == ["1", "INVx8 INVx8 CKINVDCx20", "OT_LOOP_STRIP preplace: 2 seated cells keep their size against the repair's wish",
+                   "OT_LOOP_STRIP_SEATED a INVx8 (wanted CKINVDCx20)", "CHECK -violators -max_slew -max_capacitance -net n_a",
+                   "OT_LOOP_STRIP_SEATED b INVx8 (wanted INVx1)", "CHECK -violators -max_slew -max_capacitance -net n_b",
+                   "OT_LOOP_STRIP preplace: 2 seated cells unchanged (master, position, orientation)"]
 
 
-def test_a_seated_cell_that_cannot_go_back_fails_the_trial():
-    assert "cannot go back" in run(SEAT + "set SWAPOK 0; catch {ls_repair blk end} e; puts $e")[0]
+def test_a_seated_cell_that_cannot_go_back_fails_the_repair():
+    assert run(SEAT + "set SWAPOK 0; puts [catch {ls_repair blk end} e]; puts [string match {*seated cell a cannot go back from CKINVDCx20 to INVx8*} $e]") == ["1", "1"]
+
+
+@pytest.mark.parametrize("change", ["set M(a) CKINVDCx20", "set M(b) INVx1", "set X(b) 864"])
+def test_the_end_check_stops_on_a_changed_seated_cell(change):
+    assert run(SEAT + f"set s [ls_seated blk]; {change}; puts [catch {{ls_seat_check cts $s}} e]; puts [string match {{*1 seated cells changed*}} $e]") == ["1", "1"]
+
+
+def test_the_end_check_ignores_movable_cells_and_blocks():
+    assert run(SEAT + "set s [ls_seated blk]; set M(c) INVx1; set X(c) 0; set X(r) 0; puts [catch {ls_seat_check cts $s}]")[-1] == "0"
+
+
+def test_ot_loop_strip_ends_with_the_check():
+    body = TCL[TCL.index("proc ot_loop_strip {tag}"):]
+    assert body.index("set seated [ls_seated $blk]") < body.index("[ls_apply $blk $runs 1]") < body.index("ls_seat_check $tag $seated")

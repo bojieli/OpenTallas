@@ -169,26 +169,57 @@ proc ls_remove {blk names} {
 }
 # LOOPSTRIP-FIRM 12-25 (kv3_sys_c DPL-0033, 8 overlaps in 4 landing u_dsel): the preplace call runs AFTER the FIRM size lock and the overlap
 # release of face_flops_release.tcl.  Its repair_design made seated INVx8 (0.54 um, seats 0.81 um apart) CKINVDCx20 in place; DPL cannot
-# move a FIRM cell.  Seated std cells the repair made WIDER go back to their master, inside the ECO, so the trial is judged with them.
-# lst = {inst master width} at the start; the nets stay bufferable (no dont_touch).
+# move a FIRM cell.  Every seated std cell the repair gave another master goes back to its own, inside the ECO, so the trial is judged
+# with it; the nets stay bufferable (no dont_touch).  ot_loop_strip compares all seated cells once more at its end and stops on any
+# difference in master, position or orientation (so no new overlap between two seated cells can come from this step).
+# -> {inst name master x y orient} per seated std cell
 proc ls_seated {blk} {
   set out {}
   foreach i [$blk getInsts] {
     if {[$i getPlacementStatus] ni {FIRM LOCKED}} continue
     set m [$i getMaster]
-    if {![$m isBlock]} { lappend out [list $i $m [$m getWidth]] }
+    if {![$m isBlock]} { lappend out [list $i [$i getName] $m {*}[$i getLocation] [$i getOrient]] }
   }
   return $out
 }
-proc ls_unseat_growth {lst} {
-  set n 0
-  foreach e $lst {
-    lassign $e i m w
-    if {[[$i getMaster] getWidth] <= $w} continue
-    if {![$i swapMaster $m]} { error "OT_LOOP_STRIP: seated cell [$i getName] cannot go back to [$m getName]" }
-    incr n
+# -> {inst name own_master wanted_master} per cell put back
+proc ls_reseat {seated} {
+  set back {}
+  foreach e $seated {
+    lassign $e i nm m
+    set now [[$i getMaster] getName]
+    if {$now eq [$m getName]} continue
+    if {![$i swapMaster $m]} { error "OT_LOOP_STRIP: seated cell $nm cannot go back from $now to [$m getName]" }
+    lappend back [list $i $nm [$m getName] $now]
   }
-  return $n
+  return $back
+}
+proc ls_seat_check {tag seated} {
+  set bad {}
+  foreach e $seated {
+    lassign $e i nm m x y o
+    if {[[$i getMaster] getName] ne [$m getName] || [list {*}[$i getLocation]] ne [list $x $y] || [$i getOrient] ne $o} {
+      lappend bad "$nm [$m getName] ($x $y $o) -> [[$i getMaster] getName] ([$i getLocation] [$i getOrient])"
+    }
+  }
+  if {[llength $bad]} { error "OT_LOOP_STRIP $tag: [llength $bad] seated cells changed: [join [lrange $bad 0 7] {; }]" }
+  puts "OT_LOOP_STRIP $tag: [llength $seated] seated cells unchanged (master, position, orientation)"
+}
+# the repair wanted another size for these cells and did not get it: names, sizes, and the slew / load violations left on their output nets
+proc ls_reseat_report {tag back} {
+  if {![llength $back]} return
+  puts "OT_LOOP_STRIP $tag: [llength $back] seated cells keep their size against the repair's wish"
+  set k 0
+  foreach e $back {
+    lassign $e i nm own want
+    if {[incr k] > 40} { puts "OT_LOOP_STRIP_SEATED ... [expr {[llength $back] - 40}] more"; break }
+    puts "OT_LOOP_STRIP_SEATED $nm $own (wanted $want)"
+    foreach t [$i getITerms] {
+      set n [$t getNet]
+      if {![$t isOutputSignal] || $n eq "NULL"} continue
+      if {[catch {report_check_types -violators -max_slew -max_capacitance -net [$n getName]} err]} { puts "OT_LOOP_STRIP_SEATED slew / load of [$n getName] not read: $err" }
+    }
+  }
 }
 # repair_design on the nets of the stripped runs' end pins only (every other net dont_touch for the call)
 proc ls_repair {blk ends} {
@@ -207,10 +238,9 @@ proc ls_repair {blk ends} {
   set masked {}
   foreach n [$blk getNets] { if {[dict exists $keep [$n getId]] || [$n isDoNotTouch]} continue; $n setDoNotTouch 1; lappend masked $n }
   set seated [ls_seated $blk]
-  set rc [catch {estimate_parasitics -placement; repair_design {*}$args; set back [ls_unseat_growth $seated]; estimate_parasitics -placement} err opts]
+  set rc [catch {estimate_parasitics -placement; repair_design {*}$args; set ::ls_back [ls_reseat $seated]; estimate_parasitics -placement} err opts]
   foreach n $masked { $n setDoNotTouch 0 }
   if {$rc} { return -options $opts $err }
-  if {$back} { puts "OT_LOOP_STRIP $back seated cells grown by the repair put back to their size" }
   return [dict size $keep]
 }
 # runs whose failing endpoint reads worse than before the strip (now = ls_slacks; an endpoint no longer listed passes)
@@ -237,6 +267,7 @@ proc ls_metrics {} { return [list [sta::worst_slack -max] [sta::total_negative_s
 proc ls_trial {blk runs tol} {
   set names [dict create]; set ends {}
   foreach r $runs { foreach n [lindex $r 0] { dict set names $n 1 }; foreach e [lindex $r 1] { lappend ends $e } }
+  set ::ls_back {}
   odb::dbDatabase_beginEco $blk
   set n [ls_remove $blk [dict keys $names]]
   set nets 0
@@ -285,10 +316,13 @@ proc ot_loop_strip {tag} {
     return 0
   }
   lassign $sel np runs nd
+  set seated [ls_seated $blk]
   lassign [ls_apply $blk $runs 1] n nets back trials
   set m1 [ls_metrics]
   puts [format "OT_LOOP_STRIP %s: failing_paths %d loop_segments %d removed %d runs_kept_original %d trials %d macro_detours_kept %d repaired_nets %d excess_um %s wns %.2f -> %.2f tns %.2f -> %.2f" \
           $tag $np [llength $runs] $n $back $trials $nd $nets [ls_env OT_LOOP_STRIP_EXCESS_UM 200] \
           [lindex $m0 0] [lindex $m1 0] [lindex $m0 1] [lindex $m1 1]]
+  if {$n} { ls_reseat_report $tag $::ls_back }
+  ls_seat_check $tag $seated
   return $n
 }
