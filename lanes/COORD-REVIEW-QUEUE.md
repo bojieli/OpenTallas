@@ -84979,3 +84979,4 @@ intel3: ok
 - 2026-12-25 08:27 PST [PLACE-S81-LEAF watch] LIVE
 - 2026-12-25 08:27 PST DIED [S81-LEAF-LIBS] ot-run otrun-mighty-parakeet-3687958 on mighty-parakeet: rc=78 after 5 s, ended 16:27:20, log /srv/opentallas-scratch2/claude/S81-LEAF-LIBS/new/dsdv_bksel_q/ot.log, cmd: --mem 24 --threads 2 --disk 4 --hosts epyc13 --strict-host --dir /srv/opentallas-scratch2/claude/S81-LEAF-LIBS/new/dsdv_bksel_q -- bash /srv | class=NOT-RUN cause=NOT-RUN SETUP: NOT-RUN SETUP missing script /srv/opentallas-scratch2/claude/S81-LEAF-LIBS/tools/corelib.sh
 - OPS-LANE 08:28 PST trend: epyc10 scratch2 129760 MB (floor 50 GB), epyc14 scratch2 130393 MB (floor 150 GB).
+- OPS-LANE 08:29 PST trend: intel3 scratch2 109557 MB.
