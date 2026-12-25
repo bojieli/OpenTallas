@@ -107187,3 +107187,4 @@ intel3: ok
 - 2026-12-25 00:44 PST ALERT [OT-TOOLS-SYNC -> COORD] runtime sync FAILED, rt/current stays f9e6f537a417: RuntimeError: /srv/opentallas-scratch2/claude/rt: 98 GB free < 100 GB (OT_RT_MIN_FREE_GB); nothing written (pruned 0)
 - 2026-12-25 00:44 PST FLEET hourly rt/current promotion: f9e6f537a417 -> d9673cca7f60 (rc 1); lanes that asked: STACK-TOOLS (9b4e183fc539), TOOL-CHECKS, KV-AREA-HUB
 - 2026-12-25 00:45 PST FLEET epyc13 hourly: dockerd D-state 0 of 220 threads; io PSI avg10=9.56 avg60=9.61; load 110.08
+- 2026-12-25 00:45 PST ALERT [OT-TOOLS-SYNC -> COORD] runtime sync FAILED, rt/current stays f9e6f537a417: RuntimeError: /srv/opentallas-scratch2/claude/rt: 92 GB free < 100 GB (OT_RT_MIN_FREE_GB); nothing written (pruned 0)
