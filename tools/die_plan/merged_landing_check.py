@@ -124,6 +124,7 @@ class Foreign:
                     ix[(layer,) + g].append(len(sh))
                 sh.append((a, b, c, e, k))
             self.core[m] = ix, sh, d["nets"]
+        self.layers = {k[0] for ix, _sh, _n in self.core.values() for k in ix}
         self.big = 20 * CELL
         for i, (_n, m, o, x, y, w, h, _b) in enumerate(self.insts):
             if m in self.core:
@@ -135,6 +136,8 @@ class Foreign:
         self.not_compared = collections.Counter(m for _n, m, *_r in self.insts if m not in self.core)
 
     def feed(self, layer, rect, net, net_use):
+        if layer not in self.layers:
+            return                                                              # the cell rows' M1 / M2 are most shapes of a parent
         near = {q for g in range(rect[0] // self.big, rect[2] // self.big + 1) for k in range(rect[1] // self.big, rect[3] // self.big + 1)
                 for q in self.at.get((g, k), ())}
         for i, x0, y0, x1, y1 in near:
@@ -154,8 +157,8 @@ class Foreign:
                         continue
                 elif any(bound.get(p) == net for p in ports):
                     continue
-                self.contacts.setdefault((name, net, cnet), dict(inst=name, master=m, parent_net=net, parent_use=net_use, core_net=cnet, core_use=use,
-                                                                 core_pins=ports, layer=layer, shape=list(rect)))
+                self.contacts.setdefault((name, net, cnet), dict(inst=name, shapes=0, master=m, parent_net=net, parent_use=net_use, core_net=cnet, core_use=use,
+                                                                 core_pins=ports, layer=layer, shape=list(rect)))["shapes"] += 1
 
     def result(self, wired=()):
         out = []
@@ -307,17 +310,18 @@ def main():
 
     pins, real, insts = [], [], []
     metal = {}
+    only = os.environ.get("MLC_ONLY")                  # one core type only (the same parent against another build of that core)
     if os.environ.get("MLC_REAL"):
         with open(os.environ["MLC_REAL"]) as fh:
             metal = json.load(fh)                      # {master: {pin: [[layer, x0, y0, x1, y1] nm from the core's lower left]}}
     if os.environ.get("MLC_CORES"):
-        for m in {i.getMaster().getName() for i in blk.getInsts() if i.getMaster().isBlock()} - set(metal):
+        for m in {i.getMaster().getName() for i in blk.getInsts() if i.getMaster().isBlock() and only in (None, "", i.getMaster().getName())} - set(metal):
             got = read_core(os.environ["MLC_CORES"], m, "ports")
             if got is not None:
                 metal[m] = got
     for inst in blk.getInsts():
         m = inst.getMaster()
-        if not m.isBlock():
+        if not m.isBlock() or only not in (None, "", m.getName()):
             continue
         orient, (x, y), (ox, oy) = str(inst.getOrient()), inst.getLocation(), m.getOrigin()
         w, h = m.getWidth(), m.getHeight()
@@ -344,6 +348,7 @@ def main():
         pins[a] = pins[a][:4] + (nb,) + pins[a][5:]
         pins[b] = pins[b][:4] + (na,) + pins[b][5:]
     chk = Landing(pins, real)
+    used = {p[0] for p in pins} | {p[0] for p in real}
     shift = [int(v) for v in os.environ.get("MLC_SHIFT", "0,0").split(",")]      # control: every parent wire moved by this many dbu
     over = None
     if os.environ.get("MLC_CORES"):                    # folder of read_core(): the counted core databases
@@ -352,8 +357,11 @@ def main():
 
     def feed(layer, rc, net, use):
         rc = rc[0] + shift[0], rc[1] + shift[1], rc[2] + shift[0], rc[3] + shift[1]
-        chk.feed(layer, rc, net, use)
-        if over is not None and layer.startswith("M"):
+        if layer in used:
+            chk.feed(layer, rc, net, use)
+        elif use not in PG:
+            chk.wired.add(net)
+        if over is not None:
             over.feed(layer, rc, net, use)
     vcache = {}
 
@@ -404,6 +412,7 @@ def main():
     out = chk.result()
     if over is not None:
         out.update(over.result(chk.wired))
+    out["masters"] = {i[0]: i[1] for i in insts}
     with open(os.environ["MLC_OUT"], "w") as fh:
         json.dump(out, fh, indent=1)
     print("MACRO_LANDING", json.dumps({k: out[k] for k in ("pins", "landed_pin_shapes", "violations", "real_pins_checked", "opens")}
