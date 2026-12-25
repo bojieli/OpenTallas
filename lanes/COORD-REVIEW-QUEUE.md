@@ -86396,3 +86396,4 @@ intel3: ok
 - OPS-LANE 14:21 PST trend: intel3 scratch2 138443 MB.
 - 2026-12-25 14:21 PST DISK-RATE intel2 /srv/opentallas-scratch: free 41 GB, falling 0 GB/h, floor 50 GB in 0.0 h (state 3, was 0) LSOF+L1 holders: none (>=10 MB) on /srv/opentallas-scratch TOP-WRITERS on intel2 (written last hour): S81-SLICE-GUNIT 2 GB/h units oth-ubuntu-2224647-1798228938; moved 1 GB/h; KV-PV-REBUILD 1 GB/h; COUNT-AUDIT 0 GB/h; S81-COL-WAVE 0 GB/h units oth-ubuntu-860398-1798224910 (cron disk_rate.py; read-only)
 - OPS-LANE 14:22 PST trend: epyc10 scratch2 189076 MB (floor 50 GB), epyc14 scratch2 185131 MB (floor 150 GB).
+- 2026-12-25 14:23 PST FLEET-FIX [FLEET-FIX -> COORD] epyc10 watch 22:23Z: MemAvailable 736 GB; containers HEAD merged DRC 0.0 GB (declared 120), pvec137455 0.0 GB (declared 64, class peak 195). No new job over 32 GB on epyc10 (COORD).
