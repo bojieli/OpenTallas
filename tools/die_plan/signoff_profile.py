@@ -401,6 +401,14 @@ def judge(rec, die=None):
         gates["unlinked_instances"] = ul["verdict"]
         if ul["verdict"] == "FAIL":
             reasons.append("unlinked_instances: FAIL " + "; ".join((ul.get("problems") or [])[:3])[:400])
+    # PROOF-LIBS 12-25 (COORD): inner cores timed with a library nobody proved, or with another one than the proven: the timing pass is of another chip.
+    # Blocking in EVERY profile, an unanswered check too (NOT RUN = no store on the host); records of older tools carry no such check
+    pl = (rec.get("checks") or {}).get("proven_libs")
+    if isinstance(pl, dict):
+        gates["proven_libs"] = pl.get("verdict")
+        if pl.get("verdict") != "PASS":
+            pp = pl.get("problems") or []
+            reasons.append(f"proven_libs: {pl.get('verdict')} " + "; ".join(pp[:3]) + (f" (+{len(pp) - 3} more)" if len(pp) > 3 else ""))
     # HEAD-DIE-R 11-17 (COORD): balance pads on a forwarded-clock output (fwd_pad_check.py) shift the receiver's
     # landing clock by ns at die level while the type STA stays clean: blocking whenever the record measured it
     fp = (rec.get("checks") or {}).get("fwd_pads")
@@ -424,13 +432,13 @@ def judge(rec, die=None):
         n = census.get("open_terms")
         adv.append(f"pg: report-only {census.get('finding_verdict')}" + ("" if n is None else f" open_terms {n}"))
     for k, v in sorted((rec.get("checks") or {}).items()):
-        if k in MINIMAL_GATES or k in ("fwd_pads", "probe_through", "pg_connectivity", "unlinked_instances") or not isinstance(v, dict):
+        if k in MINIMAL_GATES or k in ("fwd_pads", "probe_through", "pg_connectivity", "unlinked_instances", "proven_libs") or not isinstance(v, dict):
             continue
         if v.get("verdict") not in ("PASS", "REPORT", "WARN", None):
             adv.append(f"{k}: {v.get('verdict')}")
     for r in rec.get("reasons") or []:          # summary-only records (autopilot job 'signoff')
         k = str(r).split(":", 1)[0]
-        if k not in MINIMAL_GATES and k not in ("probe_through", "pg_connectivity", "unlinked_instances") and not any(a.startswith(k + ":") for a in adv):
+        if k not in MINIMAL_GATES and k not in ("probe_through", "pg_connectivity", "unlinked_instances", "proven_libs") and not any(a.startswith(k + ":") for a in adv):
             adv.append(str(r)[:160])
     if probe_signoff(rec):      # OWNER rule 11-29 ~22:20: probe-through is metadata, it no longer excludes a record
         adv.append("probe_through: probe-through kit (metadata)")

@@ -1,0 +1,6 @@
+{
+ "qwen_compute": false,
+ "qwen_kvsys": false,
+ "s81": false,
+ "s81_head": false
+}

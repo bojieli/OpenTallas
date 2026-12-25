@@ -126,6 +126,7 @@ GATE_ROOTS |= {"routecut.py", "routecut_dump.py", "routecut.tcl"}   # CHECK-ROUT
 # The floorplan hook changes special wires before writing the PDN database.
 PG_FLOORPLAN = {"pg_macro_reach.py", "pg_macro_reach.tcl", "pg_macro_jog.tcl", "pg_gunit.tcl", "pg_gunit.py"}
 RUNNER_ROOTS.update({name: "floorplan" for name in PG_FLOORPLAN})
+GATE_ROOTS |= {"proof_libs.py", "proof_libs.json"}   # PROOF-LIBS 12-25: the check and its receipt; the libraries it replaces are inputs of their own
 GATE_ROOTS |= {"failfast_rules.py"}   # FAILFAST-1 11-11: stops a run on progress; inert unless a rule fires
 GATE_ROOTS |= {"kit_reports.py", "stage_odb_cap.py", "kit_resume.py"}   # FLOW-FIX-2045: helpers the wave ships into every kit (report quarantine, ODB cap, this file): no stage output depends on them
 GATE_ROOTS |= {"grt_stall_resume.tcl"}   # KW-FIX-17 11-05 GRT-STALL: inert unless a 5_1_grt stage stalls in -end_incremental

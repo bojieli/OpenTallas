@@ -8043,6 +8043,8 @@ def core_latency_files(P, tn, kd, root=None, mean_contract=False, require_signed
             # into a measured mean or an explicit first-route parent budget.
             import cores as C
             rows = C.latency_table(P, tn, root)
+            import proof_libs
+            rows = proof_libs.latency_rows(kd, rows)          # PROOF-LIBS: the insertion of the library the kit was given, not of the replaced one
             for row in rows:
                 row.update(basis="legacy_etm_max_bound", signed=False, release_qualified=False)
     rows = core_physical_rows(P, tn, rows)
@@ -10090,6 +10092,14 @@ def write_type_kit(P, tn, out, rtl_files, util=0.5, proof=False, root=None, hold
                      if lf and mod == _CPA.NET1454["master"]}
         for _row in _CPA.stage_kit_cfg7_obs(kd, {m: kd / "macros" / f.name for m, f in _cfg7_src.items()}, _cfg7_src):
             print("OT_CFG7_NET1454_OBS type %s: %s" % (tn, json.dumps(_row)))
+    # PROOF-LIBS (COORD 12-25): the inner cores are timed with the proven libraries of their counted databases (proof_libs.py).  After the last step
+    # that writes macros/*.lef, before core_latency_files reads a clock insertion from a library
+    import proof_libs as _PL
+    _pl_n = {}
+    for _m in macros:
+        _pl_n[_m[1]] = _pl_n.get(_m[1], 0) + 1
+    _PL.stage_kit(kd, die=P.die.get("name") if isinstance(getattr(P, "die", None), dict) else None, instances=_pl_n,
+                  sources={_m[1]: _CR.resolve(_m[2], base) for _m in macros if _m[2]})
     srcs = []
     for f in rtl_files:
         dst = kd / "rtl" / Path(f).name
@@ -10457,6 +10467,7 @@ def write_type_kit(P, tn, out, rtl_files, util=0.5, proof=False, root=None, hold
     if lerr:
         raise sdc_lint.SdcLintError(f"type {tn}: constraint.sdc fails sdc_lint ({len(lerr)}): " + "; ".join(lerr[:8]))
     clat = core_latency_files(P, tn, kd, root, **core_mean_contract_options(P, tn, trial=trial))
+    _PL.finish_latency(kd)
     # CORE-CLK-COMP (OWNER 12-03): report-only record of every placed core's balance value beside its bound Liberty
     # (never changes the kit; OT_CORE_CLOCK_COMP=1 is refused until the boundary-slack solver exists)
     import core_clock_comp as CCC
@@ -11643,7 +11654,7 @@ puts "OT_CLAND preserved $cland_refirm legally packed cells FIRM through DPL"
     # SIGNOFF 10-24: uniform sign-off as the final kit-flow step (run_kit.sh after route): signoff.py + its helpers
     from signoff import copy_signoff_bundle
     copy_signoff_bundle(kd, extra=("kit_preflight.py", "kit_define_parity.py", "legacy_gate.py", "core_clock_band.py",
-                                    "core_clock_comp.py"))
+                                    "core_clock_comp.py", "proof_libs.py"))
     # CRASH-TRIAGE 10-25: 6_report PDNSim IR is deferred out of the route container (partition_ir.py patch +
     # OT_DEFER_PARTITION_IR=1 in run_kit.sh).  10 autopilot CRASH rows (kv3_io_ft/_v1 x8, coll_ftm x2) were killed
     # at the memory cap (25/33/50 GB at --mem 24/32/48) inside analyze_power_grid AFTER 6_final.odb/.spef existed.
@@ -12580,6 +12591,14 @@ elif [ "$GOAL" != synth ] && [ "${K#*/kit-wave/}" = "$K" ] && [ -f "${OT_RT_TOOL
   # FLOW-OPS-0900 (FABLE-FLOW-0745 g): a kit with no checker copy that is not a kit-wave attempt (gen_phys run by hand) is judged by the rt copy
   EPV=$(python3 -I "${OT_RT_TOOLS:-/srv/opentallas-scratch2/claude/rt/current/tools}/autopilot/env_provenance.py" check "$K" 2>&1); EPR=$?; echo "$EPV" >&2
   if [ $EPR = 14 ]; then case "${OT_STAGE:-$(head -1 "$K/stage" 2>/dev/null)}" in 2|3) echo "FAIL_PREFLOOR $(echo "$EPV" | grep -m1 'ENV-PROVENANCE FAIL' | cut -c1-500)" | tee -a "$K/FAIL_PREFLOOR"; exit 14;; *) echo "STAGE1-ADVISORY ENV-PROVENANCE: $(echo "$EPV" | grep -m1 'ENV-PROVENANCE FAIL' | cut -c1-300) (provenance record is paperwork: not a stop in stage 1; OT_STAGE=2 restores it)" | tee -a "$K/STAGE1_ADVISORY.log" >&2;; esac; fi
+fi
+# KWRS-END
+# PROOF-LIBS block (COORD 12-25): the child libraries against the proven ones, again before the clock tree (a proof row may have come since generation).  # KWRS-BEGIN
+# Replaces a differing library, names every core without proof; rc 18 = stop (wrong pins, too late in stage 2 / 3, die switched on in proof_libs_stop.json)
+if [ "$GOAL" != synth ] && [ -f "$K/proof_libs.py" ]; then
+  PLV=$(python3 -I "$K/proof_libs.py" check "$K" --goal "$GOAL" 2>&1); PLR=$?; echo "$PLV" >&2
+  if [ $PLR = 18 ]; then echo "FAIL_PREFLOOR $(echo "$PLV" | grep -m1 'PROOF-LIBS FAIL' | cut -c1-600)" | tee -a "$K/FAIL_PREFLOOR"; exit 18; fi
+  [ $PLR = 0 ] || echo "OT_PROOF_LIBS WARNING the check itself failed (rc $PLR): child libraries not compared" >&2
 fi
 # KWRS-END
 # STALE-KIT-TOOL (FLEET-FIX 12-17, COORD): the kit's own copies of flow tools (grt183_make.sh, failfast_rules.py, ...) are only ever copied when MISSING; a kit built from an  # KWRS-BEGIN
