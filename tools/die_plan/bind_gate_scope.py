@@ -22,6 +22,7 @@ import sys
 import time
 from pathlib import Path
 
+MARK = "PLAN GATE PARTLY UNJUDGED"
 NOTE = "plan_gate_scope.json"
 CLEAR = "plan_gate_full.json"
 SCHEMA = "opentallas.plan_gate_scope.v1"
@@ -254,25 +255,30 @@ def clear_problem(doc, clear):
     return None
 
 
-def kit_problem(*kits):
-    """None when nothing is open for the kit, else one sentence (sign-off refuses).  kits: the kit folder, then its parent kit"""
+def kit_mark(*kits):
+    """None when nothing is open for the kit, else what sign-off writes into the record: a loud mark, never a reason (OWNER 12-03: paperwork never
+    blocks; COORD 12-25).  kits: the kit folder, then its parent kit"""
     for k in dict.fromkeys(str(x) for x in kits if x):
         doc = settled(_read(Path(k) / NOTE))
         if not is_open(doc):
             continue
+        t = sorted(doc.get("not_judged") or {})
         if doc.get("state") == "unreadable":
-            return f"{k}/{NOTE} cannot be read ({doc['error']})"
-        p = Path(k) / CLEAR
-        why = "there is no later full gate"
-        if p.exists():
-            try:
-                why = clear_problem(doc, json.loads(p.read_text()))
-            except (OSError, ValueError) as e:
-                why = f"{CLEAR} cannot be read: {type(e).__name__}"
+            why = f"{k}/{NOTE} cannot be read ({doc['error']})"
+        else:
+            p = Path(k) / CLEAR
+            why = "there is no later full gate"
+            if p.exists():
+                try:
+                    why = clear_problem(doc, json.loads(p.read_text()))
+                except (OSError, ValueError) as e:
+                    why = f"{CLEAR} cannot be read: {type(e).__name__}"
+            if why:
+                what = f"findings on {', '.join(t[:6])}{' ...' if len(t) > 6 else ''} were not judged" if t else "the plan gate had not finished"
+                why = f"bind limited to {', '.join(doc.get('bound') or ['?'])}: {what}; {why}"
         if why:
-            t = sorted(doc.get("not_judged") or {})
-            what = f"findings on {', '.join(t[:6])}{' ...' if len(t) > 6 else ''} were not judged" if t else "the plan gate had not finished"
-            return f"bind limited to {', '.join(doc.get('bound') or ['?'])}: {what}; {why}"
+            sha = str(doc.get("plan_sha256") or "")
+            return dict(mark=f"{MARK} (plan {sha[:12] or 'unknown'}): {why}", plan_sha256=sha, types=t, bound=doc.get("bound") or [])
     return None
 
 
@@ -287,15 +293,15 @@ def main(argv=None):
     s.add_argument("--kit", required=True)
     a = ap.parse_args(argv)
     if a.cmd == "status":
-        why = kit_problem(a.kit)
-        print(f"GATE-SCOPE {'OPEN ' + why if why else 'NOTHING OPEN'}")
-        return int(bool(why))
+        m = kit_mark(a.kit)
+        print(f"GATE-SCOPE {'OPEN ' + m['mark'] if m else 'NOTHING OPEN'}")
+        return int(bool(m))
     doc = settled(_read(Path(a.kit) / NOTE))
     if not is_open(doc):
         print("GATE-SCOPE NOTHING OPEN")
         return 0
     if doc.get("state") == "unreadable":
-        print(f"GATE-SCOPE REFUSED {kit_problem(a.kit)}")
+        print(f"GATE-SCOPE REFUSED {kit_mark(a.kit)['mark']}")
         return 1
     blob, rec = Path(a.plan).read_bytes(), json.loads(Path(a.record).read_text())
     raw, r = json.loads(blob), rec.get("pre_record", rec)

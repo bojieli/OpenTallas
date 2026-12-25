@@ -417,17 +417,36 @@ def kit_stage(kit, environ=None):
     return int(v) if v in ("1", "2", "3") else 1
 
 
-def gate_scope_problem(kit):
-    """GATE-SCOPE 12-25: None, or why the plan gate of this kit's bind is not complete.  The kit's own file decides that there is a question;
-    without the tool that reads it the answer is no."""
+def gate_scope_mark(kit):
+    """GATE-SCOPE 12-25: None, or the mark of a kit whose bind left plan findings on other types unjudged (bind_gate_scope.kit_mark).  The kit's own
+    file decides that there is a question; without the tool that reads it the mark says so."""
     roots = [Path(kit)] + [Path(r) for r in (kit_config(kit)[1],) if r]
     if not any((r / "plan_gate_scope.json").is_file() for r in roots):
         return None
     try:
         import bind_gate_scope
     except ImportError as e:
-        return f"plan_gate_scope.json is in the kit but bind_gate_scope.py is missing ({e})"
-    return bind_gate_scope.kit_problem(*roots)
+        return dict(mark=f"PLAN GATE PARTLY UNJUDGED (plan unknown): plan_gate_scope.json is in the kit but bind_gate_scope.py is missing ({e})", plan_sha256="", types=[], bound=[])
+    return bind_gate_scope.kit_mark(*roots)
+
+
+def put_gate_scope_mark(rec, kit):
+    """the mark goes into checks.plan_gate_scope and the advisories of the record; it is no reason and changes no verdict (COORD 12-25)"""
+    m = gate_scope_mark(kit) if kit else None
+    if m:
+        rec.setdefault("checks", {})["plan_gate_scope"] = dict(verdict="REPORT", **m)
+        rec["advisories"] = [a for a in (rec.get("advisories") or []) if not str(a).startswith("PLAN GATE PARTLY UNJUDGED")] + [m["mark"]]
+        print(f"SIGNOFF MARK {m['mark']}", flush=True)
+
+
+def own_plan_fault(kit):
+    """-> the finding lines a bind or generation wrote about the kit's OWN type (schema.mark_do_not_count: KNOWN-DEFECT ...), else ''.  Set-aside
+    errors of other types in the same marker (write_foreign_receipt) are not a fault of this type."""
+    try:
+        text = (Path(kit) / "DO_NOT_COUNT_PLAN_ERRORS").read_text(errors="replace")
+    except OSError:
+        return ""
+    return text[text.index("KNOWN-DEFECT"):].strip()[:300] if "KNOWN-DEFECT" in text else ""
 
 
 def refuse_not_timing_ready(kit, environ=None):
@@ -4829,14 +4848,10 @@ def evaluate(rec, insertion_target=None):
     # other blocks that were set aside for the trial): it is never SIGNED, whatever its numbers are
     _pk = (rec.get("inputs") or {}).get("kit")
     if _pk and (Path(_pk) / "DO_NOT_COUNT_PLAN_ERRORS").is_file():
-        put("plan_errors", "FAIL", marker=str(Path(_pk) / "DO_NOT_COUNT_PLAN_ERRORS"), note="kit generated with OT_PLAN_VALIDATE_SCOPE=type: plan errors set aside (plan_validate_foreign.json)")
-    if _pk:                                            # GATE-SCOPE 12-25 (COORD): findings a bind of some types left unjudged
-        _gs = gate_scope_problem(_pk)
-        if _gs:
-            put("plan_gate_scope", "FAIL", reason=_gs)
+        put("plan_errors", "FAIL", marker=str(Path(_pk) / "DO_NOT_COUNT_PLAN_ERRORS"), note="kit generated with OT_PLAN_VALIDATE_SCOPE=type: plan errors set aside (plan_validate_foreign.json)", own_fault=own_plan_fault(_pk))
     for k in BLOCKING + (("macro_libs",) if "macro_libs" in ch else ()) + (("ft_interface",) if "ft_interface" in ch else ()) + \
             (("lec_superset",) if "lec_superset" in ch else ()) + (("timing_modes",) if "timing_modes" in ch else ()) + \
-            (("plan_errors",) if "plan_errors" in ch else ()) + (("plan_gate_scope",) if "plan_gate_scope" in ch else ()) + \
+            (("plan_errors",) if "plan_errors" in ch else ()) + \
             (("netlist_alias",) if "netlist_alias" in ch else ()) + (("fwd_pads",) if "fwd_pads" in ch else ()) + \
             (("merged_gds_drc",) if "merged_gds_drc" in ch else ()) + \
             (("unlinked_instances",) if "unlinked_instances" in ch else ()) + (("hook_blockages",) if "hook_blockages" in ch else ()) + (("pg_connectivity",) if "pg_connectivity" in ch else ()) + (("short_scan",) if "short_scan" in ch else ()) + \
@@ -4938,17 +4953,17 @@ def sdc_provenance_waiver(rec, kit):
 
 
 def plan_scope_guard(rec):
-    """GATE-SCOPE 12-25: a kit whose plan was not judged in full (plan_errors, plan_gate_scope) is NOT SIGNED under every profile; the minimal
-    profile keeps only the drc / setup / hold reasons, so without this the check was reported and the record still said SIGNED"""
-    for name in ("plan_errors", "plan_gate_scope"):
-        c = (rec.get("checks") or {}).get(name)
-        if not c or c.get("verdict") != "FAIL":
-            continue
-        rec["reasons"] = [r for r in (rec.get("reasons") or []) if not str(r).startswith(name + ":")] + [f"{name}: FAIL" + _detail(name, c)]
+    """GATE-SCOPE 12-25 (COORD): a kit whose bind has a finding on the kit's OWN type (plan_errors with own_fault) is NOT SIGNED under every profile; the
+    minimal profile keeps only the drc / setup / hold reasons, so the check was reported and the record still said SIGNED.  What was not judged on
+    other types is a mark."""
+    c = (rec.get("checks") or {}).get("plan_errors")
+    if c and c.get("verdict") == "FAIL" and c.get("own_fault"):
+        rec["reasons"] = [r for r in (rec.get("reasons") or []) if not str(r).startswith("plan_errors:")] + [f"plan_errors: FAIL ({c['own_fault']})"]
         rec["verdict"] = "NOT SIGNED"
         for k in ("local_verdict", "release_qualified"):
             if k in rec:
                 rec[k] = "NOT SIGNED" if k == "local_verdict" else False
+    put_gate_scope_mark(rec, (rec.get("inputs") or {}).get("kit"))
 
 
 def postroute_sdc_guard(rec):
@@ -5074,7 +5089,7 @@ def _detail(k, c):
             return f" ({c['reason']})"
     if k in ("drc", "antenna") and c.get("count") is not None:
         return f" {drc_text(c) if k == 'drc' else c['count']} ({c.get('source')})"
-    if k in ("drc", "plan_gate_scope") and c.get("reason"):
+    if k == "drc" and c.get("reason"):
         return f" ({c['reason']})"
     if k == "macro_libs":
         return f" {c.get('missing')}"
@@ -5575,6 +5590,7 @@ def stage1_record(disc, out, image=IMAGE, docker=DOCKER_DEFAULT, name=None, prio
                            **({"drc_truth": {k: v for k, v in truth.items() if k not in ("real_first", "real_all")} | {"real_first": truth.get("real_first", [])[:5]}} if truth else {})),
                pg_connectivity=pgc, backfill_of=pr.get("name") and disc.get("record"), orfs_image=image_record(image, docker))
     auto_export_scan_mark(rec)
+    put_gate_scope_mark(rec, disc.get("kit"))
     (out / "signoff.json").write_text(json.dumps(rec, indent=1, sort_keys=True, default=str) + "\n")
     return rec
 
