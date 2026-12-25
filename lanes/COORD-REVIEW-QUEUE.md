@@ -86054,3 +86054,4 @@ intel3: oth-ubuntu-3542211-1798214467.scope
 - OPS-LANE 12:41 PST trend: epyc10 scratch2 222665 MB (floor 50 GB), epyc14 scratch2 187705 MB (floor 150 GB).
 - 2026-12-25 12:41 PST FLEET-FIX [FLEET-FIX -> COORD] epyc10 watch 20:41Z: MemAvailable 460 GB; containers HEAD merged DRC 0.0 GB (declared 120), pvec137455 0.0 GB (declared 64, class peak 195). No new job over 32 GB on epyc10 (COORD).
 - 2026-12-25 12:42 PST [PLACE-S81-LEAF watch] LIVE
+- 2026-12-25 12:42 PST FLEET load table: 2026-12-25T20:42:27Z | intel2 57.78/112 408GB MemAvailable, disk 96% used | epyc7 122.11/96 171GB MemAvailable, disk 99% used | epyc8 89.33/96 628GB MemAvailable, disk 99% used | epyc9 155.14/96 616GB MemAvailable, disk 98% used | epyc10 167.39/96 438GB MemAvailable, disk 98% used | epyc13 69.74/96 255GB MemAvailable, disk 98% used | epyc14 77.24/96 531GB MemAvailable, disk 98% used | intel3 71.33/112 405GB MemAvailable, disk 96% used
