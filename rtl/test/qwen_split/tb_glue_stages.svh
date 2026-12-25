@@ -50,7 +50,7 @@ always @(negedge ck) begin
 end
 `define PAIR_IN .ck(ck), .rst_n(p_rst_n), .fwd_epoch(p_fe), .rx_payload(p_rx), .prog_rx_v(p_rxv), .prog_witness_slot(p_wit), .prog_auth_slot(p_auth), \
   .prog_context_slot(p_ctx), .prog_head_context_slot(p_hs), .prog_head_context_user(p_hu), .head_descriptor_v(p_hv), .head_descriptor_tag(p_ht), .head_descriptor_generation(p_hg), \
-  .emb_rx_v(p_emv), .emb_rx_slot(p_ems), .d2d_fault(1'b0), .d2d_epoch_abort(p_ab), .seq_dc(seq_dc), .seq_program_obs(seq_obs), .seq_descriptor_obs(dsc_obs), \
+  .emb_rx_v(p_emv), .emb_rx_slot(p_ems), .d2d_fault(1'b0), .d2d_epoch_abort(p_ab), .seq_program_obs(seq_obs), .seq_descriptor_obs(dsc_obs), \
   .seq_cfg_image_ready(seq_rdy), .tt_program_obs(tt_obs), .tt_control_stores_ready(tt_rdy), .tt_layer_context_v(hc_v), .tt_command_stage(hc_st), .tt_native_tok(hc_tok), \
   .tt_native_pos(hc_pos), .native_fault(1'b0), .obs_fault(p_obs), .emb_prov_fault(p_prov), .io_cmd_free(1'b1), .io_fault(1'b0), .io_shared_fault(1'b0)
 `define PAIR_OUT(s) .cfg_tx_we(s.a0), .cfg_rx_we(s.a1), .cfg_addr(s.a2), .cfg_data(s.a3), .cal_start(s.a4), .cal_seg(s.a5), .cal_start_rx(s.a6), .cal_seg_rx(s.a7), .cal_user_tx(s.a8), \
@@ -65,11 +65,18 @@ typedef struct packed {
   logic [1:0] c2; logic [17:0] c3; logic [31:0] c4, c5; logic [186:0] c6; logic [74:0] c7; logic c8, c9, d0, d1; logic [15:0] d2; logic [58:0] d3; logic [1:0] d4; logic d5; logic [4:0] d6;
   logic d7; logic [1:0] d8; logic d9, e0, e1; logic [511:0] e2; logic [17:0] e3; logic [5:0] e4; logic e5; logic [15:0] e6; logic e7; logic [17:0] e8; logic [5:0] e9; logic f0; logic [15:0] f1;
   logic f2; logic [17:0] f3; logic [15:0] f4, f5; logic [82:0] f6; } po_t;
+// +RES2: the run goes on to the RESULT of the second token.  seq_dc[51] is the sequencer's fault bit: qfd_tt_ctlm_dv_lpf_hp13_parts.sv sets it from
+// the registered tt_fab.  FABD = that round trip (glue -> tt_ctlm -> glue, about 25 registers in the bind), taken larger here.  +NOFAB cuts it (red control).
+localparam integer FABD = 64;
+reg [FABD-1:0] fab_o = 0, fab_w = 0; wire tt_o, tt_w; wire res2 = $test$plusargs("RES2") != 0, nofab = $test$plusargs("NOFAB") != 0;
+always @(posedge ck) begin fab_o <= {fab_o[FABD-2:0], tt_o}; fab_w <= {fab_w[FABD-2:0], tt_w}; end
+wire [55:0] dc_o = {seq_dc[55:52], seq_dc[51] | (res2 && !nofab && fab_o[FABD-1]), seq_dc[50:0]}, dc_w = {seq_dc[55:52], seq_dc[51] | (res2 && !nofab && fab_w[FABD-1]), seq_dc[50:0]};
+reg res2_done = 0; integer go2_c = -1;
 po_t po, pw; wire [6:0] fo, fw;      // {fault, fab, !admit_ready, result_cause}
 wire ado, adw; assign fo[4] = !ado; assign fw[4] = !adw;
 `define PAIR_PAR .MU(1), .MU_HEAD(1), .ROPE(1), .GO_OFS(GO_OFS), .ROM_VIAMAP({IMG, "_pair/sys_face_cfg.viamap.hex"})
-qfd_sys_face_lctx3_wrapped__old #(`PAIR_PAR) u_old (`PAIR_IN, `PAIR_OUT(po), .fault(fo[6]), .tt_fab(fo[5]), .admit_ready(ado), .result_cause(fo[3:0]));
-qfd_sys_face_lctx3_wrapped #(`PAIR_PAR) u_new (`PAIR_IN, `PAIR_OUT(pw), .fault(fw[6]), .tt_fab(fw[5]), .admit_ready(adw), .result_cause(fw[3:0]));
+qfd_sys_face_lctx3_wrapped__old #(`PAIR_PAR) u_old (`PAIR_IN, .seq_dc(dc_o), `PAIR_OUT(po), .fault(fo[6]), .tt_fab(fo[5]), .admit_ready(ado), .result_cause(fo[3:0]));
+qfd_sys_face_lctx3_wrapped #(`PAIR_PAR) u_new (`PAIR_IN, .seq_dc(dc_w), `PAIR_OUT(pw), .fault(fw[6]), .tt_fab(fw[5]), .admit_ready(adw), .result_cause(fw[3:0]));
 // the mu observers' sticky fault (OT_QC_GS_MUF): two cycles later, nothing else
 wire [128:0] cxo, cxw; wire [61:0] oco, ocw; wire mfo, mfw; reg [1:0] mfd = 0; wire [1:0] dqo, dqw; wire [46:0] oro, orw; wire dfo, dfw; reg [1:0] dfd = 0;
 qfd_mu_ctx_rx_die_obs1__old u_cxo (.ck(ck), .rst_n(p_rst_n), .prog_context_slot(p_ctx), .prog_rx_v(p_rxv), .rx_payload(p_rx), .ctx_x(cxo), .obs_ctx(oco), .mu_fault(mfo));
@@ -79,6 +86,7 @@ qfd_sys_face_mu_dhobs_obs1 u_dhw (.ck(ck), .rst_n(p_rst_n), .seq_dh(dh), .dh_use
 integer pair_err = 0, pair_n = 0, flt_c = -1, old_c = -1, n_go = 0, n_words = 0, k_i; reg blind = 0;
 task perr(input [8*40-1:0] m); begin pair_err = pair_err + 1; if (pair_err <= 8) $display("PAIR_ERR @%0d (T+%0d) %0s", cyc, cyc - t0, m); end endtask
 `define NC u_new.u_ot_pr_core
+assign tt_o = fo[5]; assign tt_w = fw[5];
 `define OC u_old.u_ot_pr_core
 always @(posedge ck) begin
     if (!p_rst_n) begin mfd <= 0; dfd <= 0; end else begin mfd <= {mfd[0], mfo}; dfd <= {dfd[0], dfo}; end
@@ -93,6 +101,11 @@ always @(posedge ck) begin
 `endif
         if (fo[6] && old_c < 0) begin old_c = cyc; $display("PAIR_FAULT_OLD @%0d boot %b prog %b cal %b emb %b prov %b rec %b head %b mux %b armed %b go %b ctx %b obs %b seq %b", cyc, `OC.boot_fault, `OC.prog_fault, `OC.cal_fault, `OC.emb_fault, `OC.prov_fault_q, `OC.rp_fault, `OC.head_tx_fault, `OC.head_mux_fault, `OC.armed_fault, `OC.go_fault, `OC.mu_hc_fault, `OC.obs_fault_q, `OC.cs_fault); end if (fw[6] && flt_c < 0) flt_c = cyc;
         if (fo !== fw && (fo[3:1] !== fw[3:1] || !(fo[6] || fo[5] || fo[4]) || (fw[6] && !fo[6]) || (old_c >= 0 && cyc > old_c + FLAG + 1 && fo[6:4] !== fw[6:4]) || (old_c < 0 && fo[6:4] !== fw[6:4]))) perr("fault class output");
+        if (`NC.t_go && n_go == 1) go2_c = cyc;
+        if (res2 && go2_c >= 0 && pw.b8 && cyc > go2_c + 4 && !res2_done) begin
+            res2_done = 1; $display("PAIR_RESULT2 @start+%0d done %b fault %b cause %b token %0d; face fault seen %0d cycles after the start", cyc - go2_c, pw.b9, pw.c0, fw[3:0], pw.c3, flt_c - go2_c);
+            if (!pw.c0 || !fw[0]) perr("token result without the fault");
+        end
         if (`NC.t_go) n_go = n_go + 1; if (pw.e1) n_words = n_words + 1;
         // INJ 16: a token start inside the documented window (fault visible at the old start, one register too late at the new one)
         if (INJ == 16 && `NC.t_go !== u_old.u_ot_pr_core.t_go) begin blind = 1; $display("PAIR_START_DIFF fault %0d cycles before the start", LATE); if (LATE != 1) perr("token start differs outside the one-cycle window"); end
@@ -121,5 +134,5 @@ wire [4:0] pre_ref; qfd_sf_rx_pre__old u_pre_ref (.rx(`NC.rx_payload), .pre(pre_
 final begin
     $display("PAIR n=%0d errors=%0d desc=%0d send=%0d auth=%0d ctx=%0d emb=%0d starts=%0d words=%0d img=%0d head_tx=%0d fault old=%b new=%b seen old %0d new %0d (lag %0d) mu %b%b", pair_n, pair_err, n_desc, n_send, n_auth, n_ctx,
              n_emb, n_go, n_words, n_img, n_send, fo[6], fw[6], old_c, flt_c, flt_c - old_c, mfo, mfw);
-    if (pair_err == 0 && pair_n > 1000) $display("PAIR_PASS"); else $display("PAIR_FAIL");
+    if (pair_err == 0 && pair_n > 1000 && (!res2 || res2_done)) $display("PAIR_PASS"); else $display("PAIR_FAIL");
 end

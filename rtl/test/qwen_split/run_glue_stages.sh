@@ -51,7 +51,8 @@ import json
 e = json.load(open(o + '/events.json')); e['first_token'] -= SK; json.dump(e, open(o + '/events_pair.json', 'w'))
 subprocess.run([sys.executable, '-I', r + '/tools/qwen_split/sys_face_image.py', '--events', o + '/events_pair.json', '--bench-program', '--d2d-image',
                 r + '/rtl/qwen_sys/d2d_static_20261015/d2d_cal_image_qc_pair.svh', '--out', o + '/img_pair'], check=True, stdout=open(o + '/img_pair.json', 'w'))
-open(o + '/tb.sv', 'w').write(t.replace(a, '`include "tb_glue_stages.svh"\n' + a).replace('#450000;', '#900000;'))
+open(o + '/tb.sv', 'w').write(t.replace(a, '`include "tb_glue_stages.svh"\n' + a).replace('#450000;', '#900000;')
+                                   .replace('        $finish;\n    end\n    reg pf_q', '        if (res2) wait (res2_done); $finish;\n    end\n    reg pf_q'))
 PY
 mapfile -t S < <(tr '[:space:]' '\n' < "$OUT/original_sources.txt" | sed '/^$/d;/tb_qfd_sys_face.sv/d')
 COMMON="$Q/qfd_sysface_reset_same3.sv $Q/qfd_sysface_cfg_copy.sv $Q/qfd_sysface_cseq_single.sv $Q/qfd_sysface_select_local.sv $D/ot_qwen_d2d_cal_sysface32.sv
@@ -77,6 +78,8 @@ if [ "$WHAT" != red ]; then
   if [ "$WHAT" = all ]; then
     for i in 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 17; do par so all inj$i +INJ=$i; done
     for l in 0 1 2 3 4 5 6 8; do par so all late$l +INJ=16 +LATE=$l; done; wait; grep -h PAIR_START_DIFF "$OUT"/run_late*.log || true
+    # a fault 1 or 0 cycles before the second start: the token runs, its RESULT must carry the fault (result_fault and result_cause[0])
+    for l in 0 1; do par so all res2_late$l +INJ=16 +LATE=$l +RES2; done; wait; grep -h PAIR_RESULT2 "$OUT"/run_res2_*.log || true
     for r in 40 333 2000; do par so all rst$r +RST=$r; done
     for x in REC HEAD GO EMB MUF; do par one $x; done; wait
   fi
@@ -99,6 +102,7 @@ if [ "$WHAT" != quick ]; then
   par red end_nostage ot_qwen_d2d_cal_sysface32_rr2.sv "s/ot_qwen_evdec_ff #(.PORT(3'd1)/ot_qwen_evdec_ff #(.PORT(3'd5)/"
   par red emb_fault $C 's/if (gs_emb_bad) emb_fault <= .*/;/' +INJ=10
   par red muf_ctx qfd_mu_ctx_rx_obs1.sv 's/assign mu_fault = mu_flt_l\[1\]/assign mu_fault = mu_flt_l[0]/' +INJ=7
+  par red res2_nofab $C 's/^/ /' +INJ=16 +LATE=1 +RES2 +NOFAB
   par red muf_dh qfd_sys_face_mu_dhobs_obs1.sv 's/assign mu_fault = mu_flt_l\[1\]/assign mu_fault = mu_flt_l[0]/'
   wait
 fi

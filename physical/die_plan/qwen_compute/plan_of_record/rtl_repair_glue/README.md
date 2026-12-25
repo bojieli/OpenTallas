@@ -57,6 +57,9 @@ Worst arm D slack at TT after clock tree (ps, estimated wires) and owner.  RTL =
 | ctx_x | -93 | SEAT |
 | d_rom rf -> rx_v, epoch -> fault, epoch -> tx_payload | -78 | RTL LINK |
 | reset leaf -> record | +20 | SEAT of the reset leaves within 300 um |
+OT_QC_GS_GO, fault exactly one cycle before a token start: the token runs, as it did before for a fault in the start cycle itself.  Its RESULT carries
+result_fault = 1 and result_cause[0] = 1 in the same word: the sticky face fault reaches tt_fab, qfd_tt_ctlm returns it as seq_dc[51], and the face copies that into
+result_fault about 293,400 cycles after the start.  The host endpoint takes fault and token from that one word.  Bench: res2_late0 / res2_late1, red control res2_nofab.
 No slack is claimed for this stage: the kit measures it.  Structure: rx_record -> record registers 13 -> 7 gates.
 
 Proofs: regen_n32.sh --pre (SAT, every next state and output against the original source), prove_head_pre.sh, prove_link_stages.sh (--mutate=... must be red),
