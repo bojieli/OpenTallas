@@ -105942,3 +105942,4 @@ intel3: ok
   - 03:43Z epyc14 containers 2 containers exit=137 (names in ot-deaths.log) lane=? | last: otc-4178039-9916 exit=137 oth-ubuntu-4177533-1798170172
   - 03:39Z intel2 runitem runitem-hd_lep0N-d7e56c34  lane=? | (no error line in journal)
   - 03:35Z intel3 containers 3 containers exit=137 (names in ot-deaths.log) lane=? | last: dpkit-kv3_pv_v12-2526921 exit=137 oth-ubuntu-2524279-1798169646
+- OPS-LANE 19:49 PST trend: intel3 scratch2 142188 MB.
