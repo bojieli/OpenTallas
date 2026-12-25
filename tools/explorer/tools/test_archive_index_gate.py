@@ -11,9 +11,9 @@ HERE = Path(__file__).resolve().parent
 ERR = {"schema": "x", "export": [], "closed": [], "agidock_error": "TimeoutExpired: 1800"}
 
 
-def listing(n=200, rows=200, bodies=100, t=1000.0):
+def listing(n=200, rows=200, bodies=100, t=1000.0, blobs=300):
     return {"agidock": [dict(die="d", name="n%d" % i) for i in range(n)], "agidock_index_tsv": "die\telement\n" + "".join("d\tn%d\n" % i for i in range(rows)),
-            "agidock_signoffs": {str(i): {} for i in range(bodies)}, "agidock_listed": t}
+            "agidock_signoffs": {str(i): {} for i in range(bodies)}, "agidock_record_blobs": {str(i): "x" for i in range(blobs)}, "agidock_listed": t}
 
 
 @pytest.fixture
@@ -52,8 +52,9 @@ def test_a_whole_listing_reaches_both(box):
 
 @pytest.mark.parametrize("bad", [ERR, dict(listing(t=2000.0), agidock_error="x"), dict(listing(t=2000.0), agidock_index_tsv=None), dict(listing(t=2000.0), agidock=[]),
                                  dict(listing(t=2000.0), agidock_index_tsv="die\telement\n"), listing(rows=195, t=2000.0), listing(n=195, t=2000.0),
-                                 listing(bodies=0, t=2000.0), "", "[]"],
-                         ids=["error-only", "error-with-rows", "no-index", "no-entries", "header-only", "rows-shorter", "entries-shorter", "bodies-lost", "empty", "no-object"])
+                                 listing(bodies=0, t=2000.0), dict(listing(t=2000.0), agidock_record_blobs_error="TimeoutExpired: 600"),
+                                 listing(blobs=290, t=2000.0), "", "[]"],
+                         ids=["error-only", "error-with-rows", "no-index", "no-entries", "header-only", "rows-shorter", "entries-shorter", "signoffs-lost", "blobs-error", "blobs-shorter", "empty", "no-object"])
 def test_a_bad_listing_is_copied_nowhere_and_the_old_stays(box, bad):
     assert box(listing()).returncode == 0
     r = box(bad)
@@ -62,7 +63,7 @@ def test_a_bad_listing_is_copied_nowhere_and_the_old_stays(box, bad):
     assert len(list(box.keep.iterdir())) == 1
 
 
-@pytest.mark.parametrize("bad", [ERR, dict(listing(), agidock_index_tsv=None), dict(listing(), agidock=[])], ids=["error-only", "no-index", "no-entries"])
+@pytest.mark.parametrize("bad", [ERR, dict(listing(), agidock_index_tsv=None), dict(listing(), agidock=[]), listing(blobs=0)], ids=["error-only", "no-index", "no-entries", "no-bodies"])
 def test_the_first_run_refuses_a_failed_listing_too(box, bad):
     assert box(bad).returncode == 3 and box.there() == [None, None]
 
@@ -81,6 +82,18 @@ def test_a_real_clean_up_passes_with_a_reason(box):
     box(listing())
     r = box(listing(rows=50, t=2000.0), OT_ARCHIVE_INDEX_SHORTER_OK="418 folders removed")
     assert r.returncode == 0 and "418 folders removed" in r.stdout and box.there() == [2000.0, 2000.0]
+
+
+def test_a_failed_listing_is_refused_even_with_the_reason_set(box):
+    box(listing())
+    assert box(ERR, OT_ARCHIVE_INDEX_SHORTER_OK="x").returncode == 3
+    assert box(dict(listing(t=2000.0), agidock_record_blobs_error="x"), OT_ARCHIVE_INDEX_SHORTER_OK="x").returncode == 3
+    assert box.there() == [1000.0, 1000.0]
+
+
+def test_the_newest_kept_listing_is_the_measure(box):
+    assert box(listing(rows=100, t=1000.0)).returncode == 0 and box(listing(rows=200, t=2000.0)).returncode == 0
+    assert box(listing(rows=150, t=3000.0)).returncode == 3 and box.there() == [2000.0, 2000.0]
 
 
 def test_a_copy_cut_on_the_way_does_not_replace(box):

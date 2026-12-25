@@ -8,8 +8,8 @@ replaced the good listing on the hub, and every reader took the archive as empty
       rc 0  whole: a copy is kept as KEEP_DIR/index-<listed>.json (the last three stay)
       rc 3  refused, reason on stderr; nothing written, the caller must copy nothing
 
-Whole = no agidock_error, a non-empty listing and index text, and each of the three counts (archive entries, index rows, bodies of records without a
-database) at most 2 % below the newest kept listing.  A real clean-up of the archive needs --shorter-ok once."""
+Whole = no error in the listing or in the record bodies, all of them non-empty, and each count (archive entries, index rows, sign-off files of
+records without a database, record bodies) at most 2 % below the newest kept listing.  A real clean-up of the archive needs --shorter-ok once."""
 import argparse
 import json
 import os
@@ -22,7 +22,7 @@ SHRINK = 0.02
 
 def sizes(d):
     return {"entries": len(d.get("agidock") or ()), "index rows": sum(1 for x in (d.get("agidock_index_tsv") or "").splitlines()[1:] if x.strip()),
-            "record bodies": len(d.get("agidock_signoffs") or ())}
+            "sign-off files": len(d.get("agidock_signoffs") or ()), "record bodies": len(d.get("agidock_record_blobs") or ())}
 
 
 def kept(folder):
@@ -30,10 +30,11 @@ def kept(folder):
 
 
 def problems(new, old, shorter_ok=False):
-    if new.get("agidock_error"):
-        return ["the listing failed: %s" % str(new["agidock_error"])[:200]]
+    for k in ("agidock_error", "agidock_record_blobs_error"):       # the second: a separate call for the record bodies, which the count reads too
+        if new.get(k):
+            return ["%s: %s" % (k, str(new[k])[-200:])]
     n = sizes(new)
-    out = ["no %s" % k for k in ("entries", "index rows") if not n[k]]
+    out = ["no %s" % k for k in ("entries", "index rows", "record bodies") if not n[k]]
     if old and not shorter_ok:
         out += ["%s %d, was %d (more than %d %% shorter)" % (k, n[k], was, SHRINK * 100) for k, was in sizes(old).items() if n[k] < was * (1 - SHRINK)]
     return out
