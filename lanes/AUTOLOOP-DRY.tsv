@@ -1,4 +1,4 @@
-# AUTOLOOP dry list 2026-12-25 01:12 PST
+# AUTOLOOP dry list 2026-12-25 01:22 PST
 # SETUP rows 65 measured (+38 left out: setup not measured 38) | HELD-REDESIGN 62, NOT-AUTO 1, WATCH 2
 # free to take (LAUNCH + NOT-AUTO + NOADAPTER) by die: KV 0, QC 0, S81 1; held for redesign: KV 21, S81 41
 action	die	type	stage	wns	host	family	owner	why	kit
@@ -39,7 +39,7 @@ HELD-REDESIGN	S81	svc_hi_dsdv_svc_pvso_entry__t1_rs	route	-455155.0	epyc7	s81_sv
 WATCH	QC	slw_su_c__cl92142dac	grt	-96.2	epyc9		QC-SUC-FTSITE+QC-ALLFIX	TYPE-STATUS live: epyc9 3_3_place_gp (QC-REBUILD-B)	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/qwen_compute_qc_r002t_cland23_1209/private/QC-REBUILD-2/slw_su_c__cl92142dac_1224142103/gen/slw_su_c__cl92142dac
 HELD-REDESIGN	S81	dsdv_slice_lepw_mu_C__t1	grt	-303.3	intel3	s81_dsdv	S81-DSDV (lane silent)	family s81-dsdv under redesign (OWNER 12-03): no rebuild	/srv/opentallas-scratch2/claude/S81-DSDV-LIVE/lepw_sprC/gen/dsdv_slice_lepw_mu_C__t1
 HELD-REDESIGN	S81	dsdv_slice_c1x_C__t1	grt	-450.2	epyc13	s81_dsdv	S81-OVFSTOP-10 (lane silent)	family s81-dsdv under redesign (OWNER 12-03): no rebuild	/srv/opentallas-scratch2/claude/S81-OVFSTOP-10/m11regen/t1x_m11/gen/dsdv_slice_c1x_C__t1
-HELD-REDESIGN	S81	ot_s81sl_leaf__t57	grt	-559.0	epyc10	s81_leaf	S81-WIDEN-BIND (lane silent)	family s81-leaf under redesign (OWNER 12-03): no rebuild; hub client ot_s81sl_leaf__t57	/srv/opentallas-scratch2/claude/S81-OUTLINE-FIT/kit/t57b_m11/gen/ot_s81sl_leaf__t57
+HELD-REDESIGN	S81	ot_s81sl_leaf__t57	grt	-559.0	epyc10	s81_leaf	S81-WIDEN-BIND (lane silent)	family s81-leaf under redesign (OWNER 12-03): no rebuild	/srv/opentallas-scratch2/claude/S81-OUTLINE-FIT/kit/t57b_m11/gen/ot_s81sl_leaf__t57
 HELD-REDESIGN	S81	svc_hi_dsdv_svc_rs__t1	grt	-2487.1	intel3	s81_svc	S81-SVC (lane silent)	family s81-svc under redesign (OWNER 12-03): no rebuild	/srv/opentallas-scratch2/claude/M11-SVC-HI/e7/m11kit/trial_rst1_spread_r24b_gen3/gen/svc_hi_dsdv_svc_rs__t1
 HELD-REDESIGN	S81	svc_lo_dsdv_svc_rs__t4	grt	-34469.2	intel3	s81_svc	S81-SVC-TIED (lane silent)	family s81-svc under redesign (OWNER 12-03): no rebuild	/srv/opentallas-scratch2/claude/CLOSURE-SVC-LO/lane1222/arm_M-T4g/kit/gen/svc_lo_dsdv_svc_rs__t4
 HELD-REDESIGN	S81	svc_hi_dsdv_svc_pvso_entry__t1	grt	-381075.0	epyc9	s81_svc	S81-SVC (lane silent)	family s81-svc under redesign (OWNER 12-03): no rebuild	/srv/opentallas-scratch2/claude/M11-SVC-HI/dpl/nr34_pvso_t1e
