@@ -106964,3 +106964,5 @@ intel3: ok
 - OPS-LANE 23:55 PST trend: epyc10 scratch2 125122 MB (floor 50 GB), epyc14 scratch2 132782 MB (floor 150 GB).
 - 2026-12-24 23:55 PST FLEET hourly rt/current promotion: 83b7e6034749 -> 2d7f359551e3 (rc 4); lanes that asked: STACK-TOOLS (9b4e183fc539), TOOL-CHECKS, KV-AREA-HUB
 - OPS-LANE 23:55 PST trend: intel3 scratch2 103562 MB.
+- 2026-12-24 23:56 PST [PLACE-S81-LEAF watch] LIVE
+- 2026-12-24 23:58 PST DISK-CANARY ALERT (FLEET-FIX, epyc7 watch): epyc13 256 MB dsync median of three samples = 97.078527661 s (samples 207.140276477,97.078527661,69.080895199, io PSI avg10/avg60 29.51 26.55) at 07:51Z (limit 20 s): big starts wait on epyc13 until it is under 20 s; no job stopped.
