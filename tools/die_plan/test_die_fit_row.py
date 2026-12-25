@@ -273,6 +273,29 @@ def test_a_row_without_a_plan_sha_gives_way_to_any_plan_but_never_to_a_planless_
         D.check_append(PREFIX + old, "KV\tu\tyes\tno\t555555555555\tMISSING\t1\t0\t0\tx")
 
 
+def test_a_planless_new_row_is_refused_when_an_older_row_has_a_plan_sha(tmp_path):
+    with_plan = "KV\tu\tyes\tno\t555555555555\tFITS\t0\t0\t0\tplan ports vs pin dump (die_fit_row) plan=aaaaaaaaaaaa\n"
+    text = PREFIX + with_plan
+    with pytest.raises(D.Refused):
+        D.check_append(text, "KV\tu\tyes\tno\t555555555555\tFITS\t0\t0\t0\tx")                       # no plan sha: nothing to tell it from the older row
+    D.check_append(text, "KV\tu\tyes\tno\t555555555555\tFITS\t0\t0\t0\tx plan=bbbbbbbbbbbb")          # another plan sha is fine
+    with pytest.raises(D.Refused):
+        D.check_append(text, "KV\tu\tyes\tno\t555555555555\tFITS\t0\t0\t0\tx plan=aaaaaaaaaaaa")      # the same one is not
+
+
+def test_append_row_rechecks_under_the_lock_when_the_file_gained_the_row_after_the_dry_run(tmp_path):
+    """race: the dry-run check passes, another writer appends the same key and plan, then the write must refuse and leave that file as the other writer left it"""
+    ff = tmp_path / "DIE-FIT.tsv"
+    ff.write_text(PREFIX)
+    row = "KV\tu\tyes\tno\t555555555555\tFITS\t0\t0\t0\tx plan=aaaaaaaaaaaa"
+    D.check_append(ff.read_text(), row)                                                                           # the dry run is clean
+    ff.write_text(PREFIX + row + "\n")                                                                           # the other writer lands first
+    before = ff.read_bytes()
+    with pytest.raises(D.Refused):
+        D.append_row(ff, row)
+    assert ff.read_bytes() == before
+
+
 def test_a_fits_turning_not_fits_is_written_and_reported_loudly_and_the_newest_row_decides(tmp_path, capsys):
     pf, qf, tf, sf, ff = make(tmp_path)
     assert D.main(args(pf, qf, tf, sf, ff, "--write")) == 0
@@ -352,6 +375,29 @@ def test_two_writers_serialise_on_the_file_lock(tmp_path):
     assert [q.wait(timeout=60) for q in ps] == [0, 0]
     assert ff.read_bytes().count(b"\tFITS\t0\t0\t0\t") == 3          # ODD plus the two new rows
     assert ff.read_bytes().startswith(before)
+
+
+def test_a_writer_that_passed_its_dry_check_is_refused_when_the_row_landed_while_it_waited_for_the_lock(tmp_path):
+    """two processes, deterministic: B's pre-check sees no row and B blocks on the flock; the other writer appends B's row meanwhile; B must refuse (red without the check under the lock)"""
+    import fcntl
+    pf, qf, tf, sf, ff = make(tmp_path)
+    code = "import sys; sys.path.insert(0, %r); import die_fit_row as D; sys.exit(D.main(sys.argv[1:]))" % str(HERE.parent)
+    cmd = [sys.executable, "-I", "-c", code] + args(pf, qf, tf, sf, ff, "--write")
+    dry = subprocess.run([sys.executable, "-I", "-c", code] + args(pf, qf, tf, sf, ff), capture_output=True, text=True, timeout=60)
+    assert dry.returncode == 0
+    row = [ln for ln in dry.stdout.split("\n") if ln.startswith("KV\tu\t")][0]
+    with open(ff, "r+b") as held:
+        fcntl.flock(held, fcntl.LOCK_EX)
+        p = subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+        time.sleep(1.0)
+        assert p.poll() is None                                    # B passed its own check and waits on the lock
+        held.seek(0, 2)
+        held.write((row + "\n").encode())                          # the other writer lands the same row
+        held.flush()
+        fcntl.flock(held, fcntl.LOCK_UN)
+    out, err = p.communicate(timeout=60)
+    assert p.returncode == 2 and "already exists" in err.decode()
+    assert ff.read_bytes().count(b"555555555555\tFITS") == 1
 
 
 def test_refusals_dump_of_another_sha_error_not_in_tally_unreadable(tmp_path, capsys):
