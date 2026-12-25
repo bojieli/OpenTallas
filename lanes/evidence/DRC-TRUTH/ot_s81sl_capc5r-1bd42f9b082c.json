@@ -1,0 +1,203 @@
+{
+ "report_markers": 54,
+ "class_a": 43,
+ "class_b": 0,
+ "class_c": 7,
+ "class_d": 1,
+ "class_e": 1,
+ "class_l": 2,
+ "load_box": {
+  "rule": "dismiss only a row that grid 1 alone reports (grids 2 and 3 do not) within 45 nm of a load-box line of grid 1; a row two or more grids report is real",
+  "basis": "three-grid/1",
+  "mtsafedist_nm": 2000,
+  "tol_nm": 60,
+  "dismiss_nm": 45,
+  "grids": 3,
+  "never_dismissed": [
+   "min-cut rules",
+   "markers without a box or layer",
+   "marker boxes longer than 1000 nm"
+  ],
+  "passes": [
+   {
+    "origin": [
+     0,
+     0
+    ],
+    "step": [
+     570,
+     570
+    ],
+    "lines": "origin + 7k*step - 2000 and + 2000",
+    "markers": 54,
+    "shape_layers": 21,
+    "shapes": 10348933
+   },
+   {
+    "origin": [
+     1995,
+     1995
+    ],
+    "step": [
+     570,
+     570
+    ],
+    "lines": "origin + 7k*step - 2000 and + 2000",
+    "markers": 419
+   },
+   {
+    "origin": [
+     997,
+     997
+    ],
+    "step": [
+     570,
+     570
+    ],
+    "lines": "origin + 7k*step - 2000 and + 2000",
+    "markers": 51
+   }
+  ],
+  "shifted_only_undecided": 0,
+  "real_before": 2,
+  "dismissed": 2,
+  "undecided_kept_real": 0,
+  "real_after": 0,
+  "dismissed_markers": [
+   {
+    "rule": "Lef58EolKeepOut",
+    "layer": "M2",
+    "box": [
+     177548,
+     186696,
+     177548,
+     186714
+    ],
+    "nets": [
+     "u_lpl_18_w.g_chunk\\[0\\].u_local/_300_",
+     "u_lpl_18_w.g_chunk\\[0\\].u_local/_304_"
+    ],
+    "nm_to_lines": [
+     2,
+     811,
+     159
+    ],
+    "reported": [
+     true,
+     false,
+     false
+    ]
+   },
+   {
+    "rule": "Short",
+    "layer": "M5",
+    "box": [
+     69792,
+     43253,
+     69816,
+     43307
+    ],
+    "nets": [
+     "sd_o\\[13\\]"
+    ],
+    "nm_to_lines": [
+     4,
+     578,
+     356
+    ],
+    "reported": [
+     true,
+     false,
+     false
+    ]
+   }
+  ],
+  "rows": [
+   {
+    "rule": "Lef58EolKeepOut",
+    "layer": "M2",
+    "box": [
+     177548,
+     186696,
+     177548,
+     186714
+    ],
+    "nets": [
+     "u_lpl_18_w.g_chunk\\[0\\].u_local/_300_",
+     "u_lpl_18_w.g_chunk\\[0\\].u_local/_304_"
+    ],
+    "verdict": "ARTEFACT",
+    "nm_to_lines": [
+     2,
+     811,
+     159
+    ],
+    "reported": [
+     true,
+     false,
+     false
+    ]
+   },
+   {
+    "rule": "Short",
+    "layer": "M5",
+    "box": [
+     69792,
+     43253,
+     69816,
+     43307
+    ],
+    "nets": [
+     "sd_o\\[13\\]"
+    ],
+    "verdict": "ARTEFACT",
+    "nm_to_lines": [
+     4,
+     578,
+     356
+    ],
+    "reported": [
+     true,
+     false,
+     false
+    ]
+   }
+  ],
+  "image": "openroad/orfs:latest",
+  "image_id": "sha256:16470cea1d346bfa245e402108995a4f04a1e54fe7c7bb7441774d7f6a2ece29",
+  "pass_odb_sha256": [
+   "1bd42f9b082c44956b4076c93a2c34bb743e0b46bfbfd774e9a40a76854ab5c6",
+   "b475b1b7a8d3d629a630f1d02bf0f77958bfa30941a500a32f7bbfa2b2f3707f",
+   "fb0ccfaa356dd4417b7f1b3a12307000ada723d788f1721ed39659f81d054def"
+  ]
+ },
+ "real_candidates": 0,
+ "eol_m4_m7_confirmed": 0,
+ "eol_m4_m7_unjudged": 0,
+ "by_rule": {
+  "ARTIFACT-A Lef58EolKeepOut M2": 9,
+  "ARTIFACT-A Lef58EolKeepOut M3": 18,
+  "ARTIFACT-A Lef58EolKeepOut M5": 3,
+  "ARTIFACT-A Lef58SpacingEndOfLine M3": 1,
+  "ARTIFACT-A Lef58SpacingEndOfLine M5": 1,
+  "ARTIFACT-A Metal Spacing M1": 1,
+  "ARTIFACT-A Metal Spacing M2": 3,
+  "ARTIFACT-A Metal Spacing M3": 6,
+  "ARTIFACT-A Metal Spacing M5": 1,
+  "ARTIFACT-C Corner Spacing M2": 1,
+  "ARTIFACT-C Corner Spacing M3": 5,
+  "ARTIFACT-C Corner Spacing M7": 1,
+  "ARTIFACT-D Min Width M3": 1,
+  "ARTIFACT-E Lef58EolKeepOut M3": 1,
+  "ARTIFACT-L Lef58EolKeepOut M2": 1,
+  "ARTIFACT-L Short M5": 1
+ },
+ "real_rule_layer_examples": [],
+ "real_rule_layers_omitted": 0,
+ "real_first": [],
+ "real_all": [],
+ "schema": "opentallas.drc_truth.v1",
+ "odb_sha256": "1bd42f9b082c44956b4076c93a2c34bb743e0b46bfbfd774e9a40a76854ab5c6",
+ "tool_sha256": "e103b4c57ed10ce8ea1e369a5bd698f6ca27c133e93d729245706dec0200eca5",
+ "geo_sha256": "66967a45501c1fa912957de8733bf285c52494534169dca4642c4a019776e79e"
+}
