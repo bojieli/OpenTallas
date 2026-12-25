@@ -72,6 +72,8 @@ def drt_end_iter_default(name, n=None):
 
 
 HEI_DRT_END_ITER = 0
+EXTRA_NETS_SPENT = [False]
+HEI_EXTRA_NETS = ""             # --hei-extra-nets (EXTRA-NETS 12-24): odb nets the first pads ECO route also rips and routes again
 SLOT_RADIUS_UM = 20.0           # free-site search radius around a padded capture pin (--slot-radius-um; 20 = the value every earlier run used; S81-COL-STAGE2 12-24: pv0a45e191 / pvd9381c1d were refused 'no_site ... within 20 um')
 HEI_RELEASE_PASS = False       # S81-COL-STAGE2 12-22: a frozen ECO route that ends with DRC markers gets the released-net second pass (--hei-no-release-pass = off)
 HEI_FREEZE_UNRELATED = False   # the ECO routes hold every unrelated net FIXED (main() sets it True by default, freeze_default; --hei-no-freeze-unrelated = off)
@@ -761,7 +763,7 @@ def killed_insert(res):
     return why.startswith("insert failed") and ("SIGKILL" in why or "SIGTERM" in why) and "S2S_FRAME_UNRELIABLE" not in why
 
 
-def eco(kit, base, name, so, out, threads, plan_file, insert_tcl=None, tries=3, need_gb=64, corner="ff", sign_image=None):
+def eco(kit, base, name, so, out, threads, plan_file, insert_tcl=None, tries=3, need_gb=64, corner="ff", sign_image=None, extra_nets=False):
     """one ECO step (insert -> incremental route -> refill -> sign-off); a route or insert that was killed is run again (up to tries) in a new
     directory, each time after the host has need_gb really free"""
     rc, res = 3, {}
@@ -780,7 +782,8 @@ def eco(kit, base, name, so, out, threads, plan_file, insert_tcl=None, tries=3, 
             return NOT_RUN_MEMORY_RC, dict(res, **{x: mem[x] for x in ("mem_available_start_gb", "waited_for_memory_s")})
         restart = {"resume_from": previous} if previous is not None else {}
         rc, res = eco_once(kit, base, name, so, o, threads, plan_file, insert_tcl,
-                           **dict(restart, **({"corner": corner} if corner != "ff" else {}), **({"sign_image": sign_image} if sign_image else {})))
+                           **dict(restart, **({"corner": corner} if corner != "ff" else {}), **({"sign_image": sign_image} if sign_image else {}),
+                                 **({"extra_nets": True} if extra_nets else {})))
         res["dir"], res["waited_for_memory_s"], res["attempt"] = str(o), waited, k + 1
         record_memory(o, mem, cgroup_memory_peak_gb())          # on success and on failure: RESULT.json carries the wait, MemAvailable at start and the memory peak
         if rc == 3 and killed_insert(res):
@@ -809,7 +812,7 @@ def die_spots_file(name):
     return f if t.startswith("hd_") and f.is_file() else None
 
 
-def eco_once(kit, base, name, so, out, threads, plan_file, insert_tcl=None, resume_from=None, corner="ff", sign_image=None):
+def eco_once(kit, base, name, so, out, threads, plan_file, insert_tcl=None, resume_from=None, corner="ff", sign_image=None, extra_nets=False):
     cmd = [sys.executable, "-I", HERE / "hold_eco_internal_run.py", "--base", base, "--kit", kit, "--name", name, "--out", out,
            "--first-signoff", so, "--threads", threads, "--plan-file", plan_file, "--max-ends", 10 ** 7, "--max-worst-ps", 10 ** 7,
            "--min-setup-room-ps", GS, "--slot-radius-um", SLOT_RADIUS_UM,
@@ -829,6 +832,8 @@ def eco_once(kit, base, name, so, out, threads, plan_file, insert_tcl=None, resu
         cmd += ["--no-freeze-unrelated"]                  # the run's default is the frozen route: the plain one is asked for by name
     if HEI_DRT_END_ITER > 0:
         cmd += ["--drt-end-iter", HEI_DRT_END_ITER]
+    if HEI_EXTRA_NETS and extra_nets:
+        cmd += ["--extra-nets", HEI_EXTRA_NETS]
     if insert_tcl:
         cmd += ["--insert-tcl", insert_tcl, "--insert-corner", corner]
     if resume_from is not None:
@@ -1776,7 +1781,8 @@ def run(a):
                     st["wide"] = {"guard_ps": a.hold_guard_ps, "ends_below_guard": len(cw["hold_internal"]), "ends_below_zero": len(cur["hold_internal"]), "unpaid": len(unpaid)}
             plan.write_text("".join("%s\t%d\n" % r for r in rows))
             st["pads"] = {"ends": len(rows), "cells": sum(n for _p, n in rows), "unpaid": len(unpaid)}
-            rc, res = eco(kit, base, a.name, so, d / "eco", a.threads, plan, sign_image=a.sign_image)
+            rc, res = eco(kit, base, a.name, so, d / "eco", a.threads, plan, sign_image=a.sign_image, extra_nets=not EXTRA_NETS_SPENT[0])
+            EXTRA_NETS_SPENT[0] = True          # EXTRA-NETS 12-24: the named nets ride the FIRST pads route only (the next rounds start from its routed result)
         if not_run_memory(res):                         # nothing started: not a failed step, not a design result; the record says so and the run stops
             st["result"] = res["why"]
             return finish(NOT_RUN_MEMORY_RC, res["why"])
@@ -1861,6 +1867,7 @@ def main(argv=None):
     r.add_argument("--no-docker-check", action="store_true")
     r.add_argument("--no-reroute", action="store_true", help="register step: build the fork but do not start its route")
     r.add_argument("--hei-allow-congestion", type=int, default=0, metavar="N", help="ECO routes (pads, setup): tolerate up to N global-route congestion overflows (a single capacity-0 gcell artefact) instead of dying with GRT-0116; detail route and the DRC check decide (0 = off)")
+    r.add_argument("--hei-extra-nets", default="", metavar="NAMES|@FILE", help="pads step: the FIRST ECO route also rips and routes again these odb nets (hold_eco_internal_run --extra-nets; e.g. a net carrying a known DRC marker). Default none")
     r.add_argument("--hei-avoid-frozen-m2", action="store_true", help="avoid unrelated M2 wires and via enclosures at HB4 pad sites (20 um search, default off)")
     r.add_argument("--hei-freeze-unrelated", action="store_true", help="ECO routes (clock, pads, setup, port): hold every net the ECO does not change FIXED during the route and give its wire back byte for byte, so the route adds no DRC / short outside the inserted cells' nets (default off)")
     r.add_argument("--hei-release-pass", action="store_true", help="a frozen ECO route that ends with DRC markers gets the released-net second pass (default on for S81 flat columns only)")
@@ -1876,8 +1883,9 @@ def main(argv=None):
     p.add_argument("--target", type=float, default=8.0)
     a = ap.parse_args(argv)
     if a.cmd == "run":
-        global HEI_ALLOW_CONGESTION, HEI_FREEZE_UNRELATED, HEI_AVOID_FROZEN_M2, HEI_DRT_END_ITER, HEI_RELEASE_PASS, SLOT_RADIUS_UM
+        global HEI_ALLOW_CONGESTION, HEI_FREEZE_UNRELATED, HEI_AVOID_FROZEN_M2, HEI_DRT_END_ITER, HEI_RELEASE_PASS, SLOT_RADIUS_UM, HEI_EXTRA_NETS
         SLOT_RADIUS_UM = a.slot_radius_um
+        HEI_EXTRA_NETS = a.hei_extra_nets
         HEI_AVOID_FROZEN_M2 = a.hei_avoid_frozen_m2
         HEI_ALLOW_CONGESTION = max(0, a.hei_allow_congestion)
         HEI_RELEASE_PASS = release_pass_default(a.name or a.kit or a.kitless, a.hei_release_pass, a.hei_no_release_pass or a.hei_no_freeze_unrelated)
