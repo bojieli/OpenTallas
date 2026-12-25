@@ -8957,7 +8957,7 @@ def write_kit(plan_path, out, views=None, leaf_um=600.0, rep_um=450.0, coarse=0.
     except Exception as exc:   # noqa: BLE001 - report only: the gate never aborts a die kit
         print('ft_leg_gate: WARNING cannot judge the plan (%s: %s); die kit continues' % (type(exc).__name__, str(exc)[:200]), flush=True)
     view_ok, view_refused = closed_view_candidates(P, views)
-    req_rec = check_required_views(P, views, view_ok, view_refused, require_views) if require_views else None
+    req_rec = check_required_views(P, views, view_ok, view_refused, require_views) if require_views is not None else None
     _vt_run, _vt_waived = ensure_view_taps(P, view_ok, views, NO_VIEW_TAPS_WAIVER)
     require_taps_on_pins(P, view_ok, NO_VIEW_TAPS_WAIVER)
     globals()["PORT_CHECK_VIEWS"] = dict(view_ok)       # the written ports are checked against the same counted views (require_written_ports, in clock_kit)
@@ -10497,7 +10497,7 @@ def main(argv=None):
                           block_metal=a.block_metal, block_metal_gate=a.block_metal_gate, bay_openings=a.bay_openings,
                           block_metal_require=a.block_metal_require, block_metal_merge_nm=a.block_metal_merge_nm,
                           view_pins=a.view_pins, view_pins_require=a.view_pins_require, view_pin_waiver=tuple(a.allow_view_pin_mismatch),
-                          **({"require_views": a.require_views} if a.require_views else {}),
+                          **({"require_views": a.require_views} if a.require_views is not None else {}),
                           route_netlist_form=a.route_netlist, bound_top=a.bound_top,
                           tree_form=a.tree_form,
                           tree_opts={**{k: float(v) for k, v in (o.split("=") for o in a.tree_opt)},
