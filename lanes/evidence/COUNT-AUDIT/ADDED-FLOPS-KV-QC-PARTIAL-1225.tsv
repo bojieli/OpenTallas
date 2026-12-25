@@ -1,0 +1,30 @@
+# COUNT 12-25: counted KV and QC databases read so far, flip-flops whose instance name is not a synthesis name (no $_ in it). Such a name says 'not from synthesis', not 'wrong'; stations and pads that are in the bound RTL keep synthesis names and are NOT found here. PARTIAL: a unit missing here was not read. Netlist path is not recorded, the database was read.
+die	unit	signed	db_sha256	flops	acl_	not_synthesis_named	name_stems	duplicate_check
+KV	kv3_pv_v5	no	200f71e548d7bebf80408dc83917eee2d9f8db109be763b155e552dd062409f5	89859	10423	10423	acl_#_# x10423	not run
+KV	kv3_pv_v5e	no	6aea2957b936e9addd26180171b1c28b1d907d92085bff2628e806ac40d8a67a	94409	6844	6844	acl_#_# x6844	not run
+KV	kv3_pv_v6ne	no	ce236b2b84ba2bad3ab397ae9fc9f38b1680b1df3ad83639274fd0e396e579f3	100215	16907	16907	acl_#_# x16907	not run
+KV	kv3_pv_v8e	no	02fa937a0b6bcd705feaaf2ff524e1a9da36d9aa275656d9ac38e1259585a8c3	81380	4351	4351	acl_#_# x4351	not run
+QC	qc_cland_w517_s_d4_bci00_codex	yes	490eda320d4e20cf050e27e264a18ae880fb638141f6d4e9acccb056ba369076	3078	0	1	ot_fcap_#_ff x1	1 ot_fcap_#_ff OBS
+QC	qc_cland_w517_s_d4_bci10_codex	yes	adefc742cfcdffe467176736b9474197bdc4a4947cab251dea54d8f2d9ad060c	3078	0	1	ot_fcap_#_ff x1	1 ot_fcap_#_ff OBS
+QC	qfd_dv_s5_ctl_repair4_leaf	yes	4a7cfd4f3e83eca5768acf6c9d22f048c72c9ed60b62d2a342aff7f97721e09e	7435	0	228	ot_fconst_#_ff x113; ot_prs_#_ff x79; ot_fcap_#_ff x36	36 ot_fcap_#_ff OBS; 113 ot_fconst_#_ff CONST; 79 ot_prs_#_ff DUP
+QC	qfd_dv_s5_su8_rst3	yes	db3f2140b67266e0388b969bc45c8336b0cbe91f623def4a76d3939c69f2a7bd	4655	0	1	ot_fcap_#_ff x1	1 ot_fcap_#_ff OBS
+QC	qfd_dv_s8_crh_rp1	yes	a6f9421e0a6dcda4b74c9e8f5067c527f1943ad3902c7f69dcb7d9d721c427af	2790	0	71	ot_fcap_#_ff x70; ot_prs_#_ff x1	70 ot_fcap_#_ff OBS; 1 ot_prs_#_ff DUP
+QC	qfd_dv_s8_station_tail1_h15_n9_s11_bt3	yes	2e448249c932d982a7a823f10de54c657e4e1d358b008f1eeabb41688ae7a131	12464	0	9	ot_prs_#_ff x9	9 ot_prs_#_ff DUP
+QC	qfd_dv_s8_station_tail1_h16_n9_s11_bt3	yes	efc7816ca503f602f1ec79543554e357cf5a3e6b253d05006bacdf6da44b73ef	12533	0	9	ot_prs_#_ff x9	9 ot_prs_#_ff DUP
+QC	qfd_dv_s8_station_tail1_h17_n7_s8_bt3	yes	c69d4268f0d7c06d62f6b03c1ec344b631f5c904866b56727aae1c3a62aeceec	12565	0	9	ot_prs_#_ff x9	9 ot_prs_#_ff DUP
+QC	qfd_dv_s8_station_tail1_h17_n9_s10_bt3	yes	c6f80412a2d88805665372887d4cc6cac359fa3c2e5969fa2ff928c5ba96c69f	12577	0	9	ot_prs_#_ff x9	9 ot_prs_#_ff DUP
+QC	qfd_dv_s8_tap_bounded	yes	790e3201db0025122947a835c46f468a1fdc7b002498216ea709f2010546456c	6444	0	135	ot_prs_#_ff x127; ot_fconst_#_ff x8	8 ot_fconst_#_ff CONST; 127 ot_prs_#_ff DUP
+QC	qfd_dv_s8x_btab	yes	aba225c442d947e3851d251005eb8a59bf9cc9a7eaefa30bdac0996a053e27b9	4532	0	1	ot_prs_#_ff x1	1 ot_prs_#_ff DUP
+QC	qfd_dv_s8x_vmr	yes	4c6148c307afa972c93b199327a4102c197667b0d38a0548dae06cdbb81d9cdf	4308	0	1	ot_prs_#_ff x1	1 ot_prs_#_ff DUP
+QC	qfd_qc_su_lane_w_l0	yes	e8bdca2ee03a081fb398bc3b94c0a805a277223ef78868943a8d63f14dd1dd88	41250	0	152	ot_fcap_#_ff x96; ot_prs_#_ff x32; ot_fconst_#_ff x24	96 ot_fcap_#_ff OBS; 24 ot_fconst_#_ff CONST; 32 ot_prs_#_ff DUP
+QC	qfd_qc_su_lane_w_l1	yes	a2b1791919d3133aebfedd87d0f395b84eebe40b5550c9a5d82d040529c4db43	40714	0	148	ot_fcap_#_ff x96; ot_prs_#_ff x32; ot_fconst_#_ff x20	96 ot_fcap_#_ff OBS; 20 ot_fconst_#_ff CONST; 32 ot_prs_#_ff DUP
+QC	qfd_qc_su_lane_w_l2	yes	88ed5c607e68d4e09c95b8164629d92c0409d2d1f3bccdcbccf1be6e83cd93f9	40714	0	148	ot_fcap_#_ff x96; ot_prs_#_ff x32; ot_fconst_#_ff x20	96 ot_fcap_#_ff OBS; 20 ot_fconst_#_ff CONST; 32 ot_prs_#_ff DUP
+QC	qfd_qc_su_lane_w_l3	yes	71b7774d9cdbae0a1ff9a48f1359727572610d8e3f8ac010374010b1aede000c	40714	0	148	ot_fcap_#_ff x96; ot_prs_#_ff x32; ot_fconst_#_ff x20	96 ot_fcap_#_ff OBS; 20 ot_fconst_#_ff CONST; 32 ot_prs_#_ff DUP
+QC	qfd_qc_su_lane_w_l4	yes	b679baa414c588ccf05d7ee5e3ff10367ae7d2b67d2c51f98138990034a1f96d	40714	0	148	ot_fcap_#_ff x96; ot_prs_#_ff x32; ot_fconst_#_ff x20	96 ot_fcap_#_ff OBS; 20 ot_fconst_#_ff CONST; 32 ot_prs_#_ff DUP
+QC	qfd_qc_su_lane_w_l5	yes	a9b3f61a406d89666e0b4113881f29b73fa0907a082c7a9274a606c629ba0bb1	40714	0	148	ot_fcap_#_ff x96; ot_prs_#_ff x32; ot_fconst_#_ff x20	96 ot_fcap_#_ff OBS; 20 ot_fconst_#_ff CONST; 32 ot_prs_#_ff DUP
+QC	qfd_qc_su_lane_w_l6	yes	1e3fb02dcaea503d2f881fc9e547a1e9126565503e0fad658b8b09b32d61c7f7	40714	0	148	ot_fcap_#_ff x96; ot_prs_#_ff x32; ot_fconst_#_ff x20	96 ot_fcap_#_ff OBS; 20 ot_fconst_#_ff CONST; 32 ot_prs_#_ff DUP
+QC	qfd_qc_su_lane_w_l7	yes	e779126ba032ee9a6d853d4938dae4a1a707770e00bd1c2822c1e9c25a70baee	40714	0	148	ot_fcap_#_ff x96; ot_prs_#_ff x32; ot_fconst_#_ff x20	96 ot_fcap_#_ff OBS; 20 ot_fconst_#_ff CONST; 32 ot_prs_#_ff DUP
+QC	qfd_tile_nl_a0c	yes	2fa6fa0a9c212f087a5ac30d5783727811ee01569dfad47af0a80ebedbd231ca	19818	0	240	ot_fcap_#_ff x238; ot_fconst_#_ff x2	238 ot_fcap_#_ff OBS; 2 ot_fconst_#_ff CONST
+QC	sta_region_nb0_h15_n9_s11_bt3	yes	084734b4b14718c7d3235e986c345be8d4799f453ddc76803e8e519222034366	12385	0	9	ot_prs_#_ff x9	not run
+QC	sta_region_nb0_h17_n7_s8_bt3	yes	0831b8de6b6eda5655290be3aac760de8c53d7f581e51dfe420f92bd62b58677	12486	0	9	ot_prs_#_ff x9	not run
+QC	sta_region_nb0_h18_n7_s8_bt3	yes	55d011c83e63b9bee93c8e5fa338d84d2200727fc92368cb478dd9400f7b346c	12555	0	9	ot_prs_#_ff x9	not run
