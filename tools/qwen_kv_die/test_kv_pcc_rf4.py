@@ -2,6 +2,7 @@
 import importlib.util
 import json
 import os
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -135,17 +136,44 @@ class Core(unittest.TestCase):
 
 
 class Bench(unittest.TestCase):
+    ROW = ('new 0 0 460 150 0 REFRESH refreshes=10 due=10 longest_gap={} overdue_fault_edge=-1{} RES launches=1 kv_reads=512 returned=512 '
+           'wrong_data=0 offered=0 writes=0 wrong_or_missing=0 emb_reads=0 emb_returns=0 emb_lat=0 emb_lat_min=0\n')
+    CHECK = ' HBMSUM pc=0 edges=9 violations=9 | smallest edges/limit: ACT-RD=24/24 | bad by rule:'
+
+    def rc(self, row):
+        with tempfile.TemporaryDirectory() as td:
+            f = Path(td, 'r.txt')
+            f.write_text(row)
+            r = subprocess.run([sys.executable, str(R / 'rtl/test/qwen_static_kv/kv_window/eval_kv_window.py'), str(f), '0'],
+                               capture_output=True, text=True)
+            return r.returncode, r.stdout + r.stderr
+
     def test_refresh_gap_limit(self):
         """the bench evaluation refuses a bank that goes more than twice its average refresh interval (9,216 edges)"""
-        row = ('new 0 0 460 150 0 REFRESH refreshes=10 due=10 longest_gap={} overdue_fault_edge=-1 RES launches=1 kv_reads=512 returned=512 '
-               'wrong_data=0 offered=0 writes=0 wrong_or_missing=0 emb_reads=0 emb_returns=0 emb_lat=0 emb_lat_min=0\n')
-        for gap, rc in ((9216, 0), (9217, 1)):
-            with tempfile.TemporaryDirectory() as td:
-                f = Path(td, 'r.txt')
-                f.write_text(row.format(gap))
-                r = subprocess.run([sys.executable, str(R / 'rtl/test/qwen_static_kv/kv_window/eval_kv_window.py'), str(f), '0'],
-                                   capture_output=True, text=True)
-                self.assertEqual(r.returncode, rc, r.stdout + r.stderr)
+        self.assertEqual(self.rc(self.ROW.format(9216, self.CHECK))[0], 0)
+        self.assertEqual(self.rc(self.ROW.format(9217, self.CHECK))[0], 1)
+
+    def test_command_rules(self):
+        """a broken bank timing rule and a run without the command check are bad; reads at 833 ps are only counted (9.6 Gb/s, open condition)"""
+        self.assertEqual(self.rc(self.ROW.format(1, self.CHECK + ' ACT-RD=1'))[0], 1)
+        self.assertEqual(self.rc(self.ROW.format(1, ''))[0], 1)
+        rc, out = self.rc(self.ROW.format(1, self.CHECK + ' COL-COL_any=448'))
+        self.assertEqual(rc, 0, out)
+        self.assertIn('9.6 Gb/s per pin): 448', out)
+
+    def test_checker_self_test(self):
+        """hbm_cmd_chk: every distance passes at its limit and is reported one edge below"""
+        v = os.environ.get('VERILATOR') or shutil.which('verilator') or os.path.expanduser('~/.local/opentallas-tools/verilator-5.050/bin/verilator')
+        if not os.path.exists(v):
+            self.skipTest('no verilator')
+        d = R / 'rtl/test/qwen_static_kv/kv_window'
+        with tempfile.TemporaryDirectory() as td:
+            b = subprocess.run([v, '--binary', '--timing', '-j', '4', '-Wno-fatal', '-Wno-lint', '-Wno-style', '--top-module', 'tb_chk', '--Mdir', td,
+                                '-o', 'tb', str(d / 'tb_hbm_cmd_chk.sv'), str(d / 'hbm_cmd_chk.sv')], capture_output=True, text=True,
+                               env=dict(os.environ, OBJCACHE=''))
+            self.assertEqual(b.returncode, 0, b.stderr[-800:])
+            o = subprocess.run([td + '/tb'], capture_output=True, text=True).stdout
+        self.assertIn('PASS self test', o, o[-500:])
 
 
 if __name__ == '__main__':

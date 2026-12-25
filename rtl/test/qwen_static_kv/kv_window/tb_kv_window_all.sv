@@ -65,6 +65,7 @@ module tb_kv_window_all;
    .cal_fault_hbm(calf), .cal_idle_hbm(), .front_hck(hck), .front_hbm_data(4'd0), .front_blk_go(1'b0),
    .return_hck(hck), .return_ck(ck), .return_hbm_data(4'd0), .expected_put(1'b0), .expected_sector(10'd0),
    .expected_epoch(16'd0), .expected_layer(6'd0));
+  hbm_cmd_chk #(.PC(0)) u_chk(.ck(hck),.po(po));
   initial begin
    rd[p]=0; wr[p]=0; cv_n[p]=0; exp_n[p]=0; erd[p]=0; ers[p]=0; bad[p]=0; ff[p]=-1; lastrd[p]=0;
    firstw[p]=999999; lastw[p]=0; lat[p]=0; flt[p]=0;
@@ -176,7 +177,7 @@ module tb_kv_window_all;
    if (flt[j] && (f0<0 || ff[j]<f0)) f0=ff[j];
    if (exp_n[j]>0) touched={touched,"yes"};
   end
-  g[0].refsum;
+  g[0].refsum; g[0].u_chk.report;
   $display("RES launches=%0d T=%0d pc=%0d kv_reads=%0d returned=%0d wrong_data=%0d short_layers=%0d offered=%0d writes=%0d completions=%0d wrong_or_missing=%0d emb_reads=%0d emb_returns=%0d emb_lat=%0d emb_lat_min=%0d lat_code=%0d lat_scale=%0d writer_fault=%0b/%02x pcs_with_fault=%0d first=%0d mask=%08x last_kv_read=%0d write_first=%0d write_last=%0d written=%s",
    ns,T,PCN,tr,ret,rbad,short,te,tw,tc,tb,ter,ters,ml,lmin,lc,ls,wfault,wfc,tf,f0,flt,mr,mw0,mw1,touched);
   $finish;
