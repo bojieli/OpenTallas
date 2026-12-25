@@ -104773,3 +104773,4 @@ intel3: ok
   Third arm KVHGI-cl42-rst (epyc8): ALIVE, run_B.sh pid 509637 1:48 h, in r1 route.
   Hand-over to SIGN-KV (af743e1c6b803b6c9) after the base comparison (about 40 min); netcount via netdiff nets_a/nets_b equal.
 - 2026-12-24 16:22 PST FLEET watch: epyc8 MemAvailable 3.6% (line 10%, level 2). Top 3 by memory: 67 GB /prd-s2eco-dp_kv3_hgi_v8-2359215 paused=false oth-ubuntu-4001292-1798095465;49 GB /otc-518295-28167 paused=false oth-ubuntu-517496-1798151385;42 GB /prd-s2eco-dp_col_h9_r0_p4__t1__clcb2fbfe8__pvec137455-3697553 paused=false oth-ubuntu-3497675-1798148979; No action by me.
+- 2026-12-24 16:22 PST ALERT [OT-TOOLS-SYNC -> COORD] runtime sync FAILED, rt/current stays 567fb1181565: RuntimeError: /srv/opentallas-scratch2/claude/rt: 96 GB free < 100 GB (OT_RT_MIN_FREE_GB); nothing written (pruned 0)
