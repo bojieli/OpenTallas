@@ -105829,3 +105829,4 @@ intel3: ok
 - 2026-12-24 19:20 PST DISK-WARN epyc8 /srv/opentallas-scratch2: only 90 GB free (warning steps 150/100/75 GB, alert floor 50 GB) (cron disk_rate.py; read-only)
 - 2026-12-24 19:21 PST FLEET-FIX [FLEET-FIX -> COORD] 03:21Z epyc9 scratch2 free 145.9 GB (+3.4 GB/h since watch start); epyc8 scratch2 free 83 GB; epyc9 root 153 GB free; OVFSTOP-10 compress job: files/GB orig/GB zst = 82 56.0042 6.40693; last manifest line: DONE 2026-12-23T18:1
 - 2026-12-24 19:21 PST AUTO-EXPORT qwen_kvsys/kv3_head_eighth_e2 (spool intel3:/srv/opentallas-scratch2/claude/SIGN-KV2/golden1224/fresh/kv3_head_eighth_e2_216x216_abf6eff1c590d902/so_ctx2/signoff.json) ARCHIVED-STREAM qwen_kvsys/kv3_head_eighth_e2__ax_55128e5efb__rc515f19b92 (full record both stores), ODB sha 55128e5efb7b, record c515f19b9227, TT 112.3 FF 6.22, INDEX rows on both
+- OPS-LANE 19:22 PST trend: epyc10 scratch2 235147 MB (floor 50 GB), epyc14 scratch2 180504 MB (floor 150 GB).
