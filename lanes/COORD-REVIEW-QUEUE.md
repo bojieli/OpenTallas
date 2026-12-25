@@ -85008,3 +85008,4 @@ intel3: ok
 - 2026-12-25 08:39 PST DIED [hub-coord] ot-run oth-ubuntu-1620571-1798216712 on tolerant-swine: rc=4 after 90 s, ended 08:39:52, log /srv/opentallas-scratch2/claude/hub-coord/lanes/evidence/OPEN-BOARD/S81-COL-1225/run/stp.log, cmd: --mem 17 --threads 1 --disk 1 --dir /srv/opentallas-scratch2/claude/S81-COL-WAVE --hosts epyc7 -- env OT_LANE=S81-COL bash /srv/opentallas-s | class=DESIGN-FAIL cause=FAIL col_h10_r2__t1__cl99efd374__pv7a8a5452
 - 2026-12-25 08:40 PST FLEET epyc8 disk 08:40 PST: 99% used, 94 GB free (posted on change only: bucket or >=15 GB step; last 114 GB): below 200 GB (advisory only: disk is not an admission limit, owner 12-13; nothing is stopped by this line)
 - 2026-12-25 08:40 PST FLEET epyc14 scratch2 free 114 GB (< 150): fleet floor alarm
+- 2026-12-25 08:40 PST DISK-WARN epyc7 /srv/opentallas-scratch2: only 83 GB free (warning steps 150/100/75 GB, alert floor 50 GB) (cron disk_rate.py; read-only)
