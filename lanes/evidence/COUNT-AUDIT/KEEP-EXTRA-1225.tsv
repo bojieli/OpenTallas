@@ -11,3 +11,4 @@ b96647ecbf70ee634db87edbb0cf8e48421f7f1b0a3910885abdaf25cea015ae	S81/ot_s81sl_vs
 e08e92a876c53d02f0ee3113359ffb31d8bb2010d27da160e242f3f30e8198b9	KV/kv3_hgi_v1__cl42bc8b12	base of a DRC repair, epyc8 KVHGI-cl42-rst
 ecc1b622ced40099435e9b41a225298a3edb54aa2d4a256bbc085e624cc81cff	KV/kv3_hgi_v1__cl141fc26e	routed packet of KV-HUB-HGI, epyc13 KVHGI-cl141-eol, base of the hold and tap repair
 d4aad17ba0946e9431f0b1ded671508086046bb81999dfab95abe257cfa21b7c	KV/kv3_hgi_v1__cl42bc8b12	base of a repair by KV-SIGN
+93be48b63b9d29ce9d2457978063b1285d0bf05e0557e2b801712c5c9713d42b	QC/slw_st_b_v1__cl6357f1cc__pvffd43fdc	hold repair packet of QC-SIGN-B, epyc7 hold_pvffd
