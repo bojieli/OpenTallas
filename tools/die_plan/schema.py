@@ -2947,6 +2947,11 @@ SCHEMA["properties"]["partition_types"]["additionalProperties"]["properties"]["s
 # LEP-ROS-LATCHECK (COORD 11-24): soft_latency.in {bus: n} = receiver-side soft cycles (core_latency.soft_in_cycles)
 SCHEMA["properties"]["partition_types"]["additionalProperties"]["properties"]["internal_stations"]["items"]["properties"]["bit_route"]["enum"].append("chain")
 SCHEMA["properties"]["partition_types"]["additionalProperties"]["properties"]["internal_stations"]["items"]["properties"]["core_glob"] = {"type":"string"}
+# QC-PIPE (TOOLFIX, lane QC-PIPE-RTL spec): per-net pipeline-register rows of the QC nets red_fault / red_busy / rd_v (qc_pipe.py)
+_QCP_PROPS = SCHEMA["properties"]["partition_types"]["additionalProperties"]["properties"]["internal_stations"]["items"]["properties"]
+_QCP_PROPS.update({"class": {"enum": ["rf", "rb", "rv"]}, "stations": {"type": "integer", "minimum": 1},
+                   "depth": {"type": "integer", "minimum": 1}, "added_cycles": {"type": "integer", "minimum": 1},
+                   "clk_tap": {"type": "string", "minLength": 1}, "max_leg_um": {"type": "number", "exclusiveMinimum": 0}})
 # SUL0-PINFACE-1 (DIE-QC-97 11-10): per-hard-core pin-face chain (kit_istations.core_pin_stations)
 SCHEMA["properties"]["partition_types"]["additionalProperties"]["properties"]["internal_stations"]["items"]["properties"]["core"] = {"oneOf": [
     {"type": "string", "minLength": 1},
@@ -3257,6 +3262,19 @@ def valid_dpl_window_cap(value):
             and 0 <= value <= sys.float_info.max)
 
 
+def qc_pipe_errors(obj):
+    """QC-PIPE rf/rb/rv rows (qc_pipe.py is the one reader; kit_istations, bind and plan_gate_pre call it too)"""
+    try:
+        from . import qc_pipe as _Q
+    except ImportError:
+        import qc_pipe as _Q
+    out = []
+    for tn, t in (obj.get("partition_types") or {}).items():
+        if isinstance(t, dict):
+            out += [f"partition type {tn}: {m}" for m in _Q.check_type(tn, t)]
+    return out
+
+
 def validate_structure(obj):
     errs = []
     opt = isinstance(obj, dict) and obj.get("station_model_keys") is True
@@ -3267,6 +3285,8 @@ def validate_structure(obj):
         errs.append("$.budgets.dpl_window_cap_um: expected a finite nonnegative number or false")
     if opt and not errs:
         errs += station_model_errors(obj)
+    if isinstance(obj, dict):
+        errs += qc_pipe_errors(obj)
     if not errs and isinstance(obj, dict) and any(t.get("pad_landing") for t in obj.get("partition_types", {}).values()):
         try:                                    # HBM-KITIST-1: pad_landing seams must preserve per-bit lane cycles
             from . import kit_istation_forms as _KF

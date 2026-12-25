@@ -347,7 +347,7 @@ import gate_policy as GP  # noqa: E402
 PROOF_SCHEMA = "opentallas.rows_proof.v1"
 ROWS_KEY = "consumer_localization"
 LIST_KEYS = ("files", "prefer", "netlist", "rtl_roots", "hard_params")
-CLASSES = ("SCHEMA", "INPUT", "TOOLS", "ROWS", "GEOM", "KITFIT", "FIXEDCYC", "ROWSINK", "MODULES", "TOOLSTALE", "LANDREMAP", "ABSPATH", "ISTCYC", "DEADIN", "TAPNAME", "R8STALE", "RELAYSINK", "EMITNAME", "RESETPUB", "RESETID", "MACROGHOST", "SEATMATCH", "ANCHORDRY", "TOOLROOT", "SITEGRID", "GENDRY", "DEPTH", "RSTREACH", "DERIVEDNAME", "ENTRYFOOT", "ISTPRICE", "RSTPIN", "RSTNAMES", "RELAYNAMES", "STNXREF", "LATPKG", "TREEPRE", "ADVISORY", "COMPOSEDROP", "FTSITE", "R8BOUND", "HALOCORNER", "MONLEG", "STRAPREACH", "CABIND", "INOUTLINE", "SITE-OFF-OUTLINE", "TAPREACH", "STALETABLE", "VIEWOBS", "PHASE-BIND", "LEAFPARAM", "FENCEGEOM", "CORETAPMEAN", "TAPREBIND", "STARTSETTLE", "ASBUILT", "STNINV", "SOFTREACH", "ABSTRACT-BLANKET-OBS", "KVHALO", "BANDREACH", "PINTRACK")
+CLASSES = ("SCHEMA", "INPUT", "TOOLS", "ROWS", "GEOM", "KITFIT", "FIXEDCYC", "ROWSINK", "MODULES", "TOOLSTALE", "LANDREMAP", "ABSPATH", "ISTCYC", "DEADIN", "TAPNAME", "R8STALE", "RELAYSINK", "EMITNAME", "RESETPUB", "RESETID", "MACROGHOST", "SEATMATCH", "ANCHORDRY", "TOOLROOT", "SITEGRID", "GENDRY", "DEPTH", "RSTREACH", "DERIVEDNAME", "ENTRYFOOT", "ISTPRICE", "RSTPIN", "RSTNAMES", "RELAYNAMES", "STNXREF", "LATPKG", "TREEPRE", "ADVISORY", "COMPOSEDROP", "FTSITE", "R8BOUND", "HALOCORNER", "MONLEG", "STRAPREACH", "CABIND", "INOUTLINE", "SITE-OFF-OUTLINE", "TAPREACH", "STALETABLE", "VIEWOBS", "PHASE-BIND", "LEAFPARAM", "FENCEGEOM", "CORETAPMEAN", "TAPREBIND", "STARTSETTLE", "ASBUILT", "STNINV", "SOFTREACH", "ABSTRACT-BLANKET-OBS", "KVHALO", "BANDREACH", "PINTRACK", "QCPIPE")
 # GEOM scope.  Stations of the adopted plans already lie over planned cores (KV 7u: 335 sites over head/pvg cores; S81 B6gE 51,
 # QC S4q7e 24: through-stations over native / lane cores), and G0 accepts them, so a plain "no site inside any core" would refuse
 # every adopted plan.  Default: refuse the overlaps with the landing ring cores the ring split adds (instance name cl_*), the
@@ -3005,6 +3005,21 @@ def check_bandreach(plan):
         return [f"WARN BANDREACH-UNCHECKED {type(e).__name__}: {str(e)[:200]}"]
 
 
+def check_qcpipe(plan, bind_dir=None):
+    """QCPIPE (TOOLFIX, lane QC-PIPE-RTL spec): the rf/rb/rv rows of the QC nets (red_fault, red_busy, rd_v) through qc_pipe.py, the
+    reader kit_istations and bind use too.  Plan-only: row schema, depth == stations == added_cycles == len(regs_um), class vs conn,
+    legs <= min(390 um, row max_leg_um).  With a finished bind (--elab-dir): plan depth vs RTL depth (ISTATION-DEPTH-MISMATCH /
+    ISTATION-CLASS-UNMATCHED), clock tap.  Blocking (an unlisted class): a depth the RTL does not carry makes the legs fiction."""
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    import qc_pipe as QCP
+    out = gendry_bind_out(bind_dir) if bind_dir else None
+    rtl = Path(out) / "rtl" if out and (Path(out) / "rtl").is_dir() else None
+    try:
+        return [f"FAIL QCPIPE {m}" for m in QCP.check(_load(plan) or {}, rtl)]
+    except Exception as e:  # noqa: BLE001 - a checker crash names itself, it never passes silently
+        return [f"FAIL QCPIPE-UNCHECKED {type(e).__name__}: {str(e)[:200]}"]
+
+
 def check_seatmatch(plan, bind_dir, baseline=None):
     """SEATMATCH-1124 lines (see the doc); no finished bind RTL = not run"""
     out = gendry_bind_out(bind_dir)
@@ -3965,6 +3980,9 @@ def _check_unscoped(tree, plan, sidecar=None, asbuilt=None, compose_tree=None, b
     _pt.mark("MACROGHOST")
     if "MACROGHOST" not in skip:                         # MACROGHOST-1122: placed macros with no bound instance (needs --elab-dir bind rtl)
         findings += check_macroghost(plan, elab_dir)
+    _pt.mark("QCPIPE")
+    if "QCPIPE" not in skip:                             # QCPIPE: rf/rb/rv station rows (qc_pipe.py), plan-only; vs the bound RTL with --elab-dir
+        findings += check_qcpipe(plan, elab_dir)
     _pt.mark("SEATMATCH")
     if "SEATMATCH" not in skip:                          # SEATMATCH-1124: relay_sites keys vs the bound RTL (needs --elab-dir bind)
         findings += check_seatmatch(plan, elab_dir, rb or baseline)
