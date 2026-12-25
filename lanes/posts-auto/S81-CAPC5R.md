@@ -1,0 +1,1 @@
+- 2026-12-25 11:56 PST DONE [S81-CAPC5R] ot-run oth-ubuntu-1940978-1798228203 on loved-redfish: rc=0 after 412 s, ended 19:56:43, log /srv/opentallas-scratch2/claude/S81-CAPC5R/sim_run.log, cmd: --mem 8 --threads 4 --hosts epyc7 --strict-host --dir /srv/opentallas-scratch2/claude/S81-CAPC5R/sim -- bash /srv/opentallas-scratch2/claude
