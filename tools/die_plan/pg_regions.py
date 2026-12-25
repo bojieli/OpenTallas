@@ -147,7 +147,7 @@ def _lattice(sp):
 def model_rects(die, grid=None, core=None):
     """[(net, layer, x0, y0, x1, y1)] in dbu: the exact pdngen result of pdn_tcl(die) (see the ONE PDN RULE note)."""
     W, H = die['outline_um']
-    return region_model(plan_regions(die, grid), core or (0, 0, _d(W), _d(H)))
+    return apply_gaps(die, region_model(plan_regions(die, grid), core or (0, 0, _d(W), _d(H))))
 
 
 def rows_regions(rows):
@@ -261,6 +261,171 @@ def region_model(regs, core):
     return out
 
 
+# ------------------------------------------------------------------ PG GAPS (die.pg.domains[].gaps_um)
+# A gap {layer: M8|M9, rect_um: [x0, y0, x1, y1]} (die um) removes the stripes of that domain's own grid on that layer inside the
+# rect over the FULL stripe width (the rect's extent ALONG the stripe is cut out; the stripe's cross-extent need only touch it).
+# pdngen has no such switch, so pdn_tcl appends a wrapper that runs the cut right after pdngen (gaps_tcl); the die_m8_stripes
+# model and model_rects apply the same cut.  A gap must leave both stripe pieces on a same-net crossing of the other layer
+# (M9 for M8, M8 for M9): otherwise the cut would isolate a piece from the vias that power it (gap_errors).
+GAP_LAYERS = ('M8', 'M9')
+GAP_OTHER = {'M8': 'M9', 'M9': 'M8'}
+
+
+def cut_span(lo, hi, g0, g1):
+    """[(lo, hi)] pieces of the span lo..hi left after removing g0..g1 (the span is kept whole when the gap does not overlap it)."""
+    if g1 <= lo or g0 >= hi:
+        return [(lo, hi)]
+    return ([(lo, g0)] if g0 > lo else []) + ([(g1, hi)] if hi > g1 else [])
+
+
+def domain_gaps(die):
+    """[(domain, index, layer, rect_um)] of every die.pg.domains[].gaps_um entry in plan order ([] when none)."""
+    out = []
+    for d in die.get('pg', {}).get('domains', []) or []:
+        for j, g in enumerate(d.get('gaps_um') or []):
+            out.append((d, j, g.get('layer'), g.get('rect_um')))
+    return out
+
+
+def gap_errors(die):
+    """[str] errors of die.pg.domains[].gaps_um: bad layer / rect, rect not inside the domain rect, no grid row of the layer in the
+    domain, or a stripe the gap cuts that has no same-net stripe of the other layer on one side of the gap (named by side).
+    A stack-13 die has no die M8/M9 stripes: nothing to cut, nothing to check."""
+    errs = []
+    gaps = domain_gaps(die)
+    if not gaps or no_die_m8m9(die):
+        return errs
+    for d, j, layer, r in gaps:
+        tag = f"die.pg.domains[{d['name']}].gaps_um[{j}]"
+        if layer not in GAP_LAYERS:
+            errs.append(f"{tag}: layer {layer!r} must be one of {list(GAP_LAYERS)}")
+            continue
+        if not (isinstance(r, (list, tuple)) and len(r) == 4) or not r[0] < r[2] or not r[1] < r[3]:
+            errs.append(f"{tag}: rect_um {r} must be [x0, y0, x1, y1] with x0 < x1 and y0 < y1")
+            continue
+        dr = d['rect_um']
+        if r[0] < dr[0] or r[1] < dr[1] or r[2] > dr[2] or r[3] > dr[3]:
+            errs.append(f"{tag}: {layer} rect {list(r)} is not inside the domain rect {list(dr)}")
+            continue
+        rows = {s['layer']: s for s in d['grid']}
+        if layer not in rows:
+            errs.append(f"{tag}: domain grid has no {layer} row, nothing to cut")
+            continue
+        rect = [_d(x) for x in dr]
+        sp = row_spec(rows[layer], rect, d['nets'])
+        other = GAP_OTHER[layer]
+        sp2 = row_spec(rows[other], rect, d['nets']) if other in rows else None
+        V = DIRS[layer] == 'V'                               # stripes run along y when V: the cut is along y
+        a0, a1 = (_d(r[1]), _d(r[3])) if V else (_d(r[0]), _d(r[2]))        # gap extent along the stripe
+        c0, c1 = (_d(r[0]), _d(r[2])) if V else (_d(r[1]), _d(r[3]))        # gap extent across the stripe
+        lo = rect[1] if V else rect[0]
+        hi = rect[3] if V else rect[2]
+        side = ('bottom', 'top') if V else ('left', 'right')
+        crossings = _lattice(sp2) if sp2 else []
+        w2 = sp2['w'] if sp2 else 0
+        for net, c in (_lattice(sp) if sp else []):
+            if not (c + sp['w'] / 2 > c0 and c - sp['w'] / 2 < c1):
+                continue                                   # this stripe does not touch the gap
+            lowok = any(n == net and q - w2 / 2 >= lo and q + w2 / 2 <= a0 for n, q in crossings)
+            highok = any(n == net and q + w2 / 2 <= hi and q - w2 / 2 >= a1 for n, q in crossings)
+            for ok, sd in ((lowok, side[0]), (highok, side[1])):
+                if not ok:
+                    errs.append(f"{tag}: {layer} rect {list(r)} cuts the {net} stripe at {_u(c)} um (die lattice) but no same-net "
+                                f"{other} crossing of domain {d['name']} lies on its {sd} side (inside the domain, clear of the gap)")
+    return errs
+
+
+def gap_cuts(die):
+    """[(layer, nets, domain_rect_dbu, gap_rect_dbu)] of the gaps that act on this die (empty for a stack-13 die)."""
+    if no_die_m8m9(die):
+        return []
+    return [(layer, list(d['nets']), [_d(x) for x in d['rect_um']], [_d(x) for x in r])
+            for d, _j, layer, r in domain_gaps(die)]
+
+
+def apply_gaps(die, rects):
+    """region_model output with every gap cut out of the domain stripes it overlaps."""
+    cuts = gap_cuts(die)
+    if not cuts:
+        return rects
+    out = []
+    for net, layer, x0, y0, x1, y1 in rects:
+        pieces = [(x0, y0, x1, y1)]
+        for gl, nets, _dr, g in cuts:
+            if gl != layer or net not in nets:
+                continue
+            V = DIRS[layer] == 'V'
+            nxt = []
+            for p in pieces:
+                if not (p[0] < g[2] and g[0] < p[2] and p[1] < g[3] and g[1] < p[3]):   # a stripe over the gap is the domain's own (merged same-supply regions run on)
+                    nxt.append(p)
+                elif V:
+                    nxt += [(p[0], a, p[2], b) for a, b in cut_span(p[1], p[3], g[1], g[3])]
+                else:
+                    nxt += [(a, p[1], b, p[3]) for a, b in cut_span(p[0], p[2], g[0], g[2])]
+            pieces = nxt
+        out += [(net, layer) + p for p in pieces]
+    return out
+
+
+GAPS_PROC_TCL = """# OT_PG_GAPS: die.pg.domains[].gaps_um (pg_regions.gap_cuts).  pdngen has no gap switch: the cut runs right after pdngen.
+if {[llength [info commands ot_pdngen_pre_gaps]] == 0} { rename pdngen ot_pdngen_pre_gaps }
+proc ot_pg_gaps_cut {} {
+  global ot_pg_gaps
+  set b [ord::get_db_block]
+  set n_cut 0
+  foreach gap $ot_pg_gaps {
+    lassign $gap layer nets X0 Y0 X1 Y1
+    set vert [expr {$layer in {M1 M3 M5 M7 M9 M11 M13}}]
+    foreach net $nets {
+      set nn [$b findNet $net]
+      if {$nn eq "NULL" || $nn eq ""} continue
+      foreach sw [$nn getSWires] {
+        foreach s [$sw getWires] {
+          if {[$s xMax] <= $X0 || [$s xMin] >= $X1 || [$s yMax] <= $Y0 || [$s yMin] >= $Y1} continue
+          if {[$s isVia]} {
+            set hit 0
+            foreach v [list [$s getTechVia] [$s getBlockVia]] {
+              if {$v eq "NULL" || $v eq ""} continue
+              if {$layer in [list [[$v getTopLayer] getName] [[$v getBottomLayer] getName]]} { set hit 1 }
+            }
+            if {$hit} { odb::dbSBox_destroy $s; incr n_cut }
+            continue
+          }
+          if {[[$s getTechLayer] getName] ne $layer} continue
+          set a [$s xMin]; set bb [$s yMin]; set c [$s xMax]; set d [$s yMax]
+          set lay [$s getTechLayer]; set st [$s getWireShapeType]
+          odb::dbSBox_destroy $s
+          incr n_cut
+          if {$vert} {
+            if {$bb < $Y0} { odb::dbSBox_create $sw $lay $a $bb $c $Y0 $st }
+            if {$d > $Y1} { odb::dbSBox_create $sw $lay $a $Y1 $c $d $st }
+          } else {
+            if {$a < $X0} { odb::dbSBox_create $sw $lay $a $bb $X0 $d $st }
+            if {$c > $X1} { odb::dbSBox_create $sw $lay $X1 $bb $c $d $st }
+          }
+        }
+      }
+    }
+  }
+  puts "OT_PG_GAPS shapes_cut=$n_cut"
+}
+proc pdngen {args} {
+  uplevel 1 [list ot_pdngen_pre_gaps {*}$args]
+  ot_pg_gaps_cut
+}
+"""
+
+
+def gaps_tcl(die):
+    """the PDN script tail of the plan's gaps ('' when it has none): the gap list in dbu + the pdngen wrapper that cuts after it."""
+    cuts = gap_cuts(die)
+    if not cuts:
+        return ''
+    rows = ['  {' + ' '.join([layer, '{' + ' '.join(nets) + '}'] + [str(v) for v in g]) + '}' for layer, nets, _dr, g in cuts]
+    return 'set ot_pg_gaps {\n' + '\n'.join(rows) + '\n}\n' + GAPS_PROC_TCL
+
+
 def region_class(die, parts=None, grid=None):
     """GENBUG-3 (FABLE-TRIAGE-HEADKV s12): per region (name, rect_dbu, n_parts, has_H, has_V, verdict).  A region forms a
     crossing when its own stripe specs hold >= 1 horizontal and >= 1 vertical stripe (row_spec is None when none fits).
@@ -324,6 +489,8 @@ def pdn_tcl(die,loads=(),parts=None):
                 t.append('  {'+q['net']+' '+' '.join(f'{x:.4f}'for x in r)+'}')
         t += ['}']
         t += [PIN_VIAS_TCL]
+    gt=gaps_tcl(die)
+    if gt:t.append(gt.rstrip('\n'))
     return '\n'.join(t)+'\n'
 
 
