@@ -106209,3 +106209,4 @@ intel3: ok
   | epyc14 | 165 GB | 0 | 351 GB free | new folders ok |
   | intel3 | 194 GB | 0 | 137 GB free | new job folders REFUSED (DRAINING) |
 - 2026-12-24 20:34 PST DIED [QC-REBUILD] ot-run oth-ubuntu-4133111-1798169337 on mighty-parakeet: rc=1 after 3919 s, ended 04:34:10, log /srv/opentallas-scratch2/claude/QC-REBUILD/cl27/so.log, cmd: --mem 45 --threads 8 --disk 12 --hosts epyc13 --strict-host --dir /srv/opentallas-scratch2/claude/QC-REBUILD/cl27 -- env OT_LANE=QC-REBUILD  | class=DESIGN-FAIL cause=OT-RUN-EVIDENCE ./so.log: - hold_ff: FAIL WNS -2.82 ps < 0 | evidence=./so.log: SIGNOFF WARNING no flow tag (--flow-tag / $OT_FLOW_TAG) and none derivable: no kit rt pin (PROVENANCE/AUTOPILOT/freeze.json) and no git revision of the tree running signoff.py; record is stamped flow_tag UNRESOLVED ./so.log: SIGNOFF WARN route: route binding not established (no route check
+- OPS-LANE 20:34 PST trend: intel3 scratch2 140650 MB.
