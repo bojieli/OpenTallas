@@ -628,7 +628,8 @@ def test_hbm_credit_may_arrive_apart(tmp_path):
 
 def test_hbm_read_beat_missing_a_port_cannot_determine(tmp_path):
     add_hbm(make(tmp_path), drop=("r_tag",))
-    assert run(tmp_path)[1]["verdict"] == "UNDETERMINED"
+    rep = run(tmp_path)[1]
+    assert rep["verdict"] == "UNDETERMINED" and "HBM read beat of slice 13" in str(rep["undetermined"])      # not only the open root offset
 
 
 def test_torn_hbm_read_beat_names_its_slices(tmp_path):
