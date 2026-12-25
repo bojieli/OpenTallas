@@ -24,7 +24,8 @@ With the switch on the database is checked on THREE gcell grids of the same step
 = 997 nm; private copies, the metal untouched).  A REAL-CANDIDATE row of grid 1 is dismissed (class L) only if grids 2 and 3 both report no marker
 with that rule, layer and box AND it lies within 45 nm of a load-box line of grid 1.  A row that two or more grids report is real.  Min-cut markers,
 markers without a box and boxes longer than 1000 nm are never dismissed.  Everything else stays real.  A marker that a grid reports away from its
-own lines (> 60 nm) and another grid does not report stops the run (LoadBoxStop: hidden or non-deterministic violation).  The receipt (result["load_box"]) lists origins, lines
+own lines (> 60 nm) and another grid does not report stops the run (LoadBoxStop: hidden or non-deterministic violation).  EXCEPTION (TOOLFIX 12-24): a Min Step marker (LB_ALLGRID_RULES) that exactly ONE grid reports, away from its lines, does not stop the run (also when grid 1 classed it ARTIFACT-D: that row turns REAL-CANDIDATE): it is an UNDECIDED row
+(counted in undecided_kept_real and real_after, never dismissed; a marker only a moved grid reported gets its own REAL-CANDIDATE row, receipt field shifted_only_undecided).  The receipt (result["load_box"]) lists origins, lines
 and EVERY candidate row with its per-grid presence and distances (rows) besides the dismissed ones.  CLI exit codes with the switch on: 0 no real, 1 real or undecided, 2 stop, 3 a pass failed.
 
 PARALLEL SHIFTED PASSES (TOOLFIX), DEFAULT OFF: --parallel-shifts or OT_DRC_TRUTH_PAR_SHIFTS=1 (only with the load-box switch) runs the two moved-origin passes
@@ -69,6 +70,9 @@ gg = blk.getGCellGrid(); gg.resetGrid()
 gg.addGridPatternX(x0, -(-(d.xMax() - x0) // sx), sx); gg.addGridPatternY(y0, -(-(d.yMax() - y0) // sy), sy)
 odb.write_db(db, os.environ["OUT"])
 """
+
+
+LB_ALLGRID_RULES = ("Min Step",)      # seen by one grid only and away from its lines: UNDECIDED (kept real), not a stop
 
 
 class LoadBoxStop(ValueError):
@@ -163,7 +167,14 @@ def load_box_judge(passes):
         for k, m in M.items():
             ds = [load_box_dist(m["box"], q[0]) for q in keyed]
             has = [k in q[1] for q in keyed]
-            if ds[i] > LB_TOL and not all(has):
+            one = False
+            if ds[i] > LB_TOL and sum(has) == 1 and k[0] in LB_ALLGRID_RULES:
+                one = True
+                v = "UNDECIDED"      # a class that only the comparison of all grids can judge: never stops the run, never dismissed, counted real
+                if i > 0 and not has[0]:
+                    out[k] = (v, dict(nm_to_lines=ds, reported=has, shifted_only=True))
+                    continue
+            elif ds[i] > LB_TOL and not all(has):
                 v = "ANOMALY"
                 anomalies.append(dict(first_pass=i + 1, rule=k[0], layer=k[1], box=list(k[2]), nm_to_lines=ds, reported=has))
             elif _lb_never(m):
@@ -176,7 +187,7 @@ def load_box_judge(passes):
             else:
                 v = "UNDECIDED"
             if i == 0:
-                out[k] = (v, dict(nm_to_lines=ds, reported=has))
+                out[k] = (v, dict(nm_to_lines=ds, reported=has, **({"one_grid": True} if one else {})))
     return out, anomalies
 
 
@@ -593,6 +604,15 @@ def load_box_apply(rows, marks, grid, more, parallel=False):
         verdicts, anomalies = load_box_judge(passes)
         if anomalies:
             raise LoadBoxStop("load-box passes: %d marker(s) reported with full context are missing in another pass, first %s" % (len(anomalies), anomalies[0]))
+    # CLASS D (COORD 12-24): artifact rows are NOT judged by cand(); a one-grid marker (the judge sets one_grid only for LB_ALLGRID_RULES) must not keep its artifact class
+    for r in rows:      # a one-grid Min Step that grid 1 classed as an artifact (class D) used to stop the run: it becomes an undecided row, real, until a geometry judgement says otherwise
+        if (r["verdict"] != "REAL-CANDIDATE" and r["box"] is not None and r["layer"] is not None
+                and verdicts.get((r["rule"], r["layer"], tuple(r["box"])), (None, {}))[1].get("one_grid")):
+            r.update(verdict="REAL-CANDIDATE", why="one grid only reports this %s (was %s: %s): undecided, kept real" % (r["rule"], r["verdict"], r["why"][:120]))
+    shifted_only = [(k, d) for k, (v, d) in verdicts.items() if d.get("shifted_only")]
+    for k, d in shifted_only:        # reported by a moved grid only: no grid-1 row exists, so one is made (real, undecided) to keep it counted
+        rows.append(dict(verdict="REAL-CANDIDATE", rule=k[0], layer=k[1], box=list(k[2]), nets=[],
+                         why="%s reported by moved grid(s) %s only, not by grid 1: undecided, kept real" % (k[0], [n for n, h in enumerate(d["reported"], 1) if h])))
     before, gone, undecided, table = len([r for r in rows if r["verdict"] == "REAL-CANDIDATE"]), [], 0, []
     for r in cand():
         v, det = verdicts.get((r["rule"], r["layer"], tuple(r["box"])), ("REAL", {}))
@@ -607,7 +627,7 @@ def load_box_apply(rows, marks, grid, more, parallel=False):
                 basis="three-grid/1", mtsafedist_nm=LB_MT, tol_nm=LB_TOL, dismiss_nm=LB_DISMISS, grids=LB_GRIDS,
                 never_dismissed=["min-cut rules", "markers without a box or layer", "marker boxes longer than %d nm" % LB_LONG],
                 passes=[dict(origin=[g[0], g[2]], step=[g[1], g[3]], lines="origin + 7k*step - %d and + %d" % (LB_MT, LB_MT), markers=len(m)) for g, m in passes],
-                real_before=before, dismissed=len(gone), undecided_kept_real=undecided, real_after=before - len(gone), dismissed_markers=gone, rows=table)
+                shifted_only_undecided=len(shifted_only), real_before=before, dismissed=len(gone), undecided_kept_real=undecided, real_after=before - len(gone), dismissed_markers=gone, rows=table)
 
 
 def sha256_file(p):
