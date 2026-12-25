@@ -41,24 +41,24 @@ def test_a_cut_request_still_satisfies_route_bind_fits_small_524mb_and_1_5gb():
 
 
 def test_the_three_named_sizes_are_lowered_not_left_alone():
-    for mb, want in ((20, 13), (524, 44), (1500, 54)):
+    for mb, want in ((20, 13), (524, 38), (1500, 44)):
         path = odb(mb)
         mem, msg = G.check(words(path), 136, env={}, table=T)
         assert mem == want and msg.startswith("MEM-GUARD"), (mb, mem, msg)
         os.unlink(path)
 
 
-def test_the_1094mb_database_is_not_cut_to_44(tmp_path=None):
-    path = odb(1094)                  # cl18eece69: route_bind demands 54, the class value was 44
+def test_the_1094mb_database_is_not_cut_below_its_demand(tmp_path=None):
+    path = odb(1094)                  # cl18eece69: route_bind demands 42 (12-24: 1.15 x the measured peak), the class value was 44
     mem, msg = G.check(words(path), 136, env={}, table=T)
-    assert mem == 54 and "route_bind demands 54 GB" in msg
+    assert mem == 44 and mem >= RBN.demand_gb(os.path.getsize(path))          # class value 44 over the demand of 42: never below the demand
     os.unlink(path)
 
 
 def test_request_below_the_demand_warns_and_is_kept():
     path = odb(1094)
-    mem, msg = G.check(words(path), 48, env={}, table=T)
-    assert mem == 48 and msg.startswith("MEM-WARN") and "route_bind's own demand of 54" in msg
+    mem, msg = G.check(words(path), 38, env={}, table=T)
+    assert mem == 38 and msg.startswith("MEM-WARN") and "route_bind's own demand of 42" in msg
     os.unlink(path)
 
 

@@ -79,8 +79,16 @@ def export(tree, arr, corner, components=False, node_cells=False, physical_paths
     while stack:
         i, p = stack.pop()
         path[i] = p
-        for k, c in enumerate(nodes[i].get("kids", [])):
-            stack.append((c, p + CH[k]))
+        kids_ = nodes[i].get("kids", [])
+        w_ = 1
+        while 36 ** w_ < len(kids_):
+            w_ += 1
+        for k, c in enumerate(kids_):
+            code_, kk_ = "", k
+            for _ in range(w_):
+                code_ = CH[kk_ % 36] + code_
+                kk_ //= 36
+            stack.append((c, p + code_))
     meta = dict(corner=corner, source=f"{arr} (die_trial region trees, combo GRT routed RC, OpenSTA)",
                 node_late_ps={}, node_early_ps={}, node_stages={}, node_xy_um={}, cppr_node_range_ps={})
     # CLK-INV-CAL-1 + COORD ruling ba28d3143: the export DECLARES the die clock cell (die_sta_related fails closed without
@@ -138,6 +146,19 @@ def export(tree, arr, corner, components=False, node_cells=False, physical_paths
         for i in nodes:
             if buf[i] in N:
                 put_cell(path[i], buf[i], [nodes[i]["x"], nodes[i]["y"]])
+                # a wide node's children share textual prefixes ("h00"/"h01" -> "h0"): consumers key node_late_ps by
+                # the common prefix of two tap paths, so the prefix is the parent's output (same as the physical branch)
+                nk = len(nodes[i].get("kids", []))
+                wd = 1
+                while 36 ** wd < nk:
+                    wd += 1
+                for k in range(nk if wd > 1 else 0):
+                    kk, code = k, ""
+                    for _ in range(wd):
+                        code = CH[kk % 36] + code
+                        kk //= 36
+                    for n in range(1, wd):
+                        put_cell(path[i] + code[:n], buf[i], [nodes[i]["x"], nodes[i]["y"]])
 
     regions = {}
     for i, n in nodes.items():

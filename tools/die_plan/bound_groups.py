@@ -153,6 +153,14 @@ def materialize(binder, tn, frame):
                             input_abi_changed_bits=report.get('input_abi_changed_bits',0),reset_delivery=c.get('reset_delivery','preserve_release'),
                             previous_leaf_release_depth=depths[original],planned_core_release_depth=depths[net],
                             reset_release_delta_cycles=depths[net]-depths[original]))
+    # clock.core_input_lockup on a grouped core (its module exists only after the cut, so no leaf input could carry it)
+    import core_input_lockup_rtl as LK
+    for hc,rec in zip(groups,records):
+        text,lockup=LK.emit_group(binder.plan,tn,hc,text)
+        if lockup is not None:
+            rec['core_input_lockup']=lockup
+            binder.__dict__.setdefault('lockup_seen',set()).add(hc['module'])
+            binder.__dict__.setdefault('typed_lockup_seen',set()).add((tn,hc['module']))
     binder.__dict__.setdefault('bound_group_records',{})[tn]=records
     frame.write_text(text)
     (frame.parent/(frame.stem+'.bound_groups.json')).write_text(json.dumps(dict(groups=records),indent=1)+'\n')

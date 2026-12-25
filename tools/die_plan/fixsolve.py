@@ -25,17 +25,47 @@ def region_ports(sub, r):
 REGION_N_BITS = 132
 
 
+Z_KEEP = ("bt_q_p",)      # the one st_b input the relay must NOT delay: the bt return (x_st_a lane bt_q bundle, regions r4..r7)
+
+
+def z_members(table, s):
+    """r8 landing members whose sink is the st_b partition of slice s, minus the bt_q bundle (option Z relay set)"""
+    return [m for m in (table or []) if m["sink_part"] == f"sl_{s}_st_b" and m["sink_port"] not in Z_KEEP]
+
+
+ST_A = (0, 1, 2, 3)        # regions in st_a (counted-free derive params); st_b = 4..7
+
+
+def rd_lift(pads, sub, n):
+    """delay the r_d reference group at the ctl sink by n: r_d of the st_a regions and the control that follows region 0 (r_v, r_idx, r_last, fault)"""
+    u = f"{sub}.u_ctl"
+    add_pad(pads, (u, "r_d"), 0, 64 * len(ST_A) - 1, n)
+    for port, hi_ in (("r_v", 0), ("r_idx", 7), ("r_last", 0), ("stn_fault", 0)):
+        add_pad(pads, (u, port), 0, hi_, n)
+
+
+def nb_lift(pads, sub, n):
+    """delay the l9_c reference group at the fe sink by n: control (nb_oc, flt) and the data of the st_a regions"""
+    k = (f"{sub}.u_fup", "l9_c")
+    add_pad(pads, k, 0, 64 * len(ST_A) - 1, n)
+    add_pad(pads, k, NB_CTRL[0], NB_CTRL[1], n)
+
+
 def add_pad(pads, key, lo, hi, a):
     pads.setdefault(key, []).append((lo, hi, a))
 
 
 class Solver:
-    def __init__(self, Q, V, cap, table):
+    def __init__(self, Q, V, cap, table, z_relay=False, z_delay=2):
         self.Q, self.V, self.cap, self.table = Q, V, cap, table
+        # option Z (COORD 12-24): st_b regions keep their built BT_LAT 1 while st_a is 3; the die delays every st_b input except bt_q by
+        # z_delay (= 3 - 1) so the bt return arrives bt_q-earlier relative to the region data (T = BT_LAT + 1 for both).  `table` = the r8
+        # landing members.
+        self.z_relay, self.z_delay = z_relay, z_delay
         self.bt = None   # None = plan pins as captured; {} = plan follows the built BT_LAT 1 (no btab define, no pin row)
 
     def view(self, pads, hi=None):
-        return self.V.CapView(self.cap, pads=pads, hi_targets=hi, bt_targets=self.bt)
+        return self.V.CapView(self.cap, pads=pads, hi_targets=hi, bt_targets=self.bt, bt_st_b=(1 if self.z_relay else None))
 
     def solve_slice(self, s, counted, pin_counted=True):
         """counted: {'heads': {c: {'S_PAD':n,'N_PAD':n}}, 'regions': {r: {'HI_PAD':..,'RD_PAD':..,'NB_PAD':..,'NB_IN_PAD':..,'BT_LAT':..}}}
@@ -43,6 +73,16 @@ class Solver:
         Q = self.Q
         sub = f"dvs_{s}.u_core.u_sub"
         pads, moves, unsolved = {}, [], []
+        if self.z_relay:
+            # option Z: delay every st_b input of this slice except the bt_q bundle by z_delay (die landing pads on the st_b sinks)
+            z = z_members(self.table, s)
+            if not z:
+                unsolved.append(dict(unit=f"{s} st_b", param="BT_LAT", rule="option Z needs the r8 landing members of the st_b partition"))
+            for m in z:
+                for lo, hi_ in m["sink_bits"]:
+                    add_pad(pads, (m["sink"], m["sink_port"]), lo, hi_, self.z_delay)
+            moves.append(dict(kind="st_b_z_relay", stages=self.z_delay, members=len(z), bits=sum(b - a + 1 for m in z for a, b in m["sink_bits"]),
+                              ports=sorted({m["sink_port"] for m in z})))
         hi = dict(self.cap["hi"])
         reg = counted.get("regions", {})
         # pin the plan's HI_PAD hard-core pins to the counted values (a plan row, not a counted unit)
@@ -115,12 +155,41 @@ class Solver:
                     add_pad(pads, (u, port), lo, hi_, v)
                 moves.append(dict(kind="region_N_pad", region=r, stages=v, width=REGION_N_BITS))
         # 3. RD / NB / NB_IN: run the real derive() once, then delay exactly the signal group the bench allows
-        try:
-            params, rec = Q.derive(self.view(pads, hi))
-        except ValueError as e:
-            unsolved.append(dict(unit=s, param="derive", rule=f"derive refuses the head/N stage: {e}"))
-            return dict(pads=pads, hi=hi, moves=moves, unsolved=unsolved, k=kc)
+        lifts = {"rd": 0, "nb": 0}
+        while True:
+            try:
+                params, rec = Q.derive(self.view(pads, hi))
+                break
+            except ValueError as e:
+                msg = str(e)
+                # option Z: the delayed st_b regions return r_d / nb_od later than region 0: derive wants region 0 latest, so lift the
+                # reference (region 0's output die pad) by one and retry
+                kind = "rd" if "r_d of region 0 is not the latest" in msg else "nb" if "nb_od of region 0 is not the latest" in msg else None
+                if not (self.z_relay and kind) or lifts[kind] >= 8:
+                    unsolved.append(dict(unit=s, param="derive", rule=f"derive refuses the head/N stage: {e}"))
+                    return dict(pads=pads, hi=hi, moves=moves, unsolved=unsolved, k=kc)
+                (rd_lift if kind == "rd" else nb_lift)(pads, sub, 1)
+                lifts[kind] += 1
+        for kind, n in lifts.items():
+            if n:
+                moves.append(dict(kind=f"{kind}_reference_lift", regions=list(ST_A), stages=n, width=(64 * len(ST_A) + 11 if kind == "rd" else 64 * len(ST_A) + 2),
+                                  why="region 0 output must be the latest (derive rule): the st_a reference group and its control follow"))
         nb_lag = {}
+        if self.z_relay:
+            # option Z: the delayed st_b regions return r_d later, so a built RD_PAD (RD die pad = max over regions - own) can exceed the die
+            # value.  Pads only delay, so lift the REFERENCE: delay region 0's r_d (the latest by derive's rule) by the shortfall; every
+            # other region's die pad grows by the same amount and the counted regions then land exactly.
+            short = max([reg[r]["RD_PAD"] - params[f"{sub}.u_r{r}"]["RD_PAD"] for r in regions
+                         if reg[r].get("RD_PAD") is not None] + [0])
+            if short > 0:
+                rd_lift(pads, sub, short)
+                moves.append(dict(kind="rd_reference_lift", regions=list(ST_A), stages=short, width=64 * len(ST_A) + 11,
+                                  why="built RD_PAD above the die value"))
+                try:
+                    params, rec = Q.derive(self.view(pads, hi))
+                except ValueError as e:
+                    unsolved.append(dict(unit=s, param="derive", rule=f"derive refuses after the RD reference lift: {e}"))
+                    return dict(pads=pads, hi=hi, moves=moves, unsolved=unsolved, k=kc)
         for r in regions:
             u = f"{sub}.u_r{r}"
             got = params[u]
@@ -160,7 +229,7 @@ class Solver:
                                   width=64 * len(keep) + NB_CTRL[1] - NB_CTRL[0] + 1,
                                   note="whole l9_c word except the lagging regions' data, delayed in the landing (die glue); downstream follows the "
                                        f"{d}-edge stream lag (bench: absorbed by the c8/c9 counter buffer)"))
-        bad = check_nb_control_lane(pads, sorted(nb_lag), sub)
+        bad = check_nb_control_lane(pads, sorted(set(nb_lag) | (set(range(4, 8)) if lifts["nb"] else set())), sub)
         if bad:
             unsolved.append(dict(unit=s, param="NB_PAD", rule=bad))
         return dict(pads=pads, hi=hi, moves=moves, unsolved=unsolved, k=kc)

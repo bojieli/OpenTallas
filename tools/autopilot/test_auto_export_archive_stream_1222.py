@@ -336,3 +336,56 @@ def test_the_index_row_keeps_the_plain_database_name_with_the_database_switch_on
     u = dict(die="d", unit="u1", element="e", kind="t", record="r" * 64, odb_sha="a" * 64, odb_size=5, src="s")
     row = AE.index_row(u, streamed=True) if "streamed" in AE.inspect.signature(AE.index_row).parameters else AE.index_row(u)
     assert "/archive/x/d/u1/6_final.odb\t" in row and ".zst" not in row.split("\t")[4]       # the hint archive_lookup (PR A) relies on
+
+
+# ---- ONE-DB-ONE-COPY 12-24: a new record of an archived database links its .zst files instead of streaming them again ---------------------------------------------------------
+def same_db_setup(tmp_path, monkeypatch, stored="zst", body=None):
+    import hashlib
+    import subprocess
+    monkeypatch.setattr(AE, "DB_ZST", True)
+    root = agi_shim(tmp_path, monkeypatch)
+    src = tmp_path / "src"; src.mkdir()
+    db = b"".join(b"cell %d\n" % i for i in range(3000))
+    (src / "6_final.odb").write_bytes(db); (src / "signoff.json").write_bytes(b'{"new": 1}')
+    s = {n: hashlib.sha256((src / n).read_bytes()).hexdigest() for n in ("6_final.odb", "signoff.json")}
+    old = root / "d" / ("other_name__ax_" + s["6_final.odb"][:10]); old.mkdir(parents=True)
+    body = db if body is None else body
+    if stored == "zst":
+        (old / "6_final.odb.zst").write_bytes(subprocess.run(["zstd", "-q", "-c"], input=body, capture_output=True, check=True).stdout)
+    else:
+        (old / "6_final.odb").write_bytes(body)
+    sent = []
+    monkeypatch.setattr(AE, "SSH", ["sh", "-c", 'shift; exec sh -c "$1"', "x"])
+    real = AE.host_tar
+    monkeypatch.setattr(AE, "host_tar", lambda d, fs: sent.extend(fs) or real(d, fs))
+    u = dict(host="h", die="d", unit="e__ax_%s__rnew" % s["6_final.odb"][:10], odb_sha=s["6_final.odb"], files=[(str(src), n) for n in s], shas=s)
+    return root, old, u, sent
+
+
+def test_a_new_record_of_an_archived_database_links_the_zst(tmp_path, monkeypatch):
+    root, old, u, sent = same_db_setup(tmp_path, monkeypatch)
+    assert AE.stream_to_archive(u, "d/" + u["unit"]) == ""
+    new = root / "d" / u["unit"]
+    assert sent == ["signoff.json"]                                              # the database was not sent
+    assert os.path.samefile(new / "6_final.odb.zst", old / "6_final.odb.zst") and not (new / "6_final.odb").exists()
+    assert (new / "signoff.json").read_bytes() == b'{"new": 1}' and not (root / "d" / (u["unit"] + ".partial")).exists()
+    assert AE.agi_sha_check(str(new), u["shas"], list(u["shas"])) == ""
+
+
+def test_other_bytes_under_the_same_short_sha_are_not_linked(tmp_path, monkeypatch):
+    root, old, u, sent = same_db_setup(tmp_path, monkeypatch, body=b"another database")
+    assert AE.stream_to_archive(u, "d/" + u["unit"]) == ""
+    assert "6_final.odb" in sent and not os.path.samefile(root / "d" / u["unit"] / "6_final.odb.zst", old / "6_final.odb.zst")
+
+
+def test_a_plain_archived_database_stays_single_link(tmp_path, monkeypatch):
+    root, old, u, sent = same_db_setup(tmp_path, monkeypatch, stored="plain")
+    assert AE.stream_to_archive(u, "d/" + u["unit"]) == ""
+    assert "6_final.odb" in sent and (old / "6_final.odb").stat().st_nlink == 1
+
+
+def test_switch_off_never_links(tmp_path, monkeypatch):
+    root, old, u, sent = same_db_setup(tmp_path, monkeypatch)
+    monkeypatch.setattr(AE, "DB_ZST", False)
+    assert AE.stream_to_archive(u, "d/" + u["unit"]) == ""
+    assert "6_final.odb" in sent and (old / "6_final.odb.zst").stat().st_nlink == 1

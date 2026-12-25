@@ -1,0 +1,13 @@
+# TOOLFIX 12-24: the SPOOL pass.  Replaces the hub's ot-auto-export.service ExecStart (`drain`): spools, counted and stage-1 kits, NO host scan.
+# Takes drain.lock only (held for this pass), never scan.lock.  Exit 0 = pass ran (failed records stay spooled), 3 = the pass itself raised.
+[Unit]
+Description=OpenTallas AUTO-EXPORT spool drain (no host scan)
+
+[Service]
+Type=oneshot
+WorkingDirectory=/
+ExecStart=/usr/bin/flock -n %h/.local/state/ot-auto-export/service.lock /usr/bin/python3 -I /srv/opentallas-scratch2/claude/rt/current/tools/autopilot/auto_export.py drain --spool-only
+Nice=15
+IOSchedulingClass=idle
+MemoryMax=2G
+TimeoutStartSec=2h

@@ -107,6 +107,7 @@ def test_external_view_sha_mismatch_stops(tmp_path, monkeypatch):
 
 def test_external_view_absent_falls_back_loudly_and_is_receipted(tmp_path, monkeypatch):
     store, sha, p = setup_external(tmp_path, monkeypatch)
+    monkeypatch.setenv("OT_LEF_STRICT", "0")
     logs = []
     assert L.select(str(p), Path, log=logs.append) == str(p)
     assert len(logs) == 1 and "ADVISORY" in logs[0] and "NOT APPLIED" in logs[0]
@@ -149,15 +150,24 @@ def test_external_view_truncated_file_stops(tmp_path, monkeypatch):
 
 def test_strict_turns_absent_view_into_a_stop(tmp_path, monkeypatch):
     store, sha, p = setup_external(tmp_path, monkeypatch)
-    monkeypatch.setenv("OT_LEF_STRICT", "1")
-    with pytest.raises(ValueError, match="OT_LEF_STRICT"):
-        L.select(str(p), Path)
-    monkeypatch.setenv("OT_LEF_STRICT", "0")                  # explicit 0 = default behaviour (loud fallback)
+    for v in (None, "", "1"):                                # the default stops (LEF-VIEW-STOP 12-25)
+        monkeypatch.delenv("OT_LEF_STRICT", raising=False) if v is None else monkeypatch.setenv("OT_LEF_STRICT", v)
+        with pytest.raises(ValueError, match="OT_LEF_STRICT"):
+            L.select(str(p), Path)
+    monkeypatch.setenv("OT_LEF_STRICT", "0")                  # only an explicit 0 keeps the plan view
     assert L.select(str(p), Path, log=lambda *_: None) == str(p)
+
+
+def test_a_plan_that_carries_the_corrected_view_needs_no_store(tmp_path, monkeypatch):
+    store, sha, p = setup_external(tmp_path, monkeypatch)
+    p.write_text("NEW\n")
+    logs = []
+    assert L.select(str(p), Path, log=logs.append) == str(p) and not logs
 
 
 def test_fallback_is_receipted_even_if_a_later_step_rewrote_the_staged_path(tmp_path, monkeypatch):
     store, sha, p = setup_external(tmp_path, monkeypatch)
+    monkeypatch.setenv("OT_LEF_STRICT", "0")
     L.select(str(p), Path, log=lambda *_: None)
     kd = tmp_path / "kit"; kd.mkdir()
     staged = kd / "macros" / "m.lef"                          # the staged copy has another directory but the same file name

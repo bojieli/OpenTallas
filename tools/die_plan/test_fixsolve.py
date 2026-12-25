@@ -197,6 +197,51 @@ SOLVER_SCENARIOS = [sc_unknown_counted_hi_keeps_plan_master, sc_head_columns, sc
                     sc_rd_nb_nbin, sc_nb_built_later, sc_nb_control_lane_refused, sc_rd_built_larger, sc_hi_pin_follows_counted]
 
 
+def _zmembers():
+    def m(i, part, port, bits):
+        return dict(id=i, sink=f"{SUB}.u_{part}", sink_part=f"sl_{S}_{part}", sink_port=port, sink_bits=[bits])
+    return [m("a", "st_b", "bt_q_p", [0, 31]), m("b", "st_b", "rs_s_lo_p", [0, 63]), m("c", "st_b", "cfg_v_p", [0, 0]),
+            m("d", "st_a", "rs_s_lo_p", [0, 63]), m("e", "st_b", "nb_c_p", [0, 1])]
+
+
+def sc_z_relay_members(F, V):
+    # option Z: every st_b input of the slice except the bt_q bundle; st_a inputs are not touched
+    z = F.z_members(_zmembers(), S)
+    assert sorted(m["id"] for m in z) == ["b", "c", "e"], z
+    assert F.z_members(_zmembers(), "W3") == []
+
+
+def sc_z_relay_pads(F, V):
+    cap = make_cap()
+    sol = F.Solver(StubQ, V, cap, _zmembers(), z_relay=True)
+    sol.bt = {}
+    r = sol.solve_slice(S, {"heads": {}, "regions": {}})
+    p = r["pads"]
+    assert p[(f"{SUB}.u_st_b", "rs_s_lo_p")] == [(0, 63, 2)] and p[(f"{SUB}.u_st_b", "cfg_v_p")] == [(0, 0, 2)], p
+    assert (f"{SUB}.u_st_b", "bt_q_p") not in p, "bt_q must stay undelayed"
+    mv = [m for m in r["moves"] if m["kind"] == "st_b_z_relay"]
+    assert len(mv) == 1 and mv[0]["stages"] == 2 and mv[0]["members"] == 3 and mv[0]["bits"] == 67, mv
+
+
+def sc_z_relay_missing_table_unsolved(F, V):
+    sol = F.Solver(StubQ, V, make_cap(), [], z_relay=True)
+    sol.bt = {}
+    r = sol.solve_slice(S, {"heads": {}, "regions": {}})
+    assert [u["param"] for u in r["unsolved"]] == ["BT_LAT"], r["unsolved"]
+
+
+def sc_z_view_exposes_st_b_bt_lat(F, V):
+    cap = make_cap()
+    assert V.CapView(cap).bt_lat_st_b() is None
+    assert V.CapView(cap, bt_st_b=1).bt_lat_st_b() == 1
+    sol = F.Solver(StubQ, V, cap, _zmembers(), z_relay=True)
+    assert sol.view({}, {}).bt_lat_st_b() == 1
+    assert F.Solver(StubQ, V, cap, _zmembers()).view({}, {}).bt_lat_st_b() is None
+
+
+Z_SCENARIOS = [sc_z_relay_members, sc_z_relay_pads, sc_z_relay_missing_table_unsolved, sc_z_view_exposes_st_b_bt_lat]
+
+
 def sc_capview_pad_and_mixed(F, V):
     cap = make_cap()
     v = V.CapView(cap, pads={(f"{SUB}.u_ctl", "r_d"): [(0, 63, 2)]})
@@ -226,7 +271,7 @@ class FixsolveTests(unittest.TestCase):
     pass
 
 
-for _f in SOLVER_SCENARIOS + [sc_capview_pad_and_mixed, sc_run_check_slice]:
+for _f in SOLVER_SCENARIOS + Z_SCENARIOS + [sc_capview_pad_and_mixed, sc_run_check_slice]:
     setattr(FixsolveTests, "test_" + _f.__name__[3:], (lambda f: lambda self: f(F0, V0))(_f))
 
 
@@ -262,3 +307,91 @@ class RealInterfaceTest(unittest.TestCase):
             self.assertTrue(hasattr(q, n), n)
         self.assertEqual(sorted(q.NEAR), ["N", "S"])
         self.assertEqual(sorted(q.FAR), ["N", "S"])
+
+
+def test_schema_knows_qc_bt_lat_st_b():
+    import schema
+    assert not any("qc_bt_lat_st_b" in e for e in schema.validate_structure({"qc_bt_lat_st_b": 1}))
+    assert any("qc_bt_lat_st_b" in e for e in schema.validate_structure({"qc_bt_lat_st_b": 0}))
+
+
+def test_hook_reads_key_from_bound_plan():
+    """the param hook's view is built on ctx.plan (the bound plan): the key must reach CtxView.bt_lat_st_b"""
+    import sys, types
+    sys.path.insert(0, str(__import__("pathlib").Path(__file__).resolve().parents[2] / "physical/die_plan/qwen_compute/bind"))
+    import qc_fabric_transport as Q
+    v = Q.CtxView.__new__(Q.CtxView); v.ctx = types.SimpleNamespace(plan={"qc_bt_lat_st_b": 1})
+    assert v.bt_lat_st_b() == 1
+    v.ctx = types.SimpleNamespace(plan={})
+    assert v.bt_lat_st_b() is None
+
+
+def test_rd_lift_exact_bits():
+    pads = {}
+    F0.rd_lift(pads, "S", 3)
+    assert pads == {("S.u_ctl", "r_d"): [(0, 255, 3)], ("S.u_ctl", "r_v"): [(0, 0, 3)], ("S.u_ctl", "r_idx"): [(0, 7, 3)],
+                    ("S.u_ctl", "r_last"): [(0, 0, 3)], ("S.u_ctl", "stn_fault"): [(0, 0, 3)]}, pads
+    assert sum(hi - lo + 1 for v in pads.values() for lo, hi, _a in v) == 64 * 4 + 11
+
+
+def test_nb_lift_exact_bits():
+    pads = {}
+    F0.nb_lift(pads, "S", 2)
+    assert pads[("S.u_fup", "l9_c")][0] == (0, 255, 2) and pads[("S.u_fup", "l9_c")][1] == (F0.NB_CTRL[0], F0.NB_CTRL[1], 2), pads
+    assert sum(hi - lo + 1 for v in pads.values() for lo, hi, _a in v) == 64 * 4 + 2
+
+
+def _zsolve(counted_rd):
+    cap = make_cap()
+    sol = F0.Solver(StubQ, V0, cap, _zmembers(), z_relay=True)
+    sol.bt = {}
+    regions = {r: {"RD_PAD": counted_rd[r]} for r in counted_rd}
+    return sol.solve_slice(S, {"heads": {}, "regions": regions})
+
+
+def test_z_rd_reference_lift_end_to_end():
+    base = RD_BASE                                         # the stub's die RD_PAD of every region is RD_BASE
+    r = _zsolve({0: base + 2, 1: base})
+    lifts = [m for m in r["moves"] if m["kind"] == "rd_reference_lift"]
+    assert len(lifts) == 1 and lifts[0]["stages"] == 2, r["moves"]          # shortfall = counted - die = 2
+    assert r["pads"][(f"{SUB}.u_ctl", "r_d")][0] == (0, 255, 2)
+    for counted in ({0: base}, {0: base - 1}):             # equal or below the die value: no lift (threshold and sign)
+        assert not [m for m in _zsolve(counted)["moves"] if m["kind"] == "rd_reference_lift"], counted
+
+
+class _LiftQ(StubQ):
+    """derive refuses ('r_d of region 0 is not the latest') until the r_d reference carries `need` lift stages"""
+    need = 0
+
+    @classmethod
+    def derive(cls, view):
+        n = len(view.pads.get((f"{SUB}.u_ctl", "r_d"), [])) if hasattr(view, "pads") else 0
+        if n < cls.need:
+            raise ValueError(f"{S}: r_d of region 0 is not the latest; its r_v would need a pad")
+        return StubQ.derive(view)
+
+
+def _lift_solve(need):
+    _LiftQ.need = need
+    sol = F0.Solver(_LiftQ, V0, make_cap(), _zmembers(), z_relay=True)
+    sol.bt = {}
+    return sol.solve_slice(S, {"heads": {}, "regions": {}})
+
+
+def test_lift_cap_8_passes_9_refuses():
+    ok = _lift_solve(8)
+    assert not ok["unsolved"], ok["unsolved"]
+    assert len(ok["pads"][(f"{SUB}.u_ctl", "r_d")]) == 8
+    bad = _lift_solve(9)
+    assert [u["param"] for u in bad["unsolved"]] == ["derive"], bad["unsolved"]
+
+
+def test_rd_shortfall_of_exactly_one_lifts():
+    r = _zsolve({0: RD_BASE + 1})
+    assert [m["stages"] for m in r["moves"] if m["kind"] == "rd_reference_lift"] == [1]
+
+
+def test_bind_py_calls_the_two_param_checks():
+    src = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "bind.py")).read()
+    assert "Binder._param_wrap_check(self, tn, f, t)" in src
+    assert "Binder._param_all_check(B, hard_core_param_all, out, fl)" in src

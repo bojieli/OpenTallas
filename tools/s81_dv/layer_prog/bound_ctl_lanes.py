@@ -21,6 +21,7 @@ Readers (who consumes each age):
 from __future__ import annotations
 
 import json
+import re
 from pathlib import Path
 
 LEG_CORE = 729        # lower_bk.LEG: the legacy cross-die idx leg, measured with every on-die idx lane at depth 0
@@ -109,6 +110,9 @@ def query_offset(terms, depth):
     return depth * (terms['link_core'] + terms['query_lane'])
 
 
+MU_LANES = tuple(k for k, (r, _) in LANES.items() if r.startswith('native_hwin_calendar'))
+
+
 def mu_transport(ages):
     """per end LP: mu_c / mu_rc transport (seqhost pin -> LP) and the mu_rt return where it has its own lane"""
     out = {ep: dict(out=ages[f'unit__seqhost__s_{ep}_LP']) for ep in ('0N', '0S', '7N', '7S')}
@@ -122,13 +126,93 @@ def hwin_bound_transport(ages):
     return {'s_' + ep: t['out'] for ep, t in mu_transport(ages).items()}
 
 
-def check_rx_window(mu_t, turnaround, return_latency):
-    """the mu_rt of a kind-0 event must be sampled inside (KS, KS + return_latency): out + turnaround + ret + 1 < RL"""
-    bad = {}
-    for ep, t in mu_t.items():
-        if 'ret' in t and t['out'] + turnaround + t['ret'] + 1 > return_latency - 1:
-            bad[ep] = t['out'] + turnaround + t['ret'] + 1
-    return bad
+RX_BOOK_SCHEMA = 'opentallas.s81.native_mu_rx_book.v1'
+RX_TERMS = ('sender_start', 'event_delay', 'turnaround')
+
+
+def rx_arrivals(mu_t, book):
+    """{returning end LP: worst mu_rt sampling edge at seqhost, counted from the KS sampling edge of the same user here}.
+
+    mu_rt is no echo of this die's mu_c: it is the tag of a beat RECEIVED from the ring (ot_s81sl_slice_lep), so the sending
+    die's dates count.  `book` = dict(schema=RX_BOOK_SCHEMA, paths=[...]); a path names the sending end LP `tx`, the receiving
+    end LP `rx` and three terms, each dict(edges=int, source=text):
+      sender_start  sender's KS sampling edge minus this die's (0 = both start together, negative = the sender is ahead)
+      event_delay   D of the sender's kind-0 event row (mu_c is visible after KS + D + 1, native_hwin_calendar)
+      turnaround    mu_c sampled at the sender's end LP -> mu_rt visible at this die's end LP: wait for the ring data,
+                    transmit FIFO, link, receive stages
+    The lane depths come from the bind / plan (mu_t of mu_transport).  No term has a default: a missing term, a term without
+    a source or a returning end LP without a path raises ValueError."""
+    if not isinstance(book, dict) or book.get('schema') != RX_BOOK_SCHEMA:
+        raise ValueError(f'mu_rt book of schema {RX_BOOK_SCHEMA} required')
+    paths = book.get('paths')
+    if not isinstance(paths, list):
+        raise ValueError('mu_rt book: paths missing')
+    out = {}
+    for i, p in enumerate(paths):
+        tx, rx = p.get('tx'), p.get('rx')
+        if tx not in mu_t or 'ret' not in mu_t.get(rx, {}):
+            raise ValueError(f'mu_rt path {i}: tx {tx!r} / rx {rx!r} is no sending / returning end LP')
+        v = {}
+        for k in RX_TERMS:
+            t = p.get(k)
+            if (not isinstance(t, dict) or type(t.get('edges')) is not int or not isinstance(t.get('source'), str)
+                    or not t['source'].strip()):
+                raise ValueError(f'mu_rt path {i} ({tx} -> {rx}): {k} needs integer edges and a source')
+            v[k] = t['edges']
+        if v['event_delay'] < 0 or v['turnaround'] < 0:
+            raise ValueError(f'mu_rt path {i} ({tx} -> {rx}): negative delay')
+        out.setdefault(rx, []).append(v['sender_start'] + v['event_delay'] + 1 + mu_t[tx]['out'] + v['turnaround']
+                                      + mu_t[rx]['ret'])
+    miss = sorted(ep for ep, t in mu_t.items() if 'ret' in t and ep not in out)
+    if miss:
+        raise ValueError(f'mu_rt book has no path into {miss}')
+    early = {ep: min(a) for ep, a in out.items() if min(a) < 1}
+    if early:
+        raise ValueError(f'mu_rt sampled before the local start is recorded: {early}')
+    return {ep: max(a) for ep, a in out.items()}
+
+
+def required_return_latency(mu_t, book):
+    """smallest RL that still holds the start entry when the last mu_rt is sampled (edges KS + 1 .. KS + RL - 1)"""
+    return max(rx_arrivals(mu_t, book).values()) + 1
+
+
+RL_RTL = tuple('rtl/dsrom_sys/s81_dv/unit/' + n for n in ('dsdv_mu_hslot.sv', 'dsdv_mu_hwin.sv'))
+
+
+def rl_field(root=None):
+    """(bits, ['file:line', ...]) of the RL boot register crl, read from the RTL of both blocks that load CSR 0x15"""
+    root = Path(root) if root else Path(__file__).resolve().parents[3]
+    bits, at = [], []
+    for f in RL_RTL:
+        hits = [(n, re.search(r'\breg\s*\[(\d+):0\]([^;]*)', ln)) for n, ln in
+                enumerate((root / f).read_text().splitlines(), 1) if re.search(r'\breg\s*\[\d+:0\][^;]*\bcrl\b', ln)]
+        if len(hits) != 1:
+            raise ValueError(f'{f}: {len(hits)} declarations of crl, one expected')
+        bits.append(int(hits[0][1].group(1)) + 1)
+        at.append(f'{f}:{hits[0][0]}')
+    return min(bits), at
+
+
+def judge_return_latency(mu_t, book, program_rl, root=None):
+    """RL is an output of the program compiler; this only tells it what the lanes need.
+
+    -> dict(required_RL, program_RL, field_bits, field_source, fits, advisories, not_known).  Only fits == False (the needed
+    value exceeds the boot register) is a hard stop.  A program RL below the need is an advisory until the full program is
+    compiled; an unknown term is listed in not_known and never replaced by a default."""
+    bits, at = rl_field(root)
+    r = dict(required_RL=None, program_RL=program_rl, field_bits=bits, field_source=at, fits=None, advisories=[], not_known=[])
+    if program_rl is None:
+        r['not_known'].append('program RL (KIT issue)')
+    try:
+        need = required_return_latency(mu_t, book)
+    except ValueError as exc:
+        r['not_known'].append(str(exc))
+        return r
+    r.update(required_RL=need, fits=need < 1 << bits)
+    if program_rl is not None and program_rl < need:
+        r['advisories'].append(f'program RL {program_rl} < {need} needed: KIT issue {need - program_rl} cycles later')
+    return r
 
 
 SVC_LINKS = dict(jw_W_l0='unit__seqhost__svc_5', jw_W_l1='unit__seqhost__svc_5', jw_E_l0='unit__seqhost__svc_11',

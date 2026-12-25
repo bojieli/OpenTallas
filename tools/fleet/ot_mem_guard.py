@@ -183,6 +183,8 @@ def check(words, mem, env=None, table=None):
         peak, n = float(e["peak_gb"]), int(e.get("n", 0))
     except (OSError, ValueError, KeyError, TypeError):
         return mem, ""
+    if key == "drc_truth.py" and (env.get("OT_DRC_TRUTH_PAR_SHIFTS") == "1" or "--parallel-shifts" in words or "OT_DRC_TRUTH_PAR_SHIFTS=1" in words):
+        return mem, ""          # two shifted passes at once: the measured (serial) peaks do not apply, the lane's 2 x ask is kept
     sugg = e.get("suggest_gb") or math.ceil(max(peak * 1.25, peak + 4))
     how_s = "class %s: peak %.1f GB over %d finished runs" % (key, peak, n)
     sized = True

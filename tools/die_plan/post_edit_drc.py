@@ -90,7 +90,7 @@ def main(argv=None):
     real = 0
     if a.absolute:
         import drc_truth
-        t = drc_truth.run(a.edited, a.image, int(a.threads), int(a.mem))
+        t = drc_truth.run(a.edited, a.image, int(a.threads), drc_truth.container_mem_gb(drc_truth.parallel_shifts_enabled(), int(a.mem)))
         record_truth(a.run_dir, t)
         real = t["real_candidates"]
         print("POST_EDIT_DRC absolute markers %d class_a %d class_b %d real %d" % (t["report_markers"], t["class_a"], t["class_b"], real))

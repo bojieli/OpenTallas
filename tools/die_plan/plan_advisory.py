@@ -111,6 +111,9 @@ change its verdict or exit code.  Each check found, on 11-22, a problem one buil
                    type's reset tree / tap table no longer emits (tap rows renumbered the tree: S81 J8, HEAD Row B, KV D29 14
                    EMIT); fix = landing_remap --resets anchor from the TREE's tools (adv_reset_names.py, TAP-GRID-R5)
 
+  PORT-OVERLAP     two different ports on one partition face holding the same (layer, coord) pin site (schema.Plan.port_pins, as gen_phys.type_pins;
+                   RS-ATT clash, t6_rs 568 doubled place_pin positions); WARN naming the type, built types keep real pins (adv_port_overlap.py)
+
   FIRM-FIXED-SEAT  (C-FIXEDSITE-FIRM-OVERLAP, R3-FIRMSEAT 11-27, report only) a FIRM cell (reset-tree relay rrl:*, landing reader / writer START,
                    status, local reset, collector, raw export, relay_sites) whose 2.16 x 0.27 um footprint overlaps a fixed seat
                    (place_regions kind fixed reserve_rect_um) that place_fixed_sites.tcl seeds AFTER those cells are FIRM: QC TT r3c 11 of the 12
@@ -143,7 +146,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 # (check name, module in this directory); a module absent from an older tree is skipped quietly
 CHECKS = (("CORE-PARAM", "adv_core_param"), ("GHOST-MACRO", "adv_ghost_macro"), ("SITE-COLLIDE", "adv_site_collide"),
-          ("PORT-WINDOW-PAIR", "adv_port_window_pair"), ("DEPTH-VS-RTL", "adv_depth_vs_rtl"), ("CONE-DEPTH", "adv_cone_depth"), ("DENSITY", "adv_density"),
+          ("PORT-WINDOW-PAIR", "adv_port_window_pair"), ("PORT-OVERLAP", "adv_port_overlap"), ("DEPTH-VS-RTL", "adv_depth_vs_rtl"), ("CONE-DEPTH", "adv_cone_depth"), ("DENSITY", "adv_density"),
           ("CELLCAP", "adv_cellcap"), ("CELL-BUDGET", "adv_cell_budget"), ("HOLDCELL-BUDGET", "adv_holdcell_budget"),
           ("TAP-BUDGET", "adv_tap_budget"), ("TAP-LOAD", "adv_tap_load"), ("XTAP-PAIR", "adv_xtap_pair"), ("TAP-REACH", "tap_reach_fix"), ("STALE-BINS", "adv_stale_bins"),
           ("PORT-PIN", "adv_port_pin"), ("MERGE-RESET-DEPTH", "adv_merge_reset_depth"), ("PATH-SEAT", "adv_path_seat"),

@@ -2513,6 +2513,114 @@ def stop_targets(hit, sub, hosts_all, node=None):
     return out
 
 
+JOB_FILE = "ot-run.job.json"
+_SECRET_FLAG = re.compile(r"token|secret|key|passw", re.I)
+_ENV_ASSIGN = re.compile(r"^([A-Za-z_][A-Za-z0-9_]*)=")
+
+
+def redact_argv(cmd):
+    """TOOLFIX 12-24 (COORD review): the job file is world-readable, so the command line goes in redacted: NAME=value -> NAME=*** (also after an `env`), the basename of the command word, the path
+    arguments that are directories (the kit), and flags; the argument after a flag whose name has token/secret/key/passw in it, or its =value, becomes ***; every other argument is dropped"""
+    out, hide, first = [], False, True
+    for a in (str(x) for x in cmd):
+        m = _ENV_ASSIGN.match(a)
+        if hide:
+            hide = False
+            out.append("***")
+        elif m:
+            out.append(m.group(1) + "=***")
+        elif a.startswith("-") and len(a) > 1:
+            name, eq, _v = a.partition("=")
+            if _SECRET_FLAG.search(name):
+                out.append(name + "=***" if eq else name)
+                hide = not eq
+            else:
+                out.append(name)
+        elif first:
+            out.append(os.path.basename(a.rstrip("/")) or a[:40])
+            first = out[-1] in ("env", "nohup", "time")       # `env A=b make ...`: the program after the wrapper is the one to keep
+        elif os.path.isdir(a):
+            out.append(a)
+    return " ".join(out)[:300]
+
+
+def write_private(path, text):
+    """atomic replace; the temp file is unique per call (mkstemp in the same dir: the poll thread and the stop handler share the pid) and, like the target, 0600 (not the umask default)"""
+    import tempfile
+    fd, tmp = tempfile.mkstemp(prefix="." + os.path.basename(path) + ".", suffix=".tmp", dir=os.path.dirname(path))
+    try:
+        os.fchmod(fd, 0o600)
+        with os.fdopen(fd, "w") as f:
+            fd = -1
+            f.write(text)
+        os.replace(tmp, path)
+    except BaseException:
+        if fd >= 0:
+            os.close(fd)
+        try:
+            os.unlink(tmp)
+        except OSError:
+            pass
+        raise
+
+
+def job_record(d, host, unit, tag, cmd, containers=None):
+    """TOOLFIX 12-24 (COORD): the admitted job's unit, tag and (once found) container name(s) are written into --dir (<dir>/ot-run.job.json, best effort, atomic replace, mode 0600), so a later
+    stop of the unit or the container can be matched to the job.  The containers are the `docker ps` names whose label ot.tag starts with the client's tag, or whose docker-run line carries it.
+    containers=None keeps the ones already recorded for this tag (the stop handler must not erase them)"""
+    try:
+        if not d or not os.path.isdir(d):
+            return None
+        rec = {"host": host, "unit": unit, "tag": tag, "client_pid": os.getpid(), "started": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
+               "argv": redact_argv(cmd), "containers": sorted(set(containers or []))}
+        try:
+            old = json.load(open(os.path.join(d, JOB_FILE)))
+            if old.get("tag") == tag and old.get("started"):
+                rec["started"] = old["started"]
+            if containers is None and old.get("tag") == tag and isinstance(old.get("containers"), list):
+                rec["containers"] = sorted(set(str(x) for x in old["containers"]))
+        except (OSError, ValueError):
+            pass
+        write_private(os.path.join(d, JOB_FILE), json.dumps(rec, indent=1) + "\n")
+        return rec
+    except OSError:
+        return None
+
+
+def job_stop_record(d, host, unit, tag, cmd, started, sig, who):
+    """the stop handler's part: rewrite the job file (containers kept) and write who asked for the stop into <dir>/ot-run.job.json.stop (0600)"""
+    if started:
+        job_record(d, host, unit, tag, cmd)
+    try:      # who asked for the stop goes into the job file too (the unit and its containers are about to go)
+        if d and os.path.isfile(os.path.join(d, JOB_FILE)):
+            _jr = json.load(open(os.path.join(d, JOB_FILE)))
+            _jr["stop_requested"] = {"sig": int(sig), "from": str(who)[:200], "utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), "client_pid": os.getpid()}
+            write_private(os.path.join(d, JOB_FILE + ".stop"), json.dumps(_jr, indent=1) + "\n")
+    except (OSError, ValueError):
+        pass
+
+
+def container_names_cmd(tag):
+    """remote shell: the names of the containers of this client (label ot.tag, or a docker-run line with the tag), one per line"""
+    return ("(ps -eo args | grep -F -e " + shlex.quote(tag) + " | awk '!/^grep / && !/ps -eo/' | grep -o -- '--name dpkit-[A-Za-z0-9_.-]*' | awk '{print $2}'; "
+            "docker ps --format " + shlex.quote('{{.Names}}|{{.Label "ot.tag"}}') + " 2>/dev/null | awk -F'|' -v t=" + shlex.quote(tag) + " 'index($2,t)==1{print $1}') | sort -u")
+
+
+def record_containers(d, host, unit, tag, cmd, run=subprocess.run, tries=30, pause=20, sleep=time.sleep):
+    """poll the host until the job's container name(s) show up (the kit runner starts them after admission), then rewrite the job file"""
+    for _ in range(tries):
+        try:
+            r = run(["ssh", "-o", "ConnectTimeout=10", "-o", "BatchMode=yes", host, container_names_cmd(tag)], capture_output=True, text=True, timeout=40)
+            names = [x for x in (r.stdout or "").split() if re.fullmatch(r"[A-Za-z0-9_.-]+", x)]
+        except Exception:  # noqa: BLE001 - best effort
+            names = []
+        if names:
+            return job_record(d, host, unit, tag, cmd, names)
+        sleep(pause)
+    return None
+
+
+
 def container_stop_cmd(tag, path=None):
     """CANCEL-CONTAINER-1120 (COORD, S81-GEOM-OPUS: `ot-run --cancel` SIGTERMed the QC route client of cbn_q00__cld7bf7197, ot-heavy-stop --match found 0 scopes and the dpkit container ran on for hours): the
     EXACT container(s) of the cancelled job on a host: every `docker run ... --name dpkit-<x>` process whose command line carries the client's own tag (otrun-<host>-<pid>-) or mounts the exact kit dir
@@ -3650,6 +3758,7 @@ def run(host, mem, cmd, d=None, max_wait=None, env="", quiet=False, quiet_notrun
         if _why:
             who = f"{who}; OT-RUN-CANCEL reason={_why}"
             say(f"ot-run: OT-RUN-CANCEL reason={_why} (ot-run --cancel{'' if _why == 'infra' else ': a manual stop, no free INFRA retry'})")
+        job_stop_record(d, host, state["unit"], tag, cmd, state["started"], sig, who)
         log_signal(f"signal {sig} from {who} -> ot-run pid {os.getpid()} host {host} tag {tag} "
                    f"{'STARTED unit ' + state['unit'] if state['started'] else 'WAITING'} dir {d}: {' '.join(cmd)[:200]}")
         if state["started"]:
@@ -3743,6 +3852,8 @@ def run(host, mem, cmd, d=None, max_wait=None, env="", quiet=False, quiet_notrun
             state["started"] = True
             state["unit"] = seen_unit
             ticket_touch(d, "started", host)          # FLOW-FLEET-R2 P1: admitted: the ticket is spent
+            if job_record(d, host, seen_unit, tag, cmd) and os.environ.get("OT_RUN_NO_CONTAINER_RECORD", "") in ("", "0"):
+                threading.Thread(target=record_containers, args=(d, host, seen_unit, tag, cmd), daemon=True).start()
             if _OTS:
                 _OTS.set_unit(seen_unit)
             if on_start:

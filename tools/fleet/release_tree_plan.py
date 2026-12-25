@@ -703,9 +703,10 @@ def _id_match(value, prefixes):
 
 # STRAP-EVIDENCE-COUNT 11-24 (COORD after FABLE-FLOW 137fc4da1186 / FABLE-RC-ALL 00:39): for hd_lep0N and hd_lep0N_w the bind tie audit is the
 # ONLY proof of their count straps (PIN_AUDIT no longer fails on unverified bits), so a record of these types counts only when its kit's
-# count_strap_evidence.json reads COUNT_STRAP_EVIDENCE_CHECK VERIFIED with kit_plan_sha256 == bind_plan_sha256.  The counter reads no host:
+# count_strap_evidence.json reads COUNT_STRAP_EVIDENCE_CHECK VERIFIED with kit_plan_sha256 == bind_plan_sha256.
+# OWNER 12-03 (sign off = timing pass + DRC 0 + routed export): the verdict is REPORT-ONLY, it is noted on the ref and never removes credit.  The counter reads no host:
 # signed_store_ingest strap_sweep copies the verdicts to lanes/COUNT-STRAP-EVIDENCE.tsv
-# '<scan_host>:<kit dir>\t<VERIFIED|UNVERIFIED|...>\t<kit plan sha256>\t<bind plan sha256>\t<date>'.  No row = not counted (fail closed).
+# '<scan_host>:<kit dir>\t<VERIFIED|UNVERIFIED|...>\t<kit plan sha256>\t<bind plan sha256>\t<date>'.  No row = noted on the ref.
 STRAP_EVIDENCE_TYPES = ('hd_lep0N', 'hd_lep0N_w')
 COUNT_STRAP = COORD_DIR / 'lanes' / 'COUNT-STRAP-EVIDENCE.tsv'
 
@@ -740,15 +741,14 @@ def strap_verdict(r, rows):
 
 
 def strap_filter(st, vrefs):
-    """drop refs of the strap types that did not come from a VERIFIED record (DEDUP / INHERIT credit carries no evidence) -> dropped refs"""
+    """report-only (OWNER 12-03): refs of the strap types that did not come from a VERIFIED record (DEDUP / INHERIT credit carries no evidence)
+    -> those refs; st is not changed"""
     out = {}
     for k in STRAP_EVIDENCE_TYPES:
         if k in st:
             bad = [x for x in st[k] if x not in vrefs]
             if bad:
                 out[k] = bad
-                st[k] = [x for x in st[k] if x in vrefs]
-                if not st[k]: st.pop(k)
     return out
 
 
@@ -800,9 +800,18 @@ def split_dnc(recs, rows):
     kept, gone = [], []
     for r_ in recs:
         row = hit.get(key(r_))
-        if row: gone.append(dict(r_, retired='DO_NOT_COUNT %s:%s %s %s' % (row['host'], row['dir'], row['date'], row['reason'])))
+        if row:
+            kd = re.match(r'KNOWN-DEFECT\[([^\]]+)\]', row['reason'] or '')   # the defect stays visible as a record field
+            gone.append(dict(r_, retired='DO_NOT_COUNT %s:%s %s %s' % (row['host'], row['dir'], row['date'], row['reason']), **({'known_defect': kd.group(1)} if kd else {})))
         else: kept.append(r_)
     return kept, gone
+
+
+def mgd_waiting(g):
+    """a held record that may still give TILE credit: only one WAITING for its merged DRC.  A measured FAIL (KNOWN-DEFECT[C-MERGED-DRC] ... FAIL) and a DO_NOT_COUNT
+    marker (also one that names C-MERGED-DRC as known_defect) never do (COUNT-AUDIT 12-24: ot_s81_bftile__t1, 460 markers, gave 12 S81 columns credit)."""
+    r = str(g.get('retired', ''))
+    return r.startswith('MERGED-DRC-PENDING') and 'FAIL' not in r.upper()
 
 
 def split_mgd(recs, done, failed=frozenset()):
@@ -824,11 +833,11 @@ def split_mgd(recs, done, failed=frozenset()):
 
 def split_ported_holds(recs, coord=None):
     """the hub counter's holds that follow COUNT-DO-NOT-COUNT, in its order: merged DRC (a database with ANY FAIL / LANDING-FAIL row is held, as the flat counter does; a PASS or an
-    owner-accepted deck-only FAIL (#639) releases a record that needs the check; waivers are NOT read here), KV PC clock pin check, wrong die-slot outline.  -> (kept, gone)"""
+    owner-accepted deck-only FAIL (#639) or a WAIVED row in force (allowlist + closed ruled list + COUNT-DIRECT, gate.load_gate_passed, as the counter's gate reads it) releases a record that needs the check; a later FAIL ends a waiver), KV PC clock pin check, wrong die-slot outline.  -> (kept, gone)"""
     coord = pathlib.Path(coord or COORD_DIR)
     gate = _mdrc_gate()
     mgd_file = coord / gate.VERDICTS
-    recs, gone = split_mgd(recs, gate.load_passed(mgd_file) | gate.load_deck_only(mgd_file), gate.load_failed(mgd_file))
+    recs, gone = split_mgd(recs, gate.load_gate_passed(mgd_file), gate.load_failed(mgd_file))
     held = list(gone)
     recs, gone = split_pc_unchecked(recs, coord / 'lanes' / 'COUNT-DO-NOT-COUNT.tsv'); held += gone
     recs, gone = split_wrong_outline(recs, coord / 'lanes' / 'COUNT-DO-NOT-COUNT.tsv'); held += gone
@@ -1103,6 +1112,7 @@ def scan_host(h, known=()):
     if r.returncode != 0 and not r.stdout.strip():
         raise RuntimeError('%s: rc %d %s' % (h, r.returncode, r.stderr.strip()[-200:]))
     lines = r.stdout.strip().splitlines()
+    if not lines: raise RuntimeError('%s: empty answer (rc %d) %s' % (h, r.returncode, r.stderr.strip()[-200:]))   # was IndexError
     recs = json.loads(lines[-1])
     if any(l in ('OT_WALK_RC=124', 'OT_WALK_RC=137', 'OT_READ_RC=124') for l in lines):   # a cut READ marks the host PARTIAL too
         PARTIAL.add(h)
@@ -1234,9 +1244,13 @@ def read_direct(h, paths):
     if r.returncode == 255 and not r.stdout.strip() and 'resolve hostname' in r.stderr:   # the hub reading its own paths (it has no name for itself)
         r = sh(['bash', '-c', scan_cmd(roots=' ')], DIRECT_READ_S, input=''.join(p + '\n' for p in paths))
     lines = r.stdout.strip().splitlines()
+    if not lines: raise RuntimeError('%s: empty answer (rc %d) %s' % (h, r.returncode, r.stderr.strip()[-200:]))   # was IndexError, a log line only
     recs = json.loads(lines[-1])
     for x in recs: x['scan_host'] = h; x['direct'] = True
     return recs
+
+
+DIRECT_FAILED = {}    # host -> reason: a direct read that failed in this refresh (the last read is kept; the host is PARTIAL and the headline says so)
 
 
 def direct_records(log=lambda *a: None):
@@ -1251,6 +1265,7 @@ def direct_records(log=lambda *a: None):
             try: rs = fu.result(timeout=DIRECT_READ_S + 30)
             except Exception as e:
                 rs = last.get(h) or []; log('direct read %s failed (%s); last read kept (%d)' % (h, str(e)[:80], len(rs)))
+                DIRECT_FAILED[h] = '%s %s' % (type(e).__name__, str(e)[:160])
             new[h] = rs; out += rs
     try:
         t = f.with_suffix('.tmp'); t.write_text(json.dumps(new)); os.replace(t, f)
@@ -2113,6 +2128,115 @@ NETLIST_INHERIT_SCHEMA = 'opentallas.netlist_inherit.v1'
 INHERIT_SCHEMAS = (INHERIT_SCHEMA, NETLIST_INHERIT_SCHEMA)
 
 
+# ABUTMENT (OWNER 12-03 "count it once the tiles are signed"): a type DIECOMP composes of abutted tiles counts when every tile is signed off.
+# The mapping is read ONLY from origin/main physical/die_plan/<die>/diecomp/composition.json (generated; hub handoff/DIECOMP/INPUT-SCHEMA.md
+# v1.1 / v1.1a, schema diecomp.composition.v1).  Seam DRC, seam timing and port hold are die-level obligations: reported, never gating.
+def composition_doc(die, read=None):
+    def git(path):
+        o = sh(['git', '-C', str(REPO), 'show', 'origin/main:' + path], 60)
+        return o.stdout if o.returncode == 0 else None
+    text = (read or git)('physical/die_plan/%s/diecomp/composition.json' % die)
+    if not text:
+        return {}
+    doc = json.loads(text)
+    if doc.get('schema') != 'diecomp.composition.v1':
+        raise ValueError('composition.json of %s: schema %r' % (die, doc.get('schema')))
+    return doc
+
+
+def tile_keys(r):
+    """COL-TILES 12-05: record keys for the abutment tile match only: rec_keys plus the variant-suffix strip (ot_s81_bftile__t1 -> ot_s81_bftile).
+    Kept out of rec_keys, whose other users match plan cores such as slice_station__t30 that must not credit their base name."""
+    ks = set(rec_keys(r))
+    for k in list(ks):
+        ks.add(re.sub(r"__t\d+$", "", k))
+    return ks
+
+
+# COL-TILES 12-05 (COORD ruling: no over-crediting by tile name).  A tile of a die in TILE_CONTRACT_DIES counts only when the composition names
+# BOTH a stage contract and an abstract-LEF sha for it and the signed record carries the same two values.  Records do not carry them in
+# signoff.json, so lanes/TILE-CONTRACTS.tsv binds them: '<die>\t<module>\t<sha256 of the record signoff.json (the record's mgd_need)>\t<contract>\t<lef_sha256>\t<evidence>'.
+# contract = tools/tile_contract.py contract_of(...) (sha256 of the canonical stage table of the tile boundary); lef_sha256 = sha256 of the exported abstract LEF.
+TILE_CONTRACT_DIES = ('s81',)
+TILE_CONTRACTS = COORD_DIR / 'lanes' / 'TILE-CONTRACTS.tsv'
+
+
+def tile_contract_rows(path=None):
+    out = []
+    try: lines = pathlib.Path(path or TILE_CONTRACTS).read_text().splitlines()
+    except OSError: return out
+    for ln in lines:
+        f = [x.strip() for x in ln.split('\t')]
+        if len(f) >= 5 and f[0] and not f[0].startswith('#') and f[0] != 'die':
+            out.append(dict(die=f[0], module=f[1], rec=f[2], contract=f[3], lef_sha256=f[4], odb_sha256=f[6] if len(f) > 6 else '', export=f[7] if len(f) > 7 else ''))
+    return out
+
+
+def tile_attrs(r, die, module, rows):
+    """-> {contract, lef_sha256} of record r for tile `module`: the record's own fields, else its TILE-CONTRACTS row (keyed on the signoff.json sha256)"""
+    out = {a: r.get(a) for a in ('contract', 'lef_sha256') if r.get(a)}
+    for row in rows:
+        if row['die'] == die and row['module'] == module and row['rec'] and row['rec'] == r.get('mgd_need'):
+            for a in ('contract', 'lef_sha256'): out.setdefault(a, row[a])
+            if row.get('odb_sha256') and row.get('export'): out['export'] = row['export']   # OWNER 12-06: a tile counts only with an EXPORTED record bound by db hash
+    return out
+
+
+def abutment_credit(die, st, tm, doc, recs, names, contract_rows=None, require=None):
+    """-> (credited {type: [tile module]}, waiting {type: [why]}, tiles set, obligations {type: [..]}); st gains the credited types.  A tile
+    is signed when a record that survived every count filter (timing, DRC, merged DRC, holds, revocations) bears its module name; a contract /
+    lef_sha256 given for a tile must also be on that record."""
+    credited, waiting, tiles_seen, obligations = {}, {}, set(), {}
+    by_type = doc.get('types') or {}
+    for k, m in tm.items():
+        entry = by_type.get(k) or by_type.get(m)
+        if not isinstance(entry, dict) or entry.get('form') != 'abutted':
+            continue
+        tiles = entry.get('tiles') or []
+        tiles_seen.update(t['module'] for t in tiles if isinstance(t, dict) and t.get('module'))
+        obligations[k] = ['%s %s' % (o.get('kind'), o.get('status')) for o in entry.get('obligations') or []]
+        if k in st:
+            continue
+        if entry.get('glue') != 'none' or not tiles or not all(isinstance(t, dict) and t.get('module') and int(t.get('count') or 0) >= 1 for t in tiles):
+            waiting[k] = ['composition entry unusable (needs glue "none" and tiles with module and count)']
+            continue
+        refs, why = [], []
+        need = (die in TILE_CONTRACT_DIES) if require is None else require
+        crows = (tile_contract_rows() if contract_rows is None else contract_rows) if need else []
+        # COL-TILES 12-06 (COORD): a tile whose positions are different designs (ETILE ET00..ET04: relay flops at the boundary differ) lists
+        # "variants": [{module: <record name, exact>, count, contract, lef_sha256}]; counts must add up to the tile count and EVERY variant needs its own
+        # signed record matching its own contract + LEF (a record of one variant never credits another: the match is the exact record name).
+        units = []
+        for t in tiles:
+            vs = t.get('variants')
+            if vs is None:
+                units.append((t, False)); continue
+            if not (isinstance(vs, list) and vs and all(isinstance(v, dict) and v.get('module') and int(v.get('count') or 0) >= 1 for v in vs)
+                    and sum(int(v['count']) for v in vs) == int(t.get('count') or 0)):
+                why.append('tile %s: variants unusable (need module and count per variant, counts adding up to the tile count)' % t['module'])
+                continue
+            units += [(v, True) for v in vs]
+        for t, exact in units:
+            if need and not (t.get('contract') and t.get('lef_sha256')):
+                why.append('tile %s: composition names no stage contract / abstract LEF sha256' % t['module'])
+                continue
+            hit = [r for r in recs if t['module'] in (rec_keys(r) if exact else tile_keys(r)) and not name_retired(r, die, names, (t['module'],))
+                   and all(not t.get(a) or (tile_attrs(r, die, t['module'], crows) if need else r).get(a) == t[a] for a in ('contract', 'lef_sha256'))
+                   and (not need or tile_attrs(r, die, t['module'], crows).get('export'))]
+            if not hit:
+                why.append('tile %s not signed off%s' % (t['module'], ' with the listed contract / LEF' if t.get('contract') or t.get('lef_sha256') else ''))
+                continue
+            r = max(hit, key=lambda x: str(x.get('generated') or ''))
+            refs.append(r['scan_host'] + ':' + r['path'] if r['scan_host'] != 'origin/main' else r['path'])
+        if why:
+            waiting[k] = why
+            continue
+        credited[k] = [t['module'] for t in tiles]
+        note = ' ABUTMENT ' + ','.join('%sx%d' % (t['module'], int(t['count'])) for t in tiles)
+        st[k] = [x + note for x in refs]
+    return credited, waiting, tiles_seen, obligations
+
+
 def inherit_rows(path=None):
     """autopilot/inherit_members.tsv (S81-COL-INHERIT 11-14): die, member type, representative type, record json path, record sha256.  -> [dict]"""
     out = []
@@ -2206,12 +2330,159 @@ def extract_origin_main(repo, paths, dest):
                            % ', '.join(missing[:6]))
 
 
+COUNT_DROP_ACK = COORD_DIR / 'lanes' / 'COUNT-DROP-ACK.tsv'
+UNDER_REVIEW = ' UNDER-REVIEW'
+DROP_KINDS = ('signed_types', 'signed_designs')
+
+
+def drop_acks(path=None):
+    """COUNT-DROP-ACK.tsv, written by COORD after telling the user: '<plan key>\t<signed_types|signed_designs>\t<name>\t<date>\t<ruling>' -> {(plan, kind, name)}"""
+    out = set()
+    try: lines = pathlib.Path(path or COUNT_DROP_ACK).read_text().splitlines()
+    except OSError: return out
+    for ln in lines:
+        f = [x.strip() for x in ln.split('\t')]
+        if len(f) == 5 and f[0] and not f[0].startswith('#') and f[1] in DROP_KINDS and f[2] and f[3] and f[4]:   # exactly five columns, date and ruling filled
+            out.add((f[0], f[1], f[2]))
+    return out
+
+
+def count_drops(old, new):
+    """-> {plan key: {kind: [names]}} counted in the previous cache (`old`, ungated) and not counted in `new` (types and designs).  UNIFY 12-24 (COORD): a counted
+    unit never leaves the count unreported, whatever the reason (a merged-DRC row naming a wrong core, a hold, a retired record)."""
+    out = {}
+    for d, ent in ((old or {}).get('plans') or {}).items():
+        now = ((new or {}).get('plans') or {}).get(d)
+        if now is None: continue
+        for kind in DROP_KINDS:
+            was = set((ent or {}).get(kind) or {})
+            if not was: continue
+            gone = sorted(was - set(now.get(kind) or {}) - (set(now.get('abutment_credited') or {}) if kind == 'signed_types' else set()))
+            if gone: out.setdefault(d, {})[kind] = gone
+    return out
+
+
+def _drop_keys(old_ent, kind, name):
+    m = (old_ent.get('plan_types') or {}).get(name) if kind == 'signed_types' else str(name).split('#')[0]
+    return {name, m} - {None}
+
+
+def _full_sha(x):
+    """a whole sha256 as both sides hold it: 64 lower-case hex digits, else None (never compared by a prefix)"""
+    x = str(x or '').strip().lower()
+    return x if re.fullmatch(r'[0-9a-f]{64}', x) else None
+
+
+def _archive_gate():
+    """archive_gate.py by path: the count runs under python3 -I (the script dir is not on sys.path)"""
+    import importlib.util as _ilu
+    sp = _ilu.spec_from_file_location('archive_gate', pathlib.Path(__file__).resolve().parent / 'archive_gate.py')
+    m = _ilu.module_from_spec(sp); sp.loader.exec_module(m)
+    return m
+
+
+def archive_index_rows(path=None):
+    """INDEX rows of agidock_archive_index.json (key agidock_index_tsv; header die element kind record db rtx_db size sha256 pack meta status src; sha256 = the
+    database, record = the sign-off record id) -> [dict]; an unreadable or missing file is no rows (nothing moved is then proven)"""
+    try:
+        A = json.loads(pathlib.Path(path or (CACHE.parent / 'agidock_archive_index.json')).read_text())
+        lines = [l for l in (A.get('agidock_index_tsv') or '').splitlines() if l.strip() and not l.startswith('#')]
+        head = lines[0].split('\t')
+        return [dict(zip(head, l.split('\t'))) for l in lines[1:]]
+    except (OSError, ValueError, IndexError, AttributeError):
+        return []
+
+
+def moved_to_archive(r, rows):
+    """COUNT-MOVED-TO-ARCHIVE (COUNT-AUDIT 12-24): the counted record r (store_id = record sha, odb_sha) whose host path is gone is NOT gone when an INDEX row that the archive
+    gate itself accepts (row_complete; no control row, no PARTIAL / NO-DB row) names the same record AND the same database (two whole sha256) and says where the database
+    and the metadata lie.  -> the row or None"""
+    odb, rid = _full_sha(r.get('odb_sha')), _full_sha(r.get('store_id'))
+    if not odb or not rid: return None
+    gate = _archive_gate()
+    for x in rows:
+        st = str(x.get('status') or '')
+        if _full_sha(x.get('sha256')) != odb or _full_sha(x.get('record')) != rid: continue
+        if not gate.row_complete(x) or gate.row_control(x) or 'PARTIAL' in st or 'NO-DB' in st: continue
+        if (x.get('db') or x.get('rtx_db')) and x.get('meta'):
+            return x
+    return None
+
+
+def moved_hold(r):
+    """the reason that takes a record out of the count in refresh(), asked again for a record the scan no longer sees (its files are on AGIdock): retired line, COUNT-REVOKED,
+    DO_NOT_COUNT, merged DRC and the other ported holds.  None = no hold.  A revocation by netlist sha is judged on the record's own field; without one it cannot be excluded."""
+    rows = revoked_rows()
+    recs, gone = split_retired([r], retired_refs())
+    if recs: recs, gone = split_revoked(recs, rows, sha=lambda x: x.get('netlist_sha'))
+    if recs and not r.get('netlist_sha'):
+        for row in rows:
+            if row['key'].startswith('sha256:') and row['name'] in rec_keys(r):
+                return 'COUNT-REVOKED %s names a netlist sha256; this record holds none, so it cannot be excluded: %s' % (row['name'], row['reason'])
+    if recs: recs, gone = split_dnc(recs, dnc_rows())
+    if recs: recs, gone = split_ported_holds(recs)
+    return None if recs else str(gone[0]['retired'])
+
+
+def review_drops(old, new, acks=None, today=None, now=None, index_rows=None):
+    """COORD 12-24: a counted unit that is not counted now is neither dropped nor carried silently.  Without an acknowledgement row (COUNT-DROP-ACK.tsv) it STAYS in the
+    published number as UNDER REVIEW with the date it was first seen and the reason, listed in new['count_under_review'] {plan: {kind: {name: {since, reason, refs}}}}.  With
+    a row it leaves the count (new['count_drop_acked']).  Exception: the unit's record is gone (database missing) or has another database sha -> an ERROR, no publish.
+    `old` is the previous CREDITED state (archive_gate.ungate of the cache: signed + pending archive) and `now` the CREDITED state of `new` (ungate(new)); a unit that is only pending
+    archive is credited, not dropped, and a pending unit that vanished is a drop.  Comparing against the gated sets would hide the one and fake the other.  now=None: `new` is already ungated.
+    -> (new, [fatal error strings])"""
+    acks = drop_acks() if acks is None else acks
+    today = today or time.strftime('%Y-%m-%d')
+    drops = count_drops(old, new if now is None else now)
+    fatal, review, acked, moved = [], {}, [], []
+    idx = [index_rows]          # the INDEX is read once, and only when a record is gone
+    new_recs = {(r.get('scan_host'), r.get('path')): r for r in new.get('signed_records') or []}
+    gone_recs = {(r.get('scan_host'), r.get('path')): r for r in new.get('retired_records') or []}
+    scanned = None if new.get('scanned') is None else set(new['scanned'])     # hosts read in this run; a record of a host that was not read is not 'gone'
+    for d, kinds in drops.items():
+        oent = old['plans'][d]
+        nent = new['plans'][d]
+        for kind, names in kinds.items():
+            for name in names:
+                if (d, kind, name) in acks:
+                    acked.append(dict(plan=d, kind=kind, name=name)); continue
+                keys = _drop_keys(oent, kind, name); unseen = held = None
+                # a record that moved to the archive is in no later scan: it travels with the review entry and is proven again on every run
+                was_moved = ((((old.get('count_under_review') or {}).get(d) or {}).get(kind) or {}).get(name) or {}).get('moved_records') or []
+                mine = [r for r in old.get('signed_records') or [] if keys & set(rec_keys(r))]
+                have, moved_recs = {(r.get('scan_host'), r.get('path')) for r in mine}, []
+                for r in mine + [r for r in was_moved if (r.get('scan_host'), r.get('path')) not in have]:
+                    k = (r.get('scan_host'), r.get('path'))
+                    n = new_recs.get(k) or gone_recs.get(k)
+                    if n is None and scanned is not None and k[0] not in scanned and r not in was_moved:
+                        unseen = 'its host %s was not scanned in this run (unreachable); the record could not be read' % k[0]; continue    # not read is not gone: the unit stays under review
+                    if n is None:
+                        if idx[0] is None: idx[0] = archive_index_rows()
+                        arow = moved_to_archive(r, idx[0])
+                        if arow is not None:
+                            line = 'COUNT-MOVED-TO-ARCHIVE %s record %s odb %s row %s' % (name, str(r['store_id'])[:8], str(r['odb_sha'])[:8], arow.get('db') or arow.get('meta') or '?')
+                            moved.append(line); moved_recs.append(r); held = held or moved_hold(r); unseen = line + ' (the record left %s:%s, its database is archived on AGIdock)' % (k[0], k[1]); continue
+                        fatal.append('COUNT-DROP %s %s %s: record %s:%s is gone (database missing): no publish' % (d, kind, name, k[0], k[1])); break
+                    if r.get('odb_sha') and n.get('odb_sha') and r['odb_sha'] != n['odb_sha']:
+                        fatal.append('COUNT-DROP %s %s %s: record %s:%s now has another database sha (%s -> %s): no publish' % (d, kind, name, k[0], k[1], str(r['odb_sha'])[:12], str(n['odb_sha'])[:12])); break
+                why = (held + '; ' + unseen if held else unseen) or next((str(r.get('retired'))[:200] for r in new.get('retired_records') or [] if keys & set(rec_keys(r))), 'not counted in this run; no retiring row names it')
+                since = (((((old.get('count_under_review') or {}).get(d) or {}).get(kind) or {}).get(name)) or {}).get('since') or today
+                refs = [str(x).split(UNDER_REVIEW)[0] for x in oent.get(kind, {}).get(name) or []]
+                nent.setdefault(kind, {})[name] = [x + UNDER_REVIEW + ' since ' + since + ': ' + why for x in refs]
+                review.setdefault(d, {}).setdefault(kind, {})[name] = dict(since=since, reason=why, refs=refs, **({'moved_records': moved_recs} if moved_recs else {}))
+    new['count_under_review'] = review
+    new['count_drop_acked'] = acked
+    new['count_dropped'] = drops
+    new['count_moved_to_archive'] = moved
+    return new, fatal
+
+
 def refresh(log=lambda *a: None, old=None):
     require_lanes()
     errs = []
     for g in sweep_stale_tmp():
         log('removed stale scratch dir %s' % g)
-    UNREACHABLE.clear(); PARTIAL.clear()
+    UNREACHABLE.clear(); PARTIAL.clear(); DIRECT_FAILED.clear()
     res = dict(generated=time.time(), errors=errs, dies={}, plans={}, provenance_rule='v1')
     sha = None
     r = sh(['git', '-C', str(REPO), 'fetch', '-q', 'origin', 'main'] if not NO_FETCH else ['true'], 180)
@@ -2314,6 +2585,8 @@ def refresh(log=lambda *a: None, old=None):
                 recs += dr; scanned.append('direct:%d' % len(dr)); log('direct reads: %d records not in the store' % len(dr))
             except Exception as e:
                 errs.append('DIRECT read: %s' % e)
+            for h in sorted(DIRECT_FAILED):
+                PARTIAL.add(h); errs.append('DIRECT read %s failed (%s); its last direct read is kept, records signed since then wait' % (h, DIRECT_FAILED[h]))
             for f, h in futs.items():
                 try:
                     recs += f.result(timeout=SCAN_SSH_S + 60); scanned.append(h)
@@ -2330,8 +2603,14 @@ def refresh(log=lambda *a: None, old=None):
             r_['legacy'] = is_legacy(r_, cutoff)
         recs, res['retired_records'] = split_retired(recs, retired_refs())
         recs, gone = split_revoked(recs, revoked_rows()); res['retired_records'] += gone
-        recs, gone = split_dnc(recs, dnc_rows()); res['retired_records'] += gone
+        recs, gone = split_dnc(recs, dnc_rows()); res['retired_records'] += gone; dnc_gone = gone
         recs, gone = split_ported_holds(recs); res['retired_records'] += gone
+        # OWNER 12-06: merged DRC is stage 3.  A tile record waiting only for its merged DRC still counts for stage-1 TILE credit (exported routing +
+        # contract/LEF bind); a merged-DRC FAIL (real defect) stays out.  Every other known defect (route short, unpowered macros, ...) still keeps the tile out.
+        # COUNT-AUDIT 12-24: only a record WAITING for its merged DRC passes.  A measured FAIL (retired 'KNOWN-DEFECT[C-MERGED-DRC] (full merged-layout DRC FAIL ...)') and a DO_NOT_COUNT
+        # marker (retired 'DO_NOT_COUNT ...', also when its text names C-MERGED-DRC) stay out: 12 S81 columns had credit from failed tiles (ot_s81_bftile__t1: 460 markers).
+        _mgd = mgd_waiting
+        tile_recs = recs + [{k: v for k, v in g.items() if k not in ('retired', 'known_defect')} for g in list(gone) + list(dnc_gone) if _mgd(g)]
         names = retired_names()
         res['signed_records'] = recs; res['scanned'] = scanned
         ledger = load_ledger()
@@ -2371,11 +2650,10 @@ def refresh(log=lambda *a: None, old=None):
                             continue
                         why = name_retired(r_, ent['die'], names, (k, m))
                         if why: res['retired_records'].append(dict(r_, retired=why, retired_type=k))
-                        elif k in STRAP_EVIDENCE_TYPES and strap_verdict(r_, srows):
-                            res['retired_records'].append(dict(r_, retired='STRAP-EVIDENCE ' + strap_verdict(r_, srows), retired_type=k))
                         else:
-                            T.setdefault(k, []).append(ref)
-                            if k in STRAP_EVIDENCE_TYPES: vrefs.add(ref)
+                            note = strap_verdict(r_, srows) if k in STRAP_EVIDENCE_TYPES else ''
+                            T.setdefault(k, []).append(ref + (' STRAP-EVIDENCE-NOTE ' + note if note else ''))
+                            if k in STRAP_EVIDENCE_TYPES and not note: vrefs.add(ref)
                 for m in ent['hard_cores']:
                     if m in ks:
                         why = name_retired(r_, ent['die'], names, (m,))
@@ -2392,7 +2670,7 @@ def refresh(log=lambda *a: None, old=None):
             except Exception as e:
                 errs.append('INHERIT credit %s: %s' % (d, e))
             _sd = strap_filter(st, vrefs)
-            if _sd: ent['strap_evidence_dropped'] = _sd
+            if _sd: ent['strap_evidence_missing'] = _sd
             ent['signed_types'] = st; ent['signed_cores'] = sc
             if ent.get('type_blocks'):
                 try:
@@ -2401,6 +2679,11 @@ def refresh(log=lambda *a: None, old=None):
                     for k in ent['digest_kept']: ut.pop(k, None)
                 except Exception as e:
                     errs.append('DIGEST-KEEP %s: %s' % (d, e))
+            try:   # after digest-keep: an abutment credit is recomputed from its tiles each refresh, never carried by the ledger
+                got = abutment_credit(ent['die'], dict(st), tm, composition_doc(ent['die']), tile_recs, names)   # OWNER 12-07: provisional, never signed_types
+                ent['abutment_credited'], ent['abutment_waiting'], ent['abutment_tiles'], ent['abutment_obligations'] = got[0], got[1], sorted(got[2]), got[3]
+            except Exception as e:
+                errs.append('ABUTMENT %s: %s' % (d, e))
             if ent.get('designs') is not None:
                 rp = fetch_rec_pins([r_ for m in core_recs for _, r_ in core_recs[m]], log) if core_recs else {}
                 ent['signed_designs'], ent['design_unmatched'] = credit_designs(ent['designs'], design_rows.get(d) or {}, core_recs, rp)
@@ -2466,7 +2749,7 @@ def carry_unreachable(new, old, retired=None, names=None):
         die = o.get('die') or ent.get('die')
         st, T = ent.get('signed_types'), ent.get('plan_types') or {}
         for k, refs in (o.get('signed_types') or {}).items() if st is not None else ():
-            if k in st or k not in T: continue
+            if k in st or k not in T or k in (o.get('abutment_credited') or {}): continue     # composed is never carried as signed
             keep = keep_refs(refs, die, (k, T[k]))
             if keep is None: continue
             st[k] = keep
@@ -2563,12 +2846,27 @@ def load(force=False, log=lambda *a: None, refresh_stale=True):
     try:
         # ARCHIVE GATE (OWNER 11-14, EXPLORER-FABLE-1): signed = credited AND archived on AGIdock; the rest is pending archive.
         # The carry-over logic works on the credited sets (signed + pending), the gate runs last, on what is saved.
-        import importlib.util as _ilu   # by path: the count runs under python3 -I (the script dir is not on sys.path)
-        _sp = _ilu.spec_from_file_location('archive_gate', pathlib.Path(__file__).resolve().parent / 'archive_gate.py'); archive_gate = _ilu.module_from_spec(_sp); _sp.loader.exec_module(archive_gate)
+        archive_gate = _archive_gate()
         cred = archive_gate.ungate(old)
         new = exclude_known_defect_units(archive_gate.apply(merge_with_cache(carry_unreachable(refresh(log, cred), cred), cred)))
+        new, fatal = review_drops(cred, new, now=archive_gate.ungate(new))
+        if fatal:
+            return old, 'COUNT-DROP: ' + '; '.join(fatal[:6]) + (' ...' if len(fatal) > 6 else '')
+        for line in new.get('count_moved_to_archive') or []:
+            new.setdefault('errors', []).append(line)
+        for d, kinds in sorted((new.get('count_under_review') or {}).items()):
+            for kind, units in kinds.items():
+                new.setdefault('errors', []).append('COUNT-DROP %s: %d %s under review (kept in the count): %s' % (d, len(units), kind, ', '.join(sorted(units)[:12])))
         CACHE.parent.mkdir(parents=True, exist_ok=True)
-        tmp = CACHE.with_suffix('.tmp'); tmp.write_text(json.dumps(new, indent=1)); os.replace(tmp, CACHE)
+        import fcntl                                        # REVIEW-R26: two count services; an older scan never replaces a newer one
+        with open(CACHE.with_suffix('.lock'), 'w') as lk:
+            fcntl.flock(lk, fcntl.LOCK_EX)
+            try: kept = json.loads(CACHE.read_text()); have = float(kept.get('generated') or 0)
+            except Exception: kept, have = None, 0.0
+            if have <= float(new.get('generated') or 0):
+                tmp = CACHE.with_suffix('.tmp'); tmp.write_text(json.dumps(new, indent=1)); os.replace(tmp, CACHE)
+            elif kept is not None:       # COORD 12-24: the guard kept the newer cache, so the number returned is the KEPT one and nothing new is published (number and cache never disagree)
+                return kept, 'older scan (generated %s) not published; the newer cache (generated %s) is kept' % (new.get('generated'), have)
         return new, ('; '.join(new['errors']) or None)
     except CountRefreshAborted as e:
         return old, str(e)

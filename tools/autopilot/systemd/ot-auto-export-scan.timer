@@ -1,0 +1,10 @@
+[Unit]
+Description=AUTO-EXPORT host scan every 30 min
+
+[Timer]
+OnCalendar=*:0/30
+AccuracySec=1min
+Persistent=false
+
+[Install]
+WantedBy=timers.target

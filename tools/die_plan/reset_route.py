@@ -96,6 +96,9 @@ def reach_report(P):
     return rows
 
 
+DIE_START='start'      # the die START input net / top port of the route netlist
+
+
 def network(P, start=True):
     """start=False: a kit built before the START broadcast pins existed (die_trial route-netlist on it)."""
     if not RT.wavefront(P):
@@ -108,7 +111,7 @@ def network(P, start=True):
         raise ValueError('reset infrastructure has unreachable partitions'+_no_source(P,W))
     if W.get('long_hops') and not provisional:
         raise ValueError('reset infrastructure has long native wavefront hops'+_no_source(P,W))
-    root=W['root'];bindings={};wires=set();edges=[];relays={}
+    root=W['root'];bindings={};wires=set();edges=[];relays={};die_start=False
     for part,p in P.parts.items():
         tn=p['type'];b={}
         for pin in scalar_pins(P,tn):
@@ -171,11 +174,16 @@ def network(P, start=True):
             sxy=next((x,y) for nm,x,y in RT.start_out_pins(P,P.parts[parent]['type']) if nm==pin)
             bindings[part]['start_i']=chain(wire,part,r,'stw',(P.to_die(parent,sxy),P.to_die(part,RT.start_in_pin(P,r['type']))))
         _relays_clear(relays,start_relays)
+        # the root's start_i is the die start input: the top port `start` (die_start_pin), one net with the STA netlist
+        # (gen_rtl `input wire start`); before this it stayed unconnected in route.v (tapgate: start_on_no_net 1 of 1)
+        if W['parts'][root]['type'] in W['types']:
+            bindings[root]['start_i']=DIE_START
+            die_start=True
     import spine_relays
     sw, sr = spine_relays.route_network(P)
     wires.update(sw); relays.update(sr)
     return dict(schema='ot_reset_route/1',root=root,wires=sorted(wires),bindings=bindings,
-                **({'die_relays':relays} if relays else {}),
+                **({'die_relays':relays} if relays else {}),**({'die_start':DIE_START} if die_start else {}),
                 edges=edges,raw_loads=[dict(part=root,pin='arst_n')],
                 max_release_cycles=W['max_release'],max_hop_um=W['max_die_hop_um'],
                 scope='native pin/net composition only; actual relay cells and timing not qualified')

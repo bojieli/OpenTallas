@@ -17,15 +17,21 @@ Usage:
     selrange_gate.py KITDIR [--out KITDIR/selrange.json]          (reads KITDIR/config.mk; /work/... -> KITDIR/...)
     selrange_gate.py --top T [-D X] [-I DIR] [--filelist F] [files...]
     env OT_YOSYS / --yosys: the yosys binary (default: yosys on PATH)
+    env OT_SELRANGE_CACHE=<dir>: GATE-REUSE 12-24 (COORD) a PASS is stored under the sha of ALL its inputs (see cache_key) and
+        reused when that key is identical ('SELRANGE-REUSED <key12> <record path>'); a FAIL / ERROR / KILLED is never stored,
+        any unreadable or unmodelled input = no key = a full run.  Same record layout and helpers as rtl_lint.py's LINT-CACHE.
 Exit: 0 PASS, 1 FAIL (unwaived out-of-range select), 2 ERROR (yosys could not read / elaborate the sources, or the
 checker crashed).  run_kit.sh stops on every nonzero exit, including NOT RUN (read_verilog rejects some constructs
 slang accepts: a package import inside a module body, a defparam into a generate block, ...).
 """
 import argparse
+import hashlib
+import importlib.util
 import json
 import os
 import re
 import shlex
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -72,7 +78,7 @@ def kit_inputs(kit):
             bb.update(LIBCELL.findall(Path(_map(lib, kit)).read_text(errors="replace")))
         except OSError:
             pass
-    return dict(top=env.get("DESIGN_NAME"), files=files, incs=incs, defines=defs, blackboxes=sorted(bb),
+    return dict(top=env.get("DESIGN_NAME"), files=files, libs=[_map(l, kit) for l in shlex.split(env.get("ADDITIONAL_LIBS", ""))], incs=incs, defines=defs, blackboxes=sorted(bb),
                 frontend=env.get("SYNTH_HDL_FRONTEND", "") or "read_verilog")
 
 
@@ -189,6 +195,115 @@ def run(top, files, incs=(), defines=(), yosys=None, frontend=None, blackboxes=(
                 files=len(files), unwaived=len(bad), waived=len(hits) - len(bad), hits=hits, errors=errors[:20])
 
 
+# ---- GATE-REUSE 12-24 (COORD): the yosys read of a big slice takes ~75 min and a relaunch of a copied kit repeats it with
+# unchanged RTL.  Same scheme as rtl_lint.py (LINT-CACHE): PASS only, entry dir <cache>/<key[:2]>/<key>, helpers loaded from
+# the sibling rtl_lint.py (kits carry both files; `python3 -I` does not put the script dir on sys.path, so by path).
+CACHE_ENV = "OT_SELRANGE_CACHE"
+CACHE_SCHEMA = "opentallas.selrange_cache.v1"
+_SRC_SUFFIX = (".v", ".sv", ".svh", ".vh", ".vams", ".mem", ".hex", ".memh", ".memb", ".bin", ".dat")
+_MAX_INC_FILES = 5000
+
+
+def _cache_root():
+    """-> (container dir, host dir for messages) or (None, None) = off.  OT_SELRANGE_CACHE (empty = off); when it is not set
+    at all, an OLD kit whose run_kit.sh only mounts the lint cache uses <OT_RTL_LINT_CACHE>/selrange (kit_gate_reuse_patch.py)."""
+    v = os.environ.get(CACHE_ENV)
+    if v is not None:
+        return (Path(v), Path(os.environ.get("OT_SELRANGE_CACHE_HOST") or v)) if v else (None, None)
+    lc = os.environ.get("OT_RTL_LINT_CACHE")
+    if lc:
+        return Path(lc) / "selrange", Path(os.environ.get("OT_RTL_LINT_CACHE_HOST") or lc) / "selrange"
+    return None, None
+
+
+def _load_lint_helpers():
+    path = Path(__file__).resolve().with_name("rtl_lint.py")
+    try:
+        spec = importlib.util.spec_from_file_location("_selrange_rtl_lint", path)
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        for name in ("Uncacheable", "_sha_file", "_cache_lookup", "_cache_store"):
+            getattr(mod, name)
+        return mod
+    except Exception as error:      # missing / older rtl_lint.py: no cache, a full run
+        raise RuntimeError(f"rtl_lint.py cache helpers unavailable: {error!r}")
+
+
+def cache_key(top, files, incs, defines, blackboxes, libs, yosys, lint, overwrite=False, exe_sha256=None, rename=None):
+    """-> (key hex, key document).  Inputs: top, the ordered VERILOG_FILES (name + content sha), -D defines, include dirs
+    (every source-like file under them, since `include resolves there), the blackbox list, the ADDITIONAL_LIBS files
+    (content), selrange_gate.py itself, the yosys binary sha and the script options.  Raises lint.Uncacheable otherwise."""
+    U = lint.Uncacheable
+    rn = rename or (lambda p: p)     # names in the key document (the seeding tool maps host paths to the container's /work)
+    if not top:
+        raise U("no top")
+    fmap = {rn(str(f)): lint._sha_file(f) for f in files}
+    lmap = {rn(str(l)): lint._sha_file(l) for l in libs}
+    dirs = list(dict.fromkeys([str(d) for d in incs] + [os.path.dirname(os.path.abspath(f)) for f in files]))
+    inc, n = {}, 0
+    for d in dirs:
+        if not Path(d).is_dir():
+            continue
+        for root, _, names in os.walk(d):
+            for nm in names:
+                if nm.endswith(_SRC_SUFFIX):
+                    n += 1
+                    if n > _MAX_INC_FILES:
+                        raise U(f"include dir {d} holds more than {_MAX_INC_FILES} source files")
+                    q = os.path.join(root, nm)
+                    inc[rn(q)] = lint._sha_file(q)
+    if exe_sha256:
+        exe_sha = exe_sha256
+    else:
+        exe = shutil.which(yosys)
+        if not exe:
+            raise U(f"yosys binary {yosys} not found")
+        exe_sha = lint._sha_file(os.path.realpath(exe))
+    doc = dict(schema=CACHE_SCHEMA, top=top, files=[[a, b] for a, b in fmap.items()], writes=[], defines=list(defines), incs=[rn(str(d)) for d in incs],
+               include_tree=dict(sorted(inc.items())), blackboxes=sorted(blackboxes), libs=dict(sorted(lmap.items())),
+               overwrite=bool(overwrite), selrange_py_sha256=lint._sha_file(Path(__file__).resolve()), yosys_sha256=exe_sha,
+               yosys_argv=["-q", "-l", "<log>", "-s", "<script>"], cwd=os.getcwd())
+    return hashlib.sha256(json.dumps(doc, sort_keys=True).encode()).hexdigest(), doc
+
+
+def run_cached(k, yosys=None, overwrite=False):
+    """run() behind the PASS-only cache.  -> result dict; r['selrange_cache'] says what happened when the cache is on."""
+    yosys = yosys or os.environ.get("OT_YOSYS") or "yosys"
+    root, host = _cache_root()
+    args = (k["top"], k["files"], k["incs"], k["defines"], yosys, k.get("frontend"), k.get("blackboxes", ()), overwrite)
+    if root is None:
+        return run(*args)
+    key, doc, note = None, None, {}
+    try:
+        lint = _load_lint_helpers()
+        key, doc = cache_key(k["top"], k["files"], k["incs"], k["defines"], k.get("blackboxes", ()), k.get("libs", ()),
+                             yosys, lint, overwrite)
+    except (RuntimeError, OSError) as error:
+        note = dict(status="RUN", reason=f"no key: {error}")
+    except Exception as error:
+        note = dict(status="RUN", reason=f"no key: {error}")
+    if key is not None:
+        hit = lint._cache_lookup(root, key, doc, CACHE_SCHEMA)
+        if hit is not None:
+            entry, entry_sha, text = hit
+            try:
+                r = json.loads(text)
+            except ValueError:
+                r = None
+            if isinstance(r, dict) and r.get("verdict") == "PASS":
+                path = host / key[:2] / key
+                print(f"SELRANGE-REUSED {key[:12]} {path}", flush=True)
+                r["selrange_cache"] = dict(status="REUSED", key=key, reused_from=str(path), entry_sha256=entry_sha)
+                return r
+    r = run(*args)
+    if key is not None:
+        stored = lint._cache_store(root, key, doc, Path("."), json.dumps(r, sort_keys=True), schema=CACHE_SCHEMA) if r.get("verdict") == "PASS" else None
+        note = dict(status="STORED" if stored else "RUN", key=key,
+                    **({} if stored or r.get("verdict") == "PASS" else {"reason": "only a PASS is cached"}))
+    r["selrange_cache"] = note
+    return r
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("kit", nargs="?", help="kit dir with config.mk (VERILOG_FILES / DESIGN_NAME / ...)")
@@ -217,7 +332,7 @@ def main(argv=None):
             ap.error("--top is required without a kit dir")
         k = dict(top=a.top, files=files, incs=a.incs, defines=a.defines, frontend=None)
         out = a.out
-    r = run(k["top"], k["files"], k["incs"], k["defines"], a.yosys, k.get("frontend"), k.get("blackboxes", ()))
+    r = run_cached(k, a.yosys)
     if out:
         Path(out).write_text(json.dumps(r, indent=1) + "\n")
     print(f"SELRANGE {r['verdict']} top={r['top']} files={len(k['files'])} unwaived={r.get('unwaived', 0)} "

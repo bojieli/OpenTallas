@@ -1,3 +1,7 @@
+# ROUTE-THREADS: openroad runs ONE thread (sta::thread_count 1) unless a count is set; detailed_route then needs ~2 h per iteration (nk_t5 12-24).
+# Keep a count the caller already set (openroad -threads N, an earlier set_thread_count: sta::thread_count > 1), else OT_THREADS, else 16.
+if {[sta::thread_count] <= 1} { set_thread_count [expr {[info exists ::env(OT_THREADS)] && $::env(OT_THREADS) ne "" ? $::env(OT_THREADS) : 16}] }
+puts "ECO THREADS (sta::thread_count) [sta::thread_count]"
 # ===== S81-CORES-KITS-7 vq near-miss ECO (form = DIE-S81-36/HOLDECO, owner 12.19 measured arrivals + 10 ps margin) =====
 # + TT slew: BUFx4f at _69795_/A and _69804_/A (DFFHQNx1 QN loads), place2911 BUFx3->BUFx4f; buffers at the LOAD PIN xy (macro pins)
 set P /OpenROAD-flow-scripts/flow/platforms/asap7
@@ -81,6 +85,18 @@ foreach n [$blk getNets] {
   if {[$n getWire] ne "NULL"} { $n setDoNotTouch 1; incr ndt }
 }
 puts "ECO DONT_TOUCH_NETS $ndt"
+# ECO PLACE GATE (tools/die_plan/eco_place_gate.tcl): no route on an illegal placement or on new cells without power/ground.
+# Loader: OT_ECO_GATE_TCL, this script's directory, every ancestor of it that has tools/die_plan/eco_place_gate.tcl, /work, /out, cwd.  Fails closed.
+if {![llength [info procs ot_eco_place_gate]]} {
+  set ot_gw [file normalize [file dirname [info script]]]
+  set ot_gc [expr {[info exists ::env(OT_ECO_GATE_TCL)] && $::env(OT_ECO_GATE_TCL) ne "" ? [list $::env(OT_ECO_GATE_TCL)] : {}}]
+  lappend ot_gc [file join $ot_gw eco_place_gate.tcl]
+  while {1} { lappend ot_gc [file join $ot_gw tools die_plan eco_place_gate.tcl]; set ot_up [file dirname $ot_gw]; if {$ot_up eq $ot_gw} break; set ot_gw $ot_up }
+  lappend ot_gc /work/eco_place_gate.tcl /out/eco_place_gate.tcl [file join [pwd] eco_place_gate.tcl]
+  foreach g $ot_gc { if {[file exists $g]} { source $g; break } }
+  if {![llength [info procs ot_eco_place_gate]]} { puts "ECO PLACE GATE FAIL eco_place_gate.tcl not found (tried: $ot_gc)"; exit 1 }
+}
+ot_eco_place_gate [dict keys $loc0] {eco1_tail.tcl}
 global_route -allow_congestion
 detailed_route -output_drc /out/eco_drc.rpt -verbose 1
 filler_placement {FILLERxp5_ASAP7_75t_R FILLER_ASAP7_75t_R DECAPx1_ASAP7_75t_R DECAPx2_ASAP7_75t_R DECAPx4_ASAP7_75t_R DECAPx6_ASAP7_75t_R DECAPx10_ASAP7_75t_R}

@@ -1,0 +1,98 @@
+{
+ "ports": [
+  {
+   "port": "L1__0",
+   "lane": "L1",
+   "src": "a1",
+   "dst": "b1",
+   "src_region": "RA",
+   "dst_region": "RB",
+   "width": 64,
+   "kind": "data",
+   "sched_lat": 1
+  },
+  {
+   "port": "L1__1",
+   "lane": "L1",
+   "src": "b1",
+   "dst": "a2",
+   "src_region": "RB",
+   "dst_region": "RA",
+   "width": 64,
+   "kind": "data",
+   "sched_lat": 1
+  },
+  {
+   "port": "L1__2",
+   "lane": "L1",
+   "src": "a2",
+   "dst": "b2",
+   "src_region": "RA",
+   "dst_region": "RB",
+   "width": 64,
+   "kind": "data",
+   "sched_lat": 1
+  },
+  {
+   "port": "L3__0",
+   "lane": "L3",
+   "src": "b2",
+   "dst": "a3",
+   "src_region": "RB",
+   "dst_region": "RA",
+   "width": 64,
+   "kind": "data",
+   "sched_lat": 0
+  },
+  {
+   "port": "L3__1",
+   "lane": "L3",
+   "src": "a3",
+   "dst": "b3",
+   "src_region": "RA",
+   "dst_region": "RB",
+   "width": 64,
+   "kind": "data",
+   "sched_lat": 0
+  }
+ ],
+ "count_aligned": {
+  "ports": {
+   "L1__0": {
+    "K": 0,
+    "depth": 4,
+    "sched_lat": 1,
+    "tree": false,
+    "freg": 0
+   },
+   "L1__1": {
+    "K": 0,
+    "depth": 4,
+    "sched_lat": 1,
+    "tree": false,
+    "freg": 0
+   },
+   "L1__2": {
+    "K": 0,
+    "depth": 4,
+    "sched_lat": 1,
+    "tree": false,
+    "freg": 0
+   },
+   "L3__0": {
+    "K": 0,
+    "depth": 4,
+    "sched_lat": 0,
+    "tree": false,
+    "freg": 0
+   },
+   "L3__1": {
+    "K": 0,
+    "depth": 4,
+    "sched_lat": 0,
+    "tree": false,
+    "freg": 0
+   }
+  }
+ }
+}

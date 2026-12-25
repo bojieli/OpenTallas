@@ -26,8 +26,12 @@ import math
 import sys
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import cland_band_gate as _bands
+
 LATTICE = 8.64
 EPS = 1e-6
+BAND_BUSES = None          # None = every landing band is keep-clear and gated; --band-buses restricts both
 
 
 def macros_of(t):
@@ -260,8 +264,9 @@ def spread_axis(rs, size, ax, floor, min_gap, margin, hot, net_span=30.0, nlam=4
     return x, lam, max(need, 0.0)
 
 
-def verify(old, new, W, H, margin_ok=True):
-    """no overlap, size inside outline, per-axis order kept for every pair that was separated on that axis."""
+def verify(old, new, W, H, margin_ok=True, free=()):
+    """no overlap, size inside outline, per-axis order kept for every pair that was separated on that axis (pairs that involve a macro in
+    `free` - moved by the band keep-clear pass on purpose - are exempt from the order test only)."""
     errs = []
     for i, (a, b) in enumerate(zip(old, new)):
         if b[0] < -EPS or b[1] < -EPS or b[2] > W + EPS or b[3] > H + EPS:
@@ -273,7 +278,7 @@ def verify(old, new, W, H, margin_ok=True):
     n = len(old)
     for i in range(n):
         for j in range(n):
-            if i == j:
+            if i == j or i in free or j in free:
                 continue
             for ax in (0, 1):
                 if old[i][ax + 2] <= old[j][ax] + EPS and not (new[i][ax + 2] <= new[j][ax] + EPS):
@@ -600,8 +605,105 @@ def restack_columns(P, tn, max_add_x, gap=60.0, margin=34.56, inside=False):
     return out
 
 
+def _cascade(newr, i, ax, sg, kr, gap, W, H, margin):
+    """macro i is pushed along axis ax (0 x, 1 y) in direction sg (+1/-1) just out of the rect kr (gap kept); every macro that is then in
+    its way (overlap in the other axis, gap kept) is pushed the same way, recursively.  Moves are multiples of the die lattice.
+    -> ({index: d}, 0) (d along ax), or (None, shortage_um) when a macro would leave [margin, size - margin]."""
+    size = (W, H)[ax]
+    lo, hi = ax, ax + 2
+    o = 1 - ax
+    mv = {}
+    r = newr[i]
+    d = (q_up(kr[hi] + gap, r[lo]) - r[lo]) if sg > 0 else (q_dn(kr[lo] - gap - (r[hi] - r[lo]), r[lo]) - r[lo])
+    if sg * d < 0:
+        d = 0.0
+    mv[i] = d
+    work = [i]
+    for _ in range(4 * len(newr) + 8):
+        if not work:
+            break
+        m = work.pop()
+        rm = newr[m]
+        a_lo, a_hi = rm[lo] + mv[m], rm[hi] + mv[m]
+        for j, rj in enumerate(newr):
+            if j == m or not (rj[o] < rm[o + 2] + gap - EPS and rj[o + 2] > rm[o] - gap + EPS):
+                continue
+            dj = mv.get(j, 0.0)
+            b_lo, b_hi = rj[lo] + dj, rj[hi] + dj
+            if sg > 0:
+                if rj[lo] + 0.0 < rm[lo] - EPS or b_lo >= a_hi + gap - EPS or b_hi <= a_lo:
+                    continue
+                need = q_up(a_hi + gap, rj[lo]) - rj[lo]
+            else:
+                if rj[hi] > rm[hi] + EPS or b_hi <= a_lo - gap + EPS or b_lo >= a_hi:
+                    continue
+                need = q_dn(a_lo - gap - (rj[hi] - rj[lo]), rj[lo]) - rj[lo]
+            if sg * need > sg * dj + EPS:
+                mv[j] = need
+                work.append(j)
+    short = 0.0
+    for j, dj in mv.items():
+        rj = newr[j]
+        short = max(short, margin - (rj[lo] + dj), rj[hi] + dj - (size - margin))
+    if short > EPS:
+        return None, short
+    return mv, 0.0
+
+
+def keep_clear_pass(newr, rects, W, H, margin, gap, names=None, rounds=300):
+    """after the spread: every macro within `gap` of one of the `rects` (type frame, x0,y0,x1,y1) is pushed out along one axis; macros
+    in its way are pushed along (cascade, order kept), the cheapest of the four directions (least total move) that stays inside
+    [margin, size - margin] is taken.  Repeats until no macro is within the gap of any rect (a push can run into another rect).
+    Mutates newr (list of rect tuples).  -> (moves [(index, dx, dy)] net per macro, errors)."""
+    errs = []
+    start = list(newr)
+    seen_err = set()
+    for _ in range(rounds):
+        hit = None
+        cur_rects = rects(newr) if callable(rects) else rects
+        for kn, kr in enumerate(cur_rects):
+            for i, r in enumerate(newr):
+                if r[0] < kr[2] + gap - EPS and r[2] > kr[0] - gap + EPS and r[1] < kr[3] + gap - EPS and r[3] > kr[1] - gap + EPS \
+                        and (kn, i) not in seen_err:
+                    hit = (kn, kr, i)
+                    break
+            if hit:
+                break
+        if not hit:
+            break
+        kn, kr, i = hit
+        best = None
+        short = {}
+        for ax in (0, 1):
+            for sg in (1, -1):
+                mv, sh = _cascade(newr, i, ax, sg, kr, gap, W, H, margin)
+                if mv is None:
+                    short[("west", "east", "south", "north")[2 * ax + (1 if sg > 0 else 0)]] = round(sh, 2)
+                if mv is not None:
+                    cost = sum(abs(d) for d in mv.values())
+                    if best is None or cost < best[0] - EPS:
+                        best = (cost, ax, mv)
+        if best is None:
+            lab = ((names or {}).get(tuple(kr)) or getattr(rects, "names", {}).get(tuple(kr)) or "rect")
+            errs.append("keep-clear band %s %s: macro %d cannot leave; the cascade runs out of room, short by (um, per side the macros would be pushed to): %s"
+                        % (lab, [round(v, 2) for v in kr], i, short))
+            seen_err.add((kn, i))
+            continue
+        _, ax, mv = best
+        for j, dj in mv.items():
+            r = list(newr[j])
+            r[ax] += dj
+            r[ax + 2] += dj
+            newr[j] = tuple(r)
+    else:
+        errs.append("keep-clear: no fixed point after %d rounds (macros are pushed back and forth between bands: grow the outline or move a band)" % rounds)
+    moves = [(i, newr[i][0] - start[i][0], newr[i][1] - start[i][1]) for i in range(len(newr))
+             if abs(newr[i][0] - start[i][0]) > EPS or abs(newr[i][1] - start[i][1]) > EPS]
+    return moves, errs
+
+
 def spread(P, tn, floor=60.0, min_gap=4.32, margin=34.56, grow=(0.0, 0.0), demand=None, hot_factor=1.25, net_span=30.0,
-           group_gap=6.5, group_mode="mem"):
+           group_gap=6.5, group_mode="mem", keep_clear=None, no_spread=False, bands=True):
     """mutates P (caller passes a private copy); returns (type, macros, old_rects, new_rects, displacements, info)."""
     t = P["partition_types"][tn]
     if any(grow):
@@ -619,7 +721,7 @@ def spread(P, tn, floor=60.0, min_gap=4.32, margin=34.56, grow=(0.0, 0.0), deman
              for mem in units]
     info = {"units": len(units), "macros": len(ms), "grouped_macros": sum(len(m) for m in units if len(m) > 1)}
     cur = list(urect)
-    for ax, size in ((0, W), (1, H)):
+    for ax, size in (() if no_spread else ((0, W), (1, H))):
         hot = {}
         for e in (demand or {}).get("xy"[ax], []):
             if not e.get("capacity"):
@@ -661,7 +763,26 @@ def spread(P, tn, floor=60.0, min_gap=4.32, margin=34.56, grow=(0.0, 0.0), deman
     udisp = [(c[0] - o[0], c[1] - o[1]) for c, o in zip(cur, urect)]
     disp = [udisp[uof[i]] for i in range(len(ms))]
     newr = [(o[0] + d[0], o[1] + d[1], o[2] + d[0], o[3] + d[1]) for o, d in zip(old, disp)]
-    errs = verify(old, newr, W, H)
+    kmoves_idx = []
+    static = [list(r) for r in (keep_clear or [])]
+    fn = None
+    if bands and _bands.band_rects(t, BAND_BUSES):
+        class _Fn:
+            names = {}
+
+            def __call__(self, nr):
+                rs, nm = _bands.failing_rects(t, _bands.macro_boxes(t, nr), BAND_BUSES)
+                self.names.update(nm)
+                return static + rs
+        fn = _Fn()
+    if static or fn:
+        kmoves, kerrs = keep_clear_pass(newr, fn or static, W, H, margin, min_gap)
+        kmoves_idx = kmoves
+        info["keep_clear_moves"] = [[ms[i]["inst"], dx, dy] for i, dx, dy in kmoves]
+        if kerrs:
+            info["keep_clear_errors"] = kerrs
+        disp = [(newr[i][0] - old[i][0], newr[i][1] - old[i][1]) for i in range(len(ms))]
+    errs = verify(old, newr, W, H, free={i for i, _, _ in kmoves_idx})
     if errs:
         raise SystemExit("verify failed: " + "; ".join(errs[:10]))
     for ax, size in ((0, W), (1, H)):
@@ -1245,7 +1366,10 @@ def row_errors(t, orig, limit=FT_HOP_LIMIT):
     for kind, k, g in _bit_groups(t):
         if any(_on_macro(p, rs, 0.0) for st in g["bit_sites_um"] for p in st):
             errs.append("bit site on a macro in %s[%d]" % (kind, k))
-    errs += ["bit sites overlap %s %s" % ab for ab in bit_overlaps(t)[:20]]
+    # a pair that already overlapped in the ORIGINAL row (same labels) is the base plan's own defect, not made by this spread
+    base_pairs = {frozenset(ab) for ab in bit_overlaps(orig)} if isinstance(orig, dict) else set()
+    errs += _bands.errors(t, None, BAND_BUSES)                                  # COORD 12-24: a macro over a clock-landing band is a refused row
+    errs += ["bit sites overlap %s %s" % ab for ab in bit_overlaps(t) if frozenset(ab) not in base_pairs][:20]
     return errs
 
 
@@ -1280,6 +1404,30 @@ def _assign(taps_xy, sinks):
         near[b] = j[b] + i
         dist[b] = dj[b]
     return S, W, near, dist
+
+
+def renumber_added_taps(P, tn, here):
+    """grid+explicit: the added taps are named clk_t<grid count + i>.  After growth the pitch grid has more taps, so the old names are
+    no longer the expected run (rebalance_taps / taps.grid_explicit_sites refuse them).  Rename the table in order, positions kept.
+    -> (number renamed, error or None).  Types whose tap_mode has no grid are left alone."""
+    t = P["partition_types"][tn]
+    ck = t.get("clock", {})
+    at = ck.get("added_taps") or []
+    if not at or "grid" not in str(ck.get("tap_mode", "")):
+        return 0, None
+    sys.path.insert(0, str(here))
+    try:
+        import schema
+        g = len(schema._grid_taps(schema.Plan(P), tn))
+    except Exception as e:                       # noqa: BLE001 - reported, the run decides
+        return 0, "added tap renumber failed: %s" % e
+    n = 0
+    for i, p in enumerate(at):
+        name = "clk_t%d" % (g + i)
+        if p.get("name") != name:
+            p["name"] = name
+            n += 1
+    return n, None
 
 
 def rebalance_taps(P, tn, here, base_state, max_new=400):
@@ -1416,6 +1564,11 @@ def draw_png(path, rows, title):
     fig.savefig(path, dpi=70, bbox_inches="tight")
 
 
+def row_refused(rep, failed_st):
+    """True when the report holds an error that must stop the row from being written (exit 3)."""
+    return bool((rep.get("info") or {}).get("cut_errors") or (rep.get("info") or {}).get("keep_clear_errors") or rep["relay_sites_no_legal_site"] or rep["reset_tree_error"] or rep["port_window_errors"] or rep["hot_channel_errors"] or rep.get("taps_no_legal_site") or rep.get("reset_local_taps_no_legal_site") or rep.get("taps_rebalance_error") or rep["ft_sites_on_macros"] or rep["row_errors"] or failed_st or rep.get("bit_sites_error"))
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("plan"); ap.add_argument("type"); ap.add_argument("out")
@@ -1425,6 +1578,9 @@ def main(argv=None):
     ap.add_argument("--demand")
     ap.add_argument("--net-span", type=float, default=30.0, help="facing span (um) from which a channel is presumed to carry nets")
     ap.add_argument("--group-gap", type=float, default=6.5, help="memory macros of one bank abutting within this gap move as one rigid group")
+    ap.add_argument("--keep-clear", action="append", type=lambda v: [float(x) for x in v.split(",")], default=None, help="x0,y0,x1,y1 in the type frame (repeatable): macros overlapping it are moved out after the spread")
+    ap.add_argument("--band-buses", default=None, help="comma list: only these landing bands are keep-clear and gated (default all)")
+    ap.add_argument("--no-spread", action="store_true", help="skip the spreading: only the keep-clear (bands, --keep-clear) pass moves macros")
     ap.add_argument("--group-mode", choices=("mem", "gap", "none"), default="mem")
     ap.add_argument("--bit-radius", type=float, default=60.0, help="radius for ft_bit_sites.legalize_slots after the move")
     ap.add_argument("--tap-rule60", action="store_true", help="taps follow only a macro within the follow radius (old rule) instead of the sinks they fed")
@@ -1461,7 +1617,9 @@ def main(argv=None):
             if a.report:
                 json.dump({"type": a.type, "restack": rst, "row_errors": rst["errors"]}, open(a.report, "w"), indent=1)
             return 3
-    t, ms, old, cur, disp, info = spread(P, a.type, a.floor, a.min_gap, a.margin, (a.grow_x, a.grow_y), demand, a.hot_factor, a.net_span, a.group_gap, a.group_mode)
+    global BAND_BUSES
+    BAND_BUSES = set(a.band_buses.split(",")) if a.band_buses else None
+    t, ms, old, cur, disp, info = spread(P, a.type, a.floor, a.min_gap, a.margin, (a.grow_x, a.grow_y), demand, a.hot_factor, a.net_span, a.group_gap, a.group_mode, a.keep_clear, a.no_spread)
     if orig_org is not None:                                  # followers and the report measure against the ORIGINAL placement
         old = []
         disp = []
@@ -1477,6 +1635,9 @@ def main(argv=None):
         tap_disp = sink_follow_disp(base_state, old, disp, names)
     fol = move_followers(t, old, disp, tap_disp)
     rep = {"type": a.type, "before": before, "info": info, "followers_moved": fol}
+    rep["added_taps_renumbered"], rn_err = renumber_added_taps(P, a.type, here)
+    if rn_err:
+        rep["taps_rebalance_error"] = rn_err
     rs_moved, rs_nolegal = legalise_relay_sites(t)
     rep["relay_sites_legalised"], rep["relay_sites_no_legal_site"] = len(rs_moved), rs_nolegal
     rep["relay_sites_max_move_um"] = round(max([_man(o, n) for _, o, n in rs_moved] or [0.0]), 2)
@@ -1557,7 +1718,7 @@ def main(argv=None):
     rep["port_window_errors"] = org_err + port_window_errors(expect, t, pw) + ["bus %s window width differs from the partner's" % n for n in rep.get("port_window_width_errors", [])]
     rep["moved_macros"] = sum(1 for d in disp if abs(d[0]) > EPS or abs(d[1]) > EPS)
     rep["max_disp_um"] = round(max(max(abs(d[0]), abs(d[1])) for d in disp), 2)
-    bad = bool((rep.get("info") or {}).get("cut_errors") or rep["relay_sites_no_legal_site"] or rep["reset_tree_error"] or rep["port_window_errors"] or rep["hot_channel_errors"] or rep.get("taps_no_legal_site") or rep.get("reset_local_taps_no_legal_site") or rep.get("taps_rebalance_error") or rep["ft_sites_on_macros"] or rep["row_errors"] or failed_st or rep.get("bit_sites_error"))
+    bad = row_refused(rep, failed_st)
     if not bad:
         with open(a.out, "w") as f:
             json.dump(P, f, indent=1)

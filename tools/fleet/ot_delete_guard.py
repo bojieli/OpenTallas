@@ -1048,6 +1048,57 @@ def keep_tree_below(target, scan_s=None, now=None):
     return None
 
 
+# SEALED-BELOW 12-25 (COORD, DISK red controls KV-HGI-WIDE/tree_i2 and KV-AREA/hgiland): sealed_refusal() looks at the target and ABOVE it, so a parent of a sealed tree was
+# deletable together with the tree.  Every marker of SEALED_MARKERS counts, but a SHA256SUMS only beside one of SOURCE_DIRS: most are ordinary checksum lists of job or result
+# folders (epyc9 12-25: 310 of 312).  A tree_mat/source_* folder below counts without a marker, as it does for a target inside it.
+SEALED_BELOW_MARKERS = (".fork.json", "sealed.json", "SHA256SUMS")
+SOURCE_DIRS = ("rtl", "tools", "physical")
+
+
+def below_refusal(target, ptext=None, sealed_ok=False, scan_s=None, now=None):
+    """one walk below a directory target for KEEP-TREE and for the markers of a sealed tree; a walk that cannot finish refuses.  sealed_ok = the target's own marker is answered
+    by a verified archive receipt (sealed_delete.py): only that one, a sealed tree further below still refuses.  A marker inside an abandoned replicate partial does not count."""
+    cap = KEEP_TREE_SCAN_S if scan_s is None else scan_s
+    ab = os.path.abspath(target)
+    names = [KEEP_TREE, *SEALED_BELOW_MARKERS]
+    pred = [x for n in names for x in ("-o", "-name", n)][1:]
+    for p in dict.fromkeys([ab, os.path.realpath(ab)]):
+        if not os.path.isdir(p) or os.path.islink(p):
+            continue
+        r, err = run_find(["-P", p, "(", "-type", "d", "-path", "*/tree_mat/source_*", "-prune", "-o", *pred, ")", "-print0"], cap, {})
+        if r is None:
+            return "KEEP-TREE / sealed-tree scan below %s %s: cannot tell whether a %s or a sealed tree is in it (retried next pass)" % (p, err, KEEP_TREE)
+        for m in sorted(x for x in r.stdout.split("\0") if x):
+            d, name = os.path.split(m)
+            if name == KEEP_TREE:
+                why = keep_tree_read(m, now)
+                if why:
+                    return "a directory below keeps the tree: " + why
+            elif name not in SEALED_BELOW_MARKERS:
+                if not _in_free_partial(m, ptext):
+                    return "a sealed source tree lies below it (%s)" % m
+            elif name == "SHA256SUMS" and not any(os.path.isdir(os.path.join(d, x)) for x in SOURCE_DIRS):
+                continue
+            elif not (sealed_ok and d == p) and not _in_free_partial(d, ptext):
+                return "a sealed source tree lies below it (%s holds %s)" % (d, name)
+    return None
+
+
+def _in_free_partial(d, ptext=None):
+    """True when d is at or below a `*.replicating-<pid>` partial that nothing holds: its copied marker seals nothing (sealed_refusal, FLEET-FIX 12-18)"""
+    parts = d.split("/")
+    for n in range(5, len(parts) + 1):
+        if REPLICATING.match(parts[n - 1]):
+            return _partial_holder("/".join(parts[:n]), ptext) is None
+    return False
+
+
+def protected_below(target, protected):
+    """entries of the protected list at or below target.  Information only (OWNER 12-06: listings do not hold a folder back)"""
+    t = canon(os.path.abspath(target))
+    return sorted(p for p in protected or () if p == t or p.startswith(t + "/"))
+
+
 def keep_tree_refusal(target, scan_s=None, now=None):
     """-> a refusal reason when `target` (or its real path) is at or below a directory holding KEEP-TREE, is a KEEP-TREE file, or is a directory with a KEEP-TREE below it; None otherwise"""
     return keep_tree_up(target, now) or keep_tree_below(target, scan_s, now)
@@ -2190,7 +2241,7 @@ def refuse(target, protected=None, ptext=None, why_list=None, current=None, allo
     DISK-EPYC10 12-16 on the target; an EXPLICIT one (lane / COORD text, not a keep_renew auto marker) also on any dir above it strictly below the lane
     dir, or any dir below a dir target; 48 h cap, 20 GB floor; a lane dir's own
     marker only makes ot_sweep skip the lane), counted DBs, spool, and the kit around the target (KIT-SCOPE 12-17: a live or 48 h-recent kit protects every part of it).  OT_GUARD_LEGACY=1 restores the old rule set (tests of those rules only)
-    EXCEPT the counted-db rule (ARCHIVED-BYTES 12-16, COORD): legacy mode runs counted_db_refusal first, against the same verified-bytes list, and
+    EXCEPT the rule for sealed trees and KEEP-TREE below the target (12-25) and the counted-db rule (ARCHIVED-BYTES 12-16, COORD): legacy mode runs counted_db_refusal first, against the same verified-bytes list, and
     says so on stderr and in alerts.log whenever it refuses."""
     kt0_ = keep_tree_up(target)                           # KEEP-TREE 12-22: the cheap half first (target + ancestors), in the running-only and the legacy rule set alike
     if kt0_:
@@ -2206,11 +2257,11 @@ def refuse(target, protected=None, ptext=None, why_list=None, current=None, allo
             sys.stderr.write("ot_delete_guard: OT_GUARD_LEGACY=1 is set (legacy rule set active); the counted-db rule still applies: %s\n" % cd_)
             guard_alert("OT_GUARD_LEGACY=1 active; counted-db rule enforced: " + cd_)
             return cd_
-        return refuse_legacy(target, protected, ptext, why_list, current, allow, trimmed_dirs) or keep_tree_below(target)
+        return refuse_legacy(target, protected, ptext, why_list, current, allow, trimmed_dirs) or below_refusal(target, ptext, sealed_ok)      # the legacy switch does not turn the walk below off
     EVID.clear()
     why = _refuse_running_only(target, ptext, sealed_ok)
     if not why:
-        why = keep_tree_below(target)                     # the walk only when nothing cheaper refused (a tree a job uses is refused with no walk)
+        why = below_refusal(target, ptext, sealed_ok)     # the walk only when nothing cheaper refused (a tree a job uses is refused with no walk)
     EVID["why"] = why
     return why
 

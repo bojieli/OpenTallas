@@ -1519,8 +1519,62 @@ def measured_frame_errors(kitdir):
     return []
 
 
+# PR4 (SIGN-S81 1224): the plan rows a written SDC may lean on.  A written lint judges the SDC against the DATABASE ports and the
+# record's insertion; it knows nothing of the plan, so every plan-declared construct (forwarded clock outputs, landed clock inputs,
+# static straps, per-port sender hold limits, the tap window) used to be forbidden.  `plan_decl` is the kit's own sdc_lint.json (or
+# its subset): only the DECLARATION keys below are taken from it, each one feeds the very same check the kit-mode lint runs, and
+# a construct whose row is not declared stays an error.  Identity keys (ports, period, insertion, uncertainty) are never read from it.
+WRITTEN_DECL_KEYS = ("straps", "forwarded_clock_outputs", "landed_clock_inputs", "ring_clock_ports", "port_period_mult",
+                     "edge_clock_cdc", "edge_clock_latency_ps", "tap_window_ps", "tap_window_in_ps", "tap_window_port_ps",
+                     "tap_offset_ps", "port_latency_ps", "hold_in_min_ps", "hold_out_min_ps", "seam_hold_ps",
+                     "hold_in_min_ports_ps")
+WRITTEN_DECL_IGNORED = ("period_ps", "insertion_ps", "insertion_ff_ps", "insertion_tol_ps", "clock_ports", "inputs", "outputs",
+                        "unc_setup_ps", "unc_hold_ps", "time_unit_ps", "io_floor_ps")
+
+
+def written_decl_ctx(plan_decl, ports, hold_basis=None):
+    """-> (lint keyword dict, normalised ports, errors).  plan_decl: the plan's declaration rows (kit sdc_lint.json subset).
+    The database spells a one-bit bus port 'X[0]'; the plan names it 'X'.  A declared clock port is matched to the database
+    port of either spelling (bus-whole afterwards, `get_ports {X[0]}` resolves to it); a declared forwarded clock OUTPUT leaves
+    the data / clock port lists, it is the generated clock's target.  A declared name the database does not have is an error.
+    hold_basis 'legacy' (COORD 1224: -40 is the harder assumption): the plan's per-port sender hold limits are NOT taken, every input
+    keeps the -insertion_tol contract; None / 'plan' takes them (they are the plan row's own sender_min / ring_hold basis)."""
+    err, kw = [], {}
+    if hold_basis not in (None, "plan", "legacy"):
+        err.append(f"plan_decl: hold_basis {hold_basis!r} is not plan / legacy")
+    dbc, dbi, dbo = list(ports["clock_ports"]), list(ports["inputs"]), list(ports["outputs"])
+    for k, v in (plan_decl or {}).items():
+        if k in WRITTEN_DECL_IGNORED:
+            continue
+        if k not in WRITTEN_DECL_KEYS:
+            err.append(f"plan_decl: key {k} is not a declaration the written lint can judge (fail-closed)")
+        elif v not in (None, [], {}) and not (hold_basis == "legacy" and k == "hold_in_min_ports_ps"):
+            kw[k] = v
+    def spell(n):
+        return {n, n + "[0]"}
+    fwd = list(kw.get("forwarded_clock_outputs") or [])
+    for n in fwd:
+        if not (spell(n) & (set(dbc) | set(dbo))):
+            err.append(f"plan_decl: forwarded clock output {n} is not a database port")
+    dbc = [p for p in dbc if p not in {s for n in fwd for s in spell(n)}]
+    dbo = [p for p in dbo if p not in {s for n in fwd for s in spell(n)}]
+    clk_names = set(kw.get("landed_clock_inputs") or []) | set(kw.get("ring_clock_ports") or []) | set(kw.get("port_period_mult") or {}) \
+        | set(kw.get("edge_clock_cdc") or {}) | set(kw.get("edge_clock_latency_ps") or {}) | set(kw.get("tap_window_port_ps") or {}) \
+        | set(kw.get("tap_offset_ps") or {}) | set(kw.get("port_latency_ps") or {})
+    for n in sorted(clk_names):
+        if n + "[0]" in dbc and n not in dbc:
+            dbc = [n if p == n + "[0]" else p for p in dbc]
+    for n in list(kw.get("landed_clock_inputs") or []):
+        if n not in dbc:
+            err.append(f"plan_decl: landed clock input {n} is not a database clock port")
+    for n in list(kw.get("straps") or []):
+        if n not in dbi:
+            err.append(f"plan_decl: strap {n} is not a database input port")
+    return kw, dict(clock_ports=dbc, inputs=dbi, outputs=dbo), err
+
+
 def lint_written_sdc(sdc_path, ports, *, db_sha256, design_name, insertion_ps, db_path=None, period_ps=833.0,
-                     insertion_tol_ps=40.0, unc_setup_ps=None, unc_hold_ps=None):
+                     insertion_tol_ps=40.0, unc_setup_ps=None, unc_hold_ps=None, plan_decl=None, hold_basis=None):
     """lint an OpenROAD / OpenSTA write_sdc file (the router's 6_final.sdc) with the SAME checks as a generated kit SDC.
     ports: {clock_ports, inputs, outputs} of the database.  The result carries the SDC sha256 and the database sha256, so a
     PASS names exactly which bytes were judged for which database.  Unknown commands stay errors (lint(written_sdc=True) only
@@ -1541,19 +1595,27 @@ def lint_written_sdc(sdc_path, ports, *, db_sha256, design_name, insertion_ps, d
         if h.hexdigest() != db_sha256:
             pre.append(f"db: {db_path} sha256 {h.hexdigest()} != claimed {db_sha256}")
         db_check = "hashed from " + str(db_path)
+    decl_kw, lport, decl_err = ({}, dict(clock_ports=list(ports["clock_ports"]), inputs=list(ports["inputs"]),
+                                         outputs=list(ports["outputs"])), [])
+    if plan_decl:
+        decl_kw, lport, decl_err = written_decl_ctx(plan_decl, ports, hold_basis)
     kw = dict(period_ps=period_ps, insertion_ps=ins, insertion_tol_ps=insertion_tol_ps,
-              clock_ports=list(ports["clock_ports"]), inputs=list(ports["inputs"]), outputs=list(ports["outputs"]),
-              unc_setup_ps=unc_setup_ps, unc_hold_ps=unc_hold_ps, time_unit_ps=1.0, design_name=design_name, written_sdc=True)
+              clock_ports=lport["clock_ports"], inputs=lport["inputs"], outputs=lport["outputs"],
+              unc_setup_ps=unc_setup_ps, unc_hold_ps=unc_hold_ps, time_unit_ps=1.0, design_name=design_name, written_sdc=True, **decl_kw)
     try:
         err = lint(text, **kw)
     except Exception as e:                      # a parser limit is a FAIL with the reason, never a pass
         err = [f"sdc_lint could not evaluate the SDC: {e}"]
-    err = pre + err
+    err = pre + decl_err + err
     return dict(verdict="PASS" if not err else "FAIL", mode="written sdc (derived context)", db_check=db_check, n_errors=len(err), errors=err[:200],
                 sdc=str(sdc_path), sdc_sha256=hashlib.sha256(raw).hexdigest(), db_sha256=db_sha256,
                 ports_sha256=hashlib.sha256(json.dumps({k: sorted(set(ports.get(k) or ())) for k in ("clock_ports", "inputs", "outputs")},
                                                        sort_keys=True).encode()).hexdigest(),
-                unc_setup_ps=unc_setup_ps, unc_hold_ps=unc_hold_ps, insertion_ps=ins, period_ps=period_ps)
+                unc_setup_ps=unc_setup_ps, unc_hold_ps=unc_hold_ps, insertion_ps=ins, period_ps=period_ps,
+                **({"plan_decl_sha256": hashlib.sha256(json.dumps({k: v for k, v in plan_decl.items() if k in WRITTEN_DECL_KEYS},
+                                                                  sort_keys=True).encode()).hexdigest(),
+                    "plan_decl_keys": sorted(k for k in plan_decl if k in WRITTEN_DECL_KEYS),
+                    "hold_basis": hold_basis or "plan"} if plan_decl else {}))
 
 
 def _ports_of(path):
@@ -1578,10 +1640,15 @@ def main_written(argv):
     ap.add_argument("--unc-hold", type=float)
     ap.add_argument("--insertion-ps", type=float, required=True, help="the contract virtual-clock insertion from the plan / record (never read from the SDC under test)")
     ap.add_argument("--period-ps", type=float, default=833.0)
+    ap.add_argument("--plan-decl", help="the kit's sdc_lint.json (plan declaration rows: forwarded clock outputs, landed clock inputs, "
+                                        "straps, per-port hold limits, tap window); without it every such construct stays an error")
+    ap.add_argument("--hold-basis", choices=("plan", "legacy"), default="plan",
+                    help="legacy: ignore the plan's per-port sender hold limits, every input keeps the -insertion_tol contract (COORD 1224)")
     ap.add_argument("--out")
     a = ap.parse_args(argv)
     res = lint_written_sdc(a.sdc, _ports_of(a.ports), db_sha256=a.db_sha256, design_name=a.design, insertion_ps=a.insertion_ps, db_path=a.db,
-                           period_ps=a.period_ps, unc_setup_ps=a.unc_setup, unc_hold_ps=a.unc_hold)
+                           period_ps=a.period_ps, unc_setup_ps=a.unc_setup, unc_hold_ps=a.unc_hold,
+                           plan_decl=json.loads(Path(a.plan_decl).read_text()) if a.plan_decl else None, hold_basis=a.hold_basis)
     if a.out:
         Path(a.out).write_text(json.dumps(res, indent=1) + "\n")
     for e in res["errors"][:20]:
