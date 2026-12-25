@@ -74,11 +74,75 @@ def test_terms_and_plus_minus_one():
     assert BC.tp4_on_die(BC.idxnet(BC.load(bind(tp__bk_sel__s_7N_LP=38)))) == 110
 
 
+def rx_book(start=0, delay=4, turn=20, rx=('7N', '0N'), tx='7N'):
+    term = lambda n: dict(edges=n, source='test value')
+    return dict(schema=BC.RX_BOOK_SCHEMA, paths=[dict(tx=tx, rx=r, sender_start=term(start), event_delay=term(delay),
+                                                      turnaround=term(turn)) for r in rx])
+
+
 def test_mu_rx_window():
     m = BC.mu_transport(BC.load(bind()))
     assert m['7N'] == dict(out=89, ret=88) and m['0S'] == dict(out=41)
-    assert BC.check_rx_window(m, 0, 179) == {}
-    assert BC.check_rx_window(m, 0, 178) == {'7N': 178}
+    need = 4 + 1 + 89 + 20 + 88 + 1
+    assert BC.required_return_latency(m, rx_book()) == need
+    assert BC.check_rx_window(m, rx_book(), need) == {}
+    assert BC.check_rx_window(m, rx_book(), need - 1) == {'7N': need}
+    for kw in (dict(start=1), dict(delay=5), dict(turn=21)):
+        assert BC.required_return_latency(m, rx_book(**kw)) == need + 1
+    assert BC.required_return_latency(m, rx_book(start=-1)) == need - 1
+    for lane in ('unit__seqhost__s_7N_LP', 'unit__s_7N_LP__seqhost'):
+        n = BC.mu_transport(BC.load(bind(**{lane: BASE[lane] + 1})))
+        assert BC.required_return_latency(n, rx_book()) == need + 1
+
+
+def test_mu_rx_book_has_no_defaults():
+    m = BC.mu_transport(BC.load(bind()))
+    for k in BC.RX_TERMS:
+        for bad in (None, dict(edges=3), dict(source='x'), dict(edges=3, source=' '), dict(edges=True, source='x')):
+            b = rx_book()
+            b['paths'][0][k] = bad
+            with pytest.raises(ValueError, match=k):
+                BC.required_return_latency(m, b)
+    for b in (None, {}, rx_book(rx=('7N',)), rx_book(rx=('7N', '0N', '0S')), rx_book(tx='9N'), rx_book(start=-999)):
+        with pytest.raises(ValueError):
+            BC.required_return_latency(m, b)
+
+
+def test_pipeline_compile_reports_short_rl(tmp_path):
+    from layer_prog import pipeline_boot as PB
+    (tmp_path / 'bind_latency.json').write_text(json.dumps(bind()))
+    bk = dict(native_mu_bind_latency='bind_latency.json')
+    mu = lambda rl: dict(return_latency=rl, required_KIT_issue=rl - 7)
+    assert PB.check_rx_latency(bk, dict(native_mu_rx_book=rx_book()), mu(203), tmp_path) == []
+    (g,) = PB.check_rx_latency(bk, dict(native_mu_rx_book=rx_book()), mu(202), tmp_path)
+    assert (g['cause'], g['required_RL'], g['required_KIT_issue']) == ('native_MU_return_latency_too_small', 203, 196)
+    assert [x['cause'] for x in PB.check_rx_latency({}, {}, mu(804), tmp_path)] == [
+        'native_MU_RX_bound_lane_depths_missing', 'native_MU_RX_return_path_book_missing']
+
+
+def _plan(tmp_path):
+    p = tmp_path / 'plan.json'
+    p.write_text(json.dumps(dict(latency=dict(lanes={k: dict(cycles=BASE[k]) for k in BC.MU_LANES}))))
+    return p
+
+
+def test_plan_command(tmp_path, capsys):
+    from layer_prog import rx_return_need as RN
+    p, b = _plan(tmp_path), tmp_path / 'book.json'
+    b.write_text(json.dumps(rx_book()))
+    run = lambda *x: RN.main([str(p), *map(str, x)])
+    assert run('--book', b, '--rl', 203) == 0
+    assert run('--book', b, '--rl', 202) == 1
+    assert run('--book', b, '--kit', 196, '--kit-to-return', 7) == 0
+    assert run('--book', b, '--kit', 195, '--kit-to-return', 7) == 1
+    assert run('--rl', 804) == 2                                     # no book
+    assert run('--book', b) == 0                                     # number only
+    capsys.readouterr()
+    assert run('--book', b, '--rl', 1 << 24) == 1                    # does not fit CSR 0x15
+    d = json.loads(p.read_text())
+    del d['latency']['lanes']['unit__s_7N_LP__seqhost']
+    p.write_text(json.dumps(d))
+    assert run('--book', b, '--rl', 804) == 2
 
 
 def test_svc_cross_check():

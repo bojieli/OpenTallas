@@ -196,6 +196,24 @@ def hbc_payload(context, booking, host_slots, nwords, ks_date):
                          dict(receiver_boot_capture_edge=commit,payload512=f'{header(1,commit,1,0):0128x}')])
 
 
+def check_rx_latency(bookings, booking, mu, root):
+    """RL of the real boot words against the last mu_rt this die receives (bound lane depths + the sending die's dates).
+
+    RL follows the program (KIT issue + fixed seqhost offset): a short RL needs a later KIT, never another RL word."""
+    from layer_prog import bound_ctl_lanes as BCL
+    bind, book = bookings.get('native_mu_bind_latency'), booking.get('native_mu_rx_book')
+    missing = [dict(cause=c) for c, x in (('native_MU_RX_bound_lane_depths_missing', bind),
+                                          ('native_MU_RX_return_path_book_missing', book)) if not x]
+    if missing:
+        return missing
+    bad = BCL.check_rx_window(BCL.mu_transport(BCL.load(Path(root) / bind)), book, mu['return_latency'])
+    if not bad:
+        return []
+    need = max(bad.values())
+    return [dict(cause='native_MU_return_latency_too_small', configured_RL=mu['return_latency'], required_RL=need,
+                 end_LPs=bad, required_KIT_issue=mu['required_KIT_issue'] + need - mu['return_latency'])]
+
+
 def compile_pipeline(calendar, bookings, root, out):
     """Emit actual booked packets; report every missing full-production authority."""
     graph = calendar.get('pipeline_graph')
@@ -295,6 +313,7 @@ def compile_pipeline(calendar, bookings, root, out):
                     gaps.extend(dict(p,job=index)for p in check_selected_consumer_copies(hwin,hwin_profile))
                 resource=(stage,slots[user]['copy'].get(stage,'A'),rank)
                 gaps.extend(dict(p,job=index)for p in check_consumer_book(hwin,booking.get('native_hwin_consumer_book'),resource))
+                gaps.extend(dict(p,job=index,resource=list(resource))for p in check_rx_latency(bookings,booking,mu,root))
             except (ValueError,KeyError,OSError,TypeError)as exc:
                 gaps.append(dict(job=index,cause='selected_native_MU_return_calendar_unqualified',detail=str(exc)))
         first_cmd = seq_ks + D.SEQ['job_to_age0'] + job['first_command_issue']
