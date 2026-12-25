@@ -424,6 +424,11 @@ def site_lines(rec):
             for lr in rec["leaves"] for c in lr["copies"]]
 
 
+def seated_bits(tcl, inst):
+    """number of flops of copy `inst` that have their own plan relay_sites seat in the istations.tcl text"""
+    return len(set(re.findall(rf"\{{(?:[^{{}}\s]*[./])?{re.escape(inst)}[./][^{{}}\s]*\}} \{{", tcl)))
+
+
 def install(kd, rec):
     """write the receipt and the site lines into kd/istations.tcl (before its `close $is_fh`, or a new file)"""
     kd = Path(kd)
@@ -435,6 +440,18 @@ def install(kd, rec):
         i = next((k for k in range(len(s) - 1, -1, -1) if s[k].strip() == "close $is_fh"), None)
         if i is None:
             raise ValueError(f"{KEY}: {f} has no 'close $is_fh' line")
+        # RLS-SEAT 12-25 (kv3_hgi_v2__cle0015330: 807 bits of u_hst3_t2_rls_a moved 172 um median off their seats, hop 607 um):
+        # is_place runs after the relay_sites seats and would pull a copy whose bits are all seated one by one back onto its
+        # single site_um.  Such a copy keeps its seats; a copy with only some bits seated is still placed whole, with a warning.
+        lines = []
+        for ln, c in zip(site_lines(rec), [c for lr in rec["leaves"] for c in lr["copies"]], strict=True):
+            n = seated_bits("\n".join(s), c["inst"])
+            if n >= c["bits"]:
+                print(f"OT_REG_LEAF_SPLIT {c['inst']}: all {c['bits']} bits have their own relay_sites seat, site_um not used")
+                continue
+            if n:
+                print(f"OT_REG_LEAF_SPLIT WARN {c['inst']}: only {n} of {c['bits']} bits have a relay_sites seat; site_um places all")
+            lines.append(ln)
         f.write_text("\n".join(s[:i] + lines + s[i:]))
     else:
         import kit_istations as KI

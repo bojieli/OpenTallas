@@ -36,11 +36,11 @@ def write_kit(kd):
     (kd / "grt_pre.tcl").write_text('if {$::env(OT_VCLK_CORNER) eq "ff"} {\n'
                                     '  set_clock_latency -source 202.5 [get_clocks vclk]\n}\n')
     (kd / "io.tcl").write_text(
-        "place_pin -pin_name {clk} -layer M5 -location {50.4120 60.0000} -pin_size {0.0480 0.4800}\n"
+        "place_pin -pin_name {clk} -layer M5 -location {50.4120 60.0000} -pin_size {0.0240 0.4800}\n"
         "place_pin -pin_name {a} -layer M4 -location {0.0960 20.0160} -pin_size {0.1920 0.0240}\n"
         "place_pin -pin_name {y} -layer M4 -location {99.9040 20.0160} -pin_size {0.1920 0.0240}\n")
     (kd / "pins.json").write_text(json.dumps([dict(bus="clk", bit=None, layer="M5", x=50.412, y=60.0,
-                                                   size=[0.048, 0.48], clock=True)]))
+                                                   size=[0.024, 0.48], clock=True)]))
     (kd / "setRC_rcx.tcl").write_text(RC)
     (kd / "rtl/top.sv").write_text("module top(input clk, a, output y);\n (* keep *) reg r;\n"
                                    " always @(posedge clk) r <= a;\n assign y = r;\nendmodule\n")
@@ -92,7 +92,7 @@ def m_ff(kd):          # clock_binding FF insertion off the plan reference (sdc_
 
 
 def m_clock_pin(kd):   # core_infra_impl-style proc places the entry 0.032x0.192, off the M5 track (c15b DRT-0255)
-    _sub(kd / "io.tcl", "place_pin -pin_name {clk} -layer M5 -location {50.4120 60.0000} -pin_size {0.0480 0.4800}\n", "")
+    _sub(kd / "io.tcl", "place_pin -pin_name {clk} -layer M5 -location {50.4120 60.0000} -pin_size {0.0240 0.4800}\n", "")
     (kd / "core_infra_impl.tcl").write_text("proc ot_ci_clock_entry {name x y} {\n"
                                             "  place_pin -pin_name $name -layer M5 -location [list $x $y] -pin_size {0.032 0.192}\n}\n")
     (kd / "master_core_infra.tcl").write_text("ot_ci_clock_entry {clk} 50.4 60\n")
@@ -208,7 +208,7 @@ def _partition(kd):
     """the fixture as a gen_phys PARTITION kit: M7 die-clock on-ramp at its plan tap, partition freeze from plan pins."""
     import master_slice as MS
     x, y = MS.snap_on_track(kd, "M7", 50.4, 60.0)
-    _sub(kd / "io.tcl", "place_pin -pin_name {clk} -layer M5 -location {50.4120 60.0000} -pin_size {0.0480 0.4800}\n",
+    _sub(kd / "io.tcl", "place_pin -pin_name {clk} -layer M5 -location {50.4120 60.0000} -pin_size {0.0240 0.4800}\n",
          f"place_pin -pin_name clk -layer M7 -location {{{x:.4f} {y:.4f}}} -pin_size {{0.0320 0.7680}}   ;# interior: die spine tap\n")
     (kd / "pins.json").write_text(json.dumps([dict(bus="a", bit=None, layer="M4", x=0.0, y=20.016, face="W")]))
     (kd / "budget.json").write_text(json.dumps(dict(
@@ -347,7 +347,7 @@ def test_partition_shared_landing_input_reports_the_snapped_edge_center(kit, mon
     pin["xy_um"] = nominal.copy()
     edges = [{"port": name, "tap_um": nominal}]
     plan = SimpleNamespace(types={"top": {"clock": {"landing_contract": contract, "edge_clocks": edges}}})
-    monkeypatch.setattr(GP, "_snap_tap", lambda *_: (x, y))
+    monkeypatch.setattr(GP, "_snap_tap", lambda *_, **_kw: (x, y))
     budget = kit / "budget.json"
     doc = json.loads(budget.read_text())
     doc["clock"]["edge_clocks"] = [{"name": name, "xy": [x, y]}]
@@ -608,7 +608,7 @@ def test_gen_core_tap_pin_moves_off_obstructing_macro_edge(monkeypatch):
     taps = [("clk_c0", 50.0, 100.06, {}), ("clk_c1", 150.0, 150.0, {}), ("clk_c2", 50.0, 120.0, {})]
     monkeypatch.setattr(G.S, "core_taps", lambda p, t: taps)
     monkeypatch.setattr(G, "entry_block_boxes", lambda p, t, root=None: [(20.0, 100.0, 80.0, 40.0 + 100.0)])
-    monkeypatch.setattr(G, "_snap_tap", lambda p, x, y, pg_legal=True: (round(x / 0.144) * 0.144,
+    monkeypatch.setattr(G, "_snap_tap", lambda p, x, y, pg_legal=True, tn=None: (round(x / 0.144) * 0.144,
                                                                         round(y / 0.144) * 0.144))
     got = {n: (x, y) for n, x, y in G.core_tap_pins(P, "tp")}
     x0, y0 = got["clk_c0"]
