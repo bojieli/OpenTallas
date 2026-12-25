@@ -86434,3 +86434,5 @@ intel3: ok
 - OPS-LANE 14:36 PST trend: intel3 scratch2 138443 MB.
 - OPS-LANE 14:38 PST trend: epyc10 scratch2 187933 MB (floor 50 GB), epyc14 scratch2 184955 MB (floor 150 GB).
 - OPS-LANE 14:41 PST trend: intel3 scratch2 138443 MB.
+- OPS-LANE 14:43 PST trend: epyc10 scratch2 187039 MB (floor 50 GB), epyc14 scratch2 184802 MB (floor 150 GB).
+- 2026-12-25 14:42 PST [PLACE-S81-LEAF watch] LIVE
