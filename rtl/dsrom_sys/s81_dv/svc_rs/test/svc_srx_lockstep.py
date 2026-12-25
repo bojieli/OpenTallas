@@ -212,6 +212,8 @@ def main():
         sys.exit("--band needs --dut s81")
     if (a.tile_core and (a.dut != "s81" or not a.hcore or a.bandt)) or (a.tile_mut and not a.tile_core):
         sys.exit("--tile-core needs --dut s81 --hcore and no --bandt; --tile-mut needs --tile-core")
+    if a.tile_mut and a.ref_current:
+        sys.exit("--tile-mut with --ref-current would compare the mutant with itself (the reference is built with the same options)")
     if a.srxa and (a.dut != "s81" or not a.bcast or a.band):
         sys.exit("--srxa needs --dut s81 --bcast and no --band")
     if a.xsx and not a.ref_current:

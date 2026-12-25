@@ -23,6 +23,10 @@ for s in $S; do
   grep '^CORE_COPY' "$O/seed$s.log" | sed "s/^/W=$W mask=$K mut=$M /"
   grep -q '^CORE_COPY PASS$' "$O/seed$s.log" || rc=1
 done
+if [ "$M" = 0 ]; then   # the case the cut exists for: over the seeds at least one reset must fall on a valid output beat
+  n=0; for s in $S; do v=$(sed -n 's/.*valid_at_reset=\([0-9]*\).*/\1/p' "$O/seed$s.log"); n=$((n+${v:-0})); done
+  echo "W=$W mask=$K mut=$M valid_at_reset over all seeds: $n"; [ "$n" -gt 0 ] || { echo "CORE_COPY FAIL (no reset met a valid output beat)"; rc=1; }
+fi
 if [ "$M" = 0 ]; then   # loads cut by a reset and never repeated: the data must differ, the valid bit not
   "$O/obj/Vtb_s81c_tile_core_copy" +seed=1 +norel=1 > "$O/norel.log" 2>&1 || true
   grep '^CORE_COPY' "$O/norel.log" | sed "s/^/W=$W mask=$K mut=$M norel /"

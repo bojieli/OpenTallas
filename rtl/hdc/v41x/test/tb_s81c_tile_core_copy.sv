@@ -7,6 +7,11 @@
 // during and after resets of 1 .. 77 cycles with operands in flight; oflt of a beat without ov is data of the core's last stage and
 // is compared too, except from a reset on until 45 cycles after it (counted: fault_no_ov_at_reset).  Build with OT_SVC_CORE_COPY_MUT = 1..4, 9, 10 (and 6, 7, 8 with
 // a list): must report FAIL; 5 (a sender missing) has the same function and must PASS here: the register count catches it.
+// CONDITION of the option, not shown by this bench: every bank is loaded before its use after a reset.  A load inside the tile when
+// the reset begins still reaches the bank in the copy form (the stages have no reset); as built it is killed.  The bench therefore
+// reloads all banks after a reset (+norel=1 shows the difference).  In the design the engine guarantees it (ot_s81_svc_attn_s.sv):
+// q.k issues only with q_cnt == H (qk_go), p.v only with iss_loaded (pv_go_raw); both count loads accepted since the reset, which
+// clears q_cnt, held, pl_blk, pl_word, iss_blk and iss_c.  Its OT_ATTN_SETCHECK checker counts reads of a bank not loaded for the job.
 module tb_s81c_tile_core_copy;
  reg clk=0;always#0.5 clk=~clk;
  reg rst_n=0,rst_t=0,rst_d=0,rst_e=0;
