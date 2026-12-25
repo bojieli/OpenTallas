@@ -9113,3 +9113,4 @@ ot_input_holder only holds paths matching /srv/opentallas-scratch*/claude/<lane>
 - 2026-12-24 23:30 PST DISK-WARN epyc8 /srv/opentallas-scratch2: only 140 GB free (warning steps 150/100/75 GB, alert floor 50 GB) (cron disk_rate.py; read-only)
 - 2026-12-24 23:31 PST DISK-WARN epyc9 /srv/opentallas-scratch2: only 94 GB free (warning steps 150/100/75 GB, alert floor 50 GB) (cron disk_rate.py; read-only)
 - 2026-12-24 23:32 PST DISK-WARN epyc10 /srv/opentallas-scratch2: only 83 GB free (warning steps 150/100/75 GB, alert floor 50 GB) (cron disk_rate.py; read-only)
+- 2026-12-24 23:34 PST DISK-RATE epyc7 /srv/opentallas-scratch2: free 111 GB, falling 128 GB/h, floor 50 GB in 0.5 h (state 3, was 0) LSOF+L1 holders: none (>=10 MB) on /srv/opentallas-scratch2 TOP-WRITERS on epyc7: none found AUTO-RETIRE rc 0: df before: 104G / df after: 104G; deleted 0,  LANE-HOLD: no writer lane found (cron disk_rate.py; read-only)
