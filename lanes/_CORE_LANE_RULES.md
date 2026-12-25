@@ -153,3 +153,34 @@ The QC die kit on epyc8 (die_trial.py kit, pid 2737004, RSS 208 GB, ask 220, oom
 ## QC-PREBIND-CHECK-1225 (DIE-QC2, COORD ruling 12-25)
 - QC-PREBIND-CHECK-1225: before every QC bind run evidence/RECIPES/qc_prebind_check.py PLAN (all TX/RX lane-depth groups of coll_regen in one pass; exit 1 on MISMATCH) and plan_gate_pre check with the CURRENT rt tools (gate tree with the rt schema, e.g. DIE-QC2/bind_s4r), seconds each; no bind starts on a MISMATCH or a gate FAIL (S4i3 bind failed on TX 23/24 and a stale-schema refusal after hours; S4i4 RX 30/31/30 would have failed next).
 - BAND-FREESITES-1224 UPDATE (COORD 12-24): the gate is free row-site um2 per FLOP >= 0.34 (below 0.5 a warning), read from freesites.tcl (prints FLOPS <band> ... flops N free_um2_per_flop X, flops = DFF/latch/ICG cells named u_cland_<band>*). Measured: lepw xtier_i0 196.7/1663 = 0.118 FAIL; c1x t7fp xtier_i0 4593.7/1663 = 2.76 pass (placer line: 1661 flops); svc_lo t5 hbm_i0 5758.3/7308 = 0.79 pass (needed 3 rows, 2 fit). The earlier ratio free/reserve need >= 1.0 is superseded: use the per-flop number.
+
+## FINISHED-PEAKS-TABLE-1224 (FLEET-FIX, COORD order 12-25 00:58Z)
+Source: finished runs only (rc 0, since 12-10, all 8 hosts, `/var/tmp/ot-heavy/peaks.tsv`, peak from the ot-heavy end record). Steps still running are not used (their peak often comes at the end).
+ask = max(16, ceil(1.2 x p90)) for an ordinary type; a die-level / S81 / dsdv / leaf / svc unit uses its OWN measured finished peak x 1.2 (class max below is the upper bound of all types mixed: the ledger has no type key). A memory kill still gets +50 % once (ASK-KILLS-1224.tsv).
+class | n | median | p90 | max | median request | ASK (GB)
+run_kit.sh:place | 317 | 15.3 | 29.1 | 151.2 | 48 | 35
+run_kit.sh:cts | 35 | 11.7 | 26.3 | 112.5 | 64 | 32
+run_kit.sh:grt | 103 | 31.7 | 44.6 | 80.2 | 61 | 54
+run_kit.sh:route | 169 | 57.6 | 117.5 | 303.2 | 57 | 142
+docker:route.tcl | 229 | 36.5 | 58.5 | 77.4 | 64 | 71
+route_bind.py:check | 273 | 27.4 | 40.2 | 65.5 | 64 | 49
+bind.py:bind | 223 | 58.7 | 60.5 | 106.0 | 64 | 73
+drc_passes.sh | 342 | 30.2 | 36.1 | 50.3 | 42 | 44
+drc_truth.py | 240 | 23.5 | 32.6 | 48.1 | 48 | 40
+drc_truth_geo.py | 277 | 3.7 | 7.8 | 23.3 | 40 | 16
+merged_drc_record.py | 133 | 11.0 | 25.5 | 77.5 | 70 | 31
+signoff.py:run | 89 | 14.2 | 26.8 | 35.9 | 40 | 33
+signoff.py:stage# | 37 | 30.1 | 47.2 | 57.9 | 97 | 57
+stage#_close.py:run | 63 | 44.3 | 90.1 | 129.6 | 54 | 109
+design_export.py:cut | 146 | 16.4 | 41.7 | 107.2 | 43 | 51
+dump_marks.py | 205 | 29.2 | 34.5 | 38.7 | 64 | 42
+geo_keep.py | 116 | 29.3 | 33.8 | 36.4 | 44 | 41
+tiles.py:route | 92 | 15.1 | 19.2 | 36.2 | 32 | 24
+render_review.sh | 306 | 19.4 | 42.4 | 86.0 | 19 | 51
+bind.sh | 147 | 76.6 | 79.4 | 81.5 | 64 | 96
+gbind.sh | 44 | 72.7 | 81.1 | 83.1 | 64 | 98
+grt.sh | 33 | 9.1 | 50.9 | 52.9 | 24 | 62
+docker:c.tcl | 99 | 33.2 | 82.4 | 91.3 | 40 | 99
+docker:odb_short_scan.py | 88 | 10.8 | 14.0 | 29.6 | 32 | 17
+odb_short_scan.py | 33 | 13.1 | 20.8 | 31.4 | 32 | 25
+Over-asked now (finished class p90 x 1.2 vs usual request): run_kit.sh:place 35 (default 44-48), run_kit.sh:cts 32 (48), run_kit.sh:grt 54 (48-64, wide spread: big dies 80), drc_truth.py 40 (48), drc_truth_geo.py 16 (40), merged_drc_record.py 31 (46-70), signoff.py:run 33 (35-40).
