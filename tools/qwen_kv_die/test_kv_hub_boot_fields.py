@@ -65,7 +65,7 @@ def lane_table(seed=1):
     end = max(hs[p] + pair[p]['trunk'] + 3 + x for p in (0, 1) for x in pair[p]['rh'].values())
     stack = dict(WS=dict(qi0=76, xo=52, token=70), WN=dict(qi0=73, xo=46, token=60), ES=dict(qi0=73, xo=47, token=60), EN=dict(qi0=73, xo=46, token=60))   # n30r2
     return dict(hxk=48, qk_age=37, stack=stack, port=port, pair=pair, ahub=dict(ap=dict(WS=-36, WN=-36, ES=-34, EN=-35), fr=-7),
-                attn={'HUB_START_DLY': 126, 'PV_LAG': 149, 'D_RL_ADD': end - hs[0] - 2 + 6, 'SERVICE_PAD': 576, 'STATUS_DELAY': 280, 'Z_ADD': 134, 'EXP_ADD': 70, 'STACK_ADD.WS': 0,
+                attn={'HUB_START_DLY': 126, 'PV_LAG': 149, 'D_RL_ADD': end - hs[0] - 2 + 6, 'SERVICE_PAD': 576, 'STATUS_DELAY': 280, 'PV_START_FIX': 330, 'Z_ADD': 134, 'EXP_ADD': 70, 'STACK_ADD.WS': 0,
                       'STACK_ADD.WN': 53, 'STACK_ADD.ES': 0, 'STACK_ADD.EN': 59, 'PUB_GAP': 176})
 
 
@@ -199,11 +199,18 @@ def test_score_and_token_lanes_give_d_qk_and_z_add():
     facts = F.derive(t)[1]
     assert facts['D_QK per stack'] == dict(WS=149, ES=141, WN=87, EN=81) and facts['D_QK'] == 149 and facts['Z_ADD at least'] == 134
     assert Q.calendar_d_qk(37) + 48 - 13 + facts['OT_KV_QK_CHAIN_ADD'] == 149
+    for n in (0, 329, 331):
+        t['attn']['PV_START_FIX'] = n
+        with pytest.raises(ValueError, match='the calendar gives 330'):
+            F.derive(t)
+    t['attn']['PV_START_FIX'] = 335
     t['qk_age'] = 42                                         # K round trip 31: the scores come 5 edges later, the chains stay
     k = F.derive(t)[1]
     assert k['D_QK'] == 154 and k['OT_KV_QK_CHAIN_ADD'] == facts['OT_KV_QK_CHAIN_ADD'] == 111
     t['qk_age'] = 37
+    t['attn']['PV_START_FIX'] = 330
     t['stack']['WS']['xo'] += 1                              # one lane more in WS
+    t['attn']['PV_START_FIX'] = 331
     assert F.derive(t)[1]['D_QK'] == 150
     t['stack']['WS']['xo'] = 160
     with pytest.raises(ValueError, match='D_QK = 257'):

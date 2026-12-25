@@ -30,10 +30,18 @@ def _table():
     t += [('HUB_START_DLY', 0, 255), ('PV_LAG', -512, 511), ('D_RL_ADD', 0, 511), ('SERVICE_PAD', 0, 1023), ('Z_ADD', 0, 1023), ('EXP_ADD', 0, 1023)]    # qkd_kv_hub_start, qkd_kvs_attn_r18
     t += [(f'STACK_ADD.{s}', 0, 255) for s in STACKS] + [('PUB_GAP', 0, 1023)]
     t += [('STATUS_DELAY', 213, 511)]          # STATUS leaves this long after the RESULT run: longest fault lane into qkd_kvs_attn + 21; the link uses the same number
+    t += [('PV_START_FIX', 0, 1023)]            # 0: PV_START from the context; n: at least 1024 + n for every context (qkd_kvs_attn_r18)
     return tuple(t)
 
 
 FIELDS = _table()
+
+
+def pv_start_fix(v, d_qk):
+    """PV_START_FIX that makes every context start its V pass where the largest one (T 8192) starts by calculation, counted as
+    qkd_attn_cal_gen_r18 does (PV_LAG inside): scan 255 + LMAX 156 + Z base 265 + Z width 240 - 64 = 852 plus the fields.
+    Read out of the RTL for all contexts: 1359 with D_QK 154, Z_ADD 134, EXP_ADD 70, PV_LAG 149 (rtl/test/kv_hubboot_1225)."""
+    return 852 + d_qk + v['Z_ADD'] + v['EXP_ADD'] + v['PV_LAG'] - 1024
 
 
 def encode(v):
@@ -70,7 +78,7 @@ def merge(words, values):
     return [w | u << 40 for w, u in zip(words, pack(values))] + [words[-1]]
 
 
-ATTN = tuple(f[0] for f in FIELDS if f[0] in ('HUB_START_DLY', 'PV_LAG', 'D_RL_ADD', 'SERVICE_PAD', 'Z_ADD', 'EXP_ADD', 'PUB_GAP', 'STATUS_DELAY') or f[0].startswith('STACK_ADD'))
+ATTN = tuple(f[0] for f in FIELDS if f[0] in ('HUB_START_DLY', 'PV_LAG', 'D_RL_ADD', 'SERVICE_PAD', 'Z_ADD', 'EXP_ADD', 'PUB_GAP', 'STATUS_DELAY', 'PV_START_FIX') or f[0].startswith('STACK_ADD'))
 JOIN_REF, RESULT_FIX = 2, 6
 PAD_FIX, E_FIX, FIA_FIX = 3, 5, 1          # qkd_kv_lane_ring NB 6 / NB 9, control tile pin register (measured in tb_hub_lanes.sv)
 
@@ -127,6 +135,9 @@ def derive(tab):
         facts['D_QK per stack'], facts['Z_ADD at least'] = qk, max(za.values())
         if v['Z_ADD'] < max(za.values()):
             err.append(f'Z_ADD {v["Z_ADD"]}, the token lanes need {max(za.values())}')
+        fix = pv_start_fix(v, facts['D_QK'])
+        if v['PV_START_FIX'] != fix:                   # 0 = the context decides: short contexts ask for V before the PC groups take it
+            err.append(f'PV_START_FIX {v["PV_START_FIX"]}, the calendar gives {fix}')
         if not 0 <= facts['D_QK'] <= 255:
             err.append(f'D_QK = {facts["D_QK"]} not in 0..255')
     # a reset must outlast every ring with its lane behind or in front of it (the rings have no reset)
