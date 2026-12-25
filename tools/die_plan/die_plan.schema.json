@@ -11040,6 +11040,7 @@
       "ft_ps",
       "bus_ps",
       "pin_lead_ps",
+      "lead_ff_per_tt",
       "built"
      ],
      "properties": {

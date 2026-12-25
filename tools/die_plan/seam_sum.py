@@ -19,7 +19,7 @@ own clock constraints.
 
 The die tree delivers to every block at its own target: arrival at the clock pins = common register time minus the block's lead (COORD 12-25).  pin_lead_ps {TYPE:
 {tt, ff}} is that lead; ff is what the tree delivers there when it is set for tt, not the inner delay at ff.  A block without an entry has its planned insertion as
-lead (ff = lead_ff_per_tt x tt when the plan gives that ratio).  For a block to be built that is the target; for a FINISHED one it is an assumption: named NOT CHECKED,
+lead (ff = lead_ff_per_tt x tt, the ratio of the die tree; the plan must name it).  For a block to be built that is the target; for a FINISHED one it is an assumption: named NOT CHECKED,
 and a counting kit with such a neighbour stops (OT_BIND_TRIAL=1, a trial that never counts, goes on).
 out = the latest / earliest arrival the sender delivers, in = the latest / earliest arrival the receiver takes.  A finished type without an
 entry for a port counts with the limits of today's generator and is named as not checked.  Inputs landing on a forwarded clock and die pads are not timed on vclk and stay out."""

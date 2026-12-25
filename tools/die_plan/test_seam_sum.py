@@ -262,9 +262,9 @@ def test_schema_takes_the_key_and_refuses_an_unknown_field():
         e = []
         schema._check(v, prop, "$", e)
         return e
-    good = dict(CFG, built={"t": {"in": {"a": {"max": 1.0, "min": -2.0}}}, "u": {}}, wire_ps={"x": 3.0})
+    good = dict(CFG, lead_ff_per_tt=0.766, built={"t": {"in": {"a": {"max": 1.0, "min": -2.0}}}, "u": {}}, wire_ps={"x": 3.0})
     assert errs(good) == []
-    for bad in (dict(good, wire=1), dict(good, bus_ps=0), {k: v for k, v in good.items() if k != "pin_lead_ps"}, dict(good, pin_lead_ps={"t": {"tt": 1.0}}), dict(good, built={"t": {"in": {"a": {"min": 1.0}}}}), dict(good, built={"t": {"side": {}}}), dict(good, built={"t": {"zero": "vclk"}}), {"built": {}}):
+    for bad in (dict(good, wire=1), dict(good, bus_ps=0), {k: v for k, v in good.items() if k != "pin_lead_ps"}, {k: v for k, v in good.items() if k != "lead_ff_per_tt"}, dict(good, pin_lead_ps={"t": {"tt": 1.0}}), dict(good, built={"t": {"in": {"a": {"min": 1.0}}}}), dict(good, built={"t": {"side": {}}}), dict(good, built={"t": {"zero": "vclk"}}), {"built": {}}):
         assert errs(bad), bad
 
 
