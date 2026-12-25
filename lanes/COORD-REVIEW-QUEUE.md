@@ -86431,3 +86431,4 @@ intel3: ok
 - OPS-LANE 14:31 PST EARLYOOM KILLS last 5 min (epoch SIG pid name size):  [epyc13: 1798237842 SIGTERM pid 2209264 openroad 500MiB;1798237842 SIGTERM pid 472878 tail 0MiB;1798237842 SIGTERM pid 2605571 tail 7MiB;0;]
 - OPS-LANE 14:32 PST trend: epyc10 scratch2 187941 MB (floor 50 GB), epyc14 scratch2 185121 MB (floor 150 GB).
 - 2026-12-25 14:32 PST FLEET ALERT epyc8 scratch2 free 91 GB (under 150). Nothing is paused (no pause mechanism): nothing (pause mechanism removed, OWNER 12-13; this line only reports). Other large out-of-scope writers need your OK: tell me which.
+- OPS-LANE 14:36 PST trend: intel3 scratch2 138443 MB.
