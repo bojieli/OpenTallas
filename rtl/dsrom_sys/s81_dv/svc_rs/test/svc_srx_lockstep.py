@@ -71,7 +71,7 @@ def build(a, srx, mut, nkv, np_, ref=False):
     xs = bool(a.eng_xs) and not ref
     ns = a.nstage if srx else 2
     band = a.band if srx else 0
-    tag = f"{a.dut}_srx{srx}_m{mut}" + (f"_ns{ns}" if ns != 2 else "") + (f"_band{band}m{a.bandm}t{a.bandt}" if band else "") + ("_hc" if a.hcore else "") + ("_xs" if xs else "") + ("_bc" if (a.bcast and not ref) else "") + (("_tcm" if a.tile_mut else "_tc") if (a.tile_core and not ref) else "") + (f"_a{srxa}" if srxa else "") + (f"_cc{cc}w{a.cc_w}k{a.cc_mask}" if cc >= 0 else "") + (f"_b{a.srxb}" if (a.srxb and srxa) else "") + (f"_xsx{a.xsx}" if (a.xsx and srx) else "") + (f"_bub{a.bub}" if a.bub else "") + ("_gold" if a.golden else "")
+    tag = f"{a.dut}_srx{srx}_m{mut}" + (f"_ns{ns}" if ns != 2 else "") + (f"_band{band}m{a.bandm}t{a.bandt}" if band else "") + ("_hc" if a.hcore else "") + ("_xs" if xs else "") + ("_bc" if (a.bcast and not ref) else "") + (("_tcm" if a.tile_mut else "_tc") if (a.tile_core and not ref) else "") + (f"_a{srxa}" if srxa else "") + (f"_cc{cc}w{a.cc_w}k{a.cc_mask}" if cc >= 0 else "") + (f"_b{a.srxb}" if (a.srxb and srxa) else "") + (f"_o{a.srxo}" if (a.srxo and srxa) else "") + (f"_xsx{a.xsx}" if (a.xsx and srx) else "") + (f"_bub{a.bub}" if a.bub else "") + ("_gold" if a.golden else "")
     if a.analyze_only:
         if not (a.work / f"run_{tag}.log").is_file():
             sys.exit(f"analysis log missing: run_{tag}.log")
@@ -120,6 +120,7 @@ def build(a, srx, mut, nkv, np_, ref=False):
            *(["+define+OT_S81C_TILE_PAIR", "+define+OT_S81C_TILE_CORE"] if (a.tile_core and not ref) else []),
            *(["+define+OT_SVC_CORE_COPY", f"+define+OT_SVC_CORE_COPY_MUT={cc}", f"+define+OT_SVC_CC_W={a.cc_w}", f"+define+OT_SVC_CC_MASK={a.cc_mask}"] if cc >= 0 else []),
            *([f"+define+OT_SVC_SRXB={a.srxb}"] if (a.srxb and srxa) else []),
+           *([f"+define+OT_SVC_SRXO={a.srxo}"] if (a.srxo and srxa) else []),
            *[x for y in ys for x in ("-y", f"{r}/{y}")],
            *[f"-G{k}={v}" for k, v in prm.items()],
            *["/work/out/h8_rt2_tcm.sv" if (a.tile_core and a.tile_mut and not ref and f.endswith("ot_s81c_attn_h8_rt2.sv")) else f"{r}/{f}" for f in files],
@@ -196,6 +197,7 @@ def main():
     ap.add_argument("--cc-w", type=int, default=0, help="with --core-copy: OT_SVC_CC_W, the stage list, e.g. 44442")
     ap.add_argument("--cc-mask", type=int, default=240, help="with --core-copy: OT_SVC_CC_MASK, 240 or 204")
     ap.add_argument("--srxb", type=lambda x: int(x, 0), default=0, help="with --srxa: OT_SVC_SRXB, 4 bits per tile added to the SRXA digit (DUT only); --mut 9 = the output wait ignores it")
+    ap.add_argument("--srxo", type=lambda x: int(x, 0), default=0, help="with --srxa: OT_SVC_SRXO, first stage of each tile's own relay line (4 bits per tile, 0 = shared; DUT only)")
     ap.add_argument("--ref-current", action="store_true", help="the reference is the DUT's own form (same --srx and defines) at SRXA 0 instead of the SRX 0 engine: every stream must then match cycle for cycle (shift 0) and strict lock-step is required")
     ap.add_argument("--bub", type=int, default=0, help="percent random bubbles on every input stream (bench BUB), reference and DUT alike")
     ap.add_argument("--resets", default="", help="with --ref-current: reset scenarios separated by ';', each a comma list of fraction:cycles-low pairs of the reference's no-reset run length, e.g. '0.37:64,0.61:9;0.5:1' (the bench restarts from job 0 after each reset); every scenario runs after the plain pass and must lock-step too")
@@ -215,6 +217,8 @@ def main():
         sys.exit("--xsx needs --ref-current")
     if a.core_copy >= 0 and not (a.srxa and a.hcore and a.ref_current):
         sys.exit("--core-copy needs --srxa, --hcore and --ref-current")
+    if a.srxo and not a.srxa:
+        sys.exit("--srxo needs --srxa")
     if a.srxb and not a.srxa:
         sys.exit("--srxb needs --srxa")
     if a.resets and not a.ref_current:
@@ -249,7 +253,7 @@ def main():
         tags = list(ex.map(lambda sm: build(a, sm[0], sm[1], nkv, np_, sm[2]), [(0, 0, True)] + [(a.srx, m, False) for m in muts]))
     ref_tag = tags[0]
     ref, rs = run(a, ref_tag)
-    rec = dict(tool="svc_srx_lockstep.py", core_copy=a.core_copy, cc_w=a.cc_w, cc_mask=a.cc_mask, srxb=a.srxb, srxa=a.srxa, ref_current=a.ref_current, bub=a.bub, resets=a.resets, tile_core=a.tile_core, tile_mut=a.tile_mut, dut=a.dut, eng_xs=a.eng_xs, srx=a.srx, band=a.band, bandm=a.bandm, bandt=a.bandt, hcore=a.hcore, rt2_calendar=a.rt2_calendar, shift=n, shift_pv=npv, nstage=a.nstage, srxt=a.srxt, seed=a.seed, params=P, T=TS,
+    rec = dict(tool="svc_srx_lockstep.py", core_copy=a.core_copy, cc_w=a.cc_w, cc_mask=a.cc_mask, srxb=a.srxb, srxo=a.srxo, srxa=a.srxa, ref_current=a.ref_current, bub=a.bub, resets=a.resets, tile_core=a.tile_core, tile_mut=a.tile_mut, dut=a.dut, eng_xs=a.eng_xs, srx=a.srx, band=a.band, bandm=a.bandm, bandt=a.bandt, hcore=a.hcore, rt2_calendar=a.rt2_calendar, shift=n, shift_pv=npv, nstage=a.nstage, srxt=a.srxt, seed=a.seed, params=P, T=TS,
                ref=dict(tag=ref_tag, summary=rs, beats_sc=len(ref["BSC"]), beats_pv=len(ref["BPV"])), runs={})
     rec["analyze_only"] = a.analyze_only
     rec["p_feed_shift"] = p_feed_shift
