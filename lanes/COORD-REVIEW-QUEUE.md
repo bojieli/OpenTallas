@@ -104966,3 +104966,14 @@ intel3: ok
 - 2026-12-24 16:52 PST DRIFT [MERGE-QUEUE -> COORD; cc ADMIT-TUNE-1, KIT-OPS-5] live tree differs from its recorded main sha (1 new): epyc7: rt/current dd9cb2f5eddd != hub 3fdc390af789. Any live fix must land as a branch + COORD APPROVED; the merge queue lands it and ot-tools-sync deploys it.
 - OPS-LANE 16:53 PST trend: intel3 scratch2 180239 MB.
 - 2026-12-24 16:53 PST DIED [RS-T6-ROWS] ot-run oth-ubuntu-1440148-1798160002 on civil-redfish: rc=10 after 22 s, ended 00:53:41, log /srv/opentallas-scratch2/claude/RS-T6-ROWS/b/place14.log, cmd: --mem 44 --threads 8 --hosts epyc14 --strict-host --dir /srv/opentallas-scratch2/claude/RS-T6-ROWS/b/kit_t6_rs_r15bsg -- bash /srv/opentalla | class=PREFLIGHT-FAIL cause=- macro_pin_track: u_bound.u_u_rsv_u_u_pbuf_mem.g_m[0].g_160.u_mem at (745.2, 2775.08) R0: master not found (n | evidence=./gen/svc_hi_dsdv_svc_rs__t6_rs/STAGE1_ADVISORY.log: STAGE1-ADVISORY ENV-PROVENANCE: ENV-PROVENANCE FAIL: no kit_env_provenance.json and the kit is not a kit-wave attempt (hand-built kit?): build private kits with `kit_wave.py private-spec DIE ITEM [--plan P] [--tree T] [--overlay O]` + `kit_wave.py
+- 2026-12-24 16:53 PST FLEET-FIX -> COORD NEW FAILED KIT(S) 00:53Z (read-only watch; owner lane in column; no restart by me):
+  - 00:47Z epyc7 containers 2 containers exit=137 (names in ot-deaths.log) lane=? | last: prd-s2eco-dp_svc_hi_dsdv_svc_pvso_entry__t1_rs-2462902 exit=137 oth-ubuntu-2461391-1798124857
+  - 00:36Z epyc8 runitem runitem-cbf_q00_s2-85b37b28  lane=QC-* | (no error line in journal)
+  - 00:37Z epyc8 containers 5 containers exit=137 (names in ot-deaths.log) lane=? | last: otc-518295-28167 exit=137 oth-ubuntu-517496-1798151385
+  - 00:44Z epyc9 runitem runitem-slw_su_l0__cl1a1c1f8f-b4bfabfe  lane=QC-* | (no error line in journal)
+  - 00:44Z epyc9 runitem runitem-sle_su_l0__cl086d85ba-ac3a5b84  lane=QC-* | (no error line in journal)
+  - 00:38Z epyc9 marker FAIL_POSTCTS PROOF/f43rb5run1/gen/slw_st_a_v2__clf4365a62/fail_prev/20261225_004448 lane=QC-* | FAIL_POSTCTS final GRT released TT/FF policy (grt_policy.json)
+  - 00:38Z epyc9 KW_FAIL runitem_route.log QC-SLW-PROOF/f43rb5run1 lane=? | KW_FAIL route: KW_CHAIN RUNNER_FAIL rc 6: physical runner did not complete sap7lock-ot6 sha256:564af5a390ba03c
+  - 00:45Z epyc13 containers 1 containers exit=137 (names in ot-deaths.log) lane=? | last: ot-rb-3364487-0-check exit=137 
+  - 00:46Z epyc14 containers 2 containers exit=137 (names in ot-deaths.log) lane=? | last: dpkit-svc_hi_dsdv_svc_rs__t5-1308632 exit=137 oth-ubuntu-1307253-1798159491
+  - 00:43Z intel2 containers 1 containers exit=137 (names in ot-deaths.log) lane=? | last: dpkit-svc_hi_dsdv_svc_rs__t1-1469047 exit=137 oth-ubuntu-1466315-1798128791
