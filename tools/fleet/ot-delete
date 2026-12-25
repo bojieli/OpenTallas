@@ -185,6 +185,7 @@ def main(argv, guard=None, rmtree=None, rootrm=None, root_ok=None):
         print("ot-delete: --release / --own-fork names a path that is not deleted here: %s (nothing deleted)" % ", ".join(stray), file=sys.stderr); return 2
     km = load_markers()
     g = guard or load_guard()
+    g.MARKERS_CHECKED = True                            # marked() below asks for every keep marker, with the release
 
     def marked(t, simulate):
         """True when a keep marker holds t (said on stdout); a release that is used is in the log before this returns False"""

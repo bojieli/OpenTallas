@@ -1,5 +1,6 @@
 """COORD 12-25: ot-sweep removed QC-IDLE-5/coll_core_swdp on epyc10 (12-24 19:20 PST) with tree/.fork.json one level below it, half an hour before the guard looked
-below a folder.  Every tool that deletes on its own is run here with the REAL guard on real folders: a sealed tree holds in the folder, above it and below it."""
+below a folder.  Every tool that deletes on its own is run here with the REAL guard on real folders: a sealed tree, and a kit whose
+step databases are kept (.keep_stage_odbs; four such folders went the same night), holds in the folder, above it and below it."""
 import importlib.machinery
 import importlib.util
 import os
@@ -29,6 +30,7 @@ def lane(tmp_path, monkeypatch):
     monkeypatch.setattr(G, "RECENT_MIN", 0)
     monkeypatch.setattr(G, "container_mount_text", lambda timeout=8: "")
     monkeypatch.setattr(G, "live_text", lambda *a, **k: "")
+    monkeypatch.setattr(G, "MARKERS_CHECKED", False)
     job = tmp_path / "srv/x/y/claude/lane/job"
     (job / "tree/rtl").mkdir(parents=True)
     (job / "tree/rtl/a.sv").write_text("module a; endmodule\n")
@@ -63,12 +65,12 @@ def test_without_a_marker_the_tool_deletes(lane, tool):
 
 
 @pytest.mark.parametrize("where", WHERE)
-@pytest.mark.parametrize("name", G.SEALED_MARKERS)
+@pytest.mark.parametrize("name", [*G.SEALED_MARKERS, G.STAGE_KEEP])
 @pytest.mark.parametrize("tool", TOOLS, ids=lambda f: f.__name__)
 def test_a_sealed_tree_holds_against_every_tool(lane, tool, name, where):
     if name == "SHA256SUMS" and where == "in the folder":
         (lane / "job/rtl").mkdir()
-    (lane / WHERE[where] / name).write_text("{}")
+    (lane / WHERE[where] / name).write_text("" if name == G.STAGE_KEEP else "{}")
     tool(lane)
     assert (lane / "job/tree/rtl/a.sv").is_file() and (lane / WHERE[where] / name).is_file()
 
@@ -76,3 +78,19 @@ def test_a_sealed_tree_holds_against_every_tool(lane, tool, name, where):
 def test_the_wave_retirer_deletes_through_ot_delete_only():
     src = (HERE / "ot_wave_retire.py").read_text()
     assert "rmtree" not in src and "os.remove" not in src and "ot_delete(args.ot_delete, d, False)" in src
+
+
+def test_a_released_stage_marker_does_not_hold_ot_delete_only(lane):
+    (lane / "job/tree" / G.STAGE_KEEP).write_text("")
+    ot_sweep(lane)
+    ot_auto_clean(lane)
+    assert (lane / "job/tree/rtl/a.sv").is_file()
+    OD.main(["--release", str(lane / "job"), "tester", "kit is archived", str(lane / "job")], guard=G)
+    assert not (lane / "job").exists()
+
+
+@pytest.mark.parametrize("where", ["job", "job/tree"])
+def test_a_stage_marker_in_an_abandoned_copy_holds_nothing(lane, where):
+    (lane / where / G.STAGE_KEEP).write_text("")
+    os.rename(lane / "job", lane / "job.replicating-99999999")
+    assert G.stage_keep_up(str(lane / "job.replicating-99999999/tree")) is None and G.below_refusal(str(lane)) is None
