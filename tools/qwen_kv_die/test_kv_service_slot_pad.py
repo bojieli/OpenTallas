@@ -4,6 +4,10 @@ import sys
 import unittest
 from pathlib import Path
 
+import os  # noqa: E402
+# these profiles are the die before the boot-loaded hub: no bound hub, all hub_C boot values 0 (both have to be said, see hub_boot_terms)
+os.environ.setdefault('OT_KV_HUB_UNBOUND', '1')
+os.environ.setdefault('OT_KV_HUB_BOOT_VALUES', 'none')
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import kv_static_programme as C  # noqa: E402
 

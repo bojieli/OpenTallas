@@ -252,6 +252,25 @@ def pairs_full(net):
     return [[*k, n[k]] for k in sorted(n, key=str)]
 
 
+OWN_PIN_END_NM = 18         # OWN-PIN-END: the smallest metal spacing of the stack (M1-M3)
+
+
+def own_pin_end(b, pins, dbu=1000):
+    """OWN-PIN-END 12-25: True when overlap box b is the end of a wire landing on the net's OWN macro pin: b overlaps a rect of that pin,
+    stays inside its two long edges and reaches past its ends by less than OWN_PIN_END_NM.  Metal of another net cannot be that close to
+    the pin inside a DRC-clean macro, so what the abstract blocks there is the pin's own wire.  A longer reach, a sideways offset or a wire
+    that only abuts the pin stays a macro overlap.  Found on S81 column d53b346e4e5e: 64 wires 11 nm past pins of dsfd_bf_front_roots
+    cf4bae456ed1; the macro's own database has only the pin's own net under all 64."""
+    lim = OWN_PIN_END_NM * dbu / 1000
+    for r in pins:
+        if not (b[0] < r[2] and b[2] > r[0] and b[1] < r[3] and b[3] > r[1]):
+            continue
+        k = 0 if r[2] - r[0] >= r[3] - r[1] else 1        # long axis of the pin rect
+        if b[1 - k] >= r[1 - k] and b[3 - k] <= r[3 - k] and max(r[k] - b[k], b[k + 2] - r[k + 2]) < lim:
+            return True
+    return False
+
+
 def scan(shapes, dbu=1000, max_list=2000, kind=None):
     """-> report dict.  kind(owner_name) -> 'net' | 'macro:<inst>' ; default: names starting 'inst:' are macro shapes
     ('inst:<instance>:OBS' or 'inst:<instance>:PIN:<net>')."""
@@ -280,6 +299,7 @@ def scan(shapes, dbu=1000, max_list=2000, kind=None):
     cover = getattr(shapes, "cover", {})
     covered = 0
     sites = []
+    ends = []
     per_layer = {}
     for layer, a in shapes.lay.items():
         ov = layer_overlaps(a, same)
@@ -291,15 +311,17 @@ def scan(shapes, dbu=1000, max_list=2000, kind=None):
                 covered += len(boxes) - len(rest)
                 boxes = rest
             for b in merge_boxes(boxes):
-                sites.append(dict(cls=cls, layer=layer, a=shapes.owners[p], b=shapes.owners[o],
-                                  bbox_um=[round(v / dbu, 4) for v in b], w_nm=round((b[2] - b[0]) * 1000 / dbu),
-                                  h_nm=round((b[3] - b[1]) * 1000 / dbu)))
+                (ends if own and own_pin_end(b, own, dbu) else sites).append(
+                    dict(cls=cls, layer=layer, a=shapes.owners[p], b=shapes.owners[o],
+                         bbox_um=[round(v / dbu, 4) for v in b], w_nm=round((b[2] - b[0]) * 1000 / dbu),
+                         h_nm=round((b[3] - b[1]) * 1000 / dbu)))
         per_layer[layer] = dict(shapes=len(a) // 5, net=sum(1 for s in sites if s["layer"] == layer and s["cls"] == "net"),
                                 macro=sum(1 for s in sites if s["layer"] == layer and s["cls"] == "macro"))
     net = [s for s in sites if s["cls"] == "net"]
     mac = [s for s in sites if s["cls"] == "macro"]
     return dict(schema=SCHEMA, shapes=shapes.count(), shorts=len(net), short_pairs=len({(s["a"], s["b"]) for s in net}),
-                macro_overlaps=len(mac), macro_pin_cover=covered, per_layer=per_layer, sites=net[:max_list], macro_sites=mac[:max_list],
+                macro_overlaps=len(mac), macro_pin_cover=covered, own_pin_end=len(ends),
+                own_pin_end_sites=[dict(x, cls="own_pin_end") for x in ends[:max_list]], per_layer=per_layer, sites=net[:max_list], macro_sites=mac[:max_list],
                 truncated=len(net) > max_list or len(mac) > max_list, pairs_full=pairs_full(net))
 
 

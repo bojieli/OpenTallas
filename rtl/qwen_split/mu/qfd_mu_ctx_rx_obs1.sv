@@ -104,10 +104,20 @@ module qfd_mu_ctx_rx_die_obs1 #(
     output wire [61:0]  obs_ctx,
     output wire         mu_fault
 );
+`ifdef OT_QC_GS_MUF
+    // S81-RTL-MAIN 12-25: two landing registers for the sticky fault on its way to the die pin (QC glue: 1,196 um): mu_fault is seen 2 cycles later
+    wire mu_fault_c;
+    (* keep = "true", dont_touch = "true" *) reg [1:0] mu_flt_l;
+    always @(posedge ck or negedge rst_n) if (!rst_n) mu_flt_l <= 2'd0; else mu_flt_l <= {mu_flt_l[0], mu_fault_c};
+    assign mu_fault = mu_flt_l[1];
+ `define OT_QC_MUF_NET mu_fault_c
+`else
+ `define OT_QC_MUF_NET mu_fault
+`endif
     wire [1:0] ctx_user;
     wire [58:0] ctx_tag;
     assign obs_ctx={ctx_x[128],ctx_user,ctx_tag};
     qfd_mu_ctx_rx_obs1 #(.NU(NU), .MUT(MUT)) u_rx (.ck(ck), .rst_n(rst_n), .context_slot(prog_context_slot), .rx_v(prog_rx_v),
         .rx_hdr(rx_payload[547:517]), .rx_beat(rx_payload[516:512]), .rx_tag(rx_payload[58:0]), .ctx_x(ctx_x),
-        .ctx_user(ctx_user), .ctx_tag(ctx_tag), .mu_fault(mu_fault));
+        .ctx_user(ctx_user), .ctx_tag(ctx_tag), .mu_fault(`OT_QC_MUF_NET));
 endmodule

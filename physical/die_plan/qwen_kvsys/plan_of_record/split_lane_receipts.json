@@ -181,13 +181,10 @@
    ]
   },
   "n30base": {
-   "sha256": "16ca21444d523ae4d31e367ecf174143300010a97959702a4eb9011ce63e77de",
+   "sha256": "ddd1699af7ffcc7140eff6e3f7f92b03f3ac2f2428b93f02dabfcc8f63b5f273",
    "payload_sha256": "98c19c8ff5e8e8e6616b9b9814475391d3e8c101687bc56de9f4d2eefeca8be1",
    "proof": {
-    "ot_qwen_tp8_pv_wide_ctl_tbf": "yosys-equiv-induct",
-    "qkd_d2d_static_sfm": "interface-identical",
-    "qkd_host_root_admission_obsx_bo1_c45": "interface-identical",
-    "qkd_pv16_vport_b": "yosys-equiv-induct"
+    "qkd_host_root_admission_obsx_bo1_c45": "interface-identical"
    },
    "modules": [
     {
@@ -273,7 +270,7 @@
     {
      "module": "qkd_host_root_admission_obsx_bo1_c45",
      "file": "physical/die_plan/qwen_kvsys/bind/kv_host_wi/parent.sv",
-     "sha256": "33e677eac13a96f8330208fac541f9e191b368258a81236995c0d799322be40c"
+     "sha256": "69d98ce9b10a73c4b30729622c0c57c67efcf5968e4be1548e42f4869d2c0170"
     },
     {
      "module": "qkd_hp_or2",

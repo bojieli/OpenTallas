@@ -253,3 +253,130 @@ def test_schema_takes_start_out():
     jsonschema.validate({"elastic_depth": 16, **SO}, s)
     with pytest.raises(jsonschema.ValidationError):
         jsonschema.validate({"elastic_depth": 16, "start_out": {"inst": "u"}}, s)
+
+
+def test_the_binder_call_checks_pad_and_face(tmp_path):
+    """without these two calls in bind_text a missing pad or an old face would only show up in the kit"""
+    (tmp_path / P.LAND_FILE).parent.mkdir(parents=True)
+    (tmp_path / P.LAND_FILE).write_text((ROOT / P.LAND_FILE).read_text())
+    f = tmp_path / "rtl" / "face.sv"
+    src = "module qfd_face (ck, rst_n, fault%s);\n  input ck, rst_n;\n  output fault;%s\n`ifdef OT_PAIR_ELASTIC\n  ot_qwen_slot_land u_l (.ck(ck));\n`endif\nendmodule\n"
+    f.write_text(src % ("", ""))
+    t = {"verilog_defines": ON, "pads": PAD, "pair_cdc": {"elastic_depth": 16, **SO}}
+    with pytest.raises(P.PairCdcError, match="no output boot_ok_o"):
+        P.bind_text(F, t, {"rtl_roots": ["rtl"]}, tmp_path)
+    f.write_text(src % (", boot_ok_o", "\n  output boot_ok_o;"))
+    assert "ot_qc_start_out u_qc_start" in P.bind_text(F, t, {"rtl_roots": ["rtl"]}, tmp_path)
+    with pytest.raises(P.PairCdcError, match="has the row but not the pad"):
+        P.bind_text(F, {**t, "pads": []}, {"rtl_roots": ["rtl"]}, tmp_path)
+
+
+K = """module kv_part (
+    input  wire clk,
+    input  wire arst_n
+);
+    wire [0:0] die_q;
+    wire [0:0] d5_ep;
+    wire [0:0] d5_lr;
+    ot_dp_dly #(.W(1), .D(5)) u_d5_ep (.clk(clk), .d(w_ep), .q(d5_ep));
+    ot_dp_dly #(.W(1), .D(5)) u_d5_lr (.clk(clk), .d(w_lr), .q(d5_lr));
+endmodule
+"""
+RO = {"cells": [{"inst": "u_d5_ep", "cell": "ot_pair_strobe_tx"}],
+      "rom_out": {"inst": "u_pair_rom_out", "rom_rst_n": "die_q[0]", "fwd_epoch": "d5_ep[0]", "fwd_lrst_n": "d5_lr[0]"}}
+ROPADS = [{"name": n, "dir": "in" if d == "input" else "out", "width": 1} for d, n in P.ROM_OUT_PORTS]
+
+
+def test_rom_out_ports_and_connections():
+    o = P.apply(K, RO)
+    for d, n in P.ROM_OUT_PORTS:
+        assert f"    {P.port_text(d, n)}," in o.split("\n") and o.count(n) == 2
+    for c in (".ck_i(clk)", ".por_n_i(bump_die_rst_n_i)", ".rom_rst_n_i(die_q[0])", ".fwd_epoch_i(d5_ep[0])", ".fwd_lrst_n_i(d5_lr[0])",
+              ".rom_rst_n_o(bump_rom_rst_n_o)", ".fwd_epoch_o(bump_rom_fwd_epoch_o)", ".fwd_lrst_n_o(bump_rom_fwd_lrst_n_o)", ".rom_ck_o(bump_rom_ck_o)", ".rst_rel_o(pair_rom_rst_n)"):
+        assert o.count(c) == 1, c
+    assert "ot_dp_dly #(.W(1), .D(4)) u_d5_lr (" in o and "ot_pair_strobe_tx #(.W(1), .D(5)) u_d5_ep (" in o     # the pad register is the fifth
+    sv = (ROOT / "rtl/qwen_split/ot_pair_rom_out.sv").read_text()
+    assert {p for p in P.re.findall(r"\.(\w+)\(", o.split("ot_pair_rom_out #(")[1])} - {"STG", "FLUSH"} == set(
+        P.re.findall(r"^    (?:input|output) +wire (\w+)", sv, P.re.M))
+
+
+@pytest.mark.parametrize("chg,msg", [({"rom_rst_n": "nope[0]"}, "no signal"), ({"fwd_epoch": "d5_lr[0]"}, "not the output of an ot_pair_strobe_tx"),
+                                     ({"ck": "clk_t99"}, "no signal"), ({"fwd_lrst_n": "die_q[0]"}, "one ot_dp_dly"), ({"inst": "u_d5_lr"}, "already used")])
+def test_rom_out_refusals(chg, msg):
+    with pytest.raises(P.PairCdcError, match=msg):
+        P.apply(K, {**RO, "rom_out": {**RO["rom_out"], **chg}})
+
+
+def test_rom_out_needs_the_strobe_row_and_its_pads():
+    with pytest.raises(P.PairCdcError, match="ot_pair_strobe_tx"):
+        P.apply(K, {"rom_out": RO["rom_out"]})
+    good = {"pair_cdc": RO, "pads": ROPADS}
+    assert P.die_ports({"g": good}, ["g"]) == [("g", d, n) for d, n in P.ROM_OUT_PORTS]
+    flip = [{**p, "dir": "in"} for p in ROPADS]
+    for t in ({"pair_cdc": RO}, {"pads": ROPADS[:1]}, {"pair_cdc": RO, "pads": ROPADS[1:]}, {"pair_cdc": RO, "pads": flip},
+              {"pair_cdc": RO, "pads": ROPADS + ROPADS[:1]}):
+        with pytest.raises(P.PairCdcError, match="rom_out"):
+            P.die_ports({"g": t}, ["g"])
+    with pytest.raises(P.PairCdcError, match="more than one source"):
+        P.die_ports({"a": good, "b": good}, ["a", "b"])
+
+
+def test_schema_takes_rom_out():
+    import jsonschema
+    import schema
+    s = schema.SCHEMA["properties"]["partition_types"]["additionalProperties"]["properties"]["pair_cdc"]
+    jsonschema.validate({"elastic_depth": 16, **RO}, s)
+    for bad in ({"stages": 3}, {"reset": "x"}):
+        with pytest.raises(jsonschema.ValidationError):
+            jsonschema.validate({"elastic_depth": 16, "rom_out": {**RO["rom_out"], **bad}}, s)
+
+def test_the_store_variant_with_registered_crc_counts(tmp_path):
+    """OT_QC_GS_LINK (#1391) puts ot_qwen_slot_land_gs in the first branch; another module name below the define does not count"""
+    b = "`ifdef OT_PAIR_ELASTIC\n`ifdef OT_QC_GS_LINK\n %s u(.clk(clk));\n`else\n ot_qwen_slot_land u(.clk(clk));\n`endif\n`endif\n"
+    for i, (name, want) in enumerate((("ot_qwen_slot_land_gs", ["ctl"]), ("ot_qwen_slot_landing", []))):
+        (tmp_path / str(i)).mkdir()
+        assert _tree(tmp_path / str(i), b % name) == want
+    for m in P.LAND_MODULES:
+        assert f"\nmodule {m} " in (ROOT / P.LAND_FILE).read_text()
+
+
+ALL = {"glue": (F, {**SO, "ckrst": {"inst": "u_kv_ckrst"}}), "kv": (B, {"boot_hold": BH}), "rom": (K, RO)}
+
+
+@pytest.mark.parametrize("who", list(ALL))
+def test_every_cell_behind_an_attribute_is_a_kit_leaf(who):
+    text, row = ALL[who]
+    o = P.apply(text, row)
+    kept = {ln.split("*)", 1)[1].split()[0] for ln in o.split("\n") if ln.strip().startswith("(* keep")}
+    assert kept == {"glue": {"ot_pair_ckrst_rx", "ot_qc_start_out"}, "kv": {"ot_pair_boot_hold"}, "rom": {"ot_pair_rom_out"}}[who] and P.kit_leaves(o) == kept
+    import bind
+    old, new = bind.kit_leaf_modules(text, set()), bind.kit_leaf_modules(o, set())
+    assert set(new) - set(old) == kept | ({"ot_pair_strobe_tx"} if who == "rom" else set()) and set(old) <= set(new)          # the kit's source search starts from these names
+
+
+
+def test_boot_hold_counts_from_the_real_release():
+    k = K.replace("endmodule", "    lk #(.A(1)) u_d2d_kv (.clk(clk),\n        .host_boot_begin(boot_q[0]),\n        .z(1'b0));\n    wire [0:0] boot_q;\nendmodule")
+    bh = {"inst": "u_pair_boot_hold", "link": "u_d2d_kv", "rst_n": "die_q[0]", "rom_rst_n": P.ROM_REL}
+    o = P.apply(k, {**RO, "boot_hold": bh})
+    assert ".rom_rst_n(pair_rom_rst_n)" in o and o.index("wire pair_rom_rst_n;") < o.index(".rom_rst_n(pair_rom_rst_n)")
+    with pytest.raises(P.PairCdcError, match="must be pair_rom_rst_n"):
+        P.apply(k, {**RO, "boot_hold": {**bh, "rom_rst_n": "die_q[0]"}})
+    with pytest.raises(P.PairCdcError, match="no signal of this type"):
+        P.apply(k, {"boot_hold": bh})
+
+
+def _lane_plan(n, **ro):
+    return {"partitions": {"g": {"type": "T"}, "o": {"type": "O"}}, "partition_types": {"O": {}, "T": {"pair_cdc": {
+        **RO, "rom_out": {**RO["rom_out"], "rom_rst_n": "i_die_q[0]", **ro}}}}, "latency": {"lanes": {"L6": {} if n is None else {"cycles": n}}},
+        "ports": [{"id": "L6_0", "dst": {"part": "o", "bus": "ft1_i"}}, {"id": "L6_1", "dst": {"part": "g", "bus": "i_die"}}]}
+
+
+def test_rom_reset_lane_is_shorter_than_the_flush():
+    assert P.check_rom_lane(_lane_plan(81), ["g", "o"]) == [("g", "L6", 81, 256)]
+    assert P.check_rom_lane(_lane_plan(223), ["g"]) and P.check_rom_lane(_lane_plan(300, flush=512), ["g"])
+    assert P.check_rom_lane(_lane_plan(999), ["o"]) == []
+    for pl, msg in ((_lane_plan(224), "holds 224"), (_lane_plan(None), "no counted cycles"), (_lane_plan(81, rom_rst_n="i_x_q[0]"), "exactly one lane")):
+        with pytest.raises(P.PairCdcError, match=msg):
+            P.check_rom_lane(pl, ["g", "o"])
+    assert "ot_pair_rom_out #(.STG(6), .FLUSH(256))" in P.apply(K, RO)

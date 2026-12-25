@@ -451,11 +451,22 @@ module dsdv_svc_att #(
     wire sw_have = sw_w != sw_r;
     // S81-ROWX: the die position is a CFG field (ROWX = 1: CFG [57] valid, [56:55] position; else the parameter DIE_ID)
     // -- one die type serves every TP position, so a parameter cannot tell the dies apart
+    // SVC-DIEPOS (SVC-RTL 12-25, -DOT_SVC_DIEPOS; undefined = as before): the same CFG field also with ROWX = 0.  Without it every
+    // die takes the selected rows of position 0 as its own.  No port, no stage.  A SEL_IDS frame before any CFG with a valid
+    // position is the sticky fault 25 (free with ROWX = 0) instead of a silent position 0.
+`ifdef OT_SVC_DIEPOS
+    localparam bit DPX = 1'b1;
+    reg dp_v;
+    always @(posedge clk or negedge rn_a)
+        if (!rn_a) dp_v <= 1'b0; else if (hdr_mine && h_type == 4'd12 && q_d[57]) dp_v <= 1'b1;
+`else
+    localparam bit DPX = RX;
+`endif
     reg [1:0] dp_r;
     always @(posedge clk or negedge rn_a)
         if (!rn_a) dp_r <= 2'(DIE_ID);
-        else if (RX && hdr_mine && h_type == 4'd12 && q_d[57]) dp_r <= q_d[56:55];
-    wire g_own = sid_g[5:4] == (RX ? dp_r : 2'(DIE_ID)) && sid_g[7:6] == st_r;
+        else if (DPX && hdr_mine && h_type == 4'd12 && q_d[57]) dp_r <= q_d[56:55];
+    wire g_own = sid_g[5:4] == (DPX ? dp_r : 2'(DIE_ID)) && sid_g[7:6] == st_r;
 `ifdef OT_SVC_ATT_RDPIPE
     // both PCs' full flags from the pointer flops, then the sid select (was the select in front of the subtract)
     wire [1:0] f_full2 = {(fq_w[1] - fq_r[1]) >= 5'd16, (fq_w[0] - fq_r[0]) >= 5'd16};
@@ -1367,6 +1378,9 @@ module dsdv_svc_att #(
             if (hdr_mine && !(h_type == 4'd1 || h_type == 4'd2 || h_type == 4'd3 || h_type == 4'd5 || h_type == 4'd6 || h_type == 4'd7 || h_type == 4'd9 || h_type == 4'd12 || h_type == 4'd13 || h_type == 4'd14 || h_type == 4'd15) &&
                 !(RX && h_type == 4'd11)) fc[16] <= 1'b1;
             if (hdr_mine && h_type == 4'd1 && h_len != 12'd128) fc[16] <= 1'b1;
+`ifdef OT_SVC_DIEPOS
+            if (hdr_mine && h_type == 4'd7 && !dp_v) fc[25] <= 1'b1;             // selected rows without a die position
+`endif
             if (hdr_mine && h_type == 4'd3 && h_len != 12'd16) fc[16] <= 1'b1;
             if (hdr_mine && h_type == 4'd15 && h_len != 12'd1) fc[16] <= 1'b1;            // IK_ROW: exactly 1 payload word
             if (hdr_mine && (h_type == 4'd1 || h_type == 4'd5 || h_type == 4'd6 || h_type == 4'd7) && !job_open) fc[17] <= 1'b1;
