@@ -131,3 +131,34 @@ def test_the_generator_calls_it_once_after_the_hook_copies():
     assert src.count(call) == 1
     i = src.index(call)
     assert src.rindex('(kd / "config.mk").write_text("\\n".join(cfg) + "\\n")', 0, i) < src.rindex("shutil.copyfile(Path(__file__).with_name(f), kd / f)", 0, i) < i
+
+
+def _checked_kit(tmp_path):
+    """a kit with the option ON plus what the generator's hold constraint check reads"""
+    kd = kit(tmp_path)
+    (kd / "constraint.sdc").write_text("set_output_delay -min 1 [all_outputs]\n")
+    sha = hashlib.sha256((kd / "constraint.sdc").read_bytes()).hexdigest()
+    with (kd / "config.mk").open("a") as f:
+        f.write(f"export OT_SIGNOFF_SDC_SHA = {sha[:16]}\n")
+    (kd / "hold_sdc_guard.tcl").write_bytes((HERE / "hold_sdc_guard.tcl").read_bytes())
+    B.install(kd, "phy_bridge__eng", "1")
+    return kd
+
+
+def test_option_on_passes_the_generators_hold_constraint_check(tmp_path):
+    import hold_sdc_check as H
+    assert H.kit_findings(_checked_kit(tmp_path)) == []
+
+
+def test_without_the_guard_the_same_check_refuses_the_kit(tmp_path):
+    import hold_sdc_check as H
+    kd = _checked_kit(tmp_path)
+    f = kd / "bridge_cts_port_hold.tcl"
+    f.write_text("\n".join(l for l in f.read_text().splitlines() if "hold_sdc_guard.tcl" not in l) + "\n")
+    assert [x.split()[0] for x in H.kit_findings(kd)] == ["HOLD-SDC-NOGUARD"]
+
+
+def test_the_guard_is_loaded_before_the_hold_repair():
+    ls = [l for l in (HERE / "bridge_cts_port_hold.tcl").read_text().splitlines() if not l.lstrip().startswith("#")]
+    g = next(i for i, l in enumerate(ls) if l.startswith("source ") and "hold_sdc_guard.tcl" in l)
+    assert g < next(i for i, l in enumerate(ls) if "repair_timing -hold" in l)

@@ -1,4 +1,5 @@
 # bridge_cts_port_hold.tcl (SVC-LO-C 12-25; bridge_cts.py, OT_GEN_BRIDGE_CTS=1): lists EVERY negative hold end with start and end, repairs hold with margin, lists again
+source [file join [file dirname [info script]] hold_sdc_guard.tcl]   ;# HOLD-SDC-1116: the repair below sees the sign-off IO constraints
 proc ph_list {tag} { set f [open $::env(RESULTS_DIR)/bridge_cts_hold_$tag.tsv w]; puts $f "slack\tstart\tend\tstart_port\tend_port"; set cnt(1) 0; set cnt(0) 0; set w(0) 0; set w(1) 0; set blk [ord::get_db_block]
   foreach q [list {} [list -from [all_registers -clock_pins]]] { foreach pe [find_timing_paths -path_delay min {*}$q -slack_max 0 -group_path_count 200000 -unique_paths_to_endpoint] {
     set s [get_full_name [get_property $pe startpoint]]; set e [get_full_name [get_property $pe endpoint]]; if {[info exists seen($s,$e)]} continue; set seen($s,$e) 1
