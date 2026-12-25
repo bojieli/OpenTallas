@@ -106018,3 +106018,14 @@ intel3: ok
   | epyc13 | 236 GB | 0 | 184 GB free | new folders ok |
   | epyc14 | 163 GB | 1 (100 GB, oldest 0.0 h) | 123 GB free | new folders ok |
   | intel3 | 17 GB | 1 (72 GB, oldest 0.0 h) | 151 GB free | new folders ok |
+- OPS-LANE 20:04 PST trend: intel3 scratch2 148996 MB.
+- 2026-12-24 20:04 PST FLEET HOSTS TABLE 2026-12-24 20:04 PST (thread cap = the per-host cap ot-fairshare enforces, shown in FAIRSHARE-STATUS; load vs hw threads):
+  host | MemAvail GB / total | scratch2 free GB | load1 / hw threads | job threads / fairshare cap | alert
+  epyc7 | 300 / 1007 | 220 | 82.86 / 96 | ? / ? | -
+  epyc8 | 273 / 1007 | 250 | 99.21 / 96 | ? / ? | -
+  epyc9 | 210 / 1007 | 201 | 158.48 / 96 | ? / ? | -
+  epyc10 | 345 / 1007 | 294 | 81.29 / 96 | ? / ? | -
+  epyc13 | 463 / 1007 | 184 | 102.33 / 96 | ? / ? | -
+  epyc14 | 301 / 1007 | 123 | 92.04 / 96 | ? / ? | -
+  intel3 | 273 / 1007 | 145 | 177.69 / 112 | ? / ? | -
+  intel2 | 516 / 1007 | 176 | 93.86 / 112 | ? / ? | -
