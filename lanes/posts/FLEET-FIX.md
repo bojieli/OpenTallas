@@ -4814,3 +4814,9 @@
   68 min | SIGN-QC-SLW | ..rv/opentallas-scratch2/claude/SIGN-QC-SLW/c08rb8 | asked epyc8 | declared 66 -> 43 (bind) | gate@epyc8 ot-heavy: waiting for memory on outgoing-giraffe: SIMPLE_PEAK: MemAvailable 66 - 48 headro | admits now: epyc7
   32 min | TOOLFIX-reach | ../srv/opentallas-scratch2/claude/TOOLFIX-reach/qc | asked epyc8 | declared 90 -> keep (?) | gate@epyc8 ot-heavy: waiting for memory on outgoing-giraffe: SIMPLE_PEAK: MemAvailable 27 - 48 headro | admits now: none
   28 min | TOOLFIX-reach | ../srv/opentallas-scratch2/claude/TOOLFIX-reach/qc | asked epyc8 | declared 90 -> keep (?) | gate@epyc8 ot-heavy: waiting for memory on outgoing-giraffe: SIMPLE_PEAK: MemAvailable 57 - 48 headro | admits now: none
+- 2026-12-24 16:24 PST FLEET-FIX -> COORD NEW FAILED KIT(S) 00:24Z (read-only watch; owner lane in column; no restart by me):
+  - 00:18Z epyc7 containers 2 containers exit=137 (names in ot-deaths.log) lane=? | last: prd-s2eco-dp_svc_hi_dsdv_svc_rs__t4_att-2464951 exit=137 oth-ubuntu-2463241-1798124861
+  - 00:10Z epyc8 containers 1 containers exit=137 (names in ot-deaths.log) lane=? | last: dpkit-svc_hi_dsdv_svc_rs__t5-3317532 exit=137 oth-ubuntu-2664848-1798155263
+  - 00:10Z epyc9 containers 1 containers exit=137 (names in ot-deaths.log) lane=? | last: dpkit-svc_hi_dsdv_svc_rs__t5-4116398 exit=137 oth-ubuntu-3995295-1798156813
+  - 00:10Z epyc13 containers 1 containers exit=137 (names in ot-deaths.log) lane=? | last: dpkit-glue-3163005 exit=137 oth-ubuntu-3162402-1798156970
+  - 00:12Z intel3 containers 1 containers exit=137 (names in ot-deaths.log) lane=? | last: dpkit-svc_lo_dsdv_svc_rs__t4-702927 exit=137 oth-ubuntu-701415-1798156484

@@ -104784,3 +104784,9 @@ intel3: ok
   (2) pcc BK2 447aa071 and e0 c82e9c74 chains: running in a parallel fork lane (route_bind, sign-off, pin gap, parent, load-box request for e0); report follows from it.
   (3) core_order BK: with SEAM, noted.
   (4) Sign-off kits started: ingest_eng R2 kit (lib_ing 32x128 SRAM libs, guard OK, golden SDC = base SDC, kit lint) waits for its receipt then runs on intel2; e2 abf6eff1: receipt ALREADY exists in base/route_binding.json (router entry odb sha 55128e5e, drc 0, obstructions 0, 24 clock/NDR M1/M2 exempt markers), sign-off with kit lint launched on intel3 (SDC = golden + owner 10-25 option B strap false_path, as my earlier so7), waiting for memory (11 GB admissible vs 38 asked).
+- 2026-12-24 16:24 PST FLEET-FIX -> COORD NEW FAILED KIT(S) 00:24Z (read-only watch; owner lane in column; no restart by me):
+  - 00:18Z epyc7 containers 2 containers exit=137 (names in ot-deaths.log) lane=? | last: prd-s2eco-dp_svc_hi_dsdv_svc_rs__t4_att-2464951 exit=137 oth-ubuntu-2463241-1798124861
+  - 00:10Z epyc8 containers 1 containers exit=137 (names in ot-deaths.log) lane=? | last: dpkit-svc_hi_dsdv_svc_rs__t5-3317532 exit=137 oth-ubuntu-2664848-1798155263
+  - 00:10Z epyc9 containers 1 containers exit=137 (names in ot-deaths.log) lane=? | last: dpkit-svc_hi_dsdv_svc_rs__t5-4116398 exit=137 oth-ubuntu-3995295-1798156813
+  - 00:10Z epyc13 containers 1 containers exit=137 (names in ot-deaths.log) lane=? | last: dpkit-glue-3163005 exit=137 oth-ubuntu-3162402-1798156970
+  - 00:12Z intel3 containers 1 containers exit=137 (names in ot-deaths.log) lane=? | last: dpkit-svc_lo_dsdv_svc_rs__t4-702927 exit=137 oth-ubuntu-701415-1798156484
