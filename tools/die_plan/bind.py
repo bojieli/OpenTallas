@@ -7957,6 +7957,14 @@ def cmd_bind(a):
             B.errors.extend(f"SVC_ARRIVAL_STOP {ln}" for ln in svc_arrival_stop)
             rep["errors"], rep["n_errors"] = B.errors[:2000], len(B.errors)
         print(f"bind: svc arrival {rep['svc_arrival']}", flush=True)
+        import svc_arrival_check as SAC
+        _opt = SAC.zero_cycle_options(B.ab.get("defines"), {t: d.get("verilog_defines") for t, d in (raw.get("partition_types") or {}).items()}, out, _scoped)
+        if _opt:           # SVC-OPTIONS 12-25: the four options only together, and die-wide never in a full bind
+            for _ln in _opt:
+                print(f"bind: STOP {_ln}", flush=True)
+            svc_arrival_stop += _opt
+            B.errors.extend(_opt)
+            rep["errors"], rep["n_errors"] = B.errors[:2000], len(B.errors)
     # LOCAL-RESET-RAW-1: landing_local_resets raw names re-picked on this bind's relay set (clock_landings._local_resets); the plan
     # write-back is local_reset_writeback.py PLAN bind_local_reset_rederived.json OUT.  No re-pick = no file.
     _lr = getattr(getattr(B, "clock_landings", None), "local_reset_rederived", None)
@@ -9694,7 +9702,7 @@ def cmd_kit_rtl(a):
     _dnc = SAC.bind_do_not_count(out)
     if _dnc:
         man["do_not_count"] = _dnc
-        print(f"bind: kit-rtl {tn}: DO_NOT_COUNT ({_dnc.get('flag')}): {len(_dnc.get('findings') or [])} torn word(s)", flush=True)
+        print(f"bind: kit-rtl {tn}: DO_NOT_COUNT ({_dnc.get('flag')}): {len(_dnc.get('findings') or [])} finding(s)", flush=True)
     (kd / "kit_rtl.json").write_text(json.dumps(man, indent=1))
     # Physical provider specialization follows the declared plan in normal bind
     # mode, including unattended kit-wave source updates. Functional bind stays unchanged.

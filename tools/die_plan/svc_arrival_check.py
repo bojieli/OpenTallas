@@ -629,15 +629,55 @@ def trial_from_env(env=None):
 
 
 def bind_do_not_count(out):
-    """the trial / override marker a scoped bind left in OUT -> dict, {} without one; an unreadable marker still counts as one"""
-    p = Path(out) / TRIAL_MARKER
-    if not p.is_file():
+    """the markers a bind left in OUT (trial / torn-word override, svc zero-cycle options) as one dict, {} without one; an unreadable marker
+    still counts as one"""
+    got = []
+    for name in (TRIAL_MARKER, OPTIONS_MARKER):
+        p = Path(out) / name
+        if not p.is_file():
+            continue
+        try:
+            d = json.loads(p.read_text())
+            got.append(d if isinstance(d, dict) and d else dict(findings=[f"{name}: marker without content"]))
+        except (OSError, ValueError) as exc:
+            got.append(dict(findings=[f"{name}: unreadable marker: {exc}"]))
+    if not got:
         return {}
-    try:
-        d = json.loads(p.read_text())
-        return d if isinstance(d, dict) and d else dict(do_not_count=True, findings=["marker without content"])
-    except (OSError, ValueError) as exc:
-        return dict(do_not_count=True, findings=[f"unreadable marker: {exc}"])
+    return dict(got[0], do_not_count=True, flag=", ".join(str(d.get("flag")) for d in got),
+                findings=[x for d in got for x in d.get("findings") or ["marker without findings"]])
+
+
+# SVC-OPTIONS 12-25 (SVC-RTL): registers moved without a cycle or a port changing; released per type, all four or none, and never counted until
+# the bench has run with the same mix of types
+ZERO_CYCLE_OPTIONS = ("OT_SVC_PBUF_RAQ", "OT_S81_SVC_PBUF_RDREG", "OT_SVC_RS_ROLE_STATIC", "OT_SVC_PVQ_MACRO")
+OPTIONS_MARKER = "DO_NOT_COUNT_SVC_OPTIONS.json"
+
+
+def zero_cycle_options(defines, type_defines, out, scoped):
+    """-> stop lines of the four options; writes / removes OPTIONS_MARKER in OUT.  defines = the manifest's die-wide defines,
+    type_defines = {type: its plan row's verilog_defines} (the kit reads those even where the bind does not)."""
+    marker = Path(out) / OPTIONS_MARKER
+    marker.unlink(missing_ok=True)
+    wide = {str(d).removeprefix("-D").split("=", 1)[0].strip() for d in defines or ()}
+    stop, on = [], []
+    for where, extra in [("the as-built manifest", ()), *((f"type {t}", v) for t, v in sorted((type_defines or {}).items()))]:
+        own = {str(d).split("=", 1)[0].strip() for d in extra or ()}
+        if extra and not own & set(ZERO_CYCLE_OPTIONS):
+            continue                                       # a type row without an option adds nothing to the manifest's own line
+        have = [o for o in ZERO_CYCLE_OPTIONS if o in wide | own]
+        if not have or (where != "the as-built manifest" and not own):
+            continue
+        missing = [o for o in ZERO_CYCLE_OPTIONS if o not in have]
+        if missing:
+            stop.append(f"SVC_OPTIONS_INCOMPLETE {where}: {', '.join(have)} without {', '.join(missing)} (all four or none)")
+        else:
+            on.append(where)
+    if "the as-built manifest" in on and not scoped:
+        stop.append("SVC_OPTIONS_DIE_WIDE the as-built manifest switches the four options on in all 16 slices: not allowed in a full die bind")
+    if on:
+        marker.write_text(json.dumps(dict(do_not_count=True, flag="svc zero-cycle options", findings=[
+            f"SVC_OPTIONS {w}: zero-cycle options, gating bench with this mix of types not run" for w in on]), indent=1) + "\n")
+    return stop
 
 
 def word_slices(word):
