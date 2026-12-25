@@ -85919,3 +85919,4 @@ intel3: oth-ubuntu-3542211-1798214467.scope
 - 2026-12-25 12:09 PST FLEET-FIX URGENT TO COORD (direct): local machine / free 19 GB < 20 GB
 - 2026-12-25 12:09 PST DIED [SVC-RTL] ot-run oth-ubuntu-2887307-1798229395 on ubuntu: rc=1 after 10 s, ended 12:09:58, log /tmp/claude-1000/s/119614727096/scratchpad/h2/run_ys.out, cmd: --hosts intel2 --mem 20 --threads 8 --disk 5 --dir /srv/opentallas-scratch2/claude/SVC-RTL/h2_topt/jobs -- bash /srv/opentallas-scratch2/cla | class=NO-PATTERN cause=/srv/opentallas-scratch2/claude/SVC-RTL/h2_topt/lx/lint/att.sv:890: ERROR: Failed to detect width of signal ac
 - 2026-12-25 12:10 PST FLEET epyc14 scratch2 free 90 GB (< 150): fleet floor alarm
+- OPS-LANE 12:10 PST trend: intel3 scratch2 152409 MB.
