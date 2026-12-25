@@ -11270,3 +11270,4 @@
 - 2026-12-25 01:07 PST FLEET fleet-watch ALERT epyc8: MEM<100GB. MemAvailable 77 GB of 1007, scratch2 free 142 GB, load 255.44 (hw threads 96), job threads ?/?. Redirect the next launches.
 - 2026-12-25 01:10 PST FLEET epyc14 scratch2 free 113 GB (< 150): fleet floor alarm
 - 2026-12-25 01:10 PST FLEET hub scratch2 free is back above 100 GB (105 GB).
+- 2026-12-25 01:12 PST FLEET bigproc epyc7 01:12 PST: BIG pid 1757139 ppid 1757136 PSS 20.0 GB cgroup /user.slice/user-1000.slice/session-7425110.scope cmd: /usr/bin/python3 -I -B /srv/opentallas-scratch2/claude/rt/ea4eeb1262a3/tools/die_plan/plan_gate_pre.py check --tree /srv/opentallas-scratch2/claude/KV-PC-ROWS/tree --plan | parent: timeout 3600 /usr/bin/python3 -I -B /srv/opentallas-scratch2/claude/rt/ea4eeb1262a3/tools/die_plan/plan_gate_pre.py check --tree /srv/opentallas-scratch2/claude/KV-PC-ROW (outside ot-run; reported only, nothing stopped)
