@@ -106613,3 +106613,4 @@ intel3: ok
 - 2026-12-24 22:44 PST FLEET epyc13 hourly: dockerd D-state 0 of 220 threads; io PSI avg10=1.98 avg60=2.47; load 28.27
 - OPS-LANE 22:44 PST trend: epyc10 scratch2 170198 MB (floor 50 GB), epyc14 scratch2 340204 MB (floor 150 GB).
 - OPS-LANE 22:45 PST trend: intel3 scratch2 107361 MB.
+- 2026-12-24 22:46 PST URGENT workstation / (md0p1) below 8 GB free: 6 GB at 06:46Z
