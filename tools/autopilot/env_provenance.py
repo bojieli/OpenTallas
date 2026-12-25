@@ -343,6 +343,12 @@ def write(kit, decl):
     txt = _read(os.path.join(kit, "config.mk"))
     if txt is not None:
         rec["config_ot"] = config_ot(txt)
+    prf = _read(os.path.join(kit, "place_regions_file.json"))          # TOOLFIX hints file: path + sha256 of the external place_regions the kit was generated with
+    if prf is not None:
+        try:
+            rec["place_regions_file"] = json.loads(prf)
+        except ValueError:
+            rec["place_regions_file"] = {"unreadable": True}
     tmp = os.path.join(kit, f".{RECORD}.{os.getpid()}")
     with open(tmp, "w") as f:
         json.dump(rec, f, indent=1, sort_keys=True)

@@ -8843,6 +8843,11 @@ def form_fp(spec, spec_file, hosts=()):
         return v.replace(src, "<SRC>") if isinstance(v, str) and src else v
     body = {k: clean(spec.get(k)) for k in FORM_KEYS if spec.get(k) not in (None, "", {}, [])}
     body["gen_env"] = {k: v for k, v in (spec.get("gen_env") or {}).items() if k not in FORM_ENV_SKIP}
+    if spec.get("place_regions_file"):               # TOOLFIX hints file: another file (or other bytes at the same path, when readable here) is another kit form
+        try:
+            body["place_regions_file"] = hashlib.sha256(Path(str(spec["place_regions_file"])).read_bytes()).hexdigest()
+        except OSError:
+            body["place_regions_file"] = str(spec["place_regions_file"])
     tb = type_block_sha(spec.get("plan") or "", spec.get("item") or "", list(hosts), ref)
     if tb is None:
         return None
@@ -15071,7 +15076,7 @@ def _run_item(spec_path, resume_reviewed=False, prepared=None, *, active_work):
 
     def place_prepared_kit(runner, core):
         _dg = sp.get("dedup_group") or ""
-        if _dg and sp.get("stop_before_place"):       # STOP-BEFORE-PLACE: this unit never places, so it must not claim the kit identity as owner (later identical kits would DEDUP onto it)
+        if _dg and (sp.get("stop_before_place") or sp.get("stop_after_synth")):       # STOP-BEFORE-PLACE (and STOP-AFTER-SYNTH): this unit never places, so it must not claim the kit identity as owner (later identical kits would DEDUP onto it)
             print(f"KW_DEDUP_IGNORED {T}: spec stop_before_place; dedup_group {_dg} not claimed", flush=True)
             _dg = ""
         if _dg:                                       # WF-1 11-14 (friction 7): one build per kit identity
@@ -15153,6 +15158,20 @@ def _run_item(spec_path, resume_reviewed=False, prepared=None, *, active_work):
                 res.update(stage="kit_ready", verdict="DRY-PASS", stop_before_place=True, evidence=f"{G}:{K}")
                 (out / "result.json").write_text(json.dumps(res, indent=1))
                 print(f"KW_STOP_BEFORE_PLACE {T}: kit complete (env provenance written); PLACE not started (spec stop_before_place)", flush=True)
+                return 0
+            if sp.get("stop_after_synth"):
+                # STOP-AFTER-SYNTH 12-24 (TOOLFIX): stop_before_place does not cover synthesis (yosys runs INSIDE the place stage, make do-yosys); this
+                # runs the runner's own `synth` goal (run_kit.sh K synth: 1_synth.odb, no floorplan) after every kit stage, then stops
+                if _epw:
+                    return fail("env_provenance", "ENV-PROVENANCE " + _epw, f"{G}:{K}")
+                _sm, _st = sp["place_mem_gb"], sp["place_threads"]
+                _srun = (runner.format(kit=K, work=W) if core else f"{W}/gen/run_kit.sh")
+                _src, _stx = run("synth", otrun(_sm, _st, K, f"bash {q(_srun)} {q(K)} synth {_sm} {_st}", [G], allow_hub=True))
+                if _src:
+                    return fail("synth", _stx, f"{G}:{K}")
+                res.update(stage="synth_done", verdict="DRY-PASS", stop_after_synth=True, evidence=f"{G}:{K}")
+                (out / "result.json").write_text(json.dumps(res, indent=1))
+                print(f"KW_STOP_AFTER_SYNTH {T}: kit complete and synthesised (run_kit.sh synth); floorplan not started (spec stop_after_synth)", flush=True)
                 return 0
             if explicit_resume:
                 explicit_rs = resume_prepare(sp, K, prun0, run, remote, res)
@@ -15642,6 +15661,8 @@ def _run_item(spec_path, resume_reviewed=False, prepared=None, *, active_work):
         except (OSError, ValueError, KeyError, TypeError) as exc:
             return fail("kit_rtl_reuse", f"KIT_RTL_HANDOFF REFUSED {exc}")
     if core:
+        if sp.get("place_regions_file"):
+            return fail("place_regions_file", "spec place_regions_file is for type kits (gen_phys); the core generator does not read it")
         _, _, gcmd, kfind, runner = core_kit_cmds(sp["core_kit"], tsrc, plan, sp["root"], W, T)
         rgp, rga = region_guide_cmd(sp, True)
         # WAVE-ENV-CORE-1122 (COORD, FABLE-KV-DIE): the core generator gets the row's gen env exactly as the type gen does (it
@@ -15857,6 +15878,11 @@ def _run_item(spec_path, resume_reviewed=False, prepared=None, *, active_work):
         genv = gen_env_exports(sp.get("gen_env"), q)
         # FLOW-NOADV-R3 11-20: PLACE-SETUP-STOP applies to kit-wave gens only (shell exports, not part of the spec / input hashes); re-sign picks are exempt
         genv += "export OT_KIT_WAVE=1; " + ("export OT_RESIGN=1; " if sp.get("resign") else "")
+        if sp.get("place_regions_file"):             # TOOLFIX hints file: shell export only (gen_phys merges it into place_regions_data.tcl and records its sha256); the plan and its sha stay
+            _prf = sp["place_regions_file"]
+            if not (isinstance(_prf, str) and _prf.startswith("/") and "\n" not in _prf):
+                return fail("place_regions_file", f"spec place_regions_file {_prf!r} must be an absolute path (as seen on the gen host {G})")
+            genv += f"export OT_PLACE_REGIONS_FILE={q(_prf)}; "
         if reviewed_station:
             station_record = sp["reviewed_station_prepare"]
             genv += (f"export OT_REVIEWED_STATION_PREPARE={q(station_record['path'])}; "
@@ -15938,6 +15964,13 @@ def _run_item(spec_path, resume_reviewed=False, prepared=None, *, active_work):
         rc, txt = run("gen", otrun(sp["gen_mem_gb"], 2, W, gen, gh, action="gen"))
         if rc:
             return fail("gen", txt)
+        _prl = re.findall(r"(?m)^PLACE-REGIONS-FILE ([0-9a-f]{12}) (\S+)\s*$", txt or "")
+        if _prl:                                     # TOOLFIX hints file: the file the generator merged, by sha (full record: K/place_regions_file.json, kit_env_provenance.json)
+            res["place_regions_file"] = {"sha12": _prl[-1][0], "path": _prl[-1][1]}
+            print(f"KW_PLACE_REGIONS_FILE {T}: {_prl[-1][0]} {_prl[-1][1]}", flush=True)
+        elif sp.get("place_regions_file"):
+            return fail("gen", f"PLACE-REGIONS-FILE: spec place_regions_file {sp['place_regions_file']} was set but the generator did not report using it "
+                               f"(a gen.py without OT_PLACE_REGIONS_FILE support: the kit would silently lack the hints)\n" + (txt or "")[-600:])
         rc, _ = run("gen_kit", idempotent=True, argv=remote(f"test -f {q(K)}/config.mk || test -f {q(K)}/freeze.json"))
         if rc:
             return fail("gen", txt + "\nGEN_NO_KIT: gen.py exit 0 but wrote no kit for this type (hard type? see gen --hard-wrappers)")
@@ -19594,6 +19627,12 @@ OTA_STAGES = frozenset(("kit_rtl", "type_overlay", "kit_topology", "gen", "gen_l
 OTA_TOOL_ROOT = "/srv/opentallas-scratch2/ot-store/tools"
 
 
+def lef_view_store(sp):
+    """the store of the corrected child LEFs (lef_override.STORE_DEFAULT; the spec's gen_env or this env may name another one)"""
+    ge = sp.get("gen_env") if isinstance(sp.get("gen_env"), dict) else {}
+    return str(ge.get("OT_LEF_VIEW_STORE") or os.environ.get("OT_LEF_VIEW_STORE") or "/srv/opentallas-scratch2/claude/lef_view_store").rstrip("/")
+
+
 def action_cache_on(sp):
     """DEFAULT ON (COORD ruling 506f8ff 11-29): spec field action_cache, else OT_ACTION_CACHE, else on; false / 0 / off turns it off"""
     v = sp.get("action_cache")
@@ -19677,6 +19716,8 @@ def ota_wrap(sp, stage, W, cmd, tsrc, bundle, tokens=(), *, local_runtime=False)
             args += f" --refs {q(str(bo).rstrip('/') + '/provenance_bind.json')}"  # ot_action resolves it on the run host
             for n in ("asbuilt_sources.json", "bind.f"):  # and the recorded sources kit_rtl compares with (as-built + bind filelist)
                 args += f" --ref-files {q(str(bo).rstrip('/') + '/' + n)}"
+        args += f" --input {q(lef_view_store(sp))}"    # LEF-VIEW-STOP 12-25: corrected child LEFs (gen, and kit_topology / kit_rtl through type_macros); undeclared
+        # the store looked absent inside the sandbox.  Every stage, not a list of stages.  --input: the files read are part of the action key by content
         args += f" --immutable {q(snap_root_of(W))}"   # kit-store snaps/<id> are content-addressed: a snap's name is its content
         if stage == "gen_lint":                        # kit_gen_lint elaborates in the flow image, mounting only the kit dir (under W)
             img = ((sp.get("gen_env") or {}) if isinstance(sp.get("gen_env"), dict) else {}).get("OT_ORFS_IMAGE") \

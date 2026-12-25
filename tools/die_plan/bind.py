@@ -4578,6 +4578,10 @@ class Binder:
             _tw = _time.time()
             W = RT.wf_plan(P)
             print(f"bind: EMIT-HEAD wavefront reset plan {_time.time() - _tw:.1f} s", flush=True)
+            if only_types_select(self.by_type, self.types) is None:          # a bind of some types does not build the die START
+                late = start_settle_errors(self.plan, getattr(self, "_clock_landing_table", None), W["max_release"])
+                if late:
+                    self.errors.extend(late)
             missing = set(W["parts"]) - set(self.members)
             if missing:
                 raise BindError(f"wavefront reset carriers lack bound partitions: {sorted(missing)[:10]}")
@@ -7562,6 +7566,23 @@ def _seal_gate(who):
         return 0
 
 
+def start_settle_errors(raw, landing, max_release):
+    """BIND-SETTLE-STOP 12-25 (DIE-S81: 1245 cycles pass at release 331, bound 1222, and must stop at release 357, bound 1248): the die START may leave the root landing only
+    after the last partition has left reset.  plan_gate_pre.check_startsettle says so (START-SETTLE), but a bind with OT_PLAN_GATE_PRE=off or =warn went on.  Uses the
+    release this bind has just solved.  -> error lines; no landing table or no collector depths = nothing to compare, said in one printed line"""
+    import plan_gate_pre
+    import spine_relays
+    rel = int(max_release) + spine_relays.release_extra(raw)
+    need = plan_gate_pre.start_settle_bound(landing, rel)
+    if need is None:
+        print("bind: START_SETTLE not compared: the as-built has no landing table with collector boot depths", flush=True)
+        return []
+    have = int((landing.get("count_aligned") or {}).get("root_settle_cycles") or 64)
+    print(f"bind: START_SETTLE root_settle_cycles {have}, bound {need} at release {rel}", flush=True)
+    return [] if have >= need else [f"START_SETTLE root_settle_cycles {have} < {need} (last reset release {rel} + ring training + collector depths): START can leave the root "
+                                    f"landing before the last partition leaves reset; set count_aligned.root_settle_cycles >= {need} in the landing table"]
+
+
 def unknown_plan_keys(raw):
     """UNKNOWN-KEYS (S81-GROWTH-PLAN 12-22): keys of the plan that THIS tool's schema does not know, by name -> [(key, count, first path)].
     A bind on a tool older than the plan (rt 395038ab57c8 had no reset.far_parent_pins) read the key as nothing, solved another reset
@@ -10129,11 +10150,70 @@ def _plan_gate_pre_join(rc):
     return rc
 
 
+def _descendants(pid):
+    """the live processes below pid, from /proc (the gate child's own pool workers)"""
+    out = []
+    try:
+        kids = [int(x) for t in Path(f"/proc/{pid}/task").iterdir() for x in (t / "children").read_text().split()]
+    except (OSError, ValueError):
+        return out
+    for k in kids:
+        out += [k] + _descendants(k)
+    return out
+
+
+def _plan_gate_pre_stop():
+    """BIND-EARLY-STOP 12-25 (SVC-RTL: "no asbuilt.json" in the first minute, seen up to 3 h later in three binds): the bind has stopped with an error, so there are no
+    outputs for the gate to judge.  A gate that has finished is reported as usual; one that still runs is ended with its workers instead of being waited for"""
+    import signal
+    import time
+    sys.stdout.flush()
+    sys.stderr.flush()
+    pid = _PG_CHILD.get("pid")
+    if not pid:
+        return
+    try:
+        if os.waitid(os.P_PID, pid, os.WEXITED | os.WNOHANG | os.WNOWAIT) is not None:
+            _plan_gate_pre_join(1)
+            return
+    except ChildProcessError:
+        _PG_CHILD.pop("pid", None)
+        return
+    _PG_CHILD.pop("pid", None)
+    def started(p):
+        """start time of a live process: a pid that was used again is not ours"""
+        try:
+            f = Path(f"/proc/{p}/stat").read_text().rsplit(")", 1)[1].split()
+        except (OSError, IndexError):
+            return None
+        return None if f[0] in "ZX" else f[19]
+
+    def send(sig):
+        for p, t in procs.items():
+            if started(p) == t:
+                try:
+                    os.kill(p, sig)
+                except OSError:
+                    pass
+    procs = {p: t for p in [pid] + _descendants(pid) if (t := started(p)) is not None}
+    send(signal.SIGTERM)
+    end = time.time() + 5
+    while time.time() < end and any(started(p) == t for p, t in procs.items()):
+        time.sleep(0.05)
+    send(signal.SIGKILL)                                 # SIGTERM can be blocked or ignored from the caller on (nohup-like wrappers, unshare --kill-child)
+    os.waitpid(pid, 0)
+    print(f"bind: plan_gate_pre was still running and is ended, the bind stopped first (log so far: {_PG_CHILD.get('log')})", flush=True)
+
+
 def main(argv=None):
     try:
         return _plan_gate_pre_join(_main(argv))
-    except BaseException:
-        _plan_gate_pre_join(1)
+    except BaseException as e:
+        if isinstance(e, SystemExit) and e.code in (0, None):
+            _plan_gate_pre_join(1)
+        else:
+            print(f"bind: STOPPED {type(e).__name__}: {e}", flush=True)
+            _plan_gate_pre_stop()
         raise
 
 
@@ -10297,7 +10377,8 @@ def _main(argv=None):
                 return r
             return r or bind_verify.cmd_verify(a)
     except (BindError, E.ElabError) as e:
-        print(f"bind: ERROR {e}")
+        print(f"bind: ERROR {e}", flush=True)
+        _plan_gate_pre_stop()
         return 2
     return 0
 

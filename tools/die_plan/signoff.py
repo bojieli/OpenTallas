@@ -4029,6 +4029,39 @@ def drc_check(route):
     return ("NOT RUN" if count is None else ("PASS" if count == 0 else "FAIL")), kw
 
 
+LINT_ERRORS_FILE = "sdc_lint_errors.json"       # *.json beside the record: auto_export takes it along
+LINT_INLINE_BYTES = 1 << 20
+LINT_INLINE_KEPT = 40
+
+
+def store_lint_errors(blk, out):
+    """LINT-FULL 12-25 (COUNT: 31 of 32 signed records with lint FAIL held 40 of their errors, the rest was lost): the record keeps EVERY lint error.  A list over
+    LINT_INLINE_BYTES goes to <record dir>/sdc_lint_errors.json; the block then names the file, its sha256 and n_errors, and `errors` holds the first entries
+    plus one TRUNCATED line, so a reader that judges the list alone (count_signoff.timing_masked) sees an entry it cannot excuse and never a complete-looking list."""
+    err = blk.get("errors") or []
+    if len(json.dumps(err)) <= LINT_INLINE_BYTES:
+        return blk
+    data = (json.dumps(err, indent=1) + "\n").encode()
+    (Path(out) / LINT_ERRORS_FILE).write_bytes(data)
+    sha = hashlib.sha256(data).hexdigest()
+    blk.update(errors=err[:LINT_INLINE_KEPT] + [f"TRUNCATED: {LINT_INLINE_KEPT} of {len(err)} errors listed here; all of them in {LINT_ERRORS_FILE} sha256 {sha}"],
+               n_errors=len(err), errors_file=LINT_ERRORS_FILE, errors_sha256=sha)
+    return blk
+
+
+def lint_errors_side_file(rec, rec_dir):
+    """-> (path or None, reason or None) of the side file a record names; the reason says that it is missing or has another sha256"""
+    blk = rec.get("sdc_lint") or {}
+    if not blk.get("errors_file"):
+        return None, None
+    p = Path(rec_dir) / Path(blk["errors_file"]).name
+    if not p.is_file():
+        return None, f"lint error list {p} is missing"
+    if hashlib.sha256(p.read_bytes()).hexdigest() != blk.get("errors_sha256"):
+        return None, f"lint error list {p} has another sha256 than the record names"
+    return p, None
+
+
 def run_sdc_lint(disc, ports, margin_policy=None):
     import sdc_lint
     text = Path(disc["sdc"]).read_text()
@@ -4083,7 +4116,7 @@ def run_sdc_lint(disc, ports, margin_policy=None):
     except Exception as e:                    # any other exception: the lint did not run
         return dict(verdict="NOT RUN", mode=mode, reason=f"TOOL ERROR: sdc_lint.lint raised {type(e).__name__}: {str(e)[:200]}; the SDC was not evaluated",
                     errors=[], n_errors=0, tool_error=True, sdc=disc["sdc"], sdc_source=disc["sdc_source"])
-    res = dict(verdict="PASS" if not err else "FAIL", mode=mode, errors=err[:40], n_errors=len(err),
+    res = dict(verdict="PASS" if not err else "FAIL", mode=mode, errors=err, n_errors=len(err),
                sdc=disc["sdc"], sdc_source=disc["sdc_source"])
     if disc.get("sdc_lint_ctx"):
         # TOOLFIX 12-23 (SIGN-QC-REST coll_n ks897): kitless writes the field only when it SYNTHESISES sdc_lint.json; a donor's sdc_lint.json (copied
@@ -5285,7 +5318,8 @@ def cmd_run(a):
     consumed = None if a.dry else odb_sha_before(disc)
     if consumed:                      # COUNT-INTEG 12-05 (COORD): every record, a re-sign too, names the database it judged
         disc["odb_sha256"] = consumed
-    with cf.ThreadPoolExecutor(len(corners)) as ex:
+    # SPLIT 12-25 (S81-COL): one corner after the other for a lower memory peak; the corners share nothing, so the results are the same
+    with cf.ThreadPoolExecutor(1 if os.environ.get("OT_SIGNOFF_SERIAL_CORNERS") == "1" else len(corners)) as ex:
         futs = {c: ex.submit(run_corner, c, disc, out, a.image, a.docker, a.dry, a.ff_vclk, droop, mpol, retain_clock, parent_targets, parent_std_limit) for c in corners}
         rec["corners"] = {c: f.result() for c, f in futs.items()}
     if not a.dry:
@@ -5314,7 +5348,7 @@ def cmd_run(a):
             (out / "ft_interface.json").write_text(json.dumps(model, indent=1) + "\n")
         disc["ft_interface_model"] = model
         rec["ft_interface"] = dict(declaration=decl, model=model, path=str(mp))
-    rec["sdc_lint"] = run_sdc_lint(disc, ports, mpol) if ports else dict(verdict="NOT RUN", reason="no STA session finished")
+    rec["sdc_lint"] = store_lint_errors(run_sdc_lint(disc, ports, mpol), out) if ports else dict(verdict="NOT RUN", reason="no STA session finished")
     if rec["sdc_lint"]["verdict"] == "PASS" and disc.get("sdc_lint_ctx"):
         proof = _SP.edge_clock_evidence(Path(disc["sdc"]).read_bytes(), Path(disc["sdc_lint_ctx"]).read_bytes())
         if proof:
@@ -5936,7 +5970,8 @@ def cmd_rebind(a):
     old = json.loads(old_bytes)
     base = Path(a.base).resolve()
     disc = discover(base, kit=a.kit, sdc=a.sdc)
-    why = rebind_refusals(old, disc, a.image)
+    lint_side, lint_why = lint_errors_side_file(old, rpath.parent)
+    why = rebind_refusals(old, disc, a.image) + ([lint_why] if lint_why else [])
     if why:
         print("REBIND REFUSED: " + "; ".join(why))
         return 4
@@ -5949,6 +5984,8 @@ def cmd_rebind(a):
         shutil.rmtree(out, ignore_errors=True)       # the directory this call created for bind_route's scratch: no record is left behind on a refusal
         return 4
     rec = json.loads(old_bytes)
+    if lint_side is not None:
+        shutil.copyfile(lint_side, out / lint_side.name)          # the new record names the same side file
     rec["route"] = route
     if a.insertion_target is None and disc.get("sdc_lint_ctx"):
         a.insertion_target = float(json.loads(Path(disc["sdc_lint_ctx"]).read_text())["insertion_ps"])
