@@ -1,4 +1,11 @@
 {
+ "base": {
+  "receipt": "n30base",
+  "vport_bounds": {
+   "DQ": 104,
+   "RT": 150
+  }
+ },
  "references": {
   "main1225": {
    "sha256": "fd7596dddfce79ca22a185c220b7963a51e3f7ebfb2a813de14ec32a0a51e5e1",
