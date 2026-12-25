@@ -384,9 +384,10 @@ def hard_clock_source_sdc(row):
             f"-multiply_by {row['multiply_by']} [get_pins {{{row['instance']}/{row['pin']}}}]")
 
 
-def root_s2_async_block(port, root):
-    """An unbound whole-die S2 root can use either native final-register name."""
-    stem = rf"^{root}[./]"
+def root_s2_async_block(port, root, stem=None):
+    """An unbound whole-die S2 root can use either native final-register name.  The root sits at the top or, in a bound type with a wrapper, below
+    u_bound (12-25, slw_sc_v1 4fe56771b3d7: u_bound.u_rst_root, and the block written before stopped every timing run); one root in all, or it stops."""
+    stem = rf"^(u_bound[./])?{root}[./]" if stem is None else stem
     first = stem + r"p\[0\]\$_DFF_PN0_/RESETN$"
     final = stem + r"(p\[1\]|sync_rst_n)\$_DFF_PN0_/RESETN$"
     return "\n".join((
@@ -484,6 +485,9 @@ def lint(text, *, period_ps, insertion_ps, insertion_tol_ps, clock_ports, inputs
             ):
                 block = root_s2_async_block(port, name)
                 count = text.count(block)
+                if not count:                          # a kit written before 12-25: the same block without the wrapper level
+                    block = root_s2_async_block(port, name, rf"^{name}[./]")
+                    count = text.count(block)
                 if count != 1:
                     err.append(f"root CDC: expected exactly one guarded {port} exception; found {count}")
                 else:
