@@ -9364,3 +9364,5 @@ t	kit	die	type	stage	trigger	value	render	owner
 1798221604	/srv/opentallas-scratch2/claude/private/QC-SIGN-B/md/cbf_q01/out_caae5fdb	?	cbf_q01	deck_pin	SILENT	log silent 3.5 h (> 1 h)	no-odb-yet	QC-SIGN-B
 1798221604	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/qwen_compute_qc_r002t_cland23_1209/private/QC-REBUILD-A/sle_ctl__cla4f6f12f_1225092024/gen/sle_ctl__cla4f6f12f	QC	sle_ctl__cla4f6f12f	4_1_cts	CTS	CTS stage 2.1 h (> 2 h)	host-unfit: /srv/opentallas-scratch2 has 71 GB free (< 150 GB scratch floor: draining)	QC-REBUILD-A
 1798221604	/srv/opentallas-scratch2/claude/S81-COL-WAVE/mdrc/pv1619ecc6/out/mgd	?	mgd	deck_pin	SILENT	log silent 2.2 h (> 1 h)	no-odb-yet	COORD
+1798222504	/srv/opentallas-scratch2/claude/S81-COL-WAVE/mdrc/pvec137455/out	?	out	landing	SILENT	log silent 2.5 h (> 1 h)	no-odb-yet	S81-COL-WAVE
+1798222504	/srv/opentallas-scratch2/claude/private/QC-SIGN-B/md/cbf_q00__cl1b5a6458/out_caae5fdb	?	cbf_q00__cl1b5a6458	deck_pin	SILENT	log silent 3.8 h (> 1 h)	no-odb-yet	QC-SIGN-B
