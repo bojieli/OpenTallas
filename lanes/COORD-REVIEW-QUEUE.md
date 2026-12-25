@@ -84445,3 +84445,4 @@ intel3: ok
   epyc14 | 523 / 1007 | 194 | 163.85 / 96 | ? / ? | -
   intel3 | 510 / 1007 | 162 | 86.51 / 112 | ? / ? | -
   intel2 | 263 / 1007 | 173 | 121.18 / 112 | ? / ? | -
+- 2026-12-25 06:05 PST FLEET epyc13 dirty 0 GB (> 20), D-state procs 62, IO pressure full avg10=42.97
