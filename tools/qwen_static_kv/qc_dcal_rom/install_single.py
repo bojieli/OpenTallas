@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
 """Emit a new QC bind recipe whose face sequencer (qfd_sysface_cseq_single) takes the whole pair image from one ROM.
 
-  install_single.py RECIPE.json IMAGE.svh NEW_DIR
+  install_single.py RECIPE.json IMAGE.svh FACE_ROM.viamap.hex NEW_DIR
 
+FACE_ROM is the face's token calendar (sys_face_cfg.viamap.hex); one made from another pair image is refused.
 NEW_DIR gets the ROM content, one RTL file with the module names of qfd_sysface_cseq_single.sv (the sequencer from
 qfd_sysface_cseq_single_rom.sv, qfd_sysface_land_pad unchanged) and the recipe.  Opt-in: no recipe on main uses it.
 A later pair image needs only new content (qc_dcal_single_profile.py); logic, pins and floorplan stay."""
@@ -33,8 +34,8 @@ def alias_text(viamap):
     return new.replace('parameter IMAGE_VIAMAP = ""', f'parameter IMAGE_VIAMAP = "{viamap}"') + '\n' + pad[0] + '\n'
 
 
-def install(recipe, image, out):
-    recipe, image, out = (Path(p).resolve() for p in (recipe, image, out))
+def install(recipe, image, face_rom, out):
+    recipe, image, face_rom, out = (Path(p).resolve() for p in (recipe, image, face_rom, out))
     recipe.relative_to(ROOT), out.relative_to(ROOT)
     r = json.loads(recipe.read_text())
     if (recipe.parent / r.get('base', '.')).resolve() != ROOT:
@@ -43,7 +44,7 @@ def install(recipe, image, out):
         raise ValueError('output must be a new empty folder')
     # The image must be the one the sequencer's parameters stand for: same CTL_PAD / EP_SKEW rules as at elaboration.
     out.mkdir(parents=True, exist_ok=True)
-    c = S.personalise(image.read_text(), out / 'content')
+    c = S.personalise(image.read_text(), face_rom.read_text(), out / 'content')
     rel = lambda p: str(Path(p).relative_to(ROOT))
     alias = out / 'qfd_sysface_cseq_single.sv'
     alias.write_text(alias_text(rel(out / 'content' / c['viamap'])))
@@ -62,6 +63,7 @@ def install(recipe, image, out):
                source_image_sha256=hashlib.sha256(image.read_bytes()).hexdigest(), token_period=S.extract(image.read_text())['PERIOD'],
                macro='ot_rom_64x64_m2', macro_instance='u_cseq.u_image', macro_size_um=[12.312, 9.192],
                content=rel(out / 'content' / c['manifest']), viamap_sha256=c['viamap_sha256'],
+               face_rom_sha256=hashlib.sha256(face_rom.read_bytes()).hexdigest(),
                simulation=f"+OT_ROM_DIR={rel(out / 'content')} with ot_rom_64x64_m2.v instead of the black box")
     (out / 'integration.json').write_text(json.dumps(rec, indent=2) + '\n')
     return rec
@@ -69,7 +71,7 @@ def install(recipe, image, out):
 
 if __name__ == '__main__':
     a = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    for n in ('recipe', 'image', 'out'):
+    for n in ('recipe', 'image', 'face_rom', 'out'):
         a.add_argument(n, type=Path)
     q = a.parse_args()
-    print(json.dumps(install(q.recipe, q.image, q.out), indent=2))
+    print(json.dumps(install(q.recipe, q.image, q.face_rom, q.out), indent=2))

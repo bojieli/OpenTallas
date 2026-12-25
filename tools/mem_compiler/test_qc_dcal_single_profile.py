@@ -12,12 +12,23 @@ import install_single as I
 import qc_dcal_single_profile as S
 import rom_gen
 
+F = S.F
+
 IMAGE = ROOT / 'rtl/qwen_sys/d2d_static_20261015/d2d_cal_image_qc_pair.svh'
+
+
+def face(p, first=0, period=0, starts=None):
+    """face ROM of image values p, with one value changed on request."""
+    s = starts or p['START']
+    t = [(s[0] + F.GO_OFS, 5, 128), (s[0] + 275, 0, 65)] + [(x + F.GO_OFS, 0, 64 | i + 2) for i, x in enumerate(s[1:])]
+    ev = dict(first_token=p['FIRST_OFS'] - F.GO_OFS + first, T=t + [(p['PERIOD'] + period, 1, 4)])
+    return F.viamap(F.build(ev, F.bench_program())[0])
 
 
 def test_every_image_value_is_in_the_rom(tmp_path):
     p = S.extract(IMAGE.read_text())
-    S.personalise(IMAGE.read_text(), tmp_path)
+    S.personalise(IMAGE.read_text(), face(p), tmp_path)
+    assert (tmp_path / 'sys_face_cfg.viamap.hex').read_text() == face(p)
     w = rom_gen.read_hex(tmp_path / 'qc_dcal_single.hex')
     lo, hi = [x & 0xffffffff for x in w], [x >> 32 for x in w]
     assert lo[:32] == p['TX'] and hi[:32] == p['RX']
@@ -33,6 +44,16 @@ def test_bad_images_are_refused():
             S.pack({**p, **chg})
 
 
+def test_face_calendar_of_another_image_is_refused(tmp_path):
+    p = S.extract(IMAGE.read_text())
+    s = p['START']
+    late = s[:20] + [s[20] + 1] + s[21:]
+    for kw, word in ((dict(first=1), 'first token'), (dict(period=1), 'period'), (dict(starts=late), 'at run 20'), (dict(starts=s[:20] + s[21:]), '35 runs for 36')):
+        with pytest.raises(ValueError, match=word):
+            S.personalise(IMAGE.read_text(), face(p, **kw), tmp_path / 'x')
+    assert not (tmp_path / 'x').exists()
+
+
 def _recipe(d):
     d.mkdir()
     r = d / 'r.json'
@@ -44,7 +65,9 @@ def test_recipe_swaps_the_sequencer_and_keeps_the_pad_module(tmp_path):
     import tempfile
     with tempfile.TemporaryDirectory(dir=ROOT) as t:
         t = Path(t)
-        rec = I.install(_recipe(t / 'in'), IMAGE, t / 'out')
+        fr = t / 'face.hex'
+        fr.write_text(face(S.extract(IMAGE.read_text())))
+        rec = I.install(_recipe(t / 'in'), IMAGE, fr, t / 'out')
         r = json.loads((ROOT / rec['recipe']).read_text())
         assert I.OLD not in r['files'] + r['prefer'] and r['files'][0] == 'rtl/x.sv'
         assert (ROOT / rec['recipe']).parent.joinpath(r['base']).resolve() == ROOT
@@ -53,4 +76,4 @@ def test_recipe_swaps_the_sequencer_and_keeps_the_pad_module(tmp_path):
         assert re.findall(r'^module (\w+)', text, re.M) == ['qfd_sysface_cseq_single', 'qfd_sysface_land_pad']
         assert (ROOT / re.search(r'IMAGE_VIAMAP = "([^"]+)"', text)[1]).is_file()
         with pytest.raises(ValueError, match='empty folder'):
-            I.install(t / 'in/r.json', IMAGE, t / 'out')
+            I.install(t / 'in/r.json', IMAGE, fr, t / 'out')
