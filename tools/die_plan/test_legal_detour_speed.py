@@ -149,3 +149,34 @@ def test_record_and_verify_legal_kind(tmp_path, monkeypatch):
     (tmp_path / "calls.jsonl").write_text("\n".join(json.dumps(x) for x in rows) + "\n")
     r = subprocess.run(cmd, capture_output=True, text=True)
     assert r.returncode == 1 and "identical 2/3" in r.stdout
+
+
+def test_window_clipped_at_site_edge_goal_in_last_column_and_row():
+    """(l11) margin box clipped by site.W/H and (W - x0) / step has fraction > .5: round() puts the goal one past the
+    window, the cell() clamp must pin it to the last column / row (nx - 1, ny - 1)"""
+    site = Fake(300., 300., [(0, 0, 300., 300.)], [(100., 100., 160., 300., "c")])
+    a, b = (10., 10.), (300., 300.)
+    step = 5.4
+    assert round(300. / step) == 56 and int(300. / step) + 1 == 56      # goal index 56 would be outside nx = 56
+    old, new, py = three(site, a, b, margin=500.)
+    assert old is not None and new == old and py == old
+    assert new[-1] == (300., 300.)
+    last = DT.legal_detour_astar_fast(site, a, (297., 297.), margin=500.)   # the last grid column / row itself
+    assert last == DT.legal_detour_astar_legacy(site, a, (297., 297.), margin=500.)
+
+
+def test_record_mode_dispatches_legal_kind_not_reach(tmp_path, monkeypatch):
+    """(l10) with OT_REACH_DETOUR_RECORD the legal_detour_astar dispatcher takes the record path with kind 'legal' (and the
+    search it records is the fast one); the reach path is not entered"""
+    import json
+    monkeypatch.setenv("OT_REACH_DETOUR_RECORD", str(tmp_path))
+    monkeypatch.delenv("OT_REACH_DETOUR_LEGACY", raising=False)
+    monkeypatch.setattr(DT, "reach_detour_fast", lambda *a, **k: pytest.fail("reach search entered for a legal call"))
+    seen = []
+    real = DT.legal_detour_astar_fast
+    monkeypatch.setattr(DT, "legal_detour_astar_fast", lambda *a, **k: seen.append(1) or real(*a, **k))
+    site, a, b = random_case(2)
+    route = DT.legal_detour_astar(site, a, b, margin=100.)
+    rows = [json.loads(x) for x in (tmp_path / "calls.jsonl").read_text().splitlines()]
+    assert len(rows) == 1 and rows[0]["kind"] == "legal" and seen == [1]
+    assert rows[0]["margin"] == 100. and (rows[0]["route"] is None) == (route is None)
