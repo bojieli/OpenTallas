@@ -85353,3 +85353,13 @@ intel3: ok
 - 2026-12-25 10:07 PST DIED [SVC-RTL] ot-run otrun-ubuntu-3222316 on ubuntu: rc=78 after 0 s, ended 10:07:32, log /tmp/claude-1000/s/119614727096/scratchpad/SVC-RTL/h1/i2.res, cmd: --mem 95 --threads 24 --dir /dev/shm/SVC-RTL/h1/cc --hosts intel2 -- xargs -a /dev/shm/SVC-RTL/h1/cc/i2.txt -P 3 -L 1 bash /dev/shm/SVC-RTL/ | class=NOT-RUN cause=NOT-RUN --dir /dev/shm/SVC-RTL/h1/cc is under /dev/shm, a RAM filesystem (its records spend memory and its dis
 - 2026-12-25 10:07 PST DIED [SVC-RTL] ot-run otrun-ubuntu-3222315 on ubuntu: rc=78 after 0 s, ended 10:07:32, log /tmp/claude-1000/s/119614727096/scratchpad/SVC-RTL/h1/tb.res, cmd: --mem 36 --threads 8 --dir /dev/shm/SVC-RTL/h1/cc --hosts intel3 -- xargs -a /dev/shm/SVC-RTL/h1/cc/tb.txt -P 6 -L 1 bash /dev/shm/SVC-RTL/h | class=NOT-RUN cause=NOT-RUN --dir /dev/shm/SVC-RTL/h1/cc is under /dev/shm, a RAM filesystem (its records spend memory and its dis
 - 2026-12-25 10:07 PST DIED [IQ-LEPW-KV512] ot-run oth-ubuntu-1184663-1798221859 on loved-redfish: rc=1 after 213 s, ended 18:07:45, log /srv/opentallas-scratch2/claude/IQ-LEPW-KV512/t29/r3_lw.log, cmd: --mem 20 --threads 2 --hosts epyc7 --strict-host --dir /srv/opentallas-scratch2/claude/IQ-LEPW-KV512/t29 -- bash /srv/opentallas-scratch2/cl | class=RUNTIME-INPUT-MISSING cause=OT-RUN-EVIDENCE ./r3_lw.log: FileNotFoundError: [Errno 2] No such file or directory: '/dev/shm/IQ-LEPW-KV512/t | evidence=./r3_lw.log: ot-run: rt pinned for this unit: OT_TOOLSTALE_RT=/srv/opentallas-scratch2/claude/rt/50ed13b1ab68 (current; TOOLSTALE reference for the whole run) ./r3_lw.log: ot-heavy: admitted on loved-redfish as oth-ubuntu-1184663-1798221859 after 2 s ./r3_lw.log: ZEND rc=3 ./r3_lw.log: Traceback (mo
+- 2026-12-25 10:08 PST FLEET HOSTS TABLE 2026-12-25 10:08 PST (thread cap = the per-host cap ot-fairshare enforces, shown in FAIRSHARE-STATUS; load vs hw threads):
+  host | MemAvail GB / total | scratch2 free GB | load1 / hw threads | job threads / fairshare cap | alert
+  epyc7 | 489 / 1007 | 153 | 69.52 / 96 | ? / ? | -
+  epyc8 | 509 / 1007 | 72 | 83.61 / 96 | ? / ? | -
+  epyc9 | 344 / 1007 | 68 | 163.03 / 96 | ? / ? | -
+  epyc10 | 609 / 1007 | 112 | 82.65 / 96 | ? / ? | -
+  epyc13 | 326 / 1007 | 186 | 117.13 / 96 | ? / ? | -
+  epyc14 | 579 / 1007 | 78 | 100.54 / 96 | ? / ? | -
+  intel3 | 707 / 1007 | 110 | 69.29 / 112 | ? / ? | -
+  intel2 | 478 / 1007 | 126 | 50.18 / 112 | ? / ? | -
