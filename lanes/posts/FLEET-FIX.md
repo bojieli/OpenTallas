@@ -5146,3 +5146,14 @@
   - 04:18Z intel2 KW_FAIL unit.log ve/event-b6a3b378e2a3d204--s81_svc_lo_dsdv_svc_rs__t4_b2fcca8635087/a7 lane=CLOSURE-SVC-LO | KW_FAIL stack13_postgen: LAUNCH-REFUSED (kit not routed): stack13 was requested and the kit is not a valid sta
   - 04:24Z intel3 marker FAIL_POSTCTS QC-PIPE-RTL/ptH/glue lane=QC-PIPE-RTL | FAIL_POSTCTS SETUP_TRIAGE pre-route setup estimate below the stop (PLAN-TRIAGE, not routed): OT_POSTCTS_GATE T
   - 04:24Z intel3 containers 3 containers exit=137 (names in ot-deaths.log) lane=? | last: otc-4077139-14518 exit=137 oth-ubuntu-3123641-1798170720
+- 2026-12-24 20:34 PST FLEET-FIX HOST TABLE 04:34Z (from ot-run --status; read before submitting: existing lane folders only on DRAINING hosts; no kits/binds/routes on intel2 until its scratch2 > 200 GB)
+  | host | admits memory | waiters | scratch2 | new folders |
+  |---|---|---|---|---|
+  | intel2 | 103 GB | 0 | 207 GB free | new folders ok |
+  | epyc7 | 98 GB | 0 | 214 GB free | new folders ok |
+  | epyc8 | 364 GB | 0 | 277 GB free | new folders ok |
+  | epyc9 | 241 GB | 2 (72 GB, oldest 0.0 h) | 133 GB free | new folders ok |
+  | epyc10 | 204 GB | 0 | 187 GB free | new folders ok |
+  | epyc13 | 193 GB | 0 | 167 GB free | new folders ok |
+  | epyc14 | 165 GB | 0 | 351 GB free | new folders ok |
+  | intel3 | 194 GB | 0 | 137 GB free | new job folders REFUSED (DRAINING) |
