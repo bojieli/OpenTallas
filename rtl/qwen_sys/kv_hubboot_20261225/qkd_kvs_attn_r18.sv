@@ -3,7 +3,7 @@
 // = r17 edge for edge except HUB_PUB, see below).  Written from r17 by substitution; every other module of r17 is used unchanged (compile that file too).
 //   PV_LAG       signed: PV_START later by this many cycles (the stacks, which write the exponents, start this much later than in
 //                the native service; negative when the exponent read turns out to reach the stack later than the law assumed)
-//   D_RL_ADD     added to the 8-bit D_RL of kvs_ctl (FIRST_INPUT_AGE - 20 has outgrown 255)
+//   D_RL_ADD     added to the 9-bit D_RL of the wide kvs_ctl (bit 8 = i_ctl[109]; the counted hub sent 8 bits)
 //   SERVICE_PAD  the static attention service pad of the link calendar (kv_static_programme.service_slot_pad): result slot,
 //                tx_first and end all move by it
 //   Z_ADD        Z base later: the endpoint chain of the attention stacks (ZB_ADD of r8/kv_ep_offset_regen.py, never bound so far);
@@ -22,7 +22,7 @@ module qkd_attn_cal_gen_r18 #(
  parameter integer RX_CMD=2,
  parameter integer TX_SHIFT=1,
  parameter integer D_QK=255,
- parameter integer D_RL=255,
+ parameter integer D_RL=511,
  parameter integer F_DLY=127,
  parameter integer SERVICE_END=1777,
  parameter integer NV9=16,
@@ -32,7 +32,7 @@ module qkd_attn_cal_gen_r18 #(
  parameter integer MUT=0
 )(
  input wire ck,rst_n,
- input wire [23:0] cfg_cal,
+ input wire [24:0] cfg_cal,
  input wire [90:0] cfg_x,              // {PUB_GAP 10, STACK_ADD EN ES WN WS 4 x 8, EXP_ADD 10, Z_ADD 10, SERVICE_PAD 10, D_RL_ADD 9, PV_LAG 10 signed}, static
  input wire go,
  input wire [13:0] ctx_t,
@@ -46,11 +46,11 @@ module qkd_attn_cal_gen_r18 #(
  localparam integer TXF=RX_CMD+2+SERVICE_END-31+((MUT==4)?0:TX_SHIFT);
  localparam integer PUB_D=(MUT==16)?73:75;    // HUB_PUB - HUB_RECIP
  localparam [15:0] ZB_BASE=16'd265+ZB_ADD;   // ZB_ADD 0: 16'd265, the as-built Z base
- reg [23:0] cfg_q;reg [11:0] k_dr,k_po0,k_po1;reg [15:0] k_lm,k_rl;reg cfg_bad;
+ reg [24:0] cfg_q;reg [11:0] k_dr,k_po0,k_po1;reg [15:0] k_lm,k_rl;reg cfg_bad;
  reg [90:0] x_q;reg [15:0] k_zb,k_exp,k_pg;reg [15:0] k_pvo,k_se,k_tx,k_en;reg [9:0] k_dr0;
  wire signed [9:0] c_pl=(MUT==9)?10'sd0:x_q[9:0];wire [8:0] c_da=(MUT==10)?9'd0:x_q[18:10];
  wire [9:0] c_sp=(MUT==11)?10'd0:x_q[28:19],c_za=(MUT==12)?10'd0:x_q[38:29],c_xa=(MUT==13)?10'd0:x_q[48:39],c_pg=(MUT==15)?10'd0:x_q[90:81];
- wire [7:0] c_dq=cfg_q[7:0],c_dr=cfg_q[15:8],c_fd=cfg_q[23:16];
+ wire [7:0] c_dq=cfg_q[7:0],c_fd=cfg_q[24:17];wire [8:0] c_dr=(MUT==17)?{1'b0,cfg_q[15:8]}:cfg_q[16:8];  // MUT 17 (bench only): D_RL bit 8 dropped
  always @(posedge ck)begin
   cfg_q<=cfg_cal;x_q<=cfg_x;
   k_zb<=ZB_BASE+16'(11'(c_za)+11'(c_xa));k_exp<=16'd15+16'(c_xa);k_pg<=k_rl-16'(c_pg);
@@ -61,7 +61,7 @@ module qkd_attn_cal_gen_r18 #(
   k_po1<=12'd137+12'(k_dr0);
   k_lm<=16'(151+5*G3S2)+16'(c_dq);
   k_rl<=k_se-16'(c_fd);
-  cfg_bad<=(c_dq>8'(D_QK))||(c_dr>8'(D_RL))||(c_fd<8'd1)||(c_fd>8'(F_DLY));
+  cfg_bad<=(c_dq>8'(D_QK))||(c_dr>9'(D_RL))||(c_fd<8'd1)||(c_fd>8'(F_DLY));
  end
  // KV-ATTN4 r17: S1..S9 data reset = the landed rst_n (async assert / landed synchronous release, the same style as the
  // v bits: the kit's balanced reset landing publishes the reset to flop reset pins only).  MUT 8: no data reset (r16 form).
@@ -211,7 +211,7 @@ module qkd_kvs_attn_r18 #(parameter integer MUT=0,parameter integer NIS=24,param
     output wire [47:0] acal_ES,
     output wire [47:0] acal_EN,
     output wire [7:0] arh,
-    input wire [108:0] i_ctl,
+    input wire [109:0] i_ctl,
     input wire [NIS-1:0] issue_c,
     input wire [2:0] run_c,
     input wire [90:0] cfg_x
@@ -220,7 +220,7 @@ module qkd_kvs_attn_r18 #(parameter integer MUT=0,parameter integer NIS=24,param
     wire [7:0] attn_root__cfg_pv_lead = i_ctl[7:0];
     wire [7:0] attn_cal__cfg_cal__0 = i_ctl[15:8];
     wire [7:0] attn_cal__cfg_cal__2 = i_ctl[23:16];
-    wire [7:0] attn_cal__cfg_cal__1 = i_ctl[31:24];
+    wire [8:0] attn_cal__cfg_cal__1 = {i_ctl[109], i_ctl[31:24]};   // D_RL, 9 bit: bit 8 is the added pin of the wide qkd_kvs_ctl
     wire [0:0] attn__fused_program_capability = i_ctl[32:32];
     wire [0:0] attn__authority_valid = i_ctl[33:33];
     wire [13:0] attn_cal__ctx_t = i_ctl[49:36];
@@ -258,7 +258,7 @@ module qkd_kvs_attn_r18 #(parameter integer MUT=0,parameter integer NIS=24,param
         .result_data(w_face__result_data), .result_epoch(w_face__result_epoch), .result_layer(w_face__result_layer),
         .result_done(w_face__result_done), .service_fault(w_face__service_fault), .result_reserved(), .busy(), .fault(), .age(),
         .prg_l(prg));
-    qkd_attn_cal_gen_r18 #(.G3S2(1), .RX_CMD(2), .TX_SHIFT(1), .SERVICE_END(1777), .D_QK(255), .D_RL(255), .F_DLY(127), .STATUS_DELAY(STATUS_DELAY), .ZB_ADD(ZB_ADD), .MUT(MUT))
+    qkd_attn_cal_gen_r18 #(.G3S2(1), .RX_CMD(2), .TX_SHIFT(1), .SERVICE_END(1777), .D_QK(255), .D_RL(511), .F_DLY(127), .STATUS_DELAY(STATUS_DELAY), .ZB_ADD(ZB_ADD), .MUT(MUT))
         u_attn_cal (.ck(ck), .rst_n(rst_n), .cfg_x(cfg_x), .cfg_cal({attn_cal__cfg_cal__0, attn_cal__cfg_cal__1, attn_cal__cfg_cal__2}),
         .go(attn_cal__go), .ctx_t(attn_cal__ctx_t), .epoch(attn__authority_epoch), .cal(w_attn_cal__cal), .rx_cmd(w_attn_cal__rx_cmd),
         .tx_first(w_attn_cal__tx_first), .end_age(w_attn_cal__end_age), .cal_epoch(), .done(), .valid(), .fault());
@@ -304,14 +304,14 @@ module qkd_kvs_attn_fl_r18 #(parameter integer MUT=0, parameter integer RETIRE_S
     output wire attn__tx_valid, output wire [547:0] attn__tx_payload, output wire [30:0] pvst, output wire [64:0] pvfst,
     output wire [164:0] ahs, output wire [536:0] prg,
     output wire [47:0] acal_WS, output wire [47:0] acal_WN, output wire [47:0] acal_ES, output wire [47:0] acal_EN,
-    output wire [7:0] arh, input wire [108:0] i_ctl,
+    output wire [7:0] arh, input wire [109:0] i_ctl,
     input wire [90:0] cfg_x                                    // hub_C boot fields, as qkd_attn_cal_gen_r18
 );
     localparam integer NIS = 24;
     wire [533:0] fl_land__fin;
     ot_pin_land #(.W(534), .LAT(1), .MUT(0)) u_fl_land_fin (.clk(ck), .d(fin), .q(fl_land__fin));
-    wire [108:0] fl_land__i_ctl;
-    ot_pin_land #(.W(109), .LAT(1), .MUT(0)) u_fl_land_i_ctl (.clk(ck), .d(i_ctl), .q(fl_land__i_ctl));
+    wire [109:0] fl_land__i_ctl;
+    ot_pin_land #(.W(110), .LAT(1), .MUT(0)) u_fl_land_i_ctl (.clk(ck), .d(i_ctl), .q(fl_land__i_ctl));
     (* keep = "true", dont_touch = "true" *) reg [NIS-1:0] fl_iss_c;
     always @(posedge ck) fl_iss_c <= {NIS{i_ctl[34]}};
     (* keep = "true", dont_touch = "true" *) reg [2:0] fl_run_c;

@@ -11,5 +11,8 @@ run(){ w=$1; shift; d=$o/c$(echo "$*" | tr -dc A-Z0-9-); mkdir -p "$d"
 { run PASS & run PASS -GLAG=126 -GPAD=300 & run PASS -GADD=100 & run PASS -GADD=259 -GPAD=500 & run PASS -GADD=259 -GLAG=145 -GPAD=511 & run PASS -GADD=259 -GLAG=145 -GPAD=0 &
   run FAIL -GLAG=126 -GPAD=300 -GMUT=9 & run FAIL -GADD=100 -GMUT=10 & run FAIL -GPAD=300 -GMUT=11 & run PASS -GZA=83 -GPAD=200 & run PASS -GZA=255 -GD=255 -GF=127 -GPAD=1000 -GLAG=145 & run FAIL -GZA=83 -GPAD=200 -GMUT=12 &
   run PASS -GXA=69 -GZA=127 -GD=255 -GF=55 -GLAG=149 -GPAD=576 -GPG=176 & run PASS -GLAG=-90 -GPAD=100 -GPG=700 & run PASS -GLAG=-300 -GXA=1000 -GZA=1000 -GPAD=1023 & run PASS -GQ=0 -GD=0 -GF=1 &
-  run FAIL -GXA=69 -GPAD=200 -GMUT=13 & run FAIL -GPG=700 -GPAD=100 -GMUT=15 & run FAIL -GD=0 -GMUT=16 & wait; } > "$o/res.txt"
-cat "$o/res.txt"; g=$(grep -c '^ok' "$o/res.txt"); [ "$g" = 19 ] && echo "ATTN_CAL_R18 ALL PASS 19/19" || { echo "ATTN_CAL_R18 ALL FAIL $g/19"; exit 1; }
+  run FAIL -GXA=69 -GPAD=200 -GMUT=13 & run FAIL -GPG=700 -GPAD=100 -GMUT=15 & run FAIL -GD=0 -GMUT=16 &
+  run PASS -GD=339 -GPAD=576 & run FAIL -GD=339 -GPAD=576 -GMUT=17 &
+  run PASS -GADD=504 -GOFF=84 -GLAG=149 -GF=55 -GPAD=821 & run PASS -GADD=504 -GOFF=84 -GLAG=149 -GF=55 -GPAD=1023 & run PASS -GD=511 -GADD=511 -GOFF=522 -GLAG=511 -GF=127 -GPAD=1023 &
+  run FAIL -GADD=504 -GOFF=84 -GERR=1 -GLAG=149 -GF=55 -GPAD=821 & run FAIL -GADD=504 -GOFF=84 -GERR=-1 -GLAG=149 -GF=55 -GPAD=821 & wait; } > "$o/res.txt"
+cat "$o/res.txt"; g=$(grep -c '^ok' "$o/res.txt"); [ "$g" = 26 ] && echo "ATTN_CAL_R18 ALL PASS 26/26" || { echo "ATTN_CAL_R18 ALL FAIL $g/26"; exit 1; }
