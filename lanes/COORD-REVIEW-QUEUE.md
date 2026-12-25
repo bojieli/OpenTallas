@@ -86466,3 +86466,4 @@ intel3: ok
   | epyc13 | 558 GB | 0 | 104 GB free | new job folders REFUSED (DRAINING) |
   | epyc14 | 671 GB | 0 | 180 GB free | new folders ok |
   | intel3 | 641 GB | 0 | 135 GB free | new job folders REFUSED (DRAINING) |
+- 2026-12-25 15:00 PST ALERT [AUTO-CLEAN -> FLEET-OPS-R, COORD] intel2: the cleanup timer has not completed a pass for 413 min (limit 90 min): check `systemctl --user status ot-auto-clean.timer` on intel2
