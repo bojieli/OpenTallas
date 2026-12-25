@@ -919,6 +919,104 @@ def bk_drain_consumed(die, payload186):
     return (payload186 & 0xFF) == (BK_SEL_UID if uid is None else uid) and (payload186 >> 8) & 7 == 1
 
 
+def norm_leaf_waits(die, prog, sub, plan_sha256, all_slices, bound=False):
+    """solve and enter the waits of the leaves for the norm this programme issues; the arrivals are the bound plan's own counts"""
+    from layer_prog import leaf_wait as LW
+    doc = LW.load()
+    if doc is None:
+        if bound:
+            raise ValueError('OT_S81_SLICE_ARRIVALS=none: a programme for a bound plan needs the arrivals of that plan')
+        return dict(status='NONE', note='waits 0; collisions at the slice routers not checked')
+    if all_slices:
+        from layer_prog import norm_quant as NQT
+        roots, _ = NQT.predicted_edges(dict(events=prog.events), die, 0)       # delivery stages are part of finish_to_rb
+    else:
+        roots = {sub['slice']: math.ceil(sub['rstd'])}      # one slice: only the distances between its own leaves count
+    named = {}
+    for inst in die.slices():
+        n = [x for x in (inst, inst[2:] if inst.startswith('u_') else inst) for x in (x, x + '_C') if x in doc.get('slices', {})]
+        if len(n) != 1:
+            raise ValueError(f'{inst}: no entry in the slice arrivals')
+        named[inst] = n[0]
+    by_inst = {v: k for k, v in named.items()}
+    local = dict(doc, slices={by_inst.get(n, n): s for n, s in doc['slices'].items()},
+                 **{f: {'>'.join(by_inst.get(x, x) for x in k.split('>')): v for k, v in (doc.get(f) or {}).items()} for f in ('ring', 'vpair')})
+    for inst, name in named.items():
+        if die.slices()[inst]['sid'] != doc['slices'][name].get('sid'):
+            raise ValueError(f'{inst}: the slice arrivals give another sid')
+    in_list = 'OT_S81SL_RBWAIT' in SELECTED_DEFINES
+    if any(bool(s.get('rb_wait_bits')) is not in_list for s in doc['slices'].values()):
+        raise ValueError(f'OT_S81SL_RBWAIT is {"" if in_list else "not "}in the selected define list, the slice arrivals say otherwise')
+    start = {i: e + LW._int(doc['slices'][named[i]].get('finish_to_rb'), i + ' finish_to_rb') for i, e in roots.items()}
+    others, cmds = [], {}
+    for e in prog.events:                       # vs streams (QB / SW -> vq): the second source at a slice router
+        m = re.fullmatch(r'(.+)\.leaf(\d)\.vs', str(e.get('inst')))
+        op = str(e.get('tag', '')).rsplit('.', 1)[-1]
+        if not m or e.get('kind') != 'VS' or op not in LW.VS_STREAM:
+            continue
+        inst, k = m.group(1), int(m.group(2))
+        at = math.ceil(e['issue'] + ctl_path(die, inst)['edges'])
+        cmds.setdefault((inst, e['tag']), []).append((k, op, at))
+        dur = int(re.search(r'busy until (\d+)', e['payload']).group(1)) - e['issue']
+        others.append(LW.vs_window(inst, local['slices'][inst], k, at, dur, BEAT['rstd_to_xq']))
+    for (inst, tag), c in cmds.items():
+        bad = LW.vs_stream_conflicts(local['slices'][inst], c)
+        if bad:
+            raise ValueError(f'{inst} {tag}: two leaves meet at the slice router: {bad[0]}')
+    r = LW.apply(prog, local, plan_sha256, start, (ENG['VN'], ENG['VS']), others=others)
+    skew = {i: [a - b for a, b in zip(local['slices'][i]['rb_to_router'], local['slices'][i]['cmd_to_router'])] for i in start}
+    return dict(r, status='SOLVED', rb_edge=start, slices=len(start), rb_after_cmd=skew)
+
+
+def norms_without_date(ops, which, bound):
+    """the norms of a layer this programme does not issue: their distance to the neighbours at u_vq is unknown, a bound programme stops"""
+    out = sorted({o['op'] for o in ops if re.search(r'(^|\.)(attn|ffn)\.quant$', o['op'])} - {f'{which}.quant'})
+    if out and bound:
+        raise ValueError(f'no date for {", ".join(out)}: the distance of its vectors at u_vq is unknown')
+    return out
+
+
+def vq_mode_check(die, prog, sub, leaf_waits):
+    """stop when a command sets the u_vq mode of a leaf while the vector before it is still being sent (leaf_wait.vq_mode_conflicts).
+    The hardware does not check it.  The waits delay the norm of a leaf, the next command stays where it is"""
+    from layer_prog import leaf_wait as LW
+    rb = leaf_waits.get('rb_edge') or {sub['slice']: math.ceil(sub['rstd'])}
+    by_sid = {v['sid']: (n, math.ceil(ctl_path(die, n)['edges'])) for n, v in die.slices().items()}
+    end = {(str(e['inst']), e['issue']): int(re.search(r'busy until (\d+)', e['payload']).group(1))
+           for e in prog.events if e.get('kind') == 'VS' and 'busy until' in str(e.get('payload'))}
+    vec = {}
+    for r in prog.rows:
+        t = prog.templates[r['tix']]
+        op = t >> 26 & 15
+        norm, quant = op in (5, 7), op == 9 or (op == 8 and t >> (26 + 32 + 11) & 1)
+        if r['eng'] not in (ENG['VN'], ENG['VS']) or t >> 16 & 31 or not (norm or quant):
+            continue
+        for sid in (i for i in range(16) if t >> i & 1):
+            inst, lat = by_sid[sid]
+            for k in (k for k in range(5) if t >> (21 + k) & 1):
+                at, v = r['issue'] + lat, vec.setdefault((inst, k), [])
+                if norm:            # one norm per slice is priced; the end of any other is unknown
+                    if inst in rb and not any(x[3] for x in v):
+                        last = rb[inst] + leaf_waits.get('waits', {}).get(inst, [0] * 5)[k] + BEAT['rstd_to_y0'] + 7 + \
+                            leaf_waits.get('rb_after_cmd', {}).get(inst, [0] * 5)[k]
+                    else:
+                        last = None
+                else:
+                    if (f'{inst}.leaf{k}.vs', r['issue']) not in end:
+                        raise ValueError(f'{inst} leaf {k}: no end known for {r.get("what")}')
+                    last = end[f'{inst}.leaf{k}.vs', r['issue']] + lat
+                v.append((at, last, str(r.get('what')), norm))
+    for (inst, k), v in vec.items():
+        v.sort(key=lambda x: x[0])
+        if any(x[1] is None for x in v[:-1]):
+            raise ValueError(f'{inst} leaf {k}: a command follows a norm whose end is not known')
+    bad = LW.vq_mode_conflicts({key: [x[:3] for x in v if x[1] is not None] + [(x[0], x[0], x[2]) for x in v if x[1] is None]
+                                for key, v in vec.items()})
+    if bad:
+        raise ValueError(f'{len(bad)} u_vq mode conflicts, first: {bad[0]}')
+    return dict(leaves=len(vec), vectors=sum(map(len, vec.values())))
+
+
 def row_ctl_events(die, prog):
     """LB2-S81/EVENTS: every V calendar row (engine VN / VS) puts its CTL template on the slice control plane: the beat
     arrives at each slice of its slice mask (on the engine's tier) at issue + ctl_path edges, on the ctl_path entry port.
@@ -1381,6 +1479,13 @@ def compile_layer(layer, out, tree, sl='s_0S', smoke=True, workload=None, fixtur
         else:
             sub['entry_norm'] = norm_nx.emit(die, prog, sub, fixtures,
                                              [e['cycle'] for e in prog.events if e['kind'] == 'CTL'], entry_engram_inputs)
+    if sub is not None:
+        # waits per leaf in front of the norm broadcast (layer_prog/leaf_wait.py); 'none' = all 0, recorded as unchecked
+        plan_sha = sha256(xmid_plan) if bound_data is not None else sha256(tree / 'results/arch/s81_dv_1016/p4l/plan.json')
+        real = bound_data is not None and not bound_data.get('diagnostic', False)
+        sub['leaf_waits'] = norm_leaf_waits(die, prog, sub, plan_sha, entry_norm == 'all', bound=real)
+        sub['vq_mode'] = dict(vq_mode_check(die, prog, sub, sub['leaf_waits']), layer_change='UNKNOWN',
+                              norms_without_date=norms_without_date(sched['ops'], qop['op'].rsplit('.', 1)[0], real))
     # a finish-core go that would cut off the Engram totals before it stops here (the core itself raises no fault)
     from layer_prog.xfin_go import check as xfin_go_check
     eng_go_limits = xfin_go_check(prog)
