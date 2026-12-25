@@ -7903,6 +7903,8 @@ def cmd_bind(a):
         print(f"bind: WARN BIND_STREAM off ({type(exc).__name__}: {exc})", flush=True)
     B.uniform_inner()
     B.regen_params()
+    import kv_guard_link_check as KGL           # after the leaf parameters: the values the bound RTL gets
+    B.errors.extend(KGL.errors(B))
     try:
         B.position_bank_layout = PB.layout(B)
     except ValueError as exc:
