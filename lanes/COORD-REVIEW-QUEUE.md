@@ -106507,3 +106507,5 @@ intel3: ok
 - 2026-12-24 22:14 PST DONE 22:13 hourly: 655 any / 501 current (+0 / +0 vs 21:05). VIS-COVERAGE: 413/520 types with a verdict (79%); PROBE-PASS 12 [-> COORD] commit rc=0. cur/any delta shown vs previous hour.
 - OPS-LANE 22:14 PST trend: epyc10 scratch2 152206 MB (floor 50 GB), epyc14 scratch2 345339 MB (floor 150 GB).
 - OPS-LANE 22:15 PST trend: intel3 scratch2 107490 MB.
+- 2026-12-24 22:17 PST ALERT [VIEW-CANARY -> COORD, QC-HEAD-LANE, QC-PUB] 1 counted child view(s) have no live copy at any staged path (kits that bind them fail INFRA-VIEW-MISSING): qwen_compute/qfd_dv_s5_sc2_leaf_dn0
+  [redirect] QC-HEAD-LANE -> QC-PUB (dead lane per LIVE-LANES.tsv; die integrator)
