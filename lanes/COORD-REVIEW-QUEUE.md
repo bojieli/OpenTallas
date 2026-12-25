@@ -86586,3 +86586,4 @@ intel3: ok
 - 2026-12-25 15:42 PST [PLACE-S81-LEAF watch] LIVE
 - 2026-12-25 15:43 PST DIED [hub-coord] ot-run oth-ubuntu-860398-1798224910 on tolerant-swine: rc=1 after 17305 s, ended 15:43:32, log /srv/opentallas-scratch2/claude/hub-coord/lanes/evidence/OPEN-BOARD/S81-COL-1225/run/mdm_clac068e56.log, cmd: --mem 55 --threads 16 --disk 5 --dir /srv/opentallas-scratch2/claude/S81-COL-WAVE/mem/job_clac --hosts intel2 -- bash /srv/opentallas-scratc | class=DESIGN-FAIL cause=MDRC 15:43:32 clac068e56 EXIT 1
 - OPS-LANE 15:43 PST trend: epyc10 scratch2 184621 MB (floor 50 GB), epyc14 scratch2 183565 MB (floor 150 GB).
+- 2026-12-25 15:45 PST ALERT [AUTO-CLEAN -> FLEET-OPS-R, COORD] intel2: the cleanup timer has not completed a pass for 458 min (limit 90 min): check `systemctl --user status ot-auto-clean.timer` on intel2
