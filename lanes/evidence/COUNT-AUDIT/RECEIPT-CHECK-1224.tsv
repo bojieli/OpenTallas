@@ -1,0 +1,191 @@
+# COUNT-AUDIT 12-24 read-only: receipt check of the 189 counted HEAD/QC units from the counted signed record (route.binding); receipt files on other hosts not re-read. 0-byte rpt = sha e3b0c442. 'no receipt' = record carries only the flow's own DRC report number.
+die	unit	record12	counted_sha12	route_state	receipt_files_in_record	receipt_odb==counted	drc_rpt_size	measured_or_reused	loadbox_drc_truth_on_counted_sha	receipt_path_or_source	record_source
+HEAD	hd_ctl	787a60c16d8b	2504eecda99a	BOUND-RECEIPT	yes	yes	0 bytes (sha e3b0c442)	measured on these bytes (receipt names this sha)	no	ntallas-scratch2/claude/SIGN-HQ-DRC/hdctl_arma/base/route_binding.json	store
+HEAD	hd_ctl_e	3d80ec4b7ac4	a350408a6122	flow-report	NO	n/a	n/a	no receipt: flow DRC report only	no	5_2_route.json	store
+HEAD	hd_ctl_n	8d2cb5297815	00c6f465f52b	BOUND-RECEIPT	yes	yes	0 bytes (sha e3b0c442)	measured on these bytes (receipt names this sha)	no	tallas-scratch2/claude/SIGN-HEAD/hd_ctl_n_p/sob_new/route_binding.json	store
+HEAD	hd_host_e	949fb7abdd96	3bc2808210f1	flow-report	NO	n/a	n/a	no receipt: flow DRC report only	no	5_2_route.json	store
+HEAD	hd_host_n	bac76b8b7c35	0bde47c08347	UNRESOLVED record								
+HEAD	hd_host_w	9f68213331c5	babf48a7ce59	BOUND-RECEIPT	yes	yes	0 bytes (sha e3b0c442)	measured on these bytes (receipt names this sha)	no	ch2/claude/HEAD-REBUILD/hd_host_w/armA_move/sobase2/route_binding.json	store
+HEAD	hd_lep0N_w	291a1d543735	3f2844b7b7be	BOUND-RECEIPT	yes	yes	0 bytes (sha e3b0c442)	measured on these bytes (receipt names this sha)	no	o327/eco_hold2/so_run/results/HEAD-LEP0N/so327/base/route_binding.json	store
+HEAD	hd_mesh	cbcc42596eb3	b995800a32fc	BOUND-RECEIPT	yes	yes	0 bytes (sha e3b0c442)	measured on these bytes (receipt names this sha)	no	ntallas-scratch2/claude/SIGN-HEAD/mesh_b995/sobase4/route_binding.json	store
+HEAD	hd_mesh_e	2a90da9d759b	19b42862ae4e	BOUND-RECEIPT	yes	yes	0 bytes (sha e3b0c442)	measured on these bytes (receipt names this sha)	no	s-scratch2/claude/AUTO-CLOSE/resign_mesh_e_eco/base/route_binding.json	store
+HEAD	hd_serdes	21e7976d0978	7853e16df296	BOUND-RECEIPT	yes	yes	0 bytes (sha e3b0c442)	measured on these bytes (receipt names this sha) ; text hints reuse: NOT a route of this database: the DRC report of a41b4bf960df's route, reused for	no	-scratch2/claude/AUTO-CLOSE/resign_serdes_7853/base/route_binding.json	store
+HEAD	hd_spn	cf6d3b63a6a6	be95616542fa	BOUND-RECEIPT	yes	yes	nonzero	measured on these bytes (receipt names this sha)	no	entallas-scratch2/claude/HEAD-DRC-FIX/rr_spn/sobase/route_binding.json	store
+HEAD	hd_spn_end	14ff36568e4b	566345b0a030	BOUND-RECEIPT	yes	yes	0 bytes (sha e3b0c442)	measured on these bytes (receipt names this sha)	no	ntallas-scratch2/claude/HEAD-DRC-FIX/hse5t_9/sobase/route_binding.json	store
+HEAD	hd_spn_eshim_rx	ad9b8d26bcdd	cce5171cc52d	BOUND-RECEIPT	yes	yes	0 bytes (sha e3b0c442)	measured on these bytes (receipt names this sha)	no	ds/eco/so_run/results/asap7/dp_hd_spn_eshim_rx/base/route_binding.json	store
+HEAD	hd_spn_eshim_tx	30e8ca3b116b	e430faed255b	flow-report	NO	n/a	n/a	no receipt: flow DRC report only	no	5_2_route.json	store
+HEAD	hd_spn_wshim_rx	d63822689b24	2876fb6bb389	BOUND-RECEIPT	yes	yes	0 bytes (sha e3b0c442)	measured on these bytes (receipt names this sha)	no	ds/eco/so_run/results/asap7/dp_hd_spn_wshim_rx/base/route_binding.json	store
+HEAD	hd_spn_wshim_tx	eb868f24a7b7	6123686adf0f	flow-report	NO	n/a	n/a	no receipt: flow DRC report only	no	5_2_route.json	store
+HEAD	hd_st_k5	453211a09479	db22e890b443	flow-report	NO	n/a	n/a	no receipt: flow DRC report only	no	5_2_route.json	store
+HEAD	hd_st_m	46bd8815b9a7	3a540500bed0	BOUND-RECEIPT	yes	yes	0 bytes (sha e3b0c442)	measured on these bytes (receipt names this sha)	no	_pads/eco/so_run/results/AUTO-CLOSE/st_m_stage/base/route_binding.json	store
+HEAD	hd_st_n3_transit	52aba0e8cf78	1835e54c14a4	flow-report	NO	n/a	n/a	no receipt: flow DRC report only	no	5_2_route.json	store
+HEAD	hd_st_n3_turn	a89dcd4a6bed	162aa24a3d18	BOUND-RECEIPT	yes	yes	nonzero	measured on these bytes (receipt names this sha)	no	ntallas-scratch2/claude/HEAD-DRC-FIX/rr_stn3/sobase/route_binding.json	store
+HEAD	hd_st_n4	d7513fa999da	112bac378925	flow-report	NO	n/a	n/a	no receipt: flow DRC report only	no	5_2_route.json	store
+HEAD	hd_st_str	7f9e7b37d7dc	1ca61e990b40	flow-report	NO	n/a	n/a	no receipt: flow DRC report only	no	5_2_route.json	store
+HEAD	hd_st_turn	d53e327c3a21	a627f983e54b	BOUND-RECEIPT	yes	yes	0 bytes (sha e3b0c442)	measured on these bytes (receipt names this sha)	no	llas-scratch2/claude/KITLESS-ECO/hd_st_turn/sobase2/route_binding.json	store
+HEAD	hd_tile	6ef148198e94	f64f1cffa6db	BOUND-RECEIPT	yes	yes	0 bytes (sha e3b0c442)	measured on these bytes (receipt names this sha)	yes	e/SIGN-HEAD/tk/eco2/out/so_run/results/tk/eco2/base/route_binding.json	store
+HEAD	hd_turn_a	aed851dbf72f	4a981d6631ad	BOUND-RECEIPT	yes	yes	0 bytes (sha e3b0c442)	measured on these bytes (receipt names this sha)	no	2/claude/SIGN-QC-HEAD-R2/rip/hd_turn_a_1221/sobase2/route_binding.json	store
+HEAD	hd_turn_b	4db00fff9140	5aa3c8cabf9c	BOUND-RECEIPT	yes	yes	0 bytes (sha e3b0c442)	measured on these bytes (receipt names this sha)	no	/i0_pads/eco/so_run/results/asap7/dp_hd_turn_b/base/route_binding.json	store
+HEAD	ot_s81_kp4_dchn	f5e5b38900b9	551189309373	UNRESOLVED record								
+HEAD	ot_s81hd_elemA_cv		8b179951550a	BOUND-RECEIPT	yes	NO 016f78086baf | rptname 016f78086baf	nonzero	REUSED/other db (sha differs)	no	ratch2/claude/SIGN-S81-1222/dsdv_eng_rr_h1/sobase_R/route_binding.json	copy
+HEAD	ot_s81hd_elemB_cv		ec8e457d9732	BOUND-RECEIPT	yes	NO 016f78086baf | rptname 016f78086baf	nonzero	REUSED/other db (sha differs)	no	ratch2/claude/SIGN-S81-1222/dsdv_eng_rr_h1/sobase_R/route_binding.json	copy
+HEAD	ot_s81hd_he_epc	25b50e5049c3	1d9d8d2b865e	BOUND-RECEIPT	yes	yes	0 bytes (sha e3b0c442)	measured on these bytes (receipt names this sha)	no	pentallas-scratch3/claude/HEAD-DRC-FIX/he_so2/base2/route_binding.json	store
+HEAD	ot_s81hd_lep_pair	68e0bd3c34b6	44c8f27e422f	flow-report	NO	n/a	n/a	no receipt: flow DRC report only	no	5_route_drc.rpt	store
+QC	cbf_q00__cl1b5a6458	c07e876b0b2c	c34a34d8e201	BOUND-RECEIPT	yes	yes	0 bytes (sha e3b0c442)	measured on these bytes (receipt names this sha)	no	llas-scratch2/claude/KITLESS-ECO/cbf_q00_m9/sobase2/route_binding.json	store
+QC	cbf_q01	cc12f37ec389	ba8a826d1a4d	FLOW-UNEDITED	NO	yes	n/a	FLOW-UNEDITED	no	5_2_route.json	store
+QC	cbf_q11	00b6a892e1a9	f7e6717e7a4a	FLOW-UNEDITED	NO	yes	n/a	FLOW-UNEDITED	no	5_2_route.json	store
+QC	cbn_q00__cld7bf7197	d7ab07039b1f	a3f3e72c8116	FLOW-UNEDITED	NO	yes	n/a	FLOW-UNEDITED	no	5_2_route.json	store
+QC	cbn_q01__cld9ff4c40	b1fdbe0d066b	cebe1f666110	BOUND-RECEIPT	yes	yes	0 bytes (sha e3b0c442)	measured on these bytes (receipt names this sha)	no	co/so_run/results/asap7/dp_cbn_q01__cld9ff4c40/base/route_binding.json	store
+QC	cbn_q01__cldd6ea846	32384c818cc6	666e79b70ea7	FLOW-UNEDITED	NO	yes	n/a	FLOW-UNEDITED	no	5_2_route.json	store
+QC	cbn_q11__cl49ae4555	22a6e088994a	9d13c03eed0d	RECHECKED	NO	yes	0 bytes (sha e3b0c442)	RECHECKED	no	fers from the router DB (tech): check_drc added 0 markers, 0 open nets	store
+QC	cbx_q10__cl89936551_h	a905e21cab85	e30c31447553	FLOW-UNEDITED	NO	yes	n/a	FLOW-UNEDITED	no	5_2_route.json	store
+QC	coll_ft__cl78c7b300	477ac1a439f3	31f31d5c3f20	BOUND-RECEIPT	yes	yes	0 bytes (sha e3b0c442)	measured on these bytes (receipt names this sha)	no	PAIR2/eol1217/coll_ft__cl78c7b300/m9a1/rebuilt/base/route_binding.json	store
+QC	coll_ft__cla4a25d77	ceefdffc5bd9	c8760043925c	FLOW-UNEDITED	NO	yes	n/a	FLOW-UNEDITED	yes	5_2_route.json	store
+QC	coll_ftm	0f1d5b026323	f7e5e165a742	flow-report	NO	n/a	n/a	no receipt: flow DRC report only	no	5_2_route.json	store
+QC	coll_ftn	1fd2c9326b65	08d954a4d337	flow-report	NO	n/a	n/a	no receipt: flow DRC report only	no	5_2_route.json	store
+QC	coll_n	312ae84ad1cb	35798622b3a6	flow-report	NO	n/a	n/a	no receipt: flow DRC report only	no	5_2_route.json	store
+QC	coll_s	25c5a5e933aa	58d05a2d1e29	flow-report	NO	n/a	n/a	no receipt: flow DRC report only	no	5_2_route.json	store
+QC	native59	76f84a8df215	c9a484041d47	BOUND-RECEIPT	yes	yes	nonzero	measured on these bytes (receipt names this sha)	no	-scratch2/claude/SIGN-QC-REST/native59_trim/so/base/route_binding.json	store
+QC	ot_coll_fold_slice	2e2469166b50	182b8bf904a9	flow-report	NO	n/a	n/a	no receipt: flow DRC report only	no	5_2_route.json	store
+QC	qc_cland_w515_n_d8_local32_codex	6dac8931206a	395b61bb6c66	UNRESOLVED record								
+QC	qc_cland_w515_n_d8_nb_codex	0575e2612707	de26bc1017ae	flow-report	NO	n/a	n/a	no receipt: flow DRC report only	no	5_2_route.json	store
+QC	qc_cland_w515_n_d8_rsf_codex	c0ffb5d30fbb	214a7e3e12bd	flow-report	NO	n/a	n/a	no receipt: flow DRC report only	no	5_2_route.json	store
+QC	qc_cland_w517_s_d4_bci00_codex	4d26e9ad57a3	490eda320d4e	flow-report	NO	n/a	n/a	no receipt: flow DRC report only	no	5_2_route.json	store
+QC	qc_cland_w517_s_d4_bci10_codex	ade573b51f0d	adefc742cfcd	flow-report	NO	n/a	n/a	no receipt: flow DRC report only	no	5_2_route.json	store
+QC	qfd_dv_s5_ctl_repair4_leaf	9fe3e4f8eb20	4a7cfd4f3e83	BOUND-RECEIPT	yes	yes	0 bytes (sha e3b0c442)	measured on these bytes (receipt names this sha)	no	N-QC-HEAD-R2/sta_ho/qfd_dv_s5_ctl_repair4_leaf/base/route_binding.json	store
+QC	qfd_dv_s5_red2_leaf	1122586a813b	468d77ec169e	flow-report	NO	n/a	n/a	no receipt: flow DRC report only	no	5_2_route.json	store
+QC	qfd_dv_s5_sc2_leaf	5a101fddc5a8	09dbfae5cdcd	flow-report	NO	n/a	n/a	no receipt: flow DRC report only	no	5_2_route.json	store
+QC	qfd_dv_s5_sc2_leaf_dn0	3cc7c2b57fdb	637aa27a7f9f	flow-report	NO	n/a	n/a	no receipt: flow DRC report only	no	5_2_route.json	store
+QC	qfd_dv_s5_sc2_leaf_up0	addfb9342185	974b11c41536	flow-report	NO	n/a	n/a	no receipt: flow DRC report only	no	5_2_route.json	store
+QC	qfd_dv_s5_su8_rst3	429b350f9cd2	db3f2140b672	flow-report	NO	n/a	n/a	no receipt: flow DRC report only	no	5_2_route.json	store
+QC	qfd_dv_s8_crh_rp1	b3ceccd8febb	a6f9421e0a6d	UNBOUND	NO	yes	n/a	UNBOUND	no	5_2_route.json	store
+QC	qfd_dv_s8_station_tail1_h15_n9_s11_bt3	60f023663eb2	2e448249c932	BOUND-RECEIPT	yes	yes	0 bytes (sha e3b0c442)	measured on these bytes (receipt names this sha)	no	l1_h15_n9_s11_bt3/sourcecheck/verified/base/signoff_input/signoff.json	store
+QC	qfd_dv_s8_station_tail1_h16_n9_s11_bt3	5cd3adcf0e6f	efc7816ca503	RECHECKED	NO	yes	0 bytes (sha e3b0c442)	RECHECKED	no	fers from the router DB (nets): check_drc added 0 markers, 0 open nets	store
+QC	qfd_dv_s8_station_tail1_h17_n7_s8_bt3	ee73e5d1171c	c69d4268f0d7	BOUND-RECEIPT	yes	yes	0 bytes (sha e3b0c442)	measured on these bytes (receipt names this sha)	no	v_s8_station_tail1_h17_n7_s8_bt3/sourcecheck/repair/route_binding.json	store
+QC	qfd_dv_s8_station_tail1_h17_n9_s10_bt3	4ab3d2e7db85	c6f80412a2d8	BOUND-RECEIPT	yes	yes	0 bytes (sha e3b0c442)	measured on these bytes (receipt names this sha)	no	_s8_station_tail1_h17_n9_s10_bt3/sourcecheck/repair/route_binding.json	store
+QC	qfd_dv_s8_tap_bounded		790e3201db00	BOUND-RECEIPT	yes	NO 016f78086baf | rptname 016f78086baf	nonzero	REUSED/other db (sha differs)	no	ratch2/claude/SIGN-S81-1222/dsdv_eng_rr_h1/sobase_R/route_binding.json	copy
+QC	qfd_dv_s8x_btab	d3e0ce129114	aba225c442d9	BOUND-RECEIPT	yes	yes	0 bytes (sha e3b0c442)	measured on these bytes (receipt names this sha)	no	atch2/claude/SIGN-QC-QFD/qfd_dv_s8x_btab/rep/sobase/route_binding.json	store
+QC	qfd_dv_s8x_prog	1756e1285b37	66fba7457844	flow-report	NO	n/a	n/a	no receipt: flow DRC report only	no	5_2_route.json	store
+QC	qfd_dv_s8x_vmr	dfecc3725a27	4c6148c307af	flow-report	NO	n/a	n/a	no receipt: flow DRC report only	no	5_2_route.json	store
+QC	qfd_qc_su_lane_w_l0	4dc9cb3e2bca	e8bdca2ee03a	flow-report	NO	n/a	n/a	no receipt: flow DRC report only	no	5_2_route.json	store
+QC	qfd_qc_su_lane_w_l1	9ebdfb0cb497	a2b1791919d3	flow-report	NO	n/a	n/a	no receipt: flow DRC report only	no	5_2_route.json	store
+QC	qfd_qc_su_lane_w_l2	37aae89dc162	88ed5c607e68	flow-report	NO	n/a	n/a	no receipt: flow DRC report only	no	5_2_route.json	store
+QC	qfd_qc_su_lane_w_l3	54c607cfa39a	71b7774d9cdb	flow-report	NO	n/a	n/a	no receipt: flow DRC report only	no	5_2_route.json	store
+QC	qfd_qc_su_lane_w_l4	17914ea37794	b679baa414c5	flow-report	NO	n/a	n/a	no receipt: flow DRC report only	no	5_2_route.json	store
+QC	qfd_qc_su_lane_w_l5	fb7286d5c2ce	a9b3f61a406d	flow-report	NO	n/a	n/a	no receipt: flow DRC report only	no	5_2_route.json	store
+QC	qfd_qc_su_lane_w_l6	aff65014b60a	1e3fb02dcaea	flow-report	NO	n/a	n/a	no receipt: flow DRC report only	no	5_2_route.json	store
+QC	qfd_qc_su_lane_w_l7	a3eb8bd08900	e779126ba032	flow-report	NO	n/a	n/a	no receipt: flow DRC report only	no	5_2_route.json	store
+QC	qfd_tile_nl_a0c	f480e55f40e5	2fa6fa0a9c21	UNRESOLVED record								
+QC	sle_cland_w120_s_s3		26712989e610	BOUND-RECEIPT	yes	NO 016f78086baf | rptname 016f78086baf	nonzero	REUSED/other db (sha differs)	no	ratch2/claude/SIGN-S81-1222/dsdv_eng_rr_h1/sobase_R/route_binding.json	copy
+QC	sle_cland_w2104_s_s34	b9d114112a5d	346edbc718db	UNRESOLVED record								
+QC	sle_cland_w257_e_s6		5175e2cf48c7	BOUND-RECEIPT	yes	NO 016f78086baf | rptname 016f78086baf	nonzero	REUSED/other db (sha differs)	no	ratch2/claude/SIGN-S81-1222/dsdv_eng_rr_h1/sobase_R/route_binding.json	copy
+QC	sle_cland_w269_w_s6		b2e5faccabc3	BOUND-RECEIPT	yes	NO 016f78086baf | rptname 016f78086baf	nonzero	REUSED/other db (sha differs)	no	ratch2/claude/SIGN-S81-1222/dsdv_eng_rr_h1/sobase_R/route_binding.json	copy
+QC	sle_cland_w2_e_200	d8f3f5253a17	d300246f8720	flow-report	NO	n/a	n/a	no receipt: flow DRC report only	no	5_2_route.json	store
+QC	sle_cland_w457_e_s9	c2ee9e194962	dbc8f86a87b7	UNRESOLVED record								
+QC	sle_cland_w457_s_s9		30dbd2e88292	BOUND-RECEIPT	yes	NO 016f78086baf | rptname 016f78086baf	nonzero	REUSED/other db (sha differs)	no	ratch2/claude/SIGN-S81-1222/dsdv_eng_rr_h1/sobase_R/route_binding.json	copy
+QC	sle_cland_w515_n	5bf5637fb962	205980c56fa4	flow-report	NO	n/a	n/a	no receipt: flow DRC report only	no	5_2_route.json	store
+QC	sle_cland_w515_n_300	12433d50081a	2e19de443f80	flow-report	NO	n/a	n/a	no receipt: flow DRC report only	no	5_2_route.json	store
+QC	sle_cland_w515_n_301	d14231ba9d55	2a8cf1b9ce6c	flow-report	NO	n/a	n/a	no receipt: flow DRC report only	no	5_2_route.json	store
+QC	sle_cland_w515_s_200	8f7fc14cb962	c2ab3f6d9990	flow-report	NO	n/a	n/a	no receipt: flow DRC report only	no	5_2_route.json	store
+QC	sle_cland_w515_s_201	4a07d37b1c94	98a58c711347	BOUND-RECEIPT	yes	yes	0 bytes (sha e3b0c442)	measured on these bytes (receipt names this sha)	no	2/claude/QC-SWEEP-FIX/sle_cland_w515_s_201/new_base/route_binding.json	store
+QC	sle_cland_w517_n_200	e41f1d4f04b1	ee80414b943d	BOUND-RECEIPT	yes	yes	0 bytes (sha e3b0c442)	measured on these bytes (receipt names this sha)	no	opentallas-scratch2/claude/QC-DRC-REPAIR/u2/ov_new2/route_binding.json	store
+QC	sle_cland_w517_n_s10		dfa901519e28	BOUND-RECEIPT	yes	NO 016f78086baf | rptname 016f78086baf	nonzero	REUSED/other db (sha differs)	no	ratch2/claude/SIGN-S81-1222/dsdv_eng_rr_h1/sobase_R/route_binding.json	copy
+QC	sle_cland_w517_n_s10_1		d252a0b34577	BOUND-RECEIPT	yes	NO 016f78086baf | rptname 016f78086baf	nonzero	REUSED/other db (sha differs)	no	ratch2/claude/SIGN-S81-1222/dsdv_eng_rr_h1/sobase_R/route_binding.json	copy
+QC	sle_cland_w517_n_s10_2	0bd2451dac44	fc082a9674e9	UNRESOLVED record								
+QC	sle_cland_w517_s_300	148a9865806f	367a8fa384c3	flow-report	NO	n/a	n/a	no receipt: flow DRC report only	no	5_2_route.json	store
+QC	sle_cland_w517_s_301	6887937d89db	6b8b334b2fcb	flow-report	NO	n/a	n/a	no receipt: flow DRC report only	no	5_2_route.json	store
+QC	sle_cland_w537_e_s10		46a425d7916a	BOUND-RECEIPT	yes	NO 016f78086baf | rptname 016f78086baf	nonzero	REUSED/other db (sha differs)	no	ratch2/claude/SIGN-S81-1222/dsdv_eng_rr_h1/sobase_R/route_binding.json	copy
+QC	sle_cland_w537_s_s10	815551f90c43	6d023b78b1ab	UNRESOLVED record								
+QC	sle_cland_w537_w_s10	830c97b2a7ef	ce8245d4bec2	UNRESOLVED record								
+QC	sle_cland_w653_w_s12		607df2b4b8d9	BOUND-RECEIPT	yes	NO 016f78086baf | rptname 016f78086baf	nonzero	REUSED/other db (sha differs)	no	ratch2/claude/SIGN-S81-1222/dsdv_eng_rr_h1/sobase_R/route_binding.json	copy
+QC	sle_cland_w765_e_200	c1be12d00c8c	ea34fa385307	flow-report	NO	n/a	n/a	no receipt: flow DRC report only	no	5_2_route.json	store
+QC	sle_cland_w767_e_200	0b8cb56d95bc	0da2c80b2048	flow-report	NO	n/a	n/a	no receipt: flow DRC report only	no	5_2_route.json	store
+QC	sle_cland_w94_s_s3		ec9cb20bdffa	BOUND-RECEIPT	yes	NO 016f78086baf | rptname 016f78086baf	nonzero	REUSED/other db (sha differs)	no	ratch2/claude/SIGN-S81-1222/dsdv_eng_rr_h1/sobase_R/route_binding.json	copy
+QC	sle_fe_v3	ca8c2af01ce1	853f68e26085	flow-report	NO	n/a	n/a	no receipt: flow DRC report only	no	5_2_route.json	store
+QC	sle_fw_v1__cl9d029624	6d49f86a0d49	8fd6a4528ae9	BOUND-RECEIPT	yes	yes	0 bytes (sha e3b0c442)	measured on these bytes (receipt names this sha)	no	llas-scratch2/claude/SIGN-QC-SLE/cl9_so14/kit2/base/route_binding.json	store
+QC	sle_fw_v1__clf58b4dfb	2b0f3d7d522a	d4e0e2620c13	BOUND-RECEIPT	yes	yes	0 bytes (sha e3b0c442)	measured on these bytes (receipt names this sha)	no	s-scratch2/claude/SIGN-QC-SLE/fwtrim_so14/kit2/base/route_binding.json	store
+QC	sle_fw_v2__cl69f5e854	740a1361f00d	41e7c7c216ae	BOUND-RECEIPT	yes	yes	nonzero	measured on these bytes (receipt names this sha)	no	-scratch2/claude/SIGN-QC-SLE/fw2trim_so13/kit2/base/route_binding.json	store
+QC	sle_hc0__cl05696ed1	03c5d604402b	bfdb27130423	flow-report	NO	n/a	n/a	no receipt: flow DRC report only	no	5_2_route.json	store
+QC	sle_hc0__cl929603c0__cl38badc56	825e4105f9d2	68fc332d7b0b	flow-report	NO	n/a	n/a	no receipt: flow DRC report only	no	5_2_route.json	store
+QC	sle_hc0__cl929603c0__cl4baa7c9c__pv1c2f9baa__pv48712631	6482948e9250	e105111a9e51	flow-report	NO	n/a	n/a	no receipt: flow DRC report only	no	5_2_route.json	store
+QC	sle_hc0__cl929603c0__cl4baa7c9c__pv1c2f9baa__pv6e886d59	2f9273bc5c71	1d4990767229	flow-report	NO	n/a	n/a	no receipt: flow DRC report only	no	5_2_route.json	store
+QC	sle_hc0__cl929603c0__cl4baa7c9c__pvcaa93304	32da6c3b9dec	69ca93e51952	flow-report	NO	n/a	n/a	no receipt: flow DRC report only	no	5_2_route.json	store
+QC	sle_hc1__cl22c1ff36__pve230954c	369a9d37a733	dfee48886383	flow-report	NO	n/a	n/a	no receipt: flow DRC report only	no	5_2_route.json	store
+QC	sle_hc1__cl22c1ff36__pve289215f	20ad6bea47ef	18a79b2b352d	flow-report	NO	n/a	n/a	no receipt: flow DRC report only	no	5_2_route.json	store
+QC	sle_hc1__cl7d360508__pv77c16c8a	5cc121ea8175	bc7e4f157c58	flow-report	NO	n/a	n/a	no receipt: flow DRC report only	no	5_2_route.json	store
+QC	sle_hc1__cl7d360508__pv97423966	08b742ca653f	2452c9fb3e57	flow-report	NO	n/a	n/a	no receipt: flow DRC report only	no	5_2_route.json	store
+QC	sle_hc2__cl9c4c4509__cl3edce1b8	075969e2b8e1	d85bd668533b	flow-report	NO	n/a	n/a	no receipt: flow DRC report only	no	5_2_route.json	store
+QC	sle_hc2__cl9c4c4509__clf60c5152__pv0d63d22b	b1ae8764a1f8	d5aa45b2a9c9	flow-report	NO	n/a	n/a	no receipt: flow DRC report only	no	5_2_route.json	store
+QC	sle_hc2__cl9c4c4509__clf60c5152__pvcf529cc9	5110ab0102f7	018c9f4950ac	flow-report	NO	n/a	n/a	no receipt: flow DRC report only	no	5_2_route.json	store
+QC	sle_hc2__clcc5e3e61	c33decc6573e	6d612d90ea99	flow-report	NO	n/a	n/a	no receipt: flow DRC report only	no	5_2_route.json	store
+QC	sle_sc_v1__cl115da35f	b2aa7858e3a7	1c4c88463481	flow-report	NO	n/a	n/a	no receipt: flow DRC report only	no	5_2_route.json	store
+QC	sle_sc_v1__cl7479a5ec	2d14307d5c61	120559d9505b	BOUND-RECEIPT	yes	yes	0 bytes (sha e3b0c442)	measured on these bytes (receipt names this sha)	no	2/claude/SIGN-QC-HEAD-R2/sle_sc_v1__cl7479a5ec/base/route_binding.json	store
+QC	sle_sc_v3	b952acb797ae	1d09c5f62d59	BOUND-RECEIPT	yes	yes	0 bytes (sha e3b0c442)	measured on these bytes (receipt names this sha)	no	/i3_pads/eco/so_run/results/asap7/dp_sle_sc_v3/base/route_binding.json	store
+QC	sle_st_a_v1__cl67389ecd	670423244624	19e249e2b0a9	FLOW-UNEDITED	NO	yes	n/a	FLOW-UNEDITED	no	5_2_route.json	store
+QC	sle_st_a_v1__cl989804f6__cl18eece69	e88945f3507e	7bf7521a79f1	BOUND-RECEIPT	yes	yes	0 bytes (sha e3b0c442)	measured on these bytes (receipt names this sha)	no	-SLE/sle_st_a_v1__cl989804f6__cl18eece69__f/sobase2/route_binding.json	store
+QC	sle_st_a_v1__cl989804f6__cled3c1d7b	1494c823688e	d76815d11287	FLOW-UNEDITED	NO	yes	n/a	FLOW-UNEDITED	no	5_2_route.json	store
+QC	sle_st_a_v2__pv30dda31f__pv88773f93	c5d461d8e155	6a8404ddec6b	BOUND-RECEIPT	yes	yes	0 bytes (sha e3b0c442)	measured on these bytes (receipt names this sha)	no	s/asap7/dp_sle_st_a_v2__pv30dda31f__pv88773f93/base/route_binding.json	store
+QC	sle_st_a_v2__pv30dda31f__pvd2ec7769	ac1b24d22927	3d152b307e71	FLOW-UNEDITED	NO	yes	n/a	FLOW-UNEDITED	no	5_2_route.json	store
+QC	sle_st_a_v2__pv4242de79	0d04782e08b9	6f9520954736	BOUND-RECEIPT	yes	yes	0 bytes (sha e3b0c442)	measured on these bytes (receipt names this sha)	no	o_run/results/asap7/dp_sle_st_a_v2__pv4242de79/base/route_binding.json	store
+QC	sle_st_b_v1__pv0e7b1dcc	24752ff0c6a1	341a621d6cba	flow-report	NO	n/a	n/a	no receipt: flow DRC report only	no	5_2_route.json	store
+QC	sle_st_b_v1__pvc5a85fd4__pv7b7fafb4	7c18e9c4cd1c	5dea9380ad5f	flow-report	NO	n/a	n/a	no receipt: flow DRC report only	no	5_2_route.json	store
+QC	sle_st_b_v2__cl14c98df5__pv41c959f3	27844adbbfca	e2093c3e6a3e	flow-report	NO	n/a	n/a	no receipt: flow DRC report only	no	5_2_route.json	store
+QC	sle_st_b_v2__cl14c98df5__pvcd986c42	39272b000b52	5b7479590d7e	flow-report	NO	n/a	n/a	no receipt: flow DRC report only	no	5_2_route.json	store
+QC	sle_st_b_v2__clfde1249e	763660a78f3e	0f32d7f298d5	flow-report	NO	n/a	n/a	no receipt: flow DRC report only	no	5_2_route.json	store
+QC	sle_stm_v1__cl27746664	bb58bc8f462d	aed3309975c8	FLOW-UNEDITED	NO	yes	n/a	FLOW-UNEDITED	no	5_2_route.json	store
+QC	sle_stm_v1__clbe630b9c	2190f022aeb6	2e8d46819a0a	BOUND-RECEIPT	yes	yes	0 bytes (sha e3b0c442)	measured on these bytes (receipt names this sha)	no	/eco/so_run/results/sle_stm_v1__clbe630b9c/kit/base/route_binding.json	store
+QC	sle_stm_v2__cl55be2264	86c7fbf0f700	5b4f03799372	BOUND-RECEIPT	yes	yes	0 bytes (sha e3b0c442)	measured on these bytes (receipt names this sha)	no	results/SIGN-QC-HEAD-R2/sle_stm_v2__cl55be2264/base/route_binding.json	store
+QC	sle_stm_v2__cl7b3062fa	8987c6743584	bac42d695ed4	flow-report	NO	n/a	n/a	no receipt: flow DRC report only	no	5_2_route.json	store
+QC	sle_stm_v3	829b145d5c1e	ccb3c413a6bd	flow-report	NO	n/a	n/a	no receipt: flow DRC report only	no	5_2_route.json	store
+QC	sle_su_l1__clc6d66f5b	823ef975fe1e	290b70f4259f	BOUND-RECEIPT	yes	yes	nonzero	measured on these bytes (receipt names this sha)	no	tallas-scratch2/claude/CLOSURE-QC-S/clc6_pair2/base/route_binding.json	store
+QC	slw_fe_v1__clfe325744__cldb4efe33	71dd34820b4d	fc92725ab1f8	BOUND-RECEIPT	yes	yes	nonzero	measured on these bytes (receipt names this sha)	no	entallas-scratch2/claude/SIGN-QC-SLW/db4g/kitT/base/route_binding.json	store
+QC	slw_fe_v2__clf110fab2	b8ce4bd8305d	17c9dd12fb22	BOUND-RECEIPT	yes	yes	0 bytes (sha e3b0c442)	measured on these bytes (receipt names this sha)	no	v/opentallas-scratch2/claude/QC-TRIM-4/so/fe2/nbase/route_binding.json	store
+QC	slw_fw_v1__clf51c11d8__cl592e3d37	2f63773c6942	7896ec9040ce	BOUND-RECEIPT	yes	yes	0 bytes (sha e3b0c442)	measured on these bytes (receipt names this sha)	no	entallas-scratch2/claude/SIGN-QC-SLW/fw1g/kitT/base/route_binding.json	store
+QC	slw_fw_v2__cl8537f156	422326def281	5697ba96490a	BOUND-RECEIPT	yes	yes	nonzero	measured on these bytes (receipt names this sha)	no	v/opentallas-scratch2/claude/QC-TRIM-4/so/fw3/nbase/route_binding.json	store
+QC	slw_fw_v2__cl8f84514c	0859a5c5f966	5362f9638f7f	BOUND-RECEIPT	yes	yes	nonzero	measured on these bytes (receipt names this sha)	no	/opentallas-scratch2/claude/QC-TRIM-4/so/fw2a/nbase/route_binding.json	store
+QC	slw_fw_v3	28891719fd59	fbd13170f11e	flow-report	NO	n/a	n/a	no receipt: flow DRC report only	no	5_2_route.json	store
+QC	slw_hc0__cl1bc59e1c	3e86e0ff353c	b935e416eb9d	flow-report	NO	n/a	n/a	no receipt: flow DRC report only	no	5_2_route.json	store
+QC	slw_hc0__cl4f54b7a3__pvd0aa3ddc	428df61a733b	1ca656371151	flow-report	NO	n/a	n/a	no receipt: flow DRC report only	no	5_2_route.json	store
+QC	slw_hc0__cl4f54b7a3__pvde134a90	0f523c65246c	ccb472cfa210	flow-report	NO	n/a	n/a	no receipt: flow DRC report only	no	5_2_route.json	store
+QC	slw_hc1__cl3449ea95	5853354cc56c	6013362ae922	flow-report	NO	n/a	n/a	no receipt: flow DRC report only	no	5_2_route.json	store
+QC	slw_hc1__cl68f9248e__cl144ee7b3	617104373995	68f3eb32920f	flow-report	NO	n/a	n/a	no receipt: flow DRC report only	no	5_2_route.json	store
+QC	slw_hc1__cl68f9248e__cle683a076	7890afdf02fa	e845c4d8de76	flow-report	NO	n/a	n/a	no receipt: flow DRC report only	no	5_2_route.json	store
+QC	slw_hc2__cl6bcaba89	6f1171ad0ac2	dce8dc151fbf	BOUND-RECEIPT	yes	yes	0 bytes (sha e3b0c442)	measured on these bytes (receipt names this sha)	no	claude/QC-MARKS-SLW/so/slw_hc2__cl6bcaba89_E_h/base/route_binding.json	store
+QC	slw_hc2__cla3497502__cldc737267	9b59af921542	53c88b7c3c5b	BOUND-RECEIPT	yes	yes	nonzero	measured on these bytes (receipt names this sha)	yes	entallas-scratch2/claude/SIGN-QC-SLW/dc7r/kitT/base/route_binding.json	store
+QC	slw_hc3__clccfc3e6b__pvcca9ff41	ecf891e60be7	26c53368f0d1	BOUND-RECEIPT	yes	yes	0 bytes (sha e3b0c442)	measured on these bytes (receipt names this sha)	no	MARKS-SLW/so/slw_hc3__clccfc3e6b__pvcca9ff41_h/base/route_binding.json	store
+QC	slw_hc3__cld86a7ad4__pv6c2c33ed	43e62433f45f	a0d3bf3ac79e	flow-report	NO	n/a	n/a	no receipt: flow DRC report only	no	5_2_route.json	store
+QC	slw_hc3__cld86a7ad4__pvfd488b8f	4d86636e37fa	d0c405541add	flow-report	NO	n/a	n/a	no receipt: flow DRC report only	no	5_2_route.json	store
+QC	slw_sc_v1__cl63e5a7a2	b7449a52f645	4fe56771b3d7	BOUND-RECEIPT	yes	yes	0 bytes (sha e3b0c442)	measured on these bytes (receipt names this sha)	no	/so_run/results/asap7/dp_slw_sc_v1__cl63e5a7a2/base/route_binding.json	store
+QC	slw_sc_v1__cl64543eaf__cl4590432d	027c82a10976	6dce7e14bb5e	BOUND-RECEIPT	yes	yes	0 bytes (sha e3b0c442)	measured on these bytes (receipt names this sha)	no	N-QC-HEAD-R2/slw_sc_v1__cl64543eaf__cl4590432d/base/route_binding.json	store
+QC	slw_sc_v2	4e10df2b1a91	0770787d88ac	BOUND-RECEIPT	yes	yes	0 bytes (sha e3b0c442)	measured on these bytes (receipt names this sha)	no	/i4_pads/eco/so_run/results/asap7/dp_slw_sc_v2/base/route_binding.json	store
+QC	slw_sc_v3	0949ef1449e0	f41b0d20bec3	BOUND-RECEIPT	yes	yes	0 bytes (sha e3b0c442)	measured on these bytes (receipt names this sha)	no	OG-1214/eco5/so_run/results/asap7/dp_slw_sc_v3/base/route_binding.json	store
+QC	slw_st_a_v1__clb036e152	4e2be7ffe2d6	efd2331074f1	UNBOUND	NO	yes	n/a	UNBOUND	no	5_2_route.json	store
+QC	slw_st_a_v1__clfc5867a6__pvdf8e5ca4	01210c28e39f	dc021ef13ce5	BOUND-RECEIPT	yes	yes	0 bytes (sha e3b0c442)	measured on these bytes (receipt names this sha)	no	s/asap7/dp_slw_st_a_v1__clfc5867a6__pvdf8e5ca4/base/route_binding.json	store
+QC	slw_st_a_v1__clfc5867a6__pvf82a6c28	0ec104dafe29	0135ad654407	flow-report	NO	n/a	n/a	no receipt: flow DRC report only	no	5_2_route.json	store
+QC	slw_st_a_v2__cl9f076a5c	c2def9677a42	895e932fdef8	BOUND-RECEIPT	yes	yes	0 bytes (sha e3b0c442)	measured on these bytes (receipt names this sha)	yes	las-scratch2/claude/SIGN-QC-SLW/cs9f/chain3/newbase/route_binding.json	store
+QC	slw_st_b_v1__cl6357f1cc__pv6ace3e48	46036fc73364	4146607ffa2e	flow-report	NO	n/a	n/a	no receipt: flow DRC report only	no	5_2_route.json	store
+QC	slw_st_b_v1__cl6357f1cc__pvffd43fdc	1b3200859cc9	a90cb327634e	flow-report	NO	n/a	n/a	no receipt: flow DRC report only	no	5_2_route.json	store
+QC	slw_st_b_v1__cle6023ec2	125656921876	8da63ccfb6a1	flow-report	NO	n/a	n/a	no receipt: flow DRC report only	no	5_2_route.json	store
+QC	slw_st_b_v2__pva66d0f22__pv3d7bec84	15bc51d41d0c	59698bb4bb7d	flow-report	NO	n/a	n/a	no receipt: flow DRC report only	no	5_2_route.json	store
+QC	slw_st_b_v2__pva66d0f22__pvb80e2003	09fe297654d7	e31e5a64e992	flow-report	NO	n/a	n/a	no receipt: flow DRC report only	no	5_2_route.json	store
+QC	slw_st_b_v2__pvc2ec5bfb	507f23fd34ef	7231ee658391	flow-report	NO	n/a	n/a	no receipt: flow DRC report only	no	5_2_route.json	store
+QC	slw_stm_v2__cl1ca9c415	044d1e2f62db	a1a03e06a131	flow-report	NO	n/a	n/a	no receipt: flow DRC report only	no	5_2_route.json	store
+QC	slw_stm_v2__cl9beb65e6	ff7f4e89fa24	61b86d4dadc0	flow-report	NO	n/a	n/a	no receipt: flow DRC report only	no	5_2_route.json	store
+QC	slw_stm_v3	71dc52b2e528	e8260dc093de	flow-report	NO	n/a	n/a	no receipt: flow DRC report only	no	5_2_route.json	store
+QC	slw_su_l0__cl1e5219ea	46455a341d4f	068d339bfd31	BOUND-RECEIPT	yes	yes	0 bytes (sha e3b0c442)	measured on these bytes (receipt names this sha)	yes	atch2/claude/SIGN-QC-SLE/g5_su_l0_cl1e_SLW/kit/base/route_binding.json	store
+QC	slw_su_l0__cl76fb247e	d96a0f0e1e3a	71b0c50a66a6	BOUND-RECEIPT	yes	yes	0 bytes (sha e3b0c442)	measured on these bytes (receipt names this sha)	no	pentallas-scratch2/claude/QC-SLW-PROOF/c76/kit/base/route_binding.json	store
+QC	slw_su_l1__clcc9d0155	c96318b68557	54dc3460bb4b	BOUND-RECEIPT	yes	yes	0 bytes (sha e3b0c442)	measured on these bytes (receipt names this sha)	no	entallas-scratch2/claude/SIGN-QC-SLW/su1m/kitT/base/route_binding.json	store
+QC	sta_cland_w1081_e_s18		2953fa25cd1a	BOUND-RECEIPT	yes	NO 016f78086baf | rptname 016f78086baf	nonzero	REUSED/other db (sha differs)	no	ratch2/claude/SIGN-S81-1222/dsdv_eng_rr_h1/sobase_R/route_binding.json	copy
+QC	sta_cland_w1574_e_s26	be14372924d6	bdfecbb5b0de	UNRESOLVED record								
+QC	sta_cland_w259_s_s6	92ad8a856149	8f56ce7d8309	UNRESOLVED record								
+QC	sta_cland_w515_s_s10	a0706be3c1d0	b8d431264282	UNRESOLVED record								
+QC	sta_cland_w515_s_s10_1		5a3a9d44f130	BOUND-RECEIPT	yes	NO 016f78086baf | rptname 016f78086baf	nonzero	REUSED/other db (sha differs)	no	ratch2/claude/SIGN-S81-1222/dsdv_eng_rr_h1/sobase_R/route_binding.json	copy
+QC	sta_cland_w515_s_s10_2		2476841408a9	BOUND-RECEIPT	yes	NO 016f78086baf | rptname 016f78086baf	nonzero	REUSED/other db (sha differs)	no	ratch2/claude/SIGN-S81-1222/dsdv_eng_rr_h1/sobase_R/route_binding.json	copy
+QC	sta_cland_w515_s_s10_3		f3098fd785ee	BOUND-RECEIPT	yes	NO 016f78086baf | rptname 016f78086baf	nonzero	REUSED/other db (sha differs)	no	ratch2/claude/SIGN-S81-1222/dsdv_eng_rr_h1/sobase_R/route_binding.json	copy
+QC	sta_cland_w537_s_s10		491148c81e96	BOUND-RECEIPT	yes	NO 016f78086baf | rptname 016f78086baf	nonzero	REUSED/other db (sha differs)	no	ratch2/claude/SIGN-S81-1222/dsdv_eng_rr_h1/sobase_R/route_binding.json	copy
+QC	sta_cland_w537_s_s10_1		444e1bae166d	BOUND-RECEIPT	yes	NO 016f78086baf | rptname 016f78086baf	nonzero	REUSED/other db (sha differs)	no	ratch2/claude/SIGN-S81-1222/dsdv_eng_rr_h1/sobase_R/route_binding.json	copy
+QC	sta_cland_w632_e_s11		4a6e0c9c7169	BOUND-RECEIPT	yes	NO 016f78086baf | rptname 016f78086baf	nonzero	REUSED/other db (sha differs)	no	ratch2/claude/SIGN-S81-1222/dsdv_eng_rr_h1/sobase_R/route_binding.json	copy
+QC	sta_region_nb0_h15_n9_s11_bt3	c951527f4fa5	084734b4b147	flow-report	NO	n/a	n/a	no receipt: flow DRC report only	no	5_2_route.json	store
+QC	sta_region_nb0_h17_n7_s8_bt3	79cd330e4ff4	0831b8de6b6e	BOUND-RECEIPT	yes	yes	0 bytes (sha e3b0c442)	measured on these bytes (receipt names this sha)	no	IGN-QC-REST/sta_region_nb0_h17_n7_s8_bt3/rep/sobase/route_binding.json	store
+QC	sta_region_nb0_h18_n7_s8_bt3	08132a0ea98b	55d011c83e63	flow-report	NO	n/a	n/a	no receipt: flow DRC report only	no	5_2_route.json	store
+QC	tt_ctlm	aafa80eb16a3	5f74eea2716f	flow-report	NO	n/a	n/a	no receipt: flow DRC report only	no	5_2_route.json	store
