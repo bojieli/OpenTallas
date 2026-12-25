@@ -798,6 +798,19 @@ SEQ_TAIL = [
 ]
 
 
+# FLOP-ATTR-1: the cycle model (one global clock, async2sync, dffunmap) forgets every flop attribute that is not a function
+# of the AIG: the clock edge ($_DFF_N_ against $_DFF_P_), asynchronous against synchronous reset, flop against latch.
+# The typed flops of each side are therefore dumped right after `rename -wire` (before async2sync), once per side
+# ("<side>.ffattr.rtlil"; phase A only, SEQ_TAIL[1:] of phase B does not carry it) and compared per matched register
+# by ff_attr_check.
+# The second command appends the inverters / buffers on the clock pins: a liberty falling-edge flop (DFFLQN) is imported as
+# $_DFF_P_ behind a $_NOT_ on CLK, so the effective edge is the cell polarity xor the inversion parity of its clock net.
+FFATTR_CMDS = (
+    "tee -q -o {out}.ffattr.rtlil dump t:$_*DFF*_ t:$_*FF*_ t:$_DLATCH* t:$_SR_*",
+    "tee -q -a {out}.ffattr.rtlil dump t:$_*DFF*_ t:$_*FF*_ %u %ci*:+[C]:+$_NOT_,$_BUF_[A,Y] t:$_NOT_ t:$_BUF_ %u %i",
+)
+
+
 def split_seq(env):
     """phase A / JSON rewrite / phase B is needed for clock gates and for lockup latches."""
     return bool(env.get("_LEC_ICG_V") or env.get("_LEC_LATCH"))
@@ -806,9 +819,10 @@ def split_seq(env):
 def seq_tail(out, lecff, icg):
     """SEQ_TAIL; with clock gates (icg) it is split at the clock-gate -> enable abstraction: phase A writes the
     flattened fine-grained design as JSON, icg_to_enable rewrites it, phase B (seq_tail_b) reads it back."""
+    dump = [c.format(out=out) for c in FFATTR_CMDS]
     if not icg:
-        return [c.format(lecff=lecff, out=out) for c in SEQ_TAIL]
-    return [SEQ_TAIL[0], f"write_json {out}.preicg.json"]
+        return [SEQ_TAIL[0], *dump] + [c.format(lecff=lecff, out=out) for c in SEQ_TAIL[1:]]
+    return [SEQ_TAIL[0], *dump, f"write_json {out}.preicg.json"]
 
 
 def seq_tail_b(out, lecff):
@@ -9901,6 +9915,172 @@ def netlist_sha256(path):
     return h.hexdigest()
 
 
+# ------------------------------------------------------------------------------------------ flop attributes (FLOP-ATTR-1)
+FFA_CELL = re.compile(r"^\s*cell (\$_\w+_) (\S+)\s*$")
+FFA_CONN = re.compile(r"^\s*connect \\(\w+) (.*?)\s*$")
+
+
+def read_ff_attrs(path):
+    """yosys `dump` of one side's typed flops / latches (FFATTR_CMDS: the flops / latches, then the clock inverters) -> (flops, latches).
+    flops: {'ff:<register bit>': dict(edge='P'|'N' (effective: cell polarity xor clock inversions), async=(sorted subset of clear / set / load), type)}
+           keyed exactly like the compare points (flop_key of '<cell>.lecq'); a key seen twice is dropped to `dup`.
+    latches: [(cell name or its Q net, type)].  None when the file does not exist (AIGs from an older lec.py)."""
+    try:
+        lines = Path(path).read_text(errors="replace").splitlines()
+    except OSError:
+        return None
+    cells, cur = [], None
+    for ln in lines:
+        m = FFA_CELL.match(ln)
+        if m:
+            cur = [m[1], m[2].lstrip("\\"), {}]
+            continue
+        if cur is None:
+            continue
+        if ln.strip() == "end":
+            cells.append(cur)
+            cur = None
+            continue
+        m = FFA_CONN.match(ln)
+        if m:
+            cur[2][m[1]] = m[2]
+    drv = {}                                  # net -> (source net, inverted) through the clock $_NOT_ / $_BUF_ cells
+    for t, name, c in cells:
+        if t in ("$_NOT_", "$_BUF_") and "A" in c and "Y" in c:
+            drv[c["Y"]] = (c["A"], t == "$_NOT_")
+    flops, latches, dup = {}, [], set()
+    for t, name, conns in cells:
+        if LATCH_TYPE.match(t):
+            latches.append((conns.get("Q") or name, t))
+            continue
+        f = FF_TYPE.match(t)
+        if not f:
+            continue
+        kind, edge, rest = f[1], f[2], f[3]
+        a = ()
+        if kind in ("DFF", "DFFE") and re.search(r"[01]", rest):
+            a = ("clear",) if re.search(r"0", rest) else ("set",)
+        elif kind in ("DFFSR", "DFFSRE"):
+            a = ("clear", "set")
+        elif kind in ("ALDFF", "ALDFFE"):
+            a = ("load",)
+        net, inv, seen = conns.get("C"), False, set()
+        while net in drv and net not in seen:           # clock inverters: DFFLQN = $_DFF_P_ behind a $_NOT_
+            seen.add(net)
+            net, i = drv[net]
+            inv ^= i
+        if inv:
+            edge = "N" if edge == "P" else "P"
+        key, _inv = flop_key(name + ".lecq")
+        if not key or key.startswith("$"):
+            continue
+        key = "ff:" + GENBLK.sub("", key)
+        if key in flops or key in dup:
+            dup.add(key)
+            flops.pop(key, None)
+            continue
+        flops[key] = {"edge": edge, "async": a, "type": t}
+    return flops, latches
+
+
+def ff_attr_label(a):
+    return f"{a['edge']}-edge" + (" async " + "+".join(a["async"]) if a["async"] else " no-async")
+
+
+def ff_attr_diff(gold, gate, keys):
+    """FLOP-ATTR-1: per matched register (`keys`) the attributes the cycle model forgets must be equal:
+      edge    rising against falling clock edge
+      async   asynchronous clear / set / load against none (a synchronous reset is not an asynchronous one);
+              single-valued clear against set.  A liberty flop with both pins (DFFSR) is compatible with either
+              single value (its tied pin is a constant: not told apart here, the function compare sees the pin);
+              ALDFF (asynchronous load, constant data) is compatible with any asynchronous value.
+    Flop against latch is the inserted-cell count of ff_attr_check (latches carry no register key).
+    Output inversion (ASAP7 QN flops) and the polarity of a control pin are NOT attributes: they are folded into the
+    compare function (flop_key inv, the async2sync mux), where a change shows as a differing point.
+    -> (differences [dict(register, gold, gate, what)], classes {label: n} of the compared pairs, n_unattributed)"""
+    diffs, classes, none = [], collections.Counter(), 0
+    for k in sorted(keys):
+        g, t = gold.get(k), gate.get(k)
+        if g is None or t is None:
+            none += 1
+            continue
+        what = []
+        if g["edge"] != t["edge"]:
+            what.append("clock edge")
+        ga, ta = set(g["async"]), set(t["async"])
+        if bool(ga) != bool(ta):
+            what.append("async presence")
+        elif ga and ta and "load" not in (ga | ta) and len(ga) == 1 and len(ta) == 1 and ga != ta:
+            what.append("async set/clear")
+        classes[ff_attr_label(g)] += 1
+        if what:
+            diffs.append(dict(register=k, what=what, gold=f"{g['type']} ({ff_attr_label(g)})",
+                              gate=f"{t['type']} ({ff_attr_label(t)})"))
+    return diffs, dict(classes), none
+
+
+INSERTED_CELLS_FILE = "lec_inserted_cells.json"
+
+
+def inserted_declaration(kit):
+    """the kit's declaration of cells the flow inserts on purpose (hold repair, lockup hook): kit/lec_inserted_cells.json
+    {"lockup_latch": <max extra latches>, "icg": <max extra clock gates>, "reason": "..."}; counts, never a blanket
+    waiver.  -> ({'lockup_latch': n, 'icg': n}, error or None)."""
+    f = Path(kit) / INSERTED_CELLS_FILE
+    if not f.is_file():
+        return dict(lockup_latch=0, icg=0), None
+    try:
+        d = json.loads(f.read_text())
+        out = {}
+        for k in ("lockup_latch", "icg"):
+            v = d.get(k, 0)
+            if not isinstance(v, int) or isinstance(v, bool) or v < 0:
+                raise ValueError(f"{k} must be a non-negative integer")
+            out[k] = v
+        return out, None
+    except (OSError, ValueError, AttributeError) as e:
+        return dict(lockup_latch=0, icg=0), f"{INSERTED_CELLS_FILE}: {e}"
+
+
+def ff_attr_check(L, out, rec, kit):
+    """FLOP-ATTR-1 verdict input: -> list of difference dicts (non-empty = NOT EQUIVALENT), and rec['flop_attrs'].
+    Compared per matched register (L.matched 'ff:' keys, i.e. after every rename): ff_attr_diff.  Cells the flow adds
+    on purpose are a NAMED class, allowed only up to the count the kit declares (inserted_declaration): gate latches
+    beyond the gold's (class LOCKUP_LATCH_INSERTED) and gate clock gates beyond the gold's (ICG_INSERTED); a larger
+    surplus is a difference naming the cells."""
+    g, t = read_ff_attrs(Path(str(out / "gold") + ".ffattr.rtlil")), read_ff_attrs(Path(str(out / "gate") + ".ffattr.rtlil"))
+    if g is None or t is None:
+        rec["flop_attrs"] = "not checked (no ffattr dump: AIGs reused from an older lec.py)"
+        return []
+    keys = [k for k in L.matched if k.startswith("ff:")]
+    diffs, classes, none = ff_attr_diff(g[0], t[0], keys)
+    decl, derr = inserted_declaration(kit)
+    cg = rec.get("clock_gates", {})
+    ng, nt = len(g[1]), len(t[1])
+    icg_g = (cg.get("gold") or {}).get("gates", 0)
+    icg_t = (cg.get("gate") or {}).get("gates", 0)
+    gold_names = {n.lstrip("\\") for n, _ in g[1]}
+    gate_icg = sorted((cg.get("gate") or {}).get("per_gate", {}))
+    icg_new = [n for n in gate_icg if n not in (cg.get("gold") or {}).get("per_gate", {})] or gate_icg
+    classes_ins = {}
+    for cls, extra, allowed, names in (
+            ("LOCKUP_LATCH_INSERTED", nt - ng, decl["lockup_latch"], [n.lstrip("\\") for n, _ in t[1] if n.lstrip("\\") not in gold_names]),
+            ("ICG_INSERTED", icg_t - icg_g, decl["icg"], icg_new)):
+        if extra <= 0:
+            continue
+        classes_ins[cls] = dict(n=extra, declared=allowed, allowed=extra <= allowed, cells=sorted(names)[:20])
+        if extra > allowed:
+            diffs.append(dict(register=", ".join(sorted(names)[:6]) or cls, what=[cls + " (undeclared)"],
+                              gold=f"{ng if cls.startswith('LOCK') else icg_g} in the RTL",
+                              gate=f"{nt if cls.startswith('LOCK') else icg_t} in the netlist, kit declares "
+                                   f"{allowed} ({INSERTED_CELLS_FILE})"))
+    rec["flop_attrs"] = dict(compared=len(keys) - none, unattributed=none, classes=classes, differ=diffs[:500],
+                             n_differ=len(diffs), inserted_classes=classes_ins, declaration=decl,
+                             declaration_error=derr, gold_latches=ng, gate_latches=nt,
+                             not_compared="registers matched by induction pairs / merges (not by name)")
+    return diffs
+
+
 def check(kit, netlist=None, out=None, gold_frontend=None, conflicts=1000, port_map=None, reuse=False, hints=None,
           guidance=None):
     kit = str(Path(kit).resolve())
@@ -10250,6 +10430,7 @@ def check(kit, netlist=None, out=None, gold_frontend=None, conflicts=1000, port_
         else:
             kmiss = None
             rec["kept_registers"] = "not checked (no gold.keep: AIGs reused from an older lec.py)"
+        attr_diff = ff_attr_check(L, out, rec, kit)
         np_ = sum(1 for v in status.values() if v == "proved")
         rec["counts"] = dict(compare_points=len(status), proved=np_,
                              differs=sum(1 for v in status.values() if v == "differs"),
@@ -10263,12 +10444,19 @@ def check(kit, netlist=None, out=None, gold_frontend=None, conflicts=1000, port_
                              + ", ".join(kmiss[:6]) + ")")
             if hard:
                 rec["reason"] += f"; also {len(hard)} compare points differ"
-        elif hard or phase_diff:
+            if attr_diff:
+                rec["reason"] += f"; also {len(attr_diff)} flop-attribute / undeclared-inserted-cell differences"
+        elif hard or phase_diff or attr_diff:
             rec["verdict"] = "NOT EQUIVALENT"
             rec["reason"] = (f"{len(hard)} compare points differ (first: " + ", ".join(e["point"] for e in hard[:8])
                              + ")") if hard else ""
+            if attr_diff:
+                rec["reason"] += ("; " if rec["reason"] else "") + (
+                    f"{len(attr_diff)} flop-attribute / undeclared-inserted-cell differences (first: " +
+                    ", ".join(f"{d['register']} {'/'.join(d['what'])}: gold {d['gold']} / gate {d['gate']}"
+                              for d in attr_diff[:4]) + ")")
             if phase_diff:
-                rec["reason"] += ("; " if hard else "") + (
+                rec["reason"] += ("; " if rec["reason"] else "") + (
                     f"{len(phase_diff)} output bits differ in latch phase (first: " +
                     ", ".join(f"{k} gold {a} / gate {b}" for k, a, b in phase_diff[:6]) + ")")
             rm = sorted({k for e in hard for k in e["cone_unmatched_keys"] if k.startswith("ff:")})
