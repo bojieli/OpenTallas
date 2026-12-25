@@ -27,8 +27,12 @@ class _Unpickler(pickle.Unpickler):
 
 def one(row):
     t = time.time()
-    old = DT.reach_detour_legacy(SITES[row["site"]], tuple(row["a"]), tuple(row["b"]), row["reach"], row["step"], row["margin"],
-                                 row["turn_um"], row["max_expand"])
+    if row.get("kind") == "legal":
+        old = DT.legal_detour_astar_legacy(SITES[row["site"]], tuple(row["a"]), tuple(row["b"]), step=row["step"],
+                                           margin=row["margin"], turn_um=row["turn_um"])
+    else:
+        old = DT.reach_detour_legacy(SITES[row["site"]], tuple(row["a"]), tuple(row["b"]), row["reach"], row["step"],
+                                     row["margin"], row["turn_um"], row["max_expand"])
     new = row["route"]
     new = None if new is None else [tuple(q) for q in new]
     return old == new, old is None, round(time.time() - t, 2), row["sec"], row["margin"]
