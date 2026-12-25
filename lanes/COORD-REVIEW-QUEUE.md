@@ -107393,3 +107393,4 @@ intel3: ok
   - epyc7 pid 2168104 468 h lane CODEX-AC (last post 432 h ago): bash watch_sta.sh epyc7
   - epyc9 pid 1849711 468 h lane CODEX-AC (last post 432 h ago): bash watch_sta.sh epyc9
 - OPS-LANE 01:17 PST trend: epyc10 scratch2 61800 MB (floor 50 GB), epyc14 scratch2 96038 MB (floor 150 GB).
+- 2026-12-25 01:17 PST DIED [S81-SLICE-GUNIT] ot-run oth-ubuntu-1847619-1798190218 on civil-redfish: rc=2 after 43 s, ended 09:17:36 env=wave+0, log /srv/opentallas-scratch2/claude/S81-SLICE-GUNIT/tk/lec_A.log, cmd: --mem 48 --threads 4 --hosts epyc10 --strict-host --dir /srv/opentallas-scratch2/claude/S81-SLICE-GUNIT/tk/A -- python3 -I /srv/opentallas-s | class=DESIGN-FAIL cause=LEC UNPROVEN: s81p_gunit__t1 yosys lint.ys failed: returncode=1; ERROR: Design elaboration failed; see full lo
