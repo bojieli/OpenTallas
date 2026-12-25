@@ -638,7 +638,7 @@ def test_a_marker_is_not_counted_twice_and_the_pieces_are_the_report():
 def test_main_runs_the_release_pass_after_the_frozen_route_only():
     """the route step calls release_pass only when --release-pass and the freeze are on, and before the obstruction check"""
     i = SRC.index("if a.release_pass and freeze:")
-    assert i < SRC.index('obs_in, obs_out = obstructions(out / "in", "6_final.odb")', i - 200)
+    assert i < SRC.index('obs_out = obstructions(out / "ins" / "route", "hei_routed.odb")', i - 200)
 
 
 # ---- ASK-FLOOR 12-24: a hold-ECO launch below 95 GB is refused (the route peaks 83-92 GiB; a 60 GB ask died at 82.9 GiB) ----

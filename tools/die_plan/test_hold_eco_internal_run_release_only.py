@@ -86,7 +86,7 @@ def _world(tmp_path, result="default", frozen=True, spots=False):
     (out / "ins" / "ins.odb").write_text("i")
     (out / "ins" / "libs.txt").write_text("/l\n")
     (out / "ins" / "drv.log").write_text("DRV done\n")
-    (out / "ins" / "route.log").write_text("OT_HEI_ROUTE_DONE nets 9\n")
+    (out / "ins" / "route.log").write_text("OT_HEI_ROUTE obstructions base 5 written 5 temporary 2\nOT_HEI_ROUTE_DONE nets 9\n")
     if spots:
         (out / "ins" / "spots.tsv").write_text("0 0 1 1\n")
     if result == "default":
@@ -100,7 +100,7 @@ def _world(tmp_path, result="default", frozen=True, spots=False):
     return argv, out, rt, kit
 
 
-def _stub(monkeypatch, out, pass2_markers=0, obs=(5, 5)):
+def _stub(monkeypatch, out, pass2_markers=0, obs=(5,)):
     calls = []
 
     def run(cmd, log=None, dry=False, **kw):
@@ -163,7 +163,7 @@ def test_release_only_marks_a_signoff_measured_on_the_first_pass_stale(tmp_path,
 
 def test_release_only_keeps_the_first_result_when_pass2_is_not_better_and_fails_on_an_obstruction_mismatch(tmp_path, monkeypatch):
     argv, out, _rt, _k = _world(tmp_path)
-    _stub(monkeypatch, out, pass2_markers=3, obs=(5, 6))
+    _stub(monkeypatch, out, pass2_markers=3, obs=(6,))
     assert H.main(argv) == 4
     assert (out / "ins/route/hei_routed.odb").read_text() == "pass1"
     info = json.loads((out / "RELEASE-ONLY.json").read_text())
@@ -369,3 +369,12 @@ def test_normal_path_records_the_first_route_identity_before_the_release_pass():
     src = (HERE / "hold_eco_internal_run.py").read_text()
     i = src.index('res["limits"]["first_route"] = {"hei_routed_sha256": file_sha256(routed2)')
     assert i < src.index("if a.release_pass and freeze:") and '"base_sha256": file_sha256(routed)' in src and '"rt_sha": rt_sha(rt)' in src and '"image": a.image' in src
+
+
+def test_release_only_without_the_input_count_in_the_route_log_is_refused(tmp_path, monkeypatch):
+    argv, out, _rt, _kit = _world(tmp_path)
+    _stub(monkeypatch, out)
+    (out / "ins" / "route.log").write_text("OT_HEI_ROUTE_DONE nets 9\n")
+    assert H.main(argv) == 4
+    info = json.loads((out / "RELEASE-ONLY.json").read_text())
+    assert info["obstructions_in"] is None and info["obstructions_ok"] is False

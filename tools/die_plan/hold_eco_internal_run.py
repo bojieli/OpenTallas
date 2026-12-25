@@ -28,7 +28,8 @@ automatic fallback after a routed FF-hold FAIL only inside these):
   padded ends <= 100                          (--max-ends 100)
   setup room on every padded end              (TT setup - n x HB4_TT_MAX_PS >= --min-setup-room-ps, default 0; no partial / skipped pad)
   no clock or port nets                       (every capture pin sits on an ordinary data net with no port: checked on the DB before the insert)
-  no PG obstructions left in the DB           (the block's obstruction count after the route must equal the input DB's: the route step's
+  no PG obstructions left in the DB           (the block's obstruction count after the route must equal that of the database the route read,
+                                               not --base's: --insert-tcl may add keep-outs before the route.  The route step's
                                                temporary PG-track obstructions must all be gone)
 SUPPLIED PAD TABLE (opt-in, default off): --plan-file FILE (rows capture_pin TAB n_hb4) replaces the planner, e.g. a per-pin seam table from
 a die census whose ends are port paths (the planner never pads those).  Every other limit still applies, a row whose pin has no TT setup in
@@ -1128,6 +1129,16 @@ def count_obstructions(user, out, image, odb_dir, odb_name):
     return None
 
 
+_OBS_BASE = re.compile(r"(?m)^OT_HEI_ROUTE (?:obstructions base (\d+) written \d+ temporary \d+|resume removed .*obstructions written \d+ base (\d+))\s*$")
+
+
+def route_input_obstructions(log_text):
+    """how many obstructions the database held that the route read (hold_eco_internal_route.tcl counts them before it adds its own); None when the log names no
+    count or two different ones.  S81-COL 12-25: the die pad keep-outs of --insert-tcl made 189,148 out of the 2,278 of --base, and the finished route was refused"""
+    n = {int(a or b) for a, b in _OBS_BASE.findall(log_text)}
+    return n.pop() if len(n) == 1 else None
+
+
 RELEASE_ONLY_NEEDS = ("ins/route/hei_routed.odb", "ins/route/hei_drc.rpt", "ins/route/selected_nets.txt", "ins/route/fz_state.tsv", "ins/ins.odb", "ins/libs.txt", "ins/route.log")
 TAIL_ARTIFACTS = ("so_run", "so_out", "so.log", "wv.tcl", "fill_in.tcl", "fill.log")
 
@@ -1208,7 +1219,7 @@ def release_only(a, rt, base, kit, out, ro, user):
     ins = out / "ins"
     drv_log = (ins / "drv.log").read_text(errors="replace") if (ins / "drv.log").is_file() else ""
     rec = release_pass(ins, common, env, ro, kit, a.image, OPENROAD, lambda cmd, log: run(cmd, log), end_iter=a.release_end_iter)
-    obs_in = count_obstructions(user, out, a.image, out / "in", "6_final.odb")
+    obs_in = route_input_obstructions((ins / "route.log").read_text(errors="replace"))
     obs_out = count_obstructions(user, out, a.image, ins / "route", "hei_routed.odb")
     ok = obs_in is not None and obs_in == obs_out
     n_removed = filler_removed(drv_log) if drv_log else None
@@ -1232,7 +1243,7 @@ def release_only(a, rt, base, kit, out, ro, user):
     print("RELEASE-ONLY", json.dumps(rec))
     print("RELEASE-ONLY next:", info["next"])
     if not ok:
-        print("OT_LIMIT pg_obstructions_left input %s output %s (the route step's temporary PG obstructions must all be gone)" % (obs_in, obs_out))
+        print("OT_LIMIT pg_obstructions_left route input %s output %s (None = not known; the route step's temporary PG obstructions must all be gone)" % (obs_in, obs_out))
         return 4
     print("GATES NOT RUN: refill/sign-off still to be run on the new hei_routed.odb (exit %d: release pass done, NOT signed)" % RC_GATES_NOT_RUN)
     return RC_GATES_NOT_RUN
@@ -1673,10 +1684,12 @@ def main(argv=None):
     if a.release_pass and freeze:
         res["limits"]["release_pass"] = release_pass(out / "ins", common, env, ro, kit, a.image, OPENROAD,
                                                      lambda cmd, log: run(cmd, log), end_iter=a.release_end_iter)
-    obs_in, obs_out = obstructions(out / "in", "6_final.odb"), obstructions(out / "ins" / "route", "hei_routed.odb")
+    obs_in = route_input_obstructions((out / "ins" / "route.log").read_text(errors="replace"))
+    obs_out = obstructions(out / "ins" / "route", "hei_routed.odb")
+    res["limits"]["obstructions_base_db"] = obstructions(out / "in", "6_final.odb")            # for the record: --insert-tcl may have added some since
     res["limits"]["obstructions_in"], res["limits"]["obstructions_out"] = obs_in, obs_out
     if obs_in is None or obs_out is None or obs_in != obs_out:
-        msg = "pg_obstructions_left input %s output %s (the route step's temporary PG obstructions must all be gone)" % (obs_in, obs_out)
+        msg = "pg_obstructions_left route input %s output %s (None = not known; the route step's temporary PG obstructions must all be gone)" % (obs_in, obs_out)
         print("OT_LIMIT", msg)
         res["limits"]["violations"] = [msg]
         return finish(4, "REFUSED by limits: " + msg)
@@ -1703,7 +1716,7 @@ def main(argv=None):
         obs_out = obstructions(out / "ins" / "route", "hei_routed.odb")
         res["limits"]["obstructions_out"] = obs_out
         if obs_out is None or obs_out != obs_in:
-            msg = "pg_obstructions_left after the refill: input %s output %s" % (obs_in, obs_out)
+            msg = "pg_obstructions_left after the refill: route input %s output %s" % (obs_in, obs_out)
             res["limits"]["violations"] = [msg]
             return finish(4, "REFUSED by limits: " + msg)
     if a.stop_after_route:
