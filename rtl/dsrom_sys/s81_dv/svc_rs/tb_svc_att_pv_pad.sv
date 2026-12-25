@@ -22,6 +22,7 @@ module tb_svc_att_pv_pad;
     reg rst_n = 0;
     integer cyc = 0, SEED = 1, PAD = 25, GDX = 0, NB = 0, NOP = 2, PO_K = 200, PVO_K = 250, GOGAP = 300, LAT = 6, LATR = 8, WRST = 1, HWN = 24;
     // ---------------------------------------------------------------- stimulus
+    reg q_h = 0, mk = 0;                             // q_h: this word is the header of the CFG frame (random data words may have the same top bits)
     reg q_v = 0; reg [511:0] q_d = 0; reg hw_v = 0; reg [290:0] hw_d = 0;
     reg [1:0] qrk = 0, qwd = 0, qrv = 0; reg [511:0] qr_data = 0; reg [33:0] qr_tag = 0; reg [7:0] qr_beat = 0;
     function automatic [31:0] xs(input [31:0] x); reg [31:0] y; y = x ^ (x << 13); y = y ^ (y >> 17); xs = y ^ (y << 5); endfunction
@@ -38,7 +39,7 @@ module tb_svc_att_pv_pad;
         for (int i = 0; i < 16; i++) begin rh = xs(rh); rwh[32*i +: 32] = rh; end
     endfunction
     task automatic word(input [511:0] w);
-        @(negedge clk); q_v = 1'b1; q_d = w; n_words = n_words + 1;
+        @(negedge clk); q_v = 1'b1; q_d = w; q_h = mk; mk = 1'b0; n_words = n_words + 1;
     endtask
     task automatic idle(input integer n);
         repeat (n) begin @(negedge clk); q_v = 1'b0; q_d = rwh(); end   // idle data is noise (must be ignored)
@@ -71,7 +72,7 @@ module tb_svc_att_pv_pad;
             w = 0; w[29:0] = 30'h100; w[32] = 1'b1; w[31:30] = 2'd0; w[54] = 1'b1; w[53] = 1'b1; w[50:33] = {10'(US), TG};
             for (i = 0; i < 16; i = i + 1) begin rp = xs(rp); w[59 + 9*i +: 9] = 9'(rp); w[203 + 9*i +: 9] = 9'(rp >> 9); end
             w[58] = 1'b1; w[59 + 9*TILE +: 9] = 9'(GDX); w[203 + 9*TILE +: 9] = 9'd0;
-            word(hdr(4'd12, 12'd0, w, 1'b1)); n_frames = n_frames + 1; idle(2);
+            mk = 1'b1; word(hdr(4'd12, 12'd0, w, 1'b1)); n_frames = n_frames + 1; idle(2);
             // OWN_ROW x WC: the window slots WF .. WF + WC - 1 of user US
             for (r = 0; r < WC; r = r + 1) begin
                 w = rwp(); w[479:459] = 21'(WF + r); w[458:449] = 10'(US);
@@ -207,7 +208,7 @@ module tb_svc_att_pv_pad;
     end
     // ---------------------------------------------------------------- DUT copies
     localparam integer KD = 1;
-    wire cfg_h = q_v && q_d[511:508] == 4'd12;
+    wire cfg_h = q_v && q_h;
     function automatic [511:0] cfgw(input [511:0] d, input h, input integer pd, input integer gx);
         cfgw = d; if (h) begin cfgw[203 + 9*TILE +: 9] = 9'(pd); cfgw[59 + 9*TILE +: 9] = 9'(gx); end
     endfunction
