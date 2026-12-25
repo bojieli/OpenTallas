@@ -11452,3 +11452,4 @@
   lanes/evidence/COUNT-AUDIT/HASH-44-SIGNED-1225.tsv lanes/evidence/COUNT-AUDIT/COPIES-847-1225.tsv ] <- [5293 bash -s ] <- [5274 sshd-session: ubuntu@notty               ] <- [4431 sshd-session: ubuntu [priv]              ] <- [64535 sshd: /usr/sbin/sshd -D [listener] 1 of 200-500 startups ]
 - 2026-12-25 12:00 PST FLEET ALERT epyc8 scratch2 free 51 GB (under 150). Nothing is paused (no pause mechanism): nothing (pause mechanism removed, OWNER 12-13; this line only reports). Other large out-of-scope writers need your OK: tell me which.
 - 2026-12-25 12:00 PST FLEET epyc14 scratch2 free 92 GB (< 150): fleet floor alarm
+- 2026-12-25 12:07 PST FLEET-FIX ALARM local machine / free 20 GB < 40 GB
