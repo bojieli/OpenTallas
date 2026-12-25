@@ -1,0 +1,1 @@
+- 2026-12-25 08:51 PST DONE [S81-LEAF-REBUILD] ot-run oth-ubuntu-230579-1798217166 on mighty-parakeet: rc=0 after 337 s, ended 16:51:37, log /srv/opentallas-scratch2/claude/S81-LEAF-REBUILD/ex/t25.sinks.run, cmd: --mem 16 --threads 1 --hosts epyc13 --strict-host --dir /srv/opentallas-scratch2/claude/S81-LEAF-REBUILD/ex -- bash /srv/opentallas-scratch2
