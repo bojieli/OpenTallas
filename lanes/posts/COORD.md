@@ -11271,3 +11271,4 @@
 - 2026-12-25 01:10 PST FLEET epyc14 scratch2 free 113 GB (< 150): fleet floor alarm
 - 2026-12-25 01:10 PST FLEET hub scratch2 free is back above 100 GB (105 GB).
 - 2026-12-25 01:12 PST FLEET bigproc epyc7 01:12 PST: BIG pid 1757139 ppid 1757136 PSS 20.0 GB cgroup /user.slice/user-1000.slice/session-7425110.scope cmd: /usr/bin/python3 -I -B /srv/opentallas-scratch2/claude/rt/ea4eeb1262a3/tools/die_plan/plan_gate_pre.py check --tree /srv/opentallas-scratch2/claude/KV-PC-ROWS/tree --plan | parent: timeout 3600 /usr/bin/python3 -I -B /srv/opentallas-scratch2/claude/rt/ea4eeb1262a3/tools/die_plan/plan_gate_pre.py check --tree /srv/opentallas-scratch2/claude/KV-PC-ROW (outside ot-run; reported only, nothing stopped)
+- 2026-12-25 01:13 PST FLEET bigproc epyc8 01:13 PST: POOL parent pid 2128701 has 32 'python3' workers outside ot-run; parent cmd: python3 -I slow.py (outside ot-run; reported only, nothing stopped)
