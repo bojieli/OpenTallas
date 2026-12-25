@@ -939,3 +939,10 @@ QC	slw_hc2__cla3497502__cl16607c7a	no	no	0c6f6a704f35	FITS	0	0	0	plan ports vs p
 QC	sle_st_b_v1__pvc5a85fd4__pv38472fb8	no	no	5d728816edae	FITS	0	0	0	plan ports vs pin dump (die_fit_row) plan=546fa49ef294
 QC	slw_fe_v1__clfe325744__cl08d14f0d	no	no	2a0b11503859	FITS	0	0	0	plan ports vs pin dump (die_fit_row) plan=04c1a18c476b
 QC	sle_su_l1__cl5ea486db	no	no	30c21744fcf5	FITS	0	0	0	plan ports vs pin dump (die_fit_row) plan=af61813ba8db
+KV	kv3_head_eighth_e0	no	no	bc6fcb305c1a	FITS	0	0	0	plan ports vs pin dump (die_fit_row) plan=6d7c17ee5253
+KV	kv3_head_eighth_e5	no	no	587a872c5db8	FITS	0	0	0	plan ports vs pin dump (die_fit_row) plan=a9db58457dfe
+KV	kv3_pv_pair	no	no	4d01da57335a	FITS	0	0	0	plan ports vs pin dump (die_fit_row) plan=b015f5efd1c7
+KV	qkd_hr_core_order	no	no	28051af9d158	FITS	0	0	0	plan ports vs pin dump (die_fit_row) plan=545082978090
+KV	qkd_hr_ingest_eng	no	no	98371a8e5a04	FITS	0	0	0	plan ports vs pin dump (die_fit_row) plan=b71b981dd317
+KV	qkd_hr_phy_pad	no	no	b3c215a6c198	FITS	0	0	0	plan ports vs pin dump (die_fit_row) plan=ef694a09bcdd
+KV	qkd_kvs_pcc	no	no	447aa0717859	FITS	0	0	0	plan ports vs pin dump (die_fit_row) plan=7e3f7dbc41cf
