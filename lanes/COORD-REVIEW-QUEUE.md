@@ -105284,3 +105284,4 @@ intel3: ok
 - 2026-12-24 17:37 PST FLEET-FIX [FLEET-FIX -> COORD] 01:37Z epyc9 scratch2 free 319.7 GB (+9.1 GB/h since watch start); epyc8 scratch2 free 185 GB; epyc9 root 153 GB free; OVFSTOP-10 compress job: files/GB orig/GB zst = 82 56.0042 6.40693; last manifest line: DONE 2026-12-23T18:1
 - OPS-LANE 17:38 PST trend: intel3 scratch2 168834 MB.
 - 2026-12-24 17:40 PST FLEET epyc14 scratch2 free 146 GB (< 150): fleet floor alarm
+- 2026-12-24 17:40 PST DISK-CANARY ALERT (FLEET-FIX, epyc7 watch): epyc13 256 MB dsync median of three samples = 198.111201572 s (samples 198.111201572,174.120980777,220.211478384, io PSI avg10/avg60 25.77 27.19) at 01:30Z (limit 20 s): big starts wait on epyc13 until it is under 20 s; no job stopped.
