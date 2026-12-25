@@ -25,9 +25,9 @@ module tb_hubboot_sub; import hbv::*;
  initial begin
   if($value$plusargs("p0=%d",p0))begin end if($value$plusargs("p1=%d",p1))begin end if($value$plusargs("dr=%d",dr))begin end
   for(i=0;i<16;i=i+1)begin pvh[i]=0;rq[i]=0;end for(i=0;i<8;i=i+1)rh[i]=0;for(i=0;i<12;i=i+1)fl[i]=0;
-  for(i=0;i<NF;i=i+1)v[i]=V[i];v[0]=p0;v[1]=p1;if($value$plusargs("f0=%d",v[0]))begin end
+  for(i=0;i<NF;i=i+1)v[i]=V[i];v[0]=p0;v[1]=p1;if($value$plusargs("f0=%d",v[0]))begin end if($value$plusargs("jo=%d",v[I_JOIN_GO_pair1]))begin end
   repeat(10)@(negedge ck);por=1;repeat(20)@(negedge ck);rst=1;repeat(200)@(negedge ck);load(0,0);
-  if(v[0]!=p0)begin eq("boot fault",s.kvs_ctl.boot__boot_image_fault,1);$display("HUBBOOT_SUB %s mismatch",e?"FAIL":"PASS");$finish;end
+  if(v[0]!=p0||v[I_JOIN_GO_pair1]<3)begin eq("boot fault",s.kvs_ctl.boot__boot_image_fault,1);$display("HUBBOOT_SUB %s mismatch",e?"FAIL":"PASS");$finish;end
   eq("ok",s.n_kvhb_ok,1);eq("bad",s.n_kvhb_bad,0);eq("boot fault",s.kvs_ctl.boot__boot_image_fault,0);eq("core cfg fault",s.kvs_ctl.u_rf1_core.u_leaf.w_dcfg__fault,0);
   eq("fia0",s.pvw_0__u_ctl.cfg_fia,p0);eq("fia1",s.pvw_1__u_ctl.cfg_fia,p1);eq("D_RL",s.kvs_attn.u_core.u_attn_cal.cfg_cal[16:8],dr);
   eq("D_QK",s.kvs_attn.u_core.u_attn_cal.cfg_cal[7:0]+256*s.kvs_attn.u_core.u_attn_cal.cfg_cal[24:17],int'(s.kvs_ctl.o_attn[23:16])+256*int'(s.kvs_ctl.o_attn[15:8]));

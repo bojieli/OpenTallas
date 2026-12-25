@@ -60,7 +60,7 @@ def lane_table(seed=1):
         h = max(port[n]['rq'] + port[n]['vport'] + port[n]['ret'] for n in ps) + 3
         for n in ps:
             port[n]['vb'] = h + trunk - port[n]['rq'] - port[n]['vport']
-        pair.append(dict(trunk=trunk, flag=r.randint(90, 190), join=3, sum_late=1, rh={n: r.randint(88, 125) for n in ('a0', 'a1', 'b0', 'b1')}))
+        pair.append(dict(trunk=trunk, flag=r.randint(90, 190), join=3, sum_depth=2, rh={n: r.randint(88, 125) for n in ('a0', 'a1', 'b0', 'b1')}))
         hs.append(h)
     end = max(hs[p] + pair[p]['trunk'] + 3 + x for p in (0, 1) for x in pair[p]['rh'].values())
     return dict(port=port, pair=pair, ahub=dict(ap=dict(WS=-36, WN=-36, ES=-34, EN=-35), fr=-7),
@@ -101,23 +101,24 @@ def test_derive_stops(change):
         t['pair'] = [dict(p, join=2) for p in t['pair']]
         t['attn']['D_RL_ADD'] -= 1
     elif change == 'late2':
-        t['pair'][1]['sum_late'] = 2
+        t['pair'][1]['sum_depth'] = 3
     elif change == 'nolate':
-        del t['pair'][0]['sum_late']
+        del t['pair'][0]['sum_depth']
     elif change in ('drl+', 'drl-'):
         t['attn']['D_RL_ADD'] += 1 if change == 'drl+' else -1
     else:
         t['pair'][0]['flag'] = 511
         t['pair'][0]['trunk'] = 511
-    with pytest.raises(ValueError, match={'join2': 'JOIN_GO 2 ', 'late2': 'JOIN_GO 3 ', 'nolate': 'sum_late', 'drl+': 'D_RL_ADD', 'drl-': 'D_RL_ADD'}.get(change)):
+    with pytest.raises(ValueError, match={'join2': 'JOIN_GO 2 ', 'late2': 'JOIN_GO 3 ', 'nolate': 'sum_depth', 'drl+': 'D_RL_ADD', 'drl-': 'D_RL_ADD'}.get(change)):
         F.derive(t)
 
 
-def test_join2_is_right_without_a_late_sum():
-    t = lane_table()
-    t['pair'] = [dict(p, join=2, sum_late=0) for p in t['pair']]
-    t['attn']['D_RL_ADD'] -= 1
-    assert F.derive(t)[0]['JOIN_GO.pair0'] == 2
+def test_join2_does_not_go_into_an_image():
+    v = vals()
+    v['JOIN_GO.pair1'] = 2
+    with pytest.raises(ValueError, match='JOIN_GO.pair1 = 2'):
+        F.pack(v)
+
 
 
 def test_die_cfg_image_carries_the_values():

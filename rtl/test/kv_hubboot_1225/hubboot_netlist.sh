@@ -15,10 +15,11 @@ one(){ m=$1; d=$o/$m; mkdir -p "$d"; python3 -I "$T/hubboot_sub.py" "$N" "$d/sub
  # width or missing-pin warnings inside the cut netlist itself
  echo "$m: $(grep -E '%Warning-(WIDTH\w*|PINMISSING|PINCONNECTEMPTY)' "$d/b.log" | grep -c '/sub.sv') width / pin warnings in the netlist lines"; }
 H=$r/rtl/hdc/nearhbm; EXTRA="$r/rtl/qwen_sys/kv_rly_std_20261016/qkd_rlys.sv $r/rtl/hdc/ot_hdc_sfu.sv $H/ot_nhb_tiles.sv $H/ot_qkd_ahub_core.sv $H/ot_qwen_nearhbm_sfu_p.sv $H/qkd_ahub_static_dw.sv $H/ot_qwen_nearhbm_attn_hub_p.sv $r/rtl/hdc/ot_hdc_fp32_add_lat_nr.sv $r/rtl/qwen_sys/split_20261014/qkd_native_attention_record.sv $r/rtl/qwen_sys/kv_bootage_20261019/qkd_kvs_attn_r17.sv"
+ls "$o"/*/obj/sim >/dev/null 2>&1 && { echo "HUBBOOT_NETLIST FAIL $o holds an older build, give a new folder"; exit 1; }
 for m in good swap field xtap flush; do one $m & done; wait
 t=0; g=0
 run(){ w=$1; m=$2; shift 2; l=$("$o/$m/obj/sim" "$@" 2>&1 | grep '^HUBBOOT_SUB'); t=$((t+1)); [ "$(echo "$l" | cut -d' ' -f2)" = "$w" ] && { g=$((g+1)); echo "ok want=$w $m $* | $l"; } || echo "WRONG want=$w $m $* | $l"; }
-run PASS good +p0=360 +p1=104 +dr=340; run PASS good +p0=104 +p1=360 +dr=84; run PASS good +p0=511 +p1=1 +dr=256; run PASS good +p0=360 +p1=104 +f0=104
+run PASS good +p0=360 +p1=104 +dr=340; run PASS good +p0=104 +p1=360 +dr=84; run PASS good +p0=511 +p1=1 +dr=256; run PASS good +p0=360 +p1=104 +f0=104; run PASS good +p0=360 +p1=104 +jo=2
 for z in 1 2 3 4 5 6; do run PASS good +p0=360 +p1=104 +dr=340 +verilator+rand+reset+2 +verilator+seed+$z; done   # random power-up values
 run FAIL swap +p0=360 +p1=104 +dr=340; run PASS swap +p0=360 +p1=257 +dr=339; run FAIL field; run FAIL xtap; run FAIL flush
 [ $g = $t ] && echo "HUBBOOT_NETLIST ALL PASS $g/$t" || { echo "HUBBOOT_NETLIST FAIL $g/$t"; exit 1; }
