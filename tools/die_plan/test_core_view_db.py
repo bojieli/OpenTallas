@@ -297,12 +297,48 @@ def test_stage_stops_when_the_store_is_absent_or_wrong(tmp_path):
     assert (k / "macros/core.lef").read_bytes() != new
 
 
-def test_stage_leaves_an_unlisted_view_and_says_so(tmp_path):
+def test_stage_stops_at_an_unproven_view_and_leaves_the_kit(tmp_path):
     k, store, rows, _ = cuts_kit(tmp_path)
-    (k / "macros/core.lef").write_bytes(b"third")
-    said = []
-    assert C.stage_kit(k, rows, store, log=said.append)[0]["status"] == "unknown"
-    assert (k / "macros/core.lef").read_bytes() == b"third" and "WARNING core.lef" in said[0]
+    (k / "macros/core.lef").write_bytes(b"MACRO core\nthird\n")
+    with pytest.raises(ValueError, match="CORE-VIEW-UNPROVEN core.lef"):
+        C.stage_kit(k, rows, store, log=lambda *_: None, accept="")
+    assert (k / "macros/core.lef").read_bytes() == b"MACRO core\nthird\n" and not (k / C.RECEIPT).exists()
+
+
+def test_a_stop_changes_no_other_view(tmp_path):
+    k, store, rows, _ = cuts_kit(tmp_path)
+    rows = {**rows, ("z.lef", "1" * 64): dict(name="z.lef", base_sha256="1" * 64, sha256="2" * 64, db_sha256="3" * 64)}
+    before = (k / "macros/core.lef").read_bytes()
+    (k / "macros/z.lef").write_bytes(b"MACRO z\n")
+    with pytest.raises(ValueError, match="z.lef"):
+        C.stage_kit(k, rows, store, log=lambda *_: None, accept="")
+    assert (k / "macros/core.lef").read_bytes() == before and not (k / "macros/core.odb.sha").exists()
+
+
+def test_an_accepted_view_is_named_by_sha_and_stands_in_the_receipt(tmp_path):
+    k, store, rows, _ = cuts_kit(tmp_path)
+    (k / "macros/core.lef").write_bytes(b"MACRO core\nthird\n")
+    sha = C._sha(b"MACRO core\nthird\n")
+    r = C.stage_kit(k, rows, store, log=lambda *_: None, accept="core.lef:" + sha[:12])
+    assert r[0]["status"] == "accepted" and json.loads((k / C.RECEIPT).read_text())["rows"][0]["by"] == C.ACCEPT
+    with pytest.raises(ValueError, match="CORE-VIEW-UNPROVEN"):
+        C.stage_kit(k, rows, store, log=lambda *_: None, accept="core.lef:" + "0" * 12)
+    for bad in ("core.lef", "core.lef:", "core.lef:12", "*"):
+        with pytest.raises(ValueError, match="is not <name>"):
+            C.stage_kit(k, rows, store, log=lambda *_: None, accept=bad)
+
+
+def test_a_view_of_another_database_stops(tmp_path):
+    k, store, rows, new = cuts_kit(tmp_path)
+    old = (k / "macros/core.lef").read_bytes()
+    side = k / "macros/core.odb.sha"
+    side.write_text("cd" * 32 + " " + C._sha(old) + "\n")
+    with pytest.raises(ValueError, match="names core database cdcdcdcdcdcd"):
+        C.stage_kit(k, rows, store, log=lambda *_: None, accept="")
+    assert (k / "macros/core.lef").read_bytes() == old
+    side.write_text("ab" * 32 + " " + C._sha(old) + "\n")
+    assert C.stage_kit(k, rows, store, log=lambda *_: None, accept="")[0]["status"] == "replaced"
+    assert side.read_text() == "ab" * 32 + " " + C._sha(new) + "\n"           # the kit names the database and the view it now holds
 
 
 def test_a_kit_without_listed_cores_gets_no_receipt(tmp_path):

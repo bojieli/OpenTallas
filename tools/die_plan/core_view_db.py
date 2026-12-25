@@ -664,27 +664,53 @@ def _sha(b):
     return hashlib.sha256(b).hexdigest()
 
 
-def stage_kit(kit, rows=None, store=None, log=print):
+ACCEPT = "OT_CORE_VIEW_UNPROVEN"            # "core.lef:0123456789ab,..." = these unproven views, by sha, are accepted for this kit; it stands in the receipt
+
+
+def named_db(lef):
+    """the database that KIT/macros/<master>.odb.sha names for the view (gen_phys.name_core_databases), or None"""
+    import view_sources
+    f = lef.with_name(view_sources.macro_of(lef) + ".odb.sha")
+    if not f.is_file():
+        return f, None
+    t = f.read_text().split()
+    return f, t[0] if t and re.fullmatch(r"[0-9a-f]{64}", t[0]) else None
+
+
+def stage_kit(kit, rows=None, store=None, log=print, accept=None):
     """every kit macros/<name>.lef that is a listed present view becomes the proven view of the same core build (cut blockages added; pins, size and
     netlist view unchanged).  A proven view that the store lacks stops: a kit must not silently keep the view without cuts.
-    -> receipt rows (KIT/core_cuts.json): replaced | proven (was already the proven view) | unknown (listed core, another view of it: not touched)"""
+    12-25 (COORD, ot_s81_cfg7_seq_bfp c480e4ed3a22): another view of a listed core stops too, and so does a view whose kit names another database than the
+    one it was proven against.  OT_CORE_VIEW_UNPROVEN accepts single views by sha.  The kit then names the proven database in macros/<master>.odb.sha.
+    -> receipt rows (KIT/core_cuts.json): replaced | proven (was already the proven view) | accepted (unproven, named in OT_CORE_VIEW_UNPROVEN)"""
     import lef_override
     rows = table() if rows is None else rows
     store = Path(store or lef_override.store_dir())
     names = {n for n, _s in rows}
-    out = []
+    accept = {x.strip() for x in (os.environ.get(ACCEPT, "") if accept is None else accept).split(",") if x.strip()}
+    bad = sorted(x for x in accept if not re.fullmatch(r"[^:\s]+\.lef:[0-9a-f]{12,64}", x))
+    if bad:
+        raise ValueError(f"{ACCEPT}: {bad[0]!r} is not <name>.lef:<at least 12 digits of its sha256>")
+    out, stop, todo = [], [], []
     for lef in sorted((Path(kit) / "macros").glob("*.lef")):
         if lef.name not in names:
             continue
         have = _sha(lef.read_bytes())
         row = rows.get((lef.name, have))
+        side, db = named_db(lef)
         if row is None:
-            out.append(dict(name=lef.name, status="unknown", sha256=have))
-            log(f"OT_CORE_CUTS WARNING {lef.name} {have[:12]}: a view of this core that was never compared with its database; it may hide via cuts. "
-                f"Compare it: tools/die_plan/core_view_db.py compare")
+            if any(lef.name == x.split(":")[0] and have.startswith(x.split(":")[1]) for x in accept):
+                out.append(dict(name=lef.name, status="accepted", sha256=have, db_sha256=db, by=ACCEPT))
+                log(f"OT_CORE_CUTS WARNING {lef.name} {have[:12]}: unproven view of this core, accepted by {ACCEPT}")
+            else:
+                stop.append(f"{lef.name} {have[:12]}: a view of this core that was never compared with its database; it may hide its metal and via cuts")
+            continue
+        if db and db != row["db_sha256"]:
+            stop.append(f"{lef.name} {have[:12]}: the kit names core database {db[:12]}, the proven view was compared with {row['db_sha256'][:12]}")
             continue
         if have == row["sha256"]:
             out.append(dict(name=lef.name, status="proven", sha256=have, db_sha256=row["db_sha256"]))
+            todo.append((lef, None, side, row))
             continue
         f = store / row["sha256"] / lef.name
         if not f.is_file():
@@ -693,10 +719,17 @@ def stage_kit(kit, rows=None, store=None, log=print):
         b = f.read_bytes()
         if _sha(b) != row["sha256"]:
             raise ValueError(f"core view {lef.name}: {f} does not match its sha256 {row['sha256']}")
-        tmp = lef.with_name(lef.name + ".cvd.tmp")
-        tmp.write_bytes(b)
-        os.replace(tmp, lef)
         out.append(dict(name=lef.name, status="replaced", base_sha256=have, sha256=row["sha256"], db_sha256=row["db_sha256"]))
+        todo.append((lef, b, side, row))
+    if stop:
+        raise ValueError("CORE-VIEW-UNPROVEN " + "; ".join(stop) + ".  Compare it (tools/die_plan/core_view_db.py compare) and add the proven view to the store and to "
+                         f"{TABLE.name}; TOOLFIX does both on request.  A single trial kit: {ACCEPT}=<name>.lef:<sha>")
+    for lef, b, side, row in todo:                     # only now: a stopped kit keeps its files as they were
+        if b is not None:
+            tmp = lef.with_name(lef.name + ".cvd.tmp")
+            tmp.write_bytes(b)
+            os.replace(tmp, lef)
+        side.write_text(f"{row['db_sha256']} {row['sha256']}\n")
     if out:
         (Path(kit) / RECEIPT).write_text(json.dumps(dict(schema="opentallas.core_cuts.v1", rows=out), indent=1) + "\n")
         n = {}
@@ -719,7 +752,7 @@ def main(argv):
         except (OSError, ValueError) as e:
             print(f"STOPPED: {e}")
             return 2
-        return 1 if any(r["status"] == "unknown" for r in rows) else 0
+        return 1 if any(r["status"] == "accepted" for r in rows) else 0
     if len(argv) not in (3, 4) or argv[0] not in ("compare", "form") or (argv[0] == "form") != (len(argv) == 4):
         print(__doc__, file=sys.stderr)
         return 2
