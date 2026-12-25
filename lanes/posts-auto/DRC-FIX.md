@@ -1,0 +1,1 @@
+- 2026-12-25 08:11 PST DONE [DRC-FIX] ot-run oth-ubuntu-3104940-1798214970 on mighty-parakeet: rc=0 after 146 s, ended 16:11:51, log /srv/opentallas-scratch3/claude/DRC-FIX/pkt/ot_s81hd_elemA_cv-8b179951550a/short.log, cmd: --hosts epyc13 --strict-host --dir /srv/opentallas-scratch3/claude/DRC-FIX/pkt/ot_s81hd_elemA_cv-8b179951550a --mem 19 --threads 4 -- python
