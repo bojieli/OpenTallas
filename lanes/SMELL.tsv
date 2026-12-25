@@ -9359,3 +9359,5 @@ t	kit	die	type	stage	trigger	value	render	owner
 1798218905	/srv/opentallas-scratch2/claude/private/QC-SIGN-B/md/cbn_q11__cl5cc92dfe/out_caae5fdb	?	cbn_q11__cl5cc92dfe	deck_pin	SILENT	log silent 2.8 h (> 1 h)	no-odb-yet	QC-SIGN-B
 1798218905	/srv/opentallas-scratch2/claude/private/QC-SIGN-B/md/cbx_q10__cl89936551_h/out_caae5fdb	?	cbx_q10__cl89936551_h	deck_pin	SILENT	log silent 1.0 h (> 1 h)	no-odb-yet	QC-SIGN-B
 1798218905	/srv/opentallas-scratch3/claude/S81-LEAF/sign/ot_s81sl_leaf__t27/ot_s81sl_leaf__t27	?	ot_s81sl_leaf__t27	GRT	CHECKPOINT	GRT render rendering	epyc13:/srv/opentallas-scratch3/claude/S81-LEAF/sign/ot_s81sl_leaf__t27/ot_s81sl_leaf__t27/vis_review/grt-1225-0900PST	S81-LEAF
+1798219804	/srv/opentallas-scratch2/claude/S81-LEAF-LIBS/lec77/ot_s81sl_ve_s/kit	?	kit	gate.ys	SILENT	log silent 1.1 h (> 1 h)	no-odb-yet	S81-LEAF-LIBS
+1798219804	/srv/opentallas-scratch2/claude/S81-LEAF-LIBS/lec77/ot_s81sl_ve_m/kit	?	kit	gate.ys	SILENT	log silent 1.1 h (> 1 h)	no-odb-yet	S81-LEAF-LIBS
