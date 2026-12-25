@@ -94,12 +94,25 @@ def test_unheld_programme_needs_fronts_checked_without_the_hold(tmp_path, monkey
         LX.require_checked_fronts(_Die(), 'u_s', None)
 
 
-def test_fp8_programme_compares_the_go_lead_and_ignores_the_hold(tmp_path, monkeypatch):
-    ok = dict(fronts_checked=True, bf_hold=[2, 1], q_go_lead=2)
-    LX = _schedules(tmp_path, monkeypatch, u_f_a=ok, u_f_b=dict(ok, bf_hold=None))
-    LX.require_checked_fronts(_Die(), 'u_s', LX.FP8_ONLY, 2)
-    with pytest.raises(ValueError, match='checked for go 2 ahead, programme uses 1'):
-        LX.require_checked_fronts(_Die(), 'u_s', LX.FP8_ONLY, 1)
+def test_fp8_programme_takes_the_go_lead_of_its_frames(tmp_path, monkeypatch):
+    ok = dict(fronts_checked=True, bf_hold=[2, 1], q_word_minus_go=[-1, 2])
+    LX = _schedules(tmp_path, monkeypatch, u_f_a=ok, u_f_b=dict(ok, bf_hold=None, q_word_minus_go=[-3, 0]))
+    assert LX.q_command_lead(_Die(), 'u_s', 1) == 4 and LX.q_command_lead(_Die(), 'u_s', 0) == 3
+    LX.require_checked_fronts(_Die(), 'u_s', LX.FP8_ONLY, dict(q_go_boundary=1, q_go_lead=4))
+    for ctx, say in ((dict(q_go_boundary=1, q_go_lead=2), 'need go 4 edges ahead, programme uses 2'), ({}, 'no go lead')):
+        with pytest.raises(ValueError, match=say):
+            LX.require_checked_fronts(_Die(), 'u_s', LX.FP8_ONLY, ctx)
     LX = _schedules(tmp_path, monkeypatch, u_f_a=ok, u_f_b=dict(fronts_checked=True))                # an older receipt
-    with pytest.raises(ValueError, match='u_f_b.*checked for go None'):
-        LX.require_checked_fronts(_Die(), 'u_s', LX.FP8_ONLY, 2)
+    with pytest.raises(ValueError, match='u_f_b.*not checked against go'):
+        LX.q_command_lead(_Die(), 'u_s', 1)
+
+
+@pytest.mark.parametrize('f,func', [('lower_xs.py', 'lower'), ('xs_place.py', 'lower_placed'), ('xs_place.py', 'lower_placed_bf')])
+def test_every_lowering_asks_for_checked_fronts(f, func):
+    """a lowering without the call compiles a bound die against unchecked frames"""
+    import ast
+    tree = ast.parse((Path(__file__).resolve().parent / f).read_text())
+    nodes = [n for n in ast.walk(tree) if isinstance(n, ast.FunctionDef) and n.name == func]
+    calls = [n for d in nodes for n in ast.walk(d) if isinstance(n, ast.Call) and getattr(n.func, 'attr', getattr(n.func, 'id', '')) == 'require_checked_fronts']
+    assert calls, (f, func)
+

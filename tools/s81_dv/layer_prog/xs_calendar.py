@@ -70,6 +70,7 @@ ND = 8                        # xs issuer delay-line depth
 # ---- programme layout (iterations = frame-bench edges)
 T_OFFCFG, GW_IT, GA0, TS = 24, 150, 200, 300
 ACC = 20                      # accept row; cfg row ACC + 20
+CFG_TO_GO_MIN = 52            # configuration to go of an element: 48 is the limit simulated on bound columns (1L01 48, 0L01 / 2L01 47, 12-25) + 4 margin
 OFF = 37
 
 
@@ -131,12 +132,12 @@ def ring_order(nbeat, slc):
 
 
 def q_command_lead(fam, q_go_lead):
-    """edges the launch row of an FP8 phase goes ahead (bound_q_go.calendar_lead: elements with GO_BOUNDARY=1 register go once more).
+    """edges the go of an FP8 phase is sent ahead (lower_xs.q_command_lead on a bound die: what its q elements and its frames' stages need).
 
-    The launch row alone advances: the element's internal go, stream requests and return edges stay at their logical times.
-    BF16 phases keep their launch."""
-    if q_go_lead not in (0, 1, 2):
-        raise ValueError(f'q go lead {q_go_lead}: 0, 1 or 2 edges')
+    In a pipeline the configuration and accept rows go with it, so configuration to go and go to the next configuration keep their
+    measured distances.  Stream requests and return edges stay at their logical times; BF16 phases keep their launch."""
+    if type(q_go_lead) is not int or q_go_lead < 0:
+        raise ValueError(f'q go lead {q_go_lead!r}: a number of edges')
     return 0 if fam else q_go_lead
 
 
@@ -165,7 +166,7 @@ def hold_beats(words, offs, hold=BF_HOLD):
 def compile_phase(P, S, ph, slc, mutant=None, bf_hold=None, q_go_lead=0):
     """the xs programme of one field phase: calendar rows, is_d words, gather arrivals, predicted shift D
     bf_hold = (beats before, beats after) the matching one, for a BF phase of a bound die; None = every word sent once;
-    q_go_lead = edges the launch row of an FP8 phase goes ahead (bound_q_go.lead)"""
+    q_go_lead = edges the launch row of an FP8 phase goes ahead (lower_xs.q_command_lead); configuration and accept stay"""
     from pq_calendar import action_word
     pw = phase_word(P, ph)
     fam, K, nb, sbase = pw['bf'], pw['K'], pw['nb'], pw['sbase']
@@ -179,6 +180,8 @@ def compile_phase(P, S, ph, slc, mutant=None, bf_hold=None, q_go_lead=0):
             assert k not in r or r[k] == v, (t, k, r.get(k), v)
             r[k] = v
     a, tc = ACC, ACC + 20
+    if CFG_TO_GO - q_command_lead(fam, q_go_lead) < CFG_TO_GO_MIN:
+        raise ValueError(f'go {q_go_lead} edges ahead leaves {CFG_TO_GO - q_go_lead} edges after the configuration, {CFG_TO_GO_MIN} needed')
     tg = tc + CFG_TO_GO + (1 if mutant == 'shift' else 0)
     ev(a, accept_tag=0)
     ev(tc, cfg=1, cfg_tag=0)
@@ -261,8 +264,9 @@ def beats_of(w, fam):
 # q elements; element edge = calendar row + 1472 for both cfg and go):  walk = go + 1 .. go + 64/66;  the
 # configuration load (26 words) must start after the bank it writes (phase i-1's) drained: walk end + DRAIN (127);
 # swap needs the load finished and walking low; go >= swap + 22 (replay 17 + RT + QM5 stage).  Hence
-#   period >= 88 (replay) and 2 * period >= 195 + cfg_lead, cfg_lead >= 48   ->   period >= 122 at DRAIN 127.
-def compile_pipeline(P, S, phases, slc, period, cfg_lead=48, acc_gap=10, retire_gap=6, tags=(0, 2), bf_hold=None, q_go_lead=0):
+#   period >= 88 (replay) and 2 * period >= 195 + cfg_lead   ->   period >= 122 at DRAIN 127 and cfg_lead 48;
+# a bound die needs cfg_lead >= CFG_TO_GO_MIN (52)   ->   period >= 124.
+def compile_pipeline(P, S, phases, slc, period, cfg_lead=CFG_TO_GO_MIN, acc_gap=10, retire_gap=6, tags=(0, 2), bf_hold=None, q_go_lead=0):
     from pq_calendar import action_word
     rows = {}
 
@@ -274,14 +278,14 @@ def compile_pipeline(P, S, phases, slc, period, cfg_lead=48, acc_gap=10, retire_
     per = []
     tg0 = None
     for n, ph in enumerate(phases):
-        c = compile_phase(P, S, ph, slc, bf_hold=bf_hold, q_go_lead=q_go_lead)
+        c = compile_phase(P, S, ph, slc, bf_hold=bf_hold)
         if tg0 is None:
             tg0 = c['tg']
         sh = tg0 + n * period - c['tg']                 # phase n's rows move by sh (its launch -> tg0 + n * period)
         tag = tags[n % len(tags)]
         assert tag & 1 == 0, 'x parity: tag[0] must be 0 for the retained x (spar = tag[0] ^ pos[0])'
         tg = c['tg'] + sh
-        tc = tg - cfg_lead
+        tc = tg - cfg_lead - q_command_lead(c['fam'], q_go_lead)
         ta = tc - acc_gap
         assert ta >= 0, ('accept before the segment start', n, ta)
         ev(ta, accept_tag=tag)

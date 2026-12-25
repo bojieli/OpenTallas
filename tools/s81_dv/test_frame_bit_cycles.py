@@ -124,14 +124,52 @@ def station(word=0, go=0, src='cf'):
     return {'c0_1': dict(inputs={'xs_v': [(src, 20 + word)], 'xs_q0': [(src, 20 + word)]}, control={'go': [('seq', 9 + go)]})}
 
 
-@pytest.mark.parametrize('lead,word,ok', [(1, -3, True), (1, -4, False), (2, -4, True), (2, -5, False), (2, 1, True), (2, 2, False),
-                                          (0, 0, True), (0, -1, False)])
-def test_fp8_word_against_go(lead, word, ok):
-    span, bad = F.q_bank_check(station(), station(word), lead)
-    assert span == [word, word] and (not bad) == ok, bad
-    assert F.q_bank_check(station(), station(word + 3, 3), lead)[1] == [] or not ok       # word and go together: no change
+@pytest.mark.parametrize('word', [-9, -4, 0, 2])
+def test_fp8_word_against_go_is_measured(word):
+    assert F.q_bank_check(station(), station(word)) == ([word, word], [])
+    assert F.q_bank_check(station(), station(word + 3, 3)) == ([word, word], [])               # word and go together: no change
+
+
+def test_fp8_words_too_far_apart_for_one_go_lead():
+    ab = dict(station(), **{'c0_2': station()['c0_1']})
+    say = lambda d: F.q_bank_check(ab, {'c0_1': station(-4)['c0_1'], 'c0_2': station(d)['c0_1']})
+    assert say(F.Q_SPREAD - 4) == ([-4, F.Q_SPREAD - 4], [])
+    assert say(F.Q_SPREAD - 3)[1][0].startswith('Q_SPREAD')
 
 
 def test_fp8_word_from_another_source_or_missing_is_a_fault():
-    assert F.q_bank_check(station(), station(src='x'), 2)[1][0].startswith('Q_SOURCE c0_1.xs')
-    assert F.q_bank_check(station(), {}, 2)[1][0].startswith('Q_SOURCE c0_1')
+    assert F.q_bank_check(station(), station(src='x'))[1][0].startswith('Q_SOURCE c0_1.xs')
+    assert F.q_bank_check(station(), {})[1][0].startswith('Q_SOURCE c0_1')
+    assert F.q_bank_check({}, station())[1][0] == 'Q_SOURCE c0_1: only in the bound frame'
+    assert F.q_bank_check({}, {}) == (None, ['Q_SOURCE: no FP8 element found in the frame'])
+
+
+def test_fp8_word_whose_halves_are_apart_is_a_fault():
+    now = station()
+    now['c0_1']['inputs']['xs_q0'] = [('cf', 21)]
+    span, bad = F.q_bank_check(station(), now)
+    assert span == [0, 1] and len(bad) == 1 and bad[0].startswith('Q_TORN c0_1')
+    a, b = station(), station()                                                                # three depths, only the middle one moved
+    a['c0_1']['inputs']['xs_q0'] = [('cf', d) for d in (18, 20, 22)]
+    b['c0_1']['inputs']['xs_q0'] = [('cf', d) for d in (18, 21, 22)]
+    assert F.q_bank_check(a, b)[1][0].startswith('Q_TORN c0_1')
+
+
+def test_no_front_or_another_kind_of_front_is_a_fault(monkeypatch):
+    assert F.front_check({}, {}) == ({}, ['FRONT_SOURCE: no BF front found in the frame'])
+    assert F.front_check(front(), dict(front(), e14=front()['e13']))[1] == ['FRONT_SOURCE e14: only in the bound frame']
+    monkeypatch.setattr(F, 'trace', lambda *a: ({}, {'c': {}}, {'c': 'dsfd_bf_front_static'}, {}))
+    with pytest.raises(ValueError, match='another kind'):
+        F.front_ages({}, 'top')
+
+
+@pytest.mark.parametrize('ctl,ok', [(5, True), (6, False), (-2, True), (-3, False)])
+def test_held_word_controls_stay_in_the_simulated_range(ctl, ok):
+    moved, bad = F.front_check(front(), front(go=ctl, cfg=ctl, f_prog=ctl), F.bf_hold_range())
+    assert (bad == []) == ok and (ok or 'match minus controls' in bad[0])
+
+
+def test_front_and_word_faults_reach_the_verdict():
+    """without this sum a torn frame is written with verdict PASS"""
+    src = Path(F.__file__).read_text()
+    assert 'fails += pf + front_bad' in src and 'front_bad = front_bad + q_bad' in src

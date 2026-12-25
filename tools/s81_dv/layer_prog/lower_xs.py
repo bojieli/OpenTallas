@@ -533,23 +533,41 @@ def source_frame_schedule(master, frame_instance=None):
     return path
 
 
-FP8_ONLY = 'fp8'      # require_checked_fronts for a programme without BF words: only the go lead is compared
+FP8_ONLY = 'fp8'      # require_checked_fronts for a programme without BF words
 
 
-def require_checked_fronts(die, sl, bf_hold, q_go_lead=None):
-    """bound die: every frame of the slice needs a frame schedule whose BF fronts were checked against the word hold its BF
-    programmes are compiled with (frame_schedule_asb --front-ages, with --bf-hold for held words).  The relays of the plan move
-    the x2 word against xa / xb; a front outside the range computes wrong rows without any fault flag."""
-    want, bad = bf_hold if bf_hold == FP8_ONLY else list(bf_hold) if bf_hold else None, []
+def _bound_receipts(die, sl):
+    out = {}
     for fr in die.frames_of(sl):
         path = source_frame_schedule(die.inst[fr]['master'], fr)
-        b = (json.loads(Path(path).read_text()).get('bound_plan') or {}) if path is not None else {}
+        out[fr] = (json.loads(Path(path).read_text()).get('bound_plan') or {}) if path is not None else {}
+    return out
+
+
+def q_command_lead(die, sl, boundary):
+    """bound die: edges the FP8 phases of this slice launch ahead, from the built lanes of its own frames"""
+    from layer_prog import bound_q_go
+    return bound_q_go.command_lead(boundary, {fr: b.get('q_word_minus_go') for fr, b in _bound_receipts(die, sl).items()})
+
+
+def require_checked_fronts(die, sl, bf_hold, ctx=None):
+    """bound die: every frame of the slice needs a frame schedule whose BF fronts were checked against the word hold its BF
+    programmes are compiled with (frame_schedule_asb --front-ages, with --bf-hold for held words).  The relays of the plan move
+    the x2 word against xa / xb; a front outside the range computes wrong rows without any fault flag.
+    ctx: an FP8 programme; its go lead must be the one these frames need."""
+    want, bad = bf_hold if bf_hold == FP8_ONLY else list(bf_hold) if bf_hold else None, []
+    for fr, b in _bound_receipts(die, sl).items():
         if not b.get('fronts_checked'):
             bad.append(f'{fr}: BF fronts not checked')
         elif want != FP8_ONLY and (list(b['bf_hold']) if b.get('bf_hold') else None) != want:
             bad.append(f'{fr}: fronts checked for word hold {b.get("bf_hold")}, programme uses {want}')
-        if q_go_lead is not None and b.get('q_go_lead') != q_go_lead:
-            bad.append(f'{fr}: FP8 words checked for go {b.get("q_go_lead")} ahead, programme uses {q_go_lead}')
+    if ctx is not None and not bad:
+        if 'q_go_boundary' not in ctx or 'q_go_lead' not in ctx:
+            bad.append('the programme has no go lead from the bound die')
+        else:
+            need = q_command_lead(die, sl, ctx['q_go_boundary'])
+            if need != ctx['q_go_lead']:
+                bad.append(f'the frames need go {need} edges ahead, programme uses {ctx["q_go_lead"]}')
     if bad:
         raise ValueError(f'bound die, slice {sl}: ' + '; '.join(bad[:4]) + (f' and {len(bad) - 4} more' if len(bad) > 4 else ''))
 
@@ -699,7 +717,7 @@ def lower(die, op, ctx):
         return dict(rec, status='GAP', gap=dict(module='lower_xs', port='fixtures', missing='no --fixtures: the frame '
                                                 'ROM images carry the checkpoint rows of the layer'))
     if ctx.get('bound_ctl') is not None:
-        require_checked_fronts(die, sl, FP8_ONLY, ctx.get('q_go_lead', 0))
+        require_checked_fronts(die, sl, FP8_ONLY, ctx)
     fx = load_fixture(fxd)
     g, pl = placement(die, sl, fx)
     native = bool(dense_split2()) and aproj_topology_enabled() and aproj_rank_tags_enabled() and \

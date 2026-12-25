@@ -33,7 +33,7 @@ STATIC CHECKS (every emission; a failed check raises CalendarFault):
   op level     rows time-ordered / unique / <= 4096, t < 2^24; one stream request an edge, stream windows of consecutive
                phases disjoint; tag reuse only after its retire; stream addresses inside the stream ROM; is_d delay
                line <= ND; period >= the op's measured floor; launch spacing == period; FP8 element constraints of
-               compile_pipeline (P >= 88, 2 P >= 195 + cfg_lead, cfg_lead >= 48); BF: spacing >= BF_SEG_LABEL_FLOOR.
+               compile_pipeline (P >= 88, 2 P >= 195 + cfg_lead, cfg_lead >= XC.CFG_TO_GO_MIN); BF: spacing >= BF_SEG_LABEL_FLOOR.
   layer level  the op segments of one slice field in execution order: an op's first accept after the previous op's
                last retire (tags / element banks / stream port / CAP domain never shared by two ops); calendar ROM
                rows of all segments <= 4096; is_d words on distinct edges, delay line <= ND over the whole layer.
@@ -244,7 +244,7 @@ def static_checks(cal, allow_below_floor=False):
     need('launch_spacing_eq_period', all(b['launch'] - a['launch'] == P for a, b in zip(per, per[1:])))
     need('pipe_replay_period_ge_88', P >= 88)
     need('pipe_cfg_window_2P_ge_195_plus_cfg_lead', 2 * P >= 195 + cal['cfg_lead'])
-    need('pipe_cfg_lead_ge_48', cal['cfg_lead'] >= 48)
+    need('pipe_cfg_lead_ge_min', cal['cfg_lead'] >= XC.CFG_TO_GO_MIN)
     need('period_ge_measured_floor', P >= cal['floor'], (op, P, cal['floor']))
     if colrom_on():
         need('colrom_go_to_next_cfg_go_ge_guard', len(per) < 2 or P - cal['cfg_lead'] >= COLROM_GO_GUARD, (op, P, cal['cfg_lead']))
@@ -500,7 +500,7 @@ def cmd_die(a):
         XCAP.verdict(stage=os.environ.get("OT_XS_STAGE"))
     die = C.Die(C.die_tree(a.die_ref, a.die_src))
     periods = dict((k, int(v)) for k, v in (x.split('=') for x in a.period))
-    summary = dict(schema='opentallas.s81_dv.xs_field_calendar.v1', slice=a.slice, periods_override=periods, layers={})
+    summary = dict(schema='opentallas.s81_dv.xs_field_calendar.v1', slice=a.slice, q_go_lead=0, die='unbound: no go lead', periods_override=periods, layers={})
     mu = [json.loads(Path(f).read_text()) for f in a.mu_cal]
     rc = 0
     for L in a.layers:

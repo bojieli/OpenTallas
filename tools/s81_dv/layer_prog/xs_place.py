@@ -1151,7 +1151,7 @@ def lower_placed(die, op, ctx):
     if name in XB.BF_OPS:
         return lower_placed_bf(die, op, ctx, rec, fx, sl, g)
     if ctx.get('bound_ctl') is not None:
-        LX.require_checked_fronts(die, sl, LX.FP8_ONLY, ctx.get('q_go_lead', 0))
+        LX.require_checked_fronts(die, sl, LX.FP8_ONLY, ctx)
     seq = phase_list(fx, [name])
     mats = []
     for gi, grp in enumerate(op_groups(fx, name)):

@@ -57,12 +57,31 @@ def test_only_the_launch_row_of_fp8_phases_moves(monkeypatch):
     w = [1 | 0xF << 4] * 64
     assert XC.compile_phase(bf, w, 0, 0)['packed'] == XC.compile_phase(bf, w, 0, 0, q_go_lead=1)['packed']
     with pytest.raises(ValueError):
-        XC.compile_phase(q, s, 0, 0, q_go_lead=3)
+        XC.compile_phase(q, s, 0, 0, q_go_lead=16)                       # 47 edges after the configuration
 
 
-def test_a_bound_die_goes_one_edge_further_than_the_element_needs(tmp_path):
-    assert Q.calendar_lead(bind(tmp_path, a=[f'{M}_gb_he u_c0'])) == 2
-    assert Q.calendar_lead(bind(tmp_path, a=[f'{M} u_c0'])) == 0
+def test_the_earliest_word_of_the_slice_sets_the_lead():
+    assert Q.command_lead(1, dict(a=[0, 2], b=[-3, 1])) == 4 and Q.command_lead(1, dict(a=[2, 3])) == 0
+    with pytest.raises(ValueError, match='simulated up to 7'):
+        Q.command_lead(1, dict(a=[-4, 0], b=[0, 3]))
+    for spans in ({}, dict(a=None)):
+        with pytest.raises(ValueError):
+            Q.command_lead(1, spans)
+
+
+def test_configuration_goes_with_the_go_in_a_pipeline():
+    s = [1 | (i % 4) << 1 | 3 << 12 for i in range(64)]
+    q = [2048 << 1 | 64 << 14, 0]
+    at = lambda c, k: [t for t, r in sorted(c['rows'].items()) if k in r]
+    a, b = (XC.compile_pipeline(q * 1, s, [0], 0, 256, cfg_lead=52, q_go_lead=n) for n in (0, 4))
+    for k in ('launch', 'cfg', 'accept_tag'):
+        assert at(b, k) == [t - 4 for t in at(a, k)], k
+    assert at(b, 'stream_req') == at(a, 'stream_req') and [p['D'] for p in a['phases']] == [p['D'] for p in b['phases']]
+
+
+def test_the_die_compile_takes_the_lead_from_the_frames():
+    src = (Path(__file__).resolve().parents[1] / 'dv_layer_compile.py').read_text()
+    assert "ctx['q_go_lead'] = LXS.q_command_lead(die, sl, ctx['q_go_boundary'])" in src
 
 
 @pytest.mark.parametrize('mode', ['pipeline', 'serial'])
@@ -74,6 +93,17 @@ def test_the_wq_b_calendar_takes_the_lead(mode):
     assert a['packed'] != b['packed'] and [p['abs_launch'] for p in a['phases']] == [p['abs_launch'] for p in b['phases']]
 
 
+def test_configuration_closer_to_the_go_than_52_stops_the_calendar():
+    """bound columns fault from 46 edges on; 48 is the measured limit, 52 the rule"""
+    import xs_wqb_die as WD
+    s = [1 | (i % 4) << 1 | 3 << 12 for i in range(64)]
+    q = [2048 << 1 | 64 << 14, 0]
+    WD.wqb_calendar(q, s, [0], mode='pipeline', period=600, cfg_lead=52, q_go_lead=4)
+    for lead in (48, 51):
+        with pytest.raises(Exception, match='pipe_cfg_lead_ge_min'):
+            WD.wqb_calendar(q, s, [0], mode='pipeline', period=600, cfg_lead=lead, q_go_lead=4)
+
+
 def test_every_calendar_call_of_the_die_compile_passes_the_lead():
     """these calls once took the lead from an environment variable; one without the argument launches a bound die too late"""
     import re
@@ -82,3 +112,15 @@ def test_every_calendar_call_of_the_die_compile_passes_the_lead():
         calls = [ln for ln in (here / f).read_text().splitlines()
                  if re.search(r'(?<!def )\b(compile_phase|compile_pipeline|wqb_calendar)\(', ln) and not ln.lstrip().startswith('#')]
         assert calls and all('q_go_lead' in ln for ln in calls), (f, calls)
+
+
+def test_the_field_calendar_hook_hands_the_lead_on(monkeypatch):
+    import xs_field_calendar as XF
+    seen = {}
+
+    def ops(*a, **k):
+        seen.update(k)
+        return dict(cals=[], skipped={})
+    monkeypatch.setattr(XF, 'compile_ops', ops)
+    XF.emit_files(None, dict(op=next(iter(XF.FLOORS))), dict(fixtures='x', q_go_lead=3), 0)
+    assert seen['q_go_lead'] == 3
