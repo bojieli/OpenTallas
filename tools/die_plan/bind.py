@@ -4685,6 +4685,10 @@ class Binder:
                 late = start_settle_errors(self.plan, getattr(self, "_clock_landing_table", None), W["max_release"])
                 if late:
                     self.errors.extend(late)
+            import reset_root
+            badroot = reset_root.bind_errors(self.plan, W)     # RESETROOT 12-25: the named root, and each type's published entry
+            if badroot:
+                self.errors.extend(badroot)
             missing = set(W["parts"]) - set(self.members)
             if missing:
                 raise BindError(f"wavefront reset carriers lack bound partitions: {sorted(missing)[:10]}")
