@@ -1,46 +1,43 @@
 lane	die	classes	agent	last_post	status	integrator	evidence
 QC-PUB	QC	live QC publisher; holds the re-sign-defer rows; QC notices of dead lanes land here	-	2026-12-09 04:40	live	QC-PUB	post 2026-12-09 04:40
 AUTO-EXPORT	ALL	signed export	a89c6782f26cfd184	2026-12-25 04:43	live	COORD	post 2026-12-25 04:43
-FLEET-OPS-R	FLEET		-	2026-12-25 05:05	live	COORD	post 2026-12-25 05:05
-FLEET-WATCH-1015	FLEET		-	2026-12-25 04:45	live	COORD	post 2026-12-25 04:45
+FLEET-OPS-R	FLEET		-	2026-12-25 06:05	live	COORD	post 2026-12-25 06:05
+FLEET-WATCH-1015	FLEET		-	2026-12-25 05:49	live	COORD	post 2026-12-25 05:49
 HOST-WATCH			-	2026-12-25 02:07	live	COORD	post 2026-12-25 02:07
 HOURLY-WRITEUP			-	2026-12-25 02:09	live	COORD	post 2026-12-25 02:09
-NOPROG-FIX-1115			-	2026-12-25 04:52	live	COORD	post 2026-12-25 04:52
-NOPROG-WATCHDOG			-	2026-12-25 01:31	live	COORD	post 2026-12-25 01:31
-OPS-WRITEUP			-	2026-12-25 05:06	live	COORD	post 2026-12-25 05:06
-SMELL-WATCH			-	2026-12-25 05:06	live	COORD	post 2026-12-25 05:06
+NOPROG-FIX-1115			-	2026-12-25 05:52	live	COORD	post 2026-12-25 05:52
+NOPROG-WATCHDOG			-	2026-12-25 05:45	live	COORD	post 2026-12-25 05:45
+OPS-WRITEUP			-	2026-12-25 06:06	live	COORD	post 2026-12-25 06:06
+SMELL-WATCH			-	2026-12-25 06:02	live	COORD	post 2026-12-25 06:02
 kw43-wave-1109n			-	2026-12-25 04:51	live-with-jobs	COORD	automatic job lines only: no stamped post by the lane
-KV-HG	KV	lane id added 12-11 (COORD)	abffa6d19896cd74f	2026-12-11 02:42	live-with-jobs	COORD	running unit or container, last post 2026-12-11 02:42
-KV-HG-REBUILD	KV	lane id added 12-11 (COORD R47)	a1a5c82194d1b7ff6	2026-12-12 08:46	live-with-jobs	COORD	running unit or container, last post 2026-12-12 08:46
 AUTO-CLOSE			-	2026-12-25 01:03	live	COORD	post 2026-12-25 01:03
-C1X-A			-	2026-12-25 04:55	live-with-jobs	COORD	automatic job lines only: no stamped post by the lane
-C1X-B			-	2026-12-25 05:04	live-with-jobs	COORD	automatic job lines only: no stamped post by the lane
+C1X-A			-	2026-12-25 06:04	live-with-jobs	COORD	automatic job lines only: no stamped post by the lane
+C1X-B			-	2026-12-25 06:06	live-with-jobs	COORD	automatic job lines only: no stamped post by the lane
 C3X-LEPE			-	2026-12-25 04:19	live-with-jobs	COORD	automatic job lines only: no stamped post by the lane
-CBC-RULES-1119			-	2026-12-24 23:17	live	COORD	post 2026-12-24 23:17
-CLOSURE-SVC-LO			-	2026-12-25 05:04	live	COORD	post 2026-12-25 05:04
+CLOSURE-SVC-LO			-	2026-12-25 05:38	live	COORD	post 2026-12-25 05:38
 COLUMNS-STAGE2			-	2026-12-25 01:35	live	COORD	post 2026-12-25 01:35
-COORD			-	2026-12-25 05:00	live	COORD	post 2026-12-25 05:00
+COORD			-	2026-12-25 06:05	live	COORD	post 2026-12-25 06:05
 COUNT-ALARM			-	2026-12-25 02:37	live	COORD	post 2026-12-25 02:37
 COUNT			-	2026-12-25 03:24	live-with-jobs	COORD	automatic job lines only: no stamped post by the lane
-DIE-HEAD-QC	HEAD		-	2026-12-25 05:06	live	COORD	post 2026-12-25 05:06
+DIE-HEAD-QC	HEAD		-	2026-12-25 06:01	live	COORD	post 2026-12-25 06:01
 DIE-HEAD	HEAD		-	2026-12-25 04:16	live	COORD	post 2026-12-25 04:16
 DIE-KV	KV		-	2026-12-25 03:43	live	COORD	post 2026-12-25 03:43
-DIE-QC2			-	2026-12-25 05:04	live	COORD	post 2026-12-25 05:04
-DIE-S81	S81		-	2026-12-25 05:01	live	COORD	post 2026-12-25 05:01
-DRC-TRUTH-POOL			-	2026-12-25 04:50	live-with-jobs	COORD	automatic job lines only: no stamped post by the lane
-FLEET-FIX	FLEET		-	2026-12-25 04:45	live	COORD	post 2026-12-25 04:45
-HEAD-DRC-FIX	HEAD		-	2026-12-25 05:06	live	COORD	post 2026-12-25 05:06
-HEAD-REBUILD	HEAD		-	2026-12-25 05:02	live	COORD	post 2026-12-25 05:02
+DIE-QC2			-	2026-12-25 05:46	live	COORD	post 2026-12-25 05:46
+DIE-S81	S81		-	2026-12-25 05:51	live	COORD	post 2026-12-25 05:51
+DRC-TRUTH-POOL			-	2026-12-25 06:04	live-with-jobs	COORD	automatic job lines only: no stamped post by the lane
+FLEET-FIX	FLEET		-	2026-12-25 06:00	live	COORD	post 2026-12-25 06:00
+HEAD-DRC-FIX	HEAD		-	2026-12-25 06:03	live	COORD	post 2026-12-25 06:03
+HEAD-REBUILD	HEAD		-	2026-12-25 06:05	live	COORD	post 2026-12-25 06:05
 IQ-LEPW-KV512			-	2026-12-25 04:20	live-with-jobs	COORD	automatic job lines only: no stamped post by the lane
 KV-BRIDGE-PC	KV		-	2026-12-25 02:52	live-with-jobs	COORD	automatic job lines only: no stamped post by the lane
-KV-HGI-WIDE	KV		-	2026-12-25 04:31	live	COORD	post 2026-12-25 04:31
+KV-HGI-WIDE	KV		-	2026-12-25 06:02	live	COORD	post 2026-12-25 06:02
 KV-HUB-HGI	KV		-	2026-12-25 04:23	live-with-jobs	COORD	automatic job lines only: no stamped post by the lane
 KV-HUBS	KV		-	2026-12-25 05:01	live-with-jobs	COORD	automatic job lines only: no stamped post by the lane
-KV-LANE	KV		-	2026-12-25 04:44	live	COORD	post 2026-12-25 04:44
-KV-PC-ROWS	KV		-	2026-12-25 05:02	live-with-jobs	COORD	automatic job lines only: no stamped post by the lane
-KV-PV-REBUILD	KV		-	2026-12-25 04:25	live	COORD	post 2026-12-25 04:25
+KV-LANE	KV		-	2026-12-25 05:15	live	COORD	post 2026-12-25 05:15
+KV-PC-ROWS	KV		-	2026-12-25 05:17	live-with-jobs	COORD	automatic job lines only: no stamped post by the lane
+KV-PV-REBUILD	KV		-	2026-12-25 06:06	live	COORD	post 2026-12-25 06:06
 KV-TIME-SIGN	KV		-	2026-12-25 00:39	live-with-jobs	COORD	automatic job lines only: no stamped post by the lane
-KVLEAF			-	2026-12-25 04:28	live-with-jobs	COORD	automatic job lines only: no stamped post by the lane
+KVLEAF			-	2026-12-25 05:25	live-with-jobs	COORD	automatic job lines only: no stamped post by the lane
 LECFS-HDCTL			-	2026-12-25 01:11	live-with-jobs	COORD	automatic job lines only: no stamped post by the lane
 ORPHAN-WATCH			-	2026-12-25 04:17	live	COORD	post 2026-12-25 04:17
 PHY-BRIDGE			-	2026-12-25 03:46	live	COORD	post 2026-12-25 03:46
@@ -49,38 +46,41 @@ PVSO			-	2026-12-25 04:08	live-with-jobs	COORD	automatic job lines only: no stam
 QC-KRUN-2	QC		-	2026-12-25 01:18	live-with-jobs	QC-PUB	automatic job lines only: no stamped post by the lane
 QC-PIPE-RTL	QC		-	2026-12-25 02:29	live	QC-PUB	post 2026-12-25 02:29
 QC-REBUILD-3	QC		-	2026-12-25 02:53	live	QC-PUB	post 2026-12-25 02:53
-QC-REBUILD-A	QC		-	2026-12-25 05:02	live-with-jobs	QC-PUB	automatic job lines only: no stamped post by the lane
-QC-REBUILD-B	QC		-	2026-12-25 05:00	live-with-jobs	QC-PUB	automatic job lines only: no stamped post by the lane
+QC-REBUILD-A	QC		-	2026-12-25 05:48	live-with-jobs	QC-PUB	automatic job lines only: no stamped post by the lane
+QC-REBUILD-B	QC		-	2026-12-25 05:48	live-with-jobs	QC-PUB	automatic job lines only: no stamped post by the lane
 QC-REBUILD	QC		-	2026-12-25 01:16	live	QC-PUB	post 2026-12-25 01:16
 QC-SIGN-A	QC		-	2026-12-25 03:23	live-with-jobs	QC-PUB	automatic job lines only: no stamped post by the lane
-QC-TRIM-4	QC		-	2026-12-24 23:18	live	QC-PUB	post 2026-12-24 23:18
 S81-COL-STAGE2	S81		-	2026-12-24 19:33	live-with-jobs	COORD	running unit or container, last post 2026-12-24 19:33
 S81-DEAD-TRIAGE	S81		-	2026-12-25 03:50	live	COORD	post 2026-12-25 03:50
 S81-DIE-KIT	S81		-	2026-12-24 23:05	live-with-jobs	COORD	running unit or container, last post 2026-12-24 23:05
+S81-DSDV-LIVE	S81		-	2026-12-24 20:35	live-with-jobs	COORD	running unit or container, last post 2026-12-24 20:35
 S81-GUNIT	S81		-	2026-12-25 02:56	live-with-jobs	COORD	automatic job lines only: no stamped post by the lane
 S81-LEAF-CLS	S81		-	2026-12-25 00:48	live-with-jobs	COORD	automatic job lines only: no stamped post by the lane
-S81-LEAF-LIBS	S81		-	2026-12-25 05:03	live-with-jobs	COORD	automatic job lines only: no stamped post by the lane
-S81-LEAF-SIGN	S81		-	2026-12-25 03:45	live-with-jobs	COORD	automatic job lines only: no stamped post by the lane
-S81-LEAF-TIMING	S81		-	2026-12-25 04:59	live-with-jobs	COORD	automatic job lines only: no stamped post by the lane
-S81-LEAF	S81		-	2026-12-25 05:06	live-with-jobs	COORD	automatic job lines only: no stamped post by the lane
+S81-LEAF-LIBS	S81		-	2026-12-25 05:39	live-with-jobs	COORD	automatic job lines only: no stamped post by the lane
+S81-LEAF-RING	S81		-	2026-12-25 06:05	live-with-jobs	COORD	automatic job lines only: no stamped post by the lane
+S81-LEAF-SIGN	S81		-	2026-12-25 05:41	live-with-jobs	COORD	automatic job lines only: no stamped post by the lane
+S81-LEAF-TIMING	S81		-	2026-12-25 05:48	live-with-jobs	COORD	automatic job lines only: no stamped post by the lane
+S81-LEAF	S81		-	2026-12-25 06:02	live-with-jobs	COORD	automatic job lines only: no stamped post by the lane
+S81-LEPW-ROW	S81		-	2026-12-25 06:05	live-with-jobs	COORD	automatic job lines only: no stamped post by the lane
 S81-OUTLINE-FIT	S81		-	2026-12-24 19:19	live-with-jobs	COORD	running unit or container, last post 2026-12-24 19:19
-S81-RTL-MAIN	S81		-	2026-12-25 03:23	live-with-jobs	COORD	automatic job lines only: no stamped post by the lane
+S81-RTL-MAIN	S81		-	2026-12-25 05:13	live-with-jobs	COORD	automatic job lines only: no stamped post by the lane
 S81-SLICE-GUNIT	S81		-	2026-12-25 04:28	live-with-jobs	COORD	automatic job lines only: no stamped post by the lane
-S81-SLICE	S81		-	2026-12-25 04:40	live-with-jobs	COORD	automatic job lines only: no stamped post by the lane
-S81-STREET	S81		-	2026-12-25 02:41	live-with-jobs	COORD	automatic job lines only: no stamped post by the lane
+S81-SLICE	S81		-	2026-12-25 05:39	live-with-jobs	COORD	automatic job lines only: no stamped post by the lane
+S81-STREET	S81		-	2026-12-25 05:52	live-with-jobs	COORD	automatic job lines only: no stamped post by the lane
 SEAM-REVIEW			-	2026-12-25 02:58	live	COORD	post 2026-12-25 02:58
 SIGN-S81-1222	S81		-	2026-12-24 20:56	live-with-jobs	COORD	running unit or container, last post 2026-12-24 20:56
 SIGN-S81	S81		-	2026-12-24 20:56	live-with-jobs	COORD	running unit or container, last post 2026-12-24 20:56
 SVC-HI			-	2026-12-25 02:23	live-with-jobs	COORD	automatic job lines only: no stamped post by the lane
 SVC-LO-A			-	2026-12-25 00:15	live-with-jobs	COORD	automatic job lines only: no stamped post by the lane
-SVC-LO-B			-	2026-12-25 04:59	live-with-jobs	COORD	automatic job lines only: no stamped post by the lane
-SVC-LO-C			-	2026-12-25 05:04	live-with-jobs	COORD	automatic job lines only: no stamped post by the lane
+SVC-LO-B			-	2026-12-25 06:05	live-with-jobs	COORD	automatic job lines only: no stamped post by the lane
+SVC-LO-C			-	2026-12-25 06:03	live-with-jobs	COORD	automatic job lines only: no stamped post by the lane
 SVC-LO-T2-T5			-	2026-12-25 01:21	live-with-jobs	COORD	automatic job lines only: no stamped post by the lane
 SVC-LO-T3			-	2026-12-25 03:19	live-with-jobs	COORD	automatic job lines only: no stamped post by the lane
-TOOLFIX-HELPER			-	2026-12-25 04:26	live-with-jobs	COORD	automatic job lines only: no stamped post by the lane
-TOOLFIX-O			-	2026-12-25 05:04	live-with-jobs	COORD	automatic job lines only: no stamped post by the lane
-TOOLFIX			-	2026-12-25 05:06	live	COORD	post 2026-12-25 05:06
-hub-coord			-	2026-12-25 05:05	live-with-jobs	COORD	automatic job lines only: no stamped post by the lane
+SVC-RTL			-	2026-12-25 05:21	live-with-jobs	COORD	automatic job lines only: no stamped post by the lane
+TOOLFIX-HELPER			-	2026-12-25 06:02	live-with-jobs	COORD	automatic job lines only: no stamped post by the lane
+TOOLFIX-O			-	2026-12-25 06:05	live-with-jobs	COORD	automatic job lines only: no stamped post by the lane
+TOOLFIX			-	2026-12-25 05:15	live	COORD	post 2026-12-25 05:15
+hub-coord			-	2026-12-25 06:04	live-with-jobs	COORD	automatic job lines only: no stamped post by the lane
 mq-gate			-	2026-12-10 03:33	live-with-jobs	COORD	running unit or container, last post 2026-12-10 03:33
-private			-	2026-12-25 05:04	live-with-jobs	COORD	automatic job lines only: no stamped post by the lane
+private			-	2026-12-25 06:06	live-with-jobs	COORD	automatic job lines only: no stamped post by the lane
 rt-data			-	2026-12-22 04:54	live-with-jobs	COORD	running unit or container, last post 2026-12-22 04:54
