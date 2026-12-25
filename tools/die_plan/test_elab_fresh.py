@@ -205,12 +205,12 @@ def test_a_netlist_with_defines_of_single_types_is_compared_with_them(tmp_path):
     y["modules"]["lf_b"]["ports"]["l_th"] = dict(direction="input", bits=[1])
     out = tmp_path / "o"
     out.mkdir()
-    (out / "asbuilt.json").write_text("the variant")
+    (out / "asbuilt.json").write_text('{"form": "the variant"}')
     assert F.type_defines(out) == [] and "the tree does not declare port(s) l_th" in F.ports(y, ab, d, F.type_defines(out))[0][0]
-    rec = dict(added=["OT_TYPE"], asbuilt_sha256=hashlib.sha256(b"the variant").hexdigest())
+    rec = dict(added=["OT_TYPE"], asbuilt_sha256=hashlib.sha256(b'{"form": "the variant"}').hexdigest())
     (out / "type_defines.json").write_text(json.dumps(rec))
     assert F.type_defines(out) == ["OT_TYPE"] and F.ports(y, ab, d, F.type_defines(out))[0] == []
-    (out / "asbuilt.json").write_text("elaborated again without it")
+    (out / "asbuilt.json").write_text('{"form": "elaborated again without it"}')
     assert F.type_defines(out) == []
 
 
