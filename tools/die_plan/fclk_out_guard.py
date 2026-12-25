@@ -149,7 +149,7 @@ def pre_errors(kit, ports, env=None):
         if not hook.is_file():
             errs.append(f"{name} is not in the kit")
         elif fast and "# STAGE1-FAST-BEGIN" in hook.read_text(errors="replace"):
-            errs.append(f"this stage-1 run skips {name} (its guard is in the hook; launch a fresh kit with OT_S1_FAST=0)")
+            errs.append(f"this stage-1 run skips {name} (its guard is in the hook; generate the kit with OT_STAGE=2 in gen_env, which writes 2 into the kit file stage)")
     if kit_setting(kit, "OT_CTS_STB", env) == "0":
         errs.append("OT_CTS_STB is 0: subtree_balance.tcl would not run")
     hook = kit / "fwdclk_balance.tcl"
