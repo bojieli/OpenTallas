@@ -84026,3 +84026,4 @@ intel3: ok
   7d6
   < M-T7b chain=4 stage=place 2026-12 grt=17 fails=0
 - 2026-12-25 04:30 PST FLEET epyc8 disk 04:30 PST: 98% used, 171 GB free (posted on change only: bucket or >=15 GB step; last 91 GB): below 200 GB (advisory only: disk is not an admission limit, owner 12-13; nothing is stopped by this line)
+- OPS-LANE 04:30 PST trend: epyc10 scratch2 140231 MB (floor 50 GB), epyc14 scratch2 363470 MB (floor 150 GB).
