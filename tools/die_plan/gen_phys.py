@@ -2483,6 +2483,8 @@ def core_tap_pins(P, tn):
     macro (<= ENTRY_CLEAR_MAX_UM).  Taps clear of such macros are byte-identical."""
     pg = not P.types[tn].get("hard")
     taps = S.core_taps(P, tn)
+    if (P.types[tn].get("clock", {}) or {}).get("view_core_taps"):
+        return [(n, float(x), float(y)) for n, x, y, _ in taps]      # real block pins, as in clock_pins: never moved away from the metal
     blocks = entry_block_boxes(P, tn) if taps else []
     out = []
     for n, x, y, _ in taps:
