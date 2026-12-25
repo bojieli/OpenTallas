@@ -1,5 +1,5 @@
-"""FLEET-FIX 12-25 (COORD): ot-heavy puts a CHECK at oom_score_adj 400 and a KIT at 600 by the program really run, not by a word anywhere in the command line
-(a kit whose path or arguments name signoff stayed at 400 and died later than other kits); and OT_MEM_GUARD_ADVISORY=1 only prints what the MEM-GUARD would lower
+"""FLEET-FIX 12-25 (COORD): ot-heavy puts a CHECK at oom_score_adj 400 and a KIT at 600 by the BASENAME of an argument
+(^(route_bind|signoff|drc_truth|drc_passes)\\w*\\.(py|sh)$), not by a word anywhere in the command line (a kit whose path names signoff stayed at 400); and OT_MEM_GUARD_ADVISORY=1 only prints what the MEM-GUARD would lower
 --mem to.  Each piece of ot-heavy is cut out of the source and run in bash, so the test reads the shipped lines, not a copy."""
 import os
 import subprocess
@@ -7,7 +7,7 @@ import tempfile
 from pathlib import Path
 
 SRC = (Path(__file__).parent / "ot-heavy").read_text()
-FN = SRC[SRC.index("_oh_prog() {"):SRC.index("# MEM-GUARD 12-22 (COORD): the same class guard")]
+FN = SRC[SRC.index("_oh_is_check() {"):SRC.index("# MEM-GUARD 12-22 (COORD): the same class guard")]
 ADJ = SRC[SRC.index("_adj=${KIT_OOM_ADJ"):SRC.index('export OT_HEAVY_OOM_ADJ="$_adj"')]
 ADJ = "\n".join(ln for ln in ADJ.splitlines() if "/proc/self/oom_score_adj" not in ln)
 GUARD = SRC[SRC.index('_MG="${OT_MEM_GUARD_PY'):SRC.index("HEADROOM_GB=32")]
@@ -19,39 +19,39 @@ def adj(*cmd, **env):
     return int(r.stdout.strip())
 
 
-def prog(*cmd):
-    r = subprocess.run(["bash", "-c", "set -u\n" + FN + '\n_oh_prog "$@"', "x"] + list(cmd), capture_output=True, text=True)
-    assert r.returncode == 0, r.stderr
-    return r.stdout.strip()
-
-
-def test_checks_by_program_stay_at_400():
+def test_checks_by_basename_stay_at_400():
     for c in ("route_bind.py", "tools/die_plan/signoff.py", "drc_truth.py", "drc_truth_geo.py", "drc_passes.sh", "drc_passes_seeded.sh"):
         assert adj("python3", "-I", "/x/rt/tools/die_plan/" + c, "check") == 400, c
     assert adj("env", "A=1", "nice", "-n", "5", "python3", "/a/b/route_bind.py", "check") == 400
     assert adj("timeout", "3600", "bash", "/a/drc_passes.sh") == 400
     assert adj("/a/b/signoff.py", "run") == 400
+    assert adj("python3", "python3", "/a/route_bind.py") == 400                 # nested interpreters
 
 
-def test_a_kit_whose_path_or_arguments_name_a_check_stays_a_kit():
+def test_the_reviewers_three_real_patterns_stay_at_400():          # PR-REVIEW-2: 160 of 647 real epyc8 admissions
+    assert adj("docker", "run", "--rm", "-v", "/srv/x:/w", "img", "python3", "/w/drc_truth_geo.py", "--odb", "/w/6_final.odb") == 400
+    assert adj("python3", "/srv/tools/peak.py", "python3", "-I", "/rt/tools/die_plan/drc_truth.py", "run") == 400
+    assert adj("bash", "-c", "cd /x && python3 /rt/tools/die_plan/signoff.py run --kit /k") == 400
+    assert adj("bash", "-c", "cd /x; \"python3\" '/rt/signoff.py' stage2") == 400
+    assert adj("sh", "-c", "FOO=route_bind.py; echo ok") == 400            # an argument that names the script after =
+
+
+def test_a_kit_whose_path_only_contains_the_word_stays_a_kit():
     assert adj("bash", "run_kit.sh", "stage", "/srv/claude/SIGN-QC-SLE/signoff_kit/gen") == 600
     assert adj("python3", "/srv/claude/signoff_runs/kit.py", "--out", "/x/route_bind_dir") == 600
     assert adj("run_kit.sh", "drc_truth_pool") == 600
-    assert adj("python3", "kit.py", "signoff.py") == 600                         # a word, not the program
-    assert adj("bash", "-c", "cd /x && python3 signoff.py run") == 600          # a chain is not parsed: it stays a kit
+    assert adj("bash", "/srv/claude/signoff.py_x/run_kit.sh", "stage") == 600     # a kit DIRECTORY named signoff.py_x
+    assert adj("python3", "/srv/claude/signoff.py/kit.py") == 600                  # a directory named like the script; kit.py is the program
+    assert adj("bash", "-c", "cd /srv/signoff_kit && make kit") == 600
     assert adj("python3", "-m", "signoff") == 600
+    assert adj("python3", "kit.py", "signoff.py") == 400                           # PR-REVIEW-2: the one case that goes back to 400 (an argument whose basename is the script)
 
 
 def test_the_other_rules_are_unchanged():
     assert adj("kit.sh") == 600
     assert adj("python3", "signoff.py", KIT_OOM_ADJ="300") == 300
     assert adj("kit.sh", OT_HEAVY_CPU="crit") == 0 and adj("python3", "signoff.py", OT_HEAVY_CPU="crit") == 0
-
-
-def test_program_reader():
-    assert prog("python3", "-I", "/a/route_bind.py", "check") == "route_bind.py"
-    assert prog("FOO=1", "nohup", "bash", "/a/b/run_kit.sh") == "run_kit.sh"
-    assert prog("bash", "-c", "x") == "" and prog("python3", "-m", "m") == "" and prog() == ""
+    assert adj() == 600                                                            # no argument at all (set -u safe)
 
 
 def guard(mem, advisory=None, conf=None, lowered="20"):

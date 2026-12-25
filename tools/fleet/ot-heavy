@@ -77,33 +77,20 @@ while [ $# -gt 0 ]; do
   esac
 done
 [ -n "$MEM" ] && [ $# -gt 0 ] || { echo "usage: ot-heavy --mem <GB> -- <command...>" >&2; exit 2; }
-# FLEET-FIX 12-25 (COORD): the program really run, as ot_mem_guard.program() reads it: the first script argument after VAR=val, the known wrappers (env nohup time stdbuf nice
-# timeout) and the interpreter (python3 python bash sh).  A word of a path or an argument is not the program.  `-c` / `-m` / nothing left prints nothing (the job stays a kit).
-_oh_prog() {
-  local -a w=("$@"); local b _i=0
-  while [ "$_i" -lt 12 ] && [ "${#w[@]}" -gt 0 ]; do
-    _i=$((_i + 1))
-    while [ "${#w[@]}" -gt 0 ] && [[ "${w[0]}" =~ ^[A-Za-z_][A-Za-z0-9_]*= ]]; do w=("${w[@]:1}"); done
-    [ "${#w[@]}" -gt 0 ] || return 0
-    b="${w[0]##*/}"
-    case "$b" in
-      env|nohup|time|stdbuf|nice|timeout)
-        w=("${w[@]:1}")
-        while [ "${#w[@]}" -gt 0 ] && { [[ "${w[0]}" == -* ]] || [[ "${w[0]}" =~ ^[0-9]+[smhd]?$ ]] || [[ "${w[0]}" =~ ^[A-Za-z_][A-Za-z0-9_]*= ]]; }; do w=("${w[@]:1}"); done
-        continue;;
-      python3|python|bash|sh)
-        w=("${w[@]:1}")
-        while [ "${#w[@]}" -gt 0 ] && [[ "${w[0]}" == -* ]]; do
-          [ "${w[0]}" = -c ] || [ "${w[0]}" = -m ] && return 0
-          w=("${w[@]:1}")
-        done
-        [ "${#w[@]}" -gt 0 ] || return 0
-        case "${w[0]##*/}" in python3|python|bash|sh) continue;; esac
-        echo "${w[0]##*/}"; return 0;;
-      *) echo "$b"; return 0;;
-    esac
+# FLEET-FIX 12-25 (COORD, reviewed on 647 real admissions): a CHECK is a command with an argument whose BASENAME is a check script
+# (^(route_bind|signoff|drc_truth|drc_passes)\w*\.(py|sh)$): docker run ... drc_truth_geo.py, peak.py python3 drc_truth.py and `bash -c "... signoff.py ..."` count (the strings of
+# `bash -c` are cut into words, quotes and ; | & ( ) < > = , removed); a path that only CONTAINS the word (a kit under .../signoff_kit/, a dir named signoff.py_x) does not.
+_oh_is_check() {
+  local _a _t; local -a _tk
+  for _a in "$@"; do
+    _a="${_a//[\"\'\`;|&()<>=,]/ }"
+    read -ra _tk <<< "$_a" || true
+    for _t in "${_tk[@]+"${_tk[@]}"}"; do
+      _t="${_t##*/}"
+      [[ "$_t" =~ ^(route_bind|signoff|drc_truth|drc_passes)[A-Za-z0-9_]*\.(py|sh)$ ]] && return 0
+    done
   done
-  return 0
+  return 1
 }
 # MEM-GUARD 12-22 (COORD): the same class guard as ot-run (ot_mem_guard.py), for lane scripts that call ot-heavy directly.  Called once: ot-run applies it
 # first and exports OT_MEM_GUARDED=1, so the pair never lowers twice.  Any failure of the guard leaves --mem as asked.  OT_MEM_FORCE=<reason> keeps it.
@@ -556,8 +543,8 @@ while :; do
     else
       _adj=${KIT_OOM_ADJ:-600}; case "$_adj" in ''|*[!0-9]*) _adj=600;; esac
       # COORD 12-22 (kill order): a check (route_bind, signoff, drc_truth, drc_passes) starts one step below a kit (400, not 600)
-      # FLEET-FIX 12-25 (COORD): the program really run (_oh_prog), not a word anywhere in the command line: a kit whose path or arguments name signoff stays a kit
-      case "$(_oh_prog "$@")" in route_bind*|signoff*|drc_truth*|drc_passes*) [ "$_adj" -gt 400 ] && _adj=400;; esac
+      # FLEET-FIX 12-25 (COORD): a check is told by the basename of an argument (_oh_is_check), not by a word anywhere in the path: a kit under .../signoff_kit/ stays a kit
+      _oh_is_check "$@" && [ "$_adj" -gt 400 ] && _adj=400
       { [ "${OT_HEAVY_CPU:-}" = crit ] || [ "${OT_HEAVY_PRIO:-}" = proof ]; } && _adj=0
       echo "$_adj" > /proc/self/oom_score_adj 2>/dev/null || true
       export OT_HEAVY_OOM_ADJ="$_adj"

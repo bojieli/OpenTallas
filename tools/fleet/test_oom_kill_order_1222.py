@@ -44,7 +44,7 @@ def test_young_beats_old_whatever_the_rss():
 
 def test_ot_heavy_start_values():
     src = (HERE / "ot-heavy").read_text()
-    fn = src[src.index("_oh_prog() {"):src.index("# MEM-GUARD 12-22 (COORD): the same class guard")]      # the case below reads the program through it (FLEET-FIX 12-25)
+    fn = src[src.index("_oh_is_check() {"):src.index("# MEM-GUARD 12-22 (COORD): the same class guard")]      # the case below reads the arguments through it (FLEET-FIX 12-25)
     blk = fn + src[src.index("_adj=${KIT_OOM_ADJ"):src.index('export OT_HEAVY_OOM_ADJ="$_adj"')]
     blk = re.sub(r'echo "\$_adj" > /proc/self/oom_score_adj[^\n]*', ":", blk)
 
