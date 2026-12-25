@@ -57,9 +57,10 @@ def test_mains_receipt_is_refused(tree):
     assert len(errs) == 1 and "not receipt n30base" in errs[0]
 
 
+@pytest.mark.parametrize("name", [K.ELASTIC, "-D" + K.ELASTIC, "-D" + K.ELASTIC + "=1"])
 @pytest.mark.parametrize("where", ["defines", "lib_defines", "type"])
-def test_elastic_is_refused(tree, where):
-    kw = dict(types={"kv3_pv_v12": dict(verilog_defines=["A", K.ELASTIC])}) if where == "type" else dict(ab={where: [K.ELASTIC]})
+def test_elastic_is_refused(tree, where, name):
+    kw = dict(types={"kv3_pv_v12": dict(verilog_defines=["A", name])}) if where == "type" else dict(ab={where: [name]})
     errs = K.bind_errors(ref(), binder(tree, **kw))
     assert len(errs) == 1 and K.ELASTIC in errs[0]
 

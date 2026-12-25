@@ -230,10 +230,30 @@
     "QLIM": 65536,
     "LRST": 64
    }
+  },
+  "token_lock": {
+   "inst": "host__qkd_hr_core_guard",
+   "kv_flush": "u_native__kv_flush",
+   "done": "u_native__result_done",
+   "fault": "u_native__result_fault",
+   "cause": "u_native__result_cause"
+  },
+  "guard_faults": {
+   "inst": "host__qkd_hr_core_guard",
+   "port": "u_guard__raw_faults",
+   "width": 25,
+   "bits": {
+    "24": [
+     "transport_fault"
+    ],
+    "15": [
+     "native_kv_flush"
+    ]
+   }
   }
  },
  "source_sha256": "3b1b89ee3a90cd5856cefb33c1de4aa72c42ca3f7bfd67bdf74acfa5073e633a",
- "parent_sha256": "94028c29ba1bfc70f5b4cd77612f1099abafe352d98a155e81934f04c6b21ee3",
+ "parent_sha256": "b751b1b0fef8a3e28b0ab0b3fa60724918ea9bbea1b383acf11745e5909d8905",
  "rows": [
   {
    "kind": "station",
@@ -1014,6 +1034,34 @@
     "LRST": 64
    },
    "clk": "ck_csr"
+  },
+  {
+   "kind": "token_lock",
+   "inst": "host__qkd_hr_core_guard",
+   "module": "qkd_hr_core_guard",
+   "cell": "u_kvtl",
+   "nets": {
+    "kv_flush": "native_kv_flush",
+    "done": "\\g_mu.native_result_done",
+    "fault": "\\g_mu.native_result_fault",
+    "cause": "\\g_mu.native_result_cause"
+   },
+   "cycles": 0
+  },
+  {
+   "kind": "guard_faults",
+   "inst": "host__qkd_hr_core_guard",
+   "module": "qkd_hr_core_guard",
+   "port": "u_guard__raw_faults",
+   "bits": {
+    "24": [
+     "transport_fault"
+    ],
+    "15": [
+     "native_kv_flush"
+    ]
+   },
+   "cycles": 0
   }
  ],
  "declared_cycles": {
