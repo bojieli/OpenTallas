@@ -78466,5 +78466,10 @@
   "slw_fe_v1": 32,
   "slw_fw_v1": 32,
   "svc_hi_dsdv_svc_rs__t3": 55
+ },
+ "host_drain": {
+  "epyc9": 150,
+  "epyc10": 150,
+  "epyc13": 150
  }
 }
