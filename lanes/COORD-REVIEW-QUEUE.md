@@ -107646,3 +107646,4 @@ intel3: ot-disk-autoprune.service
   | intel3 | refused | - | - | intel3 REFUSED (scratch disk /srv/opentallas-scratch has 86 GB free < floor 100 GB  |
 - 2026-12-25 02:11 PST [PLACE-S81-LEAF watch] LIVE
 - 2026-12-25 02:12 PST HOST-DOWN epyc10 since 12-25 10:06 UTC: timeout
+- OPS-LANE 02:13 PST trend: epyc10 scratch2 195966 MB (floor 50 GB), epyc14 scratch2 302607 MB (floor 150 GB).
