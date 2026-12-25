@@ -84619,3 +84619,4 @@ intel3: ok
 - 2026-12-25 06:57 PST [PLACE-S81-LEAF watch] LIVE
 - OPS-LANE 06:58 PST trend: intel3 scratch2 150231 MB.
 - 2026-12-25 07:00 PST FLEET epyc14 scratch2 free 134 GB (< 150): fleet floor alarm
+- 2026-12-25 07:00 PST FLEET-FIX [FLEET-FIX -> COORD] epyc10 watch 15:00Z: MemAvailable 665 GB; containers HEAD merged DRC 0.0 GB (declared 120), pvec137455 0.0 GB (declared 64, class peak 195). No new job over 32 GB on epyc10 (COORD).
