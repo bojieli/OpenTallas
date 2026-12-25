@@ -106603,3 +106603,4 @@ intel3: ok
   - 06:34Z epyc14 marker NEXT_ITERATION.json KV-PV-REBUILD/s2q5_pv_v1n_1224/c5_v1n_s2q5_1224/gen/kv3_pv_v1n lane=KV-PV-REBUILD | }
 - OPS-LANE 22:39 PST trend: epyc10 scratch2 171452 MB (floor 50 GB), epyc14 scratch2 342381 MB (floor 150 GB).
 - OPS-LANE 22:40 PST trend: intel3 scratch2 107361 MB.
+- 2026-12-24 22:40 PST URGENT workstation / (md0p1) below 8 GB free: 7 GB at 06:40Z
