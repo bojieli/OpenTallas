@@ -2832,6 +2832,28 @@
              "tap"
             ]
            },
+           "rounds": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 40
+           },
+           "cap_ports_re": {
+            "type": "string"
+           },
+           "taps_equal": {
+            "type": "boolean"
+           },
+           "fclk_min_ps": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 600
+           },
+           "port_hold_pad": {
+            "type": "array",
+            "items": {
+             "type": "string"
+            }
+           },
            "offset_ps": {
             "type": "object",
             "additionalProperties": {
@@ -6053,6 +6075,17 @@
         "type": "number",
         "exclusiveMinimum": 25,
         "maximum": 405
+       },
+       "relay_sites_um": {
+        "type": "object",
+        "additionalProperties": {
+         "type": "array",
+         "items": {
+          "type": "number"
+         },
+         "minItems": 2,
+         "maxItems": 2
+        }
        },
        "plan_margin_um": {
         "type": "number",
