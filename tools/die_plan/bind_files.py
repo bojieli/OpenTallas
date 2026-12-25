@@ -82,7 +82,8 @@ class _Zst(io.RawIOBase):
             raise RuntimeError(f"{path}: the zstd program is missing on this host, the file cannot be read")
         self.path = path
         self.err = tempfile.TemporaryFile()
-        self.p = subprocess.Popen([exe, "-dcq", "--long=31", "--", str(path)], stdout=subprocess.PIPE, stderr=self.err)
+        with open(path, "rb") as f:                   # as its input: given a name, zstd refuses a symbolic link (binds and kits link these files)
+            self.p = subprocess.Popen([exe, "-dcq", "--long=31"], stdin=f, stdout=subprocess.PIPE, stderr=self.err)
 
     def readable(self):
         return True

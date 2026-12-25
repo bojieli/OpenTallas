@@ -54,6 +54,15 @@ def test_missing_is_an_error_and_none_only_on_request(tmp_path):
         bind.load_asbuilt_netlist(tmp_path)
 
 
+@pytest.mark.parametrize("form", ["plain", "zst", "gz"])
+def test_a_linked_file_reads_like_the_file(tmp_path, form):
+    (tmp_path / "a").mkdir()
+    (tmp_path / "b").mkdir()
+    f = put(tmp_path / "a", form)
+    (tmp_path / "b" / f.name).symlink_to(f)
+    assert BF.load(tmp_path / "b" / "asbuilt.json") == DOC
+
+
 def test_a_dangling_link_is_not_an_absent_file(tmp_path):
     (tmp_path / "asbuilt.json").symlink_to(tmp_path / "gone.json")
     with pytest.raises(FileNotFoundError, match="link to a missing file"):
