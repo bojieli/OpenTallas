@@ -775,10 +775,78 @@ def test_ff_corner_alone_is_enough():
     assert rec["verdict"] == "NOT SIGNED" and rec["checks"]["unlinked_instances"]["unlinked_count"] == {"ff": 1.0}
 
 
-def test_allow_empty_sram_rom_are_listed_not_refused():
-    rec = signoff.evaluate(link_rec((5000, 4000, 3990, 10, 0, [], ["ot_sram_a:6:u1", "ot_rom_b:4:u2"]), OK_LINK))
+EMPTY = (5000, 4000, 3990, 10, 0, [], ["ot_sram_a:6:u1", "ot_rom_b:4:u2"])
+
+
+def empty_rec(declared=None, mem=None, monkeypatch=None, tmp=None):
+    """COORD 12-24 (option 2): an empty master is allowed only when the unit declares the exact master AND no liberty file for it exists"""
+    rec = link_rec(EMPTY, OK_LINK)
+    if declared:
+        rec["link_allow_empty"] = dict(pattern=declared, declared_by_unit=True)
+    else:
+        rec["link_allow_empty"] = dict(pattern=signoff.SO_ALLOW_EMPTY, declared_by_unit=False)
+    return rec
+
+
+def with_kit(rec, tmp_path):
+    kit = tmp_path / "kit0"
+    kit.mkdir(exist_ok=True)
+    rec["inputs"] = dict(rec.get("inputs") or {}, kit=str(kit))
+    return rec
+
+
+def test_empty_master_on_the_default_pattern_alone_is_refused(tmp_path, monkeypatch):
+    monkeypatch.setattr(signoff, "MEMORY_MACROS_DIR", tmp_path)
+    rec = signoff.evaluate(empty_rec())
+    c = rec["checks"]["unlinked_instances"]
+    assert rec["verdict"] == "NOT SIGNED" and c["verdict"] == "FAIL" and "not declared" in " ".join(rec["reasons"])
+
+
+def test_undeclared_master_is_refused_when_the_declaration_names_another(tmp_path, monkeypatch):
+    monkeypatch.setattr(signoff, "MEMORY_MACROS_DIR", tmp_path)
+    rec = signoff.evaluate(with_kit(empty_rec(declared="ot_sram_a"), tmp_path))          # ot_rom_b is not named
+    assert rec["verdict"] == "NOT SIGNED" and "ot_rom_b" in " ".join(rec["reasons"]) and "ot_sram_a:" not in " ".join(rec["reasons"])
+
+
+def test_declared_with_a_lib_available_is_refused_as_not_loaded(tmp_path, monkeypatch):
+    monkeypatch.setattr(signoff, "MEMORY_MACROS_DIR", tmp_path)
+    (tmp_path / "ot_sram_a").mkdir()
+    (tmp_path / "ot_sram_a" / "ot_sram_a_tt.lib").write_text("library(x){}")
+    rec = signoff.evaluate(with_kit(empty_rec(declared="ot_sram_a|ot_rom_b"), tmp_path))
+    assert rec["verdict"] == "NOT SIGNED" and "lib available, not loaded" in " ".join(rec["reasons"])
+    assert "ot_rom_b: lib" not in " ".join(rec["reasons"])
+
+
+def test_declared_with_a_kit_macros_lib_is_refused_too(tmp_path, monkeypatch):
+    monkeypatch.setattr(signoff, "MEMORY_MACROS_DIR", tmp_path / "none")
+    kit = tmp_path / "kit"
+    (kit / "macros").mkdir(parents=True)
+    (kit / "macros" / "ot_rom_b_tt.lib.gz").write_text("x")
+    rec = empty_rec(declared="ot_sram_a|ot_rom_b")
+    rec["inputs"] = dict(rec.get("inputs") or {}, kit=str(kit))
+    rec = signoff.evaluate(rec)
+    assert rec["verdict"] == "NOT SIGNED" and "ot_rom_b" in " ".join(rec["reasons"]) and "lib available" in " ".join(rec["reasons"])
+
+
+def test_declared_without_a_lib_is_signed_and_says_which_paths_are_not_timed(tmp_path, monkeypatch):
+    monkeypatch.setattr(signoff, "MEMORY_MACROS_DIR", tmp_path)
+    rec = signoff.evaluate(with_kit(empty_rec(declared="ot_sram_a|ot_rom_b"), tmp_path))
     c = rec["checks"]["unlinked_instances"]
     assert rec["verdict"] == "SIGNED" and c["verdict"] == "PASS" and c["allowed_empty_masters"] == {"tt": ["ot_sram_a:6:u1", "ot_rom_b:4:u2"]}
+    assert rec["verdict_text"] == "SIGNED, paths of ot_rom_b, ot_sram_a not timed" and c["paths_not_timed"] == ["ot_rom_b", "ot_sram_a"]
+
+
+def test_a_prefix_declaration_does_not_name_the_exact_master(tmp_path, monkeypatch):
+    monkeypatch.setattr(signoff, "MEMORY_MACROS_DIR", tmp_path)
+    rec = signoff.evaluate(empty_rec(declared="ot_"))           # a prefix is not the exact master name
+    assert rec["verdict"] == "NOT SIGNED"
+
+
+def test_a_pattern_that_the_unit_did_not_declare_does_not_count_even_when_it_matches(tmp_path, monkeypatch):
+    monkeypatch.setattr(signoff, "MEMORY_MACROS_DIR", tmp_path)
+    rec = empty_rec()
+    rec["link_allow_empty"] = dict(pattern="ot_sram_a|ot_rom_b", declared_by_unit=False)
+    assert signoff.evaluate(rec)["verdict"] == "NOT SIGNED"
 
 
 def test_fresh_session_without_the_census_fails_closed():
@@ -871,3 +939,331 @@ def test_sdc_lint_mode_names_the_insertion_source(tmp_path, monkeypatch):
         out[src] = signoff.run_sdc_lint(dict(sdc=str(sdc), sdc_lint_ctx=str(c), sdc_source="kit"), {})
     assert "NOT INDEPENDENT" in out["post-route SDC"]["mode"] and out["post-route SDC"]["insertion_ps_source"] == "post-route SDC"
     assert "NOT INDEPENDENT" not in out["record"]["mode"] and out["record"]["insertion_ps_source"] == "record"
+
+
+def _run_link_class(master, loaded, arcs=3, sig=True):
+    """run the real so_link_class proc of SESSION_TCL under tclsh with a fake master / liberty lookup (SIGN-KV 12-24)"""
+    import subprocess
+    import shutil
+    if not shutil.which("tclsh"):
+        import pytest
+        pytest.skip("no tclsh")
+    t = signoff.SESSION_TCL
+    i = t.index("proc so_link_class {m} {")
+    j = t.index("foreach so_i [[ord::get_db_block] getInsts]")
+    proc = t[i:j].replace("@ALLOW_EMPTY@", signoff.SO_ALLOW_EMPTY)
+    script = (
+        "proc MT {args} {return mt}\nproc mt {args} {if {[lindex $args 0] eq \"getSigType\"} {return %s}}\n"
+        "proc M {args} {switch -- [lindex $args 0] {getMTerms {return mt} getName {return %s}}}\n"
+        "proc LC {args} {return [lrepeat %d x]}\nproc get_lib_cells {args} {return %s}\n"
+        "%s\nputs [so_link_class M]\n") % ("SIGNAL" if sig else "POWER", master, arcs, "LC" if loaded else "{}", proc)
+    script = script.replace("proc LC {args} {return [lrepeat %d x]}" % arcs, "proc LC {args} {return [lrepeat %d x]}" % arcs)
+    # a lib cell object answers timing_arc_sets with `arcs` entries
+    script = "proc LC {args} {return [lrepeat %d x]}\n" % arcs + script
+    out = subprocess.run(["tclsh"], input=script, capture_output=True, text=True, timeout=30)
+    return out.stdout.strip() + out.stderr.strip()
+
+
+def test_so_link_class_a_loaded_sram_is_linked_whatever_its_name():
+    assert _run_link_class("ot_sram_1r1w_32x128_m1", loaded=True).endswith("linked")
+
+
+def test_so_link_class_an_sram_without_a_liberty_cell_is_empty_and_another_master_unlinked():
+    assert _run_link_class("ot_sram_1r1w_32x128_m1", loaded=False).endswith("empty")
+    assert _run_link_class("sta_region_nb0_bt2", loaded=False).endswith("unlinked")
+
+
+def test_macro_libs_of_an_explicit_library_config_without_a_kit(tmp_path):
+    """SIGN-KV 12-24: --library-config with a macro lib gave macro_libs [] and the SRAM was timed empty"""
+    d = tmp_path / "libcfg"; (d / "macros").mkdir(parents=True)
+    (d / "macros/ot_sram_x_tt.lib").write_text("library(ot_sram_x) {}")
+    (d / "config.mk").write_text("export ADDITIONAL_LIBS = /work/macros/ot_sram_x_tt.lib\n")
+    libs, miss = signoff.macro_libs(None, "tt", config=str(d / "config.mk"))
+    assert libs == [str(d / "macros/ot_sram_x_tt.lib")] and miss == []
+    assert signoff.macro_libs(None, "tt") == ([], [])                       # no kit, no config: unchanged
+    (d / "macros/ot_sram_x_tt.lib").unlink()
+    assert signoff.macro_libs(None, "tt", config=str(d / "config.mk"))[1]    # a named lib that is missing blocks
+
+
+def test_macro_libs_sha_records_every_lib_in_both_modes(tmp_path):
+    import hashlib
+    f = tmp_path / "a.lib"; f.write_bytes(b"library(a){}")
+    r = signoff.macro_libs_sha([str(f), str(tmp_path / "gone.lib")])
+    assert r == {str(f): hashlib.sha256(b"library(a){}").hexdigest(), str(tmp_path / "gone.lib"): None}
+    import inspect
+    assert "macro_libs_sha256=macro_libs_sha(mlibs)" in inspect.getsource(signoff.run_corner)
+    assert 'config=disc.get("library_config")' in inspect.getsource(signoff.run_corner)
+
+
+def test_no_kit_and_no_library_config_cannot_prove_that_no_liberty_exists(tmp_path, monkeypatch):
+    monkeypatch.setattr(signoff, "MEMORY_MACROS_DIR", tmp_path)
+    rec = signoff.evaluate(empty_rec(declared="ot_sram_a|ot_rom_b"))
+    assert rec["verdict"] == "NOT SIGNED" and "cannot prove that no liberty exists" in " ".join(rec["reasons"]) and "verdict_text" not in rec
+
+
+def test_library_config_dir_with_the_lib_is_refused_and_without_it_passes(tmp_path, monkeypatch):
+    (tmp_path / "none").mkdir()          # the shared memory-macro directory exists and holds nothing (a missing one refuses, see the 12-24 tests)
+    monkeypatch.setattr(signoff, "MEMORY_MACROS_DIR", tmp_path / "none")
+    d = tmp_path / "lib_ing"; (d / "macros").mkdir(parents=True)
+    (d / "config.mk").write_text("export ADDITIONAL_LIBS =\n")
+    rec = empty_rec(declared="ot_sram_a|ot_rom_b")
+    rec["inputs"] = dict(rec.get("inputs") or {}, library_config=str(d / "config.mk"), kit=None)
+    assert signoff.evaluate(dict(rec))["verdict"] == "SIGNED"
+    (d / "macros" / "ot_sram_a_tt.lib").write_text("x")
+    r2 = signoff.evaluate(rec)
+    assert r2["verdict"] == "NOT SIGNED" and "lib available, not loaded" in " ".join(r2["reasons"])
+
+
+@pytest.mark.parametrize("decl", [".*", "ot_.*", "ot_(sram|rom)_", "[a-z_]+", "ot_sram_a|", "ot_(sram_a|rom_b)"])
+def test_a_regular_expression_declaration_declares_nothing(tmp_path, monkeypatch, decl):
+    monkeypatch.setattr(signoff, "MEMORY_MACROS_DIR", tmp_path)
+    rec = signoff.evaluate(with_kit(empty_rec(declared=decl), tmp_path))
+    assert rec["verdict"] == "NOT SIGNED" and "not a list of exact master names" in " ".join(rec["reasons"])
+
+
+def test_a_census_that_counts_empty_masters_but_names_none_is_refused(tmp_path, monkeypatch):
+    monkeypatch.setattr(signoff, "MEMORY_MACROS_DIR", tmp_path)
+    rec = with_kit(link_rec((5000, 4000, 3990, 10, 0, [], []), OK_LINK), tmp_path)
+    rec["link_allow_empty"] = dict(pattern="ot_sram_a", declared_by_unit=True)
+    out = signoff.evaluate(rec)
+    assert out["verdict"] == "NOT SIGNED" and "names none" in " ".join(out["reasons"])
+
+
+def test_verdict_text_only_on_a_signed_verdict(tmp_path, monkeypatch):
+    monkeypatch.setattr(signoff, "MEMORY_MACROS_DIR", tmp_path)
+    rec = with_kit(empty_rec(declared="ot_sram_a|ot_rom_b"), tmp_path)
+    assert signoff.evaluate(dict(rec))["verdict_text"].startswith("SIGNED, paths of")
+    bad = with_kit(link_rec((5000, 4000, 3989, 10, 1, ["sta_x:1:u"], ["ot_sram_a:6:u1", "ot_rom_b:4:u2"]), OK_LINK), tmp_path)
+    bad["link_allow_empty"] = dict(pattern="ot_sram_a|ot_rom_b", declared_by_unit=True)          # the empties pass, an unlinked master blocks
+    out = signoff.evaluate(bad)
+    assert out["verdict"] == "NOT SIGNED" and "verdict_text" not in out
+
+
+def test_the_dot_lib_glob_without_a_corner_suffix_counts_as_a_lib(tmp_path):
+    (tmp_path / "ot_sram_a.lib.gz").write_text("x")
+    assert Path(signoff.empty_master_lib("ot_sram_a", kit=None, mem_dir=tmp_path)).name == "ot_sram_a.lib.gz"
+    assert signoff.empty_master_lib("ot_sram_b", kit=None, mem_dir=tmp_path) is None
+
+
+def test_the_default_memory_macro_dir_is_the_repo_asap7_memory_macros_v2(monkeypatch):
+    import importlib
+    monkeypatch.delenv("OT_MEMORY_MACROS_DIR", raising=False)
+    mod = importlib.reload(signoff)
+    try:
+        assert mod.memory_macros_dir() == Path(mod.__file__).resolve().parents[2] / "physical" / "asap7_memory_macros_v2"
+    finally:
+        importlib.reload(signoff)
+
+
+# ---- COORD 12-24 (#1129 review): three refusals of an empty master whose liberty may exist -------------------------------------------------------------------
+DECL = dict(pattern="ot_sram_a", declared_by_unit=True)
+
+
+def test_a_liberty_lying_directly_in_the_library_config_directory_refuses(tmp_path):
+    mem = tmp_path / "mem"; mem.mkdir()
+    cfg_dir = tmp_path / "cfg"; cfg_dir.mkdir()
+    (cfg_dir / "config.mk").write_text("")
+    (cfg_dir / "ot_sram_a_FF.lib").write_text("x")
+    bad, ok = signoff.empty_master_problems(["ot_sram_a:6:u1"], DECL, kit=None, mem_dir=mem, library_config=str(cfg_dir / "config.mk"))
+    assert "lib available, not loaded" in bad["ot_sram_a"] and ok == []
+
+
+def test_a_library_config_path_that_does_not_exist_is_not_a_known_place(tmp_path):
+    mem = tmp_path / "mem"; mem.mkdir()
+    bad, ok = signoff.empty_master_problems(["ot_sram_a:6:u1"], DECL, kit=None, mem_dir=mem, library_config=str(tmp_path / "nope" / "config.mk"))
+    assert "cannot prove that no liberty exists" in bad["ot_sram_a"] and ok == []
+
+
+def test_a_kit_path_that_does_not_exist_is_not_a_known_place(tmp_path):
+    mem = tmp_path / "mem"; mem.mkdir()
+    bad, ok = signoff.empty_master_problems(["ot_sram_a:6:u1"], DECL, kit=str(tmp_path / "nokit"), mem_dir=mem, library_config=None)
+    assert "cannot prove that no liberty exists" in bad["ot_sram_a"] and ok == []
+
+
+def test_an_install_without_the_shared_memory_macro_directory_refuses_even_with_a_known_kit(tmp_path):
+    kit = tmp_path / "kit"; (kit / "macros").mkdir(parents=True)
+    bad, ok = signoff.empty_master_problems(["ot_sram_a:6:u1"], DECL, kit=str(kit), mem_dir=tmp_path / "absent", library_config=None)
+    assert "shared memory-macro directory" in bad["ot_sram_a"] and ok == []
+    mem = tmp_path / "mem"; mem.mkdir()
+    bad, ok = signoff.empty_master_problems(["ot_sram_a:6:u1"], DECL, kit=str(kit), mem_dir=mem, library_config=None)
+    assert bad == {} and ok == ["ot_sram_a"]               # the control: the directory present, no liberty anywhere, a real kit -> allowed
+
+
+def test_the_default_memory_macro_directory_is_part_of_every_rt_payload():
+    src = (Path(__file__).resolve().parents[1] / "fleet" / "ot-tools-sync").read_text()
+    assert src.count("physical/asap7_memory_macros_v2") >= 2          # the sparse export set and the host copy set
+
+
+def hb_rec(tt, ff, probe=None):
+    """v: an int count, None (no line), or a string (the text after SO HOOK_BLOCKAGES); probe None = marker present when the corner printed anything"""
+    rec = record()
+    for c, v in (("tt", tt), ("ff", ff)):
+        line = "" if v is None else (f"\nSO HOOK_BLOCKAGES {v} {'1,2,3,4' if v else '-'}" if isinstance(v, int) else f"\nSO HOOK_BLOCKAGES {v}")
+        res = dict(signoff.corner_result(signoff.parse_session(session_text()[c] + line)), corner=c, macro_missing=[])
+        if (v is not None) if probe is None else probe:
+            res["hook_blockage_probe"] = True
+        rec["corners"][c] = res
+    return rec
+
+
+@pytest.mark.parametrize("n", [1, 2, 3])
+def test_one_leftover_blockage_is_enough(n):
+    out = signoff.evaluate(hb_rec(0, n))
+    assert out["checks"]["hook_blockages"]["verdict"] == "FAIL" and out["verdict"] == "NOT SIGNED"
+
+
+def test_a_corner_that_asked_for_the_count_and_got_none_or_an_error_is_refused():
+    for ff, why in ((None, "no HOOK_BLOCKAGES count"), ("ERROR invalid command name getBlockages", "invalid command name getBlockages")):
+        out = signoff.evaluate(hb_rec(0, ff, probe=None if ff else True))
+        c = out["checks"]["hook_blockages"]
+        assert c["verdict"] == "FAIL" and out["verdict"] == "NOT SIGNED" and why in " ".join(c["problems"]), ff
+    assert signoff.parse_session("SO HOOK_BLOCKAGES ERROR boom x")["kv"]["HOOK_BLOCKAGES"] == "ERROR boom x"
+
+
+def test_an_old_record_without_the_probe_marker_stays_valid_whatever_it_lacks():
+    out = signoff.evaluate(hb_rec(None, None, probe=False))
+    assert "hook_blockages" not in out["checks"] and out["verdict"] == "SIGNED"
+
+
+def test_a_hook_blockage_left_in_the_signed_database_fails(tmp_path):
+    out = signoff.evaluate(hb_rec(0, 3))
+    assert out["checks"]["hook_blockages"]["verdict"] == "FAIL" and out["verdict"] == "NOT SIGNED"
+    assert "hook blockage left: 3 placement blockage(s)" in " ".join(out["reasons"]) and "1,2,3,4" in " ".join(out["reasons"])
+
+
+def test_no_hook_blockage_passes_and_an_older_session_has_no_such_check():
+    assert signoff.evaluate(hb_rec(0, 0))["checks"]["hook_blockages"]["verdict"] == "PASS"
+    assert "hook_blockages" not in signoff.evaluate(hb_rec(None, None))["checks"]
+
+
+def test_the_session_counts_only_blockages_named_in_the_hooks_record(tmp_path):
+    import shutil
+    import subprocess
+    tclsh = shutil.which("tclsh")
+    if not tclsh:
+        pytest.skip("tclsh unavailable")
+    session = signoff.session_tcl("tt", [], spef=True)
+    start, stop = session.index("# HOOK-BLOCKAGE gate"), session.index("so LINK $so_link_total")
+    mock = r"""
+proc so {k args} { puts "SO $k [join $args { }]" }
+namespace eval ::ord {proc get_db_block {} {return BLK}}
+namespace eval ::odb {}
+set ::PROP [dict create ot_rowless_boxes "1,2,3,4;5,6,7,8" ot_rowless_fixed "9,9,10,10"]
+proc ::odb::dbStringProperty_find {b n} { if {[dict exists $::PROP $n]} { proc ::P_$n {m} "return \[dict get \$::PROP $n\]"; return ::P_$n }; return NULL }
+proc bb {n x0 y0 x1 y1} { proc ::$n {m} "switch \$m { xMin {return $x0} yMin {return $y0} xMax {return $x1} yMax {return $y1} }" }
+proc bk {n box} { proc ::$n {m} "return $box" }
+bb B1 1 2 3 4; bb B2 9 9 10 10; bb B3 1 2 3 5; bk K1 B1; bk K2 B2; bk K3 B3
+proc BLK {m} { return {K1 K2 K3} }
+"""
+    s = tmp_path / "hb.tcl"
+    s.write_text(mock + session[start:stop])
+    p = subprocess.run([tclsh, str(s)], capture_output=True, text=True)
+    assert p.returncode == 0, p.stderr
+    assert "SO HOOK_BLOCKAGES 2 1,2,3,4" in p.stdout            # K1 and K2 are the hook's, K3 (a plan blockage, different box) is not
+
+
+def test_a_tcl_api_error_is_an_error_not_a_zero(tmp_path):
+    import shutil
+    import subprocess
+    tclsh = shutil.which("tclsh")
+    if not tclsh:
+        pytest.skip("tclsh unavailable")
+    session = signoff.session_tcl("tt", [], spef=True)
+    start, stop = session.index("# HOOK-BLOCKAGE gate"), session.index("so LINK $so_link_total")
+    mock = r"""
+proc so {k args} { puts "SO $k [join $args { }]" }
+namespace eval ::ord {proc get_db_block {} {return BLK}}
+namespace eval ::odb {}
+proc ::odb::dbStringProperty_find {b n} { return NULL }
+proc BLK {m} { error "invalid command name \"getBlockages\"" }
+"""
+    s = tmp_path / "hbe.tcl"
+    s.write_text(mock + session[start:stop])
+    p = subprocess.run([tclsh, str(s)], capture_output=True, text=True)
+    assert p.returncode == 0, p.stderr
+    assert "SO HOOK_BLOCKAGES ERROR" in p.stdout and "SO HOOK_BLOCKAGES 0" not in p.stdout
+
+
+def test_the_corner_record_carries_the_probe_marker():
+    assert 'res["hook_blockage_probe"] = True' in (Path(__file__).with_name("signoff.py")).read_text()
+
+
+def _run_hook_block_tcl(tmp_path, props, name):
+    """run the session script's HOOK-BLOCKAGE block against a mock db whose block properties are `props` (dict; absent key = property not in the db)"""
+    import shutil
+    import subprocess
+    tclsh = shutil.which("tclsh")
+    if not tclsh:
+        pytest.skip("tclsh unavailable")
+    session = signoff.session_tcl("tt", [], spef=True)
+    start, stop = session.index("# HOOK-BLOCKAGE gate"), session.index("so LINK $so_link_total")
+    pd = " ".join('%s "%s"' % kv for kv in props.items())
+    mock = r"""
+proc so {k args} { puts "SO $k [join $args { }]" }
+namespace eval ::ord {proc get_db_block {} {return BLK}}
+namespace eval ::odb {}
+set ::PROP [dict create %s]
+proc ::odb::dbStringProperty_find {b n} { if {[dict exists $::PROP $n]} { proc ::P_$n {m} "return \[dict get \$::PROP $n\]"; return ::P_$n }; return NULL }
+proc bb {n x0 y0 x1 y1} { proc ::$n {m} "switch \$m { xMin {return $x0} yMin {return $y0} xMax {return $x1} yMax {return $y1} }" }
+proc bk {n box} { proc ::$n {m} "return $box" }
+bb B1 1 2 3 4; bb B2 9 9 10 10; bk K1 B1; bk K2 B2
+proc BLK {m} { return {K1 K2} }
+""" % pd
+    s = tmp_path / name
+    s.write_text(mock + session[start:stop])
+    p = subprocess.run([tclsh, str(s)], capture_output=True, text=True)
+    assert p.returncode == 0, p.stderr
+    return p.stdout
+
+
+def test_a_db_without_the_hook_properties_counts_zero_not_an_error(tmp_path):
+    out = _run_hook_block_tcl(tmp_path, {}, "hbn.tcl")           # blockages exist (plan-owned) but no ot_rowless_* property: defined as 0
+    assert out.splitlines() == ["SO HOOK_BLOCKAGES 0 -"]
+    out = _run_hook_block_tcl(tmp_path, {"ot_rowless_boxes": ""}, "hbe.tcl")    # empty property = the same
+    assert out.splitlines() == ["SO HOOK_BLOCKAGES 0 -"]
+    out = _run_hook_block_tcl(tmp_path, {"ot_rowless_fixed": "9,9,10,10"}, "hbf.tcl")   # only one of the two properties present still counts
+    assert out.splitlines() == ["SO HOOK_BLOCKAGES 1 9,9,10,10"]
+    kv = signoff.parse_session("SO HOOK_BLOCKAGES 0 -")
+    r = signoff.corner_result(kv)
+    assert r["hook_blockages"] == 0 and r["hook_blockage_first"] is None and "hook_blockage_error" not in r
+
+
+def test_a_db_without_the_properties_is_no_failure_through_evaluate():
+    out = signoff.evaluate(hb_rec(0, 0))
+    c = out["checks"]["hook_blockages"]
+    assert c["verdict"] == "PASS" and not c["problems"] and out["verdict"] == "SIGNED"
+
+
+def test_an_error_line_fails_the_check_with_its_message():
+    msg = "invalid command name getBlockages"
+    r = signoff.corner_result(signoff.parse_session("SO HOOK_BLOCKAGES ERROR " + msg))
+    assert "hook_blockages" not in r and r["hook_blockage_error"] == msg           # not a count branch
+    out = signoff.evaluate(hb_rec(0, "ERROR " + msg, probe=True))
+    c = out["checks"]["hook_blockages"]
+    assert c["verdict"] == "FAIL" and out["verdict"] == "NOT SIGNED"
+    assert c["problems"] == [f"FF: hook blockage count unknown ({msg}): hook blockage not excluded"]
+    assert c["by_corner"] == {"tt": 0}
+    assert msg in " ".join(out["reasons"])
+    r2 = signoff.corner_result(signoff.parse_session("SO HOOK_BLOCKAGES ERROR"))      # an ERROR without text is still no count
+    assert "hook_blockages" not in r2 and r2["hook_blockage_error"] == "ERROR"
+
+
+@pytest.mark.parametrize("line", ["log: SO HOOK_BLOCKAGES 5 1,2,3,4", "XSO HOOK_BLOCKAGES 5 1,2,3,4", "note OT_HOOK_BLOCKAGES 5",
+                                  "# SO HOOK_BLOCKAGES 5 -", "SOHOOK_BLOCKAGES 5 -", "SO_HOOK_BLOCKAGES 5 -"])
+def test_text_that_merely_contains_the_key_is_not_a_count(line):
+    kv = signoff.parse_session("SO HOOK_BLOCKAGES 0 -\n" + line + "\n")["kv"]
+    assert kv.get("HOOK_BLOCKAGES") == "0 -"
+    r = signoff.corner_result(signoff.parse_session(line + "\n"))
+    assert "hook_blockages" not in r and "hook_blockage_error" not in r
+
+
+def test_a_zero_corner_among_nonzero_corners_still_fails_and_names_only_the_nonzero_ones():
+    assert tuple(signoff.CORNERS) == ("tt", "ff")                    # SS is information only: the gating corners are TT and FF
+    c = signoff.evaluate(hb_rec(0, 3))["checks"]["hook_blockages"]       # zero corner first
+    assert c["verdict"] == "FAIL" and c["by_corner"] == {"tt": 0, "ff": 3}
+    assert len(c["problems"]) == 1 and c["problems"][0].startswith("FF: hook blockage left: 3 ")
+    c = signoff.evaluate(hb_rec(5, 0))["checks"]["hook_blockages"]       # zero corner last
+    assert c["verdict"] == "FAIL" and c["by_corner"] == {"tt": 5, "ff": 0}
+    assert len(c["problems"]) == 1 and c["problems"][0].startswith("TT: hook blockage left: 5 ")
+    c = signoff.evaluate(hb_rec(2, 3))["checks"]["hook_blockages"]       # both: both listed
+    assert [p[:2] for p in c["problems"]] == ["TT", "FF"]

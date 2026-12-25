@@ -1,0 +1,92 @@
+{
+ "part_region": {
+  "a1": "RA",
+  "a2": "RA",
+  "a3": "RA",
+  "b1": "RB",
+  "b2": "RB",
+  "b3": "RB"
+ },
+ "part_class": {
+  "a1": "toy",
+  "a2": "toy",
+  "a3": "toy",
+  "b1": "toy",
+  "b2": "toy",
+  "b3": "toy"
+ },
+ "region_parts": {
+  "RA": [
+   "a1",
+   "a2",
+   "a3"
+  ],
+  "RB": [
+   "b1",
+   "b2",
+   "b3"
+  ]
+ },
+ "lanes": [
+  {
+   "name": "L1",
+   "clock_landing": 3,
+   "ports": [
+    {
+     "port": "L1__0",
+     "src": "a1",
+     "dst": "b1",
+     "width": 64,
+     "kind": "data"
+    },
+    {
+     "port": "L1__1",
+     "src": "b1",
+     "dst": "a2",
+     "width": 64,
+     "kind": "data"
+    },
+    {
+     "port": "L1__2",
+     "src": "a2",
+     "dst": "b2",
+     "width": 64,
+     "kind": "data"
+    }
+   ]
+  },
+  {
+   "name": "L2",
+   "clock_landing": 0,
+   "ports": [
+    {
+     "port": "L2__0",
+     "src": "a1",
+     "dst": "a2",
+     "width": 64,
+     "kind": "data"
+    }
+   ]
+  },
+  {
+   "name": "L3",
+   "clock_landing": 0,
+   "ports": [
+    {
+     "port": "L3__0",
+     "src": "b2",
+     "dst": "a3",
+     "width": 64,
+     "kind": "data"
+    },
+    {
+     "port": "L3__1",
+     "src": "a3",
+     "dst": "b3",
+     "width": 64,
+     "kind": "data"
+    }
+   ]
+  }
+ ]
+}

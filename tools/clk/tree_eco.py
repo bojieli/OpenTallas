@@ -766,7 +766,7 @@ def load_calib(run_dir, model):
     return dict(node=node, tap=tap, leg=(c0, c1), fit_n=len(xs))
 
 
-def main(argv=None):
+def make_parser():
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("base_tree")
     ap.add_argument("plan")
@@ -795,6 +795,10 @@ def main(argv=None):
     ap.add_argument("--redo", default="", help="part:port,.. re-attached afresh despite --keep-attach")
     ap.add_argument("--core-target-tapoff", action="store_true",
                     help="core taps target the plan clock.tap_offset per_port TT value (vs the part glue median)")
+    ap.add_argument("--tapoff-ports", choices=("core", "all"), default="core",
+                    help="DIE-QC2 12-24: which ports --core-target-tapoff targets: core = clk_c* only (default, unchanged); all = every port "
+                         "of the type's per_port_ps row, glue included.  Value = TT offset vs the part's median glue tap (+ = later); "
+                         "target = that median + TT, the same rule the core taps use")
     ap.add_argument("--core-tol-ps", type=float, default=None, help="detach a site-matched core tap this far off its target")
     ap.add_argument("--no-feed-hang", action="store_true")
     ap.add_argument("--core-reach-um", type=float, default=1500.0, help="a re-attached core tap may hang this far upstream")
@@ -803,6 +807,21 @@ def main(argv=None):
                     "--region-dme-actual-max or --clock-body-sites)")
     ap.add_argument("--tools", default=str(DIE_PLAN), help="die_plan tool dir whose die_trial/schema read the plan (a launch "
                     "tree's tools/die_plan when the plan's inputs live in that tree); default the sibling tools/die_plan")
+    return ap
+
+
+def tapoff_targets(parts, tab, ports="core"):
+    """(part, port) -> plan tap_offset per_port TT ps.  ports=core: clk_c* only (the default); all: every port of the type's row"""
+    out = {}
+    for n, p in parts.items():
+        for port, v in (tab.get(p["type"]) or {}).items():
+            if (ports == "all" or port.startswith("clk_c")) and isinstance(v, dict) and v.get("TT") is not None:
+                out[(n, port)] = float(v["TT"])
+    return out
+
+
+def main(argv=None):
+    ap = make_parser()
     a = ap.parse_args(argv)
     sys.path[:0] = [str(a.tools)]
     import plan_inputs
@@ -859,11 +878,7 @@ def main(argv=None):
     core_off = None
     if a.core_target_tapoff:              # the plan's own core-tap contract (tap_offset per_port TT, vs glue median)
         tab = ((P.raw if hasattr(P, "raw") else S.load(a.plan)).get("clock", {}).get("tap_offset", {}) or {}).get("per_port_ps", {})
-        core_off = {}
-        for n, p in P.parts.items():
-            for port, v in (tab.get(p["type"]) or {}).items():
-                if port.startswith("clk_c") and isinstance(v, dict) and v.get("TT") is not None:
-                    core_off[(n, port)] = float(v["TT"])
+        core_off = tapoff_targets(P.parts, tab, a.tapoff_ports)
 
     def nrep_fn(p, v):            # the kit's own leg layout (die_trial._leg_layout), as clksite_stamp_native.fix_parity
         return D._leg_layout(0, dict(v, physical_leg=None), p, site, a.rep_um, False)[1]

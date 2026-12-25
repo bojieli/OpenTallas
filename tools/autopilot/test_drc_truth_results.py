@@ -1,5 +1,5 @@
 """COORD 12-24: a fresh drc_truth load-box result (lanes/evidence/DRC-TRUTH-RESULTS.tsv + the result.json copy under lanes/evidence/DRC-TRUTH/) replaces an
-older sweep count of the SAME full database sha, in both directions; any malformed row stops the tally.  Includes the full publish path (S.write) with rows of
+older sweep count of the SAME full database sha, in both directions; a malformed row is skipped and named (never applied); only a wrong header or unreadable file stops the tally.  Includes the full publish path (S.write) with rows of
 this class (test-new-classes-live #29)."""
 import copy
 import hashlib
@@ -152,8 +152,7 @@ BAD = {
 }
 
 
-@pytest.mark.parametrize("name", sorted(BAD))
-def test_any_malformed_row_refuses_the_whole_file_it_is_never_skipped(tmp_path, name):
+def test_any_malformed_row_is_skipped_and_named_and_never_applied(tmp_path, name):
     lanes = lanes_of(tmp_path)
     sweep(lanes, u1=3)
     spec = BAD[name]
@@ -165,45 +164,67 @@ def test_any_malformed_row_refuses_the_whole_file_it_is_never_skipped(tmp_path, 
     good = put(lanes, "u2", result(SHA["u2"], real=0))
     row = dict({"full_sha": SHA["u1"]}, **spec.get("row", {}))
     bad = put(lanes, "u1", doc, **row)
-    tsv(lanes, good, bad)                                 # the GOOD row is first: a skip-the-bad-row reader would still apply it
-    with pytest.raises(TM.DrcTruthError):
-        TM.drc_truth_rows(lanes)
-    with pytest.raises(TM.DrcTruthError):
-        TM.set_sweep(lanes)
+    tsv(lanes, good, bad)
+    assert [r["unit"] for r in TM.drc_truth_rows(lanes)] == ["u2"]          # the good row stays, the bad one is gone
+    assert len(TM._TRUTH_SKIPPED) == 1 and TM._TRUTH_SKIPPED[0][0] in ("u1", "?") and TM._TRUTH_SKIPPED[0][2]
+    TM.set_sweep(lanes)
+    assert TM._SWEEP.get(SHA["u1"]) == 3 and SHA["u1"] not in TM._TRUTH       # the skipped row did not replace the sweep count
+    assert TM._SWEEP.get(SHA["u2"]) == 0 and "SKIPPED ROW" in TM.skipped_lines()
 
 
-@pytest.mark.parametrize("text", ["", "u1\tx\n", HEAD.replace("real\t", "reel\t"), HEAD.rstrip("\n"), HEAD + "short\trow\n"])
-def test_a_bad_header_a_cut_file_and_a_short_row_refuse(tmp_path, text):
+test_any_malformed_row_is_skipped_and_named_and_never_applied = pytest.mark.parametrize("name", sorted(BAD))(test_any_malformed_row_is_skipped_and_named_and_never_applied)
+
+
+@pytest.mark.parametrize("text", ["u1\tx\n", HEAD.replace("real\t", "reel\t")])
+def test_a_bad_header_refuses_the_file(tmp_path, text):
     lanes = lanes_of(tmp_path)
     p = lanes / TM.DRC_TRUTH_FILE
     p.parent.mkdir(parents=True, exist_ok=True)
     p.write_text(text)
-    if text.strip() == "":
-        assert TM.drc_truth_rows(lanes) == []             # an empty file is no file
-    else:
-        with pytest.raises(TM.DrcTruthError):
-            TM.drc_truth_rows(lanes)
-
-
-def test_a_cut_last_row_without_its_newline_refuses(tmp_path):
-    lanes = lanes_of(tmp_path)
-    tsv(lanes, put(lanes, "u1", result(SHA["u1"], real=0)).rstrip("\n"))
-    with pytest.raises(TM.DrcTruthError, match="newline"):
+    with pytest.raises(TM.DrcTruthError):
         TM.drc_truth_rows(lanes)
 
 
-def test_two_rows_of_one_database_that_disagree_refuse_and_two_that_agree_do_not(tmp_path):
+def test_an_empty_file_is_no_file_and_a_short_row_is_skipped(tmp_path):
     lanes = lanes_of(tmp_path)
+    p = lanes / TM.DRC_TRUTH_FILE
+    p.parent.mkdir(parents=True, exist_ok=True)
+    p.write_text("")
+    assert TM.drc_truth_rows(lanes) == []
+    p.write_text(HEAD + "short\trow\n")
+    assert TM.drc_truth_rows(lanes) == [] and "columns" in TM._TRUTH_SKIPPED[0][2]
+
+
+def test_an_unreadable_file_refuses(tmp_path):
+    lanes = lanes_of(tmp_path)
+    p = lanes / TM.DRC_TRUTH_FILE
+    p.parent.mkdir(parents=True, exist_ok=True)
+    p.write_bytes(b"\xff\xfe\x00bad")
+    with pytest.raises(TM.DrcTruthError, match="unreadable"):
+        TM.drc_truth_rows(lanes)
+
+
+def test_a_cut_last_row_without_its_newline_is_skipped(tmp_path):
+    lanes = lanes_of(tmp_path)
+    tsv(lanes, put(lanes, "u2", result(SHA["u2"], real=0)), put(lanes, "u1", result(SHA["u1"], real=0)).rstrip("\n"))
+    assert [r["unit"] for r in TM.drc_truth_rows(lanes)] == ["u2"] and "newline" in TM._TRUTH_SKIPPED[0][2]
+
+
+def test_two_rows_of_one_database_that_disagree_are_both_skipped_and_two_that_agree_count(tmp_path):
+    lanes = lanes_of(tmp_path)
+    sweep(lanes, u1=3)
     a = put(lanes, "u1", result(SHA["u1"], real=0))
     tsv(lanes, a, a)
-    assert len(TM.drc_truth_rows(lanes)) == 2
+    assert len(TM.drc_truth_rows(lanes)) == 2 and not TM._TRUTH_SKIPPED
     b = put(lanes, "u1", result(SHA["u1"], real=2, before=2, markers=3))
     tsv(lanes, a, b)
-    with pytest.raises(TM.DrcTruthError, match="two rows"):
-        TM.drc_truth_rows(lanes)
+    assert TM.drc_truth_rows(lanes) == []
+    assert len(TM._TRUTH_SKIPPED) == 2 and all("disagree" in x[2] and x[1] == SHA["u1"][:12] for x in TM._TRUTH_SKIPPED)
+    TM.set_sweep(lanes)
+    assert TM._SWEEP[SHA["u1"]] == 3                                         # neither measurement was applied
 
 
-def test_a_symlinked_result_is_refused(tmp_path):
+def test_a_symlinked_result_is_skipped(tmp_path):
     lanes = lanes_of(tmp_path)
     row = put(lanes, "u1", result(SHA["u1"], real=0))
     real = next((lanes / "evidence" / "DRC-TRUTH").glob("*.json"))
@@ -212,22 +233,20 @@ def test_a_symlinked_result_is_refused(tmp_path):
     real.unlink()
     real.symlink_to(other)
     tsv(lanes, row)
-    with pytest.raises(TM.DrcTruthError, match="regular file"):
-        TM.drc_truth_rows(lanes)
+    assert TM.drc_truth_rows(lanes) == [] and "regular file" in TM._TRUTH_SKIPPED[0][2]
 
 
-def test_a_sha_that_is_not_in_the_tally_refuses_before_anything_is_written(tmp_path):
+def test_a_sha_that_is_not_in_the_tally_is_skipped_and_the_publish_goes_on(tmp_path):
     lanes = lanes_of(tmp_path)
     tsv(lanes, put(lanes, "u1", result(SHA["u1"], real=0)))
-    assert TM.drc_truth_check(lanes, [dict(odb_sha256=SHA["u1"], unit="u1")])
-    with pytest.raises(TM.DrcTruthError, match="not a counted database"):
-        TM.drc_truth_check(lanes, [dict(odb_sha256=SHA["u2"], unit="u2")])
+    assert TM.drc_truth_check(lanes, [dict(odb_sha256=SHA["u1"], unit="u1")]) and not TM._TRUTH_SKIPPED
+    assert TM.drc_truth_check(lanes, [dict(odb_sha256=SHA["u2"], unit="u2")]) == []
+    assert "not a counted database" in TM._TRUTH_SKIPPED[0][2]
     cache = tmp_path / "c.json"
     cache.write_text(json.dumps({"plans": {"p": {"die": "qwen_kvsys", "plan_types": {"u2": None}, "signed_types": {"u2": []}, "abutment_credited": {}, "designs": {}, "signed_designs": {}}}}))
     src = "x:/ECTLK/q3__302.4x172.8/signoff.json"
-    with pytest.raises(hub_coord.CoordError, match="DRC-TRUTH-RESULTS.tsv is not valid"):
-        S.write([item("u2", src=src, odb_sha256=SHA["u2"], drc_router=0)], cache, tmp_path, "now")
-    assert not (lanes / "STAGE1-SERIES.tsv").exists() and not (lanes / "COUNT-CHANGES.tsv").exists() and not (lanes / "PUBLISHED-COUNT.txt").exists()      # nothing appended
+    assert S.write([item("u2", src=src, odb_sha256=SHA["u2"], drc_router=0)], cache, tmp_path, "now")
+    assert (lanes / "PUBLISHED-COUNT.txt").read_text().startswith("DRC-TRUTH-RESULTS SKIPPED 1 row(s)")
 
 
 def test_the_file_is_a_hashed_optional_count_input():
@@ -276,3 +295,42 @@ def test_the_full_publish_path_with_rows_of_this_class(tmp_path):
     assert {k: v for k, v in proven("after").items() if k != "KV"} == {k: v for k, v in proven("before").items() if k != "KV"}
     pc = lambda lanes: (lanes / "PUBLISHED-COUNT.txt").read_text()
     assert "DRC-TRUTH-RESULTS.tsv=" in pc(out["after"][1]) and "DRC-TRUTH-RESULTS.tsv=absent" in pc(out["before"][1])
+
+
+def _undecided_doc(sha, so=1):
+    """a result with one undecided Min Step row kept real (before 1, dismissed 0); so=1: that row was made from a moved-grid-only marker (not in pass 1)"""
+    d = result(sha, real=1, before=1, markers=2)
+    d["load_box"].update(undecided_kept_real=1, shifted_only_undecided=so, dismissed=0, real_after=1)
+    d["load_box"]["passes"][0]["markers"] = 2 - so
+    d["class_l"] = 0
+    d["class_a"] = d["report_markers"] - d["class_d"] - d["class_l"] - 1
+    return d
+
+
+@pytest.mark.parametrize("so", [0, 1])
+def test_an_undecided_kept_real_marker_is_never_proven(tmp_path, so):
+    lanes = lanes_of(tmp_path)
+    sweep(lanes, u1=0)
+    tsv(lanes, put(lanes, "u1", _undecided_doc(SHA["u1"], so)))
+    assert [r["real"] for r in TM.drc_truth_rows(lanes)] == [1] and not TM._TRUTH_SKIPPED
+    TM.set_sweep(lanes)
+    assert TM._SWEEP[SHA["u1"]] == 1                                                   # an older sweep 0 is replaced by the undecided-real count
+    row = {"odb_sha256": SHA["u1"], "stage1": "yes", "signed": "yes", "die": "KV", "drc_router": 0}
+    assert TM.drc_state(row) == "fail"
+
+
+def test_moved_grid_only_rows_must_reconcile_with_pass_1(tmp_path):
+    lanes = lanes_of(tmp_path)
+    d = _undecided_doc(SHA["u1"], 1)
+    d["load_box"]["shifted_only_undecided"] = 0                                         # report_markers 2, pass 1 has 1, nothing explains the other one
+    tsv(lanes, put(lanes, "u1", d))
+    assert TM.drc_truth_rows(lanes) == [] and len(TM._TRUTH_SKIPPED) == 1
+
+
+@pytest.mark.parametrize("bad", [-1, "1", True, 1.0, None, [1]])
+def test_a_non_count_shifted_only_undecided_is_refused(tmp_path, bad):
+    lanes = lanes_of(tmp_path)
+    d = _undecided_doc(SHA["u1"], 1)
+    d["load_box"]["shifted_only_undecided"] = bad
+    tsv(lanes, put(lanes, "u1", d))
+    assert TM.drc_truth_rows(lanes) == [] and len(TM._TRUTH_SKIPPED) == 1

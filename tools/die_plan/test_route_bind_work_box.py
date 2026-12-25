@@ -34,7 +34,7 @@ def router(fail=(), other=None, rpt="", lie=None, obstructions=0, seen=None):
             assert "-single_step_dr" not in tcl and "step_end" not in tcl
         if seen is not None:
             seen.append(dict(size=off, step=step[0] if step else None, tcl=tcl))
-        head = "OT_OBSTRUCTIONS %d\n" % obstructions
+        head = "OT_OBSTRUCTIONS %d\nOT_HOOK_BLOCKAGES 0\n" % obstructions
         if other and off == 7:
             Path(log).write_text(head + other)
             return 1

@@ -325,6 +325,7 @@ def drc_fail_line(rows):
 
 
 _ROW_TOTAL = {}      # (odb sha256, real count) -> total markers of the sweep row that gave that count
+_TRUTH_TOTAL = {}    # the same for an applied drc_truth row (its markers column); a waiver may name either total, the pass 1 report must have exactly that many blocks
 _SWEEP = {}          # odb sha256 -> real marker count of the newest OK SIGNED-DRC-SWEEP2 row of that exact database (R56 C1)
 
 
@@ -362,12 +363,17 @@ DRC_TRUTH_SCHEMA = "opentallas.drc_truth.v1"
 DRC_TRUTH_COLUMNS = ("full_sha", "unit", "markers", "real", "real_before", "result_json", "result_sha256", "tool_sha256", "load_box", "time")
 _TRUTH = {}          # odb sha256 -> real count of the validated drc_truth row that set _SWEEP for that exact database
 _TRUTH_CHANGES = []  # (unit, sha12, old sweep count or None, new count, applied) of every validated row
+_TRUTH_SKIPPED = []  # (unit, sha12, reason) of every row of DRC-TRUTH-RESULTS.tsv the LAST read refused: a skipped row never reaches _SWEEP
 _HEX64 = re.compile(r"[0-9a-f]{64}")
 _UINT = re.compile(r"[0-9]+")
 
 
 class DrcTruthError(RuntimeError):
-    """DRC-TRUTH-RESULTS.tsv is present but a row (or the file) is malformed: the tally must stop, never skip the row"""
+    """DRC-TRUTH-RESULTS.tsv itself is unusable (unreadable, wrong header): no row can be trusted.  A single bad ROW is never this error: it is SKIPPED and named (_TRUTH_SKIPPED)"""
+
+
+def _grid2(v):
+    return isinstance(v, list) and len(v) == 2 and all(isinstance(x, int) and not isinstance(x, bool) for x in v)
 
 
 def _uint(v):
@@ -377,93 +383,139 @@ def _uint(v):
 def drc_truth_rows(lanes):
     """COORD 12-24: a fresh drc_truth load-box result on the SAME full database sha is the more exact measurement and replaces an older sweep count.
     lanes/evidence/DRC-TRUTH-RESULTS.tsv (header row, then one row per database; '#' lines are comments), absent = no override.  EVERY row is checked
-    against its result.json (a copy under lanes/evidence/DRC-TRUTH/, named relative to lanes/evidence); ANY malformed row refuses the whole file
-    (DrcTruthError), it is never skipped.  -> [dict(sha, unit, real, real_before, unjudged)] in file order"""
+    against its result.json (a copy under lanes/evidence/DRC-TRUTH/, named relative to lanes/evidence); ANY malformed row
+    is SKIPPED (COORD 12-24: one bad row must not stop the four dies): it is recorded in _TRUTH_SKIPPED (unit, sha12, reason), named at the top of
+    PUBLISHED-COUNT and in the log, and it never sets a count.  Only an unreadable file or a wrong header raises DrcTruthError.  -> [dict(sha, unit, real, real_before, unjudged)] in file order"""
+    del _TRUTH_SKIPPED[:]
     path = Path(lanes) / DRC_TRUTH_FILE
     if not path.exists():
         return []
     ev = (Path(lanes) / "evidence").resolve()
+    class _Skip(Exception):
+        pass
     def bad(n, why):
-        raise DrcTruthError("%s row %s: %s" % (DRC_TRUTH_FILE, n, why))
+        raise _Skip("row %s: %s" % (n, why))
     try:
         text = path.read_text()
     except (OSError, UnicodeDecodeError) as e:
         raise DrcTruthError("%s unreadable: %s" % (DRC_TRUTH_FILE, e))
-    if text and not text.endswith("\n"):
-        raise DrcTruthError("%s ends without a newline: the last row was cut mid-write" % DRC_TRUTH_FILE)
     lines = [(i, ln) for i, ln in enumerate(text.splitlines(), 1) if ln.strip() and not ln.startswith("#")]
     if not lines:
         return []
     if lines[0][1].split("\t") != list(DRC_TRUTH_COLUMNS):
-        bad(lines[0][0], "the header must be exactly %s" % "\t".join(DRC_TRUTH_COLUMNS))
-    out, by_sha = [], {}
-    for n, ln in lines[1:]:
+        raise DrcTruthError("%s row %s: the header must be exactly %s" % (DRC_TRUTH_FILE, lines[0][0], "\t".join(DRC_TRUTH_COLUMNS)))
+    cut = text and not text.endswith("\n")          # a last line without its newline is a row cut mid-write: skipped, never read
+    out = []
+    for k, (n, ln) in enumerate(lines[1:], 1):
         c = ln.split("\t")
-        if len(c) != len(DRC_TRUTH_COLUMNS):
-            bad(n, "%d columns, expected %d" % (len(c), len(DRC_TRUTH_COLUMNS)))
-        sha, unit, markers, real, real_before, rel, rsha, tsha, lb, _time = c
-        if not _HEX64.fullmatch(sha): bad(n, "full_sha is not 64 lowercase hex")
-        if not unit.strip() or unit != unit.strip(): bad(n, "unit is blank")
-        for k, v in (("markers", markers), ("real", real), ("real_before", real_before)):
-            if not (_UINT.fullmatch(v) and v.isascii()): bad(n, "%s %r is not a count" % (k, v))
-        if lb != "1": bad(n, "load_box is %r: only a load-box result (1) may replace a sweep count" % lb)
-        if not _HEX64.fullmatch(rsha) or not _HEX64.fullmatch(tsha): bad(n, "result_sha256 / tool_sha256 is not 64 lowercase hex")
-        parts = rel.split("/")
-        if not (rel.startswith(DRC_TRUTH_DIR + "/") and rel.endswith(".json") and ".." not in parts and "" not in parts):
-            bad(n, "result_json %r must be a path under %s/ relative to lanes/evidence" % (rel, DRC_TRUTH_DIR))
-        rp = ev / rel
-        if not rp.is_file() or rp.is_symlink() or ev not in rp.resolve().parents:
-            bad(n, "result_json %s is not a regular file under lanes/evidence" % rel)
-        raw = rp.read_bytes()
-        if hashlib.sha256(raw).hexdigest() != rsha: bad(n, "sha256 of %s is not the result_sha256 of the row" % rel)
         try:
-            d = json.loads(raw)
-        except ValueError as e:
-            bad(n, "%s is not JSON: %s" % (rel, e))
-        if not isinstance(d, dict): bad(n, "%s is not a JSON object" % rel)
-        if d.get("schema") != DRC_TRUTH_SCHEMA: bad(n, "result.json schema %r, expected %s" % (d.get("schema"), DRC_TRUTH_SCHEMA))
-        if d.get("odb_sha256") != sha: bad(n, "result.json odb_sha256 %s is not the row's full_sha" % str(d.get("odb_sha256"))[:12])
-        if "error" in d: bad(n, "result.json carries an error: %s" % str(d["error"])[:100])
-        if d.get("tool_sha256") != tsha: bad(n, "result.json tool_sha256 is not the row's tool_sha256")
-        lbx = d.get("load_box")
-        if not isinstance(lbx, dict): bad(n, "result.json has no load_box receipt (a run without OT_DRC_TRUTH_LOAD_BOX=1)")
-        ps = lbx.get("passes")
-        if not (isinstance(ps, list) and ps and all(isinstance(p, dict) and _uint(p.get("markers")) for p in ps)):
-            bad(n, "load_box.passes is not a list of completed passes")
-        cls = [d.get(k) for k in ("class_a", "class_b", "class_c", "class_d", "class_e", "class_l", "real_candidates")]
-        if not (all(_uint(v) for v in cls) and _uint(d.get("report_markers"))): bad(n, "a class count or report_markers is missing or not a count")
-        if sum(cls) != d["report_markers"]: bad(n, "classes add up to %d, report_markers is %d (a truncated or inconsistent report)" % (sum(cls), d["report_markers"]))
-        if ps[0]["markers"] != d["report_markers"]: bad(n, "first pass has %d markers, report_markers is %d" % (ps[0]["markers"], d["report_markers"]))
-        for k in ("real_before", "dismissed", "undecided_kept_real", "real_after"):
-            if not _uint(lbx.get(k)): bad(n, "load_box.%s is missing or not a count" % k)
-        if lbx["real_before"] - lbx["dismissed"] != lbx["real_after"] or lbx["undecided_kept_real"] > lbx["real_after"]:
-            bad(n, "load_box counts do not add up (before %s, dismissed %s, after %s, undecided %s)" % (lbx["real_before"], lbx["dismissed"], lbx["real_after"], lbx["undecided_kept_real"]))
-        if d["real_candidates"] != lbx["real_after"] or d["real_candidates"] != int(real): bad(n, "real %s, result.json real_candidates %s, load_box.real_after %s differ" % (real, d["real_candidates"], lbx["real_after"]))
-        if lbx["real_before"] != int(real_before): bad(n, "real_before %s, result.json %s" % (real_before, lbx["real_before"]))
-        if d["report_markers"] != int(markers): bad(n, "markers %s, result.json report_markers %s" % (markers, d["report_markers"]))
-        if not (_uint(d.get("eol_m4_m7_confirmed")) and _uint(d.get("eol_m4_m7_unjudged"))): bad(n, "eol_m4_m7_confirmed / eol_m4_m7_unjudged missing")
-        if sha in by_sha and by_sha[sha][0] != int(real): bad(n, "database %s has two rows with real %d and %s" % (sha[:12], by_sha[sha][0], real))
-        by_sha[sha] = (int(real), unit)
-        out.append(dict(sha=sha, unit=unit, real=int(real), real_before=int(real_before), unjudged=d["eol_m4_m7_unjudged"]))
+            if cut and k == len(lines) - 1:
+                bad(n, "the last row ends without a newline: cut mid-write")
+            one = _one_truth_row(n, c, ev, bad)
+        except _Skip as e:
+            _TRUTH_SKIPPED.append(((c[1].strip() if len(c) > 1 and c[1].strip() else "?"), (c[0][:12] if c else "?") or "?", str(e)))
+            continue
+        out.append(one)
+    # two valid rows of ONE database with different real counts: which is right is a measurement, not a typo: BOTH are skipped (the sweep count stands)
+    reals = defaultdict(set)
+    for o in out:
+        reals[o["sha"]].add(o["real"])
+    clash = {k for k, v in reals.items() if len(v) > 1}
+    if clash:
+        for o in out:
+            if o["sha"] in clash:
+                _TRUTH_SKIPPED.append((o["unit"], o["sha"][:12], "two rows of this database disagree on real (%s): both skipped" % "/".join(map(str, sorted(reals[o["sha"]])))))
+        out = [o for o in out if o["sha"] not in clash]
     return out
 
 
+def _one_truth_row(n, c, ev, bad):
+    if len(c) != len(DRC_TRUTH_COLUMNS):
+        bad(n, "%d columns, expected %d" % (len(c), len(DRC_TRUTH_COLUMNS)))
+    sha, unit, markers, real, real_before, rel, rsha, tsha, lb, _time = c
+    if not _HEX64.fullmatch(sha): bad(n, "full_sha is not 64 lowercase hex")
+    if not unit.strip() or unit != unit.strip(): bad(n, "unit is blank")
+    for k, v in (("markers", markers), ("real", real), ("real_before", real_before)):
+        if not (_UINT.fullmatch(v) and v.isascii()): bad(n, "%s %r is not a count" % (k, v))
+    if lb != "1": bad(n, "load_box is %r: only a load-box result (1) may replace a sweep count" % lb)
+    if not _HEX64.fullmatch(rsha) or not _HEX64.fullmatch(tsha): bad(n, "result_sha256 / tool_sha256 is not 64 lowercase hex")
+    parts = rel.split("/")
+    if not (rel.startswith(DRC_TRUTH_DIR + "/") and rel.endswith(".json") and ".." not in parts and "" not in parts):
+        bad(n, "result_json %r must be a path under %s/ relative to lanes/evidence" % (rel, DRC_TRUTH_DIR))
+    rp = ev / rel
+    if not rp.is_file() or rp.is_symlink() or ev not in rp.resolve().parents:
+        bad(n, "result_json %s is not a regular file under lanes/evidence" % rel)
+    try:
+        raw = rp.read_bytes()
+    except OSError as e:
+        bad(n, "result_json %s unreadable: %s" % (rel, e))
+    if hashlib.sha256(raw).hexdigest() != rsha: bad(n, "sha256 of %s is not the result_sha256 of the row" % rel)
+    try:
+        d = json.loads(raw)
+    except ValueError as e:
+        bad(n, "%s is not JSON: %s" % (rel, e))
+    if not isinstance(d, dict): bad(n, "%s is not a JSON object" % rel)
+    if d.get("schema") != DRC_TRUTH_SCHEMA: bad(n, "result.json schema %r, expected %s" % (d.get("schema"), DRC_TRUTH_SCHEMA))
+    if d.get("odb_sha256") != sha: bad(n, "result.json odb_sha256 %s is not the row's full_sha" % str(d.get("odb_sha256"))[:12])
+    if "error" in d: bad(n, "result.json carries an error: %s" % str(d["error"])[:100])
+    if d.get("tool_sha256") != tsha: bad(n, "result.json tool_sha256 is not the row's tool_sha256")
+    lbx = d.get("load_box")
+    if not isinstance(lbx, dict): bad(n, "result.json has no load_box receipt (a run without OT_DRC_TRUTH_LOAD_BOX=1)")
+    ps = lbx.get("passes")
+    if not (isinstance(ps, list) and all(isinstance(p, dict) and _uint(p.get("markers")) for p in ps)):
+        bad(n, "load_box.passes is not a list of completed passes")
+    if not ps:
+        bad(n, "load_box.passes is empty: no completed pass (a 0-marker run of an older drc_truth.py does not prove that the load-box run happened)")
+    if d.get("report_markers") == 0:       # a clean block runs no moved pass: passes[0] alone must prove that pass 1 ran and the checker named its gcell grid
+        p0, o, st = ps[0], ps[0].get("origin"), ps[0].get("step")
+        sl, sh = p0.get("shape_layers"), p0.get("shapes")
+        # DOCUMENTED LIMIT: the grid-only proof says 'the load-box run happened' (container exit 0, complete report, one named gcell grid); it does NOT prove that the metal was loaded.
+        # the loaded-shape counts (DRT-0033 lines) are optional, because a real zero-violation check log may not print them; if either is given both must be consistent
+        shapes_ok = (sl is None and sh is None) or (_uint(sl) and sl > 0 and _uint(sh) and sh >= sl)
+        if not (len(ps) == 1 and _grid2(o) and _grid2(st) and st[0] > 0 and st[1] > 0 and shapes_ok):
+            bad(n, "report_markers is 0 and load_box.passes[0] does not prove that pass 1 ran (one pass, origin + step of the gcell grid; shape counts, if given, consistent)")
+    cls = [d.get(k) for k in ("class_a", "class_b", "class_c", "class_d", "class_e", "class_l", "real_candidates")]
+    if not (all(_uint(v) for v in cls) and _uint(d.get("report_markers"))): bad(n, "a class count or report_markers is missing or not a count")
+    if sum(cls) != d["report_markers"]: bad(n, "classes add up to %d, report_markers is %d (a truncated or inconsistent report)" % (sum(cls), d["report_markers"]))
+    so = lbx.get("shifted_only_undecided", 0)       # rows made for an all-grid-class marker (Min Step) that only a moved grid reported: counted in report_markers, not in pass 1
+    if not _uint(so): bad(n, "load_box.shifted_only_undecided is not a count")
+    if ps[0]["markers"] + so != d["report_markers"]: bad(n, "first pass has %d markers (+ %d moved-grid-only), report_markers is %d" % (ps[0]["markers"], so, d["report_markers"]))
+    for k in ("real_before", "dismissed", "undecided_kept_real", "real_after"):
+        if not _uint(lbx.get(k)): bad(n, "load_box.%s is missing or not a count" % k)
+    if lbx["real_before"] - lbx["dismissed"] != lbx["real_after"] or lbx["undecided_kept_real"] > lbx["real_after"]:
+        bad(n, "load_box counts do not add up (before %s, dismissed %s, after %s, undecided %s)" % (lbx["real_before"], lbx["dismissed"], lbx["real_after"], lbx["undecided_kept_real"]))
+    if d["real_candidates"] != lbx["real_after"] or d["real_candidates"] != int(real): bad(n, "real %s, result.json real_candidates %s, load_box.real_after %s differ" % (real, d["real_candidates"], lbx["real_after"]))
+    if lbx["real_before"] != int(real_before): bad(n, "real_before %s, result.json %s" % (real_before, lbx["real_before"]))
+    if d["report_markers"] != int(markers): bad(n, "markers %s, result.json report_markers %s" % (markers, d["report_markers"]))
+    if not (_uint(d.get("eol_m4_m7_confirmed")) and _uint(d.get("eol_m4_m7_unjudged"))): bad(n, "eol_m4_m7_confirmed / eol_m4_m7_unjudged missing")
+    return dict(sha=sha, unit=unit, real=int(real), real_before=int(real_before), unjudged=d["eol_m4_m7_unjudged"], markers=int(markers))
+
+
 def drc_truth_check(lanes, rows):
-    """before anything is written: the file is valid and every row names a database of the tally (a typo cannot hide); raises DrcTruthError"""
+    """the valid rows that name a counted database of the tally.  Every other row is SKIPPED and named in _TRUTH_SKIPPED (a typo cannot hide, and
+    cannot stop the tally); raises DrcTruthError only when the file itself is unusable"""
     tr = drc_truth_rows(lanes)
-    have = {}
-    for r in rows:
-        if r.get("odb_sha256"):
-            have.setdefault(r["odb_sha256"], set()).add(r.get("unit"))
+    have = {r["odb_sha256"] for r in rows if r.get("odb_sha256")}
+    keep = []
     for t in tr:
         if t["sha"] not in have:
-            raise DrcTruthError("%s: database %s (unit %s) is not a counted database of the tally: a typo, or the sha moved" % (DRC_TRUTH_FILE, t["sha"][:12], t["unit"]))
-    return tr
+            _TRUTH_SKIPPED.append((t["unit"], t["sha"][:12], "database is not a counted database of the tally: a typo, or the sha moved"))
+        else:
+            keep.append(t)
+    return keep
 
 
-def _apply_drc_truth(lanes):
-    _TRUTH.clear(); del _TRUTH_CHANGES[:]
-    for t in drc_truth_rows(lanes):
+def skipped_lines():
+    """the PUBLISHED-COUNT lines (first in the file) naming every DRC-TRUTH-RESULTS.tsv row of the last read that was skipped; '' when none"""
+    if not _TRUTH_SKIPPED:
+        return ""
+    return "DRC-TRUTH-RESULTS SKIPPED %d row(s), no count taken from them (unit sha12 reason):\n%s" % (
+        len(_TRUTH_SKIPPED), "".join("  SKIPPED ROW %s %s: %s\n" % x for x in _TRUTH_SKIPPED))
+
+
+def _apply_drc_truth(lanes, rows=()):
+    _TRUTH.clear(); _TRUTH_TOTAL.clear(); del _TRUTH_CHANGES[:]
+    for t in (drc_truth_check(lanes, rows) if rows else drc_truth_rows(lanes)):
         old = _SWEEP.get(t["sha"])
         new = t["real"]
         # an M4-M7 EOL marker nobody judged is no proof of a LOWER count (and no proof of 0 where there is no sweep row); a higher count always stands
@@ -471,7 +523,10 @@ def _apply_drc_truth(lanes):
         if applied:
             _SWEEP[t["sha"]] = new
             _TRUTH[t["sha"]] = new
+            _TRUTH_TOTAL[(t["sha"], new)] = t["markers"]
         _TRUTH_CHANGES.append((t["unit"], t["sha"][:12], old, new, applied))
+    for u, s12, why in _TRUTH_SKIPPED:
+        print("TALLY WARNING DRC-TRUTH-RESULTS: SKIPPED ROW %s %s: %s" % (u, s12, why), file=sys.stderr)
     if _TRUTH_CHANGES:
         moved = [x for x in _TRUTH_CHANGES if x[2] is not None and x[2] != x[3] and x[4]]
         skipped = [x for x in _TRUTH_CHANGES if not x[4]]
@@ -483,7 +538,7 @@ def _apply_drc_truth(lanes):
 def set_sweep(lanes, rows=()):
     """Bind judged sweeps and advisory (caveated) rows separately by full database SHA; report every sha two files disagree on."""
     ev = Path(lanes) / "evidence"
-    _SWEEP.clear(); _CAVEAT.clear(); _CONFLICTS.clear(); _BAD_CAVEAT.clear()
+    _SWEEP.clear(); _ROW_TOTAL.clear(); _CAVEAT.clear(); _CONFLICTS.clear(); _BAD_CAVEAT.clear()
     seen = {}
     # Judged files fill _SWEEP (a sha two judged rows disagree on takes the worse count); a caveat row or the FAM file only fills _CAVEAT, so a judged row always beats it.
     for name in ("SIGNED-DRC-SWEEP2/results-s81-other-lane.tsv", "SIGNED-DRC-SWEEP2/results.tsv", "S81-DRC-SWEEP-RESULTS.tsv", "S81-FAM-RECORD-DRC-RESULTS.tsv"):
@@ -503,8 +558,13 @@ def set_sweep(lanes, rows=()):
     if _BAD_CAVEAT:
         print("TALLY WARNING: %d unknown caveat= token(s) in sweep rows (counted as JUDGED; known token %s): %s" % (
             len(_BAD_CAVEAT), CAVEAT_TOKEN, "; ".join("%s %s %s" % x for x in _BAD_CAVEAT[:10])), file=sys.stderr)
-    _apply_drc_truth(lanes)        # COORD 12-24: the exact measurement of the SAME full sha replaces the older count, in both directions
+    _apply_drc_truth(lanes, rows)        # COORD 12-24: the exact measurement of the SAME full sha replaces the older count, in both directions
     _edge_waive(lanes)
+    _PIN.clear()
+    try:
+        _PIN.update(pin_gap_rows(lanes))
+    except PinGapError as e:           # no ledger = nothing scanned = nothing proven on HEAD / QC; the publish path refuses before it gets here
+        print("TALLY WARNING PIN-GAP: %s" % e, file=sys.stderr)
     for row in rows:
         count = _CAVEAT.get(row.get("odb_sha256"))
         row["fam_drc"] = ("UNJUDGED candidates=%d (Lef58EolKeepOut M4-M7)" % count
@@ -529,7 +589,7 @@ def _edge_waive(lanes):
     """OWNER 12-23 ("may I dismiss layout errors that appear only at the edge of the checker's own window? yes"): one row per database in
     lanes/DRC-EDGE-WAIVER.tsv (columns EDGE_COLUMNS, header row first) sets that database's sweep real count to 0 ONLY when every point holds:
     the sha is a full 64-hex sha with a judged (not caveat) sweep row; sweep_real equals the count the sweep rows give now (a newer, worse sweep
-    cancels the row); artefact equals sweep_total (every marker of the sweep is accounted for by the SEAM-REVIEW verdict); real, undecided and
+    cancels the row); sweep_total is the raw total of the sweep or drc_truth row and artefact + real are the distinct markers of the pass 1 report (every marker is accounted for by the SEAM-REVIEW verdict); real, undecided and
     anomaly are all 0; the basis is exactly EDGE_BASIS; seam_verdict and seam_sha256 are named.  Anything else is refused and logged, never
     partly applied.  Not a general switch: a database without its own row keeps its count."""
     _EDGE.clear(); _EDGE_BAD.clear(); _EDGE_STRAP.clear()
@@ -555,15 +615,15 @@ def _edge_waive(lanes):
         elif v is None: why = "a count is not a number"
         elif sha not in _SWEEP: why = "no judged sweep row for this database"
         elif v[0] != _SWEEP[sha] or v[0] <= 0: why = "sweep_real %s is not the current sweep count %s" % (v[0], _SWEEP[sha])
-        elif _ROW_TOTAL.get((sha, v[0])) != v[1]: why = "sweep_total %d is not the sweep row's own total %s" % (v[1], _ROW_TOTAL.get((sha, v[0])))
+        elif v[1] not in (_ROW_TOTAL.get((sha, v[0])), _TRUTH_TOTAL.get((sha, v[0]))):
+            why = "sweep_total %d is not the sweep row's own total %s (drc_truth row: %s)" % (v[1], _ROW_TOTAL.get((sha, v[0])), _TRUTH_TOTAL.get((sha, v[0])))
         elif r.get("basis") not in (EDGE_BASIS, STRAP_BASIS): why = "basis is not the owner's"
-        elif r.get("basis") == EDGE_BASIS and v[2] != v[1]: why = "artefact %d != sweep_total %d (not every marker is accounted for)" % (v[2], v[1])
         elif r.get("basis") == EDGE_BASIS and (v[3] or v[4] or v[5]): why = "real/undecided/anomaly not all 0"
-        elif r.get("basis") == STRAP_BASIS and (v[3] < 1 or v[2] + v[3] != v[1]): why = "strap-margin row: real %d must be >= 1 and artefact %d + real must be sweep_total %d" % (v[3], v[2], v[1])
+        elif r.get("basis") == STRAP_BASIS and v[3] < 1: why = "strap-margin row: real %d must be >= 1" % v[3]
         elif r.get("basis") == STRAP_BASIS and (v[4] or v[5]): why = "undecided/anomaly not 0"
         elif not r.get("seam_verdict") or not re.fullmatch(r"[0-9a-f]{64}", r.get("seam_sha256", "")): why = "SEAM verdict file or its sha256 missing"
         if not why:
-            why = _edge_verdict_why(Path(lanes), sha, r["seam_sha256"], v[1], strap_real=v[3] if r.get("basis") == STRAP_BASIS else 0)
+            why = _edge_verdict_why(Path(lanes), sha, r["seam_sha256"], v[1], v[2] + v[3], strap_real=v[3] if r.get("basis") == STRAP_BASIS else 0)
         if why:
             _EDGE_BAD.append((unit, why)); continue
         _EDGE[sha] = v[0]; _SWEEP[sha] = 0
@@ -578,10 +638,20 @@ def edge_dismissed(lanes):
     return dict(_EDGE)
 
 
-def _edge_verdict_why(lanes, sha, seam_sha, total, strap_real=0):
+def _first_pass_counts(lanes, sha):
+    """(violation blocks, distinct markers) of the pass 1 report; None when it is missing or unreadable (then _edge_markers_why refuses)"""
+    try:
+        keys = _rpt_keys((lanes / "evidence" / "EDGE-WAIVER" / sha / "p1.rpt").read_text())
+    except (OSError, ValueError):
+        return None
+    return None if keys is None else (len(keys), len(set(keys)))
+
+
+def _edge_verdict_why(lanes, sha, seam_sha, total, accounted, strap_real=0):
     """COORD 12-23: the row's assertions are not the only control.  The SEAM-REVIEW verdict file must sit at lanes/evidence/EDGE-WAIVER/<full db sha>.json, its sha256 must be
-    the row's seam_sha256, and its content must give: first-pass markers == the sweep total, every verdict of every pass ARTEFACT (no REAL / UNDECIDED key), the verdict counts
-    summing to the markers of all passes, anomaly 0 and pass1_real / pass1_undecided 0.  -> why not, '' when it holds"""
+    the row's seam_sha256, and its content must give: first-pass markers == the DISTINCT markers of the pass 1 report, every verdict of every pass ARTEFACT (no REAL / UNDECIDED key), the verdict counts
+    summing to the markers of all passes, anomaly 0 and pass1_real / pass1_undecided 0.  WAIVER-DUP 12-25 (slw_fe_v2__cle312294d: 1125 blocks, 1087 distinct, 38 printed twice): total is the RAW count of the sweep or
+    drc_truth row and must be the block count of the pass 1 report; accounted (artefact + real of the row) must be the distinct count.  -> why not, '' when it holds"""
     import hashlib
     f = lanes / "evidence" / "EDGE-WAIVER" / (sha + ".json")
     try:
@@ -590,11 +660,17 @@ def _edge_verdict_why(lanes, sha, seam_sha, total, strap_real=0):
         return "no SEAM verdict copy at evidence/EDGE-WAIVER/%s.json" % sha[:12]
     if hashlib.sha256(raw).hexdigest() != seam_sha:
         return "the SEAM verdict copy's sha256 is not the row's seam_sha256"
+    first = _first_pass_counts(lanes, sha)
+    if first and first[0] != total:
+        return "sweep_total %d is not the %d violation blocks of the pass 1 report" % (total, first[0])
+    distinct = first[1] if first else total
+    if accounted != distinct:
+        return "artefact + real %d is not the %d distinct markers of the first pass (not every marker is accounted for)" % (accounted, distinct)
     try:
         d = json.loads(raw)
         marks, ver = d["markers"], d["verdicts"]
         okv = (lambda k: k.endswith(": ARTEFACT") or (strap_real > 0 and k.endswith((": REAL", ": UNDECIDED"))))
-        ok = (isinstance(marks, list) and marks and marks[0] == total and isinstance(ver, dict) and ver
+        ok = (isinstance(marks, list) and marks and marks[0] == distinct and isinstance(ver, dict) and ver
               and all(okv(k) for k in ver)
               and d["anomaly"] == 0
               and ((d["pass1_real"] == 0 and d["pass1_undecided"] == 0 and not d.get("pass1_real_or_undecided")) if not strap_real
@@ -602,7 +678,7 @@ def _edge_verdict_why(lanes, sha, seam_sha, total, strap_real=0):
     except (ValueError, KeyError, TypeError, AttributeError):
         return "the SEAM verdict copy is not a readable verdict"
     if not ok:
-        return "the SEAM verdict copy does not show every marker of every pass ARTEFACT (first pass %s of total %d)" % (marks[0] if marks else "-", total)
+        return "the SEAM verdict copy does not show every marker of every pass ARTEFACT (first pass %s of %d distinct)" % (marks[0] if marks else "-", distinct)
     return _edge_markers_why(lanes, sha, marks, ver, d.get("reported_per_pass"), strap_real=strap_real)
 
 
@@ -614,6 +690,16 @@ def _rpt_keys(text):
     heads = text.count("violation type:")
     out = [(m.group(1).strip(), m.group(6), *(round(float(m.group(i)) * 1000) for i in (2, 3, 4, 5))) for m in _RPT_BLOCK.finditer(text)]
     return out if len(out) == heads else None
+
+
+def _rpt_conflict(text, keys):
+    """the first (rule, layer, box) that two blocks of one report share while their texts differ (another net or source: two violations, not one printed
+    twice), None when every repeated block is a word for word repeat.  keys = _rpt_keys(text)"""
+    seen = {}
+    for k, block in zip(keys, text.split("violation type:")[1:]):
+        if seen.setdefault(k, block.split()) != block.split():
+            return k
+    return None
 
 
 def _edge_markers_why(lanes, sha, marks, ver, rpp=None, strap_real=0):
@@ -640,6 +726,9 @@ def _edge_markers_why(lanes, sha, marks, ver, rpp=None, strap_real=0):
         m = re.search(r"\bmarkers=(\d+)", done)
         if keys is None:
             return "pass %d report has a violation block without a bbox line" % i
+        clash = _rpt_conflict(text, keys)
+        if clash:
+            return "pass %d: marker %s is printed twice with different texts (another net or source), these are two violations" % (i, clash)
         if not m or int(m.group(1)) != len(keys):
             return "pass %d: done.txt markers=%s is not the report's %d blocks" % (i, m.group(1) if m else "-", len(keys))
         if rpp is not None and len(set(keys)) != rpp[i - 1]:
@@ -759,8 +848,8 @@ def router_bound(r):
     return zero or (r.get("db_verified") or "") == "PASS"
 
 
-def drc_state(r):
-    """-> 'proven' (fresh drc_truth real 0 on the counted database sha, no DRC FAIL mark) / 'fail' (DRC FAIL mark, or a sweep real > 0 on the
+def _drc_state_no_pins(r):
+    """drc_state before the pin-gap condition -> 'proven' (fresh drc_truth real 0 on the counted database sha, no DRC FAIL mark) / 'fail' (DRC FAIL mark, or a sweep real > 0 on the
     counted sha) / 'unknown' (no sweep result for the counted database yet; the SWEPT row of the table says how many per die)"""
     real = _SWEEP.get(r.get("odb_sha256") or "")
     if "DRC FAIL:" in (r.get("die_obligation") or "") or (real or 0) > 0:
@@ -770,6 +859,91 @@ def drc_state(r):
     if real == 0 and not router_bound(r):
         return "unknown"            # real 0 alone is not proof: the router DRC must be bound to this database too (count_rule)
     return "proven" if real == 0 else "unknown"
+
+
+PIN_GAP_FILE = "evidence/PIN-GAP-RESULTS.tsv"
+PIN_GAP_COLUMNS = ("unit", "odb_sha256", "pairs", "min_gap_nm", "rule", "scan_file", "scan_sha256", "tool_sha256", "measured_at")
+PIN_GAP_BOXES = "pin_boxes"          # optional 10th column (COORD 12-24): how many pin boxes the scan read; once the header has it, a row with none or 0 is refused
+PIN_GAP_RULE = "rules_wide"          # COORD 12-24: this rule set decides (M7 end-to-end 72 nm); a row of another rule set proves nothing
+PIN_GAP_TOOLS = ("d236cb4180c730260604d630ace74ab58ac79352f45268661a3eebb3afca8ea2",       # hub PIN-GAP/rules_wide/pin_gap_rules.py: pair_gap_nm asks 72 nm tip to tip
+                 "e38ea1a22c571ee40b7dbec53f5ed366a3cce3bc00cd10de2b3d0873d67107c8")       # tools/die_plan/pin_gap_rules.py: pair_gap_wide_nm, the same verdict
+PIN_GAP_DIES = ("HEAD", "QC")        # where the condition binds; S81 and KV are reported only until COORD decides
+_PIN = {}            # full odb sha256 -> number of block-pin pairs closer than the rule; no entry = not scanned = never proven on PIN_GAP_DIES
+_PIN_SKIPPED = []    # (unit, sha12, reason) of every ledger row the LAST read refused
+
+
+class PinGapError(RuntimeError):
+    """PIN-GAP-RESULTS.tsv itself is unusable (missing, empty, wrong header, no valid row): nothing may be published.  A single bad ROW is skipped and named"""
+
+
+def pin_gap_rows(lanes):
+    """COUNT-AUDIT / COORD 12-24: the sweep reads routed shapes against pins but not two block pins against each other.  -> {full sha: pairs} from the pin-gap
+    ledger, bound to the full database sha only.  Two rows of one database: the worse count, named on stderr.  A malformed row is skipped and named (= no row)"""
+    del _PIN_SKIPPED[:]
+    path = Path(lanes) / PIN_GAP_FILE
+    try:
+        text = path.read_text()
+    except (OSError, UnicodeDecodeError) as e:
+        raise PinGapError("%s unreadable: %s" % (PIN_GAP_FILE, e))
+    lines = [ln for ln in text.splitlines() if ln.strip() and not ln.startswith("#")]
+    hdr = lines[0].split("\t") if lines else []
+    if hdr not in (list(PIN_GAP_COLUMNS), list(PIN_GAP_COLUMNS) + [PIN_GAP_BOXES]):
+        raise PinGapError("%s: the first row must be exactly %s, optionally followed by %s" % (PIN_GAP_FILE, " ".join(PIN_GAP_COLUMNS), PIN_GAP_BOXES))
+    out = {}
+    for k, ln in enumerate(lines[1:], 1):
+        c = ln.split("\t")
+        why = ""
+        if k == len(lines) - 1 and not text.endswith("\n"): why = "the last row ends without a newline: cut mid-write"
+        elif len(c) != len(hdr): why = "%d columns, expected %d" % (len(c), len(hdr))
+        elif not _HEX64.fullmatch(c[1]): why = "odb_sha256 is not 64 lowercase hex"
+        elif not _UINT.fullmatch(c[2]): why = "pairs %r is not a count" % c[2]
+        elif c[4] != PIN_GAP_RULE: why = "rule %r is not %s" % (c[4], PIN_GAP_RULE)
+        elif not (_HEX64.fullmatch(c[6]) and _HEX64.fullmatch(c[7])): why = "scan_sha256 / tool_sha256 is not 64 lowercase hex"
+        elif c[7] not in PIN_GAP_TOOLS: why = "tool %s is not one of the rules files with the 72 nm tip-to-tip rule" % c[7][:12]
+        elif not (c[0].strip() and c[5].strip() and c[8].strip()): why = "unit, scan_file or measured_at is blank"
+        elif len(hdr) > len(PIN_GAP_COLUMNS) and not (_UINT.fullmatch(c[9]) and int(c[9]) > 0): why = "pin_boxes %r: the scan read no pin box" % c[9]
+        if why:
+            _PIN_SKIPPED.append((c[0].strip() or "?", (c[1][:12] if len(c) > 1 else "") or "?", why))
+            continue
+        n = int(c[2])
+        if out.get(c[1], n) != n:
+            print("TALLY WARNING PIN-GAP: two rows of %s %s disagree (%d / %d pairs): the worse count is used" % (c[0], c[1][:12], out[c[1]], n), file=sys.stderr)
+        out[c[1]] = max(n, out.get(c[1], n))
+    for x in _PIN_SKIPPED:
+        print("TALLY WARNING PIN-GAP: SKIPPED ROW %s %s: %s" % x, file=sys.stderr)
+    if not out:
+        raise PinGapError("%s has no valid row" % PIN_GAP_FILE)
+    return out
+
+
+def drc_state(r):
+    """_drc_state_no_pins, and on HEAD / QC a 'proven' unit also needs a pin-gap scan of exactly the counted database with 0 pairs:
+    pairs > 0 -> 'fail', no row -> 'unknown'.  On S81 / KV the scan is only reported (pin_gap_line)"""
+    st = _drc_state_no_pins(r)
+    if r.get("die") not in PIN_GAP_DIES or st == "fail":
+        return st
+    pairs = _PIN.get(r.get("odb_sha256") or "")
+    if pairs:
+        return "fail"
+    return "unknown" if pairs is None else st
+
+
+def pin_gap_line(rows):
+    """the PIN-GAP line of PUBLISHED-COUNT: how many units that are proven without the condition have a scan, and which ones it withholds"""
+    sg = [r for r in rows if r["stage1"] == "yes" and r["signed"] == "yes"]
+    pn = lambda r: _PIN.get(r.get("odb_sha256") or "")
+    cand = [r for r in sg if r["die"] in PIN_GAP_DIES and _drc_state_no_pins(r) == "proven"]
+    held = ["%s %s (%s)" % (r["die"], r["unit"], "pin scan open" if pn(r) is None else "%d pin pairs" % pn(r)) for r in cand if pn(r) != 0]
+    out = "PIN-GAP: scanned %d of %d proven candidates, withheld: %s" % (sum(pn(r) is not None for r in cand), len(cand), ", ".join(held) or "none")
+    for d in ACTIVE:
+        if d not in PIN_GAP_DIES:
+            xs = [r for r in sg if r["die"] == d]
+            hit = [r["unit"] for r in xs if pn(r)]
+            out += "; %s report only: pin scan open %d of %d signed, with pin pairs %d%s" % (
+                d, sum(pn(r) is None for r in xs), len(xs), len(hit), " (%s)" % ", ".join(hit) if hit else "")
+    if _PIN_SKIPPED:
+        out += "; SKIPPED ledger rows %d: %s" % (len(_PIN_SKIPPED), "; ".join("%s %s: %s" % x for x in _PIN_SKIPPED))
+    return out + "\n"
 
 
 BYTES_GONE = ("COUNTED-BYTES-GONE.tsv",)

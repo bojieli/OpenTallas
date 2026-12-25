@@ -153,6 +153,98 @@ FANOUT_MAX = 64
 SPREAD_CORNERS = ("tt", "ff")
 CORNERS = ("tt", "ff")                 # the sign-off corners; "ss" may be added for information
 ALL_CORNERS = ("tt", "ff", "ss")
+MEMORY_MACROS_DIR = None   # TOOLFIX 12-24: not evaluated at import (a kit copy mounted at /work/signoff.py has only 2 parents: IndexError before any 5_x step); memory_macros_dir() resolves it when a macro directory is needed; a test may set it
+
+
+def memory_macros_dir():
+    """the shared memory-macro directory: MEMORY_MACROS_DIR when set (tests), else $OT_MEMORY_MACROS_DIR, else <repo>/physical/asap7_memory_macros_v2 when this file
+    sits at least three directories deep (rt/<sha>/tools/die_plan/signoff.py).  A standalone copy (kit /work/signoff.py) has no repo above it: the returned path
+    is the missing OT_MEMORY_MACROS_DIR placeholder, which _lib_search_roots reports as 'directory is missing' naming the variable (fail closed, never an IndexError)."""
+    if MEMORY_MACROS_DIR:
+        return Path(MEMORY_MACROS_DIR)
+    env = os.environ.get("OT_MEMORY_MACROS_DIR")
+    if env:
+        return Path(env)
+    par = Path(__file__).resolve().parents
+    if len(par) > 2:
+        return par[2] / "physical" / "asap7_memory_macros_v2"
+    return Path("/OT_MEMORY_MACROS_DIR-not-set") / "asap7_memory_macros_v2"
+
+
+def _lib_search_roots(kit=None, mem_dir=None, library_config=None):
+    """([directories that can hold a macro liberty], reason or None): the shared memory-macro dir, the kit's macros/, and the dir of an explicit --library-config (+ its macros/).
+    Reason set = the tool does not know where the macro libraries of this run live, so it cannot prove that none exists."""
+    roots = [Path(mem_dir) if mem_dir else memory_macros_dir()]
+    known = False
+    if kit and Path(kit).is_dir():
+        roots.append(Path(kit) / "macros")
+        known = True
+    if library_config and Path(library_config).is_file():
+        c = Path(library_config).resolve().parent
+        roots += [c, c / "macros"]
+        known = True
+    if not roots[0].is_dir():       # COORD 12-24: an install without physical/asap7_memory_macros_v2 (a sparse rt) cannot say that no shared memory-macro liberty exists
+        return roots, f"cannot prove that no liberty exists: the shared memory-macro directory {roots[0]} is missing in this install (set OT_MEMORY_MACROS_DIR to the directory)"
+    return roots, (None if known else "cannot prove that no liberty exists: the run names no readable kit or --library-config directory")
+
+
+def empty_master_lib(master, kit=None, mem_dir=None, library_config=None):
+    """COORD 12-24 (SIGN-KV): the liberty file of a master the LINK census found empty, from physical/asap7_memory_macros_v2/<master>/, the kit's macros/ or the directory of the
+    explicit --library-config (None when none exists): an empty master with a lib available means the lib was not loaded, which is a sign-off error, not an allowed gap."""
+    roots, _ = _lib_search_roots(kit, mem_dir, library_config)
+    for r in roots:
+        for pat in (f"{master}_*.lib*", f"{master}.lib*"):
+            for d in (r / master, r):
+                try:
+                    hit = next(iter(sorted(d.glob(pat))), None) if d.is_dir() else None
+                except OSError:
+                    hit = None
+                if hit is not None:
+                    return str(hit)
+    return None
+
+
+def declared_empty_masters(allow_empty):
+    """the exact master names a unit declared (record link_allow_empty = {pattern, declared_by_unit}): the pattern must be a plain list of names 'a|b' (one pair of outer parentheses and the anchors ^ $ allowed); anything else (.*, classes, prefixes with metacharacters) declares nothing.  -> (set of names or None, reason)"""
+    ae = allow_empty or {}
+    pat = ae.get("pattern")
+    if not (ae.get("declared_by_unit") and pat):
+        return None, "empty master not declared by the unit (the default pattern alone does not allow it)"
+    body = str(pat)
+    body = body[1:] if body.startswith("^") else body
+    body = body[:-1] if body.endswith("$") else body
+    body = body[1:-1] if body.startswith("(") and body.endswith(")") else body
+    names = body.split("|")
+    if not names or any(not re.fullmatch(r"[A-Za-z0-9_]+", x) for x in names):
+        return None, f"the unit's declaration {pat!r} is not a list of exact master names"
+    return set(names), None
+
+
+def empty_master_problems(allowed_empty_masters, allow_empty, kit=None, mem_dir=None, library_config=None):
+    """({master: reason} that refuse, [masters whose paths are not timed]) for the 'master:count:path' tokens of the LINK_EMPTY census: allowed only when the unit's own declaration
+    (allow_empty = {pattern, declared_by_unit}) names the EXACT master (a name list, compared with ==, no regular expression) AND no liberty file exists for it where the run's
+    macro libraries live; when that place is unknown the empty master is refused ('cannot prove that no liberty exists'); the default pattern alone no longer suffices."""
+    bad, ok = {}, set()
+    names, why_decl = declared_empty_masters(allow_empty)
+    _roots, why_dir = _lib_search_roots(kit, mem_dir, library_config)
+    for tok in allowed_empty_masters or []:
+        m = str(tok).split(":", 1)[0]
+        if m in bad or m in ok:
+            continue
+        lib = empty_master_lib(m, kit, mem_dir, library_config)
+        if names is None:
+            bad[m] = why_decl
+        elif m not in names:
+            bad[m] = "empty master not declared by the unit (its declaration names other masters)"
+        elif lib:
+            bad[m] = f"lib available, not loaded ({Path(lib).name})"
+        elif why_dir:
+            bad[m] = why_dir
+        else:
+            ok.add(m)
+    return bad, sorted(ok)
+
+
 SO_ALLOW_EMPTY = r"ot_(sram|rom)_"       # masters that may have no liberty cell (generated SRAM / ROM, owner 12-05); disc["allow_empty"] overrides
 BLOCKING = ("setup_tt", "hold_ff", "drv", "unconstrained", "clock", "sdc_lint", "face_guard", "drc", "antenna")
 
@@ -362,10 +454,25 @@ def sdc_file_record(disc):
         return None
 
 
-def macro_libs(kit, corner):
-    """(host paths of the corner's macro liberty files, missing corner list) from shared or corner-scoped KIT/config.mk libraries."""
+def macro_libs_sha(paths):
+    """{host path: sha256 or None} of the macro liberty files a corner is timed with (COORD 12-24: recorded in both the --kit and the --library-config mode)"""
+    out = {}
+    for p in paths or []:
+        try:
+            out[p] = hashlib.sha256(Path(p).read_bytes()).hexdigest()
+        except OSError:
+            out[p] = None
+    return out
+
+
+def macro_libs(kit, corner, config=None):
+    """(host paths of the corner's macro liberty files, missing corner list) from shared or corner-scoped KIT/config.mk libraries.
+    config = an explicit --library-config (no kit): its macro paths resolve under its own directory (SIGN-KV 12-24: it used to give [] and the SRAM was timed empty)."""
     cfg, root = kit_config(kit)
-    if cfg is None:
+    if cfg is None and config:
+        cfg = Path(config)
+        root = cfg.parent if cfg.is_file() else None
+    if cfg is None or root is None:
         return [], []
     kit = root
     txt = cfg.read_text(errors="replace").replace("\\\n", " ")
@@ -569,7 +676,7 @@ KIT_TOOL_DEPENDENCIES = {
     "multivt.py": ("nomcap.py",),
     "kit_preflight.py": ("sdc_lint.py", "rtl_lint.py", "master_slice.py", "core_infra.py", "core_infra.tcl", "ft_ports.py",
                          "kit_contract.py", "die_sta_related.py", "data_droop.py", "cap_estimate.py", "view_eol_rule.py",
-                         "pin_track.py"),
+                         "pin_track.py", "kit_hooks_check.py"),
     "postcts_gate.tcl": ("pinreg_measure.tcl", "clock_family.tcl"),
     "pinreg_pad.tcl": ("pinreg_measure.tcl", "clock_family.tcl"),
     "tap_balance.tcl": ("clock_family.tcl", "clk_obs_halo.tcl"),
@@ -1297,15 +1404,16 @@ proc so_link_class {m} {
   foreach t [$m getMTerms] { if {[$t getSigType] in {SIGNAL CLOCK}} { set sig 1; break } }
   if {![info exists sig]} { return phys }
   set name [$m getName]
-  if {[regexp {@ALLOW_EMPTY@} $name]} { return empty }
   set lc [get_lib_cells -quiet */$name]
   if {[llength $lc]} {
     # a liberty cell with no timing arc at all (black box): linked, but nothing through it is timed; counted and listed apart (advisory first, COORD 12-22)
+    # SIGN-KV 12-24: a master whose liberty cell IS loaded is linked whatever its name; the allow-empty regex only names masters that have none
     set arcs 0
     foreach l $lc { incr arcs [llength [$l timing_arc_sets]] }
     if {!$arcs} { return bbox }
     return linked
   }
+  if {[regexp {@ALLOW_EMPTY@} $name]} { return empty }
   return unlinked
 }
 foreach so_i [[ord::get_db_block] getInsts] {
@@ -1337,6 +1445,22 @@ foreach so_mn [lsort [array names so_link_state]] {
     empty { incr so_l_empty $so_link_n($so_mn); incr so_l_logic $so_link_n($so_mn); lappend so_l_el "$so_mn:$so_link_n($so_mn):$so_link_first($so_mn)" }
     unlinked { incr so_l_unl $so_link_n($so_mn); incr so_l_logic $so_link_n($so_mn); lappend so_l_ul "$so_mn:$so_link_n($so_mn):$so_link_first($so_mn)" }
   }
+}
+# HOOK-BLOCKAGE gate (COORD 12-24): a placement blockage the rowless_block hook made (record: block properties ot_rowless_boxes / ot_rowless_fixed, kept in the written db)
+# must not be in a database that is signed; plan-owned blockages are not in the record and stay allowed
+set so_hb 0; set so_hb_first {}
+if {[catch {
+  set so_gb [ord::get_db_block]; array unset so_hk
+  foreach so_pn {ot_rowless_boxes ot_rowless_fixed} {
+    set so_pr [odb::dbStringProperty_find $so_gb $so_pn]
+    if {$so_pr ne "NULL" && $so_pr ne ""} { foreach so_e [split [$so_pr getValue] ";"] { if {$so_e ne ""} { set so_hk($so_e) 1 } } }
+  }
+  foreach so_bk [$so_gb getBlockages] { set so_bb [$so_bk getBBox]; set so_key "[$so_bb xMin],[$so_bb yMin],[$so_bb xMax],[$so_bb yMax]"
+    if {[info exists so_hk($so_key)]} { incr so_hb; if {$so_hb_first eq {}} { set so_hb_first $so_key } } }
+} so_hb_err]} {
+  so HOOK_BLOCKAGES ERROR [string map {"\n" " "} $so_hb_err]
+} else {
+  so HOOK_BLOCKAGES $so_hb [expr {$so_hb_first eq {} ? {-} : $so_hb_first}]
 }
 so LINK $so_link_total $so_l_logic $so_l_linked $so_l_empty $so_l_unl
 so LINK_UNLINKED [lrange $so_l_ul 0 59]
@@ -1738,9 +1862,36 @@ if {[catch {
   set so_ep_n 0
   foreach pe [find_timing_paths -path_delay max -slack_max @EP_TT_MAX@ -group_path_count 1000000 -unique_paths_to_endpoint -sort_by_slack] {
     puts $fh "[get_full_name [get_property $pe endpoint]]\t[so_ep_ps [get_property $pe slack]]"; incr so_ep_n
+    set so_ep_seen([get_full_name [get_property $pe endpoint]]) 1
   }
   close $fh
   so EP_DUMP tt $so_ep_n slack_max_ps @EP_TT_MAX@
+} so_ep_msg]} { so EP_DUMP error $so_ep_msg }
+# TT-MACRO-PINS: an input pin of a macro (block master) with a setup check is a real endpoint, but the table above stops at the slack
+# cut, so the post-route hold insert's setup-room pre-check read "pin not in the TT endpoint dump" for every lane-core c_i pin with room above
+# the cut.  The instance name is used as it is (get_cells matches dots, brackets and backslashes in it; escaping them found nothing for
+# g_rb\[0\].u_leaf-style cores).  Their rows (same two columns, no slack cut, endpoints only: a pin without a setup check has no path) are APPENDED after the
+# rows above, which stay unchanged; a pin already listed is not written twice.  A failure here prints SO EP_DUMP error and keeps the table.
+if {[catch {
+  set so_mp {}; array set so_mp_set {}
+  foreach so_i [[ord::get_db_block] getInsts] {
+    if {![[$so_i getMaster] isBlock]} { continue }
+    foreach so_p [get_pins -quiet -of_objects [get_cells -quiet [$so_i getName]]] {
+      if {[get_property $so_p direction] eq "input"} { lappend so_mp $so_p; set so_mp_set([get_full_name $so_p]) 1 }
+    }
+  }
+  set so_mp_n 0
+  if {[llength $so_mp] && [file exists /out/ep_tt.tsv]} {
+    set fh [open /out/ep_tt.tsv a]
+    foreach pe [find_timing_paths -path_delay max -to $so_mp -group_path_count 1000000 -unique_paths_to_endpoint -sort_by_slack] {
+      set so_en [get_full_name [get_property $pe endpoint]]
+      if {![info exists so_ep_seen($so_en)] && [info exists so_mp_set($so_en)]} {
+        puts $fh "$so_en\t[so_ep_ps [get_property $pe slack]]"; set so_ep_seen($so_en) 1; incr so_mp_n
+      }
+    }
+    close $fh
+  }
+  so EP_DUMP tt_macro $so_mp_n
 } so_ep_msg]} { so EP_DUMP error $so_ep_msg }
 """
 
@@ -1752,19 +1903,76 @@ def ep_dump_tcl(corner):
     return {"ff": EP_FF_TCL, "tt": EP_TT_TCL.replace("@EP_TT_MAX@", str(EP_TT_SLACK_MAX_PS))}.get(corner, "")
 
 
-def stack14_session(text, kit, od):
-    """STACK14-RCX 12-07 (SIGN-KV): a database on the 14-layer stack has 15 routing levels; extracting it with the platform
-    rcx_patterns.rules (10 levels) segfaults OpenRCX.  For a stack14 kit (stack14_kit.json) the session extracts with the
-    kit's stack14.rcx.rules and sets the added layers' R/C (the STACK14 block of the kit setRC_rcx.tcl).  Other kits, and a
-    session that reads a SPEF: text unchanged.  A stack14 kit without the rules file fails closed."""
+class RcxStackMismatch(ValueError):
+    """the database's routing layers and the RCX rules of the kit do not match: sign-off refuses (no fallback to the 10-layer rules)"""
+
+
+def rcx_stack_for_layers(layers):
+    """TOOLFIX-RCX 12-24 (QC-SLW-PROOF 6c64414cf9d0): the stack a database is on, from its routing layer names (M1..Mn of the db tech, as OpenROAD
+    reports them): top <= 9 -> 'stock' (platform rcx_patterns.rules), 13 -> 'stack13', 14 -> 'stack14'; anything else has no rules file and is refused."""
+    tops = [int(m[1]) for n in (layers or ()) for m in [re.fullmatch(r"M(\d+)", str(n))] if m]
+    if not tops:
+        raise RcxStackMismatch("signoff: no M<n> routing layer read from the database: the RCX rules cannot be chosen (refused)")
+    top = max(tops)
+    if top <= 9:
+        return "stock"
+    if top in (13, 14):
+        return "stack%d" % top
+    raise RcxStackMismatch(f"signoff: the database has routing layers up to M{top}: no RCX rules file exists for that stack (refused)")
+
+
+def rcx_rules_decision(layers, kit):
+    """-> 'stock' | 'stack13' | 'stack14': the rules the database's layers need, only when the kit carries exactly that stack's kit json AND rules file
+    (and, for 'stock', no stack kit file at all); else RcxStackMismatch.  No fallback: a 13-layer database with the 10-layer rules crashes OpenRCX."""
+    want = rcx_stack_for_layers(layers)
     k = Path(kit) if kit else None
+    have = [v for v in ("stack13", "stack14") if k is not None and any((k / (v + s)).is_file() for s in ("_kit.json", ".rcx.rules"))]
+    if want == "stock":
+        if have:
+            raise RcxStackMismatch(f"signoff: the database is on the 10-layer stack (M1..M9) but kit {k} carries {' + '.join(have)} files: layers and rules do not match (refused)")
+        return "stock"
+    miss = [want + s for s in ("_kit.json", ".rcx.rules") if k is None or not (k / (want + s)).is_file()]
+    if miss:
+        raise RcxStackMismatch(f"signoff: the database has {want} routing layers (up to M{want[5:]}) but kit {k} lacks {', '.join(miss)}: the 10-layer rcx_patterns.rules "
+                               f"would crash OpenRCX; build the kit with the {want} files (kitless.py --stack13-config, donor stack13_kit.json) (refused)")
+    if have != [want]:
+        raise RcxStackMismatch(f"signoff: the database is {want} but kit {k} carries {' + '.join(have)}: layers and rules do not match (refused)")
+    return want
+
+
+PROBE_LAYERS_TCL = """read_db /base/%s
+foreach l [[ord::get_db_tech] getLayers] { if {[$l getType] == "ROUTING"} { puts "OT_RCX_LAYER [$l getName]" } }
+exit
+"""
+
+
+def db_routing_layers(base, odb_name, od, image=IMAGE, docker=DOCKER_DEFAULT):
+    """the routing layer names of the database's own tech (one read_db in the sign-off image); raises RcxStackMismatch when it cannot be read"""
+    probe = Path(od) / "rcx_layers.tcl"
+    probe.write_text(PROBE_LAYERS_TCL % odb_name)
+    cmd = (f"{docker} run --rm --network none -v {shlex.quote(str(base))}:/base:ro -v {shlex.quote(str(od))}:/out {shlex.quote(image)} "
+           f"{OPENROAD} -no_init -exit /out/rcx_layers.tcl")
+    r = subprocess.run(cmd, shell=True, capture_output=True, text=True)
+    (Path(od) / "rcx_layers.log").write_text(r.stdout + r.stderr)
+    names = re.findall(r"(?m)^OT_RCX_LAYER (\S+)$", r.stdout)
+    if not names:
+        raise RcxStackMismatch(f"signoff: could not read the routing layers of {odb_name} (rc {r.returncode}, see {Path(od) / 'rcx_layers.log'}): the RCX rules cannot be chosen (refused)")
+    return names
+
+
+def stack14_session(text, kit, od, layers):
+    """STACK14-RCX 12-07 (SIGN-KV): a database on the 14-layer stack has 15 routing levels; extracting it with the platform
+    rcx_patterns.rules (10 levels) segfaults OpenRCX.  TOOLFIX-RCX 12-24: the stack is the DATABASE's (layers = its routing layer names), not the kit's:
+    rcx_rules_decision picks it and refuses a mismatch.  A stack13 / stack14 database extracts with the kit's stack1x.rcx.rules and sets the added
+    layers' R/C (the STACK13 / STACK14 block of the kit setRC_rcx.tcl).  A 10-layer database and a session that reads a SPEF: text unchanged."""
     stock = f"extract_parasitics -ext_model_file {PLAT}/rcx_patterns.rules\n"
-    ver = "stack13" if k is not None and (k / "stack13_kit.json").is_file() else "stack14"
-    if k is None or not (k / (ver + "_kit.json")).is_file() or stock not in text:
+    if stock not in text:
         return text
+    ver = rcx_rules_decision(layers, kit)
+    if ver == "stock":
+        return text
+    k = Path(kit)
     rules = k / (ver + ".rcx.rules")
-    if not rules.is_file():
-        raise ValueError(f"signoff: {ver} kit {k} has no {ver}.rcx.rules (re-run {ver}.py patch)")
     shutil.copyfile(rules, Path(od) / rules.name)
     m = re.search(r"(?s)# STACK1[34] BEGIN.*?# STACK1[34] END\n", (k / "setRC_rcx.tcl").read_text()) if (k / "setRC_rcx.tcl").is_file() else None
     return text.replace(stock, (m[0] if m else "") + "extract_parasitics -ext_model_file /out/%s\n" % rules.name, 1)
@@ -2481,6 +2689,12 @@ def corner_result(parsed, hard_signed=(), fresh=False):
     out["ck_errors"] = _f(kv.get("CK_ERRORS"))
     if "CK_UNCLOCKED" in kv:
         out["ck_unclocked"] = _f(kv["CK_UNCLOCKED"])
+    hb = (kv.get("HOOK_BLOCKAGES") or "").split()
+    if hb and hb[0].isdigit():
+        out["hook_blockages"] = int(hb[0])
+        out["hook_blockage_first"] = hb[1] if len(hb) > 1 and hb[1] != "-" else None
+    elif hb:
+        out["hook_blockage_error"] = " ".join(hb[1:])[:200] or hb[0]
     pg = (kv.get("PG") or "").split()
     out["pg_terms"] = _f(pg[0]) if pg else None
     out["pg_open"] = _f(pg[1]) if len(pg) > 1 else None
@@ -2627,7 +2841,7 @@ def run_corner(corner, disc, out, image=IMAGE, docker=DOCKER_DEFAULT, dry=False,
                margin_policy=None, retain_child_clock_witness=False, parent_boundary_instances=(), parent_boundary_std_limit=0):
     od = Path(out) / corner
     od.mkdir(parents=True, exist_ok=True)
-    mlibs, mmiss = macro_libs(disc["kit"], corner)
+    mlibs, mmiss = macro_libs(disc.get("kit"), corner, config=disc.get("library_config"))
     mounts = [("base", disc["base"]), ("sdc", str(od / "sdcdir")), ("out", str(od))]
     (od / "sdcdir").mkdir(exist_ok=True)
     (od / "sdcdir" / "golden.sdc").write_text(Path(disc["sdc"]).read_text())
@@ -2672,7 +2886,9 @@ def run_corner(corner, disc, out, image=IMAGE, docker=DOCKER_DEFAULT, dry=False,
                                                 static_straps=declared_static_straps(disc.get("kit"), Path(disc["sdc"]).read_text()),
                                                 tt_vclk=disc.get("tt_vclk", "sdc"),
                                                 hard_ins=hard_core_insertion(mlibs), allow_empty=disc.get("allow_empty")))
-    (od / "session.tcl").write_text(stack14_session((od / "session.tcl").read_text(), disc.get("kit"), od))
+    if not dry:                                      # a dry run only prints the command: no database is read, no rules chosen
+        (od / "session.tcl").write_text(stack14_session((od / "session.tcl").read_text(), disc.get("kit"), od,
+                                                        db_routing_layers(disc["base"], Path(disc["odb"]).name, od, image, docker)))
     if corner == "tt":
         export_related_pairs_tcl(od)
     ncd = nomcap_dir()
@@ -2692,7 +2908,8 @@ def run_corner(corner, disc, out, image=IMAGE, docker=DOCKER_DEFAULT, dry=False,
         rc = subprocess.call(cmd, shell=True, stdout=lf, stderr=subprocess.STDOUT)
     text = (od / "sta.log").read_text(errors="replace")
     res = corner_result(parse_session(text), signed_hard_instances(disc.get("kit")), fresh=True)
-    res.update(corner=corner, rc=rc, macro_libs=mlibs, macro_missing=mmiss, clock_pin_cap=nomcap_label(od / "libraries.json"),
+    res["hook_blockage_probe"] = True       # COORD 12-24: this session script asked for the hook-blockage count; a corner record without the marker is an older one and stays valid
+    res.update(corner=corner, rc=rc, macro_libs=mlibs, macro_libs_sha256=macro_libs_sha(mlibs), macro_missing=mmiss, clock_pin_cap=nomcap_label(od / "libraries.json"),
                errors=re.findall(r"\[ERROR[^\n]*", text)[:5])
     if ftd:
         res["ft_arcs"] = ft_parse(text)
@@ -2861,6 +3078,21 @@ def pg_census_answered(pg, c):
                 and (c.get("finding_verdict") in ("PASS", "PASS-WITH-DIE-OBLIGATION") or c.get("die_obligation_only"))
                 and c.get("open_after") == 0 and c.get("supply_iterms_connected_by_signoff")
                 and c.get("supply_iterms_connected_by_signoff") == pg.get("open_terms"))
+
+
+def hook_blockage_guard(rec):
+    """a placement blockage of the rowless_block hook left in the signed database blocks under every profile (COORD 12-24; applied like pg_connectivity_guard)"""
+    c = (rec.get("checks") or {}).get("hook_blockages")
+    if not c or c.get("verdict") != "FAIL":
+        return rec
+    why = "hook_blockages: FAIL " + "; ".join(c.get("problems") or ["hook blockage left"])
+    rec["reasons"] = [r for r in (rec.get("reasons") or []) if not str(r).startswith("hook_blockages:")] + [why[:420]]
+    rec["verdict"] = "NOT SIGNED"
+    rec.pop("verdict_text", None)
+    for k in ("local_verdict", "release_qualified"):
+        if k in rec:
+            rec[k] = "NOT SIGNED" if k == "local_verdict" else False
+    return rec
 
 
 def pg_connectivity_guard(rec):
@@ -3797,6 +4029,39 @@ def drc_check(route):
     return ("NOT RUN" if count is None else ("PASS" if count == 0 else "FAIL")), kw
 
 
+LINT_ERRORS_FILE = "sdc_lint_errors.json"       # *.json beside the record: auto_export takes it along
+LINT_INLINE_BYTES = 1 << 20
+LINT_INLINE_KEPT = 40
+
+
+def store_lint_errors(blk, out):
+    """LINT-FULL 12-25 (COUNT: 31 of 32 signed records with lint FAIL held 40 of their errors, the rest was lost): the record keeps EVERY lint error.  A list over
+    LINT_INLINE_BYTES goes to <record dir>/sdc_lint_errors.json; the block then names the file, its sha256 and n_errors, and `errors` holds the first entries
+    plus one TRUNCATED line, so a reader that judges the list alone (count_signoff.timing_masked) sees an entry it cannot excuse and never a complete-looking list."""
+    err = blk.get("errors") or []
+    if len(json.dumps(err)) <= LINT_INLINE_BYTES:
+        return blk
+    data = (json.dumps(err, indent=1) + "\n").encode()
+    (Path(out) / LINT_ERRORS_FILE).write_bytes(data)
+    sha = hashlib.sha256(data).hexdigest()
+    blk.update(errors=err[:LINT_INLINE_KEPT] + [f"TRUNCATED: {LINT_INLINE_KEPT} of {len(err)} errors listed here; all of them in {LINT_ERRORS_FILE} sha256 {sha}"],
+               n_errors=len(err), errors_file=LINT_ERRORS_FILE, errors_sha256=sha)
+    return blk
+
+
+def lint_errors_side_file(rec, rec_dir):
+    """-> (path or None, reason or None) of the side file a record names; the reason says that it is missing or has another sha256"""
+    blk = rec.get("sdc_lint") or {}
+    if not blk.get("errors_file"):
+        return None, None
+    p = Path(rec_dir) / Path(blk["errors_file"]).name
+    if not p.is_file():
+        return None, f"lint error list {p} is missing"
+    if hashlib.sha256(p.read_bytes()).hexdigest() != blk.get("errors_sha256"):
+        return None, f"lint error list {p} has another sha256 than the record names"
+    return p, None
+
+
 def run_sdc_lint(disc, ports, margin_policy=None):
     import sdc_lint
     text = Path(disc["sdc"]).read_text()
@@ -3851,7 +4116,7 @@ def run_sdc_lint(disc, ports, margin_policy=None):
     except Exception as e:                    # any other exception: the lint did not run
         return dict(verdict="NOT RUN", mode=mode, reason=f"TOOL ERROR: sdc_lint.lint raised {type(e).__name__}: {str(e)[:200]}; the SDC was not evaluated",
                     errors=[], n_errors=0, tool_error=True, sdc=disc["sdc"], sdc_source=disc["sdc_source"])
-    res = dict(verdict="PASS" if not err else "FAIL", mode=mode, errors=err[:40], n_errors=len(err),
+    res = dict(verdict="PASS" if not err else "FAIL", mode=mode, errors=err, n_errors=len(err),
                sdc=disc["sdc"], sdc_source=disc["sdc_source"])
     if disc.get("sdc_lint_ctx"):
         # TOOLFIX 12-23 (SIGN-QC-REST coll_n ks897): kitless writes the field only when it SYNTHESISES sdc_lint.json; a donor's sdc_lint.json (copied
@@ -3947,7 +4212,7 @@ def hard_core_latency_contract(disc):
 def internal_core_guard_source(kit):
     """the typed INTERNAL_CORE endpoint census (physical/die_plan/hbm_arch_cores/internal_core_guard.py): next to this
     file, else in the repo, else the kit's staged copy (the file the kit's own face_guard_core.py ran)."""
-    for p in (HERE / "internal_core_guard.py", HERE.parents[1] / "physical/die_plan/hbm_arch_cores/internal_core_guard.py",
+    for p in (HERE / "internal_core_guard.py", REPO / "physical/die_plan/hbm_arch_cores/internal_core_guard.py",
               Path(kit) / "internal_core_guard.py"):
         if p.is_file():
             return p
@@ -4391,7 +4656,16 @@ def evaluate(rec, insertion_target=None):
     lkc = {c: C[c]["link"] for c in done if "link" in C[c]}
     if lkc:
         bad = {c: (v or {}) for c, v in lkc.items() if v is None or v.get("unlinked") or v.get("unlinked") is None}
-        put("unlinked_instances", "FAIL" if bad else "PASS",
+        empty_bad, not_timed = {}, set()
+        for c, v in lkc.items():
+            if v and v.get("allowed_empty"):
+                eb, ok = empty_master_problems(v.get("allowed_empty_masters"), rec.get("link_allow_empty"), (rec.get("inputs") or {}).get("kit"),
+                                               library_config=(rec.get("inputs") or {}).get("library_config"))
+                if eb or not v.get("allowed_empty_masters"):
+                    empty_bad[c] = eb or {"?": "LINK census counts empty masters but names none"}
+                not_timed.update(ok)
+        put("unlinked_instances", "FAIL" if (bad or empty_bad) else "PASS",
+            empty_master_problems=empty_bad, paths_not_timed=sorted(not_timed),
             by_corner={c: (dict(instances=v.get("instances"), logical=v.get("logical"), linked=v.get("linked"), allowed_empty=v.get("allowed_empty"), unlinked=v.get("unlinked"))
                            if v else None) for c, v in lkc.items()},
             unlinked_count={c: v.get("unlinked") for c, v in bad.items()},
@@ -4402,7 +4676,16 @@ def evaluate(rec, insertion_target=None):
             blackbox_count={c: v.get("blackbox") for c, v in lkc.items() if v and v.get("blackbox") is not None},
             blackbox_masters={c: v.get("blackbox_masters") for c, v in lkc.items() if v and v.get("blackbox_masters")},
             problems=[f"{c.upper()}: " + ("no LINK census in the STA session" if not v else f"{int(v['unlinked'])} instance(s) without a liberty cell: " + " ".join((v.get('unlinked_masters') or [])[:8]))
-                      for c, v in bad.items()])
+                      for c, v in bad.items()] +
+                     [f"{c.upper()}: empty master {m}: {why}" for c, eb in empty_bad.items() for m, why in sorted(eb.items())])
+    hbc = {c: C[c]["hook_blockages"] for c in done if C[c].get("hook_blockages") is not None}
+    hb_unknown = {c: C[c].get("hook_blockage_error") or "no HOOK_BLOCKAGES count in the session log" for c in done
+                  if C[c].get("hook_blockage_probe") and C[c].get("hook_blockages") is None}      # the corner asked for the count and got none / an error: fail closed
+    if hbc or hb_unknown:                                     # a record of an older session script (no probe marker) has no census: no check (nothing to refuse on)
+        put("hook_blockages", "FAIL" if (any(hbc.values()) or hb_unknown) else "PASS", by_corner=hbc,
+            problems=[f"{c.upper()}: hook blockage left: {n} placement blockage(s) of the rowless_block hook in the database (first {C[c].get('hook_blockage_first')})"
+                      for c, n in hbc.items() if n]
+                     + [f"{c.upper()}: hook blockage count unknown ({why}): hook blockage not excluded" for c, why in hb_unknown.items()])
     for k in ("sdc_lint", "face_guard"):
         ch[k] = rec.get(k) or dict(verdict="NOT RUN")
     rc = rec.get("route") or {}
@@ -4493,7 +4776,7 @@ def evaluate(rec, insertion_target=None):
             (("plan_errors",) if "plan_errors" in ch else ()) + \
             (("netlist_alias",) if "netlist_alias" in ch else ()) + (("fwd_pads",) if "fwd_pads" in ch else ()) + \
             (("merged_gds_drc",) if "merged_gds_drc" in ch else ()) + \
-            (("unlinked_instances",) if "unlinked_instances" in ch else ()) + (("pg_connectivity",) if "pg_connectivity" in ch else ()) + (("short_scan",) if "short_scan" in ch else ()) + \
+            (("unlinked_instances",) if "unlinked_instances" in ch else ()) + (("hook_blockages",) if "hook_blockages" in ch else ()) + (("pg_connectivity",) if "pg_connectivity" in ch else ()) + (("short_scan",) if "short_scan" in ch else ()) + \
             (("latch_swap",) if ch.get("latch_swap", {}).get("verdict") in ("PASS", "FAIL") else ()):
         v = ch[k]["verdict"]
         if v != "PASS" and not (k == "pg_connectivity" and v != "FAIL"):          # REPORT: never a reason
@@ -4501,6 +4784,10 @@ def evaluate(rec, insertion_target=None):
     rec["checks"] = ch
     rec["reasons"] = reasons
     rec["verdict"] = "SIGNED" if not reasons else "NOT SIGNED"
+    _nt = (ch.get("unlinked_instances") or {}).get("paths_not_timed")
+    rec.pop("verdict_text", None)
+    if rec["verdict"] == "SIGNED" and _nt:
+        rec["verdict_text"] = "SIGNED, paths of " + ", ".join(_nt) + " not timed"
     # Option-A local closure is provisional until its actual assembled parent
     # proves all assumed input ports. Legacy records take the identical path.
     port_only = ch.get("hold_ff", {}).get("port_only_needs_parent")
@@ -4523,6 +4810,7 @@ def evaluate(rec, insertion_target=None):
     probe_guard(rec)
     merged_gds_guard(rec)
     pg_connectivity_guard(rec)
+    hook_blockage_guard(rec)
     m9_reservation_guard(rec)
     route_layer_guard(rec)
     postroute_sdc_guard(rec)
@@ -4712,7 +5000,7 @@ def _detail(k, c):
         return f" ({c['reason']})"
     if k == "macro_libs":
         return f" {c.get('missing')}"
-    if k == "unlinked_instances":
+    if k in ("unlinked_instances", "hook_blockages"):
         return " " + "; ".join(c.get("problems") or [])
     if k == "lec_superset" and c.get("problems"):
         return " " + "; ".join(c["problems"][:3])
@@ -5030,7 +5318,8 @@ def cmd_run(a):
     consumed = None if a.dry else odb_sha_before(disc)
     if consumed:                      # COUNT-INTEG 12-05 (COORD): every record, a re-sign too, names the database it judged
         disc["odb_sha256"] = consumed
-    with cf.ThreadPoolExecutor(len(corners)) as ex:
+    # SPLIT 12-25 (S81-COL): one corner after the other for a lower memory peak; the corners share nothing, so the results are the same
+    with cf.ThreadPoolExecutor(1 if os.environ.get("OT_SIGNOFF_SERIAL_CORNERS") == "1" else len(corners)) as ex:
         futs = {c: ex.submit(run_corner, c, disc, out, a.image, a.docker, a.dry, a.ff_vclk, droop, mpol, retain_clock, parent_targets, parent_std_limit) for c in corners}
         rec["corners"] = {c: f.result() for c, f in futs.items()}
     if not a.dry:
@@ -5059,7 +5348,7 @@ def cmd_run(a):
             (out / "ft_interface.json").write_text(json.dumps(model, indent=1) + "\n")
         disc["ft_interface_model"] = model
         rec["ft_interface"] = dict(declaration=decl, model=model, path=str(mp))
-    rec["sdc_lint"] = run_sdc_lint(disc, ports, mpol) if ports else dict(verdict="NOT RUN", reason="no STA session finished")
+    rec["sdc_lint"] = store_lint_errors(run_sdc_lint(disc, ports, mpol), out) if ports else dict(verdict="NOT RUN", reason="no STA session finished")
     if rec["sdc_lint"]["verdict"] == "PASS" and disc.get("sdc_lint_ctx"):
         proof = _SP.edge_clock_evidence(Path(disc["sdc"]).read_bytes(), Path(disc["sdc_lint_ctx"]).read_bytes())
         if proof:
@@ -5226,9 +5515,10 @@ def drc_truth_check(disc, odb_sha, image=IMAGE, docker=DOCKER_DEFAULT, default_o
         return None
     flag = os.environ.get("OT_STAGE1_DRC_TRUTH")
     if (flag == "1" or (default_on and flag != "0")) and disc.get("odb") and Path(disc["odb"]).is_file():
-        heavy = ["/usr/local/bin/ot-heavy", "--mem", "40", "--"] if Path("/usr/local/bin/ot-heavy").is_file() else []
+        par = dt.parallel_shifts_enabled()      # two shifted passes at once (OT_DRC_TRUTH_PAR_SHIFTS=1 with the load-box switch): the admission ask and the containers follow it
+        heavy = ["/usr/local/bin/ot-heavy", "--mem", str(dt.admission_gb(par)), "--"] if Path("/usr/local/bin/ot-heavy").is_file() else []
         try:
-            return dt.run(disc["odb"], image=image, docker=tuple(heavy + docker.split()), mem=32, work=work)
+            return dt.run(disc["odb"], image=image, docker=tuple(heavy + docker.split()), mem=dt.container_mem_gb(par, 32), work=work)
         except Exception as exc:  # noqa: BLE001 - a crashed check is reported, never a pass
             return dict(schema="opentallas.drc_truth.v1", error="%s: %s" % (type(exc).__name__, str(exc)[:200]), odb_sha256=odb_sha)
     for p in glob.glob(str(Path(disc.get("base") or ".") / ".." / ".." / ".." / ".." / "logs" / "asap7" / "*" / "base" / "5_2_route.json")):
@@ -5680,7 +5970,8 @@ def cmd_rebind(a):
     old = json.loads(old_bytes)
     base = Path(a.base).resolve()
     disc = discover(base, kit=a.kit, sdc=a.sdc)
-    why = rebind_refusals(old, disc, a.image)
+    lint_side, lint_why = lint_errors_side_file(old, rpath.parent)
+    why = rebind_refusals(old, disc, a.image) + ([lint_why] if lint_why else [])
     if why:
         print("REBIND REFUSED: " + "; ".join(why))
         return 4
@@ -5693,6 +5984,8 @@ def cmd_rebind(a):
         shutil.rmtree(out, ignore_errors=True)       # the directory this call created for bind_route's scratch: no record is left behind on a refusal
         return 4
     rec = json.loads(old_bytes)
+    if lint_side is not None:
+        shutil.copyfile(lint_side, out / lint_side.name)          # the new record names the same side file
     rec["route"] = route
     if a.insertion_target is None and disc.get("sdc_lint_ctx"):
         a.insertion_target = float(json.loads(Path(disc["sdc_lint_ctx"]).read_text())["insertion_ps"])

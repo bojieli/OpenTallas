@@ -41,6 +41,8 @@ def _kit(tmp_path, netlist, synth_fe="slang"):
         "export DESIGN_NAME = lec_icg_t\nexport PLATFORM = asap7\n"
         "export VERILOG_FILES = /work/rtl/lec_bbx.v /work/rtl/lec_icg_t.sv\nexport VERILOG_INCLUDE_DIRS = /work/rtl\n"
         f"export VERILOG_DEFINES = -DSYNTHESIS\nexport SYNTH_HDL_FRONTEND = {synth_fe}\nexport SYNTH_BLACKBOXES = lec_bbx\n")
+    if "COPY" in netlist:             # FLOP-ATTR-1: the post-hook clock-gate copy is declared by the kit
+        (k / "lec_inserted_cells.json").write_text(json.dumps(dict(icg=1, reason="ot_ci_tree_gate_copy")))
     return k
 
 

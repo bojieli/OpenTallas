@@ -100,3 +100,43 @@ def test_bands_from_takes_the_rects_of_another_plan(tmp_path):
     donor = _write(tmp_path, _t(), "donor.json")
     assert G.main([_write(tmp_path, nb), "T"]) == 2
     assert G.main([_write(tmp_path, nb), "T", "--bands-from", donor]) == 1
+
+
+def test_covered_unions_boxes_that_overlap_partly_in_y():
+    r = (0.0, 0.0, 10.0, 100.0)
+    assert abs(G.covered(r, [(0.0, 0.0, 10.0, 60.0), (0.0, 40.0, 10.0, 90.0)]) - 900.0) < 1e-9        # union 0..90, not 60 + 50
+    assert abs(G.covered(r, [(0.0, 0.0, 10.0, 60.0), (0.0, 10.0, 10.0, 30.0)]) - 600.0) < 1e-9        # nested box adds nothing
+
+
+def test_exactly_095_of_the_band_passes_and_a_hair_below_fails(monkeypatch):
+    monkeypatch.setattr(G, "ROW_CUT", 0.0)
+    band = [0.0, 0.0, 100.0, 20.0]
+    t = _t([(195.0 - 100.0, 0.0, 50.0, 500.0)], band=band)                         # covers x 95..100 -> exactly 5 % of 2000 um2
+    r = _only(t)
+    assert r["free_um2"] == 1900.0 and r["ok"]
+    t = _t([(94.9, 0.0, 50.0, 500.0)], band=band)
+    assert not _only(t)["ok"]
+
+
+def test_macro_boxes_share_the_halo_formula_with_the_gate():
+    t = _t([(300.0, 300.0, 10.0, 10.0, 3.0)])
+    assert G.macro_boxes(t) == G._macros(t) and G.macro_boxes(t)[0][0] == 300.0 - G.ROW_CUT - 3.0
+    assert G.macro_boxes(t, [(0.0, 0.0, 5.0, 5.0)])[0] == (-G.ROW_CUT - 3.0, -G.ROW_CUT - 3.0, 5.0 + G.ROW_CUT + 3.0, 5.0 + G.ROW_CUT + 3.0)
+
+
+def test_a_selected_type_without_bands_exits_2_even_when_another_has_bands(tmp_path):
+    nb = {"outline_um": [10.0, 10.0], "contents": [], "hard_cores": [], "clock": {}}
+    p = tmp_path / "two.json"
+    p.write_text(json.dumps({"partition_types": {"T1": _t(), "T2": nb}}))
+    assert G.main([str(p), "T1"]) == 0
+    assert G.main([str(p), "T"]) == 2
+
+
+def test_warn_edge_at_exactly_13_times_need(monkeypatch):
+    monkeypatch.setattr(G, "ROW_CUT", 0.0)
+    band = [0.0, 0.0, 100.0, 20.0]
+    t = _t([(65.0, 0.0, 50.0, 500.0)], band=band)                  # covers x 65..100 -> 700 um2, free exactly 1300
+    r = _only(t, 1000.0)
+    assert r["free_um2"] == 1300.0 and r["target_ok"] is True
+    t = _t([(64.9, 0.0, 50.0, 500.0)], band=band)
+    assert _only(t, 1000.0)["target_ok"] is False

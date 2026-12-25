@@ -456,6 +456,10 @@ SCHEMA = {
                                                                "rects_um": {"type": "array", "items": _rect, "minItems": 1},
                                                                "exclude_um": {"type": "array", "items": _rect}}},
                             "core_edge_bumps": {"enum": ["relocate", "drop"]},
+                            # toolfix-pg-gaps: M8/M9 stripe gaps of this domain's own grid (pg_regions.gap_errors / gap_cuts)
+                            "gaps_um": {"type": "array", "minItems": 1, "items": {
+                                "type": "object", "required": ["layer", "rect_um"], "additionalProperties": False,
+                                "properties": {"layer": {"enum": ["M8", "M9"]}, "rect_um": _rect}}},
                             "phy_area_target_mm2": _pos,
                             "note": {"type": "string"}}}}}},
             }},
@@ -2170,6 +2174,11 @@ SCHEMA["properties"]["partition_types"]["additionalProperties"]["properties"]["r
                                "span_um": {"type": "number"}, "path_um": {"type": "number"}}}}}}}
 # Opt-in: realize the already priced internal stations in logical and physical source alike.
 SCHEMA["properties"]["partition_types"]["additionalProperties"]["properties"]["realize_internal_stations"] = {"type": "boolean"}
+# GEOM-STATION-IN-CORE exceptions (12-24, plan_gate_pre.check_geom): the only way a registered station / relay / flop site may lie inside a hard core's box
+SCHEMA["properties"]["partition_types"]["additionalProperties"]["properties"]["station_in_core_exceptions"] = {
+    "type": "array", "items": {"type": "object", "additionalProperties": False, "required": ["site", "core", "reason"],
+                               "properties": {"site": {"type": "string", "minLength": 1}, "core": {"type": "string", "minLength": 1},
+                                              "reason": {"type": "string", "minLength": 1}}}}
 # PLACE-REGION ("region before cycle", FABLE-CLOSURE-STRATEGY lever 5, 11-19; absent = unchanged kit): one placement region per
 # named logic cone of the type, sized for a target utilisation (place_regions.tcl).  centre_um or near_re (centroid of the
 # matching instances) sites it; with neither it sits at the cone's own macros, else the core centre.
@@ -2200,6 +2209,15 @@ SCHEMA["properties"]["partition_types"]["additionalProperties"]["properties"]["g
 # REPAIR-MODE (12-23; absent = unchanged kit, 'none' = same): 'stage1' = gen_phys.install_repair_mode skips repair_design in 3_4 and the 5_1 incremental
 # repair (SKIP_INCREMENTAL_REPAIR=1); the kit is NOT TIMING-READY (marker NOT_TIMING_READY).
 SCHEMA["properties"]["partition_types"]["additionalProperties"]["properties"]["repair_mode"] = {"enum": ["none", "stage1"]}
+# IDSTRAP-HALO (12-24): keep-out (um) of an ID/count strap pin site around every hard core; absent = 0 (only a site inside a core moves); 8.64 = the kits bound with 1ad7d3b81c
+SCHEMA["properties"]["partition_types"]["additionalProperties"]["properties"]["idstrap_halo_um"] = {"type": "number", "minimum": 0}
+# IDSTRAP-INCORE (12-24): "keep" = ID/count strap pin sites inside a core stay where the plan puts them (counted dbs built so); needs idstrap_incore_reason; absent / "move" = they move out
+# ROWLESS (12-24; absent = off): blockage over row-less area before global placement (gen_phys.install_rowless_block)
+SCHEMA["properties"]["partition_types"]["additionalProperties"]["properties"]["rowless_block"] = {
+    "type": "object", "additionalProperties": False,
+    "properties": {"minw_um": {"type": "number", "exclusiveMinimum": 0}, "maxn": {"type": "integer", "minimum": 1}, "fixed": {"type": "boolean"}}}
+SCHEMA["properties"]["partition_types"]["additionalProperties"]["properties"]["idstrap_incore"] = {"enum": ["keep", "move"]}
+SCHEMA["properties"]["partition_types"]["additionalProperties"]["properties"]["idstrap_incore_reason"] = {"type": "string", "minLength": 1}
 # Fixed seats name exact native members and their reviewed reservations.
 _place_region = SCHEMA["properties"]["partition_types"]["additionalProperties"]["properties"]["place_regions"]["items"]
 _place_region["properties"]["fixed_sites"] = {"type": "array", "minItems": 1, "items": {
@@ -2534,6 +2552,11 @@ SCHEMA["properties"]["partition_types"]["additionalProperties"]["properties"]["r
     "properties": {"cap": {"type": "integer", "minimum": 1}, "radius_um": {"type": "number", "exclusiveMinimum": 0},
                    "fanout": {"type": "integer", "minimum": 2}, "bbox_um": {"type": "number", "minimum": 0},
                    "refuse_re": {"type": "string", "minLength": 1}}}
+# DIRECT-NETS 12-24 (COORD ruling, DIE-S81 brief DIRECT-NETS-VALIDATOR-BRIEF-1224): rigid pairs whose two ends are offset along the face by
+# <= DIRECT_NET_MAX_OFFSET_UM are accepted as direct die nets ONLY if the port id is listed here and the pin-to-pin length (along-face
+# offset + gap: the declared width_um of the port's die channel if it has one, else the gap between the two partitions' facing faces) is
+# < DIRECT_NET_MAX_LEN_UM.  Face / layers / order mismatches are never accepted.
+SCHEMA["properties"]["direct_nets"] = {"type": "array", "items": {"type": "string", "minLength": 1}}
 SCHEMA["properties"]["rtl_local_allow"] = {"type": ["array", "object"]}      # adv_tree_drift: deliberate private RTL edits (paths or {path: why})
 SCHEMA["properties"]["census_fork_modules"] = {"type": "string", "minLength": 1}   # census_cov: regex of broadcast fork / relaunch leaf modules
 SCHEMA["properties"]["plan_root"] = {"type": ["string", "array"], "items": {"type": "string"}}   # plan_inputs / pin_track_pg / reset_tree: extra input roots
@@ -2582,7 +2605,8 @@ _B["r_r8_core_seat"] = {"anyOf": [{"type": "boolean"}, {"type": "array", "items"
 _B["r_hdly_seat"] = {"anyOf": [{"type": "boolean"}, {"type": "array", "items": {"type": "string", "minLength": 1}}]}   # HDLY-SEAT 12-05 (gen_phys hdly_seat_on): true | [type base names]
 # KV-PC-HUB 12-05 (bind.py _intra_extra_stages): extra register stages on matching intra-partition links, {partition type: [rule]}
 _B["intra_extra_stages"] = {"type": "object", "additionalProperties": {"type": "array", "items": {"type": "object", "additionalProperties": False,
-    "required": ["extra"], "properties": {"src": {"type": "string"}, "port": {"type": "string"}, "sink": {"type": "string"}, "extra": {"type": "integer", "minimum": 0}}}}}
+    "required": ["extra"], "properties": {"src": {"type": "string"}, "port": {"type": "string"}, "sink": {"type": "string"}, "extra": {"type": "integer", "minimum": 0},
+    "class": {"enum": ["rf", "rb", "rv"]}}}}}   # QC-PIPE-RTL 12-24: su_c status-net class (red_fault / red_busy / rd_v), read by Binder.intra_extra_class_depths; bind ignores it
 _B["relay_mid_re_types"] = {"type": "object", "additionalProperties": {"type": "string", "minLength": 1}}
 # GRT-ITERS-PLAN 11-22 (gen_phys _grt_cong_iters): GRT congestion iterations per round from the plan (GEN env OT_GRT_CONG_ITERS still wins)
 _B["grt_cong_iters"] = {"type": "integer", "minimum": 0, "maximum": 200}
@@ -4486,10 +4510,9 @@ def plan_scope_mode(env=None, trial=False, types=None):
 
 def split_foreign_port_errors(errs, types, raw):
     """OT_PLAN_VALIDATE_SCOPE=type: -> (errors that still refuse, foreign port-geometry errors).  A foreign error is a PORT-GEOMETRY error
-    (exact text patterns above) whose port id is in the plan and that has no end on a partition of the kit's own types (all instances) and
-    lies on no lane that has such a port.  Everything else refuses as today: every non-geometry error, every
-    error of an own port (both ends of an own<->partner port), every port on a lane through an own partition, and every geometry error line that cannot be mapped
-    exactly (port id not in the plan, text not one of the known forms)."""
+    (exact text patterns above) whose port id is in the plan and that has no end on a partition of the kit's own types (all instances).
+    Everything else refuses as today: every non-geometry error, every error of an own port (both ends of an own<->partner port), and every
+    geometry error line that cannot be mapped exactly (port id not in the plan, text not one of the known forms)."""
     keep = set(types or ())
     if not keep:                       # no selection: the whole plan is the kit's, nothing is foreign
         return list(errs), []
@@ -4497,13 +4520,11 @@ def split_foreign_port_errors(errs, types, raw):
     own = {n for n, tn in parts.items() if tn in keep}
     ports = {pr.get("id"): pr for pr in raw.get("ports", [])}
     # exact mapping: a port id that is not in the plan, an end on a partition that is not in the plan, or text that is no known form refuses HERE (not only through validate())
-    # COORD 12-24: only a port with an end on a partition of the own types (ALL their instances) enters the kit, and so does every port of a LANE
-    # that has such a port (the lane's latency table / through-lane is read by the kit).  A partner's other ports do not.
+    # COORD 12-24: only a port with an end on a partition of the own types (ALL their instances) enters the kit.
+    # COORD 12-25 (SVC-HI): a port on a lane THROUGH the own type with both ends on other blocks is foreign too.  The kit takes the lane's cycles
+    # (Plan.lane_natural: stations + boundary flops + fixed + landing cycles), never the position of such a port:
+    # moving all 68 such ports of S81 svc_hi rs t6_rs by 51.84 um left all 373 files of the finished generation byte-identical.
     read = {pid for pid, pr in ports.items() if {(pr.get(k) or {}).get("part") for k in ("src", "dst")} & own}
-    for ln in raw.get("lanes", []):
-        lp = [p for p in ln.get("ports", []) if isinstance(p, str)]
-        if set(lp) & read:
-            read |= set(lp)
     mine, foreign = [], []
     for e in errs:
         m = _PORT_GEOM_ERR.match(e)
@@ -4526,7 +4547,7 @@ def write_foreign_receipt(kit, plan_sha, foreign):
     (kit / PLAN_FOREIGN_FILE).write_text(json.dumps(dict(schema="opentallas.plan_validate_foreign.v1", scope="type", plan_sha256=plan_sha,
                                                          errors=list(foreign)), indent=1) + "\n")
     (kit / PLAN_ERRORS_MARKER).write_text(
-        f"{len(foreign)} port-geometry error(s) of the die plan {plan_sha[:12]} on blocks outside this kit's type and its direct partners were "
+        f"{len(foreign)} port-geometry error(s) of the die plan {plan_sha[:12]} with no end on this kit's type were "
         f"not stopped ({PLAN_SCOPE_ENV}=type, trial kit); see {PLAN_FOREIGN_FILE}.  Never counted, signed off, exported for count or bound.\n")
 
 
@@ -4578,13 +4599,56 @@ def port_geom_decls(P, pr):
     return decl
 
 
+DIRECT_NET_MAX_OFFSET_UM = 165.0      # COORD ruling 12-24: window offset of a listed rigid pair
+DIRECT_NET_MAX_LEN_UM = 390.0         # pin-to-pin length (offset + facing-face gap) must stay below this
+
+
+def direct_net_listed(P):
+    dn = P.raw.get("direct_nets")
+    return {x for x in dn if isinstance(x, str)} if isinstance(dn, list) else set()
+
+
+def direct_net_length(P, pr, conf):
+    """(offset_um, length_um) of a window-only conflict of port `pr`, or None when it is not a pure window offset between two placed
+    partitions (face / layers / order mismatch, a die-edge end, no placed rect): such a pair is never a direct net."""
+    off = 0.0
+    for _na, ga, _nb, gb in conf:
+        if ga[0] != gb[0] or ga[2] != gb[2] or ga[3] != gb[3]:
+            return None
+        off = max(off, *(abs(x - y) for x, y in zip(ga[1], gb[1])))
+    a, b = pr["src"]["part"], pr["dst"]["part"]
+    if DIE_PART in (a, b) or a not in P.parts or b not in P.parts:
+        return None
+    ch = P.channel_of(pr["id"])
+    if ch is not None and isinstance(ch.get("width_um"), (int, float)):
+        gap = float(ch["width_um"])        # a planned die channel: its declared width is the distance the seam net crosses
+    else:
+        ra, rb = P.rect(a), P.rect(b)
+        face = conf[0][1][0]
+        gap = {"E": rb[0] - ra[2], "W": ra[0] - rb[2], "N": rb[1] - ra[3], "S": ra[1] - rb[3]}.get(face)
+        if gap is None:
+            return None
+    return off, off + max(0.0, gap)
+
+
+def direct_net_accepts(P, pr, conf):
+    """True when port `pr` is listed in the plan's direct_nets and its window offset is <= 165 um and its pin-to-pin length < 390 um."""
+    if pr.get("id") not in direct_net_listed(P):
+        return False
+    m = direct_net_length(P, pr, conf)
+    return m is not None and m[0] <= DIRECT_NET_MAX_OFFSET_UM + 1e-6 and m[1] < DIRECT_NET_MAX_LEN_UM
+
+
 def port_geom_conflicts(P, pr):
     """consecutive declared geometries of port `pr` that disagree in the die frame: [(na, ga, nb, gb)].  validate()
     turns each into the 'geometry != geometry in the die frame' schema error; port_geometry_precheck.py reuses it."""
     decl = port_geom_decls(P, pr)
-    return [(na, ga, nb, gb) for (na, ga), (nb, gb) in zip(decl, decl[1:])
+    conf = [(na, ga, nb, gb) for (na, ga), (nb, gb) in zip(decl, decl[1:])
             if ga[0] != gb[0] or ga[2] != gb[2] or ga[3] != gb[3]
             or any(abs(x - y) > 1e-6 for x, y in zip(ga[1], gb[1]))]
+    if conf and direct_net_accepts(P, pr, conf):
+        return []
+    return conf
 
 
 def validate(raw):
@@ -4690,6 +4754,8 @@ def validate(raw):
                 elif q in owned:
                     errs.append(f"die channel {nm}: port '{q}' already in channel {owned[q]}")
                 owned[q] = nm
+    import pg_regions                       # die.pg.domains[].gaps_um: layer, rect inside the domain, same-net crossings on both sides
+    errs += pg_regions.gap_errors(raw["die"])
     if errs:
         return errs
     # ports: endpoints, buses, widths, directions
@@ -4765,6 +4831,13 @@ def validate(raw):
                     errs.append(f"partition {part}: bus '{bn}' is unbound (no port; tie-offs are not allowed)")
             elif len(u) > 1:
                 errs.append(f"partition {part}: bus '{bn}' bound by {len(u)} ports {u}")
+    # direct_nets: every listed name must be a port of the plan (a stale / mistyped name must not silently widen the exception)
+    _dn = raw.get("direct_nets", [])
+    for x in _dn:
+        if x not in P.ports:
+            errs.append(f"direct_nets: unknown port '{x}'")
+    if len(set(_dn)) != len(_dn):
+        errs.append("direct_nets: duplicate names")
     # lanes: continuity through ft slots, each port in exactly one lane
     inlane = {}
     for ln in raw["lanes"]:

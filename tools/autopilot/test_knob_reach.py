@@ -51,6 +51,16 @@ def test_repo_declarations_all_carry_a_reference():
     assert d and all(len(v) > 20 for v in d.values())
 
 
+def test_the_plan_scope_option_reaches_through_its_constant_and_an_unread_option_is_still_refused(monkeypatch):
+    """12-25 (SVC-HI rs t1): schema.py reads OT_PLAN_VALIDATE_SCOPE through PLAN_SCOPE_ENV, which the scan for literal names does not see; every stage-2 trial kit was refused"""
+    un = EE.unreached({"OT_PLAN_VALIDATE_SCOPE": "type", "OT_READ_BY_NOBODY_1225": "1"}, "", known=set())
+    assert [u[0] for u in un] == ["OT_READ_BY_NOBODY_1225"]
+    monkeypatch.syspath_prepend(str(Path(__file__).resolve().parents[1] / "die_plan"))
+    import schema                                                             # the declaration names a real reader
+    monkeypatch.setenv("OT_PLAN_VALIDATE_SCOPE", "type")
+    assert schema.PLAN_SCOPE_ENV == "OT_PLAN_VALIDATE_SCOPE" and schema.plan_scope_mode(None, True, ["T"]) == "type"
+
+
 def _runner(cfg_text):
     def run(stage, argv, timeout=None, idempotent=False):
         return (0, "KW_STAGE noise\n" + KW.ENV_EFFECT_MARK + "\n" + cfg_text)

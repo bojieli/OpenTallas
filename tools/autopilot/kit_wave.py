@@ -2106,6 +2106,48 @@ def kit_guard_rm_cmd(W, spec_dir, rm):
     return (f"if [ -s {f} ] && ! grep -qF {shlex.quote(json.dumps(str(spec_dir))[1:-1])} {f}; then echo KW_KIT_PATH_IN_USE $(cat {f}); exit 3; fi; {rm}")
 
 
+COPYBACK_ODB_RE = re.compile(r"(?m)^([0-9a-f]{64})  (/\S*3_place\.odb)$")
+COPYBACK_SIZE_RE = re.compile(r"(?m)^SIZE (\d+) (/\S*3_place\.odb)$")
+COPYBACK_MIN_ODB_BYTES = 65536     # a placed kit's odb is megabytes; an empty / header-only file never proves a copy
+
+
+def odb_sha_cmd(K):
+    """COORD 12-24 (KV-PV-REBUILD kv3_pv_v3 R2e_v8: place rc 0 on epyc8, pull / push_gen rc 0, nothing arrived, clean_* removed the only copy):
+    the shell that prints '<sha256>  <path>' and 'SIZE <bytes> <path>' of every 3_place.odb of the kit on one host (nothing when there is none)."""
+    k = shlex.quote(str(K))
+    return f'for f in {k}/run/results/asap7/*/base/3_place.odb; do [ -f "$f" ] && sha256sum "$f" && echo "SIZE $(stat -c %s "$f") $f"; done; true'
+
+
+def copyback_verdict(src_txt, dst_txt):
+    """'' when every 3_place.odb of the source host is on the destination with the same size (> COPYBACK_MIN_ODB_BYTES) and sha256 (and there is one);
+    else the reason a clean stage must NOT run"""
+    src, dst = dict((p, h) for h, p in COPYBACK_ODB_RE.findall(src_txt or "")), dict((p, h) for h, p in COPYBACK_ODB_RE.findall(dst_txt or ""))
+    ssz, dsz = dict((p, int(n)) for n, p in COPYBACK_SIZE_RE.findall(src_txt or "")), dict((p, int(n)) for n, p in COPYBACK_SIZE_RE.findall(dst_txt or ""))
+    if not src:
+        return "the PLACE host has no 3_place.odb"
+    bad = sorted(p for p in src if dst.get(p) != src[p])
+    if bad:
+        return "3_place.odb of the gen host is " + ("missing" if not dst else "different") + f" ({bad[0]}: source {src[bad[0]][:12]}, destination {(dst.get(bad[0]) or 'none')[:12]})"
+    for p in sorted(src):
+        if ssz.get(p, 0) < COPYBACK_MIN_ODB_BYTES or dsz.get(p, 0) < COPYBACK_MIN_ODB_BYTES:
+            return f"3_place.odb size unproven or too small ({p}: source {ssz.get(p)}, destination {dsz.get(p)} bytes)"
+        if ssz[p] != dsz[p]:
+            return f"3_place.odb sizes differ ({p}: source {ssz[p]}, destination {dsz[p]} bytes)"
+    return ""
+
+
+def clean_after_place(rc, env=None):
+    """('', ) when the PLACE-host / relay copies of a placed kit may be removed after the copy back, else the reason they stay.  COORD 12-24 (kit_wave deleted launch_sc8/gen on epyc10
+    after KW_FAIL place; before that kv3_pv v3 r2e_v8 and v1): default = no clean step at all; OT_KW_CLEAN=1 opts in, and even then only after a SUCCESSFUL place stage (rc 0).  The copy proof
+    (equal sha256 of every 3_place.odb) is checked by the caller as before; old folders are the hourly cleaners' / ot-delete's job"""
+    env = os.environ if env is None else env
+    if env.get("OT_KW_CLEAN", "") != "1":
+        return "OT_KW_CLEAN is not 1 (the default keeps every copy; cleaners and ot-delete remove old folders)"
+    if rc != 0:
+        return f"the place stage did not succeed (rc {rc}): its gen/ and 3_*.odb stay where they are"
+    return ""
+
+
 PROBE_KEEP = ".layer_probe_keep"
 
 
@@ -8801,6 +8843,11 @@ def form_fp(spec, spec_file, hosts=()):
         return v.replace(src, "<SRC>") if isinstance(v, str) and src else v
     body = {k: clean(spec.get(k)) for k in FORM_KEYS if spec.get(k) not in (None, "", {}, [])}
     body["gen_env"] = {k: v for k, v in (spec.get("gen_env") or {}).items() if k not in FORM_ENV_SKIP}
+    if spec.get("place_regions_file"):               # TOOLFIX hints file: another file (or other bytes at the same path, when readable here) is another kit form
+        try:
+            body["place_regions_file"] = hashlib.sha256(Path(str(spec["place_regions_file"])).read_bytes()).hexdigest()
+        except OSError:
+            body["place_regions_file"] = str(spec["place_regions_file"])
     tb = type_block_sha(spec.get("plan") or "", spec.get("item") or "", list(hosts), ref)
     if tb is None:
         return None
@@ -10448,7 +10495,8 @@ def env_provenance_decl(sp, spec_path, ap_dir=None):
             "env": env, "wave_env": dict(pv.get("wave_env") or {}) if pv else env, "plan_derived": list((pv or {}).get("plan_derived") or []),
             "ab": sp.get("env_ab") or None, "flow_tag": env.get("OT_FLOW_TAG", ""), "gen_args": list(sp.get("gen_args") or []),
             "wave_gen_args": list((pv or {}).get("wave_gen_args") or sp.get("gen_args") or []), "plan": sp.get("plan"), "src": sp.get("src"),
-            "lane": (pv or {}).get("lane", ""), "tools_sha": sp.get("tools_sha") or "", "rt_declared": (pv or {}).get("rt") or None}
+            "lane": (pv or {}).get("lane", ""), "tools_sha": sp.get("tools_sha") or "", "rt_declared": (pv or {}).get("rt") or None,
+            "bind_plan_diff": sp.get("bind_plan_diff") or None}
 
 
 def private_spec_stale(sp, cfg=None, loader=None, started=False):
@@ -11498,7 +11546,7 @@ def _rt_skew_note(sp, bind_out, p):
     return [f"{head}; bind-relevant generators differ ({', '.join(diff[:6])}): run-item decides (BIND-PIN refit or bind_toolskew); not refused here"] if diff else []
 
 
-def bind_out_spec_check(sp, bind_out, run=subprocess.run):
+def bind_out_spec_check(sp, bind_out, run=subprocess.run, record=None):
     """TOOLFIX-H 12-21 (S81-SVC-PLAN, CODEX-HANDOFF 2669): what `private-spec --bind-out B` can know when the spec is made about the bind, -> (refusal, [warnings]).
     REFUSAL (the same rule, and the same function, as run-item's BIND-PLAN stage): bind_plan_refusal(sp), the bind was made from another plan than the spec plan; plus, for a
     bind that is a LOCAL dir whose provenance_bind.json EXISTS, a fail-closed read of it: refused when the file is unreadable, empty, not valid json, not a json object (a list,
@@ -11523,7 +11571,11 @@ def bind_out_spec_check(sp, bind_out, run=subprocess.run):
             warns += _rt_skew_note(sp, bind_out, p)
         except Exception as e:  # noqa: BLE001
             warns.append(f"INFO rt skew: generators not compared (the note could not run: {type(e).__name__}); run-item decides; not refused here")
-    return (bind_plan_refusal(sp, run) or "", warns)
+    why = (bind_plan_refusal(sp, run) if record is None else bind_plan_refusal(sp, run, record)) or ""
+    if record and not why:
+        warns.append(f"bind plan {record['bind_plan_sha'][:12]} differs from the kit plan {record['kit_plan_sha'][:12]} in partition origins only "
+                     f"({len(record['moved_partitions'])} moved); both shas recorded in spec.json bind_plan_diff")
+    return (why, warns)
 
 
 RESETID_CHECK = None    # tests: check(tree, plan, elab_dir) -> findings, in place of plan_gate_pre.check_resetid
@@ -11696,7 +11748,117 @@ def asbuilt_clock_landing(asbuilt, src):
     return None
 
 
-def bind_plan_probe(bind_out, src, plan, alias_context=None):
+def plan_origin_diff(bind_plan, spec_plan, bind_out, src, item):
+    """TOOLFIX origins-only (COORD 12-24; self-contained: run on the gen host over ssh next to bind_plan_probe) -> {"ok": bool, "why": str, "moved": [...]}.
+    ok = the two plan JSONs are equal by a strict deep compare (types, ports, stations, lanes, depths, windows, orient, outlines: every key) except
+    the origin_um of entries in partitions[]; same partition names in the same order; at least one origin differs.  moved = [{partition, type, from, to, dx, dy}].
+    Then the bind's own dependency on a moved origin is re-derived from what the bind wrote (bind.py reads a partition origin in exactly two places):
+      * die_pad.plan_stations (die-top pad stations: count = f(distance src->dst), coordinates): bind_die_pads.json lists the lanes; a moved partition that is the
+        src or dst of any lane, or an unreadable file = refuse;
+      * clock_landings.Landings region lookup (partition centre -> region box, only when the sidecar has no part_region): bind_clock_landings.json names the
+        sidecar (path + sha256); it is found and sha-checked, a part_region table is origin-independent, else the region tag of every moved partition must be the
+        same single tag at the old and the new origin; a sidecar that cannot be found / does not match its sha = refuse.
+    Conservative on top: a moved partition whose type is the built item itself is refused."""
+    import hashlib
+    import json
+    import os
+    from pathlib import Path
+
+    def no(why):
+        return {"ok": False, "why": why, "moved": []}
+
+    def load(p):
+        return json.loads(Path(p).read_bytes())
+
+    def same(a, b):
+        if type(a) is not type(b) and not (isinstance(a, (int, float)) and isinstance(b, (int, float))
+                                          and not isinstance(a, bool) and not isinstance(b, bool)):
+            return False
+        if isinstance(a, dict):
+            return a.keys() == b.keys() and all(same(a[k], b[k]) for k in a)
+        if isinstance(a, list):
+            return len(a) == len(b) and all(same(x, y) for x, y in zip(a, b))
+        return a == b
+
+    def xy(v):
+        return (isinstance(v, list) and len(v) == 2 and all(isinstance(c, (int, float)) and not isinstance(c, bool) for c in v))
+    try:
+        old, new = load(bind_plan), load(spec_plan)
+    except (OSError, ValueError, TypeError):
+        return no("a plan is unreadable")
+    if not (isinstance(old, dict) and isinstance(new, dict)) or old.keys() != new.keys():
+        return no("top-level keys differ")
+    for k in old:
+        if k not in ("partitions", "note") and not same(old[k], new[k]):      # top-level "note": the free-text edit-chain string of the plan (no generator reads it); the real svc_lo pair differs in it
+            return no(f"{k} differs")
+    po, pn = old.get("partitions"), new.get("partitions")
+    if not (isinstance(po, list) and isinstance(pn, list)) or len(po) != len(pn):
+        return no("partitions: count differs")
+    moved = []
+    for a, b in zip(po, pn):
+        if not (isinstance(a, dict) and isinstance(b, dict)) or a.keys() != b.keys() or a.get("name") != b.get("name"):
+            return no(f"partitions: entry {a.get('name') if isinstance(a, dict) else '?'} differs in keys or name/order")
+        for k in a:
+            if k != "origin_um" and not same(a[k], b[k]):
+                return no(f"partition {a['name']}: {k} differs")
+        if "origin_um" in a and not same(a["origin_um"], b["origin_um"]):
+            if not (xy(a["origin_um"]) and xy(b["origin_um"])):
+                return no(f"partition {a['name']}: origin_um is not an [x, y] pair")
+            moved.append({"partition": a["name"], "type": a.get("type"), "from": list(a["origin_um"]), "to": list(b["origin_um"]),
+                          "dx": round(b["origin_um"][0] - a["origin_um"][0], 4), "dy": round(b["origin_um"][1] - a["origin_um"][1], 4)})
+    if not moved:
+        return no("no partition origin differs (the plans differ in bytes only)")
+    names = {m["partition"] for m in moved}
+    res = {"ok": False, "why": "", "moved": moved, "note_differs": not same(old.get("note"), new.get("note"))}
+    own = [m["partition"] for m in moved if item and m["type"] == item]
+    if own:
+        res["why"] = f"moved partition(s) {','.join(own[:3])} are of the built type {item}"
+        return res
+    bo = Path(str(bind_out))
+    dp = bo / "bind_die_pads.json"
+    if dp.exists():
+        try:
+            lanes = load(dp)["lanes"]
+            hit = sorted({n for r in lanes for n in (r["src"], r["dst"]) if n in names})
+        except (OSError, ValueError, KeyError, TypeError):
+            res["why"] = "bind_die_pads.json is unreadable: die-top pad stations may depend on the moved origins"
+            return res
+        if hit:
+            res["why"] = f"die-top pad stations (bind_die_pads.json) are planned from the origins of {','.join(hit[:4])}"
+            return res
+    cl = bo / "bind_clock_landings.json"
+    if cl.exists():
+        try:
+            sc = load(cl)["clock_landing_sidecar"]
+            want, rel = str(sc["sha256"]), str(sc["path"])
+            cands = ([Path(rel)] if os.path.isabs(rel) else []) + [Path(x) / rel for x in (src, str(bo), str(bo.parent)) if x]
+            raw = next((c.read_bytes() for c in cands if c.is_file() and hashlib.sha256(c.read_bytes()).hexdigest() == want), None)
+            table = json.loads(raw) if raw is not None else None
+        except (OSError, ValueError, KeyError, TypeError):
+            table = None
+        if not isinstance(table, dict):
+            res["why"] = "bind_clock_landings.json: the clock-landing sidecar cannot be found by its sha256: region of the moved partitions unproven"
+            return res
+        if table.get("part_region") is None:
+            try:
+                parts = {p["name"]: p for p in new["partitions"]}
+                for m in moved:
+                    w, h = new["partition_types"][parts[m["partition"]]["type"]]["outline_um"]
+                    tags = []
+                    for o in (m["from"], m["to"]):
+                        x, y = o[0] + w / 2, o[1] + h / 2
+                        tags.append([r["tag"] for r in table["regions"] if r["box_um"][0] <= x < r["box_um"][2] and r["box_um"][1] <= y < r["box_um"][3]])
+                    if tags[0] != tags[1] or len(tags[0]) != 1:
+                        res["why"] = f"clock-landing region of {m['partition']} changes ({tags[0]} -> {tags[1]})"
+                        return res
+            except (KeyError, TypeError, ValueError, IndexError):
+                res["why"] = "clock-landing regions of the moved partitions cannot be recomputed"
+                return res
+    res["ok"] = True
+    return res
+
+
+def bind_plan_probe(bind_out, src, plan, alias_context=None, item=None):
     """P-KIT-BIND-PLAN-MISMATCH (S81-GATE-LINT 11-26; self-contained: also run on the gen host over ssh) -> {"bind_sha", "spec_sha", "how"}.
     bind_sha = provenance_bind.json provenance.plan_sha256 (binds since this fix), else the sha of the plan file its provenance.plan names when
     that resolves under src to a file other than the spec plan; None = cannot tell.  spec_sha = sha256 of the spec plan."""
@@ -11743,6 +11905,11 @@ def bind_plan_probe(bind_out, src, plan, alias_context=None):
                         sys.path.pop(0)
             except (OSError, ValueError, KeyError, TypeError, ImportError, AttributeError):
                 pass
+        if spec_plan and out["bind_sha"] != out["spec_sha"] and not out.get("collector_alias_only"):
+            bpf = under(pv.get("plan"))          # TOOLFIX origins-only: the bind's plan file, only when its bytes are the plan the bind recorded
+            out["origin_diff"] = (plan_origin_diff(bpf, spec_plan, str(bind_out), src, item)
+                                  if bpf and sha(bpf) == out["bind_sha"] else
+                                  {"ok": False, "why": "the plan file the bind names is not found under src with the recorded sha", "moved": []})
         return out
     bp = under(pv.get("plan"))
     if bp and spec_plan and os.path.realpath(bp) != os.path.realpath(spec_plan):
@@ -11755,7 +11922,7 @@ def bind_plan_probe(bind_out, src, plan, alias_context=None):
 BIND_PLAN_REMOTE = None        # tests: loader(host, hub, bind_out, src, plan) -> probe dict
 
 
-def bind_plan_refusal(sp, run=subprocess.run):
+def bind_plan_refusal(sp, run=subprocess.run, record=None):
     """P-KIT-BIND-PLAN-MISMATCH: the reason run-item refuses a spec whose kit_rtl.bind_out was bound from another plan than sp['plan'], else None.
     COL P2 fb31655c ran with the base bind of plan 1f8fcdd9c4 (308 relays vs 307 on P2 geometry; PRE GENDRY-KITRTL downgraded to WARN).  FAIL,
     never a WARN; an unreadable bind / unknown sha is not a refusal (nothing to compare)."""
@@ -11771,10 +11938,10 @@ def bind_plan_refusal(sp, run=subprocess.run):
                              "asbuilt": kr["asbuilt"], "item": sp["item"]}
     def probe(context=None):
         if (Path(bind_out) / "provenance_bind.json").is_file():
-            return bind_plan_probe(str(bind_out), src, str(plan), context)
+            return bind_plan_probe(str(bind_out), src, str(plan), context, sp.get("item"))
         import inspect
-        args = json.dumps([str(bind_out), src, str(plan), context])
-        py = ("import json, sys\n" + inspect.getsource(bind_plan_probe)
+        args = json.dumps([str(bind_out), src, str(plan), context, sp.get("item")])
+        py = ("import json, sys\n" + inspect.getsource(plan_origin_diff) + "\n" + inspect.getsource(bind_plan_probe)
               + "\nprint('KW_BIND_PLAN ' + json.dumps(bind_plan_probe(*json.loads(sys.argv[1]))))\n")
         ssh = _ssh(host, hub)
         argv = (ssh + ["python3 -I -c " + shlex.quote(py) + " " + shlex.quote(args)]
@@ -11797,8 +11964,18 @@ def bind_plan_refusal(sp, run=subprocess.run):
                     and (reviewed.get("bind_sha"), reviewed.get("spec_sha")) == (b, s)):
                 print(f"KW_BIND_PLAN compatible collector band copies {b[:12]} -> {s[:12]}", flush=True)
                 return None
+        od = (got or {}).get("origin_diff")
+        if isinstance(od, dict) and od.get("ok") is True and od.get("moved"):      # TOOLFIX origins-only: both shas recorded, the dependency re-derived by plan_origin_diff
+            rec = {"bind_plan_sha": b, "kit_plan_sha": s, "bind_plan_diff": "origins-only", "moved_partitions": od["moved"],
+                   **({"top_level_note_differs": True} if od.get("note_differs") else {})}
+            if record is not None:
+                record.update(rec)
+            print("KW_BIND_PLAN origins-only: bind plan " + b[:12] + " -> kit plan " + s[:12] + "; moved " + ", ".join(
+                f"{m['partition']} ({m['dx']:+g},{m['dy']:+g} um)" for m in od["moved"][:8]) + (" ..." if len(od["moved"]) > 8 else ""), flush=True)
+            return None
+        why_od = f"; origins-only check: {od.get('why')}" if isinstance(od, dict) and od.get("why") else ""
         return (f"BIND-PLAN-MISMATCH: kit_rtl.bind_out {bind_out} was bound from plan sha {b[:12]} ({got.get('how')}) but the spec plan {plan} is "
-                f"{s[:12]}; bind that plan strictly and use it as bind_out (a kit built on another plan's bind carries its reset tree / stations)")
+                f"{s[:12]}; bind that plan strictly and use it as bind_out (a kit built on another plan's bind carries its reset tree / stations){why_od}")
     return None
 
 
@@ -12583,7 +12760,10 @@ def private_spec_cmd(a):
         if verdict == "UNKNOWN":
             print(f"private-spec: WARN {a.die}/{a.item}: {why} (spec written; kit_topology will check)", file=sys.stderr)
         if a.bind_out:                                    # TOOLFIX-H: run-item's own plan check, now, with the same skips (--allow-bind-stale, reviewed station)
-            _why, _warns = bind_out_spec_check(sp, a.bind_out)
+            _bpd = {}
+            _why, _warns = bind_out_spec_check(sp, a.bind_out, record=_bpd)
+            if _bpd:                                      # TOOLFIX origins-only: both shas and the moved partitions, in the spec
+                sp["bind_plan_diff"] = _bpd
             for _w in _warns:
                 print(f"private-spec: {a.die}/{a.item}: {_w}", file=sys.stderr)
             if _why:
@@ -14053,7 +14233,13 @@ def _run_item(spec_path, resume_reviewed=False, prepared=None, *, active_work):
         _t = Path(str(spec_path) + ".bl.tmp")
         _t.write_bytes(spec_bytes)
         os.replace(_t, spec_path)
-    _bpm = None if resume_reviewed or reviewed_station else bind_plan_refusal(sp)
+    _bpd = {}
+    _bpm = None if resume_reviewed or reviewed_station else bind_plan_refusal(sp, record=_bpd)
+    if not _bpd and not (resume_reviewed or reviewed_station):
+        sp.pop("bind_plan_diff", None)                   # a spec written for another bind: only this run's own check may claim it
+    if _bpd:                                             # TOOLFIX origins-only: in memory (spec bytes unchanged), kit_env_provenance.json, result.json, bind_plan_diff.json
+        sp["bind_plan_diff"] = _bpd
+        (Path(spec_path).parent / "bind_plan_diff.json").write_text(json.dumps(_bpd, indent=1) + "\n")
     if _bpm:                                             # P-KIT-BIND-PLAN-MISMATCH: FAIL before anything is built, never a WARN
         print(f"KW_STAGE bind_plan {now_s()} :: REFUSED {_bpm}", flush=True)
         (Path(spec_path).parent / "result.json").write_text(json.dumps({"stage": "bind_plan", "verdict": "FAIL", "cls": "BIND-PLAN", "die": sp.get("die"),
@@ -14081,6 +14267,8 @@ def _run_item(spec_path, resume_reviewed=False, prepared=None, *, active_work):
     # and the worker booked KW_PLACE_LOST on a placed kit (QC sle_su_l1 V4 11-25: rc 0, 3_place.odb written)
     completed_stages = {}
     res = prior if resume_reviewed else {"stage": "start", "verdict": "FAIL", "die": sp["die"], "item": sp["item"], "t0": time.time()}
+    if sp.get("bind_plan_diff"):
+        res["bind_plan_diff"] = sp["bind_plan_diff"]
     if resume_reviewed and not resume_from and chain_goal not in PPV.ROUTING_GOALS:
         return PPV.wait(out, res, prior["goal"], "independent launch gate still requires a place probe", blocked=True)
 
@@ -14594,7 +14782,8 @@ def _run_item(spec_path, resume_reviewed=False, prepared=None, *, active_work):
             if killed:
                 res["cancel_evidence"] = killed.group(0)[:600]
             plateau = PLACE_DESIGN_STOP_RE.search(txt) if rc else None
-            detail = txt[-2000:] + "\n" + ptxt
+            # COORD 12-24 (QC-IDLE-5): OT_POSTPLACE_RECOVERY "... not a setup stop" is a note of the flow, never the reason of a failed stage
+            detail = "\n".join(ln for ln in txt[-2000:].split("\n") if "OT_POSTPLACE_RECOVERY" not in ln) + "\n" + ptxt
             if plateau:
                 detail += "\n" + plateau.group(0)[:600]
             if not rc:
@@ -14887,6 +15076,9 @@ def _run_item(spec_path, resume_reviewed=False, prepared=None, *, active_work):
 
     def place_prepared_kit(runner, core):
         _dg = sp.get("dedup_group") or ""
+        if _dg and (sp.get("stop_before_place") or sp.get("stop_after_synth")):       # STOP-BEFORE-PLACE (and STOP-AFTER-SYNTH): this unit never places, so it must not claim the kit identity as owner (later identical kits would DEDUP onto it)
+            print(f"KW_DEDUP_IGNORED {T}: spec stop_before_place; dedup_group {_dg} not claimed", flush=True)
+            _dg = ""
         if _dg:                                       # WF-1 11-14 (friction 7): one build per kit identity
             try:
                 _hrc, _ht = run("kit_identity", remote(f"python3 -I -c {q(KIT_HASH_PY)} {q(K)} {q(T)}"), idempotent=True)
@@ -14955,6 +15147,32 @@ def _run_item(spec_path, resume_reviewed=False, prepared=None, *, active_work):
             _epw = env_provenance_record(K)
             if _epw and sp.get("private") and not _s1_advisory("ENV-PROVENANCE", _epw):
                 return fail("env_provenance", "ENV-PROVENANCE " + _epw, f"{G}:{K}")
+            if sp.get("stop_before_place"):
+                if _epw:                       # the whole point of this stop is a kit WITH the record: never report it without
+                    return fail("env_provenance", "ENV-PROVENANCE " + _epw, f"{G}:{K}")
+                # STOP-BEFORE-PLACE 12-24 (TOOLFIX, COORD + c3x launcher): the official switch for "every kit stage, no place".  dry_gen stops after
+                # preflight (publish gate: its kit never gets kit_env_provenance.json / flow_refresh), so a chain that waits for the kit files
+                # ended KIT_FAIL.  Here gen, lint, preflight, route preflight, resume_fp, sync_hub, selfcontained, flow_refresh and
+                # env_provenance have run and the kit is complete; the unit stops before explicit-resume, place_mode and PLACE.  stage "kit_ready"
+                # (never "preflight") keeps published_place_ready / published_gen_origin, which need a dry_gen preflight result, from taking it.
+                res.update(stage="kit_ready", verdict="DRY-PASS", stop_before_place=True, evidence=f"{G}:{K}")
+                (out / "result.json").write_text(json.dumps(res, indent=1))
+                print(f"KW_STOP_BEFORE_PLACE {T}: kit complete (env provenance written); PLACE not started (spec stop_before_place)", flush=True)
+                return 0
+            if sp.get("stop_after_synth"):
+                # STOP-AFTER-SYNTH 12-24 (TOOLFIX): stop_before_place does not cover synthesis (yosys runs INSIDE the place stage, make do-yosys); this
+                # runs the runner's own `synth` goal (run_kit.sh K synth: 1_synth.odb, no floorplan) after every kit stage, then stops
+                if _epw:
+                    return fail("env_provenance", "ENV-PROVENANCE " + _epw, f"{G}:{K}")
+                _sm, _st = sp["place_mem_gb"], sp["place_threads"]
+                _srun = (runner.format(kit=K, work=W) if core else f"{W}/gen/run_kit.sh")
+                _src, _stx = run("synth", otrun(_sm, _st, K, f"bash {q(_srun)} {q(K)} synth {_sm} {_st}", [G], allow_hub=True))
+                if _src:
+                    return fail("synth", _stx, f"{G}:{K}")
+                res.update(stage="synth_done", verdict="DRY-PASS", stop_after_synth=True, evidence=f"{G}:{K}")
+                (out / "result.json").write_text(json.dumps(res, indent=1))
+                print(f"KW_STOP_AFTER_SYNTH {T}: kit complete and synthesised (run_kit.sh synth); floorplan not started (spec stop_after_synth)", flush=True)
+                return 0
             if explicit_resume:
                 explicit_rs = resume_prepare(sp, K, prun0, run, remote, res)
                 if explicit_rs == "nochange" or cts_restart_refusal(sp, explicit_rs, res):
@@ -14986,6 +15204,7 @@ def _run_item(spec_path, resume_reviewed=False, prepared=None, *, active_work):
                 return after_place(K, *resume_verify(rs, rc, txt))
             # a resumed kit's run/ holds hardlinks into the previous attempt on G: it PLACEs on G only (a relay would copy GBs)
             pinned = sp.get("place_spill_hosts") in ([], [G]) and pinned_place_producer(sp, G)
+            clean_later = []
             phosts = [G] if rs or pinned else ([h for h in sp["hosts"] if h not in unprepared_runtime_hosts] or [G])
             for h in ([] if rs or pinned else [h for h in phosts if h not in (G, hub, "localhost") and h not in stage_drain()]):     # FLOW-OPS-0900 fix 4: no relay copy onto a draining host
                 cp = (f"ssh -o ConnectTimeout=20 -o BatchMode=yes -o ControlPath=none {h} mkdir -p {q(W)}/gen && "
@@ -15019,13 +15238,31 @@ def _run_item(spec_path, resume_reviewed=False, prepared=None, *, active_work):
                     rp, _ = run("pull", ["bash", "-c", f"rsync -a {SSHE} {h}:{q(W)}/gen/ {q(W)}/gen/"], idempotent=True)
                 if not on_hub:
                     rq, _ = run("push_gen", ["bash", "-c", f"rsync -a {SSHE} {q(W)}/gen/ {G}:{q(W)}/gen/"], idempotent=True)
-                if rp == 0 and rq == 0:
+                cb_bad = "pull or push_gen failed" if (rp or rq) else ""
+                if not cb_bad:
+                    # COORD 12-24: a clean stage runs only when the copy on the gen host is proven: every 3_place.odb of the PLACE host is there with the same sha256
+                    rs_, cb_src = run("copyback_src", remote_argv(h, hub, odb_sha_cmd(K)), idempotent=True)
+                    rd_, cb_dst = run("copyback_dst", remote_argv(G, hub, odb_sha_cmd(K)), idempotent=True)
+                    cb_bad = ("the sha / size proof could not be read (ssh error or timeout)" if (rs_ or rd_) else copyback_verdict(cb_src, cb_dst))
+                if cb_bad and not (rp or rq):
+                    res["copyback_missing"] = cb_bad
+                    print(f"KW_COPYBACK_MISSING {T}: {cb_bad}; nothing removed, the PLACE host {h} (and the hub relay copy) keep {W}/gen", flush=True)
+                _keep = clean_after_place(rc)
+                if rp == 0 and rq == 0 and not cb_bad and _keep:
+                    print(f"KW_CLEAN_SKIP {T}: {_keep}", flush=True)
+                if rp == 0 and rq == 0 and not cb_bad and not _keep:
                     # the placed kit now lives on the gen host (the only path records/evidence/enqueue name): drop the
-                    # PLACE-host and hub relay copies (~2.5 GB per station kit) so scratch floors are not eaten by duplicates
-                    for x in sorted({h, hub} - {G}):
-                        run(f"clean_{x}", (["bash", "-c", kit_guard_rm_cmd(W, out, f"rm -rf {q(W)}/gen")] if x == hub else
-                                           ["ssh", "-o", "ConnectTimeout=20", "-o", "BatchMode=yes", "-o", "ControlPath=none", x, kit_guard_rm_cmd(W, out, f"rm -rf {q(W)}/gen")]))
-            return after_place(K, *resume_verify(rs, rc, txt))
+                    # PLACE-host and hub relay copies (~2.5 GB per station kit) so scratch floors are not eaten by duplicates --
+                    # AFTER after_place has probed the kit and passed (COORD 12-24, QC-IDLE-5: the clean ran before the probe, the probe then looked into the deleted tree)
+                    clean_later.extend(sorted({h, hub} - {G}))
+            _rcp = after_place(K, *resume_verify(rs, rc, txt))
+            if _rcp == 0 and clean_later:
+                for x in clean_later:
+                    run(f"clean_{x}", (["bash", "-c", kit_guard_rm_cmd(W, out, f"rm -rf {q(W)}/gen")] if x == hub else
+                                       ["ssh", "-o", "ConnectTimeout=20", "-o", "BatchMode=yes", "-o", "ControlPath=none", x, kit_guard_rm_cmd(W, out, f"rm -rf {q(W)}/gen")]))
+            elif clean_later:
+                print(f"KW_CLEAN_SKIP {T}: after_place rc {_rcp}: {','.join(clean_later)} keep their gen/", flush=True)
+            return _rcp
 
         def resume_verify(rs, rc, txt):
             """KW-RESUME-1: after a resumed PLACE every hardlinked source file must be unchanged (no write through a link)"""
@@ -15424,6 +15661,8 @@ def _run_item(spec_path, resume_reviewed=False, prepared=None, *, active_work):
         except (OSError, ValueError, KeyError, TypeError) as exc:
             return fail("kit_rtl_reuse", f"KIT_RTL_HANDOFF REFUSED {exc}")
     if core:
+        if sp.get("place_regions_file"):
+            return fail("place_regions_file", "spec place_regions_file is for type kits (gen_phys); the core generator does not read it")
         _, _, gcmd, kfind, runner = core_kit_cmds(sp["core_kit"], tsrc, plan, sp["root"], W, T)
         rgp, rga = region_guide_cmd(sp, True)
         # WAVE-ENV-CORE-1122 (COORD, FABLE-KV-DIE): the core generator gets the row's gen env exactly as the type gen does (it
@@ -15639,6 +15878,11 @@ def _run_item(spec_path, resume_reviewed=False, prepared=None, *, active_work):
         genv = gen_env_exports(sp.get("gen_env"), q)
         # FLOW-NOADV-R3 11-20: PLACE-SETUP-STOP applies to kit-wave gens only (shell exports, not part of the spec / input hashes); re-sign picks are exempt
         genv += "export OT_KIT_WAVE=1; " + ("export OT_RESIGN=1; " if sp.get("resign") else "")
+        if sp.get("place_regions_file"):             # TOOLFIX hints file: shell export only (gen_phys merges it into place_regions_data.tcl and records its sha256); the plan and its sha stay
+            _prf = sp["place_regions_file"]
+            if not (isinstance(_prf, str) and _prf.startswith("/") and "\n" not in _prf):
+                return fail("place_regions_file", f"spec place_regions_file {_prf!r} must be an absolute path (as seen on the gen host {G})")
+            genv += f"export OT_PLACE_REGIONS_FILE={q(_prf)}; "
         if reviewed_station:
             station_record = sp["reviewed_station_prepare"]
             genv += (f"export OT_REVIEWED_STATION_PREPARE={q(station_record['path'])}; "
@@ -15720,6 +15964,13 @@ def _run_item(spec_path, resume_reviewed=False, prepared=None, *, active_work):
         rc, txt = run("gen", otrun(sp["gen_mem_gb"], 2, W, gen, gh, action="gen"))
         if rc:
             return fail("gen", txt)
+        _prl = re.findall(r"(?m)^PLACE-REGIONS-FILE ([0-9a-f]{12}) (\S+)\s*$", txt or "")
+        if _prl:                                     # TOOLFIX hints file: the file the generator merged, by sha (full record: K/place_regions_file.json, kit_env_provenance.json)
+            res["place_regions_file"] = {"sha12": _prl[-1][0], "path": _prl[-1][1]}
+            print(f"KW_PLACE_REGIONS_FILE {T}: {_prl[-1][0]} {_prl[-1][1]}", flush=True)
+        elif sp.get("place_regions_file"):
+            return fail("gen", f"PLACE-REGIONS-FILE: spec place_regions_file {sp['place_regions_file']} was set but the generator did not report using it "
+                               f"(a gen.py without OT_PLACE_REGIONS_FILE support: the kit would silently lack the hints)\n" + (txt or "")[-600:])
         rc, _ = run("gen_kit", idempotent=True, argv=remote(f"test -f {q(K)}/config.mk || test -f {q(K)}/freeze.json"))
         if rc:
             return fail("gen", txt + "\nGEN_NO_KIT: gen.py exit 0 but wrote no kit for this type (hard type? see gen --hard-wrappers)")
@@ -19376,6 +19627,12 @@ OTA_STAGES = frozenset(("kit_rtl", "type_overlay", "kit_topology", "gen", "gen_l
 OTA_TOOL_ROOT = "/srv/opentallas-scratch2/ot-store/tools"
 
 
+def lef_view_store(sp):
+    """the store of the corrected child LEFs (lef_override.STORE_DEFAULT; the spec's gen_env or this env may name another one)"""
+    ge = sp.get("gen_env") if isinstance(sp.get("gen_env"), dict) else {}
+    return str(ge.get("OT_LEF_VIEW_STORE") or os.environ.get("OT_LEF_VIEW_STORE") or "/srv/opentallas-scratch2/claude/lef_view_store").rstrip("/")
+
+
 def action_cache_on(sp):
     """DEFAULT ON (COORD ruling 506f8ff 11-29): spec field action_cache, else OT_ACTION_CACHE, else on; false / 0 / off turns it off"""
     v = sp.get("action_cache")
@@ -19459,6 +19716,8 @@ def ota_wrap(sp, stage, W, cmd, tsrc, bundle, tokens=(), *, local_runtime=False)
             args += f" --refs {q(str(bo).rstrip('/') + '/provenance_bind.json')}"  # ot_action resolves it on the run host
             for n in ("asbuilt_sources.json", "bind.f"):  # and the recorded sources kit_rtl compares with (as-built + bind filelist)
                 args += f" --ref-files {q(str(bo).rstrip('/') + '/' + n)}"
+        args += f" --input {q(lef_view_store(sp))}"    # LEF-VIEW-STOP 12-25: corrected child LEFs (gen, and kit_topology / kit_rtl through type_macros); undeclared
+        # the store looked absent inside the sandbox.  Every stage, not a list of stages.  --input: the files read are part of the action key by content
         args += f" --immutable {q(snap_root_of(W))}"   # kit-store snaps/<id> are content-addressed: a snap's name is its content
         if stage == "gen_lint":                        # kit_gen_lint elaborates in the flow image, mounting only the kit dir (under W)
             img = ((sp.get("gen_env") or {}) if isinstance(sp.get("gen_env"), dict) else {}).get("OT_ORFS_IMAGE") \

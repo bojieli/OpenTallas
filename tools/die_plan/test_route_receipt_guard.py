@@ -144,7 +144,7 @@ def fake_router(obstructions, report="", clean=True, seen=None, after=True):
         (work / "check.drc.rpt").write_text(report)
         if after:
             (work / "after.odb").write_text("copy of the database")
-        Path(log).write_text("OT_OBSTRUCTIONS %d\n%sOT_CHECK_DONE\n" % (obstructions, CLEAN_LOG if clean else ""))
+        Path(log).write_text("OT_OBSTRUCTIONS %d\nOT_HOOK_BLOCKAGES 0\n%sOT_CHECK_DONE\n" % (obstructions, CLEAN_LOG if clean else ""))
         return 0
     return run
 

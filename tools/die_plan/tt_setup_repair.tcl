@@ -559,6 +559,18 @@ if {$w0 < $mg || $ot_tt_design || $ot_ls || ($ot_ms && $ot_ms_h0 < $ot_ms_hm)} {
     set ot_fg [::ot_firm_grown_release [ord::get_db_block] $ot_fw]
     detailed_placement
     ::ot_firm_grown_refirm $ot_fg
+    # OVERLAP-FIX 12-24 (QC-PIPE-RTL / COORD, glue g2: 6 wire* repair buffers left overlapping 4 locked taps and each other, check_placement rc 1, the router never repairs it):
+    # no db leaves this step with an overlap.  Moves only movable cells (PLACED, not tap / fill / macro / clock) to the nearest free site; the GRT incremental
+    # route session is still open here, so the nets of the moved cells are routed by the -end_incremental below.  A pair with no movable cell, or anything left = stop (exit 6, db saved).
+    # What run_kit.sh does with that exit 6: CTS stage = FAIL_POSTCTS CTS_REPAIR_TCL_ERROR (step rc 6), rc 4, the kit STOPS, 4_cts.odb stays unrepaired (a kit with known overlaps must
+    # not go on); GRT stage = FALLBACK, 5_1_grt.odb stays the unrepaired db and the kit goes on, the log carries `OVERLAP LEFT <n>` and the check_placement before detailed route catches it.
+    set ::ot_ov_stop ""
+    if {[file exists /work/ot_overlap_fix.tcl]} {
+      source /work/ot_overlap_fix.tcl
+      if {[catch {::ot_overlap_fix tt_setup_repair -grt 0 -fail_db "$::env(ODB).overlap_fail.odb"} ::ot_ov_stop]} { puts "OT_TT_SETUP_REPAIR $::ot_ov_stop" } else { set ::ot_ov_stop "" }
+    } else {
+      puts "OT_OVERLAP_FIX SKIPPED: ot_overlap_fix.tcl is not staged in this kit (kit generated before the OVERLAP-FIX change): overlaps are NOT checked"
+    }
     if {$ot_tt_rc eq "grt"} {
       global_route -end_incremental -allow_congestion
       ot_grt_pg_replay_end
@@ -606,6 +618,11 @@ if {$ot_h2} {
     exit 6
   }
   puts "OT_HOLD2 KEEP"
+}
+if {[info exists ::ot_ov_stop] && $::ot_ov_stop ne ""} {
+  puts "OT_OVERLAP_FIX STOP: the step ends without a kept db ($::ot_ov_stop); the db with the overlaps is saved as the .overlap_fail.odb named above"
+  if {[info exists ::ot_grt_pg_replay_cleaned] == 0} { catch {ot_grt_pg_replay_end} }
+  exit 6
 }
 puts "OT_TT_SETUP_REPAIR cells [expr {[llength [get_cells *]] - $n0}] added; wns [format %.2f $w0] -> [format %.2f $w1] tns [format %.2f $t0] -> [format %.2f $t1]"
 set out $::env(ODB); if {[info exists ::env(OUT)] && $::env(OUT) ne ""} { set out $::env(OUT) }

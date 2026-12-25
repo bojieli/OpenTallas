@@ -754,6 +754,24 @@ def build_kit(unit, odb, sha, out, export_roots=(), donors=(), macro_roots=(), s
     return res
 
 
+def stack13_cfg_for_layers(layers, flag=None):
+    """TOOLFIX-RCX 12-24 (QC-SLW-PROOF 6c64414cf9d0: a kitless kit of a 13-layer database had no stack13 files, sign-off then crashed OpenRCX): the
+    kit's stack is the DATABASE's.  layers = its routing layer names -> True (13 layers: stack13 config + rules + setRC, stack13_kit.json from a donor) /
+    False (10-layer).  An explicit flag that contradicts the database, a stack14 database and an unknown stack are refused (KitlessError)."""
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    import signoff as SO
+    try:
+        want = SO.rcx_stack_for_layers(layers)
+    except SO.RcxStackMismatch as e:
+        raise KitlessError(str(e))
+    if want == "stack14":
+        raise KitlessError("the database is on the 14-layer stack: kitless builds no stack14 kit (use the stack14 kit of the unit)")
+    on = want == "stack13"
+    if flag is not None and bool(flag) != on:
+        raise KitlessError(f"--{'' if flag else 'no-'}stack13-config contradicts the database ({want} routing layers): refused")
+    return on
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--unit", required=True)
@@ -768,12 +786,17 @@ def main(argv=None):
     ap.add_argument("--spef-manifest", help="MANIFEST.json of the archive dir the SPEF came from (binds the SPEF sha256 to the odb sha)")
     ap.add_argument("--no-sdc", action="store_true", help="physical-only kit (config.mk, libs, base db) without a golden SDC: timing is NOT MEASURED and the stage-2 sign-off refuses it")
     ap.add_argument("--allow-postroute-sdc", action="store_true", help="no constraint.sdc donor survives: fall back to the exact-sha export dir own post-route SDC (6_final.sdc / 5_1_grt.sdc), marked in POSTROUTE_SDC.json; valid only for a routing-only ECO re-check of this odb, never a from-scratch rebuild")
-    ap.add_argument("--stack13-config", dest="s13", action="store_true", default=None, help="write the 13-layer routing/RC environment into config.mk (default ON with --no-sdc, OFF otherwise: it changes RC)")
+    ap.add_argument("--stack13-config", dest="s13", action="store_true", default=None, help="write the 13-layer routing/RC environment into config.mk (default: from the database's own routing layers; a flag that contradicts them is refused)")
     ap.add_argument("--no-stack13-config", dest="s13", action="store_false")
     ap.add_argument("--plan", help="plan JSON with the unit's partition_types row (FF clock-tap overlay regeneration)")
     a = ap.parse_args(argv)
     try:
-        print(json.dumps(build_kit(a.unit, a.odb, a.sha, a.out, a.export_root, a.donor, a.macro_root, a.spef, plan=a.plan, allow_missing_overlay=a.allow_missing_overlay, spef_manifest=a.spef_manifest, no_sdc=a.no_sdc, stack13_cfg=a.s13, postroute_sdc=a.allow_postroute_sdc), indent=1))
+        import tempfile
+        sys.path.insert(0, str(Path(__file__).resolve().parent))
+        import signoff as SO
+        with tempfile.TemporaryDirectory(prefix="kitless_layers_") as tmp:
+            s13 = stack13_cfg_for_layers(SO.db_routing_layers(Path(a.odb).resolve().parent, Path(a.odb).name, tmp), a.s13)
+        print(json.dumps(build_kit(a.unit, a.odb, a.sha, a.out, a.export_root, a.donor, a.macro_root, a.spef, plan=a.plan, allow_missing_overlay=a.allow_missing_overlay, spef_manifest=a.spef_manifest, no_sdc=a.no_sdc, stack13_cfg=s13, postroute_sdc=a.allow_postroute_sdc), indent=1))
     except KitlessError as e:
         print("KITLESS FAILED-INPUT: %s" % e, file=sys.stderr)
         return 3

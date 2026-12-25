@@ -64,3 +64,17 @@ def test_the_pad_chain_nets_are_dont_touch_too():
     HB4 load, fatal).  The keep hook must mark the nets on the pad cells' pins dont_touch as well as the cells."""
     tcl = gen_phys.hold_pad_dont_touch_tcl(schema.Plan(_raw(3)), "fb")
     assert "$i setDoNotTouch 1" in tcl and "$n setDoNotTouch 1" in tcl and "getITerms" in tcl
+
+
+def test_a_type_whose_lockup_core_lacks_the_padded_port_gets_no_hook():
+    """sle_su_l0__cl7a55c676 12-25: lockups on a su_lane core (port c_i), no pad; the pad of the ROM-leaf RTL module (tap[0]) stopped the kit at PRE_FLOORPLAN.  A core
+    type bound to another RTL module than its LEF master keeps the hook, so a lost pad is still found"""
+    raw = _raw(3)
+    cfg = raw["clock"]["core_input_lockup"]
+    cfg["types"] = ["fa", "fb"]
+    cfg["modules"].update(lef_master=["tap"], su_lane=["c_i"])
+    for tn, module, hook in (("fa", "su_lane", False), ("fb", "lef_master", True), ("fb", "m", True)):
+        raw["partition_types"][tn]["hard_cores"] = [{"inst": "u_t", "module": module}]
+        assert bool(gen_phys.hold_pad_dont_touch_tcl(schema.Plan(raw), tn)) is hook, (tn, module)
+    raw["partition_types"]["fa"]["hard_cores"].append({"inst": "u_n", "module": "lef_master"})            # both cores in one type
+    assert gen_phys.hold_pad_dont_touch_tcl(schema.Plan(raw), "fa")

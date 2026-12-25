@@ -650,7 +650,7 @@ def _cascade(newr, i, ax, sg, kr, gap, W, H, margin):
     return mv, 0.0
 
 
-def keep_clear_pass(newr, rects, W, H, margin, gap, names=None):
+def keep_clear_pass(newr, rects, W, H, margin, gap, names=None, rounds=300):
     """after the spread: every macro within `gap` of one of the `rects` (type frame, x0,y0,x1,y1) is pushed out along one axis; macros
     in its way are pushed along (cascade, order kept), the cheapest of the four directions (least total move) that stays inside
     [margin, size - margin] is taken.  Repeats until no macro is within the gap of any rect (a push can run into another rect).
@@ -658,7 +658,7 @@ def keep_clear_pass(newr, rects, W, H, margin, gap, names=None):
     errs = []
     start = list(newr)
     seen_err = set()
-    for _ in range(60):
+    for _ in range(rounds):
         hit = None
         cur_rects = rects(newr) if callable(rects) else rects
         for kn, kr in enumerate(cur_rects):
@@ -696,7 +696,7 @@ def keep_clear_pass(newr, rects, W, H, margin, gap, names=None):
             r[ax + 2] += dj
             newr[j] = tuple(r)
     else:
-        errs.append("keep-clear: no fixed point after 60 rounds")
+        errs.append("keep-clear: no fixed point after %d rounds (macros are pushed back and forth between bands: grow the outline or move a band)" % rounds)
     moves = [(i, newr[i][0] - start[i][0], newr[i][1] - start[i][1]) for i in range(len(newr))
              if abs(newr[i][0] - start[i][0]) > EPS or abs(newr[i][1] - start[i][1]) > EPS]
     return moves, errs

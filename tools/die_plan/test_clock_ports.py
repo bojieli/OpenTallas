@@ -12,8 +12,11 @@ class P:
                             "nets": ["VDD", "VSS"]},
                            {"layer": "M9", "width_um": 12.96, "pitch_um": 34.56, "offset_um": 17.28,
                             "nets": ["VDD", "VSS"]}],
-                  "domains": [{"rect_um": [100.0, 50.0, 200.0, 100.0],
+                  # a plan domain has nets and an M8 + M9 row (schema; die_m8_stripes now takes the pdngen model of the real PDN)
+                  "domains": [{"rect_um": [100.0, 50.0, 200.0, 100.0], "nets": ["VDDPHY", "VSS"],
                                "grid": [{"layer": "M8", "width_um": 1.92, "pitch_um": 8.64, "offset_um": 4.32,
+                                         "nets": ["VDDPHY", "VSS"]},
+                                        {"layer": "M9", "width_um": 1.92, "pitch_um": 8.64, "offset_um": 4.32,
                                          "nets": ["VDDPHY", "VSS"]}]}]}}
 
 

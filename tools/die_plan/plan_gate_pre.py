@@ -347,13 +347,13 @@ import gate_policy as GP  # noqa: E402
 PROOF_SCHEMA = "opentallas.rows_proof.v1"
 ROWS_KEY = "consumer_localization"
 LIST_KEYS = ("files", "prefer", "netlist", "rtl_roots", "hard_params")
-CLASSES = ("SCHEMA", "INPUT", "TOOLS", "ROWS", "GEOM", "KITFIT", "FIXEDCYC", "ROWSINK", "MODULES", "TOOLSTALE", "LANDREMAP", "ABSPATH", "ISTCYC", "DEADIN", "TAPNAME", "R8STALE", "RELAYSINK", "EMITNAME", "RESETPUB", "RESETID", "MACROGHOST", "SEATMATCH", "ANCHORDRY", "TOOLROOT", "SITEGRID", "GENDRY", "DEPTH", "RSTREACH", "DERIVEDNAME", "ENTRYFOOT", "ISTPRICE", "RSTPIN", "RSTNAMES", "STNXREF", "LATPKG", "TREEPRE", "ADVISORY", "COMPOSEDROP", "FTSITE", "R8BOUND", "HALOCORNER", "MONLEG", "STRAPREACH", "CABIND", "INOUTLINE", "SITE-OFF-OUTLINE", "TAPREACH", "STALETABLE", "VIEWOBS", "PHASE-BIND", "LEAFPARAM", "FENCEGEOM", "CORETAPMEAN", "TAPREBIND", "STARTSETTLE", "ASBUILT", "STNINV", "SOFTREACH", "ABSTRACT-BLANKET-OBS", "KVHALO", "BANDREACH", "PINTRACK")
+CLASSES = ("SCHEMA", "INPUT", "TOOLS", "ROWS", "GEOM", "KITFIT", "FIXEDCYC", "ROWSINK", "MODULES", "TOOLSTALE", "LANDREMAP", "ABSPATH", "ISTCYC", "DEADIN", "TAPNAME", "R8STALE", "RELAYSINK", "EMITNAME", "RESETPUB", "RESETID", "MACROGHOST", "SEATMATCH", "ANCHORDRY", "TOOLROOT", "SITEGRID", "GENDRY", "DEPTH", "RSTREACH", "DERIVEDNAME", "ENTRYFOOT", "ISTPRICE", "RSTPIN", "RSTNAMES", "RELAYNAMES", "STNXREF", "LATPKG", "TREEPRE", "ADVISORY", "COMPOSEDROP", "FTSITE", "R8BOUND", "HALOCORNER", "MONLEG", "STRAPREACH", "CABIND", "INOUTLINE", "SITE-OFF-OUTLINE", "TAPREACH", "STALETABLE", "VIEWOBS", "PHASE-BIND", "LEAFPARAM", "FENCEGEOM", "CORETAPMEAN", "TAPREBIND", "STARTSETTLE", "ASBUILT", "STNINV", "SOFTREACH", "ABSTRACT-BLANKET-OBS", "KVHALO", "BANDREACH", "PINTRACK")
 # GEOM scope.  Stations of the adopted plans already lie over planned cores (KV 7u: 335 sites over head/pvg cores; S81 B6gE 51,
 # QC S4q7e 24: through-stations over native / lane cores), and G0 accepts them, so a plain "no site inside any core" would refuse
 # every adopted plan.  Default: refuse the overlaps with the landing ring cores the ring split adds (instance name cl_*), the
 # class G0 missed on 7w+v21.  --baseline-plan BASE: refuse every overlap that BASE does not already have (new = refused, same
 # type + site + core = inherited).  --strict-cores: refuse every overlap.  The rest is counted in one WARN line.
-REFUSE_CORES = r"^cl_"
+REFUSE_CORES = r"^cl_"      # no longer decides anything (12-24): every core refuses; kept so old importers load
 
 
 def _load(p):
@@ -939,29 +939,95 @@ def geom_overlaps(raw, halo=0.0):
     return out
 
 
-def check_geom(plan, halo=0.0, strict_cores=False, baseline=None, refuse=REFUSE_CORES):
-    """FAIL STATION-IN-CORE per refused overlapping site (all listed); one WARN line counts the tolerated overlaps."""
+def check_relay_names_types(raw, scope=None):
+    """RELAYNAMES (12-24 COORD; lepw_mu bind_lepw9rm and c1x t7 bind_t7sp1r bound with 0 errors and died in kit-rtl: native reset requires unique explicit relay
+    names/nets): FAIL RELAYNAMES per problem of relay_names_check.check_relay_names for every non-hard type with a reset section (all, or the --types scope), named
+    by type and by the colliding name / net.  A tree that cannot be built is FAIL RELAYNAMES-UNCHECKED."""
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    import relay_names_check as RN
     out = []
-    ref = re.compile(refuse)
+    for tn, t in sorted((raw.get("partition_types") or {}).items()):
+        if t.get("hard") or not t.get("reset") or (scope is not None and tn not in scope):
+            continue
+        try:
+            probs = RN.check_relay_names(raw, tn)
+        except Exception as e:  # noqa: BLE001 - named, never silent
+            out.append(f"FAIL RELAYNAMES-UNCHECKED type {tn}: {type(e).__name__}: {str(e)[:160]}")
+            continue
+        for p in probs:
+            if "cannot be built" in p:
+                out.append(f"FAIL RELAYNAMES-UNCHECKED type {tn}: {p}")          # the tree could not be judged: an error, never a pass
+            elif "reset tree has no relays" in p:
+                out.append(f"WARN RELAYNAMES type {tn}: {p}")                    # printed, not a refusal
+            else:
+                out.append(f"FAIL RELAYNAMES {p}")
+    return out
+
+
+GEOM_EXC_KEY = "station_in_core_exceptions"      # partition_types.<type>: [{"site": <site name as printed>, "core": <hard core inst>, "reason": <text>}, ...]
+
+
+def geom_exceptions(t):
+    """the explicit list of one type row -> ({(site, core): reason}, [problem strings])"""
+    out, bad = {}, []
+    for i, e in enumerate(t.get(GEOM_EXC_KEY) or []):
+        if not (isinstance(e, dict) and isinstance(e.get("site"), str) and isinstance(e.get("core"), str) and e["site"] and e["core"]):
+            bad.append(f"{GEOM_EXC_KEY}[{i}] needs site and core names")
+        elif not (isinstance(e.get("reason"), str) and e["reason"].strip()):
+            bad.append(f"{GEOM_EXC_KEY}[{i}] ({e['site']} in {e['core']}) has no reason")
+        else:
+            xy = e.get("xy")
+            if xy is not None and not (isinstance(xy, (list, tuple)) and len(xy) == 2 and all(isinstance(v, (int, float)) for v in xy)):
+                bad.append(f"{GEOM_EXC_KEY}[{i}] ({e['site']} in {e['core']}) xy must be [x, y]")
+                continue
+            sha = e.get("db_sha256")
+            out[(e["site"], e["core"])] = (e["reason"].strip(), tuple(xy) if xy is not None else None, sha if isinstance(sha, str) else None)
+    return out, bad
+
+
+def check_geom(plan, halo=0.0, strict_cores=False, baseline=None, refuse=None, scope=None):
+    """GEOM-STATION-IN-CORE (12-24 COORD, DIE-QC2): a registered station / relay / flop site inside ANY hard core's box of its own type is refused by default,
+    for every core name (it was ^cl_ only, so the same plan passed or failed by a flag).  Not refused: a site the --baseline-plan already has with the same type,
+    name, position and core (inherited, one WARN line counts them), and a site named in the type row's `station_in_core_exceptions` with a reason (one WARN
+    line each: printed and recorded).  --strict-cores refuses the inherited ones too.  One LIST GEOM-MODE line says which mode ran.  `refuse` is ignored."""
+    out = []
+    raw = _load(plan)
     known = None
     if baseline:
         known = {(tn, name, xy, inst) for tn, name, xy, inst, _ in geom_overlaps(_load(baseline), halo)}
-    n_inh = 0
-    for tn, name, (x, y), inst, b in geom_overlaps(_load(plan), halo):
-        if known is not None:
-            refused = (tn, name, (x, y), inst) not in known
-        else:
-            refused = strict_cores or bool(ref.match(inst))
-        if strict_cores:
-            refused = True
-        if not refused:
-            n_inh += 1
+    types = raw.get("partition_types") or {}
+    excs, used = {}, set()
+    for tn, t in types.items():
+        e, bad = geom_exceptions(t)
+        excs[tn] = e
+        out += [f"FAIL GEOM-EXCEPTION type {tn}: {x}" for x in bad]
+    n_inh, n_exc, n_off = 0, 0, 0
+    for tn, name, (x, y), inst, b in geom_overlaps(raw, halo):
+        ex = excs.get(tn, {}).get((name, inst))
+        if ex is not None and (ex[1] is None or tuple(float(v) for v in ex[1]) == (float(x), float(y))):      # an entry that names xy is bound to that position
+            why = ex[0]
+            used.add((tn, name, inst))
+            n_exc += 1
+            out.append(f"WARN GEOM-EXCEPTION type {tn}: {name} at ({x:g}, {y:g}) lies inside hard core {inst} [{b[0]:g}, {b[1]:g}, {b[2]:g}, {b[3]:g}]: allowed by the plan row ({why}"
+                       + (f"; counted db {ex[2]}" if ex[2] else "") + ")")
             continue
-        out.append(f"FAIL GEOM-STATION-IN-CORE type {tn}: {name} at ({x:g}, {y:g}) lies inside hard core {inst} "
-                   f"[{b[0]:g}, {b[1]:g}, {b[2]:g}, {b[3]:g}]")
-    if n_inh:
-        out.append(f"WARN GEOM-INHERITED {n_inh} station/relay sites lie over other hard cores (tolerated: adopted plans carry "
-                   f"them; --baseline-plan refuses new ones, --strict-cores all)")
+        if known is not None and (tn, name, (x, y), inst) in known and not strict_cores:
+            n_inh += 1
+            out.append(f"WARN GEOM-INHERITED type {tn}: {name} at ({x:g}, {y:g}) lies inside hard core {inst} [{b[0]:g}, {b[1]:g}, {b[2]:g}, {b[3]:g}] exactly as in the baseline plan (tolerated; --strict-cores refuses it)")
+            continue
+        if name in ("reset.tap_um", "clock.tap_um"):                    # nominal input of the pin generator, not a placed site: the generated pin lies outside the core (counted dbs 54dc3460bb4b, bfd909d09b7c)
+            out.append(f"WARN GEOM-TAP-UM type {tn}: {name} at ({x:g}, {y:g}) lies inside hard core {inst} [{b[0]:g}, {b[1]:g}, {b[2]:g}, {b[3]:g}] (nominal tap point, not refused; the derived pin is not checked yet)")
+            continue
+        lvl = "WARN" if scope is not None and tn not in scope else "FAIL"      # a scoped PRE refuses its own types; the others are named, not refused
+        n_off += lvl == "WARN"
+        out.append(f"{lvl} GEOM-STATION-IN-CORE type {tn}: {name} at ({x:g}, {y:g}) lies inside hard core {inst} "
+                   f"[{b[0]:g}, {b[1]:g}, {b[2]:g}, {b[3]:g}]" + (" (type outside --types: not refused in this scope)" if lvl == "WARN" else ""))
+    for tn, e in sorted(excs.items()):
+        for (name, inst), (why, _xy, _sha) in sorted(e.items()):
+            if (tn, name, inst) not in used:
+                out.append(f"WARN GEOM-EXCEPTION-UNUSED type {tn}: {name} in {inst} names no site inside that core (stale entry; reason: {why})")
+    if out:                                             # a plan with no site over a core says nothing (every clean plan's PRE output stays as it was)
+        out.insert(0, f"LIST GEOM-MODE refuse=every-core strict={'yes' if strict_cores else 'no'} baseline={baseline or 'none'} exceptions={n_exc} inherited={n_inh} scope={'all' if scope is None else len(scope)} offscope_warned={n_off}")
     return out
 
 
@@ -1809,16 +1875,31 @@ def check_staletable(plan, raw=None):
     return ST.findings(raw, tap_sites_cached(plan, raw, tns), ST.make_legal(raw, plan))
 
 
-def check_kvhalo(plan, raw=None):
+def _halo_check_module():
+    """halo_check.py NEXT TO THIS SCRIPT, loaded by its path: a same-named older copy earlier on sys.path (a kit tree's tools/die_plan, --tree,
+    OT_REPO_ROOT; one without load_built) must never win over the tool's own (KV-DIE-KIT 12-24: 'halo_check has no attribute load_built')"""
+    import importlib.util
+    p = Path(__file__).resolve().parent / "halo_check.py"
+    spec = importlib.util.spec_from_file_location("_ot_halo_check_own", str(p))
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    mod.FILE_USED = str(p)
+    return mod
+
+
+def check_kvhalo(plan, raw=None, built_path=None):
     """KVHALO (KV-AREA-HUB 12-11, owner rule 12-09): KV plans only; FAIL when clock.die_bays_macro_halo_um is not 4.0 um on a type with a
     clock record and a macro (gen_phys reads the key per type, absent = 2.0 um bays; G0, PRE and bind passed such a plan: varF2).  --skip KVHALO."""
-    import halo_check as _HC
+    _HC = _halo_check_module()
     raw = raw if raw is not None else (_load(plan) or {})
     if not _HC.is_kv_plan(raw, plan):
         return []
-    ok, bad, note = _HC.check(raw)
+    # KVHALO-EXEMPT (COORD 12-24): exempt only by exact type + counted db sha + measured value; the sha map comes from a file the caller gives
+    # (built_path / OT_KVHALO_BUILT, written by halo_check.py --write-built from the dbs being placed); no file / missing type / other sha = 4.0 rule
+    import os as _os
+    ok, bad, note = _HC.check(raw, built=_HC.load_built(built_path or _os.environ.get("OT_KVHALO_BUILT")))
     out = [f"FAIL KVHALO {t}: clock.die_bays_macro_halo_um = {v} (want {_HC.HALO_UM}; gen_phys default 2.0 um)" for t, v in bad]
-    out.append(f"LIST KVHALO {_HC.line(ok, bad, note)}")
+    out.append(f"LIST KVHALO {_HC.line(ok, bad, note)} [halo_check: {_HC.FILE_USED}]")
     return out if bad else []
 
 
@@ -3762,7 +3843,7 @@ def _check_unscoped(tree, plan, sidecar=None, asbuilt=None, compose_tree=None, b
         findings += check_rows(plan, baseline, proofs, rows_files)
     _pt.mark("GEOM")
     if "GEOM" not in skip:
-        findings += check_geom(plan, halo, strict_cores, baseline)
+        findings += check_geom(plan, halo, strict_cores, baseline, scope=_SCOPE)
     _pt.mark("COMPOSEDROP")
     if "COMPOSEDROP" not in skip and baseline:          # COMPOSE-GUARD-1124: baseline rows the plan silently lost (WARN, r703)
         sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -3984,6 +4065,9 @@ def _check_unscoped(tree, plan, sidecar=None, asbuilt=None, compose_tree=None, b
             findings += LPK.findings(_load(plan) or {}, plan, tree)
         except Exception as e:  # noqa: BLE001
             findings.append(f"WARN LATPKG not checked: {type(e).__name__}: {str(e)[:200]}")
+    _pt.mark("RELAYNAMES")
+    if "RELAYNAMES" not in skip and os.environ.get("OT_PRE_RELAYNAMES") != "off":      # RELAYNAMES 12-24 (COORD): the kit stops on a relay name / q net used twice, after the bind
+        findings += check_relay_names_types(_load(plan) or {}, _SCOPE)
     _pt.mark("RSTNAMES")
     if "RSTNAMES" not in skip:                           # RST-NAMES-1124: report only
         findings += rstnames_findings(tree, plan, rb or baseline)
@@ -4750,6 +4834,7 @@ def pre_record(plan, asbuilt, baseline, scope, skip, lines, seconds=None, tree=N
             "baseline": str(baseline) if baseline else None, "baseline_sha256": file_sha(baseline),
             "types": sorted(scope) if scope is not None else None, "skip": sorted({s.upper() for s in skip or ()}),
             "tools": str(Path(__file__).resolve().parent), "result": "FAIL" if fails else "PASS", "fails": fails, "warns": warns,
+            "geom_mode": next((x[5:] for x in lines if x.startswith("LIST GEOM-MODE ")), None),
             "advisories": sum(1 for x in lines if x.startswith("WARN ADV")), "seconds": seconds, "time": round(time.time()),
             "reset_forms": reset_forms_of(plan, scope), "crash_warn": os.environ.get("OT_PRE_CRASH_WARN") == "1"}
 
