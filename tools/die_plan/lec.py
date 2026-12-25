@@ -10050,8 +10050,8 @@ def ff_attr_check(L, out, rec, kit):
     surplus is a difference naming the cells."""
     g, t = read_ff_attrs(Path(str(out / "gold") + ".ffattr.rtlil")), read_ff_attrs(Path(str(out / "gate") + ".ffattr.rtlil"))
     if g is None or t is None:
-        rec["flop_attrs"] = "not checked (no ffattr dump: AIGs reused from an older lec.py)"
-        return []
+        # fail closed: never a verdict EQUIVALENT with the attributes unchecked (check() refuses such a reuse before)
+        raise Unproven("flop attributes not checked: the ffattr dump of gold / gate is missing (FLOP-ATTR-1)")
     keys = [k for k in L.matched if k.startswith("ff:")]
     diffs, classes, none = ff_attr_diff(g[0], t[0], keys)
     decl, derr = inserted_declaration(kit)
@@ -10073,7 +10073,7 @@ def ff_attr_check(L, out, rec, kit):
             diffs.append(dict(register=", ".join(sorted(names)[:6]) or cls, what=[cls + " (undeclared)"],
                               gold=f"{ng if cls.startswith('LOCK') else icg_g} in the RTL",
                               gate=f"{nt if cls.startswith('LOCK') else icg_t} in the netlist, kit declares "
-                                   f"{allowed} ({INSERTED_CELLS_FILE})"))
+                                   f"{allowed} (kit/{INSERTED_CELLS_FILE})"))
     rec["flop_attrs"] = dict(compared=len(keys) - none, unattributed=none, classes=classes, differ=diffs[:500],
                              n_differ=len(diffs), inserted_classes=classes_ins, declaration=decl,
                              declaration_error=derr, gold_latches=ng, gate_latches=nt,
@@ -10220,7 +10220,13 @@ def check(kit, netlist=None, out=None, gold_frontend=None, conflicts=1000, port_
         import hashlib as _hl
         stamp = _hl.sha256((out / "wrap_gold.v").read_bytes() + b"\0" + (out / "wrap_gate.v").read_bytes()).hexdigest()
         sf = out / "aig_inputs.sha256"
-        if reuse and all((out / f).is_file() for f in ("gold.aig", "gold.map", "gate.aig", "gate.map")) and \
+        # FLOP-ATTR-1: AIGs without the flop-attribute dumps (built by an older lec.py, or the dumps deleted) are not
+        # reused: they are re-derived, so a reuse run can never return EQUIVALENT without the attribute compare
+        reuse_ok = reuse and all((out / f).is_file() for f in ("gold.aig", "gold.map", "gate.aig", "gate.map",
+                                                                "gold.ffattr.rtlil", "gate.ffattr.rtlil"))
+        if reuse and not reuse_ok:
+            log.append("not reusing the AIGs: missing files (flop-attribute dumps from FLOP-ATTR-1 included)")
+        if reuse_ok and \
                 not (sf.is_file() and sf.read_text().strip() != stamp):
             log.append("reusing gold / gate AIGs")
             rec["aig_reuse"] = dict(stamp=stamp, stamped=sf.is_file())

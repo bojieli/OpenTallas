@@ -71,6 +71,23 @@ DUMP = """
     connect \\A n1
     connect \\Y n2
   end
+  cell $_DFF_P_ \\u.h$_DFF_P_.IQN$_DFF_P_
+    connect \\C n4
+  end
+  cell $_NOT_ $a3
+    connect \\A \\clk
+    connect \\Y n3
+  end
+  cell $_NOT_ $a4
+    connect \\A n3
+    connect \\Y n4
+  end
+  cell $_DFF_P_ \\u.d$_DFF_P_.IQN$_DFF_P_
+    connect \\C \\clk
+  end
+  cell $_DFF_N_ \\u.d$_DFF_N_.IQNN$_DFF_N_
+    connect \\C \\clk
+  end
 """
 
 
@@ -89,6 +106,8 @@ def test_dump_is_read_into_edge_and_async_classes(tmp_path):
     assert fl["ff:a"]["async"] == ("load",)
     # DFFLQN = $_DFF_P_ behind a $_NOT_ on CLK (through a buffer): falling edge; $_DFF_N_ behind it: rising again
     assert fl["ff:u.f"]["edge"] == "N" and fl["ff:u.g"]["edge"] == "P", fl
+    assert fl["ff:u.h"]["edge"] == "P", fl                  # NOT + NOT = the same edge, not a difference
+    assert "ff:u.d" not in fl, fl                           # one register key on two flops (IQN / IQNN): unattributed
     assert lat == [("\\l", "$_DLATCH_N_")]
     assert lec.read_ff_attrs(tmp_path / "missing") is None
 
@@ -118,6 +137,25 @@ def test_attribute_differences_name_the_register(g, t, what):
 def test_equal_attributes_are_clean(g, t):
     d, cls, none = lec.ff_attr_diff({"k": g}, {"k": t}, ["k"])
     assert d == [] and sum(cls.values()) == 1
+
+
+def test_duplicate_key_is_unattributed_not_compared(tmp_path):
+    fl, _ = _flops(tmp_path)
+    d, cls, none = lec.ff_attr_diff({"ff:u.d": _a("P")}, fl, ["ff:u.d"])
+    assert d == [] and none == 1 and cls == {}
+
+
+def test_double_clock_inversion_is_no_difference(tmp_path):
+    fl, _ = _flops(tmp_path)
+    d, cls, none = lec.ff_attr_diff({"ff:u.h": _a("P")}, fl, ["ff:u.h"])
+    assert d == [] and none == 0 and cls == {"P-edge no-async": 1}
+
+
+def test_missing_dump_is_unproven_not_a_pass(tmp_path):
+    class L:
+        matched = ["ff:a"]
+    with pytest.raises(lec.Unproven, match="not checked"):
+        lec.ff_attr_check(L(), tmp_path, {}, tmp_path)
 
 
 def test_unmatched_and_unattributed_registers_are_counted_not_compared():
@@ -237,6 +275,7 @@ def test_undeclared_inserted_latch_is_not_equivalent_and_named(tmp_path):
     assert rc == 1 and r["verdict"] == "NOT EQUIVALENT", r
     assert r["flop_attrs"]["inserted_classes"]["LOCKUP_LATCH_INSERTED"]["allowed"] is False, r
     assert "LOCKUP_LATCH_INSERTED (undeclared)" in json.dumps(r["flop_attrs"]["differ"]), r
+    assert "kit/lec_inserted_cells.json" in r["reason"], r["reason"]            # the reason names the declaration file
 
 
 @needs_image
@@ -262,8 +301,22 @@ def test_undeclared_inserted_clock_gate_copy_is_not_equivalent_and_named(tmp_pat
     assert rc == 1 and r["verdict"] == "NOT EQUIVALENT", r
     c = r["flop_attrs"]["inserted_classes"]["ICG_INSERTED"]
     assert c["n"] == 1 and c["declared"] == 0 and c["allowed"] is False and c["cells"] == ["u_dut.u_gb.u_icg_c1"], c
-    assert "ICG_INSERTED (undeclared)" in r["reason"], r
+    assert "ICG_INSERTED (undeclared)" in r["reason"] and "kit/lec_inserted_cells.json" in r["reason"], r["reason"]
     (k / lec.INSERTED_CELLS_FILE).write_text(json.dumps(dict(icg=1, reason="ot_ci_tree_gate_copy")))
     rc, r = _run(k)                                             # declared: a named, allowed class; verdict as before
     assert rc == 0 and r["verdict"] == "EQUIVALENT", r
     assert r["flop_attrs"]["inserted_classes"]["ICG_INSERTED"]["allowed"] is True, r
+
+
+@needs_image
+def test_reuse_without_the_dumps_rederives_them_and_still_compares(tmp_path):
+    k = _kit(tmp_path, "EDGE")
+    rc, r = _run(k)
+    assert rc == 1 and r["verdict"] == "NOT EQUIVALENT", r
+    for side in ("gold", "gate"):
+        (k / "lec" / f"{side}.ffattr.rtlil").unlink()               # AIGs of an older lec.py: no dumps
+    p = subprocess.run([sys.executable, str(HERE / "lec.py"), str(k), "--mem", "4", "--reuse"], capture_output=True,
+                       text=True, timeout=900)
+    r = json.loads((k / "lec" / "lec.json").read_text())
+    assert p.returncode == 1 and r["verdict"] == "NOT EQUIVALENT" and "ff:u_dut.r[0]" in json.dumps(r["flop_attrs"]), r
+    assert (k / "lec" / "gate.ffattr.rtlil").is_file() and "aig_reuse" not in r, r
