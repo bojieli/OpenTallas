@@ -44,16 +44,48 @@ def rel(tmp_path, monkeypatch):
     monkeypatch.setattr(B.E, "REPO", t)
     a = argparse.Namespace(plan=str(plan), asbuilt=str(nb / "asbuilt.json"), out=str(tmp_path / "out"), trial=False, cmd="bind", types=None)
     a.tree, a.nb, a.rel = t, nb, r
+    a.release_sha = sha(nb / "t29.release.json")
     return a
 
 
 def write(a, **kw):
     (a.nb / "t29.release.json").write_text(json.dumps({**a.rel, **kw}))
+    a.release_sha = sha(a.nb / "t29.release.json")
 
 
 def test_the_released_files_pass(rel, capsys):
     assert B._bind_release(rel) == 0
     assert "3 files checked" in capsys.readouterr().out
+    r = json.loads((Path(rel.out) / "bind_release.json").read_text())
+    assert r["verdict"] == "RELEASED" and r["release_sha256"] == rel.release_sha == r["named_sha256"] and r["content"] == rel.rel
+
+
+def test_the_release_file_itself_is_the_named_one(rel, monkeypatch, capsys):
+    good, rel.release_sha = rel.release_sha, "0" * 64
+    assert B._bind_release(rel) == 2 and "the bind command names" in capsys.readouterr().out
+    assert json.loads((Path(rel.out) / "bind_release.json").read_text())["verdict"] == "STOP"
+    rel.release_sha = None
+    assert B._bind_release(rel) == 2
+    rel.trial = True
+    assert B._bind_release(rel) == 0 and "not compared, no --release-sha" in capsys.readouterr().out
+    rel.trial = False
+    monkeypatch.setenv("OT_BIND_RELEASE_SHA", good)
+    assert B._bind_release(rel) == 0
+
+
+def test_moved_taps_are_no_finding_when_the_base_is_the_released_plan(rel, tmp_path, monkeypatch):
+    import plan_gate_pre as G
+    seen = []
+    monkeypatch.setattr(G, "check_taprebind", lambda p, b: seen.append(b) or ["X"])
+    skip = tuple(c for c in G.CLASSES if c != "TAPREBIND")
+    copy, other = tmp_path / "copy.json", tmp_path / "t28.json"
+    copy.write_text(Path(rel.plan).read_text())
+    other.write_text(json.dumps({"die": {"name": "s81"}, "partition_types": {}, "x": 1}))
+    run = lambda b: [x for x in G.check(rel.tree, rel.plan, asbuilt=rel.asbuilt, skip=skip, remap=b) if " TAPREBIND" in x[:15] or x == "X"]
+    assert run(str(copy)) == [f"LIST TAPREBIND 0 changed type(s): --remap-base {copy} is the plan itself"] and not seen
+    assert run(str(other)) == ["X"] and seen == [str(other)]            # another base is still compared
+    seen.clear()
+    assert run(None) == ["X"] and seen == [None]                        # no base at all: still "not checked"
 
 
 @pytest.mark.parametrize("change,word", [

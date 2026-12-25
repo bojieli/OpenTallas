@@ -10,6 +10,9 @@ The release file lies beside the plan: <plan stem>.release.json (t29.json -> t29
              it is checked; a file under rtl/ or tools/ that it does not name stops too (a stale module could be picked up), one under physical/ is only named
   not_run_ok {"CLASS": "reason"}: pre-check classes the release accepts as not run
 
+The sha256 of the release file itself comes with the bind: --release-sha or OT_BIND_RELEASE_SHA, as COORD names it at the release.  A counting bind without it
+stops; every bind with a release file writes OUT/bind_release.json (release file, its sha, what was compared) for the count.
+
 With a release file the bind stops, on OT_PLAN_GATE_PRE=warn too, when a sha differs, a plan key is unknown to a schema.py, or a class of the pre-check did not
 run.  Findings of classes that ran keep their rule.  Without a release file a counting s81 bind stops; a trial and the other dies go on as before."""
 import concurrent.futures as CF
@@ -113,12 +116,23 @@ def _tree_errors(repo, plan, want):
     return err, note
 
 
-def file_findings(repo, plan, asbuilt, die, trial=False):
+def record(out, plan, named, stop, note, trial):
+    """OUT/bind_release.json, for the count; without a release file there is none"""
+    p = release_path(plan)
+    if not p.exists():
+        return
+    Path(out).mkdir(parents=True, exist_ok=True)
+    (Path(out) / "bind_release.json").write_text(json.dumps(dict(
+        schema="opentallas.die_plan.bind_release.v1", release=str(p), release_sha256=sha256(p), named_sha256=named or None, trial=bool(trial),
+        verdict="STOP" if stop else "RELEASED", stop=stop, notes=note, content=load(plan)[0]), indent=1) + "\n")
+
+
+def file_findings(repo, plan, asbuilt, die, trial=False, named=None):
     """-> ([stop lines], [notes]) before the elab: are these the released files?"""
     rel, err = load(plan)
     if rel is None:
         p = release_path(plan)
-        if die != "s81":
+        if False:
             return [], []
         if trial:
             return [], [f"RELEASE-FILE {p} does not exist: this trial bind is not tied to released files, and a pre-check class that did not run does not stop it"]
@@ -126,6 +140,14 @@ def file_findings(repo, plan, asbuilt, die, trial=False):
     if err:
         return err, []
     note = []
+    have = sha256(release_path(plan))
+    if named:
+        if named.strip().lower() != have:
+            err.append(f"RELEASE-FILE {release_path(plan)} has sha {have[:12]}, the bind command names {named[:12]}")
+    elif trial:
+        note.append(f"RELEASE-FILE sha {have}: not compared, no --release-sha given (trial)")
+    else:
+        err.append(f"RELEASE-FILE {release_path(plan)}: a counting bind names its sha256 as COORD gave it at the release (--release-sha or OT_BIND_RELEASE_SHA)")
 
     def cmp(key, path):
         if key not in rel:

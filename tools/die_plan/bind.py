@@ -10118,13 +10118,15 @@ def _bind_release(a):
         die = (json.loads(Path(a.plan).read_text()).get("die") or {}).get("name")
     except (OSError, ValueError, AttributeError):
         die = None                                       # a plan that can't be read has its own message
-    stop, note = _BR.file_findings(E.REPO, a.plan, a.asbuilt, die, getattr(a, "trial", False) or _BR.is_trial())
+    trial, named = getattr(a, "trial", False) or _BR.is_trial(), getattr(a, "release_sha", None) or os.environ.get("OT_BIND_RELEASE_SHA")
+    stop, note = _BR.file_findings(E.REPO, a.plan, a.asbuilt, die, trial, named)
     if _BR.strict(a.plan):
         for var, bad in (("OT_PLAN_GATE_PRE", "off"), ("OT_TREE_PRECHECK", "off")):
             if os.environ.get(var) == bad:
                 stop.append(f"PRECHECK-NOT-RUN all of it: {var}=off is not allowed for a released plan")
     for x in note:
         print(f"bind: LIST {x}", flush=True)
+    _BR.record(a.out, a.plan, named, stop, note, trial)
     return _release_stop(a, stop)
 
 
@@ -10611,6 +10613,8 @@ def _main(argv=None):
                            help="s81: do not stop the bind on the torn svc words / misaligned svc nodes named in FILE (svc_arrival_check.torn_word_list: "
                                 "one exact word per line; any other one still stops); recorded in "
                                 "bind_report svc_arrival.override + bind_svc_arrival.json (env OT_ALLOW_TORN_WORDS=FILE)")
+            s.add_argument("--release-sha", metavar="SHA256",
+                           help="sha256 of the plan's release file as named at the release (env OT_BIND_RELEASE_SHA); see bind_release.py")
             s.add_argument("--trial", action="store_true",
                            help="a DO_NOT_COUNT bind (env OT_BIND_TRIAL=1), marked in OUT and in its kits: stale landing pads do not stop it "
                                 "(DO_NOT_COUNT_STALE_PADS.json); s81: nor does a torn word of its own slices in a scoped svc bind (DO_NOT_COUNT_TORN_WORDS.json)")
