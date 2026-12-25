@@ -5809,8 +5809,10 @@ def stb_common_exports(t):
         return []
     if spec is True:
         spec = {}
-    if not isinstance(spec, dict) or set(spec) - {"outlier_ps", "rehome_um", "max_ps", "scope", "offset_ps"}:
-        raise ValueError("clock.stb_common must be true or a dict of outlier_ps / rehome_um / max_ps / scope / offset_ps")
+    if not isinstance(spec, dict) or set(spec) - {"outlier_ps", "rehome_um", "max_ps", "scope", "offset_ps",
+                                                    "rounds", "cap_ports_re", "taps_equal", "fclk_min_ps", "port_hold_pad"}:
+        raise ValueError("clock.stb_common must be true or a dict of outlier_ps / rehome_um / max_ps / scope / offset_ps / "
+                         "rounds / cap_ports_re / taps_equal / fclk_min_ps / port_hold_pad")
     # STB-PERTAP 11-24: scope "tap" = outliers re-homed but each tap keeps its own target; offset_ps {port: ps} adds a
     # declared-arrival offset to that tap target (either scope).
     scope = spec.get("scope", "type")
@@ -5825,12 +5827,26 @@ def stb_common_exports(t):
     if offs:
         out.append("export OT_STB_PORT_OFFSETS = " + " ".join(f"{k}={float(v):g}" for k, v in sorted(offs.items())))
     for k, env, lo, hi in (("outlier_ps", "OT_STB_OUTLIER_PS", 0, 400), ("rehome_um", "OT_STB_REHOME_UM", 0, 600),
-                           ("max_ps", "OT_STB_COMMON_MAX_PS", 50, 2000)):
+                           ("max_ps", "OT_STB_COMMON_MAX_PS", 50, 2000), ("rounds", "OT_STB_ROUNDS", 1, 40),
+                           ("fclk_min_ps", "OT_STB_FCLK_MIN_PS", 0, 600)):
         if k in spec:
             v = spec[k]
             if isinstance(v, bool) or not isinstance(v, (int, float)) or not lo <= float(v) <= hi:
                 raise ValueError(f"clock.stb_common.{k} must be a number in [{lo}, {hi}]")
             out.append(f"export {env} = {float(v):g}")
+    # STB-TAPS-EQUAL 12-25 (opt-in keys, absent = no line): ring clock ports by pattern, equal taps, hold cells at named input ports
+    if spec.get("cap_ports_re"):
+        re.compile(spec["cap_ports_re"])
+        out.append("export OT_STB_CAP_PORTS_RE = " + spec["cap_ports_re"].replace("$", "$$"))
+    if (spec.get("taps_equal") or "fclk_min_ps" in spec) and spec.get("scope") != "tap":
+        raise ValueError("clock.stb_common.taps_equal / fclk_min_ps need scope \"tap\" (the hook reads them only there)")
+    if spec.get("taps_equal"):
+        out.append("export OT_STB_TAPS_EQUAL = 1")
+    if spec.get("port_hold_pad"):
+        ports = spec["port_hold_pad"]
+        if not isinstance(ports, list) or any(not re.fullmatch(r"[A-Za-z_][A-Za-z0-9_]*", str(x)) for x in ports):
+            raise ValueError("clock.stb_common.port_hold_pad must be a list of input port names")
+        out.append("export OT_PORT_HOLD_PAD = " + " ".join(ports))
     return out
 
 
@@ -7710,6 +7726,18 @@ def core_pg_grids(P, tn, macros, root=None, exclude=()):
               f"define_pdn_grid -macro -name {{{g}}} -instances {{{_pdn_inst_patterns(insts)}}} -voltage_domains {{CORE}} -halo {{{hs}}}",
               f"add_pdn_connect -grid {{{g}}} -layers {{{lo} {hi}}}"]
     return t
+
+
+# PDN-FAST-INSTS 12-25 (KVLEAF): define_pdn_grid -macro -instances runs one regexp over ALL instance names per pattern.  183
+# macros x 8.6 M instances took about an hour of the KV leaf's power grid step.  From this many patterns on, pdn.tcl first
+# sources pdn_fast_insts.tcl (direct lookup of literal names, same grids).  Kits with fewer patterns keep their bytes.
+PDN_FAST_INSTS_MIN = 50
+
+
+def pdn_fast_insts_head(pdn):
+    """the line put before a pdn.tcl text with many macro grid patterns, else ''"""
+    n = sum(ln.count("{^") for ln in pdn.splitlines() if ln.startswith("define_pdn_grid -macro "))
+    return "" if n < PDN_FAST_INSTS_MIN else f"source /work/pdn_fast_insts.tcl ;# PDN-FAST-INSTS: {n} macro patterns\n"
 
 
 def _fmt_um(v):
@@ -9972,7 +10000,7 @@ def write_type_kit(P, tn, out, rtl_files, util=0.5, proof=False, root=None, hold
     # placed, track-snapped and PG'd like any content macro); applied to the staged copy below, before kit_dly_lockup.
     import kit_dly_ram as _KDR
     dram_plan = (_KDR.plan_kit(rtl_files, t, type_pins(P, tn), clock_sites=tap_pins(P, tn))
-                 if _KDR.cfg_of(t) else {})
+                 if _KDR.cfg_of(t) or _KDR.has_strap_ring(t) else {})
     for _src, _chunks, _st, _cand in dram_plan.values():
         macros = list(macros) + _KDR.macros_of(_chunks)
     # A physical abstract alone leaves macro paths untimed and prevents load-driven
@@ -10131,7 +10159,7 @@ def write_type_kit(P, tn, out, rtl_files, util=0.5, proof=False, root=None, hold
     # staged bound RTL; the bound statement of a tail copy stays as a record line (tail_copies.tsv below).  Absent = nothing.
     if dram_plan:
         dram_rec = _KDR.apply_kit(kd / "rtl", dram_plan)
-        cells, bbs = _KDR.extra_sources()
+        cells, bbs = _KDR.extra_sources(t)
         _base = Path(root) if root else Path(__file__).resolve().parent.parent.parent
         for f in cells + [_CR.resolve(q, _base) for q in bbs]:
             if not Path(f).is_file():
@@ -10309,6 +10337,10 @@ def write_type_kit(P, tn, out, rtl_files, util=0.5, proof=False, root=None, hold
     if os.environ.get("OT_S81_SVC_LIVE_SITES") == "1":
         import s81_svc_live_sites
         pdn = s81_svc_live_sites.wrap_pdn(tn, pdn, enabled=True)
+    fast = pdn_fast_insts_head(pdn)
+    if fast:
+        pdn = fast + pdn
+        shutil.copyfile(Path(__file__).with_name("pdn_fast_insts.tcl"), kd / "pdn_fast_insts.tcl")
     if native_sram_paths:
         pdn = NSP.wrapper("pdn.tcl", pdn)
     (kd / "pdn.tcl").write_text(pdn)

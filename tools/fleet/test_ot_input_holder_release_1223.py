@@ -60,5 +60,5 @@ def test_a_release_names_a_path_not_a_prefix_of_a_name():
 
 def test_hold_reads_releases_next_to_paths_d(tmp_path):
     src = (Path(H.__file__)).read_text()
-    assert "want, gone = want_with_kits(want, kits, read_releases(rel_dir))" in src
+    assert "want, gone = want_with_kits(want, kits, read_releases(rel_dir)" in src
     assert '"releases.d")' in src
