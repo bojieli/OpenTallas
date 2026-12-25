@@ -149,6 +149,7 @@ RUNNER_VARS = {
     "OT_PINREG_PAD_TOL": "cts",
     "OT_PREGRT_FF_HOLD": "cts",
     "OT_PREGRT_HOLD_GUARD": "cts",
+    "OT_PREGRT_HOLD_CORE_LAUNCH": "cts",
     "OT_PREGRT_HOLD_PORT_MARGIN": "cts",
     "OT_PREGRT_HOLD_PORT_GROUP": "cts",
     "OT_PREGRT_HOLD_OUT_GROUP": "cts",
@@ -1220,7 +1221,7 @@ def _load_baseline(K):
 
 RT_ROOT = "/srv/opentallas-scratch2/claude/rt"
 TOOLS_MISSING = "KIT_TOOLS_MISSING"   # flow_fail class missing-module
-ROUTE_BINDING = ("route_bind.py", "route_digest.py", "route_geom.py", "route_rule.py", "post_edit_drc.py", "route_prehook.py")   # signoff.ROUTE_BINDING_BUNDLE: a run goes on without them
+ROUTE_BINDING = ("route_bind.py", "route_bind_need.py", "route_digest.py", "route_geom.py", "route_rule.py", "post_edit_drc.py", "route_prehook.py")   # signoff.ROUTE_BINDING_BUNDLE: a run goes on without them
 
 
 STAGE1_PG = ("pg_connectivity.py", "pg_connectivity.tcl")

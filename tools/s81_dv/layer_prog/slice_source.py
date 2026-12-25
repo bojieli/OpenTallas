@@ -149,14 +149,15 @@ def bare_names(defines):
 
 
 def xfin_stage_counts(defines):
-    """{'DLV': n, 'RLV': n} of the bare defines OT_S81DV_XF_DLV<n> (stages to the finish cores) and OT_S81DV_XF_RLV<n> (stages back),
+    """{'DLV': n, 'RLV': n, 'FLV': n} of the bare defines OT_S81DV_XF_DLV<n> (stages to the finish cores), OT_S81DV_XF_RLV<n> (stages back) and
+    OT_S81DV_XF_FLV<n> (stages on the cores' fault lines),
     1..8, None = absent.  Any other spelling, two values, a mutant or an unpriced finish-core define is refused, never priced as 0."""
     names = {n for n in bare_names(defines) if n.startswith('OT_S81DV_')}
     mutants = sorted(n for n in names if n.startswith('OT_S81DV_MUT_'))
     if mutants:
         raise ValueError('xfin mutant defines are test-only: ' + ', '.join(mutants))
     out = {}
-    for fam in ('DLV', 'RLV'):
+    for fam in ('DLV', 'RLV', 'FLV'):
         pre = 'OT_S81DV_XF_' + fam
         got = sorted(n for n in names if n.startswith(pre))
         if got and (len(got) != 1 or not re.fullmatch('[1-8]', got[0][len(pre):])):
@@ -174,7 +175,7 @@ def xfin_delivery_contract(source_root, manifest, bound_rtl=None):
 
     DLV = 1..8 (0 = the retired form) is the literal parameter or the define OT_S81DV_XF_DLV<n>, RLV = 0..8 the define OT_S81DV_XF_RLV<n>,
     die-wide or in the plan rows (bound_type_defines).  delivery_cycles = DLV + RLV (+ 1 for OT_S81DV_DLQ): rstd and the ENG totals leave by that count, the finish
-    faults without RLV (fault_cycles; ECQ moves them one more in ENG mode only, not included).  eng_extra_cycles = one each for OT_S81DV_EOQ and OT_S81DV_ECQ, on the ENG totals only.
+    faults without RLV and with FLV = 0..8 of OT_S81DV_XF_FLV<n> (fault_cycles = DLV + FLV; ECQ moves them one more in ENG mode only, not included).  eng_extra_cycles = one each for OT_S81DV_EOQ and OT_S81DV_ECQ, on the ENG totals only.
     All slices must agree: the norm results of the 16 slices share one static ring calendar, so a row that differs is a fault."""
     source_root = Path(source_root).resolve()
     _path, asbuilt, index, prefer = manifest_selection(source_root, manifest)
@@ -231,13 +232,13 @@ def xfin_delivery_contract(source_root, manifest, bound_rtl=None):
         raise ValueError('unsupported mixed instance overrides or xfin DLV outside 0..8')
     base = next(iter(cycles or {default}))
     stages = {}
-    for fam, default in (('DLV', base), ('RLV', 0)):
+    for fam, default in (('DLV', base), ('RLV', 0), ('FLV', 0)):
         every = default if wide[fam] is None else wide[fam]
         stages[fam] = common(f'OT_S81DV_XF_{fam}<n>', {k: every if c[fam] is None else c[fam] for k, c in counts.items()}) if counts else every
         for n in sorted({wide[fam], *(c[fam] for c in counts.values())} - {None}):
             if (fam, n) != ('DLV', 1):
                 has_form(f'OT_S81DV_XF_{fam}{n}')
-    return dict(delivery_cycles=stages['DLV'] + stages['RLV'] + dlq, fault_cycles=stages['DLV'] + dlq, eng_extra_cycles=eng,
+    return dict(delivery_cycles=stages['DLV'] + stages['RLV'] + dlq, fault_cycles=stages['DLV'] + stages['FLV'] + dlq, eng_extra_cycles=eng, fault_stages=stages['FLV'],
                 source=str(path.relative_to(source_root)),
                 source_sha256=hashlib.sha256(path.read_bytes()).hexdigest())
 

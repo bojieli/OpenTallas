@@ -4392,6 +4392,9 @@
         "minimum": 0,
         "maximum": 100
        },
+       "pregrt_hold_core_launch": {
+        "type": "boolean"
+       },
        "landing_origin_export_copy": {
         "type": "boolean"
        },
@@ -8056,6 +8059,14 @@
         },
         "unbuffer": {
          "type": "boolean"
+        },
+        "absent_ok": {
+         "type": "array",
+         "minItems": 1,
+         "items": {
+          "type": "string",
+          "minLength": 1
+         }
         },
         "clones": {
          "type": "array",
@@ -12190,6 +12201,9 @@
      "type": "number",
      "minimum": 0,
      "maximum": 100
+    },
+    "pregrt_hold_core_launch": {
+     "type": "boolean"
     }
    }
   },

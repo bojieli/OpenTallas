@@ -613,7 +613,7 @@ DOCKER_DEFAULT = os.environ.get("SIGNOFF_DOCKER") or "docker"
 SIGNOFF_BUNDLE = ("signoff.py", "sdc_lint.py", "face_guard.py", "io_hold_qualification.py", "pair_skew.tcl", "clock_family.tcl",
                   "kit_modes.py", "data_droop.py", "core_io_reference.py", "signoff_profile.py", "routed_tier_check.py",
                   "netlist_alias_check.py", "fwd_pad_check.py",
-                  "route_bind.py", "route_digest.py", "route_geom.py", "route_rule.py", "post_edit_drc.py",
+                  "route_bind.py", "route_bind_need.py", "route_digest.py", "route_geom.py", "route_rule.py", "post_edit_drc.py",
                   "route_prehook.py",
                   "drc_truth.py", "drc_truth_geo.py", "drc_truth_def.py", "kit_hooks_check.py",
                   # 12-07: MANDATORY in every kit copy (the stage-1 record cannot be written without the PG checker; 62 of 92 column kits
@@ -668,7 +668,7 @@ def _common_flow(source, name):
 
 # the route-binding family of SIGNOFF_BUNDLE.  A bundle copy needs all of it; a RUN without it (a kit whose signoff.py was refreshed
 # alone) goes on: the DRC verdict is the router's record and the record says it was not re-measured (bind_route)
-ROUTE_BINDING_BUNDLE = ("route_bind.py", "route_digest.py", "route_geom.py", "route_rule.py", "post_edit_drc.py", "route_prehook.py")
+ROUTE_BINDING_BUNDLE = ("route_bind.py", "route_bind_need.py", "route_digest.py", "route_geom.py", "route_rule.py", "post_edit_drc.py", "route_prehook.py")
 
 
 def signoff_bundle_sources(source=HERE, running=False):
