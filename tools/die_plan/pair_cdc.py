@@ -16,6 +16,7 @@ Only legal together with OT_PAIR_ELASTIC on both dies (the synchronised strobe l
 bind when the define is missing on the type or in the as-built manifest, and when the landing store's depth differs between the plan
 row (elastic_depth), the RTL as the bind elaborates it, and the two tools that judge the link.
 """
+import os
 import re
 import sys
 from pathlib import Path
@@ -157,6 +158,37 @@ def _boot_hold(text, bh):
     new = (f"    wire {q};\n    (* keep = \"true\" *) ot_pair_boot_hold #(.HOLD({bh.get('hold', 2048)})) {bh['inst']} (.clk(clk), .rst_n({bh['rst_n']}), "
            f".rom_rst_n({bh['rom_rst_n']}), .req_i({hit[0][1].strip()}), .go_o({q}));\n")
     return pat.sub(lambda m: new + m.group(1) + q + m.group(3), text)
+
+
+def unheld_links(text):
+    """-> ["instance (signal)"] of the links of a bound type whose host_boot_begin comes from anywhere but an ot_pair_boot_hold.
+    A constant is no request (link end without a host).  Comments are ignored, so a commented-out hold doesn't count."""
+    code = re.sub(r"//[^\n]*|/\*.*?\*/", "", text, flags=re.S)
+    held = set()
+    for m in re.finditer(r"\bot_pair_boot_hold\b[^;]*?\.go_o\(\s*([^()]+?)\s*\)", code, re.S):
+        held.add(m.group(1))
+    out = []
+    for stmt in code.split(";"):
+        m = re.search(r"\.host_boot_begin\(\s*([^()]*?)\s*\)", stmt)
+        if not m or m.group(1) in held or re.fullmatch(r"\{?\s*\d*'[bdh][0-9a-fA-F_]+\s*\}?|0", m.group(1)):
+            continue
+        inst = re.search(r"(\w+)\s*\(\s*\.", stmt)
+        out.append(f"{inst.group(1) if inst else '?'} ({m.group(1) or 'open'})")
+    return out
+
+
+def require_hold(die, tn, text, env=None):
+    """KV die: a type whose link takes the HOST's boot request without a hold loses its only epoch strobe when the ROM die is
+    still in reset.  -> None, or the warning of a trial bind that names the override; stops otherwise, full and scoped alike,
+    because kits are made from scoped binds."""
+    bare = unheld_links(text) if die == "qwen_kvsys" else []
+    if not bare:
+        return None
+    msg = (f"{tn}: {bare} starts the KV-ROM link without ot_pair_boot_hold; the epoch strobe goes out once and is lost while the ROM "
+           "die is in reset (add partition_types[T].pair_cdc.boot_hold)")
+    if (os.environ if env is None else env).get("OT_PAIR_NO_HOLD_TRIAL") == "1":
+        return msg + " -- OT_PAIR_NO_HOLD_TRIAL=1: trial, DO_NOT_COUNT"
+    raise PairCdcError(msg + "; a trial bind that is never counted may set OT_PAIR_NO_HOLD_TRIAL=1")
 
 
 def port_text(direction, name):

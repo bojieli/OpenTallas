@@ -6674,6 +6674,14 @@ class Binder:
                 text = pair_cdc.bind_text(text, t, self.ab, self.base)
             except pair_cdc.PairCdcError as exc:
                 raise BindError(f"pair_cdc {tn}: {exc}") from exc
+        import pair_cdc
+        try:          # KV die: the link's one epoch strobe must wait for the ROM die's reset
+            _w = pair_cdc.require_hold(self.plan["die"]["name"], tn, text)
+        except pair_cdc.PairCdcError as exc:
+            raise BindError(f"pair_cdc {exc}") from exc
+        if _w:
+            self.warns.append(_w)
+            print(f"bind: WARNING {_w}", flush=True)
         return text, pnames
 
     def default_domain(self, p):

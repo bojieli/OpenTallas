@@ -194,3 +194,30 @@ def test_the_binder_call_stops_when_the_define_selects_nothing(tmp_path):
         P.bind_text(B, t, {"rtl_roots": ["rtl"]}, tmp_path)
     leaf.write_text(leaf.read_text().replace(f"qkd_link {ports};", f"qkd_link {ports};\n`ifdef {P.DEFINE}\n    {P.Path(P.LAND_FILE).stem} u_l (.ck(ck));\n`endif"))
     assert "ot_pair_boot_hold" in P.bind_text(B, t, {"rtl_roots": ["rtl"]}, tmp_path)
+
+
+def test_a_kv_link_without_the_hold_stops():
+    with pytest.raises(P.PairCdcError, match="u_d2d_kv .*without ot_pair_boot_hold"):
+        P.require_hold("qwen_kvsys", "kv3_sys_c", B, {})
+    held = P.apply(B.replace("    ot_other #(.W(2)) u_other (.host_boot_begin(boot_q[0]), .clk(clk));\n", ""), {"boot_hold": BH})
+    assert P.require_hold("qwen_kvsys", "kv3_sys_c", held, {}) is None
+    # held by name only: the hold drives another net than the one the link takes
+    with pytest.raises(P.PairCdcError):
+        P.require_hold("qwen_kvsys", "kv3_sys_c", held.replace(".host_boot_begin(u_pair_boot_hold_go)", ".host_boot_begin(boot_q[0])"), {})
+    # commented out
+    with pytest.raises(P.PairCdcError):
+        P.require_hold("qwen_kvsys", "kv3_sys_c", "\n".join("// " + x if "ot_pair_boot_hold #" in x else x for x in held.split("\n")), {})
+
+
+def test_the_hold_check_leaves_other_dies_constants_and_named_trials_alone():
+    assert P.require_hold("qwen_compute", "t", B, {}) is None and P.require_hold("qwen_kvsys", "t", T, {}) is None
+    assert P.unheld_links(B.replace("boot_q[0])", "1'b0)")) == []
+    assert "DO_NOT_COUNT" in P.require_hold("qwen_kvsys", "t", B, {"OT_PAIR_NO_HOLD_TRIAL": "1"})
+    assert len(P.unheld_links(B)) == 2
+
+
+def test_the_binder_runs_the_hold_check_on_every_type():
+    """outside the `if t.get("pair_cdc")` branch: the missing row is exactly the case to catch"""
+    src = (P.Path(__file__).resolve().parent / "bind.py").read_text()
+    at = src.index('pair_cdc.require_hold(self.plan["die"]["name"], tn, text)')
+    assert src.count("pair_cdc.require_hold(") == 1 and src.rindex("\n        try:", 0, at) > src.rindex('if t.get("pair_cdc"):', 0, at)
