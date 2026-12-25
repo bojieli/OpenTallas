@@ -3117,11 +3117,11 @@ class Binder:
         # R8-ALL-MEMBERS 11-24: which table each member came from (an extra table owns the ids it lists)
         origin = {m["id"]: Path(f).name for m in js["members"]}
         self.r8_bad = []
-        table_plans = {Path(f).name: PTC.table_plan(js)}
+        table_plans = {Path(f).name: (PTC.table_plan(js), Path(f))}
         for xf in self.ab.get("land_r8_extra", []):
             xf = Path(xf) if Path(xf).is_absolute() else Path(self.base) / xf
             xj = json.loads(xf.read_text())
-            table_plans[xf.name] = PTC.table_plan(xj)
+            table_plans[xf.name] = (PTC.table_plan(xj), xf)
             xm = {m["id"]: m for m in xj["members"] if not m["id"].startswith("INNER:")}
             inner += [m for m in xj["members"] if m["id"].startswith("INNER:")]
             origin.update({m["id"]: xf.name for m in xj["members"]})
@@ -3144,7 +3144,8 @@ class Binder:
         for m in [*js["members"], *inner]:
             if PTC.pad_of(dict(m, rec_asbuilt=m.get("asbuilt"))) > 0:
                 padded[origin.get(m["id"])][self.cpart.get(cidx.get(m["sink"])) or m.get("sink_part")] += 1
-        self.r8_tables = [dict(table=n, plan_sha256=p, padded=dict(padded[n])) for n, p in table_plans.items()]
+        self.r8_tables = [dict(table=n, plan_sha256=p, file=str(x), sha256=hashlib.sha256(x.read_bytes()).hexdigest(), padded=dict(padded[n]))
+                          for n, (p, x) in table_plans.items()]
         st.update(mode="r8", table=str(f), table_sha=hashlib.sha256(Path(f).read_bytes()).hexdigest()[:16],
                   table_summary=js.get("summary", {}), members=0, stale=0, uncovered=0, excluded_bits=0,
                   r8_excluded=[], async_bits=0, table_exempt=js.get("exempt", []), table_bus=js.get("bus"),
@@ -7553,7 +7554,7 @@ def pad_table_stop(a, raw, out, B, plan_sha):
     import svc_arrival_check as SAC
     stop = PTC.finish(out, res, plan_sha, getattr(a, "trial", False) or SAC.trial_from_env())
     B.warns.extend(res["warn"])
-    B.pad_table_summary = dict(stop=len(res["stop"]), warn=len(res["warn"]), tables=res["tables"], record=PTC.RECORD, trial=bool(res["stop"]) and not stop)
+    B.pad_table_summary = dict(stop=len(res["stop"]), warn=len(res["warn"]), tables=res["tables"], no_plan=res["no_plan"], record=PTC.RECORD, trial=bool(res["stop"]) and not stop)
     word = "STOP" if stop else "DO_NOT_COUNT" if res["stop"] else None
     print(f"bind: PAD_TABLE {len(res['stop'])} finding(s) on types of this bind, {len(res['warn'])} warning(s); all in {out / PTC.RECORD}", flush=True)
     for w, lines in ((word, res["stop"]), ("WARNING", res["warn"])):
@@ -7561,6 +7562,9 @@ def pad_table_stop(a, raw, out, B, plan_sha):
             print(f"bind: {w} {ln}", flush=True)
         if len(lines) > 30:
             print(f"bind: {w} ... {len(lines) - 30} more", flush=True)
+    for t in res["no_plan"]:
+        print(f"bind: PAD_TABLE_NAMES_NO_PLAN {t['file']}: {t['padded_entries']} pad(s) on types of this bind; nobody can tell whether the table was made for this plan "
+              f"(write plan_binding.plan_sha256; this will stop a bind)", flush=True)
     if not stop:
         return None
     B.errors.extend(stop)

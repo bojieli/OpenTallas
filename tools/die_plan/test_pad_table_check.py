@@ -98,17 +98,27 @@ def test_own_types(asked, own):
 
 
 @pytest.mark.parametrize("sha, says", [(OLD, "was made for plan " + OLD), (None, "names no plan")])
-def test_a_table_for_another_plan_or_for_none_stops_where_it_pads(sha, says):
+def test_a_table_for_another_plan_or_for_none_stops_where_it_pads(sha, says, monkeypatch):
+    monkeypatch.setattr(P, "NO_PLAN_STOPS", True)
     r = check(tables=tab(sha, p0=5, p1=7))
     assert len(r["stop"]) == 1 and says in r["stop"][0] and SHA in r["stop"][0] and "5 of its entries" in r["stop"][0]
     r = check(tables=tab(sha, p1=7))
     assert not r["stop"] and says in r["warn"][0]
 
 
+def test_until_the_switch_a_table_without_a_plan_is_reported_with_its_count():
+    assert P.NO_PLAN_STOPS is False
+    r = check(tables=[dict(tab(None, p0=5, p1=7)[0], file="/x/pv.json", sha256="c" * 64)])
+    assert not r["stop"] and "5 of its entries" in r["warn"][0]
+    assert r["no_plan"] == [dict(table="pv.json", file="/x/pv.json", sha256="c" * 64, padded_entries=5, types=dict(kv3_pv=5))]
+    assert check([row(pad=3)], tables=tab(None))["stop"], "a stale pad stops with or without the switch"
+    assert not check(tables=tab(OLD))["no_plan"] and check(tables=tab(OLD))["stop"]
+
+
 def test_a_named_parent_plan_is_accepted_and_hides_no_entry():
     assert not check(tables=tab(OLD), parent=OLD)["stop"]
     assert check([row(pad=3)], tables=tab(OLD), parent=OLD)["stop"]
-    assert check(tables=tab(None), parent=None)["stop"]
+    assert check(tables=tab(None), parent=None)["no_plan"]
 
 
 def test_the_marker_reaches_the_kit(tmp_path):
@@ -218,7 +228,7 @@ def test_real_bind_fresh_stale_wrong_plan_and_trial(tmp_path):
 
 
 @real
-def test_real_bind_asks_every_extra_table_for_its_plan(tmp_path):
+def test_real_bind_asks_every_extra_table_for_its_plan(tmp_path, monkeypatch):
     plan = TB.plan_copy(tmp_path, "die_plan_lanes.json", TDP._plan_edit(tmp_path, extra=0))
     TB.name_plan(plan, tmp_path / "r8.json", tmp_path / "r8x.json")
     out = tmp_path / "o"
@@ -228,5 +238,9 @@ def test_real_bind_asks_every_extra_table_for_its_plan(tmp_path):
     padded = sum(m["pad"] > 0 for m in x["members"])
     assert padded
     (tmp_path / "r8x.json").write_text(json.dumps({k: v for k, v in x.items() if k != "plan_binding"}))
+    assert TB.run(plan, out, "bind") == 0
+    said = TB.report(out)["pad_table"]
+    assert said["stop"] == 0 and [(t["file"], t["padded_entries"]) for t in said["no_plan"]] == [(str(tmp_path / "r8x.json"), padded)]
+    monkeypatch.setattr(P, "NO_PLAN_STOPS", True)
     assert TB.run(plan, out, "bind") == 1
     assert [e for e in TB.report(out)["errors"] if "table r8x.json names no plan" in e and e.startswith("PAD_TABLE_STALE ts:") and f"; {padded} of its entries with pad > 0" in e]

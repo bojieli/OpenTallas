@@ -2,8 +2,10 @@
 table entry says, the bind leaves that pad out.  Since 12-06 the finding (R8_STALE, R8_UNCOVERED) is a latency advisory, so 30 KV pv binds went through with "errors 0",
 among them the routed kv3_pv_v7: its data may arrive before the header.
 
-    stop      an entry of a type this bind builds that was not used and whose pad is > 0, or whose needed pad is no longer the table's; a table made for another plan,
-              or naming none, that pads such a type
+    stop      an entry of a type this bind builds that was not used and whose pad is > 0, or whose needed pad is no longer the table's; a table made for another plan
+              that pads such a type
+    report    a table that pads such a type and names no plan: loud, with file and number of pads in the bind record (no_plan), not a stop until NO_PLAN_STOPS is
+              switched (COORD 12-25: after DIE-S81, DIE-KV and DIE-HEAD-QC deliver tables with the plan sha)
     warning   the same with pad 0 before and after (QC dvs_W5 rs_s, 25 -> 27)
     trial     bind.py --trial / OT_BIND_TRIAL=1: no stop; OUT/DO_NOT_COUNT_STALE_PADS.json marks the bind and its kits
 
@@ -15,6 +17,7 @@ import re
 from pathlib import Path
 
 CLASS = "PAD_TABLE_STALE"                  # not R8_*: latency_policy would make it an advisory
+NO_PLAN_STOPS = False                      # COORD's switch: True = a table that names no plan stops the bind like one of another plan
 MARKER = "DO_NOT_COUNT_STALE_PADS.json"
 RECORD = "bind_pad_tables.json"
 REFRESH = ("derive the tables on this plan and bind again (bind.py r8-prepass; land_r8_derive.py; extra tables: their own tool); "
@@ -88,7 +91,7 @@ def check(rows, tables, part_types, own, plan_sha, parent=None, needed=None):
     needed = needed or Needed(error="no derivation")
     ok = {str(x).lower() for x in (plan_sha, parent) if x}
     ours = lambda t: own is None or t == "?" or t in own      # noqa: E731
-    stop, warn, info, other = [], [], [], {}
+    stop, warn, info, other, no_plan = [], [], [], {}, []
     for t in tables:
         sha = t.get("plan_sha256")
         fresh = sha in ok
@@ -101,8 +104,10 @@ def check(rows, tables, part_types, own, plan_sha, parent=None, needed=None):
             if ours(tn):
                 by[tn] = by.get(tn, 0) + n
         why = f"was made for plan {sha}" if sha else "names no plan (plan_binding.plan_sha256)"
+        if by and not sha:
+            no_plan.append(dict(table=t["table"], file=t.get("file"), sha256=t.get("sha256"), padded_entries=sum(by.values()), types=by))
         for tn, n in sorted(by.items()):
-            stop.append(f"{CLASS} {tn}: table {t['table']} {why}, this bind reads {plan_sha}; {n} of its entries with pad > 0 land in {tn}")
+            (stop if sha or NO_PLAN_STOPS else warn).append(f"{CLASS} {tn}: table {t['table']} {why}, this bind reads {plan_sha}; {n} of its entries with pad > 0 land in {tn}")
         if not by:
             warn.append(f"{CLASS} table {t['table']} {why}, this bind reads {plan_sha}; none of its pads lands in a type of this bind")
     for r in rows:
@@ -121,7 +126,7 @@ def check(rows, tables, part_types, own, plan_sha, parent=None, needed=None):
     if other:
         warn.insert(0, f"{CLASS} {sum(n for n, _ in other.values())} stale entries land in types this bind does not build (entries, with pad > 0): "
                     + ", ".join(f"{t} {n} ({p})" for t, (n, p) in sorted(other.items())))
-    return dict(stop=stop, warn=warn, tables=info, other_types={t: dict(entries=n, padded=p) for t, (n, p) in sorted(other.items())})
+    return dict(stop=stop, warn=warn, tables=info, no_plan=no_plan, other_types={t: dict(entries=n, padded=p) for t, (n, p) in sorted(other.items())})
 
 
 def ranges(bits):
