@@ -11232,3 +11232,4 @@
 - 2026-12-24 23:44 PST FLEET epyc13 hourly: dockerd D-state 0 of 220 threads; io PSI avg10=28.47 avg60=32.29; load 171.48
 - 2026-12-24 23:48 PST FLEET hourly rt/current promotion: 4bdeebb22b2d -> 83b7e6034749 (rc 4); lanes that asked: STACK-TOOLS (9b4e183fc539), TOOL-CHECKS, KV-AREA-HUB
 - 2026-12-24 23:49 PST FLEET-FIX ALARM epyc7 root fs / free 154 GB < 160 GB (scratch3 is on /)
+- 2026-12-24 23:50 PST FLEET epyc8 disk 23:50 PST: 99% used, 102 GB free (posted on change only: bucket or >=15 GB step; last 131 GB): below 200 GB (advisory only: disk is not an admission limit, owner 12-13; nothing is stopped by this line)
