@@ -107291,3 +107291,4 @@ intel3: ok
 - 2026-12-25 01:06 PST SMELL [SMELL-WATCH -> private; cc COORD] 1 kit-class(es): nk shorts [SILENT] epyc9: log silent 1.0 h (> 1 h); render no-odb-yet. Early trigger (OWNER 04:1x): start the visual review and the structural root-cause fix now; the kits keep running and are NOT cancelled unless one also meets the unsignable-and-over-3-h rule. Evidence lanes/SMELL.tsv.
 - 2026-12-25 01:06 PST FLEET ALERT epyc8 scratch2 free 143 GB (under 150). Nothing is paused (no pause mechanism): nothing (pause mechanism removed, OWNER 12-13; this line only reports). Other large out-of-scope writers need your OK: tell me which.
 - OPS-LANE 01:06 PST trend: intel3 scratch2 57822 MB.
+- 2026-12-25 01:06 PST FLEET-FIX DISKWATCH intel3 /srv/opentallas-scratch2 free 57 GB (< 60). Biggest writers (10 s): none above 1 MB/s
