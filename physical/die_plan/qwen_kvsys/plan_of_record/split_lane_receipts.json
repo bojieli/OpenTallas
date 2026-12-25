@@ -181,10 +181,10 @@
    ]
   },
   "n30base": {
-   "sha256": "ddd1699af7ffcc7140eff6e3f7f92b03f3ac2f2428b93f02dabfcc8f63b5f273",
+   "sha256": "740decf77fb38d4da8eef4d1c2a8229bef9f2c782fbbd09f79375be4a068fab2",
    "payload_sha256": "98c19c8ff5e8e8e6616b9b9814475391d3e8c101687bc56de9f4d2eefeca8be1",
    "proof": {
-    "qkd_host_root_admission_obsx_bo1_c45": "interface-identical"
+    "qkd_ectl3_kiss_st_cols": "interface-identical"
    },
    "modules": [
     {
@@ -250,7 +250,7 @@
     {
      "module": "qkd_ectl3_kiss_st_cols",
      "file": "physical/die_plan/qwen_kvsys/cores/harden/ectlk_q/qkd_ectl3_kiss_st_cols.sv",
-     "sha256": "d008bfc70d05007c77ef1d2073831cc792854c7736fed7867fec4bbcc8594508"
+     "sha256": "3605dad2c94508f066e6953808ea614b0d71a5faa3b9041fc3bf3c5d0936319d"
     },
     {
      "module": "qkd_embgw_boot_s",
