@@ -107134,3 +107134,5 @@ intel3: ok
 - 2026-12-25 00:30 PST DIED [private] ot-run oth-ubuntu-1199552-1798187138 on loved-redfish: rc=4 after 267 s, ended 08:29:56, log /srv/opentallas-scratch2/claude/private/QC-SIGN-B/nk_r5/P1/submit.out, cmd: --hosts loved-redfish --strict-host --dir /srv/opentallas-scratch2/claude/private/QC-SIGN-B/nk_r5/P1/j --mem 44 --threads 24 --max-wait 7200 | class=NO-PATTERN cause=CHAIN_END
 - 2026-12-25 00:30 PST DISK-WARN epyc9 /srv/opentallas-scratch2: only 145 GB free (warning steps 150/100/75 GB, alert floor 50 GB) (cron disk_rate.py; read-only)
 - 2026-12-25 00:31 PST AUTO-EXPORT qwen_kvsys/kv3_head_eighth_e6 (spool intel2:/srv/opentallas-scratch2/claude/KV-SIGN/e6g/so_ctx/signoff.json) RTX-FULL-AGI-META qwen_kvsys/kv3_head_eighth_e6__ax_a1d45d7cb3 (full record rtx-pro, metadata+display AGIdock), ODB sha a1d45d7cb3e9, record 87b2fa41d431, TT 96.17 FF 7.32, INDEX rows on both
+- 00:31 DIE-QC epyc14 scratch2 free 261 GB, falling -311 GB/h, floor ETA n/a (not falling) h; exported 2004 tiles, region.odb deleted 1164
+- OPS-LANE 00:31 PST trend: intel3 scratch2 86712 MB.
