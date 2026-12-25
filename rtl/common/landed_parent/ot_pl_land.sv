@@ -39,10 +39,25 @@ module ot_pl_land_w #(
         for (s = 0; s < D; s = s + 1) begin : g_slot
             assign bank[s*W + c*CB +: CW] = cb[s*CW +: CW];
         end
+`ifdef OT_S81_LPL_MIDVLD
+        // SERDES-LPLC-MIDVLD-J9 (S81-MISC-SERDES-J9 11-23, opt-in; needs OT_S81_LPL_CHUNK): export the tag words of the
+        // MIDDLE chunk, not chunk 0.  All chunks restart from the same rsi edge, so every chunk's valid / epoch words are
+        // equal (see above); the middle source halves the vld broadcast reach to the far read chunks (t2 P2: chunk-0 vld
+        // -> g_ck[22] read o = 3 gates + 1050 ps of wire, TT -358).  0 cycles, same K, same reset age.
+        if (c == NCK / 2) begin : g_tag
+            assign epo = ce;
+`ifdef LPLC_MUT_MIDVLD
+            assign vld = cv & {{(D-1){1'b1}}, 1'b0};   // bench mutant: slot 0 never valid
+`else
+            assign vld = cv;
+`endif
+        end
+`else
         if (c == 0) begin : g_tag
             assign epo = ce;
             assign vld = cv;
         end
+`endif
     end endgenerate
 `else
     reg            rq;
