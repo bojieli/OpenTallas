@@ -28,11 +28,12 @@
 //       ARRIVES, not when its slot is next read
 //   [2] read of a slot that has not arrived (arrival LATER than the read date: slack exhausted, or frame lost)
 //   [3] overwrite: a frame lands on an entry that still holds an unread frame (duplicate slot, or more than D early)
-// Storage: D x FW payload flops (no reset), D x 6 tag flops, D present flops, 6 arrival-count flops.  D = OT_PAIR_ELASTIC_DEPTH (default 64 =
-// one entry per slot: no aliasing, the tag compare is then redundant and kept only as a check).
+// Storage: D x FW payload flops (no reset), D x 6 tag flops, D present flops, 6 arrival-count flops.  D = OT_PAIR_ELASTIC_DEPTH, default 16
+// since 2026-12-25 (link slack 5; no plan, bind or kit passes a value, so both dies build this default; the binder stops when
+// the plan row or the tools name another depth: tools/die_plan/pair_cdc.py).  64 = one entry per slot, no aliasing.
 // =====================================================================================================================
 `ifndef OT_PAIR_ELASTIC_DEPTH
- `define OT_PAIR_ELASTIC_DEPTH 64
+ `define OT_PAIR_ELASTIC_DEPTH 16
 `endif
 module ot_qwen_slot_land #(
     parameter integer FW=548, CW=16, PW=FW+19+CW, D=`OT_PAIR_ELASTIC_DEPTH

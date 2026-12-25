@@ -149,6 +149,7 @@ RUNNER_VARS = {
     "OT_PREGRT_FF_HOLD": "cts",
     "OT_PREGRT_HOLD_GUARD": "cts",
     "OT_PREGRT_HOLD_PORT_MARGIN": "cts",
+    "OT_PREGRT_HOLD_PORT_GROUP": "cts",
     "OT_PREGRT_HOLD_R2R_MARGIN": "cts",
     "OT_PREGRT_HOLD_R2R_CHUNK_BUFS": "cts",
     "OT_PREGRT_SKIP_SETUP_PS": "cts",
