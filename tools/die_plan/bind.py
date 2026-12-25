@@ -1658,6 +1658,18 @@ class Binder:
                 if not m:
                     self.errors.append(f"REWIRE_NO_TEMPLATE {cl}: {e['s']}.{e['sp']} -> {e['d']}.{e['dp']}")
                     continue
+                if e.get("bit_order"):
+                    # the same edge with its fields in another order: [[hi, lo], ...] of the SOURCE port, first pair = the top sink
+                    # bits.  Only on an as-built map that is still bit i -> bit i: a word already reordered must not be turned twice
+                    od = [b for hi, lo in e["bit_order"] for b in range(hi, lo - 1, -1)][::-1]
+                    if sorted(od) != list(range(int(e["bits"]))) or {i: v[0] for i, v in m.items()} != {i: i for i in range(int(e["bits"]))}:
+                        self.errors.append(f"REWIRE_ORDER {cl}: {e['s']}.{e['sp']} -> {e['d']}.{e['dp']}: bit_order names each of the "
+                                           f"{e['bits']} bits once and needs an as-built map bit i -> bit i (already reordered?)")
+                        continue
+                    if len({v[1] for v in m.values()}) != 1:
+                        self.errors.append(f"REWIRE_ORDER {cl}: {e['s']}.{e['sp']} -> {e['d']}.{e['dp']}: bits with different as-built stages")
+                        continue
+                    m = {i: (od[i], m[i][1]) for i in m}
                 if len(m) != e["bits"]:
                     self.errors.append(f"REWIRE_WIDTH {cl}: {e['s']}.{e['sp']} -> {e['d']}.{e['dp']}: template "
                                        f"{tmpl[0]['s'] if tmpl else 'beside'}->{tmpl[0]['d'] if tmpl else ''} maps "

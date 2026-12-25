@@ -232,6 +232,32 @@ def test_rewires_swap(tmp_path):
     assert verify(out)["verdict"] == "PASS"
 
 
+def test_rewires_bit_order(tmp_path):
+    """bit_order: the same edge with its fields in another order.  Stops when the order misses or repeats a bit, and when the
+    as-built netlist already carries the word reordered (it must not be turned twice)"""
+    e = {"s": "p0.u_b", "sp": "o", "d": "snk", "dp": "d0", "bits": 8}
+
+    def go(name, order, die=lambda t: t):
+        w = tmp_path / name
+        shutil.copytree(EX, w / "src")
+        (w / "src" / "die.v").write_text(die((EX / "die.v").read_text()))
+        (w / "rw.json").write_text(json.dumps({"classes": {"order": {"removed": [e], "added": [dict(e, bit_order=order)]}}}))
+        p = json.loads((EX / "die_plan.json").read_text())
+        p["asbuilt"].update(base=str(w / "src"), rewires={"file": str(w / "rw.json"), "classes": ["order"]})
+        (w / "die_plan.json").write_text(json.dumps(p))
+        return run(w / "die_plan.json", w / "o", "elab", "bind", "verify"), w / "o"
+    rc, out = go("good", [[2, 0], [7, 3]])
+    assert rc == 0, report(out)["errors"][:5]
+    sinks = json.loads((out / "bind_sinks.json").read_text())
+    assert [sinks[f"snk.d0[{i}]"][1] for i in range(8)] == [f"p0.u_b.o[{b}]" for b in (3, 4, 5, 6, 7, 0, 1, 2)]
+    assert verify(out)["verdict"] == "PASS"
+    turned = lambda t: t.replace(".d0(y0)", ".d0({y0[2:0], y0[7:3]})")
+    assert turned((EX / "die.v").read_text()) != (EX / "die.v").read_text()
+    for name, order, die in (("short", [[7, 3]], str), ("repeated", [[7, 3], [7, 5]], str), ("twice", [[2, 0], [7, 3]], turned)):
+        rc, out = go(name, order, die)
+        assert rc != 0 and any("REWIRE_ORDER" in x for x in report(out)["errors"]), name
+
+
 def test_die_io_and_kept_source_leaf(tmp_path):
     """die IO pads become bound-top inputs routed to the partitions that read them (io_<pad>); a source rule with
     keep_leaf instantiates the source (here the clock receiver) as a leaf of its partition while its clock output

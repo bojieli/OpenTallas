@@ -29363,6 +29363,181 @@
      }
     }
    ]
+  },
+  "astk_aq_order": {
+   "note": "KV-HUB-HGI 12-25: the fan sends aq = {start, T 14, layer 6, q valid, beat 6, data 512} (top bit first), the stack control reads {data 512, beat 6, q valid, layer 6, T 14, start}. Wiring only: same registers, same pins. Found by KV-HG: 0 of 8 stack starts arrive without it, 8 of 8 with it.",
+   "removed": [
+    {
+     "s": "seq__g_fan_0__u_fan",
+     "sp": "aq",
+     "d": "astk_WS__u_strip_u_strip_u_ctl",
+     "dp": "aq",
+     "bits": 540,
+     "n": 1
+    },
+    {
+     "s": "seq__g_fan_1__u_fan",
+     "sp": "aq",
+     "d": "astk_WN__u_strip_u_strip_u_ctl",
+     "dp": "aq",
+     "bits": 540,
+     "n": 1
+    },
+    {
+     "s": "seq__g_fan_2__u_fan",
+     "sp": "aq",
+     "d": "astk_ES__u_strip_u_strip_u_ctl",
+     "dp": "aq",
+     "bits": 540,
+     "n": 1
+    },
+    {
+     "s": "seq__g_fan_3__u_fan",
+     "sp": "aq",
+     "d": "astk_EN__u_strip_u_strip_u_ctl",
+     "dp": "aq",
+     "bits": 540,
+     "n": 1
+    }
+   ],
+   "added": [
+    {
+     "s": "seq__g_fan_0__u_fan",
+     "sp": "aq",
+     "d": "astk_WS__u_strip_u_strip_u_ctl",
+     "dp": "aq",
+     "bits": 540,
+     "n": 1,
+     "bit_order": [
+      [
+       511,
+       0
+      ],
+      [
+       517,
+       512
+      ],
+      [
+       518,
+       518
+      ],
+      [
+       524,
+       519
+      ],
+      [
+       538,
+       525
+      ],
+      [
+       539,
+       539
+      ]
+     ]
+    },
+    {
+     "s": "seq__g_fan_1__u_fan",
+     "sp": "aq",
+     "d": "astk_WN__u_strip_u_strip_u_ctl",
+     "dp": "aq",
+     "bits": 540,
+     "n": 1,
+     "bit_order": [
+      [
+       511,
+       0
+      ],
+      [
+       517,
+       512
+      ],
+      [
+       518,
+       518
+      ],
+      [
+       524,
+       519
+      ],
+      [
+       538,
+       525
+      ],
+      [
+       539,
+       539
+      ]
+     ]
+    },
+    {
+     "s": "seq__g_fan_2__u_fan",
+     "sp": "aq",
+     "d": "astk_ES__u_strip_u_strip_u_ctl",
+     "dp": "aq",
+     "bits": 540,
+     "n": 1,
+     "bit_order": [
+      [
+       511,
+       0
+      ],
+      [
+       517,
+       512
+      ],
+      [
+       518,
+       518
+      ],
+      [
+       524,
+       519
+      ],
+      [
+       538,
+       525
+      ],
+      [
+       539,
+       539
+      ]
+     ]
+    },
+    {
+     "s": "seq__g_fan_3__u_fan",
+     "sp": "aq",
+     "d": "astk_EN__u_strip_u_strip_u_ctl",
+     "dp": "aq",
+     "bits": 540,
+     "n": 1,
+     "bit_order": [
+      [
+       511,
+       0
+      ],
+      [
+       517,
+       512
+      ],
+      [
+       518,
+       518
+      ],
+      [
+       524,
+       519
+      ],
+      [
+       538,
+       525
+      ],
+      [
+       539,
+       539
+      ]
+     ]
+    }
+   ]
   }
  }
 }
