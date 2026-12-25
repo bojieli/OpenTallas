@@ -107683,3 +107683,13 @@ intel3: ot-disk-autoprune.service
 - 2026-12-25 02:23 PST DIED [SVC-LO-B] ot-run oth-ubuntu-1264134-1798194147 on civil-redfish: rc=1 after 68 s, ended 10:23:29, log /srv/opentallas-scratch2/claude/SVC-LO-T2T5/st/t5_a8.log, cmd: --mem 16 --threads 2 --hosts epyc10 --strict-host --dir /srv/opentallas-scratch2/claude/SVC-LO-T2T5/st -- env BOX=1 bash /srv/opentallas-scr | class=TOOL-TRACEBACK cause=OT-RUN-EVIDENCE ./t5_a8.log: FileExistsError: [Errno 17] File exists: '/srv/opentallas-scratch2/claude/SVC-LO- | evidence=./t5_a8.log: CORETAP u_rsv.u_att.u_eng.g_t[1].g_ts.u_t.u_hc.g_h[7].u_c.clk 403 -> 0 [2705.388, 803.76] [2456.99, 958.5] ./t5_a8.log: Traceback (most recent call last): ./t5_a8.log: File "/srv/opentallas-scratch2/claude/SVC-LO-T2T5/st/a2/asm.py", line 16, in <module> ./t5_a8.log: json.dump(P,open(o,'
 - 2026-12-25 02:25 PST NEEDS-ACTION [UNCOUNTED-SIGNED -> COORD + ? owner] ?/ot_qwen_tp8_pv_join_t signed but not counted for 2.8 h: missing gate export (set aside: record 648efa774adc4a98 is not in the INDEX although its database is (ledger skip); not dropped as "already exported": /srv/opentallas-scratch2/claud); table lanes/UNCOUNTED-SIGNED.md
 - 2026-12-25 02:25 PST NEEDS-ACTION [UNCOUNTED-SIGNED -> COORD + ? owner] ?/qkd_hr_cdc_ch signed but not counted for 2.7 h: missing gate export (set aside: record 46cc9e0ef74c5f96 is not in the INDEX although its database is (ledger skip); not dropped as "already exported": /srv/opentallas-scratch2/claud); table lanes/UNCOUNTED-SIGNED.md
+- 2026-12-25 02:25 PST FLEET disk hourly (scratch2 used%, avail): epyc8 97% 284G; epyc14 97% 279G; epyc9 98% 175G; epyc10 98% 172G; epyc7 98% 207G; intel3 97% 126G;
+# UNIT-FAIL 2026-12-25 02:25:01 (hourly; failed systemd user/system units per live host)
+intel2: count-hourly-hub.service,ff-watch.service
+epyc7: ok
+epyc8: ok
+epyc9: ok
+epyc10: ok
+epyc13: ok
+epyc14: ok
+intel3: ok
