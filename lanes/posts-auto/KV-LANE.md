@@ -135,3 +135,5 @@
   [filed under] KV-LANE: KV-HG stood down (chain KV-HG > KV-LANE)
 - 2026-12-25 04:22 PST DIED [KV-HG] ot-run otrun-loved-redfish-513478 on loved-redfish: rc=78 after 8 s, ended 12:21:58, log /srv/opentallas-scratch2/claude/KV-HG/bench_ectl/build43.out, cmd: --hosts epyc7 --strict-host --dir /srv/opentallas-scratch2/claude/KV-HG/bench_ectl --mem 100 --threads 12 -- bash /srv/opentallas-scratch2/c | class=NOT-RUN cause=NOT-RUN SETUP: NOT-RUN SETUP missing input /srv/opentallas-scratch2/claude/KV-HG/bench_ectl/b43
   [filed under] KV-LANE: KV-HG stood down (chain KV-HG > KV-LANE)
+- 2026-12-25 04:44 PST DONE [KV-HG] ot-run oth-ubuntu-1338823-1798202439 on loved-redfish: rc=0 after 234 s, ended 12:44:23, log /srv/opentallas-scratch2/claude/KV-HG/bench_ectl/mk.out, cmd: --hosts epyc7 --strict-host --dir /srv/opentallas-scratch2/claude/KV-HG/bench_ectl --mem 40 --threads 24 -- bash /srv/opentallas-scratch2/cl
+  [filed under] KV-LANE: KV-HG stood down (chain KV-HG > KV-LANE)
