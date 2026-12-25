@@ -136,6 +136,13 @@ def apply(text, row):
     return text
 
 
+def bind_text(text, t, ab, base):
+    """the binder's one call for a type row T with pair_cdc: the store checks on the sources the bind selects, then the cells"""
+    users = store_users(text, base, ab.get("rtl_roots", ["rtl"]), ab.get("files", []), ab.get("prefer", []))
+    check_store(t["pair_cdc"], t.get("verilog_defines"), ab.get("defines"), base, users)
+    return apply(text, t["pair_cdc"])
+
+
 def _boot_hold(text, bh):
     q = bh["inst"] + "_go"
     if re.search(r"\b" + re.escape(q) + r"\b", text) or re.search(r"\b" + re.escape(bh["inst"]) + r"\b", text):
