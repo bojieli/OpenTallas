@@ -10111,6 +10111,39 @@ def _landremap_prev(a, G):
         return [f"WARN LANDREMAP previous-bind baseline {prev} unreadable: {e}"]
 
 
+def _bind_release(a):
+    """BIND-RELEASE 12-25 (bind_release.py): a released plan is bound on exactly the released files -> rc"""
+    import bind_release as _BR
+    try:
+        die = (json.loads(Path(a.plan).read_text()).get("die") or {}).get("name")
+    except (OSError, ValueError, AttributeError):
+        die = None                                       # a plan that can't be read has its own message
+    trial, named = getattr(a, "trial", False) or _BR.is_trial(), getattr(a, "release_sha", None) or os.environ.get("OT_BIND_RELEASE_SHA")
+    stop, note = _BR.file_findings(E.REPO, a.plan, a.asbuilt, die, trial, named)
+    if _BR.strict(a.plan):
+        for var, bad in (("OT_PLAN_GATE_PRE", "off"), ("OT_TREE_PRECHECK", "off")):
+            if os.environ.get(var) == bad:
+                stop.append(f"PRECHECK-NOT-RUN all of it: {var}=off is not allowed for a released plan")
+    for x in note:
+        print(f"bind: LIST {x}", flush=True)
+    _BR.record(a.out, a.plan, named, stop, note, trial)
+    return _release_stop(a, stop)
+
+
+def _release_stop(a, stop):
+    for x in stop:
+        print(f"bind: STOP {x}", flush=True)
+    if not stop:
+        return 0
+    try:
+        Path(a.out).mkdir(parents=True, exist_ok=True)
+        (Path(a.out) / "BIND_RELEASE_REFUSED.txt").write_text("\n".join(stop) + "\n")
+    except OSError:
+        pass
+    print(f"bind: REFUSED by the release check ({len(stop)} finding(s); OT_PLAN_GATE_PRE=warn does not lift it; bind_release.py says what the file beside the plan holds)")
+    return 2
+
+
 def _tree_precheck(a):
     """PRE-SCHEMA-KEYS 11-24 (S81-ALLFIX-INT 09:34, COORD 10:5x: three S81 forks died at elab on a stale schema.py / missing source
     folders, found hours in).  tree_precheck.py runs FIRST, before the elab, in seconds: plan keys vs the gate tree AND this launch rt
@@ -10124,7 +10157,8 @@ def _tree_precheck(a):
         lines = _TP.findings(str(E.REPO), a.plan, asbuilt=a.asbuilt, out=a.out, rt=str(Path(__file__).resolve().parents[2]))
     except Exception as e:  # noqa: BLE001 - report only
         print(f"bind: TREE-PRECHECK not run: {type(e).__name__}: {str(e)[:200]}")
-        return 0
+        import bind_release as _BR
+        return _release_stop(a, [f"PRECHECK-NOT-RUN TREE-PRECHECK: {type(e).__name__}: {str(e)[:200]}"]) if _BR.strict(a.plan) else 0
     try:
         import plan_gate_pre as _G
         raw = _G._load(a.plan)
@@ -10149,6 +10183,9 @@ def _tree_precheck(a):
     if stop and os.environ.get("OT_PLAN_GATE_PRE", "refuse") not in ("warn", "off"):
         print(f"bind: REFUSED before the elab: {stop}", flush=True)
         return 2
+    import bind_release as _BR
+    if _BR.strict(a.plan):                               # BIND-RELEASE 12-25: on warn too
+        return _release_stop(a, _BR.incomplete(a.plan, lines + ([stop] if stop else [])))
     return 0
 
 
@@ -10159,13 +10196,15 @@ def _plan_gate_pre(a):
     `bind` after `elab` of the same plan and tools skip the repeat. An explicit OT_PLAN_GATE_SKIP=RELAYSINK skips that
     preflight class. It never changes strict bind or EMIT. Returns 0 or the exit code to refuse with."""
     mode = os.environ.get("OT_PLAN_GATE_PRE", "refuse")
+    import bind_release as _BR
+    strict = _BR.strict(a.plan)                          # BIND-RELEASE 12-25: a class that did not run stops, on warn too
     if mode == "off":
         return 0
     try:
         import plan_gate_pre as G
     except ImportError:
         print("bind: plan_gate_pre.py not in this tree, pre-bind closure check skipped")
-        return 0
+        return _release_stop(a, ["PRECHECK-NOT-RUN all of it: plan_gate_pre.py is not in this tree"]) if strict else 0
     base = os.environ.get("OT_PLAN_GATE_BASELINE") or None
     outline_scope = only_types_requested()
     requested = set(re.split(r"[,\s]+", os.environ.get("OT_PLAN_GATE_SKIP", "").upper()))
@@ -10195,6 +10234,8 @@ def _plan_gate_pre(a):
     wkey = _pg_warn_key(a, key, G, mode) if key and mode == "warn" else None
     try:
         st = json.loads(stamp.read_text())
+        if strict and st.get("complete") is not True:
+            raise ValueError("the first run did not record that every class ran")
         if key and st.get("key") == key and st.get("result", "pass") == "pass":
             return 0
         if wkey and st.get("result") == "warn" and st.get("wkey") == wkey:
@@ -10208,7 +10249,7 @@ def _plan_gate_pre(a):
     printed = []
     rec_fails = []
     # Scope applies only to outline findings. Other PRE classes still need whole-plan evidence.
-    reuse = _pre_record_find(a, base, G, skip, allow_scoped=False)
+    reuse = None if strict else _pre_record_find(a, base, G, skip, allow_scoped=False)      # a record does not say which classes ran
     if reuse:
         # PRE-REUSE-1125 (FLOW-0930 F-18): a standalone PRE of this exact plan / as-built / baseline ran: take its findings and run
         # only the classes that read this bind's own elab (ELAB_CLASSES), instead of the whole PRE again
@@ -10232,8 +10273,11 @@ def _plan_gate_pre(a):
                      toolstale_level="WARN", abspath_level="warn", **_kw)      # ABSPATH-1122: a bind warns, G0 / compose refuse
     except (OSError, ValueError) as e:
         print(f"bind: plan_gate_pre could not read its inputs: {e}")
+        if strict:
+            return _release_stop(a, [f"PRECHECK-NOT-RUN all of it: {type(e).__name__}: {e}"])
         return 0 if mode == "warn" else 2
     fs = rec_fails + list(fs)
+    gaps = _BR.incomplete(a.plan, fs, os.environ.get("OT_PLAN_GATE_SKIP", ""))
     if outline_scope and hasattr(G, "scope_outline_findings"):
         names = json.loads(Path(a.plan).read_text()).get("partition_types") or {}
         selected = only_types_select(names, names)
@@ -10242,6 +10286,10 @@ def _plan_gate_pre(a):
     for x in fs:
         print(f"bind: plan_gate_pre {x}")
         printed.append(f"bind: plan_gate_pre {x}")
+    if gaps and strict:
+        return _release_stop(a, gaps)
+    if gaps:
+        print(f"bind: LIST PRECHECK-INCOMPLETE {len(gaps)} finding(s), no stop without a release file: {gaps[0]}")
     if fails and mode != "warn":
         print(f"bind: REFUSED by plan_gate_pre ({len(fails)} findings; OT_PLAN_GATE_PRE=warn or off to override, "
               f"tools/die_plan/plan_gate_pre.py check --tree . --plan {a.plan} to re-run)")
@@ -10260,13 +10308,13 @@ def _plan_gate_pre(a):
     if not fails and key:
         try:
             Path(a.out).mkdir(parents=True, exist_ok=True)
-            stamp.write_text(json.dumps({"key": key, "result": "pass"}) + "\n")
+            stamp.write_text(json.dumps({"key": key, "result": "pass", "complete": not gaps}) + "\n")
         except OSError:
             pass
     elif fails and wkey:                      # BIND-SPEED-1124: warn mode went on past FAIL findings: keep them for a same-input rerun
         try:
             Path(a.out).mkdir(parents=True, exist_ok=True)
-            stamp.write_text(json.dumps({"key": key, "result": "warn", "wkey": wkey, "lines": printed}) + "\n")
+            stamp.write_text(json.dumps({"key": key, "result": "warn", "wkey": wkey, "lines": printed, "complete": not gaps}) + "\n")
         except OSError:
             pass
     return 0
@@ -10399,7 +10447,8 @@ def _plan_gate_pre_start(a):
                 print(f"bind: plan_gate_pre crashed: {type(e).__name__}: {e}", flush=True)
             except BaseException:                        # noqa: BLE001
                 pass
-            rc = 0 if os.environ.get("OT_PLAN_GATE_PRE") == "warn" else 2
+            import bind_release
+            rc = 0 if os.environ.get("OT_PLAN_GATE_PRE") == "warn" and not bind_release.strict(a.plan) else 2
         finally:
             try:
                 sys.stdout.flush()
@@ -10564,6 +10613,8 @@ def _main(argv=None):
                            help="s81: do not stop the bind on the torn svc words / misaligned svc nodes named in FILE (svc_arrival_check.torn_word_list: "
                                 "one exact word per line; any other one still stops); recorded in "
                                 "bind_report svc_arrival.override + bind_svc_arrival.json (env OT_ALLOW_TORN_WORDS=FILE)")
+            s.add_argument("--release-sha", metavar="SHA256",
+                           help="sha256 of the plan's release file as named at the release (env OT_BIND_RELEASE_SHA); see bind_release.py")
             s.add_argument("--trial", action="store_true",
                            help="a DO_NOT_COUNT bind (env OT_BIND_TRIAL=1), marked in OUT and in its kits: stale landing pads do not stop it "
                                 "(DO_NOT_COUNT_STALE_PADS.json); s81: nor does a torn word of its own slices in a scoped svc bind (DO_NOT_COUNT_TORN_WORDS.json)")
@@ -10596,6 +10647,10 @@ def _main(argv=None):
     if getattr(a, "types", None):
         os.environ["OT_BIND_ONLY_TYPES"] = a.types
     if a.cmd in ("elab", "bind", "all") and getattr(a, "plan", None):
+        if "PYTEST_CURRENT_TEST" not in os.environ or os.environ.get("OT_TEST_BIND_RELEASE") == "1":
+            _rc = _bind_release(a)
+            if _rc:
+                return _rc
         _rc = _tree_precheck(a)    # PRE-SCHEMA-KEYS 11-24: SCHEMA-KEYS / TREE-SOURCES / TREE-FRESH before the elab
         if _rc:
             return _rc

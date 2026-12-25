@@ -253,3 +253,19 @@ def test_schema_takes_start_out():
     jsonschema.validate({"elastic_depth": 16, **SO}, s)
     with pytest.raises(jsonschema.ValidationError):
         jsonschema.validate({"elastic_depth": 16, "start_out": {"inst": "u"}}, s)
+
+
+def test_the_binder_call_checks_pad_and_face(tmp_path):
+    """without these two calls in bind_text a missing pad or an old face would only show up in the kit"""
+    (tmp_path / P.LAND_FILE).parent.mkdir(parents=True)
+    (tmp_path / P.LAND_FILE).write_text((ROOT / P.LAND_FILE).read_text())
+    f = tmp_path / "rtl" / "face.sv"
+    src = "module qfd_face (ck, rst_n, fault%s);\n  input ck, rst_n;\n  output fault;%s\n`ifdef OT_PAIR_ELASTIC\n  ot_qwen_slot_land u_l (.ck(ck));\n`endif\nendmodule\n"
+    f.write_text(src % ("", ""))
+    t = {"verilog_defines": ON, "pads": PAD, "pair_cdc": {"elastic_depth": 16, **SO}}
+    with pytest.raises(P.PairCdcError, match="no output boot_ok_o"):
+        P.bind_text(F, t, {"rtl_roots": ["rtl"]}, tmp_path)
+    f.write_text(src % (", boot_ok_o", "\n  output boot_ok_o;"))
+    assert "ot_qc_start_out u_qc_start" in P.bind_text(F, t, {"rtl_roots": ["rtl"]}, tmp_path)
+    with pytest.raises(P.PairCdcError, match="has the row but not the pad"):
+        P.bind_text(F, {**t, "pads": []}, {"rtl_roots": ["rtl"]}, tmp_path)
