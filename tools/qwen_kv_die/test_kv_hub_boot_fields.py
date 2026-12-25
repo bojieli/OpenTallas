@@ -129,3 +129,27 @@ def test_die_cfg_image_carries_the_values():
     full = J.die_cfg_image(a, a, a, [0] * 43, 1, ages=[0] * 19, hub_values=v)
     assert [w & ((1 << 40) - 1) for w in full[:-1]] == plain[:-1] and full[-1] == plain[-1]
     assert [w >> 40 for w in full[:-1]] == F.pack(v)
+
+
+def _n30(**kw):
+    from tools.qwen_kv_die import kv_static_programme as C
+    v = dict(fr_ofs=-173, d_qk=38, d_rl=340, pv_result_extra=245, f_dly=55, pv_lag=149, astk_zb_add=133, exp_add=70, pv_floor=True, astk_law=C.astk_law(),
+             service_end_hub=1777 + 862)
+    return C, dict(v, **kw)
+
+
+def test_need_of_the_compiler_is_the_need_of_the_bench():
+    """common bench with the real stacks and hub: SERVICE_PAD 818 passes, 817 fails (T 7937, 8192), KV-PC-LDPR 2026-12-25"""
+    C, pr = _n30()
+    assert C.service_need(pr, [1, 128, 4096, 6144, 7260, 7937, 8000, 8192])['need'] == 1777 + 818
+
+
+def test_the_link_slot_must_end_where_hub_c_ends():
+    import pytest
+    C, pr = _n30()
+    C.attention_calendar(8192, pr, 1777 + 862)
+    for end in (1643 + 862, 1777 + 861, 1777 + 863):
+        with pytest.raises(ValueError, match='has to change by'):
+            C.attention_calendar(8192, pr, end)
+    with pytest.raises(ValueError, match='attention service needs'):
+        C.attention_calendar(8192, dict(pr, service_end_hub=1777 + 817), 1777 + 817)
