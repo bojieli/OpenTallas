@@ -85468,3 +85468,15 @@ intel3: ok
   | intel3 | 263 GB | 0 | 118 GB free | new job folders REFUSED (DRAINING) |
 - 2026-12-25 10:23 PST DISK-RATE epyc9 /srv/opentallas-scratch2: free 69 GB, falling 13 GB/h, floor 50 GB in 1.5 h (state 2, was 0) LSOF+L1 holders: none (>=10 MB) on /srv/opentallas-scratch2 TOP-WRITERS on epyc9 (written last hour): S81-DSDV-DEAD 6 GB/h; DIE-KV 5 GB/h; S81-COL-WAVE 4 GB/h; KV-HUBS 4 GB/h; KV-SIGN 2 GB/h AUTO-RETIRE rc 0: df before: 58G / df after: 58G; deleted 0,  (cron disk_rate.py; read-only)
 - 2026-12-25 10:24 PST DISK-CANARY ALERT (FLEET-FIX, epyc7 watch): epyc10 256 MB dsync median of three samples = 26.100961417 s (samples 26.100961417,24.484333968,27.264494645, io PSI avg10/avg60 3.36 5.05) at 18:17Z (limit 20 s): big starts wait on epyc10 until it is under 20 s; no job stopped.
+- OPS-LANE 10:24 PST trend: epyc10 scratch2 89531 MB (floor 50 GB), epyc14 scratch2 74021 MB (floor 150 GB). ALARM epyc14 below 90 GB;
+- OPS-LANE 10:24 PST trend: intel3 scratch2 122566 MB.
+- 2026-12-25 10:25 PST FLEET disk hourly (scratch2 used%, avail): epyc8100% 70G; epyc14 99% 73G; epyc9100% 57G; epyc10 99% 88G; epyc7 99% 147G; intel3 97% 120G;
+# UNIT-FAIL 2026-12-25 10:25:01 (hourly; failed systemd user/system units per live host)
+intel2: oth-ubuntu-1133924-1798219154.scope,oth-ubuntu-1139386-1798219158.scope,oth-ubuntu-2141727-1798217056.scope,oth-ubuntu-2316290-1798217183.scope,oth-ubuntu-3745536-1798218139.scope,count-alarm.service,count-hourly-hub.service,ff-watch.service
+epyc7: ok
+epyc8: oth-ubuntu-2928204-1798218591.scope
+epyc9: ok
+epyc10: ok
+epyc13: oth-ubuntu-1737536-1798219482.scope
+epyc14: ok
+intel3: ok
