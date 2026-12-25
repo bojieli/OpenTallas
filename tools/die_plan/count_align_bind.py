@@ -669,6 +669,109 @@ def seam_relay_parts(ca, plan, landed):
     return result
 
 
+STREET_LEG = "street_leg"
+
+
+def _ft_slot(t, bus, end):
+    """the ft slot of type record t whose _i / _o bus is `bus`, or None"""
+    return next((f for f in t.get("ft_slots") or [] if bus == f["name"] + end), None)
+
+
+def street_legs(ca, plan, rows=None):
+    """STREET-LEG (S81 streets, 12-25): a landed lane that crosses a street (a feed-through partition between two blocks) is split
+    into the leg X_sr  block -> street  and the ring crossing X  street -> receiver.  The leg has no ring: its data is captured by the
+    street's first station on the street's own clock, a registered crossing between two clock taps (its setup / hold margin is a die
+    timing matter, not a count).  It costs 0 cycles, the ring of X costs its sched_lat, the stations are priced by the lane.
+    The ring of X writes on the street's clock, so its forwarded start passes the street in `start_stages` relays, one per station.
+    The street is no count origin: it keeps its own clock region and gets no region in the start tree.
+
+    ca = the count_aligned block of the landing table (leg entry: form street_leg, sched_lat 0, ring = X, start_stages);
+    rows = the table's ports[] (leg row: form street_leg, added_cycles 0), when the caller has them.
+    -> {X: dict(leg, ring, street, slot, in_bus, out_bus, src, src_bus, stages, sites_um)}; {} for a die without street legs, which is
+    then not checked here at all.  BindError: a leg with cycles, ring fields or no ring behind it, a wrong start count, or a landed
+    port on one side only (plan count_aligned_cycles <-> table)."""
+    entries = ca.get("ports") or {}
+    cyc = ((plan.get("clock") or {}).get("landing_network") or {}).get("count_aligned_cycles") or {}
+    ports = {p["id"]: p for p in plan["ports"]}
+    ptype = {p["name"]: p["type"] for p in plan["partitions"]}
+    types = plan["partition_types"]
+    lane = {pid: ln["id"] for ln in plan.get("lanes") or [] for pid in ln["ports"]}
+    by_src = defaultdict(list)
+    for p in plan["ports"]:
+        by_src[p["src"].get("part"), p["src"].get("bus")].append(p["id"])
+
+    def slot_of(pid):
+        p = ports.get(pid)
+        if p is None or p["dst"].get("part") not in ptype:
+            return None
+        return _ft_slot(types[ptype[p["dst"]["part"]]], p["dst"]["bus"], "_i")
+
+    def behind(pid):
+        """landed ports of the plan or the table that leave the street on the output of the leg's slot"""
+        f = slot_of(pid)
+        return [q for q in by_src[ports[pid]["dst"]["part"], f["name"] + "_o"] if q in cyc or q in entries] if f else []
+
+    marked = {pid for pid, c in entries.items() if c.get("form") == STREET_LEG}
+    marked |= {r["port"] for r in rows or [] if r.get("form") == STREET_LEG}
+    legs = marked | {pid for pid, n in cyc.items() if n == 0 and behind(pid)}
+    if not legs:
+        return {}
+    err = []
+    for a, b, what in ([(cyc, entries, "count_aligned.ports of the table")]
+                       + ([] if rows is None else [(cyc, {r["port"] for r in rows}, "ports[] of the table")])):
+        miss, extra = sorted(set(a) - set(b)), sorted(set(b) - set(a))
+        if miss:
+            err.append(f"{len(miss)} plan count_aligned_cycles port(s) without a row in {what}: {miss[:4]}")
+        if extra:
+            err.append(f"{len(extra)} row(s) in {what} without a plan count_aligned_cycles entry: {extra[:4]}")
+    row_of = {r["port"]: r for r in rows or []}
+    out = {}
+    for pid in sorted(legs):
+        c, r, n = entries.get(pid), row_of.get(pid), len(err)
+        if c is None or (rows is not None and r is None):
+            continue                                        # reported by the set comparison
+        for what, rec, cycles in (("entry", c, "sched_lat"), ("row", r, "added_cycles")):
+            if rec is None:
+                continue
+            if rec.get("form") != STREET_LEG:
+                err.append(f"{pid}: 0-cycle leg into a street, but its table {what} is not marked form={STREET_LEG}")
+                continue
+            if type(rec.get(cycles)) is not int or rec[cycles] != 0:
+                err.append(f"{pid}: street_leg {what} with {cycles} {rec.get(cycles)!r}, must be 0")
+            ring = sorted(set(rec) & {"K", "depth", "tree", "freg", "output_qreg", "ring_module", "ring_params", "ring_ports"})
+            if ring:
+                err.append(f"{pid}: street_leg {what} carries ring fields {ring}; a leg has no ring")
+        if cyc.get(pid) != 0:
+            err.append(f"{pid}: street_leg, but the plan prices it with {cyc.get(pid)!r} cycles")
+        f = slot_of(pid)
+        if f is None:
+            err.append(f"{pid}: street_leg does not end on a feed-through slot of the plan")
+            continue
+        st, nx = ports[pid]["dst"]["part"], behind(pid)
+        if len(nx) != 1 or nx[0] in legs:
+            err.append(f"{pid}: street_leg needs exactly one landed ring behind {st}.{f['name']}_o, found {nx}")
+            continue
+        x = nx[0]
+        if lane.get(x) != lane.get(pid) or int(ports[x]["width"]) != int(ports[pid]["width"]):
+            err.append(f"{pid}: the ring {x} behind the street is another lane or width")
+        if c.get("ring") != x:
+            err.append(f"{pid}: street_leg names ring {c.get('ring')!r}, the plan has {x}")
+        stages, want = c.get("start_stages"), int(f.get("stations") or 0)
+        if type(stages) is not int or stages < 1 or stages != want:
+            err.append(f"{pid}: start_stages {stages!r} != {want} station(s) of {st}.{f['name']} (the start runs beside the data)")
+        if len(err) > n:
+            continue
+        s = ports[pid]["src"]
+        out[x] = dict(leg=pid, ring=x, street=st, slot=f["name"], in_bus=f["name"] + "_i", out_bus=f["name"] + "_o",
+                      src=s["part"], src_bus=s["bus"], stages=stages, sites_um=[list(q) for q in f.get("regs_um") or []])
+    streets = {v["street"] for v in out.values()}
+    for q in sorted(streets & (set(ca.get("parts") or {}) | {ports[x]["dst"]["part"] for x in entries if x in ports and x not in legs})):
+        err.append(f"{q}: a street with legs is no count origin and holds no ring")
+    if err:
+        raise BindError("street legs: " + "; ".join(err[:12]) + (f"; ... {len(err)} in all" if len(err) > 12 else ""))
+    return out
+
+
 def strap_ties(ca, plan):
     """count-aligned bind table (annotate_table()["count_aligned"]) + die plan -> per-type strap declarations and the
     per-instance tie VALUES (the single source the parent ties, the tie-value audit and the LEC variants use).
@@ -677,7 +780,11 @@ def strap_ties(ca, plan):
     ports = {p["id"]: p for p in plan["ports"]}
     ptype = {p["name"]: p["type"] for p in plan["partitions"]}
     inst_bus = defaultdict(dict)
+    via = street_legs(ca, plan)
+    legs = {v["leg"] for v in via.values()}
     for pid, c in ca["ports"].items():
+        if pid in legs:
+            continue
         p = ports.get(pid)
         if p is None:
             raise BindError(f"strap ties: bind crossing {pid} has no plan port")
@@ -688,7 +795,9 @@ def strap_ties(ca, plan):
         # c_old-K_old exactly when K_new=K_old-R (modulo the ring count width).
         # A sender writer START delayed W edges (landing_writer_start) writes W edges later: K_new=K_old+W-R
         # (W1/R proof results/die_head_36_1029/writer_r1_proof, 4572 cases).
-        s = p["src"]
+        # STREET-LEG: the start comes from the block before the street and is start_stages relays later (same identity, W + stages).
+        v = via.get(pid)
+        s = dict(part=v["src"], bus=v["src_bus"]) if v else p["src"]
         # WREG-1 (DIE-HEAD-58 TURNB): a receiver ring with a registered writer start (clock.landing_ring_wreg) starts
         # its writer one fclk edge later, exactly W = 1 at the receiver face: K_new = K_old + 1
         # (results/dh58_turnb_1103/wreg_equiv: WREG ring == plain ring behind one t_rst_n flop; q(K+1) == q_plain(K)).
@@ -697,11 +806,13 @@ def strap_ties(ca, plan):
         CL.check_ca_freg_declared(plan, ptype[q], bus, c, pid, BindError)   # FREG-DECL-1: the +1 must be declared
         inst_bus[q][bus] = dict(K=int(c["K"]) - reader_start_depth(plan, ptype[q])
                                 + writer_start_depth(plan, ptype[s["part"]], s["bus"]) + (wreg["depth"] if wreg else 0)
+                                + (v["stages"] if v else 0)
                                 - int(CL.output_qreg(plan, ptype[q], bus)),   # CLAND-QREG-1: stage outside the ring
                                depth=int(c["depth"]), port=pid, tree=bool(c["tree"]))
     cparts = ca.get("parts")
     role = {}
     landed = set(inst_bus) | {ports[pid]["src"]["part"] for pid in ca["ports"]}
+    landed -= {v["street"] for v in via.values()}     # a street forwards the start of the block before it
     landed.update(seam_relay_parts(ca, plan, landed))
     for q in sorted(landed):
         if cparts is not None:
