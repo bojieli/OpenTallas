@@ -1,0 +1,19 @@
+# COUNT 12-25 (COORD): counted units (of 847) whose record or index text names a kit fork gen__s2r<N>, the folder stage2_close.py makes for its register-insertion retry. Text search only, no netlist read; registers proven only where noted.
+die	unit	signed	counted_db_sha256	fork	note
+S81	dsdv_slice_lepe_nh_mus_LP__t1	no	03399c61820c20ef9e8ff438aaaebff63826dbe86e73fa5d0099ea3203f0ef82	__s2r1	about 8,700 registers not in the RTL (DIE-S81)
+S81	ot_s81sl_leaf__t26	no	ebb81c9c6efc67e4f5daf7a84f7f7581b77e00821b81615e5a7a11cb2f0f7c80	__s2r1	netlist not checked
+S81	ot_s81sl_leaf__t30	no	4550973dd2d7d35bdc90e0d1a738bdcdea14d7af7991f8aec8208533945af77e	__s2r0	netlist not checked
+S81	ot_s81sl_leaf__t37	no	2181cf1b5bc1c57f634821a30a433b042393e907a00d696aec8d9d9cd406d1b6	__s2r0	netlist not checked
+S81	ot_s81sl_leaf__t56	no	8edab3c04255ff0b4127a46e4b493ed069f34c3eaccb3234553bf2dac26ebe46	__s2r0, __s2r1	netlist not checked
+S81	ot_s81sl_leaf__t6	no	cf3fe2bf8a83639e228ca65155d7baa4e904e46d250a72dac907cc9474c50343	__s2r1	netlist not checked
+QC	cbf_q01_s2	no	f3f45e00ecac9e0866b917a09bad96072fdf84601b0150b2f7dab69b8d582927	__s2r0	netlist not checked
+QC	slw_su_c__cl92142dac	no	ab7b162bc753fc19c069f52c9177134c794e8072326cef9febcc13c2169f5bfa	__s2r1	netlist not checked
+KV	kv3_pc__cl5a95b461__r85c02c25c	no	40be98be55634ffc9a7ceab834f0b4233a6024d3e6b4387c21bf91d1ea61f7a5	__s2r1	netlist not checked
+KV	kv3_pc__cl5a95b461__r882954158	no	d49ae1f873521cc462fd2c0da72de99895770eafc03d2320f1bc0366023b85a9	__s2r1	netlist not checked
+KV	kv3_pc_v1__cl4ea58a5c__r84d0332e1	no	92236583bd0dfd6db0aadbf72cbf1c6351903f0485b9abcd7ece209d9d323118	__s2r1	netlist not checked
+KV	kv3_pc_v1__cl7f648944__r8898d69cf	no	f25b6bc9d9e960f1b1c995548a2e69bbe38b73a953e4c90270e9352ff51e1a6d	__s2r1	netlist not checked
+KV	kv3_pc_v1__cl7f648944__r8e7d31598	no	3c69bd6864af4454c1caa38b62b2f92d88f3ccc23085eb0cb8da348f544f5973	__s2r1	netlist not checked
+KV	kv3_pv_v5	no	200f71e548d7bebf80408dc83917eee2d9f8db109be763b155e552dd062409f5	__s2r1	registers acl_* already in the mark
+KV	kv3_pv_v5e	no	6aea2957b936e9addd26180171b1c28b1d907d92085bff2628e806ac40d8a67a	__s2r1	registers acl_* already in the mark
+KV	kv3_pv_v6ne	no	ce236b2b84ba2bad3ab397ae9fc9f38b1680b1df3ad83639274fd0e396e579f3	__s2r1	registers acl_* already in the mark
+KV	kv3_pv_v8e	no	02fa937a0b6bcd705feaaf2ff524e1a9da36d9aa275656d9ac38e1259585a8c3	__s2r1	registers acl_* already in the mark
