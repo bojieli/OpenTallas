@@ -83921,3 +83921,4 @@ intel3: ok
   | epyc14 | 144 GB | 4 (172 GB, oldest 0.1 h) | 267 GB free | new folders ok |
   | intel3 | 157 GB | 0 | 145 GB free | new folders ok |
 - OPS-LANE 04:14 PST trend: epyc10 scratch2 144619 MB (floor 50 GB), epyc14 scratch2 273935 MB (floor 150 GB).
+- 2026-12-25 04:16 PST SMELL [SMELL-WATCH -> QC-REBUILD-B; cc COORD] 1 kit-class(es): r2_slw_su_c__cl19bb38ef 4_1_cts [CTS] epyc10: CTS stage 2.2 h (> 2 h); render host-unfit: /srv/opentallas-scratch2 has 138 GB free (< 150 GB scratch floor: draining). Early trigger (OWNER 04:1x): start the visual review and the structural root-cause fix now; the kits keep running and are NOT cancelled unless one also meets the unsignable-and-over-3-h rule. Evidence lanes/SMELL.tsv.
