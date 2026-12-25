@@ -796,13 +796,23 @@ module ot_s81sl_lep_core #(
                 (* keep="true" *) reg [CW-1:0] credit_r;
                 (* keep="true" *) reg credit_pin_r;
                 wire wr_update,rd_update,wr_pointer,rd_pointer;
+// OT_S81SL_LEP_TXQ3 (lepw_mus_LP t2, as in rtl/): every SAFE_FIFO lane takes the three kept qualify copies (memory / state / pointer), each the
+// same function, so the state copy places at the counter.  No cycle and no function change.
+`ifdef OT_S81SL_LEP_TXQ3
+                if(1) begin:g_std_qualify
+`else
                 if(SAFE_STD) begin:g_std_qualify
+`endif
                   // Separate genuine state/pointer/memory consumer cones. A
                   // single write/read predicate otherwise fans ~45 ABC pins.
                   (* keep=1 *) ot_s81sl_std_tx_qualify #(.AT(AT),.CW(CW),.DT(DT)) u_memory(
                     .push(push_group[2*c+t/2]),.count(count_r),.credit(credit_r),.wr(wr_group[c]),.rd(rd_group[c]));
                   (* keep=1 *) ot_s81sl_std_tx_qualify #(.AT(AT),.CW(CW),.DT(DT)) u_state(
+`ifdef OT_S81SL_LEP_MUT_TXQ
+                    .push(1'b1),.count(count_r),.credit(credit_r),.wr(wr_update),.rd(rd_update));   // MUTANT: the counter counts a push every cycle
+`else
                     .push(push_group[2*c+t/2]),.count(count_r),.credit(credit_r),.wr(wr_update),.rd(rd_update));
+`endif
                   (* keep=1 *) ot_s81sl_std_tx_qualify #(.AT(AT),.CW(CW),.DT(DT)) u_pointer(
                     .push(push_group[2*c+t/2]),.count(count_r),.credit(credit_r),.wr(wr_pointer),.rd(rd_pointer));
                 end else begin:g_existing_qualify

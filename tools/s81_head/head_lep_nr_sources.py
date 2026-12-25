@@ -96,9 +96,9 @@ def rxh_core(core):
  return core[:a]+blk+core[b:]
 
 def default_form(text):
- """the lep text without the S81 opt-in registers OT_S81SL_LEP_RXQ1 / OT_S81SL_LEP_TXP<n> (12-25): their `ifdef blocks and the
+ """the lep text without the S81 opt-in registers OT_S81SL_LEP_RXQ1 / OT_S81SL_LEP_TXP<n> (12-25) and the mutant OT_S81SL_LEP_MUT_TXQ: their `ifdef blocks and the
  LEP_RXF / LEP_RPL name macros resolved as undefined.  HEAD does not use them; the text patches below find the lines they always did."""
- own=re.compile(r'`ifdef (OT_S81SL_LEP_(?:RXQ1|TXP[1-4]?|KST))\s*$');out=[];skip=[]            # skip: per open own block, True = drop this branch
+ own=re.compile(r'`ifdef (OT_S81SL_LEP_(?:RXQ1|TXP[1-4]?|KST|MUT_TXQ))\s*$');out=[];skip=[]            # skip: per open own block, True = drop this branch
  depth=[]
  for l in text.splitlines(keepends=True):
   w=l.split('//')[0].split()

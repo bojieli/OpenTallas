@@ -1735,6 +1735,11 @@ SCHEMA = {
                     "tol": {"anyOf": [{"type": "integer", "minimum": 0}, {"const": "any"}]}, "note": {"type": "string"}}}},
             # S81-COLGEN-3 11-17: acknowledgement that the token sim / compiler consumed the internal pipe cycles declared in
             # bind_core_input_pipe.json (relay_depth stages); digest = lane_asbuilt_latency.internal_pipe_digest of that record
+            # 12-25: {partition type: cycles} a RELAYED query frame leaves the lep later than all other traffic of the same link lane
+            # (OT_S81SL_LEP_RXQ1: 1); not a lane budget.  bound_ctl_lanes.query_relay_cycles stops while it is not booked
+            "lep_query_relay": {"type": "object", "additionalProperties": {
+                "type": "object", "additionalProperties": False, "required": ["cycles"],
+                "properties": {"cycles": {"type": "integer", "minimum": 0}, "note": {"type": "string"}}}},
             # KV-INT-R2 11-26: extra cycles the PC read-landing consumer (kv_static_programme profile landing_uncertainty) waits after
             # the PHY->PCC ingress relay_depth stages (kv3_pc* pc__pi); default 0 -> landing_uncertainty stays 1
             "pc_landing_extra": {"type": "integer", "minimum": 0, "maximum": 64},

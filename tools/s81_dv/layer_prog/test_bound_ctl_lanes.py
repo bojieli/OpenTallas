@@ -239,3 +239,30 @@ def test_hwin_book_bound_transport():
         p = NH.check_consumer_book(led, book(77 + d), ('r',), bound_transport=bt)
         assert [x['cause'] for x in p] == ['native_HWIN_consumer_transport_not_bound_depth']
     assert NH.check_consumer_book(led, book(76), ('r',)) == []        # legacy call unchanged
+
+
+def test_query_relay_cycle_must_be_booked():
+    plan = lambda defs, book=None, buses=('lepk_o0', 'ql_o0'): dict(
+        latency=dict(lanes={}, **({} if book is None else dict(lep_query_relay={'lep': dict(cycles=book)}))),
+        partition_types={'lep': dict(verilog_defines=defs, buses=[dict(name=b) for b in buses])})
+    on = ['OT_S81SL_LEP_CRP2', 'OT_S81SL_LEP_RXQ1']
+    assert BC.query_relay_cycles(plan([])) == 0 and BC.query_relay_cycles(plan(on, 1)) == 1
+    assert BC.query_relay_cycles(plan(on, buses=('lepk_o0',))) == 0          # lepw_mus_LP: no query port
+    for bad in (plan(on), plan(on, 0), plan(on, 2), plan([], 1), plan(on, 1, buses=('lepk_o0',))):
+        with pytest.raises(ValueError, match='lep_query_relay'):
+            BC.query_relay_cycles(bad)
+    a = BC.load(bind())
+    t0, t1 = BC.idxnet(a), BC.idxnet(a, query_relay=1)
+    assert [BC.query_offset(t1, h) - BC.query_offset(t0, h) for h in range(4)] == [0, 0, 1, 2]
+
+
+def test_rx_return_need_stops_on_unbooked_relay(tmp_path, capsys):
+    from layer_prog import rx_return_need as RN
+    p = dict(latency=dict(lanes={k: dict(cycles=BASE.get(k, 1)) for k in BC.LANES}),
+             partition_types={'lep': dict(verilog_defines=['OT_S81SL_LEP_RXQ1'], buses=[dict(name='ql_o0')])})
+    f = tmp_path / 'p.json'
+    f.write_text(json.dumps(p))
+    assert RN.main([str(f)]) == 2 and 'lep_query_relay' in capsys.readouterr().err
+    p['latency']['lep_query_relay'] = {'lep': dict(cycles=1)}
+    f.write_text(json.dumps(p))
+    assert RN.main([str(f)]) == 0

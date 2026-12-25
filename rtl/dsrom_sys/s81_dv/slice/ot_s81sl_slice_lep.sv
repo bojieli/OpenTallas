@@ -750,7 +750,11 @@ module ot_s81sl_lep_core #(
                   (* keep=1 *) ot_s81sl_std_tx_qualify #(.AT(AT),.CW(CW),.DT(DT)) u_memory(
                     .push(push_group[2*c+t/2]),.count(count_r),.credit(credit_r),.wr(wr_group[c]),.rd(rd_group[c]));
                   (* keep=1 *) ot_s81sl_std_tx_qualify #(.AT(AT),.CW(CW),.DT(DT)) u_state(
+`ifdef OT_S81SL_LEP_MUT_TXQ
+                    .push(1'b1),.count(count_r),.credit(credit_r),.wr(wr_update),.rd(rd_update));   // MUTANT: the counter counts a push every cycle
+`else
                     .push(push_group[2*c+t/2]),.count(count_r),.credit(credit_r),.wr(wr_update),.rd(rd_update));
+`endif
                   (* keep=1 *) ot_s81sl_std_tx_qualify #(.AT(AT),.CW(CW),.DT(DT)) u_pointer(
                     .push(push_group[2*c+t/2]),.count(count_r),.credit(credit_r),.wr(wr_pointer),.rd(rd_pointer));
                 end else begin:g_existing_qualify

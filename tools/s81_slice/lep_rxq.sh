@@ -18,7 +18,8 @@ t = re.sub(r'\b(' + '|'.join(sorted(names, key=len, reverse=True)) + r')\b', r'r
 U = ''.join('`undef OT_S81SL_LEP_%s\n' % x for x in ('RXQ1', 'TXP1', 'TXP2', 'TXP3', 'TXP4', 'TXP', 'KST'))   # not the MUT_ names: a command-line define would be lost for the DUT read after this file
 open(sys.argv[2], 'w').write(U + t + '\n`undef LEP_RXF\n`undef LEP_RPL\n')
 P
-for v in RXQ1 TXP3 TXP1; do { echo "\`define OT_S81SL_LEP_$v"; cat "$F"; } > "$O/$v.sv"; done; { printf "\`define OT_S81SL_LEP_RXQ1\n\`define OT_S81SL_LEP_TXP3\n"; cat "$F"; } > "$O/BOTH.sv"
+for v in RXQ1 TXP3 TXP1 TXQ3; do { echo "\`define OT_S81SL_LEP_$v"; cat "$F"; } > "$O/$v.sv"; done; { printf "\`define OT_S81SL_LEP_RXQ1\n\`define OT_S81SL_LEP_TXP3\n"; cat "$F"; } > "$O/BOTH.sv"
+{ printf "\`define OT_S81SL_LEP_RXQ1\n\`define OT_S81SL_LEP_TXQ3\n"; cat "$F"; } > "$O/RXTXQ.sv"
 build() { local n=$1 top=$2 tb=$3; shift 3
   $V --binary --timing -O2 --x-assign unique --x-initial unique -Wno-fatal -Wno-WIDTH -Wno-TIMESCALEMOD -Wno-MULTIDRIVEN -Wno-lint -Wno-style $PROF +define+LEP_TOP=$top $tb "$@" \
    --top-module tb_lep_rxq -Mdir $O/$n $LIB $O/ref.sv $O/${DUT:-RXQ1}.sv rtl/dsrom_sys/s81_dv/slice/test/tb_s81sl_lep_rxq.sv --build-jobs ${J:-4} > $O/$n.build.log 2>&1 || { grep -m6 %Error $O/$n.build.log; return 1; }; }
@@ -46,6 +47,9 @@ for t in $TOPS; do case $t in habtp) D="+define+LEP_TPR +define+LEP_HST";; idxq)
   c ${t}_tx3_mut FAIL +EXP=0 +TXN=3 +OWN=1; b ${t}_TX3M TXP3 $top "$D" +define+OT_S81SL_LEP_MUT_TXPDROP
   c ${t}_tx1 PASS +EXP=0 +TXN=1 +SEED=2; b ${t}_TX1 TXP1 $top "$D"
   [ $t = habtp ] && continue
+  c ${t}_txq PASS +EXP=0; c ${t}_txq_g4 PASS +EXP=0 +GAP=4 +SEED=2; c ${t}_txq_exp1 FAIL +EXP=1; b ${t}_TXQ TXQ3 $top "$D"
+  c ${t}_mut_TXQ FAIL +EXP=0; b ${t}_M_TXQ TXQ3 $top "$D" +define+OT_S81SL_LEP_MUT_TXQ
+  c ${t}_rxtxq PASS; c ${t}_rxtxq_g4 PASS +GAP=4 +SEED=3; b ${t}_RXTXQ RXTXQ $top "$D"
   for m in RXQDROP RXQREPLAY; do c ${t}_mut_$m FAIL; b ${t}_M_$m RXQ1 $top "$D" +define+OT_S81SL_LEP_MUT_$m; done
   c ${t}_both PASS +EXP=1 +TXN=3 +SEED=3; b ${t}_BOTH BOTH $top "$D"
   c ${t}_exp0 FAIL +EXP=0; c ${t}_exp2 FAIL +EXP=2; for e in 1 2; do c ${t}_err$e PASS +ERR=$e; done
