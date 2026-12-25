@@ -42,26 +42,68 @@ proc ot_lsg_emit {json} {
   yosys write_json $json
 }
 
+# LSG-BG 2026-12-24 (kv_leaf__t2: 22,090 s of the 22,127 s canonicalize step were this emitter): the emitter no longer
+# runs inside canonicalize.  ot_synth_canon.tcl starts it as a detached yosys process on the written canonical RTLIL at the
+# start of synthesis and joins it after the netlist is canonicalised (ot_lec_synth_guidance_bg.tcl); synthesis itself
+# is untouched, so 1_2_yosys.v is byte-identical with and without it.  Modes (this file):
+#   OT_LSG_CHILD=1            the detached process: design = canonical RTLIL, write json + jsonl, then the done marker
+#   OT_LSG_INLINE=1           old behaviour: run on a copy at the end of the canonicalize hook
+#   OT_LSG_INLINE unset and ot_lec_synth_guidance_bg.tcl installed beside this file (gen_phys kits, whose SYNTH_SCRIPT is
+#   ot_synth_canon.tcl): hook does nothing, ot_synth_canon.tcl does the work.  Kits that do not install the launcher (the
+#   hbm / legacy / qc / head generators) keep the inline form.
+proc ot_lsg_run {json out} {
+  set py [file join [file dirname [file normalize [info script]]] ot_lec_synth_guidance.py]
+  set t0 [clock milliseconds]
+  set err [catch {ot_lsg_emit $json} msg]
+  if {!$err} {
+    set exe [expr {[info exists ::env(PYTHON_EXE)] && $::env(PYTHON_EXE) ne "" ? $::env(PYTHON_EXE) : "python3"}]
+    set top [expr {[info exists ::env(DESIGN_NAME)] ? $::env(DESIGN_NAME) : ""}]
+    set err [catch {exec $exe -I $py $json $out --top $top} msg]
+  }
+  file delete -force $json
+  if {$err} {
+    file delete -force $out $out.tmp
+    set msg "OT_LEC_SYNTH_GUIDANCE: no records written ([string range $msg 0 400])"
+  } else {
+    set msg "OT_LEC_SYNTH_GUIDANCE: $msg ([expr {([clock milliseconds] - $t0) / 1000.0}] s)"
+  }
+  puts $msg
+  return [list $err $msg]
+}
+
 if {(![info exists ::env(OT_LEC_SYNTH_GUIDANCE)] || $::env(OT_LEC_SYNTH_GUIDANCE) ne "0") &&
     [info exists ::env(RESULTS_DIR)] && [file isdirectory $::env(RESULTS_DIR)]} {
   set ot_lsg_json [file join $::env(RESULTS_DIR) ot_lec_synth_regmap.json]
   set ot_lsg_out [file join $::env(RESULTS_DIR) lec_guidance_synth.jsonl]
-  set ot_lsg_py [file join [file dirname [file normalize [info script]]] ot_lec_synth_guidance.py]
-  file delete -force $ot_lsg_out
-  set ot_lsg_t0 [clock milliseconds]
-  yosys design -push-copy
-  set ot_lsg_err [catch {ot_lsg_emit $ot_lsg_json} ot_lsg_msg]
-  yosys design -pop
-  if {!$ot_lsg_err} {
-    set ot_lsg_py_exe [expr {[info exists ::env(PYTHON_EXE)] ? $::env(PYTHON_EXE) : "python3"}]
-    set ot_lsg_top [expr {[info exists ::env(DESIGN_NAME)] ? $::env(DESIGN_NAME) : ""}]
-    set ot_lsg_err [catch {exec $ot_lsg_py_exe -I $ot_lsg_py $ot_lsg_json $ot_lsg_out --top $ot_lsg_top} ot_lsg_msg]
-  }
-  file delete -force $ot_lsg_json
-  if {$ot_lsg_err} {
+  if {[info exists ::env(OT_LSG_CHILD)] && $::env(OT_LSG_CHILD) eq "1"} {
+    set ot_lsg_done [file join $::env(RESULTS_DIR) ot_lec_synth_guidance.done]
+    file delete -force $ot_lsg_done
+    set ot_lsg_r [catch {
+      # the snapshot the canonicalize hook wrote (the design exactly as the inline emitter saw it, before the flow's
+      # opt_clean -purge), else the canonical RTLIL
+      set ot_lsg_in [file join $::env(RESULTS_DIR) ot_lsg_input.rtlil]
+      if {![file isfile $ot_lsg_in]} { set ot_lsg_in [file join $::env(RESULTS_DIR) 1_1_yosys_canonicalize.rtlil] }
+      yosys read_rtlil $ot_lsg_in
+      ot_lsg_run $ot_lsg_json $ot_lsg_out
+    } ot_lsg_res]
+    if {$ot_lsg_r} { file delete -force $ot_lsg_out $ot_lsg_out.tmp; set ot_lsg_res [list 1 "OT_LEC_SYNTH_GUIDANCE: failed ([string range $ot_lsg_res 0 400])"] }
+    set fh [open $ot_lsg_done w]; puts $fh [lindex $ot_lsg_res 1]; close $fh
+  } elseif {([info exists ::env(OT_LSG_INLINE)] && $::env(OT_LSG_INLINE) eq "1") ||
+            ![file isfile [file join [file dirname [file normalize [info script]]] ot_lec_synth_guidance_bg.tcl]]} {
     file delete -force $ot_lsg_out
-    puts "OT_LEC_SYNTH_GUIDANCE: no records written ([string range $ot_lsg_msg 0 400])"
+    yosys design -push-copy
+    ot_lsg_run $ot_lsg_json $ot_lsg_out
+    yosys design -pop
   } else {
-    puts "OT_LEC_SYNTH_GUIDANCE: $ot_lsg_msg ([expr {([clock milliseconds] - $ot_lsg_t0) / 1000.0}] s)"
+    # launcher installed: only snapshot the design here (seconds); ot_synth_canon.tcl runs the emitter beside synthesis
+    file delete -force $ot_lsg_out [file join $::env(RESULTS_DIR) ot_lsg_input.rtlil]
+    if {[catch {yosys write_rtlil [file join $::env(RESULTS_DIR) ot_lsg_input.rtlil]} ot_lsg_msg]} {
+      puts "OT_LEC_SYNTH_GUIDANCE: snapshot not written ($ot_lsg_msg); the canonical RTLIL is used instead"
+    }
   }
+}
+# a file left by an earlier run never survives a run that does not write one (GUIDANCE=0, missing inputs, ...)
+if {![info exists ::env(OT_LSG_CHILD)] && [info exists ::env(RESULTS_DIR)] && [file isdirectory $::env(RESULTS_DIR)] &&
+    [info exists ::env(OT_LEC_SYNTH_GUIDANCE)] && $::env(OT_LEC_SYNTH_GUIDANCE) eq "0"} {
+  file delete -force [file join $::env(RESULTS_DIR) lec_guidance_synth.jsonl] [file join $::env(RESULTS_DIR) lec_guidance_synth.jsonl.tmp]
 }

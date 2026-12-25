@@ -8327,7 +8327,7 @@ def macro_ff_repair_stage(kd, macros, mlib):
 
 KEEP_REGS_HOOK = ("ot_keep_regs.tcl", "ot_pin_regs.tcl", "pin_reg_split.tcl", "ot_rst_copies.tcl", "ot_rst_copies.py",
                   # TOOL-LECGUIDE 11-29: synthesis-recorded LEC guidance (ot_keep_regs.tcl sources it when present)
-                  "ot_lec_synth_guidance.tcl", "ot_lec_synth_guidance.py",
+                  "ot_lec_synth_guidance.tcl", "ot_lec_synth_guidance.py", "ot_lec_synth_guidance_bg.tcl",
                   # NETLIST-CANON-1129 (C-PLACE-NONDETERMINISM): SYNTH_SCRIPT wrapper + canonical 1_2_yosys.v writer
                   "ot_synth_canon.tcl", "ot_netlist_canon.py")
 
