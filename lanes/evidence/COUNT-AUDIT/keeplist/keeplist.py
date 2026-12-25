@@ -65,12 +65,21 @@ for s,r in old.items():
     else: new[s]=[s,"NO LONGER COUNTED, KEEP" if r[1]=="COUNTED" else r[1]]+r[2:]
 for s,r in new.items():
     if ix.get(s): r[4]=" | ".join(ix[s])
+un={r[0] for r in rows(C+"COPY-UNCLEAR-1225.tsv")} if os.path.exists(C+"COPY-UNCLEAR-1225.tsv") else set()
+for s,r in new.items():
+    q=[x for x in r[4].split(" | ") if x and not x.startswith("/home/ubuntu/signed-export-1114/") and x!="NONE NAMED IN THE INDEX"]
+    r[4]=" | ".join(q) or "NONE NAMED IN THE INDEX"
+    r[3]=r[3].replace("; LAST KNOWN COPY UNCLEAR","")+("; LAST KNOWN COPY UNCLEAR" if s in un else "")
 for s,r in new.items(): r[4:]=[r[4],str(min(sz[s])) if len(sz.get(s,()))==1 else "-"]
+RL=collections.defaultdict(list)
+for x in rows(C+"KEEP-RELEASES-1225.tsv") if os.path.exists(C+"KEEP-RELEASES-1225.tsv") else []:
+    if len(x)>2 and X.match(x[0]) and x[2]=="COUNT" and re.match(r"^[a-z0-9]+:/",x[1]) and x[1] not in RL[x[0]]: RL[x[0]].append(x[1])
+for s,r in new.items(): r.append(" | ".join(RL.get(s,())) or "-")
 if len(new)<max(len(old),last["rows"]): stop("new list %d rows, before %d"%(len(new),max(len(old),last["rows"])))
 cl=collections.Counter(r[1] for r in new.values());sg=sum(1 for t in four if t[5]=="yes")
 head="# written %s rows %d counted %d (S81 HEAD QC KV %d, of these signed %d) added since the last write %d\n"%(now,len(new),cl["COUNTED"],len(four),sg,len(new)-len(old))
-head+="# COUNT: databases that must not lose their last copies. size_bytes = unpacked size from the archive index or the packet file, - if unknown or contradictory. Rewritten every 30 min by keeplist.py; rows are only added. Older than 60 min, or KEEP-DBS-ALERT.txt newer than this file: delete nothing. Paths from the archive index only. A database missing here is NOT proven free: ask its lane.\n"
+head+="# COUNT: databases that must not lose their last copies. size_bytes = unpacked size from the archive index or the packet file, - if unknown or contradictory. Rewritten every 30 min by keeplist.py; rows are only added. Older than 60 min, or KEEP-DBS-ALERT.txt newer than this file: delete nothing. Paths from the archive index only, not checked for existence; workstation paths are left out since 12-25 11:00, the files are gone there (OWNER 12-23: archive only on agidock). A database missing here is NOT proven free: ask its lane. released_host_paths: single working copies with a release row in KEEP-RELEASES-1225.tsv, so they may be gone; the condition in that row (COORD's yes) still applies, every other copy and the database itself stay protected.\n"
 print(head.split("\n")[0]);print("sizes known",sum(1 for r in new.values() if r[5]!="-"),"conflicting sizes",sum(1 for s in new if len(sz.get(s,()))>1));print(dict(cl),dict(cnt),"counted rows of other dies without full sha",bad[:5])
 if dry: sys.exit(0)
-open(F+".ca","w").write(head+"odb_sha256\tclass\tunit\tsource\tindex_paths\tsize_bytes\n"+"".join("\t".join(r)+"\n" for r in new.values()));os.replace(F+".ca",F)
+open(F+".ca","w").write(head+"odb_sha256\tclass\tunit\tsource\tindex_paths\tsize_bytes\treleased_host_paths\n"+"".join("\t".join(r)+"\n" for r in new.values()));os.replace(F+".ca",F)
 open(ST+".ca","w").write(json.dumps({"rows":len(new),"at":now}));os.replace(ST+".ca",ST)
