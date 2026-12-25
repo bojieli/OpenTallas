@@ -1,0 +1,1 @@
+- 2026-12-25 06:55 PST DONE [S81-GUNIT-SCAN] ot-run oth-ubuntu-430336-1798208408 on ubuntu: rc=0 after 2109 s, ended 06:55:08, log /tmp/claude-1000/s/119614727096/scratchpad/run3b.log, cmd: --mem 8 --threads 1 --hosts epyc13 --dir /srv/opentallas-scratch2/claude/S81-SLICE-GUNIT/sim3 -- bash /srv/opentallas-scratch2/claude/S81-SL
