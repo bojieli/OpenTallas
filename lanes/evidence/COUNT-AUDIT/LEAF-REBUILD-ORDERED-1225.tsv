@@ -1,0 +1,36 @@
+# S81-LEAF 2026-12-25, wording decided by COORD (t45 added to T30)
+type	sha12	rebuild	all_registers_ps	ring_readers_ps
+ot_s81sl_leaf__t68	a203536e1eda	rebuild planned with T30	313	512
+ot_s81sl_leaf__t44__clf6cf8492	c698b80cd870	rebuild ordered	282	354
+ot_s81sl_leaf__t9	acb58a66f706	rebuild planned with T30	346	246
+ot_s81sl_leaf__t56	8edab3c04255	rebuild planned with T30		344
+ot_s81sl_leaf__t37	2181cf1b5bc1	rebuild ordered	323	
+ot_s81sl_leaf__t13	88fece03e6ae	rebuild planned with T30	312	209
+ot_s81sl_leaf__t39	b51e97e8ba44	rebuild planned with T30	305	181
+ot_s81sl_leaf__t45	883264caf1d6	rebuild planned with T30	305	
+ot_s81sl_leaf__t46	b11b28ddae4d	rebuild planned with T30	225	305
+ot_s81sl_leaf__t32	2031a973db3c	rebuild planned with T30	296	173
+ot_s81sl_leaf__t1	3869239eef50	rebuild ordered	293	185
+ot_s81sl_leaf__t41	61cad74cb0a7	rebuild planned with T30	291	281
+ot_s81sl_leaf__t22	54b95015e78a	rebuild planned with T30	229	289
+ot_s81sl_leaf__t21	5fa4a3d71f4e	rebuild ordered	283	12
+ot_s81sl_leaf__t40__clf8bbdae1	e6e483c24663	rebuild planned with T30	276	211
+ot_s81sl_leaf__t54__cl706d9749	d9c0e21cae1c	rebuild planned with T30	273	173
+ot_s81sl_leaf__t6	cf3fe2bf8a83	rebuild planned with T30	272	230
+ot_s81sl_leaf__t24__cl81374cd8	aa38994b87d5	rebuild planned with T30	265	207
+ot_s81sl_leaf__t26	ebb81c9c6efc	rebuild ordered	255	262
+ot_s81sl_leaf__t53__clb66fa5cb	7033f322dce6	rebuild planned with T30	258	226
+ot_s81sl_leaf__t73	5ea954cdeb75	rebuild planned with T30	258	204
+ot_s81sl_leaf__t57	8ac5a3cc729f	rebuild planned with T30	225	256
+ot_s81sl_leaf__t38	f282857fff44	rebuild planned with T30	251	165
+ot_s81sl_leaf__t14	85075eb0b824	rebuild planned with T30	248	187
+ot_s81sl_leaf__t33	d6c6ee205b1b	rebuild planned with T30		245
+ot_s81sl_leaf__t44__clf4ea6d4b	b587cf5c10a6	rebuild ordered	245	181
+ot_s81sl_leaf__t25__cl431c660f	0771819160b8	rebuild planned with T30	236	23
+ot_s81sl_leaf__t47	326e7a0b8a85	rebuild planned with T30		234
+ot_s81sl_leaf__t69	869e27818e3f	rebuild planned with T30	234	214
+ot_s81sl_leaf__t67	0a948aad7ac2	rebuild planned with T30	219	232
+ot_s81sl_leaf__t29	5e58af2ff1d4	rebuild planned with T30	231	161
+ot_s81sl_leaf__t40__cl86ea32b3__sid5S	01df04bc7dc5	rebuild planned with T30	222	32
+ot_s81sl_leaf__t65	531813074fef	rebuild planned with T30		
+ot_s81sl_leaf__t72	a40f8b91b395	rebuild planned with T30		
