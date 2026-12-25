@@ -1,0 +1,1 @@
+- 2026-12-25 05:42 PST DONE [S81-LEAF-RING] ot-run oth-ubuntu-1208566-1798206041 on civil-redfish: rc=0 after 120 s, ended 13:42:36, log /srv/opentallas-scratch2/claude/S81-LEAF-RING/t53r2_cts/run.log, cmd: --hosts epyc10 --strict-host --dir /srv/opentallas-scratch2/claude/S81-LEAF-RING/t53r2_cts --mem 20 --threads 2 -- docker run --rm --network
