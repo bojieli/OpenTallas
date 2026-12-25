@@ -4865,3 +4865,14 @@
   - 00:46Z epyc14 containers 2 containers exit=137 (names in ot-deaths.log) lane=? | last: dpkit-svc_hi_dsdv_svc_rs__t5-1308632 exit=137 oth-ubuntu-1307253-1798159491
   - 00:43Z intel2 containers 1 containers exit=137 (names in ot-deaths.log) lane=? | last: dpkit-svc_hi_dsdv_svc_rs__t1-1469047 exit=137 oth-ubuntu-1466315-1798128791
 - 2026-12-24 16:55 PST FLEET-FIX [FLEET-FIX -> COORD] 00:55Z epyc9 scratch2 free 335.5 GB (+9.8 GB/h since watch start); epyc8 scratch2 free 207 GB; epyc9 root 153 GB free; OVFSTOP-10 compress job: files/GB orig/GB zst = 82 56.0042 6.40693; last manifest line: DONE 2026-12-23T18:1
+- 2026-12-24 16:58 PST FLEET-FIX HOST TABLE 00:58Z (from ot-run --status; read before submitting: existing lane folders only on DRAINING hosts; no kits/binds/routes on intel2 until its scratch2 > 200 GB)
+  | host | admits memory | waiters | scratch2 | new folders |
+  |---|---|---|---|---|
+  | intel2 | 137 GB | 0 | 144 GB free | new folders ok |
+  | epyc7 | 121 GB | 0 | 314 GB free | new folders ok |
+  | epyc8 | 187 GB | 1 (90 GB, oldest 0.1 h) | 203 GB free | new folders ok |
+  | epyc9 | 163 GB | 1 (100 GB, oldest 0.0 h) | 337 GB free | new folders ok |
+  | epyc10 | 80 GB | 0 | 384 GB free | new folders ok |
+  | epyc13 | 0 GB | 0 | 216 GB free | new folders ok |
+  | epyc14 | 185 GB | 0 | 190 GB free | new folders ok |
+  | intel3 | 84 GB | 1 (58 GB, oldest 0.1 h) | 171 GB free | new folders ok |

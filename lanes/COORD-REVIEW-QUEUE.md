@@ -104987,3 +104987,15 @@ intel3: ok
   C) Honesty of routed count. Leaf t42 (db 8a54ca49a9ce): tally row stage1=yes, basis=EVIDENCE, signed=no, drc_router 0.0 -> counted as stage-1 routed WITH the 2272 obstructions in the db. Scan: 2272 dbObstruction, all M8, full-width stripes 1442.88 x 0.04 um at 0.08 um pitch. Looks like a deliberate reservation, but that is my inference from the shape, NOT proven. The route_bind refusal ran without --base-odb/--base-sha256, in which case the tool refuses any obstruction, so the refusal alone does not show them temporary; a rerun with the base (>=64 GB) would settle it, not done. Other dbs held (5 of 78 checked): t12 207,530 (M8 103,765 / M9 103,765; record m9_reservation 103,584), t54 cl501e5681 187,430 (93,715/93,715), t40 sid5S 187,248, t40 clf8bbdae1 187,262: same M8/M9 stripe pattern. Records carry no obstruction field. The other 73 leaves: 'not checked' (no db held; scanning needs 1-2 GB fetches, smallest first, ordered by you). Table evidence/SIGN-S81/LEAF-OBSTRUCTIONS-1224.tsv (78 rows, LF). Note the t42 count (2272) differs from the others (~187k+): not the same kind of figure, so do not read them as one class.
   A) Rebuilds: NOT started, nothing prepared. S81-LEAF-SIGN's t30 recipe (evidence/LEAF-SIGN-RECIPE-1224/README.md) does not use stage2_restore or my R15b kit_x route: tree_real from formG2g source + rt 9c4e399bb85b tools, kit_wave private-spec placement with OT_STAGE=2, CTS to GRT by hand, route at 72 GB. Four points need your ruling before I prep the first five: (1) 'insertion 450' is only the pin-register advisory in their recipe; sign-off path uses insertion_ff_ps = 0.81 x TT (202.5 for TT 250): which value for the leaf kits? (2) they have no free-site or tap-drift command, only check_placement -verbose (chkpl.sh) and cells-added count: which tool do you mean? (3) I need a named 48 GB slot from FLEET-FIX. (4) t12's -199 ps came from signing a stage-1 archive kit, not a rebuild result: do not read it as the stage-2 outcome.
   Running: t27 route_bind (intel2, 80 GB), slice t42__cl4bd1432c (intel2, 72 GB), t25 (epyc7, 80 GB): no verdict yet. Cleanup pending (ot-delete skips): partial t54 odb epyc8, partial rb72 copy intel3, t12 copy epyc13.
+- OPS-LANE 16:58 PST trend: intel3 scratch2 175730 MB.
+- 2026-12-24 16:58 PST FLEET-FIX HOST TABLE 00:58Z (from ot-run --status; read before submitting: existing lane folders only on DRAINING hosts; no kits/binds/routes on intel2 until its scratch2 > 200 GB)
+  | host | admits memory | waiters | scratch2 | new folders |
+  |---|---|---|---|---|
+  | intel2 | 137 GB | 0 | 144 GB free | new folders ok |
+  | epyc7 | 121 GB | 0 | 314 GB free | new folders ok |
+  | epyc8 | 187 GB | 1 (90 GB, oldest 0.1 h) | 203 GB free | new folders ok |
+  | epyc9 | 163 GB | 1 (100 GB, oldest 0.0 h) | 337 GB free | new folders ok |
+  | epyc10 | 80 GB | 0 | 384 GB free | new folders ok |
+  | epyc13 | 0 GB | 0 | 216 GB free | new folders ok |
+  | epyc14 | 185 GB | 0 | 190 GB free | new folders ok |
+  | intel3 | 84 GB | 1 (58 GB, oldest 0.1 h) | 171 GB free | new folders ok |
