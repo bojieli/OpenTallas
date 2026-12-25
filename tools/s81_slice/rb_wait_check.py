@@ -6,7 +6,9 @@ delivery / return stages of the finish core?  The defines are silent: a wrapper 
 the names, elaborates without a message.  So every slice master is elaborated from the files that will be bound, once without and once
 with the new defines, and the added register bits are counted.  Stops (exit 1) unless every slice has exactly one ot_s81sl_rbw, adds
 exactly 40 + 10 W bits for it (140 at W = 10), and, only with --finish-core-expect N, exactly N bits for OT_S81DV_XF_DLV5 / _RLV5 / _EOQ /
-_ECQ.  Without N the finish core is not elaborated and the result says so.
+_ECQ.  N is 13023 with ot_s81dv_norm.sv
+1ff88d4bfeab (memories counted as registers, equal registers not merged).  Without N the finish core is not elaborated and the result
+says so.
 
 LIST: an asbuilt JSON (its "files", in order; "prefer" decides doubles) or a text file with one path a line; paths relative to TREE.
 """
@@ -92,7 +94,7 @@ def count(yosys, tree, files, keep, top, defines, work):
     for i, f in enumerate(files):
         s = (pathlib.Path(tree) / f).read_text(errors='replace'); q = d / f'{i}_{pathlib.Path(f).name}'; q.write_text(blackbox_free(s, keep)); names.append(str(q))
     D = ' '.join('-D' + x for x in defines)
-    ys = (f'read_verilog -sv {D} {" ".join(names)}; hierarchy -top {top}; proc; opt_clean; '
+    ys = (f'read_verilog -sv {D} {" ".join(names)}; hierarchy -top {top}; proc; opt_clean; memory_collect; memory_map; opt_clean; '    # small memories count as registers
           f'simplemap t:$dff t:$adff t:$dffe t:$adffe t:$sdff t:$sdffe t:$aldff t:$aldffe; tee -q -o {d}/stat stat -json')
     r = subprocess.run([yosys, '-q', '-p', ys], capture_output=True, text=True)
     if r.returncode: raise SystemExit(f'STOP: {top} does not elaborate: {(r.stderr or r.stdout)[-700:]}')
@@ -104,6 +106,7 @@ def count(yosys, tree, files, keep, top, defines, work):
         t = [0, 0, 0]
         for k, n in mods[m].items():
             k = k.lstrip('\\')
+            if k.startswith('$mem'): raise SystemExit(f'STOP: {m}: memory {k} left, its bits are not counted')
             if re.match(r'\$\w*dff\w*$', k): raise SystemExit(f'STOP: {m}: register cell {k} not mapped to bits')
             if re.match(r'\$_\w*DFF\w*_$', k): t[0] += n
             elif k in mods: t = [x + n * y for x, y in zip(t, walk(k))]
