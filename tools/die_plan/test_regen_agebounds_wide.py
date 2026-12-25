@@ -110,8 +110,8 @@ def _restricted(path, wide, rt):
             for k in node.value.keywords:
                 ex = ast.Expression(k.value)
                 for n in ast.walk(ex):
-                    assert not isinstance(n, ast.Name) or n.id in ("WIDE", "VPORT_RT_BOUND")
-                out[k.arg] = eval(compile(ex, str(path), "eval"), {"__builtins__": {}}, {"WIDE": wide, "VPORT_RT_BOUND": rt})
+                    assert not isinstance(n, ast.Name) or n.id in ("WIDE", "VPORT_RT_BOUND", "VPORT_DQ_BOUND")
+                out[k.arg] = eval(compile(ex, str(path), "eval"), {"__builtins__": {}}, {"WIDE": wide, "VPORT_RT_BOUND": rt, "VPORT_DQ_BOUND": 15})
     return out
 
 

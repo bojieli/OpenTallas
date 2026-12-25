@@ -7851,6 +7851,14 @@ def cmd_bind(a):
             schema="opentallas.die_plan.bind_bin_copies.v1", sinks=B.bin_copy_sinks), indent=1, sort_keys=True) + "\n")
     bg = B.bus_groups()
     rep["bus_groups"] = bg["summary"]
+    # VPORT-LIMITS (KV-PV 12-25): landed round trips / request wait of every KV V port vs the DQ / RT the port is bound with
+    import vport_limits
+    _vp_rec, _vp_errs = vport_limits.bind_check(B, bg, only_types_select(B.by_type, B.types), out,
+                                                trial=True if getattr(a, "trial", False) else None, plan_sha=plan_read_sha)
+    if _vp_rec is not None:
+        _fresh_write_text(out / "bind_vport_limits.json", json.dumps(_vp_rec, indent=1) + "\n")
+        rep["vport_limits"] = {k: _vp_rec[k] for k in ("errors", "trial", "findings", "complete", "FIRST_INPUT_AGE")}
+        B.errors.extend(_vp_errs)
     # DIE-HBM-92-LCHK F4: R8 on every bind + declared fixed-latency contracts vs the landed deltas (bind correctness)
     import latency_consumers as LC
     lc = LC.check(LC.binder_leaves(B, yjs), bg, B.param_regen, B.ab, raw,

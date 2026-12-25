@@ -567,6 +567,7 @@ KV_SEAM = {"KS_RXV": ("d2d_kv", r"att_rx_v", "kvs_attn", r"d2d__srx"),
 LANDING_SEG, VPORT_RT_SEG, VPORT_RL_BASE, QK_WBR, QK_KIT = 8, 9, 4, 11, 34
 FIA_MAX = 511 if os.environ.get('OT_KV_BOOT_WIDE', '0') == '1' else 255   # P3: 9 bit pair FIRST_INPUT_AGE under OT_KV_BOOT_WIDE
 VPORT_RT_MAX = int(os.environ.get('OT_KV_VPORT_RT', '95'))   # = tools/qwen_kv_die/kv_bootage.BOUNDS['VPORT_RT'] (qkd_pv16_vport_b RT bound; DIE-KV-12, was 31)
+VPORT_DQ_MAX = int(os.environ.get('OT_KV_VPORT_DQ', '15'))   # = kv_bootage.BOUNDS['VPORT_DQ']; the bound port's own parameters: vport_limits.py
 
 
 def kv_ectl(o):
@@ -773,9 +774,10 @@ def kv_vport(o):
     dq = {k: rl - (v["RT"] + v["W"]) for k, v in out.items()}
     o.add("VPORT_RT", {k: v["RT"] for k, v in out.items()}, "boot", f"9 + max_g(D(vq_g) + D(rs_g)) (<= {VPORT_RT_MAX})", group="vport",
           status="OK" if all(v["RT"] <= VPORT_RT_MAX for v in out.values()) else "ERROR")
-    o.add("VPORT_DQ", dq, "boot", "max_q(W_q + RT_q) - (W_p + RT_p) (<= 15, else W-lane pads)", group="vport",
-          status="OK" if max(dq.values()) <= 15 else "WARN",
-          note=None if max(dq.values()) <= 15 else f"DQ > 15 on {[k for k, v in dq.items() if v > 15]}: W request pads")
+    o.add("VPORT_DQ", dq, "boot", f"max_q(W_q + RT_q) - (W_p + RT_p) (<= {VPORT_DQ_MAX}, else W-lane pads)", group="vport",
+          status="OK" if max(dq.values()) <= VPORT_DQ_MAX else "WARN",
+          note=None if max(dq.values()) <= VPORT_DQ_MAX else
+          f"DQ > {VPORT_DQ_MAX} on {[k for k, v in dq.items() if v > VPORT_DQ_MAX]}: W request pads")
     fia = VPORT_RL_BASE + rl + 1
     o.add("CFG_FIA", fia, "boot", "4 + max_p(W_p + RT_p) + 1 (KV-P5 rule; <= 255 = PV FIRST_INPUT_AGE capacity, PATH-KV 10-25 "
           "21:21)", group="vport", status="WARN" if fia <= FIA_MAX else "ERROR",
