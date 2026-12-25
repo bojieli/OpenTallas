@@ -1,0 +1,1 @@
+- 2026-12-25 00:13 PST DIED [KV-PC-ROWS] ot-run oth-ubuntu-3455957-1798184453 on loved-redfish: rc=1 after 1936 s, ended 08:13:02, log /srv/opentallas-scratch2/claude/KV-PC-ROWS/bind/p1c.otrun, cmd: --mem 64 --hosts epyc7 --dir /srv/opentallas-scratch2/claude/KV-PC-ROWS/tree -- bash /srv/opentallas-scratch2/claude/KV-PC-ROWS/chain.sh PCR | class=DESIGN-FAIL cause=BIND_RC 1
