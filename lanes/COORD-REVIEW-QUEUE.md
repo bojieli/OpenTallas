@@ -106305,3 +106305,4 @@ intel3: ok
 - 2026-12-24 21:09 PST 20:05 hourly: signed any plan 655 | current 501 (was 655/501 at 19:05; +0/+0). Types signed: S81 71 + 46t HEAD 5 + 26t QC 68 + 104t KV 81 + 6t HBM 90 + 4t. Deferred kv:3,qc:13,s81:6, retired head:1,kv:23,qc:77,s81:31. VIS-COVERAGE 413/520 (79%); PROBE-PASS HEAD: v 16/23, PROBE-PASS 10; KV: v 48/54, PROBE-PASS 0; QC: v 53/68, PROBE-PASS 2; S81: v 296/375, PROBE-PASS 0; PRE-PASS 6. Same-window AUTOPILOT sign-offs (0): none. No change.
 - OPS-LANE 21:10 PST trend: intel3 scratch2 127169 MB.
 - 2026-12-24 21:10 PST FLEET epyc8 disk 21:10 PST: 97% used, 259 GB free (posted on change only: bucket or >=15 GB step; last 278 GB)
+- 2026-12-24 21:11 PST [PLACE-S81-LEAF watch] LIVE
