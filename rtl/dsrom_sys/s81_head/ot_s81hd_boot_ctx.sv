@@ -1,0 +1,111 @@
+`timescale 1ns/1ps
+`default_nettype none
+// HEAD boot check of hd_host_w for ID_PINS=1 (DIE-HEAD-QC 2026-12-25): one layout for every stage and rank.
+//
+// Replaces dsdv_hostb_stage_hbc / dsdv_hbc1_loader in HEAD only.  S81 keeps that loader unchanged: there the
+// commit date defines the receiver epoch of the dated ring slots.  HEAD runs HOST_FRAMES=1, where nothing reads the
+// epoch, the affine book or the active fields; only context_valid and the fault vector are used.
+//
+// Two differences to the S81 loader:
+//  1. Stage, rank and clock/reset identity are quasi-static pins (tied at the die), landed on two flops per bit.
+//  2. No boot-clock dates.  The three HBC1 records (LOAD header, 512-bit body, COMMIT) are accepted by order inside a
+//     window.  The host link is a 3-frames-in-4-clocks gearbox, so an exact arrival clock is not guaranteed.
+//     The date fields [289:242] of header and COMMIT are carried by the host tools and not compared here.
+//
+// Until the context is valid EVERY host-forward frame is claimed and has to be the next record; anything else is a
+// sticky fault, which keeps context_valid low until the next reset and reaches the host in the STATUS frame.  The body has no marker:
+// the frame after the header is only a candidate, and counts as body when its CRC32C and programme match the header.
+// A frame less than 3 clocks after the previous record is a fault too
+// (the S81 calendar sends the body 4 and the COMMIT 6 clocks after the record before it, +-1 from the link gearbox).
+//
+// fault: 0 header malformed or for another stage/rank/identity   1 frame that is no HBC1 LOAD where one is due
+//        2 no body inside BODY_WIN      3 body CRC / shape / programme wrong (lost, foreign or corrupted frame)
+//        4 COMMIT malformed, for another die, not matching the header, or another record in its place
+//        5 no COMMIT inside COMMIT_WIN  6 frame too early, boot record after COMMIT, or job active during boot
+//        7 id pins invalid (stage above 240 or identity 0)
+module ot_s81hd_boot_ctx #(parameter integer BODY_WIN=4000, COMMIT_WIN=4000)(
+ input wire ck,rst_n,job_active,
+ input wire[7:0]id_stage_i,input wire[1:0]id_rank_i,input wire[63:0]clock_reset_id_i,
+ input wire[1103:0]ring_i,output wire[1103:0]local_ring,
+ output wire context_valid,output wire[7:0]fault);
+ localparam[2:0]IDLE=0,BODY=1,CHECK=2,COMMIT=3,DONE=4;
+ wire rn;(* keep_hierarchy="yes" *)ot_reset_sync #(.ASYNC_STAGES(2)) u_reset(.clk(ck),.async_rst_n(rst_n),.sync_rst_n(rn));
+ // id landing: static data, no reset
+ (* keep="true" *)reg[73:0]id_m,id_q;
+ always@(posedge ck)begin id_m<={clock_reset_id_i,id_rank_i,id_stage_i};id_q<=id_m;end
+ wire[7:0]stage=id_q[7:0];wire[1:0]rank=id_q[9:8];wire[63:0]ident=id_q[73:10];
+ reg[2:0]st;reg[7:0]f;reg valid;reg[11:0]win;reg[3:0]settle;reg chk;
+ reg id_nz_q;reg[7:0]id_nz;reg id_bad;
+ always@(posedge ck)begin :id_check
+  integer i;for(i=0;i<8;i=i+1)id_nz[i]<=|ident[8*i+:8];
+  id_nz_q<=|id_nz;id_bad<=!id_nz_q||stage>8'd240;
+ end
+ wire hv=ring_i[0]&&ring_i[3:1]==3'd6;
+ wire[511:0]p=ring_i[532:21];
+ wire dup=p[31:0]==32'h31434248&&p[47:40]==stage&&p[49:48]==rank;
+ assign local_ring={ring_i[1103:1],ring_i[0]&&!(hv&&(!valid||dup))};
+ // candidate banks; loading them decides nothing
+ (* keep="true" *)reg[95:0]expected;(* keep="true" *)reg[511:0]body;
+ always@(posedge ck)begin
+  if(hv&&st==IDLE)expected<={p[241:178],p[113:82]};
+  if(hv&&st==BODY)body<=p;
+ end
+ // registered compares of the arriving frame (decision one clock later)
+ reg fv,magic,addr,ver,op0,op1,is_load,is_commit,rsv,crc_eq;reg[7:0]id_eq,prog_eq;
+ always@(posedge ck)begin :compare
+  integer i;
+  magic<=p[31:0]==32'h31434248;addr<=p[47:40]==stage&&p[49:48]==rank;ver<=p[35:32]==4'd1;
+  op0<=p[39:36]==4'd0;op1<=p[39:36]==4'd1;
+  is_load<=p[65:50]==16'd0&&p[81:66]==16'd512;is_commit<=p[65:50]==16'd1&&p[81:66]==16'd0;
+  rsv<=|p[511:290];crc_eq<=p[113:82]==expected[31:0];
+  for(i=0;i<8;i=i+1)begin id_eq[i]<=p[114+8*i+:8]==ident[8*i+:8];prog_eq[i]<=p[178+8*i+:8]==expected[32+8*i+:8];end
+ end
+ wire common=magic&&addr&&ver&&!rsv&&(&id_eq);
+ wire load_ok=common&&op0&&is_load,commit_ok=common&&op1&&is_commit&&crc_eq&&(&prog_eq);
+ // body: CRC32C over the 512 bits as in the S81 loader, one clock for the XOR trees and one for each compare
+ wire[31:0]crc_w;dsdv_hostb_crc512 u_crc(.d(body),.q(crc_w));
+ reg[31:0]crc_q;reg crc_ok,shape_ok;reg[7:0]bprog;
+ wire[47:0]ks_capture=body[345:298],prev_input=body[393:346],status_sample=body[441:394],return_send=body[489:442];
+ always@(posedge ck)begin :body_compare
+  integer i;
+  crc_q<=crc_w;crc_ok<=crc_q==expected[31:0];
+  for(i=0;i<8;i=i+1)bprog[i]<=body[100+8*i+:8]==expected[32+8*i+:8];
+  shape_ok<=body[511:500]==0&&body[281:272]==10'd417&&body[271:260]==12'd16&&body[289:282]==8'd4&&body[297:290]==8'd4&&
+   body[497:490]==stage&&body[499:498]==rank&&prev_input>ks_capture&&status_sample<return_send&&return_send<prev_input;
+ end
+ wire body_ok=crc_ok&&shape_ok&&(&bprog);
+ reg[7:0]f_n;reg valid_n;reg[2:0]st_n;
+ always@*begin
+  f_n=f;valid_n=valid;st_n=st;
+  if(&settle&&id_bad)f_n[7]=1'b1;
+  if(!valid&&hv&&(fv||(st==CHECK&&!chk)))f_n[6]=1'b1;
+  if(st!=IDLE&&!valid&&job_active)f_n[6]=1'b1;
+  case(st)
+   IDLE:if(fv)begin
+     if(!(magic&&op0))f_n[1]=1'b1;else if(!load_ok)f_n[0]=1'b1;
+     if(job_active)f_n[6]=1'b1;
+     st_n=BODY;
+    end
+   BODY:if(fv)st_n=CHECK;else if(win==12'(BODY_WIN))f_n[2]=1'b1;
+   CHECK:if(chk)begin st_n=COMMIT;if(!body_ok)f_n[3]=1'b1;end
+   COMMIT:if(fv)begin
+     st_n=DONE;if(!commit_ok)f_n[4]=1'b1;else if(f_n==0)valid_n=1'b1;
+    end else if(win==12'(COMMIT_WIN))f_n[5]=1'b1;
+   default:if(valid&&fv&&magic&&addr)f_n[6]=1'b1;
+  endcase
+  // a sticky fault stops the sequence: no later record can complete it
+  if(f!=0)begin st_n=st;valid_n=valid;end
+ end
+ always@(posedge ck or negedge rn)
+  if(!rn)begin st<=IDLE;f<=0;valid<=0;fv<=0;win<=0;settle<=0;chk<=0;end
+  else begin
+   st<=st_n;f<=f_n;valid<=valid_n;fv<=hv;
+   if(!(&settle))settle<=settle+1'b1;
+   chk<=st==CHECK&&!chk;
+   if(st!=st_n)win<=0;else if(!(&win))win<=win+1'b1;
+  end
+ // context_valid is its own flop, equal to valid && fault==0 on the same edge (as in the S81 loader)
+ (* keep_hierarchy="yes" *)dsdv_hbc_ctx_copy #(.ID(0)) u_ctx(.ck(ck),.rst_n(rst_n),.d(valid_n&&f_n==0),.q(context_valid));
+ assign fault=f;
+endmodule
+`default_nettype wire

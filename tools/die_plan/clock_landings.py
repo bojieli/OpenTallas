@@ -2891,7 +2891,15 @@ class Landings:
         lines[-1] = code.rstrip() + "," + ((" //" + comment) if sep else "")
         head = "\n".join(lines) + "\n" + ",\n".join(extra)
         self.emitted_types.add(tn)
-        emitted = head + marker + "\n".join(logic) + "\n" + body
+        logic_text = "\n".join(logic)
+
+        def landed_ok(m):   # gen_rtl.wrapper landed:<bus>: true only while the bus's own ring is ready and fault-free
+            b = m.group(1)
+            if not re.search(rf"\.ready\((?:landing_ready_{b}|landing_ready_raw_{b})\)", logic_text):
+                raise LandingError(f"{tn}.{b}: landed:{b} is bound, but the bus has no landing ring here")
+            return f"    wire landed_ok_{b} = landing_ready_{b} && !landing_fault_{b};"
+        body = re.sub(r"^    wire landed_ok_(\w+) = 1'b1;$", landed_ok, body, flags=re.M)
+        emitted = head + marker + logic_text + "\n" + body
         return self._regional_origin_source(tn, key, emitted)
 
     def _regional_origin_source(self, tn, key, text):

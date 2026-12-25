@@ -1,0 +1,101 @@
+`timescale 1ns/100fs
+// hd_host_w with ID_PINS=1 (ot_s81hd_boot_ctx): one instance, the identity pins change between resets.  The host is two real
+// link endpoints; settings are decoded with hd_ctl's own host276 receiver.  Every rejection must be visible: no setting
+// reaches hd_ctl, context_valid stays low and a fault STATUS (type 8, boot fault bit 13) reaches the hd_ctl port.
+// +MUT=1 forces the body check good, +MUT=2 forces the address compare good: the bench has to FAIL with either.
+module tb_s81hd_boot_ctx;
+ reg ck=0;always #0.4165 ck=~ck;
+ reg rst=0;reg[7:0]stage=1;reg[1:0]rank=0;reg[63:0]ident=64'h5381C7C0DE1021;reg job=0;
+ reg[1:0]pv=0;reg[552:0]pd0=0,pd1=0;wire[511:0]ptx0,ptx1,co0,co1;wire[1:0]prv;wire[552:0]prd0,prd1;wire[3:0]pf0,pf1;
+ wire[557:0]sr;wire[553:0]st;reg[557:0]srq=0;reg[553:0]stq=0;always@(posedge ck)begin srq<=sr;stq<=st;end
+ ot_s81hd_mesh_lane p0(.ck(ck),.rst_n(rst),.chb(1'b1),.rx({2'b10,co0}),.tx(ptx0),.tx_v(pv[0]),.tx_d(pd0),.rx_v(prv[0]),.rx_d(prd0),.flt(pf0));
+ ot_s81hd_mesh_lane p1(.ck(ck),.rst_n(rst),.chb(1'b1),.rx({2'b10,co1}),.tx(ptx1),.tx_v(pv[1]),.tx_d(pd1),.rx_v(prv[1]),.rx_d(prd1),.flt(pf1));
+ ot_s81hd_host_e_core he(.ck(ck),.rst_n(rst),.coll_i1({2'b10,ptx1}),.coll_o1(co1),.l1_rx_o(sr),.l1_tx_i(stq));
+ wire[275:0]hrx;
+ ot_s81hd_host_w_core #(.ID_PINS(1))dut(.ck(ck),.rst_n(rst),.start_i(1'b0),.coll_i0({2'b10,ptx0}),.coll_o0(co0),.h_tx_i({job,276'd0}),
+  .h_rx_o(hrx),.l1_rx_i(srq),.l1_tx_o(st),.id_stage_i(stage),.id_rank_i(rank),.clock_reset_id_i(ident),.link_ok_i(1'b1));
+ wire cv,cf;wire[552:0]cd;ot_s81hd_host276_rx port(.ck(ck),.rn(rst),.lane(hrx),.v(cv),.frame(cd),.fault(cf));
+ wire[7:0]bf=dut.hbc_fault;wire ctx=dut.ctxv;
+ integer nset=0,nfwd=0,nstat=0,nbad=0,errs=0,runs=0,MUT=0;reg[511:0]lastfwd;reg ctxseen=0;
+ always@(posedge ck)if(rst)begin
+  if(ctx)ctxseen<=1;
+  if(cv)case(cd[3:0])
+   6:begin nset++;if(cd[87:24]!=64'd1000+cd[23:16])nbad++;end
+   7:begin nfwd++;lastfwd=cd[527:16];end
+   8:begin if(cd[16+:17]!=0&&(cd[16+13]||bf==0))nstat++;end
+   default:nbad++;endcase
+ end
+ task tick;@(negedge ck);endtask task hold(input integer n);repeat(n)tick;endtask
+ task send(input[511:0]x,input integer gap);begin pd0={1'b1,24'd0,x,12'd0,4'd7};pv[0]=1;tick;pv[0]=0;hold(gap-1);end endtask
+ task set(input[7:0]a);begin pd1=0;pd1[552]=1;pd1[3:0]=6;pd1[23:16]=a;pd1[87:24]=64'd1000+a;pv[1]=1;tick;pv[1]=0;hold(10);end endtask
+ // records
+ localparam[63:0]PROG=64'hf1c617d9224a57bf;reg[511:0]body;wire[31:0]crc;dsdv_hostb_crc512 u_crc(.d(body),.q(crc));
+ task mkbody;begin body=0;body[15:0]=37;body[46:26]=21'd1048575;body[67:47]=16754;body[99:68]=32'h1021;body[163:100]=PROG;
+  body[259:212]=100;body[271:260]=16;body[281:272]=417;body[289:282]=4;body[297:290]=4;body[345:298]=7800;body[393:346]=8000;body[441:394]=7900;
+  body[489:442]=7950;body[497:490]=stage;body[499:498]=rank;#0.01;end endtask
+ function automatic[511:0]rec(input integer op,input[7:0]s,input[1:0]r,input[63:0]id,input[31:0]c);
+  begin rec=0;rec[31:0]=32'h31434248;rec[35:32]=1;rec[39:36]=op;rec[47:40]=s;rec[49:48]=r;rec[65:50]=op;rec[81:66]=op==0?512:0;
+   rec[113:82]=c;rec[177:114]=id;rec[241:178]=PROG;rec[289:242]=48'h123456789abc;end endfunction
+ wire[511:0]H=rec(0,stage,rank,ident,crc),C=rec(1,stage,rank,ident,crc),X={8{64'h5a17c0de00ff3c69}};
+ task reset(input integer n);begin rst=0;pv=0;job=0;hold(n);rst=1;nset=0;nfwd=0;nstat=0;nbad=0;ctxseen=0;hold(400);mkbody;end endtask
+ // finish: three settings and one ordinary host frame, then judge
+ task judge(input string name,input ok,input[7:0]fwant);reg good;begin
+  hold(200);set(0);set(8);set(7);send(X,1);hold(400);runs++;
+  good=ok?(ctx&&nset==3&&nfwd==1&&lastfwd==X&&nstat==0&&bf==0&&nbad==0&&dut.host_fault==0)
+         :(!ctxseen&&!ctx&&nset==0&&nfwd==0&&nstat>0&&(bf&fwant)!=0&&nbad==0);
+  if(pf0!=0||pf1!=0)good=0;
+  if(!good)errs++;
+  $display("%s  %-52s stage %3d rank %0d: context %b, settings %0d, fault STATUS %0d, fault %b",good?"ok  ":"FAIL",name,stage,rank,ctx,nset,nstat,bf);
+ end endtask
+ integer i,j,k,g1,g2,seed=1;
+ initial begin void'($value$plusargs("MUT=%d",MUT));void'($value$plusargs("SEED=%d",seed));void'($urandom(seed));
+  if(MUT==1)force dut.g_id.u_boot.body_ok=1'b1;
+  if(MUT==2)force dut.g_id.u_boot.addr=1'b1;
+  // the same circuit as every one of 12 dies plus the limits of the stage range
+  for(i=0;i<14;i=i+1)begin stage=i==12?0:i==13?240:1+i/4;rank=i;ident={$urandom,$urandom|1};reset(200);
+   send(H,8+$urandom_range(30));send(body,8+$urandom_range(300));send(C,8);judge("own records, random gaps",1,0);end
+  stage=2;rank=1;ident=64'h5381C7C0DE1021;
+  reset(200);send(H,3900);send(body,3900);send(C,8);judge("long gaps inside the window",1,0);
+  for(j=1;j<=12;j=j+1)begin reset(200);send(H,j);send(body,j);send(C,8);hold(300);
+   if(ctx==(bf!=0)||(!ctx&&nstat==0))begin errs++;$display("FAIL gap %0d neither accepted nor visibly rejected",j);end
+   $display("      gap %0d between records: context %b fault %b",j,ctx,bf);if(j>=4)judge("records 4 clocks or more apart",1,0);end
+  // for another die
+  for(k=0;k<4;k=k+1)if(k!=rank)begin reset(200);send(rec(0,stage,k,ident,crc),20);send(body,20);send(rec(1,stage,k,ident,crc),8);judge("records for another rank",0,8'h01);end
+  reset(200);send(rec(0,stage+1,rank,ident,crc),20);send(body,20);send(rec(1,stage+1,rank,ident,crc),8);judge("records for another stage",0,8'h01);
+  reset(200);send(rec(0,stage,rank,ident^64'h1,crc),20);send(body,20);send(rec(1,stage,rank,ident^64'h1,crc),8);judge("records with another clock/reset identity",0,8'h01);
+  reset(200);send(H,20);send(body,20);send(rec(1,stage,rank+1,ident,crc),8);judge("only the COMMIT is for another rank",0,8'h10);
+  // invalid pins: visible without any record
+  stage=241;reset(200);judge("stage pins 241, no record sent",0,8'h80);
+  stage=255;reset(200);send(H,20);send(body,20);send(C,8);judge("stage pins 255, matching records",0,8'h80);
+  stage=2;ident=0;reset(200);send(H,20);send(body,20);send(C,8);judge("identity pins 0, matching records",0,8'h80);
+  ident=64'h5381C7C0DE1021;
+  // order
+  reset(200);send(H,20);send(X,20);send(body,20);send(C,8);judge("foreign frame between header and body",0,8'h08);
+  reset(200);send(H,20);send(C,20);judge("body lost: COMMIT straight after the header",0,8'h08);
+  reset(200);send(C,20);judge("COMMIT without header and body",0,8'h02);
+  reset(200);send(body,20);send(C,20);judge("header lost",0,8'h02);
+  reset(200);send(X,20);send(H,20);send(body,20);send(C,8);judge("foreign frame before the header",0,8'h02);
+  reset(200);send(H,20);send(H,20);send(body,20);send(C,8);judge("second header before the body",0,8'h08);
+  reset(200);send(H,20);send(body,20);send(H,20);send(C,8);judge("second header before the COMMIT",0,8'h10);
+  reset(200);send(H,20);send(body,20);send(X,20);send(C,8);judge("foreign frame before the COMMIT",0,8'h10);
+  reset(200);send(H,20);send(body,20);send(body,20);send(C,8);judge("body twice",0,8'h10);
+  // content
+  for(j=0;j<40;j=j+1)begin reset(60);k=$urandom_range(511);send(H,20);send(body^(512'd1<<k),20);send(C,8);judge($sformatf("body bit %0d wrong",k),0,8'h08);end
+  reset(200);send(H,20);send(body,20);send(rec(1,stage,rank,ident,crc^32'h10),8);judge("COMMIT with another CRC",0,8'h10);
+  reset(200);send(H,20);send(body,20);send(C^(512'd1<<200),8);judge("COMMIT with another programme",0,8'h10);
+  reset(200);send(H^(512'd1<<300),20);send(body,20);send(C,8);judge("header with a reserved bit set",0,8'h01);
+  // missing records
+  reset(200);judge("no record at all, only settings and an ordinary frame",0,8'h02);
+  reset(200);send(H,4200);judge("header only",0,8'h04);
+  reset(200);send(H,20);send(body,4200);judge("no COMMIT",0,8'h20);
+  reset(200);job=1;hold(20);send(H,20);send(body,20);send(C,8);judge("job active during boot",0,8'h40);
+  // boot record after a good boot
+  reset(200);send(H,20);send(body,20);send(C,100);if(!ctx)begin errs++;$display("FAIL no context before the repeated record");end ctxseen=0;send(H,40);ctxseen=0;judge("header after a good boot",0,8'h40);
+  // reset in the middle of a boot: the rest of the old sequence is refused, a complete new one is accepted
+  for(j=0;j<120;j=j+1)begin reset(200);k=$urandom_range(80);
+   fork begin send(H,20);send(body,20);send(C,8);end hold(k+1);join_any disable fork;
+   pv=0;reset(20+$urandom_range(300));
+   if(j%3==0)begin send(body,20);send(C,20);judge("rest of the old sequence after a reset",0,8'h02);end
+   else begin send(H,20);send(body,20);send(C,8);judge("reset during boot, then a complete new boot",1,0);end end
+  $display("%s: %0d cases, %0d wrong, MUT %0d",errs==0?"ALL PASS":"FAILED",runs,errs,MUT);$finish;end
+endmodule
