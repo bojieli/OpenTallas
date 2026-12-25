@@ -609,7 +609,7 @@ module qkd_hr_core_prompt (
         .host_idle(u_control__host_idle[0]),
         .host_observer_fault(u_control__host_observer_fault[0]),
         .peer_reset_request(u_control__peer_reset_request[0]));
-    qkd_host_program_loader_target #(.AGES(32'b00000000000000000000000000000000), .DIECAP(32'b00000000000000000000000000000001), .MU(32'b00000000000000000000000000000000), .MUT(32'b00000000000000000000000000000000), .NRST(32'b00000000000000000000000000101011)) u_program (
+    qkd_host_program_loader_target #(.AGES(32'b00000000000000000000000000000001), .DIECAP(32'b00000000000000000000000000000001), .MU(32'b00000000000000000000000000000001), .MUT(32'b00000000000000000000000000000000), .NRST(32'b00000000000000000000000000101011)) u_program (
         .ck(ck),
         .rst_n(u_program__rst_n[0]),
         .begin_image(u_program__begin_image[0]),

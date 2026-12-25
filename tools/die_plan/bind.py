@@ -7905,6 +7905,8 @@ def cmd_bind(a):
     B.regen_params()
     import kv_guard_link_check as KGL           # after the leaf parameters: the values the bound RTL gets
     B.errors.extend(KGL.errors(B))
+    import kv_boot_loader_check as KBL          # image lengths: the host's boot loader against the KV boot dispatcher
+    B.errors.extend(KBL.errors(B, out))
     try:
         B.position_bank_layout = PB.layout(B)
     except ValueError as exc:
