@@ -201,15 +201,43 @@ def unheld_links(text):
     return out
 
 
+LINK_PARAMS = ("EPOCH_LRST", "RECOVER_BY_RESET")
+
+
+def half_reset_links(text):
+    """-> ["instance (parameters)"] of the links with a host boot request that are not built for the full reset: EPOCH_LRST (the epoch
+    counter clears on the link reset, together with the ROM die's) and RECOVER_BY_RESET (a link fault is left by the full reset only,
+    and the link reports it to the host) must both be the constant 1 at the instance.  Comments are ignored."""
+    code = re.sub(r"//[^\n]*|/\*.*?\*/", "", text, flags=re.S)
+    out = []
+    for stmt in code.split(";"):
+        m = re.search(r"\.host_boot_begin\(\s*([^()]*?)\s*\)", stmt)
+        if not m or re.fullmatch(r"\{?\s*\d*'[bdh][0-9a-fA-F_]+\s*\}?|0", m.group(1)):
+            continue
+        bad = [p for p in LINK_PARAMS if not re.search(r"\." + p + r"\(\s*(?:\d*'s?[bdh]0*)?1\s*\)", stmt)]
+        if bad:
+            inst = re.search(r"(\w+)\s*\(\s*\.(?=[a-z])", stmt)
+            out.append(f"{inst.group(1) if inst else '?'} ({', '.join(bad)})")
+    return out
+
+
 def require_hold(die, tn, text, env=None):
     """KV die: a type whose link takes the HOST's boot request without a hold loses its only epoch strobe when the ROM die is
     still in reset.  -> None, or the warning of a trial bind that names the override; stops otherwise, full and scoped alike,
     because kits are made from scoped binds."""
-    bare = unheld_links(text) if die == "qwen_kvsys" else []
-    if not bare:
+    kv = die == "qwen_kvsys"
+    msg = []
+    bare = unheld_links(text) if kv else []
+    if bare:
+        msg.append(f"{tn}: {bare} starts the KV-ROM link without ot_pair_boot_hold; the epoch strobe goes out once and is lost while the ROM "
+                   "die is in reset (add partition_types[T].pair_cdc.boot_hold)")
+    half = half_reset_links(text) if kv else []
+    if half:
+        msg.append(f"{tn}: {half} not 1 at the KV-ROM link; the ROM die relies on it that the link never resets alone "
+                   "(set both in partition_types[T].leaf_params)")
+    if not msg:
         return None
-    msg = (f"{tn}: {bare} starts the KV-ROM link without ot_pair_boot_hold; the epoch strobe goes out once and is lost while the ROM "
-           "die is in reset (add partition_types[T].pair_cdc.boot_hold)")
+    msg = "; ".join(msg)
     if (os.environ if env is None else env).get("OT_PAIR_NO_HOLD_TRIAL") == "1":
         return msg + " -- OT_PAIR_NO_HOLD_TRIAL=1: trial, DO_NOT_COUNT"
     raise PairCdcError(msg + "; a trial bind that is never counted may set OT_PAIR_NO_HOLD_TRIAL=1")

@@ -140,7 +140,7 @@ B = """module kv_part (
     wire [0:0] link_q;
     wire [0:0] die_q;
     ot_other #(.W(2)) u_other (.host_boot_begin(boot_q[0]), .clk(clk));
-    qkd_link #(.NL(2), .TXDP(5)) u_d2d_kv (
+    qkd_link #(.EPOCH_LRST(1), .NL(2), .RECOVER_BY_RESET(1), .TXDP(5)) u_d2d_kv (
         .ck(clk),
         .host_boot_begin(boot_q[0]),
         .rst_n(link_q[0])
@@ -252,3 +252,27 @@ def test_any_other_gate_behind_the_hold_stops(gate):
     assert gate in o
     with pytest.raises(P.PairCdcError, match="without ot_pair_boot_hold"):
         P.require_hold("qwen_kvsys", "kv3_sys_c", o, {})
+
+
+@pytest.mark.parametrize("a,b,names", [(".EPOCH_LRST(1), ", "", "EPOCH_LRST"), (".RECOVER_BY_RESET(1), ", "", "RECOVER_BY_RESET"),
+                                       (".RECOVER_BY_RESET(1)", ".RECOVER_BY_RESET(0)", "RECOVER_BY_RESET"),
+                                       (".EPOCH_LRST(1)", ".EPOCH_LRST(1'b0)", "EPOCH_LRST"),
+                                       (".RECOVER_BY_RESET(1)", "/* .RECOVER_BY_RESET(1) */ .MUT(0)", "RECOVER_BY_RESET"),
+                                       (".RECOVER_BY_RESET(1)", ".RECOVER_BY_RESET(10)", "RECOVER_BY_RESET")])
+def test_a_kv_link_that_could_reset_alone_stops(a, b, names):
+    o = P.apply(CAL, {"boot_hold": BH})
+    assert P.half_reset_links(o) == [] and P.require_hold("qwen_kvsys", "kv3_sys_c", o, {}) is None
+    assert P.half_reset_links(o.replace(a, a.replace("(1)", "(1'b1)"))) == []
+    m = o.replace(a, b)
+    assert m != o and P.half_reset_links(m) == [f"u_d2d_kv ({names})"] and P.unheld_links(m) == []
+    with pytest.raises(P.PairCdcError, match="link never resets alone"):
+        P.require_hold("qwen_kvsys", "kv3_sys_c", m, {})
+    assert P.require_hold("qwen_compute", "t", m, {}) is None
+    assert "DO_NOT_COUNT" in P.require_hold("qwen_kvsys", "kv3_sys_c", m, {"OT_PAIR_NO_HOLD_TRIAL": "1"})
+
+
+def test_the_link_has_the_two_parameters():
+    """the names the check asks for exist at the KV link and reach the recovery block"""
+    src = (Path(__file__).resolve().parents[2] / "rtl/qwen_sys/d2d_static_20261015/ot_qwen_d2d_sfm.sv").read_text()
+    for p in P.LINK_PARAMS:
+        assert src.count(f"parameter integer {p} = 0") == 3 and src.count(f".{p}({p})") == 2
