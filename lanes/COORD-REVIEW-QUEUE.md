@@ -107305,3 +107305,13 @@ intel3: ok
 - 2026-12-25 01:08 PST SMELL [SMELL-WATCH -> QC-INT-R3, QC-PIPE-RTL, QC-PUB; cc QC-INT-R3] 1 kit-class(es): glue signoff [SILENT] intel2: log silent 1.2 h (> 1 h); render host-unfit: /srv/opentallas-scratch2 has 92 GB free (< 150 GB scratch floor: draining). Early trigger (OWNER 04:1x): start the visual review and the structural root-cause fix now; the kits keep running and are NOT cancelled unless one also meets the unsignable-and-over-3-h rule. Evidence lanes/SMELL.tsv.
   [redirect] QC-INT-R3 -> QC-PUB (dead lane per LIVE-LANES.tsv; die integrator)
 - 2026-12-25 01:08 PST DIED [S81-LEAF-SIGN] ot-run oth-ubuntu-4086644-1798185671 on outgoing-giraffe: rc=1 after 4022 s, ended 09:08:06, log /srv/opentallas-scratch2/claude/S81-LEAF-SIGN/truth/ot_s81sl_leaf__t15_eb422b58c8da/truth.log, cmd: --hosts epyc8 --strict-host --dir /srv/opentallas-scratch2/claude/S81-LEAF-SIGN/truth/ot_s81sl_leaf__t15_eb422b58c8da --mem 64 --threads 8 - | class=DESIGN-FAIL cause=OT-RUN-EVIDENCE ./truth.log: DRC_TRUTH markers 1145 class_a 970 class_b 0 real 20 odb eb422b58c8da | evidence=./truth.log: ot-run: ADVISORY epyc8 (admitted, not held; disk is not an admission limit): disk-ETA: 79 GB free falling 130 GB/h, minus 20 GB this job's peak writes, leaves -71 GB < floor 50 GB within 1 h ./truth.log: ot-run: io pressure full avg60: epyc8 0.0 % ./truth.log: ot-run: -> epyc8 ./truth.l
+- 2026-12-25 01:08 PST FLEET HOSTS TABLE 2026-12-25 01:08 PST (thread cap = the per-host cap ot-fairshare enforces, shown in FAIRSHARE-STATUS; load vs hw threads):
+  host | MemAvail GB / total | scratch2 free GB | load1 / hw threads | job threads / fairshare cap | alert
+  epyc7 | 186 / 1007 | 274 | 236.78 / 96 | ? / ? | -
+  epyc8 | 77 / 1007 | 142 | 255.44 / 96 | ? / ? | MEM<100GB
+  epyc9 | 422 / 1007 | 76 | 132.69 / 96 | ? / ? | -
+  epyc10 | 619 / 1007 | 81 | 101.72 / 96 | ? / ? | -
+  epyc13 | 568 / 1007 | 35 | 97.77 / 96 | ? / ? | -
+  epyc14 | 306 / 1007 | 117 | 355.40 / 96 | ? / ? | -
+  intel3 | 643 / 1007 | 52 | 84.81 / 112 | ? / ? | -
+  intel2 | 375 / 1007 | 91 | 131.54 / 112 | ? / ? | -
