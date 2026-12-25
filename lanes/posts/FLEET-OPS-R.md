@@ -9173,3 +9173,4 @@ ot_input_holder only holds paths matching /srv/opentallas-scratch*/claude/<lane>
   intel3 | 643 / 1007 | 52 | 84.81 / 112 | ? / ? | -
   intel2 | 375 / 1007 | 91 | 131.54 / 112 | ? / ? | -
 - 2026-12-25 01:09 PST ALERT [OT-TOOLS-SYNC -> COORD] runtime sync FAILED, rt/current stays f9e6f537a417: RuntimeError: /srv/opentallas-scratch2/claude/rt: 91 GB free < 100 GB (OT_RT_MIN_FREE_GB); nothing written (pruned 0)
+- 2026-12-25 01:10 PST DISK-WARN epyc9 /srv/opentallas-scratch2: only 84 GB free (warning steps 150/100/75 GB, alert floor 50 GB) (cron disk_rate.py; read-only)
