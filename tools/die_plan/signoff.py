@@ -5136,7 +5136,10 @@ def put_carry_over(rec, kit):
         return rec
     try:
         c = json.loads(p.read_text())
-        rec["carry_over"] = {"order": c["order"], "source_kit": c["source_kit"], "changed_inputs": c["changed_inputs"], "check": c["check"], "cts_odb_sha256": c["stages"]["4_cts.odb"]}
+        rec["carry_over"] = {"order": c["order"], "source_kit": c["source_kit"], "changed_inputs": c["changed_inputs"], "check": c["check"], "cts_odb_sha256": c["stages"]["4_cts.odb"],
+                             "cts_differs_from_source": c["cts_differs_from_source"]}
+        if c["cts_differs_from_source"]:
+            rec["carry_over"]["note"] = "the clock tree database is NOT the source kit's: it was changed after the carried stages; the named check was made on it"
     except (OSError, ValueError, KeyError, TypeError) as e:
         rec["carry_over"] = {"error": f"carry_over.json is unreadable: {e!r}"[:200]}
     print(f"SIGNOFF DISCLOSURE carry_over: stages up to CTS come from another kit state: {json.dumps(rec['carry_over'])[:300]}")

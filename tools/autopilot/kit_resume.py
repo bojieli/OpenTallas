@@ -1801,12 +1801,16 @@ def _carry_check(path, db, cts_sdc, sdc):
     return {k: c[k] for k in ("tt", "ff")}
 
 
-def _carry_state(K):
-    """({stage file: sha256} of synth .. cts, {kit input: sha256}), read from disk"""
+def _carry_stages(K):
     bases = glob.glob(os.path.join(K, "run", "results", "asap7", "*", "base"))
     if len(bases) != 1:
-        raise ValueError(f"{len(bases)} ORFS results dirs")
-    stages = {n: _sha_full(os.path.join(bases[0], n)) for s in STEPS[:IDX["cts"] + 1] for n in STEP_OUT[s]}
+        raise ValueError(f"{len(bases)} ORFS results dirs in {K}")
+    return {n: _sha_full(os.path.join(bases[0], n)) for s in STEPS[:IDX["cts"] + 1] for n in STEP_OUT[s]}
+
+
+def _carry_state(K):
+    """({stage file: sha256} of synth .. cts, {kit input: sha256}), read from disk"""
+    stages = _carry_stages(K)
     # kit_resume.py itself is no input of any step
     return stages, {f: _sha_full(os.path.join(K, f)) for f in input_files(K)[0] if f != "kit_resume.py" and not AUTO_SKIP_RE.search(f)}
 
@@ -1817,14 +1821,23 @@ def carry_over_make(K, src, order, check):
     which inputs differ from the kit the stages come from, and the check.  `auto` starts at grt only while all of it is still true."""
     if not order or len(order.split()) < 4:
         raise ValueError("--order must say who ordered it, when and why")
+    if os.path.realpath(src) == os.path.realpath(K):
+        raise ValueError("--src is the kit itself: name the kit the stages were built in")
     a, b = _rtl_shas(K), _rtl_shas(src)
     if not a or a != b:
         raise ValueError("the RTL of the two kits differs: " + ", ".join(sorted(f for f in set(a) | set(b) if a.get(f) != b.get(f))[:6]) if a else "the kit has no rtl/")
     stages, inputs = _carry_state(K)
+    # synth, floorplan and place must be the source kit's files.  4_cts may be another one (hold step repeated with the new constraints): the check is bound to it, and it is disclosed
+    was = _carry_stages(src)
+    bad = [n for n in stages if stages[n] != was[n] and n not in STEP_OUT["cts"]]
+    if bad:
+        raise ValueError(f"stage file {bad[0]} is not the one of --src" + (f" (and {len(bad) - 1} more)" if len(bad) > 1 else ""))
     val = _carry_check(check, stages["4_cts.odb"], stages["4_cts.sdc"], inputs["constraint.sdc"])
+    diff = {n: {"kit": stages[n], "source": was[n]} for n in STEP_OUT["cts"] if stages[n] != was[n]}
     old = {f: _sha_full(os.path.join(src, f)) if os.path.isfile(os.path.join(src, f)) else None for f in inputs}
     gone = [f for f in input_files(src)[0] if f not in inputs and f != "kit_resume.py" and not AUTO_SKIP_RE.search(f)]
     rec = {"schema": "opentallas.carry_over.v1", "order": order, "start": "grt", "source_kit": os.path.abspath(src), "written": time.time(), "stages": stages, "inputs": inputs,
+           "cts_differs_from_source": diff,
            "changed_inputs": sorted([f for f in inputs if inputs[f] != old[f]] + gone), "check": {"path": os.path.abspath(check), "sha256": _sha_full(check), **val}}
     tmp = os.path.join(K, CARRY_FILE + ".tmp")
     with open(tmp, "w") as f:
@@ -2122,7 +2135,7 @@ def main(argv):
         except (OSError, ValueError, KeyError, TypeError) as e:
             print(f"CARRY_OVER REFUSED {e}", file=sys.stderr)
             return 3
-        print("CARRY_OVER " + json.dumps({"start": "grt", "changed_inputs": c["changed_inputs"], "4_cts.odb": c["stages"]["4_cts.odb"], "check": c["check"]}))
+        print("CARRY_OVER " + json.dumps({"start": "grt", "changed_inputs": c["changed_inputs"], "cts_differs_from_source": c["cts_differs_from_source"], "4_cts.odb": c["stages"]["4_cts.odb"], "check": c["check"]}))
     elif a.cmd == "rebaseline":
         K = os.path.abspath(a.kit)
         auto_plan(K, "route", why_out={})              # records the baseline as it plans; writes no resume.json, quarantines nothing

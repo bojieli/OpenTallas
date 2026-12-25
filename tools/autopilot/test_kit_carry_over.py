@@ -108,6 +108,61 @@ def test_a_changed_log_changed_rtl_or_no_order_is_refused(tmp_path):
         KR.carry_over_make(str(new), str(old), ORDER, c)
 
 
+def recheck(tmp, new):
+    c = json.loads((tmp / "CHECK.json").read_text())
+    c.update(db_sha256=KR._sha_full(new / (B + "4_cts.odb")), cts_sdc_sha256=KR._sha_full(new / (B + "4_cts.sdc")))
+    (tmp / "CHECK.json").write_text(json.dumps(c))
+
+
+@pytest.mark.parametrize("n", ["1_synth.odb", "2_floorplan.odb", "3_place.odb"])
+def test_a_stage_that_is_not_the_sources_is_refused(tmp_path, n):
+    old, new, c = setup(tmp_path)
+    (old / (B + n)).write_text("of another kit")
+    with pytest.raises(ValueError, match=f"stage file {n} is not the one of --src"):
+        KR.carry_over_make(str(new), str(old), ORDER, c)
+
+
+@pytest.mark.parametrize("n", ["4_cts.odb", "4_cts.sdc"])
+def test_another_clock_tree_needs_its_own_check_and_is_disclosed(tmp_path, n):
+    old, new, c = setup(tmp_path)
+    assert KR.carry_over_make(str(new), str(old), ORDER, c)["cts_differs_from_source"] == {}
+    assert "note" not in signoff.put_carry_over({}, str(new))["carry_over"]
+    was = KR._sha_full(new / (B + n))
+    (new / (B + n)).write_text("hold step repeated")
+    with pytest.raises(ValueError, match="made on another file"):
+        KR.carry_over_make(str(new), str(old), ORDER, c)
+    recheck(tmp_path, new)
+    KR.carry_over_make(str(new), str(old), ORDER, c)
+    so = signoff.put_carry_over({}, str(new))["carry_over"]
+    assert so["cts_differs_from_source"] == {n: {"kit": KR._sha_full(new / (B + n)), "source": was}} and "NOT the source kit's" in so["note"]
+
+
+def test_the_kit_itself_is_no_source_not_even_through_a_link(tmp_path):
+    _old, new, c = setup(tmp_path)
+    (tmp_path / "link").symlink_to(new)
+    for src in (new, tmp_path / "link", new / "../new"):
+        with pytest.raises(ValueError, match="the kit itself"):
+            KR.carry_over_make(str(new), str(src), ORDER, c)
+
+
+def test_no_or_several_results_directories_are_refused(tmp_path):
+    old, new, c = setup(tmp_path)
+    for k in (new, old):
+        shutil.copytree(k / B, k / "run/results/asap7/dp_y/base")
+        with pytest.raises(ValueError, match=f"2 ORFS results dirs in {k}"):
+            KR.carry_over_make(str(new), str(old), ORDER, c)
+        shutil.rmtree(k / "run/results/asap7/dp_y")
+    shutil.rmtree(old / "run")
+    with pytest.raises(ValueError, match=f"0 ORFS results dirs in {old}"):
+        KR.carry_over_make(str(new), str(old), ORDER, c)
+
+
+def test_an_input_only_the_source_kit_has_is_named(tmp_path):
+    old, new, c = setup(tmp_path)
+    (old / "gone_hook.tcl").write_text("puts x\n")
+    assert KR.carry_over_make(str(new), str(old), ORDER, c)["changed_inputs"] == ["constraint.sdc", "gone_hook.tcl"]
+
+
 def test_a_failed_stage_is_not_carried(tmp_path):
     old, new, c = setup(tmp_path)
     KR.carry_over_make(str(new), str(old), ORDER, c)
