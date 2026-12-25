@@ -104889,3 +104889,4 @@ intel3: ok
   3) cbn_q00__cldbcda913 (owner QC-REBUILD-3; my part: golden SDC + 14 real rows/nets to a088): stage = one valid-lib timing by SIGN-QC-QFD on epyc8, ot-run 2472358 (DNC); my job: none live; next: read its TT/FF result; if TT < -42 ps, QC-REBUILD-3 rebuilds; then I time the new sha.
   4) Cleanup owed, mine, nothing live: epyc10 dt/cbn_q00_dbcda913_e10 (partial) and dt/fw_5d9b_e10/6_final.odb (1.9 GB, sha 5d9b4241 verified, unused); intel2 rip/fw9d/base.odb. I delete none until you name them.
   No new job started: nothing of mine lacks a check.
+- 2026-12-24 16:37 PST FLEET fleet-watch ALERT epyc8: MEM<100GB. MemAvailable 51 GB of 1007, scratch2 free 211 GB, load 85.35 (hw threads 96), job threads ?/?. Redirect the next launches.
