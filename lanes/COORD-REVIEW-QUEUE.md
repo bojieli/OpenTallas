@@ -107464,3 +107464,5 @@ epyc10: oth-ubuntu-3974054-1798187481.scope,oth-ubuntu-994373-1798189180.scope
 epyc13: ok
 epyc14: ok
 intel3: ot-disk-autoprune.service
+- 2026-12-25 01:25 PST DRIFT [MERGE-QUEUE -> COORD; cc ADMIT-TUNE-1, KIT-OPS-5] live tree differs from its recorded main sha (1 new): intel3: rt/current f9e6f537a417 != hub 73978111bb35. Any live fix must land as a branch + COORD APPROVED; the merge queue lands it and ot-tools-sync deploys it.
+- 2026-12-25 01:25 PST FLEET load table: 2026-12-25T09:25:21Z | intel2 177.63/112 396GB MemAvailable, disk 97% used | epyc7 237.12/96 165GB MemAvailable, disk 97% used | epyc8 206.65/96 177GB MemAvailable, disk 99% used | epyc9 165.51/96 367GB MemAvailable, disk 99% used | epyc10 88.59/96 564GB MemAvailable, disk 100% used | epyc13 107.17/96 588GB MemAvailable, disk 100% used | epyc14 307.73/96 268GB MemAvailable, disk 98% used | intel3 53.39/112 609GB MemAvailable, disk 99% used
