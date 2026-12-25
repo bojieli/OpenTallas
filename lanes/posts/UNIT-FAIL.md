@@ -1,7 +1,7 @@
-# UNIT-FAIL 2026-12-24 18:25:01 (hourly; failed systemd user/system units per live host)
-intel2: ff-watch.service
+# UNIT-FAIL 2026-12-24 19:25:01 (hourly; failed systemd user/system units per live host)
+intel2: ff-watch.service,signed-store-ingest.service
 epyc7: ok
-epyc8: oth-ubuntu-1466559-1798161752.scope
+epyc8: ok
 epyc9: ok
 epyc10: ok
 epyc13: ok
