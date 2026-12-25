@@ -333,7 +333,7 @@ def _latency_strict(monkeypatch):
     monkeypatch.setenv("OT_LATENCY_STRICT", "1")
 
 
-# ---- SVC-ARRIVAL-STOP: torn words / misaligned nodes stop the bind unless --allow-torn-words / OT_ALLOW_TORN_WORDS=1 ----
+# ---- SVC-ARRIVAL-STOP: torn words / misaligned nodes stop the bind unless a list names them (--allow-torn-words FILE / OT_ALLOW_TORN_WORDS=FILE) ----
 def _ss(tmp_path):
     tmp_path.mkdir(exist_ok=True)
     base = run(make(tmp_path), go_offset=0)[1]
@@ -371,6 +371,64 @@ def test_clean_passes(tmp_path, monkeypatch):
     assert json.loads((tmp_path / "bind_svc_arrival.json").read_text())["override"] is None
 
 
+def wordlist(tmp_path, *rows):
+    f = tmp_path / "words.tsv"
+    f.write_text("# approved words\n" + "".join(f"{x}\tnote\n" for x in rows))
+    return str(f)
+
+
+REP = dict(verdict="FAIL", torn=[dict(word="dn_09_08", stages={"a": 1}), dict(word="ss_11_13", stages={"b": 2})],
+           nodes=[dict(status="MISMATCH", sid=4, a=1, b=2, diff=1)], errors=[])
+
+
+@pytest.mark.parametrize("scoped,slices,rows,left,passed", [
+    (False, None, ["dn_09_08", "ss_11_13", "sid 4"], [], 2),
+    (False, None, ["dn_09_08", "ss_11_13"], ["sid 4"], 2),              # a node needs its own entry
+    (False, None, ["dn_09_08", "sid 4"], ["ss_11_13"], 1),              # the word that is not on the list still stops
+    (True, {9}, ["dn_09_08"], [], 1),
+    (True, {11}, ["dn_09_08"], ["ss_11_13"], 0),
+    (True, {9, 11}, ["dn_09_08"], ["ss_11_13"], 1),
+    (True, {9}, ["dn_09_0"], ["dn_09_08"], 0)])                         # exact words, no prefix
+def test_the_list_opens_exactly_its_own_words(monkeypatch, tmp_path, scoped, slices, rows, left, passed):
+    monkeypatch.setattr(C, "groups_sha256", lambda d: "0" * 64)
+    monkeypatch.setattr(C, "report", lambda *a, **k: json.loads(json.dumps(REP)))
+    f = wordlist(tmp_path, *rows)
+    dec = C.bind_decision(tmp_path, TREE, "1" * 64, scoped=scoped, slices=slices, allow=f, trial=False)
+    assert len(dec["stop"]) == len(left) and all(w in x for w, x in zip(left, dec["stop"]))
+    ov = dec["summary"]["override"]
+    assert (ov["torn_words"] if ov else 0) == passed and (tmp_path / C.TRIAL_MARKER).exists() is bool(passed)
+    sha = __import__("hashlib").sha256(Path(f).read_bytes()).hexdigest()
+    assert any(sha in x for x in dec["logs"]) and (not ov or json.loads((tmp_path / C.TRIAL_MARKER).read_text())["list_sha256"] == sha)
+
+
+def test_a_listed_word_that_is_not_torn_any_more_is_reported(monkeypatch, tmp_path):
+    monkeypatch.setattr(C, "groups_sha256", lambda d: "0" * 64)
+    monkeypatch.setattr(C, "report", lambda *a, **k: json.loads(json.dumps(REP)))
+    dec = C.bind_decision(tmp_path, TREE, "1" * 64, scoped=True, slices={9}, allow=wordlist(tmp_path, "dn_09_08", "ss_11_13", "up_03_01"), trial=False)
+    named = [x for x in dec["logs"] if "listed and not torn" in x]
+    assert dec["stop"] == [] and len(named) == 1 and "up_03_01" in named[0]
+
+
+@pytest.mark.parametrize("bad", [True, "1", "missing.tsv", "empty", "text"])
+def test_the_switch_without_a_usable_list_lets_nothing_through(monkeypatch, tmp_path, bad):
+    monkeypatch.setattr(C, "groups_sha256", lambda d: "0" * 64)
+    monkeypatch.setattr(C, "report", lambda *a, **k: json.loads(json.dumps(REP)))
+    bad = {"missing.tsv": str(tmp_path / "missing.tsv"), "empty": wordlist(tmp_path)}.get(bad, bad)
+    if bad == "text":
+        bad = wordlist(tmp_path, "dn (805) svc_09 -> svc_08")
+    for scoped in (False, True):
+        dec = C.bind_decision(tmp_path, TREE, "1" * 64, scoped=scoped, slices={9}, allow=bad, trial=False)
+        assert any("SVC_TORN_WORD dn_09_08" in x for x in dec["stop"]) and any("SVC_TORN_WORD_LIST" in x for x in dec["stop"])
+        assert not (tmp_path / C.TRIAL_MARKER).exists()
+
+
+def test_a_list_does_not_open_a_check_that_did_not_run(monkeypatch, tmp_path):
+    f = wordlist(tmp_path, "dn_09_08")
+    assert C.bind_decision(tmp_path / "nothing", TREE, "1" * 64, scoped=True, slices={9}, allow=f, trial=False)["stop"]
+    monkeypatch.setattr(C, "bind_check", lambda *a, **k: 1 / 0)
+    assert C.bind_decision(tmp_path, TREE, "1" * 64, scoped=True, slices={9}, allow=f, trial=False)["stop"]
+
+
 @pytest.mark.parametrize("via", ["arg", "env"])
 def test_override_passes_and_is_recorded(tmp_path, monkeypatch, via):
     monkeypatch.delenv(C.OVERRIDE_ENV, raising=False)
@@ -378,10 +436,10 @@ def test_override_passes_and_is_recorded(tmp_path, monkeypatch, via):
     (tmp_path / "t").mkdir()
     d = make(tmp_path / "t", tear=("ss", a, b))
     if via == "env":
-        monkeypatch.setenv(C.OVERRIDE_ENV, "1")
+        monkeypatch.setenv(C.OVERRIDE_ENV, wordlist(tmp_path, f"ss_{a:02d}_{b:02d}"))
         res = C.bind_check(d, TREE, "1" * 64)
     else:
-        res = C.bind_check(d, TREE, "1" * 64, allow=True)
+        res = C.bind_check(d, TREE, "1" * 64, allow=wordlist(tmp_path, f"ss_{a:02d}_{b:02d}"))
     C.enforce(res)                                    # passes
     ov = res["override"]
     assert ov["torn_words"] == 1 and ov["flag"] == "--allow-torn-words" and ov["findings"]
@@ -390,7 +448,7 @@ def test_override_passes_and_is_recorded(tmp_path, monkeypatch, via):
 
 
 def test_override_without_findings_records_nothing(tmp_path):
-    res = C.bind_check(make(tmp_path), TREE, "1" * 64, allow=True)
+    res = C.bind_check(make(tmp_path), TREE, "1" * 64, allow=wordlist(tmp_path, "dn_09_08"))
     assert res["override"] is None and res["stop"] == []
 
 
@@ -401,7 +459,9 @@ def test_cli_override_rc_and_record(tmp_path, monkeypatch, capsys):
     d = make(tmp_path / "t", tear=("ss", a, b))
     args = [str(d), "--tree", str(TREE), "--go-offset", "0", "--json", str(d / "o.json")]
     assert C.main(args) == 1
-    assert C.main(args + ["--allow-torn-words"]) == 0
+    assert C.main(args + ["--allow-torn-words", wordlist(tmp_path, "dn_01_00")]) == 1 and C.main(args + ["--allow-torn-words", "1"]) == 1
+    capsys.readouterr()
+    assert C.main(args + ["--allow-torn-words", wordlist(tmp_path, f"ss_{a:02d}_{b:02d}")]) == 0
     assert "OVERRIDE torn words allowed: 1 words, 0 nodes" in capsys.readouterr().out
     assert json.loads((d / "o.json").read_text())["override"]["torn_words"] == 1
 
@@ -482,7 +542,9 @@ def test_scoped_clean_has_no_obligation(tmp_path):
 
 
 def test_override_in_full_bind_via_decision(tmp_path):
-    dec = C.bind_decision(_torn_dir(tmp_path), TREE, "1" * 64, allow=True)
+    d = _torn_dir(tmp_path)
+    word = C.bind_decision(d, TREE, "1" * 64)["stop"][0].split()[1].rstrip(":")
+    dec = C.bind_decision(d, TREE, "1" * 64, allow=wordlist(tmp_path, word))
     assert dec["stop"] == [] and dec["summary"]["override"]["torn_words"] == 1
     assert "bind: OVERRIDE torn words allowed: 1 words, 0 nodes" in dec["logs"]
 
@@ -519,9 +581,10 @@ def test_raised_check_full_stops_scoped_records(monkeypatch, tmp_path):
 
 @pytest.mark.parametrize("raises", [False, True])
 @pytest.mark.parametrize("slices,own", [({9}, True), (None, True), (set(), False)])
-@pytest.mark.parametrize("flag", ["", "trial", "allow"])
+@pytest.mark.parametrize("flag", ["", "trial", "list"])
 def test_scoped_bind_that_cannot_tell(monkeypatch, tmp_path, raises, slices, own, flag):
-    """undetermined or raised: a bind with own (or unrecognised) svc slices stops; a flag lets it pass only with the marker; one without svc
+    """undetermined or raised: a bind with own (or unrecognised) svc slices stops; --trial lets it pass with the marker, a word
+    list does not; one without svc
     slices passes unmarked"""
     monkeypatch.setattr(C, "groups_sha256", lambda d: "0" * 64)
 
@@ -530,9 +593,9 @@ def test_scoped_bind_that_cannot_tell(monkeypatch, tmp_path, raises, slices, own
             raise ValueError("no bus_groups")
         return dict(verdict="UNDETERMINED", torn=[], nodes=[], errors=[], undetermined=[dict(reason="cannot read")])
     monkeypatch.setattr(C, "report", rep)
-    dec = C.bind_decision(tmp_path, TREE, "1" * 64, scoped=True, slices=slices, allow=flag == "allow", trial=flag == "trial")
-    assert bool(dec["stop"]) is (own and not flag)
+    dec = C.bind_decision(tmp_path, TREE, "1" * 64, scoped=True, slices=slices, allow=wordlist(tmp_path, "dn_09_08") if flag == "list" else None, trial=flag == "trial")
+    assert bool(dec["stop"]) is (own and flag != "trial")
     d = C.bind_do_not_count(tmp_path)
-    assert bool(d) is (own and bool(flag))
+    assert bool(d) is (own and flag == "trial")
     if d:
         assert ("no bus_groups" if raises else "cannot read") in d["findings"][0] and any("DO_NOT_COUNT" in x for x in dec["logs"])

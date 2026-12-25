@@ -7943,7 +7943,7 @@ def cmd_bind(a):
         try:
             import svc_arrival_check as SAC
             _slices = SAC.bound_slices(_path_types(B), (getattr(B, "probe_only", None) or {}).get("emitted") or ()) if _scoped else None
-            _dec = SAC.bind_decision(out, B.base, plan_read_sha, allow=True if getattr(a, "allow_torn_words", False) else None, scoped=_scoped,
+            _dec = SAC.bind_decision(out, B.base, plan_read_sha, allow=getattr(a, "allow_torn_words", None) or None, scoped=_scoped,
                                      slices=_slices, trial=True if getattr(a, "trial", False) else None)
         except Exception as exc:  # noqa: BLE001 - the check itself could not be loaded: loud, stops a full bind
             _dec = dict(summary=dict(verdict="UNDETERMINED", error=f"{type(exc).__name__}: {exc}"[:300], scoped=_scoped),
@@ -8061,7 +8061,7 @@ def cmd_bind(a):
         print("  ", e)
     rider_error = bool(B.pc and B.pc.riders and any(e.startswith("PLAN_RIDER_") for e in B.errors))
     if svc_arrival_stop:
-        print("bind: STOP svc arrival (override: --allow-torn-words or OT_ALLOW_TORN_WORDS=1):\n  " + "\n  ".join(svc_arrival_stop), flush=True)
+        print("bind: STOP svc arrival (override: --allow-torn-words FILE or OT_ALLOW_TORN_WORDS=FILE, a list of exact words):\n  " + "\n  ".join(svc_arrival_stop), flush=True)
     return 1 if rider_error or svc_arrival_stop or (B.errors and a.strict) else 0
 
 
@@ -10278,9 +10278,10 @@ def _main(argv=None):
         s.add_argument("--allow-external-paths", action="store_true",
                        help="diagnostic only: do not fail on absolute / out-of-repository paths in an in-repo manifest")
         if n == "bind":
-            s.add_argument("--allow-torn-words", action="store_true",
-                           help="s81: do not stop the bind on torn svc words / misaligned svc nodes (svc_arrival_check); recorded in "
-                                "bind_report svc_arrival.override + bind_svc_arrival.json (env OT_ALLOW_TORN_WORDS=1)")
+            s.add_argument("--allow-torn-words", metavar="FILE",
+                           help="s81: do not stop the bind on the torn svc words / misaligned svc nodes named in FILE (svc_arrival_check.torn_word_list: "
+                                "one exact word per line; any other one still stops); recorded in "
+                                "bind_report svc_arrival.override + bind_svc_arrival.json (env OT_ALLOW_TORN_WORDS=FILE)")
             s.add_argument("--trial", action="store_true",
                            help="s81: a DO_NOT_COUNT bind: a scoped svc bind does not stop on a torn word of its own slices; loud log lines, "
                                 "OUT/DO_NOT_COUNT_TORN_WORDS.json (env OT_BIND_TRIAL=1)")
