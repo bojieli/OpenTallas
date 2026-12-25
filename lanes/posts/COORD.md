@@ -11186,3 +11186,4 @@
 - 2026-12-24 19:40 PST FLEET hourly rt/current promotion: 4199b6843476 -> 32ae9307fe2f (rc 1); lanes that asked: STACK-TOOLS (9b4e183fc539), TOOL-CHECKS, KV-AREA-HUB
 - 2026-12-24 19:42 PST FLEET epyc13 hourly: dockerd D-state 6 of 220 threads; io PSI avg10=44.98 avg60=41.72; load 113.21
 - 2026-12-24 19:45 PST FLEET hub scratch2 free is back above 100 GB (120 GB).
+- 2026-12-24 19:46 PST FLEET load table: 2026-12-25T03:46:31Z | intel2 100.88/112 451GB MemAvailable, disk 97% used | epyc7 97.84/96 171GB MemAvailable, disk 99% used | epyc8 39.29/96 460GB MemAvailable, disk 97% used | epyc9 153.43/96 393GB MemAvailable, disk 98% used | epyc10 103.86/96 104GB MemAvailable, disk 97% used | epyc13 120.71/96 419GB MemAvailable, disk 98% used | epyc14 91.75/96 200GB MemAvailable, disk 98% used | intel3 161.67/112 267GB MemAvailable, disk 97% used
