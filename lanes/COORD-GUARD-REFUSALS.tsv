@@ -29,3 +29,4 @@ time	file	commit_msg	pid	parent_cmd	reason
 2026-12-25 12:10:32	lanes/evidence/COUNT-AUDIT/COPY-UNCLEAR-1225.tsv(5583->587)	COUNT: copies of the counted databases, hashed today and not	2902916	bash -s  	size-guard: new size under 50% of HEAD
 2026-12-25 15:22:11	lanes/NOPROG.tsv(16177->7153)	NOPROG-FIX-1115: NOPROG.tsv refresh	1721481	/usr/bin/python3 -I /home/ubuntu/.local/lib/noprog/noprog_stage.py tick  	size-guard: new size under 50% of HEAD
 2026-12-25 15:37:11	lanes/NOPROG.tsv(16177->5806)	NOPROG-FIX-1115: NOPROG.tsv refresh	2392692	/usr/bin/python3 -I /home/ubuntu/.local/lib/noprog/noprog_stage.py tick  	size-guard: new size under 50% of HEAD
+2026-12-25 15:52:12	lanes/NOPROG.tsv(16177->4822)	NOPROG-FIX-1115: NOPROG.tsv refresh	3077177	/usr/bin/python3 -I /home/ubuntu/.local/lib/noprog/noprog_stage.py tick  	size-guard: new size under 50% of HEAD
