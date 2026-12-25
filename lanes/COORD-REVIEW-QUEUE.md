@@ -85739,3 +85739,4 @@ intel3: ok
 - 2026-12-25 11:20 PST DISK-WARN epyc10 /srv/opentallas-scratch2: only 72 GB free (warning steps 150/100/75 GB, alert floor 50 GB) (cron disk_rate.py; read-only)
 - OPS-LANE 11:20 PST trend: epyc10 scratch2 68441 MB (floor 50 GB), epyc14 scratch2 58660 MB (floor 150 GB). ALARM epyc14 below 90 GB;
 - 2026-12-25 11:20 PST DIED [TOOLFIX] ot-run oth-ubuntu-2952718-1798226441 on mighty-parakeet: rc=1 after 14 s, ended 19:20:48, log none, cmd: --mem 8 --threads 1 --hosts epyc13 --dir /srv/opentallas-scratch2/claude/TOOLFIX-HELPER/near -- docker run --rm --network none --user 1000:1 | class=NO-LOG cause=rc 1 after 14 s: no log at none (the job named no log; stdout/stderr were not files)
+- 2026-12-25 11:21 PST DISK-WARN epyc14 /srv/opentallas-scratch2: only 63 GB free (warning steps 150/100/75 GB, alert floor 50 GB) (cron disk_rate.py; read-only)
