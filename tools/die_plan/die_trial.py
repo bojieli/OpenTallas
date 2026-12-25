@@ -8216,6 +8216,63 @@ def closed_view_candidates(P, views):
     return ok, refused
 
 
+def plan_closed_types(P):
+    """`--require-views all`: the types the PLAN marks as built / closed.  The plan has no per-type "built" flag; the marker a counted view leaves
+    in it is clock.view_taps (the view's own clock pins, view_taps.py) or a signed_parent_source.views entry.  Sorted type names."""
+    return sorted(tn for tn, t in P.types.items()
+                  if (t.get("clock", {}) or {}).get("view_taps") or (t.get("signed_parent_source") or {}).get("views"))
+
+
+def parse_require_views(spec, P):
+    """--require-views LIST: comma list of type names, @FILE (one type per line, blank lines and # comments skipped), or `all`
+    (plan_closed_types).  A name that is not a type of the plan stops the kit.  -> sorted unique type names."""
+    spec = (spec or "").strip()
+    if spec == "all":
+        names = plan_closed_types(P)
+    elif spec.startswith("@"):
+        f = Path(spec[1:])
+        if not f.is_file():
+            raise SystemExit(f"--require-views: list file {f} not found")
+        names = [ln.split("#", 1)[0].strip() for ln in f.read_text().splitlines()]
+    else:
+        names = [x.strip() for x in spec.split(",")]
+    names = sorted({n for n in names if n})
+    if not names:
+        raise SystemExit(f"--require-views {spec!r}: no type named")
+    bad = [n for n in names if n not in P.types]
+    if bad:
+        raise SystemExit("--require-views: not a type of the plan: " + ", ".join(bad))
+    return names
+
+
+def check_required_views(P, views, ok, refused, spec):
+    """--require-views: every listed type must be in `ok` (its closed view is used) AND carry database.sha256 next to the view; else
+    SystemExit naming each type and the reason (no view file / SIZE refused vs the plan outline / no database.sha256).  Without it a
+    missing or refused view silently falls back to the plan abstract (db pin x 731.344 vs plan 653.584 on slice_station__t51).
+    -> record for kit.json meta: option, list, per type view path, source_lef_sha256, database.sha256 content."""
+    names = parse_require_views(spec, P)
+    why, rows = {}, {}
+    for tn in names:
+        if tn in refused:
+            r = refused[tn]
+            why[tn] = f"SIZE refused: view SIZE {r['view_size_um']} != plan outline {r['outline_um']} ({r['view']})"
+        elif tn not in ok:
+            exp = (Path(views) / tn / f"{P.types[tn]['module']}.lef") if views else None
+            why[tn] = (f"no file {exp}" if exp else "no --views directory given, so no file views/<type>/<module>.lef")
+        else:
+            side = Path(ok[tn]).parent / VIEW_DATABASE_SHA
+            txt = side.read_text().strip() if side.is_file() else ""
+            if not txt:
+                why[tn] = f"no {VIEW_DATABASE_SHA} next to the view {ok[tn]}" if not side.is_file() else f"{side} is empty"
+            else:
+                rows[tn] = dict(view=str(ok[tn]), source_lef_sha256=hashlib.sha256(Path(ok[tn]).read_bytes()).hexdigest(),
+                                database_sha256=txt)
+    if why:
+        raise SystemExit(f"--require-views: {len(why)} of {len(names)} required type(s) have no usable closed view (the kit would use the plan abstract): "
+                         + "; ".join(f"{tn}: {w}" for tn, w in sorted(why.items())))
+    return dict(option=spec, types=names, views=rows)
+
+
 def ensure_view_taps(P, view_ok, views, waiver=()):
     """a closed type (view in use) without clock.view_taps STOPS the kit, unless it is named in `waiver` (trial waiver, recorded by the
     caller in kit.json meta).  The plan ON DISK must already carry the view taps: report, render, clock, regen_route_netlist and bind read
@@ -8884,7 +8941,7 @@ def write_kit(plan_path, out, views=None, leaf_um=600.0, rep_um=450.0, coarse=0.
               cell_paths=False, region_dme_early_merge_only=None, rep_actual_max=None, landing_infra=None, reset_infra=None,
               cut_abstracts=None, cut_max_boxes=None, route_netlist_form=None, bound_top=None, block_metal=None,
               block_metal_gate="fail", block_metal_require=False, block_metal_merge_nm=None, bay_openings=False,
-              view_pins=None, view_pins_require=False, view_pin_waiver=()):
+              view_pins=None, view_pins_require=False, view_pin_waiver=(), require_views=None):
     _kit_stage("plan load")
     netlist_form = route_form(route_netlist_form)
     raw = S.load(plan_path)
@@ -8900,6 +8957,7 @@ def write_kit(plan_path, out, views=None, leaf_um=600.0, rep_um=450.0, coarse=0.
     except Exception as exc:   # noqa: BLE001 - report only: the gate never aborts a die kit
         print('ft_leg_gate: WARNING cannot judge the plan (%s: %s); die kit continues' % (type(exc).__name__, str(exc)[:200]), flush=True)
     view_ok, view_refused = closed_view_candidates(P, views)
+    req_rec = check_required_views(P, views, view_ok, view_refused, require_views) if require_views else None
     _vt_run, _vt_waived = ensure_view_taps(P, view_ok, views, NO_VIEW_TAPS_WAIVER)
     require_taps_on_pins(P, view_ok, NO_VIEW_TAPS_WAIVER)
     globals()["PORT_CHECK_VIEWS"] = dict(view_ok)       # the written ports are checked against the same counted views (require_written_ports, in clock_kit)
@@ -9000,6 +9058,11 @@ def write_kit(plan_path, out, views=None, leaf_um=600.0, rep_um=450.0, coarse=0.
             bits[bus] = max(bits[bus], bit + 1)
         type_bits[tn] = dict(bits)
     meta["abstracts"] = ab
+    if req_rec:
+        meta["require_views"] = req_rec
+    _cv_used = sorted(tn for tn, a_ in ab.items() if a_["source"] == "closed view")
+    _cv_plan = sorted(tn for tn, a_ in ab.items() if a_["source"] != "closed view")
+    print(f"closed views: {len(_cv_used)} used, {len(_cv_plan)} plan abstract ({', '.join(_cv_plan) if _cv_plan else 'none'})", flush=True)
     import view_pin_gate        # closed views' pin boxes vs the database they claim (kit4n: 5 stale M7 boxes went unnoticed)
     meta["view_pins"] = view_pin_gate.gate(ab, view_pins, view_pin_waiver, view_pins_require)
     if meta["view_pins"]["status"] != "PASS":
@@ -9764,6 +9827,9 @@ def main(argv=None):
     k.add_argument("plan")
     k.add_argument("--out", required=True)
     k.add_argument("--views")
+    k.add_argument("--require-views", metavar="LIST", help="comma list of types, @FILE (one type per line) or `all` (every type the plan marks closed: "
+                   "clock.view_taps / signed_parent_source): each must use its closed view (file views/<type>/<module>.lef, SIZE equal to the plan "
+                   "outline, database.sha256 next to it) or the kit STOPS naming the type and reason; recorded in kit.json meta.require_views")
     k.add_argument("--abstract-tally", metavar="TSV", default=os.environ.get("OT_ABSTRACT_TALLY"),
                    help="STAGE1-TALLY.tsv: every abstract under --views must name its counted db sha256 (header line 1) equal to col 9 "
                         "(abstract_sha_gate.py); default env OT_ABSTRACT_TALLY")
@@ -10431,6 +10497,7 @@ def main(argv=None):
                           block_metal=a.block_metal, block_metal_gate=a.block_metal_gate, bay_openings=a.bay_openings,
                           block_metal_require=a.block_metal_require, block_metal_merge_nm=a.block_metal_merge_nm,
                           view_pins=a.view_pins, view_pins_require=a.view_pins_require, view_pin_waiver=tuple(a.allow_view_pin_mismatch),
+                          **({"require_views": a.require_views} if a.require_views else {}),
                           route_netlist_form=a.route_netlist, bound_top=a.bound_top,
                           tree_form=a.tree_form,
                           tree_opts={**{k: float(v) for k, v in (o.split("=") for o in a.tree_opt)},
