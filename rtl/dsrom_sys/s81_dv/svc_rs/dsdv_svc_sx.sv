@@ -118,6 +118,10 @@ module dsdv_svc_sx #(
     wire [275:0] face_sout [0:15];
 
     generate for (r = 0; r < 4; r = r + 1) begin : g_r
+`ifdef OT_SVC_RSR
+        wire rst_r;                               // stage N of OT_SVC_RSR (dsdv_svc_rs_c), one register per row
+        ot_hdc_v41x_kreg #(.W(1), .R(1)) u_rst_r (.clk(ck), .rst_n(rst), .d(1'b1), .q(rst_r));
+`endif
         // leaf face ports, index 4 b + f (half b, face f = N, E, S, W)
         wire [HW:0] lgi [0:7], lgo [0:7]; wire [HSW:0] lsi [0:7], lso [0:7];
         wire [HW:0] rrt [0:1]; wire [38:0] trt [0:1]; wire [1:0] rf;
@@ -127,8 +131,13 @@ module dsdv_svc_sx #(
             if (FM_GI[f]) begin : g_gi
                 assign gin[0] = {6'd0, gi_v[f], g_half(gi_d[W*f +: W], r, 1), 6'd0, gi_v[f], g_half(gi_d[W*f +: W], r, 0)};
                 for (j = 0; j < NR + XGI; j = j + 1) begin : g_c
+`ifdef OT_SVC_RSR
+                    dsdv_sx_rly_in #(.F(f)) u_g0 (.ck(ck), .rs(rst_r), .i(gin[j][275:0]),   .o(gin[j+1][275:0]));
+                    dsdv_sx_rly_in #(.F(f)) u_g1 (.ck(ck), .rs(rst_r), .i(gin[j][551:276]), .o(gin[j+1][551:276]));
+`else
                     dsdv_sx_rly_in #(.F(f)) u_g0 (.ck(ck), .rs(rst), .i(gin[j][275:0]),   .o(gin[j+1][275:0]));
                     dsdv_sx_rly_in #(.F(f)) u_g1 (.ck(ck), .rs(rst), .i(gin[j][551:276]), .o(gin[j+1][551:276]));
+`endif
                 end
             end else begin : g_gi0
                 for (j = 0; j <= NR + XGI; j = j + 1) begin : g_z assign gin[j] = '0; end
@@ -136,7 +145,11 @@ module dsdv_svc_sx #(
             if (FM_SI[f]) begin : g_si
                 assign sin[0] = {si_v[f], s_half(si_d[SW*f +: SW], r, 1), si_v[f], s_half(si_d[SW*f +: SW], r, 0)};
                 for (j = 0; j < NR + XSI; j = j + 1) begin : g_c
+`ifdef OT_SVC_RSR
+                    dsdv_sx_rly_in #(.F(f)) u_s  (.ck(ck), .rs(rst_r), .i(sin[j]),          .o(sin[j+1]));
+`else
                     dsdv_sx_rly_in #(.F(f)) u_s  (.ck(ck), .rs(rst), .i(sin[j]),          .o(sin[j+1]));
+`endif
                 end
             end else begin : g_si0
                 for (j = 0; j <= NR + XSI; j = j + 1) begin : g_z assign sin[j] = '0; end
@@ -151,15 +164,24 @@ module dsdv_svc_sx #(
             assign sout[0] = {lso[4 + f], lso[f]};
             if (FM_GO[f]) begin : g_go
                 for (j = 0; j <= NR + XGO; j = j + 1) begin : g_ab
+`ifdef OT_SVC_RSR
+                    dsdv_sx_rly_out #(.F(f)) u_g0 (.ck(ck), .rs(rst_r), .i(gout[j][275:0]),   .o(gout[j+1][275:0]));
+                    dsdv_sx_rly_out #(.F(f)) u_g1 (.ck(ck), .rs(rst_r), .i(gout[j][551:276]), .o(gout[j+1][551:276]));
+`else
                     dsdv_sx_rly_out #(.F(f)) u_g0 (.ck(ck), .rs(rst), .i(gout[j][275:0]),   .o(gout[j+1][275:0]));
                     dsdv_sx_rly_out #(.F(f)) u_g1 (.ck(ck), .rs(rst), .i(gout[j][551:276]), .o(gout[j+1][551:276]));
+`endif
                 end
             end else begin : g_go0
                 for (j = 1; j <= NR + 1 + XGO; j = j + 1) begin : g_z assign gout[j] = '0; end
             end
             if (FM_SO[f]) begin : g_so
                 for (j = 0; j <= NR + XSO; j = j + 1) begin : g_ab
+`ifdef OT_SVC_RSR
+                    dsdv_sx_rly_out #(.F(f)) u_s  (.ck(ck), .rs(rst_r), .i(sout[j]),          .o(sout[j+1]));
+`else
                     dsdv_sx_rly_out #(.F(f)) u_s  (.ck(ck), .rs(rst), .i(sout[j]),          .o(sout[j+1]));
+`endif
                 end
             end else begin : g_so0
                 for (j = 1; j <= NR + 1 + XSO; j = j + 1) begin : g_z assign sout[j] = '0; end
@@ -174,7 +196,11 @@ module dsdv_svc_sx #(
 `else
             dsdv_svc_sx_hrow u_hrow (   // hardened view: no overrides (defaults = the hardened config)
 `endif
+`ifdef OT_SVC_RSR
+            .ck(ck), .rst(rst_r), .sid(sid), .hb(b[0]),
+`else
             .ck(ck), .rst(rst), .sid(sid), .hb(b[0]),
+`endif
 `ifdef OT_SVC_LSX
                 .l_i({l_vh[2*r + b], l_th[5*(2*r + b) +: 5], l_ih[HW-6:0]}),
 `else

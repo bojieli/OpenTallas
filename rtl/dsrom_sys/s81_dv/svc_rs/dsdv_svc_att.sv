@@ -240,8 +240,28 @@ module dsdv_svc_att #(
     // idle (valid bits reset) in the first cycle after release, so no frame and no output moves.
 `ifdef OT_SVC_BCAST
     wire rn_a, rn_e;
+`ifdef OT_SVC_RSR
+    // SVC-RTL 12-25 (opt-in): the two registers as kept identical copies; physical/common_flow/ot_rst_copies.py spreads the loads
+    // over them by region (it proves that the copies are equal), in simulation copy 0 drives everything
+`ifndef OT_SVC_RSR_KA
+`define OT_SVC_RSR_KA 8
+`endif
+`ifndef OT_SVC_RSR_KE
+`define OT_SVC_RSR_KE 2
+`endif
+    (* ot_rst_split *) wire [`OT_SVC_RSR_KA-1:0] rn_a_c;
+    (* ot_rst_split *) wire [`OT_SVC_RSR_KE-1:0] rn_e_c;
+    for (genvar gr = 0; gr < `OT_SVC_RSR_KA; gr = gr + 1) begin : g_rn_a
+        ot_hdc_v41x_kreg #(.W(1), .R(1)) u_rn_a (.clk(clk), .rst_n(rst_n), .d(1'b1), .q(rn_a_c[gr]));
+    end
+    for (genvar gr = 0; gr < `OT_SVC_RSR_KE; gr = gr + 1) begin : g_rn_e
+        ot_hdc_v41x_kreg #(.W(1), .R(1)) u_rn_e (.clk(clk), .rst_n(rst_n), .d(1'b1), .q(rn_e_c[gr]));
+    end
+    assign rn_a = rn_a_c[0], rn_e = rn_e_c[0];
+`else
     ot_hdc_v41x_kreg #(.W(1), .R(1)) u_rn_a (.clk(clk), .rst_n(rst_n), .d(1'b1), .q(rn_a));
     ot_hdc_v41x_kreg #(.W(1), .R(1)) u_rn_e (.clk(clk), .rst_n(rst_n), .d(1'b1), .q(rn_e));
+`endif
 `else
     wire rn_a = rst_n, rn_e = rst_n;
 `endif

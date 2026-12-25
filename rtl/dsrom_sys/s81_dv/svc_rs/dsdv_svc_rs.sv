@@ -160,16 +160,56 @@ module dsdv_svc_rs_c #(
     // stamp).  The attention share takes rs0 and builds its own stage-2 copies (dsdv_svc_att SVC-BCAST-STAGE), so its
     // reset releases on the same edge as rn.
     wire rs0, rn, rn_up, rn_z;
+`ifdef OT_SVC_RSR
+    // SVC-RTL 12-25 (opt-in; undefined = as built): OT_SVC_RSR = N (2 or 4) kept reset registers between the reset pin and the
+    // first stage of this half, each cleared asynchronously by the one before, so that the reset can walk to regions that are
+    // far from its pin.  Stages 1 .. N-1 are one chain, stage N is one register per region: core, attention share, SM share, SO
+    // target, PC faces, and one per exchange row inside dsdv_svc_sx.  Every register of the half is released N edges later than
+    // as built, none against another one.  The half must see no valid input in the first N + 2 edges after the release; START
+    // comes thousands of cycles later (root settle time).  Two registers count from the release by themselves: the RT2 load
+    // calendar's phase (ot_s81_svc_rt2_load_calendar, a toggle; OT_SVC_GDX sets it only by a CFG frame with bit 58) and the
+    // share's job cycle counter jc (read only while a job runs, which restarts it).  The toggle is why N must be even.
+    // Bench: run_rsr_lockstep.sh; negative controls: N = 3, and a first input inside the first edges.
+    localparam integer RSR = `OT_SVC_RSR;
+    if (RSR != 2 && RSR != 4) begin : g_bad_rsr
+        $error("OT_SVC_RSR must be 2 or 4 (even: the RT2 load calendar toggles from the release)");
+    end
+    wire [RSR-1:0] rsx;
+    assign rsx[0] = rst;
+    for (genvar gx = 1; gx < RSR; gx = gx + 1) begin : g_rsx
+        ot_hdc_v41x_kreg #(.W(1), .R(1)) u_rsx (.clk(ck), .rst_n(rsx[gx-1]), .d(1'b1), .q(rsx[gx]));
+    end
+    wire rst_c, rst_a, rst_m, rst_z, rst_p, rs0_a;
+    ot_hdc_v41x_kreg #(.W(1), .R(1)) u_rst_c (.clk(ck), .rst_n(rsx[RSR-1]), .d(1'b1), .q(rst_c));
+    ot_hdc_v41x_kreg #(.W(1), .R(1)) u_rst_a (.clk(ck), .rst_n(rsx[RSR-1]), .d(1'b1), .q(rst_a));
+    ot_hdc_v41x_kreg #(.W(1), .R(1)) u_rst_m (.clk(ck), .rst_n(rsx[RSR-1]), .d(1'b1), .q(rst_m));
+    ot_hdc_v41x_kreg #(.W(1), .R(1)) u_rst_z (.clk(ck), .rst_n(rsx[RSR-1]), .d(1'b1), .q(rst_z));
+    ot_hdc_v41x_kreg #(.W(1), .R(1)) u_rst_p (.clk(ck), .rst_n(rsx[RSR-1]), .d(1'b1), .q(rst_p));
+    wire rst_x = rsx[RSR-1];                          // the exchange rows have their own stage N
+    ot_hdc_v41x_kreg #(.W(1), .R(1)) u_rs0_a (.clk(ck), .rst_n(rst_a), .d(1'b1), .q(rs0_a));
+    ot_hdc_v41x_kreg #(.W(1), .R(1)) u_rs0 (.clk(ck), .rst_n(rst_c), .d(1'b1), .q(rs0));
+    ot_hdc_v41x_kreg #(.W(1), .R(1)) u_rn (.clk(ck), .rst_n(rst_c), .d(rs0), .q(rn));
+    ot_hdc_v41x_kreg #(.W(1), .R(1)) u_rn_up (.clk(ck), .rst_n(rst_c), .d(rs0), .q(rn_up));
+    ot_hdc_v41x_kreg #(.W(1), .R(1)) u_rn_z (.clk(ck), .rst_n(rst_c), .d(rs0), .q(rn_z));
+    wire rn_att = rs0_a;
+`else
     ot_hdc_v41x_kreg #(.W(1), .R(1)) u_rs0 (.clk(ck), .rst_n(rst), .d(1'b1), .q(rs0));
     ot_hdc_v41x_kreg #(.W(1), .R(1)) u_rn (.clk(ck), .rst_n(rst), .d(rs0), .q(rn));
     ot_hdc_v41x_kreg #(.W(1), .R(1)) u_rn_up (.clk(ck), .rst_n(rst), .d(rs0), .q(rn_up));
     ot_hdc_v41x_kreg #(.W(1), .R(1)) u_rn_z (.clk(ck), .rst_n(rst), .d(rs0), .q(rn_z));
     wire rn_att = rs0;
+`endif
 `else
     reg [1:0] rs;
     always @(posedge ck or negedge rst) if (!rst) rs <= 2'b00; else rs <= {rs[0], 1'b1};
     wire rn = rs[1];
     wire rn_up = rn, rn_z = rn, rn_att = rn;
+`ifdef OT_SVC_RSR
+    wire rst_m = rst, rst_z = rst, rst_p = rst, rst_x = rst;
+    if (1) begin : g_bad_rsr
+        $error("OT_SVC_RSR needs OT_SVC_BCAST (kept reset registers)");
+    end
+`endif
 `endif
 `ifdef OT_SVC_ALLQ
     wire [1:0] a_st;                                  // stack position (dsdv_svc_att: CFG [31:30] or the parameter ST)
@@ -302,7 +342,11 @@ module dsdv_svc_rs_c #(
     // ------------------------------------------------------------------ attention share + 2 PC faces
     wire [2*341-1:0] qrq; wire [1:0] qrk, qwd, qrv; wire [2*256-1:0] qr_data; wire [2*17-1:0] qr_tag; wire [2*4-1:0] qr_beat;
     generate for (f = 0; f < 2; f = f + 1) begin : g_pc
+`ifdef OT_SVC_RSR
+        dsfd_svc_pc u_pc (.ck(ck), .rst(rst_p), .qrq(qrq[341*f +: 341]), .rq(rq[341*f +: 341]), .rk(rk[f]), .qrk(qrk[f]),
+`else
         dsfd_svc_pc u_pc (.ck(ck), .rst(rst), .qrq(qrq[341*f +: 341]), .rq(rq[341*f +: 341]), .rk(rk[f]), .qrk(qrk[f]),
+`endif
             .wd(wd[f]), .qwd(qwd[f]), .rv(rv[f]), .r_data(r_data[256*f +: 256]), .r_tag(r_tag[17*f +: 17]),
             .r_beat(r_beat[4*f +: 4]), .qrv(qrv[f]), .qr_data(qr_data[256*f +: 256]), .qr_tag(qr_tag[17*f +: 17]),
             .qr_beat(qr_beat[4*f +: 4]));
@@ -450,7 +494,11 @@ module dsdv_svc_rs_c #(
         assign lx_v = l_v || pl_v; assign lx_d = pl_v ? pl_d : l_d;
         assign lx_vh = 8'd0; assign lx_th = 40'd0;
     end endgenerate
+`ifdef OT_SVC_RSR
+    dsdv_svc_sx #(.MUT(0), .H(H), .FM_GI(FM_GI), .FM_GO(FM_GO), .FM_SI(FM_SI), .FM_SO(FM_SO)) u_sx (.ck(ck), .rst(rst_x), .sid(sid), .l_v(lx_v), .l_d(lx_d),
+`else
     dsdv_svc_sx #(.MUT(0), .H(H), .FM_GI(FM_GI), .FM_GO(FM_GO), .FM_SI(FM_SI), .FM_SO(FM_SO)) u_sx (.ck(ck), .rst(rst), .sid(sid), .l_v(lx_v), .l_d(lx_d),
+`endif
 `ifdef OT_SVC_LSX
         .l_vh(lx_vh), .l_th(lx_th),
 `endif
@@ -544,7 +592,11 @@ module dsdv_svc_rs_c #(
 `else
     ot_s81_su_sms u_sms (.clk(ck),
 `endif
+`ifdef OT_SVC_RSR
+        .rst_in(rst_m), .cfg_g(tile), .j_st(sm_st), .j_kind(sm_kind), .j_jid(sm_jid),
+`else
         .rst_in(rst), .cfg_g(tile), .j_st(sm_st), .j_kind(sm_kind), .j_jid(sm_jid),
+`endif
         .r_v(r_v), .r_p(r_p), .r_j(r_j), .r_d(r_d),
         .w_v(w_v), .w_a(w_a), .w_m(w_m), .w_d(w_d), .o_fu(o_fu), .o_fo(o_fo), .o_alive(o_alive), .o_den(o_den),
         .o_rjid(o_rjid));
@@ -822,7 +874,11 @@ module dsdv_svc_rs_c #(
 `else
         dsdv_sm_so_target #(.HEAD(-1)) u_tgt (
 `endif
+`ifdef OT_SVC_RSR
+            .clk(ck), .rst_n(rst_z), .head(tile), .cfg_v(tx_cfg_v), .cfg_owner(tx_cfg_owner),
+`else
             .clk(ck), .rst_n(rst), .head(tile), .cfg_v(tx_cfg_v), .cfg_owner(tx_cfg_owner),
+`endif
             .cfg_se_jid(tx_cfg_se_jid), .cfg_so_jid(tx_cfg_so_jid), .cfg_obase(tx_cfg_obase), .cfg_first(tx_cfg_first), .cfg_last(tx_cfg_last),
             .cfg_read(tx_cfg_read), .cfg_retire(tx_cfg_retire), .op_st(tx_op_st), .op_kind(tx_op_kind), .op_jid(tx_op_jid),
             .w_v(tx_w_v), .w_a(tx_w_a), .w_m(tx_w_m), .w_d(tx_w_d), .w_st(tx_w_st), .g_v(zt_gv), .g_idx(zt_gidx), .g_d(zt_gd),
