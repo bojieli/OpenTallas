@@ -1,0 +1,1 @@
+- 2026-12-25 05:21 PST DONE [SVC-RTL] ot-run oth-ubuntu-2747730-1798204596 on loved-redfish: rc=0 after 321 s, ended 13:21:44, log /srv/opentallas-scratch2/claude/SVC-RTL/v4t2/run3/prep.log, cmd: --mem 16 --threads 4 --hosts epyc7 --strict-host --dir /srv/opentallas-scratch2/claude/SVC-RTL/v4t2/run3 -- bash /srv/opentallas-scratch2/cl
