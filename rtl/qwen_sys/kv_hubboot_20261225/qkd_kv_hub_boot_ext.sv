@@ -10,12 +10,14 @@
 //   word w: field 2w = data[51:40], field 2w + 1 = data[63:52]
 //   field: [9:0] value (two's complement where FSGN), [10] present = 1, [11] odd parity over [10:0]; an unused field is 0
 // Every signal of the boot face takes one register here (all together: their relative timing is unchanged).
-// Registers are POR held (as qkd_kv_die_cfg: they survive the functional re-reset after image 10).
+// Presence, order and result bits are POR held (as qkd_kv_die_cfg: they survive the functional re-reset after image 10); the
+// values have no reset and hold until the next word, which cannot come without a fault.  Every net drives <= 32 clears / enables.
 // bad (sticky until POR), sent to the core as boot_image_fault, so setup_ready never rises: a word out of order or after the
 // seal, wrong parity, a field above NF, a missing field at the seal (an image without the fields), a value outside FMIN..FMAX
 // (the compiled depth of its ring), or the ISA image (target 0) before all values are checked.
-// MUT (bench controls): 1 = bits not masked, 2 = parity off, 3 = presence off, 4 = range off, 5 = fields swapped, 6 = seal masked.
-module qkd_kv_hub_boot_ext #(parameter integer NRST = 43, parameter integer NAGE = 19, parameter integer NF = 53, parameter integer MUT = 0,
+// MUT (bench controls): 1 = bits not masked, 2 = parity off, 3 = presence off, 4 = range off, 5 = fields swapped, 6 = seal masked,
+//     7 = word after the seal accepted, 8 = value without its present bit accepted.
+module qkd_kv_hub_boot_ext #(parameter integer NRST = 43, parameter integer NAGE = 19, parameter integer NF = 57, parameter integer MUT = 0,
     parameter [10*NF-1:0] FMIN = {10*NF{1'b0}}, parameter [10*NF-1:0] FMAX = {10*NF{1'b1}}, parameter [NF-1:0] FSGN = {NF{1'b0}}) (
     input  wire         ck, por_n,
     input  wire [142:0] i_pr, input wire [3:0] i_target, input wire i_ready, i_fault, input wire [15:0] i_epoch, input wire [63:0] i_digest,
@@ -37,7 +39,10 @@ module qkd_kv_hub_boot_ext #(parameter integer NRST = 43, parameter integer NAGE
     // ---- POR, two-flop release ----
     (* keep *) reg [1:0] ps;
     always @(posedge ck or negedge por_n) if (!por_n) ps <= 2'b00; else ps <= {ps[0], 1'b1};
-    wire pr_n = ps[1];
+    localparam integer NRL = 6;                              // reset leaves of <= 32 clears: 0 control, 1 output fault, 2.. seen (16 each)
+    wire [NRL-1:0] rl;
+    ot_rst_relay_bounded32 #(.REGIONS(NRL)) u_rl (.clk(ck), .rst_n_in(ps[1]), .rst_n(rl));
+    wire pr_n = rl[0];
     // ---- word register ----
     reg w_v, w_isa; reg [9:0] w_a; reg [23:0] w_d;
     always @(posedge ck or negedge pr_n)
@@ -51,16 +56,21 @@ module qkd_kv_hub_boot_ext #(parameter integer NRST = 43, parameter integer NAGE
     wire par_bad = (w_d[11:0] != 0 && !(^w_d[11:0])) || (w_d[23:12] != 0 && !(^w_d[23:12]));
     wire pre_bad = (w_d[11:0] != 0 && !w_d[10]) || (w_d[23:12] != 0 && !w_d[22]);
     wire ext_bad = (w_d[10] && fx >= 10'(NF)) || (w_d[22] && (fx | 10'd1) >= 10'(NF));
-    wire word_bad = w_a != next || sealed || (!seal && ((par_bad && MUT != 2) || pre_bad || ext_bad));
+    wire word_bad = w_a != next || (sealed && MUT != 7) || (!seal && ((par_bad && MUT != 2) || (pre_bad && MUT != 8) || ext_bad));
     wire take = w_v && !sealed && !bad && !word_bad && !seal;
+    localparam integer NFW = (NF + 1) / 2;                   // words with fields
+    (* keep *) reg [NFW-1:0] en; (* keep *) reg [23:0] d0, d1;   // one enable per word (<= 22 loads); data copies: even / odd words
+    integer e;
+    always @(posedge ck) begin d0 <= w_d; d1 <= w_d; for (e = 0; e < NFW; e = e + 1) en[e] <= take && w_a == 10'(e); end
     // ---- fields ----
     reg [NF-1:0] seen, inr;
     genvar g;
     generate for (g = 0; g < NF; g = g + 1) begin : g_f
-        wire [11:0] fd = (g % 2) ? w_d[23:12] : w_d[11:0];
-        always @(posedge ck or negedge pr_n)
-            if (!pr_n) begin f[10*g +: 10] <= 10'd0; seen[g] <= 1'b0; end
-            else if (take && w_a == 10'(g / 2) && fd[10]) begin f[10*g +: 10] <= fd[9:0]; seen[g] <= 1'b1; end
+        wire [23:0] dd = ((g / 2) % 2) ? d1 : d0;
+        wire [11:0] fd = (g % 2) ? dd[23:12] : dd[11:0];
+        always @(posedge ck) if (en[g / 2] && fd[10]) f[10*g +: 10] <= fd[9:0];      // value: no reset, used only with ok
+        always @(posedge ck or negedge rl[2 + g / 16])
+            if (!rl[2 + g / 16]) seen[g] <= 1'b0; else if (en[g / 2] && fd[10]) seen[g] <= 1'b1;
         always @(posedge ck)
             if (FSGN[g]) inr[g] <= $signed(f[10*g +: 10]) >= $signed(FMIN[10*g +: 10]) && $signed(f[10*g +: 10]) <= $signed(FMAX[10*g +: 10]);
             else         inr[g] <= f[10*g +: 10] >= FMIN[10*g +: 10] && f[10*g +: 10] <= FMAX[10*g +: 10];
@@ -68,16 +78,16 @@ module qkd_kv_hub_boot_ext #(parameter integer NRST = 43, parameter integer NAGE
     reg all_seen, all_inr;
     always @(posedge ck) begin all_seen <= (&seen) || MUT == 3; all_inr <= (&inr) || MUT == 4; end
     always @(posedge ck or negedge pr_n)
-        if (!pr_n) begin next <= 10'd0; sealed <= 1'b0; wait_q <= 6'd0; ok <= 1'b0; bad <= 1'b0; o_fault <= 1'b0; end
+        if (!pr_n) begin next <= 10'd0; sealed <= 1'b0; wait_q <= 6'd0; ok <= 1'b0; bad <= 1'b0; end
         else begin
             if (w_v) begin
                 next <= next + 10'd1;
                 if (word_bad) bad <= 1'b1; else if (seal) sealed <= 1'b1;
             end
-            wait_q <= {wait_q[4:0], sealed};                 // range and presence settle 3 edges after the last field
+            wait_q <= {wait_q[4:0], sealed};                 // range and presence settle 4 edges after the last field
             if (wait_q[4] && !wait_q[5]) begin if (all_seen && all_inr && !bad) ok <= 1'b1; else bad <= 1'b1; end
             if (bad) ok <= 1'b0;
             if (w_isa && !ok) bad <= 1'b1;
-            o_fault <= i_fault | bad;
         end
+    always @(posedge ck or negedge rl[1]) if (!rl[1]) o_fault <= 1'b0; else o_fault <= i_fault | bad;
 endmodule

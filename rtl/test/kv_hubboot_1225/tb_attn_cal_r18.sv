@@ -1,0 +1,23 @@
+`timescale 1ns/1ps
+// KV-HG 2026-12-25: qkd_attn_cal_gen_r18 against r17 over all contexts 1..8192, go every edge.
+// Reference: r17 with D_RL + D_RL_ADD and SERVICE_END + SERVICE_PAD as its own settings (sum <= 255), or qkd_attn_cal_gen_bw (9-bit
+// D_RL) above that; PV_START + PV_LAG and R - PV_LAG on top.  LAG = ADD = PAD = 0 against plain r17: every output on every edge.
+module tb_attn_cal_r18;
+ parameter integer Q=3,D=80,F=92,LAG=0,ADD=0,PAD=0,MUT=0;
+ localparam integer S=D+ADD;localparam bit BIG=S>255;
+ reg ck=0,rst_n=0;always #1 ck=~ck;reg go=0;reg[13:0] T=0;reg[15:0] ep=0;
+ wire[175:0] a,b,w;wire[15:0] ax,at,ae,ac,bx,bt,be,bc;wire ad,av,af,bd,bv,bf,wd,wf;
+ qkd_attn_cal_gen_r17 #(.SERVICE_END(1777+PAD),.ZB_ADD(0)) u17(.ck(ck),.rst_n(rst_n),.cfg_cal({8'(F),8'(BIG?0:S),8'(Q)}),.go(go),.ctx_t(T),.epoch(ep),.cal(a),.rx_cmd(ax),.tx_first(at),.end_age(ae),.cal_epoch(ac),.done(ad),.valid(av),.fault(af));
+ qkd_attn_cal_gen_bw #(.G3S2(1),.RX_CMD(2),.STRETCH(1),.SERVICE_END(1777+PAD)) ubw(.ck(ck),.rst_n(rst_n),.cfg_cal({8'(F),9'(S),8'(Q)}),.go(go),.ctx_t(T),.epoch(ep),.cal(w),.rx_cmd(),.tx_first(),.end_age(),.cal_epoch(),.done(wd),.valid(),.fault(wf));
+ qkd_attn_cal_gen_r18 #(.MUT(MUT)) u18(.ck(ck),.rst_n(rst_n),.cfg_cal({8'(F),8'(D),8'(Q)}),.cfg_x({10'(PAD),9'(ADD),9'(LAG)}),.go(go),.ctx_t(T),.epoch(ep),.cal(b),.rx_cmd(bx),.tx_first(bt),.end_age(be),.cal_epoch(bc),.done(bd),.valid(bv),.fault(bf));
+ integer t,errs=0,n=0,ff=0,ef=0,first=0;wire[175:0] r=BIG?w:a;wire[16:0] rr={1'b0,r[175:160]}-17'(LAG);
+ initial begin repeat(6)@(negedge ck);rst_n=1;repeat(8)@(negedge ck);
+  for(t=1;t<=8204;t=t+1)begin go=t<=8192;T=14'(t);ep=16'(t);@(posedge ck);#0.1;
+   if({ad,av,ax,at,ae,ac}!=={bd,bv,bx,bt,be,bc})errs=errs+1;
+   if(ad)begin n=n+1;if(b!=={rr[15:0],r[159:128],16'(r[127:112]+LAG),r[111:0]})errs=errs+1;
+    if((BIG?wf:af)||rr[16]||rr[15:0]<r[143:128])begin if(!ef)first=t-10;ef=1;end
+    if(bf!=ef[0])ff=ff+1;end
+   @(negedge ck);end
+  $display("ATTN_CAL_R18 %s Q=%0d D=%0d F=%0d LAG=%0d ADD=%0d PAD=%0d mut=%0d contexts=%0d errs=%0d fault_errs=%0d first context that does not fit=%0d",
+   (errs==0&&ff==0&&n==8192)?"PASS":"FAIL",Q,D,F,LAG,ADD,PAD,MUT,n,errs,ff,first);$finish;end
+endmodule

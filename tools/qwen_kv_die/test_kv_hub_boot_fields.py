@@ -10,7 +10,7 @@ S.loader.exec_module(F)
 
 
 def vals():
-    return {n: hi for n, lo, hi in F.FIELDS}
+    return {n: 400 if n.startswith(("TRUNK_D", "FLAG_D")) else hi for n, lo, hi in F.FIELDS}    # upper limits; check slot <= 1023
 
 
 def test_header_is_current():
@@ -46,3 +46,66 @@ def test_merge_keeps_the_old_words_and_seal():
     assert [w & (1 << 40) - 1 for w in new[:-1]] == old[:-1] and new[-1] == old[-1]
     with pytest.raises(ValueError):
         F.merge(new, vals())
+
+
+def lane_table(seed=1):
+    import random
+    r = random.Random(seed)
+    port, pair = {}, []
+    for p in (0, 1):
+        ps = [f'{s}_{k}' for s in (F.STACKS[p], F.STACKS[p + 2]) for k in range(4)]
+        trunk = r.randint(100, 125)
+        for n in ps:
+            port[n] = dict(rq=r.randint(40, 70), vport=r.randint(100, 110), ret=r.randint(60, 80), e=r.randint(130, 220))
+        h = max(port[n]['rq'] + port[n]['vport'] + port[n]['ret'] for n in ps) + 3
+        for n in ps:
+            port[n]['vb'] = h + trunk - port[n]['rq'] - port[n]['vport']
+        pair.append(dict(trunk=trunk, flag=r.randint(90, 190), join=3, rh={n: r.randint(88, 125) for n in ('a0', 'a1', 'b0', 'b1')}))
+    return dict(port=port, pair=pair, ahub=dict(ap=dict(WS=-36, WN=-36, ES=-34, EN=-35), fr=-7),
+                attn=dict(HUB_START_DLY=126, PV_LAG=126, D_RL_ADD=259, SERVICE_PAD=320))
+
+
+def test_derive_aligns_every_lane():
+    for seed in range(20):
+        t = lane_table(seed)
+        v, facts = F.derive(t)
+        for p in (0, 1):
+            ps = [f'{s}_{k}' for s in (F.STACKS[p], F.STACKS[p + 2]) for k in range(4)]
+            fia, trunk = v[f'FIRST_INPUT_AGE.pair{p}'], v[f'TRUNK_D.pair{p}']
+            for n in ps:
+                q = t['port'][n]
+                assert q['rq'] + q['vport'] + q['ret'] + 3 + v[f'RET_PAD.{n}'] == fia - 1
+                assert v[f'E_DLY.{n}'] + 4 + q['e'] == fia - 1 + trunk
+        assert min(v[f'RET_PAD.{n}'] for n in t['port']) == 0
+        assert min(v[f'RH_PAD.pair{p}.{n}'] for p in (0, 1) for n in ('a0', 'a1', 'b0', 'b1')) == 0
+        assert facts['shortest reset (cycles)'] > 200
+
+
+@pytest.mark.parametrize('change', ['vb', 'ret', 'e', 'rh', 'port', 'slot'])
+def test_derive_stops(change):
+    t = lane_table()
+    if change == 'vb':
+        t['port']['ES_2']['vb'] += 1
+    elif change == 'ret':
+        t['port']['WS_1']['ret'] = 0
+    elif change == 'e':
+        t['port']['EN_3']['e'] = 60
+    elif change == 'rh':
+        t['pair'][1]['rh']['b1'] += 90
+    elif change == 'port':
+        del t['port']['WN_0']
+    else:
+        t['pair'][0]['flag'] = 511
+        t['pair'][0]['trunk'] = 511
+    with pytest.raises(ValueError):
+        F.derive(t)
+
+
+def test_die_cfg_image_carries_the_values():
+    import kv_static_kvjf_join as J
+    a = [1] * 32
+    plain = J.die_cfg_image(a, a, a, [0] * 43, 1, ages=[0] * 19)
+    v = F.derive(lane_table())[0]
+    full = J.die_cfg_image(a, a, a, [0] * 43, 1, ages=[0] * 19, hub_values=v)
+    assert [w & ((1 << 40) - 1) for w in full[:-1]] == plain[:-1] and full[-1] == plain[-1]
+    assert [w >> 40 for w in full[:-1]] == F.pack(v)

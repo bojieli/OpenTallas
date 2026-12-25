@@ -7,6 +7,7 @@ The 95 data words of image 10 have 190 fields; fields above len(FIELDS) are the 
 
     kv_hub_boot_fields.py --list              the table
     kv_hub_boot_fields.py --svh OUT           the parameters FMIN / FMAX / FSGN / NF for qkd_kv_hub_boot_ext
+    kv_hub_boot_fields.py --table T.json      values derived from the lane table of a released plan (derive())
     kv_hub_boot_fields.py --values V.json     check a value file {name: integer} (every field, nothing else) and print the words
 """
 import argparse
@@ -23,8 +24,9 @@ def _table():
         t += [(f'{name}.pair{p}', lo, hi) for p in (0, 1)]
     t += [(f'AP_OFS.{s}', -128, 127) for s in STACKS] + [('FR_OFS', -128, 127)]      # qkd_ahub strap_ofs_ap byte s, strap_ofs_fr
     t += [(f'RH_PAD.pair{p}.{n}', 0, 63) for p in (0, 1) for n in ('a0', 'a1', 'b0', 'b1')]
-    t += [(f'E_LEAD.{s}_{k}', 0, 127) for s in STACKS for k in range(4)]
+    t += [(f'E_DLY.{s}_{k}', 0, 255) for s in STACKS for k in range(4)]             # request leaves the control tile -> E read launch
     t += [(f'RET_PAD.{s}_{k}', 0, 63) for s in STACKS for k in range(4)]
+    t += [('HUB_START_DLY', 0, 255), ('PV_LAG', 0, 511), ('D_RL_ADD', 0, 511), ('SERVICE_PAD', 0, 511)]    # qkd_kv_hub_start, qkd_kvs_attn_r18
     return tuple(t)
 
 
@@ -36,11 +38,19 @@ def encode(v):
     return a | ((bin(a).count('1') + 1) % 2) << 11
 
 
+def check_slot(join, trunk, flag):
+    return 29 + join + trunk + flag            # ot_qwen_tp8_pv_wide_ctl_tbfl k_chk
+
+
 def pack(values):
     """{name: value} -> the 95 upper parts (24 bit); fail closed on a missing, unknown or out-of-range field"""
     names = [f[0] for f in FIELDS]
     if set(values) != set(names):
         raise ValueError(f'hub_C boot fields: missing {sorted(set(names) - set(values))}, unknown {sorted(set(values) - set(names))}')
+    for p in (0, 1):
+        slot = check_slot(values[f'JOIN_GO.pair{p}'], values[f'TRUNK_D.pair{p}'], values[f'FLAG_D.pair{p}'])
+        if slot > 1023:
+            raise ValueError(f'hub_C pair {p}: check slot {slot} > 1023 (the control tile would fault at its first start)')
     up = [0] * WORDS
     for i, (n, lo, hi) in enumerate(FIELDS):
         v = values[n]
@@ -55,6 +65,50 @@ def merge(words, values):
     if len(words) != WORDS + 1 or any(w >> 40 for w in words[:-1]):
         raise ValueError('hub_C boot fields: image 10 must have 95 words with data[63:40] = 0 and the seal')
     return [w | u << 40 for w, u in zip(words, pack(values))] + [words[-1]]
+
+
+PAD_FIX, E_FIX, FIA_FIX = 3, 4, 1          # qkd_kv_lane_ring NB 6 / NB 8, control tile pin register (measured in tb_hub_lanes.sv)
+
+
+def derive(tab):
+    """lane table of a released plan -> ({field: value}, facts).  Registered cycles pin to pin:
+    pair[p]: trunk, flag, join, rh {a0, a1, b0, b1};  port['WS_0'..]: rq, vport, ret, vb, e;  ahub: ap {WS..}, fr.
+    Rules as in rtl/test/kv_hubboot_1225/tb_hub_lanes.sv; every violated condition is named, nothing is clipped."""
+    err, v, facts, head = [], {}, {}, {}
+    port, pair = tab['port'], tab['pair']
+    if set(port) != {f'{s}_{k}' for s in STACKS for k in range(4)} or len(pair) != 2:
+        raise ValueError('lane table: 16 ports WS_0..EN_3 and 2 pairs required')
+    for p in (0, 1):
+        ps = [f'{s}_{k}' for s in (STACKS[p], STACKS[p + 2]) for k in range(4)]
+        h = max(port[n]['rq'] + port[n]['vport'] + port[n]['ret'] for n in ps) + PAD_FIX
+        bank = h + pair[p]['trunk']
+        for n in ps:
+            q = port[n]
+            v[f'RET_PAD.{n}'] = h - PAD_FIX - q['rq'] - q['vport'] - q['ret']
+            v[f'E_DLY.{n}'] = bank - E_FIX - q['e']
+            if q['rq'] + q['vport'] + q['vb'] != bank:
+                err.append(f'port {n}: V word reaches the bank after {q["rq"] + q["vport"] + q["vb"]} cycles, command after {bank}')
+        v[f'FIRST_INPUT_AGE.pair{p}'], v[f'TRUNK_D.pair{p}'], v[f'FLAG_D.pair{p}'], v[f'JOIN_GO.pair{p}'] = \
+            h + FIA_FIX, pair[p]['trunk'], pair[p]['flag'], pair[p]['join']
+        head[p] = bank + pair[p]['join']
+        facts[f'V word lane budget pair{p}'] = bank
+    end = max(head[p] + x for p in (0, 1) for x in pair[p]['rh'].values())
+    for p in (0, 1):
+        for n in ('a0', 'a1', 'b0', 'b1'):
+            v[f'RH_PAD.pair{p}.{n}'] = end - head[p] - pair[p]['rh'][n]
+    v.update({f'AP_OFS.{s}': tab['ahub']['ap'][s] for s in STACKS}, FR_OFS=tab['ahub']['fr'], **{n: tab['attn'][n] for n in ('HUB_START_DLY', 'PV_LAG', 'D_RL_ADD', 'SERVICE_PAD')})
+    # a reset must outlast every ring with its lane behind or in front of it (the rings have no reset)
+    need = {n: max(v[f'RET_PAD.{n}'] + PAD_FIX + port[n]['vport'] + port[n]['ret'], v[f'E_DLY.{n}'] + E_FIX + port[n]['e']) for n in port}
+    need.update({f'result.pair{p}.{n}': v[f'RH_PAD.pair{p}.{n}'] + PAD_FIX + pair[p]['rh'][n] for p in (0, 1) for n in pair[p]['rh']})
+    worst = max(need, key=need.get)
+    facts['shortest reset (cycles)'], facts['set by'] = need[worst] + 1, worst
+    for n, lo, hi in FIELDS:
+        if not lo <= v[n] <= hi:
+            err.append(f'{n} = {v[n]} not in {lo}..{hi}')
+    if err:
+        raise ValueError('hub_C lane table: ' + '; '.join(err))
+    pack(v)
+    return v, facts
 
 
 def svh():
@@ -74,6 +128,7 @@ def main():
     ap.add_argument('--list', action='store_true')
     ap.add_argument('--svh')
     ap.add_argument('--values')
+    ap.add_argument('--table', help='lane table of a released plan (JSON): print the values derived from it')
     a = ap.parse_args()
     if a.list:
         for i, (n, lo, hi) in enumerate(FIELDS):
@@ -81,6 +136,9 @@ def main():
         print(f'{len(FIELDS)} fields used, {2 * WORDS - len(FIELDS)} free')
     if a.svh:
         open(a.svh, 'w').write(svh())
+    if a.table:
+        v, facts = derive(json.load(open(a.table)))
+        print(json.dumps(dict(values=v, facts=facts), indent=1))
     if a.values:
         for i, u in enumerate(pack(json.load(open(a.values)))):
             print(f'{i:2d} {u:06x}')

@@ -1,12 +1,12 @@
 `timescale 1ns/1ps
 // CASE 0 clean | 1 image without the fields | 2 image 10 loaded twice | 3 functional reset while loading, then loaded again (today's core
 // faults too) | 4 power-on reset while loading, then loaded again | 5 / 9 value out of range | 6 parity | 7 image 10 never loaded |
-// 8 one field missing | 10 a field of the reserve used.
+// 8 one field missing | 10 a field of the reserve used | 12 a 97th word (address 96) after the seal | 13 reserve bits without present.
 // KV-HG 2026-12-25: complete KV boot (image 10, functional reset, images 1..9, 11, 12, 13, 0) through the real host loader,
 // boot dispatcher and die configuration leaf, twice: A = today's image on the bare core, B = the image with the hub_C fields
 // through qkd_kv_hub_boot_ext.  B must equal A one edge later at the core face and in every core output.
 module tb_hub_boot_ext #(parameter integer MUT=0, parameter integer CASE=0);
- localparam integer NRST=43,NF=53,NW=95; localparam [63:0] SEAL=64'h514b5644_43464731;
+ localparam integer NRST=43,NF=57,NW=95; localparam [63:0] SEAL=64'h514b5644_43464731;
  `include "kv_hub_boot_fields.svh"
  function automatic [10*NF-1:0] lim(input integer hi); lim=hi?KVHB_MAX:KVHB_MIN; endfunction
  localparam [NF-1:0] SG=KVHB_SGN;
@@ -18,8 +18,8 @@ module tb_hub_boot_ext #(parameter integer MUT=0, parameter integer CASE=0);
   .word_v(wv),.word_desc(wd),.word_addr(wa),.word_data(da),.seal(sl),.auth_v(av),.auth_epoch(16'h77),.auth_digest(ga),.execution_active(1'b0),.pr(pa),.program_ready(ra),.fault(fa),.digest(ga),.program_epoch(ea),.authorized_footer_valid(),.authorized_footer());
  qkd_host_program_loader_target #(.MU(1),.AGES(1)) lb(.ck(ck),.rst_n(hrst),.begin_image(bi),.image_epoch(16'h77),.image_target(tg),.auth_target(tg),.replay_target(tb),.pw_count(pw),.dw_count(dw),
   .word_v(wv),.word_desc(wd),.word_addr(wa),.word_data(db),.seal(sl),.auth_v(av),.auth_epoch(16'h77),.auth_digest(gb),.execution_active(1'b0),.pr(pb),.program_ready(rb),.fault(fb),.digest(gb),.program_epoch(eb),.authorized_footer_valid(),.authorized_footer());
- wire[10*NF-1:0]f; wire ok,bad;
- qkd_kv_hub_boot_ext #(.MUT(MUT),.NF(NF),.FMIN(lim(0)),.FMAX(lim(1)),.FSGN(SG)) x(.ck(ck),.por_n(por_n),.i_pr(pb),.i_target(tb),.i_ready(rb&&!bi),.i_fault(fb),.i_epoch(eb),.i_digest(gb),
+ reg inj=0; wire[10*NF-1:0]f; wire ok,bad;
+ qkd_kv_hub_boot_ext #(.MUT(MUT),.NF(NF),.FMIN(lim(0)),.FMAX(lim(1)),.FSGN(SG)) x(.ck(ck),.por_n(por_n),.i_pr(inj?{68'd0,1'b1,10'd96,64'd0}:pb),.i_target(tb),.i_ready(rb&&!bi),.i_fault(fb),.i_epoch(eb),.i_digest(gb),
   .o_pr(pc),.o_target(tc),.o_ready(rc),.o_fault(fc),.o_epoch(ec),.o_digest(gc),.f(f),.ok(ok),.bad(bad));
  reg[142:0]pa1; reg[3:0]ta1; reg ra1,fa1; reg[15:0]ea1; reg[63:0]ga1;
  always @(posedge ck)begin pa1<=pa;ta1<=ta;ra1<=ra&&!bi;fa1<=fa;ea1<=ea;ga1<=ga;end
@@ -58,13 +58,14 @@ module tb_hub_boot_ext #(parameter integer MUT=0, parameter integer CASE=0);
   for(i=0;i<NW;i=i+1)up[i]=0;
   for(i=0;i<NF;i=i+1)begin val[i]=lim(0)>>(10*i); t=(lim(1)>>(10*i)); val[i]=val[i]+($urandom%(((t[9:0]-val[i])&10'h3ff)+1)); if(CASE==5&&i==20)val[i]=64;
    if(CASE==9&&i==9)val[i]=-10'sd129; up[i/2][12*(i%2)+:12]=enc(val[i]); end
-  if(CASE==6)up[7][3]=~up[7][3]; if(CASE==8)up[12][12+:12]=0; if(CASE==10)up[60][0+:12]=enc(5);
+  if(CASE==6)up[7][3]=~up[7][3]; if(CASE==8)up[12][12+:12]=0; if(CASE==10)up[60][0+:12]=enc(5); if(CASE==13)up[60][0+:12]=12'h805;
   repeat(4)@(negedge ck);por_n=1;frst;cmp=1;
   if(CASE==4)begin load(10,40);cmp=0;por_n=0;frst;por_n=1;repeat(6)@(negedge ck);frst;cmp=1;end
   if(CASE==3)begin load(10,1024);frst;load(10,1024);end
   else if(CASE==11)begin @(negedge ck);load(10,1024);cmp=0;por_n=0;repeat(4)@(negedge ck);por_n=1;repeat(6)@(negedge ck);cmp=1;end
   else if(CASE!=7)load(10,1024);
   if(CASE==2)load(10,1024);
+  if(CASE==12)begin @(negedge ck);inj=1;@(negedge ck);inj=0;repeat(10)@(negedge ck);end
   cmp=0;frst;cmp=1;
   for(q=1;q<=9;q=q+1)load(q,1024); load(11,1024);load(12,1024);load(13,1024);load(0,1024);
   repeat(50)@(negedge ck); k=0; for(i=0;i<NF;i=i+1)if(f[10*i+:10]!==val[i])k=k+1;
