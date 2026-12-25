@@ -11424,3 +11424,4 @@
 - 2026-12-25 10:40 PST FLEET epyc14 scratch2 free 74 GB (< 150): fleet floor alarm
 - 2026-12-25 10:47 PST FLEET-FIX DISKWATCH epyc8 /srv/opentallas-scratch2 free 59 GB (< 60). Biggest writers (10 s): $mb $x pid $pid $(tr 0   < /proc/$pid/cmdline 2>/dev/null | cut -c1-120);
 - 2026-12-25 10:50 PST FLEET epyc14 scratch2 free 67 GB (< 150): fleet floor alarm
+- 2026-12-25 10:53 PST FLEET epyc13 hourly: dockerd D-state 6 of 220 threads; io PSI avg10=34.91 avg60=33.83; load 194.26
