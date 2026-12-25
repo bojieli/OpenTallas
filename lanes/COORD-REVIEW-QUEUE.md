@@ -86432,3 +86432,4 @@ intel3: ok
 - OPS-LANE 14:32 PST trend: epyc10 scratch2 187941 MB (floor 50 GB), epyc14 scratch2 185121 MB (floor 150 GB).
 - 2026-12-25 14:32 PST FLEET ALERT epyc8 scratch2 free 91 GB (under 150). Nothing is paused (no pause mechanism): nothing (pause mechanism removed, OWNER 12-13; this line only reports). Other large out-of-scope writers need your OK: tell me which.
 - OPS-LANE 14:36 PST trend: intel3 scratch2 138443 MB.
+- OPS-LANE 14:38 PST trend: epyc10 scratch2 187933 MB (floor 50 GB), epyc14 scratch2 184955 MB (floor 150 GB).
