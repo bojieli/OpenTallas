@@ -85816,3 +85816,4 @@ intel3: oth-ubuntu-3542211-1798214467.scope
 - OPS-LANE 11:40 PST trend: epyc10 scratch2 87933 MB (floor 50 GB), epyc14 scratch2 92588 MB (floor 150 GB).
 - 2026-12-25 11:41 PST HOST-UP epyc7 after 6 min
 - 2026-12-25 11:41 PST FLEET load table: 2026-12-25T19:40:59Z | intel2 90.17/112 379GB MemAvailable, disk 97% used | epyc7 261.63/96 177GB MemAvailable, disk 98% used | epyc8 117.16/96 626GB MemAvailable, disk 100% used | epyc9 30.02/96 718GB MemAvailable, disk 99% used | epyc10 31.63/96 754GB MemAvailable, disk 99% used | epyc13 86.72/96 356GB MemAvailable, disk 98% used | epyc14 38.52/96 747GB MemAvailable, disk 99% used | intel3 159.33/112 376GB MemAvailable, disk 97% used
+- 2026-12-25 11:41 PST FLEET-FIX URGENT TO COORD (direct): local machine / free 19 GB < 20 GB
