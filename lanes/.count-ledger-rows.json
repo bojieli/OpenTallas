@@ -24,8 +24,8 @@
   "max": 1438
  },
  "DIE-BOUND.tsv": {
-  "last": 117,
-  "max": 117
+  "last": 123,
+  "max": 123
  },
  "DIE-OBLIGATION.tsv": {
   "last": 418,
@@ -64,7 +64,7 @@
   "max": 884
  },
  "TYPE-STATUS.tsv": {
-  "last": 635,
+  "last": 634,
   "max": 645
  },
  "UNIT-LEFT-ACK.tsv": {
