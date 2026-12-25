@@ -84272,3 +84272,5 @@ epyc13: ok
 epyc14: oth-ubuntu-393263-1798202877.scope
 intel3: ok
 - OPS-LANE 05:25 PST trend: epyc10 scratch2 129446 MB (floor 50 GB), epyc14 scratch2 235603 MB (floor 150 GB).
+- 2026-12-25 05:26 PST DIED [HEAD-DRC-FIX] ot-run oth-ubuntu-3089951-1798191641 on civil-redfish: rc=3 after 13578 s, ended 13:26:53, log /srv/opentallas-scratch2/claude/HEAD-DRC-FIX/KVHGI-cl42-eol/r1/rb/check.log, cmd: --hosts epyc10 --dir /srv/opentallas-scratch2/claude/HEAD-DRC-FIX/KVHGI-cl42-eol --mem 64 --threads 8 -- python3 -I /srv/opentallas-scratch3 | class=DESIGN-FAIL cause=OT-RUN-EVIDENCE ./r1/rb/check.log: ROUTE_BIND REFUSED router-rewired d4aad17ba094 the router iteration changed | evidence=./r1/rb/check.log: ot-heavy: BLOCKED 10 min on civil-redfish by memory: SIMPLE_PEAK: MemAvailable 137 - 48 headroom - 48 expected growth of 55 running [stage peaks 260 GB over 56 build procs] (x0) - 0 unstarted = 41 GB vs expected peak 64 GB of class 'route_bind.py:check' (p90 of its completed runs,
+- 2026-12-25 05:26 PST [PLACE-S81-LEAF watch] LIVE
