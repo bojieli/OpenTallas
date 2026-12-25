@@ -417,6 +417,19 @@ def kit_stage(kit, environ=None):
     return int(v) if v in ("1", "2", "3") else 1
 
 
+def gate_scope_problem(kit):
+    """GATE-SCOPE 12-25: None, or why the plan gate of this kit's bind is not complete.  The kit's own file decides that there is a question;
+    without the tool that reads it the answer is no."""
+    roots = [Path(kit)] + [Path(r) for r in (kit_config(kit)[1],) if r]
+    if not any((r / "plan_gate_scope.json").is_file() for r in roots):
+        return None
+    try:
+        import bind_gate_scope
+    except ImportError as e:
+        return f"plan_gate_scope.json is in the kit but bind_gate_scope.py is missing ({e})"
+    return bind_gate_scope.kit_problem(*roots)
+
+
 def refuse_not_timing_ready(kit, environ=None):
     """REPAIR-MODE 12-23: `signoff.py run` of a kit that carries the NOT_TIMING_READY marker, in the kit itself OR in its parent kit (kit_config root:
     an ECO folder below a marked kit is the same no-repair route), is refused WHATEVER the stage is: the full record has no stage field, so a stage
@@ -595,7 +608,8 @@ STAGE1_DIE_BUNDLE = ("routed_tier_check.py",)       # a RUN without it goes on: 
 PG_BUNDLE = ("pg_connectivity.py", "pg_connectivity.tcl", "pg_fast.py", "pg_uf.cpp")
 # P-MERGED-GDS-NOT-RUN (QC-DRT-ECO-R2 11-26): an ECO pass dir runs the STAGED signoff.py; without these three the merged-GDS gate import fails and the
 # fail-closed branch records "NOT RUN" on kits that bind only generated memory macros (gate_check = not applicable): 5 QC kits held by that alone.
-OPTIONAL_SIGNOFF_BUNDLE = ("kit_tap_related_pairs.tcl",   # DIE-TIMING 11-30: never staged, so no record carried related_pairs.json
+OPTIONAL_SIGNOFF_BUNDLE = ("bind_gate_scope.py",                 # GATE-SCOPE 12-25: read only by a kit with plan_gate_scope.json
+                           "kit_tap_related_pairs.tcl",   # DIE-TIMING 11-30: never staged, so no record carried related_pairs.json
                            "odb_short_scan.py",           # LIB-INTEG 12-05 short gate (a bundle without it falls back to the runtime copy)
                            "child_clock_witness.py", "parent_boundary.py", "hard_landing.py",
                            "die_pg_flow.py", "pic2.py", "die_pg_stack14.py", "merged_gds_drc.py", "merged_gds_drc_pya.py", "merged_net_witness.py", "merged_net_witness_odb.py", "abstract_exact.py", "abstract_detail.py", "kvpc_exact_m45.py", "view_sources.py")
@@ -4816,9 +4830,13 @@ def evaluate(rec, insertion_target=None):
     _pk = (rec.get("inputs") or {}).get("kit")
     if _pk and (Path(_pk) / "DO_NOT_COUNT_PLAN_ERRORS").is_file():
         put("plan_errors", "FAIL", marker=str(Path(_pk) / "DO_NOT_COUNT_PLAN_ERRORS"), note="kit generated with OT_PLAN_VALIDATE_SCOPE=type: plan errors set aside (plan_validate_foreign.json)")
+    if _pk:                                            # GATE-SCOPE 12-25 (COORD): findings a bind of some types left unjudged
+        _gs = gate_scope_problem(_pk)
+        if _gs:
+            put("plan_gate_scope", "FAIL", reason=_gs)
     for k in BLOCKING + (("macro_libs",) if "macro_libs" in ch else ()) + (("ft_interface",) if "ft_interface" in ch else ()) + \
             (("lec_superset",) if "lec_superset" in ch else ()) + (("timing_modes",) if "timing_modes" in ch else ()) + \
-            (("plan_errors",) if "plan_errors" in ch else ()) + \
+            (("plan_errors",) if "plan_errors" in ch else ()) + (("plan_gate_scope",) if "plan_gate_scope" in ch else ()) + \
             (("netlist_alias",) if "netlist_alias" in ch else ()) + (("fwd_pads",) if "fwd_pads" in ch else ()) + \
             (("merged_gds_drc",) if "merged_gds_drc" in ch else ()) + \
             (("unlinked_instances",) if "unlinked_instances" in ch else ()) + (("hook_blockages",) if "hook_blockages" in ch else ()) + (("pg_connectivity",) if "pg_connectivity" in ch else ()) + (("short_scan",) if "short_scan" in ch else ()) + \
@@ -4858,6 +4876,7 @@ def evaluate(rec, insertion_target=None):
     hook_blockage_guard(rec)
     m9_reservation_guard(rec)
     route_layer_guard(rec)
+    plan_scope_guard(rec)
     postroute_sdc_guard(rec)
     return _SP.guard_release(rec)
 
@@ -4916,6 +4935,20 @@ def sdc_provenance_waiver(rec, kit):
     if got != row["sdc_sha256"]:
         return None, "kit constraint.sdc sha256 %s differs from the waiver row's %s" % (got[:12], row["sdc_sha256"][:12])
     return row, None
+
+
+def plan_scope_guard(rec):
+    """GATE-SCOPE 12-25: a kit whose plan was not judged in full (plan_errors, plan_gate_scope) is NOT SIGNED under every profile; the minimal
+    profile keeps only the drc / setup / hold reasons, so without this the check was reported and the record still said SIGNED"""
+    for name in ("plan_errors", "plan_gate_scope"):
+        c = (rec.get("checks") or {}).get(name)
+        if not c or c.get("verdict") != "FAIL":
+            continue
+        rec["reasons"] = [r for r in (rec.get("reasons") or []) if not str(r).startswith(name + ":")] + [f"{name}: FAIL" + _detail(name, c)]
+        rec["verdict"] = "NOT SIGNED"
+        for k in ("local_verdict", "release_qualified"):
+            if k in rec:
+                rec[k] = "NOT SIGNED" if k == "local_verdict" else False
 
 
 def postroute_sdc_guard(rec):
@@ -5041,7 +5074,7 @@ def _detail(k, c):
             return f" ({c['reason']})"
     if k in ("drc", "antenna") and c.get("count") is not None:
         return f" {drc_text(c) if k == 'drc' else c['count']} ({c.get('source')})"
-    if k == "drc" and c.get("reason"):
+    if k in ("drc", "plan_gate_scope") and c.get("reason"):
         return f" ({c['reason']})"
     if k == "macro_libs":
         return f" {c.get('missing')}"
