@@ -4484,8 +4484,9 @@ def plain_seam_split(P, only=None):
     external in-budget is <= rx_in_max_ps and the in-face path keeps the freed setup for its hold pads (the window shift
     cancels against the early capture tap, so the raw cap is what the face path gains).  The cut is taken from the
     sender only where the sender bus is an ft slot output (registered: its last station) and every die port of that
-    sender type bus is a plain lane: output max = T - the largest receiver input max of those ports.  Any other sender
-    keeps its budget, so O + I <= T holds on every seam.  -> {"in": {type: {port: ps}}, "out": {type: {port: ps}}}.
+    sender type bus is a plain lane: output max = T - the smallest receiver input max of those ports.  Any other sender
+    keeps its budget.  A seam is safe when T - O <= I, O + I >= T (the sender's latest arrival is not later than the receiver
+    assumes): an ordinary-bus sender into a cut receiver does NOT get there with this key alone, clock.seam_sum (seam_sum.py) does.  -> {"in": {type: {port: ps}}, "out": {type: {port: ps}}}.
     only=TYPE (FLOW-SPEED 12-01): the caller reads that type's rows alone ("in"[TYPE], "out"[TYPE]), which depend only on the die
     ports it receives or sends, so only those ports' receiver types have their tap grids solved (one type's kit generation solved
     every receiver type of the die, about 6 of its 8 minutes on S81)."""
@@ -4529,7 +4530,7 @@ def plain_seam_split(P, only=None):
     rout = {}
     for (st, sb), rx in sorted(src.items()):
         if all(p for _r, _b, p in rx):
-            v = round(T - max(rin.get(r, {}).get(b, full) for r, b, _p in rx), 4)
+            v = round(T - min(rin.get(r, {}).get(b, full) for r, b, _p in rx), 4)
             if v > sh * T + 1e-6:
                 rout.setdefault(st, {})[sb] = v
     res = {"in": rin, "out": rout}
@@ -6194,6 +6195,8 @@ def sdc(P, tn, pins, bit0=frozenset()):
     # at kit level).  0 = the neighbour's face flop holds at the budgeted insertion; tightening only.
     out += (f"set_output_delay -min {t_lib(hold_out_min_sdc_ps(P, tn)):.4f} -clock vclk [all_outputs]\n")
     out += die_sta_sdc_lines(P, tn, "outputs")
+    import seam_sum                      # clock.seam_sum: one time per seam for both sides; absent: nothing
+    out += seam_sum.sdc_lines(P, tn)
     import reset_tree as RT
     fp = RT.pad_false_path_pins(P, tn)
     if fp:
@@ -6223,7 +6226,11 @@ def sdc(P, tn, pins, bit0=frozenset()):
                 + "\n".join(ml) + "\n")
     import pad_clock as PC
     import sdc_bit0
-    return sdc_bit0.bit0_get_ports(PC.sdc(P, tn, out), frozenset(bit0) & clock_port_names(P, tn))
+    out = PC.sdc(P, tn, out)
+    bad = seam_sum.check_sdc(P, tn, out)
+    if bad:
+        raise ValueError("clock.seam_sum: the finished constraints do not hold the seam table: " + "; ".join(bad[:10]))
+    return sdc_bit0.bit0_get_ports(out, frozenset(bit0) & clock_port_names(P, tn))
 
 
 def clock_port_names(P, tn):
@@ -14389,6 +14396,9 @@ def write_phys(raw, out, rtl_root=None, types=None, util=0.5, proof=False, kit_r
         if kit_rtl and tn in kit_rtl and (Path(kit_rtl[tn]).parent/'kit_topology.json').is_file():
             import kit_topology
             kit_topology.stage_inventory(Path(kit_rtl[tn]).parent,kits[-1],top=t['module'])
+        if kit_rtl and tn in kit_rtl:           # BIND-RELEASE 12-25: the bind's record of the released files goes with the kit
+            import bind_release
+            bind_release.to_kit(Path(kit_rtl[tn]).with_name("kit_rtl.json"), kits[-1])
         if foreign_errs:
             S.write_foreign_receipt(kits[-1], _plan_sha(raw, plan_path), foreign_errs)
         if kit_rtl and tn in kit_rtl:           # TORN-WORD-SCOPED 12-25: the kit of a trial bind with torn svc words is never counted
@@ -14399,6 +14409,9 @@ def write_phys(raw, out, rtl_root=None, types=None, util=0.5, proof=False, kit_r
             import bind_gate_scope as GSC            # GATE-SCOPE 12-25: findings the plan gate of a bind of some types did not judge go with the kit
             if GSC.kit_rtl_to_kit(_kj, kits[-1]):
                 print(f"GATE-SCOPE {tn}: the bind's plan gate left findings on other types unjudged ({GSC.NOTE} in the kit); sign-off needs a later full gate")
+        if os.environ.get("OT_PLAN_GATE_PRE") == "warn":        # GATE-WARN 12-25 (COORD): also without a bind record that says so
+            import svc_arrival_check as SAC
+            S.mark_do_not_count(kits[-1], "this kit was generated with OT_PLAN_GATE_PRE=warn", [SAC.gate_warn_line(_plan_sha(raw, plan_path))])
         if overlay_receipt:
             (Path(kits[-1]) / "type_overlay.json").write_text(json.dumps(overlay_receipt, indent=1, sort_keys=True) + "\n")
         if tn in macro_paths:

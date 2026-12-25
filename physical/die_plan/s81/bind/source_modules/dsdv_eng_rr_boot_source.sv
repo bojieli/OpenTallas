@@ -742,6 +742,10 @@ endmodule
 // Edges: vi pin -> capture 1 -> decode/register 2 -> core cfg pin (the core captures it once more): cfg reaches the
 // window former 3 edges after its vi pin edge.  The token path (rung pass-through, f_ks -> windows -> XQ trains) is
 // unchanged: 0 added cycles.  fault = st one edge later (status only).
+// OT_S81ENG_BOOT_CHECK (off by default; for core E built with OT_S81ENG_BOOT_CFG): a start before BOTH boot values of core E
+// have come since reset raises the same sticky fault.  They ride in the cfg beat: beat[50] = age present, beat[65] = hash wait
+// present; one beat or two.  Core E itself keeps its default for a value that never came and reports nothing.  A value out of
+// range is core E's own fault (st[0]).  Not seen: a later beat that gets lost after both values have come once.
 // MUT (bench negative controls): 1 rank bits swapped, 2 decode on kind only (mask / op / uid ignored), 3 no continuation
 // tracking, 4 st[2] (lookup) dropped from the fault fold, 5 en reset to 1.
 // ---------------------------------------------------------------------------------------------------------------------
@@ -770,6 +774,10 @@ module dsdv_eng_cfg #(
         if (!rl[0]) begin sv <= 1'b0; nv <= 1'b0; kv <= 1'b0; end
         else begin sv <= vi_s[0]; nv <= vi_n[0]; kv <= ks_v; end
     always @(posedge ck) begin sd <= vi_s[49:1]; nd <= vi_n[49:1]; end
+`ifdef OT_S81ENG_BOOT_CHECK
+    reg  [1:0] sb, nb;                                           // {hash wait present, age present} of the captured beat
+    always @(posedge ck) begin sb <= {vi_s[65], vi_s[50]}; nb <= {vi_n[65], vi_n[50]}; end
+`endif
     // header / continuation tracking per direction (XQ / XB = header + 3 raw fragments)
     reg  [1:0] fs, fn;
     wire       hs = sv && (fs == 2'd0 || MUT == 3), hn = nv && (fn == 2'd0 || MUT == 3);
@@ -778,6 +786,15 @@ module dsdv_eng_cfg #(
     wire       mn = hn && nd[3:1] == K_CTL && (MUT == 2 || (nd[36:21] == 16'd0 && nd[41] && nd[49:42] == UID));
     wire [3:0] f  = ms ? sd[40:37] : nd[40:37];                  // {rank 2, layer, en}
     reg        done;                                             // configured since reset
+`ifdef OT_S81ENG_BOOT_CHECK
+    reg  [1:0] got;                                              // {hash wait, age} received since reset
+    wire       boot_miss = kv && got != 2'b11;
+    always @(posedge ck or negedge rl[0])
+        if (!rl[0]) got <= 2'b00;
+        else got <= got | (ms ? sb : mn ? nb : 2'b00);
+`else
+    wire       boot_miss = 1'b0;
+`endif
     always @(posedge ck or negedge rl[0])
         if (!rl[0]) begin
             fs <= 2'd0; fn <= 2'd0; done <= 1'b0; fault <= 1'b0;
@@ -790,7 +807,7 @@ module dsdv_eng_cfg #(
                 cfg_rank <= (MUT == 1) ? {f[2], f[3]} : f[3:2];
                 done <= 1'b1;
             end
-            fault <= fault | st[3] | st[1] | st[0] | (st[2] && MUT != 4) | (ms && mn) | (kv && !done);
+            fault <= fault | st[3] | st[1] | st[0] | (st[2] && MUT != 4) | (ms && mn) | (kv && !done) | boot_miss;
         end
 endmodule
 

@@ -8218,6 +8218,11 @@
           "type": "string",
           "minLength": 1
          },
+         "flush": {
+          "type": "integer",
+          "minimum": 64,
+          "maximum": 1023
+         },
          "stages": {
           "type": "integer",
           "minimum": 4,
@@ -11071,6 +11076,151 @@
       },
       "note": {
        "type": "string"
+      }
+     }
+    },
+    "seam_sum": {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "ft_ps",
+      "bus_ps",
+      "pin_lead_ps",
+      "lead_ff_per_tt",
+      "built"
+     ],
+     "properties": {
+      "ft_ps": {
+       "type": "number",
+       "exclusiveMinimum": 0
+      },
+      "bus_ps": {
+       "type": "number",
+       "exclusiveMinimum": 0
+      },
+      "floor_ps": {
+       "type": "number",
+       "exclusiveMinimum": 0
+      },
+      "wire_ps_per_um": {
+       "type": "number",
+       "exclusiveMinimum": 0
+      },
+      "note": {
+       "type": "string"
+      },
+      "wire_ps": {
+       "type": "object",
+       "additionalProperties": {
+        "type": "number",
+        "minimum": 0
+       }
+      },
+      "lead_ff_per_tt": {
+       "type": "number",
+       "exclusiveMinimum": 0
+      },
+      "pin_lead_ps": {
+       "type": "object",
+       "additionalProperties": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+         "tt",
+         "ff"
+        ],
+        "properties": {
+         "tt": {
+          "type": "number"
+         },
+         "ff": {
+          "type": "number"
+         }
+        }
+       }
+      },
+      "built": {
+       "type": "object",
+       "additionalProperties": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+         "in": {
+          "type": "object",
+          "additionalProperties": {
+           "type": "object",
+           "additionalProperties": false,
+           "required": [
+            "max"
+           ],
+           "properties": {
+            "max": {
+             "type": "number"
+            },
+            "min": {
+             "type": "number"
+            },
+            "note": {
+             "type": "string"
+            }
+           }
+          }
+         },
+         "out": {
+          "type": "object",
+          "additionalProperties": {
+           "type": "object",
+           "additionalProperties": false,
+           "required": [
+            "max"
+           ],
+           "properties": {
+            "max": {
+             "type": "number"
+            },
+            "min": {
+             "type": "number"
+            },
+            "note": {
+             "type": "string"
+            }
+           }
+          }
+         },
+         "note": {
+          "type": "string"
+         },
+         "zero": {
+          "enum": [
+           "clock pin"
+          ]
+         },
+         "planned_insertion_ps": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+           "tt": {
+            "type": "number"
+           },
+           "ff": {
+            "type": "number"
+           }
+          }
+         },
+         "measured_clock_ps": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+           "tt": {
+            "type": "number"
+           },
+           "ff": {
+            "type": "number"
+           }
+          }
+         }
+        }
+       }
       }
      }
     },

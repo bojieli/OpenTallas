@@ -157,6 +157,94 @@ class Scope:
         return keep, aside
 
 
+# What to do about a stopping class (COORD 12-25: a bind that stops says how to go on).  Longest matching name; from the class notes in plan_gate_pre.py.
+FIX = {
+    "SCHEMA": "bind with the tools the plan was made with (or newer), or correct the key in the plan row",
+    "SCHEMA-INVALID": "correct the plan row the line names",
+    "INPUT": "restore the file, or correct its path in the plan or as-built list",
+    "INPUT-NO-ASBUILT": "name the as-built list with --asbuilt",
+    "VIEW-NOOBS": "use a view of the core that has its blockages and power pins",
+    "START-SETTLE": "raise the settle time to the one the line names, or derive the start table again",
+    "PRE-INPUT-STOP": "restore the file, or correct its path in the plan or as-built list",
+    "TOOLS": "use one complete tool release instead of files from several",
+    "TOOLROOT": "start the bind from the release named in the line",
+    "ROWS": "dry-run the rows on the emitted RTL and pass the proof in OT_PRE_ROWS_PROOFS",
+    "GEOM": "move the station or relay off the hard core",
+    "GEOM-EXCEPTION": "correct the row's station_in_core_exceptions entry",
+    "KITFIT": "move the core, or enlarge the outline and regenerate the plan",
+    "KVHALO": "set clock.die_bays_macro_halo_um to the wanted value",
+    "SITEGRID": "move the site to the legal origin named in the line",
+    "PINTRACK": "move the core so that its pins lie on the routing tracks",
+    "ADV-SITE-OFF-OUTLINE": "move the site, pin or tap inside the outline",
+    "ADV-PHASE-BIND": "correct the clock phase in the row, or bind again if the phase record is old",
+    "ADV-C2-REACH": "add a station or move the ends closer",
+    "LANDREMAP": "run tools/die_plan/landing_remap.py BASE PLAN OUT --types TYPE",
+    "LANDREMAP-NOREMAP": "landing_remap.py cannot do it: place the landing branch again with a plan row",
+    "REMAP-BASE-CHAIN": "restore the root plan, or name the base in OT_PLAN_REMAP_BASE",
+    "TAPNAME": "give the added taps the expected names",
+    "TAPNAME-RETAP": "run retap.py again on this base",
+    "TAPOFF-MISSING": "run tools/die_plan/tap_offset_cover.py fill PLAN OUT --types TYPE",
+    "TAPREBIND": "run retap.py again on this base, so that every tap name keeps its place",
+    "CORETAPMEAN": "run tools/die_plan/coretap_mean.py ops PLAN TREE OUT and apply the result",
+    "RESETPUB": "solve and publish the reset rows again: retap.py --republish-reset",
+    "RESETID": "solve and publish the reset rows again: retap.py --republish-reset",
+    "ANCHORDRY": "record the reset anchor again (reset_anchor record)",
+    "RELAYNAMES": "solve the reset tree again and take the relay names from it",
+    "RELAYSINK": "take the relay names from the elaborated die, or remove the row",
+    "RELAYPLACE": "add a relay or move this one closer",
+    "ROWSINK": "derive the landing table again from this elaboration",
+    "R8STALE": "derive the landing table again after the station change",
+    "DERIVEDNAME": "run tools/die_plan/landing_remap.py BASE PLAN OUT --resets rstnode",
+    "ENTRYFOOT": "move the core taps together with the core (retap.py)",
+    "FIXEDCYC": "set the lane's fixed_cycles to its table row",
+    "ISTCYC": "run tools/die_plan/plan_gate_pre.py reprice --plan PLAN --baseline-plan BASE --out OUT",
+    "ISTPRICE": "refresh the latency table for the lane",
+    "SEATMATCH": "correct the relay_sites key so that it names a bound relay",
+    "MODULES": "add the source of the module, or correct its name in the as-built list",
+    "MACROGHOST": "remove the macro row, or bind the RTL that contains the macro",
+    "EMITNAME": "bind with tools that write the same instance name in both places",
+    "GENDRY": "correct what the kit generator reports in the line",
+    "GENDRY-SKIPPED": "run it with --elab-dir and a finished bind, or give it more time (OT_PRE_GENDRY_TIMEOUT_S)",
+    "LEAFPARAM": "correct the leaf's parameter in the plan or the as-built list",
+    "DEADIN": "make the dead-input proof again for this source",
+    "CABIND": "use the sidecar that belongs to this plan",
+    "COMPOSEDROP": "put the row back, or list it in the plan's compose_drop_list",
+    "PENDING-COVERED": "finish the items the plan still lists as pending",
+}
+UNCHECKED_FIX = "the check itself did not run: give it the input named in the line and start again"
+NO_FIX = "no fix is noted for this class; see its note in tools/die_plan/plan_gate_pre.py"
+
+
+def fix(line):
+    w = (line.split() + ["", ""])[1].rstrip(":")
+    if "UNCHECKED" in w or "not checked" in line:
+        return UNCHECKED_FIX
+    while w:
+        if w in FIX:
+            return FIX[w]
+        w = w.rpartition("-")[0]
+    return NO_FIX
+
+
+def stop_message(fails, scope, aside, plan):
+    """what a refusing gate says last: every stopping finding with its fix, those of the bound types first; findings on other types only as a number"""
+    def own(x):
+        rest = x.split(None, 2)[2:] or [""]
+        return scope is None or bool(set().union(*(scope.owners(w) for w in re.findall(r"\w+", _PATHS.sub(" ", rest[0])))) & scope.bound)
+    mine, near = [x for x in fails if own(x)], [x for x in fails if not own(x)]
+    out = [f"REFUSED by plan_gate_pre: {len(fails)} finding(s) stop this bind" + (f" of {', '.join(sorted(scope.bound))}" if scope else "")]
+    for title, xs in (("on the bound types" if scope else "", mine), ("on direct neighbours or the whole plan", near)):
+        if xs and title:
+            out.append(f"  {title}: {len(xs)}")
+        for x in xs:
+            out += [f"  - {x.removeprefix('FAIL ')}", f"    fix: {fix(x)}"]
+    n = sum(map(len, aside.values()))
+    if n:
+        out.append(f"  not stopping: {n} finding(s) on {len(aside)} other type(s), see {NOTE} beside the bind")
+    return out + [f"  check again: python3 -I tools/die_plan/plan_gate_pre.py check --tree . --plan {plan}",
+                  "  OT_PLAN_GATE_PRE=warn goes on without the fixes; its kits are marked DO_NOT_COUNT for good"]
+
+
 def listing(aside):
     return [f"NOT JUDGED HERE ({t}, not bound and no neighbour): {x}" for t, xs in sorted(aside.items()) for x in xs]
 

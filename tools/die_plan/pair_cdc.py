@@ -40,6 +40,8 @@ ROM_OUT_PORTS = (("input", "bump_die_rst_n_i"), ("output", "bump_rom_ck_o"), ("o
 START_PORT, START_OK = ("output", "qc_start_o"), "boot_ok_o"
 
 DEFINE, LAND_FILE = "OT_PAIR_ELASTIC", "rtl/qwen_sys/split_20261014/ot_qwen_slot_land.sv"
+LAND_MODULES = ("ot_qwen_slot_land", "ot_qwen_slot_land_gs")     # _gs = OT_QC_GS_LINK, the same store with registered CRC / slot select
+EMITTED = ("ot_pair_ckrst_rx", "ot_pair_boot_hold", "ot_qc_start_out")     # the cells apply() adds with a keep attribute in front
 
 
 class PairCdcError(ValueError):
@@ -81,7 +83,7 @@ def store_users(text, root, roots=("rtl",), files=(), prefer=()):
     root = Path(root)
     pref = [str(p) if Path(p).is_absolute() else str(root / p) for p in prefer]
     idx = E.module_index(list(roots), list(files), root)
-    guard = re.compile(r"`ifdef\s+" + DEFINE + r"\b(?:(?!`(?:else|endif)\b).)*?\b" + Path(LAND_FILE).stem + r"\b", re.S)
+    guard = re.compile(r"`ifdef\s+" + DEFINE + r"\b(?:(?!`(?:else|endif)\b).)*?\b(?:" + "|".join(LAND_MODULES) + r")\b", re.S)
     todo, seen, users = sorted(E.instantiated(text, idx)), set(), []
     while todo:
         m = todo.pop()
@@ -112,6 +114,12 @@ def check_store(row, type_defines, asbuilt_defines, root, users=None):
     return next(iter(d.values()))
 
 
+def kit_leaves(text):
+    """the cells of EMITTED in a bound text.  kit-rtl looks for its leaves by `module u_inst (` at the line start and does not
+    see an instance behind an attribute: the cell's source was missing in the kit (QC glue 12-25)"""
+    return {m for m in EMITTED if re.search(r"^\s*\(\*[^\n]*?\*\)\s*" + m + r"\b", text, re.M)}
+
+
 def apply(text, row):
     """bound text of ONE partition type -> the text with the crossing cells.  TEXT is returned unchanged without a row."""
     if not row:
@@ -131,15 +139,17 @@ def apply(text, row):
         if int(hit[0][1]) < MIN_D[cell]:
             raise PairCdcError(f"{inst}: depth {hit[0][1]} is below the {MIN_D[cell]} stages {cell} needs")
         text = pat.sub(lambda m: f"{cell} #(.W({m.group(1)}), .D({m.group(2)})) {inst} ", text)
+    ro = row.get("rom_out")
+    if ro:
+        text = _rom_out(text, ro)
     bh = row.get("boot_hold")
+    if ro and bh and bh["rom_rst_n"] != ROM_REL:
+        raise PairCdcError(f"boot_hold: with rom_out its rom_rst_n must be {ROM_REL} (the level that really leaves), not {bh['rom_rst_n']}")
     if bh:
         text = _boot_hold(text, bh)
     so = row.get("start_out")
     if so:
         text = _start_out(text, so)
-    ro = row.get("rom_out")
-    if ro:
-        text = _rom_out(text, ro)
     ck = row.get("ckrst")
     if ck:
         for _, n in CKRST_PORTS:
@@ -189,13 +199,42 @@ def check_rom_pads(who, t):
                            f"{[(p['name'], p['dir'], p['width']) for p in pads]}")
 
 
+LANE_RESERVE = 32       # registers of the HOST and this type before and after the lane's counted cycles
+
+
+def check_rom_lane(plan, members):
+    """The cell keeps the ROM die in reset for FLUSH edges, so that the old levels in the lane from the HOST are gone: the lane's
+    counted cycles must stay below that.  -> [(partition, lane, cycles, flush)]"""
+    out, ports = [], plan["ports"].values() if isinstance(plan["ports"], dict) else plan["ports"]
+    parts = plan["partitions"] if isinstance(plan["partitions"], dict) else {q["name"]: q for q in plan["partitions"]}
+    for p in sorted(members):
+        ro = (plan["partition_types"][parts[p]["type"]].get("pair_cdc") or {}).get("rom_out")
+        if not ro:
+            continue
+        bus = re.sub(r"_q(?:\[\d+\])?$", "", ro["rom_rst_n"])
+        lids = {q["id"].split("_")[0] for q in ports if q["dst"].get("part") == p and q["dst"].get("bus") == bus}
+        if len(lids) != 1:
+            raise PairCdcError(f"rom_out: {p}.{bus} ({ro['rom_rst_n']}) must be fed by exactly one lane, found {sorted(lids)}")
+        lid, flush = lids.pop(), ro.get("flush", 256)
+        n = ((plan.get("latency") or {}).get("lanes") or {}).get(lid, {}).get("cycles")
+        if n is None:
+            raise PairCdcError(f"rom_out: lane {lid} to {p}.{bus} has no counted cycles in the plan's latency table")
+        if n + LANE_RESERVE >= flush:
+            raise PairCdcError(f"rom_out: lane {lid} to {p}.{bus} holds {n} cycles; with {LANE_RESERVE} in reserve that isn't below flush {flush}")
+        out.append((p, lid, n, flush))
+    return out
+
+
 def _signal(text, key, name):
     if not re.search(r"^\s*(?:input\s+|output\s+)?wire\b[^;\n]*\b" + re.escape(name.split("[")[0]) + r"\b", text, re.M):
         raise PairCdcError(f"rom_out: {key} {name} is no signal of this type")
 
 
+ROM_REL = "pair_rom_rst_n"          # wire of the type: the ROM die's reset as it leaves (copy register in ot_pair_rom_out)
+
+
 def _rom_out(text, ro):
-    for n in [n for _, n in ROM_OUT_PORTS] + [ro["inst"]]:
+    for n in [n for _, n in ROM_OUT_PORTS] + [ro["inst"], ROM_REL]:
         if re.search(r"\b" + re.escape(n) + r"\b", text):
             raise PairCdcError(f"rom_out: the name {n} is already used in this type")
     ck = ro.get("ck", "clk")
@@ -212,9 +251,13 @@ def _rom_out(text, ro):
     if len(port.findall(text)) != 1 or len(re.findall(r"^endmodule\b", text, re.M)) != 1:
         raise PairCdcError("rom_out: expected one module with one plain `clk` input")
     text = port.sub(lambda m: "".join(f"    {port_text(d, n)},\n" for d, n in ROM_OUT_PORTS) + m.group(0), text)
-    call = (f"    (* keep = \"true\" *) ot_pair_rom_out #(.STG({ro.get('stages', 6)})) {ro['inst']} (.clk(clk), .ck_i({ck}), "
+    head = re.compile(r"^\);", re.M)
+    if not head.search(text):
+        raise PairCdcError("rom_out: end of the port list not found")
+    text = head.sub(f");\n    wire {ROM_REL};", text, count=1)
+    call = (f"    (* keep = \"true\" *) ot_pair_rom_out #(.STG({ro.get('stages', 6)}), .FLUSH({ro.get('flush', 256)})) {ro['inst']} (.clk(clk), .ck_i({ck}), "
             f".por_n_i(bump_die_rst_n_i), .rom_rst_n_i({ro['rom_rst_n']}), .fwd_epoch_i({ro['fwd_epoch']}), .fwd_lrst_n_i({ro['fwd_lrst_n']}), "
-            ".rom_ck_o(bump_rom_ck_o), .rom_rst_n_o(bump_rom_rst_n_o), .fwd_epoch_o(bump_rom_fwd_epoch_o), "
+            f".rom_ck_o(bump_rom_ck_o), .rom_rst_n_o(bump_rom_rst_n_o), .rst_rel_o({ROM_REL}), .fwd_epoch_o(bump_rom_fwd_epoch_o), "
             ".fwd_lrst_n_o(bump_rom_fwd_lrst_n_o));\n")
     return re.sub(r"^endmodule\b", lambda m: call + m.group(0), text, flags=re.M)
 
