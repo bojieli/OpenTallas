@@ -85614,3 +85614,4 @@ intel3: ok
 - 2026-12-25 11:00 PST FLEET epyc14 scratch2 free 73 GB (< 150): fleet floor alarm
 - 2026-12-25 11:00 PST ALERT [AUTO-CLEAN -> FLEET-OPS-R, COORD] intel2: the cleanup timer has not completed a pass for 173 min (limit 90 min): check `systemctl --user status ot-auto-clean.timer` on intel2
 - OPS-LANE 11:00 PST trend: epyc10 scratch2 60215 MB (floor 50 GB), epyc14 scratch2 74580 MB (floor 150 GB). ALARM epyc14 below 90 GB;
+- 2026-12-25 11:00 PST DIED [TOOLFIX-O] ot-run oth-ubuntu-3372551-1798225142 on loved-redfish: rc=3 after 97 s, ended 19:00:30, log /srv/opentallas-scratch2/claude/TOOLFIX-O/nl/good_svchi_t3/log, cmd: --hosts epyc7 --strict-host --dir /srv/opentallas-scratch2/claude/TOOLFIX-O/nl/good_svchi_t3 --mem 60 --threads 4 -- docker run --rm --netwo | class=DESIGN-FAIL cause=OT_NET_LOAD FAIL input nets over 32 loads or 300.0 fF: 2; other data nets over it (warning): 1410; data nets 4
