@@ -105311,3 +105311,4 @@ intel3: ok
 - 2026-12-24 17:50 PST FLEET epyc8 disk 17:50 PST: 98% used, 179 GB free (posted on change only: bucket or >=15 GB step; last 195 GB): below 200 GB (advisory only: disk is not an admission limit, owner 12-13; nothing is stopped by this line)
 - 2026-12-24 17:50 PST FLEET epyc14 scratch2 free 128 GB (< 150): fleet floor alarm
 - 2026-12-24 17:50 PST DISK-WARN epyc14 /srv/opentallas-scratch2: only 137 GB free (warning steps 150/100/75 GB, alert floor 50 GB) (cron disk_rate.py; read-only)
+- 2026-12-24 17:50 PST DIED [PHY-BRIDGE] ot-run otrun-mighty-parakeet-1666511 on mighty-parakeet: rc=78 after 0 s, ended 01:50:37, log none, cmd: --mem 54 --threads 8 --hosts epyc13 --dir /dev/shm/t1k8/svc_lo_dsdv_svc_rs__t1 -- bash /dev/shm/t1k8/run_kit.sh /dev/shm/t1k8/svc_lo_dsdv_sv | class=NOT-RUN cause=NOT-RUN --dir /dev/shm/t1k8/svc_lo_dsdv_svc_rs__t1 is under /dev/shm, a RAM filesystem (its records spend memo
