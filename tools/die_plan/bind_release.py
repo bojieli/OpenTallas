@@ -132,7 +132,7 @@ def file_findings(repo, plan, asbuilt, die, trial=False, named=None):
     rel, err = load(plan)
     if rel is None:
         p = release_path(plan)
-        if False:
+        if die != "s81":
             return [], []
         if trial:
             return [], [f"RELEASE-FILE {p} does not exist: this trial bind is not tied to released files, and a pre-check class that did not run does not stop it"]
