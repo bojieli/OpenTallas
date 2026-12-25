@@ -1,4 +1,4 @@
-# 2026-12-24 19:28 EVIDENCE rows with the numbers of their pin-aware scan (sweep result of that database sha256). pins_expected: '-' until the scan is run with --expect-pins (TOOL-CHECKS guard)
+# 2026-12-24 19:44 EVIDENCE rows with the numbers of their pin-aware scan (sweep result of that database sha256). pins_expected: '-' until the scan is run with --expect-pins (TOOL-CHECKS guard)
 die	unit	odb_sha256	shorts	wired	nets	pins_inspected	pins_expected	pg	powered_macros	basis	merged_drc_witness_sha_run	scan_flag	scanner_cell_pins	scanner_version
 S81	bk_sel__t2	bec3c91afb56a2b8964fa0bd018a90b281a19c61ee2b1a94ca7e502dda3e9cf6	0	279745	279853	4750	-	-	7	EVIDENCE	-	pins-expected-unchecked	CELL-PINS-UNKNOWN	-
 S81	col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97	d53b346e4e5e509725293e2e7e4e00d29cbc5ef4a88919e5af9fc9afe58bc293	not scanned	-	-	-	-	-	-	EVIDENCE	-	NOT-SCANNED	-	-
@@ -498,7 +498,7 @@ QC	cbx_q10__cl94a12200_h	b46255cf0c0a2b99d12ef26b3a4749c90d39078ed9c280fea4f0ac1
 QC	coll_core	272454ab8731ecc72ba80beb88e8e3add60b3722b17ee2c0766e482ccf5f0154	0	373099	376541	7512	-	-	0	EVIDENCE	-	pins-expected-unchecked	CELL-PINS-UNKNOWN	-
 QC	coll_ft__cl78c7b300	31f31d5c3f20be048a8cec631050bc76e0d41249ea2b73f233cc457139cf9ec6	0	84595	84628	4715	-	-	0	EVIDENCE	-	pins-expected-unchecked	CELL-PINS-UNKNOWN	-
 QC	coll_ft__cla4a25d77	c8760043925ca222c909abbc43a684f524cd26fa22e4f372adeabfe3bcfbb91a	0	101717	101760	4723	-	-	0	EVIDENCE	-	pins-expected-unchecked	CELL-PINS-UNKNOWN	-
-QC	coll_ftc	0ef759332d7a463a4552594c2abcb291612c374f675cfb5527b8295cb4b4f072	0	275343	275517	10811	-	-	0	EVIDENCE	-	pins-expected-unchecked	NO-CELLS	-
+QC	coll_ftc	a0ab054fff3744872850f382e966d6362ab4143a09a6df5db8cf1998de1d17c9	not scanned	-	-	-	-	-	-	EVIDENCE	-	NOT-SCANNED	-	-
 QC	coll_ftm	f7e5e165a7426fb3247bf0327e3813027137541b57ad742488487a6ffbd31b7e	0	146266	146314	5091	-	-	0	EVIDENCE	-	pins-expected-unchecked	CELL-PINS-UNKNOWN	-
 QC	coll_ftn	08d954a4d337e73dbb449b5cf06369f20712c3f3c7b60b0c86909f4fca2c4b55	0	48409	48419	2463	-	-	0	EVIDENCE	-	pins-expected-unchecked	CELL-PINS-UNKNOWN	-
 QC	coll_n	35798622b3a6226fd42181bc11e4139c1caa72826524650c525dc2ec328cfb22	0	86844	88381	2548	-	-	0	EVIDENCE	-	pins-expected-unchecked	CELL-PINS-UNKNOWN	-
