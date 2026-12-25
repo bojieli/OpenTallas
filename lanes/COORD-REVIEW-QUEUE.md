@@ -86085,3 +86085,15 @@ intel3: oth-ubuntu-3542211-1798214467.scope
 - 2026-12-25 12:55 PST DIED [S81-LEAF] ot-run otrun-outgoing-giraffe-1354440 on outgoing-giraffe: rc=78 after 0 s, ended 20:55:38, log none, cmd: --mem 40 --threads 8 --hosts epyc8 --strict-host --dir /dev/shm/S81-LEAF-PATHS-T30 -- bash synall.sh t50 t70 t16 t59 t17 t23 t10 t2 | class=NOT-RUN cause=NOT-RUN --dir /dev/shm/S81-LEAF-PATHS-T30 is under /dev/shm, a RAM filesystem (its records spend memory and it
 - 2026-12-25 12:55 PST DISK-CANARY ALERT (FLEET-FIX, epyc7 watch): epyc13 256 MB dsync median of three samples = 22.004822119 s (samples 5.702888138,38.154186016,22.004822119, io PSI avg10/avg60 14.49 12.89) at 20:54Z (limit 20 s): big starts wait on epyc13 until it is under 20 s; no job stopped.
 - 2026-12-25 12:56 PST FLEET-FIX [WS-DISK -> COORD] ALARM workstation / has 8 GB free (step 10 GB: at 0 every lane stops) at 2026-12-25T20:55:01Z. Grew most since the last run: /tmp/pytest-of-ubuntu +6771MB; . Largest session dirs: /tmp/claude-1000/s/283140731038=90671MB /tmp/claude-1000/s/119614727096=20814MB /tmp/claude-1000/-home-ubuntu/f204cd04-b1e1-485a-941a-2dd4dcf77f76=8699MB /tmp/claude-1000/-home-ubuntu-OpenTallas/c228d9e1-f423-4eaf-829b-3bad2a9c2331=7858MB /tmp/claude-1000/-home-ubuntu-OpenTallas/d4c6ed1a-1073-4cec-8e4a-8d308402dd87=4376MB 
+- OPS-LANE 12:56 PST trend: epyc10 scratch2 220021 MB (floor 50 GB), epyc14 scratch2 192959 MB (floor 150 GB).
+- 2026-12-25 12:57 PST FLEET-FIX HOST TABLE 20:57Z (from ot-run --status; read before submitting: existing lane folders only on DRAINING hosts; no kits/binds/routes on intel2 until its scratch2 > 200 GB)
+  | host | admits memory | waiters | scratch2 | new folders |
+  |---|---|---|---|---|
+  | intel2 | 188 GB | 0 | 147 GB free | new folders ok |
+  | epyc7 | 23 GB | 1 (60 GB, oldest 0.1 h) | 125 GB free | new job folders REFUSED (DRAINING) |
+  | epyc8 | 354 GB | 0 | 98 GB free | new folders ok |
+  | epyc9 | 416 GB | 1 (24 GB, oldest 0.0 h) | 154 GB free | new folders ok |
+  | epyc10 | 214 GB | 0 | 214 GB free | new folders ok |
+  | epyc13 | 11 GB | 2 (64 GB, oldest 0.0 h) | 141 GB free | new job folders REFUSED (DRAINING) |
+  | epyc14 | 476 GB | 1 (20 GB, oldest 0.0 h) | 187 GB free | new folders ok |
+  | intel3 | 293 GB | 0 | 142 GB free | new job folders REFUSED (DRAINING) |
