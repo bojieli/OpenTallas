@@ -11195,3 +11195,5 @@
 - 2026-12-24 20:00 PST FLEET epyc8 disk 20:00 PST: 97% used, 253 GB free (posted on change only: bucket or >=15 GB step; last 300 GB)
 - 2026-12-24 20:00 PST FLEET epyc14 scratch2 free 132 GB (< 150): fleet floor alarm
 - 2026-12-24 20:03 PST FLEET-FIX URGENT TO COORD (direct): local machine / free 19 GB < 20 GB
+- 2026-12-24 20:07 PST FLEET-FIX ALARM local machine / free 20 GB < 40 GB
+- 2026-12-24 20:07 PST FLEET hourly rt/current promotion: 7ddbd7d59361 -> da1c83cbbf8e (rc 4); lanes that asked: STACK-TOOLS (9b4e183fc539), TOOL-CHECKS, KV-AREA-HUB
