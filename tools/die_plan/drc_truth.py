@@ -651,7 +651,7 @@ def run(odb, image="openroad/orfs:asap7lock-ot6", threads=8, mem=32, docker=("do
 
         dismiss = None
         if lb:
-            grid = parse_grid((d / "check.log").read_text()) if marks else None
+            grid = parse_grid((d / "check.log").read_text())      # also for 0 markers: the start-run receipt (load_box.start_run) needs it
             shapes = parse_shapes((d / "check.log").read_text())
             if marks and grid is None:
                 raise ValueError("load-box passes: the check log names no single gcell grid (none, or two different ones)")
@@ -665,6 +665,11 @@ def run(odb, image="openroad/orfs:asap7lock-ot6", threads=8, mem=32, docker=("do
         except (OSError, subprocess.SubprocessError):
             image_id = None
         res["load_box"].update(image=image, image_id=image_id, pass_odb_sha256=[sha] + moved_sha)
+        # COORD 12-24 (DRC-TRUTH-POOL): pass 1 is now recorded in passes[] also for 0 markers (grid parsed from the check log even without markers), with the shape
+        # layers it loaded: a clean block has no moved pass, so passes[0] is the only proof that the load-box run happened.  No grid / no loaded metal -> passes stays empty
+        # and the tally refuses the row (fail closed, also for a result of an older drc_truth.py, which never named the grid of a 0-marker run).
+        if res["load_box"]["passes"] and shapes:
+            res["load_box"]["passes"][0].update(shape_layers=len(shapes), shapes=sum(n for _, n in shapes))
     res.update(schema=SCHEMA, odb_sha256=sha, tool_sha256=hashlib.sha256((HERE / "drc_truth.py").read_bytes()).hexdigest(),
                geo_sha256=hashlib.sha256((HERE / "drc_truth_geo.py").read_bytes() + (HERE / "drc_truth_def.py").read_bytes()).hexdigest())
     return res
