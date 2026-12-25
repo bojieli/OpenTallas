@@ -107793,3 +107793,4 @@ intel3: ok
   NO-PROGRESS epyc13 plan_V3A1_c5_v3 - stage 0.0 h job 80.3 h: no stage log, cpu idle 0.0 cores, job 80.3 h (hung)
   NO-PROGRESS epyc14 v3a3_rt - stage 0.0 h job 79.6 h: no stage log, cpu idle 0.0 cores, job 79.6 h (hung)
   NO-PROGRESS intel3 v3a2_root - stage 0.0 h job 80.3 h: no stage log, cpu idle 0.0 cores, job 80.3 h (hung)
+- 2026-12-25 02:55 PST DIED [private] ot-run oth-ubuntu-1229540-1798195454 on outgoing-giraffe: rc=3 after 1308 s, ended 10:55:35, log /srv/opentallas-scratch2/claude/private/QC-SIGN-B/sf_cl1b5/submit.out, cmd: --hosts epyc8 --strict-host --dir /srv/opentallas-scratch2/claude/private/QC-SIGN-B/sf_cl1b5/jr --mem 72 --threads 24 --max-wait 14400 -- ba | class=TOOL-TRACEBACK cause=Error: route.tcl, 6 DRT-0415
