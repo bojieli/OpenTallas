@@ -786,6 +786,12 @@ def result_face_delay(ages):
     return next(iter(delays.values()), 1)
 
 
+# The calendar block of hub_C sends RESULT beat 0 for a service end of 1777 + SERVICE_PAD (qkd_attn_cal_gen_r18 SERVICE_END, k_se).
+# The link pad OT_KV_ATTN_SERVICE_PAD counts from the slot this link calendar gives at pad 0, which moves with the lanes: the two pads
+# are different numbers, only the two service ends must be equal (checked in attention_calendar).
+HUB_SERVICE_END = 1777
+
+
 def hub_boot_terms(ofs, environ=None):
     """the calendar terms from the boot values of hub_C: OT_KV_HUB_BOOT_VALUES = value file of kv_hub_boot_fields (all fields).
     Without the file a bound hub has no terms and the calendar stops at the first missing one (age_term); a run for the old
@@ -807,12 +813,11 @@ def hub_boot_terms(ofs, environ=None):
     bad = [f'{n}: {a} against {b}' for n, a, b in (
         ('FR_OFS', v['FR_OFS'], ofs['FR_OFS']), ('AP_OFS', [v[f'AP_OFS.{s}'] for s in HB.STACKS], [x if x < 32768 else x - 65536 for x in ofs['AP_OFS']]),
         ('PUB_GAP', v['PUB_GAP'], HUB_EXPORT_AFTER_PUB - fr),
-        ('OT_KV_ASTK_ZB_ADD', int(env.get('OT_KV_ASTK_ZB_ADD') or v['Z_ADD']), v['Z_ADD']),
-        ('OT_KV_ATTN_SERVICE_PAD', int(env.get('OT_KV_ATTN_SERVICE_PAD') or v['SERVICE_PAD']), v['SERVICE_PAD'])) if a != b]
+        ('OT_KV_ASTK_ZB_ADD', int(env.get('OT_KV_ASTK_ZB_ADD') or v['Z_ADD']), v['Z_ADD'])) if a != b]
     if bad:
         raise ValueError('hub_C boot values disagree: ' + '; '.join(bad))
     return dict(fr_ofs=fr, exp_add=v['EXP_ADD'], pv_lag=v['PV_LAG'], pv_result_extra=v['D_RL_ADD'], astk_zb_add=v['Z_ADD'],
-                attn_service_pad=v['SERVICE_PAD'])
+                service_end_hub=HUB_SERVICE_END + v['SERVICE_PAD'])
 
 
 def profile(kind, ages=None):
@@ -921,7 +926,9 @@ def attention_calendar(T, pr, service_end=None):
         for f, k in (('LMAX', 'dLMAX'), ('HUB_LMAX', 'dLMAX'), ('EXP', 'dEXP'), ('Z', 'dZ'), ('HUB_Z', 'dZ'),
                      ('HUB_RECIP', 'dZ'), ('HUB_PUB', 'dZ')):
             c[f] += law[k]
-        d_gap, d_erl = astk_pv_gap_shift(T, law), law['dERL']
+        # bound hub: D_RL + D_RL_ADD is the whole age of the pair results (measured with the real tile, both neighbours fault), so
+        # the law's own estimate of the e-read lanes must not be added to it
+        d_gap, d_erl = astk_pv_gap_shift(T, law), 0 if pr.get('service_end_hub') else law['dERL']
     zb = pr.get('astk_zb_add') or 0
     if zb:
         # DIE-KV-97 / KV-TRANSPORT-FIX 11-09: qkd_attn_cal_gen_r17 ZB_ADD (bind hook kv_ep_offset_regen.py, the bound ASTK
@@ -960,6 +967,10 @@ def attention_calendar(T, pr, service_end=None):
     pv = max(pv0, c['HUB_PUB'] + mg - max(po))
     r = max(max(po), c['HUB_PUB'] + mg - pv)
     if service_end is not None:
+        want = pr.get('service_end_hub')
+        if want and service_end != want:
+            raise ValueError(f'the link slot ends the service at {service_end}, the boot values of hub_C at {want}: '
+                             f'OT_KV_ATTN_SERVICE_PAD has to change by {want - service_end:+d}')
         # service_cycles = PV_START + max(P, R) + 16 + 32 + F_DLY (KV-BOOTAGE: the face's RESULT_AGE PV_START + R + 16 +
         # F_DLY stays on the link slot service_end - 32; F_DLY 1 = the closed law service_end - 49 - PV_START)
         r_link = service_end - 48 - pr.get('f_dly', 1) - pv
