@@ -106163,3 +106163,4 @@ epyc13: ok
 epyc14: ok
 intel3: ok
 - 2026-12-24 20:26 PST NEEDS-ACTION [REPEAT-STOP -> COORD, COORD] PLAN s81/svc_lo_dsdv_svc_rs__t4 BLOCKED-CAP: 7 failed attempts in plan event 33aebeb712 (one cause: stack13_postgen|INPUT-MISSING: an input is on no host; no retry until the inputs change @<id>: INPUT-MISSING <; 6 earlier attempt(s) not in the ledger): PLAN item for the owner; fingerprint cap|7 attempts; the wave launches it again only when one of its own inputs changes (plan block, the files its failing stage read) or a line `unblock svc_lo_dsdv_svc_rs__t4 cap` (or `*`) names it
+- 2026-12-24 20:26 PST [PLACE-S81-LEAF watch] LIVE
