@@ -60,7 +60,7 @@ class TimingTest(unittest.TestCase):
 
 class MainXrtTest(unittest.TestCase):
     """main's own ot_s81sl_xrt.sv is qualified; a changed file, another landing form or the unmeasured option is not"""
-    def contract(self, edit=b'', form=2, die_wide='', row=()):
+    def contract(self, edit=b'', form=2, die_wide='none', row=()):
         import hashlib, os
         from unittest import mock
         import layer_prog.slice_source as SS
