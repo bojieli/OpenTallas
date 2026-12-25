@@ -8534,17 +8534,20 @@ def block_metal_check(P, out, smod, directory, require=False):
                 checked=len(res), failed=bad, missing=missing, per_type=res)
 
 
+def _bay_metal(f):
+    """{layer: rect array} of one block-metal map: arrays, because S81 holds 319 types with up to 6.5 million rects each at once"""
+    import block_metal as BM
+    d = BM.load_map(f)
+    return {L: BM.layer_array(d, L) for L in BM.map_layers(d)}
+
+
 def bay_columns(block_metal):
     """{type: Columns} for every mapped type that has a block-metal map"""
     import clock_bay_openings as BO
     import block_metal as BM
-    res = {}
-    for tn, m in (BAY_MAPS or {}).items():
-        f = BM.find_map(block_metal, tn)
-        if f is not None:
-            d = BM.load_map(f)
-            res[tn] = BO.Columns(m, {L: BM.layer_rects(d, L) for L in BM.map_layers(d)})
-    return res
+    fs = {tn: BM.find_map(block_metal, tn) for tn in (BAY_MAPS or {})}
+    fs = {tn: f for tn, f in fs.items() if f is not None}
+    return {tn: BO.Columns(BAY_MAPS[tn], blk) for tn, blk in zip(fs, kit_map([(_bay_metal, (f,), {}) for f in fs.values()]))}
 
 
 def clock_bay_body():
