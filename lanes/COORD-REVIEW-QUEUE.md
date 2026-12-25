@@ -107137,3 +107137,4 @@ intel3: ok
 - 00:31 DIE-QC epyc14 scratch2 free 261 GB, falling -311 GB/h, floor ETA n/a (not falling) h; exported 2004 tiles, region.odb deleted 1164
 - OPS-LANE 00:31 PST trend: intel3 scratch2 86712 MB.
 - OPS-LANE 00:31 PST trend: epyc10 scratch2 111194 MB (floor 50 GB), epyc14 scratch2 266810 MB (floor 150 GB).
+- 2026-12-25 00:32 PST SMELL [SMELL-WATCH -> KV-BRIDGE-PC; cc COORD] 1 kit-class(es): kwb_pc_ES_3__2 4_1_cts [CTS] epyc7: post-CTS hold -96 ps (< -50); render render-skipped: DO_NOT_COUNT arm: /srv/opentallas-scratch2/claude/KV-BRIDGE/kwb_pc_ES_3__2/DO_NOT_COUNT. Early trigger (OWNER 04:1x): start the visual review and the structural root-cause fix now; the kits keep running and are NOT cancelled unless one also meets the unsignable-and-over-3-h rule. Evidence lanes/SMELL.tsv.
