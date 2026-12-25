@@ -24,10 +24,17 @@ With the switch on the database is checked on THREE gcell grids of the same step
 = 997 nm; private copies, the metal untouched).  A REAL-CANDIDATE row of grid 1 is dismissed (class L) only if grids 2 and 3 both report no marker
 with that rule, layer and box AND it lies within 45 nm of a load-box line of grid 1.  A row that two or more grids report is real.  Min-cut markers,
 markers without a box and boxes longer than 1000 nm are never dismissed.  Everything else stays real.  A marker that a grid reports away from its
-own lines (> 60 nm) and another grid does not report stops the run (LoadBoxStop: hidden or non-deterministic violation).  The receipt (result["load_box"]) lists origins, lines
+own lines (> 60 nm) and another grid does not report stops the run (LoadBoxStop: hidden or non-deterministic violation).  EXCEPTION (TOOLFIX 12-24): a Min Step marker (LB_ALLGRID_RULES) that exactly ONE grid reports, away from its lines, does not stop the run (also when grid 1 classed it ARTIFACT-D: that row turns REAL-CANDIDATE): it is an UNDECIDED row
+(counted in undecided_kept_real and real_after, never dismissed; a marker only a moved grid reported gets its own REAL-CANDIDATE row, receipt field shifted_only_undecided).  The receipt (result["load_box"]) lists origins, lines
 and EVERY candidate row with its per-grid presence and distances (rows) besides the dismissed ones.  CLI exit codes with the switch on: 0 no real, 1 real or undecided, 2 stop, 3 a pass failed.
+
+PARALLEL SHIFTED PASSES (TOOLFIX), DEFAULT OFF: --parallel-shifts or OT_DRC_TRUTH_PAR_SHIFTS=1 (only with the load-box switch) runs the two moved-origin passes
+(regrid + check_drc, each in its own private odb copy, files and container) at the SAME time in two threads instead of one after the other.  The judge gets the same
+three passes in the same order, so verdicts and receipt are identical to the serial run (apart from timing); a pass that fails fails the run (after its sibling
+ended).  Two containers at once need twice the memory: container_mem_gb() (50 GB each) and admission_gb() (2 x 40 GB) follow the flag.
 """
 import argparse
+import concurrent.futures
 import collections
 import hashlib
 import json
@@ -65,12 +72,36 @@ odb.write_db(db, os.environ["OUT"])
 """
 
 
+LB_ALLGRID_RULES = ("Min Step",)      # seen by one grid only and away from its lines: UNDECIDED (kept real), not a stop
+
+
 class LoadBoxStop(ValueError):
     """a marker reported with full context is missing in another pass: hidden or non-deterministic violation, never count"""
 
 
 def load_box_enabled(flag=None):
     return (os.environ.get(LOAD_BOX_ENV) == "1") if flag is None else bool(flag)
+
+
+PAR_ENV = "OT_DRC_TRUTH_PAR_SHIFTS"
+PAR_CONTAINER_GB = 50          # --memory of each container while two shifted passes run at once (proposal: about 40 GB peak each)
+PAR_ADMISSION_GB = 40          # admission ask per concurrent pass (ot-heavy --mem): serial asks one pass' worth
+
+
+def parallel_shifts_enabled(flag=None, load_box=None):
+    """the two shifted passes at the same time: only with the load-box switch AND the explicit flag / OT_DRC_TRUTH_PAR_SHIFTS=1; default off"""
+    on = (os.environ.get(PAR_ENV) == "1") if flag is None else bool(flag)
+    return on and load_box_enabled(load_box)
+
+
+def container_mem_gb(par, base=32):
+    """docker --memory (GB) of one container"""
+    return max(int(float(base)), PAR_CONTAINER_GB) if par else base
+
+
+def admission_gb(par, base=40):
+    """GB the admission (ot-heavy / ot-run --mem) is asked for: the serial figure, times the number of passes that run at once"""
+    return int(base) * (len(LB_SHIFTS) if par else 1)
 
 
 def parse_grid(log):
@@ -136,7 +167,14 @@ def load_box_judge(passes):
         for k, m in M.items():
             ds = [load_box_dist(m["box"], q[0]) for q in keyed]
             has = [k in q[1] for q in keyed]
-            if ds[i] > LB_TOL and not all(has):
+            one = False
+            if ds[i] > LB_TOL and sum(has) == 1 and k[0] in LB_ALLGRID_RULES:
+                one = True
+                v = "UNDECIDED"      # a class that only the comparison of all grids can judge: never stops the run, never dismissed, counted real
+                if i > 0 and not has[0]:
+                    out[k] = (v, dict(nm_to_lines=ds, reported=has, shifted_only=True))
+                    continue
+            elif ds[i] > LB_TOL and not all(has):
                 v = "ANOMALY"
                 anomalies.append(dict(first_pass=i + 1, rule=k[0], layer=k[1], box=list(k[2]), nm_to_lines=ds, reported=has))
             elif _lb_never(m):
@@ -149,7 +187,7 @@ def load_box_judge(passes):
             else:
                 v = "UNDECIDED"
             if i == 0:
-                out[k] = (v, dict(nm_to_lines=ds, reported=has))
+                out[k] = (v, dict(nm_to_lines=ds, reported=has, **({"one_grid": True} if one else {})))
     return out, anomalies
 
 
@@ -543,7 +581,7 @@ def count_rule(router_drc, router_sha, odb_sha, truth):
     return True, "router 0 bound by sha, 0 real candidates (class A %s, class B %s)" % (truth.get("class_a"), truth.get("class_b"))
 
 
-def load_box_apply(rows, marks, grid, more):
+def load_box_apply(rows, marks, grid, more, parallel=False):
     """rows: classify() rows of grid 1 (same order as marks).  Runs the two moved-origin grids (more(grid) -> raw markers of a pass with that grid)
     when a REAL-CANDIDATE lies within 60 nm of a line of grid 1, turns the proven ones into ARTIFACT-L and returns the receipt, which lists every
     candidate row with its per-grid presence."""
@@ -552,12 +590,29 @@ def load_box_apply(rows, marks, grid, more):
         return [r for r in rows if r["verdict"] == "REAL-CANDIDATE" and r["box"] is not None and r["layer"] is not None]
     verdicts, anomalies = {}, []
     if grid and any(load_box_dist(r["box"], grid) <= LB_TOL for r in cand()):
-        for num, den in LB_SHIFTS:
-            g = (grid[0] + num * grid[1] // den, grid[1], grid[2] + num * grid[3] // den, grid[3])
-            passes.append((g, more(g)))
+        grids = [(grid[0] + num * grid[1] // den, grid[1], grid[2] + num * grid[3] // den, grid[3]) for num, den in LB_SHIFTS]
+        if parallel:
+            # both passes at once, each with its own copy and container; results are taken in LB_SHIFTS order, so the judge sees what the serial run shows it.
+            # A failing pass fails the run; the sibling is waited for first (its container cannot be stopped from here).
+            with concurrent.futures.ThreadPoolExecutor(max_workers=len(grids)) as ex:
+                futs = [ex.submit(more, g) for g in grids]
+                concurrent.futures.wait(futs)
+            passes.extend((g, f.result()) for g, f in zip(grids, futs))
+        else:
+            for g in grids:
+                passes.append((g, more(g)))
         verdicts, anomalies = load_box_judge(passes)
         if anomalies:
             raise LoadBoxStop("load-box passes: %d marker(s) reported with full context are missing in another pass, first %s" % (len(anomalies), anomalies[0]))
+    # CLASS D (COORD 12-24): artifact rows are NOT judged by cand(); a one-grid marker (the judge sets one_grid only for LB_ALLGRID_RULES) must not keep its artifact class
+    for r in rows:      # a one-grid Min Step that grid 1 classed as an artifact (class D) used to stop the run: it becomes an undecided row, real, until a geometry judgement says otherwise
+        if (r["verdict"] != "REAL-CANDIDATE" and r["box"] is not None and r["layer"] is not None
+                and verdicts.get((r["rule"], r["layer"], tuple(r["box"])), (None, {}))[1].get("one_grid")):
+            r.update(verdict="REAL-CANDIDATE", why="one grid only reports this %s (was %s: %s): undecided, kept real" % (r["rule"], r["verdict"], r["why"][:120]))
+    shifted_only = [(k, d) for k, (v, d) in verdicts.items() if d.get("shifted_only")]
+    for k, d in shifted_only:        # reported by a moved grid only: no grid-1 row exists, so one is made (real, undecided) to keep it counted
+        rows.append(dict(verdict="REAL-CANDIDATE", rule=k[0], layer=k[1], box=list(k[2]), nets=[],
+                         why="%s reported by moved grid(s) %s only, not by grid 1: undecided, kept real" % (k[0], [n for n, h in enumerate(d["reported"], 1) if h])))
     before, gone, undecided, table = len([r for r in rows if r["verdict"] == "REAL-CANDIDATE"]), [], 0, []
     for r in cand():
         v, det = verdicts.get((r["rule"], r["layer"], tuple(r["box"])), ("REAL", {}))
@@ -572,7 +627,7 @@ def load_box_apply(rows, marks, grid, more):
                 basis="three-grid/1", mtsafedist_nm=LB_MT, tol_nm=LB_TOL, dismiss_nm=LB_DISMISS, grids=LB_GRIDS,
                 never_dismissed=["min-cut rules", "markers without a box or layer", "marker boxes longer than %d nm" % LB_LONG],
                 passes=[dict(origin=[g[0], g[2]], step=[g[1], g[3]], lines="origin + 7k*step - %d and + %d" % (LB_MT, LB_MT), markers=len(m)) for g, m in passes],
-                real_before=before, dismissed=len(gone), undecided_kept_real=undecided, real_after=before - len(gone), dismissed_markers=gone, rows=table)
+                shifted_only_undecided=len(shifted_only), real_before=before, dismissed=len(gone), undecided_kept_real=undecided, real_after=before - len(gone), dismissed_markers=gone, rows=table)
 
 
 def sha256_file(p):
@@ -586,7 +641,7 @@ def sha256_file(p):
 TIMEOUT_S = int(os.environ.get("OT_DRC_TRUTH_TIMEOUT", "5400"))      # bounded wait of each container step
 
 
-def run(odb, image="openroad/orfs:asap7lock-ot6", threads=8, mem=32, docker=("docker",), halo=120, work=None, timeout=None, load_box=None):
+def run(odb, image="openroad/orfs:asap7lock-ot6", threads=8, mem=32, docker=("docker",), halo=120, work=None, timeout=None, load_box=None, parallel_shifts=None):
     """check_drc + geometry dump + classification of one database.  -> result dict (schema, odb_sha256, the three numbers, tool shas)"""
     odb = Path(odb).resolve()
     sha = sha256_file(odb)
@@ -597,10 +652,11 @@ def run(odb, image="openroad/orfs:asap7lock-ot6", threads=8, mem=32, docker=("do
         (d / "drc_truth_geo.py").write_text((HERE / "drc_truth_geo.py").read_text())
         (d / "drc_truth_def.py").write_text((HERE / "drc_truth_def.py").read_text())
         user = ["--user", "%d:%d" % (os.getuid(), os.getgid())]
-        base = list(docker) + ["run", "--rm", "--network", "none", "--memory", "%sg" % mem] + user
+        lb = load_box_enabled(load_box)
+        par = parallel_shifts_enabled(parallel_shifts, lb)
+        base = list(docker) + ["run", "--rm", "--network", "none", "--memory", "%sg" % container_mem_gb(par, mem)] + user
         mounts = ["-v", "%s:/d:ro" % odb.parent, "-v", "%s:/w" % d]
         timeout = timeout or TIMEOUT_S
-        lb = load_box_enabled(load_box)
         if lb:
             with open(d / "check.log", "w") as log:
                 subprocess.check_call(base + mounts + [image, OR, "-threads", str(threads), "-no_init", "-exit", "/w/c.tcl"], stdout=log, stderr=subprocess.STDOUT, timeout=timeout)
@@ -620,7 +676,7 @@ def run(odb, image="openroad/orfs:asap7lock-ot6", threads=8, mem=32, docker=("do
                 raise ValueError("raw DRC markers and geometry report disagree")
             marks = measured
 
-        moved_sha = []
+        moved_sha = {}                                   # grid -> sha256 of its private odb (threads write different keys; the receipt lists them in pass order)
 
         def more(grid):
             """one more pass: private copy with the gcell origin at grid, guides cleared, metal untouched -> its raw markers"""
@@ -630,7 +686,7 @@ def run(odb, image="openroad/orfs:asap7lock-ot6", threads=8, mem=32, docker=("do
             env = ["-e", "ODB=/d/%s" % odb.name, "-e", "OUT=/w/%s.odb" % n] + [x for k, v in zip(("X0", "SX", "Y0", "SY"), grid) for x in ("-e", "%s=%d" % (k, v))]
             try:
                 subprocess.check_call(base + mounts + env + [image, OR, "-python", "-no_init", "-exit", "/w/%s.py" % n], stdout=subprocess.DEVNULL, timeout=timeout)
-                moved_sha.append(sha256_file(d / (n + ".odb")))
+                moved_sha[tuple(grid)] = sha256_file(d / (n + ".odb"))
                 with open(d / (n + ".log"), "w") as log:
                     subprocess.check_call(base + mounts + [image, OR, "-threads", str(threads), "-no_init", "-exit", "/w/%s.tcl" % n], stdout=log, stderr=subprocess.STDOUT, timeout=timeout)
                 text = (d / (n + ".log")).read_text()
@@ -651,11 +707,11 @@ def run(odb, image="openroad/orfs:asap7lock-ot6", threads=8, mem=32, docker=("do
 
         dismiss = None
         if lb:
-            grid = parse_grid((d / "check.log").read_text()) if marks else None
+            grid = parse_grid((d / "check.log").read_text())      # also for 0 markers: the start-run receipt (load_box.start_run) needs it
             shapes = parse_shapes((d / "check.log").read_text())
             if marks and grid is None:
                 raise ValueError("load-box passes: the check log names no single gcell grid (none, or two different ones)")
-            dismiss = lambda rows: load_box_apply(rows, marks, grid, more)       # noqa: E731
+            dismiss = lambda rows: load_box_apply(rows, marks, grid, more, parallel=par)       # noqa: E731
         res = classify(marks, load_box=dismiss)
         if lb and sha256_file(odb) != sha:
             raise ValueError("the database changed while it was checked")
@@ -664,7 +720,15 @@ def run(odb, image="openroad/orfs:asap7lock-ot6", threads=8, mem=32, docker=("do
             image_id = subprocess.check_output(list(docker) + ["image", "inspect", "--format", "{{.Id}}", image], stderr=subprocess.DEVNULL, timeout=60, text=True).strip() or None
         except (OSError, subprocess.SubprocessError):
             image_id = None
-        res["load_box"].update(image=image, image_id=image_id, pass_odb_sha256=[sha] + moved_sha)
+        res["load_box"].update(image=image, image_id=image_id, pass_odb_sha256=[sha] + [moved_sha[(q["origin"][0], q["step"][0], q["origin"][1], q["step"][1])]
+                                                                for q in res["load_box"]["passes"][1:]
+                                                                if (q["origin"][0], q["step"][0], q["origin"][1], q["step"][1]) in moved_sha])
+        # COORD 12-24 (DRC-TRUTH-POOL): pass 1 is recorded in passes[] also for 0 markers: the grid is parsed from the check log even without markers.  A clean block has no
+        # moved pass, so passes[0] is the only proof that the load-box run happened.  WHAT IT PROVES: the check_drc container exited 0, its report file was read and is complete,
+        # and the checker log named ONE gcell grid (origin + step).  WHAT IT CANNOT PROVE: that all metal was loaded; the loaded-shape counts (DRT-0033 lines: shape_layers,
+        # shapes) are added only if the log prints them.  No grid -> passes stays empty -> the tally refuses (fail closed, also for results of the older writer).
+        if res["load_box"]["passes"] and shapes:
+            res["load_box"]["passes"][0].update(shape_layers=len(shapes), shapes=sum(n for _, n in shapes))
     res.update(schema=SCHEMA, odb_sha256=sha, tool_sha256=hashlib.sha256((HERE / "drc_truth.py").read_bytes()).hexdigest(),
                geo_sha256=hashlib.sha256((HERE / "drc_truth_geo.py").read_bytes() + (HERE / "drc_truth_def.py").read_bytes()).hexdigest())
     return res
@@ -679,10 +743,12 @@ def main(argv=None):
     ap.add_argument("--docker", default="docker")
     ap.add_argument("--work", help="scratch directory (default: next to the database)")
     ap.add_argument("--out")
+    ap.add_argument("--parallel-shifts", action="store_true", help="run the two load-box shifted passes at the same time (needs OT_DRC_TRUTH_LOAD_BOX=1; two containers: ask 2 x 40 GB, each container 50 GB)")
     a = ap.parse_args(argv)
+    par = a.parallel_shifts or None
     if load_box_enabled():
         try:
-            r = run(a.odb, a.image, a.threads, a.mem, tuple(a.docker.split()), work=a.work)
+            r = run(a.odb, a.image, a.threads, a.mem, tuple(a.docker.split()), work=a.work, parallel_shifts=par)
         except LoadBoxStop as exc:
             print("DRC_TRUTH STOP %s" % exc)
             return 2
@@ -693,7 +759,7 @@ def main(argv=None):
             print("DRC_TRUTH FAILED %s: %s%s" % (type(exc).__name__, step, str(exc)[-300:] if step else str(exc)[:300]))
             return 3
     else:
-        r = run(a.odb, a.image, a.threads, a.mem, tuple(a.docker.split()), work=a.work)
+        r = run(a.odb, a.image, a.threads, a.mem, tuple(a.docker.split()), work=a.work, parallel_shifts=par)
     if a.out:
         Path(a.out).write_text(json.dumps(r, indent=1) + "\n")
     print("DRC_TRUTH markers %d class_a %d class_b %d %sreal %d odb %s" % (r["report_markers"], r["class_a"], r["class_b"],

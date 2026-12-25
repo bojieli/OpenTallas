@@ -190,3 +190,13 @@ def test_ot_heavy_end_to_end_lowering(tmp_path):
                               env=dict(os.environ, OT_SIZES_FLEET=str(t), OT_MEM_GUARD_PY=str(H / "ot_mem_guard.py"), **env))
     r = go({}); assert "MEM=22" in r.stdout and "ot-heavy: MEM-GUARD" in r.stderr
     r = go({"OT_MEM_GUARDED": "1"}); assert "MEM=300" in r.stdout and "MEM-GUARD" not in r.stderr
+
+
+def test_drc_truth_parallel_shifts_keep_the_two_pass_ask(tmp_path):
+    """TOOLFIX: two shifted passes at once need ~2 x the serial peak the table measured: the flag keeps the lane's ask, serial still lowers"""
+    f = tmp_path / "6_final.odb"; f.write_bytes(b""); os.truncate(f, int(800e6))
+    base = ["python3", "-I", "/rt/tools/die_plan/drc_truth.py", "--odb", str(f)]
+    assert G.check(base, 150, env={}, table=T)[0] == 43                                         # serial: lowered
+    for cmd, env in ((base + ["--parallel-shifts"], {}), (["env", "OT_DRC_TRUTH_PAR_SHIFTS=1"] + base, {}), (base, {"OT_DRC_TRUTH_PAR_SHIFTS": "1"})):
+        assert G.check(cmd, 150, env=env, table=T) == (150, "")
+    assert G.check(base, 150, env={"OT_DRC_TRUTH_PAR_SHIFTS": "0"}, table=T)[0] == 43

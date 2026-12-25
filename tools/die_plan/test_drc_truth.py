@@ -1197,3 +1197,337 @@ def test_embedding_callers_drop_real_all_like_real_first():
         t = (base / f).read_text()
         assert t.count('k not in ("real_first", "real_all")') == n, f
         assert 'if k != "real_first"' not in t, f                                                      # no site strips real_first alone
+
+
+def test_zero_markers_record_pass_1_with_grid_and_shapes_else_no_pass(tmp_path, monkeypatch):
+    """COORD 12-24: a clean block (0 markers) runs no moved pass; passes[0] proves pass 1 ran on a gcell grid and loaded metal.  No grid -> passes stays empty (tally refuses); shape counts only if the log prints them"""
+    odb = tmp_path / "6_final.odb"
+    odb.write_bytes(b"test")
+    monkeypatch.setenv(T.LOAD_BOX_ENV, "1")
+    monkeypatch.setattr(T.subprocess, "check_output", lambda cmd, **kw: "sha256:feedbeef\n")
+    monkeypatch.setattr(T.subprocess, "check_call", _fake_docker(tmp_path, {"c": ""}, [], []))
+    lb = T.run(odb)["load_box"]
+    assert lb["passes"] == [dict(origin=[0, 0], step=[570, 570], lines="origin + 7k*step - 2000 and + 2000", markers=0, shape_layers=2, shapes=746290)]
+    monkeypatch.setattr(T.subprocess, "check_call", _fake_docker(tmp_path, {"c": ""}, [], [], shapes={"c": "[INFO] nothing loaded\n"}))
+    p0 = T.run(odb)["load_box"]["passes"][0]
+    assert p0["origin"] == [0, 0] and "shape_layers" not in p0 and "shapes" not in p0      # no DRT-0033 lines -> pass 1 still recorded by its grid, without shape counts
+    def nogrid(cmd, **kw):
+        _fake_docker(tmp_path, {"c": ""}, [], [])(cmd, **kw)
+        if kw.get("stdout") not in (None, T.subprocess.DEVNULL):
+            kw["stdout"].truncate(0)
+            kw["stdout"].write(SHAPES)
+    monkeypatch.setattr(T.subprocess, "check_call", nogrid)
+    assert T.run(odb)["load_box"]["passes"] == []                              # log names no gcell grid -> no pass
+
+
+# ---- parallel shifted passes (TOOLFIX): default off, identical result, memory ask follows the flag, a failing thread fails the run ----
+import subprocess as _sp          # noqa: E402
+import threading                  # noqa: E402
+import time                       # noqa: E402
+
+PAR_REPORTS = {"c": LB_RPT, "lb_1995_1995": FILL_RPT2, "lb_997_997": FILL_RPT3}
+
+
+def _par_docker(tmp_path, calls, reports=None, barrier=None, fail=None, slow=None, mems=None):
+    """_fake_docker plus: every moved odb carries its grid in its bytes (the receipt lists their sha256), the moved pass named in `slow` finishes late,
+    `barrier` makes the two moved check runs wait for each other (a serial run times out there), `fail` raises in that pass"""
+    inner = _fake_docker(tmp_path, reports or PAR_REPORTS, LB_GEO, calls)
+    seen = []
+
+    def docker(cmd, **kw):
+        if mems is not None:
+            mems.append(cmd[cmd.index("--memory") + 1])
+        name = Path(cmd[-1]).stem
+        moved_check = name.startswith("lb_") and cmd[-1].endswith(".tcl")
+        if moved_check:
+            seen.append(name)
+            if barrier is not None:
+                barrier.wait(timeout=10)
+            if slow and name == slow:
+                time.sleep(0.4)
+            if fail and name == fail:
+                raise _sp.CalledProcessError(7, cmd)
+        inner(cmd, **kw)
+        if "-python" in cmd and not any(s.endswith("drc_truth_geo.py") for s in cmd):
+            out = next(s for s in cmd if s.startswith("OUT=")).split("=", 1)[1]
+            scratch = Path(next(s[:-3] for s in cmd if s.endswith(":/w")))
+            (scratch / Path(out).name).write_bytes(Path(out).name.encode())            # distinct bytes per grid
+    docker.seen = seen
+    return docker
+
+
+def _par_odb(tmp_path):
+    odb = tmp_path / "6_final.odb"
+    odb.write_bytes(b"test")
+    return odb
+
+
+def test_parallel_flag_is_off_by_default_and_exact(monkeypatch):
+    monkeypatch.setenv(T.LOAD_BOX_ENV, "1")
+    monkeypatch.delenv(T.PAR_ENV, raising=False)
+    assert T.parallel_shifts_enabled() is False
+    for v in ("0", "", "true", "yes"):
+        monkeypatch.setenv(T.PAR_ENV, v)
+        assert T.parallel_shifts_enabled() is False
+    monkeypatch.setenv(T.PAR_ENV, "1")
+    assert T.parallel_shifts_enabled() is True
+    monkeypatch.delenv(T.LOAD_BOX_ENV)
+    assert T.parallel_shifts_enabled() is False                                  # without the load-box switch there are no shifted passes
+    assert T.parallel_shifts_enabled(True, True) is True and T.parallel_shifts_enabled(True) is False
+    monkeypatch.delenv(T.PAR_ENV)
+    assert T.parallel_shifts_enabled(None, True) is False
+
+
+def test_default_run_is_serial_and_asks_32g(tmp_path, monkeypatch):
+    monkeypatch.setenv(T.LOAD_BOX_ENV, "1")
+    monkeypatch.delenv(T.PAR_ENV, raising=False)
+    calls, mems = [], []
+    barrier = threading.Barrier(2, timeout=0.5)                                  # would be passed by a parallel run only
+    monkeypatch.setattr(T.subprocess, "check_call", _par_docker(tmp_path, calls, mems=mems))
+    started = []
+    orig = T.concurrent.futures.ThreadPoolExecutor
+    monkeypatch.setattr(T.concurrent.futures, "ThreadPoolExecutor", lambda *a, **k: started.append(1) or orig(*a, **k))
+    T.run(_par_odb(tmp_path))
+    assert not started and set(mems) == {"32g"}
+
+
+def test_parallel_result_is_identical_to_serial_and_the_passes_overlap(tmp_path, monkeypatch):
+    monkeypatch.setenv(T.LOAD_BOX_ENV, "1")
+    odb = _par_odb(tmp_path)
+    monkeypatch.setattr(T.subprocess, "check_call", _par_docker(tmp_path, []))
+    serial = T.run(odb, parallel_shifts=False)
+    (tmp_path / "p").mkdir()
+    barrier = threading.Barrier(2, timeout=10)
+    dk = _par_docker(tmp_path / "p", [], barrier=barrier, slow="lb_1995_1995")       # the first shifted pass ends LAST
+    monkeypatch.setattr(T.subprocess, "check_call", dk)
+    par = T.run(odb, parallel_shifts=True)
+    assert sorted(dk.seen) == ["lb_1995_1995", "lb_997_997"]
+    assert par == serial and len(par["load_box"]["pass_odb_sha256"]) == 3          # same verdicts, same receipt (incl. the order of the pass shas)
+    assert par["load_box"]["pass_odb_sha256"][1:] == [hashlib_sha(b"lb_1995_1995.odb"), hashlib_sha(b"lb_997_997.odb")]
+
+
+def hashlib_sha(b):
+    import hashlib
+    return hashlib.sha256(b).hexdigest()
+
+
+def test_parallel_env_switch_runs_in_threads_with_50g_containers(tmp_path, monkeypatch):
+    monkeypatch.setenv(T.LOAD_BOX_ENV, "1")
+    monkeypatch.setenv(T.PAR_ENV, "1")
+    mems = []
+    monkeypatch.setattr(T.subprocess, "check_call", _par_docker(tmp_path, [], barrier=threading.Barrier(2, timeout=10), mems=mems))
+    r = T.run(_par_odb(tmp_path))
+    assert set(mems) == {"50g"} and r["load_box"]["passes"][1:] and len(r["load_box"]["pass_odb_sha256"]) == 3
+
+
+def test_shifted_passes_run_only_when_a_candidate_lies_near_a_line_also_in_parallel(tmp_path, monkeypatch):
+    """pass 2 and 3 are fed to the judge together (it needs all three grids); like the serial run, none is made when no candidate is near a line"""
+    monkeypatch.setenv(T.LOAD_BOX_ENV, "1")
+    rpt = LB_RPT.replace("2.0030", "1.0000")
+    geo = [dict(LB_GEO[0], box=[1000, 9000, 1000, 9018])]
+    for par in (False, True):
+        calls = []
+        monkeypatch.setattr(T.subprocess, "check_call", _fake_docker(tmp_path, dict(c=rpt), geo, calls))
+        r = T.run(_par_odb(tmp_path), parallel_shifts=par)
+        assert len(calls) == 2 and len(r["load_box"]["passes"]) == 1, par
+
+
+@pytest.mark.parametrize("bad", ["lb_1995_1995", "lb_997_997"])
+def test_a_failing_pass_in_a_thread_fails_the_run(tmp_path, monkeypatch, bad):
+    monkeypatch.setenv(T.LOAD_BOX_ENV, "1")
+    calls = []
+    dk = _par_docker(tmp_path, calls, fail=bad, slow="lb_1995_1995")
+    monkeypatch.setattr(T.subprocess, "check_call", dk)
+    with pytest.raises(_sp.CalledProcessError):
+        T.run(_par_odb(tmp_path), parallel_shifts=True)
+    assert sorted(dk.seen) == ["lb_1995_1995", "lb_997_997"]                     # the sibling was waited for, not abandoned
+    monkeypatch.setenv(T.PAR_ENV, "1")
+    assert T.main(["--odb", str(_par_odb(tmp_path))]) == 3                       # CLI: a pass failed = exit 3
+    assert T.main(["--odb", str(_par_odb(tmp_path)), "--parallel-shifts"]) == 3
+
+
+def test_parallel_failure_of_the_validation_inside_a_thread_is_not_swallowed(tmp_path, monkeypatch):
+    monkeypatch.setenv(T.LOAD_BOX_ENV, "1")
+    reports = dict(PAR_REPORTS, lb_997_997=FILL_RPT3[:-30])                      # a moved pass with a cut-short report -> ValueError in the thread
+    monkeypatch.setattr(T.subprocess, "check_call", _par_docker(tmp_path, [], reports=reports))
+    with pytest.raises(ValueError):
+        T.run(_par_odb(tmp_path), parallel_shifts=True)
+
+
+def test_memory_ask_follows_the_flag():
+    assert T.admission_gb(False) == 40 and T.admission_gb(True) == 80
+    assert T.container_mem_gb(False, 32) == 32 and T.container_mem_gb(True, 32) == 50 and T.container_mem_gb(True, 64) == 64
+
+
+def test_signoff_asks_the_admission_for_two_passes_only_with_the_flag(tmp_path, monkeypatch):
+    import signoff as S
+    odb = tmp_path / "6_final.odb"
+    odb.write_bytes(b"x")
+    got = []
+    monkeypatch.setattr(T, "run", lambda *a, **k: got.append((a, k)) or dict(odb_sha256=SHA, real_candidates=0))
+    monkeypatch.setattr(S.Path, "is_file", lambda self: True)
+    monkeypatch.setenv("OT_STAGE1_DRC_TRUTH", "1")
+    monkeypatch.setenv(T.LOAD_BOX_ENV, "1")
+    disc = dict(odb=str(odb), base=str(tmp_path))
+    monkeypatch.delenv(T.PAR_ENV, raising=False)
+    S.drc_truth_check(disc, SHA)
+    monkeypatch.setenv(T.PAR_ENV, "1")
+    S.drc_truth_check(disc, SHA)
+    (a0, k0), (a1, k1) = got
+    assert k0["docker"][:3] == ("/usr/local/bin/ot-heavy", "--mem", "40") and k0["mem"] == 32
+    assert k1["docker"][:3] == ("/usr/local/bin/ot-heavy", "--mem", "80") and k1["mem"] == 50
+
+
+def test_cli_flag_turns_the_parallel_mode_on_and_without_it_nothing_changes(tmp_path, monkeypatch):
+    monkeypatch.setenv(T.LOAD_BOX_ENV, "1")
+    monkeypatch.delenv(T.PAR_ENV, raising=False)
+    odb = _par_odb(tmp_path)
+    for argv, want in (([], "32g"), (["--parallel-shifts"], "50g")):
+        mems = []
+        monkeypatch.setattr(T.subprocess, "check_call", _par_docker(tmp_path, [], mems=mems))
+        T.main(["--odb", str(odb)] + argv)
+        assert set(mems) == {want}, argv
+
+
+# --- Min Step (a class only the comparison of all grids can judge) seen by ONE grid away from its lines: undecided, kept real, never a stop ---
+def _ms(box, layer="M8", rule="Min Step"):
+    return dict(rule=rule, srcs=["net:n7"], box=list(box), layer=layer)
+
+
+MS_BOX = [10100, 9000, 10100, 9018]       # > 60 nm from the load-box lines of grids 1 and 2 (checked below)
+
+
+def _ms_rpt(rule="Min Step", layer="M8"):
+    return "violation type: %s\n srcs: net:n7\n bbox = (10.1000, 9.0000) - (10.1000, 9.0180) on Layer %s\n" % (rule, layer)
+
+
+def test_minstep_box_is_off_the_lines_of_every_grid():
+    assert all(T.load_box_dist(MS_BOX, g) > T.LB_TOL for g in (G1, G2, (997, 570, 997, 570)))
+
+
+def test_judge_minstep_seen_by_one_grid_is_undecided_not_an_anomaly():
+    for grids in ([(G1, [_ms(MS_BOX)]), (G2, []), ((997, 570, 997, 570), [])],            # grid 1 alone
+                  [(G1, []), (G2, [_ms(MS_BOX)]), ((997, 570, 997, 570), [])]):           # a moved grid alone
+        out, anomalies = T.load_box_judge(grids)
+        assert anomalies == [] and [v for v, _ in out.values()] == ["UNDECIDED"]
+
+
+def test_judge_minstep_in_two_or_three_grids_is_as_before():
+    g3 = (997, 570, 997, 570)
+    out, anomalies = T.load_box_judge([(G1, [_ms(MS_BOX)]), (G2, [_ms(MS_BOX)]), (g3, [_ms(MS_BOX)])])
+    assert anomalies == [] and [v for v, _ in out.values()] == ["REAL"]
+    out, anomalies = T.load_box_judge([(G1, [_ms(MS_BOX)]), (G2, [_ms(MS_BOX)]), (g3, [])])          # two of three: still the stop, as before
+    assert len(anomalies) == 2 and [v for v, _ in out.values()] == ["ANOMALY"]
+
+
+def test_judge_other_single_grid_classes_still_stop():
+    for rule in ("Metal Spacing", "Corner Spacing", "Min Width"):
+        _, anomalies = T.load_box_judge([(G1, [_ms(MS_BOX, rule=rule)]), (G2, []), ((997, 570, 997, 570), [])])
+        assert len(anomalies) == 1, rule
+
+
+@pytest.mark.parametrize("where", ["grid1", "grid2", "grid3"])
+def test_minstep_in_one_grid_run_completes_writes_json_and_counts_real(tmp_path, monkeypatch, where):
+    odb = tmp_path / "6_final.odb"
+    odb.write_bytes(b"test")
+    ms = _ms_rpt()
+    reps = {"c": LB_RPT + (ms if where == "grid1" else ""), "lb_1995_1995": FILL_RPT2 + (ms if where == "grid2" else ""), "lb_997_997": FILL_RPT3 + (ms if where == "grid3" else "")}
+    geo = LB_GEO + ([dict(rule="Min Step", srcs=["net:n7"], box=MS_BOX, layer="M8", near=[])] if where == "grid1" else [])
+    monkeypatch.setenv(T.LOAD_BOX_ENV, "1")
+    monkeypatch.setattr(T.subprocess, "check_call", _fake_docker(tmp_path, reps, geo, []))
+    out = tmp_path / "res.json"
+    assert T.main(["--odb", str(odb), "--out", str(out)]) == 1                       # run finished: json written, exit 1 (real / undecided), not 2
+    r = json.loads(out.read_text())
+    lb = r["load_box"]
+    rows = [x for x in lb["rows"] if x["rule"] == "Min Step"]
+    assert len(rows) == 1 and rows[0]["verdict"] == "UNDECIDED" and rows[0]["layer"] == "M8" and rows[0]["box"] == MS_BOX
+    assert rows[0]["reported"] == [where == "grid1", where == "grid2", where == "grid3"]          # which grid(s) saw it; no unit data in the row
+    assert lb["undecided_kept_real"] >= 1 and lb["dismissed"] == 1 and all(d["rule"] != "Min Step" for d in lb["dismissed_markers"])
+    assert lb["real_after"] == lb["real_before"] - lb["dismissed"] == r["real_candidates"] == 1
+    assert r["class_l"] == 1                                                         # the EOL row is still dismissed as before
+    assert r["report_markers"] == lb["passes"][0]["markers"] + lb["shifted_only_undecided"] == sum(r[k] for k in ("class_a", "class_b", "class_c", "class_d", "class_e", "class_l", "real_candidates"))
+    assert lb["shifted_only_undecided"] == (0 if where == "grid1" else 1)
+
+
+def test_minstep_in_two_grids_unchanged_in_a_run(tmp_path, monkeypatch):
+    odb = tmp_path / "6_final.odb"
+    odb.write_bytes(b"test")
+    ms = _ms_rpt()
+    geo = LB_GEO + [dict(rule="Min Step", srcs=["net:n7"], box=MS_BOX, layer="M8", near=[])]
+    monkeypatch.setenv(T.LOAD_BOX_ENV, "1")
+    monkeypatch.setattr(T.subprocess, "check_call", _fake_docker(tmp_path, {"c": LB_RPT + ms, "lb_1995_1995": FILL_RPT2 + ms, "lb_997_997": FILL_RPT3 + ms}, geo, []))
+    r = T.run(odb)                                                                    # all three grids: REAL, as before
+    row = [x for x in r["load_box"]["rows"] if x["rule"] == "Min Step"][0]
+    assert row["verdict"] == "REAL" and r["load_box"]["shifted_only_undecided"] == 0 and r["load_box"]["undecided_kept_real"] == 0
+    monkeypatch.setattr(T.subprocess, "check_call", _fake_docker(tmp_path, {"c": LB_RPT + ms, "lb_1995_1995": FILL_RPT2 + ms, "lb_997_997": FILL_RPT3}, geo, []))
+    with pytest.raises(T.LoadBoxStop):                                                # two grids of three: the stop of before
+        T.run(odb)
+    assert T.main(["--odb", str(odb)]) == 2
+
+
+# --- review 4: the guards of the Min Step exception, each with a test that turns red when the guard goes ---
+def _off_all_lines(box):
+    """shift a box (x and y alike) until it is more than LB_TOL from the lines of all three grids; -> (box, offset)"""
+    for d in range(0, 4000, 10):
+        b = [box[0] + d, box[1] + d, box[2] + d, box[3] + d]
+        if all(T.load_box_dist(b, g) > T.LB_TOL for g in (G1, G2, G3)):
+            return b, d
+    raise AssertionError("no offset")
+
+
+def test_single_grid_marker_of_another_rule_away_from_its_line_still_stops():
+    for rule in ("Short", "Lef58EolKeepOut", "Metal Spacing", "Min Width", "Corner Spacing", "Min Area"):
+        _, anomalies = T.load_box_judge([(G1, [_ms(MS_BOX, rule=rule)]), (G2, []), (G3, [])])
+        assert len(anomalies) == 1, rule
+        _, anomalies = T.load_box_judge([(G1, []), (G2, [_ms(MS_BOX, rule=rule)]), (G3, [])])
+        assert len(anomalies) == 1, rule
+    assert T.LB_ALLGRID_RULES == ("Min Step",)
+
+
+@pytest.mark.parametrize("x,one_grid", [(2060, False), (2061, True)])
+def test_minstep_boundary_exactly_at_lb_tol_takes_the_normal_path(x, one_grid):
+    box = [x, 9000, x, 9018]
+    assert T.load_box_dist(box, G1) == (60 if x == 2060 else 61)
+    out, anomalies = T.load_box_judge([(G1, [_ms(box)]), (G2, [fill(2)]), (G3, [fill(3)])])
+    v, det = out[("Min Step", "M8", tuple(box))]
+    assert not anomalies and v == "UNDECIDED" and bool(det.get("one_grid")) is one_grid        # 60 nm: the 46..60 nm undecided of before; 61 nm: the new rule
+
+
+def test_minstep_on_its_line_in_one_grid_is_judged_as_before():
+    out, anomalies = T.load_box_judge([(G1, [_ms(ON_LINE)]), (G2, [fill(2)]), (G3, [fill(3)])])
+    v, det = out[("Min Step", "M8", tuple(ON_LINE))]
+    assert not anomalies and v == "ARTEFACT" and "one_grid" not in det                # near a line: the normal dismissal path, not the exception
+    assert T.load_box_judge([(G1, [_ms(ON_LINE)]), (G2, []), (G3, [])])[0][("Min Step", "M8", tuple(ON_LINE))][0] == "UNDECIDED"   # empty moved grids: undecided as before
+
+
+def _classd_geo(box):
+    return dict(rule="Min Step", srcs=["net:n7"], box=box, layer="M3", near=[S([box[0], box[1] - 70, box[2], box[1] - 5], "wire", "n7"), S([box[0], box[1] - 30, box[2], box[1]], "via", "n7")])
+
+
+def test_classd_minstep_in_one_grid_becomes_an_undecided_row_that_blocks_clean(tmp_path, monkeypatch):
+    box, _ = _off_all_lines([656136, 109715, 656154, 109724])
+    odb = tmp_path / "6_final.odb"
+    odb.write_bytes(b"test")
+    rpt = "violation type: Min Step\n srcs: net:n7\n bbox = (%.4f, %.4f) - (%.4f, %.4f) on Layer M3\n" % tuple(v / 1000 for v in box)
+    geo = LB_GEO + [_classd_geo(box)]
+    monkeypatch.setenv(T.LOAD_BOX_ENV, "1")
+    # control: all three grids report it -> class D as the geometry says, nothing undecided, clean
+    monkeypatch.setattr(T.subprocess, "check_call", _fake_docker(tmp_path, {"c": rpt, "lb_1995_1995": rpt, "lb_997_997": rpt}, [dict(_classd_geo(box))], []))
+    # (no REAL-CANDIDATE near a line -> no moved pass at all: the receipt stays as without the exception)
+    r0 = T.run(odb)
+    assert r0["class_d"] == 1 and r0["real_candidates"] == 0
+    # one grid only (grid 1), with a candidate near a line that starts the moved passes
+    monkeypatch.setattr(T.subprocess, "check_call", _fake_docker(tmp_path, {"c": LB_RPT + rpt, "lb_1995_1995": FILL_RPT2, "lb_997_997": FILL_RPT3}, geo, []))
+    out = tmp_path / "res.json"
+    assert T.main(["--odb", str(odb), "--out", str(out)]) == 1
+    r = json.loads(out.read_text())
+    lb = r["load_box"]
+    assert r["class_d"] == 0 and r["class_l"] == 1 and r["real_candidates"] == 1 and lb["undecided_kept_real"] == 1 and lb["real_after"] == 1 and lb["real_before"] == 2
+    row = [x for x in lb["rows"] if x["rule"] == "Min Step"][0]
+    assert row["verdict"] == "UNDECIDED" and row["layer"] == "M3" and row["box"] == box and row["reported"] == [True, False, False]
+    assert r["report_markers"] == lb["passes"][0]["markers"] and lb["shifted_only_undecided"] == 0
+    # the same marker in two of three grids: the stop of main, unchanged
+    monkeypatch.setattr(T.subprocess, "check_call", _fake_docker(tmp_path, {"c": LB_RPT + rpt, "lb_1995_1995": FILL_RPT2 + rpt, "lb_997_997": FILL_RPT3}, geo, []))
+    with pytest.raises(T.LoadBoxStop):
+        T.run(odb)
+    assert T.main(["--odb", str(odb)]) == 2
