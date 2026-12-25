@@ -1,0 +1,11 @@
+# COUNT 12-25: databases to keep that no other ledger names. sha256 TAB unit TAB reason. Read by keeplist.py; full 64-digit shas only.
+00e440c6d78fb6027e24def907b0ca4f34a3b0227e8eb71f52ba85665b1e88e3	QC/sle_su_l0__cl7a55c676	base of the repair QC-SLW-PROOF l0i/eco1 (COORD 12-25: stays until the repair is through)
+4eac19b27ade38cc2f9812e7da1ca282ca556d1589f39df917fc8147be655c33	QC/sle_su_l0__cl7a55c676	result of the repair on base 00e440c6d78f
+b8fda24512fb4dd4d046aa59a5c0c903a0452a8755eade83f62d5f529c19d37a	QC/sle_su_l0__cl7a55c676	last database of QC-REBUILD hr6, base kept by its owner
+050c8fff776969c9b302f5bd2ce0e22d0e15f25f3b28441c3acb264cecf1fd7a	HEAD/ot_s81hd_elemA_cv	packet of DRC-FIX, narrow clock pin, epyc8 pkt/
+5179705ba633c48cb368297e0648dae2d38c4f46ca2624b680d4d1c8e6194563	HEAD/ot_s81hd_elemB_cv	packet of DRC-FIX, narrow clock pin, epyc8 pkt/
+6ea2d1561e339291f52c6f273ad9dbe7256b737c7d6ccefff208c5ecb3e3dd45	KV/kv3_pv_pair	packet of DRC-FIX, epyc8 pkt/
+b96647ecbf70ee634db87edbb0cf8e48421f7f1b0a3910885abdaf25cea015ae	S81/ot_s81sl_vs	packet of DRC-FIX, epyc8 pkt/
+3d7336bf857b3e5374a3985582ec96845bdf6a4557eb079ab653f799cf1c9856	QC/sle_fw_v3	base of a DRC repair, epyc8 sle_fw_v3_C
+7ef3c7ce125d102da90bd0030a08e09ab4adf807298b76a4a968f66a6b6a543d	QC/sle_fw_v3	result of a DRC repair on 3d7336bf857b
+e08e92a876c53d02f0ee3113359ffb31d8bb2010d27da160e242f3f30e8198b9	KV/kv3_hgi_v1__cl42bc8b12	base of a DRC repair, epyc8 KVHGI-cl42-rst
