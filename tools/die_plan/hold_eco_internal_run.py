@@ -17,6 +17,8 @@ generated here, and every container runs as the calling user (no root-owned file
 Run it on a build host through ot-run (it starts docker); exit 0 = final sign-off SIGNED, 1 = not signed, 2 = nothing to do (no
 endpoint below the plan's selection threshold), 3 = a step failed, 4 = REFUSED by a limit (nothing was signed).
 Result: OUTDIR/RESULT.json.
+TWO JOBS (SPLIT 12-25): --stop-after-route ends after the filler refill with exit 5 (routed, sign-off NOT run); a second job with the same --base --kit --name --out and
+--signoff-only runs the sign-off.  It refuses when the database, its DRC report or the base changed.  --serial-corners times TT and FF one after the other.
 To resume an interrupted incremental route, pass --resume-route-from OLD_OUT with a fresh --out.
 The legal insert and, when present, its saved global-route database are reused.
 
@@ -952,6 +954,22 @@ def signoff_cmd(rt, base, kit, name, out, image):
 HOLD_ECO_ASK_FLOOR_GB = 95        # GiB = 102,005,473,280 bytes: above the 92 GiB class peak, at or below the 100 GiB class ask
 
 
+# SPLIT 12-25 (S81-COL): the route job (--stop-after-route) by the size of the counted database, measured router peak x 1.25: 41.4 GiB at 1.03 GB, 47.3 at 1.5 GB, highest
+# router log 54.5 up to 1.74 GB, 72.2 at 2.19 GB (one point above 1.8 GB).  The peaks of the insert and the refill are not measured yet, so the lower floors are OFF:
+# every phase asks 95 until ROUTE_FLOOR_ON is set together with those numbers.  The sign-off job has no number of its own.
+ROUTE_FLOOR_ON = False
+ROUTE_FLOOR_GB = ((1.8e9, 68), (2.2e9, 90))      # (database bytes up to, GiB)
+
+
+def ask_floor_gb(phase, db_bytes=None, on=None):
+    """the memory ask floor in GiB of one job: phase "whole" (insert to sign-off), "route" or "signoff"; db_bytes None = unknown size"""
+    if phase == "route" and (ROUTE_FLOOR_ON if on is None else on) and db_bytes is not None:
+        for upto, gb in ROUTE_FLOOR_GB:
+            if db_bytes <= upto:
+                return gb
+    return HOLD_ECO_ASK_FLOOR_GB
+
+
 def own_memory_limit_gb(proc_cgroup="/proc/self/cgroup", cgroot="/sys/fs/cgroup"):
     """The first finite memory.max in GiB (ot-heavy sets limits in GiB: ot-run --mem 100 is 100 GiB) on this process's cgroup path and its parents; None when unreadable or unlimited."""
     try:
@@ -986,6 +1004,9 @@ def check_ask_floor(limit_gb, floor_gb=HOLD_ECO_ASK_FLOOR_GB, environ=None):
     if why:
         print("hold_eco_internal_run: ASK-FLOOR override: ask %.0f GiB < %d GiB, reason: %s" % (limit_gb, floor_gb, why), flush=True)
         return None
+    if floor_gb != HOLD_ECO_ASK_FLOOR_GB:
+        return ("hold_eco_internal_run: refusing, this job's memory limit is %.1f GiB, below the floor of %d GiB of a route job on a database of this size.  Resubmit with "
+                "ot-run --mem %d (GiB), or set OT_HEI_ALLOW_SMALL_ASK='<reason>'" % (limit_gb, floor_gb, floor_gb))
     return ("hold_eco_internal_run: refusing, this job's memory limit is %.1f GiB; the hold-ECO route peaks at 83-92 GiB (class ask %d GiB, "
             "MEM-ASK-1224) and a 60 GB ask was killed by earlyoom at 82.9 GiB.  Resubmit with ot-run --mem %d (GiB), or set "
             "OT_HEI_ALLOW_SMALL_ASK='<reason>' for a small db whose own measured peak is lower" % (limit_gb, 100, 100))
@@ -1132,6 +1153,89 @@ def release_only(a, rt, base, kit, out, ro, user):
     return RC_GATES_NOT_RUN
 
 
+ROUTED_ONLY = "ROUTED, SIGN-OFF NOT RUN"
+SIGNOFF_ONLY_OPTIONS = ("--base", "--kit", "--name", "--out", "--image", "--sign-image", "--rt", "--serial-corners", "--signoff-only")
+
+
+def write_result(out, res, code, why):
+    res.update(exit=code, why=why)
+    (out / "RESULT.json").write_text(json.dumps(res, indent=1) + "\n")
+    print("RESULT", code, why)
+    return code
+
+
+def signoff_only(a, rt, base, kit, out, routed):
+    """SPLIT 12-25 (S81-COL): the second job of a hold ECO, section 5 of the whole run on what --stop-after-route left.  The refill of the first job edited hei_routed.odb in
+    place and is not repeated: the database and its DRC report must be, byte for byte, the ones the first job recorded"""
+    def stop(why):
+        raise SystemExit("--signoff-only: " + why)
+    f = out / "RESULT.json"
+    if not f.is_file():
+        stop("no RESULT.json in %s: run --stop-after-route first" % out)
+    res = json.loads(f.read_text())
+    rec = res.get("stopped_after_route")
+    if not rec or res.get("exit") != RC_GATES_NOT_RUN:
+        stop("%s is not the result of a --stop-after-route run waiting for its sign-off (exit %s, %s)" % (f, res.get("exit"), res.get("why")))
+    for key, now in (("name", a.name), ("kit", str(kit)), ("base", str(base)), ("routed", str(routed))):
+        if res.get(key) != now:
+            stop("the route job's %s is %s, not %s" % (key, res.get(key), now))
+    tail = [n for n in ("so_run", "so_out") if (out / n).exists()]
+    if tail:
+        stop("%s exist in %s: a sign-off already started here; move them away to repeat it" % (", ".join(tail), out))
+    for what, path, want in (("routed database", out / "ins/route/hei_routed.odb", rec["hei_routed_sha256"]), ("DRC report", out / "ins/route/hei_drc.rpt", rec["hei_drc_sha256"]),
+                             ("base database", routed, rec["base_sha256"])):
+        have = file_sha256(path) if path.is_file() else "missing"
+        if have != want:
+            stop("the %s %s changed since the route job: sha256 %s, recorded %s" % (what, path, have, want))
+    now = rt_sha(rt)
+    if now != rec.get("rt_sha") or a.image != rec.get("image"):
+        res["signoff_only_note"] = "route job: tools %s image %s; sign-off job: tools %s image %s" % (rec.get("rt_sha"), rec.get("image"), now, a.image)
+        print("hold_eco_internal_run: NOTE " + res["signoff_only_note"], flush=True)
+    return final_signoff(a, rt, base, kit, out, ["-u", "%d:%d" % (os.getuid(), os.getgid())], res, rec["obstructions_out"])
+
+
+def final_signoff(a, rt, base, kit, out, user, res, obs_out):
+    """section 5: copy the ECO database, write its netlist, route receipt, sign-off, verdict -> exit code"""
+    routed2 = out / "ins" / "route" / "hei_routed.odb"
+    # 5. final sign-off on the re-routed DB
+    sr = out / "so_run"
+    b2 = sr / "results" / base.parent.parent.name / base.parent.name / "base"
+    b2.mkdir(parents=True)
+    (sr / "reports" / base.parent.parent.name / base.parent.name / "base").mkdir(parents=True)
+    shutil.copy(kit / "config.mk", sr / "config.mk")
+    copy_writable(routed2, b2 / "6_final.odb")
+    for f in base.iterdir():
+        if f.is_file() and f.name in ("1_2_yosys.v", "6_final.v", "6_final.sdc", "clock_period.txt"):
+            copy_writable(f, b2 / f.name)         # a routed run's files are read-only; the netlist is rewritten below
+    # 5a. the sign-off netlist is the ECO database's (the copied 6_final.v is the pre-ECO one)
+    (out / "wv.tcl").write_text(write_verilog_tcl())
+    rw = subprocess.run(["docker", "run", "--rm"] + user + ["-v", "%s:/b" % b2, "-v", "%s:/wv.tcl:ro" % (out / "wv.tcl"),
+                                                            a.image, OPENROAD, "-no_init", "-exit", "/wv.tcl"], capture_output=True, text=True)
+    (out / "wv.log").write_text(rw.stdout + rw.stderr)
+    if "WV_DONE" not in rw.stdout:
+        return write_result(out, res, 3, "write_verilog of the ECO database failed (wv.log)")
+    shutil.copy(out / "ins" / "route" / "hei_drc.rpt", sr / "reports" / base.parent.parent.name / base.parent.name / "base" / "5_route_drc.rpt")
+    try:                                  # route binding: this copy is the database the ECO's router wrote
+        sys.path.append(str(HERE))
+        import route_bind as RB
+        RB.router_receipt(b2 / "6_final.odb", out / "ins" / "route" / "hei_drc.rpt", "internal hold ECO incremental route", out / "ins" / "route.log",
+                          obstructions=obs_out)
+    except Exception as exc:  # noqa: BLE001 - the sign-off then measures by itself
+        print("ROUTE_BIND no receipt: %s: %s" % (type(exc).__name__, exc), flush=True)
+    os.environ.setdefault("OT_ROUTE_BIND_BUDGET_S", "10800")    # an edited database: the re-measurement gets a larger budget
+    env2 = dict(os.environ, OT_SIGNOFF_PROFILE="minimal")
+    if a.serial_corners:
+        env2["OT_SIGNOFF_SERIAL_CORNERS"] = "1"
+    res["final_signoff_rc"] = run(signoff_cmd(rt, b2, kit, a.name, out / "so_out", a.sign_image), out / "so.log", False, env=env2, cwd=str(rt))
+    sj = out / "so_out" / "signoff.json"
+    if not sj.is_file():
+        return write_result(out, res, 3, "final sign-off wrote no signoff.json (so.log)")
+    code = subprocess.run([sys.executable, "-I", str(rt / "tools/die_plan/signoff.py"), "verdict", str(sj)], capture_output=True).returncode
+    res["final_routed_db"] = str(out / "so_run" / "results" / base.parent.parent.name / base.parent.name / "base" / "6_final.odb")
+    return write_result(out, res, 0 if code == 0 else 1, "SIGNED" if code == 0 else "NOT SIGNED (so.log)")
+
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--base", required=True)
@@ -1173,11 +1277,17 @@ def main(argv=None):
     ap.add_argument("--insert-tcl", help="custom insert script run in place of the HB4 insert (needs --plan-file in that script's format)")
     ap.add_argument("--insert-corner", default="tt", choices=("tt", "ff"), help="libraries of the --insert-tcl session (default tt)")
     ap.add_argument("--resume-route-from", type=Path, help="continue a failed incremental route in a fresh output directory")
+    ap.add_argument("--stop-after-route", action="store_true", help="SPLIT 12-25: insert, route, release pass, obstruction counts and filler refill, then stop with exit 5 (not signed); "
+                    "the sign-off is a second job: the same command line options --base --kit --name --out with --signoff-only")
+    ap.add_argument("--signoff-only", action="store_true", help="SPLIT 12-25: run only the final sign-off of an --out that --stop-after-route left; refused when its database changed")
+    ap.add_argument("--serial-corners", action="store_true", help="final sign-off: TT and FF one after the other (OT_SIGNOFF_SERIAL_CORNERS=1), lower memory peak (default: at the same time)")
     ap.add_argument("--dry-run", action="store_true")
     a = ap.parse_args(argv)
     user_extra = parse_extra_nets(a.extra_nets)       # before any work: an unreadable @FILE ends the run here
     if not a.dry_run:
-        refuse = check_ask_floor(own_memory_limit_gb())
+        phase = "route" if a.stop_after_route else "signoff" if a.signoff_only else "whole"
+        dbs = [f for f in (Path(a.base) / "6_final.odb", Path(a.base) / "5_route.odb") if f.is_file()]
+        refuse = check_ask_floor(own_memory_limit_gb(), ask_floor_gb(phase, dbs[0].stat().st_size if dbs else None))
         if refuse:
             raise SystemExit(refuse)
     if not 1 <= a.release_end_iter <= 22:
@@ -1188,6 +1298,13 @@ def main(argv=None):
         raise SystemExit("--hold-reserve-ps must be a number >= 0")
     if (a.max_cells_per_bin or a.hold_reserve_ps is not None) and (a.insert_tcl or a.resume_route_from or a.release_only):
         raise SystemExit("--max-cells-per-bin / --hold-reserve-ps belong to the standard HB4 insert of a fresh run: not with --insert-tcl, --resume-route-from or --release-only")
+    if a.stop_after_route and (a.signoff_only or a.release_only or a.dry_run):
+        raise SystemExit("--stop-after-route is a run of its own: not with --signoff-only, --release-only or --dry-run")
+    if a.signoff_only:
+        given = [x.split("=")[0] for x in (sys.argv[1:] if argv is None else argv) if str(x).startswith("--")]
+        bad = sorted(set(given) - set(SIGNOFF_ONLY_OPTIONS))
+        if bad:
+            raise SystemExit("--signoff-only runs on an existing --out and takes only %s, not %s" % (" ".join(SIGNOFF_ONLY_OPTIONS), " ".join(bad)))
     if a.release_only:
         bad = [n for n, v in (("--insert-tcl", a.insert_tcl), ("--plan-file", a.plan_file), ("--resume-route-from", a.resume_route_from), ("--avoid-short-scan", a.avoid_short_scan),
                               ("--no-freeze-unrelated", a.no_freeze_unrelated), ("--wire-window", a.wire_window), ("--macro-entry-search", a.macro_entry_search),
@@ -1217,6 +1334,8 @@ def main(argv=None):
         raise SystemExit("no 6_final.odb / 5_route.odb in %s" % base)
     if a.release_only:
         return release_only(a, rt, base, kit, out, ro, ["-u", "%d:%d" % (os.getuid(), os.getgid())])
+    if a.signoff_only:
+        return signoff_only(a, rt, base, kit, out, routed)
     if out.exists() and any(out.iterdir()):
         raise SystemExit("%s exists and is not empty (never overwrite a previous ECO)" % out)
     previous = a.resume_route_from.resolve() if a.resume_route_from is not None else None
@@ -1242,10 +1361,7 @@ def main(argv=None):
     res = {"base": str(base), "routed": str(routed), "kit": str(kit), "name": a.name, "steps": {}}
 
     def finish(code, why):
-        res.update(exit=code, why=why)
-        (out / "RESULT.json").write_text(json.dumps(res, indent=1) + "\n")
-        print("RESULT", code, why)
-        return code
+        return write_result(out, res, code, why)
 
     # 1. first sign-off (its tt/ff session dumps carry the exact libraries and the STA session the endpoints are read from)
     so1 = Path(a.first_signoff).resolve() if a.first_signoff else out / "so_first"
@@ -1504,40 +1620,11 @@ def main(argv=None):
             msg = "pg_obstructions_left after the refill: input %s output %s" % (obs_in, obs_out)
             res["limits"]["violations"] = [msg]
             return finish(4, "REFUSED by limits: " + msg)
-    # 5. final sign-off on the re-routed DB
-    sr = out / "so_run"
-    b2 = sr / "results" / base.parent.parent.name / base.parent.name / "base"
-    b2.mkdir(parents=True)
-    (sr / "reports" / base.parent.parent.name / base.parent.name / "base").mkdir(parents=True)
-    shutil.copy(kit / "config.mk", sr / "config.mk")
-    copy_writable(routed2, b2 / "6_final.odb")
-    for f in base.iterdir():
-        if f.is_file() and f.name in ("1_2_yosys.v", "6_final.v", "6_final.sdc", "clock_period.txt"):
-            copy_writable(f, b2 / f.name)         # a routed run's files are read-only; the netlist is rewritten below
-    # 5a. the sign-off netlist is the ECO database's (the copied 6_final.v is the pre-ECO one)
-    (out / "wv.tcl").write_text(write_verilog_tcl())
-    rw = subprocess.run(["docker", "run", "--rm"] + user + ["-v", "%s:/b" % b2, "-v", "%s:/wv.tcl:ro" % (out / "wv.tcl"),
-                                                            a.image, OPENROAD, "-no_init", "-exit", "/wv.tcl"], capture_output=True, text=True)
-    (out / "wv.log").write_text(rw.stdout + rw.stderr)
-    if "WV_DONE" not in rw.stdout:
-        return finish(3, "write_verilog of the ECO database failed (wv.log)")
-    shutil.copy(out / "ins" / "route" / "hei_drc.rpt", sr / "reports" / base.parent.parent.name / base.parent.name / "base" / "5_route_drc.rpt")
-    try:                                  # route binding: this copy is the database the ECO's router wrote
-        sys.path.append(str(HERE))
-        import route_bind as RB
-        RB.router_receipt(b2 / "6_final.odb", out / "ins" / "route" / "hei_drc.rpt", "internal hold ECO incremental route", out / "ins" / "route.log",
-                          obstructions=obs_out)
-    except Exception as exc:  # noqa: BLE001 - the sign-off then measures by itself
-        print("ROUTE_BIND no receipt: %s: %s" % (type(exc).__name__, exc), flush=True)
-    os.environ.setdefault("OT_ROUTE_BIND_BUDGET_S", "10800")    # an edited database: the re-measurement gets a larger budget
-    env2 = dict(os.environ, OT_SIGNOFF_PROFILE="minimal")
-    res["final_signoff_rc"] = run(signoff_cmd(rt, b2, kit, a.name, out / "so_out", a.sign_image), out / "so.log", False, env=env2, cwd=str(rt))
-    sj = out / "so_out" / "signoff.json"
-    if not sj.is_file():
-        return finish(3, "final sign-off wrote no signoff.json (so.log)")
-    code = subprocess.run([sys.executable, "-I", str(rt / "tools/die_plan/signoff.py"), "verdict", str(sj)], capture_output=True).returncode
-    res["final_routed_db"] = str(out / "so_run" / "results" / base.parent.parent.name / base.parent.name / "base" / "6_final.odb")
-    return finish(0 if code == 0 else 1, "SIGNED" if code == 0 else "NOT SIGNED (so.log)")
+    if a.stop_after_route:
+        res["stopped_after_route"] = {"hei_routed_sha256": file_sha256(routed2), "hei_drc_sha256": file_sha256(out / "ins" / "route" / "hei_drc.rpt"), "obstructions_out": obs_out,
+                                      "base_db": str(routed), "base_sha256": res["limits"]["first_route"]["base_sha256"], "image": a.image, "rt_sha": rt_sha(rt)}
+        return finish(RC_GATES_NOT_RUN, ROUTED_ONLY + ": run the same --base --kit --name --out with --signoff-only")
+    return final_signoff(a, rt, base, kit, out, user, res, obs_out)
 
 
 if __name__ == "__main__":

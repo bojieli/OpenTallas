@@ -5285,7 +5285,8 @@ def cmd_run(a):
     consumed = None if a.dry else odb_sha_before(disc)
     if consumed:                      # COUNT-INTEG 12-05 (COORD): every record, a re-sign too, names the database it judged
         disc["odb_sha256"] = consumed
-    with cf.ThreadPoolExecutor(len(corners)) as ex:
+    # SPLIT 12-25 (S81-COL): one corner after the other for a lower memory peak; the corners share nothing, so the results are the same
+    with cf.ThreadPoolExecutor(1 if os.environ.get("OT_SIGNOFF_SERIAL_CORNERS") == "1" else len(corners)) as ex:
         futs = {c: ex.submit(run_corner, c, disc, out, a.image, a.docker, a.dry, a.ff_vclk, droop, mpol, retain_clock, parent_targets, parent_std_limit) for c in corners}
         rec["corners"] = {c: f.result() for c, f in futs.items()}
     if not a.dry:
