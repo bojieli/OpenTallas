@@ -1,0 +1,2 @@
+layer	gap_nm	kind	min_nm	net_a	net_b	rect_a_nm	rect_b_nm
+# db_sha256 bb62c184d31f34641705be28691519df89faac9896e9c35c7a2a414279ac0feb dump slw_hc3_qctrim4-bb62c184d31f.tsv sha256 dbc6e084844206118c3f3d7664df3598e8f0363e3b6775aba33127f64ce0166f pin_boxes 2971 pairs 0

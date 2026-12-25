@@ -1,0 +1,2 @@
+layer	gap_nm	kind	min_nm	net_a	net_b	rect_a_nm	rect_b_nm
+# db_sha256 0c6f6a704f3556e0ec4cde117aad92fb65a3618d6e55092054505267218ffdf2 dump slw_hc2__cla3497502__cl16607c7a-0c6f6a704f35.tsv sha256 cec7f7116923c3bd2136b5239bbfad85a9f1fa3853bc59d578f4579fc53cce38 pin_boxes 2959 pairs 0
