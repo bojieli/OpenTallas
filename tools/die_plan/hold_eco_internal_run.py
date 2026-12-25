@@ -766,6 +766,36 @@ def release_candidates(rpt_text, selected, cap=RELEASE_CAP):
     return sorted(rel)[:cap]
 
 
+def marker_blocks(rpt_text):
+    """the report cut into its markers, text unchanged; as many as drc_markers() counts"""
+    out = []
+    for b in re.split(r"(?m)^(?=violation type:)", rpt_text):
+        out += [b] * (len(drc_markers(b)) == 1)
+    return out
+
+
+def marker_nets(block):
+    """the signal nets a marker names"""
+    return [s[4:] for s in drc_markers(block)[0][2] if s.startswith("net:") and not re.match(r"^(VDD|VSS)", s[4:])]
+
+
+def release_partners(rpt_text, selected, released):
+    """FROZEN-PAIR 12-25 (S81-COL): the ECO's own nets to route again as well: those of every marker that names no net of `released`.  Pass 2 fixes every net that
+    is not released, and the router does not judge fixed against fixed, so a short against a clock net was gone from the report and still in the database"""
+    sel, rel, out = {s.replace("\\", "") for s in selected}, set(released), set()
+    for b in marker_blocks(rpt_text):
+        nets = marker_nets(b)
+        if not rel.intersection(nets):
+            out.update(sel.intersection(nets))
+    return sorted(out)
+
+
+def unjudged_markers(rpt_text, routed_again):
+    """the markers of pass 1 none of whose nets pass 2 routed again: still in the database, whatever the report of pass 2 says"""
+    done = set(routed_again)
+    return [b for b in marker_blocks(rpt_text) if not done.intersection(marker_nets(b))]
+
+
 def relchk_ok(text):
     """the nets release_check.tcl accepted, in order"""
     return [ln.split()[1] for ln in text.splitlines() if ln.startswith("RELCHK ") and ln.split()[2:3] == ["OK"]]
@@ -838,7 +868,8 @@ def release_pass(ins, common, env, ro, kit, image, openroad, runner, copy=shutil
     """S81-COL-STAGE2 12-22 (COORD): after a frozen ECO route that ended with DRC markers, release the frozen nets that touch a selected-vs-frozen marker
     (database-checked, cap 200) and route once more from the routed database (end iteration `end_iter`, default 12).  Measured on col_h9_r1 pva2370bfd: the frozen route
     ended at 169 violations; releasing 122 nets gave 1432, 47, 19, 0.  The second result replaces ins/route/hei_routed.odb + hei_drc.rpt only if it has fewer
-    markers; the first stays in ins/route_pass1.  Returns the record for RESULT.json.  `runner(cmd, log)` runs a command and returns its exit code."""
+    markers; the first stays in ins/route_pass1.  FROZEN-PAIR 12-25: a marker whose frozen net may not be released gets the ECO's own net routed again, and a
+    marker with no net routed again stays in the adopted report and count.  Returns the record for RESULT.json.  `runner(cmd, log)` runs a command and returns its exit code."""
     route = ins / "route"
     rpt = (route / "hei_drc.rpt").read_text(errors="replace") if (route / "hei_drc.rpt").is_file() else ""
     n1 = len(drc_markers(rpt))
@@ -846,23 +877,31 @@ def release_pass(ins, common, env, ro, kit, image, openroad, runner, copy=shutil
     if n1 == 0:
         rec["skipped"] = "no DRC markers"
         return rec
-    names = release_candidates(rpt, (route / "selected_nets.txt").read_text().split())
+    selected = (route / "selected_nets.txt").read_text().split()
+    names = release_candidates(rpt, selected)
     rec["candidates"] = len(names)
-    if not names:
-        rec["skipped"] = "no selected-vs-frozen marker names a releasable net"
-        return rec
     p2 = ins / "pass2"
     p2.mkdir(exist_ok=True)
-    (p2 / "rel_in.txt").write_text("\n".join(names) + "\n")
-    chk = p2 / "relchk.log"
-    rc = runner(common + ["-v", "%s:/out" % ins, "-v", "%s:/ro:ro" % ro, "-e", "OT_REL_ODB=/out/ins.odb", "-e", "OT_REL_LIST=/out/pass2/rel_in.txt",
-                          image, openroad, "-no_init", "-exit", "/ro/release_check.tcl"], chk)
-    ok = relchk_ok(chk.read_text(errors="replace")) if chk.is_file() else []
+    ok = []
+    if names:
+        (p2 / "rel_in.txt").write_text("\n".join(names) + "\n")
+        chk = p2 / "relchk.log"
+        rc = runner(common + ["-v", "%s:/out" % ins, "-v", "%s:/ro:ro" % ro, "-e", "OT_REL_ODB=/out/ins.odb", "-e", "OT_REL_LIST=/out/pass2/rel_in.txt",
+                              image, openroad, "-no_init", "-exit", "/ro/release_check.tcl"], chk)
+        ok = relchk_ok(chk.read_text(errors="replace")) if chk.is_file() else []
+        if rc:
+            rec["skipped"] = "release check failed (pass2/relchk.log)"
+            return rec
     rec["released"] = len(ok)
     rec["dropped"] = len(names) - len(ok)
-    if rc or not ok:
-        rec["skipped"] = "release check failed or accepted no net (pass2/relchk.log)"
+    partners = release_partners(rpt, selected, ok)          # no database check: pass 1 routed them already
+    rec["own_nets_again"] = len(partners)
+    ok = ok + partners
+    if not ok:
+        rec["skipped"] = "no marker names a net that may be routed again"
         return rec
+    left = unjudged_markers(rpt, ok)
+    rec["markers_not_judged"] = len(left)
     copy(route / "hei_routed.odb", p2 / "in.odb")
     (p2 / "cells.tsv").write_text("capture\tstage\tname\tx_um\ty_um\torient\n")
     (p2 / "route").mkdir(exist_ok=True)
@@ -873,7 +912,10 @@ def release_pass(ins, common, env, ro, kit, image, openroad, runner, copy=shutil
     if rc or "OT_HEI_ROUTE_DONE" not in log2 or not (r2 / "hei_routed.odb").is_file() or not (r2 / "hei_drc.rpt").is_file():
         rec["skipped"] = "second route failed (pass2/route.log): the first result stays"
         return rec
-    n2 = len(drc_markers((r2 / "hei_drc.rpt").read_text(errors="replace")))
+    rpt2 = (r2 / "hei_drc.rpt").read_text(errors="replace")
+    again = set(marker_blocks(rpt2))
+    left = [b for b in left if b not in again]
+    n2 = len(drc_markers(rpt2)) + len(left)
     rec["markers_pass2"] = n2
     if n2 >= n1:
         rec["skipped"] = "second route has no fewer markers: the first result stays"
@@ -882,6 +924,9 @@ def release_pass(ins, common, env, ro, kit, image, openroad, runner, copy=shutil
     for f in ("hei_routed.odb", "hei_drc.rpt"):
         os.replace(route / f, ins / "route_pass1" / f)
         os.replace(r2 / f, route / f)
+    if left:                                                # the report every reader counts from
+        (r2 / "hei_drc.rpt").write_text(rpt2)
+        (route / "hei_drc.rpt").write_text(rpt2 + ("" if rpt2.endswith("\n") or not rpt2 else "\n") + "".join(b if b.endswith("\n") else b + "\n" for b in left))
     rec["adopted"] = True
     return rec
 
