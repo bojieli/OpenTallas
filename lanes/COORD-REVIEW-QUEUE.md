@@ -107941,3 +107941,4 @@ intel3: ok
 - 2026-12-25 03:26 PST [PLACE-S81-LEAF watch] LIVE
 - OPS-LANE 03:27 PST trend: intel3 scratch2 190450 MB.
 - 2026-12-25 03:28 PST FLEET load table: 2026-12-25T11:28:30Z | intel2 120.83/112 272GB MemAvailable, disk 94% used | epyc7 153.29/96 238GB MemAvailable, disk 99% used | epyc8 142.30/96 178GB MemAvailable, disk 98% used | epyc9 240.89/96 193GB MemAvailable, disk 97% used | epyc10 101.76/96 223GB MemAvailable, disk 98% used | epyc13 82.83/96 410GB MemAvailable, disk 99% used | epyc14 165.86/96 232GB MemAvailable, disk 98% used | intel3 88.82/112 364GB MemAvailable, disk 95% used
+- 2026-12-25 03:28 PST DISK-CANARY ALERT (FLEET-FIX, epyc7 watch): epyc13 256 MB dsync median of three samples = 83.743364058 s (samples 83.743364058,103.519714881,60.784154589, io PSI avg10/avg60 17.75 17.23) at 11:24Z (limit 20 s): big starts wait on epyc13 until it is under 20 s; no job stopped.
