@@ -3,9 +3,12 @@ the presence checks run first and a missing input ends PRE before any slow class
 import json
 import sys
 import types
+from types import SimpleNamespace as types_ns
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import pytest  # noqa: E402
+
 import bind  # noqa: E402
 import plan_gate_pre as G  # noqa: E402
 
@@ -150,3 +153,32 @@ def test_the_bind_and_the_verify_step_refuse_a_record_without_the_list(tmp_path,
     p.write_text(json.dumps(rec))
     assert bind._pre_record_find(a, None, G) is None
     assert any("does not name every class" in x for x in G.verify_record(dict(ok, pre_record=rec), plan))
+
+
+@pytest.mark.parametrize("types", ["A", None])
+@pytest.mark.parametrize("own", [OTHER, [OTHER[0], OTHER[1].replace("LIST ", "FAIL ")]])
+def test_a_stop_is_never_inherited_from_the_base(tmp_path, monkeypatch, capsys, types, own):
+    import pre_diff as PD
+    monkeypatch.setenv("OT_PRE_RECORD_DIR", str(tmp_path / "store"))
+    plan, base_fails = _stopped(tmp_path, monkeypatch, own, types=types)       # the base stops at the same missing input
+    monkeypatch.setattr(PD, "BaseRun", lambda *a, **k: types_ns(result=lambda: ([x for x in base_fails if x.startswith("FAIL ")], "test")))
+    j = tmp_path / "pre.json"
+    argv = ["check", "--tree", str(tmp_path), "--plan", str(plan), "--base", str(plan), "--json", str(j)] + (["--types", types] if types else [])
+    assert G.main(argv) == 1
+    r = json.loads(j.read_text())
+    assert r["result"] == "FAIL" and r["pre_record"]["classes"] == [] and not (tmp_path / "store").exists()
+    assert not [x for x in r["inherited"] if G.STOP_WORD in x] and [x.split()[1] for x in r["findings"]] == ["PRE-INPUT-STOP"] and "PLAN-GATE-PRE FAIL" in capsys.readouterr().out
+    # a new finding of the row beside the inherited stop: still marked as not complete
+    monkeypatch.setattr(G, "_check_unscoped", lambda *a, **k: [*own, "FAIL SCHEMA-UNKNOWN-KEY A new"])
+    assert G.main(argv) == 1 and json.loads(j.read_text())["pre_record"]["classes"] == []
+
+
+def test_an_ordinary_finding_is_still_inherited(tmp_path, monkeypatch):
+    import pre_diff as PD
+    monkeypatch.setenv("OT_PRE_RECORD_DIR", str(tmp_path / "store"))
+    plan, _f = _stopped(tmp_path, monkeypatch, ["FAIL GEOM A old"])
+    monkeypatch.setattr(PD, "BaseRun", lambda *a, **k: types_ns(result=lambda: (["FAIL GEOM A old"], "test")))
+    j = tmp_path / "pre.json"
+    assert G.main(["check", "--tree", str(tmp_path), "--plan", str(plan), "--base", str(plan), "--json", str(j)]) == 0
+    r = json.loads(j.read_text())
+    assert r["inherited"] == ["FAIL GEOM A old"] and G.record_complete(r["pre_record"])

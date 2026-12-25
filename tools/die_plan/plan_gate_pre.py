@@ -4272,6 +4272,10 @@ def check(tree, plan, sidecar=None, asbuilt=None, compose_tree=None, baseline=No
 STOP_WORD = "PRE-INPUT-STOP"
 
 
+def is_stop(x):
+    return x.split()[1:2] == [STOP_WORD]
+
+
 def stop_fails(lines):
     """PRE-STOP-PASS 12-25 (SVC-LO-A): with --types the FAIL line that caused an input stop is dropped when it names another type, and the stop itself was only a LIST line:
     PASS, exit 0 and a stored record although most classes never ran.  A stopped check always keeps at least one FAIL."""
@@ -4857,7 +4861,7 @@ def gate_levels_sig():
 
 def classes_run(skip, lines):
     """the classes this check really judged: all but the skipped ones, none after an input stop"""
-    if any(len(x.split()) > 1 and x.split()[1] == STOP_WORD for x in lines):
+    if any(map(is_stop, lines)):
         return []
     gone = {s.upper() for s in skip or ()}
     return sorted(c for c in CLASSES if c not in gone)
@@ -5054,10 +5058,11 @@ def run_check(a):
         if bf is None:
             f.append(f"FAIL PRE-DIFF-UNCHECKED base {a.base}: {how}")
         else:
-            rf = [x for x in f if x.startswith("FAIL ")]
+            stop = [x for x in f if is_stop(x)]                  # never inherited: the slow classes did not run, whatever the base says
+            rf = [x for x in f if x.startswith("FAIL ") and x not in stop]
             pdiff = PD.diff(rf, bf, PD.subs_for(a.plan, a.base, a.tree, a.base_tree), PD.subs_for(a.base, None, a.base_tree or a.tree))
             pending_never_inherited(pdiff)
-            f = PD.lines(pdiff, a.base, how) + [x for x in f if not x.startswith("FAIL ")] + pdiff["new"] + pdiff["changed"]
+            f = stop_fails(PD.lines(pdiff, a.base, how) + stop + [x for x in f if not x.startswith("FAIL ") and x not in stop] + pdiff["new"] + pdiff["changed"])
     resign = {}
     if getattr(a, "reset_receipts", None):          # P-RESET-RECEIPT-1126: per-type flag, not a die-gate finding
         try:
