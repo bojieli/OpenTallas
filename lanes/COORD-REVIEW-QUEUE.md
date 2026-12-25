@@ -85519,3 +85519,4 @@ intel3: ok
 - OPS-LANE 10:39 PST trend: intel3 scratch2 130806 MB.
 - OPS-LANE 10:40 PST trend: epyc10 scratch2 77215 MB (floor 50 GB), epyc14 scratch2 75610 MB (floor 150 GB). ALARM epyc14 below 90 GB;
 - 2026-12-25 10:40 PST FLEET epyc14 scratch2 free 74 GB (< 150): fleet floor alarm
+- 2026-12-25 10:40 PST DIED [SVC-RTL] ot-run oth-ubuntu-802998-1798223863 on ubuntu: rc=1 after 166 s, ended 10:40:18, log /tmp/claude-1000/s/119614727096/scratchpad/SVC-RTL/t2v6_elab.submit, cmd: --mem 60 --threads 8 --hosts epyc13 --strict-host --dir /srv/opentallas-scratch2/claude/SVC-RTL/t2v6 -- bash /dev/shm/SVC-RTL-tb/t2v6.sh ela | class=NO-PATTERN cause=OT-RUN-EVIDENCE ./CHAIN.log: 2026-12-25T18:40:17Z STOP elab; job log tail: ./CHAIN.log: 2026-12-25T18:38:06Z plan da2bea7e5f3b manifest b5bd0058a97f tools main b76ff71855de ./CHAIN.log: 2026-12-25T18:40:17Z elab rc=2 bind: ERROR selected parameter overrides: ot_s81sl_leaf u_lf: parameter(s) KV_CPQ, KV_KST, KV_XD, 
