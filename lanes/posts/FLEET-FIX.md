@@ -5193,3 +5193,7 @@
   | epyc14 | 370 GB | 0 | 327 GB free | new folders ok |
   | intel3 | 272 GB | 0 | 109 GB free | new job folders REFUSED (DRAINING) |
 - 2026-12-24 21:41 PST FLEET-FIX ALARM intel3 scratch2 free 105 GB at/below 105 GB warning (floor 100). No further inputs.
+- 2026-12-24 21:44 PST FLEET-FIX -> COORD NEW FAILED KIT(S) 05:44Z (read-only watch; owner lane in column; no restart by me):
+  - 05:37Z epyc8 runitem runitem-svc_lo_dsdv_svc_rs__t4-c8380760  lane=CLOSURE-SVC-LO | (no error line in journal)
+  - 05:29Z epyc9 marker NEXT_ITERATION.json S81-LEAF-CLS/ot_s81sl_leaf__t13__88fece03e6ae/kit lane=S81-* | }
+  - 05:29Z epyc9 marker FAIL_route S81-LEAF-CLS/ot_s81sl_leaf__t13__88fece03e6ae/kit/m9_before_pinfix lane=S81-* | FAIL_route make exit 21 (see run_route.log)
