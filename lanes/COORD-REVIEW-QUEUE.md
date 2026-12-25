@@ -106995,3 +106995,4 @@ intel3: ok
   - 07:57Z epyc14 marker FAIL_PREFLOOR S81-STREET/t1/kit/street_stn__s_0S_x03__s_0S_x04 lane=S81-* | FAIL_PREFLOOR ENV-PROVENANCE FAIL: no kit_env_provenance.json and the kit is not a kit-wave attempt (hand-buil
   - 07:58Z epyc14 containers 1 containers exit=137 (names in ot-deaths.log) lane=? | last: kvleaf-syntest2 exit=137 oth-ubuntu-3729487-1798185113
   - 07:52Z intel3 containers 2 containers exit=137 (names in ot-deaths.log) lane=? | last: lp-tt-1082700 exit=137 oth-ubuntu-1057569-1798185074
+- 2026-12-25 00:04 PST FLEET hub scratch2 free is back above 100 GB (108 GB).
