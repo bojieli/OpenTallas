@@ -416,6 +416,16 @@ def test_a_passing_rule_or_no_section_carries_no_record_drc_mark():
     assert T.record_drc_mark(None) == "" and T.record_drc_mark({"checks": {"drc_truth": "x"}}) == ""
 
 
+def test_the_plan_gate_mark_of_the_record_reaches_the_tier_row_and_changes_no_tier():
+    r, row = _t15()
+    before = T.classify_record(r, row)
+    r["checks"]["plan_gate_scope"] = dict(verdict="REPORT", mark="PLAN GATE PARTLY UNJUDGED (plan ab): glue")
+    x = T.classify_record(r, row)
+    assert before["plan_unjudged"] == "" and x["plan_unjudged"] == "PLAN GATE PARTLY UNJUDGED (plan ab): glue"
+    assert {k: v for k, v in x.items() if k != "plan_unjudged"} == {k: v for k, v in before.items() if k != "plan_unjudged"}
+    assert T.plan_unjudged_mark(None) == "" and T.plan_unjudged_mark({"checks": {"plan_gate_scope": "x"}}) == ""
+
+
 LIVE_NOT_MEASURED = ("NOT MEASURED (absolute DRC count did not run: CalledProcessError: Command '['/usr/local/bin/ot-heavy', '--mem', '40', '--', 'docker', "
                      "'run', '--rm', '--network', 'none', '--memory', '32g', '--user', '1000:1000', '-v', '/srv/opentallas-scratch2/claude/S81-LANE/bksel_) ")
 LIVE_PERMISSION = ("NOT MEASURED (absolute DRC count did not run: PermissionError: [Errno 13] Permission denied: '/srv/opentallas-scratch2/claude/kw43-wave-1109n/"
@@ -458,7 +468,7 @@ def test_the_tiers_tsv_route_carries_the_record_drc_column(tmp_path):
     assert "record_drc" in T.COLS
     head, line = T.to_tsv([dict(record_drc="record DRC NOT MEASURED: PermissionError")]).splitlines()
     cols = head.split("\t")
-    assert cols.index("record_drc") == len(cols) - 4 and cols[-3:] == ["wire_top", "grt_overflow", "receipt_binding"]      # wire_top (COORD 12-19) and grt_overflow (R100) follow it; receipt_binding (TOOLFIX 12-24) is appended last
+    assert cols.index("record_drc") == len(cols) - 5 and cols[-4:] == ["wire_top", "grt_overflow", "receipt_binding", "plan_unjudged"]      # wire_top (COORD 12-19) and grt_overflow (R100) follow it; receipt_binding (TOOLFIX 12-24) is appended last
     assert line.split("\t")[cols.index("record_drc")] == "record DRC NOT MEASURED: PermissionError"
 
 
