@@ -21,6 +21,7 @@ Readers (who consumes each age):
 from __future__ import annotations
 
 import json
+import re
 from pathlib import Path
 
 LEG_CORE = 729        # lower_bk.LEG: the legacy cross-die idx leg, measured with every on-die idx lane at depth 0
@@ -176,9 +177,42 @@ def required_return_latency(mu_t, book):
     return max(rx_arrivals(mu_t, book).values()) + 1
 
 
-def check_rx_window(mu_t, book, return_latency):
-    """{end LP: RL it needs} for every returning end LP whose mu_rt is sampled after KS + return_latency - 1"""
-    return {ep: a + 1 for ep, a in rx_arrivals(mu_t, book).items() if a > return_latency - 1}
+RL_RTL = tuple('rtl/dsrom_sys/s81_dv/unit/' + n for n in ('dsdv_mu_hslot.sv', 'dsdv_mu_hwin.sv'))
+
+
+def rl_field(root=None):
+    """(bits, ['file:line', ...]) of the RL boot register crl, read from the RTL of both blocks that load CSR 0x15"""
+    root = Path(root) if root else Path(__file__).resolve().parents[3]
+    bits, at = [], []
+    for f in RL_RTL:
+        hits = [(n, re.search(r'\breg\s*\[(\d+):0\]([^;]*)', ln)) for n, ln in
+                enumerate((root / f).read_text().splitlines(), 1) if re.search(r'\breg\s*\[\d+:0\][^;]*\bcrl\b', ln)]
+        if len(hits) != 1:
+            raise ValueError(f'{f}: {len(hits)} declarations of crl, one expected')
+        bits.append(int(hits[0][1].group(1)) + 1)
+        at.append(f'{f}:{hits[0][0]}')
+    return min(bits), at
+
+
+def judge_return_latency(mu_t, book, program_rl, root=None):
+    """RL is an output of the program compiler; this only tells it what the lanes need.
+
+    -> dict(required_RL, program_RL, field_bits, field_source, fits, advisories, not_known).  Only fits == False (the needed
+    value exceeds the boot register) is a hard stop.  A program RL below the need is an advisory until the full program is
+    compiled; an unknown term is listed in not_known and never replaced by a default."""
+    bits, at = rl_field(root)
+    r = dict(required_RL=None, program_RL=program_rl, field_bits=bits, field_source=at, fits=None, advisories=[], not_known=[])
+    if program_rl is None:
+        r['not_known'].append('program RL (KIT issue)')
+    try:
+        need = required_return_latency(mu_t, book)
+    except ValueError as exc:
+        r['not_known'].append(str(exc))
+        return r
+    r.update(required_RL=need, fits=need < 1 << bits)
+    if program_rl is not None and program_rl < need:
+        r['advisories'].append(f'program RL {program_rl} < {need} needed: KIT issue {need - program_rl} cycles later')
+    return r
 
 
 SVC_LINKS = dict(jw_W_l0='unit__seqhost__svc_5', jw_W_l1='unit__seqhost__svc_5', jw_E_l0='unit__seqhost__svc_11',

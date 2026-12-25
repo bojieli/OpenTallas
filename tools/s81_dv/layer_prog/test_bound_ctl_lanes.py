@@ -85,8 +85,8 @@ def test_mu_rx_window():
     assert m['7N'] == dict(out=89, ret=88) and m['0S'] == dict(out=41)
     need = 4 + 1 + 89 + 20 + 88 + 1
     assert BC.required_return_latency(m, rx_book()) == need
-    assert BC.check_rx_window(m, rx_book(), need) == {}
-    assert BC.check_rx_window(m, rx_book(), need - 1) == {'7N': need}
+    assert BC.judge_return_latency(m, rx_book(), need)['advisories'] == []
+    assert len(BC.judge_return_latency(m, rx_book(), need - 1)['advisories']) == 1
     for kw in (dict(start=1), dict(delay=5), dict(turn=21)):
         assert BC.required_return_latency(m, rx_book(**kw)) == need + 1
     assert BC.required_return_latency(m, rx_book(start=-1)) == need - 1
@@ -108,16 +108,35 @@ def test_mu_rx_book_has_no_defaults():
             BC.required_return_latency(m, b)
 
 
-def test_pipeline_compile_reports_short_rl(tmp_path):
+def test_rl_field_width_from_rtl(tmp_path):
+    bits, at = BC.rl_field()
+    assert bits == 24 and len(at) == 2
+    for f, w in zip(BC.RL_RTL, (24, 9)):
+        (tmp_path / f).parent.mkdir(parents=True, exist_ok=True)
+        (tmp_path / f).write_text(f'// crl\n    reg [{w - 1}:0] cs, crl; reg armed;\n')
+    assert BC.rl_field(tmp_path) == (9, [f + ':2' for f in BC.RL_RTL])
+    m = BC.mu_transport(BC.load(bind()))
+    j = lambda turn: BC.judge_return_latency(m, rx_book(turn=turn), 804, tmp_path)
+    assert (j(328)['required_RL'], j(328)['fits']) == (511, True)
+    assert (j(329)['required_RL'], j(329)['fits']) == (512, False)
+    (tmp_path / BC.RL_RTL[0]).write_text('reg [23:0] cs;\n')
+    with pytest.raises(ValueError, match='crl'):
+        BC.rl_field(tmp_path)
+
+
+def test_pipeline_compile_rl(tmp_path):
     from layer_prog import pipeline_boot as PB
     (tmp_path / 'bind_latency.json').write_text(json.dumps(bind()))
     bk = dict(native_mu_bind_latency='bind_latency.json')
-    mu = lambda rl: dict(return_latency=rl, required_KIT_issue=rl - 7)
-    assert PB.check_rx_latency(bk, dict(native_mu_rx_book=rx_book()), mu(203), tmp_path) == []
-    (g,) = PB.check_rx_latency(bk, dict(native_mu_rx_book=rx_book()), mu(202), tmp_path)
-    assert (g['cause'], g['required_RL'], g['required_KIT_issue']) == ('native_MU_return_latency_too_small', 203, 196)
-    assert [x['cause'] for x in PB.check_rx_latency({}, {}, mu(804), tmp_path)] == [
-        'native_MU_RX_bound_lane_depths_missing', 'native_MU_RX_return_path_book_missing']
+    run = lambda rl, book: PB.rx_latency(bk, dict(native_mu_rx_book=book), dict(return_latency=rl), tmp_path)
+    fit = (1 << 24) - 1 - (203 - 20)                                  # turnaround that needs RL 2**24 - 1
+    assert run(203, rx_book())[0] == [] and run(203, rx_book())[1]['advisories'] == []
+    assert run(202, rx_book())[0] == [] and len(run(202, rx_book())[1]['advisories']) == 1
+    assert run(804, rx_book(turn=fit))[0] == []
+    assert [g['cause'] for g in run(804, rx_book(turn=fit + 1))[0]] == ['native_MU_return_latency_exceeds_boot_field']
+    assert run(804, None)[0] == [] and run(804, None)[1]['not_known'] and run(804, None)[1]['required_RL'] is None
+    stop, note = PB.rx_latency({}, {}, dict(return_latency=804), tmp_path)
+    assert stop == [] and note['not_known']
 
 
 def _plan(tmp_path):
@@ -129,20 +148,27 @@ def _plan(tmp_path):
 def test_plan_command(tmp_path, capsys):
     from layer_prog import rx_return_need as RN
     p, b = _plan(tmp_path), tmp_path / 'book.json'
-    b.write_text(json.dumps(rx_book()))
-    run = lambda *x: RN.main([str(p), *map(str, x)])
-    assert run('--book', b, '--rl', 203) == 0
-    assert run('--book', b, '--rl', 202) == 1
-    assert run('--book', b, '--kit', 196, '--kit-to-return', 7) == 0
-    assert run('--book', b, '--kit', 195, '--kit-to-return', 7) == 1
-    assert run('--rl', 804) == 2                                     # no book
-    assert run('--book', b) == 0                                     # number only
-    capsys.readouterr()
-    assert run('--book', b, '--rl', 1 << 24) == 1                    # does not fit CSR 0x15
+
+    def run(book, *x):
+        b.write_text(json.dumps(book))
+        rc = RN.main([str(p), '--book', str(b), *map(str, x)])
+        return rc, json.loads(capsys.readouterr().out)
+    fit = (1 << 24) - 1 - (203 - 20)
+    rc, r = run(rx_book(), '--kit', 196, '--kit-to-return', 7)
+    assert rc == 0 and r['program_RL'] == r['required_RL'] == 203 and not r['advisories']
+    rc, r = run(rx_book(), '--rl', 202)
+    assert rc == 0 and r['advisories']                               # advisory only
+    assert run(rx_book(turn=fit))[0] == 0
+    assert run(rx_book(turn=fit + 1))[0] == 1                        # one above the register
+    rc, r = run(rx_book())
+    assert rc == 0 and r['not_known'] == ['program RL (KIT issue)']
+    assert RN.main([str(p), '--rl', '804']) == 0                     # no book: not known, no default
+    r = json.loads(capsys.readouterr().out)
+    assert r['required_RL'] is None and r['not_known'] and r['longest_out_plus_return'] == 177
     d = json.loads(p.read_text())
     del d['latency']['lanes']['unit__s_7N_LP__seqhost']
     p.write_text(json.dumps(d))
-    assert run('--book', b, '--rl', 804) == 2
+    assert RN.main([str(p)]) == 2                                    # not a usable plan
 
 
 def test_svc_cross_check():

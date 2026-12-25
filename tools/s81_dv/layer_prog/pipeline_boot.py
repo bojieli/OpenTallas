@@ -196,22 +196,17 @@ def hbc_payload(context, booking, host_slots, nwords, ks_date):
                          dict(receiver_boot_capture_edge=commit,payload512=f'{header(1,commit,1,0):0128x}')])
 
 
-def check_rx_latency(bookings, booking, mu, root):
-    """RL of the real boot words against the last mu_rt this die receives (bound lane depths + the sending die's dates).
-
-    RL follows the program (KIT issue + fixed seqhost offset): a short RL needs a later KIT, never another RL word."""
+def rx_latency(bookings, booking, mu, root):
+    """(gaps, advisory record): RL of the real boot words against the last mu_rt this die receives.  RL is an output of the
+    program compiler (KIT issue + fixed seqhost offset), so only a need that does not fit the boot register is a gap."""
     from layer_prog import bound_ctl_lanes as BCL
-    bind, book = bookings.get('native_mu_bind_latency'), booking.get('native_mu_rx_book')
-    missing = [dict(cause=c) for c, x in (('native_MU_RX_bound_lane_depths_missing', bind),
-                                          ('native_MU_RX_return_path_book_missing', book)) if not x]
-    if missing:
-        return missing
-    bad = BCL.check_rx_window(BCL.mu_transport(BCL.load(Path(root) / bind)), book, mu['return_latency'])
-    if not bad:
-        return []
-    need = max(bad.values())
-    return [dict(cause='native_MU_return_latency_too_small', configured_RL=mu['return_latency'], required_RL=need,
-                 end_LPs=bad, required_KIT_issue=mu['required_KIT_issue'] + need - mu['return_latency'])]
+    bind = bookings.get('native_mu_bind_latency')
+    if not bind:
+        return [], dict(not_known=['native_mu_bind_latency (bound lane depths)'], advisories=[])
+    r = BCL.judge_return_latency(BCL.mu_transport(BCL.load(Path(root) / bind)), booking.get('native_mu_rx_book'),
+                                 mu['return_latency'])
+    return ([dict(cause='native_MU_return_latency_exceeds_boot_field', required_RL=r['required_RL'],
+                  field_bits=r['field_bits'], field_source=r['field_source'])] if r['fits'] is False else []), r
 
 
 def compile_pipeline(calendar, bookings, root, out):
@@ -227,7 +222,7 @@ def compile_pipeline(calendar, bookings, root, out):
         raise ValueError('release S81 requires all four actual TP ranks explicitly')
     expected = {(stage, user, p, rank) for stage in stages for user in slots
                 for p in range(6) for rank in bookings['tp_ranks']}
-    covered, coverage, compiled, gaps = set(), {}, [], []
+    covered, coverage, compiled, gaps, advisories = set(), {}, [], [], []
     root = Path(root)
     out = Path(out); out.mkdir(parents=True, exist_ok=False)
     from layer_prog.native_mu_calendar import bind_contract,check_job
@@ -313,7 +308,10 @@ def compile_pipeline(calendar, bookings, root, out):
                     gaps.extend(dict(p,job=index)for p in check_selected_consumer_copies(hwin,hwin_profile))
                 resource=(stage,slots[user]['copy'].get(stage,'A'),rank)
                 gaps.extend(dict(p,job=index)for p in check_consumer_book(hwin,booking.get('native_hwin_consumer_book'),resource))
-                gaps.extend(dict(p,job=index,resource=list(resource))for p in check_rx_latency(bookings,booking,mu,root))
+                stop,note=rx_latency(bookings,booking,mu,root)
+                gaps.extend(dict(p,job=index,resource=list(resource))for p in stop)
+                if note['advisories'] or note['not_known']:
+                    advisories.append(dict(note,job=index,resource=list(resource)))
             except (ValueError,KeyError,OSError,TypeError)as exc:
                 gaps.append(dict(job=index,cause='selected_native_MU_return_calendar_unqualified',detail=str(exc)))
         first_cmd = seq_ks + D.SEQ['job_to_age0'] + job['first_command_issue']
@@ -458,7 +456,7 @@ def compile_pipeline(calendar, bookings, root, out):
         calendar_source_sha256=calendar['checker']['source_sha256'],
         graph_positions=6, expected_stage_positions=len(expected), emitted=len(compiled),
         missing_stage_positions=[dict(stage=s,user=u,position_index=p,rank=r) for s,u,p,r in missing],
-        jobs=compiled, gaps=gaps, reset_boot_contract=reset_contract, head_root_boot_contract=head_boot, production_enabled=False,
+        jobs=compiled, gaps=gaps, MU_return_latency_advisories=advisories, reset_boot_contract=reset_contract, head_root_boot_contract=head_boot, production_enabled=False,
         full_token=False, full_pipeline_RTL=False,
         next='Execute emitted real HOST/KS packets on the selected receiver/issuer; bind missing native stages and lifecycle')
     (out/'manifest.json').write_text(json.dumps(result,indent=1)+'\n')
