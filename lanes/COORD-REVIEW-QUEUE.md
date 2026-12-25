@@ -106918,3 +106918,5 @@ intel3: ok
 - 2026-12-24 23:42 PST FLEET-FIX [FLEET-FIX -> COORD] epyc10 watch 07:42Z: MemAvailable 405 GB; containers HEAD merged DRC 0.0 GB (declared 120), pvec137455 0.0 GB (declared 64, class peak 195). No new job over 32 GB on epyc10 (COORD).
 - 2026-12-24 23:43 PST FLEET-FIX ALARM intel3 scratch2 free 104 GB at/below 105 GB warning (floor 100). No further inputs.
 - 2026-12-24 23:44 PST FLEET epyc13 hourly: dockerd D-state 0 of 220 threads; io PSI avg10=28.47 avg60=32.29; load 171.48
+- OPS-LANE 23:45 PST trend: epyc10 scratch2 132222 MB (floor 50 GB), epyc14 scratch2 171683 MB (floor 150 GB).
+- OPS-LANE 23:45 PST trend: intel3 scratch2 105896 MB.
