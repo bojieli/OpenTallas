@@ -1,4 +1,4 @@
-# written 2026-12-25T16:10:00Z rows 1419 counted 936 (S81 HEAD QC KV 847, of these signed 410) added since the last write 0
+# written 2026-12-25T16:40:00Z rows 1424 counted 936 (S81 HEAD QC KV 847, of these signed 410) added since the last write 5
 # COUNT: databases that must not lose their last copies. size_bytes = unpacked size from the archive index or the packet file, - if unknown or contradictory. Rewritten every 30 min by keeplist.py; rows are only added. Older than 60 min, or KEEP-DBS-ALERT.txt newer than this file: delete nothing. Paths from the archive index only. A database missing here is NOT proven free: ask its lane.
 odb_sha256	class	unit	source	index_paths	size_bytes
 bec3c91afb56a2b8964fa0bd018a90b281a19c61ee2b1a94ca7e502dda3e9cf6	COUNTED	S81/bk_sel__t2	STAGE1-TALLY.tsv	/home/ubuntu/signed-export-1114/s81/bk_sel__t2__ax_bec3c91afb/6_final.odb | /archive/opentallas-signed-1114/s81/bk_sel__t2__ax_bec3c91afb/6_final.odb	4573852206
@@ -959,6 +959,8 @@ cb96bc35ba6e8a313a7a82ff686614cb52e5d994bdc427010eb75c92f91f99b9	WAITING CANDIDA
 7e45396df30ab779864e9c473d7519fa837b503a76248dcafb02d39b2bff20a3	PACKET OR ITS BASE	S81/ot_s81dv_norm_finish	ARCHIVE-WAITING-1225.tsv		197472773
 3a8638e5aae11800ce6d76430cf4f7518d3bc02531d620adba72e63b637dc82e	PACKET OR ITS BASE	S81/ot_s81sl_xrt1	ARCHIVE-WAITING-1225.tsv		184884068
 622ffe3b922e05fbdb7b41eb27514615c46fa2c37c1f0c6fa2b5ceb86c6d5faf	PACKET OR ITS BASE	S81/ot_s81sl_xrt3	ARCHIVE-WAITING-1225.tsv		210030056
+e733c3d7abd220f42c36140f3f67941f9d7e660afa7bc71c875a29ee1b327107	CANDIDATE, BASE OR RECORD	QC/sle_fe_v2	ARCHIVE-WAITING-1225.tsv	/archive/opentallas-signed-1114/qwen_compute/sle_fe_v2__ax_e733c3d7ab/6_final.odb	2027576715
+957c6d475f3d0853a6a34b5743023062a50d186c92831fc9c342237f50076bcf	CANDIDATE, BASE OR RECORD	KV/kv3_hroot	ARCHIVE-WAITING-1225.tsv		-
 0cfa3044f7d86771aaba2331e550604f5bdaa61a32aa49f96af435c922b56144	CANDIDATE, BASE OR RECORD	KV/qkd_hr_core_order	FLEET-COUNTED-DBS-1225.tsv tally	/archive/opentallas-signed-1114/qwen_kvsys/qkd_hr_core_order/6_final.odb | /home/ubuntu/signed-export-1114/qwen_kvsys/qkd_hr_core_order/6_final.odb	310494624
 1b25be8d6c8abd06bc96a5ca28dd2fa01eec442280a3caa99a8cdee33c802902	PACKET OR ITS BASE	QC/slw_fe_v1__cl95cd1d0c	FLEET-COUNTED-DBS-1225.tsv tally	/home/ubuntu/signed-export-1114/qwen_compute/slw_fe_v1__cl95cd1d0c__ax_1b25be8d6c/6_final.odb | /archive/opentallas-signed-1114/qwen_compute/slw_fe_v1__cl95cd1d0c__ax_1b25be8d6c/6_final.odb	1857672292
 1bdf50fc52fc4a498796ef5a21ca6d0768dabecc546db5f212dd40581587696c	CANDIDATE, BASE OR RECORD	QC/sle_st_b_v1__pvc5a85fd4__pv38472fb8	FLEET-COUNTED-DBS-1225.tsv tally	/home/ubuntu/signed-export-1114/qwen_compute/sle_st_b_v1__pvc5a85fd4__pv38472fb8__ax_1bdf50fc52/6_final.odb | /archive/opentallas-signed-1114/qwen_compute/sle_st_b_v1__pvc5a85fd4__pv38472fb8__ax_1bdf50fc52/6_final.odb	1653315193
@@ -1139,12 +1141,14 @@ b96647ecbf70ee634db87edbb0cf8e48421f7f1b0a3910885abdaf25cea015ae	PACKET OR ITS B
 3d7336bf857b3e5374a3985582ec96845bdf6a4557eb079ab653f799cf1c9856	BASE OF A RUNNING REPAIR	QC/sle_fw_v3	KEEP-EXTRA-1225.tsv: base of a DRC repair, epyc8 sle_fw_v3_C		-
 7ef3c7ce125d102da90bd0030a08e09ab4adf807298b76a4a968f66a6b6a543d	PACKET OR ITS BASE	QC/sle_fw_v3	KEEP-EXTRA-1225.tsv: result of a DRC repair on 3d7336bf857b		-
 e08e92a876c53d02f0ee3113359ffb31d8bb2010d27da160e242f3f30e8198b9	BASE OF A RUNNING REPAIR	KV/kv3_hgi_v1__cl42bc8b12	KEEP-EXTRA-1225.tsv: base of a DRC repair, epyc8 KVHGI-cl42-rst		-
+ecc1b622ced40099435e9b41a225298a3edb54aa2d4a256bbc085e624cc81cff	BASE OF A RUNNING REPAIR	KV/kv3_hgi_v1__cl141fc26e	KEEP-EXTRA-1225.tsv: routed packet of KV-HUB-HGI, epyc13 KVHGI-cl141-eol, base of the hold and tap repair		-
+d4aad17ba0946e9431f0b1ded671508086046bb81999dfab95abe257cfa21b7c	BASE OF A RUNNING REPAIR	KV/kv3_hgi_v1__cl42bc8b12	KEEP-EXTRA-1225.tsv: base of a repair by KV-SIGN		-
+93be48b63b9d29ce9d2457978063b1285d0bf05e0557e2b801712c5c9713d42b	PACKET OR ITS BASE	QC/slw_st_b_v1__cl6357f1cc__pvffd43fdc	KEEP-EXTRA-1225.tsv: hold repair packet of QC-SIGN-B, epyc7 hold_pvffd		-
 de3812028c2646afcdc34d3763802e6be08d49e62c78c7001671668a0f1f5669	PACKET OR ITS BASE	ot_s81sl_xrt3	trim-packets old_db_sha256		-
 e921a5c69d254a43f3ce371b496a8d2ad1294a8ad9002579be7dfc9241c6617a	PACKET OR ITS BASE	ot_s81sl_xrt1	trim-packets old_db_sha256		-
 550451afc2a177cc3524ee6934303af179bf7930d85123e423fc36dc34ca9b91	PACKET OR ITS BASE	qkd_hr_phy_pad	trim-packets new_db_sha256		41370320
 18abdb7c68bb7afe5da9af6b7dad770093b7130dfff693129c04f10a1a86069b	CANDIDATE, BASE OR RECORD	qkd_ahub	pin dump pindump-KV-SIGN		-
 d0bc5a7cb1bb95cb65e0b62579976c516e1eb34f55ba5ff55e1a897e31e2f91f	CANDIDATE, BASE OR RECORD	qkd_ahub	pin dump pindump-KV-SIGN		-
-957c6d475f3d0853a6a34b5743023062a50d186c92831fc9c342237f50076bcf	CANDIDATE, BASE OR RECORD	kv3_hroot	pin dump pindump-KV-SIGN		-
 093324d68119e79607e956e0ac5394f152f30fa5f939611853589bab02464edb	CANDIDATE, BASE OR RECORD	coll_ft__cla4a25d77	pin dump pindump-1221	/home/ubuntu/signed-export-1114/qwen_compute/coll_ft__cla4a25d77__ax_093324d681/6_final.odb	939650665
 d3f4507c51663eb89be2b6ba24649fe5bfa7b318701e93bdb300670c0a1abb3b	CANDIDATE, BASE OR RECORD	sle_sc_v1__cl7479a5ec	pin dump pindump-1221		-
 5338e98bb97172aabff036db0422af0dbbccb7583d4bd3d8dcdf617f2aa960fb	CANDIDATE, BASE OR RECORD	glue	pin dump pindump-1221	/archive/opentallas-trials-1223/by-sha/53/5338e98bb97172aabff036db0422af0dbbccb7583d4bd3d8dcdf617f2aa960fb.odb	1592135730
@@ -1156,7 +1160,8 @@ d6d9fadcdb4a9548151c24e619cf59b35312a8539ea399c98d0c455c4f78e496	CANDIDATE, BASE
 360abf481a2cea91f21d8d3d92391d1e5810ee6f9c00ccfa6b2b1ec7bb4bca9b	CANDIDATE, BASE OR RECORD	sle_st_a_v1__cl989804f6__cl18eece69	pin dump pindump-1221	/home/ubuntu/signed-export-1114/qwen_compute/sle_st_a_v1__cl989804f6__cl18eece69__ax_360abf481a/6_final.odb	1015999450
 330d23dd4a9402787d2052716e8ee107634b30e962dd10b5f204d5a9ebff2a02	CANDIDATE, BASE OR RECORD	hd_tile	pin dump pindump-1221	/archive/opentallas-signed-1114/s81_head/hd_tile__ax_330d23dd4a/6_final.odb	543151369
 a406e9d44d815f9654c989b3eebb5fb0b07bc7f25c540510acedc2abb7c0d858	CANDIDATE, BASE OR RECORD	hd_tile	pin dump pindump-1221	/home/ubuntu/signed-export-1114/s81_head/hd_tile__ax_a406e9d44d/6_final.odb	542865857
-e733c3d7abd220f42c36140f3f67941f9d7e660afa7bc71c875a29ee1b327107	CANDIDATE, BASE OR RECORD	sle_fe_v2	pin dump pindump-QC-SIGN-A	/archive/opentallas-signed-1114/qwen_compute/sle_fe_v2__ax_e733c3d7ab/6_final.odb	2027576715
+caae5fdb6e10414c086b6f5992ac0531b3530e38f7ab64b15a87e4016ece2c05	CANDIDATE, BASE OR RECORD	qfd_tile_nk_a0c	pin dump pindump-QC-SIGN-B		-
+f4d18c64c5fbc1bf1f9ba62aa24b46996c61ee5da3a217e739b6a1cce96dbfa1	CANDIDATE, BASE OR RECORD	ot_s81sl_leaf__t60	pin dump pindump-S81-LEAF		-
 e74b36e142026b71e50c6376585836425b2f6ad8000f4fecb1bb664a68a2e764	CANDIDATE, BASE OR RECORD	dsdv_svc_sx_hrow	CANDIDATES-WAITING.tsv		-
 d189be184a94cde1c46e61087d18d45a5374f92e7700453bd2daa90657fb090c	CANDIDATE, BASE OR RECORD	dsdv_svc_sx_hrow	CANDIDATES-WAITING.tsv		-
 80cea504940235f38af1429eb56ae671cb989c777272d1a12d80d3c72b03c103	CANDIDATE, BASE OR RECORD	ot_s81sl_vn_b	CANDIDATES-WAITING.tsv		-
