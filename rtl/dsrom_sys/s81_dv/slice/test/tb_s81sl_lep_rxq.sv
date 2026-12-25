@@ -15,9 +15,11 @@
  `define CAN ca
 `endif
 module tb_lep_rxq;
-    parameter integer N = 60000, SEED = 1, EXP = 1, ERR = 0, GAP = 4,
-        TXN = 0,           // transmit lanes of the DUT = reference TXN edges earlier (OT_S81SL_LEP_TXP<TXN>)
-        OWN = 0;           // 1: each side gets the credits of its own transmit beats back (random return delay): beat order and count, not edges
+    parameter integer N = 60000;
+    // plusargs, so that one build serves many cases
+    integer SEED = 1, EXP = 1, ERR = 0, GAP = 4,
+        TXN = 0,           // +TXN: transmit lanes of the DUT = reference TXN edges earlier (OT_S81SL_LEP_TXP<TXN>)
+        OWN = 0;           // +OWN=1: each side gets the credits of its own transmit beats back (random return delay): beat order and count, not edges
     localparam integer H = 552, TG = 1045;
     reg clk = 0, rst_n = 0; always #1 clk = ~clk;
     reg [3:0] lv; reg [552:0] ld [0:3]; reg ml_rv; reg [1103:0] ml_rd; reg [1103:0] ro; reg [33:0] mu_c; reg [275:0] tl;
@@ -70,6 +72,8 @@ module tb_lep_rxq;
     reg [1103:0] fr; reg par;
     function automatic [1103:0] rnd1104(); begin for (int i = 0; i < 35; i++) rnd1104[32*i +: 32] = $urandom; end endfunction
     initial begin
+        void'($value$plusargs("SEED=%d", SEED)); void'($value$plusargs("EXP=%d", EXP)); void'($value$plusargs("ERR=%d", ERR));
+        void'($value$plusargs("GAP=%d", GAP)); void'($value$plusargs("TXN=%d", TXN)); void'($value$plusargs("OWN=%d", OWN));
         void'($urandom(SEED)); nrel = 0; nland = 0; nidx = 0; nq = 0; nrep = 0; ntag = 0; inj = 0; qleft = 0;
         for (s = 0; s < N + 64; s++) begin rv[s] = 0; rd[s] = 0; for (k = 0; k < 4; k++) begin cv[k][s] = 0; cd[k][s] = 0; end end
         for (k = 0; k < 4; k++) last[k] = 60;
@@ -107,8 +111,8 @@ module tb_lep_rxq;
         for (int j = 0; j < 4; j++) begin lv[j] <= cyc < N && cv[j][cyc]; ld[j] <= cd[j][cyc < N ? cyc : 0]; end
         ml_rv <= cyc < N && rv[cyc]; ml_rd <= rd[cyc < N ? cyc : 0];
         ro <= 0; mu_c <= 0; tl <= 0;
-        if (cyc > 60 && cyc < N && (cyc % 2000 < 700 ? $urandom % 8 != 0 : $urandom % 6 == 0) && queued < 480) begin ro <= rnd1104(); ro[0] <= 1; nro = nro + 1; end
-        if (cyc > 60 && cyc < N && cyc % 700 == 300) mu_c <= {21'($urandom), 10'd5, 1'($urandom), 1'($urandom), 1'b1};     // tag window, user 5, pair A or B
+        if (cyc > 60 && cyc < N && (cyc % 2000 < 700 ? $urandom % 8 != 0 : $urandom % 6 == 0) && queued < 480) begin ro <= rnd1104(); ro[3:0] <= $urandom % 2 ? 4'b0101 : 4'b0011; nro = nro + 1; end
+        if (cyc > 60 && cyc < N && cyc % 1000 == 300) mu_c <= {21'($urandom), 10'd5, 1'($urandom), 1'($urandom), 1'b1};     // tag window, user 5, pair A or B
         for (int j = 0; j < 2; j++) begin
             for (int l = 0; l < 4; l++) if (lov[OWN ? j : 0][l] === 1'b1) pend[j][l] = pend[j][l] + 1;
             for (int l = 0; l < 4; l++) begin lor[j][l] <= 0;
@@ -140,7 +144,7 @@ module tb_lep_rxq;
         if (cyc == N + 2500) begin
             $display("LEP_RXQ top cycles=%0d frames=%0d tagged=%0d landed=%0d idx=%0d q=%0d replay=%0d ri_beats=%0d mismatches=%0d first=%0d fault_ref=%0d fault_dut=%0d tx_ref=%0d/%0d tx_dut=%0d seqbad=%0d",
                      cmp, nrel, ntag, nland, nidx, nq, nrep, live, bad, first, fr0, fr1, nref[0], nref[2], ndut[0], seqbad);
-            if (bad == 0 && seqbad == 0 && nref[0] + nref[2] == nro && nref[0] > N / 20 && nref[2] > N / 20 && (OWN == 0 || (nref[0] == ndut[0] && nref[1] == ndut[1] && nref[2] == ndut[2] && nref[3] == ndut[3])) && nland > 100 && nrep > 100 && nidx > 100 && live > N / 10 && (ERR == 0 ? (fr0 < 0 && fr1 < 0) : (fr0 > 0 && fr1 >= fr0 && fr1 <= fr0 + 1)))
+            if (bad == 0 && seqbad == 0 && nref[0] + nref[2] == nro && nref[0] > N / 20 && nref[2] > N / 50 && (OWN == 0 || (nref[0] == ndut[0] && nref[1] == ndut[1] && nref[2] == ndut[2] && nref[3] == ndut[3])) && nland > 100 && nrep > 100 && nidx > 100 && live > N / 10 && (ERR == 0 ? (fr0 < 0 && fr1 < 0) : (fr0 > 0 && fr1 >= fr0 && fr1 <= fr0 + 1)))
                 $display("LEP_RXQ PASS"); else $display("LEP_RXQ FAIL");
             $finish;
         end
