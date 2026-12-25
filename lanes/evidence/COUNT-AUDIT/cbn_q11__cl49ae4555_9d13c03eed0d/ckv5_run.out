@@ -1,0 +1,19 @@
+ot-run: DRAIN: localhost DRAINING (131 of 140 GB scratch free): --dir /srv/opentallas-scratch2/claude/private/QC-SIGN-B/ckv5/cbn_q11__cl49ae4555 already holds data there, the job may run there
+ot-run: localhost      admits   183 GB (avail 312, reserve 0, fresh 0, peak 55.1, headroom 0, waiters 4/120 GB, oldest 0.0 h) load 82/112 running 16 disk 131 GB 
+ot-run: io pressure full avg60: localhost 0.0 %
+ot-run: -> localhost (will queue: admits 183 GB < 16 GB)
+ot-run: rt pinned for this unit: OT_TOOLSTALE_RT=/srv/opentallas-scratch2/claude/rt/50ed13b1ab68 (current; TOOLSTALE reference for the whole run)
+ot-heavy: waiting for memory on tolerant-swine: SIMPLE_PEAK: MemAvailable 80 - 128 headroom - 0 expected growth of 16 running [stage peaks 0 GB over 0 build procs] (x0) - 0 unstarted = -48 GB vs expected peak 16 GB of class 'ckv#.sh:cbn_q#__cl#' (p90 of its completed runs, else the request), admissible 0 GB [avail=312 grow=0 ledger=231 class=ordinary]
+ot-heavy: admitted on tolerant-swine as oth-ubuntu-1634927-1798222426 after 43 s
+PINS cbn_q11__cl49ae4555 [[315.372,647.772,315.396,648.252],[315.324,1883.292,315.348,1883.772],[920.172,647.772,920.196,648.252],[920.172,1883.292,920.196,1883.772]]
+CLIP 3 window 0 real V5 moved 0 shapes at pin per layer [(19, 1), (13, 0), (1, 0), (100, 0), (17, 0), (88, 0), (11, 0), (2, 0), (16, 0), (18, 0), (12, 0), (10, 0), (7, 0), (20, 1), (21, 1), (50, 1), (40, 0), (45, 0), (30, 1), (35, 0), (25, 0), (235, 1), (50, 1), (60, 4), (55, 2), (70, 0), (65, 0), (70, 0)]
+CLIP 3 window 0 ctl V5 moved 2 shapes at pin per layer [(19, 1), (13, 0), (1, 0), (100, 0), (17, 0), (88, 0), (11, 0), (2, 0), (16, 0), (18, 0), (12, 0), (10, 0), (7, 0), (20, 1), (21, 1), (50, 1), (40, 0), (45, 0), (30, 1), (35, 0), (25, 0), (235, 1), (50, 1), (60, 4), (55, 2), (70, 0), (65, 0), (70, 0)]
+CLIP 1 window 1 real V5 moved 0 shapes at pin per layer [(19, 1), (13, 0), (1, 0), (100, 0), (17, 0), (88, 0), (11, 0), (2, 0), (16, 0), (18, 0), (12, 0), (10, 0), (7, 0), (20, 1), (21, 1), (50, 1), (40, 0), (45, 0), (30, 1), (35, 0), (25, 0), (235, 1), (50, 1), (60, 4), (55, 2), (70, 0), (65, 0), (70, 0)]
+CLIP 1 window 1 ctl V5 moved 2 shapes at pin per layer [(19, 1), (13, 0), (1, 0), (100, 0), (17, 0), (88, 0), (11, 0), (2, 0), (16, 0), (18, 0), (12, 0), (10, 0), (7, 0), (20, 1), (21, 1), (50, 1), (40, 0), (45, 0), (30, 1), (35, 0), (25, 0), (235, 1), (50, 1), (60, 4), (55, 2), (70, 0), (65, 0), (70, 0)]
+CLIP 0 window 2 real V5 moved 0 shapes at pin per layer [(19, 1), (13, 0), (1, 0), (100, 0), (17, 0), (88, 0), (11, 0), (2, 0), (16, 0), (18, 0), (12, 0), (10, 0), (7, 0), (20, 1), (21, 1), (50, 1), (40, 0), (45, 0), (30, 1), (35, 0), (25, 0), (235, 1), (50, 1), (60, 4), (55, 2), (70, 0), (65, 0), (70, 0)]
+CLIP 0 window 2 ctl V5 moved 2 shapes at pin per layer [(19, 1), (13, 0), (1, 0), (100, 0), (17, 0), (88, 0), (11, 0), (2, 0), (16, 0), (18, 0), (12, 0), (10, 0), (7, 0), (20, 1), (21, 1), (50, 1), (40, 0), (45, 0), (30, 1), (35, 0), (25, 0), (235, 1), (50, 1), (60, 4), (55, 2), (70, 0), (65, 0), (70, 0)]
+CLIP 2 window 3 real V5 moved 0 shapes at pin per layer [(19, 1), (13, 0), (1, 0), (100, 0), (17, 0), (88, 0), (11, 0), (2, 0), (16, 0), (18, 0), (12, 0), (10, 0), (7, 0), (20, 1), (21, 1), (50, 1), (40, 0), (45, 0), (30, 1), (35, 0), (25, 0), (235, 1), (50, 1), (60, 4), (55, 2), (70, 0), (65, 0), (70, 0)]
+CLIP 2 window 3 ctl V5 moved 2 shapes at pin per layer [(19, 1), (13, 0), (1, 0), (100, 0), (17, 0), (88, 0), (11, 0), (2, 0), (16, 0), (18, 0), (12, 0), (10, 0), (7, 0), (20, 1), (21, 1), (50, 1), (40, 0), (45, 0), (30, 1), (35, 0), (25, 0), (235, 1), (50, 1), (60, 4), (55, 2), (70, 0), (65, 0), (70, 0)]
+CKV5 {"pins": 4, "real_platform": {"V5.M6.AUX.2": 8}, "real_corrected": {}, "control_corrected": {"V5.AUX.1V5.AUX.1 : V5 must be inside M5 and M6": 8, "V5.M6.AUX.2": 8}, "verdict": "PASS"}
+CKV5END
+ot-run: RAN on localhost (unit oth-ubuntu-1634927-1798222426): exit 0
