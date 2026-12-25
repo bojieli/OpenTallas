@@ -677,36 +677,22 @@ TAP_PIN_PG_GAP_OVERRIDE = None
 
 
 def die_m8_stripes(P):
-    """sorted (y0, y1, x0, x1) of every die M8 PG stripe: the die grid (pg_stripes) and the grids of die.pg.domains"""
-    out = [(b, d, a, c) for L, a, b, c, d in pg_stripes(P) if L == "M8"]
-    for dom in (P.die.get("pg", {}).get("domains") or []):
-        rx0, ry0, rx1, ry1 = dom["rect_um"]
-        import pg_regions
-        dom_out = []
-        for g in pg_regions.stack13_rows(P.die, dom.get("grid", [])):
-            if g["layer"] != "M8":
-                continue
-            k = max(1, len(g.get("nets", ["VDD", "VSS"])))
-            pos = ry0 + g["offset_um"]
-            while pos < ry1:
-                for j in range(k):
-                    c = pos + j * g["pitch_um"] / k
-                    if c - g["width_um"] / 2 < ry1:
-                        dom_out.append((c - g["width_um"] / 2, min(ry1, c + g["width_um"] / 2), rx0, rx1))
-                pos += g["pitch_um"]
-        # die.pg.domains[].gaps_um (pg_regions.gap_cuts, same cut as the PDN script): the domain's M8 stripes lose the gap's x extent
-        for gp in ([] if pg_regions.no_die_m8m9(P.die) else dom.get("gaps_um") or []):
-            if gp["layer"] != "M8":
-                continue
-            gr = gp["rect_um"]
-            cut = []
-            for y0, y1, x0, x1 in dom_out:
-                if y1 > gr[1] and y0 < gr[3]:
-                    cut += [(y0, y1, a, b) for a, b in pg_regions.cut_span(x0, x1, gr[0], gr[2])]
-                else:
-                    cut.append((y0, y1, x0, x1))
-            dom_out = cut
-        out += dom_out
+    """sorted (y0, y1, x0, x1) of every die M8 PG stripe.  A plan without die.pg.domains: the die grid (pg_stripes).  A plan with domains: the
+    pdngen model of the real PDN script (pg_regions.model_rects, the ONE PDN RULE): the domain stripes sit on the DIE lattice (offset + n*pitch/2
+    from the die origin, not from the domain's lower edge), the die grid exists only outside the domain regions (pg_regions.regions), and a stripe
+    end on an inner region edge is trimmed to its last same-net crossing, and die.pg.domains[].gaps_um is cut (model_rects), so model and PDN cannot differ."""
+    import pg_regions
+    if not (P.die.get("pg", {}).get("domains") or []):
+        return sorted((b, d, a, c) for L, a, b, c, d in pg_stripes(P) if L == "M8")
+    die = dict(P.die, outline_um=[P.W, P.H])
+    # a stripe the die grid already had keeps the float values pg_stripes gave it (pos += pitch drifts by ~1e-9 um at 25 mm): tap_pin_pg_clear
+    # decides exact 0.16 um clearances with a 1e-9 tolerance, so re-deriving the same metal from integer dbu would flip taps that sit on that edge
+    keep = {tuple(round(v, 6) for v in t): t for t in ((b, d, a, c) for L, a, b, c, d in pg_stripes(P) if L == "M8")}
+    out = []
+    for _n, L, x0, y0, x1, y1 in pg_regions.model_rects(die):
+        if L == "M8":
+            t = (y0 / pg_regions.DBU, y1 / pg_regions.DBU, x0 / pg_regions.DBU, x1 / pg_regions.DBU)
+            out.append(keep.get(tuple(round(v, 6) for v in t), t))
     return sorted(out)
 
 

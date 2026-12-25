@@ -108,7 +108,7 @@ class SelectedAsbuiltTest(unittest.TestCase):
                 self.assertEqual(result['streamer'],'ot_s81sl_xs4')
                 self.assertEqual(result['streamer_added_capture_edges'],1)
                 self.assertEqual(result['source_sha256']['rtl/xs4.sv'],
-                                 'e4abe48244d7f68f239766212f6c4e98fd255eab30350be3dbb11db890295ccf')
+                                 '6c4c06874f47ab0496be2297a890b77ea8466165133eb94ba38b8e243141cefc')
                 self.assertEqual(result['streamer_added_output_edges'],0)
                 for flag in ('OT_S81SL_XS4_NARROW', '+define+OT_S81SL_XS4_NARROW'):
                     with self.subTest(narrow=flag):
@@ -193,8 +193,13 @@ class SelectedAsbuiltTest(unittest.TestCase):
                     r = run(*flags)
                     self.assertEqual((r['streamer'], r['streamer_added_capture_edges'], r['streamer_added_output_edges']),
                                      ('ot_s81sl_xs', 0, edges))
+            for a in range(1, 7):
+                self.assertEqual(run(f'OT_S81SL_XS_XBPIPE{a}')['streamer_added_output_edges'], a + 2)
+                self.assertEqual(run(f'OT_S81SL_XS_XBPIPE{a}', 'OT_S81SL_XS_RDHOP3')['streamer_added_output_edges'], a + 5)
+            with self.assertRaisesRegex(ValueError, 'RDHOP needs'):
+                run('OT_S81SL_XS_RDHOP3')
             for flags in (('OT_S81SL_XS_XBPIPE',), ('OT_S81SL_XS_XBPIPE=2',), ('OT_S81SL_XS_XBPIPE1', 'OT_S81SL_XS_XBPIPE2'),
-                          ('OT_S81SL_XS_XBPIPE3',)):
+                          ('OT_S81SL_XS_XBPIPE7',), ('OT_S81SL_XS_XBPIPE2', 'OT_S81SL_XS_RDHOP')):
                 with self.subTest(refused=flags), self.assertRaisesRegex(ValueError, 'need exactly one of'):
                     run(*flags)
             with self.assertRaisesRegex(ValueError, 'test-only'):
@@ -202,5 +207,47 @@ class SelectedAsbuiltTest(unittest.TestCase):
             selected.write_text('module ot_s81sl_xs; endmodule\n')
             with self.assertRaisesRegex(ValueError, 'has no XBPIPE form'):
                 run('OT_S81SL_XS_XBPIPE2')
+
+    def test_xs4_stages_from_defines_and_from_the_slice_own_plan_row(self):
+        """XBPIPE<A> / RDHOP<H> on ot_s81sl_xs4: priced per slice from the plan row the bind names, refused where they do nothing"""
+        with tempfile.TemporaryDirectory() as d:
+            root = Path(d); path, spec = self.fixture(root)
+            actual = Path(__file__).resolve().parents[2] / 'rtl/dsrom_sys/s81_dv/slice/ot_s81sl_xs4.sv'
+            kids = root / 'rtl/children.sv'
+            kids.write_text(kids.read_text().replace('module ot_s81sl_xs; endmodule\n', '').replace('ot_s81sl_xs u_s', 'ot_s81sl_xs4 u_s'))
+            for f in root.rglob('*.sv'):
+                f.write_text(f.read_text().replace('ot_s81sl_xs u_s', 'ot_s81sl_xs4 u_s'))
+            selected = root / 'rtl/xs4.sv'; selected.write_bytes(actual.read_bytes())
+            spec['files'].append('rtl/xs4.sv')
+            die = SimpleNamespace(inst={s: dict(master='ot_s81sl_slice', params='') for s in ('u_s_1N', 'u_s_2N')})
+            bound = root / 'bound'; bound.mkdir()
+
+            def run(slice_inst, *flags, rows=None):
+                spec['defines'] = ['ACTUAL', *flags]; path.write_text(json.dumps(spec))
+                env = {'OT_S81_SELECTED_ASBUILT_MANIFEST': str(path), 'OT_S81_SELECTED_DEFINES': ','.join(spec['defines'])}
+                if rows is not None:
+                    plan = root / 'plan.json'
+                    plan.write_text(json.dumps(dict(partition_types={t: dict(verilog_defines=v) for t, v in rows.items()},
+                                                    partitions=[dict(name=f's_{t}_C', type=t) for t in rows])))
+                    (bound / 'provenance_bind.json').write_text(json.dumps(dict(provenance=dict(plan=str(plan)))))
+                    env['OT_BOUND_DATA'] = str(bound)
+                with patch.dict(os.environ, env):
+                    r = resolve(die, slice_inst, root)
+                self.assertEqual((r['streamer'], r['streamer_added_capture_edges']), ('ot_s81sl_xs4', 1))
+                return r['streamer_added_output_edges']
+            for a in range(1, 7):
+                self.assertEqual(run('u_s_1N', f'OT_S81SL_XS_XBPIPE{a}'), 2 + a)
+                self.assertEqual(run('u_s_1N', f'OT_S81SL_XS_XBPIPE{a}', 'OT_S81SL_XS4_NARROW'), 10 + a)
+            self.assertEqual(run('u_s_1N', 'OT_S81SL_XS_XBPIPE4', 'OT_S81SL_XS_RDHOP5'), 11)
+            rows = {'1N': ['OT_S81SL_XS_XBPIPE4', 'OT_S81SL_XS_RDHOP2'], '2N': ['OT_OTHER']}
+            self.assertEqual((run('u_s_1N', rows=rows), run('u_s_2N', rows=rows)), (8, 0))
+            for flags, msg in ((('OT_S81SL_XS_RDHOP2',), 'RDHOP needs'), (('OT_S81SL_XS_XBPIPE2', 'OT_S81SL_XS4_PHOP=2'), 'excludes'),
+                               (('OT_S81SL_XS_XBPIPE7',), 'need exactly one of'), (('OT_S81SL_XS_XBPIPE2', 'OT_S81SL_XS4_XOUT1'), 'no bench receipt')):
+                with self.subTest(refused=flags), self.assertRaisesRegex(ValueError, msg):
+                    run('u_s_1N', *flags)
+            run('u_s_1N', rows=rows); (root / 'plan.json').unlink()
+            with patch.dict(os.environ, {'OT_S81_SELECTED_ASBUILT_MANIFEST': str(path), 'OT_S81_SELECTED_DEFINES': 'ACTUAL',
+                                         'OT_BOUND_DATA': str(bound)}), self.assertRaisesRegex(ValueError, 'plan of the bind not found'):
+                resolve(die, 'u_s_1N', root)
 
 if __name__=='__main__':unittest.main()
