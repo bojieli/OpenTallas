@@ -854,7 +854,8 @@ module ot_s81dv_xfin #(
     // fault is three hops whatever DLV is, up to 2,466 um in the S81 slice rows.  The stages have no clear; the window that hides the
     // previous job's faults (go_c .. go_f) stays at flt and lasts FLV cycles longer (g_flv.wq), and it is closed out of reset until
     // the stages are flushed.  Only the finish cores' faults leave FLV cycles later; rb_*, e_*, the ring, xf / eflt / tbad and every clear keep their dates.
-    // A job's last core fault must rise at least FLV + 1 cycles before the next go_c, or the window hides it for good.
+    // A job's last core fault must rise at least FLV + 1 cycles before the next go reaches this block, or the window hides it for good (16-core
+    // bench: a fault raised with the last ENG result needs go distance last total + 8 with DLV5, ECQ and FLV5).  layer_prog/xfin_go.py checks it.
     // Needs FLR = 1.  Bare define OT_S81DV_XF_FLV1 .. 8, same value in all slices.
 `ifdef OT_S81DV_XF_FLV8
     parameter integer FLV = 8,
