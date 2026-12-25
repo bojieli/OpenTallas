@@ -107110,3 +107110,4 @@ intel3: ok
 - 2026-12-25 00:20 PST FLEET epyc14 scratch2 free 100 GB (< 150): fleet floor alarm
 - OPS-LANE 00:21 PST trend: intel3 scratch2 86177 MB.
 - OPS-LANE 00:21 PST trend: epyc10 scratch2 100879 MB (floor 50 GB), epyc14 scratch2 98787 MB (floor 150 GB).
+- 2026-12-25 00:22 PST DIED [SVC-LO-B] ot-run otrun-civil-redfish-3626938 on civil-redfish: rc=78 after 4 s, ended 08:22:31, log /srv/opentallas-scratch2/claude/SVC-LO-T2T5/stj_t5_t24.log, cmd: --mem 24 --threads 2 --hosts epyc10 --strict-host --dir /srv/opentallas-scratch2/claude/SVC-LO-T2T5 -- bash /srv/opentallas-scratch2/claude/ | class=NOT-RUN cause=NOT-RUN SETUP: NOT-RUN SETUP missing input /srv/opentallas-scratch2/claude/SVC-LO-T2T5/stj_t5_t24
