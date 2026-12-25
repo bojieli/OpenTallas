@@ -197,9 +197,15 @@ module ot_s81hd_lep0N_io #(parameter integer PIN=1, parameter integer POUT=1, pa
   .lepk_ox(lepk_ox),.ctrl_ox(ctrl_ox),.fault_ox(fault_ox),.lepk_o0(lepk_o0),.ctrl_o0(ctrl_o0),.fault_o0(fault_o0));
 endmodule
 
+// ot_s81hd_lep0N_lk: transparent-low lockup latch (same form as gen_rtl ot_dp_lk; own name so that a bind-emitted ot_dp_lk cannot collide)
+(* keep_hierarchy, keep *)
+module ot_s81hd_lep0N_lk #(parameter integer W=1)(input wire clk,input wire[W-1:0]d,output reg[W-1:0]q);
+ always @(*) if(!clk) q=d;
+endmodule
 module ot_s81hd_lep0N_rgn #(parameter integer K=0, parameter [0:0] CHB=1'b1, parameter integer KCRED=12,
  parameter integer IDX_EN=0, parameter [15:0] TXI=16'h0000, parameter integer RXH=0,
- parameter integer KT=0, parameter integer KQ=0, parameter integer KR=0, parameter integer RA=0, parameter integer RV=0)(
+ parameter integer KT=0, parameter integer KQ=0, parameter integer KR=0, parameter integer RA=0, parameter integer RV=0,
+ parameter integer LKP=0)(  // LKP=1: transparent-low lockup latch on the pair data inputs (+0 cycles, HEAD-REBUILD 12-25)
  input wire ck,rst_n,
  input wire[513:0]coll_i,output wire[511:0]coll_o,
  input wire[573:0]h2r,                                // {tx_wd, tx_pg, tx_psh, rkir, rkrx} from the hub
@@ -224,10 +230,19 @@ module ot_s81hd_lep0N_rgn #(parameter integer K=0, parameter [0:0] CHB=1'b1, par
   .rst_nv(k_rst[KT+KQ+:(RA>0?RA:1)]),.d({pkid,pkf,pkiv}),.q({rkid,rkf,rkiv}));
  ot_s81hd_lep_pipe_o #(.W(2),.WC(2),.N(RA),.J0(KR-RA),.RV(RV))g_rxr(.ck(ck),.rst_n(rst_n),
   .rst_nv(k_rst[KT+KQ+KR+(RA>0?KR-RA:0)+:(RA>0?RA:1)]),.d({rkir,rkrx}),.q({pkir,pkrx}));
+ // LKP: the pair library books its internal clock insertion as input hold (FF 376-495 ps).  A latch that is transparent while ck is low
+ // releases new data only after the falling edge; at the rising edge the pair samples the same value as without the latch.
+ wire lkv,lkir,lkrx;wire[552:0]lkd;wire[513:0]lkc;
+ generate if(LKP!=0)begin:g_lkp
+  ot_s81hd_lep0N_lk #(.W(1+553+1+1))u_lk_k(.clk(ck),.d({pkv,pkd,pkir,pkrx}),.q({lkv,lkd,lkir,lkrx}));
+  ot_s81hd_lep0N_lk #(.W(514))u_lk_c(.clk(ck),.d(coll_i),.q(lkc));
+ end else begin:g_nolk
+  assign {lkv,lkd,lkir,lkrx}={pkv,pkd,pkir,pkrx};assign lkc=coll_i;
+ end endgenerate
  ot_s81hd_lep_pair #(.CHB(CHB),.KCRED(KCRED))u_pair(.clk(ck),.rst_n(rst_n),
-  .k_lo_v(pkv),.k_lo_r(pkr),.k_lo_d(pkd),
-  .k_li_v(pkiv),.k_li_r(pkir),.k_li_d(pkid),
-  .k_rxv(pkrx),.k_flt(pkf),.coll_i(coll_i),.coll_o(coll_o));
+  .k_lo_v(lkv),.k_lo_r(pkr),.k_lo_d(lkd),
+  .k_li_v(pkiv),.k_li_r(lkir),.k_li_d(pkid),
+  .k_rxv(lkrx),.k_flt(pkf),.coll_i(lkc),.coll_o(coll_o));
 `ifndef SYNTHESIS
  initial if(RA>KR || KT+KQ+2*KR>16)$fatal(1,"rgn: RA <= KR, at most 16 K stage leaves");
 `endif
