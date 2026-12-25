@@ -11443,3 +11443,10 @@
 - 2026-12-25 11:49 PST FLEET-FIX DISKWATCH epyc8 /srv/opentallas-scratch2 free 52 GB (< 60). Biggest writers (10 s): $mb $x pid $pid $(tr 0   < /proc/$pid/cmdline 2>/dev/null | cut -c1-120);
 - 2026-12-25 11:50 PST FLEET epyc14 scratch2 free 92 GB (< 150): fleet floor alarm
 - 2026-12-25 11:53 PST FLEET epyc13 hourly: dockerd D-state 1 of 220 threads; io PSI avg10=35.82 avg60=29.77; load 100.84
+- 2026-12-25 11:55 PST FLEET coord-tree watch (reset/checkout/stash/ref event on the hub ~/coord worktree): 7 new line(s) in /home/ubuntu/.local/state/coord-ref-updates.log: 2026-12-25 11:35:33 ref=refs/heads/coord/state old=c1459b7abd93 new=0b3f15edbad7 user=ubuntu cwd=/home/ubuntu/coord chain: <- [59304 /usr/bin/git commit -q -m COUNT: copies table corrected (delete manifests no longer read as copies; folders removed by the cleaner taken out)
+  
+  Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+  -- lanes/evidence/COUNT-AUDIT/HASH-44-SIGNED-1225.tsv lanes/evidence/COUNT-AUDIT/COPIES-847-1225.tsv ] <- [58759 /bin/bash bin/coord-commit.sh COUNT: copies table corrected (delete manifests no longer read as copies; folders removed by the cleaner taken out)
+  
+  Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+  lanes/evidence/COUNT-AUDIT/HASH-44-SIGNED-1225.tsv lanes/evidence/COUNT-AUDIT/COPIES-847-1225.tsv ] <- [5293 bash -s ] <- [5274 sshd-session: ubuntu@notty               ] <- [4431 sshd-session: ubuntu [priv]              ] <- [64535 sshd: /usr/sbin/sshd -D [listener] 1 of 200-500 startups ]
