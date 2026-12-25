@@ -92,7 +92,7 @@ module tb_hub_lanes;
    for(j=0;j<4;j=j+1)v[13+4*p+j]=mx-(H[p]+TD[p]+JG[p]+RH[4*p+j]+F6);
    for(i=0;i<16;i=i+1)if((i/4)%2==p)begin VB[i]=H[p]+TD[p]-RQ[i]-VP[i];EL[i]=($test$plusargs("longe"))?rnd(1,30):rnd(130,220);v[21+i]=H[p]+TD[p]-F8-EL[i];v[37+i]=H[p]-(RQ[i]+VP[i]+RL[i]+F6);end end
   TT=mx-(H[0]+TD[0]+JG[0])+6+TX;
-  for(i=0;i<NF;i=i+1)if(v[i]<0||v[i]>511||(i>=13&&i<21&&v[i]>63)||(i>=37&&v[i]>63)||(i>=21&&i<37&&v[i]>511))begin $display("HUB_LANES RANGE seed=%0d field %0d = %0d",seed,i,v[i]);$finish;end
+  for(i=0;i<NF;i=i+1)if(v[i]<0||v[i]>511||(i>=13&&i<21&&v[i]>63)||(i>=37&&i<53&&v[i]>63)||(i>=21&&i<37&&v[i]>511))begin $display("HUB_LANES RANGE seed=%0d field %0d = %0d",seed,i,v[i]);$finish;end
   if(fi>=0)begin if(v[fi]+fd<0)fd=-fd;v[fi]=v[fi]+fd;end
   repeat(8)@(negedge ck);por_n=1;repeat(8)@(negedge ck);
   for(j=0;j<96;j=j+1)begin i=(j==od)?j+1:(j==od+1&&od>=0)?j-1:j;   // +ord=N: words N and N + 1 swapped
