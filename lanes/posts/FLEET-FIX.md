@@ -4994,3 +4994,14 @@
   73 min | SIGN-QC-QFD-OWN | .. | asked $(hostname | declared 16 -> keep (?) | client-blocked run.sh | admits now: epyc14,epyc8,intel3,epyc9
   34 min | KV-TIME-SIGN | ../srv/opentallas-scratch2/claude/KV-TIME-SIGN | asked epyc10 | declared 75 -> keep (?) | gate@epyc10 ot-heavy: BLOCKED 30 min on civil-redfish by memory: SIMPLE_PEAK: MemAvailable 66 - 48 hea | admits now: epyc14,epyc8,intel3,epyc9
   16 min | DRC-TRUTH-POOL | ..h2/claude/DRC-TRUTH-POOL/hd_st_turn-a627f983e54b | asked epyc10 | declared 48 -> 38 (drc_truth) | gate@epyc10 ot-heavy: BLOCKED 10 min on civil-redfish by memory: SIMPLE_PEAK: MemAvailable 68 - 48 hea | admits now: epyc14,epyc8,intel3,epyc9
+- 2026-12-24 18:30 PST FLEET-FIX HOST TABLE 02:30Z (from ot-run --status; read before submitting: existing lane folders only on DRAINING hosts; no kits/binds/routes on intel2 until its scratch2 > 200 GB)
+  | host | admits memory | waiters | scratch2 | new folders |
+  |---|---|---|---|---|
+  | intel2 | 144 GB | 0 | 141 GB free | new folders ok |
+  | epyc7 | 30 GB | 0 | 135 GB free | new folders ok |
+  | epyc8 | 346 GB | 1 (35 GB, oldest 0.0 h) | 141 GB free | new folders ok |
+  | epyc9 | 233 GB | 0 | 284 GB free | new folders ok |
+  | epyc10 | 0 GB | 4 (139 GB, oldest 0.7 h) | 238 GB free | new folders ok |
+  | epyc13 | 193 GB | 0 | 234 GB free | new folders ok |
+  | epyc14 | 189 GB | 0 | 183 GB free | new folders ok |
+  | intel3 | 169 GB | 0 | 157 GB free | new folders ok |
