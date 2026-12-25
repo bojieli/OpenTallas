@@ -86454,3 +86454,15 @@ intel3: ok
 - 2026-12-25 14:55 PST FLEET epyc13 hourly: dockerd D-state 0 of 220 threads; io PSI avg10=0.00 avg60=0.28; load 9.76
 - OPS-LANE 14:56 PST trend: intel3 scratch2 138277 MB.
 - 2026-12-25 14:57 PST [PLACE-S81-LEAF watch] LIVE
+- OPS-LANE 14:58 PST trend: epyc10 scratch2 191222 MB (floor 50 GB), epyc14 scratch2 184785 MB (floor 150 GB).
+- 2026-12-25 14:58 PST FLEET-FIX HOST TABLE 22:58Z (from ot-run --status; read before submitting: existing lane folders only on DRAINING hosts; no kits/binds/routes on intel2 until its scratch2 > 200 GB)
+  | host | admits memory | waiters | scratch2 | new folders |
+  |---|---|---|---|---|
+  | intel2 | 384 GB | 0 | 145 GB free | new folders ok |
+  | epyc7 | 443 GB | 0 | 99 GB free | new job folders REFUSED (DRAINING) |
+  | epyc8 | 479 GB | 0 | 91 GB free | new folders ok |
+  | epyc9 | 460 GB | 0 | 148 GB free | new job folders REFUSED (DRAINING) |
+  | epyc10 | 638 GB | 0 | 186 GB free | new folders ok |
+  | epyc13 | 558 GB | 0 | 104 GB free | new job folders REFUSED (DRAINING) |
+  | epyc14 | 671 GB | 0 | 180 GB free | new folders ok |
+  | intel3 | 641 GB | 0 | 135 GB free | new job folders REFUSED (DRAINING) |
