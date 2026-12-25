@@ -95,14 +95,52 @@ def _near(islands, b=100000, m=20000):
     return get
 
 
+def _on(m, p):
+    return m[2] - 20 <= p[0] <= m[4] + 20 and m[3] - 20 <= p[1] <= m[5] + 20
+
+
+def check_cells(islands, cells):
+    """cells [(name, x0, y0, x1, y1, orientation, core cell, well tap)] -> [finding]: every core cell inside one island, on its row lattice, right way
+    up (a wrong orientation swaps VDD and VSS), no two on one place, one well tap per row"""
+    out, near, rows = [], _near(islands), {}
+    for c in cells:
+        name, x0, y0, x1, y1, o, core, tap = c
+        n = next((n for n in near(x0, y0, x0, y0) if islands[n][0] <= x0 and x1 <= islands[n][0] + islands[n][2]
+                  and islands[n][1] <= y0 and y1 <= islands[n][1] + islands[n][3]), None)
+        if n is None:
+            if core:
+                out.append(f"cell {name} at {x0/U:.3f}, {y0/U:.3f} lies in no island")
+            continue
+        if (x0 - islands[n][0]) % X_LAT or y0 % 270 or y1 - y0 != 270:
+            out.append(f"{n}: {name} at {x0/U:.3f}, {y0/U:.3f} is off the row lattice")
+        elif o not in (("R0", "MY") if y0 // 270 % 2 == 0 else ("MX", "R180")):
+            out.append(f"{n}: {name} at {x0/U:.3f}, {y0/U:.3f} has orientation {o}: rails swapped")
+        rows.setdefault(n, []).append(c)
+    for n, r in islands.items():
+        v = sorted(rows.get(n, []), key=lambda c: c[1])
+        for i, a in enumerate(v):
+            for b in v[i + 1:]:
+                if b[1] >= a[3]:
+                    break
+                if b[2] < a[4] and a[2] < b[4]:
+                    out.append(f"{n}: {a[0]} and {b[0]} overlap at {b[1]/U:.3f}, {b[2]/U:.3f}")
+        for k in range(r[3] // 270):
+            if not any(c[7] and c[2] == r[1] + 270 * k for c in v):
+                out.append(f"{n}: no well tap in the row at y {(r[1] + 270 * k)/U:.3f}")
+    return out
+
+
 def check(islands, shapes, vias):
     """islands {name: (x0, y0, w, h)}; shapes [(net, layer, x0, y0, x1, y1)]; vias [(net, lower layer, upper layer, x, y)] -> [finding].
     Independent of how the metal was drawn: every place row has both rails, every same-net crossing of neighbouring supply layers has a via at the
-    crossing, every M7 strap has a way to M12."""
+    crossing (M2-M5: all three), every M7 strap has a way to M12 traced via by via."""
     out, near = [], _near(islands)
-    S, V, UP = ({n: [] for n in islands} for _ in range(3))
+    S, V, UP, W = ({n: [] for n in islands} for _ in range(4))
     for q in shapes:
-        if q[1] in ("M1", "M2", "M5", "M6", "M7"):             # the island's own metal; M8 and up is judged by its vias
+        if q[1] in ("M8", "M9", "M10", "M11"):
+            for n in near(q[2], q[3], q[4], q[5]):
+                W[n].append(q)
+        if q[1] in ("M1", "M2", "M5", "M6", "M7"):             # the island's own metal
             for n in near(q[2], q[3], q[4], q[5]):
                 x0, y0, w, h = islands[n]
                 if q[2] < x0 + w and q[4] > x0 and q[3] < y0 + h and q[5] > y0:
@@ -118,7 +156,7 @@ def check(islands, shapes, vias):
             for L in ("M1", "M2"):
                 if not any(q[0] == net and q[1] == L and q[3] <= y0 + 270 * k <= q[5] and q[2] <= x0 + 60 and q[4] >= x0 + w - 60 for q in s):
                     out.append(f"{name}: no {net} {L} rail over the island at y {(y0 + 270 * k)/U:.3f}")
-        for a, b, hit in (("M1", "M2", None), ("M2", "M5", "M4"), ("M5", "M6", "M5"), ("M6", "M7", "M6")):
+        for a, b, hit in (("M1", "M2", None), ("M2", "M5", ("M2", "M3", "M4")), ("M5", "M6", ("M5",)), ("M6", "M7", ("M6",))):
             up = [q for q in s if q[1] == b]
             if not up:
                 out.append(f"{name}: no {b} supply metal"); continue
@@ -130,16 +168,22 @@ def check(islands, shapes, vias):
                     c = max(p[2], q[2]) - 40, max(p[3], q[3]) - 40, min(p[4], q[4]) + 40, min(p[5], q[5]) + 40
                     if c[0] + 40 > c[2] - 40 or c[1] + 40 > c[3] - 40:
                         continue
-                    n = sum(z[0] == p[0] and z[1] == (hit or a) and c[0] <= z[3] <= c[2] and c[1] <= z[4] <= c[3] for z in v)
-                    got += n
-                    if not n and a != "M1":
-                        out.append(f"{name}: {p[0]} {a}-{b} crossing at {(c[0]+c[2])/2/U:.3f}, {(c[1]+c[3])/2/U:.3f} has no via")
+                    lack = [m for m in hit or (a,) if not any(z[0] == p[0] and z[1] == m and c[0] <= z[3] <= c[2] and c[1] <= z[4] <= c[3] for z in v)]
+                    got += not lack
+                    if lack and a != "M1":
+                        out.append(f"{name}: {p[0]} {a}-{b} crossing at {(c[0]+c[2])/2/U:.3f}, {(c[1]+c[3])/2/U:.3f} has no {' / '.join(lack)} via")
                 if not got:
                     out.append(f"{name}: {p[0]} {a} shape at y {p[3]/U:.3f} x {p[2]/U:.3f} is not connected up to {b}")
         for q in (q for q in s if q[1] == "M7"):
-            for lo in ("M7", "M8", "M9", "M10", "M11"):
-                if not any(z[0] == q[0] and z[1] == lo and q[2] - 200 <= z[3] <= q[4] + 200 and q[3] - 20000 <= z[4] <= q[5] + 20000 for z in UP[name]):
+            here = [z[3:5] for z in UP[name] if z[0] == q[0] and z[1] == "M7" and q[2] <= z[3] <= q[4] and q[3] <= z[4] <= q[5]]
+            for lo in ("M7", "M8", "M9", "M10", "M11"):            # traced: every via hangs on the one below, directly or through metal of its layer
+                if lo != "M7":
+                    wires = [m for m in W[name] if m[0] == q[0] and m[1] == lo and any(_on(m, p) for p in here)]
+                    here = [z[3:5] for z in UP[name] if z[0] == q[0] and z[1] == lo and
+                            (any(abs(z[3] - p[0]) <= 100 and abs(z[4] - p[1]) <= 100 for p in here) or any(_on(m, z[3:5]) for m in wires))]
+                if not here:
                     out.append(f"{name}: {q[0]} M7 strap at x {(q[2]+q[4])/2/U:.3f} has no {lo} via on the way to M12")
+                    break
         for net in ("VDD", "VSS"):
             if not any(q[0] == net and q[1] == "M7" for q in s):
                 out.append(f"{name}: no {net} M7 strap")
@@ -161,18 +205,14 @@ def check_db(odb, block, islands):
                 else:
                     shapes.append((net, s.getTechLayer().getName(), s.xMin(), s.yMin(), s.xMax(), s.yMax()))
     f = check(islands, shapes, vias)
-    near = _near(islands)
-    for i in block.getInsts():                                 # every cell of an island: both supply pins on the nets
-        b = i.getBBox()
-        for name in near(b.xMin(), b.yMin(), b.xMin(), b.yMin()):
-            x0, y0, w, h = islands[name]
-            if x0 <= b.xMin() and b.xMax() <= x0 + w and y0 <= b.yMin() and b.yMax() <= y0 + h:
-                f += [f"{name}: {i.getName()}/{p} not on net {p}" for p in ("VDD", "VSS")
-                      if i.findITerm(p) and (i.findITerm(p).getNet() is None or i.findITerm(p).getNet().getName() != p)]
-                break
-        else:
-            if i.getMaster().isCore():
-                f.append(f"cell {i.getName()} at {b.xMin()/U:.3f}, {b.yMin()/U:.3f} lies in no island")
+    cells = []
+    for i in block.getInsts():
+        b, m = i.getBBox(), i.getMaster()
+        cells.append((i.getName(), b.xMin(), b.yMin(), b.xMax(), b.yMax(), i.getOrient(), m.isCore(), m.getName().startswith("TAPCELL")))
+        if m.isCore():
+            f += [f"{i.getName()}/{p} not on net {p}" for p in ("VDD", "VSS")
+                  if i.findITerm(p) and (i.findITerm(p).getNet() is None or i.findITerm(p).getNet().getName() != p)]
+    f += check_cells(islands, cells)
     return f
 
 
@@ -202,13 +242,24 @@ def rows_tcl(name, r):
     for k in range(h // 270):
         o = "R0" if (k + y0 // 270) % 2 == 0 else "MX"
         t += [f"odb::dbRow_create $b r_{name}_{k} $site {x0} {y0 + 270 * k} {o} HORIZONTAL {w // X_LAT} {X_LAT}",
-              f"set i [odb::dbInst_create $b $tap tap_{name}_{k}]; $i setOrient {o}; $i setLocation {x0} {y0 + 270 * k}; $i setPlacementStatus FIRM"]
+              f"ot_island_tap tap_{name}_{k} {o} {x0} {x0 + w} {y0 + 270 * k}"]
     return "\n".join(t) + "\n"
 
 
 PRE = """# clock_island_pg: rows, well taps, rails and mesh of the die clock islands (every other die row is removed: no die cell stands outside an island)
 set b [ord::get_db_block]; set tap [[ord::get_db] findMaster TAPCELL_ASAP7_75t_R]; set site [[lindex [$b getRows] 0] getSite]
 foreach r [$b getRows] { odb::dbRow_destroy $r }
+# the clock cells are placed already: the well tap of a row stands at its left end, at its right end when a cell is there, and stops when both are taken
+foreach i [$b getInsts] { if {[[$i getMaster] isCore]} { set q [$i getBBox]; lappend ot_isl_occ([$q yMin]) [$q xMin] [$q xMax] } }
+proc ot_island_tap {name o x0 x1 y} { global ot_isl_occ b tap
+  set w [$tap getWidth]
+  foreach x [list $x0 [expr {$x1 - $w}]] {
+    set free 1
+    if {[info exists ot_isl_occ($y)]} { foreach {a c} $ot_isl_occ($y) { if {$a < $x + $w && $c > $x} { set free 0 } } }
+    if {$free} { set i [odb::dbInst_create $b $tap $name]; $i setOrient $o; $i setLocation $x $y; $i setPlacementStatus FIRM; return }
+  }
+  error "clock island: no place for well tap $name, both row ends are taken"
+}
 """
 # pdngen needs hours for thousands of grids (827 of 3,706 after 10 min): it draws ONE island of each shape and lattice phase, the others get a moved copy
 COPY = """proc ot_island_copy {b src moves} {
@@ -301,6 +352,9 @@ def main(argv):
     if os.environ.get("PG_CHECK_IN"):                          # openroad -python has no usable argv
         import odb
         isl = {n: tuple(r) for n, r in json.loads(Path(os.environ["PG_ISLANDS"]).read_text()).items()}
+        if not isl:
+            print("CLOCK-ISLAND-PG ERROR no islands in", os.environ["PG_ISLANDS"], flush=True)
+            return 2
         db = odb.dbDatabase.create()
         odb.read_db(db, os.environ["PG_CHECK_IN"])
         f = check_db(odb, db.getChip().getBlock(), isl)
