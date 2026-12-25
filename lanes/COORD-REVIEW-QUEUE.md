@@ -104796,3 +104796,14 @@ intel3: ok
 - 2026-12-24 16:25 PST NEEDS-ACTION [UNCOUNTED-SIGNED -> COORD + ? owner] ?/kv_cland_w524_ns_52911_golden1224_rb signed but not counted for 2.5 h: missing gate export (set aside: not exported after one retry (spool age 2.2 h): /srv/opentallas-scratch2/claude/SIGN-KV2/golden1224/fresh/kv_cland_w524_ns_52911/so_rb/signoff.json); table lanes/UNCOUNTED-SIGNED.md
 - 2026-12-24 16:25 PST NEEDS-ACTION [UNCOUNTED-SIGNED -> COORD + ? owner] ?/kv_cland_w781_ns_9f2d9_golden1224_rb signed but not counted for 2.4 h: missing gate export (set aside: not exported after one retry (spool age 2.2 h): /srv/opentallas-scratch2/claude/SIGN-KV2/golden1224/fresh/kv_cland_w781_ns_9f2d9/so_rb/signoff.json); table lanes/UNCOUNTED-SIGNED.md
 - 2026-12-24 16:25 PST NEEDS-ACTION [UNCOUNTED-SIGNED -> COORD + ? owner] ?/kv_cland_w652_ns_2a350_golden1224_rb signed but not counted for 2.4 h: missing gate export (set aside: not exported after one retry (spool age 2.2 h): /srv/opentallas-scratch2/claude/SIGN-KV2/golden1224/fresh/kv_cland_w652_ns_2a350/so_rb/signoff.json); table lanes/UNCOUNTED-SIGNED.md
+- OPS-LANE 16:25 PST trend: epyc10 scratch2 390253 MB (floor 50 GB), epyc14 scratch2 237178 MB (floor 150 GB).
+- 2026-12-24 16:25 PST FLEET disk hourly (scratch2 used%, avail): epyc8 98% 207G; epyc14 97% 232G; epyc9 96% 347G; epyc10 95% 381G; epyc7 95% 394G; intel3 95% 196G;
+# UNIT-FAIL 2026-12-24 16:25:01 (hourly; failed systemd user/system units per live host)
+intel2: ff-watch.service,ot-tools-follow.service,signed-store-ingest.service
+epyc7: ok
+epyc8: ok
+epyc9: ok
+epyc10: ok
+epyc13: ok
+epyc14: ok
+intel3: ok
