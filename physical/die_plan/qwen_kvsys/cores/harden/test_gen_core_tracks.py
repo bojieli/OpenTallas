@@ -5,7 +5,8 @@ from pathlib import Path
 
 import pytest
 
-sys.path.insert(0, str(Path(__file__).resolve().parent))
+HERE = Path(__file__).resolve().parent
+sys.path[:0] = [str(HERE), str(HERE.parents[4] / "tools/die_plan")]
 import gen_core_kit_kv as G
 
 
@@ -15,7 +16,7 @@ def layers(t):
 
 def test_up_to_m7_is_byte_identical():
     for top in ("M5", "M6", "M7"):
-        assert hashlib.sha256(G.make_tracks(top).encode()).hexdigest() == ""
+        assert hashlib.sha256(G.make_tracks(top).encode()).hexdigest() == "f9811ba783e591e73de25c7eb6fe4927470cec491a5073ac439d338d64df40c8"
 
 
 @pytest.mark.parametrize("top", ["M8", "M9"])
