@@ -1735,6 +1735,11 @@ SCHEMA = {
                     "tol": {"anyOf": [{"type": "integer", "minimum": 0}, {"const": "any"}]}, "note": {"type": "string"}}}},
             # S81-COLGEN-3 11-17: acknowledgement that the token sim / compiler consumed the internal pipe cycles declared in
             # bind_core_input_pipe.json (relay_depth stages); digest = lane_asbuilt_latency.internal_pipe_digest of that record
+            # 12-25: {partition type: cycles} a RELAYED query frame leaves the lep later than all other traffic of the same link lane
+            # (OT_S81SL_LEP_RXQ1: 1); not a lane budget.  bound_ctl_lanes.query_relay_cycles stops while it is not booked
+            "lep_query_relay": {"type": "object", "additionalProperties": {
+                "type": "object", "additionalProperties": False, "required": ["cycles"],
+                "properties": {"cycles": {"type": "integer", "minimum": 0}, "note": {"type": "string"}}}},
             # KV-INT-R2 11-26: extra cycles the PC read-landing consumer (kv_static_programme profile landing_uncertainty) waits after
             # the PHY->PCC ingress relay_depth stages (kv3_pc* pc__pi); default 0 -> landing_uncertainty stays 1
             "pc_landing_extra": {"type": "integer", "minimum": 0, "maximum": 64},
@@ -2163,6 +2168,19 @@ SCHEMA["properties"]["partition_types"]["additionalProperties"]["properties"]["r
                                "sinks": {"type": "array", "minItems": 1, "items": {"type": "string", "minLength": 1}}}}}}}}
 # S81-RLYBR-1 11-19 (COORD family class, relay_branch.py): per-branch copies of a relay whose sinks fit no common reach box
 # (bind.py, 0 added stages per copy; far branches also carry relay_depth sink rows)
+# flush max / hold min: the two rows sit in two dies' plans, so the schema alone keeps the KV hold longer than the ROM release
+# KV-ROM pair link 12-25 (pair_cdc.py): cells of the forwarded epoch / reset pads, clock + reset receiver; absent = byte-identical
+SCHEMA["properties"]["partition_types"]["additionalProperties"]["properties"]["pair_cdc"] = {
+    "type": "object", "additionalProperties": False, "required": ["elastic_depth"], "properties": {
+        "note": {"type": "string"}, "elastic_depth": {"enum": [16, 32, 64]},
+        "cells": {"type": "array", "minItems": 1, "items": {"type": "object", "additionalProperties": False, "required": ["inst", "cell"],
+            "properties": {"inst": {"type": "string", "minLength": 1}, "note": {"type": "string"},
+                           "cell": {"enum": ["ot_pair_strobe_tx", "ot_pair_strobe_rx", "ot_pair_rst_rx"]}}}},
+        "ckrst": {"type": "object", "additionalProperties": False, "required": ["inst"],
+                  "properties": {"inst": {"type": "string", "minLength": 1}, "flush": {"type": "integer", "minimum": 64, "maximum": 512}, "note": {"type": "string"}}},
+        "boot_hold": {"type": "object", "additionalProperties": False, "required": ["inst", "link", "rst_n", "rom_rst_n"],
+                      "properties": {**{k: {"type": "string", "minLength": 1} for k in ("inst", "link", "rst_n", "rom_rst_n", "note")},
+                                     "hold": {"type": "integer", "minimum": 2048}}}}}
 SCHEMA["properties"]["partition_types"]["additionalProperties"]["properties"]["relay_branch"] = {
     "type": "array", "items": {"type": "object", "additionalProperties": False, "required": ["inst", "copies"],
         "properties": {"inst": {"type": "string", "minLength": 1}, "optional": {"type": "boolean"}, "note": {"type": "string"},

@@ -1053,6 +1053,24 @@ def keep_tree_below(target, scan_s=None, now=None):
 # folders (epyc9 12-25: 310 of 312).  A tree_mat/source_* folder below counts without a marker, as it does for a target inside it.
 SEALED_BELOW_MARKERS = (".fork.json", "sealed.json", "SHA256SUMS")
 SOURCE_DIRS = ("rtl", "tools", "physical")
+# KEEP-STAGE-ODBS 12-25 (COORD, FLEET): ot-sweep deleted four folders on epyc10 with a kit below them whose .keep_stage_odbs keeps its step databases.  It is most often empty, and
+# holds the kit's folder, everything in it and every folder above it; whoever set it takes it away.
+STAGE_KEEP = ".keep_stage_odbs"
+MARKERS_CHECKED = False      # ot-delete sets it: it has asked keep_markers.check, which knows this marker too and may hold a release for the path
+
+
+def stage_keep_up(target, ptext=None):
+    """-> a refusal reason when target, or a folder above it up to the lane dir, holds a .keep_stage_odbs; None otherwise"""
+    if MARKERS_CHECKED:
+        return None
+    ab = os.path.abspath(target)
+    for p in dict.fromkeys([ab, os.path.realpath(ab)]):
+        parts = p.split("/")
+        for n in range(len(parts), 4, -1):
+            d = "/".join(parts[:n])
+            if os.path.lexists(os.path.join(d, STAGE_KEEP)) and not _in_free_partial(d, ptext):
+                return "step databases are kept (%s holds %s)" % (d, STAGE_KEEP)
+    return None
 
 
 def below_refusal(target, ptext=None, sealed_ok=False, scan_s=None, now=None):
@@ -1060,7 +1078,7 @@ def below_refusal(target, ptext=None, sealed_ok=False, scan_s=None, now=None):
     by a verified archive receipt (sealed_delete.py): only that one, a sealed tree further below still refuses.  A marker inside an abandoned replicate partial does not count."""
     cap = KEEP_TREE_SCAN_S if scan_s is None else scan_s
     ab = os.path.abspath(target)
-    names = [KEEP_TREE, *SEALED_BELOW_MARKERS]
+    names = [KEEP_TREE, *SEALED_BELOW_MARKERS, *([] if MARKERS_CHECKED else [STAGE_KEEP])]
     pred = [x for n in names for x in ("-o", "-name", n)][1:]
     for p in dict.fromkeys([ab, os.path.realpath(ab)]):
         if not os.path.isdir(p) or os.path.islink(p):
@@ -1074,6 +1092,9 @@ def below_refusal(target, ptext=None, sealed_ok=False, scan_s=None, now=None):
                 why = keep_tree_read(m, now)
                 if why:
                     return "a directory below keeps the tree: " + why
+            elif name == STAGE_KEEP:
+                if not _in_free_partial(d, ptext):
+                    return "step databases below it are kept (%s holds %s)" % (d, STAGE_KEEP)
             elif name not in SEALED_BELOW_MARKERS:
                 if not _in_free_partial(m, ptext):
                     return "a sealed source tree lies below it (%s)" % m
@@ -2241,9 +2262,9 @@ def refuse(target, protected=None, ptext=None, why_list=None, current=None, allo
     DISK-EPYC10 12-16 on the target; an EXPLICIT one (lane / COORD text, not a keep_renew auto marker) also on any dir above it strictly below the lane
     dir, or any dir below a dir target; 48 h cap, 20 GB floor; a lane dir's own
     marker only makes ot_sweep skip the lane), counted DBs, spool, and the kit around the target (KIT-SCOPE 12-17: a live or 48 h-recent kit protects every part of it).  OT_GUARD_LEGACY=1 restores the old rule set (tests of those rules only)
-    EXCEPT the rule for sealed trees and KEEP-TREE below the target (12-25) and the counted-db rule (ARCHIVED-BYTES 12-16, COORD): legacy mode runs counted_db_refusal first, against the same verified-bytes list, and
+    EXCEPT the rule for sealed trees, KEEP-TREE and .keep_stage_odbs below the target (12-25) and the counted-db rule (ARCHIVED-BYTES 12-16, COORD): legacy mode runs counted_db_refusal first, against the same verified-bytes list, and
     says so on stderr and in alerts.log whenever it refuses."""
-    kt0_ = keep_tree_up(target)                           # KEEP-TREE 12-22: the cheap half first (target + ancestors), in the running-only and the legacy rule set alike
+    kt0_ = keep_tree_up(target) or stage_keep_up(target, ptext)                           # KEEP-TREE 12-22: the cheap half first (target + ancestors), in the running-only and the legacy rule set alike
     if kt0_:
         EVID.clear()
         EVID["why"] = kt0_

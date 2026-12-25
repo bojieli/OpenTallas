@@ -239,3 +239,64 @@ def test_hwin_book_bound_transport():
         p = NH.check_consumer_book(led, book(77 + d), ('r',), bound_transport=bt)
         assert [x['cause'] for x in p] == ['native_HWIN_consumer_transport_not_bound_depth']
     assert NH.check_consumer_book(led, book(76), ('r',)) == []        # legacy call unchanged
+
+
+def test_query_relay_cycle_must_be_booked():
+    plan = lambda defs, book=None, buses=('lepk_o0', 'ql_o0'): dict(
+        latency=dict(lanes={}, **({} if book is None else dict(lep_query_relay={'lep': dict(cycles=book)}))),
+        partition_types={'lep': dict(verilog_defines=defs, buses=[dict(name=b) for b in buses])})
+    on = ['OT_S81SL_LEP_CRP2', 'OT_S81SL_LEP_RXQ1']
+    assert BC.query_relay_cycles(plan([])) == 0 and BC.query_relay_cycles(plan(on, 1)) == 1
+    assert BC.query_relay_cycles(plan(on, buses=('lepk_o0',))) == 0          # lepw_mus_LP: no query port
+    for bad in (plan(on), plan(on, 0), plan(on, 2), plan([], 1), plan(on, 1, buses=('lepk_o0',))):
+        with pytest.raises(ValueError, match='lep_query_relay'):
+            BC.query_relay_cycles(bad)
+    a = BC.load(bind())
+    t0, t1 = BC.idxnet(a), BC.idxnet(a, query_relay=1)
+    assert [BC.query_offset(t1, h) - BC.query_offset(t0, h) for h in range(4)] == [0, 0, 1, 2]
+
+
+def _relay_plan(*types):
+    """types = (name, RXQ1 selected); each has a query port and books what it selects"""
+    return dict(latency=dict(lanes={}, lep_query_relay={n: dict(cycles=1) for n, on in types if on}),
+                partition_types={n: dict(verilog_defines=['OT_S81SL_LEP_RXQ1'] if on else [], buses=[dict(name='ql_o0')])
+                                 for n, on in types})
+
+
+def test_booked_query_relay_reaches_the_reader_start(tmp_path):
+    """bind + plan files -> the compiler's lowering context -> lower_bk.lower: one relayed hop starts one edge later"""
+    import dv_layer_compile as C
+    fx = _fx(tmp_path)
+    (tmp_path / 'bind').mkdir()
+    (tmp_path / 'bind/bind_latency.json').write_text(json.dumps(bind()))
+    straps = dict(uid=0x5B, ik=4, ek=5)
+    die = type('Die', (), dict(links={}, strap=lambda self, inst, k: straps[k]))()
+    kd = 4
+    depth = {d: p['depth'] for d, p in LB.job_rank_tree_rd(fx, k_dies=kd, t_q=200)[0].items()}
+    assert {0, 1, 2} <= set(depth.values())
+
+    def starts(*types):
+        f = tmp_path / 'plan.json'
+        f.write_text(json.dumps(_relay_plan(*types)))
+        ctx = dict(layer='L20', fixtures=fx, idx_tree='rd', shard_k=kd, **C.bound_control_ctx(tmp_path / 'bind', f))
+        out = {}
+        for d in depth:
+            r = LB.lower(die, dict(op='attn.idx.topk_local', start=200.0, end=900.0), dict(ctx, shard_die=d))
+            out[d] = next(e['cycle'] for e in r['events'] if e['port'] == 'vi_s')
+        return out
+    base = starts(('lep', False))
+    for types in ([('lep', True)], [('lep_a', True), ('lep_b', False)], [('lep_a', False), ('lep_b', True)]):
+        got = starts(*types)                                         # two types: the slower one dates every hop
+        assert {d: got[d] - base[d] for d in depth} == {d: max(h - 1, 0) for d, h in depth.items()}
+
+
+def test_rx_return_need_stops_on_unbooked_relay(tmp_path, capsys):
+    from layer_prog import rx_return_need as RN
+    p = dict(latency=dict(lanes={k: dict(cycles=BASE.get(k, 1)) for k in BC.LANES}),
+             partition_types={'lep': dict(verilog_defines=['OT_S81SL_LEP_RXQ1'], buses=[dict(name='ql_o0')])})
+    f = tmp_path / 'p.json'
+    f.write_text(json.dumps(p))
+    assert RN.main([str(f)]) == 2 and 'lep_query_relay' in capsys.readouterr().err
+    p['latency']['lep_query_relay'] = {'lep': dict(cycles=1)}
+    f.write_text(json.dumps(p))
+    assert RN.main([str(f)]) == 0

@@ -137,3 +137,27 @@ def test_checker_verdicts_and_exit_codes(tmp_path, capsys):
     assert LVC.main(["--scan", str(tmp_path), "--since", "2020-01-01", "--map", str(tmp_path / "map.json")]) == 1
     out = capsys.readouterr().out
     assert out.count("\nWRONG\t") + out.startswith("WRONG\t") == 3 and "END kits 8 views 8 bad 5" in out
+
+
+def test_checker_knows_the_views_with_cut_blockages(tmp_path, capsys):
+    """COORD 12-25: a coarse view with the cuts blocked is OK although map.json calls its base uncorrected; without the cuts it is not; other cores are named"""
+    import core_view_db as C
+    k = tmp_path / "kit"
+    (k / "macros").mkdir(parents=True)
+    (k / "config.mk").write_text("")
+    sha = lambda b: hashlib.sha256(b).hexdigest()  # noqa: E731
+    plan, exact, proven = b"plan view", b"exact view", b"plan view with cuts"
+    (tmp_path / "map.json").write_text(json.dumps({"a.lef": dict(base_sha256=sha(plan), sha256=sha(exact), md5="0" * 32)}))
+    (tmp_path / "core_cuts.tsv").write_text("\t".join(("a.lef", sha(plan), sha(proven), "d" * 64)) + "\n" + "\t".join(("b.lef", sha(b"b"), sha(b"b2"), "d" * 64)) + "\n")
+    run = lambda: LVC.main([str(k), "--map", str(tmp_path / "map.json"), "--cuts", str(tmp_path / "core_cuts.tsv")])  # noqa: E731
+    (k / "macros/z.lef").write_bytes(b"z")
+    (k / "macros/a.lef").write_bytes(proven)
+    assert run() == 0
+    out = capsys.readouterr().out
+    assert "OK a.lef" in out and "NOT CHECKED (no proven view listed): z" in out
+    (k / "macros/a.lef").write_bytes(plan)
+    assert run() == 1 and "NO-CUTS a.lef" in capsys.readouterr().out
+    (k / "macros/a.lef").write_bytes(proven)
+    (k / "macros/b.lef").write_bytes(b"third")
+    assert run() == 1 and "UNKNOWN b.lef" in capsys.readouterr().out
+    assert C.table(tmp_path / "core_cuts.tsv")
