@@ -1,4 +1,4 @@
-# AUTOLOOP dry list 2026-12-25 00:22 PST
+# AUTOLOOP dry list 2026-12-25 00:32 PST
 # SETUP rows 65 measured (+40 left out: setup not measured 40) | HELD-REDESIGN 63, NOT-AUTO 1, WATCH 1
 # free to take (LAUNCH + NOT-AUTO + NOADAPTER) by die: KV 0, QC 0, S81 1; held for redesign: KV 21, S81 42
 action	die	type	stage	wns	host	family	owner	why	kit
@@ -15,7 +15,7 @@ HELD-REDESIGN	S81	col_h9_r0_p3__t1__cl8ce97bcb__pvd2159f4a	route	-111.6	epyc7	s8
 WATCH	QC	glue	route	-120.8	epyc10		QC-GLUE-IMAGES (lane silent)	TYPE-STATUS live: epyc13 loop (QC-PIPE-RTL); intel2 signoff (QC-PIPE-RTL)	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/qwen_compute_qc_r002t_cland23_1209/private/QC-PIPE-RTL/glue_1224024548/gen/glue
 HELD-REDESIGN	S81	ot_s81sl_leaf__t59	route	-125.0	intel2	s81_leaf	S81-DISPATCH (lane silent)	family s81-leaf under redesign (OWNER 12-03): no rebuild; NOPROG running epyc10 - /dev/shm/claude/S81-DIE-KIT/ot_s81sl_leaf__t59	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/33aebeb712/items/ot_s81sl_leaf__t59/attempt_10/gen/ot_s81sl_leaf__t59
 HELD-REDESIGN	S81	col_h9_r0_p3__t1__cl0cd90c0e__pvcb7f0079	route	-126.2	epyc7	s81_col	S81-C9-ROWS+FAM-S81-COL-H9R0	family s81-column under redesign (OWNER 12-03): no rebuild	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/33aebeb712/private/COL-FP/col_h9_r0_p3__t1__cl0cd90c0e__pvcb7f0079_1211102009/gen/col_h9_r0_p3__t1__cl0cd90c0e__pvcb7f0079
-HELD-REDESIGN	KV	kv3_pv_v2e	route	-143.2	epyc7	kv	KV-AREA (lane silent)	family kv under redesign (OWNER 12-03): no rebuild; hub client kv3_pv_v2e	/srv/opentallas-scratch2/claude/KV-PV-REBUILD/c5_v2e_o11c/gen__s2r1/kv3_pv_v2e
+HELD-REDESIGN	KV	kv3_pv_v2e	route	-143.2	epyc7	kv	KV-AREA (lane silent)	family kv under redesign (OWNER 12-03): no rebuild	/srv/opentallas-scratch2/claude/KV-PV-REBUILD/c5_v2e_o11c/gen__s2r1/kv3_pv_v2e
 HELD-REDESIGN	S81	col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97	route	-165.4	epyc13	s81_col	S81-OWN-COLH10+S81-ALLFIX-INT	family s81-column under redesign (OWNER 12-03): no rebuild	/srv/opentallas-scratch2/claude/CODEX-S81-COL-S3C-1220/574-control/trial1/gen/col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97
 HELD-REDESIGN	S81	ot_s81sl_leaf__t24__cl2456157b	route	-270.0	epyc9	s81_leaf	S81-DISPATCH (lane silent)	family s81-leaf under redesign (OWNER 12-03): no rebuild	/srv/opentallas-scratch2/claude/S81-WIDEN-BIND/chanJ/ot_s81sl_leaf__t24__cl2456157b/kit/gen/ot_s81sl_leaf__t24__cl2456157b
 HELD-REDESIGN	KV	kv3_pc_v3	route	-305.8	epyc9	kv	KV-PC (lane silent)	family kv under redesign (OWNER 12-03): no rebuild	/srv/opentallas-scratch2/claude/KV-PC/pc_v3_armD/work/gen/kv3_pc_v3
@@ -65,5 +65,5 @@ HELD-REDESIGN	S81	ot_s81sl_leaf__t60	synth	-540.7	epyc7	s81_leaf	KIT-WAVE-1 (lan
 HELD-REDESIGN	KV	kv3_pv_v5	synth	-1178.0	epyc8	kv	KV-AREA (lane silent)	family kv under redesign (OWNER 12-03): no rebuild	/srv/opentallas-scratch2/claude/KV-PVPC/sibF8e8/kv3_pv_v5/work/gen/kv3_pv_v5
 HELD-REDESIGN	KV	kv3_pc_v1__cl7f648944__r825eb3cd0	synth	-2072.6	intel2	kv	KV-PC (lane silent)	family kv under redesign (OWNER 12-03): no rebuild	/srv/opentallas-scratch2/claude/KV-PC/mv/kv3_pc_v1__cl7f648944__r825eb3cd0/gen/kv3_pc_v1__cl7f648944__r825eb3cd0
 HELD-REDESIGN	KV	kv3_pc_v1__cl7f648944__r8b2213035	synth	-2111.9	intel2	kv	KV-PC (lane silent)	family kv under redesign (OWNER 12-03): no rebuild	/srv/opentallas-scratch2/claude/KV-PC/mv/kv3_pc_v1__cl7f648944__r8b2213035/gen/kv3_pc_v1__cl7f648944__r8b2213035
-HELD-REDESIGN	KV	kv3_pv_v4e	none	-397.1	epyc13	kv	KV-AREA (lane silent)	family kv under redesign (OWNER 12-03): no rebuild; hub client kv3_pv_v4e	/srv/opentallas-scratch2/claude/KV-PV-STRAP/t144/kv3_pv_v4e/kit
+HELD-REDESIGN	KV	kv3_pv_v4e	none	-397.1	epyc13	kv	KV-AREA (lane silent)	family kv under redesign (OWNER 12-03): no rebuild	/srv/opentallas-scratch2/claude/KV-PV-STRAP/t144/kv3_pv_v4e/kit
 HELD-REDESIGN	KV	kv3_pv_v6e	none	-678.9	epyc14	kv	KV-AREA (lane silent)	family kv under redesign (OWNER 12-03): no rebuild	/srv/opentallas-scratch2/claude/KV-PV-STRAP/t96/kv3_pv_v6e/kit
