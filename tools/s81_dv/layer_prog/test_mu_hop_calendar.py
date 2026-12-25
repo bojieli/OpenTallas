@@ -154,8 +154,13 @@ def test_gunit_latency_is_keyed_by_the_relay_rows():
     assert LG.latencies([])['hc'] == [LG.HC_LAT_N, LG.HC_LAT_S]
     with pytest.raises(ValueError, match='not measured'):
         LG.latencies(rows)
-    ent = dict(hc=[1023, 1021], router=[70, 68], rw_gap=5, form_hc=[LG.HC_LAT_N, LG.HC_LAT_S], form_router=[LG.RT_LAT_N, LG.RT_LAT_S])
+    ent = dict(hc=[1023, 1021], router=[70, 68], rw_gap=5, south_lag=3, form_hc=[LG.HC_LAT_N, LG.HC_LAT_S], form_router=[LG.RT_LAT_N, LG.RT_LAT_S])
     assert LG.latencies(rows, dict(sets={k: ent}))['hc'] == [1023, 1021]
+    assert LG.rows_key([dict(inst='u_a', D=1)]) == LG.rows_key([dict(inst='u_a', port='o', side='source', D=1)])     # plan defaults
+    with pytest.raises(ValueError, match='refused: bad'):
+        LG.latencies(rows, dict(sets={k: ent}, refused={k: 'bad'}))
+    n = {p['row']: p['cycle'] for p in LG.sc_plan(100, lag=3)}
+    assert (n[0], n[1]) == (100, 103) and {p['row']: p['cycle'] for p in LG.sc_plan(100)}[1] == 102
     with pytest.raises(ValueError, match='another RTL form'):
         LG.latencies(rows, dict(sets={k: dict(ent, form_hc=[1, 1])}))
 
@@ -168,7 +173,7 @@ def test_vs_weights_edge_follows_the_measured_rows(monkeypatch):
     with pytest.raises(ValueError, match='not measured'):
         V.gu_weights_vo_edge(sched, rows)
     f = Path(LG.__file__).parent / 'gu/gunit_row_latency.json'
-    ent = dict(hc=[LG.HC_LAT_N, LG.HC_LAT_S], router=[LG.RT_LAT_N + 6, LG.RT_LAT_S + 6], rw_gap=LG.RW_GAP + 3,
+    ent = dict(hc=[LG.HC_LAT_N, LG.HC_LAT_S], router=[LG.RT_LAT_N + 6, LG.RT_LAT_S + 6], rw_gap=LG.RW_GAP + 3, south_lag=2,
                form_hc=[LG.HC_LAT_N, LG.HC_LAT_S], form_router=[LG.RT_LAT_N, LG.RT_LAT_S])
     read = Path.read_text
     monkeypatch.setattr(Path, 'read_text', lambda self, *a, **k: json.dumps(dict(sets={LG.rows_key(rows): ent}))

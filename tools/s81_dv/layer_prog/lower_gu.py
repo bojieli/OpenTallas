@@ -175,24 +175,26 @@ ROW_LATENCY = Path(__file__).resolve().parent / 'gu/gunit_row_latency.json'
 def rows_key(rows):
     """sha256 of the partition's relay_depth rows: the registers the bind puts between the gunit cores, invisible in rtl/"""
     import hashlib
-    key = sorted(([r['inst'], r['port'], r.get('bits'), r.get('side', 'sink'), r['D']] for r in rows), key=str)
+    key = sorted(([r['inst'], r.get('port', 'o'), r.get('bits'), r.get('side', 'source'), r['D']] for r in rows), key=str)
     return hashlib.sha256(json.dumps(key, separators=(',', ':')).encode()).hexdigest()
 
 
 def latencies(rows, table=None):
-    """dict(hc=[N, S], router=[N, S], rw_gap) for the gunit the program runs on.  No relay rows: the values of the RTL form above.
+    """dict(hc=[N, S], router=[N, S], rw_gap, south_lag) for the gunit the program runs on.  No relay rows: the values of the RTL form above.
     With rows: the entry measured for exactly these rows (DIE-S81 / S81-GUNIT 12-25); no entry stops the compiler."""
     if not rows:
-        return dict(hc=[HC_LAT_N, HC_LAT_S], router=[RT_LAT_N, RT_LAT_S], rw_gap=RW_GAP)
+        return dict(hc=[HC_LAT_N, HC_LAT_S], router=[RT_LAT_N, RT_LAT_S], rw_gap=RW_GAP, south_lag=FT_N - FT_S)
     table = table if table is not None else json.loads(ROW_LATENCY.read_text())
     k = rows_key(rows)
+    if k in table.get('refused', {}):
+        raise ValueError(f'gunit relay_depth rows {k[:12]} are refused: {table["refused"][k]}')
     e = table['sets'].get(k)
     if e is None:
         raise ValueError(f'gunit latency not measured for the {len(rows)} relay_depth rows of this plan (key {k}): run the gunit bench on '
                          f'the bound partition and add the entry to {ROW_LATENCY.name}')
     if e.get('form_hc') != [HC_LAT_N, HC_LAT_S] or e.get('form_router') != [RT_LAT_N, RT_LAT_S]:
         raise ValueError(f'gunit latency entry {k[:12]} was measured on another RTL form')
-    return {x: e[x] for x in ('hc', 'router', 'rw_gap')}
+    return {x: e[x] for x in ('hc', 'router', 'rw_gap', 'south_lag')}
 
 
 def output_conflicts(events):
@@ -262,9 +264,10 @@ def tiers(die):
     return n, s
 
 
-def hp_plan(die, t0):
+def hp_plan(die, t0, lag=FT_N - FT_S):
     """HP arrival plan of one HC job: 25 windows (sum of squares first, then fn rows 0..23), window a at t0 + 20 a:
-    edge c = 0..15 of the window: vi_n = (N sid c // 2, h c % 2) at t0 + 20 a + c, vi_s = (S sid c // 2, h c % 2) 2 later"""
+    edge c = 0..15 of the window: vi_n = (N sid c // 2, h c % 2) at t0 + 20 a + c, vi_s = (S sid c // 2, h c % 2) `lag` later
+    (latencies()['south_lag'])"""
     n, s = tiers(die)
     assert len(n) == 8 and len(s) == 8
     out = []
@@ -272,11 +275,11 @@ def hp_plan(die, t0):
         for c in range(16):
             t = t0 + HP_PERIOD * a + c
             out.append(dict(cycle=t, port='vi_n', acc=acc, g=n[c // 2], h=c % 2))
-            out.append(dict(cycle=t + FT_N - FT_S, port='vi_s', acc=acc, g=s[c // 2], h=c % 2))
+            out.append(dict(cycle=t + lag, port='vi_s', acc=acc, g=s[c // 2], h=c % 2))
     return out
 
 
-def sc_plan(t0, ne=NE):
+def sc_plan(t0, ne=NE, lag=FT_N - FT_S):
     nsc = -(-ne // 7)
     out = []
     for r in range(nsc):
@@ -284,7 +287,7 @@ def sc_plan(t0, ne=NE):
         if r % 2 == 0:
             out.append(dict(cycle=t0 + c, port='vi_n', row=r))
         else:
-            out.append(dict(cycle=t0 + c + FT_N - FT_S, port='vi_s', row=r))
+            out.append(dict(cycle=t0 + c + lag, port='vi_s', row=r))
     return out
 
 
@@ -416,7 +419,7 @@ def lower(die, op, ctx):
             res['rows'] = [dict(eng=ENG_GUNIT, issue=issue, arg=1 << 7 | 0, what=f'gunit HC job which {w} set {set_} row {row}')]
             res['events'].append(dict(cycle=issue + SEQ_GUNIT_TO_CW + cw_age, inst='u_gunit', port='cw', dir='in',
                                       kind='CW', tag=f'{pre}hc.job', payload=f'{job_hc(w, set_, row, LMASK, SMASK):011x}'))
-            plan = hp_plan(die, t0)
+            plan = hp_plan(die, t0, lt['south_lag'])
             res['events'] += [dict(cycle=p['cycle'], inst='u_gunit', port=p['port'], dir='in', kind='HP',
                                    tag=f"{pre}hc.acc{p['acc']}.g{p['g']}.h{p['h']}",
                                    payload='slice partial roots (fixture-derived; slice HP send = dependency)')
@@ -452,7 +455,7 @@ def lower(die, op, ctx):
         res['rows'] = [dict(eng=ENG_GUNIT, issue=issue, arg=0 << 7 | 0, what=f'gunit router job set {set_} ne {NE} row {row}')]
         res['events'].append(dict(cycle=issue + SEQ_GUNIT_TO_CW + cw_age, inst='u_gunit', port='cw', dir='in', kind='CW',
                                   tag='ffn.router.job', payload=f'{jw:011x}'))
-        plan = sc_plan(t0)
+        plan = sc_plan(t0, lag=lt['south_lag'])
         res['events'] += [dict(cycle=p['cycle'], inst='u_gunit', port=p['port'], dir='in', kind='SC',
                                tag=f"ffn.router.sc{p['row']}", payload='scores 7 r .. 7 r + 6 (allgathered; dependency)')
                           for p in plan]
