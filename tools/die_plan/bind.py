@@ -2517,6 +2517,20 @@ class Binder:
                 # of this run may follow from that; the bind FAILs on this error either way)
                 self._head_err(f"SPLIT_LANE_REFERENCE {exc}", exc)
 
+        # plan field whole_word_lanes (SVC-RTL 12-25): named words go whole onto their lane before anything is packed by
+        # order.  Absent = nothing changes (whole_word_lanes.py).
+        whole_words = self.plan.get("whole_word_lanes")
+        self.whole_word_lanes = None
+        if whole_words is not None:
+            import whole_word_lanes as WWL
+            try:
+                if not use_lanes:
+                    raise ValueError("whole_word_lanes needs plan lanes")
+                self.whole_word_lanes = WWL.prefill(self, whole_words, allL, put)
+                print("WHOLE_WORD_LANES " + json.dumps(self.whole_word_lanes, sort_keys=True), flush=True)
+            except ValueError as exc:
+                self._head_err(f"WHOLE_WORD_LANES {exc}", exc)
+
         # pass 1a: the pair's own lanes whose plan name / leaf matches the source pin (bits reserved for their bus)
         pend = []
         for (sp, dp), groups in sorted(self.cross.items()):
@@ -2554,8 +2568,10 @@ class Binder:
                             any(L["dleaf"].rpartition(".")[2] == q for r, q in sinks)
                     return s
                 rest = sorted(bits)
-                if reference_enabled:
+                if reference_enabled or whole_words is not None:
                     rest = [bit for bit in rest if (dp, sci, spn, bit) not in recv]
+                    if not rest and whole_words is not None:
+                        continue
                 ranked = sorted(cand, key=lambda L: (-score(L), L["id"]))
                 for L in ranked:
                     if score(L) <= 0:
@@ -6788,6 +6804,7 @@ class Binder:
                               unplanned_bit_list=self.unplanned_bits,
                               reset_spine_bits=dict(self.spine_bits),
                               landing_alignment=self.pad_stats,
+                              **({'whole_word_lanes': self.whole_word_lanes} if getattr(self, 'whole_word_lanes', None) else {}),
                               **({'tail_repl': self.tail_repl_stats} if getattr(self, 'tail_repl_stats', None) else {}),
                               ft_hops=sum(len(L["ft"]) for L in self.links),
                               forwarded_bits=sum(self.forwarded.values()),
