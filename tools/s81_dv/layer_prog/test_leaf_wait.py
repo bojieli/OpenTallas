@@ -141,6 +141,13 @@ def test_vs_commands_of_one_stream():
     assert W.vs_stream_conflicts(s, [(x, 'QB', c) for x, c in late.items()])
 
 
+def test_vq_mode_is_held_until_the_vector_is_sent():
+    for k in range(5):
+        free = 200 + 40 + 24 + 4 * k
+        assert not W.vq_mode_conflicts({('s', k): [(free, 900, 'b'), (100, 200, 'a')]})
+        assert len(W.vq_mode_conflicts({('s', k): [(100, 200, 'a'), (free - 1, 900, 'b')]})) == 1
+
+
 def drop(f):
     d = doc(); f(d); return d
 

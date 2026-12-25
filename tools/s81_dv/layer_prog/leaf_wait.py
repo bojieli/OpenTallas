@@ -259,6 +259,24 @@ def vs_stream_conflicts(sl, cmds):
     return [(a, b) for i, a in enumerate(at) for b in at[i + 1:] if a[2] == b[2] and b[0] - a[0] < BEAT + 2]
 
 
+VQ_SEND = 40        # last sub-beat of a vector -> next mode command, at the pins of u_vq, with XB (+ 4 k); every distance 1..90 simulated
+                    # (hub evidence/S81-LINT/vq_spacing_sim_1225.log); a shorter one gives wrong words, often without a fault bit
+VQ_RESERVE = 24     # data and command stages inside the leaf differ between the leaf types; not counted per leaf
+
+
+def vq_mode_conflicts(vectors):
+    """vectors {(slice, leaf): [(mode edge, last sub-beat edge, name)]}.  u_vq holds one mode / index register and reads it while it sends:
+    the next mode command must reach the leaf after the vector before it has left"""
+    bad = []
+    for (inst, k), v in sorted(vectors.items()):
+        v = sorted(v)
+        for a, b in zip(v, v[1:]):
+            free = a[1] + VQ_SEND + VQ_RESERVE + STEP * k
+            if b[0] < free:
+                bad.append(f'{inst} leaf {k}: {b[2]} sets the u_vq mode at {b[0]}, {a[2]} is sent until {free}')
+    return bad
+
+
 def vs_window(slice_name, sl, leaf, at_slice, dur, tail):
     """the router (and lines) are kept free of norm beats from the command until its result can have left: the exact edge inside is
     not modelled, dur + tail is an upper bound"""

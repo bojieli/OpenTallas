@@ -963,7 +963,57 @@ def norm_leaf_waits(die, prog, sub, plan_sha256, all_slices, bound=False):
         if bad:
             raise ValueError(f'{inst} {tag}: two leaves meet at the slice router: {bad[0]}')
     r = LW.apply(prog, local, plan_sha256, start, (ENG['VN'], ENG['VS']), others=others)
-    return dict(r, status='SOLVED', rb_edge=start, slices=len(start))
+    skew = {i: [a - b for a, b in zip(local['slices'][i]['rb_to_router'], local['slices'][i]['cmd_to_router'])] for i in start}
+    return dict(r, status='SOLVED', rb_edge=start, slices=len(start), rb_after_cmd=skew)
+
+
+def norms_without_date(ops, which, bound):
+    """the norms of a layer this programme does not issue: their distance to the neighbours at u_vq is unknown, a bound programme stops"""
+    out = sorted({o['op'] for o in ops if re.search(r'(^|\.)(attn|ffn)\.quant$', o['op'])} - {f'{which}.quant'})
+    if out and bound:
+        raise ValueError(f'no date for {", ".join(out)}: the distance of its vectors at u_vq is unknown')
+    return out
+
+
+def vq_mode_check(die, prog, sub, leaf_waits):
+    """stop when a command sets the u_vq mode of a leaf while the vector before it is still being sent (leaf_wait.vq_mode_conflicts).
+    The hardware does not check it.  The waits delay the norm of a leaf, the next command stays where it is"""
+    from layer_prog import leaf_wait as LW
+    rb = leaf_waits.get('rb_edge') or {sub['slice']: math.ceil(sub['rstd'])}
+    by_sid = {v['sid']: (n, math.ceil(ctl_path(die, n)['edges'])) for n, v in die.slices().items()}
+    end = {(str(e['inst']), e['issue']): int(re.search(r'busy until (\d+)', e['payload']).group(1))
+           for e in prog.events if e.get('kind') == 'VS' and 'busy until' in str(e.get('payload'))}
+    vec = {}
+    for r in prog.rows:
+        t = prog.templates[r['tix']]
+        op = t >> 26 & 15
+        norm, quant = op in (5, 7), op == 9 or (op == 8 and t >> (26 + 32 + 11) & 1)
+        if r['eng'] not in (ENG['VN'], ENG['VS']) or t >> 16 & 31 or not (norm or quant):
+            continue
+        for sid in (i for i in range(16) if t >> i & 1):
+            inst, lat = by_sid[sid]
+            for k in (k for k in range(5) if t >> (21 + k) & 1):
+                at, v = r['issue'] + lat, vec.setdefault((inst, k), [])
+                if norm:            # one norm per slice is priced; the end of any other is unknown
+                    if inst in rb and not any(x[3] for x in v):
+                        last = rb[inst] + leaf_waits.get('waits', {}).get(inst, [0] * 5)[k] + BEAT['rstd_to_y0'] + 7 + \
+                            leaf_waits.get('rb_after_cmd', {}).get(inst, [0] * 5)[k]
+                    else:
+                        last = None
+                else:
+                    if (f'{inst}.leaf{k}.vs', r['issue']) not in end:
+                        raise ValueError(f'{inst} leaf {k}: no end known for {r.get("what")}')
+                    last = end[f'{inst}.leaf{k}.vs', r['issue']] + lat
+                v.append((at, last, str(r.get('what')), norm))
+    for (inst, k), v in vec.items():
+        v.sort(key=lambda x: x[0])
+        if any(x[1] is None for x in v[:-1]):
+            raise ValueError(f'{inst} leaf {k}: a command follows a norm whose end is not known')
+    bad = LW.vq_mode_conflicts({key: [x[:3] for x in v if x[1] is not None] + [(x[0], x[0], x[2]) for x in v if x[1] is None]
+                                for key, v in vec.items()})
+    if bad:
+        raise ValueError(f'{len(bad)} u_vq mode conflicts, first: {bad[0]}')
+    return dict(leaves=len(vec), vectors=sum(map(len, vec.values())))
 
 
 def row_ctl_events(die, prog):
@@ -1431,8 +1481,10 @@ def compile_layer(layer, out, tree, sl='s_0S', smoke=True, workload=None, fixtur
     if sub is not None:
         # waits per leaf in front of the norm broadcast (layer_prog/leaf_wait.py); 'none' = all 0, recorded as unchecked
         plan_sha = sha256(xmid_plan) if bound_data is not None else sha256(tree / 'results/arch/s81_dv_1016/p4l/plan.json')
-        sub['leaf_waits'] = norm_leaf_waits(die, prog, sub, plan_sha, entry_norm == 'all',
-                                            bound=bound_data is not None and not bound_data.get('diagnostic', False))
+        real = bound_data is not None and not bound_data.get('diagnostic', False)
+        sub['leaf_waits'] = norm_leaf_waits(die, prog, sub, plan_sha, entry_norm == 'all', bound=real)
+        sub['vq_mode'] = dict(vq_mode_check(die, prog, sub, sub['leaf_waits']), layer_change='UNKNOWN',
+                              norms_without_date=norms_without_date(sched['ops'], qop['op'].rsplit('.', 1)[0], real))
     files = {}
     for rel, text in prog.files.items():
         (out / rel).parent.mkdir(parents=True, exist_ok=True)

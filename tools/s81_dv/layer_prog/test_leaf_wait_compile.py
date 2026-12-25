@@ -54,3 +54,30 @@ def test_unspread_vs_commands_stop(tmp_path, monkeypatch):
 def test_wrong_inputs_stop(tmp_path, monkeypatch, kw, why):
     with pytest.raises(ValueError, match=why):
         build(tmp_path, monkeypatch, **kw)
+
+
+def test_mode_command_before_the_vector_has_left_stops(tmp_path, monkeypatch):
+    """the wait delays the norm of a leaf, the next command does not move: with a slower norm the QB meets it"""
+    w, _ = build(tmp_path, monkeypatch)
+    y0 = C.BEAT['rstd_to_y0']
+    monkeypatch.setitem(C.BEAT, 'rstd_to_y0', y0 + 6500)
+    (tmp_path / 'b').mkdir()
+    with pytest.raises(ValueError, match='sets the u_vq mode'):
+        build(tmp_path / 'b', monkeypatch)
+
+
+def test_a_norm_that_is_not_lowered_stops_a_bound_programme():
+    ops = [dict(op='attn.quant'), dict(op='ffn.quant'), dict(op='ffn.up')]
+    assert C.norms_without_date(ops, 'attn', bound=False) == ['ffn.quant']
+    with pytest.raises(ValueError, match='ffn.quant'):
+        C.norms_without_date(ops, 'attn', bound=True)
+    assert C.norms_without_date(ops[:1], 'attn', bound=True) == []
+
+
+def test_layer_records_its_open_norm(tmp_path, monkeypatch):
+    tree = C.die_tree()
+    monkeypatch.setenv('OT_S81_SLICE_ARRIVALS', 'none')
+    out = tmp_path / 'out'
+    out.mkdir()
+    r = C.compile_layer('L0', out, tree, 's_0S')
+    assert r['smoke']['vq_mode']['norms_without_date'] == ['ffn.quant'] and r['smoke']['vq_mode']['layer_change'] == 'UNKNOWN'

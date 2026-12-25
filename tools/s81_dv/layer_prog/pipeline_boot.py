@@ -233,6 +233,8 @@ def compile_pipeline(calendar, bookings, root, out):
     from layer_prog.head_root_boot import pipeline_guard
     head_boot,head_gaps=pipeline_guard(bookings,root)
     gaps.extend(head_gaps)
+    # u_vq holds one mode register and does not report a command that comes too early: no layer states the distance to the next one yet
+    gaps.append(dict(cause='u_vq_distance_between_layers_unknown'))
     reset_contract = None
     reset_ref = bookings.get('reset_boot_contract')
     if reset_ref:
