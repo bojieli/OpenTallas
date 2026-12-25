@@ -33,8 +33,8 @@ $V --binary --timing -O1 -Wno-fatal -Wno-WIDTH -Wno-TIMESCALEMOD $DEF $MAP "-GDL
   --build-jobs $J -LDFLAGS "-Wl,--start-group$LD -Wl,--end-group" > $O/build.log 2>&1 || { echo BUILD_FAILED top; grep "%Error\|undefined" $O/build.log | head -5; exit 3; }
 sha256sum $F rtl/dsrom_sys/s81_dv/test/$T.sv > $O/shas
 rc=0; k=0; : > $O/runs.txt; IFS=, read -ra RUNS <<< "${*:-}"; [ ${#RUNS[@]} -gt 0 ] || RUNS=("")
-for r in "${RUNS[@]}"; do (cd $O/run && ../obj/V$T $r > ../run$k.log 2>&1); grep -h "^DVXFINDLV\|^PASS\|^FAIL\|^ARCH" $O/run$k.log | tr '\n' ' ' | tee -a $O/runs.txt; echo | tee -a $O/runs.txt
-  grep -q ^PASS $O/run$k.log || rc=1; echo "$r" > $O/run$k.arg; k=$((k+1)); done
+for r in "${RUNS[@]}"; do while [ $(jobs -rp | wc -l) -ge ${P:-1} ]; do wait -n || true; done; echo "$r" > $O/run$k.arg; (cd $O/run && ../obj/V$T $r > ../run$k.log 2>&1) & k=$((k+1)); done; wait || true   # P runs at a time
+for ((i = 0; i < k; i++)); do grep -h "^DVXFINDLV\|^PASS\|^FAIL\|^ARCH" $O/run$i.log | tr '\n' ' ' | tee -a $O/runs.txt; echo | tee -a $O/runs.txt; grep -q ^PASS $O/run$i.log || rc=1; done
 # ECQ delays the ENG data but not the go: B at go distance G + 1 must give exactly A's ENG events at distance G, dE later (all runs with +gapo, one line)
 case " $MUT " in *" OT_S81DV_ECQ "*) [ "${MIX:-0}" != 0 ] || python3 - $O $k ${CAL:-$DL} $(($(echo "$GE" | grep -c -- -GEQ=1) + 1 + ${r2:-0})) <<'P' | tee -a $O/runs.txt; [ ${PIPESTATUS[0]} = 0 ] || rc=1;;
 import re, sys
