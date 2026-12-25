@@ -1488,7 +1488,7 @@ def compile_layer(layer, out, tree, sl='s_0S', smoke=True, workload=None, fixtur
                               norms_without_date=norms_without_date(sched['ops'], qop['op'].rsplit('.', 1)[0], real))
     # a finish-core go that would cut off the Engram totals before it stops here (the core itself raises no fault)
     from layer_prog.xfin_go import check as xfin_go_check
-    eng_go_limits = xfin_go_check(prog)
+    go_limits, go_jobs = xfin_go_check(prog), []
     files = {}
     for rel, text in prog.files.items():
         (out / rel).parent.mkdir(parents=True, exist_ok=True)
@@ -1527,6 +1527,7 @@ def compile_layer(layer, out, tree, sl='s_0S', smoke=True, workload=None, fixtur
             return compile_layer(layer, out, tree, sl, smoke=smoke, workload=workload, fixtures=fixtures,
                                  svc_tag=need.pop(), mu_ctx=mu_ctx, svc_owner_epoch=svc_owner_epoch, dense_stage=dense_stage, line_avoid=line_avoid,
                                  entry_norm=entry_norm, entry_engram_inputs=entry_engram_inputs, svc_timing_profile=svc_timing_profile, bound_data=bound_data, leaf_routes=leaf_routes)
+        go_jobs = [(t0, {t0 + r['issue'] for r in jp.rows if r['eng'] in (ENG['VN'], ENG['VS'])}) for t0, jp, _ in jobs]
         cal = []
         for k, (t0, jp, (rows, hs, endage)) in enumerate(jobs):
             jd = '' if len(jobs) == 1 else f'job{k}/'
@@ -1577,6 +1578,21 @@ def compile_layer(layer, out, tree, sl='s_0S', smoke=True, workload=None, fixtur
                     'layer (no fixed-cycle cut word); dir internal = inside one instance, carried_by its CTL template',
         row_ctl_events=n_row_ctl, port_valid=prog.port_valid, links=links,
         all_links=die.links if entry_norm == 'all' else None), indent=1) + '\n')
+    # how early the next programme's finish-core go may come: its own file, bound to the schedule above (layer_prog/xfin_limits.py)
+    from layer_prog import xfin_limits as XL
+    from layer_prog.xfin_go import defined as bound_defines
+    arrivals = os.environ.get('OT_S81_SLICE_ARRIVALS')
+    waits = (sub or {}).get('leaf_waits') or {}
+    v_age = {i: ctl_path(die, i)['edges'] for i in {x['inst'] for x in go_limits}}
+    (out / XL.FILE).write_text(json.dumps(XL.document(
+        go_limits, die.slices(), go_jobs, lambda i, c: c - v_age[i], dict(
+            die_v_sha256=die.die_sha, bound_plan_sha256=sha256(xmid_plan) if bound_data is not None else dict(none='no bound plan'),
+            arrivals_sha256=sha256(arrivals) if arrivals not in (None, 'none') else dict(none='OT_S81_SLICE_ARRIVALS not set or none'),
+            defines=XL.finish_defines(bound_defines()),
+            leaf_waits_sha256=hashlib.sha256(json.dumps(waits['waits'], sort_keys=True).encode()).hexdigest() if waits.get('waits')
+            else dict(none='no leaf waits in this programme')),
+        layer, out / XL.SCHEDULE, norms_without_date(sched['ops'], qop['op'].rsplit('.', 1)[0], False) if sub is not None else
+        sorted({o['op'] for o in sched['ops'] if re.search(r'(^|\.)(attn|ffn)\.quant$', o['op'])})), indent=1) + '\n')
     ul = die.unlanded()
     die_gaps = [dict(module='results/arch/s81_dv_1016/bind9/die.v (S81 die GEN, lead S81-DIE6/7)',
                      port=', '.join(sorted(x['link'] for x in ul)),
