@@ -14,7 +14,7 @@ QC	record-DRC-rule FAIL	3	ECO
 QC	slot-fit	3	re-route
 QC	signed-source-unverified	2	re-sign-off
 QC	router-DRC>0	1	ECO
-S81	die-obligation	218	ECO
+S81	die-obligation	220	ECO
 S81	merged-deck-not-run	165	check-only
 S81	record-DRC-rule FAIL	119	ECO
 S81	layout-to-replace	86	re-route

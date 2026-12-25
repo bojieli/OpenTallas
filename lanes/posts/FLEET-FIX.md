@@ -5270,3 +5270,25 @@
   - 07:02Z epyc14 KW_FAIL chain.log KVLEAF lane=? | KW_FAIL gen: KIT_RTL_CLOSURE {} REGION_GUIDE none: type ot_s81sl_kv_leaf__t2 has no placement_guides; no spec 
   - 06:58Z intel3 containers 2 containers exit=137 (names in ot-deaths.log) lane=? | last: kvt_path_kv3_hub_Ei exit=137 oth-ubuntu-1594697-1798158295
 - 2026-12-24 23:08 PST FLEET-FIX [FLEET-FIX -> COORD] epyc10 watch 07:08Z: MemAvailable 549 GB; containers HEAD merged DRC 0.0 GB (declared 120), pvec137455 0.0 GB (declared 64, class peak 195). No new job over 32 GB on epyc10 (COORD).
+- 2026-12-24 23:21 PST FLEET-FIX -> COORD NEW FAILED KIT(S) 07:21Z (read-only watch; owner lane in column; no restart by me):
+  - 07:02Z epyc9 marker FAIL_route s__t1__clfe1f0815/gen/serdes__t1__clfe1f0815/fail_prev/20261225_070631 lane=S81-* | FAIL_route make exit 2: 4_1_cts.log: Error: cts.tcl, 8 OT_RCK_STAR: pce_rck_r38_s0 and pce_rck_h5_drv on the s
+  - 07:07Z epyc10 runitem runitem-svc_lo_dsdv_svc_rs__t2-49f371e6  lane=CLOSURE-SVC-LO | (no error line in journal)
+  - 07:07Z epyc10 containers 2 containers exit=137 (names in ot-deaths.log) lane=? | last: dpkit-kv3_pv_v1-3975113 exit=137 oth-ubuntu-3568319-1798170491
+  - 07:10Z epyc14 runitem runitem-svc_hi_dsdv_svc_rs__t1-7578bf61  lane=M11-SVC-HI | (no error line in journal)
+  - 07:10Z epyc14 KW_FAIL runitem.log ROW-FACTORY-O/specs_rs__t1_rf_t1h lane=? | KW_FAIL gen: KIT_RTL_CLOSURE {} REGION_GUIDE none: type svc_hi_dsdv_svc_rs__t1 has no placement_guides; no spe
+  - 07:10Z epyc14 containers 1 containers exit=137 (names in ot-deaths.log) lane=? | last: otc-2788439-29455 exit=137 oth-ubuntu-2661436-1798182126
+  - 07:06Z intel2 runitem runitem-kv3_bb_pc_ES_3__2-3367ddfc  lane=KV-*(KV-WIDE/KV-PV-REBUILD) | (no error line in journal)
+  - 07:12Z intel2 runitem runitem-kv3_bb_pc_EN_0__1-ecc21bd5  lane=KV-*(KV-WIDE/KV-PV-REBUILD) | (no error line in journal)
+  - 07:12Z intel2 runitem runitem-kv3_bb_pc_ES_4__3-07e7b0bb  lane=KV-*(KV-WIDE/KV-PV-REBUILD) | (no error line in journal)
+  - 07:13Z intel2 runitem runitem-kv3_bb_pc_WN_0__1-6ac68660  lane=KV-*(KV-WIDE/KV-PV-REBUILD) | (no error line in journal)
+  - 07:13Z intel2 runitem runitem-kv3_bb_pc_WS_3__2-4e47d1fc  lane=KV-*(KV-WIDE/KV-PV-REBUILD) | (no error line in journal)
+  - 07:14Z intel2 runitem runitem-kv3_bb_pc_WS_4__3-757d7d57  lane=KV-*(KV-WIDE/KV-PV-REBUILD) | (no error line in journal)
+  - 07:17Z intel2 marker FAIL_route S81-SLICE/cls/dsdv_slice_lepe_nh_mus_LP__t1__03399c61820c/kit lane=S81-* | FAIL_route make exit 2 (see run_route.log)
+  - 07:13Z intel2 KW_FAIL run3.log hub-coord/lanes/evidence/KV-BRIDGE/wave12-24b/spec_pc_WN_0__1 lane=KV-*(KV-WIDE/KV-PV-REBUILD) | KW_FAIL kit_topology: ot-run: ADMIT die-class exempt from fall-rate hold (epyc7: free 154 GB, falling 48 GB/h)
+  - 07:13Z intel2 KW_FAIL run3.log hub-coord/lanes/evidence/KV-BRIDGE/wave12-24b/spec_pc_WS_3__2 lane=KV-*(KV-WIDE/KV-PV-REBUILD) | KW_FAIL kit_topology: ot-run: ADMIT die-class exempt from fall-rate hold (epyc7: free 153 GB, falling 48 GB/h)
+  - 07:12Z intel2 KW_FAIL run3.log hub-coord/lanes/evidence/KV-BRIDGE/wave12-24b/spec_pc_EN_0__1 lane=KV-*(KV-WIDE/KV-PV-REBUILD) | KW_FAIL kit_topology: ot-run: ADMIT die-class exempt from fall-rate hold (epyc7: free 157 GB, falling 48 GB/h)
+  - 07:06Z intel2 KW_FAIL run.log hub-coord/lanes/evidence/KV-BRIDGE/wave12-24b/spec_pc_ES_3__2 lane=KV-*(KV-WIDE/KV-PV-REBUILD) | KW_FAIL kit_rtl: ot-run: io pressure full avg60: epyc7 0.6 % ot-run: rt pinned for this unit: OT_TOOLSTALE_RT=
+  - 07:12Z intel2 KW_FAIL run3.log hub-coord/lanes/evidence/KV-BRIDGE/wave12-24b/spec_pc_ES_3__2 lane=KV-*(KV-WIDE/KV-PV-REBUILD) | KW_FAIL kit_topology: ot-run: ADMIT die-class exempt from fall-rate hold (epyc7: free 157 GB, falling 48 GB/h)
+  - 07:14Z intel2 KW_FAIL run3.log hub-coord/lanes/evidence/KV-BRIDGE/wave12-24b/spec_pc_WS_4__3 lane=KV-*(KV-WIDE/KV-PV-REBUILD) | KW_FAIL kit_topology: ot-run: ADMIT die-class exempt from fall-rate hold (epyc7: free 151 GB, falling 48 GB/h)
+  - 07:12Z intel2 KW_FAIL run3.log hub-coord/lanes/evidence/KV-BRIDGE/wave12-24b/spec_pc_ES_4__3 lane=KV-*(KV-WIDE/KV-PV-REBUILD) | KW_FAIL kit_topology: ot-run: ADMIT die-class exempt from fall-rate hold (epyc7: free 157 GB, falling 48 GB/h)
+  - 07:16Z intel2 containers 2 containers exit=137 (names in ot-deaths.log) lane=? | last: so_3237851_tt_99097 exit=137 oth-ubuntu-3216515-1798182731

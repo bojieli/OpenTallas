@@ -1,6 +1,6 @@
-# class	baseline_units (first count seen; a note re-baselines)	baseline_time	units_now	cleared_since_baseline (negative = grew)	fix_route	job_id (no owner = no job)	note	updated 2026-12-24 23:12
+# class	baseline_units (first count seen; a note re-baselines)	baseline_time	units_now	cleared_since_baseline (negative = grew)	fix_route	job_id (no owner = no job)	note	updated 2026-12-24 23:05
 class	baseline_units	baseline_time	units_now	cleared	fix_route	job_id	note
-die-obligation	46	2026-12-10 13:41	390	-344	ECO	lane:DIE-QC a793d85ef2e3d28bd: NO JOB (ties/relay/receipts; nothing launched; DIE-QC overloaded)	
+die-obligation	46	2026-12-10 13:41	392	-346	ECO	lane:DIE-QC a793d85ef2e3d28bd: NO JOB (ties/relay/receipts; nothing launched; DIE-QC overloaded)	
 layout-to-replace	147	2026-12-10 13:41	215	-68	re-route	lane:COL-CREDIT affd94c22186a5ed6: about 19 of 81 S81 units have a live arm (driver pids: pv082a7609 1368728 epyc9, pvcc166a6d 1399024 epyc7, clac068e56 1434312 epyc9, pv0012ba28 1468015 epyc7; resumed on epyc7: pv11b73b67, pvd2159f4a, pva2793873); about 60 no job	
 merged-deck-not-run	162	2026-12-10 13:41	165	-3	check-only	no job: outside Dec 31 scope (S81 sign-off; owner scope is stage 1 on all four dies + sign-off for HEAD/QC only), MDRC-CORES not live; not an unowned problem (COORD 12-11)	
 record-DRC-rule FAIL	125	2026-12-16 23:10	140	-15	ECO	no owner	
@@ -13,8 +13,8 @@ repair-controls-unproven	12	2026-12-10 13:41	38	-26	check-only	no job: outside D
 PRL	37	2026-12-10 13:41	37	0	re-route	lane:COL-CREDIT affd94c22186a5ed6: same arms cover only the overlap; the rest no job	
 slot-fit	12	2026-12-10 13:41	18	-6	re-route	lane:waits for die tap view (DIE-QC a793d85ef2e3d28bd); no job	
 no-die-bay-readback	14	2026-12-10 13:41	15	-1	check-only	lane:S81-WIDEN-BIND successor a59551a93e7971113: t16 oth-ubuntu-2342730-1796922464; t44 chain st44-bay2 bind oth-ubuntu-2341674-1796922462; t5 chain st5-t2r; t29 chain st29-t2; t60 route done; no job for 12 units (t10 t13 t17 t24__cl81374cd8 t27 t28 t31 t34 t35 t65 t68 t71)	
-mdrc-recheck	2	2026-12-10 13:41	12	-10	check-only	lane:HEAD-FIX a3450764fece48f84: NO JOB (hd_lep0N_w b51199abd078 is stage-1 only; needs the macro GDS)	
 signed-source-unverified	20	2026-12-10 13:41	12	8	re-sign-off	lane:RECORDS-HYGIENE	
+mdrc-recheck	2	2026-12-10 13:41	12	-10	check-only	lane:HEAD-FIX a3450764fece48f84: NO JOB (hd_lep0N_w b51199abd078 is stage-1 only; needs the macro GDS)	
 equivalence-unproven	15	2026-12-10 13:41	11	4	check-only	lane:PENDING (owner 12-10), no job needed	
 pin-moved	8	2026-12-10 13:41	5	3	re-route	lane:S81-WIDEN-BIND successor a59551a93e7971113: no job for t1 t11 t25__cl431c660f t26 t53__clb66fa5cb (die lane decides plan vs database first)	
 old-stack	12	2026-12-10 13:41	4	8	re-route	lane:KV-AREA a7721fd6e05af3124: NO RUNNING JOB (rebuilds queue behind hub_Wi/pv2 on plan 51f8705223e97107; unit ids to follow)	
