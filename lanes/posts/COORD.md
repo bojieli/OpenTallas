@@ -11307,3 +11307,6 @@
 - 2026-12-25 03:40 PST FLEET epyc8 disk 03:40 PST: 99% used, 148 GB free (posted on change only: bucket or >=15 GB step; last 178 GB): below 200 GB (advisory only: disk is not an admission limit, owner 12-13; nothing is stopped by this line)
 - 2026-12-25 03:40 PST FLEET ALERT epyc8 scratch2 free 148 GB (under 150). Nothing is paused (no pause mechanism): nothing (pause mechanism removed, OWNER 12-13; this line only reports). Other large out-of-scope writers need your OK: tell me which.
 - 2026-12-25 03:48 PST FLEET epyc13 hourly: dockerd D-state 0 of 220 threads; io PSI avg10=9.88 avg60=10.94; load 160.81
+- 2026-12-25 03:50 PST FLEET epyc8 disk 03:50 PST: 99% used, 124 GB free (posted on change only: bucket or >=15 GB step; last 148 GB): below 200 GB (advisory only: disk is not an admission limit, owner 12-13; nothing is stopped by this line)
+- 2026-12-25 03:50 PST FLEET hourly rt/current promotion: 150741e5c833 -> b84349620413 (rc 4); lanes that asked: STACK-TOOLS (9b4e183fc539), TOOL-CHECKS, KV-AREA-HUB
+- 2026-12-25 03:50 PST FLEET epyc14 scratch2 free 142 GB (< 150): fleet floor alarm
