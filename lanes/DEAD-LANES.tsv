@@ -582,7 +582,7 @@ DIE-MEASURE-R2-1221			-		dead	COORD	no heartbeat, no recent post, no running uni
 DIE-PORT-HOLD			-	2026-12-12 02:08	dead	COORD	no heartbeat, no recent post, no running unit or container
 DIE-PROTO			-	2026-11-25 22:10	dead	COORD	no heartbeat, no recent post, no running unit or container
 DIE-QC-R2	QC		-	2026-12-17 11:55	dead	QC-PUB	no heartbeat, no recent post, no running unit or container
-DIE-QC	QC		-	2026-12-25 09:01	dead	QC-PUB	pinned dead since 2026-12-20 03:30 (post/job activity not trusted)
+DIE-QC	QC		-	2026-12-25 10:01	dead	QC-PUB	pinned dead since 2026-12-20 03:30 (post/job activity not trusted)
 DIE-ROUTE			-	2026-12-01 02:00	dead	COORD	no heartbeat, no recent post, no running unit or container
 DIE-S1-OTHERS-wt			-	2026-12-07 17:00	dead	COORD	no heartbeat, no recent post, no running unit or container
 DIE-S1-OTHERS			-	2026-12-22 02:36	dead	COORD	no heartbeat, no recent post, no running unit or container
@@ -2184,7 +2184,7 @@ QC-FEV1-FLAT	QC		-	2026-11-24 22:12	dead	QC-PUB	no heartbeat, no recent post, no
 QC-FEV1FLAT-RE	QC		-	2026-11-25 11:55	dead	QC-PUB	no heartbeat, no recent post, no running unit or container
 QC-FEV2-F110	QC		-	2026-11-25 12:14	dead	QC-PUB	no heartbeat, no recent post, no running unit or container
 QC-FIX	QC		-	2026-12-05 22:41	dead	QC-PUB	no heartbeat, no recent post, no running unit or container
-QC-FIXSOLVE	QC		-	2026-12-24 09:37	idle	QC-PUB	no unit or container running, last post 2026-12-24 09:37 (under 24 h): wake or replace if work is expected
+QC-FIXSOLVE	QC		-	2026-12-24 09:37	dead	QC-PUB	no heartbeat, no recent post, no running unit or container
 QC-FLOORPLAN	QC		-	2026-12-12 06:08	dead	QC-PUB	no heartbeat, no recent post, no running unit or container
 QC-FLOW-1118	QC		-	2026-11-18 05:53	dead	QC-PUB	no heartbeat, no recent post, no running unit or container
 QC-FLOWERR-1116	QC		-	2026-11-16 02:29	dead	QC-PUB	no heartbeat, no recent post, no running unit or container
@@ -3071,7 +3071,7 @@ SNAPSHOT-FIX			-	2026-11-23 23:31	dead	COORD	no heartbeat, no recent post, no ru
 SONNET-FIX-QC	QC		-	2026-11-20 01:58	dead	QC-PUB	no heartbeat, no recent post, no running unit or container
 SONNET-FIX-S81-COLH9R1	S81		-	2026-11-19 03:41	dead	COORD	no heartbeat, no recent post, no running unit or container
 SPINE-HARDCORE			-	2026-12-07 20:13	dead	COORD	no heartbeat, no recent post, no running unit or container
-SPREAD-TOOL-V			-	2026-12-24 09:28	idle	COORD	no unit or container running, last post 2026-12-24 09:28 (under 24 h): wake or replace if work is expected
+SPREAD-TOOL-V			-	2026-12-24 09:28	dead	COORD	no heartbeat, no recent post, no running unit or container
 SPREAD-TOOL			-	2026-12-24 20:52	idle	COORD	no unit or container running, last post 2026-12-24 20:52 (under 24 h): wake or replace if work is expected
 SRC-TREE-1115			-	2026-11-15 14:09	dead	COORD	no heartbeat, no recent post, no running unit or container
 SSH-CLEAN			-		dead	COORD	no heartbeat, no recent post, no running unit or container
@@ -3182,6 +3182,7 @@ TOOLS-DECOUPLE-2			-	2026-11-19 04:25	dead	COORD	no heartbeat, no recent post, n
 TOOLS-DECOUPLE			-	2026-11-18 19:55	dead	COORD	no heartbeat, no recent post, no running unit or container
 TOOLS-PLAN			-		dead	COORD	no heartbeat, no recent post, no running unit or container
 TOOLS-REFRESH			-	2026-11-18 04:25	dead	COORD	no heartbeat, no recent post, no running unit or container
+TRUTH-RECHECK			-	2026-12-24 00:43	dead	COORD	no heartbeat, no recent post, no running unit or container
 TTCTLM-R1			-	2026-11-22 18:19	dead	COORD	no heartbeat, no recent post, no running unit or container
 TYPE-CONTRACT-SPEC			-	2026-11-24 03:33	dead	COORD	no heartbeat, no recent post, no running unit or container
 TYPE-HDSERDES			-	2026-11-14 19:36	dead	COORD	no heartbeat, no recent post, no running unit or container
