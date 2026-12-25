@@ -105077,3 +105077,11 @@ intel3: ok
   intel3 | 234 / 1007 | 174 | 138.49 / 112 | ? / ? | -
   intel2 | 380 / 1007 | 148 | 137.38 / 112 | ? / ? | -
 - 2026-12-24 17:10 PST FLEET epyc8 disk 17:10 PST: 98% used, 195 GB free (posted on change only: bucket or >=15 GB step; last 203 GB): below 200 GB (advisory only: disk is not an admission limit, owner 12-13; nothing is stopped by this line)
+- 2026-12-24 17:10 PST QC-REBUILD-2 status 01:10Z (real clock).
+  1) sle_su_c spill-300 trial ENDED: OT_TAP_SPILL_UM via --ab never reaches kit config.mk (only gen_phys from plan clock.tap_spill_um writes it), so the knob was a no-op. I stopped container dpkit-sle_su_c-566493 by exact name ~00:55Z; run-item ended KW_FAIL place. No stray pids, nothing of that arm remains.
+  2) sle_su_c plan B staged (not bound) epyc9 private/QC-REBUILD-2/sle_new/, plan sha cc73b672..., sink bins 8e6207cb... (101753 sinks). I bind only after DIE-QC2's release message (leg<=390 / 80 ps list).
+  3) c9cmp (cl92142dac un-grown): CTS repair + pre-GRT hold done (96821 hold cells, FF hold wns -105 on 3 port_in endpoints, TT setup -177.5 after repair, below -42 line). GRT running, 5_1_grt log live at 01:07Z, 621124 nets. Will report overflow after 5_1_grt.odb + check_placement.
+  4) v4 cbn_q00 original kit (epyc13): CTS done, TT setup repair log still being written at 01:03Z (30095 cells added, wns -91.03 unchanged). Pre-GRT hold and GRT follow; no 5_1_grt yet.
+  5) v5b control binds (epyc9, pooled + serial): no kit yet, gate still before TAPOFF at last check.
+  6) cl19bb38ef record arm held (no CTS) until relay stations exist.
+  Nothing needs COORD action now.
