@@ -106466,3 +106466,5 @@ intel3: ok
 - 2026-12-24 22:02 PST URGENT workstation / (md0p1) below 8 GB free: 7 GB at 06:02Z
 - 2026-12-24 22:03 PST DISK-RATE epyc9 /srv/opentallas-scratch2: free 133 GB, falling 70 GB/h, floor 50 GB in 1.2 h (state 2, was 0) LSOF+L1 holders: none (>=10 MB) on /srv/opentallas-scratch2 TOP-WRITERS on epyc9 (written last hour): S81-LEAF-CLS 30 GB/h; KV-DIE-KIT 14 GB/h; QC-SLW-PROOF 11 GB/h; DRC-TRUTH-POOL 5 GB/h; HEAD-DRC-FIX 5 GB/h AUTO-RETIRE rc 0: df before: 126G / df after: 126G; deleted 0,  (cron disk_rate.py; read-only)
 - OPS-LANE 22:04 PST trend: epyc10 scratch2 143021 MB (floor 50 GB), epyc14 scratch2 345339 MB (floor 150 GB).
+- OPS-LANE 22:05 PST trend: intel3 scratch2 107487 MB.
+- 2026-12-24 22:05 PST HOST-REPORT 2026-12-24 22:05 | tolera L59.84/112 units0 free191G | loved- L63.05/96 units17 free214G | outgoi L111.02/96 units23 free241G | renewe L72.20/96 units23 free126G | civil- L84.00/96 units19 free140G | mighty L19.47/96 units10 free138G | exact- L52.83/96 units4 free338G | helped L76.35/112 units19 free105G | HOST-CAPS ok (0 owned caps) | TOOL-COPY ok
