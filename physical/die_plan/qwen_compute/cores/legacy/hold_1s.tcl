@@ -17,6 +17,7 @@ source $::env(SCRIPTS_DIR)/load.tcl
 load_design 4_cts.odb 4_cts.sdc
 set R $::env(RESULTS_DIR)
 set block [ord::get_db_block]
+set ot_gate_existing [lmap i [[ord::get_db_block] getInsts] {$i getName}]
 proc qc1s {args} { puts "QC1S [join $args { }]" }
 if {[info exists ::env(OT_KIT_PRE_GRT)] && $::env(OT_KIT_PRE_GRT) ne ""} { source $::env(OT_KIT_PRE_GRT) }
 read_spef $R/6_final.spef
@@ -67,6 +68,18 @@ foreach nm [dict keys $dirty] {
   if {$w ne "NULL" && $w ne ""} { odb::dbWire_destroy $w; incr ndes }
 }
 qc1s data_wires_destroyed $ndes
+# ECO PLACE GATE (tools/die_plan/eco_place_gate.tcl): no route on an illegal placement or on new cells without power/ground.
+# Loader: OT_ECO_GATE_TCL, this script's directory, every ancestor of it that has tools/die_plan/eco_place_gate.tcl, /work, /out, cwd.  Fails closed.
+if {![llength [info procs ot_eco_place_gate]]} {
+  set ot_gw [file normalize [file dirname [info script]]]
+  set ot_gc [expr {[info exists ::env(OT_ECO_GATE_TCL)] && $::env(OT_ECO_GATE_TCL) ne "" ? [list $::env(OT_ECO_GATE_TCL)] : {}}]
+  lappend ot_gc [file join $ot_gw eco_place_gate.tcl]
+  while {1} { lappend ot_gc [file join $ot_gw tools die_plan eco_place_gate.tcl]; set ot_up [file dirname $ot_gw]; if {$ot_up eq $ot_gw} break; set ot_gw $ot_up }
+  lappend ot_gc /work/eco_place_gate.tcl /out/eco_place_gate.tcl [file join [pwd] eco_place_gate.tcl]
+  foreach g $ot_gc { if {[file exists $g]} { source $g; break } }
+  if {![llength [info procs ot_eco_place_gate]]} { puts "ECO PLACE GATE FAIL eco_place_gate.tcl not found (tried: $ot_gc)"; exit 1 }
+}
+ot_eco_place_gate $ot_gate_existing {hold_1s.tcl}
 global_route -end_incremental
 ot_clk_freeze_assert post_grt
 write_guides $R/route_eco.guide
