@@ -1,0 +1,39 @@
+{
+ "verdict": "PASS",
+ "problems": [],
+ "mode": "flat-windows-location-v1",
+ "new_hardcore": 0,
+ "gating_categories": {},
+ "new_parent": 0,
+ "new_unchecked": 0,
+ "merged_markers": 4011774,
+ "hard_cores": [
+  "qfd_tile_nk_a0c"
+ ],
+ "empty_allowed": [],
+ "same_pin_landings": {
+  "SHORT.M6": 76874
+ },
+ "parent_def": "/srv/opentallas-scratch2/claude/QC-KRUN-2/a49/parent/6_final.def",
+ "parent_def_sha256": "ff85810fc798c0539ff834513dc2df432442e067eed064cad710b4cd3989e4c4",
+ "allow_empty": "^ot_rom_4096x266_m8$",
+ "halo_um": 1.0,
+ "deck": "beol",
+ "cores": [
+  "qfd_tile_nk_a0c"
+ ],
+ "tool_sha256": "3113669bcc8d48ebf1368170199473743776414c26104140a8b7ed560ed27e35",
+ "core_sha256": {
+  "qfd_tile_nk_a0c": "e01f602e8fc4ff1b1050c1bc209884a9dbf238f58168469e4a1a58287ddc96ae"
+ },
+ "core_db_sha256": {
+  "qfd_tile_nk_a0c": null
+ },
+ "deck_sha256": "7623526470a874cfb73b8215a18a69efc1de1f321bfda72ce219fd83ae24bec1",
+ "nested_logic_checked": true,
+ "nested_empty_cells": {
+  "qfd_tile_nk_a0c": [
+   "ot_rom_4096x266_m8"
+  ]
+ }
+}
