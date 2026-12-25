@@ -65,3 +65,11 @@ def test_nan_is_refused(tmp_path):
     m = arrivals()
     m['street']['clk'] = float('nan')
     assert run(tmp_path, m) == 2
+
+
+@pytest.mark.parametrize('order', [('m.json', 'n.json'), ('n.json', 'm.json')])
+def test_several_measurements_count_with_the_worst(tmp_path, order):
+    assert run(tmp_path, arrivals()) == 0
+    (tmp_path / 'n.json').write_text(json.dumps(dict(per_port_ps=arrivals(moved=1.))))
+    files = [x for f in order for x in ('--measured', str(tmp_path / f))]
+    assert T.main(['--plan', str(tmp_path / 'plan.json'), *files]) == 1

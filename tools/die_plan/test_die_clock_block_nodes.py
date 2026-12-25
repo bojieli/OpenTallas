@@ -68,6 +68,134 @@ def test_one_common_node_per_block(bays):
     assert all(abs(t["xy"][0] - xy[t["part"], t["tap"]][0]) + abs(t["xy"][1] - xy[t["part"], t["tap"]][1]) < .01 for t in tree["taps"])
 
 
+def far_block(walls=(), rep=300.0, taps=None, size=None):
+    """one block away from the die origin with walls in it, taps of another block all over the die"""
+    P = S.Plan(json.loads(PLAN.read_text()))
+    name = "pfb"
+    a, b, c, d = P.rect(name)
+    x0, y0, x1, y1 = a + 200.0, b + 898.56, c - 200.0, d - 1100.0
+    x1, y1 = (x0 + size[0], y0 + size[1]) if size else (x1, y1)
+    P.rect = lambda n, r=P.rect: (x0, y0, x1, y1) if n == name else r(n)
+    keep = [(x0 + a, y0 + b, x0 + c, y0 + d, "wall") for a, b, c, d in walls]
+    own = taps or [(30, 40), (980, 60), (45, 1610), (1000, 1580), (500, 90), (520, 1500)]
+    rows = [(name, f"clk_t{i}", x0 + x, y0 + y, 0.0) for i, (x, y) in enumerate(own)]
+    rows += [("pfa", f"clk_t{i}{j}", 60.0 + 330 * i, 100.0 + 430 * j, 0.0) for i in range(5) for j in range(9)]
+    T, tree = DC.build(P, leaf_um=300.0, rep_um=rep, taps=rows, keep=keep, block_nodes=[P.parts[name]["type"]])
+    return P, T, tree, keep, rows, (x0, y0, x1, y1)
+
+
+def host_rule(tree, at, b, down):
+    """the deepest die tree node from which feed + block tree is not longer than its ordinary way down, the nearest of them"""
+    c, fit, alt = at[b["node"]], [], []
+    for k, n in tree["nodes"].items():
+        if n.get("path") and not n.get("block"):
+            d = abs(n["xy"][0] - c[0]) + abs(n["xy"][1] - c[1])
+            over = d + b["block_um"] - down[n["level"]]
+            (fit if over <= 0 else alt).append((-n["level"], d, k) if over <= 0 else (over, d, k))
+    assert min(fit or alt)[2] == b["host"]
+    return len({f[0] for f in fit})
+
+
+@pytest.mark.parametrize("walls", [(), ((300, 500, 700, 1100),), ((200, 300, 990, 1300),)])
+def test_block_tree_geometry(walls):
+    P, T, tree, keep, rows, r = far_block(walls)
+    K = DC.KeepIndex(keep)
+    at = {"port:" + t["port"]: t["xy"] for t in tree["taps"]}
+    at.update({c: (v["x"], v["y"]) for c, v in T.cells.items()})
+    assert {(t["part"], t["tap"], *t["xy"]) for t in tree["taps"]} == {(p, n, x, y) for p, n, x, y, _ in rows}
+    for c, v in T.cells.items():
+        assert not K.hit(v["x"], v["y"]), c
+        if c.startswith("b0_") and not c.startswith(("b0_f",)):
+            assert r[0] <= v["x"] <= r[2] and r[1] <= v["y"] <= r[3], c
+    for n in T.nets:                                        # a wire is never shorter than its way, and runs on the layer of its direction
+        if n["drv"] == "port:root":
+            continue
+        for L, la, ld, geo in n["branches"]:
+            dx, dy = (abs(p - q) for p, q in zip(at[n["drv"]], at[ld]))
+            assert min(L, max(geo, 1.0)) >= dx + dy - .01, (n["name"], ld)
+            if min(dx, dy) < .001 and max(dx, dy) > 5 and not walls:
+                assert la == ("M8" if dx > dy else "M9"), (n["name"], ld, dx, dy)
+    b, = tree["meta"]["block_nodes"]                        # the feed leaves the deepest node from which the block is still in reach
+    up = {ld: (n["drv"], L) for n in T.nets for L, _, ld, _ in n["branches"]}
+
+    def way(c, top):
+        s = 0.0
+        while c != top:
+            c, L = up[c]
+            s += L
+        return s
+    block = max(way("port:" + t["port"], b["node"]) for t in tree["taps"] if t["part"] == "pfb")
+    assert .95 * block < b["block_um"] < 1.15 * block         # planned before the last mile is legal
+    block = b["block_um"]
+    m = tree["meta"]
+    down = {m["levels"]: sum(m["last_mile_pad_um"])}
+    for lev in range(m["levels"], 0, -1):
+        down[lev - 1] = down[lev] + m["level_segments"][lev]["std_um"] * m["level_segments"][lev]["cuts"]
+    host_rule(tree, at, b, down)
+
+
+def test_feed_leaves_the_deepest_node_in_reach():
+    P, T, tree, keep, rows, r = far_block(size=(302.4, 302.4), taps=[(20, 30), (280, 40), (30, 270), (270, 280)])
+    m, down = tree["meta"], {}
+    down[m["levels"]] = sum(m["last_mile_pad_um"])
+    for lev in range(m["levels"], 0, -1):
+        down[lev - 1] = down[lev] + m["level_segments"][lev]["std_um"] * m["level_segments"][lev]["cuts"]
+    b, = m["block_nodes"]
+    v = T.cells[b["node"]]
+    assert host_rule(tree, {b["node"]: (v["x"], v["y"])}, b, down) > 2 and b["host_level"] > 0 and b["block_um"] > 200
+
+
+def test_node_moves_off_a_macro_and_stays_balanced():
+    taps = [(30, 40), (980, 60), (45, 1610), (1000, 1580), (500, 90), (520, 1500)]
+    K = DC.KeepIndex([(200, 300, 990, 1300, "wall")], die=(1034.0, 1673.0))
+    far = lambda x, y: max(abs(x - X) + abs(y - Y) for X, Y in taps)
+    x, y = DC.free_node((517.0, 836.0), taps, K, 1034.0, 1673.0)
+    assert not K.hit(x, y) and far(x, y) <= min(far(4 * i, 4 * j) for i in range(259) for j in range(419) if not K.hit(4 * i, 4 * j)) + 8
+    assert DC.free_node((100.0, 836.0), taps, K, 1034.0, 1673.0) == (100.0, 836.0)
+
+
+def test_a_block_full_of_macro_is_refused_by_name():
+    with pytest.raises(ValueError, match=r"block pfb \(fb\): no free place for the clock node: wall"):
+        far_block(((-50, -50, 3000, 3000),))
+
+
+@pytest.mark.parametrize("tt, ff", [(90.0, 40.0), (40.0, 90.0)])
+def test_the_worst_corner_is_the_window(monkeypatch, tt, ff):
+    import dieclock_arrivals as DA
+    import die_sta_related as R
+    monkeypatch.setattr(DA, "export", lambda out, c: (dict(taps=[dict(part="p", port=q) for q in "ab"], cppr_node_range_ps={"c": c}), 0))
+    monkeypatch.setattr(R, "kit_port_needs", lambda pairs, tp, rng: {("p", "a"): tt if rng["c"] == "TT" else ff})
+    assert DC.measured_windows(Path("."), ["TT", "FF"]) == {"p": {"a": 90.0}}
+
+
+def test_thick_tree(monkeypatch):
+    """--thick: tap drivers of a leaf on their own M12 tracks, the delay of a pad in stages, one balance pass closes the gaps it saw"""
+    monkeypatch.setattr(DC, "THICK", True)
+    P, T, tree, keep, rows, r = far_block(size=(302.4, 302.4), taps=[(20, 30), (280, 40), (30, 270), (270, 280), (60, 50), (90, 35)])
+    by = defaultdict(list)
+    for t in tree["taps"]:
+        by[t["leaf"]].append(next(T.cells[c]["y"] for c in t["path"] if T.cells[c]["kind"] == "tapdrv"))
+    assert max(map(len, by.values())) > 1
+    for ys in by.values():
+        assert len(set(ys)) == len(ys) and all(round((y - 2.16) % 4.32, 2) in DC.TAP_TRACKS for y in ys)
+    assert DC.layer_rc("M8") == DC.layer_rc("M9", 3000.0, 1) == (6.11e-5, .2) and DC.layer_rc("MS")[0] > 1e-3
+    leaf = max(by, key=lambda k: len(by[k]))
+    ports = [t["port"] for t in tree["taps"]]
+    late = next(t["port"] for t in tree["taps"] if t["leaf"] == leaf)
+    arr = {p: 1000.0 for p in ports}
+    arr[late] = 1300.0
+    pads = {}
+    assert DC.pad_step(T, tree, [(arr, {})], pads, damp=1.0) == 300.0
+    legs = {t["port"]: sum(pads.get(tuple(q), 0.0) for q in t["pad_nets"]) for t in tree["taps"] if t["leaf"] == leaf}
+    assert legs.pop(late) == 0 and legs and all(abs(v - 300.0) < 1e-6 for v in legs.values())
+    E, n = DC.expand_pads(T, pads)
+    names = [x["name"] for x in E.nets]
+    assert n >= len(legs) * 4 and len(names) == len(set(names)) and set(real_paths(E)) == set(ports)
+    p = next(iter(legs))
+    snakes = [c for c in real_paths(E)[p] if E.cells[c]["kind"] == "snake"]
+    assert len(snakes) == 4 and abs(DC.detour_um(75.0) - 380.5) < 1
+
+
 def test_off_is_unchanged():
     P, _ = grouped()
     a, b = DC.build(P, leaf_um=300.0), DC.build(P, leaf_um=300.0, block_nodes=["no_such_type"])
