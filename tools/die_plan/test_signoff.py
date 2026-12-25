@@ -1050,7 +1050,7 @@ def test_the_default_memory_macro_dir_is_the_repo_asap7_memory_macros_v2(monkeyp
     monkeypatch.delenv("OT_MEMORY_MACROS_DIR", raising=False)
     mod = importlib.reload(signoff)
     try:
-        assert mod.MEMORY_MACROS_DIR == Path(mod.__file__).resolve().parents[2] / "physical" / "asap7_memory_macros_v2"
+        assert mod.memory_macros_dir() == Path(mod.__file__).resolve().parents[2] / "physical" / "asap7_memory_macros_v2"
     finally:
         importlib.reload(signoff)
 
