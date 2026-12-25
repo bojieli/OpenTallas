@@ -373,3 +373,10 @@ END core
     new, rec = C.repair(view(tmp_path, text=lef), t)
     assert rec["pins_trimmed"] == ["a"] and rec["line_ends_closed"] == 1
     assert V.summary(new) == {} and C.compare(C.parse_lef(new), t)["ok"]
+
+
+def test_every_listed_view_of_xrt1_ends_at_the_one_trimmed_build():
+    """12-25: one xrt1 build for all S81 types (24 nm clock pin, database 3a8638e5aae1); neither a present view nor an earlier proven one may end elsewhere"""
+    rows = [r for (n, _s), r in C.table().items() if n == "ot_s81sl_xrt1.lef"]
+    assert {(r["sha256"][:12], r["db_sha256"][:12]) for r in rows} == {("f989d546c435", "3a8638e5aae1")}
+    assert {"6272f64ac663", "c1f0a4ab6350", "f820985b5220"} <= {r["base_sha256"][:12] for r in rows}
