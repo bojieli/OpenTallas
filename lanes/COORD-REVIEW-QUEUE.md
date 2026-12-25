@@ -106052,3 +106052,4 @@ intel3: ok
 - 2026-12-24 20:10 PST FLEET bigproc epyc7 20:10 PST: BIG pid 3925243 ppid 3925214 PSS 52.7 GB cgroup /user.slice/user-1000.slice/session-7359682.scope cmd: python3 -I /srv/opentallas-scratch2/claude/rt/priv_dh_m8free2_gate/tools/die_plan/die_trial.py kit /srv/opentallas-scratch2/claude/DIE-HEAD/k4n/plan_f64/plan_new.json --o | parent: python3 -I run_kit4n.py kit4n_f64sp5 (outside ot-run; reported only, nothing stopped)
 - 2026-12-24 20:10 PST FLEET-FIX URGENT TO COORD (direct): local machine / free 19 GB < 20 GB
 - 2026-12-24 20:10 PST DISK-WARN intel3 /srv/opentallas-scratch2: only 148 GB free (warning steps 150/100/75 GB, alert floor 50 GB) (cron disk_rate.py; read-only)
+- 2026-12-24 20:11 PST DISK-RATE epyc13 /srv/opentallas-scratch2: free 196 GB, falling 28 GB/h, floor 50 GB in 5.2 h (state 1, was 0) LSOF+L1 holders: none (>=10 MB) on /srv/opentallas-scratch2 TOP-WRITERS on epyc13: none found (cron disk_rate.py; read-only)
