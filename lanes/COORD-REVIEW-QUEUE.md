@@ -106887,3 +106887,4 @@ intel3: ok
 - 2026-12-24 23:35 PST DIED [QC-REBUILD-3] ot-run otrun-mighty-parakeet-1533942 on mighty-parakeet: rc=78 after 9 s, ended 07:35:28 env=wave+21, log /srv/opentallas-scratch2/claude/QC-REBUILD-3/su_v/place.out, cmd: --mem 30 --threads 16 --hosts epyc13 --strict-host --dir /srv/opentallas-scratch2/claude/QC-REBUILD-3/su_v -- env OT_LANE=QC-REBUILD-B OT_ST | class=RAIL-KILL cause=NOT-RUN no host qualifies (epyc13: scratch disk /srv/opentallas-scratch has 74 GB free < floor 80 GB (the root
 - OPS-LANE 23:35 PST trend: epyc10 scratch2 83358 MB (floor 50 GB), epyc14 scratch2 193624 MB (floor 150 GB).
 - 2026-12-25 07:35 UTC FFEXACT outgoing-giraffe SWAP kit=/srv/opentallas-scratch2/claude/S81-LEAF-SIGN/trial/serdes__t3_r2/gen/serdes__t3 modules=ot_s81_kp4_dchn:cc493b64ea79->8bc587a4f5b9 reason=FF-LIB-EXACT (FUNC-DEFECTS 11-30): superseded _ff.lib carried no real FF model (
+- OPS-LANE 23:35 PST trend: intel3 scratch2 112814 MB.
