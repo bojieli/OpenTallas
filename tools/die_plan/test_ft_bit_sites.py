@@ -285,3 +285,33 @@ def test_the_generator_uses_the_second_attempt_and_its_sites():
     call = src.index('ft_kit_slots, ft_final_moves = clear_placed_macros(ft_kit_slots, placed if macros else [], _fca')
     assert call < src.index('(kd / "ft_bit_sites.tcl").write_text(ft_bit_sites_table(ft_kit_slots))')
     assert 'check_placed_macros(ft_kit_slots' not in src
+
+
+def _one_site_on_a_moved_core(tmp_path):
+    macro = _placed(tmp_path)
+    # on the core grid, one row below the top edge of the core: the nearest free site is north of the halo
+    x, y = 4.32 + .054 * 11600, 4.32 + .27 * math.floor((macro['y'] + 164.16 - 4.32) / .27)
+    slot = dict(GOOD, bit_sites_um=[[[round(x, 6), round(y, 6)], [4.32, 4.32]]])
+    return slot, macro, (4.32, 4.32, 1663.2, 3771.36)
+
+
+@pytest.mark.parametrize('taken_by', ['internal station', 'planned core box'])
+def test_second_attempt_keeps_off_internal_stations_and_planned_boxes(tmp_path, taken_by):
+    from ft_bit_sites import clear_placed_macros
+    slot, macro, core = _one_site_on_a_moved_core(tmp_path)
+    free, _ = clear_placed_macros([slot], [macro], core)
+    x, y = free[0]['bit_sites_um'][0][0]                              # the nearest free place, now taken
+    taken = (dict(fixed=[('ist:u_x,0,0', x, y, 1.404, .27)]) if taken_by == 'internal station'
+             else dict(blocks=[(x, y, x + 1.404, y + .27)]))
+    out, moves = clear_placed_macros([slot], [macro], core, **taken)
+    u, v = out[0]['bit_sites_um'][0][0]
+    assert [m[0] for m in moves] == ['ft0,1,0'] and [u, v] != [x, y]
+    assert abs(u - x) >= 1.404 - 1e-6 or abs(v - y) >= .27 - 1e-6     # no overlap with what is there
+
+
+def test_second_attempt_is_checked_again(tmp_path, monkeypatch):
+    import ft_bit_sites as F
+    slot, macro, core = _one_site_on_a_moved_core(tmp_path)
+    monkeypatch.setattr(F, 'legalize_slots', lambda slots, *a, **k: (slots, []))    # an attempt that clears nothing
+    with pytest.raises(F.PlacedMacroOverlap, match='1 explicit FT'):
+        F.clear_placed_macros([slot], [macro], core)
