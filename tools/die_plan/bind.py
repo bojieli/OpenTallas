@@ -4504,6 +4504,11 @@ class Binder:
             prov_file = out.parent / "provenance_bind.json"
             prov = json.loads(prov_file.read_text()) if prov_file.is_file() else None
             BRC.emitted(f, tn, self._emitted_reset_trees[tn], provenance=prov)
+        # su_l0 12-25: a requested core_input_lockup that is not in the finished RTL, bit by bit, is an error (it was rc 0)
+        import core_input_lockup_rtl
+        lockup_errors = core_input_lockup_rtl.audit(self.plan, tn, f, t.get("hard_cores"))
+        if lockup_errors:
+            self.errors.extend(lockup_errors)
         files.append(f)
 
     def emit(self, out):
@@ -7653,6 +7658,8 @@ def cmd_bind(a):
     srcs["lib"] = rebase_lib_paths(srcs.get("lib", []), B.base)
     B.errors.extend(lockup_key_errors(B.plan, getattr(B, "lockup_seen", set()),
                                       getattr(B, "typed_lockup_seen", set())))
+    import core_input_lockup_rtl
+    B.errors.extend(core_input_lockup_rtl.unmatched(B.plan, getattr(B, "lockup_seen", set()), not getattr(B, "probe_only", None)))
     fl = [str(f) for f in srcs.get("lib", [])] + B.extra_lib + [str(f) for f in files]
     _fresh_write_text(out / "bind.f", "\n".join(fl) + "\n")
     E.bindf_record(out, B.base, fl)                  # BINDF-PORTABLE-1129: tree root + content hashes of every bind.f source
