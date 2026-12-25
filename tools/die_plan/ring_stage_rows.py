@@ -24,6 +24,21 @@ def xr_cores(t):
     return [c.get("inst") for c in t.get("hard_cores") or [] if str(c.get("module", "")).startswith("ot_s81sl_xrt")]
 
 
+def stage_depth(t, name="type"):
+    """cycles the ring stage adds between router and control plane of one plan type: 0 without rows, the common D of a complete set.
+    A partial or uneven set has no single depth: ValueError.  For the slice calendar, which must be made for exactly this depth."""
+    rows = [r for r in t.get("relay_depth") or [] if r.get("port") in WIDTH]
+    if not rows:
+        return 0
+    d = rows[0].get("D")
+    if type(d) is not int or d < 1:
+        raise ValueError(f"{name}: ring stage depth {d!r} is not a count of registers")
+    bad = check_type(name, t, depth=d)
+    if bad:
+        raise ValueError("ring stage rows incomplete: " + "; ".join(bad))
+    return d
+
+
 def check_type(name, t, depth=1, required=False):
     rows = [r for r in t.get("relay_depth") or [] if r.get("port") in WIDTH]
     out = []
