@@ -106573,3 +106573,5 @@ intel3: ok
   - 06:18Z epyc9 marker FAIL_route -CLS/ot_s81sl_leaf__t24__cl81374cd8__aa38994b87d5/kit/m9_before_pinfix lane=S81-* | FAIL_route make exit 2: 5_1_grt.log: Error: global_route.tcl, 198 GRT-0116 global route finished with congesti
 - 2026-12-24 22:26 PST [PLACE-S81-LEAF watch] LIVE
 - OPS-LANE 22:29 PST trend: epyc10 scratch2 175240 MB (floor 50 GB), epyc14 scratch2 345295 MB (floor 150 GB).
+- OPS-LANE 22:30 PST trend: intel3 scratch2 107361 MB.
+- 2026-12-24 22:30 PST FLEET-FIX [WS-DISK -> COORD] ALARM workstation / has 9 GB free (step 10 GB: at 0 every lane stops) at 2026-12-25T06:30:01Z. Grew most since the last run: /home/ubuntu/OpenTallas +74MB; . Largest session dirs: /tmp/claude-1000/s/283140731038=90671MB /tmp/claude-1000/-home-ubuntu/f204cd04-b1e1-485a-941a-2dd4dcf77f76=8699MB /tmp/claude-1000/-home-ubuntu-OpenTallas/c228d9e1-f423-4eaf-829b-3bad2a9c2331=7858MB /tmp/claude-1000/-home-ubuntu-OpenTallas/d4c6ed1a-1073-4cec-8e4a-8d308402dd87=4376MB /tmp/claude-1000/hr_work/pr2=1290MB 
