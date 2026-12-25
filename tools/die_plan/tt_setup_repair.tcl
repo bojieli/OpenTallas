@@ -228,6 +228,16 @@ ot_tt_est
 # r222 (opt-in OT_RC_SIGNAL=1, GRT basis only): signal nets at the routed-RCX signal unit C (rc_signal_adjust.tcl)
 if {$ot_tt_rc eq "grt" && [info exists ::env(OT_RC_SIGNAL)] && $::env(OT_RC_SIGNAL) eq "1" && [file exists /work/rc_signal_adjust.tcl]} { source /work/rc_signal_adjust.tcl; ot_rc_signal_table }
 puts "OT_TT_SETUP_REPAIR rc basis $ot_tt_rc"
+# TT-VCLK-MEASURED 12-25: with a built clock tree the ports are timed against its measured arrival, as sign-off does (vclk_measured_hold.tcl);
+# no fallback to the plan value: a missing helper or measurement ends the step.  Before CTS the clock is ideal and the plan value stays.
+set ot_tt_vclk ""
+if {!$ot_postplace} {
+  set ot_tt_vf [file join [file dirname [file normalize [info script]]] vclk_measured_hold.tcl]
+  if {![file isfile $ot_tt_vf]} { error "OT_TT_VCLK REFUSED: vclk_measured_hold.tcl is missing from the kit" }
+  source $ot_tt_vf
+  if {$ot_ms} { set ::ot_ioref_scene TC }
+  set ot_tt_vclk [ot_vclk_tt_bind $virt]
+}
 proc ot_tt_wns {tag} {
   set w [sta::worst_slack -max]; set t [sta::total_negative_slack -max]
   puts [format "OT_TT_SETUP_REPAIR %s TT setup wns %.2f tns %.2f" $tag $w $t]
@@ -625,6 +635,7 @@ if {[info exists ::ot_ov_stop] && $::ot_ov_stop ne ""} {
   exit 6
 }
 puts "OT_TT_SETUP_REPAIR cells [expr {[llength [get_cells *]] - $n0}] added; wns [format %.2f $w0] -> [format %.2f $w1] tns [format %.2f $t0] -> [format %.2f $t1]"
+ot_vclk_tt_check $ot_tt_vclk
 set out $::env(ODB); if {[info exists ::env(OUT)] && $::env(OUT) ne ""} { set out $::env(OUT) }
 write_db $out
 puts "OT_TT_SETUP_REPAIR wrote $out"

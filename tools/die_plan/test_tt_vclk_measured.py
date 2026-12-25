@@ -1,0 +1,103 @@
+"""TT-VCLK-MEASURED 12-25: the TT setup repair times the ports against the measured clock arrival of the built tree, as sign-off does.
+kv3_bb_pc_WS_4__3: plan value 250 ps, built tree 342 ps, +27 ps setup in the flow and -129 ps at sign-off.
+    python3 -m pytest -q tools/die_plan/test_tt_vclk_measured.py"""
+import json
+import shutil
+import subprocess
+import sys
+from pathlib import Path
+
+import pytest
+
+HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE))
+import gen_phys  # noqa: E402
+import signoff  # noqa: E402
+import vclk_ref  # noqa: E402
+
+TCLSH = shutil.which("tclsh")
+needs_tcl = pytest.mark.skipif(not TCLSH, reason="tclsh")
+
+
+def _kit(kd, contract=None, ff=202.5):
+    kd.mkdir(exist_ok=True)
+    gen_phys.stage_tt_vclk(kd)
+    (kd / "sdc_lint.json").write_text(json.dumps(dict(insertion_ps=250.0, insertion_ff_ps=ff, insertion_tol_ps=40.0)))
+    (kd / "boundary_guard_context.json").write_text(json.dumps(dict(source_core_json="core.json")))
+    (kd / "core.json").write_text(json.dumps(dict(clock_contract=contract) if contract else {}))
+    return kd
+
+
+def _tcl(kd, percl, body, bad=0):
+    """the kit's real helper; only the netlist query and the STA command are stubs"""
+    script = f"""
+source {{{kd / 'vclk_measured_hold.tcl'}}}
+proc ot_vmh_pinreg_mean {{}} {{ set ::ot_vmh_percl $::PERCL; return [list 0 0 $::BAD 0] }}
+proc set_clock_latency {{args}} {{ puts "LATENCY $args" }}
+set ::PERCL {{{percl}}}; set ::BAD {bad}; set ::env(OT_VCLK_TT) 250.0
+{body}
+"""
+    f = kd / "t.tcl"; f.write_text(script)      # a file: tclsh on stdin prints an error and still exits 0
+    return subprocess.run([TCLSH, str(f)], text=True, capture_output=True)
+
+
+BRIDGE = "clk {3308 342.112} fclk_in_ft0_i {3125 385.0} fclk_in_ft10_i {133 390.0}"
+
+
+@needs_tcl
+def test_the_measured_value_is_bound_and_ring_clocks_stay_out(tmp_path):
+    r = _tcl(_kit(tmp_path / "k"), BRIDGE, "puts USED=[ot_vclk_tt_bind vclk]")
+    assert r.returncode == 0, r.stderr
+    assert "LATENCY -source 342.112 vclk" in r.stdout and "250" not in r.stdout.split("LATENCY")[1].splitlines()[0]
+    assert "USED=342.112" in r.stdout
+
+
+@needs_tcl
+def test_tap_clocks_are_pooled_by_samples_and_a_single_clock_stands_alone(tmp_path):
+    kd = _kit(tmp_path / "k")
+    r = _tcl(kd, "clk_clk_t1 {30 300.0} clk_clk_t2 {10 340.0} fclk_in_a {500 900.0}", "puts USED=[ot_vclk_tt_bind vclk]")
+    assert "USED=310.0" in r.stdout, r.stderr
+    r = _tcl(kd, "core_ck {7 123.5}", "puts USED=[ot_vclk_tt_bind vclk]")
+    assert "USED=123.5" in r.stdout, r.stderr
+
+
+@needs_tcl
+@pytest.mark.parametrize("percl,bad", [("", 0), (BRIDGE, 1), ("fclk_in_a {5 300.0} fclk_in_b {5 310.0}", 0)])
+def test_no_usable_measurement_refuses_instead_of_taking_the_plan_value(tmp_path, percl, bad):
+    r = _tcl(_kit(tmp_path / "k"), percl, "ot_vclk_tt_bind vclk", bad)
+    assert r.returncode != 0 and "OT_TT_VCLK REFUSED" in r.stderr and "LATENCY" not in r.stdout
+
+
+@needs_tcl
+@pytest.mark.parametrize("used,ok", [(342.112, True), (323.0, True), (321.0, False), (250.0, False)])
+def test_a_value_more_than_20_ps_off_the_built_tree_is_refused(tmp_path, used, ok):
+    r = _tcl(_kit(tmp_path / "k"), BRIDGE, f"ot_vclk_tt_check {used}")
+    assert (r.returncode == 0) is ok
+    assert ("OT_TT_VCLK REFUSED" in r.stderr) is not ok
+
+
+def test_the_reference_is_the_one_sign_off_takes(tmp_path):
+    for i, contract in enumerate((None, dict(kind="hard_core_latency"), dict(kind="hard_core_latency", io_reference_ps=dict(kind="plan_declared", tt=100.0, ff=80.0, basis="plan", source="test")))):
+        for ff in (202.5, None):
+            kd = _kit(tmp_path / f"k{i}{ff}", contract, ff)
+            ref = vclk_ref.ff_reference(kd)["ref"]
+            want = "rebind" if ref == "rebind" else signoff.resolve_tt_vclk("auto", contract, ref)
+            r = subprocess.run([sys.executable, "-I", str(kd / "vclk_ref.py"), "--tt", str(kd)], text=True, capture_output=True, check=True)
+            assert r.stdout.strip() == want, (contract, ff, ref)
+
+
+@needs_tcl
+def test_a_kit_whose_sign_off_keeps_the_sdc_value_is_left_alone(tmp_path):
+    r = _tcl(_kit(tmp_path / "k", ff=None), BRIDGE, "puts USED=<[ot_vclk_tt_bind vclk]>")
+    assert r.returncode == 0 and "USED=<>" in r.stdout and "LATENCY" not in r.stdout
+
+
+def test_every_step_that_times_ports_in_tt_uses_it_and_the_kit_stops():
+    t = (HERE / "tt_setup_repair.tcl").read_text()
+    assert t.index("ot_vclk_tt_bind $virt") > t.index("\not_tt_est\n") and t.index("ot_vclk_tt_check $ot_tt_vclk") < t.index("write_db $out")
+    g = (HERE / "postcts_gate.tcl").read_text()
+    assert g.index("ot_vclk_tt_bind $ot_pg_virtual") < g.index("set ws [expr")
+    s = (HERE / "gen_phys.py").read_text()
+    line = next(x for x in s.splitlines() if "OT_TT_VCLK REFUSED" in x)
+    assert "FAIL_POSTCTS" in line and "rc=4" in line
+    assert s.count("stage_tt_vclk(kd)") == s.count('kd / "tt_setup_repair.tcl")') + s.count('for _f in ("tt_setup_repair.tcl"') + 1

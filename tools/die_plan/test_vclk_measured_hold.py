@@ -79,11 +79,12 @@ def test_opt_in_without_two_mode_session_fails_closed(tmp_path):
 
 
 def test_default_flow_files_never_run_the_measured_step():
-    """grt_post.tcl / gen_phys.py / core_flow.py: identical to main's default (no measured step, no staging)"""
+    """grt_post.tcl / gen_phys.py / core_flow.py: no measured FF hold step in the default flow"""
     assert "vclk_measured_hold" not in (HERE / "grt_post.tcl").read_text()
-    for f in ("gen_phys.py", "core_flow.py"):
-        s = (HERE / f).read_text()
-        assert "vclk_measured_hold" not in s and "vclk_ref.py" not in s, f
+    s = (HERE / "core_flow.py").read_text()
+    assert "vclk_measured_hold" not in s and "vclk_ref.py" not in s
+    s = (HERE / "gen_phys.py").read_text()          # TT-VCLK-MEASURED 12-25: the file is staged for the TT port reference only
+    assert "ot_vclk_measured_hold" not in s and "ot_vclk_measured_bind" not in s and "OT_MM_MEASURED_HOLD" not in s
     mm = (HERE.parent / "orfs_hold_mm.tcl").read_text()
     i = mm.index("ot_vclk_measured_bind")
     assert 'eq "1"' in mm[mm.rindex("OT_MM_MEASURED_HOLD", 0, i) - 200:i]       # guarded by the opt-in flag

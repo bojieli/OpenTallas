@@ -184,3 +184,39 @@ proc ot_vclk_measured_hold {} {
   puts "OT_VCLK_MEASURED_HOLD done hold_cells_before $before after [llength [get_cells -quiet -hierarchical hold*]]"
   report_worst_slack -min -digits 3
 }
+
+# TT-VCLK-MEASURED 12-25 (KV bridges kv3_bb_pc_WS_4__3 / kv3_bb_pc_EN_0__1): the TT setup repair timed the ports against the plan
+# value OT_VCLK_TT (250 ps) while the built tree arrived at 342 ps and sign-off uses the built tree: +27 ps in the flow, -129 ps signed.
+# {mean samples family} of the registers sign-off takes (signoff.py FF_VCLK_TCL, FLOW-30 / DIE-S81-85): clk alone when clk is one of
+# several clocks; the die clock's taps clk_clk_t<N> when none sits on clk; otherwise the one clock there is.  Anything else is refused.
+proc ot_vmt_select {percl bad} {
+  if {$bad != 0} { error "OT_TT_VCLK REFUSED: $bad boundary registers without a clock arrival" }
+  if {[dict size $percl] == 0} { error "OT_TT_VCLK REFUSED: no boundary register with a clock arrival" }
+  if {[dict exists $percl clk]} { lassign [dict get $percl clk] n m; return [list $m $n clk] }
+  if {[dict size $percl] == 1} { lassign [lindex [dict values $percl] 0] n m; return [list $m $n [lindex [dict keys $percl] 0]] }
+  set sum 0.0; set n 0
+  dict for {k v} $percl { if {[regexp {^clk_clk_t[0-9]+$} $k]} { lassign $v c m; set sum [expr {$sum + $c * $m}]; incr n $c } }
+  if {$n == 0} { error "OT_TT_VCLK REFUSED: several clocks ([dict keys $percl]) and none is the local clock" }
+  return [list [expr {$sum / $n}] $n clk_taps]
+}
+proc ot_vmt_measure {} {
+  lassign [ot_vmh_pinreg_mean] mean n bad ncl
+  return [ot_vmt_select $::ot_vmh_percl $bad]
+}
+# -> the bound latency, or "" when TT sign-off of this kit keeps the SDC value
+proc ot_vclk_tt_bind {virt} {
+  if {[catch {exec python3 -I [file join $::ot_vmh_dir vclk_ref.py] --tt $::ot_vmh_dir} ref]} { error "OT_TT_VCLK REFUSED: vclk_ref.py --tt failed: $ref" }
+  if {[string trim $ref] eq "sdc"} { puts "OT_TT_VCLK sdc (TT sign-off of this kit keeps the SDC latency)"; return "" }
+  if {[string trim $ref] ne "rebind"} { error "OT_TT_VCLK REFUSED: bad vclk_ref.py --tt answer '$ref'" }
+  lassign [ot_vmt_measure] mean n fam
+  set_clock_latency -source $mean $virt
+  puts [format "OT_TT_VCLK measured %.3f samples %d clock %s plan %s" $mean $n $fam [expr {[info exists ::env(OT_VCLK_TT)] ? $::env(OT_VCLK_TT) : "-"}]]
+  return $mean
+}
+# the value the step worked with must still be the built tree's when the step ends
+proc ot_vclk_tt_check {used} {
+  if {$used eq ""} { return }
+  lassign [ot_vmt_measure] mean n fam
+  if {abs($mean - $used) > 20.0} { error [format "OT_TT_VCLK REFUSED: port timing used %.3f ps, the built tree arrives at %.3f ps (limit 20)" $used $mean] }
+  puts [format "OT_TT_VCLK check used %.3f built %.3f PASS" $used $mean]
+}

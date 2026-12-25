@@ -241,6 +241,13 @@ dict for {i p} [ot_pinreg_set] {
 set n [llength $arr]
 set mean [expr {$n ? [tcl::mathop::+ {*}$arr] / $n : -1}]
 set arr [lsort -real $arr]
+# TT-VCLK-MEASURED 12-25: the TT setup estimate times the ports against the measured arrival, as sign-off does; the band below still
+# compares the measurement with the plan value.  A kit from before that change (no ot_vclk_tt_bind in its helper) keeps the plan value.
+set ot_pg_vf [file join [file dirname [file normalize [info script]]] vclk_measured_hold.tcl]
+if {$ot_pg_C eq "TT" && [file isfile $ot_pg_vf]} {
+  source $ot_pg_vf
+  if {[llength [info procs ot_vclk_tt_bind]]} { ot_vclk_tt_bind $ot_pg_virtual }
+}
 set ws [expr {[sta::worst_slack_cmd max] * 1e12}]
 set hs [expr {[sta::worst_slack_cmd min] * 1e12}]
 # HOLD-AFTER-TT-INTERNAL (HEAD-TILE-R4 11-29): FF hold over register -> register paths only (the sign-off internal_hold set).
