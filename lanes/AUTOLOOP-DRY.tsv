@@ -1,4 +1,4 @@
-# AUTOLOOP dry list 2026-12-25 07:12 PST
+# AUTOLOOP dry list 2026-12-25 07:22 PST
 # SETUP rows 66 measured (+31 left out: setup not measured 31) | HELD-REDESIGN 63, NOT-AUTO 1, WATCH 2
 # free to take (LAUNCH + NOT-AUTO + NOADAPTER) by die: KV 0, QC 0, S81 1; held for redesign: KV 27, S81 36
 action	die	type	stage	wns	host	family	owner	why	kit
@@ -66,5 +66,5 @@ HELD-REDESIGN	S81	col_h9_r0_p5__t1__pvc6e5797f	synth	-112.6	epyc10	s81_col	S81-C
 HELD-REDESIGN	KV	kv3_pv_v5	synth	-1178.0	epyc8	kv	KV-AREA (lane silent)	family kv under redesign (OWNER 12-03): no rebuild	/srv/opentallas-scratch2/claude/KV-PVPC/sibF8e8/kv3_pv_v5/work/gen/kv3_pv_v5
 HELD-REDESIGN	KV	kv3_pc_v1__cl7f648944__r825eb3cd0	synth	-2072.6	intel2	kv	KV-PC (lane silent)	family kv under redesign (OWNER 12-03): no rebuild	/srv/opentallas-scratch2/claude/KV-PC/mv/kv3_pc_v1__cl7f648944__r825eb3cd0/gen/kv3_pc_v1__cl7f648944__r825eb3cd0
 HELD-REDESIGN	KV	kv3_pc_v1__cl7f648944__r8b2213035	synth	-2111.9	intel2	kv	KV-PC (lane silent)	family kv under redesign (OWNER 12-03): no rebuild	/srv/opentallas-scratch2/claude/KV-PC/mv/kv3_pc_v1__cl7f648944__r8b2213035/gen/kv3_pc_v1__cl7f648944__r8b2213035
-HELD-REDESIGN	KV	kv3_pv_v4e	none	-397.1	epyc13	kv	KV-AREA (lane silent)	family kv under redesign (OWNER 12-03): no rebuild; hub client kv3_pv_v4e	/srv/opentallas-scratch2/claude/KV-PV-STRAP/t144/kv3_pv_v4e/kit
+HELD-REDESIGN	KV	kv3_pv_v4e	none	-397.1	epyc13	kv	KV-AREA (lane silent)	family kv under redesign (OWNER 12-03): no rebuild	/srv/opentallas-scratch2/claude/KV-PV-STRAP/t144/kv3_pv_v4e/kit
 HELD-REDESIGN	KV	kv3_pv_v6e	none	-678.9	epyc14	kv	KV-AREA (lane silent)	family kv under redesign (OWNER 12-03): no rebuild	/srv/opentallas-scratch2/claude/KV-PV-STRAP/t96/kv3_pv_v6e/kit
