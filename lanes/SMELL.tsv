@@ -9361,3 +9361,6 @@ t	kit	die	type	stage	trigger	value	render	owner
 1798218905	/srv/opentallas-scratch3/claude/S81-LEAF/sign/ot_s81sl_leaf__t27/ot_s81sl_leaf__t27	?	ot_s81sl_leaf__t27	GRT	CHECKPOINT	GRT render rendering	epyc13:/srv/opentallas-scratch3/claude/S81-LEAF/sign/ot_s81sl_leaf__t27/ot_s81sl_leaf__t27/vis_review/grt-1225-0900PST	S81-LEAF
 1798219804	/srv/opentallas-scratch2/claude/S81-LEAF-LIBS/lec77/ot_s81sl_ve_s/kit	?	kit	gate.ys	SILENT	log silent 1.1 h (> 1 h)	no-odb-yet	S81-LEAF-LIBS
 1798219804	/srv/opentallas-scratch2/claude/S81-LEAF-LIBS/lec77/ot_s81sl_ve_m/kit	?	kit	gate.ys	SILENT	log silent 1.1 h (> 1 h)	no-odb-yet	S81-LEAF-LIBS
+1798221604	/srv/opentallas-scratch2/claude/private/QC-SIGN-B/md/cbf_q01/out_caae5fdb	?	cbf_q01	deck_pin	SILENT	log silent 3.5 h (> 1 h)	no-odb-yet	QC-SIGN-B
+1798221604	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/qwen_compute_qc_r002t_cland23_1209/private/QC-REBUILD-A/sle_ctl__cla4f6f12f_1225092024/gen/sle_ctl__cla4f6f12f	QC	sle_ctl__cla4f6f12f	4_1_cts	CTS	CTS stage 2.1 h (> 2 h)	host-unfit: /srv/opentallas-scratch2 has 71 GB free (< 150 GB scratch floor: draining)	QC-REBUILD-A
+1798221604	/srv/opentallas-scratch2/claude/S81-COL-WAVE/mdrc/pv1619ecc6/out/mgd	?	mgd	deck_pin	SILENT	log silent 2.2 h (> 1 h)	no-odb-yet	COORD
