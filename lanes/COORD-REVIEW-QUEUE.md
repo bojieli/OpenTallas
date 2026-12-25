@@ -107927,3 +107927,13 @@ intel3: ok
 - 2026-12-25 03:25 PST NEEDS-ACTION [UNCOUNTED-SIGNED -> COORD + ? owner] ?/kv_cland_w1057_ns_94a44 signed but not counted for 2.9 h: missing gate export (set aside: record 064ebbb84d4c9d83 is not in the INDEX although its database is (ledger skip); not dropped as "already exported": /srv/opentallas-scratch2/claud); table lanes/UNCOUNTED-SIGNED.md
 - 2026-12-25 03:25 PST NEEDS-ACTION [UNCOUNTED-SIGNED -> COORD + ? owner] ?/qkd_hr_core_guard signed but not counted for 2.9 h: missing gate export (set aside: record 22c326214523ed7f is not in the INDEX although its database is (ledger skip); not dropped as "already exported": /srv/opentallas-scratch2/claud); table lanes/UNCOUNTED-SIGNED.md
 - 2026-12-25 03:25 PST NEEDS-ACTION [UNCOUNTED-SIGNED -> COORD + ? owner] ?/qkd_hr_cdc_ci signed but not counted for 2.8 h: missing gate export (set aside: record d457fe35d4c131d6 is not in the INDEX although its database is (ledger skip); not dropped as "already exported": /srv/opentallas-scratch2/claud); table lanes/UNCOUNTED-SIGNED.md
+- 2026-12-25 03:25 PST FLEET disk hourly (scratch2 used%, avail): epyc8 98% 170G; epyc14 98% 166G; epyc9 97% 245G; epyc10 98% 197G; epyc7 99% 119G; intel3 95% 191G;
+# UNIT-FAIL 2026-12-25 03:25:01 (hourly; failed systemd user/system units per live host)
+intel2: count-alarm.service,count-hourly-hub.service,ff-watch.service
+epyc7: ok
+epyc8: ok
+epyc9: ok
+epyc10: oth-ubuntu-3317727-1798197055.scope
+epyc13: ok
+epyc14: oth-ubuntu-1840444-1798196609.scope
+intel3: ok
