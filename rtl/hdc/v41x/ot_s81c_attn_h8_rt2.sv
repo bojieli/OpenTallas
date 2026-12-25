@@ -52,17 +52,203 @@ endmodule
 //       the per-core reset is registered twice (one edge later than at 3) so reset and stream stay aligned.
 //   3 = as 1 but once per CORE (8 senders, 8 reset registers): the core takes ld_w / ld_wp on its west face, so each
 //       sender belongs in its own core's west street (band kit v4: per-pair senders had to cross a core).
+// OT_SVC_CORE_COPY (SVC-RTL 12-25, default off): the last registers in front of the eight head cores stand once PER
+// CORE, and a list of BD register stages, each shared by 4, 2 or 1 cores, stands between them and the tile's middle.  Without it the
+// operand bus (ib, 576 bits), iv, ibank, the load group and ld_w2v cross the whole tile from ONE register per tile.
+// No cycle moves: ot_s81_svc_attn_s taps the transposer bundle, iv and the load controls 1 + BD relay stages earlier
+// (a_k - 1 - BD, at least 1) and the load word BD stages earlier (a_k - BD); the stages taken away there stand here.
+//   ld_v, ld_mode, ld_bank, ld_grp, ld_w2v, iv, ibank, ib : 1 + BD edges EARLIER than without the option
+//   ld_w                                                  : BD edges EARLIER
+//   rst_n -> cores: 2 + BD edges behind the tile's reset register (1 without the option), equal for all cores and tiles
+// It contains the per-core senders and resets of OT_S81C_TILE_CORE; TILE_PAIR / TILE_CORE change nothing with it.
+// OT_SVC_CC_W   the stage list, plain decimal: one digit 4, 2 or 1 (cores per register) per stage from the middle outwards,
+//               at most 6 digits, BD = their number; 0 (default) = only the core copies.  E.g. 44411.
+// OT_SVC_CC_MASK 8 bits, bit g = the branch of core g: 240 = 0-3 / 4-7 (default), 204 = {0,1,4,5} / {2,3,6,7}.  At width 2
+//               the pairs are the first two and the last two cores of a branch.
+// Names (n = stage, L = lowest core of the group, p = core): g_ob.g_s[n].g_g[L].u_op (580 operands), g_lb.g_s[n].g_g[L].u_lc
+// (14 load controls) / u_lw (512) / g_x[p].u_lx (32 per core); g_in[p].u_op / u_lc = the core copy; u_load_stage (core 0),
+// g_pr[p].g_c.u_ls (549) the sender; g_rst.g_s[n].g_g[L].u_rb, g_rst.g_k[p].u_rp the reset.
+// Registers per tile: 9,152 for core copies, senders and resets; + 2,470 / 4,684 / 9,112 per stage of width 4 / 2 / 1.
+// Negative controls: OT_SVC_CORE_COPY_MUT = 1 core 3 takes the operands without its register, 2 the load group of core 3
+// without its register, 3 the load word's half select not delayed with the word, 4 the sender of core 5 one edge late,
+// 5 the sender of core 5 missing (same function: only the register count shows it), 6 / 7 (BD > 0) core 5 takes the
+// operands / the load controls one stage early, 8 (BD > 0) core 5 has one stage less for everything, 9 the operands of
+// branch 1 (cores with mask bit 1) one edge late.
+`ifndef OT_SVC_CORE_COPY_MUT
+`define OT_SVC_CORE_COPY_MUT 0
+`endif
+`ifndef OT_SVC_CC_W
+`define OT_SVC_CC_W 0
+`endif
+`ifndef OT_SVC_CC_MASK
+`define OT_SVC_CC_MASK 240
+`endif
 module ot_s81c_attn_tile_hc_h8_rt2 #(parameter integer PAIR = 0) (
  input wire clk,rst_n,ld_v,ld_mode,input wire[2:0]ld_bank,input wire[7:0]ld_grp,
  input wire[1023:0]ld_w,input wire ld_w2v,iv,input wire[2:0]ibank,input wire[575:0]ib,
  output wire ov,output wire[255:0]oy,output wire[7:0]oflt
 );
+`ifdef OT_SVC_CORE_COPY
+ // ---- OT_SVC_CORE_COPY (SVC-RTL 12-25, default off): this body replaces the one below; see the header above.
+ localparam integer MUT=`OT_SVC_CORE_COPY_MUT;
+ // The stage list OT_SVC_CC_W, one decimal digit per stage from the tile's middle outwards: cores per register, 4, 2 or 1.
+ localparam integer WL=`OT_SVC_CC_W;
+ function automatic integer ndig(input integer x);
+  ndig=0;for(integer i=0;i<9;i++)if(x>0)begin ndig=ndig+1;x=x/10;end
+ endfunction
+ localparam integer BD=ndig(WL);
+ function automatic integer wid(input integer n);     // width of stage n, 1 .. BD
+  wid=WL;for(integer i=0;i<BD-n;i++)wid=wid/10;wid=wid%10;
+ endfunction
+ localparam [7:0] MASK=8'(`OT_SVC_CC_MASK);            // bit g = the branch (group of four) of core g
+ function automatic integer rnk(input integer g);     // position of core g inside its branch, 0 .. 3
+  rnk=0;for(integer i=0;i<g;i++)if(MASK[i]==MASK[g])rnk=rnk+1;
+ endfunction
+ function automatic integer ld(input integer g,input integer w);   // lowest core of the group of core g at width w
+  ld=g;for(integer i=7;i>=0;i--)if(MASK[i]==MASK[g]&&rnk(i)/w==rnk(g)/w)ld=i;
+ endfunction
+ // walks without an "if" level, so that the instance names stay short: next group (its lowest core), next core of a group
+ function automatic integer nxl(input integer g,input integer w);
+  nxl=8;for(integer i=7;i>g;i--)if(ld(i,w)==i)nxl=i;
+ endfunction
+ function automatic integer nxm(input integer g,input integer w);
+  nxm=8;for(integer i=7;i>g;i--)if(ld(i,w)==ld(g,w))nxm=i;
+ endfunction
+ function automatic integer okw(input integer dummy);
+  okw=1;for(integer i=1;i<=BD;i++)if(wid(i)!=1&&wid(i)!=2&&wid(i)!=4)okw=0;
+ endfunction
+ if(PAIR>=4)begin:g_bad_pair $error("OT_SVC_CORE_COPY excludes OT_S81C_TILE_STAGE / OT_S81C_TILE_REACH");end
+ if(BD>6||okw(0)==0)begin:g_bad_w $error("OT_SVC_CORE_COPY: OT_SVC_CC_W is a list of up to 6 digits 4, 2 or 1");end
+ if($countones(MASK)!=4)begin:g_bad_mask $error("OT_SVC_CORE_COPY: OT_SVC_CC_MASK must put four cores on each branch");end
+ // Reset: one register for the sequencer; the stages of the list; one per core for its sender and its core.
+ wire rx;wire[7:0]rq;
+ begin:g_rst
+  ot_hdc_v41x_kreg #(.W(1),.R(0)) u_re(.clk(clk),.rst_n(rst_n),.d(rst_n),.q(rx));
+  wire[8*(BD+1)-1:0]rc;
+  assign rc[7:0]={8{rst_n}};
+  for(genvar n=1;n<=BD;n++)begin:g_s
+   for(genvar L=0;L<8;L=nxl(L,wid(n)))begin:g_g
+    wire q;
+    ot_hdc_v41x_kreg #(.W(1),.R(0)) u_rb(.clk(clk),.rst_n(rst_n),.d(rc[8*(n-1)+L]),.q(q));
+    for(genvar p=L;p<8;p=nxm(p,wid(n)))begin:g_m assign rc[8*n+p]=q;end
+   end
+  end
+  for(genvar p=0;p<8;p++)begin:g_k
+   ot_hdc_v41x_kreg #(.W(1),.R(0)) u_rp(.clk(clk),.rst_n(rst_n),.d(rc[8*BD+p]),.q(rq[p]));
+  end
+ end
+ // Controls: the sequencer of ot_s81c_h8_rt2_load, one edge ahead of the load word and without its data path.
+ reg pending,af;reg[2:0]bank_s;reg[7:0]group_s;
+ wire bad_group=ld_mode&&(ld_grp[0]||ld_grp>8'd6);
+ wire av=pending||(ld_v&&!bad_group);wire am=pending||ld_mode;wire a2=(pending||ld_mode)?1'b1:ld_w2v;
+ wire[2:0]ab=pending?bank_s:ld_bank;wire[7:0]ag=pending?group_s:(ld_mode?{ld_grp[6:0],1'b0}:ld_grp);
+ always@(posedge clk)begin
+  if(!rx)begin pending<=0;af<=0;end
+  else begin
+   if(ld_v&&(pending||bad_group))af<=1;
+   pending<=!pending&&ld_v&&ld_mode&&!bad_group&&ld_w2v;
+  end
+  if(ld_v&&ld_mode&&!pending)begin bank_s<=ld_bank;group_s<={ld_grp[6:0],1'b0}+8'd2;end
+ end
+ // Load word, one edge behind its controls: the same half select, with the selects registered once.
+ function automatic[1023:0]expand(input[511:0]x);
+  expand=0;
+  for(integer row=0;row<4;row++)for(integer h=0;h<8;h++)
+   expand[16*(16*row+h)+:16]=x[16*(8*row+h)+:16];
+ endfunction
+ reg pend_q,mode_q,take_q;reg[511:0]second;
+ wire pend=(MUT==3)?pending:pend_q;
+ always@(posedge clk)begin
+  pend_q<=pending;mode_q<=ld_mode;take_q<=ld_v&&ld_mode&&!pending;
+  if(take_q)second<=ld_w[1023:512];
+ end
+ wire[1023:0]aw=pend?expand(second):(mode_q?expand(ld_w[511:0]):ld_w);
+ // Stages of the list.  Index 0 = the tile's middle, n = stage n; every core sees the register of its group, which has the
+ // number of the group's lowest core.  Operands (north pins of the cores) and load controls / load word (west pins) are
+ // separate registers.  Every copy is a kept-hierarchy register (ot_hdc_v41x_kreg): "(* keep *) reg" copies of one
+ // signal are folded by the flat synthesis unless the kit names them.
+ wire[580*8*(BD+1)-1:0]opc;wire[14*8*(BD+1)-1:0]lcc;wire[512*8*(BD+1)-1:0]lwc;wire[32*8*(BD+1)-1:0]lxc;
+ for(genvar p=0;p<8;p++)begin:g_x0
+  assign opc[580*p+:580]={iv,ibank,ib};assign lcc[14*p+:14]={av,am,a2,ab,ag};
+  assign lwc[512*p+:512]=aw[511:0];assign lxc[32*p+:32]={aw[768+16*p+:16],aw[512+16*p+:16]};
+ end
+ begin:g_ob
+  for(genvar n=1;n<=BD;n++)begin:g_s
+   for(genvar L=0;L<8;L=nxl(L,wid(n)))begin:g_g
+    wire[579:0]q;
+    ot_hdc_v41x_kreg #(.W(580),.R(0)) u_op(.clk(clk),.rst_n(rst_n),.d(opc[580*(8*(n-1)+L)+:580]),.q(q));
+    for(genvar p=L;p<8;p=nxm(p,wid(n)))begin:g_m assign opc[580*(8*n+p)+:580]=q;end
+   end
+  end
+ end
+ begin:g_lb
+  for(genvar n=1;n<=BD;n++)begin:g_s
+   for(genvar L=0;L<8;L=nxl(L,wid(n)))begin:g_g
+    wire[13:0]c;wire[511:0]w;
+    ot_hdc_v41x_kreg #(.W(14),.R(0)) u_lc(.clk(clk),.rst_n(rst_n),.d(lcc[14*(8*(n-1)+L)+:14]),.q(c));
+    ot_hdc_v41x_kreg #(.W(512),.R(0)) u_lw(.clk(clk),.rst_n(rst_n),.d(lwc[512*(8*(n-1)+L)+:512]),.q(w));
+    for(genvar p=L;p<8;p=nxm(p,wid(n)))begin:g_x
+     ot_hdc_v41x_kreg #(.W(32),.R(0)) u_lx(.clk(clk),.rst_n(rst_n),.d(lxc[32*(8*(n-1)+p)+:32]),.q(lxc[32*(8*n+p)+:32]));   // core p's own 32 bits
+     assign lcc[14*(8*n+p)+:14]=c;assign lwc[512*(8*n+p)+:512]=w;
+    end
+   end
+  end
+ end
+ // Core copies: operands 580 and load controls 14 per core; the group and w2v lead the word by one edge, as today.
+ wire[7:0]xv,xm,x2,yv;wire[8*3-1:0]xb,yb;wire[8*8-1:0]xg;wire[8*576-1:0]yi;
+ for(genvar p=0;p<8;p++)begin:g_in
+  localparam integer SO=((MUT==6||MUT==8)&&p==5&&BD>0)?BD-1:BD;   // MUT 6 / 7 / 8: core 5 one stage early
+  localparam integer SL=((MUT==7||MUT==8)&&p==5&&BD>0)?BD-1:BD;
+  wire[579:0]od;
+  if(MUT==9&&MASK[p])begin:g_late reg[579:0]ol;always@(posedge clk)ol<=opc[580*(8*SO+p)+:580];assign od=ol;end
+  else begin:g_ok assign od=opc[580*(8*SO+p)+:580];end
+  wire[13:0]cd=lcc[14*(8*SL+p)+:14];
+  wire[579:0]oq;wire[7:0]qg;
+  ot_hdc_v41x_kreg #(.W(580),.R(0)) u_op(.clk(clk),.rst_n(rst_n),.d(od),.q(oq));
+  ot_hdc_v41x_kreg #(.W(14),.R(0)) u_lc(.clk(clk),.rst_n(rst_n),.d(cd),.q({xv[p],xm[p],x2[p],xb[3*p+:3],qg}));
+  assign xg[8*p+:8]=(MUT==2&&p==3)?cd[7:0]:qg;
+  assign {yv[p],yb[3*p+:3],yi[576*p+:576]}=(MUT==1&&p==3)?od:oq;
+ end
+ // One load sender per core (the names of PAIR 3), 549 bits: valid, mode, bank and the 544 of the 1,024 word bits
+ // that core p has pins for (ld_w = bits 511:0, ld_wp = 16 bits each from 512+16p and 768+16p, its two others are in ld_w).
+ wire[7:0]sv,sm;wire[8*3-1:0]sb;wire[8*544-1:0]sw;
+ for(genvar p=0;p<8;p++)begin:g_sd
+  localparam integer SW=(MUT==8&&p==5&&BD>0)?BD-1:BD;
+  wire[548:0]sd={xv[p]&rq[p],xm[p],xb[3*p+:3],lxc[32*(8*SW+p)+:32],lwc[512*(8*SW+p)+:512]};
+ end
+ ot_hdc_v41x_kreg #(.W(549),.R(0)) u_load_stage(.clk(clk),.rst_n(rst_n),.d(g_sd[0].sd),.q({sv[0],sm[0],sb[2:0],sw[543:0]}));
+ for(genvar p=1;p<8;p++)begin:g_pr
+  if(MUT==5&&p==5)begin:g_miss   // count check only: core 5 shares the sender of core 4
+   assign sv[p]=sv[4];assign sm[p]=sm[4];assign sb[3*p+:3]=sb[14:12];
+   assign sw[544*p+:512]=sw[544*4+:512];
+   ot_hdc_v41x_kreg #(.W(32),.R(0)) u_wp(.clk(clk),.rst_n(rst_n),.d(g_sd[p].sd[543:512]),.q(sw[544*p+512+:32]));
+  end else begin:g_c
+   wire[548:0]d;
+   if(MUT==4&&p==5)begin:g_late reg[548:0]dl;always@(posedge clk)dl<=g_sd[p].sd;assign d=dl;end
+   else begin:g_ok assign d=g_sd[p].sd;end
+   ot_hdc_v41x_kreg #(.W(549),.R(0)) u_ls(.clk(clk),.rst_n(rst_n),.d(d),.q({sv[p],sm[p],sb[3*p+:3],sw[544*p+:544]}));
+  end
+ end
+ wire[7:0]hv,hf;
+ for(genvar g=0;g<8;g++)begin:g_h
+  // ld_wp = {w1 j1, w1 j0, w0 j1, w0 j0} of this core's column, as in the body below
+  wire[63:0]wp={sw[544*g+528+:16],sw[544*g+512+:16],sw[544*g+256+16*g+:16],sw[544*g+16*g+:16]};
+  ot_s81c_attn_hcore u_c(.clk(clk),.rst_n(rq[g]),.gid(8'(g)),.ld_v(sv[g]),.ld_mode(sm[g]),.ld_bank(sb[3*g+:3]),.ld_grp(xg[8*g+:8]),.ld_w(sw[544*g+:512]),.ld_wp(wp),.ld_w2v(x2[g]),.iv(yv[g]),.ibank(yb[3*g+:3]),.ib(yi[576*g+:576]),.ov(hv[g]),.oy(oy[32*g+:32]),.oflt(hf[g]));
+ end
+ reg[BD:0]af_q;always@(posedge clk)af_q<=(BD+1)'({af_q,af});   // the sequencer runs 1 + BD edges early: same fault cycle
+ assign ov=hv[0];assign oflt=hf|{8{af_q[BD]}};
+`else
  // PAIR 5: five per-core input stages, placed along the source-to-core path.
  // All input lanes and the local reset move together; outputs leave five edges later.
  localparam integer INPUT_STAGES=(PAIR==5)?5:1;
  localparam integer NG=(PAIR>=3)?8:4;      // sender / reset groups
  wire rx;wire[7:0]rq;
- generate if(PAIR!=0)begin:g_rst
+ generate if(PAIR==3)begin:g_rst   // kept-hierarchy copies: "(* keep *) reg" alone is folded by the flat synthesis
+  ot_hdc_v41x_kreg #(.W(1),.R(0)) u_re(.clk(clk),.rst_n(rst_n),.d(rst_n),.q(rx));
+  for(genvar p=0;p<8;p++)begin:g_k
+   ot_hdc_v41x_kreg #(.W(1),.R(0)) u_rp(.clk(clk),.rst_n(rst_n),.d(rst_n),.q(rq[p]));
+  end
+ end else if(PAIR!=0)begin:g_rst
   (* keep = "true" *) reg [INPUT_STAGES-1:0] re;
   (* keep = "true" *) reg[NG-1:0]rp;
   integer ri;
@@ -106,7 +292,12 @@ module ot_s81c_attn_tile_hc_h8_rt2 #(parameter integer PAIR = 0) (
  // Exactly the existing CTLA sender. No modification of the signed head macro.
  ot_s81c_hcore_load_stage u_load_stage(.clk(clk),.rst_n(rq[0]),.ld_v(xv[0]),.ld_mode(xm[0]),.ld_bank(xb[2:0]),.ld_grp(xg[7:0]),.ld_w(xw[1023:0]),.ld_w2v(x2[0]),.out_v(sv[0]),.out_mode(sm[0]),.out_bank(sb[2:0]),.out_grp(sg[7:0]),.out_w(sw[1023:0]),.out_w2v(s2[0]));
  for(genvar p=1;p<8;p++)begin:g_pr
-  if(PAIR!=0&&p<NG)begin:g_c
+  if(PAIR==3)begin:g_c   // kept: valid, mode, bank and the 544 word bits core p has pins for (the others are not registered)
+   wire[1023:0]lw=xw[1024*p+:1024];wire[543:0]q;
+   ot_hdc_v41x_kreg #(.W(549),.R(0)) u_ls(.clk(clk),.rst_n(rst_n),.d({xv[p]&rq[p],xm[p],xb[3*p+:3],lw[768+16*p+:16],lw[512+16*p+:16],lw[511:0]}),.q({sv[p],sm[p],sb[3*p+:3],q}));
+   assign s2[p]=x2[p];assign sg[8*p+:8]=xg[8*p+:8];
+   assign sw[1024*p+:1024]=1024'(q[511:0])|(1024'(q[527:512])<<(512+16*p))|(1024'(q[543:528])<<(768+16*p));
+  end else if(PAIR!=0&&p<NG)begin:g_c
    (* keep = "true" *) ot_s81c_hcore_load_stage u_ls(.clk(clk),.rst_n(rq[p]),.ld_v((PAIR==2&&p==3)?1'b0:xv[p]),.ld_mode(xm[p]),.ld_bank(xb[3*p+:3]),.ld_grp(xg[8*p+:8]),.ld_w(xw[1024*p+:1024]),.ld_w2v(x2[p]),.out_v(sv[p]),.out_mode(sm[p]),.out_bank(sb[3*p+:3]),.out_grp(sg[8*p+:8]),.out_w(sw[1024*p+:1024]),.out_w2v(s2[p]));
   end else begin:g_s
    assign sv[p]=sv[0];assign sm[p]=sm[0];assign s2[p]=s2[0];assign sb[3*p+:3]=sb[2:0];assign sg[8*p+:8]=sg[7:0];assign sw[1024*p+:1024]=sw[1023:0];
@@ -134,4 +325,5 @@ module ot_s81c_attn_tile_hc_h8_rt2 #(parameter integer PAIR = 0) (
    assign af_out=af;
   end endgenerate
   assign ov=hv[0];assign oflt=hf|{8{af_out}};
+`endif
 endmodule
