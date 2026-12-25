@@ -107938,3 +107938,4 @@ epyc13: ok
 epyc14: oth-ubuntu-1840444-1798196609.scope
 intel3: ok
 - 2026-12-25 03:25 PST DIED [PVSO] ot-run oth-ubuntu-2506541-1798182993 on outgoing-giraffe: rc=1 after 14952 s, ended 11:25:36, log /srv/opentallas-scratch2/claude/PVSO/t2_rs/truth.log, cmd: --mem 64 --threads 8 --hosts epyc8 --strict-host --dir /srv/opentallas-scratch2/claude/PVSO/t2_rs -- env OT_DRC_TRUTH_LOAD_BOX=1 python3 -I  | class=DESIGN-FAIL cause=OT-RUN-EVIDENCE ./truth.log: DRC_TRUTH markers 1598 class_a 1315 class_b 0 class_l 63 real 3 odb ec3312315a9a | evidence=./truth.log: ot-run: epyc8 admits 258 GB (avail 428, reserve 0, fresh 0, peak 463, headroom 0, waiters 0/0 GB, oldest 0.0 h) load 195/96 running 44 disk 159 GB ./truth.log: ot-run: io pressure full avg60: epyc8 0.0 % ./truth.log: ot-run: -> epyc8 ./truth.log: ot-run: rt pinned for this unit: OT_TOOL
+- 2026-12-25 03:26 PST [PLACE-S81-LEAF watch] LIVE
