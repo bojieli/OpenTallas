@@ -1,0 +1,284 @@
+{
+ "schema": "opentallas.dead_inputs.v1",
+ "verdict": "PASS",
+ "defines": [
+  "OT_QFD_UP4_CK_ENTRIES",
+  "OT_S8_CROM_ALIGN",
+  "OT_QC_SRAM_MIF"
+ ],
+ "dependency_modules": [
+  {
+   "module": "qfd_dv_s5_rst2",
+   "source": "rtl/qwen_dv/s5/qfd_dv_s5_leaves.sv",
+   "module_sha256": "86fc3b334b53ac5b2c93ddd5b4db6fbb64ae9a3113ac5af8f2f3839c7b63ee4d",
+   "assumption": "opaque child: all inputs conservatively live"
+  },
+  {
+   "module": "qfd_dv_s6_rst2x4",
+   "source": "rtl/qwen_dv/s5/s6/qfd_dv_s6_leaves.sv",
+   "module_sha256": "ca08558f3ed14038cdecc964cc6c492c424d175ee399814e427ab649a26acb4d",
+   "assumption": "opaque child: all inputs conservatively live"
+  }
+ ],
+ "note": "QC-DEADIN-ROW 11-24 for C1g 96cce77c1e2f: copy-select inputs unread when the copy parameter is 0 (bound value). Selected body only, children opaque (every child input a load), yosys proc+opt (ORFS image); control run with the parameter = 1 shows every declared bit live. Per-type declarations only; no port removed, no type added. | RE-PROOF dead_inputs_reprove.py: selected body only, children header stubs, yosys proc+opt (ORFS image) | RE-PROOF dead_inputs_reprove.py: selected body only, children header stubs, yosys proc+opt (ORFS image)",
+ "declarations": [
+  {
+   "partition_type": "sle_ctl__cla4f6f12f",
+   "module": "qfd_dv_s8_rp1",
+   "parameters": {
+    "NW": "89",
+    "USE_W_COPIES": "0",
+    "VREG": "0"
+   },
+   "source": "rtl/qwen_dv/s5/s8/qfd_dv_s8_rp1.sv",
+   "module_sha256": "95a8cde191dc71b714be26b1f7e3973d3851ef4bec921b00b99511f17f069585",
+   "method": "yosys.proc.opt.no_fanout",
+   "remaining_loads": 0,
+   "ports": {
+    "w518_cp": [
+     [
+      0,
+      88
+     ]
+    ],
+    "w519_cp": [
+     [
+      0,
+      88
+     ]
+    ]
+   }
+  },
+  {
+   "partition_type": "sle_fw_v1__cl9d029624",
+   "module": "qfd_dv_s8_fdn_arf1",
+   "parameters": {
+    "USE_SEL_COPIES": "0"
+   },
+   "source": "rtl/qwen_dv/s5/s8/qfd_dv_s8_fdn_arf1.sv",
+   "module_sha256": "0d5cce6933253a8c72395feee69c5f8ce5b1a0a46bb1f34bae3aa90b0448f29d",
+   "method": "yosys.proc.opt.no_fanout",
+   "remaining_loads": 0,
+   "ports": {
+    "chu_ar_sel": [
+     [
+      0,
+      45
+     ]
+    ],
+    "chu_dd_sel": [
+     [
+      0,
+      45
+     ]
+    ]
+   }
+  },
+  {
+   "partition_type": "sle_fw_v1__clf58b4dfb",
+   "module": "qfd_dv_s8_fdn_arf1",
+   "parameters": {
+    "USE_SEL_COPIES": "0"
+   },
+   "source": "rtl/qwen_dv/s5/s8/qfd_dv_s8_fdn_arf1.sv",
+   "module_sha256": "0d5cce6933253a8c72395feee69c5f8ce5b1a0a46bb1f34bae3aa90b0448f29d",
+   "method": "yosys.proc.opt.no_fanout",
+   "remaining_loads": 0,
+   "ports": {
+    "chu_ar_sel": [
+     [
+      0,
+      45
+     ]
+    ],
+    "chu_dd_sel": [
+     [
+      0,
+      45
+     ]
+    ]
+   }
+  },
+  {
+   "partition_type": "sle_fw_v2__cl6740750e",
+   "module": "qfd_dv_s8_fdn_arf1_l9h",
+   "parameters": {
+    "CE_MUT": "0",
+    "USE_SEL_COPIES": "0"
+   },
+   "source": "rtl/qwen_dv/s5/s8/qfd_dv_s8_ce.sv",
+   "module_sha256": "c994b22877d63b0c26597dd3a53fe3b3005d406d91d20a3266870cdcb076dcb7",
+   "method": "yosys.proc.opt.no_fanout",
+   "remaining_loads": 0,
+   "ports": {
+    "chu_ar_sel": [
+     [
+      0,
+      45
+     ]
+    ],
+    "chu_dd_sel": [
+     [
+      0,
+      45
+     ]
+    ]
+   }
+  },
+  {
+   "partition_type": "sle_fw_v2__cl69f5e854",
+   "module": "qfd_dv_s8_fdn_arf1_l9h",
+   "parameters": {
+    "CE_MUT": "0",
+    "USE_SEL_COPIES": "0"
+   },
+   "source": "rtl/qwen_dv/s5/s8/qfd_dv_s8_ce.sv",
+   "module_sha256": "c994b22877d63b0c26597dd3a53fe3b3005d406d91d20a3266870cdcb076dcb7",
+   "method": "yosys.proc.opt.no_fanout",
+   "remaining_loads": 0,
+   "ports": {
+    "chu_ar_sel": [
+     [
+      0,
+      45
+     ]
+    ],
+    "chu_dd_sel": [
+     [
+      0,
+      45
+     ]
+    ]
+   }
+  },
+  {
+   "partition_type": "sle_fw_v3",
+   "module": "qfd_dv_s8_fdn_arf1_e5",
+   "parameters": {
+    "CE_MUT": "0",
+    "USE_SEL_COPIES": "0"
+   },
+   "source": "rtl/qwen_dv/s5/s8/qfd_dv_s8_ce.sv",
+   "module_sha256": "ea1249af9288ba987bf9157a5d3143b7b33fd507df7ead0aad9bc3b92759aad1",
+   "method": "yosys.proc.opt.no_fanout",
+   "remaining_loads": 0,
+   "ports": {
+    "chu_ar_sel": [
+     [
+      0,
+      45
+     ]
+    ],
+    "chu_dd_sel": [
+     [
+      0,
+      45
+     ]
+    ]
+   }
+  },
+  {
+   "partition_type": "slw_fw_v1__clf51c11d8__cl592e3d37",
+   "module": "qfd_dv_s8_fdn_arf1",
+   "parameters": {
+    "USE_SEL_COPIES": "0"
+   },
+   "source": "rtl/qwen_dv/s5/s8/qfd_dv_s8_fdn_arf1.sv",
+   "module_sha256": "0d5cce6933253a8c72395feee69c5f8ce5b1a0a46bb1f34bae3aa90b0448f29d",
+   "method": "yosys.proc.opt.no_fanout",
+   "remaining_loads": 0,
+   "ports": {
+    "chu_ar_sel": [
+     [
+      0,
+      45
+     ]
+    ],
+    "chu_dd_sel": [
+     [
+      0,
+      45
+     ]
+    ]
+   }
+  },
+  {
+   "partition_type": "slw_fw_v2__cl8537f156",
+   "module": "qfd_dv_s8_fdn_arf1_l9h",
+   "parameters": {
+    "CE_MUT": "0",
+    "USE_SEL_COPIES": "0"
+   },
+   "source": "rtl/qwen_dv/s5/s8/qfd_dv_s8_ce.sv",
+   "module_sha256": "c994b22877d63b0c26597dd3a53fe3b3005d406d91d20a3266870cdcb076dcb7",
+   "method": "yosys.proc.opt.no_fanout",
+   "remaining_loads": 0,
+   "ports": {
+    "chu_ar_sel": [
+     [
+      0,
+      45
+     ]
+    ],
+    "chu_dd_sel": [
+     [
+      0,
+      45
+     ]
+    ]
+   }
+  },
+  {
+   "partition_type": "slw_fw_v2__cl8f84514c",
+   "module": "qfd_dv_s8_fdn_arf1_l9h",
+   "parameters": {
+    "CE_MUT": "0",
+    "USE_SEL_COPIES": "0"
+   },
+   "source": "rtl/qwen_dv/s5/s8/qfd_dv_s8_ce.sv",
+   "module_sha256": "c994b22877d63b0c26597dd3a53fe3b3005d406d91d20a3266870cdcb076dcb7",
+   "method": "yosys.proc.opt.no_fanout",
+   "remaining_loads": 0,
+   "ports": {
+    "chu_ar_sel": [
+     [
+      0,
+      45
+     ]
+    ],
+    "chu_dd_sel": [
+     [
+      0,
+      45
+     ]
+    ]
+   }
+  },
+  {
+   "partition_type": "slw_fw_v3",
+   "module": "qfd_dv_s8_fdn_arf1_w5",
+   "parameters": {
+    "CE_MUT": "0",
+    "USE_SEL_COPIES": "0"
+   },
+   "source": "rtl/qwen_dv/s5/s8/qfd_dv_s8_ce.sv",
+   "module_sha256": "7311dca9908d3d63808a2173f63fca69a48eff7062b8bb0860e10a77b0ab8c3d",
+   "method": "yosys.proc.opt.no_fanout",
+   "remaining_loads": 0,
+   "ports": {
+    "chu_ar_sel": [
+     [
+      0,
+      45
+     ]
+    ],
+    "chu_dd_sel": [
+     [
+      0,
+      45
+     ]
+    ]
+   }
+  }
+ ]
+}
