@@ -8299,23 +8299,8 @@ def grt_nonport_hold_chain(kd, tool_dir=None, required=True):
 
 def macro_ff_repair_stage(kd, macros, mlib):
     """Separate the requested FF repair stage from the original macro/CTS config."""
-    import gzip
-    ff = _corner_libs(mlib, kd, "ff")
-    expected = {}
-    for name in ff:
-        path = kd / "macros" / Path(name).name
-        text = gzip.open(path, "rt").read() if path.suffix == ".gz" else path.read_text()
-        library = re.search(r'\blibrary\s*\(\s*"?([^\s")]+)', text)
-        if not library:
-            raise ValueError(f"FF repair: no Liberty library in {path}")
-        for master in {m[1] for m in macros}:
-            if re.search(r'\bcell\s*\(\s*"?' + re.escape(master) + r'"?\s*\)', text):
-                if master in expected:
-                    raise ValueError(f"FF repair: duplicate timing master {master}")
-                expected[master] = f"{library[1]}/{master}"
-    missing = {m[1] for m in macros} - expected.keys()
-    if missing:
-        raise ValueError(f"FF repair: missing actual FF macro cells {sorted(missing)}")
+    import macro_ff_refresh as MFR        # shared with the command that renews the names after a library swap
+    expected = MFR.library_cells([kd / "macros" / Path(name).name for name in _corner_libs(mlib, kd, "ff")], {m[1] for m in macros})
     (kd / "macro_ff_repair.mk").write_text(
         "include /work/config.mk\n"
         "export OT_MACRO_FF_BASE_PRE_GRT := $(PRE_GLOBAL_ROUTE_TCL)\n"
@@ -8324,13 +8309,7 @@ def macro_ff_repair_stage(kd, macros, mlib):
         "override export ADDITIONAL_LIBS = $(filter /work/macros/%,$(BC_LIB_FILES))\n"
         "override export PRE_GLOBAL_ROUTE_TCL = /work/macro_ff_pre_grt.tcl\n"
         "override export OT_VCLK_CORNER = ff\n")
-    guard = ['if {$::env(CORNER) ne "BC" || $::env(CORNERS) ne "bc"} {error "MACRO_FF wrong repair mode"}']
-    for master, cell in sorted(expected.items()):
-        guard += [f"set cells [get_lib_cells -quiet */{master}]",
-                  f'if {{[llength $cells] != 1 || [get_full_name [lindex $cells 0]] ne "{cell}"}} {{error "MACRO_FF wrong or ambiguous cell {master}"}}']
-    guard += ['puts "MACRO_FF actual FF master inventory PASS"',
-              'source $::env(OT_MACRO_FF_BASE_PRE_GRT)']
-    (kd / "macro_ff_pre_grt.tcl").write_text("\n".join(guard) + "\n")
+    (kd / "macro_ff_pre_grt.tcl").write_text(MFR.guard_text(expected))
     return expected
 
 KEEP_REGS_HOOK = ("ot_keep_regs.tcl", "ot_pin_regs.tcl", "pin_reg_split.tcl", "ot_rst_copies.tcl", "ot_rst_copies.py",
