@@ -166,6 +166,85 @@ def test_raised_relay_row_moves_every_pair_it_serves(monkeypatch):
     assert {(r["inst"], r["port"]): r["D"] for r in rows} == {("y_r_0", "o"): 1, ("b", "j"): 1, ("c", "k"): 1}
 
 
+def small(monkeypatch, pins, links, leaves="abc", rows=()):
+    """(plan, text) of a type with cores a, b, c; links = (sink core, port, "src.port", bits, relays on the way)"""
+    paths = [dict(dir="in", core=k, port=p, partner=src, bit_ranges=[[0, w - 1]], stages_existing=len(via), via=list(via))
+             for k, p, src, w, via in links]
+    names = [f"    ot_s81_rly {v} (.i(n));" for v in sorted({v for x in links for v in x[4]})] + [f"    m u_{c} (.x(n));" for c in leaves]
+    monkeypatch.setattr(CC, "trace", lambda *a, **k: dict(paths=paths, core_insts={}, unresolved=[], unresolved_cores=[]))
+    monkeypatch.setattr(RD, "_pin_table", lambda hc, plan_dir: pins[hc["inst"]])
+    plan = {"partition_types": {"t": {"outline_um": [900.0, 900.0], "relay_depth": list(rows), "hard_cores": [
+        dict(inst=i, module="m", origin_um=[600.0, 600.0], outline_um=[40.0, 40.0], pins=1) for i in "abc"]}}}
+    return plan, "module t;\n" + "\n".join(names) + "\nendmodule\n"
+
+
+AT = lambda *x: {str(i): (float(v), 0.0) for i, v in enumerate(x)}  # noqa: E731
+
+
+def test_a_port_staged_on_some_bits_only_is_raised(monkeypatch):
+    """one traced link covers bits 0 and 1 of b.j, a second one (another arm of a mux) puts a stage on bit 0 alone: bit 1 must follow"""
+    pins = {"a": {"x": AT(200, 0), "y": AT(0, 0)}, "b": {"j": AT(500, 300)}, "c": {}}
+    plan, text = small(monkeypatch, pins, [("b", "j", "a.y", 1, ()), ("b", "j", "a.x", 2, ())])
+    rows, rep = RD.type_rows(plan, "t", text, limit=405.0)
+    assert [(r["inst"], r["port"], r["bits"], r["D"]) for r in rows] == [("b", "j", [0, 1], 1)], (rows, rep["pair_aligned"])
+
+
+def test_a_raised_relay_is_followed_in_an_earlier_pair(monkeypatch):
+    """pair (a, c) raises the relay that also feeds pair (a, b): the rounds go on until b.k follows"""
+    pins = {"a": {"x": AT(0), "y": AT(0), "z": AT(0)}, "b": {"i": AT(300), "k": AT(300)}, "c": {"i": AT(300), "j": AT(500)}}
+    r = ("u_y_r_0",)
+    plan, text = small(monkeypatch, pins, [("b", "i", "a.x", 1, r), ("b", "k", "a.z", 1, ()), ("c", "i", "a.x", 1, r), ("c", "j", "a.y", 1, ())])
+    rows, _ = RD.type_rows(plan, "t", text, limit=405.0)
+    assert {(x["inst"], x["port"]): x["D"] for x in rows} == {("y_r_0", "o"): 1, ("b", "k"): 1, ("c", "j"): 1}
+
+
+def test_a_port_that_cannot_be_staged_is_reported(monkeypatch):
+    """neither end of b.k is a bound leaf, the other port of the pair gets a relay stage: no row can level them, so it is unfixed"""
+    pins = {"a": {"x": AT(0), "z": AT(0)}, "b": {"i": AT(900), "k": AT(300)}, "c": {}}
+    plan, text = small(monkeypatch, pins, [("b", "i", "a.x", 1, ("u_y_r_0",)), ("b", "k", "a.z", 1, ())], leaves="c")
+    rows, rep = RD.type_rows(plan, "t", text, limit=405.0)
+    assert [r["inst"] for r in rows] == ["y_r_0"]
+    assert [(u["port"], u["extra"]) for u in rep["unfixed"]] == [("k", rows[0]["D"])] and "PAIR-DEPTH" in rep["unfixed"][0]["reason"]
+
+
+@pytest.mark.parametrize("base", [dict(inst="y_r_0", port="o", D=1), dict(inst="a", port="x", side="source", D=1)])
+@pytest.mark.parametrize("other,status", [(2, "clean"), (1, "hit")])
+def test_check_adds_relay_or_source_depth_to_the_sink_row(monkeypatch, base, other, status):
+    pins = {"a": {}, "b": {}, "c": {}}
+    via = ("u_y_r_0",) if "side" not in base else ()
+    rows = [base, dict(inst="b", port="i", side="sink", bits=[0, 7], D=1), dict(inst="b", port="k", side="sink", bits=[0, 0], D=other)]
+    plan, text = small(monkeypatch, pins, [("b", "i", "a.x", 8, via), ("b", "k", "a.z", 1, ())], rows=rows)
+    r = B.check_bound(plan, "t", text)
+    assert (r["status"], len(r["errors"])) == (status, int(status == "hit")), r
+
+
+def test_unresolved_bits_make_a_type_unchecked(gunit, monkeypatch):
+    plan, text = gunit
+    plan["partition_types"]["gunit__t1"]["relay_depth"] += [row(*x) for x in FIX]
+    assert B.check_bound(plan, "gunit__t1", text)["status"] == "clean"
+    old = CC.trace
+    monkeypatch.setattr(CC, "trace", lambda *a, **k: {**old(*a, **k), "unresolved": ["u_gunit.u_l4.g_d[7]"]})
+    r = B.check_bound(plan, "gunit__t1", text)
+    assert r["status"] == "unchecked" and "g_d[7]" in " ".join(r["notes"])
+
+
+@pytest.mark.parametrize("die,gated", [("s81", True), ("qwen_compute", False), ("s81_head", False)])
+def test_gen_phys_hook_gates_s81_kits_only(tmp_path, die, gated):
+    """runs the lines of write_phys themselves with the die name of the plan"""
+    import shutil
+    import textwrap
+    from types import SimpleNamespace
+    src = (HERE / "gen_phys.py").read_text()
+    a = src.index("        import relay_scan_gate\n")
+    code = textwrap.dedent(src[a:src.index("        if foreign_errs:", a)])
+    plan, kit = tmp_path / "p.json", tmp_path / "kit"
+    plan.write_text("{}")
+    kit.mkdir()
+    exec(code, dict(Path=Path, shutil=shutil, kits=[kit], P=SimpleNamespace(die={"name": die}), plan_path=plan, tn="T",
+                    __file__=str(HERE / "gen_phys.py")))
+    assert (kit / G.RECORD).is_file() == gated and (kit / "relay_scan_gate.py").is_file() == gated
+
+
 def side(tmp_path, sha, **types):
     f = tmp_path / "p.types.json"
     f.write_text(json.dumps({"schema": G.SCHEMA, "plan_sha256": sha, "types": {k: {"relay_scan": v} for k, v in types.items()}}))
