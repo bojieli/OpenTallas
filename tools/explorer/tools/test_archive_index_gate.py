@@ -62,8 +62,9 @@ def test_a_bad_listing_is_copied_nowhere_and_the_old_stays(box, bad):
     assert len(list(box.keep.iterdir())) == 1
 
 
-def test_the_first_run_refuses_a_failed_listing_too(box):
-    assert box(ERR).returncode == 3 and box.there() == [None, None]
+@pytest.mark.parametrize("bad", [ERR, dict(listing(), agidock_index_tsv=None), dict(listing(), agidock=[])], ids=["error-only", "no-index", "no-entries"])
+def test_the_first_run_refuses_a_failed_listing_too(box, bad):
+    assert box(bad).returncode == 3 and box.there() == [None, None]
 
 
 def test_a_failed_producer_copies_nothing(box):
