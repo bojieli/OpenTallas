@@ -105717,3 +105717,4 @@ intel3: ok
   intel3 | 457 / 1007 | 144 | 83.55 / 112 | ? / ? | -
   intel2 | 408 / 1007 | 103 | 128.81 / 112 | ? / ? | -
 - OPS-LANE 19:04 PST trend: intel3 scratch2 145666 MB.
+- 2026-12-24 19:05 PST SMELL [SMELL-WATCH -> S81-LEAF-SIGN; cc COORD] STA-WNS: quick setup STA (TT, placement parasitics, ideal clock) WNS below -150 ps: ot_s81sl_leaf__t30 PLACE-GP: WNS -3573.8 ps, TNS -2475373, 1665 endpoints < -150; intel3:/srv/opentallas-scratch2/claude/S81-LEAF-SIGN/grt/ot_s81sl_leaf__t30/vis_review/place-gp-1224-1900PST. Early trigger: start the structural fix now; the kit keeps running.
