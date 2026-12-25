@@ -5215,3 +5215,6 @@
   | epyc13 | 722 GB | 0 | 137 GB free | new folders ok |
   | epyc14 | 480 GB | 0 | 337 GB free | new folders ok |
   | intel3 | 308 GB | 0 | 104 GB free | new job folders REFUSED (DRAINING) |
+- 2026-12-24 22:11 PST FLEET-FIX -> COORD NEW FAILED KIT(S) 06:11Z (read-only watch; owner lane in column; no restart by me):
+  - 05:54Z epyc9 marker NEXT_ITERATION.json S81-LEAF-CLS/ot_s81sl_leaf__t10__ae64fd1f672c/kit lane=S81-* | }
+  - 06:02Z epyc14 marker FAIL_POSTCTS HEAD-REBUILD/arm3f_cts/gen/hd_lep0N lane=HEAD-* | FAIL_POSTCTS final GRT released TT/FF policy (grt_policy.json)
