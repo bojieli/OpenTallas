@@ -950,3 +950,4 @@ QC	slw_st_a_v2__clf4365a62	no	no	3ab144f93a88	FITS	0	0	0	plan ports vs pin dump 
 QC	slw_su_l1__cla2a78701	no	no	23d8dabaa522	FITS	0	0	0	plan ports vs pin dump (die_fit_row) plan=66a601963c4d
 QC	slw_su_l0__cl1a1c1f8f	no	no	d1aea55f21eb	FITS	0	0	0	plan ports vs pin dump (die_fit_row) plan=17ef2dec55f9
 QC	sle_fe_v2	no	no	e733c3d7abd2	FITS	0	0	0	plan ports vs pin dump (die_fit_row) plan=f24e66f23600
+KV	kv3_head_eighth_e6	no	no	a1d45d7cb3e9	FITS	0	0	0	plan ports vs pin dump (die_fit_row) plan=77da77103248
