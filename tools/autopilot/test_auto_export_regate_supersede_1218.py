@@ -90,7 +90,7 @@ def test_enqueue_writes_the_field_only_with_the_flag(tmp_path):
 
 
 def test_cli_refuses_bad_combinations():
-    for extra in (['--die', 'QC'], ['--die', DIE, '--supersede-die', 'QC']):
+    for extra in (['--die', 'ZZ'], ['--die', DIE, '--supersede-die', 'QC']):      # TOOLFIX 12-24: QC is an alias now; ZZ is the bad die
         r = subprocess.run([sys.executable, '-I', str(HERE / 'auto_export.py'), 'enqueue', '/nonexistent/signoff.json', '--regate-supersede'] + extra, capture_output=True, text=True)
         assert r.returncode == 2 and 'plan die' in r.stdout
 
@@ -119,6 +119,8 @@ def _drain(tmp_path, mp, L, rows, cands, dropped=None):
     def probe(h, mode, arg, timeout=0):
         if mode == 'rmspool' and dropped is not None:
             dropped.extend(arg['files'])
+        if mode == 'asidespool' and dropped is not None:
+            dropped.extend('ASIDE:' + f for f, _why in arg['items'])
         return [{p: ((OSHA if p.endswith('6_final.odb') else 'sha-' + p), 10, []) for p in arg['paths']}] if mode == 'hash' else []
     mp.setattr(AE, 'probe', probe)
     out = []
@@ -153,7 +155,8 @@ def test_e2e_refused_cases_export_nothing_and_without_flag_stays_dropped(tmp_pat
     dropped = []
     c = _c()
     c['hint'] = dict(die=DIE, element='w517')
-    assert _drain(tmp_path, monkeypatch, _ledger(), [irow()], [c], dropped) == [] and dropped == ['60.json']   # plain enqueue: the stock dedup, unchanged
+    # plain enqueue: not exported (the stock dedup).  TOOLFIX 12-24: the record is not in the INDEX, so its spool file is SET ASIDE with a reason, not deleted
+    assert _drain(tmp_path, monkeypatch, _ledger(), [irow()], [c], dropped) == [] and dropped == ['ASIDE:60.json']
 
 
 def test_index_append_same_die_new_record_keeps_both_rows(tmp_path):
