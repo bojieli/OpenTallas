@@ -1,5 +1,6 @@
 import re
 import sys
+import tempfile
 from pathlib import Path
 from types import SimpleNamespace as NS
 
@@ -10,9 +11,14 @@ sys.path.insert(0, str(TREE / "tools/die_plan"))
 import kv_guard_link_check as K  # noqa: E402
 
 ONE = "0" * 31 + "1"
+STEP = "module p;\n  assign kvgf_raw = {24'b0, transport_fault};\nendmodule\n"
+_KEEP = tempfile.TemporaryDirectory()                                          # a tree whose parent carries the step
+WITH = Path(_KEEP.name)
+(WITH / K.PARENT).parent.mkdir(parents=True)
+(WITH / K.PARENT).write_text(STEP)
 
 
-def binder(params, module="qkd_d2d_static_sfm", base=TREE, types=("kv3_hub_Wi", "kv3_sys_c")):
+def binder(params, module="qkd_d2d_static_sfm", base=WITH, types=("kv3_hub_Wi", "kv3_sys_c")):
     cells = [NS(path="u_other", module="qkd_ahub", params={})]
     if params is not None:
         cells.append(NS(path="d2d_kv", module=module, params=params))
@@ -44,12 +50,21 @@ def test_one_bad_link_among_two():
 def test_only_where_the_parent_keeps_link_faults(tmp_path):
     p = tmp_path / K.PARENT
     p.parent.mkdir(parents=True)
-    text = (TREE / K.PARENT).read_text()
-    p.write_text(text)
-    assert K.errors(binder({}, base=tmp_path))                                  # this repo's parent carries the step
-    p.write_text(re.sub(r"(?m)^\s*assign kvgf_raw\b.*\n", "", text))
+    p.write_text(STEP)
+    assert K.errors(binder({}, base=tmp_path))
+    assert K.errors(binder({}, base=tmp_path, types=("s81_head",))) == []       # another die
+    p.write_text(STEP.replace("assign kvgf_raw", "// assign kvgf_raw"))
     assert K.errors(binder({}, base=tmp_path)) == []
-    assert K.errors(binder({}, types=("s81_head",))) == []                      # another die
+
+
+def test_the_parent_of_this_repo_is_recognised():
+    """the check must see the step whenever this repo's generator writes it"""
+    gen, parent = TREE / "tools/die_plan/kv_hubwi_parent_stations.py", TREE / K.PARENT
+    if not (gen.is_file() and "guard_faults" in gen.read_text()):
+        assert not K.STEP.search(parent.read_text())
+        return
+    assert K.STEP.search(parent.read_text())
+    assert K.errors(binder({}, base=TREE)) and not K.errors(binder({"EPOCH_LRST": 1}, base=TREE))
 
 
 def test_the_link_module_and_parameter_exist():
