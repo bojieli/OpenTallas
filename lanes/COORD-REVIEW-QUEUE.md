@@ -106307,3 +106307,5 @@ intel3: ok
 - 2026-12-24 21:10 PST FLEET epyc8 disk 21:10 PST: 97% used, 259 GB free (posted on change only: bucket or >=15 GB step; last 278 GB)
 - 2026-12-24 21:11 PST [PLACE-S81-LEAF watch] LIVE
 - OPS-LANE 21:13 PST trend: epyc10 scratch2 165141 MB (floor 50 GB), epyc14 scratch2 346736 MB (floor 150 GB).
+- 2026-12-24 21:14 PST QC-DRC-CLASS route_bind slw_hc3__clccfc3e6b__pv39aac7a1 614daa26c46a: 614daa26c46a drc 1 markers 878 exempt 877 open 0
+  /srv/opentallas-scratch2/claude/QC-DRC-CLASS/rbq/slw_hc3__clccfc3e6b__pv39aac7a1-614daa26c46a/route_binding.json ot-run: RAN on epyc13 (unit oth-ubuntu-2065999-1798164295): exit 0 ; receipts hub evidence/QC-DRC-CLASS/routebind/slw_hc3__clccfc3e6b__pv39aac7a1-614daa26c46a/ (rt 9f514288e3c5, check-only, base = own db, mem 60) (for COUNT-AUDIT and OPEN-BOARD)
