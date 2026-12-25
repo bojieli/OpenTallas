@@ -1,8 +1,4 @@
 time	host	lane	mode	targets	rc	waited_s	timeout	ended
-2026-12-17 17:04:04	tolerant-swine	KV-PV-REBUILD	kit	/srv/opentallas-scratch2/claude/KV-PV-REBUILD/c5_v1e_cdx17fm9/gen/kv3_pv_v1e:route	124	1809	yes	-
-2026-12-17 17:10:57	civil-redfish	KV-PV-STRAP	kit	/srv/opentallas-scratch2/claude/KV-PV-STRAP/pilot2_v6n/work/gen/kv3_pv_v6n:route	124	1812	yes	-
-2026-12-17 17:22:28	tolerant-swine	KV-PV-REBUILD	kit	/srv/opentallas-scratch2/claude/KV-PV-REBUILD/c5_v3e_cdx17fm9/gen/kv3_pv_v3e:route	124	1808	yes	-
-2026-12-17 17:29:00	tolerant-swine	RELAUNCH-ALL-M9	kit	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/33aebeb712/private/RELAUNCH-ALL-M9/col_h10_r0_p1__t1__cl574cc59d__pvb095fa2f_1217020842/gen/col_h10_r0_p1__t1__cl574cc59d__pvb095fa2f:grt	124	1851	yes	-
 2026-12-17 17:34:11	tolerant-swine	KV-PV-REBUILD	kit	/srv/opentallas-scratch2/claude/KV-PV-REBUILD/c5_v1e_cdx17fm9/gen/kv3_pv_v1e:route	124	1807	yes	-
 2026-12-17 17:35:12	tolerant-swine	-	kit	/srv/opentallas-scratch2/claude/S81-DSDV-PREFLOOR/c1x_t6.m9d05/gen/dsdv_slice_c1x_C__t6:grt	71	71677	no	-
 2026-12-17 17:35:35	tolerant-swine	-	durable	/srv/opentallas-scratch2/claude/S81-DSDV-PREFLOOR/c1x_t6.m9d05/gen/dsdv_slice_c1x_C__t6:grt	71	71700	no	-
@@ -1935,3 +1931,6 @@ time	host	lane	mode	targets	rc	waited_s	timeout	ended
 2026-12-25 00:54:35	renewed-glider	QC-REBUILD-2	kit	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/qwen_compute_qc_r002t_cland23_1209/private/QC-REBUILD-2/slw_su_c__cl92142dac_1224142103/gen/slw_su_c__cl92142dac:grt	124	1820	yes	-
 2026-12-25 00:59:24	renewed-glider	QC-SLW-PROOF	kit	/srv/opentallas-scratch2/claude/QC-SLW-PROOF/f43rb5run1/gen/slw_st_a_v2__clf4365a62:cts	0	1	no	-
 2026-12-25 00:59:25	renewed-glider	QC-SLW-PROOF	kit	/srv/opentallas-scratch2/claude/QC-SLW-PROOF/f43rb5run1/gen/slw_st_a_v2__clf4365a62:grt	0	0	no	-
+2026-12-25 01:03:18	outgoing-giraffe	QC-IDLE-5	kit	/srv/opentallas-scratch2/claude/QC-IDLE-5/coll_core_ring3/launch_sc6/gen/slw_sc_v1__cl64543eaf__cl5e017c6f:grt	124	1816	yes	-
+2026-12-25 01:12:23	outgoing-giraffe	QC-IDLE-5	kit	/srv/opentallas-scratch2/claude/QC-IDLE-5/coll_core_ring3/launch_sc6/gen/slw_sc_v1__cl64543eaf__cl5e017c6f:grt	0	545	no	-
+2026-12-25 01:24:49	renewed-glider	QC-REBUILD-2	kit	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/qwen_compute_qc_r002t_cland23_1209/private/QC-REBUILD-2/slw_su_c__cl92142dac_1224142103/gen/slw_su_c__cl92142dac:grt	124	1814	yes	-
