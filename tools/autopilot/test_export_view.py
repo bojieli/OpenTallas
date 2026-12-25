@@ -51,8 +51,10 @@ def mk_run(root, freeze_pins_sha=None, kit_libs=True, generated="2099-01-01T00:0
 class TestExportView(unittest.TestCase):
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()
+        os.environ["OT_EXPORT_VIEW_SHA_CACHE"] = os.path.join(self.tmp.name, "shacache.json")
 
     def tearDown(self):
+        os.environ.pop("OT_EXPORT_VIEW_SHA_CACHE", None)
         self.tmp.cleanup()
 
     def test_view_with_pins_provenance_matches_plan_pins(self):
@@ -261,6 +263,68 @@ class TestExportView(unittest.TestCase):
                 self.assertFalse(any("newer than signoff" in p for p in res["problems"]))
                 prov = json.loads((Path(self.tmp.name) / ("v%s%s" % (zst, sha[:2])) / "m" / "provenance.json").read_text())
                 self.assertEqual(prov["export"]["odb_not_newer_than_signoff"], not stale)
+
+    def test_record_sha_matching_rules(self):
+        import hashlib
+        good = hashlib.sha256(b"odb").hexdigest()
+        def stale(sha, key="inputs"):
+            kit, _ = mk_run(self.tmp.name + "/" + str(abs(hash((sha, key)))), generated="2000-01-01T00:00:00-07:00")
+            f = kit / "signoff" / "signoff.json"; doc = json.loads(f.read_text())
+            if key == "inputs":
+                doc["inputs"] = {"odb_sha256": sha}
+            else:
+                doc[key] = sha
+            f.write_text(json.dumps(doc))
+            res = self._exp(kit, "m" + str(abs(hash((sha, key)))))
+            prov = json.loads((Path(self.tmp.name) / ("m" + str(abs(hash((sha, key))))) / "m" / "provenance.json").read_text())
+            return res, prov["export"]
+        res, ex = stale(good)
+        self.assertFalse(any("content sha256" in p for p in res["problems"])); self.assertIn("sha256 of the database content", ex["odb_freshness_basis"])
+        r_ = stale(good.upper())[0]["problems"]; self.assertFalse(any("content sha256" in p or "newer than signoff" in p for p in r_), r_)      # an upper-case record name matches
+        r_ = stale(good, "odb_sha256")[0]["problems"]; self.assertFalse(any("content sha256" in p or "newer than signoff" in p for p in r_), r_)   # the top-level key decides (not the stale mtime)
+        r_ = stale(good[:12])[0]["problems"]; self.assertFalse(any("content sha256" in p or "newer than signoff" in p for p in r_), r_)          # 12 digits: accepted
+        res, ex = stale(good[:11])                                                                      # 11 digits: no sha basis, falls back to the (stale) mtime
+        self.assertTrue(any("newer than signoff" in p for p in res["problems"])); self.assertIn("mtime", ex["odb_freshness_basis"])
+        r_ = stale(good + "ab")[0]["problems"]; self.assertFalse(any("content sha256" in p or "newer than signoff" in p for p in r_), r_)        # a record longer than the hash: the hash is its prefix
+        self.assertTrue(any("content sha256" in p for p in stale(good[:11] + ("0" if good[11] != "0" else "1"))[0]["problems"]))
+
+    def test_the_database_sha_is_computed_once_per_file_and_recomputed_when_it_changes(self):
+        import hashlib
+        f = Path(self.tmp.name) / "6_final.odb"; f.write_bytes(b"odb")
+        calls = []
+        orig = EV.sha256
+        EV.sha256 = lambda p: calls.append(str(p)) or orig(p)
+        try:
+            a = EV.db_sha256(f); b = EV.db_sha256(f)
+            self.assertEqual((a, b, len(calls)), (hashlib.sha256(b"odb").hexdigest(),) * 2 + (1,))          # second call: cache hit
+            f.write_bytes(b"odb2"); self.assertEqual(EV.db_sha256(f), hashlib.sha256(b"odb2").hexdigest())   # size changed: miss
+            self.assertEqual(len(calls), 2)
+            st = f.stat(); os.utime(f, ns=(st.st_atime_ns, st.st_mtime_ns + 5)); EV.db_sha256(f)             # mtime changed: miss
+            self.assertEqual(len(calls), 3)
+            g = Path(self.tmp.name) / "other.odb"; g.write_bytes(b"odb2"); os.utime(g, ns=(st.st_atime_ns, f.stat().st_mtime_ns))
+            EV.db_sha256(g); self.assertEqual(len(calls), 4)                                                    # another path/inode: miss
+            Path(os.environ["OT_EXPORT_VIEW_SHA_CACHE"]).write_text("not json"); EV.db_sha256(f)                # a corrupt cache is ignored
+            self.assertEqual(len(calls), 5)
+        finally:
+            EV.sha256 = orig
+
+    def test_a_second_export_of_the_same_unit_does_not_hash_the_plain_database_again(self):
+        import hashlib
+        kit, _ = mk_run(self.tmp.name, generated="2000-01-01T00:00:00-07:00")
+        self._with_sha(kit, hashlib.sha256(b"odb").hexdigest())
+        calls = []; orig = EV.sha256
+        EV.sha256 = lambda p: calls.append(str(p)) or orig(p)
+        try:
+            self._exp(kit, "e1"); self._exp(kit, "e2")
+        finally:
+            EV.sha256 = orig
+        self.assertEqual([c for c in calls if c.endswith("6_final.odb")], [str(kit.parent / "base" / "6_final.odb")])
+
+    def test_a_broken_zst_with_a_record_sha_raises(self):
+        kit, _ = mk_run(self.tmp.name)
+        base = kit.parent / "base"; (base / "6_final.odb").unlink(); (base / "6_final.odb.zst").write_bytes(b"junk")
+        with self.assertRaises(OSError):
+            EV.zst_sha256(base / "6_final.odb.zst")
 
 
 class TestClosedView(unittest.TestCase):

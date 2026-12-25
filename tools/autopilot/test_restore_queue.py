@@ -76,16 +76,65 @@ class Queue(unittest.TestCase):
         raw = p + ".raw"; open(raw, "wb").write(b"ODBDATA" * 1000)
         subprocess.run(["zstd", "-q", "-f", raw, "-o", p + ".zst"], check=True); os.unlink(raw)       # a file frame: carries the content size
         self.assertEqual(E.zst_plain_size(p + ".zst"), 7000)
+        sha = hashlib.sha256(b"ODBDATA" * 1000).hexdigest()                                          # the SIGNED bytes: a missing 'continue' would really push
+        idx = self.root + "/INDEX.tsv"; txt = open(idx).read().replace(hashlib.sha256(b"ODBDATA").hexdigest(), sha); open(idx, "w").write(txt)
         rows = self.rows(["/x/xbase/6_final.odb"]); pushed = []
         orig = shutil.disk_usage
-        shutil.disk_usage = lambda d: type("U", (), {"free": 5000})()
+        shutil.disk_usage = lambda d: type("U", (), {"free": E.ZST_MARGIN + 6999})()
         try:
             d = E.work(rows, [], E.load_index(self.root), self.root, lambda *a: pushed.append(a))
         finally:
             shutil.disk_usage = orig
         self.assertEqual((d[0]["status"], pushed), ("UNRESTORABLE", []))
-        self.assertIn("not enough free space", d[0]["why"]); self.assertIn("need 7000", d[0]["why"]); self.assertIn("5000 bytes free", d[0]["why"])
+        self.assertIn("not enough free space", d[0]["why"]); self.assertIn("need 7000", d[0]["why"]); self.assertIn("%d bytes free" % (E.ZST_MARGIN + 6999), d[0]["why"])
         self.assertEqual(sorted(os.listdir(self.root + "/s81/elemA")), ["6_final.odb.zst", "signoff.json"])
+
+    def test_exactly_need_plus_margin_is_accepted_and_the_work_dir_is_the_chosen_one(self):
+        import subprocess
+        p = self.root + "/s81/elemA/6_final.odb"; os.unlink(p)
+        raw = p + ".raw"; open(raw, "wb").write(b"ODBDATA" * 1000)
+        subprocess.run(["zstd", "-q", "-f", raw, "-o", p + ".zst"], check=True); os.unlink(raw)
+        sha = hashlib.sha256(b"ODBDATA" * 1000).hexdigest()
+        idx = self.root + "/INDEX.tsv"; txt = open(idx).read().replace(hashlib.sha256(b"ODBDATA").hexdigest(), sha); open(idx, "w").write(txt)
+        rows = self.rows(["/x/xbase/6_final.odb"]); where = []
+        orig = shutil.disk_usage
+        shutil.disk_usage = lambda d: type("U", (), {"free": E.ZST_MARGIN + 7000})()
+        try:
+            d = E.work(rows, [], E.load_index(self.root), self.root, lambda h, s, dd: where.append(os.path.dirname(os.path.dirname(s))))
+        finally:
+            shutil.disk_usage = orig
+        self.assertEqual((d[0]["status"], where), ("DONE", [self.root + "/s81/elemA"]))     # beside the export, and the margin boundary is >=
+
+    def test_pick_workdir_boundaries_and_the_unknown_size_factor(self):
+        old = tempfile.gettempdir; tempfile.gettempdir = lambda: "/t"
+        try:
+            need = 1000
+            self.assertEqual(E.pick_workdir("/a/x", need, {"/a": need + E.ZST_MARGIN, "/t": 0}.__getitem__), ("/a", None))
+            self.assertIsNone(E.pick_workdir("/a/x", need, {"/a": need + E.ZST_MARGIN - 1, "/t": 0}.__getitem__)[0])
+            self.assertEqual(E.ZST_MARGIN, 1 << 30)
+        finally:
+            tempfile.gettempdir = old
+        self.zst_only(b"\0" * 1000000); z = self.root + "/s81/elemA/6_final.odb.zst"; csz = os.path.getsize(z)
+        rows = self.rows(["/x/xbase/6_final.odb"])
+        for free, ok in ((E.ZST_MARGIN + 20 * csz - 1, False), (E.ZST_MARGIN + 20 * csz, True)):
+            orig = shutil.disk_usage
+            shutil.disk_usage = lambda d, f=free: type("U", (), {"free": f})()
+            try:
+                d = E.work(rows, [], E.load_index(self.root), self.root, lambda *a: 0)
+            finally:
+                shutil.disk_usage = orig
+            self.assertEqual(d[0]["status"] == "UNRESTORABLE" and "not enough free space" in d[0]["why"], not ok, (free, d))
+
+    def test_a_decompression_oserror_is_a_message_and_nothing_is_pushed(self):
+        self.zst_only(); rows = self.rows(["/x/xbase/6_final.odb"]); pushed = []
+        orig = E.zstd_stream
+        def boom(z, d): raise OSError("no such zstd")
+        E.zstd_stream = boom
+        try:
+            d = E.work(rows, [], E.load_index(self.root), self.root, lambda *a: pushed.append(a))
+        finally:
+            E.zstd_stream = orig
+        self.assertEqual((d[0]["status"], pushed), ("UNRESTORABLE", [])); self.assertIn("cannot decompress", d[0]["why"]); self.assertIn("no such zstd", d[0]["why"])
 
     def test_a_frame_without_a_content_size_is_bounded_by_the_compressed_size(self):
         self.zst_only(b"\0" * 1000000); rows = self.rows(["/x/xbase/6_final.odb"]); pushed = []

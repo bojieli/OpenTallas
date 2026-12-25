@@ -47,6 +47,33 @@ def zst_sha256(p):
     return h.hexdigest()
 
 
+def db_sha256(p):
+    """content sha256 of a 6_final.odb (plain) or .zst (decompressed bytes), computed once per file: cached by (path, size, mtime_ns, inode) in
+    $OT_EXPORT_VIEW_SHA_CACHE (default ~/.local/state/export_view_sha_cache.json); a changed file misses the cache, an unreadable cache is ignored"""
+    p = str(p)
+    st = os.stat(p)
+    key = "%s|%d|%d|%d" % (os.path.realpath(p), st.st_size, st.st_mtime_ns, st.st_ino)
+    cf = os.environ.get("OT_EXPORT_VIEW_SHA_CACHE") or os.path.expanduser("~/.local/state/export_view_sha_cache.json")
+    try:
+        cache = json.loads(Path(cf).read_text())
+    except (OSError, ValueError):
+        cache = {}
+    if isinstance(cache, dict) and isinstance(cache.get(key), str):
+        return cache[key]
+    got = zst_sha256(p) if p.endswith(".zst") else sha256(p)
+    if not isinstance(cache, dict):
+        cache = {}
+    cache[key] = got
+    try:
+        os.makedirs(os.path.dirname(cf), exist_ok=True)
+        tmp = "%s.%d.tmp" % (cf, os.getpid())
+        Path(tmp).write_text(json.dumps(cache))
+        os.replace(tmp, cf)
+    except OSError:
+        pass                      # best effort: the next export hashes again
+    return got
+
+
 def sha256(p):
     h = hashlib.sha256()
     with open(p, "rb") as f:
@@ -188,7 +215,7 @@ def export(kit, signoff, out_root, die, base=None, lec=None, src_commit=None, fl
     fresh_basis = None
     if odb_seen and len(rec_sha) >= 12:
         # the record names the database it signed: compare CONTENT (plain bytes, through zstd -dc for a .zst); mtime is only the fallback
-        got = zst_sha256(odb_seen) if odb_seen.endswith(".zst") else sha256(odb_seen)
+        got = db_sha256(odb_seen)
         fresh, fresh_basis = (got.startswith(rec_sha) or rec_sha.startswith(got)), "sha256 of the database content vs the sign-off record"
         if not fresh:
             problems.append(os.path.basename(odb_seen) + " content sha256 %s differs from the sign-off record %s (stale sign-off record)" % (got[:12], rec_sha[:12]))
