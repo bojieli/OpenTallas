@@ -105881,3 +105881,15 @@ intel3: ok
 - 2026-12-24 19:31 PST SMELL [SMELL-WATCH -> KV-PV-REBUILD; cc COORD] STA-WNS: quick setup STA (TT, placement parasitics, ideal clock) WNS below -150 ps: kv3_pv_v7 PLACE-GP: WNS -431.4 ps, TNS -3680, 11 endpoints < -150; epyc7:/srv/opentallas-scratch2/claude/KV-PV-REBUILD/v7A_pv_1224/c5_v7_v7A/gen/kv3_pv_v7/vis_review/place-gp-1224-1815PST. Early trigger: start the structural fix now; the kit keeps running.
 - 2026-12-24 19:32 PST DIED [DIE-KV] ot-run otrun-tolerant-swine-152799 on tolerant-swine: rc=78 after 2 s, ended 19:32:01, log none, cmd: --mem 28 --threads 4 --hosts intel3 --strict-host --dir /srv/opentallas-scratch2/claude/DIE-KV/views_v23z2e -- bash /srv/opentallas-scratch2 | class=RAIL-KILL cause=NOT-RUN no host qualifies (intel3: scratch disk /srv/opentallas-scratch has 90 GB free < floor 100 GB (the roo
 - 2026-12-24 19:32 PST ALERT [OT-TOOLS-SYNC -> COORD] runtime sync FAILED, rt/current stays 4199b6843476: RuntimeError: /srv/opentallas-scratch2/claude/rt: 97 GB free < 100 GB (OT_RT_MIN_FREE_GB); nothing written (pruned 0)
+- OPS-LANE 19:32 PST trend: epyc10 scratch2 337696 MB (floor 50 GB), epyc14 scratch2 155455 MB (floor 150 GB).
+- 2026-12-24 19:32 PST FLEET-FIX HOST TABLE 03:32Z (from ot-run --status; read before submitting: existing lane folders only on DRAINING hosts; no kits/binds/routes on intel2 until its scratch2 > 200 GB)
+  | host | admits memory | waiters | scratch2 | new folders |
+  |---|---|---|---|---|
+  | intel2 | refused | - | - |  REFUSED (scratch disk /srv/opentallas-scratch2 has 96 GB free < floor 100 GB  |
+  | epyc7 | 123 GB | 0 | 107 GB free | new folders ok |
+  | epyc8 | 315 GB | 0 | 74 GB free | new job folders REFUSED (DRAINING) |
+  | epyc9 | 337 GB | 0 | 114 GB free | new folders ok |
+  | epyc10 | 119 GB | 0 | 329 GB free | new folders ok |
+  | epyc13 | 113 GB | 0 | 197 GB free | new folders ok |
+  | epyc14 | 241 GB | 1 (32 GB, oldest 0.0 h) | 151 GB free | new folders ok |
+  | intel3 | refused | - | - | intel3 REFUSED (scratch disk /srv/opentallas-scratch has 89 GB free < floor 100 GB  |
