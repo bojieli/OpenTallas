@@ -106385,3 +106385,5 @@ epyc13: ok
 epyc14: ok
 intel3: ok
 - 2026-12-24 21:25 PST FLEET-FIX [FLEET-FIX -> COORD] epyc10 watch 05:25Z: MemAvailable 485 GB; containers HEAD merged DRC 0.0 GB (declared 120), pvec137455 0.0 GB (declared 64, class peak 195). No new job over 32 GB on epyc10 (COORD).
+- 2026-12-24 21:26 PST [PLACE-S81-LEAF watch] LIVE
+- 2026-12-24 21:27 PST DIED [S81-LEAF-SIGN] ot-run oth-ubuntu-1416072-1798170776 on tolerant-swine: rc=1 after 5654 s, ended 21:27:07, log /srv/opentallas-scratch2/claude/S81-LEAF-SIGN/slt27/truth/truth.log, cmd: --hosts intel2 --strict-host --dir /srv/opentallas-scratch2/claude/S81-LEAF-SIGN/slt27/truth --mem 64 --threads 8 -- env OT_LANE=S81-LEAF-SI | class=DESIGN-FAIL cause=OT-RUN-EVIDENCE ./truth.log: DRC_TRUTH markers 170 class_a 121 class_b 0 real 1 odb 8b90db0d1e38 | evidence=./truth.log: ot-run: localhost admits 265 GB (avail 482, reserve 0, fresh 0, peak 61.9, headroom 0, waiters 0/0 GB, oldest 0.0 h) load 110/112 running 15 disk 149 GB ./truth.log: ot-run: io pressure full avg60: localhost 0.2 % ./truth.log: ot-run: -> localhost (will queue: admits 265 GB < 64 GB) ./t
