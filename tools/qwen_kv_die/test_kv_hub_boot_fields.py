@@ -153,3 +153,17 @@ def test_the_link_slot_must_end_where_hub_c_ends():
             C.attention_calendar(8192, pr, end)
     with pytest.raises(ValueError, match='attention service needs'):
         C.attention_calendar(8192, dict(pr, service_end_hub=1777 + 817), 1777 + 817)
+
+
+def test_token_chain_reaches_calendar_and_age_word(monkeypatch):
+    import pytest
+    from tools.qwen_kv_die import kv_bootage as BA, kv_qkh_safe32 as Q
+    word = lambda: BA.ages_of(dict(attn=dict(PV_LEAD=0, F_DLY=55, PV_LEAD_by_pair=None), pv=dict(FIRST_INPUT_AGE=360), vport={}), dict(ECTL_QK_ISSUE_AGE=37))['attn']['D_QK']
+    monkeypatch.delenv('OT_KV_QK_CHAIN_ADD', raising=False)
+    base = Q.calendar_d_qk(37)
+    assert word() == base
+    monkeypatch.setenv('OT_KV_QK_CHAIN_ADD', '32')
+    assert word() == Q.calendar_d_qk(37) == base + 32
+    monkeypatch.setenv('OT_KV_QK_CHAIN_ADD', '256')
+    with pytest.raises(ValueError):
+        Q.calendar_d_qk(37)
