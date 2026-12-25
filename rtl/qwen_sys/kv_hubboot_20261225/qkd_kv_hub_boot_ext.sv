@@ -17,7 +17,7 @@
 // (the compiled depth of its ring), or the ISA image (target 0) before all values are checked.
 // MUT (bench controls): 1 = bits not masked, 2 = parity off, 3 = presence off, 4 = range off, 5 = fields swapped, 6 = seal masked,
 //     7 = word after the seal accepted, 8 = value without its present bit accepted.
-module qkd_kv_hub_boot_ext #(parameter integer NRST = 43, parameter integer NAGE = 19, parameter integer NF = 64, parameter integer MUT = 0,
+module qkd_kv_hub_boot_ext #(parameter integer NRST = 43, parameter integer NAGE = 19, parameter integer NF = 65, parameter integer MUT = 0,
     parameter [10*NF-1:0] FMIN = {10*NF{1'b0}}, parameter [10*NF-1:0] FMAX = {10*NF{1'b1}}, parameter [NF-1:0] FSGN = {NF{1'b0}}) (
     input  wire         ck, por_n,
     input  wire [142:0] i_pr, input wire [3:0] i_target, input wire i_ready, i_fault, input wire [15:0] i_epoch, input wire [63:0] i_digest,
@@ -39,7 +39,7 @@ module qkd_kv_hub_boot_ext #(parameter integer NRST = 43, parameter integer NAGE
     // ---- POR, two-flop release ----
     (* keep *) reg [1:0] ps;
     always @(posedge ck or negedge por_n) if (!por_n) ps <= 2'b00; else ps <= {ps[0], 1'b1};
-    localparam integer NRL = 6;                              // reset leaves of <= 32 clears: 0 control, 1 output fault, 2.. seen (16 each)
+    localparam integer NRL = 2 + (NF + 15) / 16;             // reset leaves of <= 32 clears: 0 control, 1 output fault, 2.. seen (16 each)
     wire [NRL-1:0] rl;
     ot_rst_relay_bounded32 #(.REGIONS(NRL)) u_rl (.clk(ck), .rst_n_in(ps[1]), .rst_n(rl));
     wire pr_n = rl[0];

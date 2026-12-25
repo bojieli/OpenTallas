@@ -3,7 +3,7 @@
 
 Input: die_bound_native_mission_lc_kst2.v.gz (asbuilt.netlist of asbuilt_v5_R2e) and asbuilt_map_binder2_kst2.json.  Changed lines:
 
-  kvs_attn      qkd_kvs_attn_fl -> qkd_kvs_attn_fl_r18: i_ctl 110 bit (bit 109 = D_RL bit 8), cfg_x = 11 boot fields
+  kvs_attn      qkd_kvs_attn_fl -> qkd_kvs_attn_fl_r18: i_ctl 110 bit (bit 109 = D_RL bit 8), cfg_x = 12 boot fields
   kvs_ctl       o_attn 110 bit, dcfg__age_pv 18 bit (the routed wide core 38d497c78203); boot image through kvhb_boot / kvhb_fia
   pvw_<p>__u_ctl  _tbf -> _tbfl: cfg_fia 9 bit = {age_pv[16 + p], age_pv[8p +: 8]}, cfg_trunk / cfg_flag / cfg_join = boot fields
   pvw_<p>__u_ctl in_*   through 16 return pads kvhb_ret_<st>_<k>
@@ -235,7 +235,8 @@ def derive(text):
     m = re.fullmatch(r'(\w+)\[108:0\]', old)
     if not m or m.group(1) not in lanes:
         raise ValueError(f'kvs_attn: i_ctl {old}')
-    x = [fld('PUB_GAP')] + [fld('STACK_ADD.' + q, 8) for q in STACKS[::-1]] + [fld('EXP_ADD'), fld('Z_ADD'), fld('SERVICE_PAD'),
+    e.sub('kvs_attn', '#(.RETIRE_STATIC(1), .STATUS_DELAY(213))', '#(.RETIRE_STATIC(1))')     # the delay is a boot field now
+    x = [fld('STATUS_DELAY', 9), fld('PUB_GAP')] + [fld('STACK_ADD.' + q, 8) for q in STACKS[::-1]] + [fld('EXP_ADD'), fld('Z_ADD'), fld('SERVICE_PAD'),
          fld('D_RL_ADD', 9), fld('PV_LAG')]
     e.repin('kvs_attn', 'i_ctl', f'{m.group(1)}[109:0]')
     e.sub('kvs_attn', f'.ck({CK})', f'.ck({CK}), .cfg_x({{{", ".join(x)}}})')

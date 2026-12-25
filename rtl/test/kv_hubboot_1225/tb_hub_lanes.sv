@@ -83,7 +83,7 @@ module tb_hub_lanes;
   if(errs!=0&&fi<0)$display("  job %0d beats %0d %0d time %0d %0d out_age %0d %0d TT %0d fault %b ref %b",c,nb[0],nb[1],t0[0]-ts,t0[1]-ts,oa[0],oa[1],TT,flt,rflt);end endtask
  initial begin
   if(!$value$plusargs("seed=%d",seed))seed=1;if($value$plusargs("cf=%d",CF))begin end if($value$plusargs("tx=%d",TX))begin end if($value$plusargs("miss=%d",miss))begin end if(!$value$plusargs("f=%d",fi))fi=-1;if(!$value$plusargs("d=%d",fd))fd=0;if(!$value$plusargs("late=%h",late))late=0;if(!$value$plusargs("ord=%d",od))od=-1;
-  for(i=0;i<NF;i=i+1)v[i]=0;
+  for(i=0;i<NF;i=i+1)v[i]=0;v[KVHB_STATUS_DELAY]=280;
   for(p=0;p<2;p=p+1)begin TD[p]=rnd(100,125);FD[p]=rnd(90,190);JG[p]=3;H[p]=0;
    for(i=0;i<16;i=i+1)if((i/4)%2==p)begin RQ[i]=rnd(40,70);VP[i]=rnd(100,110);RL[i]=rnd(60,80);if(RQ[i]+VP[i]+RL[i]+F6>H[p])H[p]=RQ[i]+VP[i]+RL[i]+F6;end end
   // both pairs end together: the shorter one gets a later first input age (longer common pads would do the same)

@@ -320,8 +320,11 @@ def attn_r16():
     from tools.qwen_kv_die import kv_static_die as KSD
     if not getattr(KSD, 'ATTN_R16', False):
         return dict(on=False, rx_edges=0, tx_shift=0, status_delay=0)
+    # hub_C with boot values: STATUS_DELAY is a field of the same value file, no parameter of the tile
+    path = os.environ.get('OT_KV_HUB_BOOT_VALUES', '')
+    v = json.loads(Path(path).read_text()) if path and path != 'none' else None
     return dict(on=True, rx_edges=KSD.ATTN_R16_RX_EDGES, tx_shift=KSD.ATTN_R16_TX_SHIFT,
-                status_delay=KSD.ATTN_R16_PARAMS['STATUS_DELAY'])
+                status_delay=v.get('values', v)['STATUS_DELAY'] if v else KSD.ATTN_R16_PARAMS['STATUS_DELAY'])
 
 
 def link_calendar(workdir, status_delay=0, attn_tx_shift=None, attn_service_pad=None):
@@ -749,7 +752,8 @@ def hub_boot_terms(ofs, environ=None):
     bad = [f'{n}: {a} against {b}' for n, a, b in (
         ('FR_OFS', v['FR_OFS'], ofs['FR_OFS']), ('AP_OFS', [v[f'AP_OFS.{s}'] for s in HB.STACKS], [x if x < 32768 else x - 65536 for x in ofs['AP_OFS']]),
         ('PUB_GAP', v['PUB_GAP'], HUB_EXPORT_AFTER_PUB - fr),
-        ('OT_KV_ASTK_ZB_ADD', int(env.get('OT_KV_ASTK_ZB_ADD') or v['Z_ADD']), v['Z_ADD'])) if a != b]
+        ('OT_KV_ASTK_ZB_ADD', int(env.get('OT_KV_ASTK_ZB_ADD') or v['Z_ADD']), v['Z_ADD']),
+        ('D2D_STATUS_DELAY', int(env.get('D2D_STATUS_DELAY') or v['STATUS_DELAY']), v['STATUS_DELAY'])) if a != b]
     if bad:
         raise ValueError('hub_C boot values disagree: ' + '; '.join(bad))
     return dict(fr_ofs=fr, exp_add=v['EXP_ADD'], pv_lag=v['PV_LAG'], pv_result_extra=v['D_RL_ADD'], astk_zb_add=v['Z_ADD'],

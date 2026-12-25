@@ -63,8 +63,9 @@ def lane_table(seed=1):
         pair.append(dict(trunk=trunk, flag=r.randint(90, 190), join=3, sum_depth=2, rh={n: r.randint(88, 125) for n in ('a0', 'a1', 'b0', 'b1')}))
         hs.append(h)
     end = max(hs[p] + pair[p]['trunk'] + 3 + x for p in (0, 1) for x in pair[p]['rh'].values())
-    return dict(port=port, pair=pair, ahub=dict(ap=dict(WS=-36, WN=-36, ES=-34, EN=-35), fr=-7),
-                attn={'HUB_START_DLY': 126, 'PV_LAG': 149, 'D_RL_ADD': end - hs[0] - 2 + 6, 'SERVICE_PAD': 576, 'Z_ADD': 127, 'EXP_ADD': 69, 'STACK_ADD.WS': 0,
+    stack = dict(WS=dict(qi0=76, xo=52, token=70), WN=dict(qi0=73, xo=46, token=60), ES=dict(qi0=73, xo=47, token=60), EN=dict(qi0=73, xo=46, token=60))   # n30r2
+    return dict(hxk=48, stack=stack, port=port, pair=pair, ahub=dict(ap=dict(WS=-36, WN=-36, ES=-34, EN=-35), fr=-7),
+                attn={'HUB_START_DLY': 126, 'PV_LAG': 149, 'D_RL_ADD': end - hs[0] - 2 + 6, 'SERVICE_PAD': 576, 'STATUS_DELAY': 280, 'Z_ADD': 134, 'EXP_ADD': 70, 'STACK_ADD.WS': 0,
                       'STACK_ADD.WN': 53, 'STACK_ADD.ES': 0, 'STACK_ADD.EN': 59, 'PUB_GAP': 176})
 
 
@@ -167,3 +168,47 @@ def test_token_chain_reaches_calendar_and_age_word(monkeypatch):
     monkeypatch.setenv('OT_KV_QK_CHAIN_ADD', '256')
     with pytest.raises(ValueError):
         Q.calendar_d_qk(37)
+
+
+def test_status_delay_is_one_number_for_hub_and_link(tmp_path, monkeypatch):
+    import json
+    import pytest
+    from tools.qwen_kv_die import kv_hub_boot_fields as HB, kv_static_programme as C
+    v = {n: max(lo, 0) for n, lo, hi in HB.FIELDS}
+    v.update(STATUS_DELAY=280, FR_OFS=0, HUB_START_DLY=0, PUB_GAP=C.HUB_EXPORT_AFTER_PUB)
+    f = tmp_path / 'v.json'
+    ofs = dict(FR_OFS=0, AP_OFS=[0, 0, 0, 0])
+    f.write_text(json.dumps(v))
+    C.hub_boot_terms(ofs, dict(OT_KV_HUB_BOOT_VALUES=str(f), D2D_STATUS_DELAY='280'))
+    with pytest.raises(ValueError, match='D2D_STATUS_DELAY'):
+        C.hub_boot_terms(ofs, dict(OT_KV_HUB_BOOT_VALUES=str(f), D2D_STATUS_DELAY='213'))
+    monkeypatch.setenv('OT_KV_HUB_BOOT_VALUES', str(f))
+    from tools.qwen_kv_die import kv_static_die as KSD
+    monkeypatch.setattr(KSD, "ATTN_R16", True)
+    assert C.attn_r16()["status_delay"] == 280
+    for bad in (212, 512):
+        with pytest.raises(ValueError, match='STATUS_DELAY'):
+            HB.pack(dict(v, STATUS_DELAY=bad))
+
+
+def test_score_and_token_lanes_give_d_qk_and_z_add():
+    """measured limits with the real controller, T 8192: D_QK 149 passes / 148 fails (WS), 141 (ES), 87 (WN), 81 (EN, calculated); Z_ADD 134 / 133"""
+    import pytest
+    from tools.qwen_kv_die import kv_qkh_safe32 as Q
+    t = lane_table()
+    facts = F.derive(t)[1]
+    assert facts['D_QK per stack'] == dict(WS=149, ES=141, WN=87, EN=81) and facts['D_QK'] == 149 and facts['Z_ADD at least'] == 134
+    assert Q.calendar_d_qk(37) + 48 - 13 + facts['OT_KV_QK_CHAIN_ADD'] == 149
+    t['stack']['WS']['xo'] += 1                              # one lane more in WS
+    assert F.derive(t)[1]['D_QK'] == 150
+    t['stack']['WS']['xo'] = 160
+    with pytest.raises(ValueError, match='D_QK = 257'):
+        F.derive(t)
+    t['stack']['WS']['xo'] = 52
+    t['attn']['Z_ADD'] = 133
+    with pytest.raises(ValueError, match='Z_ADD 133'):
+        F.derive(t)
+    t = lane_table()
+    del t['stack']['ES']
+    with pytest.raises(ValueError, match='required for D_QK'):
+        F.derive(t)
