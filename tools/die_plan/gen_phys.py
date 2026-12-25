@@ -11578,6 +11578,7 @@ puts "OT_CLAND preserved $cland_refirm legally packed cells FIRM through DPL"
     if _tt:     # FABLE-PD-HEAD-1650 f1: TT setup repair after CTS (placement RC) and/or after GRT (GRT RC, the gate basis)
         shutil.copyfile(Path(__file__).with_name("tt_setup_repair.tcl"), kd / "tt_setup_repair.tcl")
         shutil.copyfile(Path(__file__).with_name("grt_pg_replay.tcl"), kd / "grt_pg_replay.tcl")
+        shutil.copyfile(Path(__file__).with_name("ot_overlap_fix.tcl"), kd / "ot_overlap_fix.tcl")   # OVERLAP-FIX 12-24
         shutil.copyfile(Path(__file__).with_name("tt_setup_keep.py"), kd / "tt_setup_keep.py")
         for _f in ("tt_path_dump.tcl", "tt_corr.py"):     # TOOL-RCCAL: TT path dump / report + CTS-vs-GRT correlation
             shutil.copyfile(Path(__file__).with_name(_f), kd / _f)
@@ -11597,11 +11598,11 @@ puts "OT_CLAND preserved $cland_refirm legally packed cells FIRM through DPL"
         shutil.copyfile(Path(__file__).with_name("probe_report.py"), kd / "probe_report.py")
         (kd / "probe_through.on").write_text("OT_PROBE_THROUGH=1 (PROBE-THROUGH-1122): estimate mode past triage stops; never a sign-off\n")
     if _pps is not None:
-        for _f in ("tt_setup_repair.tcl", "grt_pg_replay.tcl", "postplace_setup_stop.py", "tt_path_dump.tcl"):
+        for _f in ("tt_setup_repair.tcl", "grt_pg_replay.tcl", "ot_overlap_fix.tcl", "postplace_setup_stop.py", "tt_path_dump.tcl"):
             shutil.copyfile(Path(__file__).with_name(_f), kd / _f)
         (kd / "postplace_setup_stop.on").write_text(f"{_pps:g}\n")
     if os.environ.get("OT_POSTPLACE_MEASURE", "1").strip() != "0":   # KV-HGRR 12-03: goal=place kits report the propagated-clock post-place setup
-        for _f in ("tt_setup_repair.tcl", "grt_pg_replay.tcl", "postplace_setup_stop.py", "tt_path_dump.tcl"):
+        for _f in ("tt_setup_repair.tcl", "grt_pg_replay.tcl", "ot_overlap_fix.tcl", "postplace_setup_stop.py", "tt_path_dump.tcl"):
             shutil.copyfile(Path(__file__).with_name(_f), kd / _f)
         (kd / "postplace_measure.on").write_text("report only (OT_POSTPLACE_MEASURE=0 = off)\n")
     _mc = os.environ.get("OT_MERGE_CENSUS", "0").strip()
