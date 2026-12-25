@@ -106885,3 +106885,4 @@ intel3: ok
   - 07:20Z intel2 runitem runitem-kv3_bb_hgi_WN_0__1-63a2e775  lane=KV-*(KV-WIDE/KV-PV-REBUILD) | (no error line in journal)
   (+4 more in evidence/FLEET-FIX/FAILED-KITS.md)
 - 2026-12-24 23:35 PST DIED [QC-REBUILD-3] ot-run otrun-mighty-parakeet-1533942 on mighty-parakeet: rc=78 after 9 s, ended 07:35:28 env=wave+21, log /srv/opentallas-scratch2/claude/QC-REBUILD-3/su_v/place.out, cmd: --mem 30 --threads 16 --hosts epyc13 --strict-host --dir /srv/opentallas-scratch2/claude/QC-REBUILD-3/su_v -- env OT_LANE=QC-REBUILD-B OT_ST | class=RAIL-KILL cause=NOT-RUN no host qualifies (epyc13: scratch disk /srv/opentallas-scratch has 74 GB free < floor 80 GB (the root
+- OPS-LANE 23:35 PST trend: epyc10 scratch2 83358 MB (floor 50 GB), epyc14 scratch2 193624 MB (floor 150 GB).
