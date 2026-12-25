@@ -777,11 +777,15 @@ def check_kit(kd, slice_path=None, tol=1e-3):
                 want = ft_ports.from_core_infra_plan(json.loads(json.dumps(plan)))
                 if not fp.is_file() or json.loads(fp.read_text()).get("sha256") != want["sha256"]:
                     issues.append("ft_ports.json missing or not the slice ft declaration (12.2a1 die-timed ports)")
-            if (kd / "master_core_infra.tcl").read_text() != CI.emit_tcl(eff, kd):
-                issues.append("master_core_infra.tcl not generated from this slice")
-            impl = (kd / "core_infra_impl.tcl").read_text()
-            if impl != (Path(__file__).with_name("core_infra.tcl")).read_text():
-                issues.append("core_infra_impl.tcl differs from the shared tools/die_plan/core_infra.tcl")
+            have = [(kd / f).read_text() for f in ("master_core_infra.tcl", "core_infra_impl.tcl")]
+            want = [CI.emit_tcl(eff, kd), Path(__file__).with_name("core_infra.tcl").read_text()]
+            if have != want and have == [PW.retired(t) for t in want]:      # a kit drawn before 12-25: its database holds these pins, a refresh of the tools must not stop it
+                checks["clock_pin_width"] = f"WARNING {PW.RETIRED_CLOCK_WIDTH} um clock pins (retired 2026-12-25), the same in both files; redraw before the core is signed"
+            else:
+                if have[0] != want[0]:
+                    issues.append("master_core_infra.tcl not generated from this slice")
+                if have[1] != want[1]:
+                    issues.append("core_infra_impl.tcl differs from the shared tools/die_plan/core_infra.tcl")
             checks["pushdown"] = dict(cells=len(plan["cells"]), ft_ports=len(plan["ports"]),
                                       tree=bool(plan.get("core_tree")), bay_cells=len(plan["bays"]),
                                       reserved_bays=len(plan.get("reserved_bays", [])),

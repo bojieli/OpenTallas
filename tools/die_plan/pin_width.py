@@ -18,6 +18,11 @@ CLOCK_ENTRY_SIZE = (0.024, 0.48)
 RETIRED_CLOCK_WIDTH = 0.048
 
 
+def retired(text):
+    """a generated clock pin script as the tools before 2026-12-25 wrote it: the same text with 48 nm wide entry pins"""
+    return text.replace("{%g %g}" % CLOCK_ENTRY_SIZE, "{%g %g}" % (RETIRED_CLOCK_WIDTH, CLOCK_ENTRY_SIZE[1]))
+
+
 def parse_lef(text):
     """tech LEF text -> {layer: widths in nm}"""
     out, layer = {}, None

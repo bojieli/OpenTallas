@@ -233,3 +233,16 @@ def test_data_pins_alone_out_of_reach_stay_a_finding(tmp_path):
     out, rows = M.snap_all([pl(p, 0.0, 0.0)], (400.0, 400.0), TRACKS)
     assert "unresolved" in rows[0] and rows[0]["clock_off_track"] == []
     M.refuse_unrealizable("t", rows) if not (rows[0].get("unrealizable") or {}).get("use_orient") else None
+
+
+def test_a_horizontal_clock_pin_without_a_track_stops(tmp_path):
+    """M4 and M6 clock pins count like M5 ones: the phase across the wire direction is judged on every layer that has tracks"""
+    tracks = M.tracks_for("".join(f"make_tracks {n} -x_offset {o} -x_pitch {p} -y_offset {o} -y_pitch {p}\n"
+                                  for n, o, p in (("M4", .024, .048), ("M5", .024, .048), ("M6", .032, .064))))
+    for layer, width, pitch in (("M4", .024, .048), ("M6", .032, .064)):
+        assert tracks[layer][0] == "H"
+        for off, want in ((0.0, []), (pitch / 4, ["clk"])):
+            y = 10 * pitch + pitch / 2 + off               # centre of the clock pin across the wire; the core sits at 0, 0
+            spec = (10, 10, [("d", "M5", .012, 0, .036, .192), ("clk", layer, 4, y - width / 2, 4.48, y + width / 2)])
+            assert M.clock_off_track(spec, {"clk"}, 0, 0, "R0", tracks) == want, (layer, off)
+            assert M.clock_blocked(spec, {"clk"}, 0, 0, "R0", tracks) == want, (layer, off)

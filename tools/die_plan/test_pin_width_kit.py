@@ -88,3 +88,74 @@ def test_a_resumed_48_nm_kit_goes_on_with_its_own_pins(clocked_kit, kit, tmp_pat
     assert err == 0 and warn > 0
     (kit / "io.tcl").write_text((kit / "io.tcl").read_text().replace("{0.0480 0.4800}", "{0.0120 0.4800}"))
     assert judge()[0] > 0                                 # control: a pin narrower than the minimum still stops
+
+
+@pytest.fixture
+def pushdown_kit(tmp_path):
+    """a placed core kit with a pushdown clock tree, its two generated files as the tools before 2026-12-25 wrote them"""
+    import master_slice as MS
+    from test_ft_ports import _kit, sample
+    sl = dict(sample(), type="core_m", module="core_m")
+    sl["islands"] = [dict(name="clock_entry", rect_um=[427.68, 427.68, 436.32, 436.32], centre_um=[432, 432], clock_pin=dict(layer="M5", xy_um=[432, 432]))]
+    (tmp_path / "slices").mkdir()
+    (tmp_path / "slices" / "core_m.json").write_text(json.dumps(sl))
+    kd = _kit(tmp_path)
+    (kd / "io.tcl").write_text("place_pin -pin_name {clk} -layer M4 -location {0.016 100}\n")
+    (kd / "face_flops.tcl").write_text("# gpl hook\n")
+    (kd / "config.mk").write_text("export DIE_AREA = 0 0 864 864\n")
+    MS.kit_apply(kd, "core_m", sl["outline_um"], tmp_path / "slices", None, False, kind="core", gpl_hook=kd / "face_flops.tcl", clock_ports=["clk"])
+    assert MS.check_kit(kd)["verdict"] == "PASS" and "clock_pin_width" not in MS.check_kit(kd)["checks"]
+    old = 0
+    for f in PUSHDOWN:
+        new = (kd / f).read_text()
+        old += new.count("{0.024 0.48}")
+        (kd / f).write_text(new.replace("{0.024 0.48}", "{0.048 0.48}"))
+    assert old
+    return kd
+
+
+PUSHDOWN = ("master_core_infra.tcl", "core_infra_impl.tcl")
+
+
+@pytest.mark.parametrize("stage", ("cts", "route"))
+def test_a_resumed_pushdown_kit_goes_on_with_its_own_pins(pushdown_kit, kit, tmp_path, stage):
+    """PR 1299 review: the refresh brings today's core_infra tools, the two generated files keep 48 nm; check_kit (kit_preflight) must pass and say so"""
+    kd = pushdown_kit
+    for f in kit.iterdir():
+        if f.suffix == ".py" and not (kd / f.name).exists():
+            shutil.copy(f, kd)
+    before = {f: (kd / f).read_bytes() for f in PUSHDOWN}
+    rt = tmp_path / "rt" / "aaaaaaaaaaaa"
+    (rt / "tools").mkdir(parents=True)
+    shutil.copytree(HERE, rt / "tools" / "die_plan", ignore=shutil.ignore_patterns("test_*", "__pycache__", "*.odb"))
+    blobs = {}
+    for name in ("master_slice.py", "core_infra.py", "core_infra.tcl"):
+        new = (HERE / name).read_bytes()
+        old = new.replace(b"{0.024 0.48}", b"{0.048 0.48}") + b"\n"          # an older main, known to the index
+        (kd / name).write_bytes(old)
+        blobs["tools/die_plan/" + name] = sorted({K.blob_id(old), K.blob_id(new)})
+    (rt / "tools" / ".flow_blobs.json").write_text(json.dumps({"blobs": blobs}))
+    Path(str(rt) + ".manifest.json").write_text(json.dumps({"sha": "a" * 40}))
+    assert K.main(["--kit", str(kd), "--stage", stage, "--rt", str(rt)]) == 0
+    assert (kd / "master_slice.py").read_bytes() == (HERE / "master_slice.py").read_bytes()                      # the refresh did bring the new tools
+    assert {f: (kd / f).read_bytes() for f in PUSHDOWN} == before
+
+    def judge():
+        code = "import sys, json; sys.path.insert(0, %r); import master_slice as M; print(json.dumps(M.check_kit(%r)))" % (str(kd), str(kd))
+        r = subprocess.run([sys.executable, "-I", "-c", code], cwd=kd, capture_output=True, text=True)
+        assert r.returncode == 0, r.stderr
+        return json.loads(r.stdout.splitlines()[-1])
+    r = judge()
+    assert r["verdict"] == "PASS", r["issues"]
+    assert "0.048" in r["checks"]["clock_pin_width"]
+    for f in PUSHDOWN:                                    # controls: another width, or only one file in the old form, still stops
+        text = (kd / f).read_text()
+        if "{0.048 0.48}" in text:
+            for other in ("{0.036 0.48}", "{0.024 0.48}"):
+                (kd / f).write_text(text.replace("{0.048 0.48}", other))
+                if other == "{0.036 0.48}" or all("{0.0" in (kd / g).read_text() for g in PUSHDOWN):
+                    assert judge()["verdict"] == "FAIL", (f, other)
+        (kd / f).write_text(text + "# edited\n")
+        assert judge()["verdict"] == "FAIL"
+        (kd / f).write_text(text)
+    assert judge()["verdict"] == "PASS"
