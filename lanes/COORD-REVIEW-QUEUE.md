@@ -83987,3 +83987,14 @@ intel3: ok
 - 2026-12-25 04:22 PST DIED [KV-HGI-WIDE] ot-run oth-ubuntu-2958472-1798182446 on tolerant-swine: rc=3 after 18880 s, ended 04:22:04, log /srv/opentallas-scratch2/claude/KV-HGI-WIDE/cl42_fix/RB/check.log, cmd: --hosts intel2 --strict-host --mem 72 --threads 8 --dir /srv/opentallas-scratch2/claude/KV-HGI-WIDE/cl42_fix/RB -- python3 -I /srv/opentalla | class=NO-PATTERN cause=OT-RUN-EVIDENCE ./check.log: ROUTE_BIND REFUSED router-rewired c613b4632c24 the router iteration changed the g; job log tail: ./check.log: ot-run: localhost admits 425 GB (avail 679, reserve 0, fresh 0, peak 125.9, headroom 0, waiters 0/0 GB, oldest 0.0 h) load 47/112 running 12 disk 196 GB ./check.log: ot-run: io pressure full avg60: localhost 0.0 % ./check.log: 
 - OPS-LANE 04:22 PST trend: intel3 scratch2 130560 MB.
 - 2026-12-25 04:24 PST DIED [HEAD-DRC-FIX] ot-run oth-ubuntu-2266356-1798200817 on tolerant-swine: rc=134 after 655 s, ended 04:24:27, log /srv/opentallas-scratch2/claude/HEAD-DRC-FIX/coredeck/qfd_dv_s8x_btab_nw-aba225c442d9_n24/run.log, cmd: --hosts intel2 --strict-host --dir /srv/opentallas-scratch2/claude/HEAD-DRC-FIX/coredeck/qfd_dv_s8x_btab_nw-aba225c442d9_n24 --mem 6 --threa | class=DESIGN-FAIL cause=OT-RUN-EVIDENCE ./run.log: 7623526470a874cfb73b8215a18a69efc1de1f321bfda72ce219fd83ae24bec1 /t/beol.lydrc | evidence=./run.log: ot-run: -> localhost (will queue: admits 11 GB < 6 GB) ./run.log: ot-run: rt pinned for this unit: OT_TOOLSTALE_RT=/srv/opentallas-scratch2/claude/rt/063c36adfb2f (current; TOOLSTALE reference for the whole run) ./run.log: ot-heavy: admitted on tolerant-swine as oth-ubuntu-2266356-1798200
+- OPS-LANE 04:25 PST trend: epyc10 scratch2 139915 MB (floor 50 GB), epyc14 scratch2 276798 MB (floor 150 GB).
+- 2026-12-25 04:25 PST FLEET disk hourly (scratch2 used%, avail): epyc8 98% 187G; epyc14 97% 271G; epyc9 98% 173G; epyc10 99% 137G; epyc7 99% 148G; intel3 97% 126G;
+# UNIT-FAIL 2026-12-25 04:25:01 (hourly; failed systemd user/system units per live host)
+intel2: count-alarm.service,count-hourly-hub.service,ff-watch.service
+epyc7: ok
+epyc8: ok
+epyc9: ok
+epyc10: oth-ubuntu-3317727-1798197055.scope,oth-ubuntu-4041804-1798198192.scope
+epyc13: ok
+epyc14: oth-ubuntu-1840444-1798196609.scope
+intel3: ok
