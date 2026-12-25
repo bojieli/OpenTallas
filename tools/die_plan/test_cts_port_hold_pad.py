@@ -10,42 +10,59 @@ PG = "uplevel #0 [list source [file join $cp_dir pg_connect.tcl]]\n"
 BLOCK = SRC[SRC.index("if {[info exists ::env(OT_PORT_HOLD_PAD)]"):SRC.index(PG)]
 
 MOCK = r'''
-set ::cells {}; set ::dnet n_port; set ::legal {}; set ::end u_r/D
+set ::cells {}; set ::legal {}; set ::end u_r/D
+# pins: name -> net; an instance is the part before the dot.  gate 1: the port also feeds u_g (A), which merges it with n_other in front of u_r, and u_sf
+proc net {n} { proc ::$n {op args} "netop $n \$op {*}\$args"; return $n }
+proc netop {n op args} { if {$op eq "getITerms"} { set o {}; foreach p [lsort [array names ::conn]] { if {$::conn($p) eq $n} { lappend o $p } }; return $o }; return 0 }
+proc pin {p n} { set ::conn($p) $n; proc ::$p {op args} "pinop $p \$op {*}\$args"; return $p }
+proc pinop {p op args} {
+  lassign [split $p .] i m
+  switch $op { getNet { return $::conn($p) } getInst { return $i } getMTerm { proc ::mt_$m {op} "return $m"; return mt_$m }
+    isOutputSignal { return [expr {$m in {Y QN}}] } isInputSignal { return [expr {$m ni {Y QN}}] }
+    connect { set ::conn($p) [lindex $args 0] } disconnect { set ::conn($p) NULL } }
+}
+proc inst {i master} { set ::mst($i) $master; proc ::$i {op args} "instop $i \$op {*}\$args"; return $i }
+proc instop {i op args} {
+  switch $op { getLocation { return {10 20} } getMaster { return $::mst($i) } getName { return $i } findITerm { return $i.[lindex $args 0] }
+    getITerms { return [lsort [array names ::conn $i.*]] } default { return 0 } }
+}
+proc ff {op args} { return 0 }
+proc mac {op args} { return 1 }
+foreach n {n_port n_other n_g n_ck n_q n_q2} { net $n }
+inst u_r ff; pin u_r.CLK n_ck; pin u_r.QN n_q; inst u_mac mac
+if {$::gate} { inst u_g ff; pin u_g.A n_port; pin u_g.B n_other; pin u_g.Y n_g; pin u_r.D n_g; inst u_sf ff; pin u_sf.CLK n_ck; pin u_sf.D n_port; pin u_sf.QN n_q2
+} else { pin u_r.D n_port }
 proc estimate_parasitics {args} {}
 # legalisation moves the new cells off the register and costs ::cost ps of hold once
 proc detailed_placement {args} { set ::legal $::cells; incr ::dpl }
 proc check_placement {args} { if {$::legal ne $::cells} { error "overlap: [llength $::cells] cells, [llength $::legal] legal" } }
 proc get_ports {p} { return $p }
-proc find_timing_paths {args} { return [list [lindex $args 1]] }
+proc get_pins {p} { return $p }
+proc find_timing_paths {args} { if {[lsearch $args -through] >= 0 && [string match u_sf/* [dict get $args -through]]} { return far }; return [list [lindex $args 1]] }
 proc get_full_name {x} { return $x }
 proc get_property {o k} {
   if {$k eq "endpoint"} { return $::end }
+  if {$o eq "far"} { return 500.0 }
   set n [llength $::cells]
   return [expr {$o eq "min" ? -45.0 + 20.0 * $n - ($::dpl ? $::cost : 0) : $::su0 - 20.0 * $n}]
 }
 namespace eval ord { proc get_db_block {} { return blk }; proc get_db {} { return db } }
 namespace eval odb {}
-proc odb::dbInst_create {b m n} { lappend ::cells $n; proc ::$n {op args} "pad $n \$op {*}\$args"; return $n }
-proc odb::dbNet_create {b n} { proc ::$n {op args} { return 0 }; return $n }
-proc pad {n op args} { if {$op eq "findITerm"} { set t "$n.[lindex $args 0]"; proc ::$t {op args} "if {\$op eq {connect}} { set ::conn($t) \[lindex \$args 0\] }"; return $t } }
+proc odb::dbInst_create {b m n} { lappend ::cells $n; inst $n ff; pin $n.A NULL; pin $n.Y NULL; return $n }
+proc odb::dbNet_create {b n} { return [net $n] }
+proc bt {op} { return n_port }
 proc db {op args} { return $::master }
 proc blk {op args} { set a [lindex $args 0]; if {$op eq "findBTerm"} { return [expr {$a eq "start_i" ? "bt" : "NULL"}] }
-  if {$a eq "u_r" || $a eq "u_mac"} { return $a }; return [expr {$a in $::cells ? $a : "NULL"}] }
-proc u_r {op args} { if {$op eq "getLocation"} { return {10 20} }; if {$op eq "getMaster"} { return ff }; return dpin }
-proc ff {op args} { return 0 }
-proc u_mac {op args} { return mac }
-proc mac {op args} { return 1 }
-proc dpin {op args} { switch $op { getNet { return $::dnet } getInst { return u_r } connect { set ::dnet [lindex $args 0] } } }
-proc n_port {op args} { return 0 }
+  return [expr {[info exists ::mst($a)] ? $a : "NULL"}] }
 '''
 
 
-def _run(ports, su0=400.0, master="hb4", cost=0, end="u_r/D", block=BLOCK):
+def _run(ports, su0=400.0, master="hb4", cost=0, end="u_r/D", block=BLOCK, gate=0):
     if not shutil.which("tclsh"):
         pytest.skip("no tclsh")
     env = f"set ::env(OT_PORT_HOLD_PAD) {{{ports}}}\n" if ports is not None else "unset -nocomplain ::env(OT_PORT_HOLD_PAD)\n"
-    body = (MOCK + f"set ::su0 {su0}\nset ::cost {cost}\nset ::dpl 0\nset ::end {end}\nset ::master {master}\n" + env + block
-            + '\nputs "CELLS [llength $::cells] DNET $::dnet LEGAL [llength $::legal]"\nforeach k [lsort [array names ::conn]] { puts "CONN $k $::conn($k)" }\n')
+    body = (f"set ::gate {gate}\n" + MOCK + f"set ::su0 {su0}\nset ::cost {cost}\nset ::dpl 0\nset ::end {end}\nset ::master {master}\n" + env + block
+            + '\nputs "CELLS [llength $::cells] DNET $::conn(u_r.D) LEGAL [llength $::legal]"\nforeach k [lsort [array names ::conn]] { puts "CONN $k $::conn($k)" }\n')
     return subprocess.run(["tclsh"], input=body, text=True, capture_output=True)
 
 
@@ -104,3 +121,13 @@ def test_block_stands_before_the_supply_connection():
 def test_missing_master_is_an_error():
     r = _run("start_i", master="NULL")
     assert "no HB4 master" in r.stdout + r.stderr
+
+
+def test_pads_stand_before_the_gate_where_another_path_joins():
+    r = _run("start_i", gate=1)
+    out = r.stdout
+    assert r.returncode == 0 and "start_i: 4 HB4 cells" in out and "WARN" not in out, out + r.stderr
+    # the path from n_other through u_g to u_r keeps its two nets, and u_sf stays directly on the port
+    assert "CONN u_g.A ot_php_n_start_i_3" in out and "CONN u_g.B n_other" in out and "DNET n_g" in out and "CONN u_sf.D n_port" in out, out
+    old = BLOCK.replace("set it [ot_php_pin $blk $port]", "set it [$inst findITerm [string range $e [expr {$i + 1}] end]]")
+    assert old != BLOCK and "DNET n_g" not in _run("start_i", gate=1, block=old).stdout      # the version of PR 1281 pads both paths

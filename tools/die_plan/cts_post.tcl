@@ -74,7 +74,7 @@ if {[info exists ::env(OT_RST_REMOVAL)] && $::env(OT_RST_REMOVAL) eq "1" && [fil
   uplevel #0 [list source [file join $cp_dir rst_removal.tcl]]
 }
 # PORT-HOLD-PAD 12-25 (opt-in OT_PORT_HOLD_PAD="port port ...", unset = unchanged): single-bit input ports that end at one register get delay cells in front of
-# that register's D until the port hold slack is >= OT_PORT_HOLD_MARGIN_PS (default 30); no cell is added that would take its setup slack below
+# that register's D, or of the first gate where the port path meets another path (a register path through that gate keeps its setup slack), until the port hold slack is >= OT_PORT_HOLD_MARGIN_PS (default 30); no cell is added that would take its setup slack below
 # OT_PORT_HOLD_SETUP_PS (default 100). The cells are legalised here, re-measured, and topped up when legalisation cost margin (3 rounds). This block must
 # stay after the clock balance and BEFORE the supply connection and its check below: a cell made later has no VDD/VSS in 4_1_cts.odb.
 if {[info exists ::env(OT_PORT_HOLD_PAD)] && $::env(OT_PORT_HOLD_PAD) ne ""} {
@@ -82,6 +82,31 @@ if {[info exists ::env(OT_PORT_HOLD_PAD)] && $::env(OT_PORT_HOLD_PAD) ne ""} {
     set pe [lindex [find_timing_paths -path_delay $mode -from [get_ports $port] -group_path_count 1] 0]
     if {$pe eq ""} { return "" }
     return [list [get_property $pe slack] [get_full_name [get_property $pe endpoint]]]
+  }
+  # the pins only this port drives: behind it, past one-input cells (buffers, earlier pads), up to the first register or gate with more inputs
+  proc ot_php_pins {blk port} {
+    set q [list [[$blk findBTerm $port] getNet]]; set pins {}
+    while {[llength $q]} {
+      set net [lindex $q 0]; set q [lrange $q 1 end]
+      foreach it [$net getITerms] {
+        if {![$it isInputSignal]} continue
+        set in 0; set out {}
+        foreach o [[$it getInst] getITerms] { if {[$o isInputSignal]} { incr in } elseif {[$o isOutputSignal] && [$o getNet] ne "NULL"} { lappend out [$o getNet] } }
+        if {$in > 1 || ![llength $out]} { lappend pins $it } else { lappend q {*}$out }
+      }
+    }
+    return $pins
+  }
+  # the one of these pins with the worst hold path
+  proc ot_php_pin {blk port} {
+    set pins [ot_php_pins $blk $port]; set best ""; set worst 1e30
+    if {[llength $pins] == 1} { return [lindex $pins 0] }
+    foreach it $pins {
+      set n "[[$it getInst] getName]/[[$it getMTerm] getName]"
+      set pe [lindex [find_timing_paths -path_delay min -from [get_ports $port] -through [get_pins $n] -group_path_count 1] 0]
+      if {$pe ne "" && [get_property $pe slack] < $worst} { set worst [get_property $pe slack]; set best $it }
+    }
+    return $best
   }
   # add cells to one port; returns the number added, ::ot_php_why($port) says why it stopped
   proc ot_php_port {blk m port mg su} {
@@ -95,7 +120,9 @@ if {[info exists ::env(OT_PORT_HOLD_PAD)] && $::env(OT_PORT_HOLD_PAD) ne ""} {
       set e [lindex $s 1]; set i [string last / $e]
       set inst [expr {$i > 0 ? [$blk findInst [string range $e 0 [expr {$i - 1}]]] : "NULL"}]
       if {$inst eq "NULL" || [[$inst getMaster] isBlock]} { set ::ot_php_why($port) "path ends at $e, not at a register of this block"; break }
-      set it [$inst findITerm [string range $e [expr {$i + 1}] end]]
+      set it [ot_php_pin $blk $port]
+      if {$it eq ""} { set ::ot_php_why($port) "no pin behind this port"; break }
+      set inst [$it getInst]
       set old [$it getNet]; set k 0
       while {[$blk findInst "ot_php_${port}_$k"] ne "NULL"} { incr k }
       set b [odb::dbInst_create $blk $m "ot_php_${port}_$k"]; $b setSourceType TIMING

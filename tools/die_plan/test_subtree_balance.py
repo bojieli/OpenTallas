@@ -449,3 +449,34 @@ def test_taps_equal_and_fclk_floor():
     assert "OT_STB_COMMON tap clk target 40.0" in out and "OT_STB_COMMON tap clk_t1 target 40.0" in out, out
     assert "OT_STB_COMMON tap fclk_in_a target 55.0" in out, out
     assert 40 - 8 - 20 < arr["h0"] <= 40, (arr, out)
+
+
+
+# ck3: r0 -> leaf (d 10) -> x1..x6 AND max_length buffer b9 (d 95) -> far.  The leaf is "on time" through b9 only.
+MIXED = r"""
+port ck3 q0
+cell r0 M_BUFx2_ASAP7_75t_R q0 n_r0
+cell leaf M_BUFx2_ASAP7_75t_R n_r0 n_leaf
+foreach k {1 2 3 4 5 6} { cell x$k M_DFFHQNx1_ASAP7_75t_R n_leaf "" }
+cell b9 M_BUFx2_ASAP7_75t_R n_leaf n_b9 95
+cell far M_DFFHQNx1_ASAP7_75t_R n_b9 ""
+set ::env(OT_STB_PORTS) ck3
+set ::env(OT_STB_EST) placement
+"""
+MIXED_SHOW = ('puts "XARR [get_property x1.CLK a] [get_property x6.CLK a] [get_property far.CLK a]"\n'
+              'puts "SAME [expr {$A(x1.CLK,net) eq $A(x6.CLK,net)}]"\nputs "N $::stb::added"\n')
+
+
+@pytest.mark.parametrize("pair", [0, 1])
+def test_mixed_leaf_own_registers_share_one_chain(pair):
+    out, _ = _run(MIXED + f"set ::env(OT_STB_MIXED_LEAF) 1\nset ::env(OT_STB_PAIR) {pair}\n", after=MIXED_SHOW)
+    assert "OT_STB ERROR" not in out and "OT_STB mixed leaf ck3 leaf" in out, out
+    x1, x6, far = (float(x) for x in out.split("XARR ")[1].split()[:3])
+    assert x1 == x6 and far == 115.0 and (-25 if pair else 0) <= far - x1 < 8 + 40, out     # the far register did not move; mock pair = 40 ps, twice the stage
+    assert "SAME 1" in out and int(out.split("\nN ")[1].split()[0]) <= 5, out
+
+
+def test_mixed_leaf_is_opt_in_and_stays_early_without_it():
+    out, _ = _run(MIXED, after=MIXED_SHOW)
+    x1, x6, far = (float(x) for x in out.split("XARR ")[1].split()[:3])
+    assert "mixed leaf" not in out and (x1, x6, far) == (20.0, 20.0, 115.0), out

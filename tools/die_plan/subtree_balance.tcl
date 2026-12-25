@@ -208,6 +208,41 @@ proc stb::insert {sink x y} {
   $sink connect $n1
   $n0 setDoNotTouch $dt_n
 }
+# One shared delay chain in front of the editable own sinks of node n that are at least one stage early against target Tp; returns the
+# buffers added (0 = nothing early, or no room).  The next round sees the chain as a normal tree node.
+proc stb::pad_own {p n Tp room} {
+  set blk [ord::get_db_block]
+  set its {}; set h -1e9
+  foreach s $::stb::sinks($p,$n) {
+    set a [stb::arr $s]; if {$a eq ""} continue
+    if {$Tp - $a - $::stb::tol < $::stb::stage} continue
+    set cut [string last / $s]
+    set si [$blk findInst [string range $s 0 [expr {$cut - 1}]]]
+    if {$si eq "NULL" || [$si isDoNotTouch] || [[$si getMaster] isBlock]} continue
+    set it [$si findITerm [string range $s [expr {$cut + 1}] end]]
+    if {$it eq "NULL" || $it eq "" || [$it getNet] eq "NULL"} continue
+    lappend its $it; if {$a > $h} { set h $a }
+  }
+  if {![llength $its]} { return 0 }
+  set k [expr {min(12, max(1, int(floor(0.75 * ($Tp - $h - $::stb::tol) / $::stb::stage))))}]
+  if {$k > $room} { return 0 }
+  set x 0; set y 0
+  foreach it $its { lassign [[$it getInst] getLocation] ix iy; incr x $ix; incr y $iy }
+  set x [expr {$x / [llength $its]}]; set y [expr {$y / [llength $its]}]
+  # the last cell of the chain (inverter pair: the second one) drives all of them; the other cells go in front of its input
+  stb::insert [lindex $its 0] $x $y
+  set net [[lindex $its 0] getNet]
+  set drv "delaybuf_otstb_${::stb::tag}$::stb::n"
+  foreach it [lrange $its 1 end] {
+    set on [$it getNet]; set dt [$on isDoNotTouch]; $on setDoNotTouch 0
+    $it disconnect; $it connect $net
+    $on setDoNotTouch $dt
+  }
+  set in [[$blk findInst $drv] findITerm A]
+  for {set j 1} {$j < $k} {incr j} { stb::insert $in $x $y }
+  puts "OT_STB mixed leaf $p $n: +$k shared delay cells for [llength $its] of [llength $::stb::sinks($p,$n)] own registers"
+  return $k
+}
 # STB-COMMON 11-24 (S81-SERDES-TAPSKEW, FABLE-RC-ALL 27044af5; opt-in OT_STB_COMMON=1, plan clock.stb_common): ONE balance target
 # for every tap of the type, so arrival is equal ACROSS taps, and a late outlier sink no longer sets a tap's target.  S81 serdes__t2
 # (-226 P13 kit): clk_t7 raw 360..380 (p99 380) had outliers at 545, so all 1553 ring/bin/lpad sinks were padded to 545 while
@@ -386,6 +421,10 @@ proc stb::balance {} {
           # on time, or this node may not be edited: look one level down; an early node that may not be edited gets
           # its delay in front of each of its own early sink pins instead
           foreach c $::stb::kids($p,$n) { lappend st $c }
+          # MIXED LEAF (KV-BRIDGE-PC 2026-12-25): a leaf that drives its own registers AND a later branch (e.g. a max_length buffer to
+          # one far register) is "on time" through that branch only, and its own registers stayed early for good (KV pc_WN__0__1:
+          # ft3/ft4/ft6/ft7 rings 90..99 ps spread).  Its early registers get one shared delay chain, never one chain per register.  Opt-in OT_STB_MIXED_LEAF=1.
+          if {$::stb::mixed && $k < 1 && [llength $::stb::kids($p,$n)] && ![dict exists $::stb::prot $n]} { incr added [stb::pad_own $p $n $Tp [expr {$::stb::maxbuf - ($::stb::n - $n0)}]] }
           if {$k >= 1} {
             foreach s $::stb::sinks($p,$n) {
               set a [stb::arr $s]; if {$a eq ""} continue
@@ -434,6 +473,7 @@ proc stb::balance {} {
     if {$bad && $::stb::span_fail} { error "OT_STB_SPAN FAIL: $bad tree(s) over $::stb::span_max ps" }
   }
 }
+set ::stb::mixed [expr {[info exists ::env(OT_STB_MIXED_LEAF)] && $::env(OT_STB_MIXED_LEAF) eq "1"}]
 set ::stb::added 0; set ::stb::inc 0
 if {$::stb::mode ne "0"} {
   if {[catch {stb::balance} e]} {
