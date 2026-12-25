@@ -147,3 +147,5 @@
   [filed under] KV-LANE: KV-PV stood down (chain KV-PV > KV-LANE)
 - 2026-12-25 09:40 PST DONE [KV-PV] ot-run oth-ubuntu-3997969-1798220190 on outgoing-giraffe: rc=0 after 249 s, ended 17:40:30, log /srv/opentallas-scratch2/claude/KV-PV-REBUILD/pr1307/slr/otrun2.log, cmd: --mem 24 --hosts epyc8 --dir /srv/opentallas-scratch2/claude/KV-PV-REBUILD/pr1307/slr -- bash /srv/opentallas-scratch2/claude/KV-PV-REBUILD/
   [filed under] KV-LANE: KV-PV stood down (chain KV-PV > KV-LANE)
+- 2026-12-25 10:08 PST DONE [KV-PV] ot-run oth-ubuntu-3026797-1798218754 on outgoing-giraffe: rc=0 after 3388 s, ended 18:08:56, log /srv/opentallas-scratch2/claude/KV-PV-REBUILD/pr1307/runs/qpair.otrun.log, cmd: --plan-job bind --mem 150 --hosts epyc8 --dir /srv/opentallas-scratch2/claude/KV-PV-REBUILD/pr1307 -- bash /srv/opentallas-scratch2/claude/K
+  [filed under] KV-LANE: KV-PV stood down (chain KV-PV > KV-LANE)
