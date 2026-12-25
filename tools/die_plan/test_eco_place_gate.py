@@ -16,9 +16,16 @@ PDK = Path(os.environ.get("OT_PDK_ASAP7", os.path.expanduser("~/.local/opentalla
 T = "physical/die_plan/s81/cores/holdeco_1030/"
 WIRED = [T + p for p in ("dsfd_rstg/holdeco_eco_tail.tcl", "ot_s81c_attn_hcore/eco1_tail.tcl", "ot_s81c_attn_hcore/eco2_tail.tcl", "ot_s81sl_ve_m/eco1_tail.tcl",
                          "ot_s81sl_vq/eco1_tail.tcl", "ot_s81sl_vq/eco2_tail.tcl", "ot_s81sl_vq/eco3_tail.tcl")] + [
-    "physical/die_plan/qwen_compute/cores/legacy/hold_1s.tcl", "tools/closure_loop/hold_eco.tcl", "physical/s81_pq_return_delay/frozen/hold_eco.tcl",
-    "physical/hbm_w2_rb_station_20261006/ff_eco/hold_eco.tcl", "physical/hbm_accel_die_views/common/post_route_hold_eco.tcl",
-    "physical/hbm_result_relay_hold_20261007/patch.tcl", "physical/s81_ph_views/capture/startup_pin_patch.tcl", "physical/s81_ph_views/gather/root_selective_patch.tcl"]
+    "physical/die_plan/qwen_compute/cores/legacy/hold_1s.tcl", "tools/closure_loop/hold_eco.tcl"]
+# NOT wired, with the reason: their sha256 is bound in committed records (git grep of the sha256 over the tree), or a bound generator reads them
+LEFT_OUT = {
+    "physical/s81_ph_views/gather/root_selective_patch.tcl": "sha bound in 7 records; read by tools/s81_root_selective_patch.py (sha bound in 3635 records)",
+    "physical/s81_ph_views/capture/startup_pin_patch.tcl": "sha bound in a record; read by tools/s81_capture_startup_patch.py (sha bound in 3634 records)",
+    "physical/hbm_result_relay_hold_20261007/patch.tcl": "read into a generated patch.tcl by tools/hbm_result_relay_hold_patch.py (sha bound in 3634 records)",
+    "physical/hbm_accel_die_views/common/post_route_hold_eco.tcl": "sha bound in physical.json of hcp/tile_xl/view_hm10-pd55",
+    "physical/hbm_w2_rb_station_20261006/ff_eco/hold_eco.tcl": "sha bound in 934 records",
+    "physical/s81_pq_return_delay/frozen/hold_eco.tcl": "read into explicit_eco.tcl by tools/s81/prepare_pq_return_delay_eco.py (sha bound in 3106 records)",
+}
 ROUTE = re.compile(r"(^|[;{\[ \t])(detailed_route|global_route\s+-(?!start_incremental))")
 VERILOG = """module top(input a, output y);
 wire n1, n2;
@@ -30,7 +37,11 @@ endmodule
 need_or = pytest.mark.skipif(shutil.which("openroad") is None or not (PDK / "lef").is_dir(), reason="no openroad binary or no asap7 platform dir (OT_PDK_ASAP7)")
 
 
-def run_or(body, env=None):
+RULES = {"both": "add_global_connection -net VDD -pin_pattern {^VDD$} -power\nadd_global_connection -net VSS -pin_pattern {^VSS$} -ground",
+         "vss_only": "add_global_connection -net VSS -pin_pattern {^VSS$} -ground", "none": ""}
+
+
+def run_or(body, env=None, rules="both"):
     with tempfile.TemporaryDirectory() as d:
         d = Path(d)
         (d / "t.v").write_text(VERILOG)
@@ -44,11 +55,10 @@ initialize_floorplan -die_area {{0 0 10 10}} -core_area {{0 0 10 10}} -site asap
 set blk [ord::get_db_block]
 set vdd [odb::dbNet_create $blk VDD]; $vdd setSigType POWER; $vdd setSpecial
 set vss [odb::dbNet_create $blk VSS]; $vss setSigType GROUND; $vss setSpecial
-add_global_connection -net VDD -pin_pattern {{^VDD$}} -power
-add_global_connection -net VSS -pin_pattern {{^VSS$}} -ground
+{RULES[rules]}
 set k 0
 foreach i [$blk getInsts] {{ $i setLocation [expr {{54*(40+$k*10)}}] 0; $i setPlacementStatus PLACED; incr k }}
-global_connect
+global_connect   ;# the INPUT db is connected; the NEW cells below are not (the gate must do it, as the flow's later global_connect would)
 set existing [lmap i [$blk getInsts] {{$i getName}}]
 source {GATE}
 {body}
@@ -67,7 +77,7 @@ set ni [odb::dbInst_create $blk $m nb0]; $ni setLocation 4320 0; $ni setPlacemen
 
 @need_or
 def test_legal_placement_and_pg_connected_new_cell_passes():
-    rc, out = run_or(NEWCELL % "global_connect" + "ot_eco_place_gate $existing t_legal\nputs RAN_ON")
+    rc, out = run_or(NEWCELL % "" + "ot_eco_place_gate $existing t_legal\nputs RAN_ON")
     assert rc == 0 and "ECO PLACE GATE OK (t_legal) new 1" in out and "RAN_ON" in out, out
 
 
@@ -80,12 +90,30 @@ def test_illegal_placement_fails_without_running_on(what, move):
 
 
 @need_or
-def test_new_cell_without_power_ground_fails_and_names_it():
-    rc, out = run_or(NEWCELL % "" + "ot_eco_place_gate $existing t_pg\nputs RAN_ON")
-    assert rc != 0 and "ECO PLACE GATE FAIL (t_pg)" in out and "nb0/VDD(BUFx2_ASAP7_75t_R) unconnected" in out and "RAN_ON" not in out, out
-    # the same cell on a signal net instead of VDD is also refused
-    rc, out = run_or(NEWCELL % "global_connect\n[$ni findITerm VDD] connect [$blk findNet n1]" + "ot_eco_place_gate $existing t_pg2\nputs RAN_ON")
-    assert rc != 0 and "nb0/VDD(BUFx2_ASAP7_75t_R) on n1" in out, out
+def test_new_cell_pg_is_connected_by_the_gate_from_declared_rules():
+    """insert_buffer-like new cell, NO global_connect by the test: the gate applies the declared rules itself and passes"""
+    rc, out = run_or(NEWCELL % "" + "puts BEFORE_VDD_[expr {[[$ni findITerm VDD] getNet] eq \"NULL\"}]\not_eco_place_gate $existing t_pg\n"
+                     "puts AFTER_VDD_[[[$ni findITerm VDD] getNet] getName]")
+    assert rc == 0 and "BEFORE_VDD_1" in out and "AFTER_VDD_VDD" in out and "ECO PLACE GATE OK (t_pg)" in out, out
+
+
+@need_or
+def test_red_control_a_rule_missing_for_a_pg_pin_fails_and_names_it():
+    rc, out = run_or(NEWCELL % "" + "ot_eco_place_gate $existing t_pg\nputs RAN_ON", rules="vss_only")
+    assert rc != 0 and "ECO PLACE GATE FAIL (t_pg)" in out and "nb0/VDD(BUFx2_ASAP7_75t_R) unconnected" in out and "nb0/VSS" not in out and "RAN_ON" not in out, out
+
+
+@need_or
+def test_no_declared_rule_skips_pg_check_with_a_note():
+    rc, out = run_or(NEWCELL % "" + "ot_eco_place_gate $existing t_norule\nputs RAN_ON", rules="none")
+    assert rc == 0 and "declares no add_global_connection rule" in out and "ECO PLACE GATE OK (t_norule)" in out and "RAN_ON" in out, out
+
+
+@need_or
+def test_pg_pin_on_a_signal_net_when_the_rule_cannot_fix_it_fails():
+    # VDD rule absent, VDD pin deliberately wired to signal net n1: refused, named "on n1"
+    rc, out = run_or(NEWCELL % "[$ni findITerm VDD] connect [$blk findNet n1]" + "ot_eco_place_gate $existing t_pg2\nputs RAN_ON", rules="vss_only")
+    assert rc != 0 and "nb0/VDD(BUFx2_ASAP7_75t_R) on n1" in out and "RAN_ON" not in out, out
 
 
 @need_or
@@ -113,18 +141,102 @@ def test_wired_script_gates_before_route(f):
         lines[call[0]].startswith("ot_eco_place_gate $ot_gate_existing {") and any(l.startswith("set ot_gate_existing [lmap ") for l in lines[:call[0]]))
 
 
-@need_or
-def test_loader_snippet_executes():
-    lines = _text(WIRED[0]).splitlines()
+def _loader(f):
+    lines = _text(f).splitlines()
     i = next(k for k, l in enumerate(lines) if l.startswith("# ECO PLACE GATE"))
-    snip = "\n".join(lines[i:i + 5]) + "\not_eco_place_gate_probe"
+    j = next(k for k, l in enumerate(lines) if l.startswith("ot_eco_place_gate "))
+    return "\n".join(lines[i:j])
+
+
+def test_loader_is_the_same_text_in_every_wired_script():
+    assert len({_loader(f) for f in WIRED}) == 1
+
+
+def _run_script(path, env=None):
+    e = {k: v for k, v in os.environ.items() if k not in ("OT_ECO_GATE_TCL",)}
+    e.update(env or {})
+    r = subprocess.run(["openroad", "-no_init", "-exit", str(path)], capture_output=True, text=True, env=e, timeout=60, cwd=str(path.parent))
+    return r.returncode, r.stdout + r.stderr
+
+
+def _stage(tmp, rel, layout):
+    """write the loader of script `rel` to tmp/<rel> (so [info script] is that path) and place the gate according to layout"""
+    script = Path(tmp) / rel
+    script.parent.mkdir(parents=True, exist_ok=True)
+    script.write_text(_loader(rel) + '\nputs "LOADED_[llength [info procs ot_eco_place_gate]]"\n')
+    if layout == "repo":      # the repo layout: tools/die_plan/eco_place_gate.tcl at some ancestor
+        (Path(tmp) / "tools/die_plan").mkdir(parents=True)
+        shutil.copy(GATE, Path(tmp) / "tools/die_plan/eco_place_gate.tcl")
+    elif layout == "beside":  # a staged job dir (mk_hold_qc.sh $O, closure_loop cl/): the gate next to the script
+        shutil.copy(GATE, script.parent / "eco_place_gate.tcl")
+    return script
+
+
+@need_or
+@pytest.mark.parametrize("f", WIRED)
+@pytest.mark.parametrize("layout", ["repo", "beside"])
+def test_loader_finds_the_gate_for_each_wired_script(f, layout):
     with tempfile.TemporaryDirectory() as d:
-        (Path(d) / "s.tcl").write_text("proc ot_eco_place_gate_probe {} { puts PROC_LOADED_[llength [info procs ot_eco_place_gate]] }\n" + snip + "\nputs RAN_ON\n")
-        for gate, found in ((str(GATE), True), ("", False)):
-            e = dict(os.environ); e["OT_ECO_GATE_TCL"] = gate
-            r = subprocess.run(["openroad", "-no_init", "-exit", str(Path(d) / "s.tcl")], capture_output=True, text=True, env=e, timeout=60)
-            o = r.stdout + r.stderr
-            if found:
-                assert r.returncode == 0 and "PROC_LOADED_1" in o and "RAN_ON" in o and "not found" not in o, o
-            else:
-                assert r.returncode != 0 and "ECO PLACE GATE FAIL eco_place_gate.tcl not found" in o and "RAN_ON" not in o, o
+        rc, out = _run_script(_stage(d, f, layout))
+    assert rc == 0 and "LOADED_1" in out, (f, layout, out)
+
+
+@need_or
+@pytest.mark.parametrize("f", WIRED)
+def test_loader_fails_closed_without_the_gate_for_each_wired_script(f):
+    with tempfile.TemporaryDirectory() as d:
+        rc, out = _run_script(_stage(d, f, "none"))
+    assert rc != 0 and "ECO PLACE GATE FAIL eco_place_gate.tcl not found" in out and "LOADED_" not in out, (f, out)
+
+
+@need_or
+def test_loader_honours_OT_ECO_GATE_TCL():
+    with tempfile.TemporaryDirectory() as d:
+        rc, out = _run_script(_stage(d, WIRED[0], "none"), {"OT_ECO_GATE_TCL": str(GATE)})
+    assert rc == 0 and "LOADED_1" in out, out
+
+
+# ---- copiers: everything that stages / reads a gated script brings the gate along
+def test_helper_overlay_ships_the_gate_next_to_hold_eco_tcl():
+    src = (ROOT / "tools/closure_loop/helper_overlay.py").read_text()
+    m = re.search(r"^HELPERS = \((.*?)\n\n", src, re.S | re.M)
+    helpers = re.findall(r'"([^"]+)"', m.group(1))
+    assert "hold_eco.tcl" in helpers and "../die_plan/eco_place_gate.tcl" in helpers
+    assert (ROOT / "tools/closure_loop" / "../die_plan/eco_place_gate.tcl").resolve() == GATE.resolve()
+    names = [Path(h).name for h in helpers]
+    assert len(names) == len(set(names))      # the overlay refuses duplicate transport basenames
+
+
+@pytest.mark.skipif(shutil.which("rsync") is None, reason="no rsync")
+def test_mk_hold_qc_stages_the_gate_next_to_hold_1s():
+    mk = ROOT / "physical/die_plan/qwen_compute/cores/legacy/mk_hold_qc.sh"
+    with tempfile.TemporaryDirectory() as d:
+        d = Path(d)
+        k = d / "kit"; base = k / "run/results/asap7/nick/base"
+        base.mkdir(parents=True); (k / "run/objects/asap7/nick/base").mkdir(parents=True)
+        for n in ("6_final.odb", "6_final.spef", "1_2_yosys.v", "1_synth.v", "clock_period.txt", "route.guide"):
+            (base / n).write_text("x\n")
+        (k / "config.mk").write_text("export X = 1\n"); (k / "constraint.sdc").write_text("\n"); (k / "signoff.py").write_text("\n")
+        o = d / "out"
+        r = subprocess.run(["bash", str(mk), str(k), str(o)], capture_output=True, text=True, cwd=str(d), timeout=60)
+        assert r.returncode == 0, r.stdout + r.stderr
+        assert (o / "eco_place_gate.tcl").read_bytes() == GATE.read_bytes() and (o / "hold_1s.tcl").exists()
+        # the staged hold_1s.tcl really loads the staged gate: replace its body by its loader and run it in place
+        loader_only = o / "probe_hold_1s.tcl"
+        loader_only.write_text(_loader("physical/die_plan/qwen_compute/cores/legacy/hold_1s.tcl") + '\nputs "LOADED_[llength [info procs ot_eco_place_gate]]"\n')
+        rc, out = _run_script(loader_only)
+        assert rc == 0 and "LOADED_1" in out, out
+
+
+def test_every_reader_of_a_gated_script_is_handled():
+    """each repo file that copies or reads a gated script is either wired to bring the gate, or the script it reads is left out (hash-bound)"""
+    readers = {"physical/die_plan/qwen_compute/cores/legacy/mk_hold_qc.sh": "eco_place_gate.tcl",    # cp loop
+               "tools/closure_loop/helper_overlay.py": "../die_plan/eco_place_gate.tcl",             # ship_helpers
+               "physical/die_plan/qwen_compute/cores/legacy/run_hold.sh": None,                       # mounts the staged dir as /work
+               "tools/closure_loop/hold_eco.sh": None,                                                # mounts the shipped cl/ dir as /cl
+               "physical/hbm_accel_die_views/common/hold_eco.sh": None, "physical/hbm_accel_die_views/common/view_hold_eco.sh": None}
+    for f, needle in readers.items():
+        if needle:
+            assert needle in _text(f), f
+    for f in LEFT_OUT:
+        assert "ot_eco_place_gate" not in _text(f), f

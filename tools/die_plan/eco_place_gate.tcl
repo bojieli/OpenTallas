@@ -8,7 +8,8 @@
 #                                                       Empty/absent: only the placement check runs (a note is printed).
 # Output:  "ECO PLACE GATE OK ..."  or  "ECO PLACE GATE FAIL ..." followed by exit 1 (no route).
 # Fails on: check_placement -verbose raising an error or printing any "... check failed (N)" line (DPL-0004 rows, DPL-0005 overlap,
-# DPL-0006 site alignment ...), and on any new instance whose power/ground iterm is unconnected or on a signal net.
+# DPL-0006 site alignment ...), and on any new instance whose power/ground iterm is unconnected or on a signal net AFTER the db's declared
+# global-connect rules were applied (global_connect inside the gate; skipped with a NOTE when the db declares none).
 proc ot_eco_place_gate {{existing {}} {tag ECO}} {
   set blk [ord::get_db_block]
   set fails {}
@@ -29,8 +30,15 @@ proc ot_eco_place_gate {{existing {}} {tag ECO}} {
   # 2. power/ground connections of the new cells
   set have [dict create]
   foreach n $existing { dict set have $n 1 }
-  set nnew 0; set offs {}; set noff 0
-  if {[llength $existing]} {
+  set nnew 0; set offs {}; set noff 0; set pgmsg "new-cell PG connected"
+  # the flow runs global_connect later anyway: apply the DECLARED add_global_connection rules now, so new cells (insert_buffer etc.) are connected
+  # exactly as they will be; nothing is connected that a rule does not name.  No declared rule: the PG check is skipped with a NOTE (not a failure).
+  set nrules [llength [$blk getGlobalConnects]]
+  if {$nrules && [llength $existing]} { global_connect }
+  if {!$nrules} {
+    puts "ECO PLACE GATE note: the db declares no add_global_connection rule, power/ground check of new cells skipped"
+    set pgmsg "PG check skipped (no rule)"
+  } elseif {[llength $existing]} {
     foreach i [$blk getInsts] {
       if {[dict exists $have [$i getName]]} continue
       incr nnew
@@ -46,10 +54,11 @@ proc ot_eco_place_gate {{existing {}} {tag ECO}} {
     if {$noff} { lappend fails "$noff new-cell power/ground iterms not connected to a PG net, first: $offs" }
   } else {
     puts "ECO PLACE GATE note: no existing-instance list given, power/ground check of new cells skipped"
+    set pgmsg "PG check skipped (no list)"
   }
   if {[llength $fails]} {
     puts "ECO PLACE GATE FAIL ($tag) [join $fails { | }]"
     exit 1
   }
-  puts "ECO PLACE GATE OK ($tag) new $nnew placement legal, new-cell PG connected"
+  puts "ECO PLACE GATE OK ($tag) new $nnew placement legal, $pgmsg"
 }

@@ -1,7 +1,6 @@
 # Exact leaf-only buffer insertion. Timing after mutation is deliberately NOT
 # used as a verdict: the runner launches fresh SS and FF processes on the output.
 set block [ord::get_db_block]
-set ot_gate_existing [lmap i [[ord::get_db_block] getInsts] {$i getName}]
 if {[$block getName] ne $expected_top} {error "Wrong relay design"}
 set native_count 0
 foreach instance [$block getInsts] {
@@ -109,12 +108,6 @@ foreach net [$block getNets] {
   if {[$net getSigType] in {POWER GROUND}} continue
   if {[$net getWire] ne "NULL"} {odb::dbWire_destroy [$net getWire]}
 }
-# ECO PLACE GATE (tools/die_plan/eco_place_gate.tcl): no route on an illegal placement or on new cells without power/ground
-if {![llength [info procs ot_eco_place_gate]]} {
-  foreach g [list [expr {[info exists ::env(OT_ECO_GATE_TCL)] ? $::env(OT_ECO_GATE_TCL) : ""}] [file join [file dirname [info script]] eco_place_gate.tcl] [file join [file dirname [info script]] .. .. .. .. tools die_plan eco_place_gate.tcl] /work/eco_place_gate.tcl /out/eco_place_gate.tcl eco_place_gate.tcl] { if {$g ne "" && [file exists $g]} { source $g; break } }
-  if {![llength [info procs ot_eco_place_gate]]} { puts "ECO PLACE GATE FAIL eco_place_gate.tcl not found (set OT_ECO_GATE_TCL)"; exit 1 }
-}
-ot_eco_place_gate $ot_gate_existing {patch.tcl}
 global_route -end_incremental -allow_congestion -resistance_aware
 detailed_route -output_drc $patch_out/drc.rpt -verbose 1
 filler_placement {FILLERxp5_ASAP7_75t_R FILLER_ASAP7_75t_R}

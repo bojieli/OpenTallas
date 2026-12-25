@@ -122,7 +122,6 @@ puts "OT_ECO filter: [llength [dict get $win fixable]] endpoints repaired, $nx e
 
 # ---- snapshot, repair, legalise
 set block [ord::get_db_block]
-set ot_gate_existing [lmap i [[ord::get_db_block] getInsts] {$i getName}]
 # GUIDE-PRESERVING re-route (OT_GUIDES=1, default): the routed db still holds the route's GRT guides (grt::have_routes).
 # Incremental GRT around the repair re-guides only the nets the ECO touches; every wire is then stripped and DRT routes
 # from scratch on the ORIGINAL guides for all untouched nets.  Measured on ctrl_pc 3f0455126 with NO ECO cell at all:
@@ -162,12 +161,6 @@ foreach net [$block getNets] {
 }
 puts "OT_ECO reroute: $ninst new/moved/resized instances, $nstrip wires stripped"
 set ra [expr {[envd OT_RES_AWARE 1] ? "-resistance_aware" : ""}]
-# ECO PLACE GATE (tools/die_plan/eco_place_gate.tcl): no route on an illegal placement or on new cells without power/ground
-if {![llength [info procs ot_eco_place_gate]]} {
-  foreach g [list [expr {[info exists ::env(OT_ECO_GATE_TCL)] ? $::env(OT_ECO_GATE_TCL) : ""}] [file join [file dirname [info script]] eco_place_gate.tcl] [file join [file dirname [info script]] .. .. .. .. tools die_plan eco_place_gate.tcl] /work/eco_place_gate.tcl /out/eco_place_gate.tcl eco_place_gate.tcl] { if {$g ne "" && [file exists $g]} { source $g; break } }
-  if {![llength [info procs ot_eco_place_gate]]} { puts "ECO PLACE GATE FAIL eco_place_gate.tcl not found (set OT_ECO_GATE_TCL)"; exit 1 }
-}
-ot_eco_place_gate $ot_gate_existing {hold_eco.tcl}
 global_route -end_incremental -allow_congestion {*}$ra
 # A rejected guide is a failed pass. Keep its evidence and let hold_eco.sh
 # retain the best completed pass; never replace the original routing guides.

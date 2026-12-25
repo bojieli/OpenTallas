@@ -23,7 +23,6 @@ foreach c {ss ff} C {SS FF} {
                asap7sc7p5t_SIMPLE_RVT_${C}_nldm_211120.lib.gz] { read_liberty -corner $c $P/lib/NLDM/$l }
 }
 read_db $::env(OT_IN)/6_final.odb
-set ot_gate_existing [lmap i [[ord::get_db_block] getInsts] {$i getName}]
 read_sdc $::env(OT_IN)/6_final.sdc
 foreach s [envd OT_POST_SDC ""] { read_sdc $s }
 set_propagated_clock [all_clocks]
@@ -64,12 +63,6 @@ foreach net [[ord::get_db_block] getNets] {
   if {[envd OT_KEEP_CLOCK 0] && [$net getSigType] eq "CLOCK"} continue
   set w [$net getWire]; if {$w ne "NULL"} { odb::dbWire_destroy $w }
 }
-# ECO PLACE GATE (tools/die_plan/eco_place_gate.tcl): no route on an illegal placement or on new cells without power/ground
-if {![llength [info procs ot_eco_place_gate]]} {
-  foreach g [list [expr {[info exists ::env(OT_ECO_GATE_TCL)] ? $::env(OT_ECO_GATE_TCL) : ""}] [file join [file dirname [info script]] eco_place_gate.tcl] [file join [file dirname [info script]] .. .. .. .. tools die_plan eco_place_gate.tcl] /work/eco_place_gate.tcl /out/eco_place_gate.tcl eco_place_gate.tcl] { if {$g ne "" && [file exists $g]} { source $g; break } }
-  if {![llength [info procs ot_eco_place_gate]]} { puts "ECO PLACE GATE FAIL eco_place_gate.tcl not found (set OT_ECO_GATE_TCL)"; exit 1 }
-}
-ot_eco_place_gate $ot_gate_existing {post_route_hold_eco.tcl}
 global_route -allow_congestion
 detailed_route -output_drc $::env(OT_OUT)/eco_drc.rpt -verbose 1
 filler_placement {FILLERxp5_ASAP7_75t_R FILLER_ASAP7_75t_R}
