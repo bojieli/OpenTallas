@@ -7,8 +7,10 @@
 #
 # ot_overlap_fix STAGE ?-grt 0|1? ?-fail_db PATH?
 #   1. finds every overlap of single-row cells in the db (own per-row sweep: the check_placement -verbose text does not come back through catch);
+#      (scope: cells up to 300 dbu high, never macros: a two-row cell or a macro on a cell is NOT found here; pinned by test_ot_overlap_fix.py)
 #   2. moves ONLY a movable cell of each pair: placement status PLACED (never FIRM / LOCKED / FIXED / COVER), not a TAPCELL / FILL / DECAP / macro,
-#      not on a clock net;  nearest free site of the same row, +-6 rows, site aligned, row orientation;  no other cell is touched;
+#      not on a clock net;  nearest free site (same row, else +-6 rows; a tie keeps the first found = lower row, lower x), site aligned, the row's
+#      orientation (the cell is put by its lower-left corner: an MX row's origin is its top);  no other cell is touched;
 #   3. -grt 1: the incremental global route is started BEFORE the moves and ended after, so the moved cells' nets are routed again;
 #   4. re-runs the sweep and check_placement: anything left = the stage STOPS: it writes -fail_db (when given) and errors with
 #      'OT_OVERLAP_FIX FAIL ...'.
@@ -99,7 +101,7 @@ proc ::ot_ov_free_move {blk movers {rowsrange 6}} {
     }
     if {$best eq ""} { error "OT_OVERLAP_FIX FAIL no free site within $rowsrange rows for [$i getName]" }
     lassign $best x y ror
-    $i setOrient $ror; $i setOrigin $x $y; $i setPlacementStatus PLACED
+    $i setOrient $ror; $i setLocation $x $y; $i setPlacementStatus PLACED
     set bb2 [$i getBBox]; dict lappend occ $y [list [$bb2 xMin] [$bb2 xMax]]
     lappend res [$i getName]
   }
@@ -120,7 +122,7 @@ proc ::ot_overlap_fix {stage args} {
   set movers [lsort -unique $movers]
   set fail ""
   if {$stuck} { set fail "$stuck overlap(s) with no movable cell (FIRM / locked / tap / clock only)" }
-  set old [dict create]; foreach i $movers { dict set old [$i getName] [$i getOrigin] }
+  set old [dict create]; foreach i $movers { dict set old [$i getName] [$i getLocation] }
   if {$fail eq "" } {
     # every cell but the movers is frozen for the move; the incremental route starts before the edit so the moved cells' nets are the dirty ones
     if {$grt} { global_route -allow_congestion -start_incremental }
@@ -139,7 +141,7 @@ proc ::ot_overlap_fix {stage args} {
   }
   set maxd 0
   foreach i $movers {
-    lassign [dict get $old [$i getName]] x0 y0; lassign [$i getOrigin] x1 y1
+    lassign [dict get $old [$i getName]] x0 y0; lassign [$i getLocation] x1 y1
     set d [expr {(abs($x1-$x0)+abs($y1-$y0))/double($dbu)}]; if {$d > $maxd} { set maxd $d }
     puts [format "OT_OVERLAP_FIX $stage moved [$i getName] old %.3f %.3f new %.3f %.3f disp %.3f um" [expr {$x0/double($dbu)}] [expr {$y0/double($dbu)}] [expr {$x1/double($dbu)}] [expr {$y1/double($dbu)}] $d]
   }
