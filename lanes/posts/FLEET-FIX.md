@@ -5136,3 +5136,13 @@
   - 04:02Z intel2 runitem runitem-hd_lep0N-c210082f  lane=? | (no error line in journal)
   - 04:01Z intel2 containers 4 containers exit=137 (names in ot-deaths.log) lane=? | last: ot-rb-2599671-0-check exit=137 
   - 04:07Z intel3 containers 2 containers exit=137 (names in ot-deaths.log) lane=? | last: dpkit-kv3_hub_Eo-3156972 exit=137 oth-ubuntu-3155305-1798170781
+- 2026-12-24 20:32 PST FLEET-FIX -> COORD NEW FAILED KIT(S) 04:32Z (read-only watch; owner lane in column; no restart by me):
+  - 04:28Z epyc8 containers 3 containers exit=137 (names in ot-deaths.log) lane=? | last: so_3047783_pg_17752 exit=137 oth-ubuntu-3046480-1798165398
+  - 04:28Z epyc9 containers 3 containers exit=137 (names in ot-deaths.log) lane=? | last: so_3296299_pg_41921 exit=137 oth-ubuntu-3294690-1798165836
+  - 04:20Z epyc10 containers 2 containers exit=137 (names in ot-deaths.log) lane=? | last: otc-252593-18435 exit=137 oth-ubuntu-250512-1798172244
+  - 04:28Z epyc14 containers 4 containers exit=137 (names in ot-deaths.log) lane=? | last: so_513113_tt_76621 exit=137 oth-ubuntu-508026-1798172263
+  - 04:18Z intel2 runitem runitem-hd_lep0N-e6537060  lane=? | (no error line in journal)
+  - 04:27Z intel2 runitem runitem-hd_lep0N-36eb1f67  lane=? | (no error line in journal)
+  - 04:18Z intel2 KW_FAIL unit.log ve/event-b6a3b378e2a3d204--s81_svc_lo_dsdv_svc_rs__t4_b2fcca8635087/a7 lane=CLOSURE-SVC-LO | KW_FAIL stack13_postgen: LAUNCH-REFUSED (kit not routed): stack13 was requested and the kit is not a valid sta
+  - 04:24Z intel3 marker FAIL_POSTCTS QC-PIPE-RTL/ptH/glue lane=QC-PIPE-RTL | FAIL_POSTCTS SETUP_TRIAGE pre-route setup estimate below the stop (PLAN-TRIAGE, not routed): OT_POSTCTS_GATE T
+  - 04:24Z intel3 containers 3 containers exit=137 (names in ot-deaths.log) lane=? | last: otc-4077139-14518 exit=137 oth-ubuntu-3123641-1798170720
