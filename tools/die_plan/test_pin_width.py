@@ -51,3 +51,20 @@ def test_old_kit_warns_and_new_kit_is_silent(kit, capsys):                      
     assert not err and any("before detailed route" in w for w in info["pin_width_warnings"])
     KC.run_all(kit)
     assert "WARNING clock_pin_geometry" in capsys.readouterr().err
+
+
+def test_scalar_landing_pins_are_drawn_in_table_width():
+    """kv3_pv_v5e: ft3_i / ft6_i, two M7 pins 128 nm apart (centres).  80 nm wide they break the 72 nm wide-shape rule."""
+    import landing_contract as LC
+    import pin_gap_rules as PR
+    for layer in ("M5", "M7"):
+        w, h = map(float, LC.pin_size(layer).split())
+        assert PW.legal(layer, w, h) and not PW.legal(layer, 0.08, h)
+    w = round(float(LC.pin_size("M7").split()[0]) * 1000)
+    def gap(w):
+        a, b = [(c - w / 2, 2440, c + w / 2, 2872) for c in (91232, 91360)]
+        g, _, need = PR.pair_gap_wide_nm(a, b, "M7")
+        return g, need
+    assert gap(80) == (48, 72)                            # control: the retired width fails
+    g, need = gap(w)
+    assert g == 96 and g >= need
