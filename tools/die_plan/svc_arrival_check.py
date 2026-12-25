@@ -300,6 +300,37 @@ def nbr(s, f):
 
 
 # ------------------------------------------------------------------ lanes
+def die_links(roles):
+    """the links the role ROMs ask for, {(a, b): kinds}: what the die text must name.  A word nobody looks for is never clean."""
+    links = {}
+    for s in range(16):
+        par = (roles["rs"][s] >> 8) & 7
+        if par:
+            p = nbr(s, par - 1)
+            links.setdefault((p, s), set()).add("dn")
+            links.setdefault((s, p), set()).update(("up", "pr"))
+        for f in range(4):
+            for kind, lo in (("sg", 6), ("ss", 24)):
+                if (roles["sx"][s] >> (lo + 3 * f)) & 7:
+                    links.setdefault((s, nbr(s, f)), set()).add(kind)
+    return links
+
+
+def die_channels(src):
+    """{slice: HBM pseudo channels}: the bits of its read valid port rv in the die text"""
+    out = {}
+    for m in re.finditer(r"^\s*dsdv_svc_rs\w*\s+(?:#\(.*?\)\s*)?u_rsv_(\d\d)\s*\((.*)\);\s*$", src.die_text, re.M):
+        rv = re.search(r"\.rv\(([^()]*)\)", m.group(2))
+        out[int(m.group(1))] = sum(int(h) - int(l) + 1 for h, l in re.findall(r"\[(\d+):(\d+)\]", rv.group(1))) if rv else 0
+    return out
+
+
+def parts_of(bg, cell):
+    """the partitions that hold cells of one die instance, by bus_groups"""
+    c = re.compile(re.escape(cell) + r"\b")
+    return {g["sink_part"] for g in bg["landing"] if c.match(g["sink"])} | {g["src_part"] for g in bg["landing"] if any(c.match(m["source"]) for m in g["members"])}
+
+
 def die_slices(src):
     types, links = {}, {}
     for m in re.finditer(r"^\s*(dsdv_svc_rs\w*)\s+(?:#\(.*?\)\s*)?u_rsv_(\d\d)\s*\((.*)\);\s*$", src.die_text, re.M):
@@ -374,9 +405,10 @@ def read_lanes(bg, links):
 HBM_PORTS = {"r_data": 256, "r_tag": 17, "r_beat": 4, "rv": 1}      # one read beat; rk (credit) and wd (write done) are pulses of their own
 
 
-def hbm_returns(bg):
+def hbm_returns(bg, channels):
     """{(slice, pseudo channel): ({(asbuilt, landed): bits}, members)}: the read beat controller -> slice, which the slice takes
-    on one edge (dsfd_svc_pc: rv qualifies r_data, r_tag and r_beat)"""
+    on one edge (dsfd_svc_pc: rv qualifies r_data, r_tag and r_beat).  Every channel of the die text must be found; it may be missing
+    only when slice and controller sit in one and the same partition, because then nothing crosses."""
     out = {}
     for g in bg["landing"]:
         sm = re.match(r"u_rsv_(\d\d)\b.*\bg_pc\[(\d)\]\.u_pc$", g["sink"])
@@ -390,6 +422,18 @@ def hbm_returns(bg):
                 mem.append((g["sink_part"], g["src_part"], m))
     for (s, pc), (st, _) in out.items():
         need(sum(st.values()) == sum(HBM_PORTS.values()), f"HBM read beat of slice {s} channel {pc}: {sum(st.values())} bits in bus_groups")
+        for port, w in HBM_PORTS.items():
+            n = sum(nbits(m["sink_bits"]) for _, _, m in out[(s, pc)][1] if m["sink_port"] == port)
+            need(n == w, f"HBM read beat of slice {s} channel {pc}: {n} bits of {port} in bus_groups, need {w}")
+    for s in range(16):
+        n = channels.get(s, 0)
+        need(n, f"slice {s:02d}: no HBM read valid port rv in the die text")
+        got = {pc for t, pc in out if t == s}
+        need(got <= set(range(n)), f"slice {s:02d}: HBM channels {sorted(got)} in bus_groups, the die text has {n}")
+        if got != set(range(n)):
+            here, ctrl = parts_of(bg, f"u_rsv_{s:02d}"), parts_of(bg, f"u_ctrl_{s:02d}")
+            need(not got and len(here) == 1 and here == ctrl,
+                 f"slice {s:02d}: HBM read beat of {n - len(got)} channel(s) not found in bus_groups (slice in {sorted(here)}, controller in {sorted(ctrl)})")
     return out
 
 
@@ -583,7 +627,13 @@ def run(bind, tree, baseline="bound", e_off=None, use_go_file=True):
     roles = load_roles(src)
     types, links = die_slices(src)
     bg = json.loads((bind / "bus_groups.json").read_text())
+    want = die_links(roles)
+    miss = sorted(f"{k}_{a:02d}_{b:02d}" for (a, b), ks in want.items() for k in ks - links.get((a, b), set()))
+    need(not miss, f"links of the role ROMs not found in the die text: {miss}")
     words, seams, other, mem = read_lanes(bg, links)
+    for s in range(16):
+        here = {p for p in parts_of(bg, f"u_rsv_{s:02d}") if p.startswith("svc_")}
+        need(len(here) < 2 or {(s, "in"), (s, "out")} <= set(seams), f"slice {s:02d} sits in {sorted(here)} but no att seam was found in bus_groups")
     routes = Routes(bind)
     val = (lambda a, l: l) if baseline == "bound" else (lambda a, l: l - a)
 
@@ -598,7 +648,7 @@ def run(bind, tree, baseline="bound", e_off=None, use_go_file=True):
         judge(f"{kind}_{a:02d}_{b:02d}", st, mem[(kind, a, b)])
     for (s, way), st in sorted(seams.items()):
         judge(f"seam_{way}_{s:02d}", st, mem[(s, way)])
-    for (s, pc), (st, members) in sorted(hbm_returns(bg).items()):
+    for (s, pc), (st, members) in sorted(hbm_returns(bg, die_channels(src)).items()):
         judge(f"hbm_{s:02d}_pc{pc}", st, members)
 
     def lane(kind, a, b):

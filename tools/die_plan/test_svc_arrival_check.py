@@ -31,6 +31,17 @@ endmodule
 """
 
 
+def hbm_beat(s, pc, part=None, late=0, credit_late=0, drop=(), late_port="r_data"):
+    mem, lo = [], 280 * pc
+    for port, w in (("r_beat", 4), ("r_data", 200), ("r_data", 56), ("r_tag", 17), ("rv", 1), ("rk", 1)):
+        n = 11 + (credit_late if port == "rk" else late if port == late_port and w != 200 else 0)
+        if port not in drop:
+            mem.append(dict(source=f"u_ctrl_{s:02d}.rd", sink_port=port, source_bits=[[lo, lo + w - 1]], sink_bits=[[0, w - 1]], asbuilt_stages=22,
+                            landed_stages=n, lane="LB" if n > 11 else "LA"))
+        lo += w
+    return dict(sink=f"u_rsv_{s:02d}.u.g_pc[{pc}].u_pc", sink_part=part or f"svc_{s}", src_part=f"hbm_{s}", members=mem)
+
+
 def make(tmp, lane=0, bump=None, tear=None, cut=(), group72=False, types=None):
     """lane: stages on every lane; bump: {(kind, a, b): extra}; tear: (kind, a, b); cut: sids with the cut core"""
     defines = {"OT_SVC_H8": "", **({"OT_SVC_GROUP72": ""} if group72 else {})}
@@ -54,7 +65,7 @@ def make(tmp, lane=0, bump=None, tear=None, cut=(), group72=False, types=None):
         wires = [f".p{i}(w_{k}_{a:02d}_{b:02d}_lnd[0:0])" for i, (a, b, k) in
                  enumerate((a, b, k) for (a, b), ks in links.items() if b == s for k in sorted(ks))]
         t = (types or {}).get(s, "dsdv_svc_rs_fv_hi" if s in cut else "dsdv_svc_rs_fv_lo")
-        die.append(f"  {t} #(.X(1)) u_rsv_{s:02d} (.ck(ck), {', '.join(wires)});")
+        die.append(f"  {t} #(.X(1)) u_rsv_{s:02d} (.ck(ck), {', '.join(wires)}, .rv({{w_hrd_{s:02d}_lnd[557:557], w_hrd_{s:02d}_lnd[277:277]}}));")
     die.append("endmodule")
 
     def group(sink, source, parts, sink_part="p_rs", src_part="q_rs"):
@@ -77,6 +88,9 @@ def make(tmp, lane=0, bump=None, tear=None, cut=(), group72=False, types=None):
                 if tear == (kind, a, b) and width > 1:
                     parts = [(1, n), (width - 1, n + 2)]
                 group(f"u_rsv_{b:02d}.${cell}", f"u_rsv_{a:02d}.$9.Y", parts)
+    for s in range(16):                          # HBM controller -> slice, two channels, from a partition of its own
+        for pc in (0, 1):
+            land.append(hbm_beat(s, pc))
     for s in cut:
         group(f"u_rsv_{s:02d}.u.u_att.$driver$cq_v", f"u_rsv_{s:02d}.u.$driver$cs.Q", [(8, 0)], f"svc_{s}", f"svc_{s}_rs")
         group(f"u_rsv_{s:02d}.u.$76", f"u_rsv_{s:02d}.u.u_att.$driver$l_d.Q", [(8, 0)], f"svc_{s}_rs", f"svc_{s}")
@@ -603,17 +617,19 @@ def test_scoped_bind_that_cannot_tell(monkeypatch, tmp_path, raises, slices, own
 
 
 # ---- HBM read beat and the slices named with a torn word (SVC-RTL 12-25) ----
-def add_hbm(d, late=0, credit_late=0, drop=()):
-    f = d / "bus_groups.json"
-    bg = json.loads(f.read_text())
-    mem, lo = [], 0
-    for port, w, n in (("r_beat", 4, 11), ("r_data", 200, 11), ("r_data", 56, 11 + late), ("r_tag", 17, 11), ("rv", 1, 11), ("rk", 1, 11 + credit_late)):
-        if port not in drop:
-            mem.append(dict(source="u_ctrl_13.rd", sink_port=port, source_bits=[[lo, lo + w - 1]], sink_bits=[[0, w - 1]], asbuilt_stages=22,
-                            landed_stages=n, lane="LB" if n > 11 else "LA"))
-        lo += w
-    bg["landing"].append(dict(sink="u_rsv_13.u.g_pc[1].u_pc", sink_part="svc_13_att", src_part="hbm_13", members=mem))
-    f.write_text(json.dumps(bg))
+def edit_groups(d, f):
+    """f(list of landing groups) changes it in place"""
+    p = d / "bus_groups.json"
+    bg = json.loads(p.read_text())
+    f(bg["landing"])
+    p.write_text(json.dumps(bg))
+
+
+def add_hbm(d, pc=1, **kw):
+    """slice 13's own beat on one channel, sunk in svc_13_att"""
+    def f(land):
+        land[:] = [g for g in land if not g["sink"].startswith("u_rsv_13.u.g_pc")] + [hbm_beat(13, k, "svc_13_att", **(kw if k == pc else {})) for k in (0, 1)]
+    edit_groups(d, f)
 
 
 def test_hbm_read_beat(tmp_path):
@@ -637,9 +653,9 @@ def test_torn_hbm_read_beat_names_its_slices(tmp_path):
     rc, rep = run(tmp_path)
     assert rc == 1 and [t["word"] for t in rep["torn"]] == ["hbm_13_pc1"]
     assert rep["torn"][0]["slices"] == ["svc_13_att"] and rep["torn"][0]["slices_complete"] is False       # no bit-to-lane map
-    leaf = [["leaf", "u_ctrl_13", "rd", b] for b in range(280)]
+    leaf = [["leaf", "u_ctrl_13", "rd", b] for b in range(560)]
     buses = [dict(lane="LA", src="hbm_13", dst="svc_13_att", source_bits=leaf), dict(lane="L0", src="hbm_13", dst="svc_12", source_bits=leaf),
-             dict(lane="LB", src="svc_12", dst="svc_13_att", source_bits=[["forward", "L0", b] for b in range(280)])]
+             dict(lane="LB", src="svc_12", dst="svc_13_att", source_bits=[["forward", "L0", b] for b in range(560)])]
     lat = tmp_path / "bind_latency.json"
     lat.write_text(json.dumps(dict(buses=buses)))
     t = run(tmp_path)[1]["torn"][0]
@@ -661,3 +677,88 @@ def test_a_torn_hbm_read_beat_stops_its_own_slice(tmp_path):
     add_hbm(make(tmp_path), late=2)
     for slices, stops in (({13}, True), ({12}, False)):
         assert bool(C.bind_decision(tmp_path, TREE, "1" * 64, scoped=True, slices=slices, trial=False)["stop"]) is stops
+
+
+@pytest.mark.parametrize("pc", [0, 1])
+@pytest.mark.parametrize("port", ["r_beat", "r_data", "r_tag", "rv"])
+def test_each_port_of_the_beat_can_tear_it(tmp_path, pc, port):
+    add_hbm(make(tmp_path), pc=pc, late=1, late_port=port)
+    assert [t["word"] for t in run(tmp_path)[1]["torn"]] == [f"hbm_13_pc{pc}"]
+
+
+def test_a_map_without_the_lane_or_the_bit_is_not_complete(tmp_path):
+    add_hbm(make(tmp_path), late=2)
+    leaf = [["leaf", "u_ctrl_13", "rd", b] for b in range(560)]
+    la, lb = (dict(lane=n, src="hbm_13", dst="svc_13_att", source_bits=leaf) for n in ("LA", "LB"))
+    for buses, full in (([la, lb], True), ([la], False), ([la, dict(lb, source_bits=leaf[:300])], False)):
+        (tmp_path / "bind_latency.json").write_text(json.dumps(dict(buses=buses)))
+        assert run(tmp_path)[1]["torn"][0]["slices_complete"] is full
+
+
+def rename(a, b, key="sink"):
+    def f(land):
+        n = 0
+        for g in land:
+            if a in g[key]:
+                g[key] = g[key].replace(a, b)
+                n += 1
+        assert n
+    return f
+
+
+def drop(a):
+    def f(land):
+        n = len(land)
+        land[:] = [g for g in land if a not in g["sink"]]
+        assert len(land) < n
+    return f
+
+
+@pytest.mark.parametrize("change, says", [
+    (rename("u_pc", "u_pcx"), "HBM read beat of 2 channel(s) not found"),
+    (rename("u_rsv_05.u.g_pc[0].u_pc", "u_rsv_05.u.g_qc[0].u_pc"), "HBM read beat of 1 channel(s) not found"),
+    (drop("u_rsv_05.u.g_pc"), "HBM read beat of 2 channel(s) not found"),
+    (drop("u_rsv_05.u.g_pc[1]"), "HBM read beat of 1 channel(s) not found"),
+    (rename("g_pc[1]", "g_pc[2]"), "the die text has 2"),
+    (rename(".$", ".x$"), "no unique"),
+    (lambda land: (rename(".u_att.", ".u_atx.")(land), [m.update(source=m["source"].replace(".u_att.", ".u_atx.")) for g in land for m in g["members"]]), "no att seam"),
+])
+def test_a_word_whose_receiver_is_not_found_is_never_clean(tmp_path, change, says):
+    edit_groups(make(tmp_path, cut=(3,)), change)
+    rep = run(tmp_path, go_offset=0)[1]
+    assert rep["verdict"] == "UNDETERMINED" and says in str(rep["undetermined"]), rep["undetermined"]
+    assert C.bind_decision(tmp_path, TREE, "1" * 64, scoped=True, slices={5}, trial=False)["stop"]
+
+
+@pytest.mark.parametrize("old, new, says", [("w_dn_", "w_dx_", "not found in the die text"), ("w_ss_", "w_sx_", "not found in the die text"),
+                                            (".rv(", ".rvx(", "no HBM read valid port")])
+def test_a_port_the_die_text_does_not_name_is_never_clean(tmp_path, old, new, says):
+    f = make(tmp_path) / "die.v"
+    assert old in f.read_text()
+    f.write_text(f.read_text().replace(old, new))
+    rep = run(tmp_path, go_offset=0)[1]
+    assert rep["verdict"] == "UNDETERMINED" and says in str(rep["undetermined"]), rep["undetermined"]
+
+
+@pytest.mark.parametrize("gone, verdict", [("u_rsv_05.u.g_pc", "PASS"), ("u_rsv_05.u.g_pc[0]", "UNDETERMINED")])
+def test_slice_and_controller_in_one_partition_have_no_beat_to_judge(tmp_path, gone, verdict):
+    def f(land):
+        drop(gone)(land)
+        one = dict(asbuilt_stages=0, landed_stages=0, sink_bits=[[0, 0]])
+        land.append(dict(sink="u_rsv_05.u.x", sink_part="svc_5", src_part="eng", members=[dict(one, source="eng.q")]))
+        land.append(dict(sink="u_phy_hbm", sink_part="phy_hbm", src_part="svc_5", members=[dict(one, source="u_ctrl_05.k_v")]))
+        for g in land:
+            g["sink_part"] = "svc_5" if g["sink"].startswith("u_rsv_05") else g["sink_part"]
+            g["src_part"] = "svc_5" if g["members"][0]["source"].startswith(("u_rsv_05", "u_ctrl_05")) else g["src_part"]
+    edit_groups(make(tmp_path), f)
+    assert run(tmp_path, go_offset=0)[1]["verdict"] == verdict
+
+
+def test_a_beat_with_the_right_bit_count_but_a_missing_port_cannot_tell(tmp_path):
+    def f(land):
+        for g in land:
+            for m in g["members"]:
+                if g["sink"].startswith("u_rsv_05.u.g_pc[0]") and m["sink_port"] == "rv":
+                    m["sink_port"] = "r_tag"
+    edit_groups(make(tmp_path), f)
+    assert "bits of" in str(run(tmp_path, go_offset=0)[1]["undetermined"])
