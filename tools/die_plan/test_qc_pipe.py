@@ -92,7 +92,7 @@ def test_positive_real_path(tmp_path):
 def test_depth_mismatch_is_refused_by_all_three(tmp_path):
     res = run_all(tmp_path, plan(dict(rf=3, rb=2, rv=2)), rtl())          # plan 3, RTL 2
     everywhere(res, "ISTATION-DEPTH-MISMATCH class=rf net=core:u_red_u_core.fault|core:u_suvm_u_su8.red_fault: plan depth 3 != "
-                    f"RTL depth 2 (parameter CS_RF_D in {MOD}, instances u_cs_rf_s*)")
+                    f"RTL depth 2 (.D of the u_d<d>_..u_red..__fault instance in {MOD})")
 
 
 def test_depth_mismatch_other_direction(tmp_path):

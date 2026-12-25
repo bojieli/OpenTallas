@@ -1267,8 +1267,8 @@ CORE_CLASSES = [
     ("ver", rf"^{_P}u_ve\.u_[ms]\.\w+\|u_lf\.u_vs\.", True),
     ("pvs", rf"^{_P}u_vs\.x_q\w+\|u_lf\.u_vp\.u_b[01]$", False),
     ("vsp", rf"^{_P}u_vs\.x_\w+\|u_lf\.u_vp\.u_b[01]$", True),
-] + [(c, rx, True) for c, (rx, _) in QC.CLASS_RX.items()]    # QC-PIPE rf/rb/rv: u_red -> u_suvm nets (qc_pipe.py is the one reader)
-CLASS_PARAM = {c: f"CS_{c.upper()}_D" for c, _, _ in CORE_CLASSES if c != "cs"}
+] + [(c, rx, True) for c, rx in QC.CLASS_RX.items()]    # QC-PIPE rf/rb/rv: u_red -> u_suvm nets (qc_pipe.py is the one reader)
+CLASS_PARAM = {c: f"CS_{c.upper()}_D" for c, _, _ in CORE_CLASSES if c != "cs" and c not in QC.CLASS_RX}   # rf/rb/rv: no leaf CS_* parameter
 H_CLASSES = ("hi", "ho")
 LEAF_INST = "u_lf"
 
@@ -1328,7 +1328,7 @@ def native_params(txt):
     def stages(rx):
         return len({int(j) for j in re.findall(rx + r"_gd_s_(\d+)_u_", txt)})
     have = {}
-    for c in {c for c, _, _ in CORE_CLASSES if c != "cs"}:
+    for c in {c for c, _, _ in CORE_CLASSES if c != "cs" and c not in QC.CLASS_RX}:
         if c in H_CLASSES:
             shared = stages(rf"\bg_{LF_PFX}u_vp_g_{c[0]}{c[1]}g_\d+_u_cst")
             lane = max((stages(rf"\bg_{LF_PFX}u_vp_g_ln_{l}_u_cst_{c}") for l in range(16)), default=0)
