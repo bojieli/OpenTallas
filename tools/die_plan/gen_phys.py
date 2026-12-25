@@ -11591,6 +11591,10 @@ puts "OT_CLAND preserved $cland_refirm legally packed cells FIRM through DPL"
     _ec = edge_clock_pins(P, tn)
     if _ec:
         bud["clock"]["edge_clocks"] = [dict(name=n, xy=[x, y], period_mult=m) for n, x, y, m in _ec]
+    import hard_clock_source as _HCS
+    _hc = _HCS.sources(P, tn)
+    if _hc:      # only a type with a clock from a hard-macro output (legacy_gate.declared_periods reads it); every other budget.json unchanged
+        bud["clock"]["hard_clock_sources"] = list(_hc.values())
     # DH56-IOHP 11-03: a plan clock.ring_hold kit takes the measured sender min on its forwarded ring inputs
     # (sdc_lint._io_hold_ctx hold_in_min_ports_ps), so signoff.py applies the same parent obligation; without the plan
     # digest here that obligation could never be met (io_hold_qualification: 'parent plan differs').
