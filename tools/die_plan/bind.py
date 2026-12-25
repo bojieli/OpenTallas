@@ -9605,6 +9605,17 @@ def cmd_kit_rtl(a):
         kit_srcs.append(kd / "ot_dp_lk_cell.sv")
     if kit_rd_rep:      # KIT-RD-1: which relay_depth rows the bind carried and which kit-rtl staged (cycles DECLARED)
         (kd / "kit_relay_depth.json").write_text(json.dumps(kit_rd_rep, indent=1) + "\n")
+    if t.get("relay_depth"):    # PAIR-DEPTH 12-25: equal added cycles per core pair, ports without a row included (S81 gunit__t1).
+        # Recorded and printed, not a stop here: such a kit may synthesise and place; the detailed route waits for relay_scan
+        import bundle_depth_check
+        try:
+            pair = bundle_depth_check.check_bound(raw, tn, btxt, str(base))
+        except Exception as exc:  # noqa: BLE001  an unreadable text is unchecked, never clean
+            pair = dict(type=tn, status="unchecked", errors=[], joins=[], notes=[f"{type(exc).__name__}: {exc}"])
+        (kd / "relay_pair_check.json").write_text(json.dumps(pair, indent=1) + "\n")
+        print(f"PAIR_DEPTH {tn} {pair['status']} errors {len(pair['errors'])} joins {len(pair['joins'])} (relay_pair_check.json)")
+        for e_ in pair["errors"]:
+            print(e_)
     if kit_tk_rep:      # KV-PCIN-R2: which transport lines are kept (cycles_changed 0)
         (kd / "kit_transport_keep.json").write_text(json.dumps(dict(kit_tk_rep, type=tn), indent=1) + "\n")
     if kit_pl_rep:      # SLE-CTL-RTL: which pad stages moved into which look-ahead leaf (cycles_changed 0)

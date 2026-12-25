@@ -13172,6 +13172,8 @@ docker run --rm --name "$NAME" --cpus="$CPUS" --memory="${MEMC}g" --memory-swap=
     if [ \$rc = 0 ] && [ -z \"\$OT_S1\" ]; then python3 -I /work/legacy_gate.py /work grt; rc=\$?; \
       if [ \$rc != 0 ]; then echo 'FAIL_POSTCTS final GRT released TT/FF policy (grt_policy.json)' | tee -a \$( [ -f /work/probe_through.on ] && echo /work/PROBE_STOPS.log || echo /work/FAIL_POSTCTS); [ -f /work/probe_through.on ] || rc=6; fi; fi; fi; \
   if [ \$rc = 0 ] && { [ $GOAL = route ] || [ $GOAL = finish ]; } && [ ! -f /work/stage_site_long.accept ] && cat /work/run/results/asap7/*/base/ot_stage_sites_long.txt 2>/dev/null | grep -q .; then echo 'FAIL_STAGE_SITE a route has a first hop over the limit, detailed routing refused (ot_stage_sites_long.txt: slot, bits, um, pin, stage; fix the plan row)' | tee -a /work/FAIL_STAGE_SITE; rc=7; fi; \
+  if [ \$rc = 0 ] && [ -f /work/relay_scan.json ] && { [ $GOAL = route ] || { [ $GOAL = finish ] && ! ls /work/run/results/asap7/*/base/5_2_route.odb >/dev/null 2>&1; }; }; then \
+    RSG=\$(python3 -I /work/relay_scan_gate.py check /work); rc=\$?; echo \"\$RSG\"; if [ \$rc != 0 ]; then echo \"FAIL_route \${RSG:-RELAY-SCAN stop: the gate did not run}\" | tee -a /work/FAIL_route; fi; fi; \
   if [ \$rc = 0 ] && [ $GOAL != grt ]; then \$M $GOAL; rc=\$?; fi; \
   if [ \$rc = 0 ] && [ $GOAL = place ] && [ -f /work/postplace_measure.on ]; then PPM=\$(ls /work/run/results/asap7/*/base/3_place.odb 2>/dev/null | head -1); \
     if [ -n \"\$PPM\" ]; then OT_TT_SETUP_MEASURE=1 OT_POSTPLACE_WORST=1 ODB=\"\$PPM\" openroad -exit /work/tt_setup_repair.tcl > /work/postplace_setup.log 2>&1; \
@@ -14316,6 +14318,11 @@ def write_phys(raw, out, rtl_root=None, types=None, util=0.5, proof=False, kit_r
         if kit_rtl and tn in kit_rtl and (Path(kit_rtl[tn]).parent/'kit_topology.json').is_file():
             import kit_topology
             kit_topology.stage_inventory(Path(kit_rtl[tn]).parent,kits[-1],top=t['module'])
+        # RELAY-SCAN-GATE 12-25: S81 kits carry the relay scan verdict of their type; run_kit.sh stops before the detailed route
+        # unless it is clean / no_rows (relay_scan_gate.py); other dies: no file, no gate
+        import relay_scan_gate
+        if Path(kits[-1]).is_dir() and relay_scan_gate.write_kit(kits[-1], P.die.get("name"), plan_path, tn):
+            shutil.copyfile(Path(__file__).with_name("relay_scan_gate.py"), Path(kits[-1]) / "relay_scan_gate.py")
         if foreign_errs:
             S.write_foreign_receipt(kits[-1], _plan_sha(raw, plan_path), foreign_errs)
         if overlay_receipt:

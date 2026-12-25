@@ -26,6 +26,9 @@ their obs_max; report key flight_measured lists every one whose round-the-halo l
 ROM read loops (fixed latency inside ot_s81_cfg7_seq) never get a row: report key read_loops, over the reach = `unfixed`
 (core placement); (d) the direct sinks of the lane FIFO's xa / xb / x2 / cc carry ONE depth (report key aligned_groups), so
 payload and control stay on the same edge.  Relay chains are unchanged (polyline round the halos, as relay_mid.tcl places them).
+PAIR-DEPTH 12-25: all direct ports between one source core and one sink core get ONE added depth, the largest any of them needs;
+independent streams of a pair are named with their reason in PAIR_STREAMS (report key pair_aligned lists every raised port).
+Not covered: signals of DIFFERENT source cores that the sink uses together (bundle_depth_check.py lists them as joins).
 usage: relay_depth.py PLAN.json TYPE_RE BOUND_DIR [--repo REPO] [--limit 405] [--out-plan OUT.json] [--report REPORT.json]
        BOUND_DIR holds <TYPE>_bound.sv or <TYPE>.sv (a bind out/rtl).  Without --out-plan nothing is written.
        relay_depth.py merge PLAN.json OUT.json REPORT.json ... [--equalise]   (rows of several --report runs, e.g. one per
@@ -56,7 +59,10 @@ READ_LOOP = ((re.compile(r"^ot_s81_cfg7_seq(?!_li)"), re.compile(r"^(a|ce\d+)$")
              # FABLE-FIX-S81-SLICEC 11-20: the Engram gate core delays dd / copy internally by the FIXED latency of the two
              # norm cores (ot_s81sl_eg: egn.o_* -> egg.n_*, "a norm-pair valid mismatch is a sticky fault"); a stage on that
              # wire shifts the norms against dd inside egg.  Never a row; over the reach = core placement.
-             (re.compile(r"^ot_s81sl_egn$"), re.compile(r"^o_(v|f|r)$"), re.compile(r"^ot_s81sl_egg$"), re.compile(r"^n_(v|f|rh|rk)$")))
+             (re.compile(r"^ot_s81sl_egn$"), re.compile(r"^o_(v|f|r)$"), re.compile(r"^ot_s81sl_egg$"), re.compile(r"^n_(v|f|rh|rk)$")),
+             # S81 relay scan 12-25: ot_s81sl_vn_b takes the chain partial in the fixed slot vs[DC] of its own x-valid line
+             # (cf[0] = c_v_q != vs[DC]: sticky fault, and the sum adds a wrong operand).  Equal stages on c_v and c_s are wrong too.
+             (re.compile(r"^ot_s81sl_vn_a$"), re.compile(r"^c_[vs]$"), re.compile(r"^ot_s81sl_vn_b$"), re.compile(r"^c_[vs]$")))
 
 
 # aligned source groups: (source module, ports whose direct sinks must carry one common depth)
@@ -74,6 +80,28 @@ ALIGN_GROUP = ((re.compile(r"^dsfd_cfifo_crs"), re.compile(r"^(xa|xb|x2|cc)$")),
                (re.compile(r"^ot_s81sl_xrt\d*$"), re.compile(r"^rb_(v|d)$")),
                (re.compile(r"^ot_s81sl_xrt\d*$"), re.compile(r"^g_(v|c|d)$")),
                (re.compile(r"^ot_s81sl_xrt\d*$"), re.compile(r"^x_(sv|si|s)$")))
+
+
+# PAIR-DEPTH 12-25 (S81 gunit__t1: L0 -> L4 g_d / g_acc D1 with g_v / g_i at 0, L5 -> L4 hct5_b D1 with hct5_v at 0, L4 -> L5
+# cw_d / cw_v D1 with cw_a at 0: each wire was measured alone and the shorter wires of one word fell under the limit, so valid and
+# data landed on different cycles).  RULE: all direct ports between ONE source core and ONE sink core get one common added depth,
+# the largest any of them needs, ports without a row included.  A port set below is a separate stream of its pair: it is aligned
+# within itself and neither raises nor follows the rest.  Every entry carries its reason; an entry is added only after reading the
+# receiver's RTL.  (source module, sink module, SINK port, reason)
+GUNIT_LEAF = re.compile(r"^dsdv_gunit_l[0-5]$")
+PAIR_STREAMS = (
+    (GUNIT_LEAF, GUNIT_LEAF, re.compile(r"^r[ns]_i$"),
+     "gunit rung: a feedthrough (dsdv_gunit_pass; L2: the vstop) whose edges the die lane counts; its beats meet the unit's own "
+     "control rows only in scheduled slots, never as one word"),
+    (GUNIT_LEAF, GUNIT_LEAF, re.compile(r"^(hf|rf|f3|f4|f5)$"),
+     "sticky fault level into an OR of faults: joined to nothing"),
+    (GUNIT_LEAF, GUNIT_LEAF, re.compile(r"^sid_i$"),
+     "station id: static"),
+    (re.compile(r"^dsdv_gunit_l4$"), re.compile(r"^dsdv_gunit_l5$"), re.compile(r"^(launch|mx_v|mx_i|mx_y|t_set|t_w|t_row|t_lm|t_sm)$"),
+     "tail stream: launch, mixes and job fields are timed against each other only; cw writes tables between jobs"),
+    (re.compile(r"^dsdv_gunit_l0$"), re.compile(r"^dsdv_gunit_l4$"), re.compile(r"^j_(v|set|w|row|lm|sm)$"),
+     "job fields: loaded at the job's first beat and static during the job, long before the first group (g_*) is used with them"),
+)
 
 
 # OPUS-FIX-S81-SLICEC 11-20 (slice C class A, c1x_C t9 -1,422): HALF-CYCLE core faces.  A hop that starts at a core output
@@ -131,6 +159,14 @@ def _align_group(src_mod, src_port):
         if a.search(src_mod) and b.search(src_port):
             return i
     return None
+
+
+def pair_stream(src_mod, sink_mod, sink_port):
+    """index of the PAIR_STREAMS entry a port belongs to, -1 = the common stream of its core pair"""
+    for i, (a, b, c, _why) in enumerate(PAIR_STREAMS):
+        if a.search(src_mod or "") and b.search(sink_mod or "") and c.search(sink_port or ""):
+            return i
+    return -1
 
 
 LI_SEQ = re.compile(r"^ot_s81_cfg7_seq_li")
@@ -228,9 +264,10 @@ class Router:
         return float("inf")
 
 
-def type_rows(plan, tn, text, repo=None, plan_dir=None, limit=LIMIT, netlist=None, macro_paths=None, pin_w=None):
+def type_rows(plan, tn, text, repo=None, plan_dir=None, limit=LIMIT, netlist=None, macro_paths=None, pin_w=None, pair_align=True):
     """-> (relay_depth rows, report dict) for one type.  pin_w (CORE-PIN-RELAY-1930): stations for chains whose ends sit at
-    the core pins (pin_stations), so relay_mid.tcl PIN can seat both ends within the hop limit"""
+    the core pins (pin_stations), so relay_mid.tcl PIN can seat both ends within the hop limit.  pair_align: PAIR-DEPTH (False = the
+    per-wire depths of before 12-25, only for the red control of the tests)"""
     import core_conns_from_bind as CC
     t = plan["partition_types"][tn]
     if pin_w is None:
@@ -254,6 +291,7 @@ def type_rows(plan, tn, text, repo=None, plan_dir=None, limit=LIMIT, netlist=Non
     rows, unfixed, seen, direct, srcdirect = {}, [], 0, {}, {}
     nopin = 0
     leaf_cache, loops, flight, agroup, aligned = {}, [], [], defaultdict(list), []
+    pairs, paired = defaultdict(list), []       # PAIR-DEPTH: (source core, sink core, stream) -> links
     li_links = []           # (dir, rom core, sequencer core, sink leaf, sink port)
 
     def leaf_rel(core):
@@ -335,6 +373,17 @@ def type_rows(plan, tn, text, repo=None, plan_dir=None, limit=LIMIT, netlist=Non
                                         reason="fixed-latency loop (cfg ROM read, Engram norm -> gate) over the reach: move "
                                                "the cores (core placement), a pipeline stage here is a functional error"))
                 continue
+        # PAIR-DEPTH: every measured link of the pair, also one that needs no stage of its own
+        rk, rs_ = leaf_rel(p["core"]), None
+        if relay:
+            tgt = ("relay", relay[0][2:] if relay[0].startswith("u_") else relay[0])
+        elif rk is not None:
+            tgt = ("sink", rk)
+        else:
+            rs_ = leaf_rel(src_core)
+            tgt = ("source", rs_) if rs_ is not None else ("none", None)
+        pairs[(src_core, p["core"], pair_stream(hcs[src_core].get("module", ""), hcs[p["core"]].get("module", ""), p["port"]))].append(
+            (tgt, p["port"], src_port, p["bit_ranges"], round(worst, 1), int(p["stages_existing"])))
         need = pin_stations(worst, limit, _half_w(hcs[src_core].get("module", ""), src_port, "out"),
                             _half_w(hcs[p["core"]].get("module", ""), p["port"], "in"), pin_w)
         extra = need - int(p["stages_existing"])
@@ -372,17 +421,76 @@ def type_rows(plan, tn, text, repo=None, plan_dir=None, limit=LIMIT, netlist=Non
     # control word (cc) of the SAME edge; a stage on one of them alone shifts payload against control for every consumer
     # behind.  When any link of the group needs D stages, every link of the group gets D: the frame sees one stream D edges
     # later (the same as a D-deeper landing), aligned as built.
-    for (src_core, _gi), links in sorted(agroup.items()):
-        dmax = max((d for rel, port, _br, _l in links for d, _ in direct.get((rel, port), {}).values()), default=0)
-        if not dmax:
-            continue
-        for rel, port, br, L in links:
-            cur = direct.setdefault((rel, port), {})
-            for lo, hi in br:
-                for bit in range(lo, hi + 1):
-                    if cur.get(bit, (0, 0))[0] < dmax:
-                        cur[bit] = (dmax, L)
-            aligned.append(dict(source=src_core, sink=rel, port=port, D=dmax, path_um=L))
+    # PAIR-DEPTH 12-25: then every pair stream takes the largest depth of its links.  The two steps repeat until nothing moves (a
+    # raised relay or source row can serve a second pair); depths only grow and never pass the largest one, so this ends.
+    def align_sources():
+        moved = False
+        for (src_core, _gi), links in sorted(agroup.items(), key=repr):
+            dmax = max((d for rel, port, _br, _l in links for d, _ in direct.get((rel, port), {}).values()), default=0)
+            if not dmax:
+                continue
+            for rel, port, br, L in links:
+                cur = direct.setdefault((rel, port), {})
+                hit = [bit for lo, hi in br for bit in range(lo, hi + 1) if cur.get(bit, (0, 0))[0] < dmax]
+                for bit in hit:
+                    cur[bit] = (dmax, L)
+                moved = moved or bool(hit)
+                rec = dict(source=src_core, sink=rel, port=port, D=dmax, path_um=L)
+                if rec not in aligned:
+                    aligned.append(rec)
+        return moved
+
+    def link_depths(link):
+        (kind, leaf), port, src_port, br, _l, _st = link
+        if kind == "sink":
+            cur = direct.get((leaf, port), {})
+            return [cur.get(bit, (0, 0))[0] for lo, hi in br for bit in range(lo, hi + 1)]
+        if kind == "relay":
+            return [rows.get((leaf, "o"), {}).get("D", 0)]
+        if kind == "source":
+            return [srcdirect.get((leaf, src_port), {}).get("D", 0)]
+        return [0]
+
+    def align_pairs():
+        moved = False
+        for (src_core, sink_core, stream), links in sorted(pairs.items()):
+            dmax = max(d for link in links for d in link_depths(link))
+            if not dmax:
+                continue
+            for link in links:
+                (kind, leaf), port, src_port, br, L, st = link
+                have = min(link_depths(link))
+                if have >= dmax:
+                    continue
+                if kind == "none":
+                    continue
+                if kind == "sink":
+                    cur = direct.setdefault((leaf, port), {})
+                    for lo, hi in br:
+                        for bit in range(lo, hi + 1):
+                            if cur.get(bit, (0, 0))[0] < dmax:
+                                cur[bit] = (dmax, L)
+                elif kind == "relay":
+                    rows.setdefault((leaf, "o"), dict(inst=leaf, port="o", D=0, path_um=L, stages_existing=st))["D"] = dmax
+                else:
+                    srcdirect.setdefault((leaf, src_port), dict(D=0, path_um=L))["D"] = dmax
+                paired.append(dict(source=src_core, sink=sink_core, port=port, was=have, D=dmax, path_um=L))
+                moved = True
+        return moved
+    while True:
+        moved = align_sources()
+        if pair_align and align_pairs():
+            moved = True
+        if not moved:
+            break
+    if pair_align:
+        for (src_core, sink_core, stream), links in sorted(pairs.items()):
+            dmax = max(d for link in links for d in link_depths(link))
+            for link in links:
+                if dmax and link[0][0] == "none":
+                    unfixed.append(dict(core=sink_core, port=link[1], partner=f"{src_core}.{link[2]}", path_um=link[4], extra=dmax,
+                                        reason="PAIR-DEPTH: the other ports of this core pair carry stages, this one has no bound "
+                                               "leaf to stage: it lands early (functional)"))
     # LI-ROMREAD: per ROM the forward depth Df (addr_in / ce_in, aligned above) and the return depth Dr (sequencer q<k>); the valid
     # leaf u_<seq>_rv<k> is a soft leaf the frame wires (its row is Df + Dr + 1 on rv<k>, or ce at Df and rv<k> at Dr): listed here
     li_loops = {}
@@ -416,9 +524,20 @@ def type_rows(plan, tn, text, repo=None, plan_dir=None, limit=LIMIT, netlist=Non
             unfixed.append(dict(inst=r["inst"], reason=f"D={r['D']} > {D_MAX} (--max-d; schema max 128)", path_um=r["path_um"]))
             r["D"] = D_MAX
     return out, dict(type=tn, paths_measured=seen, paths_traced=len(res["paths"]), paths_netlist=n_netlist, skipped_no_pins=nopin, rows=len(out), extra_cycles=sum(r["D"] for r in out), unfixed=unfixed,
-                     read_loops=loops, flight_measured=flight, aligned_groups=aligned,
+                     read_loops=loops, flight_measured=flight, aligned_groups=aligned, pair_aligned=paired,
                      li_loops=sorted(li_loops.values(), key=lambda e: (e["sequencer"], e["rom"])),
                      inf_routes=sum(1 for v in router.cache.values() if v == float("inf")))
+
+
+def row_changes(old, new):
+    """added / removed rows and changed D against the rows the plan already has: cycles never move without a line in the output"""
+    def key(rows):
+        return {(r["inst"], r.get("port", "i" if r.get("side") == "sink" else "o"), r.get("side", "source"), str(r.get("bits") or "all")): int(r["D"])
+                for r in rows or []}
+    a, b = key(old), key(new)
+    name = lambda k: f"{k[0]}.{k[1]}" + ("" if k[3] == "all" else k[3].replace(" ", ""))  # noqa: E731
+    return dict(added=[f"{name(k)} D{b[k]}" for k in sorted(set(b) - set(a))], removed=[f"{name(k)} D{a[k]}" for k in sorted(set(a) - set(b))],
+                changed=[f"{name(k)} D{a[k]}->D{b[k]}" for k in sorted(set(a) & set(b)) if a[k] != b[k]])
 
 
 def blind_types(plan, reports):
@@ -537,6 +656,7 @@ def main(argv):
                                   netlist=nl.read_text() if nl and nl.is_file() else None,
                                   macro_paths=json.loads(mp.read_text()) if mp and mp.is_file() else None, pin_w=pw)
             cache[geo] = (rows, rep)
+        rep = dict(rep, changes=row_changes(t.get("relay_depth"), rows))
         if a.out_plan and rows:
             t["relay_depth"] = [dict(r) for r in rows]
         reports.append(dict(rep, rows_data=rows))
@@ -554,6 +674,11 @@ def main(argv):
         else:
             print(f"{r['type']}: {r['rows']} relay rows, +{r['extra_cycles']} stages, {r['paths_measured']} paths measured, "
                   f"unfixed {len(r['unfixed'])}{' (reused)' if r.get('reused') else ''}")
+            for x in r["pair_aligned"]:
+                print(f"  PAIR-DEPTH {r['type']}: {x['source']} -> {x['sink']}.{x['port']} raised D{x['was']} -> D{x['D']}")
+            for what, rows in r["changes"].items():
+                if rows and plan["partition_types"][r["type"]].get("relay_depth"):
+                    print(f"  ROWS-{what.upper()} {r['type']} {len(rows)}: {', '.join(rows[:8])}{' ...' if len(rows) > 8 else ''}")
     return 3 if blind and not any(r.get("paths_measured") for r in reports) else 0      # a run that saw nothing is not a clean run
 
 
