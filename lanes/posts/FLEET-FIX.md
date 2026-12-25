@@ -5345,3 +5345,14 @@
   - 07:57Z epyc14 marker FAIL_PREFLOOR S81-STREET/t1/kit/street_stn__s_0S_x03__s_0S_x04 lane=S81-* | FAIL_PREFLOOR ENV-PROVENANCE FAIL: no kit_env_provenance.json and the kit is not a kit-wave attempt (hand-buil
   - 07:58Z epyc14 containers 1 containers exit=137 (names in ot-deaths.log) lane=? | last: kvleaf-syntest2 exit=137 oth-ubuntu-3729487-1798185113
   - 07:52Z intel3 containers 2 containers exit=137 (names in ot-deaths.log) lane=? | last: lp-tt-1082700 exit=137 oth-ubuntu-1057569-1798185074
+- 2026-12-25 00:08 PST FLEET-FIX HOST TABLE 08:08Z (from ot-run --status; read before submitting: existing lane folders only on DRAINING hosts; no kits/binds/routes on intel2 until its scratch2 > 200 GB)
+  | host | admits memory | waiters | scratch2 | new folders |
+  |---|---|---|---|---|
+  | intel2 | 121 GB | 3 (180 GB, oldest 0.2 h) | 107 GB free | new job folders REFUSED (DRAINING) |
+  | epyc7 | 319 GB | 0 | 194 GB free | new folders ok |
+  | epyc8 | 257 GB | 0 | 108 GB free | new folders ok |
+  | epyc9 | 127 GB | 3 (250 GB, oldest 0.1 h) | 177 GB free | new folders ok |
+  | epyc10 | 305 GB | 0 | 111 GB free | new job folders REFUSED (DRAINING) |
+  | epyc13 | refused | - | - | epyc13 REFUSED (scratch disk /srv/opentallas-scratch has 64 GB free < floor 80 GB  |
+  | epyc14 | 139 GB | 8 (488 GB, oldest 0.1 h) | 123 GB free | new folders ok |
+  | intel3 | refused | - | - | intel3 REFUSED (scratch disk /srv/opentallas-scratch has 92 GB free < floor 100 GB  |
