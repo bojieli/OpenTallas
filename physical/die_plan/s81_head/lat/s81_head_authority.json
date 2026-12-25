@@ -2,9 +2,9 @@
  "schema": "opentallas.s81_head.sched_authority.v1",
  "generated_by": "tools/s81_head/head_sched_authority.py gen; do not edit",
  "plan": {
-  "event": "head_rp21z20NF15f_r18w14a_1130",
-  "plan_sha256": "24ed59fea755d023de44bec76a3a61a2af34f73bb058298da4c9d63d9ffe5a56",
-  "sidecar_sha256": "b9272a9184e7eae540fbda1aea28d6bcb9439cbf9f908d7bf7ec184bf15cfeff",
+  "event": "autoloop-lag",
+  "plan_sha256": "317c6ad6d6000fffb24b548e3aa70d6368051e3997013a93a0d98a9e7c249c1c",
+  "sidecar_sha256": "c2ed74acfee87fcb0dab86b11ef392342c40d5de6d5bb0259d2cc746bd8bb3ff",
   "period_ps": 833
  },
  "lanes": {
@@ -42,7 +42,7 @@
   "chW0_o7": 4,
   "chW0_o8": 4,
   "chW0_o9": 4,
-  "chW0_t": 16,
+  "chW0_t": 17,
   "chW0_b0": 5,
   "chW0_b1": 5,
   "chW0_b2": 5,
@@ -289,20 +289,20 @@
   "sp_x1": 11,
   "sp_b1": 10,
   "sp_x2": 12,
-  "sp_b2": 9,
+  "sp_b2": 10,
   "sp_x3": 11,
-  "sp_b3": 9,
-  "sp_x4": 9,
+  "sp_b3": 10,
+  "sp_x4": 10,
   "sp_b4": 12,
-  "sp_x5": 9,
+  "sp_x5": 10,
   "sp_b5": 11,
-  "host_tx": 58,
-  "host_rx": 58,
-  "m0S_tx": 75,
-  "m0S_rx": 82,
-  "m7S_tx": 69,
-  "m7S_rx": 73,
-  "m7N_tx": 15,
+  "host_tx": 60,
+  "host_rx": 60,
+  "m0S_tx": 78,
+  "m0S_rx": 84,
+  "m7S_tx": 72,
+  "m7S_rx": 75,
+  "m7N_tx": 16,
   "m7N_rx": 21,
   "kd": 5,
   "ku": 6,
@@ -344,7 +344,7 @@
   "L5": 2
  },
  "lane_count": 334,
- "lanes_sha256": "161e64634bfbdf25e78098bbb361481e889fa800d44d0ebcd2f2d747ff4c546d",
+ "lanes_sha256": "7851de3ecfe86406a2f3c3944fa13d5da18a6c2b05e6627e86f21bb73f67644f",
  "adder_skew_sk": 11,
  "live_contents": {
   "hd_ctl": {
@@ -421,7 +421,8 @@
      "KQ": 2,
      "KR": 0,
      "RA": 0,
-     "RV": 1
+     "RV": 1,
+     "LKP": 1
     }
    },
    "u_rg3": {
@@ -437,7 +438,8 @@
      "KQ": 3,
      "KR": 2,
      "RA": 0,
-     "RV": 1
+     "RV": 1,
+     "LKP": 1
     }
    }
   },
@@ -562,7 +564,7 @@
     "coll_EN0_u",
     "m7N_rx"
    ],
-   "on_die_cycles": 49
+   "on_die_cycles": 50
   },
   {
    "out_link": "EN1",
@@ -573,7 +575,7 @@
     "coll_EN1_u",
     "m7N_rx"
    ],
-   "on_die_cycles": 83
+   "on_die_cycles": 84
   },
   {
    "out_link": "ES0",
@@ -584,7 +586,7 @@
     "coll_WS0_u",
     "m0S_rx"
    ],
-   "on_die_cycles": 164
+   "on_die_cycles": 169
   },
   {
    "out_link": "ES1",
@@ -595,7 +597,7 @@
     "coll_WS1_u",
     "m0S_rx"
    ],
-   "on_die_cycles": 198
+   "on_die_cycles": 203
   },
   {
    "out_link": "WS0",
@@ -606,7 +608,7 @@
     "coll_ES0_u",
     "m7S_rx"
    ],
-   "on_die_cycles": 161
+   "on_die_cycles": 166
   },
   {
    "out_link": "WS1",
@@ -617,23 +619,23 @@
     "coll_ES1_u",
     "m7S_rx"
    ],
-   "on_die_cycles": 195
+   "on_die_cycles": 200
   }
  ],
- "mesh_worst_on_die_cycles": 198,
+ "mesh_worst_on_die_cycles": 203,
  "spine_lane_cycles_by_row": {
   "row0E": 134,
-  "row0W": 137,
+  "row0W": 138,
   "row1E": 154,
   "row1W": 157,
-  "row2E": 176,
-  "row2W": 179,
-  "row3E": 196,
-  "row3W": 199,
-  "row4E": 217,
-  "row4W": 220,
-  "row5E": 237,
-  "row5W": 240
+  "row2E": 177,
+  "row2W": 180,
+  "row3E": 198,
+  "row3W": 201,
+  "row4E": 220,
+  "row4W": 223,
+  "row5E": 241,
+  "row5W": 244
  },
- "spine_lane_cycles_worst": 240
+ "spine_lane_cycles_worst": 244
 }
