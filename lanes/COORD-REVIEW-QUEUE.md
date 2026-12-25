@@ -106779,3 +106779,4 @@ intel3: ok
 - 2026-12-24 23:20 PST DISK-WARN epyc7 /srv/opentallas-scratch2: only 146 GB free (warning steps 150/100/75 GB, alert floor 50 GB) (cron disk_rate.py; read-only)
 - OPS-LANE 23:20 PST trend: epyc10 scratch2 105570 MB (floor 50 GB), epyc14 scratch2 225668 MB (floor 150 GB).
 - OPS-LANE 23:20 PST trend: intel3 scratch2 133252 MB.
+- 2026-12-24 23:21 PST DISK-WARN epyc13 /srv/opentallas-scratch2: only 95 GB free (warning steps 150/100/75 GB, alert floor 50 GB) (cron disk_rate.py; read-only)
