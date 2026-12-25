@@ -85044,3 +85044,5 @@ intel3: ok
   | epyc13 | 0 GB | 0 | 281 GB free | new folders ok |
   | epyc14 | 355 GB | 0 | 89 GB free | new job folders REFUSED (DRAINING) |
   | intel3 | refused | - | - | intel3 REFUSED (scratch disk /srv/opentallas-scratch has 93 GB free < floor 100 GB  |
+- 2026-12-25 08:51 PST DISK-WARN epyc14 /srv/opentallas-scratch2: only 97 GB free (warning steps 150/100/75 GB, alert floor 50 GB) (cron disk_rate.py; read-only)
+- 2026-12-25 08:51 PST DIED [hub-coord] ot-run oth-ubuntu-3763815-1798185116 on tolerant-swine: rc=1 after 32378 s, ended 08:51:28, log /srv/opentallas-scratch2/claude/hub-coord/lanes/evidence/OPEN-BOARD/S81-COL-1225/run/col_h10_r0_p4__t1__pvd8c0565f.route.log, cmd: --mem 100 --threads 16 --disk 40 --dir /srv/opentallas-scratch2/claude/S81-COL-WAVE/w/col_h10_r0_p4__t1__pvd8c0565f --hosts epyc8 -- env OT_ | class=DESIGN-FAIL cause=HEARTBEAT 1800s log=/srv/opentallas-scratch2/claude/S81-COL-WAVE/w/col_h10_r0_p4__t1__pvd8c0565f/kit/s2/eco/so
