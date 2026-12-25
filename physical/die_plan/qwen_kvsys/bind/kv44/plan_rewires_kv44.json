@@ -29365,37 +29365,37 @@
    ]
   },
   "astk_aq_order": {
-   "note": "KV-HUB-HGI 12-25: the fan sends aq = {start, T 14, layer 6, q valid, beat 6, data 512} (top bit first), the stack control reads {data 512, beat 6, q valid, layer 6, T 14, start}. Wiring only: same registers, same pins. Found by KV-HG: 0 of 8 stack starts arrive without it, 8 of 8 with it.",
+   "note": "KV-HUB-HGI 12-25: the fan sends aq = {start, T 14, layer 6, q valid, beat 6, data 512} (top bit first), the stack control reads {data 512, beat 6, q valid, layer 6, T 14, start}. Wiring only: same registers, same pins. Found by KV-HG: 0 of 8 stack starts arrive without it, 8 of 8 with it. The sinks are the composed stacks (composition_heads_astk_pv_1103_kst2.json.gz): bind composes before it rewires.",
    "removed": [
     {
      "s": "seq__g_fan_0__u_fan",
      "sp": "aq",
-     "d": "astk_WS__u_strip_u_strip_u_ctl",
-     "dp": "aq",
+     "d": "native_composite_hub_Wo_astk_WS",
+     "dp": "u_strip_u_strip_u_ctl__aq",
      "bits": 540,
      "n": 1
     },
     {
      "s": "seq__g_fan_1__u_fan",
      "sp": "aq",
-     "d": "astk_WN__u_strip_u_strip_u_ctl",
-     "dp": "aq",
+     "d": "native_composite_hub_Wo_astk_WN",
+     "dp": "u_strip_u_strip_u_ctl__aq",
      "bits": 540,
      "n": 1
     },
     {
      "s": "seq__g_fan_2__u_fan",
      "sp": "aq",
-     "d": "astk_ES__u_strip_u_strip_u_ctl",
-     "dp": "aq",
+     "d": "native_composite_hub_Eo_astk_ES",
+     "dp": "u_strip_u_strip_u_ctl__aq",
      "bits": 540,
      "n": 1
     },
     {
      "s": "seq__g_fan_3__u_fan",
      "sp": "aq",
-     "d": "astk_EN__u_strip_u_strip_u_ctl",
-     "dp": "aq",
+     "d": "native_composite_hub_Eo_astk_EN",
+     "dp": "u_strip_u_strip_u_ctl__aq",
      "bits": 540,
      "n": 1
     }
@@ -29404,8 +29404,8 @@
     {
      "s": "seq__g_fan_0__u_fan",
      "sp": "aq",
-     "d": "astk_WS__u_strip_u_strip_u_ctl",
-     "dp": "aq",
+     "d": "native_composite_hub_Wo_astk_WS",
+     "dp": "u_strip_u_strip_u_ctl__aq",
      "bits": 540,
      "n": 1,
      "bit_order": [
@@ -29438,8 +29438,8 @@
     {
      "s": "seq__g_fan_1__u_fan",
      "sp": "aq",
-     "d": "astk_WN__u_strip_u_strip_u_ctl",
-     "dp": "aq",
+     "d": "native_composite_hub_Wo_astk_WN",
+     "dp": "u_strip_u_strip_u_ctl__aq",
      "bits": 540,
      "n": 1,
      "bit_order": [
@@ -29472,8 +29472,8 @@
     {
      "s": "seq__g_fan_2__u_fan",
      "sp": "aq",
-     "d": "astk_ES__u_strip_u_strip_u_ctl",
-     "dp": "aq",
+     "d": "native_composite_hub_Eo_astk_ES",
+     "dp": "u_strip_u_strip_u_ctl__aq",
      "bits": 540,
      "n": 1,
      "bit_order": [
@@ -29506,8 +29506,8 @@
     {
      "s": "seq__g_fan_3__u_fan",
      "sp": "aq",
-     "d": "astk_EN__u_strip_u_strip_u_ctl",
-     "dp": "aq",
+     "d": "native_composite_hub_Eo_astk_EN",
+     "dp": "u_strip_u_strip_u_ctl__aq",
      "bits": 540,
      "n": 1,
      "bit_order": [
