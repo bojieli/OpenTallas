@@ -349,3 +349,20 @@ def test_a_record_of_a_host_that_was_not_scanned_is_not_gone_it_stays_under_revi
 def test_a_record_of_a_scanned_host_that_is_missing_is_still_fatal():
     new, fatal = R.review_drops(old_cache(), new_cache(retired=HELD[1:], scanned=["host"]), acks=set(), today="2026-12-24")
     assert len(fatal) == 1 and "database missing" in fatal[0]
+
+
+def test_equal_generated_stamps_publish_the_new_scan(tmp_path, monkeypatch):
+    """REVIEW-R26 guard is `have <= new`: the SAME stamp is not older, so the fresh scan replaces the cache (a `<` would keep the stale one forever)."""
+    kept = dict(generated=5.0, plans=dict(p=plan(("k1",))), errors=[], marker="old")
+    cache = steer(monkeypatch, tmp_path, kept, lambda *a, **k: dict(generated=5.0, plans=dict(p=plan(("k1", "k2"))), errors=[], marker="new"))
+    monkeypatch.setattr(R, "REFRESH_S", 0)
+    got, err = R.load(force=True)
+    assert got["marker"] == "new", err
+    assert json.loads(cache.read_text())["marker"] == "new"
+
+
+def test_a_record_found_in_the_new_set_is_checked_even_when_its_host_was_not_scanned():
+    """the host list says 'not read', yet the record is in the new set (e.g. the git/signed-store copy): the database-sha guard must still judge it, not wave it through as 'unseen'."""
+    changed = [dict(name="b", top="b", scan_host="host", path="/r/b/signoff.json", odb_sha="b" * 64)]
+    new, fatal = R.review_drops(old_cache(), new_cache(recs=changed, retired=HELD[1:], scanned=["origin/main"]), acks=set(), today="2026-12-24")
+    assert len(fatal) == 1 and "another database sha" in fatal[0] and "no publish" in fatal[0]
