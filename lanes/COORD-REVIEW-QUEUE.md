@@ -106267,3 +106267,5 @@ intel3: ok
 - 21:01 DIE-QC epyc14 scratch2 free 343 GB, falling -267 GB/h, floor ETA n/a (not falling) h; exported 2004 tiles, region.odb deleted 1164
 - 2026-12-24 21:01 PST RENDER [SMELL-WATCH -> KV-INT-R3, COORD; cc KV-INT-R3] 1 checkpoint render(s) started: kv3_pv_v3e GRT on epyc14: epyc14:/srv/opentallas-scratch2/claude/KV-PV-REBUILD/pvkit_1224/kv3_pv_v3e_sp/c5_v3e_sp/gen/kv3_pv_v3e/vis_review/grt-1224-2100PST (floorplan.png, density.png, SMELL.txt with the GRT per-layer overflow, written when the job ends; render.log there). Launch your own Fable/Opus review (OWNER 04:5x: self-launched, no central queue; lanes/VIS-QUEUE.tsv is a log). Not in the existing tool: congestion heatmap; the post-place kit (post_place_review.py) adds RUDY, flight lines, macro/PG overlay.
   [redirect] KV-INT-R3 -> COORD (dead lane per LIVE-LANES.tsv; die integrator)
+- 2026-12-24 21:01 PST FLEET-FIX -> COORD NEW FAILED KIT(S) 05:01Z (read-only watch; owner lane in column; no restart by me):
+  - 04:47Z epyc9 marker NEXT_ITERATION.json S81-LEAF-CLS/ot_s81sl_leaf__t4__552db020076f/kit lane=S81-* | }

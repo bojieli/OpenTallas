@@ -5161,3 +5161,5 @@
   - 04:33Z epyc9 containers 5 containers exit=137 (names in ot-deaths.log) lane=? | last: otc-2724435-24859 exit=137 oth-ubuntu-2682051-1798172614
   - 04:33Z intel3 containers 3 containers exit=137 (names in ot-deaths.log) lane=? | last: dpkit-kv3_pv_v3n-3756816 exit=137 oth-ubuntu-3755706-1798154216
 - 2026-12-24 20:50 PST FLEET-FIX [FLEET-FIX -> COORD] epyc10 watch 04:50Z: MemAvailable 234 GB; containers HEAD merged DRC 0.0 GB (declared 120), pvec137455 0.0 GB (declared 64, class peak 195). No new job over 32 GB on epyc10 (COORD).
+- 2026-12-24 21:01 PST FLEET-FIX -> COORD NEW FAILED KIT(S) 05:01Z (read-only watch; owner lane in column; no restart by me):
+  - 04:47Z epyc9 marker NEXT_ITERATION.json S81-LEAF-CLS/ot_s81sl_leaf__t4__552db020076f/kit lane=S81-* | }
