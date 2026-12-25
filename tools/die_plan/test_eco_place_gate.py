@@ -122,8 +122,38 @@ def test_without_existing_list_only_placement_is_checked():
     assert rc == 0 and "power/ground check of new cells skipped" in out and "ECO PLACE GATE OK (t_noex)" in out, out
 
 
+# Files outside this PR (the wired scripts, mk_hold_qc.sh, helper_overlay.py, the LEFT_OUT scripts ...) may be absent from a PARTIAL checkout.
+# KNOWN = every repo path this file reads; they are committed on main.
+KNOWN = set(WIRED) | set(LEFT_OUT) | {
+    "physical/die_plan/qwen_compute/cores/legacy/mk_hold_qc.sh", "physical/die_plan/qwen_compute/cores/legacy/run_hold.sh", "tools/closure_loop/helper_overlay.py",
+    "tools/closure_loop/hold_eco.sh", "physical/hbm_accel_die_views/common/hold_eco.sh", "physical/hbm_accel_die_views/common/view_hold_eco.sh",
+    "tools/die_plan/eco_place_gate.tcl"}
+
+
+def read_repo_file(rel, root=ROOT, known=None):
+    """text of a repo file: (1) the working-tree file; (2) else `git show HEAD:<rel>` of the repo at `root`; (3) else, ONLY when git itself is
+    unavailable there and `rel` is in the committed list `known`, skip THAT test with a named reason.  A file git says does not exist, or a path
+    nobody committed, FAILS."""
+    known = KNOWN if known is None else known
+    p = Path(root) / rel
+    if p.is_file():
+        return p.read_text()
+    try:
+        g = subprocess.run(["git", "-C", str(root), "show", "HEAD:" + rel], capture_output=True, text=True)
+        usable = subprocess.run(["git", "-C", str(root), "rev-parse", "--verify", "HEAD"], capture_output=True, text=True).returncode == 0
+    except OSError:
+        g, usable = None, False
+    if g is not None and g.returncode == 0:
+        return g.stdout
+    if usable:
+        raise AssertionError("%s is neither in the working tree nor in git HEAD: the file is really missing" % rel)
+    if rel in known:
+        pytest.skip("%s is committed on main but absent from this partial checkout, and git is unavailable here" % rel)
+    raise AssertionError("%s is absent and is not a committed path this test knows" % rel)
+
+
 def _text(f):
-    return (ROOT / f).read_text()
+    return read_repo_file(f)
 
 
 @pytest.mark.parametrize("f", WIRED)
@@ -198,7 +228,7 @@ def test_loader_honours_OT_ECO_GATE_TCL():
 
 # ---- copiers: everything that stages / reads a gated script brings the gate along
 def test_helper_overlay_ships_the_gate_next_to_hold_eco_tcl():
-    src = (ROOT / "tools/closure_loop/helper_overlay.py").read_text()
+    src = _text("tools/closure_loop/helper_overlay.py")
     m = re.search(r"^HELPERS = \((.*?)\n\n", src, re.S | re.M)
     helpers = re.findall(r'"([^"]+)"', m.group(1))
     assert "hold_eco.tcl" in helpers and "../die_plan/eco_place_gate.tcl" in helpers
@@ -210,6 +240,10 @@ def test_helper_overlay_ships_the_gate_next_to_hold_eco_tcl():
 @pytest.mark.skipif(shutil.which("rsync") is None, reason="no rsync")
 def test_mk_hold_qc_stages_the_gate_next_to_hold_1s():
     mk = ROOT / "physical/die_plan/qwen_compute/cores/legacy/mk_hold_qc.sh"
+    need = [mk, mk.parent / "hold_1s.tcl"] + [ROOT / "tools/die_plan" / n for n in ("clk_freeze.tcl", "clk_dump_db.tcl", "clk_geom_diff.py", "clk_freeze_check.sh", "clk_geom_cover.py")]
+    missing = [str(x.relative_to(ROOT)) for x in need if not x.is_file()]
+    if missing:   # the script is RUN here, so it must be in the working tree
+        pytest.skip("partial checkout: %s absent from the working tree (committed on main); mk_hold_qc.sh cannot be executed" % missing)
     with tempfile.TemporaryDirectory() as d:
         d = Path(d)
         k = d / "kit"; base = k / "run/results/asap7/nick/base"
@@ -240,3 +274,49 @@ def test_every_reader_of_a_gated_script_is_handled():
             assert needle in _text(f), f
     for f in LEFT_OUT:
         assert "ot_eco_place_gate" not in _text(f), f
+
+
+# ---- read_repo_file: the three cases (present / git-only / really missing) and the two no-git cases
+def _git_repo(d, files, remove=()):
+    d = Path(d)
+    subprocess.run(["git", "init", "-q", str(d)], check=True)
+    for rel, txt in files.items():
+        (d / rel).parent.mkdir(parents=True, exist_ok=True); (d / rel).write_text(txt)
+    subprocess.run(["git", "-C", str(d), "add", "-A"], check=True)
+    subprocess.run(["git", "-C", str(d), "-c", "user.name=t", "-c", "user.email=t@t", "commit", "-q", "-m", "x"], check=True)
+    for rel in remove:
+        (d / rel).unlink()
+    return d
+
+
+def test_read_repo_file_present_in_the_working_tree():
+    with tempfile.TemporaryDirectory() as d:
+        (Path(d) / "a.tcl").write_text("WT")
+        assert read_repo_file("a.tcl", root=d, known=set()) == "WT"
+
+
+def test_read_repo_file_git_only_is_read_via_git():
+    with tempfile.TemporaryDirectory() as d:
+        d = _git_repo(d, {"p/b.tcl": "FROM_GIT"}, remove=["p/b.tcl"])
+        assert read_repo_file("p/b.tcl", root=d, known=set()) == "FROM_GIT"
+
+
+def test_read_repo_file_really_missing_fails():
+    with tempfile.TemporaryDirectory() as d:
+        d = _git_repo(d, {"p/b.tcl": "x"})
+        with pytest.raises(AssertionError, match="really missing"):
+            read_repo_file("p/gone.tcl", root=d, known={"p/gone.tcl"})   # git works and does not have it: FAIL even if the test 'knows' the name
+
+
+def test_read_repo_file_no_git_known_path_skips_with_named_reason_unknown_path_fails():
+    with tempfile.TemporaryDirectory() as d:    # a plain dir, not a git repo
+        old = os.environ.get("GIT_CEILING_DIRECTORIES"); os.environ["GIT_CEILING_DIRECTORIES"] = str(Path(d).parent)
+        try:
+            with pytest.raises(BaseException) as ei:
+                read_repo_file("physical/x.tcl", root=d, known={"physical/x.tcl"})
+            assert type(ei.value).__name__ == "Skipped" and "absent from this partial checkout" in str(ei.value) and "physical/x.tcl" in str(ei.value)
+            with pytest.raises(AssertionError, match="not a committed path"):
+                read_repo_file("physical/other.tcl", root=d, known={"physical/x.tcl"})
+        finally:
+            if old is None: os.environ.pop("GIT_CEILING_DIRECTORIES")
+            else: os.environ["GIT_CEILING_DIRECTORIES"] = old
