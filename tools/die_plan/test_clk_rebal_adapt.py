@@ -1,0 +1,39 @@
+#!/usr/bin/env python3
+"""CLK-REBAL adapter test: writes the SINKLAT files, chains the existing post-CTS hook, patches the balancer, never writes through a hardlink."""
+import json, os, shutil, sys, tempfile, unittest
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import clk_rebal_adapt as A
+REF = os.path.join(os.path.dirname(os.path.abspath(__file__)), "clk_rebal_ref")
+
+class T(unittest.TestCase):
+    def setUp(self):
+        self.d = tempfile.mkdtemp(); src = os.path.join(self.d, "src"); os.makedirs(src)
+        ref = open(REF + "/subtree_balance.tcl").read().splitlines(True)
+        i = [n for n, l in enumerate(ref) if 'string match "sinklat_*"' in l][0]
+        open(src + "/subtree_balance.tcl", "w").write("".join(ref[:i] + ref[i + 7:]))   # a kit balancer without the hunk
+        open(src + "/config.mk", "w").write("export DESIGN_NAME = x\nexport POST_CTS_TCL = /work/cts_post.tcl\n")
+        self.K = os.path.join(self.d, "k"); shutil.copytree(src, self.K, copy_function=os.link)   # hardlink copy like the adapter's cp -al
+        self.src = src
+        self.g = os.path.join(self.d, "g.json")
+        json.dump([{"name": "rb60", "delay_ps": 60.0, "tol_ps": 6.0, "corner": "ff", "sinks": "^(a)$"}], open(self.g, "w"))
+    def tearDown(self): shutil.rmtree(self.d)
+    def test_writes_and_chains(self):
+        prev = A.adapt(self.K, self.g, REF)
+        self.assertEqual(prev, "/work/cts_post.tcl")
+        self.assertIn("rb60\t60\t6\tff\tsinks\t^(a)$", open(self.K + "/sink_latency.txt").read())
+        hook = open(self.K + "/post_cts_sinklat.tcl").read()
+        self.assertLess(hook.index("source {/work/cts_post.tcl}"), hook.index("source /work/sink_latency.tcl"))
+        cfg = open(self.K + "/config.mk").read()
+        self.assertIn("override export POST_CTS_TCL = /work/post_cts_sinklat.tcl", cfg); self.assertIn("OT_SINKLAT_FILE", cfg)
+        self.assertIn("sinklat_*", open(self.K + "/subtree_balance.tcl").read())
+        self.assertTrue(os.path.getsize(self.K + "/sink_latency.tcl") > 1000)
+    def test_source_kit_untouched(self):
+        A.adapt(self.K, self.g, REF)
+        self.assertNotIn("sinklat", open(self.src + "/config.mk").read().lower())
+        self.assertNotIn("sinklat_*", open(self.src + "/subtree_balance.tcl").read())
+    def test_failing_control_no_anchor(self):
+        open(self.K + "/subtree_balance.tcl.x", "w").write("")
+        os.replace(self.K + "/subtree_balance.tcl.x", self.K + "/subtree_balance.tcl")      # an unrelated balancer: the patch must refuse, not guess
+        with self.assertRaises(AssertionError): A.adapt(self.K, self.g, REF)
+
+if __name__ == "__main__": unittest.main()

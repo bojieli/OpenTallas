@@ -1,0 +1,45 @@
+{
+ "schema": "opentallas.kv.pair_recipe.v1",
+ "record": "results/rtl/kv_boot_r5f_ld_1204 (pair image = results/rtl/kv_img_mu833_1203_onet)",
+ "T": 293439,
+ "clock_hz": 1200000000.0,
+ "env": {
+  "CST": "7,7,7,8,8,8",
+  "OT_KV_HEAD_PREP_EDGES": "21",
+  "OT_KV_CAL_OFS": "-7",
+  "OT_KV_LINK_PHY": "6",
+  "OT_KV_COMPUTE_RECORD_TXD": "18",
+  "OT_KV_MU_FRAME_F": "5",
+  "OT_KV_MU_LINK_WINDOWS": "1",
+  "OT_KV_LD_PER_GROUP": "1",
+  "OT_KV_ROPE_OVL": "1",
+  "OT_KV_CORE_SPLITS": "/srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/kv_r6_refloor_1204/physical/die_plan/qwen_kvsys/plan_of_record/asbuilt_a5t9_g6_static_io_pc_pv_1126_ace5b3.json"
+ },
+ "token_gate": "results/rtl/kv_img_mu833_1025/token_gate.sh",
+ "nc32_face": {
+  "path": "nc32_face_558fba7b5.sv",
+  "sha256": "37fdd736c08587103975f64222617695399f9c7c7c564fc230b8592468f95c92"
+ },
+ "compiler_root": null,
+ "compiler_cone": [
+  "tools",
+  "rtl",
+  "physical/common_flow",
+  "physical/die_plan/qwen_common",
+  "physical/die_plan/qwen_kvsys",
+  "physical/asap7_memory_macros",
+  "physical/asap7_memory_macros_v2",
+  "results/arch/kv_fault_reset_1019",
+  "results/arch/qwen_kv_die",
+  "results/arch/qwen_kv_static_programme_1017",
+  "results/arch/qwen_split_1014",
+  "results/arch/qwen_split_compute_1014",
+  "results/rtl/kv_boot_r5f_ld_1204",
+  "results/rtl/kv_img_mu833_1025",
+  "results/rtl/kv_img_mu833_1203_onet",
+  "results/rtl/mu_qwen_1018",
+  "results/rtl/native_boot_abi_1713",
+  "results/rtl/native_die_cfg_contract_1713",
+  "results/rtl/qwen_layer_tput_1018"
+ ]
+}

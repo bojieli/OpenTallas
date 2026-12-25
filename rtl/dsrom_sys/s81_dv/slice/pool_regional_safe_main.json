@@ -1,0 +1,21 @@
+{
+  "variant": "main",
+  "base": "rtl/dsrom_sys/s81_dv/slice/pool_safe_main.sv",
+  "base_sha256": "15cf72e250935f37bcd7a9357678db1f221bd6b4b7bd5fb622c57817291eea9e",
+  "land_sha256": "3b33fb6f14752a7f0e71bfbaff5d127d4e091e1503774fdfede70da829cf7662",
+  "generated_sha256": "de4bce0d55fd017ee25a0b18a4795d62225e848359ff22ab0d5071e41172b572",
+  "clock_ports": {
+    "control": "clk",
+    "lanes": "ck_l[7:0]"
+  },
+  "ring": {
+    "D": 4,
+    "K": 1,
+    "chunk_bits": 8,
+    "in_bits": 35,
+    "out_bits": 66
+  },
+  "added_command_edges": 4,
+  "arithmetic_edges_added": 0,
+  "qualification": "UNQUALIFIED until numerical (positive + swap_kv) and native census on this file"
+}

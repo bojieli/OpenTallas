@@ -1,0 +1,215 @@
+{
+ "die": "S81",
+ "exact": {
+  "bench_off": [
+   "env",
+   "MASTER=col_h9",
+   "STATIONS=u_t0",
+   "TWIN_DIR=results/autoloop_exact_fixture/s81_col_h9_u_t0/out/bench",
+   "MUT_ONE=u_t0.xa",
+   "MUT_NOPAY=u_t0.xa,u_t0.xb,u_t0.cc",
+   "bash",
+   "tools/s81_dv/frame_station_stage_bench.sh",
+   "seam",
+   "base",
+   "results/autoloop_exact_fixture/s81_col_h9_u_t0/out/bench_out"
+  ],
+  "bench_on": [
+   "env",
+   "MASTER=col_h9",
+   "STATIONS=u_t0",
+   "TWIN_DIR=results/autoloop_exact_fixture/s81_col_h9_u_t0/out/bench",
+   "MUT_ONE=u_t0.xa",
+   "MUT_NOPAY=u_t0.xa,u_t0.xb,u_t0.cc",
+   "bash",
+   "tools/s81_dv/frame_station_stage_bench.sh",
+   "lock",
+   "stg",
+   "results/autoloop_exact_fixture/s81_col_h9_u_t0/out/bench_out"
+  ],
+  "lag_table": "results/autoloop_exact_fixture/s81_col_h9_u_t0/out/twin/col_h9_schedule.json",
+  "mutations": [
+   {
+    "argv": [
+     "env",
+     "MASTER=col_h9",
+     "STATIONS=u_t0",
+     "TWIN_DIR=results/autoloop_exact_fixture/s81_col_h9_u_t0/out/bench",
+     "MUT_ONE=u_t0.xa",
+     "MUT_NOPAY=u_t0.xa,u_t0.xb,u_t0.cc",
+     "bash",
+     "tools/s81_dv/frame_station_stage_bench.sh",
+     "lock",
+     "xaonly",
+     "results/autoloop_exact_fixture/s81_col_h9_u_t0/out/bench_out"
+    ],
+    "expect": "FAIL",
+    "name": "one-port-only"
+   },
+   {
+    "argv": [
+     "env",
+     "MASTER=col_h9",
+     "STATIONS=u_t0",
+     "TWIN_DIR=results/autoloop_exact_fixture/s81_col_h9_u_t0/out/bench",
+     "MUT_ONE=u_t0.xa",
+     "MUT_NOPAY=u_t0.xa,u_t0.xb,u_t0.cc",
+     "bash",
+     "tools/s81_dv/frame_station_stage_bench.sh",
+     "lock",
+     "nopay",
+     "results/autoloop_exact_fixture/s81_col_h9_u_t0/out/bench_out"
+    ],
+    "expect": "FAIL",
+    "name": "payload-omitted"
+   },
+   {
+    "argv": [
+     "env",
+     "MASTER=col_h9",
+     "STATIONS=u_t0",
+     "TWIN_DIR=results/autoloop_exact_fixture/s81_col_h9_u_t0/out/bench",
+     "MUT_ONE=u_t0.xa",
+     "MUT_NOPAY=u_t0.xa,u_t0.xb,u_t0.cc",
+     "bash",
+     "tools/s81_dv/frame_station_stage_bench.sh",
+     "seam",
+     "stale",
+     "results/autoloop_exact_fixture/s81_col_h9_u_t0/out/bench_out"
+    ],
+    "expect": "FAIL",
+    "name": "stale-calendar"
+   }
+  ],
+  "x_bench_on_framed": [
+   "env",
+   "MASTER=col_h9",
+   "STATIONS=u_t0",
+   "TWIN_DIR=results/autoloop_exact_fixture/s81_col_h9_u_t0/out/bench",
+   "MUT_ONE=u_t0.xa",
+   "MUT_NOPAY=u_t0.xa,u_t0.xb,u_t0.cc",
+   "bash",
+   "tools/s81_dv/frame_station_stage_bench.sh",
+   "seam",
+   "stg",
+   "results/autoloop_exact_fixture/s81_col_h9_u_t0/out/bench_out"
+  ],
+  "x_prep": [
+   "env",
+   "MASTER=col_h9",
+   "STATIONS=u_t0",
+   "TWIN_DIR=results/autoloop_exact_fixture/s81_col_h9_u_t0/out/bench",
+   "MUT_ONE=u_t0.xa",
+   "MUT_NOPAY=u_t0.xa,u_t0.xb,u_t0.cc",
+   "bash",
+   "tools/s81_dv/frame_station_stage_bench.sh",
+   "prep",
+   "results/autoloop_exact_fixture/s81_col_h9_u_t0/out/bench_out"
+  ],
+  "x_prepare": [
+   [
+    "{python}",
+    "tools/autoloop/adapters/s81_col.py",
+    "apply",
+    "--request",
+    "tools/autoloop/fixtures/s81_col_h9_u_t0/cut_request.json",
+    "--out",
+    "results/autoloop_exact_fixture/s81_col_h9_u_t0/out",
+    "--no-lag-table"
+   ]
+  ],
+  "x_lag_v1": "tools/autoloop/fixtures/s81_col_h9_u_t0/lag.json"
+ },
+ "iter": 0,
+ "new_plan": "results/autoloop_exact_fixture/s81_col_h9_u_t0/out/col_h9_l4_lp_plan_kit.sv",
+ "outputs": [
+  {
+   "path": "rtl/dsrom_sys/s81_dv/frame_lp/plan/col_h9_l4_lp_plan_kit.sv",
+   "sha_after": "8c02ce26138e",
+   "sha_before": "79bc4993f619"
+  }
+ ],
+ "rebuild": {
+  "spec": "bash tools/autoloop/adapters/s81_col_rebuild.sh col_h9_r0_p4__t1__cl8ef405e8__pv91095415 results/autoloop_exact_fixture/s81_col_h9_u_t0/out/col_h9_l4_lp_plan_kit.sv",
+  "types": [
+   "col_h9_r0_p4__t1__cl8ef405e8__pv91095415"
+  ]
+ },
+ "request_sha": "14990b1e9203f1f46c8e262f1cc4c616f629c88a644b599298394ee42f515753",
+ "results": [
+  {
+   "cut": {
+    "bundles": [
+     {
+      "bits": 283,
+      "name": "u_t0.xa"
+     },
+     {
+      "bits": 266,
+      "name": "u_t0.xb"
+     },
+     {
+      "bits": 15,
+      "name": "u_t0.cc"
+     },
+     {
+      "bits": 536,
+      "name": "u_t0__payload.o"
+     }
+    ],
+    "instances": "every instance built from the plan kit of col_h9"
+   },
+   "generator": {
+    "args": [
+     "--master",
+     "col_h9",
+     "--from",
+     "rtl/dsrom_sys/s81_dv/frame_lp/plan/col_h9_l4_lp_plan_kit.sv",
+     "--station-stage",
+     "u_t0",
+     "--twin-dir",
+     "results/autoloop_exact_fixture/s81_col_h9_u_t0/out/twin",
+     "--out",
+     "results/autoloop_exact_fixture/s81_col_h9_u_t0/out/col_h9_l4_lp_plan_kit.sv",
+     "--map",
+     "results/autoloop_exact_fixture/s81_col_h9_u_t0/out/map.json"
+    ],
+    "tool": "tools/s81_dv/frame_band_plan.py"
+   },
+   "id": "r001",
+   "lag": [
+    {
+     "access_cycles": 1,
+     "delta_cycles": 1,
+     "rate": 1,
+     "scope": "frame:col_h9:station:u_t0"
+    }
+   ],
+   "price": {
+    "basis": "DERIVED",
+    "tok_s_pct": -0.03
+   },
+   "reason": "whole column word of station u_t0 (base + payload forward outputs)",
+   "status": "WIDENED",
+   "x_emission_delta": {
+    "e0": 1,
+    "e1": 1,
+    "e10": 1,
+    "e11": 1,
+    "e12": 1,
+    "e13": 1,
+    "e14": 1,
+    "e2": 1,
+    "e3": 1,
+    "e4": 1,
+    "e5": 1,
+    "e6": 1,
+    "e7": 1,
+    "e8": 1,
+    "e9": 1
+   }
+  }
+ ],
+ "schema": "autoloop.cut_response.v1",
+ "type": "col_h9_r0_p4__t1__cl8ef405e8__pv91095415"
+}

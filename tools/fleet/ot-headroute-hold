@@ -1,0 +1,12 @@
+#!/bin/bash
+# FLEET 12-08: keep room for the HEAD full-die tile route (56 workers x ~16 GB; master 16 x 20 GB on epyc7). "hold" adds a
+# launch hold on a host only if its free memory is short of its worker share + 60 GB; "release" removes those lines.
+F=$HOME/.config/ot-run/held_hosts
+if [ "$1" = release ]; then sed -i '/ FLEET-HEADROUTE /d' $F; echo "$(date -u +%TZ) released"; exit 0; fi
+for x in epyc7:22 epyc9:16 epyc8:10 epyc13:8; do
+  h=${x%:*}; n=${x#*:}; need=$((n * 16 + 60))
+  free=$(timeout 30 ssh -n $h "awk '/MemAvail/{print int(\$2/1048576)}' /proc/meminfo")
+  if [ -n "$free" ] && [ "$free" -ge $((need + 100)) ]; then echo "$h free $free need $need: no hold"; continue; fi
+  grep -q "^$h FLEET-HEADROUTE " $F || echo "$h FLEET-HEADROUTE $(date '+%F %H:%M'): no NEW job until 16:30Z (HEAD die tile route; $n workers, free ${free:-?} GB). Delete this line to release; die jobs: OT_RUN_INCLUDE_HELD=1" >> $F
+  echo "$h held (free ${free:-?}, need $need)"
+done

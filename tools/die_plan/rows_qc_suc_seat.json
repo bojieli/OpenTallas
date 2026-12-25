@@ -1,0 +1,205 @@
+{
+ "sle_su_c": {
+  "inst_taps": [
+   {
+    "port": "d",
+    "sinks": [
+     "u_u_suvm_u_vm8q_u_rsa",
+     "u_u_suvm_u_vm8q_u_rsb"
+    ],
+    "tap": 5
+   },
+   {
+    "port": "d",
+    "sinks": [
+     "u_u_suvm_u_vm8q_u_rsc"
+    ],
+    "tap": 7
+   },
+   {
+    "port": "d",
+    "sinks": [
+     "u_u_suvm_u_vm8q_u_rsl1"
+    ],
+    "tap": 13
+   },
+   {
+    "port": "d",
+    "sinks": [
+     "u_u_suvm_u_vm8q_u_rsbt"
+    ],
+    "tap": 42
+   },
+   {
+    "sinks": [
+     "u_u_red"
+    ],
+    "tap": 50
+   }
+  ],
+  "relay_sites": {
+   "u_u_red.u_core.u_rst_pin_relay_rst_n.g_r.r[0]": [
+    689.588,
+    552.588
+   ],
+   "u_u_red.u_core.u_rst_pin_relay_rst_n.g_r.r[1]": [
+    833.772,
+    658.431
+   ]
+  },
+  "reset_pin_relay": [
+   {
+    "D": 2,
+    "hop_um": 241.0,
+    "inst": "u_u_red.u_core",
+    "lockup": true,
+    "note": "RESET-RELAY-GEN-R2 form N: u_u_red.ic[291] -> hard-core reset pins of u_u_red.u_core",
+    "path_um": 723.0,
+    "ports": [
+     "rst_n"
+    ],
+    "src": "u_u_red.ic[291]"
+   }
+  ]
+ },
+ "slw_su_c__cl19bb38ef": {
+  "inst_taps": [
+   {
+    "port": "d",
+    "sinks": [
+     "u_u_suvm_u_vm8q_u_rsc"
+    ],
+    "tap": 4
+   },
+   {
+    "port": "d",
+    "sinks": [
+     "u_u_suvm_u_vm8q_u_rsb"
+    ],
+    "tap": 11
+   },
+   {
+    "port": "d",
+    "sinks": [
+     "u_u_suvm_u_vm8q_u_rsl1"
+    ],
+    "tap": 12
+   },
+   {
+    "port": "d",
+    "sinks": [
+     "u_u_suvm_u_vm8q_u_rsa"
+    ],
+    "tap": 16
+   },
+   {
+    "port": "d",
+    "sinks": [
+     "u_u_suvm_u_vm8q_u_rsbt"
+    ],
+    "tap": 57
+   },
+   {
+    "port": "d",
+    "sinks": [
+     "u_u_suvm_u_vm8q_u_rsh1"
+    ],
+    "tap": 58
+   }
+  ],
+  "relay_sites": {
+   "u_u_red.u_core.u_rst_pin_relay_rst_n.g_r.r[0]": [
+    793.88,
+    510.948
+   ],
+   "u_u_red.u_core.u_rst_pin_relay_rst_n.g_r.r[1]": [
+    833.772,
+    629.181
+   ]
+  },
+  "reset_pin_relay": [
+   {
+    "D": 2,
+    "hop_um": 218.1,
+    "inst": "u_u_red.u_core",
+    "lockup": true,
+    "note": "RESET-RELAY-GEN-R2 form N: u_u_red.ic[290] -> hard-core reset pins of u_u_red.u_core",
+    "path_um": 654.3,
+    "ports": [
+     "rst_n"
+    ],
+    "src": "u_u_red.ic[290]"
+   }
+  ]
+ },
+ "slw_su_c__cl92142dac": {
+  "inst_taps": [
+   {
+    "port": "d",
+    "sinks": [
+     "u_u_suvm_u_vm8q_u_rsc"
+    ],
+    "tap": 4
+   },
+   {
+    "port": "d",
+    "sinks": [
+     "u_u_suvm_u_vm8q_u_rsb"
+    ],
+    "tap": 11
+   },
+   {
+    "port": "d",
+    "sinks": [
+     "u_u_suvm_u_vm8q_u_rsl1"
+    ],
+    "tap": 12
+   },
+   {
+    "port": "d",
+    "sinks": [
+     "u_u_suvm_u_vm8q_u_rsa"
+    ],
+    "tap": 16
+   },
+   {
+    "port": "d",
+    "sinks": [
+     "u_u_suvm_u_vm8q_u_rsbt"
+    ],
+    "tap": 57
+   },
+   {
+    "port": "d",
+    "sinks": [
+     "u_u_suvm_u_vm8q_u_rsh1"
+    ],
+    "tap": 58
+   }
+  ],
+  "relay_sites": {
+   "u_u_red.u_core.u_rst_pin_relay_rst_n.g_r.r[0]": [
+    793.88,
+    510.948
+   ],
+   "u_u_red.u_core.u_rst_pin_relay_rst_n.g_r.r[1]": [
+    833.772,
+    629.181
+   ]
+  },
+  "reset_pin_relay": [
+   {
+    "D": 2,
+    "hop_um": 218.1,
+    "inst": "u_u_red.u_core",
+    "lockup": true,
+    "note": "RESET-RELAY-GEN-R2 form N: u_u_red.ic[290] -> hard-core reset pins of u_u_red.u_core",
+    "path_um": 654.3,
+    "ports": [
+     "rst_n"
+    ],
+    "src": "u_u_red.ic[290]"
+   }
+  ]
+ }
+}

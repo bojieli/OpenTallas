@@ -1,0 +1,143 @@
+{
+ "schema": "opentallas.qwen_kv.mu_embwin_frame_inputs.v1",
+ "F": 2,
+ "starts": [
+  2003,
+  4006,
+  6009
+ ],
+ "filler_tokens": 1,
+ "kv_image": "results/rtl/kv_img_mu833_1203_vreq/target1.hex",
+ "PHASE": {
+  "PH0": 0,
+  "lo": 625,
+  "hi": 625,
+  "groups": 97,
+  "core_u": 625,
+  "beat_u": 625
+ },
+ "ATT_END": 2036,
+ "emb_wait": {
+  "edges": 1627,
+  "d2d_q": [
+   [
+    2,
+    3
+   ],
+   [
+    12,
+    13
+   ],
+   [
+    188,
+    189
+   ]
+  ],
+  "d2d_o": [
+   [
+    2,
+    4
+   ],
+   [
+    1386,
+    1459
+   ]
+  ],
+  "kv_es": [
+   2,
+   1459
+  ]
+ },
+ "row_arrivals": [
+  1556,
+  1557,
+  1558,
+  1559,
+  1560,
+  1561,
+  1562,
+  1563,
+  1564,
+  1565,
+  1566,
+  1567,
+  1568,
+  1569,
+  1570,
+  1571,
+  1572,
+  1573,
+  1574,
+  1575,
+  1576,
+  1577,
+  1578,
+  1579,
+  1580,
+  1581,
+  1582,
+  1583,
+  1584,
+  1585,
+  1586,
+  1587,
+  1588,
+  1589,
+  1590,
+  1591,
+  1592,
+  1593,
+  1594,
+  1595,
+  1596,
+  1597,
+  1598,
+  1599,
+  1600,
+  1601,
+  1602,
+  1603,
+  1604,
+  1605,
+  1606,
+  1607,
+  1608,
+  1609,
+  1610,
+  1611,
+  1612,
+  1613,
+  1614,
+  1615,
+  1616,
+  1617,
+  1618,
+  1619,
+  1620,
+  1621,
+  1622,
+  1623,
+  1624,
+  1625,
+  1626,
+  1627,
+  1628
+ ],
+ "link_calendar": {
+  "source": "KV-BOOT img_bnd/program/calendar.json of the image of record (epyc7)",
+  "sha256": "12093f5488c5bd85716d97006fbc5b00bc9faddce4a84626a245eb0ffd025a45",
+  "d2d_cal_image_sha256": "806d88ed3a82d0d4fe1af247a3bdd3194ed8b54592e4cd9451a15146549b518e"
+ },
+ "search": {
+  "seed": 1,
+  "tries": 400,
+  "spread": 3000,
+  "note": "kv_frame_search defaults with p[op_latency] = pair link calendar compute op windows"
+ },
+ "op_latency": {
+  "rmsnorm1": 15,
+  "qkv": 483,
+  "qknorm_rope": 101,
+  "attention": 2170
+ }
+}

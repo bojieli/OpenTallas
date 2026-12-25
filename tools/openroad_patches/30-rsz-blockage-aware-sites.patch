@@ -1,0 +1,198 @@
+--- a/src/rsz/include/rsz/Resizer.hh
++++ b/src/rsz/include/rsz/Resizer.hh
+@@ -860,6 +860,15 @@
+ 
+   void setLocation(odb::dbInst* db_inst, const odb::Point& pt);
+   odb::Point clampLocToCore(const odb::Point& loc, odb::dbMaster* master) const;
++  // OpenTallas TOOL-ORPATCH P2: blockage-aware repeater sites.  env
++  // OT_RSZ_BLOCKAGE_AWARE=1: a location whose cell box overlaps a block
++  // (macro) instance (+ its halo + OT_RSZ_BLOCKAGE_HALO_UM) or a hard
++  // placement blockage moves to the nearest point outside all of them.
++  odb::Point otSnapOutOfBlockages(const odb::Point& loc,
++                                  odb::dbMaster* master);
++  int otBlockageSnapCount() const { return ot_snap_count_; }
++  int otBlockageSnapFailCount() const { return ot_snap_fail_count_; }
++  void otResetBlockages() { ot_blk_init_ = false; }
+   sta::LibertyCell* findTargetCell(sta::LibertyCell* cell,
+                                    float load_cap,
+                                    bool revisiting_inst);
+@@ -969,6 +978,12 @@
+ 
+   odb::Rect core_;
+   bool core_exists_ = false;
++  // TOOL-ORPATCH P2 state
++  int ot_blk_mode_ = -1;  // -1 unread, 0 off, 1 on
++  bool ot_blk_init_ = false;
++  std::vector<odb::Rect> ot_blk_rects_;
++  int ot_snap_count_ = 0;
++  int ot_snap_fail_count_ = 0;
+ 
+   double design_area_ = 0.0;
+   const sta::MinMax* min_ = sta::MinMax::min();
+--- a/src/rsz/src/Resizer.cc
++++ b/src/rsz/src/Resizer.cc
+@@ -460,6 +460,7 @@
+   if (block_ == nullptr) {
+     logger_->error(RSZ, 163, "Database has no block");
+   }
++  ot_blk_init_ = false;  // TOOL-ORPATCH P2: re-read macros / blockages per command
+   core_ = block_->getCoreArea();
+   core_exists_ = core_.xMin() != 0 || core_.xMax() != 0 || core_.yMin() != 0
+                  || core_.yMax() != 0;
+@@ -5965,9 +5966,134 @@
+   inserted_buffer_count_++;
+ }
+ 
++odb::Point Resizer::otSnapOutOfBlockages(const odb::Point& loc,
++                                         odb::dbMaster* master)
++{
++  if (ot_blk_mode_ < 0) {
++    const char* e = std::getenv("OT_RSZ_BLOCKAGE_AWARE");
++    ot_blk_mode_ = (e != nullptr && std::string(e) == "1") ? 1 : 0;
++  }
++  if (ot_blk_mode_ == 0 || block_ == nullptr) {
++    return loc;
++  }
++  if (!ot_blk_init_) {
++    ot_blk_rects_.clear();
++    int extra = 0;
++    if (const char* hv = std::getenv("OT_RSZ_BLOCKAGE_HALO_UM");
++        hv != nullptr && hv[0] != '\0') {
++      char* end = nullptr;
++      const double um = std::strtod(hv, &end);
++      if (end == hv || *end != '\0' || !(um >= 0.0) || um > 1000.0) {
++        logger_->error(
++            RSZ, 9302, "OT_RSZ_BLOCKAGE_HALO_UM={} is not 0..1000.", hv);
++      }
++      extra = block_->micronsToDbu(um);
++    }
++    for (dbInst* inst : block_->getInsts()) {
++      if (!inst->getMaster()->isBlock() || !inst->isPlaced()) {
++        continue;
++      }
++      odb::Rect r = inst->getBBox()->getBox();
++      if (inst->getHalo() != nullptr) {
++        const odb::Rect hr = inst->getTransformedHalo();
++        r = odb::Rect(r.xMin() - hr.xMin(),
++                      r.yMin() - hr.yMin(),
++                      r.xMax() + hr.xMax(),
++                      r.yMax() + hr.yMax());
++      }
++      r.bloat(extra, r);
++      ot_blk_rects_.push_back(r);
++    }
++    for (odb::dbBlockage* b : block_->getBlockages()) {
++      if (b->isSoft() || b->getMaxDensity() > 0.0) {
++        continue;
++      }
++      ot_blk_rects_.push_back(b->getBBox()->getBox());
++    }
++    ot_blk_init_ = true;
++    logger_->info(RSZ,
++                  9301,
++                  "OT blockage-aware repeater sites: {} blocked rectangles.",
++                  ot_blk_rects_.size());
++  }
++  const int w = master->getWidth();
++  const int h = master->getHeight();
++  auto hit = [&](const odb::Point& p) -> const odb::Rect* {
++    const odb::Rect cell(p.x(), p.y(), p.x() + w, p.y() + h);
++    for (const odb::Rect& r : ot_blk_rects_) {
++      if (cell.xMin() < r.xMax() && r.xMin() < cell.xMax()
++          && cell.yMin() < r.yMax() && r.yMin() < cell.yMax()) {
++        return &r;
++      }
++    }
++    return nullptr;
++  };
++  if (hit(loc) == nullptr) {
++    return loc;
++  }
++  // best-first search over exits of the blocking rectangles: each step
++  // moves just outside one side of the rectangle that still overlaps.
++  using Cand = std::pair<int64_t, odb::Point>;
++  auto dist = [&](const odb::Point& p) {
++    return static_cast<int64_t>(std::abs(p.x() - loc.x()))
++           + std::abs(p.y() - loc.y());
++  };
++  std::vector<Cand> open{{0, loc}};
++  std::set<std::pair<int, int>> seen{{loc.x(), loc.y()}};
++  odb::Point best = loc;
++  bool found = false;
++  for (int step = 0; step < 4096 && !open.empty(); step++) {
++    auto it = std::min_element(open.begin(), open.end(), [](auto& a, auto& b) {
++      return a.first < b.first;
++    });
++    const odb::Point p = it->second;
++    open.erase(it);
++    const odb::Rect* r = hit(p);
++    if (r == nullptr) {
++      best = p;
++      found = true;
++      break;
++    }
++    const odb::Point exits[4] = {{r->xMin() - w, p.y()},
++                                 {r->xMax(), p.y()},
++                                 {p.x(), r->yMin() - h},
++                                 {p.x(), r->yMax()}};
++    for (const odb::Point& q0 : exits) {
++      const odb::Point q = clampLocToCore(q0, master);
++      if (q == p || !seen.insert({q.x(), q.y()}).second) {
++        continue;
++      }
++      open.emplace_back(dist(q), q);
++    }
++  }
++  if (!found) {
++    ot_snap_fail_count_++;
++    debugPrint(logger_,
++               RSZ,
++               "ot_blockage",
++               1,
++               "repeater site ({}, {}): no free site found",
++               loc.x(),
++               loc.y());
++    return loc;
++  }
++  ot_snap_count_++;
++  debugPrint(logger_,
++             RSZ,
++             "ot_blockage",
++             1,
++             "repeater site ({}, {}) -> ({}, {}) outside blockage",
++             loc.x(),
++             loc.y(),
++             best.x(),
++             best.y());
++  return best;
++}
++
+ void Resizer::setLocation(dbInst* db_inst, const odb::Point& pt)
+ {
+-  const odb::Point loc = clampLocToCore(pt, db_inst->getMaster());
++  const odb::Point loc = otSnapOutOfBlockages(
++      clampLocToCore(pt, db_inst->getMaster()), db_inst->getMaster());
+   db_inst->setPlacementStatus(dbPlacementStatus::PLACED);
+   db_inst->setLocation(loc.x(), loc.y());
+   if (loc != pt) {
+--- a/src/rsz/src/Resizer.i
++++ b/src/rsz/src/Resizer.i
+@@ -324,6 +324,18 @@
+ }
+ 
+ int
++ot_blockage_snap_count()
++{
++  return getResizer()->otBlockageSnapCount();
++}
++
++int
++ot_blockage_snap_fail_count()
++{
++  return getResizer()->otBlockageSnapFailCount();
++}
++
++int
+ repair_design_buffer_count()
+ {
+   Resizer *resizer = getResizer();

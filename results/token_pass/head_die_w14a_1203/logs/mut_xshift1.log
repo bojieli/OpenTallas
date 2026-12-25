@@ -1,0 +1,10 @@
+DIE_SPINE_RESULT pos0 row3352 bits413075de flt0 go_to_result8857
+DIE_SPINE_MISMATCH pos0
+DIE_SPINE_RESULT pos1 row3352 bits413075de flt0 go_to_result8857
+DIE_SPINE_MISMATCH pos1
+- /srv/opentallas-scratch2/claude/HEAD-FULL-DIE/FUNC/die/tb.sv:5: Verilog $finish
+TB_DONE cyc 24001
+DIE_SPINE FAIL results2 of2 bad2
+- S i m u l a t i o n   R e p o r t: Verilator 5.050 2026-07-01
+- Verilator: $finish at 48us; walltime 1650.826 s; speed 29.077 ns/s
+- Verilator: cpu 1135.930 s on 1 threads; allocated 34 MB

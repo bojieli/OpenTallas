@@ -1,0 +1,4 @@
+# AUTOLOOP watch list: die<TAB>type regex (full match)<TAB>lane<TAB>release when the lane has posted nothing for N hours<TAB>why
+# a matching type is WATCH (never launched) while the lane is live; hub ~/coord/autopilot/autoloop/WATCH.tsv adds rows
+S81	col_h9.*	TIMING-FUNDAMENTAL	12	col_h9 post-route proof and option-on kit tfgen-stg-1203 belong to TIMING-FUNDAMENTAL
+S81	svc_(hi|lo)_.*	SVC-SCHED	12	svc hi/lo schedule alignment in progress: a lag on these types has no agreed schedule consumer yet

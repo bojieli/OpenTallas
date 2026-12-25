@@ -1,0 +1,17 @@
+    Completing 10% with 11684 violations.
+    Completing 20% with 19539 violations.
+    Completing 30% with 32844 violations.
+    Completing 40% with 38251 violations.
+    Completing 50% with 47320 violations.
+    Completing 60% with 57202 violations.
+    Completing 70% with 62551 violations.
+    Completing 80% with 74203 violations.
+    Completing 90% with 77361 violations.
+    Completing 100% with 83297 violations.
+[INFO DRT-0199]   Number of violations = 96097.
+    Completing 10% with 86094 violations.
+    Completing 20% with 78324 violations.
+    Completing 30% with 65659 violations.
+    Completing 40% with 61553 violations.
+[ERROR DRT-0255] Maze Route cannot find path of net u_bound.u_cland_nb_i00/net282040 in worker of routeBox ( 892620 1830270 ) ( 896610 1834260 ).
+Error: detail_route.tcl, 83 DRT-0255

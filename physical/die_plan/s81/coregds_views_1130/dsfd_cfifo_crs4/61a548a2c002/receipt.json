@@ -1,0 +1,31 @@
+{
+ "schema": "opentallas.view_receipt.v1",
+ "master": "dsfd_cfifo_crs4",
+ "lane": "S81-COREGDS",
+ "date": "2026-11-30",
+ "source_db": {
+  "sha256": "be76a1e3db98eeabb130e39da5793ae596e08b82adafa2175e8d7995ae17aa09",
+  "signed_record": "a6e0639ea2a34cb1ff02e8503d6898d17af435ebec12e48dfbb3dfe21df8b068"
+ },
+ "defect": "both bound views (ref_tile daea3c415efd, pin_eol 3a4093b73ed8) are of an older build: 104/104 PG ports on no core metal; hidden metal M3 128 um2 (daea also M4 112, M5 697); lib clock insertion 90-170 ps short of the signed core",
+ "steps": [
+  "write_abstract_lef (-bloat_occupied_layers base, -bloat_factor 0 detail) of the signed ODB",
+  "abstract_exact form --pin-stack (M4/M5 exact, M1-M3 blanket)",
+  "libs: write_timing_model TT/FF on signed ODB + SPEF + kit SDC, clk_xk split into one clock per xk port",
+  "core GDS: merged_gds_drc core-gds, gzip stream (KLayout reads it transparently)"
+ ],
+ "checks": {
+  "hidden_real_metal": "0 on M1-M9",
+  "pg_ports_false": "0 of 126",
+  "signal_pins": "2362/2362, all overlap bound pins, size unchanged",
+  "view_eol_rule": "PASS",
+  "view_probe_drc": "0 (MX)",
+  "lib": "same pins and arc set as bound; clock insertion TT 236-307 ps (bound 144-230), xk 233-293 (bound 89-140)"
+ },
+ "files": {
+  "dsfd_cfifo_crs4.gds": "68e51b19d53a77387937f7f861dfef7f31a220a3d841700c6d23efdb552acdf5",
+  "dsfd_cfifo_crs4.lef": "61a548a2c002e317f6785e94aa559c18d7a4e06dc928fc0f8e4009191d6e0a26",
+  "dsfd_cfifo_crs4_ff.lib": "1f4f327cc245710a4d6feb6cdc80398d4b4b1d3a03000ba355aba3ca6e06c381",
+  "dsfd_cfifo_crs4_tt.lib": "9de460e499b16b885a56c23f4ae8c276bc73b1464bb6fe875bd115bb52dd10eb"
+ }
+}

@@ -1,0 +1,423 @@
+{
+ "F0_abs": 5360,
+ "end_abs": 2941390,
+ "calib": {
+  "L0": {
+   "q": 560,
+   "kvw": 637,
+   "vis": 2756,
+   "cpl": 2758,
+   "cs": -1638
+  },
+  "L": {
+   "q": 560,
+   "kvw": 637,
+   "vis": 2756,
+   "cpl": 2758,
+   "cs": -11
+  }
+ },
+ "users": {
+  "0": {
+   "kv_attention_ops": 360,
+   "compiled_attention_ops": 360,
+   "served": 360,
+   "unserved": 0,
+   "face_l_run": 360,
+   "link_start": 360,
+   "native_attention_cmds": 360,
+   "served_frame0": 180,
+   "ops_frame0": 180,
+   "kv_link_start_pulses": 360,
+   "kv_issue_minus_compiled_S": [
+    [
+     632,
+     "L",
+     350
+    ],
+    [
+     632,
+     "L0",
+     10
+    ]
+   ],
+   "unserved_user0_ops": [],
+   "served_filler_ops": []
+  },
+  "1": {
+   "kv_attention_ops": 72,
+   "compiled_attention_ops": 72,
+   "served": 0,
+   "unserved": 72,
+   "face_l_run": 0,
+   "link_start": 0,
+   "native_attention_cmds": 72,
+   "served_frame0": 0,
+   "ops_frame0": 36,
+   "kv_link_start_pulses": 72,
+   "kv_issue_minus_compiled_S": [
+    [
+     632,
+     "L",
+     70
+    ],
+    [
+     632,
+     "L0",
+     2
+    ]
+   ],
+   "unserved_user0_ops": [],
+   "served_filler_ops": []
+  },
+  "2": {
+   "kv_attention_ops": 72,
+   "compiled_attention_ops": 72,
+   "served": 0,
+   "unserved": 72,
+   "face_l_run": 0,
+   "link_start": 0,
+   "native_attention_cmds": 72,
+   "served_frame0": 0,
+   "ops_frame0": 36,
+   "kv_link_start_pulses": 72,
+   "kv_issue_minus_compiled_S": [
+    [
+     632,
+     "L",
+     70
+    ],
+    [
+     632,
+     "L0",
+     2
+    ]
+   ],
+   "unserved_user0_ops": [],
+   "served_filler_ops": []
+  },
+  "3": {
+   "kv_attention_ops": 72,
+   "compiled_attention_ops": 72,
+   "served": 0,
+   "unserved": 72,
+   "face_l_run": 0,
+   "link_start": 0,
+   "native_attention_cmds": 72,
+   "served_frame0": 0,
+   "ops_frame0": 36,
+   "kv_link_start_pulses": 72,
+   "kv_issue_minus_compiled_S": [
+    [
+     632,
+     "L",
+     70
+    ],
+    [
+     632,
+     "L0",
+     2
+    ]
+   ],
+   "unserved_user0_ops": [],
+   "served_filler_ops": []
+  }
+ },
+ "face_totals": {
+  "q_runs": 360,
+  "kv_word_runs": 360,
+  "visibility": 360,
+  "complete": 360,
+  "l_go": 361,
+  "q_runs_unclaimed": 0,
+  "link_starts": 361,
+  "link_starts_unclaimed": 1,
+  "cs_users": [
+   [
+    "0",
+    "0"
+   ]
+  ]
+ },
+ "periods": {
+  "face_T": {
+   "token_starts": [
+    5355,
+    298794,
+    592233,
+    885672,
+    1179111,
+    1472550,
+    1765989,
+    2059428,
+    2352867,
+    2646306,
+    2939745
+   ],
+   "deltas": [
+    [
+     293439,
+     10
+    ]
+   ]
+  },
+  "face_L0_h_start": {
+   "deltas": [
+    [
+     293439,
+     10
+    ]
+   ]
+  },
+  "d2d_seq": {
+   "token_cal_starts": [
+    5349,
+    298788,
+    592227,
+    885666,
+    1179105,
+    1472544,
+    1765983,
+    2059422,
+    2352861,
+    2646300,
+    2939739
+   ],
+   "deltas": [
+    [
+     293439,
+     10
+    ]
+   ]
+  },
+  "kv_d2d_seq": {
+   "token_cal_starts": [
+    5360,
+    298799,
+    592238,
+    885677,
+    1179116,
+    1472555,
+    1765994,
+    2059433,
+    2352872,
+    2646311,
+    2939750
+   ],
+   "deltas": [
+    [
+     293439,
+     10
+    ]
+   ]
+  },
+  "kv_programme": {
+   "user0_starts": [
+    5375,
+    298814,
+    592253,
+    885692,
+    1179131,
+    1472570,
+    1766009,
+    2059448,
+    2352887,
+    2646326
+   ],
+   "deltas": [
+    [
+     293439,
+     9
+    ]
+   ]
+  },
+  "c_seq_token_minus_face_L0_h": [
+   -1638,
+   -1638,
+   -1638,
+   -1638,
+   -1638,
+   -1638,
+   -1638,
+   -1638,
+   -1638,
+   -1638,
+   -1638
+  ],
+  "c_first_minus_k_first": -11
+ },
+ "faults": {
+  "face": [],
+  "ctlm_cal": [],
+  "ctlm_op": [],
+  "kseq": []
+ },
+ "emb_local_starts": [
+  {
+   "user": 0,
+   "frame_edge": 293170,
+   "next_L0_start": 295066,
+   "edges_before_next_L0": 1896
+  },
+  {
+   "user": 1,
+   "frame_edge": 304498,
+   "next_L0_start": 1470863,
+   "edges_before_next_L0": 1166365
+  },
+  {
+   "user": 0,
+   "frame_edge": 586609,
+   "next_L0_start": 588505,
+   "edges_before_next_L0": 1896
+  },
+  {
+   "user": 2,
+   "frame_edge": 613961,
+   "next_L0_start": 1780326,
+   "edges_before_next_L0": 1166365
+  },
+  {
+   "user": 0,
+   "frame_edge": 880048,
+   "next_L0_start": 881944,
+   "edges_before_next_L0": 1896
+  },
+  {
+   "user": 3,
+   "frame_edge": 923424,
+   "next_L0_start": 2089789,
+   "edges_before_next_L0": 1166365
+  },
+  {
+   "user": 0,
+   "frame_edge": 1173487,
+   "next_L0_start": 1175383,
+   "edges_before_next_L0": 1896
+  },
+  {
+   "user": 0,
+   "frame_edge": 1466926,
+   "next_L0_start": 1468822,
+   "edges_before_next_L0": 1896
+  },
+  {
+   "user": 0,
+   "frame_edge": 1760365,
+   "next_L0_start": 1762261,
+   "edges_before_next_L0": 1896
+  },
+  {
+   "user": 1,
+   "frame_edge": 1771693,
+   "next_L0_start": null,
+   "edges_before_next_L0": null
+  },
+  {
+   "user": 0,
+   "frame_edge": 2053804,
+   "next_L0_start": 2055700,
+   "edges_before_next_L0": 1896
+  },
+  {
+   "user": 2,
+   "frame_edge": 2081156,
+   "next_L0_start": null,
+   "edges_before_next_L0": null
+  },
+  {
+   "user": 0,
+   "frame_edge": 2347243,
+   "next_L0_start": 2349139,
+   "edges_before_next_L0": 1896
+  },
+  {
+   "user": 3,
+   "frame_edge": 2390619,
+   "next_L0_start": null,
+   "edges_before_next_L0": null
+  },
+  {
+   "user": 0,
+   "frame_edge": 2640682,
+   "next_L0_start": 2642578,
+   "edges_before_next_L0": 1896
+  },
+  {
+   "user": 0,
+   "frame_edge": 2934121,
+   "next_L0_start": null,
+   "edges_before_next_L0": null
+  }
+ ],
+ "face_fill_begin_frame_edges": [
+  5,
+  293444,
+  586883,
+  880322,
+  1173761,
+  1467200,
+  1760639,
+  2054078,
+  2347517,
+  2640956,
+  2934395
+ ],
+ "kv_done": "1",
+ "rec": {
+  "overrides_or_findings": [],
+  "user0_served": 360,
+  "user0_ops": 360,
+  "filler_served": {
+   "1": [
+    0,
+    72
+   ],
+   "2": [
+    0,
+    72
+   ],
+   "3": [
+    0,
+    72
+   ]
+  },
+  "first_faults": [],
+  "verdict": "PASS",
+  "scope": "user 0 control plane only; fillers are reported, not part of this verdict",
+  "checker_offsets": {
+   "L0": {
+    "q": 560,
+    "kvw": 637,
+    "vis": 2756,
+    "cpl": 2758,
+    "cs": -1638
+   },
+   "L": {
+    "q": 560,
+    "kvw": 637,
+    "vis": 2756,
+    "cpl": 2758,
+    "cs": -11
+   }
+  },
+  "vis_cpl_shift_from_record_result_visible": 16,
+  "self_calibrated_offsets": {
+   "L0": {
+    "q": 560,
+    "kvw": 637,
+    "vis": 2756,
+    "cpl": 2758,
+    "cs": -1638
+   },
+   "L": {
+    "q": 560,
+    "kvw": 637,
+    "vis": 2756,
+    "cpl": 2758,
+    "cs": -11
+   }
+  },
+  "control": null
+ }
+}

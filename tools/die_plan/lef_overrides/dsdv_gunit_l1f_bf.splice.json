@@ -1,0 +1,16 @@
+{
+ "schema": "opentallas.abstract_detail.splice.v1",
+ "module": "dsdv_gunit_l1f_bf",
+ "base_sha256": "34e6eb67639471426eae4b6353b5844f17e59fe15f1dbf79205c3a28d87f543f",
+ "spliced_sha256": "3f280d68d3da95bd9ca6cc467ee7d892a86b4d5d20216c0809a61077fa3dd342",
+ "layers_detailed": [
+  "M6"
+ ],
+ "rects": {
+  "M6": 114820
+ },
+ "detail_pins_equal_base": true,
+ "check_ok": true,
+ "routed_db": "epyc7 type-gunit-l1f/g3f/dsdv_gunit_l1f_bf_gf5g3f/eco_gf1115c/i1 6_final.odb",
+ "bloat_factor": 0
+}

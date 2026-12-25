@@ -1,0 +1,6 @@
+[Unit]
+Description=Retire finished kit-wave item and private-kit dirs through ot-delete (DISK-R2)
+[Service]
+Type=oneshot
+ExecStart=/srv/opentallas-scratch2/claude/rt/current/tools/fleet/ot-wave-retire-run.sh apply
+Nice=19

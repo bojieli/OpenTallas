@@ -1,0 +1,15 @@
+{
+ "id": "HOLDFLIP-1129",
+ "knob": "OT_HOLD_AFTER_TT",
+ "from": "unset (off; on only for multi-VT kits)",
+ "to": "1",
+ "site": "tools/die_plan/gen_phys.py _hold_after_tt_on: env.get(\"OT_HOLD_AFTER_TT\", \"1\"); OT_HOLD_AFTER_TT=0 in the gen env opts out",
+ "class": "C-TT-REPAIR-AFTER-HOLD (COORD FABLE-RC-HEAD 06:47 item 7)",
+ "guard": "tools/die_plan/hold_after_tt_keep.py: per kit, restore the pre-step 5_1_grt.odb / 4_cts.odb unless FF hold improves and TT setup falls by no more than OT_HOLD_AFTER_TT_SETUP_TOL_PS (0.5 ps)",
+ "scope": "kits with an FF hold margin and OT_TT_SETUP_REPAIR grt|both (run_kit.sh also requires tt_setup_repair.on grt|both); signed off types are not rebuilt by a default change",
+ "evidence": {
+  "s81_head": "hd_tile W13s pilot (HEAD-TILE-R4, private spec s81_head_hd_tile_1129025957, max-wire 100 A/B, goal grt probe-only), hub 789d576fedba; verdict KEEP: 'OT_HOLD_AFTER_TT KEEP re-repaired: FF hold 4.55 -> 29.17, TT setup 96.12 -> 95.99' in epyc7:/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81_head/kit-wave/s81_head/head_rp21z20NF15f_r18w12_1126/private/HEAD-TILE-R4/hd_tile_1129020801/gen/hd_tile/hold_after_tt.log (sha256 018b831a6a1b...); FF internal reg->reg hold 4.55 -> 29.17 ps, 0 hold violators, TT setup -0.13 ps (inside the 0.5 ps guard), instances 158048 -> 159465"
+ },
+ "owner": "HEAD-INT-R3",
+ "lane": "HEAD-HOLDFLIP-R1"
+}

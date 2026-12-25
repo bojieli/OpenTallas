@@ -1,0 +1,16 @@
+name	master	x0	y0	x1	y1	halo_l	halo_b	halo_r	halo_t
+u_bound.u_u_vn_u_a	ot_s81sl_vn_a	537.972	673.932	894.372	838.092	0.000	0.000	0.000	0.000
+u_bound.u_u_vn_u_b	ot_s81sl_vn_b	546.612	872.652	903.012	1045.452	0.000	0.000	0.000	0.000
+u_bound.u_u_vp_g_ln_0_u_l	ot_dsrom_su_hcpost_lane_pr	995.868	908.988	1110.348	1023.468	0.000	0.000	0.000	0.000
+u_bound.u_u_vp_g_ln_10_u_l	ot_dsrom_su_hcpost_lane_pr	1166.508	442.428	1280.988	556.908	0.000	0.000	0.000	0.000
+u_bound.u_u_vp_g_ln_11_u_l	ot_dsrom_su_hcpost_lane_pr	995.868	597.948	1110.348	712.428	0.000	0.000	0.000	0.000
+u_bound.u_u_vp_g_ln_12_u_l	ot_dsrom_su_hcpost_lane_pr	1151.388	753.468	1265.868	867.948	0.000	0.000	0.000	0.000
+u_bound.u_u_vp_g_ln_13_u_l	ot_dsrom_su_hcpost_lane_pr	995.868	753.468	1110.348	867.948	0.000	0.000	0.000	0.000
+u_bound.u_u_vp_g_ln_14_u_l	ot_dsrom_su_hcpost_lane_pr	1008.828	1064.508	1123.308	1178.988	0.000	0.000	0.000	0.000
+u_bound.u_u_vp_g_ln_15_u_l	ot_dsrom_su_hcpost_lane_pr	1151.388	597.948	1265.868	712.428	0.000	0.000	0.000	0.000
+u_bound.u_u_vp_g_ln_1_u_l	ot_dsrom_su_hcpost_lane_pr	1008.828	1222.188	1123.308	1336.668	0.000	0.000	0.000	0.000
+u_bound.u_u_vp_g_ln_3_u_l	ot_dsrom_su_hcpost_lane_pr	1151.388	908.988	1265.868	1023.468	0.000	0.000	0.000	0.000
+u_bound.u_u_vp_g_ln_8_u_l	ot_dsrom_su_hcpost_lane_pr	1023.948	286.908	1138.428	401.388	0.000	0.000	0.000	0.000
+u_bound.u_u_vp_g_ln_9_u_l	ot_dsrom_su_hcpost_lane_pr	1008.828	442.428	1123.308	556.908	0.000	0.000	0.000	0.000
+u_bound.u_u_vp_u_b1	ot_sram_1r1w_512x128_m4_r0c0	742.260	601.548	911.628	630.708	0.000	0.000	0.000	0.000
+u_bound.u_u_vq	ot_s81sl_vq	285.252	678.252	458.052	807.852	0.000	0.000	0.000	0.000

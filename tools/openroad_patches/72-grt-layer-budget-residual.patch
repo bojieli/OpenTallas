@@ -1,0 +1,140 @@
+--- a/src/grt/src/GlobalRouter.cpp
++++ b/src/grt/src/GlobalRouter.cpp
+@@ -2188,8 +2188,31 @@
+     // budget x the tracks of the promoted layers (H and V apart); a net that
+     // would push any bin over the budget is not promoted.
+     odb::dbTech* tech = db_->getTech();
+-    const odb::Rect die = block->getDieArea();
+-    const int bin = std::max(1, block->micronsToDbu(20.0));
++    // TOOL-ORPATCH 72: OT_GRT_NET_LAYERS_RESIDUAL=1 and a global route in
++    // memory -> bins are the router's gcells and each bin's limit is budget x
++    // the promoted layers' residual tracks (cap - usage) of that route, so a
++    // gcell whose promoted layers are already full (or overflowed) takes no
++    // promoted net.  Without a route the track budget below is used.
++    const char* ot_res_env = std::getenv("OT_GRT_NET_LAYERS_RESIDUAL");
++    bool ot_residual = ot_res_env != nullptr && std::string(ot_res_env) == "1";
++    if (ot_residual && (use_cugr_ || routes_.empty() || grid_->getXGrids() <= 0
++                        || fastroute_->getHorizontalEdges3D().num_elements()
++                               == 0)) {
++      logger_->warn(GRT,
++                    9124,
++                    "OT_GRT_NET_LAYERS_RESIDUAL=1 but no global route is in "
++                    "memory; using the track budget (run global_route "
++                    "-allow_congestion before set_net_routing_layers).");
++      ot_residual = false;
++    }
++    const odb::Rect die
++        = ot_residual ? odb::Rect(grid_->getXMin(),
++                                  grid_->getYMin(),
++                                  grid_->getXMax(),
++                                  grid_->getYMax())
++                      : block->getDieArea();
++    const int bin = ot_residual ? std::max(1, grid_->getTileSize())
++                                : std::max(1, block->micronsToDbu(20.0));
+     double cap_h = 0.0, cap_v = 0.0;
+     for (int l = min_layer; l <= max_layer; l++) {
+       odb::dbTechLayer* layer = tech->findRoutingLayer(l);
+@@ -2203,11 +2226,68 @@
+         cap_v += tracks;
+       }
+     }
+-    const int nx = std::max(1, die.dx() / bin + 1);
+-    const int ny = std::max(1, die.dy() / bin + 1);
++    const int nx = ot_residual ? grid_->getXGrids()
++                               : std::max(1, die.dx() / bin + 1);
++    const int ny = ot_residual ? grid_->getYGrids()
++                               : std::max(1, die.dy() / bin + 1);
+     std::vector<int> dem_h(static_cast<size_t>(nx) * ny, 0);
+     std::vector<int> dem_v(static_cast<size_t>(nx) * ny, 0);
+-    const double lim_h = budget * cap_h, lim_v = budget * cap_v;
++    std::vector<double> lim_h(static_cast<size_t>(nx) * ny, budget * cap_h);
++    std::vector<double> lim_v(static_cast<size_t>(nx) * ny, budget * cap_v);
++    if (ot_residual) {
++      const auto& h3 = fastroute_->getHorizontalEdges3D();
++      const auto& v3 = fastroute_->getVerticalEdges3D();
++      const int nl = static_cast<int>(h3.shape()[0]);
++      const int gy = std::min<int>(ny, h3.shape()[1]);
++      const int gx = std::min<int>(nx, h3.shape()[2]);
++      std::string per_layer;
++      int64_t full_h = 0, full_v = 0;
++      std::fill(lim_h.begin(), lim_h.end(), 0.0);
++      std::fill(lim_v.begin(), lim_v.end(), 0.0);
++      for (int l = min_layer; l <= max_layer; l++) {
++        const int k = l - 1;
++        if (k < 0 || k >= nl) {
++          continue;
++        }
++        int64_t cap = 0, use = 0, ovf = 0;
++        for (int y = 0; y < gy; y++) {
++          for (int x = 0; x < gx; x++) {
++            const auto& eh = h3[k][y][x];
++            const auto& ev = v3[k][y][x];
++            lim_h[y * nx + x]
++                += std::max(0, static_cast<int>(eh.cap) - eh.usage);
++            lim_v[y * nx + x]
++                += std::max(0, static_cast<int>(ev.cap) - ev.usage);
++            cap += eh.cap + ev.cap;
++            use += eh.usage + ev.usage;
++            ovf += std::max(0, static_cast<int>(eh.usage) - eh.cap)
++                   + std::max(0, static_cast<int>(ev.usage) - ev.cap);
++          }
++        }
++        odb::dbTechLayer* layer = tech->findRoutingLayer(l);
++        per_layer += fmt::format(" {} use {:.1f}% ovf {};",
++                                 layer ? layer->getName() : std::to_string(l),
++                                 cap > 0 ? 100.0 * use / cap : 0.0,
++                                 ovf);
++      }
++      for (size_t c = 0; c < lim_h.size(); c++) {
++        full_h += lim_h[c] < 1.0 ? 1 : 0;
++        full_v += lim_v[c] < 1.0 ? 1 : 0;
++        lim_h[c] *= budget;
++        lim_v[c] *= budget;
++      }
++      logger_->info(GRT,
++                    9125,
++                    "OT per-net layer budget on residual capacity of the "
++                    "previous route ({} x {} gcells, {} um):{} gcells with no "
++                    "residual H {} V {}.",
++                    nx,
++                    ny,
++                    block->dbuToMicrons(bin),
++                    per_layer,
++                    full_h,
++                    full_v);
++    }
+     auto bx = [&](int x) { return std::clamp((x - die.xMin()) / bin, 0, nx - 1); };
+     auto by = [&](int y) { return std::clamp((y - die.yMin()) / bin, 0, ny - 1); };
+     std::vector<std::pair<int64_t, odb::dbNet*>> kept;
+@@ -2221,12 +2301,12 @@
+       bool ok = true;
+       if (b.dx() > 0) {
+         for (int i = bx(b.xMin()); ok && i <= bx(b.xMax()); i++) {
+-          ok = dem_h[row * nx + i] + 1 <= lim_h;
++          ok = dem_h[row * nx + i] + 1 <= lim_h[row * nx + i];
+         }
+       }
+       if (b.dy() > 0) {
+         for (int j = by(b.yMin()); ok && j <= by(b.yMax()); j++) {
+-          ok = dem_v[j * nx + col] + 1 <= lim_v;
++          ok = dem_v[j * nx + col] + 1 <= lim_v[j * nx + col];
+         }
+       }
+       if (!ok) {
+@@ -2248,12 +2328,13 @@
+     picked.swap(kept);
+     logger_->info(GRT,
+                   9121,
+-                  "OT per-net layer budget {:.2f} of layers {}-{} tracks "
+-                  "(H {:.1f} / V {:.1f} per 20 um bin): {} nets over budget "
+-                  "not promoted.",
++                  "OT per-net layer budget {:.2f} of layers {}-{} {} "
++                  "(H {:.1f} / V {:.1f} tracks per 20 um bin): {} nets over "
++                  "budget not promoted.",
+                   budget,
+                   min_layer,
+                   max_layer,
++                  ot_residual ? "residual capacity" : "tracks",
+                   cap_h,
+                   cap_v,
+                   budget_skipped);

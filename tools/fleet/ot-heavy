@@ -1,0 +1,562 @@
+#!/bin/bash
+# ot-heavy v13 (2026-10-22 TOKc-ADM: the command runs under ot-heavy-exit in its scope, which reports EARLYOOM / MEMCG-OOM kills); v12 (2026-10-18 FLEET-OOM: pinned Verilator 5.050 / yosys 0.68 first on PATH for every job); v11 (2026-10-18: die waiters re-try every 5 s; DIE-FIRST v2 in reconcile only orders, never holds idle memory; no load test anywhere); v9 (2026-10-16: docker run inherits the declared --memory via the ot-heavy-docker shim); v8 (2026-10-13 owner 17:55: admission, placement and the per-unit table use ONE arithmetic, `ot-heavy-reconcile --gate` = books(); see that file: a unit is charged what it can still grow into, bounded by its own observed peak and its class peak; no request waits while > 25 % of RAM is really available and the 20 % floor holds); v7 (2026-10-13: --tag LABEL (shown in ps; ot-run cancels its own waiter by it), --max-wait SEC (exit 75 'NOT RUN' instead of waiting for ever), an 'admitted' line on stderr after a wait); v6 (2026-10-13 owner: growth charged to a running unit is capped from its own observed peak after 5 min, plus a real-memory floor of 20 % of RAM); v5 (2026-10-13: /etc/ot-heavy.conf is re-read on every attempt, so a headroom change reaches queued waiters); v4 (2026-10-13 owner: an over-sized request is ADMITTED on its measured class size; v3 counts docker memory via use.<unit>; v2 2026-10-12, owner: any host takes any task as long as memory allows; no fixed slot counts).
+# Runs a large build / bench under a hard memory cap and admits it only when the host's memory allows:
+#   ot-heavy --mem <GB> [--slots-class big|small (ignored)] -- <command...>
+# Admission (v10, owner 2026-10-17 "admit as soon as possible"): `ot-heavy-reconcile --gate`: MemAvailable - (growth
+# charged to running units, each at most GROWTH_FACTOR=0.5 x its declared margin) >= NEED_FACTOR=0.7 x MEM, and
+# MemAvailable - 0.7 x MEM >= MIN_AVAIL_FRAC=0.05 x RAM (factors in /etc/ot-heavy.conf; see ot-heavy-reconcile).
+# HEADROOM_GB applies only to the bash fallback below, when the gate cannot answer.
+# Each job runs in its own systemd user scope with MemoryMax=MEM (no swap), so it cannot exceed its request.
+# v4: when MEM > 2x the measured peak of the command's class (ot-heavy-reconcile --sizes; local table merged with the
+# fleet table), the RESERVATION charged for admission is ceil(max(1.5 x peak, peak + 8 GB)) instead of MEM.  MemoryMax
+# stays MEM; ot-heavy-reconcile gives the unit its full request back when its RSS passes 80 % of the reservation.
+# Unknown classes are charged their request.  The headroom is kept, so a job is never admitted beyond MemAvailable.
+# The size is looked up again on every attempt, so a queued waiter picks up a class measured while it waits.
+set -u
+# USERBUS_1111 (KW-FIX-44, COORD 11-11 19:3x): an ssh session whose pam_systemd CreateSession failed (epyc4 03:10-03:24
+# UTC, logind under load) has no XDG_RUNTIME_DIR, and the systemd-run --user below failed with 'Failed to connect to
+# user scope bus' after admission (9 S81 rows).  Every host lingers ubuntu, so the user manager's bus is at
+# /run/user/UID/bus: use it when the session did not set it.
+if [ -z "${XDG_RUNTIME_DIR:-}" ] && [ -S "/run/user/$(id -u)/bus" ]; then export XDG_RUNTIME_DIR="/run/user/$(id -u)"; fi
+if [ -z "${DBUS_SESSION_BUS_ADDRESS:-}" ] && [ -n "${XDG_RUNTIME_DIR:-}" ] && [ -S "$XDG_RUNTIME_DIR/bus" ]; then
+  export DBUS_SESSION_BUS_ADDRESS="unix:path=$XDG_RUNTIME_DIR/bus"
+fi
+# OWNER 11-14 ADMIT-TUNE-1, restored COORD r373: an explicit host CPU-off
+# policy must not acquire a new thread-count ceiling through an unset default.
+# Declared threads remain observable; explicit later thread policies win.
+ot_heavy_thread_cap_factor() {
+  if [ -n "${THREAD_CAP_FACTOR:-}" ]; then
+    if [[ "$THREAD_CAP_FACTOR" =~ ^0+([.]0+)?$ ]]; then printf '0\n'; else printf '%s\n' "$THREAD_CAP_FACTOR"; fi
+  elif [ "${LOAD_GATE_FACTOR:-}" = 0 ] && [ "${LOAD_CAP_FACTOR:-}" = 0 ] &&
+       [ "${LOAD_FRESH_S:-}" = 0 ] && [ "${OT_HEAVY_SHORT_POOL:-}" = 0 ]; then
+    printf '0\n'
+  else
+    printf '1.0\n'
+  fi
+}
+
+# Keep the host lock inode stable. Replacing it lets queued waiters on the
+# old inode enter concurrently with jobs using the replacement. Recheck after
+# flock for waiters racing a legacy launcher during an upgrade.
+ot_heavy_admit_lock() {
+  local lock="$D/admit.lock" wait="${OT_HEAVY_LOCK_WAIT_S:-30}" remaining
+  if [[ "$MAXWAIT" =~ ^[0-9]+$ ]]; then
+    remaining=$(( 10#$MAXWAIT - ($(date +%s) - T0) ))
+    [ "$remaining" -ge 0 ] || return 1
+    if [ "$remaining" -lt "$wait" ]; then wait=$remaining; fi
+  fi
+  exec 8>>"$lock" || return 1
+  if flock -w "$wait" 8 && [ /proc/self/fd/8 -ef "$lock" ]; then
+    return 0
+  fi
+  exec 8>&-
+  return 1
+}
+
+ot_heavy_require_cwd() {
+  # Linux leaves an unlinked working directory open with zero links. Its
+  # launcher may still wait, but cannot deliver a job from that directory.
+  if [ "$(stat -c %h . 2>/dev/null)" = 0 ]; then
+    local cwd
+    cwd=$(readlink "/proc/$$/cwd" 2>/dev/null) || cwd=$PWD
+    rm -f "$D/direct.$UNIT" "$D/critby.$UNIT" "$D/lockwant.die.$$"
+    echo "ot-heavy: NOT RUN: working directory was deleted: $cwd" >&2
+    exit 78
+  fi
+}
+
+MEM=""; TAG=""; MAXWAIT=""
+while [ $# -gt 0 ]; do
+  case "$1" in
+    --mem) MEM="$2"; shift 2;;
+    --slots-class) shift 2;;
+    --tag) TAG="$2"; shift 2;;
+    --max-wait) MAXWAIT="$2"; shift 2;;
+    --) shift; break;;
+    *) break;;
+  esac
+done
+[ -n "$MEM" ] && [ $# -gt 0 ] || { echo "usage: ot-heavy --mem <GB> -- <command...>" >&2; exit 2; }
+# MEM-GUARD 12-22 (COORD): the same class guard as ot-run (ot_mem_guard.py), for lane scripts that call ot-heavy directly.  Called once: ot-run applies it
+# first and exports OT_MEM_GUARDED=1, so the pair never lowers twice.  Any failure of the guard leaves --mem as asked.  OT_MEM_FORCE=<reason> keeps it.
+_MG="${OT_MEM_GUARD_PY:-/srv/opentallas-scratch2/claude/rt/current/tools/fleet/ot_mem_guard.py}"
+if [ "${OT_MEM_GUARDED:-}" != 1 ] && [ -f "$_MG" ]; then
+  _mgn=$(timeout 20 python3 -I "$_MG" --mem "$MEM" -- "$@" 2>/tmp/.ot-heavy-mg.$$) && [[ "$_mgn" =~ ^[0-9]+$ ]] && MEM="$_mgn"
+  [ -s /tmp/.ot-heavy-mg.$$ ] && sed 's/^/ot-heavy: /' /tmp/.ot-heavy-mg.$$ >&2
+  rm -f /tmp/.ot-heavy-mg.$$
+fi
+HEADROOM_GB=32
+[ -f "${OT_HEAVY_CONF:-/etc/ot-heavy.conf}" ] && . "${OT_HEAVY_CONF:-/etc/ot-heavy.conf}"
+D=/var/tmp/ot-heavy; mkdir -p $D 2>/dev/null; chmod 1777 $D 2>/dev/null
+UNIT="oth-$(id -un)-$$-$(date +%s)"
+_ramp_hold_logged=0
+waited=0; T0=$(date +%s)
+LASTRES=""
+# DIE_WATCHDOG_1021 (live since 10-21, restored to the repo 11-01 by FLOW-21: the 11:38 repo install dropped it): use the
+# admission classifier for both priority and hard protection.
+if /usr/local/bin/ot-heavy-reconcile --is-die -- "$@" || /usr/local/bin/ot-protect-die --is-die -- "$@"; then export OT_HEAVY_PRIO=die;
+elif [ "${OT_HEAVY_PRIO:-}" != plan ] && /usr/local/bin/ot-heavy-reconcile --is-plan -- "$@"; then export OT_HEAVY_PRIO=plan; fi   # PLANBYPASS_1114
+# DIE_BURST_FN BEGIN (STACK-TOOLS 12-12, COORD: epyc9 16 die-class workers admitted at once, 4 s to 17 s apart, MemAvailable 109 -> 25 GB): die-class jobs up to
+# DIE_BYPASS_MAX_GB skip every memory check by owner rule (11-24), so nothing is delayed here; this only LOGS.  Under the admit lock: record the admission and, when more than
+# DIE_BURST_N (4) were admitted on this host within DIE_BURST_WINDOW_S (60), write one DIE-BURST WARNING line to $D/die-admit.log and stderr (the status readers of that log see it).
+die_burst_note() {
+  local _now _n _g _av _m
+  _now=$(date +%s)
+  echo "$_now $1 $2" >> "$D/die-bypass.log" 2>/dev/null || return 0
+  if [ "$(wc -l < "$D/die-bypass.log" 2>/dev/null || echo 0)" -gt 400 ]; then
+    tail -n 200 "$D/die-bypass.log" > "$D/die-bypass.log.tmp" 2>/dev/null && mv -f "$D/die-bypass.log.tmp" "$D/die-bypass.log" 2>/dev/null
+  fi
+  read -r _n _g < <(awk -v t="$_now" -v w="${DIE_BURST_WINDOW_S:-60}" '$1>t-w{c++; s+=$3} END{printf "%d %d\n", c, s}' "$D/die-bypass.log" 2>/dev/null)
+  local _over=""
+  if [ -n "${3:-}" ] && [ -n "${4:-}" ] && LC_ALL=C awk -v need="$3" -v free="$4" 'BEGIN {exit !(need+0 > free+0)}'; then
+    _over=" over budget (ceil_peak=${3}G free=${4}G)"
+  fi
+  if [ -n "$_over" ] || [ "${_n:-0}" -gt "${DIE_BURST_N:-4}" ]; then
+    _av=$(awk '/MemAvailable/{printf "%d", $2/1048576}' "${OT_HEAVY_MEMINFO:-/proc/meminfo}" 2>/dev/null)
+    _m="$(date -Is) DIE-BURST WARNING: ${_n} die-class admissions on $(hostname) within ${DIE_BURST_WINDOW_S:-60} s, ${_g} GB declared in total, MemAvailable ${_av:-?} GB (die-class jobs skip the memory gate); latest $1${_over}"
+    echo "$_m" >> "$D/die-admit.log" 2>/dev/null
+    echo "ot-heavy: $_m" >&2
+  fi
+  return 0
+}
+# DIE_BURST_FN END
+# DIECLASS_1125 (OWNER 11-24 00:05 + 11-25 00:0x, lane FLEET-ADMIT): die-level work (plan compose, PRE / gate, strict and scoped binds, bind-check,
+# R8 refresh, plan census: OT_HEAVY_PRIO=die from ot-run --die / --priority die / DIE_RE, or =plan from --priority plan / --plan-job) comes before
+# type-level work and never waits: admitted at once on any host (no memory, load, CPU, slot or io check), its scope has no MemoryMax and its
+# process tree runs at oom_score_adj -1000 (sudo choom; inherited by children, -1000 docker containers via the shim) at nice 0.  Every other job
+# runs at nice KIT_NICE (10) and oom_score_adj KIT_OOM_ADJ (600, COORD 12-22; the checks route_bind / signoff / drc_truth / drc_passes 400; crit / proof jobs 0; ot-oom-age lowers it with age) so the kernel and earlyoom take kits first.
+# OT_HEAVY_DIECLASS=0 (env or /etc/ot-heavy.conf) turns it off.
+_dieclass=0
+case "${OT_HEAVY_PRIO:-}" in die|plan) _dieclass=1;; esac
+# IOGATE_1124 (E11-IO-STALL-1124, COORD hub 48a3b0f1: epyc11's NVMe at 100 % util / 220 ms reads under 12 tar fork pipelines, a 4-job ot-tree-fork,
+# src_manifest builds and scratch scans; copies, sshd and rt sync stalled).  A NEW fork / copy / seal job (io_gate.py --is-bulk, or OT_HEAVY_IO=bulk)
+# waits while this host's /proc/pressure/io "some avg60" > IO_GATE_SOME (default 20; 0 disables, /etc/ot-heavy.conf or env), for at most
+# IO_GATE_MAX_WAIT_S (default 3600 s; then it is admitted, never starved).  Children of an admitted unit, running jobs and every other class are
+# untouched; memory / disk admission is unchanged.  A missing helper means no gate.
+_iobulk=0
+_IOG="${OT_IO_GATE_PY:-$(dirname "$(readlink -f "$0")")/io_gate.py}"
+if [ "${OT_HEAVY_IO:-}" = bulk ]; then _iobulk=1
+elif [ "${OT_HEAVY_IO:-}" != none ] && [ -f "$_IOG" ] && timeout 20 python3 -I "$_IOG" --is-bulk -- "$@" 2>/dev/null; then _iobulk=1; fi
+while :; do
+  ot_heavy_require_cwd
+  [ -f "${OT_HEAVY_CONF:-/etc/ot-heavy.conf}" ] && . "${OT_HEAVY_CONF:-/etc/ot-heavy.conf}"   # v5: every attempt, so a headroom change reaches queued waiters
+  # PLANLOCK_1201 (COORD 12-01 20:3x, lane FLEET-R2): the admission lock is a plain flock, and every queued non-die waiter takes it for a full gate
+  # evaluation (reconcile --gate, seconds under load) every 20 s.  With 56 waiters on epyc13 a plan / die job (admitted at once, no gate) still needed
+  # 216 s just to win the lock (KV-PUB row6 gate).  A die / plan job now announces itself with a lockwant.die.<pid> marker (touched every attempt,
+  # ignored when older than 90 s, removed once it holds the lock) and non-die waiters stand back until no fresh marker exists.  They are only
+  # deferred, never refused: a marker lives for one lock attempt.  OT_HEAVY_PLAN_LOCK_FIRST=0 turns it off.
+  _want="$D/lockwant.die.$$"
+  if [ "${OT_HEAVY_PLAN_LOCK_FIRST:-1}" != 0 ]; then
+    if [ "$_dieclass" = 1 ]; then : > "$_want" 2>/dev/null
+    elif [ -n "$(find "$D" -maxdepth 1 -name 'lockwant.die.*' -newermt '-90 seconds' -print -quit 2>/dev/null)" ]; then
+      if [[ "$MAXWAIT" =~ ^[0-9]+$ ]] && [ "$(( $(date +%s) - T0 ))" -ge "$MAXWAIT" ]; then
+        echo "ot-heavy: NOT RUN: a plan / die job holds the admission queue on $(hostname) within ${MAXWAIT} s" >&2; exit 75
+      fi
+      sleep 1; continue
+    fi
+  fi
+  if ! ot_heavy_admit_lock; then
+    if [[ "$MAXWAIT" =~ ^[0-9]+$ ]] && [ "$(( $(date +%s) - T0 ))" -ge "$MAXWAIT" ]; then
+      echo "ot-heavy: NOT RUN: admission lock busy on $(hostname) within ${MAXWAIT} s" >&2
+      exit 75
+    fi
+    [ "$waited" = 0 ] && echo "ot-heavy: waiting for admission lock on $(hostname)" >&2
+    waited=1
+    sleep 1
+    continue
+  fi
+  rm -f "$_want" 2>/dev/null   # PLANLOCK_1201: this job holds the lock now
+  # v8: the gate decides (class size of the request, charge of every running unit, the 25 % rule, the real floor)
+  _thread_cap_factor=$(ot_heavy_thread_cap_factor)  # re-evaluate after this attempt reads host config
+  [ "${OT_HEAVY_DIECLASS:-1}" = 0 ] && _dieclass=0
+  # MEMPOLICY_1210 (COORD 12-10, FLEET-OPS-R5): the die-class bypass stays for small die-level work (binds / gates / compose, owner rule 11-24); a die-class
+  # job that asks for more than DIE_BYPASS_MAX_GB (default 16; 0 = no limit) is admitted by memory like every other job (it keeps nice 0, oom_score_adj and its die cap)
+  _dieby=0
+  if [ "$_dieclass" = 1 ]; then
+    _dbm="${DIE_BYPASS_MAX_GB:-16}"; _mi="${MEM%%.*}"
+    if [ "${_dbm:-0}" = 0 ] || { [[ "$_mi" =~ ^[0-9]+$ ]] && [ "$_mi" -le "$_dbm" ]; }; then _dieby=1; fi
+  fi
+  # Even small die jobs need a ramp snapshot for the warning and admit log.
+  if [ "$_dieby" = 1 ] && ! [[ ${PEAK_RAMP_CHARGE:-0} =~ [1-9] && ${SIMPLE_ADMIT:-0} =~ [1-9] && ${SIMPLE_PEAK:-0} =~ [1-9] ]]; then
+    GATE="OK $MEM die | DIECLASS_1125: die-level job admitted at once (no memory / load / CPU check; no MemoryMax, oom_score_adj -1000, nice 0)"
+  else
+  _gerr="$D/gate.err.$$"
+  GATE=$(THREAD_CAP_FACTOR="$_thread_cap_factor" timeout -k 2 30 /usr/local/bin/ot-heavy-reconcile --gate "$MEM" -- "$@" 2>"$_gerr"); _grc=$?
+  fi
+  V=${GATE%% *}; R=${GATE#* }; RES=${R%% *}; R=${R#* }; CLS=${R%% *}; WHY=${GATE#*| }
+  case "$RES" in ''|*[!0-9]*) V="";; esac
+  if [ "$V" != OK ] && [ "$V" != NO ]; then
+    # PR-REVIEW-189 B1: a gate that cannot run (a missing module, a crash) must not look like a working one: one stderr line, a line in admit.log and a counter
+    # file ($D/gate-unavailable.count) every time the plain rule below is used
+    echo "ot-heavy: GATE UNAVAILABLE on $(hostname): ot-heavy-reconcile --gate rc=$_grc ($(head -c 300 "$_gerr" 2>/dev/null | tail -n 1 | tr -d '\n')): admitting by the plain rule" >&2
+    echo "$(date -Is) $UNIT GATE UNAVAILABLE rc=$_grc: $(head -c 300 "$_gerr" 2>/dev/null | tail -n 1 | tr -d '\n')" >> "$D/admit.log" 2>/dev/null
+    echo $(( $(cat "$D/gate-unavailable.count" 2>/dev/null || echo 0) + 1 )) > "$D/gate-unavailable.count" 2>/dev/null
+    # the gate did not answer (python or the size table broken): the plain rule, every unit charged its reservation
+    RES=$MEM; CLS="?"; avail=$(awk '/MemAvailable/{print int($2/1048576)}' /proc/meminfo); grow=0
+    for f in "$D"/res.*; do
+      [ -e "$f" ] || continue
+      read -r u m < "$f" || continue
+      systemctl --user is-active --quiet "$u.scope" 2>/dev/null || { [ $(( $(date +%s) - $(stat -c %Y "$f") )) -gt 120 ] && rm -f "$f"; continue; }
+      cur=$(systemctl --user show "$u.scope" -p MemoryCurrent --value 2>/dev/null); case "$cur" in ''|*[!0-9]*) cur=0;; esac
+      g=$(( m - cur / 1073741824 )); [ $g -gt 0 ] && grow=$((grow + g))
+    done
+    total=$(awk '/MemTotal/{print int($2/1048576)}' /proc/meminfo); REAL_FLOOR=${REAL_FLOOR_GB:-$(( total / 5 ))}
+    V=NO; [ $((avail - grow)) -ge $((RES + HEADROOM_GB)) ] && [ $((avail - RES)) -ge $REAL_FLOOR ] && V=OK
+    WHY="gate unavailable, plain rule: need ${RES}+${HEADROOM_GB} GB, available ${avail} GB, growth charged ${grow} GB (every unit at its reservation), real floor ${REAL_FLOOR} GB"
+  fi
+  # SHORT_POOL_1101 (COORD 11-01 20:24; widened to <=10 GB by COORD 11-02 so the default gen_lint 8+2 GB fits):
+  # <=2-thread, <=OT_HEAVY_SHORT_MAX_GB (default 10) stages use a bounded
+  # independent slot pool. Memory/die-reservation admission above is unchanged.
+  # flock leases vanish on exit, including crashes; acquire under the admission lock.
+  _short=0
+  if [ "$V" = OK ] && [ "${OT_HEAVY_DIRECT:-}" != 1 ] && [ "${OT_HEAVY_SHORT_POOL:-1}" != 0 ] &&
+     [[ "$MEM" =~ ^[0-9]+$ ]] && [ "$MEM" -le "${OT_HEAVY_SHORT_MAX_GB:-10}" ] &&
+     [ "${OT_HEAVY_PRIO:-}" != plan ] && [[ "${OT_HEAVY_THREADS:-}" =~ ^[12]$ ]]; then
+    _slots=12; [ "${OT_HEAVY_SHORT_SLOTS:-}" = 16 ] && _slots=16
+    _short=1; _lease=0
+    for ((_slot=1; _slot<=_slots; _slot++)); do
+      exec 9>>"$D/short.$_slot.lock"
+      if flock -n 9; then _lease=1; break; fi
+      exec 9>&-
+    done
+    if [ "$_lease" = 0 ]; then
+      V=NO; WHY="short pool: all ${_slots} slots busy (memory admits)"
+    fi
+  fi
+  # LOADCAP_1101 (FLOW-21, COORD 11-01 09:2x: intel1 load 545 on 112 cores reset sshd): a non-die job that memory admits waits (stays
+  # queued, never fails) instead of oversubscribing the host.  LOADCAP_FRESH_1125 (FLEET-ADMIT-CAP, COORD 11-25 02:4x: epyc11 load 169-236 on 96
+  # cores, one DRT iteration 1.4 effective threads; 194/96, 154/96, 136/112 against LOAD_CAP_FACTOR 1.2): the old test was `load1 >= cap`
+  # alone, but load1 lags a launch by ~1 min, so a burst (8 x 48 G kit stages in 4 s) all read the same low load1, and every admit added
+  # its own threads on top of a host already at the cap.  The cap now compares PROJECTED load = load1 + the declared threads
+  # (OT_HEAVY_THREADS, default 8) of every unit admitted here in the last LOAD_CAP_FRESH_S (default 180 s; thr.<unit>, die units included:
+  # they burn the cores too) + this job's threads, against LOAD_CAP_FACTOR (default 1.2; 0 disables) x (nproc - DIE_SLICE_CORES): admit only
+  # while projected <= cap, except an idle host (load1 + fresh = 0) always takes one job.  This is an admission hold, never a thread cap
+  # on a running or admitted job.  --crit never waits (COORD 11-25); a --direct job waits only above the ceiling LOAD_CAP_CRIT_FACTOR (default 2.0; 0 = crit
+  # bypass as before; the LOADGATE_1110 crit rule); short-pool stages (<= 2 threads, <= 10 GB, off fleet-wide) keep their bounded slot pool.  Die class (compose, PRE / gate, binds, bind-check, R8, census; OT_HEAVY_PRIO die / plan) skips the cap (DIECLASS_1125, below).
+  _lcf="${LOAD_CAP_FACTOR:-1.2}"
+  # FLEET-OPS 11-25 (epyc9 06:50: LEC sub-jobs still 0 running / 6 waiting behind this cap, 143 min, after the CPU_CHARGE exemption): a LEC sub-job of a running kit
+  # (docker --name dpkit-<kit>-lec) finishes that kit and frees its place slot, so it never waits on the load cap (memory / disk gates stay;
+  # OT_HEAVY_LEC_CPU_EXEMPT=0 turns this off).
+  _lec=0; case " $* " in *" --name dpkit-"*"-lec "*) [ "${OT_HEAVY_LEC_CPU_EXEMPT:-1}" != 0 ] && _lec=1;; esac
+  if [ "$V" = OK ] && [ "$_dieclass" = 0 ] && [ "$_short" = 0 ] && [ "$_lec" = 0 ] && [ "$_lcf" != 0 ]; then
+    # COORD 11-25: --crit (many lanes submit die-level work with --crit) is never load-held; only --direct keeps the ceiling.
+    _lcrit=0; [ "${OT_HEAVY_DIRECT:-}" = 1 ] && _lcrit=1
+    [ "$_lcrit" = 1 ] && _lcf="${LOAD_CAP_CRIT_FACTOR:-2.0}"
+    if [ "$_lcf" != 0 ] && [ "${OT_HEAVY_CPU:-}" != crit ]; then
+      _lfr=0
+      while IFS= read -r _f; do
+        read -r _t < "$_f" 2>/dev/null || continue
+        case "$_t" in ''|*[!0-9]*) continue;; esac
+        _lfr=$(( _lfr + _t ))
+      done < <(find "$D" -maxdepth 1 -name 'thr.*' -newermt "-${LOAD_CAP_FRESH_S:-180} seconds" 2>/dev/null)
+      _lmt="${OT_HEAVY_THREADS:-8}"; case "$_lmt" in ''|*[!0-9]*) _lmt=8;; esac
+      _lres=$(awk -v f="$_lcf" -v n="$(nproc)" -v s="${DIE_SLICE_CORES:-0}" -v x="$_lfr" -v m="$_lmt" 'NR==1{n -= s; if (n < 1) n = 1; c = f * n; l = $1 + x; printf "%s %.0f %.0f %.0f", ((l + m > c && l > 0) ? "NO" : "OK"), $1, c, l + m}' /proc/loadavg)
+      if [ "${_lres%% *}" = NO ]; then
+        _lr=(${_lres}); V=NO; WHY="load cap: load1 ${_lr[1]} + fresh admits ${_lfr} threads + this job ${_lmt} = ${_lr[3]} > ${_lcf} x $(nproc)${DIE_SLICE_CORES:+ (die slice ${DIE_SLICE_CORES} cores)} = ${_lr[2]} (non-die job waits$([ "$_lcrit" = 1 ] && echo ', crit ceiling'); memory admits; running jobs untouched)"
+      fi
+    fi
+  fi
+  # DIRECT_1107 (OWNER 11-07 "critical, blocking build tasks should bypass the queues and directly start running"; ot-run
+  # --direct): the job starts on real memory alone, past the gate's past-peak/reservation charge, DIE-RESERVE and the load
+  # cap, while MemAvailable minus what earlier direct jobs have not used yet >= MEM + 32 GB.  It is charged its full
+  # request, so later admissions see it.  Under the admission lock, so a burst cannot count the same free memory twice.
+  # DIRECT_MEMAVAIL_1110 (COORD 11-10: direct jobs on intel1 refused with 222 GB real MemAvailable because earlier
+  # direct jobs' unused requests, 147-179 GB, were subtracted): the owner rule is real MemAvailable >= MEM + 32 GB.  A
+  # started job's memory is already in MemAvailable, so an earlier direct record is charged its full request only while
+  # it is young (DIRECT_FRESH_S, default 300 s: not started or still loading), so a burst cannot count the same free
+  # memory twice; after that it counts at its measured use, which MemAvailable already holds.
+  if [ "${OT_HEAVY_DIRECT:-}" = 1 ]; then
+    _pend=0; _now=$(date +%s)
+    for _f in "$D"/direct.*; do
+      [ -e "$_f" ] || continue
+      read -r _u _m < "$_f" || continue
+      _age=$(( _now - $(stat -c %Y "$_f") ))
+      if ! systemctl --user is-active --quiet "$_u.scope" 2>/dev/null && [ $_age -gt 120 ]; then rm -f "$_f"; continue; fi
+      case "$_m" in ''|*[!0-9]*) continue;; esac
+      [ $_age -lt "${DIRECT_FRESH_S:-300}" ] && _pend=$(( _pend + _m ))
+    done
+    _avail=$(awk '/MemAvailable/{print int($2/1048576)}' /proc/meminfo)
+    _dfloor=${INV_HEADROOM_GB:-32}; case "$_dfloor" in ""|*[!0-9]*) _dfloor=32;; esac; [ "$_dfloor" -lt 32 ] && _dfloor=32   # DIRECTFLOOR_1114 ADMIT-TUNE-1: --direct respects the host floor (earlyoom kills on epyc8/10)
+    if [ $(( _avail - _pend )) -ge $(( MEM + _dfloor )) ]; then
+      V=OK; RES=$MEM; _short=0; WHY="DIRECT_1107 available $_avail GB, fresh earlier direct $_pend GB, past gate: $WHY"
+      echo "$UNIT $MEM" > "$D/direct.$UNIT"
+    else
+      V=NO; RES=$MEM; WHY="direct job: MemAvailable $_avail GB - fresh (<${DIRECT_FRESH_S:-300} s) earlier direct $_pend GB < $MEM + $_dfloor GB"
+    fi
+  fi
+  # LOADGATE_1110 (KW-FIX-44, COORD 11-10 18:3x: epyc8 load1 507 on 96 threads, every job ~5x slow, while ot-run showed
+  # LOADCAP).  LOADCAP_1101 above holds only non-crit, non-short jobs, and DIRECT_1107 re-decides V after it, so --crit
+  # and --direct jobs (12 FTRES-FIX grt_arm runs admitted 02:20-02:25 UTC, each -threads 8) and short-pool stages started
+  # at any load.  load1 also lags a burst by about a minute.  The gate applies to EVERY job (crit, direct, short, die):
+  # it waits while load1 + the declared threads of jobs admitted here in the last LOAD_FRESH_S (default 300 s, the
+  # DIRECT_FRESH_S window, so a direct burst is counted before load1 shows it) >= LOAD_GATE_FACTOR (default 1.25) x nproc.
+  # Running jobs are never touched.  LOAD_GATE_FACTOR=0 (/etc/ot-heavy.conf or env) disables it.
+  # LOADGATE_1110 + CRITGATE_1112 (COORD 11-12, owner 11-07 "critical bypass": blocking builds start at once, but the 11-10
+  # epyc8 load-507 incident must not recur): a --crit / --direct job (OT_HEAVY_CPU=crit / OT_HEAVY_DIRECT=1) that the normal
+  # gate (LOAD_GATE_FACTOR, 1.25) would hold is still admitted while load1 + fresh admits < LOAD_GATE_CRIT_FACTOR (default
+  # 2.0) x nproc AND fewer than CRIT_BYPASS_MAX (default 4) crit jobs admitted that way are still running on this host
+  # (critby.<unit> marks, counted only while res.<unit> exists).  LOAD_GATE_CRIT_FACTOR=0 = no load gate for crit at all
+  # (cap still applies), =1.25 restores the 11-10 rule.  RAM and disk admission above is unchanged.
+  _crit=0
+  { [ "${OT_HEAVY_CPU:-}" = crit ] || [ "${OT_HEAVY_DIRECT:-}" = 1 ]; } && _crit=1
+  if [ "$V" = OK ] && [ "${LOAD_GATE_FACTOR:-1.25}" != 0 ]; then
+    _now=$(date +%s); _fr=0
+    for _f in "$D"/thr.*; do
+      [ -e "$_f" ] || continue
+      if [ $(( _now - $(stat -c %Y "$_f" 2>/dev/null || echo 0) )) -gt "${LOAD_FRESH_S:-300}" ]; then rm -f "$_f"; continue; fi
+      read -r _t < "$_f" || continue
+      case "$_t" in ''|*[!0-9]*) continue;; esac
+      _fr=$(( _fr + _t ))
+    done
+    _gate() { awk -v f="$1" -v n="$(nproc)" -v x="$_fr" \
+      'NR==1{l=$1+x; c=f*n; printf "%s %.1f %.0f", (l < c ? "OK" : "NO"), $1, c}' /proc/loadavg; }
+    _gl=$(_gate "${LOAD_GATE_FACTOR:-1.25}"); _gf="${LOAD_GATE_FACTOR:-1.25}"; _why_extra="every job waits, crit/direct/short too up to the crit factor"
+    if [ "${_gl%% *}" = NO ] && [ "$_crit" = 1 ]; then
+      _cf="${LOAD_GATE_CRIT_FACTOR:-2.0}"
+      if [ "$_cf" = 0 ]; then _cl="OK 0 0"; else _cl=$(_gate "$_cf"); fi
+      if [ "${_cl%% *}" = OK ]; then
+        _nb=0
+        for _f in "$D"/critby.*; do
+          [ -e "$_f" ] || continue
+          if [ -e "$D/res.${_f##*/critby.}" ]; then _nb=$(( _nb + 1 )); else rm -f "$_f"; fi
+        done
+        if [ "$_nb" -lt "${CRIT_BYPASS_MAX:-4}" ]; then
+          _gl="OK ${_cl#* }"; touch "$D/critby.$UNIT"
+        else
+          _gl="NO ${_cl#* }"; _gf="$_cf"; _why_extra="crit load bypass cap: $_nb of ${CRIT_BYPASS_MAX:-4} bypassing crit jobs already run here"
+        fi
+      else
+        _gl="$_cl"; _gf="$_cf"; _why_extra="over the crit load factor"
+      fi
+    fi
+    if [ "${_gl%% *}" = NO ]; then
+      _g=(${_gl})
+      [ "$_short" = 1 ] && { exec 9>&-; _short=0; }
+      [ "${OT_HEAVY_DIRECT:-}" = 1 ] && rm -f "$D/direct.$UNIT"
+      V=NO; WHY="load gate: load1 ${_g[1]} + fresh admits ${_fr} threads >= ${_gf} x $(nproc) = ${_g[2]} (${_why_extra}; running jobs untouched)"
+    fi
+  fi
+  # THREADCAP_1116 (COORD 11-16: epyc10 load 177 on 96 cores, ~25 openroad jobs at 8-32 threads, while epyc2 sat at 23/128;
+  # admission was memory-only).  The committed threads of a host = the sum of the --threads (OT_HEAVY_THREADS) of the units that hold a
+  # res.<unit> here (cthr.<unit>, written at admission, ignored once res.<unit> is gone).  A job that memory admits still waits while
+  # committed + its threads > THREAD_CAP_FACTOR (default 1.0) x nproc, unless the host has nothing committed (an empty host always
+  # takes one job).  Exempt: --priority plan, --direct, --crit (owner bypass rules), short-pool stages.  Running jobs are never touched.
+  # THREAD_CAP_FACTOR=0 (/etc/ot-heavy.conf or env) disables it.
+  if [ "$V" = OK ] && [ "$_thread_cap_factor" != 0 ] && [ "${OT_HEAVY_PRIO:-}" != plan ] && [ "${OT_HEAVY_DIRECT:-}" != 1 ] &&
+     [ "${OT_HEAVY_CPU:-}" != crit ] && [ "$_short" = 0 ]; then
+    _ct=0
+    for _f in "$D"/cthr.*; do
+      [ -e "$_f" ] || continue
+      [ -e "$D/res.${_f##*/cthr.}" ] || { rm -f "$_f"; continue; }
+      read -r _t < "$_f" || continue
+      case "$_t" in ''|*[!0-9]*) continue;; esac
+      _ct=$(( _ct + _t ))
+    done
+    _mt="${OT_HEAVY_THREADS:-8}"; case "$_mt" in ''|*[!0-9]*) _mt=8;; esac
+    _tcap=$(awk -v f="$_thread_cap_factor" -v n="$(nproc)" 'BEGIN{printf "%d", f * n}')
+    # WAVE-FLOW-R2 11-17 (COORD urgent): 14 nested `ot-heavy -- docker run dpkit-*-lec` children of place jobs ALREADY admitted waited up to 7 h on the declared-thread cap
+    # at load 50/112: an admitted parent was stalled by its own child.  A child of a live admitted unit (OT_HEAVY_PARENT_UNIT = the unit the parent exported at
+    # admission, and res.<parent> still exists here) is not held by the declared-thread cap; it passes on measured CPU with a ceiling ABOVE the thread count:
+    # load1 + fresh + job < THREAD_CHILD_FACTOR (default 1.5) x nproc.  Memory admission above is unchanged.  THREAD_CHILD_FACTOR=0 = children obey the cap too.
+    _child=0
+    # fallback (parents admitted before the env token existed): walk this process's ancestry; the first ancestor inside an oth-*.scope other than our own whose
+    # res.<unit> is live on this host is the parent.  /proc/<pid>/cgroup carries the scope; PPid chain from /proc/<pid>/status.
+    if [ -z "${OT_HEAVY_PARENT_UNIT:-}" ]; then
+      _p=$PPID; _n=0
+      while [ -n "$_p" ] && [ "$_p" -gt 1 ] 2>/dev/null && [ "$_n" -lt 40 ]; do
+        _u=$(grep -o 'oth-[^/]*\.scope' "/proc/$_p/cgroup" 2>/dev/null | head -n1); _u=${_u%.scope}
+        if [ -n "$_u" ] && [ "$_u" != "$UNIT" ] && [ -e "$D/res.$_u" ]; then OT_HEAVY_PARENT_UNIT=$_u; break; fi
+        _p=$(awk '/^PPid:/{print $2}' "/proc/$_p/status" 2>/dev/null); _n=$((_n + 1))
+      done
+      unset _p _n _u
+    fi
+    if [ -n "${OT_HEAVY_PARENT_UNIT:-}" ] && [ -e "$D/res.${OT_HEAVY_PARENT_UNIT}" ] && [ "${THREAD_CHILD_FACTOR:-1.5}" != 0 ]; then
+      _child=$(awk -v m="$_mt" -v n="$(nproc)" -v k="${THREAD_CHILD_FACTOR:-1.5}" 'NR==1{print ($1 + m < k * n) ? 1 : 0}' /proc/loadavg)
+      [ "$_child" = 1 ] && echo "$(date -Is) child of admitted ${OT_HEAVY_PARENT_UNIT}: thread cap skipped, measured CPU under ${THREAD_CHILD_FACTOR:-1.5} x nproc" >> "$D/admit.log"
+    fi
+    if [ "$_child" != 1 ] && [ "$_ct" -gt 0 ] && [ $(( _ct + _mt )) -gt "$_tcap" ]; then
+      # FABLE-FLOW-0300 11-17 (COORD): intel1 held 41 waiters at load 14/112 because the DECLARED threads were 112/112 (jobs declare 8-32 threads and
+      # mostly idle).  Admission is on measured CPU too: load1 + the threads of jobs admitted in the last LOAD_FRESH_S (not in load1 yet) + this job
+      # must stay under THREAD_MEASURED_FACTOR (default 0.6) x nproc to pass the declared-thread ceiling.  THREAD_MEASURED_FACTOR=0 restores the
+      # declared-only cap.  Memory admission (measured peak, ADMIT-TUNE-1) is unchanged and already decided V=OK above.
+      _fr=0; _tnow=$(date +%s)
+      for _f in "$D"/thr.*; do
+        [ -e "$_f" ] || continue
+        [ $(( _tnow - $(stat -c %Y "$_f" 2>/dev/null || echo 0) )) -gt "${LOAD_FRESH_S:-300}" ] && continue
+        read -r _t < "$_f" || continue
+        case "$_t" in ''|*[!0-9]*) continue;; esac
+        _fr=$(( _fr + _t ))
+      done
+      _meas=$(awk -v f="$_fr" -v m="$_mt" -v n="$(nproc)" -v k="${THREAD_MEASURED_FACTOR:-0.6}" 'NR==1{printf "%d %.1f %.0f", (k > 0 && $1 + f + m < k * n), $1 + f + m, k * n}' /proc/loadavg)
+      if [ "${_meas%% *}" = 1 ]; then
+        echo "$(date -Is) declared threads ${_ct} + ${_mt} > ${_tcap}, admitted on measured CPU (load1 + fresh + job = ${_meas#* }) < THREAD_MEASURED_FACTOR x nproc" >> "$D/admit.log"
+      else
+        V=NO; WHY="thread cap: committed ${_ct} threads + this job ${_mt} > ${_thread_cap_factor} x $(nproc) = ${_tcap}, and measured CPU ${_meas#* } is not under THREAD_MEASURED_FACTOR x nproc (memory admits; running jobs untouched)"
+      fi
+    fi
+  fi
+  if [ "$V" = OK ] && [ "$_iobulk" = 1 ] && [ "${IO_GATE_SOME:-20}" != 0 ] &&
+     ! { [ -n "${OT_HEAVY_PARENT_UNIT:-}" ] && [ -e "$D/res.${OT_HEAVY_PARENT_UNIT}" ]; }; then
+    _io=$(awk '/^some/{for(i=2;i<=NF;i++){split($i,a,"="); if(a[1]=="avg60") print a[2]}}' "${OT_IO_PSI:-/proc/pressure/io}" 2>/dev/null)
+    if [ -n "$_io" ] && awk -v x="$_io" -v c="${IO_GATE_SOME:-20}" 'BEGIN{exit !(x + 0 > c + 0)}'; then
+      if [ $(( $(date +%s) - T0 )) -lt "${IO_GATE_MAX_WAIT_S:-3600}" ]; then
+        [ "$_short" = 1 ] && { exec 9>&-; _short=0; }
+        [ "${OT_HEAVY_DIRECT:-}" = 1 ] && rm -f "$D/direct.$UNIT"
+        V=NO; WHY="io gate: /proc/pressure/io some avg60 ${_io} > IO_GATE_SOME ${IO_GATE_SOME:-20} on a fork/copy/seal job (waits up to ${IO_GATE_MAX_WAIT_S:-3600} s; running jobs untouched)"
+      elif [ -z "${_io_late:-}" ]; then
+        _io_late=1; echo "$(date -Is) $UNIT io gate: some avg60 ${_io} > ${IO_GATE_SOME:-20} after ${IO_GATE_MAX_WAIT_S:-3600} s: admitted anyway" >> "$D/admit.log"
+      fi
+    fi
+  fi
+  if [ "$_dieclass" = 1 ] && [ "$V" != OK ]; then   # DIECLASS_1125: no rail (short slot, direct, load, thread, io) holds a die-level job
+    [ "$_short" = 1 ] && { exec 9>&-; _short=0; }
+    V=OK; RES=$MEM; WHY="DIECLASS_1125: die-level job admitted at once past: $WHY"
+  fi
+  [ "$RES" != "$MEM" ] && [ "$RES" != "$LASTRES" ] && echo "ot-heavy: request ${MEM}G is charged ${RES}G (${WHY##*; }); the cap stays ${MEM}G" >&2
+  LASTRES=$RES
+  if [ "$V" = OK ]; then
+    ot_heavy_require_cwd
+    echo "$UNIT $RES" > "$D/res.$UNIT"
+    echo "${OT_HEAVY_THREADS:-8}" > "$D/thr.$UNIT"   # LOADGATE_1110: counted as fresh load for LOAD_FRESH_S
+    echo "${OT_HEAVY_THREADS:-8}" > "$D/cthr.$UNIT"   # THREADCAP_1116: committed for as long as res.$UNIT exists
+    echo "$MEM $CLS" > "$D/meta.$UNIT"
+    # FLEET-FIX 12-17: the per-host reserved-memory ledger (written under admit.lock; the gate charges the unramped part of every die / plan / bypass entry)
+    _prio=ordinary
+    case "${OT_HEAVY_PRIO:-}" in plan|die) _prio=$OT_HEAVY_PRIO;; esac
+    case "$WHY" in PLAN_BYPASS*) _prio=bypass;; PLAN_PRIO*) _prio=plan;; esac
+    # PR-REVIEW-189 S2: the class the GATE gave the job (die / plan / bypass by command line too) is what the ledger records
+    case "$GATE" in *"class="*) _gc=${GATE##*class=}; _gc=${_gc%%]*}; case "$_gc" in die|plan|bypass) _prio=$_gc;; esac;; esac
+    /usr/local/bin/ot-heavy-reconcile --ledger-add "$UNIT" "$MEM" "$CLS" "$_prio" 2>/dev/null || true
+    [ "$RES" != "$MEM" ] && echo "$(date -Is) $UNIT DOWNSIZE request ${MEM}G -> reserved ${RES}G (${WHY##*; })" >> "$D/admit.log"
+    # FLEET-FIX 12-17: the real figures come from the gate's machine-readable tail [avail=N grow=N ledger=N]; the old text parse printed the literal
+    # labels "SIMPLE_PEAK:G" / "PLAN_PRIO:G" (no "available " / "growth charged " in those lines).  The plain-rule fallback keeps its own text.
+    case "$GATE" in
+      *"[avail="*) _f=${GATE##*\[avail=}; A=${_f%% *}; _f=${_f#*grow=}; G=${_f%% *}; _f=${_f#*ledger=}; LG=${_f%%]*};;
+      *) A=${WHY#*available }; A=${A%% *}; G=${WHY#*growth charged }; G=${G%% *}; LG=0;;
+    esac
+    # FLEET-FIX 12-19 (R5): PEAK_RAMP_CHARGE=1 adds charged_growth / ceil_peak / free (gate tail) to the line so the decision can be replayed; OFF = line unchanged
+    _rf="" _cp="" _fr=""
+    case "$GATE" in *"charged_growth="*)
+      LG=${LG%% *}  # The tail includes class= after ledger=. Keep OFF logs unchanged.
+      _cg=${GATE##*charged_growth=}; _cg=${_cg%% *}; _cp=${GATE##*ceil_peak=}; _cp=${_cp%% *}; _fr=${GATE##*free=}; _fr=${_fr%% *}
+      _rf=" charged_growth=${_cg}G ceil_peak=${_cp}G free=${_fr}G";;
+    esac
+    echo "$(date -Is) $UNIT mem ${MEM}G avail ${A}G grow ${G}G${_rf}: $*" >> "$D/admit.log"
+    [ "${LG:-0}" != 0 ] && echo "$(date -Is) $UNIT LEDGER charged ${LG}G of earlier die / plan jobs at admission ($_prio)" >> "$D/admit.log"
+    [ "$_dieclass" = 1 ] && die_burst_note "$UNIT" "$MEM" "$_cp" "$_fr"
+    flock -u 8; exec 8>&-
+    # v7: say that the command starts NOW (after a wait, or for ot-run, which refuses to report an exit status of a
+    # command it never saw start)
+    { [ $waited = 1 ] || [ -n "$TAG" ]; } && echo "ot-heavy: admitted on $(hostname) as $UNIT after $(( $(date +%s) - T0 )) s${TAG:+ OT_RUN_START $TAG}" >&2
+    # v9 (ROOT 2026-10-16, coordinator): docker containers live in dockerd's cgroup, outside this scope's MemoryMax;
+    # the ot-heavy-docker shim (installed as /usr/local/lib/ot-heavy/bin/docker) gives every `docker run` the same
+    # declared cap (--memory = --memory-swap = MEM).  A job that needs more must declare more.
+    export OT_HEAVY_MEM_GB="$MEM"
+    # DIECAP_1201: the die class's containers are capped too, at a measured admitted peak (the shim reads this); admitted larger than --mem when the
+    # class's completed runs measured more.  A failed measurement leaves max(--mem, DIE_CAP_FLOOR_GB).
+    unset OT_HEAVY_DIE_CAP_GB
+    if [ "$_dieclass" = 1 ]; then
+      _dc=$(DIE_CAP_FLOOR_GB="${DIE_CAP_FLOOR_GB:-192}" timeout -k 2 20 /usr/local/bin/ot-heavy-reconcile --die-cap "$MEM" -- "$@" 2>/dev/null)
+      case "$_dc" in ''|*[!0-9]*) _dc=$(awk -v m="$MEM" -v f="${DIE_CAP_FLOOR_GB:-192}" 'BEGIN{printf "%d", (m > f ? m : f) + 0.999}');; esac
+      # DIEUNCAP_1201 (OWNER 12-01 20:05: "remove the memory cap for full-die detailed routing"): per-job exemption, only for the full-die detailed-route
+      # job class (region_drt full / its run.sh) with OT_DIE_MEM_UNCAPPED=1: the container cap becomes host RAM - 48 GB (still -999, so it stays killable
+      # by its own cap).  Every other die job keeps the DIECAP_1201 cap.  The job must also reserve the host (--mem ~ all RAM) so no neighbour is admitted.
+      # the flag is read from ot-heavy's env or from the command itself (ot-run does not forward env: `-- env OT_DIE_MEM_UNCAPPED=1 bash <run>/run.sh`)
+      _unc="${OT_DIE_MEM_UNCAPPED:-0}"; case "$*" in *OT_DIE_MEM_UNCAPPED=1*) _unc=1;; esac
+      if [ "$_unc" = 1 ]; then
+        case "$*" in *region_drt*|*/run.sh*|*" run.sh"*)
+          _tot=$(awk '/^MemTotal:/{printf "%d", $2/1048576}' /proc/meminfo)
+          [ "${_tot:-0}" -gt 100 ] && _dc=$((_tot - 48)) && echo "ot-heavy: DIEUNCAP_1201 full-die detailed route exempt from the die cap: container limit ${_dc}G (host ${_tot}G - 48G), host $(hostname)" >&2;;
+        esac
+      fi
+      export OT_HEAVY_DIE_CAP_GB="$_dc"
+      echo "ot-heavy: die class: container memory cap ${_dc}G (--mem ${MEM}G)" >&2
+    fi
+    export OT_HEAVY_PARENT_UNIT="$UNIT"      # WAVE-FLOW-R2: nested ot-heavy calls inside this job name their admitted parent
+    # CANCEL-LABEL-1120 (FLEET-WATCH-1015, FABLE-FLOW-1000 class 4): the docker shim labels every container ot.unit / ot.tag, so a cancel finds it with no ot-run client.
+    # A nested ot-heavy (no --tag) keeps the parent's tag: the child containers belong to the same ot-run job.
+    export OT_HEAVY_UNIT="$UNIT"; [ -n "$TAG" ] && export OT_HEAVY_TAG="$TAG"
+    # v12 (FLEET-OOM 2026-10-18): every job gets the fleet's pinned tools first on PATH (Verilator 5.050, yosys 0.68),
+    # the ones the closure-loop daemon's bench stages use; /usr/bin/verilator is Debian 5.032 (none on PVE1), so lane
+    # benches run through ot-run and the daemon's job benches disagreed.  OT_HEAVY_SYSTEM_TOOLS=1 opts out.
+    # FLEET-NEW3 2026-10-24: also ~/.local/opentallas-tools/bin (opensta `sta`; non-login ssh has no profile PATH).
+    if [ -z "${OT_HEAVY_SYSTEM_TOOLS:-}" ]; then
+      for _d in "$HOME/.local/opentallas-tools/bin" "$HOME/.local/opentallas-tools/yosys-0.68/bin" "$HOME/.local/opentallas-tools/verilator-5.050/bin"; do
+        [ -d "$_d" ] && export PATH="$_d:$PATH"
+      done
+    fi
+    # VL_JCAP_1022 (fleet 2026-10-22: ep5 / filled by OOM dumps): Verilator C++ builds peak ~30 GB per cc1plus, so
+    # every Verilator make in this job runs at most floor(MEM / per-cc1plus GB) jobs (ot-vl-jcap). OT_VL_JCAP=0 opts out.
+    if [ "${OT_VL_JCAP:-1}" != 0 ] && [ -x /usr/local/bin/ot-vl-jcap ]; then
+      _jc=$(timeout 20 /usr/local/bin/ot-vl-jcap --env "$MEM" -- "$@") && eval "$_jc"; unset _jc
+    fi
+    [ -x /usr/local/lib/ot-heavy/bin/docker ] && export PATH="/usr/local/lib/ot-heavy/bin:$PATH"
+    # EXIT_REPORT_1022 (v17 TOKc-ADM): ot-heavy-exit runs the command inside the scope and, on a non-zero exit, reports
+    # EARLYOOM (host-level earlyoom kill of one of the job's processes) or MEMCG-OOM instead of a bare 143 / exit 2
+    _OTX=(); if [ "${OT_HEAVY_EXIT_REPORT:-1}" != 0 ] && [ -x /usr/local/lib/ot-heavy/ot-heavy-exit ]; then _OTX=(/usr/local/lib/ot-heavy/ot-heavy-exit "$UNIT"); fi
+    # CRIT_1101 (FLOW-21, COORD 11-01 09:1x): ot-run --crit -> OT_HEAVY_CPU=crit: the scope gets CPUWeight=1000 (default
+    # 100) against its sibling user scopes, and the ot-heavy-docker shim gives its containers cpu.weight ~1000 against
+    # the sibling (volume kit) containers in system.slice.  No admission change beyond bypassing LOADCAP_1101.
+    # FLEET-OPS 11-25 (FLOW-0730 F1: nice does not cross cgroups; every scope had cpu.weight 100, so the A5t8 / c10 / C1o die binds got 13-39 % of a core on epyc12):
+    # die class (OT_HEAVY_PRIO die / plan, ot-run --priority die) gets CPUWeight=1000 too; kits stay at 100.  OT_HEAVY_DIE_CPUWEIGHT=0 turns it off.
+    _CW=(); { [ "${OT_HEAVY_CPU:-}" = crit ] || { [ "$_dieclass" = 1 ] && [ "${OT_HEAVY_DIE_CPUWEIGHT:-1}" != 0 ]; }; } && _CW=(-p CPUWeight=1000)
+    # DIE_WATCHDOG_1021: user scopes cannot set OOMScoreAdjust; set the launching PID as root (-999), then inherit.
+    if [ "${OT_HEAVY_PRIO:-}" = die ]; then
+      sudo -n /usr/local/bin/ot-protect-die --pid "$$" || { echo "ot-heavy: NOT RUN: die protection failed" >&2; exit 70; }
+    fi
+    # OOMADJ_999_1022: a non-die job starts at oom_score_adj 0 (its launcher may sit in a protected die tree at -999,
+    # or a legacy -1000 one, which would make the job un-killable by its own scope's memcg OOM: livelock at the cap).
+    # DIECLASS_1125 (OWNER 11-25 00:0x): die class -1000 (no MemoryMax below, so no memcg livelock at a cap); type-level jobs KIT_OOM_ADJ (600; checks 400), crit / proof 0.
+    _MM=(-p "MemoryMax=${MEM}G" -p MemorySwapMax=0); _NI=()
+    # KITNICE_1125 (COORD 11-25 03:5x: epyc12 load 229/96 with every kit openroad at nice 0, incl. --crit / --die kit stages): only die-level
+    # work runs at nice 0 (the command is die-level by name, ot-heavy-reconcile --is-die without the env flag, or a plan job); every other
+    # stage, --crit and --die submissions too, runs at KIT_NICE (10).  Containers do not inherit the client's nice: ot-heavy-reconcile
+    # (--kit-nice, every 2 min) renices kit tool processes inside non-die containers.
+    _kitnice=1
+    if [ "${OT_HEAVY_PRIO:-}" = plan ] || env -u OT_HEAVY_PRIO /usr/local/bin/ot-heavy-reconcile --is-die -- "$@" 2>/dev/null; then _kitnice=0; fi
+    if [ "$_dieclass" = 1 ]; then
+      _MM=(-p MemorySwapMax=0)
+      [ "$_kitnice" = 1 ] && [ "${KIT_NICE:-10}" != 0 ] && _NI=(nice -n "${KIT_NICE:-10}")
+      sudo -n choom -n -1000 -p "$$" >/dev/null 2>&1 || echo "ot-heavy: WARN die class: sudo choom -1000 failed on $(hostname); running at $(cat /proc/self/oom_score_adj)" >&2
+      export OT_HEAVY_OOM_ADJ=-1000
+    else
+      _adj=${KIT_OOM_ADJ:-600}; case "$_adj" in ''|*[!0-9]*) _adj=600;; esac
+      # COORD 12-22 (kill order): a check (route_bind, signoff, drc_truth, drc_passes) starts one step below a kit (400, not 600)
+      case "$*" in *route_bind*|*signoff*|*drc_truth*|*drc_passes*) [ "$_adj" -gt 400 ] && _adj=400;; esac
+      { [ "${OT_HEAVY_CPU:-}" = crit ] || [ "${OT_HEAVY_PRIO:-}" = proof ]; } && _adj=0
+      echo "$_adj" > /proc/self/oom_score_adj 2>/dev/null || true
+      export OT_HEAVY_OOM_ADJ="$_adj"
+      [ "${KIT_NICE:-10}" != 0 ] && _NI=(nice -n "${KIT_NICE:-10}")   # KITNICE_1125: --crit kit stages too (CPUWeight 1000 stays)
+    fi
+    if [ "${OT_HEAVY_PRIO:-}" = proof ] || /usr/local/bin/ot-heavy-reconcile --is-proof -- "$@"; then : > "$D/proof.job.$$"; fi   # PROOF-PRIO-1119: ot-oom-age guard spares this job while a wave job can be the victim
+    # FLEET-FIX 12-17: the marker is also written for a job the gate classified as plan (PLAN_BYPASS / PLAN_PRIO by command line); before, only the env flag wrote it, so
+    # ot-oom-age never protected those (the live a8 eco_pad run had 0 plan.job markers while PLAN_PRIO-admitted)
+    if [ "${OT_HEAVY_PRIO:-}" = plan ] || [ "${_prio:-}" = bypass ] || [ "${_prio:-}" = plan ]; then : > "$D/plan.job.$$"; fi   # PLANBYPASS_1114: ot-oom-age sets this job's openroad/yosys/python processes to -1000 (marker = launcher pid)
+    # Pass argv verbatim. The payload shell owns variable expansion.
+    if [ "$_short" = 1 ]; then
+      # Keep the lease in this waiting parent: systemd may close inherited FDs.
+      echo "$(date -Is) $UNIT SHORT_POOL slot $_slot/$_slots threads $OT_HEAVY_THREADS mem ${MEM}G" >> "$D/admit.log"
+      systemd-run --user --scope -q --expand-environment=no --unit="$UNIT" "${_MM[@]}" "${_CW[@]}" -- "${_NI[@]}" "${_OTX[@]}" "$@"
+      _rc=$?; exec 9>&-; exit "$_rc"
+    fi
+    exec systemd-run --user --scope -q --expand-environment=no --unit="$UNIT" "${_MM[@]}" "${_CW[@]}" -- "${_NI[@]}" "${_OTX[@]}" "$@"
+  fi
+  # Canary evidence: count a unit once, after priority overrides. A later
+  # successful admission remains a separate record in admit.log.
+  if [[ "$_ramp_hold_logged" = 0 && "$GATE" = "NO "*" | PEAK_RAMP_CHARGE: "* ]]; then
+    echo "$(date -Is) $UNIT RAMP_HOLD mem ${MEM}G $GATE" >> "$D/ramp-hold.log" && _ramp_hold_logged=1
+  fi
+  flock -u 8; exec 8>&-
+  case "$WHY" in "load cap:"*|"load gate:"*) _wf=load;; "short pool:"*) _wf=short-slot;; "io gate:"*) _wf=io;; *) _wf=memory;; esac
+  # BLOCK-NOTE-1123 (COORD 11-23: LEAF-ROUTE-CBC J9 gates queued ~1 h with no visible reason): the first wait line, then every 10 min
+  # the rail that still holds the job (memory / load / slot, with its numbers), so a long wait names its cause in the job's own log
+  _wnow=$(date +%s)
+  if [ $waited = 0 ]; then echo "ot-heavy: waiting for $_wf on $(hostname): $WHY" >&2; _wlast=$_wnow
+  elif [ $(( _wnow - ${_wlast:-0} )) -ge "${OT_HEAVY_BLOCK_NOTE_S:-600}" ]; then
+    echo "ot-heavy: BLOCKED $(( (_wnow - T0) / 60 )) min on $(hostname) by $_wf: $WHY" >&2; _wlast=$_wnow
+  fi
+  waited=1
+  case "$MAXWAIT" in ''|*[!0-9]*) ;; *) [ $(( $(date +%s) - T0 )) -ge "$MAXWAIT" ] && { echo "ot-heavy: NOT RUN: no memory on $(hostname) within ${MAXWAIT} s ($WHY)" >&2; exit 75; };; esac
+  if [ "${OT_HEAVY_PRIO:-}" = die ]; then sleep 5; else sleep 20; fi   # v11: a die waiter re-tries first (DIE-FIRST v2 = order)
+done
+echo "ot-heavy: NOT RUN: internal error, admission loop ended" >&2; exit 70   # unreachable; never fall off the end with 0

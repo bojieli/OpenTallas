@@ -1,0 +1,110 @@
+{
+  "plan_sha256": "38aec38c09bc8b8be5cb83670e2a1dc0f50313aa3b565041f6d7d8c8b82ba982",
+  "pins": [
+    {
+      "name": "u_bound.u_pvg1_p0",
+      "port": "clk_c0",
+      "pin": "s1__clk[0]",
+      "master": "kv3_pv_pair",
+      "x": 52224,
+      "y": 43200,
+      "orient": "R180",
+      "px": 241440,
+      "py": 138272,
+      "w": 32,
+      "h": 768
+    },
+    {
+      "name": "u_bound.u_pvg1_p1",
+      "port": "clk_c1",
+      "pin": "s1__clk[0]",
+      "master": "kv3_pv_pair",
+      "x": 52224,
+      "y": 336960,
+      "orient": "R180",
+      "px": 241440,
+      "py": 432032,
+      "w": 32,
+      "h": 768
+    },
+    {
+      "name": "u_bound.u_pvg1_p2",
+      "port": "clk_c2",
+      "pin": "s1__clk[0]",
+      "master": "kv3_pv_pair",
+      "x": 52224,
+      "y": 1097280,
+      "orient": "MY",
+      "px": 241440,
+      "py": 1192352,
+      "w": 32,
+      "h": 768
+    },
+    {
+      "name": "u_bound.u_pvg1_p3",
+      "port": "clk_c3",
+      "pin": "s1__clk[0]",
+      "master": "kv3_pv_pair",
+      "x": 52224,
+      "y": 803520,
+      "orient": "MY",
+      "px": 241440,
+      "py": 898528,
+      "w": 32,
+      "h": 768
+    },
+    {
+      "name": "u_bound.u_pvg3_p0",
+      "port": "clk_c5",
+      "pin": "s1__clk[0]",
+      "master": "kv3_pv_pair",
+      "x": 650160,
+      "y": 336960,
+      "orient": "MX",
+      "px": 840672,
+      "py": 432032,
+      "w": 32,
+      "h": 768
+    },
+    {
+      "name": "u_bound.u_pvg3_p1",
+      "port": "clk_c6",
+      "pin": "s1__clk[0]",
+      "master": "kv3_pv_pair",
+      "x": 650160,
+      "y": 1097280,
+      "orient": "R0",
+      "px": 840672,
+      "py": 1192352,
+      "w": 32,
+      "h": 768
+    },
+    {
+      "name": "u_bound.u_pvg3_p2",
+      "port": "clk_c7",
+      "pin": "s1__clk[0]",
+      "master": "kv3_pv_pair",
+      "x": 650160,
+      "y": 803520,
+      "orient": "R0",
+      "px": 840672,
+      "py": 898528,
+      "w": 32,
+      "h": 768
+    },
+    {
+      "name": "u_bound.u_pvg3_p3",
+      "port": "clk_c8",
+      "pin": "s1__clk[0]",
+      "master": "kv3_pv_pair",
+      "x": 650160,
+      "y": 43200,
+      "orient": "MX",
+      "px": 840672,
+      "py": 138272,
+      "w": 32,
+      "h": 768
+    }
+  ],
+  "view_sha256": "25ada09fdd3be06646804a725d7d828bf962fdc92e2f6c5458c1f2f1d7c2fa39"
+}

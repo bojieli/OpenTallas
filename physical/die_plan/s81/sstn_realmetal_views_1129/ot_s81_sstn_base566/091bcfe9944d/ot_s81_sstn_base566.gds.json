@@ -1,0 +1,8 @@
+{
+ "master": "ot_s81_sstn_base566",
+ "empty_cells": [],
+ "db_sha256": "f13e2df909f5f71ceaa6ee667e2e0f619d425ea9297efb0f9a4b1e2603c4d771",
+ "view_lef_sha256": "091bcfe9944d63f178f77460fc1757158de7fdf0dc083ba7a4e28bce0e2f40d9",
+ "gds_sha256": "827db9a8098dada6c910de74bdd0d490f4ab241bfc559de992104feb1c125f41",
+ "proof": "receipt.json (lane BLK-S81-DRC): source_db.sha256 bound to these GDS and LEF bytes by the producer's receipt; not regenerated"
+}

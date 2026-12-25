@@ -1,0 +1,67 @@
+{
+  "clock_period_ps": 833,
+  "tool_runtime": "5d91c6065e81",
+  "openroad": "6cb3f2b704",
+  "input_plan_sha256": "11ede0580d2cb37da3675d34ddb1d874c3827c3a20de56690c6bad81f6335bb6",
+  "row_sha256": "ff3b0138a550735a6095135b0ae307e16fb0c5712f74818ea3aebfed3dd8a243",
+  "candidate_sha256": "ef6c5cb0a2c052689e3de0e15bb9b69dea977cb1ea75e1de3fe4011ddc89596e",
+  "candidate_kind": "standalone plan, before scoped publication gate",
+  "baseline_physical_probes": [
+    {
+      "type": "kv3_pv_v7e",
+      "host": "epyc7",
+      "grid_indices": [
+        1872,
+        161
+      ],
+      "gcell_box_dbu": [
+        1067040,
+        91770,
+        1067610,
+        92340
+      ],
+      "dbu_per_um": 1000,
+      "gap_dbu": 2160,
+      "nearest_macro": "u_bound.u_pvg3_p3",
+      "macro_box_dbu": [
+        684720,
+        43200,
+        1064880,
+        233280
+      ]
+    },
+    {
+      "type": "kv3_pv_v12e",
+      "host": "epyc13",
+      "grid_indices": [
+        1872,
+        159
+      ],
+      "gcell_box_dbu": [
+        1067040,
+        90630,
+        1067610,
+        91200
+      ],
+      "dbu_per_um": 1000,
+      "gap_dbu": 2160,
+      "nearest_macro": "u_bound.u_pvg3_p3",
+      "macro_box_dbu": [
+        684720,
+        43200,
+        1064880,
+        233280
+      ]
+    }
+  ],
+  "east_core_translation_um": -17.28,
+  "shifted_hard_macros": 5,
+  "shifted_macro_clock_taps": 5,
+  "shifted_ft_bit_site_groups": 84,
+  "raw_branch_chains": 38,
+  "old_and_new_ft0_reset_depth": 9,
+  "test": "check_row.py checked all other partition types, macro origins and non-position fields, unchanged FT station counts, translated site groups and every raw-branch literal predecessor in the emitted tree",
+  "router_drc": null,
+  "fresh_final_odb_drc": null,
+  "merged_drc": null
+}

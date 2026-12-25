@@ -1,0 +1,10 @@
+RR cells=5
+RR stale to viol=0 reg=0 worst_reg=1e9 min=24.555080 u_core.u_b.g_a[0].g_ais.u_ad1/q[166]$_DFF_P_/QN -> u_core.u_b.g_cv.u_eA0/x[134]
+RR stale from viol=0 reg=0 worst_reg=1e9 min=58.025806 u_core.u_b.g_cv.u_eA0/done -> u_core.u_b.pk_done[0]$_DFF_PN0_/D
+RR stale internal_wns=5.875800
+RR stale internal_nviol=0
+RR cells=5
+RR layout to viol=0 reg=0 worst_reg=1e9 min=21.974007 u_core.u_b.g_a[0].g_ais.u_ad1/q[164]$_DFF_P_/QN -> u_core.u_b.g_cv.u_eA0/x[132]
+RR layout from viol=0 reg=0 worst_reg=1e9 min=45.385891 u_core.u_b.g_cv.u_eA0/done -> u_core.u_b.pk_done[0]$_DFF_PN0_/D
+RR layout internal_wns=5.875800
+RR layout internal_nviol=0

@@ -1,0 +1,34 @@
+{
+ "verdict": "PASS",
+ "problems": [],
+ "mode": "flat-windows-location-v1",
+ "new_hardcore": 0,
+ "gating_categories": {},
+ "new_parent": 0,
+ "new_unchecked": 0,
+ "merged_markers": 518127,
+ "hard_cores": [
+  "ot_qwen_tile_lsl_rawfault_m3",
+  "ot_qwen_tile_romleaf"
+ ],
+ "empty_allowed": [],
+ "parent_def": "/srv/opentallas-scratch2/claude/CODEX-AN/pg_access/6_final.def",
+ "parent_def_sha256": "96f1f25ee9131b26c097a00c3315f0886e50603ec8bbe06762f1c78c76c989a0",
+ "allow_empty": "^ot_rom_4096x266_m8$",
+ "halo_um": 1.0,
+ "deck": "beol",
+ "cores": [
+  "ot_qwen_tile_lsl_rawfault_m3",
+  "ot_qwen_tile_romleaf"
+ ],
+ "tool_sha256": "659813deeb3bd75b0b9606066f58214b7929a437aa3adf361979654f893dada7",
+ "core_sha256": {
+  "ot_qwen_tile_lsl_rawfault_m3": "eab70b0b790f969e107958b218b0b3411b1387dd81b42d2151061aa002056ae4",
+  "ot_qwen_tile_romleaf": "2c0516b0b7f2290708fdee3e0cdf91f0ae446c013ecdfa5f54d9ce55d5aaffec"
+ },
+ "core_db_sha256": {
+  "ot_qwen_tile_lsl_rawfault_m3": "eab70b0b790f969e107958b218b0b3411b1387dd81b42d2151061aa002056ae4",
+  "ot_qwen_tile_romleaf": "2c0516b0b7f2290708fdee3e0cdf91f0ae446c013ecdfa5f54d9ce55d5aaffec"
+ },
+ "deck_sha256": "d8b963c69872510159604162dd0c0585d97ea58e51940b2cabffed20fdd50ea9"
+}

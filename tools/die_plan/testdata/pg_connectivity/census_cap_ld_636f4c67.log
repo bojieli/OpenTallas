@@ -1,0 +1,11 @@
+PGCHK NET VDD POWER sshapes=2528 bterms=1 iterms=15932
+PGCHK NET VSS GROUND sshapes=2563 bterms=1 iterms=15932
+PGCHK INSTS total=15993 macros=0 macros_without_supply_pin=0 open_macro_supply_iterms=0 open_stdcell_supply_iterms=122
+PGCHK OPEN_ITERMS master=BUFx8_ASAP7_75t_R n=10
+PGCHK OPEN_ITERMS master=BUFx16f_ASAP7_75t_R n=112
+PGCHK GC rules=5 unprotected=61 open_stdcell_before=122 open_stdcell_after=0 open_macro_before=0 open_macro_after=0
+[INFO PSM-0040] All shapes on net VDD are connected.
+PGCHK PSM net=VDD mode=bterm rc=0 msg=1
+[INFO PSM-0040] All shapes on net VSS are connected.
+PGCHK PSM net=VSS mode=bterm rc=0 msg=1
+PGCHK VERDICT PASS

@@ -1,0 +1,91 @@
+{
+ "mut": 0,
+ "cases": [
+  "kvf5"
+ ],
+ "emb_t": null,
+ "res_skew": 0,
+ "rom_mut": "leaf ROM built without the anchor rebase (1627 edges)",
+ "c10": {
+  "kvf5": {
+   "filler_contexts": 0,
+   "per_user": {
+    "1": 0,
+    "2": 0,
+    "3": 0
+   },
+   "user0_contexts": 1
+  }
+ },
+ "kvf5": {
+  "H": 1467195,
+  "T": 293439,
+  "ncyc": 31100,
+  "K": 0,
+  "C": 1,
+  "starts": 4,
+  "starts_per_user": {
+   "0": 4,
+   "1": 0,
+   "2": 0,
+   "3": 0
+  },
+  "fires": 52,
+  "fires_per_user": {
+   "0": 52,
+   "1": 0,
+   "2": 0,
+   "3": 0
+  },
+  "emb": 0,
+  "seg": 4,
+  "c7_filler_emb": 0,
+  "c7_bad": 0,
+  "c7_user0": {
+   "emb": 0,
+   "equal_just_computed": 0,
+   "note": "user 0 EMB sends tok_b[0] = the face stage-0 start token (no ss5 result write for user 0)"
+  },
+  "emb_t": 60,
+  "c8_ctxu_mu": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "res_lat": 60,
+  "leaf_entries": 144,
+  "head_identity_window": [
+   1100,
+   1000000000000
+  ],
+  "measured_frame1": {},
+  "compiled": [
+   {
+    "user": 0,
+    "tokens_per_frame": 5,
+    "tok_s": 4089.4
+   },
+   {
+    "user": 1,
+    "tokens_per_frame": 1,
+    "tok_s": 817.9
+   },
+   {
+    "user": 2,
+    "tokens_per_frame": 1,
+    "tok_s": 817.9
+   },
+   {
+    "user": 3,
+    "tokens_per_frame": 1,
+    "tok_s": 817.9
+   }
+  ]
+ },
+ "verdict": "FAIL",
+ "fails": [
+  "kvf5 C10 filler native contexts (got 0 want 0; missing []; extra []); user-0 contexts mu 1 vs solo 1",
+  "kvf5 C8 mu native_pos user carrier: (bad, starts u1, u2, u3) = (0, 0, 0, 0)"
+ ]
+}

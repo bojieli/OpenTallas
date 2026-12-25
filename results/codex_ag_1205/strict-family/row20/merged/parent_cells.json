@@ -1,0 +1,24 @@
+{
+ "filled": {
+  "ot_s81_kp4_dchn": "/out/core_ot_s81_kp4_dchn.gds"
+ },
+ "hard_core_insts": [
+  {
+   "inst": "",
+   "master": "ot_s81_kp4_dchn",
+   "bbox": [
+    215.988,
+    43.188,
+    492.468,
+    181.428
+   ]
+  }
+ ],
+ "empty_allowed": [],
+ "missing": [
+  "ot_sram_1r1w2c_64x546_m1",
+  "ot_sram_1r1w_32x546_m1"
+ ],
+ "nested_empty": {},
+ "dbu": 0.00025
+}

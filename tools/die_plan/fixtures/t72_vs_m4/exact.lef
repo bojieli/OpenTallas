@@ -1,0 +1,43 @@
+VERSION 5.8 ;
+BUSBITCHARS "[]" ;
+DIVIDERCHAR "/" ;
+UNITS
+    DATABASE MICRONS 1000 ;
+END UNITS
+
+MACRO ot_s81sl_vs
+  FOREIGN ot_s81sl_vs 0 0 ;
+  CLASS BLOCK ;
+  SIZE 172.8 BY 172.8 ;
+  PIN u[233]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M4 ;
+        RECT  0 161.76 0.084 161.784 ;
+        RECT  0.06 161.76 4.025 161.784 ;
+    END
+  END u[233]
+  PIN u[234]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M4 ;
+        RECT  0 161.952 0.084 161.976 ;
+        RECT  0.06 161.952 0.569 161.976 ;
+    END
+  END u[234]
+  PIN u[235]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M4 ;
+        RECT  0 162.144 0.084 162.168 ;
+        RECT  0.06 162.144 4.565 162.168 ;
+    END
+  END u[235]
+  OBS
+    LAYER M4 ;
+     RECT  0.037 161.856 0.179 161.880 ;
+  END
+END ot_s81sl_vs

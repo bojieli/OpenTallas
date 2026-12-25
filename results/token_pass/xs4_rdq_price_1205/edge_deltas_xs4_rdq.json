@@ -1,0 +1,16 @@
+{
+ "T_delta_edges": {
+  "ar": 580,
+  "mtp": 624
+ },
+ "by_delta": {
+  "XS4_RDQ": {
+   "ar": 580,
+   "mtp": 624
+  }
+ },
+ "note": "XS4_RDQ alone: add per_stage_edges / T deltas to the ledger record in use (cal2 edge_deltas_s<N>.json)",
+ "per_stage_edges": 18,
+ "schema": "opentallas.s81_cal1.edge_deltas.v1",
+ "variant": "xs4_rdq"
+}

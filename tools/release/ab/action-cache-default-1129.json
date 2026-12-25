@@ -1,0 +1,19 @@
+{
+ "id": "action-cache-default-1129",
+ "knob": "OT_ACTION_CACHE",
+ "from": "unset (off; on only with spec action_cache / OT_ACTION_CACHE=1)",
+ "to": "1",
+ "site": "tools/autopilot/kit_wave.py: os.environ.get(\"OT_ACTION_CACHE\", \"1\"); spec action_cache false or OT_ACTION_CACHE=0 opts out (3205fc31a5a; copy-on-write gates: row_gate, OT_ROW_GATE_CACHE=0 opts out)",
+ "class": "tool runtime/disk: cached declared actions for probe front ends and copy-on-write gates (P-FORK-COST / P-STAGE-REUSE-MISS); not a QoR knob",
+ "guard": "declared mode: an undeclared read or link fails in the sandbox and reruns plain, uncached; the key holds the declared inputs, the rt path and the runner digest; a sealed read-only source tree is keyed by its manifest digest",
+ "scope": "kit_wave front end (kit_rtl, type_overlay, kit_topology, gen, gen_lint, preflight) and row_gate --cow; no place-and-route setting changes; signed off types are not rebuilt by a default change",
+ "ruling": "COORD RULING TOOL DEFAULTS hub 506f8ff89abd (11-29 07:15 PST): no A/B requirement; default ON once the tool tests pass and the rt gate is GREEN. This record is bookkeeping for the reference tree's DEFAULT-FLIP judge.",
+ "evidence": {
+  "qwen_kvsys": "TOOL-CAS acceptance 3 (RESULT 11-29 07:44 PST): probe front ends of pc_v1 and pv_v1n plain/cold/warm byte-identical in rtl/plandir (gen differs only in stamp receipts); cow gate (CLKLAND row) warm 4.6 s vs 248 s cold, same verdict as plain",
+  "s81_head": "TOOL-CAS acceptance 3 (RESULT 11-29 07:44 PST): HEAD turn_a probe front end plain/cold/warm byte-identical; cow gate warm 10.7 s vs 193 s cold, same verdict",
+  "qwen_compute": "TOOL-CAS acceptance 3 (RESULT 11-29 07:44 PST): QC glue round 3 all 5 stages HIT incl preflight; tapload cow gate 11 s vs 123 s. Acceptance 4 (RESULT 08:29 PST, 7ebf759782a): gate recorded on epyc13 HIT on epyc2 without the tree, 10 reads verified, outputs differ only in out-path receipts, same verdict",
+  "s81": "TOOL-CAS acceptance 3 (RESULT 11-29 07:44 / 08:29 PST): cow gate warm 18 s vs 271 s cold, same verdict as plain; leaf27/leaf12 probe front ends all 5 stages HIT (their byte compare against plain is not recorded)"
+ },
+ "owner": "TOOL-CAS",
+ "lane": "SHARED-GATES"
+}

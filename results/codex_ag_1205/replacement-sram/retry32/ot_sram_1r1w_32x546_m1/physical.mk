@@ -1,0 +1,16 @@
+export PLATFORM = asap7
+export DESIGN_NAME = ot_sram_1r1w_32x546_m1
+export DESIGN_NICKNAME = ot_sram_1r1w_32x546_m1
+export VERILOG_FILES = /lane/ot_sram_1r1w_32x546_m1/candidate.v
+export SDC_FILE = /lane/ot_sram_1r1w_32x546_m1/constraints.sdc
+export ABC_CLOCK_IN_PS = 833
+export ASAP7_USE_VT = RVT
+export CORNER = TC
+export SYNTH_MEMORY_MAX_BITS = 17472
+export DIE_AREA = 0 0 177.768 81
+export CORE_AREA = 0.27 0 177.498 81
+export IO_CONSTRAINTS = /lane/ot_sram_1r1w_32x546_m1/pins.tcl
+export PDN_TCL = /lane/ot_sram_1r1w_32x546_m1/pdn.tcl
+export MAX_ROUTING_LAYER = M4
+export PLACE_DENSITY = 0.99
+export GLOBAL_PLACEMENT_ARGS = -disable_pin_density_adjust

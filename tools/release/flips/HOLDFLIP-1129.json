@@ -1,0 +1,10 @@
+{
+ "id": "HOLDFLIP-1129",
+ "knob": "OT_HOLD_AFTER_TT",
+ "to": "1",
+ "owner": "HEAD-INT-R3",
+ "lane": "HEAD-HOLDFLIP-R1",
+ "tests": "ot-push-main dry run epyc13 /tmp/ot-push-main.ubuntu.1795965220.log: 206 passed 3 skipped (test_gen_phys_*, test_hold_margin_family incl. executed hold_after_tt.sh keep/restore, test_multivt, test_rt_qualify); final push run re-tests",
+ "smoke": {"die": "s81_head", "type": "hd_tile", "stage": "grt", "crash": false,
+           "evidence": "epyc7:/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81_head/kit-wave/s81_head/head_rp21z20NF15f_r18w12_1126/private/HEAD-TILE-R4/hd_tile_1129020801/gen/hd_tile/hold_after_tt.log 'OT_HOLD_AFTER_TT KEEP re-repaired: FF hold 4.55 -> 29.17, TT setup 96.12 -> 95.99' (hub 789d576fedba); legacy A/B record tools/release/ab/HOLDFLIP-1129.json"}
+}

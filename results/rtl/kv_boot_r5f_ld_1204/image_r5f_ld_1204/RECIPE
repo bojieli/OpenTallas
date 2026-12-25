@@ -1,0 +1,1 @@
+RECIPE: commit  BIND=/srv/opentallas-scratch2/claude/REFLOOR-KV/gate4/bind KST=95,95,93,93,93,77,77 HRT=158 EMBRT=152 F=5 SERVICE_PAD=152 bash physical/die_plan/qwen_kvsys/boot_v36/run_mu833.sh BIND OUT

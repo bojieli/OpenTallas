@@ -1,0 +1,21 @@
+{
+ "schema": "diecomp.input.v1",
+ "level": "type",
+ "id": "hd_st_turn",
+ "module": "ot_s81hd_st_turn",
+ "provisional": true,
+ "why_provisional": "no LEF of this module on this host",
+ "outline_um": [
+  1304.64,
+  1131.84
+ ],
+ "ports": [],
+ "ft": {
+  "faces": [
+   "E",
+   "N"
+  ],
+  "tracks": 1026,
+  "stations": true
+ }
+}

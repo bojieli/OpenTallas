@@ -1,0 +1,131 @@
+{
+ "schema": "opentallas.stagebal_region_freeze_ab.v1",
+ "lane": "SVC2",
+ "date": "2026-12-05",
+ "type": "dsdv_slice_lepw_mu_C__t1",
+ "method": "resize + detailed place replayed from the same 3_3_place_gp database; single change = region-aware freeze in stage_balance.tcl (main 25bdd4138c7); ORFS 3_detailed_place.rpt, placement parasitics, pre-CTS ideal clock; not a sign-off",
+ "measured_on_3_3_db": {
+  "instances": 563677,
+  "frozen_by_old_region_test": 0,
+  "frozen_by_new": 45344,
+  "fenced_dlv_data_flops": 1920
+ },
+ "moved": {
+  "control_dlv_cp3_flops_moved": 147,
+  "fixed_dlv_cp3_flops_moved": 0,
+  "control_dpl_max_displacement_um": 395.2,
+  "fixed_dpl_max_displacement_um": 173.1
+ },
+ "control": {
+  "path": "/srv/opentallas-scratch2/claude/DSDV/pg1/gen/dsdv_slice_lepw_mu_C__t1/run/reports/asap7/dp_dsdv_slice_lepw_mu_C__t1/base/3_detailed_place.rpt",
+  "report_sha256": "40949ea251a87f43b9e5f59b561b5b19439d83a8a4e5eb23ae8239e52ca720da",
+  "tt_setup_wns_ps": -338.93,
+  "tt_setup_tns_ps": -78580.03,
+  "worst": [
+   {
+    "slack": -338.93,
+    "start": "u_bound.g_u_s_0N_u_sl_u_xf_driver_g_cp_3_g_dlv_e_d_r_q[161]$_DFF_P_",
+    "end": "u_bound.u_u_s_0N_u_sl_u_xf_g_cp_3_u_e",
+    "type": "max"
+   },
+   {
+    "slack": -96.73,
+    "start": "xring_i0[1103]",
+    "end": "u_bound.u_cland_xring_i0/u_ring.dch[17].sd_c[79]$_DFFE_NP_",
+    "type": "max"
+   },
+   {
+    "slack": -50.62,
+    "start": "cland_fstart_in_leafup_i4[0]",
+    "end": "u_bound.u_cland_leafup_i4/u_ring.g_wreg.sl[0].ch[0].u_wen/q$_DFF_N_",
+    "type": "max"
+   },
+   {
+    "slack": -48.32,
+    "start": "unit_i0[127]",
+    "end": "u_bound.u_cland_unit_i0/u_ring.dch[1].sd_c[255]$_DFFE_NP_",
+    "type": "max"
+   },
+   {
+    "slack": -48.29,
+    "start": "leafup_i2[10]",
+    "end": "u_bound.u_bin_leafup_i2/q[10]$_DFF_P_",
+    "type": "min"
+   },
+   {
+    "slack": -26.31,
+    "start": "cland_fstart_in_leafup_i3[0]",
+    "end": "u_bound.u_cland_leafup_i3/u_ring.g_wreg.sl[1].ch[41].u_wen/q$_DFF_N_",
+    "type": "max"
+   },
+   {
+    "slack": -20.58,
+    "start": "cland_fstart_in_xtier_i0[0]",
+    "end": "u_bound.u_cland_xtier_i0/u_ring.g_wreg.sl[1].ch[0].u_wen/q$_DFF_N_",
+    "type": "max"
+   },
+   {
+    "slack": 9.21,
+    "start": "u_bound.u_u_s_0N_u_sl_u_xg.u_s.g_w[2].g_m[1].wa[0]$_DFF_P_",
+    "end": "u_bound.u_u_s_0N_u_sl_u_xg.u_s.g_bank[2].g_mac[1].u_mem",
+    "type": "min"
+   }
+  ]
+ },
+ "fixed": {
+  "path": "/srv/opentallas-scratch2/claude/SVC2/sbfix/kit/run/reports/asap7/dp_dsdv_slice_lepw_mu_C__t1/base/3_detailed_place.rpt",
+  "report_sha256": "a0e9e3367b68ffd4fd45e4c3e9cc0b999ad4bd5135a81bee8d1950ea6e6a8321",
+  "tt_setup_wns_ps": -97.57,
+  "tt_setup_tns_ps": -53144.89,
+  "worst": [
+   {
+    "slack": -97.57,
+    "start": "xring_i0[1103]",
+    "end": "u_bound.u_cland_xring_i0/u_ring.dch[17].sd_c[15]$_DFFE_NP_",
+    "type": "max"
+   },
+   {
+    "slack": -87.01,
+    "start": "u_bound.u_u_s_0N_u_sl_u_xr",
+    "end": "u_bound.u_u_s_0N_u_sl_u_xg.u_r.gcs_c[21]$_DFF_P_",
+    "type": "max"
+   },
+   {
+    "slack": -51.05,
+    "start": "cland_fstart_in_leafup_i4[0]",
+    "end": "u_bound.u_cland_leafup_i4/u_ring.g_wreg.sl[0].ch[0].u_wen/q$_DFF_N_",
+    "type": "max"
+   },
+   {
+    "slack": -49.56,
+    "start": "unit_i0[127]",
+    "end": "u_bound.u_cland_unit_i0/u_ring.dch[1].sd_c[255]$_DFFE_NP_",
+    "type": "max"
+   },
+   {
+    "slack": -48.27,
+    "start": "leafup_i2[10]",
+    "end": "u_bound.u_bin_leafup_i2/q[10]$_DFF_P_",
+    "type": "min"
+   },
+   {
+    "slack": -25.56,
+    "start": "cland_fstart_in_leafup_i3[0]",
+    "end": "u_bound.u_cland_leafup_i3/u_ring.g_wreg.sl[1].ch[0].u_wen/q$_DFF_N_",
+    "type": "max"
+   },
+   {
+    "slack": -20.9,
+    "start": "cland_fstart_in_xtier_i0[0]",
+    "end": "u_bound.u_cland_xtier_i0/u_ring.g_wreg.sl[1].ch[0].u_wen/q$_DFF_N_",
+    "type": "max"
+   },
+   {
+    "slack": 9.32,
+    "start": "u_bound.u_u_s_0N_u_sl_u_xg.u_s.g_w[2].g_m[1].wa[0]$_DFF_P_",
+    "end": "u_bound.u_u_s_0N_u_sl_u_xg.u_s.g_bank[2].g_mac[1].u_mem",
+    "type": "min"
+   }
+  ]
+ }
+}

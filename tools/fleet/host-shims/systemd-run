@@ -1,0 +1,44 @@
+#!/usr/bin/python3 -I
+"""systemd-run shim (FLEET 12-09, COORD): on hosts whose systemd --user manager started before ubuntu joined the docker group (epyc8, epyc9, epyc10),
+units made with `systemd-run --user ... CMD` have no docker access: a chain launched as a unit silently skips every docker step (PLACE-KV-PV 15:10).
+This wrapper (first on PATH through ~/.local/bin) runs CMD through `sg docker -c` for such units; everywhere else it is a plain exec of /usr/bin/systemd-run.
+OT_SDR_PLAIN=1 turns it off.  It never changes the unit name, properties or environment."""
+import grp, os, pwd, shlex, sys
+REAL = "/usr/bin/systemd-run"
+VAL = {"-p", "--property", "-u", "--unit", "--description", "--slice", "-E", "--setenv", "--working-directory", "-G", "--on-active", "--on-boot", "--on-calendar",
+       "--on-unit-active", "--on-unit-inactive", "--on-startup", "--on-clock-change", "--on-timezone-change", "-H", "-M", "--machine", "--uid", "--gid", "--nice",
+       "--timer-property", "--collect-ignored", "--service-type", "--same-dir-ignored", "--pty-path"}
+args = sys.argv[1:]
+
+
+def manager_has_docker():
+    try:
+        gid = grp.getgrnam("docker").gr_gid
+        mp = os.popen("pgrep -u %d -f '^/(usr/)?lib/systemd/systemd --user' | head -1" % os.getuid()).read().strip()
+        for ln in open("/proc/%s/status" % mp):
+            if ln.startswith("Groups:"):
+                return str(gid) in ln.split()[1:]
+    except Exception:
+        return True
+    return True
+
+
+def split(a):
+    i = 0
+    while i < len(a):
+        x = a[i]
+        if x == "--":
+            return i + 1
+        if x.startswith("-"):
+            i += 1 if ("=" in x or x not in VAL) else 2
+            continue
+        return i
+    return len(a)
+
+
+if "--user" in args and os.environ.get("OT_SDR_PLAIN") != "1" and not manager_has_docker():
+    k = split(args)
+    if k < len(args):
+        cmd = " ".join(shlex.quote(x) for x in args[k:])
+        args = args[:k] + ["/usr/bin/sg", "docker", "-c", cmd]
+os.execv(REAL, [REAL] + args)

@@ -1,0 +1,155 @@
+{
+ "schema": "opentallas.abstract_exact.v4",
+ "base": "/srv/opentallas-scratch2/claude/S81-INT-R3-T31/exp/seq_bfp_base.lef",
+ "base_sha256": "6a3888b3b6c8b44923cf848433641967de973d8e9bea1aef962bb515a5d68cd9",
+ "detail": "/srv/opentallas-scratch2/claude/S81-INT-R3-T31/exp/seq_bfp_b0.lef",
+ "detail_sha256": "822bf611d47c8ad024acb428a4c4e4b767c7be8c0b810149820ad7a7b983ad55",
+ "layers": [
+  "M4",
+  "M5"
+ ],
+ "blanket": {},
+ "stale": {
+  "M4": {
+   "pin_eol": {
+    "pins": 523,
+    "shapes": 523,
+    "example": [
+     "a[0]",
+     [
+      0,
+      18288,
+      84,
+      18312
+     ],
+     [
+      85,
+      2928,
+      179,
+      56616
+     ]
+    ]
+   }
+  },
+  "M5": {
+   "pin_eol": {
+    "pins": 1,
+    "shapes": 1,
+    "example": [
+     "rst_n[0]",
+     [
+      9552,
+      16,
+      9576,
+      2869
+     ],
+     [
+      "stub",
+      1,
+      46
+     ]
+    ]
+   }
+  }
+ },
+ "obs_before": {
+  "M4": [
+   48.08,
+   1612
+  ],
+  "M5": [
+   36.95,
+   445
+  ],
+  "M6": [
+   0.0,
+   0
+  ],
+  "M7": [
+   0.0,
+   0
+  ]
+ },
+ "splice": {
+  "rects": {
+   "M4": 5271,
+   "M5": 1277
+  },
+  "pin_clear": null,
+  "pg_pin_layers": {
+   "VDD": [
+    "M5"
+   ],
+   "VSS": [
+    "M5"
+   ]
+  },
+  "problems": [
+   "detailed export PIN section != base (different ODB?)"
+  ]
+ },
+ "pin_wire_merge": {
+  "merged_rects": 573,
+  "pins": 573,
+  "skipped_long": 1
+ },
+ "pin_metal_to_obs": {},
+ "regrow": {
+  "M4": {
+   "grow_um": 0.048,
+   "exact_rects": 4731,
+   "rects": 9867,
+   "exact_area_pct": 7.03,
+   "blocked_pct": 24.6,
+   "slivers_found": 147,
+   "regrown": 139,
+   "dropped": 8
+  },
+  "M5": {
+   "grow_um": 0.048,
+   "exact_rects": 1244,
+   "rects": 4489,
+   "exact_area_pct": 8.72,
+   "blocked_pct": 22.92,
+   "slivers_found": 216,
+   "regrown": 215,
+   "dropped": 1
+  }
+ },
+ "real_metal_exposed_um2": {},
+ "pin_rects_added": 573,
+ "view_eol_lint": {
+  "verdict": "OK",
+  "before": {},
+  "after": {},
+  "moved": 0,
+  "changed": false
+ },
+ "check_ok": true,
+ "obs_after": {
+  "M4": [
+   24.6,
+   9867
+  ],
+  "M5": [
+   22.92,
+   4489
+  ],
+  "M6": [
+   0.0,
+   0
+  ],
+  "M7": [
+   0.0,
+   0
+  ]
+ },
+ "lef_bytes_before": 200157,
+ "lef_bytes_after": 710923,
+ "obs_rects_before": 3522,
+ "obs_rects_after": 16394,
+ "pins_without_access": [],
+ "pin_eol": {},
+ "out_sha256": "4af60998fc5e3300934846f92e1d3202b68ac72709abb229bb6f74b309ec2601",
+ "verdict": "OK"
+}

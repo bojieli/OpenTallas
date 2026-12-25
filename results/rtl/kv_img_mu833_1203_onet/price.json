@@ -1,0 +1,67 @@
+{
+ "schema": "opentallas.qwen_kv.mu_frame_price.v1",
+ "grade": "compiled calendar + RTL playback of the KV layer programme + static cross-die link check (not a die-level system run)",
+ "plan": "same bind as results/rtl/kv_img_mu833_1203_f5link; recompiled on the profile of the pair image the dies bind (compute seam 7,7,7,8,8,8, HEAD_PREP 21, CAL_OFS -8, COMPUTE_RECORD_TXD 18), pad 152 = this bind need, at ONE token period",
+ "clock_hz": 1200000000,
+ "frame": {
+  "F": 5,
+  "H": 1467195,
+  "T_latency_user": 293439,
+  "tokens_per_frame": [
+   5,
+   1,
+   1,
+   1
+  ],
+  "filler_first_starts": [
+   2003,
+   297445,
+   592887
+  ],
+  "token_starts": {
+   "0": [
+    0,
+    293439,
+    586878,
+    880317,
+    1173756
+   ],
+   "1": [
+    2041
+   ],
+   "2": [
+    311504
+   ],
+   "3": [
+    620967
+   ]
+  }
+ },
+ "tok_s": {
+  "latency_user": 4089.4,
+  "filler_each": 817.9,
+  "aggregate": 6543.1
+ },
+ "previous_priced": {
+  "aggregate_F3_r16": 9300.6,
+  "aggregate_F2_old": 11982.4,
+  "note": "latency user 4089 tok/s unchanged by the frame"
+ },
+ "added": {
+  "vreq_atomicity_bit_cycles": 43,
+  "RL": 225,
+  "attention_service_pad": 152,
+  "request_issue_phase_edges_replacing_pad_stages": 179,
+  "pad_flops_avoided": 2685
+ },
+ "lever_not_taken": "the compiler books the filler layer-0 ME unit for qkv + the 1627-cycle embedding window (1794 edges). A what-if booking only the 167 busy edges gives F=2 10224 tok/s aggregate; it needs RTL evidence that the compute-die ME is idle there, so it is not claimed.",
+ "cross_die": "compute calendar of this frame = link/dv; pair image d2d_cal_image.svh == rtl/qwen_sys/d2d_static_20261015/d2d_cal_image_qc_pair.svh (compute u_cseq) and kv_dcal.profile.json (KV calendar ROM); tools/qwen_static_schedule/xdie_period_check.py PASS (check.json); pair co-simulation: see results/rtl/kv_period_1203",
+ "period": {
+  "T": 293439,
+  "d2d_token_period": 293439,
+  "link_unpadded_token_path": 293256,
+  "period_align": 1,
+  "authority": "frame compiler T (report.json mu_frame.T); run_mu833.sh refuses a build whose pair image, KV programme link period and frame T differ"
+ },
+ "multi_user": "aggregate and filler rates are COMPILED ONLY: the bound compute die serves no filler attention (results/rtl/kv_cosim_mu_1203)"
+}

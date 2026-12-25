@@ -1,0 +1,61 @@
+Found gzip magic in file `/OpenROAD-flow-scripts/flow/platforms/asap7/lib/NLDM/asap7sc7p5t_AO_RVT_TT_nldm_211120.lib.gz', decompressing using zlib.
+Found gzip magic in file `/OpenROAD-flow-scripts/flow/platforms/asap7/lib/NLDM/asap7sc7p5t_INVBUF_RVT_TT_nldm_220122.lib.gz', decompressing using zlib.
+Found gzip magic in file `/OpenROAD-flow-scripts/flow/platforms/asap7/lib/NLDM/asap7sc7p5t_OA_RVT_TT_nldm_211120.lib.gz', decompressing using zlib.
+Found gzip magic in file `/OpenROAD-flow-scripts/flow/platforms/asap7/lib/NLDM/asap7sc7p5t_SIMPLE_RVT_TT_nldm_211120.lib.gz', decompressing using zlib.
+
+21. Printing statistics.
+
+=== ot_sram_1r1w2c_64x546_m1 ===
+
+        +----------------------------Count including submodules.
+        |        +-------------------Area including submodules.
+        |        |        +----------Local count, excluding submodules.
+        |        |        |        +-Local area, excluding submodules.
+        |        |        |        | 
+   111724        -   111724        - wires
+   113369        -   113369        - wire bits
+    36052        -    36052        - public wires
+    37697        -    37697        - public wire bits
+        9        -        9        - ports
+     1654        -     1654        - port bits
+        -        -        -        - memories
+        -        -        -        - memory bits
+        -        -        -        - processes
+   112261 1.51E+04   112261 1.51E+04 cells
+     7459  652.513     7459  652.513   AND2x2_ASAP7_75t_R
+        2    0.292        2    0.292   AND2x4_ASAP7_75t_R
+    28461 2.49E+03    28461 2.49E+03   AND3x1_ASAP7_75t_R
+        2    0.204        2    0.204   AND3x2_ASAP7_75t_R
+       97      9.9       97      9.9   AND4x1_ASAP7_75t_R
+       21    2.449       21    2.449   AND5x1_ASAP7_75t_R
+        2    0.583        2    0.583   AND5x2_ASAP7_75t_R
+     1411  123.434     1411  123.434   AO21x1_ASAP7_75t_R
+     3328  485.222     3328  485.222   AO221x1_ASAP7_75t_R
+      266   46.539      266   46.539   AO222x2_ASAP7_75t_R
+      552   72.433      552   72.433   AO22x1_ASAP7_75t_R
+    12722 1.48E+03    12722 1.48E+03   AO32x1_ASAP7_75t_R
+        2    0.292        2    0.292   AO33x2_ASAP7_75t_R
+    16386 1.19E+03    16386 1.19E+03   BUFx2_ASAP7_75t_R
+       31    2.712       31    2.712   BUFx3_ASAP7_75t_R
+        1    0.117        1    0.117   BUFx4f_ASAP7_75t_R
+        1    0.146        1    0.146   BUFx6f_ASAP7_75t_R
+      546  159.214      546  159.214   DFFHQNx1_ASAP7_75t_R
+    34944 7.64E+03    34944 7.64E+03   DHLx1_ASAP7_75t_R
+     1099  240.351     1099  240.351   DLLx1_ASAP7_75t_R
+      558   24.407      558   24.407   INVx1_ASAP7_75t_R
+        3    0.175        3    0.175   INVx2_ASAP7_75t_R
+        5    0.437        5    0.437   NAND2x1_ASAP7_75t_R
+        3    0.262        3    0.262   NOR2x1_ASAP7_75t_R
+        2    0.292        2    0.292   NOR2x2_ASAP7_75t_R
+        8    0.933        8    0.933   OA211x2_ASAP7_75t_R
+       78    7.961       78    7.961   OA21x2_ASAP7_75t_R
+      466   67.943      466   67.943   OA22x2_ASAP7_75t_R
+        2    0.437        2    0.437   OA31x2_ASAP7_75t_R
+        8      0.7        8      0.7   OR2x2_ASAP7_75t_R
+       34    2.974       34    2.974   OR3x1_ASAP7_75t_R
+     2524  257.599     2524  257.599   OR4x1_ASAP7_75t_R
+     1237  144.284     1237  144.284   OR5x1_ASAP7_75t_R
+
+   Chip area for module '\ot_sram_1r1w2c_64x546_m1': 15115.260960
+     of which used for sequential elements: 159.213600 (1.05%)
+

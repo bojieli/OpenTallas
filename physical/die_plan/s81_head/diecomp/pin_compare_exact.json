@@ -1,0 +1,139 @@
+{
+ "hd_tile": {
+  "read_is_newest": false,
+  "newest_bytes": "/srv/opentallas-scratch2/claude/DIECOMP/E1/hb/newest/hd_tile.lef",
+  "plan_vs_read": 0,
+  "newest_sha": "e1db745aef87",
+  "plan_vs_newest": 0,
+  "plan_vs_newest_sample": {},
+  "read_vs_newest_pins_differ": 0,
+  "by_bus": {},
+  "plan_pins": 1132
+ },
+ "hd_turn_a": {
+  "read_is_newest": false,
+  "newest_bytes": "/srv/opentallas-scratch2/claude/autopilot/closed/s81_head/hd_turn_a__6d2e187f0d__c56f6881704c/base/ot_s81hd_turn_a.lef",
+  "plan_vs_read": 0,
+  "newest_sha": "baa12f2ecc17",
+  "plan_vs_newest": 0,
+  "plan_vs_newest_sample": {},
+  "read_vs_newest_pins_differ": 780,
+  "by_bus": {
+   "t_i": 513,
+   "t_o": 260,
+   "strap_ca_k_t_i": 6,
+   "strap_ca_efall": 1
+  },
+  "plan_pins": 1132
+ },
+ "hd_turn_b": {
+  "read_is_newest": false,
+  "newest_bytes": null,
+  "plan_vs_read": 0,
+  "plan_pins": 1132
+ },
+ "hd_spn_end": {
+  "read_is_newest": true,
+  "newest_bytes": "/srv/opentallas-scratch2/claude/autopilot/closed/s81_head/hd_spn_end__6d2e187f0d/base/ot_s81hd_spn_end_strip.lef",
+  "plan_vs_read": 0,
+  "newest_sha": "ce76c6229e8e",
+  "plan_vs_newest": 0,
+  "plan_vs_newest_sample": {},
+  "read_vs_newest_pins_differ": 0,
+  "by_bus": {},
+  "plan_pins": 5026
+ },
+ "hd_st_str": {
+  "read_is_newest": true,
+  "newest_bytes": "/srv/opentallas-scratch2/claude/autopilot/closed/s81_head/hd_st_str__6d2e187f0d/base/ot_s81hd_st_str.lef",
+  "plan_vs_read": 0,
+  "newest_sha": "332d64050ce5",
+  "plan_vs_newest": 0,
+  "plan_vs_newest_sample": {},
+  "read_vs_newest_pins_differ": 0,
+  "by_bus": {},
+  "plan_pins": 2056
+ },
+ "hd_st_m": {
+  "read_is_newest": true,
+  "newest_bytes": "/srv/opentallas-scratch2/claude/autopilot/closed/s81_head/hd_st_m__6d2e187f0d/base/ot_s81hd_st_m.lef",
+  "plan_vs_read": 0,
+  "newest_sha": "b6060db897c1",
+  "plan_vs_newest": 0,
+  "plan_vs_newest_sample": {},
+  "read_vs_newest_pins_differ": 0,
+  "by_bus": {},
+  "plan_pins": 260
+ },
+ "hd_ctl": {
+  "read_is_newest": false,
+  "newest_bytes": "/srv/opentallas-scratch2/claude/DIECOMP/E1/hb/newest/hd_ctl.lef",
+  "plan_vs_read": 0,
+  "newest_sha": "63eca83e486a",
+  "plan_vs_newest": 0,
+  "plan_vs_newest_sample": {},
+  "read_vs_newest_pins_differ": 72,
+  "by_bus": {
+   "strap_ca_k_a_rx_i": 6,
+   "strap_ca_k_b7_rx_i": 6,
+   "strap_ca_k_h_rx_i": 6,
+   "strap_ca_k_lepk_i0": 6,
+   "clk": 1,
+   "clk_t16": 1
+  },
+  "plan_pins": 4382
+ },
+ "hd_st_n3_transit": {
+  "read_is_newest": false,
+  "newest_bytes": null,
+  "plan_vs_read": 0,
+  "plan_pins": 2056
+ },
+ "hd_spn_wshim_rx": {
+  "read_is_newest": false,
+  "newest_bytes": null,
+  "plan_vs_read": 0,
+  "plan_pins": 1132
+ },
+ "hd_spn_wshim_tx": {
+  "read_is_newest": false,
+  "newest_bytes": "/srv/opentallas-scratch2/claude/DIECOMP/E1/hb/newest/hd_spn_wshim_tx.lef",
+  "plan_vs_read": 0,
+  "newest_sha": "44cf1ef382cb",
+  "plan_vs_newest": 0,
+  "plan_vs_newest_sample": {},
+  "read_vs_newest_pins_differ": 1143,
+  "by_bus": {
+   "link_i": 566,
+   "link_o": 566,
+   "clk": 1,
+   "clk_t1": 1,
+   "clk_t2": 1,
+   "clk_t3": 1
+  },
+  "plan_pins": 1132
+ },
+ "hd_ctl_n": {
+  "read_is_newest": false,
+  "newest_bytes": null,
+  "plan_vs_read": 0,
+  "plan_pins": 2246
+ },
+ "hd_ctl_e": {
+  "read_is_newest": true,
+  "newest_bytes": "/srv/opentallas-scratch2/claude/autopilot/closed/s81_head/hd_ctl_e__6d2e187f0d/base/ot_s81hd_ctl_estrip.lef",
+  "plan_vs_read": 0,
+  "newest_sha": "97fe88e84dfa",
+  "plan_vs_newest": 0,
+  "plan_vs_newest_sample": {},
+  "read_vs_newest_pins_differ": 0,
+  "by_bus": {},
+  "plan_pins": 260
+ },
+ "hd_mesh_e": {
+  "read_is_newest": false,
+  "newest_bytes": null,
+  "plan_vs_read": 0,
+  "plan_pins": 260
+ }
+}

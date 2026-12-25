@@ -1,0 +1,35 @@
+KV-CAL-B 2026-12-03: Qwen compute-die (DV) multi-user calendar against the KV die boot image of record
+(results/rtl/kv_img_mu833_1203_vreq, F=5, H 1,467,195, T 293,439, latency user 5 tokens a frame, one token a frame per filler).
+
+Generate + cross-die check (nothing searched):   python3 -m tools.qwen_static_schedule.mu_qc_cal --out DIR
+All, with RTL playback and mutants:              bash results/rtl/qc_cal_mu833_1203_f5/build.sh WORK
+Tests:                                           pytest tools/qwen_static_schedule/test_mu_qc_cal.py
+Inputs (inputs/): kv_fs_inputs.json and kv_bench_starts.txt from the KV-BOOT build of the image (epyc7 KV-BOOT/gate/fs_in.pkl,
+KV-BOOT/mufrom/bench_starts.txt); pair_calendar.json = that build's pair link calendar (KV-BOOT/img/img_bnd/program/calendar.json;
+its layer starts equal D2D_CAL_START of the image's d2d_cal_image.svh).
+
+VERDICTS (equality.json)
+ dv/              the KV image's frame played by the compute die (the KV compile's own inputs; compute L0 starts 1,627 edges
+                  after KV stage 1, where the pair calendar starts it):
+                    frame equality with the KV image          PASS  (F/H/T/token starts, 144/144 GAP words, 288 stage begins,
+                                                                     4,032 layer commands on their q-group anchor)
+                    pair link calendar vs compute op windows  FAIL  (o_proj issues at layer edge 2199; the KV RESULT is visible
+                                                                     at 2738; q send / attention end 599 / 2769, not 375 / 2191)
+                    unit windows at the played positions      FAIL  (filler L0 rmsnorm1 stream-unit window lands in the latency
+                                                                     user's L35 residual window; modelled unit placement)
+                  So the KV image of record has NO qualified compute-die calendar.
+ candidate_link/  CANDIDATE, not adopted: compiled with the pair calendar's op windows (qkv 483, attention 2170) and the L0
+                  front reserved where played; same F/H/T/tokens (4,089 / 6,543 tok/s); link PASS, units PASS.  It needs a
+                  successor KV boot image: 8 target1 GAP words and the target3 ownership roots (kv_gap_delta.json).
+ static mutants   7/7 refused for the required reason (equality.json static_mutants): ME collision, one KV gap changed, one
+                  compute-only unit moved, F=3 calendar against the F=5 image, old merged-L0 playback, candidate against the
+                  image of record, model op windows against the link calendar.
+
+Defect fixed (opt-in, F16 frames byte-identical): mu_opcal.playback merged a filler's L0 rmsnorm1+qkv run with the later groups
+although the L0 qkv unit is stretched by the embedding window, so those commands played 1,627 edges early (before the
+embedding lands), and the latency user's L0 face start was at the token start instead of the pair calendar's layers[0].start.
+
+NOT VERIFIED: the private CALR dual-ROM calendar of the bound hp13 compute die (TOKEN lane, old pre-VREQ T 293376/294144
+frame; its compilers are not on main) is not regenerated; unit busy placement inside an op window is modelled; the face T
+calendar for the latency user's 8 head chunks is not compiled here (dv/user0_face_starts.json lists the required starts);
+no die-level or pair co-simulation; no physical build.  ROM contents are mask data: no physical plan row is applied.

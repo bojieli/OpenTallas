@@ -1,0 +1,25 @@
+diff --git a/rtl/test/mu_qwen_pair/run_pair.py b/rtl/test/mu_qwen_pair/run_pair.py
+index 232b93f17e..274bfa2173 100644
+--- a/rtl/test/mu_qwen_pair/run_pair.py
++++ b/rtl/test/mu_qwen_pair/run_pair.py
+@@ -104,6 +104,11 @@ LINK = ['rtl/lib/ot_rst_pipe.sv', 'rtl/qwen_sys/split_20261014/ot_qwen_crc_paral
+         'physical/die_plan/qwen_kvsys/cores/sys_c_views_m6/ot_qkvd_ucie_x64_phy/ot_qkvd_ucie_x64_phy_model.sv',
+         'physical/asap7_memory_macros_v2/ot_sram_1r1w_64x512_m1_r2c2/ot_sram_1r1w_64x512_m1_r2c2.v',
+         'rtl/test/mu_qwen_pair/mu_pair_link.sv']
++# PAIR-ELASTIC 12-06: PAIR_ELASTIC=1 builds both die masters with the latency-insensitive receive (+define+OT_PAIR_ELASTIC)
++import os
++ELASTIC = os.environ.get('PAIR_ELASTIC') == '1'
++if ELASTIC:
++    LINK = LINK + ['rtl/qwen_sys/split_20261014/ot_qwen_slot_land.sv']
+ EPB = 11
+ # KV relay 5 + package + QC relay 5.  KV-PAIR 12-06: the package edges are the ONE number of tools/diecomp/pair_profile.json
+ # link.package_epoch_edges (the value pair_link_latency.py compiles CAL_OFS from), no longer a literal here.
+@@ -241,7 +246,7 @@ def rec_mode(work, a):
+         overrides.append('CONTROL: no D2D link in the vehicle (--no-link)')
+     sub = cimg if cimg != face_include() else None
+     nu, sd, src = sources(work, 'nu4_rec', kvia, link_on, sub)
+-    defines = ['+define+MU_PAIR_KBOUND'] + (['+define+MU_PAIR_LINK'] if link_on else []) + \
++    defines = ['+define+MU_PAIR_KBOUND'] + (['+define+MU_PAIR_LINK'] if link_on else []) + (['+define+OT_PAIR_ELASTIC'] if ELASTIC else []) + \
+         [f'+define+MU_PAIR_KVIAMAP="{kvia}"']
+     if not a.skip_build:
+         if not build(work, 'nu4_rec', a.verilator, a.jobs, kvia, defines, link_on, sub):

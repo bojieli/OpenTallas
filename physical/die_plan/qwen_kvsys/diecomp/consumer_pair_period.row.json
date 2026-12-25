@@ -1,0 +1,163 @@
+{
+ "id": "qk_pair_cal",
+ "kind": "calendar",
+ "dies": [
+  "qwen_compute",
+  "qwen_kvsys"
+ ],
+ "authority": "frame compiler T (run_mu833.sh ONE-PERIOD, KV-PERIOD cbd0b0125d6)",
+ "profile": "tools/diecomp/pair_profile.json",
+ "regen": [
+  "python3",
+  "tools/diecomp/pair_regen.py",
+  "--tree",
+  "{tree}",
+  "--nc32",
+  "{nc32}",
+  "--gates",
+  "full",
+  "--lag",
+  "{lag}",
+  "--plan",
+  "{plan}",
+  "--base-bind",
+  "{base_bind}",
+  "--bind",
+  "{bind}",
+  "--profile-name",
+  "{name}",
+  "--out",
+  "{out}"
+ ],
+ "rebind": [
+  "python3",
+  "tools/diecomp/kv_rebind_head.py",
+  "--src",
+  "{src}",
+  "--tools",
+  "{rt_tools}",
+  "--base",
+  "{plan}",
+  "--asbuilt",
+  "{asbuilt}",
+  "--base-bind",
+  "{base_bind}",
+  "--lag",
+  "{lag}",
+  "--out",
+  "{rebind_out}"
+ ],
+ "exact": {
+  "bench_off": [
+   "python3",
+   "tools/diecomp/kv_lag.py",
+   "check",
+   "--tree",
+   "{tree}",
+   "--base-bus-groups",
+   "{base_bind}",
+   "--bus-groups",
+   "{base_bind}",
+   "--regen",
+   "{out_off}"
+  ],
+  "bench_on": [
+   "python3",
+   "tools/diecomp/kv_lag.py",
+   "check",
+   "--each-moved-lane",
+   "--tree",
+   "{tree}",
+   "--base-bus-groups",
+   "{base_bind}",
+   "--plan",
+   "{plan}",
+   "--lag",
+   "{lag}",
+   "--bus-groups",
+   "{bind}",
+   "--regen",
+   "{out}"
+  ],
+  "mutations": [
+   {
+    "name": "stale-calendar",
+    "argv": [
+     "python3",
+     "tools/diecomp/kv_lag.py",
+     "check",
+     "--tree",
+     "{tree}",
+     "--base-bus-groups",
+     "{base_bind}",
+     "--plan",
+     "{plan}",
+     "--lag",
+     "{lag}",
+     "--bus-groups",
+     "{bind}",
+     "--regen",
+     "{out_off}"
+    ],
+    "expect": "FAIL"
+   },
+   {
+    "name": "lane-not-shifted:{lane}",
+    "argv": [
+     "python3",
+     "tools/diecomp/kv_lag.py",
+     "check",
+     "--tree",
+     "{tree}",
+     "--base-bus-groups",
+     "{base_bind}",
+     "--plan",
+     "{plan}",
+     "--lag",
+     "{lag}",
+     "--bus-groups",
+     "{bind}",
+     "--regen",
+     "{out}",
+     "--revert-lane",
+     "{lane}"
+    ],
+    "expect": "FAIL"
+   },
+   {
+    "name": "stale-compute-include (only when the lag moves KST/HRT/EMBRT)",
+    "argv": [
+     "python3",
+     "tools/qwen_static_schedule/xdie_period_check.py",
+     "--record",
+     "{out}/record",
+     "--compute-image",
+     "rtl/qwen_sys/d2d_static_20261015/d2d_cal_image_qc_pair.svh",
+     "--kv-profile",
+     "{out}/profiles/{name}/kv_dcal.profile.json"
+    ],
+    "expect": "FAIL"
+   }
+  ]
+ },
+ "x_compile_tree": {
+  "host": "epyc10",
+  "path": "/srv/opentallas-scratch2/claude/AUTOLOOP/CONS-KV/e10run/inputs/root",
+  "tree": "{tree}",
+  "keep": "keep e10run until pair_regen runs from main (then release)",
+  "also_in": "/srv/opentallas-scratch2/claude/AUTOLOOP/CONS-KV/e10run/{inputs/bind_base,inputs/nc32_face.sv,compose/tools}",
+  "seal": {
+   "sealed_source": "epyc10:/srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/kv_c3_pub_current_1201",
+   "sealed_source_src_manifest_sha256": "0dc66b06a25434d14e7781c83d5a50f9d21fe9790efae4615ab5aac633a38c1d",
+   "overlay": "KV-PERIOD work/root (tools copy + kv_boot_v36 overlay, results/rtl/kv_img_mu833_1203_onet/build_root.sh)",
+   "overlay_listing": "e10run/inputs_root.sha256 (19911 files of tools/ and boot_v36/)",
+   "overlay_listing_sha256": "7c80bf656f96b2f9e754d8681fec90b94960cad4ea84d73287c2caba05669f2c",
+   "bus_groups_sha256": "b4b2091dd655a10994b624a25e299a1ff6334b3d6e43ae893119ec34704d94d5",
+   "nc32_face_sha256": "37fdd736c08587103975f64222617695399f9c7c7c564fc230b8592468f95c92",
+   "c3_plan_source": "epyc10:/srv/opentallas-scratch2/claude/kv-int-r4/c3/k3/src",
+   "c3_plan_source_manifest_sha256": "207a55b9a2bf9f8b032ddac4191fdfacf23d0d997d59732c690aaec5a2d7656f"
+  }
+ },
+ "x_measured_lag": "{out}/lag.json (diecomp.lag.v1, read back from the re-bound die)",
+ "x_steps": "consumer_pair_period.steps.md"
+}

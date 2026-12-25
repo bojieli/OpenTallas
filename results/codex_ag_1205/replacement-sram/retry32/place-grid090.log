@@ -1,0 +1,23 @@
+ot-run: DRAIN: epyc13 DRAINING (130 of 100000 GB scratch free): --dir /srv/opentallas-scratch2/claude/CODEX-AG/sram-fit/retry32 already holds data there, the job may run there
+ot-run: epyc13         admits   183 GB (avail 409, reserve 0, fresh 0, peak 220.5, headroom 0, waiters 0/0 GB, oldest 0.0 h) load 106/96 running 44 disk 130 GB 
+ot-run: -> epyc13
+ot-run: rt pinned for this unit: OT_TOOLSTALE_RT=/srv/opentallas-scratch3/claude/rt-data/d6fb421913ee (current; TOOLSTALE reference for the whole run)
+ot-heavy: request 48G is charged 6G (SIMPLE_PEAK: MemAvailable 408 - 48 headroom - 178 expected growth of 44 running [stage peaks 178 GB over 43 build procs] (x0) - 0 unstarted = 182 GB vs expected peak 6 GB of class 'place.sh:ot_sram_#r#w_#x#_m#' (p90 of its completed runs, else the request), admissible 182 GB); the cap stays 48G
+ot-heavy: admitted on mighty-parakeet as oth-ubuntu-3154041-1796497251 after 1 s
+/OpenROAD-flow-scripts/flow/scripts/flow.sh 2_4_floorplan_pdn pdn
+Running pdn.tcl, stage 2_4_floorplan_pdn
+source /OpenROAD-flow-scripts/flow/platforms/asap7/liberty_suppressions.tcl
+read_liberty /OpenROAD-flow-scripts/flow/platforms/asap7/lib/NLDM/asap7sc7p5t_AO_RVT_TT_nldm_211120.lib.gz
+read_liberty /OpenROAD-flow-scripts/flow/platforms/asap7/lib/NLDM/asap7sc7p5t_INVBUF_RVT_TT_nldm_220122.lib.gz
+read_liberty /OpenROAD-flow-scripts/flow/platforms/asap7/lib/NLDM/asap7sc7p5t_OA_RVT_TT_nldm_211120.lib.gz
+read_liberty /OpenROAD-flow-scripts/flow/platforms/asap7/lib/NLDM/asap7sc7p5t_SEQ_RVT_TT_nldm_220123.lib
+read_liberty /OpenROAD-flow-scripts/flow/platforms/asap7/lib/NLDM/asap7sc7p5t_SIMPLE_RVT_TT_nldm_211120.lib.gz
+read_db /lane/ot_sram_1r1w_32x546_m1/work/results/asap7/ot_sram_1r1w_32x546_m1/base/2_3_floorplan_tapcell.odb
+read_sdc /lane/ot_sram_1r1w_32x546_m1/work/results/asap7/ot_sram_1r1w_32x546_m1/base/2_1_floorplan.sdc
+source /OpenROAD-flow-scripts/flow/platforms/asap7/setRC.tcl
+[ERROR PDN-0114] Width (0.0960 um) specified for layer M4 in not a valid width, must be 0.0240, 0.1200, 0.2160, 0.3120, 0.4080.
+Error: pdn.tcl, 6 PDN-0114
+Elapsed time: 0:02.52[h:]min:sec. CPU time: user 2.20 sys 0.22 (96%). Peak memory: 317224KB.
+make[1]: *** [Makefile:464: do-2_4_floorplan_pdn] Error 1
+make: *** [Makefile:464: /lane/ot_sram_1r1w_32x546_m1/work/results/asap7/ot_sram_1r1w_32x546_m1/base/2_4_floorplan_pdn.odb] Error 2
+ot-run: RAN on epyc13 (unit oth-ubuntu-3154041-1796497251): exit 2

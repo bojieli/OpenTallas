@@ -1,0 +1,71 @@
+{
+ "kv3_hgi": {
+  "rect_um": [
+   17.28,
+   1051.7698,
+   47.52,
+   1468.6102
+  ],
+  "width": 1559,
+  "ring_width": 1600,
+  "live_data_storage_flops": 7800,
+  "padded_data_storage_flops": 8000,
+  "clock_roles": {
+   "forwarded_write_flops": 6400,
+   "local_read_flops": 1600
+  },
+  "max_pin_to_band_hop_um": 255.94,
+  "area_reserve_um2": 12136.983,
+  "placement": "PROPOSED legal macro-free band; mapped anchoring pending",
+  "ring_place": "ff",
+  "ca_reserve40_um2": 5914.377,
+  "band_use_target": 0.5,
+  "band_use": 0.4927
+ },
+ "kv3_pv": {
+  "rect_um": [
+   17.28,
+   535.14,
+   73.44,
+   757.62
+  ],
+  "width": 1559,
+  "ring_width": 1600,
+  "live_data_storage_flops": 7800,
+  "padded_data_storage_flops": 8000,
+  "clock_roles": {
+   "forwarded_write_flops": 6400,
+   "local_read_flops": 1600
+  },
+  "max_pin_to_band_hop_um": 196.06,
+  "area_reserve_um2": 12136.983,
+  "placement": "PROPOSED legal macro-free band; mapped anchoring pending",
+  "ring_place": "ff",
+  "ca_reserve40_um2": 5914.377,
+  "band_use_target": 0.5,
+  "band_use": 0.497
+ },
+ "kv3_pve": {
+  "rect_um": [
+   1006.56,
+   533.52,
+   1062.72,
+   756.0
+  ],
+  "width": 1559,
+  "ring_width": 1600,
+  "live_data_storage_flops": 7800,
+  "padded_data_storage_flops": 8000,
+  "clock_roles": {
+   "forwarded_write_flops": 6400,
+   "local_read_flops": 1600
+  },
+  "max_pin_to_band_hop_um": 194.44,
+  "area_reserve_um2": 12136.983,
+  "placement": "PROPOSED legal macro-free band; mapped anchoring pending",
+  "ring_place": "ff",
+  "ca_reserve40_um2": 5914.377,
+  "band_use_target": 0.5,
+  "band_use": 0.497
+ }
+}

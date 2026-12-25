@@ -1,0 +1,48 @@
+{
+ "schema": "physloop.actions.v1",
+ "note": "class -> ordered ladder (INTERFACE.md). A rung with adapter [] has no adapter yet: the loop reports NO-TOOL for it and goes to the next. Adapter call: <argv> apply --request phys_request.json --out DIR (run on the hub; it fetches the kit's files from request.kit itself). 'netpipe' rungs are handed over as autoloop.cut_request.v1, never executed here.",
+ "ladders": {
+  "CONG-CHANNEL": [
+   {"rung": "cell-pad-density", "adapter": ["python3", "tools/physloop/actions/cong_rung.py", "--rung", "dens"]},
+   {"rung": "macro-halo", "adapter": ["python3", "tools/physloop/actions/cong_rung.py", "--rung", "halo"]},
+   {"rung": "widen-channel", "adapter": ["python3", "tools/physloop/actions/cong_rung.py", "--rung", "widen"]},
+   {"rung": "netpipe", "adapter": [], "handover": "NETPIPE"}
+  ],
+  "CONG-PINFACE": [
+   {"rung": "pin-spread", "adapter": []},
+   {"rung": "widen-strip", "adapter": ["python3", "tools/physloop/actions/cong_rung.py", "--rung", "widen"]},
+   {"rung": "netpipe", "adapter": [], "handover": "NETPIPE"}
+  ],
+  "CONG-MACROEDGE": [
+   {"rung": "macro-halo", "adapter": ["python3", "tools/physloop/actions/cong_rung.py", "--rung", "halo"]},
+   {"rung": "layer-adjust", "adapter": []},
+   {"rung": "leaf-resite-regrid", "adapter": [], "types": "ot_s81sl_.*"}
+  ],
+  "CONG-DIEWIDE": [
+   {"rung": "grow-outline", "adapter": []},
+   {"rung": "netpipe", "adapter": [], "handover": "NETPIPE"}
+  ],
+  "DRC-VIEW-PIN": [
+   {"rung": "eco-reroute", "adapter": ["python3", "tools/physloop/actions/eco_reroute.py"], "max_markers": 5},
+   {"rung": "view-eol-rule", "adapter": []}
+  ],
+  "DRC-SEAM": [
+   {"rung": "merged-seam-obs", "adapter": []}
+  ],
+  "DRC-PG": [
+   {"rung": "eco-reroute", "adapter": ["python3", "tools/physloop/actions/eco_reroute.py"], "max_markers": 50},
+   {"rung": "pg-keepout", "adapter": []}
+  ],
+  "DRC-RESIDUAL": [
+   {"rung": "eco-reroute", "adapter": ["python3", "tools/physloop/actions/eco_reroute.py"]}
+  ],
+  "DRC-ROUTER-ABORT": [
+   {"rung": "patched-router-reroute", "adapter": ["python3", "tools/physloop/actions/drc_abort.py"]}
+  ],
+  "DRC-MASS": [
+   {"rung": "reclassify-congestion", "adapter": [], "handover": "SELF"}
+  ],
+  "UNCLASSIFIED": []
+ },
+ "inherent_ladder": [{"rung": "netpipe", "adapter": [], "handover": "NETPIPE"}]
+}

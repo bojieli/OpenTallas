@@ -1,0 +1,53 @@
+{
+ "schema": "opentallas.view_receipt.v1",
+ "master": "dsfd_node_NNfd",
+ "lane": "S81-NNCORE",
+ "date": "2026-12-03",
+ "source_db": {
+  "sha256": "4bcf0ec3316bb26590502d6e3a7488c3c0241a28d8ffc3756837caf96ea678d8",
+  "signed_record": "b29e3350237748f",
+  "store": "epyc13:/srv/opentallas-scratch2/claude/S81-NNCORE/cores/dsfd_node_NNfd__4bcf0ec3",
+  "change": "81 M4 patch stubs (0.068 um2, metal added only) on routed nets of core 8b35d3feaf; tools/die_plan/m4_tip_repair.py; no instance or netlist change"
+ },
+ "base_view": "dsfd_node_NNfd_78f50193",
+ "steps": [
+  "LEF = abstract_exact.form --layers M4 of the new DB on the 78f50193 LEF (pin rects identical as sets; only M4 OBS regrown)",
+  "libs: byte-identical to 78f50193 and to the new sign-off libs",
+  "core GDS: merged_gds_drc core-gds of the new DB"
+ ],
+ "checks": {
+  "core_signoff": "SIGNED TT setup +30.58, FF hold identical to 8b35d3fe, DRC 0 ant 0",
+  "netlist": "6_final.v identical to 8b35d3fe",
+  "flat_beol_deck_before": {
+   "M4.S.3": 8,
+   "M4.S.4": 2,
+   "M4.S.5": 158,
+   "V4.M5.AUX.2": 4112
+  },
+  "flat_beol_deck_after": {
+   "V4.M5.AUX.2": 4112
+  },
+  "router_check_drc": "standalone drt::check_drc: 15 markers on the seed 8b35d3fe, same 15 after, 0 added",
+  "antennas": "0",
+  "gds_xor_vs_8b35d3fe": "M4 40/0 additions inside the stubs only; nothing removed",
+  "view_eol_rule": "PASS",
+  "uncovered_metal_um2": "0 on M1-M5",
+  "real_metal_exposed": "none (form receipt)"
+ },
+ "remaining": {
+  "V4_M5_AUX_2_flat": 4112,
+  "note": "flat-deck marks of the platform PDN M4-M5 via array; same count on every 43.2x77.76 LL/NN core; cancels by location in the merged parent gate; not waived by this lane",
+  "router_check_drc_seed_markers": 15
+ },
+ "merged_drc_note": "a parent bound to THIS view must be judged with core 4bcf0ec3 (give --cores holding only that NNfd build; 8b35d3fe has the same pin metal and is not distinguished). Parents bound to 1b30415d / 78f50193 stay on 8b35d3fe: do not substitute 4bcf0ec3 into them.",
+ "files": {
+  "dsfd_node_NNfd.gds": "7c6e16369a7dba2dba35ddf796d971c2506cece0511111a2493660009f74c256",
+  "dsfd_node_NNfd.gds.json": "9362af5e04f33c90a85e9bf577f9a2fcbb2d0a221b07759cef217b7cbe6f16cf",
+  "dsfd_node_NNfd.lef": "63602bf265033b87a7a88971e37689bca2cbd778e583f6e037aeaf0009153ae0",
+  "dsfd_node_NNfd_ff.lib": "76d3c3ab64070ee5309999699f1a58a04262ee1ffce20a101f93bf915dd61430",
+  "dsfd_node_NNfd_tt.lib": "7e2edfebf7e7200ceeb406d72906b7f27dedb86e848a31d1ea29e716ff771f71",
+  "m4_tip_edits.json": "171efaa778f63dd64d8e055862a961b52dd40993b320b573a977596fb32a36b9",
+  "pointer_ops_from1b30415d.json": "232799277baa89f694e6eecf2ad6c517b7b3728665b2efad00f440442ba5763b",
+  "pointer_ops_from78f50193.json": "09d8ead5beca14f372e1ed995fac26823ea3db7f5cf773b1595b2bc3bb7040e9"
+ }
+}

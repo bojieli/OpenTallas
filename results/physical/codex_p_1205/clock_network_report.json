@@ -1,0 +1,19 @@
+{
+ "errors": [],
+ "pins": 10877,
+ "edges": 7704,
+ "max_hop_um": 389.15200000000164,
+ "physical_qualified": false,
+ "observer": {
+  "fault_port": "hf",
+  "instance_suffix": "u_seq_u_core",
+  "module": "qkd_seq_core_static_s",
+  "part": "hub_C",
+  "ready_port": "lp_run"
+ },
+ "start_tree": {
+  "uses": 333,
+  "open": 0,
+  "stage_nets": 333
+ }
+}

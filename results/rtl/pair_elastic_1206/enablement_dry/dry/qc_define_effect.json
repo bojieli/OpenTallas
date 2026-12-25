@@ -1,0 +1,40 @@
+{
+ "schema": "opentallas.type_define_effect.v1",
+ "plan": "/srv/opentallas-scratch2/claude/PAIR-ELASTIC/dry/qc_plan_row.json",
+ "summary": {
+  "DEAD": 1,
+  "DIE_WIDE": 1
+ },
+ "not_effective": 1,
+ "rows": [
+  {
+   "type": "glue",
+   "define": "OT_QC_SF_PROG_RELAY",
+   "verdict": "DEAD",
+   "die_wide": false,
+   "ports": false,
+   "body_readers": [],
+   "leaf_readers": [],
+   "other_readers": [],
+   "shadowed_readers": []
+  },
+  {
+   "type": "glue",
+   "define": "OT_PAIR_ELASTIC",
+   "verdict": "DIE_WIDE",
+   "die_wide": true,
+   "ports": false,
+   "body_readers": [],
+   "leaf_readers": [],
+   "other_readers": [
+    "/srv/opentallas-scratch2/claude/PAIR-ELASTIC/dry/new/rtl/qwen_sys/d2d_static_20261015/ot_qwen_d2d_safe7.sv",
+    "/srv/opentallas-scratch2/claude/PAIR-ELASTIC/dry/new/rtl/qwen_sys/d2d_static_20261015/ot_qwen_d2d_sfm3.sv",
+    "/srv/opentallas-scratch2/claude/PAIR-ELASTIC/dry/new/rtl/qwen_sys/d2d_static_20261015/ot_qwen_d2d_safe_fo.sv",
+    "/srv/opentallas-scratch2/claude/PAIR-ELASTIC/dry/new/rtl/qwen_sys/d2d_static_20261015/ot_qwen_d2d_sfm.sv",
+    "/srv/opentallas-scratch2/claude/PAIR-ELASTIC/dry/new/rtl/qwen_sys/d2d_static_20261015/ot_qwen_d2d_safe5.sv",
+    "/srv/opentallas-scratch2/claude/PAIR-ELASTIC/dry/new/rtl/qwen_sys/split_20261014/ot_qwen_static_slot_link.sv"
+   ],
+   "shadowed_readers": []
+  }
+ ]
+}

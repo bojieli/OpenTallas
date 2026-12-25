@@ -1,0 +1,249 @@
+{
+ "die": "QC",
+ "note": "live plan = QC r002m 081d10e99410 (sealed postbind tree, read only); generators and committed consumers = this checkout",
+ "vars": {
+  "snap": "/srv/opentallas-scratch2/claude/kw45/snap_qwen_compute/qwen_compute_qc_r002m_1201_ttclk_postbind_1201174028",
+  "bind_dir": "/srv/opentallas-scratch2/claude/kw45/snap_qwen_compute/qwen_compute_qc_r002m_1201_ttclk_bind_1201182029"
+ },
+ "trees": [
+  {
+   "name": "tree",
+   "src": "{repo}",
+   "writable": []
+  },
+  {
+   "name": "live",
+   "src": "{snap}/physical/die_plan/qwen_compute/plan_of_record",
+   "writable": []
+  }
+ ],
+ "plan": "{live}/plan_roll_qwen_compute_r002m.json",
+ "class_subs": [
+  [
+   "^c_.*__([a-z]+).*$",
+   "c__\\1"
+  ],
+  [
+   "^sl_[EW]\\d+_([a-z]+(?:_[a-z])?)\\d*__x_.*$",
+   "sl_x_\\1"
+  ],
+  [
+   "^sl_[EW]\\d+_([a-z]+(?:_[a-z])?)\\d*__.*$",
+   "sl_o_\\1"
+  ],
+  [
+   "^(glue|coll|tt|native|io|ucie)(?![a-z]).*$",
+   "\\1"
+  ]
+ ],
+ "period": {
+  "base": 833,
+  "to": 839,
+  "edits": [
+   {
+    "file": "{live}/plan_roll_qwen_compute_r002m.json",
+    "every_key": "period_ps"
+   }
+  ]
+ },
+ "period_derived_values": [
+  1.2,
+  416.5,
+  416,
+  417,
+  293439,
+  293376
+ ],
+ "sums": [
+  {
+   "name": "c_tile",
+   "lanes": "c_([EW]\\d+)_.*"
+  },
+  {
+   "name": "sl",
+   "lanes": "sl_([EW]\\d+)_.*"
+  },
+  {
+   "name": "coll",
+   "lanes": "(coll).*"
+  },
+  {
+   "name": "tt",
+   "lanes": "(tt).*"
+  },
+  {
+   "name": "ucie",
+   "lanes": "(ucie).*"
+  }
+ ],
+ "passes": [
+  {
+   "name": "latency",
+   "tool": "tools/die_plan/gen.py latency",
+   "argv": [
+    "{python}",
+    "-B",
+    "{tree}/tools/die_plan/gen.py",
+    "latency",
+    "{live}/plan_roll_qwen_compute_r002m.json",
+    "--out",
+    "{gen}/lat"
+   ],
+   "outputs": [
+    "{gen}/lat"
+   ],
+   "env": {
+    "OT_PLAN_ROOT": "{live}:{snap}",
+    "OT_REPO_ROOT": "{snap}"
+   }
+  }
+ ],
+ "scan": [
+  {
+   "name": "tree",
+   "root": "{tree}",
+   "globs": [
+    "physical/die_plan/qwen_compute/*.json",
+    "physical/die_plan/qwen_compute/*.py",
+    "physical/die_plan/qwen_compute/*.sv",
+    "physical/die_plan/qwen_compute/bind/*.py",
+    "physical/die_plan/qwen_compute/bind/*.json",
+    "physical/die_plan/qwen_compute/r8/*",
+    "physical/die_plan/qwen_compute/dcal_rom/**/*",
+    "physical/die_plan/qwen_compute/reset_contract/**/*",
+    "tools/qwen_split/*",
+    "rtl/qwen_sys/d2d_static_20261015/*"
+   ]
+  },
+  {
+   "name": "snap",
+   "root": "{snap}/physical/die_plan/qwen_compute",
+   "globs": [
+    "*.sv",
+    "*_latency.json",
+    "bind/*.py",
+    "dcal_rom/**/*"
+   ]
+  },
+  {
+   "name": "bound",
+   "root": "{bind_dir}",
+   "globs": [
+    "bind_latency.json",
+    "bind_latency_consumers.json",
+    "bind_lane_asbuilt.json",
+    "bind_intra_stations.json",
+    "bind_reset*.json",
+    "bind_core_input_pipe.json",
+    "param_regen.json",
+    "landing_phase_sign.json",
+    "type_defines.json",
+    "rtl/*.svh"
+   ]
+  }
+ ],
+ "exclude": [
+  "*/freeze.json",
+  "*/provenance.json",
+  "*signoff*.json",
+  "gen/rtl/_internal_stations/*",
+  "tree/*.signoff.json",
+  "tree/*/bind/bound*/*",
+  "tree/*/plan_of_record/*",
+  "tree/*/results/*",
+  "tree/physical/die_plan/qwen_compute/die_plan.png",
+  "tree/tools/qwen_split/test_*"
+ ],
+ "seeds": [
+  {
+   "glob": "tree/tools/qwen_split/qc_pair_image_gen.sh",
+   "kind": "period env (D2D token period / stage list)"
+  },
+  {
+   "glob": "tree/tools/qwen_split/d2d_cal_image_production.sh",
+   "kind": "calendar image recipe"
+  },
+  {
+   "glob": "tree/rtl/qwen_sys/d2d_static_20261015/*.svh",
+   "kind": "D2D calendar image"
+  },
+  {
+   "glob": "snap/bind/coll_regen.py",
+   "kind": "bind-time param regen hook"
+  },
+  {
+   "glob": "*dcal_rom/*",
+   "kind": "schedule ROM"
+  },
+  {
+   "glob": "bound/bind_latency.json",
+   "kind": "bound latency table"
+  }
+ ],
+ "owners": [
+  {
+   "glob": "bound/*",
+   "tool": "tools/die_plan/bind.py (NOT RUN)",
+   "not_run": true
+  },
+  {
+   "glob": "snap/*_latency.json",
+   "tool": "tools/die_plan/gen.py latency (sealed copy)"
+  },
+  {
+   "glob": "tree/physical/die_plan/qwen_compute/qwen_compute_latency.json",
+   "tool": "gen.py latency (committed copy, not rewritten by any flow step)"
+  },
+  {
+   "glob": "tree/physical/die_plan/qwen_compute/qwen_compute_lat_pkg.sv",
+   "tool": "gen.py latency (committed copy)"
+  },
+  {
+   "glob": "tree/rtl/qwen_sys/d2d_static_20261015/*",
+   "tool": "tools/qwen_split/d2d_cal_image_production.sh (NOT RUN; takes hand env, not the plan)"
+  },
+  {
+   "glob": "tree/tools/qwen_split/qc_pair_image_gen.sh",
+   "tool": "UNKNOWN (hand-typed env)"
+  }
+ ],
+ "source_guard": [
+  {
+   "root": "{repo}",
+   "globs": [
+    "physical/die_plan/qwen_compute/*",
+    "tools/qwen_split/*",
+    "rtl/qwen_sys/d2d_static_20261015/*"
+   ]
+  },
+  {
+   "root": "{snap}/physical/die_plan/qwen_compute",
+   "globs": [
+    "*",
+    "plan_of_record/*r002m*"
+   ]
+  }
+ ],
+ "not_run": [
+  "bind.py + coll_regen hook (bound latency, param_regen, LATCHECK)",
+  "d2d_cal_image_production.sh (calendar images; its stage list is a hand env)",
+  "gen.py phys kits (SDC period): not run",
+  "gen rtl: not in the QC passes (main tools stop at coll_ucie u_shared.rx_frames bound twice; the sealed tools did not finish inside 15 min); gen_rtl.py does not read fixed_cycles, so it cannot move under this perturbation",
+  "history not scanned: tree/*/results/*, tree/*/bind/bound*/*, tree/*/plan_of_record/*, tree/*.signoff.json",
+  "signed / sign-off / freeze / provenance records are evidence, not consumers: not scanned"
+ ],
+ "watch": [
+  {
+   "artifact": "tree/tools/qwen_split/qc_pair_image_gen.sh",
+   "names": "D2D_\\w+",
+   "derived_from": "hand env (period / stages / delays)"
+  },
+  {
+   "artifact": "tree/tools/qwen_split/d2d_cal_image_production.sh",
+   "names": "D2D_\\w+",
+   "derived_from": "calendar image env"
+  }
+ ],
+ "tables": [],
+ "classes_note": "coarse: compute-lane port family; slice lanes by source block (x_ = block to block, o_ = other); one class per glue/coll/tt/native/io/ucie"
+}

@@ -1,0 +1,19 @@
+{
+ "schema": "hard_landing/1",
+ "master": "kv_cland_w113_ns_541f9_f17280",
+ "D": 4,
+ "width": 113,
+ "lef": "kv_cland_w113_ns_541f9_f17280.lef",
+ "lib": "kv_cland_w113_ns_541f9_f17280_tt.lib",
+ "netlist_source": "/dev/shm/CODEX-Y/ring-child-hub/explicit/run/results/asap7/kq_kv_cland_w113_ns_541f9_f17280_synth0/base/1_synth.v",
+ "sha256": {
+  "provenance.json": "6265d736cfc4f475f8ec46661ddb8c38f9be960a31e410ed11cd7d31101b4330",
+  "signoff.json": "9cfb4a00dcd879b671f5e764122aebfa355e24c808ac1f7d876155fc57efabac",
+  "face_guard.json": "3b05282113f36158cf5ec78294c60dc4030cfa9fd834088695f6533dcf40cd16",
+  "face_guard_source.py": "9a52b79bab7e4369cf6191872db73d009a0efc3688e0b98d150028448657ba96",
+  "land_slots.json": "1f33aecbaf5ecccceb19673fde90fab87e187f31a1f0103a6afbd91ed7d956d6",
+  "netlist.v": "4709dcb55e50e65838b9c4ec7b41de54d212b201331e8701d2bb0d0d645ae291",
+  "kv_cland_w113_ns_541f9_f17280.lef": "271d1f2b96ff879421c6bcc746b02e4fae1552fbc307dd3a4d21aae74733c8d4",
+  "kv_cland_w113_ns_541f9_f17280_tt.lib": "58c314f0515bf892ebd7f45324cdb11d3d357a9a7e43a8fec57e58d455c957a3"
+ }
+}

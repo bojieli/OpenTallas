@@ -1,0 +1,208 @@
+--- a/src/grt/src/GlobalRouter.cpp
++++ b/src/grt/src/GlobalRouter.cpp
+@@ -8,6 +8,7 @@
+ #include <chrono>
+ #include <cmath>
+ #include <cstdint>
++#include <cstdlib>
+ #include <cstring>
+ #include <fstream>
+ #include <functional>
+@@ -2159,6 +2160,67 @@
+     const std::vector<LayerId>& transition_layers,
+     std::map<int, std::vector<odb::Rect>>& layer_obs_map)
+ {
++  // OpenTallas GRT-PATCH-1: OT_GRT_TRANSITION_MODE selects the transition
++  // layer rule.  unset/"stock"/"default": stock behaviour (unchanged code
++  // path).  "edge": halve only the stock tiles that lie within K gcells
++  // (OT_GRT_TRANSITION_K, default 2) of the macro OBS boundary on the layer
++  // below, or of a macro pin shape on layer-1/layer/layer+1; interior tiles
++  // keep full capacity.  "edge_outline": as edge, but the band is K gcells
++  // inside the macro INSTANCE bounding box (plus the neighbourhoods of the
++  // macro SIGNAL pins; PG pins excluded), so gaps inside a fragmented OBS do
++  // not count as edge.  "off": no halving
++  // (measurement only).
++  enum class TransitionMode
++  {
++    kStock,
++    kEdge,
++    kEdgeOutline,
++    kOff
++  };
++  TransitionMode mode = TransitionMode::kStock;
++  int edge_k = 2;
++  const char* mode_env = std::getenv("OT_GRT_TRANSITION_MODE");
++  if (mode_env != nullptr && mode_env[0] != '\0') {
++    const std::string mode_str(mode_env);
++    if (mode_str == "edge") {
++      mode = TransitionMode::kEdge;
++    } else if (mode_str == "edge_outline") {
++      mode = TransitionMode::kEdgeOutline;
++    } else if (mode_str == "off") {
++      mode = TransitionMode::kOff;
++    } else if (mode_str != "stock" && mode_str != "default") {
++      logger_->error(GRT,
++                     9101,
++                     "OT_GRT_TRANSITION_MODE={} is not "
++                     "stock|default|edge|edge_outline|off.",
++                     mode_str);
++    }
++  }
++  if (mode == TransitionMode::kEdge || mode == TransitionMode::kEdgeOutline) {
++    const char* k_env = std::getenv("OT_GRT_TRANSITION_K");
++    if (k_env != nullptr && k_env[0] != '\0') {
++      char* end = nullptr;
++      const long k_val = std::strtol(k_env, &end, 10);
++      if (end == k_env || *end != '\0' || k_val < 0 || k_val > 1000) {
++        logger_->error(
++            GRT, 9102, "OT_GRT_TRANSITION_K={} is not an integer 0..1000.", k_env);
++      }
++      edge_k = static_cast<int>(k_val);
++    }
++  }
++  if (mode != TransitionMode::kStock) {
++    logger_->info(GRT,
++                  9103,
++                  "OT transition-layer mode {} (K={} gcells).",
++                  mode == TransitionMode::kEdge          ? "edge"
++                  : mode == TransitionMode::kEdgeOutline ? "edge_outline"
++                                                         : "off",
++                  edge_k);
++  }
++  if (mode == TransitionMode::kOff) {
++    return;
++  }
++
+   odb::dbTech* tech = db_->getTech();
+   for (LayerId layer : transition_layers) {
+     odb::dbTechLayer* tech_layer = tech->findRoutingLayer(layer);
+@@ -2177,6 +2239,129 @@
+         }
+       }
+     }
++    if (mode == TransitionMode::kEdge || mode == TransitionMode::kEdgeOutline) {
++      // Keep only the boundary band (Chebyshev distance <= K from a tile
++      // outside the stock set; off-grid counts as outside) plus the K
++      // neighbourhood of macro pin shapes on adjacent layers.  The result is
++      // a subset of the stock set, so capacity is never lower than stock.
++      const int xg = grid_->getXGrids();
++      const int yg = grid_->getYGrids();
++      std::vector<char> in_set(static_cast<size_t>(xg) * yg, 0);
++      auto inside = [&](int x, int y) {
++        return x >= 0 && y >= 0 && x < xg && y < yg
++               && in_set[static_cast<size_t>(y) * xg + x];
++      };
++      for (const auto& [x, y] : tiles_to_reduce) {
++        if (x >= 0 && y >= 0 && x < xg && y < yg) {
++          in_set[static_cast<size_t>(y) * xg + x] = 1;
++        }
++      }
++      std::vector<char> near_pin(static_cast<size_t>(xg) * yg, 0);
++      // edge_outline: tiles deeper than K gcells inside a macro instance
++      // bounding box (box tiles from first to last tile, inclusive).
++      std::vector<char> outline_interior;
++      if (mode == TransitionMode::kEdgeOutline) {
++        outline_interior.assign(static_cast<size_t>(xg) * yg, 0);
++        for (odb::dbInst* inst : block_->getInsts()) {
++          if (!inst->getMaster()->isBlock()) {
++            continue;
++          }
++          const odb::Rect bbox = inst->getBBox()->getBox();
++          odb::Rect first_tile_bds, last_tile_bds;
++          odb::Point first_tile, last_tile;
++          grid_->getBlockedTiles(
++              bbox, first_tile_bds, last_tile_bds, first_tile, last_tile);
++          const int x0 = std::max(0, first_tile.x() + edge_k + 1);
++          const int x1 = std::min(xg - 1, last_tile.x() - edge_k - 1);
++          const int y0 = std::max(0, first_tile.y() + edge_k + 1);
++          const int y1 = std::min(yg - 1, last_tile.y() - edge_k - 1);
++          for (int y = y0; y <= y1; y++) {
++            for (int x = x0; x <= x1; x++) {
++              outline_interior[static_cast<size_t>(y) * xg + x] = 1;
++            }
++          }
++        }
++      }
++      for (odb::dbInst* inst : block_->getInsts()) {
++        odb::dbMaster* master = inst->getMaster();
++        if (!master->isBlock()) {
++          continue;
++        }
++        const odb::dbTransform transform = inst->getTransform();
++        for (odb::dbMTerm* mterm : master->getMTerms()) {
++          // edge_outline: PG pins (pre-routed by the PDN, often straps over
++          // the whole macro) do not mark a signal via landing.
++          if (mode == TransitionMode::kEdgeOutline
++              && mterm->getSigType().isSupply()) {
++            continue;
++          }
++          for (odb::dbMPin* mpin : mterm->getMPins()) {
++            for (odb::dbBox* box : mpin->getGeometry()) {
++              odb::dbTechLayer* pin_layer = box->getTechLayer();
++              if (!pin_layer
++                  || pin_layer->getType() != odb::dbTechLayerType::ROUTING) {
++                continue;
++              }
++              const int pl = pin_layer->getRoutingLevel();
++              if (pl < layer - 1 || pl > layer + 1) {
++                continue;
++              }
++              odb::Rect rect = box->getBox();
++              transform.apply(rect);
++              odb::Rect first_tile_bds, last_tile_bds;
++              odb::Point first_tile, last_tile;
++              grid_->getBlockedTiles(
++                  rect, first_tile_bds, last_tile_bds, first_tile, last_tile);
++              const int x0 = std::max(0, first_tile.x() - edge_k);
++              const int x1 = std::min(xg - 1, last_tile.x() + edge_k);
++              const int y0 = std::max(0, first_tile.y() - edge_k);
++              const int y1 = std::min(yg - 1, last_tile.y() + edge_k);
++              for (int y = y0; y <= y1; y++) {
++                for (int x = x0; x <= x1; x++) {
++                  near_pin[static_cast<size_t>(y) * xg + x] = 1;
++                }
++              }
++            }
++          }
++        }
++      }
++      TileSet edge_tiles;
++      int pin_only = 0;
++      for (const auto& [x, y] : tiles_to_reduce) {
++        bool edge = false;
++        if (mode == TransitionMode::kEdgeOutline) {
++          edge = !(x >= 0 && y >= 0 && x < xg && y < yg
++                   && outline_interior[static_cast<size_t>(y) * xg + x]);
++        } else {
++          for (int dy = -edge_k; dy <= edge_k && !edge; dy++) {
++            for (int dx = -edge_k; dx <= edge_k; dx++) {
++              if (!inside(x + dx, y + dy)) {
++                edge = true;
++                break;
++              }
++            }
++          }
++        }
++        if (!edge && x >= 0 && y >= 0 && x < xg && y < yg
++            && near_pin[static_cast<size_t>(y) * xg + x]) {
++          edge = true;
++          pin_only++;
++        }
++        if (edge) {
++          edge_tiles.emplace(x, y);
++        }
++      }
++      logger_->info(GRT,
++                    9104,
++                    "OT transition layer {}: stock {} tiles, edge {} tiles "
++                    "({} from macro pins), interior freed {}.",
++                    tech_layer->getName(),
++                    tiles_to_reduce.size(),
++                    edge_tiles.size(),
++                    pin_only,
++                    tiles_to_reduce.size() - edge_tiles.size());
++      tiles_to_reduce.swap(edge_tiles);
++    }
+     adjustTileSet(tiles_to_reduce, tech_layer);
+   }
+ }

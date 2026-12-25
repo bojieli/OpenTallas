@@ -1,0 +1,18 @@
+{
+ "F5": {
+  "starts": [
+   2003,
+   297445,
+   592887
+  ],
+  "H": 1467195,
+  "agg": 6543.097543271344,
+  "digest": "f4dbd41bbd9f713ddce8968d46c7c3036ef51c870b2fdc06cf0c60d5224cacc7",
+  "image_equals_record": true
+ },
+ "F2": "kv_frame_search: no collision-free frame in 400 tries",
+ "F3": "kv_frame_search: no collision-free frame in 400 tries",
+ "F4": "kv_frame_search: no collision-free frame in 400 tries",
+ "default_F16": "b64f723bd2deec7211fd5b5592ec2b0727ec57dd9795fae0bebc092d8f9e12c7",
+ "default_L2": "ed73214572088215c270cd098b22a246c843496c41278743646df671cb56d8ff"
+}

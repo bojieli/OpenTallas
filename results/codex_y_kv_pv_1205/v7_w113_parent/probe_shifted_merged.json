@@ -1,0 +1,30 @@
+{
+ "verdict": "PASS",
+ "problems": [],
+ "mode": "flat-windows-location-v1",
+ "new_hardcore": 0,
+ "gating_categories": {},
+ "new_parent": 0,
+ "new_unchecked": 0,
+ "merged_markers": 1536,
+ "hard_cores": [
+  "kv_cland_w113_ns_541f9_f17280"
+ ],
+ "empty_allowed": [],
+ "parent_def": "/dev/shm/CODEX-Y/ring-child-hub/explicit-shifted-boundary/netlist/routed.def",
+ "parent_def_sha256": "8527bee4f249e29570aea44771d1c77ef2ba03afa467603b525b7193002d9848",
+ "allow_empty": "^ot_rom_",
+ "halo_um": 1.0,
+ "deck": "beol",
+ "cores": [
+  "kv_cland_w113_ns_541f9_f17280"
+ ],
+ "tool_sha256": "659813deeb3bd75b0b9606066f58214b7929a437aa3adf361979654f893dada7",
+ "core_sha256": {
+  "kv_cland_w113_ns_541f9_f17280": "d40a2715dc4e9238d970bf3bb192b6e310d3600b3ecdd876ed0b41b0d1b5d69e"
+ },
+ "core_db_sha256": {
+  "kv_cland_w113_ns_541f9_f17280": "3a70ae3412bb4598c56e9ac3d64dc374ae518066b4f7255c9b1980771b134090"
+ },
+ "deck_sha256": "d8b963c69872510159604162dd0c0585d97ea58e51940b2cabffed20fdd50ea9"
+}

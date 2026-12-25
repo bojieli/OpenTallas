@@ -1,0 +1,25 @@
+{
+ "794.88": {
+  "g0_errors": 1,
+  "g0_baseline_plain_w14a": 1,
+  "gen_phys_trial_rc": 0,
+  "e0_plan_contract": "23/26 (hd_ctl_n, hd_lep0N_w, hd_serdes: port_latency only)",
+  "other_type_dicts_byte_identical": "26/26"
+ },
+ "855.36": {
+  "g0_errors": 1,
+  "g0_baseline_plain_w14a": 1,
+  "gen_phys_trial_rc": 0,
+  "e0_plan_contract": "23/26 (hd_ctl_n, hd_lep0N_w, hd_serdes: port_latency only)",
+  "other_type_dicts_byte_identical": "26/26"
+ },
+ "898.56": {
+  "g0_errors": 1,
+  "g0_baseline_plain_w14a": 1,
+  "gen_phys_trial_rc": 0,
+  "e0_plan_contract": "23/26 (hd_ctl_n, hd_lep0N_w, hd_serdes: port_latency only)",
+  "other_type_dicts_byte_identical": "26/26",
+  "gen_phys_strict_rc": 0
+ },
+ "note": "cut position is NOT chosen; the committed split plan is the 898.56 example (last cut run). phys = gen.py kit generation only: no placement, GRT or fit evidence"
+}

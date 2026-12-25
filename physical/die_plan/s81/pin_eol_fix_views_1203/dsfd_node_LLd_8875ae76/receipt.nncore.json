@@ -1,0 +1,44 @@
+{
+ "schema": "opentallas.view_receipt.v1",
+ "master": "dsfd_node_LLd",
+ "lane": "S81-NNCORE",
+ "date": "2026-12-03",
+ "source_db": {
+  "sha256": "625a3c96038737b9eff28e06d9ddb7ba39ac70e6037bab3cfd699395f92d185b",
+  "base_sha256": "218b0171982b48ecc955b2eeb8f700f98dda23a5218d54df629acb5ac32004e9",
+  "change": "bound d85 core 218b0171: dead 40x168 nm M4 box on BTerm clk[0] (local 43.081..43.121, 38.208..38.376) deleted; 46 M4 patch stubs (tools/die_plan/m4_tip_repair.py); no instance or netlist change"
+ },
+ "base_view": "dsfd_node_LLd_signed_1111",
+ "steps": [
+  "LEF = signed_1111 LEF minus the one clk[0] M4 RECT (the blanket OBS is unchanged and covers the stubs)",
+  "libs, core.json, pins.json: byte copies of signed_1111",
+  "core GDS: merged_gds_drc core-gds of the new DB"
+ ],
+ "checks": {
+  "core_signoff": "SIGNED",
+  "netlist": "6_final.v identical to d85",
+  "flat_beol_deck_before": {
+   "M4.S.3": 8,
+   "M4.S.5": 86,
+   "V4.M5.AUX.2": 4112
+  },
+  "flat_beol_deck_after": {
+   "V4.M5.AUX.2": 4112
+  },
+  "router_check_drc": "seed 18 markers, added 0",
+  "box_delete_check_drc": "18 markers before and after, identical report"
+ },
+ "files": {
+  "dsfd_node_LLd.core.json": "b5239d748a103bd5f76614a50becc27bc0e6231287f00bcb84b9d8ef27b47728",
+  "dsfd_node_LLd.gds": "dc29d505924a170bda5eec7c327441d4dcab2aa15f92c591f55607ce39991d7f",
+  "dsfd_node_LLd.gds.json": "db7c156cff3541f4b923ed56f05fadd62b7929c70c9530962d9f0f6fa7f5c201",
+  "dsfd_node_LLd.lef": "8875ae76ba1044bef09eaebff60f94f28c6d051070815b2485f4933d05fb32fd",
+  "dsfd_node_LLd.view.json": "d59bfa200bc1e1939ce9f34a61507b47a979a3290578ce2df5027dadb90f2c04",
+  "dsfd_node_LLd_ff.lib": "d5044bd3a539cffbdf107937c2deb6815640f15ed645ce9268f983ff76684ae5",
+  "dsfd_node_LLd_tt.lib": "114b9675caf8ffe3d65f432987c2d01b1cc8ba3b6ba282c1de99ceb62008e702",
+  "m4_tip_edits.json": "a18dbeb0a41028f4d042071fb7150908f9b96c453b4b1e23ac1bb9e05e1c7940",
+  "odb.sha": "1756127fa488d72e92fe5ce91f3dcc698db71c6dc7255416d7e99278d7de09a2",
+  "pins.json": "121223f6aafaa3f73e338a74b509448e9c6ac1a565aec91de82ad06f7856fab0",
+  "pointer_ops.json": "94cbb4d425f3713fa74fa6fb26f0a47d155ab399b2a83493dd5101fe469ee840"
+ }
+}

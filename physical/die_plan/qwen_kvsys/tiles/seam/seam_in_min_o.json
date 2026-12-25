@@ -1,0 +1,48 @@
+{
+ "schema": "opentallas.kv.seam_in_min.v1",
+ "tile": "o",
+ "vclk_ff_ps": 202.5,
+ "corner": "ff",
+ "basis_sha256": {
+  "o.tsv:0": "29392321e4a9d8fe7dec4633f0b23bcd20e9a34777ef624c720e0e03a956e259",
+  "ea.tsv:1": "3b6b726adfa7aac465bf5cd96899b18865d7c2db3cb0fc85be9ada5156ae6705",
+  "ec.tsv:2": "87a1db47330307322a85bedb806a7cdb6f3397fc13f18990d9b2a66abba72f17"
+ },
+ "in_min_ps": {
+  "fk_e1_0_i": 245.6,
+  "fk_e1_1_i": 237.9,
+  "fk_e3_0_i": 270.4,
+  "fk_e3_1_i": 269.6,
+  "fk_e5_0_i": 252.0,
+  "fk_e5_1_i": 254.8,
+  "fk_e7_0_i": 265.2,
+  "fk_e7_1_i": 269.0,
+  "a_ft0_i": 57.3,
+  "a_ft2_i": 51.8,
+  "a_ft5_i": 52.8,
+  "a_bt_i": -10.8,
+  "a_be_i": 55.2,
+  "b_ft6_i": 49.5,
+  "b_r0_i": 80.0,
+  "b_r1_i": 82.4
+ },
+ "vclk_tt_ps": 250.0,
+ "in_max_ps": {
+  "fk_e1_0_i": 460.2,
+  "fk_e1_1_i": 417.2,
+  "fk_e3_0_i": 427.6,
+  "fk_e3_1_i": 433.0,
+  "fk_e5_0_i": 401.6,
+  "fk_e5_1_i": 431.2,
+  "fk_e7_0_i": 463.1,
+  "fk_e7_1_i": 474.5,
+  "a_ft0_i": 166.6,
+  "a_ft2_i": 166.6,
+  "a_ft5_i": 166.6,
+  "a_bt_i": 166.6,
+  "a_be_i": 166.6,
+  "b_ft6_i": 166.6,
+  "b_r0_i": 166.6,
+  "b_r1_i": 166.6
+ }
+}

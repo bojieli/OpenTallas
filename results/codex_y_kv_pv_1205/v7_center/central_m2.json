@@ -1,0 +1,195 @@
+{
+  "scope": "Archived iteration-5 report capped per rule. Minimum Manhattan distance to the source nets\u2019 terminal centers in the same 5_1_grt.odb.",
+  "region_um": [
+    650,
+    750,
+    900,
+    800
+  ],
+  "markers": 13481,
+  "rules": {
+    "Metal Spacing": 1620,
+    "Short": 4527,
+    "Lef58EolKeepOut": 5739,
+    "Lef58SpacingEndOfLine": 1595
+  },
+  "distances": {
+    "<= 1 um": 6398,
+    "<= 10 um": 1674,
+    "<= 25 um": 2080,
+    "<= 2 um": 790,
+    "<= 5 um": 1507,
+    "<= 50 um": 909,
+    "over 50 um": 123
+  },
+  "by_rule": {
+    "Metal Spacing": {
+      "<= 1 um": 687,
+      "<= 10 um": 223,
+      "<= 25 um": 268,
+      "<= 2 um": 108,
+      "<= 5 um": 191,
+      "<= 50 um": 128,
+      "over 50 um": 15
+    },
+    "Short": {
+      "<= 1 um": 2310,
+      "<= 10 um": 507,
+      "<= 25 um": 707,
+      "<= 5 um": 505,
+      "<= 50 um": 233,
+      "<= 2 um": 231,
+      "over 50 um": 34
+    },
+    "Lef58EolKeepOut": {
+      "<= 1 um": 2720,
+      "<= 10 um": 725,
+      "<= 25 um": 854,
+      "<= 2 um": 344,
+      "<= 5 um": 622,
+      "<= 50 um": 417,
+      "over 50 um": 57
+    },
+    "Lef58SpacingEndOfLine": {
+      "<= 1 um": 681,
+      "<= 10 um": 219,
+      "<= 25 um": 251,
+      "<= 2 um": 107,
+      "<= 5 um": 189,
+      "<= 50 um": 131,
+      "over 50 um": 17
+    }
+  },
+  "inside_macros": {
+    "outside": 13481
+  },
+  "nearby_masters": [
+    [
+      "DLLx1_ASAP7_75t_R",
+      1567
+    ],
+    [
+      "DFFHQNx1_ASAP7_75t_R",
+      1171
+    ],
+    [
+      "BUFx12f_ASAP7_75t_SL",
+      961
+    ],
+    [
+      "BUFx2_ASAP7_75t_L",
+      745
+    ],
+    [
+      "BUFx6f_ASAP7_75t_SL",
+      659
+    ],
+    [
+      "DFFHQNx2_ASAP7_75t_R",
+      575
+    ],
+    [
+      "INVx1_ASAP7_75t_R",
+      522
+    ],
+    [
+      "BUFx6f_ASAP7_75t_L",
+      451
+    ],
+    [
+      "HB4xp67_ASAP7_75t_R",
+      384
+    ],
+    [
+      "DLLx2_ASAP7_75t_R",
+      244
+    ],
+    [
+      "INVx3_ASAP7_75t_R",
+      231
+    ],
+    [
+      "BUFx12_ASAP7_75t_SL",
+      179
+    ],
+    [
+      "INVx2_ASAP7_75t_R",
+      152
+    ],
+    [
+      "INVx2_ASAP7_75t_SL",
+      146
+    ],
+    [
+      "BUFx10_ASAP7_75t_SL",
+      136
+    ],
+    [
+      "BUFx3_ASAP7_75t_L",
+      92
+    ]
+  ],
+  "distinct_instances_within_5um": 2474,
+  "top_instances": [
+    [
+      "u_bound.u_pv_u_g2_j",
+      88
+    ],
+    [
+      "u_bound.u_fl_pd2_i_pvw_u_TNQN_N_rN_b_p_80_pvg2_p0_62_sg1/q$_DLATCH_N_",
+      20
+    ],
+    [
+      "u_bound.u_pd27_i_vport_E_N_vo_d4_p_134_sg3.q$_DFF_P_",
+      18
+    ],
+    [
+      "_71966_",
+      18
+    ],
+    [
+      "u_bound.u_fl_pd2_i_pvw_u_TNQN_N_rN_b_p_171_pvg2_p0_58_o/q$_DLATCH_N_",
+      18
+    ],
+    [
+      "u_bound.u_fl_pd27_i_vport_E_N_vo_d4_p_35_sg6/q$_DLATCH_N_",
+      16
+    ],
+    [
+      "u_bound.u_fl_pd2_i_pvw_u_TNQN_N_rN_b_p_114_pvg2_p0_62_o/q$_DLATCH_N_",
+      16
+    ],
+    [
+      "u_bound.u_pd27_i_vport_E_N_vo_d4_p_129_sg3.r\\[0\\]$_DFF_P_",
+      15
+    ],
+    [
+      "u_bound.u_fl_pd2_i_pvw_u_TNQN_N_rN_b_p_113_pvg2_p0_62_o/q$_DLATCH_N_",
+      15
+    ],
+    [
+      "u_bound.u_fl_pd2_i_pvw_u_TNQN_N_rN_b_d1_p_119_pvg2_p0_59_sg1/wire452935",
+      15
+    ],
+    [
+      "u_bound.u_fl_pd2_i_pvw_u_TNQN_N_rN_b_p_198_pvg2_p0_58_sg1/q$_DLATCH_N_",
+      15
+    ],
+    [
+      "u_bound.u_fl_pd2_i_pvw_u_TNQN_N_rN_b_p_93_pvg2_p0_62_sg1/q$_DLATCH_N_",
+      14
+    ]
+  ],
+  "net_mentions": {},
+  "unique_source_nets": 4592,
+  "unmatched_source_nets": 0,
+  "distances_are_disjoint_bins": true,
+  "cumulative_markers_within_um": {
+    "1": 6398,
+    "2": 7188,
+    "5": 8695,
+    "10": 10369,
+    "25": 12449,
+    "50": 13358
+  }
+}

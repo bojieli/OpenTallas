@@ -1,0 +1,22 @@
+{
+ "design": "ot_sram_1r1w2c_64x546_m1",
+ "dbu": 1000,
+ "database": "/lane/fixed.odb",
+ "placed_instances": 97499,
+ "missing_terms": [],
+ "signal_terms": 1654,
+ "signal_rectangles_differ": 0,
+ "examples": [],
+ "supply_shapes": {
+  "VDD": {
+   "expected": 105,
+   "actual": 105,
+   "exact": false
+  },
+  "VSS": {
+   "expected": 105,
+   "actual": 105,
+   "exact": false
+  }
+ }
+}

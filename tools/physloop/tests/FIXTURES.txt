@@ -1,0 +1,10 @@
+Fixtures cut 2026-12-03 from the reports of these kits (TYPE-STATUS 22:53), markers thinned / capped, macros near the markers only.
+cong_channel   S81 ot_s81sl_kv_leaf__t5 (GRT overflow 2129, epyc8)
+cong_pinface   QC coll_core (GRT overflow 6768, epyc13)
+drc_seam       S81 col_h9_r2__t1__cl87f3ff59 (first 40 of 72 markers)
+drc_pg         QC slw_su_l1__clcc9d0155 (its 2 markers)
+drc_viewpin    S81 ot_s81sl_leaf__t31 (first 30 of 81)
+drc_abort      QC cbf_q00__cl870de686 (router log lines, DRT-0255)
+drc_mass       S81 ot_s81sl_leaf__t68 (first 60 of 13258)
+drc_residual   S81 col_h9_r2__t1__clce45cab5__pv467913cc (only its 6 "Rect Only" markers: planted as a report of their own)
+pass_tt_ctlm   QC tt_ctlm (empty final DRC report): the control

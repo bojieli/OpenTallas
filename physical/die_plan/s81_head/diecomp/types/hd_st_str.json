@@ -1,0 +1,21 @@
+{
+ "schema": "diecomp.input.v1",
+ "level": "type",
+ "id": "hd_st_str",
+ "module": "ot_s81hd_st_str",
+ "views": {
+  "lef": {
+   "sha256": "332d64050ce553fe1711fdf14e2a7def5c0439f808ec672383df39e39d92e818",
+   "locator": "/srv/opentallas-scratch2/claude/autopilot/closed/s81_head/hd_st_str__6d2e187f0d/base/ot_s81hd_st_str.lef"
+  }
+ },
+ "ports": [],
+ "ft": {
+  "faces": [
+   "E",
+   "W"
+  ],
+  "tracks": 1026,
+  "stations": true
+ }
+}

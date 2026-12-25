@@ -1,0 +1,7 @@
+{
+ "schema": "diecomp.lock.die_clock.v0",
+ "tree": {
+  "locator": "/srv/opentallas-scratch2/claude/kw45/snap_s81_head/s81_head_r18w14a_1130/physical/die_plan/s81_head/prep/NF15f/die_clock/kit_tree.json",
+  "sha256": "564220a7b28e71e7c62b3201034e5d9ca86a5e3f9ee0ade01f24cde8a6c8a2e1"
+ }
+}

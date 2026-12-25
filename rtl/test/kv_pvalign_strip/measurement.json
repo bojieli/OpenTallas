@@ -1,0 +1,101 @@
+{
+  "host": "epyc10",
+  "unit": "oth-ubuntu-1231826-1796524466",
+  "clock_ps": 833,
+  "scope": "Actual registered strip cone through the bank take, selected V and E input pins. The reference bypasses only the CL ingress x2/x3 repeaters. Pseudorandom strip-boundary streams; this test isolates relay imbalance and does not execute the upstream scheduler or downstream floating-point arithmetic.",
+  "composition": {
+    "path": "/srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/kv_c3_pub_current_1201/physical/die_plan/qwen_kvsys/plan_of_record/inputs/composition_heads_astk_pv_1103_kst2.json.gz",
+    "sha256": "b8a6c84b19a5acc2d38ab2f97d6665510c08053254d86231c9c8a97a842716c0"
+  },
+  "script_sha256": "17baf599c36b69e30aef532eb0ee14bf95d4691cea90601903668c9d08e1ae34",
+  "binds": {
+    "base": {
+      "bind": "/srv/opentallas-scratch2/claude/REFLOOR-KV/gate4/bind",
+      "plan_sha256": "5974a7f6a57773dd911f1169c9432520e3086d03ce51831f7c45f1ce25f75971",
+      "die_verilog_sha256": "f1b720f2e07ea71c8dd9291dad1e7b167deec38384c3204d7396f50ea17852b2",
+      "strip_map_sha256": "71a1c3d01212a81fd801cc89ca1f53a4e5fac1838326293925fd5cf963d8d9a6",
+      "relay_sha256": "62c15fc98ea519674d8f1e606b936b89e6e5718867c571d0939dd9ca985f4d7e",
+      "bank_sha256": "b3990fc6cc6c27577a2f89fd76ef0b38b973dd5d617bd9e005664687524a8761",
+      "log": "/srv/opentallas-scratch2/claude/CODEX2-PVALIGN/cmd/final_base.log",
+      "log_sha256": "9abd285e2880faca64220d66a844e80b39f3d3191000735a6c555d7e3abd62d6",
+      "measurements": [
+        {
+          "bank": "pvw_0__u_s0_b0",
+          "delta": 2,
+          "takes": 97,
+          "raw_bad": 97,
+          "fixed_bad": 0,
+          "mutant_bad": 97
+        },
+        {
+          "bank": "pvw_0__u_s10_b0",
+          "delta": 1,
+          "takes": 92,
+          "raw_bad": 92,
+          "fixed_bad": 0,
+          "mutant_bad": 92
+        },
+        {
+          "bank": "pvw_1__u_s0_b0",
+          "delta": 1,
+          "takes": 96,
+          "raw_bad": 96,
+          "fixed_bad": 0,
+          "mutant_bad": 96
+        },
+        {
+          "bank": "pvw_1__u_s10_b0",
+          "delta": 0,
+          "takes": 91,
+          "raw_bad": 0,
+          "fixed_bad": 0,
+          "mutant_bad": 91
+        }
+      ]
+    },
+    "m4": {
+      "bind": "/srv/opentallas-scratch2/claude/KV-DIEPLAN/merge4/m4/bind",
+      "plan_sha256": "4357ce824925bc68f20eb7413f08abc304dce06257f867dd3e7fcb641c7ca093",
+      "die_verilog_sha256": "f1b720f2e07ea71c8dd9291dad1e7b167deec38384c3204d7396f50ea17852b2",
+      "strip_map_sha256": "71a1c3d01212a81fd801cc89ca1f53a4e5fac1838326293925fd5cf963d8d9a6",
+      "relay_sha256": "62c15fc98ea519674d8f1e606b936b89e6e5718867c571d0939dd9ca985f4d7e",
+      "bank_sha256": "b3990fc6cc6c27577a2f89fd76ef0b38b973dd5d617bd9e005664687524a8761",
+      "log": "/srv/opentallas-scratch2/claude/CODEX2-PVALIGN/cmd/final_m4.log",
+      "log_sha256": "b0a3346ffd57aa54f69025fe377a161aeea09db2e196595bd9fc2955c9855ef7",
+      "measurements": [
+        {
+          "bank": "pvw_0__u_s0_b0",
+          "delta": 2,
+          "takes": 97,
+          "raw_bad": 97,
+          "fixed_bad": 0,
+          "mutant_bad": 97
+        },
+        {
+          "bank": "pvw_0__u_s10_b0",
+          "delta": 1,
+          "takes": 92,
+          "raw_bad": 92,
+          "fixed_bad": 0,
+          "mutant_bad": 92
+        },
+        {
+          "bank": "pvw_1__u_s0_b0",
+          "delta": 1,
+          "takes": 96,
+          "raw_bad": 96,
+          "fixed_bad": 0,
+          "mutant_bad": 96
+        },
+        {
+          "bank": "pvw_1__u_s10_b0",
+          "delta": 0,
+          "takes": 91,
+          "raw_bad": 0,
+          "fixed_bad": 0,
+          "mutant_bad": 91
+        }
+      ]
+    }
+  }
+}

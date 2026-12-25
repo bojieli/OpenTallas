@@ -1,0 +1,35 @@
+{
+ "schema": "opentallas.qwen_pair.xdie_period_check.v1",
+ "verdict": "FAIL",
+ "record": "results/rtl/kv_img_mu833_1203_f5link",
+ "compute_image": "rtl/qwen_sys/d2d_static_20261015/d2d_cal_image_qc_pair.svh",
+ "kv_profiles": [
+  "physical/die_plan/qwen_kvsys/dcal_rom/profiles/cal_mu_ew1627_r16_rope/kv_dcal.profile.json",
+  "physical/die_plan/qwen_kvsys/dcal_rom/profiles/cal_pair1024/kv_dcal.profile.json"
+ ],
+ "facts": {
+  "F": 5,
+  "H": 1467195,
+  "T": 293439,
+  "link_token_period": 293376,
+  "record_image_period": 293376,
+  "compute_image_period": 293376
+ },
+ "failures": [
+  "R3 link calendar token period 293376 != frame T 293439",
+  "R4 record pair image D2D_TOKEN_PERIOD 293376 != frame T 293439",
+  "R5 compute-end image D2D_ADM_LEN 1281 != record pair image 1258",
+  "R5 compute-end image D2D_CAL_C_RX_IMG 02a07020035e10002a300c1f != record pair image 02c07020035e10002a0c0c1f",
+  "R5 compute-end image D2D_CAL_C_TX_IMG 0004d4030004081f095c0400 != record pair image 0004d4030004081f095c0400",
+  "R5 compute-end image D2D_CAL_K_RX_IMG 0004bc000004081f09f80400 != record pair image 0004bc000004081f09ac0400",
+  "R5 compute-end image D2D_CAL_K_TX_IMG 00087020035e100027680c1f != record pair image 00087020035e100027240c1f",
+  "R5 compute-end image D2D_CAL_OFS -8 != record pair image None",
+  "R5 compute-end image D2D_FIRST_TOKEN 1357 != record pair image 1334",
+  "R5 compute-end image D2D_TXDP_C 352391699 != record pair image 167838472",
+  "R6 KV profile physical/die_plan/qwen_kvsys/dcal_rom/profiles/cal_mu_ew1627_r16_rope/kv_dcal.profile.json FIRST_OFS 1176 != pair image K half 1334",
+  "R6 KV profile physical/die_plan/qwen_kvsys/dcal_rom/profiles/cal_mu_ew1627_r16_rope/kv_dcal.profile.json ADM_LEN 1100 != pair image K half 1258",
+  "R6 KV profile physical/die_plan/qwen_kvsys/dcal_rom/profiles/cal_mu_ew1627_r16_rope/kv_dcal.profile.json RX_SEG2 10 != pair image K half 11",
+  "R6 KV profile physical/die_plan/qwen_kvsys/dcal_rom/profiles/cal_pair1024/kv_dcal.profile.json FIRST_OFS 1176 != pair image K half 1334",
+  "R6 KV profile physical/die_plan/qwen_kvsys/dcal_rom/profiles/cal_pair1024/kv_dcal.profile.json ADM_LEN 1100 != pair image K half 1258"
+ ]
+}

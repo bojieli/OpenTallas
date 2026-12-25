@@ -1,0 +1,107 @@
+{
+ "schema": "opentallas.view_bind_by_sha.v1",
+ "lane": "PG-AUDIT/REBUILD-QC",
+ "date": "2026-12-03",
+ "rule": "views bind by path+sha (COORD 11-11); bytes not in git. Reproduce: abstract_pg_top.py tcl on the core ODB, then splice --base <replaced view> --pg dump_*.tsv.",
+ "source_dirs": [
+  "/srv/opentallas-scratch2/claude/qc-views-pgtop-1203"
+ ],
+ "modules": {
+  "qfd_tile_nk_a0c": {
+   "path": "physical/die_plan/qwen_compute/qcviews_1203_pgtop/views/qfd_tile_nk_a0c/qfd_tile_nk_a0c.lef",
+   "sha256": "adb242a7c6f664bfd00bc73dae965da59418e80faed4f2f6d4b8c2f0807f4e49",
+   "bytes": 6329558,
+   "replaces": {
+    "path": "physical/die_plan/qwen_compute/qcviews_1112/views/qfd_tile_nk_a0c/qfd_tile_nk_a0c.lef",
+    "sha256": "0f95628d4a934e800b3d07f190ee680d0a2d50effd7715bc5f1af7202abc8ef2"
+   },
+   "lib_unchanged": "physical/die_plan/qwen_compute/qcviews_1111/views/qfd_tile_nk_a0c/qfd_tile_nk_a0c_tt.lib",
+   "core_odb": {
+    "record": "qwen_compute__qfd_tile_nk_a0c__bfa23d1f",
+    "sha256": "bfa23d1f3970648140f3965ea90a5e66bf21a652a1baa7d6842e063ca845d145",
+    "path": "epyc13:/srv/opentallas-scratch2/claude/MERGED-DRC/rec/qwen_compute__qfd_tile_nk_a0c__bfa23d1f/6_final.odb"
+   },
+   "core_pg_dump": {
+    "file": "dump_nk.tsv",
+    "sha256": "640336775119fe7d766fb38282ace0d708daa079e5e7966129f5caaf83b37db7"
+   },
+   "splice": {
+    "top_layer": "M6",
+    "nets": {
+     "VDD": {
+      "pins_before": {
+       "M5": 653
+      },
+      "pins_after": {
+       "M6": 266
+      },
+      "min_vias_down_per_strap": 27,
+      "vias_down": 26462
+     },
+     "VSS": {
+      "pins_before": {
+       "M5": 649
+      },
+      "pins_after": {
+       "M6": 266
+      },
+      "min_vias_down_per_strap": 27,
+      "vias_down": 26714
+     }
+    },
+    "obs_rects_moved": 532,
+    "base_sha256": "0f95628d4a934e800b3d07f190ee680d0a2d50effd7715bc5f1af7202abc8ef2",
+    "pg_sha256": "640336775119fe7d766fb38282ace0d708daa079e5e7966129f5caaf83b37db7",
+    "out_sha256": "adb242a7c6f664bfd00bc73dae965da59418e80faed4f2f6d4b8c2f0807f4e49"
+   }
+  },
+  "qfd_tile_nl_a0c": {
+   "path": "physical/die_plan/qwen_compute/qcviews_1203_pgtop/views/qfd_tile_nl_a0c/qfd_tile_nl_a0c.lef",
+   "sha256": "d5f1a3c3c705381b02f79362284398a5c846c211d10ec4d9d414e86fbfcb28f6",
+   "bytes": 1652486,
+   "replaces": {
+    "path": "physical/die_plan/qwen_compute/qcviews_1112/views/qfd_tile_nl_a0c/qfd_tile_nl_a0c.lef",
+    "sha256": "44371cf0bf061922e9c062988b76c37331067cdc974eb2757fed5230f1853b8b"
+   },
+   "lib_unchanged": "physical/die_plan/qwen_compute/qcviews_1111/views/qfd_tile_nl_a0c/qfd_tile_nl_a0c_tt.lib",
+   "core_odb": {
+    "record": "qwen_compute__qfd_tile_nl_a0c__68815b07",
+    "sha256": "68815b07d435a0ad938127d6d1769a9d23100c9a30303b4229a0d02ad4d34a11",
+    "path": "epyc13:/srv/opentallas-scratch2/claude/MERGED-DRC/rec/qwen_compute__qfd_tile_nl_a0c__68815b07/6_final.odb"
+   },
+   "core_pg_dump": {
+    "file": "dump_nl.tsv",
+    "sha256": "45cebf4b401abc0c69deb6755b0dcffbbda815a8bb26cbfe8214ae3385fbabfe"
+   },
+   "splice": {
+    "top_layer": "M6",
+    "nets": {
+     "VDD": {
+      "pins_before": {
+       "M5": 718
+      },
+      "pins_after": {
+       "M6": 266
+      },
+      "min_vias_down_per_strap": 24,
+      "vias_down": 26547
+     },
+     "VSS": {
+      "pins_before": {
+       "M5": 714
+      },
+      "pins_after": {
+       "M6": 266
+      },
+      "min_vias_down_per_strap": 24,
+      "vias_down": 26805
+     }
+    },
+    "obs_rects_moved": 532,
+    "base_sha256": "44371cf0bf061922e9c062988b76c37331067cdc974eb2757fed5230f1853b8b",
+    "pg_sha256": "45cebf4b401abc0c69deb6755b0dcffbbda815a8bb26cbfe8214ae3385fbabfe",
+    "out_sha256": "d5f1a3c3c705381b02f79362284398a5c846c211d10ec4d9d414e86fbfcb28f6"
+   }
+  }
+ }
+}

@@ -1,0 +1,166 @@
+{
+ "schema": "autoloop.cut_response.v1",
+ "die": "SYN",
+ "type": "port_stage",
+ "iter": 0,
+ "request_sha": "fixture",
+ "x_asbuilt": {"leaf_internal": "synthetic unit fixture: no die lane exists"},
+ "results": [
+  {
+   "id": "r001",
+   "status": "APPLIED",
+   "reason": "",
+   "generator": {
+    "tool": "fixture",
+    "args": []
+   },
+   "cut": {
+    "bundles": [],
+    "instances": "all"
+   },
+   "lag": [
+    {
+     "rate": 1,
+     "access_cycles": 1,
+     "scope": "t|port q",
+     "delta_cycles": 1
+    }
+   ],
+   "price": {
+    "tok_s_pct": 0,
+    "basis": "MODEL"
+   }
+  }
+ ],
+ "outputs": [],
+ "new_plan": "fixture",
+ "exact": {
+  "x_prepare": [
+   [
+    "{python}",
+    "{tool}",
+    "netlist",
+    "--top",
+    "t",
+    "--out",
+    "{out}/off.json",
+    "tools/autoloop/fixtures/port_stage/off.sv"
+   ],
+   [
+    "{python}",
+    "{tool}",
+    "netlist",
+    "--top",
+    "t",
+    "--out",
+    "{out}/on.json",
+    "tools/autoloop/fixtures/port_stage/on.sv"
+   ],
+   [
+    "{python}",
+    "{tool}",
+    "netlist",
+    "--top",
+    "t",
+    "--out",
+    "{out}/bad.json",
+    "tools/autoloop/fixtures/port_stage/bad.sv"
+   ]
+  ],
+  "x_identity": [
+   {
+    "out": "tools/autoloop/fixtures/port_stage/off.sv",
+    "ref": "tools/autoloop/fixtures/port_stage/off.sv"
+   }
+  ],
+  "bench_off": [
+   "{python}",
+   "{tool}",
+   "sim",
+   "--off",
+   "{out}/off.json",
+   "--on",
+   "{out}/off.json",
+   "--offsets",
+   "q=0,z=0"
+  ],
+  "bench_on": [
+   "{python}",
+   "{tool}",
+   "sim",
+   "--off",
+   "{out}/off.json",
+   "--on",
+   "{out}/on.json",
+   "--offsets",
+   "q=1,z=0"
+  ],
+  "mutations": [
+   {
+    "name": "partial-cut netlist",
+    "argv": [
+     "{python}",
+     "{tool}",
+     "sim",
+     "--off",
+     "{out}/off.json",
+     "--on",
+     "{out}/bad.json",
+     "--offsets",
+     "q=1,z=0"
+    ],
+    "expect": "FAIL"
+   },
+   {
+    "name": "stale calendar (lag omitted)",
+    "argv": [
+     "{python}",
+     "{tool}",
+     "sim",
+     "--off",
+     "{out}/off.json",
+     "--on",
+     "{out}/on.json",
+     "--offsets",
+     "q=0,z=0"
+    ],
+    "expect": "FAIL"
+   }
+  ],
+  "lag_table": "tools/autoloop/fixtures/port_stage/lag.json",
+  "x_structural": {
+   "netlist_off": {
+    "yosys": {
+     "files": [
+      "tools/autoloop/fixtures/port_stage/off.sv"
+     ],
+     "top": "t"
+    }
+   },
+   "netlist_on": {
+    "yosys": {
+     "files": [
+      "tools/autoloop/fixtures/port_stage/on.sv"
+     ],
+     "top": "t"
+    }
+   },
+   "nodes": [
+    {
+     "scope": "t|port q",
+     "match": "^q\\["
+    }
+   ]
+  },
+  "x_consumers": [
+   {
+    "scope": ".*",
+    "type": "json_delta",
+    "off": "tools/autoloop/fixtures/port_stage/cal_off.json",
+    "on": "tools/autoloop/fixtures/port_stage/cal_on.json",
+    "keys": "start/q",
+    "ignore": "source"
+   }
+  ]
+ }
+}

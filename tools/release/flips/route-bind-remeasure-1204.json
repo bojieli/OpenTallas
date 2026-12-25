@@ -1,0 +1,5 @@
+{"id": "route-bind-remeasure-1204", "knob": "OT_ROUTE_BIND", "to": "on by default; OT_ROUTE_BIND=off opts out", "owner": "SIGNOFF-INTEG",
+ "tests": "tools/die_plan/test_route_bind.py 120 passed; test_signoff*, test_eco_loop*, eco2, kit_flow_refresh suites on intel2 (only sparse-worktree missing-file failures)",
+ "smoke": {"die": "s81", "type": "kl_ot_s81_cfg7_seq_rdx", "stage": "route", "crash": false,
+           "evidence": "epyc8:/srv/opentallas-scratch2/claude/SIGNOFF-INTEG/a-code-can/kc4 (route + sign-off SIGNED, RECHECKED added=0) and seal2 sealed ot-job canary: BOUND-GEOMETRY / RECHECKED / RECHECKED-ROUTER-ITER0 all SIGNED"},
+ "tool_ab": {"exempt": "report-only DRC re-measurement of a database edited after route; changes no physical result and never gates (OWNER 12-03); only a measured added marker or open net fails"}}

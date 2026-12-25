@@ -1,0 +1,40 @@
+{
+ "ot_sram_1r1w2c_64x546_m1": {
+  "checked_in_lef": "physical/asap7_memory_macros/ot_sram_1r1w2c_64x546_m1/ot_sram_1r1w2c_64x546_m1.lef",
+  "lef_byte_identical": true,
+  "width_um": 178.632,
+  "height_um": 81.0,
+  "files": {
+   "ot_sram_1r1w2c_64x546_m1.json": "cb5b4b5c6773f97c6ab5f5ba6170e3af7fb23234b81468e231ffcc2adfe23a5d",
+   "ot_sram_1r1w2c_64x546_m1.lef": "ee8c6e5560e5b0741370cdca2a15dca10df25fe0b45cb3e2b2d18fc175f305a4",
+   "ot_sram_1r1w2c_64x546_m1.v": "df1106d6ebda58f53513825922b9e1773434723c29303e1299604aec62154236",
+   "ot_sram_1r1w2c_64x546_m1_bb.v": "a660b2c14069a3e7742da73d3238874e7f8eab541de9ba9e0eae783160d44117",
+   "ot_sram_1r1w2c_64x546_m1_ff.lib": "3267f513a584c50980ddb85d1b6e1e9879a15a764b8aa749f125e65607f17c48",
+   "ot_sram_1r1w2c_64x546_m1_ss.lib": "646dfaee59f8e9efe65b92fce30ec4892cf590670418db67fecdeab4da01491e",
+   "ot_sram_1r1w2c_64x546_m1_tt.lib": "0e6668f4417a0a449784d60e1ec8545cb9eb750d92591e9639523795b796a058"
+  },
+  "regenerated_geometry": "c1832fe5349c5cd9",
+  "row20_geometry": "c1832fe5349c5cd9",
+  "row20_pins": 1656,
+  "row20_instance_count": 1
+ },
+ "ot_sram_1r1w_32x546_m1": {
+  "checked_in_lef": "physical/asap7_memory_macros/ot_sram_1r1w_32x546_m1/ot_sram_1r1w_32x546_m1.lef",
+  "lef_byte_identical": true,
+  "width_um": 177.768,
+  "height_um": 81.0,
+  "files": {
+   "ot_sram_1r1w_32x546_m1.json": "8ed66a3140f21a1733cc6eafd4e961c84fb6e6f94c722294b13668e3265f22a2",
+   "ot_sram_1r1w_32x546_m1.lef": "d6e37f1b4ee5d9a3aa208940491ed5095b646fae19a8f29f0cd2341a2035f1a6",
+   "ot_sram_1r1w_32x546_m1.v": "c86e80340814833f88a8f0215aabd9bcf62b46755650d778758f126cfa225279",
+   "ot_sram_1r1w_32x546_m1_bb.v": "53499de697751c35eb62ed66ae316dcb95b38d8a0eeccde11b452c0db7dab6eb",
+   "ot_sram_1r1w_32x546_m1_ff.lib": "3d94fe5a3c38973b04521c4754d9d1a8d2cec332bdcc8f1f788f008c0b912688",
+   "ot_sram_1r1w_32x546_m1_ss.lib": "e6f86bfa8d697cd62c99cbb5d2f7240eae4a5dad98e28fded936e570b06e0b26",
+   "ot_sram_1r1w_32x546_m1_tt.lib": "6fd25b08829e040b4089f00701d64711ed6b3bf331fd37328bbafc58d003cf1c"
+  },
+  "regenerated_geometry": "b31c2f9d7683614d",
+  "row20_geometry": "b31c2f9d7683614d",
+  "row20_pins": 1653,
+  "row20_instance_count": 1
+ }
+}

@@ -1,0 +1,22 @@
+dsdv_bksel_q TT rc 0 1
+dsdv_bksel_q FF rc 0 1
+qfd_dv_s8_station_tail1_h15_n9_s10 TT rc 0 1
+qfd_dv_s8_station_tail1_h15_n9_s10 FF rc 0 1
+qfd_dv_s8_station_tail1_h16_n9_s10 TT rc 0 1
+qfd_dv_s8_station_tail1_h16_n9_s10 FF rc 0 1
+qfd_dv_s8_station_tail1_h17_n9_s10 TT rc 0 1
+qfd_dv_s8_station_tail1_h17_n9_s10 FF rc 0 1
+qfd_dv_s8x_vmr DETAIL bf 1 layers M6 window 1.0 rc 0 7c36c9cdee22
+qfd_tile_nk_a0c DETAIL bf 1 layers M6,M7 window 1.0 rc 0 53a7be5c8092
+qfd_tile_nl_a0c DETAIL bf 1 layers M6,M7 window 1.0 rc 0 f1befcbbb969
+qkd_hr_phy_adp DETAIL bf 0 layers M6,M7 window - rc 0 2eb451ac68c0
+QCPUB_REGEN_DONE
+ot-run: RAN on localhost (unit oth-ubuntu-4052949-1796502651): exit 0
+* TT rc 1 
+* FF rc 1 
+qkd_hr_core_prompt DETAIL bf 1 layers M6,M7 window 1.0 rc 0 2028c943eddb
+qkd_hr_ingest_eng DETAIL bf 1 layers M6,M7 window 1.0 rc 0 f3b30b4c6e3c
+QCPUB_REGEN_DONE
+ot-run: RAN on localhost (unit oth-ubuntu-4142347-1796502932): exit 0
+---
+VIEW-CANARY 2026-12-05 12:51:28: 98 counted views, 0 with no live copy

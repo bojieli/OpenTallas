@@ -1,0 +1,85 @@
+{
+ "lanes": {
+  "sp_x3": [
+   11,
+   12
+  ],
+  "sp_b5": [
+   11,
+   12
+  ],
+  "host_tx": [
+   58,
+   59
+  ],
+  "host_rx": [
+   58,
+   59
+  ],
+  "m0S_tx": [
+   75,
+   76
+  ],
+  "m0S_rx": [
+   82,
+   83
+  ],
+  "m7S_tx": [
+   69,
+   70
+  ],
+  "m7S_rx": [
+   73,
+   75
+  ]
+ },
+ "applied": [
+  {
+   "port": "host_rx__1",
+   "lane": "host_rx",
+   "cycles": 1
+  },
+  {
+   "port": "host_tx__3",
+   "lane": "host_tx",
+   "cycles": 1
+  },
+  {
+   "port": "m0S_rx__4",
+   "lane": "m0S_rx",
+   "cycles": 1
+  },
+  {
+   "port": "m0S_tx__3",
+   "lane": "m0S_tx",
+   "cycles": 1
+  },
+  {
+   "port": "m7S_rx__0",
+   "lane": "m7S_rx",
+   "cycles": 1
+  },
+  {
+   "port": "m7S_rx__3",
+   "lane": "m7S_rx",
+   "cycles": 1
+  },
+  {
+   "port": "m7S_tx__3",
+   "lane": "m7S_tx",
+   "cycles": 1
+  },
+  {
+   "port": "sp_b5__0",
+   "lane": "sp_b5",
+   "cycles": 1
+  },
+  {
+   "port": "sp_x3__0",
+   "lane": "sp_x3",
+   "cycles": 1
+  }
+ ],
+ "blocked": {},
+ "loops_checked": true
+}

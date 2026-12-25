@@ -1,0 +1,8 @@
+{
+ "master": "dsfd_node_NNfd",
+ "empty_cells": [],
+ "db_sha256": "7446189f8a77f8fb8c03b0e3b72bfb3a25fc1d72f77d12691c02e096f003d552",
+ "view_lef_sha256": "1b30415d940a3de6a71888b2a6e02d5fd410efb20283798745a998067322034b",
+ "gds_sha256": "031f08a0fc636ccb8ce6eab22d0d797a327f28bd49d0e116c75dc70aef219184",
+ "proof": "receipt.coregds.json (lane S81-COREGDS): source_db.sha256 bound to these GDS and LEF bytes by the producer's receipt; not regenerated"
+}

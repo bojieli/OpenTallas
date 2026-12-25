@@ -1,0 +1,21 @@
+{
+ "schema": "diecomp.input.v1",
+ "level": "type",
+ "id": "hd_turn_a",
+ "module": "ot_s81hd_turn_a",
+ "views": {
+  "lef": {
+   "sha256": "8a91be7eca3f328ff8a076142e1caae11aef3d9b3e02b42bf5ecfd4e22392cf0",
+   "locator": "/srv/opentallas-scratch2/claude/autopilot/closed/s81_head/hd_turn_a__6d2e187f0d/base/ot_s81hd_turn_a.lef"
+  }
+ },
+ "ports": [],
+ "ft": {
+  "faces": [
+   "S",
+   "W"
+  ],
+  "tracks": 565,
+  "stations": true
+ }
+}

@@ -1,0 +1,33 @@
+{
+ "summary": {
+  "banks": 512,
+  "members": 2124,
+  "v_members": 1100,
+  "e_members": 1024,
+  "bad": 68,
+  "worst_v": -73,
+  "worst_e": 0,
+  "coverage": {
+   "complete": true,
+   "v_bits": 131072,
+   "intra_v_ports": 72,
+   "intra_v_bits": 9216
+  },
+  "verdict": "FAIL"
+ },
+ "bad_hist": {
+  "V:-19": 4,
+  "V:-21": 4,
+  "V:-23": 4,
+  "V:-30": 4,
+  "V:-32": 4,
+  "V:-39": 4,
+  "V:-51": 4,
+  "V:-54": 8,
+  "V:-57": 4,
+  "V:-58": 8,
+  "V:-71": 8,
+  "V:-73": 8,
+  "V:6": 4
+ }
+}

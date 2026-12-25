@@ -1,0 +1,8 @@
+{
+  "before_sha256": "cbffaab1b28168e820e178f4f329adc623debe78eeb6a85cefb67e241baa8319",
+  "after_sha256": "082f9dc6afd7c343724d1d66c5d7675a62a4e8201a2b53ffb83f2cd1baae4ea4",
+  "guard_sha256": "249804ab8b7bc68929d957f53893bde6ca83c4eb90140914ed743524b21cd118",
+  "period_ps": 833,
+  "expected_instances": 8,
+  "expected_shapes": 48
+}

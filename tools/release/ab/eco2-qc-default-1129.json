@@ -1,0 +1,10 @@
+{
+ "id": "eco2-qc-default-1129",
+ "knob": "OT_ECO_ENGINE",
+ "to": "eco2",
+ "scope": "eco_loop.ECO2_DEFAULT_DIES = {qwen_compute}: unset OT_ECO_ENGINE runs eco2 for qwen_compute kits only; every other die stays prd (OT_ECO_ENGINE=eco2 opt-in)",
+ "evidence": {
+  "qwen_compute": "sle_su_l0__cl086d85ba (QC-ALLFIX kit sle_su_l0__cl086d85ba_1124115227, intel1): base NOT SIGNED TT 110.51 / FF -95.95 / DRC 1. Arm A eco_loop prd eco_20261127_032948_4033419: verdict PASS after 19724 s, but its sign-off record keeps FF -99.22 (FABLE-FLOW-0447 2.25). Arm B eco2 TOOL-ECO/pilots/su_l0_cl086d85ba/eco2/x1 (routed, RCX, unchanged kit sign-off): SIGNED, TT 110.52 / FF +9.09 / DRC 0, clk_freeze_check PASS 3680/3680 clock nets unchanged, wall 11384 s. Second QC routed B: slw_hc2__cl6bcaba89 SIGNED TT -19.5 / FF +11.87 / DRC 0 (Arm A ERROR 4483 s). Hub posts TOOL-ECO 06:03, 06:17."
+ },
+ "owner": "TOOL-ECO"
+}

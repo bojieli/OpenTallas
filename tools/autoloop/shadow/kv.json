@@ -1,0 +1,169 @@
+{
+ "die": "KV",
+ "note": "live plan = HASHBIND manifest (sealed tree, read only); generators = this checkout; committed consumers = HEAD of this checkout",
+ "vars": {
+  "snap": "/srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/kv_r5f_pub_1203",
+  "plan_root": "/srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/kv_r5f_pub_1203/physical/die_plan/qwen_kvsys/plan_of_record",
+  "bind_dir": "/srv/opentallas-scratch2/claude/KV-PUB-R5/combF/gateF/bind"
+ },
+ "trees": [
+  {
+   "name": "tree",
+   "git": [
+    "physical/die_plan/qwen_kvsys/*.json",
+    "physical/die_plan/qwen_kvsys/*.py",
+    "physical/die_plan/qwen_kvsys/*.sv",
+    "physical/die_plan/qwen_kvsys/bind/*",
+    "physical/die_plan/qwen_kvsys/lat*/*",
+    "tools/qwen_split/*",
+    "tools/qwen_kv*",
+    "tools/qwen_kv_die/*.py",
+    "tools/qwen_kv_die/*.sh",
+    "rtl/qwen_sys/d2d_static_20261015/*",
+    "rtl/qwen_sys/kv*"
+   ]
+  },
+  {
+   "name": "live",
+   "src": "{plan_root}",
+   "files": [
+    "plan_row_KV-PUB-R5-F.json"
+   ]
+  }
+ ],
+ "plan": "{live}/plan_row_KV-PUB-R5-F.json",
+ "class_subs": [
+  [
+   "^kv\\d+_([a-z]+).*$",
+   "\\1"
+  ]
+ ],
+ "period": {
+  "base": 833,
+  "to": 839,
+  "edits": [
+   {
+    "file": "{live}/plan_row_KV-PUB-R5-F.json",
+    "every_key": "period_ps"
+   }
+  ]
+ },
+ "period_derived_values": [
+  1.2,
+  416.5,
+  416,
+  417,
+  293376,
+  293439
+ ],
+ "sums": [],
+ "passes": [
+  {
+   "name": "latency",
+   "tool": "tools/die_plan/gen.py latency",
+   "cwd": "{snap}",
+   "argv": [
+    "{python}",
+    "-B",
+    "{repo}/tools/die_plan/gen.py",
+    "latency",
+    "{live}/plan_row_KV-PUB-R5-F.json",
+    "--out",
+    "{gen}/lat"
+   ],
+   "outputs": [
+    "{gen}/lat"
+   ],
+   "env": {
+    "OT_PLAN_ROOT": "{plan_root}:{snap}",
+    "OT_REPO_ROOT": "{snap}"
+   }
+  }
+ ],
+ "scan": [
+  {
+   "name": "tree",
+   "root": "{tree}",
+   "globs": [
+    "**/*"
+   ]
+  },
+  {
+   "name": "bound",
+   "root": "{bind_dir}",
+   "globs": [
+    "bind_latency.json",
+    "bind_latency_consumers.json",
+    "bind_lane_asbuilt.json",
+    "bind_intra_stations.json",
+    "bind_reset*.json",
+    "bind_core_input_pipe.json",
+    "param_regen.json",
+    "landing_phase_sign.json",
+    "type_defines.json",
+    "rtl/*.svh"
+   ]
+  }
+ ],
+ "exclude": [
+  "*/freeze.json",
+  "*/provenance.json",
+  "*signoff*.json",
+  "tree/*.signoff.json",
+  "tree/*/bind/bound*/*",
+  "tree/*/die_plan.png",
+  "tree/*/g0_summary_v*",
+  "tree/*/lat_v*/*",
+  "tree/*/plan_of_record/*",
+  "tree/*/results/*",
+  "tree/*/tb_*",
+  "tree/*/test_*",
+  "tree/*/tests/*"
+ ],
+ "seeds": [
+  {
+   "glob": "tree/tools/qwen_split/qc_pair_image_gen.sh",
+   "kind": "pair period env"
+  },
+  {
+   "glob": "tree/rtl/qwen_sys/d2d_static_20261015/*.svh",
+   "kind": "D2D calendar image"
+  },
+  {
+   "glob": "tree/tools/qwen_split/d2d_cal_image_production.sh",
+   "kind": "calendar image recipe"
+  },
+  {
+   "glob": "bound/bind_latency.json",
+   "kind": "bound latency table"
+  }
+ ],
+ "owners": [
+  {
+   "glob": "bound/*",
+   "tool": "tools/die_plan/bind.py (NOT RUN)",
+   "not_run": true
+  },
+  {
+   "glob": "tree/rtl/qwen_sys/d2d_static_20261015/*",
+   "tool": "tools/qwen_split/d2d_cal_image_production.sh (NOT RUN; takes hand env, not the plan)"
+  }
+ ],
+ "tables": [],
+ "watch": [
+  {
+   "artifact": "tree/tools/qwen_split/*.sh",
+   "names": "D2D_\\w+",
+   "derived_from": "hand env (period / stages / delays)"
+  }
+ ],
+ "not_run": [
+  "bind.py (bound latency, param_regen hooks, LATCHECK)",
+  "gen.py rtl / phys (gen_rtl.py does not read fixed_cycles)",
+  "KV token schedule / calendar image generators (kv_img, d2d_cal): hand env inputs, not run",
+  "classes are the source partition type prefix",
+  "history not scanned: tree/*/results/*, tree/*/bind/bound*/*, tree/*/plan_of_record/*, tree/*.signoff.json, tree/*/g0_summary_v*, tree/*/lat_v*/*",
+  "signed / sign-off / freeze / provenance records are evidence, not consumers: not scanned"
+ ],
+ "class_from": "src_type"
+}

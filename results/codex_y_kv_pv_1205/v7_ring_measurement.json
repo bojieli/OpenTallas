@@ -1,0 +1,26 @@
+{
+  "type": "kv3_pv_v7",
+  "clock_period_ps": 833,
+  "source": "KV-A5t9-g6v6r3-c2100h-c3-1201/kv3_pv_v7/attempt_9",
+  "source_layer": "M2",
+  "source_report": "truncated iteration 5 detailed-route report",
+  "m2_markers_in_adjacent_50um_bins": 7426,
+  "placed_request_ring_cells_in_these_bins": 2871,
+  "cts_placement_eco": {
+    "source_role": "u_bound.u_cland_i_pvw__u_ctl_req_t/",
+    "eligible_firm_cells": 3208,
+    "rows": 67,
+    "cells_moved": 3170,
+    "moved_outside_source_window": 1001,
+    "moved_cell_x_extent_um_before": [318.060, 382.806],
+    "moved_cell_x_extent_um_after": [303.210, 397.656],
+    "moved_cell_peak_count_per_5um_bin_before": 110,
+    "moved_cell_peak_count_per_5um_bin_after": 78,
+    "maximum_displacement_um": 15.174,
+    "physical_check": "OpenROAD 6cb3f2b704: fresh read_db on ring_sites.odb + check_placement -verbose, exit 0",
+    "evidence": "intel2:/dev/shm/CODEX-Y/v7/{ring_sites.tsv,verify.log,native.log}"
+  },
+  "generator_binding": "experimental site widening beyond original ring window; generator integration pending",
+  "router_drc": null,
+  "fresh_final_odb_drc": null
+}

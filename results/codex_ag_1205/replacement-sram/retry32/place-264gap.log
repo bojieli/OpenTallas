@@ -1,0 +1,112 @@
+ot-run: DRAIN: epyc13 DRAINING (124 of 100000 GB scratch free): --dir /srv/opentallas-scratch2/claude/CODEX-AG/sram-fit/retry32 already holds data there, the job may run there
+ot-run: epyc13         admits    45 GB (avail 338, reserve 0, fresh 0, peak 219.4, headroom 0, waiters 0/0 GB, oldest 0.0 h) load 139/96 running 51 disk 124 GB 
+ot-run: -> epyc13 (will queue: admits 45 GB < 48 GB)
+ot-run: rt pinned for this unit: OT_TOOLSTALE_RT=/srv/opentallas-scratch3/claude/rt-data/d6fb421913ee (current; TOOLSTALE reference for the whole run)
+ot-heavy: request 48G is charged 6G (SIMPLE_PEAK: MemAvailable 338 - 48 headroom - 244 expected growth of 51 running [stage peaks 244 GB over 50 build procs] (x0) - 0 unstarted = 46 GB vs expected peak 6 GB of class 'place.sh:ot_sram_#r#w_#x#_m#' (p90 of its completed runs, else the request), admissible 46 GB); the cap stays 48G
+ot-heavy: admitted on mighty-parakeet as oth-ubuntu-3233263-1796497566 after 0 s
+/OpenROAD-flow-scripts/flow/scripts/flow.sh 2_4_floorplan_pdn pdn
+Running pdn.tcl, stage 2_4_floorplan_pdn
+source /OpenROAD-flow-scripts/flow/platforms/asap7/liberty_suppressions.tcl
+read_liberty /OpenROAD-flow-scripts/flow/platforms/asap7/lib/NLDM/asap7sc7p5t_AO_RVT_TT_nldm_211120.lib.gz
+read_liberty /OpenROAD-flow-scripts/flow/platforms/asap7/lib/NLDM/asap7sc7p5t_INVBUF_RVT_TT_nldm_220122.lib.gz
+read_liberty /OpenROAD-flow-scripts/flow/platforms/asap7/lib/NLDM/asap7sc7p5t_OA_RVT_TT_nldm_211120.lib.gz
+read_liberty /OpenROAD-flow-scripts/flow/platforms/asap7/lib/NLDM/asap7sc7p5t_SEQ_RVT_TT_nldm_220123.lib
+read_liberty /OpenROAD-flow-scripts/flow/platforms/asap7/lib/NLDM/asap7sc7p5t_SIMPLE_RVT_TT_nldm_211120.lib.gz
+read_db /lane/ot_sram_1r1w_32x546_m1/work/results/asap7/ot_sram_1r1w_32x546_m1/base/2_3_floorplan_tapcell.odb
+Took 5 seconds: read_db /lane/ot_sram_1r1w_32x546_m1/work/results/asap7/ot_sram_1r1w_32x546_m1/base/2_3_floorplan_tapcell.odb
+read_sdc /lane/ot_sram_1r1w_32x546_m1/work/results/asap7/ot_sram_1r1w_32x546_m1/base/2_1_floorplan.sdc
+source /OpenROAD-flow-scripts/flow/platforms/asap7/setRC.tcl
+[INFO PDN-0001] Inserting grid: grid
+[WARNING PDN-0195] Removing 4923 via(s) between M1 and M2 at (88.8840 um, 0.0010 um) for VSS
+[WARNING PDN-0195] Removing 2 via(s) between M2 and M3 at (0.5900 um, 0.0010 um) for VSS
+[WARNING PDN-0195] Removing 2 via(s) between M2 and M3 at (4.9100 um, 0.0010 um) for VSS
+[WARNING PDN-0195] Removing 2 via(s) between M2 and M3 at (9.2300 um, 0.0010 um) for VSS
+[WARNING PDN-0195] Removing 2 via(s) between M2 and M3 at (13.5500 um, 0.0010 um) for VSS
+[WARNING PDN-0195] Removing 2 via(s) between M2 and M3 at (17.8700 um, 0.0010 um) for VSS
+[WARNING PDN-0195] Removing 2 via(s) between M2 and M3 at (22.1900 um, 0.0010 um) for VSS
+[WARNING PDN-0195] Removing 2 via(s) between M2 and M3 at (26.5100 um, 0.0010 um) for VSS
+[WARNING PDN-0195] Removing 2 via(s) between M2 and M3 at (30.8300 um, 0.0010 um) for VSS
+[WARNING PDN-0195] Removing 2 via(s) between M2 and M3 at (35.1500 um, 0.0010 um) for VSS
+[WARNING PDN-0195] Removing 2 via(s) between M2 and M3 at (39.4700 um, 0.0010 um) for VSS
+[WARNING PDN-0195] Removing 2 via(s) between M2 and M3 at (43.7900 um, 0.0010 um) for VSS
+[WARNING PDN-0195] Removing 2 via(s) between M2 and M3 at (48.1100 um, 0.0010 um) for VSS
+[WARNING PDN-0195] Removing 2 via(s) between M2 and M3 at (52.4300 um, 0.0010 um) for VSS
+[WARNING PDN-0195] Removing 2 via(s) between M2 and M3 at (56.7500 um, 0.0010 um) for VSS
+[WARNING PDN-0195] Removing 2 via(s) between M2 and M3 at (61.0700 um, 0.0010 um) for VSS
+[WARNING PDN-0195] Removing 2 via(s) between M2 and M3 at (65.3900 um, 0.0010 um) for VSS
+[WARNING PDN-0195] Removing 2 via(s) between M2 and M3 at (69.7100 um, 0.0010 um) for VSS
+[WARNING PDN-0195] Removing 2 via(s) between M2 and M3 at (74.0300 um, 0.0010 um) for VSS
+[WARNING PDN-0195] Removing 2 via(s) between M2 and M3 at (78.3500 um, 0.0010 um) for VSS
+[WARNING PDN-0195] Removing 2 via(s) between M2 and M3 at (82.6700 um, 0.0010 um) for VSS
+[WARNING PDN-0195] Removing 2 via(s) between M2 and M3 at (86.9900 um, 0.0010 um) for VSS
+[WARNING PDN-0195] Removing 2 via(s) between M2 and M3 at (91.3100 um, 0.0010 um) for VSS
+[WARNING PDN-0195] Removing 2 via(s) between M2 and M3 at (95.6300 um, 0.0010 um) for VSS
+[WARNING PDN-0195] Removing 2 via(s) between M2 and M3 at (99.9500 um, 0.0010 um) for VSS
+[WARNING PDN-0195] Removing 2 via(s) between M2 and M3 at (104.2700 um, 0.0010 um) for VSS
+[WARNING PDN-0195] Removing 2 via(s) between M2 and M3 at (108.5900 um, 0.0010 um) for VSS
+[WARNING PDN-0195] Removing 2 via(s) between M2 and M3 at (112.9100 um, 0.0010 um) for VSS
+[WARNING PDN-0195] Removing 2 via(s) between M2 and M3 at (117.2300 um, 0.0010 um) for VSS
+[WARNING PDN-0195] Removing 2 via(s) between M2 and M3 at (121.5500 um, 0.0010 um) for VSS
+[WARNING PDN-0195] Removing 2 via(s) between M2 and M3 at (125.8700 um, 0.0010 um) for VSS
+[WARNING PDN-0195] Removing 2 via(s) between M2 and M3 at (130.1900 um, 0.0010 um) for VSS
+[WARNING PDN-0195] Removing 2 via(s) between M2 and M3 at (134.5100 um, 0.0010 um) for VSS
+[WARNING PDN-0195] Removing 2 via(s) between M2 and M3 at (138.8300 um, 0.0010 um) for VSS
+[WARNING PDN-0195] Removing 2 via(s) between M2 and M3 at (143.1500 um, 0.0010 um) for VSS
+[WARNING PDN-0195] Removing 2 via(s) between M2 and M3 at (147.4700 um, 0.0010 um) for VSS
+[WARNING PDN-0195] Removing 2 via(s) between M2 and M3 at (151.7900 um, 0.0010 um) for VSS
+[WARNING PDN-0195] Removing 2 via(s) between M2 and M3 at (156.1100 um, 0.0010 um) for VSS
+[WARNING PDN-0195] Removing 2 via(s) between M2 and M3 at (160.4300 um, 0.0010 um) for VSS
+[WARNING PDN-0195] Removing 2 via(s) between M2 and M3 at (164.7500 um, 0.0010 um) for VSS
+[WARNING PDN-0195] Removing 2 via(s) between M2 and M3 at (169.0700 um, 0.0010 um) for VSS
+[WARNING PDN-0195] Removing 2 via(s) between M2 and M3 at (173.3900 um, 0.0010 um) for VSS
+[INFO PDN-0500] Runtime: 0.21s
+Design area 13941 um^2 97% utilization.
+write_db /lane/ot_sram_1r1w_32x546_m1/work/results/asap7/ot_sram_1r1w_32x546_m1/base/2_4_floorplan_pdn.odb
+Took 23 seconds: write_db /lane/ot_sram_1r1w_32x546_m1/work/results/asap7/ot_sram_1r1w_32x546_m1/base/2_4_floorplan_pdn.odb
+Elapsed time: 0:31.46[h:]min:sec. CPU time: user 3.96 sys 0.44 (13%). Peak memory: 376024KB.
+Log                       Ext     Elapsed/s Peak Memory/MB sha1sum result [0:20)
+2_4_floorplan_pdn         .odb           31            367 a4562821d7d13c005ddc
+cp /lane/ot_sram_1r1w_32x546_m1/work/results/asap7/ot_sram_1r1w_32x546_m1/base/2_4_floorplan_pdn.odb /lane/ot_sram_1r1w_32x546_m1/work/results/asap7/ot_sram_1r1w_32x546_m1/base/2_floorplan.odb
+cp /lane/ot_sram_1r1w_32x546_m1/work/results/asap7/ot_sram_1r1w_32x546_m1/base/2_1_floorplan.sdc /lane/ot_sram_1r1w_32x546_m1/work/results/asap7/ot_sram_1r1w_32x546_m1/base/2_floorplan.sdc
+/OpenROAD-flow-scripts/flow/scripts/flow.sh 3_1_place_gp_skip_io global_place_skip_io
+Running global_place_skip_io.tcl, stage 3_1_place_gp_skip_io
+source /OpenROAD-flow-scripts/flow/platforms/asap7/liberty_suppressions.tcl
+read_liberty /OpenROAD-flow-scripts/flow/platforms/asap7/lib/NLDM/asap7sc7p5t_AO_RVT_TT_nldm_211120.lib.gz
+read_liberty /OpenROAD-flow-scripts/flow/platforms/asap7/lib/NLDM/asap7sc7p5t_INVBUF_RVT_TT_nldm_220122.lib.gz
+read_liberty /OpenROAD-flow-scripts/flow/platforms/asap7/lib/NLDM/asap7sc7p5t_OA_RVT_TT_nldm_211120.lib.gz
+read_liberty /OpenROAD-flow-scripts/flow/platforms/asap7/lib/NLDM/asap7sc7p5t_SEQ_RVT_TT_nldm_220123.lib
+read_liberty /OpenROAD-flow-scripts/flow/platforms/asap7/lib/NLDM/asap7sc7p5t_SIMPLE_RVT_TT_nldm_211120.lib.gz
+read_db /lane/ot_sram_1r1w_32x546_m1/work/results/asap7/ot_sram_1r1w_32x546_m1/base/2_floorplan.odb
+read_sdc /lane/ot_sram_1r1w_32x546_m1/work/results/asap7/ot_sram_1r1w_32x546_m1/base/2_floorplan.sdc
+source /OpenROAD-flow-scripts/flow/platforms/asap7/setRC.tcl
+global_placement -skip_io -density 0.99 -pad_left 0 -pad_right 0
+[INFO GPL-0001] ---- Initialize GPL Main Data Structures
+[INFO GPL-0002] DBU: 1000
+[INFO GPL-0003] SiteSize: (  0.054  0.270 ) um
+[INFO GPL-0004] CoreBBox: (  0.270  0.000 ) ( 177.498 81.000 ) um
+[INFO GPL-0016] Core area:                   14355.468 um^2
+[INFO GPL-0036] Movable instances area:      13892.378 um^2
+[INFO GPL-0037] Total instances area:        13940.696 um^2
+[INFO GPL-0035] Pin density area adjust:      1903.852 um^2
+[INFO GPL-0032] ---- Initialize Region: Top-level
+[INFO GPL-0006] Number of instances:            117272
+[INFO GPL-0007] Movable instances:              115615
+[INFO GPL-0008] Fixed instances:                  1657
+[INFO GPL-0009] Dummy instances:                     0
+[INFO GPL-0010] Number of nets:                 116720
+[INFO GPL-0011] Number of pins:                 388033
+[INFO GPL-0012] Die BBox:       (  0.000  0.000 ) ( 177.768 81.000 ) um
+[INFO GPL-0013] Placement BBox: (  0.270  0.000 ) ( 177.498 81.000 ) um
+[INFO GPL-0014] Region name: top-level.
+[INFO GPL-0015] Region area:                 14355.468 um^2
+[INFO GPL-0017] Fixed instances area:           48.318 um^2
+[INFO GPL-0018] Movable instances area:      15796.230 um^2
+[INFO GPL-0019] Utilization:                   110.408 %
+[INFO GPL-0020] Standard cells area:         15796.230 um^2
+[INFO GPL-0021] Large instances area:            0.000 um^2
+[ERROR GPL-0301] Utilization 110.408 % exceeds 100%.
+Error: global_place_skip_io.tcl, 19 GPL-0301
+Elapsed time: 0:04.22[h:]min:sec. CPU time: user 3.20 sys 0.40 (85%). Peak memory: 376976KB.
+make[1]: *** [Makefile:493: do-3_1_place_gp_skip_io] Error 1
+make: *** [Makefile:493: /lane/ot_sram_1r1w_32x546_m1/work/results/asap7/ot_sram_1r1w_32x546_m1/base/3_1_place_gp_skip_io.odb] Error 2
+ot-run: RAN on epyc13 (unit oth-ubuntu-3233263-1796497566): exit 2

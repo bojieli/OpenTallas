@@ -1,0 +1,15 @@
+{
+ "id": "FWDCLK-BALANCE-1129",
+ "knob": "OT_FWDCLK_BALANCE",
+ "from": "unset (off; opt-in OT_FWDCLK_BALANCE=1)",
+ "to": "1",
+ "site": "tools/die_plan/gen_phys.py: os.environ.get(\"OT_FWDCLK_BALANCE\", \"1\").strip() != \"0\" -> export OT_FWDCLK_BALANCE = 1 (cts_post.tcl sources fwdclk_balance.tcl); OT_FWDCLK_BALANCE=0 in the gen env opts out; OT_FWB_MAX default 12 -> 16 (the probe setting)",
+ "class": "C-FWDCLK-PHASE-BALANCE (QC-INT-R3 fix row, run in QC-R3-SCCLK)",
+ "guard": "fwdclk_balance.tcl only adds clock buffers at fclk_out_<x> ports with a data bus, never removes/resizes cells or writes SDC; any error rolls back every buffer and net (OT_FWB WARN), and a port left outside the stock window prints OT_FWB WINDOW-FAIL",
+ "scope": "kits whose top has forwarded-clock outputs fclk_out_<x> with data ports; signed off types are not rebuilt by a default change",
+ "evidence": {
+  "qwen_compute": "place+CTS probes on the 77f2 repoint form, OT_FWDCLK_BALANCE=1 OT_FWB_MAX=16 (epyc7 kw43-wave-1109n/.../qc_2100_combined_77f2_1126/private/QC-R3-SCCLK/{coll_core_1129043734,slw_st_b_v1__cle6023ec2_1129043904,sle_st_b_v1__pvc5a85fd4__pv38472fb8_1129043955}, verdict PASS x3). OpenSTA phaserev on 4_cts TT/FF (epyc7 QC-R3-SCCLK/phase/fwb_{cc,stbw,stbe}_summary.txt): every data bus inside the stock window [-385, 171.6]; coll_core 5 FAIL -> 0 (io_collective out_* d-f min -561 -> +6..+31), slw_st_b 2 FAIL -> 0 (cws3_o d-f max 362.7 -> 58.6, x_fe_o 216.7 -> 63.7), sle_st_b 0 FAIL. slw_st_b TT setup WNS +3.05 -> +25.8 ps; sle_st_b TT setup +44.6 ps TNS 0. Pre-repair CTS hold slw_st_b -109.4 -> -125.5 ps (repaired at GRT). Tool reviews: 2 independent Opus GOOD (hub QC-R3-SCCLK 05:34)."
+ },
+ "owner": "QC-INT-R3",
+ "lane": "QC-R3-SCCLK"
+}

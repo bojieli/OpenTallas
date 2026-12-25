@@ -1,0 +1,119 @@
+## case_base_vdepth
+-DKCRED_DUT=28 -DKRX_DUT=16'h2440 -DRXA_DUT=16'h0440 -DW_KR_DUT=4 -DSEAM12=2 -DSEAM03=0 -DSEAM_C3=0 -DRFPL_DUT=512'h00010402010102010102020404000003030303000004040404040404000003030000040404040403030105050202010202020201010101010101020202030301 -DOT_S81HD_LEPK_MUT_VDEPTH 
+LEPK_RTT lane0 RX beats=1180 credits=1180 in->out=5 out->in=29 loop=34 bound=-1 D=28 rate=0.824
+LEPK_RTT lane1 RX beats=1180 credits=1180 in->out=3 out->in=34 loop=37 bound=-1 D=28 rate=0.757
+LEPK_RTT lane2 RX beats=240 credits=240 in->out=3 out->in=34 loop=37 bound=-1 D=28 rate=0.757
+LEPK_RTT lane3 RX beats=240 credits=240 in->out=8 out->in=27 loop=35 bound=-1 D=28 rate=0.800
+LEPK_SPLIT release gap A<->B min ref=5 dut=4 (collisions dut 0)
+FAIL ri beat 481 differs
+FAIL ri beat 483 differs
+FAIL ri beat 487 differs
+FAIL ri beat 489 differs
+FAIL ri beat 490 differs
+FAIL ri beat 495 differs
+FAIL ri beat 496 differs
+## case_base_w14a
+-DKCRED_DUT=28 -DKRX_DUT=16'h2440 -DRXA_DUT=16'h0440 -DW_KR_DUT=4 -DSEAM12=2 -DSEAM03=0 -DSEAM_C3=0 -DRFPL_DUT=512'h00010402010102010102020404000003030303000004040404040404000003030000040404040403030105050202010202020201010101010101020202030301 
+LEPK_RTT lane0 RX beats=1180 credits=1180 in->out=5 out->in=29 loop=34 bound=-1 D=28 rate=0.824
+LEPK_RTT lane1 RX beats=1180 credits=1180 in->out=3 out->in=34 loop=37 bound=-1 D=28 rate=0.757
+LEPK_RTT lane2 RX beats=240 credits=240 in->out=3 out->in=34 loop=37 bound=-1 D=28 rate=0.757
+LEPK_RTT lane3 RX beats=240 credits=240 in->out=7 out->in=29 loop=36 bound=-1 D=28 rate=0.778
+LEPK_SPLIT release gap A<->B min ref=5 dut=4 (collisions dut 0)
+LEPK_SPLIT c0 cycle check mismatches 0
+LEPK_SPLIT PASS
+## case_hoist_only
+-DKCRED_DUT=28 -DOT_LEPK_SPLIT_HOIST -DSEAM12=6 -DSEAM03=2 -DSEAM_C3=1 -DKRX_DUT=16'h2440 -DRXA_DUT=16'h0440 -DW_KR_DUT=4 -DRFPL_DUT=512'h00000000000000000000010202040400000303030300000404040404040400000303000004040404040303010202010202020201010101010101020202030301 
+LEPK_RTT lane0 RX beats=1180 credits=1180 in->out=9 out->in=25 loop=34 bound=-1 D=28 rate=0.824
+LEPK_RTT lane1 RX beats=1180 credits=1180 in->out=3 out->in=34 loop=37 bound=-1 D=28 rate=0.757
+LEPK_RTT lane2 RX beats=240 credits=240 in->out=3 out->in=34 loop=37 bound=-1 D=28 rate=0.757
+LEPK_RTT lane3 RX beats=240 credits=240 in->out=8 out->in=28 loop=36 bound=-1 D=28 rate=0.778
+LEPK_SPLIT release gap A<->B min ref=5 dut=4 (collisions dut 0)
+LEPK_SPLIT c0 cycle check mismatches 0
+LEPK_SPLIT PASS
+## case_opta
+-DKCRED_DUT=28 -DOT_LEPK_SPLIT_HOIST -DSEAM12=6 -DSEAM03=2 -DSEAM_C3=1 -DKRX_DUT=16'h2000 -DRXA_DUT=16'h0000 -DW_KR_DUT=0 -DRFPL_DUT=512'h00000000000000000000000000000000000000000000000000000102020404000003030303040004040303010202010202020201010101010101020202030301 
+LEPK_RTT lane0 RX beats=1180 credits=1180 in->out=5 out->in=29 loop=34 bound=-1 D=28 rate=0.824
+LEPK_RTT lane1 RX beats=1180 credits=1180 in->out=3 out->in=34 loop=37 bound=-1 D=28 rate=0.757
+LEPK_RTT lane2 RX beats=240 credits=240 in->out=3 out->in=34 loop=37 bound=-1 D=28 rate=0.757
+LEPK_RTT lane3 RX beats=240 credits=240 in->out=4 out->in=32 loop=36 bound=-1 D=28 rate=0.778
+LEPK_SPLIT release gap A<->B min ref=5 dut=4 (collisions dut 0)
+LEPK_SPLIT c0 cycle check mismatches 0
+LEPK_SPLIT PASS
+## case_opta_c0bit
+-DKCRED_DUT=28 -DOT_LEPK_SPLIT_HOIST -DSEAM12=6 -DSEAM03=2 -DSEAM_C3=1 -DKRX_DUT=16'h2000 -DRXA_DUT=16'h0000 -DW_KR_DUT=0 -DRFPL_DUT=512'h00000000000000000000000000000000000000000000000000000102020404000003030303040004040303010202010202020201010101010101020202030301 -DOT_S81HD_LEPK_MUT_C0BIT 
+FAIL hoisted coll0 differs from a 2-stage delay: in=0 out=1
+LEPK_RTT lane0 RX beats=3 credits=3 in->out=3 out->in=1073741824 loop=1073741827 bound=-1 D=28 rate=0.000
+LEPK_RTT lane1 RX beats=31 credits=3 in->out=3 out->in=21 loop=24 bound=-1 D=28 rate=1.167
+LEPK_RTT lane2 RX beats=240 credits=240 in->out=3 out->in=34 loop=37 bound=-1 D=28 rate=0.757
+LEPK_RTT lane3 RX beats=240 credits=240 in->out=4 out->in=32 loop=36 bound=-1 D=28 rate=0.778
+LEPK_SPLIT release gap A<->B min ref=5 dut=926 (collisions dut 0)
+FAIL ri count dut 243 ref 1420
+FAIL mu_rt count dut 240 ref 720
+FAIL ri beat 2 differs
+FAIL ri beat 3 differs
+FAIL ri beat 4 differs
+FAIL ri beat 5 differs
+## case_opta_c0x1
+-DKCRED_DUT=28 -DOT_LEPK_SPLIT_HOIST -DSEAM12=6 -DSEAM03=2 -DSEAM_C3=1 -DKRX_DUT=16'h2000 -DRXA_DUT=16'h0000 -DW_KR_DUT=0 -DRFPL_DUT=512'h00000000000000000000000000000000000000000000000000000102020404000003030303040004040303010202010202020201010101010101020202030301 -DOT_S81HD_LEPK_MUT_C0HOIST=1 
+FAIL hoisted coll0 differs from a 2-stage delay: in=1 out=1
+LEPK_RTT lane0 RX beats=1180 credits=1180 in->out=3 out->in=32 loop=35 bound=-1 D=28 rate=0.800
+LEPK_RTT lane1 RX beats=1180 credits=1180 in->out=3 out->in=34 loop=37 bound=-1 D=28 rate=0.757
+LEPK_RTT lane2 RX beats=240 credits=240 in->out=3 out->in=34 loop=37 bound=-1 D=28 rate=0.757
+LEPK_RTT lane3 RX beats=240 credits=240 in->out=4 out->in=32 loop=36 bound=-1 D=28 rate=0.778
+LEPK_SPLIT release gap A<->B min ref=5 dut=4 (collisions dut 0)
+LEPK_SPLIT c0 cycle check mismatches 7817
+FAIL c0 cycle check
+LEPK_SPLIT FAIL errors=1
+## case_opta_c0x2
+-DKCRED_DUT=28 -DOT_LEPK_SPLIT_HOIST -DSEAM12=6 -DSEAM03=2 -DSEAM_C3=1 -DKRX_DUT=16'h2000 -DRXA_DUT=16'h0000 -DW_KR_DUT=0 -DRFPL_DUT=512'h00000000000000000000000000000000000000000000000000000102020404000003030303040004040303010202010202020201010101010101020202030301 -DOT_S81HD_LEPK_MUT_C0HOIST=2 
+FAIL hoisted coll0 differs from a 2-stage delay: in=1 out=1
+LEPK_RTT lane0 RX beats=1180 credits=1180 in->out=3 out->in=34 loop=37 bound=-1 D=28 rate=0.757
+LEPK_RTT lane1 RX beats=1180 credits=1180 in->out=3 out->in=34 loop=37 bound=-1 D=28 rate=0.757
+LEPK_RTT lane2 RX beats=240 credits=240 in->out=3 out->in=34 loop=37 bound=-1 D=28 rate=0.757
+LEPK_RTT lane3 RX beats=240 credits=240 in->out=4 out->in=32 loop=36 bound=-1 D=28 rate=0.778
+LEPK_SPLIT release gap A<->B min ref=5 dut=4 (collisions dut 0)
+LEPK_SPLIT c0 cycle check mismatches 7687
+FAIL c0 cycle check
+LEPK_SPLIT FAIL errors=1
+## case_opta_c0x4
+-DKCRED_DUT=28 -DOT_LEPK_SPLIT_HOIST -DSEAM12=6 -DSEAM03=2 -DSEAM_C3=1 -DKRX_DUT=16'h2000 -DRXA_DUT=16'h0000 -DW_KR_DUT=0 -DRFPL_DUT=512'h00000000000000000000000000000000000000000000000000000102020404000003030303040004040303010202010202020201010101010101020202030301 -DOT_S81HD_LEPK_MUT_C0HOIST=4 
+FAIL hoisted coll0 differs from a 2-stage delay: in=1 out=1
+LEPK_SPLIT FAIL hang at cyc=60001 phase=3 ri ref=1040 dut=1040 lw ref=80 dut=79 landed=80
+LEPK_SPLIT c0 cycle check mismatches 15833
+LEPK_RTT lane0 RX beats=880 credits=880 in->out=3 out->in=34 loop=37 bound=-1 D=28 rate=0.757
+LEPK_RTT lane1 RX beats=880 credits=880 in->out=6 out->in=29 loop=35 bound=-1 D=28 rate=0.800
+LEPK_RTT lane2 RX beats=240 credits=240 in->out=3 out->in=34 loop=37 bound=-1 D=28 rate=0.757
+LEPK_RTT lane3 RX beats=240 credits=240 in->out=4 out->in=32 loop=36 bound=-1 D=28 rate=0.778
+## case_opta_k12
+-DKCRED_DUT=12 -DOT_LEPK_SPLIT_HOIST -DSEAM12=6 -DSEAM03=2 -DSEAM_C3=1 -DKRX_DUT=16'h2000 -DRXA_DUT=16'h0000 -DW_KR_DUT=0 -DRFPL_DUT=512'h00000000000000000000000000000000000000000000000000000102020404000003030303040004040303010202010202020201010101010101020202030301 
+LEPK_SPLIT FAIL hang at cyc=60001 phase=3 ri ref=1040 dut=1018 lw ref=80 dut=6 landed=80
+LEPK_SPLIT c0 cycle check mismatches 0
+LEPK_RTT lane0 RX beats=880 credits=880 in->out=6 out->in=13 loop=19 bound=-1 D=12 rate=0.632
+LEPK_RTT lane1 RX beats=880 credits=880 in->out=3 out->in=21 loop=24 bound=-1 D=12 rate=0.500
+LEPK_RTT lane2 RX beats=240 credits=240 in->out=3 out->in=21 loop=24 bound=-1 D=12 rate=0.500
+LEPK_RTT lane3 RX beats=240 credits=240 in->out=5 out->in=17 loop=22 bound=-1 D=12 rate=0.545
+## case_opta_vdepth
+-DKCRED_DUT=28 -DOT_LEPK_SPLIT_HOIST -DSEAM12=6 -DSEAM03=2 -DSEAM_C3=1 -DKRX_DUT=16'h2000 -DRXA_DUT=16'h0000 -DW_KR_DUT=0 -DRFPL_DUT=512'h00000000000000000000000000000000000000000000000000000102020404000003030303040004040303010202010202020201010101010101020202030301 -DOT_S81HD_LEPK_MUT_VDEPTH 
+LEPK_RTT lane0 RX beats=1180 credits=1180 in->out=5 out->in=29 loop=34 bound=-1 D=28 rate=0.824
+LEPK_RTT lane1 RX beats=1180 credits=1180 in->out=3 out->in=34 loop=37 bound=-1 D=28 rate=0.757
+LEPK_RTT lane2 RX beats=240 credits=240 in->out=3 out->in=34 loop=37 bound=-1 D=28 rate=0.757
+LEPK_RTT lane3 RX beats=240 credits=240 in->out=6 out->in=30 loop=36 bound=-1 D=28 rate=0.778
+LEPK_SPLIT release gap A<->B min ref=5 dut=4 (collisions dut 0)
+FAIL ri beat 481 differs
+FAIL ri beat 483 differs
+FAIL ri beat 487 differs
+FAIL ri beat 489 differs
+FAIL ri beat 490 differs
+FAIL ri beat 495 differs
+FAIL ri beat 496 differs
+## case_split_nofix
+-DKCRED_DUT=28 -DSEAM12=6 -DSEAM03=2 -DSEAM_C3=1 -DKRX_DUT=16'h2440 -DRXA_DUT=16'h0440 -DW_KR_DUT=4 -DSEAM_C0I=6 -DSEAM_C0O=5 -DRFPL_DUT=512'h00010402010102010102020404000003030303000004040404040404000003030000040404040403030105050202010202020201010101010101020202030301 
+LEPK_RTT lane0 RX beats=1180 credits=1180 in->out=3 out->in=34 loop=37 bound=-1 D=28 rate=0.757
+LEPK_RTT lane1 RX beats=1180 credits=1180 in->out=4 out->in=31 loop=35 bound=-1 D=28 rate=0.800
+LEPK_RTT lane2 RX beats=240 credits=240 in->out=3 out->in=34 loop=37 bound=-1 D=28 rate=0.757
+LEPK_RTT lane3 RX beats=240 credits=240 in->out=8 out->in=28 loop=36 bound=-1 D=28 rate=0.778
+LEPK_SPLIT release gap A<->B min ref=5 dut=1 (collisions dut 0)
+FAIL release gap: dut A<->B min 1 < required 4
+LEPK_SPLIT c0 cycle check mismatches 0
+LEPK_SPLIT FAIL errors=1
+d7c94207c277ed610651ab0ae3a6693cf08ed6b8ce0914d9a6b7f5c90db09849  /srv/opentallas-scratch2/claude/HEAD-FULL-DIE/EAST/hoist/bench2/sources.sha256

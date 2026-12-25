@@ -1,0 +1,6 @@
+[Unit]
+Description=Per-job retirement of MERGED-DRC out/drc and rec scratch dirs once recorded/archived elsewhere (OPS-LANE 12-15)
+[Service]
+Type=oneshot
+ExecStart=/srv/opentallas-scratch2/claude/rt/current/tools/fleet/ot-mdrc-retire-run.sh apply
+Nice=19

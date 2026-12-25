@@ -1,0 +1,13 @@
+# item 4, kv3_hg_v1p3__r81da466fe 3_place.odb (c2100j-k3hgr-1203 item, 2026-12-04 00:15Z), TT, the kit's own post-place frame (ps).
+# AS_KIT: macro tap port clk_c2x is ideal with no 250 latency and OpenSTA subtracts the macro tree (171.17) from capture.
+# PLAN_TAP_OWN_CLOCK: each tap port propagated with the plan's source latency (constraint.sdc -early); launch unchanged.
+=== AS_KIT ex_0 xa (flop -> macro pin) setup	         -53.18   slack (VIOLATED)
+=== AS_KIT ex_1 xa (flop -> macro pin) setup	          59.23   slack (MET)
+=== AS_KIT ex_2 xa (flop -> macro pin) setup	         -56.79   slack (VIOLATED)
+=== AS_KIT ex_3 xa (flop -> macro pin) setup	          86.63   slack (MET)
+=== AS_KIT ex_2 xe (macro -> flop) setup	         440.58   slack (MET)
+=== PLAN_TAP_OWN_CLOCK ex_0 xa (flop -> macro pin) setup	          94.99   slack (MET)
+=== PLAN_TAP_OWN_CLOCK ex_1 xa (flop -> macro pin) setup	         227.00   slack (MET)
+=== PLAN_TAP_OWN_CLOCK ex_2 xa (flop -> macro pin) setup	         113.58   slack (MET)
+=== PLAN_TAP_OWN_CLOCK ex_3 xa (flop -> macro pin) setup	         248.10   slack (MET)
+=== PLAN_TAP_OWN_CLOCK ex_2 xe (macro -> flop) setup	         251.64   slack (MET)

@@ -1,0 +1,30 @@
+{
+  "p0-gold": {
+    "count": 64,
+    "shift": 0,
+    "computed_fix_shift": 99,
+    "wrong_edges": 0,
+    "wrong_values": 0
+  },
+  "p0-balanced_join_repaired": {
+    "count": 64,
+    "shift": 222,
+    "computed_fix_shift": 222,
+    "wrong_edges": 0,
+    "wrong_values": 0
+  },
+  "p1-gold": {
+    "count": 64,
+    "shift": 0,
+    "computed_fix_shift": 94,
+    "wrong_edges": 0,
+    "wrong_values": 0
+  },
+  "p1-balanced_join_repaired": {
+    "count": 64,
+    "shift": 217,
+    "computed_fix_shift": 217,
+    "wrong_edges": 0,
+    "wrong_values": 0
+  }
+}

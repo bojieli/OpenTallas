@@ -1,0 +1,3 @@
+# PUSH-GATE R46-19 known pre-existing test failures: ONE pytest node id per line, owner + date in the comment.
+# New failures in the nightly full suite (tools/fleet/ot-full-suite) that are NOT listed here block (verdict=BLOCK in ~/coord/lanes/FULL-SUITE.txt).
+# A listed id that passes again is reported as FIXED KNOWN: delete the line. Never add a failure here without a named owner.

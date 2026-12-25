@@ -1,0 +1,44 @@
+# export_dir	record	verdict	generated	master	consumed_ff_sha12	source	state
+s81/col_h10_r2__t1__cl99efd374__pv1619ecc6__ax_ad230f163e	5766bfb1d733	NOT SIGNED	2026-11-29	ot_v41_rom_elem_q_qxpq_w10_gb_hw	e37812e55ffb	record	not-in-stale-set
+s81/col_h9_r2__t1__clc9ad8f7e__pv81a5dbf4__ax_57a4e2fb38	f02a88530f96	NOT SIGNED	2026-12-02	ot_v41_rom_elem_q_qxpq_w10_gb_hw	e37812e55ffb	record	not-in-stale-set
+s81/col_h9_r2__t1__cl774acf45__pve3ab90e7__ax_c587da7f09	8642098c4758	NOT SIGNED	2026-12-03	ot_v41_rom_elem_q_qxpq_w10_gb_hw	e37812e55ffb	record	not-in-stale-set
+s81/col_h9_r2__t1__cl774acf45__pve3ab90e7__ax_e3c1449eba	6cb1b5cbe2c9	NOT SIGNED	2026-12-03	ot_v41_rom_elem_q_qxpq_w10_gb_hw	e37812e55ffb	record	not-in-stale-set
+s81/col_h9_r2__t1__clc9ad8f7e__pv45d0c698__ax_1c9dbd9cb5	c7561e637ea1	NOT SIGNED	2026-12-02	ot_v41_rom_elem_q_qxpq_w10_gb_hw	e37812e55ffb	record	not-in-stale-set
+s81/col_h9_r2__t1__clce45cab5__pv7a260fc0__pg3hei_1117	85751f318cfc	SIGNED	2026-11-17	ot_v41_rom_elem_q_qxpq_w10_gb_hw	55201f936f5e	record	STALE
+s81/col_h10_r2__t1__cl1f5d6c2a__pvec003743__ax_9ab84f518b	fd81eaea8262	NOT SIGNED	2026-11-26	ot_v41_rom_elem_q_qxpq_w10_gb_hw	e37812e55ffb	record	not-in-stale-set
+s81/col_h9_r2__t1__clc9ad8f7e__pv45d0c698__ax_2cd2460f99	1bf78f9f99dc	NOT SIGNED	2026-12-03	ot_v41_rom_elem_q_qxpq_w10_gb_hw	e37812e55ffb	record	not-in-stale-set
+s81/col_h10_r2__t1__clac068e56__ax_43e8ed394d	36d208d1c3cb	NOT SIGNED	2026-11-29	ot_v41_rom_elem_q_qxpq_w10_gb_hw	e37812e55ffb	record	not-in-stale-set
+s81/col_h10_r2__t1__cl8b686b3e__ax_fbe69c7a10	c2df1e5e0fc8	NOT SIGNED	2026-11-26	ot_v41_rom_elem_q_qxpq_w10_gb_hw	e37812e55ffb	record	not-in-stale-set
+s81/col_h9_r2__t1__clce45cab5__pvdc7d4221__ax_1857d49de9	43f9cbe77a40	NOT SIGNED	2026-12-02	ot_v41_rom_elem_q_qxpq_w10_gb_hw	e37812e55ffb	record	not-in-stale-set
+s81/col_h9_r2__t1__cl774acf45__pv11b6518d__ax_9c7df08bfb	d4e02e4236a8	SIGNED	2026-11-18	ot_v41_rom_elem_q_qxpq_w10_gb_hw	None	None	UNKNOWN
+s81/col_h9_r2__t1__cl774acf45__pv11b6518d__ax_69e322088d	c224f05ffcfe	NOT SIGNED	2026-12-02	ot_v41_rom_elem_q_qxpq_w10_gb_hw	e37812e55ffb	record	not-in-stale-set
+s81/col_h9_r2__t1__cl774acf45__pv858fb2ba__ax_326a8bea15	351c8633f573	NOT SIGNED	2026-12-02	ot_v41_rom_elem_q_qxpq_w10_gb_hw	e37812e55ffb	record	not-in-stale-set
+s81/col_h9_r2__t1__cl774acf45__pv11b6518d__ax_0c2a33595e	8cf9b3ae36d9	NOT SIGNED	2026-12-02	ot_v41_rom_elem_q_qxpq_w10_gb_hw	e37812e55ffb	record	not-in-stale-set
+s81/col_h9_r2__t1__clce45cab5__pvdc7d4221__ax_ba242379c6	f13fab10ae67	NOT SIGNED	2026-12-03	ot_v41_rom_elem_q_qxpq_w10_gb_hw	e37812e55ffb	record	not-in-stale-set
+s81/col_h10_r2__t1__cl1f5d6c2a__pv0c1de895__ax_15c2c18a97	334ca3d849f3	NOT SIGNED	2026-11-29	ot_v41_rom_elem_q_qxpq_w10_gb_hw	e37812e55ffb	record	not-in-stale-set
+qwen_compute/sle_st_a_v1__cl67389ecd__ax_5f98fa4171	e42fb448c83b	NOT SIGNED	2026-11-26	qfd_dv_s8_station_tail1_h17_n9_s10	ca8cf73f0e9a	record	STALE
+qwen_compute/slw_st_a_v1__clfc5867a6__pvf82a6c28__ax_57933f22d5	fe703b846518	NOT SIGNED	2026-11-30	qfd_dv_s8_station_tail1_h16_n9_s11	3f23934e0119	record	STALE
+DeepSeek_ROM/hd_tile	641156b9cb47	LOCAL_PASS_NEEDS_PARENT	2026-11-09	ot_s81hd_elemA_cv	b01a2dd859a6	record	STALE
+DeepSeek_ROM/hd_tile	641156b9cb47	LOCAL_PASS_NEEDS_PARENT	2026-11-09	ot_s81hd_elemB_cv	980d0d85dbe8	record	STALE
+s81_head/ot_s81hd_tile_p__ax_4bf03e29a6	1f9485d08aa8	SIGNED	2026-12-03	ot_s81hd_elemA_cv	399584b6c167	record	not-in-stale-set
+s81_head/ot_s81hd_tile_p__ax_4bf03e29a6	1f9485d08aa8	SIGNED	2026-12-03	ot_s81hd_elemB_cv	c37a9c52d060	record	not-in-stale-set
+s81_head/ot_s81hd_tile_p__ax_fff7a295d1	81df4d31e58b	SIGNED	2026-11-29	ot_s81hd_elemA_cv	b01a2dd859a6	record	STALE
+s81_head/ot_s81hd_tile_p__ax_fff7a295d1	81df4d31e58b	SIGNED	2026-11-29	ot_s81hd_elemB_cv	980d0d85dbe8	record	STALE
+s81_head/hd_tile	237fb5e92b07	SIGNED	2026-11-15	ot_s81hd_elemA_cv	b01a2dd859a6	record	STALE
+s81_head/hd_tile	237fb5e92b07	SIGNED	2026-11-15	ot_s81hd_elemB_cv	980d0d85dbe8	record	STALE
+s81_head/ot_s81hd_tile_p__ax_dddffea763	d52bb1fde14f	SIGNED	2026-11-29	ot_s81hd_elemA_cv	b01a2dd859a6	record	STALE
+s81_head/ot_s81hd_tile_p__ax_dddffea763	d52bb1fde14f	SIGNED	2026-11-29	ot_s81hd_elemB_cv	980d0d85dbe8	record	STALE
+s81_head/hd_tile__ax_94fed6ec70	441934f51730	SIGNED	2026-12-04	ot_s81hd_elemA_cv	399584b6c167	record	not-in-stale-set
+s81_head/hd_tile__ax_94fed6ec70	441934f51730	SIGNED	2026-12-04	ot_s81hd_elemB_cv	c37a9c52d060	record	not-in-stale-set
+s81_head/hd_tile__nf15c_tp2_land1_1117	5bc32bedf809	SIGNED	2026-11-17	ot_s81hd_elemA_cv	b01a2dd859a6	record	STALE
+s81_head/hd_tile__nf15c_tp2_land1_1117	5bc32bedf809	SIGNED	2026-11-17	ot_s81hd_elemB_cv	980d0d85dbe8	record	STALE
+s81_head/ot_s81hd_tile_p__ax_e2f8e18af4	c609da0a9777	SIGNED	2026-11-29	ot_s81hd_elemA_cv	b01a2dd859a6	record	STALE
+s81_head/ot_s81hd_tile_p__ax_e2f8e18af4	c609da0a9777	SIGNED	2026-11-29	ot_s81hd_elemB_cv	980d0d85dbe8	record	STALE
+s81_head/hd_tile__nf15c_tp2_hold1_1116	e2259a73718e	SIGNED	2026-11-17	ot_s81hd_elemA_cv	b01a2dd859a6	record	STALE
+s81_head/hd_tile__nf15c_tp2_hold1_1116	e2259a73718e	SIGNED	2026-11-17	ot_s81hd_elemB_cv	980d0d85dbe8	record	STALE
+s81_head/ot_s81hd_tile_p__ax_325cd9c17d	bd04f148306d	SIGNED	2026-12-03	ot_s81hd_elemA_cv	399584b6c167	record	not-in-stale-set
+s81_head/ot_s81hd_tile_p__ax_325cd9c17d	bd04f148306d	SIGNED	2026-12-03	ot_s81hd_elemB_cv	c37a9c52d060	record	not-in-stale-set
+s81_head/hd_tile__ax_a406e9d44d	14b80db2544c	SIGNED	2026-12-04	ot_s81hd_elemA_cv	399584b6c167	record	not-in-stale-set
+s81_head/hd_tile__ax_a406e9d44d	14b80db2544c	SIGNED	2026-12-04	ot_s81hd_elemB_cv	c37a9c52d060	record	not-in-stale-set
+s81_head/hd_tile__ax_77c210ac4b	2dfc0234673e	SIGNED	2026-11-17	ot_s81hd_elemA_cv	b01a2dd859a6	record	STALE
+s81_head/hd_tile__ax_77c210ac4b	2dfc0234673e	SIGNED	2026-11-17	ot_s81hd_elemB_cv	980d0d85dbe8	record	STALE

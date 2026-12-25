@@ -1,0 +1,35 @@
+{
+ "schema": "opentallas.s81.station_stage_bench.v1",
+ "lane": "TIMING-FUNDAMENTAL / gen",
+ "base": "f0a9c0da1b0",
+ "vehicle": "frame_seam_bench.sh (framed K-split q programme, seed 1) and random-word lock-step, col_h9 plan-contents twin; dir hub:/srv/opentallas-scratch2/claude/TIMING-FUNDAMENTAL/gen/s3",
+ "sources": {
+  "tools/s81_dv/frame_station_stage.py": "f7a3eda9cb0ad4eeb7ae486837a0445c62619528574ea8ccaf1d10ca5ee01dcc",
+  "tools/s81_dv/frame_station_stage_bench.sh": "70f8181fb27043d1d7f50851040e240091c99b1f93649311af29512f9fede47b",
+  "tools/s81_dv/frame_seam_ref.py": "63877c723c8da5b9ce8d11f18310ab7a6514e5c81a4dfeae35b8cd83905dbab6",
+  "tools/s81_dv/frame_band_plan.py": "b11aee751941a43395aaa79355267ff7acd8a0d7216e1566acb677b68dd0ff9f",
+  "rtl/dsrom_sys/s81_dv/frame_lp/plan/col_h9_l4_lp_plan.sv": "98ac4909899f7ec953cab7cc55a5b106019a0852d1d49b31e0f3aaf9fd0d3d97",
+  "results/arch/s81_station_stage_1203/col_h9_t0/twin/col_h9_schedule.json": "528afabe0ec76c4ed372b0065459e7f57dc95e6b18ead9c57aa76e781bef012b",
+  "results/arch/s81_station_stage_1203/col_h9_t0/twin/col_h9_base_schedule.json": "4c96d67ee57e04ba5c7b386a8f27f49c2ce20cbd94773ffa2fd2ab42b45d8c21",
+  "results/arch/s81_station_stage_1203/col_h9_t0/col_h9_l4_lp_plan_kit_stg.sv": "8c02ce26138e408e31c8a09dba90629931152422dc4f4ac357905ecd9332460a"
+ },
+ "seam": {
+  "base_option_off": "PASS: 12 ret words, xo_checked 3061, fault 0, seam_mismatch_lines 0",
+  "stage_on_twin_calendar": "PASS: same; 12 ret words identical in data and order to base, every one +1 edge",
+  "mutant_stale_calendar": "FAIL (expected): PLAN_MISMATCH first diff predicted edge 365 got 366",
+  "mutant_xa_only": "FAIL (expected): FRAME_BENCH errors=13, wrong data (edge 366 row 0 got 46c38a0a want 47177358)",
+  "mutant_payload_omitted": "PASS: bench blind (x2 payload idle in the q programme)"
+ },
+ "lockstep": {
+  "stage_on": "PASS: 339 compared signals, 0 mismatch samples (run 3)",
+  "stage_on_run1": "FAIL, 1 sample: tb compared ret[69] shifted; ret[69] carries the column FIFO lane fault made in front of the stage and rose on the same edge 87",
+  "stage_on_run2": "FAIL, 2 samples: tb compared ret[68] unshifted; ret[68] is station status behind the stage and moved +1 (112->113, 1497->1498)",
+  "mutant_xa_only": "FAIL (expected): 55512 mismatch samples (run 1 tb; element pins)",
+  "mutant_payload_omitted": "FAIL (expected): 6031 samples (run 1 tb), element pins only u_e4/u_e8/u_e13 xb_data and xb_meta"
+ },
+ "limits": [
+  "element go pins never pulse under random words (0 toggles): q go is exercised by the framed bench only; BF-front go only by the netlist trace",
+  "no BF programme vector (fixtures absent on the fleet host)",
+  "ret[67:0] never toggles under random words: the return word is proven by the framed bench"
+ ]
+}

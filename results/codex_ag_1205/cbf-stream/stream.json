@@ -1,0 +1,9 @@
+{
+ "top": "qfd_qc_cb_f_q01",
+ "sha256": "2b0352a27d86a0b25a0ffeeb8f7a747f79bd223a91461b559489bddd6c090f7e",
+ "empty_instances": {
+  "ot_qwen_tile_lsl_rawfault_m3": 32,
+  "ot_qwen_tile_node": 4,
+  "ot_qwen_tile_romleaf": 40
+ }
+}

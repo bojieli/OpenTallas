@@ -1,0 +1,178 @@
+{
+ "schema": "autoloop.cut_response.v1",
+ "die": "SYN",
+ "type": "macro_access2",
+ "iter": 0,
+ "request_sha": "fixture",
+ "x_asbuilt": {"leaf_internal": "synthetic unit fixture: no die lane exists"},
+ "results": [
+  {
+   "id": "r001",
+   "status": "APPLIED",
+   "reason": "",
+   "generator": {
+    "tool": "fixture",
+    "args": []
+   },
+   "cut": {
+    "bundles": [],
+    "instances": "all"
+   },
+   "lag": [
+    {
+     "rate": 1,
+     "access_cycles": 2,
+     "scope": "t|cap",
+     "delta_cycles": 1
+    }
+   ],
+   "price": {
+    "tok_s_pct": 0,
+    "basis": "MODEL"
+   }
+  }
+ ],
+ "outputs": [],
+ "new_plan": "fixture",
+ "exact": {
+  "x_prepare": [
+   [
+    "{python}",
+    "{tool}",
+    "netlist",
+    "--top",
+    "t",
+    "--out",
+    "{out}/off.json",
+    "tools/autoloop/fixtures/macro_access2/off.sv"
+   ],
+   [
+    "{python}",
+    "{tool}",
+    "netlist",
+    "--top",
+    "t",
+    "--out",
+    "{out}/on.json",
+    "tools/autoloop/fixtures/macro_access2/on.sv"
+   ],
+   [
+    "{python}",
+    "{tool}",
+    "netlist",
+    "--top",
+    "t",
+    "--out",
+    "{out}/bad.json",
+    "tools/autoloop/fixtures/macro_access2/bad.sv"
+   ]
+  ],
+  "x_identity": [
+   {
+    "out": "tools/autoloop/fixtures/macro_access2/off.sv",
+    "ref": "tools/autoloop/fixtures/macro_access2/off.sv"
+   }
+  ],
+  "bench_off": [
+   "{python}",
+   "{tool}",
+   "sim",
+   "--off",
+   "{out}/off.json",
+   "--on",
+   "{out}/off.json",
+   "--offsets",
+   "q=0"
+  ],
+  "bench_on": [
+   "{python}",
+   "{tool}",
+   "sim",
+   "--off",
+   "{out}/off.json",
+   "--on",
+   "{out}/on.json",
+   "--offsets",
+   "q=0",
+   "--hold",
+   "2"
+  ],
+  "mutations": [
+   {
+    "name": "sample one cycle late",
+    "argv": [
+     "{python}",
+     "{tool}",
+     "sim",
+     "--off",
+     "{out}/off.json",
+     "--on",
+     "{out}/on.json",
+     "--offsets",
+     "q=2",
+     "--hold",
+     "2"
+    ],
+    "expect": "FAIL"
+   },
+   {
+    "name": "stale schedule (back to back operands)",
+    "argv": [
+     "{python}",
+     "{tool}",
+     "sim",
+     "--off",
+     "{out}/off.json",
+     "--on",
+     "{out}/on.json",
+     "--offsets",
+     "q=0"
+    ],
+    "expect": "FAIL"
+   }
+  ],
+  "lag_table": "tools/autoloop/fixtures/macro_access2/lag.json",
+  "x_structural": {
+   "netlist_off": {
+    "yosys": {
+     "files": [
+      "tools/autoloop/fixtures/macro_access2/off.sv"
+     ],
+     "top": "t"
+    }
+   },
+   "netlist_on": {
+    "yosys": {
+     "files": [
+      "tools/autoloop/fixtures/macro_access2/on.sv"
+     ],
+     "top": "t"
+    }
+   },
+   "aux": "^ph",
+   "access": [
+    {
+     "scope": "t|cap",
+     "capture": "^cap\\[",
+     "hold": "^addr\\["
+    }
+   ],
+   "nodes": [
+    {
+     "scope": "t|cap",
+     "match": "^q\\["
+    }
+   ]
+  },
+  "x_consumers": [
+   {
+    "scope": ".*",
+    "type": "json_delta",
+    "off": "tools/autoloop/fixtures/macro_access2/cal_off.json",
+    "on": "tools/autoloop/fixtures/macro_access2/cal_on.json",
+    "keys": "start/q",
+    "ignore": "source"
+   }
+  ]
+ }
+}

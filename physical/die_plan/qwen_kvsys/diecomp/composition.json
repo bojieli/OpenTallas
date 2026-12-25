@@ -1,0 +1,61 @@
+{
+ "schema": "diecomp.composition.v1",
+ "source": "REP-KV (KV redesign representative), COORD/OWNER 2026-12-03: an abutted type counts once its tiles are signed",
+ "types": {
+  "kv3_hgi": {
+   "form": "abutted",
+   "glue": "none",
+   "status_note": "column tiles generated (kv3_hgcol_o, _ea, _ec); the two landing strips are not generated, so this type waits",
+   "tiles": [
+    {
+     "module": "kv3_hgcol_o",
+     "count": 2,
+     "contract": null,
+     "lef_sha256": null
+    },
+    {
+     "module": "kv3_hgcol_ea",
+     "count": 1,
+     "contract": null,
+     "lef_sha256": null
+    },
+    {
+     "module": "kv3_hgcol_ec",
+     "count": 1,
+     "contract": null,
+     "lef_sha256": null
+    },
+    {
+     "module": "kv3_hgland_w",
+     "count": 1,
+     "contract": null,
+     "lef_sha256": null
+    },
+    {
+     "module": "kv3_hgland_e",
+     "count": 1,
+     "contract": null,
+     "lef_sha256": null
+    }
+   ],
+   "obligations": [
+    {
+     "kind": "seam_drc",
+     "status": "open"
+    },
+    {
+     "kind": "seam_timing_two_corner",
+     "status": "open"
+    },
+    {
+     "kind": "seam_port_hold",
+     "status": "open"
+    },
+    {
+     "kind": "assembly_exactness",
+     "status": "open"
+    }
+   ]
+  }
+ }
+}

@@ -1,0 +1,226 @@
+{
+  "base_m2": {
+    "plan": "4357ce824925bc68f20eb7413f08abc304dce06257f867dd3e7fcb641c7ca093",
+    "sidecar": "23cec4ebb57bff90c9fcf5856717fae1cf8495de0ad85837fbaf3a98968979f4"
+  },
+  "east_row": {
+    "operations": {
+      "types": [
+        "kv3_hgi",
+        "kv3_pv",
+        "kv3_pve"
+      ],
+      "return_lanes": [
+        "L411",
+        "L475"
+      ],
+      "companion_lanes": [
+        "L408",
+        "L472"
+      ],
+      "plan_ops": 103,
+      "sidecar_ops": 48
+    },
+    "plan": "9d2193ad26e9772573e896c6034fdc33df12de41230caf2941f92775badae814",
+    "sidecar": "2909c78855803bfb2bd350f4c69631e446f6e46e8edf67bdc97b120c15915412",
+    "kv3_hgi_kept_origin": {
+      "target": "cland_reset_ft0_i",
+      "branches": 6,
+      "stages": 21,
+      "maxhop": 399.931,
+      "unresolved": []
+    },
+    "kv3_hgi_v7_reselected_origin": {
+      "geometry": {
+        "target": "rst_n_t5",
+        "branches": 28,
+        "stages": 110,
+        "maxhop": 398.003,
+        "unresolved": []
+      },
+      "native_checks": {
+        "before": [
+          "FAIL LANDREMAP-NOREMAP kv3_hgi_v7: 5 landing reset reference(s) name a relay with no unique successor in the new reset tree (clock/landing_raw_branches/11/base = rst_rl_134 (4, (695.52, 746.99), 'wire'): 0 new relay(s) of that identity; clock/landing_raw_branches/5/base = rst_rl_134 (4, (695.52, 746.99), 'wire'): 0 new relay(s) of that identity; clock/landing_raw_branches/6/base = rst_rl_134 (4, (695.52, 746.99), 'wire'): 0 new relay(s) of that identity; clock/landing_raw_branches/7/base = rst_rl_134 (4, (695.52, 746.99), 'wire'): 0 new relay(s) of that identity); landing_remap cannot fix this: re-site the landing branch with a plan row"
+        ],
+        "after": [],
+        "native": {
+          "branches": 28,
+          "flops": 110,
+          "origin": "rst_n_t5",
+          "selection": "plan"
+        },
+        "old": "rst_n_t29",
+        "new": "rst_n_t5",
+        "phase_cells_from_terminal": [
+          "ot_dp_rrelay",
+          "ot_dp_rrelay",
+          "ot_dp_rrelay",
+          "ot_dp_rrelay",
+          "ot_dp_rrelay",
+          "ot_dp_rrelay",
+          "ot_dp_rrelay",
+          "ot_dp_rrelay",
+          "ot_dp_rrelay",
+          "ot_dp_rrelay"
+        ],
+        "plan_sha256": "fd644f00550c3844d06a2ca931a14e69dd6d7543ebb83e2daeb503eb34df6920"
+      },
+      "scope": "Only kv3_hgi_v7 was re-derived on the corrected east row. Both observed terminal chains end at arst_n."
+    }
+  },
+  "fixed_origin_corridors": {
+    "plan": "ee3d780c5c7c4391cac8c9568aa0434543fa2d7953f8f887d4b11554c9dd4e08",
+    "scope": "static registered reset cone on normalized m2 before east row",
+    "by_type": {
+      "kv3_hgi": {
+        "target": "cland_reset_ft0_i",
+        "branches": 6,
+        "stages": 21,
+        "maxhop": 399.931,
+        "unresolved": []
+      },
+      "kv3_hgi_v1__cl141fc26e": {
+        "target": "cland_reset_ft0_i",
+        "branches": 6,
+        "stages": 20,
+        "maxhop": 388.8,
+        "unresolved": []
+      },
+      "kv3_hgi_v1__cl42bc8b12": {
+        "target": "cland_reset_ft0_i",
+        "branches": 6,
+        "stages": 21,
+        "maxhop": 388.8,
+        "unresolved": []
+      },
+      "kv3_hgi_v2__cl2862d491": {
+        "target": "cland_reset_ft0_i",
+        "branches": 7,
+        "stages": 38,
+        "maxhop": 351.78,
+        "unresolved": []
+      },
+      "kv3_hgi_v2__cle0015330": {
+        "target": "cland_reset_ft0_i",
+        "branches": 7,
+        "stages": 38,
+        "maxhop": 351.78,
+        "unresolved": []
+      },
+      "kv3_hgi_v3": {
+        "target": "rst_n_t44",
+        "branches": 29,
+        "stages": 105,
+        "maxhop": 404.228,
+        "unresolved": []
+      },
+      "kv3_hgi_v4": {
+        "target": "rst_n_t14",
+        "branches": 28,
+        "stages": 102,
+        "maxhop": 389.91,
+        "unresolved": []
+      },
+      "kv3_hgi_v5": {
+        "target": "rst_n_t90",
+        "branches": 29,
+        "stages": 115,
+        "maxhop": 297.255,
+        "unresolved": []
+      },
+      "kv3_hgi_v6": {
+        "target": "rst_n_t54",
+        "branches": 29,
+        "stages": 106,
+        "maxhop": 388.8,
+        "unresolved": []
+      },
+      "kv3_hgi_v7": {
+        "target": "rst_n_t29",
+        "branches": 28,
+        "stages": 112,
+        "maxhop": 402.62,
+        "unresolved": []
+      },
+      "kv3_hgi_v8": {
+        "target": "rst_n_t80",
+        "branches": 30,
+        "stages": 146,
+        "maxhop": 300.0,
+        "unresolved": []
+      }
+    },
+    "native_literal_validation": {
+      "kv3_hgi": {
+        "branches": 6,
+        "flops": 21,
+        "origin": "cland_reset_ft0_i",
+        "selection": "legacy"
+      },
+      "kv3_hgi_v1__cl141fc26e": {
+        "branches": 6,
+        "flops": 20,
+        "origin": "cland_reset_ft0_i",
+        "selection": "legacy"
+      },
+      "kv3_hgi_v1__cl42bc8b12": {
+        "branches": 6,
+        "flops": 21,
+        "origin": "cland_reset_ft0_i",
+        "selection": "legacy"
+      },
+      "kv3_hgi_v2__cl2862d491": {
+        "branches": 7,
+        "flops": 38,
+        "origin": "cland_reset_ft0_i",
+        "selection": "legacy"
+      },
+      "kv3_hgi_v2__cle0015330": {
+        "branches": 7,
+        "flops": 38,
+        "origin": "cland_reset_ft0_i",
+        "selection": "legacy"
+      },
+      "kv3_hgi_v3": {
+        "branches": 29,
+        "flops": 105,
+        "origin": "rst_n_t44",
+        "selection": "legacy"
+      },
+      "kv3_hgi_v4": {
+        "branches": 28,
+        "flops": 102,
+        "origin": "rst_n_t14",
+        "selection": "legacy"
+      },
+      "kv3_hgi_v5": {
+        "branches": 29,
+        "flops": 115,
+        "origin": "rst_n_t90",
+        "selection": "legacy"
+      },
+      "kv3_hgi_v6": {
+        "branches": 29,
+        "flops": 106,
+        "origin": "rst_n_t54",
+        "selection": "legacy"
+      },
+      "kv3_hgi_v7": {
+        "branches": 28,
+        "flops": 112,
+        "origin": "rst_n_t29",
+        "selection": "legacy"
+      },
+      "kv3_hgi_v8": {
+        "branches": 30,
+        "flops": 146,
+        "origin": "rst_n_t80",
+        "selection": "legacy"
+      }
+    },
+    "number_of_types": 11,
+    "branch_count": 205,
+    "stage_count": 824,
+    "max_hop_um": 404.228
+  }
+}

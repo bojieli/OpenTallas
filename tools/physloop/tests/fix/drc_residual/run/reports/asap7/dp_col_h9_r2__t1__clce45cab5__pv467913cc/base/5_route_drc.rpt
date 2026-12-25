@@ -1,0 +1,18 @@
+violation type: Rect Only
+	srcs: net:u_bound_u_u_t6_ck_cbp2_tree
+	bbox = (699.9720, 83.8320) - (700.0200, 83.8560) on Layer M5
+violation type: Rect Only
+	srcs: net:u_bound_u_u_t7_ck_cbp0_tree
+	bbox = (699.9720, 463.9920) - (700.0200, 464.0160) on Layer M5
+violation type: Rect Only
+	srcs: net:u_bound_u_u_t6_ck_cbp2_tree
+	bbox = (699.9960, 83.8080) - (700.0200, 83.8560) on Layer M5
+violation type: Rect Only
+	srcs: net:u_bound_u_u_t6_ck_cbp2_tree
+	bbox = (699.9960, 83.8320) - (700.0440, 83.8560) on Layer M5
+violation type: Rect Only
+	srcs: net:u_bound_u_u_t7_ck_cbp0_tree
+	bbox = (699.9960, 463.9680) - (700.0200, 464.0160) on Layer M5
+violation type: Rect Only
+	srcs: net:u_bound_u_u_t7_ck_cbp0_tree
+	bbox = (699.9960, 463.9920) - (700.0440, 464.0160) on Layer M5

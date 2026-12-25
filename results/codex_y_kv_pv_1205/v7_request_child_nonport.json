@@ -1,0 +1,127 @@
+{
+  "row": "kv3_pv_v7",
+  "scope": "113-bit child only",
+  "period_ps": 833,
+  "repair_scope": "nonport",
+  "requested_hold_margin_ps": 35,
+  "physical_drc": {
+    "scope": "113-bit hard child only",
+    "router_drc": 0,
+    "fresh_6_final_drc": 8,
+    "design_is_routed": true
+  },
+  "native_corners": {
+    "tt": {
+      "corner": "TT",
+      "setup_wns_ps": 89.16,
+      "setup_tns_ps": 0.0,
+      "setup_viol": 0,
+      "hold_wns_ps": -21.98,
+      "hold_tns_ps": -164.87,
+      "hold_viol": 11,
+      "ck_sinks": 751,
+      "ck_min_ps": 75.7,
+      "ck_max_ps": 258.4,
+      "ck_spread_ps": 182.7,
+      "fwd_clocks": {
+        "fclk": {
+          "ck_sinks": 495,
+          "ck_min_ps": 75.7,
+          "ck_max_ps": 100.1
+        }
+      }
+    },
+    "ff": {
+      "corner": "FF",
+      "setup_wns_ps": 185.01,
+      "setup_tns_ps": 0.0,
+      "setup_viol": 0,
+      "hold_wns_ps": -22.41,
+      "hold_tns_ps": -2110.09,
+      "hold_viol": 114,
+      "ck_sinks": 751,
+      "ck_min_ps": 58.8,
+      "ck_max_ps": 196.3,
+      "ck_spread_ps": 137.5,
+      "fwd_clocks": {
+        "fclk": {
+          "ck_sinks": 495,
+          "ck_min_ps": 58.8,
+          "ck_max_ps": 78.1
+        }
+      }
+    }
+  },
+  "nominal_canonical_worst_slacks_ps": {
+    "tt": {
+      "std_wns_max": 90.21,
+      "std_wns_min": -16.09,
+      "sdc_wns_min": -21.63
+    },
+    "ff": {
+      "std_wns_max": 185.91,
+      "std_wns_min": -29.17,
+      "sdc_wns_min": -16.06
+    }
+  },
+  "standalone_leaf_beol_diagnostic": {
+    "scope": "full leaf GDS, pinned BEOL deck, no hard child or empty cell",
+    "markers": 88,
+    "categories": {
+      "'M4.S.5'": 86,
+      "'V4.M5.AUX.2'": 2
+    }
+  },
+  "stock_child_parent_phase_probe": {
+    "grid": {
+      "ports_per_fixture": 243,
+      "ended": true,
+      "final_router_markers": 0,
+      "drc_report": 0,
+      "errors": []
+    },
+    "shifted": {
+      "ports_per_fixture": 243,
+      "ended": true,
+      "final_router_markers": 0,
+      "drc_report": 0,
+      "errors": []
+    }
+  },
+  "planner": {
+    "scope": "static plan and pin geometry",
+    "obstacles": 1038,
+    "bus": "i_pvw__u_ctl_req_t",
+    "candidate_um": [
+      319.68,
+      1486.08
+    ],
+    "candidate_actual_overlap_count": 0,
+    "candidate_with_4p32um_halo_overlap_count": 2,
+    "planner_origin_um": [
+      371.52,
+      1477.44
+    ],
+    "actual_origin_um": [
+      371.532,
+      1477.452
+    ],
+    "actual_bbox_um": [
+      371.532,
+      1477.452,
+      430.284,
+      1494.732
+    ],
+    "orientation": "MX",
+    "data_pin_worst_manhattan_um": 143.941,
+    "face_pin_um": [
+      284.064,
+      1517.984
+    ]
+  },
+  "next_targeted_physical_pads": {
+    "output_endpoints": 115,
+    "register_input_endpoints": 24,
+    "basis": "union of failing baseline raw extracted FF endpoints and canonical nominal pin-capacity signoff FF endpoints"
+  }
+}

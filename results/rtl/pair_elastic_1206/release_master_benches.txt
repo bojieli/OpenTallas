@@ -1,0 +1,17 @@
+# release masters with +define+OT_PAIR_ELASTIC (verilator 5.050, epyc7)
+## run_d2d_ovl_mu_rel.sh: compute qfd_d2d_static_ovl_sf7 (elastic) <-> KV qkd_d2d_static_ovl_sfm3 (not covered: fixed-date)
+mut_slot expect=FAIL got=FAIL -> OK
+pass expect=PASS got=PASS -> OK
+## run_xdie_exchange.sh: KV qkd_d2d_static_sfm (elastic) <-> compute qfd_d2d_static (elastic)
+cur_mut_kv_run_late expect=FAIL got=FAIL -> OK
+cur_mut_phy_bit expect=FAIL got=FAIL -> OK
+cur_mut_txdp_c_off1 expect=FAIL got=FAIL -> OK
+cur_pair expect=PASS got=PASS -> OK
+cur_pair_l0 expect=PASS got=PASS -> OK
+cur_pair_phy9 expect=PASS got=PASS -> OK
+full expect=PASS got=PASS -> OK
+pair expect=PASS got=PASS -> OK
+mut2_phy_bit expect=FAIL got=FAIL -> OK
+## same, define off control
+cur_mut_phy_bit expect=FAIL got=FAIL -> OK
+cur_pair expect=PASS got=PASS -> OK

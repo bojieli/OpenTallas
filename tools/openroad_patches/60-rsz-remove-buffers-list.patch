@@ -1,0 +1,24 @@
+--- a/src/rsz/src/Resizer.tcl
++++ b/src/rsz/src/Resizer.tcl
+@@ -130,7 +130,20 @@
+ 
+ proc remove_buffers { args } {
+   sta::parse_key_args "remove_buffers" args keys {} flags {}
+-  rsz::remove_buffers_cmd [get_cells $args]
++  # OpenTallas TOOL-ORPATCH 60: stock passed [get_cells $args], so a single list
++  # argument (names or objects) or a name that matches nothing resolved to an
++  # empty sequence, which removeBuffers() reads as "remove every buffer"
++  # (t12: 98k cells).  Only a bare call removes all buffers now; a given list is
++  # flattened one level and an empty match is an error (nothing removed).
++  if { [llength $args] == 0 } {
++    rsz::remove_buffers_cmd {}
++    return
++  }
++  set insts [get_cells [concat {*}$args]]
++  if { [llength $insts] == 0 } {
++    utl::error RSZ 9321 "remove_buffers: no instance matches $args; nothing removed (a bare remove_buffers removes all buffers)."
++  }
++  rsz::remove_buffers_cmd $insts
+ }
+ 
+ sta::define_cmd_args "balance_row_usage" {}

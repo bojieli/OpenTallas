@@ -1,0 +1,105 @@
+{
+  "verdict": "PASS",
+  "scope": "S81 h9 r2 u_t6/u_t7/u_t8 station cut, cycle lock-step at element pins",
+  "measured_at": "2026-12-05T16:38:17.727908+00:00",
+  "representative": "col_h9_r2__t1__clce45cab5__pvdc7d4221",
+  "generator_fix_commit": "c8133f992ae",
+  "sealed_tree_manifest_sha256": "bab638b30e04cb4ec95a8f79f193d258e33f0fb5ac49759cbdf96394384f6089",
+  "source_sha256": {
+    "base_plan": "79bc4993f61951d8b381baba0a18e8913b69fca5cfbf980cdc971859040f462b",
+    "old": "ea59857d89f9e0fb9fc9f4d8278dcaed3e11376c6d3b84076511e75dbb0939e4",
+    "fixed": "0ccd3594511dcdc718bdc03d457c89640bb222c30b56fbb1cff5cda10636c6c2",
+    "bound": "0cbd1f4f73fbe98f6d3e3798866e1343074ded424b31416a2e1e09a8c668a517",
+    "btop": "d23ad524bb54e87f091bc04e70ed85c9c8f7de10d2ab229b061764a19bac9092",
+    "base_renamed": "3fda8e3d774ac899a1c14104b4f71a2c563d80fb5c2e35c85a4e8570fc7cd1af",
+    "tb_stg": "a6b2f8e6974627c05eb5f203ef108b1302b92241b8ee38a6dbfd8fb788795d05"
+  },
+  "static_checks": "Generated bound RTL contains 11 station relays. The 54-bit cfg, 1-bit go and 38-bit f_prog inputs of u_u_e13 use their respective compensation relay outputs. The unstaged simulation reference exactly reproduces the parent plan plus the bench wrapper after module renaming.",
+  "measured": {
+    "old": {
+      "bench_verdict": "FAIL",
+      "edges": 1500,
+      "compared_signals": 325,
+      "mismatch_samples": 1261,
+      "quiet_groups": 0,
+      "cfg_samples": 1476,
+      "cfg_reference_transitions": 1261,
+      "cfg_mismatches_at_plus2": 0,
+      "cfg_mismatches_at_plus3": 1261,
+      "first_mismatch": [
+        "STAGE_MISMATCH r2_u_e13_cfg first at edge 136"
+      ],
+      "e13_data_pin_reports": [
+        "STAGE_PIN u_e13.go toggles 0 mismatches 0",
+        "STAGE_PIN u_e13.x0 toggles 995 mismatches 0",
+        "STAGE_PIN u_e13.x1 toggles 995 mismatches 0",
+        "STAGE_PIN u_e13.xb_data toggles 1246 mismatches 0",
+        "STAGE_PIN u_e13.xb_meta toggles 1005 mismatches 0"
+      ],
+      "job": "oth-ubuntu-701136-1796487749",
+      "run_log_sha256": "c9f278c1369506bf9014c40a1625c66e5e8e7382aa49ec7e36aa6bbc358e4549",
+      "log": "epyc7:/srv/opentallas-scratch3/claude/CODEX-I/old/lock_old/run.log",
+      "original_missing_rom_file_warnings": 120,
+      "populated_rom_replay": {
+        "job": "oth-ubuntu-1499238-1796488696",
+        "runtime_warnings": 0,
+        "log": "epyc7:/srv/opentallas-scratch3/claude/CODEX-I/old/rom_sensitivity/run.log",
+        "sha256": "a94f26fdd7730c97c8e4b18d8839164b41fe82e844aced082714ef3f599e0376",
+        "result_lines": [
+          "CFG samples=1476 toggles=1261 mismatches_plus2=0 mismatches_plus3=1261",
+          "STAGE_LOCKSTEP FAIL edges=1500 compared_pins=325 mismatch_samples=1261 quiet=0"
+        ]
+      }
+    },
+    "fixed": {
+      "bench_verdict": "PASS",
+      "edges": 1500,
+      "compared_signals": 325,
+      "mismatch_samples": 0,
+      "quiet_groups": 0,
+      "cfg_samples": 1476,
+      "cfg_reference_transitions": 1261,
+      "cfg_mismatches_at_plus2": 1261,
+      "cfg_mismatches_at_plus3": 0,
+      "first_mismatch": [],
+      "e13_data_pin_reports": [
+        "STAGE_PIN u_e13.go toggles 0 mismatches 0",
+        "STAGE_PIN u_e13.x0 toggles 995 mismatches 0",
+        "STAGE_PIN u_e13.x1 toggles 995 mismatches 0",
+        "STAGE_PIN u_e13.xb_data toggles 1246 mismatches 0",
+        "STAGE_PIN u_e13.xb_meta toggles 1005 mismatches 0"
+      ],
+      "job": "oth-ubuntu-701597-1796487749",
+      "run_log_sha256": "d66a991601b2acbd8c0e1d052e4e4e56825401c146f31e2b390af2da8c985cbb",
+      "log": "epyc7:/srv/opentallas-scratch3/claude/CODEX-I/fixed/lock_fixed/run.log",
+      "required_cfg_delay_edges": 3,
+      "original_missing_rom_file_warnings": 120,
+      "populated_rom_replay": {
+        "job": "oth-ubuntu-1499238-1796488696",
+        "runtime_warnings": 0,
+        "log": "epyc7:/srv/opentallas-scratch3/claude/CODEX-I/fixed/rom_sensitivity/run.log",
+        "sha256": "f82753060b7d98cc9f7139bb577cf147fdf56e91e06397510e97e54679269a2f",
+        "result_lines": [
+          "CFG samples=1476 toggles=1261 mismatches_plus2=1261 mismatches_plus3=0",
+          "STAGE_LOCKSTEP PASS edges=1500 compared_pins=325 mismatch_samples=0 quiet=0"
+        ]
+      }
+    }
+  },
+  "stimulus": "Verilator 5.050, original sequencer, stock random column words and ROM vectors from LOCKSTEP678B. Same inputs for old and fixed.",
+  "replay": [
+    "Run on epyc7 with replay.py and prepare.sh from results/arch/s81_col678_codex, using a fresh permitted scratch directory.",
+    "D=/srv/opentallas-scratch3/claude/CODEX-I",
+    "bash prepare.sh \"$D\"",
+    "cp replay.py \"$D/replay.py\"",
+    "for arm in old fixed; do OT_RUN_ROOT_SCRATCH_FLOOR_GB_HOSTS=epyc7=80 ot-run --hosts epyc7 --mem 16 --threads 8 --disk 5 --dir \"$D\" -- python3 \"$D/replay.py\" \"$D\" \"$arm\" || exit 1; done",
+    "cp rom_sensitivity.py \"$D/\"",
+    "for arm in old fixed; do OT_RUN_ROOT_SCRATCH_FLOOR_GB_HOSTS=epyc7=80 ot-run --hosts epyc7 --mem 8 --threads 1 --disk 1 --dir \"$D\" -- python3 \"$D/rom_sensitivity.py\" \"$D\" \"$arm\" || exit 1; done"
+  ],
+  "limitations": [
+    "Simulation of sealed plan RTL. The generated bound partition was checked structurally, not simulated end-to-end.",
+    "The wing alone contains u_ha, u_hb and u_c. The station cut is in the enclosing column.",
+    "This run checks the station-stage delay. BF program semantics, die calendar, full ret bus, other signatures, physical timing, both DRC checks and exports are outside the verdict."
+  ],
+  "rom_sensitivity": "Four unnamed via-map files in the unmodified plan bench were populated with seeded synthetic data for both DUT and reference in a separate replay. Both cfg delay counts and whole-bench verdicts were unchanged. The unmodified sequencer produced no e13.go pulses in the stock stimulus."
+}

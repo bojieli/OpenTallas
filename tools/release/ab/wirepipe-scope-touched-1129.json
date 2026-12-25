@@ -1,0 +1,14 @@
+{
+ "id": "wirepipe-scope-touched-1129",
+ "knob": "OT_WIREPIPE_SCOPE",
+ "from": "all",
+ "to": "touched",
+ "site": "tools/die_plan/row_normalize.py normalize_plan step 0",
+ "class": "row-gate regression: die-wide implicit rewrite of untouched types",
+ "scope": "row gates / apply-row normalize; OT_WIREPIPE_SCOPE=all keeps the die-wide solve as an explicit row",
+ "evidence": {
+  "qwen_compute": "SLECTL c2 gate on rt 764dddfcc6a8 (epyc13 QC-R3-SLECTL/c2/ROW-READY.json): wirepipe rewrote 23 untouched types; 13 new PRE GEOM-STATION-IN-CORE, strict bind 114 errors (PARAM_REGEN coll_regen W5 S and its consequences); stm gate g3 on rt 59deba30ed38 exit 0"
+ },
+ "owner": "TOOL-WIREPIPE",
+ "lane": "SHARED-GATES"
+}

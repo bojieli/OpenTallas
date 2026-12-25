@@ -1,0 +1,34 @@
+P2 proof: PROVEN rc=0
+P2 mut_addr_not_delayed: REFUTED rc=1
+P2 mut_no_contract: REFUTED rc=1
+P1 sqv5: PASS
+    COUNT sc_writes 30378 sc_reads 3972 reads_of_written 3911 raw_distance2 459 raw_distance1 0 e_row_writes 12548 adder_errors 503 xo0_differs 58
+    PASS tb_a3_miter SQV 5 60000 cycles
+P1 sqv0: PASS
+    COUNT sc_writes 30448 sc_reads 4475 reads_of_written 4399 raw_distance2 504 raw_distance1 0 e_row_writes 12532 adder_errors 302 xo0_differs 71
+    PASS tb_a3_miter SQV 0 60000 cycles
+P1 sqv3: PASS
+    COUNT sc_writes 30425 sc_reads 4185 reads_of_written 4113 raw_distance2 493 raw_distance1 0 e_row_writes 12542 adder_errors 587 xo0_differs 64
+    PASS tb_a3_miter SQV 3 60000 cycles
+P1 mut_addr_not_delayed: CAUGHT
+    MISMATCH cyc 249 xa a12b8ec054caa291c00000001024b62739260319e6ac1f9d3f201aa09fa151595b a12b8ec04206faf3c00000002b2f1b1d39260319efcb22afef201aa09e0fa4d7bb
+    MISMATCH cyc 250 xa a12b8ec002b7ba6bc00000003e017e62f9260319e544a0bdff201aa09cd33ef787 a12b8ec000000000c00000000000000039260319e00000000f201aa09c00000003
+    MISMATCH cyc 251 xa a12b8ec0cc045417c00000003872779f79260319ec686500bf201aa09ddd0b7677 a12b8ec000000000c00000000000000039260319e00000000f201aa09c00000003
+    MISMATCH cyc 252 xa a12b8ec0dfd00fc0c00000001899d07c39260319ed9c71879f201aa09f32fa89ef a12b8ec0cc045417c00000003872779f79260319ec686500bf201aa09ddd0b7677
+    COUNT sc_writes 30378 sc_reads 3972 reads_of_written 3911 raw_distance2 459 raw_distance1 0 e_row_writes 12548 adder_errors 503 xo0_differs 58
+    FAIL tb_a3_miter SQV 5 errs 29785 viol 0
+P1 mut_erow_copy_late: CAUGHT
+    MISMATCH cyc 17 si
+    MISMATCH cyc 33 si
+    MISMATCH cyc 69 si
+    MISMATCH cyc 105 si
+    COUNT sc_writes 30378 sc_reads 3972 reads_of_written 3911 raw_distance2 459 raw_distance1 0 e_row_writes 12548 adder_errors 503 xo0_differs 58
+    FAIL tb_a3_miter SQV 5 errs 59421 viol 0
+P1 mut_fault_unstaged: CAUGHT
+    MISMATCH cyc 957 xo0 dut 1 want 0
+    MISMATCH cyc 2708 xo0 dut 1 want 0
+    MISMATCH cyc 3192 xo0 dut 1 want 0
+    MISMATCH cyc 3802 xo0 dut 1 want 0
+    COUNT sc_writes 30378 sc_reads 3972 reads_of_written 3911 raw_distance2 459 raw_distance1 0 e_row_writes 12548 adder_errors 503 xo0_differs 0
+    FAIL tb_a3_miter SQV 5 errs 58 viol 0
+A3 PROOFS PASS

@@ -1,0 +1,121 @@
+--- a/src/gpl/src/nesterovPlace.cpp
++++ b/src/gpl/src/nesterovPlace.cpp
+@@ -51,6 +51,32 @@
+ 
+   db_cbk_ = std::make_unique<nesterovDbCbk>(this);
+   nbc_->setCbk(db_cbk_.get());
++
++  // OpenTallas TOOL-ORPATCH P1: the stock trigger reads the MEAN overflow
++  // over the top-level region and every region/group, so tiny regions that
++  // converge at once pull it down and the timing-driven repair fires on an
++  // unspread top-level placement.  top = the top-level region only, max =
++  // the worst region.  Unset / mean / stock = unchanged.
++  if (const char* e = std::getenv("OT_GPL_TD_OVERFLOW");
++      e != nullptr && e[0] != '\0') {
++    const std::string m(e);
++    if (m == "top") {
++      td_overflow_mode_ = 1;
++    } else if (m == "max") {
++      td_overflow_mode_ = 2;
++    } else if (m != "mean" && m != "stock") {
++      log_->error(
++          GPL, 9201, "OT_GPL_TD_OVERFLOW={} is not mean|top|max.", m);
++    }
++    if (td_overflow_mode_ != 0) {
++      log_->info(GPL,
++                 9202,
++                 "OT timing-driven trigger reads the {} overflow ({} "
++                 "regions).",
++                 m,
++                 nbVec_.size());
++    }
++  }
+   if (npVars_.timingDrivenMode) {
+     db_cbk_->addOwner(pbc_->db()->getChip()->getBlock());
+   }
+@@ -371,6 +397,34 @@
+   }
+ }
+ 
++float NesterovPlace::tdTriggerOverflow() const
++{
++  if (td_overflow_mode_ == 0 || nbVec_.empty()) {
++    return average_overflow_unscaled_;
++  }
++  if (td_overflow_mode_ == 1) {
++    // the top-level region is the PlacerBase without a group; Replace may
++    // have dropped it (no placeable instances), then fall back to max
++    for (size_t i = 0; i < nbVec_.size() && i < pbVec_.size(); i++) {
++      if (pbVec_[i]->getGroup() == nullptr
++          && !pbVec_[i]->placeInsts().empty()) {
++        const float v = nbVec_[i]->getSumOverflowUnscaled();
++        if (std::isfinite(v)) {
++          return v;
++        }
++      }
++    }
++  }
++  float worst = 0;
++  for (const auto& nb : nbVec_) {
++    const float v = nb->getSumOverflowUnscaled();
++    if (std::isfinite(v)) {
++      worst = std::max(worst, v);
++    }
++  }
++  return worst;
++}
++
+ void NesterovPlace::runTimingDriven(int iter,
+                                     const std::string& timing_driven_dir,
+                                     int routability_driven_revert_count,
+@@ -382,8 +436,9 @@
+   // timing driven feature
+   // if virtual, do reweight on timing-critical nets,
+   // otherwise keep all modifications by rsz.
++  const float td_overflow = tdTriggerOverflow();
+   if (npVars_.timingDrivenMode
+-      && tb_->isTimingNetWeightOverflow(average_overflow_unscaled_)
++      && tb_->isTimingNetWeightOverflow(td_overflow)
+       && (!is_routability_gpl_iter || !npVars_.routability_driven_mode)) {
+     // update db's instance location from current density coordinates
+     updateDb();
+@@ -393,7 +448,7 @@
+                  164,
+                  "Virtual CTS iteration {}, overflow: {:.3f}.",
+                  ++virtual_cts_count,
+-                 average_overflow_unscaled_);
++                 td_overflow);
+     }
+ 
+     if (graphics_ && graphics_->enabled()) {
+@@ -415,7 +470,7 @@
+     //
+     // See timingBase.cpp in detail
+     bool virtual_td_iter
+-        = (average_overflow_unscaled_ > npVars_.keepResizeBelowOverflow);
++        = (td_overflow > npVars_.keepResizeBelowOverflow);
+ 
+     log_->info(GPL,
+                100,
+@@ -429,7 +484,7 @@
+                "   Iter: {}, overflow: {:.3f}, keep resizer changes at: {}, "
+                "HPWL: {}",
+                iter + 1,
+-               average_overflow_unscaled_,
++               td_overflow,
+                npVars_.keepResizeBelowOverflow,
+                nbc_->getHpwl());
+ 
+--- a/src/gpl/src/nesterovPlace.h
++++ b/src/gpl/src/nesterovPlace.h
+@@ -140,6 +140,10 @@
+   // The average here is between regions (NB objects)
+   float average_overflow_ = 0;
+   float average_overflow_unscaled_ = 0;
++  // OpenTallas TOOL-ORPATCH P1: overflow read by the timing-driven trigger
++  // (env OT_GPL_TD_OVERFLOW = mean (stock, unset) | top | max).
++  int td_overflow_mode_ = 0;
++  float tdTriggerOverflow() const;
+ 
+   // Snapshot saving for revert if diverge
+   float diverge_snapshot_average_overflow_unscaled_ = 0;

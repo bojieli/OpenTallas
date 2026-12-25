@@ -1,0 +1,47 @@
+{
+ "lane": "QC-INT-R3",
+ "date": "2026-12-01",
+ "module": "qfd_dv_s5_su8_rst3",
+ "lef_sha12": "09a91e480d80",
+ "lef_sha256": "09a91e480d80a8e166ab78e229dcf2f018b25399e87717b8c105a7b416ed2da2",
+ "replaces_lef_sha12": "e56fadd2a9e7",
+ "producer_odb_sha12": "db3f2140b672",
+ "signoff_record_sha12": "429b350f9cd2",
+ "change": "PG ports = producer BTerm shapes (regen_pg.py); M2/M3 OBS blanket (blanket_m23.py); M4/M5 OBS = producer metal (abstract_exact.py form --layers M4,M5 on the -bloat_factor 0 export); each signal pin keeps its rect first and gains the producer's own pin wire; outline, pin names, directions unchanged; M1 OBS unchanged; Liberty byte copies",
+ "tool_main": "211de31f762a",
+ "exact_export_sha256": "ee9f21c04696cda67fdcb8f42226eb56e4042936b7226d161ea532f10eece56f",
+ "lib_sha256": {
+  "tt": "2677b5c3456093681b16b125fabf41b4f1d06e7a1da2af446dcc1ca188ab7c92",
+  "ff": "49fd8fa0c22ccf9214f013b873c7cb26b2db497d9bf55fecf63bda77a09db0fc"
+ },
+ "check": {
+  "signal_pins_match_producer": "1547/1547",
+  "false_pg_ports": "0 of 76",
+  "hidden_core_metal_um2": {
+   "M1": 0,
+   "M2": 0,
+   "M3": 0,
+   "M4": 0,
+   "M5": 0
+  },
+  "core_metal_um2": {
+   "M1": 3498.763,
+   "M2": 2955.83,
+   "M3": 1162.535,
+   "M4": 730.659,
+   "M5": 1283.271
+  },
+  "view_eol_rule": "PASS",
+  "view_alone_pin_access": "PASS (TritonRoute, macroNoAp 0)"
+ },
+ "old_view": {
+  "false_pg_ports": "64 of 64",
+  "hidden_um2": {
+   "M2": 3.213918,
+   "M3": 151.260843,
+   "M4": 153.80154,
+   "M5": 1069.25892
+  }
+ },
+ "parent": "regenerate the parent PDN over the macro: PG pins change from 32 + 32 M5 stripes (5.4 um pitch) to 38 + 38 (4.32 um pitch)"
+}

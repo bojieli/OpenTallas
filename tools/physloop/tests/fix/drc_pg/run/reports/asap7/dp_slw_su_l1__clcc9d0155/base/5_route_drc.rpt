@@ -1,0 +1,6 @@
+violation type: Metal Spacing
+	srcs: net:u_bound.u_bin_x_su_c_i/net107880 net:VSS
+	bbox = (516.1890, 256.5160) - (516.2040, 256.5170) on Layer M3
+violation type: Metal Spacing
+	srcs: net:_01962_ net:VSS
+	bbox = (516.1890, 257.0230) - (516.2040, 257.0240) on Layer M3

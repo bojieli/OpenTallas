@@ -1,0 +1,30 @@
+{
+  "type": "kv3_pv_v7",
+  "period_ps": 833,
+  "source": "CODEX-Y v7/inc 5_1_grt.odb, request band site spread",
+  "target_selection": "historical M2 markers >=8, unprotected internal signals, 2..48 pins, HPWL >=12 um",
+  "eligible": 1749,
+  "actual_endpoints_moved": 1044,
+  "move_distance_um": [
+    0.972,
+    2.16
+  ],
+  "check_placement": "passed before and after incremental GRT",
+  "matched_guides_changed": 1058,
+  "upper_80pct_nets_before": 412,
+  "upper_80pct_nets_after": 1259,
+  "target_upper_wire_before_um": [
+    50820,
+    125801
+  ],
+  "target_upper_wire_after_um": [
+    102069,
+    122958
+  ],
+  "incremental_router_demand": 230358,
+  "incremental_router_overflow": 354,
+  "total_routed_nets": 422249,
+  "total_wirelength_um": 20432450,
+  "router_drc_5_2": null,
+  "fresh_drc_6_final": null
+}

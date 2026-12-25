@@ -1,0 +1,21 @@
+{
+ "schema": "diecomp.input.v1",
+ "level": "type",
+ "id": "hd_ctl_e",
+ "module": "ot_s81hd_ctl_estrip",
+ "views": {
+  "lef": {
+   "sha256": "97fe88e84dfa90346ae33414f2ef31ba03958a4dad90719de58a27c188767bee",
+   "locator": "/srv/opentallas-scratch2/claude/autopilot/closed/s81_head/hd_ctl_e__6d2e187f0d/base/ot_s81hd_ctl_estrip.lef"
+  }
+ },
+ "ports": [],
+ "ft": {
+  "faces": [
+   "E",
+   "W"
+  ],
+  "tracks": 128,
+  "stations": true
+ }
+}

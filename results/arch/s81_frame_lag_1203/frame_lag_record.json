@@ -1,0 +1,75 @@
+{
+ "consumed": [
+  {
+   "access_cycles": 1,
+   "delta_cycles": 1,
+   "rate": 1,
+   "scope": "frame:col_h9:station:u_t0",
+   "type": "col_h9_r0_p4__t1__cl8ef405e8__pv91095415"
+  }
+ ],
+ "frame_schedules": "/srv/opentallas-scratch2/claude/AUTOLOOP/CONS-S81/run2/frame_schedules",
+ "lag": "/srv/opentallas-scratch2/claude/AUTOLOOP/CONS-S81/lag_t0.json",
+ "lag_sha256": "9c4b7ce3e28558c5b9b8d4394dc0194358f694287592f9e7cb2afb5cd62cb75f",
+ "manifest": "/srv/opentallas-scratch2/claude/AUTOLOOP/CONS-S81/wt/work/frame_lag/374e0384301d/asbuilt_lag.json",
+ "manifest_from": "/srv/opentallas-scratch2/claude/AUTOLOOP/CONS-S81/wt/work/diag/m.json",
+ "manifest_sha256": "4e2a268be55adbbc1a2e71d19b3d27a192ff1ac5c7a1f4bfd641dcb19d6bbd1c",
+ "masters": {
+  "col_h9": {
+   "base_schedule": "work/frame_lag/374e0384301d/col_h9/twin/col_h9_base_schedule.json",
+   "consumer_schedule_sha256": "b62d4503c2b44db84da4eb82820080d7a86f33ba118c3218e58c6338f17681b6",
+   "element_added_edges": {
+    "e0": 1,
+    "e1": 1,
+    "e10": 1,
+    "e11": 1,
+    "e12": 1,
+    "e13": 1,
+    "e14": 1,
+    "e2": 1,
+    "e3": 1,
+    "e4": 1,
+    "e5": 1,
+    "e6": 1,
+    "e7": 1,
+    "e8": 1,
+    "e9": 1
+   },
+   "kit": "work/frame_lag/374e0384301d/col_h9/col_h9_l4_lp_plan_kit.sv",
+   "kit_from": "rtl/dsrom_sys/s81_dv/frame_lp/plan/col_h9_l4_lp_plan_kit.sv",
+   "kit_from_sha256": "79bc4993f61951d8b381baba0a18e8913b69fca5cfbf980cdc971859040f462b",
+   "kit_sha256": "8c02ce26138e408e31c8a09dba90629931152422dc4f4ac357905ecd9332460a",
+   "map": "work/frame_lag/374e0384301d/col_h9/map.json",
+   "members": [
+    "u_t0.cc",
+    "u_t0.xa",
+    "u_t0.xb",
+    "u_t0__payload.o"
+   ],
+   "pair_off": {
+    "0": 1,
+    "1": 1,
+    "10": 1,
+    "11": 1,
+    "12": 1,
+    "14": 1,
+    "2": 1,
+    "3": 1,
+    "5": 1,
+    "6": 1,
+    "7": 1,
+    "9": 1
+   },
+   "schedule": "work/frame_lag/374e0384301d/col_h9/twin/col_h9_schedule.json",
+   "spec": "work/frame_lag/374e0384301d/col_h9/twin/col_h9_stg_spec.json",
+   "stations": [
+    "u_t0"
+   ]
+  }
+ },
+ "schema": "opentallas.s81.frame_lag_regen.v1",
+ "svc_defines": {},
+ "unconsumed": [],
+ "work": "/srv/opentallas-scratch2/claude/AUTOLOOP/CONS-S81/wt/work/frame_lag/374e0384301d",
+ "zero": []
+}

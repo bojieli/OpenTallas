@@ -1,0 +1,52 @@
+{
+  "stage": "3_3_place_gp.odb native v7 at 833 ps",
+  "instance_prefix": "u_bound.u_cland_i_pvw__u_ctl_req_t/",
+  "original": {
+    "instances": 3255,
+    "placement_status": {
+      "FIRM": 3211,
+      "PLACED": 44
+    },
+    "peak_origins_per_5um_bin": 111,
+    "occupied_5um_bins": 99,
+    "source_marker_bins": 2866,
+    "x_extent_um": [
+      108.742,
+      382.806
+    ],
+    "peak_bin_lower_left_um": [
+      370,
+      1485
+    ],
+    "peak_bin_status": {
+      "FIRM": 110,
+      "PLACED": 1
+    }
+  },
+  "candidate": {
+    "instances": 3334,
+    "placement_status": {
+      "PLACED": 2583,
+      "FIRM": 751
+    },
+    "peak_origins_per_5um_bin": 137,
+    "occupied_5um_bins": 246,
+    "source_marker_bins": 1683,
+    "x_extent_um": [
+      122.48,
+      547.711
+    ],
+    "peak_bin_lower_left_um": [
+      380,
+      1495
+    ],
+    "peak_bin_status": {
+      "PLACED": 107,
+      "FIRM": 30
+    }
+  },
+  "common_instances": 3105,
+  "changed_origin": 3103,
+  "same_master": 3002,
+  "median_common_l1_um": 34.792
+}

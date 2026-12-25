@@ -1,0 +1,15 @@
+{
+ "id": "KV-HGRR-PREHIT-1203",
+ "row": "tools/die_plan/rows_kv_hgrr.py",
+ "problem": "hg er owner: owner_q/da[5] bank compare drives 256 response muxes in the same cycle, ~0.9 mm: TT post-place (propagated frame, calibrated RC) response_data r889 -229 (250 ends), v1p3 r838 -168 (199), v1p6 -143 (178); KV-HGLAND class '-199..-290 on 6 kits'",
+ "fix": "hit_q[k] <= dv[4][k] && da[4][k] bank == owner_q (compare one edge early, flop between compare and broadcast); 0 cycles, +4 flops per owner, plan JSON unchanged",
+ "proof": {
+  "script": "physical/die_plan/qwen_kvsys/hgrr_1203/eq/prehit.py",
+  "tool": "yosys-0.68 sat -tempinduct, all outputs equal, N=2 lanes, owner_id tied to each value 0..7",
+  "result": "both leaves proven for all 8 strap values; mutant (compare dv[3]/da[3]) refuted with a model on both",
+  "log": "intel2:/srv/opentallas-scratch2/claude/KV-HGRR/proof8.log"
+ },
+ "assumption": "owner_id is the static die strap (module header contract)",
+ "not_measured": "placed effect of the row",
+ "split_lane_reference": "both leaves carry a module receipt; gate2 failed SPLIT_LANE_REFERENCE. The row now re-receipts them (stock split_lane_reference_export.rereceipt, interface-identical; lanes/payload unchanged) into <ref>_PREHIT.json and points the fork as-built at it. Row args: {in} {out} {report} <asbuilt>."
+}

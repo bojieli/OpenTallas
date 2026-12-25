@@ -1,0 +1,4 @@
+KVPF_PRSKEW PASS skew=0 sent=64 published=64 wrong_tags=0 vport_fault_cycles=0
+KVPF_PRSKEW FAIL skew=1 sent=64 published=64 wrong_tags=64 vport_fault_cycles=0
+KVPF_PRSKEW FAIL skew=-1 sent=64 published=64 wrong_tags=64 vport_fault_cycles=0
+RESULT fail=0

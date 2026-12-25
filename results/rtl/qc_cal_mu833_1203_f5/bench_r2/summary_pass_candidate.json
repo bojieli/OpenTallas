@@ -1,0 +1,104 @@
+{
+ "mut": 0,
+ "cases": [
+  "kvf5_cand"
+ ],
+ "emb_t": null,
+ "res_skew": 0,
+ "c10": {
+  "kvf5_cand": {
+   "filler_contexts": 220,
+   "per_user": {
+    "1": 76,
+    "2": 72,
+    "3": 72
+   },
+   "user0_contexts": 1
+  }
+ },
+ "kvf5_cand": {
+  "H": 1467195,
+  "T": 293439,
+  "ncyc": 2965490,
+  "K": 0,
+  "C": 1,
+  "starts": 779,
+  "starts_per_user": {
+   "0": 454,
+   "1": 113,
+   "2": 106,
+   "3": 106
+  },
+  "fires": 7741,
+  "fires_per_user": {
+   "0": 4831,
+   "1": 998,
+   "2": 956,
+   "3": 956
+  },
+  "emb": 16,
+  "seg": 584,
+  "c7_filler_emb": 6,
+  "c7_bad": 0,
+  "c7_user0": {
+   "emb": 10,
+   "equal_just_computed": 0,
+   "note": "user 0 EMB sends tok_b[0] = the face stage-0 start token (no ss5 result write for user 0)"
+  },
+  "emb_t": 60,
+  "c8_ctxu_mu": [
+   0,
+   76,
+   72,
+   72
+  ],
+  "res_lat": 60,
+  "leaf_entries": 158,
+  "head_identity_window": [
+   1100,
+   3750
+  ],
+  "measured_frame1": {
+   "0": {
+    "tokens": 5,
+    "tok_s": 4089.4
+   },
+   "1": {
+    "tokens": 1,
+    "tok_s": 817.9
+   },
+   "2": {
+    "tokens": 1,
+    "tok_s": 817.9
+   },
+   "3": {
+    "tokens": 1,
+    "tok_s": 817.9
+   }
+  },
+  "compiled": [
+   {
+    "user": 0,
+    "tokens_per_frame": 5,
+    "tok_s": 4089.4
+   },
+   {
+    "user": 1,
+    "tokens_per_frame": 1,
+    "tok_s": 817.9
+   },
+   {
+    "user": 2,
+    "tokens_per_frame": 1,
+    "tok_s": 817.9
+   },
+   {
+    "user": 3,
+    "tokens_per_frame": 1,
+    "tok_s": 817.9
+   }
+  ]
+ },
+ "verdict": "PASS",
+ "fails": []
+}

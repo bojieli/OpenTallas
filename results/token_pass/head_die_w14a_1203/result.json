@@ -1,0 +1,133 @@
+{
+ "schema": "opentallas.head.die_level_run.v1",
+ "date": "2026-12-03",
+ "plan": {
+  "event": "head_rp21z20NF15f_r18w14a_1130",
+  "plan_sha256": "24ed59fea755d023de44bec76a3a61a2af34f73bb058298da4c9d63d9ffe5a56",
+  "sidecar_sha256": "b9272a9184e7eae540fbda1aea28d6bcb9439cbf9f908d7bf7ec184bf15cfeff"
+ },
+ "vehicle": {
+  "netlist": "gen.py rtl --clock-landing of the live W14a plan (RTL, not routed netlists); die top plus test-only START tree (head-start-provider form, plan f5c45f98ba84, NOT adopted); region clocks at planned phases (head_transport_depth --phases)",
+  "real": [
+   "every generated partition wrapper and relay",
+   "spine spo/spr",
+   "all chains, turns, stations",
+   "tile glue at plan parameters",
+   "tile tE3b4 with the real ROM bundle on released head.weight images"
+  ],
+  "substituted": [
+   "ctl leaf -> bench driver (x/go in hsf0 format)",
+   "serdes, mesh, host, lep0N leaves -> header stubs (outputs 0)",
+   "263 tile bundles -> measured view, LB 8421"
+  ],
+  "sha256": {
+   "die/s81_head_top.sv": "ab5b57df3a6bcb3691b5d4ffbb9785bffe128e9419f3433abe7849c87467acf7",
+   "die/die.f": "688146b99c0ea1948b645c8a52d08f70615694d32c389598d47a435c170bf6e7",
+   "die/tb.sv": "5e20407b0281ea027173a3858bf2ecf47f0e2858fecae3c5796d139a969d1623",
+   "die/bstub.sv": "01fcdbfff6d9ad874349551ce5139b01f3535026d0c87ad5093a6981a3f463da",
+   "die/ctl_core_drv.sv": "494c74822258b8aef86f73af0e846cf053c85f1b5c55fd9523fa38303aa899a5",
+   "tb5/start_stages.sv": "6cb0fd2e1ad5f831d84f0b2f555bedfee670f910af23e09fede81ce421f19432"
+  },
+  "hosts": "build/run epyc7 (die), epyc13 (calibration)"
+ },
+ "lb_calibration": {
+  "8420": "CAL_END real8429 view8428 delta1 mismatches3 checks1",
+  "8421": "CAL_END real8429 view8429 delta0 mismatches0 checks1",
+  "8422": "CAL_END real8429 view8430 delta-1 mismatches3 checks1"
+ },
+ "golden": {
+  "row": 21946,
+  "bits": "4173a558",
+  "go_to_result_cycles": 8857,
+  "positions": 2
+ },
+ "runs": {
+  "golden": {
+   "verdict": "PASS",
+   "results": [
+    "row21946 bits4173a558 flt0 go_to_result8857"
+   ],
+   "count_origins": 358,
+   "log_sha256": "b314db6ba670a67674f43dcd15b6d342ce681b7c020f9b3417fec2fe2bd41b67"
+  },
+  "boost_wrong_expected": {
+   "verdict": "FAIL",
+   "results": [
+    "row28167 bits7f000000 flt0 go_to_result8857"
+   ],
+   "count_origins": 358,
+   "log_sha256": "4c74509bd6912a25852d966e25a668c0e444533793d2e8c4c8ccb9c7bd4ab878"
+  },
+  "mut_data_late": {
+   "verdict": "FAIL",
+   "results": [
+    "row3352 bits413075de flt0 go_to_result8857"
+   ],
+   "count_origins": 358,
+   "log_sha256": "f9e12a833c54470a042066fea91a2c4b5885213e3abe76ac4ebac74c0740c31d"
+  },
+  "mut_lane_late": {
+   "verdict": "PASS",
+   "results": [
+    "row21946 bits4173a558 flt0 go_to_result8857"
+   ],
+   "count_origins": 358,
+   "log_sha256": "d6701348f449ea0c2689ca246105013bdf885fc489d08fdd54fc23c5be05a27d"
+  },
+  "mut_lane_swap": {
+   "verdict": "FAIL",
+   "results": [
+    "row21946 bits415570c2 flt0 go_to_result8857"
+   ],
+   "count_origins": 358,
+   "log_sha256": "f949a98bc17fe209ee8bbedacb5620f7e0d142c0798170e503df67130884ab41"
+  },
+  "mut_nostart": {
+   "verdict": "FAIL",
+   "results": [],
+   "count_origins": 0,
+   "log_sha256": "eefbb977423175a7bfc8c1540f4458b82577bef255824c379b224458e6c3a4f1"
+  },
+  "mut_off": {
+   "verdict": "PASS",
+   "results": [
+    "row21946 bits4173a558 flt0 go_to_result8857"
+   ],
+   "count_origins": 358,
+   "log_sha256": "80557b2de81050d65832e8fb4b37fd53620634fee8813dc955ade3bbfee38f7f"
+  },
+  "mut_xlat6": {
+   "verdict": "FAIL",
+   "results": [
+    "row3352 bits413075de flt0 go_to_result8857"
+   ],
+   "count_origins": 358,
+   "log_sha256": "0ec4e63066b569aa1be1cc00f9fd6e396ce8d6f07f1ad0e92ea6fc2d42594418"
+  },
+  "mut_xshift1": {
+   "verdict": "FAIL",
+   "results": [
+    "row3352 bits413075de flt0 go_to_result8857"
+   ],
+   "count_origins": 358,
+   "log_sha256": "0366db9998aea3202ea86110b832f39fc501eb64363e73a653ad27387c9c5533"
+  }
+ },
+ "controls_caught": [
+  "boost_wrong_expected",
+  "mut_data_late (+1 cycle on x data of the lane into tE3b4)",
+  "mut_lane_swap (two 16-b x lanes)",
+  "mut_xlat6 (ctl x start go+6 instead of go+5)",
+  "mut_xshift1 (x slice index)",
+  "mut_nostart (no START provider = the live top as composed: 0 count origins, no result)"
+ ],
+ "controls_not_caught": [
+  "mut_lane_late: one extra register on the WHOLE lane chE3_b5 (go with data) passes bit-exact at the same 8857 cycles: that lane is off the critical path; this run does not check lane depths (head_transport_depth does)"
+ ],
+ "limits": [
+  "not a routed-netlist or LEC run",
+  "stubbed leaves: SerDes/KP4, mesh rank merge, host, lep/MU, ctl issue/final compare not exercised",
+  "START tree is not part of the adopted plan",
+  "go_to_result 8857 vs 8780 (10-28, other die plan) not decomposed against plan-added cycles"
+ ]
+}

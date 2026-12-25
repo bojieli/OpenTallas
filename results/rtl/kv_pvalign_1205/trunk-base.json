@@ -1,0 +1,58 @@
+{
+  "p0-gold": {
+    "count": 64,
+    "shift": 0,
+    "computed_fix_shift": 99,
+    "wrong_edges": 0,
+    "wrong_values": 0
+  },
+  "p0-asbuilt": {
+    "count": 60,
+    "shift": 0,
+    "computed_fix_shift": 99,
+    "wrong_edges": 4,
+    "wrong_values": 28
+  },
+  "p0-bound": {
+    "count": 42,
+    "shift": 81,
+    "computed_fix_shift": 99,
+    "wrong_edges": 42,
+    "wrong_values": 32
+  },
+  "p0-balanced": {
+    "count": 64,
+    "shift": 99,
+    "computed_fix_shift": 99,
+    "wrong_edges": 0,
+    "wrong_values": 0
+  },
+  "p1-gold": {
+    "count": 64,
+    "shift": 0,
+    "computed_fix_shift": 94,
+    "wrong_edges": 0,
+    "wrong_values": 0
+  },
+  "p1-asbuilt": {
+    "count": 60,
+    "shift": 0,
+    "computed_fix_shift": 94,
+    "wrong_edges": 4,
+    "wrong_values": 28
+  },
+  "p1-bound": {
+    "count": 46,
+    "shift": 78,
+    "computed_fix_shift": 94,
+    "wrong_edges": 34,
+    "wrong_values": 38
+  },
+  "p1-balanced": {
+    "count": 64,
+    "shift": 94,
+    "computed_fix_shift": 94,
+    "wrong_edges": 0,
+    "wrong_values": 0
+  }
+}

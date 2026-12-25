@@ -1,0 +1,45 @@
+{
+ "schema": "opentallas.core_clock_contract.v1",
+ "view_lib_sha256": "7a7d904fd33fd3b8ad64c813a7f55e322b81d7db7effa5f03fd83646eb9cbae9",
+ "signed": true,
+ "signoff_verdict": "SIGNED",
+ "signoff_source": "signoff.json sha256 7166327256d27ab6557fe363747b83dcb9c1969dbb23494c32e3c49403286b00",
+ "pins": {
+  "ck_k": {
+   "tt": {
+    "mean_ps": 259.4,
+    "n": 2784,
+    "min_ps": 243.4,
+    "max_ps": 275.1,
+    "basis": "pin_register_mean",
+    "source": "ck_insertion.py --routed --raw-source on signed 6_final.odb sha256 394a4bcc32e74b0ed852ef8bfa7f1c74c9f1edbe90b1691e82ad9a7ce7ab55f3 + 6_final.spef sha256 aa375039ba31f3f713ca1901a91deed6e6f47d158f8c377fb14e4ff3f45caad5; receipt clock_pin_measurement.json; clock pin ck_k, corner tt"
+   },
+   "ff": {
+    "mean_ps": 200.8,
+    "n": 2784,
+    "min_ps": 186.7,
+    "max_ps": 216.3,
+    "basis": "pin_register_mean",
+    "source": "ck_insertion.py --routed --raw-source on signed 6_final.odb sha256 394a4bcc32e74b0ed852ef8bfa7f1c74c9f1edbe90b1691e82ad9a7ce7ab55f3 + 6_final.spef sha256 aa375039ba31f3f713ca1901a91deed6e6f47d158f8c377fb14e4ff3f45caad5; receipt clock_pin_measurement.json; clock pin ck_k, corner ff"
+   }
+  },
+  "ck_n": {
+   "tt": {
+    "mean_ps": 261.7,
+    "n": 2790,
+    "min_ps": 249.4,
+    "max_ps": 278.7,
+    "basis": "pin_register_mean",
+    "source": "ck_insertion.py --routed --raw-source on signed 6_final.odb sha256 394a4bcc32e74b0ed852ef8bfa7f1c74c9f1edbe90b1691e82ad9a7ce7ab55f3 + 6_final.spef sha256 aa375039ba31f3f713ca1901a91deed6e6f47d158f8c377fb14e4ff3f45caad5; receipt clock_pin_measurement.json; clock pin ck_n, corner tt"
+   },
+   "ff": {
+    "mean_ps": 202.9,
+    "n": 2790,
+    "min_ps": 191.2,
+    "max_ps": 219.1,
+    "basis": "pin_register_mean",
+    "source": "ck_insertion.py --routed --raw-source on signed 6_final.odb sha256 394a4bcc32e74b0ed852ef8bfa7f1c74c9f1edbe90b1691e82ad9a7ce7ab55f3 + 6_final.spef sha256 aa375039ba31f3f713ca1901a91deed6e6f47d158f8c377fb14e4ff3f45caad5; receipt clock_pin_measurement.json; clock pin ck_n, corner ff"
+   }
+  }
+ }
+}

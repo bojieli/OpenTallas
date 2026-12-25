@@ -1,0 +1,11 @@
+{
+ "module": "kv_cland_w113_ns_541f9_f17280",
+ "plan_type": "private_cland_child",
+ "boundary_role": {
+  "clk": "clk",
+  "fclk": "clk",
+  "rst_n": "reset",
+  "t_rst_n": "reset",
+  "rst_xn": "reset"
+ }
+}

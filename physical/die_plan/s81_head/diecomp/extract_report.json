@@ -1,0 +1,280 @@
+{
+ "plan": "/srv/opentallas-scratch2/claude/kw45/snap_s81_head/s81_head_r18w14a_1130/physical/die_plan/s81_head/prep/NF15f/prep_r18w14a_int_1130/source_plan.json",
+ "plan_sha256": "24ed59fea755d023de44bec76a3a61a2af34f73bb058298da4c9d63d9ffe5a56",
+ "views": {
+  "hd_tile": {
+   "lef": "/srv/opentallas-scratch2/claude/autopilot/closed/s81_head/hd_tile__2dd0d8c9fd/base/ot_s81hd_tile_p.lef",
+   "why": "signal pins 1132/1132"
+  },
+  "hd_turn_a": {
+   "lef": "/srv/opentallas-scratch2/claude/autopilot/closed/s81_head/hd_turn_a__6d2e187f0d/base/ot_s81hd_turn_a.lef",
+   "why": "signal pins 1132/1132"
+  },
+  "hd_turn_b": {
+   "lef": "/srv/opentallas-scratch2/claude/autopilot/closed/s81_head/hd_turn_b__6d2e187f0d/base/ot_s81hd_turn_b.lef",
+   "why": "signal pins 1132/1132"
+  },
+  "hd_spn": {
+   "lef": null,
+   "why": "no LEF of this module on this host"
+  },
+  "hd_spn_end": {
+   "lef": "/srv/opentallas-scratch2/claude/autopilot/closed/s81_head/hd_spn_end__6d2e187f0d/base/ot_s81hd_spn_end_strip.lef",
+   "why": "signal pins 5026/5026"
+  },
+  "hd_serdes": {
+   "lef": null,
+   "why": "no LEF of this module on this host"
+  },
+  "hd_st_turn": {
+   "lef": null,
+   "why": "no LEF of this module on this host"
+  },
+  "hd_st_str": {
+   "lef": "/srv/opentallas-scratch2/claude/autopilot/closed/s81_head/hd_st_str__6d2e187f0d/base/ot_s81hd_st_str.lef",
+   "why": "signal pins 2056/2056"
+  },
+  "hd_st_n4": {
+   "lef": null,
+   "why": "no LEF of this module on this host"
+  },
+  "hd_st_m": {
+   "lef": "/srv/opentallas-scratch2/claude/autopilot/closed/s81_head/hd_st_m__6d2e187f0d/base/ot_s81hd_st_m.lef",
+   "why": "signal pins 260/260"
+  },
+  "hd_st_k5": {
+   "lef": null,
+   "why": "no LEF of this module on this host"
+  },
+  "hd_mesh": {
+   "lef": null,
+   "why": "no LEF of this module on this host"
+  },
+  "hd_lep0N_w": {
+   "lef": null,
+   "why": "no LEF of this module on this host"
+  },
+  "hd_lep0N": {
+   "lef": null,
+   "why": "no LEF of this module on this host"
+  },
+  "hd_ctl": {
+   "lef": "/srv/opentallas-scratch2/claude/autopilot/closed/s81_head/hd_ctl__6d2e187f0d/base/ot_s81hd_ctl.lef",
+   "why": "signal pins 4382/4382"
+  },
+  "hd_st_n3_transit": {
+   "lef": "/srv/opentallas-scratch2/claude/autopilot/closed/s81_head/hd_st_n3_transit__6d2e187f0d/base/ot_s81hd_st_n3_transit.lef",
+   "why": "signal pins 2056/2056"
+  },
+  "hd_st_n3_turn": {
+   "lef": null,
+   "why": "no LEF of this module on this host"
+  },
+  "hd_spn_wshim_rx": {
+   "lef": "/srv/opentallas-scratch2/claude/autopilot/closed/s81_head/hd_spn_wshim_rx__2dd0d8c9fd/base/ot_s81hd_spn_wshim_rx.lef",
+   "why": "signal pins 1132/1132"
+  },
+  "hd_spn_wshim_tx": {
+   "lef": "/srv/opentallas-scratch2/claude/autopilot/closed/s81_head/hd_spn_wshim_tx__2dd0d8c9fd/base/ot_s81hd_spn_wshim_tx.lef",
+   "why": "signal pins 1132/1132"
+  },
+  "hd_spn_eshim_rx": {
+   "lef": null,
+   "why": "no LEF of this module on this host"
+  },
+  "hd_spn_eshim_tx": {
+   "lef": null,
+   "why": "no LEF of this module on this host"
+  },
+  "hd_ctl_n": {
+   "lef": "/srv/opentallas-scratch2/claude/autopilot/closed/s81_head/hd_ctl_n__6d2e187f0d/base/ot_s81hd_ctl_nstrip.lef",
+   "why": "signal pins 2246/2246"
+  },
+  "hd_ctl_e": {
+   "lef": "/srv/opentallas-scratch2/claude/autopilot/closed/s81_head/hd_ctl_e__6d2e187f0d/base/ot_s81hd_ctl_estrip.lef",
+   "why": "signal pins 260/260"
+  },
+  "hd_host_n": {
+   "lef": null,
+   "why": "no LEF of this module on this host"
+  },
+  "hd_mesh_e": {
+   "lef": "/srv/opentallas-scratch2/claude/autopilot/closed/s81_head/hd_mesh_e__6d2e187f0d/base/ot_s81hd_mesh_estrip.lef",
+   "why": "signal pins 260/260"
+  },
+  "hd_host_e": {
+   "lef": null,
+   "why": "no LEF of this module on this host"
+  },
+  "hd_host_w": {
+   "lef": null,
+   "why": "no LEF of this module on this host"
+  }
+ },
+ "types_view_backed": 13,
+ "input_sha": "84bb950e73d1a7abd587e34a93f11651975c03f3777868d6369f08ba0da45f6a",
+ "unbound_ports": 0,
+ "floorplan_tree": {
+  "instance_tokens": 359,
+  "gaps": 57,
+  "free_offset_instances": 0
+ },
+ "floorplan_origin_mismatch": 0,
+ "pin_windows": {
+  "distinct_ends": 354,
+  "anchors": 54,
+  "overrides": 20,
+  "propagated": 280,
+  "propagation_conflicts": 0
+ },
+ "orientation": {
+  "instances_with_ports": 290,
+  "reproduced": 289,
+  "ft_only_seeded": 39
+ },
+ "routes": {
+  "lanes": 334,
+  "reproduced": 334,
+  "why_not": {},
+  "seeded": [],
+  "live_orient_without_pin_anchors": 334,
+  "floorplan_only_computed_orient_no_anchors": 334,
+  "orient_reproduced_floorplan_only": 284
+ },
+ "slot_conflicts": [],
+ "stations": {
+  "ft_slots": 53,
+  "reproduced_by_distance": 43,
+  "seeded": 10
+ },
+ "landing_pass": {
+  "carried_before": 27699,
+  "carried_after": 8022,
+  "keys_still_carried": [
+   "input_pin_cycles",
+   "start_tree"
+  ],
+  "lock_leaf_fields": 447
+ },
+ "reserved_sites_pass": {
+  "hd_tile": {
+   "stored": 6519,
+   "derived": 1293,
+   "exact": 1166,
+   "keep": 5353,
+   "drop": 127
+  },
+  "hd_serdes": {
+   "stored": 283,
+   "derived": 177,
+   "exact": 88,
+   "keep": 195,
+   "drop": 89,
+   "stays_carried": true
+  },
+  "hd_mesh": {
+   "stored": 298,
+   "derived": 298,
+   "exact": 287,
+   "keep": 11,
+   "drop": 11
+  },
+  "hd_lep0N_w": {
+   "stored": 106,
+   "derived": 100,
+   "exact": 50,
+   "keep": 56,
+   "drop": 50,
+   "stays_carried": true
+  },
+  "hd_lep0N": {
+   "stored": 303,
+   "derived": 213,
+   "exact": 134,
+   "keep": 169,
+   "drop": 79
+  },
+  "hd_spn_wshim_rx": {
+   "stored": 180,
+   "derived": 180,
+   "exact": 180,
+   "keep": 0,
+   "drop": 0
+  },
+  "hd_host_e": {
+   "stored": 46,
+   "derived": 46,
+   "exact": 46,
+   "keep": 0,
+   "drop": 0
+  },
+  "hd_host_w": {
+   "stored": 112,
+   "derived": 100,
+   "exact": 0,
+   "keep": 112,
+   "drop": 100,
+   "stays_carried": true
+  }
+ },
+ "seed_groups": {
+  "G00_labels": {
+   "carry_leaf_fields": 0,
+   "slot_names": 139,
+   "port_ids": 42
+  },
+  "G01_reserved_sites": {
+   "carry_leaf_fields": 24907
+  },
+  "G02_landing_network": {
+   "carry_leaf_fields": 8022
+  },
+  "G03_relay_sites": {
+   "carry_leaf_fields": 9690
+  },
+  "G04_landing_contract": {
+   "carry_leaf_fields": 9757
+  },
+  "G05_landing_local_resets": {
+   "carry_leaf_fields": 5504
+  },
+  "G06_landing_stage_seats": {
+   "carry_leaf_fields": 2861
+  },
+  "G07_reset_count_straps": {
+   "carry_leaf_fields": 2352
+  },
+  "G08_clock_taps": {
+   "carry_leaf_fields": 1943
+  },
+  "G09_tap_offset": {
+   "carry_leaf_fields": 1128
+  },
+  "G10_tap_window": {
+   "carry_leaf_fields": 1023
+  },
+  "G11_placement": {
+   "carry_leaf_fields": 906,
+   "floorplan_tokens": 416,
+   "core_place": 1466,
+   "content_place": 8,
+   "orient": 40
+  },
+  "G12_pin_windows": {
+   "carry_leaf_fields": 188,
+   "pin_anchors": 54,
+   "pin_overrides": 20
+  },
+  "G13_other": {
+   "carry_leaf_fields": 422
+  },
+  "G14_routes": {
+   "carry_leaf_fields": 0
+  },
+  "G15_stations": {
+   "carry_leaf_fields": 0,
+   "stations": 10
+  }
+ },
+ "seed_carry_leaf_fields": 68703
+}

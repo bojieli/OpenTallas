@@ -1,0 +1,230 @@
+# Tier 1 CI: only what is demonstrably green on a bare checkout, and only what
+# fits in a runner's memory.
+#
+# MEMORY BUDGET. A GitHub-hosted ubuntu-latest runner has ~7 GB of RAM. Every job
+# here was measured with /usr/bin/time -v on the same commit, peak RSS:
+#
+#     tests/sim                   1.29 GB   <- the largest thing in this file
+#     make check-figures          0.54 GB
+#     tests/abi3                  0.13 GB
+#     make iso-node               0.07 GB
+#     tests/qwen3                 0.05 GB
+#     make check-chip-architecture 0.01 GB
+#
+# Nothing here comes within 5x of the limit. That is deliberate: the suites left
+# out are not merely slow, they are physically unable to run on a hosted runner.
+# tests/runtime/test_abi3_cycle.py alone was measured at 72-84 GB RSS and has
+# been OOM-killed repeatedly on a 250 GB machine. Never add a job to this file
+# without measuring its peak RSS first.
+#
+# This repository's full test suite is 7,445 tests, and some evidence campaigns
+# take hours (several artifacts record verification_wall_seconds near 16,500 s
+# per store). None of that belongs on a pull request. What belongs here is the
+# set of checks that (a) need nothing but Python and numpy, (b) run in seconds,
+# and (c) pass at HEAD today -- so that a red badge always means a real
+# regression rather than a known gap.
+#
+# Deliberately NOT in tier 1, and why:
+#   * tests/runtime  -- reports 64 failures as a group and 10 per-file. The gap
+#                       is MEMORY, not test pollution: test_abi3_cycle.py alone
+#                       grows past 70 GB RSS and a group run gets OOM-killed
+#                       (measured: rc=137, anon-rss 72 GB, zero failures
+#                       recorded before the kill). A GitHub runner has ~7 GB, so
+#                       this group cannot run there at all until the memory
+#                       footprint is fixed -- per-file invocation, pytest-forked,
+#                       or an explicit cap.
+#   * tests/compiler -- 67 failures at HEAD, dominated by source-currency drift
+#                       (64 of 96 pinning artifacts have drifted). A backlog,
+#                       not a regression.
+#   * RTL / ORFS     -- need pinned Verilator, Icarus, Yosys, OpenROAD and a
+#                       PDK. See docs/REPRODUCIBILITY.md tiers 2 and 3.
+#   * the gate board -- runs here for its OUTPUT, not its exit code: it exits 1
+#                       by design while any terminal gate fails, and 3 of 4 do.
+#   * tools/die_plan, tools/fleet, tools/autopilot
+#                    -- NOT RUN HERE, and until 12-16 their absence was not in this
+#                       list at all, which is why nobody priced it: "CI is green"
+#                       has never been evidence for those three directories, and
+#                       essentially every pull request opened against this repo on
+#                       12-16 lives in them.  pyproject's testpaths = ["tests"]
+#                       hides it a second time, so a bare `pytest` misses them too.
+#                       They are gated only by tools/fleet/ot-push-main, which runs
+#                       the sibling test_<stem>*.py of each changed file -- so a
+#                       module whose tests do not share its stem, and any change to
+#                       this file or to pyproject.toml, is selected by NOTHING.
+#                       Measured on f691df88af0, sharded by test file:
+#                         tools/fleet      3,009 tests,    12 failed,  146 s, 0.68 GB
+#                         tools/autopilot  5,694 tests,   240 failed,  137 s, 1.01 GB
+#                         tools/die_plan  19,963 tests,   265 failed + 64 errors,
+#                                          1,385 s longest shard of 16, 5.53 GB peak
+#                       Being added in sequence (PY-FLOOR-1 is step 0 of that work).
+#                       Two prerequisites, both measured, before die_plan can join:
+#                         - ONE test, test_core_infra_a0_optin.py::
+#                           test_iv_default_outputs_byte_identical_to_base, peaks at
+#                           5.61 GB of the 5.62 GB shard total (next heaviest FILE of
+#                           150: 0.43 GB).  It greps every JSON blob of a historical
+#                           commit.  On a shallow checkout it SKIPS SILENTLY instead,
+#                           so neither the memory nor the coverage ever shows up.
+#                         - 362 die_plan test files decide privately, through which()
+#                           guards, whether they run.  A skip is acceptable only when
+#                           the run says out loud how many it skipped and why.
+#
+# When the runtime isolation bug is fixed, add tests/runtime as its own job.
+
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  evidence-checks:
+    name: Evidence checks (no EDA tools)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install runtime dependency
+        run: python -m pip install --upgrade pip 'numpy>=1.23'
+
+      # Each of these regenerates an artifact and compares it against the
+      # committed copy, so a drifted commit fails here rather than in review.
+      - name: Specification consistency
+        run: make spec-check
+
+      - name: Prose figures match their artifacts
+        run: make check-figures
+
+      - name: Final-number readiness report matches current evidence
+        run: make check-final-number-readiness
+
+      - name: Evidence grades
+        run: make check-evidence-grades
+
+      - name: Chip architecture report is current
+        run: make check-chip-architecture
+
+      - name: S81 frame schedules are source-fresh and frame plan files regenerate
+        run: make check-s81-frames
+
+      # The regenerating targets must leave the tree byte-identical. This is the
+      # property the whole evidence chain rests on: if analytical artifacts stop
+      # reproducing, every figure quoting them becomes unverifiable.
+      - name: Analytical artifacts regenerate byte-identically
+        run: |
+          make model-traffic
+          make iso-node
+          if [ -n "$(git status --porcelain)" ]; then
+            echo "::error::regeneration changed tracked files -- artifacts are not deterministic"
+            git status --porcelain
+            git --no-pager diff --stat
+            exit 1
+          fi
+          echo "tree clean after regeneration"
+
+  fast-tests:
+    name: Fast test groups
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install test dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -e '.[test]'
+
+      # PY-FLOOR-1 (12-16): the declared Python floor must be TRUE, not assumed.  This checks that every
+      # python-version pin in this file agrees with pyproject's requires-python, and that every tracked *.py
+      # under the roots below parses with the interpreter pinned above -- reporting the COUNT it examined and
+      # failing on zero or unreadable input.  Measured at f691df88af0: 16,166 files in 15 s, and on the old
+      # 3.10 pin it named 10 files that need a >=3.12 parser (PEP 701), 9 of which made tools/die_plan
+      # uncollectable.  Its own tests run with it, because a guard assertion is not verified until it has
+      # been seen to fail.
+      - name: Python floor (pins agree with requires-python; every tracked .py parses)
+        run: |
+          python -m pytest tools/test_python_floor_check.py -q --tb=short
+          python3 -I tools/python_floor_check.py
+
+      # Measured at b0f92a9: 3 s, 1 s, 42 s, zero failures. Tests needing an
+      # absent EDA tool skip rather than fail.
+      - name: tests/abi3
+        run: PYTHONPATH=. python -m pytest tests/abi3 -q --tb=short
+
+      - name: tests/qwen3
+        run: PYTHONPATH=. python -m pytest tests/qwen3 -q --tb=short
+
+      - name: tests/sim
+        run: PYTHONPATH=. python -m pytest tests/sim -q --tb=short
+
+  repo-size-guard:
+    name: Repo size guard (no new large or generated files)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      # Trees and commits only (blob:none); the guard reads blob sizes with cat-file --batch-check, which fetches
+      # just the changed blobs. tools/repo_size_guard.py and tools/repo_size_allowlist.txt (REPO-STATE-1 11-14).
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          filter: blob:none
+      # WARN-ONLY (COORD 11-14: no procedural gates): reports, never fails the build.
+      - name: New files over 5 MB / generated types outside the allowlist
+        continue-on-error: true
+        env:
+          BEFORE: ${{ github.event.before }}
+          BASE: ${{ github.event.pull_request.base.sha }}
+        run: |
+          base="${BASE:-$BEFORE}"
+          if [ -z "$base" ] || [ "$base" = 0000000000000000000000000000000000000000 ] || ! git cat-file -e "$base^{commit}" 2>/dev/null; then
+            base=$(git rev-parse HEAD~1)
+          fi
+          python3 -I tools/repo_size_guard.py --range "$base...HEAD"   # three dots: changes since the merge base only
+
+  gate-board:
+    name: Gate board (informational)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      # No dependency install: the board is pure standard library, by design.
+      # It exits 1 while terminal gates fail, which is the honest state of the
+      # program rather than a build break -- so its status is surfaced in the
+      # summary and does not fail the job.
+      - name: Print the 19-rung board
+        run: |
+          set +e
+          PYTHONPATH=. python tools/check_redesign_gates.py | tee "$RUNNER_TEMP/board.txt"
+          status=${PIPESTATUS[0]}
+          {
+            echo '### Gate board'
+            echo
+            echo '```'
+            tail -n 25 "$RUNNER_TEMP/board.txt"
+            echo '```'
+            echo
+            echo "Exit status: ${status} (1 is expected while any terminal gate fails)."
+          } >> "$GITHUB_STEP_SUMMARY"
+          exit 0

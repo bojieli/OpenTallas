@@ -1,0 +1,15 @@
+# type max_hops   reason (KV-AREA-C1 gate C4; open die-plan defects)
+kv3_hgi 2   # 406-416 um, present before the x stretch (hgstrip base); no C4 row touches hgi
+kv3_hgi_v1__cl141fc26e 2   # 406-416 um, present before the x stretch (hgstrip base); no C4 row touches hgi
+kv3_hgi_v1__cl42bc8b12 2   # 406-416 um, present before the x stretch (hgstrip base); no C4 row touches hgi
+kv3_hgi_v2__cl2862d491 3   # 406-416 um, present before the x stretch (hgstrip base); no C4 row touches hgi
+kv3_hgi_v2__cle0015330 2   # 406-416 um, present before the x stretch (hgstrip base); no C4 row touches hgi
+kv3_hgi_v3 2   # 406-416 um, present before the x stretch (hgstrip base); no C4 row touches hgi
+kv3_hgi_v4 2   # 406-416 um, present before the x stretch (hgstrip base); no C4 row touches hgi
+kv3_hgi_v6 1   # 406-416 um, present before the x stretch (hgstrip base); no C4 row touches hgi
+kv3_pv 999   # KV-AREA skip form: old core layout, not buildable from C5
+kv3_pv_v1 999   # KV-AREA skip form: old core layout, not buildable from C5
+kv3_pv_v4e 999   # KV-AREA skip form: old core layout, not buildable from C5
+kv3_pv_v5e 999   # KV-AREA skip form: old core layout, not buildable from C5
+kv3_pv_v5ne 999   # KV-AREA skip form: old core layout, not buildable from C5
+kv3_pv_v6e 999   # KV-AREA skip form: old core layout, not buildable from C5

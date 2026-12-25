@@ -1,0 +1,277 @@
+{
+ "landing": {
+  "crossings": 427,
+  "regions": 327,
+  "edges": 1749,
+  "settle_locked": 88,
+  "settle_compose_floor": 334
+ },
+ "reserved_sites": {
+  "types": 5,
+  "derived": 2030,
+  "seed_keep": 5533,
+  "seed_drop": 217
+ },
+ "input_sha": "84bb950e73d1a7abd587e34a93f11651975c03f3777868d6369f08ba0da45f6a",
+ "categories": {
+  "id straps": {
+   "carried": 1093,
+   "computed": 528
+  },
+  "lane latency": {
+   "carried": 1064,
+   "computed": 1935
+  },
+  "station counts": {
+   "carried": 258,
+   "seeded": 10,
+   "computed": 22
+  },
+  "core placement inside types": {
+   "restated": 1511,
+   "seeded": 1474,
+   "carried": 9813
+  },
+  "clock": {
+   "carried": 81424,
+   "computed": 63,
+   "restated": 4
+  },
+  "reset": {
+   "computed": 27,
+   "carried": 1159,
+   "restated": 6
+  },
+  "PG": {
+   "computed": 6,
+   "carried": 248
+  },
+  "budgets": {
+   "carried": 8,
+   "computed": 6
+  },
+  "partition placement": {
+   "seeded": 400,
+   "computed": 354,
+   "carried": 220,
+   "restated": 718
+  },
+  "port set": {
+   "restated": 1316,
+   "carried": 175,
+   "seeded": 226,
+   "computed": 4061
+  },
+  "lane routes": {
+   "restated": 346,
+   "seeded": 42,
+   "carried": 69,
+   "computed": 292
+  },
+  "other": {
+   "restated": 69,
+   "computed": 63,
+   "carried": 308
+  }
+ },
+ "unreproduced": {},
+ "extra_fields": 0,
+ "extra_sample": [],
+ "lanes": {
+  "lanes": 334,
+  "distance_stations_no_carry": {
+   "route": 334,
+   "stations": 280,
+   "latency": 5,
+   "boundary_plus_stations": 280
+  },
+  "plus_station_seeds": {
+   "route": 334,
+   "stations": 313,
+   "latency": 5,
+   "boundary_plus_stations": 313
+  },
+  "plus_fixed_cycles": {
+   "route": 334,
+   "stations": 313,
+   "latency": 7,
+   "boundary_plus_stations": 313
+  },
+  "compile0": {
+   "route": 334,
+   "stations": 334,
+   "latency": 334,
+   "boundary_plus_stations": 334
+  }
+ },
+ "e0": {
+  "without_carry": {
+   "hd_ctl": [
+    "clock",
+    "port_latency"
+   ],
+   "hd_ctl_e": [
+    "clock",
+    "ft_stations",
+    "port_latency"
+   ],
+   "hd_ctl_n": [
+    "clock",
+    "ft_stations",
+    "port_latency"
+   ],
+   "hd_host_e": [
+    "clock",
+    "port_latency"
+   ],
+   "hd_host_n": [
+    "clock",
+    "ft_stations",
+    "port_latency"
+   ],
+   "hd_host_w": [
+    "clock",
+    "port_latency"
+   ],
+   "hd_lep0N": [
+    "clock",
+    "port_latency"
+   ],
+   "hd_lep0N_w": [
+    "clock",
+    "port_latency"
+   ],
+   "hd_mesh": [
+    "clock",
+    "port_latency"
+   ],
+   "hd_mesh_e": [
+    "clock",
+    "ft_stations",
+    "port_latency"
+   ],
+   "hd_serdes": [
+    "clock",
+    "port_latency"
+   ],
+   "hd_spn": [
+    "clock",
+    "port_latency"
+   ],
+   "hd_spn_end": [
+    "clock",
+    "port_latency"
+   ],
+   "hd_spn_eshim_rx": [
+    "clock",
+    "port_latency"
+   ],
+   "hd_spn_eshim_tx": [
+    "clock",
+    "port_latency"
+   ],
+   "hd_spn_wshim_rx": [
+    "clock",
+    "port_latency"
+   ],
+   "hd_spn_wshim_tx": [
+    "clock",
+    "port_latency"
+   ],
+   "hd_st_k5": [
+    "clock",
+    "ft_stations",
+    "port_latency"
+   ],
+   "hd_st_m": [
+    "clock",
+    "ft_stations",
+    "port_latency"
+   ],
+   "hd_st_n3_transit": [
+    "clock",
+    "port_latency"
+   ],
+   "hd_st_n3_turn": [
+    "clock",
+    "ft_stations",
+    "port_latency"
+   ],
+   "hd_st_n4": [
+    "clock",
+    "ft_stations",
+    "port_latency"
+   ],
+   "hd_st_str": [
+    "clock",
+    "port_latency"
+   ],
+   "hd_st_turn": [
+    "clock",
+    "ft_stations",
+    "port_latency"
+   ],
+   "hd_tile": [
+    "pins",
+    "clock",
+    "port_latency"
+   ],
+   "hd_turn_a": [
+    "clock",
+    "port_latency"
+   ],
+   "hd_turn_b": [
+    "clock",
+    "port_latency"
+   ]
+  },
+  "compile0": {
+   "hd_ctl": [],
+   "hd_ctl_e": [],
+   "hd_ctl_n": [],
+   "hd_host_e": [],
+   "hd_host_n": [],
+   "hd_host_w": [],
+   "hd_lep0N": [],
+   "hd_lep0N_w": [],
+   "hd_mesh": [],
+   "hd_mesh_e": [],
+   "hd_serdes": [],
+   "hd_spn": [],
+   "hd_spn_end": [],
+   "hd_spn_eshim_rx": [],
+   "hd_spn_eshim_tx": [],
+   "hd_spn_wshim_rx": [],
+   "hd_spn_wshim_tx": [],
+   "hd_st_k5": [],
+   "hd_st_m": [],
+   "hd_st_n3_transit": [],
+   "hd_st_n3_turn": [],
+   "hd_st_n4": [],
+   "hd_st_str": [],
+   "hd_st_turn": [],
+   "hd_tile": [],
+   "hd_turn_a": [],
+   "hd_turn_b": []
+  }
+ },
+ "seed_counts": {
+  "floorplan_instance_tokens": 359,
+  "floorplan_gaps": 57,
+  "floorplan_free_offsets": 0,
+  "pin_anchors": 54,
+  "pin_overrides": 20,
+  "orient": 40,
+  "routes": 0,
+  "port_ids": 42,
+  "slot_names": 139,
+  "stations": 10,
+  "core_place_insts": 246,
+  "reserved_keep": 5533,
+  "reserved_drop": 217,
+  "carry_ops": 1917,
+  "carry_leaf_fields": 46301
+ },
+ "validate": [],
+ "validate_live": []
+}

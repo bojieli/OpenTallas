@@ -1,0 +1,7 @@
+MUTATION NOSTART
+- /srv/opentallas-scratch2/claude/HEAD-FULL-DIE/FUNC/die/tb.sv:5: Verilog $finish
+TB_DONE cyc 24001
+DIE_SPINE FAIL results0 of2 bad0
+- S i m u l a t i o n   R e p o r t: Verilator 5.050 2026-07-01
+- Verilator: $finish at 48us; walltime 1399.784 s; speed 34.292 ns/s
+- Verilator: cpu 1144.214 s on 1 threads; allocated 34 MB

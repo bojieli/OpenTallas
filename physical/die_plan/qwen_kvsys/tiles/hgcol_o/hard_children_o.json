@@ -1,0 +1,41 @@
+{
+ "module": "kv3_hgcol_o",
+ "outline_um": [
+  319.68,
+  1520.64
+ ],
+ "children": {
+  "kv3_head_eighth_e1": "physical/die_plan/qwen_kvsys/hgclk_1030/views/kv3_head_eighth_e1",
+  "kv3_head_eighth_e5": "physical/die_plan/qwen_kvsys/hgclk_1030/views/kv3_head_eighth_e5"
+ },
+ "blocks": [
+  {
+   "inst": "u_e1",
+   "master": "kv3_head_eighth_e1",
+   "x": 77.76,
+   "y": 17.28,
+   "orient": "MX"
+  },
+  {
+   "inst": "u_e3",
+   "master": "kv3_head_eighth_e1",
+   "x": 77.76,
+   "y": 336.96,
+   "orient": "R0"
+  },
+  {
+   "inst": "u_e5",
+   "master": "kv3_head_eighth_e5",
+   "x": 43.2,
+   "y": 639.36,
+   "orient": "R0"
+  },
+  {
+   "inst": "u_e7",
+   "master": "kv3_head_eighth_e5",
+   "x": 43.2,
+   "y": 915.84,
+   "orient": "R0"
+  }
+ ]
+}

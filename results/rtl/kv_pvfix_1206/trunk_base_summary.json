@@ -1,0 +1,134 @@
+{
+  "p0-gold": {
+    "count": 64,
+    "shift": 0,
+    "computed_fix_shift": 99,
+    "wrong_edges": 0,
+    "wrong_values": 0,
+    "pass": false
+  },
+  "p0-bound": {
+    "count": 42,
+    "shift": 81,
+    "computed_fix_shift": 99,
+    "wrong_edges": 42,
+    "wrong_values": 32,
+    "pass": false
+  },
+  "p0-balanced": {
+    "count": 64,
+    "shift": 99,
+    "computed_fix_shift": 99,
+    "wrong_edges": 0,
+    "wrong_values": 0,
+    "pass": true,
+    "pad_bits": 453308,
+    "max_pad": 99
+  },
+  "p0-balanced_ctl": {
+    "count": 64,
+    "shift": 99,
+    "computed_fix_shift": 99,
+    "wrong_edges": 0,
+    "wrong_values": 0,
+    "pass": true,
+    "pad_bits": 11964,
+    "max_pad": 99,
+    "held_y": {
+      "held_y_bits": 16384,
+      "min_early": 0,
+      "max_early": 56,
+      "pad_bits_avoided": 441344
+    }
+  },
+  "p0-balanced_ctl_nc_s": {
+    "count": 64,
+    "shift": 99,
+    "computed_fix_shift": 99,
+    "wrong_edges": 0,
+    "wrong_values": 4,
+    "pass": false
+  },
+  "p0-balanced_ctl_nc_a": {
+    "count": 62,
+    "shift": 98,
+    "computed_fix_shift": 99,
+    "wrong_edges": 6,
+    "wrong_values": 60,
+    "pass": false
+  },
+  "p0-balanced_ctl_nc_nohold": {
+    "count": 64,
+    "shift": 99,
+    "computed_fix_shift": 99,
+    "wrong_edges": 0,
+    "wrong_values": 62,
+    "pass": false
+  },
+  "p1-gold": {
+    "count": 64,
+    "shift": 0,
+    "computed_fix_shift": 94,
+    "wrong_edges": 0,
+    "wrong_values": 0,
+    "pass": false
+  },
+  "p1-bound": {
+    "count": 46,
+    "shift": 78,
+    "computed_fix_shift": 94,
+    "wrong_edges": 34,
+    "wrong_values": 38,
+    "pass": false
+  },
+  "p1-balanced": {
+    "count": 64,
+    "shift": 94,
+    "computed_fix_shift": 94,
+    "wrong_edges": 0,
+    "wrong_values": 0,
+    "pass": true,
+    "pad_bits": 372180,
+    "max_pad": 94
+  },
+  "p1-balanced_ctl": {
+    "count": 64,
+    "shift": 94,
+    "computed_fix_shift": 94,
+    "wrong_edges": 0,
+    "wrong_values": 0,
+    "pass": true,
+    "pad_bits": 12756,
+    "max_pad": 94,
+    "held_y": {
+      "held_y_bits": 16384,
+      "min_early": 0,
+      "max_early": 52,
+      "pad_bits_avoided": 359424
+    }
+  },
+  "p1-balanced_ctl_nc_s": {
+    "count": 64,
+    "shift": 94,
+    "computed_fix_shift": 94,
+    "wrong_edges": 0,
+    "wrong_values": 4,
+    "pass": false
+  },
+  "p1-balanced_ctl_nc_a": {
+    "count": 62,
+    "shift": 93,
+    "computed_fix_shift": 94,
+    "wrong_edges": 6,
+    "wrong_values": 60,
+    "pass": false
+  },
+  "p1-balanced_ctl_nc_nohold": {
+    "count": 64,
+    "shift": 94,
+    "computed_fix_shift": 94,
+    "wrong_edges": 0,
+    "wrong_values": 62,
+    "pass": false
+  }
+}

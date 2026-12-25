@@ -1,0 +1,11 @@
+{
+ "id": "regdup-off-default-1129",
+ "knob": "OT_REGDUP",
+ "to": "0",
+ "scope": "gen_phys.regdup_cfg: opt-in (plan regdup true / dict, or OT_REGDUP=1)",
+ "ruling": "OWNER 11-29 ~22:35 (hub): switch off the defaults with measured harm; keep each as an opt-in knob; re-enable only after a measured improvement",
+ "evidence": {
+  "s81_head": "hd_serdes CTS setup -45.17 (W10, before the default) -> -547.50 ps, TNS -9655 (hub C-REGDUP-INPUT-UNBUFFERED)"
+ },
+ "owner": "TOOL-DEFAULTS"
+}

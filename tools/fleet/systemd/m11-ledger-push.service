@@ -1,0 +1,6 @@
+[Unit]
+Description=M11-LEDGER-PUSH: hub M10-M11-EXCEPTIONS.tsv snapshot to every build host (ot_m12_hold reads it there)
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/python3 -I %h/.local/lib/ot-m11/m11_ledger_push.py push

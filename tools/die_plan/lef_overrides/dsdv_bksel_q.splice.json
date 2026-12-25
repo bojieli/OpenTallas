@@ -1,0 +1,18 @@
+{
+ "schema": "opentallas.abstract_detail.splice.v1",
+ "module": "dsdv_bksel_q",
+ "base_sha256": "11447d06bb79742f78bcf1ecf500c0ab0c3fe63a24fb9a72c72194ae08040772",
+ "spliced_sha256": "2a5aea9e0d58d533c7fd1b3b87e3c580fdbf21158755cf99e74763e72d36530a",
+ "layers_detailed": [
+  "M6",
+  "M7"
+ ],
+ "rects": {
+  "M6": 44381,
+  "M7": 16617
+ },
+ "detail_pins_equal_base": true,
+ "check_ok": true,
+ "routed_db": "epyc8 fable-fix-bksel/fx6/hei_fable/eco3/i1 6_final.odb",
+ "bloat_factor": 0
+}

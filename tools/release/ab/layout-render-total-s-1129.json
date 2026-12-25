@@ -1,0 +1,18 @@
+{
+ "id": "layout-render-total-s-1129",
+ "knob": "OT_LAYOUT_RENDER_TOTAL_S",
+ "from": "1000",
+ "to": "10800",
+ "site": "physical/common_flow/grt183_make.sh: timeout -k 10 ${OT_LAYOUT_RENDER_TOTAL_S:-10800} bash layout_render_hook.sh (the wall bound around the advisory per-stage layout renders); OT_LAYOUT_RENDER_TOTAL_S=1000 restores the old bound",
+ "class": "render-timeout knob, not a QoR knob: it bounds only the advisory layout PNG / smells.json render written under run/layout_review; it never changes placement, routing, timing or any sign-off number (the render reads ODBs only and always returns 0)",
+ "reason": "layout_render_hook.sh now scales each render timeout with the cell count (max(300 s, 1800 s per 100k cells), cap 3600 s, 2x on retry after a RENDER-TIMEOUT); the old 1000 s total would kill a scaled render before its own timeout",
+ "scope": "kits built after the change; a kit that already carries the old hook keeps its old bound",
+ "evidence": {
+  "qwen_compute": "tt_ctlm (91,226 cells): the automatic placement render timed out twice at the fixed 300 s on epyc8 (TOOL-ORPATCH B2 arms, COORD report 11-29), leaving the review gate with no images; with the scaled timeout 1642 s the render fits and needs a total bound above 1000 s. tools/die_plan/test_layout_render.py::test_hook_timeout_scales_with_cells / test_hook_timeout_writes_render_timeout_verdict_and_retry_gets_double_budget (1465856889c)",
+  "qwen_kvsys": "no render timeout recorded on kv kits; only the bound is raised, the per-render budget of a kit under 100k cells stays at its measured 300 s floor (same hook, same test file)",
+  "s81": "no render timeout recorded on s81 kits; same hook and bound, rendering of an s81 kit does not change with the total bound unless its render already exceeds 1000 s",
+  "s81_head": "no render timeout recorded on s81_head kits; same hook and bound"
+ },
+ "owner": "SHARED-GATES",
+ "lane": "SHARED-GATES"
+}

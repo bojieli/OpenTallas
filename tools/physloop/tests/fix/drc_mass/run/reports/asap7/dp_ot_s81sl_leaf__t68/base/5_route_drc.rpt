@@ -1,0 +1,180 @@
+violation type: Metal Spacing
+	srcs: inst:u_bound.g_u_lf3_u_cst_vni_gd_s_0_u_src_c5e4d9713041ad588658_q\[50\]$_DFF_P_ net:clknet_leaf_5_clk_t60
+	bbox = (916.0740, 385.6660) - (916.0900, 385.6660) on Layer M1
+violation type: Metal Spacing
+	srcs: inst:u_bound.g_u_lf3_u_cst_vni_gd_s_0_u_src_c5e4d9713041ad588658_q\[50\]$_DFF_P_ net:clknet_leaf_5_clk_t60
+	bbox = (916.0740, 385.6660) - (916.0900, 385.6670) on Layer M1
+violation type: Metal Spacing
+	srcs: inst:u_bound.g_u_lf3_u_vp_driver_g_q1p_g_b_0_r_q\[7\]$_DFF_P_ net:clknet_leaf_2_clk_t98
+	bbox = (919.5300, 367.3060) - (919.5460, 367.3060) on Layer M1
+violation type: Metal Spacing
+	srcs: inst:u_bound.g_u_lf3_u_vp_driver_g_q1p_g_b_0_r_q\[7\]$_DFF_P_ net:clknet_leaf_2_clk_t98
+	bbox = (919.5300, 367.3060) - (919.5460, 367.3070) on Layer M1
+violation type: Metal Spacing
+	srcs: inst:u_bound.g_u_lf3_u_vp_driver_q0_q\[0\]$_DFF_P_ net:clknet_leaf_35_clk_t89
+	bbox = (919.6380, 370.0060) - (919.6540, 370.0060) on Layer M1
+violation type: Metal Spacing
+	srcs: inst:u_bound.g_u_lf3_u_vp_driver_q0_q\[0\]$_DFF_P_ net:clknet_leaf_35_clk_t89
+	bbox = (919.6380, 370.0060) - (919.6540, 370.0070) on Layer M1
+violation type: Metal Spacing
+	srcs: inst:u_bound.g_u_lf3_u_vp_driver_q0_q\[8\]$_DFF_P_ net:clknet_leaf_35_clk_t89
+	bbox = (920.0700, 372.4330) - (920.0860, 372.4340) on Layer M1
+violation type: Metal Spacing
+	srcs: inst:u_bound.g_u_lf3_u_cst_vni_gd_s_0_u_src_c5e4d9713041ad588658_q\[254\]$_DFF_P_ net:clknet_leaf_32_clk_t61
+	bbox = (920.3940, 386.2060) - (920.4100, 386.2060) on Layer M1
+violation type: Metal Spacing
+	srcs: inst:u_bound.g_u_lf3_u_cst_vni_gd_s_0_u_src_c5e4d9713041ad588658_q\[254\]$_DFF_P_ net:clknet_leaf_32_clk_t61
+	bbox = (920.3940, 386.2060) - (920.4100, 386.2070) on Layer M1
+violation type: Metal Spacing
+	srcs: inst:u_bound.g_u_lf3_u_cst_vni_gd_s_0_u_src_c5e4d9713041ad588658_q\[213\]$_DFF_P_ net:clknet_leaf_30_clk_t89
+	bbox = (920.3940, 388.6330) - (920.4100, 388.6340) on Layer M1
+violation type: Metal Spacing
+	srcs: inst:u_bound.g_u_lf3_u_cst_vni_gd_s_0_u_src_c5e4d9713041ad588658_q\[364\]$_DFF_P_ net:clknet_leaf_5_clk_t89
+	bbox = (922.5540, 388.9060) - (922.5700, 388.9060) on Layer M1
+violation type: Metal Spacing
+	srcs: inst:u_bound.g_u_lf3_u_cst_vni_gd_s_0_u_src_c5e4d9713041ad588658_q\[364\]$_DFF_P_ net:clknet_leaf_5_clk_t89
+	bbox = (922.5540, 388.9060) - (922.5700, 388.9070) on Layer M1
+violation type: Metal Spacing
+	srcs: inst:u_bound.g_u_lf3_u_cst_vni_gd_s_0_u_src_c5e4d9713041ad588658_q\[360\]$_DFF_P_ net:clknet_leaf_6_clk_t98
+	bbox = (923.6340, 387.2860) - (923.6500, 387.2860) on Layer M1
+violation type: Metal Spacing
+	srcs: inst:u_bound.g_u_lf3_u_cst_vni_gd_s_0_u_src_c5e4d9713041ad588658_q\[360\]$_DFF_P_ net:clknet_leaf_6_clk_t98
+	bbox = (923.6340, 387.2860) - (923.6500, 387.2870) on Layer M1
+violation type: Metal Spacing
+	srcs: inst:u_bound.g_u_lf3_u_cst_vni_gd_s_0_u_src_c5e4d9713041ad588658_q\[420\]$_DFF_P_ net:clknet_leaf_6_clk_t60
+	bbox = (924.7140, 389.2330) - (924.7300, 389.2340) on Layer M1
+violation type: Metal Spacing
+	srcs: inst:u_bound.g_u_lf3_u_cst_vni_gd_s_0_u_src_c5e4d9713041ad588658_q\[420\]$_DFF_P_ net:clknet_leaf_6_clk_t60
+	bbox = (924.7140, 389.2340) - (924.7300, 389.2340) on Layer M1
+violation type: Metal Spacing
+	srcs: inst:u_bound.g_u_lf3_u_cst_vni_gd_s_0_u_src_c5e4d9713041ad588658_q\[442\]$_DFF_P_ net:clknet_leaf_1_clk_t60
+	bbox = (924.7140, 395.9860) - (924.7300, 395.9870) on Layer M1
+violation type: Metal Spacing
+	srcs: inst:u_bound.g_u_lf3_u_cst_vni_gd_s_0_u_src_c5e4d9713041ad588658_q\[447\]$_DFF_P_ net:clknet_leaf_3_clk_t98
+	bbox = (924.7140, 397.0660) - (924.7300, 397.0670) on Layer M1
+violation type: Metal Spacing
+	srcs: inst:u_bound.g_u_lf3_u_cst_vni_gd_s_0_u_src_c5e4d9713041ad588658_q\[470\]$_DFF_P_ net:clknet_leaf_28_clk_t89
+	bbox = (925.0380, 389.7730) - (925.0540, 389.7740) on Layer M1
+violation type: Metal Spacing
+	srcs: inst:u_bound.g_u_lf3_u_cst_vni_gd_s_0_u_src_c5e4d9713041ad588658_q\[470\]$_DFF_P_ net:clknet_leaf_28_clk_t89
+	bbox = (925.0380, 389.7740) - (925.0540, 389.7740) on Layer M1
+violation type: Metal Spacing
+	srcs: inst:u_bound.g_u_lf3_u_cst_vni_gd_s_0_u_src_c5e4d9713041ad588658_q\[415\]$_DFF_P_ net:clknet_leaf_6_clk_t60
+	bbox = (925.7940, 381.9460) - (925.8100, 381.9470) on Layer M1
+violation type: Metal Spacing
+	srcs: inst:u_bound.g_u_lf3_u_cst_vni_gd_s_0_u_src_c5e4d9713041ad588658_q\[408\]$_DFF_P_ net:clknet_leaf_3_clk_t96
+	bbox = (925.7940, 386.2060) - (925.8100, 386.2060) on Layer M1
+violation type: Metal Spacing
+	srcs: inst:u_bound.g_u_lf3_u_cst_vni_gd_s_0_u_src_c5e4d9713041ad588658_q\[408\]$_DFF_P_ net:clknet_leaf_3_clk_t96
+	bbox = (925.7940, 386.2060) - (925.8100, 386.2070) on Layer M1
+violation type: Metal Spacing
+	srcs: inst:u_bound.g_u_lf3_u_cst_vni_gd_s_0_u_src_c5e4d9713041ad588658_q\[446\]$_DFF_P_ net:clknet_leaf_27_clk_t89
+	bbox = (925.7940, 397.3330) - (925.8100, 397.3340) on Layer M1
+violation type: Metal Spacing
+	srcs: inst:u_bound.g_u_lf3_u_cst_vni_gd_s_0_u_src_c5e4d9713041ad588658_q\[446\]$_DFF_P_ net:clknet_leaf_27_clk_t89
+	bbox = (925.7940, 397.3340) - (925.8100, 397.3340) on Layer M1
+violation type: Metal Spacing
+	srcs: inst:u_bound.g_u_lf3_u_cst_vni_gd_s_0_u_src_c5e4d9713041ad588658_q\[422\]$_DFF_P_ net:clknet_leaf_7_clk_t96
+	bbox = (926.8740, 390.5260) - (926.8900, 390.5260) on Layer M1
+violation type: Metal Spacing
+	srcs: inst:u_bound.g_u_lf3_u_cst_vni_gd_s_0_u_src_c5e4d9713041ad588658_q\[422\]$_DFF_P_ net:clknet_leaf_7_clk_t96
+	bbox = (926.8740, 390.5260) - (926.8900, 390.5270) on Layer M1
+violation type: Metal Spacing
+	srcs: inst:u_bound.g_u_lf3_u_cst_vni_gd_s_0_u_src_c5e4d9713041ad588658_q\[534\]$_DFF_P_ net:clknet_leaf_35_clk_t89
+	bbox = (926.8740, 392.7460) - (926.8900, 392.7470) on Layer M1
+violation type: Metal Spacing
+	srcs: inst:u_bound.g_u_lf3_u_cst_vni_gd_s_0_u_src_c5e4d9713041ad588658_q\[485\]$_DFF_P_ net:clknet_leaf_28_clk_t89
+	bbox = (926.8740, 394.3060) - (926.8900, 394.3060) on Layer M1
+violation type: Metal Spacing
+	srcs: inst:u_bound.g_u_lf3_u_cst_vni_gd_s_0_u_src_c5e4d9713041ad588658_q\[485\]$_DFF_P_ net:clknet_leaf_28_clk_t89
+	bbox = (926.8740, 394.3060) - (926.8900, 394.3070) on Layer M1
+violation type: Metal Spacing
+	srcs: inst:u_bound.g_u_lf3_u_vp_src_f1528578ad0e54eef2ff_q\[56\]$_DFFE_PP_ net:clknet_leaf_5_clk_t89
+	bbox = (927.6300, 407.8660) - (927.6460, 407.8670) on Layer M1
+violation type: Metal Spacing
+	srcs: inst:u_bound.g_u_lf3_u_vp_driver_q1_q\[20\]$_DFF_P_ net:clknet_leaf_6_clk_t96
+	bbox = (927.8460, 379.1860) - (927.8620, 379.1860) on Layer M1
+violation type: Metal Spacing
+	srcs: inst:u_bound.g_u_lf3_u_vp_driver_q1_q\[20\]$_DFF_P_ net:clknet_leaf_6_clk_t96
+	bbox = (927.8460, 379.1860) - (927.8620, 379.1870) on Layer M1
+violation type: Metal Spacing
+	srcs: inst:u_bound.g_u_lf3_u_cst_vni_gd_s_0_u_src_c5e4d9713041ad588658_q\[588\]$_DFF_P_ net:clknet_leaf_12_clk_t98
+	bbox = (927.9540, 394.0330) - (927.9700, 394.0340) on Layer M1
+violation type: Metal Spacing
+	srcs: inst:u_bound.g_u_lf3_u_cst_vni_gd_s_0_u_src_c5e4d9713041ad588658_q\[595\]$_DFF_P_ net:clknet_leaf_27_clk_t89
+	bbox = (927.9540, 395.9860) - (927.9700, 395.9870) on Layer M1
+violation type: Metal Spacing
+	srcs: inst:u_bound.g_u_lf3_u_cst_vni_gd_s_0_u_src_c5e4d9713041ad588658_q\[594\]$_DFF_P_ net:clknet_leaf_27_clk_t89
+	bbox = (927.9540, 396.2530) - (927.9700, 396.2540) on Layer M1
+violation type: Metal Spacing
+	srcs: inst:u_bound.g_u_lf3_u_cst_vni_gd_s_0_u_src_c5e4d9713041ad588658_q\[594\]$_DFF_P_ net:clknet_leaf_27_clk_t89
+	bbox = (927.9540, 396.2540) - (927.9700, 396.2540) on Layer M1
+violation type: Metal Spacing
+	srcs: inst:u_bound.g_u_lf3_u_cst_vni_gd_s_0_u_src_c5e4d9713041ad588658_q\[554\]$_DFF_P_ net:clknet_leaf_27_clk_t89
+	bbox = (927.9540, 398.8930) - (927.9700, 398.8940) on Layer M1
+violation type: Metal Spacing
+	srcs: inst:u_bound.g_u_lf3_u_cst_vni_gd_s_0_u_src_c5e4d9713041ad588658_q\[605\]$_DFF_P_ net:clknet_leaf_27_clk_t89
+	bbox = (927.9540, 399.4330) - (927.9700, 399.4340) on Layer M1
+violation type: Metal Spacing
+	srcs: inst:u_bound.g_u_lf3_u_cst_vni_gd_s_0_u_src_c5e4d9713041ad588658_q\[558\]$_DFF_P_ net:clknet_leaf_31_clk_t89
+	bbox = (929.0340, 386.2060) - (929.0500, 386.2060) on Layer M1
+violation type: Metal Spacing
+	srcs: inst:u_bound.g_u_lf3_u_cst_vni_gd_s_0_u_src_c5e4d9713041ad588658_q\[558\]$_DFF_P_ net:clknet_leaf_31_clk_t89
+	bbox = (929.0340, 386.2060) - (929.0500, 386.2070) on Layer M1
+violation type: Metal Spacing
+	srcs: inst:u_bound.g_u_lf3_u_vp_driver_hw_d_q\[130\]$_DFF_P_ net:clknet_leaf_18_clk_t100
+	bbox = (929.4660, 372.9730) - (929.4820, 372.9740) on Layer M1
+violation type: Metal Spacing
+	srcs: inst:u_bound.g_u_lf3_u_vp_driver_lo_d_q\[59\]$_DFF_P_ net:clknet_leaf_5_clk_t98
+	bbox = (929.5200, 385.1260) - (929.5360, 385.1260) on Layer M1
+violation type: Metal Spacing
+	srcs: inst:u_bound.g_u_lf3_u_vp_driver_lo_d_q\[59\]$_DFF_P_ net:clknet_leaf_5_clk_t98
+	bbox = (929.5200, 385.1260) - (929.5360, 385.1270) on Layer M1
+violation type: Metal Spacing
+	srcs: inst:u_bound.g_u_lf3_u_cst_vni_gd_s_0_u_src_c5e4d9713041ad588658_q\[609\]$_DFF_P_ net:clknet_leaf_6_clk_t98
+	bbox = (930.0060, 386.7460) - (930.0220, 386.7460) on Layer M1
+violation type: Metal Spacing
+	srcs: inst:u_bound.g_u_lf3_u_cst_vni_gd_s_0_u_src_c5e4d9713041ad588658_q\[609\]$_DFF_P_ net:clknet_leaf_6_clk_t98
+	bbox = (930.0060, 386.7460) - (930.0220, 386.7470) on Layer M1
+violation type: Metal Spacing
+	srcs: inst:u_bound.g_u_lf3_u_cst_vni_gd_s_0_u_src_c5e4d9713041ad588658_q\[613\]$_DFF_P_ net:clknet_leaf_13_clk_t71
+	bbox = (930.1140, 387.3460) - (930.1300, 387.3470) on Layer M1
+violation type: Metal Spacing
+	srcs: inst:u_bound.g_u_lf3_u_vp_driver_hw_d_q\[62\]$_DFF_P_ net:clknet_leaf_12_clk_t98
+	bbox = (933.4620, 392.4130) - (933.4780, 392.4140) on Layer M1
+violation type: Metal Spacing
+	srcs: inst:u_bound.g_u_lf3_u_vp_driver_lo_d_q\[50\]$_DFF_P_ net:clknet_leaf_1_clk_t60
+	bbox = (935.4060, 388.6930) - (935.4220, 388.6940) on Layer M1
+violation type: Metal Spacing
+	srcs: inst:u_bound.g_u_lf3_u_vp_driver_lo_d_q\[50\]$_DFF_P_ net:clknet_leaf_1_clk_t60
+	bbox = (935.4060, 388.6940) - (935.4220, 388.6940) on Layer M1
+violation type: Metal Spacing
+	srcs: inst:u_bound.g_u_lf3_u_vp_src_f1528578ad0e54eef2ff_q\[117\]$_DFFE_PP_ net:clknet_leaf_7_clk_t98
+	bbox = (936.3780, 391.0660) - (936.3940, 391.0660) on Layer M1
+violation type: Metal Spacing
+	srcs: inst:u_bound.g_u_lf3_u_vp_src_f1528578ad0e54eef2ff_q\[117\]$_DFFE_PP_ net:clknet_leaf_7_clk_t98
+	bbox = (936.3780, 391.0660) - (936.3940, 391.0670) on Layer M1
+violation type: Metal Spacing
+	srcs: inst:u_bound.g_u_lf3_u_vp_driver_q1_q\[31\]$_DFF_P_ net:clknet_leaf_4_clk_t60
+	bbox = (936.8100, 379.7860) - (936.8260, 379.7870) on Layer M1
+violation type: Metal Spacing
+	srcs: net:u_bound.g_u_lf3_u_cst_vni_gd_s_0_u_src_c5e4d9713041ad588658_q\[331\] net:u_bound.g_u_lf3_u_vp_driver_lo_d_q\[61\]
+	bbox = (919.4630, 380.5020) - (919.4710, 380.5200) on Layer M2
+violation type: Metal Spacing
+	srcs: net:u_bound.g_u_lf3_u_vp_driver_lo_d_q\[69\] net:net245913
+	bbox = (919.9310, 383.4360) - (919.9390, 383.4540) on Layer M2
+violation type: Metal Spacing
+	srcs: net:net102367 net:net120628
+	bbox = (922.0190, 377.6760) - (922.0270, 377.6940) on Layer M2
+violation type: Metal Spacing
+	srcs: net:net113343 net:u_bound.g_u_lf3_u_cst_vni_gd_s_0_u_src_c5e4d9713041ad588658_q\[608\]
+	bbox = (922.0550, 372.4380) - (922.0630, 372.4560) on Layer M2
+violation type: Metal Spacing
+	srcs: net:u_bound.g_u_lf3_u_vp_driver_lo_d_q\[126\] net:net102454
+	bbox = (922.0910, 377.7660) - (922.0990, 377.7840) on Layer M2
+violation type: Metal Spacing
+	srcs: net:net102367 net:net120628
+	bbox = (922.2350, 377.8740) - (922.2430, 377.8920) on Layer M2
+violation type: Metal Spacing
+	srcs: net:u_bound.g_u_lf3_u_cst_vni_gd_s_0_u_src_c5e4d9713041ad588658_q\[415\] net:net102468
+	bbox = (922.2710, 374.6700) - (922.2790, 374.6880) on Layer M2

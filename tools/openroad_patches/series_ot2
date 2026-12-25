@@ -1,0 +1,7 @@
+# tools/openroad_patches series for openroad/orfs:asap7lock-ot2 (ot1 + O1b soft/budget P3, maze hard-range relief, O5 rsz dont_touch skip, O2 est per-net layer RC; applied in order with patch -p1 at the OpenROAD source root)
+00-grt-transition-mode-v3.patch
+10-grt-net-layer-range.patch
+20-gpl-td-top-overflow.patch
+30-rsz-blockage-aware-sites.patch
+40-rsz-dont-touch-skip.patch
+50-est-net-layer-rc.patch

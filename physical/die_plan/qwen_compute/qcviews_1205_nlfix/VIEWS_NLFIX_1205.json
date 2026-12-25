@@ -1,0 +1,69 @@
+{
+ "schema": "opentallas.view_bind_by_sha.v1",
+ "lane": "QC-NLCORE",
+ "date": "2026-12-05",
+ "rule": "views bind by path+sha (COORD 11-11); bytes not in git. Replaces the PG-TOP view of the shorted core ODB 68815b07 (record 5799265f, M6 clknet_leaf_3_ck_de inside the VDD stripe). Apply: rows_qc_pgtop_views.py PLAN_IN PLAN_OUT REPORT --views this-file. Libraries unchanged: the new core's exported TT lib is byte-identical (5177024e) and its exact FF regeneration equals the one of the old ODB (61f286a7 stays bound).",
+ "source_dirs": [
+  "/srv/opentallas-scratch2/claude/qc-views-nlfix-1205"
+ ],
+ "modules": {
+  "qfd_tile_nl_a0c": {
+   "path": "physical/die_plan/qwen_compute/qcviews_1205_nlfix/views/qfd_tile_nl_a0c/qfd_tile_nl_a0c.lef",
+   "sha256": "a3f3cff32732d0311fb812707c5619fe5ec269fdd8ea3376276586bf5bf00cac",
+   "bytes": 1652440,
+   "replaces": {
+    "path": "physical/die_plan/qwen_compute/qcviews_1203_pgtop/views/qfd_tile_nl_a0c/qfd_tile_nl_a0c.lef",
+    "sha256": "d5f1a3c3c705381b02f79362284398a5c846c211d10ec4d9d414e86fbfcb28f6"
+   },
+   "lib_unchanged": "physical/die_plan/qwen_compute/qcviews_1111/views/qfd_tile_nl_a0c/qfd_tile_nl_a0c_tt.lib",
+   "obs_delta_vs_replaced": {
+    "removed": [
+     "M6 79.221 1065.344 142.547 1065.376",
+     "M7 79.232 1065.077 79.264 1065.387"
+    ],
+    "added": [
+     "M6 79.237 1065.328 142.547 1065.360"
+    ],
+    "pins": "identical"
+   },
+   "core_odb": {
+    "record": "qwen_compute__qfd_tile_nl_a0c__1d3d0ce525dc",
+    "sha256": "a320c306540e4965aed4b96513c47a3defa1c125646959094a79494ac0a8403c",
+    "path": "epyc13:/srv/opentallas-scratch2/claude/QC-NLCORE/eco5c/kit/run/results/asap7/kq_qfd_tile_nl_a0c_vB2/base/6_final.odb"
+   },
+   "core_pg_dump": {
+    "file": "dump_nl.tsv",
+    "sha256": "45cebf4b401abc0c69deb6755b0dcffbbda815a8bb26cbfe8214ae3385fbabfe"
+   },
+   "splice": {
+    "top_layer": "M6",
+    "nets": {
+     "VDD": {
+      "pins_before": {
+       "M5": 718
+      },
+      "pins_after": {
+       "M6": 266
+      },
+      "min_vias_down_per_strap": 24,
+      "vias_down": 26547
+     },
+     "VSS": {
+      "pins_before": {
+       "M5": 714
+      },
+      "pins_after": {
+       "M6": 266
+      },
+      "min_vias_down_per_strap": 24,
+      "vias_down": 26805
+     }
+    },
+    "obs_rects_moved": 532,
+    "base_sha256": "d6b2d47f58f7566c0eb03def18a8941ffd114625735b2f00a4aeb6827a3c9dff",
+    "pg_sha256": "45cebf4b401abc0c69deb6755b0dcffbbda815a8bb26cbfe8214ae3385fbabfe",
+    "out_sha256": "a3f3cff32732d0311fb812707c5619fe5ec269fdd8ea3376276586bf5bf00cac"
+   }
+  }
+ }
+}

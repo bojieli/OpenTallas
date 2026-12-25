@@ -1,0 +1,402 @@
+{
+ "die": "HEAD",
+ "note": "live plan = HEAD W14a 24ed59fea755 (sealed snapshot, read only); generators and committed consumers = this checkout; live/lat/* is the sealed copy of the baseline gen.py latency output (byte-equal pkg, measured) and is not scanned",
+ "vars": {
+  "snap": "/srv/opentallas-scratch2/claude/kw45/snap_s81_head/s81_head_r18w14a_1130",
+  "plan_dir": "{snap}/physical/die_plan/s81_head/prep/NF15f/prep_r18w14a_int_1130"
+ },
+ "trees": [
+  {
+   "name": "tree",
+   "src": "{repo}",
+   "writable": [
+    "tools/*.py",
+    "tools/die_plan/*",
+    "tools/s81_head/*",
+    "tools/diecomp/*",
+    "physical/die_plan/s81_head/lat/*",
+    "results/uarch/*"
+   ]
+  },
+  {
+   "name": "live",
+   "src": "{plan_dir}",
+   "writable": []
+  }
+ ],
+ "plan": "{live}/source_plan.json",
+ "class_subs": [
+  [
+   "^ch[EW]",
+   "ch"
+  ],
+  [
+   "^coll_(EN|ES|WN|WS|HOST)",
+   "coll_LK"
+  ],
+  [
+   "^m(\\d)[NS]_",
+   "m\\1_"
+  ],
+  [
+   "^(host)_.*",
+   "\\1"
+  ],
+  [
+   "^(head_lep|unit_lep|ctrl_lep).*",
+   "lep_ctl"
+  ],
+  [
+   "^(kd|ku|lepf)$",
+   "lep_ctl"
+  ]
+ ],
+ "period": {
+  "base": 833,
+  "to": 839,
+  "edits": [
+   {
+    "file": "{live}/source_plan.json",
+    "every_key": "period_ps"
+   },
+   {
+    "file": "{live}/source_sidecar.json",
+    "path": "count_aligned.period_ps"
+   }
+  ]
+ },
+ "period_derived_values": [
+  1.2,
+  416.5,
+  416,
+  417
+ ],
+ "sums": [
+  {
+   "name": "row",
+   "lanes": "ch([EW]\\d+)_.*"
+  },
+  {
+   "name": "row_chain",
+   "lanes": "ch([EW]\\d+)_[ob]\\d+"
+  },
+  {
+   "name": "spine",
+   "lanes": "sp_([xb])\\d+"
+  },
+  {
+   "name": "coll",
+   "lanes": "coll_([A-Z]+\\d+)_[du]"
+  },
+  {
+   "name": "lep",
+   "lanes": "L\\d+"
+  }
+ ],
+ "passes": [
+  {
+   "name": "latency",
+   "tool": "tools/die_plan/gen.py latency",
+   "argv": [
+    "{python}",
+    "-B",
+    "{tree}/tools/die_plan/gen.py",
+    "latency",
+    "{live}/source_plan.json",
+    "--out",
+    "{gen}/lat"
+   ],
+   "outputs": [
+    "{gen}/lat"
+   ],
+   "env": {
+    "OT_PLAN_ROOT": "{live}:{snap}",
+    "OT_REPO_ROOT": "{snap}"
+   }
+  },
+  {
+   "name": "rtl",
+   "tool": "tools/die_plan/gen.py rtl",
+   "argv": [
+    "{python}",
+    "-B",
+    "{tree}/tools/die_plan/gen.py",
+    "rtl",
+    "{live}/source_plan.json",
+    "--clock-landing",
+    "{live}/source_sidecar.json",
+    "--rtl-root",
+    "{snap}",
+    "--out",
+    "{gen}/rtl"
+   ],
+   "outputs": [
+    "{gen}/rtl"
+   ],
+   "env": {
+    "OT_PLAN_ROOT": "{live}:{snap}",
+    "OT_REPO_ROOT": "{snap}"
+   }
+  },
+  {
+   "name": "schedule",
+   "tool": "tools/s81_head/regen_schedule_constants.py",
+   "argv": [
+    "{python}",
+    "-B",
+    "{tree}/tools/s81_head/regen_schedule_constants.py",
+    "--plan",
+    "{live}/source_plan.json",
+    "--landed-sidecar",
+    "{live}/source_sidecar.json",
+    "--out-json",
+    "{gen}/schedule/s81_head_schedule.json",
+    "--out-sv",
+    "{gen}/schedule/s81_head_sched_pkg.sv"
+   ],
+   "outputs": [
+    "{gen}/schedule"
+   ],
+   "env": {
+    "OT_PLAN_ROOT": "{live}:{snap}",
+    "OT_REPO_ROOT": "{snap}"
+   }
+  },
+  {
+   "name": "authority",
+   "tool": "tools/s81_head/head_sched_authority.py gen",
+   "argv": [
+    "{python}",
+    "-B",
+    "{tree}/tools/s81_head/head_sched_authority.py",
+    "gen",
+    "{live}/source_plan.json",
+    "{live}/source_sidecar.json",
+    "--event",
+    "shadow"
+   ],
+   "outputs": [
+    "{tree}/physical/die_plan/s81_head/lat"
+   ],
+   "env": {
+    "OT_PLAN_ROOT": "{live}:{snap}",
+    "OT_REPO_ROOT": "{snap}"
+   }
+  },
+  {
+   "name": "loops",
+   "tool": "tools/diecomp/head_loops.py derive",
+   "argv": [
+    "{python}",
+    "-B",
+    "{tree}/tools/diecomp/head_loops.py",
+    "derive",
+    "--plan",
+    "{live}/source_plan.json",
+    "--out",
+    "{tree}/physical/die_plan/s81_head/lat/s81_head_loops.json"
+   ],
+   "outputs": [
+    "{tree}/physical/die_plan/s81_head/lat/s81_head_loops.json"
+   ]
+  },
+  {
+   "name": "die_model",
+   "tool": "tools/s81_head_die_model.py",
+   "argv": [
+    "{python}",
+    "-B",
+    "{tree}/tools/s81_head_die_model.py",
+    "--out",
+    "{tree}/results/uarch/s81_head_die.json"
+   ],
+   "outputs": [
+    "{tree}/results/uarch/s81_head_die.json"
+   ]
+  },
+  {
+   "name": "depth_bench",
+   "tool": "tools/s81_head/head_transport_depth.py gen",
+   "argv": [
+    "{python}",
+    "-B",
+    "{tree}/tools/s81_head/head_transport_depth.py",
+    "gen",
+    "{live}/source_plan.json",
+    "{gen}/rtl",
+    "{snap}",
+    "{gen}/depth"
+   ],
+   "outputs": [
+    "{gen}/depth"
+   ],
+   "env": {
+    "OT_PLAN_ROOT": "{live}:{snap}",
+    "OT_REPO_ROOT": "{snap}"
+   }
+  }
+ ],
+ "scan": [
+  {
+   "name": "tree",
+   "root": "{tree}",
+   "globs": [
+    "physical/die_plan/s81_head/*.json",
+    "physical/die_plan/s81_head/*.py",
+    "physical/die_plan/s81_head/lat/*",
+    "physical/die_plan/s81_head/bind/*",
+    "physical/die_plan/s81_head/kit_wave/**/*",
+    "physical/die_plan/s81_head/clock/**/*.json",
+    "physical/die_plan/s81_head/reset_contract/**/*",
+    "tools/s81_head/**/*",
+    "tools/s81_head_die_model.py",
+    "rtl/dsrom_sys/s81_head/**/*",
+    "results/uarch/s81_head_die.json"
+   ]
+  },
+  {
+   "name": "live",
+   "root": "{live}",
+   "globs": [
+    "*.json",
+    "lat/*",
+    "published/*"
+   ]
+  }
+ ],
+ "exclude": [
+  "*/freeze.json",
+  "*/provenance.json",
+  "*signoff*.json",
+  "gen/depth/obj*",
+  "gen/rtl/_internal_stations/*",
+  "live/base_*",
+  "live/lat/*",
+  "live/new_plan.json",
+  "live/old_plan.json",
+  "live/plan_r18x3.json",
+  "live/source_plan.json",
+  "live/source_sidecar.json",
+  "tree/*.signoff.json",
+  "tree/*/bind/bound*/*",
+  "tree/*/plan_of_record/*",
+  "tree/tools/s81_head/*_delta.py",
+  "tree/tools/s81_head/*_event.py",
+  "tree/tools/s81_head/test_*",
+  "tree/tools/s81_head/testdata/*",
+  "tree/tools/s81_head/tests/*"
+ ],
+ "owners": [
+  {
+   "glob": "tree/physical/die_plan/s81_head/lat/*",
+   "tool": "tools/s81_head/head_sched_authority.py gen"
+  },
+  {
+   "glob": "live/lat/*",
+   "tool": "tools/die_plan/gen.py latency (sealed copy in the plan event dir)"
+  },
+  {
+   "glob": "tree/physical/die_plan/s81_head/die_plan.json",
+   "tool": "physical/die_plan/s81_head/gen_plan.py (base plan, NOT RUN)"
+  },
+  {
+   "glob": "live/phase_bind*.json",
+   "tool": "tools/die_plan/adv_phase_bind.py / bind (NOT RUN)",
+   "not_run": true
+  },
+  {
+   "glob": "live/clk_land_ledger.json",
+   "tool": "tools/die_plan/clock_landing_plan.py (NOT RUN)",
+   "not_run": true
+  },
+  {
+   "glob": "live/core_conns*.json",
+   "tool": "core_conns_from_netlist (NOT RUN)",
+   "not_run": true
+  },
+  {
+   "glob": "live/published/*",
+   "tool": "head_wave publish (NOT RUN)",
+   "not_run": true
+  }
+ ],
+ "source_guard": [
+  {
+   "root": "{repo}",
+   "globs": [
+    "physical/die_plan/s81_head/**/*",
+    "results/uarch/*",
+    "tools/s81_head/**/*"
+   ]
+  },
+  {
+   "root": "{plan_dir}",
+   "globs": [
+    "**/*.json"
+   ]
+  }
+ ],
+ "not_run": [
+  "bind.py (bind_latency.json, LATCHECK inputs): elaboration, not run",
+  "gen.py phys kits (SDC period, core_latency.json): not run",
+  "diecomp compile 0 (lag.json): not run",
+  "head_static_programme / head_entry_schedule: need provider timing inputs",
+  "ROM images (hd_tile_images / hd_reskew_images): inputs not on this host",
+  "stations +1 on every ft slot: refused by plan validation (hand-seated bit_sites_um / regs_um per station); no seat pass",
+  "count-align re-solve (sidecar count_aligned sched_lat / K / depth is an input; no pass re-solves it for a lane +1)",
+  "history not scanned: tree/*/results/*, tree/*/bind/bound*/*, tree/*/plan_of_record/*, tree/*.signoff.json",
+  "signed / sign-off / freeze / provenance records are evidence, not consumers: not scanned"
+ ],
+ "classes_note": "E/W and per-link digits merged",
+ "seeds": [
+  {
+   "glob": "tree/tools/s81_head/lep_calendar_1113/lep_calendar.py",
+   "kind": "LEP stage calendar"
+  },
+  {
+   "glob": "tree/tools/s81_head_die_model.py",
+   "kind": "uarch die model (latency literals)"
+  },
+  {
+   "glob": "tree/physical/die_plan/s81_head/reset_contract/*",
+   "kind": "reset ranks"
+  },
+  {
+   "glob": "live/phase_bind*.json",
+   "kind": "phase / START bind"
+  },
+  {
+   "glob": "live/clk_land_ledger.json",
+   "kind": "clock landing ledger"
+  }
+ ],
+ "tables": [
+  {
+   "artifact": "tree/results/uarch/s81_head_die.json",
+   "prefix": "latency.",
+   "derived_from": "die model latency row"
+  }
+ ],
+ "watch": [
+  {
+   "artifact": "tree/tools/s81_head_die_model.py",
+   "names": "RANK_RETURN_CYCLES|BUNDLE_GO_TO_RESULT|A_INPUT_STAGES|MERGE_HOP|CMP_STAGES|tp_mesh|head_hop|token_return|host|x_stream_cycles|out_hop_issue",
+   "derived_from": "die model literal"
+  },
+  {
+   "artifact": "tree/rtl/dsrom_sys/s81_head/*",
+   "names": "SK|KCRED|CORE_CRED|HOLD_EDGES|BQ",
+   "derived_from": "RTL depth / skew default"
+  },
+  {
+   "artifact": "tree/tools/s81_head/head_native_fullweight.py",
+   "names": "SK_CLOSED",
+   "derived_from": "adder skew copy"
+  },
+  {
+   "artifact": "tree/tools/s81_head/lep_calendar_1113/lep_calendar.py",
+   "names": "ktx|krx|txi|ktr|pin|pout|plw|col0|pair|rxh|kcred|TX_RTT0",
+   "derived_from": "LEP calendar copy"
+  }
+ ]
+}

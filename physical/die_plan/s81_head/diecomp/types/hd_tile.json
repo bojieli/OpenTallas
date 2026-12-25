@@ -1,0 +1,198 @@
+{
+ "schema": "diecomp.input.v1",
+ "level": "type",
+ "id": "hd_tile",
+ "module": "ot_s81hd_tile_p",
+ "views": {
+  "lef": {
+   "sha256": "405984adc7ca641af968441d985dd548a89d73d063db9b686edeb2f2ab305eb3",
+   "locator": "/srv/opentallas-scratch2/claude/autopilot/closed/s81_head/hd_tile__2dd0d8c9fd/base/ot_s81hd_tile_p.lef"
+  }
+ },
+ "ports": [
+  {
+   "name": "i",
+   "kind": "data",
+   "leaf": "u_core.i"
+  },
+  {
+   "name": "o",
+   "kind": "data",
+   "leaf": "u_core.o"
+  }
+ ],
+ "cores": [
+  {
+   "inst": "u_core.u_b.g_cv.u_eA0",
+   "module": "ot_s81hd_elemA_cv",
+   "outline_um": [
+    319.68,
+    319.68
+   ],
+   "views": {
+    "lef": {
+     "sha256": "17786be2c2d65d9635844dbe598871d9ee51048b5b418068f9bccd31c897dd3c",
+     "locator": "results/head_core_clockfreeze_release/elemA_corner/ot_s81hd_elemA_cv.lef"
+    },
+    "lib": {
+     "sha256": "8e94c7c41a6a79aeda9a7353af1e85236aee2b286e56c6129a3e4e8c32c70c68",
+     "locator": "results/head_core_clockfreeze_release/elemA_corner/ot_s81hd_elemA_cv_tt.lib"
+    }
+   }
+  },
+  {
+   "inst": "u_core.u_b.g_cv.u_eA1",
+   "module": "ot_s81hd_elemA_cv",
+   "outline_um": [
+    319.68,
+    319.68
+   ],
+   "views": {
+    "lef": {
+     "sha256": "17786be2c2d65d9635844dbe598871d9ee51048b5b418068f9bccd31c897dd3c",
+     "locator": "results/head_core_clockfreeze_release/elemA_corner/ot_s81hd_elemA_cv.lef"
+    },
+    "lib": {
+     "sha256": "8e94c7c41a6a79aeda9a7353af1e85236aee2b286e56c6129a3e4e8c32c70c68",
+     "locator": "results/head_core_clockfreeze_release/elemA_corner/ot_s81hd_elemA_cv_tt.lib"
+    }
+   }
+  },
+  {
+   "inst": "u_core.u_b.g_cv.u_eA2",
+   "module": "ot_s81hd_elemA_cv",
+   "outline_um": [
+    319.68,
+    319.68
+   ],
+   "views": {
+    "lef": {
+     "sha256": "17786be2c2d65d9635844dbe598871d9ee51048b5b418068f9bccd31c897dd3c",
+     "locator": "results/head_core_clockfreeze_release/elemA_corner/ot_s81hd_elemA_cv.lef"
+    },
+    "lib": {
+     "sha256": "8e94c7c41a6a79aeda9a7353af1e85236aee2b286e56c6129a3e4e8c32c70c68",
+     "locator": "results/head_core_clockfreeze_release/elemA_corner/ot_s81hd_elemA_cv_tt.lib"
+    }
+   }
+  },
+  {
+   "inst": "u_core.u_b.g_cv.u_eA3",
+   "module": "ot_s81hd_elemA_cv",
+   "outline_um": [
+    319.68,
+    319.68
+   ],
+   "views": {
+    "lef": {
+     "sha256": "17786be2c2d65d9635844dbe598871d9ee51048b5b418068f9bccd31c897dd3c",
+     "locator": "results/head_core_clockfreeze_release/elemA_corner/ot_s81hd_elemA_cv.lef"
+    },
+    "lib": {
+     "sha256": "8e94c7c41a6a79aeda9a7353af1e85236aee2b286e56c6129a3e4e8c32c70c68",
+     "locator": "results/head_core_clockfreeze_release/elemA_corner/ot_s81hd_elemA_cv_tt.lib"
+    }
+   }
+  },
+  {
+   "inst": "u_core.u_b.g_cvb.u_eB",
+   "module": "ot_s81hd_elemB_cv",
+   "outline_um": [
+    285.12,
+    285.12
+   ],
+   "views": {
+    "lef": {
+     "sha256": "da3694b459011242245b718bdab8c76d57b652e11d540d0a2e854c0326517795",
+     "locator": "results/head_core_clockfreeze_release/elemB_corner/ot_s81hd_elemB_cv.lef"
+    },
+    "lib": {
+     "sha256": "4d70c736167eba9aa0cd55d92688b693d3b1ae751c11850f402c5e58d3ec4401",
+     "locator": "results/head_core_clockfreeze_release/elemB_corner/ot_s81hd_elemB_cv_tt.lib"
+    }
+   }
+  }
+ ],
+ "glue": {
+  "sources": [
+   "rtl/common/ot_prefix.sv",
+   "rtl/v41rom/ot_v41_fadd.sv",
+   "rtl/v41rom/ot_v41_bmul2.sv",
+   "rtl/v41rom/ot_dsrom_bmul3.sv",
+   "physical/asap7_memory_macros_v2/ot_rom_4096x274_m8/ot_rom_4096x274_m8_bb.v",
+   "rtl/hdc/ot_hdc_delay.sv",
+   "rtl/dsrom_sys/s81_head/ot_s81hd_elem_cv_bb_native.v",
+   "rtl/dsrom_sys/s81_head/ot_s81hd_elem.sv",
+   "rtl/dsrom_sys/s81_head/ot_s81hd_bundle_native.sv",
+   "rtl/dsrom_sys/s81_head/ot_s81hd_tile_native.sv"
+  ],
+  "contents": [
+   {
+    "inst": "u_core",
+    "module": "ot_s81hd_tile_native",
+    "status": "rework",
+    "kit": "physical/ref_tile/s81hd_tile_m",
+    "cells": 50000,
+    "params": {
+     "CV": "1",
+     "A_INPUT_STAGES": "2",
+     "MERGE_HOP": "1",
+     "CMP_STAGES": "3",
+     "ROW_IN_REG": "1",
+     "TEN_HOP": "3",
+     "FLT_XHOP": "1",
+     "BST": "3",
+     "KEY_HOP": "1",
+     "XO_HOP": "2"
+    },
+    "bind": {
+     "ck": "clk",
+     "rst_n": "rst_n",
+     "row0": "strap:strap_row0",
+     "ten": "strap:strap_ten",
+     "hci0_ck0_i": "clk",
+     "hci0_ck0_o": "ftspare:hci0_ck0_o",
+     "hci0_ck1_i": "clk",
+     "hci0_ck1_o": "ftspare:hci0_ck1_o",
+     "hci0_mesh_i": "clk",
+     "hci0_mesh_o": "ftspare:hci0_mesh_o",
+     "hci0_rst_i": "rst_n",
+     "hci0_rst_o": "ftspare:hci0_rst_o",
+     "hci1_ck0_i": "clk",
+     "hci1_ck0_o": "ftspare:hci1_ck0_o",
+     "hci1_ck1_i": "clk",
+     "hci1_ck1_o": "ftspare:hci1_ck1_o",
+     "hci1_mesh_i": "clk",
+     "hci1_mesh_o": "ftspare:hci1_mesh_o",
+     "hci1_rst_i": "rst_n",
+     "hci1_rst_o": "ftspare:hci1_rst_o",
+     "hci2_ck0_i": "clk",
+     "hci2_ck0_o": "ftspare:hci2_ck0_o",
+     "hci2_ck1_i": "clk",
+     "hci2_ck1_o": "ftspare:hci2_ck1_o",
+     "hci2_mesh_i": "clk",
+     "hci2_mesh_o": "ftspare:hci2_mesh_o",
+     "hci2_rst_i": "rst_n",
+     "hci2_rst_o": "ftspare:hci2_rst_o",
+     "hci3_ck0_i": "clk",
+     "hci3_ck0_o": "ftspare:hci3_ck0_o",
+     "hci3_ck1_i": "clk",
+     "hci3_ck1_o": "ftspare:hci3_ck1_o",
+     "hci3_mesh_i": "clk",
+     "hci3_mesh_o": "ftspare:hci3_mesh_o",
+     "hci3_rst_i": "rst_n",
+     "hci3_rst_o": "ftspare:hci3_rst_o",
+     "hci4_ck0_i": "clk",
+     "hci4_ck0_o": "ftspare:hci4_ck0_o",
+     "hci4_ck1_i": "clk",
+     "hci4_ck1_o": "ftspare:hci4_ck1_o",
+     "hci4_mesh_i": "clk",
+     "hci4_mesh_o": "ftspare:hci4_mesh_o",
+     "hci4_rst_i": "rst_n",
+     "hci4_rst_o": "ftspare:hci4_rst_o"
+    },
+    "note": "tile glue: bundle BST / skew lines, 2-stage x pass, chain-best merge; elements = the 5 closed views (CV 1, CUT 0x1ff / SPLIT9 1)"
+   }
+  ]
+ }
+}

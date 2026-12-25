@@ -1,0 +1,142 @@
+#!/bin/bash
+# ot-heavy docker shim (ROOT 2026-10-16, coordinator: ENFORCE the declared memory on docker).
+# A container started under an ot-heavy unit runs in dockerd's cgroup, NOT the unit's systemd scope, so the scope's
+# MemoryMax never bound it: S-DIE fwd_die3 GRT declared 12 GB and peaked 80-91 GB on AGIdock, and earlyoom SIGTERMed
+# four closure routes (21:56-21:59).  ot-heavy exports OT_HEAVY_MEM_GB and puts this directory first on PATH:
+# `docker run` / `docker container run` / `docker create` get --memory=<declared>g --memory-swap=<same> (no swap);
+# an explicit larger --memory/-m is lowered to the declaration, a smaller one is kept.  Everything else passes through.
+REAL=/usr/bin/docker
+[ -n "${OT_REAL_DOCKER:-}" ] && REAL=$OT_REAL_DOCKER
+MEM=${OT_HEAVY_MEM_GB:-}
+_decl=$MEM
+# DIECLASS_1125 (OWNER 11-25) + DIECAP_1201 (COORD 12-01: two PG runs admitted at 150 GB grew to 446 / 489 GB on epyc13 and other lanes' jobs were
+# OOM-killed): a die-level container (OT_HEAVY_PRIO die / plan) IS capped, at OT_HEAVY_DIE_CAP_GB (ot-heavy: max(--mem, die floor, 1.25 x the class's
+# measured completed peak)), runs at oom_score_adj -999 (never -1000: that is un-killable by its own cap, a livelock) and cpu.weight ~1000; a
+# type-level container gets the job's OT_HEAVY_OOM_ADJ (500) unless it asks for more.
+_die=; case "${OT_HEAVY_PRIO:-}" in die|plan) [ "${OT_HEAVY_DIECLASS:-1}" != 0 ] && _die=1;; esac
+if [ -n "$_die" ]; then case "${OT_HEAVY_DIE_CAP_GB:-}" in ''|*[!0-9]*) ;; *) case "$MEM" in ''|*[!0-9.]*) ;; *) awk "BEGIN{exit !($OT_HEAVY_DIE_CAP_GB > $MEM)}" && MEM=$OT_HEAVY_DIE_CAP_GB;; esac;; esac; fi
+case "$MEM" in ''|*[!0-9.]*) exec "$REAL" "$@";; esac
+sub=; i=0; args=("$@")
+for a in "$@"; do
+  case "$a" in run|create) sub=$i; break;; container) ;; -*) ;; *) break;; esac
+  i=$((i+1))
+done
+[ -z "$sub" ] && exec "$REAL" "$@"
+pre=("${args[@]:0:$((sub+1))}"); rest=("${args[@]:$((sub+1))}")
+out=(); have=; lim=
+to_gb() { local v=${1,,}; case "$v" in *g|*gb) echo "${v%%g*}";; *m|*mb) awk "BEGIN{print ${v%%m*}/1024}";; *k|*kb) awk "BEGIN{print ${v%%k*}/1048576}";; *b) awk "BEGIN{print ${v%b}/1073741824}";; *) awk "BEGIN{print $v/1073741824}";; esac; }
+cap() { local g; g=$(to_gb "$1"); awk "BEGIN{exit !($g > $MEM)}" && echo "${MEM}g" || echo "$1"; }
+# OOMADJ_999_1022: a non-die container never runs below oom_score_adj 0
+hshares=; hcpus=
+hadj=; oadj() { case "$1" in -*) echo 0;; *) echo "$1";; esac; }
+j=0; n=${#rest[@]}
+while [ $j -lt $n ]; do
+  a=${rest[$j]}
+  case "$a" in
+    --oom-score-adj=*) hadj=1; [ -n "$_die" ] || out+=("--oom-score-adj=$(oadj "${a#--oom-score-adj=}")");;
+    --oom-score-adj) hadj=1; [ -n "$_die" ] || out+=("$a" "$(oadj "${rest[$((j+1))]}")"); j=$((j+1));;
+    --cpus=*) hcpus=1; out+=("$a");;
+    --cpus) hcpus=1; out+=("$a" "${rest[$((j+1))]}"); j=$((j+1));;
+    --cpu-shares=*) hshares=1; out+=("$a");;
+    --cpu-shares|-c) hshares=1; out+=("$a" "${rest[$((j+1))]}"); j=$((j+1));;
+    --memory=*) have=1; lim=$(cap "${a#--memory=}"); out+=("--memory=$lim");;
+    --memory|-m) have=1; j=$((j+1)); lim=$(cap "${rest[$j]}"); out+=("$a" "$lim");;
+    --memory-swap=*|--memory-swap) [ "$a" = --memory-swap ] && j=$((j+1));;   # replaced below: no swap above the cap
+    -v|-e|-w|-u|-p|-l|-h|--name|--network|--net|--entrypoint|--env|--env-file|--mount|--volume|--workdir|--user|--cpus|\
+    --shm-size|--ulimit|--label|--hostname|--ipc|--pid|--gpus|--device|--add-host|--cap-add|--cap-drop|--security-opt|\
+    --tmpfs|--cidfile|--platform|--runtime|--log-driver|--log-opt|--restart|--volumes-from|--cpuset-cpus|--stop-signal|\
+    --group-add|--dns|--publish|--expose|--userns|--uts|--cgroupns|--pull|--oom-score-adj|--cpu-shares|--sysctl)
+        out+=("$a" "${rest[$((j+1))]}"); j=$((j+1));;
+    -*) out+=("$a");;
+    *) out+=("${rest[@]:$j}"); break;;
+  esac
+  j=$((j+1))
+done
+[ -z "$have" ] && lim="${MEM}g"
+# FANOUT_GATE_1209 (FLEET, COORD 12-09; ledger v2): a unit is admitted once, so every further `docker run` of the same unit is a new job nobody
+# admitted.  A run/create from a unit that already has a running container takes a slot in a per-host LEDGER (flock): it waits until
+# MemAvailable minus the need of every ledger entry younger than OT_HEAVY_FANOUT_GROW_S (600 s: a started container has not grown into its memory yet,
+# so a burst of workers sees each other) covers OT_HEAVY_DOCKER_FLOOR_GB (64) + this container's need (max(declared --mem, 0.6 x cap), at most the cap),
+# then writes its own entry and starts.  It NEVER starts anyway on a timeout (it queues; OT_HEAVY_DOCKER_WAIT_S only sets how often it says so), and
+# OT_HEAVY_DOCKER_GATE=0 is honored only where ~/.config/ot-heavy-docker-gate.off exists.  The first container of a unit never waits.
+_isrun0=; for _x in "${pre[@]}"; do case "$_x" in run|create) _isrun0=1;; esac; done
+_gate=${OT_HEAVY_DOCKER_GATE:-1}; [ "$_gate" = 0 ] && [ ! -e "$HOME/.config/ot-heavy-docker-gate.off" ] && _gate=1
+if [ -n "$_isrun0" ] && [ "$_gate" != 0 ] && [ -n "${OT_HEAVY_UNIT:-}" ]; then
+  _lg=$(to_gb "${lim:-${MEM}g}")
+  _need=$(awk -v d="${_decl:-0}" -v c="$_lg" 'BEGIN{n=c*0.6; if(d+0>n)n=d+0; if(n>c)n=c; printf "%d", n+0.999}')
+  _floor=${OT_HEAVY_DOCKER_FLOOR_GB:-64}; _grow=${OT_HEAVY_FANOUT_GROW_S:-600}; _say=${OT_HEAVY_DOCKER_WAIT_S:-1800}
+  _led=${OT_HEAVY_LEDGER:-$HOME/.local/state/ot-fanout-ledger}; mkdir -p "$(dirname "$_led")"; _t0=$SECONDS; _said=0
+  while [ "$("$REAL" ps -q --filter "label=ot.unit=$OT_HEAVY_UNIT" 2>/dev/null | wc -l)" -ge 1 ]; do
+    exec 9>"$_led.lock"; flock 9
+    _now=$(date +%s)
+    _res=$(awk -v n="$_now" -v g="$_grow" -v u="$OT_HEAVY_UNIT" '$1>n-g {s+=$2} END{printf "%d", s+0}' "$_led" 2>/dev/null)
+    _av=$(awk '/MemAvailable/{printf "%d", $2/1048576}' "${OT_HEAVY_MEMINFO:-/proc/meminfo}")
+    if [ $(( ${_av:-0} - ${_res:-0} )) -ge $((_floor + _need)) ]; then
+      echo "$_now $_need $OT_HEAVY_UNIT" >> "$_led"; flock -u 9; exec 9>&-; break
+    fi
+    flock -u 9; exec 9>&-
+    if [ $((SECONDS - _t0)) -ge $((_said * _say + _say)) ]; then echo "ot-heavy-docker: unit $OT_HEAVY_UNIT queued $((SECONDS - _t0)) s for ${_floor}+${_need} GB (available ${_av}, reserved ${_res} by recent starts)" >&2; _said=$((_said + 1)); fi
+    sleep "${OT_HEAVY_DOCKER_POLL_S:-20}"
+  done
+fi
+[ -z "$have" ] && out=("--memory=$lim" "${out[@]}")
+_ms=("--memory-swap=$lim")
+# STAGESHARES_1206 (FLEET-TOOLS 12-06, OWNER: nothing from stage 2/3 delays stage 1): CPU PRIORITY by stage, never a quota.  Stage-2/3 work (hold repair,
+# timing ECO / STA, merged DRC, GDS packing, LEC) starts with --cpu-shares=OT_STAGE_LOW_SHARES (128 = cpu.weight ~21; stage 1 keeps 100, crit / die 1000),
+# so it still uses every idle core.  Stage = OT_HEAVY_STAGE, else a single-purpose command (below), else OT_STAGE.  A multi-stage kit flow is not matched by
+# its command; tools/fleet/ot_stage_shares.py re-weighs running containers by their live processes.  An explicit --cpu-shares is kept.
+_late=
+case "${OT_HEAVY_STAGE:-}" in 1) _late=0;; 2|3) _late=1;; esac
+if [ -z "$_late" ]; then
+  _blob=" ${rest[*]} "
+  _one='eco2_session\.tcl|timing_common\.tcl|witness_run\.sh|[[:space:]=]so_[0-9]+_(tt|ff)_'
+  _drc=':/tool:ro .*bash /(out|w)/[A-Za-z0-9_]*run\.sh|klayout .*(\.lydrc|merged_gds_drc)|:/lecout[[:space:]]|[[:space:]/]lec\.py '
+  if [[ $_blob =~ $_one ]]; then _late=1
+  elif [[ $_blob != *DESIGN_CONFIG=* ]] && [[ $_blob =~ $_drc ]]; then _late=1
+  else case "${OT_STAGE:-}" in 2|3) _late=1;; esac; fi
+fi
+if [ "$_late" = 1 ] && [ -z "$hshares" ] && [ "${OT_HEAVY_STAGE_SHARES:-1}" != 0 ]; then out=("--cpu-shares=${OT_STAGE_LOW_SHARES:-1024}" "${out[@]}"); hshares=1; fi
+# OOMADJ_999_1022: Docker daemon starts outside the caller scope, so the adjustment is explicit: a die container -999
+# (never -1000: that also exempts it from its own --memory cgroup OOM, a livelock at the cap), anything else >= 0.
+if [ -n "$_die" ]; then out=("--oom-score-adj=-999" "--label=opentallas.priority=die" "${out[@]}")
+  [ -z "$hshares" ] && out=("--cpu-shares=17600" "${out[@]}") && hshares=1
+elif [ -z "$hadj" ]; then _ka=${OT_HEAVY_OOM_ADJ:-0}; case "$_ka" in ''|*[!0-9]*) _ka=0;; esac; out=("--oom-score-adj=$_ka" "${out[@]}"); fi
+# THREADCAP_1206 (FLEET-UTIL 12-06), OPT-IN since FLEET-TOOLS 12-06 (COORD: CPU priority, not caps: STAGESHARES above): with OT_HEAVY_THREAD_CAP=1 a type-level
+# container (not die / plan / crit, no explicit --cpus) gets the hard quota --cpus=min(declared threads, max(4, ceil(cores x K / (running containers + 1)))),
+# K = OT_HEAVY_THREAD_CAP_K (1.5).  Default: no quota, so a job uses idle cores.  Needs OT_HEAVY_THREADS (set by ot-run).
+if [ -z "$hcpus" ] && [ -z "$_die" ] && [ "${OT_HEAVY_CPU:-}" != crit ] && [ "${OT_HEAVY_THREAD_CAP:-0}" = 1 ]; then
+  case "${OT_HEAVY_THREADS:-}" in ''|0|*[!0-9]*) ;; *)
+    _n=$("$REAL" ps -q 2>/dev/null | wc -l); _c=${OT_HEAVY_NPROC:-$(nproc 2>/dev/null || echo 0)}
+    case "$_c" in ''|0|*[!0-9]*) ;; *)
+      _cap=$(awk -v c="$_c" -v n="$_n" -v t="$OT_HEAVY_THREADS" -v k="${OT_HEAVY_THREAD_CAP_K:-1.5}" 'BEGIN{x=int(c*k/(n+1)+0.999); if(x<4)x=4; if(x>t)x=t; print x}')
+      out=("--cpus=$_cap" "${out[@]}");; esac;; esac
+fi
+# CANCEL-LABEL-1120 (FLEET-WATCH-1015): every container carries its admitting unit and ot-run tag as labels; ot-heavy-stop / ot-run --cancel find it by them (no client needed).
+[ -n "${OT_HEAVY_UNIT:-}" ] && out=("--label=ot.unit=$OT_HEAVY_UNIT" "${out[@]}")
+[ -n "${OT_HEAVY_TAG:-}" ] && out=("--label=ot.tag=$OT_HEAVY_TAG" "${out[@]}")
+# CRIT_1101 (FLOW-21, COORD 11-01 09:1x/09:2x): a crit job's container competes where the volume runs, as a sibling of
+# the kit containers in system.slice: --cpu-shares 17600 = cpu.weight ~1000 (Docker 29 cgroup v2 mapping; default 100).
+# An explicit --cpu-shares is kept.
+if [ "${OT_HEAVY_CPU:-}" = crit ] && [ -z "$hshares" ]; then out=("--cpu-shares=17600" "${out[@]}"); fi
+# ORPHANSTOP_1114 (ADMIT-TUNE-1, COORD 11-14): a foreground `docker run` client that dies (its scope is stopped, ot-run is cancelled)
+# leaves the CONTAINER running (dockerd owns it) with its root openroad holding memory: 9 orphans / ~90 GB found on 11-14 on one host,
+# a 14 GB GRT for 8 h.  Run the client as a child instead of exec, name the container, and stop it when this shim gets TERM/INT/HUP
+# (a scope stop sends SIGTERM first).  Not for -d, -i, -t, create, or when OT_HEAVY_DOCKER_TRAP=0 (exec as before).
+if [ "${OT_HEAVY_DOCKER_TRAP:-1}" != 0 ]; then
+  _isrun=; for _x in "${pre[@]}"; do [ "$_x" = run ] && _isrun=1; done
+  _skip=; _name=; _k=0
+  for _x in "${out[@]}"; do
+    case "$_x" in -d|--detach|-i|-t|-it|-ti|--interactive|--tty|--cidfile|--cidfile=*|--rm=false) _skip=1;; --name=*) _name=${_x#--name=};; --name) _name=${out[$((_k+1))]};; esac
+    _k=$((_k+1))
+  done
+  if [ -n "$_isrun" ] && [ -z "$_skip" ]; then
+    [ -n "$_name" ] || { _name="otc-$$-$RANDOM"; out=("--name=$_name" "${out[@]}"); }
+    "$REAL" "${pre[@]}" "${_ms[@]}" "${out[@]}" <&0 &
+    _cp=$!
+    trap '"$REAL" stop -t "${OT_HEAVY_STOP_S:-20}" "$_name" >/dev/null 2>&1; kill -TERM $_cp 2>/dev/null; wait $_cp 2>/dev/null; exit 143' TERM INT HUP
+    wait $_cp; _rc=$?
+    trap - TERM INT HUP
+    exit $_rc
+  fi
+fi
+exec "$REAL" "${pre[@]}" "${_ms[@]}" "${out[@]}"

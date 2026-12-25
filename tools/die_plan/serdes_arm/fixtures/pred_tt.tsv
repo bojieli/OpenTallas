@@ -1,0 +1,13 @@
+endpoint	slack_ps
+u_bound.u_rrl_235/state$_DFF_P_/D	-41.417759
+u_bound.u_rrl_578/state$_DFF_P_/D	-40.673019
+u_bound.u_core.u_enc.p_d[25]$_DFF_P_/D	-34.40781
+u_bound.u_rrl_624/state$_DFF_P_/D	-32.009064
+u_bound.u_core.u_enc.pi3[52]$_DFF_P_/D	-30.329405
+u_bound.u_core.u_dec.u_chn/k_v[1]	-28.651525
+u_bound.u_core.u_enc.pi0[63]$_DFF_P_/D	-27.96574
+u_bound.u_rrl_462/state$_DFF_P_/D	-26.25844
+u_bound.u_rrl_573/state$_DFF_P_/D	-23.231417
+u_bound.u_core.u_dec.u_syn.g_bm[0].u_bm.dz[8][5]$_DFF_P_/D	-21.111113
+u_bound.u_core.u_dec.u_out.q_d[213]$_DFF_P_/D	-20.531576
+u_bound.u_core.u_enc.pi1[47]$_DFF_P_/D	-16.848522

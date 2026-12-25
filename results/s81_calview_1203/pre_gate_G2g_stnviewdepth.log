@@ -1,0 +1,15 @@
+LIST RESET-PREWARM nothing to solve (0 s)
+LIST STNVIEWDEPTH judged 1 type(s) holding a station, 1 failing
+LIST PRE-MODE plan-only: 0 bound checks downgraded ()
+LIST PRE-TIME 30 s: ISTPRICE 9s, MONLEG 6s, STNVIEWDEPTH 5s, TAPOFF 5s, RESETWARM 4s, DERIVED_DROP 0s, BIND_ROWCHECK 0s, STARTSETTLE 0s, REMAPBASE 0s, CABIND 0s
+LIST RESET-TREE-CACHE 0 tree(s) read, 0 cache hit(s), 0 solved on demand (not prewarmed), 0 prewarmed, 0 prewarmed but never read
+LIST PRE-SCOPE 1 of 403 types
+FAIL TAPOFF-UNCHECKED col_h9_r0_p4__t1__cl8ef405e8__pv91095415: tap grid not solvable (FileNotFoundError: [Errno 2] No such file or directory: '/srv/opentallas-scratch2/claude/S81-CALVIEW/A/wt/physical/die_plan/s81/plan_of_record/sink_bins/tap_derive/col_h9_r0_p4__t); its added taps all have a row
+FAIL STNVIEWDEPTH col_h9_r0_p4__t1__cl8ef405e8__pv91095415: MISSING dsfd_qbank_S [o_cfg view=None rtl=2 cal=2/2, o_go view=None rtl=2 cal=2/2, o_x0 view=None rtl=2 cal=2/2, o_x1 view=None rtl=2 cal=2/2] view physical/die_plan/s81/cores/views/dsfd_qbank_S_prov_1101 (view: view states no depth: no station_depth.json and no source commit (insertion.json / SOURCE.json)) | MISSING dsfd_rstg [o view=None rtl=2 cal=2/2] view physical/die_plan/s81/cores/views/dsfd_rstg (view: view states no depth: no station_depth.json and no source commit (insertion.json / SOURCE.json)) | MISMATCH ot_s81_sstn_base566 [xa view=1 rtl=2 cal=2/2, xb view=1 rtl=2 cal=2/2, cc view=1 rtl=2 cal=2/2] view physical/s81_die_views/frame_restub_1019/ot_s81_sstn_base566 (depths differ; view states 566 clock sinks, current RTL has 1141 flop bits)
+WARN MONLEG --skip ignored: MONLEG-REACH is not skippable (report only, seconds)
+WARN MONLEG-REACH-SRC-SUMMARY 1 sources on 1 types over 405 um (0 over 900, max 438); fix: rows_s81_monleg.py PLAN_IN PLAN_OUT --src, then rows_s81_monleg_src.py for the rest
+WARN START-SETTLE check not run: no landing sidecar (--sidecar or as-built clock_landing_table)
+WARN ISTPRICE --skip ignored: ISTPRICE is not skippable (FABLE FLOW REVIEW 11-23 22:50)
+WARN ISTPRICE no as-built found (--asbuilt, plan asbuilt section, plan_of_record/native_bind/asbuilt_run*.json): FIXED-SPLIT / OUT-LANES (native station rules) not judged (report-only); pass the integrator's as-built
+PLAN-GATE-PRE FAIL tree=/srv/opentallas-scratch2/claude/S81-CALVIEW/A/wt plan=/srv/opentallas-scratch2/claude/S81-CALVIEW/A/evidence/plan_G2g_33aebeb712b4.json findings=2 classes=STNVIEWDEPTH,TAPOFF
+rc 1

@@ -1,0 +1,17 @@
+{
+  "row": "kv3_pv_v7",
+  "period_ps": 833,
+  "source": "KV-A5t9-g6v6r3-c2100h-c3-1201 attempt_9, complete 5_1_grt.odb and SDC",
+  "kit_image": "openroad/orfs:asap7lock-ot6",
+  "physical_log": "intel2:/dev/shm/CODEX-Y/v7/inc/job.log",
+  "post_grt_move_count": 3169,
+  "moved_outside_original_box": 1003,
+  "check_placement": "pass",
+  "incremental_global_route": {
+    "routed_nets_reported": 422249,
+    "wirelength_um": 20440352,
+    "measurement_scope": "incremental update to complete saved routes; GRT final congestion table describes the incremental solve",
+    "incremental_2d_overflow": 0
+  },
+  "next_stage": "ORFS do-5_2_route began from newly saved guides and ODB; final DRC and timing pending"
+}

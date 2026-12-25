@@ -1,0 +1,56 @@
+{
+  "unit": "oth-ubuntu-1262973-1796524529",
+  "exit_code": 0,
+  "period_ps": 833,
+  "context_len": 1024,
+  "pair": 0,
+  "vport": "vport_WS_3.out_v_hi[511:384]",
+  "sink": "native_composite_pv_S_7_pvg0_p3.s1__pv2[255:128]",
+  "oracle": "Unpiped control tile and tagged V word for that sampled port/header slot, compared on every bank-7 swap/take in the feed interval. Other seven headers supplied at the control tile. Both ring START origins supplied in the legal count window at ideal core clock phase; no START tree or physical STA simulation.",
+  "arms": {
+    "base": {
+      "host": "epyc10",
+      "directory": "/srv/opentallas-scratch2/claude/CODEX2-PVALIGN/cone/boot-base",
+      "inputs": {
+        "/srv/opentallas-scratch2/claude/REFLOOR-KV/gate4/bind/rtl/kv3_pv_v7_part.sv": "3b5bd339148a75ab597565a711fe40376cc66b9edf9e23bef7fdea406eb768a3",
+        "/srv/opentallas-scratch2/claude/REFLOOR-KV/gate4/bind/rtl/kv3_hub_C_part.sv": "102af4b54fe0ee2a2a5f1bf9376c733f463379b0b0f88fcb6b2df90417e0fc88",
+        "/srv/opentallas-scratch2/claude/REFLOOR-KV/gate4/bind/rtl/qwen_kvsys_bound_top.sv": "d6ab287aee91b9a27864b3eb780da4986dd5647ab9f55902cf04740757382619",
+        "/srv/opentallas-scratch2/claude/KV-DIEPLAN-E/ctl/img/prep/boot_ages_bound_padded.json": "8ec1352ee4d730509f00e5248537c35929bee6e84511430245867d83eb0a62a0",
+        "/srv/opentallas-scratch2/claude/REFLOOR-KV/gate4/bind/rtl/bind_cells.sv": "7e513d101c0804b5d4573c94d497a643fda2ddb8300ec66d48c4e66157d32531",
+        "/srv/opentallas-scratch2/claude/KV-DIEPLAN-E/apply/rtl/common/ot_dp_clk_landing_ca.sv": "cee9f381b5d8acf981fc1061c00bfaef48b01f52288009d4d1dc9162229ac252",
+        "/srv/opentallas-scratch2/claude/KV-DIEPLAN-E/apply/rtl/common/ot_dp_clk_landing.sv": "80f7e8c310b37cc8f1a70355d6be61b8e92399c29c7b633d3560837b709e750a",
+        "/srv/opentallas-scratch2/claude/KV-DIEPLAN-E/apply/rtl/common/ot_meso_fifo.sv": "861e2ca8f615ee41f384f114245a344048c1cc7a4402d31ae67b4a6ffd5485dc",
+        "/srv/opentallas-scratch2/claude/KV-DIEPLAN-E/apply/rtl/hdc/nearhbm/ot_qwen_tp8_pv_wide_ctl_tbf.sv": "1f957048be8cca2607dc27fd134993ed969c7bb6cd218412d8919934b656cf35",
+        "/srv/opentallas-scratch2/claude/KV-DIEPLAN-E/apply/rtl/lib/ot_rst_relay_bounded32.sv": "d3ba9c38d47d5868efdec0e81dbba096732613299aba3a2b4f2e4d4498204785"
+      },
+      "result_log_sha256": "41f1fd3e6f079b6c217e99a853e2ddcd21e8e462033d186d9a18b8b91da654b0",
+      "observed": [
+        "first source=438 capture=494 gold=847ca7da0952d11bbe3ea45d12b1b5ac bound=8462e025094830e6bfca96a612bf080b padded=847ca7da0952d11bbe3ea45d12b1b5ac",
+        "boot FIA=226 relative_only_bad=32",
+        "CTRL issued=32 seen=32 ctrl_fault_edges=0 hready=1 cready=1 hfault=0 cfault=0 bad=32 fixed_bad=0 mutant_bad=32"
+      ]
+    },
+    "m4": {
+      "host": "epyc10",
+      "directory": "/srv/opentallas-scratch2/claude/CODEX2-PVALIGN/cone/boot-m4",
+      "inputs": {
+        "/srv/opentallas-scratch2/claude/KV-DIEPLAN/merge4/m4/bind/rtl/kv3_pv_v7_part.sv": "99d4d0d18036a7adf7940cbc513dba9bce01fa4cfee18d28ed0e38f8265b524b",
+        "/srv/opentallas-scratch2/claude/KV-DIEPLAN/merge4/m4/bind/rtl/kv3_hub_C_part.sv": "1213234d08f4731e4fbf700b2e05e98eb010f6804a643351dce891cabfaee286",
+        "/srv/opentallas-scratch2/claude/KV-DIEPLAN/merge4/m4/bind/rtl/qwen_kvsys_bound_top.sv": "48e87d64d2435f6d75145063ccf8b68d44ce201c95d6044be9330eead3b90340",
+        "/srv/opentallas-scratch2/claude/KV-DIEPLAN/merge4/m4/pair_regen/img/prep/boot_ages_bound_padded.json": "f1e94bd0b540ab7577410ed1db7390c381a2a8edb5bf29891c65e2c59f8eee5e",
+        "/srv/opentallas-scratch2/claude/KV-DIEPLAN/merge4/m4/bind/rtl/bind_cells.sv": "7e513d101c0804b5d4573c94d497a643fda2ddb8300ec66d48c4e66157d32531",
+        "/srv/opentallas-scratch2/claude/KV-DIEPLAN-E/apply/rtl/common/ot_dp_clk_landing_ca.sv": "cee9f381b5d8acf981fc1061c00bfaef48b01f52288009d4d1dc9162229ac252",
+        "/srv/opentallas-scratch2/claude/KV-DIEPLAN-E/apply/rtl/common/ot_dp_clk_landing.sv": "80f7e8c310b37cc8f1a70355d6be61b8e92399c29c7b633d3560837b709e750a",
+        "/srv/opentallas-scratch2/claude/KV-DIEPLAN-E/apply/rtl/common/ot_meso_fifo.sv": "861e2ca8f615ee41f384f114245a344048c1cc7a4402d31ae67b4a6ffd5485dc",
+        "/srv/opentallas-scratch2/claude/KV-DIEPLAN-E/apply/rtl/hdc/nearhbm/ot_qwen_tp8_pv_wide_ctl_tbf.sv": "1f957048be8cca2607dc27fd134993ed969c7bb6cd218412d8919934b656cf35",
+        "/srv/opentallas-scratch2/claude/KV-DIEPLAN-E/apply/rtl/lib/ot_rst_relay_bounded32.sv": "d3ba9c38d47d5868efdec0e81dbba096732613299aba3a2b4f2e4d4498204785"
+      },
+      "result_log_sha256": "8a16ae5d08411779f18e04a0effff834a03a4ad68e22de4c7ba85690d9a7d762",
+      "observed": [
+        "first source=444 capture=500 gold=847c1cd409544611bfc12b7b12b39892 bound=84625d3f0949a9fcbfcd1d4412b9fbf1 padded=847c1cd409544611bfc12b7b12b39892",
+        "boot FIA=232 relative_only_bad=32",
+        "CTRL issued=32 seen=32 ctrl_fault_edges=0 hready=1 cready=1 hfault=0 cfault=0 bad=32 fixed_bad=0 mutant_bad=32"
+      ]
+    }
+  }
+}

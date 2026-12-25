@@ -1,0 +1,5 @@
+LIST STNVIEWDEPTH judged 12 type(s) holding a station, 0 failing
+STNVIEWDEPTH PASS plan=/srv/opentallas-scratch2/claude/S81-CALVIEW/A/step4/die_plan_main_row.json rows={'OK': 141}
+...
+LIST STNVIEWDEPTH judged 12 type(s) holding a station, 0 failing
+STNVIEWDEPTH PASS plan=/srv/opentallas-scratch2/claude/S81-CALVIEW/A/step4/die_plan_main_row.json rows={'OK': 141}

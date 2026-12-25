@@ -1,0 +1,24 @@
+DEF_DIFF_LINES 5
+682567c682567,682569
+<       + ROUTED M5 0 + SHAPE STRIPE ( 438576 520768 ) VIA56_4_2_66_58
+---
+>       + ROUTED M6 288 + SHAPE STRIPE ( 79560 1065072 ) ( 451596 1065072 )
+>       NEW M6 288 + SHAPE STRIPE ( 6516 1065072 ) ( 78960 1065072 )
+>       NEW M5 0 + SHAPE STRIPE ( 438576 520768 ) VIA56_4_2_66_58
+698452d698453
+<       NEW M6 288 + SHAPE STRIPE ( 6516 1065072 ) ( 451596 1065072 )
+SCAN_RC 0
+CHK_RC 0
+ODB_SHORT_SCAN qfd_tile_nl_a0c shapes 22118212 shorts 0 (pairs 0) macro_overlaps 9328 load 49s scan 88s
+markers 496
+     57 violation type: Corner Spacing
+    301 violation type: Lef58EolKeepOut
+     62 violation type: Lef58SpacingEndOfLine
+     63 violation type: Metal Spacing
+     13 violation type: Min Width
+orig 497 new 496 removed 1 added 0
+REMOVED Short | 	srcs: net:clknet_leaf_3_ck_de net:VDD | 	bbox = (79.2210, 1065.0880) - (79.2940, 1065.1200) on Layer M6
+[INFO PSM-0040] All shapes on net VDD are connected.
+QCNL_PG VDD PASS
+[INFO PSM-0040] All shapes on net VSS are connected.
+QCNL_PG VSS PASS

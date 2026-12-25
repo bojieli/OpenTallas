@@ -1,0 +1,9 @@
+{
+  "note": "KV-PC-HUB item 3 plan delta (merge into the plan clock block): KV pc landing rings write on the RISING fclk edge (full cycle for cland_fstart_in_* / d instead of the T/2 u_wen q$_DFF_N_ path). Ships enable=false (owner / KV-DIEPLAN flip it together with the count-align K + latency re-bind: strap K+1, +1 clk cycle on the crossings whose rise window needs it, 0 elsewhere; latch_flop.py book reports the exact number per crossing).",
+  "clock": {
+    "latch_flop": {
+      "enable": false,
+      "ring_write_rise": ["kv3_pc", "kv3_pc_v1"]
+    }
+  }
+}

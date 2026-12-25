@@ -1,0 +1,38 @@
+{
+ "schema": "opentallas.qwen.kv_cross_die_link_check.v1",
+ "verdict": "FAIL",
+ "findings": [
+  "[link-slot] compute attention command at layer edge 383 (q record at 375) != link calendar q send 599 (command 607)",
+  "[causality] o_proj issues at layer edge 2199, before the KV RESULT is visible at 2738 (user 0 token 0 stage 1; 570 early commands)",
+  "[unit] stream unit double booked: user 0 L35.residual [288216,288481) and user 1 L0.rmsnorm1 [288368,288369) (frame edges mod H; 3 pairs)"
+ ],
+ "F": 5,
+ "H": 1467195,
+ "T": 293439,
+ "front": 1627,
+ "stage_instances": 288,
+ "dependent_commands": 2304,
+ "o_proj_min_margin": {
+  "edges": -539,
+  "issue": 2199,
+  "visible": 2738
+ },
+ "q_send": 599,
+ "attention_command": 383,
+ "o_proj_command": 2199,
+ "result_visible": 2738,
+ "link_messages": 21072,
+ "unit_windows": {
+  "su": 1504,
+  "me": 1216,
+  "emb": 8,
+  "cp.cmd": 4120,
+  "cp.start": 369
+ },
+ "emb_margin": 1899,
+ "ownership": [
+  288090,
+  293441
+ ],
+ "gap_words_equal": 144
+}

@@ -1,0 +1,117 @@
+{
+ "source": "diecomp-hashbind e4dc5e9ddf1 manifest_s81_head.json.gz (type-view edges), 2026-12-03 19:52",
+ "types": {
+  "hd_tile": {
+   "view_sha256": "405984adc7ca641af968441d985dd548a89d73d063db9b686edeb2f2ab305eb3",
+   "newest_record": "2dfc0234673eb5361b653c21761302fd1a394a97b57394fa0c097e6840f8fddc",
+   "newest_record_lef_sha256": [
+    "e1db745aef87246bdedf0538566b641555f910cb5b06292e4b07ff5dd14066d8"
+   ],
+   "matches_newest": false,
+   "newest_locator": "/srv/opentallas-scratch2/claude/DIECOMP/E1/hb/newest_views/ot_s81hd_tile_p.lef"
+  },
+  "hd_turn_a": {
+   "view_sha256": "8a91be7eca3f328ff8a076142e1caae11aef3d9b3e02b42bf5ecfd4e22392cf0",
+   "newest_record": "b0b23db099a5aa6aa072a1abe904930f51b8a12573c739848eecf28cddb7fe0e",
+   "newest_record_lef_sha256": [
+    "baa12f2ecc171e95ac235a3077882b4c7df3bedcccb35710ba24d5c0a38d9848"
+   ],
+   "matches_newest": false,
+   "newest_locator": "/srv/opentallas-scratch2/claude/DIECOMP/E1/hb/newest_views/ot_s81hd_turn_a.lef"
+  },
+  "hd_turn_b": {
+   "view_sha256": "6b6aaf2efba2a14c468376b4ee59192072295dfa31dd129e06e8cf345287ae14",
+   "newest_record": "95c085d86ae3a6f72da15d98549f7ff832c943cf7c1b37db1da49c7886f68ef6",
+   "newest_record_lef_sha256": [
+    "a8281950c32e5244d83026973106e26b3ff463802d31070855711e50ec07f7a4"
+   ],
+   "matches_newest": false
+  },
+  "hd_spn_end": {
+   "view_sha256": "ce76c6229e8e3e284f8cf8ea3213289a7a527e7211ccc743d33aa9dcafe4d1ff",
+   "newest_record": "3ff79459a9b2b147010d4d529d01d1fd6ce89e17b6f06c1738201cf52124d384",
+   "newest_record_lef_sha256": [
+    "ce76c6229e8e3e284f8cf8ea3213289a7a527e7211ccc743d33aa9dcafe4d1ff"
+   ],
+   "matches_newest": true,
+   "newest_locator": "/srv/opentallas-scratch2/claude/DIECOMP/E1/hb/newest_views/ot_s81hd_spn_end_strip.lef"
+  },
+  "hd_st_str": {
+   "view_sha256": "332d64050ce553fe1711fdf14e2a7def5c0439f808ec672383df39e39d92e818",
+   "newest_record": "7f9e7b37d7dcf4f72a48058a98db81f100adbd6e3b65b4f5d220a45af5631ade",
+   "newest_record_lef_sha256": [
+    "332d64050ce553fe1711fdf14e2a7def5c0439f808ec672383df39e39d92e818"
+   ],
+   "matches_newest": true,
+   "newest_locator": "/srv/opentallas-scratch2/claude/DIECOMP/E1/hb/newest_views/ot_s81hd_st_str.lef"
+  },
+  "hd_st_m": {
+   "view_sha256": "b6060db897c18fec6ac6ea655a4a0466d64115eec12492b313b5b17a7fc0123a",
+   "newest_record": "90cba373feedbf1b33d98ea6cd8d50b4abf748a12228aa0239c1d200a8b30f1d",
+   "newest_record_lef_sha256": [
+    "b6060db897c18fec6ac6ea655a4a0466d64115eec12492b313b5b17a7fc0123a"
+   ],
+   "matches_newest": true,
+   "newest_locator": "/srv/opentallas-scratch2/claude/DIECOMP/E1/hb/newest_views/ot_s81hd_st_m.lef"
+  },
+  "hd_ctl": {
+   "view_sha256": "6a74498f7ebea9dfd1a1744a781a5f9dd8f1ce522252f88dee960e1ed6427ba1",
+   "newest_record": "b7abd9e2ff0e463cac4dab48cc7a50a34a2e39a26c69c29093ca89afb6b7512f",
+   "newest_record_lef_sha256": [
+    "63eca83e486af6dd403eac5eef61fd25343062905645ff3b6add834fb7c99e90"
+   ],
+   "matches_newest": false,
+   "newest_locator": "/srv/opentallas-scratch2/claude/DIECOMP/E1/hb/newest_views/ot_s81hd_ctl.lef"
+  },
+  "hd_st_n3_transit": {
+   "view_sha256": "66bb7de21f1e7a6e9ee7fadf13dd4f8e0d0614651f08d2e822d4031bf51f4e19",
+   "newest_record": "52aba0e8cf783f552de3474414ae7de0eaca503b27ae42760020902b665a49e5",
+   "newest_record_lef_sha256": [
+    "2914f127457d0d359720e3f716ffb62270f28988c39a6dde67cedbc3793ee71d"
+   ],
+   "matches_newest": false
+  },
+  "hd_spn_wshim_rx": {
+   "view_sha256": "0283369d5386dc140548e93e4c8ee1f5dfd76bfdc4c8b2967fff37190ca6e4ae",
+   "newest_record": "de6f406e96dbebb745475f36d7fb8609e739fd2ac372b396d53b5f455b6f75bd",
+   "newest_record_lef_sha256": [
+    "7c90365fdd8dea36b7b8ab8243b0f06763d44456002be8c4e7e98f4a30357e36"
+   ],
+   "matches_newest": false
+  },
+  "hd_spn_wshim_tx": {
+   "view_sha256": "97c47b140e09e39d3d464f4ca98f234e23f9f8064144f7246bc8ec64facd2fec",
+   "newest_record": "eb868f24a7b76cc9a8e0f350caf7bdc0c81bf3eef2805e037fbfeae08869a69e",
+   "newest_record_lef_sha256": [
+    "44cf1ef382cb0a7dffce4c538aed75d1e24a5ecf60afa079009940147267c755"
+   ],
+   "matches_newest": false,
+   "newest_locator": "/srv/opentallas-scratch2/claude/DIECOMP/E1/hb/newest_views/ot_s81hd_spn_wshim_tx.lef"
+  },
+  "hd_ctl_n": {
+   "view_sha256": "e9638cd1800a35b232371defd8f793093e2e74d0d18d6aa9dccc825062f36ecd",
+   "newest_record": "a30994d4e4766ea406c83ebf832e3582ddf232da5c64331c8c49e513d62d760d",
+   "newest_record_lef_sha256": [
+    "f1339e7df0536ecc5cbd72a7857b4f133cf39d668549afe85693335ad0309f09"
+   ],
+   "matches_newest": false
+  },
+  "hd_ctl_e": {
+   "view_sha256": "97fe88e84dfa90346ae33414f2ef31ba03958a4dad90719de58a27c188767bee",
+   "newest_record": "3d80ec4b7ac444ee6b9ecd2e08bcb9d787f4e7c2d28096b86e03e0134867fe09",
+   "newest_record_lef_sha256": [
+    "97fe88e84dfa90346ae33414f2ef31ba03958a4dad90719de58a27c188767bee"
+   ],
+   "matches_newest": true,
+   "newest_locator": "/srv/opentallas-scratch2/claude/DIECOMP/E1/hb/newest_views/ot_s81hd_ctl_estrip.lef"
+  },
+  "hd_mesh_e": {
+   "view_sha256": "e5348f07621236624285464ab222cfd14a7e1a093ea2eec56446b203d57a2797",
+   "newest_record": "f053794adcc48a771a6a5dfefabc1afbc2651fd8eb3834d5603fbdc1027be50c",
+   "newest_record_lef_sha256": [
+    "e654be382d6e23f4876e1b75b7d3e07c157406935057a0d9ff60159a7f0f067a"
+   ],
+   "matches_newest": false
+  }
+ }
+}

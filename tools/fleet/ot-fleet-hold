@@ -1,0 +1,153 @@
+#!/usr/bin/env python3
+"""ot-fleet-hold: keep a whole multi-step chain's directories held by ONE running process (ORPHANS 12-07).
+
+OWNER rule: only a running process protects a path.  A lane script that runs several steps (place; then a check; then route; then export) leaves its
+directories unused between the steps and the sweep deletes them within minutes.  Run the whole chain under this helper:
+
+    ot-fleet-hold --dir D [--dir D2 ...] [--lane L --evidence GLOB ...] -- bash chain.sh args...
+    ot-fleet-hold --dir D ... --while-pid PID [--detach]        attach to a chain that is ALREADY running (no edit of a running script)
+
+It holds an open descriptor on every --dir that exists on this host (a dir created later is picked up within 30 s), so the guard refuses the dir,
+everything below it and its ancestors up to the lane.  Its command line carries "ot-fleet-hold" and the paths, so fleet_live_sync.py also protects a
+path on ANOTHER host (a hub chain naming a build-host dir).  Nothing else changes: no lease, marker or age rule; the chain ends, the hold ends.
+
+--evidence GLOB (quoted, absolute): every matching file of at most 5 MB is copied to the hub, ~/coord/lanes/evidence/<L>/<host>/<path>, every
+10 minutes and when the chain ends (also when it fails).  Best effort: a copy never blocks or fails the chain.
+Exit status = the command's."""
+import glob
+import os
+import signal
+import socket
+import subprocess
+import sys
+import time
+
+HUB = os.environ.get("OT_HUB", "intel2")
+EVID = os.environ.get("OT_EVIDENCE_ROOT")                  # local override (tests); default: the hub
+MAX_BYTES = 5 * 1024 * 1024
+POLL = float(os.environ.get("OT_FLEET_HOLD_POLL", "30"))
+COPY_EVERY = 600
+
+
+def parse(argv):
+    o = {"dir": [], "evidence": [], "lane": None, "pid": None, "detach": False, "cmd": []}
+    i = 0
+    while i < len(argv):
+        a = argv[i]
+        if a == "--":
+            o["cmd"] = argv[i + 1:]
+            break
+        if a == "--detach":
+            o["detach"] = True
+            i += 1
+            continue
+        if a not in ("--dir", "--evidence", "--lane", "--while-pid") or i + 1 >= len(argv):
+            raise SystemExit("ot-fleet-hold: bad argument %r\n%s" % (a, __doc__))
+        v = argv[i + 1]
+        if a == "--dir":
+            o["dir"].append(os.path.abspath(v))
+        elif a == "--evidence":
+            o["evidence"].append(v)
+        elif a == "--lane":
+            o["lane"] = v
+        else:
+            o["pid"] = int(v)
+        i += 2
+    if not o["dir"] or bool(o["cmd"]) == bool(o["pid"]):
+        raise SystemExit("ot-fleet-hold: need --dir and exactly one of '-- CMD' or --while-pid\n" + __doc__)
+    if o["evidence"] and not o["lane"]:
+        raise SystemExit("ot-fleet-hold: --evidence needs --lane")
+    return o
+
+
+def hold(dirs, held):
+    for d in dirs:
+        fd = held.get(d)
+        if fd is not None:
+            if os.fstat(fd).st_nlink:                       # removed and made again: take the new directory
+                continue
+            os.close(held.pop(d))
+        try:
+            held[d] = os.open(d, os.O_RDONLY | os.O_DIRECTORY)
+        except OSError:
+            pass
+
+
+def copy_evidence(lane, globs):
+    files = sorted({f for g in globs for f in glob.glob(g, recursive=True) if os.path.isfile(f) and os.path.getsize(f) <= MAX_BYTES})
+    if not files:
+        return 0
+    rel = "".join(f.lstrip("/") + "\0" for f in files).encode()
+    base = "lanes/evidence/%s/%s" % (lane, socket.gethostname().split(".")[0])
+    if EVID:
+        dst = os.path.join(EVID, base) + "/"
+        os.makedirs(dst, exist_ok=True)
+        cmd = ["rsync", "-a", "--from0", "--files-from=-", "/", dst]
+    else:
+        local = os.path.isdir(os.path.expanduser("~/coord/lanes/posts"))       # on the hub itself
+        dst = (os.path.expanduser("~/coord/") if local else HUB + ":coord/") + base + "/"
+        if local:
+            os.makedirs(dst, exist_ok=True)
+        cmd = ["rsync", "-a", "--from0", "--files-from=-"]
+        if not local:
+            cmd += ["-e", "ssh -o BatchMode=yes -o ConnectTimeout=30", "--rsync-path", "mkdir -p coord/%s && rsync" % base]
+        cmd += ["/", dst]
+    try:
+        r = subprocess.run(cmd, input=rel, timeout=300, stdout=subprocess.DEVNULL, stderr=subprocess.PIPE)
+        if r.returncode:
+            print("ot-fleet-hold: evidence copy failed rc %d: %s" % (r.returncode, r.stderr.decode(errors="replace")[-200:]), file=sys.stderr)
+            return -1
+    except (OSError, subprocess.SubprocessError) as e:
+        print("ot-fleet-hold: evidence copy failed: %s" % e, file=sys.stderr)
+        return -1
+    return len(files)
+
+
+def alive(pid):
+    try:
+        with open("/proc/%d/stat" % pid) as f:
+            return f.read().rsplit(")", 1)[1].split()[0] != "Z"
+    except OSError:
+        return False
+
+
+def main(argv=None):
+    o = parse(list(sys.argv[1:] if argv is None else argv))
+    if o["detach"]:
+        if os.fork():
+            return 0
+        os.setsid()
+        null = os.open(os.devnull, os.O_RDWR)
+        for n in (0, 1, 2):
+            os.dup2(null, n)
+    held = {}
+    hold(o["dir"], held)
+    child = None
+    if o["cmd"]:
+        child = subprocess.Popen(o["cmd"])
+        for sig in (signal.SIGTERM, signal.SIGINT, signal.SIGHUP):
+            signal.signal(sig, lambda s, _f: child.send_signal(s))
+    last, nxt = time.time(), 0.0
+    try:
+        while True:
+            if child is not None:
+                try:
+                    rc = child.wait(timeout=POLL)
+                    return rc if rc >= 0 else 128 - rc
+                except subprocess.TimeoutExpired:
+                    pass
+            else:
+                if not alive(o["pid"]):
+                    return 0
+                time.sleep(POLL)
+            hold(o["dir"], held)
+            if o["evidence"] and time.time() - last >= COPY_EVERY:
+                copy_evidence(o["lane"], o["evidence"])
+                last = time.time()
+    finally:
+        if o["evidence"]:
+            copy_evidence(o["lane"], o["evidence"])
+
+
+if __name__ == "__main__":
+    sys.exit(main())

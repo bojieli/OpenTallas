@@ -1,0 +1,24 @@
+{
+ "id": "rccal-default-1129",
+ "knob": "rc_wire_cal.json dies.<die>.default (gen env OT_RC_WIRE_CAL)",
+ "from": "false (off; OT_RC_WIRE_CAL=1 opt-in)",
+ "to": "true for qwen_compute, s81, s81_head, qwen_kvsys",
+ "site": "tools/die_plan/gen_phys.py rc_wire_cal_cfg: rc_wire_cal.json v6 entry default -> config.mk export OT_RC_WIRE_CAL_TCL = /work/rc_wire_cal.tcl (rc_wire_cal_install writes it); tt_setup_repair.tcl sources it after the kit table on the placement basis only (CTS-stage TT repair + measure); OT_RC_WIRE_CAL=0 in the gen env opts out",
+ "class": "C-CTS-TT-OPTIMISTIC-VS-GRT (FABLE-RC-QC 0647)",
+ "scope": "unclosed types of the four dies; signed off types are not rebuilt by a default change (kit_wave.counted_now); GRT basis, gate and sign-off untouched",
+ "tests": "tools/die_plan/test_rc_wire_cal.py + test_tt_corr.py + test_tt_setup_repair.py + test_postcts_gate_state.py + test_rc_calib.py + test_rc_signal.py + autopilot/test_flow_refresh_consumed.py pass (epyc9 worktree); ot-push-main full suite PASS for a18284e1f84 (tool) and for this flip",
+ "smoke": {
+  "die": "s81_head",
+  "type": "hd_tile",
+  "stage": "grt",
+  "crash": false,
+  "evidence": "epyc9:/srv/opentallas-scratch2/claude/TOOL-RCCAL/ab/hd_B/hd_tile (restart at CTS on the shared 3_place.odb; 'OT_RC_WIRE_CAL overlay /work/rc_wire_cal.tcl' in tt_setup_repair.log; 4_cts.odb + 5_1_grt.odb written); QC tt_ctlm arm B epyc10:/srv/opentallas-scratch2/claude/TOOL-RCCAL/ab/tt_B/tt_ctlm past CTS"
+ },
+ "evidence": {
+  "measurement": "same-DB chain on 6 reference kits: the gap is the placement set_wire_rc (0.140 fF/um) vs the gate basis OT_RC_SIGNAL signal C x die scale; median CTS->GRT gap QC 33-180 ps, KV 69, S81 62 (WNS pessimistic), HEAD 34; fits in epyc9:/srv/opentallas-scratch2/claude/TOOL-RCCAL/out/fits",
+  "s81_head": "hd_tile A/B on the shared placed DB: CTS TT after repair A +32.52 / B -19.20 (calibrated basis); GRT gate before GRT repair A -38.60 / B -37.18 -> CTS->GRT gap A 71.1 ps, B 18.0 ps (target <= 20); after GRT repair A -15.18 / B -21.37 (measurement only; route pending)",
+  "pending": "QC tt_ctlm, S81 t12, KV kv3_sys_c arms running on epyc10 (measurement only; posted under TOOL-RCCAL when they land)"
+ },
+ "owner": "TOOL-RCCAL",
+ "lane": "TOOL-RCCAL"
+}

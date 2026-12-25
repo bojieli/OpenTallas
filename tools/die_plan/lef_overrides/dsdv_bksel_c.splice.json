@@ -1,0 +1,16 @@
+{
+ "schema": "opentallas.abstract_detail.splice.v1",
+ "module": "dsdv_bksel_c",
+ "base_sha256": "30d472575082edf355f9f2f1e4abde2b39295ec789457fd2c284e91afb0a3a0b",
+ "spliced_sha256": "bd74cdbda40a6369ae8f75656fd7768e2594ad86bd6bba2149e6fc926c77593c",
+ "layers_detailed": [
+  "M6"
+ ],
+ "rects": {
+  "M6": 10435
+ },
+ "detail_pins_equal_base": true,
+ "check_ok": true,
+ "routed_db": "signed-export-1114/s81/dsdv_bksel_c__qrx_1117/6_final.odb sha256 e1f3b821e2ab8dfd9e4bfac2b27794de9892e3393ce2318fbce85183a4afc3ca",
+ "bloat_factor": 0
+}

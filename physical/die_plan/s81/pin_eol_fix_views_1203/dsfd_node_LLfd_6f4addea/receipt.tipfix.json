@@ -1,0 +1,42 @@
+{
+ "schema": "opentallas.view_receipt.v1",
+ "master": "dsfd_node_LLfd",
+ "lane": "REDESIGN-COL/COL-TIPFIX",
+ "date": "2026-12-04",
+ "source_db": {
+  "sha256": "6f4addea74eaada6d9088e18d94f01398ce9cb4a33378a776387e2fcd2526471",
+  "base_sha256": "6e611fdfc18b0b2d85410e845e27e1811b00451ae4d9a00584526eeba0966777",
+  "change": "bound d85 core 6e611fdf: 40 M4 patch stubs (tools/die_plan/m4_tip_repair.py, origin/main 0c51180c2cb), metal added only; no instance, netlist or lib change"
+ },
+ "base_view": "dsfd_node_LLfd_signed_1111",
+ "steps": [
+  "LEF, libs, core.json, pins.json: byte copies of signed_1111 (regenerated abstract LEF of the new DB is byte-identical to the view LEF)",
+  "core GDS: merged_gds_drc core-gds of the new DB"
+ ],
+ "checks": {
+  "core_signoff": "SIGNED",
+  "netlist": "6_final.v identical to d85 (comment lines excluded)",
+  "flat_beol_deck_before": {
+   "M4.S.3": 8,
+   "M4.S.5": 72,
+   "V4.M5.AUX.2": 4112
+  },
+  "flat_beol_deck_after": {
+   "V4.M5.AUX.2": 4112
+  },
+  "router_check_drc": "seed 45 markers, added 0",
+  "lec": "routed LEC EQUIVALENT with OT_LEC_SUPERSET_VEC=1 (kit policy)"
+ },
+ "files": {
+  "dsfd_node_LLfd.core.json": "503f9db205b072fb18377fd1d1a3ed7016d69b981d28d4deb30990fff186e201",
+  "dsfd_node_LLfd.gds": "3b8e2153f618d2f9db538f0539994e92249f4b26b6d5129e1cf6550634374a4e",
+  "dsfd_node_LLfd.gds.json": "cce9818d4a8b5c10bac4f4f75b8d7e6518ec643d1c8eeefab2f7359b9646b0d1",
+  "dsfd_node_LLfd.lef": "b6405c298205070be484d57bb1c4e25b92d375f31edfcf061646e854132153d1",
+  "dsfd_node_LLfd.view.json": "9d9727c9c3eaed0d2cd9490f711bef34ac98ab5a444807af3928aa19810bf7db",
+  "dsfd_node_LLfd_ff.lib": "0e3b979852e581af9a477e36a99a336587ac3e1b3b506d5c842ff7e09f10acd6",
+  "dsfd_node_LLfd_tt.lib": "82418ff20a076e7c838e25d145c06776f79e1c0467a8b2eaf5538db89530cb67",
+  "m4_tip_edits.json": "f0681f31520b8493fb468d169d9d39df29a43208f1d4df3af1f6245b3615fba9",
+  "odb.sha": "e2c803abf21b062d230a79b0a5a3be3fe5ba4f5aa148ee315267c989245432e2",
+  "pins.json": "fc21d9067a112bdfd920aa254c80a5538d66751944738127d598fb708573c27c"
+ }
+}

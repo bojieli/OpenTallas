@@ -1,0 +1,113 @@
+{
+ "schema": "opentallas.abstract_exact.v4",
+ "base": "/srv/opentallas-scratch2/claude/QC-INT-R3/su8view_1201/out2/pg_blk.lef",
+ "base_sha256": "cfad77d59286770af6091a3e3ed53d6ccf8f165d7a3ad4cc4574208bfc5311c5",
+ "detail": "/srv/opentallas-scratch2/claude/QC-INT-R3/su8view_1201/out/exact_b0.lef",
+ "detail_sha256": "ee9f21c04696cda67fdcb8f42226eb56e4042936b7226d161ea532f10eece56f",
+ "layers": [
+  "M4",
+  "M5"
+ ],
+ "blanket": {},
+ "stale": {},
+ "obs_before": {
+  "M4": [
+   44.39,
+   4084
+  ],
+  "M5": [
+   16.89,
+   3476
+  ],
+  "M6": [
+   0.0,
+   0
+  ],
+  "M7": [
+   0.0,
+   0
+  ]
+ },
+ "splice": {
+  "rects": {
+   "M4": 31634,
+   "M5": 2891
+  },
+  "pin_clear": null,
+  "pg_pin_layers": {
+   "VSS": [
+    "M5"
+   ],
+   "VDD": [
+    "M5"
+   ]
+  },
+  "problems": [
+   "detailed export PIN section != base (different ODB?)"
+  ]
+ },
+ "pin_wire_merge": {
+  "merged_rects": 1547,
+  "pins": 1547,
+  "skipped_long": 0
+ },
+ "pin_metal_to_obs": {},
+ "regrow": {
+  "M4": {
+   "grow_um": 0.048,
+   "exact_rects": 30900,
+   "rects": 67535,
+   "exact_area_pct": 3.05,
+   "blocked_pct": 13.93,
+   "slivers_found": 1237,
+   "regrown": 1229,
+   "dropped": 8
+  },
+  "M5": {
+   "grow_um": 0.048,
+   "exact_rects": 2078,
+   "rects": 5989,
+   "exact_area_pct": 5.51,
+   "blocked_pct": 10.98,
+   "slivers_found": 143,
+   "regrown": 143,
+   "dropped": 0
+  }
+ },
+ "real_metal_exposed_um2": {},
+ "pin_rects_added": 1547,
+ "view_eol_lint": {
+  "verdict": "OK",
+  "before": {},
+  "after": {},
+  "moved": 0,
+  "changed": false
+ },
+ "check_ok": true,
+ "obs_after": {
+  "M4": [
+   13.93,
+   67535
+  ],
+  "M5": [
+   10.98,
+   5989
+  ],
+  "M6": [
+   0.0,
+   0
+  ],
+  "M7": [
+   0.0,
+   0
+  ]
+ },
+ "lef_bytes_before": 556162,
+ "lef_bytes_after": 3412457,
+ "obs_rects_before": 9651,
+ "obs_rects_after": 77162,
+ "pins_without_access": [],
+ "pin_eol": {},
+ "out_sha256": "09a91e480d80a8e166ab78e229dcf2f018b25399e87717b8c105a7b416ed2da2",
+ "verdict": "OK"
+}

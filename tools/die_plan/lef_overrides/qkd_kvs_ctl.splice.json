@@ -1,0 +1,74 @@
+{
+ "base": "base.lef",
+ "base_sha256": "a2df4fbd0f8428d0677ef48284f5c8933e53c4586bd4e7e3a01bf0136d98c1aa",
+ "detail": "detail_b0.lef",
+ "out": "detail67w.lef",
+ "out_sha256": "456358405f2dea578d5a6d939e8beb0e532dcd08daa7677aa51e515705e87a8f",
+ "layers_detailed": [
+  "M6",
+  "M7"
+ ],
+ "rects": {
+  "M6": 26589,
+  "M7": 10938
+ },
+ "pin_clear_um": null,
+ "pin_clear": null,
+ "pg_pin_layers": {
+  "VSS": [
+   "M5"
+  ],
+  "VDD": [
+   "M5"
+  ]
+ },
+ "detail_pins_equal_base": true,
+ "check_ok": false,
+ "problems": [
+  "signal pins without access up to M7: ['rst_n']"
+ ],
+ "pin_window": {
+  "margin_um": 1.0,
+  "top_layer": "M7",
+  "clear_um": 0.05,
+  "windows": {
+   "rst_n": {
+    "layer": "M5",
+    "rect": [
+     185.108,
+     184.664,
+     187.132,
+     186.856
+    ],
+    "layers": [
+     "M6",
+     "M7"
+    ]
+   }
+  },
+  "cut": {
+   "M6": {
+    "rects_cut": 23,
+    "um2_cut": 1.187904,
+    "exact_added": 23,
+    "exact_um2": 1.187904
+   },
+   "M7": {
+    "rects_cut": 2,
+    "um2_cut": 0.099936,
+    "exact_added": 2,
+    "exact_um2": 0.099936
+   }
+  },
+  "window_detail": "detail_b0.lef",
+  "window_detail_sha256": "10482b046a96f444fd8923ac373aed8febcd1059b70aa8a51cd0cd810e396693",
+  "window_detail_pins_equal_base": true
+ },
+ "bloat_factor": 0,
+ "splice_base_sha256": "ffe47ee3b802b97da8107fe1ee6df834677b6960b724714a1b57c40db3175252",
+ "probe": {
+  "tool": "porous_views.py probe (TritonRoute pin_access of the view alone, openroad/orfs:asap7lock-ot6)",
+  "verdict": "PASS",
+  "dir": "epyc7 /srv/opentallas-scratch2/claude/ORPHANS/views/qkd_kvs_ctl/probe; log lanes/evidence/ORPHANS/probe.log"
+ }
+}
