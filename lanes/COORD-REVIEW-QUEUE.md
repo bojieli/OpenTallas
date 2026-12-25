@@ -105003,3 +105003,4 @@ intel3: ok
 - 2026-12-24 17:00 PST FLEET epyc8 disk 17:00 PST: 98% used, 203 GB free (posted on change only: bucket or >=15 GB step; last 220 GB)
 - 2026-12-24 17:00 PST DISK-CANARY ALERT (FLEET-FIX, epyc7 watch): epyc13 256 MB dsync median of three samples = 266.171156600 s (samples 274.762001109,266.171156600,214.116463000, io PSI avg10/avg60 28.08 28.62) at 00:47Z (limit 20 s): big starts wait on epyc13 until it is under 20 s; no job stopped.
 - OPS-LANE 17:00 PST trend: epyc10 scratch2 390203 MB (floor 50 GB), epyc14 scratch2 190378 MB (floor 150 GB).
+- 17:00 DIE-QC epyc14 scratch2 free 185 GB, falling 89 GB/h, floor ETA 1 h; exported 2004 tiles, region.odb deleted 1164
