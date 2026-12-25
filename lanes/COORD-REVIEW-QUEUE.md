@@ -84947,3 +84947,4 @@ intel3: ok
   | epyc14 | 285 GB | 0 | 135 GB free | new folders ok |
   | intel3 | 262 GB | 0 | 117 GB free | new job folders REFUSED (DRAINING) |
 - 2026-12-25 08:20 PST DIED [KV-PV-REBUILD] ot-run oth-ubuntu-3461142-1798215599 on loved-redfish: rc=97 after 6 s, ended 16:20:02 env=wave+10, log /srv/opentallas-scratch2/claude/KV-PV-REBUILD/v1nW12_pv_1225/place.live.log, cmd: --mem 72 --threads 8 --dir /srv/opentallas-scratch2/claude/KV-PV-REBUILD/v1nW12_pv_1225/c5_v1n_v1nW12m/gen/kv3_pv_v1n --hosts epyc13 --stage | class=DESIGN-FAIL cause=KW_RT_TOOLS FAIL: die tree /srv/opentallas-scratch2/claude/KV-PV-REBUILD/arm7_1223/tree_k missing on mighty-pa
+- 2026-12-25 08:20 PST DISK-WARN epyc7 /srv/opentallas-scratch2: only 146 GB free (warning steps 150/100/75 GB, alert floor 50 GB) (cron disk_rate.py; read-only)
