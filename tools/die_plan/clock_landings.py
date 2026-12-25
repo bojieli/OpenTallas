@@ -1424,6 +1424,12 @@ class Landings:
         if self.ca and self.ca.get("strap_form"):
             import count_align_bind as CAB
             self.strap = CAB.strap_ties(self.ca, plan)
+        # STREET-LEG: legs block -> street of landed lanes (no ring, 0 cycles), keyed by the ring crossing behind the street
+        self.via, self.legs, self.leg_rows = {}, defaultdict(dict), []
+        if self.ca:
+            import count_align_bind as CAB
+            self.via = CAB.street_legs(self.ca, plan, table["ports"])
+        leg_of = {v["leg"]: v for v in self.via.values()}
         # START-TREE compose slice (opt-in: count_aligned.start_ports): dedicated start pins, see _start_pins()
         self.tstart = self._start_pins(plan) if self.ca and self.ca.get("start_ports") else None
         seen = set()
@@ -1456,6 +1462,14 @@ class Landings:
                     self._collect_err(None, None, None, None, LandingError(f"clock landing region conflict for {part}"))   # BIND-ALL-ERRORS: table, collect
                     continue
                 self.region[part] = region
+            if pid in leg_of:
+                # the block forwards clock and start as for any landing; the street registers the data on its own clock
+                row = dict(r, src_bus=sb, dst_bus=db, added_cycles=0)
+                self.leg_rows.append(row)
+                self.legs[dp][db] = leg_of[pid]
+                self.outs[sp].add(sb)
+                self.ca_outs[sp].add(sb)
+                continue
             if db in self.ins[dp]:
                 self._collect_err(None, None, None, None, LandingError(f"two clock landings drive {dp}.{db}"))   # BIND-ALL-ERRORS: table, collect
                 continue
@@ -1516,7 +1530,9 @@ class Landings:
                     continue
                 import count_align_bind as CAB
                 reader_depth = CAB.reader_start_depth(plan, self.parts[dp]["type"], strap=self.strap)
-                writer_depth = CAB.writer_start_depth(plan, self.parts[sp]["type"], sb)
+                v = self.via.get(pid)
+                writer_depth = (CAB.writer_start_depth(plan, self.parts[v["src"]]["type"], v["src_bus"]) + v["stages"] if v else
+                                CAB.writer_start_depth(plan, self.parts[sp]["type"], sb))
                 check_ca_freg_declared(plan, self.parts[dp]["type"], db, c, pid)   # FREG-DECL-1
                 if bool(qreg) != bool(c.get("output_qreg")):
                     self._collect_err(None, None, None, None, LandingError(f"count-aligned landing {pid}: plan landing_output_qreg and the bind sidecar "
@@ -1565,7 +1581,8 @@ class Landings:
             # CA-MIXED-1: which output buses forward a start (cland_fstart_out) is part of the type's hardware too
             outs = set(self.outs[pn]) | self.dormant_outs[pn]
             mask = (tuple(sorted(ins)), tuple(sorted(outs)), form,
-                    tuple(sorted(set(self.ca_outs[pn]) | (self.dormant_outs[pn] & self.type_ca_outs[p["type"]]))))
+                    tuple(sorted(set(self.ca_outs[pn]) | (self.dormant_outs[pn] & self.type_ca_outs[p["type"]]))),
+                    tuple(sorted((b, v["slot"], v["stages"]) for b, v in self.legs[pn].items())))
             masks[p["type"]].setdefault(mask, []).append(pn)
         bad = {tn: list(ms.values()) for tn, ms in masks.items() if len(ms) > 1}
         if bad:
@@ -1576,8 +1593,14 @@ class Landings:
         self.ca_type = self._count_aligned_types() if self.ca else {}
         self.by_type = {}
         self.ca_by_type = {}
+        self.legs_by_type = {}
         for tn, ms in masks.items():
             mask = next(iter(ms))
+            if mask[4]:
+                q = ms[mask][0]
+                if set(mask[1]) - {v["out_bus"] for v in self.legs[q].values()} or mask[0]:
+                    raise LandingError(f"clock landing {tn}: a street type forwards the landed lanes of its legs only")
+                self.legs_by_type[tn] = [self.legs[q][b] for b, _s, _n in mask[4]]
             self.by_type[tn] = dict(inputs=mask[0], outputs=mask[1])
             pn0 = ms[mask][0]
             self.ca_by_type[tn] = dict(inputs=tuple(sorted(set(self.ca_ins[pn0]) | self.dormant_ins[pn0])), outputs=mask[3])
@@ -1610,6 +1633,8 @@ class Landings:
                         if sp in declared:
                             self._collect_err(None, None, None, None, LandingError(f"clock landing {tn}.{sp}: a count strap is not a plan bus (types[].count_straps)"))   # BIND-ALL-ERRORS: table, collect
                             continue
+            for b, _s, _n in mask[4]:
+                required.update({f"fclk_in_{b}": "in", f"cland_fstart_in_{b}": "in"})
             for b in mask[0]:
                 required.update({f"fclk_in_{b}": "in"})
                 if not self.collector:
@@ -1783,7 +1808,7 @@ class Landings:
                 if pn in self.parts and frames.get(pi["region"]) != self.region[pn]:
                     raise LandingError(f"count frame clock mismatch for {pn}")
         import count_align_bind as CAB
-        active = {pn for pn in self.parts if _ca_in(self, pn) or _ca_out(self, pn)}
+        active = {pn for pn in self.parts if (_ca_in(self, pn) or _ca_out(self, pn)) and not self.legs.get(pn)}
         active.update(CAB.seam_relay_parts(ca, self.plan, active))
         for pn in self.parts:
             # Ring-only partitions stay outside the count frame. A physical
@@ -2159,6 +2184,53 @@ class Landings:
             raise LandingErrors(errs)
         return out
 
+    def _street_rtl(self, tn, text, key):
+        """STREET-LEG: the landing pins of a street.  Per lane the start runs through one ot_dp_landing_relay per data station, each on
+        the local reset of the tap nearest to that station; the clock beside the output is the street's own (the data leaves on it).
+        The arriving forwarded clock has no load: the leg is captured on the street's clock, there is no ring."""
+        marker = "\n);\n"
+        if marker not in text:
+            raise LandingError(f"{tn}: binder ANSI module header not found")
+        head, body = text.split(marker, 1)
+        from origin_raw import nearest_tap
+        t = self.types[key]
+        src = {q["name"]: q.get("source_clock_port") or "clk" for q in t.get("clock", {}).get("landing_contract", {}).get("pins", [])
+               if q.get("kind") == "clock" and q.get("dir") == "out"}
+        taps = ring_taps(self.plan, key)
+        extra, logic, sites = [], [], []
+        for v in self.legs_by_type[key]:
+            i, o, n = v["in_bus"], v["out_bus"], v["stages"]
+            if not re.search(r"\binput\s+wire\s*(?:\[[^\]]*\]\s*)?" + re.escape(i) + r"\b", head):
+                self._collect_err(tn, i, None, None, LandingError(f"{tn}: actual bound input {i} not found (unused/stale physical hop)"))
+                continue
+            if len(v["sites_um"]) != n:
+                self._collect_err(tn, i, None, None, LandingError(f"{tn}.{i}: {len(v['sites_um'])} station site(s) for {n} start relays"))
+                continue
+            clk = src.get(f"fclk_out_{o}", "clk")
+            if clk != "clk" and not re.search(r"\binput\s+(?:wire\s+)?" + re.escape(clk) + r"\b", head):
+                self._collect_err(tn, o, None, None, LandingError(f"{tn}: forwarded clock source {clk} of {o} is not an input of the street"))
+                continue
+            extra += [f"    input wire fclk_in_{i}  /* street leg: no load, the data is captured on the street clock */",
+                      f"    input wire cland_fstart_in_{i}", f"    output wire fclk_out_{o}", f"    output wire cland_fstart_out_{o}"]
+            logic.append(f"    assign fclk_out_{o} = {clk};")
+            logic.append(f"    wire [{n}:0] cland_leg_{v['slot']};  // start beside the data, one relay per station")
+            logic.append(f"    assign cland_leg_{v['slot']}[0] = cland_fstart_in_{i};")
+            for k, (x, y) in enumerate(v["sites_um"]):
+                tap, _xy = nearest_tap(t, taps, x, y)
+                rst = f"rst_n_t{tap}"
+                if not re.search(r"\b" + rst + r"\b", body):
+                    self._collect_err(tn, i, None, None, LandingError(f"{tn}.{i}: local reset {rst} of station {k} not found"))
+                    continue
+                logic.append(f"    ot_dp_landing_relay u_cland_leg_{v['slot']}_{k} (.clk(clk), .rst_raw_n({rst}), "
+                             f".d(cland_leg_{v['slot']}[{k}]), .q(cland_leg_{v['slot']}[{k + 1}]));")
+                sites.append(dict(instance=f"u_cland_leg_{v['slot']}_{k}", xy_um=[x, y], reset=rst))
+            logic.append(f"    assign cland_fstart_out_{o} = cland_leg_{v['slot']}[{n}];")
+        self.emitted_types.add(tn)
+        if not hasattr(self, "leg_sites"):
+            self.leg_sites = {}
+        self.leg_sites[tn] = sites
+        return head + "".join(",\n" + e for e in extra) + marker + "\n".join(logic) + "\n" + body
+
     def _type_rtl(self, tn, text, base=None, inst=None, depth=None):
         """Emit actual landing hardware before each incoming boundary/station.
 
@@ -2169,6 +2241,8 @@ class Landings:
         # hardware is per plan type (mask uniformity over all T instances is checked in __init__).
         key = base or tn
         mask = self.by_type[key]
+        if self.legs_by_type.get(key):
+            return self._street_rtl(tn, text, key)
         # CA-MIXED-1: the count-aligned subset of the type's landed buses (all of them without count_aligned.mixed)
         cmask = _cam(self, key)
         reader_cfg = self.types[key].get("clock", {}).get("landing_reader_start")
@@ -3748,7 +3822,7 @@ class Landings:
             decl += (["    output wire clock_landing_ready;","    output wire clock_landing_fault;"] if self.collector else
                      [f"    output wire [{n-1}:0] clock_landing_ready;",f"    output wire [{n-1}:0] clock_landing_fault;"])
         fwd = {(r["src"], r["src_bus"]): f"clock_landing_fwd_{ident(r['src'])}__{ident(r['src_bus'])}"
-               for r in self.rows}
+               for r in self.rows + self.leg_rows}
         decl += [f"    wire {w};" for w in sorted(set(fwd.values()))]
         # CA-MIXED-1: a start wire only beside a count-aligned sender bus
         fst = {k: v.replace("clock_landing_fwd_", "clock_landing_start_", 1) for k, v in fwd.items()
@@ -3925,6 +3999,9 @@ class Landings:
             for b in sorted(self.dormant_ins.get(pn, ())):
                 # UNIFY-TOOLS-R3 DORMANT: the spare slot's ring sees no forwarded clock and no start (strap_ca_off = 1)
                 conn += [f"        .fclk_in_{b}(1'b0)", f"        .cland_fstart_in_{b}(1'b0)"]
+            for b, v in sorted(self.legs[pn].items()):
+                conn += [f"        .fclk_in_{b}({fwd[(v['src'],v['src_bus'])]})",
+                         f"        .cland_fstart_in_{b}({fst[(v['src'],v['src_bus'])]})"]
             for b, r in sorted(self.ins[pn].items()):
                 i = index[(pn,b)]
                 conn += [f"        .fclk_in_{b}({fwd[(r['src'],r['src_bus'])]})"]
@@ -4007,6 +4084,10 @@ class Landings:
         explicit origin_start metadata naming its emitted origin instance, even when this type has no input ring. None:
         no count-aligned table or no landed input on tn (the default ot_dp_clk_landing ring and non-landed kits stay as
         they are)."""
+        if self.legs_by_type.get(tn):
+            # STREET-LEG: each start pin of a street is sampled by the first relay of its lane only
+            return {"schema": LAND_SLOTS_SCHEMA, "buses": {f"cland_fstart_in_{v['in_bus']}":
+                    {"form": "origin_start", "origin": f"u_cland_leg_{v['slot']}_0"} for v in self.legs_by_type[tn]}}
         cat = self.ca_type.get(tn) if self.ca else None
         # CA-MIXED-1: only the count-aligned rings (a ring landing keeps the default ring, which is not declared)
         ins = _cam(self, tn)["inputs"]
@@ -4110,6 +4191,10 @@ class Landings:
                     emitted_modules=getattr(self,"emitted_modules",None),
                     remaining_gates=["placed clock/status pins", "landing ring window STA",
                                      "trained region calendar offsets", "token pass"])
+        if self.leg_rows:
+            result["street_legs"] = dict(
+                legs=[dict(v, lane=r["lane"]) for r in self.leg_rows for v in (self.legs[r["dst"]][r["dst_bus"]],)],
+                relays=getattr(self, "leg_sites", {}))
         if getattr(self, "monitor_relay_sites", None):
             result["monitor_relay_sites"] = self.monitor_relay_sites
         if getattr(self, "mixed", False):
