@@ -1,4 +1,4 @@
-# 2026-12-25 09:42 counted units with a latest merged-DRC FAIL on the counted database / record, or a directory-only HOLD (COUNT-AUDIT 12-22): die unit signed stage1 database record reason; withheld=no
+# 2026-12-25 10:06 counted units with a latest merged-DRC FAIL on the counted database / record, or a directory-only HOLD (COUNT-AUDIT 12-22): die unit signed stage1 database record reason; withheld=no
 S81	col_h10_r0_p4__t1__pvcc166a6d	no	yes	6ccf2bb2e1d6	0482e5b14d94	merged-DRC FAIL on database 6ccf2bb2e1d6 record 0482e5b14d94: 35 new markers at hard cores {'V4.S.1-2-3': 34, 'V4.M5.AUX.2': 1}; landing check: 0 parent shapes on
 S81	col_h10_r1__t1__cl95b37463__pv6a7ae122	no	yes	a5e2ee3afb61	c55f7d64efcd	merged-DRC FAIL on database a5e2ee3afb61 record c55f7d64efcd: 321 new markers at hard cores {'M4.S.5': 202, 'V4.S.1-2-3': 14, 'M5.S.5': 100, 'V4.M5.AUX.2': 2, 'M4
 S81	col_h10_r1__t1__cl95b37463__pv74ebbc00	no	yes	14355a868a3a	dbcfcb44445f	merged-DRC FAIL on database 14355a868a3a record dbcfcb44445f: 26 new markers at hard cores {'V4.S.1-2-3': 21, 'M4.W.3': 3, 'V4.M5.AUX.2': 2}; landing check: 0 par
@@ -105,6 +105,7 @@ S81	svc_hi_dsdv_svc_rs__t1_rs	no	yes	a7a7a8716e1e	de37dbd77b58	merged-DRC FAIL o
 S81	svc_hi_dsdv_svc_rs__t4	no	yes	2660cd9b54cd	6507d2439a4c	merged-DRC FAIL on database 2660cd9b54cd record 6507d2439a4c: 1514 new markers at hard cores {'M4.S.3': 2, 'M4.S.5': 1214, 'V4.S.1-2-3': 22, 'M5.S.5': 276}; landi
 HEAD	hd_lep0N	no	yes	566976b27306	1ffc69b1a878	merged-DRC FAIL on database 566976b27306 record 1ffc69b1a878: 1 new markers at hard cores {'V6.S.1-2-3': 1}
 QC	cbn_q00__cl622f65d2	no	yes	76765eae9667	5817226bdb27	merged-DRC FAIL on database 76765eae9667 record 5817226bdb27: 37 new markers at hard cores {'M6.AUX.3': 2, 'SHORT.M6': 1, 'M5.AUX.3': 32, 'M6.S.1': 2}
+QC	cbx_q10__cl94a12200_h	no	yes	b46255cf0c0a	7ee1ba5a9f42	merged-DRC FAIL on database b46255cf0c0a record 7ee1ba5a9f42: 18256 new markers at hard cores M6.AUX.3, at 9,128 supply vias of the parent with a 290 nm pad; repa
 QC	slw_st_a_v2__clf4365a62	no	yes	ee9bc57c97b7	53818b7719ac	merged-DRC FAIL on database ee9bc57c97b7 record 53818b7719ac: 1304 new markers at hard cores {'SHORT.M5': 151, 'M4.S.5': 108, 'SHORT.M4': 1035, 'M5.S.5': 10}
 KV	kv3_hgi_v1__cl141fc26e	no	yes	0f4e2d8f26d0	da7ef29d7c2e	merged-DRC FAIL on database 0f4e2d8f26d0 record da7ef29d7c2e: 3 new markers at hard cores {'V5.S.1-2-3': 3}
 KV	kv3_hgi_v1__cl42bc8b12	no	yes	d0e1a09935f7	ffa2b5511d5e	merged-DRC FAIL on database d0e1a09935f7 record ffa2b5511d5e: 1 new markers at hard cores {'V5.S.1-2-3': 1}
