@@ -9193,3 +9193,6 @@ t	kit	die	type	stage	trigger	value	render	owner
 1798171387	/srv/opentallas-scratch2/claude/S81-LEAF-SIGN/grt/ot_s81sl_leaf__t15	?	ot_s81sl_leaf__t15	PLACE-GP	STA-WNS	quick setup STA WNS -4129.2 ps (< -150), TNS -2467435, 1756 endpoints below -150, T 833 ps	epyc8:/srv/opentallas-scratch2/claude/S81-LEAF-SIGN/grt/ot_s81sl_leaf__t15/vis_review/place-gp-1224-2000PST	S81-LEAF-SIGN
 1798172105	/srv/opentallas-scratch2/claude/LECFS-HDCTL/kit	?	kit	gold_b.ys	SILENT	log silent 1.2 h (> 1 h)	no-odb-yet	LECFS-HDCTL
 1798172105	/srv/opentallas-scratch2/claude/QC-KRUN-2/eh/out/m/lefs	?	lefs	shorts	SILENT	log silent 1.2 h (> 1 h)	no-odb-yet	QC-KRUN-2
+1798173005	/srv/opentallas-scratch2/claude/QC-KRUN-2/cb4/pack	?	pack	shorts	SILENT	log silent 1.5 h (> 1 h)	no-odb-yet	QC-KRUN-2
+1798173005	/srv/opentallas-scratch2/claude/QC-KRUN-2/eh/pack	?	pack	shorts	SILENT	log silent 1.4 h (> 1 h)	no-odb-yet	QC-KRUN-2
+1798173005	/srv/opentallas-scratch2/claude/DIE-KV/h31/route	?	route	route2	SILENT	log silent 1.1 h (> 1 h)	no-odb-yet	DIE-KV
