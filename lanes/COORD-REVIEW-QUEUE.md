@@ -85736,3 +85736,4 @@ intel3: ok
 - 2026-12-25 11:20 PST DIED [TOOLFIX] ot-run oth-ubuntu-3062485-1798226398 on tolerant-swine: rc=1 after 11 s, ended 11:20:05, log none, cmd: --mem 8 --threads 1 --hosts intel2 --dir /srv/opentallas-scratch2/claude/TOOLFIX-HELPER/near -- docker run --rm --network none --user 1000:1 | class=NO-LOG cause=rc 1 after 11 s: no log at none (the job named no log; stdout/stderr were not files)
 - OPS-LANE 11:20 PST trend: intel3 scratch2 132050 MB.
 - 2026-12-25 11:20 PST FLEET epyc14 scratch2 free 58 GB (< 150): fleet floor alarm
+- 2026-12-25 11:20 PST DISK-WARN epyc10 /srv/opentallas-scratch2: only 72 GB free (warning steps 150/100/75 GB, alert floor 50 GB) (cron disk_rate.py; read-only)

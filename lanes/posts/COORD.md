@@ -11433,3 +11433,4 @@
 - 2026-12-25 11:17 PST FLEET bigproc epyc14 11:17 PST: POOL parent pid 197006 has 32 'python3' workers outside ot-run; parent cmd: /usr/bin/python3 -I -c import sys; from multiprocessing.forkserver import main; main(13, 14, ['__main__'], sys_argv=sys.argv[1:], **{'sys_path': ['/usr/lib/python314.zip' (outside ot-run; reported only, nothing stopped)
 - 2026-12-25 11:18 PST FLEET-FIX DISKWATCH epyc8 /srv/opentallas-scratch2 free 51 GB (< 60). Biggest writers (10 s): $mb $x pid $pid $(tr 0   < /proc/$pid/cmdline 2>/dev/null | cut -c1-120);
 - 2026-12-25 11:19 PST FLEET-FIX DISKWATCH epyc14 /srv/opentallas-scratch2 free 59 GB (< 60). Biggest writers (10 s): $mb $x pid $pid $(tr 0   < /proc/$pid/cmdline 2>/dev/null | cut -c1-120);
+- 2026-12-25 11:20 PST FLEET epyc14 scratch2 free 58 GB (< 150): fleet floor alarm
