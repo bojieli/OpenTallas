@@ -194,3 +194,62 @@ def test_the_binder_call_stops_when_the_define_selects_nothing(tmp_path):
         P.bind_text(B, t, {"rtl_roots": ["rtl"]}, tmp_path)
     leaf.write_text(leaf.read_text().replace(f"qkd_link {ports};", f"qkd_link {ports};\n`ifdef {P.DEFINE}\n    {P.Path(P.LAND_FILE).stem} u_l (.ck(ck));\n`endif"))
     assert "ot_pair_boot_hold" in P.bind_text(B, t, {"rtl_roots": ["rtl"]}, tmp_path)
+
+
+F = """module glue_part (
+    input  wire clk,
+    input  wire rst_n
+);
+    qfd_face #(.DQ_COPIES(1)) u_sys_face (
+        .ck(clk),
+        .fault(w_fault),
+        .rst_n(rst_n)
+    );
+endmodule
+"""
+SO = {"start_out": {"inst": "u_qc_start", "face": "u_sys_face"}}
+PAD = [{"name": "qc_start_o", "dir": "out", "width": 1}]
+
+
+def test_start_out_adds_one_register_on_the_faces_own_reset():
+    o = P.apply(F, SO)
+    assert "        .rst_n(rst_n),\n        .boot_ok_o(u_qc_start_ok)\n    );" in o and "    output wire [0:0] qc_start_o,\n    input  wire clk," in o
+    assert "ot_qc_start_out u_qc_start (.clk(clk), .rst_n(rst_n), .boot_ok_i(u_qc_start_ok), .start_o(qc_start_o));\nendmodule" in o
+    new = {x for x in o.split("\n") if x not in F.split("\n")}
+    assert len(new) == 5 and ".fault(w_fault)" in o
+
+
+@pytest.mark.parametrize("text,msg", [(F.replace("u_sys_face", "u_other"), "0 instance"), (F.replace(".rst_n(rst_n)", ".x(rst_n)"), "expected one module"),
+                                      (P.apply(F, SO), "already used")])
+def test_start_out_refusals(text, msg):
+    with pytest.raises(P.PairCdcError, match=msg):
+        P.apply(text, SO)
+
+
+def test_pad_and_row_belong_together():
+    both, row, pad = {"pair_cdc": SO, "pads": PAD}, {"pair_cdc": SO}, {"pads": PAD}
+    assert P.die_ports({"g": both, "x": {}}, ["g", "x"]) == [("g", "output", "qc_start_o")]
+    for t in (row, pad, {"pair_cdc": SO, "pads": [{**PAD[0], "dir": "in"}]}):
+        with pytest.raises(P.PairCdcError, match="start_out"):
+            P.die_ports({"g": t}, ["g"])
+    with pytest.raises(P.PairCdcError, match="more than one START"):
+        P.die_ports({"a": both, "b": both}, ["a", "b"])
+
+
+def test_an_older_face_source_stops(tmp_path):
+    (tmp_path / "rtl").mkdir()
+    f = tmp_path / "rtl" / "face.sv"
+    f.write_text("module qfd_face (ck, rst_n, fault);\n  input ck, rst_n;\n  output fault;\nendmodule\n")
+    with pytest.raises(P.PairCdcError, match="no output boot_ok_o"):
+        P.check_face(F, SO["start_out"], tmp_path)
+    f.write_text(f.read_text().replace("  output fault;", "  output fault;\n  output boot_ok_o;"))
+    P.check_face(F, SO["start_out"], tmp_path)
+
+
+def test_schema_takes_start_out():
+    import jsonschema
+    import schema
+    s = schema.SCHEMA["properties"]["partition_types"]["additionalProperties"]["properties"]["pair_cdc"]
+    jsonschema.validate({"elastic_depth": 16, **SO}, s)
+    with pytest.raises(jsonschema.ValidationError):
+        jsonschema.validate({"elastic_depth": 16, "start_out": {"inst": "u"}}, s)

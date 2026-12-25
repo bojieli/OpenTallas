@@ -4,7 +4,8 @@
 {"elastic_depth": 16,
  "cells": [{"inst": "u_d5_bump_fwd_epoch_o", "cell": "ot_pair_strobe_rx"}, ...],
  "ckrst": {"inst": "u_kv_ckrst", "flush": 512},
- "boot_hold": {"inst": "u_pair_boot_hold", "link": "u_d2d_kv", "rst_n": "i_host_link_rst_n_q[0]", "rom_rst_n": "i_host_die_rst_n_q[0]"}}
+ "boot_hold": {"inst": "u_pair_boot_hold", "link": "u_d2d_kv", "rst_n": "i_host_link_rst_n_q[0]", "rom_rst_n": "i_host_die_rst_n_q[0]"},
+ "start_out": {"inst": "u_qc_start", "face": "u_sys_face"}}
 
 cells   an emitted delay `ot_dp_dly #(.W(w), .D(d)) <inst> (...)` becomes `<cell> #(.W(w), .D(d)) <inst> (...)`: same ports, same
         depth, same instance name (rtl/qwen_split/ot_pair_ctl_cdc.sv).  A row that matches no such delay is an error, never a no-op.
@@ -12,6 +13,8 @@ ckrst   one ot_pair_ckrst_rx (rtl/qwen_split/ot_pair_ckrst_rx.sv): the forwarded
         die clock tree and the root of the die reset spine go out.  Its flops run on the partition's `clk`; it has no other reset.
 boot_hold  (KV die) one ot_pair_boot_hold (rtl/qwen_split/ot_pair_boot_hold.sv) in front of the link end's host_boot_begin: the first
         epoch strobe waits until the ROM die has left reset.  rst_n / rom_rst_n name signals of the bound text.
+start_out  (ROM die) one ot_qc_start_out (rtl/qwen_split/ot_qc_start_out.sv): the face's boot_ok_o becomes the registered output
+        qc_start_o, the die-wide START.  The row and the type's pad qc_start_o belong together; one without the other stops the bind.
 Only legal together with OT_PAIR_ELASTIC on both dies (the synchronised strobe lands on one of two edges): check_store() stops the
 bind when the define is missing on the type or in the as-built manifest, and when the landing store's depth differs between the plan
 row (elastic_depth), the RTL as the bind elaborates it, and the two tools that judge the link.
@@ -24,6 +27,7 @@ CELLS = ("ot_pair_strobe_tx", "ot_pair_strobe_rx", "ot_pair_rst_rx")
 MIN_D = {"ot_pair_strobe_tx": 2, "ot_pair_strobe_rx": 4, "ot_pair_rst_rx": 2}
 CKRST_PORTS = (("input", "bump_kv_ck_pad_i"), ("input", "bump_kv_rst_n_pad_i"), ("output", "kv_ck_root_o"), ("output", "kv_die_rst_n_o"))
 
+START_PORT, START_OK = ("output", "qc_start_o"), "boot_ok_o"
 
 DEFINE, LAND_FILE = "OT_PAIR_ELASTIC", "rtl/qwen_sys/split_20261014/ot_qwen_slot_land.sv"
 
@@ -120,6 +124,9 @@ def apply(text, row):
     bh = row.get("boot_hold")
     if bh:
         text = _boot_hold(text, bh)
+    so = row.get("start_out")
+    if so:
+        text = _start_out(text, so)
     ck = row.get("ckrst")
     if ck:
         for _, n in CKRST_PORTS:
@@ -140,7 +147,56 @@ def bind_text(text, t, ab, base):
     """the binder's one call for a type row T with pair_cdc: the store checks on the sources the bind selects, then the cells"""
     users = store_users(text, base, ab.get("rtl_roots", ["rtl"]), ab.get("files", []), ab.get("prefer", []))
     check_store(t["pair_cdc"], t.get("verilog_defines"), ab.get("defines"), base, users)
+    check_start_pad("this type", t)
+    if t["pair_cdc"].get("start_out"):
+        check_face(text, t["pair_cdc"]["start_out"], base, ab.get("rtl_roots", ["rtl"]), ab.get("files", []), ab.get("prefer", []))
     return apply(text, t["pair_cdc"])
+
+
+def check_start_pad(who, t):
+    """the plan's pad qc_start_o and the row start_out: both or neither"""
+    row = bool((t.get("pair_cdc") or {}).get("start_out"))
+    pad = [p for p in t.get("pads") or [] if p["name"] == START_PORT[1]]
+    if row != bool(pad):
+        raise PairCdcError(f"start_out: {who} has the {'row' if row else 'pad ' + START_PORT[1]} but not the {'pad ' + START_PORT[1] if row else 'row'}")
+    if pad and (len(pad) != 1 or pad[0]["dir"] != "out" or pad[0]["width"] != 1):
+        raise PairCdcError(f"start_out: {who}: the pad {START_PORT[1]} must be one output of width 1")
+
+
+def _face_pat(face):
+    return re.compile(r"^    (\w+)((?: #\([^;]*?\))? " + re.escape(face) + r" \()([^;]*?)(\n?[ ]*\);)", re.M | re.S)
+
+
+def check_face(text, so, root, roots=("rtl",), files=(), prefer=()):
+    """the face source the bind selects must have the boot result as a port (a tree with the older face stops here, not in the kit)"""
+    import bind_elab as E
+    root = Path(root)
+    hit = _face_pat(so["face"]).findall(text)
+    if len(hit) != 1:
+        raise PairCdcError(f"start_out: {len(hit)} instance(s) {so['face']}, expected exactly 1")
+    f, _ = E.pick(E.module_index(list(roots), list(files), root), hit[0][0], [str(p) if Path(p).is_absolute() else str(root / p) for p in prefer])
+    if not f or not re.search(r"\boutput\s+(?:wire\s+)?" + START_OK + r"\b", E.module_body(f, hit[0][0])):
+        raise PairCdcError(f"start_out: {hit[0][0]} ({f}) has no output {START_OK} (mk_glue_start_out.py adds it)")
+
+
+def _start_out(text, so):
+    q, name = so["inst"] + "_ok", START_PORT[1]
+    for n in (name, so["inst"], q, START_OK):
+        if re.search(r"\b" + re.escape(n) + r"\b", text):
+            raise PairCdcError(f"start_out: the name {n} is already used in this type")
+    pat = _face_pat(so["face"])
+    hit = pat.findall(text)
+    if len(hit) != 1:
+        raise PairCdcError(f"start_out: {len(hit)} instance(s) {so['face']}, expected exactly 1")
+    pins = dict(re.findall(r"\.(ck|rst_n)\(([^()]+)\)", hit[0][2]))
+    port = re.compile(r"^    input  wire clk\b", re.M)
+    if set(pins) != {"ck", "rst_n"} or len(port.findall(text)) != 1 or len(re.findall(r"^endmodule\b", text, re.M)) != 1:
+        raise PairCdcError("start_out: expected one module with one plain `clk` input and a face with .ck() and .rst_n()")
+    text = pat.sub(lambda m: f"    wire {q};\n    {m.group(1)}{m.group(2)}{m.group(3)},\n        .{START_OK}({q}){m.group(4)}", text)
+    text = port.sub(lambda m: f"    {port_text(*START_PORT)},\n" + m.group(0), text)
+    call = (f"    (* keep = \"true\" *) ot_qc_start_out {so['inst']} (.clk({pins['ck'].strip()}), .rst_n({pins['rst_n'].strip()}), "
+            f".boot_ok_i({q}), .start_o({name}));\n")
+    return re.sub(r"^endmodule\b", lambda m: call + m.group(0), text, flags=re.M)
 
 
 def _boot_hold(text, bh):
@@ -165,8 +221,13 @@ def port_text(direction, name):
 
 
 def die_ports(types, members):
-    """-> [(partition, direction, name)] of the clock / reset receiver, for the die top.  At most one per die."""
+    """-> [(partition, direction, name)] of the clock / reset receiver and the START output, for the die top.  At most one of each per die."""
     out = [(p, d, n) for p in sorted(members) if (types[p].get("pair_cdc") or {}).get("ckrst") for d, n in CKRST_PORTS]
     if len(out) > len(CKRST_PORTS):
         raise PairCdcError(f"ckrst: more than one receiver on the die: {sorted({p for p, _, _ in out})}")
-    return out
+    for p in sorted(members):
+        check_start_pad(p, types[p])
+    so = [(p, *START_PORT) for p in sorted(members) if (types[p].get("pair_cdc") or {}).get("start_out")]
+    if len(so) > 1:
+        raise PairCdcError(f"start_out: more than one START source on the die: {[p for p, _, _ in so]}")
+    return out + so
