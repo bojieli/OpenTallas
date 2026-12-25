@@ -1,0 +1,1 @@
+2026-12-25 09:06 PST COUNT: netlist of 308142268c92553f4eca5b86b8f5e2e495f65f0bfe4382babdb0e226e11a270f and of the counted e6f3fe53fc6c10510a83eb1d1651e341f0146e1dbe22dee9998d4bbb707aaca1 identical: 22306 cells (fillers, taps not included) with the same masters, 24048 nets with the same pins and ports, dump sha f1f04942e75ba5b7 both, 0 lines differ; epyc13 COUNT/nl/nlrun.sh
