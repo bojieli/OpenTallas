@@ -29,7 +29,8 @@ def test_accepts_the_planned_rows_and_refuses_the_rest():
     assert any(e.startswith("STATUS-SLACK-EXCEEDED class=rb depth=5 > max=4") for e in S.check(r, {"rf": 2, "rb": 5}))
     assert any(e.startswith("STATUS-ORDER-VIOLATION") for e in S.check(r, {"rf": 2}))         # rf alone: the fault could outlive the busy
     assert any(e.startswith("STATUS-ORDER-VIOLATION") for e in S.check(r, {"rf": 3, "rb": 2}))
-    assert any(e.startswith("STATUS-RV-NO-ROW") for e in S.check(r, {"rf": 2, "rb": 2, "rv": 2}))
+    assert S.check(r, {"rf": 2, "rb": 2, "rv": 2}) == []
+    assert any(e.startswith("STATUS-SLACK-EXCEEDED class=rv depth=5 > max=4") for e in S.check(r, {"rf": 2, "rb": 2, "rv": 5}))
 
 
 def test_unproven_pad_is_refused():
@@ -71,9 +72,9 @@ def test_mutants_turn_red():
     # slack rule dropped
     m = run("if rb > mx:", "if False:")
     assert m["check"](r, {"rb": 9}) == [] and S.check(r, {"rb": 9})
-    # rv row allowed
-    m = run("if rv:", "if False:")
-    assert m["check"](r, {"rv": 2}) == [] and S.check(r, {"rv": 2})
+    # rv slack dropped
+    m = run("if rv > mx:", "if False:")
+    assert m["check"](r, {"rv": 9}) == [] and S.check(r, {"rv": 9})
     # pad depth taken from the wire name only (register depth ignored)
     m = run("or int(d.group(1)) != int(n)", "or False")
     assert m["retire_pad_depths"](_rtl(dly_d=2)) and True

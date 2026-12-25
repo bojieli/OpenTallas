@@ -9,9 +9,11 @@ after u_red's input; it must arrive strictly before su8's own retire view of the
 true while the reduction works:
     D_rb <= min_pad - RISE_LAT - 1
 A fault that arrives later than the busy fall can be lost behind a reported done, so   D_rf <= D_rb   (rf alone, with no rb row, is refused).
-rd_v is not checked here: no row until su8's use of it is known.
-RISE_LAT = 1 is an ASSUMPTION (busy = registered input valid, as in the native unit rtl/hdc/v41x/ot_hdc_v41x_vec_red.sv); it is not measured on the
-as-built core.  Usage:  su_status_slack.py <bound su_c rtl.sv> rf=2 rb=2
+rd_v (rv) is a pure idle term of su8 (COORD 12-24 "rv yes"): same limit as busy.
+PROVEN on the RTL (tb_su8_status.sv, rtl qfd_dv_s5_su8_rst3 + qfd_dv_s5_red/ot_hdc_vreduce): rd_v is the flop of l_ov at u_red, busy = (|vqs) is
+combinational from it, so RISE_LAT = 1; su8's l_retire pin goes kff -> inflight, so inflight clears 2 edges after the pin, c_rd_v/c_red_busy 1 edge after
+their pin.  The exact failing threshold of the RTL is D = min_pad + 1 (D <= min_pad passes, 7 fails at pad 6); this check keeps 2 cycles of margin
+(min_pad - 2) for the lane-model gap (lane signals into u_red and into the pad are the same flops).  Usage:  su_status_slack.py <bound su_c rtl.sv> rf=2 rb=2
 """
 import re
 import sys
@@ -48,8 +50,8 @@ def check(rtl, depths):
         errs.append(f"STATUS-SLACK-EXCEEDED class=rb depth={rb} > max={mx} (min l_retire pad {mx + RISE_LAT + 1} - rise {RISE_LAT} - 1)")
     if rf > rb:
         errs.append(f"STATUS-ORDER-VIOLATION class=rf depth={rf} > rb depth={rb}: a fault arriving after the busy fall can be lost behind a reported done")
-    if rv:
-        errs.append(f"STATUS-RV-NO-ROW class=rv depth={rv}: rd_v gets no row until the su8 netlist shows its pairing (COORD 12-24)")
+    if rv > mx:
+        errs.append(f"STATUS-SLACK-EXCEEDED class=rv depth={rv} > max={mx} (rd_v is a pure idle term of su8, same slack as busy)")
     return errs
 
 
