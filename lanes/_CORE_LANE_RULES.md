@@ -184,3 +184,5 @@ docker:c.tcl | 99 | 33.2 | 82.4 | 91.3 | 40 | 99
 docker:odb_short_scan.py | 88 | 10.8 | 14.0 | 29.6 | 32 | 17
 odb_short_scan.py | 33 | 13.1 | 20.8 | 31.4 | 32 | 25
 Over-asked now (finished class p90 x 1.2 vs usual request): run_kit.sh:place 35 (default 44-48), run_kit.sh:cts 32 (48), run_kit.sh:grt 54 (48-64, wide spread: big dies 80), drc_truth.py 40 (48), drc_truth_geo.py 16 (40), merged_drc_record.py 31 (46-70), signoff.py:run 33 (35-40).
+
+route_bind check, FLEET-FIX 12-25 COORD: measured peak 43.5 GB for a 1.85 GB db (SIGN-QC-SLE cl1cbb7497 trim, ot-run MEM-GUARD lowered 82 -> 53): use ask 53 for a ~1.85 GB db until more finished runs; the 30+28 x db formula over-asks at this size.
