@@ -21,19 +21,44 @@ import sys
 RISE_LAT = 1
 
 
+def _dly(rtl, inst):
+    """D of the 1-bit `ot_dp_dly` instance `inst`, None when there is none"""
+    d = re.search(r"\bot_dp_dly\s*#\(\s*\.W\(1\)\s*,\s*\.D\((\d+)\)\s*\)\s*" + re.escape(inst) + r"\s*\(", rtl)
+    return int(d.group(1)) if d else None
+
+
 def retire_pad_depths(rtl):
-    """{pin bit expr: depth} of the su8 l_retire pins: the pdN_ wires in `.l_retire({...})`, each checked against its ot_dp_dly D."""
-    m = re.search(r"\.l_retire\(\{([^}]*)\}\)", rtl)
+    """{wire: MINIMUM depth} of the su8 l_retire pins.  `.l_retire({a[0], b[0], ...})` or the single bit `.l_retire(a[0])`.  Two pad forms:
+      pdN_<net>[0]             ot_dp_dly #(.W(1), .D(N)) u_pdN_<net>                                   depth N
+      r8b_strap_<site>[0]      ot_dp_dly #(.W(1), .D(F)) u_r8b_strap_<site>_f, then ot_dp_dly_cnt      depth F (the strap may be 0)
+    Every pin must be one of them: a pin with no proven pad would have depth 0."""
+    m = re.search(r"\.l_retire\(\s*(?:\{([^}]*)\}|([^(){}]+))\s*\)", rtl)
     if not m:
-        raise ValueError("STATUS-SLACK-NO-L_RETIRE: no .l_retire({...}) connection in the RTL")
-    out = {}
-    for wire, n in re.findall(r"\b(pd(\d+)_[A-Za-z0-9_]+)\[0\]", m.group(1)):
-        d = re.search(r"ot_dp_dly\s*#\(\s*\.W\(1\)\s*,\s*\.D\((\d+)\)\s*\)\s*u_" + re.escape(wire) + r"\b", rtl)
-        if not d or int(d.group(1)) != int(n):
-            raise ValueError(f"STATUS-SLACK-PAD-UNPROVEN {wire}: no ot_dp_dly with D={n} (found {d.group(1) if d else None})")
-        out[wire] = int(n)
+        raise ValueError("STATUS-SLACK-NO-L_RETIRE: no .l_retire(...) connection in the RTL")
+    pins = [x.strip() for x in (m.group(1) if m.group(1) is not None else m.group(2)).split(",") if x.strip()]
+    out, other = {}, []
+    for pin in pins:
+        w = re.fullmatch(r"(\w+)\[0\]", pin)
+        wire = w.group(1) if w else ""
+        pd = re.match(r"pd(\d+)_", wire)
+        if pd:
+            d = _dly(rtl, "u_" + wire)
+            if d is None or d != int(pd.group(1)):
+                raise ValueError(f"STATUS-SLACK-PAD-UNPROVEN {wire}: no ot_dp_dly with D={pd.group(1)} (found {d})")
+            out[wire] = d
+        elif wire.startswith("r8b_strap_"):
+            d = _dly(rtl, "u_" + wire + "_f")
+            bank = re.search(r"\bot_dp_dly_cnt\s*#\([^;]*?\)\s*u_" + re.escape(wire) + r"\s*\([^;]*\.d\(" + re.escape(wire) + r"_f\)[^;]*\.q\("
+                             + re.escape(wire) + r"\)", rtl)
+            if d is None or not bank:
+                raise ValueError(f"STATUS-SLACK-PAD-UNPROVEN {wire}: fixed pad D={d}, strap bank {'found' if bank else 'missing'}")
+            out[wire] = d
+        else:
+            other.append(pin)
     if not out:
-        raise ValueError("STATUS-SLACK-NO-PAD: the l_retire connection has no pdN_ landing pad wire")
+        raise ValueError("STATUS-SLACK-NO-PAD: the l_retire connection has no landing pad wire")
+    if other:
+        raise ValueError(f"STATUS-SLACK-PAD-UNPROVEN {other[0]}: l_retire pin without a landing pad ({len(other)} such pins)")
     return out
 
 

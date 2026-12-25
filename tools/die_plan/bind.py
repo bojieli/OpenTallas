@@ -2188,7 +2188,7 @@ class Binder:
             for k, r in enumerate(rows):
                 if (t, k) not in hit:
                     (self.errors if r.get("class") else self.warns).append(
-                        f"INTRA-EXTRA-NO-MATCH type={t} rule={k} class={r.get('class')} src={r.get('src')} port={r.get('port')} "
+                        f"INTRA-EXTRA-NO-MATCH {t} rule={k} class={r.get('class')} src={r.get('src')} port={r.get('port')} "
                         f"sink={r.get('sink')}: no intra-partition link matches, no register added")
 
     def _src_desc(self, p, s, cnt, ci, pn, i):

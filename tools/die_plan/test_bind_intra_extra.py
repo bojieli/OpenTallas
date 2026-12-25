@@ -7,6 +7,12 @@ from types import SimpleNamespace as NS
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 import bind  # noqa: E402
+import os  # noqa: E402
+import shutil  # noqa: E402
+
+import pytest  # noqa: E402
+
+needs_yosys = pytest.mark.skipif(not (os.environ.get("OT_BIND_YOSYS") or shutil.which("docker")), reason="no Yosys")
 
 
 def _b(budgets):
@@ -115,3 +121,39 @@ def test_a_class_rule_that_matches_no_link_is_an_error():
     b.errors, b.warns = [], []
     bind.Binder.intra_extra_unmatched(b)
     assert not b.errors and not b.warns
+
+
+def test_no_match_error_of_a_type_outside_a_scoped_bind_is_only_a_warning():
+    t = "slw_su_c__cl92142dac"
+    b, _f = _bs({"intra_extra_stages": {t: SU_C_RULES[:1]}}, t)
+    b.errors, b.warns = [], []
+    bind.Binder.intra_extra_unmatched(b)
+    known = [t, "sle_ctl__cla4f6f12f"]
+    keep, warn = bind.probe_scope_split(b.errors, {"emitted": ["sle_ctl__cla4f6f12f"]}, known)
+    assert keep == [] and len(warn) == 1 and warn[0].startswith("WARN-OUT-OF-SCOPE INTRA-EXTRA-NO-MATCH " + t)
+    keep, warn = bind.probe_scope_split(b.errors, {"emitted": [t]}, known)
+    assert keep == b.errors and warn == []
+
+
+@needs_yosys
+def test_analyse_itself_reports_the_unmatched_class_rule(tmp_path):
+    """the call inside Binder.analyse (not only the method): bind_tiny, type ta, link u_a.o -> u_b.i"""
+    import json
+    import bind_elab as E
+    ex = HERE / "examples" / "bind_tiny"
+    ab = json.loads((ex / "die_plan_lanes.json").read_text())["asbuilt"]
+    E.elab(ab, str(ex), str(tmp_path), 4)
+    y = json.loads((tmp_path / "asbuilt.json").read_text())
+    def run(name, sink):
+        p = json.loads((ex / "die_plan_lanes.json").read_text())
+        p["asbuilt"]["base"] = str(ex)
+        p.setdefault("budgets", {})["intra_extra_stages"] = {"ta": [{"src": r"u_a$", "port": "^o$", "sink": sink, "extra": 1, "class": "rf"}]}
+        f = tmp_path / (name + ".json")
+        f.write_text(json.dumps(p))
+        B = bind.Binder(bind.load_plan(str(f)), y, f.parent, str(ex))
+        B.map_cells()
+        B.analyse()
+        return [e for e in B.errors if "INTRA-EXTRA-NO-MATCH" in e]
+    assert run("good", r"u_b$") == []
+    bad = run("bad", r"u_b\.u_inner$")
+    assert len(bad) == 1 and bad[0].startswith("INTRA-EXTRA-NO-MATCH ta rule=0 class=rf")

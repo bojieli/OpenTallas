@@ -42,6 +42,38 @@ def test_unproven_pad_is_refused():
         S.retire_pad_depths("    u (.l_retire({x[0], y[0]}), .a(b));")
 
 
+def _strap(fixed=1, fmt="{w}[0]", bank=True):
+    w = "r8b_strap_r8pad_u_suvm_u_su8_l_retire"
+    cnt = (f"    ot_dp_dly_cnt #(.W(1), .DMAX(1)) u_{w} (.clk(clk), .strap_cnt(strap_r8pad_u_suvm_u_su8_l_retire), .d({w}_f), .q({w}));\n" if bank else "")
+    return (f"    ot_dp_dly #(.W(1), .D({fixed})) u_{w}_f (.clk(clk), .d(x_su_l0_i_q[87]), .q({w}_f));  // fixed common pad\n" + cnt
+            + f"    qfd_dv_s8_su8 u_u_suvm (\n        .l_retire({fmt.format(w=w)}),\n        .rst_n(rst_n)\n    );\n")
+
+
+def test_single_wire_form_of_the_bound_slw_su_c():
+    """slw_su_c__cl92142dac / __cl19bb38ef: `.l_retire(pd29_x_su_l0_i_87[0])`, no braces"""
+    r = _rtl(pads=((29, "su_l0"),))
+    r = r.replace("{pd29_x_su_l0_i_1[0]}", "pd29_x_su_l0_i_1[0]")
+    assert "{" not in r and S.retire_pad_depths(r) == {"pd29_x_su_l0_i_1": 29}
+    assert S.check(r, {"rf": 3, "rb": 3, "rv": 3}) == []
+
+
+def test_strap_form_of_the_bound_sle_su_c_counts_the_strap_at_zero():
+    """sle_su_c: fixed pad 1, then a 0..1 strap bank: minimum 1, so no stage at all is allowed on busy / rd_v"""
+    for fmt in ("{w}[0]", "{{{w}[0]}}"):
+        r = _strap(fmt=fmt)
+        assert list(S.retire_pad_depths(r).values()) == [1] and S.max_busy_depth(r) == -1
+        e = S.check(r, {"rf": 3, "rb": 3, "rv": 3})
+        assert any(x.startswith("STATUS-SLACK-EXCEEDED class=rb") for x in e) and any("class=rv" in x for x in e)
+    assert S.max_busy_depth(_strap(fixed=9)) == 7
+    with pytest.raises(ValueError, match="STATUS-SLACK-PAD-UNPROVEN"):
+        S.retire_pad_depths(_strap(bank=False))
+
+
+def test_a_pin_without_a_pad_beside_padded_pins_is_refused():
+    with pytest.raises(ValueError, match="STATUS-SLACK-PAD-UNPROVEN raw_q"):
+        S.retire_pad_depths(_rtl().replace(".l_retire({", ".l_retire({raw_q[3], "))
+
+
 REAL = HERE.parent.parent / "physical/die_plan/qwen_compute/bind/bound_r8/rtl"
 
 
@@ -76,7 +108,7 @@ def test_mutants_turn_red():
     m = run("if rv > mx:", "if False:")
     assert m["check"](r, {"rv": 9}) == [] and S.check(r, {"rv": 9})
     # pad depth taken from the wire name only (register depth ignored)
-    m = run("or int(d.group(1)) != int(n)", "or False")
+    m = run("or d != int(pd.group(1))", "or False")
     assert m["retire_pad_depths"](_rtl(dly_d=2)) and True
     with pytest.raises(ValueError):
         S.retire_pad_depths(_rtl(dly_d=2))
