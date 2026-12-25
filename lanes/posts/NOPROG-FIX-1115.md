@@ -5910,3 +5910,12 @@ ot_input_holder only holds paths matching /srv/opentallas-scratch*/claude/<lane>
   NO-PROGRESS epyc13 plan_V3A1_c5_v3 - stage 0.0 h job 79.3 h: no stage log, cpu idle 0.01 cores, job 79.3 h (hung)
   NO-PROGRESS epyc14 v3a3_rt - stage 0.0 h job 78.6 h: no stage log, cpu idle 0.0 cores, job 78.6 h (hung)
   NO-PROGRESS intel3 v3a2_bind - stage 0.0 h job 79.3 h: no stage log, cpu idle 0.0 cores, job 79.3 h (hung)
+- 2026-12-25 02:54 PST STATE [NOPROG-FIX-1115 -> COORD] NOPROG hourly 2026-12-25 02:52 PST: 249 running jobs, PROGRESSING 240, PLATEAU 0, SLOW 1, NO-PROGRESS 8, PAUSED 0 (this table is advisory; the separate noprog.timer watchdog (noprog_watchdog.py) PAUSES NO-PROGRESS jobs (fairshare hold of the exact unit; not a stop or kill), except that a standalone LEC container (no ot-heavy scope) is still docker-stopped, per-host log ~/.local/state/noprog/actions.jsonl); table lanes/NOPROG.tsv
+  NO-PROGRESS epyc9 signoff_prep via_access.run stage 13.4 h job 13.4 h: no new meaningful log line for 13.4 h; last: Components of this program may be licensed under more restrictive licenses which must be honored.
+  NO-PROGRESS epyc13 odb otrun stage 9.7 h job 9.7 h: no new meaningful log line for 9.7 h; last: ot-heavy: admitted on mighty-parakeet as oth-ubuntu-662710-1798160958 after 1 s
+  NO-PROGRESS epyc9 srv out stage 8.0 h job 8.0 h: no new meaningful log line for 7.9 h; last: FPGATE pins 21321 coinciding 0
+  NO-PROGRESS epyc9 1217 f_lk_phase.eq_ok stage 6.4 h job 6.4 h: no new meaningful log line for 6.4 h; last: [induction step 18] Solving problem with 33599 variables and 103424 clauses..
+  NO-PROGRESS epyc13 lt net stage 1.1 h job 1.1 h: last event 1.1 h ago, log write 1.1 h ago (509 lines), cpu idle (hung)
+  NO-PROGRESS epyc13 plan_V3A1_c5_v3 - stage 0.0 h job 80.3 h: no stage log, cpu idle 0.0 cores, job 80.3 h (hung)
+  NO-PROGRESS epyc14 v3a3_rt - stage 0.0 h job 79.6 h: no stage log, cpu idle 0.0 cores, job 79.6 h (hung)
+  NO-PROGRESS intel3 v3a2_root - stage 0.0 h job 80.3 h: no stage log, cpu idle 0.0 cores, job 80.3 h (hung)
