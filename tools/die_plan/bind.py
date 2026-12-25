@@ -56,6 +56,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 import bind_elab as E  # noqa: E402
+import elab_fresh as EF  # noqa: E402  (ELAB-FRESH 12-25)
 import latency_policy as LP  # noqa: E402
 import pad_table_check as PTC  # noqa: E402  (PAD-TABLE-STOP 12-25)
 import latency_tol as LT  # noqa: E402  (BIND-TOL: per-lane receiver tolerance)
@@ -7292,7 +7293,8 @@ def cmd_elab(a):
         td = TDE.elab_pass(raw, raw["asbuilt"], plan_base(a.plan, raw), a.out, a.mem, Rules(raw["asbuilt"]).part_of,
                            E.elab, load_asbuilt_netlist, E.flatten, prestart=pre)
         rec["type_defines"] = {k: td[k] for k in ("verdict", "added", "realized", "no_change", "outside") if k in td}
-    print(json.dumps({k: (v if k not in ("ambiguous", "undefined") else len(v)) for k, v in rec.items()}))
+    _ELABORATED.add(str(Path(a.out).resolve()))
+    print(json.dumps({k: (v if k not in ("ambiguous", "undefined") else len(v)) for k, v in rec.items() if k != "settings"}))
     return 0
 
 
@@ -7354,6 +7356,30 @@ def _reset_anchor_prewarm(B, raw):
         print(f"bind: RESET-ANCHOR prewarm skipped: {type(exc).__name__}: {exc}", flush=True)
 
 
+_ELABORATED = set()              # OUT folders whose netlist this process elaborated
+
+
+def _elab_trial(a):
+    import svc_arrival_check as SAC
+    return getattr(a, "trial", False) or SAC.trial_from_env()
+
+
+def elab_fresh_stop(out, res, trial):
+    """print and record what elab_fresh found; a finding ends the bind before its long part (--trial: marked instead) -> res"""
+    stop = EF.finish(out, res, trial)
+    for w, lines in (("STOP" if stop else "DO_NOT_COUNT", res["stop"]), ("WARNING", res["report"])):
+        for ln in lines[:30]:
+            print(f"bind: {w} {ln}", flush=True)
+        if len(lines) > 30:
+            print(f"bind: {w} ... {len(lines) - 30} more", flush=True)
+    if not stop:
+        print(f"bind: ELAB_FRESH {'DO_NOT_COUNT' if res['stop'] else 'NOT CHECKED' if res['report'] else 'OK'}: {res['sources']} source file(s), "
+              f"checked {', '.join(res['checked']) or 'nothing'}; {out / EF.RECORD}", flush=True)
+        return res
+    _fresh_write_text(out / "bind_report.json", json.dumps(_stamp_plan(dict(errors=stop[:2000], n_errors=len(stop), crossings=None, crossing_bits=None)), indent=1) + "\n")
+    raise BindError(f"{len(stop)} difference(s) between the elaborated netlist in {out} and the tree / manifest of this bind (all in {EF.RECORD}): {EF.REFRESH}")
+
+
 def _bind_through_landings(a, *, report_open_inputs=True):
     """cmd_bind up to and including align_landings (R8 table read): -> (raw, out dir, Binder, yjs, input_topology).  Shared by `bind` and
     `r8-prepass` (BIND-SPEED-1118).  Also returns the elab netlist and the input topology the rest of `bind` still reads."""
@@ -7372,8 +7398,16 @@ def _bind_through_landings(a, *, report_open_inputs=True):
     (out / "native_topology.json").unlink(missing_ok=True)
     import kit_topology
     input_topology = kit_topology.native_contract(raw,getattr(a, "asbuilt",None),a.plan)
+    trial, fresh = _elab_trial(a), None
+    if str(out.resolve()) not in _ELABORATED:             # ELAB-FRESH 12-25: a netlist this process did not elaborate itself
+        fresh = elab_fresh_stop(out, EF.check_record(out, raw["asbuilt"], plan_base(a.plan, raw)), trial)
+        phase("compared the elaboration record with this tree and manifest")
     yjs = load_asbuilt_netlist(out)
     phase("loaded netlist and topology")
+    if fresh is not None:
+        more, n = EF.ports(yjs, raw["asbuilt"], plan_base(a.plan, raw), EF.type_defines(out))
+        elab_fresh_stop(out, dict(fresh, stop=fresh["stop"] + more, modules=n, checked=fresh["checked"] + ["ports"]), trial)
+        phase(f"compared the ports of {n} elaborated modules")
     B = Binder(raw, yjs, Path(a.plan).parent, plan_base(a.plan, raw))
     phase("built die graph")
     # ELAB-PORT-WIDTH 11-24 (COORD, S81-SVC-TIED): every cell's connected port widths vs its master's declared widths
