@@ -509,8 +509,8 @@ def _site_clear(a,b,ha=.432,hb=.432):
 PIN_W_UM,PIN_H_UM=.08,.432   # site reservation of one pin: every spacing / overlap test above and below keeps using it, so no site moves
 # Drawn width (PIN-WIDTH 12-25): the LEF table width of the layer.  80 nm is in no WIDTHTABLE, and it is a wide shape: two
 # pins 48 nm apart break the 72 nm rule (kv3_pv v3e / v5e / v6ne).  Same centre, so parents land on the same track;
-# VIA67 and VIA78 have M7 metal exactly 32 nm wide.  M8 / M9 have no table and stay as they were.
-PIN_DRAWN_W_UM={"M5":.024,"M7":.032}
+# VIA67 and VIA78 have M7 metal exactly 32 nm wide.  Every other layer stays as it was.
+PIN_DRAWN_W_UM={"M7":.032}
 
 
 def pin_size(layer):
