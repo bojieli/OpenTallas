@@ -1,0 +1,260 @@
+{
+ "spacing_probes": {
+  "M4": {
+   "layer": "M4",
+   "dbu": 1000,
+   "widths": [
+    24,
+    25,
+    26,
+    120
+   ],
+   "runs": [
+    20,
+    43,
+    44,
+    106,
+    1632
+   ],
+   "spacing": [
+    [
+     24,
+     24,
+     24,
+     24,
+     24
+    ],
+    [
+     24,
+     24,
+     24,
+     24,
+     24
+    ],
+    [
+     72,
+     72,
+     72,
+     72,
+     72
+    ],
+    [
+     72,
+     72,
+     72,
+     72,
+     72
+    ]
+   ]
+  },
+  "M5": {
+   "layer": "M5",
+   "dbu": 1000,
+   "widths": [
+    24,
+    25,
+    26,
+    120
+   ],
+   "runs": [
+    20,
+    43,
+    44,
+    106,
+    1632
+   ],
+   "spacing": [
+    [
+     24,
+     24,
+     24,
+     24,
+     24
+    ],
+    [
+     24,
+     24,
+     24,
+     24,
+     24
+    ],
+    [
+     72,
+     72,
+     72,
+     72,
+     72
+    ],
+    [
+     72,
+     72,
+     72,
+     72,
+     72
+    ]
+   ]
+  }
+ },
+ "report_markers": 1028,
+ "class_a": 829,
+ "class_b": 0,
+ "class_c": 138,
+ "class_d": 33,
+ "class_e": 27,
+ "class_l": 1,
+ "load_box": {
+  "rule": "dismiss only a row that grid 1 alone reports (grids 2 and 3 do not) within 45 nm of a load-box line of grid 1; a row two or more grids report is real",
+  "basis": "three-grid/1",
+  "mtsafedist_nm": 2000,
+  "tol_nm": 60,
+  "dismiss_nm": 45,
+  "grids": 3,
+  "never_dismissed": [
+   "min-cut rules",
+   "markers without a box or layer",
+   "marker boxes longer than 1000 nm"
+  ],
+  "passes": [
+   {
+    "origin": [
+     0,
+     0
+    ],
+    "step": [
+     570,
+     570
+    ],
+    "lines": "origin + 7k*step - 2000 and + 2000",
+    "markers": 1028
+   },
+   {
+    "origin": [
+     1995,
+     1995
+    ],
+    "step": [
+     570,
+     570
+    ],
+    "lines": "origin + 7k*step - 2000 and + 2000",
+    "markers": 3711
+   },
+   {
+    "origin": [
+     997,
+     997
+    ],
+    "step": [
+     570,
+     570
+    ],
+    "lines": "origin + 7k*step - 2000 and + 2000",
+    "markers": 1280
+   }
+  ],
+  "real_before": 1,
+  "dismissed": 1,
+  "undecided_kept_real": 0,
+  "real_after": 0,
+  "dismissed_markers": [
+   {
+    "rule": "Lef58EolKeepOut",
+    "layer": "M4",
+    "box": [
+     185533,
+     143844,
+     185533,
+     143868
+    ],
+    "nets": [
+     "u_bound.x_su_c_i__u_lane0_0_s7_q\\[52\\]",
+     "hold_int_u_bound_u_lane0_c_i_324__0_n113471"
+    ],
+    "nm_to_lines": [
+     3,
+     199,
+     994
+    ],
+    "reported": [
+     true,
+     false,
+     false
+    ]
+   }
+  ],
+  "rows": [
+   {
+    "rule": "Lef58EolKeepOut",
+    "layer": "M4",
+    "box": [
+     185533,
+     143844,
+     185533,
+     143868
+    ],
+    "nets": [
+     "u_bound.x_su_c_i__u_lane0_0_s7_q\\[52\\]",
+     "hold_int_u_bound_u_lane0_c_i_324__0_n113471"
+    ],
+    "verdict": "ARTEFACT",
+    "nm_to_lines": [
+     3,
+     199,
+     994
+    ],
+    "reported": [
+     true,
+     false,
+     false
+    ]
+   }
+  ],
+  "image": "openroad/orfs:latest",
+  "image_id": "sha256:16470cea1d346bfa245e402108995a4f04a1e54fe7c7bb7441774d7f6a2ece29",
+  "pass_odb_sha256": [
+   "9fb7eae97178ab3bc76565c311f668020ba5369ad2a4337b29cfe0f6c44e55ff",
+   "5af9258b901ce78b67d861ce31d778003f5e9061957e2133fa6c26f0f8e8ee7b",
+   "a60e270f4e824a0f50ae7f253afee2e30c8ed94c12b1277045f3cabdcd8f6eea"
+  ]
+ },
+ "real_candidates": 0,
+ "eol_m4_m7_confirmed": 1,
+ "eol_m4_m7_unjudged": 0,
+ "by_rule": {
+  "ARTIFACT-A Lef58EolKeepOut M2": 30,
+  "ARTIFACT-A Lef58EolKeepOut M3": 317,
+  "ARTIFACT-A Lef58EolKeepOut M4": 138,
+  "ARTIFACT-A Lef58EolKeepOut M5": 48,
+  "ARTIFACT-A Lef58EolKeepOut M6": 27,
+  "ARTIFACT-A Lef58SpacingEndOfLine M2": 4,
+  "ARTIFACT-A Lef58SpacingEndOfLine M3": 68,
+  "ARTIFACT-A Lef58SpacingEndOfLine M4": 37,
+  "ARTIFACT-A Lef58SpacingEndOfLine M5": 16,
+  "ARTIFACT-A Lef58SpacingEndOfLine M6": 9,
+  "ARTIFACT-A Metal Spacing M1": 12,
+  "ARTIFACT-A Metal Spacing M2": 10,
+  "ARTIFACT-A Metal Spacing M3": 79,
+  "ARTIFACT-A Metal Spacing M4": 15,
+  "ARTIFACT-A Metal Spacing M5": 11,
+  "ARTIFACT-A Metal Spacing M6": 8,
+  "ARTIFACT-C Corner Spacing M2": 42,
+  "ARTIFACT-C Corner Spacing M3": 69,
+  "ARTIFACT-C Corner Spacing M4": 23,
+  "ARTIFACT-C Corner Spacing M5": 4,
+  "ARTIFACT-D Min Width M2": 5,
+  "ARTIFACT-D Min Width M3": 25,
+  "ARTIFACT-D Min Width M4": 2,
+  "ARTIFACT-D Min Width M5": 1,
+  "ARTIFACT-E Lef58EolKeepOut M2": 4,
+  "ARTIFACT-E Lef58EolKeepOut M3": 23,
+  "ARTIFACT-L Lef58EolKeepOut M4": 1
+ },
+ "real_rule_layer_examples": [],
+ "real_rule_layers_omitted": 0,
+ "real_first": [],
+ "real_all": [],
+ "schema": "opentallas.drc_truth.v1",
+ "odb_sha256": "9fb7eae97178ab3bc76565c311f668020ba5369ad2a4337b29cfe0f6c44e55ff",
+ "tool_sha256": "f8c87f17343dfaf35169a5264465bc5d50ab811d28f75bb01dec11678768d239",
+ "geo_sha256": "66967a45501c1fa912957de8733bf285c52494534169dca4642c4a019776e79e"
+}
