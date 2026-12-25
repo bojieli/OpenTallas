@@ -85015,3 +85015,4 @@ intel3: ok
 - 2026-12-25 08:41 PST DIED [hub-coord] ot-run oth-ubuntu-4070263-1798215239 on tolerant-swine: rc=143 after 1674 s, ended 08:41:48, log /srv/opentallas-scratch2/claude/hub-coord/lanes/evidence/OPEN-BOARD/S81-COL-1225/run/rep2_pv082a7609.log, cmd: --mem 100 --threads 16 --disk 10 --dir /srv/opentallas-scratch2/claude/S81-COL-WAVE/w/col_h9_r0_p6__t1__pv082a7609 --hosts intel3 -- env OT_ | class=CANCEL cause=SIGTERM (rc 143): cancelled or unit stopped
 - 2026-12-25 08:42 PST [PLACE-S81-LEAF watch] LIVE
 - OPS-LANE 08:43 PST trend: epyc10 scratch2 128431 MB (floor 50 GB), epyc14 scratch2 96988 MB (floor 150 GB).
+- OPS-LANE 08:44 PST trend: intel3 scratch2 98602 MB.
