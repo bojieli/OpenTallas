@@ -106963,3 +106963,4 @@ intel3: ok
 - 2026-12-24 23:55 PST FLEET COORD-GUARD refusal (size/append guard refused a post; add a legit in-place path to ~/coord/bin/inplace_posts.txt): 1 new line(s) in /home/ubuntu/coord/lanes/COORD-GUARD-REFUSALS.tsv: 2026-12-24 23:43:04	lanes/evidence/COUNT-AUDIT/DENOMINATOR-SHADOW-1225/OUTLINE-CHANGED.tsv(2800->746)	COUNT: SHADOW outline comparison (618 of 619 routed types) a	980496	bash -c cd ~/coord; D=lanes/evidence/COUNT-AUDIT/DENOMINATOR-SHADOW-1225; sed -i "1s/Compared: 407 of 408/Compared: 618  	size-guard: new size under 50% of HEAD
 - OPS-LANE 23:55 PST trend: epyc10 scratch2 125122 MB (floor 50 GB), epyc14 scratch2 132782 MB (floor 150 GB).
 - 2026-12-24 23:55 PST FLEET hourly rt/current promotion: 83b7e6034749 -> 2d7f359551e3 (rc 4); lanes that asked: STACK-TOOLS (9b4e183fc539), TOOL-CHECKS, KV-AREA-HUB
+- OPS-LANE 23:55 PST trend: intel3 scratch2 103562 MB.
