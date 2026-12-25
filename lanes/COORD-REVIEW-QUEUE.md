@@ -104647,3 +104647,8 @@ intel3: ok
 - 2026-12-24 16:04 PST DIED [svc_lo_helper_rows] ot-run oth-ubuntu-3178443-1798157003 on mighty-parakeet: rc=1 after 54 s, ended 00:04:12, log /srv/opentallas-scratch2/claude/svc_lo_helper_rows/t6r15g/bind.out, cmd: --mem 54 --threads 4 --hosts epyc13 --dir /srv/opentallas-scratch2/claude/svc_lo_helper_rows/t6r15g -- sg ubuntu -c env PYTHONDONTWRITEBYTEC | class=TOOL-TRACEBACK cause=json.decoder.JSONDecodeError: Expecting ',' delimiter: line 4737289 column 16 (char 95289344)
 - 2026-12-24 16:04 PST FLEET epyc8 scratch2 free 227 GB, under 230 (second trigger). Nothing paused by me; I tell you first before pausing anything out of scope (the auto-hold of S81 stage-2 leaf containers starts only under 150 GB).
 - OPS-LANE 16:04 PST trend: epyc10 scratch2 429510 MB (floor 50 GB), epyc14 scratch2 260938 MB (floor 150 GB).
+- 2026-12-24 16:05 PST FLEET epyc13 dirty 0 GB (> 20), D-state procs 67, IO pressure full avg10=39.05
+## 2026-12-25T00:05Z SIGN-QC-HEAD-R2 DAILY DRC-PROVEN (HEAD/QC), extracted from PUBLISHED-COUNT.txt (run 1224154840-6ba92d6d written 2026-12-24 15:48; sign-off c)
+| utc | HEAD timing | HEAD DRC proven | HEAD unknown | HEAD fail | QC timing | QC DRC proven | QC unknown | QC fail | HEAD+QC proven | change |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 2026-12-25T00:05Z | 31 | 31 | 0 | 0 | 172 | 157 | 0 | 15 | 188 | +31 |
