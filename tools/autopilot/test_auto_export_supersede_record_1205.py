@@ -92,7 +92,13 @@ def test_spool_file_of_a_superseding_record_is_kept(monkeypatch):
     assert [u['record'] for u in keep] == [NEW] and not drop and not aside
     for bad_rows, c in (([irow(SIGNED_SAME)], cand()), (rows, cand(verdict='NOT SIGNED')), (None, cand()), ([irow(rec=NEW)], cand())):
         keep, aside, drop = AE.spool_triage(ledger(), [c], rows=bad_rows)
-        assert not keep and drop == {'h1': ['7458.json']}                                # negative controls: dropped exactly as before
+        assert not keep
+        # negative controls: dropped as before when the INDEX names the record or there is no INDEX to compare; TOOLFIX 12-24: a record the INDEX does not name is set aside
+        # with its reason instead (never deleted silently as "already exported")
+        if bad_rows is None or any(r[3] == NEW for r in bad_rows):
+            assert drop == {'h1': ['7458.json']} and not aside
+        else:
+            assert not drop and aside['h1'][0][0] == '7458.json' and 'not in the INDEX' in aside['h1'][0][1]
     k2 = AE.supersede_key('h1:/k/w/base/6_final.odb', NEW)
     L['units'][k2] = dict(state='meta', odb_sha=OSHA, record=NEW, supersedes=[OLD])
     assert AE.spool_triage(L, [cand()], rows=rows)[0]                                    # exported, rtx-pro not verified yet: spool stays
