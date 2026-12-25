@@ -10,9 +10,10 @@ Input: die_bound_native_mission_lc_kst2.v.gz (asbuilt.netlist of asbuilt_v5_R2e)
   pvw_<p>__u_RH_r0      through 8 result pads kvhb_rh_<p>_<a0|a1|b0|b1>
   ahub          qkd_ahub_static_dw -> _st: AP_OFS / FR_OFS as strap pins = boot fields; hs_* from kvhb_start (which holds 6 of
                 the 50 as-built ks_ahs registers)
-  kv_flush      kvhb_flush in front of the first output register: the 12 unit faults of kvs_attn, held
+  kv_flush      kvhb_flush in front of the first output register: the 12 unit faults of kvs_attn, held, watched from setup_ready on
   E read        kvhb_er_<st> -> n_kvhb_er_<st> -> owner 0 of the stack (read_v / read_addr); the old taps on the V port lanes of
-                owner 0 are gone.  Exactly one source per owner is checked (both or neither stops).
+                owner 0 end in one kept register row each, kvhb_old_<st> in hg_<st>_0, which nothing reads (the counted pv and hgi
+                blocks keep their consumer).  Exactly one source per owner is checked (both or neither stops).
 Everything else is byte-identical; derive() counts every edit and stops on any other count.
 
   kv_hubboot_netlist.py             write netlist + map
@@ -23,6 +24,7 @@ import argparse
 import gzip
 import hashlib
 import json
+import os
 import re
 import sys
 from pathlib import Path
@@ -30,7 +32,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 POR = HERE.parents[1] / 'plan_of_record' / 'inputs'
 SRC, SRC_SHA = HERE / 'die_bound_native_mission_lc_kst2.v.gz', 'f1b720f2e07ea71c8dd9291dad1e7b167deec38384c3204d7396f50ea17852b2'
-MAP = POR / 'asbuilt_map_binder2_kst2.json'
+MAP = Path(os.environ.get('OT_KV_HB_MAP') or POR / 'asbuilt_map_binder2_kst2.json')   # not on main: lives in the die lane's tree
 OUT, OUTMAP = HERE / 'die_bound_native_mission_lc_kst2_hb.v.gz', POR / 'asbuilt_map_binder2_kst2_hb.json'
 sys.path.insert(0, str(HERE.parents[4] / 'tools' / 'qwen_kv_die'))
 STACKS = ('WS', 'WN', 'ES', 'EN')
@@ -244,8 +246,8 @@ def derive(text):
     e.wire('n_kvhb_flush', 1)
     if e.repin('rly_pinfix_ks_kvs_ctl_oobs_kv_flush_local_0__s0', 'a', 'n_kvhb_flush[0]') != 'n_ks_kvs_ctl__oobs__kv_flush_local[0]':
         raise ValueError('kv_flush lane')
-    e.cell('qkd_kv_flush_lock', 'kvhb_flush', [('ck', CK), ('rst_n', RST), ('f', '{' + ', '.join(fl) + '}'),
-           ('flush_in', 'n_ks_kvs_ctl__oobs__kv_flush_local[0]'), ('flush_out', 'n_kvhb_flush[0]')], '#(.NF(12))')
+    e.cell('qkd_kv_flush_lock', 'kvhb_flush', [('ck', CK), ('rst_n', RST), ('arm', 'n_ks_host_static_setup_ready[0]'), ('f', '{' + ', '.join(fl) + '}'),
+           ('flush_in', 'n_ks_kvs_ctl__oobs__kv_flush_local[0]'), ('flush_out', 'n_kvhb_flush[0]')], "#(.NF(12), .LOCK(12'h0ff))")   # ufk_* (bits 11:8) do not lock until a normal run has watched them (COORD 12-25)
     # ---- E read requests ----
     for p, s in enumerate(STACKS):
         o = OWN.format(s)
@@ -253,18 +255,22 @@ def derive(text):
         n = '{' + ', '.join(fld(f'E_DLY.{s}_{k}', 9) for k in (3, 2, 1, 0)) + '}'
         e.wire(f'n_kvhb_er_{s}', 48)
         e.cell('qkd_kv_er_launch', f'kvhb_er_{s}', [('ck', CK), ('n', n), ('rq', rq), ('er', f'n_kvhb_er_{s}[47:0]')])
+        taps = []
         for pin, new in (('read_v', f'n_kvhb_er_{s}__r1[3:0]'), ('read_addr', f'n_kvhb_er_{s}__r1[47:4]')):
             tap = e.repin(o, pin, new)
             if not re.search(r'pvh_%s_3' % s, tap):
                 raise ValueError(f'{o}: {pin} was {tap[:80]}')
+            taps.append(tap.strip('{}'))
         e.wire(f'n_kvhb_er_{s}__r1', 48), e.wire(f'n_rly_kvhb_er_{s}_0__s1__spare', 24)
         ock = e.pin(o, 'ck')
+        e.cell('qkd_kv_lane_end', f'kvhb_old_{s}', [('ck', ock), ('d', '{' + ', '.join(taps[::-1]) + '}')], '#(.W(48))')   # {read_addr, read_v}
         e.cell('qkd_rlys_36', f'rly_kvhb_er_{s}_0__s0', [('ck', ock), ('a', f'n_kvhb_er_{s}[35:0]'), ('b', f'n_kvhb_er_{s}__r1[35:0]')])
         e.cell('qkd_rlys_36', f'rly_kvhb_er_{s}_0__s1', [('ck', ock), ('a', '{' + ', '.join(["1'b0"] * 24) + f', n_kvhb_er_{s}[47:36]}}'),
                ('b', f'{{n_rly_kvhb_er_{s}_0__s1__spare[23:0], n_kvhb_er_{s}__r1[47:36]}}')])
     e.lines = [x for x in e.lines if x is not None]
     out = e.text()
     er_sources(out)
+    open_inputs(out)
     return out, [i for i, _ in e.new if not i.startswith('rly_')], e.n
 
 
@@ -281,12 +287,46 @@ def er_sources(text):
             raise ValueError(f'E read of {s}: {"old V lane tap and " if old else ""}{"launch" if new else "no launch net"} at owner 0, {launch} launch cells')
 
 
+def input_ports(rtl):
+    """{module: input names} of one RTL text (ANSI headers of this lane's cells)"""
+    res = {}
+    rtl = re.sub(r'//[^\n]*', '', rtl)
+    for m in re.finditer(r'\bmodule\s+(\w+)\s*(?:#\s*\((?:[^()]|\((?:[^()]|\([^()]*\))*\))*\))?\s*\(((?:[^()]|\((?:[^()]|\([^()]*\))*\))*)\)\s*;', rtl):
+        d, names = None, set()
+        for x in re.sub(r'\[[^\]]*\]', ' ', m.group(2)).split(','):
+            w = x.split()
+            if w and w[0] in ('input', 'output', 'inout'):
+                d = w[0]
+            if w and d == 'input':
+                names.add(w[-1])
+        res[m.group(1)] = names
+    return res
+
+
+def open_inputs(text, rtl_dir=HERE.parents[4] / 'rtl' / 'qwen_sys' / 'kv_hubboot_20261225'):
+    """no input of a cell from kv_hubboot_20261225 may stay open (an open arm pin of the fault lock is silent)"""
+    ports = {}
+    for f in sorted(Path(rtl_dir).glob('*.sv')):
+        ports.update(input_ports(f.read_text()))
+    n = 0
+    for line in text.split('\n'):
+        mod = line.split(None, 1)[0] if line.strip() else ''
+        if mod in ports:
+            n += 1
+            bad = sorted(q for q in ports[mod] if not re.search(r'\.%s\(\s*[^)\s]' % q, line))
+            if bad or not ports[mod]:
+                raise ValueError(f'{line.split(" (.")[0][-60:]}: open inputs {bad}')
+    if n < 36:
+        raise ValueError(f'only {n} cells of kv_hubboot_20261225 found')
+
+
 def derive_map(m, cells):
     m = json.loads(json.dumps(m))
     for c in cells:
         if c in m['parts']:
             raise ValueError(f'{c} already mapped')
-        m['parts'][c] = [HUB_PART, c]
+        old = re.fullmatch(r'kvhb_old_(\w\w)', c)
+        m['parts'][c] = [f'hg_{old.group(1)}_0', 'kvhb_old'] if old else [HUB_PART, c]
     return m
 
 
