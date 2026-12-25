@@ -11185,3 +11185,4 @@
 - 2026-12-24 19:40 PST FLEET epyc14 scratch2 free 144 GB (< 150): fleet floor alarm
 - 2026-12-24 19:40 PST FLEET hourly rt/current promotion: 4199b6843476 -> 32ae9307fe2f (rc 1); lanes that asked: STACK-TOOLS (9b4e183fc539), TOOL-CHECKS, KV-AREA-HUB
 - 2026-12-24 19:42 PST FLEET epyc13 hourly: dockerd D-state 6 of 220 threads; io PSI avg10=44.98 avg60=41.72; load 113.21
+- 2026-12-24 19:45 PST FLEET hub scratch2 free is back above 100 GB (120 GB).
