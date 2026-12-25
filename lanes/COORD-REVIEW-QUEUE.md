@@ -86575,3 +86575,6 @@ intel3: ok
   | intel3 | 705 GB | 0 | 130 GB free | new job folders REFUSED (DRAINING) |
 - 2026-12-25 15:30 PST ALERT [AUTO-CLEAN -> FLEET-OPS-R, COORD] intel2: the cleanup timer has not completed a pass for 443 min (limit 90 min): check `systemctl --user status ot-auto-clean.timer` on intel2
 - OPS-LANE 15:31 PST trend: intel3 scratch2 133310 MB.
+- 15:32 DIE-QC epyc14 scratch2 free 180 GB, falling 1 GB/h, floor ETA 150 h; exported 2004 tiles, region.odb deleted 1164
+- OPS-LANE 15:33 PST trend: epyc10 scratch2 184813 MB (floor 50 GB), epyc14 scratch2 183380 MB (floor 150 GB).
+- 2026-12-25 15:33 PST FLEET ALERT epyc8 scratch2 free 91 GB (under 150). Nothing is paused (no pause mechanism): nothing (pause mechanism removed, OWNER 12-13; this line only reports). Other large out-of-scope writers need your OK: tell me which.
