@@ -4990,9 +4990,8 @@ def hold_out_min_sdc_ps(P, tn=None):
 
 
 def net_load_mode(P):
-    """stop only where the limit was measured against signed blocks (s81) and the kit can count"""
-    import bind_release
-    return "stop" if P.die.get("name") == "s81" and not bind_release.is_trial() else "warn"
+    """warn on every die: so far the limits have only been seen to catch one bad kit, not to pass good ones.  `stop` waits for passing runs on counted databases (PR-REVIEW, #1418)"""
+    return "warn"
 
 
 def hold_in_min_ps(P, tn=None):

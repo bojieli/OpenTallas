@@ -90,12 +90,10 @@ def test_not_run_without_the_switch_before_cts_or_behind_a_finished_global_route
     assert go(tmp_path, rc=3, **kw)[0] == 0 and not (tmp_path / "work/ran").exists()
 
 
-def test_the_mode_follows_the_die_and_the_kind_of_kit(monkeypatch):
-    P = lambda n: SimpleNamespace(die={"name": n})
+@pytest.mark.parametrize("die", ["s81", "qwen_kvsys", "head", "qc"])
+def test_every_die_only_warns_until_good_kits_were_measured(monkeypatch, die):
     monkeypatch.delenv("OT_BIND_TRIAL", raising=False)
-    assert (gen_phys.net_load_mode(P("s81")), gen_phys.net_load_mode(P("qwen_kvsys"))) == ("stop", "warn")
-    monkeypatch.setenv("OT_BIND_TRIAL", "1")
-    assert gen_phys.net_load_mode(P("s81")) == "warn"
+    assert gen_phys.net_load_mode(SimpleNamespace(die={"name": die})) == "warn"
 
 
 def test_the_kit_gets_the_script_and_the_switch():
