@@ -98,7 +98,8 @@ run() {  # case program expect(PASS|FAIL) plusargs...
   local extra="$*"
   case "$extra" in *rstat=*) local rs=$(echo "$extra" | sed 's/.*rstat=\([0-9]*\).*/\1/'); cyc=$((rs + 24 + end + 40));; esac
   (cd $w && $O/obj/tb +stim=$w/stim.txt +OT_ROM_DIR=$w +cycles=$cyc "$@" > $O/case_$n.log 2>&1)
-  local got=FAIL; grep -q '^XS4_EQUIV PASS' $O/case_$n.log && got=PASS
+  local got=FAIL; grep -q '^XS4_EQUIV cycles' $O/case_$n.log 2>/dev/null || got=NOT_RUN   # a negative control only counts when it was simulated
+  grep -q '^XS4_EQUIV PASS' $O/case_$n.log 2>/dev/null && got=PASS
   local ok=0; [ $got = $e ] && ok=1; [ $ok = 1 ] || ALL=0
   echo "XS4_CASE $n $got expected=$e ok=$ok :: $(grep -h '^XS4_EQUIV cycles' $O/case_$n.log)"
   grep -h '^MISMATCH' $O/case_$n.log | head -3
