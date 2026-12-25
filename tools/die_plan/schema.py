@@ -2552,6 +2552,12 @@ SCHEMA["properties"]["partition_types"]["additionalProperties"]["properties"]["r
     "properties": {"cap": {"type": "integer", "minimum": 1}, "radius_um": {"type": "number", "exclusiveMinimum": 0},
                    "fanout": {"type": "integer", "minimum": 2}, "bbox_um": {"type": "number", "minimum": 0},
                    "refuse_re": {"type": "string", "minLength": 1}}}
+# whole_word_lanes 12-25 (SVC-RTL, whole_word_lanes.py): named as-built words go whole onto one plan lane before the bind packs by order.
+SCHEMA["properties"]["whole_word_lanes"] = {"type": "array", "minItems": 1, "items": {
+    "type": "object", "additionalProperties": False, "required": ["lane", "pins", "rebuild"], "properties": {
+        "lane": {"type": "string", "minLength": 1}, "note": {"type": "string"},
+        "pins": {"type": "array", "minItems": 1, "items": {"type": "string", "minLength": 1}},
+        "rebuild": {"type": "array", "minItems": 1, "maxItems": 2, "items": {"type": "string", "minLength": 1}}}}}
 # DIRECT-NETS 12-24 (COORD ruling, DIE-S81 brief DIRECT-NETS-VALIDATOR-BRIEF-1224): rigid pairs whose two ends are offset along the face by
 # <= DIRECT_NET_MAX_OFFSET_UM are accepted as direct die nets ONLY if the port id is listed here and the pin-to-pin length (along-face
 # offset + gap: the declared width_um of the port's die channel if it has one, else the gap between the two partitions' facing faces) is
