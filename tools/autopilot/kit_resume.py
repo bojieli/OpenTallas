@@ -113,7 +113,7 @@ RUNNER_ROOTS = {"orfs_hold_mm.py": "synth", "native_bb.py": "synth", "partition_
                 "signed_parent_synth_prep.sh": "synth", "tapbal_grt.tcl": "cts", "macro_ff_repair.mk": "grt"}
 # Gates / proofs / sign-off: re-run by run_kit.sh on every invocation (their verdicts are never reused).
 GATE_ROOTS = {"PROVENANCE.json", "PROVENANCE.generated.json", "type_overlay.json", "LEC_TOOL.json", "kit_preflight.py", "sdc_lint.py", "rtl_lint.py", "rtl_lint.ys", "selrange_gate.py", "port_bind_gate.py",
-              "face_guard.py", "reg_fanout_gate.py", "hold_gate.tcl", "postcts_gate.tcl", "legacy_gate.py",
+              "face_guard.py", "reg_fanout_gate.py", "net_load_gate.tcl", "hold_gate.tcl", "postcts_gate.tcl", "legacy_gate.py",
               "grt_policy.json", "pin_audit.py", "native_pin_contract.py", "audit_pins.json", "lec.py", "lec_async.sh", "lec_completed_transfer.py", "lec_options.json",
               "lec_async.on", "lec_async.identity", "signoff.py", "lec_options.json", "straps.json",
               "grt183_make.sh", "grt183_resume.tcl"}      # FLOW-28: inert unless a run stops on GRT-0183; a kit with no such stop rebuilds nothing
@@ -161,6 +161,7 @@ RUNNER_VARS = {
 STAGE_LOCAL_GRT = ("OT_GRT_ABORT", "OT_GRT_ABORT_ITER", "OT_GRT_ABORT_ITER_OVF", "OT_GRT_ABORT_FINAL_OVF", "OT_GRT_ABORT_FALL_SPAN", "OT_GRT_ABORT_FALL_PCT",
                    "OT_GRT_ABORT_LAST_WAIT", "OT_GRT_RESID_MAX", "OT_GRT_RESID_BINS", "OT_GRT_RESID_SINGLE")
 RUNNER_VARS.update({v: "grt" for v in STAGE_LOCAL_GRT})
+RUNNER_VARS["OT_NET_LOAD_GATE"] = "grt"          # net_load_gate.tcl judges the finished 4_cts.odb and changes nothing
 _KNOB = (r"[ \t]*(?:override[ \t]+)?export[ \t]+(?:%s)[ \t]*[:?]?=[ \t]*-?\d+[ \t]*(?:#[^\n\r]*)?(?<!\\)\r?(?:\n|\Z)" % "|".join(STAGE_LOCAL_GRT))
 # a knob line: a PLAIN integer value only (the one failfast_rules.config_values reads) -- a value with make syntax ($(eval ...), $(shell ...), backticks, `;`, a continuation) has side
 # effects on the rest of config.mk or on every make run, so such a line is not stripped and the file no longer equals the known-unchanged sha.  Its own `# comment` may not end in a

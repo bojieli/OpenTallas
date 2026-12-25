@@ -711,6 +711,7 @@ class Prog:
         self.port_valid = []         # [{inst, ports, bit}]: the valid bit of a lane bundle (LB2-S81/EVENTS strict check)
         self.retire_fences = []      # static END minima; never change real per-command ACK edges
         self.retire_not_before = 0
+        self.eng_totals = []         # layer_prog/xfin_go.py: date of the last total of every Engram go
 
     def template(self, name, payload):
         if payload in self.templates:
@@ -1380,6 +1381,9 @@ def compile_layer(layer, out, tree, sl='s_0S', smoke=True, workload=None, fixtur
         else:
             sub['entry_norm'] = norm_nx.emit(die, prog, sub, fixtures,
                                              [e['cycle'] for e in prog.events if e['kind'] == 'CTL'], entry_engram_inputs)
+    # a finish-core go that would cut off the Engram totals before it stops here (the core itself raises no fault)
+    from layer_prog.xfin_go import check as xfin_go_check
+    eng_go_limits = xfin_go_check(prog)
     files = {}
     for rel, text in prog.files.items():
         (out / rel).parent.mkdir(parents=True, exist_ok=True)

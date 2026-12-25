@@ -6760,6 +6760,8 @@ class Binder:
         import pair_cdc
         try:
             ckrst = pair_cdc.die_ports({p: self.types[self.parts[p]["type"]] for p in self.members}, self.members)
+            for _p, _l, _n, _f in pair_cdc.check_rom_lane(self.plan, self.members):
+                print(f"bind: PAIR_ROM_LANE {_p} reset lane {_l}: {_n} cycles, flush {_f}", flush=True)
         except pair_cdc.PairCdcError as exc:
             raise BindError(f"pair_cdc: {exc}") from exc
         ports += [f"    {pair_cdc.port_text(d, n)}" for _, d, n in ckrst]
@@ -7901,6 +7903,8 @@ def cmd_bind(a):
         print(f"bind: WARN BIND_STREAM off ({type(exc).__name__}: {exc})", flush=True)
     B.uniform_inner()
     B.regen_params()
+    import kv_guard_link_check as KGL           # after the leaf parameters: the values the bound RTL gets
+    B.errors.extend(KGL.errors(B))
     try:
         B.position_bank_layout = PB.layout(B)
     except ValueError as exc:

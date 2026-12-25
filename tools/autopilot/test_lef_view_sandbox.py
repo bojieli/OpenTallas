@@ -120,7 +120,7 @@ def test_checker_verdicts_and_exit_codes(tmp_path, capsys):
         (k / "macros").mkdir(parents=True)
         (k / "config.mk").write_text("")
         (k / "macros/m.lef").write_text(text)
-        (k / "macros/other.lef").write_text("x")
+        (k / "macros/ot_sram_1r1w_8x8_m1.lef").write_text("x")
         if receipt:
             (k / "lef_override.json").write_text(json.dumps(receipt))
         return str(k)
@@ -150,14 +150,52 @@ def test_checker_knows_the_views_with_cut_blockages(tmp_path, capsys):
     (tmp_path / "map.json").write_text(json.dumps({"a.lef": dict(base_sha256=sha(plan), sha256=sha(exact), md5="0" * 32)}))
     (tmp_path / "core_cuts.tsv").write_text("\t".join(("a.lef", sha(plan), sha(proven), "d" * 64)) + "\n" + "\t".join(("b.lef", sha(b"b"), sha(b"b2"), "d" * 64)) + "\n")
     run = lambda: LVC.main([str(k), "--map", str(tmp_path / "map.json"), "--cuts", str(tmp_path / "core_cuts.tsv")])  # noqa: E731
-    (k / "macros/z.lef").write_bytes(b"z")
+    (k / "macros/ot_rom_4096x72_m8.lef").write_bytes(b"z")
     (k / "macros/a.lef").write_bytes(proven)
     assert run() == 0
     out = capsys.readouterr().out
-    assert "OK a.lef" in out and "NOT CHECKED (no proven view listed): z" in out
+    assert "OK a.lef" in out and "NOT CHECKED (memory macros): ot_rom_4096x72_m8" in out and "NOT COVERED" not in out
+    (k / "macros/z.lef").write_bytes(b"z")                      # a core nobody compared: named, and the exit code says so
+    assert run() == 3 and "NOT COVERED z:" in capsys.readouterr().out
+    assert LVC.main(["--scan", str(tmp_path), "--since", "2020-01-01", "--map", str(tmp_path / "map.json"), "--cuts", str(tmp_path / "core_cuts.tsv")]) == 3
+    out = capsys.readouterr().out
+    assert out.startswith("NOT COVERED\t") and "\tz~\t" in out and "not covered 1" in out
+    (k / "macros/a.lef").unlink()                               # also a kit whose only core nobody compared
+    assert LVC.main(["--scan", str(tmp_path), "--since", "2020-01-01", "--map", str(tmp_path / "map.json"), "--cuts", str(tmp_path / "core_cuts.tsv")]) == 3
+    assert capsys.readouterr().out.startswith("NOT COVERED\t")
+    (k / "macros/z.lef").unlink()
     (k / "macros/a.lef").write_bytes(plan)
     assert run() == 1 and "NO-CUTS a.lef" in capsys.readouterr().out
     (k / "macros/a.lef").write_bytes(proven)
     (k / "macros/b.lef").write_bytes(b"third")
     assert run() == 1 and "UNKNOWN b.lef" in capsys.readouterr().out
     assert C.table(tmp_path / "core_cuts.tsv")
+
+
+def test_checker_calls_a_view_of_another_core_version_wrong(tmp_path, capsys):
+    """dsdv_svc_sx_hrow 935fc6b5f6e0 12-25: drawn from the database with 16 heads; it has a row in core_cuts.tsv, so it only read NO-CUTS"""
+    sha = lambda b: hashlib.sha256(b).hexdigest()  # noqa: E731
+    k = tmp_path / "kit"
+    (k / "macros").mkdir(parents=True)
+    (k / "config.mk").write_text("")
+    (tmp_path / "map.json").write_text("{}")
+    cuts = tmp_path / "core_cuts.tsv"
+    cuts.write_text("\t".join(("a.lef", sha(b"16 heads"), sha(b"right"), "d" * 64, "database not counted yet")) + "\n")
+    wrong = tmp_path / "wrong_views.tsv"
+    wrong.write_text("".join("\t".join((n, sha(b), "e" * 64, "drawn from another version")) + "\n" for n, b in (("a.lef", b"16 heads"), ("c.lef", b"c"))))
+    run = lambda: LVC.main([str(k), "--map", str(tmp_path / "map.json"), "--cuts", str(cuts), "--wrong", str(wrong)])  # noqa: E731
+    (k / "macros/a.lef").write_bytes(b"16 heads")
+    assert run() == 1 and "WRONG a.lef staged" in (out := capsys.readouterr().out) and "drawn from another version" in out
+    (k / "macros/a.lef").write_bytes(b"right")
+    assert run() == 0 and "note: database not counted yet" in capsys.readouterr().out
+    (k / "macros/c.lef").write_bytes(b"c")                      # no row in core_cuts.tsv
+    assert run() == 1 and "WRONG c.lef" in capsys.readouterr().out
+
+
+def test_checker_reads_the_committed_wrong_views(tmp_path, monkeypatch):
+    (tmp_path / "macros").mkdir()
+    (tmp_path / "macros/dsdv_svc_sx_hrow.lef").write_bytes(b"x")
+    bad = "935fc6b5f6e02c68e03da20e74e2f40489cbe4acab2f7268eff9c6a47101b997"
+    monkeypatch.setattr(LVC, "sha256", lambda _p: bad)
+    r = LVC.check(tmp_path, LVC.load_map(), LVC.load_cuts(), LVC.load_wrong())
+    assert [(x[0], x[1]) for x in r] == [("dsdv_svc_sx_hrow.lef", "WRONG")] and "18c4522527f3" in r[0][4] and r[0][3].startswith("980a60c7d4b0")

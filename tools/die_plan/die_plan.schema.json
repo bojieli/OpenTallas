@@ -8184,6 +8184,52 @@
          }
         }
        },
+       "rom_out": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+         "inst",
+         "rom_rst_n",
+         "fwd_epoch",
+         "fwd_lrst_n"
+        ],
+        "properties": {
+         "inst": {
+          "type": "string",
+          "minLength": 1
+         },
+         "rom_rst_n": {
+          "type": "string",
+          "minLength": 1
+         },
+         "fwd_epoch": {
+          "type": "string",
+          "minLength": 1
+         },
+         "fwd_lrst_n": {
+          "type": "string",
+          "minLength": 1
+         },
+         "ck": {
+          "type": "string",
+          "minLength": 1
+         },
+         "note": {
+          "type": "string",
+          "minLength": 1
+         },
+         "flush": {
+          "type": "integer",
+          "minimum": 64,
+          "maximum": 1023
+         },
+         "stages": {
+          "type": "integer",
+          "minimum": 4,
+          "maximum": 32
+         }
+        }
+       },
        "start_out": {
         "type": "object",
         "additionalProperties": false,
