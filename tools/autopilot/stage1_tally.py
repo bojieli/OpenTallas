@@ -756,6 +756,7 @@ PUBLISH_INPUTS = ("NOTREAL-MASTER.tsv", "RECORD-PICK-LEGACY.tsv", "COUNT-DO-NOT-
                   "evidence/COUNTED-BYTES-GONE.tsv", "evidence/SIGNED-DRC-SWEEP2/results.tsv", "evidence/SIGNED-DRC-SWEEP2/results-s81-other-lane.tsv",
                   "evidence/S81-DRC-SWEEP-RESULTS.tsv", "evidence/S81-FAM-RECORD-DRC-RESULTS.tsv",
                   tally_marks.DRC_TRUTH_FILE,      # COORD 12-24: drc_truth load-box results replace the older sweep count of the same full sha
+                  tally_marks.PIN_GAP_FILE,        # COORD 12-24: block-pin pairs closer than the rule; decides HEAD / QC DRC proven
                   # PUBLISH-PATH-TRUTH 12-16: COORD asked for the ledger-row baseline to be committed so a reader can tell WHICH baseline a
                   # number was gated on.  Committing it records the file; hashing it here records WHICH VERSION this particular run gated on,
                   # in the run's own header, which is what the question actually asks.  `absent` until the first publish seeds it.
@@ -1391,6 +1392,11 @@ def _write_locked(items, cache_path, coord, stamp=None):
                                  "fix the header or readability of the file")
     for u, s12, why in tally_marks._TRUTH_SKIPPED:
         print("stage1_tally: DRC-TRUTH-RESULTS SKIPPED ROW %s %s: %s" % (u, s12, why), file=sys.stderr)
+    try:
+        tally_marks.pin_gap_rows(lanes)              # COORD 12-24: without the ledger every HEAD / QC unit would silently turn unproven, or stay proven unscanned
+    except tally_marks.PinGapError as e:
+        raise hub_coord._refusal("PIN-GAP-RESULTS.tsv is not usable", "the pin-gap ledger lanes/%s" % tally_marks.PIN_GAP_FILE, str(lanes / tally_marks.PIN_GAP_FILE),
+                                 "header row and at least one valid row", str(e)[:400], "restore the ledger (owner COUNT-AUDIT)")
     lost = units_left_plan(before, rows, lanes)
     if lost:                                           # COUNT-AUDIT P0: a counted unit vanished by id: log it and publish nothing (never a lower number silently)
         _append(lanes / "COUNT-CHANGES.tsv", "# time\tdie\tunit\tbefore\tafter\treason", left_plan_rows(lost, lanes, "%s run %s" % (stamp, run)))
@@ -1434,7 +1440,7 @@ def _write_locked(items, cache_path, coord, stamp=None):
     _put(lanes / "COLUMN-ROSTER.tsv", roster_text(rows, items, lanes))
     _put(lanes / "PUBLISHED-COUNT.txt", tally_marks.skipped_lines() + published_text(rows, stamp, run, hashes,
                                                       time.strftime("%Y-%m-%d %H:%M", time.localtime(scanned)) if scanned else "unknown", proven_counts(rows, lanes, swept),
-                                                      explorer_split(rows, lanes), unscanned_by_die(rows, lanes, swept), drift) + tally_marks.provisional_waiver_line(lanes) + tally_marks.edge_waiver_line(rows) + mdrc_waived_line(rows, lanes) + warn_block + mdrc_deck_only_line(rows, lanes) + mdrc_hard_unproved_line(rows, lanes) + per_day_lines(lanes))
+                                                      explorer_split(rows, lanes), unscanned_by_die(rows, lanes, swept), drift) + tally_marks.provisional_waiver_line(lanes) + tally_marks.edge_waiver_line(rows) + mdrc_waived_line(rows, lanes) + tally_marks.pin_gap_line(rows) + warn_block + mdrc_deck_only_line(rows, lanes) + mdrc_hard_unproved_line(rows, lanes) + per_day_lines(lanes))
     _put(lanes / "COUNT-MDRC-WARN.tsv", warn_tsv)
     _put(lanes / ".tally.scan", "%f\n" % scanned)
     return rows
