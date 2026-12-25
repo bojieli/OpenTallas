@@ -9406,3 +9406,5 @@ t	kit	die	type	stage	trigger	value	render	owner
 1798237804	/srv/opentallas-scratch2/claude/S81-LEAF-LIBS/lec77/ot_v41_rom_elem_q_qxpq_w10_gb_hw_ol/kit	?	kit	gate_b.ys	SILENT	log silent 1.2 h (> 1 h)	no-odb-yet	S81-LEAF-LIBS
 1798237804	/dev/shm/S81-COL/ck/md_pvcb813ee7/out/mgd	?	mgd	deck_pin	SILENT	log silent 1.1 h (> 1 h)	no-odb-yet	S81-COL-WAVE
 1798237804	/srv/opentallas-scratch2/claude/IQ-LEPW-KV512/grt_iq2h_rec	?	grt_iq2h_rec	4_1_cts	CTS	CTS stage 2.2 h (> 2 h)	host-unfit: /srv/opentallas-scratch2 has 135 GB free (< 150 GB scratch floor: draining)	IQ-LEPW-KV512
+1798238704	/dev/shm/S81-COL/ck/md_pv1619ecc6_67ad/out/mgd	?	mgd	deck_pin	SILENT	log silent 1.5 h (> 1 h)	no-odb-yet	S81-COL-WAVE
+1798238704	/dev/shm/C1X-B/kit_c1xr9bs/gen/dsdv_slice_c1x_C__t9	?	dsdv_slice_c1x_C__t9	4_1_cts	CTS	CTS stage 2.1 h (> 2 h)	host-unfit: /srv/opentallas-scratch2 has 92 GB free (< 150 GB scratch floor: draining)	COORD
