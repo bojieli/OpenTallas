@@ -11160,3 +11160,4 @@
 - 2026-12-24 18:08 PST FLEET bigproc epyc7 18:08 PST: BIG pid 3925243 ppid 3925214 PSS 21.5 GB cgroup /user.slice/user-1000.slice/session-7359682.scope cmd: python3 -I /srv/opentallas-scratch2/claude/rt/priv_dh_m8free2_gate/tools/die_plan/die_trial.py kit /srv/opentallas-scratch2/claude/DIE-HEAD/k4n/plan_f64/plan_new.json --o | parent: python3 -I run_kit4n.py kit4n_f64sp5 (outside ot-run; reported only, nothing stopped)
 - 2026-12-24 18:10 PST FLEET epyc8 disk 18:10 PST: 98% used, 160 GB free (posted on change only: bucket or >=15 GB step; last 179 GB): below 200 GB (advisory only: disk is not an admission limit, owner 12-13; nothing is stopped by this line)
 - 2026-12-24 18:10 PST FLEET epyc14 scratch2 free 149 GB (< 150): fleet floor alarm
+- 2026-12-24 18:11 PST FLEET fleet-watch ALERT epyc10: MEM<100GB. MemAvailable 86 GB of 1007, scratch2 free 251 GB, load 121.86 (hw threads 96), job threads ?/?. Redirect the next launches.

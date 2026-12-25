@@ -105436,3 +105436,4 @@ intel3: ok
 - 2026-12-24 18:10 PST FLEET epyc8 disk 18:10 PST: 98% used, 160 GB free (posted on change only: bucket or >=15 GB step; last 179 GB): below 200 GB (advisory only: disk is not an admission limit, owner 12-13; nothing is stopped by this line)
 - 2026-12-24 18:10 PST FLEET epyc14 scratch2 free 149 GB (< 150): fleet floor alarm
 - 2026-12-24 18:10 PST AUTO-EXPORT qwen_compute/dp_cbn_q11__cl5cc92dfe (spool epyc13:/srv/opentallas-scratch2/claude/SIGN-QC-REST/cbn_so/cbn_q11__cl5cc92dfe/so62b/out/signoff.json) ARCHIVED-STREAM qwen_compute/dp_cbn_q11__cl5cc92dfe__ax_b353a1f9b2__r5f9ea4be5a (full record both stores), ODB sha b353a1f9b2a1, record 5f9ea4be5aa2, TT -32.97 FF -91.02 (hold, input-port starts only; internal >= 0), INDEX rows on both
+- 2026-12-24 18:11 PST FLEET fleet-watch ALERT epyc10: MEM<100GB. MemAvailable 86 GB of 1007, scratch2 free 251 GB, load 121.86 (hw threads 96), job threads ?/?. Redirect the next launches.
