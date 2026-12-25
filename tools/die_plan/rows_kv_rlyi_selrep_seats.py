@@ -5,7 +5,7 @@ replicated names.
 Under OT_QKD_RLYI_SELREP32 the register s_r does not exist; it is s_rc[0..8], copy k driving the selects of bits 32k..32k+31
 (copy 8: bits 256, 257).  A plan relay_sites key X.s_r therefore seats nothing and the nine copies float (kv3_pv place probe:
 250-720 um from their flops).  For every partition type that carries the define, each key X.s_r (X = a *_r0 landing instance)
-is replaced by X.s_rc[k], k = 0..8, seated at the centroid of the plan seats X.b[32k..32k+31] (b is `assign b = r`, so those
+is replaced by X.g_s_rc[k].u_cp.q, k = 0..8 (one kept module per copy: a plain kept register is folded back into one flop by synthesis), seated at the centroid of the plan seats X.b[32k..32k+31] (b is `assign b = r`, so those
 are the loads of copy k); a copy whose slice has no b seat keeps the old s_r seat.  kit_istations places each at the nearest
 legal free site, so coincident centroids are safe.  Keys only, 0 cycles.  An alias in kit_istations was not used: it would put
 all nine copies on the one s_r seat and undo the point of the replication.
@@ -38,7 +38,7 @@ def apply(plan):
                     at = [round(sum(p[0] for p in pts) / len(pts), 3), round(sum(p[1] for p in pts) / len(pts), 3)]
                 else:
                     at, fallback = list(old[:2]), fallback + [k]
-                new = f"{x}.s_rc[{k}]"
+                new = f"{x}.g_s_rc[{k}].u_cp.q"
                 assert new not in rs, (tn, new)
                 rs[new] = at + list(old[2:])
             done.setdefault(tn, {})[x] = fallback

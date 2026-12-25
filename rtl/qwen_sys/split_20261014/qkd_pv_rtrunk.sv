@@ -80,6 +80,10 @@ endmodule
 //   word's V / T, registered with the word, so every copy equals a<q>[256] / a<q>[257] in every cycle): a<q>v[k-1] = copy k
 //   of V (copy 0 = a<q>[256]); va_k selects data bits [16k +: 16] of each half; a<q>t[0] = copy 1 of T (t_1 -> epoch).
 //   Function identical to qkd_pv_rs_hd whenever the copies equal their bit (the generator wires them so).
+(* keep_hierarchy = "yes" *)
+module qkd_rlyi_selcp (input wire ck, input wire d, output reg q);
+    always @(posedge ck) q <= d;
+endmodule
 module qkd_rlyi_258s (
     input  wire         ck,
     input  wire         s,
@@ -87,8 +91,28 @@ module qkd_rlyi_258s (
     input  wire [257:0] y,
     output wire [257:0] b
 );
-    reg s_r;
     reg [257:0] r;
+`ifdef OT_QKD_RLYI_SELREP32
+    // KV-PV 12-25 (one select register drove 257 mux selects): nine equal copies, copy k selects bits 32k..32k+31 (copy 8: 256, 257).
+    // Same edge as s_r, 0 cycles.  A plain (* keep *) reg [8:0] is folded back into one flop by synthesis (measured with the kit's yosys):
+    // hence one kept module per copy.
+    wire [8:0] s_rc;
+    genvar g;
+    generate for (g = 0; g < 9; g = g + 1) begin : g_s_rc
+        (* keep *) qkd_rlyi_selcp u_cp (.ck(ck), .d(s), .q(s_rc[g]));
+    end endgenerate
+    integer k;
+    always @(posedge ck) begin
+        for (k = 0; k < 8; k = k + 1)
+`ifdef OT_QKD_RLYI_MUT
+            r[32*k +: 32] <= (s_rc[k] ? y[32*k +: 32] : a[32*k +: 32]) ^ (k == 0);   // bench mutant: bit 0 inverted
+`else
+            r[32*k +: 32] <= s_rc[k] ? y[32*k +: 32] : a[32*k +: 32];
+`endif
+        r[257:256] <= s_rc[8] ? y[257:256] : a[257:256];
+    end
+`else
+    reg s_r;
     always @(posedge ck) begin
         s_r <= s;
 `ifdef OT_QKD_RLYI_MUT
@@ -99,6 +123,7 @@ module qkd_rlyi_258s (
         r <= s_r ? y : a;
 `endif
     end
+`endif
     assign b = r;
 endmodule
 
