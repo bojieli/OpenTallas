@@ -75,6 +75,16 @@ def test_a_sealed_tree_holds_against_every_tool(lane, tool, name, where):
     assert (lane / "job/tree/rtl/a.sv").is_file() and (lane / WHERE[where] / name).is_file()
 
 
+def test_only_ot_delete_says_that_the_keep_markers_are_checked():
+    """every other tool gets the guard as it is loaded; the lane fixture above sets the flag itself and would hide another default"""
+    sp = importlib.util.spec_from_file_location("ot_delete_guard_fresh", HERE / "ot_delete_guard.py")
+    m = importlib.util.module_from_spec(sp)
+    sp.loader.exec_module(m)
+    assert m.MARKERS_CHECKED is False
+    setters = [p.name for p in HERE.iterdir() if p.is_file() and not p.name.startswith("test_") and "MARKERS_CHECKED = True" in p.read_text(errors="replace")]
+    assert setters == ["ot-delete"]
+
+
 def test_the_wave_retirer_deletes_through_ot_delete_only():
     src = (HERE / "ot_wave_retire.py").read_text()
     assert "rmtree" not in src and "os.remove" not in src and "ot_delete(args.ot_delete, d, False)" in src

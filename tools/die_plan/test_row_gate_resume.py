@@ -443,6 +443,7 @@ def test_a_finished_gate_deletes_its_fork_through_the_real_ot_delete(tmp_path, m
     install(w.env, monkeypatch.setattr)
     monkeypatch.setenv("OT_TREE_FORK_GUARD_GB", "0")
     monkeypatch.setenv("OT_TREE_FORK_GUARD_PCT", "0")
+    monkeypatch.setenv("OT_TREE_FORK_FLOOR_GB", "0")                           # a few files: the fork must not ask for 50 GB free where the tests run (/dev/shm)
     tool = tmp_path / "ot-delete"
     tool.write_text("#!%s -I\nimport importlib.machinery as M, importlib.util as U, sys\nl = M.SourceFileLoader('od', %r)\nm = U.module_from_spec(U.spec_from_loader('od', l)); l.exec_module(m)\n"
                     "class G:\n    refuse = lambda s, t, p=None, sealed_ok=False: None if sealed_ok else 'sealed source tree'\n    live_usage_refusal = lambda s, *a, **k: None\n"
