@@ -85345,3 +85345,4 @@ intel3: ok
 - OPS-LANE 10:04 PST trend: intel3 scratch2 109912 MB.
 - 2026-12-25 10:05 PST HOST-REPORT 2026-12-25 10:05 | tolera L25.21/112 units0 free131G | loved- L67.04/96 units20 free146G | outgoi L104.40/96 units32 free73G | renewe L167.20/96 units29 free71G | civil- L74.72/96 units32 free113G | mighty L126.48/96 units44 free192G | exact- L97.09/96 units29 free80G | helped L92.27/112 units17 free107G | HOST-CAPS ok (0 owned caps) | TOOL-COPY ok
 - 2026-12-25 10:05 PST DONE 10:05 hourly: 659 any / 503 current (+0 / +0 vs 01:06). VIS-COVERAGE: 413/520 types with a verdict (79%); PROBE-PASS 12 [-> COORD] commit rc=0. cur/any delta shown vs previous hour.
+- 2026-12-25 10:06 PST FLEET-FIX ALARM local machine / free 37 GB < 40 GB
