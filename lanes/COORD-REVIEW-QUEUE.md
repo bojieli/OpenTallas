@@ -85494,3 +85494,5 @@ intel3: ok
 - 2026-12-25 10:29 PST DIED [S81-LEAF-TIMING] ot-run oth-ubuntu-72648-1798222858 on mighty-parakeet: rc=143 after 523 s, ended 18:29:29, log none, cmd: --hosts epyc13 --strict-host --dir /srv/opentallas-scratch2/claude/S81-LEAF-TIMING/pos --mem 14 --threads 1 -- env OT_LANE=S81-LEAF-TIMING b | class=CANCEL cause=SIGTERM (rc 143): cancelled or unit stopped | evidence=./ot_s81sl_leaf__t14/run.log: OpenROAD 26Q3-1510-g6cb3f2b704 ./ot_s81sl_leaf__t14/run.log: Features included (+) or not (-): +GPU +GUI +Python ./ot_s81sl_leaf__t14/run.log: This program is licensed under the BSD-3 license. See the LICENSE file for details. ./ot_s81sl_leaf__t14/run.log: Components of
 - OPS-LANE 10:29 PST trend: intel3 scratch2 125745 MB.
 - OPS-LANE 10:29 PST trend: epyc10 scratch2 86399 MB (floor 50 GB), epyc14 scratch2 74649 MB (floor 150 GB). ALARM epyc14 below 90 GB;
+- 2026-12-25 10:30 PST FLEET epyc14 scratch2 free 74 GB (< 150): fleet floor alarm
+- 2026-12-25 10:30 PST ALERT [AUTO-CLEAN -> FLEET-OPS-R, COORD] intel2: the cleanup timer has not completed a pass for 143 min (limit 90 min): check `systemctl --user status ot-auto-clean.timer` on intel2
