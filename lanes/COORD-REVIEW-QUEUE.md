@@ -107724,3 +107724,4 @@ intel3: ok
 - 2026-12-25 02:36 PST FLEET-FIX ALARM intel3 scratch2 free 105 GB at/below 105 GB warning (floor 100). No further inputs.
 - OPS-LANE 02:37 PST trend: intel3 scratch2 106435 MB.
 - 2026-12-25 02:37 ALARM [count_alarm -> COORD, TABLE-AUTO] SIGN-RATE.tsv last published 2026-12-25 01:06, older than 90 min
+- 2026-12-25 02:37 PST ALERT [OT-TOOLS-SYNC -> COORD] runtime sync still failing for 7099 min, rt/current 732a668c294d: exit 4 (see /home/ubuntu/merge-queue/log)
