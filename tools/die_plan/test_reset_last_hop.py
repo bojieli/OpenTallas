@@ -39,11 +39,13 @@ proc box {x y m} {switch $m {xMin - xMax {return [expr {$x*1000}]} yMin - yMax {
 SRC = "inst s0 seq 0 0 {D port_r CLK c Q sync}\ninst cp1 seq 0 0 {D sync CLK c Q r1}\ninst cp2 seq 500 0 {D sync CLK c Q r2}\ninst b1 buf 100 0 {A r1 Y r1b}\n"
 
 
-def run(design, env=None):
+def run(design, env=None, mark=None):
     with tempfile.TemporaryDirectory() as d:          # a script FILE: tclsh reading stdin goes on after an error, OpenROAD and tclsh with a file do not
         f = Path(d) / "t.tcl"
-        f.write_text(FAKE + design + f"\nsource {{{TCL}}}\nputs CLOCK-TREE-BEGINS\n")
+        (Path(d) / "DO_NOT_COUNT").write_text(mark) if mark is not None else None
+        f.write_text(FAKE + design + f"\nset ot_rst_hop_kit {{{d}}}\nsource {{{TCL}}}\nputs CLOCK-TREE-BEGINS\n")
         r = subprocess.run(["tclsh", str(f)], capture_output=True, text=True, env={"PATH": "/usr/bin:/bin", **(env or {})}, timeout=60)
+        run.mark = (Path(d) / "DO_NOT_COUNT").read_text() if mark is not None else None
     assert ("CLOCK-TREE-BEGINS" in r.stdout) == (r.returncode == 0), r.stderr
     return r.stdout + r.stderr
 
@@ -103,8 +105,29 @@ def test_limit_can_be_tighter_and_a_looser_one_is_marked():
     assert "LOOSER" not in run(d, {"OT_RST_HOP_UM": "200"}) and "over 2," in run(d, {"OT_RST_HOP_UM": "200"})
     out = run(d, {"OT_RST_HOP_UM": "500"})
     assert not stopped(out) and "LOOSER than the hard limit of 300 um" in out and "PASS limit 500 um" in out
+
+
+@needs_tcl
+def test_only_a_marked_trial_goes_on_and_the_mark_gets_a_line():
+    d = SRC + "inst far seq 420 0 {D x CLK c RESETN r1 Q q2}\n"
     out = run(d, {"OT_RST_HOP_MODE": "report"})
+    assert stopped(out) and "no DO_NOT_COUNT file" in out
+    out = run(d, {"OT_RST_HOP_MODE": "report"}, mark="never export: routability trial of LANE\n")
     assert not stopped(out) and "NOT stopped" in out
+    assert run.mark.startswith("never export: routability trial of LANE\n") and "went on past the stop" in run.mark
+    assert stopped(run(d, mark="never export: routability trial of LANE\n"))               # the mark alone opens nothing
+
+
+@needs_tcl
+def test_the_row_entry_that_cures_it_is_named():
+    s = "inst s0 seq 0 0 {D port_r CLK c Q sync}\ninst {u_bound.u_rr.r\\[3\\]$_DFF_P_} seq 0 0 {D sync CLK c Q r1}\ninst {u_bound.u_rr.r\\[3\\]__rs2$_DFF_P_} seq 500 0 {D sync CLK c Q r2}\n"
+    s += "inst n1 seq 10 0 {D x CLK c RESETN r1 Q z1}\ninst n2 seq 500 10 {D x CLK c RESETN r2 Q z2}\n"          # both copies drive something
+    out = run(s + "inst {u_bound.u_a.q$_DFF_PN0_} seq 420 0 {D x CLK c RESETN r1 Q q}\n")
+    assert "CURE u_a.q 420.0 um: relay_split row flop u_rr.r[3]: list sink u_a.q under clone u_rr.r[3]__rs2" in out and stopped(out)
+    out = run(s + "inst {u_bound.u_a.q$_DFF_PN0_} seq 180 0 {D x CLK c RESETN r2 Q q}\n")
+    assert "list sink u_a.q under no clone (the flop itself drives it)" in out
+    out = run(s + "inst {u_bound.u_a.q$_DFF_PN0_} seq 1000 40 {D x CLK c RESETN r2 Q q}\n")
+    assert "relay_split row flop u_rr.r[3]: a new clone u_rr.r[3]__rs<n> with sink u_a.q, and relay_sites u_rr.r[3]__rs<n> near (1000.0, 40.0)" in out
 
 
 def test_only_leaf_kits_get_it_and_it_is_the_last_step_before_the_clock_tree(tmp_path):
