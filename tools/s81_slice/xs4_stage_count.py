@@ -3,8 +3,11 @@
 
   xs4_stage_count.py count A H [--rtl FILE]      flatten + opt_merge (keep_hierarchy honoured), then compare the port / read / centre
                                                  stage registers with the planned numbers; exit 1 on any difference
-  xs4_stage_count.py identity OTHER_FILE         the two files without defines: every cell and net equal (names of automatic objects,
-                                                 file names and line numbers ignored); exit 1 if not
+  xs4_stage_count.py identity [OTHER_FILE] [--control]
+                                                 the two files without defines: every cell and net equal (names of automatic objects,
+                                                 file names and line numbers ignored); exit 1 if not.  Without OTHER_FILE: the file as it
+                                                 was before the stages (git BASE_REV).  --control: two swapped register bits must be found.
+                                                 Repeat: python3 tools/s81_slice/xs4_stage_count.py identity --control  (yosys 0.68, YOSYS=)
 
 Reason (12-25): the first form held each stage in a (* keep *) reg.  The read address / enable of a macro column is the same in all
 three source banks, so opt_merge left 128 of the 384 read-port flops at A = 2 (one stage driving three far macros).
@@ -16,6 +19,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 RTL = ROOT / 'rtl/dsrom_sys/s81_dv/slice/ot_s81sl_xs4.sv'
 YOSYS = os.environ.get('YOSYS') or os.path.expanduser('~/.local/opentallas-tools/yosys-0.68/bin/yosys')
+BASE_REV = 'd9673cca7f60188c5f07405e7b7f82d7ed12a3ff'      # main before PR #1236: ot_s81sl_xs4.sv without the port stages
 FF = re.compile(r'\$_?\w*dff\w*')
 
 
@@ -98,7 +102,7 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = ap.add_subparsers(dest='cmd', required=True)
     c = sub.add_parser('count'); c.add_argument('a', type=int); c.add_argument('h', type=int); c.add_argument('--rtl', default=RTL)
-    i = sub.add_parser('identity'); i.add_argument('other')
+    i = sub.add_parser('identity'); i.add_argument('other', nargs='?'); i.add_argument('--control', action='store_true')
     a = ap.parse_args()
     if a.cmd == 'count':
         d = [f'OT_S81SL_XS_XBPIPE{a.a}'] + ([f'OT_S81SL_XS_RDHOP{a.h}'] if a.h else [])
@@ -108,11 +112,32 @@ def main():
             print(f'{"ok  " if got[k] == v else "BAD "} {got[k]:6d} of {v:6d}  {k}')
         print(f'XS4_STAGE_COUNT A={a.a} H={a.h} all_registers={got["ALL"]} {"FAIL" if bad else "PASS"}')
         return bad > 0
-    (x, nx), (y, ny) = (signature(netlist(Path(f).resolve(), [], 'opt_merge')) for f in (RTL, a.other))
+    return identity(a.other, a.control)
+
+
+def identity(other, control):
+    with tempfile.TemporaryDirectory(dir=os.environ.get('OT_CENSUS_TMP')) as d:
+        if other is None:
+            other = Path(d) / 'base.sv'
+            other.write_bytes(subprocess.run(['git', '-C', str(ROOT), 'show', f'{BASE_REV}:{RTL.relative_to(ROOT)}'],
+                                             check=True, capture_output=True).stdout)
+        mods = netlist(Path(other).resolve(), [], 'opt_merge')
+    (x, nx), (y, ny) = signature(netlist(RTL, [], 'opt_merge')), signature(mods)
     diff = [k for k in sorted(set(x) | set(y)) if x.get(k) != y.get(k)]
     ok = not diff and nx == ny and nx > 1000
-    print(f'XS4_IDENTITY cells={nx}/{ny} differing_modules={len(diff)} {"PASS" if ok else "FAIL"}')
+    print(f'XS4_IDENTITY rtl={sha(RTL)} other={sha(other) if Path(other).exists() else BASE_REV[:12]} cells={nx}/{ny} '
+          f'differing_modules={len(diff)} {"PASS" if ok else "FAIL"}')
+    if control:                                                     # swap two data bits of one register: the comparison must see it
+        c = next(c for m in mods.values() for c in m['cells'].values() if FF.fullmatch(c['type']) and len(set(map(str, c['connections']['D']))) > 1)
+        v = c['connections']['D']; j = next(k for k in range(1, len(v)) if v[k] != v[0]); v[0], v[j] = v[j], v[0]
+        z, _n = signature(mods); seen = z != y
+        print(f'XS4_IDENTITY control (two data bits of one register swapped) {"found" if seen else "NOT FOUND"}')
+        ok = ok and seen
     return not ok
+
+
+def sha(f):
+    return hashlib.sha256(Path(f).read_bytes()).hexdigest()[:12]
 
 
 if __name__ == '__main__':

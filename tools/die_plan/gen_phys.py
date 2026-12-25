@@ -10170,6 +10170,7 @@ def write_type_kit(P, tn, out, rtl_files, util=0.5, proof=False, root=None, hold
     for f in bb_new:
         append_new_src(srcs, f"/work/rtl/{f.name}")
     kit_defines = bb_header_defines(kit_defines, kit_rtl_filelist, bb_new)
+    unread_lep_defines(tn, type_verilog_defines(t, kit_defines), kd / "rtl")
     rom_bits = max(declared_rom_bits(kd / "rtl"), declared_flop_mem_bits(kd / "rtl"))   # + DIE-KV-60/hubeo flop FIFOs
     landing_ff = defines_landing_ring(kd / "rtl")
     fsm_wires = fsm_none_wires(kd / "rtl", os.environ.get("OT_FSM_NONE_WIRES"))
@@ -11827,6 +11828,21 @@ def prepare_signed_parent_source(P, tn, kd, macros, root=None):
     except ImportError as exc:
         raise ValueError('signed_parent_source opt-in requires staged signed_parent_adapter.py') from exc
     return signed_parent_adapter.prepare_generated_type(P, tn, kd, macros, root)
+
+
+def unread_lep_defines(tn, flags, rtl_dir):
+    """A kit that defines OT_S81SL_LEP_<x> which none of its RTL files reads stops here: these names select registers of the slice
+    lep, and an ignored one (a lep copy without that form) builds other cycles than the plan prices.  Other names: type_define_effect."""
+    import type_define_effect as _TDE
+    want = {_TDE.bare(d) for d in flags if _TDE.bare(d).startswith("OT_S81SL_LEP_")}
+    if not want:
+        return
+    read = set()
+    for f in sorted(Path(rtl_dir).rglob("*")):
+        if f.suffix in _TDE.SRC_SUFFIX:
+            read |= _TDE.readers_of(f.read_text(errors="replace"))
+    if want - read:
+        raise ValueError(f"type {tn}: {sorted(want - read)} defined, but no RTL file of the kit reads it")
 
 
 def type_verilog_defines(t, kit_defines=None):

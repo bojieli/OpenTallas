@@ -1015,6 +1015,34 @@
            "drop"
           ]
          },
+         "gaps_um": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+           "type": "object",
+           "required": [
+            "layer",
+            "rect_um"
+           ],
+           "additionalProperties": false,
+           "properties": {
+            "layer": {
+             "enum": [
+              "M8",
+              "M9"
+             ]
+            },
+            "rect_um": {
+             "type": "array",
+             "items": {
+              "type": "number"
+             },
+             "minItems": 4,
+             "maxItems": 4
+            }
+           }
+          }
+         },
          "phy_area_target_mm2": {
           "type": "number",
           "exclusiveMinimum": 0
@@ -12326,6 +12354,25 @@
           "const": "any"
          }
         ]
+       },
+       "note": {
+        "type": "string"
+       }
+      }
+     }
+    },
+    "lep_query_relay": {
+     "type": "object",
+     "additionalProperties": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+       "cycles"
+      ],
+      "properties": {
+       "cycles": {
+        "type": "integer",
+        "minimum": 0
        },
        "note": {
         "type": "string"
