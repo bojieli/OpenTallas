@@ -106491,3 +106491,4 @@ intel3: ok
   | epyc14 | 480 GB | 0 | 337 GB free | new folders ok |
   | intel3 | 308 GB | 0 | 104 GB free | new job folders REFUSED (DRAINING) |
 - 2026-12-24 22:06 PST DIED [private] ot-run oth-ubuntu-3262355-1798173742 on renewed-glider: rc=1 after 5028 s, ended 06:06:05, log /srv/opentallas-scratch2/claude/private/QC-SIGN-B/glue_vt2/dt.log, cmd: --hosts epyc9 --strict-host --max-wait 21600 --dir /srv/opentallas-scratch2/claude/private/QC-SIGN-B/glue_vt2/dt --mem 40 --threads 8 -- env | class=DESIGN-FAIL cause=DRC_TRUTH markers 708 class_a 563 class_b 0 class_l 9 real 2 odb 85eb6ae34b4a
+- 2026-12-24 22:07 PST FLEET hourly host table (threads running/cap, free threads, load, avail mem):  Launch unpinned or on the hosts with free threads (epyc13, epyc8, epyc10) first.
