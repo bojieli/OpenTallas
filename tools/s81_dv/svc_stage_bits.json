@@ -1,0 +1,22 @@
+{
+ "PVX|u_eng\\.g_pvx\\.g_k\\[(?P<k>\\d+)\\]\\.g_s\\[(\\d+)\\]\\.y$": 13728,
+ "PVX|u_eng\\.g_pvx\\.v$": 13,
+ "SELX|g_selx\\.v$": 15,
+ "SELX|g_selx\\.u_d\\.g_reg\\.r\\[\\d+\\]$": 7680,
+ "MWX|g_mwx\\.g_s\\[(\\d+)\\]\\.v$": 78,
+ "EIX|g_eix\\.g_([ab]\\[\\d+\\])\\.[cv]$": 159,
+ "SRL|u_smh\\.u_lv\\..*line$": 64,
+ "SRL|u_smh\\.u_ld\\..*line$": 16384,
+ "SRL|u_smh\\.u_od\\..*line$": 4096,
+ "SRL|u_smh\\.u_ov\\..*line$": 16,
+ "SRL|u_smh\\.u_fv\\..*line$": 128,
+ "SRL-2|u_smh\\.u_mv\\..*line$": 84,
+ "WTX|g_wtx\\.g_s\\[(\\d+)\\]\\.(?:g_r\\.d|g_k\\.u_d)$": 7481,
+ "TGX|u_tgt\\.g_rdx\\.xv$": 10,
+ "TGX|u_tgt\\.g_rdx\\.u_d\\.g_reg\\.r\\[\\d+\\]$": 2560,
+ "LSX|g_lsx\\.g_s\\[(\\d+)\\]\\.d$": 16140,
+ "SETAP_D|g_setap\\[(\\d+)\\]\\.d$": 2430,
+ "PTAP_D|g_ptap\\[(\\d+)\\]\\.d$": 7182,
+ "PBX|g_pbx\\.v$": 15,
+ "PBX|g_pbx\\.u_d\\.g_reg\\.r\\[\\d+\\]$": 3840
+}

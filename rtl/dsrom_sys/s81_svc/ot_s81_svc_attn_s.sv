@@ -96,6 +96,16 @@ module ot_s81_svc_attn_s #(
     // the source.  With SRXA != 0 the load word rides the same tree (g_srx.g_lt.g_st[j].g_n[L].g_r, leader table
     // SRXT) instead of the one shared u_ld line.
     parameter [63:0] SRXA = 64'd0,
+    // SVC-LO-PVX (SVC-LO-RTL 12-24, opt-in; 0 = as built): PVX (0 .. 15) extra kept stages between each tile's P.V merge
+    // and the engine's P.V output register (g_pvx.g_k[k].g_s[1 .. PVX]), for merges placed far from the P.V buffer.
+    // {oy, of} of every tile, the one valid and the beat index pv_c wait the same PVX edges: pv_* leave PVX edges later
+    // with the same values, order and gaps; scores and every handshake are unchanged.  The compiler moves the P.V drain
+    // (KPV) by PVX, die-wide like SRX.  Needs PV_CRED 0 (static P.V: nothing in the engine waits for pv_v).
+    parameter integer PVX = 0,
+    // SVC-LO-XSX (SVC-LO-RTL 12-24, opt-in; 0 = as built): XSX (0 .. 15) extra register stages on EVERY tile's outputs
+    // (g_v1.g_xsc[k].g_s, behind the SRX - a_k stages of SRXA), for tiles far from the score lanes / merges.  The tags wait
+    // the same XSX, so scores and P.V leave XSX edges later (compiler PIO + XSX, the P.V drain follows).  V = 1, no BANDX.
+    parameter integer XSX = 0,
     // SVC-BCAST-STAGE (rc16, 11-23, opt-in; 0 = as built; V = 1, TEXT = 0 and BANDX = 0 only, else ignored): PER-TILE copies of
     // the broadcast tile controls.  The E1 load / issue controls {ld_v, iv} (reset) and {ld_mode, ld_w2v, ld_bank,
     // ibank, ld_grp} were ONE register each driving every tile (S81 svc: e_iv / e_ibank one driver to all 32 head
@@ -109,7 +119,9 @@ module ot_s81_svc_attn_s #(
     parameter integer SRXMUT = 0,      // SRX bench negative controls: 1 = output tags not delayed, 2 = load / issue line one
                                        //   stage short, 3 = tile 0's fill rows one stage short (controls on time),
                                        //   4 = the last tile's output wait one stage off (SRXA), 5 = the last tile's
-                                       //   transposer bundle tapped one stage off its controls (SRXA)
+                                       //   transposer bundle tapped one stage off its controls (SRXA),
+                                       //   6 = the last tile's P.V bundle one stage short (PVX), 7 = pv_c one stage
+                                       //   short (PVX), 8 = the last tile's outputs one stage short (XSX)
     // S81 svc BAND (HARD-S81-SVC-1 11-13, COORD "svc option A", R-CAP-3 point 2; opt-in, 0 = as built): every tile's
     // transposer + head-group tile + p.v merge become ONE module ot_s81_svc_band (u_eng.g_tr[k].g_xb.u_band) with a
     // registered boundary both ways, so the die plan can cut the svc tile into band partitions.  The band captures the
@@ -130,6 +142,9 @@ module ot_s81_svc_attn_s #(
 ) (
     input  wire                   clk,
     input  wire                   rst_n,
+`ifdef OT_SVC_GDX
+    input  wire                   cal_sync, cal_ph,     // set the RT2 load calendar's phase (engine idle; same edge as the slice's own calendar)
+`endif
     // job
     input  wire                   job_v,
     input  wire [15:0]            job_t,
@@ -247,6 +262,12 @@ module ot_s81_svc_attn_s #(
                          PHYS != 0 || NT > 16)) begin : g_bad_srx
             initial $error("ot_hdc_v41x_attn_s: SRX 1..16 needs TRX 1, REPL 2, NSTAGE 2, S 1, V 1, TEXT 0, PHYS 0, NT <= 16");
         end
+        if (XSX < 0 || XSX > 15 || (XSX > 0 && (V != 1 || BANDX != 0))) begin : g_bad_xsx
+            initial $error("ot_s81_svc_attn_s: XSX must be 0 .. 15 and needs V = 1, BANDX 0");
+        end
+        if (PVX < 0 || PVX > 15 || (PVX > 0 && PV_CRED != 0)) begin : g_bad_pvx
+            initial $error("ot_s81_svc_attn_s: PVX must be 0 .. 15 and needs PV_CRED 0");
+        end
         if (SRXA != 64'd0 && (SRX < 2 || TREP == 0 || V != 1 || TEXT != 0 || BANDX != 0)) begin : g_bad_srxa
             initial $error("ot_s81_svc_attn_s: SRXA needs SRX >= 2, TREP != 0, V 1, TEXT 0, BANDX 0");
         end
@@ -362,7 +383,11 @@ module ot_s81_svc_attn_s #(
 `ifdef OT_ATTN_HCORE
 `ifdef OT_SVC_H8_REUSE_RT2
     generate if (H == 8) begin : g_rt2_load_calendar
-        ot_s81_svc_rt2_load_calendar u_calendar (.clk(clk), .rst_n(rst_n), .load_slot(rt2_load_slot));
+        ot_s81_svc_rt2_load_calendar u_calendar (.clk(clk), .rst_n(rst_n),
+`ifdef OT_SVC_GDX
+            .sync(cal_sync), .sync_ph(cal_ph),
+`endif
+            .load_slot(rt2_load_slot));
     end else begin : g_rt2_load_calendar_other_h
         assign rt2_load_slot = 1'b1;
     end endgenerate
@@ -803,13 +828,22 @@ module ot_s81_svc_attn_s #(
                     initial $error("ot_hdc_v41x_attn_s: SRXT leader must be a tile <= its member");
                 end
                 if (L == gk) begin : g_r
+                    localparam integer CW = 18 + 2*NL;
                     reg [SRXW-1:2] d;
                     reg [1:0]      v;
+                    wire [CW-1:0]  c;
                     always @(posedge clk) d <= srx_sv[((gs - 1)*NT + gk)*SRXW + 2 +: SRXW - 2];
+                    // stage set (XSX > 0): the controls and pad bits (low 20 + 2 NL) also reach a register of the source or of a tapped
+                    // tile with the same value; kept-hierarchy registers, else synthesis folds the two and one flop serves both places
+                    if (XSX > 0) begin : g_k
+                        ot_hdc_v41x_kreg #(.W(CW)) u_c (.clk(clk), .rst_n(1'b1), .d(srx_sv[((gs - 1)*NT + gk)*SRXW + 2 +: CW]), .q(c));
+                    end else begin : g_p
+                        assign c = d[2 +: CW];
+                    end
                     always @(posedge clk or negedge rst_n)
                         if (!rst_n) v <= 2'b00;
                         else v <= srx_sv[((gs - 1)*NT + gk)*SRXW +: 2];
-                    assign srx_sv[(gs*NT + gk)*SRXW +: SRXW] = {d, v};
+                    assign srx_sv[(gs*NT + gk)*SRXW +: SRXW] = {d[SRXW-1:CW+2], c, v};
                 end else begin : g_m
                     assign srx_sv[(gs*NT + gk)*SRXW +: SRXW] = srx_sv[(gs*NT + L)*SRXW +: SRXW];
                 end
@@ -1047,6 +1081,19 @@ module ot_s81_svc_attn_s #(
                 end else begin : g_sx
                     localparam integer A = (SRXA[gk*4 +: 4] == 4'd0) ? SRX : SRXA[gk*4 +: 4];   // SVC-LO-STG tap (0: SRX)
                     localparam integer SRXL_T = (SRXMUT == 2) ? ((SRXA != 64'd0 && A == 1) ? A + 1 : A - 1) : A;
+                    // stage set (XSX > 0): the valid lines of all tiles start from one register each and carry equal values, so
+                    // synthesis folds them into one chain unless every stage is a kept-hierarchy register
+                    if (XSX > 0) begin : g_kv
+                        wire [SRXL_T:0] lk; wire [A:0] ik;
+                        assign lk[0] = e_ld_v; assign ik[0] = e_iv;
+                        for (gs = 1; gs <= SRXL_T; gs = gs + 1) begin : g_l
+                            ot_hdc_v41x_kreg #(.W(1), .R(1)) u_lv (.clk(clk), .rst_n(rst_n), .d(lk[gs-1]), .q(lk[gs]));
+                        end
+                        for (gs = 1; gs <= A; gs = gs + 1) begin : g_i
+                            ot_hdc_v41x_kreg #(.W(1), .R(1)) u_iv (.clk(clk), .rst_n(rst_n), .d(ik[gs-1]), .q(ik[gs]));
+                        end
+                        assign zt_ld_v[gk] = lk[SRXL_T]; assign zt_iv[gk] = ik[A];
+                    end else begin : g_pv
                     ot_hdc_v41x_vdly #(.D(SRXL_T)) u_lv (.clk(clk), .rst_n(rst_n), .d(e_ld_v), .q(zt_ld_v[gk]));
 `ifdef OT_SVC_TREP_MUT
                     // bench negative control only: tile 0's issue-valid line one stage long
@@ -1054,6 +1101,7 @@ module ot_s81_svc_attn_s #(
 `else
                     ot_hdc_v41x_vdly #(.D(A)) u_iv (.clk(clk), .rst_n(rst_n), .d(e_iv), .q(zt_iv[gk]));
 `endif
+                    end
                     wire [TRC-1:0] cs [0:SRXL_T];
                     assign cs[0] = {e_ld_mode, e_ld_w2v, e_ld_bank, e_ibank, e_ld_grp};
                     for (gs = 1; gs <= SRXL_T; gs = gs + 1) begin : g_s
@@ -1215,8 +1263,8 @@ module ot_s81_svc_attn_s #(
             wire [NT*H-1:0]    c_f;
             for (gk = 0; gk < NT; gk = gk + 1) begin : g_xsc
                 localparam integer A = (SRX == 0 || SRXA[gk*4 +: 4] == 4'd0) ? SRX : SRXA[gk*4 +: 4];
-                localparam integer C0 = SRX - A;
-                localparam integer C = (SRXMUT == 4 && gk == NT - 1) ? ((C0 > 0) ? C0 - 1 : 1) : C0;
+                localparam integer C0 = SRX - A + XSX;
+                localparam integer C = ((SRXMUT == 4 || (SRXMUT == 8 && XSX > 0)) && gk == NT - 1) ? ((C0 > 0) ? C0 - 1 : 1) : C0;
                 wire [(C + 1)*(H*32 + H)-1:0] cy;
                 wire [C:0] cv;
                 assign cy[0 +: H*32 + H] = {p_f[gk*H +: H], p_y[gk*H*32 +: H*32]};
@@ -1398,12 +1446,12 @@ module ot_s81_svc_attn_s #(
     end else begin : g_btag0
         assign bt_pv = 1'b0; assign bt_fin = 1'b0; assign bt_blk = {MLEV{1'b0}};
     end endgenerate
-    ot_hdc_v41x_dly #(.W(16 + NL + 2 + MLEV + 8), .D(TLAT + TLX + VT + ((SRXMUT == 1) ? 0 : SRX) + BXT + XSD + LOCAL_TILE_TAG_DELAY)) u_tag (.clk(clk),
+    ot_hdc_v41x_dly #(.W(16 + NL + 2 + MLEV + 8), .D(TLAT + TLX + VT + ((SRXMUT == 1) ? 0 : SRX) + BXT + XSD + XSX + LOCAL_TILE_TAG_DELAY)) u_tag (.clk(clk),
         .d({e_row0, e_mask, e_pv, e_fin, e_blk, e_c}), .q({t_row0, t_mask, t_pv, t_fin, t_blk, t_c}));
     // SVC-BCAST-STAGE (rc16, 11-23, FABLE-UNC t4_att): the merge tags {pv, fin, blk} reach every tile's merge (8 H4
     // providers = 24 pin ends over 4 tiles) from the one u_tag line.  With TR_ON each tile gets its own kept copy of the
     // line's LAST stage (same D, same total delay, 0 cycles): the shared line ends in 4 loads, one copy beside each merge.
-    localparam integer TAGD = TLAT + TLX + VT + ((SRXMUT == 1) ? 0 : SRX) + BXT + XSD + LOCAL_TILE_TAG_DELAY;   // = the u_tag depth
+    localparam integer TAGD = TLAT + TLX + VT + ((SRXMUT == 1) ? 0 : SRX) + BXT + XSD + XSX + LOCAL_TILE_TAG_DELAY;   // = the u_tag depth
     wire [NT-1:0]      zt_pv, zt_fin;
     wire [NT*MLEV-1:0] zt_blk;
     generate if (TR_ON && TAGD >= 2) begin : g_ttag
@@ -1509,28 +1557,61 @@ module ot_s81_svc_attn_s #(
             end
         end
     endgenerate
+    // SVC-LO-PVX: the merged P.V on its way to the output register (PVX 0: the merge outputs themselves)
+    wire               x_ov;
+    wire [NT*H*32-1:0] x_y;
+    wire [NT*H-1:0]    x_f;
+    generate if (PVX > 0) begin : g_pvx
+        reg [PVX-1:0] v;
+        always @(posedge clk or negedge rst_n)
+            if (!rst_n) v <= {PVX{1'b0}};
+            else v <= PVX'({v, m_ov[0]});
+        assign x_ov = v[PVX-1];
+        for (gk = 0; gk < NT; gk = gk + 1) begin : g_k
+            localparam integer N = (SRXMUT == 6 && gk == NT - 1) ? PVX - 1 : PVX;
+            wire [(PVX + 1)*(H*32 + H)-1:0] sy;
+            assign sy[0 +: H*32 + H] = {m_f[gk*H +: H], m_y[gk*H*32 +: H*32]};
+            for (gs = 1; gs <= PVX; gs = gs + 1) begin : g_s
+                reg [H*32+H-1:0] y;
+                always @(posedge clk) y <= sy[(gs - 1)*(H*32 + H) +: H*32 + H];
+                assign sy[gs*(H*32 + H) +: H*32 + H] = y;
+            end
+            assign {x_f[gk*H +: H], x_y[gk*H*32 +: H*32]} = sy[N*(H*32 + H) +: H*32 + H];
+        end
+    end else begin : g_pvx0
+        assign x_ov = m_ov[0]; assign x_y = m_y; assign x_f = m_f;
+    end endgenerate
+    localparam integer PVXC = (SRXMUT == 7 && PVX > 0) ? PVX - 1 : PVX;
     wire [7:0] m_c;
-    ot_hdc_v41x_dly #(.W(8), .D(FX * MLEV + ((MFAN != 0) ? 1 : 0) + ((BANDX != 0) ? BANDM : 0))) u_mc (.clk(clk), .d(t_c), .q(m_c));
+    ot_hdc_v41x_dly #(.W(8), .D(FX * MLEV + ((MFAN != 0) ? 1 : 0) + ((BANDX != 0) ? BANDM : 0) + PVXC)) u_mc (.clk(clk), .d(t_c), .q(m_c));
     always @(posedge clk or negedge rst_n) begin
         if (!rst_n) pv_v <= 1'b0;
-        else pv_v <= m_ov[0];
+        else pv_v <= x_ov;
     end
     always @(posedge clk) begin
-        pv_c <= m_c; pv_y <= m_y; pv_f <= m_f;
+        pv_c <= m_c; pv_y <= x_y; pv_f <= x_f;
     end
 endmodule
 
 // Fixed native H8 load calendar. Phase zero is the first active clock edge
 // after local reset release; phase one is always reserved for RT2 replay.
 // The phase never depends on a request, acceptance, ready signal or credit.
+// OT_SVC_GDX: sync sets the phase (once, while the engine is idle): slices whose local resets release on different edges
+// otherwise run the calendar on different phases, and the P start rounds up by one clock in some of them only.
 module ot_s81_svc_rt2_load_calendar (
     input wire clk,
     input wire rst_n,
+`ifdef OT_SVC_GDX
+    input wire sync, sync_ph,
+`endif
     output wire load_slot
 );
     reg phase;
     always @(posedge clk or negedge rst_n) begin
         if (!rst_n) phase <= 1'b0;
+`ifdef OT_SVC_GDX
+        else if (sync) phase <= sync_ph;
+`endif
         else phase <= !phase;
     end
     assign load_slot = !phase;
