@@ -1,0 +1,13 @@
+{
+ "module": "ot_s81sl_capc5r",
+ "odb_sha256": "1bd42f9b082c44956b4076c93a2c34bb743e0b46bfbfd774e9a40a76854ab5c6",
+ "def_sha256": "3739e479d6836209599da38d8c9387c6642b58ddc977fdb2c96e3c02da5eca9b",
+ "source": "COMPONENTS of the 6_final.def written with the counted database, counted 2026-12-25",
+ "flops": {"DFFHQNx1_ASAP7_75t_R": 5815, "DFFHQNx2_ASAP7_75t_R": 9, "DFFLQNx1_ASAP7_75t_R": 451},
+ "children": {
+  "ot_s81sl_cap_ed": {"count": 1, "params": {"D": 24}, "defines": ["OT_S81_CAP_ED_FACE_DELAYED_FAULT"], "rtl_sha256_12": "c97ca783fe42"},
+  "ot_s81sl_cap_ld": {"count": 1, "params": {"D": 16}, "defines": ["OT_S81_CAP_LD_FACE_VALID"], "rtl_sha256_12": "fcdc1dcdced9"},
+  "ot_s81sl_cap_tr": {"count": 2, "params": {}, "defines": ["OT_S81_CAP_TR_FACE_REGS"], "rtl_sha256_12": "4734ae329219"},
+  "ot_s81sl_cap_rt": {"count": 1, "params": {"RF1": 4}, "defines": ["OT_S81_CAP_RT_FACE_REGS", "OT_S81_CAP_RT_RF1"], "rtl_sha256_12": "475bed9e991c"}
+ }
+}
