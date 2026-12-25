@@ -4846,3 +4846,4 @@
   - 00:32Z epyc10 containers 2 containers exit=137 (names in ot-deaths.log) lane=? | last: kvt_hubCpath_ff exit=137 oth-ubuntu-1346688-1798156298
   - 00:31Z epyc14 containers 1 containers exit=137 (names in ot-deaths.log) lane=? | last: dpkit-dsdv_slice_c1x_C__t4-2883265 exit=137 oth-ubuntu-2882757-1798148630
   - 00:24Z intel2 containers 1 containers exit=137 (names in ot-deaths.log) lane=? | last: dpkit-svc_hi_dsdv_svc_rs__t5-1752446 exit=137 oth-ubuntu-1750682-1798144446
+- 2026-12-24 16:45 PST FLEET-FIX [FLEET-FIX -> COORD] epyc10 watch 00:45Z: MemAvailable 230 GB; containers HEAD merged DRC 0.0 GB (declared 120), pvec137455 0.0 GB (declared 64, class peak 195). No new job over 32 GB on epyc10 (COORD).
