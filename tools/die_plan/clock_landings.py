@@ -4084,7 +4084,7 @@ class Landings:
         explicit origin_start metadata naming its emitted origin instance, even when this type has no input ring. None:
         no count-aligned table or no landed input on tn (the default ot_dp_clk_landing ring and non-landed kits stay as
         they are)."""
-        if self.legs_by_type.get(tn):
+        if getattr(self, "legs_by_type", {}).get(tn):
             # STREET-LEG: each start pin of a street is sampled by the first relay of its lane only
             return {"schema": LAND_SLOTS_SCHEMA, "buses": {f"cland_fstart_in_{v['in_bus']}":
                     {"form": "origin_start", "origin": f"u_cland_leg_{v['slot']}_0"} for v in self.legs_by_type[tn]}}
