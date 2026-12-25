@@ -1,14 +1,4 @@
 time	host	lane	mode	targets	rc	waited_s	timeout	ended
-2026-12-18 11:37:42	tolerant-swine	-	kit	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/33aebeb712/private/RELAUNCH-ALL-M9/col_h9_r0_p1__t1__pvb49c16c8_1218072450/gen/col_h9_r0_p1__t1__pvb49c16c8:grt	124	1814	yes	-
-2026-12-18 11:37:45	tolerant-swine	KV-PV-REBUILD	kit	/srv/opentallas-scratch2/claude/KV-PV-REBUILD/c5_v2ne_o11c/gen/kv3_pv_v2ne:grt	124	1849	yes	-
-2026-12-18 11:40:47	tolerant-swine	S81-SVC-HI-STACK	kit	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/33aebeb712/private/S81-SVC-HI-STACK/svc_hi_dsdv_svc_pvso_entry__t1_1216175919/gen/svc_hi_dsdv_svc_pvso_entry__t1:grt	124	1807	yes	-
-2026-12-18 11:42:27	tolerant-swine	-	kit	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/33aebeb712/private/RELAUNCH-ALL-M9/col_h9_r0_p1__t1__pv697f40c9_1218072924/gen/col_h9_r0_p1__t1__pv697f40c9:grt	124	1815	yes	-
-2026-12-18 11:44:32	tolerant-swine	KV-HUBC	kit	/srv/opentallas-scratch2/claude/kw43-wave-1109/runs/qwen_kvsys/kit-wave/qwen_kvsys/KV-A5t9-g6v6r3-c2100m-refloor-1204/private/KV-HUBC/kv3_hub_Wi_1218055538/gen/kv3_hub_Wi:cts	124	1849	yes	-
-2026-12-18 11:44:59	tolerant-swine	S81-SVC-OWNER	kit	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/33aebeb712/private/S81-SVC-OWNER/svc_hi_dsdv_svc_pvso_entry__t2_rs_1216211729/gen/svc_hi_dsdv_svc_pvso_entry__t2_rs:grt	124	1808	yes	-
-2026-12-18 11:50:07	tolerant-swine	KV-PV-REBUILD	kit	/srv/opentallas-scratch2/claude/KV-PV-REBUILD/c5_v2e_o11c/gen/kv3_pv_v2e:route	124	1850	yes	-
-2026-12-18 11:52:09	tolerant-swine	KV-PV-REBUILD	kit	/srv/opentallas-scratch2/claude/KV-PV-REBUILD/c5_v2ne_o11c/gen/kv3_pv_v2ne:grt	1	864	no	-
-2026-12-18 11:57:49	tolerant-swine	KV-PV-REBUILD	kit	/srv/opentallas-scratch2/claude/KV-PV-REBUILD/c5_v4n_o11c/gen/kv3_pv_v4n:route	124	1850	yes	-
-2026-12-18 12:00:06	tolerant-swine	KV-PV-REBUILD	kit	/srv/opentallas-scratch2/claude/KV-PV-REBUILD/c5_v3_o11c/gen/kv3_pv_v3:grt	124	1850	yes	-
 2026-12-18 12:07:58	tolerant-swine	-	kit	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/33aebeb712/private/RELAUNCH-ALL-M9/col_h9_r0_p1__t1__pvb49c16c8_1218072450/gen/col_h9_r0_p1__t1__pvb49c16c8:grt	124	1816	yes	-
 2026-12-18 12:10:54	tolerant-swine	S81-SVC-HI-STACK	kit	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/33aebeb712/private/S81-SVC-HI-STACK/svc_hi_dsdv_svc_pvso_entry__t1_1216175919/gen/svc_hi_dsdv_svc_pvso_entry__t1:grt	124	1807	yes	-
 2026-12-18 12:12:43	tolerant-swine	-	kit	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/33aebeb712/private/RELAUNCH-ALL-M9/col_h9_r0_p1__t1__pv697f40c9_1218072924/gen/col_h9_r0_p1__t1__pv697f40c9:grt	124	1816	yes	-
@@ -1973,3 +1963,51 @@ time	host	lane	mode	targets	rc	waited_s	timeout	ended
 2026-12-25 09:23:05	tolerant-swine	-	kit	/dev/shm/PR-REVIEW-1225/t/pytest-of-ubuntu/pytest-10994/test_partial_or_stale_place_co0/kit with spaces:place	71	0	no	-
 2026-12-25 09:23:06	tolerant-swine	-	kit	/dev/shm/PR-REVIEW-1225/t/pytest-of-ubuntu/pytest-10994/test_partial_or_stale_place_co0/kit with spaces:place	0	0	no	-
 2026-12-25 09:23:06	tolerant-swine	-	kit	/dev/shm/PR-REVIEW-1225/t/pytest-of-ubuntu/pytest-10994/test_partial_or_stale_place_co0/kit with spaces:place	71	0	no	-
+2026-12-25 19:34:32	outgoing-giraffe	-	status	oth-abc	3	0	no	-
+2026-12-25 19:34:32	outgoing-giraffe	-	status	otrun-h-1	3	0	no	-
+2026-12-25 19:34:32	outgoing-giraffe	-	status	otrun-h-2	0	0	no	-
+2026-12-25 19:34:33	outgoing-giraffe	-	pid	999999999	66	0	no	-
+2026-12-25 19:34:33	outgoing-giraffe	-	status	oth-nope	66	0	no	-
+2026-12-25 19:34:33	outgoing-giraffe	-	status	otrun-nope-1	66	0	no	-
+2026-12-25 19:34:34	outgoing-giraffe	-	status	otrun-h-9	71	1	no	-
+2026-12-25 19:34:35	outgoing-giraffe	-	status	otrun-h-8	124	1	yes	-
+2026-12-25 19:34:35	outgoing-giraffe	-	status	otrun-h-8	5	0	no	-
+2026-12-25 19:34:36	outgoing-giraffe	-	pid	1366113	2	0	no	-
+2026-12-25 19:34:38	outgoing-giraffe	-	pid	1366113	70	2	no	-
+2026-12-25 19:34:38	outgoing-giraffe	-	pid	1369504	4	0	no	-
+2026-12-25 19:34:39	outgoing-giraffe	-	pid	1369504	124	1	yes	-
+2026-12-25 19:34:42	outgoing-giraffe	-	kit	/dev/shm/PR-REVIEW-1225/t/pytest-of-ubuntu/pytest-3261/test_kit_stage_done_by_odb_not0/kit:place	0	0	no	-
+2026-12-25 19:34:42	outgoing-giraffe	-	pid	1372464	9	2	no	-
+2026-12-25 19:34:42	outgoing-giraffe	-	status	otrun-h-127	127	0	no	-
+2026-12-25 19:34:44	outgoing-giraffe	-	kit	/dev/shm/PR-REVIEW-1225/t/pytest-of-ubuntu/pytest-3261/test_kit_stage_also_ended_job_0/kit:place	143	0	no	-
+2026-12-25 19:34:44	outgoing-giraffe	-	kit	/dev/shm/PR-REVIEW-1225/t/pytest-of-ubuntu/pytest-3261/test_kit_stage_done_by_odb_not0/kit:cts	124	1	yes	-
+2026-12-25 19:34:44	outgoing-giraffe	-	kit	/dev/shm/PR-REVIEW-1225/t/pytest-of-ubuntu/pytest-3261/test_kit_stage_fail_marker_and0/kit:route	1	0	no	-
+2026-12-25 19:34:44	outgoing-giraffe	-	kit	/dev/shm/PR-REVIEW-1225/t/pytest-of-ubuntu/pytest-3261/test_kit_stage_fail_marker_and0/nope:place	66	0	no	-
+2026-12-25 19:34:45	outgoing-giraffe	-	kit	/dev/shm/PR-REVIEW-1225/t/pytest-of-ubuntu/pytest-3261/test_partial_or_stale_place_co0/kit with spaces:place	0	0	no	-
+2026-12-25 19:34:45	outgoing-giraffe	-	kit	/dev/shm/PR-REVIEW-1225/t/pytest-of-ubuntu/pytest-3261/test_partial_or_stale_place_co0/kit with spaces:place	71	0	no	-
+2026-12-25 19:34:46	outgoing-giraffe	-	kit	/dev/shm/PR-REVIEW-1225/t/pytest-of-ubuntu/pytest-3261/test_partial_or_stale_place_co0/kit with spaces:place	0	0	no	-
+2026-12-25 19:34:46	outgoing-giraffe	-	kit	/dev/shm/PR-REVIEW-1225/t/pytest-of-ubuntu/pytest-3261/test_partial_or_stale_place_co0/kit with spaces:place	71	0	no	-
+2026-12-25 19:54:37	outgoing-giraffe	-	pid	999999999	66	0	no	-
+2026-12-25 19:54:37	outgoing-giraffe	-	status	oth-abc	3	0	no	-
+2026-12-25 19:54:37	outgoing-giraffe	-	status	oth-nope	66	0	no	-
+2026-12-25 19:54:37	outgoing-giraffe	-	status	otrun-h-1	3	0	no	-
+2026-12-25 19:54:37	outgoing-giraffe	-	status	otrun-h-2	0	0	no	-
+2026-12-25 19:54:37	outgoing-giraffe	-	status	otrun-nope-1	66	0	no	-
+2026-12-25 19:54:38	outgoing-giraffe	-	status	otrun-h-9	71	1	no	-
+2026-12-25 19:54:39	outgoing-giraffe	-	status	otrun-h-8	124	1	yes	-
+2026-12-25 19:54:39	outgoing-giraffe	-	status	otrun-h-8	5	0	no	-
+2026-12-25 19:54:40	outgoing-giraffe	-	pid	2355565	2	0	no	-
+2026-12-25 19:54:42	outgoing-giraffe	-	pid	2355565	70	2	no	-
+2026-12-25 19:54:42	outgoing-giraffe	-	pid	2357661	4	0	no	-
+2026-12-25 19:54:43	outgoing-giraffe	-	pid	2357661	124	1	yes	-
+2026-12-25 19:54:46	outgoing-giraffe	-	kit	/dev/shm/PR-REVIEW-1225/t/pytest-of-ubuntu/pytest-6207/test_kit_stage_done_by_odb_not0/kit:place	0	0	no	-
+2026-12-25 19:54:46	outgoing-giraffe	-	pid	2359684	9	2	no	-
+2026-12-25 19:54:46	outgoing-giraffe	-	status	otrun-h-127	127	0	no	-
+2026-12-25 19:54:47	outgoing-giraffe	-	kit	/dev/shm/PR-REVIEW-1225/t/pytest-of-ubuntu/pytest-6207/test_kit_stage_done_by_odb_not0/kit:cts	124	1	yes	-
+2026-12-25 19:54:47	outgoing-giraffe	-	kit	/dev/shm/PR-REVIEW-1225/t/pytest-of-ubuntu/pytest-6207/test_kit_stage_fail_marker_and0/kit:route	1	0	no	-
+2026-12-25 19:54:48	outgoing-giraffe	-	kit	/dev/shm/PR-REVIEW-1225/t/pytest-of-ubuntu/pytest-6207/test_kit_stage_also_ended_job_0/kit:place	143	0	no	-
+2026-12-25 19:54:48	outgoing-giraffe	-	kit	/dev/shm/PR-REVIEW-1225/t/pytest-of-ubuntu/pytest-6207/test_kit_stage_fail_marker_and0/nope:place	66	0	no	-
+2026-12-25 19:54:48	outgoing-giraffe	-	kit	/dev/shm/PR-REVIEW-1225/t/pytest-of-ubuntu/pytest-6207/test_partial_or_stale_place_co0/kit with spaces:place	0	0	no	-
+2026-12-25 19:54:48	outgoing-giraffe	-	kit	/dev/shm/PR-REVIEW-1225/t/pytest-of-ubuntu/pytest-6207/test_partial_or_stale_place_co0/kit with spaces:place	71	0	no	-
+2026-12-25 19:54:49	outgoing-giraffe	-	kit	/dev/shm/PR-REVIEW-1225/t/pytest-of-ubuntu/pytest-6207/test_partial_or_stale_place_co0/kit with spaces:place	0	0	no	-
+2026-12-25 19:54:49	outgoing-giraffe	-	kit	/dev/shm/PR-REVIEW-1225/t/pytest-of-ubuntu/pytest-6207/test_partial_or_stale_place_co0/kit with spaces:place	71	0	no	-
