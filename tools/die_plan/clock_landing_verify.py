@@ -26,7 +26,7 @@ def planned_ring_depths(raw,table):
     ports={p['id']:p for p in raw['ports']};depths={}
     for r in table['ports']:
         cfg=ca.get('ports',{}).get(r['port'])
-        if cfg is None:continue
+        if cfg is None or cfg.get('form')=='street_leg':continue   # STREET-LEG: block -> street, no ring
         key=(parts[r['dst']]['type'],ports[r['port']]['dst']['bus'])
         depths[key]=max(depths.get(key,0),int(cfg['depth']))
     return depths
@@ -38,6 +38,8 @@ def planned_ring_depths(raw,table):
 RAW_HOP_PORTS = {'ot_dp_rrelay': ('q',), 'ot_dp_rrelay_nl': ('q',), 'ot_dp_head_raw_export_pair': ('q', 'export_q')}
 
 class Verification:
+    via={};legs=frozenset();leg_out={}   # STREET-LEG maps, filled per die in __init__
+
     def __init__(self,F,G,raw,table,names,live_widths=None,plan_path=None,reset_tree=None):
         self.F,self.G,self.raw,self.table,self.names=F,G,raw,table,names
         # TOK-QC-4: inactive landing types carry collector tree None, but may still host count-aligned infrastructure
@@ -53,6 +55,14 @@ class Verification:
             import landing_collector as _LCK   # C-COLLSRC-INDEX-DRIFT 11-29: the same plan-keyed sources the bind emitted
             self.collector,_=_LCK.plan_keyed_collector(raw,self.collector)
         self.live_widths=live_widths
+        # STREET-LEG: {ring crossing behind a street: its leg}.  The leg block -> street has no ring; the start passes the street in
+        # one relay per data station, so the writer of that ring is the block before the street, start_stages edges later.
+        self.via={}
+        if table.get('count_aligned'):
+            import count_align_bind as CAB
+            self.via=CAB.street_legs(table['count_aligned'],raw,table['ports'])
+        self.legs={v['leg'] for v in self.via.values()}
+        self.leg_out={(v['street'],v['out_bus']):v for v in self.via.values()}
         self.ring_depths=planned_ring_depths(raw,table)
         self.transport_stages={}
         self.region={pn:r['tag'] for r in table['regions']
@@ -398,7 +408,7 @@ class Verification:
         return f'rst_n_t{tap}'
 
     def _check_all(self):
-        rows=self.table['ports'];ports={p['id']:p for p in self.raw['ports']}
+        rows=[r for r in self.table['ports'] if r['port'] not in self.legs];ports={p['id']:p for p in self.raw['ports']}
         for r in rows:
             pr=ports[r['port']];bus=pr['dst']['bus'];path=ident(r['dst'])+'.u_cland_'+bus
             ca=self.table.get('count_aligned')
@@ -536,11 +546,14 @@ class Verification:
         (count_align_bind.strap_ties contract, W1/R proof): the reader count starts R edges later (dst type
         clock.landing_reader_start depth: -R), the sender's writer START W edges later (src type
         clock.landing_writer_start on that output bus: +W), a registered ring writer (landing_ring_wreg: +depth) and an
-        output q register outside the ring (landing_output_qreg: -1)."""
+        output q register outside the ring (landing_output_qreg: -1).  Behind a street the writer START passes one relay per
+        station (+stages), the same rule as count_align_bind.strap_ties and clock_landings."""
         import clock_landings as CL,count_align_bind as CAB
-        dt=self.parts[r['dst']]['type'];st=self.parts[pr['src']['part']]['type'];bus=pr['dst']['bus']
+        v=self.via.get(r.get("port"))   # STREET-LEG: writer = the block before the street, + the street's start relays
+        src,sbus=(v['src'],v['src_bus']) if v else (pr['src']['part'],pr['src']['bus'])
+        dt=self.parts[r['dst']]['type'];st=self.parts[src]['type'];bus=pr['dst']['bus']
         wreg=CL.ring_write_reg(self.raw,dt,bus)
-        return (int(cfg['K'])-CAB.reader_start_depth(self.raw,dt)+CAB.writer_start_depth(self.raw,st,pr['src']['bus'])
+        return (int(cfg['K'])-CAB.reader_start_depth(self.raw,dt)+CAB.writer_start_depth(self.raw,st,sbus)+(v['stages'] if v else 0)
                 +(wreg['depth'] if wreg else 0)-int(CL.output_qreg(self.raw,dt,bus)))
 
     def _stages(self,pn,key,bus,physical):
@@ -698,7 +711,9 @@ class Verification:
         """the start a sender forwards on cland_fstart_out_<bus> (receiver ring t_rst_n, child origin p_start).  Strap
         form (DIE-HEAD-10), every origin but a relay rx: the pin's own face flop u_cland_fstart_<bus>
         (ot_dp_landing_relay); checked here: region clock, d = the live origin's start_d, rst_raw_n = that origin's
-        raw reset (its 0-cycle equality with start is the RTL proof fv_start_o.sh).  Otherwise the shared start."""
+        raw reset (its 0-cycle equality with start is the RTL proof fv_start_o.sh).  Otherwise the shared start.
+        STREET-LEG: a street has no count start of its own, it forwards the start of the block before it (leg_start)."""
+        if (pn,bus) in self.leg_out:return self.leg_start(self.leg_out[pn,bus])
         ca=self.table.get('count_aligned') or {}
         model=self._regional_model(pn)
         if model:
@@ -726,6 +741,26 @@ class Verification:
                 self.equal_input(c,'d',self.writer_start(pn,bus,start_d))
                 if o is not None and not self.hard_boot_raw(c,pn,f"fstart:{bus}"):self.face_raw(c,pn,o)
         return self.output(path,'q')
+
+    def leg_start(self,v):
+        """STREET-LEG (clock_landings._street_rtl): u_cland_leg_<slot>_<k>, one ot_dp_landing_relay per data station on the street's
+        clock, d = the stage before (the first: the FSTART of the block before the street), raw reset = the street's tap nearest
+        to that station.  -> the last stage's q"""
+        from clock_landings import ring_taps
+        from origin_raw import nearest_tap
+        pn=v['street'];tn=self.parts[pn]['type'];t=self.raw['partition_types'][tn];taps=ring_taps(self.raw,tn)
+        prev=self.fstart_net(v['src'],v['src_bus'])
+        if len(v['sites_um'])!=v['stages']:
+            self.fail(f"{pn}.{v['slot']}: {len(v['sites_um'])} station places for {v['stages']} start relays");return ('missing',pn,v['out_bus'])
+        for k,(x,y) in enumerate(v['sites_um']):
+            path=ident(pn)+f".u_cland_leg_{v['slot']}_{k}"
+            first=path not in self._fstart_checked;self._fstart_checked.add(path)
+            c=self.instance(path,'ot_dp_landing_relay') if first else None
+            if c:
+                self.clock(c,pn);self.equal_input(c,'d',[prev])
+                self.check_reset(c,pn,f'rst_n_t{nearest_tap(t,taps,x,y)[0]}',port='rst_raw_n',wave=True)
+            prev=self.output(path,'q')
+        return prev
 
     def _strap_root(self,pn):
         """MESO-STRAP-1 strap form: the root copy of a type that also has child copies keeps its root counter as
@@ -783,7 +818,8 @@ class Verification:
         import clock_landings as CL
         ca=self.table['count_aligned'];ins=defaultdict(list);landed=set();cparts=ca.get('parts')
         for r in rows:
-            pr=ports[r['port']];ins[r['dst']].append(pr['dst']['bus']);landed.update((r['src'],r['dst']))
+            pr=ports[r['port']];ins[r['dst']].append(pr['dst']['bus']);v=self.via.get(r['port'])
+            landed.update((v['src'] if v else r['src'],r['dst']))   # STREET-LEG: a street is no count origin
         by_region={}
         for pn in landed:by_region.setdefault(self.region[pn],[]).append(pn)
         for tag,ps in sorted(by_region.items()):
@@ -845,8 +881,9 @@ class Verification:
                 tp=next((r for r in rows if r['port']==rg['tree_port']),None)
                 if tp is None or tp['dst']!=pn:self.fail(f'count-aligned region {tag}: tree port {rg["tree_port"]} does not land in {pn}');continue
                 b=ports[tp['port']]['dst']['bus']
-                if self.region.get(tp['src'])!=rg['parent']:
-                    self.fail(f'count-aligned region {tag}: tree port sender {tp["src"]} is not in parent region {rg["parent"]}');continue
+                tsrc=self.via[tp['port']]['src'] if tp['port'] in self.via else tp['src']
+                if self.region.get(tsrc)!=rg['parent']:
+                    self.fail(f'count-aligned region {tag}: tree port sender {tsrc} is not in parent region {rg["parent"]}');continue
                 c=self.instance(path,self._regional_origin_module(pn))
                 if c:
                     self.clock(c,pn);self.check_reset(c,pn,self.ring_reset_node(pn,b,info),'u_cland_rst_'+b,port='rst_raw_n')
