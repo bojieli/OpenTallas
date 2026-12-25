@@ -106681,3 +106681,21 @@ intel3: ok
   | epyc13 | 274 GB | 0 | 106 GB free | new job folders REFUSED (DRAINING) |
   | epyc14 | 280 GB | 6 (232 GB, oldest 0.1 h) | 246 GB free | new folders ok |
   | intel3 | 368 GB | 0 | 151 GB free | new folders ok |
+- 2026-12-24 23:07 PST FLEET-FIX -> COORD NEW FAILED KIT(S) 07:07Z (read-only watch; owner lane in column; no restart by me):
+  - 07:00Z epyc8 runitem runitem-cbf_q01_s2-f6ed9e33  lane=QC-* | (no error line in journal)
+  - 06:55Z epyc8 marker FAIL_PREFLOOR KV-BRIDGE/kw_hgi_WN_0__1/kv3_bb_hgi_WN_0__1 lane=KV-*(KV-WIDE/KV-PV-REBUILD) | FAIL_PREFLOOR ENV-PROVENANCE FAIL: no kit_env_provenance.json and the kit is not a kit-wave attempt (hand-buil
+  - 06:55Z epyc8 marker FAIL_PREFLOOR KV-BRIDGE/kw_hg_ES_3__2/kv3_bb_hg_ES_3__2 lane=KV-*(KV-WIDE/KV-PV-REBUILD) | FAIL_PREFLOOR ENV-PROVENANCE FAIL: no kit_env_provenance.json and the kit is not a kit-wave attempt (hand-buil
+  - 06:55Z epyc8 marker FAIL_PREFLOOR KV-BRIDGE/kw_pv_S_3e__pv_S_2e/kv3_bb_pv_S_3e__pv_S_2e lane=KV-*(KV-WIDE/KV-PV-REBUILD) | FAIL_PREFLOOR ENV-PROVENANCE FAIL: no kit_env_provenance.json and the kit is not a kit-wave attempt (hand-buil
+  - 06:55Z epyc8 marker FAIL_PREFLOOR KV-BRIDGE/kw_hgi_EN_0__1/kv3_bb_hgi_EN_0__1 lane=KV-*(KV-WIDE/KV-PV-REBUILD) | FAIL_PREFLOOR ENV-PROVENANCE FAIL: no kit_env_provenance.json and the kit is not a kit-wave attempt (hand-buil
+  - 06:55Z epyc8 marker FAIL_PREFLOOR KV-BRIDGE/kw_hg_WS_3__2/kv3_bb_hg_WS_3__2 lane=KV-*(KV-WIDE/KV-PV-REBUILD) | FAIL_PREFLOOR ENV-PROVENANCE FAIL: no kit_env_provenance.json and the kit is not a kit-wave attempt (hand-buil
+  - 07:02Z epyc9 marker FAIL_route IGN-S81-1222/rebuild/serdes__t1__clfe1f0815/gen/serdes__t1__clfe1f0815 lane=S81-* | FAIL_route make exit 2: 4_1_cts.log: Error: cts.tcl, 8 OT_RCK_STAR: pce_rck_r38_s0 and pce_rck_h5_drv on the s
+  - 07:01Z epyc10 runitem runitem-svc_lo_dsdv_svc_rs__t5-51dfed6b  lane=CLOSURE-SVC-LO | (no error line in journal)
+  - 07:02Z epyc10 runitem runitem-phy_bridge__8_12-6e6191d0  lane=? | (no error line in journal)
+  - 07:02Z epyc14 runitem runitem-ot_s81sl_kv_leaf__t2-498ae5cd  lane=S81-* | (no error line in journal)
+  - 06:55Z epyc14 marker FAIL_PREFLOOR KV-BRIDGE/kw_pv_S_4e__pv_S_3e/kv3_bb_pv_S_4e__pv_S_3e lane=KV-*(KV-WIDE/KV-PV-REBUILD) | FAIL_PREFLOOR ENV-PROVENANCE FAIL: no kit_env_provenance.json and the kit is not a kit-wave attempt (hand-buil
+  - 06:55Z epyc14 marker FAIL_PREFLOOR KV-BRIDGE/kw_hg_ES_4__3/kv3_bb_hg_ES_4__3 lane=KV-*(KV-WIDE/KV-PV-REBUILD) | FAIL_PREFLOOR ENV-PROVENANCE FAIL: no kit_env_provenance.json and the kit is not a kit-wave attempt (hand-buil
+  - 06:55Z epyc14 marker FAIL_PREFLOOR KV-BRIDGE/kw_hg_WS_4__3/kv3_bb_hg_WS_4__3 lane=KV-*(KV-WIDE/KV-PV-REBUILD) | FAIL_PREFLOOR ENV-PROVENANCE FAIL: no kit_env_provenance.json and the kit is not a kit-wave attempt (hand-buil
+  - 06:55Z epyc14 marker FAIL_PREFLOOR KV-BRIDGE/kw_hg_WN_0__1/kv3_bb_hg_WN_0__1 lane=KV-*(KV-WIDE/KV-PV-REBUILD) | FAIL_PREFLOOR ENV-PROVENANCE FAIL: no kit_env_provenance.json and the kit is not a kit-wave attempt (hand-buil
+  - 06:55Z epyc14 marker FAIL_PREFLOOR KV-BRIDGE/kw_hg_EN_0__1/kv3_bb_hg_EN_0__1 lane=KV-*(KV-WIDE/KV-PV-REBUILD) | FAIL_PREFLOOR ENV-PROVENANCE FAIL: no kit_env_provenance.json and the kit is not a kit-wave attempt (hand-buil
+  - 07:02Z epyc14 KW_FAIL chain.log KVLEAF lane=? | KW_FAIL gen: KIT_RTL_CLOSURE {} REGION_GUIDE none: type ot_s81sl_kv_leaf__t2 has no placement_guides; no spec 
+  - 06:58Z intel3 containers 2 containers exit=137 (names in ot-deaths.log) lane=? | last: kvt_path_kv3_hub_Ei exit=137 oth-ubuntu-1594697-1798158295
