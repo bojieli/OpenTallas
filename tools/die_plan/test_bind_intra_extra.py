@@ -28,3 +28,59 @@ def test_matching_link_gets_extra_and_others_not():
     assert f(b, "P0", 0, "o_pc0", 2, "x") == 1
     assert f(b, "P0", 0, "o_ctl", 1, "x") == 0
     assert f(b, "P1", 0, "o_pc0", 1, "x") == 0          # unknown partition: no rule
+
+
+# ---- su_c: pipeline registers on the three red -> su8 status nets (QC-PIPE-RTL 12-24) ---------------------------------------------------
+SU_C_TYPES = ("sle_su_c", "slw_su_c__cl92142dac", "slw_su_c__cl19bb38ef")
+RED = "dvs_W0.u_core.u_sub.u_red"
+SUVM = "dvs_W0.u_core.u_sub.u_suvm"
+SU_C_RULES = [
+    {"src": r"(^|\.)u_red$", "port": r"^fault$", "sink": r"(^|\.)u_suvm$", "extra": 2, "class": "rf"},
+    {"src": r"(^|\.)u_red$", "port": r"^busy$", "sink": r"(^|\.)u_suvm$", "extra": 2, "class": "rb"},
+    {"src": r"(^|\.)u_red$", "port": r"^rd_v$", "sink": r"(^|\.)u_suvm$", "extra": 2, "class": "rv"},
+]
+
+
+def _bs(budgets, ptype="slw_su_c__cl92142dac"):
+    cells = [NS(path=RED), NS(path=SUVM), NS(path="dvs_W0.u_core.u_sub.u_other")]
+    plan = {"partitions": [{"name": "P0", "type": ptype}], "budgets": budgets}
+    return NS(plan=plan, F=NS(cells=cells)), bind.Binder._intra_extra_stages
+
+
+def test_su_c_rules_hit_exactly_the_three_nets():
+    b, f = _bs({"intra_extra_stages": {t: SU_C_RULES for t in SU_C_TYPES}})
+    assert f(b, "P0", 0, "fault", 1, "red_fault") == 2
+    assert f(b, "P0", 0, "busy", 1, "red_busy") == 2
+    assert f(b, "P0", 0, "rd_v", 1, "rd_v") == 2
+    # the other red outputs (red_we / red_addr / red_data go to the boundary flops), other sinks and the reverse direction stay 0
+    for port in ("red_we", "red_addr", "red_data"):
+        assert f(b, "P0", 0, port, 1, "x") == 0
+    assert f(b, "P0", 0, "fault", 2, "x") == 0
+    assert f(b, "P0", 1, "fault", 0, "red_fault") == 0
+
+
+def test_su_c_default_is_zero_for_every_type_without_rows():
+    for t in SU_C_TYPES + ("some_other_type",):
+        b, f = _bs({}, t)
+        for port in ("fault", "busy", "rd_v"):
+            assert f(b, "P0", 0, port, 1, "x") == 0
+    # a rule set for one type leaves the others alone (the routed cl92142dac / cl19bb38ef dbs are rebuilt only when their plan gets rows)
+    b, f = _bs({"intra_extra_stages": {"sle_su_c": SU_C_RULES}}, "slw_su_c__cl92142dac")
+    assert f(b, "P0", 0, "fault", 1, "x") == 0
+
+
+def test_class_depths_read_by_the_plan_side():
+    cd = bind.Binder.intra_extra_class_depths
+    assert cd({"intra_extra_stages": {"sle_su_c": SU_C_RULES}}, "sle_su_c") == {"rf": 2, "rb": 2, "rv": 2}
+    assert cd({"intra_extra_stages": {"sle_su_c": SU_C_RULES}}, "slw_su_c__cl92142dac") == {}
+    assert cd({}, "sle_su_c") == {}
+    bad = SU_C_RULES + [dict(SU_C_RULES[0], extra=3)]
+    import pytest
+    with pytest.raises(ValueError, match="ISTATION-CLASS-AMBIGUOUS class=rf"):
+        cd({"intra_extra_stages": {"sle_su_c": bad}}, "sle_su_c")
+
+
+def test_class_depths_ignore_rules_without_a_class():
+    plain = {"src": "u_slg$", "port": "^o_pc", "sink": ".*", "extra": 1}
+    assert bind.Binder.intra_extra_class_depths({"intra_extra_stages": {"sle_su_c": [plain] + SU_C_RULES}}, "sle_su_c") == {"rf": 2, "rb": 2, "rv": 2}
+    assert bind.Binder.intra_extra_class_depths({"intra_extra_stages": {"sle_su_c": [plain]}}, "sle_su_c") == {}

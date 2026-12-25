@@ -2140,6 +2140,24 @@ class Binder:
             self.warns.append(f"OPEN_INPUT_UNJUDGED {n} leaf pin(s)/instance(s) with no evaluable interface "
                               f"(bind_open_inputs.json unjudged)")
 
+    @staticmethod
+    def intra_extra_class_depths(budgets, ptype):
+        """QC-PIPE-RTL 12-24 (COORD: pipeline registers on red_busy / red_fault / rd_v of the su_c types): the depth the RTL carries per
+        station class.  A budgets.intra_extra_stages rule may name its "class" ("rf" red_fault, "rb" red_busy, "rv" rd_v); bind ignores the
+        key when matching, kit_istations / plan_gate_pre read this to compare it with the plan's internal_stations row depth of the same class
+        (one text on a mismatch, see ISTATION-DEPTH-MISMATCH).  {} for a type without rules (D = 0, byte-identical RTL).  Two rules of one
+        class with different depths are an error: the RTL would carry the larger one."""
+        out = {}
+        for r in ((budgets or {}).get("intra_extra_stages") or {}).get(ptype, []):
+            c = r.get("class")
+            if not c:
+                continue
+            d = int(r["extra"])
+            if c in out and out[c] != d:
+                raise ValueError(f"ISTATION-CLASS-AMBIGUOUS class={c} type={ptype}: intra_extra_stages rules carry {out[c]} and {d}")
+            out[c] = d
+        return out
+
     def _intra_extra_stages(self, p, sci, spn, ci, pn):
         """KV-PC-HUB 12-05 (COORD: relay per <= 405 um on the pc macro legs, +cycles allowed): plan budget
         budgets.intra_extra_stages = {partition type: [{"src": re on the source cell path, "port": re on the source port,
