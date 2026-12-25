@@ -86220,3 +86220,5 @@ epyc10: ok
 epyc13: ok
 epyc14: ok
 intel3: ok
+- OPS-LANE 13:25 PST trend: intel3 scratch2 143177 MB.
+- 2026-12-25 13:25 PST DIED [S81-SLICE] ot-run oth-ubuntu-945354-1798233932 on mighty-parakeet: rc=2 after 23 s, ended 21:25:52, log /srv/opentallas-scratch2/claude/S81-SLICE/parm/dsdv_gunit_l5/otrun.log, cmd: --mem 8 --threads 4 --hosts mighty-parakeet --strict-host --dir /srv/opentallas-scratch2/claude/S81-SLICE/parm/dsdv_gunit_l5 -- bash /srv/op | class=DESIGN-FAIL cause=OT-RUN-EVIDENCE ./lec.log: LEC UNPROVEN: dsdv_gunit_l5 yosys lint.ys failed: returncode=1; ERROR: Design elabo | evidence=./lec.log: LEC UNPROVEN: dsdv_gunit_l5 cp=None proved=None differs=None undecided=None yosys lint.ys failed: returncode=1; ERROR: Design elaboration failed; see full log for details (5.0 s) ./lec.log: LEC UNPROVEN: dsdv_gunit_l5 yosys lint.ys failed: returncode=1; ERROR: Design elaboration failed; s
