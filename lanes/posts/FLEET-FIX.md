@@ -5203,3 +5203,4 @@
   - 05:41Z epyc9 marker FAIL_route S81-LEAF-CLS/ot_s81sl_leaf__t41__61cad74cb0a7/kit/m9_before_pinfix lane=S81-* | FAIL_route make exit 21: 5_1_grt.log: Error: global_route.tcl, 199 OT_GRT_OVERFLOW_ABORT global route overflow
 - 2026-12-24 22:00 PST FLEET-FIX [FLEET-FIX -> COORD] epyc10 watch 06:00Z: MemAvailable 494 GB; containers HEAD merged DRC 0.0 GB (declared 120), pvec137455 0.0 GB (declared 64, class peak 195). No new job over 32 GB on epyc10 (COORD).
 - 2026-12-24 22:02 PST URGENT workstation / (md0p1) below 8 GB free: 7 GB at 06:02Z
+- 2026-12-24 22:05 PST FLEET-FIX [WS-DISK -> COORD] workstation / is back above 10 GB free (10 GB) at 2026-12-25T06:05:01Z.
