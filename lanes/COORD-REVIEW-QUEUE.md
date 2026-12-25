@@ -106937,3 +106937,4 @@ intel3: ok
 - 2026-12-24 23:49 PST DIED [private] ot-run oth-ubuntu-3561881-1798184802 on outgoing-giraffe: rc=2 after 200 s, ended 07:49:55, log /srv/opentallas-scratch2/claude/private/QC-SIGN-B/md/cbx_q10__cl94a12200_h/sub_f1316359.out, cmd: --hosts outgoing-giraffe --strict-host --dir /srv/opentallas-scratch2/claude/private/QC-SIGN-B/md/cbx_q10__cl94a12200_h/j_f1316359 --mem 72  | class=NO-PATTERN cause=ot-run: io pressure full avg60: epyc8 0.0 %
 - 2026-12-24 23:50 PST FLEET epyc8 disk 23:50 PST: 99% used, 102 GB free (posted on change only: bucket or >=15 GB step; last 131 GB): below 200 GB (advisory only: disk is not an admission limit, owner 12-13; nothing is stopped by this line)
 - 2026-12-24 23:50 PST DISK-WARN intel2 /srv/opentallas-scratch2: only 131 GB free (warning steps 150/100/75 GB, alert floor 50 GB) (cron disk_rate.py; read-only)
+- OPS-LANE 23:50 PST trend: epyc10 scratch2 130362 MB (floor 50 GB), epyc14 scratch2 152000 MB (floor 150 GB).
