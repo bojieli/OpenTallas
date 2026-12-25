@@ -4510,10 +4510,9 @@ def plan_scope_mode(env=None, trial=False, types=None):
 
 def split_foreign_port_errors(errs, types, raw):
     """OT_PLAN_VALIDATE_SCOPE=type: -> (errors that still refuse, foreign port-geometry errors).  A foreign error is a PORT-GEOMETRY error
-    (exact text patterns above) whose port id is in the plan and that has no end on a partition of the kit's own types (all instances) and
-    lies on no lane that has such a port.  Everything else refuses as today: every non-geometry error, every
-    error of an own port (both ends of an own<->partner port), every port on a lane through an own partition, and every geometry error line that cannot be mapped
-    exactly (port id not in the plan, text not one of the known forms)."""
+    (exact text patterns above) whose port id is in the plan and that has no end on a partition of the kit's own types (all instances).
+    Everything else refuses as today: every non-geometry error, every error of an own port (both ends of an own<->partner port), and every
+    geometry error line that cannot be mapped exactly (port id not in the plan, text not one of the known forms)."""
     keep = set(types or ())
     if not keep:                       # no selection: the whole plan is the kit's, nothing is foreign
         return list(errs), []
@@ -4521,13 +4520,11 @@ def split_foreign_port_errors(errs, types, raw):
     own = {n for n, tn in parts.items() if tn in keep}
     ports = {pr.get("id"): pr for pr in raw.get("ports", [])}
     # exact mapping: a port id that is not in the plan, an end on a partition that is not in the plan, or text that is no known form refuses HERE (not only through validate())
-    # COORD 12-24: only a port with an end on a partition of the own types (ALL their instances) enters the kit, and so does every port of a LANE
-    # that has such a port (the lane's latency table / through-lane is read by the kit).  A partner's other ports do not.
+    # COORD 12-24: only a port with an end on a partition of the own types (ALL their instances) enters the kit.
+    # COORD 12-25 (SVC-HI): a port on a lane THROUGH the own type with both ends on other blocks is foreign too.  The kit takes the lane's cycles
+    # (Plan.lane_natural: stations + boundary flops + fixed + landing cycles), never the position of such a port:
+    # moving all 68 such ports of S81 svc_hi rs t6_rs by 51.84 um left all 373 files of the finished generation byte-identical.
     read = {pid for pid, pr in ports.items() if {(pr.get(k) or {}).get("part") for k in ("src", "dst")} & own}
-    for ln in raw.get("lanes", []):
-        lp = [p for p in ln.get("ports", []) if isinstance(p, str)]
-        if set(lp) & read:
-            read |= set(lp)
     mine, foreign = [], []
     for e in errs:
         m = _PORT_GEOM_ERR.match(e)
@@ -4550,7 +4547,7 @@ def write_foreign_receipt(kit, plan_sha, foreign):
     (kit / PLAN_FOREIGN_FILE).write_text(json.dumps(dict(schema="opentallas.plan_validate_foreign.v1", scope="type", plan_sha256=plan_sha,
                                                          errors=list(foreign)), indent=1) + "\n")
     (kit / PLAN_ERRORS_MARKER).write_text(
-        f"{len(foreign)} port-geometry error(s) of the die plan {plan_sha[:12]} on blocks outside this kit's type and its direct partners were "
+        f"{len(foreign)} port-geometry error(s) of the die plan {plan_sha[:12]} with no end on this kit's type were "
         f"not stopped ({PLAN_SCOPE_ENV}=type, trial kit); see {PLAN_FOREIGN_FILE}.  Never counted, signed off, exported for count or bound.\n")
 
 
