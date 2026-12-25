@@ -1,6 +1,6 @@
 # COUNT 12-25 for FLEET (COORD yes): one known second copy per signed database, sha256 to be read and compared with column 3; one stream per host, low priority, not on epyc7; read only
 host	size_bytes	expected_sha256	unit	path	note
-	911305118	c8760043925ca222c909abbc43a684f524cd26fa22e4f372adeabfe3bcfbb91a	QC/coll_ft__cla4a25d77	none by name	only on epyc7 or none
+epyc14	911305118	c8760043925ca222c909abbc43a684f524cd26fa22e4f372adeabfe3bcfbb91a	QC/coll_ft__cla4a25d77	/srv/opentallas-scratch2/claude/SIGN-QC-REST/coll_ft_c876_so/base/6_final.odb	found by size only
 epyc10	110260546	084734b4b14718c7d3235e986c345be8d4799f453ddc76803e8e519222034366	QC/sta_region_nb0_h15_n9_s11_bt3	/srv/opentallas-scratch2/claude/QC-KRUN-2/c9t/cores/sta_region_nb0_h15_n9_s11_bt3__084734b4b147.odb	
 epyc13	3019377	c31d0a812127d262e35a83c727c6e902c6718eb01350a539a945886c80fc0ca1	KV/kv_cland_w32_ns_58467	/srv/opentallas-scratch2/claude/FLEET/keep/kv_cland_w32_ns_58467-c31d0a812127/6_final.odb	
 epyc13	3065734	400006491b72b1d9eb52f90275f49f49ddd21006c6bd2655837fa877bb185e72	KV/kv_cland_w33_ew_95a44	/srv/opentallas-scratch2/claude/FLEET/keep/kv_cland_w33_ew_95a44-400006491b72/6_final.odb	
