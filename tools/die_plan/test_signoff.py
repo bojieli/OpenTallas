@@ -936,7 +936,7 @@ def test_sdc_lint_mode_names_the_insertion_source(tmp_path, monkeypatch):
     for src in ("post-route SDC", "record"):
         c = tmp_path / ("ctx_%s.json" % src.split()[0])
         c.write_text(json.dumps(dict(ctx, insertion_ps_source=src)))
-        out[src] = signoff.run_sdc_lint(dict(sdc=str(sdc), sdc_lint_ctx=str(c), sdc_source="kit"), {})
+        out[src] = signoff.run_sdc_lint(dict(sdc=str(sdc), sdc_lint_ctx=str(c), sdc_source="kit"), dict(clock_ports=["ck"], inputs=[], outputs=[]))
     assert "NOT INDEPENDENT" in out["post-route SDC"]["mode"] and out["post-route SDC"]["insertion_ps_source"] == "post-route SDC"
     assert "NOT INDEPENDENT" not in out["record"]["mode"] and out["record"]["insertion_ps_source"] == "record"
 
