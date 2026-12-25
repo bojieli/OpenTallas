@@ -10207,6 +10207,7 @@ def _plan_gate_pre(a):
         return _release_stop(a, ["PRECHECK-NOT-RUN all of it: plan_gate_pre.py is not in this tree"]) if strict else 0
     base = os.environ.get("OT_PLAN_GATE_BASELINE") or None
     outline_scope = only_types_requested()
+    gscope, graw = _gate_scope(a)
     requested = set(re.split(r"[,\s]+", os.environ.get("OT_PLAN_GATE_SKIP", "").upper()))
     skip = () if base else ("ROWS", "GEOM")
     # P-POSTBIND-PROOF-DROP: the candidate's rows proofs (tree-relative, os.pathsep-separated; publish_apply post-bind exports them) reach PRE's ROWS check
@@ -10231,24 +10232,27 @@ def _plan_gate_pre(a):
     except OSError:
         key = None
     stamp = Path(a.out) / "plan_gate_pre.json"
+    note = None
     wkey = _pg_warn_key(a, key, G, mode) if key and mode == "warn" else None
     try:
         st = json.loads(stamp.read_text())
         if strict and st.get("complete") is not True:
             raise ValueError("the first run did not record that every class ran")
-        if key and st.get("key") == key and st.get("result", "pass") == "pass":
+        if key and st.get("key") == key and st.get("result", "pass") == "pass" and (gscope is None or "scope" in st):
+            _gate_scope_note(a, st.get("scope"))
             return 0
         if wkey and st.get("result") == "warn" and st.get("wkey") == wkey:
             # BIND-SPEED-1124 (KV elab + bind into one OUT each ran the same warn-mode PRE, ~530 s twice, because a FAIL finding
             # wrote no stamp): same plan, as-built, baseline, tools, elab netlist and settings -> print the first run's findings
             for x in st.get("lines", []):
                 print(x)
+            _gate_scope_note(a, st.get("scope"))
             return 0
     except (OSError, ValueError, AttributeError):
         pass
     printed = []
     rec_fails = []
-    # Scope applies only to outline findings. Other PRE classes still need whole-plan evidence.
+    # GATE-SCOPE 12-25: the whole plan is always judged; bind_gate_scope then decides per line what stops a bind of some types.
     reuse = None if strict else _pre_record_find(a, base, G, skip, allow_scoped=False)      # a record does not say which classes ran
     if reuse:
         # PRE-REUSE-1125 (FLOW-0930 F-18): a standalone PRE of this exact plan / as-built / baseline ran: take its findings and run
@@ -10277,11 +10281,12 @@ def _plan_gate_pre(a):
             return _release_stop(a, [f"PRECHECK-NOT-RUN all of it: {type(e).__name__}: {e}"])
         return 0 if mode == "warn" else 2
     fs = rec_fails + list(fs)
-    gaps = _BR.incomplete(a.plan, fs, os.environ.get("OT_PLAN_GATE_SKIP", ""))
-    if outline_scope and hasattr(G, "scope_outline_findings"):
-        names = json.loads(Path(a.plan).read_text()).get("partition_types") or {}
-        selected = only_types_select(names, names)
-        fs = G.scope_outline_findings(fs, selected, names)
+    gaps = _BR.incomplete(a.plan, fs, os.environ.get("OT_PLAN_GATE_SKIP", ""))      # before the split: a class that did not run is a gap on any type
+    if gscope is not None:
+        import bind_gate_scope as GSC
+        fs, aside = gscope.split(fs)
+        fs += GSC.listing(aside)
+        note = GSC.note(graw, hashlib.sha256(Path(a.plan).read_bytes()).hexdigest(), gscope, aside, a.out, skip)
     fails = [x for x in fs if x.startswith("FAIL")]
     for x in fs:
         print(f"bind: plan_gate_pre {x}")
@@ -10308,16 +10313,41 @@ def _plan_gate_pre(a):
     if not fails and key:
         try:
             Path(a.out).mkdir(parents=True, exist_ok=True)
-            stamp.write_text(json.dumps({"key": key, "result": "pass", "complete": not gaps}) + "\n")
+            stamp.write_text(json.dumps({"key": key, "result": "pass", "complete": not gaps, "scope": note}) + "\n")
         except OSError:
             pass
     elif fails and wkey:                      # BIND-SPEED-1124: warn mode went on past FAIL findings: keep them for a same-input rerun
         try:
             Path(a.out).mkdir(parents=True, exist_ok=True)
-            stamp.write_text(json.dumps({"key": key, "result": "warn", "wkey": wkey, "lines": printed, "complete": not gaps}) + "\n")
+            stamp.write_text(json.dumps({"key": key, "result": "warn", "wkey": wkey, "lines": printed, "complete": not gaps, "scope": note}) + "\n")
         except OSError:
             pass
+    _gate_scope_note(a, note)
     return 0
+
+
+def _gate_scope(a):
+    """GATE-SCOPE 12-25 -> (bind_gate_scope.Scope, plan) of a bind limited by OT_BIND_ONLY_TYPES / --types, or (None, None): a full bind, or a plan
+    whose neighbours cannot be worked out.  Both judge every finding."""
+    if not only_types_requested():
+        return None, None
+    try:
+        import bind_gate_scope as GSC
+        raw = json.loads(Path(a.plan).read_text())
+        names = raw["partition_types"]
+        return GSC.Scope(raw, only_types_select({p["type"]: 1 for p in raw["partitions"]}, names)), raw
+    except (ImportError, OSError, ValueError, KeyError, TypeError, IndexError, AttributeError, BindError) as e:
+        print(f"bind: plan_gate_pre judges every type: neighbours of the bound types not known ({type(e).__name__}: {str(e)[:160]})")
+        return None, None
+
+
+def _gate_scope_note(a, doc):
+    """OUT/plan_gate_scope.json: what this bind's gate left unjudged; removed by a bind that judged everything.  Not writable = the gate stops."""
+    try:
+        import bind_gate_scope as GSC
+    except ImportError:
+        return
+    GSC.write_note(a.out, doc)
 
 
 def _pre_record_find(a, base, G, skip=(), env=None, *, allow_scoped=True):
@@ -10407,10 +10437,20 @@ def _pg_elab_dir(a):
     return a.out
 
 
+def _gate_scope_pending(a):
+    """before the gate starts beside the bind: a kit made while it runs must not look fully judged"""
+    if os.environ.get("OT_PLAN_GATE_PRE") == "off" or not getattr(a, "out", None):
+        return
+    import bind_gate_scope as GSC
+    scope, raw = _gate_scope(a)
+    _gate_scope_note(a, None if scope is None else GSC.note(raw, hashlib.sha256(Path(a.plan).read_bytes()).hexdigest(), scope, {}, a.out, state="pending"))
+
+
 def _pg_run(a):
     """start the gate beside what follows (PLAN-GATE-BESIDE-1122), or run it now (OT_PLAN_GATE_PRE_SERIAL=1 / off / fork failed) -> rc"""
     if "PYTEST_CURRENT_TEST" in os.environ:   # tests call main() on toy plans
         return 0
+    _gate_scope_pending(a)
     if os.environ.get("OT_PLAN_GATE_PRE_SERIAL") == "1" or os.environ.get("OT_PLAN_GATE_PRE") == "off" or not _plan_gate_pre_start(a):
         return _plan_gate_pre(a)
     return 0

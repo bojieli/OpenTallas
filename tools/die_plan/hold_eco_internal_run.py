@@ -1025,8 +1025,29 @@ ROUTE_FLOOR_ON = False
 ROUTE_FLOOR_GB = ((1.8e9, 68), (2.2e9, 90))      # (database bytes up to, GiB)
 
 
-def ask_floor_gb(phase, db_bytes=None, on=None):
+# COLUMN-FLOOR 12-25 (COORD): S81 columns, every phase: the highest measured peak plus a quarter, rounded up to 5.  Peaks in GiB; "cgroup" = memory.peak of the router's
+# container, read while it ran (so a lower bound), "router log" = the router's own number (DRT-0267).  The two sign-off corners take about 15 each, at the same time.  ot-run gives
+# every container the job's limit as its own --memory: one that needs more is killed (rc 137), named in RESULT.json, and the host is not touched.
+COLUMN_PEAKS_GB = {"col_h9_r0_p6__t1__pv082a7609": (47.6, "cgroup, epyc7 prd-s2eco-dp_col_h9_r0_p6__t1__pv082a7609-2896536"),
+                   "col_h10_r0_p4__t1__pvd8c0565f": (43.2, "cgroup, epyc7 prd-s2eco-dp_col_h10_r0_p4__t1__pvd8c0565f-2904892"),
+                   "col_h10_r2__t1__clac068e56": (42.0, "router log"),
+                   "col_h9_r2__t1__clce45cab5__pvf390b1f5": (40.2, "router log, epyc9"),
+                   "col_h9_r0_p4__t1__clcb2fbfe8__pvec137455": (40.0, "router log")}
+
+
+def column_floor_gb():
+    return 5 * math.ceil(1.25 * max(gb for gb, _ in COLUMN_PEAKS_GB.values()) / 5)
+
+
+def is_column(name):
+    """an S81 column block by its unit name, with or without the export prefix dp_"""
+    return re.match(r"(?:dp_)?col_h\d+_r\d+(?:_p\d+)?__t\d+(?:__|$)", str(name)) is not None
+
+
+def ask_floor_gb(phase, db_bytes=None, on=None, column=False):
     """the memory ask floor in GiB of one job: phase "whole" (insert to sign-off), "route" or "signoff"; db_bytes None = unknown size"""
+    if column:
+        return column_floor_gb()
     if phase == "route" and (ROUTE_FLOOR_ON if on is None else on) and db_bytes is not None:
         for upto, gb in ROUTE_FLOOR_GB:
             if db_bytes <= upto:
@@ -1069,7 +1090,7 @@ def check_ask_floor(limit_gb, floor_gb=HOLD_ECO_ASK_FLOOR_GB, environ=None):
         print("hold_eco_internal_run: ASK-FLOOR override: ask %.0f GiB < %d GiB, reason: %s" % (limit_gb, floor_gb, why), flush=True)
         return None
     if floor_gb != HOLD_ECO_ASK_FLOOR_GB:
-        return ("hold_eco_internal_run: refusing, this job's memory limit is %.1f GiB, below the floor of %d GiB of a route job on a database of this size.  Resubmit with "
+        return ("hold_eco_internal_run: refusing, this job's memory limit is %.1f GiB, below the floor of %d GiB for this class of job.  Resubmit with "
                 "ot-run --mem %d (GiB), or set OT_HEI_ALLOW_SMALL_ASK='<reason>'" % (limit_gb, floor_gb, floor_gb))
     return ("hold_eco_internal_run: refusing, this job's memory limit is %.1f GiB; the hold-ECO route peaks at 83-92 GiB (class ask %d GiB, "
             "MEM-ASK-1224) and a 60 GB ask was killed by earlyoom at 82.9 GiB.  Resubmit with ot-run --mem %d (GiB), or set "
@@ -1351,7 +1372,8 @@ def main(argv=None):
     if not a.dry_run:
         phase = "route" if a.stop_after_route else "signoff" if a.signoff_only else "whole"
         dbs = [f for f in (Path(a.base) / "6_final.odb", Path(a.base) / "5_route.odb") if f.is_file()]
-        refuse = check_ask_floor(own_memory_limit_gb(), ask_floor_gb(phase, dbs[0].stat().st_size if dbs else None))
+        refuse = check_ask_floor(own_memory_limit_gb(), ask_floor_gb(phase, dbs[0].stat().st_size if dbs else None,
+                                                                       column=is_column(a.name)))
         if refuse:
             raise SystemExit(refuse)
     if not 1 <= a.release_end_iter <= 22:

@@ -10,7 +10,12 @@ output bit.  `yosys -p "read_verilog OUT.sv; prep -top record32_rewrite; sat -ve
 OLD.json / NEW_SRC.json: yosys `synth -flatten -noabc -nofsm; write_json` of the two sources (same port names).
 --receipt: the bound_record_graph.py record of the generated netlist made from NEW_SRC (its fanout copies of a register
 are all paired with the one original register, its input copies read the original input bit, its reset leaves read
-the original reset bit); the miter then proves the EMITTED netlist against the original source."""
+the original reset bit); the miter then proves the EMITTED netlist against the original source.
+--derived PORT=MODULE.OUT(IN:SRC,...) (S81-RTL-MAIN 12-25; repeatable): NEW has an input PORT that the original does not have.  It is not free: the
+miter drives it from an instance of the combinational MODULE (its input IN = the original's port SRC, its output OUT), so NEW is
+proved under exactly the binding its parent builds.  Read MODULE's file together with OUT.sv.
+--next SEL?PN:PORT (repeatable): NEW's extra outputs SEL and PN announce the next value of the state-held output PORT; the miter checks
+(SEL ? PN : PORT) == next(PORT) of the ORIGINAL for every state and input."""
 import json, re, sys
 from pathlib import Path
 
@@ -68,7 +73,7 @@ def nxt(c, pre):
     return d
 
 
-def build(old, new_src, receipt=None):
+def build(old, new_src, receipt=None, derived=(), nextv=()):
     """-> (verilog text, comparisons, free bits)"""
     oc = {n: c for n, c in old['cells'].items() if c['type'] != '$scopeinfo'}
     nc = {n: c for n, c in new_src['cells'].items() if c['type'] != '$scopeinfo'}
@@ -93,7 +98,10 @@ def build(old, new_src, receipt=None):
         assert (a and a[1]) == (b and b[1]), ('reset kind differs', n, off[o]['type'], nff[n]['type'])
     for p, v in old['ports'].items():
         assert p in new_src['ports'] and len(new_src['ports'][p]['bits']) == len(v['bits']) and new_src['ports'][p]['direction'] == v['direction'], p
-    assert set(old['ports']) == set(new_src['ports'])
+    extra = {d[0] for d in derived}
+    announced = {x for n in nextv for x in n[:2]}
+    assert all(new_src['ports'][p]['direction'] == 'output' for p in announced)
+    assert set(old['ports']) | extra | announced == set(new_src['ports']) and not (extra | announced) & set(old['ports'])
     state = {c['connections']['Q'][0] for c in off.values()}
     inputs = {b for v in old['ports'].values() if v['direction'] == 'input' for b in v['bits'] if isinstance(b, int)}
     var = sorted(state | inputs); vid = {b: i for i, b in enumerate(var)}
@@ -102,13 +110,24 @@ def build(old, new_src, receipt=None):
     # new-source bit -> old bit, for inputs
     in_map = {}
     for p, v in new_src['ports'].items():
-        if v['direction'] == 'input':
+        if p in extra:
+            for i, nb in enumerate(v['bits']):
+                if isinstance(nb, int):
+                    in_map[nb] = ('drv_' + p, i)
+        elif v['direction'] == 'input':
             for nb, ob in zip(v['bits'], old['ports'][p]['bits']):
                 if isinstance(nb, int):
                     in_map[nb] = ob
     bad = []
+    for port, mod, pout, conns in derived:
+        lines.append(f'wire [{len(new_src["ports"][port]["bits"]) - 1}:0] drv_{port};')
+        lines.append(f'{mod} u_derived_{port}(' + ','.join(f'.{i}({{' + ','.join(bn('o', b) for b in reversed(old['ports'][src]['bits'])) + '})' for i, src in conns)
+                     + f',.{pout}(drv_{port}));')
+
+    def ref(ob):
+        return f'{ob[0]}[{ob[1]}]' if isinstance(ob, tuple) else f'v[{vid[ob]}]'
     if receipt is None:
-        alias = {nb: f'v[{vid[ob]}]' for nb, ob in in_map.items()}
+        alias = {nb: ref(ob) for nb, ob in in_map.items()}
         for n, c in nff.items():
             alias[c['connections']['Q'][0]] = f"v[{vid[off[pair[n]]['connections']['Q'][0]]}]"
         emit(lines, nc, new_src['ports'], 'n', alias)
@@ -121,9 +140,9 @@ def build(old, new_src, receipt=None):
         for p, v in nports.items():
             if v['direction'] == 'input' and p not in ('source_copies', 'rst_leaf'):
                 gin.update(b for b in v['bits'] if isinstance(b, int))
-        alias = {b: f'v[{vid[in_map[b]]}]' for b in gin}
+        alias = {b: ref(in_map[b]) for b in gin}
         for cp in receipt['input_copies']:
-            alias[cp['copy_bit']] = f"v[{vid[in_map[cp['original_bit']]]}]"
+            alias[cp['copy_bit']] = ref(in_map[cp['original_bit']])
         for leaf in receipt['reset_leaves']:
             alias[leaf['bit']] = f"v[{vid[in_map[leaf['original_reset_bit']]]}]"
         seen = set()
@@ -140,6 +159,11 @@ def build(old, new_src, receipt=None):
         if v['direction'] == 'output':
             assert len(v['bits']) == len(nports[p]['bits'])
             bad += ['(' + bn('o', x) + ' ^ ' + bn('n', y) + ')' for x, y in zip(v['bits'], nports[p]['bits'])]
+    byq = {c['connections']['Q'][0]: c for c in off.values()}
+    for sel, pn, port in nextv:
+        sb = nports[sel]['bits'][0]
+        for x, y in zip(nports[pn]['bits'], old['ports'][port]['bits']):
+            bad.append(f"(({bn('n', sb)}?{bn('n', x)}:{bn('o', y)}) ^ " + nxt(dict(byq[y], connections={k: v for k, v in byq[y]['connections'].items() if k != 'R'}), 'o') + ')')
     lines.append('assign bad=|{' + ','.join(bad) + '};'); lines.append('endmodule')
     return '\n'.join(lines) + '\n', len(bad), len(var)
 
@@ -148,7 +172,19 @@ def main(argv):
     old = json.loads(Path(argv[1]).read_text())['modules'][argv[2]]
     new = json.loads(Path(argv[3]).read_text())['modules'][argv[4]]
     receipt = json.loads(Path(argv[argv.index('--receipt') + 1]).read_text()) if '--receipt' in argv else None
-    text, n, k = build(old, new, receipt)
+    derived, nextv = [], []
+    for i, a in enumerate(argv):
+        if a == '--derived':
+            m = re.fullmatch(r'(\w+)=(\w+)\.(\w+)\((\w+:\w+(?:,\w+:\w+)*)\)', argv[i + 1])
+            if not m:
+                raise SystemExit('--derived PORT=MODULE.OUT(IN:SRC,...)')
+            derived.append((m[1], m[2], m[3], [tuple(c.split(':')) for c in m[4].split(',')]))
+        elif a == '--next':
+            m = re.fullmatch(r'(\w+)\?(\w+):(\w+)', argv[i + 1])
+            if not m:
+                raise SystemExit('--next SEL?PN:PORT')
+            nextv.append(m.groups())
+    text, n, k = build(old, new, receipt, derived, nextv)
     Path(argv[5]).write_text(text)
     print('Rewrite transition comparisons', n, 'arbitrary binary input/state bits', k, 'emitted netlist' if receipt else 'source')
     return 0
