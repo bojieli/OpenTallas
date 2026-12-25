@@ -228,5 +228,12 @@
    "QLIM": 65536,
    "LRST": 64
   }
+ },
+ "token_lock": {
+  "inst": "host__qkd_hr_core_guard",
+  "kv_flush": "u_native__kv_flush",
+  "done": "u_native__result_done",
+  "fault": "u_native__result_fault",
+  "cause": "u_native__result_cause"
  }
 }

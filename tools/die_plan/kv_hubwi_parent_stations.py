@@ -479,6 +479,32 @@ def reset_glue(out, g):
     return out, decl, cells, [dict(kind="reset_glue", inst=inst, cell="u_kvrg", params=g["params"], clk=clk)]
 
 
+# ---- KV-SIGN 12-25: token lock (qkd_hubwi_token_lock) in front of the token endpoint's result inputs --------------------------------
+def token_lock(out, g):
+    """while kv_flush is set a finished result reaches the signed endpoint as an unfinished fault; every other pin stays as it is"""
+    if not g:
+        return out, [], [], []
+    inst = g["inst"]
+    if inst not in core_insts(out):
+        raise GenError(f"token_lock {inst}: no such core instance in the parent")
+    want = {"done": 1, "fault": 1, "cause": 4}
+    mod, a, conns = core_conns(out, core_insts(out), inst)
+    old = {}
+    for k in ("kv_flush", *want):
+        m = conns.get(g[k])
+        if m is None or not m.group(2).strip():
+            raise GenError(f"token_lock {inst}.{g[k]}: not connected")
+        old[k] = m.group(2).strip()
+    for k in sorted(want, key=lambda k: -conns[g[k]].start(2)):       # last edit first: the offsets before it stay valid
+        m = conns[g[k]]
+        out = out[:a + m.start(2)] + f"kvtl_{k}" + out[a + m.end(2):]
+    decl = ["  wire kvtl_done;", "  wire kvtl_fault;", "  wire [3:0] kvtl_cause;"]
+    cells = ["  // KV-SIGN: no token leaves as finished once the KV die has stopped on a fault",
+             f"  qkd_hubwi_token_lock u_kvtl (.kv_flush({old['kv_flush']} ), .result_done_i({old['done']} ), .result_fault_i({old['fault']} ), "
+             f".result_cause_i({old['cause']} ), .result_done_o(kvtl_done), .result_fault_o(kvtl_fault), .result_cause_o(kvtl_cause));"]
+    return out, decl, cells, [dict(kind="token_lock", inst=inst, module=mod, cell="u_kvtl", nets=old, cycles=0)]
+
+
 # ---- KV-RTL 12-08: register stages on credit / valid-only bundles --------------------------------------------------
 CHAN_MOD = """// KV-RTL: D register ranks on a (valid, data) beat; valid ranks reset, data enable-free
 module kvhw_vp #(parameter integer W = 1, parameter integer D = 1) (
@@ -915,18 +941,19 @@ def generate_text(src, wrappers, spec):
     out, rdecl, rcells, rrows = reset_relays(out, load, spec.get("reset_relays", []))
     out, gdecl, gcells, grows = reset_glue(out, spec.get("reset_glue"))
     rdecl, rcells, rrows = rdecl + gdecl, rcells + gcells, rrows + grows
+    out, tdecl, tcells, trows = token_lock(out, spec.get("token_lock"))
     out, cdecl, ccells, crows = channels(out, load, spec.get("channels", []))
     nst = sum(r["kind"] == "station" for r in rows)
     nlk = sum(r["kind"] == "latch" for r in rows)
     nis = sum(r["kind"] == "input_station" for r in rows)
     mods = MODS + ("".join(fmods) + FIFO_MOD if frows else "") + (RELAY_MOD if rrows else "") + (CHAN_MOD if crows else "")
     # declarations go before the first use (module body start), cells before endmodule
-    if fdecl or rdecl or cdecl:
+    if fdecl or rdecl or cdecl or tdecl:
         at = out.index("\n  wire ") + 1
-        out = out[:at] + "  // KVT-HUBWI stage / relay nets\n" + "\n".join(fdecl + rdecl + cdecl) + "\n" + out[at:]
+        out = out[:at] + "  // KVT-HUBWI stage / relay nets\n" + "\n".join(fdecl + rdecl + tdecl + cdecl) + "\n" + out[at:]
     end = out.rindex("endmodule")
     out = (out[:end] + f"{MARK} {len(rows)} ports ({nst} stationed, {nlk} latched, {nis} input-stationed)\n"
-           + "\n".join(decl + cells + fcells + rcells + ccells) + "\n" + out[end:])
+           + "\n".join(decl + cells + fcells + rcells + tcells + ccells) + "\n" + out[end:])
     nrows = []
     if spec.get("net_reset_relays"):
         out, nrows = net_reset_relays(out, spec["net_reset_relays"])
@@ -941,7 +968,7 @@ def generate_text(src, wrappers, spec):
         out = out[:end] + "\n".join(gcells) + "\n" + out[end:]
         mods += SETTLE_MOD
     out = out.rstrip("\n") + "\n" + mods
-    rows = rows + frows + rrows + crows + nrows + grows
+    rows = rows + frows + rrows + trows + crows + nrows + grows
     rec = dict(schema="kv-hubwi.parent_stations.v1", spec=spec,
                source_sha256=hashlib.sha256(src.encode()).hexdigest(),
                parent_sha256=hashlib.sha256(out.encode()).hexdigest(), rows=rows,

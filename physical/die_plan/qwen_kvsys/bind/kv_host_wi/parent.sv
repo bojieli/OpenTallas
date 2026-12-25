@@ -101,6 +101,9 @@ module qkd_host_root_admission_obsx_bo1_c45 #(
   wire kvrg_start_ok;
   wire kvrg_drain_timeout;
   wire kvrg_image_ready_raw;
+  wire kvtl_done;
+  wire kvtl_fault;
+  wire [3:0] kvtl_cause;
   wire [5:0] host_upstream_quiet;
   output d2d_boot_begin;
   wire d2d_boot_begin;
@@ -10605,11 +10608,11 @@ module qkd_host_root_admission_obsx_bo1_c45 #(
     .u_native__request_token(kvhw_st_qkd_hr_core_guard__u_native__request_token),
     .u_native__request_trace(kvhw_st_qkd_hr_core_guard__u_native__request_trace),
     .u_native__request_v(kvhw_st_qkd_hr_core_guard__u_native__request_v),
-    .u_native__result_cause(\g_mu.native_result_cause ),
+    .u_native__result_cause(kvtl_cause),
     .u_native__result_cr(kvhw_st_qkd_hr_core_guard__u_native__result_cr),
     .u_native__result_cycles(\g_mu.native_result_cycles ),
-    .u_native__result_done(\g_mu.native_result_done ),
-    .u_native__result_fault(\g_mu.native_result_fault ),
+    .u_native__result_done(kvtl_done),
+    .u_native__result_fault(kvtl_fault),
     .u_native__result_gen(\g_mu.native_result_gen ),
     .u_native__result_tag(\g_mu.native_result_tag ),
     .u_native__result_token(\g_mu.native_result_token ),
@@ -12177,6 +12180,8 @@ module qkd_host_root_admission_obsx_bo1_c45 #(
   kvhw_rflop u_kvhw_fl_boot_go_2 (.clk(ck_csr), .arst_n(kvhw_rr_link_rst_n_raw), .d(kvhw_fl_boot_go_m1), .q(boot_go));
   // KV-SIGN: reset counter, admission gate, link-up mask, quiet wait and boot image gate around the signed core
   (* keep = "true" *) qkd_hubwi_rst_glue #(.HOLD(512), .LMASK(512), .LRST(64), .QLIM(65536), .QUIET(1024)) u_kvrg (.clk(ck_csr), .por_n(kvhw_rr_host_rst_n_comb), .core_link_rst_n(kvrg_core_link_rst_n), .core_die_rst_n(kvrg_core_die_rst_n), .link_up(link_up), .tx_v(phy_tx_v), .rx_v(phy_rx_v_w | phy_rx_v_e), .link_rst_n(kvhw_rr_link_rst_n_raw), .die_rst_n(kvhw_rr_die_rst_n_raw), .start_ok(kvrg_start_ok), .core_link_up(kvrg_core_link_up), .drain_timeout(kvrg_drain_timeout), .image_ready_i(kvrg_image_ready_raw), .image_ready_o(boot_image_ready));
+  // KV-SIGN: no token leaves as finished once the KV die has stopped on a fault
+  qkd_hubwi_token_lock u_kvtl (.kv_flush(native_kv_flush ), .result_done_i(\g_mu.native_result_done ), .result_fault_i(\g_mu.native_result_fault ), .result_cause_i(\g_mu.native_result_cause ), .result_done_o(kvtl_done), .result_fault_o(kvtl_fault), .result_cause_o(kvtl_cause));
 endmodule
 
 // KV-HR-DEEPCLK: D reset-less register stages (boundary station, +D cycles declared in parent_stations.json)
