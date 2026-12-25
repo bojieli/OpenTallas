@@ -107609,3 +107609,4 @@ intel3: ot-disk-autoprune.service
 - OPS-LANE 02:06 PST trend: intel3 scratch2 93103 MB.
 - 2026-12-25 02:07 PST FLEET hourly host table (threads running/cap, free threads, load, avail mem):  Launch unpinned or on the hosts with free threads (epyc13, epyc8, epyc10) first.
 - 2026-12-25 02:07 PST HOST-DOWN epyc10 since 12-25 10:06 UTC: timeout
+- 2026-12-25 02:07 PST DIED [S81-RTL-MAIN] ot-run oth-ubuntu-514440-1798193258 on civil-redfish: rc=4 after 11 s, ended 10:07:44, log /srv/opentallas-scratch2/claude/S81-RTL-MAIN/pt.out, cmd: --mem 4 --threads 1 --hosts epyc10 --dir /srv/opentallas-scratch2/claude/S81-RTL-MAIN/wt -- bash /srv/opentallas-scratch2/claude/S81-RTL-MAI | class=NO-PATTERN cause=ot-run: io pressure full avg60: epyc10 8.2 %
