@@ -105210,3 +105210,4 @@ intel3: ok
   Expected end: unknown. Scoped steps take minutes; plan_gate_pre is the unknown (my two v5b binds are 63 min in it, no TAPNAME/TAPOFF line yet). Pool should cut TAPOFF. Will post first PRE-TIME lines.
   coll_regen: not yet checked (no standalone command found by the fork); I am looking in tools/die_plan/bind.py. After rc=0: private spec (11 keys, DO_NOT_COUNT), 2_4 floorplan, free-site gate, io.tcl coinciding pins, hook v2, placement. LEF su8_rst3 pin to db3f2140 being checked before launch.
   c9cmp GRT at congestion iter 7/10, 0 overflow so far (not yet the final phase-2 report). v4 cbn_q00 in post-TT-repair steps.
+- OPS-LANE 17:23 PST trend: intel3 scratch2 171989 MB.
