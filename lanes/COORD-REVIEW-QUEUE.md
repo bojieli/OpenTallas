@@ -86022,3 +86022,4 @@ intel3: oth-ubuntu-3542211-1798214467.scope
 - 2026-12-25 12:28 PST DIED [SVC-RTL] ot-run otrun-ubuntu-292581 on ubuntu: rc=78 after 8 s, ended 12:28:47, log /tmp/claude-1000/s/119614727096/scratchpad/h2/run_rsc4.out, cmd: --hosts epyc10 --mem 7 --threads 8 --disk 5 --dir /srv/opentallas-scratch2/claude/SVC-RTL/h2_topt/jobs -- env KS='6 7 8' bash /srv/opentalla | class=NOT-RUN cause=NOT-RUN SETUP: NOT-RUN SETUP missing input /srv/opentallas-scratch2/claude/SVC-RTL/h2_topt/rsr/half10s.sh
 - 2026-12-25 12:30 PST ALERT [AUTO-CLEAN -> FLEET-OPS-R, COORD] intel2: the cleanup timer has not completed a pass for 263 min (limit 90 min): check `systemctl --user status ot-auto-clean.timer` on intel2
 - 2026-12-25 12:30 PST FLEET epyc14 scratch2 free 89 GB (< 150): fleet floor alarm
+- OPS-LANE 12:30 PST trend: intel3 scratch2 151294 MB.
