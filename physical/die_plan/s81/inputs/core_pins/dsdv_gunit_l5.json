@@ -1,7 +1,7 @@
 {
 "module": "dsdv_gunit_l5",
 "lef": "physical/ref_tile/dsdv_gunit_l5/views/dsdv_gunit_l5/dsdv_gunit_l5.lef",
-"source": "S81-P9-HC 10-23 from LEF physical/ref_tile/dsdv_gunit_l5/views/dsdv_gunit_l5/dsdv_gunit_l5.lef (largest non-M1 rect centre, CORE-KS rule); OWNER DECISION 8 10-24: 279 constant pins dropped (inputs/const_pins_dropped.json)",
+"source": "S81-P9-HC 10-23 from LEF physical/ref_tile/dsdv_gunit_l5/views/dsdv_gunit_l5/dsdv_gunit_l5.lef (largest non-M1 rect centre, CORE-KS rule; pin set and centres checked equal to view LEF a46bb109ba38 on 2026-12-25); OWNER DECISION 8 10-24: 279 constant pins dropped (inputs/const_pins_dropped.json)",
 "pinhash": "28b356957308",
 "pins": [
 {
