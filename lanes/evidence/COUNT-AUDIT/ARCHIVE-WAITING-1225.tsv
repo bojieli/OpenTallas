@@ -1,0 +1,4 @@
+# COUNT 12-25 (COORD order): units whose proofs are complete and which lack only an archive row or room on agidock. Every line needs the user's word, because it is a write on agidock.
+# entered only after COUNT has checked record, db sha, DRC, lint and simulation; named by COORD as next, NOT complete yet: kv3_pv_v7, hroot, qkd_ahub, io_cor
+die	unit	stage_gained	db_sha256	db_GB	missing	db_already_on_agidock	record	effect_simulated
+QC	slw_st_a_v2__clf4365a62	signed, timing+DRC proven	3ab144f93a889d671a24d30a7ada523dfa7be479c5e0588c5a4bf2753487e0c6	1.07	index row with sign-off record (present row says no record yet)	yes	evidence/QC-SIGN-A/slw_st_a_v2__clf4365a62__3ab144f93a88/signoff.json (2f2be2ff25ae)	signed +1, proven +1
