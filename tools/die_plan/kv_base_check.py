@@ -68,9 +68,10 @@ def static_errors(tree, base):
 
 
 def elastic_uses(ab, plan):
-    uses = [f"asbuilt {k}" for k in ("defines", "lib_defines") if re.search(rf"\b{ELASTIC}\b", json.dumps(ab.get(k)))]
+    # no word boundary in front: -DOT_KV_PV_ELASTIC is a definition too
+    uses = [f"asbuilt {k}" for k in ("defines", "lib_defines") if re.search(rf"{ELASTIC}\b", json.dumps(ab.get(k)))]
     return uses + [f"type {t}" for t, d in (plan.get("partition_types") or {}).items()
-                   if re.search(rf"\b{ELASTIC}\b", json.dumps(d.get("verilog_defines")))]
+                   if re.search(rf"{ELASTIC}\b", json.dumps(d.get("verilog_defines")))]
 
 
 def receipt_errors(table, base, reference):
