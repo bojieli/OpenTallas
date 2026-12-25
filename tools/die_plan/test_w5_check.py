@@ -9,7 +9,7 @@ spec.loader.exec_module(W)
 
 
 def make(lanes_clock_landing=None, rows=None, probe=None, classify=None, validate=(), unknown=(), die_relays=None, solved=None,
-         setup_raises=None, tde_raises=False, plan_lanes_err=None, probe_error=None):
+         setup_raises=None, tde_raises=False, plan_lanes_err=None, probe_error=None, broken=()):
     """-> (M, plan_path, ab_path).  Default = a clean plan: two lanes, sidecar rows sum to the plan's clock_landing."""
     raw = {"lanes": [{"id": "L1"}, {"id": "L2"}], "partitions": [{"name": "p1"}, {"name": "p2"}],
            "latency": {"lanes": {"L1": {"clock_landing": 2}, "L2": {"clock_landing": 0}}}, "reset": {"release": "wavefront"}}
@@ -41,6 +41,12 @@ def make(lanes_clock_landing=None, rows=None, probe=None, classify=None, validat
     M = dict(F=F, BD=BD, RT_=RT_, S_=S_, SV_=S_, G_=G_, die_plan_dir=d, mkdtemp=lambda: d,
              bundle_depth_check=types.SimpleNamespace(gate=lambda r: []), view_define_check=types.SimpleNamespace(gate=lambda r, a, t: []),
              tde=types.SimpleNamespace(bind_check=tde))
+    def boom(*a, **k): raise SystemExit("gate refused to start")
+    if "bundle" in broken: M["bundle_depth_check"] = types.SimpleNamespace(gate=boom)
+    if "view" in broken: M["view_define_check"] = types.SimpleNamespace(gate=boom)
+    if "anchor" in broken: G_.check_reset_anchors = boom
+    if "probe" in broken: F.probe_type = boom
+    if "relays" in broken: RT_.wf_solve = boom
     return M, os.path.join(d, "plan.json"), ab
 
 
@@ -48,7 +54,7 @@ def run(types_=(), **kw):
     M, plan, ab = make(**kw)
     lines = []
     bad, errs, notcov = W.collect(plan, ab, "/tree", list(types_), M, out=lines.append)
-    rc = W.verdict(bad, errs, 2, out=lines.append) if bad is not None else 1
+    rc = W.verdict(bad, errs, notcov, 2, out=lines.append) if bad is not None else 1
     return rc, bad, errs, notcov, lines
 
 
@@ -107,8 +113,47 @@ def test_die_relays_declaring_another_parent_than_solved_fails():
 
 
 def test_check_that_cannot_run_is_listed_not_counted_as_pass():
-    rc, _, errs, notcov, _ = run(tde_raises=True)
-    assert any(n.startswith("tde.bind_check") and "no module named tde" in n for n in notcov), notcov
+    for what, name in (("bundle", "bundle_depth_check"), ("view", "view_define_check"), ("anchor", "reset_anchor T"), ("probe", "landing probe T"), ("relays", "die_relays")):
+        rc, bad, errs, notcov, lines = run(types_=["T"], broken=(what,), die_relays={"r1": {"parent": "A"}})
+        assert (bad, errs) == ([], []) and any(n.startswith(name) and "gate refused" in n for n in notcov), (what, notcov)
+        assert rc == 1 and lines[-1].startswith("FAIL ") and "checks not run 1" in lines[-1], (what, rc, lines[-1])
+
+
+def test_a_plan_without_die_relays_needs_no_reset_solve():
+    rc, _, _, notcov, _ = run(broken=("relays",))
+    assert (rc, notcov) == (0, []), notcov
+
+
+def test_tde_alone_may_be_missing_and_the_pass_line_says_so():
+    rc, _, errs, notcov, lines = run(tde_raises=True)
+    assert len(notcov) == 1 and notcov[0].startswith("tde.bind_check") and "no module named tde" in notcov[0], notcov
+    assert rc == 0 and lines[-1].startswith("PASS ") and "tde.bind_check" in lines[-1], lines
+    assert run(tde_raises=True, broken=("view",))[0] == 1
+
+
+def test_ctrl_c_is_not_a_check_result():
+    M, plan, ab = make()
+    def stop(*a): raise KeyboardInterrupt
+    M["view_define_check"] = types.SimpleNamespace(gate=stop)
+    try:
+        W.collect(plan, ab, "/tree", [], M, out=lambda *_: None)
+    except KeyboardInterrupt:
+        return
+    raise AssertionError("KeyboardInterrupt was swallowed")
+
+
+def test_a_type_name_is_never_taken_for_the_rt():
+    assert W.split_args([]) == ("current", [])
+    assert W.split_args(["24c4bd2075e6", "T1", ""]) == ("24c4bd2075e6", ["T1"])
+    assert W.split_args(["hd_lep0N", "T2"]) == ("current", ["hd_lep0N", "T2"])
+
+
+def test_main_without_the_rt_returns_2():
+    W.RT_BASE, keep = "/nonexistent/rt", W.RT_BASE
+    try:
+        assert W.main(["p", "a", "t"]) == 2
+    finally:
+        W.RT_BASE = keep
 
 
 def test_main_usage_returns_2():
