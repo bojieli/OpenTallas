@@ -1,0 +1,1 @@
+- 2026-12-24 20:28 PST DONE [KV-HGI] ot-run oth-ubuntu-2468831-1798172741 on outgoing-giraffe: rc=0 after 190 s, ended 04:28:42, log /srv/opentallas-scratch2/claude/KV-HGI-WIDE/kit8/spec_v8c/gen.live.log, cmd: --mem 16 --threads 2 --dir /srv/opentallas-scratch2/claude/KV-HGI-WIDE/kit8/v8c --hosts epyc8 --stage /srv/opentallas-scratch2/claude/KV-HGI
