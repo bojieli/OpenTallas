@@ -105518,3 +105518,4 @@ epyc10: ok
 epyc13: ok
 epyc14: ok
 intel3: ok
+- 2026-12-24 18:26 PST [PLACE-S81-LEAF watch] LIVE
