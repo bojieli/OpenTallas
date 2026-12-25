@@ -9,6 +9,7 @@ module tb;
  qfd_dv_s8_rp1 #(.NW(NW),.VREG(`VREG)) d(.ck(ck),.rst_n(rst_n),.cmd_q(cmd_q),.chd_q(chd_q),.tw_we(tw_we),.tw_kind(tw_kind),.tw_addr(tw_addr),.tw_data(tw_data),
    .ctl_cmd(cc_d),.ctl_chd(ch_d),.vtw_we(vw_d),.vtw_kind(vk_d),.vtw_addr(va_d),.vtw_data(vd_d),.fault(f_d),.w519_cp({NW{1'b0}}),.w518_cp({NW{1'b0}}));
  reg [1023:0] p_vd; reg [23:0] p_va; reg [1:0] p_vk; reg p_vw; // reference vtw one cycle earlier
+ reg [51:0] w1_in, w1_dly; reg [551:0] p1_ref_d; reg [550:0] p2_ref_d; integer err_bus=0;
  integer cyc=0, err_ctl=0, err_vtw=0, wcnt=0, armc=0, mixc=0, i, seed;
  reg [1023:0] x1; 
  task rnd; begin
@@ -21,7 +22,7 @@ module tb;
    endcase
    for (i=0;i<1038;i=i+1) chd_q[i]=$urandom;
    chd_q[519]=($urandom%4)!=0; chd_q[518]=($urandom%4)!=0; chd_q[514:512]=($urandom%3==0)? chd_q[514:512] : 3'd0;
-   tw_we=($urandom%3)==0; tw_kind=$urandom; tw_addr=$urandom; for(i=0;i<1024;i=i+32) tw_data[i+:32]=$urandom;
+   w1_in={$urandom,$urandom}; tw_we=($urandom%3)==0; tw_kind=$urandom; tw_addr=$urandom; for(i=0;i<1024;i=i+32) tw_data[i+:32]=$urandom;
  end endtask
  always @(posedge ck) begin : chk
    if (rst_n) begin
@@ -35,6 +36,13 @@ module tb;
      if (r.rp_w) wcnt<=wcnt+1;
      if (r.rp_arm) armc<=armc+1;
      if (vw_r) mixc<=mixc+1;
+     // packed p1/p2 station inputs: vtw bits from rp1 + w1_* (from u_ctl, delayed by the bind row D=1 when VREG)
+     if (`VREG) begin
+       if (cyc>4 && ({vd_d[475:0],va_d,w1_dly}!==p1_ref_d || {vw_d,vk_d,vd_d[1023:476]}!==p2_ref_d)) err_bus<=err_bus+1;
+     end else begin
+       if ({vd_d[475:0],va_d,w1_in}!=={vd_r[475:0],va_r,w1_in}) err_bus<=err_bus+1;
+     end
+     p1_ref_d<={vd_r[475:0],va_r,w1_in}; p2_ref_d<={vw_r,vk_r,vd_r[1023:476]}; w1_dly<=w1_in;
      p_vd<=vd_r; p_va<=va_r; p_vk<=vk_r; p_vw<=vw_r;
    end
  end
@@ -44,7 +52,7 @@ module tb;
    repeat(4) @(negedge ck); rst_n=1;
    repeat(20000) begin @(negedge ck); rnd; end
    @(negedge ck);
-   $display("RP1REG VREG=%0d cycles=%0d err_ctl=%0d err_vtw=%0d rp_w_cycles=%0d arm_cycles=%0d vtw_we_cycles=%0d %s", `VREG, cyc, err_ctl, err_vtw, wcnt, armc, mixc, (err_ctl==0&&err_vtw==0&&wcnt>50)?"PASS":"FAIL");
+   $display("RP1REG VREG=%0d cycles=%0d err_ctl=%0d err_vtw=%0d err_bus=%0d rp_w_cycles=%0d arm_cycles=%0d vtw_we_cycles=%0d %s", `VREG, cyc, err_ctl, err_vtw, err_bus, wcnt, armc, mixc, (err_ctl==0&&err_vtw==0&&err_bus==0&&wcnt>50)?"PASS":"FAIL");
    $finish;
  end
 endmodule
