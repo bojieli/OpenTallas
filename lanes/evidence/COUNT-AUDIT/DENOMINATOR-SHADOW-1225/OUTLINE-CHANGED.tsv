@@ -1,0 +1,37 @@
+# SHADOW. counted units whose outline in the new plan differs from the measured db outline (basis db) or, without one on file, from the counted plan
+die	unit	stage1	signed	basis	old_w	old_h	new_w	new_h
+S81	dsdv_slice_c1x_C__t10	no	no	counted plan	1442.88	1226.88	2350.08	1918.08
+S81	dsdv_slice_c1x_C__t3	no	no	counted plan	1494.72	1226.88	2004.48	1641.6
+S81	dsdv_slice_c1x_C__t4	no	no	counted plan	1494.72	1226.88	2099.52	2064.96
+S81	dsdv_slice_c1x_C__t5	no	no	counted plan	1442.88	1226.88	3110.4	1961.28
+S81	dsdv_slice_c1x_C__t7	no	no	counted plan	1442.88	1226.88	2419.2	1330.56
+S81	dsdv_slice_c1x_C__t8	no	no	counted plan	1546.56	1226.88	1702.08	1667.52
+S81	dsdv_slice_c1x_C__t9	no	no	counted plan	1546.56	1226.88	2479.68	1658.88
+S81	dsdv_slice_c3x_C__t1	no	no	counted plan	1442.88	1226.88	2652.48	1604.92
+S81	dsdv_slice_iq_C__t1	no	no	counted plan	1442.88	1226.88	3248.64	1503.36
+S81	dsdv_slice_kv512_C__t1	no	no	counted plan	1442.88	1278.72	3153.6	1918.08
+S81	dsdv_slice_lepe_mu_C__t1	no	no	counted plan	1494.72	1226.88	1762.56	2004.48
+S81	dsdv_slice_lepw_mu_C__t1	no	no	counted plan	1512.0	1226.88	2332.8	1589.76
+S81	ot_s81sl_kv_leaf__t2	no	no	counted plan	4682.88	2125.44	9650.88	2125.44
+S81	svc_hi_dsdv_svc_pvso_entry__t1	no	no	counted plan	1123.2	2877.12	1520.64	3386.88
+S81	svc_hi_dsdv_svc_pvso_entry__t1_rs	yes	no	counted plan	388.8	2877.12	691.2	2877.12
+S81	svc_hi_dsdv_svc_pvso_entry__t2	no	no	counted plan	1010.88	2911.68	1391.04	3542.4
+S81	svc_hi_dsdv_svc_rs__t1	no	no	counted plan	898.56	2911.68	1667.52	3758.4
+S81	svc_hi_dsdv_svc_rs__t3	yes	no	counted plan	1123.2	2747.52	1425.6	2747.52
+S81	svc_hi_dsdv_svc_rs__t4_att	yes	no	counted plan	907.2	2747.52	1356.48	2747.52
+S81	svc_hi_dsdv_svc_rs__t5	no	no	counted plan	406.08	2877.12	1097.28	3551.04
+S81	svc_hi_dsdv_svc_rs__t6	no	no	counted plan	855.36	2911.68	1166.4	3888.0
+S81	svc_hi_dsdv_svc_rs__t6_rs	no	no	counted plan	656.64	2911.68	967.68	3430.08
+S81	svc_lo_dsdv_svc_rs__t1	no	no	counted plan	1512.0	2980.8	3438.72	4285.44
+S81	svc_lo_dsdv_svc_rs__t2	no	no	counted plan	1512.0	2980.8	2954.88	4268.16
+S81	svc_lo_dsdv_svc_rs__t3	no	no	counted plan	1512.0	2980.8	2479.68	4294.08
+S81	svc_lo_dsdv_svc_rs__t4	no	no	counted plan	1512.0	2980.8	2661.12	4164.48
+S81	svc_lo_dsdv_svc_rs__t5	no	no	counted plan	1512.0	2946.24	2738.88	4294.08
+S81	svc_lo_dsdv_svc_rs__t6	no	no	counted plan	1512.0	2980.8	3075.84	3922.56
+S81	svc_lo_dsdv_svc_rs__t7	no	no	counted plan	1512.0	2946.24	2661.12	4164.48
+S81	svc_lo_dsdv_svc_rs_w__t1	no	no	counted plan	1512.0	2946.24	2505.6	3792.96
+HEAD	hd_lep0N	yes	no	db	1071.36	1408.32	1209.6	1667.52
+KV	kv3_hub_Eo	yes	no	db	1278.72	1676.16	3818.88	1676.16
+KV	kv3_io_ft	yes	yes	db	1200.96	1036.8	3741.12	1036.8
+KV	kv3_io_ft_v1	yes	yes	db	1278.72	1036.8	3818.88	1036.8
+KV	kv3_sys_c	yes	no	db	2160.0	1036.8	4320.0	1036.8

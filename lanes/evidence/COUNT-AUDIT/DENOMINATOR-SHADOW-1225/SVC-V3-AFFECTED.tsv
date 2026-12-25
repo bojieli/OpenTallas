@@ -1,0 +1,26 @@
+# SHADOW. counted S81 units of the service family (SVC-RTL branch fleet/svc-stage-set-1224, base 30df59d5709a, not final, no head commit). Affected only when bound again with the stage defines
+unit	stage1	signed	counted_odb_sha256
+svc_hi_dsdv_svc_pvso_entry__t1	no	no	
+svc_hi_dsdv_svc_pvso_entry__t1_rs	yes	no	1c00e338d43e57ba487423b84fc1dd968dcff0901264662fec0a79f429170e0e
+svc_hi_dsdv_svc_pvso_entry__t2	no	no	
+svc_hi_dsdv_svc_pvso_entry__t2_rs	yes	no	6b205ef77aeeb49da746f2cc50be3560607ee18f29734192f2063434817c34dd
+svc_hi_dsdv_svc_rs__t1	no	no	
+svc_hi_dsdv_svc_rs__t1_rs	yes	no	a7a7a8716e1eb2bcfca4e3e61103b365ab1d2a7c70b69a021f829d8240829dc9
+svc_hi_dsdv_svc_rs__t2	yes	no	b3c8238d200069406e02626f357da1b33531a611819c7cd628cb7175ebe3fd3b
+svc_hi_dsdv_svc_rs__t2_att	yes	no	225750b3054b4b631066d4c2b089105e75d231ccb4ea3bde823abfe8847f80e3
+svc_hi_dsdv_svc_rs__t3	yes	no	c3b6bbacc3eca9fc8696758c9c87f02ad8255524d2da222533824635bd9c46d9
+svc_hi_dsdv_svc_rs__t3_rs	yes	no	0c1a5dd5adc3d9ec7696064a17d9857e92fbd515fca3cb59ae62c0dd3d8ac056
+svc_hi_dsdv_svc_rs__t4	yes	no	2660cd9b54cdd579d7a85c96d522d2b255f363f2d171401f683a5e8dede004d8
+svc_hi_dsdv_svc_rs__t4_att	yes	no	dcd80fe36653cca493dfd4d63045e60806a497918189ba1b38d3b85d932ec3d8
+svc_hi_dsdv_svc_rs__t5	no	no	
+svc_hi_dsdv_svc_rs__t5_att	yes	no	76e72b9d6a3fe3b3fa997e3e8bef8fc6386b7f9c24b5cdcd2b3c639f53df8eb6
+svc_hi_dsdv_svc_rs__t6	no	no	
+svc_hi_dsdv_svc_rs__t6_rs	no	no	
+svc_lo_dsdv_svc_rs__t1	no	no	
+svc_lo_dsdv_svc_rs__t2	no	no	
+svc_lo_dsdv_svc_rs__t3	no	no	
+svc_lo_dsdv_svc_rs__t4	no	no	
+svc_lo_dsdv_svc_rs__t5	no	no	
+svc_lo_dsdv_svc_rs__t6	no	no	
+svc_lo_dsdv_svc_rs__t7	no	no	
+svc_lo_dsdv_svc_rs_w__t1	no	no	

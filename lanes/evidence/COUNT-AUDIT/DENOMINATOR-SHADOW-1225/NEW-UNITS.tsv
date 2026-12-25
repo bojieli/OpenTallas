@@ -1,0 +1,162 @@
+# SHADOW, not published, not a count input. Units of the new plans that are not among the 878 counted units (hard PHY IP and coll_ucie left out)
+die	unit	kind	width_um	height_um	routed_today	complete_today	new_plan_sha12
+S81	phy_bridge__2	HBM PHY bridge	1702.08	432.0	no layout confirmed	no	fbf1019b2e98
+S81	phy_bridge__4	HBM PHY bridge	552.96	432.0	no layout confirmed	no	fbf1019b2e98
+S81	phy_bridge__6	HBM PHY bridge	552.96	432.0	no layout confirmed	no	fbf1019b2e98
+S81	phy_bridge__8_12	HBM PHY bridge	4717.44	432.0	no layout confirmed	no	fbf1019b2e98
+S81	phy_bridge__eng	HBM PHY bridge	1486.08	552.96	no layout confirmed	no	fbf1019b2e98
+S81	street_stn__007b807f	street station	475.2	155.52	no layout confirmed	no	fbf1019b2e98
+S81	street_stn__00a69fe8	street station	4069.44	725.76	no layout confirmed	no	fbf1019b2e98
+S81	street_stn__02f3f9d1	street station	1399.68	43.2	no layout confirmed	no	fbf1019b2e98
+S81	street_stn__0383b193	street station	138.24	51.84	no layout confirmed	no	fbf1019b2e98
+S81	street_stn__03b0e4be	street station	371.52	2695.68	no layout confirmed	no	fbf1019b2e98
+S81	street_stn__0532c0e5	street station	639.36	656.64	no layout confirmed	no	fbf1019b2e98
+S81	street_stn__06376a76	street station	1149.12	1546.56	no layout confirmed	no	fbf1019b2e98
+S81	street_stn__07eb59f1	street station	362.88	293.76	no layout confirmed	no	fbf1019b2e98
+S81	street_stn__09a629cf	street station	2756.16	1244.16	no layout confirmed	no	fbf1019b2e98
+S81	street_stn__0df25096	street station	1175.04	328.32	no layout confirmed	no	fbf1019b2e98
+S81	street_stn__106cbf78	street station	362.88	2924.72	no layout confirmed	no	fbf1019b2e98
+S81	street_stn__152a4927	street station	578.88	578.88	no layout confirmed	no	fbf1019b2e98
+S81	street_stn__157f36a6	street station	1114.56	1114.56	no layout confirmed	no	fbf1019b2e98
+S81	street_stn__19c10f66	street station	1555.2	302.4	no layout confirmed	no	fbf1019b2e98
+S81	street_stn__1b8c7b57	street station	1391.04	181.44	no layout confirmed	no	fbf1019b2e98
+S81	street_stn__218e201e	street station	544.32	432.0	no layout confirmed	no	fbf1019b2e98
+S81	street_stn__21be239d	street station	2851.2	1244.16	no layout confirmed	no	fbf1019b2e98
+S81	street_stn__2206b4ad	street station	1097.28	1287.36	no layout confirmed	no	fbf1019b2e98
+S81	street_stn__2217ce85	street station	1296.0	1244.16	no layout confirmed	no	fbf1019b2e98
+S81	street_stn__24df1828	street station	1874.88	406.08	no layout confirmed	no	fbf1019b2e98
+S81	street_stn__24e78dbf	street station	959.04	794.88	no layout confirmed	no	fbf1019b2e98
+S81	street_stn__255423b2	street station	1296.0	1192.32	no layout confirmed	no	fbf1019b2e98
+S81	street_stn__2745fa0a	street station	864.0	976.32	no layout confirmed	no	fbf1019b2e98
+S81	street_stn__29f506b3	street station	2695.68	1140.48	no layout confirmed	no	fbf1019b2e98
+S81	street_stn__2bb032ff	street station	4190.4	1226.88	no layout confirmed	no	fbf1019b2e98
+S81	street_stn__2c2052d2	street station	1296.0	397.44	no layout confirmed	no	fbf1019b2e98
+S81	street_stn__2f16ab5d	street station	1062.72	406.08	no layout confirmed	no	fbf1019b2e98
+S81	street_stn__30192a5f	street station	3611.52	552.96	no layout confirmed	no	fbf1019b2e98
+S81	street_stn__30a11ee3	street station	1131.84	1434.24	no layout confirmed	no	fbf1019b2e98
+S81	street_stn__324feca5	street station	354.24	2920.32	no layout confirmed	no	fbf1019b2e98
+S81	street_stn__329d8e82	street station	2851.2	1244.16	no layout confirmed	no	fbf1019b2e98
+S81	street_stn__33c48843	street station	699.84	2160.0	no layout confirmed	no	fbf1019b2e98
+S81	street_stn__37da367d	street station	388.8	907.2	no layout confirmed	no	fbf1019b2e98
+S81	street_stn__39403c9b	street station	1028.16	263.6	no layout confirmed	no	fbf1019b2e98
+S81	street_stn__3a6d52d2	street station	665.28	1287.36	no layout confirmed	no	fbf1019b2e98
+S81	street_stn__3cf831fc	street station	1054.08	1244.16	no layout confirmed	no	fbf1019b2e98
+S81	street_stn__3e46508d	street station	190.08	2505.6	no layout confirmed	no	fbf1019b2e98
+S81	street_stn__40973da3	street station	846.72	457.92	no layout confirmed	no	fbf1019b2e98
+S81	street_stn__4197159b	street station	1339.2	1175.04	no layout confirmed	no	fbf1019b2e98
+S81	street_stn__4326db64	street station	691.2	164.16	no layout confirmed	no	fbf1019b2e98
+S81	street_stn__43aa895a	street station	665.28	2004.48	no layout confirmed	no	fbf1019b2e98
+S81	street_stn__43f7f0ea	street station	993.6	570.24	no layout confirmed	no	fbf1019b2e98
+S81	street_stn__4671e6d7	street station	1753.92	1045.44	no layout confirmed	no	fbf1019b2e98
+S81	street_stn__494741c4	street station	1002.24	155.52	no layout confirmed	no	fbf1019b2e98
+S81	street_stn__4cbd2a29	street station	3620.16	451.4	no layout confirmed	no	fbf1019b2e98
+S81	street_stn__52a84e5d	street station	1434.24	397.44	no layout confirmed	no	fbf1019b2e98
+S81	street_stn__531cc6a3	street station	7568.64	207.36	no layout confirmed	no	fbf1019b2e98
+S81	street_stn__53e53e6b	street station	1529.28	397.44	no layout confirmed	no	fbf1019b2e98
+S81	street_stn__5408495f	street station	1028.16	777.6	no layout confirmed	no	fbf1019b2e98
+S81	street_stn__5503549c	street station	362.88	3706.56	no layout confirmed	no	fbf1019b2e98
+S81	street_stn__56387a44	street station	267.84	1166.4	no layout confirmed	no	fbf1019b2e98
+S81	street_stn__5711555c	street station	432.0	2488.32	no layout confirmed	no	fbf1019b2e98
+S81	street_stn__573491e4	street station	354.24	1952.64	no layout confirmed	no	fbf1019b2e98
+S81	street_stn__5a12339d	street station	1451.52	1170.8	no layout confirmed	no	fbf1019b2e98
+S81	street_stn__5c1c912c	street station	2756.16	656.64	no layout confirmed	no	fbf1019b2e98
+S81	street_stn__5c58a7ff	street station	639.36	864.0	no layout confirmed	no	fbf1019b2e98
+S81	street_stn__5d09414e	street station	2842.56	1244.16	no layout confirmed	no	fbf1019b2e98
+S81	street_stn__5e2276ba	street station	432.0	276.48	no layout confirmed	no	fbf1019b2e98
+S81	street_stn__641f4bd4	street station	2695.68	1244.16	no layout confirmed	no	fbf1019b2e98
+S81	street_stn__6b2b6e9d	street station	2488.32	207.36	no layout confirmed	no	fbf1019b2e98
+S81	street_stn__6ea3a37f	street station	336.96	3045.68	no layout confirmed	no	fbf1019b2e98
+S81	street_stn__6ffb6cb4	street station	1892.16	1114.56	no layout confirmed	no	fbf1019b2e98
+S81	street_stn__70a56a0a	street station	1408.32	432.0	no layout confirmed	no	fbf1019b2e98
+S81	street_stn__72581664	street station	630.72	345.6	no layout confirmed	no	fbf1019b2e98
+S81	street_stn__727b27bf	street station	336.96	3870.72	no layout confirmed	no	fbf1019b2e98
+S81	street_stn__7356b26e	street station	1175.04	673.92	no layout confirmed	no	fbf1019b2e98
+S81	street_stn__7428f3db	street station	319.68	3045.68	no layout confirmed	no	fbf1019b2e98
+S81	street_stn__757ca151	street station	881.28	1157.76	no layout confirmed	no	fbf1019b2e98
+S81	street_stn__76f9596e	street station	1244.16	1244.16	no layout confirmed	no	fbf1019b2e98
+S81	street_stn__7e8efa18	street station	1451.52	656.64	no layout confirmed	no	fbf1019b2e98
+S81	street_stn__80088d82	street station	1157.76	1244.16	no layout confirmed	no	fbf1019b2e98
+S81	street_stn__82d8f166	street station	371.52	2652.48	no layout confirmed	no	fbf1019b2e98
+S81	street_stn__836156a6	street station	1244.16	2004.48	no layout confirmed	no	fbf1019b2e98
+S81	street_stn__84b11b04	street station	2471.04	622.08	no layout confirmed	no	fbf1019b2e98
+S81	street_stn__85013a28	street station	691.2	2367.36	no layout confirmed	no	fbf1019b2e98
+S81	street_stn__880c9d97	street station	190.08	1995.84	no layout confirmed	no	fbf1019b2e98
+S81	street_stn__8a6d9591	street station	570.24	820.8	no layout confirmed	no	fbf1019b2e98
+S81	street_stn__8bcf2be7	street station	336.96	3088.88	no layout confirmed	no	fbf1019b2e98
+S81	street_stn__8c8b8a24	street station	336.96	1270.08	no layout confirmed	no	fbf1019b2e98
+S81	street_stn__8c928ae7	street station	371.52	1684.8	no layout confirmed	no	fbf1019b2e98
+S81	street_stn__8fa1376a	street station	4017.6	181.44	no layout confirmed	no	fbf1019b2e98
+S81	street_stn__969c6a1a	street station	5823.36	570.24	no layout confirmed	no	fbf1019b2e98
+S81	street_stn__97308d9c	street station	475.2	1382.4	no layout confirmed	no	fbf1019b2e98
+S81	street_stn__98b301d0	street station	1296.0	527.04	no layout confirmed	no	fbf1019b2e98
+S81	street_stn__9b3ed398	street station	1615.68	397.44	no layout confirmed	no	fbf1019b2e98
+S81	street_stn__9dd71d7f	street station	190.08	2505.6	no layout confirmed	no	fbf1019b2e98
+S81	street_stn__9df648e7	street station	1529.28	673.92	no layout confirmed	no	fbf1019b2e98
+S81	street_stn__9eb42bf6	street station	1555.2	250.56	no layout confirmed	no	fbf1019b2e98
+S81	street_stn__9f0ee47a	street station	354.24	319.68	no layout confirmed	no	fbf1019b2e98
+S81	street_stn__a0457250	street station	1123.2	2099.52	no layout confirmed	no	fbf1019b2e98
+S81	street_stn__a05cbfd3	street station	1313.28	207.36	no layout confirmed	no	fbf1019b2e98
+S81	street_stn__a1261b44	street station	2972.16	319.68	no layout confirmed	no	fbf1019b2e98
+S81	street_stn__a36d1102	street station	432.0	2617.92	no layout confirmed	no	fbf1019b2e98
+S81	street_stn__a5c8d980	street station	699.84	2894.4	no layout confirmed	no	fbf1019b2e98
+S81	street_stn__a8ed399b	street station	354.24	1952.64	no layout confirmed	no	fbf1019b2e98
+S81	street_stn__a9b69163	street station	483.84	872.64	no layout confirmed	no	fbf1019b2e98
+S81	street_stn__aa66af4d	street station	803.52	1114.56	no layout confirmed	no	fbf1019b2e98
+S81	street_stn__b54467f8	street station	1209.6	1572.48	no layout confirmed	no	fbf1019b2e98
+S81	street_stn__b6413e5f	street station	336.96	5184.0	no layout confirmed	no	fbf1019b2e98
+S81	street_stn__b756b0b9	street station	725.76	1425.6	no layout confirmed	no	fbf1019b2e98
+S81	street_stn__b86211a8	street station	1287.36	120.96	no layout confirmed	no	fbf1019b2e98
+S81	street_stn__b9fb93d3	street station	362.88	2881.52	no layout confirmed	no	fbf1019b2e98
+S81	street_stn__bb43fbfd	street station	1589.76	155.52	no layout confirmed	no	fbf1019b2e98
+S81	street_stn__bcf8714b	street station	976.32	561.76	no layout confirmed	no	fbf1019b2e98
+S81	street_stn__bd89fb24	street station	7568.64	25.92	no layout confirmed	no	fbf1019b2e98
+S81	street_stn__be6bbc60	street station	596.16	155.52	no layout confirmed	no	fbf1019b2e98
+S81	street_stn__c3ba6bb5	street station	552.96	561.6	no layout confirmed	no	fbf1019b2e98
+S81	street_stn__c4d0bb9e	street station	984.96	1995.84	no layout confirmed	no	fbf1019b2e98
+S81	street_stn__c51e12ef	street station	345.6	1244.16	no layout confirmed	no	fbf1019b2e98
+S81	street_stn__c6b3b138	street station	2246.4	1287.36	no layout confirmed	no	fbf1019b2e98
+S81	street_stn__c87b1b93	street station	336.96	2877.12	no layout confirmed	no	fbf1019b2e98
+S81	street_stn__c9d96157	street station	915.84	967.68	no layout confirmed	no	fbf1019b2e98
+S81	street_stn__cc361078	street station	172.8	1814.4	no layout confirmed	no	fbf1019b2e98
+S81	street_stn__d1cd2df9	street station	1486.08	414.72	no layout confirmed	no	fbf1019b2e98
+S81	street_stn__d518e559	street station	1028.16	1097.28	no layout confirmed	no	fbf1019b2e98
+S81	street_stn__d70963b8	street station	336.96	3827.52	no layout confirmed	no	fbf1019b2e98
+S81	street_stn__dcfe76f2	street station	336.96	3088.88	no layout confirmed	no	fbf1019b2e98
+S81	street_stn__de4ba55c	street station	354.24	2877.12	no layout confirmed	no	fbf1019b2e98
+S81	street_stn__dfacbe73	street station	354.24	2920.32	no layout confirmed	no	fbf1019b2e98
+S81	street_stn__e27c4014	street station	483.84	457.92	no layout confirmed	no	fbf1019b2e98
+S81	street_stn__e3634dea	street station	2039.04	1028.16	no layout confirmed	no	fbf1019b2e98
+S81	street_stn__e44f9163	street station	976.32	475.2	no layout confirmed	no	fbf1019b2e98
+S81	street_stn__ed0b4611	street station	362.88	3663.36	no layout confirmed	no	fbf1019b2e98
+S81	street_stn__ee0b2d2c	street station	5572.8	432.0	no layout confirmed	no	fbf1019b2e98
+S81	street_stn__ef5fc9a1	street station	259.2	1313.28	no layout confirmed	no	fbf1019b2e98
+S81	street_stn__efae4eaf	street station	673.92	1313.28	no layout confirmed	no	fbf1019b2e98
+S81	street_stn__f01b6245	street station	354.24	864.0	no layout confirmed	no	fbf1019b2e98
+S81	street_stn__f0411698	street station	2185.92	570.24	no layout confirmed	no	fbf1019b2e98
+S81	street_stn__f1528511	street station	864.0	1728.0	no layout confirmed	no	fbf1019b2e98
+S81	street_stn__f77f5eeb	street station	596.16	164.16	no layout confirmed	no	fbf1019b2e98
+S81	street_stn__f969df61	street station	1028.16	501.12	no layout confirmed	no	fbf1019b2e98
+S81	street_stn__fb4b93b6	street station	881.28	1520.64	no layout confirmed	no	fbf1019b2e98
+S81	street_stn__fe71330b	street station	768.96	1175.04	no layout confirmed	no	fbf1019b2e98
+KV	kv3_bb_hg_EN_0__1	KV bridge	3818.88	760.32	no layout confirmed	no	2680cfe30e46
+KV	kv3_bb_hg_ES_3__2	KV bridge	3818.88	259.2	no layout confirmed	no	2680cfe30e46
+KV	kv3_bb_hg_ES_4__3	KV bridge	3818.88	760.32	no layout confirmed	no	2680cfe30e46
+KV	kv3_bb_hg_WN_0__1	KV bridge	3818.88	760.32	no layout confirmed	no	2680cfe30e46
+KV	kv3_bb_hg_WS_3__2	KV bridge	3818.88	259.2	yes	no	2680cfe30e46
+KV	kv3_bb_hg_WS_4__3	KV bridge	3818.88	760.32	yes	no	2680cfe30e46
+KV	kv3_bb_hgi_EN_0__1	KV bridge	1270.08	760.32	no layout confirmed	no	2680cfe30e46
+KV	kv3_bb_hgi_WN_0__1	KV bridge	1252.8	760.32	yes	no	2680cfe30e46
+KV	kv3_bb_pc_EN_0__1	KV bridge	1140.48	760.32	yes	no	2680cfe30e46
+KV	kv3_bb_pc_ES_3__2	KV bridge	1140.48	259.2	yes	no	2680cfe30e46
+KV	kv3_bb_pc_ES_4__3	KV bridge	1140.48	760.32	yes	no	2680cfe30e46
+KV	kv3_bb_pc_WN_0__1	KV bridge	1140.48	760.32	yes	no	2680cfe30e46
+KV	kv3_bb_pc_WS_3__2	KV bridge	1140.48	259.2	yes	no	2680cfe30e46
+KV	kv3_bb_pc_WS_4__3	KV bridge	1140.48	760.32	yes	no	2680cfe30e46
+KV	kv3_bb_phy_EN_0__1	KV bridge	17.28	760.32	yes	yes	2680cfe30e46
+KV	kv3_bb_phy_ES_3__2	KV bridge	17.28	259.2	yes	yes	2680cfe30e46
+KV	kv3_bb_phy_ES_4__3	KV bridge	17.28	760.32	yes	yes	2680cfe30e46
+KV	kv3_bb_phy_WN_0__1	KV bridge	17.28	760.32	yes	yes	2680cfe30e46
+KV	kv3_bb_phy_WS_3__2	KV bridge	17.28	259.2	yes	yes	2680cfe30e46
+KV	kv3_bb_phy_WS_4__3	KV bridge	17.28	760.32	yes	yes	2680cfe30e46
+KV	kv3_bb_pv_S_3e__pv_S_2e	KV bridge	2151.36	259.2	yes	no	2680cfe30e46
+KV	kv3_bb_pv_S_4e__pv_S_3e	KV bridge	2142.72	760.32	yes	no	2680cfe30e46
