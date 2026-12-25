@@ -9,8 +9,10 @@
 //               A flit seen during the reset sets drain_timeout too; one lost in the PHY itself is seen only by the adapters.
 //               QUIET must exceed the link round trip.  It is an observation, not a handshake: a far end that pauses
 //               longer than QUIET and then sends into the reset is not protected (boot contract: stop and drain).
+//  HOLD and LMASK 2047: a status line without reset must be empty before the first block that reads it leaves reset.  Cautious need with the
+//  n30 lanes 711 cycles (line 256 + 455 between the regions); 512 does not cover it.
 module qkd_hubwi_rst_glue #(
-    parameter integer HOLD = 512, LMASK = 512, QUIET = 1024, QLIM = 65536, LRST = 64, NL = 2, MUT = 0
+    parameter integer HOLD = 2047, LMASK = 2047, QUIET = 1024, QLIM = 65536, LRST = 64, NL = 2, MUT = 0
 ) (
     input  wire          clk, por_n,
     input  wire          core_link_rst_n, core_die_rst_n,
