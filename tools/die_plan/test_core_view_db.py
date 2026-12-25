@@ -232,6 +232,25 @@ def test_a_pin_extended_over_its_own_wire_is_the_same_pin(tmp_path):
     assert ext_case(tmp_path, far, {"M4": [[3000, 1000, 3500, 1024]]}, {})     # real metal, but not connected to the pin
 
 
+def test_pin_and_wire_drawn_as_one_rectangle_is_the_same_pin(tmp_path):
+    """S81 ot_s81_cfg7_seq_bfp 117d2223, 12-25: a[0] is x 0-84 in the database and 0-569 in the view, with its wire up to 569"""
+    f = pin_view(tmp_path)
+    old = f.read_text()
+    assert old.count("RECT 1.000 1.000 1.300 1.024") == 1
+
+    def pins(rect, metal, pin=(1000, 1000, 1300, 1024)):
+        f.write_text(old.replace("RECT 1.000 1.000 1.300 1.024", "RECT " + rect))
+        return C.compare(f, dict(schema="opentallas.core_view_db.v1", block="core", size=[10000, 10000], macros_inside=0, cuts={}, metal={"M4": metal},
+                                 pins={"a": dict(use="SIGNAL", shapes=[["M4", *pin]])}))["pins"]
+    wire = [[1200, 1000, 1800, 1024]]
+    assert pins("1.000 1.000 1.800 1.024", wire) == []
+    assert pins("1.000 1.000 1.821 1.024", wire)                    # ce0[0]: 21 nm longer than the wire
+    assert pins("1.000 1.000 1.800 1.024", [])                      # no wire there
+    assert pins("1.000 1.000 1.800 1.024", [[1400, 1000, 1800, 1024]])       # a gap: the far wire is another one
+    assert pins("1.000 1.000 1.800 1.034", wire)                    # wider than the metal
+    assert pins("2.000 1.000 2.800 1.024", [[1900, 1000, 2800, 1024]])       # real metal, but not on the pin
+
+
 def test_an_extension_longer_than_the_wire_is_cut_back_and_the_far_wire_blocked(tmp_path):
     """S81 rxsf ck, 12-25: the pin shape ran on over a 242 nm gap of the real wire"""
     f = pin_view(tmp_path)
