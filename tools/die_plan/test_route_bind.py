@@ -901,10 +901,14 @@ def test_the_digest_session_runs_inside_a_sealed_job(tmp_path, monkeypatch, cach
         seen.append(rc)
         log.write_text("")
         if not rc:
-            (kit / "out/digest.json").write_text(json.dumps(dict(schema="opentallas.route_digest.v2", equal=True)))
+            (kit / "out/digest.json").write_text(json.dumps(dict(schema="opentallas.route_digest.v2", equal=True, wire_form=form)))
         return rc
+    form = dict(seed={"nets": {}}, final={"nets": {}})
     d = RB.Session(kit / "out", "img", "docker", runner, 8).digest(seed, final, "a" * 64)
     assert d["equal"] and seen[-1] == 0 and (cache or seen == [0])
+    form = dict(seed={"nets": {}}, final=None)                # a digest that did not look at both databases is no digest
+    with pytest.raises(RuntimeError, match="wire form"):
+        RB.Session(kit / "out", "img", "docker", runner, 8).digest(seed, final, "a" * 64)
 
 
 def resume_kit(K, upto):

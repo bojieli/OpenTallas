@@ -500,3 +500,8 @@ def test_the_hold_eco_recount_runs_only_when_the_refill_ran():
     src = (HERE / "hold_eco_internal_run.py").read_text()
     i = src.rindex('obs_out = obstructions(out / "ins" / "route", "hei_routed.odb")')
     assert src[:i].rstrip().splitlines()[-1].strip().startswith("if n_removed:")
+
+
+def test_the_binding_code_sha_covers_every_file_of_the_digest():
+    """an iteration-0 result or a cached seed half of another wire_form.py must not be used again"""
+    assert set(RB.DIGEST_FILES) <= set(RB.TOOL_FILES) and "wire_form.py" in RB.DIGEST_FILES

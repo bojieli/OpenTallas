@@ -772,6 +772,8 @@ class Session:
         d = json.loads(out.read_text())
         if d.get("schema") != "opentallas.route_digest.v2" or not isinstance(d.get("equal"), bool):
             raise RuntimeError("geometry digest wrote no usable record (%s)" % out)
+        if any(not isinstance((d.get("wire_form") or {}).get(k), dict) for k in ("seed", "final")):
+            raise RuntimeError("geometry digest did not look at the wire form of both databases (%s)" % out)
         return d
 
     def check_drc(self, odb, tag, antenna=False, special=False):

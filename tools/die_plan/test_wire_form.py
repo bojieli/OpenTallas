@@ -66,6 +66,92 @@ def test_text_says_not_provable_and_no_rebuild():
     assert t.startswith("NOT PROVABLE") and "a/b after VIA45 on M4 read as M5 at [1, 2]" in t and "no rebuild" in t
 
 
+class Layer:
+    def __init__(self, n):
+        self.n = n
+
+    def getRoutingLevel(self):
+        return self.n
+
+    def getName(self):
+        return "M%d" % self.n
+
+
+class TechVia:
+    def __init__(self, lo):
+        self.lo = lo
+
+    def getBottomLayer(self):
+        return Layer(self.lo)
+
+    def getTopLayer(self):
+        return Layer(self.lo + 1)
+
+    def getName(self):
+        return "VIA%d%d" % (self.lo, self.lo + 1)
+
+
+class Decoder:
+    """dbWireDecoder over a list of (step, value)"""
+    PATH, JUNCTION, SHORT, VWIRE, POINT, POINT_EXT, VIA, TECH_VIA, RECT, ITERM, BTERM, RULE, END_DECODE, OTHER = range(14)
+
+    def begin(self, wire):
+        self.w = iter(wire + [(self.END_DECODE, None)])
+
+    def next(self):
+        k, self.v = next(self.w)
+        return k
+
+    getLayer = getPoint = getTechVia = getVia = lambda self: self.v
+
+
+class Odb:
+    dbWireDecoder = Decoder
+
+
+class Block:
+    """block, database, tech and nets in one"""
+    def __init__(self, wires):
+        self.wires = wires
+
+    getDb = getTech = lambda self: self
+
+    def findRoutingLayer(self, n):
+        return Layer(n)
+
+    def getNets(self):
+        class Net:
+            def __init__(self, n, w):
+                self.getName, self.getWire = (lambda: n), (lambda: w)
+        return [Net(n, w) for n, w in self.wires.items()]
+
+
+D = Decoder
+GOOD = [(D.PATH, Layer(5)), (D.ITERM, None), (D.POINT, (0, 0)), (D.POINT, (9, 0)), (D.TECH_VIA, TechVia(4)), (D.POINT, (9, 9))]
+BAD = [(D.PATH, Layer(6)), (D.POINT, (0, 0)), (D.VIA, TechVia(5)), (D.TECH_VIA, TechVia(4)), (D.POINT_EXT, (9, 9))]
+PATCH = [(D.JUNCTION, Layer(5)), (D.POINT, (0, 0)), (D.POINT, (9, 0)), (D.RECT, None)]
+
+
+def test_scan_counts_the_nets_and_names_net_layer_and_place():
+    r = W.scan(Odb, Block(dict(good=GOOD, none=None, bad=BAD, bad2=BAD, patch=PATCH)))
+    assert r["wires"] == 4 and r["nets"] == dict(wrong_layer=2, unread_patch=1)
+    assert [f["net"] for f in r["first"]] == ["bad", "bad2", "patch"]
+    assert r["first"][0] == dict(net="bad", findings=1, kind="wrong_layer", after_via="VIA45", layer="M4", read_as="M5", at=[0, 0])
+    r = W.scan(Odb, Block(dict(bad=BAD, bad2=BAD)), cap=1)
+    assert r["nets"]["wrong_layer"] == 2 and len(r["first"]) == 1         # the list is short, the count is not
+
+
+def test_scan_starts_again_with_each_piece():
+    """the layer of the first piece must not be used for the vias of the second"""
+    assert W.scan(Odb, Block(dict(n=GOOD + [(D.PATH, Layer(4)), (D.POINT, (9, 9)), (D.TECH_VIA, TechVia(4)), (D.POINT, (20, 9)), (D.PATH, Layer(6)),
+                                            (D.POINT, (0, 0)), (D.TECH_VIA, TechVia(6)), (D.POINT, (3, 0))])))["nets"]["wrong_layer"] == 0
+
+
+def test_scan_stops_on_a_wire_step_it_does_not_know():
+    with pytest.raises(ValueError, match="net n: wire step"):
+        W.scan(Odb, Block(dict(n=GOOD + [(D.OTHER, None)])))
+
+
 IMAGE = os.environ.get("OT_TEST_IMAGE", "openroad/orfs:asap7lock-ot6")
 MAKE = r'''
 import json, odb, random
