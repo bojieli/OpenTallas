@@ -462,7 +462,9 @@ def _one_truth_row(n, c, ev, bad):
     cls = [d.get(k) for k in ("class_a", "class_b", "class_c", "class_d", "class_e", "class_l", "real_candidates")]
     if not (all(_uint(v) for v in cls) and _uint(d.get("report_markers"))): bad(n, "a class count or report_markers is missing or not a count")
     if sum(cls) != d["report_markers"]: bad(n, "classes add up to %d, report_markers is %d (a truncated or inconsistent report)" % (sum(cls), d["report_markers"]))
-    if ps[0]["markers"] != d["report_markers"]: bad(n, "first pass has %d markers, report_markers is %d" % (ps[0]["markers"], d["report_markers"]))
+    so = lbx.get("shifted_only_undecided", 0)       # rows made for an all-grid-class marker (Min Step) that only a moved grid reported: counted in report_markers, not in pass 1
+    if not _uint(so): bad(n, "load_box.shifted_only_undecided is not a count")
+    if ps[0]["markers"] + so != d["report_markers"]: bad(n, "first pass has %d markers (+ %d moved-grid-only), report_markers is %d" % (ps[0]["markers"], so, d["report_markers"]))
     for k in ("real_before", "dismissed", "undecided_kept_real", "real_after"):
         if not _uint(lbx.get(k)): bad(n, "load_box.%s is missing or not a count" % k)
     if lbx["real_before"] - lbx["dismissed"] != lbx["real_after"] or lbx["undecided_kept_real"] > lbx["real_after"]:
