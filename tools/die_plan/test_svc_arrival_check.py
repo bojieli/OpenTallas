@@ -462,6 +462,8 @@ def test_unequal_seam_lanes_alone_do_not_stop_a_scoped_bind(monkeypatch, tmp_pat
         monkeypatch.setattr(C, "report", lambda *a, _w=word, **k: rep(_w))
         dec = C.bind_decision(tmp_path, TREE, "1" * 64, scoped=True, slices={9}, allow=False, trial=False)
         assert bool(dec["stop"]) is stops and dec["summary"]["open_die_obligation"]["torn_words"] == 1
+        named = [x for x in dec["logs"] if "SEAM NOT JUDGED" in x]
+        assert len(named) == (0 if stops else 1) and all(word in x and "1884" in x for x in named)      # by name, with its bit counts
 
 
 def test_scoped_trial_env_passes_with_marker(tmp_path, monkeypatch):

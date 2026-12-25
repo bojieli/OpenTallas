@@ -4,7 +4,10 @@ import json
 import sys
 from pathlib import Path
 
+import pytest
+
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "autopilot"))
 import gen_phys  # noqa: E402
 import schema as S  # noqa: E402
 import svc_arrival_check as C  # noqa: E402
@@ -61,7 +64,37 @@ def _phys(monkeypatch, tmp_path, meta):
 def test_write_phys_marks_the_kit_of_a_trial_bind(monkeypatch, tmp_path):
     m = _phys(monkeypatch, tmp_path, dict(do_not_count=dict(flag="--trial", findings=[WORD])))
     assert m.is_file() and WORD in m.read_text()
+    assert WORD in (m.parent / "DO_NOT_COUNT").read_text()                       # the name the hub's counter copy reads
 
 
 def test_write_phys_leaves_a_clean_kit_unmarked(monkeypatch, tmp_path):
-    assert not _phys(monkeypatch, tmp_path, dict()).exists()
+    m = _phys(monkeypatch, tmp_path, dict())
+    assert not m.exists() and not (m.parent / "DO_NOT_COUNT").exists()
+
+
+@pytest.mark.parametrize("marked", [True, False])
+@pytest.mark.parametrize("profile", ["minimal", "stage1"])
+def test_signoff_and_export_of_a_generated_kit(monkeypatch, tmp_path, marked, profile):
+    """the kit the generator just marked: sign-off never says SIGNED, and neither its own spool nor the export takes the record, although the
+    report lies OUTSIDE the kit; the same record from a clean kit is spooled (control)"""
+    import auto_export as A
+    import signoff as SO
+    kit = _phys(monkeypatch, tmp_path, dict(do_not_count=dict(flag="--trial", findings=[WORD])) if marked else dict()).parent
+    rec = {"corners": {}, "inputs": {"kit": str(kit)}}
+    SO.evaluate(rec)
+    assert ("plan_errors" in rec["checks"]) is marked
+    if marked:
+        assert rec["checks"]["plan_errors"]["verdict"] == "FAIL" and rec["verdict"] == "NOT SIGNED"
+    monkeypatch.setenv("OT_AUTO_EXPORT_SPOOL", str(tmp_path / "sp"))
+    so = tmp_path / "elsewhere" / "so" / "signoff.json"
+    so.parent.mkdir(parents=True)
+    # a record that claims to pass: the marker alone must hold it back
+    good = dict(name="x", generated="2026-12-25T10:00:00+00:00", host=None, inputs=dict(odb=None, kit=str(kit)),
+                checks=dict(setup_tt=dict(wns_ps=-1.0), hold_ff=dict(wns_ps=0.0)))
+    good.update(dict(profile="minimal", verdict="SIGNED") if profile == "minimal" else dict(profile=SO.STAGE1_PROFILE, tier="ROUTED", verdict="ROUTED"))
+    so.write_text(json.dumps(good))
+    assert (SO.auto_export_enqueue(so, good) is None) is marked
+    assert bool(A.plan_errors_defect(str(so))) is marked and bool(A.marker_defect(str(so), lift=[], rec=good)) is marked
+    if marked:
+        assert A.enqueue(str(so), die="s81") is None
+        assert WORD in (so.parent / "DO_NOT_COUNT").read_text()

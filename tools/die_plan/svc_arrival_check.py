@@ -722,6 +722,8 @@ def bind_decision(out, tree, plan_sha256, allow=None, scoped=False, slices=None,
     ob = res.get("open_die_obligation")
     if ob:
         logs.append(f"bind: SVC-ARRIVAL OPEN DIE OBLIGATION (scoped bind): {ob['torn_words']} words, {ob['misaligned_nodes']} nodes")
+        logs += [f"bind: SVC-ARRIVAL SEAM NOT JUDGED (a tear here did not stop this bind): {x}" for x in ob.get("findings") or []
+                 if x.startswith("SVC_TORN_WORD seam_")]      # COORD 12-25: listed by name until #1222 judges the P.V word apart
     return dict(summary=res, logs=logs, stop=list(res["stop"]))
 
 
