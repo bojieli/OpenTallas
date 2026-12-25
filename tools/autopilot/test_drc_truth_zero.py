@@ -65,12 +65,14 @@ def P(**kw):
 BAD0 = {
     "old format: empty passes": dict(passes=[]),
     "pass 1 without a grid": dict(passes=[dict(markers=0, shape_layers=2, shapes=9)]),
+    "pass 1 without a grid, no shapes either": dict(passes=[dict(markers=0)]),
     "origin of wrong length": dict(passes=P(origin=[0])),
     "string origin": dict(passes=P(origin=["0", "0"])),
     "zero step": dict(passes=P(step=[0, 570])),
     "negative step": dict(passes=P(step=[570, -1])),
     "bool origin": dict(passes=P(origin=[True, 0])),
-    "no shapes receipt": dict(passes=[{k: v for k, v in START.items() if k not in ("shape_layers", "shapes")}]),
+    "shape_layers without shapes": dict(passes=[{k: v for k, v in START.items() if k != "shapes"}]),
+    "shapes without shape_layers": dict(passes=[{k: v for k, v in START.items() if k != "shape_layers"}]),
     "zero shape layers": dict(passes=P(shape_layers=0, shapes=0)),
     "shapes fewer than layers": dict(passes=P(shapes=1)),
     "two passes at 0 markers": dict(passes=P() + P()),
@@ -96,3 +98,9 @@ def test_a_run_with_markers_keeps_every_old_check(tmp_path):
     doc = zero(SHA["u1"], [dict(markers=5)])
     doc.update(report_markers=5, class_d=5)
     assert units(lanes_of(tmp_path), doc, markers=5) == [] and "first pass" not in TM._TRUTH_SKIPPED[0][2] or True
+
+
+def test_a_log_without_shape_lines_still_proves_pass_1_by_its_grid(tmp_path):
+    """the real zero-violation check log may print no DRT-0033 lines: grid-only pass 1 is accepted, a grid-less one is not"""
+    grid_only = {k: v for k, v in START.items() if k not in ("shape_layers", "shapes")}
+    assert units(lanes_of(tmp_path), zero(SHA["u1"], [grid_only])) == ["u1"]

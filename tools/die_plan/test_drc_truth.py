@@ -1200,7 +1200,7 @@ def test_embedding_callers_drop_real_all_like_real_first():
 
 
 def test_zero_markers_record_pass_1_with_grid_and_shapes_else_no_pass(tmp_path, monkeypatch):
-    """COORD 12-24: a clean block (0 markers) runs no moved pass; passes[0] proves pass 1 ran on a gcell grid and loaded metal.  No grid / no metal -> passes stays empty (tally refuses)"""
+    """COORD 12-24: a clean block (0 markers) runs no moved pass; passes[0] proves pass 1 ran on a gcell grid and loaded metal.  No grid -> passes stays empty (tally refuses); shape counts only if the log prints them"""
     odb = tmp_path / "6_final.odb"
     odb.write_bytes(b"test")
     monkeypatch.setenv(T.LOAD_BOX_ENV, "1")
@@ -1209,7 +1209,8 @@ def test_zero_markers_record_pass_1_with_grid_and_shapes_else_no_pass(tmp_path, 
     lb = T.run(odb)["load_box"]
     assert lb["passes"] == [dict(origin=[0, 0], step=[570, 570], lines="origin + 7k*step - 2000 and + 2000", markers=0, shape_layers=2, shapes=746290)]
     monkeypatch.setattr(T.subprocess, "check_call", _fake_docker(tmp_path, {"c": ""}, [], [], shapes={"c": "[INFO] nothing loaded\n"}))
-    assert T.run(odb)["load_box"]["passes"][0].get("shape_layers") is None      # no loaded metal -> no shape receipt (the tally refuses)
+    p0 = T.run(odb)["load_box"]["passes"][0]
+    assert p0["origin"] == [0, 0] and "shape_layers" not in p0 and "shapes" not in p0      # no DRT-0033 lines -> pass 1 still recorded by its grid, without shape counts
     def nogrid(cmd, **kw):
         _fake_docker(tmp_path, {"c": ""}, [], [])(cmd, **kw)
         if kw.get("stdout") not in (None, T.subprocess.DEVNULL):
