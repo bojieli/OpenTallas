@@ -84628,3 +84628,4 @@ intel3: ok
 - 07:01 DIE-QC epyc14 scratch2 free 134 GB, falling 61 GB/h, floor ETA 1 h; exported 2004 tiles, region.odb deleted 1164
 - OPS-LANE 07:02 PST trend: epyc10 scratch2 138247 MB (floor 50 GB), epyc14 scratch2 135905 MB (floor 150 GB).
 - 2026-12-25 07:02 PST DIED [hub-coord] ot-run oth-ubuntu-487789-1798183846 on tolerant-swine: rc=1 after 27102 s, ended 07:02:24, log /srv/opentallas-scratch2/claude/hub-coord/lanes/evidence/OPEN-BOARD/S81-COL-1225/run/col_h9_r0_p6__t1__pv082a7609.route.log, cmd: --mem 100 --threads 16 --disk 40 --dir /srv/opentallas-scratch2/claude/S81-COL-WAVE/w/col_h9_r0_p6__t1__pv082a7609 --hosts intel3 -- env OT_ | class=DESIGN-FAIL cause=HEARTBEAT 1800s log=/srv/opentallas-scratch2/claude/S81-COL-WAVE/w/col_h9_r0_p6__t1__pv082a7609/kit/s2/eco/so.
+- OPS-LANE 07:03 PST trend: intel3 scratch2 149965 MB.
