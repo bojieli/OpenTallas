@@ -153,13 +153,28 @@ FANOUT_MAX = 64
 SPREAD_CORNERS = ("tt", "ff")
 CORNERS = ("tt", "ff")                 # the sign-off corners; "ss" may be added for information
 ALL_CORNERS = ("tt", "ff", "ss")
-MEMORY_MACROS_DIR = Path(os.environ.get("OT_MEMORY_MACROS_DIR") or Path(__file__).resolve().parents[2] / "physical" / "asap7_memory_macros_v2")
+MEMORY_MACROS_DIR = None   # TOOLFIX 12-24: not evaluated at import (a kit copy mounted at /work/signoff.py has only 2 parents: IndexError before any 5_x step); memory_macros_dir() resolves it when a macro directory is needed; a test may set it
+
+
+def memory_macros_dir():
+    """the shared memory-macro directory: MEMORY_MACROS_DIR when set (tests), else $OT_MEMORY_MACROS_DIR, else <repo>/physical/asap7_memory_macros_v2 when this file
+    sits at least three directories deep (rt/<sha>/tools/die_plan/signoff.py).  A standalone copy (kit /work/signoff.py) has no repo above it: the returned path
+    is the missing OT_MEMORY_MACROS_DIR placeholder, which _lib_search_roots reports as 'directory is missing' naming the variable (fail closed, never an IndexError)."""
+    if MEMORY_MACROS_DIR:
+        return Path(MEMORY_MACROS_DIR)
+    env = os.environ.get("OT_MEMORY_MACROS_DIR")
+    if env:
+        return Path(env)
+    par = Path(__file__).resolve().parents
+    if len(par) > 2:
+        return par[2] / "physical" / "asap7_memory_macros_v2"
+    return Path("/OT_MEMORY_MACROS_DIR-not-set") / "asap7_memory_macros_v2"
 
 
 def _lib_search_roots(kit=None, mem_dir=None, library_config=None):
     """([directories that can hold a macro liberty], reason or None): the shared memory-macro dir, the kit's macros/, and the dir of an explicit --library-config (+ its macros/).
     Reason set = the tool does not know where the macro libraries of this run live, so it cannot prove that none exists."""
-    roots = [Path(mem_dir) if mem_dir else MEMORY_MACROS_DIR]
+    roots = [Path(mem_dir) if mem_dir else memory_macros_dir()]
     known = False
     if kit and Path(kit).is_dir():
         roots.append(Path(kit) / "macros")
@@ -169,7 +184,7 @@ def _lib_search_roots(kit=None, mem_dir=None, library_config=None):
         roots += [c, c / "macros"]
         known = True
     if not roots[0].is_dir():       # COORD 12-24: an install without physical/asap7_memory_macros_v2 (a sparse rt) cannot say that no shared memory-macro liberty exists
-        return roots, f"cannot prove that no liberty exists: the shared memory-macro directory {roots[0]} is missing in this install"
+        return roots, f"cannot prove that no liberty exists: the shared memory-macro directory {roots[0]} is missing in this install (set OT_MEMORY_MACROS_DIR to the directory)"
     return roots, (None if known else "cannot prove that no liberty exists: the run names no readable kit or --library-config directory")
 
 
@@ -4164,7 +4179,7 @@ def hard_core_latency_contract(disc):
 def internal_core_guard_source(kit):
     """the typed INTERNAL_CORE endpoint census (physical/die_plan/hbm_arch_cores/internal_core_guard.py): next to this
     file, else in the repo, else the kit's staged copy (the file the kit's own face_guard_core.py ran)."""
-    for p in (HERE / "internal_core_guard.py", HERE.parents[1] / "physical/die_plan/hbm_arch_cores/internal_core_guard.py",
+    for p in (HERE / "internal_core_guard.py", REPO / "physical/die_plan/hbm_arch_cores/internal_core_guard.py",
               Path(kit) / "internal_core_guard.py"):
         if p.is_file():
             return p
