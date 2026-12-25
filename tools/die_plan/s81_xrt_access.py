@@ -168,7 +168,7 @@ def verify(kit):
 
 
 def verify_access(lines):
-    for name, position, size in [('clk', '103.6440 163.9200', '0.0480 0.4800'),
+    for name, position, size in [('clk', '103.6440 163.9200', '0.0240 0.4800'),
                                  (DATA, '103.7880 164.1180', '0.0240 0.0840')]:
         prefix = f'place_pin -pin_name {{{name}}} '
         expected = prefix + f'-layer M5 -location {{{position}}} -pin_size {{{size}}}'

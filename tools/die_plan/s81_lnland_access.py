@@ -122,7 +122,7 @@ def verify(kit, *, module=MODULE, both_faces=False):
     lines = (kit / 'io.tcl').read_text().splitlines()
     expected = []
     for clock, bus, cy, dy in faces(both_faces):
-        expected.append((clock, 56.172, cy / 1000, '0.0480 0.4800'))
+        expected.append((clock, 56.172, cy / 1000, '0.0240 0.4800'))
         expected.extend((f'{bus}[{bit}]', x / 1000, dy / 1000, '0.0240 0.0840')
                         for bit, (_, x) in MOVES_NM.items())
     for name, x, y, size in expected:
