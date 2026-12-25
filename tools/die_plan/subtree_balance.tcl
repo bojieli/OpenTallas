@@ -51,6 +51,10 @@ if {![info exists ::stb::n]} { set ::stb::n 0 }
 # the rck tree got no pads (spread 538 ps instead of 44).  OT_STB_CAP_PORTS_RE overrides the family (Tcl ARE).
 proc stb::capped_port {p} {
   if {[info exists ::env(OT_STB_CAP_PORTS_RE)] && $::env(OT_STB_CAP_PORTS_RE) ne ""} { return [regexp -- $::env(OT_STB_CAP_PORTS_RE) $p] }
+  return [stb::tap_port $p]
+}
+# the taps of the ONE tap clock (OT_TAP_PORT and its _<x><n> taps), independent of the OT_STB_CAP_PORTS_RE override
+proc stb::tap_port {p} {
   set base [expr {[info exists ::env(OT_TAP_PORT)] && $::env(OT_TAP_PORT) ne "" ? $::env(OT_TAP_PORT) : "clk"}]
   if {![regexp {^[A-Za-z0-9_]+$} $base]} { return [expr {$p eq $base}] }
   return [regexp -- "^${base}(_\[a-z\]+\[0-9\]+)?\$" $p]
@@ -283,6 +287,9 @@ proc stb::common_target {ports} {
       foreach c $cand {
         lassign $c cn cp cpar cx cy con
         if {$cpar != $par || $cn eq $n} continue
+        # STB-CLOCK-GUARD 12-25: a sink moves only between taps of the ONE tap clock; a sink of any other clock port (fclk_in_*) stays in its
+        # own tree.  Without it OT_STB_CAP_PORTS_RE with a ring clock in the family moved ring sinks onto clk (another clock domain).
+        if {$cp ne $p && !([stb::tap_port $cp] && [stb::tap_port $p])} continue
         set d [expr {(abs($cx - $sx) + abs($cy - $sy)) / $dbu}]
         if {$d < $bd} { set bd $d; set best $c }
       }
@@ -302,6 +309,16 @@ proc stb::common_target {ports} {
     set b [expr {$::stb::pertap ? [dict get $tp $p] : $tc}]
     if {$b eq ""} continue
     dict set out $p [expr {$b + [stb::off $p]}]
+  }
+  # STB-TAPS-EQUAL 12-25 (opt-in with OT_STB_COMMON=tap): OT_STB_TAPS_EQUAL=1 gives the clk taps one target (their latest in-family sink);
+  # OT_STB_FCLK_MIN_PS=<ps> raises every forwarded ring clock fclk_in_* to at least that insertion (ring data is launched one tree later).
+  if {$::stb::pertap && [info exists ::env(OT_STB_TAPS_EQUAL)] && $::env(OT_STB_TAPS_EQUAL) eq "1"} {
+    set eq ""
+    dict for {p t} $out { if {[stb::tap_port $p] && ($eq eq "" || $t > $eq)} { set eq $t } }
+    dict for {p t} $out { if {[stb::tap_port $p]} { dict set out $p $eq } }
+  }
+  if {$::stb::pertap && [info exists ::env(OT_STB_FCLK_MIN_PS)] && $::env(OT_STB_FCLK_MIN_PS) ne ""} {
+    dict for {p t} $out { if {[string match fclk_in_* $p] && $t < $::env(OT_STB_FCLK_MIN_PS)} { dict set out $p [expr {double($::env(OT_STB_FCLK_MIN_PS))}] } }
   }
   if {$::stb::pertap} {
     puts [format "OT_STB_COMMON per-tap targets over %d tap ports (max %.1f); outliers re-homed %d, kept %d" [llength $fam] $tc $moved $kept]

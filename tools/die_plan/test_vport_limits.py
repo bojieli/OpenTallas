@@ -182,6 +182,7 @@ def test_bind_hook_writes_both_bounds(monkeypatch):
     ctl = NS(module="ot_qwen_tp8_pv_wide_ctl_tbf", ytype="c", path="pvw_0", params={"FIRST_INPUT_AGE": "127"})
     ctx = NS(F=NS(cells=[port, ctl]), param_defaults={})
     monkeypatch.delenv("OT_KV_BOOT_WIDE", raising=False)
-    for dq, rt, want in ((None, None, dict(DQ=15, RT=95)), (104, 150, dict(DQ=104, RT=150))):
+    # since #1392 the hook names DQ only when it is not the RTL default 15
+    for dq, rt, want in ((None, None, dict(RT=95)), (104, 150, dict(DQ=104, RT=150))):
         _set(monkeypatch, dq, rt)
         assert _fresh("hook_probe", hook).regen(ctx)["params"]["vport_EN_0"] == want

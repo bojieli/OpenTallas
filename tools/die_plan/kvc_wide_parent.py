@@ -26,7 +26,7 @@ ATTN = "qkd_kvs_attn_r17.sv"
 PV = "ot_qwen_tp8_pv_wide_ctl_tbfw.sv"
 NARROW = "ot_qwen_tp8_pv_wide_ctl_tbf.sv"
 PV_SOURCE = Path(__file__).resolve().parents[2] / "rtl/hdc/nearhbm" / PV
-PV_SHA256 = "704bc1f6b34da08d17ec014426897b2c7128ffb6f36ad4557b5ea0bc0adc6bb3"
+PV_SHA256 = "197a0a426200f00a36809cfb9154a166e9109a0a533a6b1cc8ebcb2d850f3b1b"
 
 # The child leaf explicitly reorders age_pv before its RF1 wrapper.
 # Refuse to infer this packing from pin counts on a different child.

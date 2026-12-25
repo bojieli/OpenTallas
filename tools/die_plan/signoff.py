@@ -417,6 +417,38 @@ def kit_stage(kit, environ=None):
     return int(v) if v in ("1", "2", "3") else 1
 
 
+def gate_scope_mark(kit):
+    """GATE-SCOPE 12-25: None, or the mark of a kit whose bind left plan findings on other types unjudged (bind_gate_scope.kit_mark).  The kit's own
+    file decides that there is a question; without the tool that reads it the mark says so."""
+    roots = [Path(kit)] + [Path(r) for r in (kit_config(kit)[1],) if r]
+    if not any((r / "plan_gate_scope.json").is_file() for r in roots):
+        return None
+    try:
+        import bind_gate_scope
+    except ImportError as e:
+        return dict(mark=f"PLAN GATE PARTLY UNJUDGED (plan unknown): plan_gate_scope.json is in the kit but bind_gate_scope.py is missing ({e})", plan_sha256="", types=[], bound=[])
+    return bind_gate_scope.kit_mark(*roots)
+
+
+def put_gate_scope_mark(rec, kit):
+    """the mark goes into checks.plan_gate_scope and the advisories of the record; it is no reason and changes no verdict (COORD 12-25)"""
+    m = gate_scope_mark(kit) if kit else None
+    if m:
+        rec.setdefault("checks", {})["plan_gate_scope"] = dict(verdict="REPORT", **m)
+        rec["advisories"] = [a for a in (rec.get("advisories") or []) if not str(a).startswith("PLAN GATE PARTLY UNJUDGED")] + [m["mark"]]
+        print(f"SIGNOFF MARK {m['mark']}", flush=True)
+
+
+def own_plan_fault(kit):
+    """-> the finding lines a bind or generation wrote about the kit's OWN type (schema.mark_do_not_count: KNOWN-DEFECT ...), else ''.  Set-aside
+    errors of other types in the same marker (write_foreign_receipt) are not a fault of this type."""
+    try:
+        text = (Path(kit) / "DO_NOT_COUNT_PLAN_ERRORS").read_text(errors="replace")
+    except OSError:
+        return ""
+    return text[text.index("KNOWN-DEFECT"):].strip()[:300] if "KNOWN-DEFECT" in text else ""
+
+
 def refuse_not_timing_ready(kit, environ=None):
     """REPAIR-MODE 12-23: `signoff.py run` of a kit that carries the NOT_TIMING_READY marker, in the kit itself OR in its parent kit (kit_config root:
     an ECO folder below a marked kit is the same no-repair route), is refused WHATEVER the stage is: the full record has no stage field, so a stage
@@ -595,7 +627,8 @@ STAGE1_DIE_BUNDLE = ("routed_tier_check.py",)       # a RUN without it goes on: 
 PG_BUNDLE = ("pg_connectivity.py", "pg_connectivity.tcl", "pg_fast.py", "pg_uf.cpp")
 # P-MERGED-GDS-NOT-RUN (QC-DRT-ECO-R2 11-26): an ECO pass dir runs the STAGED signoff.py; without these three the merged-GDS gate import fails and the
 # fail-closed branch records "NOT RUN" on kits that bind only generated memory macros (gate_check = not applicable): 5 QC kits held by that alone.
-OPTIONAL_SIGNOFF_BUNDLE = ("kit_tap_related_pairs.tcl",   # DIE-TIMING 11-30: never staged, so no record carried related_pairs.json
+OPTIONAL_SIGNOFF_BUNDLE = ("bind_gate_scope.py",                 # GATE-SCOPE 12-25: read only by a kit with plan_gate_scope.json
+                           "kit_tap_related_pairs.tcl",   # DIE-TIMING 11-30: never staged, so no record carried related_pairs.json
                            "odb_short_scan.py",           # LIB-INTEG 12-05 short gate (a bundle without it falls back to the runtime copy)
                            "child_clock_witness.py", "parent_boundary.py", "hard_landing.py",
                            "die_pg_flow.py", "pic2.py", "die_pg_stack14.py", "merged_gds_drc.py", "merged_gds_drc_pya.py", "merged_net_witness.py", "merged_net_witness_odb.py", "abstract_exact.py", "abstract_detail.py", "kvpc_exact_m45.py", "view_sources.py")
@@ -4815,7 +4848,7 @@ def evaluate(rec, insertion_target=None):
     # other blocks that were set aside for the trial): it is never SIGNED, whatever its numbers are
     _pk = (rec.get("inputs") or {}).get("kit")
     if _pk and (Path(_pk) / "DO_NOT_COUNT_PLAN_ERRORS").is_file():
-        put("plan_errors", "FAIL", marker=str(Path(_pk) / "DO_NOT_COUNT_PLAN_ERRORS"), note="kit generated with OT_PLAN_VALIDATE_SCOPE=type: plan errors set aside (plan_validate_foreign.json)")
+        put("plan_errors", "FAIL", marker=str(Path(_pk) / "DO_NOT_COUNT_PLAN_ERRORS"), note="kit generated with OT_PLAN_VALIDATE_SCOPE=type: plan errors set aside (plan_validate_foreign.json)", own_fault=own_plan_fault(_pk))
     for k in BLOCKING + (("macro_libs",) if "macro_libs" in ch else ()) + (("ft_interface",) if "ft_interface" in ch else ()) + \
             (("lec_superset",) if "lec_superset" in ch else ()) + (("timing_modes",) if "timing_modes" in ch else ()) + \
             (("plan_errors",) if "plan_errors" in ch else ()) + \
@@ -4858,6 +4891,7 @@ def evaluate(rec, insertion_target=None):
     hook_blockage_guard(rec)
     m9_reservation_guard(rec)
     route_layer_guard(rec)
+    plan_scope_guard(rec)
     postroute_sdc_guard(rec)
     return _SP.guard_release(rec)
 
@@ -4916,6 +4950,20 @@ def sdc_provenance_waiver(rec, kit):
     if got != row["sdc_sha256"]:
         return None, "kit constraint.sdc sha256 %s differs from the waiver row's %s" % (got[:12], row["sdc_sha256"][:12])
     return row, None
+
+
+def plan_scope_guard(rec):
+    """GATE-SCOPE 12-25 (COORD): a kit whose bind has a finding on the kit's OWN type (plan_errors with own_fault) is NOT SIGNED under every profile; the
+    minimal profile keeps only the drc / setup / hold reasons, so the check was reported and the record still said SIGNED.  What was not judged on
+    other types is a mark."""
+    c = (rec.get("checks") or {}).get("plan_errors")
+    if c and c.get("verdict") == "FAIL" and c.get("own_fault"):
+        rec["reasons"] = [r for r in (rec.get("reasons") or []) if not str(r).startswith("plan_errors:")] + [f"plan_errors: FAIL ({c['own_fault']})"]
+        rec["verdict"] = "NOT SIGNED"
+        for k in ("local_verdict", "release_qualified"):
+            if k in rec:
+                rec[k] = "NOT SIGNED" if k == "local_verdict" else False
+    put_gate_scope_mark(rec, (rec.get("inputs") or {}).get("kit"))
 
 
 def postroute_sdc_guard(rec):
@@ -5542,6 +5590,7 @@ def stage1_record(disc, out, image=IMAGE, docker=DOCKER_DEFAULT, name=None, prio
                            **({"drc_truth": {k: v for k, v in truth.items() if k not in ("real_first", "real_all")} | {"real_first": truth.get("real_first", [])[:5]}} if truth else {})),
                pg_connectivity=pgc, backfill_of=pr.get("name") and disc.get("record"), orfs_image=image_record(image, docker))
     auto_export_scan_mark(rec)
+    put_gate_scope_mark(rec, disc.get("kit"))
     (out / "signoff.json").write_text(json.dumps(rec, indent=1, sort_keys=True, default=str) + "\n")
     return rec
 
@@ -5949,15 +5998,15 @@ REBOUND_NOTE = "REBOUND, timing not repeated"
 
 
 def rebind_lib_host(path, kit=None):
-    """host file of a library path a record names (the corner receipt holds container paths): a host path as is, /work/nomcap/X in nomcap_dir(),
-    a kit-relative /kit or /work/kit path in the kit dir; None when it lives in the ORFS image (checked by image id) or cannot be found"""
+    """host file of a library path a record names (the corner receipt holds container paths): a host path as is, /work/nomcap/X or /nomcap/X in nomcap_dir(),
+    a kit-relative /kit or /work/kit path in the kit dir, and any other /work path there too (a kitless.py session mounts its kit at /work); None when it lives in the ORFS image (checked by image id) or cannot be found"""
     path = str(path or "")
     if os.path.isfile(path) and not path.startswith("/OpenROAD-flow-scripts/"):
         return Path(path)
     nd = nomcap_dir()
-    if path.startswith("/work/nomcap/") and nd is not None and (nd / Path(path).name).is_file():
+    if path.startswith(("/work/nomcap/", "/nomcap/")) and nd is not None and (nd / Path(path).name).is_file():
         return nd / Path(path).name
-    for pre in ("/work/kit/", "/kit/"):
+    for pre in ("/work/kit/", "/kit/", "/work/"):
         if kit and path.startswith(pre) and (Path(kit) / path[len(pre):]).is_file():
             return Path(kit) / path[len(pre):]
     return None

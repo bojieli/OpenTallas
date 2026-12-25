@@ -890,6 +890,11 @@ SCHEMA = {
                                             "rehome_um": {"type": "number", "minimum": 0, "maximum": 600},
                                             "max_ps": {"type": "number", "minimum": 50, "maximum": 2000},
                                             "scope": {"enum": ["type", "tap"]},
+                                            "rounds": {"type": "integer", "minimum": 1, "maximum": 40},
+                                            "cap_ports_re": {"type": "string"},
+                                            "taps_equal": {"type": "boolean"},
+                                            "fclk_min_ps": {"type": "number", "minimum": 0, "maximum": 600},
+                                            "port_hold_pad": {"type": "array", "items": {"type": "string"}},
                                             "offset_ps": {"type": "object", "additionalProperties": {
                                                 "type": "number", "minimum": -300, "maximum": 300}}}}]},
                         # Default-off: short reg-to-reg pair tap affinity before CTS (QC-TYPES-6 11-07).
@@ -1149,6 +1154,8 @@ SCHEMA = {
                         "tap_um": _xy, "sync_stages": {"type": "integer", "minimum": 2},
                         # per-type reset relay reach (reset_tree.relay_um): only tightens the die reset.relay_um
                         "relay_um": {"type": "number", "exclusiveMinimum": 25, "maximum": 405},
+                        # RESET-RELAY-SITES 12-25 (opt-in): seat of one reset relay {relay net: [x, y]}, reset_tree.for_type
+                        "relay_sites_um": {"type": "object", "additionalProperties": _xy},
                         # per-type relay planning slack (reset_tree.plan_margin_um): only widens the default 25 um
                         "plan_margin_um": {"type": "number", "minimum": 25, "maximum": 300},
                         # reset column mode (reset_tree.column_spec): entry/exit on one line, straight relay chain
@@ -2180,7 +2187,9 @@ SCHEMA["properties"]["partition_types"]["additionalProperties"]["properties"]["p
                   "properties": {"inst": {"type": "string", "minLength": 1}, "flush": {"type": "integer", "minimum": 64, "maximum": 512}, "note": {"type": "string"}}},
         "boot_hold": {"type": "object", "additionalProperties": False, "required": ["inst", "link", "rst_n", "rom_rst_n"],
                       "properties": {**{k: {"type": "string", "minLength": 1} for k in ("inst", "link", "rst_n", "rom_rst_n", "note")},
-                                     "hold": {"type": "integer", "minimum": 2048}}}}}
+                                     "hold": {"type": "integer", "minimum": 2048}}},
+        "start_out": {"type": "object", "additionalProperties": False, "required": ["inst", "face"],
+                      "properties": {k: {"type": "string", "minLength": 1} for k in ("inst", "face", "note")}}}}
 SCHEMA["properties"]["partition_types"]["additionalProperties"]["properties"]["relay_branch"] = {
     "type": "array", "items": {"type": "object", "additionalProperties": False, "required": ["inst", "copies"],
         "properties": {"inst": {"type": "string", "minLength": 1}, "optional": {"type": "boolean"}, "note": {"type": "string"},
@@ -2227,6 +2236,11 @@ SCHEMA["properties"]["partition_types"]["additionalProperties"]["properties"]["g
 # REPAIR-MODE (12-23; absent = unchanged kit, 'none' = same): 'stage1' = gen_phys.install_repair_mode skips repair_design in 3_4 and the 5_1 incremental
 # repair (SKIP_INCREMENTAL_REPAIR=1); the kit is NOT TIMING-READY (marker NOT_TIMING_READY).
 SCHEMA["properties"]["partition_types"]["additionalProperties"]["properties"]["repair_mode"] = {"enum": ["none", "stage1"]}
+# REG-CHAIN-EVEN (12-25; absent = unchanged kit, {} = on with the defaults): gen_phys.install_reg_chain_even spreads pure register chains evenly after global placement
+SCHEMA["properties"]["partition_types"]["additionalProperties"]["properties"]["reg_chain_even"] = {
+    "type": "object", "additionalProperties": False, "properties": {
+        "hop_um": {"type": "number", "exclusiveMinimum": 0}, "bad_um": {"type": "number", "exclusiveMinimum": 0},
+        "fill": {"type": "number", "exclusiveMinimum": 0, "maximum": 1}, "report_only": {"type": "boolean"}}}
 # IDSTRAP-HALO (12-24): keep-out (um) of an ID/count strap pin site around every hard core; absent = 0 (only a site inside a core moves); 8.64 = the kits bound with 1ad7d3b81c
 SCHEMA["properties"]["partition_types"]["additionalProperties"]["properties"]["idstrap_halo_um"] = {"type": "number", "minimum": 0}
 # IDSTRAP-INCORE (12-24): "keep" = ID/count strap pin sites inside a core stay where the plan puts them (counted dbs built so); needs idstrap_incore_reason; absent / "move" = they move out
@@ -2458,6 +2472,17 @@ SCHEMA["properties"]["partition_types"]["additionalProperties"]["properties"]["c
 SCHEMA["properties"]["partition_types"]["additionalProperties"]["properties"]["r8_strap_pad_max"] = {
     "type": "integer", "minimum": 15,
     "description": "Declared capacity of this type's R8 static pad banks; binder emits enough count bits and DMAX stages. Absent = 15."}
+# PAD-RING 12-25 (strap_pads.py): landing pads of the named in-bus bits (or kept stages behind a leaf output) as SRAM rings / register banks with a parent-tied depth
+SCHEMA["properties"]["partition_types"]["additionalProperties"]["properties"]["strap_pads"] = {
+    "type": "array", "items": {"type": "object", "additionalProperties": False, "required": ["form"], "properties": {
+        "bus": {"type": "string", "pattern": "^[A-Za-z][A-Za-z0-9_]*$"}, "out_bus": {"type": "string", "pattern": "^[A-Za-z][A-Za-z0-9_]*$"},
+        "source": {"type": "string", "pattern": "^[^ ]+\\.\\w+$"}, "form": {"enum": ["ring", "registers"]},
+        "bits": {"type": "array", "minItems": 1, "items": {"type": "array", "minItems": 2, "maxItems": 2,
+                                                           "items": {"type": "integer", "minimum": 0}}},
+        "lead": {"type": "integer", "minimum": 0}, "trail": {"type": "integer", "minimum": 0},
+        "fixed_ring": {"type": "integer", "minimum": 4, "maximum": 130},
+        "pad": {"type": "integer", "minimum": 1}, "note": {"type": "string"},
+        "sites_um": {"type": "array", "items": _xy}}}}
 # R-REACH (RULEBOOK-1113, tools/die_plan/reach_rules.py): reach_homes = where the soft logic of the named face buses is
 # placed (rule 2, macro barriers; rule 3, bus windows); budgets.r_reach = G0 severity of check "r_reach".
 SCHEMA["properties"]["partition_types"]["additionalProperties"]["properties"]["reach_homes"] = {
@@ -4581,8 +4606,10 @@ def mark_do_not_count(kit, why, findings):
     kit.mkdir(parents=True, exist_ok=True)
     text = "\n".join([f"KNOWN-DEFECT {why}.  Never counted, signed off, exported for count or bound; never export.", *map(str, findings)]) + "\n"
     for name in (PLAN_ERRORS_MARKER, "DO_NOT_COUNT"):         # DO_NOT_COUNT: the name the counter copy on the hub reads (COUNT 12-25)
-        with (kit / name).open("a") as f:
-            f.write(text)
+        have = (kit / name).read_text(errors="replace") if (kit / name).is_file() else ""
+        if text not in have:                                  # a marker that is there keeps its text; the same reason stands in it once
+            with (kit / name).open("a") as f:
+                f.write(("\n" if have and not have.endswith("\n") else "") + text)
 
 
 def spare_end_errors(P, use):

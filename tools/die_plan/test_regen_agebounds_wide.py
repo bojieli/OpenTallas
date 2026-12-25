@@ -102,7 +102,7 @@ def test_check_wide_reads_env(monkeypatch):
 
 
 # ---- equivalence with the restricted two-name evaluator used in the KV-WIDE G2d v6 trial tree (sha d77157cb) ----
-def _restricted(path, wide, rt):
+def _restricted(path, wide, rt, dq=15):
     import ast
     out = {}
     for node in ast.parse(Path(path).read_text()).body:
@@ -111,7 +111,7 @@ def _restricted(path, wide, rt):
                 ex = ast.Expression(k.value)
                 for n in ast.walk(ex):
                     assert not isinstance(n, ast.Name) or n.id in ("WIDE", "VPORT_RT_BOUND", "VPORT_DQ_BOUND")
-                out[k.arg] = eval(compile(ex, str(path), "eval"), {"__builtins__": {}}, {"WIDE": wide, "VPORT_RT_BOUND": rt, "VPORT_DQ_BOUND": 15})
+                out[k.arg] = eval(compile(ex, str(path), "eval"), {"__builtins__": {}}, {"WIDE": wide, "VPORT_RT_BOUND": rt, "VPORT_DQ_BOUND": dq})
     return out
 
 
@@ -163,3 +163,18 @@ def test_each_wide_mod_alone(w):
 def test_each_narrow_mod_alone(n):
     with pytest.raises(ValueError):
         _hook().check_wide(_RX(_RC("p", n)), env_wide=True)
+
+
+# ---- OT_KV_VPORT_DQ reaches the V ports of the bound netlist; 15 leaves parameters and record as they were ----
+@pytest.mark.parametrize("dq", [None, "104"])
+def test_vport_dq_reaches_the_ports(monkeypatch, dq):
+    monkeypatch.setenv("OT_KV_BOOT_WIDE", "0")
+    monkeypatch.setenv("OT_KV_VPORT_RT", "150")
+    if dq:
+        monkeypatch.setenv("OT_KV_VPORT_DQ", dq)
+    else:
+        monkeypatch.delenv("OT_KV_VPORT_DQ", raising=False)
+    r = _hook().regen(_RX(_RC("a/vp", "qkd_pv16_vport_b"), _RC("a/ctl", "ot_qwen_tp8_pv_wide_ctl_tbf")))
+    assert r["params"]["a/vp"] == ({"RT": 150, "DQ": 104} if dq else {"RT": 150})
+    assert r["params"]["a/ctl"] == {"FIRST_INPUT_AGE": 255}
+    assert r["record"].get("DQ") == (104 if dq else None)

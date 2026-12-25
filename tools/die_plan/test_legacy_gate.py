@@ -443,3 +443,52 @@ def test_grt_frames_multi_corner_kit(tmp_path):
     fr = gate.grt_frames(tmp_path, {"checks": {"setup_tt": {"wns_ps": -20.0}}}, {"tt": {"std_wns_max": -20.0}, "ff": {"std_wns_max": 30.0}})
     assert fr["delta_corner"] == "tt+ff" and fr["delta_ps"] == -15.0
     assert (rpt / "5_global_route.tt+ff.rpt").is_file() and (rpt / "5_global_route.tt.rpt").is_file()
+
+
+@pytest.mark.parametrize('options,passed', [
+    (None, None), ({'superset_vec': True}, None), ({'gold_frontend': 'verilog'}, 'verilog'),
+    ({'superset_vec': True, 'gold_frontend': 'slang'}, 'slang')])
+def test_lec_reads_the_rtl_with_the_kits_reader(tmp_path, options, passed):
+    k = kit(tmp_path)
+    if options is not None:
+        (k/'lec_options.json').write_text(json.dumps(options))
+    seen = {}
+    def execute(args, **kwargs):
+        seen.update(args=args, env=kwargs['env'])
+        (k/'lec/lec.json').write_text('{"verdict":"EQUIVALENT"}')
+        return SimpleNamespace(returncode=0)
+    assert gate.run(k, 'lec', k/'netlist.v', execute) == 0
+    got = seen['args'][seen['args'].index('--gold-frontend')+1] if '--gold-frontend' in seen['args'] else None
+    assert got == passed
+    assert (seen['env'].get('OT_LEC_SUPERSET_VEC') == '1') == bool((options or {}).get('superset_vec'))
+
+
+@pytest.mark.parametrize('bad', ['{}', '[]', '{"gold_frontend": "yosys"}', '{"gold_frontend": "verilog", "x": true}',
+                                 '{"superset_vec": 1}'])
+def test_lec_bad_options_stop_before_the_proof(tmp_path, bad):
+    k = kit(tmp_path)
+    (k/'lec_options.json').write_text(bad)
+    ran = []
+    assert gate.run(k, 'lec', k/'netlist.v', lambda *a, **kw: ran.append(1)) == 5
+    assert not ran
+
+
+def test_generator_writes_what_the_gate_reads(tmp_path):
+    src = Path(__file__).resolve().parents[2]/'physical/die_plan/s81/cores/legacy/gen_core_kit_legacy.py'
+    text = src.read_text()
+    body = text[text.index('def write_lec_options('):]
+    body = body[:body.index('\n\n\n')]
+    ns = dict(json=json, Path=Path)
+    exec(body, ns)
+    write = ns['write_lec_options']
+    write(tmp_path, {'lec': {'gold_frontend': 'verilog'}}, 'm', True)
+    assert gate.lec_options(tmp_path) == {'gold_frontend': 'verilog'}
+    write(tmp_path, {'lec': {'superset_vec': True}}, 'm', True)
+    assert (tmp_path/'lec_options.json').read_text() == '{"superset_vec": true}\n'  # as before this option
+    write(tmp_path, {'lec': {'superset_vec': False}}, 'm', True)
+    assert gate.lec_options(tmp_path) == {}
+    for bad in ({'gold_frontend': 'yosys'}, {'gold_frontend': None}, {'superset_vec': 1}, {'x': True}):
+        with pytest.raises(SystemExit):
+            write(tmp_path, {'lec': bad}, 'm', True)
+    with pytest.raises(SystemExit):
+        write(tmp_path, {'lec': {'gold_frontend': 'verilog'}}, 'm', False)
