@@ -5053,6 +5053,7 @@ def _leg_layout0(i, nd, p, site, rep_um, even):
 #   `kit` command turns ROW_SITES on for built trees (row_sites_default).
 BAY_MAPS = None
 BAY_MAP_GATE_REC = None      # bay_map_gate.gate record of this kit (kit.json meta)
+DO_NOT_COUNT_TRIAL = False   # kit --do-not-count: refused_dbs warns instead of stopping
 BM_M3_RESIDUE = False    # --block-metal-m3-residue: the abstract's OBS also gets the real M3 its own OBS does not cover (block_metal.add_obs residue)
 BAY_COLUMNS = {}         # --bay-openings + --block-metal: {type: clock_bay_openings.Columns} the legaliser and the cut share
 EXTRA_TAPS_MODE = "late"  # --extra-taps-mode: late (die-owned taps never take part in the tree solve) | solve (ordinary sinks)
@@ -8954,6 +8955,8 @@ def write_kit(plan_path, out, views=None, leaf_um=600.0, rep_um=450.0, coarse=0.
         P, view_ok, bound_top if netlist_form == "abut" else None)
     provisional_reach(P, out, arm=True)
     landing_infra, reset_infra = infra_default(P, netlist_form, landing_infra, reset_infra)
+    import refused_dbs                                     # REFUSED-DBS: a counted db that no longer fits the plan stops a counting kit
+    refused_rec = refused_dbs.gate(P.types, *kvhalo_built(P, view_ok), do_not_count=DO_NOT_COUNT_TRIAL)
     kh = kvhalo_gate(P, raw, plan_path, out, view_ok)      # KVHALO-WIRE: the exemption reads the dbs this kit places
     if kh:
         print("\n".join(kh), flush=True)
@@ -9090,6 +9093,7 @@ def write_kit(plan_path, out, views=None, leaf_um=600.0, rep_um=450.0, coarse=0.
     meta["clock_tree"] = cm
     if BAY_MAP_GATE_REC is not None:
         meta["bay_map_gate"] = dict(BAY_MAP_GATE_REC)
+    meta["refused_dbs"] = refused_rec
     if TAP_STUB_ON_TERMINAL:
         meta["tap_stub_moved"] = tap_stub_record()
     if TAP_STUB_CUTS_REC[0] is not None:      # v2e: what --tap-stub-cuts cut (file, sha, counts); the per-type abstract record is in meta["abstracts"] via low windows
@@ -10402,6 +10406,7 @@ def main(argv=None):
             return PROVISIONAL_REACH_EXIT
         return 0
     if a.cmd == "kit":
+        globals()["DO_NOT_COUNT_TRIAL"] = bool(a.do_not_count)
         if a.views:
             import abstract_sha_gate
             abstract_sha_gate.gate(a.views, a.abstract_tally, a.abstract_die, a.do_not_count)
