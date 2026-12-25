@@ -1,0 +1,1 @@
+- 2026-12-25 08:50 PST DONE [QC-SIGN-B] ot-run oth-ubuntu-985516-1798215711 on outgoing-giraffe: rc=0 after 1700 s, ended 16:50:06, log /srv/opentallas-scratch2/claude/private/QC-SIGN-B/rsu/all_tt_ctlm.out, cmd: --hosts outgoing-giraffe --strict-host --dir /srv/opentallas-scratch3/claude/QC-SIGN-B/rs6/j/tt_ctlm --mem 44 --threads 8 --max-wait 14400 -
