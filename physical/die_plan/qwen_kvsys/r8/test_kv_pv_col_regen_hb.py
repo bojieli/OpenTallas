@@ -1,5 +1,6 @@
 """kv_pv_col_regen_hb: the split between RTL parameters and boot values, and a value wrong by 1 is caught."""
 import importlib.util
+import json
 from pathlib import Path
 from types import SimpleNamespace as N
 
@@ -44,3 +45,27 @@ def test_split_and_wrong_by_one():
             assert len(H.compare(boot, dict(V, **{r["field"]: V[r["field"]] + d}))) == 1
     assert len(H.compare(boot, dict(V, **{"JOIN_GO.pair1": 2}))) == 1
     assert len(H.compare(boot, {k: v for k, v in V.items() if k != "JOIN_GO.pair0"})) == 1
+
+
+def test_regen_runs_the_hook_chain_and_stops_on_a_value_wrong_by_one(monkeypatch, tmp_path):
+    """through regen() with the committed d24 hook; only the lane laws below it are replaced"""
+    load = H._load
+
+    def fake(name, f):
+        m = load(name, f)                                   # the file has to be in the repository
+        if name == "kv_pv_col_regen_d24":
+            inner = m._load
+            m._load = lambda n, g: (inner(n, g), N(regen=lambda ctx: dict(params={k: dict(v) for k, v in P.items()}, record={})))[1]
+        return m
+
+    monkeypatch.setattr(H, "_load", fake)
+    f = tmp_path / "v.json"
+    monkeypatch.setenv("OT_KV_HUB_BOOT_VALUES", str(f))
+    f.write_text(json.dumps(dict(values=V)))
+    r = H.regen(design())
+    assert r["record"]["boot_values_file"] == str(f) and r["params"]["ectl_WS_0"] == {"RESPONSE_LAT": 26}
+    f.write_text(json.dumps(dict(values=dict(V, **{"TRUNK_D.pair1": 112}))))
+    with pytest.raises(ValueError, match="TRUNK_D.pair1"):
+        H.regen(design())
+    monkeypatch.delenv("OT_KV_HUB_BOOT_VALUES")
+    assert "NOT COMPARED" in H.regen(design())["record"]["boot_values_status"]
