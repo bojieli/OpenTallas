@@ -341,6 +341,42 @@ def test_a_view_of_another_database_stops(tmp_path):
     assert side.read_text() == "ab" * 32 + " " + C._sha(new) + "\n"           # the kit names the database and the view it now holds
 
 
+def test_a_wrong_view_is_replaced_or_stops_and_is_never_accepted(tmp_path):
+    k, store, rows, new = cuts_kit(tmp_path)
+    lef, side = k / "macros/core.lef", k / "macros/core.odb.sha"
+    sha = C._sha(lef.read_bytes())
+    wrong = {("core.lef", sha): dict(db_sha256="cd" * 32, reason="drawn from another version")}
+    acc = "core.lef:" + sha
+    said = []
+    side.write_text("ef" * 32 + " " + sha + "\n")               # a third database: nobody knows what this kit is
+    with pytest.raises(ValueError, match="names core database efef"):
+        C.stage_kit(k, rows, store, log=said.append, accept=acc, wrong=wrong)
+    side.write_text("cd" * 32 + " " + sha + "\n")               # the wrong view's own database: no reason to stop, the view goes
+    assert [r["status"] for r in C.stage_kit(k, rows, store, log=said.append, accept="", wrong=wrong)] == ["replaced"]
+    assert lef.read_bytes() == new and side.read_text().startswith("ab" * 32) and any("drawn from another version" in x for x in said)
+    lef.write_bytes(b"MACRO core\nold\n")
+    for table in ({}, {x: r for x, r in rows.items() if x[1] != sha}):          # no right view for it: stop, whatever was accepted
+        with pytest.raises(ValueError, match="WRONG VIEW, drawn from another version"):
+            C.stage_kit(k, table, store, log=said.append, accept=acc, wrong=wrong)
+
+
+def test_a_note_of_the_table_is_said(tmp_path):
+    k, store, rows, _ = cuts_kit(tmp_path)
+    t = tmp_path / "t.tsv"
+    t.write_text(t.read_text().rstrip("\n") + "\tdatabase not counted yet\n")
+    said = []
+    C.stage_kit(k, C.table(t), store, log=said.append, accept="", wrong={})
+    assert any("NOTE core.lef" in x and "database not counted yet" in x for x in said)
+
+
+@pytest.mark.parametrize("row", ["a.lef\t" + "1" * 64 + "\t" + "2" * 64, "a.lef\t" + "1" * 63 + "\t" + "2" * 64 + "\tx", "a.lef\t" + "1" * 64 + "\t" + "2" * 64 + "\t ",
+                                 "\n".join(["a.lef\t" + "1" * 64 + "\t" + "2" * 64 + "\tx"] * 2)])
+def test_a_bad_row_of_the_wrong_views_stops(tmp_path, row):
+    (tmp_path / "w.tsv").write_text(row + "\n")
+    with pytest.raises(ValueError):
+        C.wrong_views(tmp_path / "w.tsv")
+
+
 def test_a_kit_without_listed_cores_gets_no_receipt(tmp_path):
     k, store, _, _ = cuts_kit(tmp_path)
     assert C.stage_kit(k, {}, store) == [] and not (k / C.RECEIPT).exists()
@@ -356,6 +392,8 @@ def test_two_rows_for_one_view_stop(tmp_path):
 def test_the_committed_table_reads():
     rows = C.table()
     assert rows
+    for n, s in C.wrong_views():                                # a wrong view is never the proven one
+        assert (n, s) not in rows or rows[(n, s)]["sha256"] != s
 
 
 def test_generation_calls_the_step_after_the_last_view_change():

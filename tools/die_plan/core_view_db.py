@@ -639,11 +639,12 @@ def extract_main():
 
 
 TABLE = Path(__file__).resolve().with_name("lef_overrides") / "core_cuts.tsv"
+WRONG = TABLE.with_name("wrong_views.tsv")
 RECEIPT = "core_cuts.json"
 
 
 def table(path=None):
-    """{(LEF name, sha256): row} of the committed table for the present views, and for the proven ones.  Row: name, base_sha256, sha256, db_sha256"""
+    """{(LEF name, sha256): row} of the committed table for the present views, and for the proven ones.  Row: name, base_sha256, sha256, db_sha256[, note]"""
     out = {}
     for ln in Path(path or TABLE).read_text().splitlines():
         if not ln.strip() or ln.startswith("#"):
@@ -652,10 +653,27 @@ def table(path=None):
         if len(t) < 4 or not all(re.fullmatch(r"[0-9a-f]{64}", x) for x in t[1:4]):
             raise ValueError(f"{path or TABLE}: bad row {ln[:80]!r}")
         row = dict(name=t[0], base_sha256=t[1], sha256=t[2], db_sha256=t[3])
+        if len(t) > 4 and t[4].strip():
+            row["note"] = t[4].strip()
         if out.get((t[0], t[1]), row) != row:
             raise ValueError(f"{path or TABLE}: two rows for {t[0]} {t[1][:12]}")
         out[(t[0], t[1])] = row
         out.setdefault((t[0], t[2]), row)
+    return out
+
+
+def wrong_views(path=None):
+    """{(LEF name, sha256): dict(db_sha256, reason)}: views drawn from another version of the core than the one in use.  No setting accepts them.  Row: name, sha256, db_sha256, reason"""
+    out = {}
+    for ln in Path(path or WRONG).read_text().splitlines():
+        if not ln.strip() or ln.startswith("#"):
+            continue
+        t = ln.split("\t")
+        if len(t) != 4 or not all(re.fullmatch(r"[0-9a-f]{64}", x) for x in t[1:3]) or not t[3].strip():
+            raise ValueError(f"{path or WRONG}: bad row {ln[:80]!r}")
+        if (t[0], t[1]) in out:
+            raise ValueError(f"{path or WRONG}: two rows for {t[0]} {t[1][:12]}")
+        out[(t[0], t[1])] = dict(db_sha256=t[2], reason=t[3].strip())
     return out
 
 
@@ -677,16 +695,18 @@ def named_db(lef):
     return f, t[0] if t and re.fullmatch(r"[0-9a-f]{64}", t[0]) else None
 
 
-def stage_kit(kit, rows=None, store=None, log=print, accept=None):
+def stage_kit(kit, rows=None, store=None, log=print, accept=None, wrong=None):
     """every kit macros/<name>.lef that is a listed present view becomes the proven view of the same core build (cut blockages added; pins, size and
     netlist view unchanged).  A proven view that the store lacks stops: a kit must not silently keep the view without cuts.
     12-25 (COORD, ot_s81_cfg7_seq_bfp c480e4ed3a22): another view of a listed core stops too, and so does a view whose kit names another database than the
     one it was proven against.  OT_CORE_VIEW_UNPROVEN accepts single views by sha.  The kit then names the proven database in macros/<master>.odb.sha.
+    A view of wrong_views.tsv is replaced where core_cuts.tsv has the right one, else it stops; it can't be accepted.
     -> receipt rows (KIT/core_cuts.json): replaced | proven (was already the proven view) | accepted (unproven, named in OT_CORE_VIEW_UNPROVEN)"""
     import lef_override
     rows = table() if rows is None else rows
     store = Path(store or lef_override.store_dir())
-    names = {n for n, _s in rows}
+    wrong = wrong_views() if wrong is None else wrong
+    names = {n for n, _s in rows} | {n for n, _s in wrong}
     accept = {x.strip() for x in (os.environ.get(ACCEPT, "") if accept is None else accept).split(",") if x.strip()}
     bad = sorted(x for x in accept if not re.fullmatch(r"[^:\s]+\.lef:[0-9a-f]{12,64}", x))
     if bad:
@@ -698,6 +718,13 @@ def stage_kit(kit, rows=None, store=None, log=print, accept=None):
         have = _sha(lef.read_bytes())
         row = rows.get((lef.name, have))
         side, db = named_db(lef)
+        w = wrong.get((lef.name, have))
+        if w and row and have != row["sha256"]:           # the kit gets the right view, so the database it names may be the wrong view's
+            log(f"OT_CORE_CUTS WRONG VIEW {lef.name} {have[:12]} replaced: {w['reason']}")
+            db = None if db == w["db_sha256"] else db
+        elif w:
+            stop.append(f"{lef.name} {have[:12]}: WRONG VIEW, {w['reason']}")
+            continue
         if row is None:
             if any(lef.name == x.split(":")[0] and have.startswith(x.split(":")[1]) for x in accept):
                 out.append(dict(name=lef.name, status="accepted", sha256=have, db_sha256=db, by=ACCEPT))
@@ -708,6 +735,8 @@ def stage_kit(kit, rows=None, store=None, log=print, accept=None):
         if db and db != row["db_sha256"]:
             stop.append(f"{lef.name} {have[:12]}: the kit names core database {db[:12]}, the proven view was compared with {row['db_sha256'][:12]}")
             continue
+        if row.get("note"):
+            log(f"OT_CORE_CUTS NOTE {lef.name} {row['sha256'][:12]}: {row['note']}")
         if have == row["sha256"]:
             out.append(dict(name=lef.name, status="proven", sha256=have, db_sha256=row["db_sha256"]))
             todo.append((lef, None, side, row))
@@ -723,7 +752,7 @@ def stage_kit(kit, rows=None, store=None, log=print, accept=None):
         todo.append((lef, b, side, row))
     if stop:
         raise ValueError("CORE-VIEW-UNPROVEN " + "; ".join(stop) + ".  Compare it (tools/die_plan/core_view_db.py compare) and add the proven view to the store and to "
-                         f"{TABLE.name}; TOOLFIX does both on request.  A single trial kit: {ACCEPT}=<name>.lef:<sha>")
+                         f"{TABLE.name}; TOOLFIX does both on request.  A single trial kit: {ACCEPT}=<name>.lef:<sha>; never for a WRONG VIEW")
     for lef, b, side, row in todo:                     # only now: a stopped kit keeps its files as they were
         if b is not None:
             tmp = lef.with_name(lef.name + ".cvd.tmp")
