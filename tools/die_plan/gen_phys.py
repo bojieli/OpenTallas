@@ -8327,7 +8327,7 @@ def macro_ff_repair_stage(kd, macros, mlib):
 
 KEEP_REGS_HOOK = ("ot_keep_regs.tcl", "ot_pin_regs.tcl", "pin_reg_split.tcl", "ot_rst_copies.tcl", "ot_rst_copies.py",
                   # TOOL-LECGUIDE 11-29: synthesis-recorded LEC guidance (ot_keep_regs.tcl sources it when present)
-                  "ot_lec_synth_guidance.tcl", "ot_lec_synth_guidance.py",
+                  "ot_lec_synth_guidance.tcl", "ot_lec_synth_guidance.py", "ot_lec_synth_guidance_bg.tcl",
                   # NETLIST-CANON-1129 (C-PLACE-NONDETERMINISM): SYNTH_SCRIPT wrapper + canonical 1_2_yosys.v writer
                   "ot_synth_canon.tcl", "ot_netlist_canon.py")
 
@@ -10421,6 +10421,12 @@ def write_type_kit(P, tn, out, rtl_files, util=0.5, proof=False, root=None, hold
     rd_cfg, rd_hook = regdup_cfg(P.types[tn])   # TOOL-REGDUP N3: opt-in (plan regdup or OT_REGDUP=1), OWNER 11-29
     if rd_hook:
         shutil.copyfile(Path(__file__).with_name("regdup.tcl"), kd / "regdup.tcl")
+    # PACK-SEVERE 12-24: pack_check.tcl on the placed database at the START of pre_cts.tcl (placement final, before any CTS-side change); advisory,
+    # only its own OT_PACK_CHECK_STOP* verdict stops; a failure inside it never does (ot_pack_check_guarded).  OT_PACK_CHECK=0 = off.
+    pack_hook = ("\n# PACK-SEVERE: packed-cluster check on the placed database (stage=place); pack_check_place.json in REPORTS_DIR\n"
+                 "if {[file exists /work/pack_check.tcl]} { if {[catch {uplevel #0 {source /work/pack_check.tcl}} ot_pc_err]} { puts \"OT_PACK_CHECK skipped: $ot_pc_err\" } else { ot_pack_check_guarded place } } "
+                 "else { puts \"OT_PACK_CHECK WARN stage=place: pack_check.tcl is not in the kit, no packed-cluster check\" }\n")
+    hc_hook = pack_hook + hc_hook   # pack check first; the write_text line below stays `hc_hook + rd_hook + clock_phase_tcl` (test_regdup_hook)
     (kd / "pre_cts.tcl").write_text(hc_hook + rd_hook + clock_phase_tcl(P, tn, before_cts=True) + leaf_check + rst_hook + group_hook + crp_hook
                                     + cc_hook + rsp_hook + pce_hook)
     if tn == "hd_tile" or t.get("landing_base_type") == "hd_tile":
