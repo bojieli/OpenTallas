@@ -21,7 +21,7 @@ from pathlib import Path
 
 BOUND = "kv3_hub_Wi_part_bound.sv"
 AUDITED_BOUND = "eff027d686525183a8f7320e381706550cff412b29fbe46a69cf4fd42aec6201"
-PARENT = "61c322393d8f5232fc856cf1a9937e4a47f4bf207b746ad3becd76961396d68c"
+PARENT = "2e1fbba515d1c3705fe4822a53b83b957f06e99c51b28d273c75aba60eeb05e1"
 DLY = "27554c36bb39a13bc180daecd47adf80fb97e2c3928293110af42c175b81455c"
 HOST = ("qkd_host_root_admission_obsx_bo1_c45 #(.D2D_BOOT_ORDER(1), "
         ".ENABLE_NATIVE(1), .ENABLE_SERVICE(1), .ENABLE_TOKEN(1), .NL(2), "

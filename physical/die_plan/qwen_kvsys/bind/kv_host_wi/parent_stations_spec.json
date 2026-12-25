@@ -176,7 +176,8 @@
    "follow": [
     {
      "inst": "host__qkd_hr_core_prompt",
-     "port": "u_control__boot_go"
+     "port": "u_control__boot_go",
+     "reset": "u_control__link_rst_n"
     }
    ]
   }
@@ -196,5 +197,32 @@
    ],
    "stages": 2
   }
- ]
+ ],
+ "reset_glue": {
+  "inst": "host__qkd_hr_core_prompt",
+  "link_rst_n": "u_control__link_rst_n",
+  "die_rst_n": "u_control__die_rst_n",
+  "link_up": "u_control__link_up",
+  "por_n": "kvhw_rr_host_rst_n_comb",
+  "tx_v": "phy_tx_v",
+  "rx_v": "phy_rx_v_w | phy_rx_v_e",
+  "admit_assigns": [
+   "\\g_mu.u_rank.g_mu.u_control.service_ready"
+  ],
+  "admit_pins": [
+   [
+    "host__qkd_hr_core_peer",
+    "u_peer_codec__service_ready"
+   ]
+  ],
+  "image_ready": "boot_image_ready",
+  "physical_fault": "link_physical_fault",
+  "params": {
+   "HOLD": 512,
+   "LMASK": 512,
+   "QUIET": 1024,
+   "QLIM": 65536,
+   "LRST": 64
+  }
+ }
 }
