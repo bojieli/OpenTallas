@@ -831,9 +831,9 @@ KEPT_LIST = "staged-kept.tsv"             # WORK/staged-kept.tsv on HOST: time (
 def keep_staged(path, name):
     """12-25: list every database (*.odb, *.odb.zst) under `path` on HOST in WORK/staged-kept.tsv for a later clean-up that compares the shas; deletes nothing.
     -> the listed rows; a failure is printed and leaves the files as they are"""
-    cmd = ("find %s -type f '(' -name '*.odb' -o -name '*.odb.zst' ')' -print0 2>/dev/null | while IFS= read -r -d '' f; do "
+    cmd = ("[ -d %s ] || exit 0; set -o pipefail; find %s -type f '(' -name '*.odb' -o -name '*.odb.zst' ')' -print0 | while IFS= read -r -d '' f; do "
            "printf '%%s\\t%%s\\t%%s\\t%%s\\t%%s\\n' \"$(date -u +%%FT%%TZ)\" %s \"$f\" \"$(stat -c %%s \"$f\")\" \"$(sha256sum < \"$f\" | cut -d' ' -f1)\"; "
-           "done | tee -a %s" % (shlex.quote(path), shlex.quote(name), shlex.quote("%s/%s" % (WORK, KEPT_LIST))))
+           "done | tee -a %s" % (shlex.quote(path), shlex.quote(path), shlex.quote(name), shlex.quote("%s/%s" % (WORK, KEPT_LIST))))
     try:
         rows = [r for r in (sh(HOST, "bash -c " + shlex.quote(cmd), timeout=3600) or "").splitlines() if r]
     except Exception as e:  # noqa: BLE001
@@ -1109,8 +1109,31 @@ def claim(name):
     return lock
 
 
+MIN_FREE_GB = int(os.environ.get("MDRC_MIN_FREE_GB", "150"))     # the build host's scratch limit (ot-run's own default for new job folders)
+UNIT_GB = 8                                                      # what one unit may leave: its staged database and DEF, merged layouts, reports
+
+
+def free_gb():
+    """free GB of WORK's disk on HOST, or None when it cannot be read"""
+    try:
+        return int(re.sub(r"\D", "", sh(HOST, "df -BG --output=avail %s | tail -n 1" % shlex.quote(WORK), timeout=60)))
+    except (subprocess.SubprocessError, OSError, ValueError):
+        return None
+
+
+def room_for(n):
+    """True when HOST keeps MIN_FREE_GB after `n` more units (12-25: every finished unit leaves its database there); an unreadable disk is no room"""
+    free = free_gb()
+    ok = free is not None and free - n * UNIT_GB >= MIN_FREE_GB
+    if not ok:
+        print("%s WAIT disk: %s has %s GB free under %s, %d more unit(s) need %d GB above the limit of %d GB; not started, the next run tries again or use another MDRC_HOST"
+              % (time.strftime("%H:%M"), HOST, "unreadable" if free is None else free, WORK, n, n * UNIT_GB, MIN_FREE_GB), flush=True)
+    return ok
+
+
 def run_pending(todo, units, most, one=None, pub=None):
-    """start up to `most` unclaimed records at once (ot-run admits them by memory); verdicts publish one at a time"""
+    """start up to `most` unclaimed records at once (ot-run admits them by memory); verdicts publish one at a time.  Each new start needs disk room on HOST
+    (room_for); a run that is already going is re-attached whatever the disk says"""
     import threading
     one, pub, serial, threads = one or run_one, pub or publish, threading.Lock(), []
 
@@ -1129,6 +1152,9 @@ def run_pending(todo, units, most, one=None, pub=None):
         if len(threads) >= most:
             break
         lock = claim(name_of(u))
+        if lock and not room_for(len(threads) + 1) and not live_run(name_of(u)):
+            lock.close()
+            continue
         if lock:
             threads.append(threading.Thread(target=work, args=(u, lock)))
             threads[-1].start()

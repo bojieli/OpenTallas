@@ -326,6 +326,15 @@ def provided(plan_path=None, host_contract=0):
     return dict(counter=counter, host_contract=int(host_contract), total=counter + int(host_contract))
 
 
+def spine_nets(rtl_dir):
+    """net names of the bound RTL that look like a reset spine (ri_*, die_rst*); comments do not count"""
+    out = set()
+    for f in sorted(p for p in Path(rtl_dir).rglob("*") if p.suffix in (".v", ".sv")):
+        t = re.sub(r"//[^\n]*", "", re.sub(r"/\*.*?\*/", " ", f.read_text(), flags=re.S))
+        out |= set(re.findall(r"\b(?:ri_|die_rst)\w*", t))
+    return sorted(out)
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("bind_dir")
@@ -341,6 +350,10 @@ def main(argv=None):
     a = ap.parse_args(argv)
     sys.setrecursionlimit(10 ** 7)
     bd = Path(a.bind_dir)
+    spines = [] if a.spine_re else spine_nets(bd / "rtl")
+    if spines:                                       # a spine counted as a plain wave gives too large a need, and nobody sees why
+        print(f"RESET-HOLD WARNING: --spine-re is empty, but {len(spines)} net name(s) look like a reset spine ({', '.join(spines[:4])}); "
+              'use --spine-re "ri_|die_rst"')
     rows = measure(str(bd / "rtl"), a.top, str(bd / "bind_reset.json"), H=0, SPINE_RE=a.spine_re, START_RE=a.start_re)
     s = summary(rows)
     pv = provided(a.plan, a.host_contract)
@@ -349,7 +362,7 @@ def main(argv=None):
     sh = short_at(rows, pv["total"])
     verdict = "PASS" if sh["pins"] == 0 else "SHORT"
     out = dict(verdict=verdict, need=s["need"], provided=pv, short=sh, pins=s["pins"], parts=s["parts"], worst=s["worst"],
-               enforce=a.enforce, bind_dir=str(bd))
+               enforce=a.enforce, bind_dir=str(bd), spine_nets_unnamed=len(spines))
     print(f"RESET-HOLD {verdict}: need {s['need']} clk, provided {pv['total']} (counter {pv['counter']} + host "
           f"{pv['host_contract']}); short {sh['pins']} pins / {sh['parts']} parts / {len(sh['types'])} types; "
           f"{s['pins']} wavefront core reset pins in {s['parts']} parts")

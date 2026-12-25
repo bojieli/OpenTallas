@@ -32,7 +32,7 @@ _T = r"(?:type )?([A-Za-z_]\w*)(?=[\s:/\[]|$)"
 SUBJECT = {c: _T for c in ("LANDREMAP", "LANDREMAP-BIND", "LANDREMAP-NOREMAP", "TAPNAME", "TAPNAME-RETAP", "TAPOFF-MISSING", "RESETPUB",
                            "RESETID", "MACROGHOST", "MACROGHOST-PHYS", "GENDRY", "GEOM-EXCEPTION", "GEOM-STATION-IN-CORE",
                            "KITFIT-CORE-AREA", "KITFIT-OUTLINE", "KITFIT-OVERLAP", "KITFIT-HALO", "SITEGRID", "PINTRACK", "KVHALO",
-                           "DERIVEDNAME", "ENTRYFOOT", "LEAFPARAM", "ADV-SITE-OFF-OUTLINE")}
+                           "DERIVEDNAME", "ENTRYFOOT", "LEAFPARAM", "ADV-SITE-OFF-OUTLINE", "ADV-C2-REACH")}
 SUBJECT["RELAYNAMES"] = r"NAMES ([A-Za-z_]\w*):"
 SUBJECT["RELAYSINK"] = r"relay_depth ([A-Za-z_]\w*):"
 SUBJECT["EMITNAME"] = r"partition ([A-Za-z_]\w*):"

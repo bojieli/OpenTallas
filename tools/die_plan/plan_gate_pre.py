@@ -2892,6 +2892,9 @@ def chain_remap_base(plan):
         return None, "", f"receipt chain of {plan} unreadable ({e})"
 
 
+IS_THE_PLAN = " is the plan itself"
+
+
 def remap_base(plan, explicit=None, baseline=None, *, keep_identical=False):
     """(path, how) of the LANDREMAP / ISTCYC base (REMAP-BASE-1122); (None, why) when none resolves or it is the plan itself.
     Order: --remap-base, --baseline-plan, $OT_PLAN_REMAP_BASE, the plan's receipt-chain root (REMAP-BASE-CHAIN-1216, sha-verified),
@@ -2915,7 +2918,7 @@ def remap_base(plan, explicit=None, baseline=None, *, keep_identical=False):
             if not Path(c).is_file():
                 continue
             if not keep_identical and (Path(c).resolve() == Path(plan).resolve() or Path(c).read_bytes() == Path(plan).read_bytes()):
-                return None, f"{how} {c} is the plan itself"
+                return None, f"{how} {c}{IS_THE_PLAN}"
         except OSError:
             continue
         return str(c), how
@@ -3878,9 +3881,11 @@ def _check_unscoped(tree, plan, sidecar=None, asbuilt=None, compose_tree=None, b
         findings += _in_tree(tree, lambda: check_tapoff(plan))   # REPO-ROOT: plan-relative sink_bins from --tree, not the rt checkout
     _pt.mark("TAPREBIND")
     if "TAPREBIND" not in skip:                          # TAPREBIND-1216: tap names rebound to other sites vs the base, seconds
-        _tp, _tb = str(Path(plan).absolute()), (rb if rb else remap_base(plan, remap, baseline)[0])
+        _tp, (_tb, _tbhow) = str(Path(plan).absolute()), ((rb, "") if rb else remap_base(plan, remap, baseline))
         _tb = str(Path(_tb).absolute()) if _tb else None   # absolute: _in_tree chdirs to --tree
-        findings += _in_tree(tree, lambda: check_taprebind(_tp, _tb))
+        # BIND-RELEASE 12-25: a released plan bound with itself as the base: its moves were judged at the release, nothing moved since
+        findings += ([f"LIST TAPREBIND 0 changed type(s): {_tbhow}"] if not _tb and _tbhow.endswith(IS_THE_PLAN)
+                     else _in_tree(tree, lambda: check_taprebind(_tp, _tb)))
     _pt.mark("FTSITE")
     if "FTSITE" not in skip:                             # FTSITE-1124: off-core / colliding explicit FT bit sites, WARN only
         findings += check_ftsite(plan)
