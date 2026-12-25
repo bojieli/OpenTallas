@@ -84934,3 +84934,16 @@ intel3: ok
 - 2026-12-25 08:19 PST DIED [S81-GUNIT-SCAN] ot-run otrun-ubuntu-2273290 on ubuntu: rc=78 after 0 s, ended 08:19:56, log /tmp/claude-1000/s/119614727096/scratchpad/run60.log, cmd: --mem 24 --threads 1 --hosts epyc7 --dir /dev/shm/claude/S81-GUNIT-SCAN-t60 -- bash /dev/shm/claude/S81-GUNIT-SCAN-t60/run.sh | class=NOT-RUN cause=NOT-RUN --dir /dev/shm/claude/S81-GUNIT-SCAN-t60 is under /dev/shm, a RAM filesystem (its records spend memory
 - 2026-12-25 08:19 PST DIED [S81-STREET] ot-run oth-ubuntu-323636-1798215040 on loved-redfish: rc=7 after 562 s, ended 16:19:55, log /srv/opentallas-scratch2/claude/S81-STREET/b1/t28/run28.log, cmd: --mem 75 --threads 4 --hosts epyc7 --strict-host --dir /srv/opentallas-scratch2/claude/S81-STREET/b1/t28 -- sg ubuntu -c bash /srv/opentalla | class=DESIGN-FAIL cause=OT-RUN-EVIDENCE ./run28.log: FAIL landing setup ok; lanes 973 latency mismatches 0 bind plan_lanes errors 3 [] | evidence=./run28.log: ot-run: rt pinned for this unit: OT_TOOLSTALE_RT=/srv/opentallas-scratch2/claude/rt/d05051956943 (caller; TOOLSTALE reference for the whole run) ./run28.log: ot-heavy: admitted on loved-redfish as oth-ubuntu-323636-1798215040 after 0 s ./run28.log: ot-heavy: die class: container memory 
 - 2026-12-25 08:20 PST FLEET epyc8 disk 08:20 PST: 99% used, 114 GB free (posted on change only: bucket or >=15 GB step; last 134 GB): below 200 GB (advisory only: disk is not an admission limit, owner 12-13; nothing is stopped by this line)
+- 2026-12-25 08:20 PST FLEET epyc14 scratch2 free 136 GB (< 150): fleet floor alarm
+- 2026-12-25 08:20 PST FLEET-FIX HOST TABLE 16:20Z (from ot-run --status; read before submitting: existing lane folders only on DRAINING hosts; no kits/binds/routes on intel2 until its scratch2 > 200 GB)
+  | host | admits memory | waiters | scratch2 | new folders |
+  |---|---|---|---|---|
+  | intel2 | refused | - | - |  REFUSED (scratch disk /srv/opentallas-scratch2 has 99 GB free < floor 100 GB  |
+  | epyc7 | 354 GB | 1 (8 GB, oldest 0.0 h) | 135 GB free | new job folders REFUSED (DRAINING) |
+  | epyc8 | 291 GB | 0 | 113 GB free | new folders ok |
+  | epyc9 | 366 GB | 0 | 106 GB free | new job folders REFUSED (DRAINING) |
+  | epyc10 | 183 GB | 0 | 137 GB free | new job folders REFUSED (DRAINING) |
+  | epyc13 | 206 GB | 0 | 315 GB free | new folders ok |
+  | epyc14 | 285 GB | 0 | 135 GB free | new folders ok |
+  | intel3 | 262 GB | 0 | 117 GB free | new job folders REFUSED (DRAINING) |
+- 2026-12-25 08:20 PST DIED [KV-PV-REBUILD] ot-run oth-ubuntu-3461142-1798215599 on loved-redfish: rc=97 after 6 s, ended 16:20:02 env=wave+10, log /srv/opentallas-scratch2/claude/KV-PV-REBUILD/v1nW12_pv_1225/place.live.log, cmd: --mem 72 --threads 8 --dir /srv/opentallas-scratch2/claude/KV-PV-REBUILD/v1nW12_pv_1225/c5_v1n_v1nW12m/gen/kv3_pv_v1n --hosts epyc13 --stage | class=DESIGN-FAIL cause=KW_RT_TOOLS FAIL: die tree /srv/opentallas-scratch2/claude/KV-PV-REBUILD/arm7_1223/tree_k missing on mighty-pa
