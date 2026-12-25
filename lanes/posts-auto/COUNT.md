@@ -1,0 +1,1 @@
+- 2026-12-25 00:55 PST DONE [COUNT] ot-run oth-ubuntu-637791-1798188731 on civil-redfish: rc=0 after 196 s, ended 08:55:24, log /srv/opentallas-scratch2/claude/COUNT/conn/gunit__t1.log, cmd: --hosts epyc10 --strict-host --dir /srv/opentallas-scratch2/claude/COUNT/conn --mem 30 --threads 2 -- docker run --rm --network none -u 1000
