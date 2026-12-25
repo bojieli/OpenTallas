@@ -81,3 +81,46 @@ def test_layer_records_its_open_norm(tmp_path, monkeypatch):
     out.mkdir()
     r = C.compile_layer('L0', out, tree, 's_0S')
     assert r['smoke']['vq_mode']['norms_without_date'] == ['ffn.quant'] and r['smoke']['vq_mode']['layer_change'] == 'UNKNOWN'
+
+
+def build16(tmp_path, monkeypatch, bits=10, waits=True):
+    """the norm on all 16 slices (norm_nx.emit_all) with made-up data words: no date depends on them"""
+    import importlib
+    nx = importlib.import_module('layer_prog.norm_nx')
+    monkeypatch.setattr(nx, 'partials', lambda *a, **k: [0x3F800000] * 80)
+    word = f'{0:047x}'
+    img = dict(writes=[dict(sid=s, leaf=0, row=0, region='h', ctl_payload186=word) for s in range(16)])
+    import entry_inputs
+    monkeypatch.setattr(entry_inputs, 'compile_inputs', lambda *a, **k: img)
+    real, seen = C.norm_leaf_waits, {}
+
+    def all16(die, prog, sub, plan_sha, all_slices, bound=False):
+        sub['entry_norm'] = nx.emit_all(die, prog, sub, 'none', C)
+        r = real(die, prog, sub, plan_sha, True, bound)
+        seen.update(r, prog=prog)
+        return r
+    monkeypatch.setattr(C, 'norm_leaf_waits', all16)
+    w, _ = build(tmp_path, monkeypatch, bits=bits)
+    return w, seen['prog']
+
+
+def test_all_sixteen_slices(tmp_path, monkeypatch):
+    """solve, check and enter the waits of all 16 slices.  The programme as a whole does not compile yet: the sequencer allows 8 commands of an
+    engine outstanding, the 16-slice norm issues one command an edge"""
+    kept = {}
+    real = C.vq_mode_check
+    monkeypatch.setattr(C, 'vq_mode_check', lambda die, prog, sub, lw: (kept.update(prog=prog, w=lw), real(die, prog, sub, lw))[1])
+    with pytest.raises(SystemExit, match='> 8 commands outstanding'):
+        build16(tmp_path, monkeypatch)
+    w, prog = kept['w'], kept['prog']
+    assert w['slices'] == 16 and len(w['waits']) == 16 and any(any(x) for x in w['waits'].values())
+    LW = sys.modules['layer_prog.leaf_wait']
+    goes = LW.norm_goes(prog, (C.ENG['VN'], C.ENG['VS']))
+    for inst, five in w['waits'].items():
+        row, ev = goes[inst][0]
+        assert LW.body_waits(prog.templates[row['tix']] >> 26, 10) == five        # each slice carries its own waits
+        assert ev['cycle'] < w['rb_edge'][inst]
+    dump = os.environ.get('LEAF_WAIT_WORDS')          # the compiled words, for the bench with the real wait hardware
+    if dump:
+        Path(dump).write_text(json.dumps(dict(waits=w['waits'], rb_edge=w['rb_edge'], end=w['end'], end_without_waits=w['end_without_waits'],
+                              words={i: f"{prog.templates[goes[i][0][0]['tix']]:047x}" for i in w['waits']})))

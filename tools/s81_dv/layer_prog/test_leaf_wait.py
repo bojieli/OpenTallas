@@ -148,6 +148,20 @@ def test_vq_mode_is_held_until_the_vector_is_sent():
         assert len(W.vq_mode_conflicts({('s', k): [(100, 200, 'a'), (free - 1, 900, 'b')]})) == 1
 
 
+def held(span):
+    """leaf 0 of one slice held off by another stream: wait = span - 5"""
+    n = name(0, 'S')
+    at = min(1000 + RB['0S'][k] + 4 * k for k in range(5))
+    return n, [dict(slice=n, t=at - 10, beats=tuple(range(span)), lines='none', what='block')]
+
+
+def test_longest_wait_and_one_more():
+    n, block = held(1028)
+    assert W.waits_for(doc(10), SHA, {n: 1000}, families=(0,), others=block)['waits'][n][0] == 1023
+    with pytest.raises(W.LeafWaitError, match='no waits of 10 bits'):
+        W.waits_for(doc(10), SHA, {n: 1000}, families=(0,), others=held(1029)[1])
+
+
 def drop(f):
     d = doc(); f(d); return d
 
