@@ -3,7 +3,7 @@ QC slw_st_a_v2__clf4365a62	the block becomes signed and DRC proven (simulated)	a
 QC slw_su_l0__cl1a1c1f8f	the block becomes signed and DRC proven (expected)	archive row naming the new sign-off record; its database is already on agidock; counting run still to be simulated
 QC sle_su_l1__cl5ea486db	the block becomes signed and DRC proven (expected)	archive row must name the new record (today it names a withdrawn one); database already on agidock; counting run still to be simulated
 QC slw_su_l1__cla2a78701	the block becomes signed and DRC proven (expected)	archive row naming the new sign-off record; its database is already on agidock; counting run still to be simulated
-QC sle_fe_v2	the block becomes signed and DRC proven (expected)	archive row naming the new sign-off record; its database is already on agidock; one confirmation on 9 DRC rows and the counting run still to come
+QC sle_fe_v2	the block becomes signed and DRC proven (expected)	archive row naming the new sign-off record; its database is already on agidock; counting run still to be simulated
 KV kv3_hroot	the block becomes signed (expected); the present version has no sign-off	copy database, record and row to agidock; counting run still to be simulated
 S81 dsfd_coll_lane_e_safe8_ntf	clock pin on M5 was 48 nm wide, which rule M5.W.3 forbids; now 24 nm. The block stays signed	supply-via rule V4.M5.AUX.2: same places in the signed version (your ruling); fit check in the die; copy database, record and row to agidock
 S81 dsfd_coll_lane_w_safe8_ntf	clock pin on M5 was 48 nm wide, which rule M5.W.3 forbids; now 24 nm. The block stays signed	supply-via rule V4.M5.AUX.2: same places in the signed version (your ruling); fit check in the die; copy database, record and row to agidock
