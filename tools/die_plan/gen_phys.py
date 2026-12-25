@@ -14396,6 +14396,9 @@ def write_phys(raw, out, rtl_root=None, types=None, util=0.5, proof=False, kit_r
             _dnc = json.loads(_kj.read_text()).get("do_not_count") if _kj.is_file() else None
             if _dnc:
                 S.mark_do_not_count(kits[-1], f"the bind is marked DO_NOT_COUNT ({_dnc.get('flag')})", _dnc.get("findings") or [])
+            import bind_gate_scope as GSC            # GATE-SCOPE 12-25: findings the plan gate of a bind of some types did not judge go with the kit
+            if GSC.kit_rtl_to_kit(_kj, kits[-1]):
+                print(f"GATE-SCOPE {tn}: the bind's plan gate left findings on other types unjudged ({GSC.NOTE} in the kit); sign-off needs a later full gate")
         if overlay_receipt:
             (Path(kits[-1]) / "type_overlay.json").write_text(json.dumps(overlay_receipt, indent=1, sort_keys=True) + "\n")
         if tn in macro_paths:
