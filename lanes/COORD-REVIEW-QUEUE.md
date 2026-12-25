@@ -85552,3 +85552,4 @@ intel3: ok
 - 2026-12-25 10:50 PST FLEET epyc14 scratch2 free 67 GB (< 150): fleet floor alarm
 - 2026-12-25 10:50 PST DISK-WARN epyc10 /srv/opentallas-scratch2: only 73 GB free (warning steps 150/100/75 GB, alert floor 50 GB) (cron disk_rate.py; read-only)
 - 2026-12-25 10:50 PST DIED [SVC-RTL] ot-run otrun-ubuntu-3598582 on ubuntu: rc=78 after 7 s, ended 10:50:19, log /tmp/claude-1000/s/119614727096/scratchpad/SVC-RTL/t2v6m_elab.submit, cmd: --mem 60 --threads 8 --hosts epyc13 --strict-host --dir /srv/opentallas-scratch2/claude/SVC-RTL/t2v6m -- bash /dev/shm/SVC-RTL-tb/t2v6.sh el | class=NOT-RUN cause=NOT-RUN every requested host is draining: epyc13 DRAINING (145 of 150 GB scratch free); a draining host takes 
+- 2026-12-25 10:51 PST DISK-WARN epyc14 /srv/opentallas-scratch2: only 71 GB free (warning steps 150/100/75 GB, alert floor 50 GB) (cron disk_rate.py; read-only)
