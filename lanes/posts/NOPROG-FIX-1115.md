@@ -5891,3 +5891,9 @@ ot_input_holder only holds paths matching /srv/opentallas-scratch*/claude/<lane>
   NO-PROGRESS epyc13 plan_V3A1_c5_v3 - stage 0.0 h job 76.3 h: no stage log, cpu idle 0.0 cores, job 76.3 h (hung)
   NO-PROGRESS epyc14 v3a3_rt - stage 0.0 h job 75.6 h: no stage log, cpu idle 0.0 cores, job 75.6 h (hung)
   NO-PROGRESS intel3 v3a2_plan - stage 0.0 h job 76.3 h: no stage log, cpu idle 0.0 cores, job 76.3 h (hung)
+- 2026-12-24 23:53 PST STATE [NOPROG-FIX-1115 -> COORD] NOPROG hourly 2026-12-24 23:52 PST: 232 running jobs, PROGRESSING 224, PLATEAU 0, SLOW 3, NO-PROGRESS 5, PAUSED 0 (this table is advisory; the separate noprog.timer watchdog (noprog_watchdog.py) PAUSES NO-PROGRESS jobs (fairshare hold of the exact unit; not a stop or kill), except that a standalone LEC container (no ot-heavy scope) is still docker-stopped, per-host log ~/.local/state/noprog/actions.jsonl); table lanes/NOPROG.tsv
+  NO-PROGRESS epyc9 signoff_prep via_access.run stage 10.4 h job 10.4 h: no new meaningful log line for 10.4 h; last: Components of this program may be licensed under more restrictive licenses which must be honored.
+  NO-PROGRESS epyc13 odb otrun stage 6.7 h job 6.7 h: no new meaningful log line for 6.7 h; last: ot-heavy: admitted on mighty-parakeet as oth-ubuntu-662710-1798160958 after 1 s
+  NO-PROGRESS epyc13 plan_V3A1_c5_v3 - stage 0.0 h job 77.3 h: no stage log, cpu idle 0.0 cores, job 77.3 h (hung)
+  NO-PROGRESS epyc14 v3a3_rt - stage 0.0 h job 76.6 h: no stage log, cpu idle 0.0 cores, job 76.6 h (hung)
+  NO-PROGRESS intel3 v3a2_plan - stage 0.0 h job 77.3 h: no stage log, cpu idle 0.0 cores, job 77.3 h (hung)
