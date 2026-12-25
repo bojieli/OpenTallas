@@ -1,5 +1,6 @@
 """PCC-RF4 12-25: controller lead, exclusive controller time in the frame, embedding read calendar, core generator."""
 import importlib.util
+import json
 import os
 import subprocess
 import sys
@@ -121,6 +122,16 @@ class Core(unittest.TestCase):
                 for p in Path(td, 'o').iterdir():
                     self.assertEqual(p.read_bytes(), (ref / p.name).read_bytes(), p.name)
             self.assertEqual((src / f'{c}.sv').read_bytes(), (ref / f'{c}.sv').read_bytes())
+
+    def test_core_json_names_the_new_files(self):
+        """a kit follows the file list of the core json: every core file lies in this core's rtl_rf4 folder (shared macros keep their path)"""
+        for c in ('qkd_kvs_pcc', 'qkd_kvs_pcc_h_head_p'):
+            d = f'results/kv_host_regen_1/rtl_rf4/{c}'
+            files = json.loads((R / d / f'{c}_core.json').read_text())['files']
+            self.assertEqual([f for f in files if not (R / f).is_file()], [])
+            self.assertEqual([f for f in files if f.startswith('results/') and os.path.dirname(f) != d], [])
+            names = {os.path.basename(f) for f in files}
+            self.assertLessEqual({'ot_qkd_static_ctrl_pc_emb.sv', 'ot_qkd_static_kv_timing.sv', 'qkd_ctrl_pc_nc.sv'}, names)
 
 
 class Bench(unittest.TestCase):

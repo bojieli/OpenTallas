@@ -12,6 +12,7 @@ SRC_DIR = results/kv_host_regen_1/rtl_rf3/<core>.  Copies every file and changes
 Also in 1: the idle order of the per-bank refresh (parameters only), so that a round cannot end on the K banks during the K pass.
 The image must start the K reads late enough after the layer go for a bank refresh that began just before it.
 """
+import json
 import os
 import shutil
 import sys
@@ -69,6 +70,21 @@ def main(src, out):
                 sys.exit(f'{f}: anchor found {s.count(a)} times: {a[:70]}')
             s = s.replace(a, b)
         open(p, 'w').write(s)
+    # the core json names every source file; a kit follows that list, so it must name the files of this folder
+    c = os.path.basename(os.path.normpath(src))
+    p = os.path.join(out, f'{c}_core.json')
+    os.chmod(p, 0o644)
+    s = open(p).read()
+    a, b = (f'results/kv_host_regen_1/{r}/{c}/' for r in ('rtl_rf3', 'rtl_rf4'))
+    if a not in s:
+        sys.exit(f'{p}: no source file under {a}')
+    s = s.replace(a, b)
+    # shared library files (memory macros, standard cells of the die) keep their own path
+    missing = [f for f in json.loads(s)['files'] if f.startswith('results/kv_host_regen_1/') and not (
+        f.startswith(b) and os.path.isfile(os.path.join(out, os.path.basename(f))))]
+    if missing:
+        sys.exit(f'{p}: files outside this core folder: {missing[:3]}')
+    open(p, 'w').write(s)
 
 
 if __name__ == '__main__':
