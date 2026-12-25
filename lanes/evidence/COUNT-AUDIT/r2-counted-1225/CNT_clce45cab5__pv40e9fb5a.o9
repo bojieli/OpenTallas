@@ -1,0 +1,6 @@
+##### CNT_clce45cab5__pv40e9fb5a.v
+dsfd_bf_front_roots e13 x0 {10: 549} x1 {9: 532} DIFFERENT
+dsfd_qbank_S bs10 x0 {9: 283} x1 {9: 266} EQUAL
+dsfd_qbank_S bs11 x0 {9: 283} x1 {9: 266} EQUAL
+dsfd_qbank_S bs12 x0 {10: 283} x1 {10: 266} EQUAL
+dsfd_qbank_S bs14 x0 {10: 283} x1 {10: 266} EQUAL

@@ -1,0 +1,16 @@
+##### ot_s81sl_leaf__t54__cl706d9749.v insts 145257 macros 27
+[('u_bound.u_u_lf4_u_rxsb', 'dsfd_su_t_rxsb'), ('u_bound.u_u_lf4_u_rxsf', 'dsfd_su_t_rxsf'), ('u_bound.u_u_lf4_u_ve_u_m', 'ot_s81sl_ve_m'), ('u_bound.u_u_lf4_u_ve_u_s', 'ot_s81sl_ve_s'), ('u_bound.u_u_lf4_u_vn_u_a', 'ot_s81sl_vn_a'), ('u_bound.u_u_lf4_u_vn_u_b', 'ot_s81sl_vn_b'), ('u_bound.u_u_lf4_u_vp_g_ln_0_u_l', 'ot_dsrom_su_hcpost_lane_pr'), ('u_bound.u_u_lf4_u_vp_g_ln_10_u_l', 'ot_dsrom_su_hcpost_lane_pr'), ('u_bound.u_u_lf4_u_vp_g_ln_11_u_l', 'ot_dsrom_su_hcpost_lane_pr'), ('u_bound.u_u_lf4_u_vp_g_ln_12_u_l', 'ot_dsrom_su_hcpost_lane_pr'), ('u_bound.u_u_lf4_u_vp_g_ln_13_u_l', 'ot_dsrom_su_hcpost_lane_pr'), ('u_bound.u_u_lf4_u_vp_g_ln_14_u_l', 'ot_dsrom_su_hcpost_lane_pr'), ('u_bound.u_u_lf4_u_vp_g_ln_15_u_l', 'ot_dsrom_su_hcpost_lane_pr'), ('u_bound.u_u_lf4_u_vp_g_ln_1_u_l', 'ot_dsrom_su_hcpost_lane_pr'), ('u_bound.u_u_lf4_u_vp_g_ln_2_u_l', 'ot_dsrom_su_hcpost_lane_pr'), ('u_bound.u_u_lf4_u_vp_g_ln_3_u_l', 'ot_dsrom_su_hcpost_lane_pr'), ('u_bound.u_u_lf4_u_vp_g_ln_4_u_l', 'ot_dsrom_su_hcpost_lane_pr'), ('u_bound.u_u_lf4_u_vp_g_ln_5_u_l', 'ot_dsrom_su_hcpost_lane_pr'), ('u_bound.u_u_lf4_u_vp_g_ln_6_u_l', 'ot_dsrom_su_hcpost_lane_pr'), ('u_bound.u_u_lf4_u_vp_g_ln_7_u_l', 'ot_dsrom_su_hcpost_lane_pr'), ('u_bound.u_u_lf4_u_vp_g_ln_8_u_l', 'ot_dsrom_su_hcpost_lane_pr'), ('u_bound.u_u_lf4_u_vp_g_ln_9_u_l', 'ot_dsrom_su_hcpost_lane_pr'), ('u_bound.u_u_lf4_u_vq', 'ot_s81sl_vq'), ('u_bound.u_u_lf4_u_vs', 'ot_s81sl_vs'), ('u_bound.u_u_lf4_u_vsw', 'ot_s81sl_vsw')]
+u_vq u_bound.u_u_lf4_u_vq ot_s81sl_vq u bits 256 256x regs 0 (relay 0) from MACRO ot_s81sl_vq.u/ot_s81sl_vs.u
+u_vq u_bound.u_u_lf4_u_vq ot_s81sl_vq u_v bits 1 1x regs 0 (relay 0) from MACRO ot_s81sl_vq.u_v/ot_s81sl_vs.u_v
+u_vq u_bound.u_u_lf4_u_vq ot_s81sl_vq u_i bits 3 3x regs 0 (relay 0) from MACRO ot_s81sl_vq.u_i/ot_s81sl_vs.u_i
+u_vq u_bound.u_u_lf4_u_vq ot_s81sl_vq y bits 128 64x regs 1 (relay 0) from MACRO ot_s81sl_vn_b.y; 64x regs 1 (relay 0) from MACRO ot_s81sl_vn_a.y
+u_vq u_bound.u_u_lf4_u_vq ot_s81sl_vq y_v bits 1 1x regs 1 (relay 0) from MACRO ot_s81sl_vn_b.y_v
+u_vq u_bound.u_u_lf4_u_vq ot_s81sl_vq y_i bits 3 3x regs 1 (relay 0) from MACRO ot_s81sl_vn_b.y_i
+u_vsw u_bound.u_u_lf4_u_vsw ot_s81sl_vsw i_w bits 32 32x regs 1 (relay 0) from MACRO ot_s81sl_vs.sw_w
+u_vsw u_bound.u_u_lf4_u_vsw ot_s81sl_vsw i_lim bits 32 32x regs 1 (relay 0) from MACRO ot_s81sl_vs.sw_lim
+u_vsw u_bound.u_u_lf4_u_vsw ot_s81sl_vsw i_v bits 1 1x regs 1 (relay 0) from MACRO ot_s81sl_vs.sw_v
+u_vsw u_bound.u_u_lf4_u_vsw ot_s81sl_vsw i_d bits 256 256x regs 1 (relay 0) from MACRO ot_s81sl_vs.sw_d
+u_rxsf u_bound.u_u_lf4_u_rxsf dsfd_su_t_rxsf i_x bits 32 32x regs 1 (relay 1) from MACRO ot_s81sl_vs.ra_x
+u_rxsf u_bound.u_u_lf4_u_rxsf dsfd_su_t_rxsf i_v bits 1 1x regs 0 (relay 0) from MACRO ot_s81sl_vs.ra_v
+u_vn_u_b u_bound.u_u_lf4_u_vn_u_b ot_s81sl_vn_b c_v bits 1 1x regs 1 (relay 1) from MACRO ot_s81sl_vn_a.c_v
+u_vn_u_b u_bound.u_u_lf4_u_vn_u_b ot_s81sl_vn_b c_s bits 31 31x regs 1 (relay 1) from MACRO ot_s81sl_vn_a.c_s
