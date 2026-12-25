@@ -1,4 +1,4 @@
-# written 2026-12-25T20:15:13Z rows 1430 counted 936 (S81 HEAD QC KV 847, of these signed 410) added since the last write 0
+# written 2026-12-25T20:40:00Z rows 1430 counted 936 (S81 HEAD QC KV 847, of these signed 410) added since the last write 0
 # COUNT: databases that must not lose their last copies. size_bytes = unpacked size from the archive index or the packet file, - if unknown or contradictory. Rewritten every 30 min by keeplist.py; rows are only added. Older than 60 min, or KEEP-DBS-ALERT.txt newer than this file: delete nothing. Paths from the archive index only, not checked for existence; workstation paths are left out since 12-25 11:00, the files are gone there (OWNER 12-23: archive only on agidock). A database missing here is NOT proven free: ask its lane. released_host_paths: single working copies with a release row in KEEP-RELEASES-1225.tsv, so they may be gone; the condition in that row (COORD's yes) still applies, every other copy and the database itself stay protected.
 odb_sha256	class	unit	source	index_paths	size_bytes	released_host_paths
 bec3c91afb56a2b8964fa0bd018a90b281a19c61ee2b1a94ca7e502dda3e9cf6	COUNTED	S81/bk_sel__t2	STAGE1-TALLY.tsv	/archive/opentallas-signed-1114/s81/bk_sel__t2__ax_bec3c91afb/6_final.odb	4573852206	-
@@ -761,7 +761,7 @@ bfe98de623ce67c43b9bd2e959db700ab19b3287f3327ac43f51a9e0a805e6c8	COUNTED	KV/kv3_
 6aea2957b936e9addd26180171b1c28b1d907d92085bff2628e806ac40d8a67a	COUNTED	KV/kv3_pv_v5e	STAGE1-TALLY.tsv	NONE NAMED IN THE INDEX	3839368243	-
 8c8a628d6759f84804abbfa83cd2b723a93022016ee64a6342ff216fc70c4bd3	COUNTED	KV/kv3_pv_v5n	STAGE1-TALLY.tsv	/archive/opentallas-signed-1114/qwen_kvsys/kv3_pv_v5n__ax_8c8a628d67/6_final.odb	3912317283	-
 40ef808068128f61af041d73cbfba9ec861282a8f36ae1b56f0841bcfb11b980	COUNTED	KV/kv3_pv_v5ne	STAGE1-TALLY.tsv	/archive/opentallas-signed-1114/qwen_kvsys/kv3_pv_v5ne__ax_40ef808068/6_final.odb	3871316637	-
-3c1202c8b6fe74ddf8ae1f00d8f66feebd970c618b9c068a4f35adaa9476a5c0	COUNTED	KV/kv3_pv_v6	STAGE1-TALLY.tsv; LAST KNOWN COPY UNCLEAR	NONE NAMED IN THE INDEX	3758912614	-
+3c1202c8b6fe74ddf8ae1f00d8f66feebd970c618b9c068a4f35adaa9476a5c0	COUNTED	KV/kv3_pv_v6	STAGE1-TALLY.tsv	NONE NAMED IN THE INDEX	3758912614	-
 846df5ca9b50afe8b91d709e5f97eb3514c196ef88f856fc73c7bf1c77d3aae9	COUNTED	KV/kv3_pv_v6e	STAGE1-TALLY.tsv	/archive/opentallas-signed-1114/qwen_kvsys/kv3_pv_v6e__ax_846df5ca9b/6_final.odb	3694438605	-
 e4071e3b6f433d338e8ea796e6cac144ff24db3cca5bd0d6849017b47d4bcf89	COUNTED	KV/kv3_pv_v6n	STAGE1-TALLY.tsv	/archive/opentallas-signed-1114/qwen_kvsys/kv3_pv_v6n__ax_e4071e3b6f/6_final.odb	3795279081	epyc14:/srv/opentallas-scratch2/claude/KV-PV-S2/pv/units/v6n/6_final.odb | epyc14:/srv/opentallas-scratch2/claude/KV-PV-S2/pv/units/v6n_w100/6_final.odb
 ce236b2b84ba2bad3ab397ae9fc9f38b1680b1df3ad83639274fd0e396e579f3	COUNTED	KV/kv3_pv_v6ne	STAGE1-TALLY.tsv	NONE NAMED IN THE INDEX	3896294261	-
