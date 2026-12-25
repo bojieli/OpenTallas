@@ -40,14 +40,14 @@ def params(text, module):
 
 
 def libs(b, out):
-    """library files of the elaborated die; a path from another copy of the tree is looked up in this one"""
+    """library files of the elaborated die: the elaborated path itself, and this tree's copy only if that path is gone"""
     p = Path(out) / "asbuilt_sources.json"
     d = json.loads(p.read_text()) if p.is_file() else {}
     for f in [*(d.get("lib") or []), *(d.get("full") or []), *(d.get("tops") or [])]:
         f = Path(f)
         m = re.search(r"/((?:rtl|physical|results)/.*)", str(f))
         here = Path(b.base) / m[1] if m else f
-        for x in (here, f):
+        for x in (f, here):
             if x.is_file():
                 yield x
                 break
@@ -58,7 +58,7 @@ def errors(b, out):
         return []
     w = Path(b.base) / WRAPPER
     if not w.is_file():
-        return []                                   # a tree without the split host has no wrapper to compare
+        return [f"KV_BOOT_LOADER {WRAPPER} is missing, MU and AGES can't be compared with the dispatcher"]
     loader = params(w.read_text(), LOADER)
     if not loader:
         return [f"KV_BOOT_LOADER {WRAPPER}: no boot loader found, MU and AGES can't be compared with the dispatcher"]

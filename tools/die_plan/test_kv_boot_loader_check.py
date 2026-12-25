@@ -50,6 +50,23 @@ def test_a_missing_side_stops(tmp_path):
     assert "no boot loader" in K.errors(b, out)[0]
 
 
+def test_a_missing_wrapper_stops(tmp_path):
+    b, out = tree(tmp_path)
+    (tmp_path / K.WRAPPER).unlink()
+    e = K.errors(b, out)
+    assert len(e) == 1 and "is missing" in e[0]
+
+
+def test_the_elaborated_file_counts_not_this_trees_copy(tmp_path):
+    other = tmp_path / "elaborated" / CTL
+    b, out = tree(tmp_path, (1, 1), (1, 1), listed=str(other))
+    other.parent.mkdir(parents=True)
+    other.write_text((tmp_path / CTL).read_text().replace(".AGES(1), .MU(1)", ".AGES(0), .MU(0)"))
+    assert len(K.errors(b, out)) == 2
+    other.unlink()
+    assert K.errors(b, out) == []
+
+
 def test_only_with_the_host_part(tmp_path):
     assert K.errors(*tree(tmp_path, (0, 0), types=("s81_head",))) == []
 
