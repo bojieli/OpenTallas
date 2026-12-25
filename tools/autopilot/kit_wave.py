@@ -16541,7 +16541,16 @@ def signed_export_restore(cfg, vmiss, run, remote, G, ER):
             return json.loads(t[t.index("{"):])
         except ValueError:
             return None
-    items, _bad = ER.plan([(m["path"], m["by"]) for m in vmiss[:200]], prov, rows, root)
+    def exists(path):
+        cmd = f"test -f {shlex.quote(path)}"
+        rc = subprocess.run(["ssh", "-o", "ConnectTimeout=20", "-o", "BatchMode=yes", "-o", "ControlPath=none", host, cmd] if host else ["sh", "-c", cmd], capture_output=True, timeout=60).returncode
+        if rc not in (0, 1):
+            raise OSError("export host %s did not answer (rc %d)" % (host, rc))
+        return rc == 0
+    corr = os.path.expanduser(cfg.get("corrections") or "~/coord/lanes/ARCHIVE-INDEX-CORRECTIONS.tsv")
+    items, bad = ER.plan([(m["path"], m["by"]) for m in vmiss[:200]], prov, rows, root, ER.load_corrections(corr) if os.path.exists(corr) else (), exists)
+    for path, why in bad:
+        print(f"KW_KIT_SNAP_EXPORT_SKIP {path} ({why})"[:400], flush=True)
     done, _fail = ER.restore([(os.path.join(tmp, "stage", i[0].lstrip("/")), *i[1:]) for i in items], fetch, tmp)
     placed = []
     for d in done:
