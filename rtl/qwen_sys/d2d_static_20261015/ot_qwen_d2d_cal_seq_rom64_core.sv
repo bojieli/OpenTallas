@@ -112,7 +112,6 @@ module ot_qwen_d2d_cal_seq_rom64_core #(
     reg [GW:0]   go_d;
     reg          ep_q, eact, tokbase, adm_pend, adm_run;
     reg [31:0]   e, pcnt;
-    wire [31:0] e_inc = {e[31:16] + {15'd0, &e[15:0]}, e[15:0] + 16'd1};
     reg          prun;
     wire         go_in = AUTO ? tok_start : tok_go;
     reg [GW:0]   gd;
@@ -120,6 +119,75 @@ module ot_qwen_d2d_cal_seq_rom64_core #(
     wire [19:0] nxt = rom_start;
     assign profile_li = li;
     wire         ep_rise = epoch_go && !ep_q;
+
+    // Compare each layer-count slice with the ROM threshold in parallel.
+    // A carry selects a predicate, so it does not propagate through another
+    // increment before the profile comparison. The count remains modulo 2^20.
+    wire [3:0] layer_match;
+    wire [19:0] t_inc;
+    for (genvar block_index = 0; block_index < 4; block_index = block_index + 1) begin : g_layer_count_slice
+        localparam integer LSB = 5 * block_index;
+        wire [4:0] count = t[LSB +: 5];
+        wire [4:0] threshold = nxt[LSB +: 5];
+        wire [4:0] bumped = count + 5'd1;
+        wire carry_in;
+        if (block_index == 0) begin : g_first
+            assign carry_in = 1'b1;
+        end else begin : g_later
+            assign carry_in = &t[LSB-1:0];
+        end
+        assign t_inc[LSB +: 5] = carry_in ? bumped : count;
+        assign layer_match[block_index] =
+            carry_in ? (bumped == threshold) : (count == threshold);
+    end
+    wire layer_due = &layer_match;
+
+    // Increment by toggling a bit only when all lower bits are one.
+    // Local prefix groups keep the epoch enable out of the carry reduction.
+    function automatic [31:0] count_toggle(input [31:0] count);
+        reg [3:0] byte_carry;
+        begin
+            byte_carry[0] = 1'b1;
+            byte_carry[1] = &count[7:0];
+            byte_carry[2] = &count[15:0];
+            byte_carry[3] = &count[23:0];
+            count_toggle = 32'd0;
+            for (integer byte_index = 0; byte_index < 4; byte_index = byte_index + 1) begin
+                count_toggle[8*byte_index] = byte_carry[byte_index];
+                for (integer bit_index = 1; bit_index < 8; bit_index = bit_index + 1)
+                    count_toggle[8*byte_index + bit_index] =
+                        count_toggle[8*byte_index + bit_index - 1] &&
+                        count[8*byte_index + bit_index - 1];
+            end
+        end
+    endfunction
+
+    (* keep = 1 *) wire [31:0] epoch_toggle = count_toggle(e);
+    (* keep = 1 *) wire [31:0] period_toggle = count_toggle(pcnt);
+    (* keep = 1 *) wire [3:0] first_epoch_match;
+    for (genvar byte_index = 0; byte_index < 4; byte_index = byte_index + 1) begin : g_first_epoch_match
+        assign first_epoch_match[byte_index] =
+            e[8*byte_index +: 8] == E_TOK2[8*byte_index +: 8];
+    end
+    wire first_token_due = &first_epoch_match;
+    wire period_active = AUTO && eact && !halt;
+    wire period_restarts = first_token_due || (prun && pcnt == rom_period);
+    (* keep = 1 *) reg [31:0] period_advanced;
+    reg [31:0] epoch_value, period_value;
+    always @* begin
+        epoch_value = e;
+        if (eact)
+            epoch_value = e ^ epoch_toggle;
+
+        period_advanced = pcnt;
+        if (period_active && prun)
+            period_advanced = pcnt ^ period_toggle;
+    end
+    always @* begin
+        period_value = period_advanced;
+        if (period_active && period_restarts)
+            period_value = 32'd1;
+    end
 
     (* keep = 1, dont_touch = 1 *) reg [0:0] ep_q_copy0;
     (* keep = 1, dont_touch = 1 *) reg [0:0] ep_q_copy1;
@@ -163,7 +231,7 @@ module ot_qwen_d2d_cal_seq_rom64_core #(
     reg [0:0] adm_pend_next;
     reg [0:0] adm_run_next;
     reg [0:0] adm_done_next;
-    reg [31:0] pcnt_next;
+    wire [31:0] pcnt_next = period_value;
     reg [0:0] prun_next;
     reg [0:0] tok_start_next;
     reg [0:0] ep_q_copy0_next;
@@ -208,8 +276,6 @@ module ot_qwen_d2d_cal_seq_rom64_core #(
     reg [0:0] adm_pend_part0;
     reg [0:0] adm_run_part0;
     reg [0:0] adm_done_part0;
-    reg [31:0] pcnt_part0;
-    reg [31:0] pcnt_part1;
     reg [0:0] prun_part0;
     reg [0:0] tok_start_part0;
     always @* begin
@@ -225,7 +291,7 @@ module ot_qwen_d2d_cal_seq_rom64_core #(
             if (halt) begin ; ; ; end
             // ---- AUTO token anchor: first token at E_TOK, then every rom_period
             if (AUTO && eact && !halt) begin
-                if (e == E_TOK2) begin ; ; ; ; end
+                if (first_token_due) begin ; ; ; ; end
                 else if (prun) begin
                     if (pcnt == rom_period) begin ; ; ; end
                     else ;
@@ -268,7 +334,7 @@ module ot_qwen_d2d_cal_seq_rom64_core #(
             end else if (running_copy0) begin
                 if (go_now) ;                  // a second token start inside a running_copy0 program
                 ;
-                if (t + 1'b1 == nxt) begin
+                if (layer_due) begin
                     ; ; ;
                     if (li == NL - 1) ; else ;
                 end
@@ -295,7 +361,7 @@ module ot_qwen_d2d_cal_seq_rom64_core #(
             if (halt) begin ; ; ; end
             // ---- AUTO token anchor: first token at E_TOK, then every rom_period
             if (AUTO && eact && !halt) begin
-                if (e == E_TOK2) begin ; ; ; ; end
+                if (first_token_due) begin ; ; ; ; end
                 else if (prun) begin
                     if (pcnt == rom_period) begin ; ; ; end
                     else ;
@@ -338,7 +404,7 @@ module ot_qwen_d2d_cal_seq_rom64_core #(
             end else if (running_copy1) begin
                 if (go_now) ;                  // a second token start inside a running_copy1 program
                 ;
-                if (t + 1'b1 == nxt) begin
+                if (layer_due) begin
                     ; ; ;
                     if (li == NL - 1) ; else ;
                 end
@@ -365,7 +431,7 @@ module ot_qwen_d2d_cal_seq_rom64_core #(
             if (halt) begin ; ; ; end
             // ---- AUTO token anchor: first token at E_TOK, then every rom_period
             if (AUTO && eact && !halt) begin
-                if (e == E_TOK2) begin ; ; ; ; end
+                if (first_token_due) begin ; ; ; ; end
                 else if (prun) begin
                     if (pcnt == rom_period) begin ; ; ; end
                     else ;
@@ -408,7 +474,7 @@ module ot_qwen_d2d_cal_seq_rom64_core #(
             end else if (running_copy2) begin
                 if (go_now) ;                  // a second token start inside a running_copy2 program
                 ;
-                if (t + 1'b1 == nxt) begin
+                if (layer_due) begin
                     ; ; ;
                     if (li == NL - 1) ; else ;
                 end
@@ -435,7 +501,7 @@ module ot_qwen_d2d_cal_seq_rom64_core #(
             if (halt) begin ; ; ; end
             // ---- AUTO token anchor: first token at E_TOK, then every rom_period
             if (AUTO && eact && !halt) begin
-                if (e == E_TOK2) begin ; ; ; ; end
+                if (first_token_due) begin ; ; ; ; end
                 else if (prun) begin
                     if (pcnt == rom_period) begin ; ; ; end
                     else ;
@@ -478,7 +544,7 @@ module ot_qwen_d2d_cal_seq_rom64_core #(
             end else if (running_copy0) begin
                 if (go_now) ;                  // a second token start inside a running_copy0 program
                 ;
-                if (t + 1'b1 == nxt) begin
+                if (layer_due) begin
                     ; ; ;
                     if (li == NL - 1) running_part0 = 1'b0; else ;
                 end
@@ -505,7 +571,7 @@ module ot_qwen_d2d_cal_seq_rom64_core #(
             if (halt) begin ; ; ; end
             // ---- AUTO token anchor: first token at E_TOK, then every rom_period
             if (AUTO && eact && !halt) begin
-                if (e == E_TOK2) begin ; ; ; ; end
+                if (first_token_due) begin ; ; ; ; end
                 else if (prun) begin
                     if (pcnt == rom_period) begin ; ; ; end
                     else ;
@@ -548,7 +614,7 @@ module ot_qwen_d2d_cal_seq_rom64_core #(
             end else if (running_copy1) begin
                 if (go_now) fault_part0 = 1'b1;                  // a second token start inside a running_copy1 program
                 ;
-                if (t + 1'b1 == nxt) begin
+                if (layer_due) begin
                     ; ; ;
                     if (li == NL - 1) ; else ;
                 end
@@ -575,7 +641,7 @@ module ot_qwen_d2d_cal_seq_rom64_core #(
             if (halt) begin ; ; ; end
             // ---- AUTO token anchor: first token at E_TOK, then every rom_period
             if (AUTO && eact && !halt) begin
-                if (e == E_TOK2) begin ; ; ; ; end
+                if (first_token_due) begin ; ; ; ; end
                 else if (prun) begin
                     if (pcnt == rom_period) begin ; ; ; end
                     else ;
@@ -618,7 +684,7 @@ module ot_qwen_d2d_cal_seq_rom64_core #(
             end else if (running_copy2) begin
                 if (go_now) ;                  // a second token start inside a running_copy2 program
                 ;
-                if (t + 1'b1 == nxt) begin
+                if (layer_due) begin
                     ; ; ;
                     if (li == NL - 1) ; else ;
                 end
@@ -645,7 +711,7 @@ module ot_qwen_d2d_cal_seq_rom64_core #(
             if (halt) begin ; ; ; end
             // ---- AUTO token anchor: first token at E_TOK, then every rom_period
             if (AUTO && eact && !halt) begin
-                if (e == E_TOK2) begin ; ; ; ; end
+                if (first_token_due) begin ; ; ; ; end
                 else if (prun) begin
                     if (pcnt == rom_period) begin ; ; ; end
                     else ;
@@ -688,7 +754,7 @@ module ot_qwen_d2d_cal_seq_rom64_core #(
             end else if (running_copy0) begin
                 if (go_now) ;                  // a second token start inside a running_copy0 program
                 ;
-                if (t + 1'b1 == nxt) begin
+                if (layer_due) begin
                     ; ; ;
                     if (li == NL - 1) ; else ;
                 end
@@ -715,7 +781,7 @@ module ot_qwen_d2d_cal_seq_rom64_core #(
             if (halt) begin ; ; ; end
             // ---- AUTO token anchor: first token at E_TOK, then every rom_period
             if (AUTO && eact && !halt) begin
-                if (e == E_TOK2) begin ; ; ; ; end
+                if (first_token_due) begin ; ; ; ; end
                 else if (prun) begin
                     if (pcnt == rom_period) begin ; ; ; end
                     else ;
@@ -758,7 +824,7 @@ module ot_qwen_d2d_cal_seq_rom64_core #(
             end else if (running_copy1) begin
                 if (go_now) ;                  // a second token start inside a running_copy1 program
                 ;
-                if (t + 1'b1 == nxt) begin
+                if (layer_due) begin
                     ; ; ;
                     if (li == NL - 1) ; else ;
                 end
@@ -785,7 +851,7 @@ module ot_qwen_d2d_cal_seq_rom64_core #(
             if (halt) begin ; ; ; end
             // ---- AUTO token anchor: first token at E_TOK, then every rom_period
             if (AUTO && eact && !halt) begin
-                if (e == E_TOK2) begin ; ; ; ; end
+                if (first_token_due) begin ; ; ; ; end
                 else if (prun) begin
                     if (pcnt == rom_period) begin ; ; ; end
                     else ;
@@ -828,7 +894,7 @@ cfg_data_part0[24 +: 8] = 8'b0;
             end else if (running_copy2) begin
                 if (go_now) ;                  // a second token start inside a running_copy2 program
                 ;
-                if (t + 1'b1 == nxt) begin
+                if (layer_due) begin
                     ; ; ;
                     if (li == NL - 1) ; else ;
                 end
@@ -855,7 +921,7 @@ cfg_data_part0[24 +: 8] = 8'b0;
             if (halt) begin ; ; ; end
             // ---- AUTO token anchor: first token at E_TOK, then every rom_period
             if (AUTO && eact && !halt) begin
-                if (e == E_TOK2) begin ; ; ; ; end
+                if (first_token_due) begin ; ; ; ; end
                 else if (prun) begin
                     if (pcnt == rom_period) begin ; ; ; end
                     else ;
@@ -898,7 +964,7 @@ cfg_data_part1[24 +: 8] = 8'b0;
             end else if (running_copy0) begin
                 if (go_now) ;                  // a second token start inside a running_copy0 program
                 ;
-                if (t + 1'b1 == nxt) begin
+                if (layer_due) begin
                     ; ; ;
                     if (li == NL - 1) ; else ;
                 end
@@ -925,7 +991,7 @@ cfg_data_part1[24 +: 8] = 8'b0;
             if (halt) begin ; ; ; end
             // ---- AUTO token anchor: first token at E_TOK, then every rom_period
             if (AUTO && eact && !halt) begin
-                if (e == E_TOK2) begin ; ; ; ; end
+                if (first_token_due) begin ; ; ; ; end
                 else if (prun) begin
                     if (pcnt == rom_period) begin ; ; ; end
                     else ;
@@ -968,7 +1034,7 @@ cfg_data_part1[24 +: 8] = 8'b0;
             end else if (running_copy0) begin
                 if (go_now) ;                  // a second token start inside a running_copy0 program
                 ;
-                if (t + 1'b1 == nxt) begin
+                if (layer_due) begin
                     cal_start_part0 = 1'b1; ; ;
                     if (li == NL - 1) ; else ;
                 end
@@ -995,7 +1061,7 @@ cfg_data_part1[24 +: 8] = 8'b0;
             if (halt) begin ; ; ; end
             // ---- AUTO token anchor: first token at E_TOK, then every rom_period
             if (AUTO && eact && !halt) begin
-                if (e == E_TOK2) begin ; ; ; ; end
+                if (first_token_due) begin ; ; ; ; end
                 else if (prun) begin
                     if (pcnt == rom_period) begin ; ; ; end
                     else ;
@@ -1038,7 +1104,7 @@ cfg_data_part1[24 +: 8] = 8'b0;
             end else if (running_copy1) begin
                 if (go_now) ;                  // a second token start inside a running_copy1 program
                 ;
-                if (t + 1'b1 == nxt) begin
+                if (layer_due) begin
                     ; cal_seg_part0 = 1'b0; ;
                     if (li == NL - 1) ; else ;
                 end
@@ -1065,7 +1131,7 @@ cfg_data_part1[24 +: 8] = 8'b0;
             if (halt) begin ; ; ; end
             // ---- AUTO token anchor: first token at E_TOK, then every rom_period
             if (AUTO && eact && !halt) begin
-                if (e == E_TOK2) begin ; ; ; ; end
+                if (first_token_due) begin ; ; ; ; end
                 else if (prun) begin
                     if (pcnt == rom_period) begin ; ; ; end
                     else ;
@@ -1107,8 +1173,8 @@ cfg_data_part1[24 +: 8] = 8'b0;
                 if (e == E_SW1) begin ; ; ; ; end
             end else if (running_copy2) begin
                 if (go_now) ;                  // a second token start inside a running_copy2 program
-                t_part0 = t + 1'b1;
-                if (t + 1'b1 == nxt) begin
+                t_part0 = t_inc;
+                if (layer_due) begin
                     ; ; ;
                     if (li == NL - 1) ; else ;
                 end
@@ -1135,7 +1201,7 @@ cfg_data_part1[24 +: 8] = 8'b0;
             if (halt) begin ; ; ; end
             // ---- AUTO token anchor: first token at E_TOK, then every rom_period
             if (AUTO && eact && !halt) begin
-                if (e == E_TOK2) begin ; ; ; ; end
+                if (first_token_due) begin ; ; ; ; end
                 else if (prun) begin
                     if (pcnt == rom_period) begin ; ; ; end
                     else ;
@@ -1177,8 +1243,8 @@ cfg_data_part1[24 +: 8] = 8'b0;
                 if (e == E_SW1) begin ; ; ; ; end
             end else if (running_copy0) begin
                 if (go_now) ;                  // a second token start inside a running_copy0 program
-                t_part1 = t + 1'b1;
-                if (t + 1'b1 == nxt) begin
+                t_part1 = t_inc;
+                if (layer_due) begin
                     ; ; ;
                     if (li == NL - 1) ; else ;
                 end
@@ -1205,7 +1271,7 @@ cfg_data_part1[24 +: 8] = 8'b0;
             if (halt) begin ; ; ; end
             // ---- AUTO token anchor: first token at E_TOK, then every rom_period
             if (AUTO && eact && !halt) begin
-                if (e == E_TOK2) begin ; ; ; ; end
+                if (first_token_due) begin ; ; ; ; end
                 else if (prun) begin
                     if (pcnt == rom_period) begin ; ; ; end
                     else ;
@@ -1248,7 +1314,7 @@ cfg_data_part1[24 +: 8] = 8'b0;
             end else if (running_copy0) begin
                 if (go_now) ;                  // a second token start inside a running_copy0 program
                 ;
-                if (t + 1'b1 == nxt) begin
+                if (layer_due) begin
                     ; ; ;
                     if (li == NL - 1) ; else li_part0 = li + 1'b1;
                 end
@@ -1275,7 +1341,7 @@ cfg_data_part1[24 +: 8] = 8'b0;
             if (halt) begin ; ; ; end
             // ---- AUTO token anchor: first token at E_TOK, then every rom_period
             if (AUTO && eact && !halt) begin
-                if (e == E_TOK2) begin ; ; ; ; end
+                if (first_token_due) begin ; ; ; ; end
                 else if (prun) begin
                     if (pcnt == rom_period) begin ; ; ; end
                     else ;
@@ -1318,7 +1384,7 @@ cfg_data_part1[24 +: 8] = 8'b0;
             end else if (running_copy1) begin
                 if (go_now) ;                  // a second token start inside a running_copy1 program
                 ;
-                if (t + 1'b1 == nxt) begin
+                if (layer_due) begin
                     ; ; layer_part0 = li;
                     if (li == NL - 1) ; else ;
                 end
@@ -1345,7 +1411,7 @@ cfg_data_part1[24 +: 8] = 8'b0;
             if (halt) begin ; ; ; end
             // ---- AUTO token anchor: first token at E_TOK, then every rom_period
             if (AUTO && eact && !halt) begin
-                if (e == E_TOK2) begin ; ; ; ; end
+                if (first_token_due) begin ; ; ; ; end
                 else if (prun) begin
                     if (pcnt == rom_period) begin ; ; ; end
                     else ;
@@ -1388,7 +1454,7 @@ cfg_data_part1[24 +: 8] = 8'b0;
             end else if (running_copy2) begin
                 if (go_now) ;                  // a second token start inside a running_copy2 program
                 ;
-                if (t + 1'b1 == nxt) begin
+                if (layer_due) begin
                     ; ; ;
                     if (li == NL - 1) ; else ;
                 end
@@ -1415,7 +1481,7 @@ cfg_data_part1[24 +: 8] = 8'b0;
             if (halt) begin ; ; ; end
             // ---- AUTO token anchor: first token at E_TOK, then every rom_period
             if (AUTO && eact && !halt) begin
-                if (e == E_TOK2) begin ; ; ; ; end
+                if (first_token_due) begin ; ; ; ; end
                 else if (prun) begin
                     if (pcnt == rom_period) begin ; ; ; end
                     else ;
@@ -1458,7 +1524,7 @@ cfg_data_part1[24 +: 8] = 8'b0;
             end else if (running_copy0) begin
                 if (go_now) ;                  // a second token start inside a running_copy0 program
                 ;
-                if (t + 1'b1 == nxt) begin
+                if (layer_due) begin
                     ; ; ;
                     if (li == NL - 1) ; else ;
                 end
@@ -1485,7 +1551,7 @@ cfg_data_part1[24 +: 8] = 8'b0;
             if (halt) begin eact_part0 = 1'b0; ; ; end
             // ---- AUTO token anchor: first token at E_TOK, then every rom_period
             if (AUTO && eact && !halt) begin
-                if (e == E_TOK2) begin ; ; ; ; end
+                if (first_token_due) begin ; ; ; ; end
                 else if (prun) begin
                     if (pcnt == rom_period) begin ; ; ; end
                     else ;
@@ -1528,7 +1594,7 @@ cfg_data_part1[24 +: 8] = 8'b0;
             end else if (running_copy1) begin
                 if (go_now) ;                  // a second token start inside a running_copy1 program
                 ;
-                if (t + 1'b1 == nxt) begin
+                if (layer_due) begin
                     ; ; ;
                     if (li == NL - 1) ; else ;
                 end
@@ -1543,7 +1609,7 @@ cfg_data_part1[24 +: 8] = 8'b0;
         eact_next[0:0] = eact_part0[0:0];
     end
     always @* begin
-        e_part0 = e;
+        e_part0 = epoch_value;
             ;
             ;
             ; ; ; ;
@@ -1551,11 +1617,11 @@ cfg_data_part1[24 +: 8] = 8'b0;
             // ---- epoch anchor
             if ((epoch_go && !ep_q_copy0) && ADM) begin
                 ; e_part0 = 32'd1; ; ; ;
-            end else if (eact) e_part0 = e_inc;
+            end
             if (halt) begin ; ; ; end
             // ---- AUTO token anchor: first token at E_TOK, then every rom_period
             if (AUTO && eact && !halt) begin
-                if (e == E_TOK2) begin ; ; ; ; end
+                if (first_token_due) begin ; ; ; ; end
                 else if (prun) begin
                     if (pcnt == rom_period) begin ; ; ; end
                     else ;
@@ -1598,7 +1664,7 @@ cfg_data_part1[24 +: 8] = 8'b0;
             end else if (running_copy2) begin
                 if (go_now) ;                  // a second token start inside a running_copy2 program
                 ;
-                if (t + 1'b1 == nxt) begin
+                if (layer_due) begin
                     ; ; ;
                     if (li == NL - 1) ; else ;
                 end
@@ -1613,7 +1679,7 @@ cfg_data_part1[24 +: 8] = 8'b0;
         e_next[15:0] = e_part0[15:0];
     end
     always @* begin
-        e_part1 = e;
+        e_part1 = epoch_value;
             ;
             ;
             ; ; ; ;
@@ -1621,11 +1687,11 @@ cfg_data_part1[24 +: 8] = 8'b0;
             // ---- epoch anchor
             if ((epoch_go && !ep_q_copy1) && ADM) begin
                 ; e_part1 = 32'd1; ; ; ;
-            end else if (eact) e_part1 = e_inc;
+            end
             if (halt) begin ; ; ; end
             // ---- AUTO token anchor: first token at E_TOK, then every rom_period
             if (AUTO && eact && !halt) begin
-                if (e == E_TOK2) begin ; ; ; ; end
+                if (first_token_due) begin ; ; ; ; end
                 else if (prun) begin
                     if (pcnt == rom_period) begin ; ; ; end
                     else ;
@@ -1668,7 +1734,7 @@ cfg_data_part1[24 +: 8] = 8'b0;
             end else if (running_copy0) begin
                 if (go_now) ;                  // a second token start inside a running_copy0 program
                 ;
-                if (t + 1'b1 == nxt) begin
+                if (layer_due) begin
                     ; ; ;
                     if (li == NL - 1) ; else ;
                 end
@@ -1695,7 +1761,7 @@ cfg_data_part1[24 +: 8] = 8'b0;
             if (halt) begin ; ; ; end
             // ---- AUTO token anchor: first token at E_TOK, then every rom_period
             if (AUTO && eact && !halt) begin
-                if (e == E_TOK2) begin ; ; ; ; end
+                if (first_token_due) begin ; ; ; ; end
                 else if (prun) begin
                     if (pcnt == rom_period) begin ; ; ; end
                     else ;
@@ -1738,7 +1804,7 @@ cfg_data_part1[24 +: 8] = 8'b0;
             end else if (running_copy0) begin
                 if (go_now) ;                  // a second token start inside a running_copy0 program
                 ;
-                if (t + 1'b1 == nxt) begin
+                if (layer_due) begin
                     ; ; ;
                     if (li == NL - 1) ; else ;
                 end
@@ -1765,7 +1831,7 @@ cfg_data_part1[24 +: 8] = 8'b0;
             if (halt) begin ; ; ; end
             // ---- AUTO token anchor: first token at E_TOK, then every rom_period
             if (AUTO && eact && !halt) begin
-                if (e == E_TOK2) begin ; ; ; ; end
+                if (first_token_due) begin ; ; ; ; end
                 else if (prun) begin
                     if (pcnt == rom_period) begin ; ; ; end
                     else ;
@@ -1808,7 +1874,7 @@ cfg_data_part1[24 +: 8] = 8'b0;
             end else if (running_copy1) begin
                 if (go_now) ;                  // a second token start inside a running_copy1 program
                 ;
-                if (t + 1'b1 == nxt) begin
+                if (layer_due) begin
                     ; ; ;
                     if (li == NL - 1) ; else ;
                 end
@@ -1835,7 +1901,7 @@ cfg_data_part1[24 +: 8] = 8'b0;
             if (halt) begin ; ; adm_run_part0 = 1'b0; end
             // ---- AUTO token anchor: first token at E_TOK, then every rom_period
             if (AUTO && eact && !halt) begin
-                if (e == E_TOK2) begin ; ; ; ; end
+                if (first_token_due) begin ; ; ; ; end
                 else if (prun) begin
                     if (pcnt == rom_period) begin ; ; ; end
                     else ;
@@ -1878,7 +1944,7 @@ cfg_data_part1[24 +: 8] = 8'b0;
             end else if (running_copy2) begin
                 if (go_now) ;                  // a second token start inside a running_copy2 program
                 ;
-                if (t + 1'b1 == nxt) begin
+                if (layer_due) begin
                     ; ; ;
                     if (li == NL - 1) ; else ;
                 end
@@ -1905,7 +1971,7 @@ cfg_data_part1[24 +: 8] = 8'b0;
             if (halt) begin ; ; ; end
             // ---- AUTO token anchor: first token at E_TOK, then every rom_period
             if (AUTO && eact && !halt) begin
-                if (e == E_TOK2) begin ; ; ; ; end
+                if (first_token_due) begin ; ; ; ; end
                 else if (prun) begin
                     if (pcnt == rom_period) begin ; ; ; end
                     else ;
@@ -1948,7 +2014,7 @@ cfg_data_part1[24 +: 8] = 8'b0;
             end else if (running_copy0) begin
                 if (go_now) ;                  // a second token start inside a running_copy0 program
                 ;
-                if (t + 1'b1 == nxt) begin
+                if (layer_due) begin
                     ; ; ;
                     if (li == NL - 1) ; else ;
                 end
@@ -1963,146 +2029,6 @@ cfg_data_part1[24 +: 8] = 8'b0;
         adm_done_next[0:0] = adm_done_part0[0:0];
     end
     always @* begin
-        pcnt_part0 = pcnt;
-            ;
-            ;
-            ; ; ; ;
-            ; ;
-            // ---- epoch anchor
-            if (ep_rise && ADM) begin
-                ; ; ; ; ;
-            end else if (eact) ;
-            if (halt) begin ; ; ; end
-            // ---- AUTO token anchor: first token at E_TOK, then every rom_period
-            if (AUTO && eact && !halt) begin
-                if (e == E_TOK2) begin ; ; pcnt_part0 = 32'd1; ; end
-                else if (prun) begin
-                    if (pcnt == rom_period) begin ; pcnt_part0 = 32'd1; ; end
-                    else pcnt_part0 = pcnt + 32'd1;
-                end
-            end
-            if (init_copy2) begin
-                // TX entry i (even step), RX entry i (odd step), then the two segment-1 bases
-                ;
-                if (ip < 2 * NE) begin
-                    ;
-                    ;
-;
-;
-;
-                    ; ;
-                end else begin
-                    ;
-                    ;
-                    ; ;
-                end
-                ;
-                if (ip == NI - 1) begin ; ; ; end
-                if (go_in) ;
-            end else if (halt) begin
-                ;                            // exceptional mode: the HOST replays from the next epoch
-            end else if (ADM && eact && (e == 32'd1 || e == 32'd2) && tokbase) begin
-                // new epoch: back to the admission segment (the calendars are stopped after the epoch begin)
-                ; ;
-                ; ;
-                if (e == 32'd2) ;
-                if (running_copy2) ;
-            end else if (ADM && eact && e == E_ADM && adm_pend) begin
-                if (!cal_ready || tokbase || running_copy2) ;
-                ; ; ; ;
-            end else if (ADM && eact && (e == E_SW || e == E_SW1) && adm_run) begin
-                // admission over: segment-1 bases to the token run
-                ; ;
-                ; ;
-                if (e == E_SW1) begin ; ; ; ; end
-            end else if (running_copy2) begin
-                if (go_now) ;                  // a second token start inside a running_copy2 program
-                ;
-                if (t + 1'b1 == nxt) begin
-                    ; ; ;
-                    if (li == NL - 1) ; else ;
-                end
-            end else if (go_now) begin
-                if (!cal_ready || !adm_done || !tokbase) ;
-                ; ; ;
-                ; ; ;
-            end else if (reload) begin
-                ; ; ; ;
-            end
-        
-        pcnt_next[15:0] = pcnt_part0[15:0];
-    end
-    always @* begin
-        pcnt_part1 = pcnt;
-            ;
-            ;
-            ; ; ; ;
-            ; ;
-            // ---- epoch anchor
-            if (ep_rise && ADM) begin
-                ; ; ; ; ;
-            end else if (eact) ;
-            if (halt) begin ; ; ; end
-            // ---- AUTO token anchor: first token at E_TOK, then every rom_period
-            if (AUTO && eact && !halt) begin
-                if (e == E_TOK2) begin ; ; pcnt_part1 = 32'd1; ; end
-                else if (prun) begin
-                    if (pcnt == rom_period) begin ; pcnt_part1 = 32'd1; ; end
-                    else pcnt_part1 = pcnt + 32'd1;
-                end
-            end
-            if (init_copy0) begin
-                // TX entry i (even step), RX entry i (odd step), then the two segment-1 bases
-                ;
-                if (ip < 2 * NE) begin
-                    ;
-                    ;
-;
-;
-;
-                    ; ;
-                end else begin
-                    ;
-                    ;
-                    ; ;
-                end
-                ;
-                if (ip == NI - 1) begin ; ; ; end
-                if (go_in) ;
-            end else if (halt) begin
-                ;                            // exceptional mode: the HOST replays from the next epoch
-            end else if (ADM && eact && (e == 32'd1 || e == 32'd2) && tokbase) begin
-                // new epoch: back to the admission segment (the calendars are stopped after the epoch begin)
-                ; ;
-                ; ;
-                if (e == 32'd2) ;
-                if (running_copy0) ;
-            end else if (ADM && eact && e == E_ADM && adm_pend) begin
-                if (!cal_ready || tokbase || running_copy0) ;
-                ; ; ; ;
-            end else if (ADM && eact && (e == E_SW || e == E_SW1) && adm_run) begin
-                // admission over: segment-1 bases to the token run
-                ; ;
-                ; ;
-                if (e == E_SW1) begin ; ; ; ; end
-            end else if (running_copy0) begin
-                if (go_now) ;                  // a second token start inside a running_copy0 program
-                ;
-                if (t + 1'b1 == nxt) begin
-                    ; ; ;
-                    if (li == NL - 1) ; else ;
-                end
-            end else if (go_now) begin
-                if (!cal_ready || !adm_done || !tokbase) ;
-                ; ; ;
-                ; ; ;
-            end else if (reload) begin
-                ; ; ; ;
-            end
-        
-        pcnt_next[31:16] = pcnt_part1[31:16];
-    end
-    always @* begin
         prun_part0 = prun;
             ;
             ;
@@ -2115,7 +2041,7 @@ cfg_data_part1[24 +: 8] = 8'b0;
             if (halt) begin ; prun_part0 = 1'b0; ; end
             // ---- AUTO token anchor: first token at E_TOK, then every rom_period
             if (AUTO && eact && !halt) begin
-                if (e == E_TOK2) begin ; prun_part0 = 1'b1; ; ; end
+                if (first_token_due) begin ; prun_part0 = 1'b1; ; ; end
                 else if (prun) begin
                     if (pcnt == rom_period) begin ; ; ; end
                     else ;
@@ -2158,7 +2084,7 @@ cfg_data_part1[24 +: 8] = 8'b0;
             end else if (running_copy0) begin
                 if (go_now) ;                  // a second token start inside a running_copy0 program
                 ;
-                if (t + 1'b1 == nxt) begin
+                if (layer_due) begin
                     ; ; ;
                     if (li == NL - 1) ; else ;
                 end
@@ -2185,7 +2111,7 @@ cfg_data_part1[24 +: 8] = 8'b0;
             if (halt) begin ; ; ; end
             // ---- AUTO token anchor: first token at E_TOK, then every rom_period
             if (AUTO && eact && !halt) begin
-                if (e == E_TOK2) begin ; ; ; tok_start_part0 = 1'b1; end
+                if (first_token_due) begin ; ; ; tok_start_part0 = 1'b1; end
                 else if (prun) begin
                     if (pcnt == rom_period) begin ; ; tok_start_part0 = 1'b1; end
                     else ;
@@ -2228,7 +2154,7 @@ cfg_data_part1[24 +: 8] = 8'b0;
             end else if (running_copy1) begin
                 if (go_now) ;                  // a second token start inside a running_copy1 program
                 ;
-                if (t + 1'b1 == nxt) begin
+                if (layer_due) begin
                     ; ; ;
                     if (li == NL - 1) ; else ;
                 end

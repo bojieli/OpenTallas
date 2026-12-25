@@ -81,12 +81,20 @@ module qkd_astk_ep_s_e #(
     wire [2:0] Q5 = sq_q5;
     (* keep *) reg [7:0] qsel_q;   // one-hot Q decode, one flop per row slot (each drives 64 muxes)
     always @(posedge ck) qsel_q <= 8'd1 << sq[2:0];
-    (* keep *) reg [2:0] sq_q7;   always @(posedge ck) sq_q7 <= sq[2:0];
+    (* keep *) reg [2:0] sq_p7;   always @(posedge ck) sq_p7 <= sq[2:0];   // HGRR2-A1: strap stage towards the r_me compare
+    (* keep *) reg [2:0] sq_q7;   always @(posedge ck) sq_q7 <= sq_p7;     // HGRR2-A1
     wire [2:0] Q7 = sq_q7;
     (* keep *) reg [1:0] sq_q8;   always @(posedge ck) sq_q8 <= sq[4:3];
     wire [1:0] S8 = sq_q8;
     (* keep *) reg [7:0] qsel2_q;  // the same decode for the xdq engine inputs
     always @(posedge ck) qsel2_q <= 8'd1 << sq[2:0];
+    // HGRR2-A1 begin: static-ID strap tree (sq is the die-ID strap: extra stages cost 0 functional cycles; required: sq holds its
+    // final value from 2 cycles before the cycle `start` is high, was 1; proof hgrr2_1203/A1: settle2 proven, settle1 refuted).
+    //  sq_p5 = pipeline stage between the strap landing and the join banks; one
+    // registered keep copy of the decoded `first` per sink bank (row_in; one per g_ch[].ja_q).  Q5 stays for the trigger logic.
+    (* keep *) reg [2:0] sq_p5;      always @(posedge ck) sq_p5 <= sq[2:0];
+    (* keep *) reg       first_row;  always @(posedge ck) first_row <= sq_p5 == 3'd0;
+    // HGRR2-A1 end
     // ---- pin flops -----------------------------------------------------------------------------------------------------
     (* keep *) reg [424:0] so_q;            // [423:412] unused (no flops)
     (* keep *) reg [571:0] qq;
@@ -130,12 +138,17 @@ module qkd_astk_ep_s_e #(
     end endgenerate
     wire         start = qq[0];
     wire [13:0]  T = qq[14:1];
+    // HGRR2-A1 begin: start copy (a) for the schedule_age / schedule_active / exp_age group, from qq[0]'s own D (qi[0]);
+    // qq[0] (`start`) is then copy (b) alone: tb_sr, sio[0], xd/mc/stl/tokd/f, the sequencers (busy).
+    (* keep *) reg start_a;
+    always @(posedge ck or negedge rn_q4) if (!rn_q4) start_a <= 1'b0; else start_a <= qi[0];
+    // HGRR2-A1 end
     // Compiler ages are measured in edges AFTER the local start edge.
     reg [15:0] schedule_age;
     reg schedule_active;
     always @(posedge ck or negedge rn_q4)
         if (!rn_q4) begin schedule_age<=0; schedule_active<=0; end
-        else if (start) begin schedule_age<=0; schedule_active<=1; end
+        else if (start_a) begin schedule_age<=0; schedule_active<=1; end   // HGRR2-A1
         else if (schedule_active && schedule_age!=16'hffff) schedule_age<=schedule_age+1'b1;
 
     wire [1:0]   kdone = qq[535:534];
@@ -160,34 +173,64 @@ module qkd_astk_ep_s_e #(
     // RESTART: a start flushes the delayed trigger and opens a settle window (the exp pipe and the buses drain: no join
     // check, no e-row write, no token, no pass start) -- a start may follow another one at any distance.
     reg  [7:0]   stl;
-    wire         quiet = stl == 8'd0;
+    // HGRR2-A2 (3) begin: quiet = (stl == 0) from a next-state flop (0 cycles); loud_me_q = the keep copy for r_me -> u_e* w_ce
+    (* keep *) reg loud_q;
+    (* keep *) reg loud_me_q;
+    wire         a2_loud_d = start ? (8'(DT + 16) != 8'd0) : (stl[7:1] != 7'd0);
+    always @(posedge ck or negedge rn_q12)
+        if (!rn_q12) begin loud_q <= 1'b0; loud_me_q <= 1'b0; end else begin loud_q <= a2_loud_d; loud_me_q <= a2_loud_d; end
+    wire         quiet = !loud_q;
+    wire         quiet_me = !loud_me_q;
+    // HGRR2-A2 (3) end
     reg  [15:0] cal_exp_q, exp_age;
     (* keep *) reg [7:0] eo_q;
-    always @(posedge ck) begin cal_exp_q <= cal_exp; eo_q <= eo; end
-    always @(posedge ck) if (start) exp_age <= cal_exp_q + {8'd0, eo_q};
+    (* keep *) reg [7:0] eo_s;                              // HGRR2-A1: strap stage; eo_q is the copy beside the adder
+    always @(posedge ck) begin cal_exp_q <= cal_exp; eo_s <= eo; eo_q <= eo_s; end   // HGRR2-A1
+    always @(posedge ck) if (start_a) exp_age <= cal_exp_q + {8'd0, eo_q};   // HGRR2-A1
     wire cal_bad = STATIC_SCHEDULE && schedule_active && exp_age <= 16'(DT+16);
-    wire static_trigger = schedule_active && schedule_age == exp_age-16'd1;
+    // HGRR2-A2 (2) begin: static_trigger = schedule_active && schedule_age == exp_age - 1, registered from next state (0 cycles)
+    function automatic a2_sum_is(input [15:0] a, input [15:0] b, input [15:0] c);   // (a + b) mod 2^16 == c, no carry chain
+        a2_sum_is = (a ^ b ^ c) == {(a[14:0] & b[14:0]) | ((a[14:0] ^ b[14:0]) & ~c[14:0]), 1'b0};
+    endfunction
+    wire a2_trig_start = a2_sum_is(cal_exp_q, {8'd0, eo_q}, 16'd1);                  // next: age 0, exp = cal_exp_q + eo_q
+    wire a2_trig_run = schedule_active && ((schedule_age == 16'hffff) ? (exp_age == 16'd0) : a2_sum_is(schedule_age, 16'd2, exp_age));
+    (* keep *) reg trig_q;
+    always @(posedge ck or negedge rn_q4)
+        if (!rn_q4) trig_q <= 1'b0; else trig_q <= start_a ? a2_trig_start : a2_trig_run;   // merged: A1's start copy (a)
+    wire static_trigger = trig_q;
+    // HGRR2-A2 (2) end
     wire trig = STATIC_SCHEDULE ? static_trigger : (quiet && ((Q0 == 3'd0) ? (!a_busy && go[a_sg] && !gone[a_sg]) : tokd[5]));
     reg  [DT-1:0] tb_sr;
     always @(posedge ck or negedge rn_q5) if (!rn_q5) tb_sr <= {DT{1'b0}}; else tb_sr <= start ? {DT{1'b0}} : {tb_sr[DT-2:0], trig};
     wire         trig_b = tb_sr[DT-1];
-    qkd_astk_seq_s u_sa (.ck(ck), .rn(rn_q6), .start(start), .trig(trig), .T(T), .S(S1), .v(a_v), .g(a_g), .gam(a_gam), .k(a_k),
-                       .klst(a_kl), .busy(a_busy), .sg_o(a_sg));
-    qkd_astk_seq_s u_sb (.ck(ck), .rn(rn_q7), .start(start), .trig(trig_b), .T(T), .S(S2), .v(b_v), .g(b_g), .gam(b_gam), .k(b_k),
-                       .klst(b_kl), .busy(b_busy), .sg_o(b_sg));
+    wire         a_v_sc, a_g_sc;                             // HGRR2-A1: u_sa's SRAM-side output copies
+    wire [3:0]   a_gam_sc, a_k_sc;                           // HGRR2-A1
+    qkd_astk_seq_sx u_sa (.ck(ck), .rn(rn_q6), .start(start), .trig(trig), .T(T), .S_i(S1), .v(a_v), .g(a_g), .gam(a_gam), .k(a_k),
+                       .klst(a_kl), .busy(a_busy), .sg_o(a_sg),
+                       .v_sc(a_v_sc), .g_sc(a_g_sc), .gam_sc(a_gam_sc), .k_sc(a_k_sc));   // HGRR2-A1
+    wire [3:0]   a2_gam_d, a2_k_d;   // HGRR2-A2 (1): u_sb's next gam / k
+    qkd_astk_seq_s_a2 u_sb (.ck(ck), .rn(rn_q7), .start(start), .trig(trig_b), .T(T), .S(S2), .v(b_v), .g(b_g), .gam(b_gam), .k(b_k),
+                       .klst(b_kl), .busy(b_busy), .sg_o(b_sg), .gam_d(a2_gam_d), .k_d(a2_k_d));
     // ---- score memory (this engine's positions j = Q), the read towards the exp datapath -------------------------------
     // two 256 x 128 macros, one a pass g (a pass is written by the K pass and read by its exp pass: never both), {k, gam}
     wire [8:0]   sc_wa = sc_a[11:3];
     wire [127:0] sc_q0, sc_q1;
-    reg          sc_rg;
-    always @(posedge ck) sc_rg <= a_g;
-    ot_sram_1r1w_256x128_m1_r2c2 u_sc0 (.clk(ck), .r_ce_in(a_v && !a_g), .r_addr_in({a_k, a_gam}), .rd_out(sc_q0),
-        .w_ce_in(sc_v && !sc_wa[8]), .w_addr_in(sc_wa[7:0]), .wd_in(sc_d), .w_mask_in({128{1'b1}}),
+    // HGRR2-A3 (1) begin: score-memory write stage.  so_q -> u_sc0/u_sc1 write pins was one cycle over ~1.7 mm of wire.  we, address and
+    // data take one more flop TOGETHER, so a write lands one edge later.  Not on the token path: a pass's scores are all written before the
+    // controller sees their count (xo[4:1]/xo[8:5], left at their original edge) and raises kdone, and this leaf reads them only after
+    // that, so the first read of a written word stays >= 6 edges behind the write; the stage needs >= 2.  No reset: so_q[13] is reset and
+    // the enables follow it one edge later; the memory is rewritten before it is read after any reset.
+    (* keep *) reg         scw_v0, scw_v1;           // write enables of u_sc0 / u_sc1
+    (* keep *) reg [7:0]   scw_a;
+    (* keep *) reg [127:0] scw_d;
+    always @(posedge ck) begin scw_v0 <= sc_v && !sc_wa[8]; scw_v1 <= sc_v && sc_wa[8]; scw_a <= sc_wa[7:0]; scw_d <= sc_d; end
+    // HGRR2-A3 (1) end
+    ot_sram_1r1w_256x128_m1_r2c2 u_sc0 (.clk(ck), .r_ce_in(a_v_sc && !a_g_sc), .r_addr_in({a_k_sc, a_gam_sc}), .rd_out(sc_q0),   /* HGRR2-A1 */
+        .w_ce_in(scw_v0), .w_addr_in(scw_a), .wd_in(scw_d), .w_mask_in({128{1'b1}}),   // HGRR2-A3 (1)
         .rr_en(2'b00), .rr_addr(16'd0), .cr_en(2'b00), .cr_sel(14'd0));
-    ot_sram_1r1w_256x128_m1_r2c2 u_sc1 (.clk(ck), .r_ce_in(a_v && a_g), .r_addr_in({a_k, a_gam}), .rd_out(sc_q1),
-        .w_ce_in(sc_v && sc_wa[8]), .w_addr_in(sc_wa[7:0]), .wd_in(sc_d), .w_mask_in({128{1'b1}}),
+    ot_sram_1r1w_256x128_m1_r2c2 u_sc1 (.clk(ck), .r_ce_in(a_v_sc && a_g_sc), .r_addr_in({a_k_sc, a_gam_sc}), .rd_out(sc_q1),   /* HGRR2-A1 */
+        .w_ce_in(scw_v1), .w_addr_in(scw_a), .wd_in(scw_d), .w_mask_in({128{1'b1}}),   // HGRR2-A3 (1)
         .rr_en(2'b00), .rr_addr(16'd0), .cr_en(2'b00), .cr_sel(14'd0));
-    wire [127:0] sc_rd = sc_rg ? sc_q1 : sc_q0;
     reg          a_v1, a_g1, a_p1;
     wire         a_pos = {1'b0, a_k, S3, a_gam, Q3} < T;
     always @(posedge ck or negedge rn_q8)
@@ -196,13 +239,21 @@ module qkd_astk_ep_s_e #(
     always @(posedge ck) begin a_g1 <= a_g; a_p1 <= a_pos; end
     genvar gx;
     generate for (gx = 0; gx < 4; gx = gx + 1) begin : g_xa
-        always @(posedge ck) xa[66*gx + 1 +: 65] <= {a_g1 ? M[128 + 32*gx +: 32] : M[32*gx +: 32], sc_rd[32*gx +: 32], a_p1};
+        (* keep *) reg sc_rg;                                    // HGRR2-A1: this slice's score select (sc_rg's D, same cycle)
+        always @(posedge ck) sc_rg <= a_g;                       // HGRR2-A1
+        wire [31:0] sc_rd = sc_rg ? sc_q1[32*gx +: 32] : sc_q0[32*gx +: 32];   // HGRR2-A1
+        always @(posedge ck) xa[66*gx + 1 +: 65] <= {a_g1 ? M[128 + 32*gx +: 32] : M[32*gx +: 32], sc_rd, a_p1};
     end endgenerate
     // ---- the join: this slice's e meets the chunk's partial sum and e row ------------------------------------------------
     function automatic [15:0] bf16(input [31:0] x);
         bf16 = x[31:16] + ((x[15] && (x[14:0] != 15'd0 || x[16])) ? 16'd1 : 16'd0);
     endfunction
-    wire         b_pos = {1'b0, b_k, S4, b_gam, Q4} < T;
+    // HGRR2-A2 (1) begin: b_pos = {1'b0, b_k, S4, b_gam, Q4} < T computed one cycle early (next gam / k, T = the D of qq[14:1]);
+    // S4 / Q4 = the static die strap (sq constant).  One keep copy per sink cluster: bpos_q (bp_q), g_ch[h].bpos_q (jb_q).
+    wire         a2_bpos_d = {1'b0, a2_k_d, S4, a2_gam_d, Q4} < qi[14:1];
+    (* keep *) reg bpos_q;
+    always @(posedge ck) bpos_q <= a2_bpos_d;
+    // HGRR2-A2 (1) end
     wire         first = Q5 == 3'd0;
     wire [127:0] e = {eq[135:104], eq[101:70], eq[67:36], eq[33:2]};
     wire         e_v = eqc[0];
@@ -214,7 +265,7 @@ module qkd_astk_ep_s_e #(
     reg  [8:0]   tag_q;
     always @(posedge ck) begin
         eb_q <= {bf16(e[127:96]), bf16(e[95:64]), bf16(e[63:32]), bf16(e[31:0])};
-        bp_q <= b_pos; row_in_q <= first ? 512'd0 : zq[650:139]; tag_q <= {b_gam, b_k, b_g};
+        bp_q <= bpos_q; row_in_q <= first_row ? 512'd0 : zq[650:139] /* HGRR2-A1 first_row */; tag_q <= {b_gam, b_k, b_g};
     end
     always @(posedge ck or negedge rn_q9) if (!rn_q9) jv_q <= 1'b0; else jv_q <= b_v;
     wire [63:0]  e16 = bp_q ? eb_q : 64'd0;
@@ -232,41 +283,88 @@ module qkd_astk_ep_s_e #(
     generate for (h = 0; h < 4; h = h + 1) begin : g_ch
         wire [1:0] err;
         reg [31:0] ja_q, jb_q;
-        always @(posedge ck) begin ja_q <= first ? 32'd0 : zq[11 + 32*h +: 32]; jb_q <= b_pos ? e[32*h +: 32] : 32'd0; end
+        (* keep *) reg first_ja;                                              // HGRR2-A1: this bank's copy of `first`
+        always @(posedge ck) first_ja <= sq_p5 == 3'd0;                       // HGRR2-A1
+        /* verilator lint_off VARHIDDEN */   // per-chain copy of the module-level bpos_q, on purpose
+        (* keep *) reg bpos_q;                                             // HGRR2-A2 (1)
+        /* verilator lint_on VARHIDDEN */
+        always @(posedge ck) bpos_q <= a2_bpos_d;                          // HGRR2-A2 (1)
+        always @(posedge ck) begin ja_q <= first_ja ? 32'd0 : zq[11 + 32*h +: 32]; jb_q <= bpos_q ? e[32*h +: 32] : 32'd0; end
         ot_hdc_fp32_add_lat_nr #(.LAT(ADD_LAT)) u_chain (.clk(ck), .rst_n(rn_q11), .valid_in(jv_q), .a(ja_q), .b(jb_q),
             .y(sum[32*h +: 32]), .err(err), .valid_out(sv_[h]));
         assign se[h] = sv_[h] && err != 2'd0;
     end endgenerate
     reg          tok1, zo_tok, st_d;
     wire         se_f = (|se) && !st_d;              // ST3: the adder error at its original edge
+    // HGRR2-A3 (3) begin: the adder error reaches the fault pin of the return chain through one flop en route (chain valid_out -> OR across
+    // the split faces -> xo[0] was one cycle over ~1.3 mm).  xo[0] alone: the sticky f still takes se_f at its original edge; scores,
+    // counts, maxima, zo and the token path are untouched.  Only the first report of an adder error moves, by one edge.
+    (* keep *) reg rn_q17;   always @(posedge ck) rn_q17 <= rst_n;     // own reset copy for this site
+    (* keep *) reg se_fq;
+    always @(posedge ck or negedge rn_q17) if (!rn_q17) se_fq <= 1'b0; else se_fq <= se_f;
+    // HGRR2-A3 (3) end
+    // HGRR2-G begin: two assumptions that no reset contract or interlock proves are CHECKED here; both flags are sticky until reset
+    // and only set the sticky fault f (nothing else reads them): 0 functional cycles, no effect while the assumption holds.
+    // (3a) die-ID strap: A1 needs sq final from 2 edges before the cycle `start` is high.  The ID chain crosses landing rings that
+    //      start with the UPSTREAM partition's reset release (hg_EN_0 releases after hg_EN_1..7), so the strap is not final at this
+    //      leaf's own reset release, and nothing in RTL orders the first command after it.  sqg_mv = the strap word changed at the
+    //      last edge; a change seen in a start cycle (sq not final 2 edges back) or while a schedule is active is the violation.
+    // (3b) score memory: A3 stages the write one edge; in the static schedule nothing in RTL holds the exp pass behind the K pass
+    //      writes (the compiler calendar does).  The one case where this leaf and the unstaged leaf read different data is a read
+    //      on the SAME edge as the staged write of the same word of the same memory: detected exactly.
+    (* keep *) reg [4:0] sqg_s;     always @(posedge ck) sqg_s <= sq;
+    (* keep *) reg       sqg_mv;    always @(posedge ck) sqg_mv <= sq != sqg_s;
+    wire         rawg_now = ((a_v_sc && !a_g_sc && scw_v0) || (a_v_sc && a_g_sc && scw_v1)) && scw_a == {a_k_sc, a_gam_sc};
+    (* keep *) reg rn_gd;           always @(posedge ck) rn_gd <= rst_n;   // own reset copy for this site
+    (* keep *) reg sqg_hit, rawg_hit;
+    always @(posedge ck or negedge rn_gd)
+        if (!rn_gd) begin sqg_hit <= 1'b0; rawg_hit <= 1'b0; end
+        else begin sqg_hit <= sqg_hit | (sqg_mv && (start_a || schedule_active)); rawg_hit <= rawg_hit | rawg_now; end
+    wire         guard_f = sqg_hit | rawg_hit;
+    // HGRR2-G end
     wire         j_bad = quiet && ((b_v != e_v) || (eqc[2] != e_v) || (eqc[4] != e_v) || (eqc[6] != e_v) || (!first && (b_v != zq[0] || (b_v && {zq[10:7], zq[6:3], zq[2]} != {b_gam, b_k, b_g}))));
     // ---- e rows: this engine's groups (gam = Q, Q + 8), one 512-b row a chunk --------------------------------------------
-    wire         r_me = rq[0] && rq[8:6] == Q7 && quiet;
+    wire [2:0]   a2_me_q7 = Q7;      // HGRR2-A2 (3): the e-row owner strap (merged: part A1's sq_q7, strap -> sq_p7 -> sq_q7)
+    wire         r_me = rq[0] && rq[8:6] == a2_me_q7 && quiet_me;   // HGRR2-A2 (3)
+    // HGRR2-A3 (2) begin: the e-row write controls from their own copy of rq[9:0] (same D, same edge: 0 cycles).  rq[9:1] also feed the
+    // xd compare far west of the e macros, and that one flop's tree detoured on its way to the macro address / enable pins; the data
+    // bits rq[521:10] meet.  xd keeps reading rq.
+    (* keep *) reg rn_q16;   always @(posedge ck) rn_q16 <= rst_n;     // own reset copy for this site
+    /* verilator lint_off MULTIDRIVEN */  // bit 0 has the reset, bits 9:1 do not: two blocks, disjoint bits
+    (* keep *) reg [9:0] rqw_q;
+    /* verilator lint_on MULTIDRIVEN */
+    always @(posedge ck or negedge rn_q16) if (!rn_q16) rqw_q[0] <= 1'b0; else rqw_q[0] <= ri[0];
+    always @(posedge ck) rqw_q[9:1] <= ri[9:1];
+    wire         r_mw = rqw_q[0] && rqw_q[8:6] == a2_me_q7 && quiet_me;
+    // HGRR2-A3 (2) end
     reg  [13:0]  tb_q;                                 // ST3: T - 1 - S x 128 (command-static), registered
     always @(posedge ck) tb_q <= T - 14'd1 - {5'd0, S8, 7'd0};
     wire [13:0]  rkb = tb_q - {6'd0, rq[9:6], 3'd0};
     wire [511:0] e_row;
-    reg  [2:0]   jq;
+    (* keep *) reg [7:0] jsel_q;     // HGRR2-A2 (4): one-hot of the old jq, bit i beside the macro holding e_row[64 i]
     reg  [63:0]  e_rdq;
-    always @(posedge ck) jq <= so_q[3:1];
+    always @(posedge ck) jsel_q <= 8'd1 << so_q[3:1];   // HGRR2-A2 (4)
     // four 64 x 128 macros side by side in address: a quarter of the row each, {g, k, gam[3]}
-    wire [5:0]   e_wa = {rq[1], rq[5:2], rq[9]} + ((`KVD_STMUT == 1) ? 6'd1 : 6'd0);
+    wire [5:0]   e_wa = {rqw_q[1], rqw_q[5:2], rqw_q[9]} + ((`KVD_STMUT == 1) ? 6'd1 : 6'd0);   // HGRR2-A3 (2)
     wire [5:0]   e_ra = {so_q[12], so_q[11:8], so_q[7]};
     ot_sram_1r1w_64x128_m1_r2c2 u_e0 (.clk(ck), .r_ce_in(so_q[0]), .r_addr_in(e_ra), .rd_out(e_row[127:0]),
-        .w_ce_in(r_me), .w_addr_in(e_wa), .wd_in(rq[137:10]), .w_mask_in({128{1'b1}}),
+        .w_ce_in(r_mw), .w_addr_in(e_wa), .wd_in(rq[137:10]), .w_mask_in({128{1'b1}}),
         .rr_en(2'b00), .rr_addr(12'd0), .cr_en(2'b00), .cr_sel(14'd0));
     ot_sram_1r1w_64x128_m1_r2c2 u_e1 (.clk(ck), .r_ce_in(so_q[0]), .r_addr_in(e_ra), .rd_out(e_row[255:128]),
-        .w_ce_in(r_me), .w_addr_in(e_wa), .wd_in(rq[265:138]), .w_mask_in({128{1'b1}}),
+        .w_ce_in(r_mw), .w_addr_in(e_wa), .wd_in(rq[265:138]), .w_mask_in({128{1'b1}}),
         .rr_en(2'b00), .rr_addr(12'd0), .cr_en(2'b00), .cr_sel(14'd0));
     ot_sram_1r1w_64x128_m1_r2c2 u_e2 (.clk(ck), .r_ce_in(so_q[0]), .r_addr_in(e_ra), .rd_out(e_row[383:256]),
-        .w_ce_in(r_me), .w_addr_in(e_wa), .wd_in(rq[393:266]), .w_mask_in({128{1'b1}}),
+        .w_ce_in(r_mw), .w_addr_in(e_wa), .wd_in(rq[393:266]), .w_mask_in({128{1'b1}}),
         .rr_en(2'b00), .rr_addr(12'd0), .cr_en(2'b00), .cr_sel(14'd0));
     ot_sram_1r1w_64x128_m1_r2c2 u_e3 (.clk(ck), .r_ce_in(so_q[0]), .r_addr_in(e_ra), .rd_out(e_row[511:384]),
-        .w_ce_in(r_me), .w_addr_in(e_wa), .wd_in(rq[521:394]), .w_mask_in({128{1'b1}}),
+        .w_ce_in(r_mw), .w_addr_in(e_wa), .wd_in(rq[521:394]), .w_mask_in({128{1'b1}}),
         .rr_en(2'b00), .rr_addr(12'd0), .cr_en(2'b00), .cr_sel(14'd0));
-    wire [63:0]  e_rd = (jq == 3'd0) ? e_row[0 +: 64] : (jq == 3'd1) ? e_row[64 +: 64] : (jq == 3'd2) ? e_row[128 +: 64] :
-                        (jq == 3'd3) ? e_row[192 +: 64] : (jq == 3'd4) ? e_row[256 +: 64] : (jq == 3'd5) ? e_row[320 +: 64] :
-                        (jq == 3'd6) ? e_row[384 +: 64] : e_row[448 +: 64];
+    // HGRR2-A2 (4) begin: AND-OR select (was an 8:1 priority ternary on jq)
+    wire [63:0]  e_rd = ({64{jsel_q[0]}} & e_row[0 +: 64])   | ({64{jsel_q[1]}} & e_row[64 +: 64])  |
+                        ({64{jsel_q[2]}} & e_row[128 +: 64]) | ({64{jsel_q[3]}} & e_row[192 +: 64]) |
+                        ({64{jsel_q[4]}} & e_row[256 +: 64]) | ({64{jsel_q[5]}} & e_row[320 +: 64]) |
+                        ({64{jsel_q[6]}} & e_row[384 +: 64]) | ({64{jsel_q[7]}} & e_row[448 +: 64]);
+    // HGRR2-A2 (4) end
     always @(posedge ck or negedge rn_q12)
         if (!rn_q12) begin mc0 <= 3'd0; mc1 <= 3'd0; cyc8 <= 3'd0; xd <= 4'd0; gone <= 2'b00; tokd <= 6'd0; tok1 <= 1'b0; f <= 1'b0;
                          zo_tok <= 1'b0; st_d <= 1'b0; stl <= 8'd0; end
@@ -276,7 +374,7 @@ module qkd_astk_ep_s_e #(
             if (stl != 8'd0) stl <= stl - 8'd1;
             tok1 <= trig; zo_tok <= tok1; st_d <= start;
             if (trig && first) gone[a_sg] <= 1'b1;
-            if (j_bad || se_f || (trig && a_busy) || cal_bad ||
+            if (j_bad || se_f || (trig && a_busy) || cal_bad || guard_f ||   // HGRR2-G
                 (STATIC_SCHEDULE && trig && (!quiet || !go[0] || a_sg)) ||
                 (STATIC_SCHEDULE && !first && (tokd[5] != static_trigger))) f <= 1'b1;
             if (mv) begin if (mg) mc1 <= mc1 + 3'd1; else mc0 <= mc0 + 3'd1; end
@@ -326,7 +424,7 @@ module qkd_astk_ep_s_e #(
     always @(posedge ck or negedge rn_q15)
         if (!rn_q15) xo[10:0] <= 11'd0;
         else begin
-            xo[0] <= xq[0] | so_q[424] | e_f | f | se_f;
+            xo[0] <= xq[0] | so_q[424] | e_f | f | se_fq;   // HGRR2-A3 (3)
             xo[4:1] <= xq[4:1] + {3'd0, sc_v && !sc_a[11]};
             xo[8:5] <= xq[8:5] + {3'd0, sc_v && sc_a[11]};
             xo[10:9] <= xq[10:9] | la;
@@ -341,4 +439,113 @@ module qkd_astk_ep_s_e #(
         if (trig) $display("AKDBG %m t=%0t pass start sg=%b", $time, a_sg);
     end
 `endif
+endmodule
+
+// HGRR2-A1 begin: qkd_astk_seq_s (qkd_astk_static_leaves.sv) plus a second set of v / g / gam / k flops
+// (lint waivers: the warnings of the copied body are the ones qkd_astk_seq_s already has)
+/* verilator lint_off DECLFILENAME */
+/* verilator lint_off WIDTH */
+/* verilator lint_off UNUSEDSIGNAL */
+module qkd_astk_seq_sx (
+    input  wire          ck,
+    input  wire          rn,
+    input  wire          start,
+    input  wire          trig,
+    input  wire [13:0]   T,
+    input  wire [1:0]    S_i,
+    (* keep *) output reg       v,
+    (* keep *) output reg       g,
+    (* keep *) output reg [3:0] gam,
+    (* keep *) output reg [3:0] k,
+    output reg           klst,               // the group's last block
+    output wire          busy,
+    output wire          sg_o,
+    (* keep *) output reg       v_sc,        // copies of v / g / gam / k from the same D, for the score SRAMs
+    (* keep *) output reg       g_sc,
+    (* keep *) output reg [3:0] gam_sc,
+    (* keep *) output reg [3:0] k_sc
+);
+    wire [13:0] base_s = {5'd0, S_i, 7'd0};
+    wire        any_s = T > base_s;
+    wire [13:0] rem = T - base_s;
+    // ST3 (S-KVASTK 10-18): T / S are held from the start edge; a pass starts DT + 16 edges or more after it
+    reg  [4:0]  gmax;
+    reg  [13:0] tb;
+    always @(posedge ck) begin gmax <= !any_s ? 5'd0 : ((rem >= 14'd128) ? 5'd16 : ((rem + 14'd7) >> 3));
+                               tb <= T - 14'd1 - base_s; end
+    reg         act, sg;
+    reg  [4:0]  gm;
+    reg  [3:0]  kk;
+    wire [13:0] kb = tb - {6'd0, gm[3:0], 3'd0};
+    wire [3:0]  kl = kb[12:9];
+    wire        emit = act && gm < gmax;
+    assign busy = act; assign sg_o = sg;
+    always @(posedge ck or negedge rn)
+        if (!rn) begin act <= 1'b0; sg <= 1'b0; v <= 1'b0; gm <= 5'd0; kk <= 4'd0; end
+        else begin
+            v <= emit;
+            if (act) begin
+                if (!emit) begin act <= 1'b0; sg <= !sg; end
+                else if (kk == kl) begin kk <= 4'd0; gm <= gm + 5'd1; end
+                else kk <= kk + 4'd1;
+            end else if (trig) begin act <= 1'b1; gm <= 5'd0; kk <= 4'd0; end
+            if (start) begin act <= 1'b0; sg <= 1'b0; v <= 1'b0; end
+        end
+    always @(posedge ck) begin g <= sg; gam <= gm[3:0]; k <= kk; klst <= kk == kl; end
+    // the SRAM-side copies: the same next-state expressions as v / g / gam / k above
+    always @(posedge ck or negedge rn)
+        if (!rn) v_sc <= 1'b0; else v_sc <= start ? 1'b0 : emit;
+    always @(posedge ck) begin g_sc <= sg; gam_sc <= gm[3:0]; k_sc <= kk; end
+endmodule
+/* verilator lint_on UNUSEDSIGNAL */
+/* verilator lint_on WIDTH */
+/* verilator lint_on DECLFILENAME */
+// HGRR2-A1 end
+
+// HGRR2-A2 (1): qkd_astk_seq_s (rtl/qwen_sys/split_20261014/qkd_astk_static_leaves.sv) verbatim plus the gam_d / k_d outputs
+module qkd_astk_seq_s_a2 (
+    input  wire          ck,
+    input  wire          rn,
+    input  wire          start,
+    input  wire          trig,
+    input  wire [13:0]   T,
+    input  wire [1:0]    S,
+    output reg           v,
+    output reg           g,
+    output reg  [3:0]    gam,
+    output reg  [3:0]    k,
+    output reg           klst,               // the group's last block
+    output wire          busy,
+    output wire          sg_o,
+    output wire [3:0]    gam_d,              // the next gam / k
+    output wire [3:0]    k_d
+);
+    wire [13:0] base_s = {5'd0, S, 7'd0};
+    wire        any_s = T > base_s;
+    wire [13:0] rem = T - base_s;
+    // ST3 (S-KVASTK 10-18): T / S are held from the start edge; a pass starts DT + 16 edges or more after it
+    reg  [4:0]  gmax;
+    reg  [13:0] tb;
+    always @(posedge ck) begin gmax <= !any_s ? 5'd0 : ((rem >= 14'd128) ? 5'd16 : ((rem + 14'd7) >> 3));
+                               tb <= T - 14'd1 - base_s; end
+    reg         act, sg;
+    reg  [4:0]  gm;
+    reg  [3:0]  kk;
+    wire [13:0] kb = tb - {6'd0, gm[3:0], 3'd0};
+    wire [3:0]  kl = kb[12:9];
+    wire        emit = act && gm < gmax;
+    assign busy = act; assign sg_o = sg;
+    assign gam_d = gm[3:0]; assign k_d = kk;
+    always @(posedge ck or negedge rn)
+        if (!rn) begin act <= 1'b0; sg <= 1'b0; v <= 1'b0; gm <= 5'd0; kk <= 4'd0; end
+        else begin
+            v <= emit;
+            if (act) begin
+                if (!emit) begin act <= 1'b0; sg <= !sg; end
+                else if (kk == kl) begin kk <= 4'd0; gm <= gm + 5'd1; end
+                else kk <= kk + 4'd1;
+            end else if (trig) begin act <= 1'b1; gm <= 5'd0; kk <= 4'd0; end
+            if (start) begin act <= 1'b0; sg <= 1'b0; v <= 1'b0; end
+        end
+    always @(posedge ck) begin g <= sg; gam <= gm[3:0]; k <= kk; klst <= kk == kl; end
 endmodule

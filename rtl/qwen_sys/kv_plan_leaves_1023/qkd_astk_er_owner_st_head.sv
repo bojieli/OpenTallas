@@ -31,6 +31,9 @@ module qkd_astk_er_owner_st_head #(
     localparam [64*N-1:0] prev_data = 0;   // chain head: no predecessor
     localparam [0:0] prev_fault = 0;   // chain head: no predecessor
  reg [2:0] owner_q;
+ reg [N-1:0] hit_q;   // KV-HGRR PREHIT: == dv[5] && da[5] bank == owner_q
+ reg [N-1:0] hit0_q;  // HGRR2-A2 (5): == dv[0] && da[0] bank == owner_q
+ reg [N-1:0] hit2_q;  // HGRR2-A2 (5): == dv[2] && da[2] bank == owner_q
  reg [N-1:0] dv[0:5];
  reg [11*N-1:0] da[0:5];
  reg [N-1:0] pv_q;
@@ -45,12 +48,12 @@ module qkd_astk_er_owner_st_head #(
  always @* begin
   aso_d=0; collide=0; unseen=0;
   for(integer k=0;k<N;k=k+1) begin
-   if(dv[0][k] && da[0][11*k+3+:3]==owner_q)
+   if(hit0_q[k])   // HGRR2-A2 (5)
     aso_d={1'b0,da[0][11*k+:11],1'b1};
-   if(dv[2][k] && da[2][11*k+3+:3]==owner_q) begin
+   if(hit2_q[k]) begin   // HGRR2-A2 (5)
     if(!com_q[da[2][11*k+3+:4]]) unseen=1;
     for(integer m=0;m<k;m=m+1)
-     if(dv[2][m] && da[2][11*m+3+:3]==owner_q) collide=1;
+     if(hit2_q[m]) collide=1;   // HGRR2-A2 (5)
    end
   end
  end
@@ -60,7 +63,7 @@ module qkd_astk_er_owner_st_head #(
   next_addr<=da[0];
   for(integer k=1;k<6;k=k+1) da[k]<=da[k-1];
   for(integer k=0;k<N;k=k+1) begin
-   if(dv[5][k] && da[5][11*k+3+:3]==owner_q) begin
+   if(hit_q[k]) begin
     response_addr[11*k+:11]<=da[5][11*k+:11];
     response_data[64*k+:64]<= (`KVD_ERMUT==3) ? esi : esi_q;
    end else begin
@@ -72,17 +75,26 @@ module qkd_astk_er_owner_st_head #(
  always @(posedge ck or negedge rst_n)
   if(!rst_n) begin
    for(integer k=0;k<6;k=k+1) dv[k]<=0;
+   hit_q<=0;
+   hit0_q<=0; hit2_q<=0;   // HGRR2-A2 (5)
    pv_q<=0; pf_q<=0; eso_q<=0; next_v<=0; aso<=0; response_v<=0; fault<=0;
   end else begin
    dv[0]<=read_v; for(integer k=1;k<6;k=k+1) dv[k]<=dv[k-1];
-   next_v<=dv[0]; pv_q<=prev_v; pf_q<=prev_fault; eso_q<=eso_v;
+   next_v<=dv[0]; pv_q<=prev_v;
+   // HGRR2-A2 (5) begin: the aso / collide hits registered one edge early (owner_q static)
+   for(integer k=0;k<N;k=k+1) begin
+    hit0_q[k]<=read_v[k] && read_addr[11*k+3+:3]==owner_q;
+    hit2_q[k]<=dv[1][k] && da[1][11*k+3+:3]==owner_q;
+   end
+   // HGRR2-A2 (5) end
+   for(integer k=0;k<N;k=k+1) hit_q[k]<=dv[4][k] && da[4][11*k+3+:3]==owner_q; pf_q<=prev_fault; eso_q<=eso_v;
    aso<=aso_d;
    for(integer k=0;k<N;k=k+1)
-    response_v[k]<=pv_q[k] || (dv[5][k] && da[5][11*k+3+:3]==((`KVD_ERMUT==2)?(owner_q^3'd1):owner_q));
+    response_v[k]<=pv_q[k] || ((`KVD_ERMUT==2) ? (dv[5][k] && da[5][11*k+3+:3]==(owner_q^3'd1)) : hit_q[k]);
    if(pf_q || collide || (unseen && `KVD_ERMUT!=1) || eso_q) fault<=1;
    // Duplicate ownership means a broken source/static calendar, never arbitration.
    for(integer k=0;k<N;k=k+1)
-    if(pv_q[k] && dv[5][k] && da[5][11*k+3+:3]==owner_q) fault<=1;
+    if(pv_q[k] && hit_q[k]) fault<=1;
   end
  initial if(N<1 || N>8) $fatal(1,"owner stage requires 1<=N<=8");
 endmodule
