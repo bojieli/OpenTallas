@@ -137,3 +137,5 @@
   [filed under] KV-LANE: KV-HG stood down (chain KV-HG > KV-LANE)
 - 2026-12-25 04:44 PST DONE [KV-HG] ot-run oth-ubuntu-1338823-1798202439 on loved-redfish: rc=0 after 234 s, ended 12:44:23, log /srv/opentallas-scratch2/claude/KV-HG/bench_ectl/mk.out, cmd: --hosts epyc7 --strict-host --dir /srv/opentallas-scratch2/claude/KV-HG/bench_ectl --mem 40 --threads 24 -- bash /srv/opentallas-scratch2/cl
   [filed under] KV-LANE: KV-HG stood down (chain KV-HG > KV-LANE)
+- 2026-12-25 05:07 PST DONE [KV-HG] ot-run oth-ubuntu-2250623-1798203853 on loved-redfish: rc=0 after 207 s, ended 13:07:33, log /srv/opentallas-scratch2/claude/KV-HG/bench_ectl/mk48.out, cmd: --hosts epyc7 --strict-host --dir /srv/opentallas-scratch2/claude/KV-HG/bench_ectl --mem 40 --threads 24 -- bash /srv/opentallas-scratch2/cl
+  [filed under] KV-LANE: KV-HG stood down (chain KV-HG > KV-LANE)
