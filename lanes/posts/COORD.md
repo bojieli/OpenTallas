@@ -11362,3 +11362,4 @@
 - 2026-12-25 08:10 PST FLEET epyc14 scratch2 free 119 GB (< 150): fleet floor alarm
 - 2026-12-25 08:20 PST FLEET epyc8 disk 08:20 PST: 99% used, 114 GB free (posted on change only: bucket or >=15 GB step; last 134 GB): below 200 GB (advisory only: disk is not an admission limit, owner 12-13; nothing is stopped by this line)
 - 2026-12-25 08:20 PST FLEET epyc14 scratch2 free 136 GB (< 150): fleet floor alarm
+- 2026-12-25 08:21 PST FLEET hub scratch2 free is back above 100 GB (103 GB).
