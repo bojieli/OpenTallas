@@ -84618,3 +84618,4 @@ intel3: ok
 - OPS-LANE 06:57 PST trend: epyc10 scratch2 139407 MB (floor 50 GB), epyc14 scratch2 136953 MB (floor 150 GB).
 - 2026-12-25 06:57 PST [PLACE-S81-LEAF watch] LIVE
 - OPS-LANE 06:58 PST trend: intel3 scratch2 150231 MB.
+- 2026-12-25 07:00 PST FLEET epyc14 scratch2 free 134 GB (< 150): fleet floor alarm
