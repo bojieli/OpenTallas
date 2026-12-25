@@ -1,54 +1,55 @@
 # COUNT 12-25 (COORD order): counted databases whose agidock path the archive index does not name and whose workstation file is gone (kv3_head_eighth_e6: workstation file exists); last known copy unclear, release no copy
 # 12-25 11:45: the 44 signed rows were taken out: a second copy on a build host was hashed in full (evidence/FLEET/hash44-1225-*.tsv)
-566976b2730646fd30faee387e233a75e2bceac7fe98af6a61b3d28be7f06905	HEAD/hd_lep0N	no	1669871312
-76765eae966705addab77f83faf35e754cf53ed068216783a65097378d9bb204	QC/cbn_q00__cl622f65d2	no	1902479283
-0114babfbd990434b02a6ff3f87718b66380d45255f353bdbf5e90da5dc19f4a	QC/cbn_q00__cldbcda913	no	1835508571
-d5ff5524eae179ccf55773bc08c9cfba00480de141ad354590ead62e73cef51f	QC/sle_fe_v2	no	1739605354
-2d3912bedd33c6cf3428f9b3b4252e19248422acfaba118b0c3755ae5fa210d7	QC/sle_su_c	no	2114746371
-ee9bc57c97b7195d6b2b9f6306b70e08a57cea3ef2d2ef3236851ada929e2695	QC/slw_st_a_v2__clf4365a62	no	1035457834
-d6155a12ebbd087ab657d71968916ef0d57e146f167756398da738cc29bf3d3f	KV/kv3_hg	no	6329351200
-cdebfa7016155fb391edab6e1799bdeb621d9cca4fc874eb84d64ca0e089a49b	KV/kv3_hg_v1__r889141819	no	6530359062
-023767de79c38ef1566ec8e0a1582523eee04b785612cb4f9a900a938aa46aa3	KV/kv3_hg_v1__r88f4bfb40	no	6547184156
-1c4ad10f235be432fe8e3c179a0e98de73a0cbf8b4a6b3eb6b82223efe5527c4	KV/kv3_hg_v1__r8dffc461a	no	6545403642
-274f22209e2d4b122581f66c6e33dcc82c1d5f7817ed118698f28b1ced959ed4	KV/kv3_hg_v1p3__r81da466fe	no	6531418651
-3b56dff4343b0c5256f89dc7366696a8dab8446611ff2d2f63f39aa9606e9ae3	KV/kv3_hg_v1p3__r838481cd7	no	6551052183
-bd1554528d094f1113bb89e2207b088311a06b235eac51ca2daf3bda353a7f8e	KV/kv3_hg_v1p3__r8c662a835	no	6560674842
-d5ae5850a5cdec780d96af8b1767fad68d28d141c610fdd0cb8a172f849b4b2d	KV/kv3_hg_v1p4	no	6499693589
-887054d84a9ca5e8bab1fb15455fc405ae0499d12007a9f61d509a7f24b8433b	KV/kv3_hg_v1p5	no	6553274176
-a880334283f4e9505280920419d8f39a08616b25e8849f4d0911d776d9b989a6	KV/kv3_hg_v1p6	no	6610062301
-08671ec21036385c1ca21d49d006683d6b68c64ce0bbec9bf221500738bb21d2	KV/kv3_hg_v3	no	6630141993
-0f4e2d8f26d0a3215c8d70b42c02ba21058738e3a5451c5de4ccb93cfc3bc355	KV/kv3_hgi_v1__cl141fc26e	no	2378166622
-d0e1a09935f7cd02424bb070dc23d0e19c0df913a0a0973d367ed7ef4ff68840	KV/kv3_hgi_v1__cl42bc8b12	no	2354522686
-ffb770b4c9835a66c2dfda58f69c2655d157cd8769cdf5a4f2c5c780a527f97e	KV/kv3_hgi_v8	no	2448859306
-7cb4e4e38c9b957b3d3985d3b3a8d9c4403caee7b0b5a5233abbf7831949f4e0	KV/kv3_hub_C	no	8861034102
-49e6b9e631df7b1cb05ca694b56f9093cac23111859fe39a0644dd07ded0963a	KV/kv3_hub_Eo	no	2682692648
-b46b9bd960ad74bf9f30c90964566d0e8143ba09513b9557bffa23e0e9e471d0	KV/kv3_hub_Wi	no	3319546641
-edf4290de338c77e911efbd4cf829c77d862b9b16deb00eb4a532e0dcfac9406	KV/kv3_hub_Wo	no	2681082024
-72bff9d57f2789d8332efade594987da8cdce16344a2e7dced0e2ceead7cc01d	KV/kv3_pc_v1__cl4ea58a5c__r828e1c2a5	no	2070919420
-791e2d8e4e8651cb6d4cf1f62ee2e86b101d9e5d6329c12a34998a3fb6c3585d	KV/kv3_pc_v1__cl4ea58a5c__r884969661	no	2075090504
-662a9945fa08be3a20a65f4a3721baa6fabaa7dd41e4804ff53313a7b58eb140	KV/kv3_pc_v1__cl4ea58a5c__r8afe1e027	no	2073241265
-6ac4ca3432d706192d2025a23f9317aee12f3f56af7c18bef22df2c0fdb4151d	KV/kv3_pc_v1__cl4ea58a5c__r8c9cba7ae	no	2074776548
-f65a96e5658153c953452a6df729917ea1e8034338dba24df46ac7eb1896a800	KV/kv3_pc_v1__cl4ea58a5c__r8ef700d7c	no	2071804594
-88ea75f4d13c1de7d19bd160f11048593dd9c3877dd95e19ebc4a2770b1baff6	KV/kv3_pc_v1__cl7f648944__r817e6c402	no	2078954946
-730ff3b4d1f0badcd0e49697a4a4eef21d1f5442ba134b9933a62cf4f9c737ed	KV/kv3_pc_v1__cl7f648944__r825eb3cd0	no	2081129395
-06d5aa11b0ab0cf8f242d993f3b86c3ae25beb524a0f897c23b14148e3413698	KV/kv3_pc_v1__cl7f648944__r87bd89c1f	no	2078483225
-9fdbe3b26490e0c02ec9de052037779b4fa6dc4f08cfee5942652ec1f3417d70	KV/kv3_pc_v1__cl7f648944__r8b2213035	no	2077224322
-68f21ed431db17cbe1378b4099a77d44b0a9af606ad2ea21cfdc29e30b798ce5	KV/kv3_pc_v1__cl7f648944__r8c6505067	no	2080288308
-38e760a56c2b7323f772a2ca007ed97ab9d4087a90aff59dfdbd5b0376864079	KV/kv3_pc_v1__cl7f648944__r8d9b5d53e	no	2079208817
-0b884f725e0c0439fcc092b0ead65f15fe07928a4678c541f2e7b013204c3787	KV/kv3_pc_v1__cl7f648944__r8e08b358d	no	2079168320
-0bc45d3340940c5148a67725a5b7da8861d4ad789029e07f1f5819c3566b0a15	KV/kv3_pc_v3	no	2165453204
-995ff772df77a99978ce08b82930287f933d200feaa6c399118ed895b758c076	KV/kv3_pv_v1	no	3794587548
-f19dbf0c2db0447a1363aa4b190b385bff76f311e153af17bf88c2bee30ccbf2	KV/kv3_pv_v12e	no	3730166627
-3849d566e4a112e4e39fa2c144d154e864b36d671090c2f711a674ef83a80c08	KV/kv3_pv_v1e	no	3677112834
-3a6988874c8b841c432f2f6680edad8d69638c57bb64d87552ee2ce1c0bb96d7	KV/kv3_pv_v2	no	3730829398
-8e630de200039aeb93a71d9cc9f8c0b9b486866bd3325707e73728d4f8ccb9db	KV/kv3_pv_v2n	no	3810545623
-64d2cc7a58436aeb2c2d957efff616b70e8745460c9fd72ab2f97f5cd9edbd8e	KV/kv3_pv_v2ne	no	4094143321
-c1fea24e75d81679d78a6f986dbcfc8865b86122bd059797bbd5f675df7932c8	KV/kv3_pv_v3e	no	3755504293
-b99ad471b4111e9528b85fcf09ba4355fbc98a245648ec17491a0eb929e12cff	KV/kv3_pv_v4	no	3917128955
-11382bee7e2523b20a2573be9cb686c09219d141aed9253d273bd5c86ef38402	KV/kv3_pv_v4n	no	3845352328
-24ceb8982f85e3c034e7e22a2142373640bb6e0d28d7d501b73f2e4443513ba7	KV/kv3_pv_v4ne	no	3836721427
-6aea2957b936e9addd26180171b1c28b1d907d92085bff2628e806ac40d8a67a	KV/kv3_pv_v5e	no	3839368243
+# 12-25 12:15 PST: 51 more rows taken out: the full sha of one copy was read today and matches (evidence/COUNT-AUDIT/HASHED-TODAY-1225.tsv)
 3c1202c8b6fe74ddf8ae1f00d8f66feebd970c618b9c068a4f35adaa9476a5c0	KV/kv3_pv_v6	no	3758912614
-ce236b2b84ba2bad3ab397ae9fc9f38b1680b1df3ad83639274fd0e396e579f3	KV/kv3_pv_v6ne	no	3896294261
-7649176604ab87ce33c26c0cee78a9181567e7496ad2a9adab03f0f4360b3d84	KV/kv3_pv_v7	no	3794239729
-66feaea5eff4fc4426918e99173b8979bd6a2938cfccd7ee374ee1af9879d6b0	KV/kv3_pve	no	3580810421
+# settled 12-25: 566976b2730646fd30faee387e233a75e2bceac7fe98af6a61b3d28be7f06905	HEAD/hd_lep0N	no	1669871312	hashed copy intel2:/srv/opentallas-scratch2/claude/SIGN-HEAD/bays26/hd_lep0N/6_final.odb
+# settled 12-25: 76765eae966705addab77f83faf35e754cf53ed068216783a65097378d9bb204	QC/cbn_q00__cl622f65d2	no	1902479283	hashed copy intel3:/srv/opentallas-scratch3/claude/SIGN-QC-REST/cbn_q00__cl622f65d2/base.odb
+# settled 12-25: 0114babfbd990434b02a6ff3f87718b66380d45255f353bdbf5e90da5dc19f4a	QC/cbn_q00__cldbcda913	no	1835508571	hashed copy intel3:/srv/opentallas-scratch3/claude/SIGN-QC-REST/cbn_q00__cldbcda913/so1/sobase/6_final.odb
+# settled 12-25: d5ff5524eae179ccf55773bc08c9cfba00480de141ad354590ead62e73cef51f	QC/sle_fe_v2	no	1739605354	hashed copy intel3:/srv/opentallas-scratch3/claude/SIGN-QC-SLE/sle_fe_v2__rd2/sobase/6_final.odb
+# settled 12-25: 2d3912bedd33c6cf3428f9b3b4252e19248422acfaba118b0c3755ae5fa210d7	QC/sle_su_c	no	2114746371	hashed copy intel3:/srv/opentallas-scratch2/claude/private/QC-REBUILD-2/sle_cnt/6_final.odb
+# settled 12-25: ee9bc57c97b7195d6b2b9f6306b70e08a57cea3ef2d2ef3236851ada929e2695	QC/slw_st_a_v2__clf4365a62	no	1035457834	hashed copy epyc14:/srv/opentallas-scratch2/claude/DIE-QC2/pincmp/ee9bc/6_final.odb
+# settled 12-25: d6155a12ebbd087ab657d71968916ef0d57e146f167756398da738cc29bf3d3f	KV/kv3_hg	no	6329351200	hashed copy intel2:/srv/opentallas-scratch2/claude/SIGN-KV2/drc1224A/kv3_hg/db.odb
+# settled 12-25: cdebfa7016155fb391edab6e1799bdeb621d9cca4fc874eb84d64ca0e089a49b	KV/kv3_hg_v1__r889141819	no	6530359062	hashed copy epyc9:/srv/opentallas-scratch2/claude/DIE-KV/h30/in/base.odb
+# settled 12-25: 023767de79c38ef1566ec8e0a1582523eee04b785612cb4f9a900a938aa46aa3	KV/kv3_hg_v1__r88f4bfb40	no	6547184156	hashed copy epyc9:/srv/opentallas-scratch2/claude/ARCHIVE-SPACE-HG/kv3_hg_v1__r88f4bfb40/6_final.odb
+# settled 12-25: 1c4ad10f235be432fe8e3c179a0e98de73a0cbf8b4a6b3eb6b82223efe5527c4	KV/kv3_hg_v1__r8dffc461a	no	6545403642	hashed copy epyc9:/srv/opentallas-scratch2/claude/ARCHIVE-SPACE-HG/kv3_hg_v1__r8dffc461a/6_final.odb
+# settled 12-25: 274f22209e2d4b122581f66c6e33dcc82c1d5f7817ed118698f28b1ced959ed4	KV/kv3_hg_v1p3__r81da466fe	no	6531418651	hashed copy epyc9:/srv/opentallas-scratch2/claude/DIE-KV/h31/in/base.odb
+# settled 12-25: 3b56dff4343b0c5256f89dc7366696a8dab8446611ff2d2f63f39aa9606e9ae3	KV/kv3_hg_v1p3__r838481cd7	no	6551052183	hashed copy epyc13:/srv/opentallas-scratch2/claude/DIE-KV/r1222x/odbs_k2/kv3_hg_v1p3__r838481cd7/6_final.odb
+# settled 12-25: bd1554528d094f1113bb89e2207b088311a06b235eac51ca2daf3bda353a7f8e	KV/kv3_hg_v1p3__r8c662a835	no	6560674842	hashed copy epyc9:/srv/opentallas-scratch2/claude/ARCHIVE-SPACE-HG/kv3_hg_v1p3__r8c662a835/6_final.odb
+# settled 12-25: d5ae5850a5cdec780d96af8b1767fad68d28d141c610fdd0cb8a172f849b4b2d	KV/kv3_hg_v1p4	no	6499693589	hashed copy agidock:/archive/opentallas-signed-1114/qwen_kvsys/kv3_hg_v1p4__ax_d5ae5850a5/6_final.odb
+# settled 12-25: 887054d84a9ca5e8bab1fb15455fc405ae0499d12007a9f61d509a7f24b8433b	KV/kv3_hg_v1p5	no	6553274176	hashed copy epyc10:/srv/opentallas-scratch2/claude/SIGN-KV2/openck/kv3_hg_v1p5/6_final.odb
+# settled 12-25: a880334283f4e9505280920419d8f39a08616b25e8849f4d0911d776d9b989a6	KV/kv3_hg_v1p6	no	6610062301	hashed copy epyc9:/srv/opentallas-scratch2/claude/ARCHIVE-SPACE-HG/kv3_hg_v1p6/6_final.odb
+# settled 12-25: 08671ec21036385c1ca21d49d006683d6b68c64ce0bbec9bf221500738bb21d2	KV/kv3_hg_v3	no	6630141993	hashed copy epyc9:/srv/opentallas-scratch2/claude/ARCHIVE-SPACE-HG/kv3_hg_v3/6_final.odb
+# settled 12-25: 0f4e2d8f26d0a3215c8d70b42c02ba21058738e3a5451c5de4ccb93cfc3bc355	KV/kv3_hgi_v1__cl141fc26e	no	2378166622	hashed copy epyc13:/srv/opentallas-scratch2/claude/KV-TIME-SIGN/units/kv3_hgi_v1__cl141fc26e/pathrun/base/6_final.odb
+# settled 12-25: d0e1a09935f7cd02424bb070dc23d0e19c0df913a0a0973d367ed7ef4ff68840	KV/kv3_hgi_v1__cl42bc8b12	no	2354522686	hashed copy epyc8:/srv/opentallas-scratch2/claude/KV-SIGN/tw/cl42/base/6_final.odb
+# settled 12-25: ffb770b4c9835a66c2dfda58f69c2655d157cd8769cdf5a4f2c5c780a527f97e	KV/kv3_hgi_v8	no	2448859306	hashed copy epyc13:/srv/opentallas-scratch2/claude/MERGED-DRC/rec/qwen_kvsys__kv3_hgi_v8__ffb770b4/6_final.odb
+# settled 12-25: 7cb4e4e38c9b957b3d3985d3b3a8d9c4403caee7b0b5a5233abbf7831949f4e0	KV/kv3_hub_C	no	8861034102	hashed copy epyc9:/srv/opentallas-scratch2/claude/KV-DIE-KIT/db/kv3_hub_C.odb
+# settled 12-25: 49e6b9e631df7b1cb05ca694b56f9093cac23111859fe39a0644dd07ded0963a	KV/kv3_hub_Eo	no	2682692648	hashed copy epyc9:/srv/opentallas-scratch2/claude/KV-DIE-KIT/db/kv3_hub_Eo.odb
+# settled 12-25: b46b9bd960ad74bf9f30c90964566d0e8143ba09513b9557bffa23e0e9e471d0	KV/kv3_hub_Wi	no	3319546641	hashed copy intel2:/srv/opentallas-scratch2/claude/HEAD-DRC-FIX/spot/phypad/parent.odb
+# settled 12-25: edf4290de338c77e911efbd4cf829c77d862b9b16deb00eb4a532e0dcfac9406	KV/kv3_hub_Wo	no	2681082024	hashed copy epyc9:/srv/opentallas-scratch2/claude/KV-DIE-KIT/db/kv3_hub_Wo.odb
+# settled 12-25: 72bff9d57f2789d8332efade594987da8cdce16344a2e7dced0e2ceead7cc01d	KV/kv3_pc_v1__cl4ea58a5c__r828e1c2a5	no	2070919420	hashed copy epyc13:/srv/opentallas-scratch2/claude/MERGED-DRC/rec/qwen_kvsys__kv3_pc_v1__cl4ea58a5c__r828e1c2a5__72bff9d5/6_final.odb
+# settled 12-25: 791e2d8e4e8651cb6d4cf1f62ee2e86b101d9e5d6329c12a34998a3fb6c3585d	KV/kv3_pc_v1__cl4ea58a5c__r884969661	no	2075090504	hashed copy epyc8:/srv/opentallas-scratch2/claude/KV-SIGN-WAVE/units/kv3_pc_v1__cl4ea58a5c__r884969661/6_final.odb
+# settled 12-25: 662a9945fa08be3a20a65f4a3721baa6fabaa7dd41e4804ff53313a7b58eb140	KV/kv3_pc_v1__cl4ea58a5c__r8afe1e027	no	2073241265	hashed copy epyc10:/srv/opentallas-scratch2/claude/PIN-GAP/kvtrim/kv3_pc_v1__cl4ea58a5c__r8afe1e027_662a9945fa08/in/6_final.odb
+# settled 12-25: 6ac4ca3432d706192d2025a23f9317aee12f3f56af7c18bef22df2c0fdb4151d	KV/kv3_pc_v1__cl4ea58a5c__r8c9cba7ae	no	2074776548	hashed copy epyc9:/srv/opentallas-scratch2/claude/KV-SIGN-WAVE/units/kv3_pc_v1__cl4ea58a5c__r8c9cba7ae/6_final.odb
+# settled 12-25: f65a96e5658153c953452a6df729917ea1e8034338dba24df46ac7eb1896a800	KV/kv3_pc_v1__cl4ea58a5c__r8ef700d7c	no	2071804594	hashed copy intel2:/srv/opentallas-scratch2/claude/PIN-GAP/kvtrim/kv3_pc_v1__cl4ea58a5c__r8ef700d7c/in/6_final.odb
+# settled 12-25: 88ea75f4d13c1de7d19bd160f11048593dd9c3877dd95e19ebc4a2770b1baff6	KV/kv3_pc_v1__cl7f648944__r817e6c402	no	2078954946	hashed copy epyc10:/srv/opentallas-scratch2/claude/PIN-GAP/kvtrim/kv3_pc_v1__cl7f648944__r817e6c402_88ea75f4d13c/in/6_final.odb
+# settled 12-25: 730ff3b4d1f0badcd0e49697a4a4eef21d1f5442ba134b9933a62cf4f9c737ed	KV/kv3_pc_v1__cl7f648944__r825eb3cd0	no	2081129395	hashed copy epyc10:/srv/opentallas-scratch2/claude/PIN-GAP/kvtrim/kv3_pc_v1__cl7f648944__r825eb3cd0_730ff3b4d1f0/in/6_final.odb
+# settled 12-25: 06d5aa11b0ab0cf8f242d993f3b86c3ae25beb524a0f897c23b14148e3413698	KV/kv3_pc_v1__cl7f648944__r87bd89c1f	no	2078483225	hashed copy epyc10:/srv/opentallas-scratch2/claude/PIN-GAP/kvtrim/kv3_pc_v1__cl7f648944__r87bd89c1f_06d5aa11b0ab/in/6_final.odb
+# settled 12-25: 9fdbe3b26490e0c02ec9de052037779b4fa6dc4f08cfee5942652ec1f3417d70	KV/kv3_pc_v1__cl7f648944__r8b2213035	no	2077224322	hashed copy epyc10:/srv/opentallas-scratch2/claude/PIN-GAP/kvtrim/kv3_pc_v1__cl7f648944__r8b2213035_9fdbe3b26490/in/6_final.odb
+# settled 12-25: 68f21ed431db17cbe1378b4099a77d44b0a9af606ad2ea21cfdc29e30b798ce5	KV/kv3_pc_v1__cl7f648944__r8c6505067	no	2080288308	hashed copy epyc10:/srv/opentallas-scratch2/claude/PIN-GAP/kvtrim/kv3_pc_v1__cl7f648944__r8c6505067_68f21ed431db/in/6_final.odb
+# settled 12-25: 38e760a56c2b7323f772a2ca007ed97ab9d4087a90aff59dfdbd5b0376864079	KV/kv3_pc_v1__cl7f648944__r8d9b5d53e	no	2079208817	hashed copy epyc8:/srv/opentallas-scratch2/claude/SIGN-KV2/s2r/kv3_pc_v1__cl7f648944__r8d9b5d53e/kit/run/results/asap7/dp_kv3_pc_v1__cl7f648944__r8d9b5d53e/base/6_final.odb
+# settled 12-25: 0b884f725e0c0439fcc092b0ead65f15fe07928a4678c541f2e7b013204c3787	KV/kv3_pc_v1__cl7f648944__r8e08b358d	no	2079168320	hashed copy epyc10:/srv/opentallas-scratch2/claude/PIN-GAP/kvtrim/kv3_pc_v1__cl7f648944__r8e08b358d/in/6_final.odb
+# settled 12-25: 0bc45d3340940c5148a67725a5b7da8861d4ad789029e07f1f5819c3566b0a15	KV/kv3_pc_v3	no	2165453204	hashed copy epyc10:/srv/opentallas-scratch2/claude/PIN-GAP/kvtrim/kv3_pc_v3/in/6_final.odb
+# settled 12-25: 995ff772df77a99978ce08b82930287f933d200feaa6c399118ed895b758c076	KV/kv3_pv_v1	no	3794587548	hashed copy epyc8:/srv/opentallas-scratch2/claude/KV-PV-REBUILD/localfix/kv3_pv_v1/base.odb
+# settled 12-25: f19dbf0c2db0447a1363aa4b190b385bff76f311e153af17bf88c2bee30ccbf2	KV/kv3_pv_v12e	no	3730166627	hashed copy epyc13:/srv/opentallas-scratch2/claude/FLEET/keep/kv3_pv_v12e-f19dbf0c2db0/6_final.odb
+# settled 12-25: 3849d566e4a112e4e39fa2c144d154e864b36d671090c2f711a674ef83a80c08	KV/kv3_pv_v1e	no	3677112834	hashed copy epyc8:/srv/opentallas-scratch2/claude/DIE-KV/r1222x_e8/odbs25/kv3_pv_v1e/6_final.odb
+# settled 12-25: 3a6988874c8b841c432f2f6680edad8d69638c57bb64d87552ee2ce1c0bb96d7	KV/kv3_pv_v2	no	3730829398	hashed copy intel3:/srv/opentallas-scratch2/claude/SIGN-KV2/drc1224B/kv3_pv_v2/6_final.odb
+# settled 12-25: 8e630de200039aeb93a71d9cc9f8c0b9b486866bd3325707e73728d4f8ccb9db	KV/kv3_pv_v2n	no	3810545623	hashed copy epyc14:/srv/opentallas-scratch2/claude/KV-PV-S2/odbv/v2n/6_final.odb
+# settled 12-25: 64d2cc7a58436aeb2c2d957efff616b70e8745460c9fd72ab2f97f5cd9edbd8e	KV/kv3_pv_v2ne	no	4094143321	hashed copy intel2:/srv/opentallas-scratch2/claude/SIGN-KV2/drc1224B/kv3_pv_v2ne/6_final.odb
+# settled 12-25: c1fea24e75d81679d78a6f986dbcfc8865b86122bd059797bbd5f675df7932c8	KV/kv3_pv_v3e	no	3755504293	hashed copy epyc13:/srv/opentallas-scratch2/claude/KV-HGI-WIDE/v3e/in/6_final.odb
+# settled 12-25: b99ad471b4111e9528b85fcf09ba4355fbc98a245648ec17491a0eb929e12cff	KV/kv3_pv_v4	no	3917128955	hashed copy epyc10:/srv/opentallas-scratch2/claude/KV-PV-S2/pv/units/kv3_pv_v4/exp/qwen_kvsys/kv3_pv_v4__ax_b99ad471b4/6_final.odb
+# settled 12-25: 11382bee7e2523b20a2573be9cb686c09219d141aed9253d273bd5c86ef38402	KV/kv3_pv_v4n	no	3845352328	hashed copy epyc14:/srv/opentallas-scratch2/claude/KV-PV-S2/odbv/v4n/6_final.odb
+# settled 12-25: 24ceb8982f85e3c034e7e22a2142373640bb6e0d28d7d501b73f2e4443513ba7	KV/kv3_pv_v4ne	no	3836721427	hashed copy epyc10:/srv/opentallas-scratch2/claude/KV-PV-S2/pv/units/v4ne/6_final.odb
+# settled 12-25: 6aea2957b936e9addd26180171b1c28b1d907d92085bff2628e806ac40d8a67a	KV/kv3_pv_v5e	no	3839368243	hashed copy intel3:/srv/opentallas-scratch2/claude/HEAD-DRC-FIX/pv5e/in.odb
+# settled 12-25: ce236b2b84ba2bad3ab397ae9fc9f38b1680b1df3ad83639274fd0e396e579f3	KV/kv3_pv_v6ne	no	3896294261	hashed copy epyc8:/srv/opentallas-scratch2/claude/DIE-KV/r1222x_e8/odbs25/kv3_pv_v6ne/6_final.odb
+# settled 12-25: 7649176604ab87ce33c26c0cee78a9181567e7496ad2a9adab03f0f4360b3d84	KV/kv3_pv_v7	no	3794239729	hashed copy epyc8:/srv/opentallas-scratch2/claude/KV-PV-S2/odbv/v7/6_final.odb
+# settled 12-25: 66feaea5eff4fc4426918e99173b8979bd6a2938cfccd7ee374ee1af9879d6b0	KV/kv3_pve	no	3580810421	hashed copy intel2:/srv/opentallas-scratch2/claude/SIGN-KV2/runonly1224/kv3_pve/base/6_final.odb
