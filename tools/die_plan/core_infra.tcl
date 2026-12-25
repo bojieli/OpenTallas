@@ -54,7 +54,7 @@ proc ot_ci_net {name} {
 proc ot_ci_clock_entry {name x y} {
   set bt [$::ot_ci_b findBTerm $name]
   if {$bt eq "NULL" || [$bt getIoType] ne "INPUT"} {error "OT_CORE_INFRA_CLOCK_ENTRY_PORT $name"}
-  place_pin -pin_name $name -layer M5 -location [list $x $y] -pin_size {0.048 0.48}
+  place_pin -pin_name $name -layer M5 -location [list $x $y] -pin_size {0.024 0.48}
 }
 proc ot_ci_port {name direction x y {shape {0.032 0.192}}} {
   set bt [$::ot_ci_b findBTerm $name]
