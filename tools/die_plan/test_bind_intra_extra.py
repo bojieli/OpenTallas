@@ -84,3 +84,16 @@ def test_class_depths_ignore_rules_without_a_class():
     plain = {"src": "u_slg$", "port": "^o_pc", "sink": ".*", "extra": 1}
     assert bind.Binder.intra_extra_class_depths({"intra_extra_stages": {"sle_su_c": [plain] + SU_C_RULES}}, "sle_su_c") == {"rf": 2, "rb": 2, "rv": 2}
     assert bind.Binder.intra_extra_class_depths({"intra_extra_stages": {"sle_su_c": [plain]}}, "sle_su_c") == {}
+
+
+def test_schema_accepts_status_class_and_rejects_others():
+    """QC-PIPE-RTL 12-24: the real bind refused the rows (SCHEMA-UNKNOWN-KEY 'class'): the schema must know the class key."""
+    import jsonschema
+    import pytest
+    import schema as SC
+    sub = SC.SCHEMA["properties"]["budgets"]["properties"]["intra_extra_stages"]
+    ok = {"t": [{"src": "a", "port": "^fault$", "sink": "b", "extra": 2, "class": "rf"}]}
+    jsonschema.validate(ok, sub)
+    for bad in ({"t": [{"extra": 2, "class": "xx"}]}, {"t": [{"extra": 2, "klass": "rf"}]}):
+        with pytest.raises(jsonschema.ValidationError):
+            jsonschema.validate(bad, sub)
