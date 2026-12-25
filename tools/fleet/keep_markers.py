@@ -136,7 +136,31 @@ def describe(m, now):
     return "%s (%s; set %s; text: %s)" % (m["path"], date, _stamp(m["mtime"]), m["text"][:200] or "empty")
 
 
-def check(target, released=False, find=None, now=None):
+GATE_STATE = "GATE-FORK.json"
+
+
+def own_fork(target, run):
+    """OWN-FORK 12-25 (COORD: row_gate / row_compose release exactly the fork they made) -> why it is not one, or None.  The run id must stand in the fork's
+    own .fork.json (ot-tree-fork writes $OT_FORK_RUN) AND in GATE-FORK.json of the gate folder that holds it: a copy elsewhere, or another fork, has not both.
+    The launch tree beside the fork only links to the fork's .fork.json: it is answered by the same pair"""
+    if not re.fullmatch(r"[0-9a-f]{32}", run) or os.path.islink(target) or os.path.realpath(target) != os.path.abspath(target):
+        return "no run id, or a link"
+    here, mark = os.path.dirname(target), os.path.join(target, ".fork.json")
+    if os.path.islink(mark) and os.path.realpath(mark) == os.path.join(here, "tree", ".fork.json"):
+        mark = os.path.realpath(mark)
+    for p in (mark, os.path.join(here, GATE_STATE)):
+        if os.path.islink(p):
+            return "%s is a link" % p
+        try:
+            with _om.open_regular(p) as f:
+                if json.loads(f.read(1 << 20)).get("run") != run:
+                    return "%s names another run" % p
+        except (OSError, ValueError, AttributeError) as e:
+            return "%s cannot be read (%s)" % (p, type(e).__name__)
+    return None
+
+
+def check(target, released=False, find=None, now=None, own=False):
     """-> (refusal or None, [markers]).  A marker at the path or above it refuses without the walk below: an hourly cleaner asks again and again"""
     now = time.time() if now is None else now
     up, err = above(target)
@@ -145,6 +169,8 @@ def check(target, released=False, find=None, now=None):
         up += [p for p in down if p not in up]
     if err:
         return "keep markers cannot be told (%s); a release does not lift this" % err, []
+    if own:                                                           # proved by own_fork(): the fork's own marker, nothing else
+        up = [p for p in up if p != os.path.join(os.path.abspath(target), ".fork.json")]
     marks = []
     for p in up:
         try:

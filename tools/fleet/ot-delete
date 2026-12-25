@@ -11,7 +11,7 @@ written in the last 48 h.  The calling shell counts as a user of the kit: `cd <k
 with an absolute path.
 KEEP-MARKERS (12-25): a path with a .keep*, KEEP*, .ot-keep-until or .fork.json in it, in a parent up to the scratch root or below it is SKIPPED, with the
 marker's date and text.  ot-delete --release PATH WHO REASON PATH names who released that path and why; it is logged, and does not count while a date
-in a marker still runs (keep_markers.py)."""
+in a marker still runs (keep_markers.py).  ot-delete --own-fork PATH RUN PATH is what row_gate says for a fork it made itself."""
 import importlib.util, os, shutil, subprocess, sys
 
 HERE = os.path.dirname(os.path.realpath(__file__))
@@ -79,6 +79,19 @@ def said(why, t):
     return word, t, "SKIP, " if word == "PROTECTED" else ""
 
 
+def take_own_forks(opts):
+    """cut every `--own-fork PATH RUN` out of opts -> ({abs path: run}, error or None)"""
+    out = {}
+    while "--own-fork" in opts:
+        i = opts.index("--own-fork")
+        a = opts[i + 1:i + 3]
+        if len(a) < 2 or any(not x.strip() or x.startswith("-") for x in a):
+            return out, "--own-fork takes PATH RUN"
+        out[os.path.abspath(a[0])] = a[1]
+        del opts[i:i + 3]
+    return out, None
+
+
 def _caller():
     """who asked: the parent command line (sweep script, wave retire, a lane shell), 200 chars"""
     try:
@@ -139,6 +152,9 @@ def main(argv, guard=None, rmtree=None, rootrm=None, root_ok=None):
     releases, err = take_releases(opts)                 # KEEP-MARKERS 12-25
     if err:
         print("ot-delete: %s (nothing deleted)" % err, file=sys.stderr); return 2
+    owned, err = take_own_forks(opts)                  # OWN-FORK 12-25: row_gate / row_compose, a fork they made themselves
+    if err:
+        print("ot-delete: %s (nothing deleted)" % err, file=sys.stderr); return 2
     receipt = None                                      # SEALED-DELETE 12-22: --sealed-receipt FILE [--execute] TREE (sealed_delete.py); dry run unless --execute
     for i, a in enumerate(list(opts)):
         if a == "--sealed-receipt" and i + 1 < len(opts):
@@ -164,16 +180,20 @@ def main(argv, guard=None, rmtree=None, rootrm=None, root_ok=None):
     targets = [a for a in opts if a != "--dry"] + rest
     if not targets:
         print(__doc__); return 2
-    stray = [p for p in releases if p not in [os.path.abspath(t) for t in targets]]
+    stray = [p for p in [*releases, *owned] if p not in [os.path.abspath(t) for t in targets]]
     if stray:
-        print("ot-delete: --release names a path that is not deleted here: %s (nothing deleted)" % ", ".join(stray), file=sys.stderr); return 2
+        print("ot-delete: --release / --own-fork names a path that is not deleted here: %s (nothing deleted)" % ", ".join(stray), file=sys.stderr); return 2
     km = load_markers()
     g = guard or load_guard()
 
     def marked(t, simulate):
         """True when a keep marker holds t (said on stdout); a release that is used is in the log before this returns False"""
         rel = releases.get(t)
-        why, marks = km.check(t, released=bool(rel), find=getattr(g, "run_find", None))
+        why = t in owned and km.own_fork(t, owned[t])
+        if why:
+            why, marks = "not this gate's own fork: " + why, []
+        else:
+            why, marks = km.check(t, released=bool(rel), find=getattr(g, "run_find", None), own=t in owned)
         if not why and marks and not simulate:
             try:
                 km.log_release(t, rel[0], rel[1], marks, _caller())
@@ -232,9 +252,11 @@ def main(argv, guard=None, rmtree=None, rootrm=None, root_ok=None):
             print("SKIP %s: does not exist" % t); continue
         if not os.path.islink(t) and not os.path.isdir(t) and not os.path.isfile(t):
             print("SKIP %s: not a directory or regular file" % t); continue
-        if t not in releases and km.above(t)[0] and marked(t, dry):       # cheap: before the guard walks the tree
+        ours = t in owned                                                  # marked() below proves the run id; its own .fork.json is then answered, everything else the guard asks stays
+        if t not in releases and not ours and km.above(t)[0] and marked(t, dry):       # cheap: before the guard walks the tree
             continue
-        why = g.refuse(t, protected) if protected is not None else g.refuse(t)
+        kw = dict(sealed_ok=True) if ours else {}
+        why = g.refuse(t, protected, **kw) if protected is not None else g.refuse(t, **kw)
         if why:
             print("%s %s: %s%s" % (*said(why, t), why)); continue
         if marked(t, dry):

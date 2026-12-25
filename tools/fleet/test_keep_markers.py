@@ -176,6 +176,72 @@ def test_the_special_modes_ask_too(tree, capsys, mode):
     assert rc == 1 and "keep marker" in out and (tree / "deep/er/6_final.odb").exists()
 
 
+# ---- a gate's own fork ----------------------------------------------------------------------------------------------
+RUN = "0123456789abcdef" * 2
+
+
+class Strict(Guard):
+    """the real guard's rule for sealed trees, nothing else"""
+    def refuse(self, t, protected=None, sealed_ok=False, **k):
+        return None if sealed_ok or not os.path.lexists(os.path.join(t, ".fork.json")) else "sealed source tree"
+
+
+@pytest.fixture
+def gate(tree):
+    """gate folder lane/run with the fork `tree`, its launch tree and the run id in both places"""
+    f = tree.rename(tree.parent / "tree")
+    (f / ".fork.json").write_text(json.dumps({"src": "x", "run": RUN}))
+    (tree.parent / "GATE-FORK.json").write_text(json.dumps({"key": "k", "run": RUN}))
+    (tree.parent / "launch").mkdir()
+    (tree.parent / "launch/.fork.json").symlink_to(f / ".fork.json")
+    return f
+
+
+def own(capsys, t, run=RUN):
+    OD.main(["--own-fork", str(t), run, str(t)], guard=Strict())
+    return capsys.readouterr().out
+
+
+def test_the_gate_deletes_its_own_fork_and_launch_tree(gate, capsys, tmp_path):
+    for t in (gate.parent / "launch", gate):
+        assert "keep marker" in delete(capsys, t)[1] and t.exists()          # without the run id: held as every fork
+        assert "DELETED" in own(capsys, t) and not t.exists()
+
+
+@pytest.mark.parametrize("why", ["wrong run", "copy elsewhere", "gate folder of another run", "fork without a run", "marker is a link elsewhere"])
+def test_a_fork_that_is_not_provably_the_gates_stays(gate, capsys, tmp_path, why):
+    t, run = gate, RUN
+    if why == "wrong run":
+        run = "f" * 32
+    elif why == "copy elsewhere":
+        t = tmp_path / "other/tree"
+        shutil.copytree(gate, t)
+    elif why == "gate folder of another run":
+        (gate.parent / "GATE-FORK.json").write_text(json.dumps({"run": "e" * 32}))
+    elif why == "fork without a run":
+        (gate / ".fork.json").write_text("{}")
+    else:
+        (tmp_path / "x.json").write_text(json.dumps({"run": RUN}))
+        (gate / ".fork.json").unlink()
+        (gate / ".fork.json").symlink_to(tmp_path / "x.json")
+    out = own(capsys, t, run)
+    assert t.exists() and "not this gate's own fork" in out and "SKIP" in out
+
+
+@pytest.mark.parametrize("where, name", [("tree/deep", ".keep"), ("tree/deep", ".fork.json"), (".", ".keep"), ("tree", "KEEP-TREE")])
+def test_the_run_id_answers_the_forks_own_marker_only(gate, capsys, where, name):
+    (gate.parent / where / name).write_text("someone else's")
+    assert f"keep marker {(gate.parent / where / name).resolve()}" in own(capsys, gate) and gate.exists()
+
+
+def test_a_running_process_still_keeps_the_gates_fork(gate, capsys):
+    class G(Strict):
+        def refuse(self, *a, **k):
+            return "a running process uses it"
+    OD.main(["--own-fork", str(gate), RUN, str(gate)], guard=G())
+    assert gate.exists()
+
+
 def test_without_the_module_nothing_is_deleted(tree, tmp_path):
     d = tmp_path / "tool"
     d.mkdir()
