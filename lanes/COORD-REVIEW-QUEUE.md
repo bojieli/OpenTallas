@@ -105720,3 +105720,17 @@ intel3: ok
 - 2026-12-24 19:05 PST SMELL [SMELL-WATCH -> S81-LEAF-SIGN; cc COORD] STA-WNS: quick setup STA (TT, placement parasitics, ideal clock) WNS below -150 ps: ot_s81sl_leaf__t30 PLACE-GP: WNS -3573.8 ps, TNS -2475373, 1665 endpoints < -150; intel3:/srv/opentallas-scratch2/claude/S81-LEAF-SIGN/grt/ot_s81sl_leaf__t30/vis_review/place-gp-1224-1900PST. Early trigger: start the structural fix now; the kit keeps running.
 - 2026-12-24 19:05 PST HOST-REPORT 2026-12-24 19:05 | tolera L125.81/112 units0 free104G | loved- L92.96/96 units26 free75G | outgoi L63.18/96 units23 free106G | renewe L78.46/96 units24 free208G | civil- L74.24/96 units29 free239G | mighty L124.41/96 units38 free213G | exact- L96.63/96 units23 free182G | helped L84.51/112 units21 free138G | HOST-CAPS ok (0 owned caps) | TOOL-COPY ok
 - 2026-12-24 19:05 PST DIED [DRC-TRUTH-POOL] ot-run oth-ubuntu-3756095-1798167089 on renewed-glider: rc=3 after 860 s, ended 03:05:45, log /srv/opentallas-scratch2/claude/DRC-TRUTH-POOL/kv3_io_cor_v1-0e5f5164187f/run.log, cmd: --mem 57 --threads 8 --hosts epyc9 --dir /srv/opentallas-scratch2/claude/DRC-TRUTH-POOL/kv3_io_cor_v1-0e5f5164187f -- env OT_DRC_TRUTH_LOAD_ | class=TOOL-TRACEBACK cause=OT-RUN-EVIDENCE ./run.log: DRC_TRUTH FAILED CalledProcessError: step c.tcl exit 137: r_v1-0e5f5164187f:/d:ro', | evidence=./run.log: ot-run: epyc9 admits 297 GB (avail 460, reserve 0, fresh 0, peak 202.6, headroom 0, waiters 0/0 GB, oldest 0.0 h) load 67/96 running 21 disk 246 GB ./run.log: ot-run: io pressure full avg60: epyc9 0.4 % ./run.log: ot-run: -> epyc9 ./run.log: ot-run: rt pinned for this unit: OT_TOOLSTALE_R
+- 2026-12-24 19:05 PST FLEET-FIX -> COORD NEW FAILED KIT(S) 03:05Z (read-only watch; owner lane in column; no restart by me):
+  - 03:00Z epyc7 containers 1 containers exit=137 (names in ot-deaths.log) lane=? | last: dpkit-kv3_pv_v5e-1764440 exit=137 oth-ubuntu-1762067-1798160720
+  - 02:47Z epyc8 runitem runitem-cbf_q00_s2-1ef59ecb  lane=QC-* | (no error line in journal)
+  - 03:00Z epyc8 runitem runitem-svc_lo_dsdv_svc_rs__t7-da2a6f00  lane=CLOSURE-SVC-LO | (no error line in journal)
+  - 02:57Z epyc9 runitem runitem-serdes__t1__clfe1f0815-d7d97ffd  lane=? | (no error line in journal)
+  - 02:56Z epyc9 marker NEXT_ITERATION.json S81-LEAF-SIGN/pool/ot_s81sl_leaf__t54__cl501e5681__00b8204798ee/kit lane=S81-* | }
+  - 02:49Z epyc9 containers 1 containers exit=137 (names in ot-deaths.log) lane=? | last: seamrev_0b6158240b exit=137 oth-ubuntu-1156472-1798159993
+  - 02:57Z epyc10 containers 5 containers exit=137 (names in ot-deaths.log) lane=? | last: dpkit-svc_lo_dsdv_svc_rs__t2-2650246 exit=137 oth-ubuntu-2649407-1798150162
+  - 02:59Z epyc13 containers 2 containers exit=137 (names in ot-deaths.log) lane=? | last: otc-3261102-25591 exit=137 oth-ubuntu-3259905-1798166990
+  - 02:56Z epyc14 marker NEXT_ITERATION.json S81-LEAF-SIGN/pool/ot_s81sl_kv_leaf__t5__9caefad63bc5/kit lane=S81-* | }
+  - 02:57Z epyc14 containers 2 containers exit=137 (names in ot-deaths.log) lane=? | last: dpkit-kv3_pv_v3-1721416 exit=137 oth-ubuntu-1721119-1798161072
+  - 02:57Z intel2 marker NEXT_ITERATION.json S81-LEAF-SIGN/pool/ot_s81sl_leaf__t25__cl55642d17__1ed7b1db553d/kit lane=S81-* | }
+  - 03:00Z intel2 containers 2 containers exit=137 (names in ot-deaths.log) lane=? | last: otc-1621080-9438 exit=137 oth-ubuntu-1561550-1798133714
+  - 03:01Z intel3 containers 2 containers exit=137 (names in ot-deaths.log) lane=? | last: seamrev_360a44bc8a exit=137 oth-ubuntu-567261-1798156263
