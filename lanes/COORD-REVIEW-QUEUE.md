@@ -107125,3 +107125,5 @@ epyc13: ok
 epyc14: ok
 intel3: ok
 - 2026-12-25 00:25 PST ALERT [OT-TOOLS-SYNC -> COORD] runtime sync still failing for 6967 min, rt/current ea4eeb1262a3: exit 4 (see /home/ubuntu/merge-queue/log)
+- OPS-LANE 00:26 PST trend: intel3 scratch2 78825 MB.
+- 2026-12-25 00:26 PST FLEET-FIX DISKWATCH epyc13 /srv/opentallas-scratch2 free 58 GB (< 60). Biggest writers (10 s): $mb $x pid $pid $(tr 0   < /proc/$pid/cmdline 2>/dev/null | cut -c1-120);$mb $x pid $pid $(tr 0   < /proc/$pid/cmdline 2>/dev/null | cut -c1-120);$mb $x pid $pid $(tr 0   < /proc/$pid/cmdline 2>/dev/null | cut -c1-120);
