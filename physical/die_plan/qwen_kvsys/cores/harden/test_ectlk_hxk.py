@@ -16,7 +16,7 @@ def test_committed_sources_agree_at_the_views_of_record():
     m = _mod()
     v = m.values()
     assert set(v) == set(m.MODS) | {"CORE_HXK"}
-    assert 13 <= m.one(v) <= 31   # one value; the signed 11-16 views are 13, the R=4 re-harden is 19
+    assert 13 <= m.one(v) <= 63   # one value; 13 = the 11-16 views, 19 = R 4, 48 = KV plan n30
 
 
 def test_rewrite_moves_every_default_and_the_guard():
