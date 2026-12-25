@@ -1,0 +1,17 @@
+{
+ "parent_def": "/srv/opentallas-scratch2/claude/QC-KRUN-2/hhe/in/6_final_odb.def",
+ "parent_def_sha256": "8bc09fac6680e5158ae166a0afec5bc132f9d7bb73147597bf741a368845bc0d",
+ "allow_empty": "(^|>)ot_(sram|rom)_.*$",
+ "halo_um": 1.0,
+ "deck": "beol",
+ "cores": [
+  "ot_s81hd_he_epc"
+ ],
+ "tool_sha256": "3113669bcc8d48ebf1368170199473743776414c26104140a8b7ed560ed27e35",
+ "core_sha256": {
+  "ot_s81hd_he_epc": "1d9d8d2b865eabafab94d1827edd27f5fa9e7b71387a0562169e3d4545c7eabc"
+ },
+ "core_db_sha256": {
+  "ot_s81hd_he_epc": "1d9d8d2b865eabafab94d1827edd27f5fa9e7b71387a0562169e3d4545c7eabc"
+ }
+}

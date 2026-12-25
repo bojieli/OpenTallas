@@ -1,0 +1,43 @@
+{
+ "verdict": "PASS",
+ "problems": [],
+ "mode": "flat-windows-location-v1",
+ "new_hardcore": 0,
+ "gating_categories": {},
+ "new_parent": 0,
+ "new_unchecked": 0,
+ "merged_markers": 178014,
+ "hard_cores": [
+  "ot_s81hd_he_epc"
+ ],
+ "empty_allowed": [
+  "ot_sram_1r1w2c_32x64_m1"
+ ],
+ "same_pin_landings": {
+  "SHORT.M5": 293,
+  "SHORT.M6": 9,
+  "SHORT.M7": 59
+ },
+ "parent_def": "/srv/opentallas-scratch2/claude/QC-KRUN-2/hhe/in/6_final_odb.def",
+ "parent_def_sha256": "8bc09fac6680e5158ae166a0afec5bc132f9d7bb73147597bf741a368845bc0d",
+ "allow_empty": "(^|>)ot_(sram|rom)_.*$",
+ "halo_um": 1.0,
+ "deck": "beol",
+ "cores": [
+  "ot_s81hd_he_epc"
+ ],
+ "tool_sha256": "3113669bcc8d48ebf1368170199473743776414c26104140a8b7ed560ed27e35",
+ "core_sha256": {
+  "ot_s81hd_he_epc": "1d9d8d2b865eabafab94d1827edd27f5fa9e7b71387a0562169e3d4545c7eabc"
+ },
+ "core_db_sha256": {
+  "ot_s81hd_he_epc": "1d9d8d2b865eabafab94d1827edd27f5fa9e7b71387a0562169e3d4545c7eabc"
+ },
+ "deck_sha256": "7623526470a874cfb73b8215a18a69efc1de1f321bfda72ce219fd83ae24bec1",
+ "nested_logic_checked": true,
+ "nested_empty_cells": {
+  "ot_s81hd_he_epc": [
+   "ot_sram_1r1w2c_256x64_m1"
+  ]
+ }
+}
