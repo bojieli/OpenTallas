@@ -4803,3 +4803,9 @@
   - 00:01Z epyc10 runitem runitem-svc_lo_dsdv_svc_rs__t3-e58785bc  lane=CLOSURE-SVC-LO | (no error line in journal)
   - 00:00Z epyc10 containers 5 containers exit=137 (names in ot-deaths.log) lane=? | last: dpkit-svc_lo_dsdv_svc_rs__t3-1508990 exit=137 oth-ubuntu-1398974-1798138874
   - 23:54Z intel3 containers 1 containers exit=137 (names in ot-deaths.log) lane=? | last: dpkit-dsdv_slice_c3x_C__t1-1087980 exit=137 oth-ubuntu-1087437-1798132027
+- 2026-12-24 16:11 PST FLEET-FIX 30-min disk line 00:10:59Z (epyc7/8 DISK-3, epyc14 DISK-2)
+  epyc9 ? GB free, change n/a GB, top writer: no process >1 MB/min (container/overlay writes not per pid)
+  epyc10 ? GB free, change n/a GB, top writer: no process >1 MB/min (container/overlay writes not per pid)
+  epyc13 ? GB free, change n/a GB, top writer: no process >1 MB/min (container/overlay writes not per pid)
+  intel2 ? GB free, change n/a GB, top writer: no process >1 MB/min (container/overlay writes not per pid)
+  intel3 ? GB free, change n/a GB, top writer: no process >1 MB/min (container/overlay writes not per pid)
