@@ -33,3 +33,28 @@ def test_repeater_construction_uses_freed_channel_instead_of_crossing_it():
     report=actual_reach({'sites':{n:[x,y] for n,x,y in places},'parent_of':parent,'node_buf':buf,'taps':[]},405)
     assert report['verdict']=='PASS'
     assert report['worst_um']<=200
+
+
+def test_island_takes_whole_cells_only():
+    isl={'rect_um':[200.,50.,206.,54.],'clock_channel':True}
+    s=D.clock_site(plan([isl]))
+    assert s.legal((200.54,50.54))
+    assert s.legal((206-1.62,50.54))                     # the 1.62-um body ends at the edge
+    assert not s.legal((206-1.60,50.54))
+    assert not s.legal((206-0.52,50.54))                 # the corner alone lies inside
+    assert not s.legal((207.,50.54)) and not s.legal((201.,54.2))
+    assert D.clock_site(plan([{'rect_um':isl['rect_um']}])).legal((206-0.52,50.54))      # a channel without the key: as before
+
+
+def bump_plan(channels):
+    return SimpleNamespace(W=900.,H=600.,parts={},types={},die={'channels':channels,'pg':{'bumps':{'pitch_um':150.,'pad_um':60.}}})
+
+
+def test_power_bumps_stay_over_a_clock_channel_only():
+    r=[100.,100.,800.,500.]
+    full=D.bump_grid(bump_plan([]),[])
+    assert D.bump_grid(bump_plan([{'rect_um':r,'clock_channel':True}]),[])==full
+    for ch in ({'rect_um':r},{'rect_um':r,'clock_channel':False}):
+        got=D.bump_grid(bump_plan([ch]),[])
+        assert set(got)<set(full)
+        assert not any(r[0]<=x<=r[2] and r[1]<=y<=r[3] for _,x,y in got)
