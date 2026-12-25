@@ -222,8 +222,8 @@
   "image_ready": "boot_image_ready",
   "physical_fault": "link_physical_fault",
   "params": {
-   "HOLD": 512,
-   "LMASK": 512,
+   "HOLD": 2047,
+   "LMASK": 2047,
    "QUIET": 1024,
    "QLIM": 65536,
    "LRST": 64

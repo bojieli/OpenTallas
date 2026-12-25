@@ -224,8 +224,8 @@
    "image_ready": "boot_image_ready",
    "physical_fault": "link_physical_fault",
    "params": {
-    "HOLD": 512,
-    "LMASK": 512,
+    "HOLD": 2047,
+    "LMASK": 2047,
     "QUIET": 1024,
     "QLIM": 65536,
     "LRST": 64
@@ -253,7 +253,7 @@
   }
  },
  "source_sha256": "3b1b89ee3a90cd5856cefb33c1de4aa72c42ca3f7bfd67bdf74acfa5073e633a",
- "parent_sha256": "b751b1b0fef8a3e28b0ab0b3fa60724918ea9bbea1b383acf11745e5909d8905",
+ "parent_sha256": "0fc987943d5c91fd841e1e5a46cb8ec9928a5f03846997b125b013cb6c0e2705",
  "rows": [
   {
    "kind": "station",
@@ -1027,8 +1027,8 @@
    "inst": "host__qkd_hr_core_prompt",
    "cell": "u_kvrg",
    "params": {
-    "HOLD": 512,
-    "LMASK": 512,
+    "HOLD": 2047,
+    "LMASK": 2047,
     "QUIET": 1024,
     "QLIM": 65536,
     "LRST": 64
