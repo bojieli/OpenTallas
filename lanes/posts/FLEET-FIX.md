@@ -5632,3 +5632,4 @@
   | epyc13 | 206 GB | 0 | 315 GB free | new folders ok |
   | epyc14 | 285 GB | 0 | 135 GB free | new folders ok |
   | intel3 | 262 GB | 0 | 117 GB free | new job folders REFUSED (DRAINING) |
+- 2026-12-25 08:37 PST FLEET-FIX ALARM intel3 scratch2 free 104 GB at/below 105 GB warning (floor 100). No further inputs.
