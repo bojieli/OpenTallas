@@ -64,6 +64,39 @@ proc ot_hei_blocks_strip {blk rows} {
   foreach o $objs { odb::dbObstruction_destroy $o }
   return [llength $objs]
 }
+# KEPT-ABOVE-CEILING (S81 leaf t74, 12-25): the router reads every kept wire.  One kept signal wire on M9 under a kit ceiling of M8 ended the detailed
+# route in SIGSEGV after the whole global route, without a word about the layer; the same input under M9 routed.  So the highest layer of the kept
+# wires is compared with the ceiling before the route.  A ceiling somebody forced (OT_HEI_FORCE_TOP) is a decision: only a warning then.
+proc ot_hei_wires_above {blk cap} {
+  # -> rows {level layer net}, highest first: nets whose stored wire uses a routing layer above level $cap
+  set hit {}
+  set dec [odb::dbWireDecoder]
+  set drawn [list $::odb::dbWireDecoder_PATH $::odb::dbWireDecoder_JUNCTION $::odb::dbWireDecoder_SHORT $::odb::dbWireDecoder_VWIRE \
+             $::odb::dbWireDecoder_VIA $::odb::dbWireDecoder_TECH_VIA]
+  foreach n [$blk getNets] {
+    set w [$n getWire]
+    if {$w eq "NULL"} { continue }
+    $dec begin $w
+    set top 0
+    set name ""
+    while {[set op [$dec next]] != $::odb::dbWireDecoder_END_DECODE} {
+      if {$op in $drawn} {
+        set l [$dec getLayer]
+        if {[$l getRoutingLevel] > $top} { set top [$l getRoutingLevel]; set name [$l getName] }
+      }
+    }
+    if {$top > $cap} { lappend hit [list $top $name [$n getName]] }
+  }
+  return [lsort -decreasing -integer -index 0 $hit]
+}
+proc ot_hei_ceiling_check {blk top forced} {
+  set hit [ot_hei_wires_above $blk [[[ord::get_db_tech] findLayer $top] getRoutingLevel]]
+  if {![llength $hit]} { puts "OT_HEI_ROUTE kept wires: none above the ceiling $top"; return }
+  lassign [lindex $hit 0] lv layer net
+  set msg "OT_HEI_ROUTE [llength $hit] kept wire(s) above the ceiling $top, highest: net $net on $layer"
+  if {$forced} { puts "$msg (WARNING only: ceiling set by OT_HEI_FORCE_TOP)"; return }
+  error "$msg; the detailed route can crash on it (SIGSEGV). Set OT_HEI_FORCE_TOP=$layer to route under that ceiling, or =$top to keep $top on purpose"
+}
 source [file join [file dirname [info script]] eco_drt_guard.tcl]
 # STAGE2-FREEZE 12-17 (opt-in, OT_HEI_FREEZE_UNRELATED=1, unset = unchanged): every net the ECO does not have to change is held FIXED during
 # the route and given its original wire back (eco_freeze_unrelated.tcl); needs clk_freeze.tcl (OT_HEI_CLK_FREEZE, default ../clk_freeze.tcl)
@@ -216,6 +249,8 @@ dict for {name net} $selected {
   foreach guide [$net getGuides] { odb::dbGuide_destroy $guide }
 }
 close $f
+# after the rip: only wires that stay are judged.  A resumed route is not judged again, its first run passed here.
+ot_hei_ceiling_check $blk $hei_top [expr {[info exists ::env(OT_HEI_FORCE_TOP)] && $::env(OT_HEI_FORCE_TOP) ne ""}]
 puts "OT_HEI_ROUTE cells [llength $names] nets [dict size $selected] ripped_original_wires $deleted"
 # PG track obstructions are temporary too. Compare the final count to the original input.
 set hei_base_obs [llength [$blk getObstructions]]
