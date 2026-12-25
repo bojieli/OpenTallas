@@ -1,4 +1,4 @@
-# written 2026-12-25T19:10:00Z rows 1429 counted 936 (S81 HEAD QC KV 847, of these signed 410) added since the last write 0
+# written 2026-12-25T19:40:00Z rows 1430 counted 936 (S81 HEAD QC KV 847, of these signed 410) added since the last write 1
 # COUNT: databases that must not lose their last copies. size_bytes = unpacked size from the archive index or the packet file, - if unknown or contradictory. Rewritten every 30 min by keeplist.py; rows are only added. Older than 60 min, or KEEP-DBS-ALERT.txt newer than this file: delete nothing. Paths from the archive index only, not checked for existence; workstation paths are left out since 12-25 11:00, the files are gone there (OWNER 12-23: archive only on agidock). A database missing here is NOT proven free: ask its lane.
 odb_sha256	class	unit	source	index_paths	size_bytes
 bec3c91afb56a2b8964fa0bd018a90b281a19c61ee2b1a94ca7e502dda3e9cf6	COUNTED	S81/bk_sel__t2	STAGE1-TALLY.tsv	/archive/opentallas-signed-1114/s81/bk_sel__t2__ax_bec3c91afb/6_final.odb	4573852206
@@ -1147,6 +1147,7 @@ d4aad17ba0946e9431f0b1ded671508086046bb81999dfab95abe257cfa21b7c	BASE OF A RUNNI
 470743d7ac3b192213ff5162a7e04d67697337e2b281ec9cb54a3a1b55cb6542	PACKET OR ITS BASE	S81/ot_s81_cfg7_seq	KEEP-EXTRA-1225.tsv: core version 196 counted S81 columns were routed with (SWEEP-CFG7-216)	NONE NAMED IN THE INDEX	4831929
 c94b46f58cb3d2da2cf8984c12a799e1038de93b4ea20ab3bbc69d7f7a74a774	PACKET OR ITS BASE	S81/ot_s81_cfg7_seq	KEEP-EXTRA-1225.tsv: new core candidate of S81-COL, lands in 214 of 216 counted columns	NONE NAMED IN THE INDEX	-
 18c4522527f315b4b1e218116131ce4c919a2ce996b6517991c8714438b2b7d5	PACKET OR ITS BASE	S81/dsdv_svc_sx_hrow	KEEP-EXTRA-1225.tsv: core build inside the counted svc_hi rs t1_rs, t2 and t4 (TOOLFIX hrow4-1225; COORD 12-25)	NONE NAMED IN THE INDEX	104175305
+5e1d938cdcfab40749ad8caab144a198679d019cce81df512a751f049345aedf	PACKET OR ITS BASE	QC/slw_sc_v1__cl64543eaf__cl5e017c6f	KEEP-EXTRA-1225.tsv: replacement candidate, QC-SIGN-A 12-25	NONE NAMED IN THE INDEX	1751756921
 de3812028c2646afcdc34d3763802e6be08d49e62c78c7001671668a0f1f5669	PACKET OR ITS BASE	ot_s81sl_xrt3	trim-packets old_db_sha256	NONE NAMED IN THE INDEX	-
 e921a5c69d254a43f3ce371b496a8d2ad1294a8ad9002579be7dfc9241c6617a	PACKET OR ITS BASE	ot_s81sl_xrt1	trim-packets old_db_sha256	NONE NAMED IN THE INDEX	-
 550451afc2a177cc3524ee6934303af179bf7930d85123e423fc36dc34ca9b91	PACKET OR ITS BASE	qkd_hr_phy_pad	trim-packets new_db_sha256	NONE NAMED IN THE INDEX	41370320
