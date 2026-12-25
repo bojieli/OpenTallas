@@ -2605,7 +2605,8 @@ _B["r_r8_core_seat"] = {"anyOf": [{"type": "boolean"}, {"type": "array", "items"
 _B["r_hdly_seat"] = {"anyOf": [{"type": "boolean"}, {"type": "array", "items": {"type": "string", "minLength": 1}}]}   # HDLY-SEAT 12-05 (gen_phys hdly_seat_on): true | [type base names]
 # KV-PC-HUB 12-05 (bind.py _intra_extra_stages): extra register stages on matching intra-partition links, {partition type: [rule]}
 _B["intra_extra_stages"] = {"type": "object", "additionalProperties": {"type": "array", "items": {"type": "object", "additionalProperties": False,
-    "required": ["extra"], "properties": {"src": {"type": "string"}, "port": {"type": "string"}, "sink": {"type": "string"}, "extra": {"type": "integer", "minimum": 0}}}}}
+    "required": ["extra"], "properties": {"src": {"type": "string"}, "port": {"type": "string"}, "sink": {"type": "string"}, "extra": {"type": "integer", "minimum": 0},
+    "class": {"enum": ["rf", "rb", "rv"]}}}}}   # QC-PIPE-RTL 12-24: su_c status-net class (red_fault / red_busy / rd_v), read by Binder.intra_extra_class_depths; bind ignores it
 _B["relay_mid_re_types"] = {"type": "object", "additionalProperties": {"type": "string", "minLength": 1}}
 # GRT-ITERS-PLAN 11-22 (gen_phys _grt_cong_iters): GRT congestion iterations per round from the plan (GEN env OT_GRT_CONG_ITERS still wins)
 _B["grt_cong_iters"] = {"type": "integer", "minimum": 0, "maximum": 200}
