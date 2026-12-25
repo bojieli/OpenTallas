@@ -106952,3 +106952,5 @@ intel3: ok
   NO-PROGRESS epyc13 plan_V3A1_c5_v3 - stage 0.0 h job 77.3 h: no stage log, cpu idle 0.0 cores, job 77.3 h (hung)
   NO-PROGRESS epyc14 v3a3_rt - stage 0.0 h job 76.6 h: no stage log, cpu idle 0.0 cores, job 76.6 h (hung)
   NO-PROGRESS intel3 v3a2_plan - stage 0.0 h job 77.3 h: no stage log, cpu idle 0.0 cores, job 77.3 h (hung)
+- 2026-12-24 23:53 PST DRIFT [MERGE-QUEUE -> COORD; cc ADMIT-TUNE-1, KIT-OPS-5] live tree differs from its recorded main sha (5 new): epyc10: rt/current 2d7f359551e3 != hub 83b7e6034749 ; epyc14: rt/current 2d7f359551e3 != hub 83b7e6034749 ; epyc8: rt/current 2d7f359551e3 != hub 83b7e6034749 ; epyc9: rt/current 2d7f359551e3 != hub 83b7e6034749 ; intel3: rt/current 2d7f359551e3 != hub 83b7e6034749. Any live fix must land as a branch + COORD APPROVED; the merge queue lands it and ot-tools-sync deploys it.
+- 2026-12-24 23:53 PST STATE [MERGE-QUEUE -> COORD] drift cleared: epyc13: rt/current 4bdeebb22b2d != hub 83b7e6034749
