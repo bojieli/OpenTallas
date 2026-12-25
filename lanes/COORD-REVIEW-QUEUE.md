@@ -86292,3 +86292,14 @@ intel3: ok
 - 2026-12-25 13:57 PST [PLACE-S81-LEAF watch] LIVE
 - 2026-12-25 13:57 PST DIED [S81-SLICE] ot-run oth-ubuntu-968233-1798233973 on mighty-parakeet: rc=1 after 1869 s, ended 21:57:19, log /srv/opentallas-scratch2/claude/S81-SLICE/parm/dsfd_coll_lane_e_safe8_ntf/otrun.log, cmd: --mem 8 --threads 4 --hosts mighty-parakeet --strict-host --dir /srv/opentallas-scratch2/claude/S81-SLICE/parm/dsfd_coll_lane_e_safe8_ntf -- | class=DESIGN-FAIL cause=OT-RUN-EVIDENCE ./lec.log: LEC KEEP FAIL: dsfd_coll_lane_e_safe8_ntf 3 of 3744 declared kept register bits are | evidence=./lec.log: LEC KEEP FAIL: dsfd_coll_lane_e_safe8_ntf cp=34752 proved=33241 differs=1511 undecided=0 3 of 3744 declared kept register bits are not flops of their own name in the netlist (merged / folded / renamed by synthesis; first: ff:u_dut.u.u_ep.rep_ra[0], ff:u_dut.u.u_ep.rrc_k[0], ff:u_dut.u.u_e
 - OPS-LANE 13:57 PST trend: epyc10 scratch2 196862 MB (floor 50 GB), epyc14 scratch2 185566 MB (floor 150 GB).
+- 2026-12-25 13:58 PST FLEET-FIX HOST TABLE 21:58Z (from ot-run --status; read before submitting: existing lane folders only on DRAINING hosts; no kits/binds/routes on intel2 until its scratch2 > 200 GB)
+  | host | admits memory | waiters | scratch2 | new folders |
+  |---|---|---|---|---|
+  | intel2 | 365 GB | 0 | 147 GB free | new folders ok |
+  | epyc7 | 378 GB | 0 | 102 GB free | new job folders REFUSED (DRAINING) |
+  | epyc8 | 478 GB | 0 | 91 GB free | new folders ok |
+  | epyc9 | 497 GB | 2 (16 GB, oldest 0.0 h) | 149 GB free | new job folders REFUSED (DRAINING) |
+  | epyc10 | 553 GB | 0 | 192 GB free | new folders ok |
+  | epyc13 | 26 GB | 0 | 116 GB free | new job folders REFUSED (DRAINING) |
+  | epyc14 | 444 GB | 0 | 181 GB free | new folders ok |
+  | intel3 | 483 GB | 0 | 139 GB free | new job folders REFUSED (DRAINING) |
