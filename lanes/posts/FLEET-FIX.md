@@ -4910,3 +4910,9 @@
   - 01:16Z epyc9 KW_FAIL run_dry.log QC-REBUILD/cla4f_s2 lane=QC-REBUILD | KW_FAIL gen: KIT_RTL_CLOSURE {} KW_REGION_GUIDE none KIT_RTL_CLOSURE {} KW_REGION_GUIDE none gen phys: NOTE ty
   - 01:17Z epyc10 containers 2 containers exit=137 (names in ot-deaths.log) lane=? | last: otc-3672098-25456 exit=137 oth-ubuntu-3553546-1798161064
   - 01:17Z epyc13 containers 2 containers exit=137 (names in ot-deaths.log) lane=? | last: kvdk-cl42-chain exit=137 oth-ubuntu-350361-1798160237
+- 2026-12-24 17:28 PST FLEET-FIX 30-min disk line 01:28:08Z (epyc7/8 DISK-3, epyc14 DISK-2)
+  epyc9 ? GB free, change n/a GB, top writer: no process >1 MB/min (container/overlay writes not per pid)
+  epyc10 ? GB free, change n/a GB, top writer: no process >1 MB/min (container/overlay writes not per pid)
+  epyc13 ? GB free, change n/a GB, top writer: no process >1 MB/min (container/overlay writes not per pid)
+  intel2 ? GB free, change n/a GB, top writer: no process >1 MB/min (container/overlay writes not per pid)
+  intel3 ? GB free, change n/a GB, top writer: no process >1 MB/min (container/overlay writes not per pid)
