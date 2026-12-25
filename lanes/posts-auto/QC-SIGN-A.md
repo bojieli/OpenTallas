@@ -1,0 +1,1 @@
+- 2026-12-24 21:30 PST DONE [QC-SIGN-A] ot-run oth-ubuntu-1715566-1798171635 on outgoing-giraffe: rc=0 after 4990 s, ended 05:30:21, log /srv/opentallas-scratch2/claude/QC-SIGN-A/slw_fe_v2_df759cbb/run/submit.out, cmd: --mem 40 --threads 8 --hosts epyc8 --strict-host --dir /srv/opentallas-scratch2/claude/QC-SIGN-A/slw_fe_v2_df759cbb/run -- bash /srv/opental
