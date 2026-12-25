@@ -9,6 +9,8 @@ W=$(cd "$(dirname "$0")/../../.." && pwd)
 : "${OUT:?fresh output directory required}"
 SOURCE_ROOT=${SOURCE_ROOT:-$W}
 MANIFEST=${MANIFEST:-physical/die_plan/s81/bind/asbuilt_b178_coll.json}
+case $MANIFEST in /*) M=$MANIFEST;; *) M=$SOURCE_ROOT/$MANIFEST;; esac
+. "$W/tools/s81_dv/selected_defines.sh"; ot_s81_manifest_defines "$M" || exit 2
 export OT_S81_SELECTED_CHILD_FILES=rtl/dsrom_sys/s81_dv/slice/ot_s81sl_xs.sv,rtl/dsrom_sys/s81_dv/slice/ot_s81sl_rstop.sv
 python3 "$W/tools/s81_dv/dv_layer_compile.py" --layer L14 --out "$OUT" \
  --bound-control-only --bound "$BOUND" --bound-inventory "$INVENTORY" \

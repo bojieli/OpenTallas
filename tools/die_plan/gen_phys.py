@@ -14404,6 +14404,9 @@ def write_phys(raw, out, rtl_root=None, types=None, util=0.5, proof=False, kit_r
         if kit_rtl and tn in kit_rtl and (Path(kit_rtl[tn]).parent/'kit_topology.json').is_file():
             import kit_topology
             kit_topology.stage_inventory(Path(kit_rtl[tn]).parent,kits[-1],top=t['module'])
+        if kit_rtl and tn in kit_rtl:           # BIND-RELEASE 12-25: the bind's record of the released files goes with the kit
+            import bind_release
+            bind_release.to_kit(Path(kit_rtl[tn]).with_name("kit_rtl.json"), kits[-1])
         if foreign_errs:
             S.write_foreign_receipt(kits[-1], _plan_sha(raw, plan_path), foreign_errs)
         if kit_rtl and tn in kit_rtl:           # TORN-WORD-SCOPED 12-25: the kit of a trial bind with torn svc words is never counted

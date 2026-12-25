@@ -711,6 +711,30 @@ def ck_identity(K, ck):
     return out
 
 
+HOLD_WRITE_S = 120          # pregrt_ff_hold.tcl prints its last line and then writes and renames 4_cts.odb
+
+
+def hold_repair_wrote_cts(K, ck, old, new, applied):
+    """RESUME-HOLD 12-25 (KV-BRIDGE-PC kv3_bb_pc_EN_0__1 / WS_3__2): the pre-GRT hold repair (OT_PREGRT_FF_HOLD) replaces 4_cts.odb inside the global route run, after
+    resume.json recorded it; the next start then repeated CTS and lost a finished global route.  True only when the log proves that the content now on disk is that write:
+    the last run of the step finished without a fallback, 4_cts.odb is the only output that changed, and it was written right after the log and after the plan.  A later edit
+    has a later time, so CTS runs again as before; so does a copy that lost its file times (resume.json no longer has the time it names itself)."""
+    if not old or not new or not applied or {n for n in set(old) | set(new) if old.get(n) != new.get(n)} != {"4_cts.odb"}:
+        return False
+    log = os.path.join(K, "pregrt_ff_hold.log")
+    try:
+        with open(log, errors="replace") as f:
+            text = f.read()
+        t_log = os.path.getmtime(log)
+        t_db = os.path.getmtime(os.path.join(K, ck["base"], "4_cts.odb"))
+        t_plan = os.path.getmtime(os.path.join(K, RESUME_FILE))
+    except OSError:
+        return False
+    if not re.search(r"^OT_PREGRT_FF_HOLD after ", text, re.M) or "OT_PREGRT_FF_HOLD FALLBACK" in text or ERR_LINE.search(text):
+        return False
+    return abs(t_plan - applied) <= 5 and applied <= t_log <= t_db + 1 and t_db - t_log <= HOLD_WRITE_S
+
+
 def vpw_clock_record_required(K):
     """The generator sources the placement record in clock_taps.tcl when VPW bank placement is enabled."""
     try:
@@ -1556,6 +1580,9 @@ def auto_plan(K, goal="route", now=None, why_out=None, prior=None, reviewed_repo
         cur_id = ck_identity(K, ck)
         for s in prior.get("reused_steps", []):
             if s in prior["ck_id"] and s in IDX and IDX[s] <= IDX[valid] and cur_id.get(s) != prior["ck_id"][s]:
+                if s == "cts" and hold_repair_wrote_cts(K, ck, prior["ck_id"][s], cur_id.get(s), prior.get("applied")):
+                    print("KW_RESUME_AUTO 4_cts.odb was rewritten by this kit's own pre-GRT hold repair after the earlier plan (pregrt_ff_hold.log): kept", file=sys.stderr)
+                    continue
                 valid = STEPS[max(IDX[s] - 1, 0)]
                 valid_why = f"output of {s} differs from the content the earlier resume plan recorded"
                 if s == "synth":
