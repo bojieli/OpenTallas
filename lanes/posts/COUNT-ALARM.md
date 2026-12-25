@@ -5,3 +5,4 @@ NOTHING-COMMITTED: lanes/LEC-UNIT.tsv
 - 2026-12-16 06:40 ALARM [count_alarm -> COORD, TABLE-AUTO] count input not committed (a hub sync can drop it): tools/release_tree_plan.py
 - 2026-12-16 07:02 ALARM [count_alarm -> COORD, TABLE-AUTO] count input not committed (a hub sync can drop it): tools/release_tree_plan.py
 - 2026-12-16 08:42 ALARM [count_alarm -> COORD, TABLE-AUTO] count input not committed (a hub sync can drop it): tools/release_tree_plan.py
+- 2026-12-24 18:36 ALARM [count_alarm -> COORD, TABLE-AUTO] count input not committed (a hub sync can drop it): tools/release_tree_plan.py
