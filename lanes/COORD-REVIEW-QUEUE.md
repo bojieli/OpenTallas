@@ -86429,3 +86429,5 @@ intel3: ok
 - 2026-12-25 14:31 PST SMELL [SMELL-WATCH -> S81-LEAF-LIBS; cc COORD] 2 kit-class(es): kit gate_b.ys [SILENT] epyc14: log silent 1.2 h (> 1 h); render no-odb-yet | kit gate_b.ys [SILENT] epyc14: log silent 1.2 h (> 1 h); render no-odb-yet. Early trigger (OWNER 04:1x): start the visual review and the structural root-cause fix now; the kits keep running and are NOT cancelled unless one also meets the unsignable-and-over-3-h rule. Evidence lanes/SMELL.tsv.
 - 14:32 DIE-QC epyc14 scratch2 free 181 GB, falling 1 GB/h, floor ETA 151 h; exported 2004 tiles, region.odb deleted 1164
 - OPS-LANE 14:31 PST EARLYOOM KILLS last 5 min (epoch SIG pid name size):  [epyc13: 1798237842 SIGTERM pid 2209264 openroad 500MiB;1798237842 SIGTERM pid 472878 tail 0MiB;1798237842 SIGTERM pid 2605571 tail 7MiB;0;]
+- OPS-LANE 14:32 PST trend: epyc10 scratch2 187941 MB (floor 50 GB), epyc14 scratch2 185121 MB (floor 150 GB).
+- 2026-12-25 14:32 PST FLEET ALERT epyc8 scratch2 free 91 GB (under 150). Nothing is paused (no pause mechanism): nothing (pause mechanism removed, OWNER 12-13; this line only reports). Other large out-of-scope writers need your OK: tell me which.
