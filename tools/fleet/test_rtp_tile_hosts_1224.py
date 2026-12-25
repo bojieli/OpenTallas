@@ -15,7 +15,11 @@ def test_pending_record_gives_tile_credit():
     assert R.mgd_waiting(PENDING)
 
 
-@pytest.mark.parametrize("g", [FAILED, DNC, DNC_PENDING_TEXT, {"name": "t"}, {"retired": "MERGED-DRC-PENDING: full merged-layout DRC FAILS"}])
+MID = {"name": "t", "retired": "DO_NOT_COUNT intel2:/x/ 2026-12-24 MERGED-DRC-PENDING (no full merged-layout DRC PASS yet)"}   # the phrase in the middle of a DNC text
+LOWER = {"name": "t", "retired": "MERGED-DRC-PENDING (full merged-layout drc fail of this database)"}
+
+
+@pytest.mark.parametrize("g", [FAILED, DNC, DNC_PENDING_TEXT, {"name": "t"}, {"retired": "MERGED-DRC-PENDING: full merged-layout DRC FAILS"}, MID, LOWER])
 def test_failed_marked_or_unknown_gives_none(g):
     assert not R.mgd_waiting(g)
 
