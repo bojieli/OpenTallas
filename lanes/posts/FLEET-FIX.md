@@ -5233,3 +5233,5 @@
   | epyc13 | 672 GB | 0 | 123 GB free | new folders ok |
   | epyc14 | 615 GB | 0 | 336 GB free | new folders ok |
   | intel3 | 323 GB | 0 | 103 GB free | new job folders REFUSED (DRAINING) |
+- 2026-12-24 22:39 PST FLEET-FIX -> COORD NEW FAILED KIT(S) 06:39Z (read-only watch; owner lane in column; no restart by me):
+  - 06:34Z epyc14 marker NEXT_ITERATION.json KV-PV-REBUILD/s2q5_pv_v1n_1224/c5_v1n_s2q5_1224/gen/kv3_pv_v1n lane=KV-PV-REBUILD | }
