@@ -26,6 +26,34 @@
 #   OT_PACK_CHECK_STOP=1          PACKED is an error
 #   OT_PACK_CHECK_STOP_HOT=<n>    error when hot_bins >= n          OT_PACK_CHECK_STOP_VERT=<n>   error when vertical_hot_bins >= n
 #   (empty, 0 or non-numeric = off)
+# Family reference (optional, 12-24, S81-DSDV-LIVE / COORD): the default limits above flag every c1x block, so a run may name a family with
+# OT_PACK_FAMILY=<key> and the log line / JSON then cite "vs family ref <key> <hot>/<vert>: ratio h x.xx v x.xx".  The family is NEVER guessed: unset =
+# "no family reference", a key not in ::ot_pack_family_ref = "no family reference (unknown family <key>)".  Verdict, severe and stops do not use it.
+# The reference numbers were measured on ROUTED databases (t6, t8, lepe) or PLACED ones (t7fp, t9ext) at 5.7 um bins, while this check runs at
+# stage=place (and grt); the text says which, so a placed run is not read as a like-for-like routed comparison.
+# Data: epyc10 /srv/opentallas-scratch/claude/S81-DSDV-LIVE-cal/*.log.  c1x_t6 is COORD's reference for the c1x family.
+# entry = {hot vertical db_state note}
+array set ::ot_pack_family_ref {
+  c1x_t6          {1672 880 routed "COORD c1x family reference; dense>=0.7 680 (277>=0.85)"}
+  c1x_t8          {1112 582 routed "dense>=0.7 69 (7>=0.85)"}
+  lepe_nh_mus_t1  {123 0 routed "dense>=0.7 27 (4>=0.85)"}
+  c1x_t7fp        {1418 844 placed "dense>=0.7 398 (52>=0.85)"}
+  c1x_t9ext       {1834 1159 placed "dense>=0.7 691 (224>=0.85)"}
+}
+# pure: family key (may be empty), hot bins, vertical hot bins, stage -> dict {text, family, ref_hot, ref_vert, ratio_hot, ratio_vert, ref_state}
+# ratio = measured / reference, "n/a" when the reference is 0; ref_* "" when there is no family reference.
+proc ot_pack_family {fam h v stage} {
+  set none [dict create family $fam ref_hot "" ref_vert "" ratio_hot "" ratio_vert "" ref_state ""]
+  if {$fam eq ""} { return [dict merge $none [dict create text "no family reference"]] }
+  if {![info exists ::ot_pack_family_ref($fam)]} { return [dict merge $none [dict create text "no family reference (unknown family $fam)"]] }
+  lassign $::ot_pack_family_ref($fam) rh rv state note
+  # (not expr {c ? [format ..] : ..}: expr re-reads "0.50" as a number and prints 0.5)
+  set rhh n/a; set rvv n/a
+  if {$rh > 0} { set rhh [format %.2f [expr {double($h) / $rh}]] }
+  if {$rv > 0} { set rvv [format %.2f [expr {double($v) / $rv}]] }
+  return [dict create family $fam ref_hot $rh ref_vert $rv ratio_hot $rhh ratio_vert $rvv ref_state $state \
+    text "vs family ref $fam $rh/$rv: ratio h $rhh v $rvv (reference measured on a $state database at 5.7 um bins; this run is stage=$stage; $note)"]
+}
 # Standalone: OT_PACK_CHECK_DB=<odb> OT_PACK_STAGE=place REPORTS_DIR=<dir> openroad -exit pack_check.tcl
 proc ot_pack_env {name def} { expr {[info exists ::env($name)] && $::env($name) ne "" ? $::env($name) : $def} }
 set ::ot_pack_sev_hot 475
@@ -145,6 +173,7 @@ proc ot_pack_check {{stage place}} {
   set p99 [expr {[llength $pd] ? [lindex $pd [expr {int(0.99 * ([llength $pd] - 1))}]] : 0.0}]
   set cls [ot_pack_classify $h100 $v100 $lim_h $lim_v [ot_pack_env OT_PACK_CHECK_STOP 0] [ot_pack_env OT_PACK_CHECK_STOP_HOT ""] [ot_pack_env OT_PACK_CHECK_STOP_VERT ""]]
   set verdict [dict get $cls verdict]; set severe [dict get $cls severe]
+  set fam [ot_pack_family [ot_pack_env OT_PACK_FAMILY ""] $h100 $v100 $stage]
   set worst {}
   foreach ck [array names cl] { lappend worst [list $cl($ck) $ck] }
   set worst [lrange [lsort -integer -decreasing -index 0 $worst] 0 4]
@@ -161,12 +190,15 @@ proc ot_pack_check {{stage place}} {
     puts [format "OT_PACK_CHECK PACKED-SEVERE stage=%s hot_bins=%d vertical_hot_bins=%d (severe = hot_bins >= %d or vertical >= %d; %s earlier calibration runs behind these limits, header table; advisory)" \
       $stage $h100 $v100 $::ot_pack_sev_hot $::ot_pack_sev_vert $::ot_pack_calib_runs]
   }
+  puts "OT_PACK_CHECK FAMILY stage=$stage hot_bins=$h100 vertical_hot_bins=$v100 [dict get $fam text]"
   if {[llength $wtxt]} { puts "OT_PACK_CHECK worst 57 um windows (origin+size:hot bins): [join $wtxt { }]" }
   if {[info exists ::env(REPORTS_DIR)] && [file isdirectory $::env(REPORTS_DIR)]} {
     set f [open [file join $::env(REPORTS_DIR) pack_check_$stage.json] w]
-    puts $f [format {{"stage": "%s", "bin_um": %s, "hot_bins": %d, "hot_bins_08": %d, "hot_bins_15": %d, "vertical_hot_bins": %d, "occupied_bins": %d, "dense_bins": %d, "dense_limit": %s, "very_dense_bins": %d, "cell_area_in_dense_pct": %.2f, "pins_per_um2_p99": %.2f, "verdict": "%s", "severe": %s, "limit_hot_bins": %s, "limit_vertical_hot_bins": %s, "severe_hot_bins": %d, "severe_vertical_hot_bins": %d, "calibration_runs": "%s", "stop_all": "%s", "stop_hot": "%s", "stop_vert": "%s", "worst": [%s]}} \
+    puts $f [format {{"stage": "%s", "bin_um": %s, "hot_bins": %d, "hot_bins_08": %d, "hot_bins_15": %d, "vertical_hot_bins": %d, "occupied_bins": %d, "dense_bins": %d, "dense_limit": %s, "very_dense_bins": %d, "cell_area_in_dense_pct": %.2f, "pins_per_um2_p99": %.2f, "verdict": "%s", "severe": %s, "limit_hot_bins": %s, "limit_vertical_hot_bins": %s, "severe_hot_bins": %d, "severe_vertical_hot_bins": %d, "calibration_runs": "%s", "stop_all": "%s", "stop_hot": "%s", "stop_vert": "%s", "family": "%s", "family_ref_hot": "%s", "family_ref_vertical": "%s", "family_ratio_hot": "%s", "family_ratio_vertical": "%s", "family_ref_state": "%s", "family_text": "%s", "worst": [%s]}} \
       $stage $bin_um $h100 $h80 $h150 $v100 $occ $n70 $dense $n85 $pct $p99 $verdict [expr {$severe ? "true" : "false"}] $lim_h $lim_v $::ot_pack_sev_hot $::ot_pack_sev_vert $::ot_pack_calib_runs \
-      [ot_pack_env OT_PACK_CHECK_STOP 0] [ot_pack_env OT_PACK_CHECK_STOP_HOT ""] [ot_pack_env OT_PACK_CHECK_STOP_VERT ""] [join $wjson {, }]]
+      [ot_pack_env OT_PACK_CHECK_STOP 0] [ot_pack_env OT_PACK_CHECK_STOP_HOT ""] [ot_pack_env OT_PACK_CHECK_STOP_VERT ""] \
+      [string map {\" '} [dict get $fam family]] [dict get $fam ref_hot] [dict get $fam ref_vert] [dict get $fam ratio_hot] [dict get $fam ratio_vert] [dict get $fam ref_state] \
+      [string map {\" '} [dict get $fam text]] [join $wjson {, }]]
     close $f
   }
   if {[dict get $cls stop]} {

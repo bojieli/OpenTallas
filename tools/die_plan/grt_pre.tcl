@@ -7,8 +7,12 @@ if {[file exists [file join $gp_dir grt_layers.tcl]]} { source [file join $gp_di
 # QC-DRTMASS 12-06: packed-cluster prediction from the placed database (pack_check.tcl; advisory, OT_PACK_CHECK_STOP=1 / _STOP_HOT=n / _STOP_VERT=n stop, PACKED-SEVERE log line,
 # OT_PACK_CHECK=0 off).  GRT rates these clusters routable; detail route opens at 100k+ violations on them.
 if {[file exists [file join $gp_dir pack_check.tcl]]} {
-  source [file join $gp_dir pack_check.tcl]
-  ot_pack_check_guarded grt   ;# a failure inside the check never stops the flow; only its own OT_PACK_CHECK: stop is rethrown
+  # the source itself is guarded too: a syntax error in pack_check.tcl (unbalanced brace) must not stop the flow
+  if {[catch {source [file join $gp_dir pack_check.tcl]} ot_pc_err]} {
+    puts "OT_PACK_CHECK skipped: $ot_pc_err"
+  } else {
+    ot_pack_check_guarded grt   ;# a failure inside the check never stops the flow; only its own OT_PACK_CHECK: stop is rethrown
+  }
 }
 source [file join $gp_dir vclk_corner.tcl]
 # TOOL-ORPATCH P3 11-28 (gen env OT_GRT_NET_LAYERS = "MIN_HPWL_UM Mlo-Mhi [MAX_NETS]", patched image K/orfs_image): every signal

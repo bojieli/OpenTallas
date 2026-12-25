@@ -99,7 +99,7 @@ def test_grt_pre_and_pre_cts_call_the_guarded_check_and_generators_stage_it():
     assert i < s.index("ot_pack_check_guarded grt") < s.index("source [file join $gp_dir vclk_corner.tcl]")   # before any repair / global route of the stage
     assert "catch {ot_pack_check grt}" not in s                                  # the catch lives in the proc under test below
     g = (HERE / "gen_phys.py").read_text()
-    assert "ot_pack_check_guarded place" in g and "pack_hook + hc_hook" in g     # stage=place hook at the start of pre_cts.tcl
+    assert "ot_pack_check_guarded place" in g and "hc_hook = pack_hook + hc_hook" in g   # stage=place hook at the start of pre_cts.tcl
     for f in ("gen_phys.py", "core_flow.py"):
         assert '"pack_check.tcl"' in (HERE / f).read_text(), f
 
@@ -220,3 +220,153 @@ def test_calibration_count_comes_from_the_header_and_is_never_invented(tmp_path)
     assert "CALIB=7" in subprocess.run(["tclsh", str(tcl)], capture_output=True, text=True).stdout
     (odd / "pack_check.tcl").write_text(src.replace("same script, 15 databases", "same script"))
     assert "CALIB=unknown" in subprocess.run(["tclsh", str(tcl)], capture_output=True, text=True).stdout
+
+
+def family(tmp_path, fam, h, v, stage="place"):
+    tcl = tmp_path / "f.tcl"
+    tcl.write_text(f"source {HERE / 'pack_check.tcl'}\nputs [dict get [ot_pack_family {{{fam}}} {h} {v} {stage}] text]\n")
+    r = subprocess.run(["tclsh", str(tcl)], capture_output=True, text=True, timeout=60)
+    assert r.returncode == 0, r.stderr
+    return r.stdout.strip()
+
+
+@needs_tclsh
+def test_family_reference_cites_ratio_and_says_routed_vs_placed(tmp_path):
+    t = family(tmp_path, "c1x_t6", 836, 440)
+    assert t.startswith("vs family ref c1x_t6 1672/880: ratio h 0.50 v 0.50") and "routed database" in t and "stage=place" in t
+    t = family(tmp_path, "c1x_t9ext", 1834, 1159)
+    assert "ratio h 1.00 v 1.00" in t and "placed database" in t
+    assert "ratio h 1.00 v n/a" in family(tmp_path, "lepe_nh_mus_t1", 123, 50)          # reference 0 -> no division
+
+
+@needs_tclsh
+def test_family_never_guessed(tmp_path):
+    assert family(tmp_path, "", 1, 1) == "no family reference"
+    assert family(tmp_path, "c1x", 1, 1) == "no family reference (unknown family c1x)"       # no prefix matching either
+
+
+@needs_tclsh
+def test_family_in_log_and_json_and_verdict_unchanged(tmp_path):
+    base = run(tmp_path, PACKED, {"OT_PACK_HBINS": "20", "REPORTS_DIR": str(tmp_path)}, stage="place")
+    vb = [l for l in base.stdout.splitlines() if l.startswith("OT_PACK_CHECK stage=place")][0]
+    assert "OT_PACK_CHECK FAMILY stage=place hot_bins=20 vertical_hot_bins=0 no family reference" in base.stdout
+    j = json.loads((tmp_path / "pack_check_place.json").read_text())
+    assert j["family"] == "" and j["family_text"] == "no family reference" and j["family_ratio_hot"] == ""
+    r = run(tmp_path, PACKED, {"OT_PACK_HBINS": "20", "REPORTS_DIR": str(tmp_path), "OT_PACK_FAMILY": "c1x_t6"}, stage="place")
+    assert r.returncode == 0, r.stderr
+    assert "vs family ref c1x_t6 1672/880: ratio h 0.01 v 0.00" in r.stdout
+    j = json.loads((tmp_path / "pack_check_place.json").read_text())
+    assert j["family"] == "c1x_t6" and j["family_ref_hot"] == "1672" and j["family_ref_vertical"] == "880" and j["family_ratio_hot"] == "0.01"
+    assert j["family_ref_state"] == "routed" and j["verdict"] == "PACKED" and j["hot_bins"] == 20     # the reference never changes the verdict
+    assert [l for l in r.stdout.splitlines() if l.startswith("OT_PACK_CHECK stage=place")][0] == vb
+    r = run(tmp_path, PACKED, {"OT_PACK_FAMILY": 'x"y', "REPORTS_DIR": str(tmp_path)}, stage="place")
+    json.loads((tmp_path / "pack_check_place.json").read_text())                                   # a odd key keeps the JSON valid
+
+
+def test_pack_hook_is_first_in_pre_cts_and_pack_check_is_copied_into_the_kit():
+    """pre_cts.tcl sources /work/pack_check.tcl; /work is the kit dir (hold_cap.tcl, regdup.tcl, cell_census.tcl reach it the same way: copied into kd by gen_phys)"""
+    g = (HERE / "gen_phys.py").read_text()
+    assert "source /work/pack_check.tcl" in g and "ot_pack_check_guarded place" in g
+    i = g.index("hc_hook = pack_hook + hc_hook")
+    assert g.index("pack_hook = (") < i < g.index('(kd / "pre_cts.tcl").write_text(hc_hook + rd_hook + clock_phase_tcl')
+    cp = g[g.index("for f in hook_closure((\"face_flops.tcl\""):]
+    cp = cp[:cp.index("shutil.copyfile(Path(__file__).with_name(f), kd / f)")]
+    assert '"pack_check.tcl"' in cp                                              # the file that pre_cts.tcl sources is copied to the kit
+
+
+def test_generated_kit_pre_cts_sources_pack_check_first(tmp_path):
+    """the real generator (write_type_kit on the PAIR fixture): pre_cts.tcl sources /work/pack_check.tcl before anything else, and the
+    file it sources is in the kit directory (= /work in the container, like hold_cap.tcl / cell_census.tcl)"""
+    import copy
+    import sys
+    sys.path.insert(0, str(HERE))
+    import gen_phys
+    import schema
+    from test_g2 import PAIR
+    gen_phys.write_type_kit(schema.Plan(copy.deepcopy(PAIR)), "fa", str(tmp_path), [])
+    kd = tmp_path / "fa"
+    pre = (kd / "pre_cts.tcl").read_text()
+    assert "source /work/pack_check.tcl" in pre and "ot_pack_check_guarded place" in pre
+    assert pre.index("PACK-SEVERE") < pre.index("clock_phase") if "clock_phase" in pre else True
+    assert pre.lstrip().startswith("# PACK-SEVERE")                              # first thing in the file, before hold_cap / regdup / clock taps
+    assert (kd / "pack_check.tcl").read_bytes() == (HERE / "pack_check.tcl").read_bytes()
+    # sourced for real: the kit copy defines the procs the hook calls
+    assert "proc ot_pack_check_guarded" in (kd / "pack_check.tcl").read_text()
+
+
+def _run_tcl(tmp_path, text):
+    f = tmp_path / "h.tcl"
+    f.write_text(text)
+    return subprocess.run(["tclsh", str(f)], capture_output=True, text=True, timeout=60)
+
+
+BROKEN = "proc ot_pack_check_guarded {stage} { puts hello\n"        # unbalanced brace: `source` itself raises "missing close-brace"
+
+
+@needs_tclsh
+def test_syntax_error_in_pack_check_does_not_stop_pre_cts_or_grt_pre(tmp_path):
+    """both entry points source pack_check.tcl inside catch: a broken file prints 'OT_PACK_CHECK skipped' and the flow goes on"""
+    import copy
+    import sys
+    sys.path.insert(0, str(HERE))
+    import gen_phys
+    import schema
+    from test_g2 import PAIR
+    gen_phys.write_type_kit(schema.Plan(copy.deepcopy(PAIR)), "fa", str(tmp_path / "k"), [])
+    line = next(l for l in (tmp_path / "k/fa/pre_cts.tcl").read_text().splitlines() if "source /work/pack_check.tcl" in l)
+    assert "catch {uplevel #0 {source /work/pack_check.tcl}}" in line                 # the wrapped form
+    bad = tmp_path / "pack_check.tcl"
+    bad.write_text(BROKEN)
+    r = _run_tcl(tmp_path, line.replace("/work/pack_check.tcl", str(bad)) + "\nputs FLOW_CONTINUES\n")
+    assert r.returncode == 0 and "OT_PACK_CHECK skipped: missing close-brace" in r.stdout and "FLOW_CONTINUES" in r.stdout, r.stderr + r.stdout
+    g = (HERE / "grt_pre.tcl").read_text()
+    blk = g[g.index("if {[file exists [file join $gp_dir pack_check.tcl]]}"):g.index("source [file join $gp_dir vclk_corner.tcl]")]
+    r = _run_tcl(tmp_path, f"set gp_dir {tmp_path}\n{blk}\nputs FLOW_CONTINUES\n")
+    assert r.returncode == 0 and "OT_PACK_CHECK skipped: missing close-brace" in r.stdout and "FLOW_CONTINUES" in r.stdout, r.stderr + r.stdout
+    # a healthy file still runs the check (the guard did not swallow the call)
+    bad.write_text((HERE / "pack_check.tcl").read_text() + "\nproc ot_pack_check {args} { puts CHECK_CALLED }\n")
+    r = _run_tcl(tmp_path, f"set gp_dir {tmp_path}\n{blk}\nputs FLOW_CONTINUES\n")
+    assert "CHECK_CALLED" in r.stdout and "skipped" not in r.stdout
+
+
+def _hook_line(tmp_path):
+    import copy
+    import sys
+    sys.path.insert(0, str(HERE))
+    import gen_phys
+    import schema
+    from test_g2 import PAIR
+    gen_phys.write_type_kit(schema.Plan(copy.deepcopy(PAIR)), "fa", str(tmp_path / "k"), [])
+    return next(l for l in (tmp_path / "k/fa/pre_cts.tcl").read_text().splitlines() if "source /work/pack_check.tcl" in l)
+
+
+def _run_hook(tmp_path, env=None, pc=None):
+    """execute the REAL generated hook line (only /work/pack_check.tcl is re-pointed) on the stub database of PACKED (20 hot bins)"""
+    import os
+    line = _hook_line(tmp_path).replace("/work/pack_check.tcl", str(pc or HERE / "pack_check.tcl"))
+    tcl = tmp_path / "hook.tcl"
+    tcl.write_text(STUB + PACKED + "\n" + line + "\nputs FLOW_CONTINUES\n")
+    e = {k: v for k, v in os.environ.items() if not k.startswith("OT_PACK")}
+    e.pop("REPORTS_DIR", None)
+    e.update(env or {})
+    return subprocess.run(["tclsh", str(tcl)], capture_output=True, text=True, timeout=300, env=e)
+
+
+@needs_tclsh
+def test_generated_hook_runs_the_check_advisory_stop_and_off(tmp_path):
+    r = _run_hook(tmp_path, {"OT_PACK_HBINS": "20"})
+    assert r.returncode == 0 and "FLOW_CONTINUES" in r.stdout, r.stderr                       # advisory by default, even PACKED
+    assert "OT_PACK_CHECK stage=place" in r.stdout and "hot_bins=20 " in r.stdout and "verdict=PACKED" in r.stdout   # the check really ran
+    r = _run_hook(tmp_path, {"OT_PACK_CHECK_STOP_HOT": "20"})
+    assert r.returncode != 0 and "OT_PACK_CHECK: " in r.stderr and "FLOW_CONTINUES" not in r.stdout       # 20 hot bins >= 20 stops
+    r = _run_hook(tmp_path, {"OT_PACK_CHECK_STOP_HOT": "21"})
+    assert r.returncode == 0 and "FLOW_CONTINUES" in r.stdout and "hot_bins=20 " in r.stdout
+    r = _run_hook(tmp_path, {"OT_PACK_CHECK": "0", "OT_PACK_CHECK_STOP_HOT": "1"})
+    assert r.returncode == 0 and "OT_PACK_CHECK off" in r.stdout and "stage=place bin_um" not in r.stdout
+
+
+@needs_tclsh
+def test_generated_hook_missing_pack_check_is_visible_not_silent(tmp_path):
+    r = _run_hook(tmp_path, pc=tmp_path / "not_there.tcl")
+    assert r.returncode == 0 and "FLOW_CONTINUES" in r.stdout
+    assert "OT_PACK_CHECK WARN stage=place: pack_check.tcl is not in the kit" in r.stdout and "skipped" not in r.stdout
