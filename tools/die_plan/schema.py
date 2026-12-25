@@ -456,6 +456,10 @@ SCHEMA = {
                                                                "rects_um": {"type": "array", "items": _rect, "minItems": 1},
                                                                "exclude_um": {"type": "array", "items": _rect}}},
                             "core_edge_bumps": {"enum": ["relocate", "drop"]},
+                            # toolfix-pg-gaps: M8/M9 stripe gaps of this domain's own grid (pg_regions.gap_errors / gap_cuts)
+                            "gaps_um": {"type": "array", "minItems": 1, "items": {
+                                "type": "object", "required": ["layer", "rect_um"], "additionalProperties": False,
+                                "properties": {"layer": {"enum": ["M8", "M9"]}, "rect_um": _rect}}},
                             "phy_area_target_mm2": _pos,
                             "note": {"type": "string"}}}}}},
             }},
@@ -4752,6 +4756,8 @@ def validate(raw):
                 elif q in owned:
                     errs.append(f"die channel {nm}: port '{q}' already in channel {owned[q]}")
                 owned[q] = nm
+    import pg_regions                       # die.pg.domains[].gaps_um: layer, rect inside the domain, same-net crossings on both sides
+    errs += pg_regions.gap_errors(raw["die"])
     if errs:
         return errs
     # ports: endpoints, buses, widths, directions

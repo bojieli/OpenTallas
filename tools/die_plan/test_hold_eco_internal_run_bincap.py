@@ -277,3 +277,25 @@ def test_main_raises_a_supplied_plan_by_the_reserve_and_leaves_it_alone_without(
     assert json.loads((out / "INSERTED.json").read_text())["steps"]["reserve_supplied"] == {"raised": 1, "no_measured_slack": 0}
     rc, res, calls, out = _fresh(tmp_path / "b", monkeypatch, "DRV check_placement OK\n", ["--plan-file", str(pf), "--skip-setup-room"]) if (tmp_path / "b").mkdir() is None else None
     assert "u/a/D\t1\n" in (out / "plan.tsv").read_text() and "reserve_supplied" not in json.loads((out / "INSERTED.json").read_text())["steps"]
+
+
+@tclsh
+@pytest.mark.parametrize("val", ["abc", "-1", "2.5", "1e3"])
+def test_a_bad_cap_value_fails_the_insert_in_tcl(val, tmp_path):
+    """the validation block of ot_hei_run, executed on the real source lines (as a script file: an error ends it with a non-zero exit): a non-integer or
+    negative OT_HEI_MAX_PER_BIN is an error, 0 / empty / 3 / unset are not"""
+    m = re.search(r"^  set bincap 0\n.*?^  if \{!\[string is integer.*?\n", TCL, re.M | re.S)
+    assert m, "validation block not found"
+    block = m.group(0)
+
+    def go(setup, tail):
+        s = tmp_path / "t.tcl"
+        s.write_text(setup + block + tail)
+        return subprocess.run(["tclsh", str(s)], capture_output=True, text=True, timeout=60)
+    bad = go("set ::env(OT_HEI_MAX_PER_BIN) %s\n" % val, "\nputs DONE\n")
+    assert bad.returncode != 0 and "OT_HEI bad OT_HEI_MAX_PER_BIN %s" % val in bad.stderr and "DONE" not in bad.stdout
+    for ok in ("0", "", "3"):
+        r = go("set ::env(OT_HEI_MAX_PER_BIN) {%s}\n" % ok, "\nputs \"CAP $bincap\"\n")
+        assert r.returncode == 0 and r.stdout.strip() == "CAP %s" % (ok or "0")
+    unset = go("", "\nputs \"CAP $bincap\"\n")
+    assert unset.returncode == 0 and unset.stdout.strip() == "CAP 0"

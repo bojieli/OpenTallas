@@ -676,6 +676,7 @@ def die_m8_stripes(P):
     for dom in (P.die.get("pg", {}).get("domains") or []):
         rx0, ry0, rx1, ry1 = dom["rect_um"]
         import pg_regions
+        dom_out = []
         for g in pg_regions.stack13_rows(P.die, dom.get("grid", [])):
             if g["layer"] != "M8":
                 continue
@@ -685,8 +686,21 @@ def die_m8_stripes(P):
                 for j in range(k):
                     c = pos + j * g["pitch_um"] / k
                     if c - g["width_um"] / 2 < ry1:
-                        out.append((c - g["width_um"] / 2, min(ry1, c + g["width_um"] / 2), rx0, rx1))
+                        dom_out.append((c - g["width_um"] / 2, min(ry1, c + g["width_um"] / 2), rx0, rx1))
                 pos += g["pitch_um"]
+        # die.pg.domains[].gaps_um (pg_regions.gap_cuts, same cut as the PDN script): the domain's M8 stripes lose the gap's x extent
+        for gp in ([] if pg_regions.no_die_m8m9(P.die) else dom.get("gaps_um") or []):
+            if gp["layer"] != "M8":
+                continue
+            gr = gp["rect_um"]
+            cut = []
+            for y0, y1, x0, x1 in dom_out:
+                if y1 > gr[1] and y0 < gr[3]:
+                    cut += [(y0, y1, a, b) for a, b in pg_regions.cut_span(x0, x1, gr[0], gr[2])]
+                else:
+                    cut.append((y0, y1, x0, x1))
+            dom_out = cut
+        out += dom_out
     return sorted(out)
 
 
