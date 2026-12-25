@@ -105826,3 +105826,4 @@ intel3: ok
   - 03:11Z epyc9 containers 3 containers exit=137 (names in ot-deaths.log) lane=? | last: dpkit-dsdv_slice_kv512_C__t1-421486 exit=137 oth-ubuntu-408266-1798136475
   - 03:16Z epyc14 containers 3 containers exit=137 (names in ot-deaths.log) lane=? | last: dpkit-dsdv_slice_c1x_C__t4-1135923 exit=137 oth-ubuntu-1135433-1798158782
   - 03:11Z intel2 containers 2 containers exit=137 (names in ot-deaths.log) lane=? | last: prd-s2eco-dp_ot_s81sl_leaf__t2-804086 exit=137 oth-ubuntu-2313647-1798129803
+- 2026-12-24 19:20 PST DISK-WARN epyc8 /srv/opentallas-scratch2: only 90 GB free (warning steps 150/100/75 GB, alert floor 50 GB) (cron disk_rate.py; read-only)
