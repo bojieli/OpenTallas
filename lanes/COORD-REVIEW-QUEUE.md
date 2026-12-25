@@ -105281,3 +105281,4 @@ intel3: ok
   - 01:19Z epyc14 marker FAIL_route HEAD-REBUILD/arm2_cts/gen/hd_lep0N lane=HEAD-* | FAIL_route make exit 137: no make error line: tail [INFO GRT-0102] Start extra iteration 2/5|[INFO GRT-9130] O
   - 01:29Z epyc14 containers 3 containers exit=137 (names in ot-deaths.log) lane=? | last: dpkit-svc_hi_dsdv_svc_rs__t6_rs-1490180 exit=137 oth-ubuntu-1477886-1798160174
   - 01:25Z intel2 runitem runitem-hd_lep0N-218b534f  lane=? | (no error line in journal)
+- 2026-12-24 17:37 PST FLEET-FIX [FLEET-FIX -> COORD] 01:37Z epyc9 scratch2 free 319.7 GB (+9.1 GB/h since watch start); epyc8 scratch2 free 185 GB; epyc9 root 153 GB free; OVFSTOP-10 compress job: files/GB orig/GB zst = 82 56.0042 6.40693; last manifest line: DONE 2026-12-23T18:1
