@@ -687,6 +687,16 @@ def _rpt_keys(text):
     return out if len(out) == heads else None
 
 
+def _rpt_conflict(text, keys):
+    """the first (rule, layer, box) that two blocks of one report share while their texts differ (another net or source: two violations, not one printed
+    twice), None when every repeated block is a word for word repeat.  keys = _rpt_keys(text)"""
+    seen = {}
+    for k, block in zip(keys, text.split("violation type:")[1:]):
+        if seen.setdefault(k, block.split()) != block.split():
+            return k
+    return None
+
+
 def _edge_markers_why(lanes, sha, marks, ver, rpp=None, strap_real=0):
     """COORD 12-23 (hd_spn: 3395 per-pass sum vs 3394 distinct): the verdict rows are compared with the markers THEMSELVES, as SET EQUALITY: the distinct
     (rule, layer, box in nm) keys over every per-pass report of lanes/evidence/EDGE-WAIVER/<sha>/ (p<i>.rpt + p<i>.done.txt, i = 1..passes of the verdict json)
@@ -711,6 +721,9 @@ def _edge_markers_why(lanes, sha, marks, ver, rpp=None, strap_real=0):
         m = re.search(r"\bmarkers=(\d+)", done)
         if keys is None:
             return "pass %d report has a violation block without a bbox line" % i
+        clash = _rpt_conflict(text, keys)
+        if clash:
+            return "pass %d: marker %s is printed twice with different texts (another net or source), these are two violations" % (i, clash)
         if not m or int(m.group(1)) != len(keys):
             return "pass %d: done.txt markers=%s is not the report's %d blocks" % (i, m.group(1) if m else "-", len(keys))
         if rpp is not None and len(set(keys)) != rpp[i - 1]:
