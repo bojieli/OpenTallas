@@ -51,7 +51,7 @@ RENEW = [
     "    phy_rx_v_e = 0; phy_tx_v = 1; repeat (1300) @(posedge clk);", chk("tfall < tsoft && link_rst_n", "link reset during own traffic"),
     "    phy_tx_v = 0; boot(2); repeat (4) @(posedge clk);",
     chk("tfall - tbusy > 1000 && tfall - tbusy < 1100", "no link reset, or not after the quiet wait"),
-    chk("hmin > 512", "HBM reset too short: stale link_up"), chk("!kvrg_drain_timeout", "drain fault without a loss"),
+    chk("hmin > 2047", "HBM reset too short: stale link_up"), chk("!kvrg_drain_timeout", "drain fault without a loss"),
     chk("!boot_image_ready", "old image ready level passed"),
     "    irr = 0; repeat (3) @(posedge clk); irr = 1; repeat (2) @(posedge clk);", chk("boot_image_ready", "new image ready blocked"),
 ]
@@ -130,7 +130,7 @@ def test_control_pulse_reset_by_die_reset_is_lost(tmp_path, glue):
     (".rx_v(phy_rx_v_w | phy_rx_v_e)", ".rx_v(1'b0)", "GLUE_BAD link reset during traffic on W"),
     (".rx_v(phy_rx_v_w | phy_rx_v_e)", ".rx_v(phy_rx_v_w)", "GLUE_BAD link reset during traffic on E"),
     (".tx_v(phy_tx_v)", ".tx_v(1'b0)", "GLUE_BAD link reset during own traffic"),
-    (".LMASK(512)", ".LMASK(1)", "GLUE_BAD HBM reset too short"),
+    (".LMASK(2047)", ".LMASK(1)", "GLUE_BAD HBM reset too short"),
 ])
 def test_control_cut_connection_is_seen(tmp_path, parent, old, new, what):
     assert parent.count(old) == 1
