@@ -1,4 +1,5 @@
 """Actual source selection must match the binder when physical copies supersede RTL."""
+import hashlib
 import json
 import os
 import tempfile
@@ -229,7 +230,8 @@ class SelectedAsbuiltTest(unittest.TestCase):
                     plan = root / 'plan.json'
                     plan.write_text(json.dumps(dict(partition_types={t: dict(verilog_defines=v) for t, v in rows.items()},
                                                     partitions=[dict(name=f's_{t}_C', type=t) for t in rows])))
-                    (bound / 'provenance_bind.json').write_text(json.dumps(dict(provenance=dict(plan=str(plan)))))
+                    (bound / 'provenance_bind.json').write_text(json.dumps(dict(provenance=dict(plan=str(plan),
+                                                                                                  plan_sha256=hashlib.sha256(plan.read_bytes()).hexdigest()))))
                     env['OT_BOUND_DATA'] = str(bound)
                 with patch.dict(os.environ, env):
                     r = resolve(die, slice_inst, root)
@@ -245,7 +247,21 @@ class SelectedAsbuiltTest(unittest.TestCase):
                                (('OT_S81SL_XS_XBPIPE7',), 'need exactly one of'), (('OT_S81SL_XS_XBPIPE2', 'OT_S81SL_XS4_XOUT1'), 'no bench receipt')):
                 with self.subTest(refused=flags), self.assertRaisesRegex(ValueError, msg):
                     run('u_s_1N', *flags)
-            run('u_s_1N', rows=rows); (root / 'plan.json').unlink()
+            env = {'OT_S81_SELECTED_ASBUILT_MANIFEST': str(path), 'OT_S81_SELECTED_DEFINES': 'ACTUAL', 'OT_BOUND_DATA': str(bound)}
+            run('u_s_1N', rows=rows); plan, prov = root / 'plan.json', bound / 'provenance_bind.json'
+            good, rec = plan.read_text(), prov.read_text()
+            plan.write_text(good.replace('XBPIPE4', 'XBPIPE6'))                       # plan edited after the bind
+            for extra in ({}, {'OT_S81_TYPE_DEFINES_PLAN': str(plan)}):
+                with patch.dict(os.environ, {**env, **extra}), self.assertRaisesRegex(ValueError, 'not the plan of the bind'):
+                    resolve(die, 'u_s_1N', root)
+            plan.write_text(good)
+            prov.write_text(json.dumps(dict(provenance=dict(plan=str(plan)))))
+            with patch.dict(os.environ, env), self.assertRaisesRegex(ValueError, 'without plan_sha256'):
+                resolve(die, 'u_s_1N', root)
+            prov.write_text(rec)
+            with patch.dict(os.environ, env):
+                self.assertEqual(resolve(die, 'u_s_1N', root)['streamer_added_output_edges'], 8)
+            plan.unlink()
             with patch.dict(os.environ, {'OT_S81_SELECTED_ASBUILT_MANIFEST': str(path), 'OT_S81_SELECTED_DEFINES': 'ACTUAL',
                                          'OT_BOUND_DATA': str(bound)}), self.assertRaisesRegex(ValueError, 'plan of the bind not found'):
                 resolve(die, 'u_s_1N', root)

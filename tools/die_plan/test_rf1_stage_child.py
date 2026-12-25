@@ -66,13 +66,14 @@ def test_refuse_reimported_stack_or_shape_change():
     pins = [dict(name='dl_w[835]', layer='M5', x=103.788, y=164.118),
             dict(name='clk', layer='M5', x=103.644, y=163.920)]
     data = 'place_pin -pin_name {dl_w[835]} -layer M5 -location {103.7880 164.1180} -pin_size {0.0240 0.0840}'
-    clk = 'place_pin -pin_name {clk} -layer M5 -location {103.6440 163.9200} -pin_size {0.0480 0.4800}'
+    clk = 'place_pin -pin_name {clk} -layer M5 -location {103.6440 163.9200} -pin_size {0.0240 0.4800}'
     io = f'# Generated\n{data}\n{clk}\n'
     child.check_shapes(io, pins)
+    child.check_shapes(io.replace('0.0240 0.4800', '0.0480 0.4800'), pins)      # parent built before 2026-12-25
     for separator in ('\\\n', '\v', '\u2028', '\r', '\x1a\n'):
         with pytest.raises(ValueError, match='raw pin shapes'):
             child.check_shapes(io.replace('\n', separator, 1), pins)
-    for bad in (io + 'odb::dbBox_create $ot_mp_bp ...', io.replace('0.0480', '0.0240'), io + data,
+    for bad in (io + 'odb::dbBox_create $ot_mp_bp ...', io.replace('0.0240 0.4800', '0.0320 0.4800'), io + data,
                 io.replace('0.0840', '0.0850'), io.replace(data, 'set bt [findBTerm {dl_w[835]}]')):
         with pytest.raises(ValueError, match='raw pin shapes'):
             child.check_shapes(bad, pins)

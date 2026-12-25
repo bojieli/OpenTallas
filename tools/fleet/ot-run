@@ -2282,11 +2282,29 @@ def default_dir_refusal(row):
     return host_refusal(dict(row, dir_onroot=None)) if row.get("dir_onroot") is False else ""
 
 
+HOLDER_Q = ("import json,os,time;s=json.load(open(os.path.expanduser('~/.local/state/ot-input-holder/status.json')));"
+            "print(json.dumps([time.time()-s['t'],os.path.exists('/proc/%d'%s['pid']),s.get('not_held',0)]))")
+
+
+def holder_note(host, run=subprocess.run):
+    """COORD 12-25: what --status says about the host's input holder when it does not protect every listed path ('' = it does)"""
+    try:
+        r = run(["ssh", "-o", "ConnectTimeout=20", "-o", "BatchMode=yes", host, "python3 -I -c " + shlex.quote(HOLDER_Q)], stdin=subprocess.DEVNULL,
+                capture_output=True, text=True, timeout=30)
+        age, alive, miss = json.loads(r.stdout)
+    except (OSError, subprocess.SubprocessError, ValueError, TypeError):
+        return " HOLDER state unreadable"
+    if not alive or age > 300:
+        return f" HOLDER NOT RUNNING (status {age / 60:.0f} min old): nothing listed in paths.d is protected"
+    return f" HOLDER FULL: {miss} listed paths NOT held" if miss else ""
+
+
 def status(hosts):
     """one line an agent can read before choosing where to launch: memory nobody has claimed, per host"""
     held = held_hosts() if not os.environ.get("OT_RUN_INCLUDE_HELD") else {}
     with cf.ThreadPoolExecutor(len(hosts)) as ex:
         res = dict(ex.map(lambda h: probe(h, STATUS_DIR if dir_aware(h) else None), hosts))   # KW-FIX-44 disks-all: dir-aware hosts report as for a scratch2 job
+        notes = dict(zip(hosts, ex.map(lambda h: "" if h in TERMINATED_HOSTS else holder_note(h), hosts)))
     out = []
     for h in hosts:
         if h in held:
@@ -2313,6 +2331,7 @@ def status(hosts):
     except Exception:
         _dr = {}
     out = [x + (f" DRAINING ({_dr[x.split()[0]][0]} of {_dr[x.split()[0]][1]} GB, new job dirs refused)" if x.split()[0] in _dr else "") for x in out]
+    out = [x + ("" if "unreachable" in x else notes.get(x.split()[0], "")) for x in out]
     live = {h: r for h, r in res.items() if h not in held and r and not r.get("error") and r.get("ncpu")
             and r["disk_gb"] >= 20 and physically_capable(r, 32) and not host_refusal(r) and h not in _dr}
     # STATUSGUARD_1111 (KW-FIX-44, COORD 11-11 20:0x): the next-job choice applies the same DISK GUARD as --pick for a

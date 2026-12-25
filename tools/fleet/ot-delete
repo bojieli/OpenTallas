@@ -8,7 +8,10 @@ then unlink.  A symlink, socket, fifo or device is SKIPPED.  --dry lists what wo
 fleet-ops-r/protected_struct.txt or OT_GUARD_LIST (fail-closed: no list = every source tree is skipped).
 KIT-SCOPE (12-17): a path inside a kit (a dir holding config.mk, s2close/ or a *.queue.log) is SKIPPED while any other part of the kit is live or was
 written in the last 48 h.  The calling shell counts as a user of the kit: `cd <kit> && ot-delete run` is refused; run ot-delete from OUTSIDE the kit
-with an absolute path."""
+with an absolute path.
+KEEP-MARKERS (12-25): a path with a .keep*, KEEP*, .ot-keep-until or .fork.json in it, in a parent up to the scratch root or below it is SKIPPED, with the
+marker's date and text.  ot-delete --release PATH WHO REASON PATH names who released that path and why; it is logged, and does not count while a date
+in a marker still runs (keep_markers.py).  ot-delete --own-fork PATH RUN PATH is what row_gate says for a fork it made itself."""
 import importlib.util, os, shutil, subprocess, sys
 
 HERE = os.path.dirname(os.path.realpath(__file__))
@@ -43,6 +46,50 @@ def load_guard():
             m = importlib.util.module_from_spec(sp); sp.loader.exec_module(m)
             return m
     raise SystemExit("ot-delete: ot_delete_guard.py not found next to this tool")
+
+
+def load_markers():
+    """keep_markers.py beside this tool; without it nothing is deleted"""
+    if HERE not in sys.path:
+        sys.path.insert(0, HERE)
+    try:
+        import keep_markers
+    except ImportError as e:
+        raise SystemExit("ot-delete: keep_markers.py not found next to this tool (%s): nothing deleted" % e)
+    return keep_markers
+
+
+def take_releases(opts):
+    """cut every `--release PATH WHO REASON` out of opts -> ({abs path: (who, reason)}, error or None)"""
+    out = {}
+    while "--release" in opts:
+        i = opts.index("--release")
+        a = opts[i + 1:i + 4]
+        if len(a) < 3 or any(not x.strip() or x.startswith("-") for x in a):
+            return out, "--release takes PATH WHO REASON, none of them empty or starting with '-'"
+        out[os.path.abspath(a[0])] = (a[1].strip(), a[2].strip())
+        del opts[i:i + 4]
+    return out, None
+
+
+def said(why, t):
+    """(first word, path, 'SKIP, ' or '').  KEEP-TREE 12-22: a marked tree is listed as PROTECTED, dry run or not; the word SKIP is in that line too,
+    because ot_wave_retire / ot_mdrc_retire read a line without it as deleted"""
+    word = "PROTECTED" if "KEEP-TREE" in why else "SKIP"
+    return word, t, "SKIP, " if word == "PROTECTED" else ""
+
+
+def take_own_forks(opts):
+    """cut every `--own-fork PATH RUN` out of opts -> ({abs path: run}, error or None)"""
+    out = {}
+    while "--own-fork" in opts:
+        i = opts.index("--own-fork")
+        a = opts[i + 1:i + 3]
+        if len(a) < 2 or any(not x.strip() or x.startswith("-") for x in a):
+            return out, "--own-fork takes PATH RUN"
+        out[os.path.abspath(a[0])] = a[1]
+        del opts[i:i + 3]
+    return out, None
 
 
 def _caller():
@@ -102,6 +149,12 @@ def main(argv, guard=None, rmtree=None, rootrm=None, root_ok=None):
         print(__doc__); return 0
     opts, rest = (argv[:argv.index("--")], argv[argv.index("--") + 1:]) if "--" in argv else (argv, [])
     opts = list(opts)
+    releases, err = take_releases(opts)                 # KEEP-MARKERS 12-25
+    if err:
+        print("ot-delete: %s (nothing deleted)" % err, file=sys.stderr); return 2
+    owned, err = take_own_forks(opts)                  # OWN-FORK 12-25: row_gate / row_compose, a fork they made themselves
+    if err:
+        print("ot-delete: %s (nothing deleted)" % err, file=sys.stderr); return 2
     receipt = None                                      # SEALED-DELETE 12-22: --sealed-receipt FILE [--execute] TREE (sealed_delete.py); dry run unless --execute
     for i, a in enumerate(list(opts)):
         if a == "--sealed-receipt" and i + 1 < len(opts):
@@ -127,7 +180,36 @@ def main(argv, guard=None, rmtree=None, rootrm=None, root_ok=None):
     targets = [a for a in opts if a != "--dry"] + rest
     if not targets:
         print(__doc__); return 2
+    stray = [p for p in [*releases, *owned] if p not in [os.path.abspath(t) for t in targets]]
+    if stray:
+        print("ot-delete: --release / --own-fork names a path that is not deleted here: %s (nothing deleted)" % ", ".join(stray), file=sys.stderr); return 2
+    km = load_markers()
     g = guard or load_guard()
+    g.MARKERS_CHECKED = True                            # marked() below asks for every keep marker, with the release
+
+    def marked(t, simulate):
+        """True when a keep marker holds t (said on stdout); a release that is used is in the log before this returns False"""
+        rel = releases.get(t)
+        why = t in owned and km.own_fork(t, owned[t])
+        if why:
+            why, marks = "not this gate's own fork: " + why, []
+        else:
+            why, marks = km.check(t, released=bool(rel), find=getattr(g, "run_find", None), own=t in owned)
+        if not why and marks and not simulate:
+            try:
+                km.log_release(t, rel[0], rel[1], marks, _caller())
+            except OSError as e:
+                why = "the release cannot be logged (%s)" % e
+        if why:
+            again = km.log_refusal(t, why, _caller())                       # the log gets one line per path and day; the caller always gets the answer
+            print("%s %s: %s%s%s" % (*said(why, t), why, km.AGAIN if again else "")); return True
+        if marks:
+            print("RELEASED %s: %d keep marker(s), by %s: %s" % (t, len(marks), rel[0], rel[1]))
+        return False
+
+    if receipt or approved or db_copy:
+        if any([marked(os.path.abspath(t), not execute or "--dry" in opts) for t in targets if os.path.lexists(t)]):
+            return 1
     if receipt:
         if len(targets) != 1:
             print("ot-delete: --sealed-receipt takes exactly one TREE", file=sys.stderr); return 2
@@ -171,9 +253,15 @@ def main(argv, guard=None, rmtree=None, rootrm=None, root_ok=None):
             print("SKIP %s: does not exist" % t); continue
         if not os.path.islink(t) and not os.path.isdir(t) and not os.path.isfile(t):
             print("SKIP %s: not a directory or regular file" % t); continue
-        why = g.refuse(t, protected) if protected is not None else g.refuse(t)
+        ours = t in owned                                                  # marked() below proves the run id; its own .fork.json is then answered, everything else the guard asks stays
+        if t not in releases and not ours and km.above(t)[0] and marked(t, dry):       # cheap: before the guard walks the tree
+            continue
+        kw = dict(sealed_ok=True) if ours else {}
+        why = g.refuse(t, protected, **kw) if protected is not None else g.refuse(t, **kw)
         if why:
-            print("%s %s: %s" % ("PROTECTED" if "KEEP-TREE" in why else "SKIP", t, why)); continue       # KEEP-TREE 12-22: a marked tree is listed as PROTECTED, dry run or not
+            print("%s %s: %s%s" % (*said(why, t), why)); continue
+        if marked(t, dry):
+            continue
         warn_protected(g, t, protected)
         before = avail(t)
         if dry:

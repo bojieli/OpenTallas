@@ -67,6 +67,7 @@ import socket
 import subprocess
 import sys
 import time
+import uuid
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -437,13 +438,23 @@ def _tool(cands):
 
 
 def ot_delete(path, log):
+    """through ot-delete.  OWN-FORK 12-25: a fork's own .fork.json holds it against every delete; for a fork this gate folder made, the run id beside it names the release"""
     if not os.path.lexists(path):
         return 0
+    run = fork_run(Path(path).parent) if os.path.isfile(os.path.join(path, ".fork.json")) else ""
     with open(log, "a") as lf:
-        return subprocess.run([_tool(OT_DELETE), str(path)], stdout=lf, stderr=subprocess.STDOUT).returncode
+        return subprocess.run([_tool(OT_DELETE)] + (["--own-fork", str(path), run] if run else []) + [str(path)], stdout=lf, stderr=subprocess.STDOUT).returncode
 
 
 FORK_STATE = "GATE-FORK.json"
+
+
+def fork_run(out):
+    """the run id of the fork in OUT/tree, written when this gate folder made it ('' = a fork of an earlier runtime: ot-delete keeps it)"""
+    try:
+        return str(json.loads((Path(out) / FORK_STATE).read_text()).get("run") or "")
+    except (OSError, ValueError, AttributeError):
+        return ""
 
 
 def fork_key(src, manifest, base_sha, asbuilt_sha, row_shas):
@@ -469,9 +480,10 @@ def fork_reuse(out, key, data_key, reuse_rows_changed=False):
                    else "source tree, base plan or as-built changed")
 
 
-def fork_state_write(out, key, data_key, step, failed_step=None, why=None):
+def fork_state_write(out, key, data_key, step, failed_step=None, why=None, run=None):
+    run = run or fork_run(out)                            # kept for the life of the fork; a new fork brings its own
     try:
-        (Path(out) / FORK_STATE).write_text(json.dumps(dict(key=key, data_key=data_key, step=step, failed_step=failed_step, why=why, t=utc()), indent=1) + "\n")
+        (Path(out) / FORK_STATE).write_text(json.dumps(dict(key=key, data_key=data_key, step=step, failed_step=failed_step, why=why, t=utc(), run=run), indent=1) + "\n")
     except OSError:
         pass
 
@@ -848,10 +860,12 @@ def gate(a):
             if tree.exists():
                 done("NOT", f"stale fork {tree} could not be deleted ({fwhy})")
                 return finish()
+    new_run = None
     if not tree.is_dir():
+        new_run = uuid.uuid4().hex                       # in the fork's .fork.json and beside it: what ot-delete --own-fork compares
         with open(log, "a") as lf:
             rc = subprocess.run([sys.executable, "-I", str(Path(rt) / "tools/fleet/ot-tree-fork"), str(src), str(tree), "--jobs", "32"],
-                                stdout=lf, stderr=subprocess.STDOUT, env=dict(base_env)).returncode
+                                stdout=lf, stderr=subprocess.STDOUT, env=dict(base_env, OT_FORK_RUN=new_run)).returncode
         if rc:
             done("NOT", f"ot-tree-fork rc {rc}")
             return finish()
@@ -865,7 +879,7 @@ def gate(a):
     LB = base_launch(src, rt, log)
     sec["fork"] = round(time.time() - t0, 1)
     if not cow_mode:
-        fork_state_write(out, fkey, fdata, "fork")
+        fork_state_write(out, fkey, fdata, "fork", run=new_run)
         _finish0 = finish
 
         def finish():                                    # every later stop records the step it stopped at beside the fork it leaves
