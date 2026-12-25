@@ -11453,3 +11453,4 @@
 - 2026-12-25 12:00 PST FLEET ALERT epyc8 scratch2 free 51 GB (under 150). Nothing is paused (no pause mechanism): nothing (pause mechanism removed, OWNER 12-13; this line only reports). Other large out-of-scope writers need your OK: tell me which.
 - 2026-12-25 12:00 PST FLEET epyc14 scratch2 free 92 GB (< 150): fleet floor alarm
 - 2026-12-25 12:07 PST FLEET-FIX ALARM local machine / free 20 GB < 40 GB
+- 2026-12-25 12:09 PST FLEET-FIX URGENT TO COORD (direct): local machine / free 19 GB < 20 GB
