@@ -1,0 +1,17 @@
+# cycles from xrt rb_v to the slice router input, leaf 0..4, die plan T28; unknown y registers counted 0
+s_0N 21 28 48 45 55
+s_0S 19 27 29 37 56
+s_1N 27 14 49 33 48
+s_1S 18 23 32 42 53
+s_2N 90 23 54 42 55
+s_2S 23 27 32 38 52
+s_3N 23 32 45 49 56
+s_3S 31 22 38 39 51
+s_4N 103 24 58 46 55
+s_4S 35 33 46 45 55
+s_5N 24 23 49 34 47
+s_5S 26 18 42 41 50
+s_6N 32 24 53 38 52
+s_6S 22 25 34 41 44
+s_7N 35 26 50 41 50
+s_7S 18 27 33 38 56

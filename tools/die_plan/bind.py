@@ -3170,16 +3170,21 @@ class Binder:
         # members re-size the intra-partition ot_dp_dly of one (sink leaf.port <- source leaf @ as-built stages) edge
         inner, extra_info = [], []
         # R8-ALL-MEMBERS 11-24: which table each member came from (an extra table owns the ids it lists)
-        origin = {m["id"]: Path(f).name for m in js["members"]}
+        # keyed by full path: two tables of one file name are two tables (review of #1295)
+        paths = [Path(f)] + [Path(x) if Path(x).is_absolute() else Path(self.base) / x for x in self.ab.get("land_r8_extra", [])]
+        label = {str(x): x.name if sum(y.name == x.name for y in paths) == 1 else str(x) for x in paths}
+        origin = {m["id"]: label[str(Path(f))] for m in js["members"]}
         self.r8_bad = []
-        table_plans = {Path(f).name: (PTC.table_plan(js), Path(f))}
+        table_plans = {label[str(Path(f))]: (PTC.table_plan(js), Path(f))}
+        table_faults = {}
         for xf in self.ab.get("land_r8_extra", []):
             xf = Path(xf) if Path(xf).is_absolute() else Path(self.base) / xf
             xj = json.loads(xf.read_text())
-            table_plans[xf.name] = (PTC.table_plan(xj), xf)
+            table_plans[label[str(xf)]] = (PTC.table_plan(xj), xf)
+            table_faults[label[str(xf)]] = PTC.pv_rule_faults(xj)
             xm = {m["id"]: m for m in xj["members"] if not m["id"].startswith("INNER:")}
             inner += [m for m in xj["members"] if m["id"].startswith("INNER:")]
-            origin.update({m["id"]: xf.name for m in xj["members"]})
+            origin.update({m["id"]: label[str(xf)] for m in xj["members"]})
             ids = {m["id"] for m in js["members"]}
             js["members"] = [xm.get(m["id"], m) for m in js["members"]] + [m for i, m in xm.items() if i not in ids]
             extra_info.append(dict(table=str(xf), sha=hashlib.sha256(xf.read_bytes()).hexdigest()[:16],
@@ -3196,10 +3201,14 @@ class Binder:
         st = self.pad_stats
         self._r8_origin = origin
         padded = defaultdict(lambda: defaultdict(int))       # PAD-TABLE-STOP 12-25: which partitions each table pads
+        parts = defaultdict(set)
         for m in [*js["members"], *inner]:
+            part = self.cpart.get(cidx.get(m["sink"])) or m.get("sink_part")
+            parts[origin.get(m["id"])].add(part)
             if PTC.pad_of(dict(m, rec_asbuilt=m.get("asbuilt"))) > 0:
-                padded[origin.get(m["id"])][self.cpart.get(cidx.get(m["sink"])) or m.get("sink_part")] += 1
-        self.r8_tables = [dict(table=n, plan_sha256=p, file=str(x), sha256=hashlib.sha256(x.read_bytes()).hexdigest(), padded=dict(padded[n]))
+                padded[origin.get(m["id"])][part] += 1
+        self.r8_tables = [dict(table=n, plan_sha256=p, file=str(x), sha256=hashlib.sha256(x.read_bytes()).hexdigest(), padded=dict(padded[n]),
+                               parts=sorted(map(str, parts[n])), faults=table_faults.get(n) or [])
                           for n, (p, x) in table_plans.items()]
         st.update(mode="r8", table=str(f), table_sha=hashlib.sha256(Path(f).read_bytes()).hexdigest()[:16],
                   table_summary=js.get("summary", {}), members=0, stale=0, uncovered=0, excluded_bits=0,
@@ -6760,6 +6769,8 @@ class Binder:
         import pair_cdc
         try:
             ckrst = pair_cdc.die_ports({p: self.types[self.parts[p]["type"]] for p in self.members}, self.members)
+            for _p, _l, _n, _f in pair_cdc.check_rom_lane(self.plan, self.members):
+                print(f"bind: PAIR_ROM_LANE {_p} reset lane {_l}: {_n} cycles, flush {_f}", flush=True)
         except pair_cdc.PairCdcError as exc:
             raise BindError(f"pair_cdc: {exc}") from exc
         ports += [f"    {pair_cdc.port_text(d, n)}" for _, d, n in ckrst]
@@ -9429,6 +9440,15 @@ def kit_filelist_outside(files, roots):
     return bad
 
 
+def kit_leaf_modules(btxt, bound_primitives):
+    """the modules the bound text BTXT instantiates whose sources the kit needs, without the binder's own cells; the cells of a
+    pair_cdc row stand behind a keep attribute and are added by name"""
+    import pair_cdc
+    return sorted((set(re.findall(r"^\s+(\w+)\s+(?:#\(.*?\)\s+)?u_\w+\s*\(", btxt, re.M)) -
+                   set(re.findall(r"^module\s+(\w+)", btxt, re.M)) - bound_primitives -
+                   {"ot_dp_st", "ot_dp_dly", "ot_dp_dly_keep", "ot_dp_or", "ot_dp_and", "ot_dp_rsync", "ot_reset_sync", "ot_dp_rrelay", "ot_dp_rrelay_nl", "ot_dp_rgate", "ot_dp_rsync_s2", "ot_dp_rsync_s3", "ot_dp_lockq", "ot_dp_rtail"}) | pair_cdc.kit_leaves(btxt))
+
+
 def cmd_kit_rtl(a):
     """bind.py kit-rtl PLAN --out BIND_OUT --type T [--variant V] [--kit DIR]  (COORD 18:04 G3 KIT RTL OWNERSHIP)
     The G3 kit RTL of plan partition type T = the BOUND partition module (bind.py output: as-built leaves, boundary
@@ -9825,9 +9845,7 @@ def cmd_kit_rtl(a):
     # source-tree leaf index. In particular ot_dp_lk appears in D26 lockup kits.
     bind_cells = (out / "rtl" / "bind_cells.sv").read_text()
     bound_primitives = set(re.findall(r"^\s*module\s+(\w+)", bind_cells, re.M))
-    leafm = sorted(set(re.findall(r"^\s+(\w+)\s+(?:#\(.*?\)\s+)?u_\w+\s*\(", btxt, re.M)) -
-                   set(re.findall(r"^module\s+(\w+)", btxt, re.M)) - bound_primitives -
-                   {"ot_dp_st", "ot_dp_dly", "ot_dp_dly_keep", "ot_dp_or", "ot_dp_and", "ot_dp_rsync", "ot_reset_sync", "ot_dp_rrelay", "ot_dp_rrelay_nl", "ot_dp_rgate", "ot_dp_rsync_s2", "ot_dp_rsync_s3", "ot_dp_lockq", "ot_dp_rtail"})
+    leafm = kit_leaf_modules(btxt, bound_primitives)
     if spb_geometry:
         leafm = [name for name in leafm if name != 'ot_hbm_spb0_regs']
     picks = {}
@@ -10121,6 +10139,41 @@ def _landremap_prev(a, G):
         return [f"WARN LANDREMAP previous-bind baseline {prev} unreadable: {e}"]
 
 
+def _bind_release(a):
+    """BIND-RELEASE 12-25 (bind_release.py): a released plan is bound on exactly the released files -> rc"""
+    import bind_release as _BR
+    try:
+        die = (json.loads(Path(a.plan).read_text()).get("die") or {}).get("name")
+    except (OSError, ValueError, AttributeError):
+        die = None                                       # a plan that can't be read has its own message
+    trial, named = getattr(a, "trial", False) or _BR.is_trial(), getattr(a, "release_sha", None) or os.environ.get("OT_BIND_RELEASE_SHA")
+    stop, note = _BR.file_findings(E.REPO, a.plan, a.asbuilt, die, trial, named)
+    if _BR.strict(a.plan):
+        for var, bad in (("OT_PLAN_GATE_PRE", "off"), ("OT_TREE_PRECHECK", "off")):
+            if os.environ.get(var) == bad:
+                stop.append(f"PRECHECK-NOT-RUN all of it: {var}=off is not allowed for a released plan")
+    _row_stop, _row_note = _BR.collector_findings(E.REPO, a.plan, a.asbuilt, die, only_types_requested(), trial)
+    stop, note = stop + _row_stop, note + _row_note
+    for x in note:
+        print(f"bind: LIST {x}", flush=True)
+    _BR.record(a.out, a.plan, named, stop, note, trial)
+    return _release_stop(a, stop)
+
+
+def _release_stop(a, stop):
+    for x in stop:
+        print(f"bind: STOP {x}", flush=True)
+    if not stop:
+        return 0
+    try:
+        Path(a.out).mkdir(parents=True, exist_ok=True)
+        (Path(a.out) / "BIND_RELEASE_REFUSED.txt").write_text("\n".join(stop) + "\n")
+    except OSError:
+        pass
+    print(f"bind: REFUSED by the release check ({len(stop)} finding(s); OT_PLAN_GATE_PRE=warn does not lift it; bind_release.py says what the file beside the plan holds)")
+    return 2
+
+
 def _tree_precheck(a):
     """PRE-SCHEMA-KEYS 11-24 (S81-ALLFIX-INT 09:34, COORD 10:5x: three S81 forks died at elab on a stale schema.py / missing source
     folders, found hours in).  tree_precheck.py runs FIRST, before the elab, in seconds: plan keys vs the gate tree AND this launch rt
@@ -10134,7 +10187,8 @@ def _tree_precheck(a):
         lines = _TP.findings(str(E.REPO), a.plan, asbuilt=a.asbuilt, out=a.out, rt=str(Path(__file__).resolve().parents[2]))
     except Exception as e:  # noqa: BLE001 - report only
         print(f"bind: TREE-PRECHECK not run: {type(e).__name__}: {str(e)[:200]}")
-        return 0
+        import bind_release as _BR
+        return _release_stop(a, [f"PRECHECK-NOT-RUN TREE-PRECHECK: {type(e).__name__}: {str(e)[:200]}"]) if _BR.strict(a.plan) else 0
     try:
         import plan_gate_pre as _G
         raw = _G._load(a.plan)
@@ -10159,6 +10213,9 @@ def _tree_precheck(a):
     if stop and os.environ.get("OT_PLAN_GATE_PRE", "refuse") not in ("warn", "off"):
         print(f"bind: REFUSED before the elab: {stop}", flush=True)
         return 2
+    import bind_release as _BR
+    if _BR.strict(a.plan):                               # BIND-RELEASE 12-25: on warn too
+        return _release_stop(a, _BR.incomplete(a.plan, lines + ([stop] if stop else [])))
     return 0
 
 
@@ -10169,15 +10226,18 @@ def _plan_gate_pre(a):
     `bind` after `elab` of the same plan and tools skip the repeat. An explicit OT_PLAN_GATE_SKIP=RELAYSINK skips that
     preflight class. It never changes strict bind or EMIT. Returns 0 or the exit code to refuse with."""
     mode = os.environ.get("OT_PLAN_GATE_PRE", "refuse")
+    import bind_release as _BR
+    strict = _BR.strict(a.plan)                          # BIND-RELEASE 12-25: a class that did not run stops, on warn too
     if mode == "off":
         return 0
     try:
         import plan_gate_pre as G
     except ImportError:
         print("bind: plan_gate_pre.py not in this tree, pre-bind closure check skipped")
-        return 0
+        return _release_stop(a, ["PRECHECK-NOT-RUN all of it: plan_gate_pre.py is not in this tree"]) if strict else 0
     base = os.environ.get("OT_PLAN_GATE_BASELINE") or None
     outline_scope = only_types_requested()
+    gscope, graw = _gate_scope(a)
     requested = set(re.split(r"[,\s]+", os.environ.get("OT_PLAN_GATE_SKIP", "").upper()))
     skip = () if base else ("ROWS", "GEOM")
     # P-POSTBIND-PROOF-DROP: the candidate's rows proofs (tree-relative, os.pathsep-separated; publish_apply post-bind exports them) reach PRE's ROWS check
@@ -10202,23 +10262,28 @@ def _plan_gate_pre(a):
     except OSError:
         key = None
     stamp = Path(a.out) / "plan_gate_pre.json"
+    note = None
     wkey = _pg_warn_key(a, key, G, mode) if key and mode == "warn" else None
     try:
         st = json.loads(stamp.read_text())
-        if key and st.get("key") == key and st.get("result", "pass") == "pass":
+        if strict and st.get("complete") is not True:
+            raise ValueError("the first run did not record that every class ran")
+        if key and st.get("key") == key and st.get("result", "pass") == "pass" and (gscope is None or "scope" in st):
+            _gate_scope_note(a, st.get("scope"))
             return 0
         if wkey and st.get("result") == "warn" and st.get("wkey") == wkey:
             # BIND-SPEED-1124 (KV elab + bind into one OUT each ran the same warn-mode PRE, ~530 s twice, because a FAIL finding
             # wrote no stamp): same plan, as-built, baseline, tools, elab netlist and settings -> print the first run's findings
             for x in st.get("lines", []):
                 print(x)
+            _gate_scope_note(a, st.get("scope"))
             return 0
     except (OSError, ValueError, AttributeError):
         pass
     printed = []
     rec_fails = []
-    # Scope applies only to outline findings. Other PRE classes still need whole-plan evidence.
-    reuse = _pre_record_find(a, base, G, skip, allow_scoped=False)
+    # GATE-SCOPE 12-25: the whole plan is always judged; bind_gate_scope then decides per line what stops a bind of some types.
+    reuse = None if strict else _pre_record_find(a, base, G, skip, allow_scoped=False)      # a record does not say which classes ran
     if reuse:
         # PRE-REUSE-1125 (FLOW-0930 F-18): a standalone PRE of this exact plan / as-built / baseline ran: take its findings and run
         # only the classes that read this bind's own elab (ELAB_CLASSES), instead of the whole PRE again
@@ -10242,19 +10307,28 @@ def _plan_gate_pre(a):
                      toolstale_level="WARN", abspath_level="warn", **_kw)      # ABSPATH-1122: a bind warns, G0 / compose refuse
     except (OSError, ValueError) as e:
         print(f"bind: plan_gate_pre could not read its inputs: {e}")
+        if strict:
+            return _release_stop(a, [f"PRECHECK-NOT-RUN all of it: {type(e).__name__}: {e}"])
         return 0 if mode == "warn" else 2
-    fs = rec_fails + list(fs)
-    if outline_scope and hasattr(G, "scope_outline_findings"):
-        names = json.loads(Path(a.plan).read_text()).get("partition_types") or {}
-        selected = only_types_select(names, names)
-        fs = G.scope_outline_findings(fs, selected, names)
+    fs, aside = rec_fails + list(fs), {}
+    gaps = _BR.incomplete(a.plan, fs, os.environ.get("OT_PLAN_GATE_SKIP", ""))      # before the split: a class that did not run is a gap on any type
+    if gscope is not None:
+        import bind_gate_scope as GSC
+        fs, aside = gscope.split(fs)
+        fs += GSC.listing(aside)
+        note = GSC.note(graw, hashlib.sha256(Path(a.plan).read_bytes()).hexdigest(), gscope, aside, a.out, skip)
     fails = [x for x in fs if x.startswith("FAIL")]
     for x in fs:
         print(f"bind: plan_gate_pre {x}")
         printed.append(f"bind: plan_gate_pre {x}")
+    if gaps and strict:
+        return _release_stop(a, gaps)
+    if gaps:
+        print(f"bind: LIST PRECHECK-INCOMPLETE {len(gaps)} finding(s), no stop without a release file: {gaps[0]}")
     if fails and mode != "warn":
-        print(f"bind: REFUSED by plan_gate_pre ({len(fails)} findings; OT_PLAN_GATE_PRE=warn or off to override, "
-              f"tools/die_plan/plan_gate_pre.py check --tree . --plan {a.plan} to re-run)")
+        import bind_gate_scope as GSC
+        for x in GSC.stop_message(fails, gscope, aside, a.plan):
+            print(f"bind: {x}")
         return 2
     if not base and not _new and "LANDREMAP" not in os.environ.get("OT_PLAN_GATE_SKIP", "").upper():
         # LANDREMAP-1122: no adopted baseline named -> compare with the plan the previous bind into this OUT was made from
@@ -10270,16 +10344,41 @@ def _plan_gate_pre(a):
     if not fails and key:
         try:
             Path(a.out).mkdir(parents=True, exist_ok=True)
-            stamp.write_text(json.dumps({"key": key, "result": "pass"}) + "\n")
+            stamp.write_text(json.dumps({"key": key, "result": "pass", "complete": not gaps, "scope": note}) + "\n")
         except OSError:
             pass
     elif fails and wkey:                      # BIND-SPEED-1124: warn mode went on past FAIL findings: keep them for a same-input rerun
         try:
             Path(a.out).mkdir(parents=True, exist_ok=True)
-            stamp.write_text(json.dumps({"key": key, "result": "warn", "wkey": wkey, "lines": printed}) + "\n")
+            stamp.write_text(json.dumps({"key": key, "result": "warn", "wkey": wkey, "lines": printed, "complete": not gaps, "scope": note}) + "\n")
         except OSError:
             pass
+    _gate_scope_note(a, note)
     return 0
+
+
+def _gate_scope(a):
+    """GATE-SCOPE 12-25 -> (bind_gate_scope.Scope, plan) of a bind limited by OT_BIND_ONLY_TYPES / --types, or (None, None): a full bind, or a plan
+    whose neighbours cannot be worked out.  Both judge every finding."""
+    if not only_types_requested():
+        return None, None
+    try:
+        import bind_gate_scope as GSC
+        raw = json.loads(Path(a.plan).read_text())
+        names = raw["partition_types"]
+        return GSC.Scope(raw, only_types_select({p["type"]: 1 for p in raw["partitions"]}, names)), raw
+    except (ImportError, OSError, ValueError, KeyError, TypeError, IndexError, AttributeError, BindError) as e:
+        print(f"bind: plan_gate_pre judges every type: neighbours of the bound types not known ({type(e).__name__}: {str(e)[:160]})")
+        return None, None
+
+
+def _gate_scope_note(a, doc):
+    """OUT/plan_gate_scope.json: what this bind's gate left unjudged; removed by a bind that judged everything.  Not writable = the gate stops."""
+    try:
+        import bind_gate_scope as GSC
+    except ImportError:
+        return
+    GSC.write_note(a.out, doc)
 
 
 def _pre_record_find(a, base, G, skip=(), env=None, *, allow_scoped=True):
@@ -10325,6 +10424,8 @@ def _pre_record_find(a, base, G, skip=(), env=None, *, allow_scoped=True):
             continue
         if any(rec.get(k) != v for k, v in want.items()):
             continue
+        if hasattr(G, "record_complete") and not G.record_complete(rec):
+            continue                                     # PRE-STOP-PASS 12-25: stopped at a missing input, or no list of the classes that ran
         if hasattr(G, "gate_levels_sig") and rec.get("levels") != G.gate_levels_sig():
             continue                                     # PREGAP 11-29: made under other class levels (a WARN -> FAIL promotion)
         if not set(rec.get("skip") or ()) <= mine or any(x.split()[1].endswith("-UNCHECKED") for x in rec.get("fails") or [] if len(x.split()) > 1):
@@ -10369,10 +10470,22 @@ def _pg_elab_dir(a):
     return a.out
 
 
+def _gate_scope_pending(a):
+    """before the gate starts beside the bind: a kit made while it runs must not look fully judged"""
+    if os.environ.get("OT_PLAN_GATE_PRE") == "off" or not getattr(a, "out", None):
+        return
+    import bind_gate_scope as GSC
+    scope, raw = _gate_scope(a)
+    _gate_scope_note(a, None if scope is None else GSC.note(raw, hashlib.sha256(Path(a.plan).read_bytes()).hexdigest(), scope, {}, a.out, state="pending"))
+
+
 def _pg_run(a):
     """start the gate beside what follows (PLAN-GATE-BESIDE-1122), or run it now (OT_PLAN_GATE_PRE_SERIAL=1 / off / fork failed) -> rc"""
     if "PYTEST_CURRENT_TEST" in os.environ:   # tests call main() on toy plans
         return 0
+    import svc_arrival_check as SAC
+    SAC.note_gate_mode(a.out, a.plan, a.cmd, os.environ.get("OT_PLAN_GATE_PRE", "refuse"))        # before the gate starts: a kit may be made beside the bind
+    _gate_scope_pending(a)
     if os.environ.get("OT_PLAN_GATE_PRE_SERIAL") == "1" or os.environ.get("OT_PLAN_GATE_PRE") == "off" or not _plan_gate_pre_start(a):
         return _plan_gate_pre(a)
     return 0
@@ -10409,7 +10522,8 @@ def _plan_gate_pre_start(a):
                 print(f"bind: plan_gate_pre crashed: {type(e).__name__}: {e}", flush=True)
             except BaseException:                        # noqa: BLE001
                 pass
-            rc = 0 if os.environ.get("OT_PLAN_GATE_PRE") == "warn" else 2
+            import bind_release
+            rc = 0 if os.environ.get("OT_PLAN_GATE_PRE") == "warn" and not bind_release.strict(a.plan) else 2
         finally:
             try:
                 sys.stdout.flush()
@@ -10574,6 +10688,8 @@ def _main(argv=None):
                            help="s81: do not stop the bind on the torn svc words / misaligned svc nodes named in FILE (svc_arrival_check.torn_word_list: "
                                 "one exact word per line; any other one still stops); recorded in "
                                 "bind_report svc_arrival.override + bind_svc_arrival.json (env OT_ALLOW_TORN_WORDS=FILE)")
+            s.add_argument("--release-sha", metavar="SHA256",
+                           help="sha256 of the plan's release file as named at the release (env OT_BIND_RELEASE_SHA); see bind_release.py")
             s.add_argument("--trial", action="store_true",
                            help="a DO_NOT_COUNT bind (env OT_BIND_TRIAL=1), marked in OUT and in its kits: stale landing pads do not stop it "
                                 "(DO_NOT_COUNT_STALE_PADS.json); s81: nor does a torn word of its own slices in a scoped svc bind (DO_NOT_COUNT_TORN_WORDS.json)")
@@ -10606,6 +10722,10 @@ def _main(argv=None):
     if getattr(a, "types", None):
         os.environ["OT_BIND_ONLY_TYPES"] = a.types
     if a.cmd in ("elab", "bind", "all") and getattr(a, "plan", None):
+        if "PYTEST_CURRENT_TEST" not in os.environ or os.environ.get("OT_TEST_BIND_RELEASE") == "1":
+            _rc = _bind_release(a)
+            if _rc:
+                return _rc
         _rc = _tree_precheck(a)    # PRE-SCHEMA-KEYS 11-24: SCHEMA-KEYS / TREE-SOURCES / TREE-FRESH before the elab
         if _rc:
             return _rc

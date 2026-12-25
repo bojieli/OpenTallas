@@ -191,7 +191,43 @@ def unexpanded_child_clock_advisory(clock):
                     coverage[c].get('verdict') == 'NOT RUN' for c in ('tt', 'ff')))
 
 
-def policy_record(corners, policy, hold_blocks=False, setup_continue=0.0):
+def declared_periods(kit):
+    """{clock name: period in ps} of the kit's own plan-declared clocks that do not run at the die period: budget.json clock.edge_clocks
+    (period_mult, e.g. a /6 block clock) and clock.hard_clock_sources (a hard-macro output, multiply_by its source port, e.g. the UCIe PHY
+    lclk).  A declaration may not name the block clock or the IO reference.  No budget.json or no such clock: {} (every clock at the die period)."""
+    import signoff as so
+    path = Path(kit) / 'budget.json'
+    if not path.is_file():
+        return {}
+    clock = json.loads(path.read_text()).get('clock') or {}
+    out = {}
+    def add(name, value):
+        if name in ('clk', 'vclk') or re.fullmatch(r'clk_t\d+', str(name)) or name in out or not math.isfinite(value) or value <= 0:
+            raise ValueError(f'budget.json: invalid declared clock period {name}')
+        out[name] = value
+    for e in clock.get('edge_clocks') or []:
+        add(e['name'], so.PERIOD_PS * float(e.get('period_mult', 1)))
+    for h in clock.get('hard_clock_sources') or []:
+        if h['source_port'] not in out or type(h['multiply_by']) is not int or h['multiply_by'] < 1:
+            raise ValueError(f'budget.json: invalid hard clock source {h.get("name")}')
+        add(h['name'], out[h['source_port']] / h['multiply_by'])
+    return {k: v for k, v in out.items() if abs(v - so.PERIOD_PS) > 1e-6}
+
+
+def period_errors(periods, declared):
+    """Each clock is held to its own period: the die period unless the plan declares another one by name; a declared clock that is missing
+    is an error too."""
+    import signoff as so
+    bad = []
+    for name, value in periods.items():
+        want = declared.get(name)
+        value = float(value)
+        if not math.isfinite(value) or abs(value - (so.PERIOD_PS if want is None else want)) > (1e-6 if want is None else 1e-3):
+            bad.append(f'{name} {value} (plan {so.PERIOD_PS if want is None else want:g})')
+    return bad + [f'{name} missing (plan {want:g})' for name, want in declared.items() if name not in periods]
+
+
+def policy_record(corners, policy, hold_blocks=False, setup_continue=0.0, declared=None):
     """Apply the existing sign-off setup/standard-hold/pair-skew checks only.  A measured hold_ff FAIL is advisory unless
     hold_blocks; a measured setup_tt FAIL no worse than -setup_continue ps is advisory (KW-FIX-16); NOT RUN (standard
     overlay not applied, no FF reference) still stops; only the pre-signoff child ETM metadata case is advisory."""
@@ -200,9 +236,9 @@ def policy_record(corners, policy, hold_blocks=False, setup_continue=0.0):
         x = corners[c]
         if not x.get('done') or x.get('parasitics') != 'global_routing':
             raise ValueError(f'{c.upper()} G2 policy session incomplete or not global-route RC')
-        if not x.get('periods') or any(not math.isfinite(float(v)) or abs(float(v)-so.PERIOD_PS)>1e-6
-                                       for v in x['periods'].values()):
-            raise ValueError(f'{c.upper()} G2 policy clock period differs from 833 ps')
+        bad = period_errors(x.get('periods') or {}, declared or {})
+        if not x.get('periods') or bad:
+            raise ValueError(f'{c.upper()} G2 policy clock period differs from 833 ps or its plan declaration: {"; ".join(bad[:4]) or "no clock"}')
         for key in ('sdc_wns_max', 'std_wns_max', 'std_wns_min'):
             if x.get(key) is None or not math.isfinite(float(x[key])):
                 raise ValueError(f'{c.upper()} G2 {key} NOT RUN/nonfinite')
@@ -484,7 +520,7 @@ def run(kit, stage, netlist=None, execute=subprocess.run):
                 kit / f'postcts_gate_{corner.lower()}.libraries.json', disc,
                 parsed.get('clock_endpoint_masters'), parsed.get('clock_endpoint_mapping_errors'))
             corners[corner.lower()] = parsed
-        result = policy_record(corners, policy, hold_ff_blocks(kit), setup_continue_ps(kit))
+        result = policy_record(corners, policy, hold_ff_blocks(kit), setup_continue_ps(kit), declared_periods(kit))
         try:
             result["frames"] = grt_frames(kit, result, corners)
             fr = result["frames"]
