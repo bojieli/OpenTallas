@@ -106902,3 +106902,4 @@ intel3: ok
   | epyc13 | refused | - | - | epyc13 REFUSED (scratch disk /srv/opentallas-scratch has 72 GB free < floor 80 GB  |
   | epyc14 | 181 GB | 4 (340 GB, oldest 0.1 h) | 185 GB free | new folders ok |
   | intel3 | 398 GB | 0 | 109 GB free | new job folders REFUSED (DRAINING) |
+- 2026-12-24 23:37 PST DIED [QC-REBUILD-3] ot-run otrun-mighty-parakeet-1599870 on mighty-parakeet: rc=78 after 9 s, ended 07:37:47 env=wave+21, log /srv/opentallas-scratch2/claude/QC-REBUILD-3/su_v/place.out, cmd: --mem 30 --threads 16 --hosts epyc13 --strict-host --dir /srv/opentallas-scratch2/claude/QC-REBUILD-3/su_v -- env OT_LANE=QC-REBUILD-B OT_ST | class=RAIL-KILL cause=NOT-RUN no host qualifies (epyc13: scratch disk /srv/opentallas-scratch has 72 GB free < floor 80 GB (the root
