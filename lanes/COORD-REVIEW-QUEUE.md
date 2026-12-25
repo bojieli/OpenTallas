@@ -104669,3 +104669,4 @@ intel3: ok
 - OPS-LANE 16:08 PST trend: intel3 scratch2 156533 MB.
 - 2026-12-24 16:08 PST FLEET-FIX local machine / free 42 GB, back above 40 GB
 - 2026-12-24 16:09 PST 15:14 hourly: signed any plan 653 | current 501 (was 501/501 at 15:05; +152/+0). Types signed: S81 71 + 46t HEAD 5 + 26t QC 68 + 104t KV 81 + 6t HBM 90 + 4t. Deferred kv:3,qc:13,s81:6, retired head:1,kv:23,qc:75,s81:31. VIS-COVERAGE 413/520 (79%); PROBE-PASS HEAD: v 16/23, PROBE-PASS 10; KV: v 48/54, PROBE-PASS 0; QC: v 53/68, PROBE-PASS 2; S81: v 296/375, PROBE-PASS 0; PRE-PASS 6. Same-window AUTOPILOT sign-offs (0): none. Record of delta not identified (counter keeps no per-record diff).
+- 2026-12-24 16:09 PST FLEET-FIX [FLEET-FIX -> COORD] epyc10 watch 00:09Z: MemAvailable 318 GB; containers HEAD merged DRC 0.0 GB (declared 120), pvec137455 0.0 GB (declared 64, class peak 195). No new job over 32 GB on epyc10 (COORD).
