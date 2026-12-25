@@ -106606,3 +106606,4 @@ intel3: ok
 - 2026-12-24 22:40 PST URGENT workstation / (md0p1) below 8 GB free: 7 GB at 06:40Z
 - 2026-12-24 22:40 PST ALERT [FLEET-OPS-R -> COORD] lane quota: S81-LEAF-CLS on epyc9 wrote 33 GB in the last window (quota 150 GB/lane/6 h or 30 GB/1 h burst; alert only, nothing stopped); owner please prune or confirm
 - 2026-12-24 22:41 PST [PLACE-S81-LEAF watch] LIVE
+- 2026-12-24 22:42 PST DISK-RATE epyc9 /srv/opentallas-scratch2: free 119 GB, falling 47 GB/h, floor 50 GB in 1.5 h (state 2, was 1) LSOF+L1 holders: none (>=10 MB) on /srv/opentallas-scratch2 TOP-WRITERS on epyc9 (written last hour): S81-LEAF-CLS 34 GB/h; DRC-TRUTH-POOL 14 GB/h; QC-SLW-PROOF 8 GB/h; private 3 GB/h; QC-TRIM-4 2 GB/h AUTO-RETIRE rc 0: df before: 107G / df after: 107G; deleted 0,  (cron disk_rate.py; read-only)
