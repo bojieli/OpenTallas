@@ -84261,3 +84261,13 @@ intel3: ok
 - OPS-LANE 05:20 PST trend: epyc10 scratch2 116891 MB (floor 50 GB), epyc14 scratch2 255292 MB (floor 150 GB).
 - 2026-12-25 05:22 PST DIED [private] ot-run oth-ubuntu-1956319-1798202619 on outgoing-giraffe: rc=1 after 2365 s, ended 13:22:56, log /srv/opentallas-scratch2/claude/private/QC-SIGN-B/v5slw/par_f1316359/cbx_q10__cl89936551_h/submit.out, cmd: --hosts epyc8 --strict-host --dir /srv/opentallas-scratch2/claude/private/QC-SIGN-B/v5slw/par_f1316359/cbx_q10__cl89936551_h/j --mem 44 --th | class=NO-PATTERN cause=ot-run: io pressure full avg60: epyc8 0.1 %
 - OPS-LANE 05:23 PST trend: intel3 scratch2 153241 MB.
+- 2026-12-25 05:25 PST FLEET disk hourly (scratch2 used%, avail): epyc8 98% 206G; epyc14 97% 234G; epyc9 95% 356G; epyc10 99% 124G; epyc7 99% 148G; intel3 96% 148G;
+# UNIT-FAIL 2026-12-25 05:25:01 (hourly; failed systemd user/system units per live host)
+intel2: count-alarm.service,count-hourly-hub.service,ff-watch.service
+epyc7: oth-ubuntu-1898496-1798203321.scope
+epyc8: ok
+epyc9: ok
+epyc10: oth-ubuntu-3262504-1798203184.scope,oth-ubuntu-4041804-1798198192.scope
+epyc13: ok
+epyc14: oth-ubuntu-393263-1798202877.scope
+intel3: ok
