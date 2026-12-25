@@ -121,7 +121,7 @@ def test_map_external_rows_are_pinned_and_do_not_shadow_existing_rows():
     here = Path(L.__file__).parent / "lef_overrides"
     rows = json.loads((here / "map.json").read_text())
     ext = {k: v for k, v in rows.items() if v.get("external")}
-    assert len(ext) >= 39
+    assert len(ext) >= 28
     for k, v in ext.items():
         assert len(v["sha256"]) == 64 and len(v["md5"]) == 32 and len(v["base_sha256"]) == 64 and v["sha256"] != v["base_sha256"], k
         assert not (here / k).exists(), k
@@ -239,14 +239,17 @@ def test_every_external_row_matches_the_extraction_manifest_so_a_typo_cannot_nev
         assert man[r["sha256"]][3] == r["md5"], f"{k}: md5 differs from the manifest (the loader checks sha256 AND md5)"
 
 
-def test_hcpost_view_is_formed_on_the_plan_native_base_not_the_ref_tile_lef():
-    """ot_dsrom_su_hcpost_lane_pr (S81-LEAF-2 12-19): the first exact view (7dde3e79) was spliced onto the ref_tile 343-pin LEF dc901846, so its
-    receipt said 'detailed export PIN section != base' (PR #286 held it).  The kits bind the plan-native signed_1101 view (6d30752d, 279 pins =
-    the pin set of the counted ODB ae9461d88bbb); on THAT base the splice reports no problem.  The row must name the native base."""
+def test_the_leaf_cores_and_eng_rr_h1_take_their_plan_views_with_cuts():
+    """12-25: the exact views of eight S81 leaf cores left pins without router access (ot_s81sl_leaf__t30: 4 pins, DRT-0073), and the dsdv_eng_rr_h1 view came from
+    an older build (645 pins off the counted database); dsfd_bf_front_roots c0[298] has no access either.  They must not come back: these cores take the plan's view plus cut blockages (core_cuts.tsv)"""
+    import core_view_db as C
     rows = json.loads((Path(L.__file__).parent / "lef_overrides" / "map.json").read_text())
-    r = rows["ot_dsrom_su_hcpost_lane_pr.lef"]
-    assert r["base_sha256"].startswith("6d30752d8cca3bd7") and r["external"] is True
-    assert not r["base_sha256"].startswith("dc901846") and r["sha256"] != "7dde3e79e2e7c4cd8ea12454a1e3f14252ccf5f5cd74f03c1ffa9c9ad5b37c9d"
+    cuts = C.table()
+    for n, base in (("ot_s81sl_ve_m_tpl", "d1253ccf98"), ("ot_s81sl_ve_s_tpl_w1728", "76b41f3caf"), ("ot_s81sl_vn_a_tpl", "7e19992018"), ("ot_s81sl_vn_b_tpl", "866dd8bcfc"),
+                    ("ot_s81sl_vq_tpl", "bcd1a6c6d1"), ("ot_s81sl_vsw_tpl", "9296977acd"), ("ot_s81sl_vs", "95545c1475"), ("ot_dsrom_su_hcpost_lane_pr", "6d30752d8c"),
+                    ("dsdv_eng_rr_h1", "65f0fdaa21"), ("dsfd_bf_front_roots", "70aaf97be0")):
+        assert n + ".lef" not in rows
+        assert [r for (k, s), r in cuts.items() if k == n + ".lef" and s.startswith(base) and r["sha256"] != s], n
 
 
 def test_pg_precheck_keeps_real_advisories_but_not_the_expected_second_select_noise(tmp_path, monkeypatch):

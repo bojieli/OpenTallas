@@ -192,6 +192,7 @@ PUBLIC_RTL_FILE = ('rtl/qwen_sys/static_kv_die_20261017/qkd_kvs_tiles' + ('_hroo
             ('_n32' if os.environ.get('OT_KV_EMB_N32', '0') == '1' else '') +   # KV-EMB4 10-20: kvs_emb u_join NATIVE32=1 (kv_static emb_join)
             ('_pj' if os.environ.get('OT_KV_EMB_PJ', '0') == '1' else '') +   # KV-EMB4 10-20: kvs_emb u_join PIPE_JOIN=1 (+1 word-stream edge)
             ('_ds' if DOMSPLIT else '') + ('_rl' if PC_RLAND else '') + ('_sr' if PC_SRAM else '') +
+            ('_ldx' if os.environ.get('OT_KV_LCAL_LDX', '0') == '1' else '') +   # KV-PC-LDPR 12-25: landing calendar LDX=1 (LD 0..16)
             '.sv')   # KV-DOMSPLIT; KV-PC
 ROPE = os.environ.get('OT_KV_ROPE', '0') == '1'
 ROPE_OVL = os.environ.get('OT_KV_ROPE_OVL','0') == '1'

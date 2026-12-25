@@ -1,0 +1,183 @@
+"""STREET-LEG: a landed lane through a street = leg block -> street (0 cycles, no ring, own clock region) + ring street -> block."""
+import copy
+import re
+
+import pytest
+
+import count_align_bind as CAB
+from clock_landings import Landings, LandingError, network_lane_cycles
+
+STATIONS = 3
+RING_LAT = 2
+
+
+def pin(name, direction, layer="M8"):
+    return dict(name=name, dir=direction, width=1, face="E", window_um=[1, 2], layers=[layer])
+
+
+def plain():
+    """a -> b, count-aligned strap form, no street"""
+    p = dict(
+        partitions=[dict(name="a", type="A", origin_um=[0, 0]), dict(name="b", type="B", origin_um=[20, 0])],
+        partition_types={
+            "A": dict(module="a_mod", outline_um=[10, 10], buses=[pin("fclk_out_x", "out"), pin("cland_fstart_out_x", "out"),
+                                                                    pin("cland_tstart_out", "out")]),
+            "B": dict(module="b_mod", outline_um=[10, 10],
+                      buses=[pin("y", "in"), pin("fclk_in_y", "in"), pin("cland_fstart_in_y", "in"), pin("cland_tstart_in", "in"),
+                             pin("landing_ready_y", "out"), pin("landing_fault_y", "out")],
+                      count_straps=[dict(name="strap_ca_k_y", width=6), dict(name="strap_ca_pad", width=1),
+                                    dict(name="strap_ca_efall", width=1)])},
+        lanes=[dict(id="L", ports=["P"])],
+        ports=[dict(id="P", width=4, kind="data", src=dict(part="a", bus="x"), dst=dict(part="b", bus="y"))],
+        clock=dict(landing_network=dict(data_cycles_per_crossing="count_aligned", count_aligned_cycles={"P": RING_LAT}, edges=[
+            dict(id="cland_clk__P", kind="clock", src=dict(part="a", bus="fclk_out_x"), dst=dict(part="b", bus="fclk_in_y"))])))
+    t = dict(regions=[dict(tag="r0", box_um=[0, 0, 10, 10]), dict(tag="r1", box_um=[20, 0, 30, 10])],
+             ports=[dict(port="P", width=4, src="a", dst="b", src_region="r0", dst_region="r1", lane="L", added_cycles=RING_LAT)],
+             count_aligned=dict(schema="opentallas.count_align_bind.v2", period_ps=833.0, root="r0", pad=0, root_settle_cycles=40,
+                                strap_form=True, ports={"P": dict(K=-2, depth=4, sched_lat=RING_LAT, tree=False)},
+                                start_tree="clock", start_ports={"start:r0->r1": dict(src="r0", dst="r1", src_part="a", dst_part="b")},
+                                regions={"r0": dict(parent=None, tree_port=None, edge_fall=False, pad=0),
+                                         "r1": dict(parent="r0", tree_port="start:r0->r1", edge_fall=False, pad=0)}))
+    return p, t
+
+
+def street():
+    """the same lane with a street of three stations between a and b"""
+    p, t = plain()
+    p["partitions"].append(dict(name="s", type="S", origin_um=[10, 0]))
+    p["partition_types"]["S"] = dict(
+        module="s_mod", outline_um=[10, 10],
+        buses=[pin("fclk_in_ft0_i", "in"), pin("cland_fstart_in_ft0_i", "in"), pin("fclk_out_ft0_o", "out"),
+               pin("cland_fstart_out_ft0_o", "out")],
+        ft_slots=[dict(name="ft0", width=4, stations=STATIONS, regs_um=[[1, 5], [5, 5], [9, 5]])])
+    p["ports"] = [dict(id="P_sr", width=4, kind="data", src=dict(part="a", bus="x"), dst=dict(part="s", bus="ft0_i")),
+                  dict(id="P", width=4, kind="data", src=dict(part="s", bus="ft0_o"), dst=dict(part="b", bus="y"))]
+    p["lanes"][0]["ports"] = ["P_sr", "P"]
+    n = p["clock"]["landing_network"]
+    n["count_aligned_cycles"] = {"P": RING_LAT, "P_sr": 0}
+    n["edges"] = [dict(id="cland_clk__P_sr", kind="clock", src=dict(part="a", bus="fclk_out_x"), dst=dict(part="s", bus="fclk_in_ft0_i")),
+                  dict(id="cland_clk__P", kind="clock", src=dict(part="s", bus="fclk_out_ft0_o"), dst=dict(part="b", bus="fclk_in_y"))]
+    t["regions"].append(dict(tag="rs", box_um=[10, 0, 20, 10]))
+    t["ports"][0].update(src="s", src_region="rs")
+    t["ports"].append(dict(port="P_sr", width=4, src="a", dst="s", src_region="r0", dst_region="rs", lane="L", added_cycles=0,
+                           form="street_leg"))
+    t["count_aligned"]["ports"]["P_sr"] = dict(form="street_leg", sched_lat=0, ring="P", start_stages=STATIONS)
+    return p, t
+
+
+A = ("module a_mod (\n input wire clk,\n output wire [4:0] x\n);\n wire rr_parent, rst_n_t0;\n"
+     " ot_dp_rrelay u_rrl_0 (.clk(clk), .d(rr_parent), .q(rst_n_t0));\n assign x = 0;\nendmodule\n")
+B = ("module b_mod (\n input wire clk,\n input wire [4:0] y // whole bundle\n);\n wire rst_n, rst_n_t0, rr_parent, run;\n"
+     " ot_dp_rgate u_rrl_0 (.clk(clk), .d(rr_parent), .run(run), .q(rst_n_t0));\n wire [4:0] y_q;\n assign y_q = y;\nendmodule\n")
+S = ("module s_mod (\n input wire clk,\n input wire [4:0] ft0_i,\n output wire [4:0] ft0_o\n);\n wire rr_parent, rst_n_t0;\n"
+     " ot_dp_rrelay u_rrl_0 (.clk(clk), .d(rr_parent), .q(rst_n_t0));\n reg [4:0] ft0_0, ft0_1, ft0_2;\n"
+     " always @(posedge clk) begin ft0_0 <= ft0_i; ft0_1 <= ft0_0; ft0_2 <= ft0_1; end\n assign ft0_o = ft0_2;\nendmodule\n")
+BODY = dict(A=A, B=B, S=S)
+
+
+def bound(p, t):
+    c = Landings(p, t)
+    types = [q["type"] for q in p["partitions"]]
+    rtl = {tn: c.type_rtl(tn, BODY[tn]) for tn in types}
+    top = "module die_bound_top (rst_n, clk_core);\n input wire rst_n;\n input wire clk_core;\n" + "".join(
+        f"    {q['type'].lower()}_mod {q['name']} (\n        .clk(clk_core)\n    );\n" for q in p["partitions"]) + "endmodule\n"
+    return c, rtl, c.top_rtl(top)
+
+
+def strap_k(top):
+    n, v = re.search(r"\.strap_ca_k_y\((\d+)'b([01]+)\)", top).groups()
+    v = int(v, 2)
+    return v - (1 << int(n)) if v >> (int(n) - 1) else v
+
+
+def netlist_lane_cycles(rtl, top):
+    """landing cycles of the lane from the bound netlist: ring K (strap) with the start relays the netlist holds, + 1 read register,
+    + origin b - origin a (2 for this start tree: K + 1 + 3 = 2)"""
+    relays = len(re.findall(r"ot_dp_landing_relay u_cland_leg_", rtl.get("S", "")))
+    rings = sum(len(re.findall(r"\bot_dp_clk_landing\w* #", x)) for x in rtl.values())
+    assert rings == 1
+    return strap_k(top) - relays + 1 + 3
+
+
+def test_leg_has_no_ring_and_the_street_passes_clock_and_start():
+    p, t = street()
+    c, rtl, top = bound(p, t)
+    s = rtl["S"]
+    assert "ot_dp_clk_landing" not in s and "ot_dp_landing_origin" not in s and "ot_dp_landing_root" not in s
+    assert "assign fclk_out_ft0_o = clk;" in s and "ft0_0 <= ft0_i" in s          # data captured on the street's own clock
+    assert len(re.findall(r"ot_dp_landing_relay u_cland_leg_ft0_\d+ \(\.clk\(clk\), \.rst_raw_n\(rst_n_t0\)", s)) == STATIONS
+    assert "assign cland_leg_ft0[0] = cland_fstart_in_ft0_i;" in s and "assign cland_fstart_out_ft0_o = cland_leg_ft0[3];" in s
+    assert ".fclk_in_ft0_i(clock_landing_fwd_a__x)" in top and ".cland_fstart_in_ft0_i(clock_landing_start_a__x)" in top
+    assert ".fclk_in_y(clock_landing_fwd_s__ft0_o)" in top and ".cland_fstart_in_y(clock_landing_start_s__ft0_o)" in top
+    m = c.manifest()
+    assert m["implemented"] and m["crossings"] == 1 and m["lane_added_cycles"] == {"L": RING_LAT}
+    assert [v["leg"] for v in m["street_legs"]["legs"]] == ["P_sr"] and len(m["street_legs"]["relays"]["S"]) == STATIONS
+    assert c.land_slots("S")["buses"] == {"cland_fstart_in_ft0_i": {"form": "origin_start", "origin": "u_cland_leg_ft0_0"}}
+
+
+def test_end_blocks_do_not_change():
+    """the sender and the receiver are the same netlist with and without the street; only the K strap on the die moves"""
+    _, r0, top0 = bound(*plain())
+    _, r1, top1 = bound(*street())
+    assert r0["A"] == r1["A"] and r0["B"] == r1["B"]
+    assert strap_k(top1) - strap_k(top0) == STATIONS
+
+
+def test_lane_cycles_of_the_netlist_equal_the_plan():
+    for make in (plain, street):
+        p, t = make()
+        _, rtl, top = bound(p, t)
+        assert netlist_lane_cycles(rtl, top) == RING_LAT == network_lane_cycles(p)["L"]
+
+
+def test_street_joins_no_clock_region_and_no_count_region():
+    p, t = street()
+    c = Landings(p, t)
+    assert (c.region["a"], c.region["s"], c.region["b"]) == ("r0", "rs", "r1")
+    q, u = plain()
+    assert len(t["count_aligned"]["regions"]) == len(u["count_aligned"]["regions"]) == 2
+    assert set(c.ca_part_role) == {"a", "b"} and set(c.strap["instances"]) == {"a", "b"}
+
+
+def test_die_without_legs_is_not_checked():
+    p, t = plain()
+    p["clock"]["landing_network"]["count_aligned_cycles"] = {}      # earlier dies: a difference is the plan gate's matter
+    assert CAB.street_legs(t["count_aligned"], p, t["ports"]) == {}
+    c = Landings(p, t)
+    assert not c.leg_rows and "street_legs" not in c.manifest()
+
+
+def leg(t):
+    return t["count_aligned"]["ports"]["P_sr"]
+
+
+def row(t):
+    return next(r for r in t["ports"] if r["port"] == "P_sr")
+
+
+BAD = {
+    "cycle in the entry": (lambda p, t: leg(t).update(sched_lat=1), "sched_lat 1, must be 0"),
+    "cycle in the row": (lambda p, t: row(t).update(added_cycles=1), "added_cycles 1, must be 0"),
+    "cycle in the plan": (lambda p, t: p["clock"]["landing_network"]["count_aligned_cycles"].update(P_sr=1), "plan prices it with 1"),
+    "ring fields": (lambda p, t: leg(t).update(K=0, depth=4), "ring fields"),
+    "entry missing": (lambda p, t: t["count_aligned"]["ports"].pop("P_sr"), "without a row in count_aligned.ports"),
+    "row missing": (lambda p, t: t["ports"].remove(row(t)), r"without a row in ports\[\]"),
+    "both missing": (lambda p, t: (t["count_aligned"]["ports"].pop("P_sr"), t["ports"].remove(row(t))), "without a row"),
+    "plan entry missing": (lambda p, t: p["clock"]["landing_network"]["count_aligned_cycles"].pop("P_sr"), "without a plan"),
+    "not marked": (lambda p, t: (leg(t).pop("form"), row(t).pop("form")), "not marked"),
+    "no ring behind": (lambda p, t: (t["count_aligned"]["ports"].pop("P"), t["ports"].pop(0),
+                                     p["clock"]["landing_network"]["count_aligned_cycles"].pop("P")), "exactly one landed ring"),
+    "wrong ring named": (lambda p, t: leg(t).update(ring="Q"), "names ring"),
+    "start count": (lambda p, t: leg(t).update(start_stages=STATIONS - 1), "start_stages 2 != 3"),
+    "street as origin": (lambda p, t: t["count_aligned"].update(parts=dict(s=dict(region="rs", role="origin"))), "no count origin"),
+}
+
+
+@pytest.mark.parametrize("case", sorted(BAD))
+def test_wrong_rows_stop(case):
+    change, text = BAD[case]
+    p, t = street()
+    Landings(copy.deepcopy(p), copy.deepcopy(t))
+    change(p, t)
+    with pytest.raises((LandingError, CAB.BindError), match=text):
+        Landings(p, t)

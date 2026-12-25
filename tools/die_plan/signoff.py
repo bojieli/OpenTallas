@@ -5719,6 +5719,22 @@ def notreal_masters(rec):
     return sorted(n for n in found if not any(m != n and m.startswith(n) for m in found))
 
 
+def carry_do_not_count(report, rec):
+    """COUNT 12-25: a kit with DO_NOT_COUNT_PLAN_ERRORS passes its markers on to a report folder outside the kit, where the export and the
+    counter look.  -> True when the kit is marked.  Only that marker counts: a lone DO_NOT_COUNT in a kit keeps its old meaning."""
+    kit = (rec.get("inputs") or {}).get("kit")
+    if not kit or not (Path(kit) / "DO_NOT_COUNT_PLAN_ERRORS").is_file():
+        return False
+    for name in ("DO_NOT_COUNT_PLAN_ERRORS", "DO_NOT_COUNT"):
+        src, dst = Path(kit) / name, Path(report) / name
+        if src.is_file() and not dst.exists():
+            try:
+                dst.write_text(src.read_text(errors="replace"))
+            except OSError as exc:
+                print(f"DO_NOT_COUNT marker not copied to {dst}: {exc}")
+    return True
+
+
 def auto_export_enqueue(signoff, rec):
     """AUTO-EXPORT-1118 (OWNER r711): an R-MINIMAL SIGNED record is spooled for the hub export to AGIdock + rtx-pro
     (tools/autopilot/auto_export.py drain).  Inline, not a bundle import, so every kit copy of signoff.py carries it.
@@ -5727,6 +5743,8 @@ def auto_export_enqueue(signoff, rec):
     from archive discovery, except the Codex private-canary marker of a database lifted in lanes/CODEX-DNC-LIFT.tsv
     (codex_lift.py). OT_EXPORT_DIE / OT_EXPORT_ELEMENT / OT_EXPORT_KIND are INDEX hints."""
     try:
+        if carry_do_not_count(Path(signoff).parent, rec):       # marked kit: never spooled, also when the report lies outside the kit
+            return None
         if notreal_masters(rec):          # NOTREAL-GATE 12-22: placeholder masters in the database: never spooled, whatever the verdict says
             return None
         # COUNT-11 12-03: a record whose only open item is the counter-gated merged-GDS DRC is spooled too (auto_export judges it again);
