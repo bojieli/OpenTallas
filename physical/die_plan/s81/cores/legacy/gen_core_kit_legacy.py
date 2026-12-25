@@ -1125,15 +1125,20 @@ def write_lec_options(kd, rec, mod, modern):
     {"superset_vec": bool} -> KIT/lec_options.json, the same file and schema gen_phys type kits write.  lec_async.sh
     (start / watch / identity) and legacy_gate.py lec read it, so OT_LEC_SUPERSET_VEC no longer depends on who
     launched the kit (bksel P pk2: EQUIVALENT with it, UNPROVEN 204 o_line points without).  The proof receipts still
-    gate it (lec.py superset_vec.all_shown).  No opt-in: no file (a regenerated kit drops a stale one)."""
+    gate it (lec.py superset_vec.all_shown).  No opt-in: no file (a regenerated kit drops a stale one).
+    "gold_frontend": "verilog" | "slang" = the reader of the RTL side (legacy_gate.py passes it to lec.py); without it
+    lec.py takes the reader that synthesis did not use.  The same reader on both sides cannot see a misread RTL."""
     opts = rec.get("lec", {})
-    if not isinstance(opts, dict) or set(opts) - {"superset_vec"} or any(type(v) is not bool for v in opts.values()):
-        raise SystemExit(f"{mod}: recipe lec accepts only boolean superset_vec")
+    if (not isinstance(opts, dict) or set(opts) - {"superset_vec", "gold_frontend"}
+            or type(opts.get("superset_vec", False)) is not bool
+            or opts.get("gold_frontend", "slang") not in ("verilog", "slang")):
+        raise SystemExit(f"{mod}: recipe lec accepts only boolean superset_vec and gold_frontend verilog | slang")
     path = Path(kd) / "lec_options.json"
-    if opts.get("superset_vec", False):
+    keep = {k: v for k, v in opts.items() if v is not False}
+    if keep:
         if not modern:
-            raise SystemExit(f"{mod}: recipe lec.superset_vec needs the modern kit (lec.py + lec_async.sh)")
-        path.write_text(json.dumps(dict(superset_vec=True), sort_keys=True) + "\n")
+            raise SystemExit(f"{mod}: recipe lec.{sorted(keep)[0]} needs the modern kit (lec.py + lec_async.sh)")
+        path.write_text(json.dumps(keep, sort_keys=True) + "\n")
     elif path.exists():
         path.unlink()
 

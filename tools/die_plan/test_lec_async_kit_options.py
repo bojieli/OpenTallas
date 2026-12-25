@@ -51,3 +51,19 @@ def test_invalid_options_refused(tmp_path):
     k = _kit(tmp_path, {"superset_vec": 1, "x": True})
     r = _identity(k)
     assert r.returncode == 11 and "lec_options.json invalid" in r.stderr
+
+
+def test_gold_frontend_accepted_and_in_the_identity(tmp_path):
+    k = _kit(tmp_path)
+    before = _identity(k)
+    (k / "lec_options.json").write_text(json.dumps({"gold_frontend": "verilog"}))
+    r = _identity(k)
+    assert r.returncode == 0 and r.stdout != before.stdout
+    assert _identity(k, OT_LEC_SUPERSET_VEC="1").returncode == 0  # no superset_vec record: the shell decides as before
+
+
+def test_gold_frontend_bad_value_and_empty_file_refused(tmp_path):
+    k = _kit(tmp_path, {"gold_frontend": "yosys"})
+    assert _identity(k).returncode == 11
+    (k / "lec_options.json").write_text("{}")
+    assert _identity(k).returncode == 11
