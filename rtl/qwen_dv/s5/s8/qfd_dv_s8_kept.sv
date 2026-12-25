@@ -6,15 +6,24 @@
 
 // ---- RP1 write select: one kept arm copy + AND3 per <=12-bit vtw mux chunk.
 (* keep_hierarchy = "yes" *)
-module qfd_s8k_rp_wbit (input wire ck, rst, d, c519, c518, output wire w);
+module qfd_s8k_rp_wbit #(parameter integer REG=0) (input wire ck, rst, d, c519, c518, output wire w);
     (* keep = 1 *) reg arm;
     always @(posedge ck or negedge rst) if (!rst) arm <= 1'b0; else arm <= d;
-    assign w = arm & c519 & c518;
+    // REG=1: the select is delayed one edge by registering the three AND3 inputs (arm, c519, c518) at the AND3, so the
+    // fan-out tree of c519/c518 ends in a flop and the AND3 output has a full cycle (same value as REG=0 delayed 1).
+    generate if (REG) begin : g_r
+        (* keep = 1 *) reg arm_d, c519_d, c518_d;
+        always @(posedge ck or negedge rst) if (!rst) begin arm_d <= 1'b0; c519_d <= 1'b0; c518_d <= 1'b0; end
+            else begin arm_d <= arm; c519_d <= c519; c518_d <= c518; end
+        assign w = arm_d & c519_d & c518_d;
+    end else begin : g_n
+        assign w = arm & c519 & c518;
+    end endgenerate
 endmodule
 
 // N <= 24 arm copies with their own reset synchroniser (identical to rp1 u_rl: same rst_n, same 2-flop edge).
 (* keep_hierarchy = "yes" *)
-module qfd_s8k_rp_wgrp #(parameter integer N = 24) (
+module qfd_s8k_rp_wgrp #(parameter integer N = 24, parameter integer REG = 0) (
     input wire ck, rst_n, c_rpa, w_m, k7, arm_m,
     input wire [N-1:0] c519, c518,
     output wire [N-1:0] w
@@ -24,7 +33,7 @@ module qfd_s8k_rp_wgrp #(parameter integer N = 24) (
     // == master rp_arm next state: if(c_rpa)1 else if(rp_w && rp_k==7)0 else hold
     wire nx = c_rpa | (arm_m & ~(w_m & k7));
     generate for (genvar c = 0; c < N; c = c + 1) begin : g_b
-        (* keep_hierarchy = "yes" *) qfd_s8k_rp_wbit u_b (.ck(ck), .rst(rst), .d(nx), .c519(c519[c]), .c518(c518[c]), .w(w[c]));
+        (* keep_hierarchy = "yes" *) qfd_s8k_rp_wbit #(.REG(REG)) u_b (.ck(ck), .rst(rst), .d(nx), .c519(c519[c]), .c518(c518[c]), .w(w[c]));
     end endgenerate
 endmodule
 

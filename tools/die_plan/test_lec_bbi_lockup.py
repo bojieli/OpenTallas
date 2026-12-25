@@ -81,6 +81,8 @@ def _kit(tmp_path, name, rtl_latch=False, mut=False):
         "export VERILOG_FILES = /work/rtl/lec_bbi_t.sv\nexport VERILOG_INCLUDE_DIRS = /work/rtl\n"
         "export VERILOG_DEFINES = -DSYNTHESIS\nexport SYNTH_HDL_FRONTEND = slang\n"
         "export ADDITIONAL_LIBS = /work/macros/kid_tt.lib\n")
+    # FLOP-ATTR-1: the gate-only lockup latches are declared by the kit (undeclared = NOT EQUIVALENT)
+    (k / "lec_inserted_cells.json").write_text(json.dumps(dict(lockup_latch=2, reason="test fixture lockup latches")))
     return k
 
 
