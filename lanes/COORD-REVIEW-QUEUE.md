@@ -85823,3 +85823,4 @@ intel3: oth-ubuntu-3542211-1798214467.scope
 - 2026-12-25 11:44 PST DIED [SVC-LO-C] ot-run oth-ubuntu-1550115-1798227846 on loved-redfish: rc=3 after 30 s, ended 19:44:22, log /srv/opentallas-scratch2/claude/SVC-LO-C/dry/dry2.log, cmd: --mem 16 --threads 2 --hosts epyc7 --strict-host --dir /srv/opentallas-scratch2/claude/SVC-LO-C/dry/job2 -- bash /srv/opentallas-scratch2/cl | class=SETUP cause=cp: cannot create regular file '/srv/opentallas-scratch2/claude/SVC-LO-C/dry/gentree/./tools/yosys_pin.sh': Pe
 - 2026-12-25 11:45 PST ALERT [AUTO-CLEAN -> FLEET-OPS-R, COORD] intel2: the cleanup timer has not completed a pass for 218 min (limit 90 min): check `systemctl --user status ot-auto-clean.timer` on intel2
 - OPS-LANE 11:45 PST trend: intel3 scratch2 148171 MB.
+- OPS-LANE 11:45 PST trend: epyc10 scratch2 86836 MB (floor 50 GB), epyc14 scratch2 96329 MB (floor 150 GB).
