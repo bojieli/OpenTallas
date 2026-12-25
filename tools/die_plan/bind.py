@@ -7875,12 +7875,23 @@ def cmd_bind(a):
     _fresh_write_text(out / "bus_groups.json", json.dumps(bg, indent=0))
     # SVC-SCHED/GATE: the static svc score exchange needs every node's operands in the same cycle on the BOUND lanes.
     # The bind only records (it never fails here); row_gate.py / publish_apply.py block svc-touching events on it.
+    svc_arrival_stop = []
     if raw["die"]["name"] == "s81":
+        _scoped = bool(only_types_requested())       # OT_BIND_ONLY_TYPES / --types: scoped unit bind
         try:
             import svc_arrival_check as SAC
-            rep["svc_arrival"] = SAC.bind_check(out, B.base, plan_read_sha)
-        except Exception as exc:  # noqa: BLE001 - no record = the gate refuses svc-touching rows; other rows are unaffected
-            rep["svc_arrival"] = dict(verdict="UNDETERMINED", error=f"{type(exc).__name__}: {exc}"[:300])
+            _dec = SAC.bind_decision(out, B.base, plan_read_sha, allow=True if getattr(a, "allow_torn_words", False) else None, scoped=_scoped)
+        except Exception as exc:  # noqa: BLE001 - the check itself could not be loaded: loud, stops a full bind
+            _dec = dict(summary=dict(verdict="UNDETERMINED", error=f"{type(exc).__name__}: {exc}"[:300], scoped=_scoped),
+                        logs=[f"bind: SVC-ARRIVAL CHECK RAISED: {type(exc).__name__}: {exc}"[:400]],
+                        stop=[] if _scoped else [f"SVC_ARRIVAL_CHECK_RAISED {type(exc).__name__}: {exc}"[:400]])
+        rep["svc_arrival"] = _dec["summary"]
+        for _ln in _dec["logs"]:
+            print(_ln, flush=True)
+        if _dec["stop"]:   # SVC-ARRIVAL-STOP: full binds stop (rc 1, bind_report errors); scoped binds only record
+            svc_arrival_stop = list(_dec["stop"])
+            B.errors.extend(f"SVC_ARRIVAL_STOP {ln}" for ln in svc_arrival_stop)
+            rep["errors"], rep["n_errors"] = B.errors[:2000], len(B.errors)
         print(f"bind: svc arrival {rep['svc_arrival']}", flush=True)
     # LOCAL-RESET-RAW-1: landing_local_resets raw names re-picked on this bind's relay set (clock_landings._local_resets); the plan
     # write-back is local_reset_writeback.py PLAN bind_local_reset_rederived.json OUT.  No re-pick = no file.
@@ -7985,7 +7996,9 @@ def cmd_bind(a):
     for e in B.errors[:30]:
         print("  ", e)
     rider_error = bool(B.pc and B.pc.riders and any(e.startswith("PLAN_RIDER_") for e in B.errors))
-    return 1 if rider_error or (B.errors and a.strict) else 0
+    if svc_arrival_stop:
+        print("bind: STOP svc arrival (override: --allow-torn-words or OT_ALLOW_TORN_WORDS=1):\n  " + "\n  ".join(svc_arrival_stop), flush=True)
+    return 1 if rider_error or svc_arrival_stop or (B.errors and a.strict) else 0
 
 
 UNNORMALIZED_MARKS = ("fixed_cycles must equal", "native stations exceed priced lane depth")
@@ -10137,6 +10150,9 @@ def _main(argv=None):
         s.add_argument("--allow-external-paths", action="store_true",
                        help="diagnostic only: do not fail on absolute / out-of-repository paths in an in-repo manifest")
         if n == "bind":
+            s.add_argument("--allow-torn-words", action="store_true",
+                           help="s81: do not stop the bind on torn svc words / misaligned svc nodes (svc_arrival_check); recorded in "
+                                "bind_report svc_arrival.override + bind_svc_arrival.json (env OT_ALLOW_TORN_WORDS=1)")
             s.add_argument("--omit-sink-sidecar", action="store_true",
                            help="strict scoped placement only: omit whole-die bind_sinks.json; "
                                 "omit this flag for verify, type_split or transport consumers")
