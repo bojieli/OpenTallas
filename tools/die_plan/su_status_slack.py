@@ -83,7 +83,11 @@ def check(rtl, depths):
 if __name__ == "__main__":
     rtl = open(sys.argv[1]).read()
     dep = dict(a.split("=") for a in sys.argv[2:])
-    e = check(rtl, {k: int(v) for k, v in dep.items()})
+    try:
+        e = check(rtl, {k: int(v) for k, v in dep.items()})
+    except ValueError as x:                 # an l_retire connection it cannot read is never a pass: say so and stop (exit 2)
+        print(f"STATUS-SLACK NOT-CHECKED {sys.argv[1]}: {x}")
+        sys.exit(2)
     for x in e:
         print(x)
     print(f"max_busy_depth={max_busy_depth(rtl)} pads={sorted(set(retire_pad_depths(rtl).values()))}")

@@ -112,3 +112,17 @@ def test_mutants_turn_red():
     assert m["retire_pad_depths"](_rtl(dly_d=2)) and True
     with pytest.raises(ValueError):
         S.retire_pad_depths(_rtl(dly_d=2))
+
+
+def test_command_line_says_not_checked_when_it_cannot_read_the_pads(tmp_path):
+    import subprocess
+    def run(text):
+        f = tmp_path / "x.sv"
+        f.write_text(text)
+        return subprocess.run([sys.executable, S.__file__, str(f), "rf=2", "rb=2"], capture_output=True, text=True)
+    r = run(_rtl())
+    assert r.returncode == 0 and "NOT-CHECKED" not in r.stdout
+    for bad in ("module m; endmodule", "    u (.l_retire(foo ? a : b), .c(d));", _strap(bank=False)):
+        r = run(bad)
+        assert r.returncode == 2 and r.stdout.startswith("STATUS-SLACK NOT-CHECKED "), r
+        assert "max_busy_depth" not in r.stdout
