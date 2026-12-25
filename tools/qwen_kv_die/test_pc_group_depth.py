@@ -190,6 +190,20 @@ def test_ld_is_core_plus_go_plus_back(tmp_path, monkeypatch):
     assert P.plan_pc_group_extra(plan) == 3 and set(P.plan_pc_group_pads(plan).values()) == {2}
 
 
+def test_ld_reaches_landing_word_3(tmp_path, monkeypatch):
+    """the counted LD is what the boot image carries: landing word 3 = LD << 4 | RC of every one of the 32 groups"""
+    try:
+        ages = json.loads((P.ROOT / P.AGES).read_text())
+    except FileNotFoundError as e:
+        pytest.skip(f'compile inputs not checked out: {e}')
+    setup(tmp_path, monkeypatch, dict(kv3_pc_a=ty(3, 3, 16), kv3_pc_b=ty(2, 1)))
+    want = P.plan_pc_group_ld()
+    assert set(want.values()) == {10, 7}
+    pr = P.profile('die', ages)
+    group = P.compile_all(pr, 0x0b0b, None)['groups']
+    assert {g: v['landing_words'][3] for g, v in group.items()} == {g: (ld << 4) | pr['rc'] for g, ld in want.items()}
+
+
 def test_declared_rows_do_not_set_the_depth(tmp_path, monkeypatch):
     rows = [dict(inst=f'kvpc{q}', port='i_grp', side='sink', D=2) for q in range(4)]
     plan = setup(tmp_path, monkeypatch, dict(kv3_pc_a=ty(3, 3, 16)), rows=rows)
