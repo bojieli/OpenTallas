@@ -173,6 +173,9 @@ def _gen_kit(tmp_path, monkeypatch, lef_text, reconcile=False):
         P.types["fa"]["clock_pin_reconcile"] = {MASTER: str(PINS)}
     monkeypatch.setattr(gen_phys, "type_macros",
                         lambda P_, tn, root=None: [("u_r0.u_s1", MASTER, str(f), str(lib), 10.0, 20.0, "R0")])
+    import core_view_db             # the made-up view bears the name of a core with proven views: these tests are about the staging before that check
+    monkeypatch.setattr(core_view_db, "table", lambda path=None: {})
+    monkeypatch.setattr(core_view_db, "wrong_views", lambda path=None: {})
     return gen_phys.write_type_kit(P, "fa", tmp_path / "out", [], root=tmp_path)
 
 
