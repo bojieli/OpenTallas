@@ -73,7 +73,7 @@ endmodule
 // without its register, 3 the load word's half select not delayed with the word, 4 the sender of core 5 one edge late,
 // 5 the sender of core 5 missing (same function: only the register count shows it), 6 / 7 (BD > 0) core 5 takes the
 // operands / the load controls one stage early, 8 (BD > 0) core 5 has one stage less for everything, 9 the operands of
-// branch 1 (cores with mask bit 1) one edge late.
+// branch 1 (cores with mask bit 1) one edge late, 10 the output mask of the reset entry missing.
 `ifndef OT_SVC_CORE_COPY_MUT
 `define OT_SVC_CORE_COPY_MUT 0
 `endif
@@ -236,7 +236,11 @@ module ot_s81c_attn_tile_hc_h8_rt2 #(parameter integer PAIR = 0) (
   ot_s81c_attn_hcore u_c(.clk(clk),.rst_n(rq[g]),.gid(8'(g)),.ld_v(sv[g]),.ld_mode(sm[g]),.ld_bank(sb[3*g+:3]),.ld_grp(xg[8*g+:8]),.ld_w(sw[544*g+:512]),.ld_wp(wp),.ld_w2v(x2[g]),.iv(yv[g]),.ibank(yb[3*g+:3]),.ib(yi[576*g+:576]),.ov(hv[g]),.oy(oy[32*g+:32]),.oflt(hf[g]));
  end
  reg[BD:0]af_q;always@(posedge clk)af_q<=(BD+1)'({af_q,af});   // the sequencer runs 1 + BD edges early: same fault cycle
- assign ov=hv[0];assign oflt=hf|{8{af_q[BD]}};
+ // The reset walks the list with the data, so the cores enter it BD + 1 edges after rst_n falls.  Until then their valid
+ // and fault bits are masked here (rst_n itself, then live for BD + 2 edges): both outputs behave as with rst_n at the cores.
+ reg[BD:0]rl;reg live;always@(posedge clk)begin rl<=(BD+1)'({rl,rst_n});live<=&{rl,rst_n};end
+ wire cut=(MUT==10)?1'b1:(rst_n&live);
+ assign ov=hv[0]&cut;assign oflt=(hf&{8{cut}})|{8{af_q[BD]&((MUT==10)|live)}};
 `else
  // PAIR 5: five per-core input stages, placed along the source-to-core path.
  // All input lanes and the local reset move together; outputs leave five edges later.

@@ -108,7 +108,7 @@ def build(a, srx, mut, nkv, np_, ref=False):
         if src.count(old) != 1:
             sys.exit("--tile-mut: the sender gate text is not in ot_s81c_attn_h8_rt2.sv exactly once")
         (a.work / "h8_rt2_tcm.sv").write_text(src.replace(old, "(PAIR>=2&&p==3)"))
-    cmd = ["verilator", "--cc", "--exe", "--build", "-j", "24", "-O2", "-Wno-fatal", "-Wno-WIDTH", "-Wno-UNUSED",
+    cmd = ["verilator", "--cc", "--exe", "--build", "-j", str(a.cpus), "-O2", "-Wno-fatal", "-Wno-WIDTH", "-Wno-UNUSED",
            "-Wno-BLKSEQ", "-Wno-MULTIDRIVEN", "--top-module", "tb_hdc_v41x_attn", "--prefix", "Vtb", "-Mdir",
            f"/work/out/obj_{tag}", "+define+OT_ATTN_SETCHECK",
            *(["+define+SRX_DUT_S81", "+define+OT_SVC_MERGE_H4"] if a.dut == "s81" else []),
@@ -125,7 +125,7 @@ def build(a, srx, mut, nkv, np_, ref=False):
            *["/work/out/h8_rt2_tcm.sv" if (a.tile_core and a.tile_mut and not ref and f.endswith("ot_s81c_attn_h8_rt2.sv")) else f"{r}/{f}" for f in files],
            f"{r}/rtl/dsrom_sys/s81_dv/svc_rs/test/tb_svc_srx_attn.sv", f"{r}/rtl/test/hdc_v41_harness.cpp",
            "--x-assign", "fast", "--x-initial", "fast", "--output-split", "20000", "-fno-inline", "-MAKEFLAGS", "OPT_FAST=-O1"]
-    dk = ["docker", "run", "--rm", "--memory", "32g", "--cpus", "24", "-u", f"{os.getuid()}:{os.getgid()}",
+    dk = ["docker", "run", "--rm", "--memory", "32g", "--cpus", str(a.cpus), "-u", f"{os.getuid()}:{os.getgid()}",
           "-v", f"{a.root}:/work/root:ro", "-v", f"{a.work}:/work/out", "-e", "HOME=/work/out", "-e", "CCACHE_DISABLE=1", "--entrypoint", "bash", a.image, "-c",
           " ".join(shlex.quote(x) for x in cmd) + f" > /work/out/build_{tag}.log 2>&1; echo $? > /work/out/build_{tag}.rc"]
     subprocess.run(dk, check=False)
@@ -192,7 +192,7 @@ def main():
     ap.add_argument("--tile-mut", action="store_true", help="with --tile-core: negative control, core 3 never loaded; the run must report FAIL")
     ap.add_argument("--srxa", type=lambda x: int(x, 0), default=0, help="DUT only (--dut s81 --bcast): SVC-LO-STG per-tile taps, 4 bits per tile as one integer (4951 = 0x1357: tiles 0..3 take stages 7, 5, 3, 1); zero added cycles")
     ap.add_argument("--xsx", type=int, default=0, help="with --ref-current: engine XSX (extra tile output stages of the service stage set) on both sides")
-    ap.add_argument("--core-copy", type=int, default=-1, choices=range(-1, 10), help="with --srxa: the DUT gets +define+OT_SVC_CORE_COPY (register stages between the relay trunk and the cores, 0 cycles); 1..4, 6..9 = its negative controls, the run must report FAIL (5 changes no cycle)")
+    ap.add_argument("--core-copy", type=int, default=-1, choices=range(-1, 11), help="with --srxa: the DUT gets +define+OT_SVC_CORE_COPY (register stages between the relay trunk and the cores, 0 cycles); 1..4, 6..10 = its negative controls, the run must report FAIL (5 changes no cycle)")
     ap.add_argument("--cc-w", type=int, default=0, help="with --core-copy: OT_SVC_CC_W, the stage list, e.g. 44442")
     ap.add_argument("--cc-mask", type=int, default=240, help="with --core-copy: OT_SVC_CC_MASK, 240 or 204")
     ap.add_argument("--srxb", type=lambda x: int(x, 0), default=0, help="with --srxa: OT_SVC_SRXB, 4 bits per tile added to the SRXA digit (DUT only); --mut 9 = the output wait ignores it")
@@ -200,6 +200,7 @@ def main():
     ap.add_argument("--bub", type=int, default=0, help="percent random bubbles on every input stream (bench BUB), reference and DUT alike")
     ap.add_argument("--resets", default="", help="with --ref-current: reset scenarios separated by ';', each a comma list of fraction:cycles-low pairs of the reference's no-reset run length, e.g. '0.37:64,0.61:9;0.5:1' (the bench restarts from job 0 after each reset); every scenario runs after the plain pass and must lock-step too")
     ap.add_argument("--golden", action="store_true", help="vectors with expected values of the golden model (tools/rtl_hdc_v41x_attn_campaign.py): the bench value checker must report 0 errors on the reference and the DUT; needs numpy")
+    ap.add_argument("--cpus", type=int, default=24, help="threads per build")
     ap.add_argument("--image", default="verilator/verilator:v5.032")
     ap.add_argument("--analyze-only", action="store_true", help="read existing build/run logs without executing tools; requires a fresh --report")
     ap.add_argument("--report", type=Path, help="new report filename under --work (default lockstep.json)")
