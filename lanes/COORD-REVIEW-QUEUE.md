@@ -104877,3 +104877,9 @@ intel3: ok
   kv512 W4: still no 'Completing' line in iteration 0 at 00:35Z (44 min).
 - 2026-12-24 16:36 PST DISK-CANARY ALERT (FLEET-FIX, epyc7 watch): epyc13 256 MB dsync median of three samples = 275.941938492 s (samples 287.718997441,275.941938492,221.535770896, io PSI avg10/avg60 31.49 30.20) at 00:23Z (limit 20 s): big starts wait on epyc13 until it is under 20 s; no job stopped.
 - 2026-12-24 16:36 PST DIED [DRC-TRUTH-POOL] ot-run oth-ubuntu-3137581-1798151638 on tolerant-swine: rc=1 after 7358 s, ended 16:36:32, log /srv/opentallas-scratch2/claude/DRC-TRUTH-POOL/slw_su_l0__cl1a1c1f8f-779aec274dbf/run.log, cmd: --mem 40 --threads 8 --hosts intel2 --dir /srv/opentallas-scratch2/claude/DRC-TRUTH-POOL/slw_su_l0__cl1a1c1f8f-779aec274dbf -- env OT_DRC_TR | class=DESIGN-FAIL cause=OT-RUN-EVIDENCE ./run.log: DRC_TRUTH markers 1298 class_a 1017 class_b 0 class_l 14 real 2 odb 779aec274dbf | evidence=./run.log: ot-run: localhost admits 141 GB (avail 415, reserve 0, fresh 0, peak 15.2, headroom 0, waiters 0/0 GB, oldest 0.0 h) load 127/112 running 27 disk 169 GB ./run.log: ot-run: io pressure full avg60: localhost 0.0 % ./run.log: ot-run: -> localhost (will queue: admits 141 GB < 40 GB) ./run.log
+- 2026-12-24 16:36 PST FLEET-FIX 30-min disk line 00:36:34Z (epyc7/8 DISK-3, epyc14 DISK-2)
+  epyc9 ? GB free, change n/a GB, top writer: no process >1 MB/min (container/overlay writes not per pid)
+  epyc10 ? GB free, change n/a GB, top writer: no process >1 MB/min (container/overlay writes not per pid)
+  epyc13 ? GB free, change n/a GB, top writer: no process >1 MB/min (container/overlay writes not per pid)
+  intel2 ? GB free, change n/a GB, top writer: no process >1 MB/min (container/overlay writes not per pid)
+  intel3 ? GB free, change n/a GB, top writer: no process >1 MB/min (container/overlay writes not per pid)
