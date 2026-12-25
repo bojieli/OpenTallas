@@ -2823,7 +2823,8 @@ def newest_green(cur, full, root=None, hold=None):
 
 # ---------------------------------------------------------------- RT/rt-hold: a hold on promotion (COORD 12-24)
 # `follow` (a timer, cannot read messages) promoted rt/current to a main COORD had asked, by message only, not to promote.  RT/rt-hold lines:
-# `sha<TAB>until<TAB>reason<TAB>set_by`; '#' and blank lines ignored; sha = 12 hex or `*` (everything); until = YYYY-MM-DD (holds through that UTC day) or YYYY-MM-DDTHH:MMZ.
+# `sha<TAB>until<TAB>reason<TAB>set_by`; '#' and blank lines ignored; sha = 12 hex or `*` (everything); until = YYYY-MM-DD (holds through that UTC day) or YYYY-MM-DDTHH:MMZ,
+# or `release` (12-25: no end date; only `hold rm` ends it).
 # A line matches the candidate main when sha12(candidate) == sha, or the held sha is an ancestor of the candidate and not already in rt/current (everything later that contains it).
 HOLD_LOG_EVERY_S = 3600
 HOLD_ERR_BY = "ot-tools-sync"
@@ -2834,12 +2835,14 @@ def hold_file():
 
 
 def _hold_until(txt):
+    if txt == "release":
+        return float("inf")
     for fmt, add in (("%Y-%m-%dT%H:%MZ", 0), ("%Y-%m-%d", 86400)):
         try:
             return calendar.timegm(time.strptime(txt, fmt)) + add
         except ValueError:
             pass
-    raise ValueError(f"until {txt!r} is not YYYY-MM-DD or YYYY-MM-DDTHH:MMZ")
+    raise ValueError(f"until {txt!r} is not YYYY-MM-DD, YYYY-MM-DDTHH:MMZ or release")
 
 
 def hold_lines(path=None, now=None):
@@ -2891,21 +2894,38 @@ def hold_match(full, cur_full="", lines=None, ancestor=None, resolve=None):
     return None
 
 
-def hold_log_once(full, h, cur, now_ts=None):
-    """the HOLD line, once per candidate and hold line per hour (state RT/.rt-hold-logged.json)"""
+def hold_spent(cur_full, lines=None, ancestor=None, resolve=None):
+    """-> the unexpired hold lines whose commit rt/current already contains: they hold nothing any more (12-25: a hold was spent by another promoter, unseen,
+    and the next follow promoted an untested main)"""
+    ancestor = ancestor or _is_ancestor
+    resolve = resolve or (lambda s: git("rev-parse", f"{s}^{{commit}}").strip())
+    out = []
+    for h in (hold_lines() if lines is None else lines) if cur_full else ():
+        try:
+            if h[0] != "*" and ancestor(resolve(h[0]), cur_full):
+                out.append(h)
+        except Exception:                                  # noqa: BLE001 - a sha this clone does not know is not in rt/current
+            continue
+    return out
+
+
+def _current_full():
+    try:
+        return git("rev-parse", f"{current()}^{{commit}}").strip() if current() else ""
+    except Exception:                                      # noqa: BLE001 - no clone or an unknown current: nothing can be said about spent lines
+        return ""
+
+
+def hold_log_mark(key, now_ts=None):
+    """True when `key` was not logged within the last hour (state RT/.rt-hold-logged.json)"""
     now_ts = time.time() if now_ts is None else now_ts
     sf = RT / ".rt-hold-logged.json"
-    key = f"{sha12(full)}:{h[0]}"
     try:
         st = json.loads(sf.read_text())
     except (OSError, ValueError):
         st = {}
     if key in st and now_ts - st[key] < HOLD_LOG_EVERY_S:
         return False
-    if h[3] == HOLD_ERR_BY and h[1] == "unreadable":
-        log(f"follow: {h[2]}; no promotion; rt/current stays {cur or '-'}")
-    else:
-        log(f"follow: HOLD {sha12(full)} {h[2]} (set by {h[3]} until {h[1]}); rt/current stays {cur or '-'}")
     st = {k: v for k, v in st.items() if now_ts - v < 2 * HOLD_LOG_EVERY_S}
     st[key] = now_ts
     try:
@@ -2914,6 +2934,17 @@ def hold_log_once(full, h, cur, now_ts=None):
         os.replace(tmp, sf)
     except OSError:
         pass
+    return True
+
+
+def hold_log_once(full, h, cur, now_ts=None):
+    """the HOLD line, once per candidate and hold line per hour"""
+    if not hold_log_mark(f"{sha12(full)}:{h[0]}", now_ts):
+        return False
+    if h[3] == HOLD_ERR_BY and h[1] == "unreadable":
+        log(f"follow: {h[2]}; no promotion; rt/current stays {cur or '-'}")
+    else:
+        log(f"follow: HOLD {sha12(full)} {h[2]} (set by {h[3]} until {h[1]}); rt/current stays {cur or '-'}")
     return True
 
 
@@ -2947,12 +2978,14 @@ def hold_cli(args, out=print, who=None):
             return 1
     if sub == "list":
         out(f"hold file: {f}")
-        for h in hold_lines():
-            out("\t".join(h))
+        lines = hold_lines()
+        spent = hold_spent(_current_full(), lines)
+        for h in lines:
+            out("\t".join(h) + ("\tSPENT: rt/current already contains it, it holds NOTHING" if h in spent else ""))
         return 0
     if sub == "add":
         if len(args) < 4:
-            out("hold add SHA UNTIL REASON   (SHA = 12 hex or *; UNTIL = YYYY-MM-DD or YYYY-MM-DDTHH:MMZ)")
+            out("hold add SHA UNTIL REASON   (SHA = 12 hex or *; UNTIL = YYYY-MM-DD, YYYY-MM-DDTHH:MMZ or release = until `hold rm`)")
             return 2
         sha, until, reason = args[1], args[2], " ".join(args[3:]).replace("\t", " ")
         if not (sha == "*" or re.fullmatch(r"[0-9a-f]{12}", sha)):
@@ -2962,6 +2995,9 @@ def hold_cli(args, out=print, who=None):
             _hold_until(until)
         except ValueError as e:
             out(f"hold add: {e}")
+            return 2
+        if hold_spent(_current_full(), [(sha, until, reason, who)]):
+            out(f"hold add: rt/current already contains {sha}, that line would hold nothing; hold everything: hold add '*' {until} REASON")
             return 2
         keep = [l for l in keep if l.split("\t")[0].strip() != sha]
         keep.append("\t".join((sha, until, reason, who)))
@@ -3019,6 +3055,9 @@ def follow_locked(hosts):
         if not cur_full or S.run(["git", "-C", str(REPO), "merge-base", "--is-ancestor", cur_full, full]).returncode != 0:
             log(f"follow: origin/main {sha12(full)} does not contain rt/current {cur}; not fast-forward, skipped")
             return 0
+    for h in hold_spent(cur_full):
+        if hold_log_mark(f"spent:{h[0]}"):
+            log(f"follow: HOLD-SPENT {h[0]} {h[2]} (set by {h[3]} until {h[1]}): rt/current {cur} already contains it, it holds NOTHING; to hold everything: hold add '*' release REASON")
     held = hold_match(full, cur_full)                      # COORD 12-24: RT/rt-hold, the timer cannot read messages
     if held:                                               # the held main is skipped, not the tick: an older qualified-green candidate that does not contain the held commit still goes
         hold_log_once(full, held, cur)

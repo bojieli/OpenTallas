@@ -65,6 +65,49 @@ class Hold(unittest.TestCase):
         self.hold(self.line(self.c[1][:12]))
         self.assertFalse(self.match(self.c[2], self.c[1]))
 
+    def cli(self, *a):
+        out = []
+        with mock.patch.object(self.m.time, "time", return_value=NOW):
+            return self.m.hold_cli(list(a), out=out.append, who="t"), "\n".join(out)
+
+    def current(self, sha):
+        self.m.current = lambda: sha[:12] if sha else ""
+
+    def test_release_has_no_end_and_ends_only_by_rm(self):
+        self.current("")
+        self.assertEqual(self.cli("add", "*", "release", "until", "canaries")[0], 0)
+        with mock.patch.object(self.m.time, "time", return_value=NOW + 400 * 86400):
+            self.assertTrue(self.m.hold_match(self.c[2], self.c[0]))
+        self.cli("rm", "*")
+        self.assertFalse(self.match(self.c[2], self.c[0]))
+
+    def test_a_spent_hold_is_listed_logged_and_refused(self):
+        self.hold(self.line(self.c[1][:12]), self.line("*", "2026-12-24T11:59Z"))
+        self.current(self.c[2])
+        self.assertIn("SPENT", self.cli("list")[1])
+        rc, said = self.cli("add", self.c[1][:12], FUT, "why")
+        self.assertEqual(rc, 2)
+        self.assertIn("would hold nothing", said)
+        self.assertEqual(self.cli("add", "*", "release", "why")[0], 0)
+
+    def test_a_hold_still_ahead_is_not_called_spent(self):
+        self.hold(self.line(self.c[2][:12]), self.line("*"))
+        self.current(self.c[1])
+        self.assertNotIn("SPENT", self.cli("list")[1])
+        self.assertEqual(self.m.hold_spent(self.c[1], [(self.c[2][:12], FUT, "w", "t"), ("*", FUT, "w", "t")]), [])
+
+    def test_follow_says_that_a_hold_is_spent(self):
+        g(self.m.REPO, "commit", "-q", "--allow-empty", "-m", "c3")
+        new = g(self.m.REPO, "rev-parse", "HEAD")
+        self.hold(self.line(self.c[1][:12]))
+        self.current(self.c[2])
+        with mock.patch.object(self.m.time, "time", return_value=NOW), mock.patch.object(self.m, "fetch_runtime_main", return_value=new), \
+                mock.patch.object(self.m, "hold_match", side_effect=RuntimeError("reached")):
+            for _ in range(2):
+                with self.assertRaisesRegex(RuntimeError, "reached"):
+                    self.m.follow_locked(False)
+        self.assertEqual(sum("HOLD-SPENT" in x for x in self.logs), 1)        # once per hour
+
     def test_expired_does_not_block(self):
         self.hold(self.line(self.c[1][:12], PAST), self.line("*", "2026-12-24T11:59Z"))
         self.assertFalse(self.match(self.c[1]))
