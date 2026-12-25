@@ -108,7 +108,7 @@ class SelectedAsbuiltTest(unittest.TestCase):
                 self.assertEqual(result['streamer'],'ot_s81sl_xs4')
                 self.assertEqual(result['streamer_added_capture_edges'],1)
                 self.assertEqual(result['source_sha256']['rtl/xs4.sv'],
-                                 '11a331863575ccdd21d766089edd84545dafaef9cd928bdefde8320cb4f2fb39')
+                                 'e4abe48244d7f68f239766212f6c4e98fd255eab30350be3dbb11db890295ccf')
                 self.assertEqual(result['streamer_added_output_edges'],0)
                 for flag in ('OT_S81SL_XS4_NARROW', '+define+OT_S81SL_XS4_NARROW'):
                     with self.subTest(narrow=flag):
@@ -135,6 +135,20 @@ class SelectedAsbuiltTest(unittest.TestCase):
                 with patch.dict(os.environ, {'OT_S81_SELECTED_DEFINES': ','.join(spec['defines'])}):
                     with self.assertRaisesRegex(ValueError, 'NARROW excludes'):
                         resolve(die, 's', root)
+                for ds, edges in ((['OT_S81SL_XS4_XOUT1'], 1), (['+define+OT_S81SL_XS4_XOUT4'], 4),
+                                  (['OT_S81SL_XS4_XOUT2'], None), (['OT_S81SL_XS4_XOUT=4'], None),
+                                  (['OT_S81SL_XS4_XOUT1', 'OT_S81SL_XS4_XOUT4'], None),
+                                  (['OT_S81SL_XS4_NARROW', 'OT_S81SL_XS4_XOUT4'], None),
+                                  (['OT_S81SL_XS4_RDQ', '-DOT_S81SL_XS4_XOUT1'], None)):
+                    with self.subTest(xout=ds):
+                        spec['defines'] = ['ACTUAL'] + ds
+                        path.write_text(json.dumps(spec))
+                        with patch.dict(os.environ, {'OT_S81_SELECTED_DEFINES': ','.join(spec['defines'])}):
+                            if edges is None:
+                                with self.assertRaisesRegex(ValueError, 'no bench receipt for this XS4 output relay'):
+                                    resolve(die, 's', root)
+                            else:
+                                self.assertEqual(resolve(die, 's', root)['streamer_added_output_edges'], edges)
                 for flag in ('OT_S81SL_XS4_RDQ', '+define+OT_S81SL_XS4_RDQ', '-DOT_S81SL_XS4_RDQ=1'):
                     with self.subTest(rdq=flag):
                         spec['defines'] = ['ACTUAL', flag]
