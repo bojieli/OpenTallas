@@ -56,25 +56,25 @@ def test_profile():
 
 
 def test_boot_cfg_offsets():
-    g = [0, 1, 7, 127] + [t for t in range(12)]
+    g = [0, 1, 7, 511] + [t for t in range(12)]
     name, (w,) = L.boot_cfg(g)
-    assert name == 'CFG.boot' and w >> 508 == 12 and w >> 170 & 1 == 1
-    assert [w >> (58 + 7 * t) & 127 for t in range(16)] == g
+    assert name == 'CFG.boot' and w >> 508 == 12 and w >> 58 & 1 == 1
+    assert [w >> (59 + 9 * t) & 511 for t in range(16)] == g
     plain = L.hdr(12, 0, 0, spec=L.cfg_spec())
-    assert plain >> 58 & ((1 << 113) - 1) == 0                       # a job's own CFG never touches offsets or phase
-    assert w ^ plain == (1 << 170) | sum(x << (58 + 7 * t) for t, x in enumerate(g))
-    for bad in (g[:15], g[:15] + [128], g[:15] + [-1], g[:15] + [1.0]):
+    assert plain >> 58 & ((1 << 145) - 1) == 0                       # a job's own CFG never touches offsets or phase
+    assert w ^ plain == (1 << 58) | sum(x << (59 + 9 * t) for t, x in enumerate(g))
+    for bad in (g[:15], g[:15] + [512], g[:15] + [-1], g[:15] + [1.0]):
         with pytest.raises(ValueError, match='GDX'):
             L.boot_cfg(bad)
 
 
 def test_boot_cfg_pv_pads():
-    g, p = list(range(16)), [127, 0, 25] + [3 * t for t in range(13)]
+    g, p = list(range(16)), [511, 0, 25] + [3 * t for t in range(13)]
     (w,) = L.boot_cfg(g, pvd=p)[1]
-    assert [w >> (171 + 7 * t) & 127 for t in range(16)] == p and [w >> (58 + 7 * t) & 127 for t in range(16)] == g
-    assert w ^ L.boot_cfg(g)[1][0] == sum(x << (171 + 7 * t) for t, x in enumerate(p))      # nothing else moves, header included
-    assert L.hdr(12, 0, 0, spec=L.cfg_spec()) >> 171 & ((1 << 112) - 1) == 0
-    for bad in (p[:15], p[:15] + [128], p[:15] + [-1], p[:15] + [1.0]):
+    assert [w >> (203 + 9 * t) & 511 for t in range(16)] == p and [w >> (59 + 9 * t) & 511 for t in range(16)] == g
+    assert w ^ L.boot_cfg(g)[1][0] == sum(x << (203 + 9 * t) for t, x in enumerate(p))      # nothing else moves, header included
+    assert L.hdr(12, 0, 0, spec=L.cfg_spec()) >> 203 & ((1 << 144) - 1) == 0
+    for bad in (p[:15], p[:15] + [512], p[:15] + [-1], p[:15] + [1.0]):
         with pytest.raises(ValueError, match='PVD'):
             L.boot_cfg(g, pvd=bad)
     with pytest.raises(ValueError, match='only together'):

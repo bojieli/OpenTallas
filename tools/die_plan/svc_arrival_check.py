@@ -19,9 +19,9 @@ padded P.V output, so each slice is dated by its own stretches (record field so_
 (SVC_SO_PATH; the hardware does not report a gather word one cycle off).  Not checked here: the rs_pvslot* windows themselves, the compiler dates, equal latency inside the attention
 engines of the two cores, and added stages inside the dn / sx paths of a core (INTERNAL_HOP and FX are constants).
 
-With -DOT_SVC_GDX every slice has a start offset (0..127 cycles, loaded by the boot CFG frame).  The check then derives the
+With -DOT_SVC_GDX every slice has a start offset (0..511 cycles, loaded by the boot CFG frame).  The check then derives the
 smallest offsets that make all nodes meet (start_offsets) and judges the nodes, the P.V return and the SO dates with them;
-pv_pad = the cycles each slice's P.V drain must start later to level its half (0..127): with -DOT_SVC_GDX the slice loads them from
+pv_pad = the cycles each slice's P.V drain must start later to level its half (0..511): with -DOT_SVC_GDX the slice loads them from
 the same frame, so the return is judged with them; without it they are stages to add, and the unequal half stops.  While the E - W GO offset is not given, the
 offsets hold inside each half only.
 
@@ -660,8 +660,8 @@ def census(tree, roles, m, m0):
     ]
 
 
-START_MAX = 127                                          # 7 bits a slice in the boot CFG frame
-PAD_MAX = 127                                            # 7 bits a slice in the same frame (dsdv_svc_att pvd_r)
+START_MAX = 511                                          # 9 bits a slice in the boot CFG frame
+PAD_MAX = 511                                            # 9 bits a slice in the same frame (dsdv_svc_att pvd_r)
 
 
 def run(bind, tree, baseline="bound", e_off=None, use_go_file=True, start=None):

@@ -681,18 +681,18 @@ def test_unequal_return_still_stops_without_the_define(tmp_path):
 
 def test_pv_pad_out_of_range_stops(tmp_path):
     al = tuple(range(16))
-    for extra, stops in ((127, False), (128, True)):
+    for extra, stops in ((511, False), (512, True)):
         rc, rep = gdx(make(tmp_path, cut=al, pv={3: extra}), "--go-offset", "0")
         hit = [e for e in rep["errors"] if e["code"] == "SVC_PV_PAD_RANGE"]
         assert bool(hit) == stops == (rc == 1)
         if stops:
-            assert any(x.startswith("SVC_PV_PAD_RANGE a P.V pad above 127") for x in C.stop_lines(*C.stop_findings(rep)))
+            assert any(x.startswith("SVC_PV_PAD_RANGE a P.V pad above 511") for x in C.stop_lines(*C.stop_findings(rep)))
 
 
 def test_start_offset_out_of_range_stops(tmp_path):
     base = run(make(tmp_path), go_offset=0)[1]
     k = sorted(x for x in base["lanes"] if x.startswith("sg_"))[0]
-    d = make(tmp_path, bump={(k[:2], int(k[3:5]), int(k[6:8])): 200})
+    d = make(tmp_path, bump={(k[:2], int(k[3:5]), int(k[6:8])): 700})
     rc, rep = gdx(d, "--go-offset", "0")
     assert rc == 1 and any(e["code"] == "SVC_START_RANGE" for e in rep["errors"]) and C.stop_findings(rep)[1]
 

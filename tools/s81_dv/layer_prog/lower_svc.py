@@ -406,10 +406,10 @@ def hdr(typ, ln, tag, spec=0, pos=777, user=USER, end=False, mask=1):
 
 def cfg_spec(wb=WB, stack=ST, owner=None, tag=0, user=USER, allq=False, gdx=None, pvd=None):
     """Optional source launch identity, disjoint from legacy CFG bits [32:0]; [54] = ALLQ (RTLGAP-SO, dsdv_svc_att
-    -DOT_SVC_ALLQ: allq_r <= q_d[54] on every CFG header).  gdx (dsdv_svc_att -DOT_SVC_GDX): the 16 start offsets by tile, [58 + 7 tile +: 7],
-    with [170] = 1: the slice loads its offset and sets its RT2 load phase.  Only for boot_cfg: a job's own CFG frame may arrive while the
+    -DOT_SVC_ALLQ: allq_r <= q_d[54] on every CFG header).  gdx (dsdv_svc_att -DOT_SVC_GDX): the 16 start offsets by tile, [59 + 9 tile +: 9],
+    with [58] = 1: the slice loads its offset and sets its RT2 load phase.  Only for boot_cfg: a job's own CFG frame may arrive while the
     previous job still runs, and moving the phase then would hit a replay slot.
-    pvd (same define, same load): the 16 P.V drain pads by tile, [171 + 7 tile +: 7]; svc_arrival_check.py pv_pad, by slice id there."""
+    pvd (same define, same load): the 16 P.V drain pads by tile, [203 + 9 tile +: 9]; svc_arrival_check.py pv_pad, by slice id there."""
     if not 0 <= wb < 2**30 or stack not in range(4):
         raise ValueError('CFG window base or stack outside source field')
     spec = wb | (1 << 32) | (stack << 30) | (int(bool(allq)) << 54)
@@ -420,15 +420,15 @@ def cfg_spec(wb=WB, stack=ST, owner=None, tag=0, user=USER, allq=False, gdx=None
             raise ValueError('Source owner differs from the actual job tag/user')
         spec |= (owner << 33) | (1 << 53)
     if gdx is not None:
-        if len(gdx) != 16 or any(type(g) is not int or not 0 <= g < 128 for g in gdx):
-            raise ValueError('GDX needs 16 start offsets of 0..127 cycles')
-        spec |= (1 << 170) | sum(g << (58 + 7 * t) for t, g in enumerate(gdx))
+        if len(gdx) != 16 or any(type(g) is not int or not 0 <= g < 512 for g in gdx):
+            raise ValueError('GDX needs 16 start offsets of 0..511 cycles')
+        spec |= (1 << 58) | sum(g << (59 + 9 * t) for t, g in enumerate(gdx))
     if pvd is not None:
         if gdx is None:
             raise ValueError('the P.V pads load only together with the start offsets')
-        if len(pvd) != 16 or any(type(g) is not int or not 0 <= g < 128 for g in pvd):
-            raise ValueError('PVD needs 16 P.V pads of 0..127 cycles')
-        spec |= sum(g << (171 + 7 * t) for t, g in enumerate(pvd))
+        if len(pvd) != 16 or any(type(g) is not int or not 0 <= g < 512 for g in pvd):
+            raise ValueError('PVD needs 16 P.V pads of 0..511 cycles')
+        spec |= sum(g << (203 + 9 * t) for t, g in enumerate(pvd))
     return spec
 
 
