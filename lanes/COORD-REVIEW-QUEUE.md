@@ -86443,3 +86443,8 @@ intel3: ok
 - OPS-LANE 14:46 PST trend: intel3 scratch2 138443 MB.
 - OPS-LANE 14:48 PST trend: epyc10 scratch2 187107 MB (floor 50 GB), epyc14 scratch2 184793 MB (floor 150 GB).
 - OPS-LANE 14:51 PST trend: intel3 scratch2 138277 MB.
+- 2026-12-25 14:52 PST STATE [NOPROG-FIX-1115 -> COORD] NOPROG hourly 2026-12-25 14:52 PST: 43 running jobs, PROGRESSING 39, PLATEAU 0, SLOW 0, NO-PROGRESS 4, PAUSED 0 (this table is advisory; the separate noprog.timer watchdog (noprog_watchdog.py) PAUSES NO-PROGRESS jobs (fairshare hold of the exact unit; not a stop or kill), except that a standalone LEC container (no ot-heavy scope) is still docker-stopped, per-host log ~/.local/state/noprog/actions.jsonl); table lanes/NOPROG.tsv
+  NO-PROGRESS epyc13 lt net stage 13.1 h job 13.1 h: no new meaningful log line for 13.1 h; last: Time spent: 52% 2x read_rtlil (7 sec), 31% 2x write_verilog (4 sec), ...
+  NO-PROGRESS epyc13 plan_V3A1_c5_v3 - stage 0.0 h job 92.3 h: no stage log, cpu idle 0.0 cores, job 92.3 h (hung)
+  NO-PROGRESS epyc14 v3a3_rt - stage 0.0 h job 91.6 h: no stage log, cpu idle 0.01 cores, job 91.6 h (hung)
+  NO-PROGRESS intel3 v3a2_bind - stage 0.0 h job 92.3 h: no stage log, cpu idle 0.01 cores, job 92.3 h (hung)
