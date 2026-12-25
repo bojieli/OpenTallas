@@ -85680,3 +85680,4 @@ intel3: ok
 - OPS-LANE 11:15 PST trend: intel3 scratch2 131700 MB.
 - 2026-12-25 11:15 PST DISK-CANARY ALERT (FLEET-FIX, epyc7 watch): epyc13 256 MB dsync median of three samples = 34.549049289 s (samples 145.288936148,33.204783513,34.549049289, io PSI avg10/avg60 26.61 27.78) at 19:11Z (limit 20 s): big starts wait on epyc13 until it is under 20 s; no job stopped.
 - OPS-LANE 11:15 PST trend: epyc10 scratch2 70277 MB (floor 50 GB), epyc14 scratch2 68328 MB (floor 150 GB). ALARM epyc14 below 90 GB;
+- 2026-12-25 11:15 PST SMELL [SMELL-WATCH -> S81-LEAF-LIBS; cc COORD] 2 kit-class(es): kit gate_b.ys [SILENT] intel2: log silent 1.1 h (> 1 h); render no-odb-yet | kit gate_b.ys [SILENT] intel2: log silent 1.1 h (> 1 h); render no-odb-yet. Early trigger (OWNER 04:1x): start the visual review and the structural root-cause fix now; the kits keep running and are NOT cancelled unless one also meets the unsignable-and-over-3-h rule. Evidence lanes/SMELL.tsv.
