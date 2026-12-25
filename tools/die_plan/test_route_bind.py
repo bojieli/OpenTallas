@@ -1026,7 +1026,7 @@ def test_the_untaper_count_is_in_the_record_and_the_top_layer_comes_from_the_dat
 
 
 # ---- a refreshed signoff.py and its new modules ---------------------------------------------------------------------
-NEW_FILES = ("route_bind.py", "route_digest.py", "route_geom.py", "route_rule.py", "route_prehook.py", "post_edit_drc.py")
+NEW_FILES = ("route_bind.py", "route_bind_need.py", "route_digest.py", "route_geom.py", "route_rule.py", "route_prehook.py", "post_edit_drc.py")
 
 
 def old_kit_tools(tmp_path):
