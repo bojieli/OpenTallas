@@ -2367,7 +2367,42 @@ def _drop_keys(old_ent, kind, name):
     return {name, m} - {None}
 
 
-def review_drops(old, new, acks=None, today=None, now=None):
+def _full_sha(x):
+    """a sha as both sides hold it: lower-case hex of at least 12 digits, else None (never compared by a shorter prefix)"""
+    x = str(x or '').strip().lower()
+    return x if len(x) >= 12 and re.fullmatch(r'[0-9a-f]+', x) else None
+
+
+def archive_index_rows(path=None):
+    """INDEX rows of agidock_archive_index.json (key agidock_index_tsv; header die element kind record db rtx_db size sha256 pack meta status src; sha256 = the
+    database, record = the sign-off record id) -> [dict]; an unreadable or missing file is no rows (nothing moved is then proven)"""
+    try:
+        A = json.loads(pathlib.Path(path or (CACHE.parent / 'agidock_archive_index.json')).read_text())
+        lines = [l for l in (A.get('agidock_index_tsv') or '').splitlines() if l.strip() and not l.startswith('#')]
+        head = lines[0].split('\t')
+        return [dict(zip(head, l.split('\t'))) for l in lines[1:]]
+    except (OSError, ValueError, IndexError, AttributeError):
+        return []
+
+
+ARCHIVED_STATUS = ('ARCHIVED-BOTH', 'ARCHIVED-STREAM', 'RTX-FULL-AGI-META')      # archive_gate.COMPLETE_STATUS plus the streamed rows; NO-DB streamed rows are not archived databases
+
+
+def moved_to_archive(r, rows):
+    """COUNT-MOVED-TO-ARCHIVE (COUNT-AUDIT 12-24): the counted record r (store_id = record sha, odb_sha) whose host path is gone is NOT gone when an archived INDEX row names
+    the same record AND the same database: status archived, row sha256 == r.odb_sha, row record == r.store_id (full strings, at least 12 hex, never a shorter prefix).
+    -> the row or None"""
+    odb, rid = _full_sha(r.get('odb_sha')), _full_sha(r.get('store_id'))
+    if not odb or not rid: return None
+    for x in rows:
+        st = str(x.get('status') or '')
+        if not st.startswith(ARCHIVED_STATUS) or 'NO-DB' in st: continue
+        if _full_sha(x.get('sha256')) == odb and _full_sha(x.get('record')) == rid:
+            return x
+    return None
+
+
+def review_drops(old, new, acks=None, today=None, now=None, index_rows=None):
     """COORD 12-24: a counted unit that is not counted now is neither dropped nor carried silently.  Without an acknowledgement row (COUNT-DROP-ACK.tsv) it STAYS in the
     published number as UNDER REVIEW with the date it was first seen and the reason, listed in new['count_under_review'] {plan: {kind: {name: {since, reason, refs}}}}.  With
     a row it leaves the count (new['count_drop_acked']).  Exception: the unit's record is gone (database missing) or has another database sha -> an ERROR, no publish.
@@ -2377,7 +2412,8 @@ def review_drops(old, new, acks=None, today=None, now=None):
     acks = drop_acks() if acks is None else acks
     today = today or time.strftime('%Y-%m-%d')
     drops = count_drops(old, new if now is None else now)
-    fatal, review, acked = [], {}, []
+    fatal, review, acked, moved = [], {}, [], []
+    idx = [index_rows]          # the INDEX is read once, and only when a record is gone
     new_recs = {(r.get('scan_host'), r.get('path')): r for r in new.get('signed_records') or []}
     gone_recs = {(r.get('scan_host'), r.get('path')): r for r in new.get('retired_records') or []}
     scanned = None if new.get('scanned') is None else set(new['scanned'])     # hosts read in this run; a record of a host that was not read is not 'gone'
@@ -2396,6 +2432,11 @@ def review_drops(old, new, acks=None, today=None, now=None):
                     if n is None and scanned is not None and k[0] not in scanned:
                         unseen = 'its host %s was not scanned in this run (unreachable); the record could not be read' % k[0]; continue    # not read is not gone: the unit stays under review
                     if n is None:
+                        if idx[0] is None: idx[0] = archive_index_rows()
+                        arow = moved_to_archive(r, idx[0])
+                        if arow is not None:
+                            line = 'COUNT-MOVED-TO-ARCHIVE %s record %s odb %s row %s' % (name, str(r['store_id'])[:8], str(r['odb_sha'])[:8], arow.get('db') or arow.get('meta') or '?')
+                            moved.append(line); unseen = line + ' (the record left %s:%s, its database is archived on AGIdock)' % (k[0], k[1]); continue
                         fatal.append('COUNT-DROP %s %s %s: record %s:%s is gone (database missing): no publish' % (d, kind, name, k[0], k[1])); break
                     if r.get('odb_sha') and n.get('odb_sha') and r['odb_sha'] != n['odb_sha']:
                         fatal.append('COUNT-DROP %s %s %s: record %s:%s now has another database sha (%s -> %s): no publish' % (d, kind, name, k[0], k[1], str(r['odb_sha'])[:12], str(n['odb_sha'])[:12])); break
@@ -2407,6 +2448,7 @@ def review_drops(old, new, acks=None, today=None, now=None):
     new['count_under_review'] = review
     new['count_drop_acked'] = acked
     new['count_dropped'] = drops
+    new['count_moved_to_archive'] = moved
     return new, fatal
 
 
@@ -2786,6 +2828,8 @@ def load(force=False, log=lambda *a: None, refresh_stale=True):
         new, fatal = review_drops(cred, new, now=archive_gate.ungate(new))
         if fatal:
             return old, 'COUNT-DROP: ' + '; '.join(fatal[:6]) + (' ...' if len(fatal) > 6 else '')
+        for line in new.get('count_moved_to_archive') or []:
+            new.setdefault('errors', []).append(line)
         for d, kinds in sorted((new.get('count_under_review') or {}).items()):
             for kind, units in kinds.items():
                 new.setdefault('errors', []).append('COUNT-DROP %s: %d %s under review (kept in the count): %s' % (d, len(units), kind, ', '.join(sorted(units)[:12])))

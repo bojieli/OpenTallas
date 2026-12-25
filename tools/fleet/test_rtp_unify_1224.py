@@ -366,3 +366,76 @@ def test_a_record_found_in_the_new_set_is_checked_even_when_its_host_was_not_sca
     changed = [dict(name="b", top="b", scan_host="host", path="/r/b/signoff.json", odb_sha="b" * 64)]
     new, fatal = R.review_drops(old_cache(), new_cache(recs=changed, retired=HELD[1:], scanned=["origin/main"]), acks=set(), today="2026-12-24")
     assert len(fatal) == 1 and "another database sha" in fatal[0] and "no publish" in fatal[0]
+
+
+# ---- COUNT-MOVED-TO-ARCHIVE (COUNT-AUDIT 12-24): a record whose host path is gone but whose record + database are archived on AGIdock is not 'gone' ----------
+RID, ODB = "c" * 64, "d" * 64
+IHEAD = "die\telement\tkind\trecord\tdb\trtx_db\tsize\tsha256\tpack\tmeta\tstatus\tsrc"
+
+
+def irow(rid=RID, odb=ODB, status="RTX-FULL-AGI-META", el="b"):
+    return "\t".join(["s81", el, "t", rid, "/x/6_final.odb", "", "1", odb, "", "/archive/s81/b__ax_dddddddddd/signoff.json", status, "AUTO-EXPORT"])
+
+
+def moved_world(tmp_path, monkeypatch, rows, bsha=ODB, bid=RID):
+    """a cache whose counted b has a store_id + odb sha and whose scan no longer finds it; the INDEX file next to the cache"""
+    cache = tmp_path / "c.json"
+    monkeypatch.setattr(R, "CACHE", cache)
+    monkeypatch.setattr(R, "COUNT_DROP_ACK", tmp_path / "none.tsv")
+    if rows is not None:
+        (tmp_path / "agidock_archive_index.json").write_text(json.dumps(dict(agidock_index_tsv="\n".join([IHEAD] + rows))))
+    old = old_cache()
+    for r in old["signed_records"]:
+        if r["name"] == "b": r.update(odb_sha=bsha, store_id=bid)
+    cache.write_text(json.dumps(old))
+    monkeypatch.setattr(R, "carry_unreachable", lambda n, o: n)
+    monkeypatch.setattr(R, "merge_with_cache", lambda n, o: n)
+    monkeypatch.setattr(R, "exclude_known_defect_units", lambda n: n)
+    monkeypatch.setattr(R, "refresh", lambda *a, **k: new_cache(retired=HELD[1:]))      # b: host path gone, not retired
+    return cache
+
+
+def test_a_record_moved_to_the_archive_publishes_and_stays_counted(tmp_path, monkeypatch):
+    cache = moved_world(tmp_path, monkeypatch, [irow()])
+    got, err = R.load(force=True)
+    assert "no publish" not in (err or "")
+    assert "b" in got["plans"]["p"]["signed_types"] and "UNDER-REVIEW" in got["plans"]["p"]["signed_types"]["b"][0]       # still in the number
+    line = "COUNT-MOVED-TO-ARCHIVE b record %s odb %s row /x/6_final.odb" % (RID[:8], ODB[:8])
+    assert line in got["errors"] and json.loads(cache.read_text())["count_moved_to_archive"] == [line]
+    assert "archived on AGIdock" in got["plans"]["p"]["signed_types"]["b"][0]
+
+
+@pytest.mark.parametrize("rows", [None, [], [irow(odb="e" * 64)], [irow(status="PENDING")], [irow(rid="e" * 64)], [irow(status="ARCHIVED-STREAM NO-DB")],
+                                  [irow(odb=ODB[:12])], [irow(rid=RID[:8])], [irow(el="b").replace("RTX-FULL-AGI-META", "")]])
+def test_without_a_matching_archived_row_a_gone_record_stays_fatal(tmp_path, monkeypatch, rows):
+    cache = moved_world(tmp_path, monkeypatch, rows)
+    before = cache.read_text()
+    got, err = R.load(force=True)
+    assert "COUNT-DROP p signed_types b" in err and "database missing" in err and "no publish" in err
+    assert cache.read_text() == before
+
+
+def test_a_record_without_its_full_shas_cannot_be_proven_moved(tmp_path, monkeypatch):
+    moved_world(tmp_path, monkeypatch, [irow()], bsha=ODB[:12], bid=RID[:12])                  # the old record holds only 12 hex: unequal strings
+    got, err = R.load(force=True)
+    assert "database missing" in err
+
+
+def test_archived_stream_row_with_both_full_shas_counts_as_moved():
+    old, new = old_cache(), new_cache(retired=HELD[1:])
+    for r in old["signed_records"]:
+        if r["name"] == "b": r.update(odb_sha=ODB, store_id=RID)
+    _, fatal = R.review_drops(old, new, acks=set(), today="2026-12-24", index_rows=[dict(record=RID, sha256=ODB, status="ARCHIVED-STREAM", db="/archive/x")])
+    assert fatal == []
+
+
+def test_short_or_missing_shas_never_prove_a_move():
+    new = new_cache(retired=HELD[1:])
+    for odb, rid, row in [("d" * 8, "c" * 8, dict(record="c" * 8, sha256="d" * 8)),        # equal but shorter than 12 hex
+                          (None, None, dict(record="", sha256="")),                         # nothing on either side
+                          ("d" * 64, None, dict(record="", sha256="d" * 64))]:              # the record id missing on both sides
+        old = old_cache()
+        for r in old["signed_records"]:
+            if r["name"] == "b": r.update(odb_sha=odb, store_id=rid)
+        _, fatal = R.review_drops(old, new_cache(retired=HELD[1:]), acks=set(), today="2026-12-24", index_rows=[dict(row, status="RTX-FULL-AGI-META")])
+        assert len(fatal) == 1 and "database missing" in fatal[0]
