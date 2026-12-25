@@ -2187,7 +2187,9 @@ SCHEMA["properties"]["partition_types"]["additionalProperties"]["properties"]["p
                   "properties": {"inst": {"type": "string", "minLength": 1}, "flush": {"type": "integer", "minimum": 64, "maximum": 512}, "note": {"type": "string"}}},
         "boot_hold": {"type": "object", "additionalProperties": False, "required": ["inst", "link", "rst_n", "rom_rst_n"],
                       "properties": {**{k: {"type": "string", "minLength": 1} for k in ("inst", "link", "rst_n", "rom_rst_n", "note")},
-                                     "hold": {"type": "integer", "minimum": 2048}}}}}
+                                     "hold": {"type": "integer", "minimum": 2048}}},
+        "start_out": {"type": "object", "additionalProperties": False, "required": ["inst", "face"],
+                      "properties": {k: {"type": "string", "minLength": 1} for k in ("inst", "face", "note")}}}}
 SCHEMA["properties"]["partition_types"]["additionalProperties"]["properties"]["relay_branch"] = {
     "type": "array", "items": {"type": "object", "additionalProperties": False, "required": ["inst", "copies"],
         "properties": {"inst": {"type": "string", "minLength": 1}, "optional": {"type": "boolean"}, "note": {"type": "string"},

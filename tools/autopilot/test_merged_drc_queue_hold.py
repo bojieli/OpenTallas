@@ -118,6 +118,7 @@ def test_the_run_loop_leaves_a_hold_failure_pending(monkeypatch, tmp_path):
     def one(u, units):
         raise Q.HoldNotVisible("MDRC HOLD-NOT-VISIBLE x: not staged, retried next pass (probe failed)")
     published = []
+    monkeypatch.setattr(Q, "room_for", lambda n: True)
     assert Q.run_pending([UNIT], [], 1, one=one, pub=published.append) == 1
     assert published == []
 
@@ -302,3 +303,52 @@ def test_red_control_the_old_removal_is_seen(monkeypatch, tmp_path):
     monkeypatch.setattr(Q, "keep_staged", lambda path, name: Q.sh(Q.HOST, OLD_REMOVAL % (Q.WORK, name)) and None)
     Q.finish(UNIT, [], NAME, True)
     assert not db.exists()
+
+
+def _queue(monkeypatch, tmp_path, free, live=()):
+    monkeypatch.setattr(Q, "STATE", tmp_path)
+    monkeypatch.setattr(Q, "MIN_FREE_GB", 150)
+    monkeypatch.setattr(Q, "live_run", lambda name: "h" if name in live else None)
+    def df(host, cmd, stdin=None, timeout=900):
+        assert cmd.startswith("df ") and Q.WORK in cmd, cmd
+        if free is None:
+            raise Q.subprocess.CalledProcessError(255, cmd)
+        return "  %dG\n" % free
+    monkeypatch.setattr(Q, "sh", df)
+    ran, units = [], [dict(UNIT, element="u%d" % i, odb_sha="%064x" % i) for i in range(4)]
+    n = Q.run_pending(units, units, 4, one=lambda u, a: ran.append(u["element"]) or {"verdict": "ERROR"}, pub=lambda rows: "")
+    assert n == len(ran)
+    return sorted(ran), units
+
+
+def test_only_as_many_units_start_as_the_disk_has_room_for(monkeypatch, tmp_path):
+    assert _queue(monkeypatch, tmp_path, 150 + 4 * Q.UNIT_GB)[0] == ["u0", "u1", "u2", "u3"]
+    assert _queue(monkeypatch, tmp_path, 150 + 4 * Q.UNIT_GB - 1)[0] == ["u0", "u1", "u2"]
+    assert _queue(monkeypatch, tmp_path, 150)[0] == []
+
+
+def test_an_unreadable_disk_starts_nothing(monkeypatch, tmp_path):
+    assert _queue(monkeypatch, tmp_path, None)[0] == []
+
+
+def test_a_run_already_going_is_reattached_on_a_full_disk(monkeypatch, tmp_path):
+    name = Q.name_of(dict(UNIT, element="u2", odb_sha="%064x" % 2))
+    assert _queue(monkeypatch, tmp_path, 10, live=(name,))[0] == ["u2"]
+
+
+def test_an_unreadable_subfolder_is_a_failed_listing_and_removes_nothing(monkeypatch, tmp_path):
+    """find's own failure must reach keep_staged (pipefail): an empty list would let drop_exact_offer delete"""
+    db, ex = _staged(monkeypatch, tmp_path, exact_db=True)
+    fake = tmp_path / "bin" / "find"
+    fake.parent.mkdir()
+    fake.write_text("#!/bin/sh\necho 'find: permission denied' >&2\nexit 1\n")
+    fake.chmod(0o755)
+    monkeypatch.setenv("PATH", "%s:%s" % (fake.parent, os.environ["PATH"]))
+    assert Q.keep_staged(str(ex.parents[1]), NAME) is None
+    Q.finish(UNIT, [], NAME, True)
+    assert db.exists() and ex.exists()
+
+
+def test_a_record_without_exact_copies_lists_nothing_and_is_no_failure(monkeypatch, tmp_path):
+    _staged(monkeypatch, tmp_path, exact_db=False)
+    assert Q.keep_staged(str(tmp_path / "core-exact" / "none"), NAME) == []

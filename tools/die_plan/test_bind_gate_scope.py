@@ -92,6 +92,7 @@ def test_findings_on_another_block_are_listed():
     "FAIL TAPNAME-UNCHECKED glue: density base not solved (KeyError: 'x')", "FAIL PINTRACK not checked: KeyError: glue",
     "FAIL MACROGHOST glue: not checked: OSError", "FAIL RESETID glue: identity UNCHECKED",
     "FAIL SOMETHING-NEW glue: x", "FAIL TAPNAME ghost: x", "FAIL DEADIN glue: x",
+    "FAIL ADV-C2-REACH-UNCHECKED baseline unreadable", "FAIL ADV-C2-REACH ta ft2_i 0->1 416.840000000 um > 405 um base=new",
     "FAIL TAPNAME glue: clock leg to block p_a is stale", "FAIL TAPNAME glue: lane l0 is stale",             # names something of the bound type
     "FAIL EMITNAME partitions p_glue and p_z share the bound instance name u (two matches at EMIT)", "FAIL EMITNAME ... 3 more",
     "FAIL KITFIT: 90 finding(s) in all, first 60 listed",
@@ -109,6 +110,7 @@ def test_these_stop(line):
     "FAIL GEOM-STATION-IN-CORE type glue: s at (1, 2) lies inside hard core u_x [1, 2, 3, 4]", "FAIL LEAFPARAM glue[0] m: no such RTL master",
     "FAIL KITFIT-HALO type glue: u / v are 1 um apart, halo 4 um", "FAIL ADV-SITE-OFF-OUTLINE glue: 3 object(s) outside",
     "FAIL RELAYPLACE hop to p_glue: 1 relay(s) inside a block without proof that its database holds them: #0 (1.000, 2.000) in p_z (tz); move",
+    "FAIL ADV-C2-REACH glue cland_rstart_tx origin->out 2794.816000000 um > 405 um base=new",      # C1X t10 12-25
     "FAIL LANDREMAP RUN landing_remap: python3 -I x.py /q/ta/B.json w/ta/P.json OUT.json --types glue --root . --receipt R.json",
     "FAIL TAPNAME glue: see /srv/x/ta/plan.json",                     # a folder that happens to have the type's name
 ])
@@ -162,6 +164,32 @@ def test_full_bind_and_bound_neighbour_plan_faults_stop(run):
         run.lines = GLUE + [x]
         (Path(run.a.out) / "plan_gate_pre.json").unlink(missing_ok=True)
         assert run.go("ta") == 2, x
+
+
+def test_released_plan_stops_on_a_class_that_did_not_run_on_any_type(run, capsys):
+    """BIND-RELEASE with GATE-SCOPE: a finding set aside must not hide that its class did not run"""
+    Path(run.a.plan).with_suffix(".release.json").write_text("{}")
+    import bind_release
+    assert bind_release.strict(run.a.plan)
+    assert run.go("ta") == 0
+    d = json.loads((Path(run.a.out) / "plan_gate_pre.json").read_text())
+    assert d["complete"] is True and d["scope"]["not_judged"] == {"glue": GLUE}
+    assert run.go("ta") == 0 and run.calls == 1                      # a complete stamp is good for a released plan
+    gap = "FAIL ADV-C2-REACH glue not checked: KeyError: 'x'"
+    run.lines = GLUE + ["FAIL TAPNAME glue: not run"]
+    (Path(run.a.out) / "plan_gate_pre.json").unlink()
+    assert run.go("ta") != 0 and "PRECHECK-NOT-RUN TAPNAME" in capsys.readouterr().out
+    run.lines = GLUE + [gap]
+    assert run.go("ta") != 0
+
+
+def test_incomplete_stamp_does_not_serve_a_released_plan(run):
+    assert run.go("ta") == 0
+    st = Path(run.a.out) / "plan_gate_pre.json"
+    st.write_text(json.dumps(dict(json.loads(st.read_text()), complete=False)))
+    assert run.go("ta") == 0 and run.calls == 1
+    Path(run.a.plan).with_suffix(".release.json").write_text("{}")
+    assert run.go("ta") == 0 and run.calls == 2
 
 
 def test_full_bind_removes_an_old_list(run):
