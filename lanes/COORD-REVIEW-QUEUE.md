@@ -105508,3 +105508,13 @@ intel3: ok
 - 2026-12-24 18:25 PST NEEDS-ACTION [UNCOUNTED-SIGNED -> COORD + ? owner] ?/kv_cland_w292_ns_abd47_ctx signed but not counted for 3.1 h: missing gate export (set aside: not exported after one retry (spool age 2.3 h): /srv/opentallas-scratch2/claude/SIGN-KV2/golden1224/fresh/kv_cland_w292_ns_abd47/so_ctx/signoff.json); table lanes/UNCOUNTED-SIGNED.md
 - 2026-12-24 18:25 PST NEEDS-ACTION [UNCOUNTED-SIGNED -> COORD + ? owner] ?/kv_cland_w1057_ew_94a44_golden1224_rb signed but not counted for 3.1 h: missing gate export (set aside: not exported after one retry (spool age 2.3 h): /srv/opentallas-scratch2/claude/SIGN-KV2/golden1224/fresh/kv_cland_w1057_ew_94a44/so_rb/signoff.json); table lanes/UNCOUNTED-SIGNED.md
 - OPS-LANE 18:24 PST trend: intel3 scratch2 165267 MB.
+- 2026-12-24 18:25 PST FLEET disk hourly (scratch2 used%, avail): epyc8 98% 150G; epyc14 98% 173G; epyc9 96% 289G; epyc10 97% 244G; epyc7 98% 149G; intel3 96% 160G;
+# UNIT-FAIL 2026-12-24 18:25:01 (hourly; failed systemd user/system units per live host)
+intel2: ff-watch.service
+epyc7: ok
+epyc8: oth-ubuntu-1466559-1798161752.scope
+epyc9: ok
+epyc10: ok
+epyc13: ok
+epyc14: ok
+intel3: ok
