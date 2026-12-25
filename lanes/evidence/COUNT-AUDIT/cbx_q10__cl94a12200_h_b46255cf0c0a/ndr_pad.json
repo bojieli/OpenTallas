@@ -1,0 +1,12 @@
+{
+ "blocks": {
+  "CTS_NDR_0": [
+   "M10",
+   "M11",
+   "M12",
+   "M13"
+  ]
+ },
+ "source_def_sha256": "4bc2813b29846f2bdb1b0909407d1aa91434fa7e95cef47714cfd4b8b483ca13",
+ "padded_def": "/srv/opentallas-scratch2/claude/QC-KRUN-2/cb4/out/m/parent_ndrpad.def"
+}

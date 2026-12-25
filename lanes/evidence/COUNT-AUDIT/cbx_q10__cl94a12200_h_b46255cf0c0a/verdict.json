@@ -1,0 +1,61 @@
+{
+ "verdict": "FAIL",
+ "problems": [
+  "18256 NEW DRC markers at hard cores (real GDS vs abstract; flat windows, by category+location)"
+ ],
+ "mode": "flat-windows-location-v1",
+ "new_hardcore": 18256,
+ "gating_categories": {
+  "M6.AUX.3": 18256
+ },
+ "new_parent": 0,
+ "new_unchecked": 0,
+ "merged_markers": 3951227,
+ "hard_cores": [
+  "ot_qwen_tile_lsl_rawfault_m3",
+  "ot_qwen_tile_romleaf",
+  "qfd_tile_nk_a0c",
+  "qfd_tile_nl_a0c"
+ ],
+ "empty_allowed": [],
+ "same_pin_landings": {
+  "SHORT.M6": 78395
+ },
+ "parent_def": "/srv/opentallas-scratch2/claude/QC-KRUN-2/cb4/parent/6_final.def",
+ "parent_def_sha256": "4bc2813b29846f2bdb1b0909407d1aa91434fa7e95cef47714cfd4b8b483ca13",
+ "allow_empty": "ot_rom_.*|ot_sram_.*",
+ "halo_um": 1.0,
+ "deck": "beol",
+ "cores": [
+  "ot_qwen_tile_lsl_rawfault_m3",
+  "ot_qwen_tile_romleaf",
+  "qfd_tile_nk_a0c",
+  "qfd_tile_nl_a0c"
+ ],
+ "tool_sha256": "3113669bcc8d48ebf1368170199473743776414c26104140a8b7ed560ed27e35",
+ "core_sha256": {
+  "qfd_tile_nk_a0c": "e01f602e8fc4ff1b1050c1bc209884a9dbf238f58168469e4a1a58287ddc96ae",
+  "qfd_tile_nl_a0c": "cc72d7813b1f7e28a0384d82e1b979d368c355fb7e96f50f65250d28567c7497",
+  "ot_qwen_tile_lsl_rawfault_m3": "d90a2608acbf8679ee5b3c1c4809bf384a3581adb0fc608772a4cd95179853cb",
+  "ot_qwen_tile_romleaf": "0631990b1beda6f0b8f58ce0dcfc9d9fe6da3e015dd07c37c0e415f9709a5ce7"
+ },
+ "core_db_sha256": {
+  "qfd_tile_nk_a0c": "f13163598a4b7448f7d5d70f9c2d56cc928ec4ad65a393ff90ebc2cdf2972436",
+  "qfd_tile_nl_a0c": "2fa6fa0a9c212f087a5ac30d5783727811ee01569dfad47af0a80ebedbd231ca",
+  "ot_qwen_tile_lsl_rawfault_m3": "c486cb9e3cc5655426b757947a5f8020b71689460fff44a038d3073e77aa4351",
+  "ot_qwen_tile_romleaf": "1a624166f4f624040e2c1d20c23136f3f448b74b07d2420611e9acf52406f764"
+ },
+ "deck_sha256": "7623526470a874cfb73b8215a18a69efc1de1f321bfda72ce219fd83ae24bec1",
+ "nested_logic_checked": true,
+ "nested_empty_cells": {
+  "qfd_tile_nk_a0c": [
+   "ot_rom_4096x266_m8"
+  ],
+  "qfd_tile_nl_a0c": [
+   "ot_rom_4096x266_m8"
+  ],
+  "ot_qwen_tile_romleaf": [
+   "ot_rom_4096x266_m8"
+  ]
+ }
+}

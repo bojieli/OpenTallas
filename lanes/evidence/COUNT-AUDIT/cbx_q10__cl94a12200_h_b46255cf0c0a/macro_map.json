@@ -1,0 +1,6 @@
+{
+ "qfd_tile_nk_a0c": "/core0/core_qfd_tile_nk_a0c.gds",
+ "qfd_tile_nl_a0c": "/core1/qfd_tile_nl_a0c__9b7971fad168.gds",
+ "ot_qwen_tile_lsl_rawfault_m3": "/core2/ot_qwen_tile_lsl_rawfault_m3__548ef885da0f.gds",
+ "ot_qwen_tile_romleaf": "/core3/ot_qwen_tile_romleaf__0b826e409eef.gds"
+}
