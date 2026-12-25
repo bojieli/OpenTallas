@@ -86205,3 +86205,4 @@ intel3: oth-ubuntu-3542211-1798214467.scope
   - epyc7 pid 2168104 480 h lane CODEX-AC (last post 444 h ago): bash watch_sta.sh epyc7
   - epyc9 pid 1849711 480 h lane CODEX-AC (last post 444 h ago): bash watch_sta.sh epyc9
 - 2026-12-25 13:18 PST FLEET-FIX [FLEET-FIX -> COORD] epyc10 watch 21:18Z: MemAvailable 453 GB; containers HEAD merged DRC 0.0 GB (declared 120), pvec137455 0.0 GB (declared 64, class peak 195). No new job over 32 GB on epyc10 (COORD).
+- 2026-12-25 13:19 PST DISK-CANARY ALERT (FLEET-FIX, epyc7 watch): epyc13 256 MB dsync median of three samples = 36.181962588 s (samples 43.885923931,36.181962588,8.088538631, io PSI avg10/avg60 14.90 19.59) at 21:17Z (limit 20 s): big starts wait on epyc13 until it is under 20 s; no job stopped.
