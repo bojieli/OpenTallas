@@ -11,6 +11,7 @@ export -f one; export o
 { for s in $(seq 1 24); do echo "PASS +seed=$s +late=$([ $((s % 2)) = 0 ] && echo 00 || printf %02x $((s * 37 % 255 + 1)))"; done
   echo "FAIL +seed=3 +late=11 +f=6 +d=-1"; echo "FAIL +seed=3 +late=11 +f=7 +d=-1"            # JOIN_GO 2 with late banks
   echo "FAIL +seed=5 +late=00 +ord=3"; echo "FAIL +seed=5 +late=00 +ord=60"         # words out of order (3: with fields, 60: reserve)
+  for m in 0 5 26; do echo "FAIL +seed=5 +late=00 +miss=$m"; done             # one boot word sent to another target
   for f in $(seq 0 7) $(seq 13 52); do for d in 1 -1; do echo "FAIL +seed=5 +late=00 +f=$f +d=$d"; done; done; } | xargs -P 12 -L 1 bash -c 'one "$@"' _ > "$o.txt"
 t=$(wc -l < "$o.txt"); g=$(grep -c '^ok' "$o.txt"); grep '^WRONG' "$o.txt" | head -20
-[ "$t" = 124 ] && [ "$g" = "$t" ] && echo "HUB_LANES ALL PASS $g/$t" || { echo "HUB_LANES ALL FAIL $g/$t"; exit 1; }
+[ "$t" = 127 ] && [ "$g" = "$t" ] && echo "HUB_LANES ALL PASS $g/$t" || { echo "HUB_LANES ALL FAIL $g/$t"; exit 1; }

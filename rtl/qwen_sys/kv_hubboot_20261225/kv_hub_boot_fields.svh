@@ -1,8 +1,8 @@
 // written by tools/qwen_kv_die/kv_hub_boot_fields.py --svh: do not edit
-localparam integer KVHB_NF = 57;
-localparam [569:0] KVHB_MIN = 570'h380e0380e038000802004010040100401;
-localparam [569:0] KVHB_MAX = 570'h1ff7fdff3fc3f0fc3f0fc3f0fc3f0fc3f0fc3f0fc3f0fc3f0fcff3fcff3fcff3fcff3fcff3fcff3fcff3fcff3fc3f0fc3f0fc3f0fc3f0fc7f1fc7f1fc7f01c077fdff7fdff7fdff;
-localparam [56:0] KVHB_SGN = 57'h1f00;
+localparam integer KVHB_NF = 58;
+localparam [579:0] KVHB_MIN = 580'h380e0380e038000802004010040100401;
+localparam [579:0] KVHB_MAX = 580'h3ffff7fdff3fc3f0fc3f0fc3f0fc3f0fc3f0fc3f0fc3f0fc3f0fcff3fcff3fcff3fcff3fcff3fcff3fcff3fcff3fc3f0fc3f0fc3f0fc3f0fc7f1fc7f1fc7f01c077fdff7fdff7fdff;
+localparam [57:0] KVHB_SGN = 58'h1f00;
 localparam integer KVHB_FIRST_INPUT_AGE_pair0 = 0;
 localparam integer KVHB_FIRST_INPUT_AGE_pair1 = 1;
 localparam integer KVHB_TRUNK_D_pair0 = 2;
@@ -60,3 +60,4 @@ localparam integer KVHB_HUB_START_DLY = 53;
 localparam integer KVHB_PV_LAG = 54;
 localparam integer KVHB_D_RL_ADD = 55;
 localparam integer KVHB_SERVICE_PAD = 56;
+localparam integer KVHB_Z_ADD = 57;

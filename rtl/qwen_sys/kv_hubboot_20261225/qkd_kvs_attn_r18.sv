@@ -1,11 +1,13 @@
 `timescale 1ns/1ps
-// KV-HG 2026-12-25: qkd_kvs_attn_fl (r17) with three more boot-loaded lane numbers in the attention calendar (cfg_x, static, 0 =
+// KV-HG 2026-12-25: qkd_kvs_attn_fl (r17) with four more boot-loaded lane numbers in the attention calendar (cfg_x, static, 0 =
 // r17 edge for edge).  Written from r17 by substitution; every other module of r17 is used unchanged (compile that file too).
 //   PV_LAG       PV_START later by this many cycles: the attention stacks start this much after the attention root
 //   D_RL_ADD     added to the 8-bit D_RL of kvs_ctl (FIRST_INPUT_AGE - 20 has outgrown 255)
 //   SERVICE_PAD  the static attention service pad of the link calendar (kv_static_programme.service_slot_pad): result slot,
 //                tx_first and end all move by it
-// A context that does not fit (R < P0) still sets the sticky fault.  MUT 9, 10, 11: one of the three is ignored (bench only).
+//   Z_ADD        Z base later: the endpoint chain of the attention stacks (ZB_ADD of r8/kv_ep_offset_regen.py, never bound so far);
+//                Z, all hub ages after it and PV_START move with it
+// A context that does not fit (R < P0) still sets the sticky fault.  MUT 9, 10, 11, 12: one of the four is ignored (bench only).
 module qkd_attn_cal_gen_r18 #(
  parameter integer G3S2=1,
  parameter integer RX_CMD=2,
@@ -22,7 +24,7 @@ module qkd_attn_cal_gen_r18 #(
 )(
  input wire ck,rst_n,
  input wire [23:0] cfg_cal,
- input wire [27:0] cfg_x,              // {SERVICE_PAD 10, D_RL_ADD 9, PV_LAG 9}, boot-loaded, static; 0 = r17
+ input wire [35:0] cfg_x,              // {Z_ADD 8, SERVICE_PAD 10, D_RL_ADD 9, PV_LAG 9}, boot-loaded, static; 0 = r17
  input wire go,
  input wire [13:0] ctx_t,
  input wire [15:0] epoch,
@@ -35,11 +37,12 @@ module qkd_attn_cal_gen_r18 #(
  localparam integer TXF=RX_CMD+2+SERVICE_END-31+((MUT==4)?0:TX_SHIFT);
  localparam [15:0] ZB_BASE=16'd265+ZB_ADD;   // ZB_ADD 0: 16'd265, the as-built Z base
  reg [23:0] cfg_q;reg [11:0] k_dr,k_po0,k_po1;reg [15:0] k_lm,k_rl;reg cfg_bad;
- reg [27:0] x_q;reg [15:0] k_pvo,k_se,k_tx,k_en;reg [9:0] k_dr0;
- wire [8:0] c_pl=(MUT==9)?9'd0:x_q[8:0],c_da=(MUT==10)?9'd0:x_q[17:9];wire [9:0] c_sp=(MUT==11)?10'd0:x_q[27:18];
+ reg [35:0] x_q;reg [15:0] k_zb;reg [15:0] k_pvo,k_se,k_tx,k_en;reg [9:0] k_dr0;
+ wire [8:0] c_pl=(MUT==9)?9'd0:x_q[8:0],c_da=(MUT==10)?9'd0:x_q[17:9];wire [9:0] c_sp=(MUT==11)?10'd0:x_q[27:18];wire [7:0] c_za=(MUT==12)?8'd0:x_q[35:28];
  wire [7:0] c_dq=cfg_q[7:0],c_dr=cfg_q[15:8],c_fd=cfg_q[23:16];
  always @(posedge ck)begin
   cfg_q<=cfg_cal;x_q<=cfg_x;
+  k_zb<=ZB_BASE+16'(c_za);
   k_dr0<=10'(c_dr)+10'(c_da);k_se<=16'(SERVICE_END-48)+16'(c_sp);k_pvo<=16'(c_pl)-16'd64;
   k_tx<=16'(TXF)+16'(c_sp);k_en<=16'(TXF+34+STATUS_DELAY)+16'(c_sp);
   k_dr<=12'(k_dr0);
@@ -117,7 +120,7 @@ module qkd_attn_cal_gen_r18 #(
   f6<=0;e6<=0;po0_6<=0;po1_6<=0;adj6<=0;lmax6<=0;zw6<=0;exp6<=0;zb6<=0;hl6<=0;
  end else begin
   f6<=f5;e6<=e5;po0_6<=po0_5;po1_6<=po1_5;adj6<=adj5;lmax6<=lmax5;
-  zw6<=(za5>zb5)?za5:zb5;exp6<=lmax5+16'd15;zb6<=lmax5+ZB_BASE;hl6<=lmax5+16'd7;
+  zw6<=(za5>zb5)?za5:zb5;exp6<=lmax5+16'd15;zb6<=lmax5+k_zb;hl6<=lmax5+16'd7;
  end
  reg v7,f7;reg [15:0] e7;reg [15:0] lmax7,exp7,z7,hl7,pvo7;reg [11:0] po0_7,po1_7;
  always @(posedge ck or negedge rst_n)if(!rst_n)v7<=0;else v7<=v6;
@@ -200,7 +203,7 @@ module qkd_kvs_attn_r18 #(parameter integer MUT=0,parameter integer NIS=24,param
     input wire [108:0] i_ctl,
     input wire [NIS-1:0] issue_c,
     input wire [2:0] run_c,
-    input wire [27:0] cfg_x
+    input wire [35:0] cfg_x
 );
     localparam integer NRV=19;
     wire [7:0] attn_root__cfg_pv_lead = i_ctl[7:0];
@@ -287,7 +290,7 @@ module qkd_kvs_attn_fl_r18 #(parameter integer MUT=0, parameter integer RETIRE_S
     output wire [164:0] ahs, output wire [536:0] prg,
     output wire [47:0] acal_WS, output wire [47:0] acal_WN, output wire [47:0] acal_ES, output wire [47:0] acal_EN,
     output wire [7:0] arh, input wire [108:0] i_ctl,
-    input wire [27:0] cfg_x                                    // hub_C boot fields {SERVICE_PAD, D_RL_ADD, PV_LAG}
+    input wire [35:0] cfg_x                                    // hub_C boot fields {Z_ADD, SERVICE_PAD, D_RL_ADD, PV_LAG}
 );
     localparam integer NIS = 24;
     wire [533:0] fl_land__fin;

@@ -9,5 +9,5 @@ run(){ w=$1; shift; d=$o/c$(echo "$*" | tr -dc A-Z0-9); mkdir -p "$d"
   "$b/qkd_kvs_attn_r17.sv" "$bw" --bbox-unsup -y "$r/rtl/lib" > "$d/b.log" 2>&1 || { grep -m3 '%Error' "$d/b.log"; echo "WRONG build $*"; return; }
  l=$("$d/sim" | grep '^ATTN_CAL'); [ "$(echo "$l" | cut -d' ' -f2)" = "$w" ] && echo "ok want=$w | $l" || echo "WRONG want=$w | $l"; }
 { run PASS & run PASS -GLAG=126 -GPAD=300 & run PASS -GADD=100 & run PASS -GADD=259 -GPAD=500 & run PASS -GADD=259 -GLAG=145 -GPAD=511 & run PASS -GADD=259 -GLAG=145 -GPAD=0 &
-  run FAIL -GLAG=126 -GPAD=300 -GMUT=9 & run FAIL -GADD=100 -GMUT=10 & run FAIL -GPAD=300 -GMUT=11 & wait; } > "$o/res.txt"
-cat "$o/res.txt"; g=$(grep -c '^ok' "$o/res.txt"); [ "$g" = 9 ] && echo "ATTN_CAL_R18 ALL PASS 9/9" || { echo "ATTN_CAL_R18 ALL FAIL $g/9"; exit 1; }
+  run FAIL -GLAG=126 -GPAD=300 -GMUT=9 & run FAIL -GADD=100 -GMUT=10 & run FAIL -GPAD=300 -GMUT=11 & run PASS -GZA=83 -GPAD=200 & run PASS -GZA=255 -GD=255 -GF=127 -GPAD=1000 -GLAG=145 & run FAIL -GZA=83 -GPAD=200 -GMUT=12 & wait; } > "$o/res.txt"
+cat "$o/res.txt"; g=$(grep -c '^ok' "$o/res.txt"); [ "$g" = 12 ] && echo "ATTN_CAL_R18 ALL PASS 12/12" || { echo "ATTN_CAL_R18 ALL FAIL $g/12"; exit 1; }

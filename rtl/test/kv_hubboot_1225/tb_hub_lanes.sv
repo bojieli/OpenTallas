@@ -18,7 +18,7 @@ module tb_hub_lanes;
  reg ck=0;always #1 ck=~ck; reg por_n=0,rst_n=0,start=0;reg[13:0] ctx=0;reg[15:0] ep=0;integer cyc=0;always @(posedge ck)cyc<=cyc+1;
  // ---- lanes ----
  reg[9:0] RQ[0:15],VP[0:15],RL[0:15],VB[0:15],EL[0:15],RH[0:7],TD[0:1],FD[0:1];integer H[0:1],JG[0:1];reg[7:0] late=0;
- integer v[0:NF-1];integer CF=1,TX=0,miss=-1;integer od,seed,i,j,p,mx,fi,fd,TT;
+ integer v[0:NF-1];integer CF=1,TX=-3,miss=-1;integer od,seed,i,j,p,mx,fi,fd,TT;
  function automatic integer rnd(input integer lo,hi);rnd=lo+($unsigned($random(seed))%(hi-lo+1));endfunction
  // ---- boot ----
  reg[142:0] pr=0;reg[3:0] tg=0;reg rdy=0;wire[10*NF-1:0] f;wire ok,bad,ofault;wire[142:0] opr;

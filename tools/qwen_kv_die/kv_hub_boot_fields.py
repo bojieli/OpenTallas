@@ -26,7 +26,7 @@ def _table():
     t += [(f'RH_PAD.pair{p}.{n}', 0, 63) for p in (0, 1) for n in ('a0', 'a1', 'b0', 'b1')]
     t += [(f'E_DLY.{s}_{k}', 0, 255) for s in STACKS for k in range(4)]             # request leaves the control tile -> E read launch
     t += [(f'RET_PAD.{s}_{k}', 0, 63) for s in STACKS for k in range(4)]
-    t += [('HUB_START_DLY', 0, 255), ('PV_LAG', 0, 511), ('D_RL_ADD', 0, 511), ('SERVICE_PAD', 0, 511)]    # qkd_kv_hub_start, qkd_kvs_attn_r18
+    t += [('HUB_START_DLY', 0, 255), ('PV_LAG', 0, 511), ('D_RL_ADD', 0, 511), ('SERVICE_PAD', 0, 1023), ('Z_ADD', 0, 255)]    # qkd_kv_hub_start, qkd_kvs_attn_r18
     return tuple(t)
 
 
@@ -96,7 +96,7 @@ def derive(tab):
     for p in (0, 1):
         for n in ('a0', 'a1', 'b0', 'b1'):
             v[f'RH_PAD.pair{p}.{n}'] = end - head[p] - pair[p]['rh'][n]
-    v.update({f'AP_OFS.{s}': tab['ahub']['ap'][s] for s in STACKS}, FR_OFS=tab['ahub']['fr'], **{n: tab['attn'][n] for n in ('HUB_START_DLY', 'PV_LAG', 'D_RL_ADD', 'SERVICE_PAD')})
+    v.update({f'AP_OFS.{s}': tab['ahub']['ap'][s] for s in STACKS}, FR_OFS=tab['ahub']['fr'], **{n: tab['attn'][n] for n in ('HUB_START_DLY', 'PV_LAG', 'D_RL_ADD', 'SERVICE_PAD', 'Z_ADD')})
     # a reset must outlast every ring with its lane behind or in front of it (the rings have no reset)
     need = {n: max(v[f'RET_PAD.{n}'] + PAD_FIX + port[n]['vport'] + port[n]['ret'], v[f'E_DLY.{n}'] + E_FIX + port[n]['e']) for n in port}
     need.update({f'result.pair{p}.{n}': v[f'RH_PAD.pair{p}.{n}'] + PAD_FIX + pair[p]['rh'][n] for p in (0, 1) for n in pair[p]['rh']})
