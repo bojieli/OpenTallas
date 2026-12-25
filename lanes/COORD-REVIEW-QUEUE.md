@@ -106361,3 +106361,5 @@ intel3: ok
   - epyc7 pid 2168093 464 h lane CODEX-AC (last post 428 h ago): bash watch_sta.sh epyc7
   - epyc7 pid 2168104 464 h lane CODEX-AC (last post 428 h ago): bash watch_sta.sh epyc7
   - epyc9 pid 1849711 464 h lane CODEX-AC (last post 428 h ago): bash watch_sta.sh epyc9
+- 2026-12-24 21:17 PST DIED [DIE-QC2] ot-run oth-ubuntu-2560947-1798168434 on civil-redfish: rc=2 after 7448 s, ended 05:17:58, log /srv/opentallas-scratch2/claude/QC-REBUILD-3/x_sc_Cv5_bind_out.log, cmd: --plan-job bind --mem 48 --hosts epyc10 --dir /srv/opentallas-scratch2/claude/DIE-QC2/bind_s4r -- env OT_REPO_ROOT=/srv/opentallas-scratch2/ | class=RUNTIME-INPUT-MISSING cause=bind: plan_gate_pre FAIL RELAYNAMES-UNCHECKED type tt_ctlm: NAMES tt_ctlm: the reset tree cannot be built: [Er
+- 2026-12-24 21:17 PST ALERT [VIEW-CANARY -> COORD, S81-LANE] 8 counted child view(s) have no live copy at any staged path (kits that bind them fail INFRA-VIEW-MISSING): s81/dsdv_eng_rr_e, s81/dsdv_gunit_l1c, s81/dsdv_gunit_l2, s81/dsdv_gunit_l4, s81/dsdv_gunit_l5, s81/dsfd_coll_lane_e_safe8_ntf, s81/dsfd_coll_lane_w_safe8_ntf, s81/dsfd_node_NNfd
