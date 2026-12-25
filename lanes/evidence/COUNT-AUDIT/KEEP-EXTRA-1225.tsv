@@ -16,3 +16,4 @@ d4aad17ba0946e9431f0b1ded671508086046bb81999dfab95abe257cfa21b7c	KV/kv3_hgi_v1__
 c94b46f58cb3d2da2cf8984c12a799e1038de93b4ea20ab3bbc69d7f7a74a774	S81/ot_s81_cfg7_seq	new core candidate of S81-COL, lands in 214 of 216 counted columns
 18c4522527f315b4b1e218116131ce4c919a2ce996b6517991c8714438b2b7d5	S81/dsdv_svc_sx_hrow	core build inside the counted svc_hi rs t1_rs, t2 and t4 (TOOLFIX hrow4-1225; COORD 12-25)
 1ca61e990b4039c70ad0dbca3a3e4a1d59c550bf81710bf8e2ddb0537e40e2d1	HEAD/hd_st_str	counted database; disk copy /srv/opentallas-scratch2/claude/COUNT/keep/hd_st_str__1ca61e990b40/6_final.odb	815839122
+5e1d938cdcfab40749ad8caab144a198679d019cce81df512a751f049345aedf	QC/slw_sc_v1__cl64543eaf__cl5e017c6f	replacement candidate, QC-SIGN-A 12-25	1751756921

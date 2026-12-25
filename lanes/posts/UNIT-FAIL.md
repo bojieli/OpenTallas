@@ -1,9 +1,9 @@
-# UNIT-FAIL 2026-12-25 10:25:01 (hourly; failed systemd user/system units per live host)
-intel2: oth-ubuntu-1133924-1798219154.scope,oth-ubuntu-1139386-1798219158.scope,oth-ubuntu-2141727-1798217056.scope,oth-ubuntu-2316290-1798217183.scope,oth-ubuntu-3745536-1798218139.scope,count-alarm.service,count-hourly-hub.service,ff-watch.service
+# UNIT-FAIL 2026-12-25 11:25:01 (hourly; failed systemd user/system units per live host)
+intel2: oth-ubuntu-1691958-1798225429.scope,oth-ubuntu-2185462-1798222778.scope,count-alarm.service,count-hourly-hub.service,ff-watch.service
 epyc7: ok
-epyc8: oth-ubuntu-2928204-1798218591.scope
+epyc8: ok
 epyc9: ok
-epyc10: ok
-epyc13: oth-ubuntu-1737536-1798219482.scope
+epyc10: oth-ubuntu-3856800-1798224314.scope
+epyc13: ok
 epyc14: ok
-intel3: ok
+intel3: oth-ubuntu-3542211-1798214467.scope
