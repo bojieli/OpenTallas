@@ -295,3 +295,42 @@ def test_the_full_publish_path_with_rows_of_this_class(tmp_path):
     assert {k: v for k, v in proven("after").items() if k != "KV"} == {k: v for k, v in proven("before").items() if k != "KV"}
     pc = lambda lanes: (lanes / "PUBLISHED-COUNT.txt").read_text()
     assert "DRC-TRUTH-RESULTS.tsv=" in pc(out["after"][1]) and "DRC-TRUTH-RESULTS.tsv=absent" in pc(out["before"][1])
+
+
+def _undecided_doc(sha, so=1):
+    """a result with one undecided Min Step row kept real (before 1, dismissed 0); so=1: that row was made from a moved-grid-only marker (not in pass 1)"""
+    d = result(sha, real=1, before=1, markers=2)
+    d["load_box"].update(undecided_kept_real=1, shifted_only_undecided=so, dismissed=0, real_after=1)
+    d["load_box"]["passes"][0]["markers"] = 2 - so
+    d["class_l"] = 0
+    d["class_a"] = d["report_markers"] - d["class_d"] - d["class_l"] - 1
+    return d
+
+
+@pytest.mark.parametrize("so", [0, 1])
+def test_an_undecided_kept_real_marker_is_never_proven(tmp_path, so):
+    lanes = lanes_of(tmp_path)
+    sweep(lanes, u1=0)
+    tsv(lanes, put(lanes, "u1", _undecided_doc(SHA["u1"], so)))
+    assert [r["real"] for r in TM.drc_truth_rows(lanes)] == [1] and not TM._TRUTH_SKIPPED
+    TM.set_sweep(lanes)
+    assert TM._SWEEP[SHA["u1"]] == 1                                                   # an older sweep 0 is replaced by the undecided-real count
+    row = {"odb_sha256": SHA["u1"], "stage1": "yes", "signed": "yes", "die": "KV", "drc_router": 0}
+    assert TM.drc_state(row) == "fail"
+
+
+def test_moved_grid_only_rows_must_reconcile_with_pass_1(tmp_path):
+    lanes = lanes_of(tmp_path)
+    d = _undecided_doc(SHA["u1"], 1)
+    d["load_box"]["shifted_only_undecided"] = 0                                         # report_markers 2, pass 1 has 1, nothing explains the other one
+    tsv(lanes, put(lanes, "u1", d))
+    assert TM.drc_truth_rows(lanes) == [] and len(TM._TRUTH_SKIPPED) == 1
+
+
+@pytest.mark.parametrize("bad", [-1, "1", True, 1.0, None, [1]])
+def test_a_non_count_shifted_only_undecided_is_refused(tmp_path, bad):
+    lanes = lanes_of(tmp_path)
+    d = _undecided_doc(SHA["u1"], 1)
+    d["load_box"]["shifted_only_undecided"] = bad
+    tsv(lanes, put(lanes, "u1", d))
+    assert TM.drc_truth_rows(lanes) == [] and len(TM._TRUTH_SKIPPED) == 1

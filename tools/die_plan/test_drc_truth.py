@@ -1387,3 +1387,147 @@ def test_cli_flag_turns_the_parallel_mode_on_and_without_it_nothing_changes(tmp_
         monkeypatch.setattr(T.subprocess, "check_call", _par_docker(tmp_path, [], mems=mems))
         T.main(["--odb", str(odb)] + argv)
         assert set(mems) == {want}, argv
+
+
+# --- Min Step (a class only the comparison of all grids can judge) seen by ONE grid away from its lines: undecided, kept real, never a stop ---
+def _ms(box, layer="M8", rule="Min Step"):
+    return dict(rule=rule, srcs=["net:n7"], box=list(box), layer=layer)
+
+
+MS_BOX = [10100, 9000, 10100, 9018]       # > 60 nm from the load-box lines of grids 1 and 2 (checked below)
+
+
+def _ms_rpt(rule="Min Step", layer="M8"):
+    return "violation type: %s\n srcs: net:n7\n bbox = (10.1000, 9.0000) - (10.1000, 9.0180) on Layer %s\n" % (rule, layer)
+
+
+def test_minstep_box_is_off_the_lines_of_every_grid():
+    assert all(T.load_box_dist(MS_BOX, g) > T.LB_TOL for g in (G1, G2, (997, 570, 997, 570)))
+
+
+def test_judge_minstep_seen_by_one_grid_is_undecided_not_an_anomaly():
+    for grids in ([(G1, [_ms(MS_BOX)]), (G2, []), ((997, 570, 997, 570), [])],            # grid 1 alone
+                  [(G1, []), (G2, [_ms(MS_BOX)]), ((997, 570, 997, 570), [])]):           # a moved grid alone
+        out, anomalies = T.load_box_judge(grids)
+        assert anomalies == [] and [v for v, _ in out.values()] == ["UNDECIDED"]
+
+
+def test_judge_minstep_in_two_or_three_grids_is_as_before():
+    g3 = (997, 570, 997, 570)
+    out, anomalies = T.load_box_judge([(G1, [_ms(MS_BOX)]), (G2, [_ms(MS_BOX)]), (g3, [_ms(MS_BOX)])])
+    assert anomalies == [] and [v for v, _ in out.values()] == ["REAL"]
+    out, anomalies = T.load_box_judge([(G1, [_ms(MS_BOX)]), (G2, [_ms(MS_BOX)]), (g3, [])])          # two of three: still the stop, as before
+    assert len(anomalies) == 2 and [v for v, _ in out.values()] == ["ANOMALY"]
+
+
+def test_judge_other_single_grid_classes_still_stop():
+    for rule in ("Metal Spacing", "Corner Spacing", "Min Width"):
+        _, anomalies = T.load_box_judge([(G1, [_ms(MS_BOX, rule=rule)]), (G2, []), ((997, 570, 997, 570), [])])
+        assert len(anomalies) == 1, rule
+
+
+@pytest.mark.parametrize("where", ["grid1", "grid2", "grid3"])
+def test_minstep_in_one_grid_run_completes_writes_json_and_counts_real(tmp_path, monkeypatch, where):
+    odb = tmp_path / "6_final.odb"
+    odb.write_bytes(b"test")
+    ms = _ms_rpt()
+    reps = {"c": LB_RPT + (ms if where == "grid1" else ""), "lb_1995_1995": FILL_RPT2 + (ms if where == "grid2" else ""), "lb_997_997": FILL_RPT3 + (ms if where == "grid3" else "")}
+    geo = LB_GEO + ([dict(rule="Min Step", srcs=["net:n7"], box=MS_BOX, layer="M8", near=[])] if where == "grid1" else [])
+    monkeypatch.setenv(T.LOAD_BOX_ENV, "1")
+    monkeypatch.setattr(T.subprocess, "check_call", _fake_docker(tmp_path, reps, geo, []))
+    out = tmp_path / "res.json"
+    assert T.main(["--odb", str(odb), "--out", str(out)]) == 1                       # run finished: json written, exit 1 (real / undecided), not 2
+    r = json.loads(out.read_text())
+    lb = r["load_box"]
+    rows = [x for x in lb["rows"] if x["rule"] == "Min Step"]
+    assert len(rows) == 1 and rows[0]["verdict"] == "UNDECIDED" and rows[0]["layer"] == "M8" and rows[0]["box"] == MS_BOX
+    assert rows[0]["reported"] == [where == "grid1", where == "grid2", where == "grid3"]          # which grid(s) saw it; no unit data in the row
+    assert lb["undecided_kept_real"] >= 1 and lb["dismissed"] == 1 and all(d["rule"] != "Min Step" for d in lb["dismissed_markers"])
+    assert lb["real_after"] == lb["real_before"] - lb["dismissed"] == r["real_candidates"] == 1
+    assert r["class_l"] == 1                                                         # the EOL row is still dismissed as before
+    assert r["report_markers"] == lb["passes"][0]["markers"] + lb["shifted_only_undecided"] == sum(r[k] for k in ("class_a", "class_b", "class_c", "class_d", "class_e", "class_l", "real_candidates"))
+    assert lb["shifted_only_undecided"] == (0 if where == "grid1" else 1)
+
+
+def test_minstep_in_two_grids_unchanged_in_a_run(tmp_path, monkeypatch):
+    odb = tmp_path / "6_final.odb"
+    odb.write_bytes(b"test")
+    ms = _ms_rpt()
+    geo = LB_GEO + [dict(rule="Min Step", srcs=["net:n7"], box=MS_BOX, layer="M8", near=[])]
+    monkeypatch.setenv(T.LOAD_BOX_ENV, "1")
+    monkeypatch.setattr(T.subprocess, "check_call", _fake_docker(tmp_path, {"c": LB_RPT + ms, "lb_1995_1995": FILL_RPT2 + ms, "lb_997_997": FILL_RPT3 + ms}, geo, []))
+    r = T.run(odb)                                                                    # all three grids: REAL, as before
+    row = [x for x in r["load_box"]["rows"] if x["rule"] == "Min Step"][0]
+    assert row["verdict"] == "REAL" and r["load_box"]["shifted_only_undecided"] == 0 and r["load_box"]["undecided_kept_real"] == 0
+    monkeypatch.setattr(T.subprocess, "check_call", _fake_docker(tmp_path, {"c": LB_RPT + ms, "lb_1995_1995": FILL_RPT2 + ms, "lb_997_997": FILL_RPT3}, geo, []))
+    with pytest.raises(T.LoadBoxStop):                                                # two grids of three: the stop of before
+        T.run(odb)
+    assert T.main(["--odb", str(odb)]) == 2
+
+
+# --- review 4: the guards of the Min Step exception, each with a test that turns red when the guard goes ---
+def _off_all_lines(box):
+    """shift a box (x and y alike) until it is more than LB_TOL from the lines of all three grids; -> (box, offset)"""
+    for d in range(0, 4000, 10):
+        b = [box[0] + d, box[1] + d, box[2] + d, box[3] + d]
+        if all(T.load_box_dist(b, g) > T.LB_TOL for g in (G1, G2, G3)):
+            return b, d
+    raise AssertionError("no offset")
+
+
+def test_single_grid_marker_of_another_rule_away_from_its_line_still_stops():
+    for rule in ("Short", "Lef58EolKeepOut", "Metal Spacing", "Min Width", "Corner Spacing", "Min Area"):
+        _, anomalies = T.load_box_judge([(G1, [_ms(MS_BOX, rule=rule)]), (G2, []), (G3, [])])
+        assert len(anomalies) == 1, rule
+        _, anomalies = T.load_box_judge([(G1, []), (G2, [_ms(MS_BOX, rule=rule)]), (G3, [])])
+        assert len(anomalies) == 1, rule
+    assert T.LB_ALLGRID_RULES == ("Min Step",)
+
+
+@pytest.mark.parametrize("x,one_grid", [(2060, False), (2061, True)])
+def test_minstep_boundary_exactly_at_lb_tol_takes_the_normal_path(x, one_grid):
+    box = [x, 9000, x, 9018]
+    assert T.load_box_dist(box, G1) == (60 if x == 2060 else 61)
+    out, anomalies = T.load_box_judge([(G1, [_ms(box)]), (G2, [fill(2)]), (G3, [fill(3)])])
+    v, det = out[("Min Step", "M8", tuple(box))]
+    assert not anomalies and v == "UNDECIDED" and bool(det.get("one_grid")) is one_grid        # 60 nm: the 46..60 nm undecided of before; 61 nm: the new rule
+
+
+def test_minstep_on_its_line_in_one_grid_is_judged_as_before():
+    out, anomalies = T.load_box_judge([(G1, [_ms(ON_LINE)]), (G2, [fill(2)]), (G3, [fill(3)])])
+    v, det = out[("Min Step", "M8", tuple(ON_LINE))]
+    assert not anomalies and v == "ARTEFACT" and "one_grid" not in det                # near a line: the normal dismissal path, not the exception
+    assert T.load_box_judge([(G1, [_ms(ON_LINE)]), (G2, []), (G3, [])])[0][("Min Step", "M8", tuple(ON_LINE))][0] == "UNDECIDED"   # empty moved grids: undecided as before
+
+
+def _classd_geo(box):
+    return dict(rule="Min Step", srcs=["net:n7"], box=box, layer="M3", near=[S([box[0], box[1] - 70, box[2], box[1] - 5], "wire", "n7"), S([box[0], box[1] - 30, box[2], box[1]], "via", "n7")])
+
+
+def test_classd_minstep_in_one_grid_becomes_an_undecided_row_that_blocks_clean(tmp_path, monkeypatch):
+    box, _ = _off_all_lines([656136, 109715, 656154, 109724])
+    odb = tmp_path / "6_final.odb"
+    odb.write_bytes(b"test")
+    rpt = "violation type: Min Step\n srcs: net:n7\n bbox = (%.4f, %.4f) - (%.4f, %.4f) on Layer M3\n" % tuple(v / 1000 for v in box)
+    geo = LB_GEO + [_classd_geo(box)]
+    monkeypatch.setenv(T.LOAD_BOX_ENV, "1")
+    # control: all three grids report it -> class D as the geometry says, nothing undecided, clean
+    monkeypatch.setattr(T.subprocess, "check_call", _fake_docker(tmp_path, {"c": rpt, "lb_1995_1995": rpt, "lb_997_997": rpt}, [dict(_classd_geo(box))], []))
+    # (no REAL-CANDIDATE near a line -> no moved pass at all: the receipt stays as without the exception)
+    r0 = T.run(odb)
+    assert r0["class_d"] == 1 and r0["real_candidates"] == 0
+    # one grid only (grid 1), with a candidate near a line that starts the moved passes
+    monkeypatch.setattr(T.subprocess, "check_call", _fake_docker(tmp_path, {"c": LB_RPT + rpt, "lb_1995_1995": FILL_RPT2, "lb_997_997": FILL_RPT3}, geo, []))
+    out = tmp_path / "res.json"
+    assert T.main(["--odb", str(odb), "--out", str(out)]) == 1
+    r = json.loads(out.read_text())
+    lb = r["load_box"]
+    assert r["class_d"] == 0 and r["class_l"] == 1 and r["real_candidates"] == 1 and lb["undecided_kept_real"] == 1 and lb["real_after"] == 1 and lb["real_before"] == 2
+    row = [x for x in lb["rows"] if x["rule"] == "Min Step"][0]
+    assert row["verdict"] == "UNDECIDED" and row["layer"] == "M3" and row["box"] == box and row["reported"] == [True, False, False]
+    assert r["report_markers"] == lb["passes"][0]["markers"] and lb["shifted_only_undecided"] == 0
+    # the same marker in two of three grids: the stop of main, unchanged
+    monkeypatch.setattr(T.subprocess, "check_call", _fake_docker(tmp_path, {"c": LB_RPT + rpt, "lb_1995_1995": FILL_RPT2 + rpt, "lb_997_997": FILL_RPT3}, geo, []))
+    with pytest.raises(T.LoadBoxStop):
+        T.run(odb)
+    assert T.main(["--odb", str(odb)]) == 2
