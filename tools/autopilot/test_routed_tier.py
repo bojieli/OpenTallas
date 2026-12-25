@@ -642,7 +642,7 @@ def test_digest_equal_must_be_the_boolean_true():
 
 
 def test_native_recheck_record_with_another_receipt_sha_gets_no_remark():
-    src = "5_2_route.json; final DB differs from the router DB: check_drc added 0 markers"
+    src = "5_2_route.json; receipt for these DB bytes: router /x/route_binding.json"
     r = rec(db=H, source=src)
     r["route"] = {"drc": 0, "drc_source": src, "binding": dict(state="RECHECKED", rechecked_state="RECHECKED", odb_sha256=FOREIGN,
                                                                 report_source="5_2_route.json", source=src)}
