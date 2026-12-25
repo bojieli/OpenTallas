@@ -5744,3 +5744,4 @@
   | epyc14 | 476 GB | 1 (20 GB, oldest 0.0 h) | 187 GB free | new folders ok |
   | intel3 | 293 GB | 0 | 142 GB free | new job folders REFUSED (DRAINING) |
 - 2026-12-25 13:05 PST FLEET-FIX [WS-DISK -> COORD] workstation / is back above 10 GB free (12 GB) at 2026-12-25T21:05:01Z.
+- 2026-12-25 13:18 PST FLEET-FIX [FLEET-FIX -> COORD] epyc10 watch 21:18Z: MemAvailable 453 GB; containers HEAD merged DRC 0.0 GB (declared 120), pvec137455 0.0 GB (declared 64, class peak 195). No new job over 32 GB on epyc10 (COORD).

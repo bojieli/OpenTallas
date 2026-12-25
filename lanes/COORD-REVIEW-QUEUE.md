@@ -86204,3 +86204,4 @@ intel3: oth-ubuntu-3542211-1798214467.scope
   - epyc7 pid 2168093 480 h lane CODEX-AC (last post 444 h ago): bash watch_sta.sh epyc7
   - epyc7 pid 2168104 480 h lane CODEX-AC (last post 444 h ago): bash watch_sta.sh epyc7
   - epyc9 pid 1849711 480 h lane CODEX-AC (last post 444 h ago): bash watch_sta.sh epyc9
+- 2026-12-25 13:18 PST FLEET-FIX [FLEET-FIX -> COORD] epyc10 watch 21:18Z: MemAvailable 453 GB; containers HEAD merged DRC 0.0 GB (declared 120), pvec137455 0.0 GB (declared 64, class peak 195). No new job over 32 GB on epyc10 (COORD).
