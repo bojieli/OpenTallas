@@ -61,6 +61,18 @@ def test_the_plan_scope_option_reaches_through_its_constant_and_an_unread_option
     assert schema.PLAN_SCOPE_ENV == "OT_PLAN_VALIDATE_SCOPE" and schema.plan_scope_mode(None, True, ["T"]) == "type"
 
 
+def test_the_plain_placement_option_reaches_through_its_constant_and_an_unused_twin_is_still_refused(monkeypatch):
+    """12-25 (PVSO t1_r9d / t2_r7c): gen_phys.py reads OT_GPL_PLAIN_OPTIN through GPL_PLAIN_OPTIN_FLAG; kits that use it were refused as 'reaches nothing'"""
+    un = EE.unreached({"OT_GPL_PLAIN_OPTIN": "1", "OT_GPL_PLAIN_OPTIN2": "1"}, "", known=set())
+    assert [u[0] for u in un] == ["OT_GPL_PLAIN_OPTIN2"]
+    monkeypatch.syspath_prepend(str(Path(__file__).resolve().parents[1] / "die_plan"))
+    import gen_phys                                                           # the declaration names a real reader
+    monkeypatch.delenv("OT_GPL_PLAIN_OPTIN", raising=False)
+    assert not gen_phys.gpl_plain_optin_on()
+    monkeypatch.setenv("OT_GPL_PLAIN_OPTIN", "1")
+    assert gen_phys.GPL_PLAIN_OPTIN_FLAG == "OT_GPL_PLAIN_OPTIN" and gen_phys.gpl_plain_optin_on()
+
+
 def _runner(cfg_text):
     def run(stage, argv, timeout=None, idempotent=False):
         return (0, "KW_STAGE noise\n" + KW.ENV_EFFECT_MARK + "\n" + cfg_text)
