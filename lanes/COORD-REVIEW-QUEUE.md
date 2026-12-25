@@ -85752,3 +85752,14 @@ intel3: ok
   | epyc13 | 139 GB | 0 | 146 GB free | new job folders REFUSED (DRAINING) |
   | epyc14 | 586 GB | 0 | 62 GB free | new job folders REFUSED (DRAINING) |
   | intel3 | 222 GB | 0 | 128 GB free | new job folders REFUSED (DRAINING) |
+- OPS-LANE 11:25 PST trend: intel3 scratch2 132026 MB.
+- 2026-12-25 11:25 PST FLEET disk hourly (scratch2 used%, avail): epyc8100% 55G; epyc14100% 63G; epyc9 99% 98G; epyc10100% 73G; epyc7 98% 198G; intel3 97% 129G;
+# UNIT-FAIL 2026-12-25 11:25:01 (hourly; failed systemd user/system units per live host)
+intel2: oth-ubuntu-1691958-1798225429.scope,oth-ubuntu-2185462-1798222778.scope,count-alarm.service,count-hourly-hub.service,ff-watch.service
+epyc7: ok
+epyc8: ok
+epyc9: ok
+epyc10: oth-ubuntu-3856800-1798224314.scope
+epyc13: ok
+epyc14: ok
+intel3: oth-ubuntu-3542211-1798214467.scope
