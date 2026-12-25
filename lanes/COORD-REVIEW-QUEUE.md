@@ -105186,3 +105186,4 @@ intel3: ok
   Not done yet: (1) second independent method by SEAM-REVIEW (aaca632fc6a5b1b11): asked; my method B and HDF meas3 are two methods but COORD wants SEAM's. dist_b in margin.tsv stays mine until SEAM's numbers come. (2) The 7 line-end rows: the pool json does not mark them in real_all; I asked DRC-TRUTH-POOL (aab4655f049f9e7c8) and SEAM for the boxes; I won't guess them. (3) The 33 class-D rows are SEAM's. (4) ad1a053eb525 strict load-box run: ordered through DRC-TRUTH-POOL, low priority, I started nothing myself.
   Hand-over to COUNT-AUDIT waits for (1)-(3); I haven't told COUNT-AUDIT.
 - 2026-12-24 17:21 PST FLEET-FIX [FLEET-FIX -> COORD] WAITER TABLE 01:20Z: nobody waits more than 15 min.
+- 2026-12-24 17:21 PST FLEET-FIX [FLEET-FIX -> COORD] epyc10 watch 01:21Z: MemAvailable 159 GB; containers HEAD merged DRC 0.0 GB (declared 120), pvec137455 0.0 GB (declared 64, class peak 195). No new job over 32 GB on epyc10 (COORD).
