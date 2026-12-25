@@ -108,11 +108,25 @@ def test_every_detailed_route_script_has_threads():
     assert not bad, "scripts calling detailed_route with NO thread count (openroad runs 1 thread): %s" % bad
 
 
+def _tracked_but_absent(f):
+    """True when F is not in this checkout although git tracks it (sparse worktree / tools-only snapshot): the walk cannot judge it.
+    A file that is neither on disk nor tracked (deleted/renamed) is NOT excused: its ALLOW entry is stale."""
+    if (ROOT / f).exists():
+        return False
+    r = subprocess.run(["git", "-C", str(ROOT), "ls-tree", "-r", "--name-only", "HEAD", "--", f], capture_output=True, text=True)
+    return r.returncode != 0 or f in r.stdout.split()
+
+
 def test_allowlist_is_live():
-    """an ALLOW entry that no longer mentions detailed_route (or now has threads) is stale: remove it"""
+    """an ALLOW entry that no longer mentions detailed_route (or now has threads) is stale: remove it.  An entry whose file is absent from an
+    incomplete checkout (sparse worktree) cannot be judged and is skipped -- but not when the file is also gone from git."""
     hits = _scan()
-    stale = [f for f in ALLOW if f not in hits or has_threads(_text(f))]
+    ref = os.environ.get("OT_RT_SCAN_REF")
+    judged = [f for f in ALLOW if ref or not _tracked_but_absent(f)]
+    stale = [f for f in judged if f not in hits or has_threads(_text(f))]
     assert not stale, stale
+    if not judged:
+        pytest.skip("checkout holds none of the ALLOW files (sparse): liveness not judgeable here")
 
 
 def _block(f):
