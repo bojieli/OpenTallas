@@ -5378,3 +5378,14 @@
   - 08:19Z epyc14 runitem runitem-svc_hi_dsdv_svc_rs__t6_rs-9edea3e9  lane=M11-SVC-HI | (no error line in journal)
   - 08:24Z epyc14 containers 1 containers exit=137 (names in ot-deaths.log) lane=? | last: otc-684473-10931 exit=137 oth-ubuntu-680374-1798186950
   - 08:27Z intel3 containers 4 containers exit=137 (names in ot-deaths.log) lane=? | last: dpkit-ot_s81sl_leaf__t30-3799251 exit=137 oth-ubuntu-3798231-1798154306
+- 2026-12-25 00:39 PST FLEET-FIX HOST TABLE 08:39Z (from ot-run --status; read before submitting: existing lane folders only on DRAINING hosts; no kits/binds/routes on intel2 until its scratch2 > 200 GB)
+  | host | admits memory | waiters | scratch2 | new folders |
+  |---|---|---|---|---|
+  | intel2 | 40 GB | 0 | 103 GB free | new job folders REFUSED (DRAINING) |
+  | epyc7 | 24 GB | 4 (262 GB, oldest 0.1 h) | 377 GB free | new folders ok |
+  | epyc8 | 65 GB | 6 (241 GB, oldest 0.1 h) | 140 GB free | new folders ok |
+  | epyc9 | 187 GB | 9 (502 GB, oldest 0.1 h) | 119 GB free | new job folders REFUSED (DRAINING) |
+  | epyc10 | 354 GB | 0 | 113 GB free | new job folders REFUSED (DRAINING) |
+  | epyc13 | refused | - | - | epyc13 REFUSED (scratch disk /srv/opentallas-scratch has 55 GB free < floor 80 GB  |
+  | epyc14 | 204 GB | 2 (180 GB, oldest 0.1 h) | 235 GB free | new folders ok |
+  | intel3 | refused | - | - | intel3 REFUSED (scratch disk /srv/opentallas-scratch has 78 GB free < floor 100 GB  |

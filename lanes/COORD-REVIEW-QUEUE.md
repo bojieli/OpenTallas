@@ -107164,3 +107164,14 @@ intel3: ok
 - OPS-LANE 00:36 PST trend: epyc10 scratch2 113149 MB (floor 50 GB), epyc14 scratch2 250111 MB (floor 150 GB).
 - 2026-12-25 00:36 PST DIED [private] ot-run otrun-outgoing-giraffe-1072826 on outgoing-giraffe: rc=78 after 4 s, ended 08:36:46, log /srv/opentallas-scratch2/claude/private/QC-SIGN-B/v5fe/submit.out, cmd: --hosts outgoing-giraffe --strict-host --dir /srv/opentallas-scratch2/claude/private/QC-SIGN-B/v5fe/j --mem 44 --threads 8 --max-wait 14400  | class=NOT-RUN cause=NOT-RUN SETUP: --dir /srv/opentallas-scratch2/claude/private/QC-SIGN-B/v5fe/j exists on none of the candidate 
 - 2026-12-25 00:37 PST DIED [SVC-LO-C] ot-run oth-ubuntu-591042-1798187823 on renewed-glider: rc=1 after 14 s, ended 08:37:10, log /srv/opentallas-scratch2/claude/PHY-BRIDGE/o1/tree_eng/t.log, cmd: --hosts epyc9 --dir /srv/opentallas-scratch2/claude/PHY-BRIDGE/o1/tree_eng --mem 12 --threads 2 -- docker run --rm --network none --user 100 | class=TOOL-TRACEBACK cause=Error: t.tcl, 13 Invalid method. Must be one of: configure cget -acquire -disown -delete getObjectType getDb g | evidence=./t.log: ot-heavy: admitted on renewed-glider as oth-ubuntu-591042-1798187823 after 2 s ./t.log: OpenROAD 26Q3-1510-g6cb3f2b704 ./t.log: Features included (+) or not (-): +GPU +GUI +Python ./t.log: This program is licensed under the BSD-3 license. See the LICENSE file for details. ./t.log: Component
+- 2026-12-25 00:39 PST FLEET-FIX HOST TABLE 08:39Z (from ot-run --status; read before submitting: existing lane folders only on DRAINING hosts; no kits/binds/routes on intel2 until its scratch2 > 200 GB)
+  | host | admits memory | waiters | scratch2 | new folders |
+  |---|---|---|---|---|
+  | intel2 | 40 GB | 0 | 103 GB free | new job folders REFUSED (DRAINING) |
+  | epyc7 | 24 GB | 4 (262 GB, oldest 0.1 h) | 377 GB free | new folders ok |
+  | epyc8 | 65 GB | 6 (241 GB, oldest 0.1 h) | 140 GB free | new folders ok |
+  | epyc9 | 187 GB | 9 (502 GB, oldest 0.1 h) | 119 GB free | new job folders REFUSED (DRAINING) |
+  | epyc10 | 354 GB | 0 | 113 GB free | new job folders REFUSED (DRAINING) |
+  | epyc13 | refused | - | - | epyc13 REFUSED (scratch disk /srv/opentallas-scratch has 55 GB free < floor 80 GB  |
+  | epyc14 | 204 GB | 2 (180 GB, oldest 0.1 h) | 235 GB free | new folders ok |
+  | intel3 | refused | - | - | intel3 REFUSED (scratch disk /srv/opentallas-scratch has 78 GB free < floor 100 GB  |
