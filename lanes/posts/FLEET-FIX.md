@@ -4820,3 +4820,14 @@
   - 00:10Z epyc9 containers 1 containers exit=137 (names in ot-deaths.log) lane=? | last: dpkit-svc_hi_dsdv_svc_rs__t5-4116398 exit=137 oth-ubuntu-3995295-1798156813
   - 00:10Z epyc13 containers 1 containers exit=137 (names in ot-deaths.log) lane=? | last: dpkit-glue-3163005 exit=137 oth-ubuntu-3162402-1798156970
   - 00:12Z intel3 containers 1 containers exit=137 (names in ot-deaths.log) lane=? | last: dpkit-svc_lo_dsdv_svc_rs__t4-702927 exit=137 oth-ubuntu-701415-1798156484
+- 2026-12-24 16:27 PST FLEET-FIX HOST TABLE 00:27Z (from ot-run --status; read before submitting: existing lane folders only on DRAINING hosts; no kits/binds/routes on intel2 until its scratch2 > 200 GB)
+  | host | admits memory | waiters | scratch2 | new folders |
+  |---|---|---|---|---|
+  | intel2 | refused | - | - |  REFUSED (scratch disk /srv/opentallas-scratch2 has 98 GB free < floor 100 GB  |
+  | epyc7 | 96 GB | 0 | 388 GB free | new folders ok |
+  | epyc8 | 0 GB | 12 (600 GB, oldest 0.5 h) | 205 GB free | new folders ok |
+  | epyc9 | 147 GB | 0 | 351 GB free | new folders ok |
+  | epyc10 | 39 GB | 5 (129 GB, oldest 0.1 h) | 380 GB free | new folders ok |
+  | epyc13 | 145 GB | 0 | 240 GB free | new folders ok |
+  | epyc14 | 121 GB | 0 | 230 GB free | new folders ok |
+  | intel3 | 80 GB | 5 (184 GB, oldest 0.1 h) | 193 GB free | new folders ok |
