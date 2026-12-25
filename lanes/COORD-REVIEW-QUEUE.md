@@ -84555,3 +84555,4 @@ epyc10: oth-ubuntu-3262504-1798203184.scope
 epyc13: ok
 epyc14: ok
 intel3: ok
+- 2026-12-25 06:25 PST DISK-CANARY ALERT (FLEET-FIX, epyc7 watch): epyc13 256 MB dsync median of three samples = 72.877892599 s (samples 72.877892599,77.651084254,64.618227084, io PSI avg10/avg60 40.83 41.02) at 14:22Z (limit 20 s): big starts wait on epyc13 until it is under 20 s; no job stopped.
