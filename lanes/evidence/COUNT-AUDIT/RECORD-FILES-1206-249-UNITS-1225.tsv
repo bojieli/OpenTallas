@@ -1,0 +1,252 @@
+# COUNT 2026-12-25, read only. 249 signed units whose record files under /archive/opentallas-signed-1106 are gone. Cause: deletion of that folder on 2026-12-06 16:28:44 UTC (08:28 PST), see RECORD-FILES-1206-CAUSE.txt.
+# yes = a file of that name is in the unit folder in opentallas-signed-1114 (content not hashed); size as in record = and its size is the recorded one; db_sha_verified = the LOCAL-ARCHIVE ledger on the workstation hashed the archive copy to the counted sha.
+die	unit	counted_db_sha256	6_final.odb	db_sha_verified	6_final.sdc	6_final.spef	6_final.v	kit constraint.sdc	libs named	libs found by sha	libs found by name and size only	record files lost
+HEAD	hd_ctl_e	a350408a6122c8533f49c0b600fe6b7ee1cebceb9703776f2c3b710bc57ab302	yes	yes	yes, size as in record	yes	yes, size as in record	named, gone	14	6	2	443
+HEAD	hd_host_e	3bc2808210f1f52159a2266b33dc6d17e5f672d297a0ebc07148c99b8f89fa42	yes	yes	yes, size as in record	yes	yes, size as in record	yes	30	22	2	565
+HEAD	hd_spn_eshim_tx	e430faed255bf284e1af9c4499e75071c2fb3ce39651e5e21489735ef79c423e	yes	yes	yes, size as in record	yes, size as in record	yes, size as in record	named, gone	26	18	2	485
+HEAD	hd_spn_wshim_tx	6123686adf0f70a43f4abb071a0b822d868a43651478781b5e74cc29689bcd58	yes	yes	yes, size as in record	yes	yes, size as in record	yes	6	0	2	142
+HEAD	hd_st_k5	db22e890b4430990306ffad80359525bba2d3517cdca4a772438daf0211ce20b	yes	yes	yes, size as in record	yes	yes, size as in record	named, gone	14	6	2	430
+HEAD	hd_st_n3_transit	1835e54c14a47b529cc1ff593251f96734aafc32f9d1e6172b5f40b220b8c7d4	yes	yes	yes, size as in record	yes	yes, size as in record	yes	14	6	2	481
+HEAD	hd_st_n4	112bac378925303308256a1bee51c1c6a5471a9d08031b0ac5399094c51cc90d	yes	yes	yes, size as in record	yes	yes, size as in record	named, gone	14	6	2	445
+HEAD	hd_st_str	1ca61e990b4039c70ad0dbca3a3e4a1d59c550bf81710bf8e2ddb0537e40e2d1	yes	yes	yes, size as in record	yes	yes, size as in record	named, gone	26	18	2	499
+HEAD	ot_s81hd_elemA_cv	8b179951550a7d26e3b3619679e4a1778bb7f20876c0ba7da918bb5c7358324a	yes, size as in record	yes	no	yes, size as in record	yes, size as in record	named, gone	5	0	0	367
+HEAD	ot_s81hd_elemB_cv	ec8e457d97320de5bc1b6075beb58f8d84323617fd05620c94a6593e1d184140	yes, size as in record	yes	no	yes, size as in record	yes, size as in record	named, gone	5	0	0	379
+HEAD	ot_s81hd_lep_pair	44c8f27e422f880fb3507807a7a96def8a809f5535db4282dabfc4185f0f19d0	yes	yes	yes, size as in record	no	yes, size as in record	named, gone	4	4	0	33
+KV	kv3_astk	1aeabd409cf3779c7a268ce92567e063254e638f116a34a87eda72d77505328d	yes, size as in record	yes	no	yes, size as in record	yes, size as in record	named, gone	4	0	0	708
+KV	kv3_head_eighth_e0	77bf22569002fa5bcccceb030dafd6e65f53840b0eda3065e386ed66601a7914	yes, size as in record	yes	yes, size as in record	yes, size as in record	yes, size as in record	named, gone	1	0	0	24
+KV	kv3_head_eighth_e1	040dfb6e50c61aeacc72214d048d0eb4c6a7f9dbf2084565c48627bec473d7cc	yes, size as in record	yes	yes, size as in record	yes, size as in record	yes, size as in record	named, gone	2	0	0	104
+KV	kv3_phy	60610883b0bed2ebed0fde13b58c19d1b37feddf7a8035fc85a735d0387803de	yes	yes	yes, size as in record	yes	yes, size as in record	named, gone	14	6	2	441
+KV	kv3_phy_v1	aedd76dfead60b6e5bc0cdf65936718541efced1d996535f69604605d75b202a	yes	yes	yes, size as in record	yes	yes, size as in record	named, gone	9	6	0	370
+KV	kv3_pv_pair	5361273f29fd1f66161b85d9237553dfa9053d12492cb807d2771d5f98cb29c2	yes, size as in record	yes	yes, size as in record	yes, size as in record	yes, size as in record	named, gone	4	2	0	93
+KV	kv3_sys_SD	19eca0f83f6ffa02a74e2a1deceb9e54329f609564fe126b8f986abbb33435e7	yes	yes	yes, size as in record	yes	yes, size as in record	yes	28	20	2	548
+KV	kv3_sys_SD_v1	6cc7338aae978b2efe7fd95319149c9ad62e5c6c56abff7701c76f11e98e6e58	yes	yes	yes, size as in record	yes	yes, size as in record	named, gone	14	6	2	457
+KV	kv_cland_w1045_ns_ddbeb	cf978a33ed9515e2d9172ccb0f1fc01d417be8dbcca16fe5caae0edf2d885a50	yes	yes	yes, size as in record	yes	yes, size as in record	named, gone	4	0	0	36
+KV	kv_cland_w1057_ew_94a44	3b7aecc7f260f4d5e7469e55296588294a1fda8f159ce72931bd36b0175a8688	yes	yes	yes, size as in record	yes	yes, size as in record	yes	4	0	0	36
+KV	kv_cland_w1063_ew_dbe00	370f0c63cb9f829e74a92d29f3bb893e169aaebee11869332cc9c21c5e8611f6	yes, size as in record	yes	yes, size as in record	yes, size as in record	yes, size as in record	named, gone	4	0	0	219
+KV	kv_cland_w1119_ew_86ca8	d18b3a9b1090a6fd1f20010d321170c402a12c3fca1cda926f5498e21e2a7b96	yes	yes	yes, size as in record	yes	yes, size as in record	named, gone	3	0	0	25
+KV	kv_cland_w129_ew_7738e	3645574e3b5245cc04472c5edb8bd005a2e6362043a6441f501dd7e3e532fbe9	yes	yes	yes	yes	yes	not named	2	0	0	18
+KV	kv_cland_w144_ew_5f45d	2f9c1be1ba5e45bc86c57a828fd43ddc636a13ac94f2eeb3ea544ea746459240	yes	yes	yes	yes	yes	not named	2	0	0	18
+KV	kv_cland_w145_ew_8341d	8fd713cde81fc5f0ee17460f2149ef99031f56753c47f2241d90b5fd779a901b	yes	yes	yes	yes	yes	not named	2	0	0	18
+KV	kv_cland_w1560_ew_0433f	963f7cb71c569bfe1aa2e2659c66e3c69053c30f2d2a19e3d397501092d7fdec	yes, size as in record	yes	yes, size as in record	yes, size as in record	yes, size as in record	named, gone	4	0	0	222
+KV	kv_cland_w175_ew_50ae4	57b821157794600e85d92421d6b0865133c26cb3da09f2e98bdd8ed216bfddf2	yes	yes	yes	yes	yes	not named	2	0	0	18
+KV	kv_cland_w257_ew_69586	e75a0aaa0397bafef5c47e7a059987e4541d6eda9a0220345f31cce11be3b0a9	yes, size as in record	yes	yes, size as in record	yes, size as in record	yes, size as in record	named, gone	4	0	0	168
+KV	kv_cland_w257_ew_aee53	b35b378e6c1de9fc34a7ba1edc08891ebf08a01679aef74f001ee7a758f41560	yes	yes	yes, size as in record	yes	yes, size as in record	named, gone	3	0	0	25
+KV	kv_cland_w257_ns_69586	36be50babf7a8708adcb621b3784b40663d5b233d4dddc5c6082f178ac693f4f	yes, size as in record	yes	yes, size as in record	yes, size as in record	yes, size as in record	named, gone	4	0	0	222
+KV	kv_cland_w259_ns_a43af	7e65c32482d7538b67a3530f07e8c71e1a6daa1dd2ba69295dfaa5ac8e189373	yes	yes	yes	yes	yes	not named	1	0	0	9
+KV	kv_cland_w259_ns_fce84	68409aeac6759653db8193414be810497317fdb119f13e9f3e14eec8aafcb228	yes, size as in record	yes	yes, size as in record	yes, size as in record	yes, size as in record	named, gone	4	0	0	219
+KV	kv_cland_w268_ns_6081a	e8cc35624ae67e29556a7c74c9bd60d775aab932784baecc76cc54babcfb7e4d	yes	yes	yes, size as in record	yes	yes, size as in record	named, gone	3	0	0	25
+KV	kv_cland_w268_ns_87877	97c40f22c7956625906658a1232ef7444fc439323ba3c8a1ca072e21b82ef996	yes, size as in record	yes	yes, size as in record	yes, size as in record	yes, size as in record	named, gone	4	0	0	219
+KV	kv_cland_w269_ns_0fea0	54e2db96092af1867852b592700a1d575d0d44a582b60ea404b86cea26123c23	yes, size as in record	yes	yes, size as in record	yes, size as in record	yes, size as in record	named, gone	4	0	0	219
+KV	kv_cland_w288_ns_ad575	1858dd7bf97dbc06903bf8fda744ca4a4c91fb0d01228a69400b6ac51aa0f021	yes, size as in record	yes	yes, size as in record	no	yes, size as in record	named, gone	4	0	0	211
+KV	kv_cland_w292_ew_81b3f	49af95caa3c41029964e179fbf91c2f7077c550c9dbddd9493d584e319cf150c	yes	yes	yes	yes	yes	not named	1	0	0	9
+KV	kv_cland_w292_ns_abd47	2b49add5e28208afa0f2e23416825c9b9f7e2a51265a3b0fde513c2523b64592	yes	yes	yes, size as in record	yes	yes, size as in record	yes	3	0	1	25
+KV	kv_cland_w294_ew_a7ae4	844d2b14ca67a51e6b8474c6dca5feb4985d94cf839d88f303c9a2fcfbedb218	yes	yes	yes	yes	yes	not named	1	0	0	9
+KV	kv_cland_w300_ew_ba263	39f8028509c3fc88d08df2c3a03f5820541e15ad59c32f5764557b932d6e3eee	yes	yes	yes	yes	yes	not named	1	0	0	9
+KV	kv_cland_w300_ew_ebc75	e98d754e326a9f7361d06fb4e0c2d80f28ecb4a5f279ccc7f306d111482192e6	yes	yes	yes, size as in record	yes	yes, size as in record	named, gone	3	0	0	25
+KV	kv_cland_w33_ew_95a44	400006491b72b1d9eb52f90275f49f49ddd21006c6bd2655837fa877bb185e72	yes	yes	yes, size as in record	yes	yes, size as in record	named, gone	10	6	0	227
+KV	kv_cland_w397_ns_ba458	ac02c6e238081954c5f3baf4741dd914d1f9fce4c601b6d5687ae4ab1701e20c	yes, size as in record	yes	yes, size as in record	yes, size as in record	yes, size as in record	named, gone	4	0	0	219
+KV	kv_cland_w416_ns_b8e9d	19365b2c74f65812bb91872e01dd9e77ed898d913a80fedea7a05a3e9ab2ff75	yes, size as in record	yes	yes, size as in record	yes, size as in record	yes, size as in record	named, gone	4	0	0	225
+KV	kv_cland_w44_ew_aca8a	4f2d939a29ec532d057f719e9c83bd5252b994bcc9262259cd59959a47163e9e	yes	yes	yes, size as in record	yes	yes, size as in record	named, gone	10	6	0	227
+KV	kv_cland_w523_ew_05742	42b0eef99c4d7ca896aac17ef1ce569d716a6ace1259474f9149e329dc2cc64a	yes	yes	yes	yes	yes	not named	1	0	0	9
+KV	kv_cland_w523_ew_23deb	1e2a838a32f5507af7d26728fdd2bf705c3302c05343fa38a44bbf5d1a77cc14	yes, size as in record	yes	yes, size as in record	yes, size as in record	yes, size as in record	named, gone	4	0	0	220
+KV	kv_cland_w523_ns_23deb	e4c20515d46adfbe42ac7a9a9f148ae3a1bacf1a294738a321b234f209b2c6d0	yes, size as in record	yes	yes, size as in record	yes, size as in record	yes, size as in record	named, gone	4	0	0	220
+KV	kv_cland_w544_ns_695d2	9a1e0a5f6695db1b928627d43672a8fb9cdd0c139e5ba7c0b29234db05ba051c	yes, size as in record	yes	yes, size as in record	yes, size as in record	yes, size as in record	named, gone	4	0	0	220
+KV	kv_cland_w549_ew_bf94f	46e111a26d0c7252b5f1c0d8cce04a6f6d8d25a87c1a50da9497084af8ecc8dc	yes	yes	yes	yes	yes	not named	1	0	0	9
+KV	kv_cland_w549_ns_ebde9	6765fee14f68245fd58c648d18eeeb997816121fdf9e56fa785d45fb543b0d90	yes, size as in record	yes	yes, size as in record	yes, size as in record	yes, size as in record	named, gone	4	0	0	220
+KV	kv_cland_w550_ns_45e4b	ea5671d1f19f2c4dd701cb034dd52239d3fc31278264ba38aa648efc59e35ec7	yes, size as in record	yes	yes, size as in record	yes, size as in record	yes, size as in record	named, gone	4	0	0	220
+KV	kv_cland_w553_ns_b2e63	cc7e1752fbbeed2f768efeda1edff983e5287a6bef1dbf5f04d489a811512469	yes, size as in record	yes	yes, size as in record	yes, size as in record	yes, size as in record	named, gone	4	0	0	220
+KV	kv_cland_w573_ns_a0a9f	9ca7304cdbb51d126d57f7e6e3d111464fbddc62c0afa2ca5dae1140bf362d1f	yes, size as in record	yes	yes, size as in record	yes, size as in record	yes, size as in record	named, gone	4	0	0	219
+KV	kv_cland_w653_ns_304c2	3bec4ea2e7ba978658582ea04440c3f826d5d50b0247a29dca100c1939690ff8	yes, size as in record	yes	yes, size as in record	yes, size as in record	yes, size as in record	named, gone	4	0	0	217
+KV	kv_cland_w65_ew_43b80	3f1fb265340d189ea3f29beea486aa1201f510ffaff579710d24484d613f95fd	yes	yes	yes, size as in record	yes	yes, size as in record	named, gone	10	6	0	230
+KV	kv_cland_w672_ns_3ae78	a6595addd9e9122c8dd68bcb5d8144baede94d2b8b465c25a2c41e46c7d81e9f	yes, size as in record	yes	yes, size as in record	yes, size as in record	yes, size as in record	named, gone	4	0	0	217
+KV	kv_cland_w800_ns_d4b51	9f324c9700ccac9cd19bc68186fadc3267bc52e2ee2982cb346e16d84b2b628e	yes, size as in record	yes	yes, size as in record	yes, size as in record	yes, size as in record	named, gone	4	0	0	219
+KV	kv_cland_w83_ew_4b021	ad0600703407942e120486a50569d22d61fd270d1db4fd9d1bc59b0805707149	yes	yes	yes	yes	yes	not named	2	0	0	18
+KV	kv_cland_w909_ns_e56d0	48ab4a56b79c742a1d69e6a56c718ccaef181200e0c40435ffc1c607ac7e1ca3	yes, size as in record	yes	yes, size as in record	yes, size as in record	yes, size as in record	named, gone	4	0	0	219
+KV	ot_qwen_tp8_pv_join_t#172.8x172.8/85aaf398c3a917d9	ceda73b2ce306242fb26a3f230863561f0a4680677e905a911b1fcb1960be3d7	yes, size as in record	yes	yes, size as in record	yes, size as in record	yes, size as in record	yes	2	0	0	86
+KV	qkd_astk_ex_s	adf17ac642418214f5241177e1ce932b29f4b289bacd9777e94a021aec29aaa4	yes, size as in record	yes	yes, size as in record	yes, size as in record	yes, size as in record	named, gone	4	0	0	213
+KV	qkd_ectlk_q2	fbdad447fa52bbfe67a646148e1ed11eae6b79e963154fbce67ed63708f3d4a0	yes, size as in record	yes	no	yes, size as in record	yes, size as in record	named, gone	8	2	0	545
+KV	qkd_ectlk_q3	b298ae9b8e660f68fb75754c1efca1af1438e0667e216e441c7671e8633feb6d	yes	yes	yes, size as in record	yes	yes, size as in record	named, gone	13	8	0	360
+KV	qkd_hr_cdc_hi	0525acf1e3e3ad20b1a8694312bdde20d5f550f9afbe8d81315b19819700dbae	yes, size as in record	yes	no	yes, size as in record	yes, size as in record	named, gone	2	0	0	40
+KV	qkd_hr_cdc_pc	c8af405d209bb44730d7c2ecaca0e640226aa639c7d55df2169fe5014e578fab	yes, size as in record	yes	yes, size as in record	yes, size as in record	yes, size as in record	named, gone	2	0	0	40
+KV	qkd_hr_core_peer	8ef3c886657059ab553faba1e65c86b42cd35548ec752a89787347be7c2cfe47	yes, size as in record	yes	no	yes, size as in record	yes, size as in record	named, gone	0	0	0	135
+KV	qkd_hr_core_prompt	1fb4ba2952c9e0e3d96bb99c676db86e4a73996609cee98b1878c7bf25db2dbc	yes, size as in record	yes	yes, size as in record	yes, size as in record	yes, size as in record	named, gone	6	4	0	256
+KV	qkd_hr_core_queue	13bf032b02795f2902a5503fbeac11f7697b642b6f175e9c18d33cb6a675e45a	yes, size as in record	yes	yes, size as in record	yes, size as in record	yes, size as in record	named, gone	4	0	0	288
+KV	qkd_hr_ingest_eng	97898d9e017f3ea2b2df19b3d72ce1011af17b6ae551a8139e2374501b1f4707	yes, size as in record	yes	no	yes, size as in record	yes, size as in record	named, gone	4	2	0	240
+KV	qkd_hr_phy_adp	0225e7973106445078a43ebfb44f2386faf31a7a30005ac8829ad86319fa9978	yes, size as in record	yes	yes, size as in record	yes, size as in record	yes, size as in record	named, gone	3	0	0	129
+KV	qkd_hr_phy_pad	c4e0930fa7b7136a70335f0a42c7112d936616119c0a2c88a75c50e88d9bb6d2	yes, size as in record	yes	no	yes, size as in record	yes, size as in record	named, gone	3	0	2	361
+KV	qkd_kvs_pcc	c303603e63adf4eaa8b85a0fbf48b911d4fddcee89d74b54cfb9033bfc3820a9	yes, size as in record	yes	yes, size as in record	yes, size as in record	yes, size as in record	named, gone	2	0	0	181
+KV	qkd_kvs_pcc_h_head_p	a71fc358dc74c5ce3d045f545e99b666c5f4783f73a72643749721a747968c73	yes, size as in record	yes	yes, size as in record	yes, size as in record	yes, size as in record	named, gone	4	0	0	605
+KV	qkd_kvs_pcf_h_head_p	a5b1e197a4d5e2fc756ff4d1a9b38395f59dd2070ecd0344a99b2603a430659b	yes, size as in record	yes	no	yes, size as in record	yes, size as in record	named, gone	4	0	0	332
+QC	cbn_q01__clab6e67f2	bedb9975fedc5d786d629a490b55914076a9a29e997aa8e10d1c7bed67f11cf1	yes	yes	yes	yes	yes	named, gone	24	20	2	527
+QC	cbn_q11__cl49ae4555	9d13c03eed0d45488b075db5138ff10e3d12d948e70e060c5af51596b8d73ed4	yes	yes	yes	yes	yes	not named	0	0	0	2
+QC	cbn_q11__cl5cc92dfe	b353a1f9b2a12c76e60dfea000fb7e2e36f024f57b81aa741960391bbdee530f	yes	yes	yes	yes	yes	named, gone	24	20	2	526
+QC	coll_ft__cla4a25d77	c8760043925ca222c909abbc43a684f524cd26fa22e4f372adeabfe3bcfbb91a	yes	yes	yes, size as in record	yes	yes, size as in record	yes	26	20	1	722
+QC	coll_ftn	08d954a4d337e73dbb449b5cf06369f20712c3f3c7b60b0c86909f4fca2c4b55	yes	yes	yes, size as in record	yes	yes, size as in record	yes	14	6	2	479
+QC	coll_n	35798622b3a6226fd42181bc11e4139c1caa72826524650c525dc2ec328cfb22	yes	yes	yes, size as in record	yes	yes, size as in record	yes	10	4	2	45
+QC	coll_s	58d05a2d1e29032fdba3494abea492390caefa7c7e48936a91beccd341a98dc7	yes	yes	yes, size as in record	yes	yes, size as in record	named, gone	11	10	0	386
+QC	ot_coll_fold_slice	182b8bf904a9fd7a8fe732059bef6216b959603a4804cd547f7dea83d16f14a4	yes, size as in record	yes	yes, size as in record	yes, size as in record	yes, size as in record	named, gone	2	0	0	89
+QC	qc_cland_w515_n_d8_nb_codex	de26bc1017ae61f64b44c662db2664fd0ece1ae94c88bfb55e23c66bade188a1	yes	yes	yes, size as in record	yes	yes, size as in record	named, gone	10	6	0	232
+QC	qc_cland_w515_n_d8_rsf_codex	214a7e3e12bd94ce205a704a434347361878a6024e7ecc12a70ef1ed2ef1b866	yes	yes	yes, size as in record	yes	yes, size as in record	named, gone	10	6	0	232
+QC	qc_cland_w517_s_d4_bci00_codex	490eda320d4e20cf050e27e264a18ae880fb638141f6d4e9acccb056ba369076	yes	yes	yes, size as in record	yes	yes, size as in record	named, gone	10	6	0	232
+QC	qc_cland_w517_s_d4_bci10_codex	adefc742cfcdffe467176736b9474197bdc4a4947cab251dea54d8f2d9ad060c	yes	yes	yes, size as in record	yes	yes, size as in record	named, gone	10	6	0	232
+QC	qfd_dv_s5_red2_leaf	468d77ec169eb744814f992998759b8fc76b6dfdc67ea88a53af33f4a43e9d1b	yes, size as in record	yes	yes, size as in record	yes, size as in record	yes, size as in record	named, gone	2	0	0	639
+QC	qfd_dv_s5_sc2_leaf	09dbfae5cdcdea83dc2a30840efe6946e73ef942367231dee3bb2723c8402137	yes, size as in record	yes	yes, size as in record	yes, size as in record	yes, size as in record	named, gone	2	0	0	258
+QC	qfd_dv_s5_sc2_leaf_dn0	637aa27a7f9f71999340f0bb4e09aa0c01e7b9e78ac0154e9cb87016393287cf	yes, size as in record	yes	yes, size as in record	yes, size as in record	yes, size as in record	named, gone	2	0	0	527
+QC	qfd_dv_s5_sc2_leaf_up0	974b11c41536cd868c8c33c3a7415a5b78843937285366a9474da578a926aa5c	yes, size as in record	yes	yes, size as in record	yes, size as in record	yes, size as in record	named, gone	2	1	0	873
+QC	qfd_dv_s5_su8_rst3	db3f2140b67266e0388b969bc45c8336b0cbe91f623def4a76d3939c69f2a7bd	yes	yes	yes	yes	yes	not named	2	0	0	9
+QC	qfd_dv_s8_tap_bounded	790e3201db0025122947a835c46f468a1fdc7b002498216ea709f2010546456c	yes, size as in record	yes	yes, size as in record	yes, size as in record	yes, size as in record	named, gone	4	0	0	199
+QC	qfd_dv_s8x_prog	66fba74578449eb3eb3fe47f5270ab18a4664b99ce5f4fa760977144dc0a5527	yes, size as in record	yes	yes, size as in record	yes, size as in record	yes, size as in record	named, gone	3	0	0	71
+QC	qfd_dv_s8x_vmr	4c6148c307afa972c93b199327a4102c197667b0d38a0548dae06cdbb81d9cdf	yes, size as in record	yes	yes, size as in record	yes, size as in record	yes, size as in record	named, gone	4	2	0	77
+QC	sle_cland_w120_s_s3	26712989e61081e68bcd6f2c41dd0e487874a11a136b6fcc986c1b38bcd4467b	yes, size as in record	yes	yes, size as in record	yes, size as in record	yes, size as in record	named, gone	4	0	0	210
+QC	sle_cland_w257_e_s6	5175e2cf48c76f065cb5514ca452de5158aab574ef37fc3514c040e8008c1971	yes, size as in record	yes	yes, size as in record	yes, size as in record	yes, size as in record	named, gone	4	0	0	207
+QC	sle_cland_w269_w_s6	b2e5faccabc3f228c0466164f2603ea2126d65a7f7bfaee7c96fe7c8c3debe8a	yes, size as in record	yes	yes, size as in record	yes, size as in record	yes, size as in record	named, gone	4	0	0	207
+QC	sle_cland_w2_e_200	d300246f87203723f395039b7ad00f996edf9ab01834ef5b9323003b84d66f3c	yes, size as in record	yes	yes, size as in record	yes, size as in record	yes, size as in record	named, gone	4	2	0	228
+QC	sle_cland_w457_s_s9	30dbd2e88292a219ecdeecc201c6ae0334fe2f9161ea5ac4bbf996015bcceff1	yes, size as in record	yes	yes, size as in record	yes, size as in record	yes, size as in record	named, gone	4	0	0	210
+QC	sle_cland_w515_n	205980c56fa4111a6c71f99ada4a40027240c7889ac8a4da44775668fe33cba7	yes, size as in record	yes	yes, size as in record	yes, size as in record	yes, size as in record	named, gone	2	0	0	160
+QC	sle_cland_w515_n_300	2e19de443f80d83ecef14debda3c24a258557380e8d81eb98bc06ecbec927481	yes, size as in record	yes	yes, size as in record	yes, size as in record	yes, size as in record	named, gone	2	0	0	80
+QC	sle_cland_w515_n_301	2a8cf1b9ce6c606210cb600f7dc606dd740e5bc52832a093e089487515bc90e8	yes, size as in record	yes	yes, size as in record	yes, size as in record	yes, size as in record	named, gone	2	0	0	160
+QC	sle_cland_w515_s_200	c2ab3f6d9990ed2b3e3c422feb7d26ba78c67c722ad6f420a22ac8ed5afeeafe	yes, size as in record	yes	yes, size as in record	yes, size as in record	yes, size as in record	named, gone	4	2	0	43
+QC	sle_cland_w517_n_s10	dfa901519e28f705e8d0f9d365a54c4f92c124bf390ddba60823f873cef8cf4e	yes, size as in record	yes	yes, size as in record	yes, size as in record	yes, size as in record	named, gone	4	0	1	210
+QC	sle_cland_w517_n_s10_1	d252a0b34577d08283d60a1f2dc2f46f6ec4a240229188d75172fb2c9933c150	yes, size as in record	yes	yes, size as in record	yes, size as in record	yes, size as in record	named, gone	4	0	0	212
+QC	sle_cland_w517_s_300	367a8fa384c3bc0e1a4042063dfafe9ca12967de5410860b378eafd2092926cd	yes, size as in record	yes	yes, size as in record	yes, size as in record	yes, size as in record	named, gone	2	0	0	80
+QC	sle_cland_w517_s_301	6b8b334b2fcb2e712341c490ce1deb92353fa6ec23ae397fafc9cba729ebdcfa	yes, size as in record	yes	yes, size as in record	yes, size as in record	yes, size as in record	named, gone	2	0	0	80
+QC	sle_cland_w537_e_s10	46a425d7916a05288fc8d22b873d473cb864c6f3f50b6b760f6b977d853537f3	yes, size as in record	yes	yes, size as in record	yes, size as in record	yes, size as in record	named, gone	4	0	0	210
+QC	sle_cland_w653_w_s12	607df2b4b8d9dfff3f2bc90eff6c3bf554092d9320626bf5ee1a238e9a3e8bee	yes, size as in record	yes	yes, size as in record	yes, size as in record	yes, size as in record	named, gone	4	0	0	207
+QC	sle_cland_w765_e_200	ea34fa385307a73be9cf8dbae7f587777f2218d274aec1a3e1e907eba98f04a3	yes, size as in record	yes	yes, size as in record	yes, size as in record	yes, size as in record	named, gone	4	2	0	43
+QC	sle_cland_w767_e_200	0da2c80b20489a540e5caa1709ecbf875ed59676a4047da7470d72accf729bc2	yes, size as in record	yes	yes, size as in record	yes, size as in record	yes, size as in record	named, gone	4	2	0	43
+QC	sle_cland_w94_s_s3	ec9cb20bdffa8c249e44157f6c29c7b36f80aa8eb3a64ab42c43582fe8fb19d2	yes, size as in record	yes	yes, size as in record	yes, size as in record	yes, size as in record	named, gone	4	0	0	207
+QC	sle_fe_v3	853f68e260856a41c58c47d551485304f7371da53dbb14756d903c32da6edd0b	yes	yes	yes, size as in record	yes	yes, size as in record	named, gone	8	6	0	422
+QC	sle_hc0__cl05696ed1	bfdb27130423408ac8f8a915c5c98ca17f47b262185552e63e9ea8c6f3af2f5b	yes	yes	yes, size as in record	yes	yes, size as in record	yes	12	6	2	464
+QC	sle_hc0__cl929603c0__cl38badc56	68fc332d7b0bec3c47de3c9e0531a525ddc4dd26e2095e3e3488bbd43a817290	yes	yes	yes, size as in record	yes	yes, size as in record	named, gone	8	6	0	364
+QC	sle_hc0__cl929603c0__cl4baa7c9c__pv1c2f9baa__pv48712631	e105111a9e51150f5994a264bb0c759e3534b7d8ba2da8de7c0c8d80f5bba2f6	yes	yes	yes	yes	yes	named, gone	24	18	2	501
+QC	sle_hc0__cl929603c0__cl4baa7c9c__pv1c2f9baa__pv6e886d59	1d4990767229d0f2c902a92a0d465e492872c41f5d2363f839f9d6e09ba5e710	yes	yes	yes	yes	yes	named, gone	24	18	2	492
+QC	sle_hc0__cl929603c0__cl4baa7c9c__pvcaa93304	69ca93e51952eb8e2e98c58b1a4e5fa0f53f674d40f9cb9ef6cccfa0c3ec7cc4	yes	yes	yes, size as in record	yes	yes, size as in record	named, gone	8	8	0	374
+QC	sle_hc1__cl22c1ff36__pve230954c	dfee48886383f0f31e2921c6adc5ab899dd2f3fec2414c9334f91326f595a987	yes	yes	yes	yes	yes	named, gone	6	6	0	386
+QC	sle_hc1__cl22c1ff36__pve289215f	18a79b2b352dca296ab8e31a15a94b8cc56658be26cef46fa4962e439acbb095	yes	yes	yes, size as in record	yes	yes, size as in record	named, gone	12	6	2	435
+QC	sle_hc1__cl7d360508__pv77c16c8a	bc7e4f157c58d6941a8e1ae373d0eaa316cbd8b9a31a0c7a4426d0227b4586f8	yes	yes	yes	yes	yes	named, gone	6	6	0	390
+QC	sle_hc1__cl7d360508__pv97423966	2452c9fb3e572542659a93625d22d2388e4b2227ce5d798aacc73172a09701d9	yes	yes	yes, size as in record	yes	yes, size as in record	named, gone	8	6	0	412
+QC	sle_hc2__cl9c4c4509__cl3edce1b8	d85bd668533bbc2cb428d7e2b15ad0a29fb26e366acb39fe2321866d69f81cfa	yes	yes	yes, size as in record	yes	yes, size as in record	yes	8	6	0	394
+QC	sle_hc2__cl9c4c4509__clf60c5152__pv0d63d22b	d5aa45b2a9c9bc0208c872be6cf5557d5db33cf2a28bbd42492a466caf11c744	yes	yes	yes, size as in record	yes	yes, size as in record	named, gone	8	6	0	395
+QC	sle_hc2__cl9c4c4509__clf60c5152__pvcf529cc9	018c9f4950acfa49503b5d7e83f1fd9459ba0fc6cedff95e29857411077de51a	yes	yes	yes, size as in record	yes	yes, size as in record	named, gone	8	6	0	391
+QC	sle_hc2__clcc5e3e61	6d612d90ea99852cca4be6c7efae551b7e0667e2a046850245e7a3731148b2bb	yes	yes	yes, size as in record	yes	yes, size as in record	named, gone	8	6	0	396
+QC	sle_sc_v1__cl115da35f	1c4c884634811b111b8fb399dde858f5e7be00e054def99a1e169738d09e0098	yes	yes	yes	yes	yes	named, gone	24	20	2	442
+QC	sle_st_b_v1__pv0e7b1dcc	341a621d6cbaf04c1a1b18a2eff2518a764e8d14be1f9d8e41a87922780cf7a0	yes	yes	yes, size as in record	yes	yes, size as in record	named, gone	10	8	0	415
+QC	sle_st_b_v1__pvc5a85fd4__pv7b7fafb4	5dea9380ad5f9f39c6a67df33ccacca452472199b16c3fd3c40acfeb370cc8c3	yes	yes	yes, size as in record	yes	yes, size as in record	named, gone	10	8	0	413
+QC	sle_st_b_v2__cl14c98df5__pv41c959f3	e2093c3e6a3e547f3239b35c11bc67e1f191602a78401c4e2fbf7e64ceea94c7	yes	yes	yes, size as in record	yes	yes, size as in record	named, gone	9	8	0	437
+QC	sle_st_b_v2__cl14c98df5__pvcd986c42	5b7479590d7e0fa11769464596d8220cafee2cce43114fa10afc39881df3f18c	yes	yes	yes, size as in record	yes	yes, size as in record	named, gone	10	8	0	414
+QC	sle_st_b_v2__clfde1249e	0f32d7f298d5dcc98e19910ae6500e71d139a38a0b483e90583fdc6e890385ea	yes	yes	yes, size as in record	yes	yes, size as in record	named, gone	9	8	0	377
+QC	sle_stm_v2__cl7b3062fa	bac42d695ed48036e4a778b18821b20b85d6a1defaa4e444e706201d67023e92	yes	yes	yes, size as in record	yes	yes, size as in record	yes	9	8	0	401
+QC	sle_stm_v3	ccb3c413a6bde841e6a7c0a3d1fe0d82f6ee4eb34ef81942a651e42c22b8a109	yes	yes	yes, size as in record	yes	yes, size as in record	named, gone	9	8	0	396
+QC	slw_fw_v3	fbd13170f11eb130fd37663a754ba27d891c0ba2a2c083fdbe1df822d17e0b19	yes	yes	yes, size as in record	yes	yes, size as in record	named, gone	6	0	2	44
+QC	slw_hc0__cl1bc59e1c	b935e416eb9d804c27b46b3092e4dabc3a6295e063ef861656ae70fb2af6199e	yes	yes	yes, size as in record	yes	yes, size as in record	named, gone	2	0	0	119
+QC	slw_hc0__cl4f54b7a3__pvd0aa3ddc	1ca6563711519dfcfcf29d69611416ca79b9bca0901e03df25ef520d9c819f61	yes	yes	yes	yes	yes	named, gone	6	6	0	383
+QC	slw_hc0__cl4f54b7a3__pvde134a90	ccb472cfa210253b0f05c67140bfa73b4b9ac5eced598da5fa446c9a36dfca8b	yes	yes	yes, size as in record	yes	yes, size as in record	named, gone	8	6	0	405
+QC	slw_hc1__cl3449ea95	6013362ae922ae1aa3eb700fa9e89ac95f04376f0214cbd4fa307bceda58dd75	yes	yes	yes, size as in record	yes	yes, size as in record	named, gone	8	6	0	365
+QC	slw_hc1__cl68f9248e__cl144ee7b3	68f3eb32920f8b7b8f13755aa9072bb2c6f78ce6c3866395077c7ec6b06dd42f	yes	yes	yes, size as in record	yes	yes, size as in record	named, gone	8	6	0	391
+QC	slw_hc1__cl68f9248e__cle683a076	e845c4d8de7649631869373c40587f7a95663c0c120b545f9de0a15cf21d4860	yes	yes	yes, size as in record	yes	yes, size as in record	named, gone	2	0	0	127
+QC	slw_hc3__cld86a7ad4__pv6c2c33ed	a0d3bf3ac79ef9e5c2bd9f6b125cafa926610fff7087aef82aa0fe413de55032	yes	yes	yes, size as in record	yes	yes, size as in record	named, gone	14	6	2	492
+QC	slw_hc3__cld86a7ad4__pvfd488b8f	d0c405541addfd2bb0244427cc27a31d14d5647a2d1575eef814ca4b3e665781	yes	yes	yes, size as in record	yes	yes, size as in record	named, gone	14	6	2	542
+QC	slw_st_b_v1__cl6357f1cc__pv6ace3e48	4146607ffa2e8944edc6a59d6ed43d2485c44b4385e969162e0f634a474ac213	yes	yes	yes, size as in record	yes	yes, size as in record	named, gone	9	8	0	425
+QC	slw_st_b_v1__cl6357f1cc__pvffd43fdc	a90cb327634ec41c33a05ce80ed8e8fd6c1406ab88a4734cc96425bef3a1c1b0	yes	yes	yes, size as in record	yes	yes, size as in record	named, gone	9	8	0	379
+QC	slw_st_b_v1__cle6023ec2	8da63ccfb6a132857624757cdc03fd55e6334c7f208dc474f713648ba5d22c5d	yes	yes	yes	yes	yes	named, gone	8	8	0	407
+QC	slw_st_b_v2__pva66d0f22__pv3d7bec84	59698bb4bb7d4891d3261415cd40c9ee8f2404d001d59f592d7857e893994db5	yes	yes	yes, size as in record	yes	yes, size as in record	named, gone	9	8	0	438
+QC	slw_st_b_v2__pva66d0f22__pvb80e2003	e31e5a64e99219f20efd6419ce6dca98926d7c01b42db7a112666bb6d1b8cd59	yes	yes	yes, size as in record	yes	yes, size as in record	named, gone	3	3	0	127
+QC	slw_st_b_v2__pvc2ec5bfb	7231ee6583919c270f94f2e7e061d160f86055d1a0714d7d6eb04bded190a915	yes	yes	yes, size as in record	yes	yes, size as in record	named, gone	9	8	0	383
+QC	slw_stm_v2__cl1ca9c415	a1a03e06a131be77962ff7a91dece876800687cf3f658f3fa98304777984297c	yes	yes	yes, size as in record	yes	yes, size as in record	named, gone	14	8	2	410
+QC	slw_stm_v2__cl9beb65e6	61b86d4dadc04f7ba3ad646cc7792c384d81fae6ddc64c7d15ab3a080a6b3ad7	yes	yes	yes, size as in record	yes	yes, size as in record	named, gone	10	8	0	413
+QC	slw_stm_v3	e8260dc093de5648319f502ed3253765964f4ce3e78f801f71ce926b4fa29529	yes	yes	yes, size as in record	yes	yes, size as in record	named, gone	10	8	0	406
+QC	sta_cland_w1081_e_s18	2953fa25cd1aefbcab0f604eea46097a021de46decb5ea1cdf62736aec34f7fe	yes	yes	yes	yes	yes	yes	2	2	0	202
+QC	sta_cland_w515_s_s10_1	5a3a9d44f13083b7f7996a8536799e58828a9e7c931c5db07726b9849c1ff2e6	yes, size as in record	yes	yes, size as in record	yes, size as in record	yes, size as in record	named, gone	4	2	0	210
+QC	sta_cland_w515_s_s10_2	2476841408a9b8ee1503e9e9a137d59b3a3269ffa8aedc6fe7c7457e24c46083	yes	yes	yes	yes	yes	named, gone	2	2	0	202
+QC	sta_cland_w515_s_s10_3	f3098fd785ee5ee9e327e24a7e3d237a358ccb7e58d1c7d916d3961f92b4e0d7	yes	yes	yes	yes	yes	named, gone	2	2	0	202
+QC	sta_cland_w537_s_s10	491148c81e962fc4baebaa010c1f2e035c095d72e190da0de6fdbde0dbe8d25f	yes, size as in record	yes	yes, size as in record	yes, size as in record	yes, size as in record	named, gone	4	2	0	210
+QC	sta_cland_w537_s_s10_1	444e1bae166df53323dbd5f9d70f8e003fa684664578e3084a305dea66929db8	yes	yes	yes	yes	yes	named, gone	2	2	0	202
+QC	sta_cland_w632_e_s11	4a6e0c9c7169321d0136dfa217c1400e88a96b426d9bea3ef49aa559026fa382	yes	yes	yes	yes	yes	named, gone	2	2	0	202
+QC	sta_region_nb0_h15_n9_s11_bt3	084734b4b14718c7d3235e986c345be8d4799f453ddc76803e8e519222034366	yes	yes	yes, size as in record	yes	yes, size as in record	named, gone	6	4	0	28
+QC	sta_region_nb0_h18_n7_s8_bt3	55d011c83e63b9bee93c8e5fa338d84d2200727fc92368cb478dd9400f7b346c	yes	yes	yes, size as in record	yes	yes, size as in record	named, gone	6	4	0	28
+QC	tt_ctlm	5f74eea2716f07053922e23a65852f25d653114ed1e26b2c23194cb1694e2ab8	yes	yes	yes, size as in record	yes	yes, size as in record	yes	34	26	2	603
+S81	dsdv_bk_g	449a377934ec1686db79b558db313f37814d356408b9e1b3787fe5b536296bea	yes, size as in record	yes	yes, size as in record	yes, size as in record	yes, size as in record	named, gone	4	2	0	422
+S81	dsdv_bksel_q	ac34039bf1b1d98894b9777d4a8a6c4368e9408136a96b880c572ccd59bb3993	yes, size as in record	yes	yes, size as in record	yes, size as in record	yes, size as in record	named, gone	14	0	2	454
+S81	dsdv_eng_rr_e	e2eb598de76e5a04a7c631c47e7b6537028fcd95fb83af9f93ee42159fc49e84	yes, size as in record	yes	yes, size as in record	yes, size as in record	yes, size as in record	named, gone	10	0	0	121
+S81	dsdv_gunit_l0r	244d2bde6236398e5e35493b2a19bf026752d72b725155f57be725d3f3ece786	yes, size as in record	yes	yes, size as in record	yes, size as in record	yes, size as in record	named, gone	4	0	0	323
+S81	dsdv_gunit_l1c	c295dfdfac284a2db85a2bf445253fd391b600f1dab9de1752d88883e2164168	yes, size as in record	yes	yes, size as in record	yes, size as in record	yes, size as in record	named, gone	2	0	0	96
+S81	dsdv_gunit_l1f_ba1	3d1df6a8acf23f90d6e708a2a43b76c2bc3ef86f83b0c21743938bfb93dfe33e	yes, size as in record	yes	yes, size as in record	yes, size as in record	yes, size as in record	named, gone	6	2	4	61
+S81	dsdv_gunit_l5f	bf40b340c5f41fc96d12580ded736e5eb6ab7eba0597175368baaecc6b0f7841	yes	yes	yes, size as in record	yes	yes, size as in record	yes	14	6	2	187
+S81	dsdv_idx_tx_n32	5cf8b78f6ea476b00d8589ca31ef2979e4a801d4b3e4bcb3219bd7612ddbb2b4	yes, size as in record	yes	yes, size as in record	yes, size as in record	yes, size as in record	named, gone	4	2	0	626
+S81	dsfd_bf_front_roots	cf4bae456ed11e9a60a72bbad99d574fb435b4e4b84af1ccfc641ca4417ba568	yes, size as in record	yes	yes, size as in record	yes, size as in record	yes, size as in record	named, gone	2	1	0	175
+S81	dsfd_coll_lane_e_safe8_ntf	78b18bc6b81dcc6200728590678dce9ba782d5ece66059a2fff925c7146831ff	yes, size as in record	yes	yes, size as in record	yes, size as in record	yes, size as in record	named, gone	6	4	0	192
+S81	dsfd_coll_lane_w_safe8_ntf	1dd595852586df8c17a93935cc315f8187a626e53156abeaf10481382ba44bf2	yes, size as in record	yes	yes, size as in record	yes, size as in record	yes, size as in record	named, gone	6	4	0	192
+S81	dsfd_node_LLd	932488f00d60758bae20087894806a0b2467d3c4c4c8331c74d16704c33aec3a	yes	yes	yes, size as in record	yes	yes, size as in record	yes	16	6	2	302
+S81	dsfd_node_NNfd	8b35d3feaf5791000cf1f89cfbf3de54db3067520d4d21bf3cb146b152c7a8be	yes	yes	yes, size as in record	yes, size as in record	yes, size as in record	yes	4	4	0	64
+S81	dsfd_node_NNfu	6a9459a0a974c0fb6d2b84da589efd42041cecf8121bb1ad528efdec566a2eed	yes, size as in record	yes	yes, size as in record	yes, size as in record	yes, size as in record	yes	2	1	0	96
+S81	dsfd_su_t_rxsf	fd8a6e2aea5ef7b4c0af90fa8e6de586d5ec9e68ed6cad01ced77f5f0a25d934	yes, size as in record	yes	yes, size as in record	yes, size as in record	yes, size as in record	named, gone	2	0	0	96
+S81	iqf__t1	36c61bad9f9c417c6197b92a7c80d2472e601b88efae7c732fc24b24fa329c8c	yes	yes	yes, size as in record	yes	yes, size as in record	named, gone	26	18	2	469
+S81	ot_hdc_v41x_attn_tr_x#60.48x259.2/68272e2badc5bb26	4889224bfc96a4599da7e39768e314e295b6418099661a065c9af854f9c35c26	yes	yes	yes, size as in record	yes	yes, size as in record	named, gone	0	0	0	81
+S81	ot_hdc_v41x_attn_tr_x#60.48x259.2/8ef509b60c09476d	363b6f50f8e30e2810ee0259abcc80a6f33ca53b7e0c3390ee5a8c6b0c445035	yes	yes	yes, size as in record	yes	yes, size as in record	named, gone	0	0	0	81
+S81	ot_hdc_v41x_attn_tr_x#60.48x259.2/b90986717a7052f0	95a37e0cd9060b9582b54017411a719edeb7dab4904113a085272a5d906e51c7	yes	yes	yes, size as in record	yes	yes, size as in record	named, gone	0	0	0	81
+S81	ot_hdc_v41x_attn_tr_x#60.48x259.2/d823c1b1a6d103cd	535da5d19c53bfffcca4ee05c2b8056a678ce7356baa58a3747329e3037eb0a9	yes	yes	yes, size as in record	yes	yes, size as in record	named, gone	0	0	0	81
+S81	ot_s81_kp4_dchn	3afdd80f74adcaa464c8a2b848c81c49f1cb1e58812e61c19644945c2ca5e4e6	yes, size as in record	yes	yes, size as in record	yes, size as in record	yes, size as in record	named, gone	2	1	0	107
+S81	ot_s81_mu72_lnland	cdf96f7c0c91ce8a90a3d6709638f9c9744c81a167ad6e725fda9c3afde2f09c	yes, size as in record	yes	no	yes, size as in record	yes, size as in record	named, gone	2	0	0	69
+S81	ot_s81_mu72_lnland_nst	394a4bcc32e74b0ed852ef8bfa7f1c74c9f1edbe90b1691e82ad9a7ce7ab55f3	yes, size as in record	yes	no	yes, size as in record	yes, size as in record	named, gone	2	0	0	69
+S81	ot_s81_sstn_base566	f13e2df909f5f71ceaa6ee667e2e0f619d425ea9297efb0f9a4b1e2603c4d771	yes, size as in record	yes	yes, size as in record	yes, size as in record	yes, size as in record	named, gone	2	1	0	64
+S81	ot_s81_sstn_payload536	4508bc7cafa28ae278bef594493cf29aeee9f196771d4e31e1a3870cab88e679	yes, size as in record	yes	yes, size as in record	yes, size as in record	yes, size as in record	named, gone	2	1	0	69
+S81	ot_s81_su_smc	9601dd59ebf8a79be21fe49c1e84fd5ef419b067ff0b0a5a11a2ed3cb5f72ea3	yes	yes	yes, size as in record	yes	yes, size as in record	named, gone	0	0	0	81
+S81	ot_s81_su_smd_fold2	22342baf87893e93fdacc3780b87416f6600ec0c071e92654bf9997708ed6b70	yes	yes	yes, size as in record	yes	yes, size as in record	named, gone	0	0	0	81
+S81	ot_s81_su_sml_fold2	b1717dab03b369281bae612d42ec31fad6f8c294019b2cf1a3cf9d4771c6ee7b	yes	yes	yes, size as in record	yes	yes, size as in record	named, gone	0	0	0	81
+S81	ot_s81_su_smr	5a5694f83bce8e9b9f22b0931428e3465f577413444e6a09b60db3868d6e7929	yes	yes	yes, size as in record	yes	yes, size as in record	named, gone	0	0	0	81
+S81	ot_s81_svc_idx_hslice_fp	31eac4678512dcaa9d9accadab228a1f4bd25de0effa86d594bd62380373744a	yes	yes	yes, size as in record	yes	yes, size as in record	named, gone	0	0	0	81
+S81	ot_s81_svc_merge_h4	c191ce94c32830945cbe9985790645584c928aaf2b27ca558d5c9dae6eb81dc8	yes	yes	yes, size as in record	yes	yes, size as in record	named, gone	0	0	0	81
+S81	ot_s81c_attn_hcore	b158a0182132830d6eee2db85eb5ae7676bf160300eb31c51ba9ea43f40bb405	yes, size as in record	yes	no	yes, size as in record	yes, size as in record	named, gone	2	0	0	102
+S81	ot_s81dv_norm_finish	647beff11680621e18f7b3b5698d338c6f2d2ec5569c9e83cf274948d1540598	yes, size as in record	yes	no	yes, size as in record	yes, size as in record	named, gone	2	0	0	172
+S81	ot_s81sl_capc5r	1bd42f9b082c44956b4076c93a2c34bb743e0b46bfbfd774e9a40a76854ab5c6	yes, size as in record	yes	yes, size as in record	yes, size as in record	yes, size as in record	named, gone	10	0	0	91
+S81	ot_s81sl_egg	5ea83db0b52c98ad60f8654cab8b9acb5c64daed0daea943cbecab00db339ec2	yes, size as in record	yes	no	yes, size as in record	yes, size as in record	named, gone	2	0	0	480
+S81	ot_s81sl_egn	1864cc3e9ddd00023520f641f7c4f4be2992931df43884fdb4cc00e94aa959fd	yes, size as in record	yes	no	yes, size as in record	yes, size as in record	named, gone	2	0	0	1526
+S81	ot_s81sl_ve_m	2e13f623b612f5ba9598ac806206cdfdf325c27c871a6de596a820c2183c3505	yes, size as in record	yes	no	yes, size as in record	yes, size as in record	named, gone	2	0	0	181
+S81	ot_s81sl_ve_s	cb9be51d939d5be99af44de23b52ac13b1352e860358b4f4a8abad4a24b67cb5	yes, size as in record	yes	no	yes, size as in record	yes, size as in record	named, gone	2	0	0	144
+S81	ot_s81sl_vn_a	3dd80461ccd502d2b039ef1092ba84a8b3d94790d711b1902d9a569ba9030e53	yes, size as in record	yes	no	yes, size as in record	yes, size as in record	named, gone	4	2	0	76
+S81	ot_s81sl_vq	9e4df6ba54ba9220f59a4c60b856aa1d3aebfa9fc98c7b062b2fe69b5169fe45	yes, size as in record	yes	yes, size as in record	yes, size as in record	yes, size as in record	named, gone	2	2	0	85
+S81	ot_s81sl_vsw	1b153a66d6971fdb5acb6d36cf6bdc2a1a0fe7a141160c20f3763a3f51b6ce75	yes, size as in record	yes	yes, size as in record	yes, size as in record	yes, size as in record	yes	4	3	0	103
+S81	ot_s81sl_xrt1	6a1fb6f8764a4fcac3713bbbb03bf9819192715c3cb3775927eac44080a4ad56	yes, size as in record	yes	yes, size as in record	yes, size as in record	yes, size as in record	yes	2	0	0	96
+S81	ot_s81sl_xrt3	8509377be625ac2fcc9c901082a9adf6bd3b6a4bfd2348cbcd1752c30c9075d9	yes, size as in record	yes	no	yes, size as in record	yes, size as in record	yes	2	0	0	99
+S81	ot_v41_bf16_half	3f6755b8bc626a24ec5ce3cf7a1c7572dfb9f24160d63e86d5b565c4a9d4aa37	yes, size as in record	yes	no	yes, size as in record	yes, size as in record	named, gone	2	1	0	114
+S81	ot_v41_bf_col3_c	9228721635f516867f592fc7ef8878d56432b5356622d938bca4cf77b62803e3	yes, size as in record	yes	no	yes, size as in record	yes, size as in record	named, gone	4	2	0	136
+S81	ot_v41_rom_elem_q_qxpq_w10_gb_he	8096babd0bb2994f3fb320b62a6c181c08cc048103e9ae0284f0cd4d660f51ce	yes, size as in record	yes	yes, size as in record	yes, size as in record	yes, size as in record	named, gone	4	1	0	167
+S81	ot_v41_rom_elem_q_qxpq_w10_gb_hw	45250970cbb500f0127da86ec8133545988aa7c78fe7da9401cf50c643bfd8cf	yes, size as in record	yes	yes, size as in record	yes, size as in record	yes, size as in record	named, gone	4	0	0	153
+S81	seqhost__t1	95234b7118d95ca10dd7dfaac0e48d8c0b83e186e0d13c113330e1f4aed1fe81	yes	yes	yes, size as in record	yes	yes, size as in record	named, gone	34	20	2	530
+S81	slice_station__t14	7ce56cbb8f8f7099c5a26b8ca43d149ba588e0cbbba9ee61cd9b8c6a6f7fec08	yes	yes	yes, size as in record	yes	yes, size as in record	named, gone	14	6	2	506
+S81	slice_station__t18	b8f65c2094d711dc2b22f6344c6cc50e0befadb722e4963b58b69ee81e865a5c	yes	yes	yes, size as in record	yes	yes, size as in record	named, gone	26	18	2	581
+S81	slice_station__t20	95882c9cd9c52981c00c39297fd634f95b47ffdbea4df68be64b9a19a3a354fc	yes	yes	yes, size as in record	yes	yes, size as in record	named, gone	14	6	2	478
+S81	slice_station__t21	53357fa67e9961d5cb83af9eb1215de6f611e5d735afaa83ed87cdee2fa5577d	yes	yes	yes, size as in record	yes	yes, size as in record	named, gone	14	6	2	515
+S81	slice_station__t22	ecff154087a4bbdd5c1f44aa35a46ac3a77403ae438a496301cf33c51e69346d	yes	yes	yes, size as in record	yes	yes, size as in record	named, gone	6	0	2	148
+S81	slice_station__t23	802ae928d7112b5de1f83399fdc73d2be4a7a0ae50354457719a945363883917	yes	yes	yes, size as in record	yes	yes, size as in record	named, gone	14	6	2	464
+S81	slice_station__t24__cl66b71008	78f16043ab303a0c4acca3a4b87bd2f059b3d6fd016cc562bce03d0174b44e77	yes	yes	yes, size as in record	yes	yes, size as in record	named, gone	2	0	0	33
+S81	slice_station__t24__cleece78ec	c9cb8372f676544747c876e744714c9a5994dc76bc9dd4eb24c65e542c2f20d3	yes	yes	yes, size as in record	yes	yes, size as in record	named, gone	6	0	2	150
+S81	slice_station__t25	d638287211d37873c64f42d866353b8346e13e133771539bac22385c88073a42	yes	yes	yes	yes	yes	named, gone	24	18	2	547
+S81	slice_station__t26	302c490acc00ce83a19024c34b875668ddd6cba97fbb07aed923c50ebdd8c9a1	yes	yes	yes, size as in record	yes	yes, size as in record	named, gone	6	0	2	149
+S81	slice_station__t28	0c6ee24bef952e887d567f0f17852e4bb602452a662d4764d019dca35fcabd3e	yes	yes	yes, size as in record	yes	yes, size as in record	named, gone	6	0	2	150
+S81	slice_station__t29__cl2e5c855a	8f7584274fa0347661d52ae26ff90a05fef8c1618fa1c506d193d647710bf8e3	yes	yes	yes, size as in record	yes	yes, size as in record	named, gone	14	6	2	1131
+S81	slice_station__t29__clc7772371	70a2bc6f2d48b533892c0add3ca5dc3ae1923e7a4ee59c2abe8001a3eca41a7d	yes	yes	yes, size as in record	yes	yes, size as in record	named, gone	8	6	0	440
+S81	slice_station__t30__cl1653104c	995cbe227b4e92efda79d25bde0e797794bc76eefcc3becaf9897925c8dbd163	yes	yes	yes, size as in record	yes	yes, size as in record	named, gone	8	6	0	427
+S81	slice_station__t30__cl6a190133	95312924e432d225e4b03ba50a22fd4adcb1e92adfca45d694d8dec4a04fa8d9	yes	yes	yes, size as in record	yes	yes, size as in record	named, gone	26	18	2	546
+S81	slice_station__t30__clcedefe91	117bc5b0d758ade5beb86c198cb4f71c9952c038693cf104f059aed95e625e07	yes	yes	yes, size as in record	yes	yes, size as in record	named, gone	8	6	0	422
+S81	slice_station__t31	e03de4d5ad1a4141e7499edd18e85ef36c35187652e21ec3212906f4288b5365	yes	yes	yes, size as in record	yes	yes, size as in record	named, gone	14	6	2	472
+S81	slice_station__t37	104868a26ad52696e02e2fb35b217e92fcdf4c79d5f8ead23f8d81276f9ddb77	yes	yes	yes, size as in record	yes	yes, size as in record	named, gone	26	18	2	641
+S81	slice_station__t38	cc1075f5bd7ac41c60d0bc7289cff2f529881331f9fee9a6489c9ee09a0764fb	yes	yes	yes, size as in record	yes	yes, size as in record	named, gone	6	0	2	150
+S81	slice_station__t40__cl1ea9de02	a8dd95b08e41101f0842094618785203219640bc85308b73cbb5a56c1beb588a	yes	yes	yes, size as in record	yes	yes, size as in record	named, gone	26	18	2	590
+S81	slice_station__t40__clc8fb2c8c	9f3656dbcce37558e93bfe7b3f289f1a905412536e33be7dd34f9206bbbceee4	yes	yes	yes, size as in record	yes	yes, size as in record	named, gone	2	0	0	120
+S81	slice_station__t41	614ed61551e6063f5fed4a3b0cf5a8b2d05d0d5126e3321b040814990a5a657a	yes	yes	yes, size as in record	yes	yes, size as in record	named, gone	6	0	2	137
+S81	slice_station__t42__cl4bd1432c	8bd2121bfdf600870205b66534af02876b4cb1fa0010fad6b893b9fbb375c7bf	yes	yes	yes, size as in record	yes	yes, size as in record	named, gone	14	6	2	549
+S81	slice_station__t42__clcf44e680	2aceb8575afcbf4db22ab24428a0f0ce8f697d55aaa732af696340a49336eee5	yes	yes	yes, size as in record	yes	yes, size as in record	named, gone	8	6	0	424
+S81	slice_station__t44	ce1dfe82fe463fd1d71e305c2f30cbe9c322199c9e38b0a59eda98bcd659aa07	yes	yes	yes, size as in record	yes	yes, size as in record	named, gone	6	0	2	147
+S81	slice_station__t45	ebe92d811b18fae01dbeb41060cd92e75cc2af042c9b8437177229895c9f104e	yes	yes	yes, size as in record	yes	yes, size as in record	named, gone	6	0	2	151
+S81	slice_station__t46	482eb348126fbae8a995b2b92387189032f4db0755a387ce60a3fc729c7870e4	yes	yes	yes, size as in record	yes	yes, size as in record	named, gone	14	6	2	562
+S81	slice_station__t47	c2dc95fc54f93934849cf702f79936a69121f9b6e60f2f76710716911dacc1fc	yes	yes	yes, size as in record	yes	yes, size as in record	named, gone	26	18	2	954
+S81	slice_station__t48	a7e31d21e3487b6fd5f064dd5e5eac49b75cd38131d5364a38db644192780539	yes	yes	yes, size as in record	yes	yes, size as in record	named, gone	6	0	2	148
+S81	slice_station__t49	305256a8ff579d38dcb2324ea02be3bf44bfd522ed045ce60ff1220934b6d003	yes	yes	yes, size as in record	yes	yes, size as in record	named, gone	26	18	2	549
+S81	slice_station__t50__cl39451317	21369e0804bf2ab943f8324234d89f842eaa10abefa820365caede7232656ab7	yes	yes	yes, size as in record	yes	yes, size as in record	named, gone	26	18	2	569
+S81	slice_station__t51	dd1ff9c1618d08efddb7a82c2f951482ab001009dc7bd2b969365b26e8902e06	yes	yes	yes, size as in record	yes	yes, size as in record	yes	2	0	0	120
+S81	slice_station__t52	ccbe27ba2702c3eb109ef5cfa848211fe5ba12a70d34ec70158ec1ff2b181950	yes	yes	yes, size as in record	yes	yes, size as in record	named, gone	8	6	0	418
+S81	slice_station__t6__cl54a9ceeb	782d4ed3a8cd0773a779ee2e0331968dd44b6e00f923e6a85981f81d36c4877a	yes	yes	yes, size as in record	yes	yes, size as in record	named, gone	14	6	2	428
+S81	slice_station__t7__cl503f4913	27c7f2c1012f74f6f747a25f387497aaf98487cfbea65efb600dc837a8306273	yes	yes	yes, size as in record	yes	yes, size as in record	named, gone	26	18	2	544
+S81	slice_station__t7__cl945bc067	5e648d2f11c67dacb21273083ddd4bf89302fb5f800dc712d32fe74a9c34d194	yes	yes	yes, size as in record	yes	yes, size as in record	named, gone	14	6	2	1060
+S81	slice_station__t8	cd7a444931e7c5b360cb1ef28a42ac30a6befc8fd92e2d18036c901f64c2f15f	yes	yes	yes, size as in record	yes	yes, size as in record	named, gone	26	18	2	557

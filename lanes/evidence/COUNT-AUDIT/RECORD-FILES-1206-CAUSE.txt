@@ -1,0 +1,17 @@
+COUNT 2026-12-25, read only: what happened to /archive/opentallas-signed-1106 on agidock
+
+WHAT: deleted, not moved and not packed.
+WHEN: started 2026-12-06 16:28:44 UTC (08:28:44 PST). Free space 1.4 TB before, 7.5 TB at 18:32 PST the same day.
+WHO: the main (COORD) session of that day, transcript 115f08c6-6829-4439-be2b-47b4783c550b on the workstation.
+ORDER: user, 2026-12-06 15:14:04 UTC, verbatim: "delete the old exports in the agidock archive. many are old sign offs we no longer need"
+CHECK MADE BEFORE: only whether the INDEX.tsv of opentallas-signed-1114 named paths in signed-1106 (7 rows, 3 HBM databases). The signed-store records on the hub were not checked; they are the records that name the 249 units' files.
+COMMAND, run on agidock:
+  cd /archive/opentallas-signed-1106 && find . -type f ! -path ./$KEEP1 ! -path ./$KEEP2 ! -path ./$KEEP3 -delete && find . -mindepth 1 -type d -empty -delete
+KEPT (3 files, HBM):
+  epyc7/srv/opentallas-scratch2/claude/kw44/kw26-root-move/kw26-wave-1106/runs/hbm/kit-wave/hbm/d44v/items/q_spb1/attempt_5/gen/q_spb1/run/results/asap7/dp_q_spb1/base/6_final.odb
+  epyc2/srv/opentallas-scratch3/claude/die-s81-85/tapwin_sweep/kits/hbm_lane_hbm-collect-1_spt2_a1_q_spt2/run/results/asap7/dp_q_spt2/base/6_final.odb
+  epyc2/srv/opentallas-scratch3/claude/die-s81-85/tapwin_sweep/kits/hbm_lane_die-hbm-97_vsN1_cf_vsN1/run/results/asap7/dp_vsN1/base/6_final.odb
+SCOPE: every other file then in the folder, 6,624 GB. By subfolder in GB: intel1 1350, epyc7 1116, epyc2 1076, intel2 883, epyc10 561, epyc9 398, epyc8 368, epyc4 314, epyc13 258, epyc5 158, epyc6 123, epyc11 19; localhost, origin-main, _v2-1109, _signed-store under 1 GB. The old session said the folder held "per-host retirement dumps from Nov 6 to 10"; it was also the running archive of the signed-store until then.
+LOG: /tmp/agidock_del_1106.log on agidock no longer exists, so there is no list of the deleted files. Many empty folders are still there, so the second find did not finish or did not run. Files in the folder today were mostly written later by the hourly ingest.
+NOT TOUCHED: /archive/opentallas-signed-1114 (exported databases, SDC, SPEF, netlists, sign-off JSON).
+NOT PROVEN: that every one of the 249 units' files was still there on 2026-12-06 at 16:28 UTC. The records name them there with sha, the folders are empty since then, and no other deletion in that folder was found.
