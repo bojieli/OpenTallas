@@ -86013,3 +86013,5 @@ intel3: oth-ubuntu-3542211-1798214467.scope
   | epyc13 | 105 GB | 0 | 154 GB free | new folders ok |
   | epyc14 | 382 GB | 0 | 88 GB free | new job folders REFUSED (DRAINING) |
   | intel3 | 190 GB | 0 | 148 GB free | new job folders REFUSED (DRAINING) |
+- 2026-12-25 12:27 PST [PLACE-S81-LEAF watch] LIVE
+- 2026-12-25 12:27 PST DIED [S81-LEAF-LIBS] ot-run oth-ubuntu-766617-1798221894 on tolerant-swine: rc=2 after 8544 s, ended 12:27:16, log /srv/opentallas-scratch2/claude/S81-LEAF-LIBS/lec77/ot_v41_rom_elem_q_qxpq_w10_gb_he/otrun.log, cmd: --mem 12 --threads 4 --disk 1 --hosts intel2 --strict-host --dir /srv/opentallas-scratch2/claude/S81-LEAF-LIBS/lec77/ot_v41_rom_elem_q_qxpq_ | class=NO-PATTERN cause=OT-RUN-EVIDENCE ./eco0.log: Exit status: 2; job log tail: ./eco0.log: File system outputs: 93848 ./eco0.log: Socket messages sent: 0 ./eco0.log: Socket messages received: 0 ./eco0.log: Signals delivered: 0 ./eco0.log: Page size (bytes): 4096 ./eco0.log: Exit status: 2
