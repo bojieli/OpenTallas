@@ -104,6 +104,7 @@ module qkd_host_root_admission_obsx_bo1_c45 #(
   wire kvtl_done;
   wire kvtl_fault;
   wire [3:0] kvtl_cause;
+  wire [24:0] kvgf_raw;
   wire [5:0] host_upstream_quiet;
   output d2d_boot_begin;
   wire d2d_boot_begin;
@@ -10576,7 +10577,7 @@ module qkd_host_root_admission_obsx_bo1_c45 #(
     .u_guard__pending_epoch(\g_mu.u_rank.g_mu.pending_epoch ),
     .u_guard__physical_diag(\g_mu.u_rank.g_mu.guarded_physical ),
     .u_guard__physical_faults(kvhw_is_qkd_hr_core_guard__u_guard__physical_faults),
-    .u_guard__raw_faults({ \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.flt [38:30], \g_mu.u_rank.g_mu.u_fence.g_on.fault_q , \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.flt [28:27], \g_mu.u_rank.g_mu.u_qm.fault_c , \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.flt [25:24], \g_mu.u_rank.g_mu.u_bridge.u_pacer.fault , \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.flt [22:14] }),
+    .u_guard__raw_faults(kvgf_raw),
     .u_guard__rst_n(kvhw_rr_host_rst_n_c_qkd_hr_core_guard),
     .u_guard__service_epoch(\g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs [164:149]),
     .u_guard__service_protocol_fault(\g_mu.u_rank.g_mu.begin_fault ),
@@ -12182,6 +12183,8 @@ module qkd_host_root_admission_obsx_bo1_c45 #(
   (* keep = "true" *) qkd_hubwi_rst_glue #(.HOLD(512), .LMASK(512), .LRST(64), .QLIM(65536), .QUIET(1024)) u_kvrg (.clk(ck_csr), .por_n(kvhw_rr_host_rst_n_comb), .core_link_rst_n(kvrg_core_link_rst_n), .core_die_rst_n(kvrg_core_die_rst_n), .link_up(link_up), .tx_v(phy_tx_v), .rx_v(phy_rx_v_w | phy_rx_v_e), .link_rst_n(kvhw_rr_link_rst_n_raw), .die_rst_n(kvhw_rr_die_rst_n_raw), .start_ok(kvrg_start_ok), .core_link_up(kvrg_core_link_up), .drain_timeout(kvrg_drain_timeout), .image_ready_i(kvrg_image_ready_raw), .image_ready_o(boot_image_ready));
   // KV-SIGN: no token leaves as finished once the KV die has stopped on a fault
   qkd_hubwi_token_lock u_kvtl (.kv_flush(native_kv_flush ), .result_done_i(\g_mu.native_result_done ), .result_fault_i(\g_mu.native_result_fault ), .result_cause_i(\g_mu.native_result_cause ), .result_done_o(kvtl_done), .result_fault_o(kvtl_fault), .result_cause_o(kvtl_cause));
+  // KV-SIGN: a link fault and a KV stop reach the guard, and so die 0 and the host, also with nothing in flight
+  assign kvgf_raw = { \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.flt [38:30], \g_mu.u_rank.g_mu.u_fence.g_on.fault_q , \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.flt [28:27], \g_mu.u_rank.g_mu.u_qm.fault_c , \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.flt [25:24], \g_mu.u_rank.g_mu.u_bridge.u_pacer.fault , \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.flt [22:14] } | (25'd32768 & {25{(|native_kv_flush )}}) | (25'd16777216 & {25{(|transport_fault )}});
 endmodule
 
 // KV-HR-DEEPCLK: D reset-less register stages (boundary station, +D cycles declared in parent_stations.json)

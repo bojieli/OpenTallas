@@ -235,5 +235,18 @@
   "done": "u_native__result_done",
   "fault": "u_native__result_fault",
   "cause": "u_native__result_cause"
+ },
+ "guard_faults": {
+  "inst": "host__qkd_hr_core_guard",
+  "port": "u_guard__raw_faults",
+  "width": 25,
+  "bits": {
+   "24": [
+    "transport_fault"
+   ],
+   "15": [
+    "native_kv_flush"
+   ]
+  }
  }
 }
