@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """KV-HG 2026-12-25: the calendar of qkd_attn_cal_gen_r18 against kv_static_programme.attention_calendar, every context 1..8192.
 The RTL counts PV_START with PV_LAG in it, the compiler puts PV_LAG into P0 / P1; compared are therefore the absolute ages.
-attn_cal_vs_compiler.py SIM D ADD F LAG PAD Z_ADD EXP_ADD PUB_GAP   (SIM = built bench of these parameters)"""
+attn_cal_vs_compiler.py SIM D ADD F LAG PAD Z_ADD EXP_ADD PUB_GAP D_QK   (SIM = built bench of these parameters)"""
 import os
 import subprocess
 import sys
@@ -12,8 +12,8 @@ ROOT = Path(__file__).resolve().parents[3]
 sys.path[:0] = [str(ROOT), str(ROOT / 'tools/qwen_kv_die')]
 from tools.qwen_kv_die import kv_static_programme as C
 
-sim, d, add, f, lag, pad, za, xa, pg = sys.argv[1], *map(int, sys.argv[2:])
-pr = dict(fr_ofs=C.HUB_EXPORT_AFTER_PUB - pg, d_qk=3, d_rl=d, pv_result_extra=add, f_dly=f, pv_lag=lag, astk_zb_add=za, exp_add=xa, pv_floor=True)
+sim, d, add, f, lag, pad, za, xa, pg, dq = sys.argv[1], *map(int, sys.argv[2:])
+pr = dict(fr_ofs=C.HUB_EXPORT_AFTER_PUB - pg, d_qk=dq, d_rl=d, pv_result_extra=add, f_dly=f, pv_lag=lag, astk_zb_add=za, exp_add=xa, pv_floor=True)
 with tempfile.TemporaryDirectory(dir=os.environ.get('TMPDIR')) as td:
     subprocess.run([sim, f'+dump={td}/d.txt'], check=True, stdout=subprocess.DEVNULL)
     rows = [list(map(int, x.split())) for x in open(f'{td}/d.txt')]

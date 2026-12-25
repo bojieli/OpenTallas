@@ -16,8 +16,8 @@ run(){ w=$1; shift; d=$o/c$(echo "$*" | tr -dc A-Z0-9-); mkdir -p "$d"
   run PASS -GADD=504 -GOFF=84 -GLAG=149 -GF=55 -GPAD=821 & run PASS -GADD=504 -GOFF=84 -GLAG=149 -GF=55 -GPAD=1023 & run PASS -GD=511 -GADD=511 -GOFF=522 -GLAG=511 -GF=127 -GPAD=1023 &
   run FAIL -GADD=504 -GOFF=84 -GERR=1 -GLAG=149 -GF=55 -GPAD=821 & run FAIL -GADD=504 -GOFF=84 -GERR=-1 -GLAG=149 -GF=55 -GPAD=821 & wait; } > "$o/res.txt"
 # RTL rule against the compiler's rule, every context; controls: old P1 (18) and old HUB_PUB (16) must be seen
-cc(){ w=$1; m=$2; shift 2; d=$o/cc$m; mkdir -p "$d"; "$V" --binary --timing -Wno-fatal -Wno-lint -Wno-style -j 4 --top-module tb_attn_cal_r18 -GD=$1 -GADD=$2 -GF=$3 -GLAG=$4 -GPAD=$5 -GZA=$6 -GXA=$7 -GPG=$8 -GOFF=400 -GMUT=$m \
+cc(){ w=$1; m=$2; shift 2; d=$o/cc$m; mkdir -p "$d"; "$V" --binary --timing -Wno-fatal -Wno-lint -Wno-style -j 4 --top-module tb_attn_cal_r18 -GD=$1 -GADD=$2 -GF=$3 -GLAG=$4 -GPAD=$5 -GZA=$6 -GXA=$7 -GPG=$8 -GQ=$9 -GOFF=400 -GMUT=$m \
   --Mdir "$d" -o sim "$r/rtl/test/kv_hubboot_1225/tb_attn_cal_r18.sv" "$r/rtl/qwen_sys/kv_hubboot_20261225/qkd_kvs_attn_r18.sv" "$b/qkd_kvs_attn_r17.sv" $bw --bbox-unsup -y "$r/rtl/lib" > "$d/b.log" 2>&1
  l=$(TMPDIR=$o python3 -B "$r/rtl/test/kv_hubboot_1225/attn_cal_vs_compiler.py" "$d/sim" "$@" 2>&1 | tail -n 1); [ "$(echo "$l" | cut -d' ' -f2)" = "$w" ] && echo "ok want=$w | $l" || echo "WRONG want=$w | $l"; }
-{ cc PASS 0 340 244 55 149 827 133 70 176 & cc FAIL 18 340 244 55 149 827 133 70 176 & cc FAIL 16 340 244 55 149 827 133 70 176 & wait; } >> "$o/res.txt"
+{ cc PASS 0 340 244 55 149 862 133 70 176 38 & cc FAIL 18 340 244 55 149 862 133 70 176 38 & cc FAIL 16 340 244 55 149 862 133 70 176 38 & wait; } >> "$o/res.txt"
 cat "$o/res.txt"; g=$(grep -c '^ok' "$o/res.txt"); [ "$g" = 30 ] && echo "ATTN_CAL_R18 ALL PASS 30/30" || { echo "ATTN_CAL_R18 ALL FAIL $g/30"; exit 1; }

@@ -76,7 +76,7 @@ def test_derive_aligns_every_lane():
             for n in ps:
                 q = t['port'][n]
                 assert q['rq'] + q['vport'] + q['ret'] + 3 + v[f'RET_PAD.{n}'] == fia - 1
-                assert v[f'E_DLY.{n}'] + 4 + q['e'] == fia - 1 + trunk
+                assert v[f"E_DLY.{n}"] + F.E_FIX + q["e"] == fia - 1 + trunk
         assert min(v[f'RET_PAD.{n}'] for n in t['port']) == 0
         assert min(v[f'RH_PAD.pair{p}.{n}'] for p in (0, 1) for n in ('a0', 'a1', 'b0', 'b1')) == 0
         assert facts['shortest reset (cycles)'] > 200
@@ -90,7 +90,7 @@ def test_derive_stops(change):
     elif change == 'ret':
         t['port']['WS_1']['ret'] = 0
     elif change == 'e':
-        t['port']['EN_3']['e'] = 60
+        t["port"]["EN_3"]["e"] = -400          # E delay past its 511
     elif change == 'rh':
         t['pair'][1]['rh']['b1'] += 90
     elif change == 'port':

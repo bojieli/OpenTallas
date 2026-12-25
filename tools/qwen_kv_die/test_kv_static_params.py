@@ -5,6 +5,10 @@ import sys
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
+import os  # noqa: E402
+# these profiles are the die before the boot-loaded hub: no bound hub, all hub_C boot values 0 (both have to be said, see hub_boot_terms)
+os.environ.setdefault('OT_KV_HUB_UNBOUND', '1')
+os.environ.setdefault('OT_KV_HUB_BOOT_VALUES', 'none')
 sys.path.insert(0, str(HERE))
 import kv_static_params as KSP  # noqa: E402
 import kv_static_die as KSD  # noqa: E402

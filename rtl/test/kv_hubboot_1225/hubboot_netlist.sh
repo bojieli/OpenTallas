@@ -7,10 +7,13 @@ V=$HOME/.local/opentallas-tools/verilator-5.050/bin/verilator; [ -x "$V" ] || V=
 N=$r/physical/die_plan/qwen_kvsys/bind/kv45/die_bound_native_mission_lc_kst2_hb.v.gz
 Y=$(for d in $(cd "$r" && git ls-files rtl | grep '\.s\?v$' | grep -v /test/ | xargs -n1 dirname | sort -u); do echo "-y $r/$d"; done)
 one(){ m=$1; d=$o/$m; mkdir -p "$d"; python3 -I "$T/hubboot_sub.py" "$N" "$d/sub.sv" $([ "$m" = good ] || echo "$m") > "$d/cut.log" 2>&1 || { echo "WRONG cut $m"; return; }
+ # nets whose driver lies outside the cut: 0, so that the random power-up runs randomise registers only (they were 0 before, too)
+ "$V" --lint-only --timing -Wno-fatal -Wno-lint -Wno-style -Wwarn-UNDRIVEN -DDRL=24 --top-module tb_hubboot_sub -I"$X" "$X"/*.sv "$C"/*.sv "$C"/*.v $EXTRA $Y "$d/sub.sv" "$T/tb_hubboot_sub.sv" > "$d/und.log" 2>&1
+ python3 -I "$T/hubboot_tie.py" "$d/und.log" "$d/sub.sv" >> "$d/cut.log" || { echo "WRONG tie $m"; return; }
  "$V" --x-initial unique --x-assign unique --binary --timing -Wno-fatal -Wno-style -Wwarn-WIDTH -Wwarn-PINMISSING -DDRL=24 -j 4 -MAKEFLAGS "OPT_FAST=-O1 OPT_SLOW=-O0" --top-module tb_hubboot_sub -I"$X" --Mdir "$d/obj" -o sim "$d/sub.sv" "$T/tb_hubboot_sub.sv" \
   "$X"/*.sv "$C"/*.sv "$C"/*.v $EXTRA $Y > "$d/b.log" 2>&1 || { echo "WRONG build $m: $(grep -m1 %Error "$d/b.log")"; return; }
  # width or missing-pin warnings inside the cut netlist itself
- echo "$m: $(grep -E '%Warning-(WIDTH\w*|PINMISSING|PINCONNECTEMPTY)' "$d/b.log" | grep -c 'sub.sv') width / pin warnings in the netlist lines"; }
+ echo "$m: $(grep -E '%Warning-(WIDTH\w*|PINMISSING|PINCONNECTEMPTY)' "$d/b.log" | grep -c '/sub.sv') width / pin warnings in the netlist lines"; }
 H=$r/rtl/hdc/nearhbm; EXTRA="$r/rtl/qwen_sys/kv_rly_std_20261016/qkd_rlys.sv $r/rtl/hdc/ot_hdc_sfu.sv $H/ot_nhb_tiles.sv $H/ot_qkd_ahub_core.sv $H/ot_qwen_nearhbm_sfu_p.sv $H/qkd_ahub_static_dw.sv $H/ot_qwen_nearhbm_attn_hub_p.sv $r/rtl/hdc/ot_hdc_fp32_add_lat_nr.sv $r/rtl/qwen_sys/split_20261014/qkd_native_attention_record.sv $r/rtl/qwen_sys/kv_bootage_20261019/qkd_kvs_attn_r17.sv"
 for m in good swap field xtap flush; do one $m & done; wait
 t=0; g=0
