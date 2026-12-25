@@ -106587,3 +106587,14 @@ intel3: ok
 - OPS-LANE 22:34 PST trend: epyc10 scratch2 178108 MB (floor 50 GB), epyc14 scratch2 344315 MB (floor 150 GB).
 - 2026-12-24 22:35 PST DIED [DRC-TRUTH-POOL] ot-run oth-ubuntu-1262845-1798170848 on outgoing-giraffe: rc=1 after 9680 s, ended 06:35:26, log /srv/opentallas-scratch2/claude/DRC-TRUTH-POOL/svc_hi_dsdv_svc_pvso__t2_rs-6b205ef77aee-n/run.log, cmd: --mem 64 --threads 8 --hosts epyc8 --dir /srv/opentallas-scratch2/claude/DRC-TRUTH-POOL/svc_hi_dsdv_svc_pvso__t2_rs-6b205ef77aee-n -- env OT | class=DESIGN-FAIL cause=OT-RUN-EVIDENCE ./run.log: DRC_TRUTH markers 1598 class_a 1315 class_b 0 class_l 63 real 3 odb 6b205ef77aee | evidence=./run.log: ot-run: io pressure full avg60: epyc8 22.9 % (> 10: ordered last) ./run.log: ot-run: -> epyc8 ./run.log: ot-run: rt pinned for this unit: OT_TOOLSTALE_RT=/srv/opentallas-scratch2/claude/rt/7ddbd7d59361 (current; TOOLSTALE reference for the whole run) ./run.log: ot-heavy: waiting for memor
 - OPS-LANE 22:35 PST trend: intel3 scratch2 106334 MB.
+- 2026-12-24 22:36 PST FLEET-FIX HOST TABLE 06:36Z (from ot-run --status; read before submitting: existing lane folders only on DRAINING hosts; no kits/binds/routes on intel2 until its scratch2 > 200 GB)
+  | host | admits memory | waiters | scratch2 | new folders |
+  |---|---|---|---|---|
+  | intel2 | 403 GB | 0 | 190 GB free | new folders ok |
+  | epyc7 | 519 GB | 0 | 220 GB free | new folders ok |
+  | epyc8 | 504 GB | 0 | 237 GB free | new folders ok |
+  | epyc9 | 435 GB | 0 | 111 GB free | new folders ok |
+  | epyc10 | 278 GB | 0 | 172 GB free | new folders ok |
+  | epyc13 | 672 GB | 0 | 123 GB free | new folders ok |
+  | epyc14 | 615 GB | 0 | 336 GB free | new folders ok |
+  | intel3 | 323 GB | 0 | 103 GB free | new job folders REFUSED (DRAINING) |

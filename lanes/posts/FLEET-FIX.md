@@ -5222,3 +5222,14 @@
   - 06:18Z epyc9 marker FAIL_route -CLS/ot_s81sl_leaf__t24__cl81374cd8__aa38994b87d5/kit/m9_before_pinfix lane=S81-* | FAIL_route make exit 2: 5_1_grt.log: Error: global_route.tcl, 198 GRT-0116 global route finished with congesti
 - 2026-12-24 22:30 PST FLEET-FIX [WS-DISK -> COORD] ALARM workstation / has 9 GB free (step 10 GB: at 0 every lane stops) at 2026-12-25T06:30:01Z. Grew most since the last run: /home/ubuntu/OpenTallas +74MB; . Largest session dirs: /tmp/claude-1000/s/283140731038=90671MB /tmp/claude-1000/-home-ubuntu/f204cd04-b1e1-485a-941a-2dd4dcf77f76=8699MB /tmp/claude-1000/-home-ubuntu-OpenTallas/c228d9e1-f423-4eaf-829b-3bad2a9c2331=7858MB /tmp/claude-1000/-home-ubuntu-OpenTallas/d4c6ed1a-1073-4cec-8e4a-8d308402dd87=4376MB /tmp/claude-1000/hr_work/pr2=1290MB 
 - 2026-12-24 22:34 PST FLEET-FIX [FLEET-FIX -> COORD] epyc10 watch 06:34Z: MemAvailable 502 GB; containers HEAD merged DRC 0.0 GB (declared 120), pvec137455 0.0 GB (declared 64, class peak 195). No new job over 32 GB on epyc10 (COORD).
+- 2026-12-24 22:36 PST FLEET-FIX HOST TABLE 06:36Z (from ot-run --status; read before submitting: existing lane folders only on DRAINING hosts; no kits/binds/routes on intel2 until its scratch2 > 200 GB)
+  | host | admits memory | waiters | scratch2 | new folders |
+  |---|---|---|---|---|
+  | intel2 | 403 GB | 0 | 190 GB free | new folders ok |
+  | epyc7 | 519 GB | 0 | 220 GB free | new folders ok |
+  | epyc8 | 504 GB | 0 | 237 GB free | new folders ok |
+  | epyc9 | 435 GB | 0 | 111 GB free | new folders ok |
+  | epyc10 | 278 GB | 0 | 172 GB free | new folders ok |
+  | epyc13 | 672 GB | 0 | 123 GB free | new folders ok |
+  | epyc14 | 615 GB | 0 | 336 GB free | new folders ok |
+  | intel3 | 323 GB | 0 | 103 GB free | new job folders REFUSED (DRAINING) |
