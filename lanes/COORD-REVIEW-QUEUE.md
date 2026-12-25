@@ -86316,3 +86316,15 @@ intel3: ok
 - 14:02 DIE-QC epyc14 scratch2 free 182 GB, falling 3 GB/h, floor ETA 50 h; exported 2004 tiles, region.odb deleted 1164
 - 2026-12-25 14:02 PST FLEET fleet-watch ALERT epyc13: MEM<100GB. MemAvailable 46 GB of 1007, scratch2 free 115 GB, load 20.58 (hw threads 96), job threads ?/?. Redirect the next launches.
 - 2026-12-25 14:02 PST DIED [S81-SLICE] ot-run oth-ubuntu-1980676-1798236027 on mighty-parakeet: rc=2 after 104 s, ended 22:02:08, log /srv/opentallas-scratch2/claude/S81-SLICE/parm/ot_s81sl_egg/otrun.log, cmd: --mem 8 --threads 4 --hosts mighty-parakeet --strict-host --dir /srv/opentallas-scratch2/claude/S81-SLICE/parm/ot_s81sl_egg -- bash /srv/ope | class=DESIGN-FAIL cause=OT-RUN-EVIDENCE ./lec.log: LEC UNPROVEN: ot_s81sl_egg yosys gold_b.ys failed: returncode=-9; (93.8 s) | evidence=./lec.log: LEC UNPROVEN: ot_s81sl_egg cp=None proved=None differs=None undecided=None yosys gold_b.ys failed: returncode=-9; (93.8 s) ./lec.log: LEC UNPROVEN: ot_s81sl_egg yosys gold_b.ys failed: returncode=-9; (93.8 s)
+- OPS-LANE 14:02 PST trend: epyc10 scratch2 199889 MB (floor 50 GB), epyc14 scratch2 185386 MB (floor 150 GB).
+- 2026-12-25 14:02 PST FLEET ALERT epyc8 scratch2 free 91 GB (under 150). Nothing is paused (no pause mechanism): nothing (pause mechanism removed, OWNER 12-13; this line only reports). Other large out-of-scope writers need your OK: tell me which.
+- 2026-12-25 14:02 PST FLEET HOSTS TABLE 2026-12-25 14:02 PST (thread cap = the per-host cap ot-fairshare enforces, shown in FAIRSHARE-STATUS; load vs hw threads):
+  host | MemAvail GB / total | scratch2 free GB | load1 / hw threads | job threads / fairshare cap | alert
+  epyc7 | 424 / 1007 | 99 | 30.54 / 96 | ? / ? | -
+  epyc8 | 644 / 1007 | 91 | 8.87 / 96 | ? / ? | -
+  epyc9 | 626 / 1007 | 148 | 67.67 / 96 | ? / ? | -
+  epyc10 | 721 / 1007 | 196 | 21.11 / 96 | ? / ? | -
+  epyc13 | 46 / 1007 | 115 | 20.58 / 96 | ? / ? | MEM<100GB
+  epyc14 | 540 / 1007 | 181 | 68.81 / 96 | ? / ? | -
+  intel3 | 611 / 1007 | 139 | 24.30 / 112 | ? / ? | -
+  intel2 | 537 / 1007 | 146 | 14.44 / 112 | ? / ? | -
