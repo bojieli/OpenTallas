@@ -36,6 +36,17 @@ sys.path.insert(0, str(HERE))
 import autopilot as AP  # noqa: E402
 
 
+def zst_sha256(p):
+    """sha256 of the DECOMPRESSED bytes of a .zst (zstd -dc); a broken .zst raises"""
+    h = hashlib.sha256()
+    pr = subprocess.Popen(["zstd", "-dc", "--", str(p)], stdout=subprocess.PIPE, stderr=subprocess.DEVNULL)
+    for blk in iter(lambda: pr.stdout.read(1 << 20), b""):
+        h.update(blk)
+    if pr.wait():
+        raise OSError("stored %s is broken (zstd -dc failed)" % p)
+    return h.hexdigest()
+
+
 def sha256(p):
     h = hashlib.sha256()
     with open(p, "rb") as f:
@@ -173,12 +184,20 @@ def export(kit, signoff, out_root, die, base=None, lec=None, src_commit=None, fl
     odb_seen = odb if os.path.isfile(odb) else (odb + ".zst" if os.path.isfile(odb + ".zst") else None)   # DB-ZST: a zst-only unit still has a stale-sign-off check (the .zst mtime)
     gen = parse_time(sdoc.get("generated"))
     fresh = None
-    if odb_seen and gen is not None:
-        fresh = os.path.getmtime(odb_seen) <= gen + 60
+    rec_sha = str((sdoc.get("inputs") or {}).get("odb_sha256") or sdoc.get("odb_sha256") or "").lower()
+    fresh_basis = None
+    if odb_seen and len(rec_sha) >= 12:
+        # the record names the database it signed: compare CONTENT (plain bytes, through zstd -dc for a .zst); mtime is only the fallback
+        got = zst_sha256(odb_seen) if odb_seen.endswith(".zst") else sha256(odb_seen)
+        fresh, fresh_basis = (got.startswith(rec_sha) or rec_sha.startswith(got)), "sha256 of the database content vs the sign-off record"
+        if not fresh:
+            problems.append(os.path.basename(odb_seen) + " content sha256 %s differs from the sign-off record %s (stale sign-off record)" % (got[:12], rec_sha[:12]))
+    elif odb_seen and gen is not None:
+        fresh, fresh_basis = os.path.getmtime(odb_seen) <= gen + 60, "mtime <= signoff generated + 60 s (the record names no database sha)"
         if not fresh:
             problems.append(os.path.basename(odb_seen) + " is newer than signoff.json generated (stale sign-off record)")
     else:
-        problems.append("NOT CHECKED: stale sign-off check (" + ("no 6_final.odb or 6_final.odb.zst in " + base if not odb_seen else "signoff.json has no readable 'generated' time") + ")")
+        problems.append("NOT CHECKED: stale sign-off check (" + ("no 6_final.odb or 6_final.odb.zst in " + base if not odb_seen else "signoff.json has no database sha and no readable 'generated' time") + ")")
     if (so.get("verdict") or "").upper() not in ("SIGNED", "PASS", "SIGNED-OFF", "SIGNED_OFF"):
         problems.append(f"signoff.json verdict {so.get('verdict')!r} is not SIGNED")
     prov.update(verdict=f"SIGNED (signoff.py verdict {so.get('verdict')}"
@@ -189,7 +208,7 @@ def export(kit, signoff, out_root, die, base=None, lec=None, src_commit=None, fl
                           exported=datetime.datetime.now().astimezone().isoformat(timespec="seconds"),
                           kit=kit, base=base, signoff=os.path.realpath(signoff), signoff_sha256=sha256(signoff),
                           signoff_generated=sdoc.get("generated"), odb=odb_seen,
-                          odb_not_newer_than_signoff=fresh, lec=lec, note=note, lib_basis=lib_basis or None,
+                          odb_not_newer_than_signoff=fresh, odb_freshness_basis=fresh_basis, lec=lec, note=note, lib_basis=lib_basis or None,
                           files_sha256={k: sha256(v) for k, v in sorted(view["files"].items())})
     prov["export"]["lib_corner"] = gates["lib_corner"] = lib_corner
     gates.update(view_complete=not problems, view_problems=problems)

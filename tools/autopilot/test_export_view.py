@@ -217,6 +217,51 @@ class TestExportView(unittest.TestCase):
         self.assertFalse(res["complete"])
         self.assertTrue(any(p.startswith("NOT CHECKED: stale sign-off check") for p in res["problems"]), res["problems"])
 
+    def _exp(self, kit, tag):
+        return EV.export(str(kit), str(kit / "signoff" / "signoff.json"), str(Path(self.tmp.name) / tag), "s81")
+
+    def test_the_mtime_bound_is_gen_plus_60_on_both_sides_for_plain_and_zst(self):
+        gen = EV.parse_time("2099-01-01T00:00:00-07:00")
+        for zst in (False, True):
+            for off, stale in ((60, False), (61, True), (-3600, False)):
+                kit, _ = mk_run(self.tmp.name + "/%s_%d" % (zst, off))
+                if zst:
+                    self._zst_only(kit)
+                odb = kit.parent / "base" / ("6_final.odb.zst" if zst else "6_final.odb")
+                os.utime(odb, (gen + off, gen + off))
+                res = self._exp(kit, "v%s%d" % (zst, off))
+                self.assertEqual(any("newer than signoff" in p for p in res["problems"]), stale, (zst, off, res["problems"]))
+
+    def test_no_generated_time_is_not_checked_not_fresh(self):
+        kit, _ = mk_run(self.tmp.name)
+        doc = json.loads((kit / "signoff" / "signoff.json").read_text()); del doc["generated"]
+        (kit / "signoff" / "signoff.json").write_text(json.dumps(doc))
+        res = self._exp(kit, "v")
+        self.assertTrue(any(p.startswith("NOT CHECKED") for p in res["problems"]), res["problems"])
+        prov = json.loads((Path(self.tmp.name) / "v" / "m" / "provenance.json").read_text())
+        self.assertIsNone(prov["export"]["odb_not_newer_than_signoff"])
+
+    def _with_sha(self, kit, sha):
+        f = kit / "signoff" / "signoff.json"
+        doc = json.loads(f.read_text()); doc["inputs"] = {"odb_sha256": sha}; f.write_text(json.dumps(doc))
+
+    def test_the_record_sha_decides_over_the_mtime_for_plain_and_zst(self):
+        import hashlib, subprocess
+        gen = EV.parse_time("2000-01-01T00:00:00-07:00")        # mtime (now) is far newer than generated: the mtime rule alone would say stale
+        good = hashlib.sha256(b"odb").hexdigest()
+        for zst in (False, True):
+            for sha, stale in ((good, False), ("0" * 64, True)):
+                kit, _ = mk_run(self.tmp.name + "/%s%s" % (zst, sha[:2]), generated="2000-01-01T00:00:00-07:00")
+                if zst:
+                    odb = kit.parent / "base" / "6_final.odb"
+                    odb.with_name("6_final.odb.zst").write_bytes(subprocess.run(["zstd", "-q", "-c"], input=b"odb", capture_output=True).stdout); odb.unlink()
+                self._with_sha(kit, sha)
+                res = self._exp(kit, "v%s%s" % (zst, sha[:2]))
+                self.assertEqual(any("content sha256" in p for p in res["problems"]), stale, (zst, sha[:2], res["problems"]))
+                self.assertFalse(any("newer than signoff" in p for p in res["problems"]))
+                prov = json.loads((Path(self.tmp.name) / ("v%s%s" % (zst, sha[:2])) / "m" / "provenance.json").read_text())
+                self.assertEqual(prov["export"]["odb_not_newer_than_signoff"], not stale)
+
 
 class TestClosedView(unittest.TestCase):
     """KITPACK-CLOSE-1115 (COORD r221 F1): an exported view is closed; deleting the build dir changes nothing."""

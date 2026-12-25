@@ -1,4 +1,4 @@
-import hashlib, json, os, tempfile, unittest
+import hashlib, json, os, shutil, tempfile, unittest
 import export_restore as E
 from test_export_restore import mk_export
 
@@ -59,6 +59,61 @@ class Queue(unittest.TestCase):
         os.unlink(self.root + "/s81/elemA/6_final.odb.zst")                                   # neither name: still 'missing'
         d = E.work(rows, [], E.load_index(self.root), self.root, lambda *a: pushed.append(a))
         self.assertIn("export file missing", d[0]["why"]); self.assertEqual(pushed, [])
+
+    def test_the_zst_is_streamed_from_the_archive_not_copied_first(self):
+        self.zst_only(); rows = self.rows(["/x/xbase/6_final.odb"]); seen = []
+        orig = E.zstd_stream
+        E.zstd_stream = lambda z, d: seen.append(z) or orig(z, d)
+        try:
+            done = E.work(rows, [], E.load_index(self.root), self.root, lambda *a: 0)
+        finally:
+            E.zstd_stream = orig
+        self.assertEqual((done[0]["status"], seen), ("DONE", [self.root + "/s81/elemA/6_final.odb.zst"]))
+
+    def test_too_little_free_space_is_a_clear_unrestorable_with_numbers_and_nothing_is_pushed(self):
+        import subprocess
+        p = self.root + "/s81/elemA/6_final.odb"; os.unlink(p)
+        raw = p + ".raw"; open(raw, "wb").write(b"ODBDATA" * 1000)
+        subprocess.run(["zstd", "-q", "-f", raw, "-o", p + ".zst"], check=True); os.unlink(raw)       # a file frame: carries the content size
+        self.assertEqual(E.zst_plain_size(p + ".zst"), 7000)
+        rows = self.rows(["/x/xbase/6_final.odb"]); pushed = []
+        orig = shutil.disk_usage
+        shutil.disk_usage = lambda d: type("U", (), {"free": 5000})()
+        try:
+            d = E.work(rows, [], E.load_index(self.root), self.root, lambda *a: pushed.append(a))
+        finally:
+            shutil.disk_usage = orig
+        self.assertEqual((d[0]["status"], pushed), ("UNRESTORABLE", []))
+        self.assertIn("not enough free space", d[0]["why"]); self.assertIn("need 7000", d[0]["why"]); self.assertIn("5000 bytes free", d[0]["why"])
+        self.assertEqual(sorted(os.listdir(self.root + "/s81/elemA")), ["6_final.odb.zst", "signoff.json"])
+
+    def test_a_frame_without_a_content_size_is_bounded_by_the_compressed_size(self):
+        self.zst_only(b"\0" * 1000000); rows = self.rows(["/x/xbase/6_final.odb"]); pushed = []
+        z = self.root + "/s81/elemA/6_final.odb.zst"; self.assertIsNone(E.zst_plain_size(z))          # written from a pipe
+        orig = shutil.disk_usage
+        shutil.disk_usage = lambda d: type("U", (), {"free": E.ZST_MARGIN + 10})()
+        try:
+            d = E.work(rows, [], E.load_index(self.root), self.root, lambda *a: pushed.append(a))
+        finally:
+            shutil.disk_usage = orig
+        self.assertEqual((d[0]["status"], pushed), ("UNRESTORABLE", [])); self.assertIn("not enough free space", d[0]["why"])
+
+    def test_the_work_dir_is_beside_the_export_when_it_has_room_else_the_system_temp(self):
+        free = {"/a": 10 << 30, "/t": 10 << 30}
+        old = tempfile.gettempdir
+        tempfile.gettempdir = lambda: "/t"
+        try:
+            self.assertEqual(E.pick_workdir("/a/6_final.odb", 1000, free.__getitem__), ("/a", None))
+            free["/a"] = 100
+            self.assertEqual(E.pick_workdir("/a/6_final.odb", 1000, free.__getitem__), ("/t", None))
+            free["/t"] = 100
+            d, why = E.pick_workdir("/a/6_final.odb", 1000, free.__getitem__)
+            self.assertIsNone(d); self.assertIn("/a: 100 bytes free", why); self.assertIn("/t: 100 bytes free", why)
+            def boom(d): raise OSError("stat failed")
+            d, why = E.pick_workdir("/a/6_final.odb", 1000, boom)
+            self.assertIsNone(d); self.assertIn("stat failed", why)                       # an OSError is a message, not a crash
+        finally:
+            tempfile.gettempdir = old
 
     def test_a_down_host_stays_pending(self):
         rows = self.rows(["/x/xbase/6_final.odb"])

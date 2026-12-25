@@ -9,7 +9,7 @@ Anything else is reported unrestorable (a re-sign copy's signoff.json is another
 The export lives off the fleet (AGIdock /archive/opentallas-signed-1114, rtx-pro ~/signed-export-1114).  fetch(src_path, dst) is injected: a local copy in tests, `ssh HOST cat` or rsync from a
 configured export host in production (kit_wave.json option signed_export = {"root": ..., "ssh": "host or ''"}); no option = this stage does nothing."""
 import subprocess
-import csv, hashlib, json, os, shutil, tempfile
+import csv, hashlib, json, os, re, shutil, tempfile
 
 
 def sha256_file(p):
@@ -82,13 +82,45 @@ def fetch_plain(fetch, src, tmp):
         except Exception:        # noqa: BLE001
             raise e1
         try:
-            with open(tmp, "wb") as out:
-                rc = subprocess.run(["zstd", "-dc", "--", tmp + ".zst"], stdout=out, stderr=subprocess.DEVNULL).returncode
+            rc = zstd_stream(tmp + ".zst", tmp)
         finally:
             os.unlink(tmp + ".zst")
         if rc:
             os.unlink(tmp)
             raise RuntimeError("stored %s.zst is broken (zstd -dc failed)" % src)
+
+
+def zstd_stream(zpath, dst):
+    """decompress zpath to dst as a stream (zstd -dc); -> return code"""
+    with open(dst, "wb") as out:
+        return subprocess.run(["zstd", "-dc", "--", zpath], stdout=out, stderr=subprocess.DEVNULL).returncode
+
+
+def zst_plain_size(zpath):
+    """decompressed size in bytes from the zstd frame header (zstd -lv, 'Decompressed Size: .. (N B)'); None when the header does not carry it (a frame written from a pipe)"""
+    r = subprocess.run(["zstd", "-lv", "--", zpath], capture_output=True, text=True)
+    if r.returncode:
+        return None
+    m = re.search(r"Decompressed Size:[^\n(]*\((\d+) B\)", r.stdout)
+    return int(m.group(1)) if m else None
+
+
+ZST_MARGIN = 1 << 30      # free space left after the plain copy: 1 GiB
+
+
+def pick_workdir(src, need, free_of=None):
+    """-> (dir, None) with room for `need` bytes (+ ZST_MARGIN), trying the export dir then the system temp dir, else (None, message with the numbers)"""
+    free_of = free_of or (lambda d: shutil.disk_usage(d).free)
+    tried = []
+    for d in (os.path.dirname(src), tempfile.gettempdir()):
+        try:
+            free = free_of(d)
+        except OSError as e:
+            tried.append("%s: %s" % (d, e)); continue
+        if free >= need + ZST_MARGIN:
+            return d, None
+        tried.append("%s: %d bytes free" % (d, free))
+    return None, "not enough free space to decompress %s: need %d + %d margin bytes (%s)" % (src, need, ZST_MARGIN, "; ".join(tried))
 
 
 def restore(items, fetch, tmpdir, hash_ok=sha256_file):
@@ -254,19 +286,25 @@ def work(queue_rows, done_rows, index_rows, root, push, hash_file=sha256_file, n
                 plain_dir = None
                 try:
                     if not os.path.exists(src):
-                        # DB-ZST (TOOLFIX 12-24): a unit stored only as <src>.zst restores through the same fetch_plain the request path uses;
+                        # DB-ZST (TOOLFIX 12-24): a unit stored only as <src>.zst is decompressed as a stream (no copy of the .zst) to a work dir with room for it;
                         # the hash and the push are of the decompressed plain bytes
-                        if not os.path.exists(src + ".zst"):
+                        z = src + ".zst"
+                        if not os.path.exists(z):
                             out.append(dict(r, status="UNRESTORABLE", why="export file missing: " + src, done=now or time.time())); continue
-                        try:
-                            plain_dir = tempfile.mkdtemp(prefix=".zstwork-", dir=os.path.dirname(src))
-                        except OSError:
-                            plain_dir = tempfile.mkdtemp(prefix=".zstwork-")
+                        need = zst_plain_size(z)
+                        if need is None:                    # frame without a content size: bound it by 20x the compressed size
+                            need = 20 * os.path.getsize(z)
+                        wd, why = pick_workdir(src, need)
+                        if not wd:
+                            out.append(dict(r, status="UNRESTORABLE", why=why, done=now or time.time())); continue      # nothing pushed
+                        plain_dir = tempfile.mkdtemp(prefix=".zstwork-", dir=wd)
                         plain = os.path.join(plain_dir, "plain")
                         try:
-                            fetch_plain(shutil.copyfile, src, plain)
-                        except RuntimeError as e:        # broken .zst: never pushed, never silently retried as 'absent'
-                            out.append(dict(r, status="UNRESTORABLE", why=str(e), done=now or time.time())); continue
+                            rc = zstd_stream(z, plain)
+                        except OSError as e:
+                            out.append(dict(r, status="UNRESTORABLE", why="cannot decompress %s: %s" % (z, e), done=now or time.time())); continue
+                        if rc:                              # broken .zst: never pushed
+                            out.append(dict(r, status="UNRESTORABLE", why="stored %s is broken (zstd -dc failed)" % z, done=now or time.time())); continue
                         src = plain
                     got = hash_file(src)
                     if not check_sha(got, want):
