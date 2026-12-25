@@ -2332,10 +2332,13 @@ def main():
         print("face_hold_pad: " + json.dumps(face_hold_pad.stage(kd, REPO / _fhp if not Path(str(_fhp)).is_absolute() else _fhp)),
               file=sys.stderr)
     _sp = a.seam_pad or rec.get("seam_pad")
-    if _sp:                                     # SEAM-PAD-R3: per-pin parent-seam hold (LOCAL_PASS_NEEDS_PARENT cores)
+
+    def _seam_pad(hook):                        # SEAM-PAD-R3: per-pin parent-seam hold (LOCAL_PASS_NEEDS_PARENT cores)
         import seam_pad_per_pin
-        print("seam_pad: " + json.dumps(seam_pad_per_pin.stage(kd, REPO / _sp if not Path(str(_sp)).is_absolute() else _sp)),
-              file=sys.stderr)
+        print("seam_pad: " + json.dumps(seam_pad_per_pin.stage(kd, REPO / _sp if not Path(str(_sp)).is_absolute() else _sp,
+                                                               hook=hook)), file=sys.stderr)
+    if _sp and not rt:                          # with regional taps the PRE_CTS script is written further down
+        _seam_pad("hold_budget.tcl")
     land = rec.get("land_slots") or {}
     if land:
         payload,fgc=land_slot_contract(rec,buses_in)
@@ -2600,6 +2603,8 @@ def main():
            *(flow_cfg if modern else [])]
     if rt:
         (kd / "regional_pre_cts.tcl").write_text("source /work/face_capture_release.tcl\nsource /work/regional_taps.tcl\n")
+        if _sp:
+            _seam_pad("regional_pre_cts.tcl")
         cfg += ["export PRE_CTS_TCL = /work/regional_pre_cts.tcl"]
         # KW-FIX-24/LEAFOPT (COORD 21:0x (1)): the planned trunk / H-tree / regional taps own the clock tree
         core_flow.leaf_repeat_plan_optout(cfg, "S81 regional-tap kit")
