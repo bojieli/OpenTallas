@@ -4838,3 +4838,11 @@
   epyc13 ? GB free, change n/a GB, top writer: no process >1 MB/min (container/overlay writes not per pid)
   intel2 ? GB free, change n/a GB, top writer: no process >1 MB/min (container/overlay writes not per pid)
   intel3 ? GB free, change n/a GB, top writer: no process >1 MB/min (container/overlay writes not per pid)
+- 2026-12-24 16:39 PST FLEET-FIX -> COORD NEW FAILED KIT(S) 00:39Z (read-only watch; owner lane in column; no restart by me):
+  - 00:29Z epyc7 containers 3 containers exit=137 (names in ot-deaths.log) lane=? | last: dpkit-svc_lo_dsdv_svc_rs__t4-31761 exit=137 oth-ubuntu-18040-1798158018
+  - 00:29Z epyc8 containers 5 containers exit=137 (names in ot-deaths.log) lane=? | last: so_651102_short_ffbce93a28 exit=137 oth-ubuntu-648892-1798151650
+  - 00:30Z epyc9 containers 3 containers exit=137 (names in ot-deaths.log) lane=? | last: otc-2887191-27241 exit=137 oth-ubuntu-1332970-1798138687
+  - 00:34Z epyc10 runitem runitem-svc_lo_dsdv_svc_rs_w__t1-adf894a0  lane=CLOSURE-SVC-LO | (no error line in journal)
+  - 00:32Z epyc10 containers 2 containers exit=137 (names in ot-deaths.log) lane=? | last: kvt_hubCpath_ff exit=137 oth-ubuntu-1346688-1798156298
+  - 00:31Z epyc14 containers 1 containers exit=137 (names in ot-deaths.log) lane=? | last: dpkit-dsdv_slice_c1x_C__t4-2883265 exit=137 oth-ubuntu-2882757-1798148630
+  - 00:24Z intel2 containers 1 containers exit=137 (names in ot-deaths.log) lane=? | last: dpkit-svc_hi_dsdv_svc_rs__t5-1752446 exit=137 oth-ubuntu-1750682-1798144446
