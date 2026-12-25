@@ -85932,3 +85932,4 @@ intel3: oth-ubuntu-3542211-1798214467.scope
 - OPS-LANE 12:15 PST trend: intel3 scratch2 152404 MB.
 - 2026-12-25 12:16 PST RENDER [SMELL-WATCH -> QC-INT-R3, private, QC-PUB; cc QC-INT-R3] 1 checkpoint render(s) started: qcrbcoll-kt6 PLACE-GP on intel2: intel2:/srv/opentallas-scratch2/claude/private/QC-REBUILD-B-coll/kit/vis_review/place-gp-1225-1215PST (floorplan.png, density.png, SMELL.txt with the GRT per-layer overflow, written when the job ends; render.log there). Launch your own Fable/Opus review (OWNER 04:5x: self-launched, no central queue; lanes/VIS-QUEUE.tsv is a log). Not in the existing tool: congestion heatmap; the post-place kit (post_place_review.py) adds RUDY, flight lines, macro/PG overlay.
   [redirect] QC-INT-R3 -> QC-PUB (dead lane per LIVE-LANES.tsv; die integrator)
+- OPS-LANE 12:16 PST trend: epyc10 scratch2 263159 MB (floor 50 GB), epyc14 scratch2 91503 MB (floor 150 GB). ALARM epyc14 below 90 GB;
