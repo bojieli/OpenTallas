@@ -1435,3 +1435,35 @@ def test_keep_clear_rounds_is_the_termination_limit_and_default_300():
     assert not errs
     moves, errs = S.keep_clear_pass(list(base), _following_rect(base, 400), 10000.0, 10000.0, 10.0, 4.32)
     assert errs and "no fixed point after 300 rounds" in errs[0]
+
+
+@pytest.mark.parametrize("shift, ok", [
+    ("^a$,0.0,8.64", True), ("^a$,0.0,8.7", False), ("^a$,0.0,100.0", False),          # a (top 207.36) against c above it (bottom 216)
+    ("^c$,0.0,-8.64", True), ("^c$,0.0,-8.7", False),                                   # downwards
+    ("^a$,8.64,0.0", True), ("^a$,8.7,0.0", False), ("^b$,-8.7,0.0", False),            # sideways
+    ("^c$,0.0,611.2", True), ("^c$,0.0,611.3", False),                                  # the outline (top 388.8 of 1000)
+    ("^d$,611.2,0.0", True), ("^d$,611.3,0.0", False)])
+def test_shift_is_judged_on_the_moved_box_on_every_side(tmp_path, shift, ok):
+    import json
+    src, out = tmp_path / "p.json", tmp_path / "o.json"
+    src.write_text(json.dumps(_plan(_packed())))
+    rc = S.main([str(src), "T", str(out), "--no-spread", "--no-tap-fix", "--shift", shift, "--report", str(tmp_path / "r.json")])
+    assert (rc == 0, out.exists()) == (ok, ok)
+    if not ok:                                                                          # said by the --shift check itself, not only by the row check at the end
+        assert all(e.startswith("shift: ") for e in json.load(open(tmp_path / "r.json"))["row_errors"])
+
+
+@pytest.mark.parametrize("site, want", [
+    ([90.0, 50.0], [100.008, 49.95]),          # the right edge: 185 columns of 0.054 against 186 rows of 0.27 at half the weight
+    ([50.0, 95.0], [50.004, 100.17]),          # the top edge
+    ([94.0, 93.0], [94.014, 100.17])])         # right is 5.99 um, up 7.29 um: x counts double, so up
+def test_a_bad_bit_site_goes_to_the_nearest_free_place(tmp_path, site, want):
+    t = _plan([_m("a", 0.0, 0.0, 100.0, 100.0)])["partition_types"]["T"]
+    t["ft_slots"] = [{"name": "A", "bit_sites_um": [[site]]}]
+    assert S.legalize_bit_sites(t, tmp_path, 200.0)[2] is None
+    assert t["ft_slots"][0]["bit_sites_um"][0][0] == pytest.approx(want, abs=1e-6)
+    # the place is taken by a good site: the next one in the same direction or row, not a far one
+    t["ft_slots"] = [{"name": "A", "bit_sites_um": [[site]]}, {"name": "B", "bit_sites_um": [[want]]}]
+    assert S.legalize_bit_sites(t, tmp_path, 200.0)[2] is None
+    x, y = t["ft_slots"][0]["bit_sites_um"][0][0]
+    assert [x, y] != want and 2 * abs(x - want[0]) + abs(y - want[1]) <= 0.27 + 1e-6
