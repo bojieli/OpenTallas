@@ -112,7 +112,7 @@ def test_an_end_left_short_by_the_cap_alone_is_refused_by_name_and_everything_el
 def test_the_run_wires_the_cap_in_the_insert():
     assert "ot_hei_bin_cap_refuse $capture $chosen $n $cx $cy $rad $radius" in TCL and "ot_hei_bin_commit $chosen" in TCL
     assert TCL.index("ot_hei_bin_cap_refuse $capture") < TCL.index("OT_HEI skip no_site capture")
-    assert 'puts "OT_HEI bin_cap cap $bincap max_bin_count $binmax"' in TCL and "OT_HEI_MAX_PER_BIN" in TCL
+    assert 'if {$bincap > 0} { puts "OT_HEI bin_cap cap $bincap max_bin_count $binmax" }' in TCL and "OT_HEI_MAX_PER_BIN" in TCL
 
 
 # ---- python side -----------------------------------------------------------------------------------------------------------------
@@ -267,3 +267,13 @@ def test_main_passes_the_reserve_to_the_planner_and_records_it(tmp_path, monkeyp
     plan = [c for c in calls if "hold_eco_internal.py" in " ".join(map(str, c)) and "plan" in c]
     assert plan and plan[0][-2:] == ["--reserve-ps", "40"]
     assert json.loads((out / "INSERTED.json").read_text())["limits"]["hold_reserve_ps"] == 40.0
+
+
+def test_main_raises_a_supplied_plan_by_the_reserve_and_leaves_it_alone_without(tmp_path, monkeypatch):
+    pf = tmp_path / "pad.tsv"
+    pf.write_text("u/a/D\t1\n")
+    rc, res, calls, out = _fresh(tmp_path, monkeypatch, "DRV check_placement OK\n", ["--plan-file", str(pf), "--skip-setup-room", "--hold-reserve-ps", "40"])
+    assert "u/a/D\t3\n" in (out / "plan.tsv").read_text()                      # need 10 + 40 + 20 = 70 ps -> 3 cells
+    assert json.loads((out / "INSERTED.json").read_text())["steps"]["reserve_supplied"] == {"raised": 1, "no_measured_slack": 0}
+    rc, res, calls, out = _fresh(tmp_path / "b", monkeypatch, "DRV check_placement OK\n", ["--plan-file", str(pf), "--skip-setup-room"]) if (tmp_path / "b").mkdir() is None else None
+    assert "u/a/D\t1\n" in (out / "plan.tsv").read_text() and "reserve_supplied" not in json.loads((out / "INSERTED.json").read_text())["steps"]

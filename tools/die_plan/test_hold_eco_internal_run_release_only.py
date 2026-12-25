@@ -129,7 +129,7 @@ def _e(cmd):
 def test_release_only_runs_just_the_release_pass_with_16_threads_and_end_iter_16(tmp_path, monkeypatch):
     argv, out, rt, kit = _world(tmp_path, spots=True)
     calls = _stub(monkeypatch, out)
-    assert H.main(argv) == 0
+    assert H.main(argv) == 5
     assert len(calls) == 2 and "/ro/release_check.tcl" in calls[0]            # release check + one route, nothing else (no insert, no first route, no sign-off)
     route = calls[1]
     ev = _e(route)
@@ -155,9 +155,10 @@ def test_release_only_marks_a_signoff_measured_on_the_first_pass_stale(tmp_path,
     argv, out, _rt, _k = _world(tmp_path)
     (out / "so_out").mkdir()
     _stub(monkeypatch, out)
-    assert H.main(argv) == 0
+    assert H.main(argv + ["--release-only-force-tail-exists"]) == 5
     assert json.loads((out / "RESULT.json").read_text())["release_only"]["signoff_stale"] is True
-    assert json.loads((out / "RELEASE-ONLY.json").read_text())["tail_artifacts_present"] == ["so_out"]
+    info = json.loads((out / "RELEASE-ONLY.json").read_text())
+    assert info["tail_artifacts_present"] == ["so_out"] and info["force_tail_exists"] is True
 
 
 def test_release_only_keeps_the_first_result_when_pass2_is_not_better_and_fails_on_an_obstruction_mismatch(tmp_path, monkeypatch):
@@ -165,7 +166,8 @@ def test_release_only_keeps_the_first_result_when_pass2_is_not_better_and_fails_
     _stub(monkeypatch, out, pass2_markers=3, obs=(5, 6))
     assert H.main(argv) == 4
     assert (out / "ins/route/hei_routed.odb").read_text() == "pass1"
-    assert not json.loads((out / "RELEASE-ONLY.json").read_text())["release_pass"].get("adopted")
+    info = json.loads((out / "RELEASE-ONLY.json").read_text())
+    assert not info["release_pass"].get("adopted") and info["obstructions_ok"] is False
 
 
 def _refuse(argv, monkeypatch, out, text):
@@ -235,7 +237,7 @@ def test_normal_path_records_what_release_only_needs_later():
 def test_release_only_takes_the_original_runs_allow_congestion_over_the_flag(tmp_path, monkeypatch, capsys):
     argv, out, _rt, _k = _world(tmp_path)
     calls = _stub(monkeypatch, out)
-    assert H.main(argv + ["--allow-congestion", "9"]) == 0
+    assert H.main(argv + ["--allow-congestion", "9"]) == 5
     ev = _e(calls[1])
     assert "OT_HEI_ALLOW_CONGESTION=3" in ev and "OT_HEI_ALLOW_CONGESTION=9" not in ev
     assert "--allow-congestion 9 ignored: the original run used 3" in capsys.readouterr().out
@@ -247,5 +249,123 @@ def test_release_only_uses_the_flag_when_the_original_run_did_not_record_allow_c
     del res["limits"]["allow_congestion"]
     (out / "RESULT.json").write_text(json.dumps(res))
     calls = _stub(monkeypatch, out)
-    assert H.main(argv + ["--allow-congestion", "9"]) == 0
+    assert H.main(argv + ["--allow-congestion", "9"]) == 5
     assert "OT_HEI_ALLOW_CONGESTION=9" in _e(calls[1])
+
+
+# ---- review round 2 (PR-REVIEW-2 / COORD): identity of the first pass, tail already run, provenance, exit code --------------------
+import hashlib  # noqa: E402
+
+
+def _sha(b):
+    return hashlib.sha256(b).hexdigest()
+
+
+def _record(out, rt_sha="aaa", image="openroad/orfs:asap7lock", **kw):
+    res = json.loads((out / "RESULT.json").read_text())
+    fr = {"hei_routed_sha256": _sha(b"pass1"), "base_db": "x", "base_sha256": _sha(b"odb"), "image": image, "rt": "x", "rt_sha": rt_sha}
+    fr.update(kw)
+    res["limits"]["first_route"] = fr
+    (out / "RESULT.json").write_text(json.dumps(res))
+
+
+def test_exit_code_is_5_never_0_and_says_the_gates_did_not_run(tmp_path, monkeypatch, capsys):
+    argv, out, _rt, _k = _world(tmp_path)
+    _stub(monkeypatch, out)
+    rc = H.main(argv)
+    txt = capsys.readouterr().out
+    assert rc == 5 == H.RC_GATES_NOT_RUN
+    assert any(ln.startswith("GATES NOT RUN: refill/sign-off still to be run on the new hei_routed.odb") for ln in txt.splitlines())
+    assert json.loads((out / "RELEASE-ONLY.json").read_text())["next"].startswith("GATES NOT RUN")
+    assert json.loads((out / "RESULT.json").read_text())["release_only"]["gates_run"] is False
+
+
+def test_help_documents_the_exit_codes(capsys):
+    with pytest.raises(SystemExit):
+        H.main(["--help"])
+    h = " ".join(capsys.readouterr().out.split())
+    assert "5 = release pass done but the final gates" in h and "0 is never returned" in h
+
+
+def test_the_recorded_sha_of_the_first_pass_is_verified_and_recorded(tmp_path, monkeypatch):
+    argv, out, _rt, _k = _world(tmp_path)
+    _record(out)
+    _stub(monkeypatch, out)
+    assert H.main(argv) == 5
+    info = json.loads((out / "RELEASE-ONLY.json").read_text())
+    assert info["hei_routed_sha256_before"] == _sha(b"pass1") and info["hei_routed_sha256_verified"] and info["base_sha256"] == _sha(b"odb")
+
+
+def test_a_changed_first_pass_database_is_refused(tmp_path, monkeypatch):
+    argv, out, _rt, _k = _world(tmp_path)
+    _record(out)
+    (out / "ins/route/hei_routed.odb").write_text("refilled")
+    _refuse(argv, monkeypatch, out, "sha256 of ins/route/hei_routed.odb")
+
+
+def test_a_changed_base_database_is_refused(tmp_path, monkeypatch):
+    argv, out, _rt, _k = _world(tmp_path)
+    _record(out, base_sha256=_sha(b"other"))
+    _refuse(argv, monkeypatch, out, "sha256 of the base database")
+
+
+def test_first_pass_sha_flag_covers_a_run_without_a_record(tmp_path, monkeypatch, capsys):
+    argv, out, _rt, _k = _world(tmp_path)
+    _refuse(argv + ["--first-pass-sha", _sha(b"wrong")], monkeypatch, out, "--first-pass-sha")
+    calls = _stub(monkeypatch, out)
+    assert H.main(argv + ["--first-pass-sha", _sha(b"pass1")]) == 5 and len(calls) == 2
+    assert json.loads((out / "RELEASE-ONLY.json").read_text())["hei_routed_sha256_verified"] is True
+
+
+def test_no_record_and_no_flag_warns_that_identity_is_unverified(tmp_path, monkeypatch, capsys):
+    argv, out, _rt, _k = _world(tmp_path)
+    _stub(monkeypatch, out)
+    assert H.main(argv) == 5
+    assert "identity NOT verified" in capsys.readouterr().out
+    info = json.loads((out / "RELEASE-ONLY.json").read_text())
+    assert info["hei_routed_sha256_verified"] is False and info["warnings"]
+
+
+@pytest.mark.parametrize("name", ["so_run", "so_out", "fill.log"])
+def test_a_tail_that_already_ran_is_refused_without_the_named_override(tmp_path, monkeypatch, name):
+    argv, out, _rt, _k = _world(tmp_path)
+    (out / name).mkdir() if name != "fill.log" else (out / name).write_text("x")
+    _refuse(argv, monkeypatch, out, "--release-only-force-tail-exists")
+    calls = _stub(monkeypatch, out)
+    assert H.main(argv + ["--release-only-force-tail-exists"]) == 5 and len(calls) == 2
+    assert json.loads((out / "RELEASE-ONLY.json").read_text())["force_tail_exists"] is True
+
+
+def test_image_and_rt_sha_are_recorded_and_a_difference_is_loud(tmp_path, monkeypatch, capsys):
+    argv, out, _rt, _k = _world(tmp_path)
+    _record(out, rt_sha="aaa", image="other/image")
+    _stub(monkeypatch, out)
+    monkeypatch.setattr(H, "rt_sha", lambda rt: "bbb")
+    assert H.main(argv) == 5
+    txt = capsys.readouterr().out
+    assert "OT_RELEASE_ONLY WARNING image differs" in txt and "OT_RELEASE_ONLY WARNING rt sha differs: original aaa, now bbb" in txt
+    info = json.loads((out / "RELEASE-ONLY.json").read_text())
+    assert info["image"] == "openroad/orfs:asap7lock" and info["rt_sha"] == "bbb" and len(info["warnings"]) == 2
+
+
+def test_nomcap_mount_follows_the_libs_of_a_resumed_first_run(tmp_path, monkeypatch):
+    argv, out, _rt, _k = _world(tmp_path)
+    res = json.loads((out / "RESULT.json").read_text())
+    res["resumed_from"] = "/prev"
+    (out / "RESULT.json").write_text(json.dumps(res))
+    calls = _stub(monkeypatch, out)
+    assert H.main(argv) == 5
+    assert "/nomcap_src:/nomcap:ro" not in " ".join(calls[1])          # libs.txt names no /nomcap file: not mounted, as in the first run
+
+
+def test_file_sha256_and_rt_sha(tmp_path):
+    f = tmp_path / "f"
+    f.write_bytes(b"x" * 100)
+    assert H.file_sha256(f, chunk=7) == _sha(b"x" * 100)
+    assert H.rt_sha(tmp_path / "nowhere") == "unknown"
+
+
+def test_normal_path_records_the_first_route_identity_before_the_release_pass():
+    src = (HERE / "hold_eco_internal_run.py").read_text()
+    i = src.index('res["limits"]["first_route"] = {"hei_routed_sha256": file_sha256(routed2)')
+    assert i < src.index("if a.release_pass and freeze:") and '"base_sha256": file_sha256(routed)' in src and '"rt_sha": rt_sha(rt)' in src and '"image": a.image' in src
