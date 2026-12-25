@@ -86209,3 +86209,4 @@ intel3: oth-ubuntu-3542211-1798214467.scope
 - 2026-12-25 13:20 PST DISK-WARN epyc8 /srv/opentallas-scratch2: only 99 GB free (warning steps 150/100/75 GB, alert floor 50 GB) (cron disk_rate.py; read-only)
 - OPS-LANE 13:20 PST trend: intel3 scratch2 143284 MB.
 - OPS-LANE 13:22 PST trend: epyc10 scratch2 233810 MB (floor 50 GB), epyc14 scratch2 189135 MB (floor 150 GB).
+- 2026-12-25 13:25 PST DIED [SVC-LO-A] ot-run otrun-mighty-parakeet-926139 on mighty-parakeet: rc=78 after 2 s, ended 21:24:58, log /tmp/svcloA_t4pic.log, cmd: --mem 24 --threads 2 --hosts epyc13 --strict-host --no-spill --dir /srv/opentallas-scratch2/claude/CLOSURE-SVC-LO/lane1222/t2w/dem_t4R -- do | class=NOT-RUN cause=NOT-RUN every requested host is draining: epyc13 DRAINING (129 of 150 GB scratch free); a draining host takes 
