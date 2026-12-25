@@ -106005,3 +106005,4 @@ intel3: ok
   - 03:54Z intel3 containers 2 containers exit=137 (names in ot-deaths.log) lane=? | last: dpkit-kv3_hub_Eo-3157849 exit=137 oth-ubuntu-3155548-1798170781
 - OPS-LANE 20:02 PST trend: epyc10 scratch2 300285 MB (floor 50 GB), epyc14 scratch2 128280 MB (floor 150 GB).
 - 2026-12-24 20:03 PST FLEET-FIX URGENT TO COORD (direct): local machine / free 19 GB < 20 GB
+- 2026-12-24 20:03 PST SMELL [SMELL-WATCH -> S81-LEAF-SIGN; cc COORD] STA-WNS: quick setup STA (TT, placement parasitics, ideal clock) WNS below -150 ps: ot_s81sl_leaf__t15 PLACE-GP: WNS -4129.2 ps, TNS -2467435, 1756 endpoints < -150; epyc8:/srv/opentallas-scratch2/claude/S81-LEAF-SIGN/grt/ot_s81sl_leaf__t15/vis_review/place-gp-1224-2000PST. Early trigger: start the structural fix now; the kit keeps running.
