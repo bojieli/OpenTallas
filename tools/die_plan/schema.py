@@ -1585,6 +1585,18 @@ SCHEMA = {
                                  "properties": {"rx_in_max_ps": {"type": "number", "exclusiveMinimum": 0},
                                                 "rx_in_raw_max_ps": {"type": "number", "exclusiveMinimum": 0},
                                                 "note": {"type": "string"}}},
+            # one time per seam for both sides, with the built values of finished blocks (seam_sum.py)
+            "seam_sum": {"type": "object", "additionalProperties": False, "required": ["ft_ps", "bus_ps", "pin_lead_ps", "lead_ff_per_tt", "built"], "properties": {
+                "ft_ps": _pos, "bus_ps": _pos, "floor_ps": _pos, "wire_ps_per_um": _pos, "note": {"type": "string"},
+                "wire_ps": {"type": "object", "additionalProperties": _nonneg}, "lead_ff_per_tt": _pos,
+                "pin_lead_ps": {"type": "object", "additionalProperties": {"type": "object", "additionalProperties": False, "required": ["tt", "ff"],
+                                                                           "properties": {"tt": {"type": "number"}, "ff": {"type": "number"}}}},
+                "built": {"type": "object", "additionalProperties": {"type": "object", "additionalProperties": False, "properties": {
+                    side: {"type": "object", "additionalProperties": {"type": "object", "additionalProperties": False, "required": ["max"],
+                                                                      "properties": {"max": {"type": "number"}, "min": {"type": "number"}, "note": {"type": "string"}}}}
+                    for side in ("in", "out")} | {"note": {"type": "string"}, "zero": {"enum": ["clock pin"]}} | {
+                    k: {"type": "object", "additionalProperties": False, "properties": {"tt": {"type": "number"}, "ff": {"type": "number"}}}
+                    for k in ("planned_insertion_ps", "measured_clock_ps")}}}}},
             "face_xing": {"enum": ["budgeted", "forwarded_landing"]},
             "spine": {"type": "object", "additionalProperties": False, "properties": {
                 "layers": {"type": "array", "items": _layer}, "root_um": _xy,
@@ -2188,6 +2200,9 @@ SCHEMA["properties"]["partition_types"]["additionalProperties"]["properties"]["p
         "boot_hold": {"type": "object", "additionalProperties": False, "required": ["inst", "link", "rst_n", "rom_rst_n"],
                       "properties": {**{k: {"type": "string", "minLength": 1} for k in ("inst", "link", "rst_n", "rom_rst_n", "note")},
                                      "hold": {"type": "integer", "minimum": 2048}}},
+        "rom_out": {"type": "object", "additionalProperties": False, "required": ["inst", "rom_rst_n", "fwd_epoch", "fwd_lrst_n"],
+                    "properties": {**{k: {"type": "string", "minLength": 1} for k in ("inst", "rom_rst_n", "fwd_epoch", "fwd_lrst_n", "ck", "note")},
+                                   "flush": {"type": "integer", "minimum": 64, "maximum": 1023}, "stages": {"type": "integer", "minimum": 4, "maximum": 32}}},
         "start_out": {"type": "object", "additionalProperties": False, "required": ["inst", "face"],
                       "properties": {k: {"type": "string", "minLength": 1} for k in ("inst", "face", "note")}}}}
 SCHEMA["properties"]["partition_types"]["additionalProperties"]["properties"]["relay_branch"] = {
@@ -4606,8 +4621,10 @@ def mark_do_not_count(kit, why, findings):
     kit.mkdir(parents=True, exist_ok=True)
     text = "\n".join([f"KNOWN-DEFECT {why}.  Never counted, signed off, exported for count or bound; never export.", *map(str, findings)]) + "\n"
     for name in (PLAN_ERRORS_MARKER, "DO_NOT_COUNT"):         # DO_NOT_COUNT: the name the counter copy on the hub reads (COUNT 12-25)
-        with (kit / name).open("a") as f:
-            f.write(text)
+        have = (kit / name).read_text(errors="replace") if (kit / name).is_file() else ""
+        if text not in have:                                  # a marker that is there keeps its text; the same reason stands in it once
+            with (kit / name).open("a") as f:
+                f.write(("\n" if have and not have.endswith("\n") else "") + text)
 
 
 def spare_end_errors(P, use):

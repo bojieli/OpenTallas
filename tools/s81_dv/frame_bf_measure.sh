@@ -7,6 +7,8 @@
 #   xs_bf.py measure --frame lp   (descriptor fit + per-column partial edges; key col_<M>_lp|E<LK>|bseg1024)
 # Env: BF_FIXTURES (fixture dir when the vector's is not on this host), LK (the die frame's lane strap E; default 2), LDLY (landing window (LK - 4) T < dL < LK T), TWIN, J.
 set -u
+# frame_bench.sh builds the frame alone with this one RTL define of the die list; the compiler must date the same build
+. "$(dirname "$0")/selected_defines.sh"; ot_s81_use_defines DSFD_PQ_STATIC_X2 "the frame_bench.sh build" || exit 2
 O=$1; M=$2; VEC=$3; REC=${4:-}; MASTER=col_$M; mkdir -p $O
 TW=${TWIN:-rtl/dsrom_sys/s81_dv/frame_lp/vgcs/${MASTER}_l4_lp_rf3r.sv}
 BF_LEGACY=1 FRAME_LP=1 SET=plan FRAME_LP_SV=$TW LK=${LK:-2} bash tools/s81_dv/frame_bench.sh $O $MASTER 0 > $O/frame_bench.log 2>&1

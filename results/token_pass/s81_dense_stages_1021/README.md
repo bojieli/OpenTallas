@@ -1,5 +1,7 @@
 # Configured DENSE2 stage selection diagnostics
 
+> **Older programme, not today's die (12-25):** its dates were compiled without the two vector-processor stages of the built S81 die (`OT_S81SL_VP_SRAMREG`, `OT_S81SL_VP_CFX`). Do not use its dates for T28 or later. The files are kept unchanged; their sha256 stay valid.
+
 These are actual configured source compiler outputs on the frozen 72-frame
 tree (die SHA `86dd02b2269e8ff96789db513ad4f93b501891c1e029436a9fe8cafa7d2f1718`).
 They demonstrate operation ownership and expose missing lowering. They do not

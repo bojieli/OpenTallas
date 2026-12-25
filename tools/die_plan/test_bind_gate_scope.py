@@ -192,6 +192,15 @@ def test_incomplete_stamp_does_not_serve_a_released_plan(run):
     assert run.go("ta") == 0 and run.calls == 2
 
 
+def test_a_released_plan_does_not_take_an_older_gate_record(run, monkeypatch, capsys):
+    """a record of a standalone gate run does not say which classes ran"""
+    monkeypatch.setattr(B, "_pre_record_find", lambda *a, **k: ("old.json", dict(plan_sha256="p" * 64, fails=[], result="pass")))
+    assert run.go("ta") == 0 and "PRE-REUSE record old.json" in capsys.readouterr().out                 # not released: taken
+    (Path(run.a.out) / "plan_gate_pre.json").unlink()
+    Path(run.a.plan).with_suffix(".release.json").write_text("{}")
+    assert run.go("ta") == 0 and run.calls == 2 and "PRE-REUSE record" not in capsys.readouterr().out
+
+
 def test_full_bind_removes_an_old_list(run):
     assert run.go("ta") == 0 and run.note.is_file()
     run.lines = []
