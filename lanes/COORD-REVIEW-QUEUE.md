@@ -105076,3 +105076,4 @@ intel3: ok
   epyc14 | 443 / 1007 | 176 | 54.40 / 96 | ? / ? | -
   intel3 | 234 / 1007 | 174 | 138.49 / 112 | ? / ? | -
   intel2 | 380 / 1007 | 148 | 137.38 / 112 | ? / ? | -
+- 2026-12-24 17:10 PST FLEET epyc8 disk 17:10 PST: 98% used, 195 GB free (posted on change only: bucket or >=15 GB step; last 203 GB): below 200 GB (advisory only: disk is not an admission limit, owner 12-13; nothing is stopped by this line)

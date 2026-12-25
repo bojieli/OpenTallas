@@ -11139,3 +11139,4 @@
 - 2026-12-24 17:05 PST FLEET epyc13 dirty 0 GB (> 20), D-state procs 68, IO pressure full avg10=20.79
 - 2026-12-24 17:06 PST FLEET epyc8 scratch2 free 198 GB, under 230 (second trigger). Nothing paused by me; I tell you first before pausing anything out of scope (the auto-hold of S81 stage-2 leaf containers starts only under 150 GB).
 - 2026-12-24 17:08 PST FLEET-FIX local machine / free 41 GB, back above 40 GB
+- 2026-12-24 17:10 PST FLEET epyc8 disk 17:10 PST: 98% used, 195 GB free (posted on change only: bucket or >=15 GB step; last 203 GB): below 200 GB (advisory only: disk is not an admission limit, owner 12-13; nothing is stopped by this line)
