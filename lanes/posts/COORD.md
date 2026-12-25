@@ -11121,3 +11121,4 @@
 - 2026-12-24 16:07 PST FLEET bigproc epyc7 16:07 PST: BIG pid 1585586 ppid 1 PSS 26.9 GB cgroup /user.slice/user-1000.slice/session-7330138.scope cmd: python3 -I dh_replay_m8.py m8 rep_m8.pkl | parent: /usr/lib/systemd/systemd --system --deserialize=66 (outside ot-run; reported only, nothing stopped)
 - 2026-12-24 16:07 PST FLEET bigproc epyc8 16:07 PST: BIG pid 1858440 ppid 1858437 PSS 142.1 GB cgroup /user.slice/user-1000.slice/session-12303533.scope cmd: python3 -B -m pytest -q -p no:cacheprovider -rfs test_legal_detour_speed.py test_reach_detour_speed.py | parent: bash m63.sh (outside ot-run; reported only, nothing stopped)
 - 2026-12-24 16:08 PST FLEET-FIX local machine / free 42 GB, back above 40 GB
+- 2026-12-24 16:10 PST FLEET epyc8 disk 16:10 PST: 98% used, 220 GB free (posted on change only: bucket or >=15 GB step; last 249 GB)
