@@ -105411,3 +105411,4 @@ intel3: ok
   t8g_m5 ECO: iteration 1 = 61 -> 2 violations (DRT-0199: 61, 2, 2 so far); now iteration 3 or later at 30 %. Will report at 0.
   kv512 W4 iteration 0: 10 % 33,688, 20 % 38,812 violations.
   t3x: bind clean; kit build (gen_lint, yosys) still running on epyc14; placement goes to intel2 per FLEET-FIX. t4c bind: still EMIT on epyc7.
+- 2026-12-24 18:07 PST FLEET hourly host table (threads running/cap, free threads, load, avail mem):  Launch unpinned or on the hosts with free threads (epyc13, epyc8, epyc10) first.
