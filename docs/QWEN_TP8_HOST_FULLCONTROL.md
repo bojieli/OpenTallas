@@ -23,13 +23,17 @@ Prompt write/read request pins are registered and prompt read data is sampled be
 These are duties of the host software. Breaking one can leave the link between the two dies stopped until the next full reset.
 
 1. **Reset both dies together.** A KV link reset needs a reset of the QC die, and the other way round. Use the host soft reset, which lowers both. Never reset only the QC die or only the KV link: with `EPOCH_LRST = 1` the KV link counts its epochs from 0 after its reset. QC counts from 0 only after its own reset, so otherwise the two no longer agree.
-2. **Stop sending before the reset.** End all host traffic and wait until the host link is quiet, then request the reset. If the host pauses and then sends again while the reset is on its way, words are lost.
-3. **Send the boot images again after every reset:** 1 to 9, 11, 12, 13, then 0. Do not send image 10 again. Its register is cleared only at power-on, and a second write raises its fault.
-4. **Wait for "ready"**, with a time limit, before starting work.
-5. **Read the link calendar's fault.** After a wrong link image the link does not start and the fault stays set. Request a new reset, then send the correct images.
+2. **Finish a started boot image before the reset:** all words, seal and authentication. A reset with a half-loaded image sets the loader's program fault. A host reset does not clear a loader fault, only a power cycle does.
+3. **Stop sending before the reset.** End all host traffic and wait until the host link is quiet, then request the reset. If the host pauses and then sends again while the reset is on its way, words are lost.
+4. **Wait for "ready"**, with a time limit. Images sent while the reset is still running do not start the link.
+5. **Send the boot images again after every reset:** 1 to 9, 11, 12, 13, then 0. Do not send image 10 again. Its register is cleared only at power-on, and a second write raises its fault.
+6. **Wait for the start** before giving work.
+7. **Read the link calendar's fault.** After a wrong link image the link does not start and the fault stays set. Request a new reset, then send the correct images.
+
+**The physical link fault bit has a second meaning.** It is also set when the host link does not become quiet within 65,536 clocks after the reset request, or when a word arrives during the reset. It then stays set until power-on.
 
 **Why the order matters.** KV sends the first link epoch once and never repeats it. It waits 2,048 clocks after it releases QC's reset (`ot_pair_boot_hold`), and QC sends nothing back to say it is ready. `tools/die_plan/pair_boot_hold_check.py` must therefore pass for every pair image that is released.
 
 **Link recovery is different.** When the host recovers the link after a link fault, only the two PHYs are reset. Both epoch counters keep their values and count on together, so QC does not need a reset.
 
-**Status.** Rule 1 comes from reading the reset sequencer and the link RTL. The start order was simulated with models of the host software, HBM and QC, not with the real QC die.
+**Status.** Rule 1 comes from reading the reset sequencer, the hub_Wi reset module and the link RTL. The start order, the image order and the wrong link image were simulated in `rtl/test/qwen_static_kv`, with models of the loader's host side, HBM and QC, not with the real QC die.
