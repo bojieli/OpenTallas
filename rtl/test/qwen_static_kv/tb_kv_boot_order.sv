@@ -1,13 +1,14 @@
 `timescale 1ns/1ps
 // BOOT-ORDER 2026-12-25: after a renewed host reset the KV link calendar may start only once all boot images are installed again.
-// REAL: reset sequencer in its role wrapper, boot dispatcher (bound configuration), boot-event bridge, the host's program loader, the reset counter glue of hub_Wi, link recovery controller (EPOCH_LRST),
+// REAL: reset sequencer in its role wrapper, boot dispatcher (bound configuration), boot-event bridge, the host's program loader, the reset module of hub_Wi, sys_c's boot hold (HOLD 2048), link recovery controller (EPOCH_LRST),
 // calendar sequencer (bc4).  MODELS: the host software, the loader's ready terms (copied from qkd_host_root_admission_obsx), HBM boot, link
 // training, the configuration sinks and the lane delays.
 // HM: 0 sends all images after each "ready"; 1 does not send them after the renewed reset; 2 sends them while the dispatcher is still in reset;
 //     3 stops after the link image (target 11); 4 sends a link image with a wrong base word (must raise the calendar fault);
 //     5 the same with a wrong table entry (nothing in this chain checks those: shown, not judged).
 // FIX 1 = hub_Wi passes boot_image_ready on only after it has seen it low since the dispatcher's reset.  SWB 1 = the host sends BEGIN of image 1
-//     before it requests the reset (no hardware change).  HOLD 1 = sys_c drops the start request while the calendar's fault is up.   ORD: 1 = bridge as bound; 0 = bridge without the ordering (control: the start must come too early)
+//     before it requests the reset (no hardware change).  HOLD 1 = sys_c's gate behind the boot hold: no start while the calendar's
+//     fault is up.   ORD: 1 = bridge as bound; 0 = bridge without the ordering (control: the start must come too early)
 module tb_kv_boot_order;
  parameter integer HM = 0, NREN = 3, ORD = 1, FIX = 1, SWB = 0, HOLD = 0;
  parameter integer L_RST = 90, L_SETUP = 92, L_CFG = 95, L_BB = 75, L_IMG = 60;
@@ -47,9 +48,10 @@ module tb_kv_boot_order;
  initial for (r = 0; r < L_CFG; r = r + 1) cf[r] = 0;
  // KV link controller + calendar sequencer
  reg [63:0] up = 0; always @(posedge clk) up <= k_phy ? {up, 1'b1} : 64'd0; wire fep; wire [7:0] kep; wire eb;
- wire cs, crdy, crun, cft, tok, seg;
+ wire cs, crdy, crun, cft, tok, seg, bgo;
+ ot_pair_boot_hold #(.HOLD(2048)) u_bh (.clk(clk), .rst_n(klr), .rom_rst_n(ddie), .req_i(db[L_BB-1]), .go_o(bgo));
  ot_qwen_d2d_recovery_sfm #(.MASTER(1), .EPOCH_LRST(1)) u_rec (.ck(clk), .por_n(por_n), .rst_n(klr), .abort(1'b0), .fault_cause(8'd0), .end_fault(1'b0), .p_tx_up(up[63]), .p_tx_v(1'b0), .p_rx_v(1'b0),
-  .reset_req(1'b0), .recovery_clear(1'b0), .boot_begin(db[L_BB-1] && !(HOLD == 1 && cft === 1'b1)), .fwd_epoch_i(1'b0), .fwd_epoch_o(fep), .phy_rst_n(k_phy), .epoch_begin(eb), .epoch(kep), .link_up(k_lu));
+  .reset_req(1'b0), .recovery_clear(1'b0), .boot_begin(bgo && !(HOLD == 1 && cft === 1'b1)), .fwd_epoch_i(1'b0), .fwd_epoch_o(fep), .phy_rst_n(k_phy), .epoch_begin(eb), .epoch(kep), .link_up(k_lu));
  qkd_d2d_cal_seq_pin_bc4 #(.EP_SKEW(3), .GO_OFS(0), .MUT(0)) u_dcal (.ck(clk), .rst_n(klr), .reload(rl[L_BB-1]), .epoch_go(fep), .halt(1'b0), .bcfg_tx_we(cf[L_CFG-1][39]), .bcfg_rx_we(cf[L_CFG-1][38]),
   .bcfg_addr(cf[L_CFG-1][37:32]), .bcfg_data(cf[L_CFG-1][31:0]), .cal_start(cs), .cal_seg(seg), .cal_ready(crdy), .running(crun), .tok_start(tok), .fault(cft));
  // checks, per boot

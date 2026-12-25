@@ -14,7 +14,7 @@ X
 } > "$O/part.sv"
 RST=("$W/lib/ot_reset_sync.sv" "$Q/ot_qwen_sys_rst_seq.sv" "$Q/host_20261013/qkd_host_rst_role_pins.sv" "$Q/reset_tree_20261013/ot_qwen_rst_root.sv" "$Q/reset_tree_20261013/qkd_hubwi_rst_glue.sv")
 BO=("${RST[@]}" "$Q/static_kv_20261014/qkd_static_kv_boot_dispatch.sv" "$Q/kv_host_obs_20261019/qkd_d2d_boot_event_bridge.sv" "$Q/d2d_static_20261015/ot_qwen_d2d_cal_seq_bc4.sv"
- "$Q/d2d_static_20261015/qkd_d2d_cal_seq_bc4.sv" "$Q/host_20261013/qkd_host_program_loader_target.sv" "$O/part.sv" "$T/tb_kv_boot_order.sv")
+ "$Q/d2d_static_20261015/qkd_d2d_cal_seq_bc4.sv" "$Q/host_20261013/qkd_host_program_loader_target.sv" "$W/qwen_split/ot_pair_boot_hold.sv" "$O/part.sv" "$T/tb_kv_boot_order.sv")
 DR=("${RST[@]}" "$Q/missing_masters_20261007/ot_qfd_link_adapter.sv" "$W/dsrom_sys/s81_ph/ot_s81ph_mem1r1w.sv" "$T/tb_kv_host_rst_drain.sv")
 c() { local top=$1 n=$2 want=$3 p a=(); shift 3; names+=("$n $want"); for p in "$@"; do a+=("-P$top.$p"); done; local -n F=$([ $top = tb_kv_boot_order ] && echo BO || echo DR)
   ( iverilog -g2012 -I"$Q/d2d_static_20261015" -s $top "${a[@]}" -o "$O/$n.vvp" "${F[@]}" && vvp -n "$O/$n.vvp" ) > "$O/$n.log" 2>&1 & }
