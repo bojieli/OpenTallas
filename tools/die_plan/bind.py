@@ -6990,6 +6990,15 @@ def only_types_select(by_type, types):
     return sel
 
 
+def qc_pipe_bind_gate(B, raw, out):
+    """QC-PIPE hook of main(): qc_pipe.py's reader over the emitted <out>/rtl; refusals go to B.errors (a --strict bind fails)"""
+    import qc_pipe as QCP
+    errs = []
+    summary = QCP.bind_gate(raw, out, errs)
+    B.errors.extend(probe_only_filter(errs, getattr(B, "probe_only", None)))
+    return summary
+
+
 def probe_only_filter(errs, probe):
     """PROBE-ONLY-1123: a whole-die gate run on a probe OUT keeps only the findings of the emitted types (the others have no bound
     module there: svc probe 79 x LF_CS_DEPTH 'no bound module file'); a full bind keeps every finding"""
@@ -7831,6 +7840,8 @@ def cmd_bind(a):
         _lcd_kept = probe_only_filter(_lcd_errs, getattr(B, "probe_only", None))
         rep["leaf_cs_depth"] = LCD.probe_scope(rep["leaf_cs_depth"], _lcd_kept, getattr(B, "probe_only", None))     # P-FALSE-GREEN
         B.errors.extend(_lcd_kept)
+    # QC-PIPE (rf/rb/rv rows, qc_pipe.py = the one reader): plan depth == bound RTL depth per net; strict, runs when a type declares the rows
+    rep["qc_pipe"] = qc_pipe_bind_gate(B, raw, out)
     # TOK-VERIFY-1 / COORD 11-10: signed landing phase class (WNEG=1 rings flip +3 -> +2 at zero phase).  ADVISORY
     # (targets, not gates): reported here and in landing_phase_sign.json, never a bind error.  Arrivals at the rings
     # (routed clock, TT + FF, OCV-derated) come from OT_LANDING_PHASE_ARRIVALS; without them every ring is UNMEASURED.

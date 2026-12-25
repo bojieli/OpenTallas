@@ -37,6 +37,8 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
+import qc_pipe as QC   # noqa: E402  QC-PIPE rf/rb/rv rows: the one shared reader (kit_istations, bind, plan_gate_pre)
+sys.path.insert(0, str(HERE))
 import gen_rtl  # noqa: E402
 import kit_bus_bitgroups as BG  # noqa: E402
 import ist_rows as IR  # noqa: E402  S81-COL-ROWS: ordered station rows for a wide rank (opt-in OT_IST_ROWS=1)
@@ -1265,8 +1267,8 @@ CORE_CLASSES = [
     ("ver", rf"^{_P}u_ve\.u_[ms]\.\w+\|u_lf\.u_vs\.", True),
     ("pvs", rf"^{_P}u_vs\.x_q\w+\|u_lf\.u_vp\.u_b[01]$", False),
     ("vsp", rf"^{_P}u_vs\.x_\w+\|u_lf\.u_vp\.u_b[01]$", True),
-]
-CLASS_PARAM = {c: f"CS_{c.upper()}_D" for c, _, _ in CORE_CLASSES if c != "cs"}
+] + [(c, rx, True) for c, rx in QC.CLASS_RX.items()]    # QC-PIPE rf/rb/rv: u_red -> u_suvm nets (qc_pipe.py is the one reader)
+CLASS_PARAM = {c: f"CS_{c.upper()}_D" for c, _, _ in CORE_CLASSES if c != "cs" and c not in QC.CLASS_RX}   # rf/rb/rv: no leaf CS_* parameter
 H_CLASSES = ("hi", "ho")
 LEAF_INST = "u_lf"
 
@@ -1326,7 +1328,7 @@ def native_params(txt):
     def stages(rx):
         return len({int(j) for j in re.findall(rx + r"_gd_s_(\d+)_u_", txt)})
     have = {}
-    for c in {c for c, _, _ in CORE_CLASSES if c != "cs"}:
+    for c in {c for c, _, _ in CORE_CLASSES if c != "cs" and c not in QC.CLASS_RX}:
         if c in H_CLASSES:
             shared = stages(rf"\bg_{LF_PFX}u_vp_g_{c[0]}{c[1]}g_\d+_u_cst")
             lane = max((stages(rf"\bg_{LF_PFX}u_vp_g_ln_{l}_u_cst_{c}") for l in range(16)), default=0)
@@ -1462,16 +1464,38 @@ def col_st_stations(t, txt, tcl, rep):
 
 
 
-def core_stations(t, txt, apply, htree, tcl, rep, source_sha=None, native_manifest=None, wrapper_sources=None):
+def qc_pipe_stations(tn, t, txt, tcl, rep):
+    """QC-PIPE: rf/rb/rv rows.  Refuse (plan vs RTL depth, legs, class, clock) through qc_pipe.check_type; station k FIRM at
+    regs_um[k] on instance u_cs_<c>_s<k>."""
+    errs = QC.check_type(tn, t, txt, tn)
+    if errs:
+        raise SystemExit("kit_istations: " + "; ".join(errs))
+    sites = []
+    chains = QC.rtl_chains(txt)
+    for _, e in QC.rows(t):
+        c = e["class"]
+        inst = chains[c][0]["inst"]
+        D = len(e["regs_um"])
+        for k, (x, y) in enumerate(e["regs_um"]):       # ot_dp_dly registers: <inst>.r[j], the last one also named <inst>.q (GENBUG-1)
+            for nm in [f"{inst}.r[{k}]"] + ([f"{inst}.q"] if k == D - 1 else []):
+                tcl.append("is_place {%s} %s %s cst:%s" % (_glob(nm), x, y, c))
+            sites.append(f"{inst}.r[{k}]")
+    if sites:
+        rep.append(dict(qc_pipe={e["class"]: dict(depth=e["depth"], max_leg_um=e["max_leg_um"], clk_tap=e["clk_tap"])
+                                 for _, e in QC.rows(t)}, placed_stages=len(sites)))
+
+
+def core_stations(t, txt, apply, htree, tcl, rep, source_sha=None, native_manifest=None, wrapper_sources=None, tn="?"):
     """Map core<->core entries onto the leaf's station chains; returns the (maybe re-parameterised) bound text.
     KW-FIX-27 (OWNER 11-03 only sign-off blocks): plan stations here are sites, the bound RTL holds the stages.  One
     interface is one chain, so its depth is the deepest entry, sited from its deepest entries.  What the bound text
     does not show (no class, a depth a flat bind cannot count) is reported in the receipt, and GPL places those flops."""
     groups = {}
     unmapped = []
+    qc_pipe_stations(tn, t, txt, tcl, rep)
     col = col_st_stations(t, txt, tcl, rep)
     for e in t.get("internal_stations", []):
-        if e.get("conn", "").startswith("bus:") or any(e is c for c in col):
+        if e.get("conn", "").startswith("bus:") or any(e is c for c in col) or QC.conn_class(e) or e.get("class") in QC.CLASS_RX:
             continue
         c, fwd, lane = core_class(e)
         if c is None:
@@ -2896,7 +2920,7 @@ def main(argv):
                         **({"bit_groups": bgrp["groups"]} if bgrp is not None and exact is None else {}),
                         **({"exact_bank_sites": True} if exact is not None else {})))
         rep.extend(og_rows)
-    txt = core_stations(t, txt, apply, htree, tcl, rep, source_sha, native_manifest, wrapper_sources)
+    txt = core_stations(t, txt, apply, htree, tcl, rep, source_sha, native_manifest, wrapper_sources, tn)
     # plan cells with a FIRM site (no hard view): their flops at the site
     for c in soft_plan_cells(tn, t):
         ox, oy = c["origin_um"]
