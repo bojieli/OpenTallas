@@ -2227,6 +2227,11 @@ SCHEMA["properties"]["partition_types"]["additionalProperties"]["properties"]["g
 # REPAIR-MODE (12-23; absent = unchanged kit, 'none' = same): 'stage1' = gen_phys.install_repair_mode skips repair_design in 3_4 and the 5_1 incremental
 # repair (SKIP_INCREMENTAL_REPAIR=1); the kit is NOT TIMING-READY (marker NOT_TIMING_READY).
 SCHEMA["properties"]["partition_types"]["additionalProperties"]["properties"]["repair_mode"] = {"enum": ["none", "stage1"]}
+# REG-CHAIN-EVEN (12-25; absent = unchanged kit, {} = on with the defaults): gen_phys.install_reg_chain_even spreads pure register chains evenly after global placement
+SCHEMA["properties"]["partition_types"]["additionalProperties"]["properties"]["reg_chain_even"] = {
+    "type": "object", "additionalProperties": False, "properties": {
+        "hop_um": {"type": "number", "exclusiveMinimum": 0}, "bad_um": {"type": "number", "exclusiveMinimum": 0},
+        "fill": {"type": "number", "exclusiveMinimum": 0, "maximum": 1}, "report_only": {"type": "boolean"}}}
 # IDSTRAP-HALO (12-24): keep-out (um) of an ID/count strap pin site around every hard core; absent = 0 (only a site inside a core moves); 8.64 = the kits bound with 1ad7d3b81c
 SCHEMA["properties"]["partition_types"]["additionalProperties"]["properties"]["idstrap_halo_um"] = {"type": "number", "minimum": 0}
 # IDSTRAP-INCORE (12-24): "keep" = ID/count strap pin sites inside a core stay where the plan puts them (counted dbs built so); needs idstrap_incore_reason; absent / "move" = they move out
