@@ -266,7 +266,9 @@ def strap_pad_capacity(type_spec=None):
 
 
 def strap_pad_width(type_spec=None):
-    return strap_pad_capacity(type_spec).bit_length()
+    import strap_pads as SP                        # PAD-RING 12-25: a type with rings has 7-bit straps
+    width = strap_pad_capacity(type_spec).bit_length()
+    return max(width, SP.RING_SPAN.bit_length()) if SP.has_ring(type_spec) else width
 
 
 def check(bg, raw, landing=None, replica="all", bus="part", limit=40, strap_pads=False):

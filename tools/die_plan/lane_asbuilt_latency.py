@@ -48,9 +48,10 @@ INST_RX = re.compile(r"^[ \t]*(\w+)[ \t]*(#\((?:[^()]|\((?:[^()]|\([^()]*\))*\))
                      re.M)
 D_RX = re.compile(r"\.D\(\s*(\d+)\s*\)")
 HDR_RX = re.compile(r"partition type (\S+?)\.\s")
+OUT_RING_RX = re.compile(r"^\s*ot_dp_st #\(\.W\(\d+\)\) u_bout_(\w+) \([^;]*?\.d\(r8b_(strap_r8pad_out_\w+)\)", re.M)
 MOD_RX = re.compile(r"^\s*module\s+(\w+)", re.M)
 TOP_INST_RX = re.compile(r"^[ 	]*(\w+)\s*(?:#\((?:[^()]|\((?:[^()]|\([^()]*\))*\))*\)\s*)?(\w+)\s*\(", re.M)
-LANE_TIE_RX = re.compile(r"\.(strap_r8pad_lane_\w+)\(\s*(\d+\s*'\s*[bBhHdD]\s*[0-9a-fA-F_]+)\s*\)")
+LANE_TIE_RX = re.compile(r"\.(strap_r8pad_(?:lane|out)_\w+)\(\s*(\d+\s*'\s*[bBhHdD]\s*[0-9a-fA-F_]+)\s*\)")
 
 
 def sv_id(s):
@@ -67,7 +68,7 @@ def inst_id(s):
 
 def lane_pad_ties(top_text):
     """Read the actual static lane-count literals from the emitted die top."""
-    if "strap_r8pad_lane_" not in top_text:
+    if "strap_r8pad_lane_" not in top_text and "strap_r8pad_out_" not in top_text:
         return {}
     from straps import literal_bits
 
@@ -101,6 +102,23 @@ class ModuleIndex:
 
             self.counted = {b["inst"]: b for b in banks_of(text) if b["inst"].startswith("u_lpad_")}
         self._chains = None
+        self.out_rings = {}                          # PAD-RING 12-25: out bus -> (strap site, fixed stages) of its sender bank
+        for m in OUT_RING_RX.finditer(text) if "strap_r8pad_out_" in text else ():
+            n, site = m.group(1), m.group(2)
+            fixed = [int(d) for x in "ft" for d in re.findall(rf"^\s*ot_dp_dly #\(\.W\(\d+\), \.D\((\d+)\)\) u_r8b_{site}_{x} \(", text, re.M)]
+            fixed += [4 + int(d) for d in re.findall(rf"^\s*ot_dp_dly_ram_cnt #\(\.W\(\d+\)\) u_r8b_{site}_x0 \([^;]*\.strap_cnt\(7'd(\d+)\)", text, re.M)]
+            ring = re.findall(rf"^\s*(ot_dp_dly_ram_cnt|ot_dp_dly_cnt) [^;]*\.strap_cnt\({site}\)", text, re.M)
+            self.out_rings[n] = (site, sum(fixed) + (4 if "ot_dp_dly_ram_cnt" in ring else 0) if ring else None)
+
+    def out_ring(self, n, part):
+        """stages of the sender's lane-pad bank before u_bout_<n>, from the RTL and the tie in the die top (0 = no bank)"""
+        if n not in self.out_rings:
+            return 0
+        site, fixed = self.out_rings[n]
+        tie = self.count_ties.get((sv_id(part), site)) or self.count_ties.get((inst_id(part), site))
+        if fixed is None or not tie:
+            raise ValueError(f"{part}.{n}: sender bank {site} without its delay cell or its parent tie")
+        return fixed + tie[1]
 
     def has(self, name):
         return name in self.inst
@@ -329,6 +347,14 @@ def check(plan, rows, module_of, ptype_of, types, landing_of, *, spine=(), prici
             sn += rip - declared                     # the RTL's RIP stages, whatever the plan declared
             if rip != declared:
                 p1.append(f"lep RIP {rip} on {r['bus_out']} but soft_latency declares {declared}")
+        try:
+            ring = ms.out_ring(sv_id(r["bus_out"]), s)
+        except ValueError as exc:
+            p1.append(str(exc))
+            ring = 0
+        if ring:
+            sn += ring
+            sdet["ring"] = ring
         ft = 0
         for part, ob in hops.get(lane, []):
             mf = module_of(part)
@@ -404,7 +430,7 @@ def bind_check(B, out, lat):
     """run on the RTL this bind just emitted (out/rtl) -> (records, errors)"""
     rtl = Path(out) / "rtl"
     idx = {}
-    ties = lane_pad_ties(next(rtl.glob("*_bound_top.sv")).read_text()) if getattr(B, "lane_count_pads", None) else {}
+    ties = lane_pad_ties(next(rtl.glob("*_bound_top.sv")).read_text()) if getattr(B, "lane_count_pads", None) or getattr(B, "strap_out", None) else {}
 
     def module_of(p):
         if p not in B.parts:

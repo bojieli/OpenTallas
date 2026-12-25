@@ -9950,7 +9950,7 @@ def write_type_kit(P, tn, out, rtl_files, util=0.5, proof=False, root=None, hold
     # placed, track-snapped and PG'd like any content macro); applied to the staged copy below, before kit_dly_lockup.
     import kit_dly_ram as _KDR
     dram_plan = (_KDR.plan_kit(rtl_files, t, type_pins(P, tn), clock_sites=tap_pins(P, tn))
-                 if _KDR.cfg_of(t) else {})
+                 if _KDR.cfg_of(t) or _KDR.has_strap_ring(t) else {})
     for _src, _chunks, _st, _cand in dram_plan.values():
         macros = list(macros) + _KDR.macros_of(_chunks)
     # A physical abstract alone leaves macro paths untimed and prevents load-driven
@@ -10109,7 +10109,7 @@ def write_type_kit(P, tn, out, rtl_files, util=0.5, proof=False, root=None, hold
     # staged bound RTL; the bound statement of a tail copy stays as a record line (tail_copies.tsv below).  Absent = nothing.
     if dram_plan:
         dram_rec = _KDR.apply_kit(kd / "rtl", dram_plan)
-        cells, bbs = _KDR.extra_sources()
+        cells, bbs = _KDR.extra_sources(t)
         _base = Path(root) if root else Path(__file__).resolve().parent.parent.parent
         for f in cells + [_CR.resolve(q, _base) for q in bbs]:
             if not Path(f).is_file():

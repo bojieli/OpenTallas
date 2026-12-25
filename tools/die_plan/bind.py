@@ -2733,6 +2733,11 @@ class Binder:
         native_istations.annotate_kit_dest(self)  # QC-SU-LPAD-1 11-13: kit core pin-face chains are not padded twice
         self._lob_annotate()                      # N4.1: land_intra_stations out-bus stations are lane source cycles
         native_istations.annotate_soft_dest(self)  # CORE-LAT-2: priced receiver soft cycles are not padded twice
+        import strap_pads as SP
+        try:
+            self.strap_out_pads = SP.annotate_out(self, lane_pad)      # PAD-RING 12-25: a lane pad built at the sender; {} without rows
+        except ValueError as exc:
+            raise BindError(str(exc)) from exc
 
     def _route(self, srcs, dst, keys, out_of, heapq, only=None):
         """fewest-hop lane path from any partition holding `keys` to dst over lanes with room for the bits they do not
@@ -2819,6 +2824,10 @@ class Binder:
         obus = sorted((L["oname"], ("plan", L["width"]) if L.get("plan") else tuple((nm(it[1]), it[2], it[3]) if it[0] == "leaf" else
                                          ("fwd", it[1]["iname"], it[2]) for it in L["items"]))
                       for L in self.out_bus[p])
+        for L in self.out_bus[p]:
+            ring = getattr(self, "strap_out", {}).get((p, L["oname"]))
+            if ring:                          # PAD-RING 12-25: the sender's lane pad is a strap value, not contents
+                inst_vals[("r8pad", ring[0])] = ring[1]
         ibus = []
         for L in self.in_bus[p]:
             name = L["iname"]
@@ -3962,7 +3971,16 @@ class Binder:
             self.warns.append(f"TYPE_CANON {tn}: " + ", ".join(f"{m['inst']}->{m['ref']} ({m['renamed']} renamed)"
                                                                for m in merged if m["type"] == tn))
 
+    def strap_pad_site(self, tn, site):
+        """PAD-RING 12-25: (plan type, record) of a strap_pads site, also for a split variant of the type; (None, None) = another kind"""
+        base = getattr(self, "types", {}).get(tn, {}).get("split_of", tn)
+        rec = getattr(self, "strap_pad_sites", {}).get(base, {}).get(site)
+        return (base, rec) if rec is not None else (None, None)
+
     def r8_pad_width(self, tn, site=None):
+        rec = self.strap_pad_site(tn, site)[1]
+        if rec is not None:
+            return max(4, int(rec["span"]).bit_length())
         width = self.lane_count_width(tn, site)
         if width is not None:
             return width
@@ -3982,6 +4000,7 @@ class Binder:
         -> self.r8sp {(ci, port, bit): (site, base, span, count)}; self.r8_sites {type: {site: record}}"""
         import r8 as R8
         self.r8sp, self.r8_sites = {}, {}
+        claimed = getattr(self, "strap_pad_bits", ({}, {}))[0]          # PAD-RING 12-25: bits a strap_pads row owns
         for tn, ps in sorted(by_type.items()):
             if len(ps) < 2:
                 continue
@@ -3995,7 +4014,7 @@ class Binder:
                             continue
                         for i in range(len(bits)):
                             d = self.sinks[(ci, pn, i)]
-                            if d[0] != "x":
+                            if d[0] != "x" or (ci, pn, i) in claimed:
                                 continue
                             pads[(r, pn, i)][p] = (d[7] - getattr(self, "die_bits", {}).get((ci, pn, i), 0)) if len(d) > 7 else 0   # DIEPAD: die stages are not unit stages
                             where[(r, pn, i)][p] = ci
@@ -4038,7 +4057,7 @@ class Binder:
         -> self.isp {(ci, port, bit): (site, base, span, count)}; sites recorded in self.r8_sites with kind "inner";
         self.intra_dly of the type's instances is rebuilt without the stages only strap sites used."""
         import r8 as R8
-        self.isp = {}
+        self.isp = dict(getattr(self, "strap_pad_bits", ({}, {}))[1])     # PAD-RING 12-25: bits a strap_pads source row owns
         for tn, ps in sorted(by_type.items()):
             if len(ps) < 2:
                 continue
@@ -4052,7 +4071,7 @@ class Binder:
                             continue
                         for i in range(len(bits)):
                             d = self.sinks[(ci, pn, i)]
-                            if d[0] != "int":
+                            if d[0] != "int" or (ci, pn, i) in self.isp:
                                 continue
                             dep[(r, pn, i)][p] = (self.rel_of(d[1]), d[2], d[3], d[4])
                             where[(r, pn, i)][p] = ci
@@ -4086,6 +4105,9 @@ class Binder:
                         self.isp[(where[(r, pn, i)][p], pn, i)] = (site, base, mx - base, counts[p])
             if sites:
                 self.r8_sites[tn] = sites
+        self._drop_strapped_pipes()
+
+    def _drop_strapped_pipes(self):
         if not self.isp:
             return
         # kept stages now used only by strap-site sinks leave the per-instance ot_dp_dly set
@@ -4145,8 +4167,27 @@ class Binder:
             by_type[self.parts[p]["type"]].append(p)
         self.by_type = by_type
         self.bind_lane_counts(by_type)
+        import strap_pads as SP
+        if any(SP.rows_of(self.types.get(tn)) for tn in by_type):      # PAD-RING 12-25: opt-in plan strap_pads
+            try:
+                *self.strap_pad_bits, self.strap_pad_sites, self.strap_pad_readers = SP.plan_sites(self, by_type, short_id)
+                self.strap_out, outs = SP.out_sites(self, by_type, short_id)
+                for tn, new in outs.items():
+                    if set(new) & set(self.strap_pad_sites.get(tn, {})):
+                        raise ValueError(f"{tn} strap_pads: strap names collide {sorted(set(new) & set(self.strap_pad_sites[tn]))}")
+                    self.strap_pad_sites.setdefault(tn, {}).update(new)
+            except ValueError as exc:
+                raise BindError(str(exc)) from exc
         if self.ab.get("land_r8_strap_pads"):
             self.r8_strap_sites(by_type)
+        if getattr(self, "strap_pad_sites", None):
+            if not hasattr(self, "r8_sites"):
+                self.r8sp, self.r8_sites = {}, {}
+            self.r8sp.update(self.strap_pad_bits[0])
+            for tn, sites in self.strap_pad_sites.items():
+                self.r8_sites.setdefault(tn, {}).update(sites)
+            self.isp = dict(self.strap_pad_bits[1])
+            self._drop_strapped_pipes()
         if self.ab.get("land_inner_strap_pads"):
             if not hasattr(self, "r8_sites"):
                 self.r8sp, self.r8_sites = {}, {}
@@ -5401,8 +5442,22 @@ class Binder:
         lob_cfg = self._lis_config()
         lob_bus = dict(lob_cfg["bus_depth"]) if lob_cfg is not None and IS.selected(lob_cfg, tn) else {}
         obus_lob = {}
+
+        def out_ring(n, d):
+            """PAD-RING 12-25: the out bus's own delay bank between its drivers and u_bout_<n>; without a row d itself"""
+            ring = getattr(self, "strap_out", {}).get((p, n))
+            if not ring:
+                return d
+            import strap_pads as SP
+            w = next(L["width"] for L in obus if L["oname"] == n)
+            sd, sbody, nb = SP.bank_rtl(ring[0], dict(self.strap_pad_site(tn, ring[0])[1], bits=list(range(w)), width=w), src=d)
+            decl.extend(sd)
+            body.extend(sbody)
+            return nb
         for L in obus:
             n, W = L["oname"], L["width"]
+            if (p, n) in getattr(self, "strap_out", {}) and (reg or n in lob_bus):
+                raise BindError(f"{tn} strap_pads: out_bus {n}: not possible on registered pins or land_intra_stations buses")
             ports.append(f"    output wire [{W}:0] {n}   // {W} data + epoch [{W}]: {_bus_note(L, 'out')}")
             if L.get("spine"):
                 ports[-1] = f"    output wire [{W - 1}:0] {n}   // reset spine: {_bus_note(L, 'out')}"
@@ -5440,6 +5495,7 @@ class Binder:
                 continue
             d = _concat([f"{drv_w[(it[1], it[2])]}[{it[3]}]" if it[0] == "leaf" else f"{it[1]['iname']}_q[{it[2]}]"
                          for it in L["items"]])
+            d = out_ring(n, d)
             body.append(f"    ot_dp_st #(.W({W})) u_bout_{n} (.clk(clk), .rst_n({rst_for(n)}), .d({d}), .ea(rst_n), "
                         f".q({n}[{W - 1}:0]), .eq({n}[{W}]));")
         # plan feedthrough slots: the lane's stations in this partition (reset-less data + epoch), no leaf touches them
@@ -5610,6 +5666,47 @@ class Binder:
                     prev, at = f"{nm}[0]", x
 
         rider_bank_values = {}
+        ring_tails = {}
+
+        def strap_pad_pin(site, sig, j, ci, pn, i):
+            """PAD-RING 12-25: one bank per site over the source bits, shared by all readers; the trail stages of a ring whose
+            readers sit in several hard cores are one kept copy per (bit, core), seated like a landing pad tail copy"""
+            import strap_pads as SP
+            base_tn, rec = self.strap_pad_site(tn, site)
+            if site not in r8banks:
+                per, by = {}, defaultdict(dict)
+                if ts_on and rec["trail"]:
+                    byrel = {self.rel_of(c): c for c in self.members[p]}
+                    for b, (r, pn2, i2) in self.strap_pad_readers[(base_tn, site)]:
+                        inst, xy = TS.pin_xy(ts_tab, r, pn2, i2, len(F.cells[byrel[r]].ports[pn2]))
+                        if inst is None:
+                            inst, xy = TS.leaf_xy(ts_ltab, r)
+                        if inst is not None:
+                            per[(r, pn2, i2)] = inst
+                            by[b].setdefault(inst, []).append(xy)
+                split = len(set(per.values())) > 1
+                sd, sbody, nb = SP.bank_rtl(site, rec, sig, split)
+                decl.extend(sd)
+                body.extend(sbody)
+                r8banks[site] = (nb, rec["bits"])
+                ring_tails[site] = (per, {b: TS.centroids(v) for b, v in by.items()}) if split else None
+            nb, sb = r8banks[site]
+            k = sb.index(j)
+            if ring_tails[site] is None:
+                return f"{nb}[{k}]"
+            per, cent = ring_tails[site]
+            tag = per.get((self.rel_of(ci), pn, i))
+            ckey = (site, k, tag)
+            if ckey not in ring_tails:
+                nm = short_id(f"pd{rec['trail']}_{site}_{k}_{sv_id(tag) if tag else 'x'}_{rec['trail']}", 100)
+                ring_tails[ckey] = nm
+                decl.append(f"    wire [0:0] {nm};")
+                ts_rec = self.__dict__.setdefault("_pad_tail_split", {}).get(tn)
+                if ts_rec is not None and tag:
+                    ts_rec.setdefault("sites", {}).update(TS.site_rows(f"u_{nm}", rec["trail"], cent[j][tag]))
+                body.append(f"    {TS.KEEP_MODULE} #(.W(1), .D({rec['trail']})) u_{nm} (.clk(clk), .d({nb}[{k}]), "
+                            f".q({nm}));  // landing pad tail copy for core {tag}: strap_pads trail")
+            return f"{ring_tails[ckey]}[0]"
 
         def extend_rider_bank(ci, pn, bits, src, nb):
             if not riders:
@@ -5637,6 +5734,8 @@ class Binder:
                 sp = getattr(self, "isp", {}).get((ci, pn, i))
                 if sp is not None:              # INNER strap site (COORD 10-28 21:38): fixed base + strap-count bank
                     site, base, span, _cnt = sp
+                    if self.strap_pad_site(tn, site)[1] is not None:      # PAD-RING 12-25
+                        return strap_pad_pin(site, drv_w[(d[1], d[2])], d[3], ci, pn, i)
                     if site not in r8banks:
                         sb = sorted(b for (c2, p2, b), v in self.isp.items() if c2 == ci and p2 == pn and v[0] == site)
                         nb = short_id(f"r8b_{site}", 100)
@@ -5684,6 +5783,8 @@ class Binder:
                     if reg:
                         self._et_err(f"registered_pins {p}: R8 strap pad on {F.cells[ci].path}.{pn}[{i}] needs "
                                         "flops a bare macro lacks")
+                    if self.strap_pad_site(tn, site)[1] is not None:      # PAD-RING 12-25
+                        return strap_pad_pin(site, None, j, ci, pn, i)
                     if site not in r8banks:
                         sb = sorted(b for (c2, p2, b), v in self.r8sp.items() if c2 == ci and p2 == pn and v[0] == site)
                         src = []
@@ -6425,7 +6526,8 @@ class Binder:
                     src.append(tap(f"{drv_w[(it[1], it[2])]}[{it[3]}]", f"{self.rel_of(it[1])}__{it[2]}_{it[3]}", U0))
                 else:
                     src.append(tap(f"{it[1]['iname']}_q[{it[2]}]", f"{it[1]['iname']}_{it[2]}", U0 - PT[(id(it[1]), it[2])]))
-            body.append(f"    ot_dp_st #(.W({W})) u_bout_{n} (.clk(clk), .rst_n(rst_n), .d({_concat(src)}), .ea(rst_n), "
+            d = out_ring(n, _concat(src))
+            body.append(f"    ot_dp_st #(.W({W})) u_bout_{n} (.clk(clk), .rst_n(rst_n), .d({d}), .ea(rst_n), "
                         f".q({n}[{W - 1}:0]), .eq({n}[{W}]));")
         emit_taps()
         if need_rst:
@@ -7644,9 +7746,14 @@ def cmd_bind(a):
     omit_sinks = getattr(a, "omit_sink_sidecar", False)
     if omit_sinks and not only_types_select(B.by_type, B.types):
         raise BindError("--omit-sink-sidecar requires a resolved nonempty type scope")
-    if getattr(B, "r8sp", None) or getattr(B, "isp", None) or B.lane_count_pads:
+    if getattr(B, "r8sp", None) or getattr(B, "isp", None) or B.lane_count_pads or getattr(B, "strap_out", None):
         # OWNER 10-28 R8 strap pads: the strap-count bank master (rtl/common, LEC'd per used constant)
         B.extra_lib.append(str(Path(B.base).resolve() / "rtl/common/ot_dp_dly_cnt.sv"))
+        if any(x["form"] == "ring" for v in getattr(B, "strap_pad_sites", {}).values() for x in v.values()):
+            import kit_dly_ram                   # PAD-RING 12-25: the ring cell + the SRAM black box, unless the bind lists the SRAM
+            have = {Path(str(f)).stem.removesuffix("_bb") for f in
+                    list((getattr(B, "_stream", None) or {}).get("lib", [])) + list(B.extra_lib)}
+            B.extra_lib += [f for f in kit_dly_ram.strap_ring_sources(B.base) if Path(f).stem.removesuffix("_bb") not in have]
     if B.ab.get("land_pad_tree"):
         B.pad_trees()
     files = []
@@ -9724,6 +9831,7 @@ def lane_pad(L):
         return 0
     return max(0, int(L["cycles"]) - 2 - sum(h["stations"] for h in L.get("ft", [])) - int(L.get("internal_source_cycles", 0))
                - int(L.get("internal_kit_source_cycles", 0)) - int(L.get("internal_kit_dest_core_cycles", 0))
+               - int(L.get("internal_source_ring_cycles", 0))
                - int(L.get("internal_dest_soft_cycles", 0)) - int(L.get("clock_landing_cycles", 0)))
 
 
@@ -9732,7 +9840,7 @@ def bound_lane_depth(lane):
     if lane.get("spine"):
         return lane["cycles"]
     return 2 + sum(h["stations"] for h in lane["ft"]) + lane_pad(lane) + sum(
-        int(lane.get(k, 0)) for k in ("internal_source_cycles", "internal_kit_source_cycles",
+        int(lane.get(k, 0)) for k in ("internal_source_cycles", "internal_kit_source_cycles", "internal_source_ring_cycles",
                                     "internal_kit_dest_core_cycles", "internal_dest_soft_cycles",
                                     "clock_landing_cycles"))
 
