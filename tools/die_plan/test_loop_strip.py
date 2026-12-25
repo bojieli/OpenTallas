@@ -212,3 +212,25 @@ def test_install_appends_last_and_once(tmp_path, monkeypatch):
     text = (tmp_path / "face_flops_release.tcl").read_text()
     assert text.count("ot_loop_strip preplace") == 1 and text.rstrip().endswith("ot_loop_strip preplace")
     assert (tmp_path / "loop_strip.tcl").read_text() == TCL
+
+
+# mock block: seated inverter a, seated b (stays), movable c; repair_design makes all three wider
+SEAT = """
+proc estimate_parasitics args {}
+foreach {m w} {INVx8 540 CKINVDCx20 1080 RAM 90000} { proc $m {op} "switch -- \\$op { getName { return $m } getWidth { return $w } isBlock { return [expr {{$m} eq {RAM}}] } }" }
+array set M {a INVx8 b CKINVDCx20 c INVx8 r RAM}; array set S {a FIRM b LOCKED c PLACED r FIRM}
+foreach k {a b c r} { proc $k {op {v {}}} "global M S SWAPOK; switch -- \\$op { getName { return $k } getMaster { return \\$M($k) } getPlacementStatus { return \\$S($k) } swapMaster { if {!\\$SWAPOK} { return 0 }; set M($k) \\$v; return 1 } }" }
+proc net {op args} { switch -- $op { getSigType { return SIGNAL } getId { return 1 } default { return 0 } } }
+proc end {op} { return net }
+proc blk {op} { return [expr {$op eq "getInsts" ? {a b c r} : {}}] }
+proc repair_design args { global M; foreach k {a c} { set M($k) CKINVDCx20 } }
+"""
+
+
+def test_a_seated_cell_grown_by_the_repair_goes_back_and_a_movable_one_does_not():
+    out = run(SEAT + "set SWAPOK 1; puts [ls_repair blk end]; puts \"$M(a) $M(b) $M(c)\"")
+    assert out == ["OT_LOOP_STRIP 1 seated cells grown by the repair put back to their size", "1", "INVx8 CKINVDCx20 CKINVDCx20"]
+
+
+def test_a_seated_cell_that_cannot_go_back_fails_the_trial():
+    assert "cannot go back" in run(SEAT + "set SWAPOK 0; catch {ls_repair blk end} e; puts $e")[0]

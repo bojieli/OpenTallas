@@ -167,6 +167,29 @@ proc ls_remove {blk names} {
   if {$gone > [llength $insts]} { error "OT_LOOP_STRIP: $gone instances removed, only [llength $insts] named" }
   return $gone
 }
+# LOOPSTRIP-FIRM 12-25 (kv3_sys_c DPL-0033, 8 overlaps in 4 landing u_dsel): the preplace call runs AFTER the FIRM size lock and the overlap
+# release of face_flops_release.tcl.  Its repair_design made seated INVx8 (0.54 um, seats 0.81 um apart) CKINVDCx20 in place; DPL cannot
+# move a FIRM cell.  Seated std cells the repair made WIDER go back to their master, inside the ECO, so the trial is judged with them.
+# lst = {inst master width} at the start; the nets stay bufferable (no dont_touch).
+proc ls_seated {blk} {
+  set out {}
+  foreach i [$blk getInsts] {
+    if {[$i getPlacementStatus] ni {FIRM LOCKED}} continue
+    set m [$i getMaster]
+    if {![$m isBlock]} { lappend out [list $i $m [$m getWidth]] }
+  }
+  return $out
+}
+proc ls_unseat_growth {lst} {
+  set n 0
+  foreach e $lst {
+    lassign $e i m w
+    if {[[$i getMaster] getWidth] <= $w} continue
+    if {![$i swapMaster $m]} { error "OT_LOOP_STRIP: seated cell [$i getName] cannot go back to [$m getName]" }
+    incr n
+  }
+  return $n
+}
 # repair_design on the nets of the stripped runs' end pins only (every other net dont_touch for the call)
 proc ls_repair {blk ends} {
   set keep [dict create]
@@ -183,9 +206,11 @@ proc ls_repair {blk ends} {
   if {[ls_env SLEW_MARGIN ""] ne ""} { lappend args -slew_margin [ls_env SLEW_MARGIN ""] }
   set masked {}
   foreach n [$blk getNets] { if {[dict exists $keep [$n getId]] || [$n isDoNotTouch]} continue; $n setDoNotTouch 1; lappend masked $n }
-  set rc [catch {estimate_parasitics -placement; repair_design {*}$args; estimate_parasitics -placement} err opts]
+  set seated [ls_seated $blk]
+  set rc [catch {estimate_parasitics -placement; repair_design {*}$args; set back [ls_unseat_growth $seated]; estimate_parasitics -placement} err opts]
   foreach n $masked { $n setDoNotTouch 0 }
   if {$rc} { return -options $opts $err }
+  if {$back} { puts "OT_LOOP_STRIP $back seated cells grown by the repair put back to their size" }
   return [dict size $keep]
 }
 # runs whose failing endpoint reads worse than before the strip (now = ls_slacks; an endpoint no longer listed passes)
