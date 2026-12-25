@@ -11461,8 +11461,16 @@ puts "OT_CLAND preserved $cland_refirm legally packed cells FIRM through DPL"
     ft_kit_slots, ft_snapped = ft_bit_sites_snap(ft_kit_slots, _fca[:2], core_box=_fca, blocks=ft_type_blocks(t))
     if ft_snapped:
         print(f"[gen] {tn}: FT_SITE_SNAP {ft_snapped} explicit bit sites snapped to the core site/row grid")
-    from ft_bit_sites import check_placed_macros
-    check_placed_macros(ft_kit_slots, placed if macros else [])
+    from ft_bit_sites import clear_placed_macros
+    from ft_site_legalize import fixed_sites as ft_fixed_sites
+    ft_kit_slots, ft_final_moves = clear_placed_macros(ft_kit_slots, placed if macros else [], _fca, blocks=ft_type_blocks(t),
+                                                       fixed=ft_fixed_sites(t))
+    if ft_final_moves:                       # FT-SITE-FINAL-MACRO 12-25: only a kit that stopped here before gets this file
+        (kd / "ft_site_final_macro.json").write_text(json.dumps(dict(
+            schema="opentallas.ft_site_final_macro.v1", type=tn, moved=len(ft_final_moves), max_um=max(m[3] for m in ft_final_moves),
+            sites=[dict(site=m[0], from_um=m[1], to_um=m[2], um=m[3]) for m in ft_final_moves]), indent=1) + "\n")
+        print(f"[gen] {tn}: FT_SITE_FINAL_MACRO {len(ft_final_moves)} explicit bit site(s) moved off final core positions, "
+              f"farthest {max(m[3] for m in ft_final_moves):g} um (ft_site_final_macro.json)")
     (kd / "ft_bit_sites.tcl").write_text(ft_bit_sites_table(ft_kit_slots))
     if ft_kit_slots:
         try:                                 # advisory report only: never a gen failure
