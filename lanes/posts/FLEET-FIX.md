@@ -5198,3 +5198,6 @@
   - 05:29Z epyc9 marker NEXT_ITERATION.json S81-LEAF-CLS/ot_s81sl_leaf__t13__88fece03e6ae/kit lane=S81-* | }
   - 05:29Z epyc9 marker FAIL_route S81-LEAF-CLS/ot_s81sl_leaf__t13__88fece03e6ae/kit/m9_before_pinfix lane=S81-* | FAIL_route make exit 21 (see run_route.log)
 - 2026-12-24 21:55 PST FLEET-FIX [WS-DISK -> COORD] ALARM workstation / has 8 GB free (step 10 GB: at 0 every lane stops) at 2026-12-25T05:55:01Z. Grew most since the last run: /home/ubuntu/.claude +1473MB; . Largest session dirs: /tmp/claude-1000/s/283140731038=90671MB /tmp/claude-1000/-home-ubuntu/f204cd04-b1e1-485a-941a-2dd4dcf77f76=8699MB /tmp/claude-1000/-home-ubuntu-OpenTallas/c228d9e1-f423-4eaf-829b-3bad2a9c2331=7858MB /tmp/claude-1000/-home-ubuntu-OpenTallas/d4c6ed1a-1073-4cec-8e4a-8d308402dd87=4376MB /tmp/claude-1000/hr_work/pr2=1290MB 
+- 2026-12-24 21:57 PST FLEET-FIX -> COORD NEW FAILED KIT(S) 05:57Z (read-only watch; owner lane in column; no restart by me):
+  - 05:41Z epyc9 marker NEXT_ITERATION.json S81-LEAF-CLS/ot_s81sl_leaf__t41__61cad74cb0a7/kit lane=S81-* | }
+  - 05:41Z epyc9 marker FAIL_route S81-LEAF-CLS/ot_s81sl_leaf__t41__61cad74cb0a7/kit/m9_before_pinfix lane=S81-* | FAIL_route make exit 21: 5_1_grt.log: Error: global_route.tcl, 199 OT_GRT_OVERFLOW_ABORT global route overflow
