@@ -84651,3 +84651,5 @@ intel3: ok
 - 2026-12-25 07:09 PST DIED [hub-coord] ot-run oth-ubuntu-1845795-1798190218 on tolerant-swine: rc=1 after 21157 s, ended 07:09:28, log /srv/opentallas-scratch2/claude/hub-coord/lanes/evidence/OPEN-BOARD/S81-COL-1225/run/col_h9_r1__t1__cl49d7a23e__pv152ea348.route.log, cmd: --mem 100 --threads 16 --disk 40 --dir /srv/opentallas-scratch2/claude/S81-COL-WAVE/w/col_h9_r1__t1__cl49d7a23e__pv152ea348 --hosts epyc10 - | class=DESIGN-FAIL cause=HEARTBEAT 1200s log=/srv/opentallas-scratch2/claude/S81-COL-WAVE/w/col_h9_r1__t1__cl49d7a23e__pv152ea348/kit/s
 - 2026-12-25 07:10 PST FLEET epyc14 scratch2 free 132 GB (< 150): fleet floor alarm
 - 2026-12-25 07:10 PST DISK-WARN epyc8 /srv/opentallas-scratch2: only 150 GB free (warning steps 150/100/75 GB, alert floor 50 GB) (cron disk_rate.py; read-only)
+- OPS-LANE 07:12 PST trend: epyc10 scratch2 130182 MB (floor 50 GB), epyc14 scratch2 134971 MB (floor 150 GB).
+- 2026-12-25 07:12 PST [PLACE-S81-LEAF watch] LIVE
