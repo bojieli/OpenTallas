@@ -318,9 +318,14 @@ def resolve(die, slice_inst, source_root=None):
         #     S81-XG-NARROW 12-08).  Default mode: xs4_equiv.sh 21/21 with the one-edge reference.  NARROW: 21/21 against
         #     an 11 + H + K edge relay (RHOP = H, PHOP = K), mutnsel / mutnwr / mutnphop caught: capture edge 1, +10 + H + K
         #     output edges (RDQ: 2 + H + K).  NARROW with RDQ is refused.
-        narrow_sha = '11a331863575ccdd21d766089edd84545dafaef9cd928bdefde8320cb4f2fb39'
+        #   e4abe482 = 11a33186 plus the opt-in OT_S81SL_XS4_XOUT1..4 output relay (S81-DSDV-OUTLINE 12-17).  Bench runs of this
+        #     exact source (lane IQ-LEPW 12-25, tools/s81_slice/xs4_equiv.sh): default 22/22, narrow / narrowh / rdq / hops 21/21,
+        #     xout1 / xout4 22/22, negative controls mutnsel mutnwr mutrdq mutphop mutxout4 mutfrst4 detected.  XOUTn: +n output
+        #     edges in the default form.  Not benched, so refused: XOUT2, XOUT3, the numeric spelling, XOUT with NARROW or RDQ.
+        xout_sha = 'e4abe48244d7f68f239766212f6c4e98fd255eab30350be3dbb11db890295ccf'
+        narrow_shas = ('11a331863575ccdd21d766089edd84545dafaef9cd928bdefde8320cb4f2fb39', xout_sha)
         if source_sha in ('560fdc504a2fc14a69fb41523157cabd861a558c5d11e3a6d9d5dfd1c32fd080',
-                          '9af69351061670f790651f0bb729a4dea1b71a98641191ef29f3ba29e5dcb5e9', narrow_sha):
+                          '9af69351061670f790651f0bb729a4dea1b71a98641191ef29f3ba29e5dcb5e9', *narrow_shas):
             defines = bind_defines() if selected_defines is None else selected_defines
             # An ifdef is active whenever defined, including NAME=0 or a nonnumeric value.
             unsupported = sorted({mode for d in defines for mode in re.findall(
@@ -337,18 +342,41 @@ def resolve(die, slice_inst, source_root=None):
                         hop_edges += int(hm.group(1))
             rdq = any(re.search(r'(?:\b|(?<=-D))OT_S81SL_XS4_RDQ\b', d) for d in defines)
             if any(re.search(r'(?:\b|(?<=-D))OT_S81SL_XS4_NARROW\b', d) for d in defines):
-                if source_sha != narrow_sha:
+                if source_sha not in narrow_shas:
                     raise ValueError('OT_S81SL_XS4_NARROW is set but the selected XS4 source has no NARROW form')
                 if rdq:
                     raise ValueError('OT_S81SL_XS4_NARROW excludes OT_S81SL_XS4_RDQ')
                 added_out = 10 + hop_edges
             elif rdq:
-                if source_sha not in ('9af69351061670f790651f0bb729a4dea1b71a98641191ef29f3ba29e5dcb5e9', narrow_sha):
+                if source_sha not in ('9af69351061670f790651f0bb729a4dea1b71a98641191ef29f3ba29e5dcb5e9', *narrow_shas):
                     raise ValueError('OT_S81SL_XS4_RDQ is set but the selected XS4 source has no RDQ stage')
                 added_out = 2 + hop_edges
+            xout = sorted({m for d in defines for m in re.findall(r'(?:\b|(?<=-D))OT_S81SL_XS4_XOUT\w*(?:=\w*)?', d)})
+            if xout:
+                if source_sha != xout_sha:
+                    raise ValueError('OT_S81SL_XS4_XOUT is set but the selected XS4 source has no XOUT form')
+                if added_out or hop_edges or xout not in (['OT_S81SL_XS4_XOUT1'], ['OT_S81SL_XS4_XOUT4']):
+                    raise ValueError('no bench receipt for this XS4 output relay form: ' + ', '.join(xout))
+                added_out = int(xout[0][-1])
         elif source_sha not in known:
             raise ValueError('changed XS4 source has no matching capture-stage receipt')
         added = 1
+    if streamer == 'ot_s81sl_xs' and streamer not in unelaborated:
+        # XBPIPE (lane IQ-LEPW 12-24): register stages around the x-buffer macros of ot_s81sl_xs; every output is A + 2 edges
+        # later, no capture edge (tools/s81_slice/xs_xbpipe.sh).  Bare defines OT_S81SL_XS_XBPIPE1 / 2 only; anything else that
+        # names the option or a mutant is refused, never priced as 0.
+        defines = bind_defines() if selected_defines is None else selected_defines
+        names = {re.sub(r'^(?:-D|\+define\+)', '', d) for d in defines}
+        mutants = sorted(n for n in names if n.startswith('OT_S81SL_XS_MUT_'))
+        if mutants:
+            raise ValueError('x streamer mutant defines are test-only: ' + ', '.join(mutants))
+        pipe = sorted(n for n in names if n.startswith('OT_S81SL_XS_XBPIPE'))
+        if pipe:
+            if len(pipe) != 1 or pipe[0] not in ('OT_S81SL_XS_XBPIPE1', 'OT_S81SL_XS_XBPIPE2'):
+                raise ValueError('need exactly one of OT_S81SL_XS_XBPIPE1 / OT_S81SL_XS_XBPIPE2, got ' + ', '.join(pipe))
+            if pipe[0] not in (source_root / resolved_paths[streamer]).read_text():
+                raise ValueError(pipe[0] + ' is set but the selected x streamer source has no XBPIPE form')
+            added_out = int(pipe[0][-1]) + 2
     result = dict(schema='opentallas.s81.selected_slice_source.v1', slice=slice_inst,
                 die_master=die.inst[slice_inst]['master'], wrapper_chain=chain,
                 xg=xg, ring=ring, streamer=streamer, capture=cap,
