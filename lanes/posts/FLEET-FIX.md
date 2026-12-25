@@ -5080,3 +5080,14 @@
 - 2026-12-24 19:24 PST FLEET-FIX [FLEET-FIX -> COORD] WAITER TABLE 03:24Z [intel2 back above 100 GB: new folders allowed, heavy routes still do not belong there (COORD); hosts under 50 GB scratch2 do not admit], waiting >15 min only, unfinished HEAD/QC first by age (epyc13 excluded as a target; epyc9 keeps 100 GB for HEAD; epyc7, epyc10, epyc14, intel2 open to all lanes (COORD 12-23); epyc10: no new job over 32 GB):
   134 min | SIGN-QC-QFD-OWN | .. | asked $(hostname | declared 16 -> keep (?) | client-blocked run.sh | admits now: epyc14,epyc10,epyc8,intel3,epyc7,epyc9
 - 2026-12-24 19:29 PST FLEET-FIX ALARM intel3 scratch2 free 104 GB at/below 105 GB warning (floor 100). No further inputs.
+- 2026-12-24 19:32 PST FLEET-FIX HOST TABLE 03:32Z (from ot-run --status; read before submitting: existing lane folders only on DRAINING hosts; no kits/binds/routes on intel2 until its scratch2 > 200 GB)
+  | host | admits memory | waiters | scratch2 | new folders |
+  |---|---|---|---|---|
+  | intel2 | refused | - | - |  REFUSED (scratch disk /srv/opentallas-scratch2 has 96 GB free < floor 100 GB  |
+  | epyc7 | 123 GB | 0 | 107 GB free | new folders ok |
+  | epyc8 | 315 GB | 0 | 74 GB free | new job folders REFUSED (DRAINING) |
+  | epyc9 | 337 GB | 0 | 114 GB free | new folders ok |
+  | epyc10 | 119 GB | 0 | 329 GB free | new folders ok |
+  | epyc13 | 113 GB | 0 | 197 GB free | new folders ok |
+  | epyc14 | 241 GB | 1 (32 GB, oldest 0.0 h) | 151 GB free | new folders ok |
+  | intel3 | refused | - | - | intel3 REFUSED (scratch disk /srv/opentallas-scratch has 89 GB free < floor 100 GB  |
