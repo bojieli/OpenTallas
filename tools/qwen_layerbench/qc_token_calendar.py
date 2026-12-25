@@ -20,7 +20,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 LEFT_OUT = ['KV-die pad and STATUS delay', 'elastic link +5', 'embedding fetch window (base 272)', 'QC die lanes native59 <-> die edge',
-            'lane dvs_W5 <-> native59 (reported as native_lanes)']
+            'l0_embedding_landing (once a token, before layer 0; not in the windows)']
 
 
 def sha(p):
@@ -41,12 +41,12 @@ def operations(rec):
     q = qkv['cycles']
     period = rec['composition']['chained_period']
     t0 = r2['end'] - period                          # the next layer's start is this layer's start + period
-    lanes = sum(s['cycles'] for s in st.values() if s.get('die_edge'))
-    ops = dict(rmsnorm1=qk['start'] - t0 - q, qkv=q, qknorm_rope=att['start'] + ret['start'] - att['end'] - qk['start'] - lanes, attn_kv=att['cycles'], softmax_norm=0,
-               o_proj=a1['start'] - ret['start'], allreduce1=a1['cycles'], attn_tail=0, rmsnorm2=gu['start'] - a1['end'],
+    lanes = (one('die edge @pre_attn:')['cycles'], one('die edge @pre_attn_ret:')['cycles'])       # q, k, v out / result back: QC die
+    ops = dict(rmsnorm1=qk['start'] - t0 - q, qkv=q, qknorm_rope=att['start'] + ret['start'] - att['end'] - qk['start'] - lanes[1], attn_kv=att['cycles'], softmax_norm=0,
+               o_proj=a1['start'] - ret['start'] + lanes[1], allreduce1=a1['cycles'], attn_tail=0, rmsnorm2=gu['start'] - a1['end'],
                gate_up=d['start'] - gu['start'], down=a2['start'] - d['start'], allreduce2=a2['cycles'], residual=r2['cycles'])
-    if sum(ops.values()) + lanes != period or min(ops.values()) < 0:
-        raise ValueError(f'operations {ops} + lanes {lanes} are not the period {period}')
+    if sum(ops.values()) != period or min(ops.values()) < 0:
+        raise ValueError(f'operations {ops} are not the period {period}')
     return ops, lanes
 
 
@@ -59,7 +59,7 @@ def head_extra(D, M, BD, LS0=376, LU0=53):
                 total=way + lead + coll + BD.get('from_slices_ag') + BD.get('ctlm_cmd'))
 
 
-def token_path(base, ops, attn, head, l0, meta):
+def token_path(base, ops, attn, head, meta):
     """a new token path: same nodes, new windows"""
     d = json.loads(json.dumps(base))
     t = 0.0
@@ -73,8 +73,6 @@ def token_path(base, ops, attn, head, l0, meta):
             k = n['id'].split('.', 1)[-1]
             if g['kind'] == 'layer':
                 c = attn if k == 'attn_kv' else ops[k]
-                if g['id'] == 'L0' and k == 'rmsnorm1':
-                    c += l0
             elif g['kind'] == 'head':
                 c = n['cycles'] + head
             else:
@@ -92,7 +90,7 @@ def token_path(base, ops, attn, head, l0, meta):
             t += 1                                       # registered hand-off, as the base
     for x in d['nodes'] + d['groups']:
         x['share'] = round(x['cycles'] / t, 6)
-    d['totals'] = dict(cycles=t, note='sum of the windows of this file; not a system rate')
+    d['totals'] = dict(cycles=t, note='sum of the windows of this file; not a system rate; l0_embedding_landing comes on top')
     d['headline'] = dict(cycles=t, status='composed, not measured', source=meta['calendar'])
     for k in ('classes', 'critical_path', 'adder_items', 'drill', 'notes'):
         d.pop(k, None)
@@ -122,6 +120,7 @@ def main():
     base = json.loads(gzip.decompress(raw) if a.base.endswith('.gz') else raw)
     ops, lanes = operations(rec)
     c = rec['composition']
+    opts = {k: v for k, v in sorted(os.environ.items()) if k.startswith('DV_OPT_')}
     attn = next(n['cycles'] for n in base['nodes'] if n['id'] == 'L1.attn_kv')
     head = head_extra(D, M, D.BOUND)
     l0 = c['l0_cold'] - c['layer_latency']               # embedding words landed + x stream before the first layer
@@ -129,15 +128,15 @@ def main():
     emb = next(n['cycles'] for n in base['nodes'] if n['id'] == 'embed')
     hd = next(n['cycles'] for n in base['nodes'] if n['id'] == 'head.lm_head')
     out = dict(schema='opentallas.qwen.qc-token-calendar.v1', status='COMPOSED, NOT MEASURED', table=dict(path=a.table, sha256=sha(a.table)),
-               operations=ops, attention_window=attn, native_lanes=lanes, layer_cycles=layer, composer=dict(chained=c['chained_period'],
+               options=opts, operations=ops, attention_window=attn, native_lanes=lanes, layer_cycles=layer, composer=dict(chained=c['chained_period'],
                l0_cold=c['l0_cold']), layer0_extra=l0, head_extra=head, token_cycles_left_out_excluded=emb + hd + head['total'] + l0 + 36 * layer,
                left_out=LEFT_OUT, open=D.BOUND.open, not_bound={n: dict(value=r['value'], status=r['status'], source=r['source'])
                                                               for n, r in tab['values'].items() if r['status'] != 'BIND' or 'added' in r})
     Path(a.out).write_text(json.dumps(out, indent=1) + '\n')
     if a.token_path_out:
         meta = dict(calendar=Path(a.out).name, built=dict(calendar=Path(a.out).name, calendar_sha256=sha(a.out), sources=tab['sources'],
-                    table_sha256=sha(a.table), values=tab['values'], left_out=LEFT_OUT, base=dict(path=a.base, sha256=hashlib.sha256(raw).hexdigest())))
-        d = token_path(base, ops, attn, head['total'], l0, meta)
+                    table_sha256=sha(a.table), l0_embedding_landing=l0, options=opts, values=tab['values'], left_out=LEFT_OUT, base=dict(path=a.base, sha256=hashlib.sha256(raw).hexdigest())))
+        d = token_path(base, ops, attn, head['total'], meta)
         Path(a.token_path_out).write_bytes(gzip.compress(json.dumps(d, indent=1).encode(), mtime=0))
     print(json.dumps({k: out[k] for k in ('layer_cycles', 'operations', 'attention_window', 'native_lanes', 'layer0_extra', 'head_extra', 'token_cycles_left_out_excluded')}))
 
