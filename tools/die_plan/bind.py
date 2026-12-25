@@ -10280,7 +10280,7 @@ def _plan_gate_pre(a):
         if strict:
             return _release_stop(a, [f"PRECHECK-NOT-RUN all of it: {type(e).__name__}: {e}"])
         return 0 if mode == "warn" else 2
-    fs = rec_fails + list(fs)
+    fs, aside = rec_fails + list(fs), {}
     gaps = _BR.incomplete(a.plan, fs, os.environ.get("OT_PLAN_GATE_SKIP", ""))      # before the split: a class that did not run is a gap on any type
     if gscope is not None:
         import bind_gate_scope as GSC
@@ -10296,8 +10296,9 @@ def _plan_gate_pre(a):
     if gaps:
         print(f"bind: LIST PRECHECK-INCOMPLETE {len(gaps)} finding(s), no stop without a release file: {gaps[0]}")
     if fails and mode != "warn":
-        print(f"bind: REFUSED by plan_gate_pre ({len(fails)} findings; OT_PLAN_GATE_PRE=warn or off to override, "
-              f"tools/die_plan/plan_gate_pre.py check --tree . --plan {a.plan} to re-run)")
+        import bind_gate_scope as GSC
+        for x in GSC.stop_message(fails, gscope, aside, a.plan):
+            print(f"bind: {x}")
         return 2
     if not base and not _new and "LANDREMAP" not in os.environ.get("OT_PLAN_GATE_SKIP", "").upper():
         # LANDREMAP-1122: no adopted baseline named -> compare with the plan the previous bind into this OUT was made from
@@ -10450,6 +10451,8 @@ def _pg_run(a):
     """start the gate beside what follows (PLAN-GATE-BESIDE-1122), or run it now (OT_PLAN_GATE_PRE_SERIAL=1 / off / fork failed) -> rc"""
     if "PYTEST_CURRENT_TEST" in os.environ:   # tests call main() on toy plans
         return 0
+    import svc_arrival_check as SAC
+    SAC.note_gate_mode(a.out, a.plan, a.cmd, os.environ.get("OT_PLAN_GATE_PRE", "refuse"))        # before the gate starts: a kit may be made beside the bind
     _gate_scope_pending(a)
     if os.environ.get("OT_PLAN_GATE_PRE_SERIAL") == "1" or os.environ.get("OT_PLAN_GATE_PRE") == "off" or not _plan_gate_pre_start(a):
         return _plan_gate_pre(a)
