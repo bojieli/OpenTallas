@@ -40,6 +40,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import math
 import re
 import shutil
@@ -163,8 +164,24 @@ def hold_beats(words, offs, hold=BF_HOLD):
     return out
 
 
-def compile_phase(P, S, ph, slc, mutant=None, bf_hold=None, q_go_lead=0):
+def ring_arrivals(path, slc, nbeat):
+    """[(edge, source, beat)] of slice slc from a compiled ring schedule (tools/s81_slice/ring_schedule.py --out): the first arrival of
+    the whole gather is GA0.  A gather of fewer beats uses the same slots.  The different command dates of the slices are not in here:
+    the slice offset takes them (ring_xs_gen.py)."""
+    a = json.loads(Path(path).read_text())['arrivals']
+    names = [f's_{i // 2}{"SN"[i % 2]}' for i in range(16)]
+    if sorted(a) != sorted(names) or not 0 < nbeat <= 80:
+        raise ValueError(f'ring schedule {path}: 16 slices and 1..80 beats needed, got {len(a)} slices, {nbeat} beats')
+    t0 = min(d for v in a.values() for d, _, _ in v)
+    got = [(GA0 + d - t0, src, b) for d, src, b in a[names[slc]] if b < nbeat]
+    if sorted(b for _, _, b in got) != list(range(nbeat)):
+        raise ValueError(f'ring schedule {path}: slice {names[slc]} does not get every beat once')
+    return got
+
+
+def compile_phase(P, S, ph, slc, mutant=None, bf_hold=None, q_go_lead=0, ring=None):
     """the xs programme of one field phase: calendar rows, is_d words, gather arrivals, predicted shift D
+    ring (or OT_XS_RING_SCHEDULE) = file of the compiled ring all-gather; None = the ideal arrivals, one beat an edge from each side
     bf_hold = (beats before, beats after) the matching one, for a BF phase of a bound die; None = every word sent once;
     q_go_lead = edges the launch row of an FP8 phase goes ahead (lower_xs.q_command_lead); configuration and accept stay"""
     from pq_calendar import action_word
@@ -212,9 +229,13 @@ def compile_phase(P, S, ph, slc, mutant=None, bf_hold=None, q_go_lead=0):
     # gathers: every beat of the x vector (64 elements), 3 sources one beat / edge each, ring order of the slice
     nbeat = -(-K // 64)
     arr = []
-    for src, li in enumerate(ring_order(nbeat, slc)):
-        for n, g in enumerate(li):
-            arr.append([GA0 + n + (0 if src == 0 else 1), src, fam, g])
+    ring = ring or os.environ.get('OT_XS_RING_SCHEDULE') or None
+    if ring:
+        arr = [[t, src, fam, g] for t, src, g in ring_arrivals(ring, slc, nbeat)]
+    else:
+        for src, li in enumerate(ring_order(nbeat, slc)):
+            for n, g in enumerate(li):
+                arr.append([GA0 + n + (0 if src == 0 else 1), src, fam, g])
     ctl = lambda t: TS + GO_LAT + t + OFF + XS_LAG          # noqa: E731  controller capture edge of row t
     head = {}                                     # beat -> first stream-head edge reading it
     for t, (i, _) in zip(ts, seq):
@@ -226,6 +247,8 @@ def compile_phase(P, S, ph, slc, mutant=None, bf_hold=None, q_go_lead=0):
             if x[3] == g0:
                 x[0] = head[g0] + 1
     slack = min(head[g] - it for it, _, _, g in arr if g in head)
+    if ring and mutant != 'late' and slack < 0:
+        raise ValueError(f'ring schedule {ring}: slice {slc} reads a beat {-slack} edges before it arrives; start the calendar later')
     D = ctl(tc) + CTL_TO_CC - CFG_WORD
     stalls = offs[-1] - (GO_TO_BEAT + nb - 1)
     return dict(rows=rows, packed=packed, iss=iss, arr=arr, D=D, ts=ts, seq=seq, tg=tg, tc=tc,
@@ -372,7 +395,7 @@ def cmd_gen(a):
     P = [int(v, 16) for v in (vec / 'spine_phase.hex').read_text().split()]
     S = [int(v, 16) for v in (vec / 'spine_stream.hex').read_text().split()]
     ph = meta['field_phase']
-    c = compile_phase(P, S, ph, meta['slice_index'], a.mutant)
+    c = compile_phase(P, S, ph, meta['slice_index'], a.mutant, ring=a.ring)
     (out / 'pq_calendar_action.viamap.hex').write_text(viamap_of([w & ((1 << 72) - 1) for w in c['packed']]))
     (out / 'pq_calendar_time.viamap.hex').write_text(viamap_of([w >> 72 for w in c['packed']]))
     (out / 'xs_is.hex').write_text(''.join(f'@{it:x}\n{(1 << 160) | w:041x}\n' for it, w in sorted(c['iss'].items())))
@@ -677,6 +700,7 @@ def main(argv=None):
     g.add_argument('--out', required=True)
     g.add_argument('--mutant', choices=('shift', 'nostall', 'offm1', 'late'), default=None)
     g.add_argument('--tags', choices=('phase', 'rank'), default='phase')
+    g.add_argument('--ring', default=None, help='compiled ring schedule (tools/s81_slice/ring_schedule.py --out): real gather arrivals')
     g.add_argument('--stream-lag', type=int, default=0,
                    help='extra output edges of the selected streamer leaf (xs4: 1; xs4 + OT_S81SL_XS4_RDQ: 3)')
     c = sp.add_parser('check')
