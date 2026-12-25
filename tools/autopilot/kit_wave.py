@@ -13932,6 +13932,96 @@ def env_effect_refusal(sp, run, remote, K):
                                  EE.describe_unreached(EE.unreached(env, cfg_txt))) if x)
 
 
+def env_early_refusal(sp, spec_path, sh):
+    """ENV-EARLY 12-25 (COORD: eight kits lost 15..40 min each to an environment refusal that came only after generation): the part of env_effect_refusal and of the
+    ENV-PROVENANCE check (run_kit.sh, before place) that the spec alone already decides.  Both later checks stay as they are.  sh(host, cmd) -> (rc, text).
+    -> dict(refuse=[(stage, text)], advisory=[text], later=[text]).
+      env_provenance: gen_env differs from the wave env on a key env_ab.keys does not name, or an unregistered spec.  run_kit.sh stops on it in stage 2 / 3 only.
+      env_effect:     a key no generator exports, no python tool reads and nothing declares, AND no file of the generating tree could write into config.mk
+                      (knob_writers.py).  A tree that cannot be searched decides nothing.
+    Decided after generation (later): a key with a generator (its value in config.mk), a key with a possible writer, and config.mk or hook lines added by hand."""
+    out = dict(refuse=[], advisory=[], later=[])
+    env = dict(sp.get("gen_env") or {})
+    host, T = sp.get("gen_host"), str(sp.get("item"))
+    if sp.get("kind") not in (None, "type"):
+        out["later"].append("core kit: not judged from the spec")
+        return out
+    K = f"{sp.get('work')}/gen/{T}"
+    rc, txt = sh(host, f"ls {shlex.quote(K)}/run/results/asap7/*/base/3_place.odb >/dev/null 2>&1 && echo ENV_EARLY_PLACED; echo ENV_EARLY_DONE")
+    if "ENV_EARLY_DONE" not in str(txt or "") or "ENV_EARLY_PLACED" in txt:
+        out["later"].append(f"{host}:{K} is already placed or the host did not answer: not judged from the spec")
+        return out
+
+    import env_provenance as EP
+    ok, lines = EP.judge(env_provenance_decl(sp, spec_path), None)
+    fail_ = next((ln for ln in lines if ln.startswith("ENV-PROVENANCE FAIL")), "")
+    if not ok and fail_:
+        kit_stage = str(env.get("OT_STAGE") or "").strip()
+        here = str(os.environ.get("OT_STAGE") or "").strip()
+        stops = kit_stage in ("2", "3") and here in ("", "2", "3") and not (sp.get("dry_gen") or sp.get("stop_before_place") or sp.get("stop_after_synth"))
+        (out["refuse"].append(("env_provenance", fail_)) if stops else out["advisory"].append(fail_))
+    if sp.get("env_effect_check") is False or os.environ.get("OT_ENV_EFFECT_CHECK", "1").strip() == "0":
+        return out
+    known = EE.known_keys()
+    out["later"] += [f"{k}={v!r}: value of {EE.target(str(k), known)} in config.mk" for k, v in sorted(env.items())
+                     if str(k) != EE.STAGE_KEY and EE.target(str(k), known)]
+    un = EE.unreached(env, "")
+    if un:
+        names = {k: {k, "OT_" + k[len("OT_GEN_"):] if k.startswith("OT_GEN_") else k} for k, _, _ in un}
+        w = knob_writer_scan(sp, sorted(set().union(*names.values())), sh)
+        sure = [u for u in un if w is not None and not any(n in w for n in names[u[0]])]
+        out["later"] += [f"{k}={v!r}: " + (f"may be written by {next(w[n] for n in sorted(names[k]) if n in w)}" if w is not None else "the generating tree could not be searched")
+                         for k, v, _ in un if (k, v, _) not in sure]
+        if sure:
+            text = EE.describe_unreached(sure)
+            adv = _s1_advisory("ENV-EFFECT", text)       # same judgement as after generation: OT_STAGE of THIS process
+            (out["advisory"].append("ENV-EFFECT " + text + " [a refusal when the launch runs with OT_STAGE=2 or 3 in its environment]") if adv else out["refuse"].append(("env_effect", "ENV-EFFECT " + text)))
+    return out
+
+
+def knob_writer_scan(sp, keys, sh):
+    """-> {key: file} over the die tree, the tools tree and the plan of the spec on its generation host, or None when one of them was not searched (then nothing is certain).
+    An rt tools tree that is not on that host yet is searched here."""
+    try:
+        code = Path(__file__).with_name("knob_writers.py").read_text()
+    except OSError:
+        return None
+    q = shlex.quote
+    roots = [str(x) for x in dict.fromkeys((sp.get("src"), sp.get("tools_rt"))) if x]      # the launch tree is composed of these two
+    plan = str(sp.get("plan") or "")
+    if not plan.startswith("/"):
+        plan = os.path.join(str(sp.get("src") or ""), plan)
+    rc, txt = sh(sp.get("gen_host"), "python3 -I -c " + q(code) + "".join(f" --root {q(r)}" for r in roots) + f" --plan {q(plan)} " + " ".join(map(q, keys)))
+    m = re.search(r"(?m)^KNOB_WRITERS (\{.*\})$", str(txt or ""))
+    if not m:
+        return None
+    got = json.loads(m.group(1))
+    out = dict(got["writers"])
+    if not roots or plan not in got["scanned"]:
+        return None
+    for r in [x for x in roots if x not in got["scanned"]]:
+        import knob_writers
+        w = knob_writers.writers(r, keys) if os.path.isdir(r) else None
+        if w is None:
+            return None
+        out.update({k: f"{r}/{f}" for k, f in w.items() if k not in out})
+    return out
+
+
+def env_early_report(sp, spec_path, sh):
+    """`kit_wave.py env-check SPEC`: the early environment check on its own.  rc 3 = this spec will be refused, 0 = nothing certain."""
+    r = env_early_refusal(sp, spec_path, sh)
+    for _, t in r["refuse"]:
+        print("REFUSED  " + t)
+    for t in r["advisory"]:
+        print("ADVISORY " + t)
+    for t in r["later"]:
+        print("LATER    decided after generation: " + t)
+    print(f"ENV-EARLY {'REFUSED' if r['refuse'] else 'OK'} {sp.get('die')}/{sp.get('item')}: {len(r['refuse'])} refusal(s), {len(r['advisory'])} advisory, "
+          f"{len(r['later'])} decided after generation")
+    return 3 if r["refuse"] else 0
+
+
 def placed_geom_check(sp, odb, outline, goal=None):
     """Prepare an exact placement render and defer the GRT probe where review is required."""
     item = sp["item"]
@@ -14328,6 +14418,19 @@ def _run_item(spec_path, resume_reviewed=False, prepared=None, *, active_work):
         res.update(stage="spec_inputs", verdict="FAIL", cls="FLOW", tail=_sim)
         (out / "result.json").write_text(json.dumps(res, indent=1))
         return 1
+
+    if not (resume_reviewed or prepared or reviewed_station):
+        try:
+            _ea = env_early_refusal(sp, spec_path, roam_sh)
+        except Exception as e:                           # noqa: BLE001 - an early copy of later checks: its own fault never stops a launch
+            print(f"KW_STAGE env_early {now_s()} :: NOT RUN {type(e).__name__}: {e}", flush=True)
+            _ea = {"refuse": []}
+        if _ea["refuse"]:                                # ENV-EARLY 12-25: before bind / kit-RTL / gen
+            _est, _etx = _ea["refuse"][0][0], "; ".join(t for _, t in _ea["refuse"])
+            print(f"KW_STAGE {_est} {now_s()} :: LAUNCH-REFUSED {sp['die']}/{T}: {_etx}", flush=True)
+            res.update(stage=_est, verdict="FAIL", cls="FLOW", tail=f"LAUNCH-REFUSED (not built, spec check): {_etx}")
+            (out / "result.json").write_text(json.dumps(res, indent=1))
+            return 1
 
     def _status_text():                                  # REPIN-1121: `ot-run --status` (per host: what it admits now)
         try:
@@ -28219,6 +28322,8 @@ def main(argv=None):
     s_.add_argument("--dry-run", action="store_true")
     cc_ = sub.add_parser("control-call", help="S1: run one control function of THIS rt (the driver of an older rt calls rt/current at stage start)")
     cc_.add_argument("name"); cc_.add_argument("args_json")
+    ec_ = sub.add_parser("env-check", help="ENV-EARLY 12-25: judge the environment of a spec.json before launching it (read-only, seconds); rc 3 = it will be refused")
+    ec_.add_argument("spec")
     r = sub.add_parser("run-item")
     r.add_argument("spec")
     r.add_argument("--resume-reviewed", action="store_true", help="continue an exact held private placement without rebuilding it")
@@ -28369,6 +28474,14 @@ def main(argv=None):
         return private_provenance_cmd(a)
     if a.cmd == "control-call":
         return control_call_cmd(a.name, a.args_json)
+    if a.cmd == "env-check":
+        _sp = json.loads(Path(a.spec).read_text())
+
+        def _sh(host, cmd):
+            argv = [] if host in (None, "localhost", self_alias()) else _ssh(host, None)
+            p = subprocess.run((argv + [cmd]) if argv else ["bash", "-c", cmd], stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, timeout=300)
+            return p.returncode, p.stdout or ""
+        return env_early_report(_sp, os.path.abspath(a.spec), _sh)
     if a.cmd == "run-item":
         try:
             global RUN_ITEM_GOAL
