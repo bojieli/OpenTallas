@@ -2367,6 +2367,7 @@ def review_drops(old, new, acks=None, today=None, now=None):
     fatal, review, acked = [], {}, []
     new_recs = {(r.get('scan_host'), r.get('path')): r for r in new.get('signed_records') or []}
     gone_recs = {(r.get('scan_host'), r.get('path')): r for r in new.get('retired_records') or []}
+    scanned = None if new.get('scanned') is None else set(new['scanned'])     # hosts read in this run; a record of a host that was not read is not 'gone'
     for d, kinds in drops.items():
         oent = old['plans'][d]
         nent = new['plans'][d]
@@ -2374,16 +2375,18 @@ def review_drops(old, new, acks=None, today=None, now=None):
             for name in names:
                 if (d, kind, name) in acks:
                     acked.append(dict(plan=d, kind=kind, name=name)); continue
-                keys = _drop_keys(oent, kind, name)
+                keys = _drop_keys(oent, kind, name); unseen = None
                 for r in old.get('signed_records') or []:
                     if not (keys & set(rec_keys(r))): continue
                     k = (r.get('scan_host'), r.get('path'))
                     n = new_recs.get(k) or gone_recs.get(k)
+                    if n is None and scanned is not None and k[0] not in scanned:
+                        unseen = 'its host %s was not scanned in this run (unreachable); the record could not be read' % k[0]; continue    # not read is not gone: the unit stays under review
                     if n is None:
                         fatal.append('COUNT-DROP %s %s %s: record %s:%s is gone (database missing): no publish' % (d, kind, name, k[0], k[1])); break
                     if r.get('odb_sha') and n.get('odb_sha') and r['odb_sha'] != n['odb_sha']:
                         fatal.append('COUNT-DROP %s %s %s: record %s:%s now has another database sha (%s -> %s): no publish' % (d, kind, name, k[0], k[1], str(r['odb_sha'])[:12], str(n['odb_sha'])[:12])); break
-                why = next((str(r.get('retired'))[:200] for r in new.get('retired_records') or [] if keys & set(rec_keys(r))), 'not counted in this run; no retiring row names it')
+                why = unseen or next((str(r.get('retired'))[:200] for r in new.get('retired_records') or [] if keys & set(rec_keys(r))), 'not counted in this run; no retiring row names it')
                 since = (((((old.get('count_under_review') or {}).get(d) or {}).get(kind) or {}).get(name)) or {}).get('since') or today
                 refs = [str(x).split(UNDER_REVIEW)[0] for x in oent.get(kind, {}).get(name) or []]
                 nent.setdefault(kind, {})[name] = [x + UNDER_REVIEW + ' since ' + since + ': ' + why for x in refs]

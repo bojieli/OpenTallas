@@ -76,8 +76,8 @@ def old_cache(**kw):
                 signed_records=[rec_of(n, "/r/%s/signoff.json" % n) for n in "abc"], **kw)
 
 
-def new_cache(signed=("a",), recs=None, retired=None):
-    return dict(generated=2.0, plans=dict(p=plan(signed)), errors=[],
+def new_cache(signed=("a",), recs=None, retired=None, scanned=None):
+    return dict(generated=2.0, plans=dict(p=plan(signed)), errors=[], scanned=["host"] if scanned is None else scanned,
                 signed_records=[rec_of("a", "/r/a/signoff.json")] + (recs or []), retired_records=retired or [])
 
 
@@ -337,3 +337,15 @@ def test_when_the_guard_skips_the_cache_write_load_returns_the_kept_number(tmp_p
     got, err = R.load(force=True)
     assert got["marker"] == "newer" and sorted(got["plans"]["p"]["signed_types"]) == ["k1", "k2"]      # the number agrees with the cache on disk
     assert json.loads(cache.read_text())["marker"] == "newer" and "not published" in err
+
+
+def test_a_record_of_a_host_that_was_not_scanned_is_not_gone_it_stays_under_review():
+    new, fatal = R.review_drops(old_cache(), new_cache(retired=HELD[1:], scanned=["origin/main"]), acks=set(), today="2026-12-24")      # b: no record, host not read
+    assert fatal == []
+    u = new["count_under_review"]["p"]["signed_types"]["b"]
+    assert "not scanned" in u["reason"] and "b" in new["plans"]["p"]["signed_types"]
+
+
+def test_a_record_of_a_scanned_host_that_is_missing_is_still_fatal():
+    new, fatal = R.review_drops(old_cache(), new_cache(retired=HELD[1:], scanned=["host"]), acks=set(), today="2026-12-24")
+    assert len(fatal) == 1 and "database missing" in fatal[0]
