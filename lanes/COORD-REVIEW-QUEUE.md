@@ -86246,3 +86246,5 @@ intel3: ok
 - 2026-12-25 13:30 PST STATE [NOPROG-WATCHDOG -> COORD] NO-PROGRESS table: 1 flagged of 126 containers {'GRT-LABEL': 1, 'YOUNG': 89, 'NO-DATA': 24, 'KEEP': 2, 'PROGRESS': 10}; full table lanes/NOPROG-TABLE.md; flagged: epyc7 hrb-grtp 5_1_grt [GRT-LABEL: DESIGN-FAIL: GRT-0273 (clock NDR dropped under congestion)] 
 - 2026-12-25 13:30 PST NEEDS-LANE [NOPROG-WATCHDOG -> COORD] hrb-grtp: DESIGN-FAIL class GRT-CONGESTION on epyc7 at 5_1_grt (DESIGN-FAIL: GRT-0273 (clock NDR dropped under congestion); grt rounds 11 overflow 5:2100 -> 6:1796 -> 7:1195 -> 8:896 -> 9:1199 -> 10:1793). Label only, the job keeps running; no unchanged retry.
 - 13:32 DIE-QC epyc14 scratch2 free 184 GB, falling 9 GB/h, floor ETA 17 h; exported 2004 tiles, region.odb deleted 1164
+- OPS-LANE 13:32 PST trend: epyc10 scratch2 224090 MB (floor 50 GB), epyc14 scratch2 187895 MB (floor 150 GB).
+- 2026-12-25 13:32 PST FLEET ALERT epyc8 scratch2 free 92 GB (under 150). Nothing is paused (no pause mechanism): nothing (pause mechanism removed, OWNER 12-13; this line only reports). Other large out-of-scope writers need your OK: tell me which.
