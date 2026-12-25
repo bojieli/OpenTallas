@@ -468,7 +468,7 @@ def test_insert_container_is_named_as_late_eco_like_the_route_container():
 
 def test_the_insert_run_goes_through_insert_cmd():
     src = SRC
-    assert 'ins_rc = run(insert_cmd(common, a.name, os.getpid(), out, ro, kit, custom, a.image), out / "ins" / "drv.log")' in src
+    assert 'ins_rc = run(insert_cmd(common, a.name, os.getpid(), out, ro, kit, custom, a.image, a.max_cells_per_bin), out / "ins" / "drv.log")' in src
     assert src.count('"-exit", "/out/drv.tcl"') == 1                                      # the only place that builds the insert command
 
 

@@ -594,11 +594,40 @@ def eco_container(name, pid):
     return "prd-s2eco-%s-%d" % (re.sub(r"[^A-Za-z0-9_.-]", "_", name)[:80], pid)
 
 
-def insert_cmd(common, name, pid, out, ro, kit, custom, image):
+def insert_cmd(common, name, pid, out, ro, kit, custom, image, max_per_bin=0):
     """the insert container's docker command.  It carries the late-ECO name (eco_container + "-ins"): without one the host's victim ranking (ot-oom-age) aged it from 799 and earlyoom
     killed 45 insert steps (rc 137) while the named route container sat at 0 (STAGE2-ECO-FIX 12-21)"""
     return (common + ["--name", eco_container(name, pid) + "-ins", "-v", "%s:/in:ro" % (out / "in"), "-v", "%s:/out" % (out / "ins"), "-v", "%s:/ro:ro" % ro, "-v", "%s:/work:ro" % kit]
-            + (["-v", "%s:/ins_tcl:ro" % custom.parent] if custom is not None else []) + [image, OPENROAD, "-no_init", "-exit", "/out/drv.tcl"])
+            + (["-v", "%s:/ins_tcl:ro" % custom.parent] if custom is not None else []) + (["-e", "OT_HEI_MAX_PER_BIN=%d" % max_per_bin] if max_per_bin else [])
+            + [image, OPENROAD, "-no_init", "-exit", "/out/drv.tcl"])
+
+
+def bin_cap_evidence(drv_log, cap):
+    """BINCAP 12-25: -> (max bin count or None, refusal line or None) from the insert log of a run with --max-cells-per-bin `cap`"""
+    refused = next((ln for ln in drv_log.splitlines() if ln.startswith("OT_HEI bin_cap_refused")), None)
+    m = re.search(r"^OT_HEI bin_cap cap (\d+) max_bin_count (\d+)$", drv_log, re.M)
+    return (int(m.group(2)) if m and int(m.group(1)) == cap else None), refused
+
+
+def reserve_supplied(rows, endpoints_tsv, reserve_ps, hb4_ff=None):
+    """HOLD-RESERVE 12-25: a supplied pad table raised to target + reserve_ps: each pin with a measured FF hold slack in hold_endpoints.tsv gets
+    max(its n, cells for need = target + reserve - slack) (at most MAX_PER_ENDPOINT from the need); pins without a row stay as supplied.  -> (rows, raised, unmatched)"""
+    sys.path.insert(0, str(HERE))
+    import hold_eco_internal as HEI
+    worst = {}
+    for r in HEI.read_endpoints(Path(endpoints_tsv).read_text()):
+        if r["endpoint"] not in worst or r["ff"] < worst[r["endpoint"]]:
+            worst[r["endpoint"]] = r["ff"]
+    out, raised, unmatched = [], 0, 0
+    for pin, n in rows:
+        if pin in worst:
+            n2 = max(n, HEI.need_to_cells(HEI.TARGET_PS + reserve_ps - worst[pin]))
+            raised += n2 > n
+            n = n2
+        else:
+            unmatched += 1
+        out.append((pin, n))
+    return out, raised, unmatched
 
 
 def drt_end_iter_env(n):
@@ -1126,6 +1155,8 @@ def main(argv=None):
     ap.add_argument("--release-only", action="store_true", help="RELEASE-ONLY 12-24: run ONLY the release pass on an existing --out of a frozen ECO run (no insert, no first route, no sign-off tail); refuses when ins/route/hei_routed.odb, hei_drc.rpt, selected_nets.txt or the first route's result are missing, or the original run was not frozen; needs --first-signoff or out/so_first for the /nomcap mount. EXIT CODES of --release-only: 5 = release pass done but the final gates (filler refill, sign-off) have NOT run, never read it as signed; 4 = obstruction count differs; 3/other = refusal (SystemExit text); 0 is never returned")
     ap.add_argument("--release-only-force-tail-exists", action="store_true", help="with --release-only: go on although so_run / so_out / fill.log exist (the first-pass database may then have been refilled and the sign-off was measured on it); recorded in RELEASE-ONLY.json")
     ap.add_argument("--first-pass-sha", help="with --release-only: sha256 of ins/route/hei_routed.odb as the first route left it, for a run that did not record it (limits.first_route)")
+    ap.add_argument("--max-cells-per-bin", type=int, default=0, metavar="N", help="BINCAP 12-25: the hold insert puts at most N hold cells of this insert into one 10 x 10 um bin (block frame, cell origin): a site in a full bin is skipped for the next legal free site within the slot radius; an end the cap alone leaves short is REFUSED by name (OT_HEI bin_cap_refused) and the insert fails. 0 = off (default)")
+    ap.add_argument("--hold-reserve-ps", type=float, default=None, metavar="R", help="HOLD-RESERVE 12-25: pad every end to its hold target PLUS R ps (planner ends and --plan-file ends with a measured FF slack); --min-setup-room-ps and the TT room cut apply with the extra delay. Default off (the plan targets are unchanged). Not the sign-off margin policy")
     ap.add_argument("--drt-end-iter", type=int, default=0, metavar="N", help="ECO route: end the detail route at iteration N (OT_ECO_DRT_MAX_ITER; 0 = the guard's cap of 22)")
     ap.add_argument("--extra-nets", default="", metavar="NAMES|@FILE", help="ECO route: also rip and route again these odb nets (white space separated, escaped brackets as in the database; @FILE = one per line). An unknown name stops the route. Default: none (the route is unchanged)")
     ap.add_argument("--no-freeze-unrelated", action="store_true", help="HEI-FREEZE-DEFAULT 12-24: the plain ECO route (every net re-routed); the default freezes every unrelated net")
@@ -1151,6 +1182,12 @@ def main(argv=None):
             raise SystemExit(refuse)
     if not 1 <= a.release_end_iter <= 22:
         raise SystemExit("--release-end-iter must be 1..22 (the route guard caps the detail route at 22), got %d" % a.release_end_iter)
+    if a.max_cells_per_bin < 0:
+        raise SystemExit("--max-cells-per-bin must be >= 0")
+    if a.hold_reserve_ps is not None and not (a.hold_reserve_ps >= 0 and a.hold_reserve_ps < 1e4):
+        raise SystemExit("--hold-reserve-ps must be a number >= 0")
+    if (a.max_cells_per_bin or a.hold_reserve_ps is not None) and (a.insert_tcl or a.resume_route_from or a.release_only):
+        raise SystemExit("--max-cells-per-bin / --hold-reserve-ps belong to the standard HB4 insert of a fresh run: not with --insert-tcl, --resume-route-from or --release-only")
     if a.release_only:
         bad = [n for n, v in (("--insert-tcl", a.insert_tcl), ("--plan-file", a.plan_file), ("--resume-route-from", a.resume_route_from), ("--avoid-short-scan", a.avoid_short_scan),
                               ("--no-freeze-unrelated", a.no_freeze_unrelated), ("--wire-window", a.wire_window), ("--macro-entry-search", a.macro_entry_search),
@@ -1262,10 +1299,14 @@ def main(argv=None):
             shutil.copy(a.plan_file, out / "plan.tsv")
             res["custom_insert"] = {"tcl": str(custom), "plan": str(Path(a.plan_file).resolve()), "corner": a.insert_corner}
         elif supplied is not None:
+            if a.hold_reserve_ps:
+                supplied, n_raised, n_unmatched = reserve_supplied(supplied, out / "hold_endpoints.tsv", a.hold_reserve_ps)
+                res["steps"]["reserve_supplied"] = {"raised": n_raised, "no_measured_slack": n_unmatched}
             (out / "plan.tsv").write_text("# supplied pad table %s\n" % a.plan_file + "".join("%s\t%d\n" % r for r in supplied))
             res["supplied_plan"] = {"file": str(Path(a.plan_file).resolve()), "allow_port_nets": a.allow_port_nets,
                                     "hb4": sum(n for _p, n in supplied)}
-        elif run([sys.executable, "-I", str(rt / "tools/die_plan/hold_eco_internal.py"), "plan", str(out / "hold_endpoints.tsv"), str(out / "plan.tsv")],
+        elif run([sys.executable, "-I", str(rt / "tools/die_plan/hold_eco_internal.py"), "plan", str(out / "hold_endpoints.tsv"), str(out / "plan.tsv")]
+               + (["--reserve-ps", "%g" % a.hold_reserve_ps] if a.hold_reserve_ps else []),
                out / "plan.log"):
             return finish(3, "hold_eco_internal.py plan failed (plan.log)")
         rows = [ln for ln in (out / "plan.tsv").read_text().splitlines() if ln and not ln.startswith("#")]
@@ -1280,6 +1321,8 @@ def main(argv=None):
             if not a.skip_setup_room:
                 viol += supplied_room(out / "dump" / "tt" / "ep_tt.tsv", supplied, a.min_setup_room_ps, HEI.HB4_TT_MAX_PS)
         res["limits"] = {"max_worst_ps": a.max_worst_ps, "max_ends": a.max_ends, "min_setup_room_ps": a.min_setup_room_ps, "violations": viol}
+        if a.hold_reserve_ps is not None:
+            res["limits"]["hold_reserve_ps"] = a.hold_reserve_ps
         if viol:
             for v in viol:
                 print("OT_LIMIT", v)
@@ -1337,11 +1380,15 @@ def main(argv=None):
         (out / "ins" / "obs.tcl").write_text(OBS)
 
         # 3. insert, 4. incremental route of the touched nets only
-        ins_rc = run(insert_cmd(common, a.name, os.getpid(), out, ro, kit, custom, a.image), out / "ins" / "drv.log")
+        ins_rc = run(insert_cmd(common, a.name, os.getpid(), out, ro, kit, custom, a.image, a.max_cells_per_bin), out / "ins" / "drv.log")
         if ins_rc:
             note = route_exit_note(ins_rc, Path("/proc/meminfo").read_text())    # a kill / crash leaves no line in drv.log
             with open(out / "ins" / "drv.log", "a") as fh:
                 fh.write("\nOT_HEI_INSERT_EXIT %s\n" % note)
+            refused = bin_cap_evidence((out / "ins" / "drv.log").read_text(errors="replace"), a.max_cells_per_bin)[1]
+            if refused:
+                res["limits"]["violations"] = [refused]
+                return finish(4, "REFUSED: " + refused)
             try:
                 kind = insert_failure_cause((out / "ins" / "drv.log").read_text(errors="replace"))
             except OSError:
@@ -1360,6 +1407,14 @@ def main(argv=None):
             if "OT_HEI frozen_m2 rejected_sites " not in drv_log:
                 return finish(3, "missing frozen M2 guard evidence from insert")
             res["avoid_frozen_m2"] = True
+        if a.max_cells_per_bin:
+            top, refused = bin_cap_evidence(drv_log, a.max_cells_per_bin)
+            if refused:
+                res["limits"]["violations"] = [refused]
+                return finish(4, "REFUSED: " + refused)
+            if top is None:
+                return finish(3, "missing bin cap evidence from insert (ins/drv.log)")
+            res["limits"]["max_cells_per_bin"] = {"cap": a.max_cells_per_bin, "max_bin_count": top}
         net_viol = [ln for ln in drv_log.splitlines() if ln.startswith("OT_LIMIT")]
         if net_viol:
             res["limits"]["violations"] = net_viol

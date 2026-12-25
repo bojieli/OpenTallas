@@ -151,8 +151,11 @@ proc ot_hei_entry {rect segment cx cy rad} {
   return [list $d $x $y]
 }
 
-proc ot_hei_choose {cx cy rad n} {
-    upvar 1 rows rows occ occ mw mw guard guard mh mh m2 m2 selected selected current current dbu dbu rejects rejects
+# BINCAP 12-25: OT_HEI_MAX_PER_BIN=N (default 0 = off): a site whose 10 x 10 um bin (block frame, origin of the cell) already holds N hold cells of THIS insert
+# (binc, plus the cells chosen so far for this end) is skipped and the next legal free site within the radius is taken.  usecap 0 = the plain choice (used to tell
+# a cap shortfall from a plain no_site).
+proc ot_hei_choose {cx cy rad n {usecap 1}} {
+    upvar 1 rows rows occ occ mw mw guard guard mh mh m2 m2 selected selected current current dbu dbu rejects rejects bincap bincap binc binc bindbu bindbu
     set cands {}
     foreach rw $rows {
       lassign $rw ry rx0 rx1 ror sw
@@ -183,6 +186,12 @@ proc ot_hei_choose {cx cy rad n} {
       set clash 0
       foreach s $chosen { lassign $s sx sy; if {$sy == $ry && $px < $sx + $mw && $sx < $px + $mw} { set clash 1; break } }
       if {$clash} continue
+      if {$usecap && $bincap > 0} {
+        set bk "[expr {$px / $bindbu}],[expr {$ry / $bindbu}]"
+        set have [expr {[dict exists $binc $bk] ? [dict get $binc $bk] : 0}]
+        foreach s $chosen { lassign $s sx sy; if {"[expr {$sx / $bindbu}],[expr {$sy / $bindbu}]" eq $bk} { incr have } }
+        if {$have >= $bincap} continue
+      }
       if {$guard && [ot_hei_m2_blocked $m2 $dbu $selected $current $px $ry [expr {$px+$mw}] [expr {$ry+$mh}]]} {
         incr rejects
         continue
@@ -191,6 +200,29 @@ proc ot_hei_choose {cx cy rad n} {
       if {[llength $chosen] == $n} break
     }
     return $chosen
+}
+
+# BINCAP 12-25: the cap's two bookkeeping steps, procs of their own so a test can run them without a database.
+proc ot_hei_bin_cap_refuse {capture chosen n cx cy rad radius} {
+    upvar 1 rows rows occ occ mw mw guard guard mh mh m2 m2 selected selected current current dbu dbu rejects rejects bincap bincap binc binc bindbu bindbu
+    if {$bincap > 0 && [llength $chosen] < $n} {
+      set free [ot_hei_choose $cx $cy $rad $n 0]
+      if {[llength $free] == $n} {
+        set bins {}
+        foreach s $free { lassign $s fx fy; set bk "[expr {$fx / $bindbu}],[expr {$fy / $bindbu}]"; lappend bins "$bk=[expr {[dict exists $binc $bk] ? [dict get $binc $bk] : 0}]" }
+        puts "OT_HEI bin_cap_refused capture $capture: [llength $chosen] of $n sites below $bincap per 10 um bin within $radius um; uncapped sites in bins (bin=cells) [lsort -unique $bins]"
+        error "OT_HEI bin_cap refused capture $capture"
+      }
+    }
+}
+proc ot_hei_bin_commit {chosen} {
+    upvar 1 binc binc binmax binmax bindbu bindbu
+    foreach site $chosen {
+      lassign $site px ry
+      set bk "[expr {$px / $bindbu}],[expr {$ry / $bindbu}]"
+      dict incr binc $bk
+      if {[dict get $binc $bk] > $binmax} { set binmax [dict get $binc $bk] }
+    }
 }
 
 # For a two-terminal macro net, keep a snapshot of the actual routed geometry.
@@ -384,6 +416,10 @@ proc ot_hei_run {} {
   set blk [ord::get_db_block]
   set initial_inst_count [llength [$blk getInsts]]
   set dbu [[ord::get_db_tech] getDbUnitsPerMicron]
+  set bincap 0
+  if {[info exists ::env(OT_HEI_MAX_PER_BIN)] && $::env(OT_HEI_MAX_PER_BIN) ne ""} { set bincap $::env(OT_HEI_MAX_PER_BIN) }
+  if {![string is integer -strict $bincap] || $bincap < 0} { error "OT_HEI bad OT_HEI_MAX_PER_BIN $bincap" }
+  set bindbu [expr {10 * $dbu}]; set binc [dict create]; set binmax 0
   # a two-mode session loads the cell twice (TC and BC libraries): several handles, ONE cell name.  unset/set_dont_use take all handles.
   set cells [get_lib_cells -quiet */HB4xp67_ASAP7_75t_R]
   set cnames {}
@@ -556,6 +592,8 @@ proc ot_hei_run {} {
         }
       }
     }
+    # BINCAP 12-25: an end that the cap alone leaves short is REFUSED by name and fails the whole insert (never a partial pad)
+    ot_hei_bin_cap_refuse $capture $chosen $n $cx $cy $rad $radius
     # SIGN-S81 12-07: one end without a free site is that end's problem, not the pass's (2818 ends / 4236 pads were lost to one)
     if {[llength $chosen] < $n} { puts "OT_HEI skip no_site capture $capture: [llength $chosen] of $n within $radius um"; incr skipped $n; continue }
     if {[info exists ::ot_hei_order_chain] && $::ot_hei_order_chain && !$isout && $n > 1} {
@@ -577,6 +615,7 @@ proc ot_hei_run {} {
       lassign $site px ry
       dict lappend occ $ry [list $px [expr {$px + $mw}]]
     }
+    ot_hei_bin_commit $chosen
     if {$guard} { dict set selected $current 1 }
     # remove removable filler under the chosen slots
     foreach s $chosen {
@@ -658,6 +697,7 @@ proc ot_hei_run {} {
   }
   close $out
   if {$guard} { puts "OT_HEI frozen_m2 rejected_sites $rejects" }
+  if {$bincap > 0} { puts "OT_HEI bin_cap cap $bincap max_bin_count $binmax" }
   # fail closed: every cell we report must still be in the block, and the census must match the plan
   foreach nm $allnames { if {[$blk findInst $nm] eq "NULL"} { error "OT_HEI inserted cell lost: $nm" } }
   set want 0; foreach row $plan { incr want [lindex $row 1] }
