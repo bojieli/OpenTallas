@@ -34,13 +34,16 @@ def job_id():
     if m:
         return "%s %s" % (boot, m.group(1))
     sid = os.getsid(0)
+    if sid == 0:                                            # the leader lives outside this pid namespace (unshare -p): it can't be named, so no job can
+        raise ValueError("this job's session began outside its pid namespace, so the job can't be identified; start it with setsid")
     return "%s session %d %s" % (boot, sid, _start(sid))
 
 
 def make_folder(parent):
+    job = job_id()                                          # first: a job without a name gets no folder
     d = tempfile.mkdtemp(prefix="ot-temp-", dir=os.path.realpath(parent))
     with open(os.path.join(d, MARK), "x") as f:
-        json.dump({"job": job_id(), "created_ns": time.time_ns()}, f)
+        json.dump({"job": job, "created_ns": time.time_ns()}, f)
     return d
 
 
