@@ -67,6 +67,56 @@ proc ot_hp_scope_keep {it launch pin} {
   if {$a eq "" || $b eq ""} { return unk }
   return [expr {abs($a - $b) > [ot_hp_env OT_HOLD_PAD_XT_PS 15.0] ? "keep" : "drop"}]
 }
+# HOLD-OUT-GROUP: input pin of the single-input buffer that alone drives output port `name` ("" = no such buffer, clock or dont_touch net)
+proc ot_hp_out_load {blk name} {
+  set bt [$blk findBTerm $name]
+  if {$bt eq "NULL" || [$bt getIoType] ne "OUTPUT"} { return "" }
+  set net [$bt getNet]
+  if {$net eq "NULL" || [$net getSigType] eq "CLOCK" || [llength [$net getBTerms]] != 1} { return "" }
+  set drv {}
+  foreach it [$net getITerms] { if {[$it isOutputSignal]} { lappend drv $it } else { return "" } }
+  if {[llength $drv] != 1} { return "" }
+  set inst [[lindex $drv 0] getInst]
+  if {[[$inst getMaster] isBlock] || [[$inst getMaster] isSequential] || [$inst isDoNotTouch]} { return "" }
+  set in {}
+  foreach it [$inst getITerms] { if {[[$it getMTerm] getIoType] eq "INPUT" && [[$it getMTerm] getSigType] eq "SIGNAL"} { lappend in $it } }
+  if {[llength $in] != 1} { return "" }
+  set in [lindex $in 0]; set n [$in getNet]
+  if {$n eq "NULL" || [$n getSigType] eq "CLOCK" || [ot_hp_untouchable $n]} { return "" }
+  return $in
+}
+# HOLD-OUT-GROUP: step (um, OT_HOLD_PAD_OUT_STEP, default 6) from the die edge nearest to output port `name` towards the inside
+proc ot_hp_inward {blk name} {
+  set st [ot_hp_env OT_HOLD_PAD_OUT_STEP 6.0]; set d [$blk getDieArea]; set b [[$blk findBTerm $name] getBBox]
+  set best {}
+  foreach {gap dx dy} [list [expr {[$b xMin] - [$d xMin]}] $st 0 [expr {[$d xMax] - [$b xMax]}] -$st 0 [expr {[$b yMin] - [$d yMin]}] 0 $st [expr {[$d yMax] - [$b yMax]}] 0 -$st] {
+    if {$best eq "" || $gap < [lindex $best 0]} { set best [list $gap $dx $dy] }
+  }
+  return [lrange $best 1 2]
+}
+# HOLD-OUT-GROUP margin word: a plain number is the FF slack; "T@vclk" / "T@fclk_port" asks for an arrival at the ports at least T ps after the
+# virtual clock / after the early arrival of that forwarded clock at its own port, turned into a slack with this session's own output contract.
+proc ot_hp_out_margin {word ports} {
+  if {![regexp {^([^@]+)@(.+)$} $word -> t ref]} { return $word }
+  if {$ref eq "vclk"} {
+    if {![info exists ::env(OT_VCLK_FF)] || ![string is double -strict $::env(OT_VCLK_FF)]} { error "$word: OT_VCLK_FF missing" }
+    set a $::env(OT_VCLK_FF)
+  } else {
+    set bt [[ord::get_db_block] findBTerm $ref]
+    if {$bt eq "NULL"} { error "$word: no port $ref" }
+    set drv {}
+    foreach it [[$bt getNet] getITerms] { if {[$it isOutputSignal]} { lappend drv $it } }
+    if {[llength $drv] != 1} { error "$word: [llength $drv] drivers" }
+    set it [lindex $drv 0]
+    set a [get_property [get_pins "[[$it getInst] getName]/[[$it getMTerm] getName]"] arrival_min_rise]
+    if {![string is double -strict $a]} { error "$word: no clock arrival ($a)" }
+  }
+  set pe [lindex [find_timing_paths -path_delay min -to $ports -group_path_count 1 -endpoint_path_count 1] 0]
+  if {$pe eq ""} { error "$word: no constrained path" }
+  set m [expr {$t + $a + [get_property $pe slack] - [$pe data_arrival_time] * 1e12}]
+  puts [format "OT_PREGRT_FF_HOLD out margin %s: clock %.1f -> slack margin %.1f" $word $a $m]
+  return [format %.2f $m]
+}
 proc ot_hold_pad {tag margin {budget 0} {dir ""}} {
   set cell [expr {[info exists ::env(OT_HOLD_PAD_CELL)] && $::env(OT_HOLD_PAD_CELL) ne "" ? $::env(OT_HOLD_PAD_CELL) : "HB4xp67_ASAP7_75t_R"}]
   set ff_ps [ot_hp_env OT_HOLD_PAD_FF_PS 37.0]
@@ -88,10 +138,21 @@ proc ot_hold_pad {tag margin {budget 0} {dir ""}} {
   set ends {}; set skip 0; set abut 0; set scope [expr {[info exists ::env(OT_HOLD_PAD_SCOPE)] && $::env(OT_HOLD_PAD_SCOPE) eq "zlxt"}]; set sdrop 0; set sunk 0
   # HOLD-PORT-GROUP: ::ot_hp_from (a port list set by the caller) limits the pass to paths launched at these inputs
   set hp_from [expr {[info exists ::ot_hp_from] && [llength $::ot_hp_from] ? [list -from $::ot_hp_from] : {}}]
+  # HOLD-OUT-GROUP: ::ot_hp_to (an output port list) limits the pass to paths captured outside the block at these ports; the pad sits in front of
+  # the port's own output buffer, so the port keeps its driver
+  set hp_out [expr {[info exists ::ot_hp_to] && [llength $::ot_hp_to]}]; set hp_load [dict create]
+  if {$hp_out} { set hp_from [list -to $::ot_hp_to] }
   foreach pe [find_timing_paths -path_delay min {*}$hp_from -group_path_count 3000000 -endpoint_path_count 1 -slack_max [expr {$margin - 1e-3}]] {
     set s [get_property $pe slack]
     set pin [get_property $pe endpoint]
     if {[dict exists $async [get_full_name $pin]]} { incr skip; continue }
+    if {$hp_out} {
+      set hp_n [get_full_name $pin]; set hp_ld [ot_hp_out_load $blk $hp_n]
+      if {$hp_ld eq ""} { incr skip; continue }
+      dict set hp_load $hp_n $hp_ld
+      lappend ends [list $s $pin $hp_ld $hp_n]
+      continue
+    }
     set it [sta::sta_to_db_pin $pin]
     if {$it eq "NULL" || $it eq ""} { incr skip; continue }
     set inst [$it getInst]; set m [$inst getMaster]
@@ -164,7 +225,10 @@ proc ot_hold_pad {tag margin {budget 0} {dir ""}} {
     # a macro pin pads next to the PIN, not at the macro origin (S1-HOLD-BLOCK)
     if {[[[$it getInst] getMaster] isBlock]} { catch { set bb [$it getBBox]; set loc [list [expr {([$bb xMin] + [$bb xMax]) / 2}] [expr {([$bb yMin] + [$bb yMax]) / 2}]] } }
     set xy [list [ord::dbu_to_microns [lindex $loc 0]] [ord::dbu_to_microns [lindex $loc 1]]]
+    if {$hp_out} { set pin [get_pins "[[$it getInst] getName]/[[$it getMTerm] getName]"]; set hp_dir [ot_hp_inward $blk $en]; set hp_xy $xy }
     for {set j 0} {$j < $n} {incr j} {
+      # HOLD-OUT-GROUP: cell j sits (n-1-j) steps further into the block than the output buffer, so a wide bus does not pile up in the edge row
+      if {$hp_out} { set xy [list [expr {[lindex $hp_xy 0] + [lindex $hp_dir 0] * ($n - 1 - $j)}] [expr {[lindex $hp_xy 1] + [lindex $hp_dir 1] * ($n - 1 - $j)}]] }
       insert_buffer -buffer_cell $cell -load_pins [list $pin] -location $xy -buffer_name hold_pad_${tag}_${k}_$j
       incr tot
     }
