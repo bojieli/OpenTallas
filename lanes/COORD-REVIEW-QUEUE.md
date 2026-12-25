@@ -85105,3 +85105,13 @@ intel3: ok
 - 2026-12-25 09:05 PST HOST-REPORT 2026-12-25 09:05 | tolera L122.31/112 units0 free89G | loved- L62.24/96 units16 free131G | outgoi L78.83/96 units28 free81G | renewe L57.32/96 units13 free66G | civil- L132.98/96 units54 free128G | mighty L141.85/96 units39 free268G | exact- L96.47/96 units30 free84G | helped L156.01/112 units23 free98G | HOST-CAPS ok (0 owned caps) | TOOL-COPY ok
 - 2026-12-25 09:06 PST DONE 09:06 hourly: 659 any / 503 current (+0 / +0 vs 01:06). VIS-COVERAGE: 413/520 types with a verdict (79%); PROBE-PASS 12 [-> COORD] commit rc=0. cur/any delta shown vs previous hour.
 - 2026-12-25 09:07 PST FLEET hourly host table (threads running/cap, free threads, load, avail mem):  Launch unpinned or on the hosts with free threads (epyc13, epyc8, epyc10) first.
+- 2026-12-25 09:07 PST FLEET HOSTS TABLE 2026-12-25 09:07 PST (thread cap = the per-host cap ot-fairshare enforces, shown in FAIRSHARE-STATUS; load vs hw threads):
+  host | MemAvail GB / total | scratch2 free GB | load1 / hw threads | job threads / fairshare cap | alert
+  epyc7 | 617 / 1007 | 125 | 76.04 / 96 | ? / ? | -
+  epyc8 | 363 / 1007 | 76 | 83.14 / 96 | ? / ? | -
+  epyc9 | 775 / 1007 | 62 | 60.23 / 96 | ? / ? | -
+  epyc10 | 175 / 1007 | 127 | 144.02 / 96 | ? / ? | -
+  epyc13 | 424 / 1007 | 263 | 156.28 / 96 | ? / ? | -
+  epyc14 | 649 / 1007 | 85 | 94.40 / 96 | ? / ? | -
+  intel3 | 588 / 1007 | 96 | 161.97 / 112 | ? / ? | -
+  intel2 | 582 / 1007 | 87 | 132.59 / 112 | ? / ? | -
