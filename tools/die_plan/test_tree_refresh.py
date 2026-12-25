@@ -108,7 +108,9 @@ def test_a_built_block_keeps_its_names_and_only_gets_checked():
     ch, bad = R.refresh(t, tree(NEW), 300, 155, BUS, own=True)
     lc = t["clock"]["landing_contract"]
     assert lc["collector_children"][0]["node"] == "rst_n_t1" and lc["collector_root_node"] == "rst_n_t1" and t["reset"] == row()["reset"]
-    assert bad == ["s: rst_n_t0 is over reach in the built tree"]
+    assert bad == []                                         # rst_n_t0 is far from the pin of s: right, its registers stand at the pin
+    t["clock"]["landing_contract"]["collector_local_sources"][0]["node"] = "rst_n_t99"
+    assert R.refresh(t, tree(NEW), 300, 155, BUS, own=True)[1] == ["s: rst_n_t99 is no relay in the built tree"]
 
 
 def test_command_writes_only_named_types_and_nothing_on_a_stop(tmp_path, monkeypatch, capsys):
@@ -196,7 +198,7 @@ def test_findings_for_the_bind_stale_tree_and_wrong_output_number(tmp_path, monk
 
     def solve(P, t):
         x = tree(NEW)
-        x["outs"] = [["rst_o_0", *asked["xy"]]]
+        x["outs"] = [list(asked["xy"])]                      # the solver's form: [x, y]
         return x
     for n, m in dict(schema=dict(Plan=lambda raw, path: raw, tap_grid=lambda P, t: PINS), reset_tree=dict(for_type=solve, _taps=lambda P, t: PINS)).items():
         monkeypatch.setitem(sys.modules, n, types.SimpleNamespace(**m))

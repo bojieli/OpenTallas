@@ -100,7 +100,7 @@ def stale(t, solved, reach_um):
     off = [q for q in a if q not in b or key(a[q]) != key(b[q]) or dist(a[q]["xy"], b[q]["xy"]) > 0.05]
     if off or len(a) != len(b):
         bad.append(f"STALE {len(off)} of {len(a)} stored relays are not the solved ones, solved {len(b)}")
-    was, now = ([(float(x), float(y)) for _, x, y in T.get("outs") or []] for T in (pub, solved))
+    was, now = ([(float(o[-2]), float(o[-1])) for o in T.get("outs") or []] for T in (pub, solved))
     lost, new = ([p for p in A if all(dist(p, q) > 1 for q in B)] for A, B in ((was, now), (now, was)))
     if lost or new:                                              # not the row: the die asks for other reset outputs of this type
         bad.insert(0, f"RESET-OUTPUT stored tree has reset outputs at {lost or 'no other place'}, this plan asks for {new or 'none there'}: "
@@ -183,8 +183,8 @@ def refresh(t, tree, reach_um, relay_reach, bus_xy, own=False):
         xy = {r["q"]: r["xy"] for r in tree["relays"]}
         for s in (lc.get("collector_children") or []) + (lc.get("collector_local_sources") or []):
             n, p = s.get("node") or f"rst_n_t{s.get('tap', 0)}", status_pins(s)
-            if p and (n not in xy or max(dist(xy[n], q) for q in p) > reach_um):
-                bad.append(f"{s.get('name') or s.get('part')}: {n} is {'no relay' if n not in xy else 'over reach'} in the built tree")
+            if p and n not in xy:                               # no distance here: the collector's own registers stand at the pin, not at this relay
+                bad.append(f"{s.get('name') or s.get('part')}: {n} is no relay in the built tree")
         return ch, bad
     seats = reseat(t, tree, relay_reach)
     if seats:
