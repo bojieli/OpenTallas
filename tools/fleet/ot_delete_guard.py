@@ -2537,6 +2537,55 @@ def load_archived(path=None, now=None):
         return None, "archived_dbs.txt unreadable: %s" % (getattr(e, "strerror", None) or e)
 
 
+HELD_MAX_AGE_H = 3.0      # a fleet copy proven to be on hold longer ago than this no longer counts
+
+
+def trials_only(path=None, now=None):
+    """FLEET 12-25: {sha: [(host, path)]} of the databases whose verified archive copy lies only in the trials archive (source 'agidock-trials'), with the fleet
+    copies of the same bytes that were proven to be on hold without an end date (rows 'held', path = /<host>:<path>).  {} for a list load_archived() does not trust."""
+    now = time.time() if now is None else now
+    if load_archived(path, now)[0] is None:
+        return {}
+    trials, held = {}, []
+    try:
+        with open(path or ARCHIVED_LIST) as f:
+            f.readline()
+            for ln in f:
+                a = ln.rstrip("\n").split("\t")
+                if len(a) != 5 or not re.fullmatch(r"[0-9a-f]{64}", a[0]) or not a[4].isdigit() or a[1] not in ("agidock-trials", "held"):
+                    continue
+                age = now - int(a[4])
+                if a[1] == "agidock-trials" and -600 <= age <= ARCHIVED_MAX_AGE_H * 3600:
+                    trials[a[0]] = []
+                m = re.fullmatch(r"/([\w.-]+):(/.+)", a[2])
+                if a[1] == "held" and m and -600 <= age <= HELD_MAX_AGE_H * 3600:
+                    held.append((a[0], m.group(1), m.group(2)))
+    except (OSError, UnicodeDecodeError):
+        return {}
+    for s_, host, p in held:
+        if s_ in trials:
+            trials[s_].append((host, p))
+    return trials
+
+
+def other_held_copy(copies, target, p):
+    """a proven held copy that survives the deletion of `target` (which contains the file p), or None: on another host, or here neither p itself (by path or
+    inode) nor anything below the target"""
+    here, top = os.uname().nodename, os.path.realpath(target)
+    for host, q in copies:
+        if host != here:
+            return "%s:%s" % (host, q)
+        try:
+            if os.path.samefile(q, p):
+                continue
+        except OSError:
+            continue                                  # gone, or not readable: it proves nothing
+        rq = os.path.realpath(q)
+        if rq != top and not rq.startswith(top + "/"):
+            return "%s:%s" % (host, q)
+    return None
+
+
 def archived_paths(sha, path=None, now=None):
     """-> [AGIdock paths] of `sha` in a list load_archived() trusts (header, age) with a row seen within ARCHIVED_MAX_AGE_H; [] otherwise"""
     now = time.time() if now is None else now
@@ -2637,7 +2686,7 @@ def counted_db_refusal(t, counted=None, archived=None, cache_path=None, alert_pa
     not VERIFIED (archived_dbs.txt, ARCHIVED-BYTES 12-16).  BLOCKING and FAIL-CLOSED: a missing / unparseable counted list refuses any *.odb (a stale
     parseable one is used, with an alert past LIST_WARN_AGE_H); an archived list that cannot be trusted (load_archived) releases nothing, so every counted
     database is refused, with an alert; a file that cannot be read or hashed within the per-delete byte bound (warm the cache: counted_dbs.py --warm) is
-    refused; the counted list header's off / warn values (0, 2) no longer weaken the rule, and there is no environment override: the only release is the
+    refused; a copy in the trials archive only releases a file while another fleet copy of the same bytes is on hold (trials_only); the counted list header's off / warn values (0, 2) no longer weaken the rule, and there is no environment override: the only release is the
     same sha in a trusted archived_dbs.txt."""
     if not os.path.lexists(t) or os.path.islink(t):
         return None
@@ -2654,9 +2703,10 @@ def counted_db_refusal(t, counted=None, archived=None, cache_path=None, alert_pa
         counted = c
         if now - built > LIST_WARN_AGE_H * 3600:
             guard_alert("counted-db guard: counted_dbs.txt is %.1f h old (> %g h); still used, matching shas refused" % ((now - built) / 3600, LIST_WARN_AGE_H), alert_path)
-    untrusted = ""
+    untrusted, trials = "", {}
     if archived is None:
         archived, why = load_archived(now=now)
+        trials = trials_only(now=now)
         if archived is None:
             guard_alert("counted-db guard FAIL-CLOSED: %s; no counted database is released" % why, alert_path)
             archived, untrusted = set(), "; archive list untrusted, nothing released: " + why
@@ -2688,6 +2738,12 @@ def counted_db_refusal(t, counted=None, archived=None, cache_path=None, alert_pa
             continue
         except OSError:
             hit = "counted-db guard cannot read database %s (fail closed): %s" % (f, p)
+            break
+        if sh in pending and trials.get(sh) and other_held_copy(trials[sh], t, p):
+            continue                                  # archived in the trials archive only, and another fleet copy stays on hold
+        if sh in pending and sh in trials:
+            hit = ("counted unit %s database %s (sha256 %s) is archived in the trials archive only, and no OTHER fleet copy is proven to be on hold without an end date: %s"
+                   % (pending[sh] or "?", f, sh[:12], p))
             break
         if sh in pending:
             hit = "counted unit %s database %s (sha256 %s) is not archived (no verified archive copy in archived_dbs.txt%s): %s" % (pending[sh] or "?", f, sh[:12], untrusted, p)
