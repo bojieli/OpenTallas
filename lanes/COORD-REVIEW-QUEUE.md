@@ -83840,3 +83840,12 @@ intel3: ok
 - 2026-12-25 03:50 PST DISK-WARN epyc8 /srv/opentallas-scratch2: only 133 GB free (warning steps 150/100/75 GB, alert floor 50 GB) (cron disk_rate.py; read-only)
 - 2026-12-25 03:51 PST DISK-WARN epyc13 /srv/opentallas-scratch: only 150 GB free (warning steps 150/100/75 GB, alert floor 50 GB) (cron disk_rate.py; read-only)
 - 2026-12-25 03:51 PST DIED [hub-coord] ot-run oth-ubuntu-3490196-1798199474 on tolerant-swine: rc=1 after 18 s, ended 03:51:26, log /srv/opentallas-scratch2/claude/hub-coord/lanes/evidence/OPEN-BOARD/S81-COL-1225/run/one_col_h9_r1__t1__cl49d7a23e__pv36da905c.log, cmd: --mem 14 --threads 1 --disk 3 --dir /srv/opentallas-scratch2/claude/S81-COL-WAVE/w/col_h9_r1__t1__cl49d7a23e__pv36da905c --hosts epyc9 -- en | class=SETUP cause=cp: cannot create regular file '/srv/opentallas-scratch2/claude/S81-COL-WAVE/w/col_h9_r1__t1__cl49d7a23e__pv36
+- OPS-LANE 03:52 PST trend: intel3 scratch2 161615 MB.
+- 2026-12-25 03:52 PST STATE [NOPROG-FIX-1115 -> COORD] NOPROG hourly 2026-12-25 03:52 PST: 219 running jobs, PROGRESSING 209, PLATEAU 0, SLOW 3, NO-PROGRESS 7, PAUSED 0 (this table is advisory; the separate noprog.timer watchdog (noprog_watchdog.py) PAUSES NO-PROGRESS jobs (fairshare hold of the exact unit; not a stop or kill), except that a standalone LEC container (no ot-heavy scope) is still docker-stopped, per-host log ~/.local/state/noprog/actions.jsonl); table lanes/NOPROG.tsv
+  NO-PROGRESS epyc9 signoff_prep via_access.run stage 14.4 h job 14.4 h: no new meaningful log line for 14.4 h; last: Components of this program may be licensed under more restrictive licenses which must be honored.
+  NO-PROGRESS epyc13 odb otrun stage 10.7 h job 10.7 h: no new meaningful log line for 10.7 h; last: ot-heavy: admitted on mighty-parakeet as oth-ubuntu-662710-1798160958 after 1 s
+  NO-PROGRESS epyc9 srv out stage 9.0 h job 9.0 h: no new meaningful log line for 8.9 h; last: FPGATE pins 21321 coinciding 0
+  NO-PROGRESS epyc9 1217 f_lk_phase.eq_ok stage 7.4 h job 7.4 h: no new meaningful log line for 7.4 h; last: [induction step 18] Solving problem with 33599 variables and 103424 clauses..
+  NO-PROGRESS epyc13 plan_V3A1_c5_v3 - stage 0.0 h job 81.3 h: no stage log, cpu idle 0.0 cores, job 81.3 h (hung)
+  NO-PROGRESS epyc14 v3a3_rt - stage 0.0 h job 80.6 h: no stage log, cpu idle 0.0 cores, job 80.6 h (hung)
+  NO-PROGRESS intel3 v3a2_plan - stage 0.0 h job 81.3 h: no stage log, cpu idle 0.0 cores, job 81.3 h (hung)
