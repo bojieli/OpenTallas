@@ -297,11 +297,20 @@ def unknown_setup(tt_endpoints_tsv, rows):
     return [pin for pin, _n in rows if pin not in have]
 
 
+def lowest_setup(rows):
+    """{endpoint: lowest TT setup slack}.  ep_tt.tsv has one row per endpoint AND path group (12-25, sle_hc2 pv0d63d22b: 262.91 and 693.55 for one pin);
+    a plain dict kept the last row, the best one, and a pad could take room that the endpoint does not have"""
+    out = {}
+    for pin, v in rows:
+        out[pin] = min(v, out.get(pin, v))
+    return out
+
+
 def supplied_room(tt_endpoints_tsv, rows, min_room_ps, hb4_tt_ps):
     """setup-room violations of a supplied table, judged on the TT dump of EVERY endpoint (port-start ends have no FF-negative row)"""
     tt = [(p, v) for p, v in _ep_rows(Path(tt_endpoints_tsv), 2) if len(p) == 2]
     k = ep_scale([v for _p, v in tt])
-    setup = {p[0]: v * k for p, v in tt}
+    setup = lowest_setup((p[0], v * k) for p, v in tt)
     out = []
     for pin, n in rows:
         if pin.startswith("out:"):
@@ -497,7 +506,7 @@ def _ep_rows(path, nfield):
 def merge_endpoints(dump, out_tsv):
     ttr = [(p, v) for p, v in _ep_rows(dump / "tt" / "ep_tt.tsv", 2) if len(p) == 2]
     k = ep_scale([v for _p, v in ttr])
-    tt = {p[0]: v * k for p, v in ttr}
+    tt = lowest_setup((p[0], v * k) for p, v in ttr)
     rows = ["endpoint\tstartpoint\tstart_kind\tend_kind\tff_hold_slack_ps\ttt_setup_slack_ps"]
     n = 0
     ffr = _ep_rows(dump / "ff" / "ep_ff.tsv", 5)
