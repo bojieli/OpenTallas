@@ -84543,3 +84543,4 @@ intel3: ok
 - OPS-LANE 06:23 PST trend: intel3 scratch2 163561 MB.
 - 2026-12-25 06:23 PST FLEET ALERT epyc8 scratch2 free 148 GB (under 150). Nothing is paused (no pause mechanism): nothing (pause mechanism removed, OWNER 12-13; this line only reports). Other large out-of-scope writers need your OK: tell me which.
 - 2026-12-25 06:23 PST FLEET-FIX [FLEET-FIX -> COORD] epyc10 watch 14:23Z: MemAvailable 633 GB; containers HEAD merged DRC 0.0 GB (declared 120), pvec137455 0.0 GB (declared 64, class peak 195). No new job over 32 GB on epyc10 (COORD).
+- 2026-12-25 06:24 PST DIED [KV-PC-ROWS] ot-run oth-ubuntu-64850-1798206849 on loved-redfish: rc=9 after 1822 s, ended 14:24:25, log /srv/opentallas-scratch2/claude/KV-PC-ROWS/bind/n6.otrun, cmd: --mem 64 --hosts epyc7 --dir /srv/opentallas-scratch2/claude/KV-PC-ROWS/tree3 -- bash /srv/opentallas-scratch2/claude/KV-PC-ROWS/v2/run_n6.s | class=DESIGN-FAIL cause=BIND_RC 0
