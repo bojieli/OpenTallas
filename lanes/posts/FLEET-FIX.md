@@ -5181,3 +5181,14 @@
   - 05:15Z epyc9 marker NEXT_ITERATION.json S81-LEAF-CLS/ot_s81sl_leaf__t39__b51e97e8ba44/kit lane=S81-* | }
   - 05:15Z epyc9 marker FAIL_route S81-LEAF-CLS/ot_s81sl_leaf__t39__b51e97e8ba44/kit/m9_before_pinfix lane=S81-* | FAIL_route make exit 21 (see run_route.log)
   - 05:24Z intel2 marker NEXT_ITERATION.json S81-LEAF-CLS/svc_hi_dsdv_svc_rs__t1_rs__a7a7a8716e/kit lane=M11-SVC-HI | }
+- 2026-12-24 21:35 PST FLEET-FIX HOST TABLE 05:35Z (from ot-run --status; read before submitting: existing lane folders only on DRAINING hosts; no kits/binds/routes on intel2 until its scratch2 > 200 GB)
+  | host | admits memory | waiters | scratch2 | new folders |
+  |---|---|---|---|---|
+  | intel2 | 363 GB | 0 | 206 GB free | new folders ok |
+  | epyc7 | 389 GB | 0 | 213 GB free | new folders ok |
+  | epyc8 | 322 GB | 0 | 247 GB free | new folders ok |
+  | epyc9 | 404 GB | 0 | 161 GB free | new folders ok |
+  | epyc10 | 318 GB | 0 | 154 GB free | new folders ok |
+  | epyc13 | 608 GB | 0 | 144 GB free | new folders ok |
+  | epyc14 | 370 GB | 0 | 327 GB free | new folders ok |
+  | intel3 | 272 GB | 0 | 109 GB free | new job folders REFUSED (DRAINING) |

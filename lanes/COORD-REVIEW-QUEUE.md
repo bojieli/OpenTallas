@@ -106406,3 +106406,14 @@ intel3: ok
 - OPS-LANE 21:35 PST trend: intel3 scratch2 112059 MB.
 - 2026-12-24 21:35 PST AUTO-EXPORT qwen_compute/dp_sle_st_b_v1__pvc5a85fd4__pv38472fb8 (scan epyc14:/srv/opentallas-scratch2/claude/SIGN-QC-SLE/hyb_pv38_NFC/so_NFC_hyb_rcx/signoff.json) ARCHIVED-STREAM qwen_compute/dp_sle_st_b_v1__pvc5a85fd4__pv38472fb8__ax_aac44602c5__r9bf1d06da7 (full record both stores), ODB sha aac44602c526, record 9bf1d06da7f6, TT 41.8 FF -121.7 (hold, input-port starts only; internal >= 0), INDEX rows on both
   AUTO-EXPORT s81/svc_hi_dsdv_svc_pvso_entry__t2_rs (scan epyc14:/srv/opentallas-scratch2/claude/M11-SVC-HI/dpl/nr34_pvso_t2_rs/stage1_1100/signoff.json) ARCHIVED-STREAM s81/svc_hi_dsdv_svc_pvso_entry__t2_rs__ax_6b205ef77a (full record both stores), ODB sha 6b205ef77aee, record d0b816346c89, TT None FF None, INDEX rows on both
+- 2026-12-24 21:35 PST FLEET-FIX HOST TABLE 05:35Z (from ot-run --status; read before submitting: existing lane folders only on DRAINING hosts; no kits/binds/routes on intel2 until its scratch2 > 200 GB)
+  | host | admits memory | waiters | scratch2 | new folders |
+  |---|---|---|---|---|
+  | intel2 | 363 GB | 0 | 206 GB free | new folders ok |
+  | epyc7 | 389 GB | 0 | 213 GB free | new folders ok |
+  | epyc8 | 322 GB | 0 | 247 GB free | new folders ok |
+  | epyc9 | 404 GB | 0 | 161 GB free | new folders ok |
+  | epyc10 | 318 GB | 0 | 154 GB free | new folders ok |
+  | epyc13 | 608 GB | 0 | 144 GB free | new folders ok |
+  | epyc14 | 370 GB | 0 | 327 GB free | new folders ok |
+  | intel3 | 272 GB | 0 | 109 GB free | new job folders REFUSED (DRAINING) |
