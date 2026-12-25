@@ -105308,3 +105308,5 @@ intel3: ok
 - 2026-12-24 17:47 PST RENDER [SMELL-WATCH -> QC-SLW-PROOF; cc COORD] 1 checkpoint render(s) started: slw_st_a_v2 GRT on epyc9: epyc9:/srv/opentallas-scratch2/claude/QC-SLW-PROOF/f43rb5run1/gen/slw_st_a_v2__clf4365a62/vis_review/grt-1224-1745PST (floorplan.png, density.png, SMELL.txt with the GRT per-layer overflow, written when the job ends; render.log there). Launch your own Fable/Opus review (OWNER 04:5x: self-launched, no central queue; lanes/VIS-QUEUE.tsv is a log). Not in the existing tool: congestion heatmap; the post-place kit (post_place_review.py) adds RUDY, flight lines, macro/PG overlay.
 - OPS-LANE 17:48 PST trend: intel3 scratch2 165911 MB.
 - 2026-12-24 17:49 PST FLEET hourly rt/current promotion: 047bd0987a30 -> 3ef3954f1d6b (rc 4); lanes that asked: STACK-TOOLS (9b4e183fc539), TOOL-CHECKS, KV-AREA-HUB
+- 2026-12-24 17:50 PST FLEET epyc8 disk 17:50 PST: 98% used, 179 GB free (posted on change only: bucket or >=15 GB step; last 195 GB): below 200 GB (advisory only: disk is not an admission limit, owner 12-13; nothing is stopped by this line)
+- 2026-12-24 17:50 PST FLEET epyc14 scratch2 free 128 GB (< 150): fleet floor alarm

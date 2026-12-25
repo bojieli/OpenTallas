@@ -11150,3 +11150,5 @@
 - 2026-12-24 17:40 PST FLEET epyc13 hourly: dockerd D-state 1 of 220 threads; io PSI avg10=26.09 avg60=26.85; load 139.55
 - 2026-12-24 17:43 PST FLEET load table: 2026-12-25T01:43:46Z | intel2 128.12/112 391GB MemAvailable, disk 96% used | epyc7 120.43/96 290GB MemAvailable, disk 97% used | epyc8 83.81/96 236GB MemAvailable, disk 98% used | epyc9 98.34/96 203GB MemAvailable, disk 96% used | epyc10 113.99/96 173GB MemAvailable, disk 96% used | epyc13 134.40/96 303GB MemAvailable, disk 98% used | epyc14 69.38/96 395GB MemAvailable, disk 99% used | intel3 186.93/112 147GB MemAvailable, disk 96% used
 - 2026-12-24 17:49 PST FLEET hourly rt/current promotion: 047bd0987a30 -> 3ef3954f1d6b (rc 4); lanes that asked: STACK-TOOLS (9b4e183fc539), TOOL-CHECKS, KV-AREA-HUB
+- 2026-12-24 17:50 PST FLEET epyc8 disk 17:50 PST: 98% used, 179 GB free (posted on change only: bucket or >=15 GB step; last 195 GB): below 200 GB (advisory only: disk is not an admission limit, owner 12-13; nothing is stopped by this line)
+- 2026-12-24 17:50 PST FLEET epyc14 scratch2 free 128 GB (< 150): fleet floor alarm
