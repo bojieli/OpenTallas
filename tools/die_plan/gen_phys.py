@@ -2287,7 +2287,7 @@ def io_tcl(P, tn, pins):
     for ip in IR.type_ports(t):
         x, y = ip["xy_um"]
         lines.append(f"place_pin -pin_name {{{ip['name']}}} -layer {ip['layer']} -location {{{x:.4f} {y:.4f}}} "
-                     "-pin_size {0.0480 0.4800}   ;# native infrastructure via-field, die-timed")
+                     f"-pin_size {{{LAYER_W.get(ip['layer'], 0.04):.4f} 0.4800}}   ;# native infrastructure via-field, die-timed")
     top = P.layer_budget["partition_signal_max"]
     for name, x, y in tap_pins(P, tn):
         lines.append(f"place_pin -pin_name {name} -layer {top} -location {{{x:.4f} {y:.4f}}} "
@@ -2306,7 +2306,7 @@ def io_tcl(P, tn, pins):
         lines.append(LC.io_tcl(P, tn).rstrip())
     for name, i, ln, x, y in signal_pad_sites(P, tn):
         lines.append(f"place_pin -pin_name {{{name}[{i}]}} -layer {ln} -location {{{x:.4f} {y:.4f}}} "
-                     "-pin_size {0.0480 0.4800}   ;# declared digital package signal pad")
+                     f"-pin_size {{{LAYER_W.get(ln, 0.04):.4f} 0.4800}}   ;# declared digital package signal pad")
     import pad_clock as PC
     if t.get('clock', {}).get('pad_clock') is not None:
         lines.append(PC.io_tcl(P, tn).rstrip())
@@ -14322,7 +14322,7 @@ def write_phys(raw, out, rtl_root=None, types=None, util=0.5, proof=False, kit_r
             _kj = Path(kit_rtl[tn]).with_name("kit_rtl.json")
             _dnc = json.loads(_kj.read_text()).get("do_not_count") if _kj.is_file() else None
             if _dnc:
-                S.mark_do_not_count(kits[-1], "torn svc words were not stopped (trial bind)", _dnc.get("findings") or [])
+                S.mark_do_not_count(kits[-1], f"the bind is marked DO_NOT_COUNT ({_dnc.get('flag')})", _dnc.get("findings") or [])
         if overlay_receipt:
             (Path(kits[-1]) / "type_overlay.json").write_text(json.dumps(overlay_receipt, indent=1, sort_keys=True) + "\n")
         if tn in macro_paths:

@@ -14,6 +14,8 @@ import re
 import shutil
 from pathlib import Path
 
+import pin_width as PW
+
 
 def _common_flow_file(name, repo):
     """physical/common_flow/<name> of checkout `repo`, from git HEAD in a sparse checkout without it
@@ -1038,7 +1040,7 @@ def emit_tcl(sl, kd=None):
     clock_ft = clock_feedthrough_ports(plan["arcs"])
     for p in plan["ports"]:
         x, y = p["xy_um"]
-        shape = " {0.048 0.48}" if p["name"] in clock_ft else ""
+        shape = " {%g %g}" % PW.CLOCK_ENTRY_SIZE if p["name"] in clock_ft else ""
         lines.append(f"ot_ci_port {word(p['name'])} {p['direction']} {x:g} {y:g}{shape}")
     for c in plan["cells"]:
         if c["name"] in late_cells:

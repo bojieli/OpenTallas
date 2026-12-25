@@ -1824,7 +1824,7 @@ class Landings:
                         raise LandingError(f"count-aligned landing: {pn} relay role {c} != relay({org}, {rst_n})")
                     role = ("relay", org, rst_n)
                 elif rg["parent"] is None:
-                    role = ("root", int(ca.get("root_settle_cycles", 64)))
+                    role = ("root", self._root_settle(ca))
                 elif self.tstart and rg["tree_port"] in self.tstart["ports"]:
                     sp = self.tstart["ports"][rg["tree_port"]]
                     if sp["dst_part"] != pn or sp["src"] != rg["parent"]:
@@ -1873,7 +1873,7 @@ class Landings:
                         raise LandingError(f"clock landing {tn}: role strap needs relay copies with one stage count and "
                                            f"origin copies (relay {sorted(rel_roles)}, origins {len(org_roles)})")
                     if o["form"] == "strap":
-                        org_role = ("strap", tuple(o["tree_buses"]), o["padw"], int(self.ca.get("root_settle_cycles", 64)),
+                        org_role = ("strap", tuple(o["tree_buses"]), o["padw"], self._root_settle(self.ca),
                                     bool(o["root"]))
                     elif len({r for r in org_roles}) == 1:
                         org_role = org_roles[0]
@@ -1882,11 +1882,19 @@ class Landings:
                     role = ("rolestrap", org_role, next(iter(rel_roles))[-1])
                     out[tn]["relay_tx"] = any(self.ca_part_cat[q]["relay_tx"] for q in pns)
                 elif role[0] != "relay" and o["form"] == "strap":
-                    role = ("strap", tuple(o["tree_buses"]), o["padw"], int(self.ca.get("root_settle_cycles", 64)),
+                    role = ("strap", tuple(o["tree_buses"]), o["padw"], self._root_settle(self.ca),
                             bool(o["root"]))
                 out[tn] = dict(rings={b: dict(K=None, depth=v["depth"], kw=v["kw"]) for b, v in st["buses"].items()},
                                role=role, relay_tx=out[tn]["relay_tx"], straps=dict(st["straps"]))
         return out
+
+    def _root_settle(self, ca):
+        """root SETTLE of the bind table; a die in root_settle.REQUIRED never falls back to 64"""
+        import root_settle as RS
+        try:
+            return RS.resolve(ca.get("root_settle_cycles"), RS.die_of(self.plan), 64, "clock landing table")
+        except RS.RootSettleMissing as exc:
+            raise LandingError(str(exc)) from None
 
     def _start_pins(self, plan):
         return start_pins(plan, self.ca)

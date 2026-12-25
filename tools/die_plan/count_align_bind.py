@@ -946,7 +946,7 @@ def main(argv=None):
     ap.add_argument("--samples", type=int, default=2000)
     ap.add_argument("--table")
     ap.add_argument("--table-out")
-    ap.add_argument("--root-settle", type=int, default=64)
+    ap.add_argument("--root-settle", type=int, default=None, help="root counter SETTLE cycles (default 64; required for --table when --plan-die is S81)")
     ap.add_argument("--parts", choices=("auto", "region", "table", "ocv"), default="auto",
                     help="count frames: region = one origin per region; table / ocv = per partition with intra-region "
                          "start relays (DIE-KV-3/CAORIGIN), endpoints from the regions table / the OCV rows' "
@@ -963,6 +963,11 @@ def main(argv=None):
     a = ap.parse_args(argv)
     mpol = CAP.apply_sta_margin_policy(a)      # OWNER 12.24b, before any check that reads a margin flag
     CAP.check_start_tree_args(a, ap.error)
+    import root_settle as RS
+    try:
+        a.root_settle = RS.resolve(a.root_settle, RS.die_of(json.load(open(a.plan_die))) if a.table and a.plan_die else None, 64, "--root-settle")
+    except RS.RootSettleMissing as exc:
+        ap.error(str(exc))
     if a.start_tree == "clock" and not a.from_ocv:
         ap.error("--start-tree clock plans in-process: needs --from-ocv (a plan JSON carries its own start tree)")
     sel = load_select(a.select) if a.select else None
