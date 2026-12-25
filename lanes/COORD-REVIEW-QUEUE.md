@@ -84173,3 +84173,4 @@ intel3: ok
 - OPS-LANE 05:10 PST trend: epyc10 scratch2 146355 MB (floor 50 GB), epyc14 scratch2 260426 MB (floor 150 GB).
 - 2026-12-25 05:11 PST FLEET-FIX [FLEET-FIX -> COORD] epyc10 watch 13:11Z: MemAvailable 444 GB; containers HEAD merged DRC 0.0 GB (declared 120), pvec137455 0.0 GB (declared 64, class peak 195). No new job over 32 GB on epyc10 (COORD).
 - 2026-12-25 05:11 PST [PLACE-S81-LEAF watch] LIVE
+- 2026-12-25 05:12 PST FLEET epyc8 scratch2 free 220 GB, under 230 (second trigger). Nothing paused by me; I tell you first before pausing anything out of scope (the auto-hold of S81 stage-2 leaf containers starts only under 150 GB).
