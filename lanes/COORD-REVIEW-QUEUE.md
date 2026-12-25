@@ -106264,3 +106264,4 @@ intel3: ok
 - OPS-LANE 20:58 PST trend: epyc10 scratch2 166371 MB (floor 50 GB), epyc14 scratch2 352292 MB (floor 150 GB).
 - OPS-LANE 21:00 PST trend: intel3 scratch2 129719 MB.
 - 2026-12-24 21:00 PST RENDER [SMELL-WATCH -> QC-TRIM-4; cc COORD] 1 checkpoint render(s) started: slw_fe_v1 GRT on epyc9: epyc9:/srv/opentallas-scratch2/claude/QC-TRIM-4/rebuild_cl08d_tap/gen/slw_fe_v1__clfe325744__cl08d14f0d/vis_review/grt-1224-2100PST (floorplan.png, density.png, SMELL.txt with the GRT per-layer overflow, written when the job ends; render.log there). Launch your own Fable/Opus review (OWNER 04:5x: self-launched, no central queue; lanes/VIS-QUEUE.tsv is a log). Not in the existing tool: congestion heatmap; the post-place kit (post_place_review.py) adds RUDY, flight lines, macro/PG overlay.
+- 21:01 DIE-QC epyc14 scratch2 free 343 GB, falling -267 GB/h, floor ETA n/a (not falling) h; exported 2004 tiles, region.odb deleted 1164
