@@ -15,13 +15,13 @@ F=rtl/dsrom_sys/s81_dv/ot_s81dv_norm.sv; SRC="$(tr '\n' ' ' < physical/hbm_norm_
 MACV=physical/asap7_memory_macros_v2/ot_sram_1r1w_128x256_m1_r2c2/ot_sram_1r1w_128x256_m1_r2c2.v
 sha=$(sha256sum $F | cut -c1-12)
 lib(){  # name top files+options : one library, built once per source sha
-  local n=$1 top=$2 d=$XLIB/$1.$sha; shift 2; exec 9> $d.lock; flock 9; [ -f $d/lib$n.a ] && [ -f $d.ok ] && return 0   # one builder a library
+  local n=$1 top=$2 d=$XLIB/$1.$sha; shift 2; exec 9> $d.lock; flock 9; [ -f $d/lib$n.a ] && [ -f $d.ok ] && { exec 9>&-; return 0; }   # one builder a library, lock free again before the runs
   $V --cc --lib-create $n --prefix V$n --top-module $top -O1 -Wno-fatal -Wno-WIDTH -Wno-TIMESCALEMOD -Mdir $d "$@" --output-split 5000 \
     --output-split-cfuncs 500 > $d.log 2>&1 && make -C $d -f V$n.mk -j$J lib$n.a OPT_FAST=-O1 OPT_SLOW=-O0 OPT_GLOBAL=-O1 >> $d.log 2>&1 || {
-    echo "BUILD_FAILED $n"; grep "%Error\|error:" $d.log | head -5; return 1; }; touch $d.ok; }
+    echo "BUILD_FAILED $n"; grep "%Error\|error:" $d.log | head -5; return 1; }; touch $d.ok; exec 9>&-; }
 # set B also with OT_S81DV_EOQ / OT_S81DV_ECQ when given as defines (dates of e_* move by one for each); OT_S81DV_XF_RLV<n>: rb_* and e_* n later;
 # digit F = that slice stays the architecture, MIX=1 checks values only; CAL=<16 digits> = the values the checks assume; ARCHF=<file> = source of the reference
-GE=""; case " $MUT " in *" OT_S81DV_EOQ "*) GE="$GE -GEQ=1";; esac; case " $MUT " in *" OT_S81DV_ECQ "*) GE="$GE -GCQ=1";; esac; r=$(echo "$MUT" | grep -oE "OT_S81DV_XF_RLV[1-8]" | tail -c 2); GE="$GE -GRV=${r:-0} -GMIX=${MIX:-0} -GCAL=64'h${CAL:-0}"
+GE=""; case " $MUT " in *" OT_S81DV_EOQ "*) GE="$GE -GEQ=1";; esac; case " $MUT " in *" OT_S81DV_ECQ "*) GE="$GE -GCQ=1";; esac; r=$(echo "$MUT" | grep -oE "OT_S81DV_XF_RLV[1-8]" | tail -c 2); r2=$r; GE="$GE -GRV=${r:-0} -GMIX=${MIX:-0} -GCAL=64'h${CAL:-0}"
 mt=$(echo $MUT | tr -d ' ' | sed 's/OT_S81DV_//g'); MD=""; for m in $MUT; do MD="$MD +define+$m"; done
 W=""; LD=""; use(){ W="$W $XLIB/$1.$sha/$1.sv"; LD="$LD $XLIB/$1.$sha/lib$1.a"; }
 [ -n "${REPLAY:-}" ] || { lib xf_grp ot_hbm_norm_grp -GG=64 -GD=5120 -GN=64 $SRC $MACV $F || exit 3; use xf_grp; }
@@ -33,4 +33,20 @@ $V --binary --timing -O1 -Wno-fatal -Wno-WIDTH -Wno-TIMESCALEMOD $DEF $MAP "-GDL
 sha256sum $F rtl/dsrom_sys/s81_dv/test/$T.sv > $O/shas
 rc=0; k=0; : > $O/runs.txt; IFS=, read -ra RUNS <<< "${*:-}"; [ ${#RUNS[@]} -gt 0 ] || RUNS=("")
 for r in "${RUNS[@]}"; do (cd $O/run && ../obj/V$T $r > ../run$k.log 2>&1); grep -h "^DVXFINDLV\|^PASS\|^FAIL\|^ARCH" $O/run$k.log | tr '\n' ' ' | tee -a $O/runs.txt; echo | tee -a $O/runs.txt
-  grep -q ^PASS $O/run$k.log || rc=1; k=$((k+1)); done; exit $rc
+  grep -q ^PASS $O/run$k.log || rc=1; echo "$r" > $O/run$k.arg; k=$((k+1)); done
+# ECQ delays the ENG data but not the go: B at go distance G + 1 must give exactly A's ENG events at distance G, dE later (all runs with +gapo, one line)
+case " $MUT " in *" OT_S81DV_ECQ "*) [ "${MIX:-0}" != 0 ] || python3 - $O $k ${CAL:-$DL} $(($(echo "$GE" | grep -c -- -GEQ=1) + 1 + ${r2:-0})) <<'P' | tee -a $O/runs.txt; [ ${PIPESTATUS[0]} = 0 ] || rc=1;;
+import re, sys
+o, n, dl, x = sys.argv[1], int(sys.argv[2]), sys.argv[3], int(sys.argv[4]); de = [0 if c in "fF" else int(c) - 1 + x for c in dl[::-1]]; runs = {}
+for k in range(n):
+    a = re.sub(r"\+gapo=\d+", "", open(f"{o}/run{k}.arg").read()).split(); g = re.search(r"gapo=(\d+)", open(f"{o}/run{k}.arg").read())
+    ev = [set(), set()]
+    for q, i, t, d in (l.split()[1:] for l in open(f"{o}/run{k}.log") if l.startswith("EP ")): ev[int(q)].add((int(i), int(t), d))
+    if g: runs[tuple(a), int(g.group(1))] = ev
+pairs = [(k, (k[0], k[1] + 1)) for k in runs if (k[0], k[1] + 1) in runs]
+if pairs:
+    bad = {b[1]: len({(i, t + de[i], d) for i, t, d in runs[a][0]} ^ runs[b][1]) for a, b in pairs}; bad = {g: v for g, v in bad.items() if v}
+    seen = len({len(runs[a][0]) for a, _ in pairs}); ok = not bad and seen > 1
+    print("ECQ_EXACT pairs", len(pairs), "different totals seen", seen, "events that differ at distance", bad, "PASS" if ok else "FAIL"); sys.exit(not ok)
+P
+esac; exit $rc

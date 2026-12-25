@@ -13,7 +13,9 @@ KEEP-MARKERS (12-25): a path with a .keep*, KEEP*, .ot-keep-until or .fork.json 
 marker's date and text.
 KEEP-DBS (12-25): a path that holds a database of COUNT's keep list, renamed or packed too, is SKIPPED by every way through this tool; only COUNT's written
 release lets it go (keep_dbs.py).  ot-delete --release PATH WHO REASON PATH names who released that path and why; it is logged, and does not count while a date
-in a marker still runs (keep_markers.py).  ot-delete --own-fork PATH RUN PATH is what row_gate says for a fork it made itself."""
+in a marker still runs (keep_markers.py).
+TEMP-COPY (12-25): D=$(ot-delete --temp-folder PARENT) makes a folder for the calling job's own copies; ot-delete --temp-copy-of SOURCE FILE removes a copy in it,
+a listed database too, when SOURCE (/path or HOST:/path) is another file with the same sha256 now (temp_copy.py).  ot-delete --own-fork PATH RUN PATH is what row_gate says for a fork it made itself."""
 import importlib.util, os, shutil, subprocess, sys
 
 HERE = os.path.dirname(os.path.realpath(__file__))
@@ -70,6 +72,13 @@ def load_keep_dbs():
     except ImportError as e:
         raise SystemExit("ot-delete: keep_dbs.py not found next to this tool (%s): nothing deleted" % e)
     return keep_dbs
+
+
+def load_temp_copy():
+    if HERE not in sys.path:
+        sys.path.insert(0, HERE)
+    import temp_copy
+    return temp_copy
 
 
 def take_releases(opts):
@@ -162,6 +171,22 @@ def main(argv, guard=None, rmtree=None, rootrm=None, root_ok=None):
         print(__doc__); return 0
     opts, rest = (argv[:argv.index("--")], argv[argv.index("--") + 1:]) if "--" in argv else (argv, [])
     opts = list(opts)
+    if opts[:1] == ["--temp-folder"]:                   # TEMP-COPY 12-25
+        if len(opts) != 2 or rest or not os.path.isdir(opts[1]):
+            print("ot-delete: --temp-folder takes one existing folder", file=sys.stderr); return 2
+        try:
+            print(load_temp_copy().make_folder(opts[1])); return 0
+        except ValueError as e:
+            print("ot-delete: --temp-folder: %s" % e, file=sys.stderr); return 2
+    if "--temp-copy-of" in opts:
+        dry = "--dry" in opts
+        a = [x for x in opts if x != "--dry"] + rest
+        if len(a) != 3 or a[0] != "--temp-copy-of" or any(not x or x.startswith("-") for x in a[1:]):
+            print("ot-delete: --temp-copy-of takes SOURCE FILE and combines with --dry only (nothing deleted)", file=sys.stderr); return 2
+        t = os.path.abspath(a[2])
+        why, _marks = load_markers().check(t)
+        ok, text = (False, why) if why else load_temp_copy().remove(a[1], t, guard or load_guard(), _caller(), dry)
+        print(text if ok else "SKIP %s: --temp-copy-of: %s" % (t, text)); return 0 if ok else 1
     releases, err = take_releases(opts)                 # KEEP-MARKERS 12-25
     if err:
         print("ot-delete: %s (nothing deleted)" % err, file=sys.stderr); return 2
@@ -259,6 +284,8 @@ def main(argv, guard=None, rmtree=None, rootrm=None, root_ok=None):
             reason = g.kit_consumer_refusal(t, fresh=True)      # a stage-2 holder that took its lock after refuse() (PR-REVIEW-276)
         if not reason and hasattr(g, "kit_live_refusal"):
             reason = g.kit_live_refusal(t, levels=g.EVID.get("kit_levels"))   # KIT-SCOPE: a consumer (or a kit marker) that appeared after refuse()
+        if not reason:
+            reason = load_keep_dbs().refusal(t, hosts={g.self_alias()} if hasattr(g, "self_alias") else ())    # a database that came in since refuse(); the hashes are cached
         if reason:
             print("SKIP %s: %s" % (t, reason))
         return bool(reason)

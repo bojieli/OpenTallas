@@ -11,6 +11,8 @@
 // +gapo=G sets the go distance 1 -> 2: a go on, just before and just after the ENG totals of a good job must drop the same ones as A.
 // ECQ delays the ENG data, not the go: a go that cuts off totals (gapo below the last total) cuts one cycle more of them than in A.  Those
 // differences, only in the first cycles after that go, are counted as cut; the go distance that keeps all 64 totals grows by one with ECQ.
+// One run alone can't tell which of them are right: xfin_dlv_bench.sh compares the EP lines (every e_* event after go 1) across runs: B at
+// distance G + 1 must give exactly A's events at G, dE later.
 // +crb=1 / +ce=1: the checks expect rb_* / e_* one cycle later than the RTL gives them (must FAIL).
 // +gap=G sets the go distance 2 -> 3, +gape=G 4 -> 5, so the new go can be placed on, just before and just after the old fault.
 // +define+XFIN_DLV_REPLAY: the group's 80 partials and golden rstd are replayed from np.mem (cycle after go, index, value; last line = rstd),
@@ -113,7 +115,8 @@ module tb_s81dv_xfin_dlv #(parameter [63:0] DLVS = 64'h2222222222222222, paramet
             fexp = flt[0][i]; for (q = 1; q <= fE; q = q + 1) fexp = fexp && hf[q][i];
             if (flt[1][i] !== fexp) begin fd = fd + 1; if (fd < 6 && cyc > 40) $display("FAULT DIFFERS slice %0d cycle %0d job %0d at go + %0d: %b", i, cyc, job, cyc - t0, flt[1][i]); end
             if (cyc < 40 || MIX != 0) begin shift = 0; cut = 0; fd = 0; end
-            if (job == 1 || job == 2) begin nea = nea + e_v[0][i]; neb = neb + e_v[1][i]; end
+            if (job == 1 || job == 2) begin nea = nea + e_v[0][i]; neb = neb + e_v[1][i];
+                if (CQ != 0) for (q = 0; q < 2; q = q + 1) if (e_v[q][i]) $display("EP %0d %0d %0d %h", q, i, cyc - T[1], ed[q][i]); end      // for the exact check across go distances
             if (rb_v[1][i] && job >= 0) begin nrb[job] = nrb[job] + 1;
 `ifdef XFIN_DLV_REPLAY
                 if ((job == 0 || job == 3) && rb_d[1][i] !== np[NV][31:0]) begin err = err + 1; if (err < 6) $display("RSTD MISMATCH job %0d slice %0d", job, i); end
