@@ -4,7 +4,7 @@
 OWNER rule 6: only a running process / container protects a path.  The current-wave source trees and the counted child views are read for seconds
 at a time by many jobs (binders, kit generation, the count), so between two readers nothing "uses" them and the hourly sweep removed them: the HEAD
 source snapshot on epyc8 at 16:10 and 17:13 PST (count read 0/13 pin tables), 41 counted views with no live copy.  This service is that running
-process: it keeps one open directory descriptor on every listed path that exists on this host.  ot_delete_guard sees the descriptor (/proc/<pid>/fd)
+process: it keeps one open descriptor on every listed path (a folder or one file) that exists on this host.  ot_delete_guard sees the descriptor (/proc/<pid>/fd)
 and refuses the directory, everything below it and every directory above it up to the lane.  Nothing else changes: no listing, marker, age or lease
 rule; stop the service (or drop a path from the list) and the next sweep deletes the path.
 
@@ -17,7 +17,7 @@ ot-delete then judges only real processes.  It never releases a paths.d line or 
 that the arm is dead; ot-delete still refuses a path a running process uses.
 List lines: an absolute path, optionally TAB reason; '#' comments.  The hub writes paths.d/wave.txt (fleet_live_sync.py, every 2 min); a lane that needs a
 shared input held across hosts adds its own file there (and removes it when done).  At most MAX_PATHS paths; only /srv/opentallas-scratch*/claude/<lane>/... paths."""
-import glob, json, os, re, resource, subprocess, sys, time
+import glob, json, os, re, resource, stat, subprocess, sys, time
 
 STATE = os.path.expanduser("~/.local/state/ot-input-holder")
 MAX_PATHS = 4000
@@ -46,6 +46,15 @@ def read_lists(d, dropped=None):
     return out
 
 
+def holdable(p):
+    """a folder or a regular file, never through a symlink (a line may name one database file: until 12-25 such a line held nothing and was only listed as absent)"""
+    try:
+        m = os.lstat(p).st_mode
+    except OSError:
+        return False
+    return stat.S_ISDIR(m) or stat.S_ISREG(m)
+
+
 def sync(held, want):
     """held {path: fd} is updated in place to match want {path: reason}; -> list of listed paths that do not exist here"""
     for p in [p for p in held if p not in want]:
@@ -57,7 +66,7 @@ def sync(held, want):
     for p in want:
         if p in held:
             try:
-                if os.fstat(held[p]).st_nlink > 0 and os.path.isdir(p) and os.path.samestat(os.fstat(held[p]), os.stat(p)):
+                if os.fstat(held[p]).st_nlink > 0 and holdable(p) and os.path.samestat(os.fstat(held[p]), os.stat(p)):
                     continue
             except OSError:
                 pass
@@ -66,8 +75,8 @@ def sync(held, want):
             except OSError:
                 pass
         try:
-            if os.path.isdir(p) and not os.path.islink(p):
-                held[p] = os.open(p, os.O_RDONLY | os.O_DIRECTORY)
+            if holdable(p):
+                held[p] = os.open(p, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK | os.O_CLOEXEC)
             else:
                 absent.append(p)
         except OSError:
