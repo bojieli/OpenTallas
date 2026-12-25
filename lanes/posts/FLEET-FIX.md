@@ -5116,3 +5116,14 @@
   - 03:57Z intel2 runitem runitem-hd_lep0N-518ac751  lane=? | (no error line in journal)
   - 03:53Z intel2 containers 3 containers exit=137 (names in ot-deaths.log) lane=? | last: ot-rb-3654927-0-check exit=137 
   - 03:54Z intel3 containers 2 containers exit=137 (names in ot-deaths.log) lane=? | last: dpkit-kv3_hub_Eo-3157849 exit=137 oth-ubuntu-3155548-1798170781
+- 2026-12-24 20:03 PST FLEET-FIX HOST TABLE 04:03Z (from ot-run --status; read before submitting: existing lane folders only on DRAINING hosts; no kits/binds/routes on intel2 until its scratch2 > 200 GB)
+  | host | admits memory | waiters | scratch2 | new folders |
+  |---|---|---|---|---|
+  | intel2 | 286 GB | 0 | 179 GB free | new folders ok |
+  | epyc7 | 17 GB | 2 (168 GB, oldest 0.0 h) | 204 GB free | new folders ok |
+  | epyc8 | 159 GB | 0 | 250 GB free | new folders ok |
+  | epyc9 | 69 GB | 3 (114 GB, oldest 0.0 h) | 202 GB free | new folders ok |
+  | epyc10 | 179 GB | 0 | 293 GB free | new folders ok |
+  | epyc13 | 236 GB | 0 | 184 GB free | new folders ok |
+  | epyc14 | 163 GB | 1 (100 GB, oldest 0.0 h) | 123 GB free | new folders ok |
+  | intel3 | 17 GB | 1 (72 GB, oldest 0.0 h) | 151 GB free | new folders ok |

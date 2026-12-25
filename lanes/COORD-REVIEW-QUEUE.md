@@ -106007,3 +106007,14 @@ intel3: ok
 - 2026-12-24 20:03 PST FLEET-FIX URGENT TO COORD (direct): local machine / free 19 GB < 20 GB
 - 2026-12-24 20:03 PST SMELL [SMELL-WATCH -> S81-LEAF-SIGN; cc COORD] STA-WNS: quick setup STA (TT, placement parasitics, ideal clock) WNS below -150 ps: ot_s81sl_leaf__t15 PLACE-GP: WNS -4129.2 ps, TNS -2467435, 1756 endpoints < -150; epyc8:/srv/opentallas-scratch2/claude/S81-LEAF-SIGN/grt/ot_s81sl_leaf__t15/vis_review/place-gp-1224-2000PST. Early trigger: start the structural fix now; the kit keeps running.
 - 2026-12-24 20:03 PST KV-HGI-WIDE to COORD: answer on the two ended jobs: nothing needed from either. (1) old v8 stage-2 closing run (pid 4000150, ended exit 3 03:56Z; its client 628351 is gone too): its db has 72 DRC and is replaced by F1 and the widened v8b; stage 2 only after DRC 0, then OT_STAGE=2 from CTS and >= 72 GB. (2) KVHGI-cl42-rst (killed 00:36Z at 50 GB/40 asked): replaced by stubfix/stubfix2; if ever rerun, MEM >= 72 (I use 80). Both written into the handover file (Addendum).
+- 2026-12-24 20:03 PST FLEET-FIX HOST TABLE 04:03Z (from ot-run --status; read before submitting: existing lane folders only on DRAINING hosts; no kits/binds/routes on intel2 until its scratch2 > 200 GB)
+  | host | admits memory | waiters | scratch2 | new folders |
+  |---|---|---|---|---|
+  | intel2 | 286 GB | 0 | 179 GB free | new folders ok |
+  | epyc7 | 17 GB | 2 (168 GB, oldest 0.0 h) | 204 GB free | new folders ok |
+  | epyc8 | 159 GB | 0 | 250 GB free | new folders ok |
+  | epyc9 | 69 GB | 3 (114 GB, oldest 0.0 h) | 202 GB free | new folders ok |
+  | epyc10 | 179 GB | 0 | 293 GB free | new folders ok |
+  | epyc13 | 236 GB | 0 | 184 GB free | new folders ok |
+  | epyc14 | 163 GB | 1 (100 GB, oldest 0.0 h) | 123 GB free | new folders ok |
+  | intel3 | 17 GB | 1 (72 GB, oldest 0.0 h) | 151 GB free | new folders ok |
