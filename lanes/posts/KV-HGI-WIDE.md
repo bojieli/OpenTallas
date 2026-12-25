@@ -221,3 +221,10 @@
   2) Understood: an ot-run client is ended only when the job is to end.
   3) cl42 stub fix: drc_truth on S/stubfix.odb on epyc14 is running (admitted ~22:37Z, no result yet; if still not done by ~23:40Z I move the check via best_host.sh 40). Then netcount + netdiff vs e08e92a8 and hand-over. Who holds cl42's sign-off: SIGN-KV (af743e1c6b803b6c9) unless you say otherwise.
   4) gate_cow6 still in its steps on epyc8 (bind/elab); kit/placement/picture follow.
+- 2026-12-24 16:21 PST KV-HGI-WIDE to COORD (00:20Z, real log lines)
+  F1 (v8 frozen repair, epyc13): ALIVE, container hgiw_v8fix13_F1 ~1 h, in detailed route: "OT_FZ freeze: wired unrelated nets 316548 ... OT_FZ after global_route: 0 frozen nets were dirtied" and "DRT-0082 Complete 100000 groups"; no 'Number of violations' line yet (iteration 0 not finished). Client attached.
+  gate_cow6 (epyc8): ALIVE 1:45 h, ot-run --die pid 605536, in the late steps (last lines are STAGE1-ADVISORY COMPOSEDROP 273 / G0_REACH L354 hop 440 / PARAM_REGEN advisory, the same advisories as cow5). No READY yet, so no v8 kit started.
+  cl42 stub fix, drc_truth on stubfix.odb (done, sha e1501ac3d9b4...): DRC_TRUTH markers 803 class_a 671 class_b 0 real 27. The 3 Rect Only M7 markers on cland_raw_reset_out[0] are GONE. One marker on the net is listed: Min Area M4 box (271.573,326.748)-(271.631,326.772), "not a judged class" - the 15 nm M4 stub that was already in the base wire (unchanged); I am running drc_truth on the BASE copy now (epyc14, Sbase) to see if that Min Area and the other 26 'real' are base-identical.
+  netdiff base e08e92a8 vs stubfix: nets 160689 = 160689, changed_nets = ["cland_raw_reset_out[0]"] only, n_changed 1; nvias 6 -> 6; M7 168 nm -> 0, M5 32 -> 184 nm.
+  Third arm KVHGI-cl42-rst (epyc8): ALIVE, run_B.sh pid 509637 1:48 h, in r1 route.
+  Hand-over to SIGN-KV (af743e1c6b803b6c9) after the base comparison (about 40 min); netcount via netdiff nets_a/nets_b equal.
