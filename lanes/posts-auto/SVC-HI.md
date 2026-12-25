@@ -1,0 +1,1 @@
+- 2026-12-25 00:02 PST DONE [SVC-HI] ot-run oth-ubuntu-861221-1798182837 on civil-redfish: rc=0 after 2904 s, ended 08:02:10, log /srv/opentallas-scratch2/claude/RS-T6-ROWS/b/bind_hirs_zn12r/bind.log, cmd: --mem 48 --threads 4 --hosts epyc10 --strict-host --dir /srv/opentallas-scratch2/claude/RS-T6-ROWS/b/bind_hirs_zn12r -- sg ubuntu -c env PYT
