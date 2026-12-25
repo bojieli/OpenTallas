@@ -234,16 +234,73 @@ def test_a_torn_last_row_and_a_missing_file_are_refused(tmp_path, capsys):
     assert D.main(args(pf, qf, tf, sf, ff, "--write")) == 2
 
 
-def test_a_duplicate_key_is_refused_even_with_another_verdict(tmp_path, capsys):
-    pf, qf, tf, sf, ff = make(tmp_path, fit_text=PREFIX + "KV\tu\tyes\tno\t555555555555\tPIN-MOVED\t0\t0\t1\ta[0]\n")
-    before = ff.read_bytes()
-    assert D.main(args(pf, qf, tf, sf, ff, "--write")) == 2 and "already exists" in capsys.readouterr().err
-    assert D.main(args(pf, qf, tf, sf, ff)) == 2                    # the dry run says so as well
-    assert ff.read_bytes() == before
-    assert D.main(args(pf, qf, tf, sf, ff, "--write", unit="u")) == 2
-    # the same unit on ANOTHER database and another unit on the same database are different keys
-    ff.write_text(PREFIX + "KV\tu\tyes\tno\t666666666666\tFITS\t0\t0\t0\tx\nKV\tv\tyes\tno\t555555555555\tFITS\t0\t0\t0\tx\n")
+def _set_ports(pf, ports, name="u"):
+    with gzip.open(pf, "wt") as fh:
+        json.dump({name: ports}, fh)
+
+
+MISSING_PORTS = {"pins": {"a[0]": pp(), "b": pp(face="N"), "c[0]": pp(x=3.0)}, "errors": []}      # the dump has no c[0]: not FITS
+
+
+def test_a_second_row_for_the_same_unit_and_db_needs_another_plan_sha(tmp_path, capsys):
+    """PLAN-SUPERSEDE: the same unit + db + plan stays refused (write and dry run), a row of ANOTHER plan sha is appended, the old line is never touched"""
+    pf, qf, tf, sf, ff = make(tmp_path)
     assert D.main(args(pf, qf, tf, sf, ff, "--write")) == 0
+    first = ff.read_bytes()
+    capsys.readouterr()
+    assert D.main(args(pf, qf, tf, sf, ff, "--write")) == 2 and "already exists" in capsys.readouterr().err        # identical unit + db + plan
+    assert D.main(args(pf, qf, tf, sf, ff)) == 2
+    assert ff.read_bytes() == first
+    _set_ports(pf, {"pins": {"a[0]": pp(), "b": pp(face="N"), "z[0]": pp(x=9.0)}, "errors": []})                   # another plan; the dump lacks z[0]
+    dump = json.loads(qf.read_text()); dump["pins"]["z[0]"] = ["M5", 9.0, 0.0]; qf.write_text(json.dumps(dump))     # ... but now has it: FITS on the new plan
+    assert D.main(args(pf, qf, tf, sf, ff, "--write")) == 0
+    after = ff.read_bytes()
+    assert after.startswith(first) and after.count(b"\n") == first.count(b"\n") + 1                               # append only, every old byte kept
+    rows = [ln for ln in after.decode().split("\n") if ln.startswith("KV\tu\t")]
+    assert len(rows) == 2 and D.row_plan(rows[0]) != D.row_plan(rows[1])
+    assert D.main(args(pf, qf, tf, sf, ff, "--write")) == 2                                                          # and that plan again is refused
+
+
+def test_a_row_without_a_plan_sha_gives_way_to_any_plan_but_never_to_a_planless_one(tmp_path, capsys):
+    old = "KV\tu\tyes\tno\t555555555555\tFITS\t0\t0\t0\tplan ports vs pin dump (die_fit_row)\n"
+    pf, qf, tf, sf, ff = make(tmp_path, fit_text=PREFIX + old)
+    before = ff.read_bytes()
+    assert D.main(args(pf, qf, tf, sf, ff, "--write")) == 0                                                          # the new row names a plan, the old one none
+    assert ff.read_bytes().startswith(before)
+    with pytest.raises(D.Refused):                                                                                   # a new row with no plan sha cannot differ from anything
+        D.check_append(ff.read_text(), "KV\tu\tyes\tno\t555555555555\tFITS\t0\t0\t0\tx")
+    with pytest.raises(D.Refused):
+        D.check_append(PREFIX + old, "KV\tu\tyes\tno\t555555555555\tMISSING\t1\t0\t0\tx")
+
+
+def test_a_fits_turning_not_fits_is_written_and_reported_loudly_and_the_newest_row_decides(tmp_path, capsys):
+    pf, qf, tf, sf, ff = make(tmp_path)
+    assert D.main(args(pf, qf, tf, sf, ff, "--write")) == 0
+    capsys.readouterr()
+    _set_ports(pf, MISSING_PORTS)
+    assert D.main(args(pf, qf, tf, sf, ff)) == 0                                                                     # the dry run reports it too
+    assert "VERDICT CHANGE" in capsys.readouterr().err
+    assert D.main(args(pf, qf, tf, sf, ff, "--write")) == 0
+    err = capsys.readouterr().err
+    assert "VERDICT CHANGE KV u db 555555555555: FITS -> " in err
+    assert ("KV", "u", "555555555555") not in S.die_fit_fits(ff)                                                                               # old FITS + new not-FITS = not FITS
+    # the reverse: not FITS, then a FITS row of another plan = FITS again
+    _set_ports(pf, {"pins": {"a[0]": pp(), "b": pp(face="N"), "q": pp(face="N", x=1.0)}, "errors": []})
+    dump = json.loads(qf.read_text()); dump["pins"]["q[0]"] = ["M5", 1.0, 0.0]; qf.write_text(json.dumps(dump))
+    assert D.main(args(pf, qf, tf, sf, ff, "--write")) == 0
+    assert "VERDICT CHANGE" not in capsys.readouterr().err
+    assert ("KV", "u", "555555555555") in S.die_fit_fits(ff)
+
+
+def test_the_stale_report_judges_only_the_newest_row_of_a_key(tmp_path, capsys):
+    pf, qf, tf, sf, ff = make(tmp_path)
+    assert D.main(args(pf, qf, tf, sf, ff, "--write")) == 0
+    _set_ports(pf, MISSING_PORTS)
+    assert D.main(args(pf, qf, tf, sf, ff, "--write")) == 0
+    capsys.readouterr()
+    assert D.main(["stale", "--file", str(ff), "--slot-outlines", str(sf), "--ports", "KV=%s" % pf]) == 0
+    out = capsys.readouterr().out
+    assert "STALE" not in out and "MISSING" in out                                  # the superseded FITS row is not reported as a stale FITS
 
 
 def test_not_checked_is_never_a_row(tmp_path, capsys):

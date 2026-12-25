@@ -1765,6 +1765,16 @@ def test_die_fit_fits_reads_only_fits_rows_and_a_missing_file_is_empty(tmp_path)
     assert S.die_fit_fits(f) == {("QC", "u1", "5e4d3826ac1c")}
 
 
+def test_die_fit_fits_takes_the_newest_row_of_a_key(tmp_path):
+    """PLAN-SUPERSEDE: DIE-FIT.tsv only grows; old FITS + newer MISFIT = not FITS, old MISFIT + newer FITS = FITS, whatever the order of other keys"""
+    f = tmp_path / "DIE-FIT.tsv"
+    h = "# header\ndie\tunit\tstage1\tsigned\tdb\tverdict\tmissing\n"
+    f.write_text(h + "QC\tu1\tyes\tyes\t5e4d3826ac1c\tFITS\t0\nQC\tu2\tyes\tno\t111111111111\tFITS\t0\nQC\tu1\tyes\tyes\t5e4d3826ac1c\tMISSING\t2\n")
+    assert S.die_fit_fits(f) == {("QC", "u2", "111111111111")}
+    f.write_text(h + "QC\tu1\tyes\tyes\t5e4d3826ac1c\tMISSING\t2\nQC\tu2\tyes\tno\t111111111111\tFITS\t0\nQC\tu1\tyes\tyes\t5e4d3826ac1c\tFITS\t0\n")
+    assert S.die_fit_fits(f) == {("QC", "u1", "5e4d3826ac1c"), ("QC", "u2", "111111111111")}
+
+
 def test_a_die_bound_pin_to_the_counted_database_holds_the_counted_record(tmp_path, capsys):
     """a pin to the database the unit is counted on is no authorisation to change its record: a newer record of ANOTHER database still waits"""
     a, lanes, err = _pin_run(tmp_path, X, capsys)
