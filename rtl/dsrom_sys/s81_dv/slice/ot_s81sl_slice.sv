@@ -27,6 +27,17 @@ module ot_s81sl_rly #(parameter integer W = 1, parameter integer D = 1) (
 endmodule
 
 // ---------------------------------------------------------------------------------------------------------------------
+// D8E-RSTRELAY (S81-DIE-R3 11-18, FABLE-CLOSURE-STRATEGY 0320 lever 1.2): one registered reset relay per hard-core reset
+// pin, sited by the plan (relay_sites) next to that pin, so the long leaf-reset net ends on a flop D (full cycle) and the
+// core pin is a few-um hop.  Body identical to the bind cell ot_dp_rrelay (keep_hierarchy + keep: the copies share d and
+// would be opt_merged; no reset of its own: assert and release both move one clk edge, the clock runs during reset).
+// ---------------------------------------------------------------------------------------------------------------------
+(* keep_hierarchy, keep *)
+module ot_s81sl_crr #(parameter integer PRE = `ifdef OT_S81SL_CRR_PRE2 2 `else 0 `endif) (input wire clk, input wire d, output reg q);  // S81-CRR-PRE
+    generate if (PRE == 0) begin : g_p0 always @(posedge clk) q <= d; end else begin : g_pre (* keep *) reg [PRE-1:0] s; integer i; always @(posedge clk) begin s[0] <= d; for (i = 1; i < PRE; i = i + 1) s[i] <= s[i - 1]; q <= s[PRE-1]; end end endgenerate
+endmodule
+
+// ---------------------------------------------------------------------------------------------------------------------
 // One BEAT leaf (S81-TILES5 10-17): the hardened sub-leaves and their point-to-point seams, every port bound (no tie-off):
 //   vp (leaf store + command port) -> vn (h / norm), vq (act-quant, first input y from vn, gather mode m_* from vp NORM)
 //   vp vs seam (ops 8..15, leaf-store extension port) <-> vs (SU lane engine) -> vq second input u / um
@@ -36,6 +47,7 @@ endmodule
 // Each sub-leaf registers its pins on both sides, so the seams are wires.  AQ_XMEM is vq's wait-line build (kit: 2).
 // ---------------------------------------------------------------------------------------------------------------------
 module ot_s81sl_leaf #(
+    parameter integer VP_XR = 0,  // S81-STRIP-XR: u_vp.XR (+1 write availability, +1 hc_post, +1 boot reset edge)
     parameter integer AQ_XMEM = 2,
     parameter integer KV_ENABLE = 0, // one production D512 bank in designated die slice/leaf only
     parameter integer KV_HARD_RQ = 0, // reuse CLOSED D512 reduce and quant views
@@ -178,8 +190,20 @@ module ot_s81sl_leaf #(
       assign kv_xrv=0;assign kv_xra=0;assign kv_xwv=0;assign kv_xwa=0;assign kv_xwm=0;assign kv_xwd=0;
     end endgenerate
 
-    ot_s81sl_vp #(.CS_HI_D(CS_HI_D), .CS_HI_GS(CS_HI_GS), .CS_HO_D(CS_HO_D), .CS_HO_GS(CS_HO_GS), .CS_H_G(CS_H_G),
-                  .HQX(CS_VNI_D + CS_VNO_D), .CFR(VP_CFR)) u_vp (
+    // D8E-RSTRELAY: one kept relay per hard-core reset pin (vs / vsw / vq / RA lane pair; vn and ve inside their _sp
+    // wrappers, vp lanes via XR g_lane_reset).  +1 edge on reset assert / release at these cores, 0 on every data path.
+`ifdef OT_S81SL_CRR
+    wire rs_crr_vs, rs_crr_vsw, rs_crr_vq, rs_crr_rxsf, rs_crr_rxsb;
+    ot_s81sl_crr u_crr_vs (.clk(clk), .d(rst_n), .q(rs_crr_vs));
+    ot_s81sl_crr u_crr_vsw (.clk(clk), .d(rst_n), .q(rs_crr_vsw));
+    ot_s81sl_crr u_crr_vq (.clk(clk), .d(rst_n), .q(rs_crr_vq));
+    ot_s81sl_crr u_crr_rxsf (.clk(clk), .d(rst_n), .q(rs_crr_rxsf));
+    ot_s81sl_crr u_crr_rxsb (.clk(clk), .d(rst_n), .q(rs_crr_rxsb));
+`else
+    wire rs_crr_vs = rst_n, rs_crr_vsw = rst_n, rs_crr_vq = rst_n, rs_crr_rxsf = rst_n, rs_crr_rxsb = rst_n;
+`endif
+    ot_s81sl_vp #(.XR(VP_XR), .CS_HI_D(CS_HI_D), .CS_HI_GS(CS_HI_GS), .CS_HO_D(CS_HO_D), .CS_HO_GS(CS_HO_GS), .CS_H_G(CS_H_G),
+                  .HQX(CS_VNI_D + CS_VNO_D), .CFR(VP_CFR || VP_XR)) u_vp (
         .clk(clk), .rst_n(rst_n), .c_v(c_v), .c_d(c_d), .sw_v(sw_v), .sw_a(sw_a), .sw_m(sw_m), .sw_d(sw_d),
         .cw_v(cw_v), .cw_a(cw_a), .cw_d(cw_d), .lo_v(lo_v), .lo_d(lo_d),
         .s_v(s_v_p), .s_d(s_d_p), .x_rv(x_rv_x), .x_ra(x_ra_x), .x_qv(x_qv_p), .x_qd(x_qd_p),
@@ -198,7 +222,7 @@ module ot_s81sl_leaf #(
     // Frozen hard child: its Liberty/blackbox has no parameters.
     ot_s81sl_vs u_vs (
 `endif
-        .clk(clk), .rst_n(rst_n), .s_v(s_v && !kv_cmd), .s_d({s_d[159:64], s_d[62], s_d[60:0]}),
+        .clk(clk), .rst_n(rs_crr_vs), .s_v(s_v && !kv_cmd), .s_d({s_d[159:64], s_d[62], s_d[60:0]}),
         .x_rv(vs_xrv), .x_ra(vs_xra), .x_qv(x_qv && !kvbusy), .x_qd(x_qd), .x_wv(vs_xwv), .x_wa(vs_xwa), .x_wm(vs_xwm), .x_wd(vs_xwd),
         .u_v(u_v_s), .u_i(u_i_s), .u(u_s), .um_v(um_v_s), .um_q(um_q_s), .um_b(um_b_s), .um_i(um_i_s),
         .sw_v(swv_s), .sw_d(swd_s), .sw_w(sww_s), .sw_lim(swl_s), .sw_vi(swvi), .sw_ri(swri), .sw_fi(swfi),
@@ -213,11 +237,11 @@ module ot_s81sl_leaf #(
         .p_v(vp_v_e), .p_c(vp_c_e), .p_hh(vp_hh_e), .p_kk(vp_kk_e), .p_dd(vp_dd_e),
         .a_v(va_v), .a_c(va_c), .a_h(va_h), .a_val(va_val), .a_g(va_g),
         .o_v(vo_v_e), .o_c(vo_c_e), .o_y(vo_y_e), .fault(vef_e));
-    ot_s81sl_vsw u_vsw (.clk(clk), .rst_n(rst_n), .i_v(swv), .i_d(swd), .i_w(sww), .i_lim(swl),
+    ot_s81sl_vsw u_vsw (.clk(clk), .rst_n(rs_crr_vsw), .i_v(swv), .i_d(swd), .i_w(sww), .i_lim(swl),
         .o_v(swvi_w), .o_d(swri_w), .o_f(swfi_w));
-    dsfd_su_t_rxsf u_rxsf (.ck(clk), .rst(rst_n), .i_v(rav), .i_x(rax), .o_v(rfv), .o_u(rfu), .o_u2(rfu2), .o_mx(rfmx),
+    dsfd_su_t_rxsf u_rxsf (.ck(clk), .rst(rs_crr_rxsf), .i_v(rav), .i_x(rax), .o_v(rfv), .o_u(rfu), .o_u2(rfu2), .o_mx(rfmx),
         .o_f(rff));
-    dsfd_su_t_rxsb u_rxsb (.ck(clk), .rst(rst_n), .i_v(rfv), .i_u(rfu), .i_u2(rfu2), .i_mx(rfmx), .i_f(rff),
+    dsfd_su_t_rxsb u_rxsb (.ck(clk), .rst(rs_crr_rxsb), .i_v(rfv), .i_u(rfu), .i_u2(rfu2), .i_mx(rfmx), .i_f(rff),
         .o_v(ravi_r), .o_r(rari_r), .o_f(rafi_r));
 `ifndef OT_S81SL_HARD
     ot_s81sl_vq #(.AQ_XMEM(AQ_XMEM)) u_vq (
@@ -225,7 +249,7 @@ module ot_s81sl_leaf #(
     // Frozen hard child: its Liberty/blackbox has no parameters.
     ot_s81sl_vq u_vq (
 `endif
-        .clk(clk), .rst_n(rst_n), .y_v(y_v), .y_i(y_i), .y(y),
+        .clk(clk), .rst_n(rs_crr_vq), .y_v(y_v), .y_i(y_i), .y(y),
         .u_v(u_v), .u_i(u_i), .u(u), .sid(sid), .k(k), .m_v(m_v), .m_q(m_q), .m_b(m_b), .m_i(m_i),
         .um_v(um_v), .um_q(um_q), .um_b(um_b), .um_i(um_i), .xf_v(xf_v), .xf_s(xf_s), .xf(xf), .fault(f_vq));
     // vsw / RA lane / ve faults are sticky in their leaves and reach vs (sw_fi / ra_fi / ve_fi -> vs fault)
@@ -250,7 +274,7 @@ module ot_s81sl_slice #(
     // t56 / t57: HI 2, HO 2, H_G 4, PVS / SWR / U / VNI / VSP / Y 1, the rest 0).  Every default = today's leaf (CS 0,
     // H_G 4), so a slice without overrides is the pre-R3 netlist exactly.  The KV_ENABLE leaf 0 must keep PVS / VSP 0
     // (ot_s81sl_leaf $fatal).
-    parameter [19:0] LF_CS_HI_D = 20'd0,
+    parameter [4:0] LF_VP_XR = 5'd0, parameter [19:0] LF_CS_HI_D = 20'd0,
     parameter [19:0] LF_CS_HI_GS = 20'd0,
     parameter [19:0] LF_CS_HO_D = 20'd0,
     parameter [19:0] LF_CS_HO_GS = 20'd0,
@@ -305,7 +329,7 @@ module ot_s81sl_slice #(
     generate for (k = 0; k < 5; k = k + 1) begin : lf
         ot_s81sl_leaf #(.AQ_XMEM(VQ_XMEM), .VS_MUT(VS_MUT), .KV_ENABLE(KV_ENABLE && k==0), .KV_CNIK(KV_CNIK), .KV_CP(KV_CP), .KV_HARD_RQ(KV_HARD_RQ), .KV_XD(KV_XD), .KV_KST(KV_KST), .KV_XMRG(KV_XMRG), .KV_YBASE(KV_YBASE), .KV_XST(KV_XST), .KV_CPQ(KV_CPQ),
             // PATH-S81 X2: this leaf's R3 station depths
-            .CS_HI_D(LF_CS_HI_D[4 * k +: 4]), .CS_HI_GS(LF_CS_HI_GS[4 * k +: 4]), .CS_HO_D(LF_CS_HO_D[4 * k +: 4]), .CS_HO_GS(LF_CS_HO_GS[4 * k +: 4]), .CS_H_G(LF_CS_H_G[4 * k +: 4]),
+            .VP_XR(LF_VP_XR[k]), .CS_HI_D(LF_CS_HI_D[4 * k +: 4]), .CS_HI_GS(LF_CS_HI_GS[4 * k +: 4]), .CS_HO_D(LF_CS_HO_D[4 * k +: 4]), .CS_HO_GS(LF_CS_HO_GS[4 * k +: 4]), .CS_H_G(LF_CS_H_G[4 * k +: 4]),
             .VN_XRD(LF_VN_XRD[4 * k +: 4]), .CS_VNI_D(LF_CS_VNI_D[4 * k +: 4]), .CS_VNO_D(LF_CS_VNO_D[4 * k +: 4]), .CS_Y_D(LF_CS_Y_D[4 * k +: 4]), .CS_U_D(LF_CS_U_D[4 * k +: 4]), .CS_SW_D(LF_CS_SW_D[4 * k +: 4]), .CS_SWR_D(LF_CS_SWR_D[4 * k +: 4]),
             .CS_RA_D(LF_CS_RA_D[4 * k +: 4]), .CS_RAR_D(LF_CS_RAR_D[4 * k +: 4]), .CS_VE_D(LF_CS_VE_D[4 * k +: 4]), .CS_VER_D(LF_CS_VER_D[4 * k +: 4]), .CS_PVS_D(LF_CS_PVS_D[4 * k +: 4]), .CS_VSP_D(LF_CS_VSP_D[4 * k +: 4])) u_lf (.clk(clk), .rst_n(rst_n), .sid(sid), .k(k[2:0]),
             .c_v(c_v_l[k]), .c_d(c_d_l[160 * k +: 160]),
