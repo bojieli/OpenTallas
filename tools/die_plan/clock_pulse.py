@@ -12,7 +12,7 @@ Both edges run through the same cells and wires, so late is compared with late a
 variation (no derate).  Not contained: variation and supply noise between the two edges (--noise-ps), the block's own clock tree (--block-ps).
 
 Limit of a corner = the larger of
-  min_pulse_width tables of every DFFHQ* DFFLQ* DHL* DLL* cell of asap7sc7p5t_SEQ_RVT_<corner>, read at the worst tap slew
+  min_pulse_width tables of every cell of asap7sc7p5t_SEQ_RVT_<corner> (clock gates included), read at the worst tap slew
   min_pulse_width_high / _low of the macro libraries --sram names (with --plan only those whose name stands in the plan)
 plus --margin-ps, --block-ps, --noise-ps.
 
@@ -34,7 +34,6 @@ PERIOD_PS = 833.0
 MARGIN_PS = 50.0                       # COORD 12-25
 SLEW_DEFAULT_PS = 320.0                # an arrival file without slews: the largest slew a tap may have
 SEQ_LIB = "asap7sc7p5t_SEQ_RVT_{c}_nldm_220123.lib"
-SEQ_CELL = re.compile(r"DFF[HL]Q|D[HL]L")
 _CELL = re.compile(r"(?m)^\s*cell\s*\(\s*\"?([\w$]+)\"?\s*\)")
 
 
@@ -62,15 +61,13 @@ def interp(x, xs, ys):
 
 
 def seq_min(libdir, corner, slew):
-    """-> (ps, where it comes from) of the flops and latches; (0, reason) when there is none"""
+    """-> (ps, where it comes from) of all cells: flops, latches and clock gates (ICGx8DC needs the most below about 160 ps of slew); (0, reason) when there is none"""
     p = Path(libdir or "/nonexistent") / SEQ_LIB.format(c=corner)
     f = next((q for q in (p, Path(f"{p}.gz")) if q.is_file()), None)
     if f is None:
         return 0.0, f"no {p}"
-    best = (0.0, f"no min_pulse_width of a flop or latch in {f}")
+    best = (0.0, f"no min_pulse_width table in {f}")
     for n, body in cells(f):
-        if not SEQ_CELL.match(n):
-            continue
         for tg in re.split(r"timing\s*\(\s*\)\s*\{", body)[1:]:
             if not re.search(r"timing_type\s*:\s*\"?min_pulse_width\"?\s*;", tg):
                 continue

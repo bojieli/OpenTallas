@@ -12,7 +12,6 @@ import clock_pulse as CP  # noqa: E402
 import die_clock as DC  # noqa: E402
 
 LIB = """library (x) {{
-  cell (BUFx2) {{ pin (A) {{ timing () {{ timing_type : "min_pulse_width"; rise_constraint (t) {{ index_1 ("0, 100"); values ("900, 900"); }} }} }} }}
   cell (DFFHQNx1) {{
     pin (CLK) {{
       timing () {{ timing_type : "setup_rising"; rise_constraint (t) {{ index_1 ("0, 100"); values ("800, 800"); }} }}
@@ -92,7 +91,7 @@ def test_missing_or_broken_input_fails_with_the_reason(run):
 
 def test_a_library_without_a_minimum_fails(run):
     p = run / "lib" / CP.SEQ_LIB.format(c="TT")
-    p.write_text(LIB.format(a=40, b=100).replace("DFFHQNx1", "DUMMY"))
+    p.write_text(LIB.format(a=40, b=100).replace("min_pulse_width", "removal_rising"))
     r = go(run)
     assert r["verdict"] == "FAIL" and "no library minimum" in r["corners"]["TT"]["why"]
     p.unlink()
@@ -100,6 +99,28 @@ def test_a_library_without_a_minimum_fails(run):
     gzip.open(f"{p}.gz", "wt").write(LIB.format(a=40, b=100))
     assert go(run)["corners"]["TT"]["library_ps"] == 100
     assert CP.check(run, None)["verdict"] == "FAIL"
+
+
+def test_a_clock_gate_that_needs_more_than_the_flops_sets_the_limit(run):
+    """review of #1377: ICGx8DC needs 100.7 ps at TT and 80 ps of slew, the flops 80.6"""
+    gate = """  cell (ICGx8DC_ASAP7_75t_R) {
+    pin (CLK) { timing () { timing_type : "min_pulse_width"; rise_constraint (t) { index_1 ("0, 100"); values ("90, 130"); } } }
+  }
+"""
+    p = run / "lib" / CP.SEQ_LIB.format(c="TT")
+    p.write_text(LIB.format(a=40, b=100).replace("  cell (DFF", gate + "  cell (DFF"))
+    (run / "arr_TT.txt").write_text(rows(high=250.0))                            # 166.5 ps left: enough for the flop (150), not for the gate (180)
+    r = go(run)
+    x = r["corners"]["TT"]
+    assert x["library_ps"] == 130 and x["limit_from"].startswith("ICGx8DC") and r["verdict"] == "FAIL" and r["corners"]["FF"]["ok"]
+
+
+@pytest.mark.parametrize("slews", [(20, 100, 60), (100, 60, 20), (20, 60, 100)])
+def test_the_tap_with_the_worst_slew_sets_the_limit_wherever_it_stands(run, slews):
+    (run / "arr_TT.txt").write_text("".join(f"T t{i} 1000 1000 {s}\nF t{i} 1000 1000 20\n" for i, s in enumerate(slews)))
+    assert go(run)["corners"]["TT"]["library_ps"] == 100
+    (run / "arr_TT.txt").write_text("".join(f"T t{i} 1000 1000 20\nF t{i} 1000 1000 {s}\n" for i, s in enumerate(slews)))      # the falling edges alone
+    assert go(run)["corners"]["TT"]["library_ps"] == 100
 
 
 def test_the_limit_is_read_at_the_worst_slew_and_past_the_table(run):
