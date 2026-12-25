@@ -11267,3 +11267,4 @@
 - 2026-12-25 01:05 PST FLEET watch: epyc8 MemAvailable 9.5% (line 10%, level 1). Top 3 by memory: 42 GB /otc-2053462-2543 paused=false oth-ubuntu-2207004-1798172405;41 GB /prd-s2eco-dp_col_h9_r0_p6__t1__pvb38a9d6c-231140 paused=false oth-ubuntu-229751-1798186306;37 GB /prd-s2eco-dp_col_h10_r0_p4__t1__pvd8c0565f-4032733 paused=false oth-ubuntu-3763815-1798185116; No action by me.
 - 2026-12-25 01:06 PST FLEET ALERT epyc8 scratch2 free 143 GB (under 150). Nothing is paused (no pause mechanism): nothing (pause mechanism removed, OWNER 12-13; this line only reports). Other large out-of-scope writers need your OK: tell me which.
 - 2026-12-25 01:06 PST FLEET-FIX DISKWATCH intel3 /srv/opentallas-scratch2 free 57 GB (< 60). Biggest writers (10 s): none above 1 MB/s
+- 2026-12-25 01:07 PST FLEET fleet-watch ALERT epyc8: MEM<100GB. MemAvailable 77 GB of 1007, scratch2 free 142 GB, load 255.44 (hw threads 96), job threads ?/?. Redirect the next launches.
