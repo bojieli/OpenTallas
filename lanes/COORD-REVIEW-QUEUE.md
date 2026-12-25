@@ -83838,3 +83838,4 @@ intel3: ok
 - 2026-12-25 03:50 PST FLEET epyc14 scratch2 free 142 GB (< 150): fleet floor alarm
 - 2026-12-25 03:50 PST ALARM [S81-DEAD-TRIAGE -> COORD] epyc14 scratch2 free 143 GB < 145. Writers: dpkit-dsdv_slice_lepe_nh_mus_LP__t1-3068814  MB-upper;
 - 2026-12-25 03:50 PST DISK-WARN epyc8 /srv/opentallas-scratch2: only 133 GB free (warning steps 150/100/75 GB, alert floor 50 GB) (cron disk_rate.py; read-only)
+- 2026-12-25 03:51 PST DISK-WARN epyc13 /srv/opentallas-scratch: only 150 GB free (warning steps 150/100/75 GB, alert floor 50 GB) (cron disk_rate.py; read-only)
