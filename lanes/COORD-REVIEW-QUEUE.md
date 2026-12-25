@@ -106605,3 +106605,4 @@ intel3: ok
 - OPS-LANE 22:40 PST trend: intel3 scratch2 107361 MB.
 - 2026-12-24 22:40 PST URGENT workstation / (md0p1) below 8 GB free: 7 GB at 06:40Z
 - 2026-12-24 22:40 PST ALERT [FLEET-OPS-R -> COORD] lane quota: S81-LEAF-CLS on epyc9 wrote 33 GB in the last window (quota 150 GB/lane/6 h or 30 GB/1 h burst; alert only, nothing stopped); owner please prune or confirm
+- 2026-12-24 22:41 PST [PLACE-S81-LEAF watch] LIVE
