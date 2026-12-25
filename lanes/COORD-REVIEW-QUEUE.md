@@ -86583,3 +86583,5 @@ intel3: ok
 - OPS-LANE 15:38 PST trend: epyc10 scratch2 184730 MB (floor 50 GB), epyc14 scratch2 183187 MB (floor 150 GB).
 - 2026-12-25 15:40 PST DISK-WARN intel2 /srv/opentallas-scratch2: only 149 GB free (warning steps 150/100/75 GB, alert floor 50 GB) (cron disk_rate.py; read-only)
 - OPS-LANE 15:41 PST trend: intel3 scratch2 133310 MB.
+- 2026-12-25 15:42 PST [PLACE-S81-LEAF watch] LIVE
+- 2026-12-25 15:43 PST DIED [hub-coord] ot-run oth-ubuntu-860398-1798224910 on tolerant-swine: rc=1 after 17305 s, ended 15:43:32, log /srv/opentallas-scratch2/claude/hub-coord/lanes/evidence/OPEN-BOARD/S81-COL-1225/run/mdm_clac068e56.log, cmd: --mem 55 --threads 16 --disk 5 --dir /srv/opentallas-scratch2/claude/S81-COL-WAVE/mem/job_clac --hosts intel2 -- bash /srv/opentallas-scratc | class=DESIGN-FAIL cause=MDRC 15:43:32 clac068e56 EXIT 1
