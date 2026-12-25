@@ -92,3 +92,26 @@ def test_lec_container_ids_unchanged_without_a_namespace(tmp_path, monkeypatch):
                               gold_frontend=None, hints=None, port_map=None, guidance=None)
     lec.via_docker(args, "img", 1)
     assert f"HUID={os.getuid()}" in seen["cmd"] and f"HGID={os.getgid()}" in seen["cmd"]
+
+
+def test_range_boundaries_are_exact(tmp_path):
+    # PR-REVIEW fake maps: the first id past a range and the last id inside it
+    assert host_id.translate(0, "0 1000 1\n") == 1000
+    with pytest.raises(host_id.HostIdError):
+        host_id.translate(5, "0 1000 1\n")
+    with pytest.raises(host_id.HostIdError):
+        host_id.translate(1, "0 1000 1\n")                          # id == a + n
+    assert host_id.translate(1000, "0 0 4294967295\n") == 1000
+    assert host_id.translate(0, "0 100000 65536\n") == 100000
+    assert host_id.translate(65535, "0 100000 65536\n") == 165535
+    with pytest.raises(host_id.HostIdError):
+        host_id.translate(65536, "0 100000 65536\n")                # id == a + n
+    # a second line does not widen the first
+    assert host_id.translate(7, "0 10 5\n5 500 10\n") == 502
+    with pytest.raises(host_id.HostIdError):
+        host_id.translate(4, "0 10 4\n5 500 10\n")                 # gap id 4 between ranges
+    with pytest.raises(host_id.HostIdError):
+        host_id.translate(15, "0 10 5\n5 500 10\n")                # 5+10 first past the second range
+    p = _proc(tmp_path, "0 100000 65536\n", "0 100000 65536\n")
+    with pytest.raises(host_id.HostIdError):
+        host_id.host_ids(65536, 0, proc=p)
