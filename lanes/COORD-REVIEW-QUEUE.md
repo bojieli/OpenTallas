@@ -105232,3 +105232,4 @@ intel3: ok
   epyc13 ? GB free, change n/a GB, top writer: no process >1 MB/min (container/overlay writes not per pid)
   intel2 ? GB free, change n/a GB, top writer: no process >1 MB/min (container/overlay writes not per pid)
   intel3 ? GB free, change n/a GB, top writer: no process >1 MB/min (container/overlay writes not per pid)
+- OPS-LANE 17:28 PST trend: intel3 scratch2 169553 MB.
