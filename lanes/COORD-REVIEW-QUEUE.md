@@ -85990,3 +85990,13 @@ intel3: oth-ubuntu-3542211-1798214467.scope
 - 2026-12-25 12:24 PST DIED [KV-HG] ot-run oth-ubuntu-1076235-1798227447 on loved-redfish: rc=2 after 2844 s, ended 20:24:21, log /srv/opentallas-scratch2/claude/KV-HG/bind/kv3_hub_C.q6.run.log, cmd: --hosts epyc7 --strict-host --dir /srv/opentallas-scratch2/claude/KV-HG/bind --mem 32 --threads 8 -- bash /srv/opentallas-scratch2/claude/KV | class=RUNTIME-INPUT-MISSING cause=OT-RUN-EVIDENCE ./kv3_hub_C.q6.run.log: HOOKCHECK FAIL cannot read records [Errno 2] No such file or directory | evidence=./kv3_hub_C.q6.run.log: TYPE_DEFINE_NOEFFECT kv3_pc_v3: OT_KV_PC_SLICEPIPE DEAD (no RTL in the elab closure or the RTL roots reads it) ./kv3_hub_C.q6.run.log: BIND_ALL_ERRORS 1 error(s) on 0 type(s); classes CLOCK_LANDING=1; full list /srv/opentallas-scratch2/claude/KV-HG/bind/DO_NOT_COUNT_kv3_hub_C
   [filed under] KV-LANE: KV-HG stood down (chain KV-HG > KV-LANE)
 - 2026-12-25 12:24 PST DISK-RATE epyc7 /srv/opentallas-scratch2: free 145 GB, falling 78 GB/h, floor 50 GB in 1.2 h (state 2, was 0) LSOF+L1 holders: none (>=10 MB) on /srv/opentallas-scratch2 TOP-WRITERS on epyc7 (written last hour): KV-PV-REBUILD 26 GB/h; HEAD-REBUILD 8 GB/h units oth-ubuntu-2730344-1798228962,oth-ubuntu-3013163-1798224582; C1X-A 4 GB/h units oth-ubuntu-2220790-1798228452,oth-ubuntu-2259339-1798228484,oth-ubuntu-2803414-1798229048; FLEET 3 GB/h; SVC-RTL 3 GB/h units oth-ubuntu-1011823-1798227384,oth-ubuntu-3802606-1798225809,oth-ubuntu-3802862-1798225809 AUTO-RETIRE rc 0: df before: 135G / df after: 135G; deleted 0,  (cron disk_rate.py; read-only)
+- 2026-12-25 12:25 PST FLEET disk hourly (scratch2 used%, avail): epyc8100% 68G; epyc14 99% 89G; epyc9 98% 146G; epyc10 97% 233G; epyc7 99% 135G; intel3 96% 149G;
+# UNIT-FAIL 2026-12-25 12:25:01 (hourly; failed systemd user/system units per live host)
+intel2: oth-ubuntu-1691958-1798225429.scope,count-alarm.service,count-hourly-hub.service,ff-watch.service
+epyc7: ok
+epyc8: oth-ubuntu-1282444-1798227204.scope,oth-ubuntu-2284224-1798228422.scope,oth-ubuntu-3066999-1798229294.scope
+epyc9: ok
+epyc10: oth-ubuntu-3856800-1798224314.scope
+epyc13: ok
+epyc14: ok
+intel3: oth-ubuntu-3542211-1798214467.scope
