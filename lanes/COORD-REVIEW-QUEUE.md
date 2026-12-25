@@ -105902,3 +105902,4 @@ intel3: ok
   - 03:28Z epyc9 containers 3 containers exit=137 (names in ot-deaths.log) lane=? | last: otc-665052-21547 exit=137 oth-ubuntu-549463-1798169073
   - 03:17Z epyc14 marker FAIL_route S81-LEAF-SIGN/cls/ot_s81sl_leaf__t2__14ab45cae1e2/kit/drt_stopped lane=S81-* | FAIL_route make exit 21 (see run_route.log)
   - 03:24Z intel3 containers 3 containers exit=137 (names in ot-deaths.log) lane=? | last: dpkit-sle_st_b_v1__pvc5a85fd4__pv38472fb8-3263934 exit=137 oth-ubuntu-3263417-1798153265
+- 2026-12-24 19:34 PST WAIT-STATE [KIT-WAVE -> COORD] WAIT-STRUCTURE s81/col_h9_r2__t1__cl774acf45__pv11b6518d: missing the receipt named in the hold text; reviewer lane COORD (fallback INT-R3); reason: WAIT-STRUCTURE: route hold crs4-hidden-macro-short-33aebeb712-pv11b6518d: S81-BIND: two-sided native evidence identifies 1324 of 1661 initial reports as same-net pin contacts missing layer-purpose metadata. 337 physical BEOL markers remain,
