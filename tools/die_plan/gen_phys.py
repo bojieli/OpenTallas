@@ -14322,7 +14322,7 @@ def write_phys(raw, out, rtl_root=None, types=None, util=0.5, proof=False, kit_r
             _kj = Path(kit_rtl[tn]).with_name("kit_rtl.json")
             _dnc = json.loads(_kj.read_text()).get("do_not_count") if _kj.is_file() else None
             if _dnc:
-                S.mark_do_not_count(kits[-1], "torn svc words were not stopped (trial bind)", _dnc.get("findings") or [])
+                S.mark_do_not_count(kits[-1], f"the bind is marked DO_NOT_COUNT ({_dnc.get('flag')})", _dnc.get("findings") or [])
         if overlay_receipt:
             (Path(kits[-1]) / "type_overlay.json").write_text(json.dumps(overlay_receipt, indent=1, sort_keys=True) + "\n")
         if tn in macro_paths:
