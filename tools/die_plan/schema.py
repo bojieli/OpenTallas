@@ -2106,6 +2106,15 @@ SCHEMA["properties"]["partition_types"]["additionalProperties"]["properties"]["p
         "wide_min_d": {"type": "integer", "minimum": 0},  # KV-PV-CAP 11-23: multi-bit delay lines D >= this too (0 = off)
         "keepout_um": {"type": "array", "items": {"type": "array", "minItems": 4, "maxItems": 4,
                                                   "items": {"type": "number"}}}}}
+# Direct packed data branches placed independently of local consumers.
+SCHEMA["properties"]["partition_types"]["additionalProperties"]["properties"]["passthrough_pad_copies"] = {
+    "type": "object", "minProperties": 1,
+    "additionalProperties": {
+        "type": "object", "required": ["input", "regs_um"], "additionalProperties": False,
+        "properties": {"input": {"type": "string", "minLength": 1},
+                       "regs_um": {"type": "array", "minItems": 1, "uniqueItems": True,
+                                   "items": {"type": "array", "minItems": 2, "maxItems": 2,
+                                             "items": {"type": "number", "minimum": 0}}}}}}
 # KV-PV-CAP 11-23 (kit_dly_ap.py): ot_dp_dly delay lines of the type stored at alternating polarity at GEN (no inverter between
 # stages on QN-only flops); true = defaults (min_d 2); absent = unchanged kits
 SCHEMA["properties"]["partition_types"]["additionalProperties"]["properties"]["dly_alt_pol"] = {
