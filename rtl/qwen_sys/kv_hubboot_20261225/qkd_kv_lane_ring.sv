@@ -1,9 +1,9 @@
 `timescale 1ns/1ps
 // KV-HG 2026-12-25: boot-adjustable lane delay of hub_C: q = d delayed by n + F edges, 0 <= n < 2^NB, F = (NB + 1) / 2 (NB 6: 3,
-// NB 8: 4).  n is static: a checked field of qkd_kv_hub_boot_ext, held from before the first start.
+// NB 8: 4, NB 9: 5).  n is static: a checked field of qkd_kv_hub_boot_ext, held from before the first start.
 // NB binary steps (1, 2, 4, .. registers or a bypass) with a register after every second step, so no path crosses more than two
 // 2:1 selects.  The fixed F edges are the same for every pad of one kind and belong to the lane's cycle count.
-// Uses: NB 6 = pads of the return lanes (31 bit) and result lanes (258 bit); NB 8 = launch of the E read (valid + tag) from the
+// Uses: NB 6 = pads of the return lanes (31 bit) and result lanes (258 bit); NB 9 = launch of the E read (valid + tag) from the
 // request, one delay per V port.
 // No reset: the valid bits of a lane are flushed by the reset length rule (reset held > n + F + lane with the clock running).
 // The selects are registered copies, one per COPY bits.

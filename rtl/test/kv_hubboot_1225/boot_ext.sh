@@ -11,5 +11,5 @@ run(){ w=$1; c=$2; m=$3; d=$o/$c.$m; mkdir -p "$d"
  case "$l" in *"B(setup=1 fault=0 ok=1 bad=0"*"face=0 core=0 cfg=0 wrong_fields=0 changed_after_ok=0"*) g=same;; *"B(setup=0 fault=1 ok=0 bad=1"*) g=stop;; *) g=other;; esac
  [ $g = $w ] && echo "ok want=$w $l" || echo "WRONG want=$w $l"; }
 # "same" for 5 4: with the range check off the value 64 is taken as it is
-{ for x in "same 0 0" "stop 1 0" "stop 2 0" "stop 3 0" "same 4 0" "stop 5 0" "stop 6 0" "stop 7 0" "stop 8 0" "stop 9 0" "stop 10 0" "other 0 1" "other 6 2" "other 8 3" "same 5 4" "stop 0 5" "other 0 6" "stop 12 0" "other 12 7" "stop 13 0" "same 13 8"; do run $x & [ $(jobs -r | wc -l) -lt 6 ] || wait -n; done; wait; } | tee "$o.txt"
-[ "$(grep -c ^ok "$o.txt")" = 21 ] && echo "HUB_BOOT_EXT PASS" || { echo "HUB_BOOT_EXT FAIL"; exit 1; }
+{ for x in "same 0 0" "stop 1 0" "stop 2 0" "stop 3 0" "same 4 0" "stop 5 0" "stop 6 0" "stop 7 0" "stop 8 0" "stop 9 0" "stop 10 0" "other 0 1" "other 6 2" "other 8 3" "same 5 4" "stop 0 5" "other 0 6" "stop 12 0" "other 12 7" "stop 13 0" "same 13 8" "stop 14 0" "same 14 3"; do run $x & [ $(jobs -r | wc -l) -lt 6 ] || wait -n; done; wait; } | tee "$o.txt"
+[ "$(grep -c ^ok "$o.txt")" = 23 ] && echo "HUB_BOOT_EXT PASS" || { echo "HUB_BOOT_EXT FAIL"; exit 1; }

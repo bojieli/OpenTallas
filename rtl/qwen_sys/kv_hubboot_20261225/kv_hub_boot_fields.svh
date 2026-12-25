@@ -1,7 +1,7 @@
 // written by tools/qwen_kv_die/kv_hub_boot_fields.py --svh: do not edit
 localparam integer KVHB_NF = 64;
 localparam [639:0] KVHB_MIN = 640'h200000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000380e0380e038000802004010040100401;
-localparam [639:0] KVHB_MAX = 640'hffcff3fcff3fffffffff7fdff3fc3f0fc3f0fc3f0fc3f0fc3f0fc3f0fc3f0fc3f0fcff3fcff3fcff3fcff3fcff3fcff3fcff3fcff3fc3f0fc3f0fc3f0fc3f0fc7f1fc7f1fc7f01c077fdff7fdff7fdff;
+localparam [639:0] KVHB_MAX = 640'hffcff3fcff3fffffffff7fdff3fc3f0fc3f0fc3f0fc3f0fc3f0fc3f0fc3f0fc3f0fdff7fdff7fdff7fdff7fdff7fdff7fdff7fdff7fc3f0fc3f0fc3f0fc3f0fc7f1fc7f1fc7f01c077fdff7fdff7fdff;
 localparam [63:0] KVHB_SGN = 64'h40000000001f00;
 localparam integer KVHB_FIRST_INPUT_AGE_pair0 = 0;
 localparam integer KVHB_FIRST_INPUT_AGE_pair1 = 1;

@@ -24,7 +24,7 @@ def _table():
         t += [(f'{name}.pair{p}', lo, hi) for p in (0, 1)]
     t += [(f'AP_OFS.{s}', -128, 127) for s in STACKS] + [('FR_OFS', -128, 127)]      # qkd_ahub strap_ofs_ap byte s, strap_ofs_fr
     t += [(f'RH_PAD.pair{p}.{n}', 0, 63) for p in (0, 1) for n in ('a0', 'a1', 'b0', 'b1')]
-    t += [(f'E_DLY.{s}_{k}', 0, 255) for s in STACKS for k in range(4)]             # request leaves the control tile -> E read launch
+    t += [(f'E_DLY.{s}_{k}', 0, 511) for s in STACKS for k in range(4)]             # request leaves the control tile -> E read launch
     t += [(f'RET_PAD.{s}_{k}', 0, 63) for s in STACKS for k in range(4)]
     t += [('HUB_START_DLY', 0, 255), ('PV_LAG', -512, 511), ('D_RL_ADD', 0, 511), ('SERVICE_PAD', 0, 1023), ('Z_ADD', 0, 1023), ('EXP_ADD', 0, 1023)]    # qkd_kv_hub_start, qkd_kvs_attn_r18
     t += [(f'STACK_ADD.{s}', 0, 255) for s in STACKS] + [('PUB_GAP', 0, 1023)]
@@ -69,7 +69,7 @@ def merge(words, values):
 
 
 ATTN = tuple(f[0] for f in FIELDS if f[0] in ('HUB_START_DLY', 'PV_LAG', 'D_RL_ADD', 'SERVICE_PAD', 'Z_ADD', 'EXP_ADD', 'PUB_GAP') or f[0].startswith('STACK_ADD'))
-PAD_FIX, E_FIX, FIA_FIX = 3, 4, 1          # qkd_kv_lane_ring NB 6 / NB 8, control tile pin register (measured in tb_hub_lanes.sv)
+PAD_FIX, E_FIX, FIA_FIX = 3, 5, 1          # qkd_kv_lane_ring NB 6 / NB 9, control tile pin register (measured in tb_hub_lanes.sv)
 
 
 def derive(tab):

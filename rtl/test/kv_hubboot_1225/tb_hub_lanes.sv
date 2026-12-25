@@ -14,7 +14,7 @@ module dlr #(parameter integer W=1)(input wire ck,input wire[9:0] n,input wire[W
  reg[W-1:0] m[0:1023];reg[9:0] p=0;always @(posedge ck)begin m[p]<=d;p<=p+1'b1;q<=(n==1)?d:m[p-(n-10'd1)];end endmodule
 module tb_hub_lanes;
 `include "kv_hub_boot_fields.svh"
- localparam integer NF=KVHB_NF,F6=3,F8=4;
+ localparam integer NF=KVHB_NF,F6=3,F8=5;
  reg ck=0;always #1 ck=~ck; reg por_n=0,rst_n=0,start=0;reg[13:0] ctx=0;reg[15:0] ep=0;integer cyc=0;always @(posedge ck)cyc<=cyc+1;
  // ---- lanes ----
  reg[9:0] RQ[0:15],VP[0:15],RL[0:15],VB[0:15],EL[0:15],RH[0:7],TD[0:1],FD[0:1];integer H[0:1],JG[0:1];reg[7:0] late=0;
@@ -45,7 +45,7 @@ module tb_hub_lanes;
    qkd_kv_lane_ring #(.W(31),.NB(6)) rp(ck,6'(fld(KVHB_RET_PAD_WS_0+I)),{h_v,h_d},{h2_v,h2_d});
    assign iv[k]=h2_v;assign it[14*k+:14]=h2_d[29:16];assign ie[16*k+:16]=h2_d[15:0];
    dlr #(15) w(ck,VB[I],{a_v,a_t},{b_v,b_t});assign pv[128*k+:128]=b_v?hv(b_t):128'h0badc0de0badc0de0badc0de0badc0de;
-   qkd_kv_lane_ring #(.W(15),.NB(8)) el(ck,8'(fld(KVHB_E_DLY_WS_0+I)),{qv[k],qt[14*k+:14]},{l_v,l_t});
+   qkd_kv_lane_ring #(.W(15),.NB(9)) el(ck,9'(fld(KVHB_E_DLY_WS_0+I)),{qv[k],qt[14*k+:14]},{l_v,l_t});
    dlr #(15) z(ck,EL[I],{l_v,l_t},{l2_v,l2_t});assign pe[16*k+:16]=l2_v?he(l2_t):16'h4bad;
   end
   wire[4095:0] ts,tl,tm;wire[7:0] sf;reg[4095:0] tq;always @(posedge ck)tq<=ts;
@@ -90,9 +90,9 @@ module tb_hub_lanes;
   mx=0;for(p=0;p<2;p=p+1)for(j=0;j<4;j=j+1)begin RH[4*p+j]=rnd(88,125);if(H[p]+TD[p]+JG[p]+RH[4*p+j]+F6>mx)mx=H[p]+TD[p]+JG[p]+RH[4*p+j]+F6;end
   for(p=0;p<2;p=p+1)begin v[0+p]=H[p]+CF;v[2+p]=TD[p];v[4+p]=FD[p];v[6+p]=JG[p];
    for(j=0;j<4;j=j+1)v[13+4*p+j]=mx-(H[p]+TD[p]+JG[p]+RH[4*p+j]+F6);
-   for(i=0;i<16;i=i+1)if((i/4)%2==p)begin VB[i]=H[p]+TD[p]-RQ[i]-VP[i];EL[i]=rnd(130,220);v[21+i]=H[p]+TD[p]-F8-EL[i];v[37+i]=H[p]-(RQ[i]+VP[i]+RL[i]+F6);end end
+   for(i=0;i<16;i=i+1)if((i/4)%2==p)begin VB[i]=H[p]+TD[p]-RQ[i]-VP[i];EL[i]=($test$plusargs("longe"))?rnd(1,30):rnd(130,220);v[21+i]=H[p]+TD[p]-F8-EL[i];v[37+i]=H[p]-(RQ[i]+VP[i]+RL[i]+F6);end end
   TT=mx-(H[0]+TD[0]+JG[0])+6+TX;
-  for(i=0;i<NF;i=i+1)if(v[i]<0||v[i]>511||(i>=13&&i<21&&v[i]>63)||(i>=37&&v[i]>63)||(i>=21&&i<37&&v[i]>255))begin $display("HUB_LANES RANGE seed=%0d field %0d = %0d",seed,i,v[i]);$finish;end
+  for(i=0;i<NF;i=i+1)if(v[i]<0||v[i]>511||(i>=13&&i<21&&v[i]>63)||(i>=37&&v[i]>63)||(i>=21&&i<37&&v[i]>511))begin $display("HUB_LANES RANGE seed=%0d field %0d = %0d",seed,i,v[i]);$finish;end
   if(fi>=0)begin if(v[fi]+fd<0)fd=-fd;v[fi]=v[fi]+fd;end
   repeat(8)@(negedge ck);por_n=1;repeat(8)@(negedge ck);
   for(j=0;j<96;j=j+1)begin i=(j==od)?j+1:(j==od+1&&od>=0)?j-1:j;   // +ord=N: words N and N + 1 swapped

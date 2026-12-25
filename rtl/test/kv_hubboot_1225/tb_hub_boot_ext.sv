@@ -58,7 +58,7 @@ module tb_hub_boot_ext #(parameter integer MUT=0, parameter integer CASE=0);
   for(i=0;i<NW;i=i+1)up[i]=0;
   for(i=0;i<NF;i=i+1)begin val[i]=lim(0)>>(10*i); t=(lim(1)>>(10*i)); val[i]=val[i]+($urandom%(((t[9:0]-val[i])&10'h3ff)+1)); if(CASE==5&&i==20)val[i]=64;
    if(CASE==9&&i==9)val[i]=-10'sd129; up[i/2][12*(i%2)+:12]=enc(val[i]); end
-  if(CASE==6)up[7][3]=~up[7][3]; if(CASE==8)up[12][12+:12]=0; if(CASE==10)up[60][0+:12]=enc(5); if(CASE==13)up[60][0+:12]=12'h805;
+  if(CASE==6)up[7][3]=~up[7][3]; if(CASE==8)up[12][12+:12]=0; if(CASE==14)up[27][12+:12]=0;   /* 14: only D_RL_ADD (field 55) missing */ if(CASE==10)up[60][0+:12]=enc(5); if(CASE==13)up[60][0+:12]=12'h805;
   repeat(4)@(negedge ck);por_n=1;frst;cmp=1;
   if(CASE==4)begin load(10,40);cmp=0;por_n=0;frst;por_n=1;repeat(6)@(negedge ck);frst;cmp=1;end
   if(CASE==3)begin load(10,1024);frst;load(10,1024);end
