@@ -1,0 +1,131 @@
+{
+ "clock_ports": [
+  "clk",
+  "clk_t1",
+  "clk_t2",
+  "clk_t3",
+  "clk_t4",
+  "clk_t5",
+  "clk_t6",
+  "clk_t7",
+  "clk_t8",
+  "clk_t9",
+  "clk_t10",
+  "clk_t11",
+  "clk_t12",
+  "clk_t13",
+  "clk_t14",
+  "clk_t15",
+  "clk_t16",
+  "clk_t17",
+  "clk_t18",
+  "clk_t19",
+  "fclk_in_ft0_i"
+ ],
+ "forwarded_clock_outputs": [
+  "fclk_out_ft1_o",
+  "fclk_out_ft2_o",
+  "fclk_out_ft3_o",
+  "fclk_out_cland_up"
+ ],
+ "hold_in_min_ports_ps": {
+  "cland_fstart_in_ft0_i": 80.0,
+  "ft0_i": 80.0,
+  "ft1_i": 12.5,
+  "ft2_i": 12.5,
+  "ft3_i": 12.5
+ },
+ "hold_in_min_ps": -40.0,
+ "hold_out_min_ps": -0.0,
+ "inputs": [
+  "arst_n",
+  "ft0_i",
+  "ft1_i",
+  "ft2_i",
+  "ft3_i",
+  "strap_ca_efall",
+  "strap_ca_k_ft0_i",
+  "strap_ca_pad",
+  "cland_fstart_in_ft0_i",
+  "cland_tstart_in"
+ ],
+ "insertion_ff_ps": 202.5,
+ "insertion_ps": 250.0,
+ "insertion_tol_ps": 40.0,
+ "io_floor_ps": {
+  "arst_n": 166.60000000000002,
+  "cland_fstart_in_ft0_i": 166.60000000000002,
+  "cland_fstart_out_ft1_o": 166.60000000000002,
+  "cland_fstart_out_ft2_o": 166.60000000000002,
+  "cland_fstart_out_ft3_o": 166.60000000000002,
+  "cland_tstart_in": 166.60000000000002,
+  "cland_up_fault": 166.60000000000002,
+  "cland_up_ready": 166.60000000000002,
+  "ft0_i": 166.6,
+  "ft0_o": 253.0,
+  "ft1_i": 511.0,
+  "ft1_o": 133.28,
+  "ft2_i": 511.0,
+  "ft2_o": 133.28,
+  "ft3_i": 511.0,
+  "ft3_o": 133.28,
+  "strap_ca_efall": 166.60000000000002,
+  "strap_ca_k_ft0_i": 166.60000000000002,
+  "strap_ca_pad": 166.60000000000002
+ },
+ "landed_clock_inputs": [
+  "fclk_in_ft0_i"
+ ],
+ "outputs": [
+  "ft0_o",
+  "ft1_o",
+  "ft2_o",
+  "ft3_o",
+  "cland_fstart_out_ft1_o",
+  "cland_fstart_out_ft2_o",
+  "cland_fstart_out_ft3_o",
+  "cland_up_ready",
+  "cland_up_fault"
+ ],
+ "period_ps": 833.0,
+ "port_latency_ps": {},
+ "port_period_mult": {
+  "fclk_in_ft0_i": 1
+ },
+ "ring_clock_ports": [
+  "fclk_in_ft0_i"
+ ],
+ "seam_hold_ps": 40.0,
+ "straps": [
+  "strap_ca_efall",
+  "strap_ca_k_ft0_i",
+  "strap_ca_pad"
+ ],
+ "tap_window_in_ps": 31.0,
+ "tap_window_port_ps": {
+  "clk": 18.0,
+  "clk_t1": 24.0,
+  "clk_t10": 22.0,
+  "clk_t11": 19.0,
+  "clk_t12": 30.0,
+  "clk_t13": 31.0,
+  "clk_t14": 31.0,
+  "clk_t15": 10.0,
+  "clk_t16": 25.0,
+  "clk_t17": 12.0,
+  "clk_t18": 16.0,
+  "clk_t19": 19.0,
+  "clk_t2": 10.0,
+  "clk_t3": 24.0,
+  "clk_t4": 22.0,
+  "clk_t5": 18.0,
+  "clk_t6": 22.0,
+  "clk_t7": 13.0,
+  "clk_t8": 23.0,
+  "clk_t9": 22.0
+ },
+ "tap_window_ps": 10.0,
+ "time_unit_ps": 1.0,
+ "unc_hold_ps": 25.0,
+ "unc_setup_ps": 0.0
+}

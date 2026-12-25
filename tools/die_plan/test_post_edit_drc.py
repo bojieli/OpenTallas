@@ -50,3 +50,28 @@ def test_signoff_reuses_an_absolute_count_of_the_same_database_and_never_of_anot
     disc = dict(base=str(base), odb=None)
     assert S.drc_truth_check(disc, "a" * 64)["real_candidates"] == 0
     assert S.drc_truth_check(disc, "b" * 64) is None               # another database: nothing recorded, so no rule is applied
+
+
+def _run_absolute(monkeypatch, tmp_path, mem, env):
+    """runs the REAL main() with --absolute; check() and drc_truth.run() are replaced by recorders -> the mem argument drc_truth.run() got"""
+    import drc_truth
+    seen = []
+    monkeypatch.setattr(P, "check", lambda *a: "")
+    monkeypatch.setattr(drc_truth, "run", lambda odb, image, threads, m: seen.append(m) or dict(report_markers=0, class_a=0, class_b=0, real_candidates=0, real_first=[]))
+    monkeypatch.setattr(P, "record_truth", lambda *a: None)
+    for k in ("OT_DRC_TRUTH_PAR_SHIFTS", "OT_DRC_TRUTH_LOAD_BOX"):
+        monkeypatch.delenv(k, raising=False)
+    for k, v in env.items():
+        monkeypatch.setenv(k, v)
+    argv = ["--seed", "s.odb", "--edited", "e.odb", "--run-dir", str(tmp_path), "--absolute"] + (["--mem", str(mem)] if mem else [])
+    assert P.main(argv) == 0
+    return seen
+
+
+def test_absolute_container_memory_follows_the_parallel_shifts_switch(monkeypatch, tmp_path):
+    on = {"OT_DRC_TRUTH_PAR_SHIFTS": "1", "OT_DRC_TRUTH_LOAD_BOX": "1"}
+    assert _run_absolute(monkeypatch, tmp_path, 32, {}) == [32]                                    # off: the --mem value unchanged
+    assert _run_absolute(monkeypatch, tmp_path, 32, {"OT_DRC_TRUTH_PAR_SHIFTS": "1"}) == [32]      # flag without the load-box switch: still off
+    assert _run_absolute(monkeypatch, tmp_path, 32, {"OT_DRC_TRUTH_LOAD_BOX": "1"}) == [32]       # load-box switch without the flag: off
+    assert _run_absolute(monkeypatch, tmp_path, 32, on) == [50]                                    # on: 50 GB per container
+    assert _run_absolute(monkeypatch, tmp_path, 64, on) == [64]                                    # on: never below the asked memory

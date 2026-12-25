@@ -77,8 +77,10 @@ def read_endpoints(text):
 
 
 def plan(rows, target=TARGET_PS, select=SELECT_PS, hb4_ff=HB4_FF_PS, hb4_tt=HB4_TT_MAX_PS, tt_floor=TT_FLOOR_PS,
-         double_over=DOUBLE_OVER_PS, cap=MAX_PER_ENDPOINT, pad_siblings=True):
-    """-> {cells: [(capture_pin, n)], skipped: [(endpoint, reason)], summary}.  The worst path to a pin sets its need."""
+         double_over=DOUBLE_OVER_PS, cap=MAX_PER_ENDPOINT, pad_siblings=True, reserve_ps=0.0):
+    """-> {cells: [(capture_pin, n)], skipped: [(endpoint, reason)], summary}.  The worst path to a pin sets its need.
+    reserve_ps (HOLD-RESERVE 12-25): every selected end is padded to target + reserve_ps; the selection (slack < select) is unchanged and the TT room cut applies to the larger count."""
+    target = target + reserve_ps
     worst = {}
     skipped = []
     for r in rows:
@@ -152,7 +154,7 @@ def plan(rows, target=TARGET_PS, select=SELECT_PS, hb4_ff=HB4_FF_PS, hb4_tt=HB4_
     total = sum(n for _, n in cells)
     return dict(cells=cells, skipped=skipped, siblings=list(siblings.values()),
                 capture_kinds={r["endpoint"]: r["end_kind"] for r in rows if r["endpoint"] in selected}, summary=dict(
-        endpoints=len(cells), hb4=total, partial=partial, skipped=len(skipped), target_ps=target,
+        reserve_ps=reserve_ps, endpoints=len(cells), hb4=total, partial=partial, skipped=len(skipped), target_ps=target,
         unmodified_touched_siblings=len(siblings), nets_left_unpadded=len(dropped), pad_siblings=pad_siblings,
         touched_net_coverage="reported" if all(r.get("net") for r in rows if r["endpoint"] in selected) else "not_measured",
         worst_ff_ps=min([r["ff"] for r in worst.values()] or [0.0]),
@@ -203,8 +205,17 @@ def gate(before, after, tt_floor=TT_FLOOR_PS):
 
 def main(argv):
     if len(argv) >= 4 and argv[1] == "plan":
+        reserve = 0.0
+        if len(argv) == 6 and argv[4] == "--reserve-ps":
+            reserve = float(argv[5])
+            if not math.isfinite(reserve) or reserve < 0:
+                print("--reserve-ps must be a finite number >= 0", file=sys.stderr)
+                return 2
+        elif len(argv) != 4:
+            print("usage: hold_eco_internal.py plan ENDPOINTS.tsv OUT.tsv [--reserve-ps R]", file=sys.stderr)
+            return 2
         rows = read_endpoints(open(argv[2]).read())
-        p = plan(rows)
+        p = plan(rows, reserve_ps=reserve)
         write_plan(p, argv[3])
         print(json.dumps(p["summary"], sort_keys=True))
         return 0
@@ -213,7 +224,7 @@ def main(argv):
         print("HOLD_ECO_INTERNAL " + ("PASS" if ok else "FAIL " + "; ".join(why)))
         return 0 if ok else 1
     print(__doc__.split("\n\n")[0], file=sys.stderr)
-    print("usage: hold_eco_internal.py plan ENDPOINTS.tsv OUT.tsv | gate BEFORE.json AFTER.json", file=sys.stderr)
+    print("usage: hold_eco_internal.py plan ENDPOINTS.tsv OUT.tsv [--reserve-ps R] | gate BEFORE.json AFTER.json", file=sys.stderr)
     return 2
 
 

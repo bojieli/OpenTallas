@@ -16,7 +16,8 @@ def test_signoff_sessions_write_endpoint_tables():
     tt = signoff.session_tcl("tt", [], "/base/6_final.spef")
     ss = signoff.session_tcl("ss", ["/ml0/m_ss.lib"], spef="/x/6_final.spef")
     assert ff.count("/out/ep_ff.tsv") == 1 and "/out/ep_tt.tsv" not in ff
-    assert tt.count("/out/ep_tt.tsv") == 1 and "/out/ep_ff.tsv" not in tt
+    # 3 = the main write + the TT-MACRO-PINS append block (file exists check, open a)
+    assert tt.count("/out/ep_tt.tsv") == 3 and "/out/ep_ff.tsv" not in tt
     assert "ep_ff.tsv" not in ss and "ep_tt.tsv" not in ss
     for t, name in ((ff, "ep_ff"), (tt, "ep_tt")):
         assert t.count(signoff.EP_MARK) == 1 and t.index("/out/%s.tsv" % name) < t.index(signoff.EP_MARK)

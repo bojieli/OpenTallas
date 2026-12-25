@@ -719,6 +719,17 @@ def hook_sources(kit, advisory=None):
     return errors
 
 
+def hook_files(kit):
+    """HOOK-FILES 12-25 (KV-PV): a kit named /work/rowless_block_pre.tcl and two siblings in PRE_GLOBAL_PLACE_TCL / PRE_DETAIL_PLACE_TCL / POST_DETAIL_PLACE_TCL, none of them
+    staged; INPUT_VARS lists only some hooks, so it started and would have failed at placement.  Every exported *_TCL variable is checked here."""
+    try:
+        import kit_hooks_check
+        unstaged = kit_hooks_check.unstaged
+    except (ImportError, AttributeError):          # a kit whose kit_preflight.py was refreshed without its sibling: refuse, never a silent pass
+        return ['kit_hooks_check.py is missing beside kit_preflight.py or older than it: hook files NOT checked (re-stage the kit tools)']
+    return [f'{var} names /work/{name}, which is not in the kit' for var, name in unstaged(kit)]
+
+
 def macro_pg_connect(kit):
     """PG-CORECONN-4 static precheck (PG-AUDIT 12-03; report only): placed hard macros (macro_place.tcl) of a gen.py
     phys partition PDN that no pdngen macro grid with an add_pdn_connect matches and pg_publish.tcl does not publish:
@@ -845,6 +856,7 @@ def check(kit, plan_dir=None, contract=False, *, plan=None):
     run('retired_grt_stop', lambda: retired_grt_stop(kit))
     run('layer_reservation', lambda: layer_reservation(kit))
     run('col_view_eol', lambda: col_view_eol(kit))
+    run('hook_files', lambda: hook_files(kit))
     _hook_adv = []
     run('hook_sources', lambda: hook_sources(kit, _hook_adv))
     if _hook_adv:

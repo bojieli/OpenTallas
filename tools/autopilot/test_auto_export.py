@@ -590,10 +590,10 @@ def test_spool_cleanup_keeps_correction_until_fresh_probe(tmp_path, monkeypatch)
         stale = snapshot()
         AE.enqueue(so, element='corrected')
         corrected = p.read_bytes()
-        AE.apply_spool_triage(ledger, [stale], rows=[])
+        AE.apply_spool_triage(ledger, [stale], rows=None)
         assert p.read_bytes() == corrected
         assert not (spool / 'failed' / p.name).exists()
-        AE.apply_spool_triage(ledger, [snapshot()], rows=[])
+        AE.apply_spool_triage(ledger, [snapshot()], rows=None)
         assert not p.exists()
         if aside:
             assert (spool / 'failed' / p.name).read_bytes() == corrected

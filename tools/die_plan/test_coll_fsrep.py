@@ -26,7 +26,7 @@ def test_define_off_keeps_lo_q_feed_and_on_adds_copy_only_for_u_fs():
     assert "`ifdef OT_TP8S_FSREP" in s and "wire [FW-1:0] lo_f = lo_q, hi_f = hi_q;" in s          # off: the old nets
     assert ".src({256'd0, hi_f[gs*128 +: 128], lo_f[gs*128 +: 128]})" in s                           # u_fs reads the copy
     assert s.count("hi_q[gr*128 +: 128] : lo_q[gr*128 +: 128]") >= 1                                 # ring muxes keep lo_q/hi_q
-    assert "tbv_r[gr]" in s.split("g_fsrep")[1][:600]                                                  # same enable as lo_q
+    assert "tbv_r[gr]" in s.split("`else\n        ot_coll_rep_en_reg")[1][:300]                                                  # same enable as lo_q
 
 
 def yosys_cmd():
@@ -66,7 +66,10 @@ def test_copy_without_enable_is_caught(tmp_path):
 def fsrep_block():
     s = SRC.read_text()
     i = s.index("`ifdef OT_TP8S_FSREP\n    // QC-IDLE-5 12-24")
-    return s[i:s.index("`else\n    wire [FW-1:0] lo_f = lo_q", i)]
+    b = s[i:s.index("`else\n    wire [FW-1:0] lo_f = lo_q", i)]
+    # the OT_TP8S_FSPIPE variant (test_coll_fspipe.py) wraps the instances in an ifdef: this test pins the plain (same-cycle) branch
+    j = b.index("`else\n        ot_coll_rep_en_reg")
+    return b[:b.index("`ifdef OT_TP8S_FSPIPE")] + b[j + len("`else\n"):b.rindex("`endif\n    end endgenerate")] + "    end endgenerate\n"
 
 
 def test_instance_wiring_is_exact():

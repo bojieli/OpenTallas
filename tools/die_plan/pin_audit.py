@@ -141,6 +141,10 @@ def main():
     tied_straps = accepted_count_strap_bits(cs_evidence)
     warn_straps = (accepted_count_strap_bits(cs_evidence, unverified=True) - tied_straps) | (        # UNVERIFIED: report-only
         set(cs_evidence.get("unverified_bits") or []) if isinstance(cs_evidence, dict) and cs_evidence.get("verification") == "UNVERIFIED" else set())
+    # a 1-bit count strap declared as a scalar port (no [0] in its bterm name) is warned under its bare name as well
+    # (count_strap_evidence.missing_bits lists every bit as name[b]); only declared width-1 straps get the alias
+    one_bit = {r.get("name") for r in (cs_evidence.get("plan_count_straps") or []) if r.get("width") == 1} if isinstance(cs_evidence, dict) else set()
+    warn_straps |= {b[:-3] for b in warn_straps if b.endswith("[0]") and b[:-3] in one_bit}
     res = dict(pins=len(want), ok=0, missing=[], wrong_layer=[], wrong_place=[], extra=[], count_straps_accepted=[], count_straps_unverified=[])
     seen = set()
     aliases = scalar_aliases(want, [bt.getName() for bt in block.getBTerms()])

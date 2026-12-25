@@ -152,7 +152,7 @@ def test_a_missing_binding_file_in_the_database_dir_does_not_restream_the_databa
 
 
 # ---- AGIdock: the small record and its MANIFEST, with the same local shim (host side and AGIdock side)
-def agidock(tmp_path, monkeypatch, after_hash=None, soft=("config.mk", "kit_env_provenance.json"), sub="a"):
+def agidock(tmp_path, monkeypatch, after_hash=None, soft=("config.mk", "kit_env_provenance.json"), sub="a", libs=None):
     t = tmp_path / sub
     kit, sod, agi_root, home = t / "kit", t / "signoff", t / "agi", t / "home"
     for d in (kit, sod, agi_root, home):
@@ -164,6 +164,9 @@ def agidock(tmp_path, monkeypatch, after_hash=None, soft=("config.mk", "kit_env_
         files.append([str(kit), n])
     (kit / "kit_plan.json").write_text("{plan}\n")
     files.append([str(kit), "kit_plan.json"])
+    for n, text in (libs or {}).items():
+        (kit / n).write_text(text)
+        files.append([str(kit), n])
     shas = {f: sha(Path(d) / f) for d, f in files}
     sizes = {f: (Path(d) / f).stat().st_size for d, f in files}
     u = dict(die="d", unit="u1", element="e", record="r" * 64, host="h", signoff=str(sod / "signoff.json"), odb_sha="a" * 64, odb_size=1, files=files, shas=shas, sizes=sizes,
@@ -220,3 +223,22 @@ def test_export_one_calls_drop_unreadable_binding():
     import ast
     calls = [n for n in ast.walk(ast.parse(Path(AE.__file__).read_text())) if isinstance(n, ast.Call) and getattr(n.func, "id", "") == "drop_unreadable_binding"]
     assert len(calls) == 1 and [getattr(a, "id", None) for a in calls[0].args] == ["u", "hs"]
+
+
+def test_agidock_meta_stores_a_view_lib_as_lib_zst_with_the_plain_sha_in_the_manifest(tmp_path, monkeypatch):        # TOOLFIX 12-24 zst-only gap (c)
+    import subprocess
+    lib = "library (m) { cell (m) { } }\n" * 50
+    monkeypatch.setattr(AE, "LIB_ZST", True)
+    err, dest, said, u = agidock(tmp_path, monkeypatch, libs={"m_tt.lib": lib})
+    assert err is None
+    assert (dest / "m_tt.lib.zst").is_file() and not (dest / "m_tt.lib").exists()
+    assert subprocess.run(["zstd", "-dc", str(dest / "m_tt.lib.zst")], capture_output=True).stdout == lib.encode()
+    assert json.loads((dest / "MANIFEST.json").read_text())["files"]["m_tt.lib"] == hashlib.sha256(lib.encode()).hexdigest()      # the manifest keeps the PLAIN sha
+    assert AE.agi_sha_check(str(dest), u["shas"], ["m_tt.lib", "signoff.json"]) == ""          # the reader still verifies it through zstd -dc
+    assert (dest / "signoff.json").is_file() and (dest / "constraint.sdc").is_file()            # non-lib files stay plain
+
+
+def test_agidock_meta_lib_stays_plain_when_the_switch_is_off(tmp_path, monkeypatch):
+    monkeypatch.setattr(AE, "LIB_ZST", False)
+    err, dest, said, u = agidock(tmp_path, monkeypatch, libs={"m_tt.lib": "library (m) { }\n"})
+    assert err is None and (dest / "m_tt.lib").is_file() and not (dest / "m_tt.lib.zst").exists()

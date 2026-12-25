@@ -167,7 +167,7 @@ def test_merged_drc_hold_until_a_pass_of_the_exact_database(tmp_path):
 
 
 def test_the_ported_holds_run_together_with_strict_pass_only(tmp_path):
-    """split_ported_holds on a coord tree: merged DRC (a WAIVED row is NOT a pass here), the KV PC check and the slot outline; each hold alone is enough to hold"""
+    """split_ported_holds on a coord tree: merged DRC (a WAIVED row IN FORCE passes here, as at the counter's gate), the KV PC check and the slot outline; each hold alone is enough to hold"""
     L = lanes(tmp_path)
     a, w = "a" * 64, "5" * 64
     (L / "MERGED-DRC.tsv").write_text(mdrc_rows(vrow(a, "PASS"), vrow(w, "WAIVED", rid="c" * 64, where="epyc1:/w/signoff/")))
@@ -184,8 +184,8 @@ def test_the_ported_holds_run_together_with_strict_pass_only(tmp_path):
     wrong = dict(rec("epyc1", "/o/signoff.json", odb="6" * 64, name="o"), top="slot_a")
     fine = rec("epyc1", "/f/signoff.json", odb="8" * 64, name="f")
     kept, gone = R.split_ported_holds([ok, waived, pc, wrong, fine], tmp_path)
-    assert [r["name"] for r in kept] == ["ok", "f"]
-    assert sorted(r["name"] for r in gone) == ["o", "pc", "w"]
+    assert [r["name"] for r in kept] == ["ok", "w", "f"]
+    assert sorted(r["name"] for r in gone) == ["o", "pc"]
 
 
 # 8. a record whose database is not the outline of its die slot, and a KV PC record without a passing clock pin check, do not count
@@ -263,3 +263,45 @@ def test_a_stored_record_that_needs_the_merged_drc_is_flagged_and_an_undecodable
     for bad in ("###not base64###", base64.b64encode(b"not gzip").decode(), base64.b64encode(zlib.compress(b"x")).decode(),
                 base64.b64encode(gzip.compress(b"{not json")).decode(), base64.b64encode(gzip.compress(b"[1]")).decode(), None, ""):
         assert SS.stored_mgd_need(mk(bad)) == "e" * 64, bad                                 # cannot be decoded -> needs the check
+
+
+# 9. COORD 12-24: split_ported_holds reads the counter's gate (load_gate_passed), so a WAIVED row in force releases the record of its database; every condition of the waiver still holds
+def _waiver_tree(tmp_path, allow=True, ruled=True, direct=True, direct_flag=False, later=None):
+    L = lanes(tmp_path)
+    w, rid = "5" * 64, "c" * 64
+    rows = [vrow(w, "WAIVED", rid=rid, where="epyc1:/w/signoff/")] + ([vrow(w, later, rid=rid, where="epyc1:/w/signoff/")] if later else [])
+    (L / "MERGED-DRC.tsv").write_text(mdrc_rows(*rows))
+    (L / "MDRC-WAIVER-ALLOW.tsv").write_text(("%s\tu\tOWNER 12-22 waived\tCOORD\t%s%s\n" % (w, "c" * 12, "\t+direct" if direct_flag else "")) if allow else "")
+    (L / "MDRC-WAIVER-RULED.tsv").write_text(("%s\tu\n" % w) if ruled else "")
+    (L / "COUNT-DIRECT.tsv").write_text(("epyc1\t/w/signoff.json\t%s\n" % ("c" * 12)) if direct else "")
+    for n in ("COUNT-DO-NOT-COUNT.tsv", "PCCLK-CHECK.tsv", "SLOT-OUTLINES.tsv", "DB-OUTLINE.tsv"):
+        (L / n).write_text("")
+    r = rec("epyc1", "/w/signoff.json", odb=w, name="w"); r["mgd_need"] = "need"
+    return r
+
+
+def test_a_waived_database_in_force_is_kept_by_the_ported_holds(tmp_path):
+    r = _waiver_tree(tmp_path)
+    assert G.load_passed(tmp_path / "lanes" / "MERGED-DRC.tsv") == set()          # a WAIVED row is still no PASS for the measuring readers
+    kept, gone = R.split_ported_holds([r], tmp_path)
+    assert kept == [r] and gone == []
+    kept, gone = R.split_ported_holds([r], tmp_path)                                # +direct allowlist line needs no COUNT-DIRECT row
+    assert kept == [r]
+
+
+@pytest.mark.parametrize("kw", [dict(allow=False), dict(ruled=False), dict(direct=False), dict(later="FAIL"), dict(later="LANDING-FAIL")])
+def test_a_waiver_that_is_not_in_force_still_retires_the_record(tmp_path, kw):
+    r = _waiver_tree(tmp_path, **kw)
+    kept, gone = R.split_ported_holds([r], tmp_path)
+    assert kept == [] and [x["name"] for x in gone] == ["w"], kw
+    assert gone[0]["retired"].startswith(("MERGED-DRC-PENDING", "KNOWN-DEFECT[C-MERGED-DRC]"))
+
+
+def test_a_later_fail_is_a_known_defect_not_only_pending(tmp_path):
+    r = _waiver_tree(tmp_path, later="FAIL")
+    kept, gone = R.split_ported_holds([r], tmp_path)
+    assert gone[0]["retired"].startswith("KNOWN-DEFECT[C-MERGED-DRC]")           # load_failed is read first
+
+
+def test_the_ported_holds_read_the_gate_loader():
+    assert "gate.load_gate_passed(mgd_file)" in __import__("inspect").getsource(R.split_ported_holds)

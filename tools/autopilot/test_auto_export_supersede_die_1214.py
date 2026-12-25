@@ -105,7 +105,7 @@ def test_enqueue_writes_field_only_when_asked():
 
 
 def test_cli_refuses_bad_dies():
-    for extra in (['--die', 'QC', '--supersede-die', 'x'], ['--die', 'qwen_compute', '--supersede-die', 'qwen_compute']):
+    for extra in (['--die', 'ZZ', '--supersede-die', 'x'], ['--die', 'qwen_compute', '--supersede-die', 'qwen_compute']):
         r = subprocess.run([sys.executable, '-I', str(HERE / 'auto_export.py'), 'enqueue', '/nonexistent/signoff.json'] + extra, capture_output=True, text=True)
         assert r.returncode == 2 and 'plan die' in r.stdout
 

@@ -341,3 +341,76 @@ def run_alias_count(tmp_path, names):
     script = '\n'.join(mock) + f'\nsource {{{HOOK}}}\nputs "RT_ALIASES [llength $rt_zero_aliases]"\n'
     p = subprocess.run(['tclsh'], input=script, text=True, capture_output=True)
     return p.stdout + p.stderr
+
+
+ORDER = r"""
+namespace eval ord {}
+proc ord::get_db_block {} {return blk}
+proc ord::get_db_tech {} {return tech}
+proc tech {m} {return 1}
+proc dff {m} {return DFFHQNx1}
+proc out {m} {if {$m eq "getIoType"} {return OUTPUT}; return Q}
+proc inp {m} {if {$m eq "getIoType"} {return INPUT}; return RESETN}
+proc ckp {m} {if {$m eq "getIoType"} {return INPUT}; return CLK}
+proc blk {m args} {switch $m {getNets {return {n0 n1 n2}} getBTerms {return {b0 b1 b2}} getInsts {return {s0 s1 s2 f0 f1 f2}}}}
+set current(f0) n0; set current(f1) n0; set current(f2) n0
+foreach {i x} {0 0 1 1000 2 4000} {
+  proc b$i {m} "switch \$m {getName {return [expr {$i ? "clk_t$i" : "clk"}]} getBBox {return box$i}}"
+  proc box$i {m} "if {\$m in {xMin xMax}} {return $x}; return 0"
+  proc n$i {m} "switch \$m {getName {return rst_n_t$i} getITerms {global current; set l q$i; foreach f {f0 f1 f2} {if {\$current(\$f) eq {n$i}} {lappend l r\$f}}; return \$l}}"
+  proc q$i {m} "switch \$m {getMTerm {return out} getInst {return s$i} getNet {return n$i}}"
+  proc c$i {m} "if {\$m eq {getName}} {return [expr {$i ? "clk_t$i" : "clk"}]}"
+  set at(s$i) UNPLACED
+  proc s$i {m} "global at; switch \$m {getMaster {return dff} getName {return u_rsync_t$i/q} getITerms {return q$i} getPlacementStatus {return \[expr {\$at(s$i) eq {UNPLACED} ? {UNPLACED} : {FIRM}}]} getLocation {return \[expr {\$at(s$i) eq {UNPLACED} ? {0 0} : \$at(s$i)}]}}"
+}
+foreach {f x k} {f0 10 0 f1 990 1 f2 3900 2} {
+  proc $f {m} "switch \$m {getMaster {return dff} getName {return u_$f/q} getPlacementStatus {return FIRM} getLocation {return {$x 0}} getITerms {return {r$f k$f}}}"
+  proc r$f {m args} "global current; switch \$m {getMTerm {return inp} getNet {return \$current($f)} getInst {return $f} disconnect {} connect {set current($f) \[lindex \$args 0]}}"
+  proc k$f {m} "switch \$m {getMTerm {return ckp} getNet {return c$k} getInst {return $f}}"
+}
+"""
+
+
+def order_hook(tmp_path, put, extra=""):
+    if not shutil.which('tclsh'):
+        pytest.skip('tclsh unavailable')
+    script = (ORDER + 'proc ff_put_near {ins x y} {global at; %s}\n' % put + extra + f'\nset ::env(RESULTS_DIR) {{{tmp_path}}}\n'
+              + f'if {{[catch {{source {{{HOOK}}}}} msg]}} {{puts stderr $msg; exit 1}}\n' + 'puts "FINAL $current(f0) $current(f1) $current(f2)"\n')
+    return subprocess.run(['tclsh'], input=script, text=True, capture_output=True)
+
+
+def test_positions_are_read_after_the_synchronisers_are_placed(tmp_path):
+    """phy_bridge__8_12: every synchroniser is unplaced when the hook starts; the first tap won every flop"""
+    p = order_hook(tmp_path, 'set at($ins) [list $x $y]; return [list $x $y]')
+    assert p.returncode == 0, p.stderr
+    assert 'FINAL n0 n1 n2' in p.stdout and 'per tap: 0 1 1 1 2 1' in p.stdout
+    assert 'farthest: 3900.0 um before, 100.0 um after' in p.stdout
+    assert 'not placed yet' not in p.stdout and 'OT_RESET_TAPS_CHECK' not in p.stdout
+
+
+def test_an_unplaced_synchroniser_counts_at_its_tap(tmp_path):
+    p = order_hook(tmp_path, 'return ""')
+    assert p.returncode == 0, p.stderr
+    assert 'FINAL n0 n1 n2' in p.stdout and 'launch flop not placed yet on tap(s) 0 1 2' in p.stdout
+    assert 'farthest: 3900.0 um before, 100.0 um after' in p.stdout
+
+
+def test_the_placed_position_wins_over_the_tap_point(tmp_path):
+    """the synchronisers of taps 1 and 2 really stand at swapped places"""
+    p = order_hook(tmp_path, 'set at($ins) [dict get {s0 {0 0} s1 {4000 0} s2 {1000 0}} $ins]; return $at($ins)')
+    assert p.returncode == 0, p.stderr
+    assert 'FINAL n0 n2 n1' in p.stdout
+
+
+def test_all_synchronisers_at_one_point_stops(tmp_path):
+    p = order_hook(tmp_path, 'set at($ins) {7 0}; return {7 0}')
+    assert p.returncode != 0 and 'report one location (7 0): no nearest tap can be chosen' in p.stderr
+
+
+def test_check_after_placement_names_far_pins_and_foreign_taps(tmp_path):
+    p = order_hook(tmp_path, 'error "not after placement"', 'set rt_postplace 1\nset at(s0) {0 0}; set at(s1) {1000 0}; set at(s2) {3400 0}\n')
+    assert p.returncode == 0, p.stderr
+    assert '3 reset pins on the tap of their own clock, 0 on another tap (farthest 0.0 um), 0 without a clock tap net; 1 farther than 350 um: u_f2/q/RESETN:tap2:500.0um' in p.stdout
+    p = order_hook(tmp_path, '', 'set rt_postplace 1\nset at(s0) {0 0}; set at(s1) {3900 0}; set at(s2) {4300 0}\nproc ckp {m} {if {$m eq "getIoType"} {return INPUT}; return CLKN}\nproc c1 {m} {return clknet_7}\n')
+    assert p.returncode == 0, p.stderr
+    assert '1 reset pins on the tap of their own clock, 1 on another tap (farthest 0.0 um), 1 without a clock tap net; 1 farther than 350 um: u_f1/q/RESETN:tap0:990.0um' in p.stdout

@@ -4826,6 +4826,40 @@
          }
         }
        },
+       "depth_raised": {
+        "type": "array",
+        "items": {
+         "type": "object",
+         "additionalProperties": false,
+         "required": [
+          "path",
+          "old",
+          "new"
+         ],
+         "properties": {
+          "path": {
+           "type": "string"
+          },
+          "old": {
+           "type": "integer",
+           "minimum": 0
+          },
+          "new": {
+           "type": "integer",
+           "minimum": 0
+          },
+          "old_relay": {
+           "type": "string"
+          },
+          "new_relay": {
+           "type": "string"
+          },
+          "rtl_declared": {
+           "type": "string"
+          }
+         }
+        }
+       },
        "landing_origin_raw": {
         "type": "string",
         "pattern": "^[A-Za-z_][A-Za-z0-9_]*$"
@@ -6111,6 +6145,46 @@
           "items": {
            "type": "string",
            "pattern": "^rst_n_t[0-9]+$"
+          }
+         }
+        }
+       },
+       "extra_relays": {
+        "type": "array",
+        "items": {
+         "type": "object",
+         "additionalProperties": false,
+         "required": [
+          "name",
+          "xy",
+          "depth",
+          "parent",
+          "reason"
+         ],
+         "properties": {
+          "name": {
+           "type": "string",
+           "pattern": "^rst_rl_[0-9]+$"
+          },
+          "xy": {
+           "type": "array",
+           "items": {
+            "type": "number"
+           },
+           "minItems": 2,
+           "maxItems": 2
+          },
+          "depth": {
+           "type": "integer",
+           "minimum": 1
+          },
+          "parent": {
+           "type": "string",
+           "pattern": "^(rst_rl_[0-9]+|rst_root_n)$"
+          },
+          "reason": {
+           "type": "string",
+           "minLength": 1
           }
          }
         }
@@ -8010,6 +8084,32 @@
      "realize_internal_stations": {
       "type": "boolean"
      },
+     "station_in_core_exceptions": {
+      "type": "array",
+      "items": {
+       "type": "object",
+       "additionalProperties": false,
+       "required": [
+        "site",
+        "core",
+        "reason"
+       ],
+       "properties": {
+        "site": {
+         "type": "string",
+         "minLength": 1
+        },
+        "core": {
+         "type": "string",
+         "minLength": 1
+        },
+        "reason": {
+         "type": "string",
+         "minLength": 1
+        }
+       }
+      }
+     },
      "place_regions": {
       "type": "array",
       "minItems": 1,
@@ -8215,6 +8315,37 @@
        "none",
        "stage1"
       ]
+     },
+     "idstrap_halo_um": {
+      "type": "number",
+      "minimum": 0
+     },
+     "rowless_block": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+       "minw_um": {
+        "type": "number",
+        "exclusiveMinimum": 0
+       },
+       "maxn": {
+        "type": "integer",
+        "minimum": 1
+       },
+       "fixed": {
+        "type": "boolean"
+       }
+      }
+     },
+     "idstrap_incore": {
+      "enum": [
+       "keep",
+       "move"
+      ]
+     },
+     "idstrap_incore_reason": {
+      "type": "string",
+      "minLength": 1
      },
      "leaf_params": {
       "type": "array",
@@ -11952,6 +12083,17 @@
       "minLength": 1
      }
     },
+    "relay_copies": {
+     "type": "object",
+     "additionalProperties": {
+      "type": "object",
+      "additionalProperties": {
+       "type": "integer",
+       "minimum": 2,
+       "maximum": 8
+      }
+     }
+    },
     "relay_lockup": {
      "type": "object",
      "additionalProperties": false,
@@ -12257,6 +12399,10 @@
     "array",
     "object"
    ]
+  },
+  "qc_bt_lat_st_b": {
+   "type": "integer",
+   "minimum": 1
   },
   "master_plan": {
    "type": "object",
@@ -12920,6 +13066,13 @@
         "extra": {
          "type": "integer",
          "minimum": 0
+        },
+        "class": {
+         "enum": [
+          "rf",
+          "rb",
+          "rv"
+         ]
         }
        }
       }
@@ -13404,6 +13557,13 @@
    "items": {
     "type": "string",
     "pattern": "^[A-Za-z_][A-Za-z0-9_$]*$"
+   }
+  },
+  "direct_nets": {
+   "type": "array",
+   "items": {
+    "type": "string",
+    "minLength": 1
    }
   },
   "rtl_local_allow": {

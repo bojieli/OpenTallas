@@ -111,7 +111,23 @@ def test_start_broadcast_is_wired_like_the_die_top():
   for pin,wire in d.items():
    assert n['bindings'][part][pin]==wire
    assert f"PIN {pin}\n    DIRECTION OUTPUT" in DT.abstract_lef(p,p.parts[part]['type'],reset_infra=True)[0]
- assert souts and 'start_i' not in n['bindings'][n['root']]
+ assert souts and n['bindings'][n['root']]['start_i']=='start'==n['die_start']      # the die START input is routed (was left open)
+ assert sin[n['root']]=='start'
+
+
+def test_route_netlist_has_the_die_start_input_on_the_root():
+ raw=json.loads((HERE/'examples/tiny_plan.json').read_text());raw.setdefault('reset',{}).update(release='wavefront',start='broadcast')
+ p=S.Plan(raw);n=RR.network(p);bits={}
+ for tn in p.types:
+  bits[tn]={}
+  for bus,bit,*_ in DT.gen_phys.type_pins(p,tn):bits[tn][bus]=max(bits[tn].get(bus,0),bit+1)
+ v,_=DT.route_netlist(p,bits,reset_infra=True)
+ assert '  input start;' in v and re.search(r'module \w+_route \(rst_n, start',v)
+ root=DT.sv(n['root'])
+ assert re.search(r'\b'+root+r' \([^;]*\.start_i\(start\)',v)
+ assert v.count('.start_i(start)')==1
+ x,y,L=DT.gen_phys.die_start_pin(p);rx,ry,rL=next(q[2:]+(q[1],) for q in DT.gen_phys.die_root_pins(p) if q[0]=='rst_n')[0:3]
+ assert L==rL and (x,y)!=(rx,ry)
 
 
 def test_reset_spine_pins_take_their_connections_from_the_bound_top():
@@ -128,3 +144,88 @@ def test_reset_spine_pins_take_their_connections_from_the_bound_top():
  total=sum((1 if p.parts[q]['type']==ta else 2) for q in insts)
  assert open_==total-2 and out[b]['ri_x_rst_n'][1] in wires
  assert DT.reset_spine_nets(p,None)==({},[],total)
+
+
+@pytest.mark.parametrize('root',['pa','pm1','pm2','pb'])
+def test_every_die_with_start_broadcast_binds_its_root_start_i_to_the_die_input(root):
+ """QC-shaped (root_part a soft partition that is not the plan's first, release wavefront, start broadcast): HEAD sp5, QC sl_W0_sc."""
+ raw=json.loads((HERE/'examples/tiny_plan.json').read_text())
+ raw.setdefault('reset',{}).update(release='wavefront',start='broadcast',root_part=root)
+ try:p=S.Plan(raw);n=RR.network(p)
+ except ValueError as e:pytest.skip('root not valid in the tiny plan: '+str(e)[:60])
+ assert n['root']==root
+ if p.parts[root]['type'] in RT.wf_plan(p)['types']:
+  assert n['bindings'][root]['start_i']=='start'==n['die_start']
+ assert sum(b.get('start_i')=='start' for b in n['bindings'].values())<=1
+
+
+def _tiny_start_plan():
+ raw=json.loads((HERE/'examples/tiny_plan.json').read_text());raw.setdefault('reset',{}).update(release='wavefront',start='broadcast')
+ p=S.Plan(raw);bits={}
+ for tn in p.types:
+  bits[tn]={}
+  for bus,bit,*_ in DT.gen_phys.type_pins(p,tn):bits[tn][bus]=max(bits[tn].get(bus,0),bit+1)
+ return p,bits
+
+
+def _grt_tcl(p,bits,start_pin):
+ import tempfile
+ v,_=DT.route_netlist(p,bits,reset_infra=True)
+ out=Path(tempfile.mkdtemp());(out/'route.v').write_text(v)
+ return v,DT.grt_tcl(p,out,0.0,[],[],[],reset_start_pin=start_pin)
+
+
+def test_grt_tcl_places_the_die_start_pin_exactly_beside_rst_n():
+ p,bits=_tiny_start_plan();v,t=_grt_tcl(p,bits,'start')
+ lines={l.split()[2]:l for l in t.splitlines() if l.startswith('place_pin')}
+ assert lines['rst_n']=='place_pin -pin_name rst_n -layer M8 -location {1736.6400 434.1200} -pin_size {0.32 0.04}'
+ assert lines['start']=='place_pin -pin_name start -layer M8 -location {1745.2800 434.1200} -pin_size {0.32 0.04}'
+ assert 'place_pin -pin_name start' not in _grt_tcl(p,bits,None)[1]
+
+
+def test_grt_tcl_place_pin_names_are_exactly_rst_n_with_and_without_the_start_pin():
+ p,bits=_tiny_start_plan()
+ names=lambda t:{l.split()[2] for l in t.splitlines() if l.startswith('place_pin')}
+ assert names(_grt_tcl(p,bits,'start')[1])=={'rst_n','start'}
+ assert names(_grt_tcl(p,bits,None)[1])=={'rst_n'}      # no start net: never `place_pin -pin_name None`
+
+
+def test_die_start_pin_is_off_the_die_pg_stripes_and_17_28_um_from_the_root():
+ import math
+ p,_=_tiny_start_plan();x,y,L=DT.gen_phys.die_start_pin(p);rx,ry=p.clock['spine']['root_um']
+ g=next(g for g in p.die['pg']['grid'] if g['layer']==L)
+ step=g['pitch_um']/len(g['nets']);dist=lambda c:min((c-g['offset_um'])%step,step-(c-g['offset_um'])%step)
+ assert dist(ry)<g['width_um']/2+0.5          # the unsnapped spine root is ON a stripe: without pg_free the pin would sit on PG
+ assert dist(y)>=g['width_um']/2+0.5 and y==434.12
+ assert math.isclose(x-rx,17.28,abs_tol=1e-9) and L=='M8'
+
+
+def test_die_start_port_needs_both_the_network_and_the_declaration():
+ assert DT.die_start_port({'die_start':'start'},'module m (rst_n, start);\n  input rst_n;\n  input start;\n')=='start'
+ assert DT.die_start_port({'die_start':'start'},'module m (rst_n);\n  input rst_n;\n') is None
+ assert DT.die_start_port({},'  input start;\n') is None and DT.die_start_port(None,'  input start;\n') is None
+
+
+def test_a_root_whose_type_carries_no_start_gets_no_start_binding_or_port(monkeypatch):
+ p,bits=_tiny_start_plan();root=RT.wf_plan(p)['root'];orig=RT.wf_plan
+ def wf(P,*a,**k):
+  W=dict(orig(P,*a,**k));W['types']={t:v for t,v in W['types'].items() if t!=P.parts[root]['type']};return W
+ monkeypatch.setattr(RT,'wf_plan',wf)
+ n=RR.network(p)
+ assert 'start_i' not in n['bindings'][root] and 'die_start' not in n
+ assert '  input start;' not in DT.route_netlist(p,bits,reset_infra=True)[0]
+
+
+def _write_kit(tmp_path,reset_infra):
+ raw=json.loads((HERE/'examples/tiny_plan.json').read_text());raw.setdefault('reset',{}).update(release='wavefront',start='broadcast')
+ pp=tmp_path/'plan.json';pp.write_text(json.dumps(raw));out=tmp_path/('kit_%s'%reset_infra)
+ DT.write_kit(str(pp),out,reset_infra=reset_infra)
+ g=(out/'grt/grt.tcl').read_text();rv=(out/'grt/route.v').read_text()
+ return {l.split()[2] for l in g.splitlines() if l.startswith('place_pin')},rv
+
+
+def test_write_kit_wires_the_die_start_pin_and_port_only_with_reset_infra(tmp_path):
+ names,rv=_write_kit(tmp_path,True)
+ assert names=={'rst_n','start'} and '  input start;' in rv
+ names,rv=_write_kit(tmp_path,False)
+ assert names=={'rst_n'} and 'input start;' not in rv
