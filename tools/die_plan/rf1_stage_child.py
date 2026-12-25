@@ -20,10 +20,12 @@ SHAPES = {'M3': (0.018, 0.038), 'M4': (0.084, 0.024), 'M5': (0.024, 0.084), 'M6'
 
 def check_shapes(io, pins):
     """Check every placed BTerm, including dimensions and absence of extra shapes."""
+    # clk: legal width; the parents built before 2026-12-25 carry the retired 0.048
+    clk_w = 0.048 if '-layer M5' in io and '-pin_size {0.0480 0.4800}' in io else 0.024
     commands = []
     for p in pins:
         name, layer = p['name'], p['layer']
-        w, h = (0.048, 0.480) if name == 'clk' else SHAPES[layer]
+        w, h = (clk_w, 0.480) if name == 'clk' else SHAPES[layer]
         commands.append(f'place_pin -pin_name {{{name}}} -layer {layer} '
                         f'-location {{{p["x"]:.4f} {p["y"]:.4f}}} -pin_size {{{w:.4f} {h:.4f}}}')
     # Tcl continues backslash-newline even inside a comment. Only permit

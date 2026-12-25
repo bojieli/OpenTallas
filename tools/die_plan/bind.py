@@ -56,6 +56,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 import bind_elab as E  # noqa: E402
+import elab_fresh as EF  # noqa: E402  (ELAB-FRESH 12-25)
 import latency_policy as LP  # noqa: E402
 import pad_table_check as PTC  # noqa: E402  (PAD-TABLE-STOP 12-25)
 import latency_tol as LT  # noqa: E402  (BIND-TOL: per-lane receiver tolerance)
@@ -1381,6 +1382,34 @@ class Binder:
                                 f"(type members must match its first partition {p})")
             rec[f"{self.F.cells[hit[0]].path}.{pn}" + ("" if bit is None else f"[{bit}]")] = npipe
 
+    def station_relay_cycles(self):
+        """STATION-RELAY 12-25: {(leaf cell, port, bit): D} of the relay_depth rows on native stations (some bits of a bus
+        one or more registers longer; native_istations.relay_cycles).  Part of the BOUND depth: bus_groups.json bound_stages
+        (what r8.py pads against), the R8 table check, depth() / timing_depths() and align_groups add it to bitcyc.
+        bind_sinks.json keeps the lane depth and bind_core_input_pipe.json declares the D, like every relay_depth row."""
+        if not hasattr(self, "_station_cycles"):
+            import native_istations
+            try:
+                self._station_cycles = native_istations.relay_cycles(self)
+            except ValueError as exc:
+                raise BindError(str(exc)) from exc
+        return self._station_cycles
+
+    def declare_station_relays(self):
+        """Into bind_core_input_pipe.json: the same pins and cycles bus_groups.json was written with, or no bind."""
+        import native_istations
+        used = self.station_relay_cycles()
+        try:
+            final = native_istations.relay_cycles(self)
+        except ValueError as exc:
+            raise BindError(str(exc)) from exc
+        if final != used:                        # a sink re-pointed after the depth tables were built
+            raise BindError(f"relay_depth station rows: {len(set(final.items()) ^ set(used.items()))} leaf input(s) changed after bus_groups")
+        for (ci, pn, i), D in used.items():
+            rec = self.__dict__.setdefault("core_input_pipe", {})
+            port = f"{self.F.cells[ci].path}.{pn}"
+            rec[f"{port}[{i}]"] = rec.get(f"{port}[{i}]", rec.get(port, 0)) + D
+
     def sub_core_leaf_of(self, hc):
         """The bound leaf holding plan sub-core hc, or None (not a sub-core, or not in asbuilt.sub_core_leaf)."""
         # DIE-QC-75 11-05: a hard core nested in a leaf at a path without u_fcore names its parent exactly.
@@ -2517,6 +2546,20 @@ class Binder:
                 # of this run may follow from that; the bind FAILs on this error either way)
                 self._head_err(f"SPLIT_LANE_REFERENCE {exc}", exc)
 
+        # plan field whole_word_lanes (SVC-RTL 12-25): named words go whole onto their lane before anything is packed by
+        # order.  Absent = nothing changes (whole_word_lanes.py).
+        whole_words = self.plan.get("whole_word_lanes")
+        self.whole_word_lanes = None
+        if whole_words is not None:
+            import whole_word_lanes as WWL
+            try:
+                if not use_lanes:
+                    raise ValueError("whole_word_lanes needs plan lanes")
+                self.whole_word_lanes = WWL.prefill(self, whole_words, allL, put)
+                print("WHOLE_WORD_LANES " + json.dumps(self.whole_word_lanes, sort_keys=True), flush=True)
+            except ValueError as exc:
+                self._head_err(f"WHOLE_WORD_LANES {exc}", exc)
+
         # pass 1a: the pair's own lanes whose plan name / leaf matches the source pin (bits reserved for their bus)
         pend = []
         for (sp, dp), groups in sorted(self.cross.items()):
@@ -2554,8 +2597,10 @@ class Binder:
                             any(L["dleaf"].rpartition(".")[2] == q for r, q in sinks)
                     return s
                 rest = sorted(bits)
-                if reference_enabled:
+                if reference_enabled or whole_words is not None:
                     rest = [bit for bit in rest if (dp, sci, spn, bit) not in recv]
+                    if not rest and whole_words is not None:
+                        continue
                 ranked = sorted(cand, key=lambda L: (-score(L), L["id"]))
                 for L in ranked:
                     if score(L) <= 0:
@@ -2861,7 +2906,8 @@ class Binder:
         st = self.pad_stats
         for (ci, sp), items in grp.items():
             st["groups"] += 1
-            delta = [self.bitcyc[(d[1], d[6], d[2], d[3], d[4])] - d[5] for _pn, _i, d in items]
+            sr = self.station_relay_cycles()
+            delta = [self.bitcyc[(d[1], d[6], d[2], d[3], d[4])] + sr.get((ci, _pn, _i), 0) - d[5] for _pn, _i, d in items]
             top = max(delta)
             if all(x == top for x in delta):
                 continue
@@ -3221,7 +3267,7 @@ class Binder:
                     self.errors.append(f"R8_UNCOVERED {path}.{pn}[{i}] <- {src}[{d[4]}]: crossing bit not in the r8 table")
                 continue
             seen.add((ci, pn, i))
-            b0 = self.bitcyc[(d[1], d[6], d[2], d[3], d[4])]
+            b0 = self.bitcyc[(d[1], d[6], d[2], d[3], d[4])] + self.station_relay_cycles().get((ci, pn, i), 0)
             src = f"{self.F.cells[d[2]].path}.{d[3]}"
             if not same_source(src, m["source"]) or d[5] != m["asbuilt"] or b0 != m["bound"]:
                 st["stale"] += 1
@@ -3445,7 +3491,8 @@ class Binder:
         out = {}
         for i in range(len(self.F.cells[ci].ports[port])):
             d = self.sinks[(ci, port, i)]
-            out[i] = (self.bitcyc[(d[1], d[6], d[2], d[3], d[4])] + (d[7] if len(d) > 7 else 0) + PB.extra(self, ci, port)) if d[0] == "x" else 0
+            out[i] = (self.bitcyc[(d[1], d[6], d[2], d[3], d[4])] + (d[7] if len(d) > 7 else 0) + PB.extra(self, ci, port) +
+                      self.station_relay_cycles().get((ci, port, i), 0)) if d[0] == "x" else 0
         return out
 
     def timing_depths(self, path, port):
@@ -3696,7 +3743,7 @@ class Binder:
             if d[0] != "x":
                 continue
             L, j = self.bitpos[(d[1], d[6], d[2], d[3], d[4])]
-            b0 = self.bitcyc[(d[1], d[6], d[2], d[3], d[4])]
+            b0 = self.bitcyc[(d[1], d[6], d[2], d[3], d[4])] + self.station_relay_cycles().get((ci, pn, i), 0)
             pad = (d[7] if len(d) > 7 else 0) + PB.extra(self, ci, pn)
             land[(ci, d[1])][(pn, f"{F.cells[d[2]].path}.{d[3]}", d[5], b0, b0 + pad,
                               L.get("lane") or ("spine" if L.get("spine") else "UNPLANNED"))].append((i, d[4]))
@@ -4461,6 +4508,10 @@ class Binder:
         f.write_text(txt)
         import native_istations
         native_istations.materialize(self, tn, f)
+        try:        # STATION-RELAY 12-25: relay_depth rows on a native station (it exists only now)
+            native_istations.apply_relay_rows(self, tn, f, sv_id)
+        except ValueError as exc:
+            raise BindError(str(exc)) from exc
         # FABLE-PD-QCC-0740: a plan hard-core param_wrap row must equal the instance this bind just emitted (module + params)
         import hard_core_param
         # QC-START 12-24: under OT_BIND_PARAM_STRICT=1 a failed param hook already stopped the bind with one PARAM_HOOK_PENDING line
@@ -6456,7 +6507,8 @@ class Binder:
             "\n" + "\n".join(body) + "\n" + "\n".join(insts) + f"\nendmodule\n`default_nettype wire\n"
         if t.get("relay_depth"):
             used = getattr(self, "_rd_used", set())
-            generated, missing = [], []
+            generated, missing, station = [], [], []
+            import native_istations
             for row in t["relay_depth"]:
                 target = sv_id(row["inst"])
                 sink = row.get("side") == "sink"
@@ -6465,8 +6517,13 @@ class Binder:
                     continue
                 if sink and port == "d" and target in lane_pad_instances:
                     generated.append(row)
+                elif sink and port == "d" and native_istations.relay_station(self, tn, target):
+                    station.append(row)                 # applied after native_istations.materialize
                 else:
                     missing.append(f"{row['inst']}.{port}")
+            if station:
+                relay_depth_sink_map(self.plan, tn)     # the same bits twice: refused
+                self.__dict__.setdefault("_station_relay", {})[tn] = station
             if generated:
                 # A lane pad is emitted above, so it has no as-built leaf entry.
                 # Apply the same per-bit sink stages supported by kit-rtl.
@@ -6779,6 +6836,7 @@ class Binder:
                               unplanned_bit_list=self.unplanned_bits,
                               reset_spine_bits=dict(self.spine_bits),
                               landing_alignment=self.pad_stats,
+                              **({'whole_word_lanes': self.whole_word_lanes} if getattr(self, 'whole_word_lanes', None) else {}),
                               **({'tail_repl': self.tail_repl_stats} if getattr(self, 'tail_repl_stats', None) else {}),
                               ft_hops=sum(len(L["ft"]) for L in self.links),
                               forwarded_bits=sum(self.forwarded.values()),
@@ -7275,7 +7333,8 @@ def cmd_elab(a):
         td = TDE.elab_pass(raw, raw["asbuilt"], plan_base(a.plan, raw), a.out, a.mem, Rules(raw["asbuilt"]).part_of,
                            E.elab, load_asbuilt_netlist, E.flatten, prestart=pre)
         rec["type_defines"] = {k: td[k] for k in ("verdict", "added", "realized", "no_change", "outside") if k in td}
-    print(json.dumps({k: (v if k not in ("ambiguous", "undefined") else len(v)) for k, v in rec.items()}))
+    _ELABORATED.add(str(Path(a.out).resolve()))
+    print(json.dumps({k: (v if k not in ("ambiguous", "undefined") else len(v)) for k, v in rec.items() if k != "settings"}))
     return 0
 
 
@@ -7337,6 +7396,30 @@ def _reset_anchor_prewarm(B, raw):
         print(f"bind: RESET-ANCHOR prewarm skipped: {type(exc).__name__}: {exc}", flush=True)
 
 
+_ELABORATED = set()              # OUT folders whose netlist this process elaborated
+
+
+def _elab_trial(a):
+    import svc_arrival_check as SAC
+    return getattr(a, "trial", False) or SAC.trial_from_env()
+
+
+def elab_fresh_stop(out, res, trial):
+    """print and record what elab_fresh found; a finding ends the bind before its long part (--trial: marked instead) -> res"""
+    stop = EF.finish(out, res, trial)
+    for w, lines in (("STOP" if stop else "DO_NOT_COUNT", res["stop"]), ("WARNING", res["report"])):
+        for ln in lines[:30]:
+            print(f"bind: {w} {ln}", flush=True)
+        if len(lines) > 30:
+            print(f"bind: {w} ... {len(lines) - 30} more", flush=True)
+    if not stop:
+        print(f"bind: ELAB_FRESH {'DO_NOT_COUNT' if res['stop'] else 'NOT CHECKED' if res['report'] else 'OK'}: {res['sources']} source file(s), "
+              f"checked {', '.join(res['checked']) or 'nothing'}; {out / EF.RECORD}", flush=True)
+        return res
+    _fresh_write_text(out / "bind_report.json", json.dumps(_stamp_plan(dict(errors=stop[:2000], n_errors=len(stop), crossings=None, crossing_bits=None)), indent=1) + "\n")
+    raise BindError(f"{len(stop)} difference(s) between the elaborated netlist in {out} and the tree / manifest of this bind (all in {EF.RECORD}): {EF.REFRESH}")
+
+
 def _bind_through_landings(a, *, report_open_inputs=True):
     """cmd_bind up to and including align_landings (R8 table read): -> (raw, out dir, Binder, yjs, input_topology).  Shared by `bind` and
     `r8-prepass` (BIND-SPEED-1118).  Also returns the elab netlist and the input topology the rest of `bind` still reads."""
@@ -7355,8 +7438,16 @@ def _bind_through_landings(a, *, report_open_inputs=True):
     (out / "native_topology.json").unlink(missing_ok=True)
     import kit_topology
     input_topology = kit_topology.native_contract(raw,getattr(a, "asbuilt",None),a.plan)
+    trial, fresh = _elab_trial(a), None
+    if str(out.resolve()) not in _ELABORATED:             # ELAB-FRESH 12-25: a netlist this process did not elaborate itself
+        fresh = elab_fresh_stop(out, EF.check_record(out, raw["asbuilt"], plan_base(a.plan, raw)), trial)
+        phase("compared the elaboration record with this tree and manifest")
     yjs = load_asbuilt_netlist(out)
     phase("loaded netlist and topology")
+    if fresh is not None:
+        more, n = EF.ports(yjs, raw["asbuilt"], plan_base(a.plan, raw), EF.type_defines(out))
+        elab_fresh_stop(out, dict(fresh, stop=fresh["stop"] + more, modules=n, checked=fresh["checked"] + ["ports"]), trial)
+        phase(f"compared the ports of {n} elaborated modules")
     B = Binder(raw, yjs, Path(a.plan).parent, plan_base(a.plan, raw))
     phase("built die graph")
     # ELAB-PORT-WIDTH 11-24 (COORD, S81-SVC-TIED): every cell's connected port widths vs its master's declared widths
@@ -7905,6 +7996,7 @@ def cmd_bind(a):
             bind_share.share_identical(str(out / "bind_sinks.json"))   # KIT-SLIM-1118: identical per-attempt copies share one inode
         except ImportError:
             pass
+    B.declare_station_relays()                   # STATION-RELAY 12-25: before the record is written, after every emit
     if getattr(B, "core_input_pipe", None):      # QC-NK-HOLD A+P: declared added cycles (bind_verify / compiler / TOK)
         _fresh_write_text(out / "bind_core_input_pipe.json", json.dumps(B.core_input_pipe, indent=1, sort_keys=True) + "\n")
     if getattr(B, "bin_copy_sinks", None):       # BIN-COPY (N4.1): sinks re-pointed past a pure-wiring leaf (bind_verify)

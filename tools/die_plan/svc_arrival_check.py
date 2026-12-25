@@ -788,6 +788,7 @@ def stop_lines(torn, nodes):
 
 TRIAL_ENV = "OT_BIND_TRIAL"                # = bind.py --trial: a DO_NOT_COUNT bind
 TRIAL_MARKER = "DO_NOT_COUNT_TORN_WORDS.json"
+ELAB_MARKER = "DO_NOT_COUNT_OLD_ELABORATION.json"  # = elab_fresh.MARKER
 PADS_MARKER = "DO_NOT_COUNT_STALE_PADS.json"       # = pad_table_check.MARKER; spelled out, this file also travels alone (publish_apply.py)
 VPORT_MARKER = "DO_NOT_COUNT_VPORT_LIMITS.json"         # vport_limits.bind_check: a trial beyond a V port's compiled limits
 
@@ -800,7 +801,7 @@ def bind_do_not_count(out):
     """the markers a bind left in OUT (trial / torn-word override, svc zero-cycle options) as one dict, {} without one; an unreadable marker
     still counts as one"""
     got = []
-    for name in (TRIAL_MARKER, OPTIONS_MARKER, PADS_MARKER, VPORT_MARKER):
+    for name in (TRIAL_MARKER, OPTIONS_MARKER, PADS_MARKER, VPORT_MARKER, ELAB_MARKER):
         p = Path(out) / name
         if not p.is_file():
             continue

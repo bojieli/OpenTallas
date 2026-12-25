@@ -84,3 +84,37 @@ def test_a_plan_without_die_relays_or_partitions_is_silent_and_a_broken_reset_is
     assert R.findings(dict(die="s81")) == [] and R.findings(dict(die="s81", reset={})) == []
     assert R.findings(dict(die="s81", reset="x"))[0].startswith("FAIL RELAYPLACE-UNCHECKED")
     assert R.findings(dict(die="s81", reset=dict(die_relays=["x"])))[0].startswith("FAIL RELAYPLACE-UNCHECKED")
+
+
+def one_block(xy, size=(1000., 600.), origin=(0., 0.), orient="R0", more=()):
+    """finding lines for one relay at xy beside block `a` (and the blocks `more`: (name, origin, size))"""
+    blocks = [("a", origin, size, orient)] + [(n, o, s, "R0") for n, o, s in more]
+    return R.findings(dict(die="s81", reset=dict(relay_place_rule="fail", die_relays=dict(b=dict(sites_um=[list(xy)]))),
+                           partition_types={"t_" + n: dict(outline_um=list(s)) for n, o, s, _ in blocks},
+                           partitions=[dict(name=n, type="t_" + n, origin_um=list(o), orient=q) for n, o, s, q in blocks]))
+
+
+@pytest.mark.parametrize("orient", ["R90", "R270", "MXR90", "MYR90"])
+def test_a_turned_block_has_width_and_height_swapped(orient):
+    assert not one_block((800., 300.), orient=orient) and one_block((800., 300.))      # 600 wide now, 1000 before
+    assert one_block((300., 800.), orient=orient) and not one_block((300., 800.))
+
+
+@pytest.mark.parametrize("xy,bad", [((1002.1, 300.), True), ((1002.2, 300.), False),      # left end: 2.16 um left of the place
+                                    ((700., 600.1), True), ((700., 600.2), False),        # half height 0.135 um, block below
+                                    ((700., 49.9), True), ((700., 49.8), False)])         # and block above
+def test_left_end_and_half_height_count(xy, bad):
+    assert bool(one_block(xy, origin=(0., 50.), size=(1000., 550.))) is bad
+
+
+@pytest.mark.parametrize("xy,origin,size", [((499., 300.), (502., 100.), (300., 400.)),      # block starts just right of the 500 um line
+                                            ((501., 300.), (100., 100.), (399.5, 400.)),     # ends just left of it
+                                            ((300., 499.9), (100., 500.01), (400., 300.)),   # starts just above
+                                            ((300., 500.05), (100., 100.), (400., 399.95))])  # ends just below
+def test_a_block_just_across_a_search_line_is_found(xy, origin, size):
+    assert one_block(xy, origin=origin, size=size)
+
+
+def test_overlapping_blocks_count_a_relay_once():
+    f = one_block((500., 300.), more=[("c", (400., 200.), (500., 500.))])
+    assert len(f) == 1 and "hop to b: 1 relay(s)" in f[0]
