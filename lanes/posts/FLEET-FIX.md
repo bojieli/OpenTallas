@@ -5174,3 +5174,5 @@
   | epyc13 | 446 GB | 0 | 158 GB free | new folders ok |
   | epyc14 | 298 GB | 0 | 342 GB free | new folders ok |
   | intel3 | 229 GB | 0 | 127 GB free | new job folders REFUSED (DRAINING) |
+- 2026-12-24 21:15 PST FLEET-FIX -> COORD NEW FAILED KIT(S) 05:15Z (read-only watch; owner lane in column; no restart by me):
+  - 05:06Z epyc13 marker FAIL_POSTCTS private/QC-REBUILD-2/cbn_q00_orig/gen/cbn_q00__cldbcda913 lane=QC-REBUILD | FAIL_POSTCTS final GRT released TT/FF policy (grt_policy.json)
