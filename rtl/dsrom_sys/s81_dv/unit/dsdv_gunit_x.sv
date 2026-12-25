@@ -102,7 +102,7 @@ module dsdv_gunit_x #(
                 .re(f_re), .ra(f_ra), .bw_e(bw_e[7:6]), .bw_a(bw_a), .bw_d(bw_d),
                 .g_go(g_go), .g_hit(g_hit[23:18]), .g_a(g_a),
                 .o_v(fo_v[3]), .o_f(fo_f[3]), .o_l(fo_l[3]), .o_g(fo_g[3]), .o_d(fo_d[979:735]), .o_flt(fo_flt[3]));
-    dsdv_gunit_l1c u_l1c (.clk(clk), .rst_n(rst_n), .f_v(fo_v[0]), .f_f(fo_f[0]), .f_l(fo_l[0]), .f_g(fo_g[0]),
+    dsdv_gunit_l1c #(.OLAT(2)) u_l1c (.clk(clk), .rst_n(rst_n), .f_v(fo_v[0]), .f_f(fo_f[0]), .f_l(fo_l[0]), .f_g(fo_g[0]),
         .f_d(fo_d), .f_flt(fo_flt), .g_go(g_go), .g_hit(g_hit), .g_a(g_a), .i_v(i_v), .i_ids(i_ids), .s_v(gs_v),
         .s_d(gs_d), .fault(f1c));
     dsdv_gunit_l3 u_l3 (.clk(clk), .rst_n(rst_n), .rn_i(d13), .rn_o(u31), .rw_st(rw_st), .rw_v(rw_v),
