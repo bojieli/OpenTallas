@@ -2788,3 +2788,4 @@
 2026-12-25 02:04 run 1225020437-f101abb2	KV	ot_qwen_tp8_pv_join_t#172.8x172.8/a837e3a580a0cb97	stage1 yes signed no	stage1 yes signed yes	hold or exclusion lifted on database 0b1241897b41
 2026-12-25 02:04 run 1225020437-f101abb2	KV	qkd_hr_cdc_ch	stage1 yes signed no	stage1 yes signed yes	hold or exclusion lifted on database 295c7f931492
 2026-12-25 02:04 run 1225020437-f101abb2	KV	qkd_hr_core_order	stage1 yes signed yes	stage1 yes signed yes	counted database swapped: database 0cfa3044f7d8 -> 28051af9d158, record 091fe46b0a5b -> d8dfa8d46505 (count unchanged); SWAP VIA DIE-BOUND PIN
+2026-12-25 03:06 run 1225030620-d5e5d876	KV	kv3_sys_c	stage1 yes signed no	stage1 no signed no	KNOWN-DEFECT[C-CONNECTION]: kv3_sys_c db f948c5ee8853: LOGIC DEFECT: registers in front of the package pads were removed (0 of 10 u_d5_d2d_kv_fwd_*, 0 of 4 u_lpad_i_host_die_rst_n); ROM die reset, epoch strobe and link reset never leave the

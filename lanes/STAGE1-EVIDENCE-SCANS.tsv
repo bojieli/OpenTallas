@@ -1,4 +1,4 @@
-# 2026-12-25 02:49 EVIDENCE rows with the numbers of their pin-aware scan (sweep result of that database sha256). pins_expected: '-' until the scan is run with --expect-pins (TOOL-CHECKS guard)
+# 2026-12-25 03:06 EVIDENCE rows with the numbers of their pin-aware scan (sweep result of that database sha256). pins_expected: '-' until the scan is run with --expect-pins (TOOL-CHECKS guard)
 die	unit	odb_sha256	shorts	wired	nets	pins_inspected	pins_expected	pg	powered_macros	basis	merged_drc_witness_sha_run	scan_flag	scanner_cell_pins	scanner_version
 S81	bk_sel__t2	bec3c91afb56a2b8964fa0bd018a90b281a19c61ee2b1a94ca7e502dda3e9cf6	0	279745	279853	4750	-	-	7	EVIDENCE	-	pins-expected-unchecked	CELL-PINS-UNKNOWN	-
 S81	col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97	d53b346e4e5e509725293e2e7e4e00d29cbc5ef4a88919e5af9fc9afe58bc293	not scanned	-	-	-	-	-	-	EVIDENCE	-	NOT-SCANNED	-	-
@@ -771,7 +771,6 @@ KV	kv3_pv_v8e	02fa937a0b6bcd705feaaf2ff524e1a9da36d9aa275656d9ac38e1259585a8c3	0
 KV	kv3_pve	66feaea5eff4fc4426918e99173b8979bd6a2938cfccd7ee374ee1af9879d6b0	0	359396	361475	12437	-	-	0	EVIDENCE	-	pins-expected-unchecked	CELL-PINS-UNKNOWN	-
 KV	kv3_sys_SD	19eca0f83f6ffa02a74e2a1deceb9e54329f609564fe126b8f986abbb33435e7	0	82099	82122	2001	-	-	0	EVIDENCE	-	pins-expected-unchecked	CELL-PINS-UNKNOWN	-
 KV	kv3_sys_SD_v1	6cc7338aae978b2efe7fd95319149c9ad62e5c6c56abff7701c76f11e98e6e58	0	92301	92324	2004	-	-	0	EVIDENCE	-	pins-expected-unchecked	CELL-PINS-UNKNOWN	-
-KV	kv3_sys_c	f948c5ee885352a71d6d667bcb92ba2effbe66c2516a4bf97420974536ddfb5a	0	257516	257732	7345	-	-	0	EVIDENCE	-	pins-expected-unchecked	CELL-PINS-UNKNOWN	-
 KV	kv_cland_w1045_ns_ddbeb	cf978a33ed9515e2d9172ccb0f1fc01d417be8dbcca16fe5caae0edf2d885a50	0	29036	29042	2211	-	-	0	EVIDENCE	-	pins-expected-unchecked	CELL-PINS-UNKNOWN	-
 KV	kv_cland_w1057_ew_94a44	3b7aecc7f260f4d5e7469e55296588294a1fda8f159ce72931bd36b0175a8688	0	29375	29380	2181	-	-	0	EVIDENCE	-	pins-expected-unchecked	CELL-PINS-UNKNOWN	-
 KV	kv_cland_w1057_ns_94a44	b2e56b46b5adbc5bb44093113c1f2d0835b029ad2da9ef580c5596742aa46752	not scanned	-	-	-	-	-	-	EVIDENCE	-	NOT-SCANNED	-	-
