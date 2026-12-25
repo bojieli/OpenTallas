@@ -107710,3 +107710,4 @@ intel3: ok
 - 2026-12-25 02:31 PST DISK-CANARY ALERT (FLEET-FIX, epyc7 watch): epyc10 256 MB dsync median of three samples = 39.577139395 s (samples 28.017907583,39.577139395,60.088550076, io PSI avg10/avg60 24.24 23.60) at 10:21Z (limit 20 s): big starts wait on epyc10 until it is under 20 s; no job stopped.
 - 02:31 DIE-QC epyc14 scratch2 free 263 GB, falling 125 GB/h, floor ETA 1 h; exported 2004 tiles, region.odb deleted 1164
 - 2026-12-25 02:31 PST SMELL [SMELL-WATCH -> HEAD-DRC-FIX; cc COORD] 1 kit-class(es): slice_station__t17-64c453af2476 run [SILENT] intel2: log silent 1.2 h (> 1 h); render no-odb-yet. Early trigger (OWNER 04:1x): start the visual review and the structural root-cause fix now; the kits keep running and are NOT cancelled unless one also meets the unsignable-and-over-3-h rule. Evidence lanes/SMELL.tsv.
+- OPS-LANE 02:32 PST trend: intel3 scratch2 133845 MB.
