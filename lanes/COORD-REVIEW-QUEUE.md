@@ -106373,3 +106373,14 @@ intel3: ok
 - 2026-12-24 21:22 PST DISK-RATE epyc7 /srv/opentallas-scratch2: free 229 GB, falling 38 GB/h, floor 50 GB in 4.7 h (state 1, was 0) LSOF+L1 holders: none (>=10 MB) on /srv/opentallas-scratch2 TOP-WRITERS on epyc7 (written last hour): KV-DIE-KIT 17 GB/h units oth-ubuntu-2300754-1798174905,oth-ubuntu-2328988-1798174970; DRC-TRUTH-POOL 10 GB/h units oth-ubuntu-1313306-1798172850,oth-ubuntu-2238572-1798174796,oth-ubuntu-2257292-1798174813,oth-ubuntu-2412572-1798175159 +3; DIE-HEAD 7 GB/h; QC-SIGN-A 3 GB/h units oth-ubuntu-1184756-1798172639; KV-PV-REBUILD 2 GB/h (cron disk_rate.py; read-only)
 - 2026-12-24 21:23 PST AUTO-EXPORT qwen_kvsys/kv3_head_eighth_e2 (spool epyc8:/srv/opentallas-scratch2/claude/KV-SIGN/sw_kv3_head_eighth_e0/so_ctx/signoff.json) ARCHIVED-STREAM qwen_kvsys/kv3_head_eighth_e2__ax_bc6fcb305c (full record both stores), ODB sha bc6fcb305c1a, record a19b70de8ff7, TT 116.5 FF 3.65, INDEX rows on both
 - OPS-LANE 21:24 PST trend: epyc10 scratch2 160831 MB (floor 50 GB), epyc14 scratch2 348252 MB (floor 150 GB).
+- OPS-LANE 21:25 PST trend: intel3 scratch2 117181 MB.
+- 2026-12-24 21:25 PST FLEET disk hourly (scratch2 used%, avail): epyc8 97% 249G; epyc14 96% 341G; epyc9 98% 166G; epyc10 98% 157G; epyc7 98% 214G; intel3 97% 115G;
+# UNIT-FAIL 2026-12-24 21:25:01 (hourly; failed systemd user/system units per live host)
+intel2: ff-watch.service
+epyc7: ok
+epyc8: ok
+epyc9: ok
+epyc10: ok
+epyc13: ok
+epyc14: ok
+intel3: ok
