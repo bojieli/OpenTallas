@@ -366,3 +366,162 @@ def test_a_record_found_in_the_new_set_is_checked_even_when_its_host_was_not_sca
     changed = [dict(name="b", top="b", scan_host="host", path="/r/b/signoff.json", odb_sha="b" * 64)]
     new, fatal = R.review_drops(old_cache(), new_cache(recs=changed, retired=HELD[1:], scanned=["origin/main"]), acks=set(), today="2026-12-24")
     assert len(fatal) == 1 and "another database sha" in fatal[0] and "no publish" in fatal[0]
+
+
+# ---- COUNT-MOVED-TO-ARCHIVE (COUNT-AUDIT 12-24): a record whose host path is gone but whose record + database are archived on AGIdock is not 'gone' ----------
+RID, ODB = "c" * 64, "d" * 64
+IHEAD = "die\telement\tkind\trecord\tdb\trtx_db\tsize\tsha256\tpack\tmeta\tstatus\tsrc"
+
+
+def irow(rid=RID, odb=ODB, status="RTX-FULL-AGI-META", el="b"):
+    return "\t".join(["s81", el, "t", rid, "/x/6_final.odb", "", "1", odb, "", "/archive/s81/b__ax_dddddddddd/signoff.json", status, "AUTO-EXPORT"])
+
+
+def moved_world(tmp_path, monkeypatch, rows, bsha=ODB, bid=RID):
+    """a cache whose counted b has a store_id + odb sha and whose scan no longer finds it; the INDEX file next to the cache"""
+    cache = tmp_path / "c.json"
+    monkeypatch.setattr(R, "CACHE", cache)
+    monkeypatch.setattr(R, "COUNT_DROP_ACK", tmp_path / "none.tsv")
+    if rows is not None:
+        (tmp_path / "agidock_archive_index.json").write_text(json.dumps(dict(agidock_index_tsv="\n".join([IHEAD] + rows))))
+    old = old_cache()
+    for r in old["signed_records"]:
+        if r["name"] == "b": r.update(odb_sha=bsha, store_id=bid)
+    cache.write_text(json.dumps(old))
+    monkeypatch.setattr(R, "carry_unreachable", lambda n, o: n)
+    monkeypatch.setattr(R, "merge_with_cache", lambda n, o: n)
+    monkeypatch.setattr(R, "exclude_known_defect_units", lambda n: n)
+    monkeypatch.setattr(R, "refresh", lambda *a, **k: new_cache(retired=HELD[1:]))      # b: host path gone, not retired
+    return cache
+
+
+def test_a_record_moved_to_the_archive_publishes_and_stays_counted(tmp_path, monkeypatch):
+    cache = moved_world(tmp_path, monkeypatch, [irow()])
+    got, err = R.load(force=True)
+    assert "no publish" not in (err or "")
+    assert "b" in got["plans"]["p"]["signed_types"] and "UNDER-REVIEW" in got["plans"]["p"]["signed_types"]["b"][0]       # still in the number
+    line = "COUNT-MOVED-TO-ARCHIVE b record %s odb %s row /x/6_final.odb" % (RID[:8], ODB[:8])
+    assert line in got["errors"] and json.loads(cache.read_text())["count_moved_to_archive"] == [line]
+    assert "archived on AGIdock" in got["plans"]["p"]["signed_types"]["b"][0]
+
+
+@pytest.mark.parametrize("rows", [None, [], [irow(odb="e" * 64)], [irow(status="PENDING")], [irow(rid="e" * 64)], [irow(status="ARCHIVED-STREAM NO-DB")],
+                                  [irow(odb=ODB[:12])], [irow(rid=RID[:8])], [irow(el="b").replace("RTX-FULL-AGI-META", "")]])
+def test_without_a_matching_archived_row_a_gone_record_stays_fatal(tmp_path, monkeypatch, rows):
+    cache = moved_world(tmp_path, monkeypatch, rows)
+    before = cache.read_text()
+    got, err = R.load(force=True)
+    assert "COUNT-DROP p signed_types b" in err and "database missing" in err and "no publish" in err
+    assert cache.read_text() == before
+
+
+def test_a_record_without_its_full_shas_cannot_be_proven_moved(tmp_path, monkeypatch):
+    moved_world(tmp_path, monkeypatch, [irow()], bsha=ODB[:12], bid=RID[:12])                  # the old record holds only 12 hex: unequal strings
+    got, err = R.load(force=True)
+    assert "database missing" in err
+
+
+def test_archived_stream_row_with_both_full_shas_counts_as_moved():
+    old, new = old_cache(), new_cache(retired=HELD[1:])
+    for r in old["signed_records"]:
+        if r["name"] == "b": r.update(odb_sha=ODB, store_id=RID)
+    _, fatal = R.review_drops(old, new, acks=set(), today="2026-12-24", index_rows=[dict(record=RID, sha256=ODB, status="ARCHIVED-STREAM", db="/archive/x", meta="/archive/m")])
+    assert fatal == []
+
+
+def test_short_or_missing_shas_never_prove_a_move():
+    new = new_cache(retired=HELD[1:])
+    for odb, rid, row in [("d" * 8, "c" * 8, dict(record="c" * 8, sha256="d" * 8)),        # equal but shorter than 12 hex
+                          (None, None, dict(record="", sha256="")),                         # nothing on either side
+                          ("d" * 64, None, dict(record="", sha256="d" * 64))]:              # the record id missing on both sides
+        old = old_cache()
+        for r in old["signed_records"]:
+            if r["name"] == "b": r.update(odb_sha=odb, store_id=rid)
+        _, fatal = R.review_drops(old, new_cache(retired=HELD[1:]), acks=set(), today="2026-12-24", index_rows=[dict(row, status="RTX-FULL-AGI-META")])
+        assert len(fatal) == 1 and "database missing" in fatal[0]
+
+
+def full(**kw):
+    return dict(dict(record=RID, sha256=ODB, status="RTX-FULL-AGI-META", db="", rtx_db="/rtx/6_final.odb", meta="/archive/m/signoff.json", src="AUTO-EXPORT"), **kw)
+
+
+BREC = dict(name="b", top="b", scan_host="host", path="/r/b/signoff.json", odb_sha=ODB, store_id=RID)
+
+
+@pytest.mark.parametrize("ok", [full(), full(status="ARCHIVED-BOTH", db="/a/x", rtx_db=""), full(status="ARCHIVED-STREAM", db="/a/x")])
+def test_rows_the_archive_gate_accepts_prove_a_move(ok):
+    assert R.moved_to_archive(BREC, [full(record="e" * 64), ok]) is ok
+
+
+@pytest.mark.parametrize("bad", [full(rtx_db=""), full(meta=""), full(status="ARCHIVED-BOTH-PARTIAL", db="/a/x"), full(status="RTX-FULL-AGI-META NO-DB"), full(status="ARCHIVED-STREAM"),
+                                 full(status="ARCHIVED-STREAM", db="/a/x", meta=""), full(status="DELETED-SUPERSEDED"), full(status="SHA-DIFFERS"), full(status=""),
+                                 full(src="AUTO-EXPORT TIER-ROUTED[x]"), full(src="DRC-NOT-RUN"), full(sha256=ODB[:63]), full(record=RID[:12])])
+def test_an_incomplete_or_control_row_never_proves_a_move(bad):
+    assert R.moved_to_archive(BREC, [bad]) is None
+    assert R.moved_to_archive(dict(BREC, odb_sha=ODB[:12], store_id=RID[:12]), [dict(full(), sha256=ODB[:12], record=RID[:12])]) is None
+
+
+def run(tmp_path):
+    got, err = R.load(force=True)
+    b = ((got["count_under_review"] if "count_under_review" in got else {}).get("p", {}).get("signed_types", {})).get("b")
+    return got, err or "", b
+
+
+def test_the_proof_travels_through_later_runs_and_is_asked_again_each_time(tmp_path, monkeypatch):
+    cache = moved_world(tmp_path, monkeypatch, [irow()])
+    for n in range(3):
+        got, err, b = run(tmp_path)
+        assert "no publish" not in err and "COUNT-MOVED-TO-ARCHIVE b" in b["reason"], n
+        assert [r["store_id"] for r in b["moved_records"]] == [RID] and "b" in got["plans"]["p"]["signed_types"]
+        assert not any(r["name"] == "b" for r in got["signed_records"])                # the later runs live on the carried record alone
+        assert len(got["count_moved_to_archive"]) == 1
+    before = cache.read_text()
+    (tmp_path / "agidock_archive_index.json").write_text(json.dumps(dict(agidock_index_tsv="\n".join([IHEAD, irow(status="ARCHIVED-BOTH-PARTIAL")]))))
+    got, err, _ = run(tmp_path)
+    assert "COUNT-DROP p signed_types b" in err and "no publish" in err and cache.read_text() == before
+
+
+def test_a_moved_record_is_checked_again_even_when_its_old_host_is_not_scanned(tmp_path, monkeypatch):
+    moved_world(tmp_path, monkeypatch, [irow()])
+    run(tmp_path)
+    monkeypatch.setattr(R, "refresh", lambda *a, **k: new_cache(retired=HELD[1:], scanned=["other"]))
+    assert "COUNT-MOVED-TO-ARCHIVE" in run(tmp_path)[2]["reason"]
+    (tmp_path / "agidock_archive_index.json").unlink()
+    assert "database missing" in run(tmp_path)[1]
+
+
+def test_an_ack_row_or_a_new_record_ends_the_carried_proof(tmp_path, monkeypatch):
+    moved_world(tmp_path, monkeypatch, [irow()])
+    run(tmp_path)
+    again = new_cache(signed=("a", "b"), recs=[rec_of("b", "/new/b/signoff.json")], retired=HELD[1:])
+    monkeypatch.setattr(R, "refresh", lambda *a, **k: again)
+    got, err, b = run(tmp_path)
+    assert b is None and got["plans"]["p"]["signed_types"]["b"] == ["host:/r/b/signoff.json"] and got["count_moved_to_archive"] == []
+
+
+@pytest.mark.parametrize("fn,rows,why", [
+    ("dnc_rows", [dict(host="x", dir="/none/", state="HOLD", reason="KNOWN-DEFECT[C-X] short", date="d", ids=None, rec_ids=set(), odb_ids={ODB})], "DO_NOT_COUNT"),
+    ("revoked_rows", [dict(die="s81", name="b", key="odb:" + ODB, reason="measured fail", date="d")], "COUNT-REVOKED"),
+    ("revoked_rows", [dict(die="s81", name="b", key="sha256:" + "9" * 64, reason="measured fail", date="d")], "cannot be excluded"),
+    ("retired_refs", {"host:/r/b/signoff.json": "replaced"}, "replaced")])
+def test_a_hold_on_a_moved_record_is_named_not_hidden_by_the_move(tmp_path, monkeypatch, fn, rows, why):
+    moved_world(tmp_path, monkeypatch, [irow()])
+    monkeypatch.setattr(R, fn, lambda *a: rows)
+    for _ in range(2):
+        _, err, b = run(tmp_path)
+        assert "no publish" not in err and why in b["reason"] and "COUNT-MOVED-TO-ARCHIVE" in b["reason"]
+
+
+def test_a_netlist_revocation_uses_the_field_of_the_record(monkeypatch):
+    monkeypatch.setattr(R, "revoked_rows", lambda *a: [dict(die="s81", name="b", key="sha256:" + "9" * 64, reason="m", date="d")])
+    monkeypatch.setattr(R, "split_ported_holds", lambda recs, coord=None: (recs, []))
+    monkeypatch.setattr(R, "SIGNED_SOURCE", "scan")
+    monkeypatch.setattr(R, "sh_ssh", lambda *a, **k: pytest.fail("asked the host of a record that left it"))
+    assert R.moved_hold(dict(BREC, netlist_sha="8" * 64)) is None
+    assert "COUNT-REVOKED" in R.moved_hold(dict(BREC, netlist_sha="9" * 64))
+
+
+def test_a_ported_hold_on_a_moved_record_is_named(monkeypatch):
+    seen = []
+    monkeypatch.setattr(R, "split_ported_holds", lambda recs, coord=None: (seen.extend(recs), ([], [dict(recs[0], retired="MERGED-DRC-PENDING")]))[1])
+    assert R.moved_hold(BREC) == "MERGED-DRC-PENDING" and seen == [BREC]
