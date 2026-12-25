@@ -12,6 +12,8 @@ What blocks (die s81; SVC-SCHED/GATE2 12-04):
  * ROOT_GO_UNPROVEN (the E/W GO offset of the root node: no authenticated producer receipt) is reported and does NOT
    refuse adoption; it means svc functional sign-off / count is not proven (record field functional_signoff_ok).
  * any other event: report only.
+Torn words cover the exchange, GO, P.V and seam words and the HBM read beat controller -> slice.  Each names its service partitions
+(slices): both ends, and the ones that only pass it on when bind_latency.json is there (slices_complete).
 Checked for the P.V return tree: equal added delay of all owners of a half (SVC_PV_UNEQUAL).  The SO gather words leave the same slices without passing the
 padded P.V output, so each slice is dated by its own stretches (record field so_paths): they must add up to the slice's P.V drift
 (SVC_SO_PATH; the hardware does not report a gather word one cycle off).  Not checked here: the rs_pvslot* windows themselves, the compiler dates, equal latency inside the attention
@@ -335,7 +337,7 @@ def nbits(ranges):
 
 def read_lanes(bg, links):
     """(words, seams, other): words[(kind,a,b)] = {(asbuilt, landed): bits}; seams[(s,'in'|'out'|'pv')] likewise"""
-    cells, seams, other = {}, {}, []
+    cells, seams, other, mem = {}, {}, [], {}      # mem: the same words -> [(sink part, source part, member)], for route_slices
     # the att half's P.V output word (pv_ov + pv_od) is its own seam class 'pv'
     pvsrc = pv_out_sources(bg)
     for g in bg["landing"]:
@@ -351,6 +353,7 @@ def read_lanes(bg, links):
             if a is not None and a != b and cm:
                 c = cells.setdefault((a, b), {}).setdefault(int(cm.group(1)), {})
                 c[key] = c.get(key, 0) + w
+                mem.setdefault((a, b, int(cm.group(1))), []).append((g["sink_part"], g["src_part"], m))
             elif a == b and g["sink_part"] != g["src_part"] and g["sink_part"].startswith("svc_"):
                 way = "in" if ".u_att." in g["sink"] else "out" if ".u_att." in m["source"] else None
                 if way == "out" and m["source"] in pvsrc:
@@ -358,6 +361,7 @@ def read_lanes(bg, links):
                 if way:
                     c = seams.setdefault((b, way), {})
                     c[key] = c.get(key, 0) + w
+                    mem.setdefault((b, way), []).append((g["sink_part"], g["src_part"], m))
         if g["sink_part"].startswith("svc_") and len({l - a for a, l in gm}) > 1:
             other.append(dict(sink=g["sink"], sink_part=g["sink_part"], src_part=g["src_part"],
                               stages=[dict(asbuilt=a, landed=l, bits=n) for (a, l), n in sorted(gm.items())]))
@@ -371,16 +375,83 @@ def read_lanes(bg, links):
             if kind in kinds:
                 need(len(by_w.get(w, [])) == 1, f"lane {kind} {a:02d}->{b:02d}: no unique {w}-bit word in bus_groups")
                 words[(kind, a, b)] = dict(cc[by_w[w][0]])
+                mem[(kind, a, b)] = mem[(a, b, by_w[w][0])]
         sk = [k for k in ("sg", "ss") if k in kinds]       # wrapper order: gather before scatter (cell numbers)
         for w in (1, 1076):
             got = sorted(by_w.get(w, []))
             need(len(got) == len(sk), f"link {a:02d}->{b:02d}: {len(got)} {w}-bit words for {sk}")
             for k, n in zip(sk, got):
                 d = words.setdefault((k, a, b), {})
+                mem.setdefault((k, a, b), []).extend(mem[(a, b, n)])
                 for key, bits in cc[n].items():
                     d[key] = d.get(key, 0) + bits
     other = [o for o in other if not re.fullmatch(r"u_rsv_\d\d\.\$\d+", o["sink"]) and ".u_att." not in o["sink"]]
-    return words, seams, other
+    return words, seams, other, mem
+
+
+HBM_PORTS = {"r_data": 256, "r_tag": 17, "r_beat": 4, "rv": 1}      # one read beat; rk (credit) and wd (write done) are pulses of their own
+
+
+def hbm_returns(bg):
+    """{(slice, pseudo channel): ({(asbuilt, landed): bits}, members)}: the read beat controller -> slice, which the slice takes
+    on one edge (dsfd_svc_pc: rv qualifies r_data, r_tag and r_beat)"""
+    out = {}
+    for g in bg["landing"]:
+        sm = re.match(r"u_rsv_(\d\d)\b.*\bg_pc\[(\d)\]\.u_pc$", g["sink"])
+        if not sm:
+            continue
+        for m in g["members"]:
+            if m["source"].startswith("u_ctrl_") and m.get("sink_port") in HBM_PORTS:
+                st, mem = out.setdefault((int(sm.group(1)), int(sm.group(2))), ({}, []))
+                key = (m["asbuilt_stages"], m["landed_stages"])
+                st[key] = st.get(key, 0) + nbits(m["sink_bits"])
+                mem.append((g["sink_part"], g["src_part"], m))
+    for (s, pc), (st, _) in out.items():
+        need(sum(st.values()) == sum(HBM_PORTS.values()), f"HBM read beat of slice {s} channel {pc}: {sum(st.values())} bits in bus_groups")
+    return out
+
+
+class Routes:
+    """bit-to-lane map of bind_latency.json: which lanes, end to end, carry a source bit into its last lane.  The bind writes that
+    file after this check, so inside a bind (or beside an older one) there is no map and only the two end partitions are named."""
+
+    def __init__(self, bind):
+        lat, bg = Path(bind) / "bind_latency.json", Path(bind) / "bus_groups.json"
+        self.ok = lat.is_file() and lat.stat().st_mtime >= bg.stat().st_mtime
+        self.bus = {b["lane"]: b for b in json.loads(lat.read_text())["buses"]} if self.ok else {}
+        self.by = {}
+
+    def parts(self, lane, k):
+        """(leaf bit, partitions passed) of bit k of a lane"""
+        seen = []
+        while True:
+            b = self.bus[lane]
+            seen += [b["src"], b["dst"]]
+            x = b["source_bits"][k]
+            if x[0] != "forward":
+                return tuple(x[1:4]), seen
+            need(len(seen) < 80, f"bind_latency: forward loop at lane {lane}")
+            lane, k = x[1], x[2]
+
+    def slices(self, members):
+        """(service partitions the word starts in, passes or ends in, map complete)"""
+        out, full = set(), self.ok
+        for sink_part, src_part, m in members:
+            out |= {sink_part, src_part}
+            lane = m.get("lane")
+            if lane not in self.bus:
+                full = False
+                continue
+            if lane not in self.by:
+                t = self.by[lane] = {}
+                for k in range(len(self.bus[lane]["source_bits"])):
+                    leaf, seen = self.parts(lane, k)
+                    t.setdefault(leaf, set()).update(seen)
+            cell, _, port = m["source"].rpartition(".")
+            hit = [self.by[lane][(cell, port, b)] for lo, hi in m.get("source_bits", []) for b in range(lo, hi + 1) if (cell, port, b) in self.by[lane]]
+            full = full and bool(hit) and len(hit) == nbits(m["source_bits"])
+            out |= set().union(*hit)
+        return sorted(p for p in out if p.startswith("svc_")), full
 
 
 def pv_out_sources(bg):
@@ -598,16 +669,24 @@ def run(bind, tree, baseline="bound", e_off=None, use_go_file=True, start=None):
     src = Sources(bind, tree)
     roles = load_roles(src)
     types, links = die_slices(src)
-    words, seams, other = read_lanes(json.loads((bind / "bus_groups.json").read_text()), links)
+    bg = json.loads((bind / "bus_groups.json").read_text())
+    words, seams, other, mem = read_lanes(bg, links)
+    routes = Routes(bind)
     val = (lambda a, l: l) if baseline == "bound" else (lambda a, l: l - a)
 
     torn = []
+
+    def judge(word, st, members):
+        if len({val(*k) for k in st}) > 1:
+            slices, full = routes.slices(members)
+            torn.append(dict(word=word, stages={f"asbuilt {k[0]} landed {k[1]}": n for k, n in st.items()}, slices=slices, slices_complete=full))
+
     for (kind, a, b), st in sorted(words.items()):
-        if len({val(*k) for k in st}) > 1:
-            torn.append(dict(word=f"{kind}_{a:02d}_{b:02d}", stages={f"asbuilt {k[0]} landed {k[1]}": n for k, n in st.items()}))
+        judge(f"{kind}_{a:02d}_{b:02d}", st, mem[(kind, a, b)])
     for (s, way), st in sorted(seams.items()):
-        if len({val(*k) for k in st}) > 1:
-            torn.append(dict(word=f"seam_{way}_{s:02d}", stages={f"asbuilt {k[0]} landed {k[1]}": n for k, n in st.items()}))
+        judge(f"seam_{way}_{s:02d}", st, mem[(s, way)])
+    for (s, pc), (st, members) in sorted(hbm_returns(bg).items()):
+        judge(f"hbm_{s:02d}_pc{pc}", st, members)
 
     def lane(kind, a, b):
         need((kind, a, b) in words, f"no {kind} lane {a:02d}->{b:02d}")
