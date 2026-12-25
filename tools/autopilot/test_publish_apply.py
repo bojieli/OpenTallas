@@ -932,7 +932,7 @@ def test_svc_check_runs_on_candidate_host_and_follows_admit(admit, blocking):
     assert ok is admit and "ROOT_GO_UNPROVEN" in text and [h for h, _ in seen] == ["h1", "h2"]
     sent = seen[-1][1]
     assert sent["plan"] == "/t/new/p/new.json" and sent["base_plan"] == "/t/old/p.json" and sent["bind"] == "/b"
-    assert set(sent["sources"]) == {"svc_arrival_check.py", "gate_scope.py"}
+    assert set(sent["sources"]) == set(PA.SVC_SOURCES)
 
 
 def test_svc_check_that_cannot_run_refuses():
@@ -944,12 +944,26 @@ def test_svc_check_that_cannot_run_refuses():
 def test_svc_boot_runs_the_sent_sources(tmp_path):
     plan = tmp_path / "p.json"
     plan.write_text("{}")
-    dp = HERE.parent / "die_plan"
     payload = json.dumps(dict(bind=str(tmp_path / "none"), tree=str(tmp_path), base_plan=str(plan), plan=str(plan),
-                              sources={n: (dp / n).read_text() for n in ("svc_arrival_check.py", "gate_scope.py")}))
+                              sources=PA.svc_sources()))
     r = subprocess.run([sys.executable, "-I", "-c", PA.SVC_BOOT], input=payload, capture_output=True, text=True, check=True)
     res = json.loads(r.stdout.split("AP_JSON ", 1)[1])
     assert res["admit"] is True and res["ok"] is False and res["blocking"] is False
+
+
+def test_svc_check_sends_every_repository_module_the_check_imports():
+    """PR #1222 review: svc_arrival_check got a new import that was not sent, every s81 switch would have been refused"""
+    import ast
+    have = {p.stem: p for d in ("die_plan", "s81_dv/layer_prog") for p in (HERE.parent / d).glob("*.py")}
+    sent = PA.svc_sources()
+    for name, text in sent.items():
+        for node in ast.walk(ast.parse(text)):
+            mods = [a.name for a in node.names] if isinstance(node, ast.Import) else [node.module] if isinstance(node, ast.ImportFrom) and node.module else []
+            for m in mods:
+                assert m.split(".")[0] not in have or m.split(".")[0] + ".py" in sent, (name, m)
+    got = {}
+    PA.svc_check(_svc_obj(), {"plan": "/t/old/p.json"}, run=lambda cmd, input=None, **k: got.update(json.loads(input)) or subprocess.CompletedProcess(cmd, 1, "", "x"))
+    assert got["sources"] == sent and set(sent) == {"svc_arrival_check.py", "gate_scope.py", "svc_cycles.py"}
 
 
 def test_apply_refuses_when_svc_check_refuses(tmp_path):

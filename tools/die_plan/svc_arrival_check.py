@@ -65,7 +65,8 @@ import re
 import sys
 from pathlib import Path
 
-sys.path.append(str(Path(__file__).resolve().parents[1] / "s81_dv/layer_prog"))
+if not Path(__file__).with_name("svc_cycles.py").is_file():      # publish_apply sends both files into one folder; in the repository it lies with the compiler
+    sys.path.append(str(Path(__file__).resolve().parents[1] / "s81_dv/layer_prog"))
 import svc_cycles  # noqa: E402  (per-slice stretches of the SO dates: one derivation for the bind and the compiler)
 
 INTERNAL_HOP, FX = 5, 5
