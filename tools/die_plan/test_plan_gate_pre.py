@@ -1,6 +1,5 @@
 """tests for plan_gate_pre.py (PLAN-GATE-PRE-1115): synthetic bind trees, one per failure class seen on 11-15."""
 import json
-import os
 import subprocess
 import sys
 import textwrap
@@ -463,6 +462,23 @@ def test_gendry_cmd_hard_wrapper_1124(tmp_path):
     assert "--hard-wrappers" not in native            # gen refuses a hard wrapper without --kit-rtl
 
 
+def test_start_settle_refuses_a_plan_cut_before_the_reset_solve(tmp_path, monkeypatch):
+    """S81 T27 12-25: a plan without its die reset relays gave release 259 (real 460) with 577 partitions not reached"""
+    import reset_tree as RT
+    sc, plan = tmp_path / "sc.json", tmp_path / "plan.json"
+    sc.write_text(json.dumps(_ss_sidecar(422, 354)))
+    plan.write_text(json.dumps(dict(reset=dict(release="wavefront"))))
+    monkeypatch.setattr(G, "_shared_plan", lambda *a: object())
+    monkeypatch.setattr(RT, "wavefront", lambda P: True)
+    W = dict(max_release=354, unreachable=[], long_hops=[])
+    monkeypatch.setattr(RT, "wf_plan", lambda P: W)
+    run = lambda: G.check_startsettle(str(tmp_path), str(plan), str(sc), None)
+    assert run()[0].startswith("PASS START-SETTLE")
+    W.update(unreachable=["s_1", "s_2"], long_hops=["x"])
+    got = run()
+    assert len(got) == 1 and got[0].startswith("FAIL START-SETTLE 2 partition(s) are not reached")
+
+
 def test_start_settle_pass_is_named_and_recorded(tmp_path):
     """PREGAP 11-29: a passing START-SETTLE prints a PASS line with its numbers; pre_record carries it as passes; the levels digest moves with a level"""
     sc = tmp_path / "sc.json"
@@ -540,7 +556,7 @@ def test_relaynames_names_the_colliding_row_and_clean_types_pass(monkeypatch):
     import relay_names_check as RN
     seen = []
 
-    def fake(raw, tn, P=None):
+    def fake(raw, tn):
         seen.append(tn)
         return ["NAMES %s: relay instance name u_rrl_841 used 2 times (kinds tap, stand-in)" % tn] if tn == "bad" else []
     monkeypatch.setattr(RN, "check_relay_names", fake)
@@ -548,48 +564,13 @@ def test_relaynames_names_the_colliding_row_and_clean_types_pass(monkeypatch):
     fs = G.check_relay_names_types(raw)
     assert fs == ["FAIL RELAYNAMES NAMES bad: relay instance name u_rrl_841 used 2 times (kinds tap, stand-in)"] and sorted(seen) == ["bad", "ok"]
     assert G.check_relay_names_types(raw, {"ok"}) == []                          # scope: only the selected types
-    monkeypatch.setattr(RN, "check_relay_names", lambda r, t, P=None: (_ for _ in ()).throw(KeyError("boom")))
+    monkeypatch.setattr(RN, "check_relay_names", lambda r, t: (_ for _ in ()).throw(KeyError("boom")))
     assert G.check_relay_names_types(raw, {"ok"})[0].startswith("FAIL RELAYNAMES-UNCHECKED type ok: KeyError")
 
 
 def test_relaynames_is_wired_into_the_pre_and_listed_as_a_class():
     src = Path(G.__file__).read_text()
-    assert "RELAYNAMES" in G.CLASSES and "findings += check_relay_names_types(_load(plan) or {}, _SCOPE, tree, plan)" in src
-
-
-def _wavefront_plan(tmp_path):
-    raw = json.loads((Path(G.__file__).parent / "examples/tiny_plan.json").read_text())
-    raw.setdefault("reset", {})["release"] = "wavefront"
-    p = tmp_path / "w.json"
-    p.write_text(json.dumps(raw))
-    return raw, p
-
-
-@pytest.mark.parametrize("twice", [False, True])
-def test_relaynames_reads_the_shared_plan_and_says_what_one_plan_per_type_says(tmp_path, monkeypatch, twice):
-    """RELAYNAMES-FAST 12-25: 127 QC types solved the die wavefront 127 times (9,795 s)"""
-    import reset_tree as RT
-    raw, p = _wavefront_plan(tmp_path)
-    todo = sorted(tn for tn, t in raw["partition_types"].items() if not t.get("hard") and t.get("reset"))
-    assert len(todo) > 1
-    solves, real, one = [], RT._solve_wavefront, RT.for_type_uncached
-    monkeypatch.setattr(RT, "_solve_wavefront", lambda P: ("wf_solve" in P.__dict__.get("_reset_tree_cache", {}) or solves.append(1)) and False or real(P))
-
-    def tree_of(P, tn, reach=None):
-        t = one(P, tn, reach)
-        return dict(t, relays=t["relays"] + [dict(t["relays"][0], kind="stand_in")]) if twice and tn == todo[-1] else t
-    monkeypatch.setattr(RT, "for_type_uncached", tree_of)
-    monkeypatch.setenv("OT_RESET_POOL_J", "1")
-    runs = {}
-    for name, kw in (("fresh", {}), ("shared", dict(tree=str(tmp_path), plan=p))):
-        RT.cache_clear(); G._PLAN_OBJ.clear(); solves.clear()
-        runs[name] = (G.check_relay_names_types(raw, None, **kw), len(solves))
-    assert runs["shared"][0] == runs["fresh"][0] and runs["shared"][1] == 1 and runs["fresh"][1] == len(todo)
-    assert sum(f"NAMES {todo[-1]}: relay" in f and f.startswith("FAIL") for f in runs["shared"][0]) == (2 if twice else 0)
-    assert os.getcwd() != str(tmp_path)
-    monkeypatch.setenv("OT_RESET_TREE_CACHE", "0")                                # nothing is cached: every type on its own Plan, same findings
-    G._PLAN_OBJ.clear()
-    assert G.check_relay_names_types(raw, None, tree=str(tmp_path), plan=p) == runs["fresh"][0]
+    assert "RELAYNAMES" in G.CLASSES and "findings += check_relay_names_types(_load(plan) or {}, _SCOPE)" in src
 
 
 # ---- COORD 12-24 review of #1119
@@ -618,7 +599,7 @@ def test_geom_scope_refuses_only_types_inside_types(tmp_path):
 
 def test_relaynames_unbuildable_tree_is_an_error_no_relays_is_a_printed_warn(monkeypatch):
     import relay_names_check as RN
-    monkeypatch.setattr(RN, "check_relay_names", lambda r, t, P=None: ["NAMES %s: the reset tree cannot be built: boom" % t] if t == "a" else ["NAMES %s: the reset tree has no relays (the kit stops on that)" % t])
+    monkeypatch.setattr(RN, "check_relay_names", lambda r, t: ["NAMES %s: the reset tree cannot be built: boom" % t] if t == "a" else ["NAMES %s: the reset tree has no relays (the kit stops on that)" % t])
     raw = {"partition_types": {"a": {"reset": {"x": 1}}, "b": {"reset": {"x": 1}}}}
     fs = G.check_relay_names_types(raw)
     assert fs[0].startswith("FAIL RELAYNAMES-UNCHECKED type a:") and fs[1].startswith("WARN RELAYNAMES type b:") and "no relays" in fs[1]
@@ -628,7 +609,7 @@ def test_off_switches_relaynames_env_and_skip(tmp_path, monkeypatch):
     tree = mk_tree(tmp_path / "t")
     p = geom_plan(tmp_path, [HEAD], st=[])
     calls = []
-    monkeypatch.setattr(G, "check_relay_names_types", lambda raw, scope=None, tree=None, plan=None: calls.append(1) or [])
+    monkeypatch.setattr(G, "check_relay_names_types", lambda raw, scope=None: calls.append(1) or [])
     monkeypatch.delenv("OT_PRE_RELAYNAMES")
     G.check(tree, p, skip=("ASBUILT", "TAPREBIND"))
     assert calls == [1]

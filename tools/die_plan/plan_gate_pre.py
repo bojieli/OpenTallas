@@ -939,26 +939,18 @@ def geom_overlaps(raw, halo=0.0):
     return out
 
 
-def check_relay_names_types(raw, scope=None, tree=None, plan=None):
+def check_relay_names_types(raw, scope=None):
     """RELAYNAMES (12-24 COORD; lepw_mu bind_lepw9rm and c1x t7 bind_t7sp1r bound with 0 errors and died in kit-rtl: native reset requires unique explicit relay
     names/nets): FAIL RELAYNAMES per problem of relay_names_check.check_relay_names for every non-hard type with a reset section (all, or the --types scope), named
-    by type and by the colliding name / net.  A tree that cannot be built is FAIL RELAYNAMES-UNCHECKED.
-    RELAYNAMES-FAST 12-25: a fresh Plan per type solved the die-wide wavefront again for every type (QC, 127 types: 9,795 s).  The class now reads the trees RESETWARM
-    solved: the shared Plan of the plan file, with the inputs of --tree, as the other reset classes do; missing trees are solved in one pool."""
+    by type and by the colliding name / net.  A tree that cannot be built is FAIL RELAYNAMES-UNCHECKED."""
     sys.path.insert(0, str(Path(__file__).resolve().parent))
     import relay_names_check as RN
     out = []
-    todo = [tn for tn, t in sorted((raw.get("partition_types") or {}).items()) if not t.get("hard") and t.get("reset") and (scope is None or tn in scope)]
-    P, ready = None, set()
-    if plan is not None and todo:
+    for tn, t in sorted((raw.get("partition_types") or {}).items()):
+        if t.get("hard") or not t.get("reset") or (scope is not None and tn not in scope):
+            continue
         try:
-            P = _shared_plan(plan, raw)
-            ready = _in_tree(tree, lambda: RN.warm(P, todo))
-        except Exception as e:  # noqa: BLE001 - costs only time, every type is then solved on its own Plan
-            print(f"RELAYNAMES: no shared plan: {type(e).__name__}: {str(e)[:160]}", file=sys.stderr)
-    for tn in todo:
-        try:
-            probs = _in_tree(tree, lambda: RN.check_relay_names(raw, tn, P if tn in ready else None))
+            probs = RN.check_relay_names(raw, tn)
         except Exception as e:  # noqa: BLE001 - named, never silent
             out.append(f"FAIL RELAYNAMES-UNCHECKED type {tn}: {type(e).__name__}: {str(e)[:160]}")
             continue
@@ -2277,7 +2269,13 @@ def check_startsettle(tree, plan, sidecar=None, asbuilt=None, today=None, max_re
             P = _shared_plan(plan, _load(plan))
             if not _RT.wavefront(P):
                 return ["PASS START-SETTLE n/a: plan reset.release is not wavefront (no START settle bound applies)"]
-            max_release = int(_in_tree(tree, lambda: _RT.wf_plan(P))["max_release"])
+            W = _in_tree(tree, lambda: _RT.wf_plan(P))
+            cut = W.get("unreachable") or []
+            if cut:
+                # S81 T27 12-25: a plan cut before the die reset relays gave 259 (real 460) with 577 partitions not reached and no warning
+                return [f"{lvl} START-SETTLE {len(cut)} partition(s) are not reached by the reset wavefront (first {cut[:3]}), {len(W.get('long_hops') or [])} "
+                        f"reset hop(s) too long: the latest release {W['max_release']} is not the plan's; place the die reset relays first"]
+            max_release = int(W["max_release"])
         sys.path.insert(0, str(Path(__file__).resolve().parent))
         import spine_relays                   # reset.spine_relays stages add to the release (0 without the key)
         max_release += spine_relays.release_extra((_load(plan) if Path(plan).is_file() else None) or {})
@@ -3601,8 +3599,6 @@ class PreTimer:
             if dt >= float(os.environ.get("OT_PRE_TIME_TRACE_S") or 30):
                 print(f"PRE-TIME {self.cur} {dt:.0f} s (PRE at {now - self.t0:.0f} s)", file=sys.stderr, flush=True)
         self.cur, self.t = label, now
-        if label:                                            # 12-25 (IQ-LEPW): 40 min of silence named no class; the running one is the last START line
-            print(f"PRE-TIME START {label} (PRE at {now - self.t0:.0f} s)", file=sys.stderr, flush=True)
 
     def line(self):
         self.mark(None)
@@ -4077,7 +4073,7 @@ def _check_unscoped(tree, plan, sidecar=None, asbuilt=None, compose_tree=None, b
             findings.append(f"WARN LATPKG not checked: {type(e).__name__}: {str(e)[:200]}")
     _pt.mark("RELAYNAMES")
     if "RELAYNAMES" not in skip and os.environ.get("OT_PRE_RELAYNAMES") != "off":      # RELAYNAMES 12-24 (COORD): the kit stops on a relay name / q net used twice, after the bind
-        findings += check_relay_names_types(_load(plan) or {}, _SCOPE, tree, plan)
+        findings += check_relay_names_types(_load(plan) or {}, _SCOPE)
     _pt.mark("RSTNAMES")
     if "RSTNAMES" not in skip:                           # RST-NAMES-1124: report only
         findings += rstnames_findings(tree, plan, rb or baseline)
