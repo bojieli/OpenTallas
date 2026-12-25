@@ -30,6 +30,8 @@ CKRST_PORTS = (("input", "bump_kv_ck_pad_i"), ("input", "bump_kv_rst_n_pad_i"), 
 START_PORT, START_OK = ("output", "qc_start_o"), "boot_ok_o"
 
 DEFINE, LAND_FILE = "OT_PAIR_ELASTIC", "rtl/qwen_sys/split_20261014/ot_qwen_slot_land.sv"
+LAND_MODULES = ("ot_qwen_slot_land", "ot_qwen_slot_land_gs")     # _gs = OT_QC_GS_LINK, the same store with registered CRC / slot select
+EMITTED = ("ot_pair_ckrst_rx", "ot_pair_boot_hold", "ot_qc_start_out")     # the cells apply() adds with a keep attribute in front
 
 
 class PairCdcError(ValueError):
@@ -71,7 +73,7 @@ def store_users(text, root, roots=("rtl",), files=(), prefer=()):
     root = Path(root)
     pref = [str(p) if Path(p).is_absolute() else str(root / p) for p in prefer]
     idx = E.module_index(list(roots), list(files), root)
-    guard = re.compile(r"`ifdef\s+" + DEFINE + r"\b(?:(?!`(?:else|endif)\b).)*?\b" + Path(LAND_FILE).stem + r"\b", re.S)
+    guard = re.compile(r"`ifdef\s+" + DEFINE + r"\b(?:(?!`(?:else|endif)\b).)*?\b(?:" + "|".join(LAND_MODULES) + r")\b", re.S)
     todo, seen, users = sorted(E.instantiated(text, idx)), set(), []
     while todo:
         m = todo.pop()
@@ -100,6 +102,12 @@ def check_store(row, type_defines, asbuilt_defines, root, users=None):
     if len(set(d.values())) != 1:
         raise PairCdcError(f"landing store depth differs: {d}")
     return next(iter(d.values()))
+
+
+def kit_leaves(text):
+    """the cells of EMITTED in a bound text.  kit-rtl looks for its leaves by `module u_inst (` at the line start and does not
+    see an instance behind an attribute: the cell's source was missing in the kit (QC glue 12-25)"""
+    return {m for m in EMITTED if re.search(r"^\s*\(\*[^\n]*?\*\)\s*" + m + r"\b", text, re.M)}
 
 
 def apply(text, row):

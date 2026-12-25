@@ -269,3 +269,28 @@ def test_the_binder_call_checks_pad_and_face(tmp_path):
     assert "ot_qc_start_out u_qc_start" in P.bind_text(F, t, {"rtl_roots": ["rtl"]}, tmp_path)
     with pytest.raises(P.PairCdcError, match="has the row but not the pad"):
         P.bind_text(F, {**t, "pads": []}, {"rtl_roots": ["rtl"]}, tmp_path)
+
+
+def test_the_store_variant_with_registered_crc_counts(tmp_path):
+    """OT_QC_GS_LINK (#1391) puts ot_qwen_slot_land_gs in the first branch; another module name below the define does not count"""
+    b = "`ifdef OT_PAIR_ELASTIC\n`ifdef OT_QC_GS_LINK\n %s u(.clk(clk));\n`else\n ot_qwen_slot_land u(.clk(clk));\n`endif\n`endif\n"
+    for i, (name, want) in enumerate((("ot_qwen_slot_land_gs", ["ctl"]), ("ot_qwen_slot_landing", []))):
+        (tmp_path / str(i)).mkdir()
+        assert _tree(tmp_path / str(i), b % name) == want
+    for m in P.LAND_MODULES:
+        assert f"\nmodule {m} " in (ROOT / P.LAND_FILE).read_text()
+
+
+ALL = {"glue": (F, {**SO, "ckrst": {"inst": "u_kv_ckrst"}}), "kv": (B, {"boot_hold": BH})}
+
+
+@pytest.mark.parametrize("who", list(ALL))
+def test_every_cell_behind_an_attribute_is_a_kit_leaf(who):
+    text, row = ALL[who]
+    o = P.apply(text, row)
+    kept = {ln.split("*)", 1)[1].split()[0] for ln in o.split("\n") if ln.strip().startswith("(* keep")}
+    assert kept == {"glue": {"ot_pair_ckrst_rx", "ot_qc_start_out"}, "kv": {"ot_pair_boot_hold"}}[who] and P.kit_leaves(o) == kept
+    import bind
+    old, new = bind.kit_leaf_modules(text, set()), bind.kit_leaf_modules(o, set())
+    assert set(new) - set(old) == kept and set(old) <= set(new)          # the kit's source search starts from these names
+

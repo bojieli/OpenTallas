@@ -191,7 +191,7 @@ def test_what_a_column_is(name, column):
 
 
 def test_the_column_floor_is_the_highest_peak_plus_a_quarter(monkeypatch):
-    assert max(gb for gb, _ in H.COLUMN_PEAKS_GB.values()) * 1.25 <= H.column_floor_gb() == 60
+    assert max(gb for gb, _ in H.COLUMN_PEAKS_GB.values()) * 1.25 <= H.column_floor_gb() == 65
     assert all(H.is_column(n) for n in H.COLUMN_PEAKS_GB)
     monkeypatch.setitem(H.COLUMN_PEAKS_GB, "col_h1_r1__t1", (60.0, "test"))
     assert H.column_floor_gb() == 75                                         # a higher peak raises the floor by itself
@@ -203,7 +203,7 @@ def test_main_lets_a_column_in_at_its_own_floor_only(world, monkeypatch):
     args = list(world.first) + ["--out", str(world.tmp / "o"), "--stop-after-route"]
     col = list(args)
     col[col.index("--name") + 1] = "dp_col_h9_r0_p6__t1__pv082a7609"
-    for limit, a, ok in ((60, args, False), (59, col, False), (60, col, True)):
+    for limit, a, ok in ((65, args, False), (64, col, False), (65, col, True)):
         monkeypatch.setattr(H, "own_memory_limit_gb", lambda *x, **k: float(limit))
         if ok:                                                               # past the floor: stopped by the next check, this world's insert has another name
             with pytest.raises(SystemExit, match="needs a matching legal insert"):

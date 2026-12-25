@@ -1,5 +1,7 @@
 # Current cap30 native control producer
 
+> **Older programme, not today's die (12-25):** its dates were compiled without the two vector-processor stages of the built S81 die (`OT_S81SL_VP_SRAMREG`, `OT_S81SL_VP_CFX`). Do not use its dates for T28 or later. The files are kept unchanged; their sha256 stay valid.
+
 The actual cap30 disabled-HOSTB producer emits every one of the 102 expected V control beats for the unchanged entry job15 programme. Each payload equals its compiled template and every issue row has the same offset of 12 edges from the bench KS edge. One KIT completion returns and the issuer reports fault code 0 after one job. The exact same binary rejects a corrupted host boot word 13 through its real issuer fault output.
 
 This is a bounded producer component result. The input boots directly at the producer ports. It does not qualify the current die route, boot arrival calendar, full token, or multi-user window configuration. The bench does not load MU slot/window configuration, and reports t_mf=1100; that diagnostic status is preserved and receives no MU qualification. The full G9/cap14 entry replay still lacks V CTL after KS; its separate monitor localizes the arrival path.

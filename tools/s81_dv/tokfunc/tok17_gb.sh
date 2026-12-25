@@ -3,8 +3,9 @@
 # vectors, merged image dir, one build of tb_dense_gb_slice (+ die return cone), runs: landed / bypass / input mutant /
 # swapped-image control.   tok17_gb.sh SRC OUT
 set -euo pipefail
-SRC=$(realpath "$1"); O=$(realpath -m "$2"); mkdir -p "$O"; cd "$SRC"
+H=$(cd "$(dirname "$0")" && pwd); SRC=$(realpath "$1"); O=$(realpath -m "$2"); mkdir -p "$O"; cd "$SRC"
 export GB_MANIFEST=physical/die_plan/s81/bind/asbuilt_b178_gb_image_candidate_tok17.json
+. "$H/../selected_defines.sh"; ot_s81_manifest_defines "$GB_MANIFEST" || exit 2
 TREE=/srv/opentallas-scratch2/claude/tok-ds-12-1027/veh/tree_b178
 FX=/srv/opentallas-scratch2/claude/tok15-gb/fixtures/L0
 LP=$TREE/results/arch/s81_dv_1016/landing/p4l/land_plan.json
