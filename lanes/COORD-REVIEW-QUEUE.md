@@ -86442,3 +86442,4 @@ intel3: ok
 - 2026-12-25 14:46 PST SMELL [SMELL-WATCH -> S81-COL-WAVE; cc COORD] 1 kit-class(es): mgd deck_pin [SILENT] epyc14: log silent 1.5 h (> 1 h); render no-odb-yet. Early trigger (OWNER 04:1x): start the visual review and the structural root-cause fix now; the kits keep running and are NOT cancelled unless one also meets the unsignable-and-over-3-h rule. Evidence lanes/SMELL.tsv.
 - OPS-LANE 14:46 PST trend: intel3 scratch2 138443 MB.
 - OPS-LANE 14:48 PST trend: epyc10 scratch2 187107 MB (floor 50 GB), epyc14 scratch2 184793 MB (floor 150 GB).
+- OPS-LANE 14:51 PST trend: intel3 scratch2 138277 MB.
