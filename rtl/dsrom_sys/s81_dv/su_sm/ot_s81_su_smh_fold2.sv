@@ -64,26 +64,71 @@ module ot_s81_su_smh_fold2 #(
     genvar ln, pp;
 `ifdef OT_SVC_SRL
     generate if (SRL < 4 || DOP < 4) begin : g_bad_srl $error("OT_SVC_SRL must be 4 or more"); end endgenerate
+    // SVC-SRLO (SVC-RTL 12-25, -DOT_SVC_SRLO=n; undefined = the 2 above): the last n of the SRL stations are one copy per lane core /
+    // divide core, the first SRL - n are shared.  Same depth, 0 cycles, no port.  For rows whose 12 cores do not all lie within
+    // three hops of one point (n + 1 hops from the branch).  Extra own stations: g_kl[lane].g_o[k].u_v / u_d and
+    // g_kp[pair].g_o[k].u_v / u_d, k = 0 (at the branch) .. n - 3, then u_v1 / u_d1, u_v2 / u_d2 as before.
+    // Price per station moved: 1,776 own registers instead of 722 shared ones.
+`ifdef OT_SVC_SRLO
+    localparam integer SRLO = `OT_SVC_SRLO;
+    generate if (SRLO < 2 || SRLO > SRL - 1 || SRLO > DOP - 1) begin : g_bad_srlo $error("OT_SVC_SRLO must be 2 .. SRL - 1"); end endgenerate
+`else
+    localparam integer SRLO = 2;
+`endif
     wire m_sv, m_pv, m_cv, m_csv, m_mv, m_dv; wire [6:0] m_nv; wire [31:0] m_scale, m_sink, m_nmb, m_den; wire [4:0] m_csi;
     wire [63:0] m_csd; wire [511:0] m_pd;
-    ot_hdc_delay #(.W(6), .D(SRL - 2), .RESET(1)) u_mv (.clk(clk), .rst_n(rst_in), .d({s_v, p_v, c_v, cs_v, mv, dv0}),
+    ot_hdc_delay #(.W(6), .D(SRL - SRLO), .RESET(1)) u_mv (.clk(clk), .rst_n(rst_in), .d({s_v, p_v, c_v, cs_v, mv, dv0}),
         .q({m_sv, m_pv, m_cv, m_csv, m_mv, m_dv}));
-    ot_hdc_delay #(.W(7 + 32 + 32 + 5 + 64 + 64), .D(SRL - 2)) u_md (.clk(clk), .rst_n(rst_in),
+    ot_hdc_delay #(.W(7 + 32 + 32 + 5 + 64 + 64), .D(SRL - SRLO)) u_md (.clk(clk), .rst_n(rst_in),
         .d({c_nv, c_scale, c_sink, cs_i, cs_d, nmb, den}), .q({m_nv, m_scale, m_sink, m_csi, m_csd, m_nmb, m_den}));
-    ot_hdc_delay #(.W(512), .D(DOP - 2)) u_mp (.clk(clk), .rst_n(rst_in), .d(d), .q(m_pd));
+    ot_hdc_delay #(.W(512), .D(DOP - SRLO)) u_mp (.clk(clk), .rst_n(rst_in), .d(d), .q(m_pd));
     generate for (ln = 0; ln < 8; ln = ln + 1) begin : g_kl
         wire [2:0] v1; wire [102:0] d1;
-        ot_hdc_v41x_kreg #(.W(3), .R(1)) u_v1 (.clk(clk), .rst_n(rst_in), .d({m_cv, m_sv, m_mv}), .q(v1));
+        wire [2:0] v0; wire [102:0] d0;
+`ifdef OT_SVC_SRLO
+`ifdef OT_SVC_SRLO_MUT      // bench negative control: core 3 has one own station less
+        localparam integer OX = (ln == 3) ? SRLO - 3 : SRLO - 2;
+`else
+        localparam integer OX = SRLO - 2;
+`endif
+        wire [3*(SRLO-1)-1:0] vc; wire [103*(SRLO-1)-1:0] dc;
+        assign vc[2:0] = {m_cv, m_sv, m_mv}; assign dc[102:0] = {m_nv, m_scale, m_sink, m_nmb};
+        for (genvar go = 0; go < SRLO - 2; go = go + 1) begin : g_o
+            ot_hdc_v41x_kreg #(.W(3), .R(1)) u_v (.clk(clk), .rst_n(rst_in), .d(vc[3*go +: 3]), .q(vc[3*(go+1) +: 3]));
+            ot_hdc_v41x_kreg #(.W(103)) u_d (.clk(clk), .rst_n(1'b1), .d(dc[103*go +: 103]), .q(dc[103*(go+1) +: 103]));
+        end
+        assign v0 = vc[3*OX +: 3]; assign d0 = dc[103*OX +: 103];
+`else
+        assign v0 = {m_cv, m_sv, m_mv}; assign d0 = {m_nv, m_scale, m_sink, m_nmb};
+`endif
+        ot_hdc_v41x_kreg #(.W(3), .R(1)) u_v1 (.clk(clk), .rst_n(rst_in), .d(v0), .q(v1));
         ot_hdc_v41x_kreg #(.W(3), .R(1)) u_v2 (.clk(clk), .rst_n(rst_in), .d(v1), .q({b_cv[ln], b_sv[ln], b_mv[ln]}));
-        ot_hdc_v41x_kreg #(.W(103)) u_d1 (.clk(clk), .rst_n(1'b1), .d({m_nv, m_scale, m_sink, m_nmb}), .q(d1));
+        ot_hdc_v41x_kreg #(.W(103)) u_d1 (.clk(clk), .rst_n(1'b1), .d(d0), .q(d1));
         ot_hdc_v41x_kreg #(.W(103)) u_d2 (.clk(clk), .rst_n(1'b1), .d(d1),
             .q({b_nv[7*ln +: 7], b_scale[32*ln +: 32], b_sink[32*ln +: 32], b_nmb[32*ln +: 32]}));
     end
     for (pp = 0; pp < 4; pp = pp + 1) begin : g_kp
         wire [2:0] v1; wire [228:0] d1;
-        ot_hdc_v41x_kreg #(.W(3), .R(1)) u_v1 (.clk(clk), .rst_n(rst_in), .d({m_pv, m_csv, m_dv}), .q(v1));
+        wire [2:0] v0; wire [228:0] d0;
+`ifdef OT_SVC_SRLO
+`ifdef OT_SVC_SRLO_MUT      // bench negative control: core 2 has one own station less
+        localparam integer OX = (pp == 2) ? SRLO - 3 : SRLO - 2;
+`else
+        localparam integer OX = SRLO - 2;
+`endif
+        wire [3*(SRLO-1)-1:0] vc; wire [229*(SRLO-1)-1:0] dc;
+        assign vc[2:0] = {m_pv, m_csv, m_dv}; assign dc[228:0] = {m_csi, m_csd, m_den, m_pd[64*(pp+4) +: 64], m_pd[64*pp +: 64]};
+        for (genvar go = 0; go < SRLO - 2; go = go + 1) begin : g_o
+            ot_hdc_v41x_kreg #(.W(3), .R(1)) u_v (.clk(clk), .rst_n(rst_in), .d(vc[3*go +: 3]), .q(vc[3*(go+1) +: 3]));
+            ot_hdc_v41x_kreg #(.W(229)) u_d (.clk(clk), .rst_n(1'b1), .d(dc[229*go +: 229]), .q(dc[229*(go+1) +: 229]));
+        end
+        assign v0 = vc[3*OX +: 3]; assign d0 = dc[229*OX +: 229];
+`else
+        assign v0 = {m_pv, m_csv, m_dv}; assign d0 = {m_csi, m_csd, m_den, m_pd[64*(pp+4) +: 64], m_pd[64*pp +: 64]};
+`endif
+        ot_hdc_v41x_kreg #(.W(3), .R(1)) u_v1 (.clk(clk), .rst_n(rst_in), .d(v0), .q(v1));
         ot_hdc_v41x_kreg #(.W(3), .R(1)) u_v2 (.clk(clk), .rst_n(rst_in), .d(v1), .q({b_pv[pp], b_csv[pp], b_dv[pp]}));
-        ot_hdc_v41x_kreg #(.W(229)) u_d1 (.clk(clk), .rst_n(1'b1), .d({m_csi, m_csd, m_den, m_pd[64*(pp+4) +: 64], m_pd[64*pp +: 64]}), .q(d1));
+        ot_hdc_v41x_kreg #(.W(229)) u_d1 (.clk(clk), .rst_n(1'b1), .d(d0), .q(d1));
         ot_hdc_v41x_kreg #(.W(229)) u_d2 (.clk(clk), .rst_n(1'b1), .d(d1),
             .q({b_csi[5*pp +: 5], b_csd[64*pp +: 64], b_den[32*pp +: 32], b_pd[64*(pp+4) +: 64], b_pd[64*pp +: 64]}));
     end endgenerate
