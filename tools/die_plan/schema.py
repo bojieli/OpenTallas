@@ -2080,7 +2080,7 @@ SCHEMA["properties"]["partition_types"]["additionalProperties"]["properties"]["c
             "required": ["name", "dir", "period_ps", "source", "layer", "xy_um"],
             "properties": {"name": _name, "dir": {"enum": ["in", "out"]},
                 "period_ps": {"type": "number", "exclusiveMinimum": 0}, "source": _name,
-                "layer": _name, "xy_um": _xy, "source_clock_port": _name,
+                "layer": _name, "xy_um": _xy, "source_clock_port": _name, "clock_name": _name,
                 "cdc": {"enum": ["synchronized"]}, "cdc_evidence": _name,
                 "sink_pins": {"type": "array", "items": {"type": "object", "additionalProperties": False,
                     "required": ["module", "pin"], "properties": {"module": _name, "pin": _name}}}}}}}}
