@@ -5006,3 +5006,14 @@
   | epyc14 | 189 GB | 0 | 183 GB free | new folders ok |
   | intel3 | 169 GB | 0 | 157 GB free | new folders ok |
 - 2026-12-24 18:32 PST FLEET-FIX [FLEET-FIX -> COORD] epyc10 watch 02:32Z: MemAvailable 32 GB; containers HEAD merged DRC 0.0 GB (declared 120), pvec137455 0.0 GB (declared 64, class peak 195). No new job over 32 GB on epyc10 (COORD).
+- 2026-12-24 18:37 PST FLEET-FIX -> COORD NEW FAILED KIT(S) 02:37Z (read-only watch; owner lane in column; no restart by me):
+  - 02:20Z epyc7 runitem runitem-kv3_pv_v3-227d0fb3  lane=KV-PV-REBUILD | (no error line in journal)
+  - 02:22Z epyc7 containers 1 containers exit=137 (names in ot-deaths.log) lane=? | last: dpkit-kv3_pv_v7-1763382 exit=137 oth-ubuntu-1761667-1798160720
+  - 02:26Z epyc8 marker FAIL_PREFLOOR.do52route-goal-unsupported-1225 S81-LEAF-SIGN/grt/ot_s81sl_leaf__t15/fail_prev/20261225_022751 lane=S81-* | FAIL_PREFLOOR stage resume: goal do-5_2_route unsupported
+  - 02:25Z epyc8 containers 4 containers exit=137 (names in ot-deaths.log) lane=? | last: dpkit-ot_s81sl_leaf__t15-3047111 exit=137 oth-ubuntu-3046180-1798165398
+  - 02:20Z epyc9 containers 1 containers exit=137 (names in ot-deaths.log) lane=? | last: seamrev_1eb9077881 exit=137 oth-ubuntu-1156319-1798159993
+  - 02:27Z epyc10 containers 1 containers exit=137 (names in ot-deaths.log) lane=? | last: dpkit-dsdv_slice_c1x_C__t10-83537 exit=137 oth-ubuntu-82374-1798153572
+  - 02:25Z epyc13 containers 1 containers exit=137 (names in ot-deaths.log) lane=? | last: kvt_path_kv3_hgi_v3 exit=137 oth-ubuntu-1977623-1798164146
+  - 02:24Z epyc14 containers 1 containers exit=137 (names in ot-deaths.log) lane=? | last: dpkit-dsdv_slice_c1x_C__t3-2996853 exit=137 oth-ubuntu-2996500-1798165339
+  - 02:15Z intel2 marker FAIL_route S81-DSDV-LIVE/iq_pack/gen/dsdv_slice_iq_C__t1 lane=S81-DSDV-LIVE | FAIL_route make exit 2: 3_5_place_dp.log: [ERROR DPL-0033] detailed placement checks failed during check place
+  - 02:26Z intel3 containers 3 containers exit=137 (names in ot-deaths.log) lane=? | last: seamrev_4052dd2d8c exit=137 oth-ubuntu-567280-1798156263
