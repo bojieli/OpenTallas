@@ -31,7 +31,7 @@ def test_too_short(host, root):
 
 @pytest.mark.parametrize('bad,match', [
     (None, 'missing'), ({}, 'host_hold_clocks'), (dict(OK, host_hold_clocks='64'), 'host_hold_clocks'),
-    (dict(OK, host_hold_clocks=0), 'no reset'), (dict(OK, root_counter_clocks=True), 'root_counter_clocks'),
+    (dict(OK, host_hold_clocks=0), 'no reset'), (dict(OK, host_hold_clocks=5000, root_counter_clocks=-1), 'root_counter_clocks'), (dict(OK, root_counter_clocks=True), 'root_counter_clocks'),
     ({k: v for k, v in OK.items() if k != 'root_counter_clocks'}, 'root_counter_clocks'),
     (dict(OK, clock_running=False), 'clock_running'), ({k: v for k, v in OK.items() if k != 'clock_running'}, 'clock_running')])
 def test_missing_or_wrong(bad, match):
