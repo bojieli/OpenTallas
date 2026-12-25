@@ -10150,11 +10150,70 @@ def _plan_gate_pre_join(rc):
     return rc
 
 
+def _descendants(pid):
+    """the live processes below pid, from /proc (the gate child's own pool workers)"""
+    out = []
+    try:
+        kids = [int(x) for t in Path(f"/proc/{pid}/task").iterdir() for x in (t / "children").read_text().split()]
+    except (OSError, ValueError):
+        return out
+    for k in kids:
+        out += [k] + _descendants(k)
+    return out
+
+
+def _plan_gate_pre_stop():
+    """BIND-EARLY-STOP 12-25 (SVC-RTL: "no asbuilt.json" in the first minute, seen up to 3 h later in three binds): the bind has stopped with an error, so there are no
+    outputs for the gate to judge.  A gate that has finished is reported as usual; one that still runs is ended with its workers instead of being waited for"""
+    import signal
+    import time
+    sys.stdout.flush()
+    sys.stderr.flush()
+    pid = _PG_CHILD.get("pid")
+    if not pid:
+        return
+    try:
+        if os.waitid(os.P_PID, pid, os.WEXITED | os.WNOHANG | os.WNOWAIT) is not None:
+            _plan_gate_pre_join(1)
+            return
+    except ChildProcessError:
+        _PG_CHILD.pop("pid", None)
+        return
+    _PG_CHILD.pop("pid", None)
+    def started(p):
+        """start time of a live process: a pid that was used again is not ours"""
+        try:
+            f = Path(f"/proc/{p}/stat").read_text().rsplit(")", 1)[1].split()
+        except (OSError, IndexError):
+            return None
+        return None if f[0] in "ZX" else f[19]
+
+    def send(sig):
+        for p, t in procs.items():
+            if started(p) == t:
+                try:
+                    os.kill(p, sig)
+                except OSError:
+                    pass
+    procs = {p: t for p in [pid] + _descendants(pid) if (t := started(p)) is not None}
+    send(signal.SIGTERM)
+    end = time.time() + 5
+    while time.time() < end and any(started(p) == t for p, t in procs.items()):
+        time.sleep(0.05)
+    send(signal.SIGKILL)                                 # SIGTERM can be blocked or ignored from the caller on (nohup-like wrappers, unshare --kill-child)
+    os.waitpid(pid, 0)
+    print(f"bind: plan_gate_pre was still running and is ended, the bind stopped first (log so far: {_PG_CHILD.get('log')})", flush=True)
+
+
 def main(argv=None):
     try:
         return _plan_gate_pre_join(_main(argv))
-    except BaseException:
-        _plan_gate_pre_join(1)
+    except BaseException as e:
+        if isinstance(e, SystemExit) and e.code in (0, None):
+            _plan_gate_pre_join(1)
+        else:
+            print(f"bind: STOPPED {type(e).__name__}: {e}", flush=True)
+            _plan_gate_pre_stop()
         raise
 
 
@@ -10318,7 +10377,8 @@ def _main(argv=None):
                 return r
             return r or bind_verify.cmd_verify(a)
     except (BindError, E.ElabError) as e:
-        print(f"bind: ERROR {e}")
+        print(f"bind: ERROR {e}", flush=True)
+        _plan_gate_pre_stop()
         return 2
     return 0
 
