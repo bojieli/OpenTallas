@@ -5269,3 +5269,4 @@
   - 06:55Z epyc14 marker FAIL_PREFLOOR KV-BRIDGE/kw_hg_EN_0__1/kv3_bb_hg_EN_0__1 lane=KV-*(KV-WIDE/KV-PV-REBUILD) | FAIL_PREFLOOR ENV-PROVENANCE FAIL: no kit_env_provenance.json and the kit is not a kit-wave attempt (hand-buil
   - 07:02Z epyc14 KW_FAIL chain.log KVLEAF lane=? | KW_FAIL gen: KIT_RTL_CLOSURE {} REGION_GUIDE none: type ot_s81sl_kv_leaf__t2 has no placement_guides; no spec 
   - 06:58Z intel3 containers 2 containers exit=137 (names in ot-deaths.log) lane=? | last: kvt_path_kv3_hub_Ei exit=137 oth-ubuntu-1594697-1798158295
+- 2026-12-24 23:08 PST FLEET-FIX [FLEET-FIX -> COORD] epyc10 watch 07:08Z: MemAvailable 549 GB; containers HEAD merged DRC 0.0 GB (declared 120), pvec137455 0.0 GB (declared 64, class peak 195). No new job over 32 GB on epyc10 (COORD).
