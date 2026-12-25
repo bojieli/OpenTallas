@@ -1,0 +1,120 @@
+{
+ "spacing_probes": {
+  "M4": {
+   "layer": "M4",
+   "dbu": 1000,
+   "widths": [
+    24,
+    25,
+    26,
+    120
+   ],
+   "runs": [
+    20,
+    43,
+    44,
+    106,
+    1632
+   ],
+   "spacing": [
+    [
+     24,
+     24,
+     24,
+     24,
+     24
+    ],
+    [
+     24,
+     24,
+     24,
+     24,
+     24
+    ],
+    [
+     72,
+     72,
+     72,
+     72,
+     72
+    ],
+    [
+     72,
+     72,
+     72,
+     72,
+     72
+    ]
+   ]
+  }
+ },
+ "report_markers": 90,
+ "class_a": 70,
+ "class_b": 0,
+ "class_c": 18,
+ "class_d": 1,
+ "class_e": 1,
+ "class_l": 0,
+ "load_box": {
+  "rule": "dismiss only a row that grid 1 alone reports (grids 2 and 3 do not) within 45 nm of a load-box line of grid 1; a row two or more grids report is real",
+  "basis": "three-grid/1",
+  "mtsafedist_nm": 2000,
+  "tol_nm": 60,
+  "dismiss_nm": 45,
+  "grids": 3,
+  "never_dismissed": [
+   "min-cut rules",
+   "markers without a box or layer",
+   "marker boxes longer than 1000 nm"
+  ],
+  "passes": [
+   {
+    "origin": [
+     0,
+     0
+    ],
+    "step": [
+     570,
+     570
+    ],
+    "lines": "origin + 7k*step - 2000 and + 2000",
+    "markers": 90
+   }
+  ],
+  "real_before": 0,
+  "dismissed": 0,
+  "undecided_kept_real": 0,
+  "real_after": 0,
+  "dismissed_markers": [],
+  "rows": [],
+  "image": "openroad/orfs:asap7lock-ot6",
+  "image_id": "sha256:564af5a390ba03c19b6717262f34c674d66548fc9bfe022eec10c9f40aee9749",
+  "pass_odb_sha256": [
+   "2953fa25cd1aefbcab0f604eea46097a021de46decb5ea1cdf62736aec34f7fe"
+  ]
+ },
+ "real_candidates": 0,
+ "eol_m4_m7_confirmed": 0,
+ "eol_m4_m7_unjudged": 0,
+ "by_rule": {
+  "ARTIFACT-A Lef58EolKeepOut M3": 37,
+  "ARTIFACT-A Lef58EolKeepOut M4": 15,
+  "ARTIFACT-A Lef58SpacingEndOfLine M3": 2,
+  "ARTIFACT-A Lef58SpacingEndOfLine M4": 3,
+  "ARTIFACT-A Metal Spacing M3": 11,
+  "ARTIFACT-A Metal Spacing M4": 2,
+  "ARTIFACT-C Corner Spacing M2": 9,
+  "ARTIFACT-C Corner Spacing M3": 7,
+  "ARTIFACT-C Corner Spacing M4": 2,
+  "ARTIFACT-D Min Width M3": 1,
+  "ARTIFACT-E Lef58EolKeepOut M3": 1
+ },
+ "real_rule_layer_examples": [],
+ "real_rule_layers_omitted": 0,
+ "real_first": [],
+ "real_all": [],
+ "schema": "opentallas.drc_truth.v1",
+ "odb_sha256": "2953fa25cd1aefbcab0f604eea46097a021de46decb5ea1cdf62736aec34f7fe",
+ "tool_sha256": "f8c87f17343dfaf35169a5264465bc5d50ab811d28f75bb01dec11678768d239",
+ "geo_sha256": "66967a45501c1fa912957de8733bf285c52494534169dca4642c4a019776e79e"
+}

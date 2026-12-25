@@ -1,0 +1,69 @@
+{
+ "report_markers": 40,
+ "class_a": 39,
+ "class_b": 0,
+ "class_c": 1,
+ "class_d": 0,
+ "class_e": 0,
+ "class_l": 0,
+ "load_box": {
+  "rule": "dismiss only a row that grid 1 alone reports (grids 2 and 3 do not) within 45 nm of a load-box line of grid 1; a row two or more grids report is real",
+  "basis": "three-grid/1",
+  "mtsafedist_nm": 2000,
+  "tol_nm": 60,
+  "dismiss_nm": 45,
+  "grids": 3,
+  "never_dismissed": [
+   "min-cut rules",
+   "markers without a box or layer",
+   "marker boxes longer than 1000 nm"
+  ],
+  "passes": [
+   {
+    "origin": [
+     0,
+     0
+    ],
+    "step": [
+     570,
+     570
+    ],
+    "lines": "origin + 7k*step - 2000 and + 2000",
+    "markers": 40
+   }
+  ],
+  "real_before": 0,
+  "dismissed": 0,
+  "undecided_kept_real": 0,
+  "real_after": 0,
+  "dismissed_markers": [],
+  "rows": [],
+  "image": "openroad/orfs:asap7lock-ot6",
+  "image_id": "sha256:564af5a390ba03c19b6717262f34c674d66548fc9bfe022eec10c9f40aee9749",
+  "pass_odb_sha256": [
+   "d252a0b34577d08283d60a1f2dc2f46f6ec4a240229188d75172fb2c9933c150"
+  ]
+ },
+ "real_candidates": 0,
+ "eol_m4_m7_confirmed": 0,
+ "eol_m4_m7_unjudged": 0,
+ "by_rule": {
+  "ARTIFACT-A Lef58EolKeepOut M2": 3,
+  "ARTIFACT-A Lef58EolKeepOut M3": 13,
+  "ARTIFACT-A Lef58EolKeepOut M4": 9,
+  "ARTIFACT-A Lef58SpacingEndOfLine M3": 3,
+  "ARTIFACT-A Lef58SpacingEndOfLine M4": 3,
+  "ARTIFACT-A Metal Spacing M2": 1,
+  "ARTIFACT-A Metal Spacing M3": 4,
+  "ARTIFACT-A Metal Spacing M4": 3,
+  "ARTIFACT-C Corner Spacing M2": 1
+ },
+ "real_rule_layer_examples": [],
+ "real_rule_layers_omitted": 0,
+ "real_first": [],
+ "real_all": [],
+ "schema": "opentallas.drc_truth.v1",
+ "odb_sha256": "d252a0b34577d08283d60a1f2dc2f46f6ec4a240229188d75172fb2c9933c150",
+ "tool_sha256": "f8c87f17343dfaf35169a5264465bc5d50ab811d28f75bb01dec11678768d239",
+ "geo_sha256": "66967a45501c1fa912957de8733bf285c52494534169dca4642c4a019776e79e"
+}
