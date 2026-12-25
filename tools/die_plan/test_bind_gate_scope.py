@@ -247,57 +247,78 @@ def test_real_kit_rtl_copies_the_list(bound, tmp_path):  # noqa: F811
     assert GSC.kit_rtl_to_kit(tmp_path / "k" / "kit_rtl.json", tmp_path / "kit")
 
 
-@pytest.mark.parametrize("profile", ["minimal", "legacy"])
-@pytest.mark.parametrize("name", ["plan_errors", "plan_gate_scope"])
-def test_no_profile_drops_the_reason(monkeypatch, tmp_path, name, profile):
-    """a record whose other gates all pass: SIGNED without the file (control), NOT SIGNED with it"""
+def judged(k, monkeypatch, profile="minimal"):
+    """a record whose other gates all pass"""
     monkeypatch.setenv("OT_SIGNOFF_PROFILE", profile)
-    monkeypatch.setattr(SO._SP, "apply", lambda rec: rec.update(verdict="SIGNED", reasons=[], local_verdict="SIGNED", release_qualified=True))
+    monkeypatch.setattr(SO._SP, "apply", lambda rec: rec.update(verdict="SIGNED", reasons=[], advisories=["other"], local_verdict="SIGNED", release_qualified=True))
+    rec = {"corners": {}, "inputs": {"kit": str(k)}}
+    SO.evaluate(rec)
+    return rec
+
+
+@pytest.mark.parametrize("profile", ["minimal", "legacy"])
+def test_unjudged_findings_on_other_types_are_a_loud_mark(monkeypatch, tmp_path, profile, capsys):
     k = kit_of(tmp_path, doc({}))
-    rec = {"corners": {}, "inputs": {"kit": str(k)}}
-    SO.evaluate(rec)
-    assert rec["verdict"] == "SIGNED"
-    (k / "DO_NOT_COUNT_PLAN_ERRORS").write_text("x") if name == "plan_errors" else GSC.write_note(k, doc({"glue": GLUE}))
-    rec = {"corners": {}, "inputs": {"kit": str(k)}}
-    SO.evaluate(rec)
+    rec = judged(k, monkeypatch, profile)
+    assert rec["verdict"] == "SIGNED" and rec["advisories"] == ["other"] and "plan_gate_scope" not in rec["checks"]
+    GSC.write_note(k, doc({"glue": GLUE}))
+    control, rec = rec, judged(k, monkeypatch, profile)
+    c = rec["checks"]["plan_gate_scope"]
+    assert rec["verdict"] == rec["local_verdict"] == "SIGNED" and rec["release_qualified"] == control["release_qualified"] and rec["reasons"] == []
+    assert c["mark"].startswith("PLAN GATE PARTLY UNJUDGED (plan ") and c["types"] == ["glue"] and c["plan_sha256"] == doc({})["plan_sha256"]
+    assert c["plan_sha256"][:12] in c["mark"] and "glue" in c["mark"] and rec["advisories"] == ["other", c["mark"]]
+    assert "SIGNOFF MARK PLAN GATE PARTLY UNJUDGED" in capsys.readouterr().out
+
+
+@pytest.mark.parametrize("profile", ["minimal", "legacy"])
+def test_a_finding_on_the_own_type_refuses_and_set_aside_errors_of_others_do_not(monkeypatch, tmp_path, profile):
+    import schema
+    k = kit_of(tmp_path, doc({}))
+    schema.write_foreign_receipt(k, "ab" * 32, ["port x: error"])
+    assert judged(k, monkeypatch, profile)["verdict"] == "SIGNED"          # as before: reported; export and count refuse the marker
+    schema.mark_do_not_count(k, "the bind is marked DO_NOT_COUNT (V)", ["FAIL VPORT ta"])
+    rec = judged(k, monkeypatch, profile)
     assert rec["verdict"] == rec["local_verdict"] == "NOT SIGNED" and rec["release_qualified"] is False
-    assert [r.split(":")[0] for r in rec["reasons"]] == [name]
+    assert len(rec["reasons"]) == 1 and "FAIL VPORT ta" in rec["reasons"][0]
 
 
 @pytest.mark.parametrize("open_", [True, False])
-def test_generated_kit_carries_it_and_signoff_refuses_it(monkeypatch, tmp_path, open_):
+def test_generated_kit_carries_it_and_the_record_shows_it(monkeypatch, tmp_path, open_):
     """the real generator loop and the real verdict function"""
     GSC.write_note(tmp_path / "out", doc({"glue": GLUE} if open_ else {}))
     k = _phys(monkeypatch, tmp_path, dict(bind_out=str(tmp_path / "out"))).parent
     assert (k / GSC.NOTE).is_file() is open_
     rec = {"corners": {}, "inputs": {"kit": str(k)}}
     SO.evaluate(rec)
-    assert ("plan_gate_scope" in rec["checks"]) is open_ and rec["verdict"] == "NOT SIGNED"
-    assert any(r.startswith("plan_gate_scope: FAIL (bind limited to ta") for r in rec["reasons"]) is open_
+    assert ("plan_gate_scope" in rec["checks"]) is open_ and not any("plan_gate_scope" in r for r in rec["reasons"])
     assert "bind_gate_scope.py" in SO.signoff_bundle_sources()
 
 
-def test_signoff_refuses_an_open_kit(tmp_path):
+def problem(k):
+    return (SO.gate_scope_mark(k) or {}).get("mark")
+
+
+def test_mark_of_an_open_kit(tmp_path):
     k = kit_of(tmp_path, doc({"glue": GLUE}))
-    assert "glue were not judged; there is no later full gate" in SO.gate_scope_problem(k)
+    assert "glue were not judged; there is no later full gate" in problem(k)
     eco = k / "eco" / "i1"
     eco.mkdir(parents=True)
     (eco / "config_eco.mk").write_text("")
-    assert SO.gate_scope_problem(eco)
+    assert problem(eco)
     (k / GSC.NOTE).write_text("{")
-    assert "cannot be read" in SO.gate_scope_problem(k)
+    assert "cannot be read" in problem(k)
     (k / GSC.NOTE).unlink()
-    assert SO.gate_scope_problem(k) is None
+    assert problem(k) is None
 
 
 def test_pending_list_is_settled_from_the_bind_folder(tmp_path):
     out = tmp_path / "out"
     k = kit_of(tmp_path, doc({}, "pending", out))
-    assert "had not finished" in SO.gate_scope_problem(k)
+    assert "had not finished" in problem(k)
     GSC.write_note(out, doc({}, "done", out))
-    assert SO.gate_scope_problem(k) is None
+    assert problem(k) is None
     GSC.write_note(out, doc({"glue": GLUE}, "done", out))
-    assert "glue" in SO.gate_scope_problem(k)
+    assert "glue" in problem(k)
 
 
 @pytest.fixture
@@ -313,7 +334,7 @@ def clear(tmp_path):
         r = tmp_path / "rec.json"
         r.write_text(json.dumps(dict(pre_record=rec, **wrap) if wrap else rec))
         rc = GSC.main(["clear", "--kit", str(k), "--plan", str(plan), "--record", str(r)])
-        return rc, SO.gate_scope_problem(k)
+        return rc, problem(k)
     go.kit = k
     return go
 
@@ -326,7 +347,7 @@ def test_later_full_gate_of_a_repaired_plan_clears(clear):
     d = json.loads(f.read_text())
     d["record"]["result"] = "FAIL"
     f.write_text(json.dumps(d))
-    assert "did not pass" in SO.gate_scope_problem(clear.kit)
+    assert "did not pass" in problem(clear.kit)
 
 
 @pytest.mark.parametrize("over", [dict(types=["ta"]), dict(result="FAIL", fails=["FAIL X"]), dict(skip=["ROWS", "SCHEMA"]), dict(plan_sha256="0" * 64),

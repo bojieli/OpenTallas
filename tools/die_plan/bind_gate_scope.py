@@ -11,8 +11,8 @@ Direct neighbour: a block at the other end of a lane or port of the bound type, 
 is driven by it), or a block whose outline is within one reset hop of it (seams).  The die clock and reset root is no neighbour just
 because it is the common source.
 
-The kit takes the file along.  signoff.py refuses a kit with listed findings until a later full gate has passed on a plan in which the
-type is unchanged:
+The kit takes the file along.  Its sign-off record and the tally row carry the mark PLAN GATE PARTLY UNJUDGED (plan sha, types); it refuses
+nothing.  The mark goes when a later full gate has passed on a plan in which the type is unchanged, and the record is judged again:
   python3 -I bind_gate_scope.py clear --kit KIT --plan FULL_PLAN.json --record PRE.json      (PRE.json: plan_gate_pre.py check --json, no --types)"""
 import argparse
 import hashlib
