@@ -1,3 +1,4 @@
+import inspect
 import json, os, subprocess, tempfile, threading, unittest
 from pathlib import Path
 from test_kit_wave import KW
@@ -93,7 +94,12 @@ class KitClaim(unittest.TestCase):
         for s in ('claim_kit_path("mkdir")', 'claim_kit_path("kit_rtl_prepare_gen")'):
             self.assertIn(s, src)
         self.assertNotIn('f"rm -rf {q(W)}/gen"])', src)       # no unguarded clean_ site
-        self.assertGreaterEqual(src.count("kit_guard_rm_cmd(W, out"), 3)
+        # KIT-COPY 12-25: a kit copy is only cleaned up by drop_copy, and that asks the claim first.  The two other wipes make room for a new kit, behind claim_kit_path
+        self.assertEqual(src.count("rm -rf {q(W)}/gen "), 2)
+        self.assertEqual(src.count("rm -rf {q(W)}/gen"), 2)
+        self.assertEqual(src.count("kit_guard_rm_cmd("), 2)                 # its definition and drop_copy
+        self.assertIn("kit_guard_rm_cmd(W, spec_dir, f\"{OT_DELETE}", inspect.getsource(KW.drop_copy))
+        self.assertGreaterEqual(src.count("drop_copy(run, W"), 3)           # the definition and the two clean-up stages
 
 
     def test_the_closures_use_no_undefined_name(self):
