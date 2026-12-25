@@ -2,6 +2,7 @@
 and the detailed-route gate (relay_scan_gate.py).  Red control: S81 gunit__t1 as it was planned, routed and counted."""
 import hashlib
 import json
+import re
 import subprocess
 import sys
 from pathlib import Path
@@ -101,6 +102,24 @@ def test_check_sees_the_ports_without_a_row(gunit):
     plan["partition_types"]["gunit__t1"]["relay_depth"] += [row(*x) for x in FIX]
     r = B.check_bound(plan, "gunit__t1", text)
     assert r["status"] == "clean" and r["errors"] == []
+
+
+def test_equal_stages_on_a_fixed_slot_are_a_hit(gunit, monkeypatch):
+    """a pair check alone passes this: both ports carry the same depth, but the receiver counts the cycles itself"""
+    plan, text = gunit
+    t = plan["partition_types"]["gunit__t1"]
+    m4, m5 = (next(h["module"] for h in t["hard_cores"] if h["inst"].endswith(x)) for x in ("u_l4", "u_l5"))
+    t["relay_depth"] = [row("l5", p, w) for p, w in (("cw_v", 1), ("cw_a", 8), ("cw_d", 256))]
+    assert B.check_bound(plan, "gunit__t1", text)["errors"] == []
+    any_ = re.compile("^cw")
+    monkeypatch.setattr(RD, "READ_LOOP", ((re.compile(f"^{m4}$"), any_, re.compile(f"^{m5}$"), any_),))
+    r = B.check_bound(plan, "gunit__t1", text)
+    assert r["status"] == "hit" and len(r["errors"]) == 3 and all(e.startswith("FIXED-SLOT") for e in r["errors"])
+
+
+def test_vn_chain_partial_never_gets_a_stage():
+    assert RD._is_read_loop("ot_s81sl_vn_a", "c_v", "ot_s81sl_vn_b", "c_v") and RD._is_read_loop("ot_s81sl_vn_a", "c_s", "ot_s81sl_vn_b", "c_s")
+    assert not RD._is_read_loop("ot_s81sl_vn_a", "y", "ot_s81sl_vn_b", "y")
 
 
 def test_check_lists_joins_of_different_sources_and_partial_bit_runs(gunit):

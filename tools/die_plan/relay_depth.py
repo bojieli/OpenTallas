@@ -59,7 +59,10 @@ READ_LOOP = ((re.compile(r"^ot_s81_cfg7_seq(?!_li)"), re.compile(r"^(a|ce\d+)$")
              # FABLE-FIX-S81-SLICEC 11-20: the Engram gate core delays dd / copy internally by the FIXED latency of the two
              # norm cores (ot_s81sl_eg: egn.o_* -> egg.n_*, "a norm-pair valid mismatch is a sticky fault"); a stage on that
              # wire shifts the norms against dd inside egg.  Never a row; over the reach = core placement.
-             (re.compile(r"^ot_s81sl_egn$"), re.compile(r"^o_(v|f|r)$"), re.compile(r"^ot_s81sl_egg$"), re.compile(r"^n_(v|f|rh|rk)$")))
+             (re.compile(r"^ot_s81sl_egn$"), re.compile(r"^o_(v|f|r)$"), re.compile(r"^ot_s81sl_egg$"), re.compile(r"^n_(v|f|rh|rk)$")),
+             # S81 relay scan 12-25: ot_s81sl_vn_b takes the chain partial in the fixed slot vs[DC] of its own x-valid line
+             # (cf[0] = c_v_q != vs[DC]: sticky fault, and the sum adds a wrong operand).  Equal stages on c_v and c_s are wrong too.
+             (re.compile(r"^ot_s81sl_vn_a$"), re.compile(r"^c_[vs]$"), re.compile(r"^ot_s81sl_vn_b$"), re.compile(r"^c_[vs]$")))
 
 
 # aligned source groups: (source module, ports whose direct sinks must carry one common depth)

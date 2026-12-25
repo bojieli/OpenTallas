@@ -117,6 +117,7 @@ def check_bound(plan, tn, text, repo=None):
                 out[q] = base
         return out
 
+    errors = []
     pairs, sinks, n = defaultdict(list), defaultdict(lambda: defaultdict(set)), 0
     for p in res["paths"]:
         if p["dir"] != "in" or "partner" not in p:
@@ -126,13 +127,18 @@ def check_bound(plan, tn, text, repo=None):
             continue
         ms, mk = hcs[src].get("module", ""), hcs[p["core"]].get("module", "")
         if RD._is_read_loop(ms, sport, mk, p["port"]):
+            late = sorted(set(added(p, src, sport).values()) - {0})
+            if late:
+                errors.append(f"FIXED-SLOT {tn}: {src}.{sport} -> {p['core']}.{p['port']} +{'/'.join(map(str, late))} -- the receiver takes "
+                              f"this wire at a fixed internal latency (relay_depth.READ_LOOP): any added stage is wrong")
+            n += 1
             continue
         n += 1
         st = RD.pair_stream(ms, mk, p["port"])
         for bits, d in added(p, src, sport).items():
             pairs[(src, p["core"], st)].append((p["port"], bits, d))
             sinks[p["core"]][src].add((p["port"], d, st))
-    errors, joins, notes = [], [], []
+    joins, notes = [], []
     for (src, snk, _st), links in sorted(pairs.items()):
         if len({d for _p, _b, d in links}) > 1:
             per = defaultdict(set)
