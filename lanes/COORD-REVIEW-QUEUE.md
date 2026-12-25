@@ -106419,3 +106419,5 @@ intel3: ok
   | intel3 | 272 GB | 0 | 109 GB free | new job folders REFUSED (DRAINING) |
 - 2026-12-24 21:35 PST DISK-CANARY ALERT (FLEET-FIX, epyc7 watch): epyc13 256 MB dsync median of three samples = 55.958398138 s (samples 54.987976686,61.508555436,55.958398138, io PSI avg10/avg60 9.28 7.91) at 05:33Z (limit 20 s): big starts wait on epyc13 until it is under 20 s; no job stopped.
 - OPS-LANE 21:39 PST trend: epyc10 scratch2 154654 MB (floor 50 GB), epyc14 scratch2 343265 MB (floor 150 GB).
+- OPS-LANE 21:40 PST trend: intel3 scratch2 109466 MB.
+- 2026-12-24 21:40 PST AUTO-EXPORT qwen_kvsys/kv3_bb_hg_WN_0__1 (spool epyc7:/srv/opentallas-scratch2/claude/KV-BRIDGE/k_hg_WN_0__1/kv3_bb_hg_WN_0__1/stage1/signoff.json) ARCHIVED-STREAM qwen_kvsys/kv3_bb_hg_WN_0__1__ax_2c0159fcaf (full record both stores), ODB sha 2c0159fcaf5b, record c1e6d6ebad0a, TT None FF None, INDEX rows on both
