@@ -46,9 +46,17 @@ QUALIFIED_YOSYS_PATHS = ("~/.local/opentallas-tools/yosys-0.68-db403feb/bin/yosy
 _QUALIFIED = {}
 
 
+def _sha256(f):
+    """hex sha256 of an open binary file, in chunks (hashlib.file_digest needs Python 3.11)"""
+    import hashlib
+    h = hashlib.sha256()
+    for part in iter(lambda: f.read(1 << 20), b""):
+        h.update(part)
+    return h.hexdigest()
+
+
 def qualified_native_yosys(paths=QUALIFIED_YOSYS_PATHS, want=QUALIFIED_YOSYS_SHA256):
     """the first existing binary of PATHS whose sha256 is WANT (memoized per path / size / mtime), else None"""
-    import hashlib
     for p in paths:
         p = os.path.expanduser(p)
         try:
@@ -59,7 +67,7 @@ def qualified_native_yosys(paths=QUALIFIED_YOSYS_PATHS, want=QUALIFIED_YOSYS_SHA
         if key not in _QUALIFIED:
             try:
                 with open(p, "rb") as f:
-                    _QUALIFIED[key] = hashlib.file_digest(f, "sha256").hexdigest() == want and os.access(p, os.X_OK)
+                    _QUALIFIED[key] = _sha256(f) == want and os.access(p, os.X_OK)
             except OSError:
                 _QUALIFIED[key] = False
         if _QUALIFIED[key]:

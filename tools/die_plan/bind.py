@@ -1909,6 +1909,7 @@ class Binder:
         self.cross_sink_alias = {}                           # composite (dst rel, port) -> member (rel, port)
         self.cross_stages = defaultdict(list)                # (sp, dp, src ci, port) -> [as-built stages]
         self.intra_dly = defaultdict(set)                    # part -> {(src ci, port, stages)}
+        self.intra_extra_hit = set()                         # (type, rule index) of the intra_extra_stages rules in use
         self.clk_dom = defaultdict(set)                      # part -> {domain}
         self.sinks = {}                                      # (ci, port, bit) -> descriptor
         self.reset_age = defaultdict(list)                   # part -> as-built release stages of replaced resets
@@ -1933,6 +1934,7 @@ class Binder:
                     self.sinks[(ci, pn, i)] = self._classify(p, ci, pn, i, s, cnt)
         if report_open_inputs:
             self.open_input_report()
+        self.intra_extra_unmatched()
         self.counts = dict(cnt)
         if self.pc:
             self.pc.apply_sinks()
@@ -2140,6 +2142,24 @@ class Binder:
             self.warns.append(f"OPEN_INPUT_UNJUDGED {n} leaf pin(s)/instance(s) with no evaluable interface "
                               f"(bind_open_inputs.json unjudged)")
 
+    @staticmethod
+    def intra_extra_class_depths(budgets, ptype):
+        """QC-PIPE-RTL 12-24 (COORD: pipeline registers on red_busy / red_fault / rd_v of the su_c types): the depth the RTL carries per
+        station class.  A budgets.intra_extra_stages rule may name its "class" ("rf" red_fault, "rb" red_busy, "rv" rd_v); bind ignores the
+        key when matching, kit_istations / plan_gate_pre read this to compare it with the plan's internal_stations row depth of the same class
+        (one text on a mismatch, see ISTATION-DEPTH-MISMATCH).  {} for a type without rules (D = 0, byte-identical RTL).  Two rules of one
+        class with different depths are an error: the RTL would carry the larger one."""
+        out = {}
+        for r in ((budgets or {}).get("intra_extra_stages") or {}).get(ptype, []):
+            c = r.get("class")
+            if not c:
+                continue
+            d = int(r["extra"])
+            if c in out and out[c] != d:
+                raise ValueError(f"ISTATION-CLASS-AMBIGUOUS class={c} type={ptype}: intra_extra_stages rules carry {out[c]} and {d}")
+            out[c] = d
+        return out
+
     def _intra_extra_stages(self, p, sci, spn, ci, pn):
         """KV-PC-HUB 12-05 (COORD: relay per <= 405 um on the pc macro legs, +cycles allowed): plan budget
         budgets.intra_extra_stages = {partition type: [{"src": re on the source cell path, "port": re on the source port,
@@ -2151,11 +2171,25 @@ class Binder:
             return 0
         ptype = {x["name"]: x["type"] for x in self.plan.get("partitions", [])}.get(p)
         n = 0
-        for r in rules.get(ptype, []):
+        hit = self.__dict__.setdefault("intra_extra_hit", set())
+        for k, r in enumerate(rules.get(ptype, [])):
             if (re.search(r.get("src", ""), self.F.cells[sci].path) and re.search(r.get("port", ""), spn)
                     and re.search(r.get("sink", ""), self.F.cells[ci].path)):
                 n = max(n, int(r["extra"]))
+                hit.add((ptype, k))
         return n
+
+    def intra_extra_unmatched(self):
+        """QC-PIPE-RTL 12-25: a budgets.intra_extra_stages rule that matched no link adds no register and said nothing (the first su_c
+        rows named the sink `u_suvm`, the bound leaf is `u_suvm.u_su8`: the bind passed without the stages).  After analyse:
+        a rule with a "class" (a plan row depends on it) is an error, a rule without one a warning."""
+        hit = self.__dict__.get("intra_extra_hit", set())
+        for t, rows in sorted(((self.plan.get("budgets") or {}).get("intra_extra_stages") or {}).items()):
+            for k, r in enumerate(rows):
+                if (t, k) not in hit:
+                    (self.errors if r.get("class") else self.warns).append(
+                        f"INTRA-EXTRA-NO-MATCH {t} rule={k} class={r.get('class')} src={r.get('src')} port={r.get('port')} "
+                        f"sink={r.get('sink')}: no intra-partition link matches, no register added")
 
     def _src_desc(self, p, s, cnt, ci, pn, i):
         """a non-OR logical source as seen from partition p"""
