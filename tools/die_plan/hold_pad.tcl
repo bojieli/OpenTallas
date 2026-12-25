@@ -86,7 +86,9 @@ proc ot_hold_pad {tag margin {budget 0} {dir ""}} {
   foreach p [all_registers -async_pins] { dict set async [get_full_name $p] 1 }
   # 1. hold ends below the margin, worst first
   set ends {}; set skip 0; set abut 0; set scope [expr {[info exists ::env(OT_HOLD_PAD_SCOPE)] && $::env(OT_HOLD_PAD_SCOPE) eq "zlxt"}]; set sdrop 0; set sunk 0
-  foreach pe [find_timing_paths -path_delay min -group_path_count 3000000 -endpoint_path_count 1 -slack_max [expr {$margin - 1e-3}]] {
+  # HOLD-PORT-GROUP: ::ot_hp_from (a port list set by the caller) limits the pass to paths launched at these inputs
+  set hp_from [expr {[info exists ::ot_hp_from] && [llength $::ot_hp_from] ? [list -from $::ot_hp_from] : {}}]
+  foreach pe [find_timing_paths -path_delay min {*}$hp_from -group_path_count 3000000 -endpoint_path_count 1 -slack_max [expr {$margin - 1e-3}]] {
     set s [get_property $pe slack]
     set pin [get_property $pe endpoint]
     if {[dict exists $async [get_full_name $pin]]} { incr skip; continue }

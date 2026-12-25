@@ -57,6 +57,7 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 import bind_elab as E  # noqa: E402
 import latency_policy as LP  # noqa: E402
+import pad_table_check as PTC  # noqa: E402  (PAD-TABLE-STOP 12-25)
 import latency_tol as LT  # noqa: E402  (BIND-TOL: per-lane receiver tolerance)
 import bind_position_bank as PB  # noqa: E402
 import bind_pad_tail_split as TS  # noqa: E402
@@ -2966,7 +2967,7 @@ class Binder:
         miss = [w[1]["id"] for k, w in want.items() if k not in hit]
         for k, w in want.items():
             if k not in hit:
-                self._r8_bad("inner_no_edge", w[1], None)
+                self._r8_bad("inner_no_edge", w[1], None, part=self.cpart.get(k[0]))
         for i in miss[:30]:
             self.errors.append(f"R8_STALE {i}: no intra-partition sink bit of this edge at that as-built depth")
         st["stale"] += len(miss)
@@ -3116,9 +3117,11 @@ class Binder:
         # R8-ALL-MEMBERS 11-24: which table each member came from (an extra table owns the ids it lists)
         origin = {m["id"]: Path(f).name for m in js["members"]}
         self.r8_bad = []
+        table_plans = {Path(f).name: (PTC.table_plan(js), Path(f))}
         for xf in self.ab.get("land_r8_extra", []):
             xf = Path(xf) if Path(xf).is_absolute() else Path(self.base) / xf
             xj = json.loads(xf.read_text())
+            table_plans[xf.name] = (PTC.table_plan(xj), xf)
             xm = {m["id"]: m for m in xj["members"] if not m["id"].startswith("INNER:")}
             inner += [m for m in xj["members"] if m["id"].startswith("INNER:")]
             origin.update({m["id"]: xf.name for m in xj["members"]})
@@ -3137,6 +3140,12 @@ class Binder:
         cidx = self.cell_index()
         st = self.pad_stats
         self._r8_origin = origin
+        padded = defaultdict(lambda: defaultdict(int))       # PAD-TABLE-STOP 12-25: which partitions each table pads
+        for m in [*js["members"], *inner]:
+            if PTC.pad_of(dict(m, rec_asbuilt=m.get("asbuilt"))) > 0:
+                padded[origin.get(m["id"])][self.cpart.get(cidx.get(m["sink"])) or m.get("sink_part")] += 1
+        self.r8_tables = [dict(table=n, plan_sha256=p, file=str(x), sha256=hashlib.sha256(x.read_bytes()).hexdigest(), padded=dict(padded[n]))
+                          for n, (p, x) in table_plans.items()]
         st.update(mode="r8", table=str(f), table_sha=hashlib.sha256(Path(f).read_bytes()).hexdigest()[:16],
                   table_summary=js.get("summary", {}), members=0, stale=0, uncovered=0, excluded_bits=0,
                   r8_excluded=[], async_bits=0, table_exempt=js.get("exempt", []), table_bus=js.get("bus"),
@@ -3206,6 +3215,7 @@ class Binder:
                 st["uncovered"] += 1
                 self.r8_bad.append(dict(table=None, kind="uncovered", id=f"{path}.{pn}", lane=lane, bit=i, rec_source=None,
                                         rec_asbuilt=None, rec_bound=None, bind_source=src, bind_asbuilt=d[5],
+                                        sink=path, sink_port=pn, sink_part=d[6],
                                         bind_bound=self.bitcyc.get((d[1], d[6], d[2], d[3], d[4])), pad=None))
                 if st["uncovered"] <= 30:
                     self.errors.append(f"R8_UNCOVERED {path}.{pn}[{i}] <- {src}[{d[4]}]: crossing bit not in the r8 table")
@@ -3216,7 +3226,7 @@ class Binder:
             if not same_source(src, m["source"]) or d[5] != m["asbuilt"] or b0 != m["bound"]:
                 st["stale"] += 1
                 die_why[(ci, pn, i)] = "stale: bind source/as-built/bound differ from the table member"
-                self._r8_bad("mismatch", m, i, src, d[5], b0)
+                self._r8_bad("mismatch", m, i, src, d[5], b0, part=d[6])
                 if st["stale"] <= 30:
                     self.errors.append(f"R8_STALE {m['id']} bit {i}: bind has {src} as-built {d[5]} bound {b0}, table "
                                        f"{m['source']} as-built {m['asbuilt']} bound {m['bound']}")
@@ -3304,14 +3314,15 @@ class Binder:
                     seen_f.add(k)
                     st["pad_flops"] += d[7]
 
-    def _r8_bad(self, kind, m, bit, src=None, asb=None, bound=None):
+    def _r8_bad(self, kind, m, bit, src=None, asb=None, bound=None, part=None):
         """R8-ALL-MEMBERS 11-24: one stale R8 member bit (every one; the R8_STALE error lines stay capped at 30)"""
         if not hasattr(self, "r8_bad"):
             self.r8_bad = []
         self.r8_bad.append(dict(table=getattr(self, "_r8_origin", {}).get(m.get("id")), kind=kind, id=m.get("id"),
                                 lane=m.get("lane"), bit=bit, rec_source=m.get("source"), rec_asbuilt=m.get("asbuilt"),
                                 rec_bound=m.get("bound"), bind_source=src, bind_asbuilt=asb, bind_bound=bound,
-                                pad=m.get("pad")))
+                                sink=m.get("sink"), sink_port=m.get("sink_port"), sink_part=part or m.get("sink_part"),
+                                landed=m.get("landed"), pad=m.get("pad")))
 
     def pad_trees(self):
         """asbuilt.land_pad_tree = true (QC-TOK 10-24, opt-in): realise the R8 landing pads as DELAY TREES instead of one
@@ -6498,6 +6509,12 @@ class Binder:
             same = relay_branch.copies_distinct(text, rb_rep)
             if same:      # flattened synthesis (opt_merge) would fold the copy back into the relay
                 self._et_err(f"relay_branch {tn}: copy inputs identical to the relay (no per-instance reset region): {same[:4]}")
+        if t.get("pair_cdc"):     # KV-ROM pair link: synchronisers / clock + reset receiver of the forwarded pads (pair_cdc.py)
+            import pair_cdc
+            try:
+                text = pair_cdc.bind_text(text, t, self.ab, self.base)
+            except pair_cdc.PairCdcError as exc:
+                raise BindError(f"pair_cdc {tn}: {exc}") from exc
         return text, pnames
 
     def default_domain(self, p):
@@ -6581,6 +6598,12 @@ class Binder:
             ports += [f"    input  wire [{len(self.F.top_ports[n][1]) - 1}:0] {sv_id(n)}" for n in io]
         bumps = self.bump_pins()
         ports += [f"    {b['dir']:6} wire [{b['width'] - 1}:0] {b['dport']}" for p in sorted(bumps) for b in bumps[p]]
+        import pair_cdc
+        try:
+            ckrst = pair_cdc.die_ports({p: self.types[self.parts[p]["type"]] for p in self.members}, self.members)
+        except pair_cdc.PairCdcError as exc:
+            raise BindError(f"pair_cdc: {exc}") from exc
+        ports += [f"    {pair_cdc.port_text(d, n)}" for _, d, n in ckrst]
         wires, insts = [], []
         reset_in, reset_out = {}, {}
         P = self.wavefront_plan()
@@ -6663,6 +6686,7 @@ class Binder:
                 actual = self.io_bindings(p)[n]["name"] if self.ab.get("io_roles") else n
                 cs.append(f"        .io_{sv_id(n)}({sv_id(actual)})")
             cs += [f"        .{b['pport']}({b['dport']})" for b in bumps.get(p, [])]
+            cs += [f"        .{n}({n})" for q, _, n in ckrst if q == p]
             for port, w in sorted(conn[p]):
                 cs.append(f"        .{port}({w})")
             pstr = (" #(" + ", ".join(ov) + ")") if ov else ""
@@ -7451,7 +7475,7 @@ def write_r8_all(out, B):
         "\t".join("" if g.get(c) is None else str(g.get(c)) for c in cols) + "\n" for g in rows))
     msg = (f"R8_STALE_TOTAL {len(rows)} member(s) / {len(bad)} bit(s): "
            + ", ".join(f"{k} {v}" for k, v in sorted(by_table.items())) + f"; full list {out / 'r8_stale_all.tsv'}")
-    if msg not in B.errors:
+    if msg not in B.errors and msg not in (getattr(B, "advisories", None) or ()):
         B.errors.append(msg)
     print(msg, flush=True)
     return rows
@@ -7519,6 +7543,52 @@ def write_all_errors(out, errors, types=(), advisories=()):
     return recs
 
 
+def pad_table_stop(a, raw, out, B, plan_sha):
+    """PAD-TABLE-STOP 12-25 (pad_table_check.py): a pad the bind would leave out silently stops it here, before the long part.  Full and scoped binds, strict or not.
+    -> 1 when the bind stops, None when it goes on"""
+    (out / PTC.MARKER).unlink(missing_ok=True)
+    (out / PTC.RECORD).unlink(missing_ok=True)
+    st = getattr(B, "pad_stats", None) or {}
+    if st.get("mode") != "r8" or not getattr(B, "r8_tables", None):
+        return None
+    rows, bg, needed = write_r8_all(out, B), None, None
+    if rows:
+        import land_r8_derive as DR
+        bg = B.bus_groups()
+        try:
+            text, _sm = DR.derive(raw, bg, DR.options(json.loads(Path(st["table"]).read_text())), plan_sha)
+            DR.write_atomic(out / "r8_derived.json", text)
+            needed = PTC.Needed(json.loads(text)["members"])
+        except Exception as exc:             # noqa: BLE001 - no derivation: the needed pads are not known, and the entries stop the bind
+            needed = PTC.Needed(error=f"r8 derivation failed: {type(exc).__name__}: {str(exc)[:200]}")
+    part_types = {p: B.parts[p]["type"] for p in B.members}      # types as planned: check_types() splits them into T__v<n> later
+    res = PTC.check(rows, B.r8_tables, part_types, PTC.own_types(set(part_types.values()), only_types_requested()), plan_sha,
+                    parent=_GATE_PLAN.get("parent"), needed=needed)
+    import svc_arrival_check as SAC
+    stop = PTC.finish(out, res, plan_sha, getattr(a, "trial", False) or SAC.trial_from_env())
+    B.warns.extend(res["warn"])
+    B.pad_table_summary = dict(stop=len(res["stop"]), warn=len(res["warn"]), tables=res["tables"], no_plan=res["no_plan"], record=PTC.RECORD, trial=bool(res["stop"]) and not stop)
+    word = "STOP" if stop else "DO_NOT_COUNT" if res["stop"] else None
+    print(f"bind: PAD_TABLE {len(res['stop'])} finding(s) on types of this bind, {len(res['warn'])} warning(s); all in {out / PTC.RECORD}", flush=True)
+    for w, lines in ((word, res["stop"]), ("WARNING", res["warn"])):
+        for ln in lines[:30]:
+            print(f"bind: {w} {ln}", flush=True)
+        if len(lines) > 30:
+            print(f"bind: {w} ... {len(lines) - 30} more", flush=True)
+    for t in res["no_plan"]:
+        print(f"bind: PAD_TABLE_NAMES_NO_PLAN {t['file']}: {t['padded_entries']} pad(s) on types of this bind; nobody can tell whether the table was made for this plan "
+              f"(write plan_binding.plan_sha256; this will stop a bind)", flush=True)
+    if not stop:
+        return None
+    B.errors.extend(stop)
+    _fresh_write_text(out / "bus_groups.json", json.dumps(bg or B.bus_groups(), indent=0))
+    _fresh_write_text(out / "bind_report.json", json.dumps(_stamp_plan(dict(errors=B.errors[:2000], n_errors=len(B.errors), pad_table=B.pad_table_summary,
+                                                                          crossings=None, crossing_bits=None)), indent=1) + "\n")
+    write_all_errors(out, B.errors, B.types, getattr(B, "advisories", ()))
+    print(f"bind: STOP stale landing pads: {PTC.REFRESH}", flush=True)
+    return 1
+
+
 def r8_fail_fast(a, raw, out, B):
     """R8-FAIL-FAST 11-20 (COORD, KV D26 R3e: a 2 h strict bind ended on 30 R8_STALE only, because a compose step moved 12 lanes
     +2 cycles and nobody re-derived r8_ev.json).  The R8 table is read in the bind head (align_landings) and no later step can
@@ -7541,7 +7611,7 @@ def r8_fail_fast(a, raw, out, B):
     if st.get("mode") == "r8" and st.get("table"):
         import land_r8_derive as DR
         old_t = json.loads(Path(st["table"]).read_text())
-        text, _sm = DR.derive(raw, bg, DR.options(old_t))
+        text, _sm = DR.derive(raw, bg, DR.options(old_t), hashlib.sha256(Path(a.plan).read_bytes()).hexdigest())
         target = out / "r8_derived.json"
         DR.write_atomic(target, text)
         d = DR.diff(old_t, json.loads(text))
@@ -7622,6 +7692,8 @@ def cmd_bind(a):
         return 4
     plan_read_sha = hashlib.sha256(Path(a.plan).read_bytes()).hexdigest()      # the plan this bind just read
     stop = r8_fail_fast(a, raw, out, B)
+    if stop is None:
+        stop = pad_table_stop(a, raw, out, B, plan_read_sha)
     if stop is not None:
         return stop
     B._stream = None
@@ -7702,6 +7774,8 @@ def cmd_bind(a):
         [dict(type=k[0], module=k[1], port=k[2], bits=sorted(set(v)), n=len(v)) for k, v in sorted(B.declared_tied.items())] + parent_ft_ties,
         indent=0) + "\n")
     rep, lat = B.report()
+    if getattr(B, "pad_table_summary", None):
+        rep["pad_table"] = B.pad_table_summary
     if B.instance_path_params:
         rep["instance_path_params"] = B.instance_path_params
     if getattr(B, "_reg_hard", None):
@@ -7942,7 +8016,9 @@ def cmd_bind(a):
         _scoped = bool(only_types_requested())       # OT_BIND_ONLY_TYPES / --types: scoped unit bind
         try:
             import svc_arrival_check as SAC
-            _dec = SAC.bind_decision(out, B.base, plan_read_sha, allow=True if getattr(a, "allow_torn_words", False) else None, scoped=_scoped)
+            _slices = SAC.bound_slices(_path_types(B), (getattr(B, "probe_only", None) or {}).get("emitted") or ()) if _scoped else None
+            _dec = SAC.bind_decision(out, B.base, plan_read_sha, allow=getattr(a, "allow_torn_words", None) or None, scoped=_scoped,
+                                     slices=_slices, trial=True if getattr(a, "trial", False) else None)
         except Exception as exc:  # noqa: BLE001 - the check itself could not be loaded: loud, stops a full bind
             _dec = dict(summary=dict(verdict="UNDETERMINED", error=f"{type(exc).__name__}: {exc}"[:300], scoped=_scoped),
                         logs=[f"bind: SVC-ARRIVAL CHECK RAISED: {type(exc).__name__}: {exc}"[:400]],
@@ -7950,11 +8026,19 @@ def cmd_bind(a):
         rep["svc_arrival"] = _dec["summary"]
         for _ln in _dec["logs"]:
             print(_ln, flush=True)
-        if _dec["stop"]:   # SVC-ARRIVAL-STOP: full binds stop (rc 1, bind_report errors); scoped binds only record
+        if _dec["stop"]:   # SVC-ARRIVAL-STOP: full binds stop (rc 1, bind_report errors); scoped binds stop on torn words of their own slices
             svc_arrival_stop = list(_dec["stop"])
             B.errors.extend(f"SVC_ARRIVAL_STOP {ln}" for ln in svc_arrival_stop)
             rep["errors"], rep["n_errors"] = B.errors[:2000], len(B.errors)
         print(f"bind: svc arrival {rep['svc_arrival']}", flush=True)
+        import svc_arrival_check as SAC
+        _opt = SAC.zero_cycle_options(B.ab.get("defines"), {t: d.get("verilog_defines") for t, d in (raw.get("partition_types") or {}).items()}, out, _scoped)
+        if _opt:           # SVC-OPTIONS 12-25: the four options only together, and die-wide never in a full bind
+            for _ln in _opt:
+                print(f"bind: STOP {_ln}", flush=True)
+            svc_arrival_stop += _opt
+            B.errors.extend(_opt)
+            rep["errors"], rep["n_errors"] = B.errors[:2000], len(B.errors)
     # LOCAL-RESET-RAW-1: landing_local_resets raw names re-picked on this bind's relay set (clock_landings._local_resets); the plan
     # write-back is local_reset_writeback.py PLAN bind_local_reset_rederived.json OUT.  No re-pick = no file.
     _lr = getattr(getattr(B, "clock_landings", None), "local_reset_rederived", None)
@@ -8059,7 +8143,7 @@ def cmd_bind(a):
         print("  ", e)
     rider_error = bool(B.pc and B.pc.riders and any(e.startswith("PLAN_RIDER_") for e in B.errors))
     if svc_arrival_stop:
-        print("bind: STOP svc arrival (override: --allow-torn-words or OT_ALLOW_TORN_WORDS=1):\n  " + "\n  ".join(svc_arrival_stop), flush=True)
+        print("bind: STOP svc arrival (override: --allow-torn-words FILE or OT_ALLOW_TORN_WORDS=FILE, a list of exact words):\n  " + "\n  ".join(svc_arrival_stop), flush=True)
     return 1 if rider_error or svc_arrival_stop or (B.errors and a.strict) else 0
 
 
@@ -8108,7 +8192,7 @@ def cmd_r8_prepass(a):
         return 0
     like = Path(st["table"])
     old = json.loads(like.read_text())
-    text, sm = DR.derive(raw, bg, DR.options(old))
+    text, sm = DR.derive(raw, bg, DR.options(old), hashlib.sha256(Path(a.plan).read_bytes()).hexdigest())
     new = json.loads(text)
     d = DR.diff(old, new)
     target = Path(a.r8_out) if getattr(a, "r8_out", None) else out / "r8_derived.json"
@@ -9688,6 +9772,11 @@ def cmd_kit_rtl(a):
         man["source_postcheck"] = {"path": str(source_receipt),
                                    "sha256": source_postcheck_sha,
                                    "original_bind_result": "FAIL"}
+    import svc_arrival_check as SAC         # TORN-WORD-SCOPED 12-25: a trial bind's marker travels with the kit RTL (gen_phys marks the kit)
+    _dnc = SAC.bind_do_not_count(out)
+    if _dnc:
+        man["do_not_count"] = _dnc
+        print(f"bind: kit-rtl {tn}: DO_NOT_COUNT ({_dnc.get('flag')}): {len(_dnc.get('findings') or [])} finding(s)", flush=True)
     (kd / "kit_rtl.json").write_text(json.dumps(man, indent=1))
     # Physical provider specialization follows the declared plan in normal bind
     # mode, including unattended kit-wave source updates. Functional bind stays unchanged.
@@ -10271,9 +10360,13 @@ def _main(argv=None):
         s.add_argument("--allow-external-paths", action="store_true",
                        help="diagnostic only: do not fail on absolute / out-of-repository paths in an in-repo manifest")
         if n == "bind":
-            s.add_argument("--allow-torn-words", action="store_true",
-                           help="s81: do not stop the bind on torn svc words / misaligned svc nodes (svc_arrival_check); recorded in "
-                                "bind_report svc_arrival.override + bind_svc_arrival.json (env OT_ALLOW_TORN_WORDS=1)")
+            s.add_argument("--allow-torn-words", metavar="FILE",
+                           help="s81: do not stop the bind on the torn svc words / misaligned svc nodes named in FILE (svc_arrival_check.torn_word_list: "
+                                "one exact word per line; any other one still stops); recorded in "
+                                "bind_report svc_arrival.override + bind_svc_arrival.json (env OT_ALLOW_TORN_WORDS=FILE)")
+            s.add_argument("--trial", action="store_true",
+                           help="a DO_NOT_COUNT bind (env OT_BIND_TRIAL=1), marked in OUT and in its kits: stale landing pads do not stop it "
+                                "(DO_NOT_COUNT_STALE_PADS.json); s81: nor does a torn word of its own slices in a scoped svc bind (DO_NOT_COUNT_TORN_WORDS.json)")
             s.add_argument("--omit-sink-sidecar", action="store_true",
                            help="strict scoped placement only: omit whole-die bind_sinks.json; "
                                 "omit this flag for verify, type_split or transport consumers")

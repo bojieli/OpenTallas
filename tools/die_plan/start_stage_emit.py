@@ -159,9 +159,13 @@ def place_stage(xy, n_flops, rows, site=None, W=None, H=None):
     raise StageError(f"no free legal row segment ({n_flops} flops) within {MAX_STAGE_DIST_UM:g} um ({kmax} rows) of {xy}")
 
 
-def emit(bind, meta, ctree_v, ctree_tcl, site=None, die_wh=(None, None), root_settle=None, path_encoding="unicode", reset_wave=False, data_manifest=None):
+def emit(bind, meta, ctree_v, ctree_tcl, site=None, die_wh=(None, None), root_settle=None, path_encoding="unicode", reset_wave=False, data_manifest=None, die=None):
     """-> (stages json dict, start_stages.sv text, patched ctree.v, patched ctree.tcl)"""
-    settle = int(root_settle if root_settle is not None else bind.get("root_settle_cycles", ROOT_SETTLE))
+    import root_settle as RS
+    try:        # die: name of the plan's die; a die in RS.REQUIRED has no fallback
+        settle = RS.resolve(root_settle if root_settle is not None else bind.get("root_settle_cycles"), die, ROOT_SETTLE, "START stage emit")
+    except RS.RootSettleMissing as exc:
+        raise StageError(str(exc)) from None
     if settle < 1:
         raise StageError(f"root SETTLE must be >= 1 (got {settle})")
     st = stages_of(bind)
@@ -731,7 +735,7 @@ def main(argv=None):
                    help="declared tree path alphabet; die_trial/trial_tap_arrivals use base36")
     e.add_argument("--data-manifest", help="opt-in literal START/RAW BUF8 homes and routes; complete graph required")
     e.add_argument("--out", required=True)
-    e.add_argument("--root-settle", type=int, help="root counter SETTLE cycles (default: bind root_settle_cycles, else 64)")
+    e.add_argument("--root-settle", type=int, help="root counter SETTLE cycles (default: bind root_settle_cycles, else 64; with an S81 --plan a missing value is an error)")
     e.add_argument("--cell-model", choices=G.MODELS, help="real (default): stage rows reserve the real cells (flop + NOR2 per flop, clock buffer, well taps, row-end gaps); legacy: flops*1.08 um (start_cell_geom.py)")
     rl = sub.add_parser("relays", help="R-REACH-1: emit the plan's START relay stages into an emitted stage dir")
     rl.add_argument("stages_dir", help="emit output dir (start_stages.json / .sv, optional ctree.v / ctree.tcl)")
@@ -749,15 +753,17 @@ def main(argv=None):
         bind = json.loads(Path(a.bind).read_text())
         meta = json.loads((Path(a.proof) / f"tap_arrivals_{a.corner}.json").read_text())
         cd = Path(a.ctree)
-        site, wh = None, (None, None)
+        site, wh, die = None, (None, None), None
         if a.plan:
             import schema as S
             import die_trial as DT
             P = S.Plan(S.load(a.plan))
+            import root_settle as RS
+            die = RS.die_of(S.load(a.plan))
             site, wh = DT.SiteMap(P), (P.W, P.H)
         doc, sv, v, t = emit(bind, meta, (cd / "ctree.v").read_text(), (cd / "ctree.tcl").read_text(), site, wh,
                             a.root_settle, a.path_encoding, a.reset_wave,
-                            json.loads(Path(a.data_manifest).read_text()) if a.data_manifest else None)
+                            json.loads(Path(a.data_manifest).read_text()) if a.data_manifest else None, die=die)
         o = Path(a.out)
         o.mkdir(parents=True, exist_ok=True)
         (o / "start_stages.json").write_text(json.dumps(doc, indent=1))

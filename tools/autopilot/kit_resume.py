@@ -122,6 +122,7 @@ GATE_ROOTS = {"PROVENANCE.json", "PROVENANCE.generated.json", "type_overlay.json
 RUNNER_ROOTS["clk_leaf_repeat_default.tcl"] = "cts"
 # KW-FIX-25/AUTORENDER 11-06: advisory renders, read stage ODBs only and write run/layout_review; no stage output depends on them
 GATE_ROOTS |= {"layout_render_hook.sh", "layout_render.tcl", "layout_smells.py"}
+GATE_ROOTS |= {"die_pads_block.py", "odb_short_scan.py"}   # DIE-PADS 12-25: reads the 5_1_grt database before detailed route, writes a report only
 GATE_ROOTS |= {"routecut.py", "routecut_dump.py", "routecut.tcl"}   # CHECK-ROUTECUT 11-29: reads 3_place.odb, writes reports only
 # The floorplan hook changes special wires before writing the PDN database.
 PG_FLOORPLAN = {"pg_macro_reach.py", "pg_macro_reach.tcl", "pg_macro_jog.tcl", "pg_gunit.tcl", "pg_gunit.py"}
@@ -148,6 +149,7 @@ RUNNER_VARS = {
     "OT_PREGRT_FF_HOLD": "cts",
     "OT_PREGRT_HOLD_GUARD": "cts",
     "OT_PREGRT_HOLD_PORT_MARGIN": "cts",
+    "OT_PREGRT_HOLD_PORT_GROUP": "cts",
     "OT_PREGRT_HOLD_R2R_MARGIN": "cts",
     "OT_PREGRT_HOLD_R2R_CHUNK_BUFS": "cts",
     "OT_PREGRT_SKIP_SETUP_PS": "cts",

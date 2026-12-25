@@ -895,7 +895,7 @@ def fork_remote(src_host, src, dst, jobs=0, materialize=False, dry=False, out=pr
         raise SystemExit(f"TREE-FORK CHECK FAILED {tmp}: " + "; ".join(errs[:10]) + f" (partial copy kept: delete it with ot-delete {tmp})")
     if bind_args:
         relocate_bind_sidecars(tmp, src, bind_args)
-    rec = {"version": VERSION, "src": f"{src_host}:{src}", "src_real": src_real, "src_host": src_host, "dst": dst, "lane": os.environ.get("OT_LANE", ""),
+    rec = {"version": VERSION, "src": f"{src_host}:{src}", "src_real": src_real, "src_host": src_host, "dst": dst, "lane": os.environ.get("OT_LANE", ""), "run": os.environ.get("OT_FORK_RUN", ""),
            "time_utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), "time_epoch": int(time.time()), "method": "fetch", "bytes": n,
            "check": {"shared_inodes": 0, "event_links": 0}, "seconds": round(time.time() - t0, 1), "src_manifest_hash": "", "reuse": "fetched (no manifest)"}
     write_fork_json(os.path.join(tmp, FORK_JSON), rec)
@@ -1178,7 +1178,7 @@ def fork(src, dst, jobs=0, materialize=False, dry=False, out=print, remote_src="
     if errs:
         raise SystemExit(f"TREE-FORK CHECK FAILED {tmp}: " + "; ".join(errs[:10]) + f" (partial copy kept: delete it with ot-delete {tmp})")
     rec = {"version": VERSION, "src": src_given, "src_real": src, "src_host": socket.gethostname(), "dst": dst,
-           "lane": os.environ.get("OT_LANE", ""), "time_utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), "time_epoch": int(time.time()),
+           "lane": os.environ.get("OT_LANE", ""), "run": os.environ.get("OT_FORK_RUN", ""), "time_utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), "time_epoch": int(time.time()),
            "method": "reflink" if methods["reflink"] and not methods["copy"] else ("copy" if not methods["reflink"] else "mixed"),
            "files": n, "bytes": P["bytes"], "dirs": len(P["dirs"]), "links": len(P["links"]),
            "external_links": P["external"][:50], "external_links_n": len(P["external"]),

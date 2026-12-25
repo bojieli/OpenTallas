@@ -76,7 +76,7 @@ def inputs(bind, tree):
     src = SAC.Sources(bind, tree)
     roles = SAC.load_roles(src)
     types, links = SAC.die_slices(src)
-    words, seams, _ = SAC.read_lanes(json.loads((bind / "bus_groups.json").read_text()), links)
+    words, seams, *_ = SAC.read_lanes(json.loads((bind / "bus_groups.json").read_text()), links)
     torn = {f"{k}_{a:02d}_{b:02d}": {l: n for (_, l), n in st.items()} for (k, a, b), st in sorted(words.items())
             if len({l for _, l in st}) > 1}
 

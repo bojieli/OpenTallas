@@ -59,7 +59,7 @@ done; done; done
 # 4. smaller stores (alias tag path) and a deep-early point (24 edges early: more than 16 frames resident in the 32-beat burst)
 one on_d16_s5_p2_k1 "$E -DOT_PAIR_ELASTIC_DEPTH=16" 5 2 1 0 0 4 PASS
 one on_d32_s5_p-2_k-2 "$E -DOT_PAIR_ELASTIC_DEPTH=32" 5 -2 -2 0 0 4 PASS
-one on_d64_s24_p0_k0 "$E" 24 0 0 0 0 4 PASS
+one on_d64_s24_p0_k0 "$E -DOT_PAIR_ELASTIC_DEPTH=64" 24 0 0 0 0 4 PASS
 one slot_overwrite_d16_s24 "$E -DOT_PAIR_ELASTIC_DEPTH=16" 24 0 0 0 0 99 FAIL 'first fault K 08'
 # 5. mutants with the define ON at slack 5 (all must abort; cause bit of the KV receiver: 01 CRC, 02 format / epoch /
 #    slot order, 04 read before arrival, 08 overwrite; the overwrite cause itself is the 16-entry deep-early case above)

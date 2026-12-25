@@ -176,7 +176,7 @@ def test_r8_prepass_derives_the_table_the_full_bind_needs(tmp_path, monkeypatch)
         TB._split_d0(p)
         p["asbuilt"]["land_align"] = "r8"
     plan = TB.plan_copy(tmp_path, "die_plan_lanes.json", edit)
-    good, _ = R8.write_pads(json.loads(plan.read_text()), bg, tmp_path / "r8")
+    good, _ = R8.write_pads(json.loads(plan.read_text()), bg, tmp_path / "r8", plan_sha=TB.plan_sha(plan))
     stale = json.loads(good.read_text())
     for m in stale["members"]:
         m["bound"] += 1                                                               # a table of another bind
@@ -221,7 +221,7 @@ def test_strict_bind_stops_after_head_on_stale_r8_table(tmp_path, monkeypatch):
         TB._split_d0(p)
         p["asbuilt"]["land_align"] = "r8"
     plan = TB.plan_copy(tmp_path, "die_plan_lanes.json", edit)
-    good, _ = R8.write_pads(json.loads(plan.read_text()), bg, tmp_path / "r8")
+    good, _ = R8.write_pads(json.loads(plan.read_text()), bg, tmp_path / "r8", plan_sha=TB.plan_sha(plan))
     fresh = good.read_text()
     stale = json.loads(fresh)
     for m in stale["members"]:
@@ -238,10 +238,10 @@ def test_strict_bind_stops_after_head_on_stale_r8_table(tmp_path, monkeypatch):
     assert (out / "bus_groups.json").is_file() and not list((out / "rtl").glob("*_bound_top.sv"))   # stopped before emit
     derived = json.loads((out / "r8_derived.json").read_text())
     assert [m["bound"] for m in derived["members"]] == [m["bound"] for m in json.loads(fresh)["members"]]
-    # non-strict binds and --r8-keep-going keep the full run (the old behaviour): the report is the full one
+    # --r8-keep-going keeps the full run; since PAD-TABLE-STOP 12-25 only a trial bind gets past the stale pads: the report is the full one
     out2 = tmp_path / "o2"
     assert bind.main(["elab", str(plan), "--out", str(out2), "--mem", "4"]) == 0
-    assert bind.main(["bind", str(plan), "--out", str(out2), "--mem", "4", "--strict", "--r8-keep-going"]) == 1
+    assert bind.main(["bind", str(plan), "--out", str(out2), "--mem", "4", "--strict", "--r8-keep-going", "--trial"]) == 1
     rep2 = json.loads((out2 / "bind_report.json").read_text())
     assert "r8_fail_fast" not in rep2 and any(e.startswith("R8_STALE") for e in rep2["errors"])
     # the derived table binds clean in ONE more strict bind

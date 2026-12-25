@@ -579,12 +579,14 @@ def abstract_lef(P, tn, slots_only_pins=False, islands=None, module_name=None, l
             d = "INPUT" if name.startswith("ri_") else "OUTPUT" if name.startswith("rs_") else "INOUT"
             L += pin(name, d, "SIGNAL", [(ln, x - hw, y - .216, x + hw, y + .216)])
     if landing_infra:
+        import landing_contract
         import landing_route
-        for p in landing_route.scalar_pins(P, tn):
-            x,y = p['xy_um']
+        for p in landing_route.scalar_pins(P, tn):       # box as landing_contract.io_tcl draws it: on the track, drawn width
+            x,y = landing_contract.on_track(P, p['layer'], *p['xy_um'])
+            hw,hh = (float(v)/2 for v in landing_contract.pin_size(p['layer']).split())
             L += pin(p['name'], 'INPUT' if p['dir']=='in' else 'OUTPUT',
                      'CLOCK' if p['kind']=='clock' else 'SIGNAL',
-                     [(p['layer'], x-.04, y-.216, x+.04, y+.216)])
+                     [(p['layer'], x-hw, y-hh, x+hw, y+hh)])
     # PG: the kit's M7 stripes only, as pdngen builds them (kit_pg_m7)
     for net, rects in kit_pg_m7(t).items():
         rects = [("M7", *r) for r in rects]
