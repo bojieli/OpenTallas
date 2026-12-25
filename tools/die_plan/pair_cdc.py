@@ -12,6 +12,8 @@ ckrst   one ot_pair_ckrst_rx (rtl/qwen_split/ot_pair_ckrst_rx.sv): the forwarded
         die clock tree and the root of the die reset spine go out.  Its flops run on the partition's `clk`; it has no other reset.
 boot_hold  (KV die) one ot_pair_boot_hold (rtl/qwen_split/ot_pair_boot_hold.sv) in front of the link end's host_boot_begin: the first
         epoch strobe waits until the ROM die has left reset.  rst_n / rom_rst_n name signals of the bound text.
+        Optional "cal": "u_dcal" = the link's calendar sequencer: the start is dropped while its sticky fault is up (a link image
+        with a wrong base word), host_boot_begin = <hold> && !<fault of cal>.
 Only legal together with OT_PAIR_ELASTIC on both dies (the synchronised strobe lands on one of two edges): check_store() stops the
 bind when the define is missing on the type or in the as-built manifest, and when the landing store's depth differs between the plan
 row (elastic_depth), the RTL as the bind elaborates it, and the two tools that judge the link.
@@ -155,18 +157,40 @@ def _boot_hold(text, bh):
     hit = pat.findall(text)
     if len(hit) != 1:
         raise PairCdcError(f"boot_hold: {len(hit)} instance(s) {bh['link']} with one host_boot_begin, expected exactly 1")
+    gate = ""
+    if bh.get("cal"):
+        f = cal_faults(text).get(bh["cal"])
+        if not f:
+            raise PairCdcError(f"boot_hold: cal {bh['cal']} is no calendar sequencer ({CAL_MODULE}*) with a fault output in this type")
+        gate = f" && !{f}"
     new = (f"    wire {q};\n    (* keep = \"true\" *) ot_pair_boot_hold #(.HOLD({bh.get('hold', 2048)})) {bh['inst']} (.clk(clk), .rst_n({bh['rst_n']}), "
            f".rom_rst_n({bh['rom_rst_n']}), .req_i({hit[0][1].strip()}), .go_o({q}));\n")
-    return pat.sub(lambda m: new + m.group(1) + q + m.group(3), text)
+    return pat.sub(lambda m: new + m.group(1) + q + gate + m.group(3), text)
+
+
+CAL_MODULE = "qkd_d2d_cal_seq"
+
+
+def cal_faults(text):
+    """-> {instance: net} of the fault outputs of the calendar sequencers of a bound type"""
+    pat = re.compile(r"\b" + CAL_MODULE + r"\w*\s*(?:#\([^;]*?\)\s*)?(\w+)\s*\(([^;]*);", re.S)
+    out = {}
+    for inst, body in pat.findall(text):
+        m = re.search(r"\.fault\(\s*(\w+(?:\[0\])?)\s*\)", body)
+        if m:
+            out[inst] = m.group(1)
+    return out
 
 
 def unheld_links(text):
     """-> ["instance (signal)"] of the links of a bound type whose host_boot_begin comes from anywhere but an ot_pair_boot_hold.
+    The one gate allowed behind the hold is "&& !<fault of a calendar sequencer>" (boot_hold.cal); any other expression is unheld.
     A constant is no request (link end without a host).  Comments are ignored, so a commented-out hold doesn't count."""
     code = re.sub(r"//[^\n]*|/\*.*?\*/", "", text, flags=re.S)
     held = set()
     for m in re.finditer(r"\bot_pair_boot_hold\b[^;]*?\.go_o\(\s*([^()]+?)\s*\)", code, re.S):
         held.add(m.group(1))
+    held |= {f"{h} && !{f}" for h in held for f in cal_faults(code).values()}
     out = []
     for stmt in code.split(";"):
         m = re.search(r"\.host_boot_begin\(\s*([^()]*?)\s*\)", stmt)

@@ -221,3 +221,34 @@ def test_the_binder_runs_the_hold_check_on_every_type():
     src = (P.Path(__file__).resolve().parent / "bind.py").read_text()
     at = src.index('pair_cdc.require_hold(self.plan["die"]["name"], tn, text)')
     assert src.count("pair_cdc.require_hold(") == 1 and src.rindex("\n        try:", 0, at) > src.rindex('if t.get("pair_cdc"):', 0, at)
+
+
+CAL = B.replace("endmodule", """    qkd_d2d_cal_seq_pin_bc4 #(.EP_SKEW(3), .MUT(0)) u_dcal (
+        .ck(clk),
+        .fault(w_dcal_fault)
+    );
+    qkd_other #(.N(1)) u_other_unit (.fault(w_other_fault), .ck(clk));
+endmodule""").replace("    ot_other #(.W(2)) u_other (.host_boot_begin(boot_q[0]), .clk(clk));\n", "")
+
+
+def test_the_start_is_dropped_while_the_calendar_reports_a_fault():
+    o = P.apply(CAL, {"boot_hold": {**BH, "cal": "u_dcal"}})
+    assert ".host_boot_begin(u_pair_boot_hold_go && !w_dcal_fault),\n" in o and ".req_i(boot_q[0])" in o
+    assert P.unheld_links(o) == [] and P.require_hold("qwen_kvsys", "kv3_sys_c", o, {}) is None
+    # without "cal" the text is the one of the plain hold
+    assert P.apply(CAL, {"boot_hold": BH}) == o.replace("u_pair_boot_hold_go && !w_dcal_fault)", "u_pair_boot_hold_go)")
+    for cal in ("u_none", "u_other_unit"):
+        with pytest.raises(P.PairCdcError, match="no calendar sequencer"):
+            P.apply(CAL, {"boot_hold": {**BH, "cal": cal}})
+
+
+@pytest.mark.parametrize("gate", ["boot_q[0] && !w_dcal_fault",                    # not the hold's net
+                                  "u_pair_boot_hold_go && !w_other_fault",         # another unit's fault
+                                  "u_pair_boot_hold_go && w_dcal_fault",           # not inverted
+                                  "u_pair_boot_hold_go || !w_dcal_fault",
+                                  "u_pair_boot_hold_go && !w_dcal_fault || boot_q[0]"])
+def test_any_other_gate_behind_the_hold_stops(gate):
+    o = P.apply(CAL, {"boot_hold": {**BH, "cal": "u_dcal"}}).replace("u_pair_boot_hold_go && !w_dcal_fault", gate)
+    assert gate in o
+    with pytest.raises(P.PairCdcError, match="without ot_pair_boot_hold"):
+        P.require_hold("qwen_kvsys", "kv3_sys_c", o, {})
