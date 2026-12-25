@@ -85217,3 +85217,4 @@ epyc10: ok
 epyc13: oth-ubuntu-1737536-1798219482.scope,oth-ubuntu-2438420-1798213796.scope
 epyc14: ok
 intel3: ok
+- 2026-12-25 09:25 PST DIED [DIE-HEAD-QC] ot-run oth-ubuntu-3662716-1798219292 on loved-redfish: rc=143 after 249 s, ended 17:25:32, log /srv/opentallas-scratch2/claude/DIE-HEAD-QC/tree13/v7/job_trunk3.log, cmd: --mem 24 --threads 3 --disk 2 --hosts epyc7 --priority die --dir /srv/opentallas-scratch2/claude/DIE-HEAD-QC/tree13/v7 -- bash trunk_dhq.sh | class=CANCEL cause=OT-RUN-EVIDENCE ./job_trunk3.log: Terminated python3 -B trunk.py ../m6_tree.json m6_arr.json m7c tt 14 | evidence=./job_trunk3.log: round 4 score 4.4 blocks moved 32 rms 0.4 FF worst 121.2 shift {'TT': 441, 'FF': 316} slew TT 209 cells 56347 172 s ./job_trunk3.log: links 434 below 0: 1 below 10: 136 fifo below 10: 2 at 0% worst 22.1 below 10 0 goal reachable 4.0 True tightest [(-2.2, 'sp5_xe_o_shim', 'tE4b0', '
