@@ -105412,3 +105412,14 @@ intel3: ok
   kv512 W4 iteration 0: 10 % 33,688, 20 % 38,812 violations.
   t3x: bind clean; kit build (gen_lint, yosys) still running on epyc14; placement goes to intel2 per FLEET-FIX. t4c bind: still EMIT on epyc7.
 - 2026-12-24 18:07 PST FLEET hourly host table (threads running/cap, free threads, load, avail mem):  Launch unpinned or on the hosts with free threads (epyc13, epyc8, epyc10) first.
+- 2026-12-24 18:07 PST FLEET-FIX -> COORD NEW FAILED KIT(S) 02:07Z (read-only watch; owner lane in column; no restart by me):
+  - 01:57Z epyc7 containers 1 containers exit=137 (names in ot-deaths.log) lane=? | last: seamrev_ed2b3e3670 exit=137 oth-ubuntu-1155606-1798159856
+  - 01:59Z epyc8 runitem runitem-svc_lo_dsdv_svc_rs__t7-68a4d5b7  lane=CLOSURE-SVC-LO | (no error line in journal)
+  - 01:59Z epyc8 KW_FAIL runitem.log CLOSURE-SVC-LO/lane1222/arm_p_t7k4 lane=CLOSURE-SVC-LO | KW_FAIL gen: KIT_RTL_CLOSURE {} REGION_GUIDE none: type svc_lo_dsdv_svc_rs__t7 has no placement_guides; no spe
+  - 01:59Z epyc8 KW_FAIL CHAIN.log CLOSURE-SVC-LO/lane1222/arm_p_t7k4 lane=CLOSURE-SVC-LO | 2026-12-25T01:59:17Z STOP FAIL rc=1: KW_FAIL gen: KIT_RTL_CLOSURE {} REGION_GUIDE none: type svc_lo_dsdv_svc_r
+  - 01:59Z epyc8 KW_FAIL CHAIN.log CLOSURE-SVC-LO/lane1222/t2w/kit_t7k4 lane=CLOSURE-SVC-LO | 2026-12-25T01:59:26Z STOP kit failed: 2026-12-25T01:59:17Z STOP FAIL rc=1: KW_FAIL gen: KIT_RTL_CLOSURE {} REG
+  - 01:50Z epyc8 containers 1 containers exit=137 (names in ot-deaths.log) lane=? | last: dpkit-kv3_pv_v3e-2143112 exit=137 oth-ubuntu-1996367-1798162870
+  - 01:50Z epyc9 runitem runitem-sle_cland_w2104_s_s34-e2b6b53d  lane=QC-* | (no error line in journal)
+  - 02:02Z epyc9 KW_FAIL run_dry3.log QC-REBUILD/cla4f_s2 lane=QC-REBUILD | KW_FAIL gen: KIT_RTL_CLOSURE {} KW_REGION_GUIDE none gen phys: NOTE type sle_ctl__cla4f6f12f: published collec
+  - 01:50Z epyc9 KW_FAIL run_dry.log QC-REBUILD/w2104_gen lane=QC-REBUILD | KW_FAIL kit_rtl: bind: PLAN-PACKAGE WARNING plan folder /srv/opentallas-scratch2/claude/QC-REBUILD/cla4f_s2/pl
+  - 01:56Z epyc14 containers 3 containers exit=137 (names in ot-deaths.log) lane=? | last: dpkit-dsdv_slice_c1x_C__t7-2302249 exit=137 oth-ubuntu-2301845-1798163217
