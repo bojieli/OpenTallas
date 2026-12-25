@@ -44,6 +44,8 @@ def test_a_kit_whose_path_only_contains_the_word_stays_a_kit():
     assert adj("python3", "/srv/claude/signoff.py/kit.py") == 600                  # a directory named like the script; kit.py is the program
     assert adj("bash", "-c", "cd /srv/signoff_kit && make kit") == 600
     assert adj("python3", "-m", "signoff") == 600
+    assert adj("python3", "/a/my_signoff.py", "run") == 600                        # the ^ anchor: a script that only ends in the name is not the check
+    assert adj("python3", "/a/signoff.py.bak", "run") == 600                       # the $ anchor: nor is a file that only starts with it
     assert adj("python3", "kit.py", "signoff.py") == 400                           # PR-REVIEW-2: the one case that goes back to 400 (an argument whose basename is the script)
 
 
