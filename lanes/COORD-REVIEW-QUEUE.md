@@ -107328,3 +107328,4 @@ intel3: ok
   | epyc13 | refused | - | - | epyc13 REFUSED (scratch disk /srv/opentallas-scratch has 37 GB free < floor 80 GB  |
   | epyc14 | 138 GB | 8 (428 GB, oldest 0.1 h) | 113 GB free | new folders ok |
   | intel3 | refused | - | - | intel3 REFUSED (scratch disk /srv/opentallas-scratch has 52 GB free < floor 100 GB  |
+- 2026-12-25 01:10 PST FLEET epyc14 scratch2 free 113 GB (< 150): fleet floor alarm
