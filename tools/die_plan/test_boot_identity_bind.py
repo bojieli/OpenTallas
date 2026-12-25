@@ -1,31 +1,24 @@
-"""hd_host_w boot identity (12-25): the generator refuses the core's "not set" defaults, checks the tied identity pins and
+"""hd_host_w boot identity (12-25): the generator refuses the core's "not set" defaults, and
 wires landed:<bus> to the bus's own landing ring."""
-from types import SimpleNamespace
-
 import pytest
 
 import gen_rtl as G
-import parent_id_straps as PID
 from clock_landings import Landings, LandingError
 from test_landing_dormant import CF_BODY, dormant_vehicle
 
 CORE = "ot_s81hd_host_w_core"
 REAL = dict(LOCAL_STAGE=1, LOCAL_RANK=0, PHASE_BOUND=1, CLOCK_RESET_ID="64'h5381C7C0DE1021", BOOT_HEADER_EDGE=2501, BOOT_COMMIT_EDGE=2511)
-BIND = dict(id_stage_i="strap:strap_boot_stage", id_rank_i="strap:strap_boot_rank", clock_reset_id_i="strap:strap_boot_crid",
-            link_ok_i="landed:coll_i0")
-TIES = dict(strap_boot_stage=2, strap_boot_rank=3, strap_boot_crid=0x5381C7C0DE1021)
 
 
-def check(params, bind=None, ties=None):
-    P = SimpleNamespace(parts={"host_w": dict(type="hd_host_w", id_straps=ties or {}), "x": dict(type="other")})
-    G.check_boot_identity(P, "hd_host_w", dict(inst="u_core", module=CORE, params=params), bind or {})
+def check(params, bind=None):
+    G.check_boot_identity("hd_host_w", dict(inst="u_core", module=CORE, params=params), bind or {})
 
 
 def test_real_parameters_pass():
     check(REAL)
 
 
-@pytest.mark.parametrize("params", [{}, None, dict(ID_PINS=0)])
+@pytest.mark.parametrize("params", [{}, None, dict(ID_RECORD=0)])
 def test_defaults_are_refused(params):
     with pytest.raises(G.GenError, match="boot identity not set .*LOCAL_STAGE.*BOOT_COMMIT_EDGE"):
         check(params)
@@ -40,25 +33,14 @@ def test_each_unset_value_alone_is_refused(key, value):
         check({k: v for k, v in REAL.items() if k != key})
 
 
-def test_id_pins_pass():
-    check(dict(ID_PINS=1), BIND, TIES)
+def test_identity_from_the_record_passes():
+    check(dict(ID_RECORD=1), dict(link_ok_i="landed:coll_i0"))
 
 
-@pytest.mark.parametrize("ties", [dict(TIES, strap_boot_stage=255), dict(TIES, strap_boot_stage=241), dict(TIES, strap_boot_crid=0),
-                                  {k: v for k, v in TIES.items() if k != "strap_boot_rank"}])
-def test_invalid_or_missing_tie_is_refused(ties):
-    with pytest.raises(G.GenError, match="host_w ties"):
-        check(dict(ID_PINS=1), BIND, ties)
-
-
-@pytest.mark.parametrize("port", list(BIND))
-def test_unbound_pin_is_refused(port):
-    with pytest.raises(G.GenError, match=port):
-        check(dict(ID_PINS=1), {k: v for k, v in BIND.items() if k != port}, TIES)
-
-
-def test_strap_widths_are_approved():
-    assert [PID.PHYSICAL_ID_WIDTHS[k] for k in TIES] == [8, 2, 64]
+@pytest.mark.parametrize("bind", [{}, dict(link_ok_i="rst_n")])
+def test_record_form_needs_the_landing_ready(bind):
+    with pytest.raises(G.GenError, match="link_ok_i"):
+        check(dict(ID_RECORD=1), bind)
 
 
 def test_landed_ok_follows_the_ring():

@@ -428,7 +428,6 @@ def transit_placeholder(c, bd):
 
 
 BOOT_ID_CORES = ("ot_s81hd_host_w_core", "ot_s81hd_host_ep_core")
-BOOT_ID_STRAPS = ("id_stage_i", "id_rank_i", "clock_reset_id_i")
 
 
 def _param_int(v):
@@ -441,14 +440,15 @@ def _param_int(v):
     return int(str(v).replace("_", ""), 0)
 
 
-def check_boot_identity(P, tn, c, bd):
+def check_boot_identity(tn, c, bd):
     """HEAD host boot loader (12-25): hd_host_w babf48a7ce was built with the core's defaults, which mean "not set"
     (stage 255, rank 4, identity 0, dates all ones) and reject every boot record.  Refuse such a wrapper: either the
-    parameters are real, or ID_PINS=1 and every partition of the type ties a valid identity on the pins."""
+    parameters are real, or ID_RECORD=1 takes the identity from the host's LOAD record (then link_ok_i must be the ready of
+    the lane 0 landing ring)."""
     par = {k: _param_int(v) for k, v in (c.get("params") or {}).items()
-           if k in ("LOCAL_STAGE", "LOCAL_RANK", "PHASE_BOUND", "CLOCK_RESET_ID", "BOOT_HEADER_EDGE", "BOOT_COMMIT_EDGE", "ID_PINS")}
+           if k in ("LOCAL_STAGE", "LOCAL_RANK", "PHASE_BOUND", "CLOCK_RESET_ID", "BOOT_HEADER_EDGE", "BOOT_COMMIT_EDGE", "ID_RECORD")}
     who = f"type {tn}: {c['inst']} ({c['module']})"
-    if par.get("ID_PINS", 0) == 0:
+    if par.get("ID_RECORD", 0) == 0:
         never = (1 << 48) - 1
         head, commit = par.get("BOOT_HEADER_EDGE", never), par.get("BOOT_COMMIT_EDGE", never)
         bad = [k for k, ok in (("LOCAL_STAGE", 0 <= par.get("LOCAL_STAGE", 255) <= 240), ("LOCAL_RANK", 0 <= par.get("LOCAL_RANK", 4) <= 3),
@@ -456,26 +456,10 @@ def check_boot_identity(P, tn, c, bd):
                                ("BOOT_HEADER_EDGE", head != never), ("BOOT_COMMIT_EDGE", commit != never and commit > head + 6)) if not ok]
         if bad:
             raise GenError(f"{who}: boot identity not set ({', '.join(bad)}): with these values the block rejects every "
-                           "boot record; set them or use ID_PINS=1 with the identity pins")
+                           "boot record; set them or use ID_RECORD=1")
         return
-    straps = {}
-    for port in BOOT_ID_STRAPS:
-        key = str(bd.get(port, ""))
-        if not key.startswith("strap:"):
-            raise GenError(f"{who}: ID_PINS=1 needs {port} bound to an id strap, not to {key or 'nothing'}")
-        straps[port] = key[len("strap:"):]
     if not str(bd.get("link_ok_i", "")).startswith("landed:"):
-        raise GenError(f"{who}: ID_PINS=1 needs link_ok_i bound to landed:<bus of the lane 0 input>")
-    for name, part in P.parts.items():
-        if part["type"] != tn:
-            continue
-        val = {port: (part.get("id_straps") or {}).get(s) for port, s in straps.items()}
-        missing = [port for port, v in val.items() if v is None]
-        if missing:
-            raise GenError(f"{who}: partition {name} ties no value on {', '.join(missing)}")
-        val = {port: _param_int(v) for port, v in val.items()}
-        if not (0 <= val["id_stage_i"] <= 240 and 0 <= val["id_rank_i"] <= 3 and 0 < val["clock_reset_id_i"] < 1 << 64):
-            raise GenError(f"{who}: partition {name} ties an invalid boot identity {val}: stage 0..240, rank 0..3, identity not 0")
+        raise GenError(f"{who}: ID_RECORD=1 needs link_ok_i bound to landed:<bus of the lane 0 input>")
 
 
 def wrapper(P, tn, epochs, rtl_root=None):
@@ -800,7 +784,7 @@ def wrapper(P, tn, epochs, rtl_root=None):
             if bad:
                 raise GenError(f"type {tn}: {c['inst']} ft spare binds non-output ports {bad}")
         if c["module"] in BOOT_ID_CORES:
-            check_boot_identity(P, tn, c, bd)
+            check_boot_identity(tn, c, bd)
         par = c.get("params", {})
         ps = (" #(" + ", ".join(f".{k}({v})" for k, v in par.items()) + ")") if par else ""
         conns = ",\n".join(f"        .{p}({sig[k]})" for p, k in sorted(bd.items()))

@@ -1,8 +1,9 @@
 `timescale 1ns/100fs
-// hd_host_w with ID_PINS=1 (ot_s81hd_boot_ctx): one instance, the identity pins change between resets.  The host is two real
+// hd_host_w with ID_RECORD=1 (ot_s81hd_boot_ctx): one instance, the host sends another identity after each reset.  The host is two real
 // link endpoints; settings are decoded with hd_ctl's own host276 receiver.  Every rejection must be visible: no setting
 // reaches hd_ctl, context_valid stays low and a fault STATUS (type 8, boot fault bit 13) reaches the hd_ctl port.
-// +MUT=1 forces the body check good, +MUT=2 forces the address compare good: the bench has to FAIL with either.
+// +MUT=1 forces the whole body check good, 2..6 one compare each (body stage, body rank, COMMIT stage, COMMIT rank, COMMIT
+// identity): the bench has to FAIL with every one of them.
 module tb_s81hd_boot_ctx;
  reg ck=0;always #0.4165 ck=~ck;
  reg rst=0;reg[7:0]stage=1;reg[1:0]rank=0;reg[63:0]ident=64'h5381C7C0DE1021;reg job=0;
@@ -12,8 +13,8 @@ module tb_s81hd_boot_ctx;
  ot_s81hd_mesh_lane p1(.ck(ck),.rst_n(rst),.chb(1'b1),.rx({2'b10,co1}),.tx(ptx1),.tx_v(pv[1]),.tx_d(pd1),.rx_v(prv[1]),.rx_d(prd1),.flt(pf1));
  ot_s81hd_host_e_core he(.ck(ck),.rst_n(rst),.coll_i1({2'b10,ptx1}),.coll_o1(co1),.l1_rx_o(sr),.l1_tx_i(stq));
  wire[275:0]hrx;
- ot_s81hd_host_w_core #(.ID_PINS(1))dut(.ck(ck),.rst_n(rst),.start_i(1'b0),.coll_i0({2'b10,ptx0}),.coll_o0(co0),.h_tx_i({job,276'd0}),
-  .h_rx_o(hrx),.l1_rx_i(srq),.l1_tx_o(st),.id_stage_i(stage),.id_rank_i(rank),.clock_reset_id_i(ident),.link_ok_i(1'b1));
+ ot_s81hd_host_w_core #(.ID_RECORD(1))dut(.ck(ck),.rst_n(rst),.start_i(1'b0),.coll_i0({2'b10,ptx0}),.coll_o0(co0),.h_tx_i({job,276'd0}),
+  .h_rx_o(hrx),.l1_rx_i(srq),.l1_tx_o(st),.link_ok_i(1'b1));
  wire cv,cf;wire[552:0]cd;ot_s81hd_host276_rx port(.ck(ck),.rn(rst),.lane(hrx),.v(cv),.frame(cd),.fault(cf));
  wire[7:0]bf=dut.hbc_fault;wire ctx=dut.ctxv;
  integer nset=0,nfwd=0,nstat=0,nbad=0,errs=0,runs=0,MUT=0;reg[511:0]lastfwd;reg ctxseen=0;
@@ -50,7 +51,11 @@ module tb_s81hd_boot_ctx;
  integer i,j,k,g1,g2,seed=1;
  initial begin void'($value$plusargs("MUT=%d",MUT));void'($value$plusargs("SEED=%d",seed));void'($urandom(seed));
   if(MUT==1)force dut.g_id.u_boot.body_ok=1'b1;
-  if(MUT==2)force dut.g_id.u_boot.addr=1'b1;
+  if(MUT==2)force dut.g_id.u_boot.b_stage_ok=1'b1;
+  if(MUT==3)force dut.g_id.u_boot.b_rank_ok=1'b1;
+  if(MUT==4)force dut.g_id.u_boot.stage_eq=1'b1;
+  if(MUT==5)force dut.g_id.u_boot.rank_eq=1'b1;
+  if(MUT==6)force dut.g_id.u_boot.id_eq=8'hff;
   // the same circuit as every one of 12 dies plus the limits of the stage range
   for(i=0;i<14;i=i+1)begin stage=i==12?0:i==13?240:1+i/4;rank=i;ident={$urandom,$urandom|1};reset(200);
    send(H,8+$urandom_range(30));send(body,8+$urandom_range(300));send(C,8);judge("own records, random gaps",1,0);end
@@ -59,15 +64,16 @@ module tb_s81hd_boot_ctx;
   for(j=1;j<=12;j=j+1)begin reset(200);send(H,j);send(body,j);send(C,8);hold(300);
    if(ctx==(bf!=0)||(!ctx&&nstat==0))begin errs++;$display("FAIL gap %0d neither accepted nor visibly rejected",j);end
    $display("      gap %0d between records: context %b fault %b",j,ctx,bf);if(j>=4)judge("records 4 clocks or more apart",1,0);end
-  // for another die
-  for(k=0;k<4;k=k+1)if(k!=rank)begin reset(200);send(rec(0,stage,k,ident,crc),20);send(body,20);send(rec(1,stage,k,ident,crc),8);judge("records for another rank",0,8'h01);end
-  reset(200);send(rec(0,stage+1,rank,ident,crc),20);send(body,20);send(rec(1,stage+1,rank,ident,crc),8);judge("records for another stage",0,8'h01);
-  reset(200);send(rec(0,stage,rank,ident^64'h1,crc),20);send(body,20);send(rec(1,stage,rank,ident^64'h1,crc),8);judge("records with another clock/reset identity",0,8'h01);
-  reset(200);send(H,20);send(body,20);send(rec(1,stage,rank+1,ident,crc),8);judge("only the COMMIT is for another rank",0,8'h10);
-  // invalid pins: visible without any record
-  stage=241;reset(200);judge("stage pins 241, no record sent",0,8'h80);
-  stage=255;reset(200);send(H,20);send(body,20);send(C,8);judge("stage pins 255, matching records",0,8'h80);
-  stage=2;ident=0;reset(200);send(H,20);send(body,20);send(C,8);judge("identity pins 0, matching records",0,8'h80);
+  // every record has to carry the identity of the header
+  for(k=0;k<8;k=k+1)begin reset(200);body[490+k]=!body[490+k];#0.01;send(H,20);send(body,20);send(C,8);judge($sformatf("body with another stage (bit %0d), CRC right",k),0,8'h08);end
+  for(k=0;k<2;k=k+1)begin reset(200);body[498+k]=!body[498+k];#0.01;send(H,20);send(body,20);send(C,8);judge($sformatf("body with another rank (bit %0d), CRC right",k),0,8'h08);end
+  for(k=0;k<8;k=k+1)begin reset(200);send(H,20);send(body,20);send(rec(1,stage^(1<<k),rank,ident,crc),8);judge($sformatf("COMMIT with another stage (bit %0d)",k),0,8'h10);end
+  for(k=0;k<2;k=k+1)begin reset(200);send(H,20);send(body,20);send(rec(1,stage,rank^(1<<k),ident,crc),8);judge($sformatf("COMMIT with another rank (bit %0d)",k),0,8'h10);end
+  for(k=0;k<64;k=k+7)begin reset(200);send(H,20);send(body,20);send(rec(1,stage,rank,ident^(64'd1<<k),crc),8);judge($sformatf("COMMIT with another identity (bit %0d)",k),0,8'h10);end
+  // invalid identity in otherwise matching records
+  stage=241;reset(200);send(H,20);send(body,20);send(C,8);judge("stage 241 in all records",0,8'h80);
+  stage=255;reset(200);send(H,20);send(body,20);send(C,8);judge("stage 255 in all records",0,8'h80);
+  stage=2;ident=0;reset(200);send(H,20);send(body,20);send(C,8);judge("identity 0 in all records",0,8'h80);
   ident=64'h5381C7C0DE1021;
   // order
   reset(200);send(H,20);send(X,20);send(body,20);send(C,8);judge("foreign frame between header and body",0,8'h08);
@@ -90,12 +96,15 @@ module tb_s81hd_boot_ctx;
   reset(200);send(H,20);send(body,4200);judge("no COMMIT",0,8'h20);
   reset(200);job=1;hold(20);send(H,20);send(body,20);send(C,8);judge("job active during boot",0,8'h40);
   // boot record after a good boot
-  reset(200);send(H,20);send(body,20);send(C,100);if(!ctx)begin errs++;$display("FAIL no context before the repeated record");end ctxseen=0;send(H,40);ctxseen=0;judge("header after a good boot",0,8'h40);
+  for(k=0;k<4;k=k+1)begin reset(200);send(H,20);send(body,20);send(C,100);if(!ctx)begin errs++;$display("FAIL no context before the repeated record");end
+   send(k==0?H:k==1?rec(0,stage,rank,ident^64'h10,crc):k==2?rec(0,stage+1,rank+1,ident,crc):C,40);ctxseen=0;
+   judge(k==0?"same LOAD after a good boot":k==1?"LOAD with another identity after a good boot":k==2?"LOAD for another die after a good boot":"second COMMIT after a good boot",0,8'h40);end
   // reset in the middle of a boot: the rest of the old sequence is refused, a complete new one is accepted
   for(j=0;j<120;j=j+1)begin reset(200);k=$urandom_range(80);
    fork begin send(H,20);send(body,20);send(C,8);end hold(k+1);join_any disable fork;
    pv=0;reset(20+$urandom_range(300));
    if(j%3==0)begin send(body,20);send(C,20);judge("rest of the old sequence after a reset",0,8'h02);end
-   else begin send(H,20);send(body,20);send(C,8);judge("reset during boot, then a complete new boot",1,0);end end
+   else begin if(j%3==1)begin stage=$urandom_range(240);rank=$urandom;ident={$urandom,$urandom|1};mkbody;end
+    send(H,20);send(body,20);send(C,8);judge(j%3==1?"reset during boot, then a boot with another identity":"reset during boot, then a complete new boot",1,0);end end
   $display("%s: %0d cases, %0d wrong, MUT %0d",errs==0?"ALL PASS":"FAILED",runs,errs,MUT);$finish;end
 endmodule

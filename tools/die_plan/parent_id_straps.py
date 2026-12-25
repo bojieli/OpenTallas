@@ -14,9 +14,7 @@ with TIEHI/TIELO next to the pin (gate side: straps.py).
 KV_ID_WIDTHS = {'strap_corner': 2, 'strap_hid': 2, 'strap_bsel': 2}
 # HEAD-BIND-4 10-27 (COORD ruling on HEAD-CORE-R13 ASK4): s81_head hd_tile position straps (row0 = the bundle's first
 # local vocab row, ten = 1 used / 0 dark tile), per-instance partition straps tied at the die top (plan id_straps)
-S81HD_ID_WIDTHS = {'strap_row0': 17, 'strap_ten': 1,
-                   # hd_host_w boot identity (ot_s81hd_host_w_core ID_PINS=1): record stage, rank, clock/reset identity
-                   'strap_boot_stage': 8, 'strap_boot_rank': 2, 'strap_boot_crid': 64}
+S81HD_ID_WIDTHS = {'strap_row0': 17, 'strap_ten': 1}
 # OWNER 2026-10-30 00:10 decision (3)(B): a physical strap_* ALIAS over a native ID port.  The hardened master exposes
 # the strap_* pin (METHODOLOGY 1.8 / sdc_lint unchanged) and wires it straight to the native ID port inside its own
 # wrapper; the plan maps the logical ID onto the alias explicitly (hard core physical_id_alias {strap: native}).
