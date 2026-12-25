@@ -1,0 +1,1 @@
+- 2026-12-24 21:19 PST DONE [SVC-LO-T2-T5] ot-run oth-ubuntu-945935-1798173365 on civil-redfish: rc=0 after 2624 s, ended 05:19:38, log /srv/opentallas-scratch2/claude/SVC-LO-T2T5/bind_rs__t2_rf_svclo_t2_r2/bind.log, cmd: --mem 48 --threads 4 --hosts epyc10 --strict-host --dir /srv/opentallas-scratch2/claude/SVC-LO-T2T5/bind_rs__t2_rf_svclo_t2_r2 -- sg ubuntu 
