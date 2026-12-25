@@ -10490,7 +10490,8 @@ def env_provenance_decl(sp, spec_path, ap_dir=None):
             "env": env, "wave_env": dict(pv.get("wave_env") or {}) if pv else env, "plan_derived": list((pv or {}).get("plan_derived") or []),
             "ab": sp.get("env_ab") or None, "flow_tag": env.get("OT_FLOW_TAG", ""), "gen_args": list(sp.get("gen_args") or []),
             "wave_gen_args": list((pv or {}).get("wave_gen_args") or sp.get("gen_args") or []), "plan": sp.get("plan"), "src": sp.get("src"),
-            "lane": (pv or {}).get("lane", ""), "tools_sha": sp.get("tools_sha") or "", "rt_declared": (pv or {}).get("rt") or None}
+            "lane": (pv or {}).get("lane", ""), "tools_sha": sp.get("tools_sha") or "", "rt_declared": (pv or {}).get("rt") or None,
+            "bind_plan_diff": sp.get("bind_plan_diff") or None}
 
 
 def private_spec_stale(sp, cfg=None, loader=None, started=False):
@@ -11540,7 +11541,7 @@ def _rt_skew_note(sp, bind_out, p):
     return [f"{head}; bind-relevant generators differ ({', '.join(diff[:6])}): run-item decides (BIND-PIN refit or bind_toolskew); not refused here"] if diff else []
 
 
-def bind_out_spec_check(sp, bind_out, run=subprocess.run):
+def bind_out_spec_check(sp, bind_out, run=subprocess.run, record=None):
     """TOOLFIX-H 12-21 (S81-SVC-PLAN, CODEX-HANDOFF 2669): what `private-spec --bind-out B` can know when the spec is made about the bind, -> (refusal, [warnings]).
     REFUSAL (the same rule, and the same function, as run-item's BIND-PLAN stage): bind_plan_refusal(sp), the bind was made from another plan than the spec plan; plus, for a
     bind that is a LOCAL dir whose provenance_bind.json EXISTS, a fail-closed read of it: refused when the file is unreadable, empty, not valid json, not a json object (a list,
@@ -11565,7 +11566,11 @@ def bind_out_spec_check(sp, bind_out, run=subprocess.run):
             warns += _rt_skew_note(sp, bind_out, p)
         except Exception as e:  # noqa: BLE001
             warns.append(f"INFO rt skew: generators not compared (the note could not run: {type(e).__name__}); run-item decides; not refused here")
-    return (bind_plan_refusal(sp, run) or "", warns)
+    why = (bind_plan_refusal(sp, run) if record is None else bind_plan_refusal(sp, run, record)) or ""
+    if record and not why:
+        warns.append(f"bind plan {record['bind_plan_sha'][:12]} differs from the kit plan {record['kit_plan_sha'][:12]} in partition origins only "
+                     f"({len(record['moved_partitions'])} moved); both shas recorded in spec.json bind_plan_diff")
+    return (why, warns)
 
 
 RESETID_CHECK = None    # tests: check(tree, plan, elab_dir) -> findings, in place of plan_gate_pre.check_resetid
@@ -11738,7 +11743,117 @@ def asbuilt_clock_landing(asbuilt, src):
     return None
 
 
-def bind_plan_probe(bind_out, src, plan, alias_context=None):
+def plan_origin_diff(bind_plan, spec_plan, bind_out, src, item):
+    """TOOLFIX origins-only (COORD 12-24; self-contained: run on the gen host over ssh next to bind_plan_probe) -> {"ok": bool, "why": str, "moved": [...]}.
+    ok = the two plan JSONs are equal by a strict deep compare (types, ports, stations, lanes, depths, windows, orient, outlines: every key) except
+    the origin_um of entries in partitions[]; same partition names in the same order; at least one origin differs.  moved = [{partition, type, from, to, dx, dy}].
+    Then the bind's own dependency on a moved origin is re-derived from what the bind wrote (bind.py reads a partition origin in exactly two places):
+      * die_pad.plan_stations (die-top pad stations: count = f(distance src->dst), coordinates): bind_die_pads.json lists the lanes; a moved partition that is the
+        src or dst of any lane, or an unreadable file = refuse;
+      * clock_landings.Landings region lookup (partition centre -> region box, only when the sidecar has no part_region): bind_clock_landings.json names the
+        sidecar (path + sha256); it is found and sha-checked, a part_region table is origin-independent, else the region tag of every moved partition must be the
+        same single tag at the old and the new origin; a sidecar that cannot be found / does not match its sha = refuse.
+    Conservative on top: a moved partition whose type is the built item itself is refused."""
+    import hashlib
+    import json
+    import os
+    from pathlib import Path
+
+    def no(why):
+        return {"ok": False, "why": why, "moved": []}
+
+    def load(p):
+        return json.loads(Path(p).read_bytes())
+
+    def same(a, b):
+        if type(a) is not type(b) and not (isinstance(a, (int, float)) and isinstance(b, (int, float))
+                                          and not isinstance(a, bool) and not isinstance(b, bool)):
+            return False
+        if isinstance(a, dict):
+            return a.keys() == b.keys() and all(same(a[k], b[k]) for k in a)
+        if isinstance(a, list):
+            return len(a) == len(b) and all(same(x, y) for x, y in zip(a, b))
+        return a == b
+
+    def xy(v):
+        return (isinstance(v, list) and len(v) == 2 and all(isinstance(c, (int, float)) and not isinstance(c, bool) for c in v))
+    try:
+        old, new = load(bind_plan), load(spec_plan)
+    except (OSError, ValueError, TypeError):
+        return no("a plan is unreadable")
+    if not (isinstance(old, dict) and isinstance(new, dict)) or old.keys() != new.keys():
+        return no("top-level keys differ")
+    for k in old:
+        if k != "partitions" and not same(old[k], new[k]):
+            return no(f"{k} differs")
+    po, pn = old.get("partitions"), new.get("partitions")
+    if not (isinstance(po, list) and isinstance(pn, list)) or len(po) != len(pn):
+        return no("partitions: count differs")
+    moved = []
+    for a, b in zip(po, pn):
+        if not (isinstance(a, dict) and isinstance(b, dict)) or a.keys() != b.keys() or a.get("name") != b.get("name"):
+            return no(f"partitions: entry {a.get('name') if isinstance(a, dict) else '?'} differs in keys or name/order")
+        for k in a:
+            if k != "origin_um" and not same(a[k], b[k]):
+                return no(f"partition {a['name']}: {k} differs")
+        if "origin_um" in a and not same(a["origin_um"], b["origin_um"]):
+            if not (xy(a["origin_um"]) and xy(b["origin_um"])):
+                return no(f"partition {a['name']}: origin_um is not an [x, y] pair")
+            moved.append({"partition": a["name"], "type": a.get("type"), "from": list(a["origin_um"]), "to": list(b["origin_um"]),
+                          "dx": round(b["origin_um"][0] - a["origin_um"][0], 4), "dy": round(b["origin_um"][1] - a["origin_um"][1], 4)})
+    if not moved:
+        return no("no partition origin differs (the plans differ in bytes only)")
+    names = {m["partition"] for m in moved}
+    res = {"ok": False, "why": "", "moved": moved}
+    own = [m["partition"] for m in moved if item and m["type"] == item]
+    if own:
+        res["why"] = f"moved partition(s) {','.join(own[:3])} are of the built type {item}"
+        return res
+    bo = Path(str(bind_out))
+    dp = bo / "bind_die_pads.json"
+    if dp.exists():
+        try:
+            lanes = load(dp)["lanes"]
+            hit = sorted({n for r in lanes for n in (r["src"], r["dst"]) if n in names})
+        except (OSError, ValueError, KeyError, TypeError):
+            res["why"] = "bind_die_pads.json is unreadable: die-top pad stations may depend on the moved origins"
+            return res
+        if hit:
+            res["why"] = f"die-top pad stations (bind_die_pads.json) are planned from the origins of {','.join(hit[:4])}"
+            return res
+    cl = bo / "bind_clock_landings.json"
+    if cl.exists():
+        try:
+            sc = load(cl)["clock_landing_sidecar"]
+            want, rel = str(sc["sha256"]), str(sc["path"])
+            cands = ([Path(rel)] if os.path.isabs(rel) else []) + [Path(x) / rel for x in (src, str(bo), str(bo.parent)) if x]
+            raw = next((c.read_bytes() for c in cands if c.is_file() and hashlib.sha256(c.read_bytes()).hexdigest() == want), None)
+            table = json.loads(raw) if raw is not None else None
+        except (OSError, ValueError, KeyError, TypeError):
+            table = None
+        if not isinstance(table, dict):
+            res["why"] = "bind_clock_landings.json: the clock-landing sidecar cannot be found by its sha256: region of the moved partitions unproven"
+            return res
+        if table.get("part_region") is None:
+            try:
+                parts = {p["name"]: p for p in new["partitions"]}
+                for m in moved:
+                    w, h = new["partition_types"][parts[m["partition"]]["type"]]["outline_um"]
+                    tags = []
+                    for o in (m["from"], m["to"]):
+                        x, y = o[0] + w / 2, o[1] + h / 2
+                        tags.append([r["tag"] for r in table["regions"] if r["box_um"][0] <= x < r["box_um"][2] and r["box_um"][1] <= y < r["box_um"][3]])
+                    if tags[0] != tags[1] or len(tags[0]) != 1:
+                        res["why"] = f"clock-landing region of {m['partition']} changes ({tags[0]} -> {tags[1]})"
+                        return res
+            except (KeyError, TypeError, ValueError, IndexError):
+                res["why"] = "clock-landing regions of the moved partitions cannot be recomputed"
+                return res
+    res["ok"] = True
+    return res
+
+
+def bind_plan_probe(bind_out, src, plan, alias_context=None, item=None):
     """P-KIT-BIND-PLAN-MISMATCH (S81-GATE-LINT 11-26; self-contained: also run on the gen host over ssh) -> {"bind_sha", "spec_sha", "how"}.
     bind_sha = provenance_bind.json provenance.plan_sha256 (binds since this fix), else the sha of the plan file its provenance.plan names when
     that resolves under src to a file other than the spec plan; None = cannot tell.  spec_sha = sha256 of the spec plan."""
@@ -11785,6 +11900,11 @@ def bind_plan_probe(bind_out, src, plan, alias_context=None):
                         sys.path.pop(0)
             except (OSError, ValueError, KeyError, TypeError, ImportError, AttributeError):
                 pass
+        if spec_plan and out["bind_sha"] != out["spec_sha"] and not out.get("collector_alias_only"):
+            bpf = under(pv.get("plan"))          # TOOLFIX origins-only: the bind's plan file, only when its bytes are the plan the bind recorded
+            out["origin_diff"] = (plan_origin_diff(bpf, spec_plan, str(bind_out), src, item)
+                                  if bpf and sha(bpf) == out["bind_sha"] else
+                                  {"ok": False, "why": "the plan file the bind names is not found under src with the recorded sha", "moved": []})
         return out
     bp = under(pv.get("plan"))
     if bp and spec_plan and os.path.realpath(bp) != os.path.realpath(spec_plan):
@@ -11797,7 +11917,7 @@ def bind_plan_probe(bind_out, src, plan, alias_context=None):
 BIND_PLAN_REMOTE = None        # tests: loader(host, hub, bind_out, src, plan) -> probe dict
 
 
-def bind_plan_refusal(sp, run=subprocess.run):
+def bind_plan_refusal(sp, run=subprocess.run, record=None):
     """P-KIT-BIND-PLAN-MISMATCH: the reason run-item refuses a spec whose kit_rtl.bind_out was bound from another plan than sp['plan'], else None.
     COL P2 fb31655c ran with the base bind of plan 1f8fcdd9c4 (308 relays vs 307 on P2 geometry; PRE GENDRY-KITRTL downgraded to WARN).  FAIL,
     never a WARN; an unreadable bind / unknown sha is not a refusal (nothing to compare)."""
@@ -11813,10 +11933,10 @@ def bind_plan_refusal(sp, run=subprocess.run):
                              "asbuilt": kr["asbuilt"], "item": sp["item"]}
     def probe(context=None):
         if (Path(bind_out) / "provenance_bind.json").is_file():
-            return bind_plan_probe(str(bind_out), src, str(plan), context)
+            return bind_plan_probe(str(bind_out), src, str(plan), context, sp.get("item"))
         import inspect
-        args = json.dumps([str(bind_out), src, str(plan), context])
-        py = ("import json, sys\n" + inspect.getsource(bind_plan_probe)
+        args = json.dumps([str(bind_out), src, str(plan), context, sp.get("item")])
+        py = ("import json, sys\n" + inspect.getsource(plan_origin_diff) + "\n" + inspect.getsource(bind_plan_probe)
               + "\nprint('KW_BIND_PLAN ' + json.dumps(bind_plan_probe(*json.loads(sys.argv[1]))))\n")
         ssh = _ssh(host, hub)
         argv = (ssh + ["python3 -I -c " + shlex.quote(py) + " " + shlex.quote(args)]
@@ -11839,8 +11959,17 @@ def bind_plan_refusal(sp, run=subprocess.run):
                     and (reviewed.get("bind_sha"), reviewed.get("spec_sha")) == (b, s)):
                 print(f"KW_BIND_PLAN compatible collector band copies {b[:12]} -> {s[:12]}", flush=True)
                 return None
+        od = (got or {}).get("origin_diff")
+        if isinstance(od, dict) and od.get("ok") is True and od.get("moved"):      # TOOLFIX origins-only: both shas recorded, the dependency re-derived by plan_origin_diff
+            rec = {"bind_plan_sha": b, "kit_plan_sha": s, "bind_plan_diff": "origins-only", "moved_partitions": od["moved"]}
+            if record is not None:
+                record.update(rec)
+            print("KW_BIND_PLAN origins-only: bind plan " + b[:12] + " -> kit plan " + s[:12] + "; moved " + ", ".join(
+                f"{m['partition']} ({m['dx']:+g},{m['dy']:+g} um)" for m in od["moved"][:8]) + (" ..." if len(od["moved"]) > 8 else ""), flush=True)
+            return None
+        why_od = f"; origins-only check: {od.get('why')}" if isinstance(od, dict) and od.get("why") else ""
         return (f"BIND-PLAN-MISMATCH: kit_rtl.bind_out {bind_out} was bound from plan sha {b[:12]} ({got.get('how')}) but the spec plan {plan} is "
-                f"{s[:12]}; bind that plan strictly and use it as bind_out (a kit built on another plan's bind carries its reset tree / stations)")
+                f"{s[:12]}; bind that plan strictly and use it as bind_out (a kit built on another plan's bind carries its reset tree / stations){why_od}")
     return None
 
 
@@ -12625,7 +12754,10 @@ def private_spec_cmd(a):
         if verdict == "UNKNOWN":
             print(f"private-spec: WARN {a.die}/{a.item}: {why} (spec written; kit_topology will check)", file=sys.stderr)
         if a.bind_out:                                    # TOOLFIX-H: run-item's own plan check, now, with the same skips (--allow-bind-stale, reviewed station)
-            _why, _warns = bind_out_spec_check(sp, a.bind_out)
+            _bpd = {}
+            _why, _warns = bind_out_spec_check(sp, a.bind_out, record=_bpd)
+            if _bpd:                                      # TOOLFIX origins-only: both shas and the moved partitions, in the spec
+                sp["bind_plan_diff"] = _bpd
             for _w in _warns:
                 print(f"private-spec: {a.die}/{a.item}: {_w}", file=sys.stderr)
             if _why:
@@ -14095,7 +14227,13 @@ def _run_item(spec_path, resume_reviewed=False, prepared=None, *, active_work):
         _t = Path(str(spec_path) + ".bl.tmp")
         _t.write_bytes(spec_bytes)
         os.replace(_t, spec_path)
-    _bpm = None if resume_reviewed or reviewed_station else bind_plan_refusal(sp)
+    _bpd = {}
+    _bpm = None if resume_reviewed or reviewed_station else bind_plan_refusal(sp, record=_bpd)
+    if not _bpd and not (resume_reviewed or reviewed_station):
+        sp.pop("bind_plan_diff", None)                   # a spec written for another bind: only this run's own check may claim it
+    if _bpd:                                             # TOOLFIX origins-only: in memory (spec bytes unchanged), kit_env_provenance.json, result.json, bind_plan_diff.json
+        sp["bind_plan_diff"] = _bpd
+        (Path(spec_path).parent / "bind_plan_diff.json").write_text(json.dumps(_bpd, indent=1) + "\n")
     if _bpm:                                             # P-KIT-BIND-PLAN-MISMATCH: FAIL before anything is built, never a WARN
         print(f"KW_STAGE bind_plan {now_s()} :: REFUSED {_bpm}", flush=True)
         (Path(spec_path).parent / "result.json").write_text(json.dumps({"stage": "bind_plan", "verdict": "FAIL", "cls": "BIND-PLAN", "die": sp.get("die"),
@@ -14123,6 +14261,8 @@ def _run_item(spec_path, resume_reviewed=False, prepared=None, *, active_work):
     # and the worker booked KW_PLACE_LOST on a placed kit (QC sle_su_l1 V4 11-25: rc 0, 3_place.odb written)
     completed_stages = {}
     res = prior if resume_reviewed else {"stage": "start", "verdict": "FAIL", "die": sp["die"], "item": sp["item"], "t0": time.time()}
+    if sp.get("bind_plan_diff"):
+        res["bind_plan_diff"] = sp["bind_plan_diff"]
     if resume_reviewed and not resume_from and chain_goal not in PPV.ROUTING_GOALS:
         return PPV.wait(out, res, prior["goal"], "independent launch gate still requires a place probe", blocked=True)
 
