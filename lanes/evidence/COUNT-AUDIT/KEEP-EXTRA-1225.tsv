@@ -19,3 +19,4 @@ c94b46f58cb3d2da2cf8984c12a799e1038de93b4ea20ab3bbc69d7f7a74a774	S81/ot_s81_cfg7
 5e1d938cdcfab40749ad8caab144a198679d019cce81df512a751f049345aedf	QC/slw_sc_v1__cl64543eaf__cl5e017c6f	replacement candidate, QC-SIGN-A 12-25	1751756921
 4b1b05718f1bd562e59c9f23f356d346fa3039047b24b3c0f9da75818f5ebe44	KV/kv3_bb_pc_WS_4__3	stage 1 packet of KV-BRIDGE-PC 12-25, only copy on epyc14	1096266192
 def95ce7e9cf758ae756c339ab9b28f2099c3d813e1e4a9b19f9f13b52d7d91d	KV/kv3_bb_pc_EN_0__1	stage 1 packet of KV-BRIDGE-PC 12-25, only copy on epyc14	1095021790
+18e1374ae095c16011df6dba717715e23393d3a7dffe015946ae136c5e1effb4	S81/dsdv_bksel_c	exchange packet S81-LINT + DRC-FIX 12-25, record 865097865bb7 SIGNED; copy epyc10 S81-LINT-1225b/pin/dsdv_bksel_c-18e1374ae095-r2/kitl/base	252453935
