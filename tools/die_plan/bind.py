@@ -9555,7 +9555,8 @@ def cmd_kit_rtl(a):
         # copies that opt_merge would fold into one flop become ot_dp_dly_keep, 0 added cycles; absent = byte-identical
         import kit_transport_keep
         btxt, kit_tk_rep = kit_transport_keep.apply(btxt, t.get("transport_keep"), (out / "rtl" / "bind_cells.sv").read_text()
-                                                    if t.get("transport_keep") else "")
+                                                    if t.get("transport_keep") or kit_transport_keep.relay_rows(raw, tn) else "",
+                                                    auto=kit_transport_keep.relay_rows(raw, tn))
         # SLE-CTL-RTL 12-22 (opt-in plan partition_types[T].pad_lookahead, class PAD-LOOKAHEAD): a soft leaf with a look-ahead
         # form holds the last `pre` stages of the R8 pad in front of it (one kept chain per reader, select products
         # registered); pad + leaf depth per bit unchanged, 0 added cycles (kit_pad_lookahead.py); absent = byte-identical
