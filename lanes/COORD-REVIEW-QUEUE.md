@@ -86601,3 +86601,4 @@ intel3: ok
 - 2026-12-25 15:55 PST FLEET COORD-GUARD refusal (size/append guard refused a post; add a legit in-place path to ~/coord/bin/inplace_posts.txt): 3 new line(s) in /home/ubuntu/coord/lanes/COORD-GUARD-REFUSALS.tsv: 2026-12-25 15:22:11	lanes/NOPROG.tsv(16177->7153)	NOPROG-FIX-1115: NOPROG.tsv refresh	1721481	/usr/bin/python3 -I /home/ubuntu/.local/lib/noprog/noprog_stage.py tick  	size-guard: new size under 50% of HEAD
   2026-12-25 15:37:11	lanes/NOPROG.tsv(16177->5806)	NOPROG-FIX-1115: NOPROG.tsv refresh	2392692	/usr/bin/python3 -I /home/ubuntu/.local/lib/noprog/noprog_stage.py tick  	size-guard: new size under 50% of HEAD
   2026-12-25 15:52:12	lanes/NOPROG.tsv(16177->4822)	NOPROG-FIX-1115: NOPROG.tsv refresh	3077177	/usr/bin/python3 -I /home/ubuntu/.local/lib/noprog/noprog_stage.py tick  	size-guard: new size under 50% of HEAD
+- 2026-12-25 15:55 PST FLEET epyc13 hourly: dockerd D-state 0 of 220 threads; io PSI avg10=0.00 avg60=0.38; load 3.49
