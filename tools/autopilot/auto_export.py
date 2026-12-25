@@ -44,6 +44,7 @@ SPOOL_REL = '.local/state/ot-auto-export/spool'
 WALL_S = float(os.environ.get('OT_AUTO_EXPORT_WALL_S', 900))
 SPOOL_POLL_S = float(os.environ.get('OT_AUTO_EXPORT_SPOOL_POLL_S', 300))   # FLOW-FLEET-R1: spools re-read this often while a scan drain runs
 AGI_ROOT = '/archive/opentallas-signed-1114'
+AGI_BYSHA = '/archive/opentallas-trials-1223/by-sha'      # second place of counted databases, see agi_archive_path
 RTX_ROOT = os.environ.get('OT_RTX_ROOT', '/home/ubuntu/signed-export-1114')
 AGI = ['ssh', '-i', os.path.join(HOME, '.ssh/agidock_ot'), '-o', 'IdentitiesOnly=yes', '-o', 'ControlPath=none',
        '-o', 'BatchMode=yes', '-o', 'ConnectTimeout=20', 'ubuntu@155.103.253.53']
@@ -3261,6 +3262,13 @@ def index_searches(rows, shas):
     return out
 
 
+def agi_archive_path(p, sha):
+    """is `p` a place on AGIdock where the bytes of database `sha` count as archived?  AGI_ROOT, or (FLEET 12-25) the content-addressed folder AGI_BYSHA with
+    exactly the name <first two digits>/<sha>.odb or .odb.zst; every other file beside or below that folder's parent does not count.  The bytes themselves
+    (unpacked) are hashed by archive_lookup / bytes_check before a path gets here."""
+    return under_root(p, AGI_ROOT) or p in ['%s/%s/%s.odb%s' % (AGI_BYSHA, sha[:2], sha, z) for z in ('', '.zst')]
+
+
 def index_db_items(rows, column, root):
     """-> [(path, size, sha256)] of well-formed INDEX rows whose `column` (4 db, 5 rtx_db) is a *.odb under root (garbled rows, other paths, the NO-DB
     rows whose rtx_db is their signoff.json: none)"""
@@ -3326,11 +3334,97 @@ def row_fresh(seen, now):
     return isinstance(seen, (int, float)) and -600 <= now - seen <= ARCHIVED_ROW_MAX_AGE_H * 3600
 
 
-def build_guard_archived(rows, lookup=None, rtx_report=None, counted=(), now=None, prev=None, recheck=None, clock=None):
+HOLD_DRIVER = r"""
+# FLEET 12-25: the fleet copies on hold, proven on their own host: a paths.d line that says "no end date", the live holder process having the file or a folder
+# above it open, and the sha256 of the bytes (cached by path, inode, ctime, size, mtime).  stdin: [[sha, size], ...]; stdout: {node, rows: [[sha, path, size]]}
+import glob, hashlib, json, os, sys
+state = os.path.expanduser('~/.local/state/ot-input-holder')
+cachef = os.path.expanduser('~/.local/state/ot-delete-guard/held_sha_cache.json')
+want = {(s, int(n)) for s, n in json.load(sys.stdin)}
+sizes = {n for _s, n in want}
+pid = int(json.load(open(state + '/status.json'))['pid'])
+if b'ot_input_holder.py' not in open('/proc/%d/cmdline' % pid, 'rb').read():
+    raise SystemExit('the holder process of status.json does not run')
+fds = {}
+for f in os.listdir('/proc/%d/fd' % pid):
+    try:
+        st = os.stat('/proc/%d/fd/%s' % (pid, f))
+        fds[st.st_dev, st.st_ino] = 1
+    except OSError:
+        pass
+try:
+    cache = json.load(open(cachef))
+except (OSError, ValueError):
+    cache = {}
+new, rows = {}, []
+for lf in sorted(glob.glob(state + '/paths.d/*.txt')):
+    for line in open(lf, errors='replace'):
+        p, _t, why = line.rstrip('\n').partition('\t')
+        p = p.strip()
+        if line.lstrip().startswith('#') or 'no end date' not in why.lower() or 'expires' in why.lower() or not p.startswith('/') or not p.endswith('.odb'):
+            continue
+        try:
+            st = os.lstat(p)
+            if (st.st_mode & 0o170000) != 0o100000 or st.st_size not in sizes:
+                continue
+            up, held = os.path.realpath(p), False
+            real = up
+            while up.count('/') > 4 and not held:
+                q = os.stat(up)
+                held = (q.st_dev, q.st_ino) in fds
+                up = os.path.dirname(up)
+            if not held:
+                continue
+            key = '%s|%d|%d|%d|%d' % (real, st.st_ino, st.st_ctime_ns, st.st_size, st.st_mtime_ns)
+            if key not in cache:
+                h = hashlib.sha256()
+                with open(p, 'rb') as fh:
+                    for b in iter(lambda: fh.read(8 << 20), b''):
+                        h.update(b)
+                cache[key] = h.hexdigest()
+            new[key] = cache[key]
+            if (cache[key], st.st_size) in want:
+                rows.append([cache[key], real, st.st_size])
+        except OSError:
+            continue
+try:
+    os.makedirs(os.path.dirname(cachef), exist_ok=True)
+    json.dump(new, open(cachef + '.tmp%d' % os.getpid(), 'w'))
+    os.replace(cachef + '.tmp%d' % os.getpid(), cachef)
+except OSError:
+    pass
+print(json.dumps(dict(node=os.uname().nodename, rows=rows)))
+"""
+
+
+def held_copies(want, hosts, runner=None):
+    """[[sha, node, path, size]] of the fleet copies of `want` ([sha, size]) that are on hold without an end date (HOLD_DRIVER, on every host).  A host that
+    cannot be read or answers anything else adds nothing: the guard then refuses (fail closed); it is alerted."""
+    def ssh(h, payload):
+        return subprocess.run(SSH + [h, 'timeout 900 nice python3 -I -c %s' % shlex.quote(HOLD_DRIVER)], input=payload, capture_output=True, text=True, timeout=960)
+    out = []
+    for h in hosts:
+        try:
+            r = (runner or ssh)(h, json.dumps([list(w) for w in want]))
+            if r.returncode:
+                raise RuntimeError('rc %s: %s' % (r.returncode, (r.stderr or '').strip()[-160:]))
+            d = json.loads(r.stdout)
+            ok = {tuple(w) for w in want}
+            got = [[s_, d['node'], p, n] for s_, p, n in d['rows'] if (s_, n) in ok and p.startswith('/') and not re.search(r'[\t\n]', p) and re.fullmatch(r'[\w.-]+', d['node'])]
+        except Exception as e:      # noqa: BLE001
+            alert('hold lists of %s not readable, its copies do not count: %s' % (h, str(e)[:200]), key='held ' + h)
+            continue
+        out += got
+    return out
+
+
+def build_guard_archived(rows, lookup=None, rtx_report=None, counted=(), now=None, prev=None, recheck=None, clock=None, held=None):
     """-> text of archived_dbs.txt.  rows: the AGIdock INDEX this drain read; counted: the counted shas (only they are looked up: only they are gated).
     A sha is listed once per verified copy: AGIdock (archive_lookup over its INDEX size, any path) or rtx-pro (rtx_db column, listed in the rtx-pro report
     with the very (sha, path, size) of an INDEX row and seen within ARCHIVED_ROW_MAX_AGE_H).  An exception from the lookup or an untrusted rtx-pro report
-    -> '# archived-bytes-UNVERIFIED <epoch> <reason>' and no row."""
+    -> '# archived-bytes-UNVERIFIED <epoch> <reason>' and no row.
+    A copy that lies only in AGI_BYSHA gets the source 'agidock-trials', which releases nothing by itself: the guard also wants a 'held' row, a fleet copy of the
+    same sha on hold without an end date (held([[sha, size]]) -> held_copies rows, stamped with the time before the question)."""
     now = time.time() if now is None else now
     searches = index_searches(rows, set(counted))
     fallback = False
@@ -3359,8 +3453,13 @@ def build_guard_archived(rows, lookup=None, rtx_report=None, counted=(), now=Non
     rtx, why = read_rtx_report(rtx_report or os.path.join(STATE, 'rtx_verified_dbs.txt'), now=now)
     if rtx is None:
         return unverified(why)
-    lines = ['%s\tagidock\t%s\t%d\t%d\n' % (r[0], r[2], s[1], r[3]) for s, r in zip(searches, res)
-             if r[1] == 'ok' and r[0] == s[0] and under_root(r[2], AGI_ROOT) and row_fresh(r[3], now)]
+    good = [(r[0], 'agidock' if under_root(r[2], AGI_ROOT) else 'agidock-trials', r[2], s[1], r[3]) for s, r in zip(searches, res)
+            if r[1] == 'ok' and r[0] == s[0] and agi_archive_path(r[2], r[0]) and row_fresh(r[3], now)]
+    lines = ['%s\t%s\t%s\t%d\t%d\n' % g for g in good]
+    trials = [(g[0], g[3]) for g in good if g[1] == 'agidock-trials']
+    if trials and held is not None:
+        asked = time.time() if clock is not None else now
+        lines += ['%s\theld\t/%s:%s\t%d\t%d\n' % (s_, node, p, n, asked) for s_, node, p, n in held(trials)]
     rtx_ok = [(k, v) for k, v in sorted(rtx.items()) if k in rtx_rows and row_fresh(v, now)]
     lines += ['%s\trtx-pro\t%s\t%d\t%d\n' % (k[0], k[1], k[2], v) for k, v in rtx_ok]
     st = collections.Counter(r[1] for r in res)
@@ -3430,7 +3529,7 @@ def header_epoch(head, default):
         return default
 
 
-def write_guard_archived(rows, hosts, push=True, lookup=None, now=None, recheck=None):
+def write_guard_archived(rows, hosts, push=True, lookup=None, now=None, recheck=None, held=None):
     """hub, every drain: archived_dbs.txt (build_guard_archived) -> ~/.local/state/ot-delete-guard and every build host.  -> its header line, or None
     when another run holds archive_verify.lock (e.g. a manual `verify-archive --budget-s N` warm-up): the list stays as it was."""
     d = os.path.join(HOME, '.local/state/ot-delete-guard')
@@ -3449,7 +3548,7 @@ def write_guard_archived(rows, hosts, push=True, lookup=None, now=None, recheck=
         except OSError:
             pass
         last = os.path.join(d, 'archived_dbs.last_verified.txt')
-        text = build_guard_archived(rows, lookup=lookup, counted=counted, now=now, prev=read_verified_rows(last), recheck=recheck, clock=clock)
+        text = build_guard_archived(rows, lookup=lookup, counted=counted, now=now, prev=read_verified_rows(last), recheck=recheck, clock=clock, held=held or (lambda want: held_copies(want, hosts)))
         reason = None
         if not text.startswith(ARCHIVED_HEADER + ' '):
             # TOOLFIX 12-23 (COORD): a header-only UNVERIFIED file replaced the last verified list for the whole run, refusing every archived database fleet-wide.
