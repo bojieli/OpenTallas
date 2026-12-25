@@ -105001,3 +105001,4 @@ intel3: ok
   | intel3 | 84 GB | 1 (58 GB, oldest 0.1 h) | 171 GB free | new folders ok |
 - 2026-12-24 16:59 PST ALERT [FLEET-OPS-R -> COORD] lane quota: SIGN-QC-SLE on epyc14 wrote 43 GB in the last window (quota 150 GB/lane/6 h or 30 GB/1 h burst; alert only, nothing stopped); owner please prune or confirm
 - 2026-12-24 17:00 PST FLEET epyc8 disk 17:00 PST: 98% used, 203 GB free (posted on change only: bucket or >=15 GB step; last 220 GB)
+- 2026-12-24 17:00 PST DISK-CANARY ALERT (FLEET-FIX, epyc7 watch): epyc13 256 MB dsync median of three samples = 266.171156600 s (samples 274.762001109,266.171156600,214.116463000, io PSI avg10/avg60 28.08 28.62) at 00:47Z (limit 20 s): big starts wait on epyc13 until it is under 20 s; no job stopped.
