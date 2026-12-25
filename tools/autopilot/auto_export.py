@@ -4095,6 +4095,30 @@ def agi_zst_libs(part, final, shas, names):
     return n
 
 
+def agi_link_same_db(u, part, names):
+    """ONE-DB-ONE-COPY 12-24 (COORD): a new record of a database that is already archived (<element>__ax_<odb10>__r<record10>, or the same database under another element name) stored the
+    whole database again (sle_fw_v2 e1ddaace17: 2 x 1.92 GB).  With OT_EXPORT_DB_ZST on, a 6_final.odb/.def/.spef that another unit folder of this database already holds as .zst with
+    the hub's sha (of the PLAIN bytes, read through zstd -dc) is hard-linked into `part` instead of streamed.  Only .zst files are linked: a plain archived file stays single-link.
+    The unit keeps its own folder and INDEX row; agi_sha_check(part) reads the linked files like streamed ones.  -> names linked (nothing on any doubt: they are streamed)"""
+    odb = str(u.get('odb_sha') or '')
+    if not DB_ZST or not re.fullmatch(r'[0-9a-f]{64}', odb):
+        return []
+    got = []
+    for f in names:
+        h = (u.get('shas') or {}).get(f)
+        if f not in DB_ZST_NAMES or not re.fullmatch(r'[0-9a-f]{64}', str(h or '')):
+            continue
+        q = shlex.quote('%s/%s.zst' % (part, f))
+        cmd = ('cd %s || exit 1; for z in */*__ax_%s*/%s.zst; do case "$z" in *.partial/*) continue;; esac; [ -f "$z" ] || continue; '
+               '[ "$(zstd -dc -- "$z" 2>/dev/null | sha256sum | cut -d" " -f1)" = %s ] && ln -- "$z" %s && exit 0; done; exit 1' % (shlex.quote(AGI_ROOT), odb[:10], shlex.quote(f), h, q))
+        try:
+            if subprocess.run(AGI + [cmd], capture_output=True, text=True, timeout=3600).returncode == 0:
+                got.append(f)
+        except subprocess.TimeoutExpired:
+            subprocess.run(AGI + ['rm -f -- %s' % q], capture_output=True, timeout=300)
+    return got
+
+
 def stream_to_archive(u, k):
     """STREAMING (COORD 12-22): the unit goes build host -> (this machine, a pipe only) -> AGIdock <AGI_ROOT>/<k>.partial; every file is hashed ON ARRIVAL against the hub's sha;
     only then .partial is renamed to <AGI_ROOT>/<k>.  Nothing is written locally.  -> '' | error text (the .partial is removed: the next pass starts again).
@@ -4112,9 +4136,13 @@ def stream_to_archive(u, k):
     mk = subprocess.run(AGI + ['rm -rf %s && mkdir -p %s' % (shlex.quote(part), shlex.quote(part))], capture_output=True, text=True, timeout=120)
     if mk.returncode:
         return 'archive mkdir rc %d %s' % (mk.returncode, mk.stderr[-200:])
+    linked = agi_link_same_db(u, part, names)
+    if linked:
+        say('rtx STREAM', k, 'already archived under another record, linked:', ' '.join(linked))
     groups = collections.OrderedDict()
     for d, f in u['files']:
-        groups.setdefault(d, []).append(f)
+        if f not in linked:
+            groups.setdefault(d, []).append(f)
     err = ''
     for d, fs in groups.items():
         src = subprocess.Popen(SSH + [u['host'], host_tar(d, fs)], stdout=subprocess.PIPE, stderr=subprocess.PIPE)
