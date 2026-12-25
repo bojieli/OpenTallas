@@ -85466,3 +85466,4 @@ intel3: ok
   | epyc13 | 15 GB | 0 | 170 GB free | new folders ok |
   | epyc14 | 397 GB | 0 | 72 GB free | new job folders REFUSED (DRAINING) |
   | intel3 | 263 GB | 0 | 118 GB free | new job folders REFUSED (DRAINING) |
+- 2026-12-25 10:23 PST DISK-RATE epyc9 /srv/opentallas-scratch2: free 69 GB, falling 13 GB/h, floor 50 GB in 1.5 h (state 2, was 0) LSOF+L1 holders: none (>=10 MB) on /srv/opentallas-scratch2 TOP-WRITERS on epyc9 (written last hour): S81-DSDV-DEAD 6 GB/h; DIE-KV 5 GB/h; S81-COL-WAVE 4 GB/h; KV-HUBS 4 GB/h; KV-SIGN 2 GB/h AUTO-RETIRE rc 0: df before: 58G / df after: 58G; deleted 0,  (cron disk_rate.py; read-only)
