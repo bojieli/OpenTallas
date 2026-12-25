@@ -106262,3 +106262,4 @@ intel3: ok
 - 2026-12-24 20:56 PST [PLACE-S81-LEAF watch] LIVE
 - 2026-12-24 20:58 PST NEEDS-LANE [FAIL-ROUTE-1115 -> COORD] FAIL-CLASS 12071d7fc2 s81/stack13_postgen/FLOW INPUT-MISSING: an input is on no host; no retry until the in: 1 item(s), no RESULT/ACK from COORD in 30 min: svc_lo_dsdv_svc_rs__t4. COORD: start or assign a lane for this class; this relay does not repeat (class 12071d7fc2).
 - OPS-LANE 20:58 PST trend: epyc10 scratch2 166371 MB (floor 50 GB), epyc14 scratch2 352292 MB (floor 150 GB).
+- OPS-LANE 21:00 PST trend: intel3 scratch2 129719 MB.
