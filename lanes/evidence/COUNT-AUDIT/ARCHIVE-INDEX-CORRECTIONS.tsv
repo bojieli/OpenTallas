@@ -1,0 +1,3 @@
+# COUNT 12-25: rows of the agidock INDEX.tsv that need a correction. List only: nothing is written on agidock before the user's yes
+unit	db_sha256	finding
+qwen_kvsys/qkd_hr_ingest_eng	97898d9e017f3ea2b2df19b3d72ce1011af17b6ae551a8139e2374501b1f4707	index names record 7846ce72303e, the archive folder holds signoff.json 2393646ee389 (SIGNED 2026-11-07, same database); found by FLEET
