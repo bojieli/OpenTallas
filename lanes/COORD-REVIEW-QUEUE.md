@@ -105366,3 +105366,15 @@ intel3: ok
 - 2026-12-24 17:57 PST QC-DRC-CLASS route_bind cbf_q00__cl870de686 a0a3c821089e: a0a3c821089e drc 0 markers 699 exempt 699 open 0
   /srv/opentallas-scratch2/claude/QC-DRC-CLASS/rbq/cbf_q00__cl870de686-a0a3c821089e/route_binding.json ot-run: RAN on epyc13 (unit oth-ubuntu-2106117-1798143066): exit 0 ; receipts hub evidence/QC-DRC-CLASS/routebind/cbf_q00__cl870de686-a0a3c821089e/ (rt 9f514288e3c5, check-only, base = own db, mem 83) (for COUNT-AUDIT and OPEN-BOARD)
 - 2026-12-24 17:58 PST DIED [S81-DSDV-LIVE] ot-run oth-ubuntu-625975-1798159982 on outgoing-giraffe: rc=1 after 3934 s, ended 01:58:30, log /srv/opentallas-scratch2/claude/S81-DSDV-LIVE/b6L_lepwb2/bind_lepwm1/bind.log, cmd: --mem 64 --threads 4 --hosts epyc8 --strict-host --dir /srv/opentallas-scratch2/claude/S81-DSDV-LIVE/b6L_lepwb2/bind_lepwm1 -- sg ubuntu -c  | class=BIND-FAIL cause=OT-RUN-EVIDENCE ./bind.log: EMIT dsdv_slice_lepw_mu_C__t1: dsdv_slice_lepw_mu_C__t1: landing_local_resets.fsta | evidence=./bind.log: bind: svc arrival {'verdict': 'FAIL', 'adoption_ok': False, 'conditions': ['ROOT_GO_UNPROVEN'], 'misaligned_nodes': 13, 'torn_words': 3} ./bind.log: bind: ADV_STN_SRC_HOP post-bind check SKIPPED: the bind already has errors (it fails on those) ./bind.log: bind: TYPE_RECEIPT PARTIAL (1 ty
+- OPS-LANE 17:58 PST trend: intel3 scratch2 167141 MB.
+- 2026-12-24 17:59 PST FLEET-FIX HOST TABLE 01:59Z (from ot-run --status; read before submitting: existing lane folders only on DRAINING hosts; no kits/binds/routes on intel2 until its scratch2 > 200 GB)
+  | host | admits memory | waiters | scratch2 | new folders |
+  |---|---|---|---|---|
+  | intel2 | 92 GB | 0 | 153 GB free | new folders ok |
+  | epyc7 | 191 GB | 0 | 207 GB free | new folders ok |
+  | epyc8 | 288 GB | 0 | 169 GB free | new folders ok |
+  | epyc9 | 116 GB | 0 | 301 GB free | new folders ok |
+  | epyc10 | 81 GB | 2 (150 GB, oldest 0.6 h) | 286 GB free | new folders ok |
+  | epyc13 | 70 GB | 0 | 251 GB free | new folders ok |
+  | epyc14 | 309 GB | 0 | 123 GB free | new folders ok |
+  | intel3 | 16 GB | 0 | 162 GB free | new folders ok |
