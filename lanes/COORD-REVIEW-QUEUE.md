@@ -107627,3 +107627,4 @@ intel3: ot-disk-autoprune.service
   epyc14 | 283 / 1007 | 309 | 248.87 / 96 | ? / ? | -
   intel3 | 599 / 1007 | 86 | 67.26 / 112 | ? / ? | -
   intel2 | 240 / 1007 | 192 | 188.86 / 112 | ? / ? | -
+- 2026-12-25 02:10 PST FLEET epyc8 disk 02:10 PST: 96% used, 299 GB free (posted on change only: bucket or >=15 GB step; last 115 GB)
