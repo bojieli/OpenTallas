@@ -3,7 +3,8 @@
 on such copies, because ot-delete refuses every database of COUNT's keep list).
 
   D=$(ot-delete --temp-folder PARENT)            makes a new folder below PARENT, marked with the calling job, and prints its path; copy the database into it
-  ot-delete --temp-copy-of SOURCE FILE           removes FILE.  SOURCE is a path on this host or HOST:/path (a fleet name)
+  ot-delete --temp-copy-of SOURCE FILE           removes FILE.  SOURCE is a path on this host, or HOST:/path (a fleet name)
+                                                 where ssh to that host works: from the hub and the workstation, not from one build host to another
 
 FILE goes only if all of this holds, else nothing is deleted:
   it is a regular file of our user directly in a folder made with --temp-folder by the SAME job (job_id), and is not older than that folder;
@@ -68,6 +69,26 @@ def remote_sha(host, path, run=subprocess.run):
     return m.group(1)
 
 
+def own_holder(st):
+    """a process of our user that has the file open or mapped, or None.  The guard's scan leaves out the caller and its parents: here the calling script counts too"""
+    ino, dev = str(st.st_ino), "%02x:%02x" % (os.major(st.st_dev), os.minor(st.st_dev))
+    for pid in filter(str.isdigit, os.listdir("/proc")):
+        try:
+            for fd in os.listdir("/proc/%s/fd" % pid):
+                try:
+                    o = os.stat("/proc/%s/fd/%s" % (pid, fd))
+                except OSError:
+                    continue
+                if (o.st_dev, o.st_ino) == (st.st_dev, st.st_ino):
+                    return pid
+            with open("/proc/%s/maps" % pid, errors="replace") as f:
+                if any(x[3:5] == [dev, ino] for x in (ln.split(None, 5) for ln in f)):
+                    return pid
+        except OSError:                                     # gone, or another user's: that one is the guard's part
+            continue
+    return None
+
+
 def target_refusal(t):
     """what is wrong with the copy itself -> (reason or None, its lstat)"""
     st = os.lstat(t)
@@ -91,6 +112,11 @@ def target_refusal(t):
     if st.st_ctime_ns < made - 10**7:                       # the clock of a file's times runs in ticks
         return "it is older than its folder", st
     return None, st
+
+
+def in_use(guard, t, st):
+    pid = own_holder(st)
+    return "process %s has it open" % pid if pid else guard.live_usage_refusal(t, fresh=True)
 
 
 def remove(source, target, guard, caller="", dry=False, remote=remote_sha):
@@ -117,7 +143,7 @@ def remove(source, target, guard, caller="", dry=False, remote=remote_sha):
                 return False, "SOURCE is the same file"
             if os.path.lexists(os.path.join(os.path.dirname(src), MARK)):
                 return False, "SOURCE lies in a temporary folder itself"
-        why = guard.live_usage_refusal(t, fresh=True)
+        why = in_use(guard, t, st)
         if why:
             return False, why
         mine = _sha(t)
@@ -126,7 +152,7 @@ def remove(source, target, guard, caller="", dry=False, remote=remote_sha):
             return False, "SOURCE is different (copy %s, source %s)" % (mine[:12], theirs[:12])
         if src and _ident(os.stat(src)) != _ident(ss):
             return False, "SOURCE changed while it was read"
-        why = guard.live_usage_refusal(t, fresh=True)
+        why = in_use(guard, t, st)
         if why:
             return False, why
         why, now = target_refusal(t)

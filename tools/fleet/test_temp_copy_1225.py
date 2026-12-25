@@ -1,5 +1,5 @@
 """TEMP-COPY 12-25: a job may remove its own temporary copy of a listed database, and nothing else, through ot-delete --temp-copy-of"""
-import hashlib, importlib.machinery, importlib.util, json, os, shutil, subprocess, sys
+import hashlib, importlib.machinery, importlib.util, json, mmap, os, shutil, subprocess, sys
 
 import pytest
 
@@ -142,6 +142,22 @@ def test_symlinks_and_folders_are_not_removed(w, capsys):
 def test_a_copy_in_use(w, capsys):
     w.guard.used = "a running process or container uses it"
     kept(w, capsys, "a running process")
+
+
+@pytest.mark.parametrize("how", ("open", "mapped"))
+def test_a_copy_the_calling_script_itself_has_open(w, capsys, how):
+    """the guard's scan leaves out the caller's parents (seen on the hub: a shell held the copy open and it went)"""
+    f = open(w.copy, "rb")
+    m = mmap.mmap(f.fileno(), 0, prot=mmap.PROT_READ) if how == "mapped" else None
+    if m:
+        fd = os.open("/dev/null", os.O_RDONLY)              # mmap keeps a descriptor of its own: only the map may tell here
+        for n in os.listdir("/proc/self/fd"):
+            try:
+                if os.path.samestat(os.fstat(int(n)), os.stat(w.copy)):
+                    os.dup2(fd, int(n))
+            except OSError:
+                pass
+    kept(w, capsys, "process %d has it open" % os.getpid())
 
 
 def test_a_copy_opened_while_it_was_hashed(w, capsys, monkeypatch):
