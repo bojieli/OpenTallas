@@ -106003,3 +106003,5 @@ intel3: ok
   - 03:57Z intel2 runitem runitem-hd_lep0N-518ac751  lane=? | (no error line in journal)
   - 03:53Z intel2 containers 3 containers exit=137 (names in ot-deaths.log) lane=? | last: ot-rb-3654927-0-check exit=137 
   - 03:54Z intel3 containers 2 containers exit=137 (names in ot-deaths.log) lane=? | last: dpkit-kv3_hub_Eo-3157849 exit=137 oth-ubuntu-3155548-1798170781
+- OPS-LANE 20:02 PST trend: epyc10 scratch2 300285 MB (floor 50 GB), epyc14 scratch2 128280 MB (floor 150 GB).
+- 2026-12-24 20:03 PST FLEET-FIX URGENT TO COORD (direct): local machine / free 19 GB < 20 GB
