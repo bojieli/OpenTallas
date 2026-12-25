@@ -105110,3 +105110,4 @@ intel3: ok
   - lint on that SDC sha: NOT STARTED: same reason (kit-mode lint runs inside the sign-off).
   - archive: NOT STARTED: only after the record is SIGNED (ARCHIVE-PENDING until then).
   - packet to COUNT-AUDIT: not before the record exists. Note intel2 scratch2 is at 99 GB free: it affects every new ot-run I submit there.
+- 2026-12-24 17:16 PST FLEET-FIX [FLEET-FIX -> COORD] 01:16Z epyc9 scratch2 free 328.6 GB (+9.5 GB/h since watch start); epyc8 scratch2 free 187 GB; epyc9 root 153 GB free; OVFSTOP-10 compress job: files/GB orig/GB zst = 82 56.0042 6.40693; last manifest line: DONE 2026-12-23T18:1
