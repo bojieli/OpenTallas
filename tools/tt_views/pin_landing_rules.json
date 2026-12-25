@@ -1,0 +1,5 @@
+{
+  "ot_s81_sstn_base566": [
+    {"pin": "ck", "layer": "M5", "cut_layer": "V4", "legal_um": [[0.0, 0.024], [0.096, 0.12]]}
+  ]
+}
