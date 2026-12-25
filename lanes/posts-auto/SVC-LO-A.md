@@ -1,0 +1,1 @@
+- 2026-12-24 23:20 PST DONE [SVC-LO-A] ot-run oth-ubuntu-1102407-1798183113 on civil-redfish: rc=0 after 120 s, ended 07:20:28, log /srv/opentallas-scratch2/claude/CLOSURE-SVC-LO/lane1222/svcloA/st/ds6.log, cmd: --mem 20 --threads 2 --dir /srv/opentallas-scratch2/claude/CLOSURE-SVC-LO/lane1222/svcloA/st/t6 --hosts epyc10 --strict-host --no-spill -- b
