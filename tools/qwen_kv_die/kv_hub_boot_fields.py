@@ -69,12 +69,16 @@ def merge(words, values):
 
 
 ATTN = tuple(f[0] for f in FIELDS if f[0] in ('HUB_START_DLY', 'PV_LAG', 'D_RL_ADD', 'SERVICE_PAD', 'Z_ADD', 'EXP_ADD', 'PUB_GAP') or f[0].startswith('STACK_ADD'))
+JOIN_MIN, RESULT_FIX = 2, 6
 PAD_FIX, E_FIX, FIA_FIX = 3, 5, 1          # qkd_kv_lane_ring NB 6 / NB 9, control tile pin register (measured in tb_hub_lanes.sv)
 
 
 def derive(tab):
     """lane table of a released plan -> ({field: value}, facts).  Registered cycles pin to pin:
-    pair[p]: trunk, flag, join, rh {a0, a1, b0, b1};  port['WS_0'..]: rq, vport, ret, vb, e;  ahub: ap {WS..}, fr.
+    pair[p]: trunk, flag, join, sum_late, rh {a0, a1, b0, b1};  port['WS_0'..]: rq, vport, ret, vb, e;  ahub: ap {WS..}, fr.
+    sum_late: the most registers by which a bank sum (command lane + sum lane) reaches its join after the join go of the same pair, 0 = none
+    (rtl/test/kv_pvalign_join/join_paths.py counts both lanes in the bound netlist).  JOIN_GO 2 is right only for 0: with one register more
+    (sum lane ts0 of depth 2) the join adds the old sum and nothing faults, so the table has to say it and a smaller JOIN_GO stops.
     Rules as in rtl/test/kv_hubboot_1225/tb_hub_lanes.sv; every violated condition is named, nothing is clipped."""
     err, v, facts, head = [], {}, {}, {}
     port, pair = tab['port'], tab['pair']
@@ -92,12 +96,21 @@ def derive(tab):
                 err.append(f'port {n}: V word reaches the bank after {q["rq"] + q["vport"] + q["vb"]} cycles, command after {bank}')
         v[f'FIRST_INPUT_AGE.pair{p}'], v[f'TRUNK_D.pair{p}'], v[f'FLAG_D.pair{p}'], v[f'JOIN_GO.pair{p}'] = \
             h + FIA_FIX, pair[p]['trunk'], pair[p]['flag'], pair[p]['join']
+        late = pair[p].get('sum_late')
+        if type(late) is not int or late < 0:
+            err.append(f'pair {p}: sum_late = {late!r}, the lateness of the bank sums at the joins is not given')
+        elif pair[p]['join'] < JOIN_MIN + late:
+            err.append(f'pair {p}: JOIN_GO {pair[p]["join"]} with bank sums {late} cycles late at the join, at least {JOIN_MIN + late}')
         head[p] = bank + pair[p]['join']
         facts[f'V word lane budget pair{p}'] = bank
     end = max(head[p] + x for p in (0, 1) for x in pair[p]['rh'].values())
     for p in (0, 1):
         for n in ('a0', 'a1', 'b0', 'b1'):
             v[f'RH_PAD.pair{p}.{n}'] = end - head[p] - pair[p]['rh'][n]
+    # the published result follows the lanes: D_RL (= FIRST_INPUT_AGE of pair 0 - 20) + D_RL_ADD (KV-PC-LDPR's bench: 584 passes, 583 / 585 fault)
+    add = end - (head[0] - pair[0]['trunk'] - pair[0]['join']) - JOIN_MIN + RESULT_FIX
+    if tab['attn']['D_RL_ADD'] != add:
+        err.append(f'D_RL_ADD {tab["attn"]["D_RL_ADD"]}, the result lanes give {add}')
     v.update({f'AP_OFS.{s}': tab['ahub']['ap'][s] for s in STACKS}, FR_OFS=tab['ahub']['fr'], **{n: tab['attn'][n] for n in ATTN})
     # a reset must outlast every ring with its lane behind or in front of it (the rings have no reset)
     need = {n: max(v[f'RET_PAD.{n}'] + PAD_FIX + port[n]['vport'] + port[n]['ret'], v[f'E_DLY.{n}'] + E_FIX + port[n]['e']) for n in port}
