@@ -84462,3 +84462,4 @@ intel3: ok
 - 2026-12-25 06:10 PST DISK-CANARY ALERT (FLEET-FIX, epyc7 watch): epyc13 256 MB dsync median of three samples = 100.843042098 s (samples 100.843042098,145.855498142,80.632325862, io PSI avg10/avg60 51.14 51.48) at 14:05Z (limit 20 s): big starts wait on epyc13 until it is under 20 s; no job stopped.
 - OPS-LANE 06:11 PST trend: epyc10 scratch2 203159 MB (floor 50 GB), epyc14 scratch2 190967 MB (floor 150 GB).
 - 2026-12-25 06:12 PST [PLACE-S81-LEAF watch] LIVE
+- 2026-12-25 06:13 PST DIED [S81-LEAF] ot-run oth-ubuntu-1409538-1798207869 on outgoing-giraffe: rc=143 after 125 s, ended 14:13:07, log /srv/opentallas-scratch2/claude/S81-LEAF-ROWS/solve_k2.out, cmd: --mem 24 --threads 5 --hosts epyc8 --strict-host --dir /srv/opentallas-scratch2/claude/S81-LEAF-ROWS/svw -- bash /srv/opentallas-scratch2/cl | class=CANCEL cause=SIGTERM (rc 143): cancelled or unit stopped
