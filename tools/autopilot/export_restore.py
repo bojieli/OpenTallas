@@ -9,7 +9,7 @@ Anything else is reported unrestorable (a re-sign copy's signoff.json is another
 The export lives off the fleet (AGIdock /archive/opentallas-signed-1114, rtx-pro ~/signed-export-1114).  fetch(src_path, dst) is injected: a local copy in tests, `ssh HOST cat` or rsync from a
 configured export host in production (kit_wave.json option signed_export = {"root": ..., "ssh": "host or ''"}); no option = this stage does nothing."""
 import subprocess
-import csv, hashlib, json, os, re, shutil, tempfile
+import csv, hashlib, json, os, re, shlex, shutil, tempfile
 
 
 def sha256_file(p):
@@ -371,7 +371,7 @@ def check_sha(got, want):
     return got == want
 
 
-def plain_file(src):
+def plain_file(src, dirs=None, most=None):
     """a stored local file as plain bytes: -> (path, work dir to remove or None, None) or (None, None, why).  DB-ZST (TOOLFIX 12-24): <src>.zst is decompressed as a stream (no copy
     of the .zst) to a work dir with room for it; hash and push are of the decompressed bytes."""
     if os.path.exists(src):
@@ -382,7 +382,9 @@ def plain_file(src):
     need = zst_plain_size(z)
     if need is None:                    # frame without a content size: bound it by 20x the compressed size
         need = 20 * os.path.getsize(z)
-    wd, why = pick_workdir(src, need)
+    if most and need > most:
+        return None, None, "%s needs %d bytes unpacked, over the limit of %d on this host" % (z, need, most)
+    wd, why = pick_workdir(src, need, dirs=dirs)
     if not wd:
         return None, None, why
     plain_dir = tempfile.mkdtemp(prefix=".zstwork-", dir=wd)
@@ -397,59 +399,76 @@ def plain_file(src):
     return plain, plain_dir, None
 
 
-def stream_sha(cmd, zst, dst):
-    """run cmd, write its output (decompressed when zst) to dst and hash the plain bytes in the same pass.  -> (sha256, None) or (None, why: the stored file is broken).
-    A failing cmd (connection lost) raises OSError: the request stays pending.  A broken .zst drains cmd's output, so that cmd's own return code stays meaningful."""
-    h = hashlib.sha256()
-    with open(dst, "wb") as out, subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL) as src:
-        tail = subprocess.Popen(["sh", "-c", "zstd -dc 2>/dev/null; rc=$?; cat >/dev/null; exit $rc"], stdin=src.stdout, stdout=subprocess.PIPE) if zst else src
+SINK_MARGIN = 20 << 30     # free space left on the target host after the file
+
+
+def sink_script(dst, want, need):
+    """sh script for the target host: stdin -> <dst>.restore-<pid> -> sha256 there -> dst only when it is `want`.  Prints 'sha <got>'; exit 3 = dst already exists, 4 = no space.  An
+    existing dst is never replaced (ln, not mv); the partial file is removed in every case."""
+    q = shlex.quote
+    return ("d=%s; mkdir -p \"$(dirname \"$d\")\" || exit 5; if [ -e \"$d\" ]; then echo \"sha $(sha256sum < \"$d\" | cut -c1-64)\"; exit 3; fi; "
+            "a=$(df -P -B1 \"$(dirname \"$d\")\" | awk 'NR==2 {print $4}'); [ \"$a\" -ge %d ] || { echo \"free $a\"; exit 4; }; "
+            "t=\"$d.restore-$$\"; trap 'rm -f \"$t\"' EXIT; cat > \"$t\" || exit 5; g=$(sha256sum < \"$t\" | cut -c1-64); echo \"sha $g\"; "
+            "if [ \"$g\" = %s ]; then ln \"$t\" \"$d\" || exit 5; fi" % (q(dst), need + SINK_MARGIN, q(want)))
+
+
+def pipe_file(source, zst, sink):
+    """source | zstd -dc (when zst) | sink, no copy on this host.  -> (sha256 the sink saw, None) or (None, why: the stored file is broken) or (sha256, why: the target already
+    holds a file).  A failing source or sink raises OSError: the request stays pending.  A broken .zst drains the source, so that the source's own return code stays meaningful."""
+    with subprocess.Popen(source, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL) as src:
+        tail = src
         if zst:
+            tail = subprocess.Popen(["sh", "-c", "zstd -dc 2>/dev/null; rc=$?; [ $rc -gt 128 ] || cat >/dev/null; exit $rc"], stdin=src.stdout, stdout=subprocess.PIPE)
             src.stdout.close()                  # only the decompressor reads it now
-        for b in iter(lambda: tail.stdout.read(1 << 20), b""):
-            h.update(b); out.write(b)
-        rc = tail.wait()
-        src_rc = src.wait()
-        if zst:
-            tail.stdout.close()
-    if src_rc:
-        raise OSError("reading the archive failed (rc %d)" % src_rc)
-    return (None, "is broken (zstd -dc failed)") if rc else (h.hexdigest(), None)
+        out = subprocess.run(sink, stdin=tail.stdout, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, text=True)
+        tail.stdout.close()                     # a sink that stopped early ends the source too
+        rc, src_rc = tail.wait(), src.wait()
+    word = (out.stdout.split() or [""])[-1]
+    if out.returncode == 3:
+        return word, "is already there with sha256 " + word[:12]
+    if out.returncode == 4:
+        raise OSError("target host: not enough free space (%s bytes free)" % word)
+    if src_rc or out.returncode:
+        raise OSError("copy failed (source rc %d, target rc %d)" % (src_rc, out.returncode))
+    return (None, "is broken (zstd -dc failed)") if rc else (word, None)
 
 
-def from_store(request, store, corrections=()):
-    """a database the local export no longer holds, from the archive host.  store: .rows (its INDEX.tsv), .sizes(paths) -> {path: bytes} of those that exist, .cat(path) -> argv,
-    .dirs = work dirs.  One file at a time, read only.  -> (plain file, work dir, sha256, None) or (None, None, sha256, why)"""
+def send_first(places, sha, plain_size, send):
+    """places = [(stored name, argv that prints it, zst?, stored bytes)]: send each to the target until its bytes have `sha`.  -> None (delivered) or why"""
+    bad = []
+    for name, source, zst, stored_size in places:
+        need = stored_size if not zst else plain_size if plain_size > stored_size else 20 * stored_size
+        got, why = send(source, zst, sha, need)
+        if got == sha:
+            return None
+        if got and why:
+            return "the target file %s; it is not replaced" % why
+        bad.append("%s %s" % (name, why or "holds sha256 %s, does not match %s" % (got[:12], sha[:12])))
+    return "; ".join(bad)
+
+
+def index_size(sha, rows):
+    return max([int(r["size"]) for r in rows if r.get("sha256") == sha and (r.get("size") or "").isdigit()], default=0)
+
+
+def from_store(request, store, corrections, send):
+    """a database the local export no longer holds, from the archive host straight to the target.  store: .rows (its INDEX.tsv), .sizes(paths) -> {path: bytes} of those that exist,
+    .cat(path) -> argv.  One file at a time, read only.  -> None (delivered) or why"""
     sha, paths, why = db_sources(request, store.rows, ARCHIVE_ROOT, corrections)
     if not paths:
-        return None, None, sha, why
+        return why
     size = store.sizes([n for p in paths for n in (p, p + ".zst")])
-    found = stored(paths, size.__contains__)
+    found = [p if p in size else p + ".zst" for p in stored(paths, size.__contains__)]
     if not found:
-        return None, None, sha, absent_why(sha, paths, store.rows)
-    plain_size = max([int(r["size"]) for r in store.rows if r.get("sha256") == sha and (r.get("size") or "").isdigit()], default=0)
-    bad = []
-    for p in found:
-        name = p if p in size else p + ".zst"
-        need = size[name] if name == p else plain_size if plain_size > size[name] else 20 * size[name]
-        wd, why = pick_workdir(name, need, dirs=store.dirs)
-        if not wd:
-            bad.append(why); continue
-        d = tempfile.mkdtemp(prefix=".storework-", dir=wd)
-        try:
-            got, why = stream_sha(store.cat(name), name != p, os.path.join(d, "plain"))
-        except BaseException:
-            shutil.rmtree(d, ignore_errors=True)
-            raise
-        if got == sha:
-            return os.path.join(d, "plain"), d, sha, None
-        shutil.rmtree(d, ignore_errors=True)
-        bad.append("%s %s" % (name, why or "holds sha256 %s, does not match %s" % (got[:12], sha[:12])))
-    return None, None, sha, "; ".join(bad)
+        return absent_why(sha, paths, store.rows)
+    return send_first([(n, store.cat(n), n not in paths, size[n]) for n in found], sha, index_size(sha, store.rows), send)
 
 
-def work(queue_rows, done_rows, index_rows, root, push, hash_file=sha256_file, now=None, corrections=(), store=None, on_done=None):
+def work(queue_rows, done_rows, index_rows, root, push, hash_file=sha256_file, now=None, corrections=(), store=None, on_done=None, send=None, work_dirs=None, work_max=None):
     """push(host, src, dst) / push(host, None, dst) for dirs.  -> list of done rows (status DONE or FAILED reason).  A file whose hash does not match is never pushed.
-    A database is taken from the first local place whose bytes have the wanted sha256, else from `store` (the archive host).  on_done(row) is called per finished request."""
+    A database is taken from the first local place whose bytes have the wanted sha256, else from `store` (the archive host).  on_done(row) is called per finished request.
+    send(host, dst, source argv, zst, sha, need) -> as pipe_file: a stored .zst database and every file of `store` goes to the target without a copy on this host (store needs send).
+    work_dirs / work_max: where, and up to which size, another stored .zst (no database) may be unpacked here."""
     out = []
 
     def finish(r, **kw):
@@ -471,7 +490,14 @@ def work(queue_rows, done_rows, index_rows, root, push, hash_file=sha256_file, n
             whys = [] if kind else [why]
             sent = False
             for src in srcs if kind else ():
-                plain, plain_dir, why = plain_file(src)
+                if send and r["key"] == "odb" and not os.path.exists(src) and os.path.exists(src + ".zst"):
+                    z = src + ".zst"
+                    why = send_first([(z, ["cat", z], True, os.path.getsize(z))], want, index_size(want, index_rows), lambda *a: send(r["host"], r["path"], *a))
+                    if why is None:
+                        sent = True
+                        break
+                    whys.append(why); continue
+                plain, plain_dir, why = plain_file(src, work_dirs, work_max)
                 try:
                     if plain:
                         got = hash_file(plain)
@@ -486,15 +512,11 @@ def work(queue_rows, done_rows, index_rows, root, push, hash_file=sha256_file, n
             # the archive's index is asked with the sha the local one gave; a record the local index refuses (several databases, wrong design) is not asked again there
             known = r["key"] == "odb" and any(x.get("sha256") and same_record(x.get("record") or "", r.get("record") or "") for x in index_rows)
             if not sent and r["key"] == "odb" and store and (want or not known):
-                plain, plain_dir, want, why = from_store(dict(r, db_sha256=want or r.get("db_sha256") or ""), store, corrections)
-                try:
-                    if plain:
-                        push(r["host"], plain, r["path"]); sent = True
-                    else:
-                        whys.append("archive host: " + why)
-                finally:
-                    if plain_dir:
-                        shutil.rmtree(plain_dir, ignore_errors=True)
+                why = from_store(dict(r, db_sha256=want or r.get("db_sha256") or ""), store, corrections, lambda *a: send(r["host"], r["path"], *a))
+                if why is None:
+                    sent = True
+                else:
+                    whys.append("archive host: " + why)
             finish(r, status="DONE") if sent else finish(r, status="UNRESTORABLE", why="; ".join(whys))
         except Exception as e:                      # transient (host down): stays pending, retried next run
             print("PENDING %s %s: %s: %s" % (r.get("host"), (r.get("path") or "")[-70:], type(e).__name__, str(e)[:200]))

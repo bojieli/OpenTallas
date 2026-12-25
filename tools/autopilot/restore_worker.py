@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
 """restore_worker (FLEET-OPS-R, COORD 11-17): runs on rtx-pro (localhost) from cron, COPY ONLY.  Reads the hub's RESTORE-NEEDED queue over ssh, pushes each hash-checked file from
 ~/signed-export-1114 to the named fleet host, appends a done row on the hub.  The bulk of the export lives on AGIdock (LOCAL-ARCHIVE 12-06): a database the local export does not
-hold is read from there, one stream, read only, found by its sha256 (export_restore.db_sources).  No key leaves rtx-pro, nothing signed is mirrored on the fleet beyond the one requested file.
+hold is read from there, one stream, read only, found by its sha256 (export_restore.db_sources), and goes straight to the target host, which checks the sha256 before the file gets its
+name.  No database is unpacked on this machine; with less than 50 GB free on / the worker does nothing.  No key leaves rtx-pro, nothing signed is mirrored on the fleet beyond the one requested file.
 usage: restore_worker.py [--hub hub] [--export ~/signed-export-1114] [--archive user@host | --archive ''] [--dry]"""
-import argparse, json, os, shlex, subprocess, sys
+import argparse, json, os, shlex, shutil, subprocess, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import export_restore as E
 
@@ -15,10 +16,13 @@ ARCHIVE_SSH = ["ssh", "-i", os.path.expanduser("~/.ssh/agidock_ot"), "-o", "Iden
                "-o", "ControlPath=none"]
 
 
+ROOT_FREE = 50 << 30                            # free bytes / must have (COORD 12-25: rtx-pro is the user's machine)
+WORK_DIRS, WORK_MAX = ("/dev/shm",), 8 << 30   # a small stored .zst record is unpacked here, one at a time
+MOVED_MAX = 100 << 20                           # an original-kit file fetch_moved may bring back to the local export
+
+
 class ArchiveStore:
     """AGIdock, read only: its index, which of some paths exist, and the command that prints one file"""
-    dirs = None
-
     def __init__(self, ssh):
         self.ssh, self._rows = ssh, None
 
@@ -44,6 +48,15 @@ class ArchiveStore:
 
 def fetch_moved(todo, index, root):
     """LOCAL-ARCHIVE 12-06: export bulk lives on AGIdock; bring a requested original-kit file back (sha256 checked by local_archive.py) before resolving it."""
+    base = os.path.expanduser("~/bin/ot-local-archive/")
+    size = {}
+    try:
+        with open(base + "ledger.tsv") as f:
+            for c in (ln.rstrip("\n").split("\t") for ln in f):
+                if len(c) >= 7 and c[1] == "VERIFIED":
+                    size[c[3]] = int(c[4])
+    except OSError:
+        return
     want = set()
     for r in todo:
         if r.get("key") != "original-kit":
@@ -51,11 +64,16 @@ def fetch_moved(todo, index, root):
         for x in (x for x in index if E.same_record(x.get("record") or "", r.get("record") or "")):
             d = E.record_files(x, root)[1]
             p = os.path.join(d, os.path.basename(r.get("path") or "")) if d else None
-            if p and not os.path.exists(p):
-                want.add(p)
-    tool = os.path.expanduser("~/bin/ot-local-archive/local_archive.py")
+            if p and not p.endswith((".odb", ".odb.zst")) and not os.path.exists(p) and size.get(os.path.relpath(p, root), MOVED_MAX + 1) <= MOVED_MAX:
+                want.add(p)                     # small records only: / of this machine is small
+    tool = base + "local_archive.py"
     if want and os.path.isfile(tool):
         subprocess.run([sys.executable, "-I", tool, "fetch"] + sorted(want), timeout=800)
+
+
+def send(host, dst, source, zst, sha, need):
+    ssh = ["ssh", "-o", "BatchMode=yes", "-o", "ControlPath=none", "-o", "ConnectTimeout=20", "-o", "ServerAliveInterval=30", host]
+    return E.pipe_file(source, zst, ssh + [E.sink_script(dst, sha, need)])
 
 
 def read_corrections(hub):
@@ -96,6 +114,10 @@ def main(argv=None):
     print(f"queue {len(q)} pending {len(todo)}")
     if not todo or a.dry:
         return 0
+    free = shutil.disk_usage("/").free
+    if free < ROOT_FREE:
+        print(f"STOP: {free >> 30} GB free on /, {ROOT_FREE >> 30} GB needed; the requests stay pending")
+        return 1
     index, corrections = E.load_index(a.export), read_corrections(a.hub)
     fetch_moved(todo, index, a.export)
 
@@ -103,7 +125,8 @@ def main(argv=None):
         subprocess.run(["ssh", "-o", "ConnectTimeout=20", "-o", "BatchMode=yes", "-o", "ControlPath=none", a.hub, f"mkdir -p ~/.local/state && cat >> ~/{DONE}"],
                        input=json.dumps(row, sort_keys=True) + "\n", text=True, timeout=120, check=True)
 
-    done = E.work(q, d, index, a.export, push, corrections=corrections, store=ArchiveStore(ARCHIVE_SSH + [a.archive]) if a.archive else None, on_done=record)
+    done = E.work(q, d, index, a.export, push, corrections=corrections, store=ArchiveStore(ARCHIVE_SSH + [a.archive]) if a.archive else None, on_done=record,
+                  send=send, work_dirs=WORK_DIRS, work_max=WORK_MAX)
     for r in done:
         print(r["status"], r["host"], r["path"][-70:], r.get("why", ""))
     return 0
