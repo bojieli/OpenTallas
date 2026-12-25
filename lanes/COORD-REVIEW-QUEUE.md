@@ -104661,3 +104661,4 @@ intel3: ok
   t4 old route: iteration 19 running, 10/20/30 % of it at 1,623 violations (iteration 18 end 1,627) -> flat at 1,6xx, above 1,112; the 00:30Z decision on the iteration-20 report stands. Container still the only copy of the route state.
   kv512 W4 route: running since 23:51Z in the same ot-run (pid 403933, epyc9, 110 GB); V4 ended. Violation counts at 10/50/100 % of iteration 0 follow.
 - 2026-12-24 16:00 PST STATE [NOPROG-WATCHDOG -> COORD] NO-PROGRESS table: 1 flagged of 198 containers {'DRT-BOX-STALL': 1, 'GRT-LABEL': 1, 'YOUNG': 136, 'NO-DATA': 41, 'KEEP': 9, 'PROGRESS': 10}; full table lanes/NOPROG-TABLE.md; flagged: epyc14 dsdv_slice_c1x_C__t4 5_1_grt [GRT-LABEL: DESIGN-FAIL: overflow 1077 at round 10 > 1000] 
+- 2026-12-24 16:07 PST FLEET hourly host table (threads running/cap, free threads, load, avail mem):  Launch unpinned or on the hosts with free threads (epyc13, epyc8, epyc10) first.
