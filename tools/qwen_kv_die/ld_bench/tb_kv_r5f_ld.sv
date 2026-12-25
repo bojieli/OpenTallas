@@ -117,7 +117,7 @@ module tb_kv_r5f_ld;
   $readmemh({dir, "/land.hex"}, landw); $readmemh({dir, "/front.hex"}, frontw);
   $readmemh({dir, "/pc0.hex"}, pcw0); $readmemh({dir, "/pc1.hex"}, pcw1); $readmemh({dir, "/pc2.hex"}, pcw2); $readmemh({dir, "/pc3.hex"}, pcw3);
   if (RCOV >= 0) landw[3] = (landw[3] & ~64'hf) | 64'(RCOV);
-  if (LDOV >= 0) landw[3] = (landw[3] & ~64'hf0) | (64'(LDOV) << 4);
+  if (LDOV >= 0) landw[3] = (landw[3] & ~64'h1f0) | (64'(LDOV) << 4);
   repeat(5) @(negedge ck); rst_n=1; repeat(40) tick();
   for (integer p=0;p<4;p++) cfg_pc(p);
   // front calendar (CDC, no seal) and landing calendar (direct) share the bcdcf addr/data
@@ -148,10 +148,10 @@ module tb_kv_r5f_ld;
   end
   $display("WINDOW first60puts: land_fault=%0d ring_fault=%0d", w_land, w_ring);
   $display("STATS D=%0d LD=%0d(word3=%h) T=%0d group=%0d stack=%0d reads=%0d/%0d/%0d/%0d puts=%0d actuals=%0d delta[min,max]=[%0d,%0d] bad_delta=%0d faults land_at_K_end=%0d land_end=%0d ring=%0d/%0d front=%0d lcal=%0d phase=%0d afo=%0d",
-   D, (landw[3]>>4)&15, landw[3], T, GROUP, STACK, reads[0], reads[1], reads[2], reads[3], n_put, n_act, dmin, dmax, bad_delta, fk_land, f_land, fk_ring, (|rfault), f_front, f_lcal, f_phase, afo);
+   D, (landw[3]>>4)&31, landw[3], T, GROUP, STACK, reads[0], reads[1], reads[2], reads[3], n_put, n_act, dmin, dmax, bad_delta, fk_land, f_land, fk_ring, (|rfault), f_front, f_lcal, f_phase, afo);
   if (n_put==0 || n_act==0) $display("FAIL no traffic");
-  else if (fails || bad_delta || w_land || w_ring || f_front || f_lcal || f_phase) $display("FAIL LD_RETURN D=%0d LD=%0d put/data misaligned or faulted", D, (landw[3]>>4)&15);
-  else $display("PASS LD_RETURN D=%0d LD=%0d: %0d puts met %0d actuals on the same edge, no fault", D, (landw[3]>>4)&15, n_put, n_act);
+  else if (fails || bad_delta || w_land || w_ring || f_front || f_lcal || f_phase) $display("FAIL LD_RETURN D=%0d LD=%0d put/data misaligned or faulted", D, (landw[3]>>4)&31);
+  else $display("PASS LD_RETURN D=%0d LD=%0d: %0d puts met %0d actuals on the same edge, no fault", D, (landw[3]>>4)&31, n_put, n_act);
   $finish;
  end
  initial begin #40000000; $display("FAIL timeout"); $finish; end
