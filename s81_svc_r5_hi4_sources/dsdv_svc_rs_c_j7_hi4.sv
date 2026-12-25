@@ -349,7 +349,14 @@ module dsdv_svc_rs_c_j7_hi4 #(
 `ifdef OT_SVC_ALLQ
     wire ak_a_allq;
     localparam integer AK_CW = 129;                       // control fields (valid, tags, fault, pio / pvo / jc, stack, hb, allq): reset
+`ifdef RS_OBS
     wire [AK_CW-1:0] ak_cx = {ak_a_allq, ak_l_v, ak_a_pv_v, ak_sm_st, ak_sm_kind, ak_sm_jid, ak_sm_rv, ak_sm_rp, ak_sm_rj, ak_go, ak_tjob, ak_done, ak_tagj, ak_hcr, ak_hack, ak_a_f, ak_a_fc, ak_pio, ak_pvo_j, ak_jcs, ak_a_st, ak_a_hb};
+`elsif OT_SVC_GDX
+    // the fault code has no reader outside the bench: do not carry 32 bits over the seam of a split slice (its lanes are full)
+    wire [AK_CW-1:0] ak_cx = {ak_a_allq, ak_l_v, ak_a_pv_v, ak_sm_st, ak_sm_kind, ak_sm_jid, ak_sm_rv, ak_sm_rp, ak_sm_rj, ak_go, ak_tjob, ak_done, ak_tagj, ak_hcr, ak_hack, ak_a_f, 32'd0, ak_pio, ak_pvo_j, ak_jcs, ak_a_st, ak_a_hb};
+`else
+    wire [AK_CW-1:0] ak_cx = {ak_a_allq, ak_l_v, ak_a_pv_v, ak_sm_st, ak_sm_kind, ak_sm_jid, ak_sm_rv, ak_sm_rp, ak_sm_rj, ak_go, ak_tjob, ak_done, ak_tagj, ak_hcr, ak_hack, ak_a_f, ak_a_fc, ak_pio, ak_pvo_j, ak_jcs, ak_a_st, ak_a_hb};
+`endif
     wire [AK_CW-1:0] ak_cs_o;
     assign {a_allq, l_v, a_pv_v, sm_st, sm_kind, sm_jid, sm_rv, sm_rp, sm_rj, go, tjob, done, tagj, hcr, hack, a_f, a_fc, pio, pvo_j, jcs, a_st, a_hb} = ak_cs_o;
 `else
