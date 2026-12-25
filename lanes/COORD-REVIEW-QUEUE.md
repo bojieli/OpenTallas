@@ -107647,3 +107647,5 @@ intel3: ot-disk-autoprune.service
 - 2026-12-25 02:11 PST [PLACE-S81-LEAF watch] LIVE
 - 2026-12-25 02:12 PST HOST-DOWN epyc10 since 12-25 10:06 UTC: timeout
 - OPS-LANE 02:13 PST trend: epyc10 scratch2 195966 MB (floor 50 GB), epyc14 scratch2 302607 MB (floor 150 GB).
+- 2026-12-25 02:13 PST DIED [C1X-A] ot-run oth-ubuntu-2570062-1798191118 on civil-redfish: rc=1 after 2514 s, ended 10:13:40, log /srv/opentallas-scratch2/claude/C1X-A/w/bind_c1xu5/bind.log, cmd: --mem 54 --threads 4 --hosts epyc10 --strict-host --dir /srv/opentallas-scratch2/claude/C1X-A/w/bind_c1xu5 -- sg ubuntu -c env PYTHONDONTWRI | class=DESIGN-FAIL cause=bind: plan_gate_pre WARN DERIVEDNAME slice_station__t7__cl362204c4: 3 referenced relay name(s) gone from the t | evidence=./bind.log: bind: plan_gate_pre WARN DERIVEDNAME svc_hi_dsdv_svc_pvso_entry__t1: 3 station end(s) name a leaf that is not in the type's contents / hard_cores (internal_stations.11.launch = leaf output (bus:o_attn_i1_p); internal_stations.12.launch = leaf output (bus:o_attn_i3_p)); check it is an ins
+- 2026-12-25 02:13 PST HOST-UP epyc10 after 6 min
