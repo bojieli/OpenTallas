@@ -5129,6 +5129,20 @@ def summary_line(rec):
 FLOW_TAG_RE = re.compile(r"^flow-\d{8}-[a-z]+(?:-(?:qc|s81|head|kv|hbm))?$")
 
 
+def put_carry_over(rec, kit):
+    """an ordered carry-over (kit_resume.py carry-over) is disclosed in the record: stages up to CTS were built with other inputs than the kit's.  Unreadable = said so, never left out"""
+    p = Path(kit or "/nonexistent") / "carry_over.json"
+    if not p.is_file():
+        return rec
+    try:
+        c = json.loads(p.read_text())
+        rec["carry_over"] = {"order": c["order"], "source_kit": c["source_kit"], "changed_inputs": c["changed_inputs"], "check": c["check"], "cts_odb_sha256": c["stages"]["4_cts.odb"]}
+    except (OSError, ValueError, KeyError, TypeError) as e:
+        rec["carry_over"] = {"error": f"carry_over.json is unreadable: {e!r}"[:200]}
+    print(f"SIGNOFF DISCLOSURE carry_over: stages up to CTS come from another kit state: {json.dumps(rec['carry_over'])[:300]}")
+    return rec
+
+
 def stamp_flow_tag(rec):
     """P-SIGNED-UNVERSIONED (RESIGN-R2 11-26): the sign-off record names the released flow tag it ran at (--flow-tag /
     $OT_FLOW_TAG, set by the kit runners and resign.py), so a record is not born without one and later needing a re-sign
@@ -5483,6 +5497,7 @@ def cmd_run(a):
             print(f"CHILD_CLOCK_WITNESS FAILED: {exc}")
     collect_related_pairs(out)
     stamp_flow_tag(rec)
+    put_carry_over(rec, disc.get("kit"))
     rec["orfs_image"] = image_record(a.image, a.docker)
     (out / "signoff.json").write_text(json.dumps(rec, indent=1) + "\n")
     auto_export_enqueue(out / "signoff.json", rec)
@@ -5591,6 +5606,7 @@ def stage1_record(disc, out, image=IMAGE, docker=DOCKER_DEFAULT, name=None, prio
                pg_connectivity=pgc, backfill_of=pr.get("name") and disc.get("record"), orfs_image=image_record(image, docker))
     auto_export_scan_mark(rec)
     put_gate_scope_mark(rec, disc.get("kit"))
+    put_carry_over(rec, disc.get("kit"))
     (out / "signoff.json").write_text(json.dumps(rec, indent=1, sort_keys=True, default=str) + "\n")
     return rec
 

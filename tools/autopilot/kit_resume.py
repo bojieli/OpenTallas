@@ -60,6 +60,7 @@ SKIP_TOP = {"run", "__pycache__", INPUTS_FILE, RESUME_FILE, ".keep", "resume_src
 SKIP_TOP |= {"stage1_fast.jsonl", "STAGE1_ADVISORY.log"}
 # ... and a launch refusal leaves FAIL_PREFLOOR behind: fixing the cause and relaunching must not cost the checkpoints
 SKIP_TOP |= {"FAIL_PREFLOOR"}
+SKIP_TOP |= {"carry_over.json", "carry_over.json.tmp"}          # the record of an ordered carry-over (CARRY_FILE): read by the planner, never by a step
 # P-STAGE-REFRESH-REWRITES-CONSUMED-INPUT (2.14, SHARED-LAUNCH 11-29): every top-level stamp the flow tooling rewrites at a stage is bookkeeping, never a
 # kit input (ot-tools-sync KIT_STAMP_RE: .rt_launch_ok, rt_pin*, kit_env_provenance.json, *stamp*).  RUN_BIND_FILE alone was named; the next stamp would
 # have refused every reviewed resume the same way.  Atomic-write temp names of a stamp (.<stamp>.<pid>) are covered too.
@@ -1724,6 +1725,11 @@ def auto_write(K, goal="route", *, reviewed_reports=None):
     rec = auto_plan(K, goal, why_out=why, prior=prior, reviewed_reports=reviewed_reports)
     if reviewed_reports is not None and placement_reports(K) != reviewed_reports:
         raise ValueError("reviewed placement reports changed while planning")
+    if os.path.exists(os.path.join(K, CARRY_FILE)) and (rec is None or IDX[rec["start"]] < IDX["grt"]):
+        try:
+            rec = carry_over_plan(K, goal)
+        except (OSError, ValueError, KeyError, TypeError) as e:
+            print(f"KW_RESUME_AUTO_CARRY_REFUSED {e}", file=sys.stderr)
     if reviewed_reports is None and rec is None and prior and _prior_valid(K, prior):
         # the plan this kit arrived with is exact by content: keep it, pointing its source at this directory
         rec = dict(prior)
@@ -1750,6 +1756,113 @@ def auto_write(K, goal="route", *, reviewed_reports=None):
             json.dump(rec, f, indent=1)
         os.replace(tmp, p)
     return rec
+
+
+CARRY_FILE = "carry_over.json"
+
+
+def _sha_full(p):
+    h = hashlib.sha256()
+    with open(p, "rb") as f:
+        for b in iter(lambda: f.read(1 << 24), b""):
+            h.update(b)
+    return h.hexdigest()
+
+
+def _rtl_shas(K):
+    out = {}
+    for root, _d, files in os.walk(os.path.join(K, "rtl")):
+        for f in files:
+            p = os.path.join(root, f)
+            out[os.path.relpath(p, K)] = _sha_full(p)
+    return out
+
+
+def _carry_check(path, db, cts_sdc, sdc):
+    """the full check with the new constraints on exactly these files -> its values; ValueError names what is missing"""
+    c = _load(path)
+    if c.get("pass") is not True:
+        raise ValueError("the check result does not say pass: true")
+    for k, v in (("db_sha256", db), ("cts_sdc_sha256", cts_sdc), ("sdc_sha256", sdc)):
+        if c.get(k) != v:
+            raise ValueError(f"the check was made on another file: {k} {str(c.get(k))[:12]} is not {v[:12]}")
+    for corner in ("tt", "ff"):
+        for k in ("setup_wns_ps", "hold_wns_ps", "setup_ends", "hold_ends"):
+            v = (c.get(corner) or {}).get(k)
+            if isinstance(v, bool) or not isinstance(v, (int, float)):
+                raise ValueError(f"the check result has no number {corner}.{k}")
+    if c["ff"]["hold_ends"] != 0:
+        raise ValueError(f"the check still has {c['ff']['hold_ends']} failing hold ends at FF")
+    if not c.get("port_groups") or not c.get("logs"):
+        raise ValueError("the check result needs port_groups and logs")
+    for x in c["logs"]:
+        if _sha_full(x["path"]) != x["sha256"]:
+            raise ValueError(f"the check's log {x['path']} has another content")
+    return {k: c[k] for k in ("tt", "ff")}
+
+
+def _carry_state(K):
+    """({stage file: sha256} of synth .. cts, {kit input: sha256}), read from disk"""
+    bases = glob.glob(os.path.join(K, "run", "results", "asap7", "*", "base"))
+    if len(bases) != 1:
+        raise ValueError(f"{len(bases)} ORFS results dirs")
+    stages = {n: _sha_full(os.path.join(bases[0], n)) for s in STEPS[:IDX["cts"] + 1] for n in STEP_OUT[s]}
+    # kit_resume.py itself is no input of any step
+    return stages, {f: _sha_full(os.path.join(K, f)) for f in input_files(K)[0] if f != "kit_resume.py" and not AUTO_SKIP_RE.search(f)}
+
+
+def carry_over_make(K, src, order, check):
+    """CARRY-OVER 12-25 (COORD, HEAD-REBUILD hd_lep0N): one ORDERED exception to "a changed input repeats the step".  The logic is unchanged, only constraints changed, and the
+    carried 4_cts.odb passed the full check with the new constraints.  Writes K/carry_over.json: who ordered it, the sha256 of every carried stage file and of every kit input,
+    which inputs differ from the kit the stages come from, and the check.  `auto` starts at grt only while all of it is still true."""
+    if not order or len(order.split()) < 4:
+        raise ValueError("--order must say who ordered it, when and why")
+    a, b = _rtl_shas(K), _rtl_shas(src)
+    if not a or a != b:
+        raise ValueError("the RTL of the two kits differs: " + ", ".join(sorted(f for f in set(a) | set(b) if a.get(f) != b.get(f))[:6]) if a else "the kit has no rtl/")
+    stages, inputs = _carry_state(K)
+    val = _carry_check(check, stages["4_cts.odb"], stages["4_cts.sdc"], inputs["constraint.sdc"])
+    old = {f: _sha_full(os.path.join(src, f)) if os.path.isfile(os.path.join(src, f)) else None for f in inputs}
+    gone = [f for f in input_files(src)[0] if f not in inputs and f != "kit_resume.py" and not AUTO_SKIP_RE.search(f)]
+    rec = {"schema": "opentallas.carry_over.v1", "order": order, "start": "grt", "source_kit": os.path.abspath(src), "written": time.time(), "stages": stages, "inputs": inputs,
+           "changed_inputs": sorted([f for f in inputs if inputs[f] != old[f]] + gone), "check": {"path": os.path.abspath(check), "sha256": _sha_full(check), **val}}
+    tmp = os.path.join(K, CARRY_FILE + ".tmp")
+    with open(tmp, "w") as f:
+        json.dump(rec, f, indent=1)
+    os.replace(tmp, os.path.join(K, CARRY_FILE))
+    return rec
+
+
+def carry_over_verify(K):
+    """-> the record while every named hash is still true; ValueError with the first difference otherwise"""
+    c = _load(os.path.join(K, CARRY_FILE))
+    if c.get("schema") != "opentallas.carry_over.v1" or c.get("start") != "grt" or not c.get("order"):
+        raise ValueError("not a carry-over record")
+    stages, inputs = _carry_state(K)
+    for name, want, got in (("carried stage file", c["stages"], stages), ("kit input", c["inputs"], inputs)):
+        bad = sorted(f for f in set(want) | set(got) if want.get(f) != got.get(f))
+        if bad:
+            raise ValueError(f"{name} {bad[0]} is not the one named in the record" + (f" (and {len(bad) - 1} more)" if len(bad) > 1 else ""))
+    if _sha_full(c["check"]["path"]) != c["check"]["sha256"]:
+        raise ValueError("the check result changed")
+    _carry_check(c["check"]["path"], stages["4_cts.odb"], stages["4_cts.sdc"], inputs["constraint.sdc"])
+    return c
+
+
+def carry_over_plan(K, goal):
+    """the resume plan of an ordered carry-over: start at grt; ValueError when it does not hold"""
+    if goal not in ("grt", "route", "finish"):
+        raise ValueError(f"goal {goal} lies before the global route")
+    c = carry_over_verify(K)
+    ck = checkpoint(K, None)
+    ident = ck_identity(K, ck)
+    if any(s not in ident for s in STEPS[:IDX["cts"] + 1]):
+        raise ValueError("a carried stage is not complete: " + str(next((v.get("why") for v in ck["steps"].values() if v.get("why")), "")))
+    return {"schema": SCHEMA, "auto": True, "start": "grt", "reused_steps": list(STEPS[:IDX["cts"] + 1]), "route_reuse": None, "resume_from": None,
+            "why": f"ordered carry-over ({c['order'][:160]}); changed inputs: {', '.join(c['changed_inputs'][:12])}",
+            "source": {"host": os.uname().nodename, "kit": K, "attempt": None, "attempt_dir": K, "relay": False}, "links": [], "changed": [], "applied": time.time(),
+            "applied_on": os.uname().nodename, "n_link": 0, "n_copy": 0, "bytes_link": 0, "bytes_copy": 0, "markers_dropped": [], "keep_created": False, "keep_path": None,
+            "source_checkpoint": {}, "fingerprints": None, "input_sha": {f: _sha(os.path.join(K, f)) for f in c["inputs"] if os.path.getsize(os.path.join(K, f)) <= SHA_MAX}, "ck_id": ident}
 
 
 def drop_markers(K):
@@ -1961,6 +2074,12 @@ def main(argv):
     a = sub.add_parser("rebaseline", help="record the CURRENT content sha of every input whose mtime is not newer than the end of the step that first reads it (the content baseline "
                                           "the stage-local knob check compares against); writes only K/.kit_resume_inputs.json.  Run it BEFORE appending a knob line to config.mk")
     a.add_argument("kit")
+    a = sub.add_parser("carry-over", help="ordered exception (CARRY-OVER 12-25): record that this kit starts at grt on stages carried over from --src although constraints changed; "
+                                          "refuses unless the RTL is the same and --check passed on exactly this 4_cts.odb / 4_cts.sdc / constraint.sdc")
+    a.add_argument("kit")
+    a.add_argument("--src", required=True)
+    a.add_argument("--order", required=True, help="who ordered it, when, why")
+    a.add_argument("--check", required=True, help="json: pass, db_sha256, cts_sdc_sha256, sdc_sha256, tt/ff {setup_wns_ps, hold_wns_ps, setup_ends, hold_ends}, port_groups, logs [{path, sha256}]")
     a = sub.add_parser("clean", help="drop stale .kwrs_done.* step markers (run after cp -al of a kit, before launch)")
     a.add_argument("kit")
     a = sub.add_parser("toolcheck", help="FLOW-RESUME: every signoff bundle member the kit's signoff.py declares is in the kit (copied from the run's rt "
@@ -1997,6 +2116,13 @@ def main(argv):
         if r is None:
             quarantine_stale_results(os.path.abspath(a.kit), a.goal)
         print("KW_RESUME_AUTO " + (json.dumps({"start": r["start"], "reused": r["reused_steps"] + (["route"] if r.get("route_reuse") else []), "why": r["why"]}) if r else "none (full flow: nothing past synth is reusable, or the kit has a wave resume plan; reason in K/resume_auto_none.json)"), file=sys.stderr)
+    elif a.cmd == "carry-over":
+        try:
+            c = carry_over_make(os.path.abspath(a.kit), os.path.abspath(a.src), a.order, a.check)
+        except (OSError, ValueError, KeyError, TypeError) as e:
+            print(f"CARRY_OVER REFUSED {e}", file=sys.stderr)
+            return 3
+        print("CARRY_OVER " + json.dumps({"start": "grt", "changed_inputs": c["changed_inputs"], "4_cts.odb": c["stages"]["4_cts.odb"], "check": c["check"]}))
     elif a.cmd == "rebaseline":
         K = os.path.abspath(a.kit)
         auto_plan(K, "route", why_out={})              # records the baseline as it plans; writes no resume.json, quarantines nothing
