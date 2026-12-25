@@ -1,4 +1,4 @@
-# AUTOLOOP dry list 2026-12-25 01:22 PST
+# AUTOLOOP dry list 2026-12-25 01:32 PST
 # SETUP rows 65 measured (+38 left out: setup not measured 38) | HELD-REDESIGN 62, NOT-AUTO 1, WATCH 2
 # free to take (LAUNCH + NOT-AUTO + NOADAPTER) by die: KV 0, QC 0, S81 1; held for redesign: KV 21, S81 41
 action	die	type	stage	wns	host	family	owner	why	kit
@@ -7,7 +7,7 @@ HELD-REDESIGN	S81	col_h9_r0_p3__t1__cl0cd90c0e__pv13474472	signoff	-215.1	epyc14
 HELD-REDESIGN	S81	col_h9_r0_p2__t1__cl9f71e63d__pv5752c4ff	signoff	-513.8	epyc14	s81_col	S81-C9-ROWS+FAM-S81-COL-H9R0	family s81-column under redesign (OWNER 12-03): no rebuild	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/33aebeb712/items/col_h9_r0_p2__t1__cl9f71e63d__pv5752c4ff/attempt_5/gen/col_h9_r0_p2__t1__cl9f71e63d__pv5752c4ff
 HELD-REDESIGN	KV	kv3_pc_v1__cl4ea58a5c__r8afe1e027	signoff	-626.4	epyc10	kv	KV-PC (lane silent)	family kv under redesign (OWNER 12-03): no rebuild	/srv/opentallas-scratch2/claude/KV-PVPC/rb/kv3_pc_v1__cl4ea58a5c__r8afe1e027/gen/kv3_pc_v1__cl4ea58a5c__r8afe1e027
 HELD-REDESIGN	KV	kv3_hgi_v3	signoff	-835.5	epyc9	kv	PLACE-KV (lane silent)	family kv under redesign (OWNER 12-03): no rebuild	/srv/opentallas-scratch2/claude/KV-DISPATCH/s14c/kv3_hgi_v3/kv3_hgi_v3
-HELD-REDESIGN	S81	col_h10_r0_p4__t1__pv5b623e07	route	-61.9	epyc7	s81_col	S81-OWN-COLH10+S81-ALLFIX-INT	family s81-column under redesign (OWNER 12-03): no rebuild	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/33aebeb712/private/COL-FP/col_h10_r0_p4__t1__pv5b623e07_1212003559/gen/col_h10_r0_p4__t1__pv5b623e07
+HELD-REDESIGN	S81	col_h10_r0_p4__t1__pv5b623e07	route	-61.9	epyc7	s81_col	S81-OWN-COLH10+S81-ALLFIX-INT	family s81-column under redesign (OWNER 12-03): no rebuild; hub client /srv/opentallas-scratch2/claude/S81-COL-WAVE/so1/col_h10_r0_p4__t1__pv5b623e07	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/33aebeb712/private/COL-FP/col_h10_r0_p4__t1__pv5b623e07_1212003559/gen/col_h10_r0_p4__t1__pv5b623e07
 HELD-REDESIGN	S81	col_h9_r0_p3__t1__cl8ce97bcb__pvcd8810ba	route	-79.6	epyc8	s81_col	COL-CREDIT (lane silent)	family s81-column under redesign (OWNER 12-03): no rebuild	/srv/opentallas-scratch2/claude/COL-CREDIT/m9/col_h9_r0_p3__t1__cl8ce97bcb__pvcd8810ba/gen/col_h9_r0_p3__t1__cl8ce97bcb__pvcd8810ba
 HELD-REDESIGN	S81	col_h9_r0_p1__t1__pv697f40c9	route	-97.9	epyc14	s81_col	S81-C9-ROWS+FAM-S81-COL-H9R0	family s81-column under redesign (OWNER 12-03): no rebuild	/srv/opentallas-scratch2/claude/S81-COL-LANE/recu_pv697f40c9/col_h9_r0_p1__t1__pv697f40c9
 HELD-REDESIGN	S81	col_h9_r0_p3__t1__cl8ce97bcb__pvd2159f4a	route	-111.6	epyc7	s81_col	S81-C9-ROWS+FAM-S81-COL-H9R0	family s81-column under redesign (OWNER 12-03): no rebuild	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/33aebeb712/private/COL-FP/col_h9_r0_p3__t1__cl8ce97bcb__pvd2159f4a_1210182307/gen/col_h9_r0_p3__t1__cl8ce97bcb__pvd2159f4a
