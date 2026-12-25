@@ -83864,3 +83864,13 @@ intel3: ok
 - 2026-12-25 04:00 PST DIED [S81-LEAF] ot-run oth-ubuntu-3909013-1798199998 on renewed-glider: rc=125 after 12 s, ended 12:00:04, log /srv/opentallas-scratch2/claude/S81-LEAF-PATHS/facts/out/ot_s81sl_leaf__t57.log, cmd: --mem 14 --threads 1 --hosts epyc9 --strict-host --dir /srv/opentallas-scratch2/claude/S81-LEAF-PATHS/facts/out -- docker run --rm --name lp | class=NO-PATTERN cause=OT-RUN-EVIDENCE ./ot_s81sl_leaf__t57.log: Run 'docker run --help' for more information; job log tail: ./ot_s81sl_leaf__t57.log: ot-run: -> epyc9 ./ot_s81sl_leaf__t57.log: ot-run: rt pinned for this unit: OT_TOOLSTALE_RT=/srv/opentallas-scratch2/claude/rt/b84349620413 (current; TOOLSTALE reference for the whole run) ./ot_s81sl_leaf__t57.log:
 - 2026-12-25 04:00 PST DISK-WARN epyc14 /srv/opentallas-scratch2: only 144 GB free (warning steps 150/100/75 GB, alert floor 50 GB) (cron disk_rate.py; read-only)
 - 2026-12-25 04:01 PST SMELL [SMELL-WATCH -> COORD; cc COORD] 1 kit-class(es): kv3_bb_pc_WS_3__2 4_1_cts [CTS] epyc8: post-CTS hold -107 ps (< -50); render render-skipped: DO_NOT_COUNT arm: /srv/opentallas-scratch2/claude/KV-BRIDGE/c1_pc_WS_3__2/DO_NOT_COUNT. Early trigger (OWNER 04:1x): start the visual review and the structural root-cause fix now; the kits keep running and are NOT cancelled unless one also meets the unsignable-and-over-3-h rule. Evidence lanes/SMELL.tsv.
+- 2026-12-25 04:01 PST FLEET HOSTS TABLE 2026-12-25 04:01 PST (thread cap = the per-host cap ot-fairshare enforces, shown in FAIRSHARE-STATUS; load vs hw threads):
+  host | MemAvail GB / total | scratch2 free GB | load1 / hw threads | job threads / fairshare cap | alert
+  epyc7 | 314 / 1007 | 187 | 139.18 / 96 | ? / ? | -
+  epyc8 | 337 / 1007 | 118 | 124.25 / 96 | ? / ? | -
+  epyc9 | 212 / 1007 | 208 | 226.49 / 96 | ? / ? | -
+  epyc10 | 253 / 1007 | 180 | 163.84 / 96 | ? / ? | -
+  epyc13 | 370 / 1007 | 116 | 129.95 / 96 | ? / ? | -
+  epyc14 | 296 / 1007 | 138 | 216.47 / 96 | ? / ? | -
+  intel3 | 229 / 1007 | 141 | 134.00 / 112 | ? / ? | -
+  intel2 | 233 / 1007 | 230 | 137.64 / 112 | ? / ? | -
