@@ -107783,3 +107783,4 @@ intel3: ok
 - OPS-LANE 02:52 PST trend: intel3 scratch2 92632 MB.
 - 2026-12-25 02:52 PST DISK-WARN epyc13 /srv/opentallas-scratch2: only 141 GB free (warning steps 150/100/75 GB, alert floor 50 GB) (cron disk_rate.py; read-only)
 - 2026-12-25 02:53 PST FLEET hourly rt/current promotion: 732a668c294d -> b7dcf89eb675 (rc 4); lanes that asked: STACK-TOOLS (9b4e183fc539), TOOL-CHECKS, KV-AREA-HUB
+- OPS-LANE 02:53 PST trend: epyc10 scratch2 173904 MB (floor 50 GB), epyc14 scratch2 209992 MB (floor 150 GB).
