@@ -85455,3 +85455,14 @@ intel3: ok
 - 2026-12-25 10:22 PST DISK-CANARY ALERT (FLEET-FIX, epyc7 watch): epyc13 256 MB dsync median of three samples = 75.960536306 s (samples 194.595643313,75.960536306,69.555468547, io PSI avg10/avg60 23.95 24.16) at 18:17Z (limit 20 s): big starts wait on epyc13 until it is under 20 s; no job stopped.
 - 2026-12-25 10:22 PST DIED [C1X-A] ot-run oth-ubuntu-2810489-1798222673 on civil-redfish: rc=102 after 306 s, ended 18:22:54, log /srv/opentallas-scratch2/claude/C1X-A/rehearse/t28n4/r1_ot_s81sl_leaf__t21/reh.log, cmd: --mem 40 --threads 4 --hosts epyc10 --strict-host --dir /srv/opentallas-scratch2/claude/C1X-A/rehearse/t28n4/r1_ot_s81sl_leaf__t21 -- env RT | class=DESIGN-FAIL cause=OT-RUN-EVIDENCE ./reh.log: bind: REFUSED by the release check (1 finding(s); OT_PLAN_GATE_PRE=warn does not li | evidence=./reh.log: bind: plan_gate_pre LIST PRE-INPUT-STOP 2 missing-input finding(s) above; the slow classes were not run (fix the tree: re-fork or copy the missing files, then re-run; OT_PRE_INPUT_STOP=0 runs them anyway) ./reh.log: bind: plan_gate_pre LIST PRE-TIME 142 s: SCHEMA 124s, INPUT 10s, PENDING-
 - 2026-12-25 10:22 PST FLEET-FIX DISKWATCH epyc9 /srv/opentallas-scratch2 free 59 GB (< 60). Biggest writers (10 s): none above 1 MB/s
+- 2026-12-25 10:23 PST FLEET-FIX HOST TABLE 18:23Z (from ot-run --status; read before submitting: existing lane folders only on DRAINING hosts; no kits/binds/routes on intel2 until its scratch2 > 200 GB)
+  | host | admits memory | waiters | scratch2 | new folders |
+  |---|---|---|---|---|
+  | intel2 | 84 GB | 0 | 125 GB free | new job folders REFUSED (DRAINING) |
+  | epyc7 | 183 GB | 0 | 146 GB free | new job folders REFUSED (DRAINING) |
+  | epyc8 | 632 GB | 0 | 70 GB free | new job folders REFUSED (DRAINING) |
+  | epyc9 | 372 GB | 0 | 58 GB free | new job folders REFUSED (DRAINING) |
+  | epyc10 | 396 GB | 0 | 88 GB free | new job folders REFUSED (DRAINING) |
+  | epyc13 | 15 GB | 0 | 170 GB free | new folders ok |
+  | epyc14 | 397 GB | 0 | 72 GB free | new job folders REFUSED (DRAINING) |
+  | intel3 | 263 GB | 0 | 118 GB free | new job folders REFUSED (DRAINING) |
