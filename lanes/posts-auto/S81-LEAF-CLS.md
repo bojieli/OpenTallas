@@ -1,0 +1,1 @@
+- 2026-12-24 19:38 PST DONE [S81-LEAF-CLS] ot-run oth-ubuntu-718751-1798169333 on renewed-glider: rc=0 after 563 s, ended 03:38:12, log /srv/opentallas-scratch2/claude/S81-LEAF-CLS/ot_s81sl_leaf__t71__4fe7675d95f6/lo.out, cmd: --hosts epyc9 --strict-host --dir /srv/opentallas-scratch2/claude/S81-LEAF-CLS/ot_s81sl_leaf__t71__4fe7675d95f6 --mem 48 --threads 8 -- env 
