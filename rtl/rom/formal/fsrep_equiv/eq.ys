@@ -1,0 +1,7 @@
+read_verilog -sv rep_en_reg.v miter.v
+hierarchy -top miter
+setattr -mod -unset keep_hierarchy *
+proc
+flatten
+opt_clean
+sat -tempinduct -prove ok 1 -set-init-zero -verify -seq 1 -show-ports

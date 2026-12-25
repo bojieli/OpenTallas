@@ -184,7 +184,7 @@ def test_materialize_keeps_committed_module_across_landing_pad_rename(tmp_path, 
     monkeypatch.setitem(sys.modules,'reset_tree',N(for_type=lambda P,t:tree,leaf_tap=lambda P,t:3))
     planned=source.replace('.rst_n(rst_n)','.rst_n(rst_n_t10)').replace('    wire [7:0] x_q;','    wire rst_n_t10;\n    wire [7:0] x_q;')
     out=tmp_path/'bind';out.mkdir();frame=out/'t.sv';frame.write_text(planned)
-    binder=N(types={'t':dict(hard_cores=[hc])},base=str(tmp_path),extra_lib=[],wavefront_plan=lambda:{})
+    binder=N(types={'t':dict(hard_cores=[hc])},base=str(tmp_path),extra_lib=[],plan={},wavefront_plan=lambda:{})
     products=G.materialize(binder,'t',frame)
     assert [p.name for p in products]==['qfd_qc_su_lane_w_l0.sv']
     assert G._code(products[0].read_text())==G._code(reference)
@@ -215,7 +215,7 @@ def _sync_vehicle(tmp_path, monkeypatch, reference_synced, plan_value):
     tree=dict(core_resets=[dict(inst='u_lane0',tap=10)],relays=[dict(q='rst_n_t10',depth=4),dict(q='rst_n_t3',depth=4)])
     monkeypatch.setitem(sys.modules,'reset_tree',N(for_type=lambda P,t:tree,leaf_tap=lambda P,t:3))
     out=tmp_path/'bind';out.mkdir();frame=out/'t.sv';frame.write_text(source)
-    return N(types={'t':dict(hard_cores=[hc])},base=str(tmp_path),extra_lib=[],wavefront_plan=lambda:{}),frame
+    return N(types={'t':dict(hard_cores=[hc])},base=str(tmp_path),extra_lib=[],plan={},wavefront_plan=lambda:{}),frame
 
 
 @pytest.mark.parametrize('synced',[True,False])

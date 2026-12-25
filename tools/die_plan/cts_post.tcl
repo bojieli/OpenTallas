@@ -78,6 +78,10 @@ ot_pg_connect_all cts_post
 ot_pg_require_bound cts_post
 # FWDCLK-1: stop the kit here when a forwarded clock output lost its driver in CTS (generated per kit by gen_phys).
 if {[file exists [file join $cp_dir landing_export_check.tcl]]} { uplevel #0 [list source [file join $cp_dir landing_export_check.tcl]] }
+# CLOCK-INPUT-CHECK 12-25: a cell that lost an input in CTS, or a register without a clock, stops the kit here (clock_input_check.tcl)
+if {[file exists [file join $cp_dir clock_input_check.tcl]]} {
+  uplevel #0 [list source [file join $cp_dir clock_input_check.tcl]]
+} else { puts "OT_CLOCK_INPUT WARN: clock_input_check.tcl is not in the kit, lost clock sinks are not checked" }
 # CLAND-FCLK-SLEW 12-03 (begin check): any hard-macro forwarded-clock pin over the slew limit stops the kit (OT_CLAND_FCLK_SLEW_FAIL)
 if {[file exists [file join $cp_dir cland_fclk_slew.tcl]]} {
   uplevel #0 [list source [file join $cp_dir cland_fclk_slew.tcl]]

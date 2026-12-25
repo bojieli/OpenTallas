@@ -513,10 +513,11 @@ class Capacity(unittest.TestCase):
         self.assertEqual(KW.capacity(c, "qwen_kvsys", {"items": {}}, s, launched_now=6), 5)   # LAUNCH-ALL-1116: no per-tick cap
 
     def test_no_host_admits(self):
-        s = {"epyc2": {"admit": 10, "run": 1}, "localhost": {"admit": 47, "run": 1}}
+        need = int(KW.opt(cfg(), "qwen_kvsys", "place_mem_gb"))                    # the built-in PLACE default moved 48 -> 64 GB: the test follows the real value
+        s = {"epyc2": {"admit": 10, "run": 1}, "localhost": {"admit": need - 1, "run": 1}}
         self.assertEqual(KW.capacity(cfg(), "qwen_kvsys", {"items": {}}, s), 0)
         self.assertEqual(KW.capacity(cfg(), "qwen_kvsys", {"items": {}}, {}), 0)  # ot-run status unavailable
-        s["localhost"]["admit"] = 48                                              # intel2 = hub = localhost
+        s["localhost"]["admit"] = need                                            # intel2 = hub = localhost
         self.assertGreater(KW.capacity(cfg(), "qwen_kvsys", {"items": {}}, s, hub="intel2"), 0)
 
 

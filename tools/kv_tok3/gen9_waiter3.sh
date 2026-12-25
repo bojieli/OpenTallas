@@ -8,7 +8,7 @@ set -u
 L=/home/ubuntu/artifacts/kv-tok3-1019
 P=$L/pickup3
 B=/srv/opentallas-scratch/claude/qwen-kvsys
-HOSTS="ot-epyc5 ot-epyc6 ot-epyc4 ot-epyc7 ot-epyc8"
+HOSTS="ot-epyc7 ot-epyc8"
 exec >> "$L/gen9_waiter3.log" 2>&1
 echo "$(date -Is) waiter3 start pid $$"
 for ((i=0;i<144;i++)); do

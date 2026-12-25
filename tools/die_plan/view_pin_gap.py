@@ -72,20 +72,21 @@ def lef_pins(path):
     return rows
 
 
-def pair_gap(a, b, rule, layer=None):
+def pair_gap(a, b, rule, layer=None, wide=False):
     """(gap_um, kind, minimum_um) of two rects (x0,y0,x1,y1) in um; rule = (x_min, y_min) um (arithmetic of pin_gap_rules in nm).
-    With the default rule of a technology layer the technology is applied in full (wide wires 72 nm, corner spacing): same as pinfix."""
+    With the default rule of a technology layer the technology is applied in full (wide wires 72 nm side by side, corner spacing): same as pinfix.
+    wide=True: the rules_wide verdict (72 nm for a wide wire tip to tip too; only with the default rule of a technology layer)."""
     nm = lambda r: tuple(round(c * 1000) for c in r)
     if layer in PR.LEF_TECH and tuple(rule) == DEFAULT_RULES[layer]:
-        g, kind, m = PR.pair_gap_nm(nm(a), nm(b), layer)
+        g, kind, m = (PR.pair_gap_wide_nm if wide else PR.pair_gap_nm)(nm(a), nm(b), layer)
         return g / 1000.0, kind, m / 1000.0
     g, kind, m = PR.pair_gap_nm(nm(a), nm(b), "L", {"L": (round(rule[0] * 1000), round(rule[1] * 1000))})
     return g / 1000.0, kind, m / 1000.0
 
 
-def check(rows, rules):
+def check(rows, rules, wide=False):
     """pairs of different pins on one layer closer than the layer's directional minimum:
-    [(pinA, pinB, layer, gap, rectA, rectB, kind, min)].  rules: {layer: (x_min, y_min)} or {layer: m}"""
+    [(pinA, pinB, layer, gap, rectA, rectB, kind, min)].  rules: {layer: (x_min, y_min)} or {layer: m}.  wide=True: the rules_wide verdict (see pair_gap)"""
     out = []
     by = collections.defaultdict(list)
     for p, L, x0, y0, x1, y1 in rows:
@@ -102,7 +103,7 @@ def check(rows, rules):
                     break          # sorted by x0: every later rect is at least m right of a's right edge only if x0 grows, so a is done
                 if a[4] == b[4]:
                     continue
-                g, kind, mn = pair_gap(a[:4], b[:4], r, L)
+                g, kind, mn = pair_gap(a[:4], b[:4], r, L, wide)
                 if g < mn - 1e-9:
                     out.append((a[4], b[4], L, round(g, 4), [round(c, 4) for c in a[:4]], [round(c, 4) for c in b[:4]], kind, mn))
     return out
@@ -149,7 +150,8 @@ def main(argv=None):
     ap.add_argument("--min", action="append", default=[], help="LAYER=um or LAYER=x_um,y_um")
     ap.add_argument("--out")
     ap.add_argument("--types", default="")
-    ap.add_argument("--strict", action="store_true", help="GUARD mode: exit 1 when any pair is found (a kit/view gate calls this)")
+    ap.add_argument("--strict", action="store_true", help="GUARD mode: exit 1 when any pair is found under the DECK minimum (a kit/view gate calls this)")
+    ap.add_argument("--strict-wide", action="store_true", help="COUNT mode: exit 1 when any pair is found under the rules_wide minimum (72 nm for a wide wire tip to tip too)")
     a = ap.parse_args(argv)
     try:
         rules = build_rules(a.tech, a.min)
@@ -159,7 +161,7 @@ def main(argv=None):
         have = {t for t, _ in view_files(a.views, set())}
         if want - have:
             raise InputError(f"--types names no view: {sorted(want - have)}")
-        found, n = [], 0
+        found, wide_found, n = [], [], 0
         for t, f in view_files(a.views, want):
             try:
                 rows = lef_pins(f)
@@ -171,17 +173,26 @@ def main(argv=None):
                 raise InputError(f"{f}: signal pins on metal layer(s) {missing} that have no gap rule (add --min LAYER=x_um,y_um): refusing a silent pass")
             found += [dict(type=t, pin_a=p, pin_b=q, layer=L, gap_um=g, rect_a=ra, rect_b=rb, kind=k, min_um=mn)
                       for p, q, L, g, ra, rb, k, mn in check(rows, rules)]
+            deck = {(x[0], x[1], x[2], tuple(x[4]), tuple(x[5])) for x in check(rows, rules)}
+            wide_found += [dict(type=t, pin_a=p, pin_b=q, layer=L, gap_um=g, rect_a=ra, rect_b=rb, kind=k, min_um=mn,
+                                also_deck=(p, q, L, tuple(ra), tuple(rb)) in deck)
+                           for p, q, L, g, ra, rb, k, mn in check(rows, rules, wide=True)]
         if n == 0:
             raise InputError(f"{a.views}: no view (.lef) found")
     except InputError as e:
         print("view_pin_gap: STOP:", e, file=sys.stderr)
         return 2
-    rec = dict(schema="ot_view_pin_gap/2", report_only=True, rules_um={k: list(v) for k, v in rules.items()}, views=n,
-               pairs=len(found), types=len({x["type"] for x in found}), detail=found)
+    # rules_wide (COORD 12-24: PIN-GAP's rules_wide scan decides pin gaps for the count): a SEPARATE verdict, stricter than the deck (stack13.lydrc has
+    # no 72 nm rule); `pairs` / `detail` stay the deck verdict, `rules_wide` is the one the count gate reads (it contains every deck pair, also_deck true)
+    wide = dict(decides_count=True, pairs=len(wide_found), types=len({x["type"] for x in wide_found}), only_wide=sum(1 for x in wide_found if not x["also_deck"]),
+                detail=wide_found)
+    rec = dict(schema="ot_view_pin_gap/3", report_only=True, rules_um={k: list(v) for k, v in rules.items()}, views=n,
+               pairs=len(found), types=len({x["type"] for x in found}), detail=found, rules_wide=wide)
     if a.out:
         json.dump(rec, open(a.out, "w"), indent=1)
     print(f"view_pin_gap: {n} views, {len(found)} different-pin pairs under the layer minimum in {rec['types']} types (REPORT ONLY)")
-    return 1 if (a.strict and found) else 0
+    print(f"view_pin_gap: rules_wide (72 nm for wide wires tip to tip too, the COUNT verdict): {wide['pairs']} pairs in {wide['types']} types, {wide['only_wide']} of them only under rules_wide")
+    return 1 if ((a.strict and found) or (a.strict_wide and wide_found)) else 0
 
 
 if __name__ == "__main__":

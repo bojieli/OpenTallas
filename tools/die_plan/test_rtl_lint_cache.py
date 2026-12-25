@@ -323,3 +323,30 @@ def test_include_after_a_comment_is_keyed(env):
     assert env.lint()['lint_cache']['status'] == 'STORED'
     (env.kit / 'rtl' / 'inc.svh').write_text('`define X 2\n')
     assert env.lint()['lint_cache']['status'] == 'STORED' and env.runs() == 2
+
+
+def test_the_lint_receipt_carries_the_yosys_peak_memory(env):
+    """LINT-JOIN 12-24: the lint now shares the flow container's --memory cap; its peak is recorded and printed"""
+    rec = env.lint()
+    assert isinstance(rec['yosys_peak_rss_mb'], int) and rec['yosys_peak_rss_mb'] >= 0
+
+
+def test_reuse_prints_one_line_with_key_and_record_path(env, capsys):
+    key = env.lint()['lint_cache']['key']
+    assert 'LINT-REUSED' not in capsys.readouterr().out
+    env.lint()
+    lines = [ln for ln in capsys.readouterr().out.splitlines() if ln.startswith('LINT-REUSED')]
+    assert lines == [f'LINT-REUSED {key[:12]} {env.cache / key[:2] / key}']
+
+
+def test_fail_record_is_not_reused_and_a_fail_run_is_not_stored(env):
+    env.rc.write_text('1')
+    assert env.lint()['lint_cache']['reason'] == 'FAIL is never cached' and not list(env.cache.rglob('entry.json'))
+    env.rc.write_text('0')
+    key = env.lint()['lint_cache']['key']
+    f = env.cache / key[:2] / key / 'entry.json'
+    meta = json.loads(f.read_text())
+    meta['rc'] = 1                                   # a FAIL record in the cache
+    f.write_text(json.dumps(meta))
+    runs = env.runs()
+    assert env.lint()['lint_cache']['status'] == 'STORED' and env.runs() == runs + 1

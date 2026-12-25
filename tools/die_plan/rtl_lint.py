@@ -321,6 +321,58 @@ def _kit_sources(kit):
     return out
 
 
+def rtl_hash(kit):
+    """GEN-LINT-JOIN 12-24: identity of the RTL a lint judged = sha256 over config.mk (defines, params, VERILOG_FILES list) and the bytes of every VERILOG_FILES source.
+    Computed the same on the host and inside the container (names are the container paths of the config).  Includes of the sources are not walked."""
+    kit = Path(kit)
+    files = {}
+    for s in config(kit).get('VERILOG_FILES', []):
+        p = Path(s)
+        if not p.is_file() and s.startswith('/work/'):
+            p = kit / s[len('/work/'):]
+        files[s] = _sha_file(p)
+    return hashlib.sha256(json.dumps(dict(config=_sha_file(kit / 'config.mk'), files=dict(sorted(files.items()))), sort_keys=True).encode()).hexdigest()
+
+
+GEN_LINT_DEAD_S = 600            # a running gen_lint whose heartbeat is older than this is dead (it beats every 30 s)
+GEN_LINT_QUEUE_MAX_S = 4 * 3600  # a gen_lint still queued (no memory admission) after this long is given up
+
+
+def gen_lint_state(kit, expect=None, now=None):
+    """GEN-LINT-JOIN 12-24: the verdict run_kit's join reads.  -> (code, text): 0 PASS for exactly this RTL hash, 2 PENDING (the detached lint is alive), 1 FAIL
+    (verdict FAIL, no verdict and no pending marker, a verdict for other RTL or without a hash, a dead / over-queued lint, unreadable)."""
+    kit = Path(kit)
+    now = time.time() if now is None else now
+    try:
+        h = expect or rtl_hash(kit)
+    except Exception as error:                      # noqa: BLE001 -- an RTL hash that cannot be computed is no PASS
+        return 1, f'RTL hash not computable: {error}'
+    try:
+        gl = kit / 'gen_lint.json'
+        if gl.is_file():
+            rec = json.loads(gl.read_text())
+            if rec.get('verdict') != 'PASS':
+                return 1, f"gen_lint verdict {rec.get('verdict')}"
+            if not rec.get('rtl_hash'):
+                return 1, 'gen_lint.json carries no rtl_hash: not a verdict for this kit RTL'
+            if rec['rtl_hash'] != h:
+                return 1, f"gen_lint.json judged other RTL ({rec['rtl_hash'][:12]} != {h[:12]})"
+            return 0, 'PASS ' + h[:12]
+        pf = kit / 'LINT_PENDING'
+        if not pf.is_file():
+            return 1, 'no gen_lint.json and no LINT_PENDING'
+        p = json.loads(pf.read_text())
+        if p.get('rtl_hash') != h:
+            return 1, 'LINT_PENDING names other RTL'
+        age = now - float(p.get('beat') or 0)
+        if p.get('state') == 'running':
+            return (1, f'gen_lint died: no heartbeat for {age:.0f} s') if age > GEN_LINT_DEAD_S else (2, 'PENDING running')
+        age = now - float(p.get('marked') or 0)
+        return (1, f'gen_lint never started: queued {age:.0f} s') if age > GEN_LINT_QUEUE_MAX_S else (2, 'PENDING queued')
+    except (OSError, ValueError, TypeError, AttributeError) as error:
+        return 1, f'gen_lint state unreadable: {error}'
+
+
 PLATFORM_LIB_GLOB = '/OpenROAD-flow-scripts/flow/platforms/asap7/lib/NLDM/asap7sc7p5t_*_RVT_TT_nldm_*.lib*'
 # KIT-WAVE-8 10-31: an attribute prefix '(* keep *) HB4xp67_ASAP7_75t_R u_hb (...)' (ot_hgi_seq ot_hdly) is an RTL
 # platform-cell instance too; without it the HB4 (SIMPLE lib) was never read and HBM d44o hnx_rp3lp3h_n failed GEN_LINT.
@@ -433,7 +485,7 @@ def _kit_path(kit, name, mount='/work'):
     return Path(name)
 
 
-def cache_key(kit, ys_text, yosys, mount='/work'):
+def cache_key(kit, ys_text, yosys, mount='/work', exe_sha256=None):
     """-> (key hex, key document).  Raises Uncacheable when any input cannot be read or the script is not fully understood."""
     files, writes, incdirs = {}, [], []
     queue = []                           # (name, scan): scan = read it for `include / $readmem references
@@ -486,12 +538,15 @@ def cache_key(kit, ys_text, yosys, mount='/work'):
                 if not hits:
                     raise Uncacheable(f'{name}: include/readmem {ref} not found')
                 queue += [(h, nested) for h in hits]
-    exe = shutil.which(yosys)
-    if not exe:
-        raise Uncacheable(f'yosys binary {yosys} not found')
-    exe = os.path.realpath(exe)
+    if exe_sha256:                       # yosys runs in a container (gen_lint): the caller names the image id
+        exe_sha = exe_sha256
+    else:
+        exe = shutil.which(yosys)
+        if not exe:
+            raise Uncacheable(f'yosys binary {yosys} not found')
+        exe_sha = _sha_file(os.path.realpath(exe))
     doc = dict(schema=CACHE_SCHEMA, script_sha256=hashlib.sha256(ys_text.encode()).hexdigest(),
-               lint_py_sha256=_sha_file(Path(__file__).resolve()), yosys_sha256=_sha_file(exe),
+               lint_py_sha256=_sha_file(Path(__file__).resolve()), yosys_sha256=exe_sha,
                yosys_argv=['-q', '-s', '<script>'], cwd=cwd, files=dict(sorted(files.items())), writes=sorted(writes))
     return hashlib.sha256(json.dumps(doc, sort_keys=True).encode()).hexdigest(), doc
 
@@ -501,12 +556,12 @@ def _cache_dir():
     return Path(v) if v else None
 
 
-def _cache_lookup(root, key, doc):
+def _cache_lookup(root, key, doc, schema=CACHE_SCHEMA):
     """-> (entry dir, entry.json sha, log text) of a valid entry, else None.  Anything unreadable, truncated or different is a miss."""
     entry = root / key[:2] / key
     try:
         meta = json.loads((entry / 'entry.json').read_text())
-        if meta.get('schema') != CACHE_SCHEMA or meta.get('key') != key or meta.get('key_doc') != doc or meta.get('rc') != 0:
+        if meta.get('schema') != schema or meta.get('key') != key or meta.get('key_doc') != doc or meta.get('rc') != 0:
             return None
         log = (entry / 'log.txt').read_bytes()
         if hashlib.sha256(log).hexdigest() != meta.get('log_sha256') or len(log) != meta.get('log_bytes'):
@@ -523,7 +578,7 @@ def _cache_lookup(root, key, doc):
         return None
 
 
-def _cache_store(root, key, doc, kit, log, mount='/work'):
+def _cache_store(root, key, doc, kit, log, mount='/work', schema=CACHE_SCHEMA):
     """store a PASS; -> entry dir or None (never raises: the cache must not fail a lint)."""
     try:
         entry = root / key[:2] / key
@@ -540,7 +595,7 @@ def _cache_store(root, key, doc, kit, log, mount='/work'):
         raw = log.encode()
         (tmp / 'log.txt').write_bytes(raw)
         (tmp / 'entry.json').write_text(json.dumps(dict(
-            schema=CACHE_SCHEMA, key=key, key_doc=doc, rc=0, log_sha256=hashlib.sha256(raw).hexdigest(), log_bytes=len(raw),
+            schema=schema, key=key, key_doc=doc, rc=0, log_sha256=hashlib.sha256(raw).hexdigest(), log_bytes=len(raw),
             outputs=outputs, created=time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime()), source_kit=str(kit)), indent=1) + '\n')
         if entry.exists():      # an invalid entry is set aside, never deleted
             entry.rename(entry.with_name(f'{key}.invalid-{time.time_ns()}'))
@@ -566,10 +621,18 @@ def yosys_step(kit, ys, yosys, receipt):
                 for name in doc['writes']:
                     shutil.copyfile(entry / 'out' / name, kit / name)
                 host = os.environ.get('OT_RTL_LINT_CACHE_HOST') or str(root)
+                print(f"LINT-REUSED {key[:12]} {Path(host) / key[:2] / key}", flush=True)   # GATE-REUSE 12-24: one line, key + record path
                 receipt['lint_cache'] = dict(status='REUSED', key=key, reused_from=str(Path(host) / key[:2] / key),
                                              entry_sha256=entry_sha, source_kit=json.loads((entry / 'entry.json').read_text()).get('source_kit'))
                 return 0, log
     result = subprocess.run([yosys, '-q', '-s', str(ys)], text=True, stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
+    try:                              # LINT-JOIN 12-24 (PR-REVIEW-4 on #1075): the lint's memory is added to the flow's inside one container cap -> say what it was
+        import resource
+        peak = round(resource.getrusage(resource.RUSAGE_CHILDREN).ru_maxrss / 1024)
+        receipt['yosys_peak_rss_mb'] = peak
+        print(f'RTL_LINT yosys peak RSS {peak} MB (add this to the unit --mem when OT_LINT_JOIN=grt runs it beside the flow)', flush=True)
+    except (ImportError, OSError):
+        pass
     if root is not None and key is not None:
         stored = _cache_store(root, key, doc, kit, result.stdout) if result.returncode == 0 else None
         receipt['lint_cache'] = dict(status='STORED' if stored else 'RUN', key=key,
@@ -695,8 +758,18 @@ if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('kit', type=Path, nargs='?')
     parser.add_argument('--yosys', default='yosys')
+    parser.add_argument('--gen-lint-state', action='store_true', help='GEN-LINT-JOIN: print PASS/PENDING/FAIL for the kit, exit 0/2/1')
+    parser.add_argument('--expect', help='the RTL hash the verdict must carry')
+    parser.add_argument('--rtl-hash', action='store_true', help='print the RTL hash of the kit (GEN-LINT-JOIN)')
     parser.add_argument('--scan', nargs='+', metavar='SRC', help='only report YC1/YC2 cast forms in these sources')
     args = parser.parse_args()
+    if args.gen_lint_state:
+        code, text = gen_lint_state(args.kit.resolve(), args.expect)
+        print(('PASS' if code == 0 else 'PENDING' if code == 2 else 'FAIL') + ' ' + text)
+        raise SystemExit(code)
+    if args.rtl_hash:
+        print(rtl_hash(args.kit.resolve()))
+        raise SystemExit(0)
     if args.scan:
         hits = yosys_cast_scan(args.scan)
         for p, hs in sorted(hits.items()):

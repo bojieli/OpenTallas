@@ -84,6 +84,17 @@ proc ot_eco_detailed_route {args} {
   }
   set snap [ot_edg_fixed_snapshot]
   puts "OT_ECO_DRT guard: [dict size $snap] FIXED-wired nets snapshotted, droute_end_iter $end"
+  if {[dict size $snap] == 0 && [info exists ::env(OT_HEI_FREEZE_UNRELATED)] && $::env(OT_HEI_FREEZE_UNRELATED) eq "1" && ![info exists ::env(OT_ECO_DRT_ALLOW_EMPTY_FREEZE)]} {
+    set routed 0
+    foreach net [[ord::get_db_block] getNets] {
+      if {[$net isSpecial]} continue
+      set w [$net getWire]
+      if {$w ne "NULL" && $w ne ""} { incr routed }
+    }
+    if {$routed > 0} {
+      error "OT_ECO_DRT FAIL: the freeze is on (OT_HEI_FREEZE_UNRELATED=1) but 0 FIXED-wired nets exist on a routed database ($routed nets with wire): the route would re-route the whole block; stop (set OT_ECO_DRT_ALLOW_EMPTY_FREEZE=1 only to diagnose)"
+    }
+  }
   ot_edg_pad begin
   uplevel 1 [list detailed_route -droute_end_iter $end {*}$args]
   ot_edg_pad end

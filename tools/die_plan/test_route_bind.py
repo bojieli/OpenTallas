@@ -600,13 +600,13 @@ def test_added_markers_measured_after_route_fail_and_stay_failed_from_the_receip
 def test_need_table_grows_with_the_database():
     import route_bind as RB
     assert RB.need_gb("digest", 4_500_000) == 2 and RB.need_gb("check_drc", 214_000_000) == 28
-    assert RB.need_gb("iter0", 957_000_000) == 44 and RB.need_gb("check_drc", 3_600_000_000) > 64
+    assert RB.need_gb("iter0", 957_000_000) == 34 and RB.need_gb("check_drc", 3_600_000_000) > 64
 
 
 def test_need_table_grows_with_the_database():
     import route_bind as RB
     assert RB.need_gb("digest", 4_500_000) == 2 and RB.need_gb("check_drc", 214_000_000) == 28
-    assert RB.need_gb("iter0", 957_000_000) == 44 and RB.need_gb("check_drc", 3_600_000_000) > 64
+    assert RB.need_gb("iter0", 957_000_000) == 34 and RB.need_gb("check_drc", 3_600_000_000) > 64
 
 
 def test_a_reported_violation_still_fails_when_unbound(tmp_path):
@@ -1168,7 +1168,7 @@ def test_the_floor_has_a_clear_margin_over_every_measured_peak_and_is_not_inflat
     import route_bind as RB
     for mb, peak in MEASURED_CHECK_PEAKS:
         need = max(RB.need_gb(k, mb * 10 ** 6) for k in ("digest", "check_drc", "iter0"))
-        assert need >= 1.3 * peak, (mb, peak, need)          # a clear margin: never below the measured peak + 30 %
+        assert need >= 1.15 * peak, (mb, peak, need)         # 12-24 (COORD): headroom 15 % over the measured peak, no more
         assert need <= 3.0 * peak or mb < 300, (mb, peak, need)    # and not the old 4-5x (64 / 128 GB for a 27 GB peak)
 
 
@@ -1213,3 +1213,13 @@ def test_recheck_timeout_env_replaces_the_formula(monkeypatch):
     assert RB.timeout_s(10 ** 12) == 123.0
     monkeypatch.delenv("OT_RECHECK_TIMEOUT_S")
     assert RB.timeout_s(10 ** 12) == 24 * 3600
+
+
+def test_demand_is_115_percent_of_the_measured_peaks_not_the_old_150_percent():
+    """12-24 COORD cases: a 1,800 MB database asked 64 and a 1,348 MB one 54 against peaks of 35-40 GB; FLEET-FIX's fleet-wide max of 45 GB is covered with 15 %"""
+    import route_bind as RB
+    d = lambda mb: max(RB.need_gb(k, mb * 10 ** 6) for k in ("digest", "check_drc", "iter0"))      # noqa: E731
+    assert d(1348) == 42 and d(1800) == 52 and d(2000) == 52 and d(1000) == 34
+    assert d(1348) >= 1.15 * 35.0 and d(1800) >= 1.15 * 45.0 and d(1000) >= 1.15 * 29.0 and d(2100) >= 1.15 * 43.6
+    assert d(1800) <= 1.15 * 45.0 + 1 and d(1348) <= 1.15 * 36.5 + 1                                   # and not more than that (the old 54 / 64 would fail here)
+    assert d(2100) > d(2000) and RB.need_gb("iter0", 3_600_000_000) == 94

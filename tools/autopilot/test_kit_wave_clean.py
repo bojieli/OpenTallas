@@ -1,4 +1,5 @@
 """KIT-WAVE-2: after the placed kit is back on the gen host, the PLACE-host and hub relay copies are removed"""
+import contextlib
 import json
 import re
 import tempfile
@@ -12,17 +13,29 @@ import kit_wave as KW
 REAL_HOLDER = KW.hold_generation_directory
 
 
-def fake_run_factory(calls, fail_stage=None):
+def fake_run_factory(calls, fail_stage=None, sha_missing=False, odb=None, odb_rc=(), run_rc=0):
+    odb = odb or {}
     def fake(argv, capture_output=True, text=True, timeout=None, **_kw):
         s = " ".join(argv)
         calls.append(s)
         out, rc = "", 0
-        if "KW_GEOM_TOOLS_OK" in s:
+        if "mkdir /w/.kit_claim" in s:
+            out = "KW_CLAIMED\n"
+        elif "KW_GEOM_TOOLS_OK" in s:
             out = re.search(r"KW_GEOM_TOOLS_OK [0-9a-f]{16}", s).group(0) + "\n"
         elif "stack13_postgen.py" in s:
             out = "STACK13_POSTGEN PRESENT /w/gen/T: stack13_kit.json present\n"
         elif "run_kit.sh" in s:
-            out = "ot-run: RAN on epyc2 (unit oth-1): exit 0\n"
+            out = f"ot-run: RAN on epyc2 (unit oth-1): exit {run_rc}\n"
+            rc = run_rc
+        elif "sha256sum" in s and "3_place.odb" in s:
+            host = next((x for x in ("epyc2", "intel1") if f" {x} " in f" {s} " and s.split()[0] == "ssh"), "hub")
+            if host in odb_rc:
+                rc = 255                                   # ssh error / timeout on this host
+            elif not (sha_missing and host == "intel1"):          # the copy on the gen host is missing when asked to
+                sha, size = odb.get(host, ("b" * 64, 1 << 20))
+                if sha:
+                    out = f"{sha}  /w/gen/T/run/results/asap7/x/base/3_place.odb\nSIZE {size} /w/gen/T/run/results/asap7/x/base/3_place.odb\n"
         elif "3_place.odb" in s:
             out = "/w/gen/T/run/results/asap7/x/base/3_place.odb\nNumber of cells: 1000\n"
         elif "geom_check.sh" in s:
@@ -44,27 +57,91 @@ def spec(d, gen_host="intel1"):
 
 
 class Clean(unittest.TestCase):
-    def go(self, fail_stage=None, gen_host="intel1"):
+    def go(self, fail_stage=None, gen_host="intel1", sha_missing=False, odb=None, odb_rc=(), clean="1", run_rc=0):
         calls = []
+        old_env = KW.os.environ.get("OT_KW_CLEAN")
+        if clean is None:
+            KW.os.environ.pop("OT_KW_CLEAN", None)
+        else:
+            KW.os.environ["OT_KW_CLEAN"] = clean       # the clean step is opt-in (COORD 12-24); the tests below that look at it ask for it
         real = KW.subprocess.run
-        KW.subprocess.run = fake_run_factory(calls, fail_stage)
+        KW.subprocess.run = fake_run_factory(calls, fail_stage, sha_missing, odb, odb_rc, run_rc)
+        holder, KW.hold_generation_directory = KW.hold_generation_directory, lambda *_: contextlib.nullcontext(SimpleNamespace(poll=lambda: None))
         sleep, KW.time.sleep = KW.time.sleep, lambda _s: None      # the fake kit has no render: after_place would wait 2 x 60 s for it
         try:
             with tempfile.TemporaryDirectory() as d:
                 KW.run_item(spec(d, gen_host))
+                rj = Path(d) / "result.json"
+                self.result = json.loads(rj.read_text()) if rj.exists() else {}
         finally:
             KW.subprocess.run = real
+            KW.hold_generation_directory = holder
             KW.time.sleep = sleep
+            if old_env is None:
+                KW.os.environ.pop("OT_KW_CLEAN", None)
+            else:
+                KW.os.environ["OT_KW_CLEAN"] = old_env
         return calls
 
     def test_place_and_hub_copies_removed_after_push(self):
         calls = self.go()
         rm = [c for c in calls if "rm -rf /w/gen" in c and "mkdir" not in c]
         self.assertTrue(any(c.startswith("ssh") and " epyc2 " in f" {c} " for c in rm))
-        self.assertTrue(any(c.startswith("bash -c rm -rf /w/gen") for c in rm))
+        self.assertTrue(any(c.startswith("bash -c if [ -s /w/.kit_claim/owner ]") and c.endswith("rm -rf /w/gen") for c in rm))      # hub relay copy (claim-guarded)
         self.assertFalse(any("intel1" in c for c in rm))                     # never the gen host copy
         i_push = next(i for i, c in enumerate(calls) if "rsync" in c and "intel1:" in c and "/w/gen/ intel1" in c)
         self.assertTrue(all(calls.index(c) > i_push for c in rm))
+
+    def test_no_clean_when_the_odb_did_not_arrive_with_the_same_sha(self):
+        """kv3_pv_v3 R2e_v8 12-24: pull and push rc 0, the odb never reached the gen host, clean removed the only copy"""
+        calls = self.go(sha_missing=True)
+        self.assertTrue([c for c in calls if "sha256sum" in c and "3_place.odb" in c])                  # the proof ran ...
+        self.assertFalse([c for c in calls if "rm -rf /w/gen" in c and "mkdir" not in c])                   # ... and nothing was removed
+
+    def cleaned(self, calls):
+        return [c for c in calls if "rm -rf /w/gen" in c and "mkdir" not in c]
+
+    def test_no_clean_when_the_two_hosts_answer_differently(self):
+        """a verdict that compared the gen host with itself would pass: the hosts answer different sha / size, so it goes red"""
+        good = ("b" * 64, 1 << 20)
+        for odb in ({"intel1": ("c" * 64, 1 << 20)}, {"intel1": (good[0], (1 << 20) + 1)}, {"epyc2": ("c" * 64, 1 << 20)}):
+            calls = self.go(odb=odb)
+            self.assertFalse(self.cleaned(calls), odb)
+            self.assertTrue(self.result.get("copyback_missing"), (odb, self.result))
+
+    def test_no_clean_for_an_empty_or_tiny_odb_on_both_hosts(self):
+        for size in (0, 100):
+            calls = self.go(odb={"epyc2": ("e" * 64, size), "intel1": ("e" * 64, size)})
+            self.assertFalse(self.cleaned(calls), size)
+            self.assertIn("size", self.result.get("copyback_missing", ""))
+
+    def test_no_clean_when_the_proof_ssh_fails(self):
+        for host in ("epyc2", "intel1"):
+            calls = self.go(odb_rc=(host,))
+            self.assertFalse(self.cleaned(calls), host)
+            self.assertIn("ssh error", self.result.get("copyback_missing", ""))
+
+    def test_clean_records_no_copyback_missing(self):
+        self.go()
+        self.assertFalse(self.result.get("copyback_missing"))
+
+    def test_missing_gen_copy_records_copyback_missing(self):
+        self.go(sha_missing=True)
+        self.assertIn("missing", self.result.get("copyback_missing", ""))
+
+    def test_copyback_verdict_needs_the_same_sha_for_every_odb(self):
+        a, b = "a" * 64, "b" * 64
+        p = "/w/gen/T/run/results/asap7/x/base/3_place.odb"
+        m = 1 << 20
+        j = lambda h, n, q=p: f"{h}  {q}\nSIZE {n} {q}\n"
+        self.assertEqual(KW.copyback_verdict(j(a, m), j(a, m)), "")
+        self.assertIn("missing", KW.copyback_verdict(j(a, m), ""))
+        self.assertIn("different", KW.copyback_verdict(j(a, m), j(b, m)))
+        self.assertIn("no 3_place.odb", KW.copyback_verdict("", j(a, m)))
+        self.assertIn("different", KW.copyback_verdict(j(a, m) + j(b, m, p + "2/3_place.odb"), j(a, m)))
+        self.assertIn("sizes differ", KW.copyback_verdict(j(a, m), j(a, m + 1)))
+        self.assertIn("too small", KW.copyback_verdict(j(a, 0), j(a, 0)))
+        self.assertIn("too small", KW.copyback_verdict(f"{a}  {p}\n", f"{a}  {p}\n"))     # no size line = unproven
 
     def test_no_clean_when_push_fails(self):
         calls = self.go(fail_stage="/w/gen/ intel1:")
@@ -119,7 +196,9 @@ def test_generation_holder_survives_mkdir_and_releases_after_failure(tmp_path, m
     def fake_run(argv, **kwargs):
         command = " ".join(argv)
         if command.startswith("bash -c mkdir -p "):
-            work.mkdir()
+            work.mkdir(exist_ok=True)
+            if "echo KW_CLAIMED" in command:                                                # the claim command: its verdict (the fake runs no shell)
+                return SimpleNamespace(returncode=0, stdout="KW_CLAIMED\n", stderr="")
         elif "probe-active-generation-holder" in command:
             holder = observed[0]
             assert holder.poll() is None
@@ -137,3 +216,67 @@ def test_generation_holder_survives_mkdir_and_releases_after_failure(tmp_path, m
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class CleanIsOptInAndSuccessOnly(Clean):
+    def removed(self, calls):
+        return [c for c in calls if "rm -rf /w/gen" in c and "mkdir" not in c and "epyc2" in c]
+
+    def test_default_nothing_is_removed_even_after_a_good_place(self):
+        calls = self.go(clean=None)
+        self.assertEqual(self.removed(calls), [])
+        self.assertTrue(any("rsync" in c for c in calls))              # the copy back itself still happens
+
+    def test_a_failing_place_stage_leaves_gen_and_the_odb_even_when_the_copies_look_equal(self):
+        """19:56Z launch_sc8 on epyc10: place rc != 0, 3_place.odb (an earlier one) equal on both hosts, clean_epyc10 removed the only complete copy"""
+        calls = self.go(clean="1", run_rc=1)
+        self.assertEqual(self.removed(calls), [])
+        self.assertFalse([c for c in calls if c.startswith("ssh") and "rm -rf" in c and "/run/results" in c])
+        calls = self.go(clean=None, run_rc=1)
+        self.assertEqual(self.removed(calls), [])
+
+    def test_opt_in_and_success_still_cleans_after_the_proof(self):
+        self.assertTrue(self.removed(self.go(clean="1", run_rc=0)))
+        self.assertEqual(self.removed(self.go(clean="0", run_rc=0)), [])      # only the value 1 opts in
+
+    def test_clean_after_place_decides_on_the_flag_then_the_return_code(self):
+        self.assertIn("OT_KW_CLEAN", KW.clean_after_place(0, {}))
+        self.assertIn("rc 1", KW.clean_after_place(1, {"OT_KW_CLEAN": "1"}))
+        self.assertIn("rc 143", KW.clean_after_place(143, {"OT_KW_CLEAN": "1"}))
+        self.assertEqual(KW.clean_after_place(0, {"OT_KW_CLEAN": "1"}), "")
+
+    def test_the_probe_of_the_placed_kit_runs_before_any_clean_and_a_failed_probe_cleans_nothing(self):
+        """QC-IDLE-5 19:56Z: clean_epyc10 / clean_intel2 ran, then place_probe looked into the deleted tree: KW_PLACE_NO_ODB, KW_FAIL place"""
+        calls = self.go(clean="1")
+        probe = next(i for i, c in enumerate(calls) if "ls /w/gen/T/run/results/asap7/*/base/3_place.odb" in c)
+        rms = [i for i, c in enumerate(calls) if "rm -rf /w/gen" in c and "mkdir" not in c]
+        self.assertTrue(rms and probe < min(rms))
+
+    def test_a_probe_that_finds_no_odb_leaves_every_copy(self):
+        """the copies prove equal (sha), the probe still finds no 3_place.odb on any named host: nothing is removed"""
+        calls = []
+        real = KW.subprocess.run
+        base = fake_run_factory(calls)
+
+        def no_odb_probe(argv, **kw):
+            r = base(argv, **kw)
+            if "ls /w/gen/T/run/results/asap7/*/base/3_place.odb" in " ".join(argv):
+                r.stdout = ""
+            return r
+        KW.subprocess.run = no_odb_probe
+        KW.os.environ["OT_KW_CLEAN"] = "1"
+        holder, KW.hold_generation_directory = KW.hold_generation_directory, lambda *_: contextlib.nullcontext(SimpleNamespace(poll=lambda: None))
+        sleep, KW.time.sleep = KW.time.sleep, lambda _s: None
+        try:
+            with tempfile.TemporaryDirectory() as d:
+                KW.run_item(spec(d))
+        finally:
+            KW.subprocess.run = real
+            KW.hold_generation_directory = holder
+            KW.time.sleep = sleep
+            KW.os.environ.pop("OT_KW_CLEAN", None)
+        self.assertEqual([c for c in calls if "rm -rf /w/gen" in c and "mkdir" not in c], [])
+
+    def test_the_recovery_note_is_not_part_of_the_failure_text(self):
+        src = (Path(__file__).with_name("kit_wave.py")).read_text()
+        self.assertIn('if "OT_POSTPLACE_RECOVERY" not in ln', src)

@@ -117,3 +117,29 @@ def test_a_bus_named_by_its_base_in_the_context_is_the_buses_bits_in_the_databas
     assert r["verdict"] == "PASS"
     r = run(tmp_path, ports=dict(clock_ports=["ck", "fclk_in_cmd_ei[0]"], inputs=["a", "b"], outputs=["q"]), clock_ports=["ck", "fclk_in_other"])
     assert r["verdict"] == "FAIL" and "fclk_in_other" in r["errors"][0]
+
+
+@pytest.mark.parametrize("ports, ctx", [
+    (dict(clock_ports=["ck", "f[0]"], inputs=["a", "b[0]", "b[1]"], outputs=["q"]), dict(clock_ports=["ck", "f"], inputs=["a", "b"])),     # buses by their base
+    (dict(DB, inputs=["a", "b", "c"]), {})])                                                                                         # part of the ports
+def test_verify_accepts_every_context_the_lint_accepts(tmp_path, calls, ports, ctx):
+    r = run(tmp_path, ports=ports, **ctx)
+    assert r["verdict"] == "PASS" and r["lint_ports_sha256"] != r["ports_sha256"] and r["n_foreign_ports"] == 0
+    assert signoff.verify_lint_block(dict(checks=dict(sdc_lint=r))) == []
+    for bad in (dict(r, n_foreign_ports=2), {k: v for k, v in r.items() if k != "n_foreign_ports"}):
+        assert any("n_foreign_ports" in w for w in signoff.verify_lint_block(dict(checks=dict(sdc_lint=bad))))
+
+
+def test_verify_sees_a_context_file_changed_after_the_lint(tmp_path, calls):
+    rec = good_block(tmp_path)
+    ctx = tmp_path / "sdc_lint.json"
+    ctx.write_text(json.dumps(dict(CTX, outputs=["z"])))
+    assert any("lint context now at" in w for w in signoff.verify_lint_block(rec))
+    ctx.write_text("[1]")
+    assert any("unreadable" in w for w in signoff.verify_lint_block(rec))
+    ctx.unlink()
+    assert signoff.verify_lint_block(rec) == []
+
+
+def test_ports_digest_ignores_order_and_repeats():
+    assert signoff.ports_digest(dict(DB, inputs=["b", "a", "b"])) == signoff.ports_digest(DB)

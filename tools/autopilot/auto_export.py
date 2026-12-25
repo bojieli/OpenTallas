@@ -55,6 +55,27 @@ SPOOL_ASIDE_AFTER_S = 600                                                       
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "fleet"))
 from not_record import NOT_RECORD   # canary / test runs: never a sign-off of record (one shared predicate with ot_delete_guard)
 DIES = ('s81_head', 's81', 'qwen_compute', 'qwen_kvsys', 'hbm')
+# TOOLFIX 12-24 (COORD): the short die names the lanes type (`enqueue --die QC`) are aliases of the plan dies (physical/die_plan/<die>/), resolved at ENQUEUE
+# time; the drain used to refuse such a record silently ("would be a NEW unit QC/...").  Case-insensitive.
+DIE_ALIASES = {'qc': 'qwen_compute', 'compute': 'qwen_compute', 'head': 's81_head', 'hd': 's81_head', 's81head': 's81_head',
+               'kv': 'qwen_kvsys', 'kvsys': 'qwen_kvsys', 's81': 's81', 'hbm': 'hbm'}
+
+
+class UnknownDie(ValueError):
+    pass
+
+
+def canon_die(name):
+    """-> the plan die for a die name or alias (None/'' -> None); UnknownDie (a ValueError) naming the accepted names otherwise"""
+    if not name:
+        return None
+    if name in DIES:
+        return name
+    d = DIE_ALIASES.get(str(name).strip().lower())
+    if d:
+        return d
+    raise UnknownDie('unknown die %r: accepted plan dies %s; aliases %s' % (
+        name, ', '.join(DIES), ', '.join('%s=%s' % (k.upper() if len(k) < 5 else k, v) for k, v in sorted(DIE_ALIASES.items()))))
 WINDOW_H = float(os.environ.get('OT_AUTO_EXPORT_WINDOW_H', 72))
 SCAN_H = float(os.environ.get('OT_AUTO_EXPORT_SCAN_H', 6))
 LANE = 'AUTO-EXPORT'
@@ -431,6 +452,18 @@ def record_of(so):
         return {}
 
 
+def plan_errors_defect(so):
+    """PLAN-SCOPE 12-24 (COORD): a kit generated with OT_PLAN_VALIDATE_SCOPE=type carries DO_NOT_COUNT_PLAN_ERRORS (the die plan has port-geometry errors that were set
+    aside for the trial).  -> the marker path when it lies beside the sign-off, in its parent or in the parent's parent (the kit dir); else ''.  Never lifted, not
+    even for a counted record: nothing generated on a plan with set-aside errors is exported for count."""
+    sod = os.path.dirname(os.path.realpath(so))
+    for d in (sod, os.path.dirname(sod), os.path.dirname(os.path.dirname(sod))):
+        p = os.path.join(d, "DO_NOT_COUNT_PLAN_ERRORS")
+        if os.path.isfile(p):
+            return p
+    return ""
+
+
 def marker_defect(so, lift=None, rec=None):
     """OWNER 12-03: a DO_NOT_COUNT marker or a diagnostic receipt beside a sign-off no longer blocks by being there.  -> the marker text when it
     names a real defect (known defect, unpowered / open supply, power rail, proven LEC difference, short) or a canary copy; else ''.
@@ -745,10 +778,13 @@ def enqueue(signoff, rec=None, die=None, element=None, kind=None, spool=None, su
     """spool one R-MINIMAL SIGNED record; -> spool path or None (not R-MINIMAL PASS / disabled)."""
     if os.environ.get('OT_AUTO_EXPORT', '1') == '0':
         return None
+    die = canon_die(die or os.environ.get('OT_EXPORT_DIE') or None)      # an unknown die raises UnknownDie HERE (the enqueue CLI exits 2), never a silent refusal in the drain
     signoff = os.path.realpath(signoff)
     raw = open(signoff, 'rb').read()
     rec = rec if rec is not None else json.loads(raw)
     if marker_defect(signoff, rec=rec):        # the lift is judged on the same record that is spooled
+        return None
+    if plan_errors_defect(signoff):
         return None
     if not (r_minimal_pass(rec) or metadata_only_pass(rec) or routed_tier_pass(rec, receipt_ok=True)):
         return None
@@ -759,7 +795,7 @@ def enqueue(signoff, rec=None, die=None, element=None, kind=None, spool=None, su
     os.makedirs(spool, exist_ok=True)
     row = dict(schema='opentallas.auto_export.spool.v1', signoff=signoff, record=sha, host=socket.gethostname(),
                name=rec.get('name'), generated=rec.get('generated'), queued=time.strftime('%Y-%m-%dT%H:%M:%S%z'),
-               die=die or os.environ.get('OT_EXPORT_DIE') or None,
+               die=die,
                element=element or os.environ.get('OT_EXPORT_ELEMENT') or None,
                kind=kind or os.environ.get('OT_EXPORT_KIND') or None)
     if supersede_die:                         # WRONG-DIE-SUPERSEDE 12-14: only the explicit flag adds the field (spool schema unchanged otherwise)
@@ -904,6 +940,8 @@ def unit(so, hint=None, counted=False, scan_hold=False):
     # record's own numbers (OWNER 11-29: routed + viewable + passing timing; verdict string / probe-through / port hold / LEC are metadata).
     # scan_hold=True: the caller is a host scan that found the record by itself (mode scan, mode stage1), so a lane's OT_AUTO_EXPORT=0 marker holds it.
     # Opt-in: the spool (the lane enqueued it), the counted list (the counter credits it) and the evidence backfill (already exported) never pass it.
+    if plan_errors_defect(so):          # PLAN-SCOPE 12-24: also for a counted record
+        return dict(signoff=so, err="plan errors were set aside for this kit (DO_NOT_COUNT_PLAN_ERRORS): " + plan_errors_defect(so))
     if not counted and marker_defect(so):
         return dict(signoff=so, err="marker names a defect / canary: " + marker_defect(so))
     try:
@@ -1446,7 +1484,7 @@ PROBE_STRICT_LINE = 'KIT_BINDING_STRICT = False   # TOOLFIX-E: replaced by the h
 PROBE_LIFT_LINE = 'CODEX_LIFT = {}   # EXPORT-NOW 12-15: replaced by the hub lift rows in probe_script()\nCODEX_LIFT_HUB = False\n'
 PROBE = PROBE.replace('#METADATA_ONLY_PASS#', inspect.getsource(timing_masked) + inspect.getsource(metadata_only_pass) + inspect.getsource(routed_tier_check) + inspect.getsource(routed_tier_pass)
                       + inspect.getsource(CL) + PROBE_LIFT_LINE + PROBE_STRICT_LINE + inspect.getsource(write_host_lift) + inspect.getsource(codex_lift_rows) + inspect.getsource(record_of)
-                      + inspect.getsource(marker_defect), 1)
+                      + inspect.getsource(marker_defect) + inspect.getsource(plan_errors_defect), 1)
 
 
 _PROBE_SCRIPT = [0.0, None]
@@ -1919,6 +1957,7 @@ def export_agi_meta(u):
         bad = [f for f, s_ in want.items() if got.get(f) != s_]
         if bad:
             return 'sha mismatch on AGIdock: %s' % bad[:5]
+    agi_zst_libs(part, dest, u['shas'], [f for _, f in core])      # TOOLFIX 12-24: the metadata copy stores a view .lib as .lib.zst like the rtx stream path (plain sha re-checked; readers: agi_sha_check, archive_gate VIEW_EXT, stage2_restore fetch)
     soft_bad = []                      # best effort: an edited binding file (changed since the hub hashed it) is listed, never refused
     for _, f in binding:
         r_ = agi('cd %s && sha256sum %s' % (shlex.quote(part), shlex.quote(f)), timeout=600)
@@ -1982,6 +2021,17 @@ SCAN_PROBE_S = [3 * 3600]     # a timer drain lowers it to its wall limit
 SPOOL_PROBE_S = int(os.environ.get('OT_SPOOL_PROBE_S', '420'))
 
 
+def alias_spool_die(u):
+    """a record spooled before enqueue resolved aliases (hint die 'QC'): resolved here; an unknown die becomes a LOGGED err (pick() names it on every tick), the record stays spooled"""
+    h = u.get('hint') or {}
+    if h.get('die'):
+        try:
+            u['hint'] = dict(h, die=canon_die(h['die']))
+        except UnknownDie as e:
+            u['err'] = str(e)
+    return u
+
+
 def collect(hosts, scan, spool=True):
     """-> candidate units (dicts) from spools (+ scans), all hosts in parallel."""
     import concurrent.futures as cf
@@ -1990,7 +2040,7 @@ def collect(hosts, scan, spool=True):
         out = []
         try:
             for u in (probe(h, 'spool', {}, timeout=SPOOL_PROBE_S) if spool else ()):
-                out.append(dict(u, host=h, via='spool'))
+                out.append(alias_spool_die(dict(u, host=h, via='spool')))
             if scan:
                 for u in probe(h, 'scan', dict(hours=WINDOW_H, roots=ROOTS), timeout=SCAN_PROBE_S[0]):
                     out.append(dict(u, host=h, via='scan'))
@@ -2214,6 +2264,14 @@ def spool_triage(L, cands, now=None, rows=None):
         elif prev.get('state') in ('done', 'skip', 'agi', 'meta') and superseded_records(L, u, prev.get('odb_sha'), rows):
             prev = {}                                  # a SIGNED record of an ODB archived with a not-SIGNED record: kept for the export
         if prev.get('state') in ('done', 'skip'):
+            # TOOLFIX 12-24 (COORD): "the database is already exported" is not "this record is stored".  A SIGNED record the INDEX does not name (no row has it in
+            # the record column) is never deleted silently: it is set aside with the reason (spool/failed/<file>.reason) so the lane / the ingest can still act on it.
+            rec = u.get('record')
+            if rows is not None and isinstance(rec, str) and not any(r[3] == rec for r in rows) and not any(
+                    isinstance(x, dict) and x.get('record') == rec and x.get('state') in ('done', 'meta', 'agi') for x in L['units'].values()):
+                aside.setdefault(h, []).append((f, 'record %s is not in the INDEX although its database is (ledger %s); not dropped as "already exported": %s' % (
+                    rec[:16], prev.get('state'), so)))
+                continue
             drop.setdefault(h, []).append(f)
             continue
         if u.get('spool_age_s', 0) < SPOOL_RETRY_AGE_S:
@@ -3533,6 +3591,41 @@ def make_room():
         say('signed_compress failed: %r' % e)
 
 
+SCAN_CACHE = 'scan_candidates.json'
+SCAN_TIMEOUT_S = float(os.environ.get('OT_SCAN_PROBE_S', 3600))     # the scan is off the drain's path: a slow host gets this long (900 s, the drain's wall, lost its whole answer every round)
+
+
+def scan_pass(a):
+    """TOOLFIX 12-24: the host scan alone.  Takes scan.lock (never drain.lock: a scan cannot delay the spool drain), writes the candidates atomically to
+    STATE/scan_candidates.json and touches neither the ledger nor the spools.  Exit 0 also when a host timed out (logged; its candidates come with the next scan)."""
+    os.makedirs(STATE, exist_ok=True)
+    lk = open(os.path.join(STATE, 'scan.lock'), 'w')
+    try:
+        fcntl.flock(lk, fcntl.LOCK_EX | fcntl.LOCK_NB)
+    except OSError:
+        say('another scan holds the lock')
+        return 0
+    SCAN_PROBE_S[0] = SCAN_TIMEOUT_S
+    t0 = time.time()
+    units = collect(a.hosts.split(',') if a.hosts else HOSTS, True, False)
+    tmp = os.path.join(STATE, SCAN_CACHE + '.tmp%d' % os.getpid())
+    with open(tmp, 'w') as f:
+        json.dump(dict(at=t0, units=units), f)
+    os.replace(tmp, os.path.join(STATE, SCAN_CACHE))
+    say('scan: %d candidates in %.0f s' % (len(units), time.time() - t0))
+    return 0
+
+
+def read_scan_cache():
+    """-> (at, units) of the last finished scan, or (None, [])"""
+    try:
+        with open(os.path.join(STATE, SCAN_CACHE)) as f:
+            c = json.load(f)
+        return float(c['at']), [dict(u, via='scan') for u in c['units']]
+    except (OSError, ValueError, KeyError, TypeError):
+        return None, []
+
+
 def drain(a):
     os.makedirs(STATE, exist_ok=True)
     lk = open(os.path.join(STATE, 'drain.lock'), 'w')
@@ -3546,6 +3639,7 @@ def drain(a):
     rows = agi_index()
     have = {r[7] for r in rows}
     hosts = a.hosts.split(',') if a.hosts else HOSTS
+    spool_only = getattr(a, 'spool_only', False)
     if not a.list_only and requeue_garbled(L, getattr(agi_index, 'garbled', set())):
         save_ledger(L)
     finish(L, have)
@@ -3555,8 +3649,8 @@ def drain(a):
         write_guard_exported(L, rows, HOSTS)
     except Exception as e:
         say('guard exported list: %s' % e)
-    try:          # ARCHIVED-BYTES 12-16: the counted-db guard's release list (verified archive bytes only)
-        if not getattr(a, 'list_only', False):
+    try:          # ARCHIVED-BYTES 12-16: the counted-db guard's release list (verified archive bytes only); not in a spool pass (slow agidock walk: `verify-archive` runs it on the scan timer)
+        if not getattr(a, 'list_only', False) and not spool_only:
             write_guard_archived(rows, HOSTS)
     except Exception as e:      # noqa: BLE001 -- the hosts' copy then ages out and the guard releases nothing
         say('guard archived list: %s' % e)
@@ -3565,11 +3659,11 @@ def drain(a):
         return 0
     # 2. collect new candidates.  FLOW-FLEET-R1 11-22: spools first, the scan in the background with the spools polled again every SPOOL_POLL_S
     # while it runs: a scan (probe timeout 3 h per host; manual `drain --scan` runs held the lock 19:15-22:0x on 11-21) never delays a fresh sign-off
-    scan = a.scan or (time.time() - L.get('last_scan', 0) > SCAN_H * 3600)
+    scan = False if spool_only else (a.scan or (time.time() - L.get('last_scan', 0) > SCAN_H * 3600))
     import threading
     scan_box, scan_done = [], threading.Event()
 
-    wall = None if a.scan else WALL_S          # an explicit --scan run keeps the long scan
+    wall = None if (a.scan and not spool_only) else WALL_S          # an explicit --scan run keeps the long scan
     SCAN_PROBE_S[0] = 3 * 3600 if wall is None else wall
 
     def over():
@@ -3825,6 +3919,17 @@ def drain(a):
         process(collect_counted(L, hosts), 'counted')   # OWNER 11-29: every counted name is exported, whatever its verdict string
     if not over():
         process(collect_routed(L, hosts), 'stage1 routed')   # STAGE1-PROFILE 12-06: every ROUTED wave kit becomes an exported record without a lane action
+    if spool_only and not over():
+        cached_at, cached = read_scan_cache()      # the separate `scan` timer's result: judged like a scan result, after every spool
+        if cached_at is not None:
+            process(cached, 'scan')
+            if not stop[0] and not a.list_only:
+                L['last_scan'] = max(L.get('last_scan', 0), cached_at)
+                try:
+                    if read_scan_cache()[0] == cached_at:        # not replaced by a newer scan meanwhile
+                        os.unlink(os.path.join(STATE, SCAN_CACHE))
+                except OSError:
+                    pass
     if scan:
         while not over() and not scan_done.wait(SPOOL_POLL_S if wall is None else max(0.01, min(SPOOL_POLL_S, t0 + wall - time.time()))):
             last_poll[0] = 0
@@ -3990,6 +4095,30 @@ def agi_zst_libs(part, final, shas, names):
     return n
 
 
+def agi_link_same_db(u, part, names):
+    """ONE-DB-ONE-COPY 12-24 (COORD): a new record of a database that is already archived (<element>__ax_<odb10>__r<record10>, or the same database under another element name) stored the
+    whole database again (sle_fw_v2 e1ddaace17: 2 x 1.92 GB).  With OT_EXPORT_DB_ZST on, a 6_final.odb/.def/.spef that another unit folder of this database already holds as .zst with
+    the hub's sha (of the PLAIN bytes, read through zstd -dc) is hard-linked into `part` instead of streamed.  Only .zst files are linked: a plain archived file stays single-link.
+    The unit keeps its own folder and INDEX row; agi_sha_check(part) reads the linked files like streamed ones.  -> names linked (nothing on any doubt: they are streamed)"""
+    odb = str(u.get('odb_sha') or '')
+    if not DB_ZST or not re.fullmatch(r'[0-9a-f]{64}', odb):
+        return []
+    got = []
+    for f in names:
+        h = (u.get('shas') or {}).get(f)
+        if f not in DB_ZST_NAMES or not re.fullmatch(r'[0-9a-f]{64}', str(h or '')):
+            continue
+        q = shlex.quote('%s/%s.zst' % (part, f))
+        cmd = ('cd %s || exit 1; for z in */*__ax_%s*/%s.zst; do case "$z" in *.partial/*) continue;; esac; [ -f "$z" ] || continue; '
+               '[ "$(zstd -dc -- "$z" 2>/dev/null | sha256sum | cut -d" " -f1)" = %s ] && ln -- "$z" %s && exit 0; done; exit 1' % (shlex.quote(AGI_ROOT), odb[:10], shlex.quote(f), h, q))
+        try:
+            if subprocess.run(AGI + [cmd], capture_output=True, text=True, timeout=3600).returncode == 0:
+                got.append(f)
+        except subprocess.TimeoutExpired:
+            subprocess.run(AGI + ['rm -f -- %s' % q], capture_output=True, timeout=300)
+    return got
+
+
 def stream_to_archive(u, k):
     """STREAMING (COORD 12-22): the unit goes build host -> (this machine, a pipe only) -> AGIdock <AGI_ROOT>/<k>.partial; every file is hashed ON ARRIVAL against the hub's sha;
     only then .partial is renamed to <AGI_ROOT>/<k>.  Nothing is written locally.  -> '' | error text (the .partial is removed: the next pass starts again).
@@ -4007,9 +4136,13 @@ def stream_to_archive(u, k):
     mk = subprocess.run(AGI + ['rm -rf %s && mkdir -p %s' % (shlex.quote(part), shlex.quote(part))], capture_output=True, text=True, timeout=120)
     if mk.returncode:
         return 'archive mkdir rc %d %s' % (mk.returncode, mk.stderr[-200:])
+    linked = agi_link_same_db(u, part, names)
+    if linked:
+        say('rtx STREAM', k, 'already archived under another record, linked:', ' '.join(linked))
     groups = collections.OrderedDict()
     for d, f in u['files']:
-        groups.setdefault(d, []).append(f)
+        if f not in linked:
+            groups.setdefault(d, []).append(f)
     err = ''
     for d, fs in groups.items():
         src = subprocess.Popen(SSH + [u['host'], host_tar(d, fs)], stdout=subprocess.PIPE, stderr=subprocess.PIPE)
@@ -4339,6 +4472,9 @@ def main(argv=None):
     d.add_argument('--hosts')
     d.add_argument('--evidence', action='store_true', help='backfill landing evidence + view packs of already exported units whose kit still exists')
     d.add_argument('--budget-s', type=float, default=2400)
+    d.add_argument('--spool-only', dest='spool_only', action='store_true', help='TOOLFIX 12-24: the spool pass alone (spools, counted, stage-1 kits; NO host scan); takes only drain.lock, never scan.lock; the scan is the `scan` subcommand on its own timer, its candidates are ingested here')
+    sc = sub.add_parser('scan', help='TOOLFIX 12-24: the 72 h host scan alone, under scan.lock only (never drain.lock): candidates go to scan_candidates.json for the next spool drain')
+    sc.add_argument('--hosts')
     r = sub.add_parser('rtx-pull')
     r.add_argument('--hub', default='intel2')
     r.add_argument('--refresh-lec-only', action='store_true', help='refresh pending evidence and skip the normal archive pull')
@@ -4366,6 +4502,11 @@ def main(argv=None):
     if a.cmd == 'view-packs':
         return view_packs(a)
     if a.cmd == 'enqueue':
+        try:
+            a.die = canon_die(a.die)
+        except UnknownDie as e:
+            print('nothing queued: %s' % e)
+            return 2
         if a.supersede_die and a.die is not None and (a.die not in DIES or a.supersede_die == a.die):
             print('--supersede-die needs --die (when given) to be a plan die (%s) different from it: nothing queued' % ', '.join(DIES))
             return 2
@@ -4374,9 +4515,23 @@ def main(argv=None):
         if a.regate_supersede and (a.supersede_die or (a.die is not None and a.die not in DIES)):
             print('--regate-supersede excludes --supersede-die and needs --die (when given) to be a plan die (%s): nothing queued' % ', '.join(DIES))
             return 2
-        p = enqueue(a.signoff, die=a.die, element=a.element, kind=a.kind, supersede_die=a.supersede_die, regate_supersede=a.regate_supersede)
+        try:
+            p = enqueue(a.signoff, die=a.die, element=a.element, kind=a.kind, supersede_die=a.supersede_die, regate_supersede=a.regate_supersede)
+        except UnknownDie as e:      # OT_EXPORT_DIE from the environment
+            print('nothing queued: %s' % e)
+            return 2
         print(p or 'not R-MINIMAL SIGNED: nothing queued')
         return 0
+    if a.cmd == 'scan':
+        return scan_pass(a)
+    if a.cmd == 'drain' and a.spool_only:
+        # EXIT CODE of the spool pass: 0 = the pass ran (also when single records failed to export: they are logged `export ... failed` / `FAIL`, stay spooled and are
+        # retried next tick); 3 = the pass itself raised (logged, nothing dropped).  Exports never gate counting; a non-zero code only marks the systemd unit failed.
+        try:
+            return drain(a)
+        except Exception as e:      # noqa: BLE001
+            say('spool drain pass failed: %r' % (e,))
+            return 3
     return drain(a) if a.cmd == 'drain' else rtx_pull(a)
 
 

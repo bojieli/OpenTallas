@@ -870,14 +870,54 @@ def test_the_derived_mark_is_m12_and_above_only_whatever_the_exception_rows_say(
 import hashlib
 
 
+def _passes(total):
+    """three passes of marker keys: p1 = 0..T-1, p2 = 0..2T-1 (T seen again), p3 = 2T..3T-1 and key 0 (seen in 1, 2 and 3)"""
+    return [list(range(total)), list(range(2 * total)), [0] + list(range(2 * total, 3 * total))]
+
+
+def _key(i):
+    return ("Corner Spacing", "M3", 1000 * i, 2000 * i, 1000 * i + 18, 2000 * i + 2)
+
+
 def _verdict(total=1196, **kw):
-    d = {"grids": [[0, 1, 0, 1]] * 3, "markers": [total, 3 * total, 2 * total], "verdicts": {"first seen in pass 1: ARTEFACT": total, "first seen in pass 2: ARTEFACT": 2 * total,
-         "first seen in pass 3: ARTEFACT": 3 * total}, "anomaly": 0, "pass1_real": 0, "pass1_undecided": 0, "pass1_real_or_undecided": []}
+    ps = _passes(total)
+    first = {}
+    for k, p in enumerate(ps, 1):
+        for i in p:
+            first.setdefault(i, k)
+    d = {"grids": [[0, 1, 0, 1]] * 3, "markers": [sum(1 for v in first.values() if v == k) for k in (1, 2, 3)], "reported_per_pass": [len(set(p)) for p in ps], "verdicts": {"first seen in pass %d: ARTEFACT" % k: sum(1 for v in first.values() if v == k) for k in (1, 2, 3)},
+         "anomaly": 0, "pass1_real": 0, "pass1_undecided": 0, "pass1_real_or_undecided": []}
     d.update(kw)
     return d
 
 
-def _edge_fixture(tmp_path, sweep_real=16, total=1196, waiver=None, sweep_rows=None, verdict=None, copy=True, copy_sha=None):
+def _write_evidence(folder, total, blocks_extra=None, drop=None, tsv_mut=None, done_mut=None):
+    """evidence/EDGE-WAIVER/<sha>/ : p<i>.rpt + p<i>.done.txt for the three passes and verdict.tsv (one row per distinct key); the optional arguments break one thing"""
+    folder.mkdir(parents=True, exist_ok=True)
+    ps = _passes(total)
+    for k, p in enumerate(ps, 1):
+        blocks = "".join("violation type: %s\n\tsrcs: net:a%d net:b\n\tbbox = (%.4f, %.4f) - (%.4f, %.4f) on Layer %s\n" % (
+            _key(i)[0], i, *(v / 1000 for v in _key(i)[2:]), _key(i)[1]) for i in p)
+        if blocks_extra and k == 2:
+            blocks += blocks_extra                                        # a second block of an existing key with other srcs: counted once by the keys
+        if not (drop and drop == ("rpt", k)):
+            (folder / ("p%d.rpt" % k)).write_text(blocks)
+        n = blocks.count("violation type:")
+        (folder / ("p%d.done.txt" % k)).write_text("rc=0 markers=%d sha=aaaa own=%d\n" % ((done_mut or {}).get(k, n), n))
+    rows, first = {}, {}
+    for k, p in enumerate(ps, 1):
+        for i in p:
+            first.setdefault(i, k)
+    hdr = "first_pass\tverdict\trule\tlayer\tbox_nm\tnm_to_lines_per_pass\treported_per_pass\tsources\n"
+    lines = []
+    for i in sorted(first):
+        pres = "".join("Y" if i in p else "-" for p in ps)
+        lines.append("%d\tARTEFACT\t%s\t%s\t%s\t0;0;0\t%s\tnet:a%d net:b\n" % (first[i], _key(i)[0], _key(i)[1], ",".join(map(str, _key(i)[2:])), pres, i))
+    lines = tsv_mut(lines) if tsv_mut else lines
+    (folder / "verdict.tsv").write_text(hdr + "".join(lines))
+
+
+def _edge_fixture(tmp_path, sweep_real=16, total=1196, waiver=None, sweep_rows=None, verdict=None, copy=True, copy_sha=None, evidence=True, **evk):
     sha = "a" * 64
     ev = tmp_path / "evidence" / "SIGNED-DRC-SWEEP2"; ev.mkdir(parents=True)
     (ev / "results.tsv").write_text("\n".join(sweep_rows if sweep_rows is not None else ["u\t%s\tOK\t%d\t%d\t2026-12-14\t1\t64\tfinal\t-" % (sha, sweep_real, total)]) + "\n")
@@ -885,6 +925,8 @@ def _edge_fixture(tmp_path, sweep_real=16, total=1196, waiver=None, sweep_rows=N
     if copy:
         (tmp_path / "evidence" / "EDGE-WAIVER").mkdir()
         (tmp_path / "evidence" / "EDGE-WAIVER" / (sha + ".json")).write_bytes(raw)
+        if evidence:
+            _write_evidence(tmp_path / "evidence" / "EDGE-WAIVER" / sha, total, **evk)
     row = dict(die="QC", unit="u", odb_sha256=sha, sweep_real=str(sweep_real), sweep_total=str(total), sweep_row="61cc00834b7b", seam_verdict="work/SEAM-REVIEW/x.json",
                seam_sha256=copy_sha or hashlib.sha256(raw).hexdigest(), artefact=str(total), real="0", undecided="0", anomaly="0", basis=M.EDGE_BASIS)
     row.update(waiver or {})
@@ -965,7 +1007,6 @@ def test_the_seam_verdict_copy_is_required_and_read(tmp_path):
                     ({"verdict": _verdict(pass1_real_or_undecided=["x"])}, "does not show"),
                     ({"verdict": _verdict(1195)}, "does not show"),                                    # first pass has 1195 markers, the sweep total is 1196
                     ({"verdict": _verdict(verdicts={"first seen in pass 1: ARTEFACT": 1196, "first seen in pass 2: REAL": 2392, "first seen in pass 3: ARTEFACT": 3588})}, "does not show"),
-                    ({"verdict": _verdict(verdicts={"first seen in pass 1: ARTEFACT": 5})}, "does not show"),    # counts do not add up to the markers
                     ({"verdict": ["not", "a", "dict"]}, "not a readable")):
         d = tmp_path / ("c%d" % abs(hash(str(kw))))
         d.mkdir()
@@ -1010,3 +1051,332 @@ def test_export_gate_stays_fail_without_a_valid_row(tmp_path):
     import export_gate as EG
     assert EG.gate(dict(drc_truth=[dict(odb_sha256=sha, real_candidates=16)]), sha, "qwen_compute", None) == "DRC-FAIL real 16"     # no table handed in
     assert EG.gate(dict(drc_truth=[dict(odb_sha256=sha, real_candidates=16)]), sha, "qwen_compute", None, waived={"b" * 64: 99}) == "DRC-FAIL real 16"   # another database's row
+
+
+# ---- COORD 12-23: the verdict rows are SET-EQUAL to the distinct markers of the per-pass reports (hd_spn: 3395 per-pass sum, 3394 distinct) ----------
+def _edge_refusal(tmp_path, name, **kw):
+    d = tmp_path / name
+    d.mkdir()
+    sha, r = _edge_fixture(d, **kw)
+    M.set_sweep(d, [r])
+    return M._EDGE_BAD[0][1] if M._EDGE_BAD else None, M._EDGE.get(sha)
+
+
+def test_a_marker_seen_in_several_passes_is_counted_once_and_passes(tmp_path):
+    why, dismissed = _edge_refusal(tmp_path, "ok")
+    assert why is None and dismissed == 16                      # key 0 is in all three passes, T keys of pass 2 are pass 1's again: per-pass sum > distinct rows
+
+
+def test_a_block_repeated_word_for_word_is_one_marker_and_one_with_other_srcs_is_refused(tmp_path):
+    """PR #1223 review: equal rule, layer and box with another net is a second violation; it must not hide behind the first"""
+    same = "violation type: Corner Spacing\n\tsrcs:  net:a0 net:b \n\tbbox = (0.0000, 0.0000) - (0.0180, 0.0020) on Layer M3\n"       # key 0 again, other whitespace
+    assert _edge_refusal(tmp_path, "dup", blocks_extra=same) == (None, 16)
+    why, dismissed = _edge_refusal(tmp_path, "other", blocks_extra=same.replace("net:a0", "net:other"))
+    assert "pass 2: marker" in why and "different texts" in why and dismissed is None
+
+
+def test_one_distinct_marker_missing_from_the_verdict_fails(tmp_path):
+    why, _ = _edge_refusal(tmp_path, "m", tsv_mut=lambda lines: lines[:-1])
+    assert "1 missing, 0 extra" in why
+
+
+def test_an_invented_verdict_row_fails(tmp_path):
+    inv = "1\tARTEFACT\tCorner Spacing\tM3\t9,9,9,9\t0;0;0\tY--\tnet:x\n"
+    why, _ = _edge_refusal(tmp_path, "i", tsv_mut=lambda lines: lines + [inv])
+    assert "0 missing, 1 extra" in why
+
+
+def test_a_missing_pass_report_or_done_file_fails(tmp_path):
+    assert "pass 2 report" in _edge_refusal(tmp_path, "r", drop=("rpt", 2))[0]
+    assert "no per-pass marker evidence" in _edge_refusal(tmp_path, "n", evidence=False)[0]
+
+
+def test_a_pass_total_that_is_not_its_rows_fails(tmp_path):
+    assert "done.txt markers=5 is not the report's" in _edge_refusal(tmp_path, "t", done_mut={1: 5})[0]
+
+
+def test_a_marker_with_two_verdicts_or_twice_in_the_rows_stops(tmp_path):
+    why, _ = _edge_refusal(tmp_path, "v", tsv_mut=lambda lines: lines + [lines[0].replace("ARTEFACT", "REAL")])
+    assert "twice with different verdicts" in why
+    why, _ = _edge_refusal(tmp_path, "w", tsv_mut=lambda lines: lines + [lines[0]])
+    assert "twice" in why and "different" not in why
+
+
+def test_a_non_artefact_row_or_wrong_first_pass_or_presence_fails(tmp_path):
+    assert "not ARTEFACT" in _edge_refusal(tmp_path, "a", tsv_mut=lambda lines: [lines[0].replace("ARTEFACT", "UNDECIDED")] + lines[1:])[0]
+    assert "first pass" in _edge_refusal(tmp_path, "b", tsv_mut=lambda lines: [lines[0].replace("1\tARTEFACT", "2\tARTEFACT", 1)] + lines[1:])[0]
+    assert "presence" in _edge_refusal(tmp_path, "c", tsv_mut=lambda lines: [lines[0].replace("YYY", "Y--")] + lines[1:])[0]
+
+
+def test_the_verdict_json_counts_must_be_the_rows_counts(tmp_path):
+    v = _verdict()
+    v["verdicts"] = dict(v["verdicts"], **{"first seen in pass 3: ARTEFACT": v["verdicts"]["first seen in pass 3: ARTEFACT"] + 1})
+    assert "first-seen counts" in _edge_refusal(tmp_path, "j", verdict=v)[0]
+    v = _verdict()
+    v["reported_per_pass"][1] += 1
+    assert "distinct markers" in _edge_refusal(tmp_path, "k", verdict=v)[0]
+
+
+def test_a_report_block_without_a_bbox_fails(tmp_path):
+    why, _ = _edge_refusal(tmp_path, "x", blocks_extra="violation type: Corner Spacing\n\tsrcs: net:q\n")
+    assert "without a bbox" in why
+
+
+def test_a_report_with_more_distinct_markers_than_the_verdict_json_says_fails(tmp_path):
+    v = _verdict()
+    v["reported_per_pass"][1] -= 1                                    # the other direction: no tolerance either way
+    assert "distinct markers" in _edge_refusal(tmp_path, "more", verdict=v)[0]
+
+
+def test_an_empty_verdict_tsv_refuses_and_does_not_raise(tmp_path):
+    d = tmp_path / "e"; d.mkdir()
+    sha, r = _edge_fixture(d)
+    (d / "evidence" / "EDGE-WAIVER" / sha / "verdict.tsv").write_text("")
+    M.set_sweep(d, [r])
+    assert "empty" in M._EDGE_BAD[0][1] and sha not in M._EDGE
+
+
+@pytest.mark.parametrize("name", ["p2.rpt", "p1.done.txt", "verdict.tsv"])
+def test_a_non_utf8_evidence_file_refuses_and_does_not_raise(tmp_path, name):
+    d = tmp_path / "u"; d.mkdir()
+    sha, r = _edge_fixture(d)
+    (d / "evidence" / "EDGE-WAIVER" / sha / name).write_bytes(b"\xff\xfe\x80 not utf-8\n")
+    M.set_sweep(d, [r])
+    assert M._EDGE_BAD and sha not in M._EDGE
+
+
+def test_a_marker_seen_in_two_passes_is_filed_under_its_first_pass_and_still_passes(tmp_path):
+    """COORD 12-24 (hd_spn be95616542fa): markers[] counts rows by FIRST pass, reported_per_pass is what each report holds; key 0 is in passes 1, 2 and 3"""
+    v = _verdict()
+    assert v["markers"][1] != v["reported_per_pass"][1] and v["reported_per_pass"][2] == v["markers"][2] + 1 and not _edge_refusal(tmp_path, "rep", verdict=v)[0]
+
+
+def test_a_verdict_without_reported_per_pass_is_computed_from_the_reports_and_rows(tmp_path):
+    v = _verdict()
+    del v["reported_per_pass"]
+    assert not _edge_refusal(tmp_path, "norpp", verdict=v)[0]
+    why = _edge_refusal(tmp_path, "norpp2", verdict=dict(v), tsv_mut=lambda ls: [l.replace("YYY", "YY-", 1) for l in ls])[0]
+    assert why and "presence strings" in why
+
+
+def test_reported_per_pass_must_be_one_int_per_pass(tmp_path):
+    for bad in ([1, 2], "x", [1196, 2392, "3"], [1196, 2392, True]):
+        v = _verdict()
+        v["reported_per_pass"] = bad
+        assert "reported_per_pass" in _edge_refusal(tmp_path, "bad%d" % len(str(bad)), verdict=v)[0], bad
+
+
+def test_a_marker_of_a_pass_report_with_no_verdict_row_is_refused(tmp_path):
+    why, _ = _edge_refusal(tmp_path, "miss", tsv_mut=lambda ls: ls[:-1])
+    assert "missing" in why and "1 missing" in why
+
+
+# ---- OWNER 12-23 question 2: strap-margin-only errors (second exact basis, evidence lanes/evidence/STRAP-MARGIN/<sha>/margin.tsv) ------------------------
+def _margin_rows(idx, over=None):
+    over = over or {}
+    rows = []
+    for i in idx:
+        k = _key(i)
+        r = dict(rule=k[0], layer=k[1], box_nm="%d,%d,%d,%d" % k[2:], net="clknet_x%d" % i, required_layer_nm="72", required_net_nm="64", required_nm="72", dist_a_nm="80",
+                 method_a="meas.py (odb shapes)", dist_b_nm="80", method_b="seam drc_passes", nearest_layer="M6", nearest_net="VDD", nearest_box_nm="6516,1453728,615756,1454016")
+        r.update(over.get(i, {}))
+        rows.append(r)
+    return rows
+
+
+def _strap_fixture(tmp_path, real=(0, 1), undec=(2,), rows=None, sha_line=True, header=None, write=True, waiver=None, tsv_label=None, vmod=None, **kw):
+    """a unit whose 1196 markers are ARTEFACT (window edge) except `real` (REAL) and `undec` (UNDECIDED), the strap-margin basis, and the margin table for them"""
+    total, sha = 1196, "a" * 64
+    labels = {i: "REAL" for i in real}
+    labels.update({i: "UNDECIDED" for i in undec})
+    v = _verdict(total)
+    first = {}
+    for k, p in enumerate(_passes(total), 1):
+        for i in p:
+            first.setdefault(i, k)
+    cnt = {}
+    for i, k in first.items():
+        key = "first seen in pass %d: %s" % (k, labels.get(i, "ARTEFACT"))
+        cnt[key] = cnt.get(key, 0) + 1
+    v.update(verdicts=cnt, pass1_real=len(real), pass1_undecided=len(undec), pass1_real_or_undecided=["x"] * (len(real) + len(undec)))
+    if vmod:
+        vmod(v)
+
+    def mut(lines):
+        out = list(lines)
+        for i, lab in labels.items():
+            out[i] = out[i].replace("\tARTEFACT\t", "\t%s\t" % (tsv_label or lab), 1)
+        return out
+    n = len(labels)
+    w = dict(basis=M.STRAP_BASIS, real=str(n), artefact=str(total - n))
+    w.update(waiver or {})
+    sha, r = _edge_fixture(tmp_path, verdict=v, waiver=w, tsv_mut=mut, **kw)
+    if write:
+        d = tmp_path / "evidence" / M.STRAP_DIR / sha
+        d.mkdir(parents=True)
+        hdr = list(header or M.STRAP_COLUMNS)
+        rr = _margin_rows(list(real) + list(undec)) if rows is None else rows
+        lines = ["# odb_sha256 %s" % (sha if sha_line is True else sha_line), "\t".join(hdr)] + ["\t".join(x.get(c, "") for c in M.STRAP_COLUMNS) if isinstance(x, dict) else x for x in rr]
+        (d / "margin.tsv").write_text("\n".join(lines) + "\n")
+    return sha, r
+
+
+def _strap_refusal(tmp_path, name, **kw):
+    d = tmp_path / name
+    d.mkdir()
+    sha, r = _strap_fixture(d, **kw)
+    M.set_sweep(d, [r])
+    return (M._EDGE_BAD[0][1] if M._EDGE_BAD else None), M._EDGE.get(sha), M.drc_state(r)
+
+
+def test_strap_margin_row_with_a_complete_table_dismisses_its_markers_in_a_mixed_unit(tmp_path):
+    why, dismissed, state = _strap_refusal(tmp_path, "ok")
+    assert why is None and dismissed == 16 and state == "proven"        # 1193 window-edge ARTEFACT markers + 2 REAL + 1 UNDECIDED, each under exactly one class
+
+
+@pytest.mark.parametrize("name,kw,expect", [
+    ("below_a", dict(rows=_margin_rows([0, 1, 2], over={1: {"dist_a_nm": "71", "dist_b_nm": "71"}})), "below the required"),
+    ("below_b_only", dict(rows=_margin_rows([0, 1, 2], over={1: {"dist_a_nm": "80", "dist_b_nm": "72"}})), "differ"),                 # one measurement short, the other fine
+    ("below_both_agree", dict(rows=_margin_rows([0, 1, 2], over={2: {"dist_a_nm": "70", "dist_b_nm": "70"}})), "below the required"),
+    ("one_short_by_1nm", dict(rows=_margin_rows([0, 1, 2], over={1: {"dist_a_nm": "71", "dist_b_nm": "72"}})), "below the required"),
+    ("unmeasured", dict(rows=_margin_rows([0, 1, 2], over={0: {"dist_a_nm": ""}})), "unmeasured"),
+    ("not_numeric", dict(rows=_margin_rows([0, 1, 2], over={0: {"dist_b_nm": "n/a"}})), "unmeasured"),
+    ("disagree", dict(rows=_margin_rows([0, 1, 2], over={1: {"dist_b_nm": "83"}})), "differ"),
+    ("same_method", dict(rows=_margin_rows([0, 1, 2], over={1: {"method_b": "meas.py (odb shapes)"}})), "two different methods"),
+    ("required_not_max", dict(rows=_margin_rows([0, 1, 2], over={1: {"required_nm": "64"}})), "is not max"),
+    ("required_all_zero", dict(rows=_margin_rows([0, 1, 2], over={1: {"required_layer_nm": "0", "required_net_nm": "0", "required_nm": "0", "dist_a_nm": "0", "dist_b_nm": "0"}})), "is not max"),
+    ("required_net_wins", dict(rows=_margin_rows([0, 1, 2], over={1: {"required_net_nm": "90", "required_nm": "90"}})), "below the required"),
+    ("no_nearest", dict(rows=_margin_rows([0, 1, 2], over={1: {"nearest_layer": ""}})), "no nearest real metal"),
+    ("marker_missing", dict(rows=_margin_rows([0, 1])), "1 missing"),
+    ("extra_marker", dict(rows=_margin_rows([0, 1, 2, 5])), "1 extra"),
+    ("duplicate", dict(rows=_margin_rows([0, 1, 2, 2])), "twice"),
+    ("other_sha", dict(sha_line="b" * 64), "does not name this database sha"),
+    ("no_table", dict(write=False), "no strap-margin table"),
+    ("bad_header", dict(header=["rule", "layer"]), "header is not"),
+    ("short_row", dict(rows=_margin_rows([0, 1, 2]) + ["rule\tlayer"]), "fields"),
+    ("artefact_called_real_without_row", dict(real=(0, 1, 7), rows=_margin_rows([0, 1, 2])), "1 missing"),
+])
+def test_strap_margin_refuses_each_condition_alone(tmp_path, name, kw, expect):
+    why, dismissed, state = _strap_refusal(tmp_path, name, **kw)
+    assert why is not None and expect in why and dismissed is None and state == "fail", (name, why)
+
+
+def test_real_markers_are_only_accepted_under_the_strap_margin_basis_and_the_row_counts_must_add_up(tmp_path):
+    assert "does not show every marker" in (_strap_refusal(tmp_path, "edge", waiver=dict(basis=M.EDGE_BASIS, real="0", artefact="1196"))[0] or "")
+    assert "must be >= 1" in _strap_refusal(tmp_path, "r0b", waiver=dict(real="0", artefact="1196"))[0]
+    assert "artefact + real 1193 is not the 1196 distinct" in _strap_refusal(tmp_path, "sum", waiver=dict(artefact="1190"))[0]
+    assert "undecided/anomaly not 0" in _strap_refusal(tmp_path, "und", waiver=dict(undecided="1"))[0]
+    assert "waiver row says real" in _strap_refusal(tmp_path, "cnt", waiver=dict(real="4", artefact="1192"))[0]
+
+
+def test_a_real_row_in_verdict_tsv_under_the_edge_basis_is_refused_even_when_the_json_says_artefact(tmp_path):
+    d = tmp_path / "e2"
+    d.mkdir()
+    sha, r = _edge_fixture(d, tsv_mut=lambda lines: [lines[0].replace("\tARTEFACT\t", "\tREAL\t", 1)] + lines[1:])
+    M.set_sweep(d, [r])
+    assert "REAL / UNDECIDED only under the strap-margin basis" in M._EDGE_BAD[0][1] and sha not in M._EDGE
+
+
+@pytest.mark.parametrize("name,vmod", [
+    ("label", lambda v: v["verdicts"].update({"first seen in pass 3: OTHER": 1})),
+    ("anomaly", lambda v: v.update(anomaly=1)),
+    ("pass1_real_too_many", lambda v: v.update(pass1_real=5)),
+])
+def test_a_strap_margin_verdict_json_must_still_show_no_anomaly_and_only_known_labels(tmp_path, name, vmod):
+    assert _strap_refusal(tmp_path, name, vmod=vmod)[0] is not None
+
+
+def test_an_edge_basis_row_is_unchanged_by_the_new_class(tmp_path):
+    why, dismissed = _edge_refusal(tmp_path, "edge_ok")
+    assert why is None and dismissed == 16
+    assert M.EDGE_BASIS != M.STRAP_BASIS and M.STRAP_BASIS == "OWNER 12-23: strap-margin-only errors dismissed"
+
+
+def test_a_strap_margin_row_goes_through_the_real_publish_path(tmp_path):
+    """test-new-classes-live (#29): publish a unit of the new class through stage1_tally.write; it is DRC proven and the report line counts it"""
+    from test_stage1_tally import _publish, item
+    sha, _ = _strap_fixture(tmp_path / "lanes")
+    src = "x:/ECTLK/q3__302.4x172.8/signoff.json"
+    rows, lanes = _publish(tmp_path, [item("mod_d", src=src, odb_sha256=sha, drc_router=0)])
+    d = [r for r in rows if r.get("odb_sha256") == sha][0]
+    assert d["stage1"] == "yes" and M._EDGE.get(sha) == 16 and M.drc_state(d) == "proven"
+    txt = (lanes / "PUBLISHED-COUNT.txt").read_text()
+    assert "1 counted unit(s) have their sweep markers dismissed" in txt and "1 of them with strap-margin markers dismissed" in txt
+
+
+def test_a_strap_margin_row_with_a_marker_repeated_in_two_passes_passes_and_a_wrong_reported_count_refuses(tmp_path):
+    """#1083's reported_per_pass rule holds under the strap-margin basis too (hd_spn: markers[] counts first-seen, reported_per_pass what each report holds)"""
+    v = _verdict()
+    assert v["markers"][1] != v["reported_per_pass"][1] and v["reported_per_pass"][2] == v["markers"][2] + 1
+    why, dismissed, state = _strap_refusal(tmp_path, "rep_ok")
+    assert why is None and dismissed == 16 and state == "proven"
+
+    def wrong(v):
+        v["reported_per_pass"] = [v["reported_per_pass"][0], v["reported_per_pass"][1], v["reported_per_pass"][2] - 1]
+    why, dismissed, _ = _strap_refusal(tmp_path, "rep_bad", vmod=wrong)
+    assert why and "reported_per_pass says" in why and dismissed is None
+
+
+# ---- WAIVER-DUP 12-25 (COUNT; slw_fe_v2__cle312294d: 1125 blocks, 1087 distinct, 38 markers printed twice, only a drc_truth row) ---------------------
+def _dup_case(tmp_path, monkeypatch, name, dup=2, raw=None, real=16, waiver=None, sweep=None, other=None, **kw):
+    """the strap fixture with the first `dup` blocks of the pass 1 report printed twice; the only count of the database is a drc_truth row (markers = raw blocks)"""
+    d = tmp_path / name
+    d.mkdir()
+    total = 1196 + dup
+    sha, r = _strap_fixture(d, sweep_rows=sweep or ["# no sweep row"], waiver=dict(dict(sweep_total=str(total)), **(waiver or {})), **kw)
+    e = d / "evidence" / "EDGE-WAIVER" / sha
+    blocks = (e / "p1.rpt").read_text().split("violation type:")
+    (e / "p1.rpt").write_text("violation type:".join(blocks + [b.replace(*other) if other else b for b in blocks[1:1 + dup]]))
+    (e / "p1.done.txt").write_text("rc=0 markers=%d\n" % total)
+    monkeypatch.setattr(M, "drc_truth_check", lambda lanes, rows: [dict(sha=sha, unit="u", real=real, real_before=real, unjudged=0, markers=total if raw is None else raw)])
+    M.set_sweep(d, [r])
+    return (M._EDGE_BAD[0][1] if M._EDGE_BAD else None), M._EDGE.get(sha), M.drc_state(r)
+
+
+def test_markers_printed_twice_with_only_a_drc_truth_row_pass(tmp_path, monkeypatch):
+    assert _dup_case(tmp_path, monkeypatch, "ok") == (None, 16, "proven")
+    assert _dup_case(tmp_path, monkeypatch, "nodup", dup=0) == (None, 16, "proven")
+
+
+@pytest.mark.parametrize("name,kw,expect", [
+    ("raw_plus_one", dict(waiver={"sweep_total": "1199"}), "own total"),
+    ("raw_minus_one", dict(waiver={"sweep_total": "1197"}), "own total"),
+    ("distinct_as_total", dict(waiver={"sweep_total": "1196"}), "own total"),
+    ("row_and_waiver_agree_on_a_wrong_raw_count", dict(raw=1199, waiver={"sweep_total": "1199"}), "is not the 1198 violation blocks"),
+    ("row_and_waiver_agree_on_the_distinct_count", dict(raw=1196, waiver={"sweep_total": "1196"}), "is not the 1198 violation blocks"),
+    ("artefact_counts_the_raw_blocks", dict(waiver={"artefact": "1195"}), "is not the 1196 distinct"),
+    ("artefact_one_short", dict(waiver={"artefact": "1192"}), "is not the 1196 distinct"),
+    ("verdict_counts_raw_blocks", dict(vmod=lambda v: v["markers"].__setitem__(0, 1198)), "1198 of 1196 distinct"),
+    ("same_box_other_net", dict(other=("net:a1 ", "net:clk ")), "different texts"),
+    ("sweep_real", dict(waiver={"sweep_real": "15"}), "not the current sweep count"),
+    ("margin_row_removed", dict(rows=_margin_rows([0, 1])), "1 missing"),
+    ("margin_71", dict(rows=_margin_rows([0, 1, 2], over={1: {"dist_a_nm": "71", "dist_b_nm": "71"}})), "below the required"),
+])
+def test_markers_printed_twice_refuse_each_wrong_number(tmp_path, monkeypatch, name, kw, expect):
+    why, dismissed, state = _dup_case(tmp_path, monkeypatch, name, **kw)
+    assert why is not None and expect in why and dismissed is None and state == "fail", (name, why)
+
+
+def test_a_sweep_rows_total_stays_valid_next_to_a_drc_truth_row(tmp_path, monkeypatch):
+    sweep = ["u\t%s\tOK\t16\t1198\t2026-12-14\t1\t64\tfinal\t-" % ("a" * 64)]
+    assert _dup_case(tmp_path, monkeypatch, "both", raw=1300, sweep=sweep) == (None, 16, "proven")      # the report has the sweep row's 1198 blocks
+
+
+def test_a_drc_truth_total_does_not_outlive_its_read(tmp_path, monkeypatch):
+    assert _dup_case(tmp_path, monkeypatch, "first")[1] == 16
+    monkeypatch.undo()
+    M._SWEEP.clear()
+    M._apply_drc_truth(tmp_path / "first")
+    assert not M._TRUTH_TOTAL
+
+
+def test_the_markers_column_of_a_real_drc_truth_row_reaches_the_waiver_check(tmp_path):
+    """no mock: DRC-TRUTH-RESULTS.tsv + result.json are read by drc_truth_rows"""
+    from test_drc_truth_results import put, result, tsv
+    sha, r = _strap_fixture(tmp_path, sweep_rows=["# no sweep row"])
+    tsv(tmp_path, put(tmp_path, "u", result(sha, real=16, before=16, markers=1196)))
+    M.set_sweep(tmp_path, [r])
+    assert not M._EDGE_BAD and M._EDGE[sha] == 16 and M.drc_state(r) == "proven" and M._TRUTH_TOTAL == {(sha, 16): 1196}
+    tsv(tmp_path, put(tmp_path, "u", result(sha, real=16, before=16, markers=1197)))
+    M.set_sweep(tmp_path, [r])
+    assert "own total" in M._EDGE_BAD[0][1] and not M._EDGE

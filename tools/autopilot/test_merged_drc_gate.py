@@ -67,7 +67,8 @@ def test_queue_pending_rows_and_holds():
     assert Q.pending([u, dict(u)], []) == [u]
     assert Q.pending([u], [["odsha000", "", "-", "s81", "x", "UNVERIFIABLE"]]) == []
     assert Q.pending([dict(u, signoff=rec(OLD, "ot_nhb_zh"))], []) == []
-    assert Q.row_of(u, {"verdict": "NA", "why": "a\tb"}, "d")[5:7] == ["PASS", "a b"]
+    assert Q.row_of(u, {"verdict": "NA", "why": "a\tb", "static": {"m": {"core_odb_sha256": "ab" * 32}}}, "d")[5:7] == ["PASS", "a b"]
+    assert Q.row_of(u, {"verdict": "NA", "why": "a\tb"}, "d")[5] == "ERROR"          # MDRC-CORE 12-24: a PASS that names no core is not written (test_merged_drc_row_names_cores.py)
     assert Q.dnc_line(u, {"verdict": "PASS"}, "d") is None
     assert Q.dnc_line(u, {"verdict": "UNVERIFIABLE"}, "d") is None
     line = Q.dnc_line(u, {"verdict": "FAIL", "why": "5 new markers"}, "d").split("\t")

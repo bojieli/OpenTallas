@@ -9,13 +9,17 @@ Readers: ot-run (refuses a job pinned only to draining hosts; drops them from a 
 place re-check, queued-wait repick, private-spec --host), auto_resign (DB host draining -> the staged any-host form).
 Rule kept from the review: a job whose --dir already holds data on that host still runs there (no rail removed; memory admission, disk floors,
 delete guard and OOM protection are untouched)."""
-import json, os, subprocess, time
+import json, os, socket, subprocess, sys, time
 
 HUB = os.environ.get("OT_HUB_NAME", "intel2")
+HUB_HOSTNAME = "tolerant-swine"      # as ot_m12_hold.HUB_HOSTNAME
+DEFAULT_KIT_WAVE_JSON = os.path.expanduser("~/coord/autopilot/kit_wave.json")
 KIT_WAVE_JSON = os.path.expanduser(os.environ.get("OT_KIT_WAVE_JSON", "~/coord/autopilot/kit_wave.json"))
 CACHE = os.path.expanduser(os.environ.get("OT_DRAIN_CACHE", "~/.cache/ot-run/drain_caps.json"))
 CACHE_S = int(os.environ.get("OT_DRAIN_CACHE_S", "60"))   # FLOW-OPS-1300 (FABLE-FLOW-1240 d): was 600 s, an undrain took up to 10 min to be seen off the hub
+CACHE_OLD_S = 900     # a cached copy older than this is not trusted alone when the hub does not answer
 _LOCAL_CAPS = (None, {})
+_SAID = set()
 REMOTE_PY = ("import json,os;c=json.load(open(os.path.expanduser('~/coord/autopilot/kit_wave.json')));"
              "print(json.dumps({'dies':{k:{'gen_host_min_free_gb':(v or {}).get('gen_host_min_free_gb') or {}} for k,v in (c.get('dies') or {}).items()},'host_drain':c.get('host_drain') or {}}))")
 
@@ -35,32 +39,51 @@ def caps_from_cfg(cfg):
     return out
 
 
-def load_caps(now=None, fetch=None):
-    """caps from the hub's kit_wave.json (read directly on the hub; elsewhere fetched by ssh and cached CACHE_S).  Unknown -> stale cache or {}."""
+def _say(text):
+    """one loud line per process and text on stderr"""
+    if text not in _SAID:
+        _SAID.add(text)
+        sys.stderr.write("host_drain: WARNING: " + text + "\n")
+
+
+def _file_caps():
+    """caps of the local KIT_WAVE_JSON, None when it cannot be read"""
     global _LOCAL_CAPS
+    try:
+        with open(KIT_WAVE_JSON) as config:
+            # One wave tick can check the same multi-megabyte config per candidate.
+            # Identify the opened file so atomic replacement invalidates the parse.
+            st = os.fstat(config.fileno())
+            key = (KIT_WAVE_JSON, st.st_dev, st.st_ino, st.st_mtime_ns, st.st_ctime_ns, st.st_size)
+            parsed_key, caps = _LOCAL_CAPS
+            if parsed_key != key:
+                caps = caps_from_cfg(json.load(config))
+                _LOCAL_CAPS = key, caps
+            return caps.copy()
+    except (OSError, ValueError, TypeError, AttributeError):
+        return None
+
+
+def load_caps(now=None, fetch=None):
+    """caps from the hub's kit_wave.json: read directly on the hub (or where $OT_KIT_WAVE_JSON names a file), elsewhere fetched by ssh and cached CACHE_S.
+    DRAIN-OFFHUB 12-25 (FLEET): the workstation holds an old checkout with this file, so the hub was never asked and its drains were not seen; off the hub a file at the
+    default path is not the hub's.  Hub unreachable: a cached copy up to CACHE_OLD_S old is used; an older or missing one is said on stderr, and the stricter of every
+    limit known here (old copy, local file) holds."""
     now = time.time() if now is None else now
-    if os.path.isfile(KIT_WAVE_JSON):
-        try:
-            with open(KIT_WAVE_JSON) as config:
-                # One wave tick can check the same multi-megabyte config per candidate.
-                # Identify the opened file so atomic replacement invalidates the parse.
-                st = os.fstat(config.fileno())
-                key = (KIT_WAVE_JSON, st.st_dev, st.st_ino, st.st_mtime_ns, st.st_ctime_ns, st.st_size)
-                parsed_key, caps = _LOCAL_CAPS
-                if parsed_key != key:
-                    caps = caps_from_cfg(json.load(config))
-                    _LOCAL_CAPS = key, caps
-                return caps.copy()
-        except (OSError, ValueError):
-            pass
-    cached = {}
+    if KIT_WAVE_JSON != DEFAULT_KIT_WAVE_JSON or socket.gethostname().split(".")[0] == HUB_HOSTNAME:
+        caps = _file_caps()
+        if caps is not None:
+            return caps
+    cached, age = None, None
     try:
         c = json.load(open(CACHE))
-        cached = c.get("caps") or {}
-        if now - float(c.get("t", 0)) < CACHE_S:
+        cached, age = c.get("caps") or {}, now - float(c.get("t", 0))
+        if caps_from_cfg({"host_drain": cached}) != cached:          # not {host: GB > 0} as written here: damaged, counts as no copy
+            raise ValueError("damaged drain cache")
+        if 0 <= age < CACHE_S:
             return cached
-    except (OSError, ValueError):
-        pass
+    except (OSError, ValueError, TypeError, AttributeError):
+        cached = None
     try:
         if fetch is None:
             r = subprocess.run(["ssh", "-o", "ControlPath=none", "-o", "ConnectTimeout=10", "-o", "BatchMode=yes", HUB, "python3", "-I", "-c", repr(REMOTE_PY)],
@@ -69,10 +92,18 @@ def load_caps(now=None, fetch=None):
         else:
             txt = fetch()
         caps = caps_from_cfg(json.loads(txt)) if txt.strip() else None
-    except (OSError, ValueError, subprocess.SubprocessError):
+    except (OSError, ValueError, TypeError, AttributeError, subprocess.SubprocessError):
         caps = None
     if caps is None:
-        return cached
+        if cached is not None and 0 <= age <= CACHE_OLD_S:
+            return cached
+        local = _file_caps()
+        known = [m for m in (cached, local) if m]
+        out = {h: max(m.get(h, 0) for m in known) for h in sorted({h for m in known for h in m})}
+        what = "no copy of its drain limits is cached here" if cached is None else "the cached drain limits are %.0f min old" % (age / 60)
+        _say("the hub (%s) does not answer and %s; %s" % (HUB, what, "using the stricter of the limits known here: " + json.dumps(out) if out else
+                                                          "NO host limits are known, only the disk floor + margin holds a host back"))
+        return out
     try:
         os.makedirs(os.path.dirname(CACHE), exist_ok=True)
         tmp = CACHE + f".{os.getpid()}"

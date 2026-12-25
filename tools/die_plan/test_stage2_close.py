@@ -1552,15 +1552,13 @@ def test_an_insert_that_failed_with_its_own_error_or_the_frame_guard_is_not_retr
     assert rc == 1 and calls == ["e3"]                                                      # only rc 3 (a failed step) is retried
 
 
-def test_freeze_unrelated_is_default_for_s81_flat_columns_only():
-    """S81-COL-STAGE2 12-22: column ECO routes freeze kept nets (else DRT plateaus and leaves shorts); other types keep today's route"""
-    for n in ("dp_col_h9_r1__t1__cl49d7a23e__pv0a45e191", "col_h10_r0_p4__t1__pvc9270d09", "/x/kits/col_h9_r0_p5__t1__pvee6f8140"):
-        assert S2.freeze_default(n)
+def test_freeze_unrelated_is_default_for_every_unit():
+    """HEI-FREEZE-DEFAULT 12-24: two S81 runs of other names routed the whole block again (33,007 violations in iteration 0); every unit freezes unless told not to"""
+    for n in ("dp_col_h9_r1__t1__cl49d7a23e__pv0a45e191", "col_h10_r0_p4__t1__pvc9270d09", "dp_hd_serdes", "dp_kv3_pv_v3e", "dp_dsdv_col_h9_x", "", None):
+        assert S2.freeze_default(n) is True
         assert not S2.freeze_default(n, off=True)              # --hei-no-freeze-unrelated wins
-    for n in ("dp_hd_serdes", "dp_kv3_pv_v3e", "dp_qfd_tile_nl_a0c", "dp_dsdv_col_h9_x", "", None):
-        assert not S2.freeze_default(n)                       # not a column: default stays off
-        assert S2.freeze_default(n, on=True) is True           # explicit flag still forces it
         assert not S2.freeze_default(n, on=True, off=True)
+        assert S2.freeze_default(n, on=True) is True
 
 
 def _main_setting(monkeypatch, name, *flags):
@@ -1571,16 +1569,11 @@ def _main_setting(monkeypatch, name, *flags):
     return S2.HEI_FREEZE_UNRELATED
 
 
-def test_main_sets_freeze_default_for_columns_and_honours_both_flags(monkeypatch):
-    """no flag at all (the new default, not the explicit flag the proofs used), other units, and the explicit opposite flag"""
-    for n in ("dp_col_h9_r1__t1__cl49d7a23e__pv0a45e191", "dp_col_h10_r0_p4__t1__pvc9270d09"):
+def test_main_sets_freeze_default_for_every_unit_and_honours_both_flags(monkeypatch):
+    for n in ("dp_col_h9_r1__t1__cl49d7a23e__pv0a45e191", "dp_hd_serdes", "dp_kv3_pv_v3e", "dp_s81_other_x"):
         assert _main_setting(monkeypatch, n) is True
         assert _main_setting(monkeypatch, n, "--hei-no-freeze-unrelated") is False
         assert _main_setting(monkeypatch, n, "--hei-freeze-unrelated") is True
-    for n in ("dp_hd_serdes", "dp_kv3_pv_v3e"):
-        assert _main_setting(monkeypatch, n) is False
-        assert _main_setting(monkeypatch, n, "--hei-freeze-unrelated") is True
-        assert _main_setting(monkeypatch, n, "--hei-no-freeze-unrelated") is False
 
 
 def test_eco_command_carries_freeze_only_when_set(monkeypatch, tmp_path):
@@ -1590,7 +1583,8 @@ def test_eco_command_carries_freeze_only_when_set(monkeypatch, tmp_path):
     for on in (True, False):
         monkeypatch.setattr(S2, "HEI_FREEZE_UNRELATED", on)
         S2.eco_once(tmp_path / "kit", tmp_path / "b", "dp_col_h9_x", tmp_path / "so", tmp_path / "o", 8, tmp_path / "p.tsv")
-    assert "--freeze-unrelated" in seen[0] and "--freeze-unrelated" not in seen[1]
+    assert "--freeze-unrelated" in seen[0] and "--no-freeze-unrelated" not in seen[0]
+    assert "--freeze-unrelated" not in seen[1] and "--no-freeze-unrelated" in seen[1]          # the run defaults to frozen: the plain route is asked for by name
 
 
 def test_main_sets_drt_end_iter_16_for_columns(monkeypatch):
@@ -1747,3 +1741,47 @@ def test_driver_stops_with_not_run_memory_and_keeps_the_kit(tmp_path, monkeypatc
     done = (out / "S2CLOSE.json").is_file()                        # the scan's own test of "done" (stage2_scan.py line 158)
     assert SCAN.decide("/x/kitA", True, done, None, False) == (True, "routed, not signed off")
     assert odb.read_bytes() == b"original filled database"
+
+
+# ---- --slot-radius-um (S81-COL-STAGE2 12-24): pv0a45e191 / pvd9381c1d were refused 'no_site ... within 20 um' ----
+
+def test_main_sets_slot_radius_default_20_and_honours_the_flag(monkeypatch):
+    def setting(*flags):
+        monkeypatch.setattr(S2, "SLOT_RADIUS_UM", None)
+        monkeypatch.setattr(S2, "run", lambda a: 0)
+        assert S2.main(["run", "--kit", "/k/u", "--base", "/k/b", "--name", "dp_u", "--steps", "pads", *flags]) == 0
+        return S2.SLOT_RADIUS_UM
+    assert setting() == 20.0                                   # unchanged default: every earlier run and pin
+    assert setting("--slot-radius-um", "60") == 60.0
+
+
+def test_eco_command_carries_the_slot_radius(monkeypatch, tmp_path):
+    seen = []
+    monkeypatch.setattr(S2, "sh", lambda cmd, log, **kw: seen.append(list(map(str, cmd))) or 0)
+    monkeypatch.setattr(S2, "read_step_result", lambda out, rc: (rc, {}))
+    for r in (20.0, 60.0):
+        monkeypatch.setattr(S2, "SLOT_RADIUS_UM", r)
+        S2.eco_once(tmp_path / "kit", tmp_path / "b", "dp_u", tmp_path / "so", tmp_path / "o", 8, tmp_path / "p.tsv")
+    assert [c[c.index("--slot-radius-um") + 1] for c in seen] == ["20.0", "60.0"]
+
+
+def test_record_states_the_slot_radius_used(tmp_path, monkeypatch):
+    kit = tmp_path
+    base, so, out = kit / "base", kit / "so0", kit / "s2close"
+    base.mkdir()
+    odb = base / "6_final.odb"
+    odb.write_bytes(b"db")
+    (kit / "constraint.sdc").touch()
+    for corner in ("tt", "ff"):
+        d = so / corner
+        d.mkdir(parents=True)
+        (d / "session.tcl").touch()
+        (d / "sta.log").write_text(f"SO EP_DUMP {corner} 1\n")
+    (so / "signoff.json").write_text(json.dumps({"inputs": {"odb_sha256": S2.odb_sha256(odb)}}))
+    (so / "tt/libraries.json").write_text(json.dumps({"libraries": [{"path": "/nomcap/tt.lib"}]}))
+    (so / "tt/ep_tt.tsv").write_text("endpoint\ttt_setup_slack_ps\nu1/D\t-47.74\n")
+    (so / "ff/ep_ff.tsv").write_text("endpoint\tstartpoint\tstart_kind\tend_kind\tff_hold_slack_ps\n")
+    monkeypatch.setattr(S2, "eco", lambda *a, **k: (S2.NOT_RUN_MEMORY_RC, {"why": "NOT-RUN MEMORY: t", "not_run_memory": True}))
+    S2.main(["run", "--kit", str(kit), "--base", str(base), "--name", "dp_u", "--out", str(out), "--steps", "setup", "--max-iter", "1",
+             "--no-docker-check", "--first-signoff", str(so), "--slot-radius-um", "60"])
+    assert json.loads((out / "S2CLOSE.notrun.json").read_text())["slot_radius_um"] == 60.0

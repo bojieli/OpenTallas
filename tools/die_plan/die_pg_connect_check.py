@@ -28,6 +28,7 @@ class Net:
         self.vias = collections.defaultdict(list)        # (low layer, xbin) -> [(x, y)]
         self.rows = {}                                   # M12 stripes: y0 -> [(x0, y0, x1, y1)]
         self.top = collections.defaultdict(list)         # y centre of M12-M13 vias -> [x]
+        self.enc = {}                                    # (low layer, x, y) -> {layer: (half x, half y)} metal of that via (tech via boxes)
         self.n = 0
         self.centres = None
 
@@ -41,8 +42,10 @@ class Net:
         for b in range(x0 // BIN, x1 // BIN + 1):
             self.boxes[layer, b].append((x0, y0, x1, y1, self.n))
 
-    def via(self, name, x, y):
+    def via(self, name, x, y, enc=None):
         lo = VIA_LAYERS[name][0]
+        if enc:
+            self.enc[lo, x, y] = enc
         if lo == 12:
             self.top[y].append(x)
         else:
@@ -69,22 +72,66 @@ class Net:
         return False
 
 
-def reaches(net, pin):
-    """pin = (x0, y0, x1, y1) on M7 -> True when a path of this net's vias and metal ends on a fed M12 stripe"""
-    todo = [(8, x, y) for x, y in net.vias_in(7, pin)]
+def lands(net, lo, x, y, layer):
+    """the same-net rectangles of `layer` that the via at (lo, x, y) connects to.  The cut (its centre) must lie in the union of this
+    net's metal on the layer; the via's own pad on that layer (tech via box, centred on the cut) is metal too, so it joins every
+    same-net rectangle it overlaps with positive area.  Whether the pad overhangs the wire legally is the DRC's question, not this
+    connectivity check's.  Not connected: a cut outside all the metal, a pad that only touches a rectangle at an edge or a corner,
+    another net's metal (the rectangles are per net).  A via without recorded metal (enc) is the point rule, as before."""
+    here = net.at(layer, x, y)
+    if not here:
+        return []
+    e = net.enc.get((lo, x, y))
+    if not e or layer not in e:
+        return here
+    hx, hy = e[layer]
+    px0, py0, px1, py1 = x - hx, y - hy, x + hx, y + hy
+    out, ids = [], set()
+    for bn in range(px0 // BIN, px1 // BIN + 1):
+        for r in net.boxes.get((layer, bn), ()):
+            if r[4] not in ids and min(r[2], px1) > max(r[0], px0) and min(r[3], py1) > max(r[1], py0):
+                ids.add(r[4])
+                out.append(r)
+    return out
+
+
+def walk(net, pin):
+    """pin = (x0, y0, x1, y1) on M7 -> (True, None) when a path of this net's vias and metal ends on a fed M12 stripe: each via's cut
+    lies in this net's metal on both layers it joins and its pad overlaps that metal (see lands).  Otherwise (False, step): the
+    first failing step of the walk that got furthest, e.g. 'VIAM11_M12 (5000, 2160): no M12 stripe with M12-M13 vias' """
+    start = list(net.vias_in(7, pin))
+    if not start:
+        return False, "VIA78: no via of this net inside the pin rectangle"
+    todo = [(8, x, y, 7, 0) for x, y in start]
     seen = set()
+    best = (-1, "")
     while todo:
-        layer, x, y = todo.pop()
+        layer, x, y, lo, depth = todo.pop()
+        name = "VIA%d%d" % (lo, layer) if lo < 9 else "VIAM%d_M%d" % (lo, layer)
         if layer == 12:
             if net.stripe_ok(x, y):
-                return True
+                return True, None
+            best = max(best, (depth, "%s (%d, %d): no fed M12 stripe under the cut" % (name, x, y)), key=lambda t: t[0])
             continue
-        for b in net.at(layer, x, y):
+        rects = lands(net, lo, x, y, layer)
+        if not rects:
+            best = max(best, (depth, "%s (%d, %d): cut not in this net's M%d metal (or its pad overlaps none)" % (name, x, y, layer)), key=lambda t: t[0])
+            continue
+        up = False
+        for b in rects:
             if (layer, b[4]) in seen:
                 continue
             seen.add((layer, b[4]))
-            todo += [(layer + 1, vx, vy) for vx, vy in net.vias_in(layer, b[:4])]
-    return False
+            vs = list(net.vias_in(layer, b[:4]))
+            up = up or bool(vs)
+            todo += [(layer + 1, vx, vy, layer, depth + 1) for vx, vy in vs]
+        if not up:
+            best = max(best, (depth, "M%d metal at %s (%d, %d): no via of this net up from it" % (layer, name, x, y)), key=lambda t: t[0])
+    return False, best[1]
+
+
+def reaches(net, pin):
+    return walk(net, pin)[0]
 
 
 def check(nets, pins):
@@ -95,7 +142,8 @@ def check(nets, pins):
 def joined(pins, bad, block_pins, frame):
     """the pins of `bad` that share a block database pin rectangle with a pin outside `bad`.  frame {inst: (master, fn)}
     where fn maps a die rect into the master frame"""
-    ok = [p for p in pins if p not in set(bad)]
+    bad_set = set(bad)                                   # once, not per pin (572,051 pins x set(bad) was the 94 minutes of the real kit2h run)
+    ok = [p for p in pins if p not in bad_set]
     by = collections.defaultdict(list)
     for lab, n, r in ok:
         by[lab, n].append(r)
@@ -126,6 +174,16 @@ def inject(nets, pins, n):
             net.vias[8, x // BIN].remove((x, y))
         cut.append((lab, name, r))
     return cut
+
+
+def classify(nets, pins, block_pins, frame, cut):
+    """-> (bad, via_block): the pins with no die path of their own that no database pin rectangle excuses, and the ones it excuses.  `cut` = the injected
+    disconnects (never excused).  Every membership test is against a set built ONCE (cost len(pins) + len(bad), not their product)"""
+    bad = check(nets, pins)
+    cut_set = set(cut)
+    via_block = [p for p in joined(pins, bad, block_pins, frame) if p not in cut_set]          # an injected disconnect is never excused
+    via_set = set(via_block)
+    return [p for p in bad if p not in via_set], via_block
 
 
 def dump_block_pins(env=os.environ):
@@ -166,7 +224,12 @@ def run(env=os.environ):
                     v = s.getTechVia() or s.getBlockVia()
                     if v.getName() in VIA_LAYERS:
                         p = s.getViaXY()
-                        net.via(v.getName(), p[0], p[1])
+                        enc = {}
+                        for bx in (v.getBoxes() if hasattr(v, "getBoxes") else ()):
+                            ly = bx.getTechLayer()
+                            if ly is not None and ly.getName()[0] == "M":
+                                enc[int(ly.getName()[1:])] = (max(-bx.xMin(), bx.xMax()), max(-bx.yMin(), bx.yMax()))
+                        net.via(v.getName(), p[0], p[1], enc)
                 else:
                     lay = s.getTechLayer().getName()
                     if lay[0] == "M":
@@ -209,14 +272,14 @@ def run(env=os.environ):
             return a, b, c, d
         frame[i.getName()] = (m.getName(), fn)
     cut = inject(nets, pins, int(env.get("PG_INJECT", 0)))
-    bad = check(nets, pins)
-    via_block = joined(pins, bad, block_pins, frame)
-    via_block = [p for p in via_block if p not in cut]          # an injected disconnect is never excused
-    bad = [p for p in bad if p not in set(via_block)]
+    bad, via_block = classify(nets, pins, block_pins, frame, cut)
+    bad_set = set(bad)
+    steps = {p: (walk(nets[p[1]], p[2])[1] if p[1] in nets else "net not in the database") for p in bad}          # one walk per failing pin
+    first = collections.Counter((st or "").split(" (")[0] for st in steps.values())
     master = {i.getName(): i.getMaster().getName() for i in block.getInsts() if i.getMaster().isBlock()}
     by = collections.Counter(master[p[0]] for p in bad)
     out = dict(schema="opentallas.die_pg_connect_check.v1", pin_rects=len(pins), unconnected=len(bad), by_master=dict(by),
-               via_block_pin_metal=len(via_block), injected=len(cut), injected_all_detected=all(c in bad for c in cut), examples=bad[:20],
+               via_block_pin_metal=len(via_block), injected=len(cut), injected_all_detected=all(c in bad_set for c in cut), examples=[list(p) + [steps[p]] for p in bad[:20]], first_failing_step=dict(first),
                verdict="PASS" if pins and not bad else "FAIL")
     json.dump(out, open(env["OUT"], "w"), indent=1)
     print("DIE_PG_CONNECT", json.dumps({k: v for k, v in out.items() if k != "examples"}), flush=True)

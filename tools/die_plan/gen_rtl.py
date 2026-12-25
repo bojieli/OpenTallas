@@ -911,7 +911,8 @@ def check_kit_rtl_ports(P, tn, ep, filelist):
 
 
 def write_rtl(raw, out, rtl_root=None, types=None, plan_path=None, landing=None, *, emit_die_top=True,
-              validate_types=None, typed_scope=False, kit_rtl=None, prewarm_reset=False, landing_sidecar=None):
+              validate_types=None, typed_scope=False, kit_rtl=None, prewarm_reset=False, landing_sidecar=None,
+              foreign_out=None):
     """landing (opt-in, LAND-HEAD-BIND-1): the clock_landing_plan sidecar of a landed plan.  The SAME emitter the
     as-built binder uses (clock_landings.Landings.type_rtl / top_rtl) is applied to every generated wrapper and to the
     generated die top, so the landed form is one complete source-bound netlist; the declared observer is checked
@@ -922,6 +923,9 @@ def write_rtl(raw, out, rtl_root=None, types=None, plan_path=None, landing=None,
     # emitter passes types=None because it needs every copy, which must not widen the validation to the whole plan)
     scope = validate_types or types
     errs = S.scope_errors_typed(S.validate(raw), scope, raw) if typed_scope else S.scope_errors(S.validate(raw), scope)
+    if foreign_out is not None and errs and not typed_scope:          # OT_PLAN_VALIDATE_SCOPE=type (gen_phys --trial): port-geometry errors of foreign blocks are set aside
+        errs, _foreign = S.split_foreign_port_errors(errs, scope, raw)
+        foreign_out.extend(_foreign)
     if errs:
         raise GenError("plan invalid:\n  " + "\n  ".join(errs[:20]))
     if not emit_die_top:

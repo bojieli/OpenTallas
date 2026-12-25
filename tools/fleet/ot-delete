@@ -81,6 +81,20 @@ def make_tree_writable(t):
     subprocess.run(["find", t, "-type", "d", "-exec", "chmod", "u+w", "{}", "+"], check=False)
 
 
+def warn_protected(g, t, protected=None):
+    """COORD 12-25: protected-list paths at or below the target are named, never refused (OWNER 12-06); an unreadable list is said, not hidden"""
+    if not hasattr(g, "protected_below"):
+        return
+    err = None
+    if protected is None:
+        protected, err = g.load_list()
+    if protected is None:
+        print("WARNING %s: protected list not readable (%s): paths below it were not compared" % (t, err), file=sys.stderr); return
+    hit = g.protected_below(t, protected)
+    if hit:
+        print("WARNING %s: %d path(s) of the protected list lie in it: %s%s" % (t, len(hit), ", ".join(hit[:5]), " ..." if len(hit) > 5 else ""), file=sys.stderr)
+
+
 def main(argv, guard=None, rmtree=None, rootrm=None, root_ok=None):
     # FLEET-OPS 11-25 (COORD safety bug: KV-HGI-WGATE ran `ot-delete --help` and the tool took --help as a path): -h / --help print usage (exit 0); an argument that starts with
     # '-' and is not a known flag (--dry) is refused with exit 2 BEFORE anything is looked at or deleted; a literal path that starts with '-' goes after `--`.
@@ -160,6 +174,7 @@ def main(argv, guard=None, rmtree=None, rootrm=None, root_ok=None):
         why = g.refuse(t, protected) if protected is not None else g.refuse(t)
         if why:
             print("%s %s: %s" % ("PROTECTED" if "KEEP-TREE" in why else "SKIP", t, why)); continue       # KEEP-TREE 12-22: a marked tree is listed as PROTECTED, dry run or not
+        warn_protected(g, t, protected)
         before = avail(t)
         if dry:
             print("WOULD-DELETE %s" % t); continue

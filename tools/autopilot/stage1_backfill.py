@@ -8,7 +8,7 @@ from 5_2_route.json, all-layer short scan of THAT database = 0, PG connectivity 
 pg_connectivity NOT RUN, a route that stopped before sign-off): it runs `signoff.py stage1 --base <base> [--record <old record>]`, which
 runs the short scan + PG connectivity, writes <kit>/stage1*/signoff.json and spools it for the export.  Nothing is re-routed or re-timed.
 
-  stage1_backfill.py plan  TARGET...             TARGET = signoff.json | kit dir | base dir; one line each: OK | NEEDS | NO-DB
+  stage1_backfill.py plan  TARGET...             TARGET = signoff.json | kit dir | base dir; one line each: OK | NEEDS | NO-DB | PLAN-ERRORS (kit marked DO_NOT_COUNT_PLAN_ERRORS: never backfilled)
   stage1_backfill.py run   TARGET... [--local] [--mem GB] [--dry]
                                                  NEEDS targets: through ot-run on THIS host (--dir = the kit, so a queued client protects the
                                                  path); --local runs in this process (already inside an admitted job)
@@ -81,6 +81,10 @@ def state(loc, tier_pass=None):
         tier_pass = lambda r: auto_export.routed_tier_pass(r) or auto_export.r_minimal_pass(r) or auto_export.metadata_only_pass(r)
     if not loc["odb"]:
         return "NO-DB", None
+    for d in (loc.get("kit"), loc.get("base")):          # PLAN-SCOPE 12-24: a kit made with OT_PLAN_VALIDATE_SCOPE=type is never backfilled into a count
+        for q in ([Path(d), *Path(d).parents[:8]] if d else []):
+            if (q / "DO_NOT_COUNT_PLAN_ERRORS").is_file():
+                return "PLAN-ERRORS", None
     recs = records(loc["kit"], loc["base"])
     if loc["record"] and loc["record"] not in recs:
         recs.append(loc["record"])

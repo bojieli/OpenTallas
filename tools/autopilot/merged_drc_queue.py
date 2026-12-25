@@ -82,7 +82,7 @@ def archived():
     if not _ARCHIVED:
         got = set()
         if ARCHIVE:
-            cmd = ("cd %s && find . -mindepth 2 -maxdepth 4 -type f \\( -name 6_final.odb -o -name 6_final.def -o -name 6_final.def.zst "
+            cmd = ("cd %s && find . -mindepth 2 -maxdepth 4 -type f \\( -name 6_final.odb -o -name 6_final.odb.zst -o -name 6_final.def -o -name 6_final.def.zst "
                    "-o -name signoff.json \\) -printf '%%P\\n'" % shlex.quote(ARCHIVE.partition(":")[2]))
             try:
                 got = set(subprocess.run(archive_cmd(cmd), capture_output=True, text=True, timeout=900, check=True).stdout.split("\n"))
@@ -93,9 +93,14 @@ def archived():
 
 
 def archive_rel(d, f):
-    """the archive path of <export dir>/<f>, or None"""
+    """the archive path of <export dir>/<f>, or None.  DB-ZST 12-24: a database stored only as 6_final.odb.zst answers for 6_final.odb with the .zst path
+    (_push sends its bytes as they are; the build host unpacks them to 6_final.odb).  The plain file wins when both are there."""
     rel = os.path.relpath(os.path.join(d, f), str(EXPORT))
-    return rel if ARCHIVE and not rel.startswith("..") and rel in archived() else None
+    if not ARCHIVE or rel.startswith(".."):
+        return None
+    if rel in archived():
+        return rel
+    return rel + ".zst" if f == "6_final.odb" and rel + ".zst" in archived() else None
 
 
 def present(d, f, u=None):
@@ -423,14 +428,17 @@ def _push(src_dir, dst, u=None):
                     live_host, live_path = live
                     cat, where = SSH + [live_host, "cat %s" % shlex.quote(live_path)], "%s:%s" % (live_host, live_path)
                 a = subprocess.Popen(cat, stdout=subprocess.PIPE)
-                z = subprocess.Popen(["nice", "zstd", "-1", "-q", "-c"], stdin=a.stdout, stdout=subprocess.PIPE)
-                a.stdout.close()
+                if rel and rel.endswith(".zst") and not f.endswith(".zst"):
+                    z = None                      # stored compressed: the archive's own frame goes to the build host, which unpacks it to <f>
+                else:
+                    z = subprocess.Popen(["nice", "zstd", "-1", "-q", "-c"], stdin=a.stdout, stdout=subprocess.PIPE)
+                    a.stdout.close()
             # FLEET-R3 12-03: records that share a core push the same file at once; one temporary name per push, renamed into
             # place (cbn_q00: the second `mv core/.../6_final.odb.tmp` found nothing and the record's run died)
             t = shlex.quote(dst + "/" + f + ".tmp." + uuid.uuid4().hex)
             subprocess.run(SSH + [HOST, "zstd -d -q -f -o %s && mv -f %s %s || { rm -f %s; exit 1; }" % (t, t, q, t)],
-                           stdin=z.stdout, check=True, timeout=3600)
-            if z.wait():
+                           stdin=(z or a).stdout, check=True, timeout=3600)
+            if z is not None and z.wait():
                 raise RuntimeError("zstd failed on %s" % p)
             if a is not None and a.wait():
                 sh(HOST, "rm -f " + q)
@@ -522,16 +530,40 @@ def exact_mark(record):
     if not static:
         return "exact=unknown"
     mark = "exact=%s;%s" % (record.get("exact") or "unknown", ";".join(
-        "%s=%s:%s" % (m, s.get("view_src_odb_sha256") or "-", s.get("core_odb_sha256") or "-") for m, s in sorted(static.items())))
+        "%s=%s:%s" % (m, s.get("view_src_odb_sha256") or "-", s.get("core_odb_sha256") or s.get("judged_odb_sha256") or "-") for m, s in sorted(static.items())))
     if record.get("exact_reason"):
         mark += ";reason=" + re.sub(r"\s+", " ", str(record["exact_reason"]))[:300]
     return mark
+
+
+NO_HARD_MACRO_MARK = "macro list read from DEF sha256 "
+
+
+def pass_core_defect(record):
+    """MDRC-CORE 12-24 (COORD): a PASS row must say WHICH cores it judged.  -> "" when it does, else the reason it may not be written as a PASS:
+      every master of record["static"] carries a JUDGED database sha (core_odb_sha256 / judged_odb_sha256), and there is at least one master; or
+      NO master at all AND the record says so from the parent DEF: mgd.parent_def_sha256 (64 hex) and the 'no macro instances' statement in why.
+    Anything else (no cores and no DEF proof, a core named without a sha) would read as "no macros" or "unknown core" later: the writer refuses it."""
+    static = record.get("static") or {}
+    hexs = lambda v: bool(re.fullmatch(r"[0-9a-f]{64}", str(v or "")))
+    if static:
+        bare = sorted(m for m, s in static.items() if not hexs((s or {}).get("core_odb_sha256") or (s or {}).get("judged_odb_sha256")))
+        return ("core(s) judged without a database sha: " + ", ".join(bare[:6])) if bare else ""
+    if hexs((record.get("mgd") or {}).get("parent_def_sha256")) and "no macro instances" in str(record.get("why") or ""):
+        return ""
+    return "the row names no core and no 'no hard macro' proof from the parent DEF sha"
 
 
 def row_of(u, record, date):
     verdict = record.get("verdict")
     verdict = {"NA": "PASS", "STATIC": "ERROR"}.get(verdict, verdict)
     detail = re.sub(r"\s+", " ", str(record.get("why") or ""))[:500]
+    if verdict == "PASS":
+        defect = pass_core_defect(record)
+        if defect:      # never a PASS (an ERROR row decides nothing; the old reader sees a run that must be redone with the cores named)
+            verdict, detail = "ERROR", "PASS REFUSED (" + defect + "): " + detail
+        elif not (record.get("static") or {}):
+            detail = (detail + " " if detail else "") + NO_HARD_MACRO_MARK + str(record["mgd"]["parent_def_sha256"])
     mgd = record.get("mgd") or {}
     if verdict == "PASS" and mgd.get("nested_logic_checked") and not mgd.get("nested_logic_empty"):
         detail = (detail + " " if detail else "") + G.FILLED_MARK

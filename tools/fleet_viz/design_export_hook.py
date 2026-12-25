@@ -192,7 +192,7 @@ def main():
     d.add_argument('--index', default=DX_INDEX, help='host:path or path'); d.add_argument('--store-index', default='')
     d.add_argument('--store-host', default=DX_STORE.split(':', 1)[0]); d.add_argument('--store', default=DX_STORE.split(':', 1)[-1])
     d.add_argument('--work', default=DX_WORK); d.add_argument('--repo-tools', default=DX_TOOLS, help='tools/ dir of a fleet_viz checkout on the store host')
-    d.add_argument('--runtime-hosts', default='epyc7,epyc8,intel1', help='hosts with <work>/rt (venv + node) and <work>/code')
+    d.add_argument('--runtime-hosts', default='epyc7,epyc8', help='hosts with <work>/rt (venv + node) and <work>/code')
     d.add_argument('--max', type=int, default=20, help='DBs per drain from hosts at or above the floor')
     d.add_argument('--max-starved', type=int, default=60, help='DBs per drain from hosts under the floor (cut on the store host)')
     d.add_argument('--floor-gb', type=int, default=150, help='free-GB floor (OWNER 11-06: 150 GB on every host)')

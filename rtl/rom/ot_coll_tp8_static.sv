@@ -42,6 +42,7 @@
 //                  bank select (needs OFF >= 4): macro clk->Q drives one flop, same word in the same cycle
 //   OT_TP8S_SWDP_RING3 (needs SRDREG and SWDREG) = SWDP mask 8, i.e. OT_TP8S_SWDP_MASK=8: the S-ring write-data pre-stage on macro 3 only
 //                  (0 added cycles); bare name so a plan's verilog_defines can carry it; without it and without OT_TP8S_SWDP_MASK the mask stays 0
+//   OT_TP8S_FSREP  one extra lo/hi register copy per package-fold slice feeds only the slice src pins (same D, same enable, 0 added cycles)
 //   OT_TP8S_REDREP the package-fold red_in valid is a 2-flop copy per fold slice, fed from the token one stage early
 //   OT_TP8S_PEREP  package-fold error: one (e & v) flop per slice, ORed at the sticky fault (replaces flop pe_q)
 //   OT_TP8S_PFNAN  package-fold error select registered per 32 bits; the NaN override is applied after pf_q
@@ -250,6 +251,40 @@ module ot_coll_tp8_static #(
     generate for (gr = 0; gr < NS; gr = gr + 1) begin : g_lohiq
         always @(posedge clk) if (tbv_r[gr]) begin lo_q[gr*128 +: 128] <= lo[gr*128 +: 128]; hi_q[gr*128 +: 128] <= hi[gr*128 +: 128]; end
     end endgenerate
+`ifdef OT_TP8S_FSPIPE
+`ifndef OT_TP8S_FSREP
+`define OT_TP8S_FSREP
+`endif
+`endif
+`ifdef OT_TP8S_FSREP
+    // QC-IDLE-5 12-24 (coll_core 09:12Z placement: lo_q/hi_q sat 480 um from the west-edge src pins of g_pf[*].u_fs because the same flops also feed
+    // the S/P/R-ring write muxes): one extra copy per fold slice feeds ONLY u_fs.src, loaded from the same D under the same enable as lo_q/hi_q
+    // (same cycle, 0 added cycles); lo_q/hi_q keep the ring/gather fan-out.  keep_hierarchy + distinct IDs: synthesis cannot merge the copies.
+    wire [FW-1:0] lo_f, hi_f;
+    generate for (gr = 0; gr < NS; gr = gr + 1) begin : g_fsrep
+`ifdef OT_TP8S_FSPIPE
+        // QC-IDLE-5 12-24 (COORD, coll_core 14:36Z placement: ring end -> copy D hop 480 um in one cycle, wns -499 ps): ONE relay register per slice
+        // beside the source (lo/hi unconditionally, tbv_r the enable) and the copy loads from the relay one cycle later: the copy value is the old one delayed by one cycle.
+        // The fold-slice output is therefore one cycle later; red_in and the reduce token (DBC) get the same +1 (FSX), gather (lo_q/hi_q) is untouched.
+        wire [127:0] lo_rl, hi_rl; wire tbv_x;
+        ot_coll_rep_reg #(.W(128), .ID(400 + gr), .RST(0)) u_rlo (.clk(clk), .rst_n(1'b1), .d(lo[gr*128 +: 128]), .q(lo_rl));
+        ot_coll_rep_reg #(.W(128), .ID(404 + gr), .RST(0)) u_rhi (.clk(clk), .rst_n(1'b1), .d(hi[gr*128 +: 128]), .q(hi_rl));
+        ot_coll_rep_reg #(.W(1), .ID(408 + gr), .RST(1)) u_ren (.clk(clk), .rst_n(rs_p), .d(tbv_r[gr]), .q(tbv_x));
+`ifdef OT_TP8S_MUT_FSEN
+        wire fs_en = tbv_r[gr];           // mutant: the copy enable is not delayed with the data -> the bench must go red
+`else
+        wire fs_en = tbv_x;
+`endif
+        ot_coll_rep_en_reg #(.W(128), .ID(200 + gr)) u_lo (.clk(clk), .en(fs_en), .d(lo_rl), .q(lo_f[gr*128 +: 128]));
+        ot_coll_rep_en_reg #(.W(128), .ID(204 + gr)) u_hi (.clk(clk), .en(fs_en), .d(hi_rl), .q(hi_f[gr*128 +: 128]));
+`else
+        ot_coll_rep_en_reg #(.W(128), .ID(200 + gr)) u_lo (.clk(clk), .en(tbv_r[gr]), .d(lo[gr*128 +: 128]), .q(lo_f[gr*128 +: 128]));
+        ot_coll_rep_en_reg #(.W(128), .ID(204 + gr)) u_hi (.clk(clk), .en(tbv_r[gr]), .d(hi[gr*128 +: 128]), .q(hi_f[gr*128 +: 128]));
+`endif
+    end endgenerate
+`else
+    wire [FW-1:0] lo_f = lo_q, hi_f = hi_q;
+`endif
     always @(posedge clk or negedge rs_p) if (!rs_p) red_q <= 1'b0; else red_q <= own_b;
     wire [NS-1:0] red_s;
 `ifdef OT_TP8S_REDREP
@@ -268,12 +303,27 @@ module ot_coll_tp8_static #(
 `else
     assign red_s = {NS{red_q}};
 `endif
+`ifdef OT_TP8S_FSPIPE
+    // fold-source relay (FSPIPE): red_in follows the data by the same one cycle
+    wire [NS-1:0] red_f;
+    generate for (gr = 0; gr < NS; gr = gr + 1) begin : g_redf
+        ot_coll_rep_reg #(.W(1), .ID(412 + gr), .RST(1)) u_rf (.clk(clk), .rst_n(rs_p), .d(red_s[gr]), .q(red_f[gr]));
+    end endgenerate
+`ifdef OT_TP8S_MUT_FSX
+    localparam integer FSX = 0;           // mutant: the reduce token is not delayed with the data -> the bench must go red
+`else
+    localparam integer FSX = 1;
+`endif
+`else
+    wire [NS-1:0] red_f = red_s;
+    localparam integer FSX = 0;
+`endif
     wire [NS-1:0] ps_v, ps_e; wire [FW-1:0] ps_sum;
     wire [NS-1:0] pf_v_o, pf_e_o; wire [FW-1:0] pf_sum_o;     // fold-slice outputs (before the optional PFPIPE stage)
     genvar gs;
     generate for (gs = 0; gs < NS; gs = gs + 1) begin : g_pf
-        (* keep_hierarchy *) ot_coll_fold_slice u_fs (.clk(CCLK ? clk_pfold[gs] : clk), .rst_n(FSRST ? rst_pfold[gs] : rst_n), .red_in(red_s[gs]),
-            .src({256'd0, hi_q[gs*128 +: 128], lo_q[gs*128 +: 128]}),
+        (* keep_hierarchy *) ot_coll_fold_slice u_fs (.clk(CCLK ? clk_pfold[gs] : clk), .rst_n(FSRST ? rst_pfold[gs] : rst_n), .red_in(red_f[gs]),
+            .src({256'd0, hi_f[gs*128 +: 128], lo_f[gs*128 +: 128]}),
             .sum(pf_sum_o[gs*128 +: 128]), .v_out(pf_v_o[gs]), .e_out(pf_e_o[gs]));
     end endgenerate
 `ifdef OT_TP8S_PFPIPE
@@ -300,7 +350,7 @@ module ot_coll_tp8_static #(
     localparam integer PFX = 0;
 `endif
     // reduce token B -> C (SL + 2 edges): {v, own, last, tag}
-    localparam integer DBC = SL + 2 + PFX, TBW = TAGW + 3;
+    localparam integer DBC = SL + 2 + PFX + FSX, TBW = TAGW + 3;
     reg [TBW*DBC-1:0] tbc;
     always @(posedge clk or negedge rs_p) if (!rs_p) tbc <= 0;
         else tbc <= {tbc[TBW*(DBC-1)-1:0], tb_v && !tb_m, own_b, tb_l, pr_rd[FW+2 +: TAGW]};
@@ -845,4 +895,11 @@ endmodule
     end else begin : g_n
         always @(posedge clk) q <= d;
     end endgenerate
+endmodule
+
+// Registered copy with a load enable (OT_TP8S_FSREP): same D, same enable and same clock as the register it copies, so it holds the same value
+// in every cycle; a separate hardened-in-place soft hierarchy so synthesis keeps it (0 cycles added).
+(* keep_hierarchy = 1 *) module ot_coll_rep_en_reg #(parameter integer W = 1, ID = 0) (
+    input wire clk, input wire en, input wire [W-1:0] d, output reg [W-1:0] q);
+    always @(posedge clk) if (en) q <= d;
 endmodule

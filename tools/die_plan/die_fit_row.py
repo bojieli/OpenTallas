@@ -9,7 +9,7 @@ REWRITES the whole file from the tally and drops rows on other hashes.  This too
                    [--candidates CANDIDATES-WAITING.tsv] [--index ARCHIVE-INDEX.json] [--slot-outlines SLOT-OUTLINES.tsv] [--file lanes/DIE-FIT.tsv] [--write]
 
 Default is a DRY RUN: the one row and the unified diff the append would make; the file is not touched.  --write appends exactly one row
-(flock on the file, timestamped backup, header checked first, one row per (die, unit, db12), append only) and needs --slot-outlines
+(flock on the file, timestamped backup, header checked first, append only; a second row for the same (die, unit, db12) only with another plan sha than the rows there, the newest row of a key decides, a FITS -> not FITS change is reported loudly) and needs --slot-outlines
 (a FITS row without the outline check would be a verdict nobody measured).  The verdict is recomputed here by fit_verdict(); there is no
 way to pass one in.
 
@@ -168,7 +168,7 @@ def stale_main(argv):
         text = Path(a.file).read_text(errors="surrogateescape")
         check_header(text, Path(a.file).name)
         counts, stale_rows = {}, []
-        for ln in _data_lines(text)[1:]:
+        for ln in newest_rows(text).values():
             f = ln.split("\t")
             if len(f) != 10:
                 continue
@@ -225,10 +225,34 @@ def check_append(text, row, name="DIE-FIT.tsv"):
     if text and not text.endswith("\n"):
         raise Refused("%s does not end with a newline: refusing to append to a torn last row" % name)
     k = key_of(row)
+    new_plan = row_plan(row)
     for ln in _data_lines(text)[1:]:
         f = ln.split("\t")
         if len(f) >= 5 and (f[0], f[1], f[4]) == k:
-            raise Refused("a row for %s %s db %s already exists (verdict %s): a changed verdict is not a silent overwrite" % (k + (f[5] if len(f) > 5 else "?",)))
+            # PLAN-SUPERSEDE 12-25 (COORD): a second row for the same (die, unit, db12) is a NEW measurement only when it names another plan sha than
+            # every earlier row (an earlier row without a plan sha names none, so any plan sha differs).  The same plan again, or a new row
+            # without a plan sha, is still refused.  Nothing here changes an old line: the file only grows, readers take the NEWEST row of a key.
+            if new_plan is None or row_plan(ln) == new_plan:
+                raise Refused("a row for %s %s db %s already exists (verdict %s%s): a second row is accepted only for another plan sha than the rows already there" % (
+                    k + (f[5] if len(f) > 5 else "?", ", plan " + (row_plan(ln) or "none") if new_plan is not None else "")))
+
+
+def newest_rows(text):
+    """-> {(die, unit, db12): the newest (last) data line of that key}; the file only grows, so the last line of a key is the current measurement"""
+    out = {}
+    for ln in _data_lines(text)[1:]:
+        f = ln.split("\t")
+        if len(f) >= 6:
+            out[(f[0], f[1], f[4])] = ln
+    return out
+
+
+def verdict_change(text, row):
+    """-> (old verdict, new verdict) when `row` supersedes a NEWEST earlier row of its key whose verdict is FITS and the new one is not; else None"""
+    old = newest_rows(text).get(key_of(row))
+    if old is not None and verdict_of(old) == "FITS" and verdict_of(row) != "FITS":
+        return verdict_of(old), verdict_of(row)
+    return None
 
 
 def diff_text(old, row, name="DIE-FIT.tsv"):
@@ -398,6 +422,10 @@ def main(argv=None):
         _check_row(row)
         old = Path(path).read_text(errors="surrogateescape") if Path(path).exists() else ""
         check_append(old, row, Path(path).name)
+        vc = verdict_change(old, row)
+        if vc:
+            print("!!! VERDICT CHANGE %s %s db %s: FITS -> %s (plan %s); the newest row decides, DIE-BOUND swaps onto this database stop" % (
+                a.die, a.unit, a.sha[:12], vc[1], row_plan(row)), file=sys.stderr)
         if not a.write:
             print("DRY RUN (add --write to append): the file is not touched\n" + row + "\n" + diff_text(old, row, Path(path).name), end="")
             return 0

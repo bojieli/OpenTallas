@@ -670,7 +670,7 @@ def test_bit_sites_of_two_groups_are_legalised_together_and_overlaps_reported(tm
     a, b = t["ft_slots"][0]["bit_sites_um"][0][0], t["ft_slots"][1]["bit_sites_um"][0][0]
     assert a != b and abs(a[0] - b[0]) >= 1.404 - 1e-9
     t["ft_slots"][0]["bit_sites_um"][0][0] = [b[0] + 0.5, b[1]]                      # forced overlap with B
-    assert any("bit sites overlap" in e for e in S.row_errors(t, t))
+    assert any("bit sites overlap" in e for e in S.row_errors(t, []))
 
 
 def test_rebalance_relocates_empty_taps_instead_of_appending(monkeypatch):
@@ -800,7 +800,7 @@ def test_hot_channel_that_did_not_grow_fails_and_main_exits_3(tmp_path, monkeypa
     assert S.main([str(src), "T", str(out), "--no-tap-fix", "--demand", str(dem)]) == 3 and not out.exists()
     dem.write_text(json.dumps({"x": [{"a": "u_cap*", "b": "u_xr*", "demand": 3.0, "capacity": 1.0}]}))
     src.write_text(json.dumps(_hot_plan()))
-    assert S.main([str(src), "T", str(out), "--no-tap-fix", "--demand", str(dem), "--report", str(tmp_path / "r.json")]) == 0 and out.exists()
+    assert S.main([str(src), "T", str(out), "--no-tap-fix", "--demand", str(dem), "--no-tap-fix", "--report", str(tmp_path / "r.json")]) == 0 and out.exists()
     r = json.load(open(tmp_path / "r.json"))["hot_channels"][0]
     assert r["after_um"] > r["before_um"]
 
@@ -819,8 +819,8 @@ def test_hot_channel_check_catches_a_spread_that_ignores_the_demand(monkeypatch,
 
 def test_bit_sites_on_the_macro_edge_are_not_conflicts_but_inside_ones_are():
     t = _t_with_macro()                                                                 # macro x 100..300, y 100..300
-    t["ft_slots"] = [{"name": "f", "bit_sites_um": [[[300.5, 200.0], [299.0, 200.0]]]}]
-    assert S.ft_site_conflicts(t) == [("f", "bit_sites_um", [299.0, 200.0])]
+    t["ft_slots"] = [{"name": "f", "bit_sites_um": [[[300.5, 200.0], [299.0, 200.0], [300.0, 200.0]]]}]
+    assert S.ft_site_conflicts(t) == [("f", "bit_sites_um", [299.0, 200.0]), ("f", "bit_sites_um", [300.0, 200.0])]
 
 
 def test_port_window_guard_blocks_changed_or_partner_mismatched_windows(tmp_path):
@@ -942,3 +942,467 @@ def test_relay_sites_landing_on_a_macro_move_to_the_nearest_free_site():
         x, y = t["relay_sites"][k]
         assert not (100.0 < x < 300.0 and 100.0 < y < 300.0) and abs(x - 290.0) + abs(y - 200.0) < 12.0
     assert S.ft_site_conflicts(t) == [] and not any(S._on_macro(S._site_xy(v), S.halo_rects(t), 0.0) for v in t["relay_sites"].values())
+
+
+def test_growth_on_a_mirrored_partition_shifts_its_origin_so_windows_stay(tmp_path):
+    P = {"partitions": [{"name": "a", "orient": "MY", "origin_um": [1000.0, 500.0], "type": "T"},
+                        {"name": "b", "orient": "R0", "origin_um": [2000.0, 500.0], "type": "T"},
+                        {"name": "c", "orient": "R180", "origin_um": [3000.0, 500.0], "type": "T"},
+                        {"name": "d", "orient": "R0", "origin_um": [4000.0, 500.0], "type": "U"}]}
+    out, errs = S.anchor_partition_origins(P, "T", (466.56, 120.0))
+    assert errs == [] and {p["name"]: p["origin_um"] for p in P["partitions"]} == {
+        "a": [533.44, 500.0], "b": [2000.0, 500.0], "c": [2533.44, 380.0], "d": [4000.0, 500.0]}
+    P["partitions"][0]["orient"] = "R90"
+    assert S.anchor_partition_origins(P, "T", (1.0, 0.0))[1]
+    assert S.anchor_partition_origins(P, "T", (0.0, 0.0)) == ([], [])
+
+
+def test_bit_sites_on_a_macro_edge_are_nudged_clear_of_macros_and_other_sites():
+    t = _t_with_macro()                                           # macro x 100..300, y 100..300
+    t["ft_slots"] = [{"name": "f", "bit_sites_um": [[[100.0, 150.0], [98.596, 150.0], [300.0, 200.0], [500.0, 500.0]]]}]
+    assert S.nudge_edge_bit_sites(t) == 3                          # the second one only touches the edge: still moved (conservative)
+    sites = t["ft_slots"][0]["bit_sites_um"][0]
+    assert S.ft_site_conflicts(t) == [] or all(not S._on_macro(p, S.halo_rects(t), 1e-6) for p in sites)
+    assert S.bit_overlaps(t) == [] and sites[3] == [500.0, 500.0]
+    assert sites[0][0] + 1.404 <= 100.0 and sites[2][0] >= 300.0              # clear of the macro by its cell width on the left
+
+
+def _growth_plan():
+    P = _plan(_packed())
+    P["partition_types"]["T"]["outline_um"] = [1000.0, 1000.0]
+    P["partition_types"]["U"] = {"outline_um": [500.0, 1000.0]}
+    P["partitions"] = [{"name": "mx", "orient": "MX", "origin_um": [5000.0, 5000.0], "type": "T"},
+                       {"name": "my", "orient": "MY", "origin_um": [2000.0, 0.0], "type": "T"},
+                       {"name": "west", "orient": "R0", "origin_um": [1000.0, 0.0], "type": "U"},
+                       {"name": "far", "orient": "R180", "origin_um": [8000.0, 8000.0], "type": "U"}]
+    return P
+
+
+def test_mx_partition_growth_shifts_origin_in_y_only_and_other_types_stay():
+    P = _growth_plan()
+    out, errs = S.anchor_partition_origins(P, "T", (100.0, 50.0))
+    pos = {p["name"]: p["origin_um"] for p in P["partitions"]}
+    assert errs == [] and pos["mx"] == [5000.0, 4950.0] and pos["my"] == [1900.0, 0.0]
+    assert pos["west"] == [1000.0, 0.0] and pos["far"] == [8000.0, 8000.0]
+
+
+def test_grown_box_overlaps_reports_the_west_neighbour_a_mirrored_growth_runs_into():
+    P = _growth_plan()
+    P["partition_types"]["T"]["outline_um"] = [1100.0, 1000.0]                 # grown by 100 in x
+    olds = {p["name"]: list(p["origin_um"]) for p in P["partitions"]}
+    S.anchor_partition_origins(P, "T", (100.0, 0.0))                           # 'my' origin x 2000 -> 1900: box 1900..3000
+    assert S.grown_box_overlaps(P, "T", [1000.0, 1000.0], olds) == []
+    P["partitions"][2]["origin_um"] = olds["west"] = [1500.0, 0.0]             # 'west' now 1500..2000 overlaps 1900..3000 by 100 in x
+    ov = S.grown_box_overlaps(P, "T", [1000.0, 1000.0], olds)
+    assert ov == [{"part": "my", "other": "west", "dx_um": 100.0, "dy_um": 1000.0}]
+
+
+def test_main_with_growth_reports_origin_shift_and_overlaps(tmp_path, capsys):
+    import json
+    P = _growth_plan()
+    P["partition_types"]["T"]["buses"] = []
+    P["partitions"][2]["origin_um"] = [1450.0, 0.0]
+    src, out = tmp_path / "p.json", tmp_path / "o.json"
+    src.write_text(json.dumps(P))
+    assert S.main([str(src), "T", str(out), "--no-tap-fix", "--grow-x", "100", "--report", str(tmp_path / "r.json")]) == 0
+    rep = json.load(open(tmp_path / "r.json"))
+    row = json.load(open(out))
+    assert rep["origins_shifted"] == [["my", [2000.0, 0.0], [1900.0, 0.0]]] or ["my", [2000.0, 0.0], [1900.0, 0.0]] in rep["origins_shifted"]
+    assert row["partition_types"]["T"]["outline_um"] == [1100.0, 1000.0]
+    assert {p["name"]: p["origin_um"] for p in row["partitions"]}["my"] == [1900.0, 0.0]
+    assert any(o["part"] == "my" and o["other"] == "west" for o in rep["grown_box_overlaps"])
+
+
+def test_cut_through_a_macro_finds_no_pair_and_is_an_error():
+    P = _plan(_packed())
+    dem = {"cuts": [{"axis": "x", "pos": 100.0, "range": [0, 400], "width_um": 150.0}]}        # inside macro a (34.56..207.36)
+    t, ms, old, new, disp, info = S.spread(P, "T", demand=dem)
+    assert info["cuts_applied"][0]["pairs"] == 0 and len(info["cut_errors"]) == 1
+
+
+def test_main_refuses_a_cut_with_no_pair_and_writes_no_file(tmp_path):
+    import json
+    src, out = tmp_path / "p.json", tmp_path / "o.json"
+    src.write_text(json.dumps(_plan(_packed())))
+    dem = tmp_path / "d.json"
+    dem.write_text(json.dumps({"cuts": [{"axis": "x", "pos": 100.0, "range": [0, 400], "width_um": 150.0}]}))
+    assert S.main([str(src), "T", str(out), "--demand", str(dem), "--no-tap-fix", "--report", str(tmp_path / "r.json")]) == 3
+    assert not out.exists()
+
+
+def test_grown_box_overlaps_ignores_an_overlap_that_existed_before_the_growth():
+    P = _growth_plan()
+    P["partitions"][2]["origin_um"] = [1500.0, 0.0]                              # 'west' 1500..2000 overlaps 'my' 2000..3000? no: touches
+    P["partition_types"]["T"]["outline_um"] = [1100.0, 1000.0]
+    olds = {p["name"]: list(p["origin_um"]) for p in P["partitions"]}
+    P["partitions"][1]["origin_um"] = [1900.0, 0.0]                              # grown + shifted box 1900..3000 now overlaps west
+    assert len(S.grown_box_overlaps(P, "T", [1000.0, 1000.0], olds)) == 1
+    P["partitions"][2]["origin_um"] = olds["west"] = [1700.0, 0.0]               # west 1700..2200 overlapped the old box 2000..3000 already
+    assert S.grown_box_overlaps(P, "T", [1000.0, 1000.0], olds) == []
+
+
+def test_main_refuses_growth_on_a_rotated_partition_and_runs_the_edge_nudge(tmp_path):
+    import json
+    P = _plan(_packed())
+    P["partitions"] = [{"name": "r", "orient": "R90", "origin_um": [0.0, 0.0], "type": "T"}]
+    src, out = tmp_path / "p.json", tmp_path / "o.json"
+    src.write_text(json.dumps(P))
+    assert S.main([str(src), "T", str(out), "--grow-x", "100", "--no-tap-fix", "--report", str(tmp_path / "r.json")]) == 3
+    assert not out.exists() and json.load(open(tmp_path / "r.json"))["port_window_errors"]
+    P["partitions"][0]["orient"] = "R0"                                          # now a site on a macro edge must be nudged by main()
+    P["partition_types"]["T"]["ft_slots"] = [{"name": "f", "bit_sites_um": [[[207.36, 100.0]]]}]
+    src.write_text(json.dumps(P))
+    assert S.main([str(src), "T", str(out), "--no-tap-fix", "--report", str(tmp_path / "r2.json")]) in (0, 3)
+    calls = []
+    real = S.nudge_edge_bit_sites
+    S.nudge_edge_bit_sites = lambda tt, *a, **k: calls.append(1) or real(tt, *a, **k)
+    try:
+        S.main([str(src), "T", str(out), "--no-tap-fix", "--report", str(tmp_path / "r3.json")])
+    finally:
+        S.nudge_edge_bit_sites = real
+    assert calls and "bit_sites_edge_nudged" in json.load(open(tmp_path / "r3.json"))
+
+
+def _column_plan(n=6, h=100.0, H=500.0):
+    ms = [_m("g.w[%d].m%d" % (k // 3, k), 50.0, 40.0 + k * (h + 8.64), 80.0, h) for k in range(n)]      # one tall column, banks of 3
+    ms.append(_m("z", 300.0, 40.0, 80.0, 80.0))
+    return _plan(ms, W=500.0, H=H)
+
+
+def test_restack_splits_an_overfull_column_at_a_bank_boundary_into_a_new_column_and_shifts_the_rest():
+    P = _column_plan(h=80.0, H=600.0)                          # 6 x 80 + 5 gaps of 60 = 780 > 600 - 69.12; 4 would fit, the bank boundary is at 3
+    r = S.restack_columns(P, "T", 400.0)
+    assert r["errors"] == [] and r["columns_split"] == 1 and r["macros_moved"] >= 4
+    ms = {m["inst"]: m["origin_um"] for m in S.macros_of(P["partition_types"]["T"])}
+    assert [k for k in ms if ms[k][0] > 100.0 and k.startswith("g.")] and ms["z"][0] > 300.0   # z (a later column) moved east
+    assert P["partition_types"]["T"]["outline_um"][0] == 500.0 + r["added_x_um"] > 500.0
+    names = [m for m in S.macros_of(P["partition_types"]["T"]) if m["inst"].startswith("g.")]
+    for col in ({round(m["origin_um"][0]) for m in names},):
+        assert len(col) == 2                                    # two columns, banks w[0] and w[1] kept whole
+    bank_x = {}
+    for m in names:
+        bank_x.setdefault(m["inst"].rsplit(".", 1)[0], set()).add(round(m["origin_um"][0]))
+    assert all(len(v) == 1 for v in bank_x.values())
+    assert all(m["origin_um"][1] + m["outline_um"][1] <= 600.0 - 34.56 + 1e-6 for m in names)
+
+
+def test_restack_fails_when_the_added_width_is_too_small():
+    P = _column_plan()
+    r = S.restack_columns(P, "T", 10.0)
+    assert r["errors"] and P["partition_types"]["T"]["outline_um"][0] == 500.0
+
+
+def test_restack_leaves_a_column_that_fits_untouched():
+    P = _column_plan(n=3)
+    ref = copy.deepcopy(P)
+    r = S.restack_columns(P, "T", 400.0)
+    assert r["columns_split"] == 0 and r["added_x_um"] == 0.0 and P == ref
+
+
+def test_main_restack_keeps_all_macros_apart_and_channels_at_the_floor(tmp_path):
+    import json
+    src, out = tmp_path / "p.json", tmp_path / "o.json"
+    P = _column_plan()
+    P["partition_types"]["T"]["buses"] = []
+    src.write_text(json.dumps(P))
+    rc = S.main([str(src), "T", str(out), "--no-tap-fix", "--group-mode", "none", "--restack-max-x", "400", "--report", str(tmp_path / "r.json")])
+    assert rc == 0
+    t = json.load(open(out))["partition_types"]["T"]
+    rs = [S.rect(m) for m in S.macros_of(t)]
+    assert not any(min(a[2], b[2]) - max(a[0], b[0]) > 0 and min(a[3], b[3]) - max(a[1], b[1]) > 0 for i, a in enumerate(rs) for b in rs[i + 1:])
+    assert t["outline_um"][1] == 500.0 and max(r[3] for r in rs) <= 500.0 - 34.56 + 1e-6
+
+
+def test_restack_inside_uses_the_slack_and_keeps_the_outline_or_fails():
+    P = _column_plan(h=80.0, H=600.0)
+    P["partition_types"]["T"]["outline_um"] = [1500.0, 600.0]                  # plenty of slack right of the macros
+    r = S.restack_columns(P, "T", 0.0, inside=True)
+    assert r["errors"] == [] and r["added_x_um"] == 0.0 and P["partition_types"]["T"]["outline_um"] == [1500.0, 600.0]
+    assert r["macros_moved"] >= 4
+    P2 = _column_plan(h=80.0, H=600.0)
+    P2["partition_types"]["T"]["outline_um"] = [420.0, 600.0]                  # not enough (z must move to x 330..410, + margin 34.56)
+    r2 = S.restack_columns(P2, "T", 0.0, inside=True)
+    assert r2["errors"] and P2["partition_types"]["T"]["outline_um"][0] == 420.0
+
+
+def test_restack_widening_the_outline_shifts_a_mirrored_partition_origin_in_main(tmp_path):
+    import json
+    P = _column_plan(h=80.0, H=600.0)
+    P["partition_types"]["T"]["buses"] = []
+    P["partition_types"]["U"] = {"outline_um": [150.0, 600.0]}
+    P["partitions"] = [{"name": "p0", "orient": "MY", "origin_um": [1000.0, 0.0], "type": "T"},
+                       {"name": "w", "orient": "R0", "origin_um": [850.0, 0.0], "type": "U"}]
+    src, out = tmp_path / "p.json", tmp_path / "o.json"
+    src.write_text(json.dumps(P))
+    assert S.main([str(src), "T", str(out), "--no-tap-fix", "--group-mode", "none", "--restack-max-x", "400", "--report", str(tmp_path / "r.json")]) == 0
+    rep, row = json.load(open(tmp_path / "r.json")), json.load(open(out))
+    add = rep["info"]["restack"]["added_x_um"]
+    assert add > 0 and row["partition_types"]["T"]["outline_um"][0] == 500.0 + add
+    assert rep["origins_shifted"] == [["p0", [1000.0, 0.0], [1000.0 - add, 0.0]]]
+    assert any(o["part"] == "p0" and o["other"] == "w" for o in rep["grown_box_overlaps"])
+
+
+def test_restack_of_an_east_most_overfull_column_widens_the_outline_by_its_own_extent():
+    ms = [_m("g.w[%d].m%d" % (k // 3, k), 400.0, 40.0 + k * 108.64, 80.0, 100.0) for k in range(6)]
+    P = _plan(ms, W=500.0, H=500.0)
+    r = S.restack_columns(P, "T", 400.0)
+    right = max(S.rect(m)[2] for m in S.macros_of(P["partition_types"]["T"]))
+    assert r["errors"] == [] and r["added_x_um"] > 0
+    assert P["partition_types"]["T"]["outline_um"][0] >= right + 34.56 - 1e-6
+    P2 = _plan([dict(m) for m in ms], W=500.0, H=500.0)
+    assert S.restack_columns(P2, "T", 1.0)["errors"]
+
+
+def test_main_exits_3_with_no_file_when_the_restack_fails(tmp_path):
+    import json
+    src, out = tmp_path / "p.json", tmp_path / "o.json"
+    src.write_text(json.dumps(_column_plan(h=80.0, H=600.0)))
+    assert S.main([str(src), "T", str(out), "--no-tap-fix", "--restack-max-x", "1.0", "--report", str(tmp_path / "r.json")]) == 3
+    assert not out.exists()
+
+
+def test_main_moves_a_clock_tap_with_the_restacked_macro_it_feeds(tmp_path):
+    import json
+    P = _column_plan(h=80.0, H=600.0)
+    t = P["partition_types"]["T"]
+    t["buses"] = []
+    last = max((m for m in t["hard_cores"] if m["inst"].startswith("g.")), key=lambda m: m["origin_um"][1])        # the top macro is restacked
+    cx, cy = last["origin_um"][0] + 80.0 + 12.96, last["origin_um"][1] + 50.0          # in the channel beside it
+    t["clock"] = {"taps": [{"name": "tp", "xy": [cx, cy]}], "sink_sites_um": []}
+    src, out = tmp_path / "p.json", tmp_path / "o.json"
+    src.write_text(json.dumps(P))
+    assert S.main([str(src), "T", str(out), "--no-tap-fix", "--group-mode", "none", "--restack-max-x", "400", "--report", str(tmp_path / "r.json")]) == 0
+    row = json.load(open(out))["partition_types"]["T"]
+    m2 = {m["inst"]: m for m in S.macros_of(row)}[last["inst"]]
+    tap = row["clock"]["taps"][0]["xy"]
+    assert m2["origin_um"] != last["origin_um"] and (abs(tap[0] - cx) > 1.0 or abs(tap[1] - cy) > 1.0)
+    assert abs(tap[0] - (m2["origin_um"][0] + 80.0)) < 80.0 and abs(tap[1] - (m2["origin_um"][1] + 50.0)) < 120.0            # still beside its macro
+
+
+def test_main_reanchors_a_row_that_carries_a_reset_tree_anchor_and_fails_closed(tmp_path, monkeypatch):
+    import json, subprocess
+    P = _plan(_packed())
+    P["partition_types"]["T"]["clock"]["reset_tree_anchor"] = {"stub": 1}
+    src, out = tmp_path / "p.json", tmp_path / "o.json"
+    src.write_text(json.dumps(P))
+    calls = []
+
+    def fake(cmd, **kw):
+        calls.append(cmd)
+        open(cmd[5], "w").write(open(cmd[3]).read())
+        return subprocess.CompletedProcess(cmd, 0, "ok", "")
+    monkeypatch.setattr(subprocess, "run", fake)
+    assert S.main([str(src), "T", str(out), "--no-tap-fix", "--report", str(tmp_path / "r.json")]) == 0
+    assert len(calls) == 1 and calls[0][2].endswith("reanchor_grown.py")
+    monkeypatch.setattr(subprocess, "run", lambda cmd, **kw: subprocess.CompletedProcess(cmd, 1, "", "refused"))
+    assert S.main([str(src), "T", str(out), "--no-tap-fix", "--report", str(tmp_path / "r2.json")]) == 3
+    assert not out.exists()
+
+def test_stale_parent_of_an_extra_relay_drops_the_stand_ins_instead_of_failing(monkeypatch, tmp_path):
+    import sys
+    import types
+
+    class RE(Exception):
+        pass
+
+    def for_type(P, tn):
+        for r in P["partition_types"][tn]["reset"]["extra_relays"]:
+            raise RE("reset.extra_relays %s: parent %s is not a relay of the tree: re-plan" % (r["name"], r["parent"]))
+        return {"relays": []}
+    rt = types.ModuleType("reset_tree")
+    rt.ResetError, rt.for_type = RE, for_type
+    sch = types.ModuleType("schema")
+    sch.Plan = lambda P: P
+    monkeypatch.setitem(sys.modules, "reset_tree", rt)
+    monkeypatch.setitem(sys.modules, "schema", sch)
+    P = _plan(_packed())
+    P["partition_types"]["T"]["reset"] = {"extra_relays": [{"name": "rst_rl_2040", "parent": "rst_rl_1973"}]}
+    assert S.renumber_extra_relays(P, "T", tmp_path) == ({}, None, 1)
+    assert P["partition_types"]["T"]["reset"]["extra_relays"] == []
+
+
+def test_row_errors_ignore_bit_overlaps_already_in_the_original_row():
+    def typ(dx):
+        t = _plan([_m("a", 10.0, 10.0, 50.0, 50.0)])["partition_types"]["T"]
+        t["ft_slots"] = [{"name": "ft0", "bit_sites_um": [[[200.0, 200.0], [200.0 + dx, 200.0]]]}]
+        return t
+    base, same, worse = typ(0.5), typ(0.5), typ(0.5)
+    worse["ft_slots"].append({"name": "ft1", "bit_sites_um": [[[300.0, 300.0], [300.5, 300.0]]]})
+    assert not any("bit sites overlap" in e for e in S.row_errors(same, base))
+    assert any("bit sites overlap" in e for e in S.row_errors(worse, base))
+    assert any("bit sites overlap" in e for e in S.row_errors(same, []))
+
+
+def test_renumber_added_taps_continues_the_grown_grid(monkeypatch, tmp_path):
+    import sys
+    import types
+    grid = [("clk_t%d" % i, 10.0 * i, 5.0) for i in range(5)]
+    sch = types.SimpleNamespace(Plan=lambda P: P, _grid_taps=lambda P, tn: grid)
+    monkeypatch.setitem(sys.modules, "schema", sch)
+    ck = {"tap_mode": "grid+explicit", "added_taps": [{"name": "clk_t3", "xy": [1.0, 2.0]}, {"name": "clk_t4", "xy": [3.0, 4.0]}]}
+    P = _plan([_m("a", 0.0, 0.0, 10.0, 10.0)], clock=ck)
+    n, err = S.renumber_added_taps(P, "T", tmp_path)
+    assert err is None and n == 2
+    at = P["partition_types"]["T"]["clock"]["added_taps"]
+    assert [p["name"] for p in at] == ["clk_t5", "clk_t6"] and at[0]["xy"] == [1.0, 2.0]          # run continues the grid; sites kept
+    assert S.renumber_added_taps(P, "T", tmp_path) == (0, None)                                      # idempotent
+    P["partition_types"]["T"]["clock"]["tap_mode"] = "explicit"
+    P["partition_types"]["T"]["clock"]["added_taps"][0]["name"] = "keep"
+    assert S.renumber_added_taps(P, "T", tmp_path) == (0, None) and P["partition_types"]["T"]["clock"]["added_taps"][0]["name"] == "keep"
+
+
+def test_keep_clear_pass_moves_a_macro_out_of_the_rect_only_to_a_free_place():
+    newr = [(100.0, 100.0, 200.0, 200.0), (300.0, 100.0, 400.0, 200.0), (10.0, 100.0, 92.0, 200.0)]   # left and right of the rect are taken
+    moves, errs = S.keep_clear_pass(newr, [(150.0, 90.0, 250.0, 210.0)], 1000.0, 1000.0, 10.0, 4.32)
+    assert errs == [] and [m[0] for m in moves] == [0]
+    r = newr[0]
+    assert r[2] <= 150.0 - 4.32 + 1e-6 or r[0] >= 250.0 + 4.32 - 1e-6 or r[3] <= 90.0 - 4.32 + 1e-6 or r[1] >= 210.0 + 4.32 - 1e-6
+    assert r[1] >= 210.0 + 4.32 - 1e-6                                                   # only the free side (up) is left
+    for o in newr[1:]:
+        assert not (r[0] < o[2] + 4.32 and r[2] > o[0] - 4.32 and r[1] < o[3] + 4.32 and r[3] > o[1] - 4.32)
+    assert abs(r[2] - r[0] - 100.0) < 1e-6 and abs(r[3] - r[1] - 100.0) < 1e-6          # size kept
+    full = [(10.0, 10.0, 90.0, 90.0)]                                                      # no room anywhere: error, nothing moved
+    moves, errs = S.keep_clear_pass(full, [(0.0, 0.0, 100.0, 100.0)], 100.0, 100.0, 10.0, 4.32)
+    assert errs and moves == [] and full == [(10.0, 10.0, 90.0, 90.0)]
+
+
+def _band_type(macro_x):
+    return {"outline_um": [400.0, 300.0], "contents": [{"inst": "m", "origin_um": [macro_x, 50.0], "outline_um": [60.0, 60.0]}],
+            "clock": {"landing_contract": {"bands": {"b0": {"rect_um": [100.0, 100.0, 200.0, 120.0], "width": 8}}}}}
+
+
+def test_band_gate_fails_a_macro_over_the_band_and_passes_a_clear_one():
+    import cland_band_gate as G
+    assert G.errors(_band_type(80.0))                     # macro 80..140 + row cut covers the band's left part
+    assert not G.errors(_band_type(300.0))
+    assert S.row_errors(_band_type(80.0), []) and not [e for e in S.row_errors(_band_type(300.0), []) if "landing band" in e]
+
+
+def test_main_keeps_macros_out_of_a_landing_band():
+    t = _band_type(300.0)
+    t["contents"][0]["origin_um"] = [150.0, 90.0]
+    rs = [S.rect(m) for m in S.macros_of(t)]
+    moves, errs = S.keep_clear_pass(rs, __import__("cland_band_gate").band_rects(t), 400.0, 300.0, 10.0, 4.32)
+    assert not errs and moves
+
+
+def test_band_buses_restricts_the_gate_and_the_keep_clear_list():
+    import cland_band_gate as G
+    t = _band_type(80.0)
+    t["clock"]["landing_contract"]["bands"]["b1"] = {"rect_um": [300.0, 200.0, 330.0, 210.0], "width": 8}
+    assert len(G.band_rects(t)) == 2 and len(G.band_rects(t, {"b1"})) == 1
+    assert G.errors(t) and not G.errors(t, None, {"b1"})
+
+
+def test_keep_clear_pass_treats_a_macro_inside_the_halo_gap_as_a_hit():
+    newr = [(100.0, 100.0, 200.0, 200.0)]
+    moves, errs = S.keep_clear_pass(newr, [(80.0, 100.0, 98.0, 200.0)], 1000.0, 1000.0, 10.0, 4.32)   # rect 2 um from the macro, gap 4.32
+    assert not errs and moves and newr[0][0] >= 98.0 + 4.32 - 1e-6
+
+
+def test_keep_clear_cascade_pushes_the_macros_in_the_way_and_keeps_their_order():
+    newr = [(100.0, 100.0, 200.0, 200.0), (205.0, 100.0, 300.0, 200.0), (305.0, 100.0, 400.0, 200.0), (10.0, 300.0, 50.0, 340.0)]
+    rect = (190.0, 90.0, 230.0, 210.0)                    # covers the right part of macro 0 and the left part of macro 1
+    moves, errs = S.keep_clear_pass(newr, [rect], 600.0, 300.0 + 100.0, 10.0, 4.32)
+    assert not errs
+    xs = [r for r in newr[:3]]
+    assert all(xs[k][2] + 4.32 - 1e-6 <= xs[k + 1][0] for k in range(2))                 # order kept, gaps kept
+    assert not (newr[0][0] < rect[2] + 4.32 and newr[0][2] > rect[0] - 4.32) and not (newr[1][0] < rect[2] + 4.32 and newr[1][2] > rect[0] - 4.32)
+    assert newr[3] == (10.0, 300.0, 50.0, 340.0)                                         # an unrelated macro stays
+
+
+def test_default_keeps_clear_only_failing_bands_and_names_the_shortage():
+    import cland_band_gate as G
+    t = _band_type(80.0)                                           # b0 fails (macro over it)
+    t["clock"]["landing_contract"]["bands"]["b1"] = {"rect_um": [300.0, 200.0, 330.0, 210.0], "width": 8}
+    rs, names = G.failing_rects(t, G.macro_boxes(t))
+    assert names == {(100.0, 100.0, 200.0, 120.0): "b0"} and len(rs) == 1       # the passing band b1 is not a keep-clear rect
+    # no room: error names the band and the shortage per side
+    nr = [(10.0, 10.0, 90.0, 90.0)]
+    fn = type("F", (), {"names": {(0.0, 0.0, 100.0, 100.0): "bandX"}, "__call__": lambda self, x: [[0.0, 0.0, 100.0, 100.0]]})()
+    moves, errs = S.keep_clear_pass(nr, fn, 100.0, 100.0, 10.0, 4.32)
+    assert errs and "bandX" in errs[0] and "short by" in errs[0] and "east" in errs[0]
+
+
+def test_verify_exempts_only_order_of_macros_the_band_pass_moved():
+    old = [(0.0, 0.0, 10.0, 10.0), (20.0, 0.0, 30.0, 10.0)]
+    new = [(40.0, 0.0, 50.0, 10.0), (20.0, 0.0, 30.0, 10.0)]          # macro 0 jumped over macro 1
+    assert any("order crossed" in e for e in S.verify(old, new, 100.0, 100.0))
+    assert not S.verify(old, new, 100.0, 100.0, free={0})
+    new2 = [(25.0, 0.0, 35.0, 10.0), (20.0, 0.0, 30.0, 10.0)]
+    assert any("overlap" in e for e in S.verify(old, new2, 100.0, 100.0, free={0}))      # overlap is never exempt
+
+
+def _clean_rep():
+    return {"info": {}, "relay_sites_no_legal_site": [], "reset_tree_error": None, "port_window_errors": [], "hot_channel_errors": [],
+            "ft_sites_on_macros": 0, "row_errors": []}
+
+
+def test_row_refused_for_every_error_class_including_keep_clear_errors():
+    assert not S.row_refused(_clean_rep(), [])
+    for k, v in (("keep_clear_errors", ["x"]), ("cut_errors", ["x"])):
+        rep = _clean_rep()
+        rep["info"][k] = v
+        assert S.row_refused(rep, [])
+    for k, v in (("relay_sites_no_legal_site", ["x"]), ("reset_tree_error", "e"), ("port_window_errors", ["x"]), ("hot_channel_errors", ["x"]),
+                 ("ft_sites_on_macros", 1), ("row_errors", ["x"]), ("taps_no_legal_site", ["x"]), ("reset_local_taps_no_legal_site", ["x"]),
+                 ("taps_rebalance_error", "e"), ("bit_sites_error", "e")):
+        rep = _clean_rep()
+        rep[k] = v
+        assert S.row_refused(rep, []), k
+    assert S.row_refused(_clean_rep(), ["failed station"])
+
+
+def test_no_spread_moves_nothing_unless_a_band_needs_it():
+    P = _plan(_packed())
+    t, ms, old, new, disp, info = S.spread(P, "T", no_spread=True)
+    assert new == old and all(abs(d[0]) < 1e-9 and abs(d[1]) < 1e-9 for d in disp)
+    P = _plan(_packed())
+    t, ms, old, new, disp, info = S.spread(P, "T")
+    assert any(abs(d[0]) > 1e-6 or abs(d[1]) > 1e-6 for d in disp)             # the normal run does spread
+
+
+def test_cascade_pushes_the_neighbours_in_the_way_but_never_the_ones_behind():
+    newr = [(300.0, 0.0, 400.0, 100.0), (405.0, 0.0, 505.0, 100.0), (510.0, 0.0, 610.0, 100.0)]
+    mv, short = S._cascade(newr, 1, 0, 1, (450.0, 0.0, 520.0, 100.0), 4.32, 1000.0, 1000.0, 10.0)     # push macro 1 right out of the rect
+    assert 1 in mv and 2 in mv and 0 not in mv and short == 0.0
+    assert newr[1][2] + mv[1] + 4.32 <= newr[2][0] + mv[2] + 1e-6
+    mv, short = S._cascade(newr, 1, 0, -1, (450.0, 0.0, 520.0, 100.0), 4.32, 1000.0, 1000.0, 10.0)    # push left: macro 0 is in the way, 2 stays
+    assert 0 in mv and 1 in mv and 2 not in mv
+
+
+def test_cascade_does_not_push_a_wide_neighbour_that_lies_behind_the_pusher():
+    # macro 1 is pushed right; macro 0 is wide, sits behind it (starts earlier) and is only within the gap above it: it must stay
+    newr = [(0.0, 102.0, 500.0, 200.0), (100.0, 0.0, 140.0, 100.0)]
+    mv, short = S._cascade(newr, 1, 0, 1, (120.0, 0.0, 160.0, 100.0), 4.32, 2000.0, 2000.0, 10.0)
+    assert mv is not None and 1 in mv and 0 not in mv
+
+
+def test_cascade_minus_direction_does_not_push_a_wide_neighbour_that_lies_ahead_of_the_pusher():
+    # macro 1 is pushed left; macro 0 is wide, extends past it on the high side and is only within the gap above it: it must stay
+    newr = [(0.0, 102.0, 500.0, 200.0), (100.0, 0.0, 140.0, 100.0)]
+    mv, short = S._cascade(newr, 1, 0, -1, (110.0, 0.0, 150.0, 100.0), 4.32, 2000.0, 2000.0, 10.0)
+    assert mv is not None and 1 in mv and 0 not in mv
+
+
+def _following_rect(newr, n_hits):
+    """a rect that sits on macro 0 wherever it is for the first n_hits rounds, then none: the pass needs exactly n_hits + 1 rounds"""
+    calls = {"n": 0}
+
+    def fn(rs):
+        calls["n"] += 1
+        if calls["n"] > n_hits:
+            return []
+        x0, y0, x1, y1 = rs[0]
+        return [(x0 + 1.0, y0 + 1.0, x1 - 1.0, y1 - 1.0)]
+    return fn
+
+
+def test_keep_clear_rounds_is_the_termination_limit_and_default_300():
+    base = [(400.0, 400.0, 420.0, 420.0)]
+    moves, errs = S.keep_clear_pass(list(base), _following_rect(base, 100), 10000.0, 10000.0, 10.0, 4.32, rounds=2)
+    assert errs and "no fixed point after 2 rounds" in errs[0]
+    moves, errs = S.keep_clear_pass(list(base), _following_rect(base, 100), 10000.0, 10000.0, 10.0, 4.32)         # 101 rounds: between 61 and 300
+    assert not errs
+    moves, errs = S.keep_clear_pass(list(base), _following_rect(base, 400), 10000.0, 10000.0, 10.0, 4.32)
+    assert errs and "no fixed point after 300 rounds" in errs[0]

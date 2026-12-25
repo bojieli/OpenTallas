@@ -28,6 +28,9 @@ def _cap_in_force():
 
 def emitted(path,tn,tree,provenance=None):
  path=Path(path);tree=copy.deepcopy(tree)
+ import reset_tree as _RT
+ bad=_RT.relay_collisions(tree)
+ if bad: raise ValueError('bound reset tree of %s is not unique: %s'%(tn,'; '.join(bad)))
  rec=dict(schema=SCHEMA,plan_type=tn,bound_module=path.stem,tree=tree,tree_sha256=digest(tree),
           bound_rtl_sha256=hashlib.sha256(path.read_bytes()).hexdigest(),reach_cap_um=_cap_in_force(),authority='tree used by this bound RTL emission',provenance=provenance)
  path.with_suffix('.reset_tree.json').write_text(json.dumps(rec,indent=1)+'\n')
@@ -139,3 +142,21 @@ def placement(P,tn,tree,nodes,paths,source_record=None):
    hop=sum(abs(a-b) for a,b in zip(r['xy'],xy[parent]));maximum=max(maximum,hop)
    if hop>float(tree['reach_um'])+1e-6:raise ValueError(f"native reset edge {r['name']} <- {parent} is {hop:.3f}um, beyond captured reach {tree['reach_um']}")
  return nodes,sites,review,maximum
+
+
+def receipt_collisions(path):
+ """RELAY-UNIQUE 12-24: the duplicate relay names / qs of a finished bind's *.reset_tree.json receipt (python3 bound_reset_contract.py check FILE...)"""
+ import reset_tree as _RT
+ return _RT.relay_collisions((json.loads(Path(path).read_text()) or {}).get('tree'))
+
+if __name__=='__main__':
+ import sys
+ sys.path.insert(0,str(Path(__file__).resolve().parent))
+ if len(sys.argv)>2 and sys.argv[1]=='check':
+  rc=0
+  for f in sys.argv[2:]:
+   bad=receipt_collisions(f)
+   print(('FAIL ' if bad else 'OK   ')+f+(': '+'; '.join(bad) if bad else ''))
+   rc|=bool(bad)
+  sys.exit(rc)
+ print('usage: bound_reset_contract.py check FILE.reset_tree.json ...',file=sys.stderr);sys.exit(2)

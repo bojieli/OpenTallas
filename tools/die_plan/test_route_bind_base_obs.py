@@ -15,7 +15,7 @@ M8 = ["M8 %d %d %d %d - 0 0" % (1000 * i, 0, 1000 * i + 500, 4320) for i in rang
 
 
 def obs_log(lines):
-    return "OT_OBSTRUCTIONS %d\n" % len(lines) + "".join("OT_OBS %s\n" % x for x in lines)
+    return "OT_OBSTRUCTIONS %d\nOT_HOOK_BLOCKAGES 0\n" % len(lines) + "".join("OT_OBS %s\n" % x for x in lines)
 
 
 def runner(db_lines, base_lines, seen=None):

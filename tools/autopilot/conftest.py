@@ -92,3 +92,20 @@ def _no_real_archive_verify(monkeypatch):
         return
     monkeypatch.setattr(_AE, "write_guard_archived", lambda *a, **k: None)
     monkeypatch.setattr(_AE, "send_rtx_verified", lambda *a, **k: False)
+
+
+class _AllPinsScanned(dict):
+    """every database has a pin-gap scan with 0 pairs"""
+    def get(self, sha, default=None):
+        return 0 if sha else default
+
+
+@pytest.fixture(autouse=True)
+def _no_pin_gap_ledger(monkeypatch, request):
+    """PIN-GAP 12-24: the counter needs lanes/evidence/PIN-GAP-RESULTS.tsv; the older tally tests carry none and test other rules, so every database counts as
+    scanned clean there.  test_pin_gap_counter.py exercises the real ledger, the real condition and the real publish path."""
+    import tally_marks as _TM
+    if request.module.__name__ == "test_pin_gap_counter":
+        return
+    monkeypatch.setattr(_TM, "_PIN", _AllPinsScanned())
+    monkeypatch.setattr(_TM, "pin_gap_rows", lambda lanes: {})

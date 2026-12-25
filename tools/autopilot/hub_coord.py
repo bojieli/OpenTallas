@@ -123,6 +123,7 @@ REQUIRED_LEDGERS = (
     "evidence/SIGNED-DRC-SWEEP2/results-s81-other-lane.tsv",
     "evidence/S81-DRC-SWEEP-RESULTS.tsv",
     "evidence/S81-FAM-RECORD-DRC-RESULTS.tsv",
+    "evidence/PIN-GAP-RESULTS.tsv",    # COORD 12-24: HEAD / QC units are DRC proven only with a row for the counted database; absent, none would be
     # found by the partition test below, not by me reading the list: net_line() subtracts old-stack
     # records from "stage 1 that stands" and swallows OSError, so an absent file inflates the net line
     "OLD-STACK.tsv",
@@ -165,6 +166,7 @@ OPTIONAL_LEDGERS = {
     "DIEBAY-READBACK.tsv": "evidence: absent, a unit carries the no-readback mark rather than losing it",
     "SLOT-CHECK.tsv": "a slot report, read for marks only",
     "SLOT-CLEARED.tsv": "a waiver: absent, the slot mark stays rather than being cleared",
+    "evidence/DRC-TRUTH-RESULTS.tsv": "COORD 12-24: fresh drc_truth load-box results that replace the older sweep count of the SAME full sha (both directions); absent = no override, the sweep rows stand; present but malformed it stops the tally (tally_marks.drc_truth_rows)",
     "OUTLINE-AGREED.tsv": "a waiver: absent, the outline is not agreed rather than agreed",
     "DIE-KEEPOUT-EXTRA.tsv": "extra keepouts: absent, fewer keepouts are enforced, not more credit",
     "COLUMN-DECK.tsv": "a deck result, read for marks only",

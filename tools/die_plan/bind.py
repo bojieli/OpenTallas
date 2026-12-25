@@ -61,6 +61,7 @@ import latency_tol as LT  # noqa: E402  (BIND-TOL: per-lane receiver tolerance)
 import bind_position_bank as PB  # noqa: E402
 import bind_pad_tail_split as TS  # noqa: E402
 import bind_intra_stations as IS  # noqa: E402
+import die_pad as DP  # noqa: E402  (DIEPAD 12-24: pads of counted sink units as die-top stations)
 
 SCHEMA = "opentallas.die_plan.bind.v1"
 
@@ -1358,6 +1359,9 @@ def instance_path_params(cells, defaults, rules):
     return audit
 
 
+
+HARD_HOOK_CAUSE = "need a delay and have none"          # a param hook failure with this text always blocks (see regen_params)
+
 class Binder:
     def declare_core_input_pipe(self, tn, p, ci, pn, npipe, bit=None):
         """Record the declared +npipe core-input cycles of leaf ci / port pn for EVERY die instance of type tn.
@@ -1905,6 +1909,7 @@ class Binder:
         self.cross_sink_alias = {}                           # composite (dst rel, port) -> member (rel, port)
         self.cross_stages = defaultdict(list)                # (sp, dp, src ci, port) -> [as-built stages]
         self.intra_dly = defaultdict(set)                    # part -> {(src ci, port, stages)}
+        self.intra_extra_hit = set()                         # (type, rule index) of the intra_extra_stages rules in use
         self.clk_dom = defaultdict(set)                      # part -> {domain}
         self.sinks = {}                                      # (ci, port, bit) -> descriptor
         self.reset_age = defaultdict(list)                   # part -> as-built release stages of replaced resets
@@ -1929,6 +1934,7 @@ class Binder:
                     self.sinks[(ci, pn, i)] = self._classify(p, ci, pn, i, s, cnt)
         if report_open_inputs:
             self.open_input_report()
+        self.intra_extra_unmatched()
         self.counts = dict(cnt)
         if self.pc:
             self.pc.apply_sinks()
@@ -2136,6 +2142,24 @@ class Binder:
             self.warns.append(f"OPEN_INPUT_UNJUDGED {n} leaf pin(s)/instance(s) with no evaluable interface "
                               f"(bind_open_inputs.json unjudged)")
 
+    @staticmethod
+    def intra_extra_class_depths(budgets, ptype):
+        """QC-PIPE-RTL 12-24 (COORD: pipeline registers on red_busy / red_fault / rd_v of the su_c types): the depth the RTL carries per
+        station class.  A budgets.intra_extra_stages rule may name its "class" ("rf" red_fault, "rb" red_busy, "rv" rd_v); bind ignores the
+        key when matching, kit_istations / plan_gate_pre read this to compare it with the plan's internal_stations row depth of the same class
+        (one text on a mismatch, see ISTATION-DEPTH-MISMATCH).  {} for a type without rules (D = 0, byte-identical RTL).  Two rules of one
+        class with different depths are an error: the RTL would carry the larger one."""
+        out = {}
+        for r in ((budgets or {}).get("intra_extra_stages") or {}).get(ptype, []):
+            c = r.get("class")
+            if not c:
+                continue
+            d = int(r["extra"])
+            if c in out and out[c] != d:
+                raise ValueError(f"ISTATION-CLASS-AMBIGUOUS class={c} type={ptype}: intra_extra_stages rules carry {out[c]} and {d}")
+            out[c] = d
+        return out
+
     def _intra_extra_stages(self, p, sci, spn, ci, pn):
         """KV-PC-HUB 12-05 (COORD: relay per <= 405 um on the pc macro legs, +cycles allowed): plan budget
         budgets.intra_extra_stages = {partition type: [{"src": re on the source cell path, "port": re on the source port,
@@ -2147,11 +2171,25 @@ class Binder:
             return 0
         ptype = {x["name"]: x["type"] for x in self.plan.get("partitions", [])}.get(p)
         n = 0
-        for r in rules.get(ptype, []):
+        hit = self.__dict__.setdefault("intra_extra_hit", set())
+        for k, r in enumerate(rules.get(ptype, [])):
             if (re.search(r.get("src", ""), self.F.cells[sci].path) and re.search(r.get("port", ""), spn)
                     and re.search(r.get("sink", ""), self.F.cells[ci].path)):
                 n = max(n, int(r["extra"]))
+                hit.add((ptype, k))
         return n
+
+    def intra_extra_unmatched(self):
+        """QC-PIPE-RTL 12-25: a budgets.intra_extra_stages rule that matched no link adds no register and said nothing (the first su_c
+        rows named the sink `u_suvm`, the bound leaf is `u_suvm.u_su8`: the bind passed without the stages).  After analyse:
+        a rule with a "class" (a plan row depends on it) is an error, a rule without one a warning."""
+        hit = self.__dict__.get("intra_extra_hit", set())
+        for t, rows in sorted(((self.plan.get("budgets") or {}).get("intra_extra_stages") or {}).items()):
+            for k, r in enumerate(rows):
+                if (t, k) not in hit:
+                    (self.errors if r.get("class") else self.warns).append(
+                        f"INTRA-EXTRA-NO-MATCH {t} rule={k} class={r.get('class')} src={r.get('src')} port={r.get('port')} "
+                        f"sink={r.get('sink')}: no intra-partition link matches, no register added")
 
     def _src_desc(self, p, s, cnt, ci, pn, i):
         """a non-OR logical source as seen from partition p"""
@@ -3057,6 +3095,7 @@ class Binder:
         asbuilt.land_align_exclude still names ports whose timing a param_regen hook carries: those get NO pad; each
         such member whose table pad is non-zero is listed in pad_stats.r8_excluded (the table should exempt them)."""
         import r8 as R8
+        self.die_bits, self.die_lane, self.die_mismatch, self.die_expected = {}, {}, [], {}       # DIEPAD: (cell, port, bit) -> die stages; (dst part, iname, bit) -> (stages, src part)
         die = self.plan["die"]["name"]
         f = self.ab.get("land_r8")
         if f:
@@ -3119,6 +3158,7 @@ class Binder:
         rn = R8Renumber(cidx, canon)
         same_source = rn.same_source
         want = {}
+        die_exp, die_why = {}, {}       # DIEPAD: (cell, port, bit) -> (die stages owed, member id); ... -> why it was skipped
         for m in js["members"]:
             st["members"] += 1
             ci = cidx.get(m["sink"])
@@ -3148,6 +3188,8 @@ class Binder:
                 continue
             for i in bits:
                 want[(ci, m["sink_port"], i)] = m
+                if (m.get("die_pad") or 0) > 0:
+                    die_exp[(ci, m["sink_port"], i)] = (m["die_pad"], m["id"])
         seen = set()
         for (ci, pn, i), d in list(self.sinks.items()):
             if d[0] != "x":
@@ -3173,6 +3215,7 @@ class Binder:
             src = f"{self.F.cells[d[2]].path}.{d[3]}"
             if not same_source(src, m["source"]) or d[5] != m["asbuilt"] or b0 != m["bound"]:
                 st["stale"] += 1
+                die_why[(ci, pn, i)] = "stale: bind source/as-built/bound differ from the table member"
                 self._r8_bad("mismatch", m, i, src, d[5], b0)
                 if st["stale"] <= 30:
                     self.errors.append(f"R8_STALE {m['id']} bit {i}: bind has {src} as-built {d[5]} bound {b0}, table "
@@ -3185,14 +3228,30 @@ class Binder:
                 if pad != declared_pad:
                     self.errors.append(f"POSITION_BANK {path}.{pn}: table pad {pad} != declared position pad {declared_pad}")
                 st["position_bank_members"] = st.get("position_bank_members", 0) + 1
+                die_why[(ci, pn, i)] = "position bank (pad lives in the slg wrapper)"
                 continue  # real kept stages live inside the uniform same-ABI slg wrapper
             if any(x.fullmatch(f"{path}.{pn}") for x in excl):
                 st["excluded_bits"] += 1
+                die_why[(ci, pn, i)] = "land_align_exclude"
                 if pad and (not st["r8_excluded"] or st["r8_excluded"][-1]["id"] != m["id"]):
                     st["r8_excluded"].append(dict(id=m["id"], table_pad=pad, applied=0))
                 continue
             if pad:
                 self.sinks[(ci, pn, i)] = d + (pad,)
+                # DIEPAD 12-24 (asbuilt.land_pad_at_die): `die_pad` of the r8 member's pad stages are built as die-top
+                # stations in front of the sink partition's input, so a counted unit keeps the stages it was built with
+                try:
+                    _, die_add = DP.die_adds(pad, m.get("die_pad"), DP.selected(self.ab.get("land_pad_at_die"), f"{path}.{pn}"))
+                except DP.DiePadError as exc:
+                    self.errors.append(f"DIEPAD {m['id']}: {exc}")
+                    die_add = 0
+                if die_add:
+                    Ld, jd = self.bitpos[(d[1], d[6], d[2], d[3], d[4])]
+                    self.die_bits[(ci, pn, i)] = die_add
+                    prev = self.die_lane.setdefault((d[6], Ld["iname"], jd), (die_add, d[1]))
+                    if prev[0] != die_add:
+                        self.errors.append(f"DIEPAD {m['id']} bit {i}: lane {Ld['iname']}[{jd}] of {d[6]} owes {prev[0]} and "
+                                           f"{die_add} die stages (one lane bit, one die delay)")
                 st["padded_bits"] += 1
                 st["max_pad"] = max(st["max_pad"], pad)
                 lp = self.land_pads.setdefault(f"{path}.{pn}", dict(src_part=d[1], pads=[pad, pad], bits=0, r8=True))
@@ -3211,6 +3270,31 @@ class Binder:
             self._apply_inner(inner, cidx, st)
         st["groups"] = len({m["id"] for m in js["members"]})
         st["padded_groups"] = len({m["id"] for m in js["members"] if m["pad"]})
+        # DIEPAD: (1) every consumer of a lane bit fed by a die station owes the same die stages, 0 included (a sink with no
+        # pad, or one skipped above, would otherwise be delayed silently); (2) expected == applied die stages
+        for (ci, pn, i), d in self.sinks.items():
+            if d[0] != "x":
+                continue
+            Lx, jx = self.bitpos[(d[1], d[6], d[2], d[3], d[4])]
+            owed = self.die_lane.get((d[6], Lx["iname"], jx))
+            got = self.die_bits.get((ci, pn, i), 0)
+            if owed is not None and owed[0] != got and len(self.die_mismatch) < 30:
+                self.die_mismatch.append(f"DIEPAD {self.F.cells[ci].path}.{pn}[{i}]: lane {Lx['iname']}[{jx}] of {d[6]} carries "
+                                         f"{owed[0]} die stages but this consumer owes {got}")
+        self.errors.extend(self.die_mismatch)
+        skipped = defaultdict(lambda: [0, 0])
+        for k, (dp, mid) in die_exp.items():
+            if self.die_bits.get(k, 0) != dp:
+                why = die_why.get(k, "not applied (not a crossing, uncovered, no pad, or a DIEPAD error)")
+                skipped[(mid, why)][0] += 1
+                skipped[(mid, why)][1] += dp - self.die_bits.get(k, 0)
+        self.die_expected = dict(
+            expected=sum(dp for dp, _ in die_exp.values()), applied=sum(self.die_bits.values()),
+            skipped=[dict(member=mid, reason=why, bits=v[0], stages=v[1]) for (mid, why), v in sorted(skipped.items())])
+        if self.die_expected["expected"] != self.die_expected["applied"]:
+            self.errors.append(f"DIEPAD expected {self.die_expected['expected']} die stages, applied {self.die_expected['applied']}: "
+                               f"{sum(v[0] for v in skipped.values())} bit(s) of {len(skipped)} member/reason group(s) skipped "
+                               f"(first: {self.die_expected['skipped'][0] if self.die_expected['skipped'] else None})")
         seen_f = set()
         for (ci, pn, i), d in self.sinks.items():
             if d[0] == "x" and len(d) > 7:
@@ -3401,6 +3485,54 @@ class Binder:
                                 partitions=len(parts), leaves=n))
         return out, rec
 
+    def _param_hook_down(self):
+        """strict mode (OT_BIND_PARAM_STRICT=1) and a failed param hook: the bind already stops with one PARAM_HOOK_PENDING line;
+        the param_wrap / HARD_CORE_PARAM_ALL checks are skipped (every row would differ only because of the module defaults)"""
+        pp = getattr(self, "param_pending", None)
+        return bool(pp) and (os.environ.get("OT_BIND_PARAM_STRICT") == "1" or bool(pp.get("blocking")))
+
+    def _param_wrap_check(self, tn, f, t):
+        """HARD_CORE_PARAM_WRAP: the plan param_wrap rows vs the instance this bind emitted (skipped when _param_hook_down)"""
+        import hard_core_param
+        if Binder._param_hook_down(self):
+            return
+        for _m in hard_core_param.check_bound_text(tn, Path(f).read_text(), t.get("hard_cores")):
+            self.errors.append(f"HARD_CORE_PARAM_WRAP {_m}")
+
+    def _param_all_check(self, mod, out, fl):
+        """HARD_CORE_PARAM_ALL gate (skipped when _param_hook_down)"""
+        if not Binder._param_hook_down(self):
+            self.errors.extend(mod.gate(self, out, fl))
+
+    HOOK_SIBLINGS = ("coll_regen.py", "qc_fabric_transport.py")
+
+    def _hook_tree_receipt(self, f):
+        """The param hook and the sibling modules it imports come from asbuilt.base, which can be another tree than the bind's
+        (QC-START 12-24: base bind_s5/repo ran the hook without the option-Z code, the plan key never reached it: 115 follow-up errors).
+        Log path + sha of each, and refuse when the bind tree (OT_REPO_ROOT) has the same file with another sha, unless
+        OT_BIND_HOOK_TREE_OK=1 names the override."""
+        import hashlib
+        tree = os.environ.get("OT_REPO_ROOT")
+        rel = Path(*Path(f).parts[-5:]).parent                          # physical/die_plan/qwen_compute/bind
+        rec, bad = {}, []
+        for n in Binder.HOOK_SIBLINGS:
+            hp = Path(f).parent / n
+            if not hp.exists():
+                continue
+            sha = hashlib.sha256(hp.read_bytes()).hexdigest()
+            rec[n] = dict(path=str(hp.resolve()), sha256=sha)
+            tp = Path(tree) / rel / n if tree else None
+            if tp is not None and tp.exists() and tp.resolve() != hp.resolve():
+                tsha = hashlib.sha256(tp.read_bytes()).hexdigest()
+                rec[n]["bind_tree_sha256"] = tsha
+                if tsha != sha:
+                    bad.append(f"{n}: asbuilt.base {sha[:12]} != bind tree {tsha[:12]}")
+            print(f"bind: PARAM-HOOK {n} {hp.resolve()} sha256 {sha[:12]}")
+        if bad and os.environ.get("OT_BIND_HOOK_TREE_OK") != "1":
+            raise BindError("PARAM_HOOK_TREE hook loaded from asbuilt.base " + str(self.base) + " differs from the bind tree "
+                            + str(tree) + " (" + "; ".join(bad) + "); fix asbuilt.base or set OT_BIND_HOOK_TREE_OK=1")
+        return rec
+
     def regen_params(self):
         """asbuilt.param_regen {file, ...}: a die hook `regen(ctx)` that re-derives leaf parameters from the BOUND lane
         latencies (e.g. the collective calendar LS / face PHY / R from the SerDes and core<->face lanes) and returns
@@ -3417,6 +3549,7 @@ class Binder:
             import importlib.util
             f = Path(spec["file"])
             f = f if f.is_absolute() else Path(self.base) / f
+            self.hook_receipt = Binder._hook_tree_receipt(self, f)           # QC-START 12-24: never silent which tree's hook ran
             m = importlib.util.spec_from_file_location("bind_param_regen", f)
             mod = importlib.util.module_from_spec(m)
             # A source-tree hook can prepend its own tools directory. Its imports
@@ -3435,8 +3568,13 @@ class Binder:
                     # OT_BIND_PARAM_STRICT=1 makes it a blocking PARAM_HOOK_PENDING error.
                     self.param_pending = dict(hook=f.name, reason=msg[:300], status="PENDING: pair image stale",
                                               plan_leaf_params=sorted({k for ps in plan_params.values() for k in ps}))
-                    if os.environ.get("OT_BIND_PARAM_STRICT") == "1":
-                        self.errors.append(f"PARAM_HOOK_PENDING {f.name}: hook parameters left at module defaults (pair image stale)")
+                    # DIE-QC2 12-24 (rs0fix bind5): a derive that finds inputs needing a delay with none to give (st_b BT_LAT 1 vs r0 BT_LAT 3) is no stale pair
+                    # image: leaving module defaults produced 104 HARD_CORE_PARAM_WRAP + 9 HARD_PINREG rows that hid the cause.  It stops the bind with the one PARAM_HOOK_PENDING
+                    # line whatever OT_BIND_PARAM_STRICT says.
+                    if HARD_HOOK_CAUSE in msg:
+                        self.param_pending["blocking"] = True
+                    if os.environ.get("OT_BIND_PARAM_STRICT") == "1" or self.param_pending.get("blocking"):
+                        self.errors.append(f"PARAM_HOOK_PENDING {f.name}: hook parameters left at module defaults (pair image stale); cause: {msg[:300]}")
                     # KV-HG-V3 12-16 (COORD option 2): the rules whose inputs do not include the failed step (KV ECTL RESPONSE_LAT /
                     # QK_ISSUE_AGE from the landed krq / krs depths) apply on their own; before, every hg bound RTL kept
                     # the as-built 80 / 91 while the lanes land at 26 / 37 and the hardened quarters refuse 80 / 91.
@@ -3514,6 +3652,8 @@ class Binder:
                     changed.append(row)
                 c.params[k] = str(v)
         self.param_regen = dict(file=str(spec.get("file", "")), changed=changed, derived=derived, record=r.get("record", {}))
+        if getattr(self, "hook_receipt", None):
+            self.param_regen["hook_receipt"] = self.hook_receipt         # which tree's hook (and siblings) produced these values
         if plan_params:
             self.param_regen["plan_leaf_params"] = plan_record
         # DIE-HBM-92-LCHK: the hook's declared fixed-latency contracts (latency_consumers.py checks every instance)
@@ -3857,7 +3997,7 @@ class Binder:
                             d = self.sinks[(ci, pn, i)]
                             if d[0] != "x":
                                 continue
-                            pads[(r, pn, i)][p] = d[7] if len(d) > 7 else 0
+                            pads[(r, pn, i)][p] = (d[7] - getattr(self, "die_bits", {}).get((ci, pn, i), 0)) if len(d) > 7 else 0   # DIEPAD: die stages are not unit stages
                             where[(r, pn, i)][p] = ci
             pattern = defaultdict(list)     # (rel, port, per-instance pads) -> [bits]
             for k, v in pads.items():
@@ -4312,8 +4452,9 @@ class Binder:
         native_istations.materialize(self, tn, f)
         # FABLE-PD-QCC-0740: a plan hard-core param_wrap row must equal the instance this bind just emitted (module + params)
         import hard_core_param
-        for _m in hard_core_param.check_bound_text(tn, f.read_text(), t.get("hard_cores")):
-            self.errors.append(f"HARD_CORE_PARAM_WRAP {_m}")
+        # QC-START 12-24: under OT_BIND_PARAM_STRICT=1 a failed param hook already stopped the bind with one PARAM_HOOK_PENDING line
+        # naming its cause; every param_wrap row would then differ only because the parameters sit at module defaults.
+        Binder._param_wrap_check(self, tn, f, t)
         for _m in hard_core_param.check_names(tn, t.get("hard_cores")):
             self.errors.append(f"HARD_CORE_PARAM_WRAP {_m}")
         # KV-HG-V3 12-16 (issue #129): a bound instance of a module with a g_param_mismatch guard must carry the values its
@@ -4397,6 +4538,11 @@ class Binder:
             prov_file = out.parent / "provenance_bind.json"
             prov = json.loads(prov_file.read_text()) if prov_file.is_file() else None
             BRC.emitted(f, tn, self._emitted_reset_trees[tn], provenance=prov)
+        # su_l0 12-25: a requested core_input_lockup that is not in the finished RTL, bit by bit, is an error (it was rc 0)
+        import core_input_lockup_rtl
+        lockup_errors = core_input_lockup_rtl.audit(self.plan, tn, f, t.get("hard_cores"))
+        if lockup_errors:
+            self.errors.extend(lockup_errors)
         files.append(f)
 
     def emit(self, out):
@@ -4432,6 +4578,10 @@ class Binder:
             _tw = _time.time()
             W = RT.wf_plan(P)
             print(f"bind: EMIT-HEAD wavefront reset plan {_time.time() - _tw:.1f} s", flush=True)
+            if only_types_select(self.by_type, self.types) is None:          # a bind of some types does not build the die START
+                late = start_settle_errors(self.plan, getattr(self, "_clock_landing_table", None), W["max_release"])
+                if late:
+                    self.errors.extend(late)
             missing = set(W["parts"]) - set(self.members)
             if missing:
                 raise BindError(f"wavefront reset carriers lack bound partitions: {sorted(missing)[:10]}")
@@ -5559,6 +5709,12 @@ class Binder:
                         r8banks[site] = (nb, sb)
                     nb, sb = r8banks[site]
                     return f"{nb}[{sb.index(i)}]"
+                die_add = getattr(self, "die_bits", {}).get((ci, pn, i), 0) if len(d) > 7 else 0
+                if die_add and (reg or PT is not None or (ci, pn, i) in getattr(self, "r8sp", {}) or
+                                (L["iname"], j, d[7]) in tail_dec):
+                    self._et_err(f"DIEPAD {F.cells[ci].path}.{pn}[{i}]: die stages are not supported with registered pins, "
+                                 "pad trees, strap banks or tail repl (tail split is supported: the die stages come off the trunk)")
+                    die_add = 0
                 if reg and len(d) > 7 and (d[7] if PT is None else d[7] - PT[(id(L), j)]):
                     self._et_err(f"registered_pins {p}: landing pad on {F.cells[ci].path}.{pn}[{i}] needs flops a "
                                     "bare macro lacks")
@@ -5587,18 +5743,22 @@ class Binder:
                         body.append(f"    ot_dp_dly #(.W(1), .D(1)) u_{nm} (.clk(clk), .d({src}), "
                                     f".q({nm}));  // TAIL-REPL: last pad stage copy, consumer cluster {cl}")
                     return f"{pads[key]}[0]"
+                if len(d) > 7 and d[7] - die_add == 0 and tsplit.get((L["iname"], j, d[7])) is None:
+                    return f"{L['iname']}_q[{j}]"       # DIEPAD: every stage of this bit is a die-top station
                 if len(d) > 7:          # landing pad (land_align): shared per (in-bus bit, pad)
-                    key = (L["iname"], j, d[7])
-                    sp = tsplit.get(key)
+                    key = (L["iname"], j, d[7] - die_add)
+                    sp = tsplit.get((L["iname"], j, d[7]))
+                    if sp is not None and die_add and d[7] - die_add < sp[0]:
+                        sp = None       # DIEPAD: the unit keeps fewer stages than one tail copy: plain (unsplit) pad of what is left
                     if sp is not None and ci in sp[1]:
                         # KV-PAD-TAIL-SPLIT (opt-in asbuilt.land_pad_tail_split): shared trunk + one K-stage tail copy per
                         # consumer hard core; trunk + copy = d[7] stages, so the sink's depth is the shared pad's
                         kd, tag = sp[0], sp[1][ci]
-                        bkey = key + (tag,)
+                        bkey = (L["iname"], j, d[7]) + (tag,)
                         if bkey not in pads:
                             src = f"{L['iname']}_q[{j}]"
-                            if d[7] > kd:
-                                src = f"{ts_trunk(L['iname'], j, d[7] - kd)}[0]"
+                            if d[7] - die_add > kd:          # DIEPAD: the die stages are the head of the trunk
+                                src = f"{ts_trunk(L['iname'], j, d[7] - die_add - kd)}[0]"
                             nm = short_id(f"pd{kd}_{L['iname']}_{j}_{sv_id(tag)}_{d[7]}", 100)
                             pads[bkey] = nm
                             decl.append(f"    wire [0:0] {nm};")
@@ -5609,10 +5769,10 @@ class Binder:
                                         f".q({nm}));  // landing pad tail copy for core {tag}: as-built relative timing")
                         return f"{pads[bkey]}[0]"
                     if key not in pads:
-                        nm = short_id(f"pd{d[7]}_{L['iname']}_{j}", 100)
+                        nm = short_id(f"pd{d[7] - die_add}_{L['iname']}_{j}", 100)
                         pads[key] = nm
                         decl.append(f"    wire [0:0] {nm};")
-                        body.append(f"    ot_dp_dly #(.W(1), .D({d[7]})) u_{nm} (.clk(clk), .d({L['iname']}_q[{j}]), "
+                        body.append(f"    ot_dp_dly #(.W(1), .D({d[7] - die_add})) u_{nm} (.clk(clk), .d({L['iname']}_q[{j}]), "
                                     f".q({nm}));  // landing pad: as-built relative timing")
                     return f"{pads[key]}[0]"
                 return f"{L['iname']}_q[{j}]"
@@ -5811,8 +5971,12 @@ class Binder:
             # no stage can merge into a copy.  Same depths, same flop count or fewer, same names (u_pd<T>_<bus>_<j>_t_<pad>).
             ts_depths, ts_trunks, ts_trunk_end = defaultdict(set), {}, {}
             for (tb, tj, tpad), (tk, _per) in tsplit.items():
-                if tpad > tk:
-                    ts_depths[(tb, tj)].add((tpad - tk, tpad))
+                tdas = {getattr(self, "die_bits", {}).get(c, 0) for c in ts_cons[(tb, tj, tpad)]}      # DIEPAD: die stages leave the trunk
+                if len(tdas) > 1:
+                    self._et_err(f"DIEPAD {tb}[{tj}] pad {tpad}: the consumers of one tail-split pad owe different die stages {sorted(tdas)}")
+                tda = min(tdas)
+                if tpad - tda > tk:
+                    ts_depths[(tb, tj)].add((tpad - tda - tk, tpad))
 
             def ts_trunk(bus, j, T):
                 k = (bus, j, T)
@@ -6441,6 +6605,7 @@ class Binder:
             raise BindError(str(exc)) from exc
         if sp_src:
             wires += spine_relays.die_rtl(raw_reset, sp_src, f"clk_{sv_id(self.default_domain(sorted(self.members)[0]))}")
+        insts_pre, self.die_report = [], []
         for L in self.links:
             hops = L.get("hops") or [(L["src"], L["oname"], L["dst"], L["iname"])]
             for sp, sb, dp, db in hops:
@@ -6448,6 +6613,21 @@ class Binder:
                 wires.append(f"    wire [{L['width'] - (1 if L.get('spine') else 0)}:0] {nm};" +
                              (f"  // lane {L['lane']}" if L.get("lane") else "  // reset spine" if L.get("spine") else ""))
                 conn[sp].append((sb, nm))
+                dlane = {j: v for (dd, iname, j), v in getattr(self, "die_lane", {}).items() if dd == dp and iname == db}
+                if dlane and not L.get("spine"):
+                    # DIEPAD 12-24: die-top pad stations in front of the sink input (street next to the unit face)
+                    groups = defaultdict(list)
+                    for j, (add, _src) in sorted(dlane.items()):
+                        groups[add].append(j)
+                    plans = {add: DP.plan_stations(self.plan, sp, dp, add) for add in groups}
+                    uid = short_id(f"{sp}__{sb}__{dp}", 80)
+                    w2, i2, nm_dp = DP.top_chain(nm, L["width"] + 1, groups, plans, f"clk_{sv_id(self.default_domain(dp))}", uid)
+                    wires += w2
+                    insts_pre.extend(i2)
+                    self.die_report.append(dict(lane=nm, src=sp, dst=dp, iname=db, bits={str(a): b for a, b in groups.items()},
+                                                plans={str(a): plans[a] for a in plans}))
+                    conn[dp].append((db, nm_dp))
+                    continue
                 conn[dp].append((db, sp_take.get((dp, nm), nm) if L.get("spine") else nm))
         import spare_ft
         for p, sp in getattr(self, "spare_ft", {}).items():
@@ -6487,6 +6667,11 @@ class Binder:
                 cs.append(f"        .{port}({w})")
             pstr = (" #(" + ", ".join(ov) + ")") if ov else ""
             insts.append(f"    {t['module']}{pstr} {sv_id(p)} (\n" + ",\n".join(cs) + "\n    );")
+        used = {(r["dst"], r["iname"]) for r in self.die_report}
+        lost = sorted({(dd, iname) for (dd, iname, _j) in getattr(self, "die_lane", {})} - used)
+        if lost and scope is None:
+            self.errors.append(f"DIEPAD: die stages owed on {len(lost)} lane(s) never emitted in the top, e.g. {lost[0]}")
+        insts = insts_pre + insts
         return (f"// GENERATED by tools/die_plan/bind.py: bound die top of {self.plan['die']['name']} (as-built "
                 f"{self.ab['top']} re-partitioned by the plan).  Do not edit.\n`timescale 1ns/1ps\n`default_nettype none\n"
                 # non-ANSI header: the strict port-bind (tools/die_port_bind.py) reads die-top ports from body declarations
@@ -7381,6 +7566,23 @@ def _seal_gate(who):
         return 0
 
 
+def start_settle_errors(raw, landing, max_release):
+    """BIND-SETTLE-STOP 12-25 (DIE-S81: 1245 cycles pass at release 331, bound 1222, and must stop at release 357, bound 1248): the die START may leave the root landing only
+    after the last partition has left reset.  plan_gate_pre.check_startsettle says so (START-SETTLE), but a bind with OT_PLAN_GATE_PRE=off or =warn went on.  Uses the
+    release this bind has just solved.  -> error lines; no landing table or no collector depths = nothing to compare, said in one printed line"""
+    import plan_gate_pre
+    import spine_relays
+    rel = int(max_release) + spine_relays.release_extra(raw)
+    need = plan_gate_pre.start_settle_bound(landing, rel)
+    if need is None:
+        print("bind: START_SETTLE not compared: the as-built has no landing table with collector boot depths", flush=True)
+        return []
+    have = int((landing.get("count_aligned") or {}).get("root_settle_cycles") or 64)
+    print(f"bind: START_SETTLE root_settle_cycles {have}, bound {need} at release {rel}", flush=True)
+    return [] if have >= need else [f"START_SETTLE root_settle_cycles {have} < {need} (last reset release {rel} + ring training + collector depths): START can leave the root "
+                                    f"landing before the last partition leaves reset; set count_aligned.root_settle_cycles >= {need} in the landing table"]
+
+
 def unknown_plan_keys(raw):
     """UNKNOWN-KEYS (S81-GROWTH-PLAN 12-22): keys of the plan that THIS tool's schema does not know, by name -> [(key, count, first path)].
     A bind on a tool older than the plan (rt 395038ab57c8 had no reset.far_parent_pins) read the key as nothing, solved another reset
@@ -7408,6 +7610,15 @@ def cmd_bind(a):
     if _unk and os.environ.get("OT_UNKNOWN_KEYS", "refuse") != "warn":
         print("bind: REFUSED: the plan has keys this tool does not know (a tool older than the plan reads them as nothing): "
               + "; ".join(f"{k} x{n} at {p}" for k, n, p in _unk[:12]) + " (use a newer rt; OT_UNKNOWN_KEYS=warn to override)", flush=True)
+        return 4
+    import ft_leg_gate           # S81-OUTLINE-FIT 12-24: the type(s) this bind builds (--types) are not routed: ft leg > OT_FT_LEG_MAX_UM fails
+    try:
+        ft_leg_gate.check(raw, ft_leg_gate.resolve_targets(raw.get("partition_types") or {}, os.environ.get("OT_BIND_ONLY_TYPES")))
+    except ft_leg_gate.FtLegError as exc:
+        print("bind: REFUSED: " + str(exc), flush=True)
+        return 4
+    except Exception as exc:      # noqa: BLE001 - a plan this gate cannot read is a refusal with a reason, not a traceback
+        print("bind: REFUSED: ft_leg_gate cannot read the plan: %s: %s" % (type(exc).__name__, str(exc)[:200]), flush=True)
         return 4
     plan_read_sha = hashlib.sha256(Path(a.plan).read_bytes()).hexdigest()      # the plan this bind just read
     stop = r8_fail_fast(a, raw, out, B)
@@ -7502,12 +7713,14 @@ def cmd_bind(a):
     srcs["lib"] = rebase_lib_paths(srcs.get("lib", []), B.base)
     B.errors.extend(lockup_key_errors(B.plan, getattr(B, "lockup_seen", set()),
                                       getattr(B, "typed_lockup_seen", set())))
+    import core_input_lockup_rtl
+    B.errors.extend(core_input_lockup_rtl.unmatched(B.plan, getattr(B, "lockup_seen", set()), not getattr(B, "probe_only", None)))
     fl = [str(f) for f in srcs.get("lib", [])] + B.extra_lib + [str(f) for f in files]
     _fresh_write_text(out / "bind.f", "\n".join(fl) + "\n")
     E.bindf_record(out, B.base, fl)                  # BINDF-PORTABLE-1129: tree root + content hashes of every bind.f source
     # HCPARAM-ALL 11-15: every hard core, built parameters vs the parameters the bound RTL really instantiates (nested + defaults)
     import hard_core_param_all
-    B.errors.extend(hard_core_param_all.gate(B, out, fl))
+    Binder._param_all_check(B, hard_core_param_all, out, fl)
     if getattr(B, "hcparam_stats", None):
         rep["hard_core_param_all"] = B.hcparam_stats
     strict_info = None
@@ -7724,12 +7937,23 @@ def cmd_bind(a):
     _fresh_write_text(out / "bus_groups.json", json.dumps(bg, indent=0))
     # SVC-SCHED/GATE: the static svc score exchange needs every node's operands in the same cycle on the BOUND lanes.
     # The bind only records (it never fails here); row_gate.py / publish_apply.py block svc-touching events on it.
+    svc_arrival_stop = []
     if raw["die"]["name"] == "s81":
+        _scoped = bool(only_types_requested())       # OT_BIND_ONLY_TYPES / --types: scoped unit bind
         try:
             import svc_arrival_check as SAC
-            rep["svc_arrival"] = SAC.bind_check(out, B.base, plan_read_sha)
-        except Exception as exc:  # noqa: BLE001 - no record = the gate refuses svc-touching rows; other rows are unaffected
-            rep["svc_arrival"] = dict(verdict="UNDETERMINED", error=f"{type(exc).__name__}: {exc}"[:300])
+            _dec = SAC.bind_decision(out, B.base, plan_read_sha, allow=True if getattr(a, "allow_torn_words", False) else None, scoped=_scoped)
+        except Exception as exc:  # noqa: BLE001 - the check itself could not be loaded: loud, stops a full bind
+            _dec = dict(summary=dict(verdict="UNDETERMINED", error=f"{type(exc).__name__}: {exc}"[:300], scoped=_scoped),
+                        logs=[f"bind: SVC-ARRIVAL CHECK RAISED: {type(exc).__name__}: {exc}"[:400]],
+                        stop=[] if _scoped else [f"SVC_ARRIVAL_CHECK_RAISED {type(exc).__name__}: {exc}"[:400]])
+        rep["svc_arrival"] = _dec["summary"]
+        for _ln in _dec["logs"]:
+            print(_ln, flush=True)
+        if _dec["stop"]:   # SVC-ARRIVAL-STOP: full binds stop (rc 1, bind_report errors); scoped binds only record
+            svc_arrival_stop = list(_dec["stop"])
+            B.errors.extend(f"SVC_ARRIVAL_STOP {ln}" for ln in svc_arrival_stop)
+            rep["errors"], rep["n_errors"] = B.errors[:2000], len(B.errors)
         print(f"bind: svc arrival {rep['svc_arrival']}", flush=True)
     # LOCAL-RESET-RAW-1: landing_local_resets raw names re-picked on this bind's relay set (clock_landings._local_resets); the plan
     # write-back is local_reset_writeback.py PLAN bind_local_reset_rederived.json OUT.  No re-pick = no file.
@@ -7817,6 +8041,11 @@ def cmd_bind(a):
         import kit_topology
         kit_topology.write_bind_receipt(raw,out,getattr(a, "asbuilt",None),input_topology,
                                         refused={t: v[:5] for t, v in sorted(_refused.items())})
+    if getattr(B, "die_report", None) or (getattr(B, "die_expected", None) or {}).get("expected"):
+        _fresh_write_text(out / "bind_die_pads.json", json.dumps(dict(
+            schema="die_pads_v1", max_hop_um=DP.MAX_HOP_UM, lanes=getattr(B, "die_report", []), expected_stages=B.die_expected,
+            stations=sum(len(p["stations"]) for r in getattr(B, "die_report", []) for p in r["plans"].values()),
+            stages=sum(s["D"] * len(r["bits"][a]) for r in getattr(B, "die_report", []) for a, p in r["plans"].items() for s in p["stations"])), indent=1))
     _fresh_write_text(out / "bind_latency.json", json.dumps(dict(schema=SCHEMA, die=raw["die"]["name"],
                                                            note="per crossing bus: as-built stages (relays / landings "
                                                                 "removed) vs bound stages (2 boundary flops)",
@@ -7829,7 +8058,9 @@ def cmd_bind(a):
     for e in B.errors[:30]:
         print("  ", e)
     rider_error = bool(B.pc and B.pc.riders and any(e.startswith("PLAN_RIDER_") for e in B.errors))
-    return 1 if rider_error or (B.errors and a.strict) else 0
+    if svc_arrival_stop:
+        print("bind: STOP svc arrival (override: --allow-torn-words or OT_ALLOW_TORN_WORDS=1):\n  " + "\n  ".join(svc_arrival_stop), flush=True)
+    return 1 if rider_error or svc_arrival_stop or (B.errors and a.strict) else 0
 
 
 UNNORMALIZED_MARKS = ("fixed_cycles must equal", "native stations exceed priced lane depth")
@@ -9919,11 +10150,70 @@ def _plan_gate_pre_join(rc):
     return rc
 
 
+def _descendants(pid):
+    """the live processes below pid, from /proc (the gate child's own pool workers)"""
+    out = []
+    try:
+        kids = [int(x) for t in Path(f"/proc/{pid}/task").iterdir() for x in (t / "children").read_text().split()]
+    except (OSError, ValueError):
+        return out
+    for k in kids:
+        out += [k] + _descendants(k)
+    return out
+
+
+def _plan_gate_pre_stop():
+    """BIND-EARLY-STOP 12-25 (SVC-RTL: "no asbuilt.json" in the first minute, seen up to 3 h later in three binds): the bind has stopped with an error, so there are no
+    outputs for the gate to judge.  A gate that has finished is reported as usual; one that still runs is ended with its workers instead of being waited for"""
+    import signal
+    import time
+    sys.stdout.flush()
+    sys.stderr.flush()
+    pid = _PG_CHILD.get("pid")
+    if not pid:
+        return
+    try:
+        if os.waitid(os.P_PID, pid, os.WEXITED | os.WNOHANG | os.WNOWAIT) is not None:
+            _plan_gate_pre_join(1)
+            return
+    except ChildProcessError:
+        _PG_CHILD.pop("pid", None)
+        return
+    _PG_CHILD.pop("pid", None)
+    def started(p):
+        """start time of a live process: a pid that was used again is not ours"""
+        try:
+            f = Path(f"/proc/{p}/stat").read_text().rsplit(")", 1)[1].split()
+        except (OSError, IndexError):
+            return None
+        return None if f[0] in "ZX" else f[19]
+
+    def send(sig):
+        for p, t in procs.items():
+            if started(p) == t:
+                try:
+                    os.kill(p, sig)
+                except OSError:
+                    pass
+    procs = {p: t for p in [pid] + _descendants(pid) if (t := started(p)) is not None}
+    send(signal.SIGTERM)
+    end = time.time() + 5
+    while time.time() < end and any(started(p) == t for p, t in procs.items()):
+        time.sleep(0.05)
+    send(signal.SIGKILL)                                 # SIGTERM can be blocked or ignored from the caller on (nohup-like wrappers, unshare --kill-child)
+    os.waitpid(pid, 0)
+    print(f"bind: plan_gate_pre was still running and is ended, the bind stopped first (log so far: {_PG_CHILD.get('log')})", flush=True)
+
+
 def main(argv=None):
     try:
         return _plan_gate_pre_join(_main(argv))
-    except BaseException:
-        _plan_gate_pre_join(1)
+    except BaseException as e:
+        if isinstance(e, SystemExit) and e.code in (0, None):
+            _plan_gate_pre_join(1)
+        else:
+            print(f"bind: STOPPED {type(e).__name__}: {e}", flush=True)
+            _plan_gate_pre_stop()
         raise
 
 
@@ -9934,7 +10224,7 @@ def _main(argv=None):
     k = sub.add_parser("kit-rtl", help="G3 kit RTL: bound partition module inside the plan wrapper + filelist")
     k.add_argument("plan")
     k.add_argument("--out", required=True, help="the bind output directory")
-    k.add_argument("--type", required=True)
+    k.add_argument("--type", required=True, help="the plan partition type; NOT gated by ft_leg_gate (only bind/all via --types are)")
     k.add_argument("--variant", help="a bound type variant (T__vN) when the type split")
     k.add_argument("--kit", help="output directory (default OUT/kit_rtl/TYPE)")
     k.add_argument("--instance", help="the bound instance whose parameters the kit takes (types whose instances differ)")
@@ -9972,7 +10262,8 @@ def _main(argv=None):
         s.add_argument("--asbuilt", help="as-built binding section in its own file (overrides the plan's `asbuilt`)")
         s.add_argument("--parent-plan-sha256", help="T11: sha256 of the base plan this view was bound from; stamped into bind_report.json as parent_plan_sha256")
         s.add_argument("--expect-parent-sha256", help="T11: the parent the view must have (>= 12 hex); a different or unknown parent stops the bind (rc 2) with a bind_report.json error")
-        s.add_argument("--types", help="PROBE-ONLY-1123: emit only these bound types (comma list, fnmatch; = env OT_BIND_ONLY_TYPES); "
+        s.add_argument("--types", help="ft_leg_gate target: these types fail the bind on an ft leg > OT_FT_LEG_MAX_UM (405 um); kit-rtl --type is intentionally not gated. "
+                                       "PROBE-ONLY-1123: emit only these bound types (comma list, fnmatch; = env OT_BIND_ONLY_TYPES); "
                                        "no bound top, OUT/BIND_PROBE_ONLY.json marks the OUT a probe")
         s.add_argument("--allow-src-root", action="append", default=[], metavar="PATH",
                        help="strict bind: also allow bind.f paths under PATH (a legitimate external source root; "
@@ -9980,6 +10271,9 @@ def _main(argv=None):
         s.add_argument("--allow-external-paths", action="store_true",
                        help="diagnostic only: do not fail on absolute / out-of-repository paths in an in-repo manifest")
         if n == "bind":
+            s.add_argument("--allow-torn-words", action="store_true",
+                           help="s81: do not stop the bind on torn svc words / misaligned svc nodes (svc_arrival_check); recorded in "
+                                "bind_report svc_arrival.override + bind_svc_arrival.json (env OT_ALLOW_TORN_WORDS=1)")
             s.add_argument("--omit-sink-sidecar", action="store_true",
                            help="strict scoped placement only: omit whole-die bind_sinks.json; "
                                 "omit this flag for verify, type_split or transport consumers")
@@ -10083,7 +10377,8 @@ def _main(argv=None):
                 return r
             return r or bind_verify.cmd_verify(a)
     except (BindError, E.ElabError) as e:
-        print(f"bind: ERROR {e}")
+        print(f"bind: ERROR {e}", flush=True)
+        _plan_gate_pre_stop()
         return 2
     return 0
 

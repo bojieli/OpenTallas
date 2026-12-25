@@ -313,6 +313,19 @@ def _eval_obj(ctx, w):
         return ("ports", ctx.outputs + ctx.ft_out + ctx.clock_out)
     if c == "all_clocks":
         return ("clocks", list(ctx.clocks) + list(ctx.gclocks))
+    if c == "list" and len(a) > 1:
+        # write_sdc spells a multi-port clock source '[list [get_ports {a}] [get_ports {b}] ..]': the union, one kind only
+        parts = [_eval_obj(ctx, x) for x in a[1:]]
+        kinds = {k for k, _ in parts}
+        if len(kinds) != 1:
+            raise SdcLintError(f"list mixes object kinds: {w[:120]}")
+        out_, seen_ = [], set()
+        for _k, names in parts:
+            for n_ in names:
+                if n_ not in seen_:
+                    seen_.add(n_)
+                    out_.append(n_)
+        return (kinds.pop(), out_)
     if c == "get_ports":
         pats = []
         for x in a[1:]:
@@ -387,6 +400,25 @@ def root_s2_async_block(port, root):
     ))
 
 
+def _port_tokens(ctx, obj, resolved):
+    """the individual port names an IO-delay object names (bit names kept: 'f_c[1]' and 'f_c[2]' are two), whatever its spelling:
+    [get_ports {a b}] / [get_ports a] / [list [get_ports ..] ..]; any other object (all_inputs ..) -> its resolved names"""
+    o = obj.strip()
+    if o.startswith("[list "):
+        out = []
+        for x in _words(o[1:-1])[1:]:
+            out += _port_tokens(ctx, x, resolved)
+        return out
+    if o.startswith("[get_ports"):
+        out = []
+        for x in _words(o[1:-1])[1:]:
+            out += x[1:-1].split() if x.startswith("{") else [x]
+        return out
+    if o.startswith("{"):
+        return o[1:-1].split()
+    return list(resolved) if o.startswith("[") else [o]
+
+
 def lint(text, *, period_ps, insertion_ps, insertion_tol_ps, clock_ports, inputs, outputs,
          unc_setup_ps=None, unc_hold_ps=None, time_unit_ps=1.0, liberty_unit_ps=None,
          io_floor_ps=None, port_latency_ps=None, port_period_mult=None, insertion_ff_ps=None, straps=None, insertion_ps_source=None, seam_hold_source=None, fwd_ring_source=None,
@@ -395,7 +427,7 @@ def lint(text, *, period_ps, insertion_ps, insertion_tol_ps, clock_ports, inputs
          ft_require_characterised=False, tap_window_ps=None, forwarded_clock_outputs=None, ring_clock_ports=None,
          landed_clock_inputs=None, edge_clock_latency_ps=None, pad_clock_inputs=None, pad_clock_outputs=None,
          pad_clock_cdc=None, edge_clock_cdc=None, pad_clock_data_inputs=None, pad_clock_data_outputs=None, root_reset_hier=None, tap_window_port_ps=None, tap_window_in_ps=None, tap_offset_ps=None, source_sync_inputs=None, hard_clock_sources=None,
-         root_async_start=False, const_false_path_pins=None, mcp_lines=None):
+         root_async_start=False, const_false_path_pins=None, mcp_lines=None, design_name=None, written_sdc=False):
     """lint an SDC.  inputs / outputs: non-clock port (bus) names; clock_ports: the tap ports.  io_floor_ps
     {port: (min_max_delay_ps)}: the declared IO budget per port (max delay must not be below it).  port_latency_ps
     {tap port: ps}: the plan's CP2 early core taps (source latency = -early on exactly those ports).
@@ -530,6 +562,10 @@ def lint(text, *, period_ps, insertion_ps, insertion_tol_ps, clock_ports, inputs
     win_on = bool(tw) or bool(tw_ports)
     to_ = {k: (float(v[0]), float(v[1])) for k, v in (tap_offset_ps or {}).items()}   # R-CLOCK-7 plan clock.tap_offset: port -> TT (early, late) = (o - u, o + u)
     unc = {}                          # (kind, from, to) -> ps ; from/to None = global
+    edge_unc = {}                     # written_sdc: (kind, from, to, from_edge, to_edge) -> ps
+    add_seen = set()                  # written_sdc: (command, object text, clock, side) of every -add_delay line
+    propagated = set()                # written_sdc: clocks the flow marked propagated (recorded, not judged)
+    clk_names = set()
     idly = {p: {} for p in ctx.allp}  # port -> {"max": (clk, ps), "min": ...}
     odly = {p: {} for p in ctx.allp}
     refs = []
@@ -725,6 +761,18 @@ def lint(text, *, period_ps, insertion_ps, insertion_tol_ps, clock_ports, inputs
                     gen_src[p] = nm
                 ctx.gclocks[nm] = tp
                 continue
+            if written_sdc and c in ("set_max_fanout", "set_max_transition"):
+                # the flow's own design rules in the written file: exactly 'set_max_fanout N [current_design]' (integer 1..64) and
+                # 'set_max_transition 1000000 [current_design]' (= no limit); any other value is a real constraint and an error
+                if len(w) != 3 or w[2] != "[current_design]":
+                    err.append(f"written sdc: {c} only as '{c} VALUE [current_design]': {cmd}")
+                else:
+                    v_ = _num(w[1], c)
+                    if c == "set_max_fanout" and not (1 <= v_ <= 64 and abs(v_ - round(v_)) < EPS):
+                        err.append(f"written sdc: set_max_fanout {v_:g} outside the integer range 1..64: {cmd}")
+                    if c == "set_max_transition" and abs(v_ - 1e6) > EPS:
+                        err.append(f"written sdc: set_max_transition {v_:g} is a real limit (only 1000000 = none is accepted): {cmd}")
+                continue
             if c == "set_max_fanout":
                 # DIE-QC-97 CLAND-RING-FO (b): a design rule (no timing relaxation), only in a landed-ring kit, only the
                 # generator form 'set_max_fanout F [current_design]', F a power of two 1..64, at most once
@@ -762,6 +810,18 @@ def lint(text, *, period_ps, insertion_ps, insertion_tol_ps, clock_ports, inputs
                 if (kind, a_, b_) in land_ex:
                     err.append(f"landing: {c} {a_}->{b_} given twice")
                 land_ex[(kind, a_, b_)] = v
+                continue
+            if written_sdc and c == "current_design":
+                # OpenSTA write_sdc header: exactly 'current_design NAME'; with design_name it must be that design
+                if len(w) != 2 or (design_name is not None and w[1] != design_name):
+                    err.append(f"written sdc: current_design {w[1:]} is not the signed design {design_name}")
+                continue
+            if written_sdc and c == "set_propagated_clock":
+                if len(w) != 2 or not w[1].startswith("[get_clocks"):
+                    err.append(f"written sdc: only 'set_propagated_clock [get_clocks X]' is allowed: {cmd}")
+                else:
+                    k_, cl_ = _eval_obj(ctx, w[1])
+                    propagated.update(cl_)
                 continue
             if c not in ALLOWED:
                 err.append(f"forbidden / unknown SDC command (fail-closed): {cmd}")
@@ -846,17 +906,22 @@ def lint(text, *, period_ps, insertion_ps, insertion_tol_ps, clock_ports, inputs
             if c == "set_clock_uncertainty":
                 kind = "setup" if "-setup" in w else "hold" if "-hold" in w else "both"
                 fr = to = None
+                fe = te = None
                 vals, objs = [], []
                 i = 1
                 while i < len(w):
                     if w[i] in ("-from", "-to", "-rise_from", "-fall_from", "-rise_to", "-fall_to"):
-                        if w[i] not in ("-from", "-to"):
+                        if w[i] not in ("-from", "-to") and not written_sdc:
                             raise SdcLintError(f"edge-specific uncertainty unsupported: {cmd}")
                         k, cl = _eval_obj(ctx, w[i + 1])
-                        if w[i] == "-from":
+                        if w[i] in ("-from", "-rise_from", "-fall_from"):
                             fr = cl
+                            if w[i] != "-from":
+                                fe = w[i][1:5]
                         else:
                             to = cl
+                            if w[i] != "-to":
+                                te = w[i][1:5]
                         i += 2
                     elif w[i] in ("-setup", "-hold"):
                         i += 1
@@ -866,10 +931,21 @@ def lint(text, *, period_ps, insertion_ps, insertion_tol_ps, clock_ports, inputs
                     else:
                         vals.append(w[i])
                         i += 1
+                if written_sdc and len(vals) == 2 and not objs and fr is None and to is None and re.fullmatch(r"[A-Za-z_][\w.]*", vals[1]):
+                    # OpenSTA write_sdc form 'set_clock_uncertainty -setup N clk' (bare clock name)
+                    objs, vals = [f"[get_clocks {{{vals[1]}}}]"], vals[:1]
                 if len(vals) != 1:
                     raise SdcLintError(f"set_clock_uncertainty: {cmd}")
                 val = _num(vals[0], "uncertainty") * u
                 kinds = ["setup", "hold"] if kind == "both" else [kind]
+                if (fe is not None or te is not None):
+                    if fe is None or te is None or fr is None or to is None or objs:
+                        raise SdcLintError(f"edge-specific uncertainty needs -rise/fall_from and -rise/fall_to: {cmd}")
+                    for a in fr:
+                        for b in to:
+                            for kk in kinds:
+                                edge_unc[(kk, a, b, fe, te)] = val
+                    continue
                 if fr is None and to is None:
                     k, cl = _eval_obj(ctx, objs[0]) if objs else ("clocks", list(ctx.clocks))
                     for x in cl:
@@ -885,6 +961,13 @@ def lint(text, *, period_ps, insertion_ps, insertion_tol_ps, clock_ports, inputs
                 continue
             if c in ("set_input_delay", "set_output_delay"):
                 mm = [m for m in ("max", "min") if f"-{m}" in w] or ["max", "min"]
+                add_mode = False
+                if written_sdc and "-add_delay" in w:
+                    # OpenSTA write_sdc writes every value as '[-min|-max] -add_delay': with the table holding one clock per
+                    # port side it equals the plain delay of that side(s) -- as long as the port side is not already timed
+                    # against ANOTHER clock (a second reference clock would be hidden by the table: that is an error below)
+                    w = [x for x in w if x != "-add_delay"]
+                    add_mode = True
                 if "-add_delay" in w or "-clock_fall" in w or "-network_latency_included" in w \
                         or "-source_latency_included" in w or "-reference_pin" in w:
                     raise SdcLintError(f"unsupported delay option: {cmd}")
@@ -892,6 +975,10 @@ def lint(text, *, period_ps, insertion_ps, insertion_tol_ps, clock_ports, inputs
                     err.append(f"ports: {c} without -clock: {cmd}")
                     continue
                 ck = w[w.index("-clock") + 1]
+                if written_sdc:
+                    mck = re.fullmatch(r"\[get_clocks \{?([A-Za-z_][\w.]*)\}?\]", ck)
+                    if mck:
+                        ck = mck.group(1)          # write_sdc spells the clock as [get_clocks {X}]
                 refs.append(ck)
                 rest = [x for i, x in enumerate(w[1:], 1) if (not _isopt(x)) and w[i - 1] != "-clock"]
                 if len(rest) != 2:
@@ -907,7 +994,7 @@ def lint(text, *, period_ps, insertion_ps, insertion_tol_ps, clock_ports, inputs
                 tab = idly if c == "set_input_delay" else odly
                 bitsel = rest[1].startswith("[get_ports") and all(
                     BITSEL.match(x) for x in _words(rest[1][1:-1])[1:][-1].strip("{}").split())
-                if bitsel:
+                if bitsel and not written_sdc:
                     # CLOCK-KV-R21: per-bit lines may only TIGHTEN a bus-level -min (hold demand die_sta); the bus
                     # record keeps the bus-level value (the max over its bits) for the checks below
                     if mm != ["min"]:
@@ -917,8 +1004,17 @@ def lint(text, *, period_ps, insertion_ps, insertion_tol_ps, clock_ports, inputs
                             err.append(f"hold: per-bit {c} -min {val:g} ps on {p} relaxes or precedes its bus-level "
                                        f"-min ({tab[p].get('min')})")
                     continue
+                if add_mode:
+                    for tok_ in _port_tokens(ctx, rest[1], ps):
+                        for m in mm:
+                            key_ = (c, tok_, ck, m)
+                            if key_ in add_seen:
+                                err.append(f"ports: {c} -add_delay on {tok_} {m} against {ck} given twice (the last value would win): {cmd}")
+                            add_seen.add(key_)
                 for p in ps:
                     for m in mm:
+                        if add_mode and m in tab[p] and tab[p][m][0] != ck:
+                            err.append(f"ports: {c} -add_delay on {p} {m} adds clock {ck} to {tab[p][m][0]}: second reference clock")
                         tab[p][m] = (ck, val)
                 continue
             # set_load / set_driving_cell: evaluate the object (it must resolve); never on a declared ft port
@@ -927,6 +1023,14 @@ def lint(text, *, period_ps, insertion_ps, insertion_tol_ps, clock_ports, inputs
             pad_env.update(x for x in _ps if x in pad_in or x in pad_out)
         except (SdcLintError, IndexError) as e:
             err.append(f"parse (fail-closed): {e} [{cmd}]")
+    # written sdc: the 4 edge combinations of one (kind, from, to) pair must all be present and equal; they fold to the
+    # plain pair uncertainty the checks below judge, anything else is an error (never skipped)
+    for (kk, a, b) in sorted({(k_[0], k_[1], k_[2]) for k_ in edge_unc}):
+        v4 = {(fe_, te_): edge_unc.get((kk, a, b, fe_, te_)) for fe_ in ("rise", "fall") for te_ in ("rise", "fall")}
+        if None in v4.values() or len({round(v, 6) for v in v4.values()}) != 1:
+            err.append(f"uncertainty: edge-specific {kk} {a}->{b} not all four rise/fall combinations equal: {v4}")
+        else:
+            unc[(kk, a, b)] = next(iter(v4.values()))
     # ---- checks
     for name in sorted(set(hard_sources) - hard_seen):
         err.append(f"hard_clock: {name} has no valid related macro output declaration")
@@ -1415,7 +1519,147 @@ def measured_frame_errors(kitdir):
     return []
 
 
+# PR4 (SIGN-S81 1224): the plan rows a written SDC may lean on.  A written lint judges the SDC against the DATABASE ports and the
+# record's insertion; it knows nothing of the plan, so every plan-declared construct (forwarded clock outputs, landed clock inputs,
+# static straps, per-port sender hold limits, the tap window) used to be forbidden.  `plan_decl` is the kit's own sdc_lint.json (or
+# its subset): only the DECLARATION keys below are taken from it, each one feeds the very same check the kit-mode lint runs, and
+# a construct whose row is not declared stays an error.  Identity keys (ports, period, insertion, uncertainty) are never read from it.
+WRITTEN_DECL_KEYS = ("straps", "forwarded_clock_outputs", "landed_clock_inputs", "ring_clock_ports", "port_period_mult",
+                     "edge_clock_cdc", "edge_clock_latency_ps", "tap_window_ps", "tap_window_in_ps", "tap_window_port_ps",
+                     "tap_offset_ps", "port_latency_ps", "hold_in_min_ps", "hold_out_min_ps", "seam_hold_ps",
+                     "hold_in_min_ports_ps")
+WRITTEN_DECL_IGNORED = ("period_ps", "insertion_ps", "insertion_ff_ps", "insertion_tol_ps", "clock_ports", "inputs", "outputs",
+                        "unc_setup_ps", "unc_hold_ps", "time_unit_ps", "io_floor_ps")
+
+
+def written_decl_ctx(plan_decl, ports, hold_basis=None):
+    """-> (lint keyword dict, normalised ports, errors).  plan_decl: the plan's declaration rows (kit sdc_lint.json subset).
+    The database spells a one-bit bus port 'X[0]'; the plan names it 'X'.  A declared clock port is matched to the database
+    port of either spelling (bus-whole afterwards, `get_ports {X[0]}` resolves to it); a declared forwarded clock OUTPUT leaves
+    the data / clock port lists, it is the generated clock's target.  A declared name the database does not have is an error.
+    hold_basis 'legacy' (COORD 1224: -40 is the harder assumption): the plan's per-port sender hold limits are NOT taken, every input
+    keeps the -insertion_tol contract; None / 'plan' takes them (they are the plan row's own sender_min / ring_hold basis)."""
+    err, kw = [], {}
+    if hold_basis not in (None, "plan", "legacy"):
+        err.append(f"plan_decl: hold_basis {hold_basis!r} is not plan / legacy")
+    dbc, dbi, dbo = list(ports["clock_ports"]), list(ports["inputs"]), list(ports["outputs"])
+    for k, v in (plan_decl or {}).items():
+        if k in WRITTEN_DECL_IGNORED:
+            continue
+        if k not in WRITTEN_DECL_KEYS:
+            err.append(f"plan_decl: key {k} is not a declaration the written lint can judge (fail-closed)")
+        elif v not in (None, [], {}) and not (hold_basis == "legacy" and k == "hold_in_min_ports_ps"):
+            kw[k] = v
+    def spell(n):
+        return {n, n + "[0]"}
+    fwd = list(kw.get("forwarded_clock_outputs") or [])
+    for n in fwd:
+        if not (spell(n) & (set(dbc) | set(dbo))):
+            err.append(f"plan_decl: forwarded clock output {n} is not a database port")
+    dbc = [p for p in dbc if p not in {s for n in fwd for s in spell(n)}]
+    dbo = [p for p in dbo if p not in {s for n in fwd for s in spell(n)}]
+    clk_names = set(kw.get("landed_clock_inputs") or []) | set(kw.get("ring_clock_ports") or []) | set(kw.get("port_period_mult") or {}) \
+        | set(kw.get("edge_clock_cdc") or {}) | set(kw.get("edge_clock_latency_ps") or {}) | set(kw.get("tap_window_port_ps") or {}) \
+        | set(kw.get("tap_offset_ps") or {}) | set(kw.get("port_latency_ps") or {})
+    for n in sorted(clk_names):
+        if n + "[0]" in dbc and n not in dbc:
+            dbc = [n if p == n + "[0]" else p for p in dbc]
+    for n in list(kw.get("landed_clock_inputs") or []):
+        if n not in dbc:
+            err.append(f"plan_decl: landed clock input {n} is not a database clock port")
+    for n in list(kw.get("straps") or []):
+        if n not in dbi:
+            err.append(f"plan_decl: strap {n} is not a database input port")
+    return kw, dict(clock_ports=dbc, inputs=dbi, outputs=dbo), err
+
+
+def lint_written_sdc(sdc_path, ports, *, db_sha256, design_name, insertion_ps, db_path=None, period_ps=833.0,
+                     insertion_tol_ps=40.0, unc_setup_ps=None, unc_hold_ps=None, plan_decl=None, hold_basis=None):
+    """lint an OpenROAD / OpenSTA write_sdc file (the router's 6_final.sdc) with the SAME checks as a generated kit SDC.
+    ports: {clock_ports, inputs, outputs} of the database.  The result carries the SDC sha256 and the database sha256, so a
+    PASS names exactly which bytes were judged for which database.  Unknown commands stay errors (lint(written_sdc=True) only
+    adds the exact write_sdc spellings: current_design NAME, set_propagated_clock [get_clocks X], '-min|-max -add_delay',
+    [list [get_ports ..] ..], 'set_clock_uncertainty -setup N clk', the four rise/fall combinations of one seam uncertainty)."""
+    raw = Path(sdc_path).read_bytes()
+    text = raw.decode()
+    if design_name is None or insertion_ps is None:
+        raise ValueError("lint_written_sdc needs design_name and insertion_ps: both come from the plan / record, never from the SDC under test")
+    ins = float(insertion_ps)
+    db_check = "claimed (not hashed)"
+    pre = []
+    if db_path is not None:
+        h = hashlib.sha256()
+        with open(db_path, "rb") as fh:
+            for blk in iter(lambda: fh.read(1 << 22), b""):
+                h.update(blk)
+        if h.hexdigest() != db_sha256:
+            pre.append(f"db: {db_path} sha256 {h.hexdigest()} != claimed {db_sha256}")
+        db_check = "hashed from " + str(db_path)
+    decl_kw, lport, decl_err = ({}, dict(clock_ports=list(ports["clock_ports"]), inputs=list(ports["inputs"]),
+                                         outputs=list(ports["outputs"])), [])
+    if plan_decl:
+        decl_kw, lport, decl_err = written_decl_ctx(plan_decl, ports, hold_basis)
+    kw = dict(period_ps=period_ps, insertion_ps=ins, insertion_tol_ps=insertion_tol_ps,
+              clock_ports=lport["clock_ports"], inputs=lport["inputs"], outputs=lport["outputs"],
+              unc_setup_ps=unc_setup_ps, unc_hold_ps=unc_hold_ps, time_unit_ps=1.0, design_name=design_name, written_sdc=True, **decl_kw)
+    try:
+        err = lint(text, **kw)
+    except Exception as e:                      # a parser limit is a FAIL with the reason, never a pass
+        err = [f"sdc_lint could not evaluate the SDC: {e}"]
+    err = pre + decl_err + err
+    return dict(verdict="PASS" if not err else "FAIL", mode="written sdc (derived context)", db_check=db_check, n_errors=len(err), errors=err[:200],
+                sdc=str(sdc_path), sdc_sha256=hashlib.sha256(raw).hexdigest(), db_sha256=db_sha256,
+                ports_sha256=hashlib.sha256(json.dumps({k: sorted(set(ports.get(k) or ())) for k in ("clock_ports", "inputs", "outputs")},
+                                                       sort_keys=True).encode()).hexdigest(),
+                unc_setup_ps=unc_setup_ps, unc_hold_ps=unc_hold_ps, insertion_ps=ins, period_ps=period_ps,
+                **({"plan_decl_sha256": hashlib.sha256(json.dumps({k: v for k, v in plan_decl.items() if k in WRITTEN_DECL_KEYS},
+                                                                  sort_keys=True).encode()).hexdigest(),
+                    "plan_decl_keys": sorted(k for k in plan_decl if k in WRITTEN_DECL_KEYS),
+                    "hold_basis": hold_basis or "plan"} if plan_decl else {}))
+
+
+def _ports_of(path):
+    d = json.loads(Path(path).read_text())
+    keys = ("clock_ports", "inputs", "outputs")
+    if all(k in d for k in keys):
+        return {k: d[k] for k in keys}
+    for x in (d.get("corners") or {}).values():
+        if x.get("done") and all(k in x for k in keys):
+            return {k: x[k] for k in keys}
+    raise SystemExit(f"{path}: no clock_ports/inputs/outputs")
+
+
+def main_written(argv):
+    ap = argparse.ArgumentParser(prog="sdc_lint.py written", description="lint an OpenROAD write_sdc file (6_final.sdc)")
+    ap.add_argument("--sdc", required=True)
+    ap.add_argument("--ports", required=True, help="ports json or a sign-off record")
+    ap.add_argument("--db-sha256", required=True, help="sha256 of the database whose SDC this is")
+    ap.add_argument("--design", required=True, help="the signed design name current_design must carry (from the record, not the SDC)")
+    ap.add_argument("--db", help="the database file: hashed and compared with --db-sha256")
+    ap.add_argument("--unc-setup", type=float, help="setup uncertainty the SDC must carry (default policy)")
+    ap.add_argument("--unc-hold", type=float)
+    ap.add_argument("--insertion-ps", type=float, required=True, help="the contract virtual-clock insertion from the plan / record (never read from the SDC under test)")
+    ap.add_argument("--period-ps", type=float, default=833.0)
+    ap.add_argument("--plan-decl", help="the kit's sdc_lint.json (plan declaration rows: forwarded clock outputs, landed clock inputs, "
+                                        "straps, per-port hold limits, tap window); without it every such construct stays an error")
+    ap.add_argument("--hold-basis", choices=("plan", "legacy"), default="plan",
+                    help="legacy: ignore the plan's per-port sender hold limits, every input keeps the -insertion_tol contract (COORD 1224)")
+    ap.add_argument("--out")
+    a = ap.parse_args(argv)
+    res = lint_written_sdc(a.sdc, _ports_of(a.ports), db_sha256=a.db_sha256, design_name=a.design, insertion_ps=a.insertion_ps, db_path=a.db,
+                           period_ps=a.period_ps, unc_setup_ps=a.unc_setup, unc_hold_ps=a.unc_hold,
+                           plan_decl=json.loads(Path(a.plan_decl).read_text()) if a.plan_decl else None, hold_basis=a.hold_basis)
+    if a.out:
+        Path(a.out).write_text(json.dumps(res, indent=1) + "\n")
+    for e in res["errors"][:20]:
+        print(f"SDC_LINT ERROR {e}")
+    print(f"SDC_LINT {res['verdict']} {a.sdc} errors {res['n_errors']} sdc_sha256 {res['sdc_sha256']} db_sha256 {a.db_sha256}")
+    return 0 if res["verdict"] == "PASS" else 1
+
+
 def main(argv=None):
+    if (argv if argv is not None else sys.argv[1:])[:1] == ["written"]:
+        return main_written((argv if argv is not None else sys.argv[1:])[1:])
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("kitdir")
     ap.add_argument("--liberty", nargs="*", default=[])

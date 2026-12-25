@@ -59,13 +59,22 @@ def connect(rbody, ports, view_pins=None, allow_missing=False, waive=()):
         seen.add(inst)
         if add:
             lines[k] = f"{m.group(1)}{mod} {inst} ({body}, {', '.join(add)});" if body.strip() else f"{m.group(1)}{mod} {inst} ({', '.join(add)});"
+    by_net = []
     for inst, tl in by_inst.items():
         if inst not in seen:
-            miss += [(inst, pin, "no such instance in the die netlist") for pin, _ in tl]
+            for pin, port in tl:
+                # no instance of that NAME: the tap is still joined when an instance terminal of the same pin name is ALREADY on the tap net (real START cells
+                # u_st_<id> carry .clk(t_st_<id>__clk) from the provider text; the tap name says st_<id>).  The connection is checked in the netlist text,
+                # not inferred from a name mapping; a tap whose net is on no such terminal is still missing.
+                if re.search(rf"\.{re.escape(pin)}\s*\(\s*{re.escape(port)}\s*\)", rbody):
+                    dup.append((inst, pin, port))
+                    by_net.append((inst, pin, port))
+                else:
+                    miss.append((inst, pin, "no such instance in the die netlist"))
     odd = [p for p in ports if p.startswith('t_') and not TAP.match(p) and p not in set(waive)]
     if odd:
         raise UnmatchedTap(f"{len(odd)} t_ ports are not t_<instance>__<pin> and not waived by name, e.g. {odd[:5]}")
-    rep = dict(t_ports=sum(1 for p in ports if p.startswith('t_')), waived=sorted(set(waive) & set(ports)), taps=len(taps), connected=len(taps) - len(miss) - len(wrong), missing=miss[:50], n_missing=len(miss), already_connected=dup[:50], n_already=len(dup))
+    rep = dict(t_ports=sum(1 for p in ports if p.startswith('t_')), waived=sorted(set(waive) & set(ports)), taps=len(taps), connected=len(taps) - len(miss) - len(wrong), missing=miss[:50], n_missing=len(miss), already_connected=dup[:50], n_already=len(dup), joined_by_net=by_net[:50], n_joined_by_net=len(by_net))
     if wrong:
         raise WrongNet(f"{len(wrong)} instance terminals are already on ANOTHER net than their die tap, e.g. {wrong[:3]}")
     if miss and not allow_missing:

@@ -74,10 +74,10 @@
  },
  "dsdv_eng_rr_e_clkm5_1101.lef": {
   "base_sha256": "193a6c2a89ed5ed37b7ba855c7c9776930ce67e88addd58dac3c4a4d8bffd7eb",
-  "sha256": "85460af83fdd35fb5c8a95f2b065646617a4fe1c2d5c2bb7d27ad2f3187ef10d",
-  "md5": "978dacdbfb67c8f3ccf8fd94b5770516",
+  "sha256": "153b05bad48703d32bfd06533ee3d68f7e6763e95ea9320fe586a4fa40251134",
+  "md5": "5f05a145cd1f44c6a8eed24ba32ea265",
   "external": true,
-  "source": "ABSTRACT-EXPORT 12-18 (owner: fix abstracts at source from the signed DB): exact M4-M6 view of counted ODB e2eb598de76e for dsdv_eng_rr_e (abstract_exact.py form, layers M5,M6, receipt verdict OK, pin_eol {}); store = content-addressed outside git"
+  "source": "ABSTRACT-EXPORT 12-18 (owner: fix abstracts at source from the signed DB): exact M4-M6 view of counted ODB e2eb598de76e for dsdv_eng_rr_e (abstract_exact.py form, layers M5,M6, receipt verdict OK, pin_eol {}); store = content-addressed outside git; TRIM 12-25: clock pin shapes narrowed 12 nm per side (72 nm rule), form of trimmed ODB f1ed9f995b26, replaces 85460af83fdd"
  },
  "dsdv_eng_rr_h0.lef": {
   "base_sha256": "008bfa96be6d2b34b9c78e170eef3ad09c4a43fc30a064f1f850516113389ee1",
@@ -263,17 +263,17 @@
  },
  "ot_s81_mu72_lnland.lef": {
   "base_sha256": "ffda109aeb2993191617082565305d816c021fb4093ea6a3bb99d1e6e3e3a325",
-  "sha256": "86a58963a6254aa1ae2e1b7b917c7a5006eb8408f874f39581d22f54df44ffd9",
-  "md5": "11de8a52a1d3e92cefe818da2d408687",
+  "sha256": "59a8bb70a2ebbe8143693cb5b72a5d90267a17938b55b86a2f1f8d8459df79c5",
+  "md5": "f87025ef53a352880c8530cd2b85b932",
   "external": true,
-  "source": "Signed ot_s81_mu72_lnland ODB cdf96f7c0c91, abstract_exact.py form --layers M4,M5 --wide-obs-clearance --cuts cuts.json --require-cuts (1409 V4 cut OBS), no exposed metal, unchanged pins"
+  "source": "Signed ot_s81_mu72_lnland ODB cdf96f7c0c91, abstract_exact.py form --layers M4,M5 --wide-obs-clearance --cuts cuts.json --require-cuts (1409 V4 cut OBS), no exposed metal, unchanged pins; TRIM 12-25: clock pin shapes narrowed 12 nm per side (72 nm rule), form of trimmed ODB 70a3d5a110fe, replaces 86a58963a625"
  },
  "ot_s81_mu72_lnland_nst.lef": {
   "base_sha256": "0c347e3a3d10684d1fadade88c57638c64b2d5ac2ff26572ebe48d639f94db24",
-  "sha256": "7e7386df54dc286fd689ab8be6963321e503448a10ffcf5bd5416565b8b2f5bc",
-  "md5": "141184a08cdf2f2ce14dc786c6401280",
+  "sha256": "cd9f3017cf674d3e71c2c431cd70a4dda96358b2d1bd5ff5a50c1c53e6b9db11",
+  "md5": "024a67dac0a6eab90598d55df752ea0f",
   "external": true,
-  "source": "Signed ot_s81_mu72_lnland_nst ODB 394a4bcc32e7, abstract_exact.py form --layers M4,M5 --wide-obs-clearance --cuts cuts.json --require-cuts (1405 V4 cut OBS), no exposed metal, unchanged pins"
+  "source": "Signed ot_s81_mu72_lnland_nst ODB 394a4bcc32e7, abstract_exact.py form --layers M4,M5 --wide-obs-clearance --cuts cuts.json --require-cuts (1405 V4 cut OBS), no exposed metal, unchanged pins; TRIM 12-25: clock pin shapes narrowed 12 nm per side (72 nm rule), form of trimmed ODB 4c15d78dedae, replaces 7e7386df54dc"
  },
  "ot_s81_sstn_payload536.lef": {
   "base_sha256": "5c14147f7d851126987c5a03532880a00070159f6655ad7b49b8b49aaff78381",
@@ -326,17 +326,17 @@
  },
  "ot_s81sl_xrt1.lef": {
   "base_sha256": "c1f0a4ab6350d4b5eafa5e44f64d222b3f9bcf4f11ce930ed879f8beceabcdbd",
-  "sha256": "aaece3e8b30176a778267fcf4166403bd58e6dd6d5bc49eb91a08fcf00cfb8de",
-  "md5": "b8a2b6314635fa6963204fd55628536b",
+  "sha256": "6272f64ac6634034bdafef4744c502e68b818a7a632530ee1257b1feed997fab",
+  "md5": "8bc07b1aaa3aa9131173aaa38864ab6f",
   "external": true,
-  "source": "ABSTRACT-EXPORT 12-18 (owner: fix abstracts at source from the signed DB): exact M4-M6 view of counted ODB 6a1fb6f8764a for ot_s81sl_xrt1 (abstract_exact.py form, layers M4, receipt verdict OK, pin_eol {}); store = content-addressed outside git"
+  "source": "ABSTRACT-EXPORT 12-18 (owner: fix abstracts at source from the signed DB): exact M4-M6 view of counted ODB 6a1fb6f8764a for ot_s81sl_xrt1 (abstract_exact.py form, layers M4, receipt verdict OK, pin_eol {}); store = content-addressed outside git; TRIM 12-25: clock pin shapes narrowed 12 nm per side (72 nm rule), form of trimmed ODB e921a5c69d25, replaces aaece3e8b301"
  },
  "ot_s81sl_xrt3.lef": {
   "base_sha256": "48c0189d3b710750a8a681ca509887402c256b3dbadb74e5cc88cacac2b1928c",
-  "sha256": "e92523e9490f80f6c5799a7dd35d5484deb7f8c4c144d980c0e755a854fe2432",
-  "md5": "a4def17fa30843c3d03f4949f0f94cf6",
+  "sha256": "754fa8c0ba3cf3e37b48c1e4bd30cefa0ffc6c6caa4a4a03dfe105c9cf079542",
+  "md5": "e7c5fb2bb1f5fb1437675b7418320b56",
   "external": true,
-  "source": "ABSTRACT-EXPORT 12-18 (owner: fix abstracts at source from the signed DB): exact M4-M6 view of counted ODB 8509377be625 for ot_s81sl_xrt3 (abstract_exact.py form, layers M4, receipt verdict OK, pin_eol {}); store = content-addressed outside git"
+  "source": "ABSTRACT-EXPORT 12-18 (owner: fix abstracts at source from the signed DB): exact M4-M6 view of counted ODB 8509377be625 for ot_s81sl_xrt3 (abstract_exact.py form, layers M4, receipt verdict OK, pin_eol {}); store = content-addressed outside git; TRIM 12-25: clock pin shapes narrowed 12 nm per side (72 nm rule), form of trimmed ODB de3812028c26, replaces e92523e9490f"
  },
  "ot_dsrom_su_hcpost_lane_pr.lef": {
   "base_sha256": "6d30752d8cca3bd70a5f045cf5327ca4c2bc083cf3b21776251640b7e88764ec",

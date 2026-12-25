@@ -152,12 +152,15 @@ def test_route_wiring_mutants_go_red():
 
 
 # ------------------------------------------------------------------------------------------------ python side
-def test_run_switch_default_off_and_env_on():
+def test_run_switch_default_on_and_off_by_name():
+    """HEI-FREEZE-DEFAULT 12-24: the frozen route is the default; --no-freeze-unrelated / OT_HEI_FREEZE_UNRELATED=0 give the plain route"""
     import hold_eco_internal_run as R
-    assert R.freeze_unrelated_on(False, {}) is False
+    assert R.freeze_unrelated_on(False, {}) is True
     assert R.freeze_unrelated_on(True, {}) is True
     assert R.freeze_unrelated_on(False, {"OT_HEI_FREEZE_UNRELATED": "1"}) is True
     assert R.freeze_unrelated_on(False, {"OT_HEI_FREEZE_UNRELATED": "0"}) is False
+    assert R.freeze_unrelated_on(False, {}, off=True) is False
+    assert R.freeze_unrelated_on(True, {}, off=True) is False
 
 
 def test_run_passes_the_switch_and_the_clock_lock_to_the_route_container():
@@ -195,3 +198,60 @@ def test_openroad_smoke():
     assert ch <= ripped, sorted(ch - ripped)[:20]
     assert "OT_FZ thaw OK" in (d / "frozen" / "route.log").read_text()
     assert len(changed("plain") - ripped) > 0
+
+
+def test_a_resume_of_an_unfrozen_checkpoint_continues_unfrozen_unless_the_freeze_was_asked_for(tmp_path, capsys):
+    """M11-SVC-HI 12-24: with the new default a --resume-route-from of an unfrozen eco dir would stop on 'the checkpoint has no fz_state.tsv'"""
+    import hold_eco_internal_run as R
+    plain, frozen = tmp_path / "plain", tmp_path / "frozen"
+    plain.mkdir()
+    frozen.mkdir()
+    (frozen / "fz_state.tsv").write_text("x\n")
+    assert R.freeze_for_run(False, False, None, {}) is True                          # no resume
+    assert R.freeze_for_run(False, False, plain, {}) is False                        # unfrozen checkpoint, default only
+    assert "OT_HEI_FREEZE default off" in capsys.readouterr().out
+    assert R.freeze_for_run(False, False, frozen, {}) is True                        # a frozen checkpoint resumes frozen
+    assert R.freeze_for_run(True, False, plain, {}) is True                          # asked for: the route fails loudly, as before
+    assert R.freeze_for_run(False, False, plain, {"OT_HEI_FREEZE_UNRELATED": "1"}) is True
+    assert R.freeze_for_run(False, True, plain, {}) is False and R.freeze_for_run(False, True, frozen, {}) is False
+
+
+def test_main_decides_the_freeze_with_the_checkpoint_of_the_resume():
+    src = (DP / "hold_eco_internal_run.py").read_text()
+    assert "freeze, fz_env = route_freeze_env(rt, a.freeze_unrelated, a.no_freeze_unrelated, grt_checkpoint(previous) if previous is not None else None)" in src
+    assert "env += fz_env" in src
+    assert src.count("freeze_unrelated_on(a.freeze_unrelated") == 0                        # no second, checkpoint-blind decision
+
+
+def test_no_freeze_unrelated_reaches_the_route_environment(tmp_path):
+    """PR-REVIEW-4 #1106: main()'s mutant dropping off= was green.  The env main() hands the route container comes from route_freeze_env:
+    default / --freeze-unrelated -> OT_HEI_FREEZE_UNRELATED=1 and the clock lock; --no-freeze-unrelated or OT_HEI_FREEZE_UNRELATED=0 -> nothing"""
+    import hold_eco_internal_run as R
+    on, env = R.route_freeze_env(tmp_path, False, False, None, {})
+    assert on and "OT_HEI_FREEZE_UNRELATED=1" in env and any(e.startswith("OT_HEI_CLK_FREEZE=") for e in env)
+    assert str(tmp_path / "tools/die_plan/clk_freeze.tcl") in " ".join(env)
+    assert R.route_freeze_env(tmp_path, True, False, None, {})[0] is True
+    for flag, off, envvar in ((False, True, {}), (True, True, {}), (False, False, {"OT_HEI_FREEZE_UNRELATED": "0"})):
+        on, env = R.route_freeze_env(tmp_path, flag, off, None, envvar)
+        assert on is False and env == [], (flag, off, envvar)
+
+
+def test_main_passes_the_no_freeze_flag_of_the_command_line_to_it():
+    """the run's real argument parser: --no-freeze-unrelated lands in a.no_freeze_unrelated, which main() hands to route_freeze_env (source-pinned above)"""
+    import hold_eco_internal_run as R
+    src = (DP / "hold_eco_internal_run.py").read_text()
+    assert 'ap.add_argument("--no-freeze-unrelated", action="store_true"' in src and "a.no_freeze_unrelated" in src
+    assert R.route_freeze_env.__code__.co_varnames[:4] == ("rt", "flag", "off", "checkpoint")
+
+
+def test_freeze_why_names_every_unfrozen_case_for_the_result_json(tmp_path):
+    import hold_eco_internal_run as R
+    ck = tmp_path / "ck"; ck.mkdir()
+    assert R.freeze_why(False, False, None, {}) == "on"
+    assert R.freeze_why(False, True, None, {}) == "off: --no-freeze-unrelated"
+    assert R.freeze_why(False, False, None, {"OT_HEI_FREEZE_UNRELATED": "0"}) == "off: OT_HEI_FREEZE_UNRELATED=0"
+    assert R.freeze_why(False, False, ck, {}) == "off: resumed checkpoint without fz_state"
+    (ck / "fz_state.tsv").write_text("x")
+    assert R.freeze_why(False, False, ck, {}) == "on"
+    src = (DP / "hold_eco_internal_run.py").read_text()
+    assert 'res["limits"]["freeze_unrelated"] = bool(freeze)' in src and 'res["limits"]["freeze_reason"] = freeze_why(' in src

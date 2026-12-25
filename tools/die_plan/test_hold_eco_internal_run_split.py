@@ -1,0 +1,224 @@
+"""SPLIT 12-25 (S81-COL): hold_eco_internal_run.py as two jobs (--stop-after-route, then --signoff-only), the floor per phase, one corner at a time."""
+import json
+import os
+import subprocess
+import sys
+import threading
+import time
+import types
+from pathlib import Path
+
+import pytest
+
+HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE))
+import hold_eco_internal_run as H  # noqa: E402
+import route_bind as RB  # noqa: E402
+
+CFG = "export MAX_ROUTING_LAYER = M9\nexport DETAILED_ROUTE_ARGS = -droute_end_iter 5\n"
+
+
+@pytest.fixture
+def world(tmp_path, monkeypatch):
+    """a saved legal insert whose route is run again (--resume-route-from), so main() goes through route, counts, refill and sign-off with stubbed tools"""
+    rt = tmp_path / "rt"
+    ro = rt / "tools/die_plan/post_route_drv"
+    ro.mkdir(parents=True)
+    for f in ("hold_eco_internal_insert.tcl", "hold_eco_internal_route.tcl"):
+        (ro / f).write_text("#")
+    (rt / "tools/die_plan/hold_eco_internal.py").write_text("#")
+    base, kit, so1, old = tmp_path / "asap7/u/base", tmp_path / "kit", tmp_path / "so1", tmp_path / "old"
+    base.mkdir(parents=True)
+    kit.mkdir()
+    (base / "6_final.odb").write_text("base db")
+    (base / "6_final.v").write_text("old netlist")
+    (kit / "config.mk").write_text(CFG)
+    for c in ("tt", "ff"):
+        (so1 / c).mkdir(parents=True)
+        (so1 / c / "session.tcl").write_text("#")
+        (so1 / c / "cmd.sh").write_text("docker run -v /nomcap_src:/nomcap:ro x\n")
+    for f in H.RESUME_FILES:
+        (old / f).parent.mkdir(parents=True, exist_ok=True)
+        (old / f).write_text("x\n")
+    (old / "in/6_final.odb").unlink()
+    os.link(base / "6_final.odb", old / "in/6_final.odb")
+    (old / "ins/drv.log").write_text("removed 7 filler cells\nDRV check_placement OK\n")
+    (old / "RESULT.json").write_text(json.dumps({"base": str(base), "kit": str(kit), "name": "u", "routed": str(base / "6_final.odb"), "exit": 3,
+                                                 "why": "incremental route failed (ins/route.log)", "limits": {}, "steps": {}}))
+    log = []
+
+    def run(cmd, log_=None, dry=False, **kw):
+        cmd = [str(x) for x in cmd]
+        if any(x.endswith("hold_eco_internal_route.tcl") for x in cmd):
+            log.append("route")
+            out = Path(next(x for x in cmd if x.endswith(":/out")).rsplit(":", 1)[0])
+            (out / "route").mkdir(exist_ok=True)
+            (out / "route/hei_routed.odb").write_text("routed")
+            (out / "route/hei_drc.rpt").write_text("")
+            Path(log_).write_text("OT_HEI_ROUTE_DONE nets 3\n")
+            return 0
+        assert any(x.endswith("signoff.py") for x in cmd)
+        log.append("signoff serial" if kw["env"].get("OT_SIGNOFF_SERIAL_CORNERS") == "1" else "signoff")
+        so = Path(cmd[cmd.index("--out") + 1])
+        so.mkdir()
+        b = Path(cmd[cmd.index("--base") + 1])
+        (so / "signoff.json").write_text(json.dumps({"db": (b / "6_final.odb").read_text(), "v": (b / "6_final.v").read_text()}))
+        return 0
+
+    def sub(cmd, **kw):
+        cmd = [str(x) for x in cmd]
+        if "/wv.tcl" in cmd:
+            log.append("netlist")
+            b = Path(next(x for x in cmd if x.endswith(":/b")).rsplit(":", 1)[0])
+            (b / "6_final.v").write_text("netlist of " + (b / "6_final.odb").read_text())
+            return types.SimpleNamespace(stdout="WV_DONE\n", stderr="", returncode=0)
+        if "/t.tcl" in cmd:
+            mount = next(x for x in cmd if x.endswith((":/d", ":/d:ro")))
+            if mount.endswith(":ro"):
+                return types.SimpleNamespace(stdout="EMPTY_SITES 4\n", stderr="", returncode=0)
+            log.append("refill")
+            p = Path(mount.rsplit(":", 1)[0]) / "hei_routed.odb"
+            p.write_text(p.read_text() + "+fill")                  # in place, as the real refill: a second one would show
+            return types.SimpleNamespace(stdout="EMPTY_SITES_BEFORE 9\nEMPTY_SITES_AFTER 4\nFILL_DONE\n", stderr="", returncode=0)
+        if "verdict" in cmd:
+            return types.SimpleNamespace(returncode=0)
+        assert cmd[0] == "git", cmd
+        return types.SimpleNamespace(stdout="", returncode=128)
+    receipts = []
+    monkeypatch.setattr(H, "run", run)
+    monkeypatch.setattr(H.subprocess, "run", sub)
+    monkeypatch.setattr(H, "count_obstructions", lambda *a, **k: 5)
+    monkeypatch.setattr(H, "own_memory_limit_gb", lambda *a, **k: 200.0)
+    monkeypatch.setattr(RB, "router_receipt", lambda db, rpt, *a, **k: receipts.append((Path(db).read_text(), k["obstructions"])))
+    monkeypatch.setenv("OT_ROUTE_BIND_BUDGET_S", "1")
+    base_args = ["--base", str(base), "--kit", str(kit), "--name", "u", "--rt", str(rt)]
+    first = base_args + ["--first-signoff", str(so1), "--resume-route-from", str(old)]
+    return types.SimpleNamespace(tmp=tmp_path, base=base, args=base_args, first=first, log=log, receipts=receipts)
+
+
+def _values(out):
+    res = json.loads((out / "RESULT.json").read_text())
+    return {k: res[k] for k in ("exit", "why", "final_signoff_rc", "filler_removed", "fill")}, (out / "so_out/signoff.json").read_text(), (out / "so.log").exists()
+
+
+def test_two_jobs_give_the_sign_off_of_one_run(world):
+    one, two = world.tmp / "one", world.tmp / "two"
+    assert H.main(world.first + ["--out", str(one)]) == 0
+    assert world.log == ["route", "refill", "netlist", "signoff"]
+    del world.log[:]
+    assert H.main(world.first + ["--out", str(two), "--stop-after-route"]) == H.RC_GATES_NOT_RUN
+    assert world.log == ["route", "refill"] and not (two / "so_run").exists() and not (two / "so_out").exists()
+    res = json.loads((two / "RESULT.json").read_text())
+    assert res["exit"] == 5 and res["why"].startswith("ROUTED, SIGN-OFF NOT RUN") and "SIGNED" not in res["why"]
+    rec = res["stopped_after_route"]
+    assert rec["obstructions_out"] == 5 and rec["hei_routed_sha256"] == H.file_sha256(two / "ins/route/hei_routed.odb")
+    assert (two / "ins/route/hei_routed.odb").read_text() == "routed+fill"            # recorded after the refill
+    del world.log[:]
+    assert H.main(world.args + ["--out", str(two), "--signoff-only"]) == 0
+    assert world.log == ["netlist", "signoff"]                                         # no second refill
+    assert _values(one) == _values(two)
+    assert world.receipts == [("routed+fill", 5)] * 2
+
+
+def _routed(world, name="o"):
+    out = world.tmp / name
+    assert H.main(world.first + ["--out", str(out), "--stop-after-route"]) == 5
+    del world.log[:]
+    return out
+
+
+@pytest.mark.parametrize("what, text", [("db", "routed database"), ("drc", "DRC report"), ("base", "base database"), ("gone", "routed database"), ("result", "no RESULT.json"),
+                                        ("other", "not the result of a --stop-after-route run"), ("name", "name"), ("tail", "already started")])
+def test_the_second_job_refuses(world, what, text):
+    out = _routed(world)
+    args = world.args + ["--out", str(out), "--signoff-only"]
+    if what == "db":
+        (out / "ins/route/hei_routed.odb").write_text("changed")
+    elif what == "drc":
+        (out / "ins/route/hei_drc.rpt").write_text("violation type: Short\n")
+    elif what == "base":
+        (world.base / "6_final.odb").write_text("another base")
+    elif what == "gone":
+        (out / "ins/route/hei_routed.odb").unlink()
+    elif what == "result":
+        (out / "RESULT.json").unlink()
+    elif what == "other":
+        (out / "RESULT.json").write_text(json.dumps({"exit": 3, "why": "incremental route failed"}))
+    elif what == "name":
+        args[args.index("u")] = "v"
+    elif what == "tail":
+        (out / "so_run").mkdir()
+    with pytest.raises(SystemExit) as e:
+        H.main(args)
+    assert text in str(e.value) and world.log == []
+
+
+def test_a_finished_sign_off_is_not_run_twice(world):
+    out = _routed(world)
+    assert H.main(world.args + ["--out", str(out), "--signoff-only"]) == 0
+    with pytest.raises(SystemExit, match="not the result of a --stop-after-route run waiting"):
+        H.main(world.args + ["--out", str(out), "--signoff-only"])
+
+
+def test_options_that_do_not_belong_together_are_refused(world):
+    out = _routed(world)
+    for extra in (["--threads", "4"], ["--allow-congestion=3"], ["--release-pass"], ["--stop-after-route"]):
+        with pytest.raises(SystemExit):
+            H.main(world.args + ["--out", str(out), "--signoff-only"] + extra)
+    with pytest.raises(SystemExit, match="run of its own"):
+        H.main(world.first + ["--out", str(world.tmp / "n"), "--stop-after-route", "--dry-run"])
+    assert world.log == []
+
+
+def test_serial_corners_reach_the_sign_off_only_when_asked(world):
+    out = _routed(world)
+    assert H.main(world.args + ["--out", str(out), "--signoff-only", "--serial-corners"]) == 0
+    assert world.log == ["netlist", "signoff serial"]
+
+
+def test_floor_by_phase_and_size():
+    f = H.ask_floor_gb
+    assert [f("route", b, on=True) for b in (1.0e9, 1.8e9, 1.8e9 + 1, 2.2e9, 2.2e9 + 1, None)] == [68, 68, 90, 90, 95, 95]
+    assert [f(p, 1.0e9, on=True) for p in ("whole", "signoff")] == [95, 95]
+    assert H.ROUTE_FLOOR_ON is False and f("route", 1.0e9) == 95            # off until the peaks of the insert and the refill are measured
+
+
+@pytest.mark.parametrize("on, limit, stops", [(False, 80, True), (True, 80, False), (True, 60, True)])
+def test_main_uses_the_floor_of_the_route_job(world, monkeypatch, on, limit, stops):
+    monkeypatch.setattr(H, "ROUTE_FLOOR_ON", on)
+    monkeypatch.setattr(H, "own_memory_limit_gb", lambda *a, **k: float(limit))
+    monkeypatch.delenv("OT_HEI_ALLOW_SMALL_ASK", raising=False)
+    args = world.first + ["--out", str(world.tmp / "o")]
+    if stops:
+        with pytest.raises(SystemExit, match="memory limit is %d" % limit):
+            H.main(args + ["--stop-after-route"])
+    else:
+        assert H.main(args + ["--stop-after-route"]) == 5
+        with pytest.raises(SystemExit, match="memory limit"):
+            H.main(world.first + ["--out", str(world.tmp / "whole")])         # the whole job keeps 95
+
+
+@pytest.mark.parametrize("env, most", [(None, 2), ("1", 1)])
+def test_signoff_runs_its_corners_together_unless_serial(env, most, monkeypatch):
+    """the executor line of signoff.py itself, run with a corner that counts how many run at once"""
+    import concurrent.futures as cf
+    src = (HERE / "signoff.py").read_text().splitlines()
+    at = [i for i, x in enumerate(src) if "cf.ThreadPoolExecutor(" in x and "len(corners)" in x]
+    assert len(at) == 1
+    head = src[at[0]].strip()
+    monkeypatch.delenv("OT_SIGNOFF_SERIAL_CORNERS", raising=False)
+    if env:
+        monkeypatch.setenv("OT_SIGNOFF_SERIAL_CORNERS", env)
+    now, peak, lock = [0], [0], threading.Lock()
+
+    def corner(c):
+        with lock:
+            now[0] += 1
+            peak[0] = max(peak[0], now[0])
+        time.sleep(0.2)
+        with lock:
+            now[0] -= 1
+        return c
+    ns = {"cf": cf, "os": os, "corners": ["tt", "ff"], "corner": corner}
+    exec(head + "\n    got = [f.result() for f in [ex.submit(corner, c) for c in corners]]", ns)
+    assert ns["got"] == ["tt", "ff"] and peak[0] == most

@@ -50,7 +50,31 @@ sc=sc.replace('ot_qwen_d2d_cal_sysface32 #(','ot_qwen_d2d_cal_sysface32_rr #(',1
 sc=sc.replace('.running(running),.fault(fault));','.running(running),.fault(fault),.running_rep(running_rep));',1)
 assert 'running_rep(running_rep)' in sc and '_rr #(' in sc
 open(os.path.join(O,'qfd_syscal_lctx3_rr.sv'),'w').write(sc)
-core=open(os.path.join(T,sys.argv[3]) if len(sys.argv)>3 else os.path.join(T,'rtl/qwen_split/qfd_sys_face_lctx3_core.sv')).read()
+COUNTED_CORE='physical/die_plan/qwen_compute/plan_of_record/rtl_counted/qfd_sys_face_lctx3_core.sv'
+def _num(w):
+    # numeric width: [31:0] == [32-1:0]; only digits and + - * ( ) are evaluated, anything else stays text
+    if re.fullmatch(r'[0-9+\-*()\s]+',w): return str(eval(w,{'__builtins__':{}}))
+    return w.replace(' ','')
+def _range(r):
+    if not r: return ''
+    m=re.fullmatch(r'\[(.*):(.*)\]',r.strip())
+    if not m: sys.exit('mk_glue_repair: unparsable port range %r in the core header'%r)
+    return '[%s:%s]'%(_num(m.group(1)),_num(m.group(2)))
+def core_ports(txt):
+    out=[];on=False
+    for l in txt.splitlines():
+        if re.match(r'\s*module\s+qfd_sys_face_lctx3_core\b',l): on=True
+        if on:
+            m=re.match(r'\s*(input|output)\s+(?:wire|reg)?\s*(\[[^\]]*\])?\s*(\w+)',l)
+            if m: out.append((m.group(1),_range(m.group(2)),m.group(3)))
+            if re.match(r'\s*\)\s*;',l): break
+    return out
+_cc=os.path.join(T,COUNTED_CORE)
+if not os.path.exists(_cc):
+    sys.exit('mk_glue_repair: counted core missing: %s'%_cc)
+core=open(os.path.join(T,sys.argv[3]) if len(sys.argv)>3 else os.path.join(T,COUNTED_CORE)).read()
+if core_ports(core)!=core_ports(open(_cc).read()):
+    sys.exit('mk_glue_repair: core ports differ from the counted core (%s): refusing (the glue part connects the counted port list, f16_auth included)'%COUNTED_CORE)
 DONE=os.environ.get('STAGE1_DONE')=='1'   # core is already the merged stage-1 core (PR #1010): skip its edits
 if not DONE:
     a='qfd_syscal_lctx3 #(.NE(32)) u_cal_l ('

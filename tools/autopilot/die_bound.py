@@ -106,6 +106,9 @@ def add(lanes, die, unit, db, record, evidence, index=None, author=None, write=T
     """-> (row, bak).  Refuses a unit that already has a row, a record that is not the unit's with that database, a torn last row; write=False touches nothing"""
     die, unit, db, record, evidence = check_add(die, unit, db, record, evidence, index)
     lanes = Path(lanes)
+    import kit_marker_label          # PLAN-SCOPE 12-24 (COORD): a database from a kit made with OT_PLAN_VALIDATE_SCOPE=type is never pinned as the counted one
+    if "DO_NOT_COUNT_PLAN_ERRORS" in kit_marker_label.read(lanes).get(db, ""):
+        raise ValueError("database %s came from a kit marked DO_NOT_COUNT_PLAN_ERRORS (lanes/KIT-MARKERS.tsv): plan errors were set aside for that trial kit; it can never be the counted database" % db[:12])
     epath, esha = evidence_path(coord or lanes.parent, evidence)
     row = "\t".join((die, unit, db, evidence, record, author or getpass.getuser(), time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(now)), esha, epath))
     if write:

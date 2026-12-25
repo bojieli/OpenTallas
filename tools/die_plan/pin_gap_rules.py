@@ -7,7 +7,8 @@ Interface (integers = nm unless the name says dbu):
   min_gap_nm(layer, axis, table=None) -> int ; axis 'x' (gap measured in x) or 'y'; RuleError for unknown layer / axis / empty table
   pair_gap_nm(a, b, layer, table=None) -> (gap_nm, kind, min_nm) ; a, b = (x0, y0, x1, y1) in nm;
       kind 'gap-in-x' | 'gap-in-y' | 'corner' | 'overlap'; gap is euclidean for a corner, 0 for an overlap
-  violates(a, b, layer, table=None) -> bool   (gap < min)
+  violates(a, b, layer, table=None) -> bool   (gap < min; the deck-level verdict)
+  pair_gap_wide_nm / violates_wide: the rules_wide verdict (72 nm for a wide wire tip to tip too); separate, never used by repairs or guards
 """
 # Technology table, read from physical/common_flow/stack13/stack13.lef (the routing technology; 12-23, PIN-GAP, corrected from the
 # earlier asap7.lydrc-only values).  Units nm / nm^2.  dir = routing direction; side = min spacing of two wires side by side
@@ -64,31 +65,43 @@ def _width(r):
     return min(r[2] - r[0], r[3] - r[1])
 
 
-def pair_gap_nm(a, b, layer, table=None):
-    """With the default table (table None) the technology is applied in full: a pair where either wire is wider than the minimum
-    width (M4/M5 >= 25 nm, M6/M7 >= 33 nm) needs 72 nm side by side (parallel run >= 0), and a true corner pair needs the LEF corner
-    spacing (40 nm on M4-M9).  A caller-supplied table is a plain directional (x, y) minimum and gets the old arithmetic."""
+def _pair_gap(a, b, layer, table, wide_tip):
     rx, ry = min_gap_nm(layer, "x", table), min_gap_nm(layer, "y", table)
     dx = max(b[0] - a[2], a[0] - b[2])
     dy = max(b[1] - a[3], a[1] - b[3])
     tech = LEF_TECH.get(layer) if table is None else None
     wide = bool(tech and tech["wide_w"] and max(_width(a), _width(b)) >= tech["wide_w"])
+    wg = tech["wide_gap"] if wide else None
     if dx < 0 and dy < 0:
         return 0.0, "overlap", max(rx, ry)
     if dy < 0:
-        return dx, "gap-in-x", (tech["wide_gap"] if wide and tech["dir"] == "V" else rx)
+        return dx, "gap-in-x", (wg if wide and (wide_tip or tech["dir"] == "V") else rx)
     if dx < 0:
-        return dy, "gap-in-y", (tech["wide_gap"] if wide and tech["dir"] == "H" else ry)
+        return dy, "gap-in-y", (wg if wide and (wide_tip or tech["dir"] == "H") else ry)
     if dx == 0 or dy == 0:          # touching along one axis: parallel run length 0 -> the side-by-side rule of that axis
-        side_x = tech is not None and tech["dir"] == "V"
         if dy == 0 and dx > 0:
-            return dx, "gap-in-x", (tech["wide_gap"] if wide and side_x else rx)
+            return dx, "gap-in-x", (wg if wide and (wide_tip or tech["dir"] == "V") else rx)
         if dx == 0 and dy > 0:
-            return dy, "gap-in-y", (tech["wide_gap"] if wide and tech is not None and tech["dir"] == "H" else ry)
+            return dy, "gap-in-y", (wg if wide and (wide_tip or tech["dir"] == "H") else ry)
     g = (dx * dx + dy * dy) ** 0.5
     if tech:
         return g, "corner", tech["corner"]
     return g, "corner", rx if dx >= dy else ry
+
+
+def pair_gap_nm(a, b, layer, table=None):
+    """The DECK-level verdict of a pair (what the repair and the kit guards decide on).  With the default table (table None) the technology is
+    applied in full: a pair where either wire is wider than the minimum width (M4/M5 >= 25 nm, M6/M7 >= 33 nm) needs 72 nm SIDE BY SIDE
+    (parallel run >= 0), tip to tip stays at the tip value (40 nm), and a true corner pair needs the LEF corner spacing (40 nm on M4-M9).  A
+    caller-supplied table is a plain directional (x, y) minimum and gets the old arithmetic."""
+    return _pair_gap(a, b, layer, table, False)
+
+
+def pair_gap_wide_nm(a, b, layer, table=None):
+    """The rules_wide verdict (COORD ruling 12-24: PIN-GAP's rules_wide scan decides pin gaps for the count).  Same as pair_gap_nm, except that the
+    SPACINGTABLE PARALLELRUNLENGTH 0 row of stack13.lef (wide wire >= 25 / 33 nm: 72 nm to any facing edges) is applied tip to tip as well.
+    STRICTER than the deck (stack13.lydrc has no 72 nm rule): it is a separate verdict, never used by the repair or the kit guards."""
+    return _pair_gap(a, b, layer, table, True)
 
 
 def pair_min_xy(a, b, layer, table=None):
@@ -112,6 +125,12 @@ def max_gap_nm(layer, table=None):
 
 def violates(a, b, layer, table=None):
     g, _, m = pair_gap_nm(a, b, layer, table)
+    return g < m
+
+
+def violates_wide(a, b, layer, table=None):
+    """True when the pair is under the rules_wide minimum (pair_gap_wide_nm): includes every deck violation"""
+    g, _, m = pair_gap_wide_nm(a, b, layer, table)
     return g < m
 
 

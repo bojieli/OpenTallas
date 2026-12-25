@@ -26,7 +26,7 @@ INPUTS = tuple("lanes/" + n for n in (
     # no-op: dirty() only ever lists the modified and untracked ones.
     "EXPORT-HOLD.tsv", "RECORD-PICK-LEGACY.tsv", "SWAP-ALLOWED.tsv", ".tally.last", "TYPE-STATUS.tsv", "UNIT-LEFT-ACK.tsv", "evidence/COUNTED-BYTES-GONE.tsv", "evidence/KV-TRIM-SPACING.tsv",
     "evidence/SIGNED-DRC-SWEEP2/results.tsv", "evidence/SIGNED-DRC-SWEEP2/results-s81-other-lane.tsv",
-    "evidence/S81-DRC-SWEEP-RESULTS.tsv", "evidence/S81-FAM-RECORD-DRC-RESULTS.tsv",
+    "evidence/S81-DRC-SWEEP-RESULTS.tsv", "evidence/S81-FAM-RECORD-DRC-RESULTS.tsv", "evidence/DRC-TRUTH-RESULTS.tsv", "evidence/PIN-GAP-RESULTS.tsv",
     # COORD 12-16 (PUBLISH-PATH-TRUTH): the ledger-row baseline the collapse gate checks against is a
     # recorded INPUT of the count, not scratch.  Two reasons, and the second is the stronger one.
     #   1. durability: an untracked baseline can be dropped by a routine hub sync restore, and the

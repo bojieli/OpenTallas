@@ -1,0 +1,10 @@
+[Unit]
+Description=AUTO-EXPORT spool drain every minute
+
+[Timer]
+OnCalendar=*:0/1
+AccuracySec=10s
+Persistent=false
+
+[Install]
+WantedBy=timers.target

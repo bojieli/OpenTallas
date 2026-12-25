@@ -1002,8 +1002,15 @@ def obstruction_count(odb, image, docker=None, runner=run_logged, mem=None):
     return None
 
 
+# HOOK-BLOCKAGE gate (COORD 12-24): placement blockages named in the block properties ot_rowless_boxes / ot_rowless_fixed (the rowless_block hook's own record, kept in the
+# written db) count here; plan-owned blockages are not in the record and stay allowed
+HOOK_BLK_TCL = ('set rb_gb [ord::get_db_block]; array unset rb_hk; set rb_n 0\n'
+                'foreach rb_pn {ot_rowless_boxes ot_rowless_fixed} { set rb_pr [odb::dbStringProperty_find $rb_gb $rb_pn]\n'
+                ' if {$rb_pr ne "NULL" && $rb_pr ne ""} { foreach rb_e [split [$rb_pr getValue] ";"] { if {$rb_e ne ""} { set rb_hk($rb_e) 1 } } } }\n'
+                'foreach rb_bk [$rb_gb getBlockages] { set rb_bb [$rb_bk getBBox]; if {[info exists rb_hk([$rb_bb xMin],[$rb_bb yMin],[$rb_bb xMax],[$rb_bb yMax])]} { incr rb_n } }\n'
+                'puts "OT_HOOK_BLOCKAGES $rb_n"\n')
 CHECK_TCL = ITER0_TCL.replace("read_db /in/final.odb\n", 'read_db /in/final.odb\nputs "OT_OBSTRUCTIONS [llength [[ord::get_db_block] getObstructions]]"\n'
-                              + OBS_LIST_TCL, 1) \
+                              + HOOK_BLK_TCL + OBS_LIST_TCL, 1) \
     .replace("OT_ITER0_DONE", "OT_CHECK_DONE").replace("iter0.drc.rpt", "check.drc.rpt")
 # WORKBOX-1222 (COORD; hd_spn, "[ERROR DRT-1231] Pin PIN/clk_t33 does not have access point" on the COUNTED 1bd3fd857837 itself,
 # control route_binding.1bd3fd857837cf2c.check, and on its repair db3e142513b9): the router iteration works in boxes of 7 x 7
@@ -1168,6 +1175,13 @@ def check_only(odb, image, docker="sudo docker", runner=run_logged, work=None, t
         n = re.findall(r"^OT_OBSTRUCTIONS (\d+)\s*$", log, re.M)
         if rc or "OT_CHECK_DONE" not in log or not rpt.is_file() or not n:
             raise RuntimeError("router check-only did not run (rc %s: %s)" % (rc, work / "check.log"))
+        hbn = re.findall(r"^OT_HOOK_BLOCKAGES (\d+)\s*$", log, re.M)
+        if not hbn:                                    # COORD 12-24: fail closed; CHECK_TCL prints the line, a Tcl API error before it stops the script and leaves none
+            raise Refused("hook_blockages", "no OT_HOOK_BLOCKAGES line in the check log of %s: the count of the rowless_block hook's placement blockages is unknown "
+                          "(hook blockage not excluded)" % odb)
+        if any(int(n) for n in hbn):                   # every line counts: one non-zero count is enough, whichever comes first or last
+            raise Refused("hook_blockages", "hook blockage left: %s holds %s placement blockage(s) of the rowless_block hook (block property ot_rowless_boxes / ot_rowless_fixed): "
+                          "remove them (the hook's post step) and write the database again" % (odb, max(int(n) for n in hbn)))
         if int(n[-1]):
             if base_odb is None:
                 raise Refused("obstructions", "%s holds %s obstruction(s): drop every temporary obstruction, write the database again, then "

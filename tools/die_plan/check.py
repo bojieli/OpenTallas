@@ -921,33 +921,88 @@ def lane_geometry(P, lid):
 
 
 
-def lane_pin_hops(P, lid, regs):
+TIMED_PIN_ROUTED = []   # accepted routed ends, listed by name (never silent); filled only when OT_TIMED_PIN_ROUTED is set
+_TIMED_CACHE = {}
+
+
+def _timed_pin_routed():
+    """Opt-in (default OFF): env OT_TIMED_PIN_ROUTED = JSON file {"routed": routed_file, "sdc_dir": dir with <type>__ax_*/6_final.sdc}.
+    Returns (timed_pin_ends module, routed type set, sdc_for_type) or None.  COORD ruling 12-24: the in-block register-to-pin piece of a
+    ROUTED type may be accepted when its record SDC leaves >= 100 ps after stub and flop (timed_pin_ends.py) AND the placed station is at most
+    40 um from the pin; unrouted types always move the register."""
+    cfg = os.environ.get("OT_TIMED_PIN_ROUTED")
+    if not cfg:
+        return None
+    if cfg not in _TIMED_CACHE:
+        import glob
+        import timed_pin_ends as T
+        c = json.loads(Path(cfg).read_text())
+        routed = {line.split()[0] for line in open(c["routed"]) if line.strip()}
+        cache = {}
+
+        def sdc(t):
+            if t not in cache:
+                g = sorted(glob.glob(os.path.join(c["sdc_dir"], t + "__ax_*", "6_final.sdc")))
+                cache[t] = open(g[0]).read() if g else None
+            return cache[t]
+        _TIMED_CACHE[cfg] = (T, routed, sdc)
+    return _TIMED_CACHE[cfg]
+
+
+def lane_pin_hops(P, lid, regs, timed=None):
     """FF-to-FF reach through mandatory slot pins, including inter-partition seams.
 
     Manhattan distance between FF centres can shortcut a required output/input
     pin detour. Each intervening declared pin is part of the actual net route.
     This remains a geometric lower bound; routed wire may be longer.
-    """
+
+    timed (opt-in, see _timed_pin_routed): the piece INSIDE a routed block (register -> its pin) is not counted when the block's record
+    SDC allowance passes and the placed register is within STUB_UM of the pin; every such accepted end (with the sha256 of the record SDC
+    used) is appended to TIMED_PIN_ROUTED.  Default None = unchanged behaviour."""
     if not regs:
         return []
+
+    def drop(piece, port, side, part):
+        """in-block piece length actually counted: 0 for an accepted routed end, else piece"""
+        if timed is None:
+            return piece
+        T, routed, sdc = timed
+        if piece < T.MIN_PIECE_UM:      # nothing to accept: the in-block piece is ~0 (end_table judges routed type, SDC allowance and the placed distance)
+            return piece
+        t = P.parts[part]["type"] if part in P.parts else None
+        row = T.end_table(dict(ports=[dict(id=port, src=P.ports[port]["src"], dst=P.ports[port]["dst"])],
+                               partitions=[dict(name=part, type=t)]), [port], sdc, routed, stub_um=piece)
+        row = [r for r in row if r["side"] == side]      # end_table only returns rows of `part` (the one partition passed in)
+        if not row or not row[0]["ok"]:
+            return piece
+        TIMED_PIN_ROUTED.append(dict(lane=lid, port=port, side=side, part=part, type=t, in_block_um=round(piece, 3),
+                                     allowance_ps=row[0]["allow"], need_ps=row[0]["need"], margin_ps=row[0]["margin"],
+                                     sdc_sha256=row[0]["sdc_sha256"]))
+        return 0.0
     hops = []
     previous = regs[0]
     length = 0.0
     index = 1
+    first = True
     for part, slot, a, b in P.lane_crossings(lid):
         pa, pb = P.port_point(a), P.port_point(b)
-        length += abs(previous[0] - pa[0]) + abs(previous[1] - pa[1])
+        seg = abs(previous[0] - pa[0]) + abs(previous[1] - pa[1])
+        length += drop(seg, a, "src", P.ports[a]["src"]["part"]) if first else seg
+        first = False
         previous = pa
         count = int((P.slot(part, slot) or {}).get("stations", 1))
-        for point in regs[index:index + count]:
-            length += abs(previous[0] - point[0]) + abs(previous[1] - point[1])
+        for k, point in enumerate(regs[index:index + count]):
+            seg = abs(previous[0] - point[0]) + abs(previous[1] - point[1])
+            length += drop(seg, a, "dst", part) if k == 0 else seg
             hops.append(length)
             previous, length = point, 0.0
         index += count
-        length += abs(previous[0] - pb[0]) + abs(previous[1] - pb[1])
+        seg = abs(previous[0] - pb[0]) + abs(previous[1] - pb[1])
+        length += drop(seg, b, "src", part)
         previous = pb
     endpoint = regs[-1]
-    length += abs(previous[0] - endpoint[0]) + abs(previous[1] - endpoint[1])
+    seg = abs(previous[0] - endpoint[0]) + abs(previous[1] - endpoint[1])
+    length += drop(seg, b, "dst", P.ports[b]["dst"]["part"]) if P.lane_crossings(lid) else seg
     hops.append(length)
     return hops
 
@@ -1353,6 +1408,7 @@ def check_street_hops(P, R, geo):
 
 def check_hops(P, R, geo):
     worst = []
+    TIMED_PIN_ROUTED.clear()
     from die_hop_scan import pin_table, first_internal_hops
     input_tables, first_cache, lane_first = {}, {}, {}
     def first(tn, sn):
@@ -1371,7 +1427,7 @@ def check_hops(P, R, geo):
         reach = min(float(P.lanes[lid].get("reach_um", P.reach)), P.reach)
         from ft_full_stage import lane_hops
         has_full = any(P.types[P.parts[x["part"]]["type"]].get("ft_full_stage_placement_file") for x in xs)
-        hops = lane_hops(P, lid) if has_full else lane_pin_hops(P, lid, regs)
+        hops = lane_hops(P, lid) if has_full else lane_pin_hops(P, lid, regs, timed=_timed_pin_routed())
         h = max(hops) if hops else 0.0
         native_first = max(((first(P.parts[x['part']]['type'], x['slot'])[0],
                              x['part'], x['slot'], first(P.parts[x['part']]['type'], x['slot'])[1])
@@ -1388,6 +1444,13 @@ def check_hops(P, R, geo):
                 i = hops.index(h)
                 R.err("hops", f"lane {lid}: hop {i} via mandatory slot pins is {h:.0f} um > reach {reach:.0f} (add stations to the crossed "
                       "partition's slot or shorten it)", lane=lid)
+    seen_end = set()
+    for e in TIMED_PIN_ROUTED:
+        k = (e['lane'], e['port'], e['side'])
+        if k not in seen_end:
+            seen_end.add(k)
+            R.warn('timed_pin', f"lane {e['lane']}: routed end accepted as TIMED PIN: port {e['port']} {e['side']} in {e['part']} ({e['type']}), in-block piece {e['in_block_um']} um not counted; "
+                   f"allowance {e['allowance_ps']} ps vs need {e['need_ps']:.1f} ps (margin {e['margin_ps']:.1f} ps); record SDC sha256 {e['sdc_sha256']}", lane=e['lane'])
     # R3 (ruling 9.4): ft stations at most budgets.ft_station_max_um (<= 405) apart inside every crossed partition
     smax = station_max(P, R)
     seen = set()

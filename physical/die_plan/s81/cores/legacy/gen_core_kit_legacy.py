@@ -1019,8 +1019,28 @@ def native_multiport_tcl(name, rects):
     return lines
 
 
-def planned_pin_geometry(q, shapes, w, h, modern=True, interior_clock=None):
-    """Preserve a declared edge rectangle; modern kits never silently move plan pins."""
+def write_plan_pin_offset(kd, mode, n_pins, pin_offsets):
+    """--plan-pin-offset report: PLAN_PIN_OFFSET.json next to pins.json (nothing in refuse mode)."""
+    if mode != "report":
+        return
+    (Path(kd) / "PLAN_PIN_OFFSET.json").write_text(json.dumps(dict(
+        mode="report", note="plan pins off their declared edge rectangle, kept at the plan position (no projection); die obligation",
+        n_pins=n_pins, n_offset=len(pin_offsets), offsets=pin_offsets), indent=1) + "\n")
+
+
+def freeze_plan_pin_offset(fz, kd, mode, pin_offsets):
+    """freeze.json block naming PLAN_PIN_OFFSET.json by sha (report mode only)."""
+    if mode == "report":
+        fz["plan_pin_offset"] = dict(mode="report", n_offset=len(pin_offsets), file="PLAN_PIN_OFFSET.json",
+                                     sha256=sha(Path(kd) / "PLAN_PIN_OFFSET.json"))
+
+
+def planned_pin_geometry(q, shapes, w, h, modern=True, interior_clock=None, pin_offset="refuse", offsets=None):
+    """Preserve a declared edge rectangle; modern kits never silently move plan pins.
+
+    pin_offset="refuse" (default): a plan pin off its declared edge rectangle stops the kit (no implicit projection).
+    pin_offset="report": the pin stays exactly where the plan puts it (never projected) and its offset is appended to
+    `offsets` (PLAN_PIN_OFFSET.json); the position is then a die obligation, not a kit input."""
     f = face_of(q["x"], q["y"], w, h)
     pw, ph = RECT[q["layer"]]
     shape = shapes.get(q["name"])
@@ -1047,7 +1067,11 @@ def planned_pin_geometry(q, shapes, w, h, modern=True, interior_clock=None):
     distance = abs(q[perp[0]]-perp[1])
     if distance > 1e-3:
         if modern:
-            raise SystemExit(f"plan pin {q['name']} is {distance:.4f} um off its declared {f} edge rectangle; correct the plan pin contract (no implicit projection)")
+            if pin_offset != "report":
+                raise SystemExit(f"plan pin {q['name']} is {distance:.4f} um off its declared {f} edge rectangle; correct the plan pin contract (no implicit projection)")
+            if offsets is not None:
+                offsets.append(dict(port=q["name"], face=f, layer=q["layer"], x=q["x"], y=q["y"], distance_um=round(distance, 4)))
+            return q, pw, ph, 0
         if distance > 3.0:
             raise SystemExit(f"pin {q['name']} {distance:.3f} um off its {f} face")
         q = dict(q, **{perp[0]: round(perp[1], 4)})
@@ -1147,6 +1171,18 @@ def _reset_sdc(rsts, per):
     sys.path.insert(0, str(Path(__file__).resolve().parents[5] / "tools/die_plan"))
     import gen_phys
     return gen_phys.core_reset_sdc(rsts, per)
+
+
+def bit0_clock_sdc(text, pin_names, clock_roots):
+    """SIGN-S81 1224 class A: a clock root the plan pins as the one-bit vector ck[0] is the database port "ck[0]" (tools/die_plan/sdc_bit0);
+    roots pinned as a scalar / multi-bit bus and every data port keep their names."""
+    from sdc_bit0 import bit0_get_ports, one_bit_vectors
+    return bit0_get_ports(text, one_bit_vectors(pin_names) & set(clock_roots))
+
+
+def write_constraint_sdc(kd, text, pin_names, clock_roots):
+    """the kit's constraint.sdc: the generated text with the one-bit clock roots spelt as database ports (bit0_clock_sdc)."""
+    (Path(kd) / "constraint.sdc").write_text(bit0_clock_sdc(text, pin_names, clock_roots))
 
 
 def sdc(per, ins, tol, clks, rsts, name, in_min_ports=None, half_max=None):
@@ -1858,6 +1894,9 @@ def main():
     ap.add_argument("--out", default=str(HERE / "kits"))
     ap.add_argument("--plan", default=None,
                     help="plan json; default = the plan of record (DEFAULT_PLAN), see resolve_plan; a recipe 'plan' wins")
+    ap.add_argument("--plan-pin-offset", choices=("refuse", "report"), default="refuse",
+                    help="a plan pin off its declared edge rectangle: refuse (default, stops the kit) | report (the pin stays where the plan "
+                         "puts it, no projection; every offset goes to PLAN_PIN_OFFSET.json and freeze.json; a die obligation, not a timing input)")
     ap.add_argument("--legacy-flow", action="store_true",
                     help="old kit (opt-out): stock setRC, one fixed plan-insertion vclk for TT and FF, MCMM CTS hold repair, "
                          "no rtl_lint / reg_fanout / FF-only GRT hold step")
@@ -2111,6 +2150,7 @@ def main():
           f"{hc['pins_file']}, plan type {ptype})."]
     rows = []
     snapped = 0
+    pin_offsets = []
     for q in pins:
         f = face_of(q["x"], q["y"], w, h)
         L_ = shapes.get(q["name"], (q["layer"],))[0]
@@ -2121,11 +2161,15 @@ def main():
             if not modern:
                 raise SystemExit("native_clock_pins requires modern exact native pin placement")
             native = [native_roots[q["name"]]]
+        offset_pin = False
         if native:
             pw, ph_, projected = RECT[q["layer"]][0], RECT[q["layer"]][1], 0
         else:
+            n_off = len(pin_offsets)
             q, pw, ph_, projected = planned_pin_geometry(dict(q), shapes, w, h, modern=modern,
-                                                        interior_clock=interior_clocks.get(q["name"]))
+                                                        interior_clock=interior_clocks.get(q["name"]),
+                                                        pin_offset=a.plan_pin_offset, offsets=pin_offsets)
+            offset_pin = len(pin_offsets) > n_off
         if q["name"] in interior_clocks or q["name"] in native_roots:
             f = "C"
         snapped += projected
@@ -2139,8 +2183,8 @@ def main():
                          layer=q["layer"], x=round(q["x"], 4), y=round(q["y"], 4), face=f))
         if native:
             rows[-1]["native_rects"] = native
-        if native or f == "C":
-            pass  # exact original multiPORT metal or explicit slice clock checked above
+        if native or f == "C" or offset_pin:
+            pass  # exact original multiPORT metal or explicit slice clock checked above; offset pin: reported, kept where the plan puts it
         elif f in "EW":
             assert abs((q["x"] - pw / 2) if f == "W" else (w - q["x"] - pw / 2)) < 1e-3, q
         else:
@@ -2148,6 +2192,7 @@ def main():
     io[0] += f" {snapped} pins snapped from the access-extension centre onto their face."
     (kd / "io.tcl").write_text("\n".join(io) + "\n")
     (kd / "pins.json").write_text(json.dumps(rows) + "\n")
+    write_plan_pin_offset(kd, a.plan_pin_offset, len(pins), pin_offsets)
     base = lambda n: re.sub(r"\[\d+\]$", "", n)
     names = [q["name"] for q in pins]
     ckb, rsb = spec["clock_port"], list(spec.get("reset_ports", []))
@@ -2186,9 +2231,10 @@ def main():
         {base(n) for n in names if dirs[n] == "INPUT" and base(n) not in rootb}, per)
     if set(sync_inputs) & (set(in_min_ports) | set(half_max)):
         raise SystemExit("source_sync_inputs conflicts with an existing per-input delay profile")
-    (kd / "constraint.sdc").write_text(root_landed_sdc(
+    # SIGN-S81 1224 class A: a clock root the plan pins as the one-bit vector ck[0] is the database port "ck[0]" (tools/die_plan/sdc_bit0)
+    write_constraint_sdc(kd, root_landed_sdc(
         root_window_sdc(multi_root_sdc(_sdc, mr, per) if mr else _sdc, root_windows), landed_roots, mr, per)
-        + source_sync_sdc(sync_inputs, mr))
+        + source_sync_sdc(sync_inputs, mr), names, clks)
     if in_min_ports or sync_inputs:
         # hold_gate.tcl / sign-off overlays re-apply the flat fallback on every input, then source this (gen_phys form)
         (kd / "io_hold.tcl").write_text(
@@ -2618,6 +2664,7 @@ def main():
               **({"hard_children": hcb} if hcb else {}),
               rtl_patches=[dict(file=f, why=pt["why"], sha256=hashlib.sha256(json.dumps(pt["edits"]).encode()).hexdigest())
                            for f, pt in patches.items()], kit_hash=kit_hash(kd))
+    freeze_plan_pin_offset(fz, kd, a.plan_pin_offset, pin_offsets)
     if ms is not None:
         fz["master_plan"] = ms
     if reset_contract is not None:

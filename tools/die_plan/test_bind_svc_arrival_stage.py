@@ -1,0 +1,185 @@
+"""cmd_bind EXECUTED up to and through the svc arrival decision: every heavy stage is stubbed, the wiring in cmd_bind is real.
+full bind -> rc 1 + SVC_ARRIVAL_STOP in the errors / bind_report; scoped bind (OT_BIND_ONLY_TYPES) -> rc unchanged + open_die_obligation;
+--allow-torn-words -> rc unchanged + override recorded; a raised check -> stop (full) / recorded (scoped)."""
+import argparse
+import json
+import sys
+import types
+from pathlib import Path
+
+import pytest
+
+sys.path.insert(0, str(Path(__file__).parent))
+import bind as BD  # noqa: E402
+import svc_arrival_check as SAC  # noqa: E402
+
+
+class Any(list):
+    """absorbs every attribute / call / iteration the stubbed stages of cmd_bind touch; falsy and empty"""
+    def __getattr__(self, name):
+        return Any()
+    def __call__(self, *a, **k):
+        return Any()
+    def __iter__(self):
+        return iter(())
+    def __bool__(self):
+        return False
+    def append(self, x):
+        pass
+    def extend(self, x):
+        pass
+    def get(self, k, d=None):
+        return d
+    def items(self):
+        return []
+    keys = values = items
+    def __getitem__(self, k):
+        return Any()
+    def __contains__(self, k):
+        return False
+
+
+class StubB:
+    def __init__(self, tmp):
+        self.errors, self.warns, self.advisories = [], [], []
+        self.ab, self.base, self.pc, self.probe_only, self.strict_types = {}, str(tmp), None, None, False
+        self.counts, self.tied_pins, self.tied_by_port, self.variants, self.land_pads = {}, {}, {}, [], {}
+        self.extra_lib, self.lane_count_pads, self.lane_count_sites, self.param_regen, self.rewire_stats = [], [], {}, {}, {}
+        self.instance_path_params, self.type_splits, self.findings, self.sinks, self.cpart = {}, {}, [], {}, {}
+        self.parts = {}
+        self.F = Any()
+        self.plan = {}
+        self._stream = None
+    def __getattr__(self, name):
+        return Any()
+    def uniform_inner(self): pass
+    def regen_params(self): pass
+    def check_types(self): pass
+    def emit(self, out): return []
+    def report(self): return dict(proof={}, partitions=0, types=[], crossings=0, crossing_bits=0), []
+    def bump_pins(self): return {}
+    def bus_groups(self): return dict(summary={})
+    def wavefront_plan(self): return None
+    def bound_group_products(self): return []
+
+
+@pytest.fixture
+def run_bind(tmp_path, monkeypatch):
+    monkeypatch.delenv("OT_BIND_ONLY_TYPES", raising=False)
+    monkeypatch.delenv(SAC.OVERRIDE_ENV, raising=False)
+    out = tmp_path / "out"
+    out.mkdir()
+    plan = tmp_path / "plan.json"
+    plan.write_text("{}")
+    B = StubB(tmp_path)
+    raw = {"die": {"name": "s81"}, "partition_types": {}}
+    for name in ("_seal_gate",):
+        monkeypatch.setattr(BD, name, lambda *a, **k: 0)
+    monkeypatch.setattr(BD, "_bind_through_landings", lambda a: (raw, out, B, None, None))
+    monkeypatch.setattr(BD, "unknown_plan_keys", lambda raw: [])
+    monkeypatch.setattr(BD, "r8_fail_fast", lambda *a, **k: None)
+    monkeypatch.setattr(BD, "only_types_select", lambda *a, **k: True)
+    monkeypatch.setattr(BD.PB, "layout", lambda B: {})
+    monkeypatch.setattr(BD, "undriven_census", lambda *a, **k: {})
+    monkeypatch.setattr(BD, "undriven_census_line", lambda *a, **k: "")
+    monkeypatch.setattr(BD, "lockup_key_errors", lambda *a, **k: [])
+    monkeypatch.setattr(BD, "rebase_lib_paths", lambda *a, **k: [])
+    monkeypatch.setattr(BD.E, "bindf_record", lambda *a, **k: None)
+    monkeypatch.setattr(BD.Binder, "_param_all_check", staticmethod(lambda *a, **k: None), raising=False)
+    monkeypatch.setattr(BD, "write_r8_all", lambda *a, **k: None)
+    monkeypatch.setattr(BD, "write_all_errors", lambda *a, **k: None)
+    monkeypatch.setattr(BD, "_stamp_plan", lambda rep: rep)
+    monkeypatch.setattr(BD, "_reset_latency_meta", lambda *a, **k: {})
+    monkeypatch.setattr(BD, "_count_cls", lambda x: {})
+    monkeypatch.setattr(BD, "_desc_json", lambda *a, **k: None)
+    import latency_consumers as LC, align_groups as AG, kit_topology
+    monkeypatch.setattr(LC, "binder_leaves", lambda *a, **k: [])
+    monkeypatch.setattr(LC, "r8_options", lambda *a, **k: {})
+    monkeypatch.setattr(LC, "check", lambda *a, **k: dict(stats={}, r8={}, advisory=[], errors=[]))
+    monkeypatch.setattr(BD.LT, "validate", lambda raw: [])
+    monkeypatch.setattr(AG, "bind_check", lambda *a, **k: (None, []))
+    monkeypatch.setattr(kit_topology, "write_bind_receipt", lambda *a, **k: None, raising=False)
+    monkeypatch.setattr(kit_topology, "bind_receipt", lambda *a, **k: {}, raising=False)
+    import ft_leg_gate
+    monkeypatch.setattr(ft_leg_gate, "check", lambda *a, **k: None)
+    monkeypatch.setattr(ft_leg_gate, "resolve_targets", lambda *a, **k: [])
+
+    def go(decision=None, scoped=False, allow=False, raises=None, die="s81"):
+        raw["die"]["name"] = die
+        def fake(out_, tree, sha, allow=None, scoped=False):
+            if raises:
+                raise raises
+            return decision(out_, tree, sha, allow, scoped)
+        if scoped:
+            monkeypatch.setenv("OT_BIND_ONLY_TYPES", "t1")
+        monkeypatch.setattr(SAC, "bind_check", fake)
+        a = argparse.Namespace(plan=str(plan), strict=False, asbuilt=None, allow_torn_words=allow, omit_sink_sidecar=False,
+                               all_gaps=False, allow_src_root=[], types=None)
+        rc = BD.cmd_bind(a)
+        return rc, B, json.loads((out / "bind_report.json").read_text())
+    return go
+
+
+def torn_check(out, tree, sha, allow, scoped):
+    """what bind_check returns for a bind with 1 torn word and 2 misaligned nodes (the real check is exercised in test_svc_arrival_check)"""
+    lines = ["SVC_TORN_WORD dn_09_08: stage counts {'asbuilt 3 landed 3': 682, 'asbuilt 3 landed 5': 123}",
+             "SVC_MISALIGNED_NODE sid 1 a 45 b 40 diff 5", "SVC_MISALIGNED_NODE sid 2 a 38 b 32 diff 6"]
+    res = dict(verdict="FAIL", adoption_ok=False, conditions=[], misaligned_nodes=2, torn_words=1,
+               override=None, open_die_obligation=None, undetermined_reasons=[], stop=[])
+    if scoped:
+        res["open_die_obligation"] = dict(torn_words=1, misaligned_nodes=2, findings=lines)
+    elif allow:
+        res["override"] = dict(flag="--allow-torn-words", torn_words=1, misaligned_nodes=2, findings=lines)
+    else:
+        res["stop"] = lines
+    return res
+
+
+def test_full_bind_stops_rc1(run_bind, capsys):
+    rc, B, rep = run_bind(torn_check)
+    assert rc == 1
+    assert any(e.startswith("SVC_ARRIVAL_STOP SVC_TORN_WORD dn_09_08") for e in B.errors)
+    assert rep["n_errors"] == 3 and rep["svc_arrival"]["stop"]
+    assert "STOP svc arrival" in capsys.readouterr().out
+
+
+def test_scoped_bind_records_obligation_rc_unchanged(run_bind, capsys):
+    rc, B, rep = run_bind(torn_check, scoped=True)
+    assert rc == 0 and B.errors == []
+    assert rep["svc_arrival"]["open_die_obligation"]["torn_words"] == 1
+    assert "bind: SVC-ARRIVAL OPEN DIE OBLIGATION (scoped bind, not stopped): 1 words, 2 nodes" in capsys.readouterr().out
+
+
+def test_override_rc_unchanged_and_recorded(run_bind, capsys):
+    rc, B, rep = run_bind(torn_check, allow=True)
+    assert rc == 0 and B.errors == []
+    assert rep["svc_arrival"]["override"]["torn_words"] == 1
+    assert "bind: OVERRIDE torn words allowed: 1 words, 2 nodes" in capsys.readouterr().out
+
+
+def test_raised_check_full_stops(run_bind, capsys):
+    rc, B, rep = run_bind(raises=RuntimeError("boom"))
+    assert rc == 1 and any("SVC_ARRIVAL_STOP SVC_ARRIVAL_CHECK_RAISED RuntimeError: boom" in e for e in B.errors)
+    assert "bind: SVC-ARRIVAL CHECK RAISED: RuntimeError: boom" in capsys.readouterr().out
+
+
+def test_raised_check_scoped_records(run_bind, capsys):
+    rc, B, rep = run_bind(raises=RuntimeError("boom"), scoped=True)
+    assert rc == 0 and B.errors == [] and rep["svc_arrival"]["verdict"] == "UNDETERMINED"
+    assert "bind: SVC-ARRIVAL CHECK RAISED: RuntimeError: boom" in capsys.readouterr().out
+
+
+def test_other_die_not_checked(run_bind):
+    rc, B, rep = run_bind(torn_check, die="kv")
+    assert rc == 0 and "svc_arrival" not in rep and B.errors == []
+
+
+@pytest.mark.parametrize("scoped", [False, True])
+def test_decision_itself_raising_is_loud_stops_full_only(run_bind, monkeypatch, capsys, scoped):
+    def boom(*a, **k):
+        raise ImportError("no svc_arrival_check")
+    monkeypatch.setattr(SAC, "bind_decision", boom)
+    rc, B, rep = run_bind(torn_check, scoped=scoped)
+    assert "bind: SVC-ARRIVAL CHECK RAISED: ImportError: no svc_arrival_check" in capsys.readouterr().out
+    assert rep["svc_arrival"]["verdict"] == "UNDETERMINED"
+    assert (rc, bool(B.errors)) == ((0, False) if scoped else (1, True))
