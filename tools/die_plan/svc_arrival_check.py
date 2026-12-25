@@ -653,6 +653,20 @@ def bound_slices(path_types, emitted):
     return got if got or not any(is_svc(t) for t in emitted) else None
 
 
+def owns_slices(slices):
+    """a scoped bind answers for svc slices: a non-empty set, or None (= an svc type is emitted and no slice was recognised)"""
+    return slices is None or bool(slices)
+
+
+def scoped_override(allow, findings, torn_words):
+    return dict(flag="--allow-torn-words" if allow else "--trial", env=OVERRIDE_ENV if allow else TRIAL_ENV,
+                torn_words=torn_words, misaligned_nodes=0, findings=findings)
+
+
+def write_marker(out, plan_sha256, override):
+    (Path(out) / TRIAL_MARKER).write_text(json.dumps(dict(do_not_count=True, plan_sha256=plan_sha256, **override), indent=1) + "\n")
+
+
 def bind_check(out, tree, plan_sha256, allow=None, scoped=False, slices=None, trial=None):
     """Check the exact plan being read by the native bind.  Torn words / misaligned nodes STOP the bind (default) unless
     allow (bind.py --allow-torn-words, or env OT_ALLOW_TORN_WORDS=1).  Returns the summary for bind_report plus
@@ -671,28 +685,30 @@ def bind_check(out, tree, plan_sha256, allow=None, scoped=False, slices=None, tr
     lines = stop_lines(torn, nodes)
     override = None
     own = []
-    if scoped:        # scoped unit bind (OT_BIND_ONLY_TYPES / --types): torn words of its own slices stop; every finding is an OPEN DIE OBLIGATION
-        # a seam (core <-> att half) is NOT judged here: it carries the P.V output word beside the exchange words, and that word may be padded on
-        # its own (SVC-RTL 12-25; the word class seam_pv_NN comes with #1222), so unequal seam lanes alone are no proof of a torn word
-        own = [t for t in torn if not str(t["word"]).startswith("seam_") and (slices is None or word_slices(t["word"]) & set(slices))]
-        if own and (allow or trial):
-            override = dict(flag="--allow-torn-words" if allow else "--trial", env=OVERRIDE_ENV if allow else TRIAL_ENV,
-                            torn_words=len(own), misaligned_nodes=0, findings=stop_lines(own, []))
-        rep["open_die_obligation"] = dict(torn_words=len(torn), misaligned_nodes=len(nodes), findings=lines) if lines else None
-    elif lines and allow:
-        override = dict(flag="--allow-torn-words", env=OVERRIDE_ENV, torn_words=len(torn), misaligned_nodes=len(nodes), findings=lines)
-    rep["override"] = override
-    rep["stop"] = [] if override else stop_lines(own, []) if scoped else lines
-    if override:
-        marker.write_text(json.dumps(dict(do_not_count=True, plan_sha256=plan_sha256, **override), indent=1) + "\n")
     # UNDETERMINED is never silent: 'reason' entries = the check could not read / recognise its input (stops a full bind);
     # the root GO offset (sid 9, no authenticated producer receipt) is a named, non-stopping reason.
     undet = rep.get("undetermined") or []
     rep["undetermined_reasons"] = [u.get("reason") or f"root GO offset unproven: sid {u.get('sid')} needs e_minus_w {u.get('required_e_minus_w')}"
                                    for u in undet]
-    cannot = [u["reason"] for u in undet if u.get("reason")]
-    if cannot and (not scoped or (slices and not (allow or trial))):    # a scoped bind that emits svc slices: "cannot tell" is not "equal"
-        rep["stop"] = rep["stop"] + [f"SVC_ARRIVAL_UNDETERMINED {r}" for r in cannot]
+    cannot = [f"SVC_ARRIVAL_UNDETERMINED {u['reason']}" for u in undet if u.get("reason")]
+    if scoped and not owns_slices(slices):      # a scoped bind that emits no svc slice: "cannot tell" is recorded, not its own fault
+        cannot = []
+    if scoped:        # scoped unit bind (OT_BIND_ONLY_TYPES / --types): torn words of its own slices stop; every finding is an OPEN DIE OBLIGATION
+        # a seam (core <-> att half) is NOT judged here: it carries the P.V output word beside the exchange words, and that word may be padded on
+        # its own (SVC-RTL 12-25; the word class seam_pv_NN comes with #1222), so unequal seam lanes alone are no proof of a torn word
+        own = [t for t in torn if not str(t["word"]).startswith("seam_") and (slices is None or word_slices(t["word"]) & set(slices))]
+        if (own or cannot) and (allow or trial):       # whatever the flag lets through marks the bind, "cannot tell" too
+            override = scoped_override(allow, stop_lines(own, []) + cannot, len(own))
+        rep["open_die_obligation"] = dict(torn_words=len(torn), misaligned_nodes=len(nodes), findings=lines) if lines else None
+    elif lines and allow:
+        override = dict(flag="--allow-torn-words", env=OVERRIDE_ENV, torn_words=len(torn), misaligned_nodes=len(nodes), findings=lines)
+    rep["override"] = override
+    if scoped:
+        rep["stop"] = [] if override else stop_lines(own, []) + cannot
+    else:                                       # full bind: the override opens torn words / nodes only
+        rep["stop"] = ([] if override else lines) + cannot
+    if override:
+        write_marker(out, plan_sha256, override)
     path = Path(out) / "bind_svc_arrival.json"
     path.unlink(missing_ok=True)
     path.write_text(json.dumps(rep, indent=1) + "\n")
@@ -711,8 +727,15 @@ def bind_decision(out, tree, plan_sha256, allow=None, scoped=False, slices=None,
     try:
         res = bind_check(out, tree, plan_sha256, allow=allow, scoped=scoped, slices=slices, trial=trial)
     except Exception as exc:  # noqa: BLE001
-        passed = (allow_from_env() if allow is None else allow) or (trial_from_env() if trial is None else trial)
-        return raised_decision(exc, scoped, stop=bool(slices) and not passed)
+        allow = allow_from_env() if allow is None else bool(allow)
+        passed = allow or (trial_from_env() if trial is None else trial)
+        dec = raised_decision(exc, scoped, stop=owns_slices(slices) and not passed)
+        if scoped and passed and owns_slices(slices):
+            ov = scoped_override(allow, [f"SVC_ARRIVAL_CHECK_RAISED {type(exc).__name__}: {exc}"[:300]], 0)
+            write_marker(out, plan_sha256, ov)
+            dec["summary"]["override"] = ov
+            dec["logs"].append(f"bind: DO_NOT_COUNT: {TRIAL_MARKER} written ({ov['flag']}): the arrival check did not run")
+        return dec
     logs = [f"bind: SVC-ARRIVAL UNDETERMINED: {r}" for r in res["undetermined_reasons"]]
     if res.get("override"):
         ov = res["override"]

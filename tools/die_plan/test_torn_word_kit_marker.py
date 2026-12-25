@@ -98,3 +98,16 @@ def test_signoff_and_export_of_a_generated_kit(monkeypatch, tmp_path, marked, pr
     if marked:
         assert A.enqueue(str(so), die="s81") is None
         assert WORD in (so.parent / "DO_NOT_COUNT").read_text()
+
+
+def test_a_lone_do_not_count_in_a_kit_is_not_carried(tmp_path):
+    """only DO_NOT_COUNT_PLAN_ERRORS marks a kit for carry_do_not_count(); a DO_NOT_COUNT alone keeps its old meaning"""
+    import signoff as SO
+    kit, rep = tmp_path / "kit", tmp_path / "rep"
+    kit.mkdir()
+    rep.mkdir()
+    (kit / "DO_NOT_COUNT").write_text("private canary\n")
+    rec = dict(inputs=dict(kit=str(kit)))
+    assert SO.carry_do_not_count(rep, rec) is False and list(rep.iterdir()) == []
+    (kit / S.PLAN_ERRORS_MARKER).write_text("x\n")
+    assert SO.carry_do_not_count(rep, rec) is True and len(list(rep.iterdir())) == 2
