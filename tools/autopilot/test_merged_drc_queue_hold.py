@@ -222,9 +222,9 @@ def test_two_cores_are_both_named_on_the_job_command_line_and_in_the_hold(monkey
     assert Q.WORK + "/core/m9__bbbbbbbb" not in cmd_named and Q.WORK + "/core/m9__bbbbbbbb" not in held[0]
 
 
-def test_finish_removes_the_unpacked_rec_only_after_this_runs_whitelisted_verdict(monkeypatch):
-    """FLEET-FIX 12-23 + PR-REVIEW #961: PASS / FAIL / LANDING-FAIL of THIS run (staged database sha, else newer than the start) free rec/<name>; every other verdict,
-    a record without a verdict and a stale record (other database sha, or older than the start) keep it"""
+def test_finish_lists_the_staged_database_only_after_this_runs_whitelisted_verdict_and_never_removes_it(monkeypatch):
+    """FLEET-FIX 12-23 + PR-REVIEW #961: PASS / FAIL / LANDING-FAIL of THIS run (staged database sha, else newer than the start) list the database in rec/<name>
+    (12-25: it is never removed); every other verdict, a record without a verdict and a stale record (other database sha, or older than the start) do not list it"""
     monkeypatch.setattr(Q, "note_tried", lambda *a, **k: None)
     sha = UNIT["odb_sha"]
     rows = [({"verdict": "PASS", "odb_sha256": sha}, None, True), ({"verdict": "FAIL", "odb_sha256": sha}, None, True),
@@ -243,6 +243,62 @@ def test_finish_removes_the_unpacked_rec_only_after_this_runs_whitelisted_verdic
         monkeypatch.setattr(Q, "read_record", lambda name, r=rec: r)
         monkeypatch.setattr(Q, "sh", fake_sh)
         assert Q.finish(UNIT, [], NAME, False, (mt or (0, 90.0))[1]) == rec
-        removed = [c for c in cmds if "rm -rf" in c and "/rec/" in c]
-        assert bool(removed) == gone, (rec, mt, cmds)
+        listed = [c for c in cmds if Q.KEPT_LIST in c and "/rec/" in c]
+        assert bool(listed) == gone, (rec, mt, cmds)
+        assert not [c for c in cmds if ("rm " in c or "rmtree" in c) and "/rec/" in c], cmds
         assert not [c for c in cmds if "out/drc" in c and "rm" in c]                      # the record itself stays
+
+
+
+OLD_REMOVAL = "rm -rf %s/rec/%s"             # the line finish() ran until 12-25
+
+
+def _staged(monkeypatch, tmp_path, exact_db):
+    """real files and a real shell on `HOST`; -> the staged database"""
+    import subprocess as sp
+    monkeypatch.setattr(Q, "WORK", str(tmp_path))
+    monkeypatch.setattr(Q, "note_tried", lambda *a, **k: None)
+    monkeypatch.setattr(Q, "read_record", lambda name: {"verdict": "PASS", "odb_sha256": UNIT["odb_sha"]})
+    monkeypatch.setattr(Q, "sh", lambda host, cmd, stdin=None, timeout=900: sp.run(["bash", "-c", cmd], capture_output=True, text=True, check=True).stdout)
+    db = tmp_path / "rec" / NAME / "6_final.odb"
+    ex = tmp_path / "core-exact" / NAME / "m1__aaaaaaaa" / ("6_final.odb" if exact_db else "exact.lef")
+    for f in (db, ex, tmp_path / "core-run" / NAME / "link"):
+        f.parent.mkdir(parents=True)
+        f.write_text("database of " + f.parent.name)
+    return db, ex
+
+
+def test_a_passed_run_leaves_its_database_and_lists_path_size_and_sha(monkeypatch, tmp_path):
+    import hashlib
+    db, ex = _staged(monkeypatch, tmp_path, exact_db=True)
+    Q.finish(UNIT, [], NAME, True)
+    rows = [r.split("\t") for r in (tmp_path / Q.KEPT_LIST).read_text().splitlines()]
+    assert db.exists() and ex.exists()
+    assert sorted(r[1:] for r in rows) == sorted([NAME, str(f), str(f.stat().st_size), hashlib.sha256(f.read_bytes()).hexdigest()] for f in (db, ex))
+    assert not (tmp_path / "core-run" / NAME).exists()                       # links only: still removed
+
+
+def test_exact_copies_without_a_database_are_still_removed(monkeypatch, tmp_path):
+    db, ex = _staged(monkeypatch, tmp_path, exact_db=False)
+    Q.finish(UNIT, [], NAME, True)
+    assert db.exists() and not ex.exists()
+
+
+def test_a_failed_listing_removes_nothing(monkeypatch, tmp_path):
+    db, ex = _staged(monkeypatch, tmp_path, exact_db=False)
+    good = Q.sh
+    def bad(host, cmd, stdin=None, timeout=900):
+        if Q.KEPT_LIST in cmd:
+            raise Q.subprocess.CalledProcessError(1, cmd)
+        return good(host, cmd, stdin, timeout)
+    monkeypatch.setattr(Q, "sh", bad)
+    Q.finish(UNIT, [], NAME, True)
+    assert db.exists() and ex.exists()
+
+
+def test_red_control_the_old_removal_is_seen(monkeypatch, tmp_path):
+    """the harness really runs the commands: with the old line in keep_staged's place the database is gone"""
+    db, _ = _staged(monkeypatch, tmp_path, exact_db=True)
+    monkeypatch.setattr(Q, "keep_staged", lambda path, name: Q.sh(Q.HOST, OLD_REMOVAL % (Q.WORK, name)) and None)
+    Q.finish(UNIT, [], NAME, True)
+    assert not db.exists()
