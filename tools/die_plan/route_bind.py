@@ -78,6 +78,7 @@ import route_geom as G  # noqa: E402
 import route_prehook as RP  # noqa: E402
 import route_bind_need as RBN  # noqa: E402
 import route_rule as RULE  # noqa: E402
+import wire_form  # noqa: E402
 
 SCHEMA = RULE.SCHEMA
 RECEIPT = "route_binding.json"
@@ -91,10 +92,10 @@ VERIFIED = RULE.VERIFIED
 UNBOUND = "route DRC record not bound to the final database"
 LOG_HASH = re.compile(r"^5_2_route\s+\.odb\s+\S+\s+\S+\s+([0-9a-f]{20})\s*$", re.M)
 LOG_TAIL = 65536
-DIGEST_FILES = ("route_digest.py", "route_geom.py")
+DIGEST_FILES = ("route_digest.py", "route_geom.py", "wire_form.py")
 # GB to admit each session with, by 6_final.odb size: the table and need_gb() live in route_bind_need.py (shared with ot-run's ot_mem_guard, 12-23).
 NEED = RBN.NEED
-TOOL_FILES = ("route_bind.py", "route_digest.py", "route_geom.py", "route_rule.py")      # an iteration-0 result is re-used only by the same code
+TOOL_FILES = ("route_bind.py", "route_digest.py", "route_geom.py", "route_rule.py", "wire_form.py")      # an iteration-0 result is re-used only by the same code
 # highest layer any signal wire of the database uses (DEF NETS section), at least M3: the router iteration's top layer
 TOP_AWK = ('/^NETS /{f=1} /^END NETS/{f=0} f{for(i=1;i<NF;i++)if(($i=="ROUTED"||$i=="NEW")&&$(i+1)~/^M[0-9]+$/)'
            '{n=substr($(i+1),2)+0;if(n>m)m=n}} END{if(m<3)m=3;print m}')
@@ -793,13 +794,23 @@ class Session:
         return rpt.read_text(errors="replace"), int(a[-1]) if a else None
 
 
+def misread_wires(d):
+    """why the router's DRC gives no provable count for a database of this digest (wire_form.py), else "".  Both sides: in a check-only run the
+    database that was given is the seed side, the final side is the router's own copy"""
+    for side in ("final", "seed"):
+        w = (d.get("wire_form") or {}).get(side)
+        if w and any(w["nets"].values()):
+            return wire_form.text(w)
+    return ""
+
+
 def hidden_metal(d):
     """why a digest's final database cannot be judged at all, else """""
     u = d.get("unserialised") or {}
     if u.get("n"):
         return ("the final database holds %d wires of the wrong kind for their net (special-wire shapes on nets not flagged special, or "
                 "a regular wire on a special net; first %s): metal that neither the router nor its check sees" % (u["n"], (u.get("first") or [""])[0]))
-    return ""
+    return misread_wires(d)
 
 
 def exempt(marker, info, special, any_layer=False):
@@ -1203,6 +1214,8 @@ def check_only(odb, image, docker="sudo docker", runner=run_logged, work=None, t
         # the copy is geometrically the original (as iter0() accepts a zero count)
         d = s.digest(odb, after, sha256(odb), opens="always", tag="check_digest", metal=True)
         o = d.get("opens") or {}
+        if misread_wires(d):
+            raise Refused("wire-form", misread_wires(d))
         if hidden_metal(d):                                   # the same rules as iter0() / bind: metal the check does not see
             raise ValueError("%s: field unserialised: %s" % (odb, hidden_metal(d)))
         if not d.get("equal"):
@@ -1305,7 +1318,7 @@ def edit_known(b, base, kit):
 # ---- the binding -----------------------------------------------------------------------------------------------------
 def _digest_summary(d):
     return {k: d.get(k) for k in ("seed_digest", "final_digest", "equal", "added_fillers", "rejected", "rejected_why", "difference",
-                                  "halo", "opens", "seed_cached", "metal_only", "unserialised", "untapered")}
+                                  "halo", "opens", "seed_cached", "metal_only", "unserialised", "untapered", "wire_form")}
 
 
 def bind(odb, base, kit, report_drc, report_source, out, image, docker="sudo docker", runner=run_logged, consumed_sha=None,
@@ -1557,7 +1570,7 @@ def keep_routed(src_base, dst_base, kit=None):
 def run_check(a):
     """route_bind.py check: `ROUTE_BIND OK sha <12> drc <n> obstructions <n> design <n>` and exit 0, or one
     `ROUTE_BIND REFUSED <code> <odb sha12> <text>` line on stdout and exit 3 (2 stays usage, 1 an unexpected error).
-    Codes: obstructions, base-sha-mismatch, base-missing, oom, router-rewired, router-failed."""
+    Codes: obstructions, base-sha-mismatch, base-missing, oom, router-rewired, router-failed, wire-form (the count is not provable, no defect)."""
     try:
         sha = sha256(Path(a.odb))
     except OSError:

@@ -14,6 +14,10 @@ read from a DEF written by the same session) and split into
 
 COUNT RULE (COORD 12-08): router DRC 0 bound to this database by sha256 AND 0 real candidates (count_rule()); the numbers are recorded.
 
+WIRE FORM (12-25, always on): before check_drc, wire_form.py lists the nets that check_drc would read on another layer than the database holds (see there).
+One such net and the run stops as NOT PROVABLE (exit 2, nets and layers named): any count, 0 included, would be about other metal.  The nets have to be
+written again piece by piece; the block needs no rebuild.
+
   drc_truth.py --odb X.odb [--image IMG] [--threads 8] [--mem 32] [--out result.json]
 
 LOAD-BOX PASSES (QC-DRC-CLASS + SEAM-REVIEW 12-22), DEFAULT OFF, one switch: OT_DRC_TRUTH_LOAD_BOX=1.
@@ -77,6 +81,10 @@ LB_ALLGRID_RULES = ("Min Step",)      # seen by one grid only and away from its 
 
 class LoadBoxStop(ValueError):
     """a marker reported with full context is missing in another pass: hidden or non-deterministic violation, never count"""
+
+
+class WireFormStop(ValueError):
+    """the router's DRC would misread wires of this database: no count from it is provable"""
 
 
 def load_box_enabled(flag=None):
@@ -657,6 +665,15 @@ def run(odb, image="openroad/orfs:asap7lock-ot6", threads=8, mem=32, docker=("do
         base = list(docker) + ["run", "--rm", "--network", "none", "--memory", "%sg" % container_mem_gb(par, mem)] + user
         mounts = ["-v", "%s:/d:ro" % odb.parent, "-v", "%s:/w" % d]
         timeout = timeout or TIMEOUT_S
+        import wire_form
+        (d / "wire_form.py").write_text((HERE / "wire_form.py").read_text())
+        subprocess.check_call(base + mounts + ["-e", "ODB=/d/%s" % odb.name, "-e", "OUT=/w/wire_form.json", image, OR, "-python", "-no_init", "-exit", "/w/wire_form.py"],
+                              stdout=subprocess.DEVNULL, timeout=timeout)
+        form = json.loads((d / "wire_form.json").read_text())
+        if set(form["nets"]) != set(wire_form.KINDS):
+            raise ValueError("wire form scan gave no result")
+        if any(form["nets"].values()):
+            raise WireFormStop(wire_form.text(form))
         if lb:
             with open(d / "check.log", "w") as log:
                 subprocess.check_call(base + mounts + [image, OR, "-threads", str(threads), "-no_init", "-exit", "/w/c.tcl"], stdout=log, stderr=subprocess.STDOUT, timeout=timeout)
@@ -730,6 +747,7 @@ def run(odb, image="openroad/orfs:asap7lock-ot6", threads=8, mem=32, docker=("do
         if res["load_box"]["passes"] and shapes:
             res["load_box"]["passes"][0].update(shape_layers=len(shapes), shapes=sum(n for _, n in shapes))
     res.update(schema=SCHEMA, odb_sha256=sha, tool_sha256=hashlib.sha256((HERE / "drc_truth.py").read_bytes()).hexdigest(),
+               wire_form=dict(wires=form["wires"], nets=form["nets"], tool_sha256=hashlib.sha256((HERE / "wire_form.py").read_bytes()).hexdigest()),
                geo_sha256=hashlib.sha256((HERE / "drc_truth_geo.py").read_bytes() + (HERE / "drc_truth_def.py").read_bytes()).hexdigest())
     return res
 
@@ -749,6 +767,9 @@ def main(argv=None):
     if load_box_enabled():
         try:
             r = run(a.odb, a.image, a.threads, a.mem, tuple(a.docker.split()), work=a.work, parallel_shifts=par)
+        except WireFormStop as exc:
+            print("DRC_TRUTH %s" % exc)
+            return 2
         except LoadBoxStop as exc:
             print("DRC_TRUTH STOP %s" % exc)
             return 2
@@ -759,7 +780,11 @@ def main(argv=None):
             print("DRC_TRUTH FAILED %s: %s%s" % (type(exc).__name__, step, str(exc)[-300:] if step else str(exc)[:300]))
             return 3
     else:
-        r = run(a.odb, a.image, a.threads, a.mem, tuple(a.docker.split()), work=a.work, parallel_shifts=par)
+        try:
+            r = run(a.odb, a.image, a.threads, a.mem, tuple(a.docker.split()), work=a.work, parallel_shifts=par)
+        except WireFormStop as exc:
+            print("DRC_TRUTH %s" % exc)
+            return 2
     if a.out:
         Path(a.out).write_text(json.dumps(r, indent=1) + "\n")
     print("DRC_TRUTH markers %d class_a %d class_b %d %sreal %d odb %s" % (r["report_markers"], r["class_a"], r["class_b"],

@@ -9,6 +9,17 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import drc_truth as T  # noqa: E402
 
 
+def form_step(cmd, nets=None):
+    """the wire form scan of a faked docker: writes its result (default: no such wire) and says whether cmd was that step"""
+    if not any(str(x).endswith("/wire_form.py") for x in cmd):
+        return False
+    scratch = Path(next(x[:-3] for x in cmd if str(x).endswith(":/w")))
+    nets = dict(dict.fromkeys(("wrong_layer", "unread_patch"), 0), **(nets or {}))
+    first = [dict(net="n1", findings=1, kind=k, after_via="VIA67", layer="M6", read_as="M7" if k == "wrong_layer" else None, at=[1, 2]) for k, n in nets.items() if n]
+    (scratch / "wire_form.json").write_text(json.dumps(dict(wires=3, nets=nets, first=first)))
+    return True
+
+
 def mk(rule, box, layer, srcs, near):
     return dict(rule=rule, box=box, layer=layer, srcs=srcs, near=[dict(box=b, kind="wire", owner=o) for b, o in near])
 
@@ -240,6 +251,8 @@ def test_stage1_truth_uses_writable_record_scratch_and_cleans_up(tmp_path, monke
     calls = []
 
     def docker(cmd, **kw):
+        if form_step(cmd):
+            return
         assert f"{odb.parent}:/d:ro" in cmd
         scratch = Path(next(s[:-3] for s in cmd if s.endswith(":/w")))
         calls.append(scratch)
@@ -258,6 +271,8 @@ def test_stage1_truth_uses_writable_record_scratch_and_cleans_up(tmp_path, monke
     assert len(calls) == 1 and not calls[0].exists()
 
     def failed(cmd, **kw):
+        if form_step(cmd):
+            return
         docker(cmd, **kw)
         raise PermissionError("fixture: cannot write geometry")
 
@@ -652,6 +667,8 @@ def test_fresh_truth_cannot_drop_or_unprofile_m4_marker(tmp_path, monkeypatch, b
     m = mk("Metal Spacing", B_MARK, "M4", ["net:n1", "net:n2"], B_NEAR)
 
     def docker(cmd, **kwargs):
+        if form_step(cmd):
+            return
         scratch = Path(next(s[:-3] for s in cmd if s.endswith(":/w")))
         if "-python" in cmd:
             (scratch / "geo.json").write_text(json.dumps([] if bad else [m]))
@@ -925,6 +942,8 @@ SHAPES = "[INFO DRT-0033] M4 shape region query size = 746278.\n[INFO DRT-0033] 
 def _fake_docker(tmp_path, reports, geo, calls, shapes=None, grids=None):
     """reports: {'c': text of pass 1, 'lb_<x0>_<y0>': text of a moved pass}; the log of every check names its grid"""
     def docker(cmd, **kwargs):
+        if form_step(cmd):
+            return
         scratch = Path(next(s[:-3] for s in cmd if s.endswith(":/w")))
         calls.append(cmd)
         if "-python" in cmd and any(s.endswith("drc_truth_geo.py") for s in cmd):
@@ -1016,6 +1035,8 @@ def test_switch_on_exit_2_on_a_hidden_marker_and_3_on_a_failed_pass(tmp_path, mo
     assert T.main(["--odb", str(odb)]) == 2
 
     def broken(cmd, **kwargs):
+        if form_step(cmd):
+            return
         if any(s.startswith("OUT=") for s in cmd):
             raise T.subprocess.CalledProcessError(137, cmd)
         return _fake_docker(tmp_path, {"c": LB_RPT}, LB_GEO, [])(cmd, **kwargs)
@@ -1032,6 +1053,8 @@ def test_switch_on_third_pass_decides_and_an_undecided_marker_stays_real(tmp_pat
     seen = []
 
     def docker(cmd, **kwargs):
+        if form_step(cmd):
+            return
         scratch = Path(next(s[:-3] for s in cmd if s.endswith(":/w")))
         seen.append(sorted(p.name for p in scratch.glob("lb_*.odb")))                              # private copies alive when the next step starts
         return _fake_docker(tmp_path, {"c": case[0], "lb_1995_1995": FILL_RPT2, "lb_997_997": FILL_RPT3}, case[1], [])(cmd, **kwargs)
@@ -1108,6 +1131,8 @@ def test_a_database_that_changes_during_the_run_fails(tmp_path, monkeypatch):
     inner = T.subprocess.check_call
 
     def docker(cmd, **kwargs):
+        if form_step(cmd):
+            return
         inner(cmd, **kwargs)
         if cmd[-1].endswith("lb_1995_1995.tcl"):
             odb.write_bytes(b"changed")
@@ -1144,6 +1169,8 @@ def test_failed_line_names_step_and_status_and_summary_prints_class_l(tmp_path, 
     assert "class_l 1 real 0" in capsys.readouterr().out
 
     def broken(cmd, **kwargs):
+        if form_step(cmd):
+            return
         if cmd[-1].endswith("lb_1995_1995.tcl"):
             raise T.subprocess.CalledProcessError(137, cmd)
         return _fake_docker(tmp_path, {"c": LB_RPT}, LB_GEO, [])(cmd, **kwargs)
@@ -1212,6 +1239,8 @@ def test_zero_markers_record_pass_1_with_grid_and_shapes_else_no_pass(tmp_path, 
     p0 = T.run(odb)["load_box"]["passes"][0]
     assert p0["origin"] == [0, 0] and "shape_layers" not in p0 and "shapes" not in p0      # no DRT-0033 lines -> pass 1 still recorded by its grid, without shape counts
     def nogrid(cmd, **kw):
+        if form_step(cmd):
+            return
         _fake_docker(tmp_path, {"c": ""}, [], [])(cmd, **kw)
         if kw.get("stdout") not in (None, T.subprocess.DEVNULL):
             kw["stdout"].truncate(0)
@@ -1235,6 +1264,8 @@ def _par_docker(tmp_path, calls, reports=None, barrier=None, fail=None, slow=Non
     seen = []
 
     def docker(cmd, **kw):
+        if form_step(cmd):
+            return
         if mems is not None:
             mems.append(cmd[cmd.index("--memory") + 1])
         name = Path(cmd[-1]).stem
@@ -1531,3 +1562,46 @@ def test_classd_minstep_in_one_grid_becomes_an_undecided_row_that_blocks_clean(t
     with pytest.raises(T.LoadBoxStop):
         T.run(odb)
     assert T.main(["--odb", str(odb)]) == 2
+
+
+# ---- wire form (12-25): wires that the router's DRC reads on another layer than the database holds ------------------------------------------
+def _form_docker(cmds, nets=None, result=None):
+    def docker(cmd, **kw):
+        cmds.append(cmd)
+        if form_step(cmd, nets):
+            if result is not None:
+                (Path(next(x[:-3] for x in cmd if str(x).endswith(":/w"))) / "wire_form.json").write_text(result)
+            return
+        scratch = Path(next(x[:-3] for x in cmd if str(x).endswith(":/w")))
+        (scratch / "c.rpt").write_text("")
+    return docker
+
+
+@pytest.mark.parametrize("load_box", ["", "1"])
+@pytest.mark.parametrize("kind,words", [("wrong_layer", "n1 after VIA67 on M6 read as M7"), ("unread_patch", "n1 after VIA67 on M6 patch not read")])
+def test_misread_wire_stops_before_the_drc_and_names_net_and_layer(tmp_path, monkeypatch, capsys, load_box, kind, words):
+    odb, cmds = tmp_path / "x.odb", []
+    odb.write_bytes(b"db")
+    monkeypatch.setenv(T.LOAD_BOX_ENV, load_box)
+    monkeypatch.setattr(T.subprocess, "check_call", _form_docker(cmds, {kind: 1}))
+    assert T.main(["--odb", str(odb), "--out", str(tmp_path / "r.json")]) == 2
+    out = capsys.readouterr().out
+    assert "NOT PROVABLE" in out and words in out and "no rebuild" in out
+    assert len(cmds) == 1 and not (tmp_path / "r.json").exists()          # check_drc did not run, no count was written
+
+
+@pytest.mark.parametrize("result", ["{}", '{"nets": {"wrong_layer": 0}, "wires": 1, "first": []}', ""])
+def test_a_scan_without_a_whole_result_gives_no_count(tmp_path, monkeypatch, result):
+    odb = tmp_path / "x.odb"
+    odb.write_bytes(b"db")
+    monkeypatch.setattr(T.subprocess, "check_call", _form_docker([], result=result))
+    with pytest.raises((ValueError, KeyError)):
+        T.run(odb)
+
+
+def test_clean_scan_is_recorded_in_the_result(tmp_path, monkeypatch):
+    odb = tmp_path / "x.odb"
+    odb.write_bytes(b"db")
+    monkeypatch.setattr(T.subprocess, "check_call", _form_docker([]))
+    r = T.run(odb)
+    assert r["real_candidates"] == 0 and r["wire_form"]["nets"] == {"wrong_layer": 0, "unread_patch": 0} and r["wire_form"]["wires"] == 3
