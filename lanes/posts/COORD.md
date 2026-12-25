@@ -11384,3 +11384,4 @@
 - 2026-12-25 08:56 PST FLEET fleet-watch ALERT epyc10: MEM<100GB. MemAvailable 55 GB of 1007, scratch2 free 131 GB, load 144.89 (hw threads 96), job threads ?/?. Redirect the next launches.
 - 2026-12-25 09:00 PST FLEET epyc14 scratch2 free 81 GB (< 150): fleet floor alarm
 - 2026-12-25 09:01 PST FLEET die-memwatch: epyc10 MemAvailable 4% (48 GB) with running die-class unit(s) [ot-heavy-exit oth-ubuntu-2562597-1798214725;ot-heavy-exit oth-ubuntu-2932194-1798215339;]; largest resident containers: dpkit-kv3_sys_c-2471716 60.97GiB;otc-3712017-25128 53.91GiB;otc-3423167-25258 56.25GiB;otc-3393900-300 64.49GiB;otc-3373985-12225 59.37GiB; (earlyoom fires at 3%; die units run at oom_score_adj -999; pausing frees nothing: a stop with owner OK is the only real relief)
+- 2026-12-25 09:05 PST FLEET epyc13 dirty 0 GB (> 20), D-state procs 70, IO pressure full avg10=16.44
