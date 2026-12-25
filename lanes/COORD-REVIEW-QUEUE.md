@@ -106771,3 +106771,4 @@ intel3: ok
   - epyc7 pid 2168093 466 h lane CODEX-AC (last post 430 h ago): bash watch_sta.sh epyc7
   - epyc7 pid 2168104 466 h lane CODEX-AC (last post 430 h ago): bash watch_sta.sh epyc7
   - epyc9 pid 1849711 466 h lane CODEX-AC (last post 430 h ago): bash watch_sta.sh epyc9
+- 2026-12-24 23:18 PST DISK-CANARY ALERT (FLEET-FIX, epyc7 watch): epyc13 256 MB dsync median of three samples = 90.487823144 s (samples 88.321619760,90.487823144,170.485996960, io PSI avg10/avg60 34.00 28.38) at 07:12Z (limit 20 s): big starts wait on epyc13 until it is under 20 s; no job stopped.
