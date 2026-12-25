@@ -107568,3 +107568,4 @@ intel3: ot-disk-autoprune.service
 - 2026-12-25 01:51 PST DISK-RATE epyc7 /srv/opentallas-scratch: free 133 GB, falling 18 GB/h, floor 50 GB in 4.8 h (state 1, was 0) LSOF+L1 holders: none (>=10 MB) on /srv/opentallas-scratch TOP-WRITERS on epyc7: none found (cron disk_rate.py; read-only)
 - OPS-LANE 01:51 PST trend: intel3 scratch2 99914 MB.
 - OPS-LANE 01:52 PST trend: epyc10 scratch2 258914 MB (floor 50 GB), epyc14 scratch2 342103 MB (floor 150 GB).
+- 2026-12-25 01:53 PST DIED [DIE-HEAD-QC] ot-run otrun-loved-redfish-1491197 on loved-redfish: rc=80 after 10 s, ended 09:53:11 env=wave+0, log /srv/opentallas-scratch3/claude/DIE-HEAD-QC/holdm/ts_hd_spn.log, cmd: --mem 24 --threads 1 --hosts epyc7 --dir /srv/opentallas-scratch3/claude/DIE-HEAD-QC/holdm -- bash tapsens.sh hd_spn /srv/opentallas-scratch | class=NOT-RUN cause=NOT-RUN WILL NOT START: --dir /srv/opentallas-scratch3/claude/DIE-HEAD-QC/holdm on the root disk below its flo
