@@ -9154,3 +9154,4 @@ t	kit	die	type	stage	trigger	value	render	owner
 1798162209	/srv/opentallas-scratch2/claude/QC-KRUN-2/k49/out/m	?	m	deck_pin	SILENT	log silent 2.2 h (> 1 h)	no-odb-yet	QC-KRUN-2
 1798162209	/srv/opentallas-scratch2/claude/KV-PV-REBUILD/pvkit_1224/kv3_pv_v12/c5_v12_pvwd/gen/kv3_pv_v12	?	kv3_pv_v12	4_1_cts	CTS	CTS stage 2.1 h (> 2 h)	render-skipped: MemAvailable 136 GB < 150 GB	KV-PV-REBUILD
 1798162209	/srv/opentallas-scratch2/claude/KV-PV-REBUILD/pvkit_1224/kv3_pv_v3n/c5_v3n_pvwd/gen/kv3_pv_v3n	?	kv3_pv_v3n	4_1_cts	CTS	CTS stage 2.1 h (> 2 h)	render-skipped: MemAvailable 136 GB < 150 GB	KV-PV-REBUILD
+1798162334	/srv/opentallas-scratch2/claude/KV-PV-REBUILD/v7e_pv_1224/c5_v7e_v23x/gen/kv3_pv_v7e	?	kv3_pv_v7e	PLACE-GP	STA-WNS	quick setup STA WNS -3582.8 ps (< -150), TNS -465823, 310 endpoints below -150, T 833 ps	epyc7:/srv/opentallas-scratch2/claude/KV-PV-REBUILD/v7e_pv_1224/c5_v7e_v23x/gen/kv3_pv_v7e/vis_review/place-gp-1224-1700PST	KV-PV-REBUILD
