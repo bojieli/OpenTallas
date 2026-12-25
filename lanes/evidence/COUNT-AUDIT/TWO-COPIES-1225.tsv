@@ -1,0 +1,3 @@
+# COUNT 12-25: counted dbs without an archive index row (COORD: allowed while agidock is full). copyN_check OK = sha256 of the unpacked file read back by COUNT on that host. ARCHIVE OWED.
+# odb_sha256	unit	copy1_check	copy2_check	copy1	copy2	record	read_back
+a1d45d7cb3e9835cb10a9ba31e2c692de04d4b30ea706dea8a3ad24d594bbd4f	kv3_head_eighth_e6	OK	OK	intel2:/srv/opentallas-scratch2/claude/HEAD-DRC-FIX/trim4/kv3_head_eighth_e6-3cae5d9d05c7/out/new.odb	epyc14:/srv/opentallas-scratch2/claude/HEAD-DRC-FIX/trimmed_copies/kv3_head_eighth_e6-3cae5d9d05c7-a1d45d7cb3e9.odb.zst	evidence/KV-SIGN/kv3_head_eighth_e6/a1d45d7c.signoff.json 87b2fa41d431	2026-12-25 00:28 PST
