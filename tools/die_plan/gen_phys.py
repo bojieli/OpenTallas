@@ -9445,6 +9445,47 @@ def install_rowless_block(kd, tn, t):
     return tuple(out)
 
 
+REG_CHAIN_EVEN_KEYS = {"hop_um": ("OT_RSP_HOP_UM", 200.0), "fill": ("OT_RSP_FILL", 0.45), "bad_um": ("OT_RSP_BAD_UM", 405.0)}
+
+
+def reg_chain_even_cfg(t):
+    """REG-CHAIN-EVEN 12-25 (plan type key reg_chain_even {hop_um, fill, bad_um, report_only}, {} = defaults; absent = off): settings or None."""
+    r = (t or {}).get("reg_chain_even")
+    if r is None:
+        return None
+    if not isinstance(r, dict):
+        raise ValueError("reg_chain_even must be an object {hop_um, fill, bad_um, report_only}")
+    unknown = sorted(set(r) - set(REG_CHAIN_EVEN_KEYS) - {"report_only"})
+    if unknown:
+        raise ValueError(f"reg_chain_even: unknown key(s) {unknown}")
+    cfg = {k: float(r.get(k, d)) for k, (_, d) in REG_CHAIN_EVEN_KEYS.items()}
+    if not (cfg["hop_um"] > 0 and cfg["bad_um"] > 0 and 0 < cfg["fill"] <= 1):
+        raise ValueError(f"reg_chain_even: hop_um and bad_um must be > 0 and fill in (0, 1], got {cfg}")
+    cfg["report_only"] = bool(r.get("report_only", False))
+    return cfg
+
+
+def install_reg_chain_even(kd, tn, t):
+    """REG-CHAIN-EVEN 12-25 (KVLEAF): spread pure register chains evenly between their ends after global placement (reg_chain_even.tcl).  The wrapper
+    reg_chain_even_chain.tcl sources the kit's LAST PRE_RESIZE_TCL hook first, so no other hook is replaced, and is itself chained by norepair.tcl.
+    Key absent: nothing written (byte-identical kit).  -> 'reg_chain_even_chain.tcl' or None."""
+    cfg = reg_chain_even_cfg(t)
+    if cfg is None:
+        return None
+    kd = Path(kd)
+    cfgp = kd / "config.mk"
+    text = cfgp.read_text()
+    base = _last_hook(text.splitlines(), "PRE_RESIZE_TCL")
+    shutil.copyfile(Path(__file__).with_name("reg_chain_even.tcl"), kd / "reg_chain_even.tcl")
+    env = "".join(f"set ::env({REG_CHAIN_EVEN_KEYS[k][0]}) {cfg[k]:.6g}\n" for k in REG_CHAIN_EVEN_KEYS)
+    (kd / "reg_chain_even_chain.tcl").write_text((f"source {base}\n" if base else "") + env + f"set ::env(OT_RELAY_SPREAD) {0 if cfg['report_only'] else 1}\n"
+                                               "source /work/reg_chain_even.tcl\n")
+    cfgp.write_text(text + ("" if text.endswith("\n") or not text else "\n")
+                    + "# REG-CHAIN-EVEN 12-25 (plan partition_types.<type>.reg_chain_even): even register chains after global place; chains the kit's own hook\n"
+                    "override export PRE_RESIZE_TCL = /work/reg_chain_even_chain.tcl\n")
+    return "reg_chain_even_chain.tcl"
+
+
 def repair_mode_of(t):
     """REPAIR-MODE 12-23: the plan type key repair_mode ('none' | 'stage1' | absent)."""
     v = (t or {}).get("repair_mode")
@@ -11809,6 +11850,7 @@ puts "OT_CLAND preserved $cland_refirm legally packed cells FIRM through DPL"
     install_pad_keepout(kd, tn, t)    # PAD-KEEPOUT 12-13: plan key pad_keepout, any type; key absent = off (S81-LEAF-OVF 12-17)
     install_place_blockages(kd, tn, t)   # PLACE-BLOCKAGE 12-23: plan key place_blockages; key absent = nothing written
     install_rowless_block(kd, tn, t)     # ROWLESS 12-24: plan key rowless_block; key absent = nothing written
+    install_reg_chain_even(kd, tn, t)      # REG-CHAIN-EVEN 12-25: plan key reg_chain_even; key absent = nothing written
     install_repair_mode(kd, tn, t)       # REPAIR-MODE 12-23: plan key repair_mode 'stage1' = no 3_4 / 5_1 repair (nr_patch.sh); absent / 'none' = nothing
     write_partition_freeze(P, tn, kd, planned_pins, private_clock_mesh=private_clock_info)
     if os.environ.get("OT_HOOK_MANIFEST", "0").strip() == "1":   # GENBUG-4 opt-in: hooks.manifest (kits stay byte-equal without it)
