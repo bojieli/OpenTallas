@@ -5,7 +5,9 @@
  "cells": [{"inst": "u_d5_bump_fwd_epoch_o", "cell": "ot_pair_strobe_rx"}, ...],
  "ckrst": {"inst": "u_kv_ckrst", "flush": 512},
  "boot_hold": {"inst": "u_pair_boot_hold", "link": "u_d2d_kv", "rst_n": "i_host_link_rst_n_q[0]", "rom_rst_n": "i_host_die_rst_n_q[0]"},
- "start_out": {"inst": "u_qc_start", "face": "u_sys_face"}}
+ "start_out": {"inst": "u_qc_start", "face": "u_sys_face"},
+ "rom_out": {"inst": "u_pair_rom_out", "rom_rst_n": "i_host_die_rst_n_q[0]", "fwd_epoch": "d5_d2d_kv_fwd_epoch[0]",
+             "fwd_lrst_n": "d5_d2d_kv_fwd_link_rst_n[0]"}}
 
 cells   an emitted delay `ot_dp_dly #(.W(w), .D(d)) <inst> (...)` becomes `<cell> #(.W(w), .D(d)) <inst> (...)`: same ports, same
         depth, same instance name (rtl/qwen_split/ot_pair_ctl_cdc.sv).  A row that matches no such delay is an error, never a no-op.
@@ -15,6 +17,10 @@ boot_hold  (KV die) one ot_pair_boot_hold (rtl/qwen_split/ot_pair_boot_hold.sv) 
         epoch strobe waits until the ROM die has left reset.  rst_n / rom_rst_n name signals of the bound text.
 start_out  (ROM die) one ot_qc_start_out (rtl/qwen_split/ot_qc_start_out.sv): the face's boot_ok_o becomes the registered output
         qc_start_o, the die-wide START.  The row and the type's pad qc_start_o belong together; one without the other stops the bind.
+rom_out    (KV die) one ot_pair_rom_out (rtl/qwen_split/ot_pair_rom_out.sv): the four levels the ROM die needs beside the UCIe macro
+        become outputs, and the package's die reset comes in once more beside them (bump_die_rst_n_i, no path across the die).
+        fwd_epoch must come from an ot_pair_strobe_tx row of the same type.  Optional "ck": the clock pin that leaves (default clk),
+        "stages": edges from rom_rst_n to its pad.  The row and the type's five pads belong together.
 Only legal together with OT_PAIR_ELASTIC on both dies (the synchronised strobe lands on one of two edges): check_store() stops the
 bind when the define is missing on the type or in the as-built manifest, and when the landing store's depth differs between the plan
 row (elastic_depth), the RTL as the bind elaborates it, and the two tools that judge the link.
@@ -26,6 +32,9 @@ from pathlib import Path
 CELLS = ("ot_pair_strobe_tx", "ot_pair_strobe_rx", "ot_pair_rst_rx")
 MIN_D = {"ot_pair_strobe_tx": 2, "ot_pair_strobe_rx": 4, "ot_pair_rst_rx": 2}
 CKRST_PORTS = (("input", "bump_kv_ck_pad_i"), ("input", "bump_kv_rst_n_pad_i"), ("output", "kv_ck_root_o"), ("output", "kv_die_rst_n_o"))
+
+ROM_OUT_PORTS = (("input", "bump_die_rst_n_i"), ("output", "bump_rom_ck_o"), ("output", "bump_rom_rst_n_o"),
+                 ("output", "bump_rom_fwd_epoch_o"), ("output", "bump_rom_fwd_lrst_n_o"))
 
 START_PORT, START_OK = ("output", "qc_start_o"), "boot_ok_o"
 
@@ -127,6 +136,9 @@ def apply(text, row):
     so = row.get("start_out")
     if so:
         text = _start_out(text, so)
+    ro = row.get("rom_out")
+    if ro:
+        text = _rom_out(text, ro)
     ck = row.get("ckrst")
     if ck:
         for _, n in CKRST_PORTS:
@@ -148,6 +160,7 @@ def bind_text(text, t, ab, base):
     users = store_users(text, base, ab.get("rtl_roots", ["rtl"]), ab.get("files", []), ab.get("prefer", []))
     check_store(t["pair_cdc"], t.get("verilog_defines"), ab.get("defines"), base, users)
     check_start_pad("this type", t)
+    check_rom_pads("this type", t)
     if t["pair_cdc"].get("start_out"):
         check_face(text, t["pair_cdc"]["start_out"], base, ab.get("rtl_roots", ["rtl"]), ab.get("files", []), ab.get("prefer", []))
     return apply(text, t["pair_cdc"])
@@ -161,6 +174,43 @@ def check_start_pad(who, t):
         raise PairCdcError(f"start_out: {who} has the {'row' if row else 'pad ' + START_PORT[1]} but not the {'pad ' + START_PORT[1] if row else 'row'}")
     if pad and (len(pad) != 1 or pad[0]["dir"] != "out" or pad[0]["width"] != 1):
         raise PairCdcError(f"start_out: {who}: the pad {START_PORT[1]} must be one output of width 1")
+
+
+def check_rom_pads(who, t):
+    """the plan's five pads of rom_out and the row: both or neither"""
+    row, want = bool((t.get("pair_cdc") or {}).get("rom_out")), {n: d for d, n in ROM_OUT_PORTS}
+    pads = [p for p in t.get("pads") or [] if p["name"] in want]
+    if not row and pads:
+        raise PairCdcError(f"rom_out: {who} has the pad(s) {[p['name'] for p in pads]} but not the row")
+    if row and (sorted(p["name"] for p in pads) != sorted(want) or
+                any(p["width"] != 1 or not want[p["name"]].startswith(p["dir"]) for p in pads)):
+        raise PairCdcError(f"rom_out: {who} needs the pads {want}, each once with width 1; it has "
+                           f"{[(p['name'], p['dir'], p['width']) for p in pads]}")
+
+
+def _signal(text, key, name):
+    if not re.search(r"^\s*(?:input\s+|output\s+)?wire\b[^;\n]*\b" + re.escape(name.split("[")[0]) + r"\b", text, re.M):
+        raise PairCdcError(f"rom_out: {key} {name} is no signal of this type")
+
+
+def _rom_out(text, ro):
+    for n in [n for _, n in ROM_OUT_PORTS] + [ro["inst"]]:
+        if re.search(r"\b" + re.escape(n) + r"\b", text):
+            raise PairCdcError(f"rom_out: the name {n} is already used in this type")
+    ck = ro.get("ck", "clk")
+    for k, n in (("ck", ck), ("rom_rst_n", ro["rom_rst_n"]), ("fwd_epoch", ro["fwd_epoch"]), ("fwd_lrst_n", ro["fwd_lrst_n"])):
+        _signal(text, k, n)
+    if not re.search(r"\bot_pair_strobe_tx\b[^;]*\.q\(" + re.escape(ro["fwd_epoch"].split("[")[0]) + r"\)", text):
+        raise PairCdcError(f"rom_out: fwd_epoch {ro['fwd_epoch']} is not the output of an ot_pair_strobe_tx (cells row)")
+    port = re.compile(r"^    input  wire clk\b", re.M)
+    if len(port.findall(text)) != 1 or len(re.findall(r"^endmodule\b", text, re.M)) != 1:
+        raise PairCdcError("rom_out: expected one module with one plain `clk` input")
+    text = port.sub(lambda m: "".join(f"    {port_text(d, n)},\n" for d, n in ROM_OUT_PORTS) + m.group(0), text)
+    call = (f"    (* keep = \"true\" *) ot_pair_rom_out #(.STG({ro.get('stages', 6)})) {ro['inst']} (.clk(clk), .ck_i({ck}), "
+            f".por_n_i(bump_die_rst_n_i), .rom_rst_n_i({ro['rom_rst_n']}), .fwd_epoch_i({ro['fwd_epoch']}), .fwd_lrst_n_i({ro['fwd_lrst_n']}), "
+            ".rom_ck_o(bump_rom_ck_o), .rom_rst_n_o(bump_rom_rst_n_o), .fwd_epoch_o(bump_rom_fwd_epoch_o), "
+            ".fwd_lrst_n_o(bump_rom_fwd_lrst_n_o));\n")
+    return re.sub(r"^endmodule\b", lambda m: call + m.group(0), text, flags=re.M)
 
 
 def _face_pat(face):
@@ -227,7 +277,11 @@ def die_ports(types, members):
         raise PairCdcError(f"ckrst: more than one receiver on the die: {sorted({p for p, _, _ in out})}")
     for p in sorted(members):
         check_start_pad(p, types[p])
+        check_rom_pads(p, types[p])
     so = [(p, *START_PORT) for p in sorted(members) if (types[p].get("pair_cdc") or {}).get("start_out")]
     if len(so) > 1:
         raise PairCdcError(f"start_out: more than one START source on the die: {[p for p, _, _ in so]}")
-    return out + so
+    ro = [p for p in sorted(members) if (types[p].get("pair_cdc") or {}).get("rom_out")]
+    if len(ro) > 1:
+        raise PairCdcError(f"rom_out: more than one source of the ROM die's clock and reset on the die: {ro}")
+    return out + so + [(p, d, n) for p in ro for d, n in ROM_OUT_PORTS]
