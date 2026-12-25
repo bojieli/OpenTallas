@@ -352,12 +352,18 @@ def hdr(typ, ln, tag, spec=0, pos=777, user=USER, end=False, mask=1):
     return w | (pos & ((1 << 21) - 1)) << 459 | (user & 1023) << 449 | (spec & ((1 << 449) - 1))
 
 
-def cfg_spec(wb=WB, stack=ST, owner=None, tag=0, user=USER, allq=False):
+def cfg_spec(wb=WB, stack=ST, owner=None, tag=0, user=USER, allq=False, die_pos=None):
     """Optional source launch identity, disjoint from legacy CFG bits [32:0]; [54] = ALLQ (RTLGAP-SO, dsdv_svc_att
-    -DOT_SVC_ALLQ: allq_r <= q_d[54] on every CFG header)"""
+    -DOT_SVC_ALLQ: allq_r <= q_d[54] on every CFG header).
+    die_pos = the die's position 0 .. 3 (id bits g[5:4]): [57] valid, [56:55] position (dsdv_svc_att -DOT_SVC_DIEPOS).  None = not sent:
+    such a slice raises fault 25 at the first SEL_IDS frame, and a slice without the define takes position 0's rows on every die"""
     if not 0 <= wb < 2**30 or stack not in range(4):
         raise ValueError('CFG window base or stack outside source field')
     spec = wb | (1 << 32) | (stack << 30) | (int(bool(allq)) << 54)
+    if die_pos is not None:
+        if type(die_pos) is not int or die_pos not in range(4):
+            raise ValueError('CFG die position outside 0 .. 3')
+        spec |= (1 << 57) | (die_pos << 55)
     if owner is not None:
         if type(owner) is not int or not 0 <= owner < 2**20:
             raise ValueError('SO source owner must be epoch2/user10/tag8')
@@ -394,9 +400,10 @@ def sliding_window_residency(job):
 
 class Job:
     """the layer's svc attention job, built once per (layer, fixtures, tag, mutant)"""
+    die_pos = None                                   # the die's position 0 .. 3 for the CFG frame; None = not sent
 
     def __init__(self, fx, tag=0, mutant=None, owner_epoch=None, allq=None, timing_profile="legacy_fg3", pio_extra=0,
-                 heads=None, so_input_profile="legacy"):
+                 heads=None, so_input_profile="legacy", die_pos=None):
         if so_input_profile not in ('legacy', 'bridge6'):
             raise ValueError('unknown SO input profile')
         self.so_input_profile = so_input_profile
@@ -418,6 +425,11 @@ class Job:
         self.C, V = C, C.V
         fx = Path(fx)
         self.meta = json.loads((fx / 'meta.json').read_text())
+        # 'rank' = the fixture's tensor rank, no default: rank r is the die that owns the rows with g[5:4] = r (the native owner RTL binds
+        # DIE_ID to RANK, rtl/dsrom_sys/wavefront_parent/native/ot_chip_v41x_die_owner_safe_c8.sv; tools/v41_selection_global_ids.py)
+        self.die_pos = die_pos = self.meta['rank'] if die_pos == 'rank' else die_pos
+        if die_pos is not None and (type(die_pos) is not int or die_pos not in range(4)):
+            raise ValueError(f'die position {die_pos!r}: not 0 .. 3')
         files = json.loads((fx / 'files.json').read_text())
         ops = json.loads((fx / 'ops.json').read_text())
 
@@ -472,7 +484,7 @@ class Job:
             fmt = np.concatenate([fmt, np.ones(len(sel), np.int64)])
             codes_all, sc_all = np.vstack([codes_all, nib]), np.vstack([sc_all, cs])
             self.sel = sel
-            self.held = (((sel >> 4) & 3) == DIE_ID) & (((sel >> 6) & 3) == ST)
+            self.held = (((sel >> 4) & 3) == (DIE_ID if die_pos is None else die_pos)) & (((sel >> 6) & 3) == ST)
         T = len(fmt)
         assert T <= TR
         self.fmt, self.codes_all, self.sc_all = fmt, codes_all, sc_all
@@ -519,7 +531,7 @@ class Job:
         C, T, tag, mut = self.C, self.T, self.tag, self.mutant
         fr = []
         # MUTANT 'allq_off': the ALLQ bit dropped from CFG (only quarter ST drains; the bench expects all 512 dims)
-        fr.append(('CFG', [hdr(12, 0, tag, spec=cfg_spec(owner=self.owner, tag=tag,
+        fr.append(('CFG', [hdr(12, 0, tag, spec=cfg_spec(owner=self.owner, tag=tag, die_pos=self.die_pos,
                                                          allq=self.allq and mut != 'allq_off'))]))
         ow = []
         pos = self.pos - 1 if mut == 'slot' else self.pos             # MUTANT 'slot': wrong OWN_ROW pos field
@@ -594,7 +606,7 @@ class Job:
         C, T, tag, mut = self.C, self.T, self.tag, self.mutant
         fr = []
         self.fpass = {}
-        fr.append(('CFG', [hdr(12, 0, tag, spec=cfg_spec(owner=self.owner, tag=tag,
+        fr.append(('CFG', [hdr(12, 0, tag, spec=cfg_spec(owner=self.owner, tag=tag, die_pos=self.die_pos,
                                                          allq=self.allq and mut != 'allq_off'))]))
         ow = []
         pos = self.pos - 1 if mut == 'slot' else self.pos
@@ -1134,10 +1146,10 @@ def sot_booking_for(job, s):
 
 
 def build(fx, sched=None, die=None, tag=0, mutant=None, owner_epoch=None, sot_booking=None, allq=None, timing_profile="legacy_fg3",
-          pio_extra=0, bound_routes=None, heads=None, so_input_profile="legacy"):
+          pio_extra=0, bound_routes=None, heads=None, so_input_profile="legacy", die_pos=None):
     """the job + its static schedule at the layer's cycles (layer entry = 0)"""
     job = Job(fx, tag=tag, mutant=mutant, owner_epoch=owner_epoch, allq=allq, timing_profile=timing_profile,
-              pio_extra=pio_extra, heads=heads, so_input_profile=so_input_profile)
+              pio_extra=pio_extra, heads=heads, so_input_profile=so_input_profile, die_pos=die_pos)
     if sot_booking is not None:
         from sot_program import attach_to_job
         attach_to_job(job, sot_booking)
@@ -1253,13 +1265,14 @@ def lower(die, op, ctx):
         raise ValueError('service programme requires an explicit svc_timing_profile')
     key = (str(fx), ctx.get('layer'), ctx.get('svc_tag', 0), ctx.get('svc_owner_epoch'),
            json.dumps(ctx.get('svc_sot_booking'), sort_keys=True), ctx.get('svc_timing_profile', 'legacy_fg3'), ctx.get('svc_allq'),
-           ctx.get('svc_heads'), ctx.get('svc_so_input_profile', 'legacy'))
+           ctx.get('svc_heads'), ctx.get('svc_so_input_profile', 'legacy'), ctx.get('svc_die_pos', 'rank'))
     if key not in _CACHE:
         try:
             _CACHE[key] = build(fx, ctx.get('sched'), die, tag=ctx.get('svc_tag', 0),
                                 owner_epoch=ctx.get('svc_owner_epoch'), sot_booking=ctx.get('svc_sot_booking'),
                                 timing_profile=ctx.get('svc_timing_profile', 'legacy_fg3'), allq=ctx.get('svc_allq'),
-                                heads=ctx.get('svc_heads'), so_input_profile=ctx.get('svc_so_input_profile', 'legacy'))
+                                heads=ctx.get('svc_heads'), so_input_profile=ctx.get('svc_so_input_profile', 'legacy'),
+                                die_pos=ctx.get('svc_die_pos', 'rank'))
         except AssertionError as e:
             _CACHE[key] = (None, str(e))
     job, s = _CACHE[key]
