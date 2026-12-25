@@ -9819,6 +9819,10 @@ def txl_mid_exports(cfg, kd, env=None, defines=()):
     Unset = no lines, the kit is byte-identical."""
     env = os.environ if env is None else env
     names = {(d[2:] if d.startswith("-D") else d).split("=", 1)[0] for d in defines}
+    # LOCAL4 reports a freed slot one edge later in each clock: without WFULL8 the FIFO is full with no clock offset to spare (simulated: 80 of
+    # 400,000 beats lost at +200 ppm with the normal idle beat every 1,024; with WFULL8 none).
+    assert "OT_S81_RM_LOCAL4" not in names or "OT_S81_RM_WFULL8" in names, (
+        "OT_S81_RM_LOCAL4 without OT_S81_RM_WFULL8 loses beats when the sender's clock is faster")
     rck4 = "OT_S81_RCK_RELAY4" in names
     am_clock = env.get("OT_S81_RCK_AM_COHORT") == "1"
     chn_pad = env.get("OT_S81_CHN_CK_PAD") == "1"
