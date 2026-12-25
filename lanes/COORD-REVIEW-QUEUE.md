@@ -105205,3 +105205,8 @@ intel3: ok
   - 01:16Z epyc9 KW_FAIL run_dry.log QC-REBUILD/cla4f_s2 lane=QC-REBUILD | KW_FAIL gen: KIT_RTL_CLOSURE {} KW_REGION_GUIDE none KIT_RTL_CLOSURE {} KW_REGION_GUIDE none gen phys: NOTE ty
   - 01:17Z epyc10 containers 2 containers exit=137 (names in ot-deaths.log) lane=? | last: otc-3672098-25456 exit=137 oth-ubuntu-3553546-1798161064
   - 01:17Z epyc13 containers 2 containers exit=137 (names in ot-deaths.log) lane=? | last: kvdk-cl42-chain exit=137 oth-ubuntu-350361-1798160237
+- 2026-12-24 17:23 PST QC-REBUILD-2 01:25Z: plan C (c95736e3, sha verified) sle_su_c bind LAUNCHED.
+  Host epyc9, chain pid 1777296, ot-run pid 1777500, unit oth-ubuntu-1779858, admitted ~01:22Z. --mem 100, OT_RESET_POOL_J=5, OT_BIND_ONLY_TYPES=sle_su_c, --strict, rt 60c66b43388d, no override/skip. Base for GATE_BASELINE/REMAP_BASE = v4 72927e3e. Bins 8e6207cb verified. Out: private/QC-REBUILD-2/sle_new/bindC/out, log bindC/bind.log.
+  Expected end: unknown. Scoped steps take minutes; plan_gate_pre is the unknown (my two v5b binds are 63 min in it, no TAPNAME/TAPOFF line yet). Pool should cut TAPOFF. Will post first PRE-TIME lines.
+  coll_regen: not yet checked (no standalone command found by the fork); I am looking in tools/die_plan/bind.py. After rc=0: private spec (11 keys, DO_NOT_COUNT), 2_4 floorplan, free-site gate, io.tcl coinciding pins, hook v2, placement. LEF su8_rst3 pin to db3f2140 being checked before launch.
+  c9cmp GRT at congestion iter 7/10, 0 overflow so far (not yet the final phase-2 report). v4 cbn_q00 in post-TT-repair steps.
