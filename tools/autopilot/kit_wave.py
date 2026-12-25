@@ -11784,7 +11784,7 @@ def plan_origin_diff(bind_plan, spec_plan, bind_out, src, item):
     if not (isinstance(old, dict) and isinstance(new, dict)) or old.keys() != new.keys():
         return no("top-level keys differ")
     for k in old:
-        if k != "partitions" and not same(old[k], new[k]):
+        if k not in ("partitions", "note") and not same(old[k], new[k]):      # top-level "note": the free-text edit-chain string of the plan (no generator reads it); the real svc_lo pair differs in it
             return no(f"{k} differs")
     po, pn = old.get("partitions"), new.get("partitions")
     if not (isinstance(po, list) and isinstance(pn, list)) or len(po) != len(pn):
@@ -11804,7 +11804,7 @@ def plan_origin_diff(bind_plan, spec_plan, bind_out, src, item):
     if not moved:
         return no("no partition origin differs (the plans differ in bytes only)")
     names = {m["partition"] for m in moved}
-    res = {"ok": False, "why": "", "moved": moved}
+    res = {"ok": False, "why": "", "moved": moved, "note_differs": not same(old.get("note"), new.get("note"))}
     own = [m["partition"] for m in moved if item and m["type"] == item]
     if own:
         res["why"] = f"moved partition(s) {','.join(own[:3])} are of the built type {item}"
@@ -11961,7 +11961,8 @@ def bind_plan_refusal(sp, run=subprocess.run, record=None):
                 return None
         od = (got or {}).get("origin_diff")
         if isinstance(od, dict) and od.get("ok") is True and od.get("moved"):      # TOOLFIX origins-only: both shas recorded, the dependency re-derived by plan_origin_diff
-            rec = {"bind_plan_sha": b, "kit_plan_sha": s, "bind_plan_diff": "origins-only", "moved_partitions": od["moved"]}
+            rec = {"bind_plan_sha": b, "kit_plan_sha": s, "bind_plan_diff": "origins-only", "moved_partitions": od["moved"],
+                   **({"top_level_note_differs": True} if od.get("note_differs") else {})}
             if record is not None:
                 record.update(rec)
             print("KW_BIND_PLAN origins-only: bind plan " + b[:12] + " -> kit plan " + s[:12] + "; moved " + ", ".join(

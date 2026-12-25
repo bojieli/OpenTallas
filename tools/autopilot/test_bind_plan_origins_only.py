@@ -348,3 +348,23 @@ def test_run_item_refusal_leaves_no_record(tmp_path):
     p["ports"][0]["window_um"] = [0, 12]
     rc, res, kit, b, k = run_item_of(tmp_path, plan(), p)
     assert rc != 0 and res["stage"] == "bind_plan" and res["tail"].startswith("BIND-PLAN-MISMATCH") and "bind_plan_diff" not in res
+
+
+def test_top_level_note_may_differ_but_nothing_else_free_text(tmp_path):
+    """the real svc_lo pair (db94ea70 vs 2311af9a) differs in the plan's top-level free-text `note` besides one origin"""
+    b = plan()
+    b["note"] = "chain A"
+    k = moved_plan()
+    k["note"] = "chain A <- ft_nudge"
+    sp, *_ = put(tmp_path / "a", b, k)
+    rec = {}
+    assert KW.bind_plan_refusal(sp, record=rec) is None and rec["top_level_note_differs"] is True
+    k2 = plan()
+    k2["note"] = "only the note"                                   # no origin moved: still refused
+    assert "bytes only" in refused(tmp_path / "b", k2, bind=b)
+    k3 = moved_plan()
+    k3["partition_types"]["svc"]["note"] = "type note"             # a type-level note is not exempt
+    refused(tmp_path / "c", k3)
+    k4 = moved_plan()
+    k4["partitions"][1]["note"] = "x"
+    refused(tmp_path / "d", k4)
