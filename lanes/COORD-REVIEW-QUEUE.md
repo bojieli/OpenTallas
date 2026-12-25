@@ -86592,3 +86592,8 @@ intel3: ok
 - OPS-LANE 15:48 PST trend: epyc10 scratch2 187457 MB (floor 50 GB), epyc14 scratch2 181133 MB (floor 150 GB).
 - OPS-LANE 15:51 PST trend: intel3 scratch2 133310 MB.
 - 2026-12-25 15:51 PST DISK-RATE intel2 /srv/opentallas-scratch: free 41 GB, falling 0 GB/h, floor 50 GB in 0.0 h (state 3, was 0) LSOF+L1 holders: none (>=10 MB) on /srv/opentallas-scratch TOP-WRITERS on intel2 (written last hour): FLEET 7 GB/h; S81-SLICE-GUNIT 4 GB/h units oth-ubuntu-2224647-1798228938; S81-COL-WAVE 1 GB/h; moved 1 GB/h; precheck-cache 0 GB/h (cron disk_rate.py; read-only)
+- 2026-12-25 15:52 PST STATE [NOPROG-FIX-1115 -> COORD] NOPROG hourly 2026-12-25 15:52 PST: 16 running jobs, PROGRESSING 12, PLATEAU 0, SLOW 0, NO-PROGRESS 4, PAUSED 0 (this table is advisory; the separate noprog.timer watchdog (noprog_watchdog.py) PAUSES NO-PROGRESS jobs (fairshare hold of the exact unit; not a stop or kill), except that a standalone LEC container (no ot-heavy scope) is still docker-stopped, per-host log ~/.local/state/noprog/actions.jsonl); table lanes/NOPROG.tsv
+  NO-PROGRESS epyc13 lt net stage 14.1 h job 14.1 h: no new meaningful log line for 14.1 h; last: Time spent: 52% 2x read_rtlil (7 sec), 31% 2x write_verilog (4 sec), ...
+  NO-PROGRESS epyc13 plan_V3A1_c5_v3 - stage 0.0 h job 93.3 h: no stage log, cpu idle 0.0 cores, job 93.3 h (hung)
+  NO-PROGRESS epyc14 v3a3_rt - stage 0.0 h job 92.6 h: no stage log, cpu idle 0.0 cores, job 92.6 h (hung)
+  NO-PROGRESS intel3 v3a2_plan - stage 0.0 h job 93.3 h: no stage log, cpu idle 0.01 cores, job 93.3 h (hung)
