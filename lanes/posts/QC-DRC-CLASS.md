@@ -433,3 +433,4 @@
   Still open: the 7 line-end rows and the 33 class-D rows (2 Min Step): the pool jsons hold counts only, no boxes; DRC-TRUTH-POOL is regenerating them with boxes; SEAM judges Min Step by minstep_geom.py once boxes exist, I measure line-end rows against the box rule M6 50/32/48 then. Hand-over to COUNT-AUDIT waits for those.
 - 2026-12-24 17:34 PST QC-DRC-CLASS route_bind sle_fe_v2 d5ff5524eae1: d5ff5524eae1 drc 0 markers 971 exempt 971 open 0
   /srv/opentallas-scratch2/claude/QC-DRC-CLASS/rbq/sle_fe_v2-d5ff5524eae1/route_binding.json ot-run: RAN on epyc10 (unit oth-ubuntu-3195158-1798151162): exit 0 ; receipts hub evidence/QC-DRC-CLASS/routebind/sle_fe_v2-d5ff5524eae1/ (rt 9f514288e3c5, check-only, base = own db, mem 78) (for COUNT-AUDIT and OPEN-BOARD)
+- 2026-12-24 17:35 PST QC-DRC-CLASS route_bind sle_su_l0__cl086d85ba 9fb7eae97178: BLOCKED db sha mismatch (got e3b0c44298fc); no receipt (for COUNT-AUDIT and OPEN-BOARD)
