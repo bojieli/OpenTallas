@@ -106631,3 +106631,4 @@ intel3: ok
 - OPS-LANE 22:55 PST trend: intel3 scratch2 106282 MB.
 - 2026-12-24 22:56 PST [PLACE-S81-LEAF watch] LIVE
 - 2026-12-24 22:56 PST DIED [private] ot-run oth-ubuntu-1784171-1798181796 on outgoing-giraffe: rc=3 after 22 s, ended 06:56:54, log /srv/opentallas-scratch2/claude/private/QC-REBUILD-B/coll/r1.log, cmd: --mem 12 --hosts epyc8 --dir /srv/opentallas-scratch2/claude/private/QC-REBUILD-B/coll -- bash /srv/opentallas-scratch2/claude/private/QC-RE | class=NO-PATTERN cause=OT-RUN-EVIDENCE ./r1.log: RC=3; job log tail: ./r1.log: "targets: macro u_bound.u_io_collective_u_io_g_face_1_u_face.u_rx.u_mem on band shr_r_rx_i", ./r1.log: "targets: macro u_bound.u_io_collective_u_io_g_face_0_u_face.g_codec.u_codec.g_bank[2].u_store.u_sram on band shr_r_rx_i", ./r1
+- 2026-12-24 22:56 PST URGENT workstation / (md0p1) below 8 GB free: 7 GB at 06:56Z
