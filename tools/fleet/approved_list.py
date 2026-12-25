@@ -2,7 +2,9 @@
 
 Hub: ~/coord/evidence/APPROVED-DELETIONS.tsv, written by COORD's session only, tab separated:
   list_sha256  list_path  host  n_paths  bytes  approved_at(UTC)  valid_until(UTC)  approver  reason
-The list file it names, tab separated: path  type(file|tree|link)  bytes  sha256 ("-" for a tree or link).
+The list file it names, tab separated: path  type(file|tree|link)  bytes  sha256.  `python3 approved_list.py PATH...` prints it.  For a file the sha256
+is that of its content; for a tree, bytes is the sum of its files and the sha256 is that of the sorted list of everything in it with size and content, so a
+tree that got, lost or changed a single file since is refused; for a link, bytes is 0 and the sha256 is that of its target text.
 
 fleet_live_sync.py sends the table and the lists of its valid rows to every host (two hosts cannot open a connection to the hub), so refusal() reads the
 host's copy; a copy older than MAX_AGE_S means the hub was not reached, and then nothing is approved."""
@@ -67,6 +69,22 @@ def _file_sha(p):
     return h.hexdigest()
 
 
+def state(p):
+    """what lies at p now -> (type, bytes, sha256); ValueError for anything that is not a file, folder or link (also inside a folder)"""
+    if os.path.islink(p):
+        return "link", 0, hashlib.sha256(os.fsencode(os.readlink(p))).hexdigest()
+    if os.path.isfile(p):
+        return "file", os.path.getsize(p), _file_sha(p)
+    if not os.path.isdir(p):
+        raise ValueError("%s is not a file, folder or link" % p)
+    total, h = 0, hashlib.sha256()
+    for e in sorted(os.scandir(p), key=lambda e: os.fsencode(e.name)):
+        kind, size, sha = state(e.path)
+        total += size
+        h.update(b"%s\0%s\0%d\0%s\n" % (os.fsencode(e.name), kind.encode(), size, sha.encode()))
+    return "tree", total, h.hexdigest()
+
+
 def entries(text):
     """a list file -> {path: (type, bytes, sha)}; ValueError when a line is not an entry or a path is there twice"""
     out = {}
@@ -75,7 +93,7 @@ def entries(text):
             continue
         a = ln.split("\t")
         if len(a) != 4 or a[1] not in ("file", "tree", "link") or not a[0].startswith("/") or os.path.normpath(a[0]) != a[0] or a[0] in out \
-                or (a[1] == "file" and not SHA.fullmatch(a[3])):
+                or not SHA.fullmatch(a[3]):
             raise ValueError("not an entry: %s" % ln[:120])
         out[a[0]] = (a[1], int(a[2]), a[3])
     return out
@@ -109,14 +127,20 @@ def refusal(t, hosts, now=None):
                 raise ValueError("list %s has %d paths, approved are %d" % (r["sha"][:12], len(e), r["n"]))
             if t not in e:
                 continue
-            kind, size, sha = e[t]
-            real = "link" if os.path.islink(t) else "tree" if os.path.isdir(t) else "file"
-            if kind != real:
-                why = "the list says %s, it is a %s now" % (kind, real)
-            elif real == "file" and (os.path.getsize(t) != size or _file_sha(t) != sha):
-                why = "the file is not the one that was approved (size or sha256)"
+            real = state(t)                                                       # read now, right before the deletion
+            if e[t][0] != real[0]:
+                why = "the list says %s, it is a %s now" % (e[t][0], real[0])
+            elif e[t] != real:
+                why = "the %s is not the one that was approved: %d bytes %s, now %d bytes %s" % (real[0], e[t][1], e[t][2][:12], real[1], real[2][:12])
             else:
                 return None, "%s, list %s" % (r["by"], r["sha"][:12])
         except (ValueError, OSError) as x:
             why = str(x)[:160]
     return why + SEND, None
+
+
+if __name__ == "__main__":                                                    # the list for COORD
+    import sys
+    for q in sys.argv[1:]:
+        q = os.path.abspath(q)
+        print("\t".join((q, *map(str, state(q)))))

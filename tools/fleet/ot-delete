@@ -17,7 +17,9 @@ in a marker still runs (keep_markers.py).
 CALLER (12-25): every deletion needs the lane or tool that asks: ot-delete --caller LANE PATH..., or OT_DELETE_CALLER=NAME for a tool.  Without it nothing goes.
 The name is in the log with the command line.
 SHM (12-25): /dev/shm/<LANE>/<entry> and /dev/shm/<LANE> may go, a folder or one file, when every file in it is ours and none is open or mapped; all other rules
-stay.  <LANE> is the caller's own when it is the caller's name, also with a date (-1225); another lane's needs a list COORD approved (approved_list.py).
+stay.  <LANE> is the caller's own only when it is exactly the caller's name (KIT-OPS-3 and KIT-OPS-1225 are not KIT-OPS).  The name is a statement, not a
+proof: for everything outside /dev/shm/<own lane> the list COORD approved decides, never the name.  A listed path goes only while type, bytes and content
+(for a folder every file in it) are still the approved ones, read right before the deletion; approved_list.py PATH... prints the list.
 TEMP-COPY (12-25): D=$(ot-delete --temp-folder PARENT) makes a folder for the calling job's own copies; ot-delete --temp-copy-of SOURCE FILE removes a copy in it,
 a listed database too, when SOURCE (/path or HOST:/path) is another file with the same sha256 now (temp_copy.py).  ot-delete --own-fork PATH RUN PATH is what row_gate says for a fork it made itself."""
 import importlib.util, os, re, shutil, subprocess, sys, time
@@ -134,9 +136,9 @@ def take_caller(opts):
 
 
 def own_shm(t, who):
-    """t lies in a folder of the caller below /dev/shm: named like the lane, or the lane and a date"""
+    """t lies in the caller's folder below /dev/shm: named exactly like the lane (KIT-OPS-3 is not KIT-OPS)"""
     a = t.split("/")
-    return len(a) > 3 and a[1:3] == ["dev", "shm"] and re.fullmatch(re.escape(who) + r"(-\d+)?", a[3]) is not None
+    return len(a) > 3 and a[1:3] == ["dev", "shm"] and a[3] == who
 
 
 def load_approved():

@@ -19,10 +19,12 @@ import approved_list as A  # noqa: E402
 import fleet_live_sync as FS  # noqa: E402
 import ot_delete_guard as G  # noqa: E402
 
+ME = "TFXSHM-%d" % os.getpid()
+
 
 @pytest.fixture
 def d():
-    p = "/dev/shm/TFXSHM-%d" % os.getpid()
+    p = "/dev/shm/" + ME
     os.makedirs(p + "/sub")
     with open(p + "/sub/f.bin", "wb") as f:
         f.write(b"x" * 5000)
@@ -60,10 +62,10 @@ def run(tmp_path, monkeypatch, capsys):
 
 
 def test_named_lane_deletes_and_is_logged(d, run):
-    rc, out = run("--caller", "TFXSHM", d)
+    rc, out = run("--caller", ME, d)
     assert rc == 0 and "DELETED" in out and not os.path.exists(d)
     a = json.loads(open(os.environ["OT_LIVENESS_LOG"]).readlines()[-1])
-    assert (a["path"], a["who"], a["verdict"]) == (d, "TFXSHM", "delete") and a["caller"]
+    assert (a["path"], a["who"], a["verdict"]) == (d, ME, "delete") and a["caller"]
 
 
 def test_entry_folder_and_file(d, run):
@@ -72,7 +74,7 @@ def test_entry_folder_and_file(d, run):
     st = os.stat(f).st_ctime
     G_min, G.RECENT_MIN = G.RECENT_MIN, 0                         # the copy was made just now
     try:
-        run("--caller", "TFXSHM", d + "/sub", f)
+        run("--caller", ME, d + "/sub", f)
     finally:
         G.RECENT_MIN = G_min
     assert st and os.path.isdir(d) and not os.path.exists(d + "/sub") and not os.path.exists(f)
@@ -81,7 +83,7 @@ def test_entry_folder_and_file(d, run):
 @pytest.mark.parametrize("name", [None, "env"])
 def test_no_name_no_deletion_and_the_asker_is_kept(d, run, monkeypatch, name):
     if name:
-        monkeypatch.setenv("OT_DELETE_CALLER", "TFXSHM")          # what the tools use
+        monkeypatch.setenv("OT_DELETE_CALLER", ME)          # what the tools use
         assert "DELETED" in run(d)[1] and not os.path.exists(d)
         return
     rc, out = run(d)
@@ -96,7 +98,7 @@ def test_no_other_way_without_a_name(d, run, opt):
 
 
 def test_another_lanes_folder_needs_a_list(d, run):
-    for who in ("TFX", "TFXSHM-X", "COUNT", "TFXSH."):
+    for who in ("TFX", "TFXSHM", "COUNT", ME[:-1], ME + "-1225", ME[:-1] + "."):   # the lane name must be equal: a shorter or longer number is another lane
         out = run("--caller", who, d)[1]
         assert "not a folder of %s" % who in out and "send the list to COORD" in out and os.path.isdir(d)
 
@@ -108,7 +110,7 @@ def test_incomplete_option(d, run, a):
 
 def approve(d, tmp_path, *, host="epyc8", start=-60, end=3600, n=None, paths=None, written=None, edit=None):
     lst = tmp_path / "list.tsv"
-    rows = paths or [(d, "tree", "5000", "-")]
+    rows = paths or [(d, *map(str, A.state(d) if os.path.lexists(d) else ("tree", 5000, "0" * 64)))]
     lst.write_text("path\ttype\tbytes\tsha256\n" + "".join("\t".join(r) + "\n" for r in rows))
     sha = hashlib.sha256(lst.read_bytes()).hexdigest()
     utc = lambda s: time.strftime("%FT%TZ", time.gmtime(time.time() + s))
@@ -132,8 +134,8 @@ def test_approved_list_of_another_lane(d, run, tmp_path):
 
 @pytest.mark.parametrize("k, text", [
     (dict(host="epyc9"), "no approved list"), (dict(end=-5), "no approved list"), (dict(start=7200, end=9000), "no approved list"), (dict(end=90000), "no approved list"),
-    (dict(n=2), "has 1 paths, approved are 2"), (dict(written=-4000), "hub was not reached"), (dict(edit="/srv/x\ttree\t1\t-\n"), "no approved list"),
-    (dict(paths=[("/dev/shm/TFXSHM-other", "tree", "1", "-")]), "no approved list"), (dict(paths=[("PATH", "file", "5000", "0" * 64)]), "the list says file")])
+    (dict(n=2), "has 1 paths, approved are 2"), (dict(written=-4000), "hub was not reached"), (dict(edit="/srv/x\ttree\t1\t" + "0" * 64 + "\n"), "no approved list"),
+    (dict(paths=[("/dev/shm/TFXSHM-other", "tree", "1", "0" * 64)]), "no approved list"), (dict(paths=[("PATH", "file", "5000", "0" * 64)]), "the list says file")])
 def test_a_list_that_does_not_fit(d, run, tmp_path, k, text):
     if k.get("paths"):
         k = dict(k, paths=[tuple(d if x == "PATH" else x for x in r) for r in k["paths"]])
@@ -142,10 +144,36 @@ def test_a_list_that_does_not_fit(d, run, tmp_path, k, text):
     assert text in out and "send the list to COORD" in out and os.path.isdir(d)
 
 
+def test_a_folder_that_changed_after_the_approval_stays(d, run, tmp_path, monkeypatch):
+    """PR-REVIEW 12-25: 5,000 bytes were approved, 9,000 came on top and went with them"""
+    monkeypatch.setattr(G, "RECENT_MIN", 0)
+    for change in ("open(d + '/sub/new.bin', 'w').write('n' * 9000)", "open(d + '/sub/empty', 'w').close()",
+                   "open(d + '/sub/f.bin', 'w').write('y' * 5000)", "os.rename(d + '/sub/f.bin', d + '/sub/g.bin')", "os.makedirs(d + '/sub/dir')",
+                   "os.symlink('/x', d + '/sub/l')"):
+        shutil.rmtree(d); os.makedirs(d + "/sub")
+        with open(d + "/sub/f.bin", "w") as f:
+            f.write("x" * 5000)
+        approve(d, tmp_path)
+        exec(change, {"open": open, "os": os, "d": d})
+        out = run("--caller", "FLEET-DISK2", d)[1]
+        assert "not the one that was approved" in out and "send the list to COORD" in out and os.path.isdir(d + "/sub"), change
+
+
+def test_the_list_tool_prints_what_the_check_wants(d, run, tmp_path):
+    out = subprocess.run([sys.executable, os.path.join(HERE, "approved_list.py"), d, d + "/sub/f.bin"], capture_output=True, text=True).stdout
+    assert list(A.entries(out)) == [d, d + "/sub/f.bin"] and A.entries(out)[d][:2] == ("tree", 5000)
+    approve(d, tmp_path, paths=[tuple(out.splitlines()[0].split("\t"))])
+    assert "DELETED" in run("--caller", "FLEET-DISK2", d)[1]
+
+
+def test_a_tree_without_its_sha_is_no_entry():
+    with pytest.raises(ValueError):
+        A.entries("/dev/shm/x\ttree\t1\t-\n")
+
 def test_a_list_file_changed_on_the_host(d, run, tmp_path):
     sha = approve(d, tmp_path)
     with open("%s/%s.tsv" % (A.DIR, sha), "a") as f:
-        f.write("/dev/shm/x\ttree\t1\t-\n")
+        f.write("/dev/shm/x\ttree\t1\t" + "0" * 64 + "\n")
     assert "is damaged" in run("--caller", "FLEET-DISK2", d)[1] and os.path.isdir(d)
     t = open(A.DIR + "/table.tsv").read()
     open(A.DIR + "/table.tsv", "w").write(t.replace("# end\n", ""))
@@ -192,7 +220,7 @@ def test_other_callers_of_the_guard_are_not_opened(d, run):
 def test_link(d, run):
     os.symlink(d, d + "l")
     try:
-        run("--caller", "TFXSHM", d + "l")
+        run("--caller", ME, d + "l")
         assert os.path.islink(d + "l") and os.path.isdir(d)
     finally:
         os.unlink(d + "l")
@@ -201,7 +229,7 @@ def test_link(d, run):
 def test_open_file(d, run):
     p = subprocess.Popen(["sleep", "60"], stdin=open(d + "/sub/f.bin"), cwd="/")
     try:
-        run("--caller", "TFXSHM", d)
+        run("--caller", ME, d)
         assert os.path.exists(d + "/sub/f.bin")
     finally:
         p.kill(); p.wait()
@@ -212,7 +240,7 @@ def test_mapped_file_whose_descriptor_is_closed(d, run):
     p = subprocess.Popen([sys.executable, "-c", code], stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True, cwd="/")
     try:
         p.stdin.write(d + "/sub/f.bin\n"); p.stdin.flush(); p.stdout.readline()
-        assert "mapped" in run("--caller", "TFXSHM", d)[1] and os.path.exists(d + "/sub/f.bin")
+        assert "mapped" in run("--caller", ME, d)[1] and os.path.exists(d + "/sub/f.bin")
     finally:
         p.kill(); p.wait()
 
@@ -250,7 +278,7 @@ def test_unreadable_folder(d, run):
     try:
         if os.access(d + "/sub", os.R_OK):
             pytest.skip("user 0 (also in a user namespace) can read every folder")
-        run("--caller", "TFXSHM", d)
+        run("--caller", ME, d)
         assert os.path.isdir(d + "/sub")
     finally:
         os.chmod(d + "/sub", 0o755)
@@ -258,7 +286,7 @@ def test_unreadable_folder(d, run):
 
 def test_marker_and_counted_database_still_stop(d, run, tmp_path, monkeypatch):
     open(d + "/.keep", "w").write("x")
-    run("--caller", "TFXSHM", d)
+    run("--caller", ME, d)
     assert os.path.isdir(d)
     os.unlink(d + "/.keep")
     os.utime(d, (1, 1))                                          # else the rule for paths written just now answers first
@@ -267,7 +295,7 @@ def test_marker_and_counted_database_still_stop(d, run, tmp_path, monkeypatch):
     monkeypatch.setattr(K, "SEEN", str(tmp_path / "seen"))
     monkeypatch.setattr(K, "CACHE", str(tmp_path / "cache"))
     open(K.LOCAL, "w").write(K.HEAD % (time.time(), 1) + "\nkeep\t%s\t5000\tQC/u\n# end\n" % sha)
-    assert "QC/u" in run("--caller", "TFXSHM", d)[1] and os.path.exists(d + "/sub/f.bin")
+    assert "QC/u" in run("--caller", ME, d)[1] and os.path.exists(d + "/sub/f.bin")
 
 
 @pytest.mark.parametrize("where, name", [("", ".fork.json"), ("/sub", "sealed.json"), ("", "KEEP"), ("/sub", ".keep_stage_odbs"), ("", ".ot-keep-until")])
@@ -277,14 +305,14 @@ def test_seal_and_keep_marker_stop(d, run, monkeypatch, where, name):
     for q in (d + where + "/" + name, d + "/sub", d):
         os.utime(q, (1, 1))
     monkeypatch.setattr(G, "RECENT_MIN", 0)
-    assert "SKIP" in run("--caller", "TFXSHM", d)[1] and os.path.exists(d + "/sub/f.bin")
+    assert "SKIP" in run("--caller", ME, d)[1] and os.path.exists(d + "/sub/f.bin")
 
 
 @pytest.mark.parametrize("old, new, args", [
     ("            if not own_shm(t, who):\n", "            if False:\n", ["--caller", "OTHER"]),
-    ('(-\\d+)?"', '.*"', ["--caller", "TFX"]),
+    ("a[3] == who", "a[3].startswith(who)", ["--caller", "TFX"]),
     ("    if not who and not dry and not ((receipt or approved or db_copy) and not execute):\n", "    if False:\n", []),
-    ("            if not who:\n                no_caller([t]); continue\n", "            who = who or 'TFXSHM'\n", [])])
+    ("            if not who:\n                no_caller([t]); continue\n", "            who = who or t.split('/')[3]\n", [])])
 def test_each_stop_is_needed(d, run, monkeypatch, old, new, args):
     """with the line broken the folder goes (the two stops for a missing name back each other up: both are broken together)"""
     src = open(os.path.join(HERE, "ot-delete")).read()
@@ -292,7 +320,7 @@ def test_each_stop_is_needed(d, run, monkeypatch, old, new, args):
     src = src.replace(old, new)
     if not args:
         src = src.replace("    if not who and not dry and not ((receipt or approved or db_copy) and not execute):\n", "    if False:\n").replace(
-            "            if not who:\n                no_caller([t]); continue\n", "            who = who or 'TFXSHM'\n")
+            "            if not who:\n                no_caller([t]); continue\n", "            who = who or t.split('/')[3]\n")
     m = importlib.util.module_from_spec(importlib.util.spec_from_loader("ot_delete_mut", None))
     m.__file__ = os.path.join(HERE, "ot-delete")
     exec(compile(src, "ot-delete", "exec"), m.__dict__)
@@ -304,4 +332,4 @@ def test_each_stop_is_needed(d, run, monkeypatch, old, new, args):
 
 def test_no_log_no_deletion(d, run, tmp_path):
     open(str(tmp_path / "file"), "w").close(); os.environ["OT_LIVENESS_LOG"] = str(tmp_path / "file" / "x.log")
-    assert "cannot be logged" in run("--caller", "TFXSHM", d)[1] and os.path.isdir(d)
+    assert "cannot be logged" in run("--caller", ME, d)[1] and os.path.isdir(d)
