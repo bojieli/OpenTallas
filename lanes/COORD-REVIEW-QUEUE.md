@@ -107329,3 +107329,6 @@ intel3: ok
   | epyc14 | 138 GB | 8 (428 GB, oldest 0.1 h) | 113 GB free | new folders ok |
   | intel3 | refused | - | - | intel3 REFUSED (scratch disk /srv/opentallas-scratch has 52 GB free < floor 100 GB  |
 - 2026-12-25 01:10 PST FLEET epyc14 scratch2 free 113 GB (< 150): fleet floor alarm
+- 2026-12-25 01:10 PST FLEET hub scratch2 free is back above 100 GB (105 GB).
+- 2026-12-25 01:10 PST DISK-WARN epyc9 /srv/opentallas-scratch2: only 84 GB free (warning steps 150/100/75 GB, alert floor 50 GB) (cron disk_rate.py; read-only)
+- 2026-12-25 01:10 PST DIED [S81-LEAF] ot-run oth-ubuntu-477999-1798186766 on outgoing-giraffe: rc=143 after 3059 s, ended 09:10:19, log none, cmd: --hosts epyc8 --strict-host --dir /srv/opentallas-scratch2/claude/S81-LEAF-PATHS/ls --mem 12 --threads 8 -- python3 /srv/opentallas-scratch2 | class=CANCEL cause=SIGTERM (rc 143): cancelled or unit stopped | evidence=./s/XSWPRE+XRB.log: Size of SAT problem: 0 cells, 18 variables, 42 clauses ./s/XSWPRE+XRB.log: According to the SAT solver this pair of cells can not be shared. ./s/XSWPRE+XRB.log: Model from SAT solver: { \g_ln[2].u_l.u_core.g_u_a46.u.u.u_g0.g_r.r [1] \g_ln[2].u_l.u_core.g_u_a46.u.u.u_k0.g_r.r [118

@@ -11269,3 +11269,4 @@
 - 2026-12-25 01:06 PST FLEET-FIX DISKWATCH intel3 /srv/opentallas-scratch2 free 57 GB (< 60). Biggest writers (10 s): none above 1 MB/s
 - 2026-12-25 01:07 PST FLEET fleet-watch ALERT epyc8: MEM<100GB. MemAvailable 77 GB of 1007, scratch2 free 142 GB, load 255.44 (hw threads 96), job threads ?/?. Redirect the next launches.
 - 2026-12-25 01:10 PST FLEET epyc14 scratch2 free 113 GB (< 150): fleet floor alarm
+- 2026-12-25 01:10 PST FLEET hub scratch2 free is back above 100 GB (105 GB).
