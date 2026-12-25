@@ -974,7 +974,7 @@ def lower(die, op, ctx):
     bct = None
     if ctx.get('bound_ctl') is not None:
         from layer_prog import bound_ctl_lanes as BCL
-        bct = BCL.idxnet(ctx['bound_ctl'])
+        bct = BCL.idxnet(ctx['bound_ctl'], query_relay=ctx.get('query_relay', 0))
         res['bound_ctl'] = dict(tree_legs=bct['tree_legs'], query_lane=bct['query_lane'], tp4_on_die=BCL.tp4_on_die(bct),
                                 idx_chain=bct['idx_chain'])
     try:

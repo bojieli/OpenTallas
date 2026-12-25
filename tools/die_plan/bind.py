@@ -6509,6 +6509,12 @@ class Binder:
             same = relay_branch.copies_distinct(text, rb_rep)
             if same:      # flattened synthesis (opt_merge) would fold the copy back into the relay
                 self._et_err(f"relay_branch {tn}: copy inputs identical to the relay (no per-instance reset region): {same[:4]}")
+        if t.get("pair_cdc"):     # KV-ROM pair link: synchronisers / clock + reset receiver of the forwarded pads (pair_cdc.py)
+            import pair_cdc
+            try:
+                text = pair_cdc.bind_text(text, t, self.ab, self.base)
+            except pair_cdc.PairCdcError as exc:
+                raise BindError(f"pair_cdc {tn}: {exc}") from exc
         return text, pnames
 
     def default_domain(self, p):
@@ -6592,6 +6598,12 @@ class Binder:
             ports += [f"    input  wire [{len(self.F.top_ports[n][1]) - 1}:0] {sv_id(n)}" for n in io]
         bumps = self.bump_pins()
         ports += [f"    {b['dir']:6} wire [{b['width'] - 1}:0] {b['dport']}" for p in sorted(bumps) for b in bumps[p]]
+        import pair_cdc
+        try:
+            ckrst = pair_cdc.die_ports({p: self.types[self.parts[p]["type"]] for p in self.members}, self.members)
+        except pair_cdc.PairCdcError as exc:
+            raise BindError(f"pair_cdc: {exc}") from exc
+        ports += [f"    {pair_cdc.port_text(d, n)}" for _, d, n in ckrst]
         wires, insts = [], []
         reset_in, reset_out = {}, {}
         P = self.wavefront_plan()
@@ -6674,6 +6686,7 @@ class Binder:
                 actual = self.io_bindings(p)[n]["name"] if self.ab.get("io_roles") else n
                 cs.append(f"        .io_{sv_id(n)}({sv_id(actual)})")
             cs += [f"        .{b['pport']}({b['dport']})" for b in bumps.get(p, [])]
+            cs += [f"        .{n}({n})" for q, _, n in ckrst if q == p]
             for port, w in sorted(conn[p]):
                 cs.append(f"        .{port}({w})")
             pstr = (" #(" + ", ".join(ov) + ")") if ov else ""

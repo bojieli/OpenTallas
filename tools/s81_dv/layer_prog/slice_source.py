@@ -166,28 +166,37 @@ def xs_pipe_counts(defines):
 def bound_type_defines(slice_inst, bound_dir=None):
     """the plan row's own verilog_defines of a slice (partition s_<col><tier>_C -> u_s_<col><tier>), from the plan the bind names in
     provenance_bind.json (OT_BOUND_DATA) or OT_S81_TYPE_DEFINES_PLAN; () without either.  The as-built manifest holds only die-wide
-    defines, so without this a stage count set in one row would be scheduled as 0 extra edges.  A named plan that is absent fails."""
+    defines, so without this a stage count set in one row would be scheduled as 0 extra edges.  A named plan that is absent fails, and so does
+    one whose bytes are not those of the bind (provenance plan_sha256; also for OT_S81_TYPE_DEFINES_PLAN when a bind is given): a plan
+    edited after the bind, or a file of the same name in another tree, would price another netlist."""
     env = os.environ.get('OT_S81_TYPE_DEFINES_PLAN')
     bound_dir = bound_dir or os.environ.get('OT_BOUND_DATA')
+    prov = Path(bound_dir) / 'provenance_bind.json' if bound_dir else None
+    rec = json.loads(prov.read_text()).get('provenance', {}) if prov is not None and prov.exists() else {}
+    rel = rec.get('plan')
     if env:
         cands = [Path(env)]
+    elif not rel:
+        return ()
     else:
-        prov = Path(bound_dir) / 'provenance_bind.json' if bound_dir else None
-        if prov is None or not prov.exists():
-            return ()
-        rel = json.loads(prov.read_text()).get('provenance', {}).get('plan')
-        if not rel:
-            return ()
         cands = [Path(rel)] if Path(rel).is_absolute() else [a / rel for a in (*Path(bound_dir).resolve().parents, ROOT)]
-    path = next((c for c in cands if c.is_file()), None)
-    if path is None:
+    texts = {c: c.read_bytes() for c in cands if c.is_file()}
+    if not texts:
         raise ValueError(f'plan of the bind not found for the per-type defines: {cands[0]} (set OT_S81_TYPE_DEFINES_PLAN)')
-    return _type_defines_index(str(path), path.stat().st_mtime_ns).get(slice_inst, ())
+    if rel:
+        want = rec.get('plan_sha256')
+        if not want:
+            raise ValueError(f'{prov} names a plan without plan_sha256: the per-type defines of the bind cannot be checked')
+        same = [c for c, b in texts.items() if hashlib.sha256(b).hexdigest() == want]
+        if not same:
+            raise ValueError(f'plan {next(iter(texts))} is not the plan of the bind (plan_sha256 {want[:12]}): edited after the bind?')
+        return _type_defines_index(texts[same[0]]).get(slice_inst, ())
+    return _type_defines_index(next(iter(texts.values()))).get(slice_inst, ())
 
 
 @lru_cache(maxsize=4)
-def _type_defines_index(path, _mtime):
-    plan = json.loads(Path(path).read_text())
+def _type_defines_index(text):
+    plan = json.loads(text)
     types = plan.get('partition_types') or {}
     out = {}
     for part in plan.get('partitions') or []:

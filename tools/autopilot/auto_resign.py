@@ -766,6 +766,9 @@ print("AP_JSON " + json.dumps(dict(tags=tags, content=content)))
 '''
 
 
+REFUSED_AGAIN = " (already refused today)"          # = tools/fleet/keep_markers.AGAIN: a path a keep marker holds gets one log line a day
+
+
 def retire_tools(AP, host, root, keep_tags, age_h=RETIRE_AGE_H):
     """tag exports older than age_h (READY mtime) that no running process names and no live re-sign / current tag keeps, then by-content trees no tag dir links to any more.
     Deleted through ot-delete on the host (ot_delete_guard).  -> [(path, ot-delete first output line)]"""
@@ -774,7 +777,8 @@ def retire_tools(AP, host, root, keep_tags, age_h=RETIRE_AGE_H):
     out = []
     for p in list(r.get("tags") or []) + list(r.get("content") or []):
         rc, so, se = AP.sh(["ssh", "-o", "ConnectTimeout=20", "-o", "BatchMode=yes", "-o", "ControlPath=none", AP.ssh_host(host), "ot-delete %s" % shlex.quote(p)], timeout=900)
-        out.append((p, ((so or se or "").strip().splitlines() or [""])[-1][:160]))
+        line = ((so or se or "").strip().splitlines() or [""])[-1]
+        out.append((p, line[:160] + (REFUSED_AGAIN if line.endswith(REFUSED_AGAIN) and len(line) > 160 else "")))
     return out
 
 
@@ -843,7 +847,8 @@ def prestage(AP, st, ctx, hosts=None):
         if not r.get("root"):
             continue
         for p, what in retire_tools(AP, host, r["root"], keep):
-            AP.log("AUTO-RESIGN RETIRE %s %s: %s" % (host, p, what))
+            if not what.endswith(REFUSED_AGAIN):
+                AP.log("AUTO-RESIGN RETIRE %s %s: %s" % (host, p, what))
             for k in [k for k, v in done.items() if v == p]:
                 done.pop(k)
     return out
