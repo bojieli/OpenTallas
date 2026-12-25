@@ -115,3 +115,34 @@ def test_child_merge_subcommand():
         assert S.main(["child", "--ff", str(td / "ff.tsv"), "--tt", str(td / "tt.tsv"), "--out", str(td / "c.tsv")]) == 0
         c = S.read_child((td / "c.tsv").read_text())
         assert c["a[0]"]["ff"] == -43.0 and c["a[0]"]["tt"] == 620.0 and c["rst_n[0]"]["tt"] == 649.0
+
+
+def test_stage_into_the_regional_tap_hook():
+    """A kit with regional taps has no hold_budget.tcl: its PRE_CTS script is regional_pre_cts.tcl."""
+    spec, _ = S.size(S.read_child(CHILD))
+    with tempfile.TemporaryDirectory() as td:
+        kd = Path(td)
+        base = "source /work/face_capture_release.tcl\nsource /work/regional_taps.tcl\n"
+        try:
+            S.stage(kd, spec, hook="regional_pre_cts.tcl")
+        except SystemExit as e:
+            assert "regional_pre_cts.tcl" in str(e)
+        else:
+            raise AssertionError("stage must refuse a kit without the named hook")
+        assert not (kd / "seam_pad.json").exists()
+        (kd / "regional_pre_cts.tcl").write_text(base)
+        S.stage(kd, spec, hook="regional_pre_cts.tcl")
+        S.stage(kd, spec, hook="regional_pre_cts.tcl")
+        assert (kd / "regional_pre_cts.tcl").read_text() == "source /work/seam_pad_port.tcl\n" + base   # pads first, once
+
+
+def test_generator_pads_the_script_that_pre_cts_runs():
+    """gen_core_kit_legacy: the pad goes into hold_budget.tcl without regional taps, else into regional_pre_cts.tcl after
+    that file is written (a later write would drop the source line again)."""
+    g = (Path(__file__).resolve().parents[2] / "physical/die_plan/s81/cores/legacy/gen_core_kit_legacy.py").read_text()
+    assert g.count('_seam_pad("hold_budget.tcl")') == 1 and g.count('_seam_pad("regional_pre_cts.tcl")') == 1
+    assert "if _sp and not rt:" in g
+    w = g.index('(kd / "regional_pre_cts.tcl").write_text(')
+    p = g.index('_seam_pad("regional_pre_cts.tcl")')
+    c = g.index('"export PRE_CTS_TCL = /work/regional_pre_cts.tcl"')
+    assert w < p < c

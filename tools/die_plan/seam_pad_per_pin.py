@@ -65,15 +65,16 @@ def tcl_dict(spec):
     return "\n".join(lines) + "\n"
 
 
-def stage(kd, spec):
-    """Install the port-ingress pad hook in a generated kit dir (PRE_CTS hold_budget.tcl).  spec = dict or JSON path.  Fail closed."""
+def stage(kd, spec, hook="hold_budget.tcl"):
+    """Install the port-ingress pad hook in a generated kit dir (PRE_CTS script `hook`: hold_budget.tcl, or
+    regional_pre_cts.tcl for a kit with regional taps, which has no hold_budget.tcl).  spec = dict or JSON path.  Fail closed."""
     kd = Path(kd)
     if not isinstance(spec, dict):
         spec = json.loads(Path(spec).read_text())
     body = tcl_dict(spec)                       # validates
-    hb = kd / "hold_budget.tcl"
+    hb = kd / hook
     if not hb.exists():
-        raise SystemExit("seam_pad: kit has no hold_budget.tcl (PRE_CTS hook); refusing")
+        raise SystemExit(f"seam_pad: kit has no {hook} (PRE_CTS hook); refusing")
     (kd / "seam_pad_port.tcl").write_text(HOOK_TCL.read_text())
     (kd / "seam_pad_port_n.tcl").write_text(body)
     (kd / "seam_pad.json").write_text(json.dumps(spec, indent=1) + "\n")
