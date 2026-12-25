@@ -1,0 +1,10 @@
+load_slot=1 at boot edges: ['0xffffffffffff']
+0 pending D(edge) for flop outputs 0/1: {'0x0': [1, 0], '0x1': [1, 0], '0x2': [1, 0], '0x3': [0, 0], '0x4': [0, 0], '0x64': [0, 0], '0xfffffffffffe': [0, 0], '0xffffffffffff': [0, 0]}
+0 ready D(edge) for flop outputs 0/1: {'0x0': [1, 0], '0x1': [1, 0], '0x2': [1, 0], '0x3': [1, 0], '0x4': [1, 0], '0x64': [1, 0], '0xfffffffffffe': [1, 0], '0xffffffffffff': [0, 0]}
+1 pending D(edge) for flop outputs 0/1: {'0x0': [1, 0], '0x1': [1, 0], '0x2': [1, 0], '0x3': [0, 0], '0x4': [0, 0], '0x64': [0, 0], '0xfffffffffffe': [0, 0], '0xffffffffffff': [0, 0]}
+1 ready D(edge) for flop outputs 0/1: {'0x0': [1, 0], '0x1': [1, 0], '0x2': [1, 0], '0x3': [1, 0], '0x4': [1, 0], '0x64': [1, 0], '0xfffffffffffe': [1, 0], '0xffffffffffff': [0, 0]}
+2 pending D(edge) for flop outputs 0/1: {'0x0': [1, 0], '0x1': [1, 0], '0x2': [1, 0], '0x3': [0, 0], '0x4': [0, 0], '0x64': [0, 0], '0xfffffffffffe': [0, 0], '0xffffffffffff': [0, 0]}
+2 ready D(edge) for flop outputs 0/1: {'0x0': [1, 0], '0x1': [1, 0], '0x2': [1, 0], '0x3': [1, 0], '0x4': [1, 0], '0x64': [1, 0], '0xfffffffffffe': [1, 0], '0xffffffffffff': [0, 0]}
+3 pending D(edge) for flop outputs 0/1: {'0x0': [1, 0], '0x1': [1, 0], '0x2': [1, 0], '0x3': [0, 0], '0x4': [0, 0], '0x64': [0, 0], '0xfffffffffffe': [0, 0], '0xffffffffffff': [0, 0]}
+3 ready D(edge) for flop outputs 0/1: {'0x0': [1, 0], '0x1': [1, 0], '0x2': [1, 0], '0x3': [1, 0], '0x4': [1, 0], '0x64': [1, 0], '0xfffffffffffe': [1, 0], '0xffffffffffff': [0, 0]}
+context_valid flop ('DFFASRHQNx1_ASAP7_75t_R', {'CLK': 'clknet_leaf_2_clk', 'D': 'net346', 'QN': '\\u_core.u_hbc.g_hbc.u_loader/g_hbc.u_ctx_a/_0_', 'RESETN': 'otrmv_n6', 'SETN': 'net7932'})

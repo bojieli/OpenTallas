@@ -1,0 +1,13 @@
+## AND4x2_ASAP7_75t_R \u_core.u_hbc.g_hbc.u_loader/g_hbc.g_header[0].u_en/_0_
+  BUFx2 \u_core.u_hbc.g_hbc.u_loader/wire34746 ->\u_core.u_hbc.g_hbc.u_loader/net34745
+    A:BUFx3 \u_core.u_hbc.g_hbc.u_loader/wire34747 ->\u_core.u_hbc.g_hbc.u_loader/net34746
+    A:  A:BUFx2 \u_core.u_hbc.g_hbc.u_loader/wire34748 ->\u_core.u_hbc.g_hbc.u_loader/net34747
+    A:  A:  A:HB1xp67 \u_core.u_hbc.g_hbc.u_loader/wire34749 ->\u_core.u_hbc.g_hbc.u_loader/net34748
+    A:  A:  A:  A:HB1xp67 \u_core.u_hbc.g_hbc.u_loader/wire34750 ->\u_core.u_hbc.g_hbc.u_loader/net34749
+    A:  A:  A:  A:  A:HB1xp67 \u_core.u_hbc.g_hbc.u_loader/load_slew34751 ->\u_core.u_hbc.g_hbc.u_loader/net34750
+## TIELOx1_ASAP7_75t_R \u_core.u_hbc.g_hbc.u_loader/g_hbc.g_header[0].u_en/_0__331
+## TIELOx1_ASAP7_75t_R \u_core.u_hbc.g_hbc.u_loader/g_hbc.g_header[0].u_en/_0__332
+## DFFASRHQNx1_ASAP7_75t_R \u_core.u_hbc.g_hbc.u_loader/g_hbc.u_ctx_a/q$_DFF_PN0_
+  TIELOx1 \u_core.u_hbc.g_hbc.u_loader/g_hbc.u_ctx_a/q$_DFF_PN0__347 ->net346
+## TIELOx1_ASAP7_75t_R \u_core.u_hbc.g_hbc.u_loader/g_hbc.u_ctx_a/q$_DFF_PN0__347
+## TIEHIx1_ASAP7_75t_R \u_core.u_hbc.g_hbc.u_loader/g_hbc.u_ctx_a/q$_DFF_PN0__7933

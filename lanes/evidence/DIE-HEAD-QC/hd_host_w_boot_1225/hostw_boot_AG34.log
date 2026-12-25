@@ -1,0 +1,44 @@
+RTL defaults      record or frame at the boot loader, boot edge 0000000009c6
+RTL valid         record or frame at the boot loader, boot edge 0000000009c6
+RTL defaults      record or frame at the boot loader, boot edge 0000000009ca
+RTL valid         record or frame at the boot loader, boot edge 0000000009ca
+RTL defaults      type 8 frame at hd_ctl port, loader fault 00000000
+GATES babf48a7ce  record or frame at the boot loader, boot edge 0000000009c7
+RTL defaults      record or frame at the boot loader, boot edge 0000000009d0
+RTL valid         record or frame at the boot loader, boot edge 0000000009d0
+GATES babf48a7ce  record or frame at the boot loader, boot edge 0000000009cb
+RTL valid         CONTEXT VALID
+GATES babf48a7ce  type 8 frame at hd_ctl port, loader fault 00000000
+GATES babf48a7ce  record or frame at the boot loader, boot edge 0000000009d0
+RTL valid         setting 0 = 4 at hd_ctl port
+RTL defaults      type 8 frame at hd_ctl port, loader fault 00000000
+GATES babf48a7ce  type 8 frame at hd_ctl port, loader fault 00000000
+RTL valid         setting 8 = 1 at hd_ctl port
+RTL valid         setting 7 = 0 at hd_ctl port
+RTL valid         RESULT record    rank 0 stage 1: context valid 1, settings at hd_ctl port 3 of 3, loader fault 00000000, landing ready 1 fault 0, link faults 0 0
+RTL defaults      RESULT record    rank 0 stage 1: context valid 0, settings at hd_ctl port 0 of 3, loader fault 00000000, landing ready 1 fault 0, link faults 0 0
+GATES babf48a7ce  RESULT record    rank 0 stage 1: context valid 0, settings at hd_ctl port 0 of 3, loader fault 00000000, landing ready 1 fault 0, link faults 0 0
+RTL defaults      record or frame at the boot loader, boot edge ffffffffffff
+RTL valid         record or frame at the boot loader, boot edge ffffffffffff
+RTL defaults      record or frame at the boot loader, boot edge 000000000003
+RTL valid         record or frame at the boot loader, boot edge 000000000003
+GATES babf48a7ce  record or frame at the boot loader, boot edge ffffffffffff
+RTL defaults      type 8 frame at hd_ctl port, loader fault 00100000
+RTL valid         type 8 frame at hd_ctl port, loader fault 00000000
+RTL defaults      type 8 frame at hd_ctl port, loader fault 00100000
+GATES babf48a7ce  record or frame at the boot loader, boot edge 000000000003
+RTL defaults      record or frame at the boot loader, boot edge 000000000009
+RTL valid         record or frame at the boot loader, boot edge 000000000009
+GATES babf48a7ce  type 8 frame at hd_ctl port, loader fault 00100000
+GATES babf48a7ce  record or frame at the boot loader, boot edge 000000000009
+GATES babf48a7ce  type 8 frame at hd_ctl port, loader fault 00100000
+RTL defaults      type 8 frame at hd_ctl port, loader fault 00100000
+RTL valid         type 8 frame at hd_ctl port, loader fault 00000000
+GATES babf48a7ce  type 8 frame at hd_ctl port, loader fault 00100000
+RTL valid         RESULT record built-in defaults: context valid 0, settings at hd_ctl port 0 of 3, loader fault 00000000, landing ready 1 fault 0, link faults 0 0
+RTL defaults      RESULT record built-in defaults: context valid 0, settings at hd_ctl port 0 of 3, loader fault 00100000, landing ready 1 fault 0, link faults 0 0
+GATES babf48a7ce  RESULT record built-in defaults: context valid 0, settings at hd_ctl port 0 of 3, loader fault 00100000, landing ready 1 fault 0, link faults 0 0
+- /srv/opentallas-scratch2/claude/DIE-HEAD-QC/kvreset_helper/sim/tbh.sv:62: Verilog $finish
+- S i m u l a t i o n   R e p o r t: Verilator 5.050 2026-07-01
+- Verilator: $finish at 4us; walltime 2.337 s; speed 1.813 us/s
+- Verilator: cpu 2.336 s on 1 threads; allocated 18 MB

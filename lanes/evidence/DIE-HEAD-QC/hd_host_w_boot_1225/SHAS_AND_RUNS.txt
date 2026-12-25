@@ -1,0 +1,23 @@
+hd_host_w babf48a7ce: evidence that the counted block rejects every boot record (DIE-HEAD-QC helper, 2026-12-25)
+
+database sha256: babf48a7ce5904d7aaaf603f2145e4ec9b39bcea1c8ff671f6a90bbc8de49237
+netlist  sha256: 603b1ceb629856645d5f442e15ecfddf29fce538a783e08df31675948c1f5b36  (6_final.v)
+work folder: epyc9:/srv/opentallas-scratch2/claude/DIE-HEAD-QC/kvreset_helper/{gate,sim}
+
+Files
+ cone.py NETLIST PATTERN DEPTH   prints the logic in front of a flop     -> cone.out
+ ev.py NETLIST                   evaluates the loader gates for chosen boot-counter values -> ev.out
+ nl2v.py                         turns the 6_final.v netlist into a functional Verilog model (cell functions from the ASAP7 liberty)
+ tbh.sv                          same host, three devices: that gate model, RTL with the built defaults, RTL with valid values
+ hostw_boot_AG34.log, _AG35.log  simulation output; the two values are launch phases of the host for the gate model
+
+Result of the simulation
+ device                      record for rank 0 stage 1     record with the built-in default identity
+ gates babf48a7ce            context 0, settings 0 of 3    context 0, settings 0 of 3, loader fault 5
+ RTL with built defaults     context 0, settings 0 of 3    context 0, settings 0 of 3, loader fault 5
+ RTL with valid values       context 1, settings 3 of 3    context 0, settings 0 of 3
+ The default-identity header was put exactly on the built header date ffffffffffff (boot counter preset in the bench).
+
+Limits
+ Functional gate model without delays. All other pins of the block tied idle. The first record was simulated on the gates at
+ 10 launch phases (boot edges 9c0 to 9cc); that no other phase works follows from ev.out and cone.out.
