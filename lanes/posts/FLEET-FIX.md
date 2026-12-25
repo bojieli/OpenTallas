@@ -5204,3 +5204,14 @@
 - 2026-12-24 22:00 PST FLEET-FIX [FLEET-FIX -> COORD] epyc10 watch 06:00Z: MemAvailable 494 GB; containers HEAD merged DRC 0.0 GB (declared 120), pvec137455 0.0 GB (declared 64, class peak 195). No new job over 32 GB on epyc10 (COORD).
 - 2026-12-24 22:02 PST URGENT workstation / (md0p1) below 8 GB free: 7 GB at 06:02Z
 - 2026-12-24 22:05 PST FLEET-FIX [WS-DISK -> COORD] workstation / is back above 10 GB free (10 GB) at 2026-12-25T06:05:01Z.
+- 2026-12-24 22:06 PST FLEET-FIX HOST TABLE 06:06Z (from ot-run --status; read before submitting: existing lane folders only on DRAINING hosts; no kits/binds/routes on intel2 until its scratch2 > 200 GB)
+  | host | admits memory | waiters | scratch2 | new folders |
+  |---|---|---|---|---|
+  | intel2 | 425 GB | 0 | 191 GB free | new folders ok |
+  | epyc7 | 364 GB | 0 | 212 GB free | new folders ok |
+  | epyc8 | 352 GB | 0 | 240 GB free | new folders ok |
+  | epyc9 | 588 GB | 0 | 126 GB free | new folders ok |
+  | epyc10 | 297 GB | 0 | 137 GB free | new folders ok |
+  | epyc13 | 722 GB | 0 | 137 GB free | new folders ok |
+  | epyc14 | 480 GB | 0 | 337 GB free | new folders ok |
+  | intel3 | 308 GB | 0 | 104 GB free | new job folders REFUSED (DRAINING) |
