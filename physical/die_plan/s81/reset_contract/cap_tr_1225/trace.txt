@@ -1,0 +1,209 @@
+## parent ot_s81sl_capc5r, counted db 1bd42f9b082c, archived 6_final.v
+INSTANCE ot_s81sl_cap_tr u_te
+ clock pin clk: PORT ck_ce through 2 buffers
+ pin rst_n net u_lpr_ce.q[0]
+ REG u_lpr_ce.q$_DFF_P_ DFFHQNx1_ASAP7_75t_R inverted 1 buffers 1 async {} clock: PORT ck_ce through 9 buffers
+ REG u_lpr_ce.g_reg.r[0]$_DFF_P_ DFFHQNx1_ASAP7_75t_R inverted 1 buffers 1 async {} clock: PORT ck_ce through 9 buffers
+ PORT rst_n_ce inverted 0 buffers 3  <- registers on the way: 2
+INSTANCE ot_s81sl_cap_tr u_tw
+ clock pin clk: PORT ck_cw through 2 buffers
+ pin rst_n net net3307
+ REG u_lpr_cw.q$_DFF_P_ DFFHQNx1_ASAP7_75t_R inverted 1 buffers 3 async {} clock: PORT ck_cw through 9 buffers
+ REG u_lpr_cw.g_reg.r[0]$_DFF_P_ DFFHQNx1_ASAP7_75t_R inverted 1 buffers 2 async {} clock: PORT ck_cw through 9 buffers
+ PORT rst_n_cw inverted 0 buffers 4  <- registers on the way: 2
+## slice dsdv_slice_c1x_C__t1__ax_ed712f9ec2, archived 6_final.v
+INSTANCE ot_s81sl_capc5r u_bound.u_u_s_1S_u_lp_u_cap
+ clock pin ck_ce: PORT clk_t98 through 3 buffers
+ clock pin ck_cw: PORT clk_c10 through 1 buffers
+ pin rst_n_ce net net281818
+ REG u_bound.u_rrl_88/q$_DFF_P_ DFFHQNx1_ASAP7_75t_R inverted 1 buffers 7 async {} clock: PORT clk_t39 through 6 buffers
+ REG u_bound.u_rrl_87/q$_DFF_N_ DFFLQNx2_ASAP7_75t_R inverted 1 buffers 2 async {} clock: PORT clk through 8 buffers
+ REG u_bound.u_rrl_87/state$_DFF_P_ DFFHQNx1_ASAP7_75t_R inverted 1 buffers 1 async {} clock: PORT clk through 8 buffers
+ REG u_bound.u_rrl_86/q$_DFF_N_ DFFLQNx1_ASAP7_75t_R inverted 1 buffers 1 async {} clock: PORT clk through 8 buffers
+ REG u_bound.u_rrl_86/state$_DFF_P_ DFFHQNx1_ASAP7_75t_R inverted 1 buffers 1 async {} clock: PORT clk through 8 buffers
+ REG u_bound.u_rrl_85/q$_DFF_N_ DFFLQNx1_ASAP7_75t_R inverted 1 buffers 1 async {} clock: PORT clk through 8 buffers
+ REG u_bound.u_rrl_85/state$_DFF_P_ DFFHQNx1_ASAP7_75t_R inverted 1 buffers 1 async {} clock: PORT clk through 8 buffers
+ REG u_bound.u_rrl_63/q$_DFF_N_ DFFLQNx1_ASAP7_75t_R inverted 1 buffers 3 async {} clock: PORT clk_t20 through 9 buffers
+ REG u_bound.u_rrl_63/state$_DFF_P_ DFFHQNx1_ASAP7_75t_R inverted 1 buffers 1 async {} clock: PORT clk_t20 through 9 buffers
+ REG u_bound.u_rrl_62/q$_DFF_N_ DFFLQNx3_ASAP7_75t_R inverted 1 buffers 3 async {} clock: PORT clk_t119 through 8 buffers
+ REG u_bound.u_rrl_62/state$_DFF_P_ DFFHQNx1_ASAP7_75t_R inverted 1 buffers 1 async {} clock: PORT clk_t119 through 8 buffers
+ REG u_bound.u_rrl_61/q$_DFF_N_ DFFLQNx1_ASAP7_75t_R inverted 1 buffers 1 async {} clock: PORT clk_t119 through 8 buffers
+ REG u_bound.u_rrl_61/state$_DFF_P_ DFFHQNx1_ASAP7_75t_R inverted 1 buffers 1 async {} clock: PORT clk_t119 through 8 buffers
+ REG u_bound.u_rrl_60/q$_DFF_N_ DFFLQNx1_ASAP7_75t_R inverted 1 buffers 1 async {} clock: PORT clk_t119 through 8 buffers
+ REG u_bound.u_rrl_60/state$_DFF_P_ DFFHQNx1_ASAP7_75t_R inverted 1 buffers 1 async {} clock: PORT clk_t119 through 8 buffers
+ REG u_bound.u_rrl_59/q$_DFF_N_ DFFLQNx1_ASAP7_75t_R inverted 1 buffers 1 async {} clock: PORT clk_t119 through 8 buffers
+ REG u_bound.u_rrl_59/state$_DFF_P_ DFFHQNx1_ASAP7_75t_R inverted 1 buffers 1 async {} clock: PORT clk_t119 through 8 buffers
+ REG u_bound.u_rst_in/q$_DFF_P_ DFFHQNx1_ASAP7_75t_R inverted 1 buffers 2 async {} clock: PORT clk_t119 through 8 buffers
+ PORT arst_n inverted 0 buffers 1  <- registers on the way: 18
+ pin rst_n_cw net net281810
+ REG u_bound.u_rrl_88/q$_DFF_P_ DFFHQNx1_ASAP7_75t_R inverted 1 buffers 10 async {} clock: PORT clk_t39 through 6 buffers
+ REG u_bound.u_rrl_87/q$_DFF_N_ DFFLQNx2_ASAP7_75t_R inverted 1 buffers 2 async {} clock: PORT clk through 8 buffers
+ REG u_bound.u_rrl_87/state$_DFF_P_ DFFHQNx1_ASAP7_75t_R inverted 1 buffers 1 async {} clock: PORT clk through 8 buffers
+ REG u_bound.u_rrl_86/q$_DFF_N_ DFFLQNx1_ASAP7_75t_R inverted 1 buffers 1 async {} clock: PORT clk through 8 buffers
+ REG u_bound.u_rrl_86/state$_DFF_P_ DFFHQNx1_ASAP7_75t_R inverted 1 buffers 1 async {} clock: PORT clk through 8 buffers
+ REG u_bound.u_rrl_85/q$_DFF_N_ DFFLQNx1_ASAP7_75t_R inverted 1 buffers 1 async {} clock: PORT clk through 8 buffers
+ REG u_bound.u_rrl_85/state$_DFF_P_ DFFHQNx1_ASAP7_75t_R inverted 1 buffers 1 async {} clock: PORT clk through 8 buffers
+ REG u_bound.u_rrl_63/q$_DFF_N_ DFFLQNx1_ASAP7_75t_R inverted 1 buffers 3 async {} clock: PORT clk_t20 through 9 buffers
+ REG u_bound.u_rrl_63/state$_DFF_P_ DFFHQNx1_ASAP7_75t_R inverted 1 buffers 1 async {} clock: PORT clk_t20 through 9 buffers
+ REG u_bound.u_rrl_62/q$_DFF_N_ DFFLQNx3_ASAP7_75t_R inverted 1 buffers 3 async {} clock: PORT clk_t119 through 8 buffers
+ REG u_bound.u_rrl_62/state$_DFF_P_ DFFHQNx1_ASAP7_75t_R inverted 1 buffers 1 async {} clock: PORT clk_t119 through 8 buffers
+ REG u_bound.u_rrl_61/q$_DFF_N_ DFFLQNx1_ASAP7_75t_R inverted 1 buffers 1 async {} clock: PORT clk_t119 through 8 buffers
+ REG u_bound.u_rrl_61/state$_DFF_P_ DFFHQNx1_ASAP7_75t_R inverted 1 buffers 1 async {} clock: PORT clk_t119 through 8 buffers
+ REG u_bound.u_rrl_60/q$_DFF_N_ DFFLQNx1_ASAP7_75t_R inverted 1 buffers 1 async {} clock: PORT clk_t119 through 8 buffers
+ REG u_bound.u_rrl_60/state$_DFF_P_ DFFHQNx1_ASAP7_75t_R inverted 1 buffers 1 async {} clock: PORT clk_t119 through 8 buffers
+ REG u_bound.u_rrl_59/q$_DFF_N_ DFFLQNx1_ASAP7_75t_R inverted 1 buffers 1 async {} clock: PORT clk_t119 through 8 buffers
+ REG u_bound.u_rrl_59/state$_DFF_P_ DFFHQNx1_ASAP7_75t_R inverted 1 buffers 1 async {} clock: PORT clk_t119 through 8 buffers
+ REG u_bound.u_rst_in/q$_DFF_P_ DFFHQNx1_ASAP7_75t_R inverted 1 buffers 2 async {} clock: PORT clk_t119 through 8 buffers
+ PORT arst_n inverted 0 buffers 1  <- registers on the way: 18
+## slice dsdv_slice_c1x_C__t6__ax_d28a1555ac, archived 6_final.v
+INSTANCE ot_s81sl_capc5r u_bound.u_u_s_5S_u_lp_u_cap
+ clock pin ck_ce: PORT clk_t83 through 2 buffers
+ clock pin ck_cw: PORT clk_t119 through 2 buffers
+ pin rst_n_ce net net359531
+ REG u_bound.u_rrl_170/q$_DFF_P_ DFFHQNx1_ASAP7_75t_R inverted 1 buffers 7 async {} clock: PORT clk through 6 buffers
+ REG u_bound.u_rrl_169/q$_DFF_N_ DFFLQNx1_ASAP7_75t_R inverted 1 buffers 1 async {} clock: PORT clk through 6 buffers
+ REG u_bound.u_rrl_169/state$_DFF_P_ DFFHQNx1_ASAP7_75t_R inverted 1 buffers 1 async {} clock: PORT clk through 6 buffers
+ REG u_bound.u_rrl_168/q$_DFF_N_ DFFLQNx1_ASAP7_75t_R inverted 1 buffers 1 async {} clock: PORT clk through 6 buffers
+ REG u_bound.u_rrl_168/state$_DFF_P_ DFFHQNx1_ASAP7_75t_R inverted 1 buffers 1 async {} clock: PORT clk through 6 buffers
+ REG u_bound.u_rrl_167/q$_DFF_N_ DFFLQNx1_ASAP7_75t_R inverted 1 buffers 1 async {} clock: PORT clk through 6 buffers
+ REG u_bound.u_rrl_167/state$_DFF_P_ DFFHQNx1_ASAP7_75t_R inverted 1 buffers 1 async {} clock: PORT clk through 6 buffers
+ REG u_bound.u_rrl_166/q$_DFF_N_ DFFLQNx1_ASAP7_75t_R inverted 1 buffers 2 async {} clock: PORT clk through 6 buffers
+ REG u_bound.u_rrl_166/state$_DFF_P_ DFFHQNx1_ASAP7_75t_R inverted 1 buffers 1 async {} clock: PORT clk through 6 buffers
+ REG u_bound.u_rrl_165/q$_DFF_N_ DFFLQNx3_ASAP7_75t_R inverted 1 buffers 3 async {} clock: PORT clk_t28 through 8 buffers
+ REG u_bound.u_rrl_165/state$_DFF_P_ DFFHQNx1_ASAP7_75t_R inverted 1 buffers 1 async {} clock: PORT clk_t28 through 8 buffers
+ REG u_bound.u_rrl_164/q$_DFF_N_ DFFLQNx3_ASAP7_75t_R inverted 1 buffers 3 async {} clock: PORT clk_t36 through 10 buffers
+ REG u_bound.u_rrl_164/state$_DFF_P_ DFFHQNx1_ASAP7_75t_R inverted 1 buffers 1 async {} clock: PORT clk_t36 through 10 buffers
+ REG u_bound.u_rrl_163/q$_DFF_N_ DFFLQNx1_ASAP7_75t_R inverted 1 buffers 1 async {} clock: PORT clk_t36 through 10 buffers
+ REG u_bound.u_rrl_163/state$_DFF_P_ DFFHQNx1_ASAP7_75t_R inverted 1 buffers 1 async {} clock: PORT clk_t36 through 10 buffers
+ REG u_bound.u_rst_in/q$_DFF_P_ DFFHQNx1_ASAP7_75t_R inverted 1 buffers 3 async {} clock: PORT clk_t36 through 10 buffers
+ PORT arst_n inverted 0 buffers 1  <- registers on the way: 16
+ pin rst_n_cw net net359528
+ REG u_bound.u_rrl_170/q$_DFF_P_ DFFHQNx1_ASAP7_75t_R inverted 1 buffers 9 async {} clock: PORT clk through 6 buffers
+ REG u_bound.u_rrl_169/q$_DFF_N_ DFFLQNx1_ASAP7_75t_R inverted 1 buffers 1 async {} clock: PORT clk through 6 buffers
+ REG u_bound.u_rrl_169/state$_DFF_P_ DFFHQNx1_ASAP7_75t_R inverted 1 buffers 1 async {} clock: PORT clk through 6 buffers
+ REG u_bound.u_rrl_168/q$_DFF_N_ DFFLQNx1_ASAP7_75t_R inverted 1 buffers 1 async {} clock: PORT clk through 6 buffers
+ REG u_bound.u_rrl_168/state$_DFF_P_ DFFHQNx1_ASAP7_75t_R inverted 1 buffers 1 async {} clock: PORT clk through 6 buffers
+ REG u_bound.u_rrl_167/q$_DFF_N_ DFFLQNx1_ASAP7_75t_R inverted 1 buffers 1 async {} clock: PORT clk through 6 buffers
+ REG u_bound.u_rrl_167/state$_DFF_P_ DFFHQNx1_ASAP7_75t_R inverted 1 buffers 1 async {} clock: PORT clk through 6 buffers
+ REG u_bound.u_rrl_166/q$_DFF_N_ DFFLQNx1_ASAP7_75t_R inverted 1 buffers 2 async {} clock: PORT clk through 6 buffers
+ REG u_bound.u_rrl_166/state$_DFF_P_ DFFHQNx1_ASAP7_75t_R inverted 1 buffers 1 async {} clock: PORT clk through 6 buffers
+ REG u_bound.u_rrl_165/q$_DFF_N_ DFFLQNx3_ASAP7_75t_R inverted 1 buffers 3 async {} clock: PORT clk_t28 through 8 buffers
+ REG u_bound.u_rrl_165/state$_DFF_P_ DFFHQNx1_ASAP7_75t_R inverted 1 buffers 1 async {} clock: PORT clk_t28 through 8 buffers
+ REG u_bound.u_rrl_164/q$_DFF_N_ DFFLQNx3_ASAP7_75t_R inverted 1 buffers 3 async {} clock: PORT clk_t36 through 10 buffers
+ REG u_bound.u_rrl_164/state$_DFF_P_ DFFHQNx1_ASAP7_75t_R inverted 1 buffers 1 async {} clock: PORT clk_t36 through 10 buffers
+ REG u_bound.u_rrl_163/q$_DFF_N_ DFFLQNx1_ASAP7_75t_R inverted 1 buffers 1 async {} clock: PORT clk_t36 through 10 buffers
+ REG u_bound.u_rrl_163/state$_DFF_P_ DFFHQNx1_ASAP7_75t_R inverted 1 buffers 1 async {} clock: PORT clk_t36 through 10 buffers
+ REG u_bound.u_rst_in/q$_DFF_P_ DFFHQNx1_ASAP7_75t_R inverted 1 buffers 3 async {} clock: PORT clk_t36 through 10 buffers
+ PORT arst_n inverted 0 buffers 1  <- registers on the way: 16
+## slice dsdv_slice_lepe_nh_mus_C__t1__ax_130cd6c214, archived 6_final.v
+INSTANCE ot_s81sl_capc5r u_bound.u_u_s_7S_u_sl_u_cap
+ clock pin ck_ce: PORT clk_t81 through 2 buffers
+ clock pin ck_cw: PORT clk_t16 through 2 buffers
+ pin rst_n_ce net net410861
+ REG u_bound.u_d6_u_s_7S_4_Y.q$_DFF_P_ DFFHQNx1_ASAP7_75t_R inverted 1 buffers 3 async {} clock: PORT clk_t35 through 3 buffers
+ REG u_bound.u_d6_u_s_7S_4_Y.r[4]$_DFF_P_ DFFHQNx1_ASAP7_75t_R inverted 1 buffers 1 async {} clock: PORT clk_t35 through 3 buffers
+ REG u_bound.u_d6_u_s_7S_4_Y.r[3]$_DFF_P_ DFFHQNx1_ASAP7_75t_R inverted 1 buffers 1 async {} clock: PORT clk_t35 through 3 buffers
+ REG u_bound.u_d6_u_s_7S_4_Y.r[2]$_DFF_P_ DFFHQNx1_ASAP7_75t_R inverted 1 buffers 1 async {} clock: PORT clk_t35 through 3 buffers
+ REG u_bound.u_d6_u_s_7S_4_Y.r[1]$_DFF_P_ DFFHQNx1_ASAP7_75t_R inverted 1 buffers 1 async {} clock: PORT clk_t35 through 3 buffers
+ REG u_bound.u_d6_u_s_7S_4_Y.r[0]$_DFF_P_ DFFHQNx1_ASAP7_75t_R inverted 1 buffers 1 async {} clock: PORT clk_t35 through 3 buffers
+ REG u_bound.u_rrl_730/q$_DFF_P_ DFFHQNx1_ASAP7_75t_R inverted 1 buffers 3 async {} clock: PORT clk_t169 through 4 buffers
+ REG u_bound.u_rrl_728/q$_DFF_N_ DFFLQNx1_ASAP7_75t_R inverted 1 buffers 3 async {} clock: PORT clk_t122 through 4 buffers
+ REG u_bound.u_rrl_728/state$_DFF_P_ DFFHQNx1_ASAP7_75t_R inverted 1 buffers 1 async {} clock: PORT clk_t122 through 4 buffers
+ REG u_bound.u_rrl_727/q$_DFF_N_ DFFLQNx1_ASAP7_75t_R inverted 1 buffers 1 async {} clock: PORT clk_t122 through 4 buffers
+ REG u_bound.u_rrl_727/state$_DFF_P_ DFFHQNx1_ASAP7_75t_R inverted 1 buffers 1 async {} clock: PORT clk_t122 through 4 buffers
+ REG u_bound.u_rrl_726/q$_DFF_N_ DFFLQNx1_ASAP7_75t_R inverted 1 buffers 1 async {} clock: PORT clk_t122 through 4 buffers
+ REG u_bound.u_rrl_726/state$_DFF_P_ DFFHQNx1_ASAP7_75t_R inverted 1 buffers 1 async {} clock: PORT clk_t122 through 4 buffers
+ REG u_bound.u_rrl_725/q$_DFF_N_ DFFLQNx1_ASAP7_75t_R inverted 1 buffers 1 async {} clock: PORT clk_t122 through 4 buffers
+ REG u_bound.u_rrl_725/state$_DFF_P_ DFFHQNx1_ASAP7_75t_R inverted 1 buffers 1 async {} clock: PORT clk_t122 through 4 buffers
+ REG u_bound.u_rrl_724/q$_DFF_N_ DFFLQNx1_ASAP7_75t_R inverted 1 buffers 1 async {} clock: PORT clk_t122 through 4 buffers
+ REG u_bound.u_rrl_724/state$_DFF_P_ DFFHQNx1_ASAP7_75t_R inverted 1 buffers 1 async {} clock: PORT clk_t122 through 4 buffers
+ REG u_bound.u_rrl_723/q$_DFF_N_ DFFLQNx2_ASAP7_75t_R inverted 1 buffers 3 async {} clock: PORT clk_t132 through 2 buffers
+ REG u_bound.u_rrl_723/state$_DFF_P_ DFFHQNx1_ASAP7_75t_R inverted 1 buffers 1 async {} clock: PORT clk_t132 through 2 buffers
+ REG u_bound.u_rrl_708/q$_DFF_N_ DFFLQNx1_ASAP7_75t_R inverted 1 buffers 3 async {} clock: PORT clk_t155 through 3 buffers
+ REG u_bound.u_rrl_708/state$_DFF_P_ DFFHQNx1_ASAP7_75t_R inverted 1 buffers 1 async {} clock: PORT clk_t155 through 3 buffers
+ REG u_bound.u_rrl_707/q$_DFF_N_ DFFLQNx1_ASAP7_75t_R inverted 1 buffers 1 async {} clock: PORT clk_t155 through 3 buffers
+ REG u_bound.u_rrl_707/state$_DFF_P_ DFFHQNx1_ASAP7_75t_R inverted 1 buffers 1 async {} clock: PORT clk_t155 through 3 buffers
+ REG u_bound.u_rst_in/q$_DFF_P_ DFFHQNx1_ASAP7_75t_R inverted 1 buffers 2 async {} clock: PORT clk_t118 through 2 buffers
+ PORT arst_n inverted 0 buffers 1  <- registers on the way: 24
+ pin rst_n_cw net net410859
+ REG u_bound.u_d6_u_s_7S_4_Y.q$_DFF_P_ DFFHQNx1_ASAP7_75t_R inverted 1 buffers 5 async {} clock: PORT clk_t35 through 3 buffers
+ REG u_bound.u_d6_u_s_7S_4_Y.r[4]$_DFF_P_ DFFHQNx1_ASAP7_75t_R inverted 1 buffers 1 async {} clock: PORT clk_t35 through 3 buffers
+ REG u_bound.u_d6_u_s_7S_4_Y.r[3]$_DFF_P_ DFFHQNx1_ASAP7_75t_R inverted 1 buffers 1 async {} clock: PORT clk_t35 through 3 buffers
+ REG u_bound.u_d6_u_s_7S_4_Y.r[2]$_DFF_P_ DFFHQNx1_ASAP7_75t_R inverted 1 buffers 1 async {} clock: PORT clk_t35 through 3 buffers
+ REG u_bound.u_d6_u_s_7S_4_Y.r[1]$_DFF_P_ DFFHQNx1_ASAP7_75t_R inverted 1 buffers 1 async {} clock: PORT clk_t35 through 3 buffers
+ REG u_bound.u_d6_u_s_7S_4_Y.r[0]$_DFF_P_ DFFHQNx1_ASAP7_75t_R inverted 1 buffers 1 async {} clock: PORT clk_t35 through 3 buffers
+ REG u_bound.u_rrl_730/q$_DFF_P_ DFFHQNx1_ASAP7_75t_R inverted 1 buffers 3 async {} clock: PORT clk_t169 through 4 buffers
+ REG u_bound.u_rrl_728/q$_DFF_N_ DFFLQNx1_ASAP7_75t_R inverted 1 buffers 3 async {} clock: PORT clk_t122 through 4 buffers
+ REG u_bound.u_rrl_728/state$_DFF_P_ DFFHQNx1_ASAP7_75t_R inverted 1 buffers 1 async {} clock: PORT clk_t122 through 4 buffers
+ REG u_bound.u_rrl_727/q$_DFF_N_ DFFLQNx1_ASAP7_75t_R inverted 1 buffers 1 async {} clock: PORT clk_t122 through 4 buffers
+ REG u_bound.u_rrl_727/state$_DFF_P_ DFFHQNx1_ASAP7_75t_R inverted 1 buffers 1 async {} clock: PORT clk_t122 through 4 buffers
+ REG u_bound.u_rrl_726/q$_DFF_N_ DFFLQNx1_ASAP7_75t_R inverted 1 buffers 1 async {} clock: PORT clk_t122 through 4 buffers
+ REG u_bound.u_rrl_726/state$_DFF_P_ DFFHQNx1_ASAP7_75t_R inverted 1 buffers 1 async {} clock: PORT clk_t122 through 4 buffers
+ REG u_bound.u_rrl_725/q$_DFF_N_ DFFLQNx1_ASAP7_75t_R inverted 1 buffers 1 async {} clock: PORT clk_t122 through 4 buffers
+ REG u_bound.u_rrl_725/state$_DFF_P_ DFFHQNx1_ASAP7_75t_R inverted 1 buffers 1 async {} clock: PORT clk_t122 through 4 buffers
+ REG u_bound.u_rrl_724/q$_DFF_N_ DFFLQNx1_ASAP7_75t_R inverted 1 buffers 1 async {} clock: PORT clk_t122 through 4 buffers
+ REG u_bound.u_rrl_724/state$_DFF_P_ DFFHQNx1_ASAP7_75t_R inverted 1 buffers 1 async {} clock: PORT clk_t122 through 4 buffers
+ REG u_bound.u_rrl_723/q$_DFF_N_ DFFLQNx2_ASAP7_75t_R inverted 1 buffers 3 async {} clock: PORT clk_t132 through 2 buffers
+ REG u_bound.u_rrl_723/state$_DFF_P_ DFFHQNx1_ASAP7_75t_R inverted 1 buffers 1 async {} clock: PORT clk_t132 through 2 buffers
+ REG u_bound.u_rrl_708/q$_DFF_N_ DFFLQNx1_ASAP7_75t_R inverted 1 buffers 3 async {} clock: PORT clk_t155 through 3 buffers
+ REG u_bound.u_rrl_708/state$_DFF_P_ DFFHQNx1_ASAP7_75t_R inverted 1 buffers 1 async {} clock: PORT clk_t155 through 3 buffers
+ REG u_bound.u_rrl_707/q$_DFF_N_ DFFLQNx1_ASAP7_75t_R inverted 1 buffers 1 async {} clock: PORT clk_t155 through 3 buffers
+ REG u_bound.u_rrl_707/state$_DFF_P_ DFFHQNx1_ASAP7_75t_R inverted 1 buffers 1 async {} clock: PORT clk_t155 through 3 buffers
+ REG u_bound.u_rst_in/q$_DFF_P_ DFFHQNx1_ASAP7_75t_R inverted 1 buffers 2 async {} clock: PORT clk_t118 through 2 buffers
+ PORT arst_n inverted 0 buffers 1  <- registers on the way: 24
+## slice dsdv_slice_lepw_mus_C__t1, netlist written from the counted db eb6c99f6bf7e
+INSTANCE ot_s81sl_capc5r u_bound.u_u_s_0S_u_sl_u_cap
+ clock pin ck_ce: PORT clk_t53 through 7 buffers
+ clock pin ck_cw: PORT clk_c10 through 1 buffers
+ pin rst_n_ce net net317097
+ REG u_bound.u_d6_u_s_0S_8_Y.q$_DFF_P_ DFFHQNx1_ASAP7_75t_R inverted 1 buffers 5 async {} clock: PORT clk_t96 through 10 buffers
+ REG u_bound.u_d6_u_s_0S_8_Y.r[4]$_DFF_P_ DFFHQNx1_ASAP7_75t_R inverted 1 buffers 1 async {} clock: PORT clk_t96 through 10 buffers
+ REG u_bound.u_d6_u_s_0S_8_Y.r[3]$_DFF_P_ DFFHQNx1_ASAP7_75t_R inverted 1 buffers 1 async {} clock: PORT clk_t96 through 10 buffers
+ REG u_bound.u_d6_u_s_0S_8_Y.r[2]$_DFF_P_ DFFHQNx1_ASAP7_75t_R inverted 1 buffers 1 async {} clock: PORT clk_t96 through 10 buffers
+ REG u_bound.u_d6_u_s_0S_8_Y.r[1]$_DFF_P_ DFFHQNx1_ASAP7_75t_R inverted 1 buffers 1 async {} clock: PORT clk_t96 through 10 buffers
+ REG u_bound.u_d6_u_s_0S_8_Y.r[0]$_DFF_P_ DFFHQNx1_ASAP7_75t_R inverted 1 buffers 1 async {} clock: PORT clk_t96 through 10 buffers
+ REG u_bound.u_rrl_69/q$_DFF_P_ DFFHQNx1_ASAP7_75t_R inverted 1 buffers 2 async {} clock: PORT clk through 10 buffers
+ REG u_bound.u_rrl_68/q$_DFF_N_ DFFLQNx1_ASAP7_75t_R inverted 1 buffers 1 async {} clock: PORT clk through 10 buffers
+ REG u_bound.u_rrl_68/state$_DFF_P_ DFFHQNx1_ASAP7_75t_R inverted 1 buffers 1 async {} clock: PORT clk through 10 buffers
+ REG u_bound.u_rrl_67/q$_DFF_N_ DFFLQNx1_ASAP7_75t_R inverted 1 buffers 1 async {} clock: PORT clk through 10 buffers
+ REG u_bound.u_rrl_67/state$_DFF_P_ DFFHQNx1_ASAP7_75t_R inverted 1 buffers 1 async {} clock: PORT clk through 10 buffers
+ REG u_bound.u_rrl_66/q$_DFF_N_ DFFLQNx1_ASAP7_75t_R inverted 1 buffers 1 async {} clock: PORT clk through 10 buffers
+ REG u_bound.u_rrl_66/state$_DFF_P_ DFFHQNx1_ASAP7_75t_R inverted 1 buffers 1 async {} clock: PORT clk through 10 buffers
+ REG u_bound.u_rrl_65/q$_DFF_N_ DFFLQNx1_ASAP7_75t_R inverted 1 buffers 2 async {} clock: PORT clk_t86 through 7 buffers
+ REG u_bound.u_rrl_65/state$_DFF_P_ DFFHQNx1_ASAP7_75t_R inverted 1 buffers 1 async {} clock: PORT clk_t86 through 7 buffers
+ REG u_bound.u_rrl_64/q$_DFF_N_ DFFLQNx3_ASAP7_75t_R inverted 1 buffers 3 async {} clock: PORT clk_t75 through 8 buffers
+ REG u_bound.u_rrl_64/state$_DFF_P_ DFFHQNx1_ASAP7_75t_R inverted 1 buffers 1 async {} clock: PORT clk_t75 through 8 buffers
+ REG u_bound.u_rrl_63/q$_DFF_N_ DFFLQNx1_ASAP7_75t_R inverted 1 buffers 1 async {} clock: PORT clk_t75 through 8 buffers
+ REG u_bound.u_rrl_63/state$_DFF_P_ DFFHQNx1_ASAP7_75t_R inverted 1 buffers 1 async {} clock: PORT clk_t75 through 8 buffers
+ REG u_bound.u_rrl_10/q$_DFF_N_ DFFLQNx1_ASAP7_75t_R inverted 1 buffers 3 async {} clock: PORT clk_t93 through 12 buffers
+ REG u_bound.u_rrl_10/state$_DFF_P_ DFFHQNx1_ASAP7_75t_R inverted 1 buffers 1 async {} clock: PORT clk_t93 through 12 buffers
+ REG u_bound.u_rrl_9/q$_DFF_N_ DFFLQNx1_ASAP7_75t_R inverted 1 buffers 1 async {} clock: PORT clk_t93 through 12 buffers
+ REG u_bound.u_rrl_9/state$_DFF_P_ DFFHQNx1_ASAP7_75t_R inverted 1 buffers 1 async {} clock: PORT clk_t93 through 12 buffers
+ REG u_bound.u_rst_in/q$_DFF_P_ DFFHQNx1_ASAP7_75t_R inverted 1 buffers 3 async {} clock: PORT clk_t93 through 17 buffers
+ PORT arst_n inverted 0 buffers 1  <- registers on the way: 24
+ pin rst_n_cw net net317090
+ REG u_bound.u_d6_u_s_0S_8_Y.q$_DFF_P_ DFFHQNx1_ASAP7_75t_R inverted 1 buffers 7 async {} clock: PORT clk_t96 through 10 buffers
+ REG u_bound.u_d6_u_s_0S_8_Y.r[4]$_DFF_P_ DFFHQNx1_ASAP7_75t_R inverted 1 buffers 1 async {} clock: PORT clk_t96 through 10 buffers
+ REG u_bound.u_d6_u_s_0S_8_Y.r[3]$_DFF_P_ DFFHQNx1_ASAP7_75t_R inverted 1 buffers 1 async {} clock: PORT clk_t96 through 10 buffers
+ REG u_bound.u_d6_u_s_0S_8_Y.r[2]$_DFF_P_ DFFHQNx1_ASAP7_75t_R inverted 1 buffers 1 async {} clock: PORT clk_t96 through 10 buffers
+ REG u_bound.u_d6_u_s_0S_8_Y.r[1]$_DFF_P_ DFFHQNx1_ASAP7_75t_R inverted 1 buffers 1 async {} clock: PORT clk_t96 through 10 buffers
+ REG u_bound.u_d6_u_s_0S_8_Y.r[0]$_DFF_P_ DFFHQNx1_ASAP7_75t_R inverted 1 buffers 1 async {} clock: PORT clk_t96 through 10 buffers
+ REG u_bound.u_rrl_69/q$_DFF_P_ DFFHQNx1_ASAP7_75t_R inverted 1 buffers 2 async {} clock: PORT clk through 10 buffers
+ REG u_bound.u_rrl_68/q$_DFF_N_ DFFLQNx1_ASAP7_75t_R inverted 1 buffers 1 async {} clock: PORT clk through 10 buffers
+ REG u_bound.u_rrl_68/state$_DFF_P_ DFFHQNx1_ASAP7_75t_R inverted 1 buffers 1 async {} clock: PORT clk through 10 buffers
+ REG u_bound.u_rrl_67/q$_DFF_N_ DFFLQNx1_ASAP7_75t_R inverted 1 buffers 1 async {} clock: PORT clk through 10 buffers
+ REG u_bound.u_rrl_67/state$_DFF_P_ DFFHQNx1_ASAP7_75t_R inverted 1 buffers 1 async {} clock: PORT clk through 10 buffers
+ REG u_bound.u_rrl_66/q$_DFF_N_ DFFLQNx1_ASAP7_75t_R inverted 1 buffers 1 async {} clock: PORT clk through 10 buffers
+ REG u_bound.u_rrl_66/state$_DFF_P_ DFFHQNx1_ASAP7_75t_R inverted 1 buffers 1 async {} clock: PORT clk through 10 buffers
+ REG u_bound.u_rrl_65/q$_DFF_N_ DFFLQNx1_ASAP7_75t_R inverted 1 buffers 2 async {} clock: PORT clk_t86 through 7 buffers
+ REG u_bound.u_rrl_65/state$_DFF_P_ DFFHQNx1_ASAP7_75t_R inverted 1 buffers 1 async {} clock: PORT clk_t86 through 7 buffers
+ REG u_bound.u_rrl_64/q$_DFF_N_ DFFLQNx3_ASAP7_75t_R inverted 1 buffers 3 async {} clock: PORT clk_t75 through 8 buffers
+ REG u_bound.u_rrl_64/state$_DFF_P_ DFFHQNx1_ASAP7_75t_R inverted 1 buffers 1 async {} clock: PORT clk_t75 through 8 buffers
+ REG u_bound.u_rrl_63/q$_DFF_N_ DFFLQNx1_ASAP7_75t_R inverted 1 buffers 1 async {} clock: PORT clk_t75 through 8 buffers
+ REG u_bound.u_rrl_63/state$_DFF_P_ DFFHQNx1_ASAP7_75t_R inverted 1 buffers 1 async {} clock: PORT clk_t75 through 8 buffers
+ REG u_bound.u_rrl_10/q$_DFF_N_ DFFLQNx1_ASAP7_75t_R inverted 1 buffers 3 async {} clock: PORT clk_t93 through 12 buffers
+ REG u_bound.u_rrl_10/state$_DFF_P_ DFFHQNx1_ASAP7_75t_R inverted 1 buffers 1 async {} clock: PORT clk_t93 through 12 buffers
+ REG u_bound.u_rrl_9/q$_DFF_N_ DFFLQNx1_ASAP7_75t_R inverted 1 buffers 1 async {} clock: PORT clk_t93 through 12 buffers
+ REG u_bound.u_rrl_9/state$_DFF_P_ DFFHQNx1_ASAP7_75t_R inverted 1 buffers 1 async {} clock: PORT clk_t93 through 12 buffers
+ REG u_bound.u_rst_in/q$_DFF_P_ DFFHQNx1_ASAP7_75t_R inverted 1 buffers 3 async {} clock: PORT clk_t93 through 17 buffers
+ PORT arst_n inverted 0 buffers 1  <- registers on the way: 24
