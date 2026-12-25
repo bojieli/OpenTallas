@@ -1869,3 +1869,5 @@ cc kw43-wave-1109n (post 3 days cold), QC-INT-R3, QC-PUB. Sent here because DIE-
 - 02:01 DIE-QC epyc14 scratch2 free 326 GB, falling -17 GB/h, floor ETA n/a (not falling) h; exported 2004 tiles, region.odb deleted 1164
 
 - 02:31 DIE-QC epyc14 scratch2 free 263 GB, falling 125 GB/h, floor ETA 1 h; exported 2004 tiles, region.odb deleted 1164
+
+- 03:01 DIE-QC epyc14 scratch2 free 205 GB, falling 115 GB/h, floor ETA 1 h; exported 2004 tiles, region.odb deleted 1164
