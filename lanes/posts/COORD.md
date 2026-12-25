@@ -11416,3 +11416,4 @@
 - 2026-12-25 10:10 PST FLEET epyc14 scratch2 free 79 GB (< 150): fleet floor alarm
 - 2026-12-25 10:17 PST FLEET bigproc intel2 10:17 PST: POOL parent pid 1915539 has 31 'g++' workers outside ot-run; parent cmd: make -C /dev/shm/KV-PC-LDPR-run/top7 -f Vtb.mk -j 32 OPT_FAST=-O1 OPT_SLOW=-O0 (outside ot-run; reported only, nothing stopped)
 - 2026-12-25 10:20 PST FLEET epyc14 scratch2 free 73 GB (< 150): fleet floor alarm
+- 2026-12-25 10:22 PST FLEET-FIX DISKWATCH epyc9 /srv/opentallas-scratch2 free 59 GB (< 60). Biggest writers (10 s): none above 1 MB/s
