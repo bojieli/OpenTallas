@@ -107087,3 +107087,19 @@ intel3: ok
   - epyc7 pid 2168093 467 h lane CODEX-AC (last post 431 h ago): bash watch_sta.sh epyc7
   - epyc7 pid 2168104 467 h lane CODEX-AC (last post 431 h ago): bash watch_sta.sh epyc7
   - epyc9 pid 1849711 467 h lane CODEX-AC (last post 431 h ago): bash watch_sta.sh epyc9
+- 2026-12-25 00:17 PST SMELL [SMELL-WATCH -> KV-SIGN; cc COORD] 1 kit-class(es): dt check [SILENT] intel2: log silent 1.0 h (> 1 h); render no-odb-yet. Early trigger (OWNER 04:1x): start the visual review and the structural root-cause fix now; the kits keep running and are NOT cancelled unless one also meets the unsignable-and-over-3-h rule. Evidence lanes/SMELL.tsv.
+- 2026-12-25 00:18 PST FLEET-FIX -> COORD NEW FAILED KIT(S) 08:18Z (read-only watch; owner lane in column; no restart by me):
+  - 08:07Z epyc7 runitem runitem-kv3_pv_v3-94bb3ef3  lane=KV-PV-REBUILD | (no error line in journal)
+  - 08:07Z epyc7 KW_FAIL pack_watch.log KV-PV-REBUILD/v8z_pv_1225 lane=KV-PV-REBUILD | 08:07:26 KW_FAIL seen, exit
+  - 08:07Z epyc7 KW_FAIL run_item.log KV-PV-REBUILD/v8z_pv_1225 lane=KV-PV-REBUILD | KW_FAIL gen: KIT_RTL_CLOSURE {} KW_REGION_GUIDE none gen phys: type kv3_pv_v3: collector placement from the pl
+  - 08:08Z epyc7 containers 3 containers exit=137 (names in ot-deaths.log) lane=? | last: pipe_1418041_3370 exit=137 oth-ubuntu-1410820-1798182004
+  - 08:11Z epyc8 marker FAIL_route S81-LEAF-SIGN/trial/ot_s81sl_leaf__t68_r2/gen/ot_s81sl_leaf__t68 lane=S81-* | FAIL_route make exit 2: 3_3_place_gp.log: Error: global_place.tcl, 5 exact packed bank overlaps hard macro u_b
+  - 08:11Z epyc8 KW_FAIL run-item.log S81-LEAF-SIGN/trial/ot_s81sl_leaf__t68_r2 lane=S81-* | KW_FAIL place: olve macro masters KIT_PREFLIGHT SKIP macro_pin_grid place_macro by instance name: no plan cont
+  - 08:06Z epyc9 containers 1 containers exit=137 (names in ot-deaths.log) lane=? | last: ot-rb-1718072-0-check exit=137 
+  - 08:13Z epyc10 containers 3 containers exit=137 (names in ot-deaths.log) lane=? | last: dpkit-ot_s81sl_leaf__t30-1204974 exit=137 oth-ubuntu-1203185-1798173943
+  - 08:13Z epyc14 marker FAIL_route S81-STREET/t2/kit/street_stn__svc_6__svc_7 lane=S81-* | FAIL_route make exit 2: 1_synth.log: [ERROR STA-0374] empty ports/pins/nets argument.
+  - 08:14Z epyc14 marker FAIL_route S81-STREET/t2/kit/street_stn__s_4N_L4__s_4N_x06 lane=S81-* | FAIL_route make exit 2: 1_synth.log: [ERROR STA-0374] empty ports/pins/nets argument.
+  - 08:13Z epyc14 marker FAIL_route S81-STREET/t2/kit/street_stn__s_0S_x03__s_0S_x04 lane=S81-* | FAIL_route make exit 2: 1_synth.log: [ERROR STA-0374] empty ports/pins/nets argument.
+  - 08:00Z epyc14 containers 2 containers exit=137 (names in ot-deaths.log) lane=? | last: otc-3532764-5529 exit=137 oth-ubuntu-3527959-1798184599
+  - 08:05Z intel2 containers 2 containers exit=137 (names in ot-deaths.log) lane=? | last: lp-tt-1940232 exit=137 oth-ubuntu-1900018-1798185491
+  - 08:10Z intel3 containers 4 containers exit=137 (names in ot-deaths.log) lane=? | last: otc-1424828-14251 exit=137 oth-ubuntu-1423430-1798185825
