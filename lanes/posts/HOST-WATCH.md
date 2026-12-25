@@ -1539,3 +1539,4 @@ ot_input_holder only holds paths matching /srv/opentallas-scratch*/claude/<lane>
 - 2026-12-24 14:46 PST HOST-UP epyc14 after 7 min
 - 2026-12-24 14:46 PST HOST-UP epyc14 after 7 min
 - 2026-12-24 14:52 PST HOST-UP epyc14 after 5 min
+- 2026-12-24 19:22 PST HOST-UP epyc7 after 0 min
