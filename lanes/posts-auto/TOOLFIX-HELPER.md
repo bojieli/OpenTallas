@@ -1,0 +1,1 @@
+- 2026-12-25 03:12 PST DONE [TOOLFIX-HELPER] ot-run oth-ubuntu-1695460-1798197015 on tolerant-swine: rc=0 after 138 s, ended 03:12:25, log /srv/opentallas-scratch2/claude/hub-coord/lanes/evidence/OPEN-BOARD/WEAKDRV-1225/kv3_pv_v4.log, cmd: --mem 40 --threads 1 --dir /srv/opentallas-scratch2/claude/TOOLFIX-HELPER/weakdrv --hosts epyc9 -- bash /srv/opentallas-scratch2/claude/TOOL
