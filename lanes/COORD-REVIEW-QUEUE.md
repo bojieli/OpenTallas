@@ -86483,3 +86483,4 @@ intel3: ok
   intel2 | 526 / 1007 | 144 | 13.02 / 112 | ? / ? | -
 - OPS-LANE 15:03 PST trend: epyc10 scratch2 191218 MB (floor 50 GB), epyc14 scratch2 184777 MB (floor 150 GB).
 - 2026-12-25 15:03 PST FLEET ALERT epyc8 scratch2 free 91 GB (under 150). Nothing is paused (no pause mechanism): nothing (pause mechanism removed, OWNER 12-13; this line only reports). Other large out-of-scope writers need your OK: tell me which.
+- 2026-12-25 15:05 PST HOST-REPORT 2026-12-25 15:05 | tolera L10.40/112 units0 free145G | loved- L6.45/96 units2 free100G | outgoi L9.20/96 units6 free92G | renewe L11.31/96 units9 free149G | civil- L7.79/96 units6 free186G | mighty L9.58/96 units6 free104G | exact- L13.28/96 units9 free181G | helped L7.31/112 units4 free136G | HOST-CAPS ok (0 owned caps) | TOOL-COPY ok
