@@ -927,3 +927,5 @@ QC	sle_ctl__cla4f6f12f	yes	no	e27a4a4b9636	FITS	0	0	0	plan ports vs pin dump (di
 QC	slw_su_c__cl92142dac	yes	no	ab7b162bc753	FITS	0	0	0	plan ports vs pin dump (die_fit_row) plan=a9198017e7cf
 QC	slw_su_c__cl19bb38ef	yes	no	7b39dee8b033	FITS	0	0	0	plan ports vs pin dump (die_fit_row) plan=ac3aaea780d6
 QC	sle_su_c	yes	no	2d3912bedd33	FITS	0	0	0	plan ports vs pin dump (die_fit_row) plan=6513dd8a3f56
+QC	slw_su_l0__cl76fb247e	yes	yes	71b0c50a66a6	FITS	0	0	0	plan ports vs pin dump (die_fit_row) plan=9b5ca03a7a3c
+QC	sle_su_l0__cl7a55c676	yes	no	5e4d3826ac1c	FITS	0	0	0	plan ports vs pin dump (die_fit_row) plan=03cf1f65ff4c
