@@ -11206,3 +11206,4 @@
 - 2026-12-24 20:25 PST FLEET disk hourly (scratch2 used%, avail): epyc8 97% 228G; epyc14 98% 187G; epyc9 99% 123G; epyc10 98% 205G; epyc7 97% 236G; intel3 96% 135G;
 - 2026-12-24 20:30 PST FLEET epyc8 scratch2 free 223 GB, under 230 (second trigger). Nothing paused by me; I tell you first before pausing anything out of scope (the auto-hold of S81 stage-2 leaf containers starts only under 150 GB).
 - 2026-12-24 20:40 PST FLEET epyc8 disk 20:40 PST: 97% used, 278 GB free (posted on change only: bucket or >=15 GB step; last 236 GB)
+- 2026-12-24 20:43 PST FLEET epyc13 hourly: dockerd D-state 1 of 220 threads; io PSI avg10=12.32 avg60=12.88; load 95.25
