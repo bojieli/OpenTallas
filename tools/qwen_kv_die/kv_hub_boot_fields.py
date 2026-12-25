@@ -37,6 +37,13 @@ def _table():
 FIELDS = _table()
 
 
+def pv_start_fix(v, d_qk):
+    """PV_START_FIX that makes every context start its V pass where the largest one (T 8192) starts by calculation, counted as
+    qkd_attn_cal_gen_r18 does (PV_LAG inside): scan 255 + LMAX 156 + Z base 265 + Z width 240 - 64 = 852 plus the fields.
+    Read out of the RTL for all contexts: 1359 with D_QK 154, Z_ADD 134, EXP_ADD 70, PV_LAG 149 (rtl/test/kv_hubboot_1225)."""
+    return 852 + d_qk + v['Z_ADD'] + v['EXP_ADD'] + v['PV_LAG'] - 1024
+
+
 def encode(v):
     a = (v & 0x3FF) | 0x400
     return a | ((bin(a).count('1') + 1) % 2) << 11
@@ -128,6 +135,9 @@ def derive(tab):
         facts['D_QK per stack'], facts['Z_ADD at least'] = qk, max(za.values())
         if v['Z_ADD'] < max(za.values()):
             err.append(f'Z_ADD {v["Z_ADD"]}, the token lanes need {max(za.values())}')
+        fix = pv_start_fix(v, facts['D_QK'])
+        if v['PV_START_FIX'] != fix:                   # 0 = the context decides: short contexts ask for V before the PC groups take it
+            err.append(f'PV_START_FIX {v["PV_START_FIX"]}, the calendar gives {fix}')
         if not 0 <= facts['D_QK'] <= 255:
             err.append(f'D_QK = {facts["D_QK"]} not in 0..255')
     # a reset must outlast every ring with its lane behind or in front of it (the rings have no reset)

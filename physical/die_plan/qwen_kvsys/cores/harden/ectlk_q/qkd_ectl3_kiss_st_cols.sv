@@ -23,7 +23,8 @@ module qkd_ectl3_kiss_st_cols #(
     output wire [15:0] req_epoch, output wire [5:0] req_layer, output wire [13:0] req_t, output wire [0:0] req_v,
     output wire [0:0] req_valid, input wire [1023:0] rsp_data
 );
-    // the values the hardened qkd_ectlk_q0..q3 views of record were built at (one pair, edited only with a new signed set)
+    // the values the four cores qkd_ectlk_q0..q3 have to be built at (KV plan n30).  This guard compares parent and source only; that a
+    // hard view was built at them is checked from the parameters recorded with the view (tools/die_plan/adv_core_param.py)
     localparam integer CORE_QK = 42;
     localparam integer CORE_RL = 31;
     localparam integer CORE_HXK = 48;

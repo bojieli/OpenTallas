@@ -84,13 +84,23 @@ def compare(boot, values):
 
 def score_depth(params, values):
     """HXK (score tag depth) of every head controller from the value table; the cores refuse a value they were not built at"""
-    n = values.get("ECTL_HXK")
+    n = values.get("ECTL_HXK", values.get("values", {}).get("ECTL_HXK"))        # beside the boot fields, not one of them
     if not isinstance(n, int) or not 13 <= n <= 63:
         raise ValueError(f"ECTL_HXK: {n} in the value file, 13..63 expected")
     ectl = [p for p in params.values() if "RESPONSE_LAT" in p]
     for p in ectl:
         p["HXK"] = n
     return dict(value=n, controllers=len(ectl))
+
+
+def v_start(d):
+    """the V pass has to start at one time for every context (0 = by context, short ones fail) and at the time of the calendar"""
+    F = _load("kv_hub_boot_fields", HERE.parents[3] / "tools/qwen_kv_die/kv_hub_boot_fields.py")
+    v = d.get("values", d)
+    if not isinstance(d.get("d_qk"), int) or not all(isinstance(v.get(n), int) for n in ("PV_START_FIX", "Z_ADD", "EXP_ADD", "PV_LAG")):
+        return ["PV_START_FIX, Z_ADD, EXP_ADD, PV_LAG or d_qk missing in the value file"]
+    n = F.pv_start_fix(v, d["d_qk"])
+    return [] if v["PV_START_FIX"] == n else [f"PV_START_FIX {v['PV_START_FIX']}, the calendar gives {n}"]
 
 
 def regen(ctx):
@@ -100,11 +110,11 @@ def regen(ctx):
     f = os.environ.get("OT_KV_HUB_BOOT_VALUES")
     if f and f != "none":
         d = json.loads(Path(f).read_text())
-        bad = compare(boot, d.get("values", d))
+        bad = compare(boot, d.get("values", d)) + v_start(d)
         if bad:
             raise ValueError("boot values do not fit the bound lanes: " + "; ".join(bad))
         rec["boot_values_file"] = f
-        rec["ectl_hxk"] = score_depth(keep, d.get("values", d))
+        rec["ectl_hxk"] = score_depth(keep, d)
     else:
         rec["boot_values_status"] = "NOT COMPARED: OT_KV_HUB_BOOT_VALUES not set"
     return dict(r, params=keep, record=rec)
