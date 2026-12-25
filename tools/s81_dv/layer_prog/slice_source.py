@@ -476,9 +476,11 @@ def resolve(die, slice_inst, source_root=None):
             if xout:
                 if source_sha not in (xout_sha, *pipe_shas):
                     raise ValueError('OT_S81SL_XS4_XOUT is set but the selected XS4 source has no XOUT form')
-                if added_out or hop_edges or xout not in (['OT_S81SL_XS4_XOUT1'], ['OT_S81SL_XS4_XOUT4']):
+                # XS4-RTL 12-25: NARROW with XOUT2 and no hops, source 6a168490 only (xs4_equiv.sh narrowx, 21 cases)
+                narrow_out = narrow and source_sha == pipe_shas[1] and not hop_edges and xout == ['OT_S81SL_XS4_XOUT2']
+                if not narrow_out and (added_out or hop_edges or xout not in (['OT_S81SL_XS4_XOUT1'], ['OT_S81SL_XS4_XOUT4'])):
                     raise ValueError('no bench receipt for this XS4 output relay form: ' + ', '.join(xout))
-                added_out = int(xout[0][-1])
+                added_out += int(xout[0][-1])
         elif source_sha not in known:
             raise ValueError('changed XS4 source has no matching capture-stage receipt')
         added = 1
