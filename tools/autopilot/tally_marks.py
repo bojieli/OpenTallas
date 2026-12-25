@@ -468,6 +468,7 @@ def _one_truth_row(n, c, ev, bad):
     if d.get("report_markers") == 0:       # a clean block runs no moved pass: passes[0] alone must prove that pass 1 ran and the checker named its gcell grid
         p0, o, st = ps[0], ps[0].get("origin"), ps[0].get("step")
         sl, sh = p0.get("shape_layers"), p0.get("shapes")
+        # DOCUMENTED LIMIT: the grid-only proof says 'the load-box run happened' (container exit 0, complete report, one named gcell grid); it does NOT prove that the metal was loaded.
         # the loaded-shape counts (DRT-0033 lines) are optional, because a real zero-violation check log may not print them; if either is given both must be consistent
         shapes_ok = (sl is None and sh is None) or (_uint(sl) and sl > 0 and _uint(sh) and sh >= sl)
         if not (len(ps) == 1 and _grid2(o) and _grid2(st) and st[0] > 0 and st[1] > 0 and shapes_ok):

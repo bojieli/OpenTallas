@@ -68,6 +68,9 @@ BAD0 = {
     "pass 1 without a grid, no shapes either": dict(passes=[dict(markers=0)]),
     "origin of wrong length": dict(passes=P(origin=[0])),
     "string origin": dict(passes=P(origin=["0", "0"])),
+    "step of three entries": dict(passes=P(step=[570, 570, 570])),
+    "origin of three entries": dict(passes=P(origin=[0, 0, 0])),
+    "step of one entry": dict(passes=P(step=[570])),
     "zero step": dict(passes=P(step=[0, 570])),
     "negative step": dict(passes=P(step=[570, -1])),
     "bool origin": dict(passes=P(origin=[True, 0])),
@@ -104,3 +107,8 @@ def test_a_log_without_shape_lines_still_proves_pass_1_by_its_grid(tmp_path):
     """the real zero-violation check log may print no DRT-0033 lines: grid-only pass 1 is accepted, a grid-less one is not"""
     grid_only = {k: v for k, v in START.items() if k not in ("shape_layers", "shapes")}
     assert units(lanes_of(tmp_path), zero(SHA["u1"], [grid_only])) == ["u1"]
+
+
+def test_shapes_equal_to_layers_is_a_valid_boundary(tmp_path):
+    """one shape per layer is the smallest honest count: shapes == shape_layers is accepted, shapes < shape_layers is not (BAD0)"""
+    assert units(lanes_of(tmp_path), zero(SHA["u1"], [dict(START, shape_layers=2, shapes=2)])) == ["u1"]

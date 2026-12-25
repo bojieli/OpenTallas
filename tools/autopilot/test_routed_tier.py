@@ -458,7 +458,7 @@ def test_the_tiers_tsv_route_carries_the_record_drc_column(tmp_path):
     assert "record_drc" in T.COLS
     head, line = T.to_tsv([dict(record_drc="record DRC NOT MEASURED: PermissionError")]).splitlines()
     cols = head.split("\t")
-    assert cols.index("record_drc") == len(cols) - 3 and cols[-2:] == ["wire_top", "grt_overflow"]      # wire_top (COORD 12-19) and grt_overflow (R100) follow it
+    assert cols.index("record_drc") == len(cols) - 4 and cols[-3:] == ["wire_top", "grt_overflow", "receipt_binding"]      # wire_top (COORD 12-19) and grt_overflow (R100) follow it; receipt_binding (TOOLFIX 12-24) is appended last
     assert line.split("\t")[cols.index("record_drc")] == "record DRC NOT MEASURED: PermissionError"
 
 
@@ -592,3 +592,59 @@ def test_a_stale_scan_of_this_database_is_re_scan_pending_in_either_place():
         x = c(stage2_profile())
         T.drop_unswept(x, r, swept={})
         assert x["reason"] == T.NO_PIN_PAIR_RESCAN, place
+
+
+# TOOLFIX 12-24: a route-DRC receipt must name the record's routed database (UNPROVEN-RECEIPT remark; the unit stays counted)
+FRAG = "receipt; receipt for these DB bytes: router /x/route_binding.json"
+FOREIGN = "016f78086baf" + "4" * 52
+
+
+def receipt_rec(binding, db=H):
+    r = rec(db=db, source=FRAG)
+    r["route"] = {"drc": 0, "binding": binding} if binding is not None else {"drc": 0}
+    return r
+
+
+def test_receipt_of_another_database_is_unproven_remark_only():
+    x = c(receipt_rec(dict(state="BOUND-RECEIPT", odb_sha256=FOREIGN)))
+    assert x["receipt_binding"].startswith("UNPROVEN-RECEIPT") and "016f78086baf" in x["receipt_binding"]
+    assert x["routed"] and x["routed_drc"]          # remark only: nobody leaves the count by this check
+
+
+def test_receipt_equal_sha_digest_proof_and_missing_binding():
+    assert c(receipt_rec(dict(state="BOUND-RECEIPT", odb_sha256=H)))["receipt_binding"] is None
+    proof = dict(equal=True, seed_sha=FOREIGN, final_sha=H)
+    assert c(receipt_rec(dict(state="BOUND-RECEIPT", odb_sha256=FOREIGN, digest=proof)))["receipt_binding"] is None
+    for bad in (dict(equal=True, seed_sha=FOREIGN), dict(equal=False, seed_sha=FOREIGN, final_sha=H), dict(equal=True, final_sha=H)):
+        got = c(receipt_rec(dict(state="BOUND-RECEIPT", odb_sha256=FOREIGN, digest=bad)))
+        assert got["receipt_binding"].startswith("UNPROVEN-RECEIPT") and got["routed"]
+    for b in (None, dict(state="BOUND-RECEIPT"), dict(state="BOUND-RECEIPT", odb_sha256="short")):
+        got = c(receipt_rec(b))
+        assert got["receipt_binding"].startswith("UNPROVEN-RECEIPT") and got["routed"]
+    assert c(rec())["receipt_binding"] is None      # a plain 5_2_route.json count is not a receipt
+
+
+def test_bound_receipt_state_without_text_fragment_is_examined():
+    r = rec(db=H, source="5_2_route.json")
+    r["route"] = {"drc": 0, "binding": dict(state="BOUND-RECEIPT", odb_sha256=FOREIGN)}
+    assert c(r)["receipt_binding"].startswith("UNPROVEN-RECEIPT")
+
+
+def test_twelve_char_binding_sha_is_unproven_not_accepted():
+    got = c(receipt_rec(dict(state="BOUND-RECEIPT", odb_sha256=H[:12])))
+    assert got["receipt_binding"].startswith("UNPROVEN-RECEIPT") and "names no database sha" in got["receipt_binding"]
+
+
+def test_digest_equal_must_be_the_boolean_true():
+    for eq in ("false", "true", 1, "yes"):
+        proof = dict(equal=eq, seed_sha=FOREIGN, final_sha=H)
+        assert c(receipt_rec(dict(state="BOUND-RECEIPT", odb_sha256=FOREIGN, digest=proof)))["receipt_binding"].startswith("UNPROVEN-RECEIPT")
+
+
+def test_native_recheck_record_with_another_receipt_sha_gets_no_remark():
+    src = "5_2_route.json; receipt for these DB bytes: router /x/route_binding.json"
+    r = rec(db=H, source=src)
+    r["route"] = {"drc": 0, "drc_source": src, "binding": dict(state="RECHECKED", rechecked_state="RECHECKED", odb_sha256=FOREIGN,
+                                                                report_source="5_2_route.json", source=src)}
+    x = c(r)
+    assert x["receipt_binding"] is None
