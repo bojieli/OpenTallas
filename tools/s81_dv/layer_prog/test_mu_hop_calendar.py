@@ -160,6 +160,22 @@ def test_gunit_latency_is_keyed_by_the_relay_rows():
         LG.latencies(rows, dict(sets={k: dict(ent, form_hc=[1, 1])}))
 
 
+def test_vs_weights_edge_follows_the_measured_rows(monkeypatch):
+    import lower_vs as V
+    sched = dict(ops=[dict(op='ffn.router_allgather', end=100)])
+    rows = [dict(inst='u_l2', port='vi', D=2)]
+    base, gu = V.gu_weights_vo_edge(sched)
+    with pytest.raises(ValueError, match='not measured'):
+        V.gu_weights_vo_edge(sched, rows)
+    f = Path(LG.__file__).parent / 'gu/gunit_row_latency.json'
+    ent = dict(hc=[LG.HC_LAT_N, LG.HC_LAT_S], router=[LG.RT_LAT_N + 6, LG.RT_LAT_S + 6], rw_gap=LG.RW_GAP + 3,
+               form_hc=[LG.HC_LAT_N, LG.HC_LAT_S], form_router=[LG.RT_LAT_N, LG.RT_LAT_S])
+    read = Path.read_text
+    monkeypatch.setattr(Path, 'read_text', lambda self, *a, **k: json.dumps(dict(sets={LG.rows_key(rows): ent}))
+                        if self == f else read(self, *a, **k))
+    assert V.gu_weights_vo_edge(sched, rows)[0] == base + 9
+
+
 def test_two_gunit_rows_on_one_edge():
     ev = lambda port, c, tag: dict(inst='u_gunit', dir='out', kind='CTL', port=port, cycle=c, tag=tag)
     assert LG.output_conflicts([ev('vo_n', 5, 'hc'), ev('vo_s', 5, 'hc'), ev('vo_n', 6, 'ids')]) == []

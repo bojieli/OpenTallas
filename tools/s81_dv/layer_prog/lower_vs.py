@@ -86,8 +86,8 @@ def _dvc():
 POISON = 0                                    # immediate w of a wr SW (ignored by the RTL; 0 makes an RTL that ignores wr fail)
 
 
-def gu_weights_vo_edge(sched):
-    """the gunit vo edge of the router's last weights row (lower_gu: sc_plan after router_allgather + RT_LAT + RW_GAP + 1)"""
+def gu_weights_vo_edge(sched, gunit_rows=None):
+    """the gunit vo edge of the router's last weights row (lower_gu: sc_plan after router_allgather + router + rw_gap + 1 of lower_gu.latencies)"""
     import importlib.util
     spec = importlib.util.spec_from_file_location('lower_gu', Path(__file__).with_name('lower_gu.py'))
     gu = importlib.util.module_from_spec(spec)
@@ -97,7 +97,8 @@ def gu_weights_vo_edge(sched):
         return None, gu
     t0 = int(math.ceil(ag['end']))
     tl = max(p['cycle'] for p in gu.sc_plan(t0) if p['port'] == 'vi_n')
-    return tl + max(gu.RT_LAT_N, gu.RT_LAT_S) + gu.RW_GAP + 1, gu
+    lt = gu.latencies(gunit_rows)
+    return tl + max(lt['router']) + lt['rw_gap'] + 1, gu
 
 
 def rope_rows(fixtures):
@@ -161,13 +162,13 @@ def shares(sid, k):
     return s
 
 
-def plan(die, sched, sl, fixtures=None, avoid=frozenset()):
+def plan(die, sched, sl, fixtures=None, avoid=frozenset(), gunit_rows=None):
     """the slice's whole vs programme for the layer: per op {templates, rows, leaf windows}, leaves serialised"""
     info = die.slices()[sl]
     sid, tier = info['sid'], sl[-1]
     eng = ENG_V[tier]
     by = {o['op']: o for o in sched['ops']}
-    w_vo, gu = gu_weights_vo_edge(sched)
+    w_vo, gu = gu_weights_vo_edge(sched, gunit_rows)
     w_bound = None
     if w_vo is not None:
         # the weights rows land in this slice's leaves at vo + the gunit tier link + the line path from the column-4
@@ -379,7 +380,7 @@ def lower(die, op, ctx):
     avoid = (ctx.get('line_avoid') or {}).get(sl[-1], frozenset())
     key = (id(die), ctx.get('layer'), sl, str(ctx.get('fixtures')), avoid)
     if key not in _cache:
-        _cache[key] = plan(die, ctx['sched'], sl, ctx.get('fixtures'), avoid)
+        _cache[key] = plan(die, ctx['sched'], sl, ctx.get('fixtures'), avoid, ctx.get('gunit_rows'))
     P = _cache[key]
     sid = die.slices()[sl]['sid']
     base = dict(unit=UNIT, insts=[sl], gunit_rows=[], svc_jobs=[], files={}, bench=BENCH)
