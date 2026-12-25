@@ -56,3 +56,39 @@ def test_a_wider_hold_does_not_fit_the_row_window():
     assert pipe((3, 1))['phases'][0]['stream'][1] > pipe(XC.BF_HOLD)['phases'][0]['stream'][1] + 10
     with pytest.raises(AssertionError):
         XC.compile_pipeline(*rom(), [0, 1], 0, 66, cfg_lead=20, bf_hold=(3, 1))
+
+
+class _Die:
+    inst = dict(u_f_a=dict(master='col_h9_x'), u_f_b=dict(master='col_h9_x'))
+
+    def frames_of(self, sl):
+        return sorted(self.inst)
+
+
+def _schedules(tmp_path, monkeypatch, **bound):
+    import json
+    import lower_xs as LX
+    for fr in _Die.inst:
+        (tmp_path / fr).write_text(json.dumps(dict(bound_plan=bound[fr]) if bound.get(fr) is not None else {}))
+    monkeypatch.setattr(LX, 'source_frame_schedule', lambda master, fr: tmp_path / fr)
+    return LX
+
+
+@pytest.mark.parametrize('b, stops', [
+    (dict(fronts_checked=True, bf_hold=[2, 1]), None), (dict(fronts_checked=False, bf_hold=[2, 1]), 'not checked'), ({}, 'not checked'),
+    (None, 'not checked'), (dict(fronts_checked=True, bf_hold=None), 'programme uses'), (dict(fronts_checked=True, bf_hold=[3, 1]), 'programme uses')])
+def test_a_bound_die_needs_checked_fronts(tmp_path, monkeypatch, b, stops):
+    good = dict(fronts_checked=True, bf_hold=[2, 1])
+    LX = _schedules(tmp_path, monkeypatch, u_f_a=good, u_f_b=b)
+    if stops is None:
+        LX.require_checked_fronts(_Die(), 'u_s', XC.BF_HOLD)
+    else:
+        with pytest.raises(ValueError, match=stops) as e:
+            LX.require_checked_fronts(_Die(), 'u_s', XC.BF_HOLD)
+        assert 'u_f_b' in str(e.value) and 'u_f_a' not in str(e.value)
+
+
+def test_unheld_programme_needs_fronts_checked_without_the_hold(tmp_path, monkeypatch):
+    LX = _schedules(tmp_path, monkeypatch, u_f_a=dict(fronts_checked=True), u_f_b=dict(fronts_checked=True, bf_hold=[2, 1]))
+    with pytest.raises(ValueError, match='u_f_b.*programme uses None'):
+        LX.require_checked_fronts(_Die(), 'u_s', None)

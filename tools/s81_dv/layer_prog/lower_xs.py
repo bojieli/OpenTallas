@@ -533,6 +533,22 @@ def source_frame_schedule(master, frame_instance=None):
     return path
 
 
+def require_checked_fronts(die, sl, bf_hold):
+    """bound die: every frame of the slice needs a frame schedule whose BF fronts were checked against the word hold its BF
+    programmes are compiled with (frame_schedule_asb --front-ages, with --bf-hold for held words).  The relays of the plan move
+    the x2 word against xa / xb; a front outside the range computes wrong rows without any fault flag."""
+    want, bad = list(bf_hold) if bf_hold else None, []
+    for fr in die.frames_of(sl):
+        path = source_frame_schedule(die.inst[fr]['master'], fr)
+        b = (json.loads(Path(path).read_text()).get('bound_plan') or {}) if path is not None else {}
+        if not b.get('fronts_checked'):
+            bad.append(f'{fr}: BF fronts not checked')
+        elif (list(b['bf_hold']) if b.get('bf_hold') else None) != want:
+            bad.append(f'{fr}: fronts checked for word hold {b.get("bf_hold")}, programme uses {want}')
+    if bad:
+        raise ValueError(f'bound die, slice {sl}: ' + '; '.join(bad[:4]) + (f' and {len(bad) - 4} more' if len(bad) > 4 else ''))
+
+
 # ------------------------------------------------------------------------------------------------ one frame programme
 def frame_programme(master, lk, mats, x, seed=SEED, iters=ITERS, pairs=None, rank_rows=None, cap_cfg=None, frame_instance=None):
     """legalise + place one a_proj phase on one frame (field phase 0); returns (field, ph, plan, pairs)"""

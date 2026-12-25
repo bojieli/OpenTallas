@@ -1228,6 +1228,8 @@ def lower_placed_bf(die, op, ctx, rec, fx, sl, g):
     meas = XB.load_meas()
     rec = dict(rec, unit='frames: BF pairs (dsfd_bf_front_roots + 2 dsfd_bf_col, cfg7_seq_bfp static programme in the cfg '
                           'spare columns) + frame return plan + slice xs phase / stream ROMs', bench=BENCHB)
+    if ctx.get('bound_ctl') is not None:
+        LX.require_checked_fronts(die, sl, XB.bf_hold_of(die, sl, name, meas))
     seq = bf_phase_list(fx, [name], XB.BF_PAIRS_DIE)
     frames = []
     unm = set()
