@@ -87218,3 +87218,5 @@ epyc10: oth-ubuntu-2754089-1798252703.scope,oth-ubuntu-417393-1798254492.scope
 epyc13: ok
 epyc14: ok
 intel3: ok
+- OPS-LANE 19:26 PST trend: epyc10 scratch2 164847 MB (floor 50 GB), epyc14 scratch2 150813 MB (floor 150 GB).
+- 2026-12-25 19:26 PST DIED [C1X-A] ot-run oth-ubuntu-3341406-1798253279 on civil-redfish: rc=102 after 2334 s, ended 03:26:48, log /srv/opentallas-scratch2/claude/C1X-A/rehearse/f14c/r1_all60/reh.log, cmd: --mem 48 --threads 20 --hosts epyc10 --strict-host --no-spill --dir /srv/opentallas-scratch2/claude/C1X-A/rehearse/f14c/r1_all60 -- env RT=/ | class=TOOL-TRACEBACK cause=OT-RUN-EVIDENCE ./reh.log: bind: STOP PRECHECK-NOT-RUN START-SETTLE-UNCHECKED: not run: ResetError: reset.die_ | evidence=./reh.log: bind: plan_gate_pre LIST REMAP-BASE /srv/opentallas-scratch2/claude/C1X-A/rehearse/in/t28.json ($OT_PLAN_REMAP_BASE) ./reh.log: bind: STOP PRECHECK-NOT-RUN START-SETTLE-UNCHECKED: not run: ResetError: reset.die_relays phy_br_2: declared parent st__s_1S_L4__s_2S_x00__jog/2 is not the solve
