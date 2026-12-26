@@ -10,7 +10,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from layer_prog import calendar_order_check as C  # noqa: E402
 
 LANES = dict(kd_s_0N=8, lepf__s_0N_C__s_0N_LP=8, tl__bk_sel__s_0N_LP=112, qc__iqf__s_0N_LP=76, unit__seqhost__s_0N_LP=105,
-             tp__s_0S_LP__s_0N_LP=40, xtier__bk_sel__seqhost=161, xtier__s_4N_C__seqhost=95)
+             tp__s_0S_LP__s_0N_LP=40, ku_s_0N=9, xtier__bk_sel__seqhost=161, xtier__s_4N_C__seqhost=95)
 
 
 def plan(**over):
@@ -105,8 +105,8 @@ def test_period_torn_word_and_missing_groups():
 def placed(rbl=0, edges=30, **k):
     c = cal()
     e = c['endpoints']['s_0N']
-    e['landed'] = [w(2000 - edges - 2 * rbl, count=80, user=3)]
-    e['landed_path'] = dict(edges=edges, rbl=rbl, lanes=1)
+    e['landed'] = [w(2000 - 9 - edges - 2 * rbl, count=80, user=3)]
+    e['landed_path'] = dict(plan_lanes=['ku_s_0N'], edges=edges, rbl=rbl, lanes=1)
     e['replay'] = [dict(at='after_landed', source='replay', user=3)]
     return c
 
@@ -133,7 +133,7 @@ def test_read_register_forgotten_is_found():
 
 
 def test_read_register_counts_per_lane_for_the_replay_and_not_for_a_full_store():
-    at = lambda lanes: placed(1)['endpoints']['s_0N'] | {'landed_path': dict(edges=30, rbl=1, lanes=lanes)}
+    at = lambda lanes: placed(1)['endpoints']['s_0N'] | {'landed_path': dict(plan_lanes=['ku_s_0N'], edges=30, rbl=1, lanes=lanes)}
     for lanes in (1, 2, 3):
         c = placed(1)
         c['endpoints']['s_0N'] = at(lanes)
@@ -156,8 +156,21 @@ def test_read_register_counts_per_lane_for_the_replay_and_not_for_a_full_store()
     assert C.check(plan(), c)['findings'] > 0
 
 
+def test_two_more_stages_in_the_plan_and_the_read_register_move_the_replay_by_four():
+    old = placed(0)                                                      # T29: 9 cycles, RBL 0; T29.1: 11 cycles, RBL 1
+    at = C.check(plan(), old)['replay_placed']['s_0N'][0]['at']
+    new = placed(0)
+    new['endpoints']['s_0N']['landed_path']['rbl'] = 1
+    for late, ok in ((0, False), (3, False), (4, True)):
+        new['endpoints']['s_0N']['replay'] = [w(at + late, user=3)]
+        assert (C.check(plan(ku_s_0N=11), new)['findings'] == 0) is ok
+    new['endpoints']['s_0N']['replay'] = [dict(at='after_landed', source='replay', user=3)]
+    assert C.check(plan(ku_s_0N=11), new)['replay_placed']['s_0N'][0]['at'] == at + 4
+
+
 def test_replay_that_cannot_be_placed_stops():
-    for change in (lambda e: e.pop('landed_path'), lambda e: e.pop('landed'), lambda e: e['landed_path'].pop('rbl'), lambda e: e['landed_path'].pop('lanes'),
+    for change in (lambda e: e.pop('landed_path'), lambda e: e.pop('landed'), lambda e: e['landed_path'].pop('rbl'), lambda e: e['landed_path'].pop('lanes'), lambda e: e['landed_path'].pop('plan_lanes'),
+                   lambda e: e['landed_path'].update(plan_lanes=[]), lambda e: e['landed_path'].update(plan_lanes=['no_such_lane']),
                    lambda e: e['landed_path'].update(lanes=0),
                    lambda e: e['landed_path'].update(rbl=2), lambda e: e['landed'][0].update(count=79),
                    lambda e: e['landed'][0].update(user=4), lambda e: e['replay'].append(w(5000, user=3))):

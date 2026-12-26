@@ -17,8 +17,9 @@ CALENDAR (schema opentallas.s81.calendar_order.v1).  Every date is an edge at th
                     replay    replay commands (mu_rc at seqhost), with user
                     landed    link words that go to the landing store, date = write pin of the store, with user
                               "at": "after_landed" lets this tool place the command (see below)
-                    landed_path  {edges, rbl, lanes}: the dates of `landed` are edges at the start of the RX path; edges = that
-                              path up to the write pin of the store as bound; rbl = 1 with the extra read register (RBL 1), else
+                    landed_path  {plan_lanes, edges, rbl, lanes}: the dates of `landed` are edges at the start of the path to the
+                              store; plan_lanes = names of the bound plan's lanes on it (cycles read from the plan, a missing one
+                              stops); edges = the rest of the path up to the write pin of the store; rbl = 1 with the extra read register (RBL 1), else
                               0; lanes = collective lanes the words pass on that path.  RBL 1 costs 0 to 2 edges per lane
                               (measured, three dies, 60 % and 100 % load): the check holds for both ends
                     link      link words given to the ring in the same slot a replayed one would use (elastic)
@@ -135,16 +136,20 @@ def windows(ring, wins, nb):
     return bad
 
 
-def landed_at_pin(rows, path):
+def landed_at_pin(plan, rows, path):
     """landed words at the write pin of the store; path None = the calendar gives them there already"""
     if path is None:
         return rows
-    if not isinstance(path, dict) or set(path) != {'edges', 'rbl', 'lanes'}:
-        raise Bad('landed_path needs edges, rbl and lanes')
-    if any(type(v) is not int for v in path.values()) or path['edges'] < 0 or path['rbl'] not in (0, 1) or path['lanes'] < 1:
+    if not isinstance(path, dict) or set(path) != {'plan_lanes', 'edges', 'rbl', 'lanes'}:
+        raise Bad('landed_path needs plan_lanes, edges, rbl and lanes')
+    names = path['plan_lanes']
+    if not isinstance(names, list) or not names or len(set(names)) != len(names):
+        raise Bad('landed_path.plan_lanes: names of the lanes of the plan')
+    if any(type(path[k]) is not int for k in ('edges', 'rbl', 'lanes')) or path['edges'] < 0 or path['rbl'] not in (0, 1) or path['lanes'] < 1:
         raise Bad(f'landed_path {path}')
     late = RBL_LATE * path['rbl'] * path['lanes']
-    return [(lo + path['edges'], hi + path['edges'] + late, r) for lo, hi, r in rows]
+    way = path['edges'] + sum(lane(plan, n) for n in names)
+    return [(lo + way, hi + way + late, r) for lo, hi, r in rows]
 
 
 def place_replays(rows, landed, mu, nb):
@@ -221,11 +226,11 @@ def check(plan, cal):
         if any(r.get('at') == AFTER for r in g.get('replay') or []):
             if path is None:
                 raise Bad(f'{ep}: landed_path is needed to place a replay command')
-            first = landed_at_pin(words(g.get('landed') or [], f'{ep}.landed'), path)
+            first = landed_at_pin(plan, words(g.get('landed') or [], f'{ep}.landed'), path)
             g['replay'], placed[ep] = place_replays(g['replay'], first, lane(plan, f'unit__seqhost__{ep}_LP'), nb)
         got = {k: words(g[k], f'{ep}.{k}', period) for k in g}
         if 'landed' in got:
-            got['landed'] = landed_at_pin(got['landed'], path)
+            got['landed'] = landed_at_pin(plan, got['landed'], path)
         at = {}                                             # words at the input pins of the end slice
         if 'ring' in got:
             d, torn = ring_lane(plan, ep)
