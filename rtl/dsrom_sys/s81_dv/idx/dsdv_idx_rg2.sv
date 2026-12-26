@@ -1111,10 +1111,16 @@ module dsdv_idx_rg2_chunk #(
     // high and sl_ok[2] low sets q_early, which faults every c_sum of this chunk until the next reset.
     wire [2:0] rr;
     ot_rst_relay #(.REGIONS(3), .SYNC_STAGES(2), .TREE_STAGES(1)) u_rr (.clk(clk), .rst_n_in(rst_n), .rst_n(rr));
-    reg [2:0] sl_ok; reg q_early;
+    // OT_IRG_RSX (S81-GUNIT 12-26): extra reset registers in the wrapper of the bound core (counted idx_hslice_fp: 2), so its pin
+    // opens that many edges later than the source; 0 (default) = unchanged netlist.
+`ifndef OT_IRG_RSX
+ `define OT_IRG_RSX 0
+`endif
+    localparam integer SLW = 3 + `OT_IRG_RSX;
+    reg [SLW-1:0] sl_ok; reg q_early;
     always @(posedge clk or negedge rr[2])
-        if (!rr[2]) begin sl_ok <= 3'b000; q_early <= 1'b0; end
-        else begin sl_ok <= {sl_ok[1:0], 1'b1}; if (ql_v && !sl_ok[2]) q_early <= 1'b1; end
+        if (!rr[2]) begin sl_ok <= '0; q_early <= 1'b0; end
+        else begin sl_ok <= {sl_ok[SLW-2:0], 1'b1}; if (ql_v && !sl_ok[SLW-1]) q_early <= 1'b1; end
 `else
     wire [1:0] rr;
     ot_rst_relay #(.REGIONS(2), .SYNC_STAGES(2), .TREE_STAGES(1)) u_rr (.clk(clk), .rst_n_in(rst_n), .rst_n(rr));
