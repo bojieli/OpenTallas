@@ -88912,3 +88912,4 @@ intel3: ok
   | epyc13 | 127 GB | 1 (8 GB, oldest 0.0 h) | 490 GB free | new folders ok |
   | epyc14 | 163 GB | 0 | 209 GB free | new folders ok |
   | intel3 | 371 GB | 0 | 177 GB free | new folders ok |
+- 2026-12-26 01:41 PST DIED [KV-PV-REBUILD] ot-run otrun-mighty-parakeet-2169277 on mighty-parakeet: rc=78 after 6 s, ended 09:41:54, log /srv/opentallas-scratch2/claude/KV-PV-REBUILD/wtree_1225/v1n_eval/tab/on.flow, cmd: --mem 6 --threads 1 --hosts epyc13 --dir /srv/opentallas-scratch2/claude/KV-PV-REBUILD/wtree_1225/v1n_eval/tab -- env DUMP=/srv/opentallas-s | class=NOT-RUN cause=NOT-RUN SETUP: NOT-RUN SETUP missing input /srv/opentallas-scratch2/claude/KV-PV-REBUILD/wtree_1225/v1n_eval/tab/on.dump (from argument 'DUMP=/srv/opentallas-scratch2/claude/KV-PV-REBUILD/wtree_1225/v1n_eval/tab/on.dump': the path does not exist here)
