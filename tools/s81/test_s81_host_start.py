@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """tools/s81/s81_host_start.py against two model dies (tb_dsdv_host_two_dies.sv).  Skipped without a verilator >= 5."""
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -10,7 +11,7 @@ import pytest
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from s81_host_start import Host, HostError, Refused, Times  # noqa: E402
+from s81_host_start import SEQHOST_IGNORE, Host, HostError, Refused, Times  # noqa: E402
 
 UNIT = ROOT / "rtl/dsrom_sys/s81_dv/unit/test/tb_dsdv_host_two_dies.sv"
 MUX = ROOT / "physical/die_plan/s81/bind/source_modules/portfix178/dsdv_hostb_seqhost_mux.sv"
@@ -106,9 +107,32 @@ def test_without_the_hold_a_die_speaks_by_itself(dies):
     assert h.run(0, job(1)) == (0, 2)
 
 
-def test_a_first_word_before_start_is_lost(dies):
-    with pytest.raises(HostError, match="no status"):
-        Host(dies(), (0, 1), Times(first_word=3500)).start(FIRST)
+def unchecked(**kw):
+    """Times with values the check refuses, to show what they would do"""
+    t = Times()
+    for k, v in kw.items():
+        object.__setattr__(t, k, v)
+    return t
+
+
+@pytest.mark.parametrize("first_word", [3500, 7600])
+def test_a_first_word_that_comes_too_early_is_lost(dies, first_word):
+    with pytest.raises(HostError, match="no status"):       # 3,500: before the die's START; 7,600: arrives about 300 clocks later, seqhost still ignores it
+        Host(dies(), (0, 1), unchecked(first_word=first_word)).start(FIRST)
+
+
+@pytest.mark.parametrize("bad", [dict(high=7500), dict(high=8000), dict(first_word=8000), dict(first_word=3500)])
+def test_wrong_times_are_refused(bad):
+    with pytest.raises(ValueError, match=next(iter(bad))):
+        Times(**bad)
+
+
+def test_times_just_inside_the_limits_are_accepted():
+    Times(high=7499, first_word=8001)
+
+
+def test_the_limit_is_the_one_in_seqhost():
+    assert re.findall(r"\.ARM\((\d+)\)", MUX.read_text()) == [str(SEQHOST_IGNORE)]
 
 
 @pytest.mark.parametrize("ring", [False, True])

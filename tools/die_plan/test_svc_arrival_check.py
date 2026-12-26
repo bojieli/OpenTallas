@@ -762,3 +762,161 @@ def test_a_beat_with_the_right_bit_count_but_a_missing_port_cannot_tell(tmp_path
                     m["sink_port"] = "r_tag"
     edit_groups(make(tmp_path), f)
     assert "bits of" in str(run(tmp_path, go_offset=0)[1]["undetermined"])
+
+
+# ------------------------------------------------------------------ OT_SVC_SOX_10 / _12: one more register on part of two scatter words
+FMS = ("0110101001 4224242442 1111101001 c66c2c2cc2 3333101001 c66c0e0ee0 9999101001 c66c868448 1221101001 a44aa42442 a33a101001 "
+       "6aa60e0ee0 8888101001 aaaa868668 1111101001 cccc848448").split()          # face masks of the 16 slices of the die
+SX_NEW = "module dsdv_svc_sx ();\n`ifdef OT_SVC_SOX_10\nif (1) begin : g_sox end\n`elsif OT_SVC_SOX_12\nif (1) begin : g_sox end\n`endif\nendmodule\n"
+SX_OLD = "module dsdv_svc_sx ();\nendmodule\n"
+
+
+def sox_bind(tmp, defines, short, fms=FMS, sx=SX_NEW):
+    """short: {(a, b): n}: the valid and the n low bits of ss_a_b travel on lanes one cycle shorter"""
+    make(tmp, types={s: f"dsdv_svc_rs_fv_x{s:02d}" for s in range(16)})
+    (tmp / "cores.sv").write_text(CORES + "".join(
+        f"module dsdv_svc_rs_fv_x{s:02d} ();\n    dsdv_svc_rs_c #(.ENTRY(0), .FM(40'h{fm}), .H(8)) u (.ck(ck));\nendmodule\n" for s, fm in enumerate(fms)))
+    (tmp / "sx.sv").write_text(sx)
+    ys = (tmp / "asbuilt.ys").read_text().replace("read_slang ", "read_slang " + "".join(f"-D{d} " for d in defines))
+    (tmp / "stubs.sv").write_text("module dsdv_svc_sx ();\nendmodule\n")          # the bind elaborates the exchange as a closed leaf
+    (tmp / "asbuilt.ys").write_text(ys.rstrip() + f" {tmp}/stubs.sv\n")
+    f = str(tmp / "sx.sv")
+    (tmp / "asbuilt_sources.json").write_text(json.dumps(dict(lib=[f], full=[], sha256={f: hashlib.sha256(sx.encode()).hexdigest()})))
+    d = json.loads((tmp / "bus_groups.json").read_text())
+    for g in d["landing"]:
+        m = re.fullmatch(r"u_rsv_(\d\d)\.\$(\d+)", g["sink"])
+        if not m:
+            continue
+        a, b, n = int(g["members"][0]["source"][6:8]), int(m[1]), len(g["members"])
+        for x in g["members"]:
+            x["source"], x["source_bits"] = f"u_rsv_{a:02d}.${m[2]}.Y", x["sink_bits"]
+        cells = sorted(int(h["sink"].split("$")[1]) for h in d["landing"] if h["sink"].startswith(f"u_rsv_{b:02d}.$")
+                       and int(h["members"][0]["source"][6:8]) == a)
+        if (a, b) in short and int(m[2]) in cells[-2:] and n == 1:          # the scatter word: the last valid and the last data cell
+            x, lanes = g["members"][0], x["landed_stages"] + 1
+            hi, k = x["sink_bits"][0][1], short[(a, b)] - 1
+            x["landed_stages"] = lanes - 1
+            if hi and k < hi:
+                x["sink_bits"] = x["source_bits"] = [[0, k]]
+                g["members"].append(dict(x, sink_bits=[[k + 1, hi]], source_bits=[[k + 1, hi]], landed_stages=lanes))
+    (tmp / "bus_groups.json").write_text(json.dumps(d))
+    return tmp
+
+
+SHORT = {(10, 12): 18, (12, 10): 1033}
+BOTH = ("OT_SVC_SOX_10=18", "OT_SVC_SOX_12=1033")
+
+
+def torn(rep):
+    return sorted(t["word"] for t in rep["torn"])
+
+
+@pytest.mark.parametrize("defines, left", [
+    (BOTH, []), ((), ["ss_10_12", "ss_12_10"]), (BOTH[:1], ["ss_12_10"]), (BOTH[1:], ["ss_10_12"]),
+    (("OT_SVC_SOX_10=17", BOTH[1]), ["ss_10_12"]), (("OT_SVC_SOX_10=19", BOTH[1]), ["ss_10_12"]),        # one bit too few / too many
+    ((BOTH[0], "OT_SVC_SOX_12=1032"), ["ss_12_10"]), (("OT_SVC_SOX_10=0", BOTH[1]), ["ss_10_12"])])
+def test_output_register_levels_exactly_its_bits(tmp_path, defines, left):
+    rc, rep = run(sox_bind(tmp_path, defines, SHORT), go_offset=0)
+    assert rep["undetermined"] == [] and torn(rep) == left and rc == (1 if left else 0)
+    if defines == BOTH:
+        assert [(r["word"], r["bits"]) for r in rep["output_registers"]] == [("ss_10_12", 19), ("ss_12_10", 1034)]
+        assert all("NOT seen in the bound netlist" in r["evidence"] for r in rep["output_registers"])
+
+
+def test_output_register_on_level_lanes_tears_the_word(tmp_path):
+    _, rep = run(sox_bind(tmp_path, BOTH, {}), go_offset=0)
+    assert torn(rep) == ["ss_10_12", "ss_12_10"]
+
+
+def test_output_register_helps_no_other_face_and_no_other_slice(tmp_path):
+    """a word of slice 10 over another face, and the slice's masks moved to another slice: the short lanes stay torn"""
+    base = run(sox_bind(tmp_path, BOTH, {}), go_offset=0)[1]
+    a, b = next((int(k[3:5]), int(k[6:8])) for k in sorted(base["lanes"]) if k.startswith("ss_10_") and k != "ss_10_12")
+    assert f"ss_{a:02d}_{b:02d}" in torn(run(sox_bind(tmp_path, BOTH, {**SHORT, (a, b): 18}), go_offset=0)[1])
+    fms = list(FMS)
+    fms[10], fms[12] = "1111101001", "1111101001"
+    _, rep = run(sox_bind(tmp_path, BOTH, SHORT, fms=fms), go_offset=0)
+    assert torn(rep) == ["ss_10_12", "ss_12_10"] and rep["output_registers"] == []
+
+
+@pytest.mark.parametrize("kw, says", [(dict(sx=SX_OLD), "has no such register"), (dict(fms=["zz"] * 16), "face masks of slice 00")])
+def test_output_register_without_its_evidence_cannot_tell(tmp_path, kw, says):
+    rc, rep = run(sox_bind(tmp_path, BOTH, SHORT, **kw), go_offset=0)
+    assert rc == 2 and says in rep["undetermined"][0]["reason"]
+
+
+def test_output_register_source_changed_after_the_elaboration_cannot_tell(tmp_path):
+    d = sox_bind(tmp_path, BOTH, SHORT)
+    (d / "sx.sv").write_text(SX_NEW + "// later\n")
+    rc, rep = run(d, go_offset=0)
+    assert rc == 2 and "is not the file the elaboration read" in rep["undetermined"][0]["reason"]
+
+
+def test_output_registers_reach_the_bind_summary(tmp_path):
+    res = C.bind_check(sox_bind(tmp_path, BOTH, SHORT), TREE, "1" * 64)
+    assert res["torn_words"] == 0 and [r["define"] for r in res["output_registers"]] == list(BOTH)
+
+
+# ------------------------------------------------------------------ start offsets (OT_SVC_GDX), from #1445
+def uneven(tmp_path, **kw):
+    base = run(make(tmp_path), go_offset=0)[1]
+    bump = {(k[:2], int(k[3:5]), int(k[6:8])): (7 * i) % 11 for i, k in enumerate(sorted(base["lanes"]))}
+    return make(tmp_path, bump=bump, lane=1, cut=(1, 3, 4, 9, 12, 14), **kw)
+
+
+def gdx(d, *more):
+    rc = C.main([str(d), "--tree", str(TREE), "--start-offsets", "--json", str(d / "o.json"), *more])
+    return rc, json.loads((d / "o.json").read_text())
+
+
+def test_start_offsets_align_uneven_lanes(tmp_path):
+    d = uneven(tmp_path)
+    assert len(bad(run(d, go_offset=4)[1])) > 5                            # without offsets most nodes miss
+    rc, rep = gdx(d, "--go-offset", "4")
+    off = rep["start_offsets"]
+    assert rc == 0 and rep["misaligned_nodes"] == 0 and all(n["diff"] == 0 for n in rep["nodes"])
+    assert min(off.values()) == 0 and 0 < max(off.values()) <= C.START_MAX
+
+
+def test_start_offsets_are_zero_on_nominal_lanes(tmp_path):
+    rc, rep = gdx(make(tmp_path), "--go-offset", "0")
+    assert rc == 0 and set(rep["start_offsets"].values()) == {0}
+
+
+def test_wrong_start_offset_is_seen(tmp_path, monkeypatch):
+    """red control: the offset of any one slice one cycle off misaligns a node"""
+    d, real = uneven(tmp_path), C.Model.solve_start
+    for s in range(16):
+        monkeypatch.setattr(C.Model, "solve_start", lambda self, across, s=s: (real(self, across), self.start.update({s: self.start[s] + 1}), dict(self.start))[2])
+        rc, rep = gdx(d, "--go-offset", "4")
+        assert rc == 1 and bad(rep) and any(x.startswith("SVC_MISALIGNED_NODE") for x in C.stop_lines(*C.stop_findings(rep))), s
+
+
+def test_start_offsets_without_go_offset_leave_the_root_open(tmp_path):
+    rc, rep = gdx(uneven(tmp_path))
+    root = [n for n in rep["nodes"] if n["cross"]]
+    assert rc == 2 and not bad(rep) and len(root) == 1 and root[0]["status"] == "UNDETERMINED"
+    for h in (range(8), range(8, 16)):
+        assert min(rep["start_offsets"][f"{s:02d}"] for s in h) == 0
+
+
+def test_start_offset_out_of_range_stops(tmp_path):
+    base = run(make(tmp_path), go_offset=0)[1]
+    k = sorted(x for x in base["lanes"] if x.startswith("sg_"))[0]
+    d = make(tmp_path, bump={(k[:2], int(k[3:5]), int(k[6:8])): 700})
+    rc, rep = gdx(d, "--go-offset", "0")
+    assert rc == 1 and any(x.startswith("SVC_START_RANGE a start offset above 511") for x in C.stop_lines(*C.stop_findings(rep)))
+
+
+def test_offsets_only_with_the_define_and_the_output_says_which(tmp_path, capsys):
+    d = uneven(tmp_path)
+    rep = run(d, go_offset=4)[1]
+    assert rep["start_offsets"] is None and "start offsets NOT counted: no OT_SVC_GDX" in capsys.readouterr().out
+    stop = C.bind_check(d, TREE, "1" * 64)
+    assert stop["start_offsets_used"]["used"] is False and stop["stop"]
+    ys = (d / "asbuilt.ys").read_text()
+    (d / "asbuilt.ys").write_text(ys.replace("read_slang ", "read_slang -DOT_SVC_GDX ", 1))
+    rep, out = run(d, go_offset=4)[1], capsys.readouterr().out
+    assert rep["start_offsets"] and not bad(rep) and "start offsets COUNTED: OT_SVC_GDX in" in out and "the boot frame must load: 00=" in out
+    res = C.bind_check(d, TREE, "1" * 64)
+    assert res["start_offsets_used"]["used"] is True and res["start_offsets"] and res["stop"] == []

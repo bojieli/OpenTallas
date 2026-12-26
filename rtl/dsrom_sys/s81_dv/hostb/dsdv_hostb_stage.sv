@@ -3,7 +3,7 @@
 // Separately named opt-in actual s0N source wrapper boundary. Default preserves
 // original endpoint ring wiring. New consumer outputs are real515/53 contracts,
 // not synthetic token generators. Physical landing/KS6 selection is explicit.
-module dsdv_hostb_stage #(parameter integer ENABLE=0)(
+module dsdv_hostb_stage #(parameter integer ENABLE=0, ORDERED=0)(
  input wire ck,rst_n,configured,
  input wire [7:0] local_stage,input wire [1:0] local_rank,
  input wire [31:0] epoch_id,input wire [63:0] programme_id,input wire [47:0] receiver_edge,transit_body_edge,
@@ -21,7 +21,7 @@ module dsdv_hostb_stage #(parameter integer ENABLE=0)(
    assign f_host=0;assign ks_descriptor=0;assign ks_slot=0;assign arm_mask=0;assign arm_commit=0;assign fault=0;
  end else begin:g_hbe
    wire [1103:0] forward_ro;
-   dsdv_hostb_rx u_rx(.ck(ck),.rst_n(rst_n),.configured(configured),.local_stage(local_stage),.local_rank(local_rank),
+   dsdv_hostb_rx #(.ORDERED(ORDERED)) u_rx(.ck(ck),.rst_n(rst_n),.configured(configured),.local_stage(local_stage),.local_rank(local_rank),
     .epoch_id(epoch_id),.programme_id(programme_id),.receiver_edge(receiver_edge),.transit_body_edge(transit_body_edge),.expected_tid(expected_tid),
     .expected_header_stage(expected_header_stage),.expected_user(expected_user),.expected_position(expected_position),.expected_token(expected_token),.header_slot(header_slot),.job_active(job_active),.starter_armed(starter_armed),
     .ring_i(from_prev),.local_ring(to_local),.forward_ring(forward_ro),.f_host(f_host),.ks_descriptor(ks_descriptor),

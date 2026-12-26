@@ -3,7 +3,8 @@
 // link endpoints; settings are decoded with hd_ctl's own host276 receiver.  Every rejection must be visible: no setting
 // reaches hd_ctl, context_valid stays low and a fault STATUS (type 8, boot fault bit 13) reaches the hd_ctl port.
 // +MUT=1 forces the whole body check good, 2..6 one compare each (body stage, body rank, COMMIT stage, COMMIT rank, COMMIT
-// identity), 7 every later boot record refused, 8 none refused: the bench has to FAIL with every one of them.
+// identity), 7 every later boot record refused, 8 none refused, 9 one of the nine select copies dead, 10 host0 decode copy of the mux dead
+// (9 and 10 are only required of the lockstep compare with the circuit without FW_PRE, `ref`): the bench has to FAIL with every one of them.
 module tb_s81hd_boot_ctx;
  reg ck=0;always #0.4165 ck=~ck;
  reg rst=0;reg[7:0]stage=1;reg[1:0]rank=0;reg[63:0]ident=64'h5381C7C0DE1021;reg job=0;
@@ -15,6 +16,13 @@ module tb_s81hd_boot_ctx;
  wire[275:0]hrx;
  ot_s81hd_host_w_core #(.ID_RECORD(1))dut(.ck(ck),.rst_n(rst),.start_i(1'b0),.coll_i0({2'b10,ptx0}),.coll_o0(co0),.h_tx_i({job,276'd0}),
   .h_rx_o(hrx),.l1_rx_i(srq),.l1_tx_o(st),.link_ok_i(1'b1));
+ // lockstep: the same core with FW_PRE=0 on the same inputs; every output, the context and all faults have to agree on every clock
+ wire[511:0]co0r;wire[275:0]hrxr;wire[553:0]str;integer nlock=0,ndiff=0,nboot=0,nact=0;
+ ot_s81hd_host_w_core #(.ID_RECORD(1),.FW_PRE(0))ref_(.ck(ck),.rst_n(rst),.start_i(1'b0),.coll_i0({2'b10,ptx0}),.coll_o0(co0r),.h_tx_i({job,276'd0}),
+  .h_rx_o(hrxr),.l1_rx_i(srq),.l1_tx_o(str),.link_ok_i(1'b1));
+ always@(negedge ck)if(rst)begin nlock++;
+  if({co0,hrx,st[553],dut.ctxv,dut.hbc_fault,dut.host_fault,dut.rxv_m,dut.lv}!=={co0r,hrxr,str[553],ref_.ctxv,ref_.hbc_fault,ref_.host_fault,ref_.rxv_m,ref_.lv}
+   ||(st[553]&&st!==str)||(dut.rxv_m&&dut.rxframe_m!==ref_.rxframe_m))begin ndiff++;if(ndiff<4)$display("LOCKSTEP differs at %0t",$time);end end
  wire cv,cf;wire[552:0]cd;ot_s81hd_host276_rx port(.ck(ck),.rn(rst),.lane(hrx),.v(cv),.frame(cd),.fault(cf));
  wire[7:0]bf=dut.hbc_fault;wire ctx=dut.ctxv;
  reg[511:0]ob[0:2];reg ow=0,obad=0;reg[7:0]os;reg[1:0]orr;integer osn=0;
@@ -57,8 +65,10 @@ module tb_s81hd_boot_ctx;
   if(MUT==4)force dut.g_id.u_boot.stage_eq=1'b1;
   if(MUT==5)force dut.g_id.u_boot.rank_eq=1'b1;
   if(MUT==6)force dut.g_id.u_boot.id_eq=8'hff;
-  if(MUT==7)force dut.g_id.u_boot.own=1'b1;   // the circuit before 12-25 evening: records of every die are refused
-  if(MUT==8)force dut.g_id.u_boot.own=1'b0;
+  if(MUT==7)force dut.g_id.u_boot.g_pre.nx_own=1'b1;   // the circuit before 12-25 evening: records of every die are refused
+  if(MUT==8)force dut.g_id.u_boot.g_pre.nx_own=1'b0;
+  if(MUT==9)force dut.g_id.u_boot.g_pre.fw_r[5]=1'b0;
+  if(MUT==10)force dut.g_id.u_boot.g_pre.hf_r=1'b0;
   // the same circuit as every one of 12 dies plus the limits of the stage range
   for(i=0;i<14;i=i+1)begin stage=i==12?0:i==13?240:1+i/4;rank=i;ident={$urandom,$urandom|1};reset(200);
    send(H,8+$urandom_range(30));send(body,8+$urandom_range(300));send(C,8);judge("own records, random gaps",1,0);end
@@ -117,5 +127,16 @@ module tb_s81hd_boot_ctx;
    if(j%3==0)begin send(body,20);send(C,20);judge("rest of the old sequence after a reset",0,8'h02);end
    else begin if(j%3==1)begin stage=$urandom_range(240);rank=$urandom;ident={$urandom,$urandom|1};mkbody;end
     send(H,20);send(body,20);send(C,8);judge(j%3==1?"reset during boot, then a boot with another identity":"reset during boot, then a complete new boot",1,0);end end
+  // random records, own and foreign, 1..6 clocks apart, before and after a good boot: judged by the lockstep only
+  for(i=0;i<400;i=i+1)begin stage=$urandom_range(240);rank=$urandom;ident={$urandom,$urandom|1};reset(20+$urandom_range(40));
+   if(i%4!=0)begin send(H,4+$urandom_range(8));send(body,4+$urandom_range(8));send(C,1+$urandom_range(12));nboot++;end
+   for(j=0;j<24;j=j+1)begin os=$urandom_range(3)==0?stage^(8'd1<<$urandom_range(7)):stage;orr=$urandom_range(3)==0?$urandom:rank;
+    case($urandom_range(6))0:send(rec(0,os,orr,ident,crc),1+$urandom_range(5));1:send(rec(1,os,orr,ident,crc),1+$urandom_range(5));
+     2:send(body,1+$urandom_range(5));3:begin pd1=0;pd1[552]=1;pd1[3:0]=6;pd1[23:16]=j;pd1[87:24]=64'd1000+j;pv[1]=1;send(X,1+$urandom_range(3));pv[1]=0;end
+     4:send(rec(2,os,orr,ident,crc),1+$urandom_range(5));default:send({$urandom,$urandom,X[447:0]},1+$urandom_range(5));endcase
+    if(ctx)nact++;end
+   hold(60);end
+  $display("LOCKSTEP %0d clocks, %0d differ, %0d random boots, %0d random frames sent with the context valid",nlock,ndiff,nboot,nact);
+  if(ndiff!=0||nact<500)errs++;
   $display("%s: %0d cases, %0d wrong, MUT %0d",errs==0?"ALL PASS":"FAILED",runs,errs,MUT);$finish;end
 endmodule

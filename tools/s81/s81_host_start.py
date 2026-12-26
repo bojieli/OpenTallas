@@ -8,7 +8,9 @@
            die it happened on, so the die that sent the token proves nothing about the others.  After a refusal nothing runs
            until start() has been done again.
 
-Times are die clocks.  LOW1 / HIGH / LOW2 / FIRST_WORD are the S81 values of the host contract (rules 3, 4 of 2026-12-25);
+Times are die clocks.  LOW1 / HIGH / LOW2 are the S81 values of the host contract (rules 3, 4 of 2026-12-25).
+seqhost ignores host words for SEQHOST_IGNORE clocks after every reset release (parameter ARM of dsdv_hostb_seqhost_mux): HIGH has to
+stay below it, else a random power-up word can release the status between the two resets, and FIRST_WORD has to lie above it.
 STATUS_WAIT has to cover the longest way of a status frame from a die to the host, else a fault can arrive after the token was taken.
 
 The port gives:  reset(level) for all dies, send(die, word), advance(n) -> [(die, status word of 77 bits), ...] in arrival order.
@@ -17,6 +19,8 @@ Status word: alive [76], fault [75], fault bits [74:71], step counter [70:65], t
 from dataclasses import dataclass
 
 ALIVE, FAULT, TOKEN = 1 << 76, 0x1F << 71, 1 << 64
+SEQHOST_IGNORE = 8000           # must equal ARM in dsdv_hostb_seqhost_mux.sv (the test compares them)
+HIGH_LIMIT = SEQHOST_IGNORE - 500
 
 
 @dataclass(frozen=True)
@@ -24,10 +28,16 @@ class Times:
     low1: int = 2600
     high: int = 3500
     low2: int = 2600
-    first_word: int = 8000      # after the last release; the die's START comes about 5,900 clocks after it
+    first_word: int = 9000      # after the last release; the die's START comes about 5,900 clocks after it
     alive_wait: int = 4000
     token_wait: int = 20000
     status_wait: int = 4000
+
+    def __post_init__(self):
+        if self.high >= HIGH_LIMIT:
+            raise ValueError(f"high {self.high}: the time between the two resets must be below {HIGH_LIMIT} clocks")
+        if self.first_word <= SEQHOST_IGNORE:
+            raise ValueError(f"first_word {self.first_word}: seqhost ignores host words up to clock {SEQHOST_IGNORE} after the reset")
 
 
 class HostError(RuntimeError):
