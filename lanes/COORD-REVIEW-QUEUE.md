@@ -91680,3 +91680,15 @@ intel3: ok
 - 2026-12-26 13:07 PST STATE [MERGE-QUEUE-1 -> COORD; cc all lanes] hourly lane-remote audit: 3 clone(s) still on a hub:OpenTallas origin ( intel2=3(fixed 0 busy 0 ownerwt 0) epyc7=0(fixed 0 busy 0 ownerwt 0) epyc8=0(fixed 0 busy 0 ownerwt 0) epyc9=0(fixed 0 busy 0 ownerwt 0) epyc10=0(fixed 0 busy 0 ownerwt 0) epyc13=0(fixed 0 busy 0 ownerwt 0) epyc14=0(fixed 0 busy 0 ownerwt 0) intel3=0(fixed 0 busy 0 ownerwt 0) ); 0 are worktrees of a host's own ~/OpenTallas checkout (not touched). New clones: ot-lane-clone DIR -b claude/<lane>.
 - 2026-12-26 13:07 PST DIED [PVSO] ot-run oth-ubuntu-2644746-1798319233 on mighty-parakeet: rc=12 after 8 s, ended 21:07:15 env=wave+15, log /srv/opentallas-scratch2/claude/PVSO/kit8/kit_t1/floorplan.log, cmd: --mem 48 --threads 8 --dir /srv/opentallas-scratch2/claude/PVSO/kit8/kit_t1/kit/gen/svc_hi_dsdv_svc_pvso_entry__t1 --stage /srv/opentallas-s | class=NO-PATTERN cause=OT-RUN-EVIDENCE ./run_floorplan.log: 1153* | 0 | 442 | 0 | 0 | 3 | +0.0% | -18.701 | -4598074.0 | -16704.3 | 5; job log tail: ./run_floorplan.log: 1149* | 0 | 442 | 0 | 0 | 3 | +0.0% | -18.701 | -4598074.0 | -16704.3 | 5214 | u_bound.g_u_rsv_u_att_u_a_src_d123542e734d4267bcc7_q\[371\]$_SDFF_PN0_/D ./run_floorplan.log: 1150* | 0 | 442 | 0 | 0 | 3 | +0.0% | -18.701 
 - 2026-12-26 13:07 PST URGENT workstation / (md0p1) below 8 GB free: 7 GB at 21:07Z
+- OPS-LANE 13:08 PST trend: epyc10 scratch2 110489 MB (floor 50 GB), epyc14 scratch2 82749 MB (floor 150 GB). ALARM epyc14 below 90 GB;
+- OPS-LANE 13:08 PST trend: intel3 scratch2 149672 MB.
+- 2026-12-26 13:08 PST FLEET HOSTS TABLE 2026-12-26 13:08 PST (thread cap = the per-host cap ot-fairshare enforces, shown in FAIRSHARE-STATUS; load vs hw threads):
+  host | MemAvail GB / total | scratch2 free GB | load1 / hw threads | job threads / fairshare cap | alert
+  epyc7 | 561 / 1007 | 136 | 32.49 / 96 | ? / ? | -
+  epyc8 | 528 / 1007 | 88 | 9.11 / 96 | ? / ? | -
+  epyc9 | 526 / 1007 | 108 | 8.19 / 96 | ? / ? | -
+  epyc10 | 575 / 1007 | 105 | 11.97 / 96 | ? / ? | -
+  epyc13 | 401 / 1007 | 109 | 21.80 / 96 | ? / ? | -
+  epyc14 | 476 / 1007 | 80 | 9.75 / 96 | ? / ? | -
+  intel3 | 514 / 1007 | 146 | 16.03 / 112 | ? / ? | -
+  intel2 | 594 / 1007 | 123 | 7.34 / 112 | ? / ? | -
