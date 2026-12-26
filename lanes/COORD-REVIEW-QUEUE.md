@@ -92133,3 +92133,4 @@ intel3: ok
   NO-PROGRESS epyc13 plan_V3A1_c5_v3 - stage 0.0 h job 117.3 h: no stage log, cpu idle 0.0 cores, job 117.3 h (hung)
   NO-PROGRESS epyc14 v3a3_rt - stage 0.0 h job 116.6 h: no stage log, cpu idle 0.01 cores, job 116.6 h (hung)
   NO-PROGRESS intel3 v3a2_plan - stage 0.0 h job 117.3 h: no stage log, cpu idle 0.0 cores, job 117.3 h (hung)
+- 2026-12-26 15:52 PST DIED [IQ-LEPW-KV512] ot-run oth-ubuntu-3235244-1798329168 on renewed-glider: rc=1 after 5 s, ended 23:52:49 env=wave+12, log /srv/opentallas-scratch2/claude/IQ-LEPW-KV512/k291_iq_C__t1_r2/capstop/restop.log, cmd: --mem 8 --threads 1 --hosts epyc9 --strict-host --no-spill --dir /srv/opentallas-scratch2/claude/IQ-LEPW-KV512/k291_iq_C__t1_r2/work/gen/dsd | class=DESIGN-FAIL cause=SLACK FF cap_in_hold.tsv ends 376 worst -396.0 at rst_n_rt, below 0: 373, below +30: 376 STOP
