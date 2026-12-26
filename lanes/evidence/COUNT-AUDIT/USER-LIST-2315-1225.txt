@@ -1,4 +1,4 @@
-LIST FOR THE USER, 25 December 23:15 PST                                COUNT, version 36. DRAFT.
+LIST FOR THE USER, 25 December 23:15 PST                                COUNT, version 38. DRAFT.
 
 =====================================================================
 SUMMARY
@@ -77,8 +77,9 @@ Also important, without a change of numbers: five signed blocks probably wait to
   No fault inside these blocks is known. Each is counted once: 33 blocks from the comparison with the die plan and 29 stations; four
   st_b stations are in both lists, so 58. These four stand only here and not in question 1, because they match their source and are cured
   in the die, not by a rebuild. If you say no (calculated): for the 33 alone 378 signed, 168 HEAD+QC proven, layout check 344 / 34;
-  for all 58 353 signed, 143 proven, 319 / 34. No signed parent comes on top: the 33 all stand directly in the die; parents of
-  the other 25 stations not checked. The list may still grow: connections around the collective, glue and SerDes blocks aren't all compared yet.
+  for all 58 353 signed, 143 proven, 319 / 34. No signed parent comes on top: the 33 all stand directly in the die; of the other
+  25 stations, 18 stand directly in the die too, and seven are cores inside st_a blocks; every signed one of those is already among the 25
+  (from the die plan, not from the parents' databases). The list may still grow: connections around the collective, glue and SerDes blocks aren't all compared yet.
   Stations (29): their words from near neighbours come 41 clocks too early.
      qfd_dv_s8_station_tail1_ h15_n9_s11_bt3, h16_n9_s11_bt3, h17_n7_s8_bt3, h17_n9_s10_bt3
      sta_region_nb0_ h15_n9_s11_bt3, h17_n7_s8_bt3, h18_n7_s8_bt3
@@ -93,7 +94,8 @@ Also important, without a change of numbers: five signed blocks probably wait to
   the bus from st_a. These 12 and seven of the 17 others were simulated from the counted databases, the rest in the source. Two neighbouring
   tiles were only timing models. A 30th block, slw_st_a_v2__clf4365a62 (not signed), has not been simulated.
   Others (33), read from the counted netlists, not simulated except for the four stations st_b, which are marked with *. Not every
-  difference is a fault in the die: some words carry their own valid bit. That isn't judged block by block yet.
+  difference is a fault in the die: by a first check, 19 of the 33 have a connection that really needs the cure; 14 differ only where
+  the word carries its own valid bit or is a static fault flag. That was read in the source, not proven for each connection.
    Words too early (12): cbn_q00__cld7bf7197, coll_s, sle_fw_v1__cl9d029624, slw_fw_v2__cl8f84514c, slw_hc0__cl1bc59e1c,
      slw_hc1__cl3449ea95, sle_hc0__cl929603c0__cl38badc56, sle_hc0__cl929603c0__cl4baa7c9c__pvcaa93304, sle_st_b_v2__clfde1249e *,
      slw_st_b_v1__cl6357f1cc__pvffd43fdc *, slw_st_b_v2__pva66d0f22__pvb80e2003 *, slw_st_b_v2__pvc2ec5bfb *
@@ -172,7 +174,8 @@ Twelve of the fifteen blocks in 2a and 2b also have a logic fault (section 5).
   KV    kv_cland_w288_ns_ad575 1858dd7bf97d -> 2df97c4f9651   proposed, not ready tonight. The clock tree of the counted block is up to
         586 ps deep, so its parents v6e and v6ne would need up to 497 ps of hold; with the newer block it's 102 ps. Same outline and
         pins; layout check 0 errors, equivalent in 2,306 of 2,306 points, two verified copies, signed record, supply vias
-        clean. Open: pin distances (26 December) and a complete list of the parents. No number changes, and it is booked only once all of this is clean.
+        clean. Only v6e and v6ne contain it, by a search of the counted KV databases (kv3_hg_v1p4 not read).
+        Open: pin distances (26 December). No number changes, and it is booked only once this is clean.
 
 =====================================================================
 5. REMARKS WITHOUT A CHANGE OF NUMBERS
