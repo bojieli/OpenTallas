@@ -306,16 +306,16 @@ def prep(a):
                             relay_buses_delta=[r['key'] for r in rrow if r['cls'].startswith('DELTA')]))
     if G.inner:rec['internal_timing']=dict(changed_edges=len(G.inner), priced=sorted(G.inner_consumed))
     (out / 'depth_map.json').write_text(json.dumps(rec, indent=1) + '\n')
-    # V port DQ bound 15 (qkd_pv16_vport_b): a port whose DQ = RL - (4 + W + RT) exceeds it gets (DQ - 15) pad stages on its
-    # W request lane (pvw ctl req_t/req_valid -> vport pr_t/pr_valid, 15 b); RL (= the longest port) is unchanged
+    # V port DQ bound of the hardware (15, n30: OT_KV_VPORT_DQ): a port whose DQ = RL - (4 + W + RT) exceeds it gets the rest as pad stages
+    # on its W request lane (pvw ctl req_t/req_valid -> vport pr_t/pr_valid, 15 b); RL (= the longest port) is unchanged.  Not on n30.
     import kv_static_params as KP
     sch = KP.schedule(P_bnd, face_land_fin=1)
-    pads = {k: max(0, v['DQ'] - 15) for k, v in sch['vport'].items()}
+    dq_max, pads = vport_pads({k: v['DQ'] for k, v in sch['vport'].items()})
     P_pad = dict(P_bnd)
     for k, n in pads.items():
         P_pad['pvrq_' + k[len('vport_'):]] += n
-    padrec = dict(rule='pad (DQ - 15) stages on the port W request lane pvw_<p>__u_ctl.req_t/req_valid -> vport pr_t/pr_valid '
-                       '(15 b): DQ <= 15 (RTL bound of qkd_pv16_vport_b), RL unchanged',
+    padrec = dict(rule=f'pad (DQ - {dq_max}) stages on the port W request lane pvw_<p>__u_ctl.req_t/req_valid -> vport pr_t/pr_valid '
+                       f'(15 b): DQ <= {dq_max} (RTL bound of qkd_pv16_vport_b), RL unchanged',
                   dq_unpadded={k: v['DQ'] for k, v in sch['vport'].items()}, pad_stages=pads,
                   pad_flops=15 * sum(pads.values()), RL=sch['pv']['RL'])
     (out / 'vport_dq_pads.json').write_text(json.dumps(padrec, indent=1) + '\n')
@@ -405,6 +405,36 @@ def check_image(a):
 N30_K_RT = 31     # K round trip every frame of the frozen n30 lane table is padded to (request + answer lanes + 8)
 
 
+def vport_pads(dq, env=os.environ):
+    """(DQ bound of the hardware, {port: pad stages its W request lane needs}).  The pads exist only where a lane table was made with them;
+    the lanes of the n30 definition (OT_KV_BOOT_WIDE=1) are frozen without, so a wait above the bound stops there."""
+    top = int(env.get('OT_KV_VPORT_DQ') or 15)
+    pads = {k: max(0, v - top) for k, v in dq.items()}
+    if env.get('OT_KV_BOOT_WIDE') == '1' and any(pads.values()):
+        bad = sorted(k for k, n in pads.items() if n)
+        raise ValueError(f'V port wait: {len(bad)} ports need more than the {top} cycles of OT_KV_VPORT_DQ ({", ".join(f"{k} {dq[k]}" for k in bad[:4])}); '
+                         'the n30 lanes have no pads')
+    return top, pads
+
+
+def check_vport(ages, landed, env=os.environ):
+    """n30: the W request age of every V port in the ages file is its landed lane.  Ages made with pads (older tool, or a DQ bound of 15) would
+    load a wait that is short by the pads.  landed = {port: stages} of the lane table"""
+    if env.get('OT_KV_BOOT_WIDE') != '1':
+        return
+    if landed is None:
+        raise ValueError('V port wait: the n30 definition is only compiled with --groups (the ages are checked against the lanes)')
+    vp = ages.get('vport', {})
+    bad = [f'{k} {vp.get(k, {}).get("WP")} for {n}' for k, n in sorted(landed.items()) if vp.get(k, {}).get('WP') != n]
+    if bad or not landed or set(vp) != set(landed):
+        raise ValueError(f'V port wait: request ages of {len(bad)} ports are not the landed lanes ({", ".join(bad[:4])}); ages made for a die with pads?')
+
+
+def vport_lanes(groups):
+    G = Groups(groups)
+    return {f'vport_{st}_{i}': max(m['bnd'] for m in path_members(G, f'pvrq_{st}_{i}')) for st in STACKS for i in range(4)}
+
+
 def check_k_rt(ages, env=os.environ):
     """the n30 definition (OT_KV_BOOT_WIDE=1) may only be compiled at the round trip its lanes and head controllers have;
     kv_static_ages falls back to 80 without a word when OT_KV_K_RT is missing"""
@@ -421,6 +451,8 @@ def compile_(a):
     P.AGES = str(Path(a.ages).resolve())   # priced_template (write) reads the SAME ages file the compile used
     ages = json.loads(Path(a.ages).read_text())
     check_k_rt(ages)
+    wide = os.environ.get('OT_KV_BOOT_WIDE') == '1'
+    check_vport(ages, vport_lanes(a.groups) if wide and a.groups else None)
     if a.qk is not None:
         ages['qk']['QK_ISSUE_AGE'] = a.qk
     os.environ['OT_KV_EMB_FILL_RELAYS'] = str(a.rs)
