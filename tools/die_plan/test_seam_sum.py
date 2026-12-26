@@ -352,3 +352,38 @@ def test_a_missing_lead_stops_with_the_switch_too(monkeypatch):
     monkeypatch.setenv(S.WARN_ENV, "up:o")
     with pytest.raises(ValueError, match="pin_lead_ps"):
         S.limits(P, "up")
+
+
+@pytest.mark.parametrize("named, other", [("bus2", "o"), ("o", "bus2")])
+def test_naming_one_short_port_leaves_the_other_stopping(monkeypatch, named, other):
+    P = _plan(dict(CFG, pin_lead_ps={"up": {"tt": 60.0, "ff": 45.0}}))
+    monkeypatch.setenv(S.WARN_ENV, f"up:{named}")
+    with pytest.raises(ValueError, match=rf"up {other} would have .*at least 100"):
+        S.limits(P, "up")
+    monkeypatch.setenv(S.WARN_ENV, "up:o,up:bus2")           # both are short: with both named the kit goes on
+    out = S.limits(P, "up")["out"]
+    assert all(out[p]["max"] < 100.0 and len(out[p]["warn"]) == 1 for p in ("o", "bus2"))
+
+
+@pytest.mark.parametrize("named, other", [("dn_i", "x2"), ("b_i", "x1")])
+def test_naming_one_long_seam_leaves_the_other_stopping(monkeypatch, named, other):
+    P = _plan(gap=350.0)
+    monkeypatch.setenv(S.WARN_ENV, f"up2:{named}")
+    with pytest.raises(ValueError, match=rf"{other}\b.*more than one hop"):
+        S.limits(P, "up2")
+    monkeypatch.setenv(S.WARN_ENV, "up2:dn_i,up2:b_i")
+    assert all(r["warn"] for r in S.limits(P, "up2")["in"].values())
+
+
+def test_the_full_length_uses_the_plans_own_rate():
+    assert S._wire(_plan(dict(CFG, wire_ps_per_um=0.4), gap=350.0), "x1")[0] == pytest.approx(140.0)
+
+
+def test_a_warning_does_not_stay_after_the_switch_is_gone(monkeypatch):
+    P = _short()
+    monkeypatch.setenv(S.WARN_ENV, "up:bus2")
+    assert S.limits(P, "up")["out"]["bus2"]["warn"] == S.limits(P, "up")["out"]["bus2"]["warn"]
+    monkeypatch.delenv(S.WARN_ENV)
+    with pytest.raises(ValueError, match="at least 100"):
+        S.limits(P, "up")
+    assert all("warn" not in r for side in S.limits(P, "leaf").values() for r in side.values())
