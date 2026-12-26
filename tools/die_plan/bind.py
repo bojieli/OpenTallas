@@ -9571,15 +9571,18 @@ def kit_dedupe(tn, fl):
 
 
 
-def _type_strict_report(out, kd, key, tn, rep, stream_rep):
+def _type_strict_report(out, kd, key, tn, rep, stream_rep, instances=(), partitions=()):
     """BIND-STREAM-SNAP-2 11-24 (COORD, S81 c8s svc_hi_*_rs: 'whole-unbound input proof' read OUT/bind_report.json): the strict
     mapping report the whole-unbound proof hashes.  A clean global bind: its bind_report.json (unchanged).  A running bind (final
     stream record = the type emitted with no gap of its own) or an ended bind whose partial receipt keeps this type clean: a
     per-type report KIT/bind_report_type.json (0 errors / unbound / tied / undriven for THIS type, with its basis); the global
     bind_report stays the gate of record and a type the bind end withdraws or refuses voids the kit at its next check."""
-    if stream_rep is None and not rep.get("n_errors"):
+    probe_ties = bool(stream_rep is None and not rep.get("n_errors") and rep.get("probe_only") and (rep.get("proof") or {}).get("tied"))
+    if stream_rep is None and not rep.get("n_errors") and not probe_ties:
         return out / "bind_report.json"
-    if stream_rep is not None:
+    if probe_ties:
+        basis = _probe_ties_elsewhere(Path(out), key, tn, rep, instances, partitions)
+    elif stream_rep is not None:
         basis = dict(kind="bind_stream_record", records=stream_rep.get("stream_records"))
     else:
         import kit_topology as _KT
@@ -9593,6 +9596,36 @@ def _type_strict_report(out, kd, key, tn, rep, stream_rep):
     p = Path(kd) / "bind_report_type.json"
     p.write_text(json.dumps(doc, indent=1, sort_keys=True) + "\n")
     return p
+
+
+def _probe_ties_elsewhere(out, key, tn, rep, instances, partitions):
+    """PROBE-TIES 12-26 (COORD, PVSO t1: 6720 ties, all on other types' instances): a probe-scope bind drops the findings of the types it did not
+    emit but keeps the die-wide proof.tied.  Per-type basis only when every tied bit is attributed to an instance of ANOTHER plan type; the type's
+    own instances, an unattributed path, an incomplete bind_tied.json or any other open proof count still refuses."""
+    proof = rep.get("proof") or {}
+    if rep.get("errors") != [] or rep.get("unmapped") != 0 or any(proof.get(k) != 0 for k in ("unbound", "undriven", "multiply_bound")):
+        raise ValueError("no per-type strict basis: the probe bind has open errors / unmapped / unbound / undriven counts")
+    data = (out / "bind_tied.json").read_bytes()
+    rows = json.loads(data)
+    ptype = {p["name"]: p["type"] for p in partitions}
+    own = set(instances) | {n for n, t in ptype.items() if t in (tn, key)}
+    if not own:
+        raise ValueError(f"no per-type strict basis: no instance of {key} known")
+    bits = sum(len(r["bits"]) for r in rows)
+    if bits != proof["tied"]:
+        raise ValueError(f"no per-type strict basis: bind_tied.json lists {bits} bits, proof.tied is {proof['tied']}")
+    names = (out / "bind_names.json").read_bytes()
+    owners = {}
+    for short, path in json.loads(names).items():      # "<partition>.<cell>" -> as-built cell path: the bind's own ownership
+        owners.setdefault(path, set()).add(short.split(".", 1)[0])
+    for r in rows:
+        on = owners.get(r["path"], set())
+        if not on or not on <= set(ptype) or on & own:
+            raise ValueError(f"no per-type strict basis: tied input {r['path']}.{r['port']} is on "
+                             + (f"an instance of {tn}" if on & own else "no plan partition instance"))
+    return dict(kind="probe_ties_other_types", tied_bits_elsewhere=bits, own_instances=sorted(own),
+                bind_tied_sha256=hashlib.sha256(data).hexdigest(), bind_names_sha256=hashlib.sha256(names).hexdigest(),
+                bind_report_sha256=hashlib.sha256((out / "bind_report.json").read_bytes()).hexdigest())
 
 
 def kit_native_station_geometry(out, bound_type, bound_text, kit):
@@ -10138,7 +10171,7 @@ def cmd_kit_rtl(a):
             receipt['unbound_input_buses']=unbound_inputs
             try:
                 receipt['unbound_source_proof']=KDI.unbound_receipt(unbound_inputs,missing,
-                    _type_strict_report(out, kd, key, tn, rep, stream_rep),native_bound_source,native_bound_module)
+                    _type_strict_report(out, kd, key, tn, rep, stream_rep, sorted(pinst), raw['partitions']),native_bound_source,native_bound_module)
                 dead_doc['proof']['method'] += '; complete unbound ports re-proved as literal unread declarations'
                 KDI.refresh(dict(dead_inputs=dead_doc,narrow_buses=narrow,unbound_input_buses=unbound_inputs,
                                  plan_buses_unbound=missing),kd/f'{mod}.sv')
