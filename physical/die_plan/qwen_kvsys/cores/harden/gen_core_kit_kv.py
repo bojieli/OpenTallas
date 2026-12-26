@@ -1270,6 +1270,14 @@ def clamp_face_columns(ff):
     return ff.replace(FF_COL_UNCLAMPED, "set col [expr {max(0, ($px - $ff_x0) / $ff_cpitch)}]")
 
 
+def check_required_ports(cj, rec, mod):
+    """recipe "require_ports": ports the core must have (with its "defines"). A core json bound to older sources lacks
+    them, and building it would silently drop the logic behind them (core_peer die_id: every die acted as die 0)."""
+    missing = [p for p in rec.get("require_ports", []) if p not in cj["port_decl"]]
+    if missing:
+        raise SystemExit(f"{mod}: core json lacks port(s) {missing} required by the recipe (defines {rec.get('defines', [])})")
+
+
 def resolve_recipe(recs, mod):
     """recipe of core `mod`: _default, then every matching 'prefix*' entry (shorter prefix first), then the exact
     entry -- the most specific entry wins (an exact core entry used to be overridden by a matching wildcard)"""
@@ -1518,6 +1526,7 @@ def main():
         tid = f"{astk_strap_master.MASTER}__{w:g}x{h:g}"
     recs = json.load(open(a.recipes)) if Path(a.recipes).is_file() else {}
     rec = resolve_recipe(recs, mod)
+    check_required_ports(cj, rec, mod)
     if not a.hard_children and rec.get("hard_children"):
         a.hard_children = str(REPO / rec["hard_children"])
     kd = Path(a.out) / tid
@@ -2139,7 +2148,7 @@ def main():
            "export PLATFORM = asap7",
            "export VERILOG_FILES = " + " ".join(srcs),
            "export VERILOG_INCLUDE_DIRS = /work/rtl",
-           "export VERILOG_DEFINES = -DSYNTHESIS",
+           "export VERILOG_DEFINES = -DSYNTHESIS" + "".join(f" -D{d}" for d in rec.get("defines", [])),
            "export SDC_FILE = /work/constraint.sdc",
            f"export DIE_AREA = 0 0 {w:g} {h:g}",
            f"export CORE_AREA = {m:g} {m:g} {w - m:g} {h - m:g}",
