@@ -8289,13 +8289,23 @@ def clock_phase_tcl(P, tn, before_cts=False):
     """Estimate only LOCAL clock trees while they are ideal; clear before CTS.
 
     Port-specific network latencies persist in OpenSTA propagated-clock timing,
-    so they must not be placed in the golden SDC or survive into CTS. Dedicated
-    early core taps already include their signed internal tree and are excluded.
+    so they must not be placed in the golden SDC or survive into CTS.
+
+    PRECTS-CORE-TAPS 12-25 (found by KV-PV): the dedicated core taps get the estimate too.  They were left out because
+    their source latency "already includes the core's internal tree"; but while a clock is ideal OpenSTA takes that tree
+    (min/max_clock_tree_path) off the core's outputs and adds it to its inputs' requirement, so it counted twice: paths
+    out of a core looked 180-380 ps too good and paths into it too bad.  tap_balance.tcl pads a core tap until the core's
+    registers arrive with everybody else's, i.e. at the bound insertion; a port the spine delivers `early` ps ahead gets
+    that much more on top.
     """
     ports = " ".join(n for n, _x, _y in clock_pins(P, tn))
+    cores = {}
+    sched = {(i, p): v for i, p, v in core_tap_schedule(P, tn)}   # a declared later target of one core
+    for n, inst, pin, early, _ins in core_tap_rows(P, tn, pending=[]):
+        cores.setdefault(n, float(early) + sched.get((inst, pin), 0.0))
     if before_cts:
         return ("# Clear only the pre-CTS LOCAL network estimate; preserve early core source latencies.\n"
-                f"unset_clock_latency -clock clk [get_ports {{{ports}}}]\n"
+                f"unset_clock_latency -clock clk [get_ports {{{' '.join([ports, *cores])}}}]\n"
                 + ("# plan clock.tap_window: restore the golden per-tap window before the tree (propagated + CRPR)\n"
                    + tap_window_tcl(P, tn) if tap_window_ps(P, tn) else "") +
                 "source /work/clock_taps.tcl\n"
@@ -8307,6 +8317,7 @@ def clock_phase_tcl(P, tn, before_cts=False):
     return ("# Pre-CTS ideal LOCAL tree insertion, matching the virtual neighbour clock budget.\n"
             "# Stage-only: pre_cts.tcl removes it before tree construction. Golden SDC stays unchanged.\n"
             f"set_clock_latency -clock clk {t_lib(insertion_binding(P, tn)['tt']):.4f} [get_ports {{{ports}}}]\n"
+            + "".join(f"set_clock_latency -clock clk {t_lib(insertion_binding(P, tn)['tt'] + e):.4f} [get_ports {{{n}}}]\n" for n, e in cores.items())
             + ("# plan clock.tap_window: ideal clocks get no CRPR, so the window is zeroed until pre_cts.tcl\n"
                + tap_window_tcl(P, tn, value_ps=0.0) if tap_window_ps(P, tn) else ""))
 
