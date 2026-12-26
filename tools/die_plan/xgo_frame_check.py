@@ -10,9 +10,9 @@ column FIFO u_cf.  On the way it adds the D of every relay row (a copy of a rela
 stage and is not added) and it counts the RTL's own stages (relays, trunk stations, landings).  x minus go = rows on x minus rows on go.
 Verdict per element: PASS (0) | TORN (parts of x, or of go/cfg, arrive on different edges: wrong values without a fault bit, no programme cures it) |
 DATED (x whole, but n edges off go: right only with a programme that uses x's real dates; simulated by XS4-RTL 2026-12-26 00:15 for +1 and +2,-1,+1,+1) |
-BF-TORN / BF-DATED (the same at a BF element) | UNKNOWN.  Frame: PASS all elements 0 | DATES x whole everywhere, some elements DATED: allowed, the programme must use the dates in --tsv | FAIL any TORN | UNKNOWN.
+BF-TORN / BF-DATED (the same at a BF element) | BF-LATE (x whole but later than go at a BF element: go_bf is bit 0 of xb_meta, comes with x2 and is sampled at go; XS4-RTL 2026-12-26) | UNKNOWN.  Frame: PASS all elements 0 | DATES x whole everywhere, some elements DATED: allowed, the programme must use the dates in --tsv | FAIL any TORN | UNKNOWN.
 COORD 2026-12-26: unequal parts of one word block, even differences are information for the compiler; --strict-equal blocks DATED too (cured rows).
-BF elements are reported but do NOT block until XS4-RTL's result for the BF front is in (--bf blocks BF-TORN).  The unmodified RTL is taken as aligned (frame bench); that is an assumption of this check, not a result.
+BF elements are reported but do NOT block until XS4-RTL's result for the BF front is in (--bf blocks BF-TORN and BF-LATE).  The unmodified RTL is taken as aligned (frame bench); that is an assumption of this check, not a result.
 UNKNOWN if a link can't be traced, if bits of one word differ, if a frame has not exactly three blocks, or if the blocks are joined by anything but one
 lane with one cycle count (UNKNOWN is never a pass).
 
@@ -159,7 +159,7 @@ class Frame:
                 D = {h: {a - g for a, y in xv if y == h for g, z in gv if z == h} for h in halves}; d = sorted(set().union(*D.values()))
                 torn = any(len({a for a, y in xv if y == h}) > 1 for h in halves); skew = any(len({g for g, z in gv if z == h}) > 1 for h in halves)
                 v = 'UNKNOWN' if bad or not xv or not gv else 'TORN' if torn or skew or len(d) > 1 else 'PASS' if d == [0] else 'DATED'
-                if bf and v in ('TORN', 'DATED'): v = 'BF-' + v
+                if bf and v in ('TORN', 'DATED'): v = 'BF-LATE' if v == 'DATED' and max(d) > 0 else 'BF-' + v          # go_bf rides on x2 but is sampled at go
                 det = ' '.join(f'{p}:' + '/'.join(str(a) for a in sorted({z[0] for z in q})) for p, q in sorted({**X, **G}.items()))
                 out.append((f'r{k}.{i}', d, v, det, bad[:2], bf, sorted({r for v in X.values() for _, r, _ in v}), sorted({r for v in G.values() for _, r, _ in v})))
         for k, l in enumerate(s.lost):
@@ -210,7 +210,7 @@ def run(plan, root, rtl=None, only=None, types=None, add=()):
 def verdict(r, strict=False, bf=False):
     V = {x[2] for x in r}
     if 'UNKNOWN' in V: return 'UNKNOWN'
-    if 'TORN' in V or (bf and 'BF-TORN' in V) or (strict and V & {'DATED', 'BF-DATED'}): return 'FAIL'
+    if 'TORN' in V or (bf and V & {'BF-TORN', 'BF-LATE'}) or (strict and V & {'DATED', 'BF-DATED', 'BF-LATE'}): return 'FAIL'
     return 'DATES' if V & {'DATED'} else 'PASS'
 
 
@@ -229,7 +229,7 @@ def gate(plan, root, types=None, **kw):
 
 def build_gate(plan, root, types, out=None, trial=False, env=None):
     """bind.py bind / kit-rtl and bindfresh.py -> findings that stop the build of the column types among `types` (none: no other type is looked at).
-    OUT/xgo_dates.tsv keeps every element with its date: a programme for a DATED frame must use it.  A BF element whose x is torn stops only with
+    OUT/xgo_dates.tsv keeps every element with its date: a programme for a DATED frame must use it.  A BF element whose x is torn or later than go stops only with
     OT_XGO_BF=1.  A trial (its result never counts) gets the findings printed and goes on."""
     import os
     env = os.environ if env is None else env

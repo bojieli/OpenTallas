@@ -41,3 +41,11 @@ def test_unknown_never_passes():
     assert one('E2_p4', q)[0] == 'UNKNOWN'
     q = copy.deepcopy(P); q['partitions'] = [p for p in q['partitions'] if p['name'] != 'fE2_p4_b1']; assert one('E2_p4', q)[0] == 'UNKNOWN'
     q = copy.deepcopy(P); q['lanes'] = [l for l in q['lanes'] if l['id'] != 'fi_E2_p4_r1r2']; assert one('E2_p4', q)[0] == 'UNKNOWN'
+
+
+def test_bf_element():
+    """r0.u_e1 of this frame is in step as built: x2 alone late = torn, x and x2 late = fault, go late (x earlier) = allowed"""
+    b = one('E2_p4')[2]; r = [(b[0], 'u_t0', 'xai', 1), (b[0], 'u_t0', 'xbi', 1), (b[0], 'u_t0__payload', 'i', 1)]; e = lambda a: one('E2_p4', add=a)[1]['r0.u_e1']
+    assert e([]) == ('PASS', [0]) and e(r[2:])[0] == 'BF-TORN' and e(r) == ('BF-LATE', [1]) and e([(b[0], 'u_t0', 'cci', 1)]) == ('BF-DATED', [-1])
+    R = [('r0.u_e1', [1], 'BF-LATE', '', [], True, [], [])]; assert X.verdict(R, bf=True) == 'FAIL' and X.verdict(R) == 'PASS'
+    assert one('E2_p4', bf=True)[0] == 'FAIL'          # r2.u_e15 is torn as built
