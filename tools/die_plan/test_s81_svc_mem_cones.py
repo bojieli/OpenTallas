@@ -1,6 +1,8 @@
 """OPUS-FIX-S81-SVC-R9 11-22 (COORD 18:0x): per-helper svc memory closure (s81_svc_mem_cones), its plan rows and the
 plan_gate_pre MACROGHOST check."""
 import json
+import shutil
+import subprocess
 
 import pytest
 
@@ -212,7 +214,7 @@ def test_apply_kit_struct_retypes_tr_cores_of_the_plan_type(tmp_path, monkeypatc
     (tmp_path / 'kit_rtl_sim.f').write_text(str(b) + '\n')
     (tmp_path / 'kit_rtl.json').write_text(json.dumps(dict(bound_module=bm, files=[str(b)])))
     rows = [dict(module=R9.TR_LOGICAL, physical_master='ot_tr_x%d' % i, params=dict(XOFF=8 * i)) for i in range(4)]
-    typ = dict(hard_cores=rows + [dict(module=R9.TR_LOGICAL, params=dict(XOFF=0)), dict(module='other', physical_master='m')])
+    typ = dict(contents=plan_contents('g_u_rsv_06_u_u_att_'), hard_cores=rows + [dict(module=R9.TR_LOGICAL, params=dict(XOFF=0)), dict(module='other', physical_master='m')])
     seen = {}
     def fake(source, t, tree, engine, expect):
         seen.update(engine=engine, expect=expect, tree=tree)
@@ -350,3 +352,166 @@ def test_wd_pmem_struct_accepts_renamed_flop_and_rejects_gate():
     gated = renamed.replace('assign wd_c = {wd_q[511:0], wd_v};', 'assign wd_c = {wd_q[511:0] & wd_en, wd_v};')
     with pytest.raises(C.ConeError, match='WR_DATA'):
         C.pmem_struct(gated)
+
+
+# ---------------------------------------------------------------- OT_SVC_EIX (SVC-RTL 12-25): register stages behind the memory word
+def eix_text(G='g_u_rsv_06_u_u_att_', hop=False, **k):
+    """bound_text with three stages of 1,036 bits (the memory word is the low 1,024) between the word select and the skid registers"""
+    s, P = bound_text(G, **k), 'w_' + G[2:]
+    pay, packed = P + '785_Y', P + 'src_fbec4fd5cfde05d7eac1_Y'
+    old = f'    assign {pay} = {packed}[1023:0];'
+    assert s.count(old) == 1
+    d = f'{{{P}other_Q[11:0], {packed}[1023:0]}}'
+    L = []
+    if hop:
+        L += [f'    wire [1035:0] {P}cat_Y;', f'    assign {P}cat_Y = {d};  // loc']
+        d = f'{P}cat_Y[1035:0]'
+    for i in range(1, 4):
+        L += [f'    reg [1035:0] {G}st{i}_q;', f'    wire [1035:0] {P}st{i}_Q;', f'    assign {P}st{i}_Q = {G}st{i}_q;',
+              f'    always @(posedge clk) {G}st{i}_q <= {d};  // loc']
+        d = f'{P}st{i}_Q[1035:0]'
+    return s.replace(old, '\n'.join(L) + f'\n    assign {pay} = {P}st3_Q[1023:0];')
+
+
+PREFIXES = ['g_u_rsv_06_u_u_att_', 'g_u_rsv_01_u_u_att_u_a_', 'g_u_rsv_u_att_u_a_']
+
+
+def plan_contents(G):
+    return ([dict(lef='x', inst=f'u_bound.{G}pmem_capture.b[{b}].s[{s}].ram') for b in range(2) for s in range(2)]
+            + [dict(lef='x', inst=f'u_bound.u_{G[2:]}u_eng_g_stage2_u_stage{i}.g_macro.g_fit.g_lane[{k}].u_mem') for i in range(2) for k in range(4)]
+            + [dict(lef='x', inst=f'u_bound.u_{G[2:]}u_sw_mem.g_b[0].g_m[0].u_mem')])
+
+
+@pytest.mark.parametrize('hop', [False, True])
+@pytest.mark.parametrize('G', PREFIXES)
+def test_eix_word_moves_into_the_macros_registered_read(G, hop):
+    s, P = eix_text(G, hop), 'w_' + G[2:]
+    closed, steps, rep = C.close_struct(s)
+    assert steps == ['stage', 'pmem'] and C.closed_pmem(closed) == (C.PMEM_STAGE, C.PMEM_STAGE)
+    assert closed.count(f'{C.PMEM_STAGE} {G}pmem_capture (') == 1 and H['pmem'] not in closed and 'pmem_RD_DATA' not in closed
+    assert f'reg [1035:1024] {G}st1_q;' in closed and f'assign {P}st1_Q = {{{G}st1_q, {P}pmem_capture_Q[1023:0]}};' in closed
+    want = f'{P}cat_Y[1035:1024]' if hop else f'{P}other_Q[11:0]'
+    assert f'always @(posedge clk) {G}st1_q <= {{{want}}};' in closed
+    for keep in (f'reg [1035:0] {G}st2_q;', f'reg [1023:0] {G}u_eng_driver_g_pskid_sk0_q;', f'{G}st3_q <= {P}st2_Q[1035:0];'):
+        assert keep in closed                                      # the later stages and the skid registers stay flops
+    assert f".pstep({P}765_Y[1:0]), .owner({P}768_Y[0])" in closed
+    assert C.check_macros(closed, plan_contents(G), 't') == dict(pmem=4, stage=8)
+
+
+@pytest.mark.parametrize('old,new', [
+    ('g_u_rsv_06_u_u_att_st1_q <= {', 'g_u_rsv_06_u_u_att_st1_q <= ~{'),                                    # logic before the stage
+    ('always @(posedge clk) g_u_rsv_06_u_u_att_st1_q', 'always @(negedge clk) g_u_rsv_06_u_u_att_st1_q'),
+    ('always @(posedge clk) g_u_rsv_06_u_u_att_st1_q', 'always @(posedge clk) if (en) g_u_rsv_06_u_u_att_st1_q'),
+    ('st1_q <= {w_u_rsv_06_u_u_att_other_Q[11:0], w_u_rsv_06_u_u_att_src_fbec4fd5cfde05d7eac1_Y[1023:0]}',
+     'st1_q <= {w_u_rsv_06_u_u_att_src_fbec4fd5cfde05d7eac1_Y[1023:0], w_u_rsv_06_u_u_att_other_Q[11:0]}'),  # not the low part
+    ('src_fbec4fd5cfde05d7eac1_Y[1023:0]}', 'src_fbec4fd5cfde05d7eac1_Y[1022:0]}'),                          # a bit short
+    ('endmodule', '    assign peek = w_u_rsv_06_u_u_att_src_fbec4fd5cfde05d7eac1_Y[0];\nendmodule'),        # second reader of the word
+    ('endmodule', '    assign peek = g_u_rsv_06_u_u_att_st1_q[1030];\nendmodule'),                          # second reader of the stage
+    ("{1024{1'b0}}", "{1024{1'b1}}"),
+])
+def test_eix_any_cone_difference_refuses(old, new):
+    s = eix_text()
+    assert s.count(old) == 1
+    with pytest.raises(C.ConeError):
+        C.close_struct(s.replace(old, new))
+
+
+def test_macro_check_wants_the_plan_rows_and_no_native_memory():
+    G = PREFIXES[0]
+    closed = C.close_struct(eix_text())[0]
+    rows = plan_contents(G)
+    with pytest.raises(C.ConeError, match=r'svc_x: pmem: expected 4 macros from the plan row, found 0.*1 native memories left'):
+        C.check_macros(C.stage_struct(eix_text()), rows, 'svc_x')           # the P memory not converted
+    with pytest.raises(C.ConeError, match=r'svc_x: pmem: expected 3 macros from the plan row, found 4'):
+        C.check_macros(closed, rows[1:], 'svc_x')                           # the plan holds one macro less
+    one_stage = closed.replace('u_eng_g_stage2_u_stage1 (', 'u_eng_gone (', 1).replace('attn_staging_fit #', 'attn_staging_none #', 1)
+    with pytest.raises(C.ConeError, match=r'svc_x: stage: expected 8 macros from the plan row, found 4'):
+        C.check_macros(one_stage, rows, 'svc_x')                            # a staging memory is missing
+    with pytest.raises(C.ConeError, match='1 native memories left'):
+        C.check_macros(closed.replace('endmodule', f"    {H['pmem']} g_second (.RD_DATA(z));\nendmodule"), rows, 'svc_x')
+    with pytest.raises(C.ConeError, match=r'pmem: expected 0 macros from the plan row, found 4'):
+        C.check_macros(closed, [], 'svc_x')                                 # the plan row holds no such memory
+    moved = [dict(r, inst=r['inst'].replace('_06_', '_07_')) for r in rows]
+    with pytest.raises(C.ConeError, match='missing'):
+        C.check_macros(closed, moved, 'svc_x')                              # right number, other instance names
+    assert C.check_macros('module m; endmodule\n', [], 'svc_x') == dict(pmem=0, stage=0)
+
+
+@pytest.mark.parametrize('ptype', ['svc_lo_dsdv_svc_rs__t3', C.PMEM_MASK_TREE_TYPE])
+def test_apply_kit_eix(tmp_path, struct_macro_views, ptype):
+    bm = f's81p_{ptype}_bound'
+    b = tmp_path / (bm + '.sv')
+    mask = 'w_u_rsv_06_u_u_att_src_0f96741361b34e41097a_Y'
+    s = eix_text(name=bm).replace('endmodule', f"    assign {mask} = we_Q[0] ? {{512{{1'b1}}}} : {{512{{1'b0}}}};\nendmodule")
+    b.write_text(s)
+    (tmp_path / 'kit_rtl.f').write_text(str(b) + '\n')
+    (tmp_path / 'kit_rtl.json').write_text(json.dumps(dict(bound_module=bm, bound_type=ptype, files=[str(b)])))
+    before = {p.name: p.read_bytes() for p in tmp_path.iterdir()}
+    with pytest.raises(C.ConeError, match=ptype):                           # one macro row missing: stop, kit untouched
+        MC.apply_kit(tmp_path, typ=dict(contents=plan_contents(PREFIXES[0])[1:]))
+    assert {p.name: p.read_bytes() for p in tmp_path.iterdir()} == before
+    rep = MC.apply_kit(tmp_path, typ=dict(contents=plan_contents(PREFIXES[0])))
+    child = C.PMEM_STAGE_TREE if ptype == C.PMEM_MASK_TREE_TYPE else C.PMEM_STAGE
+    assert rep['status'] == 'APPLIED' and rep['macro_check'] == dict(pmem=4, stage=8)
+    assert rep['macros_added'] == {'ot_sram_1r1w_160x265_m1_r0c0': 8, 'ot_sram_1r1w_256x256_m1_r0c0': 4}
+    names = [x.rsplit('/', 1)[-1] for x in json.loads((tmp_path / 'kit_rtl.json').read_text())['files']]
+    assert child + '.sv' in names and 'ot_t7_pmem_capture_v2.sv' not in names
+    text = (tmp_path / (child + '.sv')).read_text()
+    assert text.count('module ' + child + '(') == 1 and ('u_mask_group' in text) == (child == C.PMEM_STAGE_TREE)
+
+
+def test_apply_kit_without_native_memories_still_wants_the_plan_rows(tmp_path):
+    bm = 's81p_svc_hi_dsdv_svc_rs__t1_rs_bound'
+    (tmp_path / (bm + '.sv')).write_text(f'module {bm}(input clk);\nendmodule\n')
+    (tmp_path / 'kit_rtl.json').write_text(json.dumps(dict(bound_module=bm, bound_type='svc_hi_dsdv_svc_rs__t1_rs', files=[])))
+    assert MC.apply_kit(tmp_path, typ=dict(contents=[])) == dict(status='NOT_APPLICABLE')
+    with pytest.raises(C.ConeError, match='svc_hi_dsdv_svc_rs__t1_rs: pmem: expected 4'):
+        MC.apply_kit(tmp_path, typ=dict(contents=plan_contents(PREFIXES[2])))
+
+
+STAGE_TB = """`timescale 1ns/1ps
+module tb;
+  reg clk = 0; always #1 clk = ~clk;
+  reg [8:0] pr = 0, pw = 0; reg [1:0] ph = 0; reg ow = 0, we = 0; reg [511:0] wd = 0;
+  reg [511:0] mem [0:511]; reg [1023:0] want; wire [1023:0] got; integer i, bad = 0, same = 0; reg [31:0] r;
+  wire [8:0] pr1 = pr + 9'd1;
+  ot_t7_pmem_stage_v1 dut(.clk(clk), .pr(pr), .wa(pw), .pstep(ph), .owner(ow), .wd(wd), .wm({512{we}}), .q(got));
+  always @(posedge clk) begin                         // the flop form: word select in front of the stage register
+    want <= ow ? {ph == 2'd2 ? mem[pr1] : {512{1'b1}}, mem[pr]} : 1024'd0;
+    if (we) mem[pw] <= wd;
+  end
+  initial begin
+    for (i = 0; i < 6000; i = i + 1) begin
+      @(negedge clk);
+      if (i > 513) begin if (got !== want) bad = bad + 1; end
+      r = $random; we = i < 512 || r[0]; pr = r[1] ? pr + r[3:2] : r[12:4]; pw = i < 512 ? i : r[13] ? pr + r[14] : r[23:15];
+      ph = r[24] ? 2'd2 : r[26:25]; ow = r[28:27] != 0; wd = {16{$random}} ^ {8{r, ~r}};
+      if (i > 512 && we && (pw == pr || (ph == 2 && pw == pr + 9'd1))) same = same + 1;
+    end
+    $display("BAD %0d SAMEROW %0d", bad, same); $finish;
+  end
+endmodule
+"""
+
+
+@pytest.mark.skipif(not shutil.which('iverilog'), reason='iverilog not installed')
+@pytest.mark.parametrize('old,new', [
+    (None, None), ('hi_1<=owner&&!two', 'hi_1<=!two'), ("pstep==2'd2", "pstep!=2'd0"), ("{7'd0,pr[0]}", "8'd0"),
+    ('.rd_out(q)', '.rd_out(q0)'),                    # with the line below: a row written at the edge gives its NEW word
+])
+def test_stage_child_equals_the_flop_stage(tmp_path, old, new):
+    t = MC.struct_child(C.PMEM_STAGE + '.sv').decode()
+    if old:
+        assert t.count(old) == 1
+        t = t.replace(old, new)
+        if 'q0' in new:
+            t = t.replace('  wire[255:0]q;', '  wire[255:0]q,q0;reg h;reg[255:0]d;always@(posedge clk)begin h<=(wa[0]==bank)&&wm[0]&&'
+                          '(wa[8:1]==(bank==0?even_a:odd_a));d<=wd[256*slice+:256];end assign q=h?d:q0;')
+    (tmp_path / 'c.sv').write_text(t)
+    (tmp_path / 'tb.sv').write_text(STAGE_TB)
+    ram = 'ot_sram_1r1w_256x256_m1_r0c0'
+    subprocess.run(['iverilog', '-g2012', '-o', str(tmp_path / 'x'), '-s', 'tb', str(tmp_path / 'tb.sv'), str(tmp_path / 'c.sv'),
+                    str(MC.ROOT / 'physical/asap7_memory_macros_v2' / ram / (ram + '.v'))], check=True)
+    out = subprocess.run(['vvp', str(tmp_path / 'x')], check=True, capture_output=True, text=True).stdout
+    bad, same = int(out.split('BAD ')[1].split()[0]), int(out.split('SAMEROW ')[1].split()[0])
+    assert same > 300 and (bad == 0) == (old is None), out

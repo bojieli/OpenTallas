@@ -11,6 +11,9 @@ This module closes such a bound one helper at a time, each cone matched by exact
 are derived from the bound (every pattern must match exactly once, cross references consistent; anything else raises):
   stage : the two stage2 ot_hdc_v41x_attn_staging #(.D(32),.NL(4),.SRAM_MACRO(0),.TROWS(640)) -> _staging_fit, SRAM 1
   pmem  : native PMEM 193c9 + its packed/payload/skid cone -> ot_t7_pmem_capture_v2 (4 x 256x256)
+          with OT_SVC_EIX (register stages between the memory outputs and the engine) the word does not reach the skid
+          registers directly: native PMEM + word select + the word's 1,024 bits of the first stage -> ot_t7_pmem_stage_v1
+          (the same 4 macros under the same names; their registered read is that stage)
   land  : no structural cut yet (class port only); a present land helper stays native and is reported
   pvq   : narrow pvq stays native (8.5k bits); 9c28 pvq is class port only
 The plan rows follow the steps: a capture/staging macro row is placed only when its step applied
@@ -23,6 +26,9 @@ HELPER = {'pmem': 'ot_bind_native_193c9bdc13b0c4251a5bbbc4', 'pvq': 'ot_bind_nat
 PVQ_NARROW = 'ot_bind_native_133b963e2a98e3a3fc42b281'
 PMEM_CAPTURE = 'ot_t7_pmem_capture_v2'
 PMEM_MASK_TREE = 'ot_t7_pmem_capture_t2_mask_tree'
+PMEM_STAGE = 'ot_t7_pmem_stage_v1'               # form behind OT_SVC_EIX
+PMEM_STAGE_TREE = 'ot_t7_pmem_stage_t2_mask_tree'
+PMEM_TREE = {PMEM_CAPTURE: PMEM_MASK_TREE, PMEM_STAGE: PMEM_STAGE_TREE}
 PMEM_MASK_TREE_TYPE = 'svc_lo_dsdv_svc_rs__t2'
 STEPS = ('pmem', 'pvq', 'land', 'stage')
 STRUCT_STEPS = ('pmem', 'stage')                 # steps with a structural (non class-port) form
@@ -168,9 +174,9 @@ def uniform_pmem_mask(source, port):
                          assignments[0][1].strip()) is not None)
 
 
-def pmem_mask_tree_child(template):
+def pmem_mask_tree_child(template, form=PMEM_CAPTURE):
     """Use one preserved root per bank and sixteen preserved 16-bit groups."""
-    name = 'module ' + PMEM_CAPTURE + '('
+    name = 'module ' + form + '('
     decl = '  wire[255:0]q;'
     mask = '.w_mask_in(wm[256*slice+:256])'
     if any(template.count(token) != 1 for token in (name, decl, mask)):
@@ -183,7 +189,7 @@ def pmem_mask_tree_child(template):
     (* keep=1 *) BUFx8_ASAP7_75t_R u_mask_group(.A(bank_mask_root), .Y(mask_bit));
     assign bank_mask[16*group+:16] = {16{mask_bit}};
   end"""
-    return (template.replace(name, 'module ' + PMEM_MASK_TREE + '(', 1)
+    return (template.replace(name, 'module ' + PMEM_TREE[form] + '(', 1)
             .replace(decl, decl + '\n' + tree, 1)
             .replace(mask, '.w_mask_in(bank_mask)', 1))
 
@@ -224,6 +230,8 @@ def pmem_struct(source, *, t2_mask_tree=False):
     phase2 = one(r'^\s*assign ' + re.escape(second) + r' = (' + re.escape(P) + r'src_\w+_Y)\[0\] \? ' + re.escape(pm)
                  + r"\[511:0\] : \{512\{1'b1\}\};", source, 'second')
     phase = one(r'^\s*assign ' + re.escape(phase2) + r" = (\S+_Y)\[1:0\] == 2'b10;", source, 'phase2') + '[1:0]'
+    if not re.search(r'^\s*assign \S+_Y = ' + re.escape(packed) + r'\[1023:0\];', source, re.M):
+        return pmem_stage(source, G, line, ports, pm, packed, second, owner + '[0]', phase, pr, t2_mask_tree)
     payload = one(r'^\s*assign (\S+_Y) = ' + re.escape(packed) + r'\[1023:0\];', source, 'payload')
     owner = owner + '[0]'
     wp = E + 'driver_g_pskid_wp_Q[0]'
@@ -263,6 +271,103 @@ def pmem_struct(source, *, t2_mask_tree=False):
     if PM + ' ' + G in seed or pm in seed or len(re.findall(r'\b' + capture + r'\b', seed)) != 1:
         raise ConeError('pmem cut left native state')
     return seed
+
+
+def pmem_stage(source, G, line, ports, pm, packed, second, owner, phase, pr, t2_mask_tree):
+    """OT_SVC_EIX form (12-25): the selected word is the low 1,024 bits of one stage register R (posedge clk, no reset, no enable),
+    directly or through pure concatenations.  The memory macros take over those bits (registered read = that stage, 0 cycles); R keeps
+    its other bits.  Anything between the word and R, another reader, another clocking or another use of R raises."""
+    def refs(net):
+        return [l for l in source.splitlines() if re.search(r'(?<![\w$])' + re.escape(net) + r'(?![\w$])', l)
+                and not re.match(r'\s*(?:wire|reg) (?:\[\d+:0\] )?' + re.escape(net) + r';', l)]
+    def bare(l):
+        return re.sub(r'\s*//.*$', '', l.strip())
+    edits, net, width, hops = {}, packed, 1024, 0
+    while True:
+        use = [l for l in refs(net) if not re.match(r'assign ' + re.escape(net) + r' = ', bare(l))]
+        if len(use) != 1:
+            raise ConeError('pmem word %s: %d readers, want the one stage register' % (net, len(use)))
+        m = re.fullmatch(r'(assign ([\w$]+) = |always @\(posedge clk\) ([\w$]+) <= )(.*);', bare(use[0]))
+        if not m:
+            raise ConeError('pmem word %s: its reader is no assign and no plain stage register: %s' % (net, bare(use[0])[:120]))
+        expr = m[4].strip()
+        parts = _concat_parts(expr[1:-1]) if expr.startswith('{') and expr.endswith('}') else [expr]
+        if parts[-1] not in (net, '%s[%d:0]' % (net, width - 1)) or net in ' '.join(parts[:-1]):
+            raise ConeError('pmem word %s is not the low part of %s' % (net, (m[2] or m[3])))
+        to = m[2] or m[3]
+        w = one(r'^\s*' + ('wire' if m[2] else 'reg') + r' \[(\d+):0\] ' + re.escape(to) + r';', source, 'declaration of ' + to)
+        if m[3]:
+            break
+        if m[2]:
+            zero = "{1024{1'b0}}" if net == packed else parts[-1]
+            edits[use[0]] = use[0].replace(expr, '{' + ', '.join(parts[:-1] + [zero]) + '}', 1)
+            net, width, hops = to, int(w) + 1, hops + 1
+        if hops > 4:
+            raise ConeError('pmem word: more than 4 wire hops to the stage register')
+    reg, rw = m[3], int(w) + 1
+    rest = parts[:-1] + ([] if width == 1024 else ['%s[%d:1024]' % (net, width - 1)])
+    if rw <= 1024 or not rest:
+        raise ConeError('pmem stage register %s: %d bits, no other field' % (reg, rw))
+    edits[use[0]] = use[0].replace(expr, '{' + ', '.join(rest) + '}', 1)
+    own = [l for l in source.splitlines() if re.search(r'(?<![\w$])' + re.escape(reg) + r'(?![\w$])', l)]
+    q = [l for l in own if re.fullmatch(r'assign [\w$]+ = ' + re.escape(reg) + ';', bare(l))]
+    decl = [l for l in own if bare(l) == 'reg [%d:0] %s;' % (rw - 1, reg)]
+    if len(own) != 3 or len(q) != 1 or len(decl) != 1:
+        raise ConeError('pmem stage register %s references differ: %s' % (reg, sorted(bare(l)[:90] for l in own)))
+    cap = 'w_' + G[2:] + 'pmem_capture_Q'
+    if cap in source:
+        raise ConeError(cap + ' exists already')
+    edits[decl[0]] = decl[0].replace('[%d:0]' % (rw - 1), '[%d:1024]' % (rw - 1), 1)
+    edits[q[0]] = q[0].replace('= ' + reg + ';', '= {' + reg + ', ' + cap + '[1023:0]};', 1)
+    child = PMEM_STAGE_TREE if t2_mask_tree and uniform_pmem_mask(source, ports['WR_EN']) else PMEM_STAGE
+    edits[line] = '\n'.join([
+        f'    wire [1023:0] {cap};',
+        f'    {child} {G}pmem_capture (',
+        f"        .clk(clk), .pr({pr}), .wa({ports['WR_ADDR']}), .pstep({phase}), .owner({owner}),",
+        f"        .wd({ports['WR_DATA']}), .wm({ports['WR_EN']}), .q({cap}[1023:0]));"])
+    gone = re.compile(r'^\s*(?:wire (?:\[\d+:0\] )?|assign )(?:' + '|'.join(re.escape(x) for x in (pm, packed, second)) + r')(?![\w$])')
+    out = '\n'.join(edits.get(l, l) for l in source.splitlines() if not gone.search(l)) + '\n'
+    for n in (pm, packed, second):
+        if re.search(r'(?<![\w$])' + re.escape(n) + r'(?![\w$])', out):
+            raise ConeError(f'{n} has a reader outside the pmem cone')
+    if HELPER['pmem'] + ' ' + G in out or len(re.findall(r'\b' + child + r'\b', out)) != 1:
+        raise ConeError('pmem cut left native state')
+    return out
+
+
+def closed_pmem(text):
+    """(template module, instantiated module) of the capture / stage child in a closed bound"""
+    hits = [(k, m) for k, v in PMEM_TREE.items() for m in (k, v) if re.search(r'^\s*' + m + r'\s+\w', text, re.M)]
+    if len(hits) != 1:
+        raise ConeError('closed bound: %d P memory children, want 1' % len(hits))
+    return hits[0]
+
+
+def macro_paths(text):
+    """{group: macro instance paths} of the P memory and the staging memories as the text instantiates them"""
+    kids = '|'.join(m for kv in PMEM_TREE.items() for m in kv)
+    return {'pmem': sorted(f'{i}.b[{b}].s[{s}].ram' for i in re.findall(r'^\s*(?:' + kids + r')\s+(\w+)\s*\(', text, re.M)
+                           for b in range(2) for s in range(2)),
+            'stage': sorted(f'{i}.g_macro.g_fit.g_lane[{k}].u_mem'
+                            for i in re.findall(r"^\s*ot_hdc_v41x_attn_staging_fit\s+#\([^;]*?\.SRAM_MACRO\(1'b1\)[^;]*?\)\)?\s+(\w+)\s*\(", text, re.M)
+                            for k in range(4))}
+
+
+def check_macros(text, contents, what):
+    """COORD 12-25: the memories turned into macros must be the ones the plan row of the type holds (expected from the plan, not from the
+    netlist), and no native P memory / behavioural staging memory may be left.  Returns {group: count}; ConeError names type, expected, found."""
+    have, h = macro_paths(text), helpers(text)
+    bad = []
+    for g in ('pmem', 'stage'):
+        want = sorted(r['inst'].split('.', 1)[1] for r in contents if r.get('lef') is not None and plan_row_group(r.get('inst', '')) == g)
+        if want != have[g]:
+            bad.append('%s: expected %d macros from the plan row, found %d (missing %s, not in the plan %s)' % (
+                g, len(want), len(have[g]), sorted(set(want) - set(have[g]))[:4], sorted(set(have[g]) - set(want))[:4]))
+        if h[g]:
+            bad.append('%s: %d native memories left' % (g, h[g]))
+    if bad:
+        raise ConeError('%s: %s' % (what, '; '.join(bad)))
+    return {g: len(v) for g, v in have.items()}
 
 
 def close_struct(bound_text, *, t2_mask_tree=False):
