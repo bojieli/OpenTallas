@@ -88023,3 +88023,14 @@ intel3: ok
 - OPS-LANE 22:34 PST trend: epyc10 scratch2 379879 MB (floor 50 GB), epyc14 scratch2 121262 MB (floor 150 GB).
 - 2026-12-25 22:36 PST DIED [DIE-HEAD-QC] ot-run oth-ubuntu-2370536-1798266710 on mighty-parakeet: rc=2 after 298 s, ended 06:36:41, log /srv/opentallas-scratch2/claude/DIE-HEAD-QC/txdpbind/bind2_sel.log, cmd: --plan-job bind --mem 24 --hosts epyc13 --strict-host --dir /srv/opentallas-scratch2/claude/DIE-HEAD-QC/txdpbind --disk 2 -- env OT_LANE=DIE | class=NO-PATTERN cause=OT-RUN-EVIDENCE ./bind2_sel.log: TXBDONE sel rc 2; job log tail: ./bind2_sel.log: bind: plan_gate_pre running beside the bind (pid 2524474, log /srv/opentallas-scratch2/claude/DIE-HEAD-QC/txdpbind/out2_sel/plan_gate_pre.log) ./bind2_sel.log: bind: HEAD loaded netlist and topology 4.6 s ./bind2_sel.log: b
 - 2026-12-25 22:37 PST DIED [KVLEAF] ot-run oth-ubuntu-447285-1798267002 on tolerant-swine: rc=143 after 46 s, ended 22:37:17, log /home/ubuntu/kvleaf_bench11.out, cmd: --mem 24 --threads 16 --hosts epyc7 --dir /srv/opentallas-scratch2/claude/KVLEAF/bench11 -- bash /srv/opentallas-scratch2/claude/KVLEAF/benc | class=CANCEL cause=SIGTERM (rc 143): cancelled or unit stopped
+- 2026-12-25 22:37 PST FLEET-FIX HOST TABLE 06:37Z (from ot-run --status; read before submitting: existing lane folders only on DRAINING hosts; no kits/binds/routes on intel2 until its scratch2 > 200 GB)
+  | host | admits memory | waiters | scratch2 | new folders |
+  |---|---|---|---|---|
+  | intel2 | 437 GB | 0 | 102 GB free | new job folders REFUSED (DRAINING) |
+  | epyc7 | 302 GB | 0 | 134 GB free | new job folders REFUSED (DRAINING) |
+  | epyc8 | 47 GB | 0 | 107 GB free | new folders ok |
+  | epyc9 | 251 GB | 0 | 154 GB free | new folders ok |
+  | epyc10 | 163 GB | 2 (60 GB, oldest 0.1 h) | 363 GB free | new folders ok |
+  | epyc13 | 152 GB | 0 | 315 GB free | new folders ok |
+  | epyc14 | 214 GB | 0 | 116 GB free | new folders ok |
+  | intel3 | 370 GB | 1 (16 GB, oldest 0.0 h) | 152 GB free | new folders ok |
