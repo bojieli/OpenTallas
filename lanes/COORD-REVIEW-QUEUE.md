@@ -88703,3 +88703,4 @@ intel3: ok
   [filed under] KV-LANE: KV-HG stood down (chain KV-HG > KV-LANE)
 - 2026-12-26 00:57 PST [PLACE-S81-LEAF watch] LIVE
 - 2026-12-26 00:58 PST DIED [S81-LEAF-LIBS] ot-run oth-ubuntu-69289-1798275462 on mighty-parakeet: rc=1 after 43 s, ended 08:58:18, log /srv/opentallas-scratch2/claude/S81-LEAF-LIBS/pinwire/ot_s81sl_xrt1.f989d546/MY_0_onl5_g9/log, cmd: --mem 14 --threads 12 --disk 1 --hosts epyc13 --strict-host --dir /srv/opentallas-scratch2/claude/S81-LEAF-LIBS/pinwire/ot_s81sl_xrt1.f989d5 | class=TOOL-TRACEBACK cause=Error: t.tcl, 22705 DRT-0073
+- 2026-12-26 00:59 PST DIED [SVC-RTL] ot-run oth-ubuntu-3708938-1798275544 on ubuntu: rc=1 after 8 s, ended 00:59:06, log /tmp/claude-1000/s/119614727096/scratchpad/h2/w79n/sel/run_b.out, cmd: --hosts epyc10 --mem 12 --threads 4 --disk 1 --dir /srv/opentallas-scratch2/claude/SVC-RTL/h2run -- bash /dev/shm/SVC-RTL-H2/w66sel/b.sh | class=NO-PATTERN cause=BUILDFAIL
