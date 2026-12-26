@@ -35,10 +35,32 @@ def _table():
     t += [(f'STACK_ADD.{s}', 0, 255) for s in STACKS] + [('PUB_GAP', 0, 1023)]
     t += [('STATUS_DELAY', 213, 511)]          # STATUS leaves this long after the RESULT run: longest fault lane into qkd_kvs_attn + 21; the link uses the same number
     t += [('PV_START_FIX', 0, 1023)]            # 0: PV_START from the context; n: at least 1024 + n for every context (qkd_kvs_attn_r18)
+    t += [('SERVICE_PAD_HI', 0, 1)]             # bit 10 of SERVICE_PAD: a boot field holds 10 bits, the value file has one number
     return tuple(t)
 
 
-FIELDS = _table()
+FIELDS = _table()                           # as the loader sees them
+WIDE = {'SERVICE_PAD': ('SERVICE_PAD_HI', 2047)}      # one value in two boot fields: low 10 bits, rest
+VALUES = tuple((n, lo, WIDE[n][1] if n in WIDE else hi) for n, lo, hi in FIELDS if n not in {h for h, _ in WIDE.values()})     # as the value file has them
+
+
+def split(values):
+    """value file -> boot fields; the range check comes first, so a value above the pair is never cut"""
+    out = dict(values)
+    for n, (high, top) in WIDE.items():
+        v = values[n]
+        if type(v) is not int or not 0 <= v <= top:
+            raise ValueError(f'hub_C boot field {n} = {v!r} not in 0..{top}')
+        out[n], out[high] = v & 0x3FF, v >> 10
+    return out
+
+
+def join(fields):
+    """boot fields (read back) -> value file"""
+    out = {n: fields[n] for n, _, _ in VALUES}
+    for n, (high, _) in WIDE.items():
+        out[n] += fields[high] << 10
+    return out
 
 
 def pv_start_fix(v, d_qk):
@@ -62,7 +84,7 @@ VOID_E_DLY = dict(WS=191, WN=213, ES=156, EN=190)          # 12-25: 7 cycles for
 
 def pack(values):
     """{name: value} -> the 95 upper parts (24 bit); fail closed on a missing, unknown or out-of-range field"""
-    names = [f[0] for f in FIELDS]
+    names = [f[0] for f in VALUES]
     old = [n for n in names if n.startswith('RET_PAD') and values.get(n) != 0]
     if set(values) == set(names) and old:
         raise ValueError(f'hub_C boot fields {old[:3]}: RET_PAD is reserved and must be 0; hub_C has no return pads (the V words could not follow one)')
@@ -75,7 +97,7 @@ def pack(values):
         slot = check_slot(values[f'JOIN_GO.pair{p}'], values[f'TRUNK_D.pair{p}'], values[f'FLAG_D.pair{p}'])
         if slot > 1023:
             raise ValueError(f'hub_C pair {p}: check slot {slot} > 1023 (the control tile would fault at its first start)')
-    up = [0] * WORDS
+    up, values = [0] * WORDS, split(values)
     for i, (n, lo, hi) in enumerate(FIELDS):
         v = values[n]
         if type(v) is not int or not lo <= v <= hi:
@@ -172,7 +194,7 @@ def derive(tab):
     need.update({f'result.pair{p}.{n}': v[f'RH_PAD.pair{p}.{n}'] + PAD_FIX + pair[p]['rh'][n] for p in (0, 1) for n in pair[p]['rh']})
     worst = max(need, key=need.get)
     facts['shortest reset (cycles)'], facts['set by'] = need[worst] + 1, worst
-    for n, lo, hi in FIELDS:
+    for n, lo, hi in VALUES:
         if not lo <= v[n] <= hi:
             err.append(f'{n} = {v[n]} not in {lo}..{hi}')
     if err:

@@ -43,7 +43,7 @@ module qkd_astk_ep_s_head_e #(
     localparam [266:0] xi = 0;   // chain head: no predecessor
     localparam [650:0] zi = 0;   // chain head: no predecessor
     wire [2:0] eo_e = sq[2:0];   // the strip row (sq = {st, e})
-    wire [7:0] eo = 8'(EO_E) * {5'd0, eo_e} + 8'(EO_RL) * ({5'd0, eo_e} + {6'd0, eo_e[2:1]});
+    wire [8:0] eo = 9'(EO_E) * {6'd0, eo_e} + 9'(EO_RL) * ({6'd0, eo_e} + {7'd0, eo_e[2:1]});   // 9 bits since 2026-12-26
     localparam integer ADD_LAT = 7, SFU_LA = 7, SFU_LM = 7;
     localparam integer XD = 7 * SFU_LM + 8 * SFU_LA + 4;
     localparam integer XL = 1 + ADD_LAT + XD + 1;      // qkd_astk_ex
@@ -174,9 +174,9 @@ module qkd_astk_ep_s_head_e #(
     reg  [7:0]   stl;
     wire         quiet = stl == 8'd0;
     reg  [15:0] cal_exp_q, exp_age;
-    (* keep *) reg [7:0] eo_q;
+    (* keep *) reg [8:0] eo_q;
     always @(posedge ck) begin cal_exp_q <= cal_exp; eo_q <= eo; end
-    always @(posedge ck) if (start) exp_age <= cal_exp_q + {8'd0, eo_q};
+    always @(posedge ck) if (start) exp_age <= cal_exp_q + {7'd0, eo_q};
     wire cal_bad = STATIC_SCHEDULE && schedule_active && exp_age <= 16'(DT+16);
     wire static_trigger = schedule_active && schedule_age == exp_age-16'd1;
     wire trig = STATIC_SCHEDULE ? static_trigger : (quiet && ((Q0 == 3'd0) ? (!a_busy && go[a_sg] && !gone[a_sg]) : tokd[5]));

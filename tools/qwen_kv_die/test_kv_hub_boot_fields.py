@@ -1,3 +1,4 @@
+import hashlib
 import importlib.util
 from pathlib import Path
 
@@ -10,7 +11,7 @@ S.loader.exec_module(F)
 
 
 def vals():
-    return {n: 400 if n.startswith(("TRUNK_D", "FLAG_D")) else 0 if n.startswith('RET_PAD') else hi for n, lo, hi in F.FIELDS}    # upper limits; check slot <= 1023
+    return {n: 400 if n.startswith(("TRUNK_D", "FLAG_D")) else 0 if n.startswith('RET_PAD') else hi for n, lo, hi in F.VALUES}    # upper limits; check slot <= 1023
 
 
 def test_header_is_current():
@@ -18,8 +19,9 @@ def test_header_is_current():
 
 
 def test_round_trip_and_parity():
-    v = {n: lo for n, lo, hi in F.FIELDS}
+    v = {n: lo for n, lo, hi in F.VALUES}
     up = F.pack(v)
+    v = F.split(v)
     for i, (n, lo, hi) in enumerate(F.FIELDS):
         f = up[i // 2] >> (12 * (i % 2)) & 0xFFF
         assert f & 0x400 and bin(f).count('1') % 2 == 1
@@ -203,7 +205,7 @@ def test_status_delay_is_one_number_for_hub_and_link(tmp_path, monkeypatch):
     import json
     import pytest
     from tools.qwen_kv_die import kv_hub_boot_fields as HB, kv_static_programme as C
-    v = {n: max(lo, 0) for n, lo, hi in HB.FIELDS}
+    v = {n: max(lo, 0) for n, lo, hi in HB.VALUES}
     v.update(STATUS_DELAY=280, FR_OFS=0, HUB_START_DLY=0, PUB_GAP=C.HUB_EXPORT_AFTER_PUB, PV_START_FIX=335)
     f = tmp_path / 'v.json'
     ofs = dict(FR_OFS=0, AP_OFS=[0, 0, 0, 0])
@@ -258,7 +260,7 @@ def test_compiler_refuses_a_v_start_or_d_qk_of_another_compile(tmp_path):
     import json
     import pytest
     from tools.qwen_kv_die import kv_hub_boot_fields as HB, kv_static_programme as C
-    v = {n: max(lo, 0) for n, lo, hi in HB.FIELDS}
+    v = {n: max(lo, 0) for n, lo, hi in HB.VALUES}
     v.update(FR_OFS=0, HUB_START_DLY=0, PUB_GAP=C.HUB_EXPORT_AFTER_PUB, Z_ADD=134, EXP_ADD=70, PV_LAG=149, PV_START_FIX=335)
     f, ofs = tmp_path / 'v.json', dict(FR_OFS=0, AP_OFS=[0, 0, 0, 0])
 
@@ -282,7 +284,7 @@ def test_compiler_refuses_a_v_start_or_d_qk_of_another_compile(tmp_path):
 
 
 def test_return_pads_and_the_void_value_file_stop():
-    v = {n: max(lo, 0) for n, lo, hi in F.FIELDS}
+    v = {n: max(lo, 0) for n, lo, hi in F.VALUES}
     F.pack(v)
     with pytest.raises(ValueError, match='RET_PAD is reserved'):
         F.pack(dict(v, **{'RET_PAD.WN_2': 1}))
@@ -299,3 +301,38 @@ def test_e_delays_of_plan_w6():
     simulated = dict(WS=73, WN=68, ES=69, EN=68)                      # rtl/test/kv_astk_read_time, not kv_astk_links
     req, late = dict(WS=84, WN=81, ES=96, EN=87), dict(WS=18, WN=9, ES=45, EN=30)
     assert {s: 359 - 5 - req[s] - simulated[s] - late[s] for s in F.STACKS} == want
+
+
+@pytest.mark.parametrize('pad', [0, 1, 1000, 1023, 1024, 1100, 1200, 2047])
+def test_service_pad_has_11_bits_in_two_fields(pad):
+    v = dict({n: max(lo, 0) for n, lo, hi in F.VALUES}, SERVICE_PAD=pad)
+    up, at = F.pack(v), {f[0]: i for i, f in enumerate(F.FIELDS)}
+    f = {n: up[i // 2] >> (12 * (i % 2)) & 0x3FF for n, i in at.items()}
+    assert (f['SERVICE_PAD_HI'], f['SERVICE_PAD']) == divmod(pad, 1024) and F.join(f) == v
+    old = F.pack(dict(v, SERVICE_PAD=pad % 1024))                          # every other bit of the image stays
+    diff = [i for i, (x, y) in enumerate(zip(up, old)) if x != y]
+    assert diff == ([at['SERVICE_PAD_HI'] // 2] if pad > 1023 else [])
+
+
+def test_service_pad_above_11_bits_and_a_split_value_stop():
+    v = {n: max(lo, 0) for n, lo, hi in F.VALUES}
+    for bad in (-1, 2048, 1024.0, None):
+        with pytest.raises(ValueError, match='SERVICE_PAD'):
+            F.pack(dict(v, SERVICE_PAD=bad))
+    with pytest.raises(ValueError, match='unknown'):                       # the value file has one number, never the halves
+        F.pack(dict(v, SERVICE_PAD_HI=0))
+
+
+RESULT_TRUNK_SOURCES = {       # RESULT_REGS = 47 was measured on exactly these files (tile, join and trunk of the real V path, 2026-12-26)
+    'rtl/qwen_sys/split_20261014/qkd_pv_rtrunk.sv': '1a40cdf372693347a66fce51f0cbe77b856af0cc7f4519eea97c2b0ac4916669',
+    'rtl/hdc/nearhbm/ot_qwen_tp8_pv_wide_ctl_tbfl.sv': 'c8f3c28321634d3fb2b72b81e200a176624f4e52a8667f4fd94472c365f35468',
+    'rtl/hdc/nearhbm/ot_qwen_tp8_pv_wide_pair.sv': 'b06ecf342921f86f0cf0cbef3589a56f70f893c6300567808fc74b1e151dbb47',
+    'rtl/hdc/nearhbm/ot_qwen_tp8_pv16_slice_gen.sv': 'ee8327bc3c5c333b0c5d627d086e8336b1851059f043f21567bb59f310b6db2d',
+}
+
+
+def test_the_47_trunk_registers_were_measured_on_this_source():
+    """a changed file here can move the result: measure RESULT_REGS again, then enter the new sha"""
+    root = Path(__file__).resolve().parents[2]
+    got = {f: hashlib.sha256((root / f).read_bytes()).hexdigest() for f in RESULT_TRUNK_SOURCES}
+    assert F.RESULT_REGS == 47 and got == RESULT_TRUNK_SOURCES

@@ -16,8 +16,9 @@ The compiler already models Z at generator + dZ, so it adds ZB_ADD - dZ (kv_stat
 
 Each EP position is its own partition type on all four stacks, so EO_E / EO_RL are per-type constants and one ZB_ADD serves the die.
 Fail closed: a port with more than one non-zero depth, stacks that disagree on the offsets (would fork the kv3_hg types), an offset the
-EO_E / EO_RL form cannot encode (e 4: even only), an offset past the 8-bit eo port, or a negative ZB_ADD."""
+EO_E / EO_RL form cannot encode (e 4: even only), an offset past the eo width of the leaf, or a negative ZB_ADD."""
 import re
+from pathlib import Path
 
 EP = ("qkd_astk_ep_s_e", "qkd_astk_ep_s_head_e")
 ATTN = "qkd_kvs_attn_fl"
@@ -35,19 +36,31 @@ def _one(ctx, path, port, what):
     return v[0]
 
 
-def pair(e, t):
-    """EO_E e + EO_RL (e + e / 2) == t, smallest EO_RL.  The leaf computes eo in 8 bits (wire [7:0] eo = 8'(EO_E) * e + 8'(EO_RL) * (e + e / 2)),
-    so a pair that gives t + 256 k is the same offset; it is taken only when no pair gives t itself (KV-HG 12-25: e 6 t 176 = 72 * 6 - 256)."""
-    if not 0 <= t < 256:
-        raise ValueError(f"eo({e}) = {t} past the 8-bit eo of the leaf")
+def leaf_bits(root=None):
+    """width of eo in the endpoint leaves of THIS tree: encoder and leaf must agree (a pair may use the wrap), so it is read, never assumed"""
+    d = Path(root or Path(__file__).resolve().parents[4]) / "rtl/qwen_sys/kv_plan_leaves_1023"
+    n = {m: re.findall(r"^\s*wire \[(\d+):0\] eo = ", (d / f"{m}.sv").read_text(), re.M) for m in EP}
+    w = {int(x) + 1 for v in n.values() for x in v}
+    if len(w) != 1 or any(len(v) != 1 for v in n.values()) or not w <= {8, 9}:
+        raise ValueError(f"width of eo in the endpoint leaves: {n}")
+    return w.pop()
+
+
+def pair(e, t, bits=None):
+    """EO_E e + EO_RL (e + e / 2) == t, smallest EO_RL.  The leaf computes eo in `bits` bits, so a pair that gives t + 2^bits k is the same offset;
+    it is taken only when no pair gives t itself (KV-HG 12-25: e 6 t 176 = 72 * 6 - 256 in 8 bits, 200 * 6 - 1024 in 9)."""
+    bits = bits or leaf_bits()
+    n = 1 << bits
+    if not 0 <= t < n:
+        raise ValueError(f"eo({e}) = {t} past the {bits}-bit eo of the leaf")
     if e == 0:
         if t != 0:
             raise ValueError(f"eo(0) = {t}: the chain head has no offset term")
         return 9, 3
     for k in range(0, 8):
-        for r in range(0, 256):
-            v = t + 256 * k - r * (e + e // 2)
-            if v >= 0 and v % e == 0 and v // e < 256:
+        for r in range(0, n):
+            v = t + n * k - r * (e + e // 2)
+            if v >= 0 and v % e == 0 and v // e < n:
                 return v // e, r
     raise ValueError(f"no EO_E / EO_RL pair for e {e} eo {t}")
 
@@ -92,9 +105,10 @@ def ep_offset(ctx):
     if len(tables) != 1:
         raise ValueError(f"EP offsets differ between stacks (would fork the kv3_hg types): { {k: v['eo'] for k, v in per.items()} }")
     eo = list(next(iter(tables)))
-    if max(eo) > 255:
-        raise ValueError(f"eo past the 8-bit range: {eo}")
-    pairs = {e: pair(e, eo[e]) for e in range(8)}
+    bits = leaf_bits()
+    if max(eo) >= 1 << bits:
+        raise ValueError(f"eo past the {bits}-bit range: {eo}")
+    pairs = {e: pair(e, eo[e], bits) for e in range(8)}
     for row in idx.values():
         for e, p in row.items():
             params[p] = dict(EO_E=pairs[e][0], EO_RL=pairs[e][1])
@@ -103,6 +117,6 @@ def ep_offset(ctx):
         raise ValueError(f"chain term {chain} < 0: the chain is shorter than the RL 3 reference, re-measure the calendar")
     zb = RTL_GAP + chain
     params[attn[0]] = dict(ZB_ADD=zb)
-    return params, dict(rule="eo(e+1) - eo(e) = 9 + zhop(e+1) + qhop(e); ZB_ADD = 24 + max(eo7 + S7 + zn) - 99", eo=eo,
+    return params, dict(rule="eo(e+1) - eo(e) = 9 + zhop(e+1) + qhop(e); ZB_ADD = 24 + max(eo7 + S7 + zn) - 99", eo=eo, eo_bits=bits,
                         pairs={str(e): pairs[e] for e in range(8)}, per_stack=per, zb_add=zb, chain=chain, rtl_gap=RTL_GAP, ref=REF, attn=attn[0],
                         compiler="attention_calendar adds zb_add - dZ to Z, HUB_Z, HUB_RECIP, HUB_PUB")

@@ -11,7 +11,7 @@ sys.path[:0] = [str(R), str(R / 'physical/die_plan/qwen_kvsys/boot_v36'), str(R 
 import kv_boot_v36 as B  # noqa: E402
 from tools.qwen_kv_die import kv_hub_boot_fields as HB, test_kv_astk_links as L  # noqa: E402
 
-V = {n: max(lo, min(hi, 5)) for n, lo, hi in HB.FIELDS}
+V = {n: max(lo, min(hi, 5)) for n, lo, hi in HB.VALUES}
 
 
 class Image10(unittest.TestCase):

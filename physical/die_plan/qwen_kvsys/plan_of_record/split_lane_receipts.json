@@ -6,7 +6,8 @@
    "RT": 150
   },
   "receipts_by_netlist": {
-   "physical/die_plan/qwen_kvsys/bind/kv45/die_bound_native_mission_lc_kst2_hb.v.gz": "n30hb_edc82586ccd7"
+   "physical/die_plan/qwen_kvsys/bind/kv45/die_bound_native_mission_lc_kst2_hb.v.gz": "n30hb_edc82586ccd7",
+   "physical/die_plan/qwen_kvsys/bind/kv45/die_bound_native_mission_lc_kst2_hb_sp11.v.gz": "n30hb_edc82586ccd7"
   }
  },
  "references": {
@@ -184,10 +185,11 @@
    ]
   },
   "n30base": {
-   "sha256": "6380143e58aa4ce4f5f90cf6b2909eef1e2d40b24e78c46e1b3855d17ce1d192",
+   "sha256": "659ae1767776300567881f927a3e0280c9e6ad0084b866233e392fddcff81292",
    "payload_sha256": "98c19c8ff5e8e8e6616b9b9814475391d3e8c101687bc56de9f4d2eefeca8be1",
    "proof": {
-    "qkd_host_root_admission_obsx_bo1_c45": "interface-identical"
+    "qkd_astk_ep_s_e": "interface-identical",
+    "qkd_astk_ep_s_head_e": "interface-identical"
    },
    "modules": [
     {
@@ -218,12 +220,12 @@
     {
      "module": "qkd_astk_ep_s_e",
      "file": "rtl/qwen_sys/kv_plan_leaves_1023/qkd_astk_ep_s_e.sv",
-     "sha256": "2fcb885f421c937ff5bb54271699299c694d15de6edd2b53807c7e0b31adbcc4"
+     "sha256": "c28e460c456db8d2780a171a97b00a2d78c0abe9d358f3da940a2fe766e6b897"
     },
     {
      "module": "qkd_astk_ep_s_head_e",
      "file": "rtl/qwen_sys/kv_plan_leaves_1023/qkd_astk_ep_s_head_e.sv",
-     "sha256": "44f1008bd31b9a3bc7bd708d523a8310c14217171f99e7acefc4faa1e64ca95c"
+     "sha256": "de7849d1659d3d6257e9e89094c9685add60a54237521c149963126ac4758317"
     },
     {
      "module": "qkd_astk_er_owner_st",
@@ -348,10 +350,11 @@
    ]
   },
   "n30hb_edc82586ccd7": {
-   "sha256": "84515555e7aca249685d959fffe0d53c54c3959d95d35a5ab7b2c0121fd1a27d",
+   "sha256": "8f31cceb00985a325e95b76c722f82631fccf9b4e47731062b61bf2c153686d7",
    "payload_sha256": "a736b65ea00d894f3cb9992eb42d60ebceaec36f9b53e04ce5ecc6f0d5a7ab1f",
    "proof": {
-    "qkd_host_root_admission_obsx_bo1_c45": "interface-identical"
+    "qkd_astk_ep_s_e": "interface-identical",
+    "qkd_astk_ep_s_head_e": "interface-identical"
    },
    "modules": [
     {
@@ -382,12 +385,12 @@
     {
      "module": "qkd_astk_ep_s_e",
      "file": "rtl/qwen_sys/kv_plan_leaves_1023/qkd_astk_ep_s_e.sv",
-     "sha256": "2fcb885f421c937ff5bb54271699299c694d15de6edd2b53807c7e0b31adbcc4"
+     "sha256": "c28e460c456db8d2780a171a97b00a2d78c0abe9d358f3da940a2fe766e6b897"
     },
     {
      "module": "qkd_astk_ep_s_head_e",
      "file": "rtl/qwen_sys/kv_plan_leaves_1023/qkd_astk_ep_s_head_e.sv",
-     "sha256": "44f1008bd31b9a3bc7bd708d523a8310c14217171f99e7acefc4faa1e64ca95c"
+     "sha256": "de7849d1659d3d6257e9e89094c9685add60a54237521c149963126ac4758317"
     },
     {
      "module": "qkd_astk_er_owner_st",

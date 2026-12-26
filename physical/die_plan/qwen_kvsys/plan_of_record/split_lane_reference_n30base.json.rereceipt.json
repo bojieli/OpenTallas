@@ -1,19 +1,25 @@
 {
- "from_reference": "both/split_lane_reference_n30base.json",
+ "from_reference": "physical/die_plan/qwen_kvsys/plan_of_record/split_lane_reference_n30base.json",
  "payload_sha256": "98c19c8ff5e8e8e6616b9b9814475391d3e8c101687bc56de9f4d2eefeca8be1",
- "unchanged": 0,
- "rewritten": 1,
+ "unchanged": 29,
+ "rewritten": 2,
  "modules": {
-  "qkd_host_root_admission_obsx_bo1_c45": {
-   "file": "physical/die_plan/qwen_kvsys/bind/kv_host_wi/parent.sv",
-   "old_sha256": "69d98ce9b10a73c4b30729622c0c57c67efcf5968e4be1548e42f4869d2c0170",
-   "new_sha256": "99eea0a6876fb875543cbe187e5a4b7f25318324aa170228558ce5ad934599b0",
+  "qkd_astk_ep_s_e": {
+   "file": "rtl/qwen_sys/kv_plan_leaves_1023/qkd_astk_ep_s_e.sv",
+   "old_sha256": "2fcb885f421c937ff5bb54271699299c694d15de6edd2b53807c7e0b31adbcc4",
+   "new_sha256": "c28e460c456db8d2780a171a97b00a2d78c0abe9d358f3da940a2fe766e6b897",
    "proof": "interface-identical",
    "define_sets": [
-    [],
-    [
-     "OT_KV_PEER_DIEID"
-    ]
+    []
+   ]
+  },
+  "qkd_astk_ep_s_head_e": {
+   "file": "rtl/qwen_sys/kv_plan_leaves_1023/qkd_astk_ep_s_head_e.sv",
+   "old_sha256": "44f1008bd31b9a3bc7bd708d523a8310c14217171f99e7acefc4faa1e64ca95c",
+   "new_sha256": "de7849d1659d3d6257e9e89094c9685add60a54237521c149963126ac4758317",
+   "proof": "interface-identical",
+   "define_sets": [
+    []
    ]
   }
  }
