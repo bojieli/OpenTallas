@@ -8083,6 +8083,23 @@
        }
       ]
      },
+     "dly_trim": {
+      "oneOf": [
+       {
+        "type": "boolean"
+       },
+       {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+         "min_d": {
+          "type": "integer",
+          "minimum": 2
+         }
+        }
+       }
+      ]
+     },
      "mcp": {
       "type": "array",
       "items": {
