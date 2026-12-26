@@ -88318,3 +88318,6 @@ intel3: ok
   | intel3 | 175 GB | 0 | 151 GB free | new folders ok |
 - OPS-LANE 23:39 PST trend: intel3 scratch2 155116 MB.
 - 2026-12-25 23:40 PST FLEET epyc14 scratch2 free 86 GB (< 150): fleet floor alarm
+- OPS-LANE 23:40 PST trend: epyc10 scratch2 270090 MB (floor 50 GB), epyc14 scratch2 87336 MB (floor 150 GB). ALARM epyc14 below 90 GB;
+- 2026-12-25 23:40 PST FLEET hub scratch2 free is back above 100 GB (109 GB).
+- 2026-12-25 23:41 PST DIED [KV-PV-REBUILD] ot-run oth-ubuntu-3110552-1798267861 on mighty-parakeet: rc=1 after 3007 s, ended 07:41:00, log /srv/opentallas-scratch2/claude/KV-PV-REBUILD/ftree_1225/go2_n30t10bfix_kv3_pv_v3.log, cmd: --mem 20 --threads 8 --hosts epyc13 --dir /srv/opentallas-scratch2/claude/KV-PV-REBUILD/ftree_1225 -- env OT_BIND_RELEASE_SHA=9c6a18bed0a1c7 | class=CHECKER-RC cause=KV_BASE_CHECK PASS {"receipt": "n30base", "table_sha256": "461615a0400e03beeeb6e6032265d7562224e936bef35a22678 (finished | evidence=./go2_n30t10bfix_kv3_pv_v3.log: BIND_RC 1 ./go2_n30t10bfix_kv3_pv_v3.log: Sat Dec 26 07:40:45 UTC 2026 ./go2_n30t10bfix_kv3_pv_v3.log: Elapsed (wall clock) time (h:mm:ss or m:ss): 48:35.72 ./go2_n30t10bfix_kv3_pv_v3.log: Maximum resident set size (kbytes): 10304412 ./go2_n30t10bfix_kv3_pv_v3.log: tr
