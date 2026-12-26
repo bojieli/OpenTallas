@@ -347,3 +347,45 @@ def test_the_whole_guard_hands_the_seals_down(gate, tmp_path, monkeypatch):
         assert "sealed source tree" in OG.refuse(str(gate), sealed_ok=True)
         assert "sealed source tree" in OG.refuse(str(gate), inner=seals)                       # only the approved way: sealed_ok
         assert OG.refuse(str(gate), sealed_ok=True, inner=seals) is None
+
+
+def test_a_dead_link_to_a_seal_of_the_same_tree(gate, tmp_path):
+    """epyc10 hgiland: launch folders link to the .fork.json of a fork that is gone.  Only with the user's yes and a release"""
+    import keep_markers as KM
+    p = gate / "launch/.fork.json"
+    (gate / "tree/.fork.json").unlink()
+    ask = lambda **kw: KM.check(str(gate), **kw)[0]
+    assert ask(released=True, user_ok=True) is None
+    assert "cannot be read" in ask(released=True) and "keep marker" in ask(user_ok=True)
+    for to in (tmp_path / "elsewhere/.fork.json", gate.parent / (gate.name + "2") / ".fork.json"):          # what it named lay outside the tree: unknown
+        p.unlink(); p.symlink_to(to)
+        assert "cannot be read" in ask(released=True, user_ok=True)
+    p.unlink(); os.mkfifo(p)                                                                                # there, but no file
+    assert "cannot be read" in ask(released=True, user_ok=True)
+    p.unlink(); (gate / "launch/KEEP-TREE").symlink_to(gate / "tree/gone")                                  # a real keep marker, not a seal
+    assert "cannot be read" in ask(released=True, user_ok=True)
+
+
+def test_the_command_line_says_whether_the_user_approved(gate, tmp_path, monkeypatch, capsys):
+    (gate / "tree/.fork.json").unlink(); age(gate)
+    m = ready(gate, tmp_path)
+    monkeypatch.setattr(D, "load_approved", lambda: A)
+    g = Real()
+    g.self_alias = lambda: "epyc8"
+    rel = ["--release", str(gate), "COORD", "the user said yes to this tree"]
+    assert D.main(["--caller", "FLEET", "--user-approved", m, *rel, str(gate)], guard=g) == 0
+    assert "WOULD-DELETE" in capsys.readouterr().out
+    assert D.main(["--caller", "FLEET", "--dry", *rel, str(gate)], guard=G()) == 0
+    out = capsys.readouterr().out
+    assert "cannot be read" in out and "WOULD-DELETE" not in out
+
+
+def test_a_dead_link_the_manifest_does_not_list(gate, tmp_path):
+    """the release lets it past the marker check; the guard still refuses it as a seal the manifest does not know"""
+    import keep_markers as KM
+    (gate / "tree/.fork.json").unlink(); age(gate)
+    m = ready(gate, tmp_path)
+    (gate / "physical/.fork.json").symlink_to(gate / "tree/.fork.json"); age(gate)
+    assert KM.check(str(gate), released=True, user_ok=True)[0] is None
+    rc, out = go(gate, m, g=Real())
+    assert rc == 1 and "SKIP" in out and "/physical holds .fork.json" in out and gate.exists(), out

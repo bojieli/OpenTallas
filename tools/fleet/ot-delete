@@ -298,7 +298,7 @@ def main(argv, guard=None, rmtree=None, rootrm=None, root_ok=None):
         if why:
             why, marks = "not this gate's own fork: " + why, []
         else:
-            why, marks = km.check(t, released=bool(rel), find=getattr(g, "run_find", None), own=t in owned)
+            why, marks = km.check(t, released=bool(rel), find=getattr(g, "run_find", None), own=t in owned, **({"user_ok": True} if user_ok else {}))
         if not why and marks and not simulate:
             try:
                 km.log_release(t, rel[0], rel[1], marks, "%s: %s" % (who, _caller()))
