@@ -175,3 +175,72 @@ def test_one_bounded_check_per_repo_and_plan_path(tmp_path, shared):
         for w in workers:
             w.kill()
             w.wait()
+
+
+def _host(tmp_path, n=1, body="time.sleep(60)", checker_first=""):
+    """n binds in their own trees + a checker that logs the tree it was called for"""
+    trees = []
+    for i in range(n):
+        t = tmp_path / f"tree{i}"; (t / "tools/die_plan").mkdir(parents=True); trees.append(t)
+        (t / "p.json").write_text("{}"); (t / "tools/die_plan/bind.py").write_text("import time\n" + body + "\n")
+    rt = tmp_path / "rt/tools/die_plan"; rt.mkdir(parents=True)
+    (rt / "plan_gate_pre.py").write_text("import sys, os, time\nopen(%r, 'a').write(sys.argv[sys.argv.index('--tree') + 1] + chr(10))\n" % str(tmp_path / "calls")
+                                         + checker_first + "\nprint('FAIL TAPNAME t: x')\nprint('PLAN-GATE-PRE FAIL tree=x')\nsys.exit(1)\n")
+    ps = [subprocess.Popen([sys.executable, "-I", str(t / "tools/die_plan/bind.py"), "bind", "p.json", "--out", "o"], cwd=str(t)) for t in trees]
+    return trees, ps
+
+
+def _probe(tmp_path, ps, **kw):
+    arg = json.dumps({"rt": str(tmp_path / "rt"), "classes": list(B.ONLY), "all_classes": list(B.ALL_CLASSES), "skip": [], "timeout": 60, "par": 1, **kw})
+    try:
+        r = subprocess.run([sys.executable, "-I", "-c", B.REMOTE, arg], capture_output=True, text=True, timeout=60)
+        assert r.returncode == 0, r.stderr
+        return {b["pid"]: b for b in json.loads(r.stdout)["binds"]}
+    finally:
+        for p in ps:
+            p.kill(); p.wait()
+
+
+def test_a_folder_on_the_skip_list_is_not_checked(tmp_path):
+    trees, ps = _host(tmp_path, 3)
+    (tmp_path / "link").symlink_to(trees[2])
+    out = _probe(tmp_path, ps, skip_paths=[str(trees[0]), str(tmp_path / "tree"), str(tmp_path / "link")])   # "tree" is no folder of tree1
+    assert sorted((tmp_path / "calls").read_text().split()) == [str(trees[1]), str(trees[2])]          # a link is not followed from the list side
+    assert out[ps[0].pid]["left_out"] == str(trees[0]) and out[ps[0].pid]["findings"] is None
+    assert out[ps[1].pid]["left_out"] is None and out[ps[1].pid]["findings"] == ["FAIL TAPNAME t: x"]
+
+
+def test_no_check_for_a_bind_that_has_ended(tmp_path):
+    """one check at a time: while the first runs, it ends the other bind"""
+    trees, ps = _host(tmp_path, 2, checker_first="t = open(sys.argv[sys.argv.index('--tree') + 1] + '/other').read()\nos.kill(int(t), 9)\ntime.sleep(1)")
+    for i in (0, 1):
+        (trees[i] / "other").write_text(str(ps[1 - i].pid))
+    out = _probe(tmp_path, ps)
+    assert len((tmp_path / "calls").read_text().split()) == 1
+    assert sorted((b.get("error") or "") for b in out.values()) == ["", "the bind ended before its check"]
+
+
+def test_skip_file_and_the_name_in_the_log(tmp_path):
+    good = "/srv/opentallas-scratch2/claude/DIE-S81/o"
+    (tmp_path / B.SKIPFILE).write_text(f"# comment\n{good}/\treason\n/srv/opentallas-scratch2/claude\tall lanes\n/srv/opentallas-scratch2/claude/DIE-S81\ta whole lane\n/\nrel/x\n{good}/*\tno pattern\n")
+    assert B.skip_paths(tmp_path) == ([good], ["/srv/opentallas-scratch2/claude", "/srv/opentallas-scratch2/claude/DIE-S81", "/", "rel/x", good + "/*"])
+    assert B.skip_paths(tmp_path / "none") == ([], [])
+    seen = {}
+    def probe(h, hub, skip, rt, **kw):
+        seen[h] = kw
+        return {"rt": "/r/1", "binds": [{**bind(findings=None, cwd=good + "/t"), "left_out": good}, bind(pid=12, findings=[TAP])]}
+    st = B.sweep(tmp_path, ["epyc8"], "hub", probe=probe, now=100.0)
+    assert seen["epyc8"] == {"skip_paths": [good]} and not st["binds"]["epyc8|11@5"].get("checked_t")
+    said = []
+    class AP:
+        AP_DIR, DRY, HUB_NAME = tmp_path, True, "hub"
+        log = staticmethod(said.append); read_coord = staticmethod(lambda p: ""); coord_append = staticmethod(lambda *a: None)
+    B.step(AP)
+    assert any("left out by bind_doom_skip.tsv: epyc8:11 (" + good + ")" in x and "NOT used: /srv/opentallas-scratch2/claude;" in x for x in said), said
+
+
+def test_leaving_the_list_checks_the_bind_at_once():
+    st = {}
+    B.merge(st, "epyc9", {"rt": "/r/1", "binds": [bind(findings=[TAP])]}, now=100.0)
+    B.merge(st, "epyc9", {"rt": "/r/1", "binds": [{**bind(findings=None), "left_out": "/srv/a/claude/b/c"}]}, now=200.0)
+    assert B.doomed(st["binds"]["epyc9|11@5"]) == [] and B.skip_set(st, "epyc9", 201.0) == set()

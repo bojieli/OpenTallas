@@ -733,7 +733,7 @@ def test_retire_tools_deletes_through_ot_delete_only(ap, monkeypatch):
     ap.rpy = lambda host, code, args, timeout=0: dict(tags=["/r/claude/auto-resign/tools/t-old"], content=[])
     ap.sh = lambda cmd, timeout=0, input=None: (seen.append(cmd[-1]) or (0, "DELETED /r/x\n", ""))
     out = AR.retire_tools(ap, "h1", "/r", {"t-cur"})
-    assert out[0][0].endswith("t-old") and seen == ["ot-delete /r/claude/auto-resign/tools/t-old"]
+    assert out[0][0].endswith("t-old") and seen == ["OT_DELETE_CALLER=auto-resign ot-delete /r/claude/auto-resign/tools/t-old"]
 
 
 def test_a_path_a_keep_marker_holds_is_named_once_a_day_even_when_the_line_is_cut(ap):

@@ -6,13 +6,14 @@
 # Writes OUT/capture-map.json, OUT/vec_pos (native Q advance1), OUT/vec_oldq (legacy Q launch control),
 # OUT/vec_wrongimg (lower_xs --mutant swap images loaded under the actual INSTANCE names).
 set -euo pipefail
-SRC=$(realpath "$1"); TREE=$(realpath "$2"); FX=$(realpath "$3"); SCHED=$(realpath "$4"); OUT=$(realpath -m "$5")
+H=$(cd "$(dirname "$0")" && pwd); SRC=$(realpath "$1"); TREE=$(realpath "$2"); FX=$(realpath "$3"); SCHED=$(realpath "$4"); OUT=$(realpath -m "$5")
 FRAME=${GB_FRAME:-u_f_0L01}; SLICE=${GB_SLICE:-u_s_0S}
 cd "$SRC"
 mkdir -p "$OUT"
 export OT_XS_ASB_SCHEDULE_DIR=$SCHED
 export OT_S81_SELECTED_ASBUILT_MANIFEST=${GB_MANIFEST:-physical/die_plan/s81/bind/asbuilt_b178_gb_image_candidate_1450.json}
 export OT_S81_SELECTED_SOURCE_ROOT=$SRC
+. "$H/../selected_defines.sh"; ot_s81_manifest_defines "$OT_S81_SELECTED_ASBUILT_MANIFEST" || exit 2
 export OT_S81_SELECTED_CHILD_FILES=rtl/dsrom_sys/s81_dv/slice/ot_s81sl_xs.sv,rtl/dsrom_sys/s81_dv/slice/ot_s81sl_rstop.sv
 export OT_XS_GB_PROVIDER_UNDER_TEST=1 OT_XS_Q_CPR=1
 (cd tools/s81_dv/layer_prog && python3 aproj_native_pair_map.py --tree "$TREE" --fixtures "$FX" --out "$OUT/capture-map.json")

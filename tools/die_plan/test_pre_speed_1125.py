@@ -186,13 +186,15 @@ def test_bind_without_record_runs_full_pre_minus_advisory(files, monkeypatch):
 
 def test_typed_bind_reports_offscope_outline_without_hiding_other_gate_failures(files, monkeypatch, capsys):
     plan, ab, _base, d = files
-    plan.write_text(json.dumps({"partition_types": {"A": {}, "B": {}}}))
+    box = {"outline_um": [100.0, 100.0]}                                           # B is no neighbour of A: no port, lane or relay between them, 10 mm apart
+    plan.write_text(json.dumps({"partition_types": {"A": box, "B": box}, "partitions": [
+        {"name": "a0", "type": "A", "origin_um": [0.0, 0.0]}, {"name": "b0", "type": "B", "origin_um": [10000.0, 0.0]}]}))
     findings = ["FAIL ADV-SITE-OFF-OUTLINE B: a relay is outside its outline"]
     monkeypatch.setattr(G, "check", lambda *args, **kwargs: list(findings))
     monkeypatch.setattr(G, "record_store", lambda: d / "no_records")
     monkeypatch.setenv("OT_BIND_ONLY_TYPES", "A")
     assert bind._plan_gate_pre(NS(plan, d / "out", ab)) == 0
-    assert "WARN OUTLINE-OFFSCOPE 1" in capsys.readouterr().out
+    assert "NOT JUDGED HERE (B, not bound and no neighbour): FAIL ADV-SITE-OFF-OUTLINE B" in capsys.readouterr().out
 
     monkeypatch.delenv("OT_BIND_ONLY_TYPES")
     assert bind._plan_gate_pre(NS(plan, d / "out", ab)) == 2

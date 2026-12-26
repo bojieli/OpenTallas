@@ -418,8 +418,10 @@ TOP=$(sed -n 's/^export DESIGN_NAME = //p' "$K/config.mk")
 SKIP=$(cat "$K/face_guard_skip.txt")
 echo "image $IMAGE $($DOCKER image inspect --format '{{.Id}}' $IMAGE) host $(hostname) start $(date -Is)" > "$K/image.txt"
 @LECA_START@
+# ROUTER-BY-BUILD 12-26: a router with patch 80 needs its top wrong-way fix switched on; the image label says whether it has it.  A value in config.mk stays.
+WWE=; if ! grep -q OT_DRT_TOP_WRONGWAY "$K/config.mk" && $DOCKER image inspect --format '{{index .Config.Labels "org.opentallas.openroad"}}' "$IMAGE" 2>/dev/null | grep -q 80-drt-top-wrongway; then WWE="-e OT_DRT_TOP_WRONGWAY=${OT_DRT_TOP_WRONGWAY:-1} "; fi
 $DOCKER run --rm --name "$NAME" --cpus="$CPUS" --memory="${MEM}g" --memory-swap="${MEM}g" -v "$K":/work \
-  -e HUID=$(id -u) -e HGID=$(id -g) -w /OpenROAD-flow-scripts/flow "$IMAGE" bash -lc "source /OpenROAD-flow-scripts/env.sh >/dev/null 2>&1; \
+  ${WWE}-e HUID=$(id -u) -e HGID=$(id -g) -w /OpenROAD-flow-scripts/flow "$IMAGE" bash -lc "source /OpenROAD-flow-scripts/env.sh >/dev/null 2>&1; \
   M='make DESIGN_CONFIG=/work/config.mk WORK_HOME=/work/run FLOW_VARIANT=base NUM_CORES=$CPUS'; if [ '${OT_GRT183_RESUME:-1}' != 0 ] && [ -f /work/grt183_make.sh ]; then M=\"bash /work/grt183_make.sh \$M\"; fi; rc=0; \
   @LINT_STEP@\
   if [ \$rc = 0 ]; then python3 -I /work/sdc_lint.py /work --liberty \$(ls /OpenROAD-flow-scripts/flow/platforms/asap7/lib/NLDM/asap7sc7p5t_*RVT_*.lib* 2>/dev/null | grep -v FAKE) > /work/sdc_lint.log 2>&1; rc=\$?; tail -3 /work/sdc_lint.log; fi; \
@@ -547,7 +549,7 @@ def run_kit(modern, lint_checkpoint=False, pg_internal_bridge=False):
         # after make's own config.mk export, which is why plain OT_ROUTECUT cannot do this.  Unset stays unset.  Modern only:
         # a --legacy-flow kit carries no grt183_make.sh / routecut.tcl (core_flow.stage_grt183 runs under core_flow.apply).
         # It goes BEFORE -e HUID so stage1_resume.py's CORE_EDITS anchor (that -e pair plus -w ...) still matches verbatim.
-        t = t.replace('-v "$K":/work \\\n  -e HUID=', '-v "$K":/work \\\n  -e OT_ROUTECUT_FORCE="${OT_ROUTECUT_FORCE:-}" -e HUID=', 1)
+        t = t.replace('-v "$K":/work \\\n  ${WWE}-e HUID=', '-v "$K":/work \\\n  ${WWE}-e OT_ROUTECUT_FORCE="${OT_ROUTECUT_FORCE:-}" -e HUID=', 1)
         assert "OT_ROUTECUT_FORCE" in t, "RUN_KIT docker-run -e anchor changed"
     if modern and lint_checkpoint:
         lint = "python3 -I /work/rtl_lint.py /work"
@@ -1125,15 +1127,20 @@ def write_lec_options(kd, rec, mod, modern):
     {"superset_vec": bool} -> KIT/lec_options.json, the same file and schema gen_phys type kits write.  lec_async.sh
     (start / watch / identity) and legacy_gate.py lec read it, so OT_LEC_SUPERSET_VEC no longer depends on who
     launched the kit (bksel P pk2: EQUIVALENT with it, UNPROVEN 204 o_line points without).  The proof receipts still
-    gate it (lec.py superset_vec.all_shown).  No opt-in: no file (a regenerated kit drops a stale one)."""
+    gate it (lec.py superset_vec.all_shown).  No opt-in: no file (a regenerated kit drops a stale one).
+    "gold_frontend": "verilog" | "slang" = the reader of the RTL side (legacy_gate.py passes it to lec.py); without it
+    lec.py takes the reader that synthesis did not use.  The same reader on both sides cannot see a misread RTL."""
     opts = rec.get("lec", {})
-    if not isinstance(opts, dict) or set(opts) - {"superset_vec"} or any(type(v) is not bool for v in opts.values()):
-        raise SystemExit(f"{mod}: recipe lec accepts only boolean superset_vec")
+    if (not isinstance(opts, dict) or set(opts) - {"superset_vec", "gold_frontend"}
+            or type(opts.get("superset_vec", False)) is not bool
+            or opts.get("gold_frontend", "slang") not in ("verilog", "slang")):
+        raise SystemExit(f"{mod}: recipe lec accepts only boolean superset_vec and gold_frontend verilog | slang")
     path = Path(kd) / "lec_options.json"
-    if opts.get("superset_vec", False):
+    keep = {k: v for k, v in opts.items() if v is not False}
+    if keep:
         if not modern:
-            raise SystemExit(f"{mod}: recipe lec.superset_vec needs the modern kit (lec.py + lec_async.sh)")
-        path.write_text(json.dumps(dict(superset_vec=True), sort_keys=True) + "\n")
+            raise SystemExit(f"{mod}: recipe lec.{sorted(keep)[0]} needs the modern kit (lec.py + lec_async.sh)")
+        path.write_text(json.dumps(keep, sort_keys=True) + "\n")
     elif path.exists():
         path.unlink()
 
@@ -2642,6 +2649,8 @@ def main():
     if rec.get("clock_top") is not None:
         from core_clock_overpass import stage_clock_overpass
         clock_overpass = stage_clock_overpass(kd, rec["clock_top"], hc.get("obs_max"), rec.get("pg_top"), hcb)
+    from grt_top_over_macro import stage as stage_top_over_macro
+    top_over_macro = stage_top_over_macro(kd, rec, modern, (kd / "config.mk").read_text())
     reset_contract = stage_reset_contract(kd, mod)
     rev = subprocess.run(["git", "-C", str(REPO), "rev-parse", "--short", "HEAD"], capture_output=True,
                          text=True).stdout.strip() or "?"
@@ -2674,6 +2683,8 @@ def main():
         fz["master_plan"] = ms
     if reset_contract is not None:
         fz["reset_contract"] = reset_contract
+    if top_over_macro:
+        fz["grt_top_over_macro"] = top_over_macro
     if ff_pose:
         fz["native_ff_pose"] = ff_pose
     if tm:

@@ -198,6 +198,7 @@ def _leaf_route_table(die, leaf_routes):
     for sl,s in table.items():
         if die.slices()[sl]['sid']!=s['sid']:
             raise ValueError('leaf route report SID differs from source: '+sl)
+    LT.with_inner(table,{sl:die.slices()[sl].get('params','')for sl in table})
     return table
 
 
@@ -319,6 +320,11 @@ def compile_control(*, layer, out, bound, inventory, timing, source_root, asbuil
     from layer_prog.bound_die import BoundDie
     out=Path(out)
     if out.exists():raise ValueError('preserve previous native compiler result; choose a fresh output')
+    if entry_program is not None and leaf_routes is None:
+        raise ValueError('norm commands for a bound plan need --leaf-routes, the depths of its leaf buses')
+    if isinstance(leaf_routes,(str,Path)):
+        from layer_prog.leaf_transport import load as load_routes
+        leaf_routes=load_routes(leaf_routes)
     die=BoundDie(bound,inventory)
     control=BoundControl(die,timing,source_root,asbuilt_manifest)
     paths={}
@@ -366,6 +372,7 @@ def compile_control(*, layer, out, bound, inventory, timing, source_root, asbuil
         original_spacing=norm_spacing(before,die,leaf_routes)
     blocked=sum(p['status']!='PASS' for p in paths.values())
     spacing_fail=bool(spacing and any(r['status']!='PASS_CONTROL_SPACING' for r in spacing.values()))
+    from dv_layer_compile import programme_status
     record=dict(schema='opentallas.s81.bound_control_compile.v1',layer=layer,
         verdict='PASS_CONTROL_TRANSPORT' if not blocked else 'BLOCKED',die_sha256=die.die_sha,
         paths=paths,commands=commands,blocked_paths=blocked,
@@ -374,7 +381,7 @@ def compile_control(*, layer, out, bound, inventory, timing, source_root, asbuil
         timing_origin='actual seqhost output-register edge0; optional command dates relative to observed age0-command event',
         legacy_geometry_used=False,legacy_local_latency_used=False,
         root_boot_phase_qualified=False,leaf_store_residency_qualified=False,
-        native_job_sealed=False,full_token=False)
+        native_job_sealed=False,full_token=False,**programme_status(True))
     if proposed and not blocked and not spacing_fail:record['verdict']='PROPOSED_CONTROL_RETIME'
     elif spacing_fail:record['verdict']='FAIL_CONTROL_SPACING'
     out.mkdir(parents=True)
@@ -394,7 +401,8 @@ def compile_control(*, layer, out, bound, inventory, timing, source_root, asbuil
         entry=dict(entry,stage=contract['stage'],native_boot_contract=contract)
         (out/'native_boot_contract.json').write_text(json.dumps(contract,indent=1)+'\n')
         kwargs=dict(seqhost_receipt=phase_receipt,
-                    mux_config=read(boot.get('mux_config')),host_booking=read(boot.get('host_booking')))
+                    mux_config=read(boot.get('mux_config')),host_booking=read(boot.get('host_booking')),
+                    reset_after_fault=read(boot.get('reset_after_fault')))
         emit(entry,record,measured,read(boot['cadence']),out/'boot_norm',**kwargs)
         if boot.get('entry_rows'):
             emit(read(boot['entry_rows']),record,measured,read(boot['cadence']),out/'boot_entry',**kwargs)

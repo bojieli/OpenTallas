@@ -69,6 +69,8 @@ def main(argv=None):
     ap.add_argument("--cycles", type=int)
     ap.add_argument("--bind")
     ap.add_argument("--top")
+    ap.add_argument("--pass-clocks", action="append", default=[], metavar="MODULE=N", help="with --bind: as reset_hold_check")
+    ap.add_argument("--gap-lanes", metavar="JSON", help="with --bind: as reset_hold_check")
     ap.add_argument("--margin", type=int, default=32)
     ap.add_argument("--round", type=int, default=32)
     ap.add_argument("--report")
@@ -80,7 +82,12 @@ def main(argv=None):
             ap.error("--cycles N or --bind DIR --top TOP")
         import reset_hold_check as RHC
         sys.setrecursionlimit(10 ** 7)
-        rows = RHC.measure(str(Path(a.bind) / "rtl"), a.top, str(Path(a.bind) / "bind_reset.json"), log=lambda *x: None)
+        unknown, gi = {}, {}
+        rows = RHC.measure(str(Path(a.bind) / "rtl"), a.top, str(Path(a.bind) / "bind_reset.json"), log=lambda *x: None,
+                           pass_clocks=RHC.parse_pass_clocks(a.pass_clocks, ap.error), unknown=unknown, gaps=RHC.read_gaps(a.gap_lanes), gap_info=gi)
+        RHC.print_coverage(a.gap_lanes, unknown, gi)
+        if unknown or gi.get("bad"):
+            raise SystemExit("REFUSE: the measured need is not complete (see NOT CHECKED / not placed above)")
         need = RHC.summary(rows)["need"]
         a.cycles = cycles_from_need(need, a.margin, a.round)
     old = json.loads(Path(a.inp).read_text())

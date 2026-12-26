@@ -11,6 +11,14 @@ the gen env as "env", the exported value as "config_ot".
 """
 
 KIT_FLAGS = {
+    "OT_GEN_BRIDGE_CTS": {
+        "set": "generation environment =1, only for the five phy_bridge types (bridge_cts.py); any other type or value stops the generation",
+        "budgets": (), "config": "OT_GEN_BRIDGE_CTS",
+        "consumer": "bridge_cts_post.tcl", "default": "off (kit byte-identical)"},
+    "OT_GEN_PORT_DELAY_CELLS": {
+        "set": "generation environment = folder with one <type>.tsv per street (port_delay_cells.py); any other type or a missing list stops the generation",
+        "budgets": (), "config": "OT_GEN_PORT_DELAY_CELLS",
+        "consumer": "port_delay_cells.tcl", "default": "off (kit byte-identical)"},
     "OT_DPL_DEFER_PERIOD_REPORTS": {
         "set": "generation environment =1 to omit only detailed-place period and Fmax reports",
         "budgets": (), "config": "OT_DPL_DEFER_PERIOD_REPORTS",
@@ -85,7 +93,7 @@ KIT_FLAGS = {
         "budgets": (), "config": "OT_KEY_RESOLVE", "consumer": "key_resolve.py", "default": "off (report only)"},
     "OT_FWDCLK_BALANCE": {
         "set": "DEFAULT ON 11-29 (C-FWDCLK-PHASE-BALANCE, ef75a602027; ab record tools/release/ab/fwdclk-balance-default-1129.json); "
-               "kit-wave item_env OT_FWDCLK_BALANCE=0 turns it off; OT_FWB_HI / LO / GAIN / MAX / BUFS / CLOCK / WIN_HI / WIN_LO "
+               "kit-wave item_env OT_FWDCLK_BALANCE=0 turns it off; OT_FWB_HI / LO / GAIN / MAX / BUFS / CLOCK / WIN_HI / WIN_LO / SINGLE_START "
                "pass through",
         "budgets": (), "config": "OT_FWDCLK_BALANCE", "consumer": "cts_post.tcl",   # -> fwdclk_balance.tcl
         "default": "on (export OT_FWDCLK_BALANCE = 1 + cts_post.tcl hook); OT_FWDCLK_BALANCE=0 -> no export branch balance"},
@@ -183,6 +191,26 @@ KIT_FLAGS = {
         "set": "gen env: TT setup slack (ps) a two-scene hold buffer must leave (TOOL-HOLD2; exported to config.mk only when set, read by hold_after_tt.sh / tt_setup_repair.tcl)",
         "budgets": (), "config": "OT_HOLD2_SETUP_MARGIN", "consumer": "tt_setup_repair.tcl",
         "default": "0 ps"},
+    "OT_PREGRT_HOLD_SETUP_RESERVE": {
+        "set": "gen env: TT setup slack (ps) the hold build before global route leaves on every path; two-scene arm and pad floor of that build only (HOLD-SETUP-RESERVE)",
+        "budgets": (), "config": "OT_PREGRT_HOLD_SETUP_RESERVE", "consumer": "pregrt_ff_hold.py",
+        "default": "unset: one-scene repair, pad floor 0"},
+    "OT_HOLD_PAD_SETUP_FLOOR": {
+        "set": "gen env: TT setup slack (ps) a planned hold pad must leave, in the hold build before global route",
+        "budgets": (), "config": "OT_HOLD_PAD_SETUP_FLOOR", "consumer": "pregrt_ff_hold.py",
+        "default": "0 ps"},
+    "OT_PREGRT_HOLD_CORE_LAUNCH": {
+        "set": "gen env: 1 = the cross-tap guard of the hold build also covers paths launched at a core tap (also plan clock.pregrt_hold_core_launch)",
+        "budgets": (), "config": "OT_PREGRT_HOLD_CORE_LAUNCH", "consumer": "pregrt_ff_hold.py",
+        "default": "off"},
+    "OT_SEAM_LEAD_FIX": {
+        "set": "gen env: /PATH:SHA256 of one released correction of clock.seam_sum.pin_lead_ps, for ALL kits of the plan it names (a lead sits in the neighbours' limits too)",
+        "budgets": (), "config": "OT_SEAM_LEAD_FIX", "consumer": "seam_sum.py",
+        "default": "unset: the plan's own numbers"},
+    "OT_SEAM_IN_BITS": {
+        "set": "gen env: TYPE:PORT:BIT[+BIT...]@/PATH:SHA256, the measured time of every bit of a finished sender: the named late bits get their own input limit, the rest of the bus the latest of the rest",
+        "budgets": (), "config": "OT_SEAM_IN_BITS", "consumer": "seam_sum.py",
+        "default": "unset: one limit per port"},
 }
 
 # generator keys that predate the registry (frozen 11-27): a NEW key is not added here, it gets a KIT_FLAGS entry.

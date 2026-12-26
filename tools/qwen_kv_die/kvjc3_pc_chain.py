@@ -42,8 +42,12 @@ def writer_ages(relay):
     return out
 
 
-def emb_calendar(ctrl_lat, relay, stack_order=(0, 1, 2, 3), return_relay=(0, 0, 0, 0)):
-    """Absolute edges relative to r, and each PC's 8 player offsets.  ctrl_lat: controller es -> er (exact)."""
+def emb_calendar(ctrl_lat, relay, stack_order=(0, 1, 2, 3), return_relay=(0, 0, 0, 0), scale_gap=None):
+    """Absolute edges relative to r, and each PC's 8 player offsets.  ctrl_lat: controller es -> er (exact).
+    scale_gap (PCC-RF4 12-25, None = the scale read waits for the code return): earliest scale issue, edges after the code
+    issue; the controller returns one PC's reads in order, so both captures keep their own ctrl_lat after their own issue."""
+    if scale_gap is not None and (type(scale_gap) is not int or not 2 <= scale_gap <= 64):
+        raise ValueError(f'scale_gap {scale_gap!r}: 2..64 edges')
     if len(relay) != 4 or len(return_relay) != 4 or any(x < 0 for x in (*relay, *return_relay)):
         raise ValueError('four nonnegative down / return ages required')
     L = ctrl_lat
@@ -57,7 +61,7 @@ def emb_calendar(ctrl_lat, relay, stack_order=(0, 1, 2, 3), return_relay=(0, 0, 
         for p in range(N):
             u = j0 + N * k + p
             t = u - TRAIN_HOP * (N - p) - return_relay[s]                                  # transfer: root word at u = t + 2 + 2(31-p)
-            i2 = max(ret + 1, t - 2 - L)                                 # scale issue: after the code return, and its
+            i2 = max(ret + 1 if scale_gap is None else issue + scale_gap, t - 2 - L)                                 # scale issue: after the code return, and its
             r2 = i2 + MERGE + L                                          # capture after the code transfer
             c2 = r2 + 1
             t2 = u_scale - TRAIN_HOP * (N - p) - return_relay[s]

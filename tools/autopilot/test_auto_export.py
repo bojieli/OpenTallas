@@ -2,6 +2,8 @@
 import hashlib, json, os, subprocess, sys
 from pathlib import Path
 
+import pytest
+
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 sys.path.insert(0, str(HERE.parent / 'die_plan'))
@@ -345,6 +347,31 @@ def test_a_plain_marker_is_report_only_a_canary_marker_blocks(tmp_path, monkeypa
     assert AE.enqueue(str(report)) is None
     unit, = run('spool', {})
     assert unit['err'].startswith('marker names a defect / canary')
+
+
+TRIAL = 'never export: routability trial of LANE'      # the text the BRIEF of 12-25 tells lanes to write
+
+
+@pytest.mark.parametrize('where,text,goes', ((0, 'routability trial of LANE', True), (1, 'routability trial of LANE', True), (0, TRIAL, False), (1, TRIAL, False), (2, TRIAL, True)))
+def test_the_words_never_export_hold_a_trial_from_the_host_scan_to_the_copy(tmp_path, monkeypatch, where, text, goes):
+    """OWNER 12-03: a bare DO_NOT_COUNT does not block; the words 'never export' do, in the folder of signoff.json (0) or its parent (1), not further up (2)"""
+    root = tmp_path / 'root'
+    so = root / 'run_a' / 'kit_a' / 'stage1' / 'signoff.json'
+    so.parent.mkdir(parents=True)
+    odb = so.parent / '6_final.odb'
+    odb.write_bytes(b'0' * (2 << 20))
+    so.write_text(json.dumps(rec(odb=str(odb))))
+    (so.parents[where] / 'DO_NOT_COUNT').write_text(text + '\n')
+    env = dict(os.environ, HOME=str(tmp_path / 'home'))
+
+    def run(mode, values):
+        r = subprocess.run([sys.executable, '-I', '-', mode, json.dumps(values)], input=AE.PROBE, capture_output=True, env=env, text=True, check=True)
+        return [json.loads(x) for x in r.stdout.splitlines()]
+    assert [u['signoff'] for u in run('scan', dict(hours=72, roots=[str(root)]))] == ([str(so)] if goes else [])
+    unit, = run('stage1', dict(paths=[str(so.parents[1])]))
+    assert ('err' not in unit) is goes, unit
+    row = dict(signoff=str(so), record=hashlib.sha256(so.read_bytes()).hexdigest())
+    assert run('signoff-source', row)[0]['state'] == ('ready' if goes else 'defect')
 
 
 def _late_lec_fixture(tmp_path):

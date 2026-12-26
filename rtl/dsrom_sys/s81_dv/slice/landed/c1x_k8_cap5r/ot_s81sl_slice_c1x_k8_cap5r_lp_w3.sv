@@ -60,6 +60,9 @@ module ot_s81sl_slice_c1x_k8_cap5r_lp_w3 #(
     input wire ck_L4
 );
     wire [4:0] c_v_x, sw_v_x, lo_v_x, p_v_x; wire [159:0] c_d_x; wire rb_v_x; wire [31:0] rb_d_x;
+`ifdef OT_S81SL_RBWAIT
+    wire [4:0] rb_v_w; wire [31:0] rb_d_w; wire f_rbw;   // rstd wait per leaf (u_rbw)
+`endif
     wire gv_x; wire [1:0] gc_x; wire [31:0] gd_x;
     wire [49:0] sw_a_x; wire [39:0] sw_m_x; wire [1279:0] sw_d_x, lo_d_x; wire [159:0] p_d_x;
     wire [9:0] cw_v_x; wire [119:0] cw_a_x; wire [319:0] cw_d_x;
@@ -69,11 +72,31 @@ module ot_s81sl_slice_c1x_k8_cap5r_lp_w3 #(
     wire [593:0] dn_x2, dn_l2;  wire [667:0] up_l2;  wire [666:0] up_x2;  wire f_l2;
     wire [593:0] dn_x3, dn_l3;  wire [667:0] up_l3;  wire [666:0] up_x3;  wire f_l3;
     wire [593:0] dn_x4, dn_l4;  wire [667:0] up_l4;  wire [666:0] up_x4;  wire f_l4;
+`ifdef OT_S81SL_RBWAIT
+    assign dn_x0 = {c_v_x[0], c_d_x, sw_v_x[0], sw_a_x[9:0], sw_m_x[7:0], sw_d_x[255:0], cw_v_x[1:0], cw_a_x[23:0], cw_d_x[63:0], rb_v_w[0], rb_d_w, gv_x, gc_x, gd_x};
+`else
     assign dn_x0 = {c_v_x[0], c_d_x, sw_v_x[0], sw_a_x[9:0], sw_m_x[7:0], sw_d_x[255:0], cw_v_x[1:0], cw_a_x[23:0], cw_d_x[63:0], rb_v_x, rb_d_x, gv_x, gc_x, gd_x};
+`endif
+`ifdef OT_S81SL_RBWAIT
+    assign dn_x1 = {c_v_x[1], c_d_x, sw_v_x[1], sw_a_x[19:10], sw_m_x[15:8], sw_d_x[511:256], cw_v_x[3:2], cw_a_x[47:24], cw_d_x[127:64], rb_v_w[1], rb_d_w, gv_x, gc_x, gd_x};
+`else
     assign dn_x1 = {c_v_x[1], c_d_x, sw_v_x[1], sw_a_x[19:10], sw_m_x[15:8], sw_d_x[511:256], cw_v_x[3:2], cw_a_x[47:24], cw_d_x[127:64], rb_v_x, rb_d_x, gv_x, gc_x, gd_x};
+`endif
+`ifdef OT_S81SL_RBWAIT
+    assign dn_x2 = {c_v_x[2], c_d_x, sw_v_x[2], sw_a_x[29:20], sw_m_x[23:16], sw_d_x[767:512], cw_v_x[5:4], cw_a_x[71:48], cw_d_x[191:128], rb_v_w[2], rb_d_w, gv_x, gc_x, gd_x};
+`else
     assign dn_x2 = {c_v_x[2], c_d_x, sw_v_x[2], sw_a_x[29:20], sw_m_x[23:16], sw_d_x[767:512], cw_v_x[5:4], cw_a_x[71:48], cw_d_x[191:128], rb_v_x, rb_d_x, gv_x, gc_x, gd_x};
+`endif
+`ifdef OT_S81SL_RBWAIT
+    assign dn_x3 = {c_v_x[3], c_d_x, sw_v_x[3], sw_a_x[39:30], sw_m_x[31:24], sw_d_x[1023:768], cw_v_x[7:6], cw_a_x[95:72], cw_d_x[255:192], rb_v_w[3], rb_d_w, gv_x, gc_x, gd_x};
+`else
     assign dn_x3 = {c_v_x[3], c_d_x, sw_v_x[3], sw_a_x[39:30], sw_m_x[31:24], sw_d_x[1023:768], cw_v_x[7:6], cw_a_x[95:72], cw_d_x[255:192], rb_v_x, rb_d_x, gv_x, gc_x, gd_x};
+`endif
+`ifdef OT_S81SL_RBWAIT
+    assign dn_x4 = {c_v_x[4], c_d_x, sw_v_x[4], sw_a_x[49:40], sw_m_x[39:32], sw_d_x[1279:1024], cw_v_x[9:8], cw_a_x[119:96], cw_d_x[319:256], rb_v_w[4], rb_d_w, gv_x, gc_x, gd_x};
+`else
     assign dn_x4 = {c_v_x[4], c_d_x, sw_v_x[4], sw_a_x[49:40], sw_m_x[39:32], sw_d_x[1279:1024], cw_v_x[9:8], cw_a_x[119:96], cw_d_x[319:256], rb_v_x, rb_d_x, gv_x, gc_x, gd_x};
+`endif
     assign lo_v_x = {up_x4[666], up_x3[666], up_x2[666], up_x1[666], up_x0[666]};
     assign lo_d_x = {up_x4[665:410], up_x3[665:410], up_x2[665:410], up_x1[665:410], up_x0[665:410]};
     assign p_v_x = {up_x4[409], up_x3[409], up_x2[409], up_x1[409], up_x0[409]};
@@ -185,6 +208,11 @@ module ot_s81sl_slice_c1x_k8_cap5r_lp_w3 #(
     assign ci_b[1103:1076] = 28'd0; assign x_si[7] = 1'b0;   // S81-KITS-RTLC 10-24 (OWNER DECISION 8): xrt1 narrowed ring ports
     ot_s81sl_xrt1 u_xr (.clk(ck_C), .rst_n(lpr_c_u_xr), .sid(sid), .dl_ev(dl_ev), .dl_e(dl_e[1075:1]), .dl_wv(dl_wv), .dl_w(dl_w[1075:1]), .dl_vv(dl_vv), .dl_vb(dl_vb[275:1]), .ci_dir(ci_dir), .ci_b(ci_b[1075:0]), .c_v(c_v_x), .c_d(c_d_x), .sw_v(sw_v_x), .sw_a(sw_a_x), .sw_m(sw_m_x), .sw_d(sw_d_x), .lo_v(lo_v_x), .lo_d(lo_d_x), .p_v(p_v_x), .p_d(p_d_x), .rb_v(rb_v_x), .rb_d(rb_d_x), .e_v(ev_x), .e_c(ec_x), .e_d(ed_x), .eg_v(eg_v), .eg_c(eg_c), .eg_d(eg_d), .g_v(gv_x), .g_c(gc_x), .g_d(gd_x), .x_go(x_go), .x_mode(x_mode), .x_eps(x_eps), .x_scale(x_scale), .x_sv(x_sv), .x_si(x_si[6:0]), .x_s(x_s), .x_rbv(x_rbv), .x_rbd(x_rbd), .is_v(is_v), .is_d(is_d), .cfg_v(cfg_v), .cfg_d(cfg_d), .fault(f_xr));   // region C, t = 0
     ot_s81dv_xfin u_xf (.clk(ck_C), .rst_n(lpr_c_u_xf), .go(x_go), .mode(x_mode), .sid(sid), .eps(x_eps), .s_v(x_sv), .s_i(x_si[6:0]), .s(x_s), .wi_v(nx_wi[172]), .wi_h(nx_wi[171:168]), .wi_b(nx_wi[167:160]), .wi_d(nx_wi[159:0]), .ei_v(nx_ei[172]), .ei_h(nx_ei[171:168]), .ei_b(nx_ei[167:160]), .ei_d(nx_ei[159:0]), .eo_v(nx_eo[172]), .eo_h(nx_eo[171:168]), .eo_b(nx_eo[167:160]), .eo_d(nx_eo[159:0]), .wo_v(nx_wo[172]), .wo_h(nx_wo[171:168]), .wo_b(nx_wo[167:160]), .wo_d(nx_wo[159:0]), .rb_v(x_rbv), .rb_d(x_rbd), .e_v(xe_v), .e_c(xe_c), .e_hh(xe_hh), .e_kk(xe_kk), .e_dd(xe_dd), .fault(f_xf));   // region C, t = 0
+`ifdef OT_S81SL_RBWAIT
+    // rstd wait per leaf (u_rbw, ot_s81sl_slice_glue.sv): between xrt and the leaf relays
+    ot_s81sl_rbw u_rbw (.clk(ck_C), .rst_n(lpr_c_u_xr), .go(x_go), .mode(x_mode), .w(c_d_x[145:96]), .i_v(rb_v_x), .i_d(rb_d_x),
+        .o_v(rb_v_w), .o_d(rb_d_w), .fault(f_rbw));
+`endif
     ot_s81sl_eg u_eg (.clk(ck_C), .rst_n(lpr_c_u_eg), .eps(x_eps), .scale(x_scale), .i_v(xe_v), .i_c(xe_c), .i_hh(xe_hh), .i_kk(xe_kk), .i_dd(xe_dd), .g_v(eg_v), .g_c(eg_c), .g(eg_d), .fault(f_eg));   // region C, t = 0
     ot_s81sl_rly #(.W(210), .D(DR)) u_rt (.clk(ck_C), .d(rt), .q(rt_q));   // region C, t = 0
 
@@ -267,5 +295,9 @@ module ot_s81sl_slice_c1x_k8_cap5r_lp_w3 #(
     ot_s81sl_rly #(.W(1104), .D(DX)) u_x2 (.clk(ck_C), .d(xw4), .q(xc[3311:2208]));   // region C, t = 0
     ot_s81sl_rly #(.W(1104), .D(DX)) u_x3 (.clk(ck_C), .d(xw4), .q(xc[4415:3312]));   // region C, t = 0
     ot_s81sl_ckf u_ckf (.clk(ck_C), .ck_line(ck_line), .ck_v(ck_v), .ck_xc(ck_xc), .ck_rt(ck_rt));   // region C, t = 0
+`ifdef OT_S81SL_RBWAIT
+    ot_s81sl_sflt u_flt (.clk(ck_C), .f({f_l4, f_l3, f_l2, f_l1, f_l0, f_xg, f_xr, f_cap, f_xf | f_rbw, f_eg}), .q(fault));   // region C, t = 0
+`else
     ot_s81sl_sflt u_flt (.clk(ck_C), .f({f_l4, f_l3, f_l2, f_l1, f_l0, f_xg, f_xr, f_cap, f_xf, f_eg}), .q(fault));   // region C, t = 0
+`endif
 endmodule

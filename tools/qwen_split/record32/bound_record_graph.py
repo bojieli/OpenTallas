@@ -82,8 +82,11 @@ def fit_shape(cells,ports,input_copies,reset_leaves,shape,top_ports,nextbit,inpu
   port,i=src;return top_ports[port]['bits'][i]
  want=defaultdict(list)
  for c in sorted(shape['input_copies'],key=lambda c:c['index']):want[obit(c['source'])].append(c['index'])
- have=defaultdict(list)
- for c in input_copies:have[c['original_bit']].append(c['copy_bit'])
+ have=defaultdict(list);parent={c['copy_bit']:c['original_bit'] for c in input_copies}
+ def root(b):                                        # a copy of a copy is a copy of the original input
+  while b in parent:b=parent[b]
+  return b
+ for c in input_copies:have[root(c['original_bit'])].append(c['copy_bit'])
  for ob,bits in have.items():
   if len(bits)>len(want.get(ob,())):raise ValueError(f'input bit {ob} needs {len(bits)} copies, the parent provides {len(want.get(ob,()))}')
  def direct(bit):

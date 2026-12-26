@@ -319,6 +319,9 @@ module ot_s81sl_slice #(
     // XR3 (10-18): xr drives ONE copy of c_d / rb_* / g_* (was 5 equal pin copies); the glue fans it out here into the 5
     // leaf relays (u_dn, same depth DL), so every leaf still sees the same bits on the same edge.
     wire [159:0] c_d_x; wire rb_v_x; wire [31:0] rb_d_x; wire gv_x; wire [1:0] gc_x; wire [31:0] gd_x;
+`ifdef OT_S81SL_RBWAIT
+    wire [4:0] rb_v_w; wire [31:0] rb_d_w; wire f_rbw;   // rstd wait per leaf (u_rbw)
+`endif
     wire [49:0] sw_a_x, sw_a_l; wire [39:0] sw_m_x, sw_m_l; wire [1279:0] sw_d_x, sw_d_l;
     wire [1279:0] lo_d_l, lo_d_x; wire [159:0] p_d_l, p_d_x, rb_d_l;
     wire [9:0] cw_v_x, cw_v_l; wire [119:0] cw_a_x, cw_a_l; wire [319:0] cw_d_x, cw_d_l;
@@ -342,7 +345,11 @@ module ot_s81sl_slice #(
         // leaf <-> centre glue: equal depth for every leaf
         ot_s81sl_rly #(.W(1 + 160 + 1 + 10 + 8 + 256 + 2 + 24 + 64 + 1 + 32 + 1 + 2 + 32), .D(DL)) u_dn (.clk(clk),
             .d({c_v_x[k], c_d_x, sw_v_x[k], sw_a_x[10 * k +: 10], sw_m_x[8 * k +: 8], sw_d_x[256 * k +: 256],
+`ifdef OT_S81SL_RBWAIT
+                cw_v_x[2 * k +: 2], cw_a_x[24 * k +: 24], cw_d_x[64 * k +: 64], rb_v_w[k], rb_d_w,
+`else
                 cw_v_x[2 * k +: 2], cw_a_x[24 * k +: 24], cw_d_x[64 * k +: 64], rb_v_x, rb_d_x,
+`endif
                 gv_x, gc_x, gd_x}),
             .q({c_v_l[k], c_d_l[160 * k +: 160], sw_v_l[k], sw_a_l[10 * k +: 10], sw_m_l[8 * k +: 8], sw_d_l[256 * k +: 256],
                 cw_v_l[2 * k +: 2], cw_a_l[24 * k +: 24], cw_d_l[64 * k +: 64], rb_v_l[k], rb_d_l[32 * k +: 32],
@@ -358,6 +365,11 @@ module ot_s81sl_slice #(
     wire dl_ev, dl_wv, dl_vv, is_v, cfg_v, x_go, x_sv, x_rbv, f_xg, f_xr, f_cap, f_xf, xw_v;
     wire [1103:0] dl_e, dl_w, ci_b; wire [275:0] dl_vb; wire [2:0] ci_dir; wire [159:0] is_d, cfg_d;
     wire [31:0] x_eps, x_s, x_rbd, x_scale; wire x_mode;
+`ifdef OT_S81SL_RBWAIT
+    // rstd wait per leaf (u_rbw, ot_s81sl_slice_glue.sv): between xrt and the leaf relays
+    ot_s81sl_rbw u_rbw (.clk(clk), .rst_n(rst_n), .go(x_go), .mode(x_mode), .w(c_d_x[145:96]), .i_v(rb_v_x), .i_d(rb_d_x),
+        .o_v(rb_v_w), .o_d(rb_d_w), .fault(f_rbw));
+`endif
     wire xe_v, eg_v, f_eg; wire [1:0] xe_c, eg_c; wire [31:0] xe_hh, xe_kk, xe_dd, eg_d; wire [7:0] x_si; wire [172:0] nx_wi, nx_ei, nx_eo, nx_wo; wire [1100:0] xw_d;
     ot_s81sl_xg u_xg (.clk(clk), .rst_n(rst_n), .sid(sid), .ri_w(ri_w), .ri_e(ri_e), .ro_e(ro_e), .ro_w(ro_w),
         .vi(vi), .vo(vo), .xf_v(xfv_x), .xf_s(xfs_x), .xf(xf_x), .nx_wi(nx_wi), .nx_ei(nx_ei), .nx_eo(nx_eo), .nx_wo(nx_wo),
@@ -441,6 +453,10 @@ module ot_s81sl_slice #(
     end endgenerate
     // slice fault (sticky in every sub-leaf), registered
     reg flt;
+`ifdef OT_S81SL_RBWAIT
+    always @(posedge clk) flt <= (|f_lf) | f_xg | f_xr | f_cap | f_xf | f_eg | f_rbw;
+`else
     always @(posedge clk) flt <= (|f_lf) | f_xg | f_xr | f_cap | f_xf | f_eg;
+`endif
     assign fault = flt;
 endmodule

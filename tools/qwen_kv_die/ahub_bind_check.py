@@ -71,7 +71,7 @@ def main():
                         for b in m['buses'] if any(e[0] == 'ahub' for e in b[3])}
     rec['astk_ap_end'] = {st: rtl_check(by[f'astk_{st}'].master, die_ports(m, f'astk_{st}'))['width_mismatch']
                           for st in K.STACKS}
-    rec['ahub_ages'] = KSD.ahub_ages(m)
+    rec['ahub_ages'] = KSD.ahub_ages(m, *KSD.AHUB_AS_NATIVE)
     rec['static_die_opens_ahub'] = [o for o in m.get('static_die', {}).get('opens', []) if 'seq.ar' in o['where'] or
                                     'pvfin.fr' in o['where']]
     h = rec['ahub']

@@ -9,10 +9,16 @@ Why (RTL, not a new gate): ot_qwen_tp8_pv_wide_ctl_tbf_p checks the 8 vport head
 "the command word for the arrival at pa+1" to every column bank (cmd reg + column pin reg); the bank
 (ot_qwen_tp8_pv_slice_t) registers pv2 and bc on one edge and takes V on c_r.take.  So, per bank b fed by vport p, the
 V word must reach b exactly (as-built) cycles after p's header reached the ctl plus the bank's command depth:
-    VDH(b) = dV(b) - dcmd(b) - dH(p) = 0,   dX = landed - as-built of that crossing member
+    VDH(b) = dV(b) - dcmd(b) - dH(p) = extra(b),   dX = landed - as-built of that crossing member
 (V = vport_p.out_v_* -> b.pv2, cmd = pvw ctl.cmd -> b.bc, H = vport_p.out_t -> pvw ctl.in_t).  The vport launch (DQ/W/RT
 boot schedule) moves V and H together, so no boot value can absorb a VDH != 0; only landing depths can.  This is the
 KV-P6-PV correction d218a2b989 ("V-D-H shift must be 0"), which the DIE-KV-14d column table (cmd/flag only) dropped.
+PV-V-RULE-2 12-25 (KV-PV, simulated with the real cells for all four groups): the as-built netlist is not the source RTL.  kv_lane_stations.py put relay
+stages (<cell>_x<n>) into the command strip of three of the four bank groups and none into the V words, so "as-built relative timing" repeats that error.
+The reference is the source RTL:  VDH(b) = extra(b), extra = inserted stages on the bank's command path, counted in the as-built netlist (strip_extra):
+south west 2, south east 1, north west 1, north east 0.  Commands and pe2 stay as they are.
+A V word whose vport sits in the bank's own partition crosses no lane, so no R8 row can pad it: pads writes INNER: rows for those words (bind.py _apply_inner).
+Every table carries pv_rule (version, date, extra stages) and plan_binding; bind.py refuses a V table of an older rule (pad_table_check.py).
 The DIE-KV-15 v_offset_check (one d per vport source, d = dV - dcmd) is necessary, not sufficient: it lets every bank of a
 vport sit one constant off its command, and it treats out_v_lo / out_v_hi (one row register, one edge) as two sources.
 ASTK response -> pe2: the astk owner launch is free in the PV schedule (KV-P6-PV model: external source), so the rule is
@@ -39,6 +45,17 @@ E_SRC = r"^astk_\w+_owner_\d+__u_owner\.response_data$"
 BANK = r"^pvw_\d__u_s\d+_b\d+$"
 
 
+RULE_VERSION = 2
+RULE_DATE = "2026-12-25"
+KIND = "kv_pv_v_landing"
+RING_MAX = 130                             # KV-PV 12-25: one delay ring takes 4 to 130 cycles; a longer pad needs two
+CELL = re.compile(r"^\s*\w+ (?:#\(.*?\) )?(\S+) \((\..*)\);\s*$")
+PIN = re.compile(r"\.(\w+)\(((?:[^()]|\([^()]*\))*)\)")
+TERM = re.compile(r"(\d+)'[bdh][0-9a-fxz]+|([A-Za-z_][\w$]*)\s*\[(\d+)(?::(\d+))?\]")
+INSERTED = re.compile(r"(?:_[xy]\d+(?:_c\d+|_p\d+_\d+)?)+$")
+STRIP = re.compile(r"^(pvw_\d)__u_CL(\d)_\d+_r\d+$")
+
+
 NATIVE = re.compile(r"^native_composite_pv_([NS])_(\d+)e?_pvg(\d+)_p(\d+)$")
 NPORT = re.compile(r"^s(\d+)__(\w+)$")
 
@@ -57,12 +74,14 @@ def members(B, source=None, sink=None, port=None):
     """B.members on legacy names, plus each member's sink_bits: native-composite sinks are mapped by legacy() before the
     sink / port match.  (A native bind merges the bit ranges of one bank port that share a bound depth into ONE member; the
     R8 tables keep one row per range, so pads() matches by range.)"""
+    if not hasattr(B, "M"):                  # pvx_regen.View: already under legacy names
+        return B.members(source, sink, port)
     rs, rk, rp = (re.compile(x) if x else None for x in (source, sink, port))
     out = []
     for gi, mi, g, m in B.M:
         if rs and not rs.search(m["source"]):
             continue
-        x = legacy(dict(source=m["source"], sink=g["sink"], port=m["sink_port"], sink_part=g.get("sink_part"),
+        x = legacy(dict(raw=(g["sink"], m["sink_port"]), pipe=m.get("pipe", 0), source=m["source"], sink=g["sink"], port=m["sink_port"], sink_part=g.get("sink_part"),
                         src_part=g.get("src_part"), asb=m["asbuilt_stages"], bound=m["bound_stages"],
                         landed=m.get("landed_stages", m["bound_stages"]), lane=m.get("lane"),
                         sink_bits=[list(r) for r in m.get("sink_bits", [[0, 0]])],
@@ -83,9 +102,90 @@ def _bits(sb):
     return sum(abs(b - a) + 1 for a, b in sb)
 
 
-def rule(B, e_min_pad=0):
-    """per-member target landed depth from the bind (no pads applied by this table yet).  e_min_pad: the smallest
-    landing pad (landed target - bound) a pe2 member may end with; a source below it is lifted as a whole."""
+def netlist_of(bind_dir):
+    """text of the die netlist this bind was elaborated from: the file asbuilt_sources.json names, by content"""
+    rec = RC._load(Path(bind_dir) / "asbuilt_sources.json")
+    if not rec or not rec.get("sha256"):
+        raise SystemExit(f"{bind_dir}: no asbuilt_sources.json with checksums: the die netlist of this bind is not known (--netlist FILE)")
+    for f, sha in rec["sha256"].items():
+        p = Path(f) if Path(f).is_absolute() else Path(rec.get("base") or ".") / f
+        if p.suffix != ".v" or not p.is_file():
+            continue
+        data = p.read_bytes()
+        if b" pvw_0__u_s0_b0 (" in data:
+            if hashlib.sha256(data).hexdigest() != sha:
+                raise SystemExit(f"{p}: not the netlist this bind was elaborated from (sha256 differs from asbuilt_sources.json)")
+            return data.decode()
+    raise SystemExit(f"{bind_dir}: none of the elaborated sources that still exist holds the PV banks (--netlist FILE)")
+
+
+def read_netlist(f):
+    import gzip
+    return (gzip.open(f, "rt") if str(f).endswith(".gz") else open(f)).read()
+
+
+def expand(expr):
+    """bits of a port expression, least significant first: (net, index), None for a constant.  A relay word packs V, pe2 and command bits of several nets"""
+    out, end = [], 0
+    for m in TERM.finditer(expr):
+        if expr[end:m.start()].strip(" {},"):
+            break
+        end = m.end()
+        if m[1]:
+            out.append([None] * int(m[1]))
+        else:
+            hi, lo = int(m[3]), int(m[4] or m[3])
+            out.append([(m[2], i) for i in range(lo, hi + 1)])
+    if expr[end:].strip(" {},"):
+        raise SystemExit(f"port expression not understood: {expr[:120]}")
+    return [x for part in reversed(out) for x in part]
+
+
+def strip_extra(text):
+    """-> ({bank: inserted stages on its command path}, {strip group: stages}).  Inserted = <strip cell>_x<n> / _y<n> of kv_lane_stations.py, which the source RTL
+    does not have.  Fails when a bank has no command path, no strip group, or command bits with different counts"""
+    cells, drv, banks = {}, {}, {}
+    for line in text.splitlines():
+        m = CELL.match(line)
+        if not m or not m[1].startswith("pvw_"):
+            continue
+        pins = dict(PIN.findall(m[2]))
+        if re.match(BANK, m[1]):
+            banks[m[1]] = expand(pins.get("bc", ""))
+        elif "a" in pins and "b" in pins:
+            cells[m[1]] = expand(pins["a"])
+            for i, x in enumerate(expand(pins["b"])):
+                if x:
+                    drv[x] = (m[1], i)
+    extra, groups = {}, {}
+    for b, bits in banks.items():
+        got = set()
+        for x in bits:
+            grp, k, seen = None, 0, set()
+            while x in drv:
+                c, i = drv[x]
+                if c in seen:
+                    raise SystemExit(f"{c}: loop in the command strip")
+                seen.add(c)
+                g = STRIP.match(c)
+                grp = f"{g[1]}.CL{g[2]}" if g else grp
+                k += bool(INSERTED.search(c)) and INSERTED.sub("", c) in cells
+                x = cells[c][i]
+            got.add((grp, k))
+        if len(got) != 1 or next(iter(got))[0] is None:
+            raise SystemExit(f"{b}.bc: command paths {sorted(got, key=str)} (one strip group and one count expected)")
+        (grp, k), = got
+        if groups.setdefault(grp, k) != k:
+            raise SystemExit(f"{grp}: banks with {groups[grp]} and {k} inserted stages")
+        extra[b] = k
+    if not extra:
+        raise SystemExit("no pvw_<c>__u_s<k>_b<b> banks in the die netlist (banks 0)")
+    return extra, dict(sorted(groups.items()))
+
+
+def rule(B, extra, e_min_pad=0):
+    """per-member target landed depth from the bind (no pads applied by this table yet).  extra: {bank: inserted stages on its command path} (strip_extra).
+    e_min_pad: the smallest landing pad (landed target - bound) a pe2 member may end with; a source below it is lifted as a whole."""
     cmd = {}
     for m in members(B, source=r"^pvw_\d__u_ctl\.cmd$", sink=BANK, port=r"^bc$"):
         d = m["landed"] - m["asb"]
@@ -103,7 +203,9 @@ def rule(B, e_min_pad=0):
         if m["sink"] not in cmd or vp not in hdr:
             raise SystemExit(f"{m['sink']}.pv2 <- {m['source']}: no command or header member")
         (dh,) = hdr[vp]
-        vdh = (m["landed"] - m["asb"]) - cmd[m["sink"]] - dh
+        if m["sink"] not in extra:
+            raise SystemExit(f"{m['sink']}: not in the die netlist, inserted command stages unknown")
+        vdh = (m["landed"] - m["asb"]) - cmd[m["sink"]] - dh - extra[m["sink"]]
         rows.append(dict(m, kind="V", vdh=vdh, target=m["landed"] - vdh))
     es = members(B, source=E_SRC, sink=BANK, port=r"^pe2$")
     emax = collections.defaultdict(lambda: -10 ** 9)
@@ -190,9 +292,9 @@ def receiver_view(B):
             if part == src_part and landed != desc[2]:
                 raise SystemExit(f"{pin}: internal landed depth differs from bind_sinks")
             lane = row.get("lane")
-        landed += pipes.get(pin, pipes.get(name, 0))
+        pipe = pipes.get(pin, pipes.get(name, 0))
         i = int(bit[:-1])
-        grouped[leaf, port, source, part, src_part, lane, asbuilt, landed].append(i)
+        grouped[leaf, port, source, part, src_part, lane, asbuilt, landed + pipe, pipe].append(i)
         if port == "pv2" or port.endswith("__pv2"):
             if not re.fullmatch(V_SRC, source):
                 raise SystemExit(f"{pin}: unexpected PV V-word source {source}")
@@ -204,7 +306,7 @@ def receiver_view(B):
         raise SystemExit(f"{next(iter(indexed))}: member absent from sink inventory")
 
     view = SimpleNamespace(M=[], used_m=set())
-    for (leaf, port, source, part, src_part, lane, asbuilt, landed), bits in grouped.items():
+    for (leaf, port, source, part, src_part, lane, asbuilt, landed, pipe), bits in grouped.items():
         ranges = []
         for i in sorted(bits):
             if ranges and ranges[-1][1] == i - 1:
@@ -213,23 +315,33 @@ def receiver_view(B):
                 ranges.append([i, i])
         g = dict(sink=leaf, sink_part=part, src_part=src_part)
         m = dict(sink_port=port, source=source, asbuilt_stages=asbuilt, bound_stages=landed,
-                 landed_stages=landed, lane=lane, sink_bits=ranges)
+                 landed_stages=landed, lane=lane, sink_bits=ranges, pipe=pipe)
         view.M.append((len(view.M), 0, g, m))
     # 32 stripes per side, eight banks per stripe, both 128-bit V halves per bank.
     expected = {f"pvw_{side}__u_s{stripe}_b{bank}" for side in range(2) for stripe in range(32) for bank in range(8)}
     word = set(range(256))
     complete = seen.keys() == expected and all(bits == word for bits in seen.values())
-    return view, dict(complete=complete, v_bits=sum(map(len, seen.values())),
+    # a partition that holds a vport and banks takes some V words without a lane; none found = this view cannot see them
+    with_banks = {partitions.get(leaf) for leaf in partitions if NATIVE.match(leaf) or re.match(BANK, leaf)}
+    vport_parts = {p for leaf, p in partitions.items() if re.fullmatch(r"vport_\w+", leaf)} & with_banks
+    own_parts = {partitions[src.rsplit(".", 1)[0]] for _, src in intra_v}
+    return view, dict(complete=complete and vport_parts <= own_parts, own_vport_missing=sorted(vport_parts - own_parts), own_vport_parts=sorted(own_parts), v_bits=sum(map(len, seen.values())),
                       intra_v_ports=len(intra_v), intra_v_bits=sum(map(len, intra_v.values())))
 
 
-def check(B):
+def check(B, extra=None):
+    if extra is None:
+        extra = strip_extra(netlist_of(B.dir))[0]
     view, coverage = receiver_view(B)
-    rows = rule(view)
+    rows = rule(view, extra)
     bad = [r for r in rows if r["vdh"] != 0]
     by = collections.Counter((r["kind"], r["vdh"]) for r in bad)
     banks = {r["sink"] for r in rows}
-    s = dict(banks=len(banks), members=len(rows), v_members=sum(r["kind"] == "V" for r in rows),
+    try:
+        plan_sha = plan_of(B.dir)
+    except SystemExit:
+        plan_sha = None
+    s = dict(rule_version=RULE_VERSION, plan_sha256=plan_sha, banks=len(banks), members=len(rows), v_members=sum(r["kind"] == "V" for r in rows),
              e_members=sum(r["kind"] == "E" for r in rows), bad=len(bad),
              worst_v=min((r["vdh"] for r in bad if r["kind"] == "V"), default=0),
              worst_e=min((r["vdh"] for r in bad if r["kind"] == "E"), default=0),
@@ -250,13 +362,64 @@ def bind_rows(rows):
     return out
 
 
-def pads(bind_dir, r8, e_min_pad=0, allow_empty=False):
-    """r8 None (--from-bind): the rows come from bind_rows()."""
+def inner_rows(seen):
+    """INNER: rows for the V words of a bank's own partition (no lane, no R8 row): landed = all kept stages between vport and bank"""
+    out = {}
+    for m in seen:
+        if m["kind"] != "V" or m["sink_part"] != m["src_part"]:
+            continue
+        (sink, port), leaf = m["raw"], m["source"].rsplit(".", 1)[0]
+        landed = m["target"] - m["pipe"]                 # the declared core input pipe comes on top (bind_core_input_pipe.json)
+        if landed < 0:
+            raise SystemExit(f"{sink}.{port} <- {m['source']}: needs {landed} stages inside {m['sink_part']} (V after its command)")
+        k = f"INNER:{m['sink_part']}:{sink}.{port}<-{leaf}@{m['asb']}"
+        x = out.setdefault(k, dict(id=k, sink=sink, sink_part=m["sink_part"], sink_port=port, source=leaf, asbuilt=m["asb"], landed=landed, bits=0))
+        if x["landed"] != landed:
+            raise SystemExit(f"{k}: this edge would need {x['landed']} and {landed} stages (bind.py resizes one edge as a whole)")
+        x["bits"] += m["bits"]
+    return [out[k] for k in sorted(out)]
+
+
+def plan_of(bind_dir):
+    sha = (RC._load(Path(bind_dir) / "bind_report.json") or {}).get("plan_sha256") or \
+        ((RC._load(Path(bind_dir) / "provenance_bind.json") or {}).get("provenance") or {}).get("plan_sha256")
+    if not re.fullmatch(r"[0-9a-f]{64}", str(sha)):
+        raise SystemExit(f"{bind_dir}: no plan sha256 in bind_report.json / provenance_bind.json: a table must name its plan (--plan FILE)")
+    return sha
+
+
+def head(plan_sha, groups, netlist):
+    """what every V table says about itself; netlist_sha256 = sha256 of the uncompressed die netlist the stages were counted in"""
+    return dict(plan_binding=dict(plan_sha256=plan_sha),
+                pv_rule=dict(version=RULE_VERSION, date=RULE_DATE, extra_stages=groups, netlist_sha256=hashlib.sha256(netlist.encode()).hexdigest()))
+
+
+def pads(bind_dir, r8, e_min_pad=0, allow_empty=False, netlist=None, plan_sha=None, partial=False):
+    """r8 None (--from-bind): the rows come from bind_rows().  netlist: text of the die netlist, plan_sha: sha256 of the plan (default: as the bind recorded them);
+    partial: accept a bind without all 512 banks (synthetic tests; bind.py refuses such a table)"""
     B = RC.Bound(bind_dir)
-    rows = rule(B, e_min_pad)
-    if not rows:     # EMPTY-GUARD-1125: no bank members (legacy pvw_* or, mapped by legacy(), native_composite_pv_*) -> banks 0
+    if not members(B, source=V_SRC, sink=BANK, port=r"^pv2$"):     # EMPTY-GUARD-1125: no bank members (legacy pvw_* or, mapped by legacy(), native_composite_pv_*) -> banks 0
         raise SystemExit(f"{bind_dir}: no pvw_<c>__u_s<k>_b<b> bank members in this bind (banks 0): refusing to write an empty pad table "
                          "(or use `kv_pv_v_pads.py regen TREE R8_MAIN OUT_COL OUT_V`, i.e. pvx_regen.py)")
+    plan_sha = plan_sha or plan_of(bind_dir)
+    netlist = netlist_of(bind_dir) if netlist is None else netlist
+    extra, groups = strip_extra(netlist)
+    rows = rule(B, extra, e_min_pad)
+    view, coverage = receiver_view(B)
+    if view is B:
+        raise SystemExit(f"{bind_dir}: {coverage['reason']}: V words of a bank's own partition cannot be seen, no table written")
+    if coverage["own_vport_missing"]:
+        raise SystemExit(f"{bind_dir}: {coverage['own_vport_missing']} hold a vport and banks, but no V word of their own was found")
+    if not coverage["complete"] and not partial:
+        raise SystemExit(f"{bind_dir}: V words of all 512 banks expected, {coverage['v_bits']} of 131072 bits found: no table written")
+    seen = rule(view, extra)
+    # the lane rows below are priced without declared core input pipes; where one shifts a lane word the table would be wrong by it
+    per_bit = lambda rr: {(m["sink"], i): m["vdh"] for m in rr if m["kind"] == "V" for a, b in m["sink_bits"] for i in range(min(a, b), max(a, b) + 1)}      # noqa: E731
+    lanes, real = per_bit(rows), per_bit(seen)
+    for (sink, i), v in lanes.items():
+        if real.get((sink, i)) != v:
+            raise SystemExit(f"{sink}.pv2[{i}]: V-D-H {v} by its lane, {real.get((sink, i))} with the declared core input pipes: not supported")
+    inner = inner_rows(seen)
     if r8 is None:
         r8 = dict(members=bind_rows(rows))
     by_key = collections.defaultdict(list)
@@ -289,19 +452,20 @@ def pads(bind_dir, r8, e_min_pad=0, allow_empty=False):
             flops[m["kind"]] += add * m["bits"]
             shared[(m["kind"], m["sink_part"], m["source"], m["lane"], add)] = shared.get(
                 (m["kind"], m["sink_part"], m["source"], m["lane"], add), 0) + add * m["bits"]
+    long = [dict(id=x["id"], pad=p) for x, p in [(x, x["pad"]) for x in out if x["sink_port"] == "pv2"] + [(x, x["landed"] - x["asbuilt"]) for x in inner] if p > RING_MAX]
     sh = collections.Counter()
     for k, v in shared.items():
         sh[k[0]] += v
-    if not out and not allow_empty:
+    if not out and not any(x["landed"] != x["asbuilt"] for x in inner) and not allow_empty:
         raise SystemExit(f"{bind_dir}: {len(rows)} bank member(s) already meet the rule, the pad table would have 0 members: refusing "
                          "to install an empty table (--allow-empty if a table with no pads is really intended)")
-    return dict(schema="opentallas.die_plan.r8_extra.v1", die="qwen_kvsys", kind="kv_pv_v_landing",
-                source_bind=str(bind_dir),
+    return dict(schema="opentallas.die_plan.r8_extra.v1", die="qwen_kvsys", kind=KIND, **head(plan_sha, groups, netlist),
+                own_vport=dict(parts=coverage["own_vport_parts"], rows=len(inner)), coverage=dict(complete=coverage["complete"], v_bits=coverage["v_bits"]), source_bind=str(bind_dir),
                 source_r8_sha256=hashlib.sha256(json.dumps(r8, sort_keys=True).encode()).hexdigest(),
-                note="DIE-KV-16 PV V-word landing: every bank V-D-H = 0 (V vs its command vs its vport header, as-built "
-                     "relative timing); astk pe2 one offset per source.  Generator r8/kv_pv_v_pads.py; check mode reruns it.",
-                members=out,
-                summary=dict(members=len(out), max_pad=max((x["pv_v_pad"] for x in out), default=0),
+                note="DIE-KV-16 PV V-word landing: every bank V-D-H = the stages inserted into its command strip (V vs its command vs "
+                     "its vport header, reference = source RTL); astk pe2 one offset per source.  Generator r8/kv_pv_v_pads.py; check mode reruns it.",
+                members=out + inner,
+                summary=dict(members=len(out), banks=len({m["sink"] for m in seen}), v_words=sum(m["kind"] == "V" for m in seen), own_vport_rows=len(inner), over_one_ring=long, max_pad=max((x["pv_v_pad"] for x in out), default=0),
                              pad_flops_per_member=dict(flops), pad_flops_per_member_total=sum(flops.values()),
                              pad_flops_shared_est=dict(sh), pad_flops_shared_est_total=sum(sh.values())))
 
@@ -315,24 +479,31 @@ def main(argv=None):
     p.add_argument("--from-bind", action="store_true", help="take the rows from the bind (native-composite dies: no table has them)")
     p.add_argument("--allow-empty", action="store_true", help="accept a table with 0 members (default: exit non-zero, EMPTY-GUARD-1125)")
     p.add_argument("--e-min-pad", type=int, default=0, help="smallest landing pad of any pe2 member (stages; default 0)")
+    p.add_argument("--plan", help="plan file the table is for (default: the plan the bind recorded)")
     c = sp.add_parser("check"); c.add_argument("bind_dir"); c.add_argument("--json")
+    for q in (p, c):
+        q.add_argument("--netlist", help="die netlist .v / .v.gz (default: the file asbuilt_sources.json names)")
     argv = list(sys.argv[1:] if argv is None else argv)
     if argv and argv[0] == "regen":          # PVX-PORT-1125: the composed-bind regen of the tables of record lives in pvx_regen.py
         sys.path.insert(0, str(Path(__file__).resolve().parent))      # python3 -I does not put the script dir on the path
         import pvx_regen
         return pvx_regen.main(argv[1:])
     a = ap.parse_args(argv)
+    text = read_netlist(a.netlist) if a.netlist else None
     if a.cmd == "pads":
         if a.from_bind != (a.r8 == "-"):
             ap.error("pads: give R8 as - exactly when --from-bind")
-        t = pads(a.bind_dir, None if a.from_bind else json.load(open(a.r8)), a.e_min_pad, a.allow_empty)
+        t = pads(a.bind_dir, None if a.from_bind else json.load(open(a.r8)), a.e_min_pad, a.allow_empty, text,
+                 hashlib.sha256(Path(a.plan).read_bytes()).hexdigest() if a.plan else None)
         Path(a.out).write_text(json.dumps(t, indent=1) + "\n")
         print(json.dumps(t["summary"]))
+        for x in t["summary"]["over_one_ring"]:
+            print(f"WARNING {x['id']}: pad {x['pad']} is longer than one ring ({RING_MAX} cycles), two are needed")
         return 0
-    s, hist = check(RC.Bound(a.bind_dir))
+    s, hist = check(RC.Bound(a.bind_dir), strip_extra(text)[0] if text else None)
     print("V_D_H", json.dumps(s)); print("  bad hist", json.dumps(hist)[:2000])
     if a.json:
-        Path(a.json).write_text(json.dumps(dict(summary=s, bad_hist=hist), indent=1) + "\n")
+        Path(a.json).write_text(json.dumps(dict(rule=dict(version=RULE_VERSION, date=RULE_DATE), plan_sha256=s["plan_sha256"], summary=s, bad_hist=hist), indent=1) + "\n")
     return 0 if s["verdict"] == "PASS" else 1
 
 

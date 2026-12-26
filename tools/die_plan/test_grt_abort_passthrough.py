@@ -71,7 +71,7 @@ def _run(tmp_path, grta, cmd, env):
         out.unlink()
     script = "\n".join([
         'set -u; docker() { printf "%s\\0" "$@" > "$ARGV_OUT"; }; DK=docker',
-        'K=%s; GOAL=g; NAME=n; CPUS=4; MEM=8; FT=ft; S1=; GIMAGE=img; IMAGE=img; LEC_SUPERSET_DEFAULT=0' % tmp_path,
+        'K=%s; GOAL=g; NAME=n; CPUS=4; MEM=8; FT=ft; S1=; WWE=; GIMAGE=img; IMAGE=img; LEC_SUPERSET_DEFAULT=0' % tmp_path,
         'CHILD_RO=(); LEC_MATCH_DOCKER=(); GRTD=(); KWRS_PT=; KWRS_F=; KWRS_M=; KWRS_G=; KWRS_GRTA=',
         *grta, cmd])
     e = {"PATH": os.environ["PATH"], "ARGV_OUT": str(out), **env}

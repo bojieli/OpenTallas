@@ -29,7 +29,7 @@ def _tree(tmp):
 
 
 def test_build_and_select(tmp_path, monkeypatch):
-    monkeypatch.delenv('OT_S81_SELECTED_DEFINES', raising=False)
+    monkeypatch.setenv('OT_S81_SELECTED_DEFINES', 'none')
     m, base, root = _tree(tmp_path)
     r = FR.build(m, root, 'bind/frame.json', extractor=False)
     assert r['files_mapped'] == 4 and len(r['external']) == 2

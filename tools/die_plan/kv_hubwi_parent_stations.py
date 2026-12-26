@@ -403,6 +403,14 @@ def reset_relays(out, load, items):
                 raise GenError(f"follow {f['port']}: {fn!r} is not a plain net")
             m2 = c2[f["port"]]
             ft = f"kvhw_fl_{fn}"
+            # default reset = the relay's own raw reset.  A pulse that is sent while that reset is still low (boot_go: the sequencer releases
+            # die_rst_n only after the boot it starts) is swallowed by the stages; name another relayed reset of the same core for it.
+            arst = f"{t}_raw"
+            if f.get("reset"):
+                rm = c2.get(f["reset"])
+                arst = rm.group(2).strip() if rm else ""
+                if not re.fullmatch(r"kvhw_rr_\w+_raw", arst):
+                    raise GenError(f"follow {f['port']}: reset {f['reset']} is no relayed reset (list its relay first)")
             out = out[:a2 + m2.start(2)] + f"{ft}_raw" + out[a2 + m2.end(2):]
             decl.append(f"  wire {ft}_raw;")
             prev = f"{ft}_raw"
@@ -410,10 +418,65 @@ def reset_relays(out, load, items):
                 q = f"{ft}_m{k}" if k < D - 1 else fn
                 if k < D - 1:
                     decl.append(f"  wire {q};")
-                cells.append(f"  kvhw_rflop u_{ft}_{k} (.clk({clk}), .arst_n({t}_raw), .d({prev}), .q({q}));")
+                cells.append(f"  kvhw_rflop u_{ft}_{k} (.clk({clk}), .arst_n({arst}), .d({prev}), .q({q}));")
                 prev = q
-            rows.append(dict(kind="follow", inst=f["inst"], port=f["port"], net=fn, cycles=D, reset=net, clk=clk))
+            rows.append(dict(kind="follow", inst=f["inst"], port=f["port"], net=fn, cycles=D, reset=net if not f.get("reset") else arst[len("kvhw_rr_"):-len("_raw")], clk=clk))
     return out, decl, cells, rows
+
+
+# ---- KV-SIGN 12-25: reset counter, admission gate, link-up mask and boot image gate (qkd_hubwi_rst_glue) -------------------------
+def reset_glue(out, g):
+    """one qkd_hubwi_rst_glue between the prompt core and the reset relays; every edit must hit exactly the stated number of times"""
+    if not g:
+        return out, [], [], []
+    inst = g["inst"]
+    insts = core_insts(out)
+
+    def pin(port, new, dirn):
+        nonlocal out
+        mod, a, conns = core_conns(out, core_insts(out), inst)
+        if port not in conns:
+            raise GenError(f"reset_glue {inst}.{port}: not connected")
+        m = conns[port]
+        old = m.group(2).strip()
+        if dirn == "output" and not re.fullmatch(r"kvhw_rr_\w+_raw", old):
+            raise GenError(f"reset_glue {inst}.{port}: {old!r} is no relayed reset")
+        out = out[:a + m.start(2)] + new + out[a + m.end(2):]
+        return old, conns["ck"].group(2).strip()
+
+    if inst not in insts:
+        raise GenError(f"reset_glue {inst}: no such core instance in the parent")
+    link, clk = pin(g["link_rst_n"], "kvrg_core_link_rst_n", "output")
+    die, _ = pin(g["die_rst_n"], "kvrg_core_die_rst_n", "output")
+    up, _ = pin(g["link_up"], "kvrg_core_link_up", "input")
+
+    def swap(what, pat, new):
+        nonlocal out
+        out, n = re.subn(pat, new, out, flags=re.M)
+        if n != 1:
+            raise GenError(f"reset_glue {what}: {n} places, expected exactly 1")
+
+    for lhs in g["admit_assigns"]:                   # service_ready = ... : no admission into a block in reset
+        swap(lhs, rf"^(  assign {re.escape(lhs)} +)= ([^;]*);$", lambda m: f"{m.group(1)}= ({m.group(2)}) && kvrg_start_ok;")
+    for i, p in g["admit_pins"]:                     # the ready bit this die reports to the other ranks
+        mod, a, conns = core_conns(out, core_insts(out), i)
+        if p not in conns:
+            raise GenError(f"reset_glue {i}.{p}: not connected")
+        m = conns[p]
+        out = out[:a + m.start(2)] + f"({m.group(2).strip()} && kvrg_start_ok)" + out[a + m.end(2):]
+    ir = g["image_ready"]
+    swap(ir, rf"^  assign {ir} = ", "  assign kvrg_image_ready_raw = ")
+    pf = g["physical_fault"]
+    swap(pf, rf"^(  assign [^=]*= .*?)(?<![\w.\\]){pf}(?![\w.])(.*;)$", rf"\1({pf} | kvrg_drain_timeout)\2")
+    decl = ["  wire kvrg_core_link_rst_n;", "  wire kvrg_core_die_rst_n;", "  wire [1:0] kvrg_core_link_up;", "  wire kvrg_start_ok;",
+            "  wire kvrg_drain_timeout;", "  wire kvrg_image_ready_raw;"]
+    par = ", ".join(f".{k}({v})" for k, v in sorted(g["params"].items()))
+    cells = ["  // KV-SIGN: reset counter, admission gate, link-up mask, quiet wait and boot image gate around the signed core",
+             f"  (* keep = \"true\" *) qkd_hubwi_rst_glue #({par}) u_kvrg (.clk({clk}), .por_n({g['por_n']}), "
+             f".core_link_rst_n(kvrg_core_link_rst_n), .core_die_rst_n(kvrg_core_die_rst_n), .link_up({up}), "
+             f".tx_v({g['tx_v']}), .rx_v({g['rx_v']}), .link_rst_n({link}), .die_rst_n({die}), .start_ok(kvrg_start_ok), "
+             f".core_link_up(kvrg_core_link_up), .drain_timeout(kvrg_drain_timeout), .image_ready_i(kvrg_image_ready_raw), .image_ready_o({ir}));"]
+    return out, decl, cells, [dict(kind="reset_glue", inst=inst, cell="u_kvrg", params=g["params"], clk=clk)]
 
 
 # ---- KV-RTL 12-08: register stages on credit / valid-only bundles --------------------------------------------------
@@ -850,6 +913,8 @@ def generate_text(src, wrappers, spec):
         out = out[:s] + wire + out[e:]
     out, fdecl, fcells, fmods, frows = fifo_pipes(out, load, spec.get("fifo_pipes", []))
     out, rdecl, rcells, rrows = reset_relays(out, load, spec.get("reset_relays", []))
+    out, gdecl, gcells, grows = reset_glue(out, spec.get("reset_glue"))
+    rdecl, rcells, rrows = rdecl + gdecl, rcells + gcells, rrows + grows
     out, cdecl, ccells, crows = channels(out, load, spec.get("channels", []))
     nst = sum(r["kind"] == "station" for r in rows)
     nlk = sum(r["kind"] == "latch" for r in rows)

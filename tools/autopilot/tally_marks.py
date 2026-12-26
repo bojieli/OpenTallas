@@ -40,6 +40,9 @@ COLS += ("fam_drc",)  # Advisory FAM candidates are excluded from MARK_COLS.
 COLS += ("mdrc_core",)  # MDRC-CORE 12-24 (COORD): advisory LABEL, report only: the core shas of the merged-DRC PASS against the counted core dbs; never a mark class, never a count change
 COLS += ("kit_marker",)  # COORD 12-23: advisory LABEL (kit_marker_label.py, bound by database sha); never a mark class, never a count change
 
+COLS += ("plan_unjudged",)  # GATE-SCOPE 12-25 (COORD): PLAN GATE PARTLY UNJUDGED, from the cited record; a mark, never a count change
+MARK_COLS += ("plan_unjudged",)
+
 
 def is_marked(r):
     """a row carries a mark: any mark column, or equivalence unproven / not equivalent"""
@@ -82,6 +85,7 @@ CLASS_FIX = {   # class: (fix route, blocking item)
     "record-DRC-NOT-MEASURED": ("check-only", "the record's own drc_truth classifier did not run (infrastructure error): re-run it, then classify"),
     "grt-layer-mismatch": ("re-route", "router layer differs from the kit's effective layer (the ODB keeps the floorplan layer): regenerate with the layer set at floorplan, re-route"),
     "plan-errors": ("re-route", "the kit was generated with OT_PLAN_VALIDATE_SCOPE=type (die plan port-geometry errors on other blocks were set aside, DO_NOT_COUNT_PLAN_ERRORS): regenerate it from a plan without those errors"),
+    "plan-gate-partly-unjudged": ("check-only", "a full plan gate that passes on a plan with this type unchanged (bind_gate_scope.py clear), then the record judged again"),
     "trim-spacing": ("re-route", "KV post-route strap trim moved strap starts: fresh check_drc shows new M5 Metal Spacing markers the router's count does not see; the halo rebuild replaces the record"),
     "counted-bytes-not-found": ("check-only", "the counted database's bytes are not on the fleet or in AGIdock: re-export or rebuild if a re-check is wanted; the unit stays counted on its exported record (OWNER: archive is bulk)"),
     "slot-fit": ("re-route", "outline / slot fit of the counted database against the die plan"),
@@ -184,6 +188,8 @@ def mark_classes(r):
         out.append(("trim-spacing", r["trim_spacing"]))
     if r.get("plan_errors"):
         out.append(("plan-errors", r["plan_errors"]))
+    if r.get("plan_unjudged"):
+        out.append(("plan-gate-partly-unjudged", r["plan_unjudged"]))
     if r.get("slot_fit"):
         out.append(("pin-moved" if r["slot_fit"].startswith("PIN-MOVED") else "slot-fit", r["slot_fit"]))
     if r.get("die_keepout"):
@@ -1631,11 +1637,12 @@ def apply(rows, lanes):
         print("tally_marks: " + _w, file=sys.stderr)
     mcore = mdrc_core_table(rows, lanes)
     for r in rows:
+        unjudged = r.get("plan_unjudged", "")
         rdrc = r.get("record_drc", "")                       # COUNT-AUDIT: set by tally() from the cited record's own drc_truth; the reset below must not drop it
         r.update({c: "" for c in COLS})
         if r["stage1"] != "yes":
             continue
-        r["record_drc"] = rdrc
+        r["record_drc"], r["plan_unjudged"] = rdrc, unjudged
         sha_ = r.get("odb_sha256") or ""
         if (r["die"], r["unit"]) in gates and sha_ not in passed:
             r["no_readback"] = "no die-bay read-back (unit launched without a pre-check; record grandfathered, read-back pending)"

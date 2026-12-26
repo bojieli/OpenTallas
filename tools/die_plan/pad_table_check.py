@@ -17,6 +17,7 @@ import re
 from pathlib import Path
 
 CLASS = "PAD_TABLE_STALE"                  # not R8_*: latency_policy would make it an advisory
+PV_RULE = 2                                # kv_pv_v_pads.RULE_VERSION
 NO_PLAN_STOPS = False                      # COORD's switch: True = a table that names no plan stops the bind like one of another plan
 MARKER = "DO_NOT_COUNT_STALE_PADS.json"
 RECORD = "bind_pad_tables.json"
@@ -85,6 +86,23 @@ def types_of(part, part_types):
     return part_types.get(part) or "?"
 
 
+def pv_rule_faults(js):
+    """PV-V-RULE-2 12-25: a KV PV V table (kind kv_pv_v_landing) of the older rule leaves three of four bank groups 1 or 2 cycles wrong (simulated)"""
+    if js.get("kind") != "kv_pv_v_landing":
+        return []
+    out, r, own = [], js.get("pv_rule") or {}, js.get("own_vport") or {}
+    if not isinstance(r.get("version"), int) or r["version"] < PV_RULE:
+        out.append(f"PV V table of rule version {r.get('version')} (at least {PV_RULE} needed: V words follow the source RTL, not the as-built strip)")
+    if not re.fullmatch(r"[0-9a-f]{64}", str(r.get("netlist_sha256"))) or len(r.get("extra_stages") or {}) != 4:
+        out.append(f"PV V table without the netlist sha256 and the four repeater counts (extra_stages {r.get('extra_stages')})")
+    if (js.get("coverage") or {}).get("complete") is not True:
+        out.append(f"PV V table that does not cover the V words of all 512 banks (coverage {js.get('coverage')})")
+    n = sum(1 for m in js.get("members", []) if m["id"].startswith("INNER:"))
+    if not own.get("parts") or not n or n != own.get("rows"):
+        out.append(f"PV V table without the V words of vports in the banks' own partition (own_vport {own.get('rows')} rows, {n} INNER: entries)")
+    return out
+
+
 def check(rows, tables, part_types, own, plan_sha, parent=None, needed=None):
     """rows: stale entries (write_r8_all); tables: [dict(table, plan_sha256, padded={partition: entries with pad > 0})]; part_types: {partition: type};
     own: the types this bind builds, None = all.  -> dict(stop=[lines], warn=[lines], tables=[..])"""
@@ -93,6 +111,8 @@ def check(rows, tables, part_types, own, plan_sha, parent=None, needed=None):
     ours = lambda t: own is None or t == "?" or t in own      # noqa: E731
     stop, warn, info, other, no_plan = [], [], [], {}, []
     for t in tables:
+        if any(ours(types_of(p, part_types)) for p in t.get("parts") or ()):
+            stop += [f"{CLASS} table {t['table']}: {x}: derive it again (kv_pv_v_pads.py pads)" for x in t.get("faults") or ()]
         sha = t.get("plan_sha256")
         fresh = sha in ok
         info.append(dict(table=t["table"], plan_sha256=sha, for_this_plan=fresh))

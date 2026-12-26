@@ -133,7 +133,7 @@ def _cap_run(monkeypatch, n, clock=None, severity="error"):
     clock = clock or {}
     P = types.SimpleNamespace(types={"T": {"clock": clock, "outline_um": [600, 200]}})
     monkeypatch.setattr(S, "tap_grid", lambda P_, tn: TAPS)
-    monkeypatch.setattr(TP, "sink_sites", lambda P_, tn: [(100.0, 100.0, 1.0)] * n + [(500.0, 100.0, 1.0)] * 10)
+    monkeypatch.setattr(TP, "load_sites", lambda P_, tn: [(100.0, 100.0, 1.0)] * n + [(500.0, 100.0, 1.0)] * 10)
     R = C.Report()
     return R, C.check_tap_sink_cap(P, R, severity=severity)
 
@@ -160,7 +160,7 @@ def test_tap_cap_from_plan_and_density(monkeypatch):
 def test_tap_uncomputable_not_guessed(monkeypatch):
     P = types.SimpleNamespace(types={"T": {"clock": {}}})
     monkeypatch.setattr(S, "tap_grid", lambda P_, tn: TAPS)
-    monkeypatch.setattr(TP, "sink_sites", lambda P_, tn: (_ for _ in ()).throw(ValueError("no sidecar")))
+    monkeypatch.setattr(TP, "load_sites", lambda P_, tn: (_ for _ in ()).throw(ValueError("no sidecar")))
     R = C.Report()
     s = C.check_tap_sink_cap(P, R)
     assert s["uncomputable"] == 1 and s["taps_over"] == 0 and not R.errors()

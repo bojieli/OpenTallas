@@ -272,6 +272,7 @@ def core_obs(t):
 # windows in every instance (12.2a1 type identity).  A window over a planned hard core is NOT opened (the core's
 # OBS stays): that site needs an in-core pushdown island (12.2a1), reported as island_in_core.
 ISLAND_CELL_UM = (1.62, 0.27)     # BUFx24_ASAP7_75t_R footprint (die_clock_mesh BUF_W x ROW_Y)
+ISLAND_BODY_MAX_UM = (2.052, 0.27)  # CKINVDCx20_ASAP7_75t_R, the widest die clock cell (--clock-cell inv*)
 ISLAND_SNAP_UM = 0.5              # die_clock_128.SITE_SNAP_UM: plan site -> placed cell
 ISLAND_MARGIN_UM = 0.25           # pin stack pads (M2 0.019) + OBS spacing, rounded up
 ISLAND_GRID_UM = (0.054, 0.27)    # site width / row height (ASAP7 7.5T)
@@ -1513,6 +1514,10 @@ def clock_site(P):
         import clock_bay_legal
         site.bay = clock_bay_legal.BayNear(P, BAY_MAPS)
     if DME_ACTUAL_MAX_UM is None and not CLOCK_BODY_SITES:
+        # a die clock island (channel with clock_channel true) has rows and supply only inside its rectangle: the whole cell
+        # must lie in it, not just its lower-left corner (in_part's 0.5 um margin let a 2.052-um inverter stick out 1.55 um)
+        isl = {tuple(c["rect_um"]) for c in P.die.get("channels", []) or [] if c.get("rect_um") and c.get("clock_channel") is True}
+        site.parts = [(a, b, c - (ISLAND_BODY_MAX_UM[0] - 0.5), d - max(0.0, ISLAND_BODY_MAX_UM[1] - 0.5)) if (a, b, c, d) in isl else (a, b, c, d) for a, b, c, d in site.parts]
         return site
     w, h = ISLAND_CELL_UM
     site.parts = [(a,b,c-w,d-h) for a,b,c,d in site.parts]
@@ -5672,6 +5677,14 @@ def check_tree_form(P, tree_form, waiver=None):
                      f"OT_TREE_FORM_WAIVER={topo}:{tree_form} (TRIAL only)")
 
 
+def tree_root(nodes):
+    """the root node of a clock tree = its only node without a parent.  A stamped tree may number it freely."""
+    roots = [i for i, nd in nodes.items() if nd["parent"] is None]
+    if len(roots) != 1:
+        raise ValueError(f"clock tree has {len(roots)} roots: {roots[:5]}")
+    return nodes[roots[0]]
+
+
 def clock_kit(P, out, leaf_um, rep_um, full_depth=False, site_legal=False, site_slide=False, regions=None, tree_form="htree",
               tree_opts=None, slice_spine=False, spine_top_leaf_um=50.0, slice_rows=None, tap_pad=None, clock_rc="ndr",
               slice_balance=False, region_dme=False, region_dme_only=None, region_dme_early=None,
@@ -5934,7 +5947,7 @@ def clock_kit(P, out, leaf_um, rep_um, full_depth=False, site_legal=False, site_
            "read_verilog /work/clock/ctree.v", "link_design ctree",
            f"initialize_floorplan -die_area {{0 0 {gen_phys._um(P.W)} {gen_phys._um(P.H)}}} -core_area {{0 0 {gen_phys._um(P.W)} {gen_phys._um(P.H)}}} -site asap7sc7p5t",
            "source /work/clock/make_tracks.tcl"]
-    root = nodes[0]
+    root = tree_root(nodes)
     tcl += clock_port_lines(P, (root["x"], root["y"]), tap_ports)
     require_written_ports(P, tap_ports, NO_VIEW_TAPS_WAIVER, {e["part"] for e in extra}, report_dir=out)      # the parts --extra-taps declared (START stage taps) are skipped, any other unknown part stops
     for inst, x, y in place:
@@ -5956,8 +5969,8 @@ def clock_kit(P, out, leaf_um, rep_um, full_depth=False, site_legal=False, site_
             "puts OT_DONE"]
     (out / "ctree.tcl").write_text("\n".join(tcl) + "\n")
     meta = dict(leaf_um=leaf_um, rep_um=rep_um, **({"full_depth": True} if full_depth else {}),
-                **({"tree_form": tree_form, "spine_dme": nodes[0].get("spine_dme"),
-                    **({"link_feed": nodes[0]["link_feed"]} if "link_feed" in nodes[0] else {})}
+                **({"tree_form": tree_form, "spine_dme": root.get("spine_dme"),
+                    **({"link_feed": root["link_feed"]} if "link_feed" in root else {})}
                    if tree_form != "htree" else {}),
                 **({"region_trees": len({n.get("region_root") for n in nodes.values()} - {None})} if regions else {}), buffer=BUF, clock_cell=clock_cell, **({"edge_alt": True} if EDGE_ALT else {}), wire_r_kohm_um=wire_r, wire_c_ff_um=wire_c,
                 **({"clock_rc": clock_rc} if clock_rc != "ndr" else {}),
@@ -7747,7 +7760,8 @@ def bump_grid(P, io, pitch=None, size=60.0, pads=False):
     Opt-in die.pg.bumps.fields (QC-PG-5): fine-pitch fields replace the base bumps near them; pads=True returns
     (net, x, y, pad_um) so bumps_tcl applies each bump's own pad.  No fields -> output byte-identical."""
     # between-only crossing channels (R16 delta: seam ports declared by partition pair) carry no rect of their own
-    keep = [c["rect_um"] for c in P.die.get("channels", []) if "rect_um" in c] + [w["rect_um"] for w in io]
+    # clock_channel true = free area reserved for die clock cells (islands): M12 / M13 supply runs over it, its power bumps stay
+    keep = [c["rect_um"] for c in P.die.get("channels", []) if "rect_um" in c and c.get("clock_channel") is not True] + [w["rect_um"] for w in io]
     out = []
     cfg = bump_contract(P)
     pitch = cfg["pitch_um"] if pitch is None else pitch

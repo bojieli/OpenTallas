@@ -109,7 +109,7 @@ class SelectedAsbuiltTest(unittest.TestCase):
                 self.assertEqual(result['streamer'],'ot_s81sl_xs4')
                 self.assertEqual(result['streamer_added_capture_edges'],1)
                 self.assertEqual(result['source_sha256']['rtl/xs4.sv'],
-                                 '6c4c06874f47ab0496be2297a890b77ea8466165133eb94ba38b8e243141cefc')
+                                 '6a168490d6634dd09f2ea54dcfcb2e6894e0fde526a3b53bff31e80e2347e75c')
                 self.assertEqual(result['streamer_added_output_edges'],0)
                 for flag in ('OT_S81SL_XS4_NARROW', '+define+OT_S81SL_XS4_NARROW'):
                     with self.subTest(narrow=flag):
@@ -139,7 +139,9 @@ class SelectedAsbuiltTest(unittest.TestCase):
                 for ds, edges in ((['OT_S81SL_XS4_XOUT1'], 1), (['+define+OT_S81SL_XS4_XOUT4'], 4),
                                   (['OT_S81SL_XS4_XOUT2'], None), (['OT_S81SL_XS4_XOUT=4'], None),
                                   (['OT_S81SL_XS4_XOUT1', 'OT_S81SL_XS4_XOUT4'], None),
-                                  (['OT_S81SL_XS4_NARROW', 'OT_S81SL_XS4_XOUT4'], None),
+                                  (['OT_S81SL_XS4_NARROW', 'OT_S81SL_XS4_XOUT2'], 12), (['OT_S81SL_XS4_NARROW', 'OT_S81SL_XS4_XOUT4'], None),
+                                  (['OT_S81SL_XS4_NARROW', 'OT_S81SL_XS4_XOUT1', 'OT_S81SL_XS4_XOUT2'], None),
+                                  (['OT_S81SL_XS4_NARROW', 'OT_S81SL_XS4_RHOP=2', 'OT_S81SL_XS4_XOUT2'], None),
                                   (['OT_S81SL_XS4_RDQ', '-DOT_S81SL_XS4_XOUT1'], None)):
                     with self.subTest(xout=ds):
                         spec['defines'] = ['ACTUAL'] + ds

@@ -19,7 +19,7 @@ import lower_xs as LX  # noqa: E402
 
 ELEM = 'ot_v41_rom_elem_q_qxpq_w10 #(.P(1)) u_e{k} (.clk(c));\n'
 BF = 'dsfd_bf_front_roots #(.P(1)) u_e{k} (.clk(c));\n'
-CLEAN = {k: v for k, v in os.environ.items() if not k.startswith('OT_S81_SELECTED')}
+CLEAN = {k: v for k, v in os.environ.items() if not k.startswith('OT_S81_SELECTED')} | {'OT_S81_SELECTED_DEFINES': 'none'}
 
 
 def _root(td, extra=''):

@@ -132,6 +132,40 @@ def test_vport_rt_wide_flag(monkeypatch):
     assert KB.BOUNDS['VPORT_RT'] == 95
 
 
+def test_vport_dq_flag(monkeypatch):
+    """DIE-KV 12-25: OT_KV_VPORT_DQ=104 with OT_KV_VPORT_RT=150 (sum 255, the slot index limit); default stays 15"""
+    import importlib
+    import pytest
+    monkeypatch.delenv('OT_KV_VPORT_RT', raising=False)
+    monkeypatch.delenv('OT_KV_VPORT_DQ', raising=False)
+    importlib.reload(KB)
+    assert KB.BOUNDS['VPORT_DQ'] == 15
+    try:
+        monkeypatch.setenv('OT_KV_VPORT_RT', '150')
+        monkeypatch.setenv('OT_KV_VPORT_DQ', '104')
+        importlib.reload(KB)
+        assert (KB.BOUNDS['VPORT_DQ'], KB.BOUNDS['VPORT_RT']) == (104, 150)
+        for dq, ok in ((15, True), (16, True), (102, True), (104, True), (105, False)):
+            s = sched()
+            s['vport']['vport_ES_2']['DQ'] = dq
+            img = KB.image_ages(s, dict(ECTL_QK_ISSUE_AGE=91))
+            assert (img['words'] is not None) == ok, (dq, img['error'])
+            if ok:
+                assert img['words'][3 + KB.vport_index('vport_ES_2')] >> 8 == dq
+            else:
+                assert 'VPORT_DQ' in img['error']
+        for rt, dq in (('150', '105'), ('151', '104'), ('150', '14')):
+            monkeypatch.setenv('OT_KV_VPORT_RT', rt)
+            monkeypatch.setenv('OT_KV_VPORT_DQ', dq)
+            with pytest.raises(AssertionError):
+                importlib.reload(KB)
+    finally:
+        monkeypatch.delenv('OT_KV_VPORT_RT', raising=False)
+        monkeypatch.delenv('OT_KV_VPORT_DQ', raising=False)
+        importlib.reload(KB)
+    assert KB.BOUNDS['VPORT_DQ'] == 15
+
+
 def test_wide_boot_fields(monkeypatch):
     """P2/P3 (TOKEN 12-09): OT_KV_BOOT_WIDE=1: D_RL and pair FIRST_INPUT_AGE are 9 bit; default 8 bit"""
     import importlib

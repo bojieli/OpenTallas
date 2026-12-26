@@ -390,18 +390,84 @@ def reader_reset_copies(plan, tn, bus, w, read_chunk=0, dsrep=1, depth=4):
     return ring_reset_copies_reach(w, read_chunk, dsrep, depth)
 
 
+def ring_start_reg_buses(tn, cfg):
+    """START-REG-1 (KV-BRIDGE-PC 12-25): landing_ring_wreg.start_reg_buses = the buses whose forwarded START ends in one
+    falling-edge flop at the pin (ot_meso_wen_ff NEG=1, u_cland_ws_<bus>, clocked by fclk_in_<bus>) IN FRONT of the WREG
+    ring.  The two registers are in series, so the writer starts one more fclk edge later: strap K + 2 (WREG + this one),
+    0 data cycles.  With K + 1 or K + 3 every word is wrong and the ring raises no fault, so the entry and the netlist must
+    agree (clock_landing_verify.ring_start, start_reg_mismatch).  Every listed bus must also be in buses."""
+    sr = cfg.get("start_reg_buses") if cfg else None
+    if sr is None:
+        return frozenset()
+    if (not isinstance(sr, list) or not sr or any(not isinstance(b, str) or not re.fullmatch(r"[A-Za-z_]\w*", b) for b in sr)
+            or len(sr) != len(set(sr))):
+        raise ValueError(f"{tn}: landing_ring_wreg.start_reg_buses must list unique bus names")
+    missing = sorted(set(sr) - set(cfg["buses"]))
+    if missing:
+        raise ValueError(f"{tn}: landing_ring_wreg.start_reg_buses {missing} not in buses (the register sits in front of a WREG ring)")
+    return frozenset(sr)
+
+
+def ring_wreg_subset(cfg, buses):
+    """landing_ring_wreg of one split copy: only its own buses, also in start_reg_buses (dropped when none is left)."""
+    out = {k: list(v) if isinstance(v, list) else v for k, v in cfg.items()} | {"buses": list(buses)}
+    if "start_reg_buses" in out:
+        out["start_reg_buses"] = [b for b in out["start_reg_buses"] if b in out["buses"]]
+        if not out["start_reg_buses"]:
+            del out["start_reg_buses"]
+    return out
+
+
+START_REG_INST = re.compile(r"\bu_cland_ws_(\w+)")      # the whole identifier: a name that is no planned bus is reported as it stands
+
+
+def start_reg_mismatch(plan, tn, text):
+    """START-REG-1 for a BUILT block: its RTL or gate netlist against the plan entry.  -> list of findings (empty = agree)"""
+    t = plan["partition_types"][tn]
+    want = set(ring_start_reg_buses(tn, (t.get("clock") or {}).get("landing_ring_wreg")))
+    have = set(START_REG_INST.findall(text))
+    return ([f"{tn}.{b}: start_reg_buses names it, but the block has no u_cland_ws_{b} (strap K one too high)" for b in sorted(want - have)]
+            + [f"{tn}.{b}: the block has u_cland_ws_{b}, but start_reg_buses does not name it (strap K one short)" for b in sorted(have - want)])
+
+
+RING_INST = re.compile(r"\bot_dp_clk_landing_cas\s*#\(((?:\s*\.\w+\s*\([^()]*\)\s*,?)*)\s*\)\s*\\?u_cland_(\w+)\s*\(")
+
+
+def ring_writer_mismatch(plan, tn, text):
+    """RING-WRITER-STOP (KV-PC-ROWS 12-26): the write stages every SOFT ring of a bound block really has (WREG + FREG + the START
+    register u_cland_ws_<bus>) against ring_write_reg(...)["depth"], the number count_align_bind.strap_ties adds to its strap K.  One
+    off = every word wrong; a LITE ring has no monitor and raises no fault then.  text = the block's bound RTL.  -> findings (empty = agree)"""
+    flops = set(START_REG_INST.findall(text))
+    out = []
+    for par, bus in RING_INST.findall(text):
+        v = dict(re.findall(r"\.(\w+)\s*\(\s*([^()]*?)\s*\)", par))
+        have = int(v.get("WREG", 0)) + int(v.get("FREG", 0)) + (bus in flops)
+        want = (ring_write_reg(plan, tn, bus) or {}).get("depth", 0)
+        if have != want:
+            out.append(f"{tn}.{bus}: the block has {have} write stage(s) (WREG {v.get('WREG', 0)}, FREG {v.get('FREG', 0)}, START register "
+                       f"{int(bus in flops)}), strap K counts {want}: every word would be wrong" + (", without a fault (LITE ring)" if v.get("LITE") == "1" else ""))
+    n, m = len(re.findall(r"\bot_dp_clk_landing_cas\s*(?:#|\\?u_)", re.sub(r"//[^\n]*", "", text))), len(RING_INST.findall(re.sub(r"//[^\n]*", "", text)))
+    if n != m:                                   # never pass over a ring in silence
+        out.append(f"{tn}: {n} landing ring(s) in the block, only {m} readable (parameters or u_cland_<bus> name): their write stages are not checked")
+    return start_reg_mismatch(plan, tn, text) + out
+
+
 def ring_write_reg(plan, tn, bus):
     """WREG-1 (DIE-HEAD-58 TURNB 11-03): {"depth": 1, "dsrep": n} when receiver type tn opts bus into the registered
     ring writer (partition_types[tn].clock.landing_ring_wreg = {"buses": [...], "dsrep": n}; a split copy
     "<base>__<suffix>" reads its base): t_rst_n registered at the face + one write-enable flop per (slot, 64-bit chunk)
     (ot_dp_clk_landing_cas WREG=1) and n read-select copies per chunk (DSREP).  The writer starts one fclk edge later, so
     count_align_bind.strap_ties ties K + 1 (the landing_writer_start W=1 rule); the word stream q is unchanged.
+    "start_reg_buses" adds the falling-edge START flop at the pin: one more K (ring_start_reg_buses).
     None when absent."""
     pt = plan.get("partition_types", {})
     t = pt.get(tn) or pt.get(tn.split("__")[0]) or {}
     cfg = (t.get("clock") or {}).get("landing_ring_wreg")
     if cfg and (not isinstance(cfg, dict) or not isinstance(cfg.get("buses"), list)):
         raise ValueError(f"{tn}: clock.landing_ring_wreg must be {{\"buses\": [...], \"dsrep\": n}}")
+    start_reg = ring_start_reg_buses(tn, cfg)
+    if start_reg:
+        cfg = {k: v for k, v in cfg.items() if k != "start_reg_buses"}
     # A wide ring selected for a face register keeps its stock reach-derived
     # DSREP and write chunk. Explicit WREG settings apply only to listed buses.
     authored_freg_buses = cfg.get("freg_buses") if cfg else None
@@ -461,7 +527,11 @@ def ring_write_reg(plan, tn, bus):
     write_tail = cfg.get("write_tail", False)
     if not isinstance(write_tail, bool):
         raise ValueError(f"{tn}: landing_ring_wreg.write_tail must be a boolean")
-    out = dict(depth=1 + int(freg), dsrep=dsrep, freg=freg)
+    if bus in start_reg and freg:
+        raise ValueError(f"{tn}.{bus}: landing_ring_wreg.start_reg_buses and freg are exclusive (not benched together)")
+    out = dict(depth=1 + int(freg) + int(bus in start_reg), dsrep=dsrep, freg=freg)
+    if bus in start_reg:
+        out["start_reg"] = True      # START-REG-1: strap_ties, strap_k and the emitter all read this one entry
     if cfg.get("reach"):
         out["reach"] = True          # CLAND-RING-LOCALITY default (ring_wreg_reach), not a plan opt-in
     if write_chunk != 64:
@@ -2184,8 +2254,28 @@ class Landings:
             raise LandingErrors(errs)
         return out
 
+    def _expose_planned_tap(self, tn, key, name, port, extra):
+        """A forwarded clock leaves on a tap the bound leaf module does not have as a port yet.  The logical leaf may have one
+        clock while its physical wrapper has several planned tap inputs.  Expose ONLY a tap already in that physical interface,
+        used by an actual clock export.  Do not remap any data or leaf clock.  True = the port is (now) an input of tn."""
+        contract = self.types[key].get("clock", {}).get("landing_contract", {})
+        if contract.get("forwarded_clock_only_inputs") is not True:
+            self._collect_err(tn, None, None, None, LandingError(f"{tn}: {name} contract source_clock_port {port} is not an input port of the type"))   # BIND-ALL-ERRORS: type-level, collect
+        import schema
+        if not hasattr(self, "_physical_clock_plan"):
+            self._physical_clock_plan = schema.Plan(self.plan, getattr(self, "plan_path", None))
+        if port not in {n for n, _x, _y in schema.tap_grid(self._physical_clock_plan, key)}:
+            self._collect_err(tn, None, None, None, LandingError(f"{tn}: forwarded clock source {port} is not a planned physical tap input"))   # BIND-ALL-ERRORS: type-level, collect
+            return False
+        needed = self.forwarded_clock_only_inputs.setdefault(tn, [])
+        if port not in needed:
+            needed.append(port)
+            extra.append(f"    input wire {port}  /* planned physical tap: forwarded-clock export only */")
+        return contract.get("forwarded_clock_only_inputs") is True
+
     def _street_rtl(self, tn, text, key):
-        """STREET-LEG: the landing pins of a street.  Per lane the start runs through one ot_dp_landing_relay per data station, each on
+        """STREET-LEG: the landing pins of a street.  Per lane the start runs through one ot_dp_landing_relay per data station (START-STATIONS: the
+        slot's start_stations, a part of them; count_align_bind.street_legs), each on
         the local reset of the tap nearest to that station; the clock beside the output is the street's own (the data leaves on it).
         The arriving forwarded clock has no load: the leg is captured on the street's clock, there is no ring."""
         marker = "\n);\n"
@@ -2208,8 +2298,8 @@ class Landings:
                 continue
             clk = src.get(f"fclk_out_{o}", "clk")
             if clk != "clk" and not re.search(r"\binput\s+(?:wire\s+)?" + re.escape(clk) + r"\b", head):
-                self._collect_err(tn, o, None, None, LandingError(f"{tn}: forwarded clock source {clk} of {o} is not an input of the street"))
-                continue
+                if not self._expose_planned_tap(tn, key, f"fclk_out_{o}", clk, extra):   # STREET-FWD-TAP 12-25: as for every other type
+                    continue
             extra += [f"    input wire fclk_in_{i}  /* street leg: no load, the data is captured on the street clock */",
                       f"    input wire cland_fstart_in_{i}", f"    output wire fclk_out_{o}", f"    output wire cland_fstart_out_{o}"]
             logic.append(f"    assign fclk_out_{o} = {clk};")
@@ -2375,23 +2465,7 @@ class Landings:
         def _exp(name):
             s_ = exp_src.get(name, "clk")
             if s_ != "clk" and not re.search(r"\binput\s+(?:wire\s+)?" + re.escape(s_) + r"\b", head):
-                contract = self.types[key].get("clock", {}).get("landing_contract", {})
-                if contract.get("forwarded_clock_only_inputs") is not True:
-                    self._collect_err(tn, None, None, None, LandingError(f"{tn}: {name} contract source_clock_port {s_} is not an input port of the type"))   # BIND-ALL-ERRORS: type-level, collect
-                # The logical leaf may have one clock while its physical
-                # wrapper has several planned tap inputs. Expose ONLY a tap
-                # already in that physical interface, used by an actual clock
-                # export. Do not remap any data or leaf clock.
-                import schema
-                if not hasattr(self, "_physical_clock_plan"):
-                    self._physical_clock_plan = schema.Plan(self.plan, getattr(self, "plan_path", None))
-                planned = {n for n, _x, _y in schema.tap_grid(self._physical_clock_plan, key)}
-                if s_ not in planned:
-                    self._collect_err(tn, None, None, None, LandingError(f"{tn}: forwarded clock source {s_} is not a planned physical tap input"))   # BIND-ALL-ERRORS: type-level, collect
-                needed = self.forwarded_clock_only_inputs.setdefault(tn, [])
-                if s_ not in needed:
-                    needed.append(s_)
-                    extra.append(f"    input wire {s_}  /* planned physical tap: forwarded-clock export only */")
+                self._expose_planned_tap(tn, key, name, s_, extra)
             return s_
         for b in mask["outputs"]:
             extra.append(f"    output wire fclk_out_{b}")
@@ -2623,6 +2697,17 @@ class Landings:
                         self._collect_err(tn, b, None, None, LandingError(f"{tn}.{b}: landing_ring_wreg needs the count-aligned strap form"))   # BIND-ALL-ERRORS: collect, next item
                         continue
                     ring_mod = ring_mod[:-1] + f", .WREG(1), .DSREP({wreg['dsrep']})" + (f", .WRITE_CHUNK({wreg.get('write_chunk', 64)})" if wreg.get("write_chunk", 64) != 64 or (hard is not None and "WRITE_CHUNK" in hard) else "") + (", .WRITE_TAIL(1)" if wreg.get("write_tail") else "") + (f", .READ_CHUNK({wreg['read_chunk']})" if wreg.get("read_chunk") or (hard is not None and "READ_CHUNK" in hard) else "") + (", .FREG(1))" if wreg["freg"] else ")")
+                    if wreg.get("start_reg"):        # START-REG-1: falling-edge START flop in front of the ring
+                        pin = f".t_rst_n(cland_fstart_in_{b})"
+                        if hard is not None or ".WFALL(1)" not in ring_mod or pin not in ring_rst:
+                            self._collect_err(tn, b, None, None, LandingError(f"{tn}.{b}: landing_ring_wreg.start_reg_buses needs a soft ring "
+                                               f"with the falling-edge writer (WFALL) fed from cland_fstart_in_{b}"))
+                            continue
+                        logic += [f"    wire cland_ws_{b};",
+                                  f"    (* keep = \"true\" *) ot_meso_wen_ff #(.NEG(1)) u_cland_ws_{b} (.clk(fclk_in_{b}), "
+                                  f".d(cland_fstart_in_{b}), .q(cland_ws_{b}));"]
+                        ring_rst = ring_rst.replace(pin, f".t_rst_n(cland_ws_{b})")
+                        self.reset_placements[tn][b].update(ring_start_reg=1, ring_start_reg_added_data_cycles=0)
                     if wen_local and hard is None:   # a signed hard child keeps its own parameters
                         ring_mod = ring_mod[:-1] + ", .WEN_LOCAL(1))"
                         self.reset_placements[tn][b].update(ring_wen_local=1, ring_wen_local_added_cycles=0)
@@ -2891,7 +2976,15 @@ class Landings:
         lines[-1] = code.rstrip() + "," + ((" //" + comment) if sep else "")
         head = "\n".join(lines) + "\n" + ",\n".join(extra)
         self.emitted_types.add(tn)
-        emitted = head + marker + "\n".join(logic) + "\n" + body
+        logic_text = "\n".join(logic)
+
+        def landed_ok(m):   # gen_rtl.wrapper landed:<bus>: true only while the bus's own ring is ready and fault-free
+            b = m.group(1)
+            if not re.search(rf"\.ready\((?:landing_ready_{b}|landing_ready_raw_{b})\)", logic_text):
+                raise LandingError(f"{tn}.{b}: landed:{b} is bound, but the bus has no landing ring here")
+            return f"    wire landed_ok_{b} = landing_ready_{b} && !landing_fault_{b};"
+        body = re.sub(r"^    wire landed_ok_(\w+) = 1'b1;$", landed_ok, body, flags=re.M)
+        emitted = head + marker + logic_text + "\n" + body
         return self._regional_origin_source(tn, key, emitted)
 
     def _regional_origin_source(self, tn, key, text):

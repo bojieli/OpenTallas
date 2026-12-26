@@ -1,0 +1,157 @@
+import json
+import sys
+from pathlib import Path
+from types import SimpleNamespace as NS
+
+import pytest
+
+TREE = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(TREE / "tools/die_plan"))
+import kv_base_check as K  # noqa: E402
+
+MOD = dict(module="m", file="rtl/m.sv", sha256="a" * 64)
+OLD = dict(MOD, sha256="b" * 64)
+
+
+def ref(mod=MOD, payload="p"):
+    return dict(payload_sha256=payload, rtl_sources=[dict(mod, kind="module")])
+
+
+@pytest.fixture
+def tree(tmp_path, monkeypatch):
+    """a tree with the real boot image and constants tools and a declared base"""
+    for f in ("tools/qwen_kv_die", "tools/die_plan"):
+        (tmp_path / f).parent.mkdir(parents=True, exist_ok=True)
+        (tmp_path / f).symlink_to(TREE / f)
+    t = tmp_path / K.TABLE
+    t.parent.mkdir(parents=True)
+    t.write_text(json.dumps(dict(
+        base=dict(receipt="n30base", vport_bounds=dict(DQ=104, RT=150)),
+        references=dict(n30base=dict(payload_sha256="p", modules=[MOD]), main1225=dict(payload_sha256="p", modules=[OLD])))))
+    monkeypatch.setenv("OT_KV_VPORT_DQ", "104")
+    monkeypatch.setenv("OT_KV_VPORT_RT", "150")
+    return tmp_path
+
+
+def binder(tree, params=None, ab=None, types=None):
+    c = NS(path="u/vp", module=K.VPORT, params=dict(DQ="104", RT="150") if params is None else params)
+    return NS(base=str(tree), ab=ab or {}, plan=dict(partition_types=types or {}), F=NS(cells=[c]))
+
+
+def test_matching_base_passes(tree):
+    assert K.bind_errors(ref(), binder(tree)) == [] == K.port_errors(binder(tree))
+    assert K.main([str(tree)]) == 0
+
+
+def test_a_tree_without_a_base_is_left_alone(tree):
+    t = tree / K.TABLE
+    d = json.loads(t.read_text())
+    del d["base"]
+    t.write_text(json.dumps(d))
+    assert K.bind_errors(ref(OLD), binder(tree, params={})) == [] == K.port_errors(binder(tree, params={}))
+    assert K.record(tree) is None
+
+
+def test_mains_receipt_is_refused(tree):
+    errs = K.bind_errors(ref(OLD), binder(tree))
+    assert len(errs) == 1 and "not receipt n30base" in errs[0]
+
+
+@pytest.mark.parametrize("name", [K.ELASTIC, "-D" + K.ELASTIC, "-D" + K.ELASTIC + "=1"])
+@pytest.mark.parametrize("where", ["defines", "lib_defines", "type"])
+def test_elastic_is_refused(tree, where, name):
+    kw = dict(types={"kv3_pv_v12": dict(verilog_defines=["A", name])}) if where == "type" else dict(ab={where: [name]})
+    errs = K.bind_errors(ref(), binder(tree, **kw))
+    assert len(errs) == 1 and K.ELASTIC in errs[0]
+
+
+@pytest.mark.parametrize("params,word", [(dict(DQ="103", RT="150"), "DQ is 103"), (dict(RT="150"), "DQ is RTL default"),
+                                         (dict(DQ="104", RT="149"), "RT is 149")])
+def test_wrong_bound_in_the_netlist(tree, params, word):
+    errs = K.port_errors(binder(tree, params))
+    assert len(errs) == 1 and word in errs[0] and "u/vp" in errs[0]
+    assert K.bind_errors(ref(), binder(tree, params)) == []          # while the lanes are packed nothing has raised them yet
+
+
+@pytest.mark.parametrize("var,val", [("OT_KV_VPORT_DQ", "103"), ("OT_KV_VPORT_DQ", None), ("OT_KV_VPORT_RT", "149")])
+def test_wrong_bound_in_environment_and_tools(tree, monkeypatch, var, val):
+    monkeypatch.setenv(var, val) if val else monkeypatch.delenv(var)
+    errs = K.bind_errors(ref(), binder(tree))
+    assert len(errs) == 3 and {"environment", "boot image", "constants"} == {w for e in errs for w in ("environment", "boot image", "constants") if w in e}
+    assert K.main([str(tree)]) == 1
+
+
+def test_no_vport_in_the_netlist(tree):
+    b = binder(tree)
+    b.F.cells = []
+    assert any("no " + K.VPORT in e for e in K.port_errors(b))
+
+
+@pytest.mark.parametrize("dq,rt,bad", [(104, 150, 0), (105, 150, 1), (104, 151, 1), (-1, 150, 1)])
+def test_constants_values(dq, rt, bad):
+    for doc in ({"VPORT_DQ": {"value": {"a": dq, "b": 0}}, "VPORT_RT": {"value": {"a": rt}}},
+                [{"name": "VPORT_DQ", "value": {"a": dq}}, {"name": "VPORT_RT", "value": [rt]}]):
+        assert len(K.constants_errors(doc, dict(DQ=104, RT=150))) == bad
+    assert len(K.constants_errors({}, dict(DQ=104, RT=150))) == 2
+
+
+def test_the_source_guard_calls_it():
+    """the check is only a stop if the bind's guard runs it"""
+    src = (TREE / "tools/die_plan/split_source_guard.py").read_text()
+    assert "KBC.bind_errors(reference, b)" in src
+
+
+HOOK = "physical/die_plan/qwen_kvsys/bind/kvbind1025/regen_agebounds_2144.py"
+
+
+def after_the_hook(monkeypatch, tree, keep=()):
+    """Binder.regen_params itself with the real hook on 16 ports as the as-built netlist writes them (DQ 15, RT 31), then the check"""
+    import bind
+    ctl = NS(path="u/ctl", module="ot_qwen_tp8_pv_wide_ctl_tbf", ytype="c", params=dict(FIRST_INPUT_AGE="1"))
+    cells = [NS(path=f"u/vp{i}", module=K.VPORT, ytype="v", params=dict(DQ="15", RT="31")) for i in range(16)]
+    wrap = tree / "hook.py"
+    wrap.write_text(f"""import importlib.util as u
+s = u.spec_from_file_location("agebounds", {str(TREE / HOOK)!r}); m = u.module_from_spec(s); s.loader.exec_module(m)
+def regen(ctx):
+    r = m.regen(ctx)
+    for p in {list(keep)!r}:
+        r["params"].pop(p)
+    return r
+""")
+    monkeypatch.setattr(bind.Binder, "_hook_tree_receipt", lambda self, f: None)
+    b = object.__new__(bind.Binder)
+    b.ab, b.plan, b.base, b.errors, b.param_defaults = dict(param_regen=dict(file=str(wrap))), {}, str(tree), [], {}
+    b.F = NS(cells=[ctl, *cells])
+    b.plan_leaf_params = lambda: ({}, {})
+    b.cell_index = lambda: {c.path: i for i, c in enumerate(b.F.cells)}
+    before = K.port_errors(b)
+    assert len(before) == 32 and K.bind_errors(ref(), b) == []       # both bounds of all 16 ports, and no stop at the early place
+    b.regen_params()
+    assert b.errors == []
+    return K.port_errors(b)
+
+
+def test_the_real_hook_raises_the_ports_and_the_check_passes(tree, monkeypatch):
+    assert after_the_hook(monkeypatch, tree) == []
+
+
+def test_ports_the_hook_leaves_behind_stop(tree, monkeypatch):
+    errs = after_the_hook(monkeypatch, tree, keep=[f"u/vp{i}" for i in range(16)])
+    assert len(errs) == 32 and "DQ is 15 in u/vp0, the base says 104" in errs[0]
+
+
+def test_one_port_left_behind_stops(tree, monkeypatch):
+    errs = after_the_hook(monkeypatch, tree, keep=["u/vp7"])
+    assert len(errs) == 2 and all("in u/vp7," in e for e in errs)
+
+
+def test_the_bind_asks_after_the_hook_and_the_error_blocks():
+    import inspect
+
+    import bind
+    src = inspect.getsource(bind.cmd_bind)
+    a, b, c = (src.index(x) for x in ("B.regen_params()", "B.errors.extend(kv_base_check.port_errors(B))", "B.check_types()"))
+    assert a < b < c and src.count("kv_base_check.port_errors") == 1
+    errs = bind.AdvisoryErrors(K.bounds_errors(dict(DQ=104, RT=150), {"u/vp": dict(DQ=15, RT=31)}))
+    assert len(errs) == 2 and errs.advisories == []
+    assert "vport_limits.bind_check(B" in src and src.index("vport_limits.bind_check(B") > b      # the landed lanes against the same values

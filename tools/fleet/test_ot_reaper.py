@@ -1,4 +1,5 @@
 """ot-reaper GATE / UMBRELLA / HOSTS passes and the ot-run low-disk reaper trigger (ROOT-2130 2026-10-18, FLEET-DISK)."""
+import hashlib
 import importlib.machinery
 import importlib.util
 import json
@@ -53,10 +54,22 @@ def guard_home(td, protected="/srv/none/claude/KIT/plan.json\n", live="/srv/none
     return h
 
 
+def keep_src(home, body=b"a counted database", age_s=0, src=None):
+    """keep_dbs.py as the hub sends it, but reading a list in this test's home: one counted database (its content is `body`)"""
+    d = Path(home) / ".local/state/ot-delete-guard"
+    d.mkdir(parents=True, exist_ok=True)
+    (d / "keep_dbs.tsv").write_text("# keep-dbs v1 written %d rows 1\nkeep\t%s\t%d\tunit_of_the_list\n# end\n"
+                                    % (time.time() - age_s, hashlib.sha256(body).hexdigest(), len(body)))
+    return (R.keep_src() if src is None else src).replace('if __name__ == "__main__"', "if 0") + "".join(
+        "\n%s = %r" % (k, str(d / n)) for k, n in (("LOCAL", "keep_dbs.tsv"), ("SEEN", "keep_dbs.seen"), ("CACHE", "keep_sha_cache.json"))) + "\n"
+
+
 def host_run(home=None, **kw):
     home = home or guard_home(tempfile.mkdtemp(prefix="reaper-home-"))
     arg = dict(refs=[], dry=False, quiet_min=20, jobs={}, roots=[], hand_idle_h=48, hand=[], gate_roots=[],
                gate_idle_h=12, mentions="", umbrella_gb=0)
+    if "keep_src" not in kw:
+        arg["keep_src"] = keep_src(home)
     arg.update(kw)
     r = subprocess.run([sys.executable, "-c", R.HOST_PY], input=json.dumps(arg), capture_output=True, text=True, env=dict(os.environ, HOME=str(home)))
     assert r.returncode == 0, r.stderr
@@ -223,7 +236,7 @@ class InputGuard(unittest.TestCase):
                 mk(root / n / "x.bin")
             age(root, 72)
             arg = dict(refs=[], dry=False, quiet_min=20, jobs={}, roots=[], hand_idle_h=48, hand=[(str(root), R.HAND_NEVER)], gate_roots=[],
-                       gate_idle_h=12, mentions="", umbrella_gb=0)
+                       gate_idle_h=12, mentions="", umbrella_gb=0, keep_src=keep_src(Path(td) / "home"))
             pr = subprocess.Popen([sys.executable, "-c", R.HOST_PY], stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True,
                                   env=dict(os.environ, HOME=str(guard_home(td))))
             pr.stdout.close()                          # the ssh client is gone before the run writes anything
@@ -349,7 +362,7 @@ class FailClosed(unittest.TestCase):
 
     def _ns(self, home, **inputs):
         code = R.HOST_PY.split("tot = 0\n", 1)[0].replace("A = json.loads(sys.stdin.read())", "A = ARG")
-        ns = dict(ARG=dict(dry=True, quiet_min=20, inputs=list(inputs.get("inputs", []))))
+        ns = dict(ARG=dict(dry=True, quiet_min=20, inputs=list(inputs.get("inputs", [])), keep_src=keep_src(home)))
         with patch.dict(os.environ, {"HOME": str(home)}):
             exec(code, ns)
         return ns
@@ -443,3 +456,59 @@ class UmbrellaWorktree(unittest.TestCase):
             self.assertTrue((umb / "wt" / ".git").exists(), out)
             self.assertIn("HELD not deleted: " + str(umb / "wt"), out)
             self.assertFalse((umb / "wt2").exists(), out)              # the other clean worktree is removed as before
+
+
+class KeepList(unittest.TestCase):
+    """no deletion of the reaper takes a database of COUNT's keep list (the check of ot-delete, sent along by the hub)"""
+    BODY = b"a counted database"
+
+    def _run(self, td, put, **kw):
+        root = Path(td) / "claude"
+        put(root / "idle"); mk(root / "other" / "x.bin", 1 << 20)
+        age(root, 72)
+        h = guard_home(td)
+        return root, host_run(home=h, hand=[(str(root), R.HAND_NEVER)], keep_src=keep_src(h, **kw))
+
+    def test_folder_with_a_counted_database_stays(self):
+        import gzip
+        for name, data in (("6_final.odb", self.BODY), ("a/b/c/renamed.bin", self.BODY), ("d/x.odb.gz", gzip.compress(self.BODY))):
+            with self.subTest(name), tempfile.TemporaryDirectory() as td:
+                def put(d):
+                    f = d / name; f.parent.mkdir(parents=True); f.write_bytes(data)
+                root, out = self._run(td, put)
+                self.assertTrue((root / "idle" / name).exists(), out)
+                self.assertIn("unit_of_the_list", out)
+                self.assertFalse((root / "other").exists(), out)       # the rest is reaped as before
+
+    def test_single_file_deletions_ask_too(self):
+        with tempfile.TemporaryDirectory() as td:
+            g = Path(td) / "ref_gate"; body = b"x" * 30_000_000
+            for n, b in (("counted", body), ("free", b"y" * 30_000_000)):
+                (g / "kit" / n).mkdir(parents=True); (g / "kit" / n / "6_final.odb").write_bytes(b)
+            mk(g / "kit/gate.log"); age(g, 72)
+            h = guard_home(td)
+            out = host_run(home=h, gate_roots=[str(g)], keep_src=keep_src(h, body=body))
+            self.assertTrue((g / "kit/counted/6_final.odb").exists(), out)
+            self.assertFalse((g / "kit/free/6_final.odb").exists(), out)
+
+    def test_no_usable_check_deletes_nothing(self):
+        put = lambda d: mk(d / "x.odb", 1000)
+        for why, kw in (("old", dict(age_s=2 * 3600)), ("source missing", dict(src="")), ("source broken", dict(src="def refusal(:")),
+                        ("check raises", dict(src="def refusal(p): raise OSError('disk')"))):
+            with self.subTest(why), tempfile.TemporaryDirectory() as td:
+                root, out = self._run(td, put, **kw)
+                self.assertTrue((root / "idle" / "x.odb").exists(), out)
+        with tempfile.TemporaryDirectory() as td:                          # a hub that sends no check at all
+            root = Path(td) / "claude"; put(root / "idle"); age(root, 72)
+            host_run(home=guard_home(td), hand=[(str(root), R.HAND_NEVER)], keep_src=None)
+            self.assertTrue((root / "idle" / "x.odb").exists())
+
+    def test_both_ways_to_the_hosts_send_the_check(self):
+        import ast
+        calls = [n for n in ast.walk(ast.parse((HERE / "ot-reaper.py").read_text())) if isinstance(n, ast.Call) and getattr(n.func, "id", "") == "dict"
+                 and {"dry", "quiet_min"} <= {k.arg for k in n.keywords}]
+        self.assertEqual(len(calls), 2)
+        for c in calls:
+            v = next(k.value for k in c.keywords if k.arg == "keep_src")
+            self.assertEqual(ast.unparse(v), "keep_src()")
+        self.assertIn("def refusal(", R.keep_src())

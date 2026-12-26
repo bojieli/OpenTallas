@@ -71,11 +71,12 @@ ME = "MERGE-QUEUE"
 SKIP_DIRS = {".git", "__pycache__", ".pytest_cache"}
 # FLEET-OPS-R 11-17 (COORD URGENT: the hub scratch disk hit 0 bytes, 278 snapshots of ~435 MB each, rt/current stuck because the sync could not write):
 # a sync writes nothing under RT when its disk has less than OT_RT_MIN_FREE_GB (default 100) free, a host copy needs OT_RT_HOST_MIN_FREE_GB (50, the
-# ot-run scratch floor), and after a good sync only the newest OT_RT_KEEP (10) snapshots stay: current, the previous one, a snapshot a process or a
-# coord json / crontab names, and the newest N.  OT_RT_KEEP=0 turns pruning off.
+# ot-run scratch floor), and after a good sync with OT_RT_KEEP=N set only the newest N snapshots stay: current, the previous one, a snapshot a process or a
+# coord json / crontab names, and the newest N.  Default 0: nothing is pruned.
 MIN_FREE_GB = float(os.environ.get("OT_RT_MIN_FREE_GB", "100"))
 HOST_MIN_FREE_GB = float(os.environ.get("OT_RT_HOST_MIN_FREE_GB", "50"))
-KEEP = int(os.environ.get("OT_RT_KEEP", "10"))
+# DELETION STOP 12-25 (COORD): a switch removed six old versions on epyc8 / epyc10 that no approved list named.  Off unless OT_RT_KEEP is set by hand; an approved-list rule replaces this.
+KEEP = int(os.environ.get("OT_RT_KEEP", "0"))
 RT_MIN_AGE_S = float(os.environ.get("OT_RT_MIN_AGE_H", "48")) * 3600     # R37-1210: no snapshot younger than this is ever pruned
 
 

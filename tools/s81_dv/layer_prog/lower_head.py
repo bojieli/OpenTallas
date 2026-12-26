@@ -146,7 +146,8 @@ def lower(die, op, ctx):
             plan[s] = dict(sid=sid, go=go, last_partial=go[-1] + D.BEAT['go_to_partial_normr'] + D.XFIN['dl'] +
                            D.XFIN['collector'])
     # plan-only egress edges (the composed 16-slice snake is not benched on the die): rstd after the LAST slice partial
-    rstd = max(p['last_partial'] for p in plan.values()) + D.XFIN['last_partial_to_rstd'] if plan else 0
+    rstd = max(p['last_partial'] for p in plan.values()) + D.XFIN['last_partial_to_rstd'] + \
+        D.xfin_added(getattr(die, 'timing_contract', None))[0] if plan else 0
     for s, p in plan.items():
         tier, col = s[-1], int(s[4])
         for k in range(5):

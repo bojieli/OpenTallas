@@ -14,6 +14,8 @@ usage: fleet_live_sync.py [--hosts a,b] [--kit-wave FILE] [--state DIR] [--no-pu
 import argparse, concurrent.futures as cf, fcntl, inspect, json, os, subprocess, sys, time
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import approved_list as AL
+import keep_dbs as KD
 import ot_input_holder as H
 from ot_delete_guard import HOST_ALIAS, cmd_targets
 
@@ -191,19 +193,48 @@ def merge(host_dir, now=None):
     return head + "\n".join(sorted(paths)) + "\n", ages
 
 
-def push(h, files):
-    """files [(local, remote-under-home)] -> True when all landed (rsync writes a temp file and renames it: readers never see half a list)"""
-    ok = True
-    for src, dst in files:
-        if h == HUB:
-            cmd = ["rsync", "-a", src, os.path.expanduser("~/" + dst)]
-            os.makedirs(os.path.dirname(os.path.expanduser("~/" + dst)), exist_ok=True)
+def push_groups(files):
+    """[(local, remote)] -> [[(local, remote)]], one login each: neighbours with the same local and remote folder and unchanged names go together (FLEET 12-26: 265
+    approved lists at 2.5 s a login held every approved deletion for 11 minutes per host).  A table.tsv always goes alone and after its lists: it names them."""
+    out, last, tables = [], None, [f for f in files if os.path.basename(f[0]) == "table.tsv"]
+    for f in files:
+        if f in tables:
+            continue
+        key = (os.path.dirname(f[0]), os.path.dirname(f[1])) if os.path.basename(f[0]) == os.path.basename(f[1]) and "\n" not in f[0] else None
+        if key and key == last:
+            out[-1].append(f)
         else:
-            cmd = ["rsync", "-a", "--rsync-path", "mkdir -p ~/%s && rsync" % os.path.dirname(dst), "-e", " ".join(SSH), src, "%s:%s" % (h, dst)]
-        try:
-            ok = subprocess.run(cmd, capture_output=True, text=True, timeout=PUSH_TIMEOUT_S).returncode == 0 and ok
-        except Exception:  # noqa: BLE001
+            out.append([f])
+        last = key
+    return out + [[f] for f in tables]
+
+
+def push(h, files):
+    """files [(local, remote-under-home)] -> True when all landed (rsync writes a temp file and renames it: readers never see half a list).
+    A table.tsv stays back when a list of its folder did not land: the host keeps its old table, which names only lists it has"""
+    ok, bad = True, set()
+    for g in push_groups(files):
+        (src, dst), rdir = g[0], os.path.dirname(g[0][1])
+        if os.path.basename(src) == "table.tsv" and rdir in bad:
             ok = False
+            continue
+        many, inp = len(g) > 1, None
+        opts = ["rsync", "-a"] + (["--files-from=-"] if many else [])        # exactly the named files, never a folder: no *.tmp, no older list
+        if many:
+            inp = "".join(os.path.basename(a) + "\n" for a, _b in g)
+            src, dst = os.path.dirname(src) + "/", rdir + "/"
+        if h == HUB:
+            cmd = opts + [src, os.path.expanduser("~/" + dst)]
+            os.makedirs(os.path.expanduser("~/" + rdir), exist_ok=True)
+        else:
+            cmd = opts + ["--rsync-path", "mkdir -p ~/%s && rsync" % rdir, "-e", " ".join(SSH), src, "%s:%s" % (h, dst)]
+        try:
+            good = subprocess.run(cmd, capture_output=True, text=True, timeout=PUSH_TIMEOUT_S, input=inp).returncode == 0
+        except Exception:  # noqa: BLE001
+            good = False
+        if not good:
+            ok = False
+            bad.add(rdir)
     return ok
 
 
@@ -246,13 +277,32 @@ def main(argv=None):
     except Exception as e:  # noqa: BLE001
         want = None
         print("holder list not rebuilt: %s" % e, file=sys.stderr)
+    try:                                              # KEEP-DBS 12-25: COUNT's keep list and releases; not rebuilt -> the hosts' copy ages and the guard refuses
+        text_ = KD.build()
+        kl = os.path.join(a.state, "keep_dbs.tsv")
+        open(kl + ".tmp", "w").write(text_)
+        os.replace(kl + ".tmp", kl)
+        files.append((kl, ".local/state/ot-delete-guard/keep_dbs.tsv"))
+        keep_rows = text_.count("\nkeep\t")
+    except (OSError, ValueError) as e:
+        keep_rows = None
+        print("keep list not rebuilt: %s" % e, file=sys.stderr)
+    try:                                              # APPROVED-LIST 12-25: not rebuilt -> the hosts' copy ages and approves nothing
+        ad = os.path.join(a.state, "approved"); os.makedirs(ad, exist_ok=True)
+        for name, text_ in AL.build():
+            with open(os.path.join(ad, name + ".tmp"), "w") as f:
+                f.write(text_)
+            os.replace(os.path.join(ad, name + ".tmp"), os.path.join(ad, name))
+            files.append((os.path.join(ad, name), ".local/state/ot-delete-guard/approved/" + name))
+    except (OSError, ValueError) as e:
+        print("approved lists not rebuilt: %s" % e, file=sys.stderr)
     pushed, pulled = {}, {}
     if not a.no_push:
         with cf.ThreadPoolExecutor(len(hosts) or 1) as ex:
             pushed = dict(zip(hosts, ex.map(lambda h: push(h, files), hosts)))
             pulled = dict(zip(hosts, ex.map(pull_liveness, hosts)))
     s = {"t": int(time.time()), "answered": sorted(h for h, v in got.items() if v), "silent": sorted(h for h, v in got.items() if not v), "ages_s": ages,
-         "paths": text.count("\n") - 2, "holder_paths": None if want is None else len(want),
+         "paths": text.count("\n") - 2, "holder_paths": None if want is None else len(want), "keep_rows": keep_rows,
          "push_failed": sorted(h for h, v in pushed.items() if not v), "liveness_pull_failed": sorted(h for h, v in pulled.items() if not v)}
     with open(os.path.join(a.state, "sync.jsonl"), "a") as f:
         f.write(json.dumps(s) + "\n")

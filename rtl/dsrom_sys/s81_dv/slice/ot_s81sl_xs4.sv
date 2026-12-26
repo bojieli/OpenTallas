@@ -1524,10 +1524,11 @@ module ot_s81sl_xs4 #(parameter INSTANCE = "") (
         always @(posedge clk) begin
             for (k = 0; k < 4; k = k + 1) for (j = 0; j < 8; j = j + 1) for (a = 0; a < 3; a = a + 1)
                 sr[24 * k + 3 * j + a] <= scd[6 * k + 3 * (j / 4) + a];
-            for (k = 0; k < 4; k = k + 1) for (j = 0; j < 8; j = j + 1) for (i = 0; i < 32; i = i + 1)
-                ac[256 * k + 32 * j + i] <= nacc[gm][256 * k + 32 * j + i] |
-                    (sr[24 * k + 3 * j + 0] & lh[0][32 * j + i]) | (sr[24 * k + 3 * j + 1] & lh[1][32 * j + i]) |
-                    (sr[24 * k + 3 * j + 2] & lh[2][32 * j + i]);
+            // 32-b slices, not single bits: same logic, 32 assignments per node (yosys elaboration time)
+            for (k = 0; k < 4; k = k + 1) for (j = 0; j < 8; j = j + 1)
+                ac[256 * k + 32 * j +: 32] <= nacc[gm][256 * k + 32 * j +: 32] |
+                    ({32{sr[24 * k + 3 * j + 0]}} & lh[0][32 * j +: 32]) | ({32{sr[24 * k + 3 * j + 1]}} & lh[1][32 * j +: 32]) |
+                    ({32{sr[24 * k + 3 * j + 2]}} & lh[2][32 * j +: 32]);
         end
         assign nacc[gm + 1] = ac;
     end endgenerate
@@ -1581,10 +1582,11 @@ module ot_s81sl_xs4 #(parameter INSTANCE = "") (
     reg [255:0] hq0, hq1; reg [9:0] he0_e, he1_e; reg [1023:0] bt_d; wire [9:0] he0, he1;
     integer j3, i3, a3, b3; reg acc0, acc1;
     always @(posedge clk) begin
-        for (i3 = 0; i3 < 256; i3 = i3 + 1) begin
-            hq0[i3] <= nacc[8][i3] & nfq[i3 / 32]; hq1[i3] <= nacc[8][256 + i3] & nfq[8 + i3 / 32];
+        for (i3 = 0; i3 < 8; i3 = i3 + 1) begin
+            hq0[32 * i3 +: 32] <= nacc[8][32 * i3 +: 32] & {32{nfq[i3]}};
+            hq1[32 * i3 +: 32] <= nacc[8][256 + 32 * i3 +: 32] & {32{nfq[8 + i3]}};
         end
-        for (i3 = 0; i3 < 1024; i3 = i3 + 1) bt_d[i3] <= nacc[8][i3] & nfb[i3 / 32];
+        for (i3 = 0; i3 < 32; i3 = i3 + 1) bt_d[32 * i3 +: 32] <= nacc[8][32 * i3 +: 32] & {32{nfb[i3]}};
         for (i3 = 0; i3 < 10; i3 = i3 + 1) begin
             acc0 = 1'b0; acc1 = 1'b0;
             for (a3 = 0; a3 < 3; a3 = a3 + 1) for (b3 = 0; b3 < 2; b3 = b3 + 1) begin

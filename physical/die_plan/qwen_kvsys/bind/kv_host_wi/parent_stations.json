@@ -178,7 +178,8 @@
     "follow": [
      {
       "inst": "host__qkd_hr_core_prompt",
-      "port": "u_control__boot_go"
+      "port": "u_control__boot_go",
+      "reset": "u_control__link_rst_n"
      }
     ]
    }
@@ -198,10 +199,41 @@
     ],
     "stages": 2
    }
-  ]
+  ],
+  "reset_glue": {
+   "inst": "host__qkd_hr_core_prompt",
+   "link_rst_n": "u_control__link_rst_n",
+   "die_rst_n": "u_control__die_rst_n",
+   "link_up": "u_control__link_up",
+   "por_n": "kvhw_rr_host_rst_n_comb",
+   "tx_v": "phy_tx_v",
+   "rx_v": "phy_rx_v_w | phy_rx_v_e",
+   "admit_assigns": [
+    "\\g_mu.u_rank.g_mu.u_control.service_ready"
+   ],
+   "admit_pins": [
+    [
+     "host__qkd_hr_core_peer",
+     "u_peer_codec__service_ready"
+    ],
+    [
+     "host__qkd_hr_core_queue",
+     "u_queue__allow"
+    ]
+   ],
+   "image_ready": "boot_image_ready",
+   "physical_fault": "link_physical_fault",
+   "params": {
+    "HOLD": 512,
+    "LMASK": 512,
+    "QUIET": 1024,
+    "QLIM": 65536,
+    "LRST": 64
+   }
+  }
  },
  "source_sha256": "3b1b89ee3a90cd5856cefb33c1de4aa72c42ca3f7bfd67bdf74acfa5073e633a",
- "parent_sha256": "61c322393d8f5232fc856cf1a9937e4a47f4bf207b746ad3becd76961396d68c",
+ "parent_sha256": "94028c29ba1bfc70f5b4cd77612f1099abafe352d98a155e81934f04c6b21ee3",
  "rows": [
   {
    "kind": "station",
@@ -967,7 +999,20 @@
    "port": "u_control__boot_go",
    "net": "boot_go",
    "cycles": 3,
-   "reset": "die_rst_n",
+   "reset": "link_rst_n",
+   "clk": "ck_csr"
+  },
+  {
+   "kind": "reset_glue",
+   "inst": "host__qkd_hr_core_prompt",
+   "cell": "u_kvrg",
+   "params": {
+    "HOLD": 512,
+    "LMASK": 512,
+    "QUIET": 1024,
+    "QLIM": 65536,
+    "LRST": 64
+   },
    "clk": "ck_csr"
   }
  ],

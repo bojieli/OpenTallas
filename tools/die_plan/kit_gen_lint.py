@@ -12,6 +12,9 @@ finding only at synth, place or CTS:
   cfg7_net1454_obs   (CFG7-NET1454 12-16, S81-NOMOVER pv291547b4 SHORT.M5) a staged ot_s81_cfg7_seq_bfp abstract obstructs M5 over
                      the signed child's own net1454 segment; a kit routed on an uncovered view can short the parent clock onto it,
                      and merged DRC finds it hours in.  Kits that do not bind the master are NA.
+  attn_cal_p1        (KV-PC-LDPR 12-25) a KV attention calendar under the top (qkd_attn_cal_gen*) that takes the slot of PV pair 1
+                     from pair 1's own row count: both pairs deliver on pair 0's count (END_FLOOR), so the final join faults
+                     for every context T with T mod 256 = 1 .. 128.  r17 and older have it, r18 does not.
   bump_pin_at_macro  (BUMP-AT-PLACED 12-15, KV-HUBC kv3_hub_C) every bump die pin io.tcl places (budget.json bump_ports)
                      coincides, layer and rect, with its macro's LEF pin at the PLACED site (MACRO_PLACEMENT_TCL
                      place_macro, i.e. after macro_grid_snap / OT_MACRO_MOVES); a bump left at the plan origin of a
@@ -360,6 +363,52 @@ def kv_site_counts(kd):
     if not m:
         return None
     return {k: len(re.findall(r"\{[^{}]*\}", v)) for k, v in re.findall(r"(\S+) \{((?:\{[^{}]*\}\s*)*)\}", m.group(1))}
+
+
+ATTN_CAL = "qkd_attn_cal_gen"
+_P1_SLOT = re.compile(r"\bpo1_3\s*<=\s*([^;]*);")
+
+
+def _live_p1(rhs):
+    """the value po1_3 gets in production: a leading `(MUT==N)?(bench form):` with N > 0 is a bench-only branch"""
+    rhs = re.sub(r"\s+", "", rhs)
+    m = re.match(r"\(MUT==0*[1-9]\d*\)\?\(", rhs)
+    if not m:
+        return rhs
+    depth, i = 1, m.end()
+    while i < len(rhs) and depth:
+        depth += {"(": 1, ")": -1}.get(rhs[i], 0)
+        i += 1
+    return rhs[i + 1:] if rhs[i:i + 1] == ":" else rhs
+
+
+def attn_cal_p1(kd):
+    """KV-PC-LDPR 12-25: no KV attention calendar with a separate slot for PV pair 1 under the top.  The old module may stay in a
+    listed file (r18 is compiled together with the r17 file) as long as nothing under the top names it."""
+    if not (Path(kd) / "config.mk").is_file():
+        return [], False                                        # kit_vehicle fails it already
+    text = re.sub(r"/\*.*?\*/|//[^\n]*", " ", _sources_text(kd), flags=re.S)
+    if ATTN_CAL not in text:
+        return [], False
+    mods = {}
+    for m in re.finditer(r"\bmodule\s+(\w+)(.*?)\bendmodule\b", text, re.S):
+        mods[m.group(1)] = mods.get(m.group(1), "") + m.group(2)
+    top = "".join(_cfg(kd).get("DESIGN_NAME") or [])
+    live, todo = set(), [top] if top in mods else sorted(mods)      # top not found: every module counts
+    while todo:
+        n = todo.pop()
+        if n not in live:
+            live.add(n)
+            todo += [w for w in set(re.findall(r"\w+", mods[n])) if w in mods]
+    errs, cals = [], sorted(n for n in live if n.startswith(ATTN_CAL))
+    for n in cals:
+        slots = [v for v in (_live_p1(x) for x in _P1_SLOT.findall(mods[n])) if not re.fullmatch(r"(?:\d*'[bdh])?0+", v)]
+        if not slots:
+            errs.append(f"{n}: no po1_3 assignment found, the slot of PV pair 1 cannot be checked (extend attn_cal_p1)")
+        elif any(re.search(r"\bc1_2\b", v) for v in slots):
+            errs.append(f"{n}: the slot of PV pair 1 comes from its own row count (c1_2), but both pairs deliver on pair 0's count: the final "
+                        f"join faults for T mod 256 = 1 .. 128.  Bind the calendar of qkd_kvs_attn_r18.sv or later")
+    return errs, bool(cals)
 
 
 def cfg7_net1454_lefs(kd):
@@ -796,6 +845,7 @@ def lint(kd, plan_dir=None, yosys=True, image=IMAGE, mem_gb=8, probe_only=False)
     put("macro_tcl", lambda: macro_tcl(kd))
     put("bump_pin_at_macro", lambda: bump_pin_at_macro(kd))
     put("cfg7_net1454_obs", lambda: cfg7_net1454_obs(kd))
+    put("attn_cal_p1", lambda: attn_cal_p1(kd))
     put("hdly_nets_dnt", lambda: hdly_nets_dnt(kd))
     put("kit_rtl_paths", lambda: kit_rtl_paths(kd))
     put("abstract_via_obs", lambda: abstract_via_obs(kd))

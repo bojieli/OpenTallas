@@ -27,7 +27,7 @@ ENV = 'set ::env(OT_TAP_MAX_SINKS) 10\nset ::env(OT_TAP_REASSIGN_UM) 600\nset ::
 
 
 def test_one_hop_pass_leaves_the_dense_tap_over_cap(tmp_path):
-    out, nets, js = run(tmp_path, CHAIN, ENV)
+    out, nets, js = run(tmp_path, CHAIN, ENV + '\nset ::env(OT_TAP_CAP_CASCADE) 0')
     assert js['sinks'] == {'clk': 15, 'clk_t1': 10, 'clk_t2': 2}, js
     assert 'WARN clk keeps 15 sinks > cap 10' in out and 'CAP_CASCADE' not in out, out
 
@@ -40,6 +40,53 @@ def test_cascade_moves_the_excess_through_the_full_neighbour(tmp_path):
     assert sum(1 for k, v in nets.items() if k.startswith('a') and v == 'n_clk_t1') == 5
     assert not any(v == 'n_clk_t2' for k, v in nets.items() if k.startswith('a'))
     assert sum(1 for k, v in nets.items() if k.startswith('b') and v == 'n_clk_t2') == 5
+
+
+def test_cascade_is_the_default_with_a_bounded_reach_only(tmp_path):
+    assert run(tmp_path, CHAIN, ENV)[2]['sinks'] == {'clk': 10, 'clk_t1': 10, 'clk_t2': 7}
+    out = run(tmp_path, CHAIN, ENV.replace('set ::env(OT_TAP_REASSIGN_UM) 600\n', ''))[0]
+    assert 'CAP_CASCADE' not in out, out
+
+
+def test_no_tap_over_the_cap_is_untouched_by_the_default(tmp_path):
+    body = CHAIN.replace('fills a 15', 'fills a 10')
+    a = run(tmp_path, body, ENV)
+    b = run(tmp_path, body, ENV + '\nset ::env(OT_TAP_CAP_CASCADE) 0')
+    assert a[1] == b[1] and a[2]['sinks'] == b[2]['sinks']
+
+
+def test_radius_of_a_row_reaches_the_kit(capsys):
+    import gen_phys as G
+    f = lambda **ck: G._density_cfg({'clock': ck})
+    for mode in ('explicit', 'grid+explicit'):
+        assert f(tap_mode=mode) == []                                                          # no radius: kit unchanged
+        assert f(tap_mode=mode, tap_radius_um=250)[1:] == ['export OT_TAP_REASSIGN_UM = 250', 'export OT_TAP_CAP_CASCADE = 1']
+    assert f(tap_mode='explicit', tap_radius_um=250, tap_cap_cascade=False)[-1] == 'export OT_TAP_CAP_CASCADE = 0'
+    assert f(tap_mode='density', tap_radius_um=250) == ['export OT_TAP_REASSIGN_UM = 250', 'export OT_TAP_GRT_MODE = grt_report']   # as before
+    assert capsys.readouterr().err == ''
+    assert f(tap_mode='grid', tap_radius_um=250) == [] and 'not from this key' in capsys.readouterr().err
+    with pytest.raises(ValueError):
+        f(tap_mode='explicit', tap_radius_um=0)
+
+
+def test_toolplace_block_keeps_the_rows_radius():
+    import gen_phys as G
+    row = G._density_cfg({'clock': {'tap_mode': 'explicit', 'tap_radius_um': 250}})
+    tp = {'OT_TOOLPLACE': '1'}
+    assert not any('REASSIGN' in l or 'CASCADE' in l for l in G.toolplace_lines(tp, row))
+    assert 'export OT_TAP_REASSIGN_UM = 400' in G.toolplace_lines(tp, [])                      # no radius in the row: as before
+    assert 'export OT_TAP_REASSIGN_UM = 300' in G.toolplace_lines({**tp, 'OT_TOOLPLACE_TAP_REASSIGN_UM': '300'}, row)
+
+
+def test_an_explicit_false_wins_everywhere():
+    import gen_phys as G
+    on, off = 'export OT_TAP_CAP_CASCADE = 1', 'export OT_TAP_CAP_CASCADE = 0'
+    row = lambda **ck: G.tap_cascade_exports({'clock': ck})
+    assert row(tap_mode='density', tap_cap_cascade=False) == [off] and row(tap_mode='density', tap_cap_cascade=True) == [on] and row(tap_mode='density') == []
+    assert G.tap_cascade_exports({'clock': dict(tap_cap_cascade=False)}, [off]) == []                        # already written with the radius
+    tp = {'OT_TOOLPLACE': '1'}
+    block = G.toolplace_lines(tp, [off])
+    assert on not in block and 'export OT_TAP_REASSIGN_UM = 400' in block and on in G.toolplace_lines(tp, [])
 
 
 def test_cascade_never_breaks_reach_or_overfills(tmp_path):
@@ -74,7 +121,7 @@ def test_schema_accepts_tap_cap_cascade():
     src = (Path(__file__).resolve().parent / 'schema.py').read_text()
     assert '"tap_cap_cascade": {"type": "boolean"}' in src
     gp = (Path(__file__).resolve().parent / 'gen_phys.py').read_text()
-    assert 'get("tap_cap_cascade") and not tap_grid_cfg(t)' in gp
+    assert 'cfg += tap_cascade_exports(t, cfg)' in gp
 
 # Keep the original mock unchanged for its one-dimensional cap tests. The
 # cascade span cases place the selected registers on opposite sides of a tap.

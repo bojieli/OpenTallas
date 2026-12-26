@@ -39,8 +39,7 @@ def _consts(defines):
             ' finish=P.FINISH_SEQ_EXTRA, leaf=P.LEAF_PARTIAL_EXTRA, scale=P.LEAF_SCALE_EXTRA, eng=P.ENG_SLICE_EST["eng.hh"],'
             ' nx=N.NX_AFTER_LAST_NORMR, normr=D.BEAT["go_to_partial_normr"], beat=D.BEAT, form=X.form())))')
     env = _env(PYTHONDONTWRITEBYTECODE='1')
-    if defines is not None:
-        env['OT_S81_SELECTED_DEFINES'] = ','.join(defines)
+    env['OT_S81_SELECTED_DEFINES'] = ','.join(defines) or 'none'
     r = subprocess.run([sys.executable, '-I', '-c', code, str(HERE), str(HERE.parent)], env=env, capture_output=True,
                        text=True, check=True)
     return json.loads(r.stdout.strip().splitlines()[-1])
@@ -53,8 +52,8 @@ def test_die_form_is_landed_xrt():
     assert f['face_edges'] == dict(lo=1, p=1, e=1)
 
 
-def test_unset_defines_select_the_asbuilt_die_form():
-    """DIE_DEFINES (the default when OT_S81_SELECTED_DEFINES is unset) = the form every as-built die manifest selects"""
+def test_die_defines_select_the_asbuilt_die_form():
+    """DIE_DEFINES = the form every as-built die manifest selects"""
     want = XT.form(XT.DIE_DEFINES)
     seen = 0
     for p in sorted((ROOT / 'physical/die_plan/s81/bind').glob('asbuilt_*.json')):
@@ -67,7 +66,7 @@ def test_unset_defines_select_the_asbuilt_die_form():
     assert seen >= 1
 
 
-@pytest.mark.parametrize('defines', [None, KVT, ()])
+@pytest.mark.parametrize('defines', [KVT, ()])
 def test_compiler_constants_follow_the_bound_rtl(defines):
     c = _consts(defines)
     f = c['form']
@@ -141,7 +140,7 @@ def test_selected_manifest_resolves_x_tier_source_without_legacy_path(tmp_path, 
     selected.write_text('module ot_s81sl_slice; endmodule\n')
     manifest = tmp_path / 'selection.json'
     manifest.write_text(json.dumps(dict(base='.', files=[str(selected.relative_to(tmp_path))], defines=[])))
-    monkeypatch.setenv('OT_S81_SELECTED_DEFINES', '')
+    monkeypatch.setenv('OT_S81_SELECTED_DEFINES', 'none')
     path = XT._selected_path(tmp_path, XT.SLICE, str(manifest))
     assert path == selected
     assert XT._file(str(tmp_path), XT.SLICE, frozenset(), str(manifest))[2] == {'ot_s81sl_slice': '; '}

@@ -188,6 +188,13 @@ def record_drc_mark(rec):
     return "record DRC rule FAIL: %s of %s markers (router %s)" % (rule, t.get("report_markers", "?"), t.get("router_drc", "?"))
 
 
+def plan_unjudged_mark(rec):
+    """GATE-SCOPE 12-25 (COORD): -> "PLAN GATE PARTLY UNJUDGED (plan ...): ..." of a record whose kit came from a bind that left findings on other types
+    unjudged (signoff.put_gate_scope_mark), else ''.  A mark, never a count change."""
+    c = ((rec or {}).get("checks") or {}).get("plan_gate_scope")
+    return str(c.get("mark") or "") if isinstance(c, dict) else ""
+
+
 def wire_top(rec):
     """-> the highest metal layer number that carries SIGNAL / CLOCK wire in the record's own route evidence (0 = not recorded).  Read from checks.route_layer.wire_layers
     (signoff.route_layer_check: {"M2": nets, ..., "M11": nets}), else the record's short_scan.wire_layers census; a layer counts only with a non-zero count.  COORD 12-19:
@@ -382,6 +389,7 @@ def classify_record(rec, row, *, clean=False, recheck=None, scans=None, pwr=None
         truth_ok, truth_note = False, hook_note
     out["routed_drc"] = ev["drc_router"] == 0 and truth_ok
     out["record_drc"] = record_drc_mark(rec)
+    out["plan_unjudged"] = plan_unjudged_mark(rec)
     out["wire_top"] = wire_top(rec)
     out["grt_overflow"] = "" if grt_overflow(rec) is None else grt_overflow(rec)
     out["routed_timing"] = out["timing_label"] == "EXTRACTED" and timing_passes(ev)
@@ -1173,6 +1181,17 @@ def classify_all(index_json, coord, cache_path=None, record_cache=None):
     names = {}
     if cache_path and Path(cache_path).exists():
         names = current_plan_names(json.loads(Path(cache_path).read_text()))
+
+    def gates(c, rec):
+        """the checks a row passes before it may be cited, the same for an INDEX row and a host-held one"""
+        drop_path_held(c, paths)
+        drop_unswept(c, rec, swept)
+        drop_pc_unchecked(c, pc_ok, aliases)
+        drop_wrong_outline(c, rec, outlines, aliases)
+        drop_unproven_repair(c, rec, repaired_ok)
+        drop_deck_failed(c, deck_bad, deck_marked)
+        drop_diebay_unread(c, bay_gates, bay_pass)
+
     out, seen = [], set()
     for r in rows:
         rec = bodies.get(r["record"]) or index_record(a, r, Path(coord) / "signed-store")
@@ -1184,13 +1203,7 @@ def classify_all(index_json, coord, cache_path=None, record_cache=None):
         c["plan"] = "current" if in_current_plan(r["die"], r["element"], names) else "any"
         c["source"] = "INDEX"
         c["src"] = r.get("src") or ""
-        drop_path_held(c, paths)
-        drop_unswept(c, rec, swept)
-        drop_pc_unchecked(c, pc_ok, aliases)
-        drop_wrong_outline(c, rec, outlines, aliases)
-        drop_unproven_repair(c, rec, repaired_ok)
-        drop_deck_failed(c, deck_bad, deck_marked)
-        drop_diebay_unread(c, bay_gates, bay_pass)
+        gates(c, rec)
         out.append(c)
         seen.add(r["record"])
     ledger = {}
@@ -1233,6 +1246,10 @@ def classify_all(index_json, coord, cache_path=None, record_cache=None):
         nest(c)
         c["plan"] = "any"
         c["source"] = "STORE"
+        if marker and c.get("archive_pending"):
+            # 26 Dec 2026: archive_pending.py says a host-held record counts like an INDEX row; so it passes the same gates and stage1_tally cites it (host_held)
+            c["plan"] = "current" if in_current_plan(die, row["element"], names) else "any"
+            gates(c, sig)
         out.append(c)
     return superseded_views(out)
 
@@ -1271,7 +1288,7 @@ def rate_lines(items, stamp):
 
 COLS = ("tier", "signed_off", "routed", "routed_drc", "routed_timing", "die", "element", "record", "odb_sha256", "plan", "reason",
         "drc_router", "drc_fresh_check", "short_scan", "short_basis", "power", "power_label", "tt_ps", "ff_ps", "timing_label", "merged_drc", "label", "source", "stage2_record", "tier_basis", "signed_conflict",
-        "routed_evidence", "routed_drc_evidence", "routed_timing_evidence", "src", "repair_unproven", "archive_pending", "generated", "scan_die_um", "deck_mark", "deck_signed", "deck_hold", "record_drc", "wire_top", "grt_overflow", "receipt_binding")     # appended LAST: positional readers of the older columns keep their index
+        "routed_evidence", "routed_drc_evidence", "routed_timing_evidence", "src", "repair_unproven", "archive_pending", "generated", "scan_die_um", "deck_mark", "deck_signed", "deck_hold", "record_drc", "wire_top", "grt_overflow", "receipt_binding", "plan_unjudged")     # appended LAST: positional readers of the older columns keep their index
 
 
 def to_tsv(items):
