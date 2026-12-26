@@ -480,3 +480,34 @@ def test_mixed_leaf_is_opt_in_and_stays_early_without_it():
     out, _ = _run(MIXED, after=MIXED_SHOW)
     x1, x6, far = (float(x) for x in out.split("XARR ")[1].split()[:3])
     assert "mixed leaf" not in out and (x1, x6, far) == (20.0, 20.0, 115.0), out
+
+
+def _mixed(extra, hook=HOOK):
+    out, _ = _run(MIXED + "set ::env(OT_STB_MIXED_LEAF) 1\n" + extra, hook=hook, after=MIXED_SHOW)
+    assert "OT_STB ERROR" not in out, out
+    return out, tuple(float(x) for x in out.split("XARR ")[1].split()[:3]), int(out.split("\nN ")[1].split()[0])
+
+
+def test_mixed_leaf_leaves_a_protected_node_alone(tmp_path):
+    spine, hook = tmp_path / "ot_rt_spine.tsv", tmp_path / "subtree_balance.tcl"
+    text = Path(HOOK).read_text()
+    assert text.count("/work/ot_rt_spine.tsv") >= 2
+    hook.write_text(text.replace("/work/ot_rt_spine.tsv", str(spine)))
+    spine.write_text("leaf\tspine\n")
+    out, arr, n = _mixed("", hook)
+    assert "mixed leaf" not in out and arr == (20.0, 20.0, 115.0) and n == 0, out
+    spine.write_text("other\tspine\n")          # control: the file names another cell
+    out, arr, n = _mixed("", hook)
+    assert "mixed leaf ck3 leaf" in out and arr[0] > 20 and n > 0, out
+
+
+def test_mixed_leaf_leaves_a_dont_touch_register_alone():
+    out, arr, n = _mixed("set A(x1,dnt) 1\n")
+    assert arr[0] == 20.0 and arr[1] > 20 and "SAME 0" in out and "for 5 of 6 own registers" in out, out
+
+
+def test_mixed_leaf_keeps_the_cell_budget():
+    _, arr, need = _mixed("")
+    assert need > 1 and arr[0] > 20
+    out, arr, n = _mixed("set ::env(OT_STB_MAX_BUF) 1\n")
+    assert n <= 1 and arr[0] == 20.0 and "mixed leaf" not in out, out

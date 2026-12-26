@@ -57,10 +57,11 @@ proc blk {op args} { set a [lindex $args 0]; if {$op eq "findBTerm"} { return [e
 '''
 
 
-def _run(ports, su0=400.0, master="hb4", cost=0, end="u_r/D", block=BLOCK, gate=0):
+def _run(ports, su0=400.0, master="hb4", cost=0, end="u_r/D", block=BLOCK, gate=0, front=None):
     if not shutil.which("tclsh"):
         pytest.skip("no tclsh")
     env = f"set ::env(OT_PORT_HOLD_PAD) {{{ports}}}\n" if ports is not None else "unset -nocomplain ::env(OT_PORT_HOLD_PAD)\n"
+    env += f"set ::env(OT_PORT_HOLD_PAD_BEFORE_GATE) {front}\n" if front is not None else "unset -nocomplain ::env(OT_PORT_HOLD_PAD_BEFORE_GATE)\n"
     body = (f"set ::gate {gate}\n" + MOCK + f"set ::su0 {su0}\nset ::cost {cost}\nset ::dpl 0\nset ::end {end}\nset ::master {master}\n" + env + block
             + '\nputs "CELLS [llength $::cells] DNET $::conn(u_r.D) LEGAL [llength $::legal]"\nforeach k [lsort [array names ::conn]] { puts "CONN $k $::conn($k)" }\n')
     return subprocess.run(["tclsh"], input=body, text=True, capture_output=True)
@@ -123,11 +124,32 @@ def test_missing_master_is_an_error():
     assert "no HB4 master" in r.stdout + r.stderr
 
 
+OLD_PIN = "set it [$inst findITerm [string range $e [expr {$i + 1}] end]]"
+
+
+def _block_1281():
+    """the placing rule of PR 1281: always the register pin, no setting read"""
+    line = next(x for x in BLOCK.splitlines() if "OT_PORT_HOLD_PAD_BEFORE_GATE)" in x)
+    assert OLD_PIN in line
+    return BLOCK.replace(line, OLD_PIN)
+
+
 def test_pads_stand_before_the_gate_where_another_path_joins():
-    r = _run("start_i", gate=1)
+    r = _run("start_i", gate=1, front=1)
     out = r.stdout
     assert r.returncode == 0 and "start_i: 4 HB4 cells" in out and "WARN" not in out, out + r.stderr
     # the path from n_other through u_g to u_r keeps its two nets, and u_sf stays directly on the port
     assert "CONN u_g.A ot_php_n_start_i_3" in out and "CONN u_g.B n_other" in out and "DNET n_g" in out and "CONN u_sf.D n_port" in out, out
-    old = BLOCK.replace("set it [ot_php_pin $blk $port]", "set it [$inst findITerm [string range $e [expr {$i + 1}] end]]")
-    assert old != BLOCK and "DNET n_g" not in _run("start_i", gate=1, block=old).stdout      # the version of PR 1281 pads both paths
+
+
+@pytest.mark.parametrize("front", [None, 0, '""'])
+@pytest.mark.parametrize("kw", [{}, {"gate": 1}, {"cost": 30}, {"su0": 150.0}, {"end": "u_mac/A"}])
+def test_without_the_setting_every_cell_stands_where_it_stood(front, kw):
+    r, old = _run("start_i", front=front, **kw), _run("start_i", block=_block_1281(), **kw)
+    assert r.returncode == old.returncode == 0 and "CONN " in r.stdout and r.stdout == old.stdout, r.stdout + old.stdout + r.stderr
+
+
+def test_the_setting_moves_cells_only_where_a_gate_joins():
+    assert _run("start_i", front=1).stdout == _run("start_i").stdout
+    a, b = _run("start_i", gate=1, front=1).stdout, _run("start_i", gate=1).stdout
+    assert a != b and "DNET n_g" in a and "DNET ot_php_n_start_i_3" in b, a + b

@@ -74,9 +74,11 @@ if {[info exists ::env(OT_RST_REMOVAL)] && $::env(OT_RST_REMOVAL) eq "1" && [fil
   uplevel #0 [list source [file join $cp_dir rst_removal.tcl]]
 }
 # PORT-HOLD-PAD 12-25 (opt-in OT_PORT_HOLD_PAD="port port ...", unset = unchanged): single-bit input ports that end at one register get delay cells in front of
-# that register's D, or of the first gate where the port path meets another path (a register path through that gate keeps its setup slack), until the port hold slack is >= OT_PORT_HOLD_MARGIN_PS (default 30); no cell is added that would take its setup slack below
+# that register's D until the port hold slack is >= OT_PORT_HOLD_MARGIN_PS (default 30); no cell is added that would take its setup slack below
 # OT_PORT_HOLD_SETUP_PS (default 100). The cells are legalised here, re-measured, and topped up when legalisation cost margin (3 rounds). This block must
 # stay after the clock balance and BEFORE the supply connection and its check below: a cell made later has no VDD/VSS in 4_1_cts.odb.
+# OT_PORT_HOLD_PAD_BEFORE_GATE=1 (opt-in, unset = the cells stand at the register as before): the cells stand in front of the first gate where the port path meets
+# another path, so a register path through that gate keeps its setup slack; without such a gate they stand at the register.
 if {[info exists ::env(OT_PORT_HOLD_PAD)] && $::env(OT_PORT_HOLD_PAD) ne ""} {
   proc ot_php_slack {port mode} {
     set pe [lindex [find_timing_paths -path_delay $mode -from [get_ports $port] -group_path_count 1] 0]
@@ -120,7 +122,7 @@ if {[info exists ::env(OT_PORT_HOLD_PAD)] && $::env(OT_PORT_HOLD_PAD) ne ""} {
       set e [lindex $s 1]; set i [string last / $e]
       set inst [expr {$i > 0 ? [$blk findInst [string range $e 0 [expr {$i - 1}]]] : "NULL"}]
       if {$inst eq "NULL" || [[$inst getMaster] isBlock]} { set ::ot_php_why($port) "path ends at $e, not at a register of this block"; break }
-      set it [ot_php_pin $blk $port]
+      if {[info exists ::env(OT_PORT_HOLD_PAD_BEFORE_GATE)] && $::env(OT_PORT_HOLD_PAD_BEFORE_GATE) eq "1"} { set it [ot_php_pin $blk $port] } else { set it [$inst findITerm [string range $e [expr {$i + 1}] end]] }
       if {$it eq ""} { set ::ot_php_why($port) "no pin behind this port"; break }
       set inst [$it getInst]
       set old [$it getNet]; set k 0
