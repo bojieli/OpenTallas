@@ -50,3 +50,4 @@ b37e8472aecbf0abf7af3cda905ee57fb29ef4fd5f098556222744b84695865f	KV/qkd_hr_core_
 530beb43933b4681e553dc17908227d60741ba50f751c0829e38634f0ad1b9f0	KV/qkd_hr_core_tx	counted today; stays after an exchange by 5cb377f55144 as long as a signed or counted parent contains it (COUNT 12-25)	-
 bd980c62087255f6126ce03166b3ce85b22eea43ceb08d49d3eb782564449107	KV/qkd_kvs_pcf	counted today; stays after an exchange by 0f2780ce370b as long as a signed or counted parent contains it (COUNT 12-25)	-
 a5b1e197a4d5e2fc756ff4d1a9b38395f59dd2070ecd0344a99b2603a430659b	KV/qkd_kvs_pcf_h_head_p	counted today; stays after an exchange by 32a399c6d133 as long as a signed or counted parent contains it (COUNT 12-25)	-
+23d549e1de7b7333b57ac46615451d9a09a112240bb4eef824b22b9cfcb31811	S81/ot_s81sl_leaf__t15	new repaired database of S81-LEAF, waiting for checks (COUNT 12-25)	-
