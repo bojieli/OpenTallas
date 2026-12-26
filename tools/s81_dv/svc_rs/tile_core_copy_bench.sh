@@ -31,5 +31,10 @@ if [ "$M" = 0 ]; then   # loads cut by a reset and never repeated: the data must
   "$O/obj/Vtb_s81c_tile_core_copy" +seed=1 +norel=1 > "$O/norel.log" 2>&1 || true
   grep '^CORE_COPY' "$O/norel.log" | sed "s/^/W=$W mask=$K mut=$M norel /"
   grep -q '^CORE_COPY NOREL_DIFF$' "$O/norel.log" || rc=1
+  # control of the bench's own reload: a fixed beat issued before its bank is loaded again (seed 3) must differ with two stages
+  # or more; with list 0 or one stage no load needs to be inside the tile at that reset, so there it is only printed
+  "$O/obj/Vtb_s81c_tile_core_copy" +seed=3 +nowait=1 > "$O/nowait.log" 2>&1 || true
+  grep '^CORE_COPY' "$O/nowait.log" | sed "s/^/W=$W mask=$K mut=$M nowait /"
+  [ "$W" -lt 10 ] || grep -q '^CORE_COPY NOWAIT_DIFF$' "$O/nowait.log" || rc=1
 fi
 exit $rc

@@ -68,10 +68,11 @@ def build(a, srx, mut, nkv, np_, ref=False):
         srx, ref = a.srx, False
     srxa = 0 if (cur or not srx) else a.srxa
     cc = a.core_copy if srxa else -1     # OT_SVC_CORE_COPY on the DUT only (-1: off, 0: on, 1..3: negative controls)
+    tm = a.tile_core and a.tile_mut and not ref and not cur   # --tile-mut: the DUT only, never the --ref-current reference
     xs = bool(a.eng_xs) and not ref
     ns = a.nstage if srx else 2
     band = a.band if srx else 0
-    tag = f"{a.dut}_srx{srx}_m{mut}" + (f"_ns{ns}" if ns != 2 else "") + (f"_band{band}m{a.bandm}t{a.bandt}" if band else "") + ("_hc" if a.hcore else "") + ("_xs" if xs else "") + ("_bc" if (a.bcast and not ref) else "") + (("_tcm" if a.tile_mut else "_tc") if (a.tile_core and not ref) else "") + (f"_a{srxa}" if srxa else "") + (f"_cc{cc}w{a.cc_w}k{a.cc_mask}" if cc >= 0 else "") + (f"_b{a.srxb}" if (a.srxb and srxa) else "") + (f"_o{a.srxo}" if (a.srxo and srxa) else "") + (f"_xsx{a.xsx}" if (a.xsx and srx) else "") + (f"_bub{a.bub}" if a.bub else "") + ("_gold" if a.golden else "")
+    tag = f"{a.dut}_srx{srx}_m{mut}" + (f"_ns{ns}" if ns != 2 else "") + (f"_band{band}m{a.bandm}t{a.bandt}" if band else "") + ("_hc" if a.hcore else "") + ("_xs" if xs else "") + ("_bc" if (a.bcast and not ref) else "") + (("_tcm" if tm else "_tc") if (a.tile_core and not ref) else "") + (f"_a{srxa}" if srxa else "") + (f"_cc{cc}w{a.cc_w}k{a.cc_mask}" if cc >= 0 else "") + (f"_b{a.srxb}" if (a.srxb and srxa) else "") + (f"_o{a.srxo}" if (a.srxo and srxa) else "") + (f"_xsx{a.xsx}" if (a.xsx and srx) else "") + (f"_bub{a.bub}" if a.bub else "") + ("_gold" if a.golden else "")
     if a.analyze_only:
         if not (a.work / f"run_{tag}.log").is_file():
             sys.exit(f"analysis log missing: run_{tag}.log")
@@ -101,13 +102,13 @@ def build(a, srx, mut, nkv, np_, ref=False):
                       "rtl/hdc/v41x/ot_dsrom_su_add6.sv", "rtl/hdc/ot_hdc_delay.sv", "rtl/hdc/v41x/ot_dsrom_su_f12.sv", "rtl/hdc/ot_hdc_fastfp_lat_f12.sv", "rtl/hdc/ot_hdc_fp32_mul_lat.sv"]
         files += ["rtl/dsrom_sys/s81_svc/ot_s81_svc_attn_s.sv", "rtl/dsrom_sys/s81_dv/ot_s81_svc_merge_h4.sv",
                   "rtl/dsrom_sys/s81_svc/ot_s81_svc_band.sv"]
-    if a.tile_core and a.tile_mut and not ref:
-        # negative control of the per-core sender: core 3 of the tile is never loaded when PAIR >= 2
+    if tm:
+        # negative control of the per-core sender of TILE_CORE (PAIR 3, g_pr[p].g_c.u_ls): core 3 of the tile is never loaded
         src = (a.root / "rtl/hdc/v41x/ot_s81c_attn_h8_rt2.sv").read_text()
-        old = "(PAIR==2&&p==3)"
+        old = ".d({xv[p]&rq[p],xm[p],"
         if src.count(old) != 1:
             sys.exit("--tile-mut: the sender gate text is not in ot_s81c_attn_h8_rt2.sv exactly once")
-        (a.work / "h8_rt2_tcm.sv").write_text(src.replace(old, "(PAIR>=2&&p==3)"))
+        (a.work / "h8_rt2_tcm.sv").write_text(src.replace(old, ".d({xv[p]&rq[p]&(p!=3),xm[p],"))
     cmd = ["verilator", "--cc", "--exe", "--build", "-j", str(a.cpus), "-O2", "-Wno-fatal", "-Wno-WIDTH", "-Wno-UNUSED",
            "-Wno-BLKSEQ", "-Wno-MULTIDRIVEN", "--top-module", "tb_hdc_v41x_attn", "--prefix", "Vtb", "-Mdir",
            f"/work/out/obj_{tag}", "+define+OT_ATTN_SETCHECK",
@@ -123,7 +124,7 @@ def build(a, srx, mut, nkv, np_, ref=False):
            *([f"+define+OT_SVC_SRXO={a.srxo}"] if (a.srxo and srxa) else []),
            *[x for y in ys for x in ("-y", f"{r}/{y}")],
            *[f"-G{k}={v}" for k, v in prm.items()],
-           *["/work/out/h8_rt2_tcm.sv" if (a.tile_core and a.tile_mut and not ref and f.endswith("ot_s81c_attn_h8_rt2.sv")) else f"{r}/{f}" for f in files],
+           *["/work/out/h8_rt2_tcm.sv" if (tm and f.endswith("ot_s81c_attn_h8_rt2.sv")) else f"{r}/{f}" for f in files],
            f"{r}/rtl/dsrom_sys/s81_dv/svc_rs/test/tb_svc_srx_attn.sv", f"{r}/rtl/test/hdc_v41_harness.cpp",
            "--x-assign", "fast", "--x-initial", "fast", "--output-split", "20000", "-fno-inline", "-MAKEFLAGS", "OPT_FAST=-O1"]
     dk = ["docker", "run", "--rm", "--memory", "32g", "--cpus", str(a.cpus), "-u", f"{os.getuid()}:{os.getgid()}",
@@ -212,8 +213,6 @@ def main():
         sys.exit("--band needs --dut s81")
     if (a.tile_core and (a.dut != "s81" or not a.hcore or a.bandt)) or (a.tile_mut and not a.tile_core):
         sys.exit("--tile-core needs --dut s81 --hcore and no --bandt; --tile-mut needs --tile-core")
-    if a.tile_mut and a.ref_current:
-        sys.exit("--tile-mut with --ref-current would compare the mutant with itself (the reference is built with the same options)")
     if a.srxa and (a.dut != "s81" or not a.bcast or a.band):
         sys.exit("--srxa needs --dut s81 --bcast and no --band")
     if a.xsx and not a.ref_current:
