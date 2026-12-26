@@ -28,3 +28,11 @@ cbac5d23801b	COUNT-AUDIT 12-23 (COORD order): control/repeat record of a COUNTED
 cf6d3b63a6a67677c076677a1064c80e196905827635f143a19e2c81bf79a770	COUNT-AUDIT 12-23 (COORD order): hd_spn be95616542fa bound record (SIGNED, TT +119.72): drc_truth real_candidates 1 (M2 EOL marker SEAM verdict5 ARTEFACT); gate would export it as routed-only until it knows the dismissal; hold the export until TOOLFIX teaches the gate
 signed-db:d2905c37555b	COORD 12-23 order via ARCHIVE-SPACE: cl574 db d2905c37555b922938c75a43e8b21304556921b9031593f4605194fd896110c1 defective, withdrawn by S81-COLUMNS (duplicated VIA12, one open net, NOT SIGNED), successor 6b6d7ef3ebd8; never export; archived only in by-sha/d2
 1c220ccc3f38c58255e959bf4747b95ff93d9a084501427d63df795d1374b041	FLEET 12-24 (COORD: slow the archive inflow): second record of slw_st_a_v1__clfc5867a6__pvf82a6c28 db b87f4ebe3d, already in INDEX.tsv (1 row); a second 4.8 GB copy is not exported while agidock has < 60 GB free; remove this line when PR #1219 (hard link) is live
+49fa148caf17b153	FLEET 12-26 for S81-COL (owner): S81-COL-WAVE record, not signed; not exportable until S81-COL names it with its sha
+c0aee8eae1b2dc45	FLEET 12-26 for S81-COL (owner): S81-COL-WAVE record, not signed; not exportable until S81-COL names it with its sha
+751480829cac90d3	FLEET 12-26 for S81-COL (owner): S81-COL-WAVE record, not signed; not exportable until S81-COL names it with its sha
+3d700065014ba1d2	FLEET 12-26 for S81-COL (owner): S81-COL-WAVE record, not signed; not exportable until S81-COL names it with its sha
+a6605cff62a2315d	FLEET 12-26 for S81-COL (owner): S81-COL-WAVE record, not signed; not exportable until S81-COL names it with its sha
+a6d75253aa57ee42	FLEET 12-26 for S81-COL (owner): S81-COL-WAVE record, not signed; not exportable until S81-COL names it with its sha
+ba18b029bdab035e	FLEET 12-26 for S81-COL (owner): S81-COL-WAVE record, not signed; not exportable until S81-COL names it with its sha
+242cfb1351c7ec9a	FLEET 12-26 for S81-COL (owner): S81-COL-WAVE record, not signed; not exportable until S81-COL names it with its sha
