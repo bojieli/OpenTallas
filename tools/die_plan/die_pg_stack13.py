@@ -17,6 +17,8 @@ die PG / clock / reset on the thick pair M12-M13).  Successor of die_pg_stack14.
             (4.411 um off the S / N edges): one via stack M7 -> M12 through the reserved pad (M8..M11, strap width x
             0.20 um).  The stack ends on the lower thick layer, so no M13 stripe is in its way.  Each block supply ITerm
             is connected to its die net (without it the power-grid check sees floating pads).
+  gaps      PG_M12_GAPS=gaps.json (off without it): the M12 rows are cut where a die clock tap lands (M12Gaps below).  What
+            remains of a row keeps a complete M12-M13 crossing or is left out; no contact is put on a cut place.
   proof     the same fail-closed block-metal proof as die_pg_stack14: PG_BLOCKED (slide) / PG_BLOCK_METAL (skip) lists,
             PG_NAME_MAP; the run exits 1 unless every block instance has a list and a contact (PG_ALLOW_UNLISTED=1 keeps
             exit 0, the verdict stays FAIL).  PG_PLAN: power domains.  PG_K: contact thinning (default 4).
@@ -357,7 +359,7 @@ def contacts13(pin, net, inst_y0, inst_y1, rows, metal=(), blocked_y=(), w12=DEF
     ys = [r[0] for r in rows]
     first = bisect.bisect_left(ys, y0 + PAD_H // 2)
     for k, (y, n) in enumerate(rows[first:bisect.bisect_right(ys, y1 - PAD_H // 2)], first):
-        if domains:
+        if domains and n is not None:
             n = net_at(k, n, x, y, domains)
         if n != net or y - inst_y0 < EDGE or inst_y1 - y < EDGE:
             continue
@@ -438,7 +440,7 @@ def jog13(pin, net, rows, metal=(), blocked_y=(), domains=(), max_jog=MAX_JOG, u
             i0, i1 = bisect.bisect_left(ys, yp - max_jog), bisect.bisect_right(ys, yp + max_jog)
             for k in sorted(range(i0, i1), key=lambda k: (abs(ys[k] - yp), ys[k])):
                 yr, n = rows[k]
-                if domains:
+                if domains and n is not None:
                     n = net_at(k, n, x, yr, domains)
                 a, b = min(yp, yr) - half, max(yp, yr) + half
                 upper_half = M11_TOP_LANDING_HALF_HEIGHT if width != PAD_W else half
@@ -447,6 +449,87 @@ def jog13(pin, net, rows, metal=(), blocked_y=(), domains=(), max_jog=MAX_JOG, u
                 if n == net and pg_clear and not any(lo_ < b + 40 and hi_ > a - 40 for lo_, hi_ in upper_y):
                     return x, yp, yr
     return None
+
+
+M12_GAP_HALF = 540                               # clock landing half width 180 + M12 space 360
+M12_GAP_REACH = 540                              # the same in y: a landing this far beyond a row's edge is still too close to it
+SAME_NET_ROWS = 2                                # nets alternate: the next row of the same net
+
+
+class M12Gaps:
+    """Where the M12 supply rows are open for die clock taps.  spec = {"source": text, "gaps": [{"x_um", "y_um"[, "half_um"][, "name"]}]};
+    a gap opens the full width of the row nearest to y over x -/+ half (default 0.54 um).  Refused (ValueError with every reason):
+    a gap where no row comes closer than the M12 space to the landing (needless, or its place is wrong) or outside the die, and gaps
+    in neighbouring rows of the same net that overlap in x (two of them share the way around), unless spec["neighbours_ok"] says how many the owner of the list accepts."""
+
+    def __init__(self, spec, rows, width, w12):
+        self.cut, bad = collections.defaultdict(list), []
+        ys = [y for y, _n in rows]
+        for i, g in enumerate(spec["gaps"]):
+            x, y, half = (round(float(v) * DBU) for v in (g["x_um"], g["y_um"], g.get("half_um", M12_GAP_HALF / DBU)))
+            j = bisect.bisect_left(ys, y)
+            k = min((c for c in (j - 1, j) if 0 <= c < len(ys)), key=lambda c: abs(ys[c] - y))
+            if half <= 0 or not 0 <= x <= width or abs(ys[k] - y) >= w12 // 2 + M12_GAP_REACH:
+                bad.append(f"gap {i} {g.get('name', '')} at ({g['x_um']}, {g['y_um']}): no M12 row within reach")
+            else:
+                self.cut[k].append((max(0, x - half), min(width, x + half)))
+        self.count = sum(map(len, self.cut.values()))
+        for k in self.cut:
+            self.cut[k] = self.merged(self.cut[k])
+        near = [(k, a) for k in sorted(self.cut) for a, b in self.cut[k] if any(c < b and d > a for c, d in self.cut.get(k + SAME_NET_ROWS, ()))]
+        self.neighbours = len(near)
+        if len(near) > int(spec.get("neighbours_ok", 0)):
+            bad.append(f"{len(near)} gaps lie beside a gap in the next row of the same net, accepted {int(spec.get('neighbours_ok', 0))}: "
+                       + ", ".join(f"({a / DBU:g}, {ys[k] / DBU:g})" for k, a in near[:5]))
+        if bad:
+            raise ValueError("PG_M12_GAPS: " + "; ".join(bad[:20]))
+
+    @staticmethod
+    def merged(spans):
+        out = []
+        for a, b in sorted(spans):
+            if out and a <= out[-1][1]:
+                out[-1] = (out[-1][0], max(b, out[-1][1]))
+            else:
+                out.append((a, b))
+        return out
+
+    def open(self, k, a, b):
+        """does row k miss metal anywhere in [a, b]"""
+        return any(c < b and d > a for c, d in self.cut.get(k, ()))
+
+    def pieces(self, k, piece, crossings):
+        """[(a, b, net)] left of one drawn row piece.  crossings = [(a, b)] every same-net M13 crossing (full via array width); a rest
+        without a complete one would hang in the air: it is left out and becomes part of the gap."""
+        a, b, net = piece
+        rest, at = [], a
+        for c, d in self.cut.get(k, ()):
+            if d <= a or c >= b:
+                continue
+            if c > at:
+                rest.append((at, c))
+            at = d
+        if at < b:
+            rest.append((at, b))
+        if rest == [(a, b)]:
+            return [piece], 0
+        keep = [r for r in rest if any(r[0] <= c and d <= r[1] for c, d in crossings)]
+        lost = [r for r in rest if r not in keep]
+        if lost:
+            self.cut[k] = self.merged(self.cut[k] + lost)
+        return [(c, d, net) for c, d in keep], len(lost)
+
+    def rows_at(self, rows, x, half, y0, y1):
+        """the row list with no net where a row between y0 and y1 is open at x -/+ half: contacts and jogs then pass it by.  The list
+        itself when none is (nearly every pin)."""
+        k0, k1 = ((y - rows[0][0]) // ROW for y in (y0, y1))
+        shut = [k for k in range(max(0, k0), min(len(rows), k1 + 2)) if k in self.cut and self.open(k, x - half, x + half)]
+        if not shut:
+            return rows
+        out = list(rows)
+        for k in shut:
+            out[k] = (rows[k][0], None)
+        return out
 
 
 def jog_stack_ops(pin, x, yp, yr, width, lower_width, via_offsets, bottom_offsets):
@@ -518,19 +601,31 @@ def build(env=os.environ):
         columns = m11_caps[net, y]
         columns[x] = max(columns.get(x, 0), width)
 
+    gaps, left_out, half13 = None, 0, p["w13"] // 2
+    if env.get("PG_M12_GAPS"):
+        gaps = M12Gaps(json.load(open(env["PG_M12_GAPS"])), rows, W, p["w12"])
     for k, (y, n) in enumerate(rows):
         for a, b, m in stripe_pieces(k, n, y, W, p["w12"], True, domains):
-            box(m, "M12", a, y - p["w12"] // 2, b, y + p["w12"] // 2)
+            kept = [(a, b, m)]
+            if gaps is not None and gaps.open(k, a, b):
+                kept, lost = gaps.pieces(k, (a, b, m), [(x - half13, x + half13) for j, (x, base) in enumerate(s13)
+                                                       if a <= x <= b and net_at(j, base, x, y, domains) == m])
+                left_out += lost
+            for c, d, m_ in kept:
+                box(m_, "M12", c, y - p["w12"] // 2, d, y + p["w12"] // 2)
     for j, (x, n) in enumerate(s13):
         for a, b, m in stripe_pieces(j, n, x, H, p["w13"], False, domains):
             box(m, "M13", x - p["w13"] // 2, a, x + p["w13"] // 2, b)
             odb.dbBox.create(pins[m], layer["M13"], x - p["w13"] // 2, a, x + p["w13"] // 2, b)
-    n1213 = 0
+    n1213 = lost1213 = 0
     span = (p["w13"] // 2 - 200) // CUT_PITCH_1213
     for k, (y, base12) in enumerate(rows):
         for j, (x, base13) in enumerate(s13):
             n = net_at(k, base12, x, y, domains)
             if n == net_at(j, base13, x, y, domains):
+                if gaps is not None and gaps.open(k, x - half13, x + half13):
+                    lost1213 += 1
+                    continue
                 for i in range(-span, span + 1):
                     via(n, "VIAM12_M13", x + CUT_PITCH_1213 * i, y)
                     n1213 += 1
@@ -615,11 +710,13 @@ def build(env=os.environ):
                     col = next((v for kx, v in bm.items() if abs(int(kx) - cx) <= 2), ())
                     col = [(loc[1] + h - b, loc[1] + h - a) if orient in ("MX", "R180") else (loc[1] + a, loc[1] + b)
                            for a, b in col]
-                    got, why = contacts13(pin, name, loc[1], loc[1] + h, rows, near, col, p["w12"], domains, reservations, width, access_x=contact_x, lower_width=lower_width)
+                    here = rows if gaps is None else gaps.rows_at(rows, contact_x if contact_x is not None else (pin[0] + pin[2]) // 2, max(width // 2, M12_LANDING_HALF),
+                                                                  pin[1] - MAX_JOG, pin[3] + MAX_JOG)
+                    got, why = contacts13(pin, name, loc[1], loc[1] + h, here, near, col, p["w12"], domains, reservations, width, access_x=contact_x, lower_width=lower_width)
                     stats.update(why)
                     stats["pin_rects"] += 1
                     if not got and env.get("PG_JOG", "1") != "0":
-                        j = jog13(pin, name, rows, near, col, domains, reservations=reservations, width=width, access_x=contact_x, lower_width=lower_width,
+                        j = jog13(pin, name, here, near, col, domains, reservations=reservations, width=width, access_x=contact_x, lower_width=lower_width,
                                   stagger=stagger.get((name, local_pin)), bounds=(loc[1], loc[1] + h))
                         if j:
                             x, yp, yr = j
@@ -639,7 +736,7 @@ def build(env=os.environ):
                             thin_got = []
                         else:
                             stats["pin_rects_without_contact"] += 1
-                            if why["opposite_net_pad_blocked"] or jog13(pin, name, rows, near, col, domains, width=width, access_x=contact_x, lower_width=lower_width,
+                            if why["opposite_net_pad_blocked"] or jog13(pin, name, here, near, col, domains, width=width, access_x=contact_x, lower_width=lower_width,
                                                                           stagger=stagger.get((name, local_pin)), bounds=(loc[1], loc[1] + h)):
                                 stats["opposite_net_unseated"] += 1
                             thin_got = []
@@ -672,6 +769,8 @@ def build(env=os.environ):
         stats["m11_same_net_cap_bridges"] += 1
     odb.write_db(db, env["PG_OUT"])
     out = dict(schema=SCHEMA, params=p, m12_stripes=len(rows), m13_stripes=len(s13), vias_m12_m13=n1213,
+               **({} if gaps is None else dict(m12_gaps=dict(asked=gaps.count, beside_a_gap_in_the_next_row=gaps.neighbours, crossings_left_out=lost1213,
+                                                            row_pieces_left_out=left_out, half_um=M12_GAP_HALF / DBU))),
                k=K, domains=len(domains), domain_nets=dnets, masters_without_list=sorted(unlisted), **stats)
     proof = metal_proof(stats["instances"], stats["instances_listed"], stats["pin_rects"], stats["pin_rects_listed"],
                         unlisted, dead)
