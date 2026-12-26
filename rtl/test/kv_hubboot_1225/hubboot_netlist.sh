@@ -4,7 +4,7 @@
 export CCACHE_DISABLE=1
 set -u; r=$(cd "$(dirname "$0")/../../.." && pwd); o=$(realpath -m "$1"); C=$(realpath "$2"); T=$r/rtl/test/kv_hubboot_1225; X=$r/rtl/qwen_sys/kv_hubboot_20261225; mkdir -p "$o"
 V=$HOME/.local/opentallas-tools/verilator-5.050/bin/verilator; [ -x "$V" ] || V=verilator
-N=$r/physical/die_plan/qwen_kvsys/bind/kv45/die_bound_native_mission_lc_kst2_hb.v.gz
+N=$r/physical/die_plan/qwen_kvsys/bind/kv45/die_bound_native_mission_lc_kst2_hb_sp11.v.gz
 Y=$(for d in $(cd "$r" && git ls-files rtl | grep '\.s\?v$' | grep -v /test/ | xargs -n1 dirname | sort -u); do echo "-y $r/$d"; done)
 one(){ m=$1; d=$o/$m; mkdir -p "$d"; python3 -I "$T/hubboot_sub.py" "$N" "$d/sub.sv" $([ "$m" = good ] || echo "$m") > "$d/cut.log" 2>&1 || { echo "WRONG cut $m"; return; }
  # nets whose driver lies outside the cut: 0, so that the random power-up runs randomise registers only (they were 0 before, too)
