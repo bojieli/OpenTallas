@@ -28,8 +28,8 @@ module qfd_emb_int8_fp32 #(
     localparam integer SCALE_AT = 64, ROPE_AT = 77, ROPE_END = 84;
     localparam integer OUT_AT = 85 + GAP, OUT_END = OUT_AT + 255;
     // edges from the read counter to the output register's input: address 2 (common, own per lane), store 2, word select 1,
-    // decode 4, result register 1
-    localparam integer RD_LEAD = 10;
+    // decode 5, result register 1
+    localparam integer RD_LEAD = 11;
     localparam integer RD_AT = OUT_AT - RD_LEAD;
     initial begin
         if (LAT < 2) $fatal(1, "qfd_emb_int8_fp32: LAT %0d below 2", LAT);
@@ -180,8 +180,9 @@ endmodule
     qfd_emb_dec_p u_dec (.clk(clk), .code(c), .scale(sc), .value(value), .fault(fault));
 endmodule
 
-// ot_hdc_qwen_int8_embed_decode in four stages: same value and fault for every code and scale, four edges later.
+// ot_hdc_qwen_int8_embed_decode in five stages: same value and fault for every code and scale, five edges later.
 // The code is normalised first, so the product of two 1.x numbers needs a one-bit correction only.
+// The 8 x 8 product is built from four 8 x 2 products in three stages with one adder each.
 module qfd_emb_dec_p (
     input  wire        clk,
     input  wire [7:0]  code,
@@ -194,6 +195,7 @@ module qfd_emb_dec_p (
     integer i;
     always @* begin m = 3'd0; for (i = 0; i < 8; i = i + 1) if (mag[i]) m = i[2:0]; end
     reg [7:0]  n1;  reg [2:0] m1; reg s1, z1; reg [14:0] sc1;
+    reg [9:0]  q0, q1, q2, q3; reg [9:0] e0; reg sy, zy, by;     // code x two scale bits each
     reg [11:0] pl, ph; reg [9:0] e1; reg sx, zx, bx;     // the two halves of the product, added in the next stage
     reg [15:0] p2;  reg [9:0] e2; reg s2, z2, b2;
     reg [31:0] v3;  reg f3;
@@ -201,9 +203,11 @@ module qfd_emb_dec_p (
     wire       ov = b2 || (!z2 && e > 10'd254);
     always @(posedge clk) begin
         n1 <= mag << (3'd7 - m); m1 <= m; s1 <= code[7] ^ scale[15]; z1 <= mag == 8'd0; sc1 <= scale[14:0];
-        pl <= n1 * sc1[3:0]; ph <= n1 * {1'b1, sc1[6:4]};
-        e1 <= {2'd0, sc1[14:7]} + {7'd0, m1};
-        sx <= s1; zx <= z1; bx <= sc1[14:7] == 8'd0 || sc1[14:7] == 8'hff;
+        q0 <= n1 * sc1[1:0]; q1 <= n1 * sc1[3:2]; q2 <= n1 * sc1[5:4]; q3 <= n1 * {1'b1, sc1[6]};
+        e0 <= {2'd0, sc1[14:7]} + {7'd0, m1};
+        sy <= s1; zy <= z1; by <= sc1[14:7] == 8'd0 || sc1[14:7] == 8'hff;
+        pl <= {2'd0, q0} + {q1, 2'd0}; ph <= {2'd0, q2} + {q3, 2'd0};
+        e1 <= e0; sx <= sy; zx <= zy; bx <= by;
         p2 <= {ph, 4'd0} + {4'd0, pl};
         e2 <= e1; s2 <= sx; z2 <= zx; b2 <= bx;
         f3 <= ov;

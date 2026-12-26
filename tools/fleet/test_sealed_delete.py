@@ -264,9 +264,9 @@ def test_hard_links_to_outside_files_survive(tmp_path, monkeypatch):
 def test_tree_changed_between_verification_and_delete(tmp_path, monkeypatch):
     tree, parent, arch, rcp = mk(tmp_path, monkeypatch)
     real = S.walk_stat
-    def late(t):
+    def late(t, *a):
         (Path(t) / "appeared.txt").write_text("x")
-        return real(t)
+        return real(t, *a)
     monkeypatch.setattr(S, "walk_stat", late)
     rc, out = go(tree, rcp, execute=True)
     assert rc == 1 and "changed while it was being verified" in out and (tree / "physical").exists()

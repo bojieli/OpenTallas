@@ -2268,11 +2268,12 @@ def keep_dbs_refusal(target):
         return "KEEP-DBS: the check against COUNT's keep list failed (%s: %s): nothing is deleted" % (type(e).__name__, str(e)[:160])
 
 
-def refuse(target, protected=None, ptext=None, why_list=None, current=None, allow=None, trimmed_dirs=None, sealed_ok=False):
-    """_refuse_rules(), and when these let the target go, COUNT's keep list"""
+def refuse(target, protected=None, ptext=None, why_list=None, current=None, allow=None, trimmed_dirs=None, sealed_ok=False, parts=None):
+    """_refuse_rules(), and when these let the target go, COUNT's keep list.  parts = the paths of the target that would go, when a folder nobody can list stays
+    behind (sealed_delete.user_approved_delete): every other rule still looks at the whole target"""
     why = _refuse_rules(target, protected, ptext, why_list, current, allow, trimmed_dirs, sealed_ok)
     if not why:
-        why = keep_dbs_refusal(target)
+        why = keep_dbs_refusal(target) if parts is None else next(filter(None, map(keep_dbs_refusal, parts)), None)
         EVID["why"] = why
     return why
 
