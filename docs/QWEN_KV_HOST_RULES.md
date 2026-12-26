@@ -30,8 +30,8 @@ The bench puts the coordinator into recovery by hand, as a faulted token does. T
 
 | Pin | Rule | Basis |
 |---|---|---|
-| KV `pad_por_n` | low for at least 2,600 clock periods | reset rule of QC and HEAD, version 13 |
-| HEAD `pad_rst_n` | two low pulses, all HEAD dies at the same time; lengths and START timing as in reset rule version 13 | reset rule, version 13 |
+| KV `pad_por_n` | low for at least 2,600 clock periods | reset rule of QC and HEAD, version 14 |
+| HEAD `pad_rst_n` | two low pulses, all HEAD dies at the same time; lengths and START timing as in reset rule version 14 | reset rule, version 14 |
 
 Dies that QC's ring links together are reset in the same sequence.
 
