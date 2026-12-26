@@ -7,6 +7,7 @@
 # Fetch FIFO full (OT_SVC_ATT_RDPIPE, full_stalls > 0): ARGS="+nsel=80 +ownm=2 +pc1=1 +lat=200 +xwait=1500 +gogap=1500".
 # With OT_SVC_DIEPOS in BASE add +diepos=1 (the CFG frame then carries the die position; without it fault 25 is right).
 set -euo pipefail
+TB=${TB:-tb_svc_att_land_prog}      # bench; tb_svc_att_scanx (OT_SVC_SCANX): one memory model per copy, requests compared as sequences
 O=$(realpath -m "$1"); SEEDS=${SEEDS:-"1 2"}; ARGS=${ARGS:-}; ROWX=${ROWX:-1}; GDEFS=${GDEFS:-}; DROP=${DROP:-none}
 BASE=${BASE:-OT_SVC_ATT_MEM_MACRO OT_SVC_ATT_LAND_SRAM}; OPTS=${OPTS:?}; MUT1=${MUT1:?}; MUT2=${MUT2:?}
 VL=${VERILATOR:-$HOME/.local/opentallas-tools/verilator-5.050/bin/verilator}
@@ -41,12 +42,12 @@ case " ${SRC[*]} " in *" $E "*) ;; *) SRC+=("$E");; esac
 # ENGLIB=DIR reuses the libraries of an earlier run with the same defines and engine text (ENGLIB/engine.sum guards it).
 { echo "\`verilator_config"; echo "hier_block -module \"ot_s81_svc_attn_s\""; grep -o "^module ot_s81_svc_attn_s_[a-z]*" "$O/src/engines.sv" | sed "s/module \(.*\)/hier_block -module \"\1\"/" || true; } > "$O/src/hier.vlt"
 M=physical/asap7_memory_macros_v2; G=(); for d in $GDEFS; do G+=("-D$d"); done
-ARG=(--top-module tb_svc_att_land_prog -j ${J:-12} --output-split 20000 --output-split-cfuncs 2000 -Wno-fatal -Wno-WIDTH -Wno-TIMESCALEMOD -Wno-MULTIDRIVEN
+ARG=(--top-module $TB -j ${J:-12} --output-split 20000 --output-split-cfuncs 2000 -Wno-fatal -Wno-WIDTH -Wno-TIMESCALEMOD -Wno-MULTIDRIVEN
   --unroll-count 16 --unroll-limit 131072 -MAKEFLAGS OPT_SLOW=-O0 -CFLAGS -O1 -I"$D" -DOT_SVC_ALLQ -DOT_SVC_H8 -DOT_SVC_H8_REUSE_RT2 -DOT_ATTN_HCORE
   -DOT_S81C_HCORE_CTLA -DOT_S81C_HCORE_RST_TIMED -DOT_SVC_MEM_COV -DOT_SVC_RNX_CHK "${G[@]}" -GROWX=$ROWX "${RS_DEF[@]}")
-CP=("$O"/src/dsdv_svc_att_{f,m,ml,mq}.sv); REST=($D/dsdv_svc_mem_ar.sv $D/dsdv_svc_mem_la.sv $D/dsdv_svc_mem_lr.sv
+CP=("$O"/src/dsdv_svc_att_{f,m,ml,mq}.sv); REST=($D/dsdv_svc_mem_ar.sv $D/dsdv_svc_mem_la.sv $D/dsdv_svc_mem_lr.sv $D/dsdv_svc_mem_sx.sv $D/dsdv_svc_scanx.sv
   $M/ot_sram_1r1w_32x128_m1_r0c0/ot_sram_1r1w_32x128_m1_r0c0.v $M/ot_sram_1r1w_160x256_m1_r0c0/ot_sram_1r1w_160x256_m1_r0c0.v
-  "${SRC[@]}" "$O/src/engines.sv" "${RS_LIB[@]}" $D/tb_svc_att_land_prog.sv)
+  "${SRC[@]}" "$O/src/engines.sv" "${RS_LIB[@]}" $D/$TB.sv)
 bad() { grep -E "%Error" "$1" | head -20; tail -10 "$1"; echo "BUILD FAILED"; exit 1; }
 SUM=$( { printf '%s\n' ${GDEFS} | sort; "$VL" -E -P "${G[@]}" -DOT_SVC_ALLQ -DOT_SVC_H8 -DOT_SVC_H8_REUSE_RT2 -DOT_ATTN_HCORE "$E" 2>/dev/null | sed 's/^ *//; s/ *$//' | grep -v '^$'
   cat "$O/src/engines.sv"; } | sha256sum | cut -c1-16)
@@ -56,8 +57,8 @@ else
   LB=$O/englib; mkdir -p "$LB"
   # MAKE=true: write the rules only; Verilator would otherwise run its second pass (the flattening one) right here
   MAKE=true "$VL" --cc --exe --main --timing --hierarchical -fno-inline -Mdir "$LB" "${ARG[@]}" "${CP[@]}" "$O/src/hier.vlt" "${REST[@]}" > "$O/pre.log" 2>&1 || bad "$O/pre.log"
-  T=($(grep -oE "^Vot_s81_svc_attn_s[A-Za-z0-9_]*/libot_[A-Za-z0-9_]*\.a" "$LB/Vtb_svc_att_land_prog_hier.mk" | sort -u)); [ ${#T[@]} -gt 0 ] || { echo "no engine library rule"; exit 1; }
-  make -C "$LB" -f Vtb_svc_att_land_prog_hier.mk OPT_SLOW=-O0 "${T[@]}" > "$O/lib.log" 2>&1 || bad "$O/lib.log"
+  T=($(grep -oE "^Vot_s81_svc_attn_s[A-Za-z0-9_]*/libot_[A-Za-z0-9_]*\.a" "$LB/V${TB}_hier.mk" | sort -u)); [ ${#T[@]} -gt 0 ] || { echo "no engine library rule"; exit 1; }
+  make -C "$LB" -f V${TB}_hier.mk OPT_SLOW=-O0 "${T[@]}" > "$O/lib.log" 2>&1 || bad "$O/lib.log"
   echo "$SUM" > "$LB/engine.sum"
 fi
 # instance -> library wrapper: the engine module name is the wrapper name without its last _suffix; the parameters are baked in
@@ -77,9 +78,9 @@ print("engine libraries", lib)
 PY
 "$VL" --binary -Mdir "$O/obj" "${ARG[@]}" "${CP[@]}" "${REST[@]}" "$LB"/Vot_s81_svc_attn_s*/ot_s81_svc_attn_s*.sv "$LB"/Vot_s81_svc_attn_s*/libot_s81_svc_attn_s*.a > "$O/build.log" 2>&1 || bad "$O/build.log"
 echo "BUILT $(date -u +%T)"
-rc=0; pids=(); for s in $SEEDS; do "$O/obj/Vtb_svc_att_land_prog" +seed=$s $ARGS > "$O/run_s$s.log" 2>&1 & pids+=("$!"); done
+rc=0; pids=(); for s in $SEEDS; do "$O/obj/V$TB" +seed=$s $ARGS > "$O/run_s$s.log" 2>&1 & pids+=("$!"); done
 for p in "${pids[@]}"; do wait "$p" || rc=1; done
 for s in $SEEDS; do echo "== seed $s"
-  grep -E "^LAND_|^FIRST_MISMATCH|^PASS|^FAIL|^CAUGHT|^MISSED|^TIMEOUT|^RDP_COV|^PVW_FREE|^PVH_COV|^RNX_CHK" "$O/run_s$s.log" | sed -E 's/tb_svc_att_land_prog\.//' || true
+  grep -E "^LAND_|^FIRST_MISMATCH|^PASS|^FAIL|^CAUGHT|^MISSED|^TIMEOUT|^RDP_COV|^PVW_FREE|^PVH_COV|^RNX_CHK|^SCX_" "$O/run_s$s.log" | sed -E 's/tb_svc_att_[a-z_]*\.//' || true
   grep -q "^LAND_PROG_VERDICT PASS " "$O/run_s$s.log" || rc=1; done
 echo "TIMING_OPTS rc $rc $(date -u +%T)"; exit "$rc"
