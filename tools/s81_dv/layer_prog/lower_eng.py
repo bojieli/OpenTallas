@@ -32,6 +32,36 @@ def latency(return_age):
                 last_fragment=return_age + 139, ii=return_age + 64)
 
 
+# Engram round trip: requests run eng -> svc_14 -> .. -> svc_0, answers svc_0 -> .. -> svc_14 -> eng, each through all taps
+CHAIN = ['eng'] + [f'svc_{i}' for i in range(14, -1, -2)]
+TAPS_WITH_STAGES, MAX_TAP_STAGES = 15, 6      # OT_SVC_TAP_PCX 0..6 (dsdv_eng_tap_c refuses more); the west end tap has none
+SERVICE = 375       # measured age 435 (HBM 160 ns, no other load) - its 60 lane edges; reads under load take longer
+
+
+def round_trip(bind):
+    """longest age of an Engram answer in a bind (dir, bind_latency.json or its dict): bound lanes + most tap stages + SERVICE"""
+    import json
+    import re
+    from pathlib import Path
+    if not isinstance(bind, dict):
+        p = Path(bind)
+        bind = json.loads((p / 'bind_latency.json' if p.is_dir() else p).read_text())
+    hop = {}
+    for b in bind.get('buses', []):
+        m = re.fullmatch(r'(?:unit|attn|idx)__(eng|svc_\d+)__(eng|svc_\d+)', str(b.get('lane')))
+        if m:
+            if type(b.get('bound_stages')) is not int:
+                raise ValueError(f'{b["lane"]}: no bound_stages')
+            hop[m[1], m[2]] = max(hop.get((m[1], m[2]), 0), b['bound_stages'])       # which lane carries the chain differs: the longest
+    need = list(zip(CHAIN, CHAIN[1:])) + list(zip(CHAIN[::-1], CHAIN[::-1][1:]))
+    miss = [f'{a} -> {b}' for a, b in need if (a, b) not in hop]
+    if miss:
+        raise ValueError('Engram round trip unknown, the bind has no lane ' + ', '.join(miss))
+    lanes = sum(hop[x] for x in need)
+    return dict(lanes=lanes, tap_stages=TAPS_WITH_STAGES * MAX_TAP_STAGES, service=SERVICE,
+                total=lanes + TAPS_WITH_STAGES * MAX_TAP_STAGES + SERVICE)
+
+
 ENG_RE = r'(?<![\w$])(?<!module )(dsdv_eng_rr(?:_e)?)\s*(?:#\s*\((.*?)\))?\s*(\w+)\s*\('
 
 
@@ -90,6 +120,17 @@ def lower(die, op, ctx):
     name = op['op']
     ev = []
     LAT = lat_for(ctx)
+    if ctx.get('bound_eng') is not None:
+        # the lookup reads the answers RETURN_AGE after the window: one that is still on its way is not noticed
+        try:
+            rt = round_trip(ctx['bound_eng'].get('bind') or {})
+            bad = (f'Engram answers take up to {rt["total"]} edges ({rt["lanes"]} lanes, {rt["tap_stages"]} tap stages, {rt["service"]} '
+                   f'memory without other load), the bound lookup waits {LAT["return_age"]}') if rt['total'] > LAT['return_age'] else None
+        except (OSError, ValueError) as x:
+            bad = str(x)
+        if bad:
+            return dict(status='GAP', unit=UNIT, insts=INSTS, bench=BENCH, rows=[], templates=[], gunit_rows=[], svc_jobs=[], files={},
+                        events=[], latency=LAT, gap=dict(module='lower_eng', port='u_eng RETURN_AGE', missing=bad))
     if name == 'eng.lead_flit':
         ev.append(dict(cycle=t, inst='u_eng', port='f_ks', dir='in', kind='KS', tag=name, plan_only=True,
                        payload='{start, user, tok, pos} of the token start (tap of the s_7N -> seqhost start lane)'))

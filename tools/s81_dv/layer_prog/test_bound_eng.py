@@ -52,3 +52,42 @@ def test_env_bind(tmp_path, monkeypatch):
     assert E.lat_for()['return_age'] == 640
     monkeypatch.delenv('OT_BOUND_DATA')
     assert E.lat_for()['return_age'] == E.RETURN_AGE == 1536
+
+
+def bind(d, step=30, **drop):
+    """bind_latency.json with every chain hop at `step` edges; drop: lane=None removes it, lane=n sets it"""
+    import json
+    lanes = {'unit__eng__svc_14': step, 'unit__svc_14__eng': step}
+    for i in range(0, 14, 2):
+        lanes[f'idx__svc_{i}__svc_{i + 2}'] = lanes[f'unit__svc_{i + 2}__svc_{i}'] = step
+    lanes.update(drop)
+    (d / 'bind_latency.json').write_text(json.dumps(dict(buses=[dict(lane=k, bound_stages=v) for k, v in lanes.items() if v is not None])))
+    return d
+
+
+def low(d, age, op='eng.hbm_read'):
+    return E.lower(None, dict(op=op), dict(bound_eng=dict(return_age=age, bind=str(d))))
+
+
+def test_round_trip_counts_every_hop(tmp_path):
+    assert E.round_trip(bind(tmp_path)) == dict(lanes=480, tap_stages=90, service=375, total=945)
+    assert E.round_trip(bind(tmp_path, unit__svc_4__svc_2=50))['total'] == 965
+    assert E.round_trip(bind(tmp_path, attn__svc_4__svc_6=41))['total'] == 956      # a second lane of the hop: the longer one
+
+
+@pytest.mark.parametrize('op', ['eng.lead_flit', 'eng.hash', 'eng.hbm_read'])
+def test_lookup_must_wait_for_the_round_trip(tmp_path, op):
+    r = low(bind(tmp_path), 945, op)
+    assert r['status'] == 'PARTIAL' and r['events']
+    for age in (640, 944):
+        r = low(tmp_path, age, op)
+        assert r['status'] == 'GAP' and not r['events'] and f'take up to 945 edges' in r['gap']['missing'] and f'waits {age}' in r['gap']['missing']
+
+
+def test_unknown_round_trip_is_a_gap(tmp_path):
+    r = low(bind(tmp_path, unit__svc_4__svc_2=None), 4096)
+    assert r['status'] == 'GAP' and 'no lane svc_4 -> svc_2' in r['gap']['missing'] and not r['events']
+    assert low(bind(tmp_path, unit__svc_4__svc_2='30'), 4096)['status'] == 'GAP'
+    assert low(tmp_path / 'nix', 4096)['status'] == 'GAP'
+    assert E.lower(None, dict(op='eng.hash'), dict(bound_eng=dict(return_age=4096)))['status'] == 'GAP'
+    assert E.lower(None, dict(op='eng.hash'), {})['status'] == 'PARTIAL'            # no bind: planning only
