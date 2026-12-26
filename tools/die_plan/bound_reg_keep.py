@@ -258,6 +258,7 @@ def netlist(b, net):
     text (two memory banks with the same content: lanes 6 and 7 of leaf t5_r2), or a reader that ignores the bits."""
     n_of = lambda r: sum(net.count.get(p + r, 0) for p in ("u_bound.", ""))
     tw = b.twins()
+    claimed = set()                                             # flops under a wire's name already given to a register: one flop, one bit
     out = []
     for r, (w, _k) in b.regs.items():
         c = n_of(r)
@@ -267,9 +268,16 @@ def netlist(b, net):
         got = [net.bit(r, i, w) for i in range(w)]
         own = re.compile(r"^(?:u_bound\.)?" + re.escape(r) + r"(?:\[\d+\])?$")
         into = [x for x in got if x and x != "tied" and not own.match(x)]
-        named = [x for x in into if re.sub(r"^u_bound\.|\[\d+\]$", "", x) not in b.regs and "." not in re.sub(r"^u_bound\.", "", x)]
-        c += len(named)                                         # its own flop under the name of the wire behind it: not lost
-        into = [x for x in into if x not in named]
+        named, rest_of = [], []
+        for x in into:                                          # its own flop under the name of the wire behind it: not lost
+            alias = re.sub(r"^u_bound\.|\[\d+\]$", "", x) not in b.regs and "." not in re.sub(r"^u_bound\.", "", x)
+            if alias and x not in claimed:
+                claimed.add(x)
+                named.append(x)
+            else:
+                rest_of.append(x)
+        c += len(named)
+        into = rest_of
         const = sum(x == "tied" or (i < len(src) and src[i]) for i, x in enumerate(got))
         if c >= w:
             continue

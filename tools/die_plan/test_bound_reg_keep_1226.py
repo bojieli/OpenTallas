@@ -158,3 +158,19 @@ def test_what_the_flops_became(tmp_path, capsys):
     assert f"SHORT {STAGE} declared 4 flops 0: 4 merged into g_u_g_ln_5_u_cst_hi_gd_s_0_u_src_00aa_q" in out
     assert "unread" not in out and "dead" not in out and "const" not in out
     assert "2 of these short by 8 flops" in out and "4 registers without a reader are not counted" in out
+
+
+@pytest.mark.parametrize("flops_behind,rc", [(2, 0), (1, 1)])
+def test_a_flop_under_a_wire_name_counts_once(tmp_path, capsys, flops_behind, rc):
+    """yosys names a flop after a consumer's wire: it is still this register's flop, but two registers behind ONE such flop are merged"""
+    a, b = "g_u_async_a_q", "g_u_async_b_q"
+    t = net((a, b)).replace("endmodule\n", "")
+    for i in range(4):
+        for k, n in enumerate((a, b)):
+            q = f"_q{i}_{k if flops_behind == 2 else 0}_"
+            if k < flops_behind:
+                t += f"  DFFHQNx1_ASAP7_75t_R \\u_bound.w_alias{k}_{i}$_DFF_P_  (\n    .QN({q})\n  );\n"
+            t += f"  INVx1_ASAP7_75t_R _i{i}{k}_ (\n    .A({q}),\n    .Y(\\u_bound.{n}[{i}] )\n  );\n"
+    (tmp_path / "n.v").write_text(t + "endmodule\n")
+    assert B.main(["netlist", str(kit(tmp_path)), str(tmp_path / "n.v")]) == rc
+    assert ("1 of these short by 4 flops" in capsys.readouterr().out) == bool(rc)
