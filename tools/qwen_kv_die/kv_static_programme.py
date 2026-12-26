@@ -586,7 +586,10 @@ def es_cfg_words(ctrl_lat=ES_CFG_CTRL_LAT, relay=(0, 0, 0, 0), return_relay=(0, 
     a = {stack[1:0], pc[4:0], reg[2:0]} (the dispatcher's es_cfg_addr = a[7:0]; data[17:16] = stack is checked against
     a[9:8]); target 13 word a = beat segment a (8 words, unused segments {len 0, off 0} = never a slot)."""
     import kvjc3_pc_chain as C3
-    words = C3.boot_words(C3.emb_calendar(ctrl_lat, list(relay), return_relay=return_relay, scale_gap=ES_SCALE_GAP, chain=chain))
+    cal = C3.emb_calendar(ctrl_lat, list(relay), return_relay=return_relay, scale_gap=ES_SCALE_GAP, chain=chain)
+    if chain is not None:       # a bound die: its PC cores must hold the reads this calendar has out at once
+        C3.require_endpoints(cal)
+    words = C3.boot_words(cal)
     pc, beat = [None] * ES_CFG_WORDS[0], [(1 << 62)] * ES_CFG_WORDS[1]
     for addr, data in words:
         if data >> 62 == 0:

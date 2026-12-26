@@ -102,6 +102,44 @@ class Table(unittest.TestCase):
         self.assertEqual([p for p in range(32) if C.chain_in(2, p, r, c) != C.chain_in(2, p, r, z) or C.chain_back(1, p, c)], [])
 
 
+class Endpoint(unittest.TestCase):
+    ONE = C.BOUND_STATION.parents[4] / 'rtl/qwen_sys/static_embedding_20261014/qkd_static_kv_pc_es_merge.sv'
+    TWO = """module qkd_embedding_static_pc_strap (input clk);
+    reg [1:0] np, nh; reg [41:0] tag [0:1]; reg [259:1] h_d [0:1];
+    always @(posedge clk) if (issue_v && (!boot_ready || np == 2'd2)) fault <= 1;
+endmodule
+"""
+
+    def test_reads_out(self):
+        self.assertEqual(C.open_reads(C.emb_calendar(92, [0] * 4)), 1)
+        self.assertEqual(C.open_reads(C.emb_calendar(535, [0] * 4, scale_gap=8, chain=load(DOC))), 2)
+
+    def test_core_with_one_read_stops(self):
+        one, two = C.emb_calendar(92, [0] * 4), C.emb_calendar(535, [0] * 4, scale_gap=8)
+        with tempfile.TemporaryDirectory() as t:
+            p = Path(t) / 'two.sv'
+            p.write_text(self.TWO)
+            self.assertEqual((C.endpoint_reads(self.ONE), C.endpoint_reads(p)), (1, 2))
+            C.require_endpoints(one, [self.ONE, p])
+            C.require_endpoints(two, [p, p])
+            for cores in ([self.ONE, p], [p, self.ONE]):
+                with self.assertRaisesRegex(ValueError, 'holds one'):
+                    C.require_endpoints(two, cores)
+            for a, b in (("np == 2'd2", "np == 2'd3"), ('tag [0:1]', 'tag [0:2]'), ('h_d [0:1]', 'h_d'), ('reg [1:0] np', 'reg pending; reg [1:0] np')):
+                p.write_text(self.TWO.replace(a, b))
+                with self.assertRaises(ValueError):
+                    C.endpoint_reads(p)
+
+    def test_image_of_a_bound_die_stops(self):
+        c, z = load(DOC), dict(relay=[0] * 4, return_relay=[0] * 4)
+        with mock.patch.object(P, 'ES_SCALE_GAP', 8), mock.patch.object(C, 'endpoint_reads', return_value=1):
+            P.es_cfg_words(535, **z)
+            with self.assertRaisesRegex(ValueError, 'holds one'):
+                P.es_cfg_words(535, chain=c, **z)
+        with mock.patch.object(P, 'ES_SCALE_GAP', 8), mock.patch.object(C, 'endpoint_reads', return_value=2):
+            P.es_cfg_words(535, chain=c, **z)
+
+
 class Calendar(unittest.TestCase):
     def test_words_reach_the_root_in_order(self):
         c = load(DOC)

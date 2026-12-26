@@ -48,6 +48,36 @@ def station_hop(path):
     raise ValueError(f'{path}: dout has neither the plain nor the registered form')
 
 
+BOUND_ENDPOINTS = tuple(BOUND_STATION.parents[1] / c / 'qkd_static_kv_pc_es_merge.sv' for c in ('qkd_kvs_pcc', 'qkd_kvs_pcc_h_head_p'))
+
+
+def endpoint_reads(path):
+    """Embedding reads a PC core may have out at once, read from the RTL of its endpoint: 1 = one label (pending), 2 = the two
+    labels and two early answers of rf_kv5_two_reads.py.  Any other form stops."""
+    t = re.sub(r'//[^\n]*|/\*.*?\*/', '', Path(path).read_text(), flags=re.S)
+    t = t[t.index('module qkd_embedding_static_pc_strap'):]
+    t = t[:t.index('endmodule')]
+    one = bool(re.search(r'\breg\s+pending\s*;', t))
+    two = all(re.search(x, t) for x in (r'\btag\s*\[0:1\]', r'\bh_d\s*\[0:1\]', r"issue_v\s*&&[^;]*\bnp\s*==\s*2'd2"))
+    if one == two:
+        raise ValueError(f'{path}: neither the endpoint for one read nor the one for two')
+    return 2 if two else 1
+
+
+def open_reads(cal):
+    """The most reads any PC has out at once in an embedding calendar: 2 when a scale read leaves before the code answer is taken."""
+    return max(1 + (p['absolute']['SISS'] <= p['absolute']['RET']) for p in cal['pcs'].values())
+
+
+def require_endpoints(cal, paths=BOUND_ENDPOINTS):
+    """A bound die: every PC core must hold as many reads as the calendar has out at once."""
+    need = open_reads(cal)
+    bad = [str(p) for p in paths if endpoint_reads(p) < need]
+    if bad:
+        raise ValueError(f'the embedding calendar has {need} reads out at one PC, but this core holds one: {bad}; its endpoint '
+                         'faults and labels the code word as the scale word (cores of rf_kv5_two_reads.py needed)')
+
+
 def chain_from_tsv(text, plan_sha256, bus_groups_sha256):
     """The load_chain document from the plan's link table: tab separated, columns stack, direction (out / return), from, to, cycles
     (registers from core pin to core pin).  Links to and from the hub are not between PCs: the relay table has them."""
