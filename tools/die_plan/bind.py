@@ -3814,7 +3814,12 @@ class Binder:
             return ("int", (nm or self.rel_of)(d[1]), d[2], d[3], d[4])
         if k == "x":
             L, j = self.bitpos[(d[1], p, d[2], d[3], d[4])]
-            return ("bus", L["iname"], j) + ((d[7],) if len(d) > 7 else ())
+            if len(d) <= 7:
+                return ("bus", L["iname"], j)
+            # DIEPAD: the die stages of this lane bit are stations in the die top, not contents of the unit; a pad that is
+            # all die stages reads like an unpadded bit, or equal units split by what stands in front of them
+            die = getattr(self, "die_lane", {}).get((p, L["iname"], j), (0,))[0]
+            return ("bus", L["iname"], j) + ((d[7] - die,) if d[7] - die or not die else ())
         if k == "strap":
             inst_vals[("strap",) + where] = d[1]
             return ("strap",)
