@@ -10126,6 +10126,23 @@ def head_port_hold_budget(P, tn):
     return dict(mode="legacy", kind="ff_hold_port_start_only", plan_sha256=actual, requires_parent=True)
 
 
+FF_TAP_RESERVE_MARK = "# DIE_SPOT_FF_RESERVE (HEAD-FIX 12-08)"
+
+
+def ff_tap_reserve_install(kd):
+    """OT_FF_TAP_RESERVE=1: ff_tap_reserve.tcl goes into the kit's face_flops.tcl, after the reserve procs and before the first FIRM placer; else nothing"""
+    v = os.environ.get("OT_FF_TAP_RESERVE", "0")
+    if v not in ("0", "1", ""):
+        raise ValueError(f"OT_FF_TAP_RESERVE must be 0 or 1, got {v!r}")
+    if v != "1":
+        return
+    hook = Path(kd) / "face_flops.tcl"
+    body = hook.read_text()
+    if body.count(FF_TAP_RESERVE_MARK) != 1:
+        raise ValueError("OT_FF_TAP_RESERVE: face_flops.tcl has no single insertion point")
+    hook.write_text(body.replace(FF_TAP_RESERVE_MARK, Path(__file__).with_name("ff_tap_reserve.tcl").read_text() + FF_TAP_RESERVE_MARK))
+
+
 def write_type_kit(P, tn, out, rtl_files, util=0.5, proof=False, root=None, hold_ff_margin=None, margins=None,
                    skip_ir=False, max_wire_um=None, rc_cal=True, master_slice=None, trial=False,
                    bump_ports=None, gpl_plain=False, land_slots=None, plain_rings=False, kit_defines=None, kit_rtl_filelist=None,
@@ -11190,6 +11207,7 @@ def write_type_kit(P, tn, out, rtl_files, util=0.5, proof=False, root=None, hold
                 reset_prefix += "set rt_consumer_taps_um {" + " ".join(
                     f"{{{i} {x:.5f} {y:.5f}}}" for i, (_, x, y) in enumerate(RT.consumer_taps(P, tn))) + "}\n"
             hook.write_text(reset_prefix + hook.read_text())
+    ff_tap_reserve_install(kd)    # KV-PV 12-26 (OT_FF_TAP_RESERVE=1 only): the FIRM register placers go round the well-tap cells
     import bridge_cts as _BC; _BC.install(kd, tn, os.environ.get("OT_GEN_BRIDGE_CTS"))   # SVC-LO-C 12-25, opt-in: extra clock-tree steps of the five phy_bridge kits
     pgcap_install(kd)          # DRT0255 C3b (OT_PGCAP=1 only): pg_pair_cap.tcl + hook line at the end of grt_pre.tcl
     grt_clock_first_install(kd)   # FLOW-CLKGRT-1121 (OT_GRT_CLOCK_FIRST=1 only): grt_clock_first.tcl + hook line, after pgcap
@@ -14391,6 +14409,11 @@ def write_phys(raw, out, rtl_root=None, types=None, util=0.5, proof=False, kit_r
     port-only wrapper with the plan type's module name and exact pins) instead of the generated plan wrapper"""
     import gen_rtl
     import master_slice as MS
+    if os.environ.get("OT_RELAY_SITES_FILE"):                 # KV-PV 12-26: released addition files of register places (kit_istations.merged_relay_sites)
+        import kit_istations
+        kit_istations.set_plan_sha(plan_path)
+        for _p, _s in kit_istations.relay_sites_file_specs():
+            print(f"RELAY-SITES-FILE {_s[:12]} {_p}", flush=True)
     plan_scope = S.plan_scope_mode(None, trial, types)        # PLAN-SCOPE 12-24: a wrong value / no --trial / no --types refuses before anything is read
     # KIT-OVERLAY-1 (opt-in, gen phys --type-overlay FILE): a positions-only intra-type overlay (type_overlay.py) on the
     # die's last strict-bound plan.  Exactly one --types type, validated for that type only (type-scoped schema + G0
@@ -14610,6 +14633,13 @@ def write_phys(raw, out, rtl_root=None, types=None, util=0.5, proof=False, kit_r
             (Path(kits[-1]) / "PAIR_PROGRAMME_CLOSED.json").unlink(missing_ok=True)      # a receipt of an earlier kit in this folder
             if _ppm:
                 _ppf.write_text(json.dumps(dict(schema="opentallas.pair_programme_open.v1", pair_programme=_ppm), indent=1) + "\n")
+            elif _kj.is_file():
+                import pair_programme_pending as PPP     # kit RTL of a tool that knows no mark: the kit says so and signoff.pair_image_problem refuses it
+                _ppl = [(Path(f).name, i) for f in json.loads(_kj.read_text()).get("files") or [] if Path(f).name.startswith(tn) and Path(f).is_file()
+                        for i, _v in PPP.leaf_txdp(Path(f).read_text(errors="replace"))]
+                if _ppl:
+                    _ppf.write_text(json.dumps(dict(schema="opentallas.pair_programme_open.v1", pair_programme={}, no_mark_for=_ppl), indent=1) + "\n")
+                    print(f"PAIR_PROGRAMME {tn}: the kit RTL holds the link leaf {_ppl} and kit_rtl.json carries no mark: this kit cannot be signed, make its kit RTL again")
             import bind_gate_scope as GSC            # GATE-SCOPE 12-25: findings the plan gate of a bind of some types did not judge go with the kit
             if GSC.kit_rtl_to_kit(_kj, kits[-1]):
                 print(f"GATE-SCOPE {tn}: the bind's plan gate left findings on other types unjudged ({GSC.NOTE} in the kit); sign-off needs a later full gate")

@@ -1946,6 +1946,7 @@ class Binder:
         self.cross_stages = defaultdict(list)                # (sp, dp, src ci, port) -> [as-built stages]
         self.intra_dly = defaultdict(set)                    # part -> {(src ci, port, stages)}
         self.intra_extra_hit = set()                         # (type, rule index) of the intra_extra_stages rules in use
+        self.intra_bit_hit = {}                              # (type, rule index) -> {part: {bits seen}} of the intra_bit_stages rules
         self.clk_dom = defaultdict(set)                      # part -> {domain}
         self.sinks = {}                                      # (ci, port, bit) -> descriptor
         self.reset_age = defaultdict(list)                   # part -> as-built release stages of replaced resets
@@ -1971,6 +1972,7 @@ class Binder:
         if report_open_inputs:
             self.open_input_report()
         self.intra_extra_unmatched()
+        self.intra_bit_audit()
         self.counts = dict(cnt)
         if self.pc:
             self.pc.apply_sinks()
@@ -2259,6 +2261,65 @@ class Binder:
                         f"INTRA-EXTRA-NO-MATCH {t} rule={k} class={r.get('class')} src={r.get('src')} port={r.get('port')} "
                         f"sink={r.get('sink')}: no intra-partition link matches, no register added")
 
+    def _intra_bit_stages(self, p, sci, spn, sb, ci, st):
+        """KV-HUB-HGI 12-25: budgets.intra_bit_stages sets the TOTAL depth of a kept intra-partition transport pipe per source bit.  Needed where
+        one bus carries fields that arrive at different times once their lanes are bound (KV attention fan: two of four Q slices come from the
+        other hub).  This departs from the netlist's own depth on purpose, so `native` must name that depth: another netlist is an error, not a
+        silent change.  No rule = the netlist's depth."""
+        rules = ((self.plan.get("budgets") or {}).get("intra_bit_stages") or {})
+        if not rules:
+            return st
+        ptype = {x["name"]: x["type"] for x in self.plan.get("partitions", [])}.get(p)
+        got = None
+        for k, r in enumerate(rules.get(ptype, [])):
+            if not (re.search(r["src"], self.F.cells[sci].path) and re.search(r["port"], spn) and re.search(r["sink"], self.F.cells[ci].path)):
+                continue
+            tag = f"INTRA-BIT-STAGES {ptype} rule={k} {self.F.cells[sci].path}.{spn}[{sb}]"
+            if got is not None:
+                self.errors.append(f"{tag}: more than one rule matches")
+                continue
+            if st != r["native"]:
+                self.errors.append(f"{tag}: the netlist has {st} stages, the rule expects {r['native']}")
+            hit = [n for a, b, n in r["bits"] if a <= sb <= b]
+            got = hit[0] if hit else st                      # a gap is reported by intra_bit_audit
+            self.intra_bit_hit.setdefault((ptype, k), {}).setdefault((p, sci, spn), set()).add(sb)
+        return st if got is None else got
+
+    def intra_bit_audit(self):
+        """every intra_bit_stages rule names a type of the plan, covers 0..width-1 exactly once, matched one bus per partition with all its
+        bits, and brings every field to the same total with the plan's lanes"""
+        lanes = (self.plan.get("latency") or {}).get("lanes") or {}
+        parts = defaultdict(set)
+        for x in self.plan.get("partitions", []):
+            parts[x["type"]].add(x["name"])
+        for t, rows in sorted(((self.plan.get("budgets") or {}).get("intra_bit_stages") or {}).items()):
+            if t not in parts:
+                self.errors.append(f"INTRA-BIT-STAGES {t}: no partition of the plan has this type, its rules would be ignored")
+            for k, r in enumerate(rows):
+                tag, W, at = f"INTRA-BIT-STAGES {t} rule={k}", r["width"], 0
+                if len(r["arrive"]) != len(r["bits"]):
+                    self.errors.append(f"{tag}: {len(r['bits'])} bit ranges but {len(r['arrive'])} arrivals")
+                for (a, b, n), (ids, more) in zip(r["bits"], r["arrive"]):
+                    gone = [x for x in ids if x not in lanes]
+                    got = None if gone else sum(int(lanes[x]["cycles"]) for x in ids) + more + n
+                    if got != r["total"]:
+                        self.errors.append(f"{tag} bits [{a}, {b}]: " + (f"lanes {gone} are not in the plan" if gone else
+                                           f"{'+'.join(ids)} + {more} + {n} stages = {got}, the rule needs {r['total']}"))
+                for a, b, _n in sorted(r["bits"]):
+                    if a != at or b < a:
+                        self.errors.append(f"{tag}: bits [{a}, {b}] do not continue at bit {at} (gap or overlap)")
+                    at = b + 1
+                if at != W:
+                    self.errors.append(f"{tag}: the ranges end at bit {at - 1}, the width is {W}")
+                seen = self.intra_bit_hit.get((t, k), {})
+                for p in sorted(parts[t] & {q for q in self.cpart.values()}):
+                    buses = [(key, bits) for key, bits in seen.items() if key[0] == p]
+                    if len(buses) != 1:
+                        self.errors.append(f"{tag}: {len(buses)} buses match in {p}, 1 expected")
+                    for key, bits in buses:
+                        if bits != set(range(W)):
+                            self.errors.append(f"{tag}: {len(bits)} of {W} bits of {self.F.cells[key[1]].path}.{key[2]} have a sink in {p}")
+
     def _src_desc(self, p, s, cnt, ci, pn, i):
         """a non-OR logical source as seen from partition p"""
         k = s[0]
@@ -2269,6 +2330,7 @@ class Binder:
                 cnt["source_unmapped"] += 1
                 return ("err", "source cell unmapped")
             if sp == p:
+                st = self._intra_bit_stages(p, sci, spn, sb, ci, st)
                 st += self._intra_extra_stages(p, sci, spn, ci, pn)
                 if st:
                     self.intra_dly[p].add((sci, spn, st))
@@ -8191,6 +8253,10 @@ def cmd_bind(a):
     fl = [str(f) for f in srcs.get("lib", [])] + B.extra_lib + [str(f) for f in files]
     _fresh_write_text(out / "bind.f", "\n".join(fl) + "\n")
     E.bindf_record(out, B.base, fl)                  # BINDF-PORTABLE-1129: tree root + content hashes of every bind.f source
+    import pair_programme_pending                    # KV-HUB-HGI 12-25: the KV link image is not final: the type with the link leaf needs the record's TXDP and gets a mark
+    _ppe, _ppw = pair_programme_pending.check_binder(B, only_types_select(B.by_type, B.types), fl, _elab_trial(a), out)
+    B.errors.extend(_ppe)
+    B.warns.extend(_ppw)
     _qc_lane_boot(B, rep, fl + [str(f) for k in ("full", "tops") for f in srcs.get(k) or []], out)
     # HCPARAM-ALL 11-15: every hard core, built parameters vs the parameters the bound RTL really instantiates (nested + defaults)
     import hard_core_param_all
@@ -10193,6 +10259,15 @@ def cmd_kit_rtl(a):
     if _dnc:
         man["do_not_count"] = _dnc
         print(f"bind: kit-rtl {tn}: DO_NOT_COUNT ({_dnc.get('flag')}): {len(_dnc.get('findings') or [])} finding(s)", flush=True)
+    import pair_programme_pending           # KV-HUB-HGI 12-26: the open link image travels with the kit RTL; without a mark gen_phys marks the kit as not signable
+    try:
+        _ppm = pair_programme_pending.kit_mark(out, key, btxt)
+    except ValueError as exc:               # COORD 12-26: never stops a kit from building
+        _ppm = {}
+        print(f"bind: kit-rtl {tn}: PAIR_PROGRAMME WARNING the kit cannot be signed: {exc}", flush=True)
+    if _ppm:
+        man["pair_programme"] = _ppm
+        print(f"bind: kit-rtl {tn}: PAIR_PROGRAMME {_ppm}", flush=True)
     (kd / "kit_rtl.json").write_text(json.dumps(man, indent=1))
     # Physical provider specialization follows the declared plan in normal bind
     # mode, including unattended kit-wave source updates. Functional bind stays unchanged.
@@ -10343,6 +10418,12 @@ def _bind_release(a):
                 stop.append(f"PRECHECK-NOT-RUN all of it: {var}=off is not allowed for a released plan")
     _row_stop, _row_note = _BR.collector_findings(E.REPO, a.plan, a.asbuilt, die, only_types_requested(), trial)
     stop, note = stop + _row_stop, note + _row_note
+    try:
+        _types = json.loads(Path(a.plan).read_text()).get("partition_types") or {}
+        _hold_stop, _hold_note = _BR.held(a.plan, _BR.bound_types(_types, only_types_requested()), trial)
+    except (OSError, ValueError, AttributeError):
+        _hold_stop, _hold_note = [], []                  # a plan that can't be read has its own message
+    stop, note = stop + _hold_stop + _BR.form(a.asbuilt), note + _hold_note
     for x in note:
         print(f"bind: LIST {x}", flush=True)
     _BR.record(a.out, a.plan, named, stop, note, trial)
