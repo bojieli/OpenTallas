@@ -1,17 +1,4 @@
 time	host	lane	mode	targets	rc	waited_s	timeout	ended
-2026-12-19 08:30:41	tolerant-swine	KV-PV-REBUILD	kit	/srv/opentallas-scratch2/claude/KV-PV-REBUILD/c5_v2ne_p16m9/gen/kv3_pv_v2ne:cts	0	248	no	-
-2026-12-19 08:34:06	tolerant-swine	-	kit	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/33aebeb712/private/RELAUNCH-ALL-M9/col_h10_r0_p1__t1__cl911743eb_1218110913/gen/col_h10_r0_p1__t1__cl911743eb:cts	124	1800	yes	-
-2026-12-19 08:40:41	civil-redfish	S81-SVC-OWNER	kit	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/33aebeb712/private/S81-SVC-OWNER/svc_hi_dsdv_svc_rs__t3_1218215812/gen/svc_hi_dsdv_svc_rs__t3:grt	124	1850	yes	-
-2026-12-19 08:41:30	civil-redfish	S81-SVC-OWNER	kit	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/33aebeb712/private/S81-SVC-OWNER/svc_hi_dsdv_svc_rs__t3_1219023628/gen/svc_hi_dsdv_svc_rs__t3:grt	124	1807	yes	-
-2026-12-19 08:42:27	tolerant-swine	-	status	oth-ubuntu-1298345-1797694880	124	2	yes	-
-2026-12-19 08:44:57	civil-redfish	S81-SVC-OWNER	kit	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/33aebeb712/private/S81-SVC-OWNER/svc_lo_dsdv_svc_rs_w__t1_1218220121/gen/svc_lo_dsdv_svc_rs_w__t1:grt	124	1807	yes	-
-2026-12-19 08:47:36	civil-redfish	S81-SVC-OWNER	kit	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/33aebeb712/private/S81-SVC-OWNER/svc_lo_dsdv_svc_rs__t6_1218220443/gen/svc_lo_dsdv_svc_rs__t6:grt	124	1808	yes	-
-2026-12-19 08:47:58	tolerant-swine	-	status	oth-ubuntu-686148-1797603480	21	87901	no	-
-2026-12-19 08:52:07	renewed-glider	KV-PV-STRAP	kit	/srv/opentallas-scratch2/claude/KV-PV-STRAP/halo_kv3_pv_v3n/work/gen/kv3_pv_v3n:route	124	1816	yes	-
-2026-12-19 08:52:58	tolerant-swine	-	durable	oth-ubuntu-686148-1797603480	21	88200	no	-
-2026-12-19 08:53:06	tolerant-swine	-	kit	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/33aebeb712/private/RELAUNCH-ALL-M9/col_h10_r0_p1__t1__cl911743eb_1218110913/gen/col_h10_r0_p1__t1__cl911743eb:cts	0	1140	no	-
-2026-12-19 08:57:30	tolerant-swine	-	status	oth-ubuntu-1298345-1797694880	124	2	yes	-
-2026-12-19 08:59:20	tolerant-swine	KV-PV-REBUILD	kit	/srv/opentallas-scratch2/claude/KV-PV-REBUILD/c5_v4n_m9pair7/gen/kv3_pv_v4n:grt	124	1852	yes	-
 2026-12-19 09:01:29	tolerant-swine	KV-PV-REBUILD	kit	/srv/opentallas-scratch2/claude/KV-PV-REBUILD/c5_v2ne_p16m9/gen/kv3_pv_v2ne:grt	124	1848	yes	-
 2026-12-19 09:04:26	tolerant-swine	-	kit	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/33aebeb712/private/RELAUNCH-ALL-M9/col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97_1218110809/gen/col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97:cts	124	1800	yes	-
 2026-12-19 09:08:13	renewed-glider	KV-PV-STRAP	kit	/srv/opentallas-scratch2/claude/KV-PV-STRAP/halo_kv3_pv_v3n/work/gen/kv3_pv_v3n:route	0	965	no	-
