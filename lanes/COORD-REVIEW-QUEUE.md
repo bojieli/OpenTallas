@@ -90355,3 +90355,4 @@ intel3: oth-ubuntu-950808-1798287567.scope
   epyc14 | 566 / 1007 | 68 | 17.07 / 96 | ? / ? | -
   intel3 | 634 / 1007 | 143 | 6.50 / 112 | ? / ? | -
   intel2 | 412 / 1007 | 146 | 45.83 / 112 | ? / ? | -
+- 2026-12-26 07:05 PST DIED [C1X-B] ot-run otrun-civil-redfish-819996 on civil-redfish: rc=78 after 2 s, ended 15:05:55, log /srv/opentallas-scratch2/claude/C1X-B/t29/kit_t7_b1/work/gen/viewswap_dsdv_slice_c1x_C__t7/swap.log, cmd: --hosts epyc10 --strict-host --dir /srv/opentallas-scratch2/claude/C1X-B/t29/kit_t7_b1/work/gen/viewswap_dsdv_slice_c1x_C__t7 --mem 24 --thr | class=NOT-RUN cause=NOT-RUN every requested host is draining: epyc10 DRAINING (140 of 150 GB scratch free); a draining host takes 
