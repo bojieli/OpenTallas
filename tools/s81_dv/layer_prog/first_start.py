@@ -15,7 +15,7 @@ from pathlib import Path
 
 SCHEMA = 'opentallas.s81.first_start.v1'
 CLOCKS = ('host_release', 'last_release', 'last_start', 'ring_empty')
-RESET_MARGIN = 10       # an index reader needs 6 clocks between its own release and a job header, 8 with RSX 2 (measured without stages)
+RESET_MARGIN = 10       # an index reader needs 6 clocks between its own release and a job header at its port, 8 with RSX 2 without stages (all stages of t2: 6)
 EDGE = 1                # the loader's own reset synchroniser is not simulated against the trace: one clock either way
 
 
