@@ -41,6 +41,12 @@
 //                                   X = XGO + XGI is on every gather hop (every face) and the role ROM must be the one made with
 //                                   svc_rs_embed.py --link-extra X --rom-lx (dsdv_svc_sx_roles_lx*.svh, selected by -DOT_SVC_SX_LX in
 //                                   dsdv_svc_sx_hrow); hop = T_OUT + T_IN + X.
+//   OT_SVC_SOX_10 = n, OT_SVC_SOX_12 = n : (SVC-RTL 12-25, off by default) one more register on the scatter valid and the n low scatter
+//                                   bits that slice 10 sends east (so_v[1], so_d of face 1 [n-1:0]) / slice 12 sends west (face 3).  For
+//                                   a word whose bits leave on die lanes of unequal length: these bits then arrive one cycle later, level
+//                                   with the rest.  Right only for the plan whose lanes differ by exactly 1 on exactly these bits.  The
+//                                   slice is told by its face masks (SO,SI,GO,GI = a33a / 8888, each used by one slice of the die), so a
+//                                   die-wide define changes no other slice.  Registers g_face[1|3].g_sox.u_v / u_d.
 module dsdv_svc_sx #(
 // defaults inside the module text: tools that cut single modules out of the file must keep them
 `ifndef OT_SVC_SX_XSO
@@ -199,6 +205,29 @@ module dsdv_svc_sx #(
         assign rt_d[132*H + 5*r +: 5] = rrt[0][HW-1 -: 5];
     end endgenerate
     // slice-face lanes (pure wiring of the 8 half rows' last OUT stations)
+`ifdef OT_SVC_SOX_10
+    `define OT_SVC_SX_SOX
+`elsif OT_SVC_SOX_12
+    `define OT_SVC_SX_SOX
+`endif
+`ifdef OT_SVC_SX_SOX
+    localparam integer SOX_F = {FM_SO, FM_SI, FM_GO, FM_GI} == 16'ha33a ? 1 : 3;
+    localparam integer SOX_W =
+`ifdef OT_SVC_SOX_10
+        {FM_SO, FM_SI, FM_GO, FM_GI} == 16'ha33a ? `OT_SVC_SOX_10 :
+`endif
+`ifdef OT_SVC_SOX_12
+        {FM_SO, FM_SI, FM_GO, FM_GI} == 16'h8888 ? `OT_SVC_SOX_12 :
+`endif
+        0;
+    wire [3:0] sox_v; wire [4*SW-1:0] sox_d;                 // the face lanes ahead of the extra register
+    `define OT_SVC_SX_SOV sox_v
+    `define OT_SVC_SX_SOD sox_d
+    initial if (SOX_W < 0 || SOX_W > SW) $fatal(1, "dsdv_svc_sx: OT_SVC_SOX width %0d out of range", SOX_W);
+`else
+    `define OT_SVC_SX_SOV so_v
+    `define OT_SVC_SX_SOD so_d
+`endif
     generate for (f = 0; f < 4; f = f + 1) begin : g_face
         wire [7:0] gv, sv;
         for (r = 0; r < 4; r = r + 1) begin : g_rr
@@ -206,20 +235,39 @@ module dsdv_svc_sx #(
             wire [HSW:0] s0 = face_sout[4*r + f][HSW:0], s1 = face_sout[4*r + f][HSW + 1 +: HSW + 1];
             assign gv[2*r] = g0[HW]; assign gv[2*r + 1] = g1[HW]; assign sv[2*r] = s0[HSW]; assign sv[2*r + 1] = s1[HSW];
             assign go_d[W*f + 132*H + 5*r +: 5] = g0[HW-1 -: 5];
-            assign so_d[SW*f + 1056 + 5*r +: 5] = s0[HSW-1 -: 5];
+            assign `OT_SVC_SX_SOD[SW*f + 1056 + 5*r +: 5] = s0[HSW-1 -: 5];
             for (j = 0; j < NH; j = j + 1) begin : g_h
                 assign go_d[W*f + 4*H + 32*H*r + 32*(2*j) +: 32] = g0[8 + 32*j +: 32];
                 assign go_d[W*f + 4*H + 32*H*r + 32*(2*j + 1) +: 32] = g1[8 + 32*j +: 32];
                 assign go_d[W*f + H*r + 2*j] = g0[j]; assign go_d[W*f + H*r + 2*j + 1] = g1[j];
             end
             for (j = 0; j < 4; j = j + 1) begin : g_s
-                assign so_d[SW*f + 132*(2*j) + 128 + r] = s0[33*j + 32];
-                assign so_d[SW*f + 132*(2*j) + 32*r +: 32] = s0[33*j +: 32];
-                assign so_d[SW*f + 132*(2*j + 1) + 128 + r] = s1[33*j + 32];
-                assign so_d[SW*f + 132*(2*j + 1) + 32*r +: 32] = s1[33*j +: 32];
+                assign `OT_SVC_SX_SOD[SW*f + 132*(2*j) + 128 + r] = s0[33*j + 32];
+                assign `OT_SVC_SX_SOD[SW*f + 132*(2*j) + 32*r +: 32] = s0[33*j +: 32];
+                assign `OT_SVC_SX_SOD[SW*f + 132*(2*j + 1) + 128 + r] = s1[33*j + 32];
+                assign `OT_SVC_SX_SOD[SW*f + 132*(2*j + 1) + 32*r +: 32] = s1[33*j +: 32];
             end
         end
-        assign go_v[f] = &gv; assign so_v[f] = &sv;
+        assign go_v[f] = &gv; assign `OT_SVC_SX_SOV[f] = &sv;
+`ifdef OT_SVC_SX_SOX
+        if (SOX_W > 0 && f == SOX_F) begin : g_sox
+            localparam integer XW = SOX_W;
+            wire rs0, rn, qv; wire [XW-1:0] qd;              // own reset synchroniser, as every block of the slice
+            ot_hdc_v41x_kreg #(.W(1), .R(1)) u_rs0 (.clk(ck), .rst_n(rst), .d(1'b1), .q(rs0));
+            ot_hdc_v41x_kreg #(.W(1), .R(1)) u_rn (.clk(ck), .rst_n(rst), .d(rs0), .q(rn));
+            ot_hdc_v41x_kreg #(.W(1), .R(1)) u_v (.clk(ck), .rst_n(rn), .d(sox_v[f]), .q(qv));
+            ot_hdc_v41x_kreg #(.W(XW)) u_d (.clk(ck), .rst_n(1'b1), .d(sox_d[SW*f +: XW]), .q(qd));
+`ifdef OT_SVC_SOX_MUT                                         // bench negative controls: 1 = data without its valid, 2 = valid without its data
+            assign so_v[f] = `OT_SVC_SOX_MUT == 1 ? sox_v[f] : qv;
+            assign so_d[SW*f +: XW] = `OT_SVC_SOX_MUT == 2 ? sox_d[SW*f +: XW] : qd;
+`else
+            assign so_v[f] = qv; assign so_d[SW*f +: XW] = qd;
+`endif
+            if (XW < SW) begin : g_rest assign so_d[SW*f + XW +: SW - XW] = sox_d[SW*f + XW +: SW - XW]; end
+        end else begin : g_sox0
+            assign so_v[f] = sox_v[f]; assign so_d[SW*f +: SW] = sox_d[SW*f +: SW];
+        end
+`endif
     end endgenerate
     // the 8 half rows share the static schedule, so their valids are equal by construction.  The monolith-format ports
     // carry ONE valid: it is the AND of the 8 halves' (a half that disagreed drops the beat and the bench counts it);
