@@ -1,0 +1,2 @@
+BOXCMP pins new 5517 counted 5517 bbox equal True pins with any box different 16 ['strap_u_t_0_1_tile_id[0]', 'strap_u_t_0_1_tile_id[10]', 'strap_u_t_0_1_tile_id[11]', 'strap_u_t_0_1_tile_id[12]', 'strap_u_t_0_1_tile_id[13]']
+CONTROL one box widened by 1 dbu -> 17

@@ -1,0 +1,10 @@
+OpenROAD 26Q3-1510-g6cb3f2b704 
+Features included (+) or not (-): +GPU +GUI +Python
+This program is licensed under the BSD-3 license. See the LICENSE file for details.
+Components of this program may be licensed under more restrictive licenses which must be honored.
+[WARNING ORD-0039] .openroad ignored with -python
+LAYER M4 {'boxes': 261, 'min_gap': (0.072, 'strap_r8pad_u_t_1_0_n_b_in[0]', 'strap_r8pad_u_t_1_0_n_b_in[2]'), 'pairs_lt72': 0, 'pairs_lt40': 0, 'min_width': 0.024, 'moved_boxes': 0, 'moved_min_width': None, 'moved_min_gap': (9000000000.0, '', ''), 'moved_pairs_lt72': 0}
+LAYER M5 {'boxes': 1914, 'min_gap': (0.072, 'strap_u_t_0_1_tile_id[3]', 'strap_u_t_0_1_tile_id[2]'), 'pairs_lt72': 0, 'pairs_lt40': 0, 'min_width': 0.024, 'moved_boxes': 16, 'moved_min_width': 0.024, 'moved_min_gap': (0.072, 'strap_u_t_0_1_tile_id[3]', 'strap_u_t_0_1_tile_id[2]'), 'moved_pairs_lt72': 0}
+LAYER M6 {'boxes': 258, 'min_gap': (0.032, 'y_o11[112]', 'y_o11[114]'), 'pairs_lt72': 33, 'pairs_lt40': 33, 'min_width': 0.032, 'moved_boxes': 0, 'moved_min_width': None, 'moved_min_gap': (9000000000.0, '', ''), 'moved_pairs_lt72': 0}
+LAYER M7 {'boxes': 3084, 'min_gap': (0.032, 'bc_o01[0]', 'bc_o01[2]'), 'pairs_lt72': 157, 'pairs_lt40': 157, 'min_width': 0.032, 'moved_boxes': 0, 'moved_min_width': None, 'moved_min_gap': (9000000000.0, '', ''), 'moved_pairs_lt72': 0}
+CONTROL M5 1

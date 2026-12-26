@@ -979,3 +979,4 @@ QC	coll_ftc	no	no	7cd23c372935	FITS	0	0	0	plan ports vs pin dump (die_fit_row) p
 QC	slw_st_a_v2__clf4365a62	no	no	6fafb946a33f	FITS	0	0	0	plan ports vs pin dump (die_fit_row) plan=165a87404671
 S81	dsfd_coll_lane_e_safe8_ntf	no	no	966ac2f5b6d1	FITS	0	0	0	plan ports vs pin dump (die_fit_row) plan=8cf9949aa3fc
 S81	dsfd_coll_lane_w_safe8_ntf	no	no	5dce6a8b42ab	FITS	0	0	0	plan ports vs pin dump (die_fit_row) plan=8cf9949aa3fc
+QC	cbn_q00__cl622f65d2	no	no	818f38c5869d	FITS	0	0	0	plan ports vs pin dump (die_fit_row) plan=8502f727f446

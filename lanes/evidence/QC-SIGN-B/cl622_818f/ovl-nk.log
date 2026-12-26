@@ -1,0 +1,32 @@
+OV    25 s core u_bound.u_cland_bc_i00 sle_cland_w517_s_300 (436332, 17292, 525516, 69132) R0 pins 1048
+OV    25 s core u_bound.u_cland_bc_i10 sle_cland_w517_s_301 (643692, 17292, 732876, 69132) R0 pins 1048
+OV    25 s core u_bound.u_cland_na_i00 sle_cland_w515_n (17292, 2484012, 105852, 2535852) R0 pins 1044
+OV    25 s core u_bound.u_cland_nb_i00 sle_cland_w515_n_301 (1129692, 2484012, 1218252, 2535852) R0 pins 1044
+OV    25 s core u_bound.u_cland_rsf_i sle_cland_w515_n_300 (187932, 2484012, 276492, 2535852) R0 pins 1044
+OV    25 s core u_bound.u_t00 qfd_tile_nk_a0c (60480, 69132, 518400, 1226892) R0 pins 2586
+OV    25 s core u_bound.u_t01 qfd_tile_nk_a0c (60480, 1287372, 518400, 2445132) MY pins 2586
+OV    25 s core u_bound.u_t10 qfd_tile_nk_a0c (691200, 69132, 1149120, 1226892) R0 pins 2586
+OV    25 s core u_bound.u_t11 qfd_tile_nk_a0c (691200, 1287372, 1149120, 2445132) MY pins 2586
+OV   637 s INJECTED ['net313175', 'M6', 1097040, 2393104, 1131504, 2393136]
+OV   637 s parent shapes 123437171
+OV   637 s over u_bound.u_cland_bc_i00 {'M2': 75, 'M3': 148, 'M4': 50, 'M5': 1615, 'M6': 1425, 'M7': 1016, 'M8': 24, 'V2': 49, 'V3': 7, 'V4': 25, 'V5': 1060, 'V6': 1327, 'V7': 15}
+OV   637 s over u_bound.u_cland_bc_i10 {'M2': 84, 'M3': 98, 'M4': 78, 'M5': 1650, 'M6': 1770, 'M7': 1231, 'M8': 78, 'V2': 43, 'V3': 7, 'V4': 35, 'V5': 1070, 'V6': 1496, 'V7': 41}
+OV   637 s over u_bound.u_cland_na_i00 {'M2': 127, 'M3': 173, 'M4': 35, 'M5': 1524, 'M6': 769, 'M7': 678, 'V2': 67, 'V3': 6, 'V4': 12, 'V5': 888, 'V6': 997}
+OV   637 s over u_bound.u_cland_nb_i00 {'M2': 169, 'M3': 202, 'M4': 103, 'M5': 1593, 'M6': 767, 'M7': 315, 'V2': 90, 'V3': 13, 'V4': 44, 'V5': 897, 'V6': 985}
+OV   637 s over u_bound.u_cland_rsf_i {'M2': 129, 'M3': 133, 'M4': 74, 'M5': 1570, 'M6': 1015, 'M7': 572, 'M8': 39, 'V2': 68, 'V3': 2, 'V4': 36, 'V5': 908, 'V6': 1115, 'V7': 22}
+OV   637 s over u_bound.u_t00 {'M2': 2659, 'M3': 4995, 'M4': 6064, 'M5': 5903, 'M6': 29875, 'M7': 27336, 'M8': 836, 'V2': 1715, 'V3': 1041, 'V4': 1206, 'V5': 2540, 'V6': 87571, 'V7': 511}
+OV   637 s over u_bound.u_t01 {'M2': 313, 'M3': 493, 'M4': 2778, 'M5': 967, 'M6': 23237, 'M7': 22209, 'M8': 134, 'V2': 165, 'V3': 91, 'V4': 11, 'V5': 903, 'V6': 85179, 'V7': 70}
+OV   637 s over u_bound.u_t10 {'M2': 1245, 'M3': 2574, 'M4': 4045, 'M5': 1874, 'M6': 23639, 'M7': 22373, 'M8': 163, 'V2': 763, 'V3': 637, 'V4': 277, 'V5': 1144, 'V6': 84924, 'V7': 96}
+OV   637 s over u_bound.u_t11 {'M2': 2824, 'M3': 5503, 'M4': 5234, 'M5': 3825, 'M6': 27380, 'M7': 25265, 'M8': 520, 'V2': 1818, 'V3': 1125, 'V4': 591, 'V5': 2017, 'V6': 86787, 'V7': 304}
+OV   655 s CONTACT u_bound.u_t11 qfd_tile_nk_a0c M6 block net net313175 (1097040, 2393104, 1131504, 2393136) core net u_g.ny\[486\] (21644, 1105728, 25696, 1105760) overlap 4052 28
+OV   655 s CONTACT u_bound.u_t11 qfd_tile_nk_a0c M6 block net net313175 (1097040, 2393104, 1131504, 2393136) core net u_g.ny\[486\] (25653, 1105728, 25707, 1105760) overlap 54 28
+OV   655 s CONTACT u_bound.u_t11 qfd_tile_nk_a0c M6 block net net313175 (1097040, 2393104, 1131504, 2393136) core net u_g.ny\[486\] (21637, 1105728, 21683, 1105760) overlap 46 28
+OV   799 s CORE qfd_tile_nk_a0c n 4 shapes 21081237 {'M1': 287702, 'M2': 1072944, 'M3': 1195692, 'M4': 584914, 'M5': 466343, 'M6': 325684, 'M7': 135280, 'V1': 15204682, 'V2': 801145, 'V3': 368747, 'V4': 350557, 'V5': 197406, 'V6': 90141} inner blocked areas 133 pins missing in block 0 [] RESULT {'CONTACT': 3, 'same net': 85892}
+OV   799 s NOT CHECKED sle_cland_w515_n
+OV   799 s NOT CHECKED sle_cland_w515_n_300
+OV   799 s NOT CHECKED sle_cland_w515_n_301
+OV   799 s NOT CHECKED sle_cland_w517_s_300
+OV   799 s NOT CHECKED sle_cland_w517_s_301
+OV   799 s TOTAL CONTACT 3
+OVEND
+swig/python detected a memory leak of type 'odb::Rect *', no destructor found.

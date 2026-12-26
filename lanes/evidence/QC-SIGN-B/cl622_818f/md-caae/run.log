@@ -1,0 +1,24 @@
+start=2026-12-26T15:00:40Z rt=/srv/opentallas-scratch2/claude/rt/0b7f4d9db946
+56dfee633e60a67d20b2bceccd44f9e0e5903e7d7a84cc4ea50b20faf88923bb  parent/6_final.def
+f13163598a4b7448f7d5d70f9c2d56cc928ec4ad65a393ff90ebc2cdf2972436  cores/qfd_tile_nk_a0c.odb
+205980c56fa4111a6c71f99ada4a40027240c7889ac8a4da44775668fe33cba7  cores/sle_cland_w515_n.odb
+2e19de443f80d83ecef14debda3c24a258557380e8d81eb98bc06ecbec927481  cores/sle_cland_w515_n_300.odb
+2a8cf1b9ce6c606210cb600f7dc606dd740e5bc52832a093e089487515bc90e8  cores/sle_cland_w515_n_301.odb
+367a8fa384c3bc0e1a4042063dfafe9ca12967de5410860b378eafd2092926cd  cores/sle_cland_w517_s_300.odb
+6b8b334b2fcb2e712341c490ce1deb92353fa6ec23ae397fafc9cba729ebdcfa  cores/sle_cland_w517_s_301.odb
+708c07cd4f0277f9e60a6bd1467a68da8cd4edd6d4d030ca114d7ec60880b9d5  nk/core_qfd_tile_nk_a0c.gds
+de31cc13fd66075e033ab75ce01b512fca2769f3ce9a7a2ab0bde78520b17bea  nk/core_qfd_tile_nk_a0c.gds.json
+e5876974bcd38cf189812cca53656bdd0b30e1d90ec03d32a6c1ca1106d94225  nk/qfd_tile_nk_a0c.lef
+caae5fdb6e10414c086b6f5992ac0531b3530e38f7ab64b15a87e4016ece2c05  nk/qfd_tile_nk_a0c.odb
+0a4bb1c007898fbb179a1e43bce2e2114cd923b657f8b20d4919eae5625f27d4  lef/qfd_tile_nk_a0c.lef
+8eb3884ced407012deb7af51b2aa2c20d5c65ea2b29dc89de4c38ac05cc67c98  lef/sle_cland_w515_n.lef
+6984ef1f2c29fcf469dbbd20ef5e2d9ef7481533c7728f8ce130c5fa49f15459  lef/sle_cland_w515_n_300.lef
+c5d7c8e0087c8ad4a3879f489e3dc7e76a8520656b1b9abcb79064ce552ec765  lef/sle_cland_w515_n_301.lef
+2698dc341d970c588ef9f5203cf0c32c1c2699235392c63f033b463bf5c4edfe  lef/sle_cland_w517_s_300.lef
+06453b4ee41f9f1170caa432137a123689fac81591e9fffe8d60ef2a0fb0bb38  lef/sle_cland_w517_s_301.lef
+parent/6_final.def: OK
+nk/qfd_tile_nk_a0c.odb: OK
+NDR-PAD: CTS_NDR_0 +M10/M11/M12/M13 padded with routing layers of the tech LEF that the DEF NONDEFAULTRULES lacked (OpenROAD ODB-0387 -> ODB-0421); original DEF untouched, padded copy /srv/opentallas-scratch2/claude/private/QC-SIGN-B/cl622/md2/out/parent_ndrpad.def
+NET-WITNESS witnessed {'SHORT.M6': 76900} unwitnessed {}
+{"verdict": "PASS", "problems": [], "mode": "flat-windows-location-v1", "new_hardcore": 0, "gating_categories": {}, "new_parent": 0, "new_unchecked": 0, "merged_markers": 4085572, "hard_cores": ["qfd_tile_nk_a0c", "sle_cland_w515_n", "sle_cland_w515_n_300", "sle_cland_w515_n_301", "sle_cland_w517_s_300", "sle_cland_w517_s_301"], "empty_allowed": [], "same_pin_landings": {"SHORT.M6": 76900}, "parent_def": "/srv/opentallas-scratch2/claude/private/QC-SIGN-B/cl622/md2/parent/6_final.def", "parent_def_sha256": "56dfee633e60a67d20b2bceccd44f9e0e5903e7d7a84cc4ea50b20faf88923bb", "allow_empty": "(^|>)ot_(sram|rom)_.*$", "halo_um": 1.0, "deck": "beol", "cores": ["qfd_tile_nk_a0c", "sle_cland_w515_n", "sle_cland_w515_n_300", "sle_cland_w515_n_301", "sle_cland_w517_s_300", "sle_cland_w517_s_301"], "tool_sha256": "3113669bcc8d48ebf1368170199473743776414c26104140a8b7ed560ed27e35", "core_sha256": {"qfd_tile_nk_a0c": "708c07cd4f0277f9e60a6bd1467a68da8cd4edd6d4d030ca114d7ec60880b9d5", "sle_cland_w515_n": "205980c56fa4111a6c71f99ada4a40027240c7889ac8a4da44775668fe33cba7", "sle_cland_w515_n_300": "2e19de443f80d83ecef14debda3c24a258557380e8d81eb98bc06ecbec927481", "sle_cland_w515_n_301": "2a8cf1b9ce6c606210cb600f7dc606dd740e5bc52832a093e089487515bc90e8", "sle_cland_w517_s_300": "367a8fa384c3bc0e1a4042063dfafe9ca12967de5410860b378eafd2092926cd", "sle_cland_w517_s_301": "6b8b334b2fcb2e712341c490ce1deb92353fa6ec23ae397fafc9cba729ebdcfa"}, "core_db_sha256": {"qfd_tile_nk_a0c": "caae5fdb6e10414c086b6f5992ac0531b3530e38f7ab64b15a87e4016ece2c05", "sle_cland_w515_n": "205980c56fa4111a6c71f99ada4a40027240c7889ac8a4da44775668fe33cba7", "sle_cland_w515_n_300": "2e19de443f80d83ecef14debda3c24a258557380e8d81eb98bc06ecbec927481", "sle_cland_w515_n_301": "2a8cf1b9ce6c606210cb600f7dc606dd740e5bc52832a093e089487515bc90e8", "sle_cland_w517_s_300": "367a8fa384c3bc0e1a4042063dfafe9ca12967de5410860b378eafd2092926cd", "sle_cland_w517_s_301": "6b8b334b2fcb2e712341c490ce1deb92353fa6ec23ae397fafc9cba729ebdcfa"}, "deck_sha256": "7623526470a874cfb73b8215a18a69efc1de1f321bfda72ce219fd83ae24bec1", "nested_logic_checked": true, "nested_empty_cells": {"qfd_tile_nk_a0c": ["ot_rom_4096x266_m8"]}}
+EXIT 0 2026-12-26T20:09:44Z

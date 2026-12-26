@@ -1,0 +1,47 @@
+OV    19 s core u_bound.u_cland_bc_i00 sle_cland_w517_s_300 (436332, 17292, 525516, 69132) R0 pins 1048
+OV    19 s core u_bound.u_cland_bc_i10 sle_cland_w517_s_301 (643692, 17292, 732876, 69132) R0 pins 1048
+OV    19 s core u_bound.u_cland_na_i00 sle_cland_w515_n (17292, 2484012, 105852, 2535852) R0 pins 1044
+OV    19 s core u_bound.u_cland_nb_i00 sle_cland_w515_n_301 (1129692, 2484012, 1218252, 2535852) R0 pins 1044
+OV    19 s core u_bound.u_cland_rsf_i sle_cland_w515_n_300 (187932, 2484012, 276492, 2535852) R0 pins 1044
+OV    20 s core u_bound.u_t00 qfd_tile_nk_a0c (60480, 69132, 518400, 1226892) R0 pins 2586
+OV    20 s core u_bound.u_t01 qfd_tile_nk_a0c (60480, 1287372, 518400, 2445132) MY pins 2586
+OV    20 s core u_bound.u_t10 qfd_tile_nk_a0c (691200, 69132, 1149120, 1226892) R0 pins 2586
+OV    20 s core u_bound.u_t11 qfd_tile_nk_a0c (691200, 1287372, 1149120, 2445132) MY pins 2586
+OV   534 s parent shapes 123437171
+OV   534 s over u_bound.u_cland_bc_i00 {'M2': 75, 'M3': 148, 'M4': 50, 'M5': 1615, 'M6': 1425, 'M7': 1016, 'M8': 24, 'V2': 49, 'V3': 7, 'V4': 25, 'V5': 1060, 'V6': 1327, 'V7': 15}
+OV   534 s over u_bound.u_cland_bc_i10 {'M2': 84, 'M3': 98, 'M4': 78, 'M5': 1650, 'M6': 1770, 'M7': 1231, 'M8': 78, 'V2': 43, 'V3': 7, 'V4': 35, 'V5': 1070, 'V6': 1496, 'V7': 41}
+OV   534 s over u_bound.u_cland_na_i00 {'M2': 127, 'M3': 173, 'M4': 35, 'M5': 1524, 'M6': 769, 'M7': 678, 'V2': 67, 'V3': 6, 'V4': 12, 'V5': 888, 'V6': 997}
+OV   534 s over u_bound.u_cland_nb_i00 {'M2': 169, 'M3': 202, 'M4': 103, 'M5': 1593, 'M6': 767, 'M7': 315, 'V2': 90, 'V3': 13, 'V4': 44, 'V5': 897, 'V6': 985}
+OV   534 s over u_bound.u_cland_rsf_i {'M2': 129, 'M3': 133, 'M4': 74, 'M5': 1570, 'M6': 1015, 'M7': 572, 'M8': 39, 'V2': 68, 'V3': 2, 'V4': 36, 'V5': 908, 'V6': 1115, 'V7': 22}
+OV   534 s over u_bound.u_t00 {'M2': 2659, 'M3': 4995, 'M4': 6064, 'M5': 5903, 'M6': 29875, 'M7': 27336, 'M8': 836, 'V2': 1715, 'V3': 1041, 'V4': 1206, 'V5': 2540, 'V6': 87571, 'V7': 511}
+OV   534 s over u_bound.u_t01 {'M2': 313, 'M3': 493, 'M4': 2778, 'M5': 967, 'M6': 23237, 'M7': 22209, 'M8': 134, 'V2': 165, 'V3': 91, 'V4': 11, 'V5': 903, 'V6': 85179, 'V7': 70}
+OV   534 s over u_bound.u_t10 {'M2': 1245, 'M3': 2574, 'M4': 4045, 'M5': 1874, 'M6': 23639, 'M7': 22373, 'M8': 163, 'V2': 763, 'V3': 637, 'V4': 277, 'V5': 1144, 'V6': 84924, 'V7': 96}
+OV   534 s over u_bound.u_t11 {'M2': 2824, 'M3': 5503, 'M4': 5234, 'M5': 3825, 'M6': 27379, 'M7': 25265, 'M8': 520, 'V2': 1818, 'V3': 1125, 'V4': 591, 'V5': 2017, 'V6': 86787, 'V7': 304}
+OV   534 s NOT CHECKED qfd_tile_nk_a0c
+OV   534 s PLANTED on u_bound.u_cland_na_i00 ('M4', 43536, 16560, 43656, 16584)
+OV   534 s PLANTED u_bound.u_cland_na_i00 sle_cland_w515_n M4 block net PLANTED control core net clk (43536, 16560, 43656, 16584) overlap 120 24
+OV   534 s PLANTED u_bound.u_cland_na_i00 sle_cland_w515_n M4 block net PLANTED control core net clk (43525, 16560, 43571, 16584) overlap 35 24
+OV   534 s PLANTED u_bound.u_cland_na_i00 sle_cland_w515_n M4 block net PLANTED control core net clk (43621, 16560, 43667, 16584) overlap 35 24
+OV   539 s CORE sle_cland_w515_n n 1 shapes 821209 {'M1': 42574, 'M2': 145214, 'M3': 111708, 'M4': 22507, 'M5': 8033, 'V1': 399672, 'V2': 68657, 'V3': 13903, 'V4': 8941} inner blocked areas 0 pins missing in block 0 [] RESULT {'PLANTED': 3, 'same net': 1075}
+OV   539 s PLANTED on u_bound.u_cland_rsf_i ('M4', 43536, 15984, 44373, 16008)
+OV   539 s PLANTED u_bound.u_cland_rsf_i sle_cland_w515_n_300 M4 block net PLANTED control core net clk (43536, 15984, 44373, 16008) overlap 837 24
+OV   539 s PLANTED u_bound.u_cland_rsf_i sle_cland_w515_n_300 M4 block net PLANTED control core net clk (43525, 15984, 43571, 16008) overlap 35 24
+OV   539 s PLANTED u_bound.u_cland_rsf_i sle_cland_w515_n_300 M4 block net PLANTED control core net clk (44341, 15984, 44381, 16008) overlap 32 24
+OV   543 s CORE sle_cland_w515_n_300 n 1 shapes 821208 {'M1': 42568, 'M2': 145457, 'M3': 111877, 'M4': 22275, 'M5': 7869, 'V1': 399666, 'V2': 68786, 'V3': 13880, 'V4': 8830} inner blocked areas 0 pins missing in block 0 [] RESULT {'PLANTED': 3, 'same net': 1075}
+OV   544 s PLANTED on u_bound.u_cland_nb_i00 ('M4', 42621, 18240, 43560, 18264)
+OV   544 s PLANTED u_bound.u_cland_nb_i00 sle_cland_w515_n_301 M4 block net PLANTED control core net clk (42621, 18240, 43560, 18264) overlap 939 24
+OV   544 s PLANTED u_bound.u_cland_nb_i00 sle_cland_w515_n_301 M4 block net PLANTED control core net clk (43525, 18240, 43571, 18264) overlap 35 24
+OV   544 s PLANTED u_bound.u_cland_nb_i00 sle_cland_w515_n_301 M4 block net PLANTED control core net clk (42613, 18240, 42653, 18264) overlap 32 24
+OV   548 s CORE sle_cland_w515_n_301 n 1 shapes 824385 {'M1': 42580, 'M2': 146059, 'M3': 113050, 'M4': 22780, 'M5': 7944, 'V1': 399678, 'V2': 69243, 'V3': 14170, 'V4': 8881} inner blocked areas 0 pins missing in block 0 [] RESULT {'PLANTED': 3, 'same net': 1075}
+OV   548 s PLANTED on u_bound.u_cland_bc_i00 ('M5', 43872, 51648, 43896, 51792)
+OV   548 s PLANTED u_bound.u_cland_bc_i00 sle_cland_w517_s_300 M5 block net PLANTED control core net clk (43872, 51648, 43896, 51792) overlap 24 144
+OV   548 s PLANTED u_bound.u_cland_bc_i00 sle_cland_w517_s_300 M5 block net PLANTED control core net clk (43872, 51637, 43896, 51683) overlap 24 35
+OV   552 s CORE sle_cland_w517_s_300 n 1 shapes 828641 {'M1': 42736, 'M2': 146471, 'M3': 113363, 'M4': 22946, 'M5': 7893, 'V1': 402410, 'V2': 69476, 'V3': 14392, 'V4': 8954} inner blocked areas 0 pins missing in block 0 [] RESULT {'same net': 1189, 'PLANTED': 2}
+OV   552 s PLANTED on u_bound.u_cland_bc_i10 ('M2', 43452, 36936, 43542, 36954)
+OV   552 s PLANTED u_bound.u_cland_bc_i10 sle_cland_w517_s_301 M2 block net PLANTED control core net clk (43452, 36936, 43542, 36954) overlap 90 18
+OV   552 s PLANTED u_bound.u_cland_bc_i10 sle_cland_w517_s_301 M2 block net PLANTED control core net clk (43519, 36936, 43547, 36954) overlap 23 18
+OV   552 s PLANTED u_bound.u_cland_bc_i10 sle_cland_w517_s_301 M2 block net PLANTED control core net clk (43447, 36936, 43475, 36954) overlap 23 18
+OV   558 s CORE sle_cland_w517_s_301 n 1 shapes 826636 {'M1': 42737, 'M2': 146447, 'M3': 112425, 'M4': 22403, 'M5': 7941, 'V1': 402411, 'V2': 69266, 'V3': 14018, 'V4': 8988} inner blocked areas 0 pins missing in block 0 [] RESULT {'PLANTED': 3, 'same net': 1172}
+OV   558 s TOTAL CONTACT 0
+OVEND
+swig/python detected a memory leak of type 'odb::Rect *', no destructor found.
