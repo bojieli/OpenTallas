@@ -10003,3 +10003,4 @@ ot_input_holder only holds paths matching /srv/opentallas-scratch*/claude/<lane>
   epyc14 | 409 / 1007 | 69 | 11.76 / 96 | ? / ? | -
   intel3 | 475 / 1007 | 151 | 25.33 / 112 | ? / ? | -
   intel2 | 587 / 1007 | 131 | 8.47 / 112 | ? / ? | -
+- 2026-12-26 12:10 PST DISK-WARN epyc7 /srv/opentallas-scratch2: only 149 GB free (warning steps 150/100/75 GB, alert floor 50 GB) (cron disk_rate.py; read-only)
