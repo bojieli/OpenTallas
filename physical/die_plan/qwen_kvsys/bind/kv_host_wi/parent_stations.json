@@ -159,22 +159,26 @@
    {
     "inst": "host__qkd_hr_core_prompt",
     "port": "u_control__host_rst_n",
-    "stages": 3
+    "stages": 3,
+    "chain": 5
    },
    {
     "inst": "host__qkd_hr_core_prompt",
     "port": "u_control__link_rst_n",
-    "stages": 3
+    "stages": 3,
+    "chain": 5
    },
    {
     "inst": "host__qkd_hr_core_prompt",
     "port": "u_control__hbm_rst_n",
-    "stages": 3
+    "stages": 3,
+    "chain": 5
    },
    {
     "inst": "host__qkd_hr_core_prompt",
     "port": "u_control__die_rst_n",
     "stages": 3,
+    "chain": 5,
     "follow": [
      {
       "inst": "host__qkd_hr_core_prompt",
@@ -253,7 +257,7 @@
   }
  },
  "source_sha256": "3b1b89ee3a90cd5856cefb33c1de4aa72c42ca3f7bfd67bdf74acfa5073e633a",
- "parent_sha256": "0fc987943d5c91fd841e1e5a46cb8ec9928a5f03846997b125b013cb6c0e2705",
+ "parent_sha256": "0fecdda2aa03e64ce452c5363cef50f4a84732e46d6d7943767d1ab14d127f37",
  "rows": [
   {
    "kind": "station",
@@ -941,7 +945,7 @@
    "port": "u_control__host_rst_n",
    "net": "host_rst_n",
    "stages": 3,
-   "release_cycles": 3,
+   "release_cycles": 8,
    "clk": "ck_csr",
    "leaves": [
     "c_qkd_hr_cdc_ch",
@@ -970,7 +974,8 @@
     "s_u_qm",
     "s_u_rank",
     "port"
-   ]
+   ],
+   "chain": 5
   },
   {
    "kind": "reset_relay",
@@ -978,14 +983,15 @@
    "port": "u_control__link_rst_n",
    "net": "link_rst_n",
    "stages": 3,
-   "release_cycles": 3,
+   "release_cycles": 8,
    "clk": "ck_csr",
    "leaves": [
     "comb",
     "s_u_d2d_boot_event",
     "s_u_fdi_pace",
     "port"
-   ]
+   ],
+   "chain": 5
   },
   {
    "kind": "reset_relay",
@@ -993,12 +999,13 @@
    "port": "u_control__hbm_rst_n",
    "net": "hbm_rst_n",
    "stages": 3,
-   "release_cycles": 3,
+   "release_cycles": 8,
    "clk": "ck_csr",
    "leaves": [
     "comb",
     "port"
-   ]
+   ],
+   "chain": 5
   },
   {
    "kind": "reset_relay",
@@ -1006,19 +1013,20 @@
    "port": "u_control__die_rst_n",
    "net": "die_rst_n",
    "stages": 3,
-   "release_cycles": 3,
+   "release_cycles": 8,
    "clk": "ck_csr",
    "leaves": [
     "comb",
     "port"
-   ]
+   ],
+   "chain": 5
   },
   {
    "kind": "follow",
    "inst": "host__qkd_hr_core_prompt",
    "port": "u_control__boot_go",
    "net": "boot_go",
-   "cycles": 3,
+   "cycles": 8,
    "reset": "link_rst_n",
    "clk": "ck_csr"
   },

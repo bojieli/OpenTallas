@@ -157,22 +157,22 @@
   {
    "inst": "host__qkd_hr_core_prompt",
    "port": "u_control__host_rst_n",
-   "stages": 3
+   "stages": 3, "chain": 5
   },
   {
    "inst": "host__qkd_hr_core_prompt",
    "port": "u_control__link_rst_n",
-   "stages": 3
+   "stages": 3, "chain": 5
   },
   {
    "inst": "host__qkd_hr_core_prompt",
    "port": "u_control__hbm_rst_n",
-   "stages": 3
+   "stages": 3, "chain": 5
   },
   {
    "inst": "host__qkd_hr_core_prompt",
    "port": "u_control__die_rst_n",
-   "stages": 3,
+   "stages": 3, "chain": 5,
    "follow": [
     {
      "inst": "host__qkd_hr_core_prompt",
