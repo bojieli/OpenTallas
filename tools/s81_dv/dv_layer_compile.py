@@ -1426,6 +1426,8 @@ def compile_layer(layer, out, tree, sl='s_0S', smoke=True, workload=None, fixtur
         # S81-PLAN-1 11-10: the statically scheduled control lanes (idx / TP4 / query / MU / svc unit) from the same bind
         from layer_prog import bound_ctl_lanes as BCL
         ctx.update(bound_control_ctx(B['bound'], xmid_plan))
+        from layer_prog.svc_window_wait import stages_of
+        ctx['svc_window'] = dict(plan_sha256=sha256(xmid_plan), bound=not bound_data.get('diagnostic', False), stages=stages_of(SELECTED_DEFINES))
         # S81-PLAN-1 11-10: Engram lookup RETURN_AGE from the bind's own RTL (main 1536, candidate 640), never main's
         from layer_prog import lower_eng as LENG
         ra, found = LENG.bound_return_age(Path(B['bound']) / 'rtl')
@@ -1662,6 +1664,8 @@ def compile_layer(layer, out, tree, sl='s_0S', smoke=True, workload=None, fixtur
                    verdict=bound_rec['verdict'], bind_dir=bound_rec['bind_dir'], bind_sha256=bound_rec['bind_sha256'],
                    bind_clean=bound_rec['bind_clean'], bind_errors=bound_rec['bind_errors'], counts=bound_rec['counts'],
                    scope=bound_rec['scope']))
+    from layer_prog.svc_window_wait import programme_limits
+    man.update(programme_limits(prog.svc))
     for p in sorted(out.rglob('*')):
         if p.is_file() and p.name != 'manifest.json':
             man['files'][str(p.relative_to(out))] = sha256(p)

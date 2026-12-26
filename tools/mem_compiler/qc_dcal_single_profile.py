@@ -3,16 +3,24 @@
 
 Rows of ot_rom_64x64_m2: 0..31 {RX i, TX i}; 32..49 {START[2k+1], START[2k]}; 50 {TX_SEG1, PERIOD};
 51 {TX_SEG2, RX_SEG1}; 52 {ADM_OFS, RX_SEG2}; 53 {FIRST_OFS, ADM_LEN}; 54..63 zero.
-  qc_dcal_single_profile.py IMAGE.svh --out DIR
+  qc_dcal_single_profile.py IMAGE.svh --face-rom sys_face_cfg.viamap.hex --out DIR
+
+The face has a second ROM with the token calendar (u_rom, sys_face_image.py).  Both must come from the same pair image, or the
+face faults at the first run: the content is refused if first token, period or any of the 36 run starts differ.
+DIR also gets a copy of the face ROM, because +OT_ROM_DIR sends every ROM model to one folder.
 """
 from __future__ import annotations
 import argparse
 import hashlib
 import json
 import re
+import sys
 from pathlib import Path
 import qc_dcal_profile as Q
 import rom_gen
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'qwen_split'))
+import sys_face_image as F
 
 SCALARS = dict(PERIOD='D2D_TOKEN_PERIOD', TX_SEG1='D2D_CAL_C_TX_SEG1', RX_SEG1='D2D_CAL_C_RX_SEG1',
                TX_SEG2='D2D_CAL_C_TX_SEG2', RX_SEG2='D2D_CAL_C_RX_SEG2', ADM_OFS='D2D_ADM_OFS',
@@ -54,9 +62,62 @@ def pack(p: dict) -> list[int]:
     return w
 
 
-def personalise(text: str, out: Path, instance: str = 'qc_dcal_single', macro: Path = Q.MACRO) -> dict:
+def read_face(viamap: str) -> dict:
+    """first token, END cycles and run starts (cycle, is token run) of the face ROM, as its calendar engine plays them."""
+    phys = [int(x, 16) for x in viamap.split()]
+    if len(phys) != 512:
+        raise ValueError('face ROM: 512 physical rows expected')
+    first, dts = [], {}
+    for a in range(F.BOOT_BASE, 4096):
+        w = sum(((phys[a // 8] >> (b * 8 + a % 8)) & 1) << b for b in range(72))
+        target, addr, data = w >> 68, w >> 60 & 0xff, w & 0xffffffff
+        if target == 15:
+            break
+        if target == F.TARGET['FIRST']:
+            first.append(data)
+        if target == F.TARGET['T']:
+            dts[addr] = data
+    else:
+        raise ValueError('face ROM: no end of the boot records')
+    if len(first) != 1 or sorted(dts) != list(range(len(dts))) or not dts:
+        raise ValueError('face ROM: one first token and a gapless token calendar expected')
+    cyc, runs, ends = F.CAL_OUT_EDGES, [], []
+    for i in range(len(dts)):
+        v = dts[i]
+        cyc += v >> 18
+        kind, arg = v >> 14 & 7, v >> 5 & 0x1ff
+        # the RTL's cal_exp: a token run, or a layer start other than stage 1 (L0 rides the token run)
+        if kind in (0, 5) and (arg & 128 or (arg & 64 and arg & 63 != 1)):
+            runs.append((cyc, bool(arg & 128)))
+        if kind == 1 and arg & 4:
+            ends.append(cyc)
+        cyc += v & 31
+        if (v >> 17 & 1) != (i == len(dts) - 1):
+            raise ValueError('face ROM: last flag not on the last token calendar entry')
+    return dict(first=first[0], ends=ends, runs=runs)
+
+
+def check_face(p: dict, face: dict) -> None:
+    """refuse a face token calendar that isn't the link image's."""
+    bad = []
+    if face['first'] + F.GO_OFS != p['FIRST_OFS']:
+        bad.append(f"first token {face['first']} + {F.GO_OFS}, link image {p['FIRST_OFS']}")
+    if face['ends'] != [p['PERIOD']]:
+        bad.append(f"period {face['ends']}, link image {p['PERIOD']}")
+    want = [(s + F.GO_OFS, i == 0) for i, s in enumerate(p['START'])]
+    if face['runs'] != want:
+        k = next((i for i, (a, b) in enumerate(zip(face['runs'], want)) if a != b), min(len(face['runs']), len(want)))
+        bad.append(f"start table: {len(face['runs'])} runs for {len(want)}, first difference at run {k}: "
+                   f"{face['runs'][k:k + 1]}, link image {want[k:k + 1]}")
+    if bad:
+        raise ValueError("the face's token calendar is not from this pair image: " + '; '.join(bad))
+
+
+def personalise(text: str, face_rom: str, out: Path, instance: str = 'qc_dcal_single', macro: Path = Q.MACRO) -> dict:
     spec = rom_gen.spec_from_sheet(macro)
-    words = pack(extract(text))
+    p = extract(text)
+    words = pack(p)
+    check_face(p, read_face(face_rom))
     out.mkdir(parents=True, exist_ok=True)
     image = out / f'{instance}.hex'
     image.write_text(''.join(f'{w:016x}\n' for w in words))
@@ -65,22 +126,25 @@ def personalise(text: str, out: Path, instance: str = 'qc_dcal_single', macro: P
                 'image_sha256': rom_gen.asap7.sha256_file(image), 'data_bits': 64, 'tile_data_bits': 64, 'instances': [rec],
                 'content_signature': rom_gen.die_signature([rec]),
                 'viamap_set_sha256': hashlib.sha256(rec['viamap_sha256'].encode()).hexdigest(),
-                'source_image_sha256': hashlib.sha256(text.encode()).hexdigest()}
+                'source_image_sha256': hashlib.sha256(text.encode()).hexdigest(),
+                'face_rom_viamap_sha256': hashlib.sha256(face_rom.encode()).hexdigest()}
     mf = out / f'{instance}.personalisation.json'
     mf.write_text(json.dumps(manifest, indent=2, sort_keys=True) + '\n')
     check = rom_gen.verify_personalisation(mf, image, macro)
     if check['verdict'] != 'PASS':
         raise ValueError(f'ROM content verification failed: {check}')
     (out / f'{instance}.viamap.hex').write_bytes((out / rec['viamap']).read_bytes())     # +OT_ROM_DIR simulation name
+    (out / 'sys_face_cfg.viamap.hex').write_text(face_rom)
     return {'manifest': mf.name, 'viamap': rec['viamap'], 'viamap_sha256': rec['viamap_sha256']}
 
 
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument('image', type=Path)
+    ap.add_argument('--face-rom', type=Path, required=True, help="sys_face_cfg.viamap.hex of the face's token calendar")
     ap.add_argument('--out', type=Path, required=True)
     a = ap.parse_args()
-    print(json.dumps(personalise(a.image.read_text(), a.out), indent=2))
+    print(json.dumps(personalise(a.image.read_text(), a.face_rom.read_text(), a.out), indent=2))
     return 0
 
 

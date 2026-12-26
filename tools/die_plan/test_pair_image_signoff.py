@@ -93,6 +93,24 @@ def test_gen_phys_carries_the_mark_into_the_kit():
         kj, kit = Path(d) / "kit_rtl.json", _kit(Path(d) / "kit", good=1)
         for man, there in ((dict(pair_programme={"kv3_sys_c": dict(state="open", txdp_built=[K])}), True), ({}, False)):
             kj.write_text(json.dumps(man))
-            exec(code, dict(json=json, Path=Path, kits=[kit], _kj=kj))
+            exec(code, dict(json=json, Path=Path, kits=[kit], _kj=kj, tn="kv3_sys_c"))
             assert (kit / S.PAIR_OPEN).exists() is there and not (kit / S.PAIR_CLOSED).exists()
             assert (S.pair_image_problem(kit) is not None) is there
+
+
+@pytest.mark.parametrize("name, text, refused", [
+    ("kv3_sys_c_part_bound.sv", "module m;\nqkd_d2d_static_sfm #(.TXDP(62044606)) u_d2d_kv (.ck(ck));\nendmodule", True),
+    ("kv3_sys_c_part.sv", "module m;\nqkd_d2d_static_sfm #(.TXDP(62044606)) u_a [1:0] (.ck(ck));\nendmodule", True),
+    ("kv3_sys_c_part_bound.sv", "module m;\nqkd_pv16 u_a (.ck(ck));\nendmodule", False),
+    ("qkd_d2d_lib.sv", "module qkd_d2d_static_ovl_sfm (input ck);\nqkd_d2d_static_sfm u_core (.ck(ck));\nendmodule", False)])
+def test_a_link_leaf_without_a_mark_cannot_be_signed(tmp_path, capsys, name, text, refused):
+    """kit RTL made by a bind.py that knows no mark (main before this change): the kit must not pass as one without the leaf"""
+    s = (HERE / "gen_phys.py").read_text()
+    a = s.index('            _ppm = json.loads(')
+    code = compile("if 1:\n" + s[a:s.index("            import bind_gate_scope as GSC", a)], "gen_phys", "exec")
+    kj, kit, f = tmp_path / "kit_rtl.json", _kit(tmp_path / "kit", good=1), tmp_path / name
+    f.write_text(text)
+    kj.write_text(json.dumps(dict(files=[str(f)])))
+    exec(code, dict(json=json, Path=Path, kits=[kit], _kj=kj, tn="kv3_sys_c"))
+    assert (_judge(kit)[0] == "NOT SIGNED") is refused
+    assert ("cannot be signed" in capsys.readouterr().out) is refused
