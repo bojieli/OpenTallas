@@ -89102,3 +89102,13 @@ intel3: ok
 - OPS-LANE 02:25 PST trend: intel3 scratch2 156079 MB.
 - 2026-12-26 02:25 PST DIED [TOOLFIX] ot-run oth-ubuntu-4156080-1798280701 on mighty-parakeet: rc=1 after 35 s, ended 10:25:27, log /srv/opentallas-scratch2/claude/TOOLFIX-HELPER/pt/ah18/MX_plane/log, cmd: --mem 14 --threads 12 --disk 1 --hosts epyc13 --strict-host --dir /srv/opentallas-scratch2/claude/TOOLFIX-HELPER/pt/ah18/MX_plane -- docker  | class=TOOL-TRACEBACK cause=Error: t.tcl, 2666 DRT-0305
 - 2026-12-26 02:25 PST FLEET disk hourly (scratch2 used%, avail): epyc8 99% 89G; epyc14 ?; epyc9 98% 146G; epyc10 98% 190G; epyc7 96% 310G; intel3 96% 153G;
+# UNIT-FAIL 2026-12-26 02:25:01 (hourly; failed systemd user/system units per live host)
+intel2: count-alarm.service,count-hourly-hub.service,ff-watch.service,m11-ledger-push.service,ot-tools-catchup.service
+epyc7: ok
+epyc8: oth-ubuntu-1214880-1798279455.scope,oth-ubuntu-1854811-1798280031.scope
+epyc9: ok
+epyc10: ok
+epyc13: ok
+epyc14: SSH-FAILED
+intel3: ok
+- 2026-12-26 02:26 PST DIED [TOOLFIX] ot-run oth-ubuntu-4184053-1798280736 on mighty-parakeet: rc=1 after 42 s, ended 10:26:10, log /srv/opentallas-scratch2/claude/TOOLFIX-HELPER/pt/ah18/MX_near/log, cmd: --mem 14 --threads 12 --disk 1 --hosts epyc13 --strict-host --dir /srv/opentallas-scratch2/claude/TOOLFIX-HELPER/pt/ah18/MX_near -- docker r | class=TOOL-TRACEBACK cause=Error: t.tcl, 2006 DRT-0305
