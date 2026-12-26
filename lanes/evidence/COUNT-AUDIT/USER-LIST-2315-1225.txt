@@ -1,4 +1,4 @@
-LIST FOR THE USER, 25 December 23:15 PST                                COUNT, version 60.
+LIST FOR THE USER, 25 December 23:15 PST                                COUNT, version 61.
 
 =====================================================================
 SUMMARY
@@ -179,8 +179,10 @@ Also important, without a change of numbers today:
   S81: 197 columns were routed with an outdated version of one small core (cfg7_seq): their wires fit only 470743d7ac3b, which has a known
      defect. With the counted version 9de8cd8147e5 pins stay open and wires lie on core metal of other nets, which would be real shorts. That
      was read in all 216 columns, and a second reader found the same in 43 of the 47 he has read. A new core (c94b46f58cb3) is being tested: by
-     the first reading it fits all 216. If the second reading doesn't confirm that, these columns must be rerouted. None of the 216 columns is
-     signed; the other 19 fit the counted version too. No number changes until the check is done.
+     the first reading it fits all 216. If the second reading doesn't confirm that, these columns must be rerouted.
+     If the new core failed the second check, up to 195 more columns would have to be rerouted and would lose "routed" (824 would become 629);
+     so far nothing points to that. The other two of the 197 are already in 2c. None of the 216 columns is signed; the other 19 fit the counted
+     version too. No number changes until the check is done.
 Twelve of the fifteen blocks in 2a and 2b also have a logic fault (section 5).
 
 =====================================================================
@@ -288,7 +290,9 @@ Twelve of the fifteen blocks in 2a and 2b also have a logic fault (section 5).
 =====================================================================
 6. OPEN CHECKS (no number changes because a check is missing; only a proven fault changes a mark)
 =====================================================================
-  a. Layout check of the signed blocks: all 411 have a layout check result on the written database, 34 of them with errors. slice_station__t46 was
+  a. Layout check of the signed blocks: all 411 have a layout check result, 34 of them with errors. For 282 it's
+     the strict check on the written database. For the other 129 it's an older check or the check of the combined layout, and the latter doesn't see
+     spacing errors on M2 and M3. No fault is known from that; the exact list is being made. New signatures now need both checks. slice_station__t46 was
      repeated tonight: no error in the layout check, its M7 pin gap error stays (52 nm, 72 required). Other repeats are running.
      One of the 34 is kv3_head_eighth_e0 (KV, 77bf22569002): its six markers have now been judged, none is a real error; two of
      them rest on the rule text and measured edges only. The check is repeated with the current tool; if it confirms this, 34 becomes 33.
