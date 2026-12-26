@@ -91310,3 +91310,4 @@ intel3: ok
 - 11:03 DIE-QC epyc14 scratch2 free 93 GB, falling 21 GB/h, floor ETA 3 h; exported 2004 tiles, region.odb deleted 1164
 - OPS-LANE 11:02 PST trend: intel3 scratch2 145015 MB.
 - 2026-12-26 11:05 PST FLEET epyc13 hourly: dockerd D-state 0 of 220 threads; io PSI avg10=0.00 avg60=0.16; load 47.04
+- 2026-12-26 11:05 PST HOST-REPORT 2026-12-26 11:05 | tolera L5.75/112 units0 free142G | loved- L39.00/96 units6 free144G | outgoi L25.57/96 units10 free115G | renewe L11.24/96 units6 free119G | civil- L19.36/96 units6 free100G | mighty L47.04/96 units18 free128G | exact- L13.62/96 units8 free92G | helped L3.23/112 units1 free151G | HOST-CAPS ok (0 owned caps) | TOOL-COPY ok
