@@ -88901,3 +88901,14 @@ intel3: ok
 - 2026-12-26 01:40 PST DIED [KV-HG] ot-run oth-ubuntu-686288-1798276513 on civil-redfish: rc=1 after 1541 s, ended 09:40:50, log /srv/opentallas-scratch2/claude/KV-HG/w7hb/ioft_ft.log, cmd: --hosts epyc10 --strict-host --dir /srv/opentallas-scratch2/claude/KV-HG/w7hb --mem 16 --threads 2 -- bash /srv/opentallas-scratch2/claude/K | class=DESIGN-FAIL cause=OT-RUN-EVIDENCE ./ioft_ft.log: bind: REFUSED by the release check (72 finding(s); OT_PLAN_GATE_PRE=warn does n | evidence=./ioft_ft.log: ot-heavy: admitted on civil-redfish as oth-ubuntu-686288-1798276513 after 0 s ./ioft_ft.log: ot-heavy: die class: container memory cap 192G (--mem 16G) ./ioft_ft.log: KV_BASE_CHECK PASS {"receipt": "n30base", "table_sha256": "461615a0400e03beeeb6e6032265d7562224e936bef35a226786553c934
   [filed under] KV-LANE: KV-HG stood down (chain KV-HG > KV-LANE)
 - 2026-12-26 01:41 PST DISK-CANARY ALERT (FLEET-FIX, epyc7 watch): epyc13 256 MB dsync median of three samples = 136.389588507 s (samples 184.137432737,136.389588507,102.525403874, io PSI avg10/avg60 24.12 24.27) at 09:34Z (limit 20 s): big starts wait on epyc13 until it is under 20 s; no job stopped.
+- 2026-12-26 01:41 PST FLEET-FIX HOST TABLE 09:41Z (from ot-run --status; read before submitting: existing lane folders only on DRAINING hosts; no kits/binds/routes on intel2 until its scratch2 > 200 GB)
+  | host | admits memory | waiters | scratch2 | new folders |
+  |---|---|---|---|---|
+  | intel2 | 288 GB | 2 (40 GB, oldest 0.0 h) | 129 GB free | new job folders REFUSED (DRAINING) |
+  | epyc7 | 108 GB | 0 | 368 GB free | new folders ok |
+  | epyc8 | 211 GB | 0 | 108 GB free | new folders ok |
+  | epyc9 | 241 GB | 0 | 194 GB free | new folders ok |
+  | epyc10 | 285 GB | 0 | 245 GB free | new folders ok |
+  | epyc13 | 127 GB | 1 (8 GB, oldest 0.0 h) | 490 GB free | new folders ok |
+  | epyc14 | 163 GB | 0 | 209 GB free | new folders ok |
+  | intel3 | 371 GB | 0 | 177 GB free | new folders ok |
