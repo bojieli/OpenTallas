@@ -51,10 +51,10 @@ def test_start_waits_until_the_lanes_are_empty():
 
 def test_start_waits_for_the_last_reset_release():
     clk = dict(CLK, last_release=5905, ring_empty=1)
-    b = 2061 + 3850 + 4
-    with pytest.raises(ValueError, match='earliest allowed 5912'):
-        F.check(clk, booking(h=3850, ks=0, host=0, epoch=b - 5911))
-    assert F.check(clk, booking(h=3850, ks=0, host=0, epoch=b - 5912))['start'] == 5912
+    b = 2061 + 3860 + 4
+    with pytest.raises(ValueError, match='earliest allowed 5916'):
+        F.check(clk, booking(h=3860, ks=0, host=0, epoch=b - 5915))
+    assert F.check(clk, booking(h=3860, ks=0, host=0, epoch=b - 5916))['start'] == 5916
 
 
 def test_first_host_word_limit():
