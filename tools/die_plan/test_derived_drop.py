@@ -7,6 +7,8 @@ aimed at the old taps)."""
 import sys
 from pathlib import Path
 
+import pytest
+
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import derived_drop as D  # noqa: E402
 import plan_gate_pre as G  # noqa: E402
@@ -439,3 +441,75 @@ def test_rrdrv_raw_branch_roles_and_no_broadcast_not_judged():
     assert out == ([], []), out
     out = D.rrdrv_type("rr", _rr_type(raws), RR(bc=False), _rr_hops(raws))
     assert out == ([], []), out
+
+
+# TAP-DISTANCE 12-25: on a QC plan an output clock or a reset row on a tap more than 405 um farther away than the nearest one is a stop
+QC = {"name": "qwen_compute"}
+
+
+def _qc(t, grid, known=None, die=QC, monkeypatch=None):
+    raw = {"die": die, "partition_types": {"ty": t}, "partitions": [{"name": "a", "type": "ty"}]}
+    return [x for x in D.findings(raw, "/x/p.json", solver=GF(grid), classes=["ENTRYFOOT"]) if "TAP-DISTANCE" in x]
+
+
+def _rst(tap, sites=None, core=None):
+    pts = sites if sites is not None else {"u_x.u_st.tap_d[0]": [0.0, 0.0], "u_x/q[1]": [10.0, 4.0], "u_x.q[2]": [20.0, 90.0], "u_xy.q[0]": [5000.0, 0.0]}
+    return {"reset": {"consumer_sites_um": [["clk_t1", 10.0, 24.0], ["clk_t2", 10.0, 430.0], ["clk_t3", 10.0, 429.0], ["clk_t4", 900.0, 4.0]],
+                      "inst_taps": [{"tap": tap, "sinks": ["u_x"]}]},
+            "clock": {"landing_contract": {"collector_tree": {"core_resets": core or []}}}, "relay_sites": pts}
+
+
+def test_far_clock_tap_stops_a_qc_plan_only():
+    g = {"clk": (0.0, 0.0), "clk_t1": (20.0, 10.0), "clk_t8": (425.0, 10.0), "clk_t9": (426.0, 10.0)}
+    out = _qc(_fx("clk_t9"), g)                                         # 416 - 10 = 406
+    assert len(out) == 1 and out[0].startswith("FAIL ENTRYFOOT ty: TAP-DISTANCE 1 output clock(s) and 0 reset row(s)")
+    assert "fclk_out_a <- clk_t9 416 um (nearest clk_t1 10 um)" in out[0]
+    assert _qc(_fx("clk_t8"), g) == []                                  # 415 - 10 = 405: at the limit
+    assert _qc(_fx("clk_t1"), g) == [] and _qc(_fx("clk", (900.0, 900.0)), g) == []       # "clk" is a choice
+    assert "clk_t7, which doesn't exist" in _qc(_fx("clk_t7"), g)[0]
+    assert _qc(_fx("clk_t9"), g, die={"name": "s81"}) == []
+    assert _qc(_fx("clk_t1", (2000.0, 10.0)), {"clk_t1": (20.0, 10.0)}) == []             # far from every tap: not this check
+
+
+def test_far_reset_row_stops_and_says_how_wide_the_registers_lie():
+    assert _qc(_rst(2), {}) == []                                       # median place (10, 4): 425 - 20 = 405
+    out = _qc(_rst(1), {})
+    assert len(out) == 1 and out[0].startswith("FAIL ENTRYFOOT ty: TAP-DISTANCE 0 output clock(s) and 1 reset row(s)")
+    assert "u_x.rst_n <- tap 1 426 um (nearest tap 0 20 um; 3 registers within 20 x 90 um)" in out[0]
+
+
+def test_reset_tap_numbers_run_on_into_the_core_taps_and_never_into_the_clock_taps():
+    core = [{"tap": 4, "xy": [1000.0, 4.0]}, {"tap": 0, "xy": [10.0, 4.0]}]      # a number of the first list stays there
+    assert "tap 4 990 um (nearest tap 0 20 um" in _qc(_rst(4, core=core), {"clk_t4": (10.0, 4.0)})[0]
+    core[0]["xy"] = [10.0, 4.0]
+    assert _qc(_rst(4, core=core), {"clk_t4": (1000.0, 4.0)}) == []
+
+
+def test_a_reset_row_without_a_place_is_named():
+    out = _qc(_rst(1, sites={"u_xy.q[0]": [0.0, 0.0]}), {})
+    assert out == ["WARN ENTRYFOOT ty: TAP-DISTANCE 1 reset row(s) without a position, not checked: u_x.rst_n (register position unknown)"]
+    assert "position of tap 9 unknown" in _qc(_rst(9), {})[0]
+
+
+def test_a_type_that_cannot_be_judged_is_a_stop(monkeypatch):
+    monkeypatch.setattr(GF, "grid", lambda self, tn: 1 / 0)
+    assert _qc(_fx("clk_t9"), {})[0].startswith("FAIL ENTRYFOOT ty: TAP-DISTANCE not checked (ZeroDivisionError")
+
+
+def test_known_signed_types_warn_with_their_reason(tmp_path, monkeypatch):
+    f = tmp_path / "k.tsv"
+    f.write_text("# head\nty\tsigned, open\n")
+    monkeypatch.setattr(D, "FAR_TAP_KNOWN", f)
+    g = {"clk_t1": (20.0, 10.0), "clk_t9": (900.0, 10.0)}
+    out = _qc(_fx("clk_t9"), g)
+    assert out[0].startswith("WARN ENTRYFOOT ty: TAP-DISTANCE 1") and out[0].endswith("known: signed, open")
+    monkeypatch.setattr(GF, "grid", lambda self, tn: 1 / 0)
+    assert _qc(_fx("clk_t9"), g)[0].startswith("FAIL")                   # the exception covers a finding, not a missing check
+    f.write_text("ty\n")
+    with pytest.raises(ValueError):
+        D.far_tap_known()
+
+
+def test_the_shipped_list_of_known_types_can_be_read():
+    k = D.far_tap_known()
+    assert {"coll_ftc", "tt_ctlm", "slw_st_b_v1__cle6023ec2"} <= set(k) and "cbf_q00_s2" not in k

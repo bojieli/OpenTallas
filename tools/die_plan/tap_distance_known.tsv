@@ -1,0 +1,7 @@
+# type<TAB>reason. Signed QC types whose output clocks hang on a far tap; COORD decides on them (DIE-HEAD-QC checks by 26 Dec 06:00 PST). They only warn.
+coll_ftc	signed, decision open (COORD, 25 Dec)
+tt_ctlm	signed, decision open (COORD, 25 Dec)
+slw_st_b_v1__cle6023ec2	signed, decision open (COORD, 25 Dec)
+cbf_q11	signed, decision open (COORD, 25 Dec)
+cbn_q11__cl5cc92dfe	signed, decision open (COORD, 25 Dec)
+cbn_q11__cl49ae4555	signed, decision open (COORD, 25 Dec)

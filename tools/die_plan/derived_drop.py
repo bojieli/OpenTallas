@@ -65,6 +65,7 @@ import json
 import math
 import os
 import re
+import statistics
 import sys
 import time
 from pathlib import Path
@@ -920,6 +921,102 @@ def exporttap_findings(raw, S, only=None, limit=EXPORT_HOP_UM, budget=None):
     return out
 
 
+# TAP-DISTANCE 12-25 (DIE-HEAD-QC, COORD: a stop for new QC plans).  STALE-EXPORT-TAP above has been a warning since 11-24 (ENTRYFOOT_LEVEL), so nine
+# QC types with 66 forwarded clocks on taps far behind the nearest one reached a kit.  This limit is on the EXTRA way, source tap minus nearest tap:
+# a pin that is far from every tap is the older check's subject.  A source "clk" (the type's own clock port) is a choice, not a leftover: not judged.
+FAR_TAP_UM = 405.0
+FAR_TAP_DIES = ("qwen_compute",)
+FAR_TAP_KNOWN = HERE / "tap_distance_known.tsv"   # type <tab> reason: signed types that keep their database; named, never silent
+
+
+def far_tap_known(path=None):
+    out = {}
+    for i, l in enumerate(Path(path or FAR_TAP_KNOWN).read_text().splitlines(), 1):
+        if not l.strip() or l.startswith("#"):
+            continue
+        f = l.split("\t")
+        if len(f) != 2 or not f[0].strip() or not f[1].strip():
+            raise ValueError(f"tap_distance_known.tsv line {i}: needs type <tab> reason")
+        out[f[0].strip()] = f[1].strip()
+    return out
+
+
+def far_clock_taps(t, grid, limit=FAR_TAP_UM):
+    """[(extra um, text)] of the forwarded clock outputs whose source tap is gone or more than limit farther from the pin than the nearest tap"""
+    taps, out = [n for n in grid if n != "clk"], []
+    for q in export_pins(t):
+        s, xy = q["source_clock_port"], q["xy_um"]
+        if s == "clk" or not taps:
+            continue
+        near = min(taps, key=lambda n: (man(grid[n], xy), n))
+        h1 = man(grid[near], xy)
+        if s not in grid:
+            out.append((float("inf"), f"clock {q.get('name')} <- {s}, which doesn't exist (nearest {near} {h1:.0f} um)"))
+        elif man(grid[s], xy) - h1 > limit + EPS:
+            out.append((man(grid[s], xy) - h1, f"clock {q.get('name')} <- {s} {man(grid[s], xy):.0f} um (nearest {near} {h1:.0f} um)"))
+    return out
+
+
+def far_reset_taps(t, limit=FAR_TAP_UM):
+    """(far, unplaced) of reset.inst_taps.  far = [(extra um, text)] as far_clock_taps; unplaced = the rows that can't be judged.
+    `tap` counts through reset.consumer_sites_um, then through the core taps (collector_tree.core_resets[].tap): never through the clock taps, whose same
+    number is another place.  A sink's place = the median of its registers in relay_sites, so count and spread are printed beside the distance."""
+    r = t.get("reset") or {}
+    lc = (t.get("clock") or {}).get("landing_contract") or {}
+    pos = {i: (float(c[1]), float(c[2])) for i, c in enumerate(r.get("consumer_sites_um") or [])}
+    for c in (lc.get("collector_tree") or {}).get("core_resets") or []:
+        if isinstance(c.get("tap"), int) and c.get("xy") and c["tap"] not in pos:
+            pos[c["tap"]] = (float(c["xy"][0]), float(c["xy"][1]))
+    sites = {}
+    for k, p in (t.get("relay_sites") or {}).items():
+        if isinstance(p, list) and len(p) >= 2 and all(isinstance(v, (int, float)) for v in p[:2]):
+            sites.setdefault(re.split(r"[./]", k, maxsplit=1)[0], []).append(p)
+    far, unplaced = [], []
+    for row in r.get("inst_taps") or []:
+        for snk in row["sinks"]:
+            name, k = f"{snk}.{row.get('port', 'rst_n')}", row["tap"]
+            pts = sites.get(snk)
+            if not pts or k not in pos:
+                unplaced.append(f"{name} ({'register position' if not pts else f'position of tap {k}'} unknown)")
+                continue
+            xs, ys = sorted(p[0] for p in pts), sorted(p[1] for p in pts)
+            xy = (statistics.median(xs), statistics.median(ys))
+            near = min(pos, key=lambda n: (man(pos[n], xy), n))
+            h0, h1 = man(pos[k], xy), man(pos[near], xy)
+            if h0 - h1 > limit + EPS:
+                far.append((h0 - h1, f"reset {name} <- tap {k} {h0:.0f} um (nearest tap {near} {h1:.0f} um; {len(pts)} registers within "
+                                     f"{xs[-1] - xs[0]:.0f} x {ys[-1] - ys[0]:.0f} um)"))
+    return far, unplaced
+
+
+def far_tap_findings(raw, S, only=None, known=None):
+    if ((raw or {}).get("die") or {}).get("name") not in FAR_TAP_DIES:
+        return []
+    known = far_tap_known() if known is None else known
+    out = []
+    for tn, t in sorted(((raw or {}).get("partition_types") or {}).items()):
+        if not isinstance(t, dict) or (only and tn not in only) or not (export_pins(t) or (t.get("reset") or {}).get("inst_taps")):
+            continue
+        try:
+            far = far_clock_taps(t, S.grid(tn)) if export_pins(t) else []
+            nc = len(far)
+            rst, unplaced = far_reset_taps(t)
+            far += rst
+        except Exception as e:  # noqa: BLE001 - a type that can't be judged must not pass
+            out.append(f"FAIL ENTRYFOOT {tn}: TAP-DISTANCE not checked ({type(e).__name__}: {str(e)[:160]})")
+            continue
+        if far:
+            far.sort(key=lambda r: (-r[0], r[1]))
+            line = (f"ENTRYFOOT {tn}: TAP-DISTANCE {nc} output clock(s) and {len(rst)} reset row(s) hang on a tap that is gone or more than "
+                    f"{FAR_TAP_UM:g} um farther away than the nearest one ({'; '.join(x for _, x in far[:MAX_LIST])})")
+            out.append(f"WARN {line}; known: {known[tn]}" if tn in known else
+                       f"FAIL {line}; clock: move source_clock_port to the nearest tap (reach_rules.py fix --rules 4 / fwdclk_repoint.py); "
+                       f"reset: inst_taps[].tap to the nearest one")
+        if unplaced:
+            out.append(f"WARN ENTRYFOOT {tn}: TAP-DISTANCE {len(unplaced)} reset row(s) without a position, not checked: {', '.join(unplaced)}")
+    return out
+
+
 CLASSES = ("RSTREACH", "DERIVEDNAME", "ENTRYFOOT", "STARTRAW")
 ENTRYFOOT_LEVEL = "WARN"   # ENTRYFOOT-WARN-1124 (COORD r703: new checks report-only; it refused QC-CB-PROBE rebind3 + KV-ALLFIX
                           # launch): every ENTRYFOOT / STALE-EXPORT-TAP FAIL prints at this level; COORD promotes by editing it
@@ -1043,6 +1140,8 @@ def findings(raw, plan_path, tree=None, classes=CLASSES, bind_rtl=None, solver=N
         if hasattr(S, "grid"):
             ef += exporttap_findings(raw, S, _only, budget=budget)
         out += [ENTRYFOOT_LEVEL + l[4:] if l.startswith("FAIL ENTRYFOOT") else l for l in ef]
+        if hasattr(S, "grid"):
+            out += far_tap_findings(raw, S, _only)     # keeps its FAIL
     for tn, t in todo:
         if time.time() - t0 > budget:
             break
