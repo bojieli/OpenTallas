@@ -91265,3 +91265,5 @@ intel3: ok
 - OPS-LANE 10:46 PST trend: epyc10 scratch2 107495 MB (floor 50 GB), epyc14 scratch2 103291 MB (floor 150 GB).
 - 2026-12-26 10:46 PST DIED [KV-PV-S2] ot-run oth-ubuntu-2846743-1798310188 on outgoing-giraffe: rc=1 after 622 s, ended 18:46:47, log /srv/opentallas-scratch2/claude/KV-PV-S2/v1n_w8c/bind3.log, cmd: --hosts epyc8 --strict-host --dir /srv/opentallas-scratch2/claude/KV-PV-S2/v1n_w8c --mem 24 --threads 4 -- bash /srv/opentallas-scratch2/cla | class=DESIGN-FAIL cause=BIND_RC 1 kv3_pv_v1n | evidence=./bind3.log: ELAB-AFTER unchanged ./bind3.log: TREE-AFTER unchanged ./bind3.log: Elapsed (wall clock) time (h:mm:ss or m:ss): 9:49.02 ./bind3.log: Maximum resident set size (kbytes): 10499248 ./bind3.log: 7e513d101c08 /srv/opentallas-scratch2/claude/KV-PV-S2/v1n_w8c/run_w8d/bind_kv3_pv_v1n/out/rtl/b
 - OPS-LANE 10:47 PST trend: intel3 scratch2 146272 MB.
+- 2026-12-26 10:50 PST FLEET epyc14 scratch2 free 100 GB (< 150): fleet floor alarm
+- 2026-12-26 10:50 PST FLEET ALERT delete-guard on epyc7: counted-db guard FAIL-CLOSED: archived_dbs.txt is 22.8 h old (> 12 h); no counted database is released;
