@@ -7562,7 +7562,8 @@ def macro_pg_pin_rects(lef, pin, layer):
 
 def pg_rails_in_core(pdn, core_area):
     """PG-NARROW: [message] for every M5 / M6 / M7 stripe line of the grid {top} that leaves VDD or VSS without one whole
-    strap inside the core (pdngen: VDD at core origin + offset, VSS one width + spacing later, repeating every pitch).  A
+    strap inside the core (pdngen puts the CENTRE of the first strap of the pair at core origin + offset, the other net's
+    one width + spacing later, repeating every pitch).  A
     layer with only one net there leaves that net's rails unfed; with neither, pdngen stops (PDN-0185)."""
     out = []
     for m in re.finditer(r"^add_pdn_stripe -grid \{top\} -layer \{(M[567])\} -width \{([\d.]+)\} -spacing \{([\d.]+)\} "
@@ -7571,7 +7572,7 @@ def pg_rails_in_core(pdn, core_area):
         wd, sp, pitch, off = (float(v) for v in m.groups()[1:])
         lo, hi = (core_area[1], core_area[3]) if layer == "M6" else (core_area[0], core_area[2])
         for net, at in (("VDD", off), ("VSS", off + wd + sp)):
-            if lo + at + wd > hi + 1e-6:          # no backward wrap: pdngen starts at the offset
+            if lo + at + wd / 2 > hi + 1e-6:          # no backward wrap: pdngen starts at the offset
                 out.append(f"{layer}: no whole {net} strap inside the core {lo:g}..{hi:g} um (offset {off:g}, pitch {pitch:g})")
     return out
 

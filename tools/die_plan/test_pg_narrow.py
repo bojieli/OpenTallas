@@ -22,14 +22,14 @@ def test_narrow_core_holds_both_pairs(monkeypatch):
     assert gen_phys.pg_rails_in_core(pdn, core) == []
     off = float(pdn.split("-layer {M7}")[1].split("-offset {")[1].split("}")[0])
     assert round(core[0] + off, 3) == 4.128                       # plan position, second pair one pitch later
-    assert core[0] + off + 8.64 + kit_fit.PG_M7_PAIR_UM <= core[2]
+    assert core[0] + off + 8.64 + 0.384 + 0.144 <= core[2]     # second pair, both centres + half width
 
 
 def test_default_inset_is_the_red_control(monkeypatch):
     _x(monkeypatch, "1")
     bad = [4.32, 4.32, 12.96, 1015.2]
     found = gen_phys.pg_rails_in_core(gen_phys.pdn_die_phase(gen_phys.PDN, bad), bad)
-    assert any(m.startswith("M7: no whole VDD") for m in found) and any(m.startswith("M7: no whole VSS") for m in found)
+    assert any(m.startswith("M7: no whole") for m in found)
 
 
 def test_unchanged_without_die_phase_and_for_wide_types(monkeypatch):

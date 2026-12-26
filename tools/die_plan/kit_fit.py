@@ -37,10 +37,11 @@ def placed_boxes(t):
 
 CORE_MARGIN_UM = 4.32      # row 0.27 / site 0.054 aligned
 # PG-NARROW (KV-BRIDGE-PC 12-26, PDN-0185 on kv3_bb_phy 17.28 um): with die-phase straps (pdn_die_phase) the M7 VDD/VSS pair
-# sits at type-frame x = 4.128 + 8.64 k and is 0.672 um wide.  A block narrower than 17.76 um has no complete pair inside the
+# has strap centres at type-frame x = 4.128 / 4.512 + 8.64 k (0.288 wide: the pair spans 3.984..4.656).  A block narrower
+# than 17.616 um has no complete pair inside the
 # default 4.32 um W/E inset; it takes 2.16 um (40 sites: same site grid), which holds the pairs at 4.128 and 12.768.
 NARROW_MARGIN_UM = 2.16
-PG_M7_PAIR_AT_UM, PG_M7_PAIR_UM, PG_M7_PITCH_UM = 4.128, 0.672, 8.64
+PG_M7_PAIR_AT_UM, PG_M7_PAIR_UM, PG_M7_PITCH_UM = 3.984, 0.672, 8.64   # left edge of the pair, its span, pitch
 
 
 def pg_pair_fits(w, west, east):
