@@ -1,0 +1,11 @@
+# cbn_q00__cld7bf7197 db a3f3e72c8116 supply drop, HEAD-REBUILD resistor solver (default activity, feeds on parent M7 pins every 4.32 um; core nk f13163598a4b). Copy by COUNT of the base-run lines of intel2 /srv/opentallas-scratch2/claude/HEAD-REBUILD/res/cbn_q00__cld7bf7197/x.log (file still growing with the cure run). db streamed to slot file in/dbs/cbx_q10_h.odb (reused name), sha read by COUNT: a3f3e72c8116.
+RUN base VDD
+NET shapes 8915702 vias 3647193 nodes 5064671 resistors 7252481 feeds 67024 current 6.371035 A, on macro pins without contact 0.000000 A, on pieces without feed 0.000000 A (0 nodes)
+NET solved iterations 3178 residual 9.82e-10 current at feeds 6.371035 A
+NET worst load drop 60.366 mV
+SEL base loads 780681 >35mV 50 >70mV 0 worst_stdcell 31.0630 worst_macropin 60.3661
+RUN base VSS
+NET shapes 8927123 vias 3652259 nodes 4961031 resistors 7152528 feeds 67614 current 6.371035 A, on macro pins without contact 0.000000 A, on pieces without feed 0.000000 A (0 nodes)
+NET solved iterations 3219 residual 9.85e-10 current at feeds 6.371035 A
+NET worst load drop 58.545 mV
+SEL base loads 780681 >35mV 50 >70mV 0 worst_stdcell 30.2210 worst_macropin 58.5447
