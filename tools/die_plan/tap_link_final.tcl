@@ -15,6 +15,10 @@ namespace eval ::ot_tap_link {
  }
  proc run {} {
   global ct_taps
+  # the groups of these passes are unknown here: a chain with hops above OT_TAP_LINK_UM could be pulled apart without a word
+  foreach v {OT_TAP_CHAIN_AFFINITY OT_TAP_RELAY_COHORT OT_PINREG_TAPS} {
+   if {[string trim [opt $v 0]] ne "0"} { error "OT_TAP_LINK cannot run together with $v" }
+  }
   set blk [ord::get_db_block]; set dbu [expr {double([[ord::get_db_tech] getDbUnitsPerMicron])}]
   set um [opt OT_TAP_LINK_UM 64]; set cap [opt OT_TAP_LINK_CAP [opt OT_TAP_MAX_SINKS 1300]]; set rad [opt OT_TAP_LINK_RADIUS_UM 400]
   set limit [opt OT_TAP_LINK_GROUP 256]; set max [opt OT_TAP_LINK_MAX 20]
