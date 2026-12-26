@@ -280,10 +280,21 @@ EXPORT_ONLY_OK = (
 )
 
 
+def host_held(c):
+    """a signed-store record with a valid lanes/ARCHIVE-PENDING.tsv marker (two hosts, full read-back younger than 72 h; archive_pending.py): it counts like an
+    INDEX row.  A record in ledger state 'meta' has another label and stays out here until its INDEX row exists."""
+    return c.get("source") == "STORE" and (c.get("archive_pending") or "").startswith("ARCHIVE-PENDING hosts ")
+
+
+def citable(c):
+    """may a unit cite this row: an archive INDEX row, or a host-held record"""
+    return c.get("source", "INDEX") == "INDEX" or host_held(c)
+
+
 def export_only(c, held):
     """owner 12-10 (routed rule): an exported detailed-route record (record sha and database sha256 present, current plan) counts as stage 1; scan,
     PG, hash-bound evidence, outline, die-bay and router-DRC gates stay as labels.  Held rows and known shorts stay out."""
-    if c.get("plan", "current") != "current" or c.get("source", "INDEX") != "INDEX":
+    if c.get("plan", "current") != "current" or not citable(c):
         return False
     if not (HEX64_RE.match(c.get("record") or "") and HEX64_RE.match(c.get("odb_sha256") or "")):
         return False
@@ -346,7 +357,7 @@ def tally(items, cache, type_status=None, class_owners=None, held=(frozenset(), 
     deck_dbs = {c.get("odb_sha256") for c in items if c.get("odb_sha256") and (c.get("deck_mark") or c.get("deck_hold") in YES)}
     counter_dbs = counter_signed_dbs(cache)
     for c in items:
-        if c.get("source", "INDEX") != "INDEX":
+        if not citable(c):
             continue
         if c.get("odb_sha256") and c.get("odb_sha256") in notreal:
             continue                       # NOTREAL-GATE: a placeholder database is neither stage-1 evidence nor a signed export
@@ -1134,7 +1145,25 @@ def defect_line(rows):
     return "MEASURED DEFECT MARKS (counted at stage 1, report only, no count change): %s\n" % "; ".join(out) if out else ""
 
 
-def published_text(rows, stamp, run, hashes, scanned, proven=None, viewable=None, unscanned=None, drift=None):
+TOTAL_NOTES = "COUNT-TOTAL-NOTES.txt"
+
+
+def total_notes(lanes, rows=()):
+    """COORD 12-26: open questions about what the plan total covers (units in no list yet), one line each in lanes/COUNT-TOTAL-NOTES.txt ('#' = comment), printed
+    under the routed number.  {routed} and {units} (or {units+N}, N = units missing from the list) are filled from this publish.  Text only: it changes no count.  Absent file = no line; an unreadable one is named, never an error for the count"""
+    try:
+        text = (Path(lanes) / TOTAL_NOTES).read_text()
+    except FileNotFoundError:
+        return ""
+    except (OSError, UnicodeDecodeError) as e:
+        return "NOTE ON THE TOTAL: %s could not be read (%s)\n" % (TOTAL_NOTES, type(e).__name__)
+    act = [r for r in rows if r["die"] != "HBM"]
+    text = text.replace("{routed}", str(sum(r["stage1"] == "yes" for r in act)))
+    text = re.sub(r"\{units(?:\+([0-9]{1,5}))?\}", lambda m: str(len(act) + int(m.group(1) or 0)), text)
+    return "".join("NOTE ON THE TOTAL: %s\n" % " ".join(ln.split())[:400] for ln in text.splitlines() if ln.strip() and not ln.lstrip().startswith("#"))
+
+
+def published_text(rows, stamp, run, hashes, scanned, proven=None, viewable=None, unscanned=None, drift=None, notes=""):
     act = [r for r in rows if r["die"] != "HBM"]
     line = lambda f: "%d (%s)" % (sum(map(f, act)), ", ".join("%s %d" % (s, sum(r["die"] == s and f(r) for r in act)) for _, s in DIES[:4]))
     return ("# THE published count (four dies; HBM parked, not included). One writer: tools/autopilot/stage1_tally.py under a lock.\n"
@@ -1159,7 +1188,7 @@ def published_text(rows, stamp, run, hashes, scanned, proven=None, viewable=None
                 tally_marks.clean_counts(act)[0], ("%d of %d" % proven + (", unscanned %s" % unscanned if unscanned else "")) if proven else "not computed",
                 *tally_marks.drc_counts(act), len(tally_marks.current_gate_routed(act)), sum(r["stage1"] == "yes" for r in act),
                 sum(r["signed"] == "yes" and r["stage1"] == "yes" and tally_marks.db_gone(r) for r in act),
-                sum(r["signed"] == "yes" for r in rows if r["die"] == "HBM"), line(lambda r: r["signed"] == "yes"), line(lambda r: r["stage1"] == "yes"), defect_line(act),
+                sum(r["signed"] == "yes" for r in rows if r["die"] == "HBM"), line(lambda r: r["signed"] == "yes"), line(lambda r: r["stage1"] == "yes"), defect_line(act) + notes,
                 *tally_marks.clean_counts(act), *tally_marks.alt_signed(act), *tally_marks.drc_fail_alt(act), *tally_marks.drc_fail_line(act), tally_marks.strict_drc_text(act).rstrip(chr(10)), tally_marks.no_readback_count(act),
                 _label_extra(rows, unscanned), " ".join("%s=%s" % kv for kv in hashes.items()), _tools_line(drift=drift))
 
@@ -1457,7 +1486,7 @@ def _write_locked(items, cache_path, coord, stamp=None):
     _put(lanes / "COLUMN-ROSTER.tsv", roster_text(rows, items, lanes))
     _put(lanes / "PUBLISHED-COUNT.txt", tally_marks.skipped_lines() + published_text(rows, stamp, run, hashes,
                                                       time.strftime("%Y-%m-%d %H:%M", time.localtime(scanned)) if scanned else "unknown", proven_counts(rows, lanes, swept),
-                                                      explorer_split(rows, lanes), unscanned_by_die(rows, lanes, swept), drift) + tally_marks.provisional_waiver_line(lanes) + tally_marks.edge_waiver_line(rows) + mdrc_waived_line(rows, lanes) + tally_marks.pin_gap_line(rows) + warn_block + mdrc_deck_only_line(rows, lanes) + mdrc_hard_unproved_line(rows, lanes) + per_day_lines(lanes))
+                                                      explorer_split(rows, lanes), unscanned_by_die(rows, lanes, swept), drift, total_notes(lanes, rows)) + tally_marks.provisional_waiver_line(lanes) + tally_marks.edge_waiver_line(rows) + mdrc_waived_line(rows, lanes) + tally_marks.pin_gap_line(rows) + warn_block + mdrc_deck_only_line(rows, lanes) + mdrc_hard_unproved_line(rows, lanes) + per_day_lines(lanes))
     _put(lanes / "COUNT-MDRC-WARN.tsv", warn_tsv)
     _put(lanes / ".tally.scan", "%f\n" % scanned)
     return rows

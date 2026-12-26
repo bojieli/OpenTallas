@@ -8165,6 +8165,9 @@ def cmd_bind(a):
     except Exception as exc:      # noqa: BLE001 - a plan this gate cannot read is a refusal with a reason, not a traceback
         print("bind: REFUSED: ft_leg_gate cannot read the plan: %s: %s" % (type(exc).__name__, str(exc)[:200]), flush=True)
         return 4
+    import capture_pin_gate      # QC su_c 12-26: capture registers of the built type(s) over 200 um from their pins: warns; OT_CAPTURE_PIN_STOP=1 refuses
+    if capture_pin_gate.bind_check(raw, os.environ.get("OT_BIND_ONLY_TYPES"), path=a.plan):
+        return 4
     plan_read_sha = hashlib.sha256(Path(a.plan).read_bytes()).hexdigest()      # the plan this bind just read
     stop = r8_fail_fast(a, raw, out, B)
     if stop is None:
@@ -8515,6 +8518,10 @@ def cmd_bind(a):
         rep["probe_only"]["out_of_scope_warnings"] = len(_oos)
         if _oos:
             print(f"bind: {len(_oos)} WARN-OUT-OF-SCOPE finding(s) on types the probe did not emit (not errors)", flush=True)
+    if files:                                    # RING-WRITER-STOP 12-26: write stages of the bound rings == what strap K counts (a LITE ring raises no fault)
+        import start_reg_rows
+        _bound = (getattr(B, "probe_only", None) or {}).get("emitted")
+        B.errors.extend(start_reg_rows.bind_stops(raw, {t: B.types[t] for t in (B.by_type if _bound is None else _bound)}, out / "rtl"))
     write_r8_all(out, B)                         # R8-ALL-MEMBERS (--r8-keep-going / non-strict): the full list too
     rep["errors"], rep["n_errors"] = B.errors[:2000], len(B.errors)
     _fresh_write_text(out / "bus_groups.json", json.dumps(bg, indent=0))

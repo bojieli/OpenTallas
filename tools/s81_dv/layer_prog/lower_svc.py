@@ -175,6 +175,8 @@ STAGE_T291 = {'PVQ_WR': 4, 'MERGE_PR': 2, 'LANDX': 3, 'LANDX_BANK': 1, 'SOX_10':
 # 'as built' = in the RTL the unmoved dates were measured on; the rest were run in lockstep against the same unit without them:
 # #1407 (load copies, own stage lines), #1465 (WQ_NE, with LANDX), #1466 (PBRA / PBWA), #1544 (PVQ_HEAD, with PVQ_WR), hub evidence
 # SVC-RTL/srlo-tgx-1225 (SRLO).  A switch or a value that is not here stops.
+# WQ_NE and PVQ_HEAD were run with the T29.1 stages LANDX and PVQ_WR only (SWITCH_NEEDS): without them they stop.
+SWITCH_NEEDS = {'OT_SVC_WQ_NE': 'OT_SVC_LANDX', 'OT_SVC_PVQ_HEAD': 'OT_SVC_PVQ_WR'}
 # Stage lines and load copies: (SRXA, SRXB, SRXO) -> the lists CC_W and the mask CC_MASK run on it, each also without the copies.
 SVC_COPY_FORMS = {
     (0xBD00, 2, 0x1110): ((44442, 240),), (0xBDF0, 0, 0x1110): ((44411, 240),), (0xABDF, 0, 0x1110): ((4441, 240),),
@@ -236,9 +238,15 @@ def set_stage_dates(on):
 def stages_of_defines(defines):
     """0 = no stage define, 1 = exactly the frozen set, 2 = exactly the frozen set and the T29.1 stages; anything else is refused by
     name: a partial set, a set value without dates, and next to a set any service switch SVC_SWITCHES does not know"""
-    have = {k: v or '1' for k, _, v in (str(d).partition('=') for d in defines)}
+    given = {}
+    for k, _, v in (str(d).partition('=') for d in defines):
+        given.setdefault(k, []).append(v or '1')
+    have = {k: v[-1] for k, v in given.items()}
     svc = {k: v for k, v in have.items() if k.startswith(('OT_SVC_', 'OT_S81C_TILE_'))}
     names, extra = ({'OT_SVC_' + k: str(v) for k, v in x.items()} for x in (STAGE_SET, STAGE_T291))
+    twice = [f'{k}={" / ".join(given[k])}' for k in sorted(svc) if len(set(given[k])) > 1]
+    if twice:
+        raise ValueError('svc stages: given twice with different values: ' + ', '.join(twice))
     old = {'OT_SVC_SRX', 'OT_SVC_SETAP_D', 'OT_SVC_PTAP_D'}      # existed before the set and keep their own dates
     scan = sorted(k for k in svc if k.startswith('OT_SVC_SCANX'))
     if scan:
@@ -256,6 +264,9 @@ def stages_of_defines(defines):
     bad = [f'{k}={v}' for k, v in sorted(rest.items()) if k not in COPY_KEYS and v not in SVC_SWITCHES.get(k, ())]
     if bad:
         raise ValueError('svc stages: no dates known for ' + ', '.join(bad))
+    bad = [f'{k} without {n}' for k, n in SWITCH_NEEDS.items() if k in svc and n not in svc]
+    if bad:
+        raise ValueError('svc stages: run only with the stage it belongs to: ' + ', '.join(bad))
     if why := copy_form_fault(svc):
         raise ValueError('svc stages: ' + why)
     return 1 + two
@@ -516,6 +527,12 @@ def boot_cfg(gdx, wb=WB, stack=ST, pvd=(0,) * 16):
 BOOT_SCHEMA = 'opentallas.s81.svc_boot_cfg.v1'
 
 
+# Finding a wrong tap start (start_offsets).  A start one clock late raises a fault line (SF, UPF, EF) and an entry fault bit, but often in a
+# NEIGHBOUR of the faulty slice; scores (TAP) and P words (PLAND) are wrong in all 16 slices.  The fault bit only says that some start is wrong.
+# To find the slice, compare the dates in the simulation log with those of the passing run: GO, AGO, PFIRE and PFEED move by the error in exactly
+# the faulty slice.  Do not use PV and PVH: their dates move in slices 5 or 11, where the results leave.
+# Seen in the joint 16-slice simulation (T29 lanes, even start) with +1 clock in slice 0, 4, 5 or 11; slice 7 the same, run not finished.
+# Other slices and -1 were not run.  This needs the simulation log; whether the chip can read these dates out is not known.
 def boot_record(res, provisional=False):
     """the boot CFG frame of one bind from its arrival check (svc_cycles.level): {frame: 512-bit hex, the values by slice id and by tile}"""
     v = svc_cycles.level(res, provisional)
@@ -555,12 +572,12 @@ def bound_inputs(out, defines, cycles=None, arrival=None, plan=None, bind_plan_s
     """what a compile of a placed die needs beyond the nominal lanes -> ctx['svc_cycles'] for lower(), or None.
     cycles = lane cycles table (svc_cycles.py), arrival = res.json of svc_arrival_check.py --go-offset 0 on the same bind.  A die with
     -DOT_SVC_GDX needs both: its slices start with offset 0 until the boot CFG frame has loaded the bind's values, and the frame, the bind
-    and the table have to name the same ones.  Writes prog/svc_boot_cfg.json.  Without the define and without a table nothing is written.
-    A bind with registers between the halves of a slice needs both too, and the arrival check has to count exactly those registers."""
+    and the table have to name the same ones.  Writes prog/svc_boot_cfg.json.  A bound die (bind_dir) without the define needs the table too.
+    A bind with registers between the halves of a slice needs both, and the arrival check has to count exactly those registers."""
     gdx, out = 'OT_SVC_GDX' in {str(d).partition('=')[0] for d in defines}, Path(out)
     if gdx and (cycles is None or arrival is None):
         why = ('SVC_BOOT_MISSING: the die has start offsets (OT_SVC_GDX); needed: '
-               + ' and '.join(n for n, v in (('the lane cycles table', cycles), ('the arrival check of the bind', arrival)) if v is None))
+               + ' and '.join(n for n, v in (('the lane cycles table (--svc-cycles)', cycles), ('the arrival check of the bind (--svc-arrival)', arrival)) if v is None))
         out.mkdir(parents=True, exist_ok=True)
         (out / 'svc_boot_missing.json').write_text(json.dumps(dict(code='SVC_BOOT_MISSING', why=why, bind=str(bind_dir)), indent=1) + '\n')
         if not diagnostic:
@@ -572,6 +589,14 @@ def bound_inputs(out, defines, cycles=None, arrival=None, plan=None, bind_plan_s
         raise ValueError('SVC_SEAMS_UNDATED: slices ' + ', '.join(sorted(seams)) + ' have registers between their halves; the programme has their dates '
                          'only with OT_SVC_GDX, the lane cycles table and the arrival check of this bind')
     if cycles is None:
+        if not gdx and bind_dir is not None:                               # the slices' lanes have cycles whether or not they have offsets
+            why = ('SVC_CYCLES_MISSING: service programme of a bound die without its lane cycles table: P.V and gather words would be dated for '
+                   'nominal lanes, and a gather word beside its date raises no fault; needed: --svc-cycles, the table made with layer_prog/svc_cycles.py '
+                   '(tokfunc/compile_layers.sh: OT_SVC_CYCLES)')
+            out.mkdir(parents=True, exist_ok=True)
+            (out / 'svc_cycles_missing.json').write_text(json.dumps(dict(code='SVC_CYCLES_MISSING', why=why, bind=str(bind_dir)), indent=1) + '\n')
+            if not diagnostic:
+                raise ValueError(why)
         return None
     raw = hashlib.sha256(Path(plan).read_bytes()).hexdigest()              # bind.py records the plan file as given, maybe a .gz
     if bind_plan_sha not in (svc_cycles.plan_sha(plan), raw):
@@ -631,6 +656,7 @@ def entry_pv_first(rec, entry):
 class Job:
     """the layer's svc attention job, built once per (layer, fixtures, tag, mutant)"""
     die_pos = None                                   # the die's position 0 .. 3 for the CFG frame; None = not sent
+    window_wait = None
     w_slack = None                                   # WIN_LOAD -> GO; build() sets it from the lanes of the bound plan; None = W_SLACK
 
     def __init__(self, fx, tag=0, mutant=None, owner_epoch=None, allq=None, timing_profile="legacy_fg3", pio_extra=0,
@@ -953,6 +979,12 @@ class Job:
             fr.append(('ROWS', [hdr(6, len(rw), tag)] + rw))
         return fr
 
+    def _scan_go(self, at, words):
+        """earliest GO after the id scan by the lanes of the bound plan (svc_window_wait.py); 0 without them"""
+        from svc_window_wait import scan_wait, scanned
+        w = self.window_wait or {}
+        return at['WIN_LOAD'] + scan_wait(w, w['need'], scanned(at, words)) if w.get('selected') else 0
+
     # ------------------------------------------------------------------ static schedule (cycles at the entry q pins)
     cycles = None                # svc_cycles.load() record of the bound plan's lane cycles; None = nominal lanes
 
@@ -1015,7 +1047,7 @@ class Job:
             if name == 'WIN_LOAD':
                 go_min = t + (W_SLACK if self.w_slack is None else self.w_slack)
             if name == 'SEL_IDS':
-                go_min = max(go_min, t + SEL_SCAN)
+                go_min = max(go_min, t + SEL_SCAN, self._scan_go(at, len(ws)))
             if name in ('SEL_IDS', 'ROWS'):
                 go_min = max(go_min, t + len(ws) + ROWS_SLACK)
             t += len(ws)
@@ -1101,7 +1133,7 @@ class Job:
             if name == 'WIN_LOAD':
                 go_min = t + (W_SLACK if self.w_slack is None else self.w_slack)
             if name == 'SEL_IDS':
-                go_min = max(go_min, t + SEL_SCAN)
+                go_min = max(go_min, t + SEL_SCAN, self._scan_go(at, len(ws)))
             if name in ('SEL_IDS', 'ROWS'):
                 go_min = max(go_min, t + len(ws) + ROWS_SLACK)
             t += 1 + stride * (len(ws) - 1)
@@ -1407,7 +1439,7 @@ def build(fx, sched=None, die=None, tag=0, mutant=None, owner_epoch=None, sot_bo
             raise ValueError('svc cycles table: only the H8 ALLQ on-die-P programme with its own SOT booking has dates')
         job.cycles_table, job.cycles = cycles['table'], svc_cycles.load(cycles['table'], cycles['plan'])
     from svc_window_wait import check_go, window_wait
-    job.w_slack, job.window_wait = window_wait(W_SLACK, T=job.T, wb=WB, **(window or {}))
+    job.w_slack, job.window_wait = window_wait(W_SLACK, T=job.T, wb=WB, ids=[int(g) for g in getattr(job, 'sel', ())], **(window or {}))
     if sot_booking is not None:
         from sot_program import attach_to_job
         attach_to_job(job, sot_booking)
@@ -1420,7 +1452,7 @@ def build(fx, sched=None, die=None, tag=0, mutant=None, owner_epoch=None, sot_bo
     from dv_layer_compile import SEQ
     s['issue'] = s['s_j'] - SEQ['svc_to_sj']
     s = finish(job, s, ag)
-    check_go(s, job.w_slack)
+    check_go(s, job.w_slack, job.window_wait)
     return job, s
 
 

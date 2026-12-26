@@ -14,6 +14,9 @@ from pathlib import Path
 import subprocess
 import sys
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'layer_prog'))
+import eng_window  # noqa: E402
+
 
 def main():
     root, tree, fix, out = (Path(x).resolve() for x in sys.argv[1:5])
@@ -48,6 +51,13 @@ def main():
         low = prog / 'lowering.json'
         if not low.exists() or not (fix / layer).is_dir():
             row.update(verdict='FAIL', reason='Missing compiled lowering or layer fixtures')
+            save()
+            continue
+        try:                                                  # an Engram lookup needs the check of its die (compile_layers.sh)
+            check = prog_root / 'engram_token_check.json'
+            eng_window.require([prog], json.loads(check.read_text()) if check.exists() else None)
+        except (eng_window.EngramWindowError, ValueError) as e:
+            row.update(verdict='FAIL', reason=str(e))
             save()
             continue
         lowering = json.loads(low.read_text())

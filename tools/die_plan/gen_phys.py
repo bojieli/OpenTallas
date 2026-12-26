@@ -30,6 +30,7 @@ import math
 import os
 import re
 import shutil
+import subprocess
 import sys
 from pathlib import Path
 
@@ -342,6 +343,37 @@ ORPATCH_PROFILES["ot6-drt"] = {**ORPATCH_PROFILES["ot5-res"], "OT_KIT_ORFS_IMAGE
 # An explicit OT_KIT_ORFS_IMAGE / knob in the gen env still wins whole (an arm is never mixed with the default).
 ORPATCH_ROUTER_DEFAULT = {"OT_KIT_ORFS_IMAGE": "openroad/orfs:asap7lock-ot6", "OT_DRT_TOP_WRONGWAY": "1"}
 ORPATCH_REVERT_NAMES = ("off", "stock")
+# ROUTER-BY-BUILD 12-26 (SVC-LO-A, COORD): the knob belongs to the router program, not to who named the image.  Images that hold patch 80, as they are
+# named on the fleet: by tag number, or by the id in an alias tag.  The first five ids are the ot6 builds of the hosts (one openroad binary, 578970804b7b), the last is ot7.
+ORPATCH_TOP_WRONGWAY_IDS = ("28f20266", "ba2281ec", "bb6f6068", "564af5a3", "0ccf995a", "460ff826")
+
+
+def router_has_top_wrongway(image):
+    """True / False = this image's detailed router knows OT_DRT_TOP_WRONGWAY (patch 80) or not; None = an image nobody has told this file about and docker does not know here"""
+    image = (image or "").strip()
+    m = re.search(r"asap7lock-ot(\d+)", image)
+    if m:
+        return int(m[1]) >= 6
+    if any(i in image for i in ORPATCH_TOP_WRONGWAY_IDS):
+        return True
+    if re.fullmatch(r"(?:(?:openroad|opentallas)/orfs:)?(?:latest|asap7lock(?:-grt\w+)?)", image):
+        return False
+    try:
+        r = subprocess.run(["docker", "image", "inspect", "--format", '{{index .Config.Labels "org.opentallas.openroad"}}', image], capture_output=True, text=True, timeout=30)
+    except (OSError, subprocess.TimeoutExpired):
+        return None
+    return "80-drt-top-wrongway" in r.stdout if r.returncode == 0 else None
+
+
+def _router_knob(env):
+    """an explicit image keeps its own knobs; the router fix follows the image (switch it off with OT_ORPATCH_ROUTER=stock or OT_ORPATCH_PROFILE=stock)"""
+    image = (env.get("OT_KIT_ORFS_IMAGE", "") or "").strip()
+    if not image or (env.get("OT_DRT_TOP_WRONGWAY", "") or "").strip():
+        return env
+    has = router_has_top_wrongway(image)
+    if has is None:
+        print(f"ROUTER WARN image {image}: not known here whether its router has patch 80; OT_DRT_TOP_WRONGWAY is not set, set it yourself if it has", file=sys.stderr, flush=True)
+    return {**env, "OT_DRT_TOP_WRONGWAY": "1"} if has else env
 
 
 def orpatch_env(env=None):
@@ -354,11 +386,11 @@ def orpatch_env(env=None):
     own = {"OT_KIT_ORFS_IMAGE", "OT_GRT_NET_LAYERS", "OT_GPL_TD_OVERFLOW", *(k for k, _, _ in ORPATCH_FLAG_KNOBS)}
     explicit = any((env.get(k, "") or "").strip() for k in own)
     if not name:
-        return env if (explicit or router_stock) else {**env, **ORPATCH_ROUTER_DEFAULT}
+        return env if router_stock else _router_knob(env) if explicit else {**env, **ORPATCH_ROUTER_DEFAULT}
     if name not in ORPATCH_PROFILES:
         raise SystemExit(f"OT_ORPATCH_PROFILE={name!r}: one of {sorted(ORPATCH_PROFILES)} or off / stock")
     if explicit:
-        return env
+        return env if router_stock else _router_knob(env)
     out = {**env, **ORPATCH_PROFILES[name]}
     if not router_stock:
         out.update(ORPATCH_ROUTER_DEFAULT)
@@ -14422,6 +14454,11 @@ def write_phys(raw, out, rtl_root=None, types=None, util=0.5, proof=False, kit_r
         kit_istations.set_plan_sha(plan_path)
         for _p, _s in kit_istations.relay_sites_file_specs():
             print(f"RELAY-SITES-FILE {_s[:12]} {_p}", flush=True)
+    if os.environ.get("OT_SEAM_LEAD_FIX"):                    # DIE-S81 12-26: one released correction of clock.seam_sum.pin_lead_ps for all kits of a plan (seam_sum.cfg)
+        import kit_istations
+        kit_istations.set_plan_sha(plan_path)
+    if os.environ.get("OT_SEAM_IN_BITS"):                     # S81-LEAF 12-26: late bits of a finished sender with their own input limit (seam_sum._in_bits)
+        print("SEAM-IN-BITS " + os.environ["OT_SEAM_IN_BITS"], flush=True)
     plan_scope = S.plan_scope_mode(None, trial, types)        # PLAN-SCOPE 12-24: a wrong value / no --trial / no --types refuses before anything is read
     # KIT-OVERLAY-1 (opt-in, gen phys --type-overlay FILE): a positions-only intra-type overlay (type_overlay.py) on the
     # die's last strict-bound plan.  Exactly one --types type, validated for that type only (type-scoped schema + G0
@@ -14447,6 +14484,11 @@ def write_phys(raw, out, rtl_root=None, types=None, util=0.5, proof=False, kit_r
             raise ValueError("private clock request requires exact single TYPE and explicit --trial/--types")
         if not kit_rtl or set(private_clock_mesh) - set(kit_rtl):
             raise ValueError("private clock request requires the actual bound --kit-rtl readset")
+    import tap_offset_file as _TOF                 # OT_TAP_OFFSET_FILE (opt-in): the one type's tap offset row from a released table; unset = raw itself
+    try:
+        raw, _tof_rec = _TOF.apply(raw, types, plan_path)
+    except _TOF.TapOffsetError as exc:
+        raise gen_rtl.GenError(str(exc)) from exc
     if not master_slice and not trial and MS.required(raw):     # 12.7c: refuse before writing anything
         raise SystemExit(MS.REFUSE)
     # OPUS-FIX-S81-SLICEC 11-20 (class B, tap density from the placed sink count): plan clock.tap_density types get the taps
@@ -14688,6 +14730,12 @@ def write_phys(raw, out, rtl_root=None, types=None, util=0.5, proof=False, kit_r
         sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "netpipe"))
         import netpipe_kit
         netpipe_kit.install_generated(out, kits, env=netpipe_kit.auto_env(os.environ, _np_die))
+    if _tof_rec:                                   # every kit file carries the table's offsets, none an old one; writes tap_offset_file.json
+        for k in kits:
+            try:
+                _TOF.verify_kit(k, tap_offset_table(P, _tof_rec["type"]), _tof_rec, lambda ps: f"{t_lib(ps) + 0.0:.4f}")
+            except _TOF.TapOffsetError as exc:
+                raise gen_rtl.GenError(str(exc)) from exc
     _bound_cap_scope.close()
     return kits
 

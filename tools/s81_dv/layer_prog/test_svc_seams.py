@@ -128,7 +128,8 @@ def test_a_split_die_without_start_offsets_or_inputs_stops(tmp_path):
         with pytest.raises(ValueError, match='SVC_SEAMS_UNDATED: slices 01, 03'):
             L.bound_inputs(tmp_path / 'out', **bad)
     (kw['bind_dir'] / 'bus_groups.json').write_text(json.dumps(groups(NONE)))
-    assert L.bound_inputs(tmp_path / 'out', **dict(none, cycles=None)) is None
+    with pytest.raises(ValueError, match='SVC_CYCLES_MISSING'):                 # without seams the table is still needed
+        L.bound_inputs(tmp_path / 'out', **dict(none, cycles=None))
 
 
 def test_a_bind_that_cannot_be_read_or_is_half_there_stops(tmp_path):

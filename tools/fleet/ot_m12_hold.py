@@ -1015,11 +1015,17 @@ def expand_script(text, path, args):
             for m in _ASSIGN_IN.finditer(ln):
                 done += _VAR.sub(value, ln[pos:m.start()])
                 raw = m.group(2)
-                val = raw[1:-1] if raw[:1] in "\"'" and len(raw) > 1 else raw
+                # a value whose closing quote stands on a later line (V='import sys ...) is only its first word here: written back with a quote added it
+                # turned every quote behind it round, and the rest of the script was read as nested commands (S81-STREET 12-26: 800 "runs" in a plan script)
+                whole = len(raw) > 1 and raw[0] in "\"'" and raw[-1] == raw[0]
+                val = raw[1:-1] if whole else raw
                 val = val if raw[:1] == "'" else _VAR.sub(value, val)
-                known[m.group(1)] = val
+                if whole or raw[:1] not in ("'", '"'):
+                    known[m.group(1)] = val
+                else:
+                    known.pop(m.group(1), None)                # not known in full: stays as it is written
                 known.update(fixed)
-                done += m.group(1) + "=" + (raw[:1] + val + raw[:1] if raw[:1] in "\"'" and raw else val)
+                done += m.group(1) + "=" + (raw[0] + val + raw[0] if whole else val)
                 pos = m.end()
             for x, v in fixed.items():
                 if re.search(r"(?:^|[;\s])for\s+%s\s" % x, ln):

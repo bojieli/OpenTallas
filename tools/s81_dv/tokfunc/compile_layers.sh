@@ -13,6 +13,10 @@ cd "$ROOT"
 # The define list of the build: OT_S81_SELECTED_DEFINES, or the manifest of the bound die; without either nothing is compiled.
 . "$H/../selected_defines.sh"; if [ -n "${OT_BOUND_DATA_MANIFEST:-}" ]; then ot_s81_manifest_defines "$OT_BOUND_DATA_MANIFEST" || exit 2
 elif [ -z "${OT_S81_SELECTED_DEFINES:-}" ]; then echo "compile_layers.sh: set OT_S81_SELECTED_DEFINES (the defines of the die in <tree>, or none)" >&2; exit 2; fi
+# Service slices of a bound die: OT_SVC_CYCLES = lane cycles table of its plan (layer_prog/svc_cycles.py), OT_SVC_ARRIVAL = res.json of
+# tools/die_plan/svc_arrival_check.py --go-offset 0 on the bind (only for a die with OT_SVC_GDX).  Handed to the layers with fixtures.
+if [ -z "${OT_BOUND_DATA:-}" ] && [ -n "${OT_SVC_CYCLES:-}${OT_SVC_ARRIVAL:-}" ]; then
+  echo "compile_layers.sh: OT_SVC_CYCLES / OT_SVC_ARRIVAL belong to a bind, set OT_BOUND_DATA too" >&2; exit 2; fi
 # LP parents add per-path ages: never compile against stale flat/archive timing.
 # Explicit caller models remain subject to lower_xs source-hash validation.
 if [ -z "${OT_XS_FRAME_SCHEDULE_DIR:-}" ]; then
@@ -39,7 +43,9 @@ if [ "$PROFILE" = closing_allq ]; then
   : "${OT_SVC_ALLQ:=1}" "${OT_SVC_SMT:=1}"
   export OT_SVC_ALLQ OT_SVC_SMT
 fi
-pids=()
+pids=(); progs=()
+set_aside() { [ ! -e "$1" ] || mv "$1" "$1.old.$(date +%s).$$"; }
+set_aside "$O/engram_token_check.json"      # a record of an earlier run clears nothing
 for L in $LAYERS; do
   base=${L%%:*}; mode=${L#*:}; [ "$mode" = "$L" ] && mode=su
   layer_arg=$base; fixture_name=$base
@@ -48,6 +54,7 @@ for L in $LAYERS; do
     MTP|mtp_draft) layer_arg=mtp_draft; fixture_name=MTP ;;
   esac
   args=(--layer "$layer_arg" --out $O/prog_${base}_$mode --die-src $T --svc-timing-profile "$PROFILE")
+  case "$base" in L[0-9]*) progs+=("$O/prog_${base}_$mode") ;; esac
   [ -d "$F/$fixture_name" ] && args+=(--fixtures "$F/$fixture_name")
   if [ "$mode" = mu ]; then args+=(--mu-cal $O/mu_cal.json --mu-ctx); fi
   # multi-user HEAD / MTP: only the slot table is written, nothing else is used there
@@ -60,6 +67,10 @@ for L in $LAYERS; do
     args+=(--bound-data "$OT_BOUND_DATA" --bound-data-manifest "${OT_BOUND_DATA_MANIFEST:?OT_BOUND_DATA needs OT_BOUND_DATA_MANIFEST}")
     if [ "${OT_BOUND_DATA_DIAGNOSTIC:-0}" != 1 ]; then : "${OT_LEAF_ROUTES:?a bound plan needs OT_LEAF_ROUTES, the emitted_leaf_routes report of its bind}"; fi
     [ -n "${OT_LEAF_ROUTES:-}" ] && args+=(--leaf-routes "$OT_LEAF_ROUTES")
+    if [ -d "$F/$fixture_name" ]; then
+      [ -n "${OT_SVC_CYCLES:-}" ] && args+=(--svc-cycles "$OT_SVC_CYCLES")
+      [ -n "${OT_SVC_ARRIVAL:-}" ] && args+=(--svc-arrival "$OT_SVC_ARRIVAL")
+    fi
     [ "${OT_BOUND_DATA_DIAGNOSTIC:-0}" = 1 ] && args+=(--bound-data-diagnostic)
   fi
   ( /usr/bin/time -v -o $O/cc_${base}_$mode.time python3 tools/s81_dv/dv_layer_compile.py "${args[@]}" > $O/cc_${base}_$mode.log 2> $O/cc_${base}_$mode.err
@@ -70,4 +81,9 @@ for L in $LAYERS; do
 done
 status=0
 for pid in "${pids[@]}"; do wait "$pid" || status=1; done
+# Engram windows against the reads of all layers and users of the same die (layer_prog/eng_window.py); run_layers.py needs the record
+if [ "$status" = 0 ] && [ "${#progs[@]}" -gt 0 ]; then
+  python3 tools/s81_dv/layer_prog/eng_window.py --out "$O/engram_token_check.json" \
+    --stage-map "${OT_S81_STAGE_MAP:-results/arch/s81_map72_1021/r2_241/stage_map_f72r224gpq_241.json}" "${progs[@]}" || status=1
+fi
 exit "$status"

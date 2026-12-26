@@ -159,15 +159,23 @@ def test_a_placed_die_gets_table_and_frame(tmp_path):
     L.check_boot(rec['frame'], json.loads(kw['arrival'].read_text()))
 
 
-def test_a_die_without_offsets_changes_nothing(tmp_path):
+def test_without_a_bind_nothing_is_written(tmp_path):
+    assert L.bound_inputs(tmp_path / 'out', ['OT_SVC_ALLQ']) is None and not (tmp_path / 'out').exists()
+
+
+def test_a_bound_die_without_offsets_still_needs_its_table(tmp_path):
     (tmp_path / 'bus_groups.json').write_text(json.dumps(groups({})))
-    assert L.bound_inputs(tmp_path / 'out', ['OT_SVC_ALLQ'], bind_dir=tmp_path) is None and not (tmp_path / 'out').exists()
+    with pytest.raises(ValueError, match='SVC_CYCLES_MISSING.*--svc-cycles.*OT_SVC_CYCLES'):
+        L.bound_inputs(tmp_path / 'out', ['OT_SVC_ALLQ'], bind_dir=tmp_path)
+    assert json.loads((tmp_path / 'out/svc_cycles_missing.json').read_text())['bind'] == str(tmp_path) and not (tmp_path / 'out/prog').exists()
+    assert L.bound_inputs(tmp_path / 'diag', ['OT_SVC_ALLQ'], bind_dir=tmp_path, diagnostic=True) is None
+    assert (tmp_path / 'diag/svc_cycles_missing.json').is_file()
 
 
 @pytest.mark.parametrize('miss', ['cycles', 'arrival'])
 def test_a_die_with_offsets_stops_without_its_inputs(tmp_path, miss):
     kw = bound(tmp_path, **{miss: None})
-    with pytest.raises(ValueError, match='SVC_BOOT_MISSING'):
+    with pytest.raises(ValueError, match=f'SVC_BOOT_MISSING.*--svc-{miss}'):
         L.bound_inputs(tmp_path / 'out', **kw)
     assert not (tmp_path / 'out/prog').exists() and (tmp_path / 'out/svc_boot_missing.json').is_file()
 

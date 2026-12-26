@@ -46,6 +46,7 @@ def core_wait(plan, root=None, table=None):
     ValueError if the plan binds no single engine core, the core has no record, or its timing view has other bytes"""
     import hashlib
     import json
+    import os
     import re
     from pathlib import Path
     root = Path(root) if root else Path(__file__).resolve().parents[3]
@@ -61,8 +62,12 @@ def core_wait(plan, root=None, table=None):
         raise ValueError(f'no record of the waits built into engine core {lib} ({CORE_WAITS})')
     if not re.fullmatch('[0-9a-f]{12}', str(hit[0].get('db_sha12'))):
         raise ValueError(f'the record of engine core {lib} names no finished database (db_sha12): a wait read from a netlist or the source is not enough')
-    f = root / lib
-    if f.is_file() and hashlib.sha256(f.read_bytes()).hexdigest() != hit[0]['lib_sha256']:
+    # the views are not in the repository: OT_S81_VIEW_ROOT names a build tree that has them (the sha256 decides, not the place)
+    f = next((r / lib for r in [root] + [Path(x) for x in [os.environ.get('OT_S81_VIEW_ROOT')] if x] if (r / lib).is_file()), None)
+    if f is None:
+        raise ValueError(f'the timing view of engine core {lib} (database {hit[0]["db_sha12"]}, recorded wait {hit[0]["return_age"]}) is neither in {root} nor in '
+                         'OT_S81_VIEW_ROOT, so nobody can say that the recorded core is the bound one')
+    if hashlib.sha256(f.read_bytes()).hexdigest() != hit[0]['lib_sha256']:
         raise ValueError(f'engine core {lib} is not the recorded one (other sha256)')
     return hit[0]
 
@@ -176,7 +181,7 @@ def lower(die, op, ctx):
         ev.append(dict(cycle=t + LAT['first_fragment'], inst='u_eng', port='vo_s / vo_n (column 6 V rung)', dir='out',
                        kind='XQ', tag=name, plan_only=True, payload='24 XQ x beats idx 24 rank .. +23, 4 fragments each'))
     return dict(status='PARTIAL', unit=UNIT, insts=INSTS, bench=BENCH, rows=[], templates=[], gunit_rows=[],
-                svc_jobs=[], files={}, events=ev, latency=LAT, engram_starts=[t] if name == 'eng.lead_flit' else [],
+                svc_jobs=[], files={}, events=ev, latency=LAT, engram_starts=[t] if name == 'eng.hash' else [],   # the start flit is on the die when eng.lead_flit has ended
                 gap=dict(module='die netlist (S81-LINK5 / LEAD-S81-G3 G4)', port='u_eng / u_etap_* bindings',
                          missing='dsdv_eng_rr + 16 taps not bound in the 72-frame die yet; closed lookup view is '
                                  'RETURN_AGE 128, needs the RETURN_AGE 512 re-kit (critical tile: coordinator)'))

@@ -41,7 +41,7 @@ def sha(p):
 def reader(**change):
     """stands in for the router image: what it would read out of the database"""
     def run(_odb, out):
-        d = dict(schema="opentallas.core_view_db.v1", block="leaf", size=[20000, 30000], macros_inside=0, unwired=0, cuts={},
+        d = dict(schema=C.SCHEMA, block="leaf", size=[20000, 30000], macros_inside=0, unwired=0, cuts={},
                  metal={"M4": [[1000, 1000, 2000, 1024]]}, pins={"a": dict(use="SIGNAL", shapes=[["M4", 0, 1000, 200, 1024]])})
         d.update(change)
         with gzip.open(out, "wt") as f:
