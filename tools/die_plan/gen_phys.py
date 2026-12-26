@@ -14610,6 +14610,13 @@ def write_phys(raw, out, rtl_root=None, types=None, util=0.5, proof=False, kit_r
             (Path(kits[-1]) / "PAIR_PROGRAMME_CLOSED.json").unlink(missing_ok=True)      # a receipt of an earlier kit in this folder
             if _ppm:
                 _ppf.write_text(json.dumps(dict(schema="opentallas.pair_programme_open.v1", pair_programme=_ppm), indent=1) + "\n")
+            elif _kj.is_file():
+                import pair_programme_pending as PPP     # kit RTL of a tool that knows no mark: the kit says so and signoff.pair_image_problem refuses it
+                _ppl = [(Path(f).name, i) for f in json.loads(_kj.read_text()).get("files") or [] if Path(f).name.startswith(tn) and Path(f).is_file()
+                        for i, _v in PPP.leaf_txdp(Path(f).read_text(errors="replace"))]
+                if _ppl:
+                    _ppf.write_text(json.dumps(dict(schema="opentallas.pair_programme_open.v1", pair_programme={}, no_mark_for=_ppl), indent=1) + "\n")
+                    print(f"PAIR_PROGRAMME {tn}: the kit RTL holds the link leaf {_ppl} and kit_rtl.json carries no mark: this kit cannot be signed, make its kit RTL again")
             import bind_gate_scope as GSC            # GATE-SCOPE 12-25: findings the plan gate of a bind of some types did not judge go with the kit
             if GSC.kit_rtl_to_kit(_kj, kits[-1]):
                 print(f"GATE-SCOPE {tn}: the bind's plan gate left findings on other types unjudged ({GSC.NOTE} in the kit); sign-off needs a later full gate")
