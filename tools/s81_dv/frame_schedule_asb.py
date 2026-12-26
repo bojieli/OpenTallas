@@ -652,8 +652,9 @@ def element_date_faults(sched, dates, frame):
 def bf_input_faults(edges):
     """dsfd_bf_front takes the 1,024 data bits and the 44 meta bits (valid + tags) in one register stage: every x part must
     arrive in one edge, else the word is stored with bits of another word (wrong values, no fault).  go / cfg / f_prog must agree with
-    each other.  go_bf travels with x2 (xb_meta[0]), is a level that changes on go's edge and is sampled by go: x may be early,
-    never late.  (Simulated on the BF pair 2026-12-26: x late by 2 with a programme late by 2 fails, x early by 2 passes.)"""
+    each other.  go_bf travels with x2 (xb_meta[0]), is a level that changes on go's edge and is sampled by go: x may be one
+    edge early, never late.  (Simulated 2026-12-26 in the whole col_h10 frame at the die's word rate, go_bf as a level: x minus go
+    -1 and 0 exact, -2, -3 and +1 wrong.  The BF pair alone, words 40 edges apart, also passes at -2: not the die's stream.)"""
     x = sorted({d for p in BF_X_PINS for v in edges[p].values() for d in v})
     c = sorted({d for p in ('go', 'cfg', 'f_prog') for v in edges[p].values() for d in v})
     bad = []
@@ -664,6 +665,8 @@ def bf_input_faults(edges):
         bad.append(f'go / cfg / f_prog arrive in different edges {c}')
     if x and c and x[-1] > c[0]:
         bad.append(f'x (with go_bf) arrives {x[-1] - c[0]} edges after go: go samples the family of the phase before')
+    if x and c and x[0] < c[-1] - 1:
+        bad.append(f'x arrives {c[-1] - x[0]} edges before go: the first word has passed when the column starts')
     return bad
 
 

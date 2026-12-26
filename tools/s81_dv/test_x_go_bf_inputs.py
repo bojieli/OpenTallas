@@ -56,7 +56,13 @@ def bf(meta, d492, xa, xb, go=9):
 
 def test_bf_word_in_step_passes():
     assert A.bf_input_faults(bf(9, 9, 9, 9)) == []
-    assert A.bf_input_faults(bf(7, 7, 7, 7)) == []            # x early: go_bf is stable when go samples it
+    assert A.bf_input_faults(bf(8, 8, 8, 8)) == []            # one edge early: go_bf is stable when go samples it
+
+
+@pytest.mark.parametrize('x', [7, 6])
+def test_bf_word_more_than_one_edge_before_go_is_a_fault(x):
+    f = A.bf_input_faults(bf(x, x, x, x))
+    assert len(f) == 1 and f'{9 - x} edges before go' in f[0]
 
 
 def test_bf_word_later_than_go_is_a_fault():
