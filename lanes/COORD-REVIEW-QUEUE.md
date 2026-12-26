@@ -87343,3 +87343,13 @@ intel3: ok
   | epyc14 | 167 GB | 1 (60 GB, oldest 0.0 h) | 109 GB free | new folders ok |
   | intel3 | 207 GB | 0 | 111 GB free | new job folders REFUSED (DRAINING) |
 - 2026-12-25 20:05 PST HOST-REPORT 2026-12-25 20:05 | tolera L8.94/112 units0 free116G | loved- L25.83/96 units5 free82G | outgoi L169.43/96 units16 free88G | renewe L60.60/96 units27 free145G | civil- L155.22/96 units52 free187G | mighty L74.84/96 units23 free176G | exact- L141.03/96 units49 free108G | helped L246.01/112 units29 free112G | HOST-CAPS ok (0 owned caps) | TOOL-COPY ok
+- 2026-12-25 20:05 PST FLEET HOSTS TABLE 2026-12-25 20:05 PST (thread cap = the per-host cap ot-fairshare enforces, shown in FAIRSHARE-STATUS; load vs hw threads):
+  host | MemAvail GB / total | scratch2 free GB | load1 / hw threads | job threads / fairshare cap | alert
+  epyc7 | 543 / 1007 | 81 | 24.64 / 96 | ? / ? | -
+  epyc8 | 485 / 1007 | 87 | 177.97 / 96 | ? / ? | -
+  epyc9 | 466 / 1007 | 144 | 70.56 / 96 | ? / ? | -
+  epyc10 | 288 / 1007 | 186 | 158.61 / 96 | ? / ? | -
+  epyc13 | 321 / 1007 | 175 | 75.63 / 96 | ? / ? | -
+  epyc14 | 346 / 1007 | 107 | 137.83 / 96 | ? / ? | -
+  intel3 | 268 / 1007 | 111 | 238.22 / 112 | ? / ? | -
+  intel2 | 569 / 1007 | 111 | 9.84 / 112 | ? / ? | -
