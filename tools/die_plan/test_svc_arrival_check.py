@@ -845,6 +845,29 @@ def test_output_register_without_its_evidence_cannot_tell(tmp_path, kw, says):
     assert rc == 2 and says in rep["undetermined"][0]["reason"]
 
 
+@pytest.mark.parametrize("sx", [SX_NEW.replace("g_sox", "g_other"),                                 # the switch is read, but no register comes of it
+                                SX_NEW.replace("OT_SVC_SOX_10", "OT_SVC_OTHER"),                   # .. or not read at all
+                                "module dsdv_svc_sx ();\nif (1) begin : g_sox end\nendmodule\n"])
+def test_output_register_must_come_from_its_switch(tmp_path, sx):
+    rc, rep = run(sox_bind(tmp_path, BOTH, SHORT, sx=sx), go_offset=0)
+    assert rc == 2 and "OT_SVC_SOX_10 set, but the as-built dsdv_svc_sx has no such register" in rep["undetermined"][0]["reason"]
+
+
+def test_output_register_needs_valid_and_data_apart(tmp_path):
+    d = sox_bind(tmp_path, BOTH, SHORT)
+
+    def one_source(land):
+        n = 0
+        for g in land:
+            for m in g["members"]:
+                if g["sink"].startswith("u_rsv_12.$") and m["source"].startswith("u_rsv_10.$"):
+                    m["source"], n = "u_rsv_10.$1.Y", n + 1
+        assert n
+    edit_groups(d, one_source)
+    rc, rep = run(d, go_offset=0)
+    assert rc == 2 and "ss_10_12: valid and data are not told apart in bus_groups" in rep["undetermined"][0]["reason"]
+
+
 def test_output_register_source_changed_after_the_elaboration_cannot_tell(tmp_path):
     d = sox_bind(tmp_path, BOTH, SHORT)
     (d / "sx.sv").write_text(SX_NEW + "// later\n")
@@ -890,6 +913,35 @@ def test_wrong_start_offset_is_seen(tmp_path, monkeypatch):
         monkeypatch.setattr(C.Model, "solve_start", lambda self, across, s=s: (real(self, across), self.start.update({s: self.start[s] + 1}), dict(self.start))[2])
         rc, rep = gdx(d, "--go-offset", "4")
         assert rc == 1 and bad(rep) and any(x.startswith("SVC_MISALIGNED_NODE") for x in C.stop_lines(*C.stop_findings(rep))), s
+
+
+def test_boot_frame_values_are_a_condition(tmp_path):
+    """the nodes meet only if the boot frame loads these offsets: the record and the bind summary say so, value by value"""
+    d = uneven(tmp_path)
+    rep = gdx(d, "--go-offset", "4")[1]
+    want = "BOOT_START_OFFSETS " + " ".join(f"{s:02d}={rep['start_offsets'][f'{s:02d}']}" for s in range(16))
+    assert rep["conditions"] == [C.ROOT, want] and rep["functional_signoff_ok"] is False
+    assert run(d, go_offset=4)[1]["conditions"] == [C.ROOT]                 # judged without offsets
+    ys = d / "asbuilt.ys"
+    ys.write_text(ys.read_text().replace("read_slang ", "read_slang -DOT_SVC_GDX "))
+    res = C.bind_check(d, TREE, "1" * 64)
+    assert res["conditions"][0] == C.ROOT and res["conditions"][1].startswith("BOOT_START_OFFSETS 00=") and len(res["conditions"]) == 2
+
+
+def test_no_boot_condition_when_every_offset_is_zero(tmp_path):
+    assert gdx(make(tmp_path), "--go-offset", "0")[1]["conditions"] == [C.ROOT]
+
+
+def test_the_open_root_names_the_go_offset_that_closes_it(tmp_path):
+    """GO offset unknown: the difference between the halves is not hidden in the start offsets, it is the offset the report asks for"""
+    d = uneven(tmp_path)
+    open_ = gdx(d)[1]
+    ask = open_["undetermined"][0]["required_e_minus_w"]
+    assert ask != 0
+    rc, rep = gdx(d, "--go-offset", str(ask))
+    assert rc == 0 and rep["start_offsets"] == open_["start_offsets"]
+    rc, rep = gdx(d, "--go-offset", str(ask + 1))                            # another offset: one half has to wait
+    assert rc == 0 and rep["start_offsets"] != open_["start_offsets"]
 
 
 def test_start_offsets_without_go_offset_leave_the_root_open(tmp_path):
