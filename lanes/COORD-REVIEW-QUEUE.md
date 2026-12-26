@@ -89998,3 +89998,5 @@ intel3: ok
 - 2026-12-26 05:50 PST DIED [KVLEAF] ot-run otrun-tolerant-swine-299291 on tolerant-swine: rc=78 after 9 s, ended 05:50:38, log /home/ubuntu/kvleaf_rdy.out, cmd: --hosts epyc13 --mem 16 --threads 2 --dir /srv/opentallas-scratch2/claude/KVLEAF/row -- bash /srv/opentallas-scratch2/claude/KVLEAF/row/V22/ | class=NOT-RUN cause=NOT-RUN SETUP: NOT-RUN SETUP missing script /srv/opentallas-scratch2/claude/KVLEAF/row/V22/ready.sh
 - 2026-12-26 05:50 PST FLEET ALERT delete-guard on epyc10: counted-db guard FAIL-CLOSED: archived_dbs.txt is 17.7 h old (> 12 h); no counted database is released;
 - 2026-12-26 05:50 PST FLEET watch: epyc7 MemAvailable 6.5% (line 10%, level 1). Top 3 by memory: 47 GB /otc-154669-12986 paused=false oth-ubuntu-77854-1798291125;39 GB /dpkit-cbf_q01_s2-3035528 paused=false oth-ubuntu-3033125-1798264064;38 GB /ot-rb-3159712-0-check paused=false ; No action by me.
+- OPS-LANE 05:51 PST trend: intel3 scratch2 149474 MB.
+- 2026-12-26 05:51 PST FLEET ALERT delete-guard on epyc14: counted-db guard FAIL-CLOSED: archived_dbs.txt is 17.7 h old (> 12 h); no counted database is released;
