@@ -91091,3 +91091,4 @@ intel3: ok
 - 2026-12-26 09:58 PST DIED [KVLEAF] ot-run oth-ubuntu-2039954-1798307845 on tolerant-swine: rc=7 after 96 s, ended 09:58:58, log /home/ubuntu/kvleaf_bind_c2.out, cmd: --hosts intel3 --strict-host --mem 130 --threads 8 --disk 1 --dir /srv/opentallas-scratch2/claude/KVLEAF/t2bind_c2 -- bash /srv/opentallas-s | class=TOOL-TRACEBACK cause=17:58Z STOP w5_check: SyntaxError: '(' was never closed
 - 2026-12-26 09:58 PST [PLACE-S81-LEAF watch] LIVE
 - 2026-12-26 09:58 PST ALARM [S81-DEAD-TRIAGE -> COORD] epyc14 scratch2 free 134 GB < 145. Writers: ;
+- 2026-12-26 10:00 PST ALERT [AUTO-CLEAN -> FLEET-OPS-R, COORD] intel2: the cleanup timer has not completed a pass for 1553 min (limit 90 min): check `systemctl --user status ot-auto-clean.timer` on intel2
