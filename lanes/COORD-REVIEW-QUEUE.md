@@ -86983,3 +86983,5 @@ intel3: ok
   - epyc7 pid 2168093 485 h lane CODEX-AC (last post 449 h ago): bash watch_sta.sh epyc7
   - epyc7 pid 2168104 485 h lane CODEX-AC (last post 449 h ago): bash watch_sta.sh epyc7
   - epyc9 pid 1849711 485 h lane CODEX-AC (last post 449 h ago): bash watch_sta.sh epyc9
+- OPS-LANE 18:17 PST trend: intel3 scratch2 133291 MB.
+- 2026-12-25 18:17 PST ALERT [VIEW-CANARY -> COORD, S81-LANE] 8 counted child view(s) have no live copy at any staged path (kits that bind them fail INFRA-VIEW-MISSING): s81/dsdv_eng_rr_e, s81/dsdv_gunit_l1c, s81/dsdv_gunit_l2, s81/dsdv_gunit_l4, s81/dsdv_gunit_l5, s81/dsfd_coll_lane_e_safe8_ntf, s81/dsfd_coll_lane_w_safe8_ntf, s81/dsfd_node_NNfd
