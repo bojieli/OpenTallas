@@ -11496,3 +11496,4 @@
   2026-12-25 16:22:12	lanes/NOPROG.tsv(16177->4888)	NOPROG-FIX-1115: NOPROG.tsv refresh	229111	/usr/bin/python3 -I /home/ubuntu/.local/lib/noprog/noprog_stage.py tick  	size-guard: new size under 50% of HEAD
   2026-12-25 16:37:11	lanes/NOPROG.tsv(16177->4820)	NOPROG-FIX-1115: NOPROG.tsv refresh	888311	/usr/bin/python3 -I /home/ubuntu/.local/lib/noprog/noprog_stage.py tick  	size-guard: new size under 50% of HEAD
   2026-12-25 16:52:11	lanes/NOPROG.tsv(16177->3953)	NOPROG-FIX-1115: NOPROG.tsv refresh	1561484	/usr/bin/python3 -I /home/ubuntu/.local/lib/noprog/noprog_stage.py tick  	size-guard: new size under 50% of HEAD
+- 2026-12-25 16:56 PST FLEET epyc13 hourly: dockerd D-state 0 of 220 threads; io PSI avg10=0.00 avg60=0.53; load 4.65
