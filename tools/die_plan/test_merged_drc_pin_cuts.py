@@ -1,0 +1,156 @@
+"""PIN-CUT-PLACES: accepted uncovered pin cuts are looked at by name in every parent's merged DRC, in the parent's position."""
+import hashlib
+import json
+import os
+import subprocess
+import sys
+from pathlib import Path
+
+import pytest
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import merged_gds_drc as M
+
+SHA = "a" * 64
+W, H = 40.0, 100.0
+CUT = [0.096, 30.0, 0.12, 30.024]          # 24 nm cut near the left edge of the core
+# lower left corner of the cut when the core sits at (100, 200), worked out by hand from the picture of each DEF orientation
+WANT = {"N": (100.096, 230.0), "S": (139.88, 269.976), "FN": (139.88, 230.0), "FS": (100.096, 269.976),
+        "W": (169.976, 200.096), "E": (130.0, 239.88), "FW": (130.0, 200.096), "FE": (169.976, 239.88)}
+
+
+def table(path, cut="0.096,30,0.12,30.024", sha=SHA, core="corex"):
+    path.write_text("# note\ncore\tview_sha256\tcore_db_sha256\tpin\tcut_layer\tpin_boxes_um\tparents\taccepted\tcut_boxes_um\n"
+                    "%s\tv\t%s\td[3]\tV4\tM4:0,30,0.084,30.024;M4:0.06,30,0.131,30.024\tany\tCOORD\t%s\n" % (core, sha, cut))
+    return path
+
+
+def run_dir(tmp, orient="N", markers=(), db=SHA, outline=None):
+    out = tmp / "out"
+    (out / "lefs").mkdir(parents=True)
+    (out / "lefs" / "0_corex.lef").write_text("MACRO corex\n  CLASS BLOCK ;\n  SIZE %g BY %g ;\nEND corex\n" % (W, H))
+    pdef = tmp / "p.def"
+    pdef.write_text("VERSION 5.8 ;\nUNITS DISTANCE MICRONS 1000 ;\nCOMPONENTS 2 ;\n- u_std BUFx2 + PLACED ( 1 2 ) N ;\n"
+                    "- u_a\\[0\\] corex + SOURCE DIST\n  + FIXED ( 100000 200000 ) %s ;\nEND COMPONENTS\nEND DESIGN\n" % orient)
+    w, h = (H, W) if orient in ("W", "E", "FW", "FE") else (W, H)
+    cells = dict(dbu=0.00025, filled={"corex": "g"}, hard_core_insts=[dict(inst="u", master="corex", bbox=outline or [100, 200, 100 + w, 200 + h])])
+    (out / "parent_cells.json").write_text(json.dumps(cells))
+    (out / "run_meta.json").write_text(json.dumps(dict(parent_def=str(pdef), parent_def_sha256=M.sha256_file(pdef), core_db_sha256={"corex": db})))
+    (out / "new_markers.jsonl").write_text("".join(json.dumps(dict(category=c, bbox=b, bbox_dbu=[round(v / 0.00025) for v in b], window=0, zone="HARDCORE")) + "\n" for c, b in markers))
+    return out
+
+
+@pytest.fixture(autouse=True)
+def clean_env(monkeypatch):
+    for k in ("OT_PIN_CUT_GAPS", "OT_TOOLSTALE_RT", "OT_MDRC_CORE_ODB_MAP"):
+        monkeypatch.delenv(k, raising=False)
+
+
+@pytest.mark.parametrize("orient", sorted(WANT))
+def test_converted_place_and_planted_marker(tmp_path, monkeypatch, orient):
+    monkeypatch.setenv("OT_PIN_CUT_GAPS", str(table(tmp_path / "t.tsv")))
+    x, y = WANT[orient]
+    out = run_dir(tmp_path, orient, [("V4.S.1", [x + 0.024, y, x + 0.05, y + 0.024])])
+    res = M.pin_cut_places(out)
+    (p,) = res["places"]
+    assert p["parent_box_um"] == pytest.approx([x, y, x + 0.024, y + 0.024], abs=1e-6)
+    assert (p["status"], p["markers"], p["pin"], p["inst"]) == ("marker here", {"V4.S.1": 1}, "d[3]", "u_a[0]")
+    assert res["warnings"] == []
+
+
+@pytest.mark.parametrize("orient", sorted(WANT))
+def test_marker_at_another_orientations_place_does_not_hit(tmp_path, monkeypatch, orient):
+    monkeypatch.setenv("OT_PIN_CUT_GAPS", str(table(tmp_path / "t.tsv")))
+    other = [("V4.S.1", [x, y, x + 0.024, y + 0.024]) for o, (x, y) in WANT.items() if o != orient]
+    assert M.pin_cut_places(run_dir(tmp_path, orient, other))["counts"] == {"place clean": 1, "marker here": 0, "NOT LOOKED AT": 0}
+
+
+def test_missing_table_is_loud(tmp_path, monkeypatch, capsys):
+    monkeypatch.setenv("OT_PIN_CUT_GAPS", str(tmp_path / "gone.tsv"))
+    res = M.pin_cut_places(run_dir(tmp_path))
+    assert res["places"] == [] and "not found" in res["warnings"][0]
+    assert "WARNING PIN-CUT-GAPS" in capsys.readouterr().err
+
+
+@pytest.mark.parametrize("bad", ["core\tpin\n", "", "short row"])
+def test_unreadable_table_is_loud(tmp_path, monkeypatch, bad):
+    t = table(tmp_path / "t.tsv")
+    t.write_text(t.read_text() + "corex\tv\tnot-a-sha\td\tV4\tM4:0,0,1,1\n" if bad == "short row" else bad)
+    monkeypatch.setenv("OT_PIN_CUT_GAPS", str(t))
+    assert "NOT looked at" in M.pin_cut_places(run_dir(tmp_path))["warnings"][0]
+
+
+def test_unknown_core_database_is_loud_and_other_version_is_named(tmp_path, monkeypatch):
+    monkeypatch.setenv("OT_PIN_CUT_GAPS", str(table(tmp_path / "t.tsv")))
+    (tmp_path / "a").mkdir()
+    (tmp_path / "b").mkdir()
+    assert "sha256 is unknown" in M.pin_cut_places(run_dir(tmp_path / "a", db=None))["warnings"][0]
+    res = M.pin_cut_places(run_dir(tmp_path / "b", db="b" * 64))
+    assert res["other_versions"] == [dict(core="corex", core_db_sha256="b" * 64)] and res["places"] == [] and res["warnings"] == []
+
+
+def test_core_given_as_def_uses_the_named_database(tmp_path, monkeypatch):
+    odb = tmp_path / "c.odb"
+    odb.write_bytes(b"database")
+    (tmp_path / "map.json").write_text(json.dumps({"corex": str(odb)}))
+    monkeypatch.setenv("OT_MDRC_CORE_ODB_MAP", str(tmp_path / "map.json"))
+    monkeypatch.setenv("OT_PIN_CUT_GAPS", str(table(tmp_path / "t.tsv", sha=hashlib.sha256(b"database").hexdigest())))
+    assert M.pin_cut_places(run_dir(tmp_path, db=None))["counts"]["place clean"] == 1
+
+
+def test_no_window_for_the_instance_is_never_clean(tmp_path, monkeypatch):
+    monkeypatch.setenv("OT_PIN_CUT_GAPS", str(table(tmp_path / "t.tsv")))
+    res = M.pin_cut_places(run_dir(tmp_path, outline=[500, 200, 540, 300]))
+    assert res["counts"]["NOT LOOKED AT"] == 1 and res["warnings"]
+
+
+def test_row_without_cut_box_searches_the_widened_pin_boxes(tmp_path, monkeypatch):
+    monkeypatch.setenv("OT_PIN_CUT_GAPS", str(table(tmp_path / "t.tsv", cut="")))
+    res = M.pin_cut_places(run_dir(tmp_path))
+    assert len(res["places"]) == 2 and all(p["searched"].startswith("pin box widened") for p in res["places"])
+
+
+def test_later_table_works_without_the_parent_def(tmp_path, monkeypatch):
+    out = run_dir(tmp_path)
+    monkeypatch.setenv("OT_PIN_CUT_GAPS", str(table(tmp_path / "t.tsv", core="other", sha="c" * 64)))
+    assert M.pin_cut_places(out)["places"] == []
+    (tmp_path / "p.def").unlink()
+    (out / "run_complete").write_text("x")
+    r = subprocess.run([sys.executable, str(Path(M.__file__)), "pin-cuts", "--out", str(out), "--table", str(table(tmp_path / "t2.tsv"))],
+                       capture_output=True, text=True, env=dict(os.environ))
+    assert r.returncode == 0 and r.stdout.startswith("place clean\tu_a[0]\tcorex\td[3]\tV4"), r.stdout + r.stderr
+
+
+def test_verdict_step_writes_the_places_and_never_relaxes(tmp_path, monkeypatch):
+    """through _verdict itself: a real marker at the place still fails the run"""
+    monkeypatch.setenv("OT_PIN_CUT_GAPS", str(table(tmp_path / "t.tsv")))
+    monkeypatch.setenv("OT_MDRC_NET_WITNESS", "0")
+    out = run_dir(tmp_path)
+    (out / "run_complete").write_text("OT_MGD_DONE\n")
+    win = out / "win"
+    win.mkdir()
+    m = M.WINDOW_MARGIN_UM
+    for kind in ("merged", "parent_only", "macros_only"):
+        (win / (kind + "_windows.json")).write_text(json.dumps([dict(i=0, master="corex", bbox=[100 - m, 200 - m, 140 + m, 300 + m])]))
+        item = "<item><category>'V4.S.1'</category><values><value>box: (100.12,230;100.15,230.024)</value></values></item>" if kind == "merged" else ""
+        (win / (kind + "_0.lyrdb")).write_text("<report-database><items>%s</items></report-database>" % item)
+    (win / "shorts_0.json").write_text("{}")
+    a = type("A", (), dict(out=str(out), halo_um=1.0, _witness_cores=[]))()
+    assert M._verdict(a, out) == 1
+    v = json.loads((out / "verdict.json").read_text())
+    assert v["verdict"] == "FAIL" and v["pin_cut_places"]["counts"]["marker here"] == 1
+
+
+def test_the_shipped_table_is_readable_and_shipped():
+    path = Path(M.__file__).with_name(M.PIN_CUT_TABLE)
+    assert len(M.read_pin_cuts(path)) >= 100
+    assert M.PIN_CUT_TABLE in (Path(M.__file__).resolve().parents[1] / "autopilot" / "merged_drc_queue.py").read_text()
+
+
+def test_queue_ships_the_live_table_when_the_hub_has_one(tmp_path, monkeypatch):
+    sys.path.insert(0, str(Path(M.__file__).resolve().parents[1] / "autopilot"))
+    import merged_drc_queue as Q
+    monkeypatch.setattr(Q, "PIN_CUT_LIVE", tmp_path / "live.tsv")
+    assert Q.tool_src(M.PIN_CUT_TABLE).resolve() == Path(M.__file__).with_name(M.PIN_CUT_TABLE)
+    (tmp_path / "live.tsv").write_text("x")
+    assert Q.tool_src(M.PIN_CUT_TABLE) == tmp_path / "live.tsv" and Q.tool_src("merged_gds_drc.py").name == "merged_gds_drc.py"

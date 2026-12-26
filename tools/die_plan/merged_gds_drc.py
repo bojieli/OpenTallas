@@ -188,7 +188,8 @@ PRIOR_TOOL_SHA256 = {"316472a34d46c03615a212394e48e87097b588f82d6d184bafaf91542b
                      "daa497b4dce562805adc64c406a86d52ee17e296c85f6b05e6457d914ba9e785",
                      "9669a1b17c0d51b9b3b57bcdfc527b7f016883048be5bc1c0c1dab0385042a5e",
                      "0523cb940f9dc04518dcab834c7f96de01396e100c96487df586fe44c8618756",     # before MDRC-CORES 12-08 (window retry)
-                     "7b7709a4588313c44e064efbfbf5a82eacce7e2fe1fec4551571dc5b62f317a0"}     # canonical converter before fixed stack13 PG vias
+                     "7b7709a4588313c44e064efbfbf5a82eacce7e2fe1fec4551571dc5b62f317a0",     # canonical converter before fixed stack13 PG vias
+                     "4d9869f6bbe634256c25c458863740f2bfcc7e020c08cff95503a3b89131e377"}     # before PIN-CUT-PLACES 12-26
 
 
 def tool_sha256():
@@ -626,7 +627,7 @@ def run(a):
     out = Path(a.out).resolve()
     out.mkdir(parents=True, exist_ok=True)
     a.out = str(out)
-    for stale in ("verdict.json", "run_meta.json", "compare_windows.json", "new_markers.jsonl", "beol.lydrc", "deck_pin.log", "run_complete"):
+    for stale in ("verdict.json", "run_meta.json", "compare_windows.json", "new_markers.jsonl", "pin_cut_places.json", "core_placements.json", "beol.lydrc", "deck_pin.log", "run_complete"):
         (out / stale).unlink(missing_ok=True)          # F4: a crashed run can never leave a previous verdict behind
     cores = []
     for c in a.core:
@@ -889,6 +890,194 @@ def hydrate_run_args(a, out):
             setattr(a, k, meta.get(k) if meta.get(k) is not None else d)
 
 
+# PIN-CUT-PLACES 12-26 (COORD): some bound views leave a via cut of the core uncovered at a pin, because covering it would take the pin's last
+# landing.  Each is accepted only if the merged DRC of EVERY parent looks at that place by name.  PIN-CUT-GAPS.tsv lists them by core database
+# sha256 (core frame, um); the verdict step finds every such core in the parent, converts the places and writes "place clean" / "marker here".
+# The status never relaxes anything: a new marker at a hard core gates exactly as before.
+PIN_CUT_TABLE = "PIN-CUT-GAPS.tsv"
+PIN_CUT_HALO_UM = 0.05          # markers this close to the cut are reported at it (V4 / V5 spacing markers touch the cut itself)
+PIN_CUT_PIN_MARGIN_UM = 0.15    # rows without cut_boxes_um: the pin box widened by this much is searched instead, and the row says so
+DEF_ORIENT = {"N": "R0", "S": "R180", "FN": "MY", "FS": "MX", "W": "R90", "E": "R270", "FW": "MXR90", "FE": "MYR90"}
+
+
+def place_box(box, x, y, w, h, orient):
+    """a box of the core frame (core size w x h, um) in the parent; x, y = lower left corner of the PLACED core, as in DEF"""
+    def pt(a, b):
+        return {"R0": (a, b), "R180": (w - a, h - b), "MY": (w - a, b), "MX": (a, h - b),
+                "R90": (h - b, a), "R270": (b, w - a), "MXR90": (b, a), "MYR90": (h - b, w - a)}[orient]
+    (a, b), (c, d) = pt(box[0], box[1]), pt(box[2], box[3])
+    return [round(v, 6) for v in (x + min(a, c), y + min(b, d), x + max(a, c), y + max(b, d))]
+
+
+def pin_cut_table():
+    """-> path or None: OT_PIN_CUT_GAPS, else the copy beside this tool, else the one of the promoted runtime tree"""
+    env, rt = os.environ.get("OT_PIN_CUT_GAPS"), os.environ.get("OT_TOOLSTALE_RT")
+    if env:
+        return Path(env) if Path(env).is_file() else None
+    cand = [HERE / PIN_CUT_TABLE] + ([Path(rt) / "tools" / "die_plan" / PIN_CUT_TABLE] if rt else [])
+    return next((c for c in cand if c.is_file()), None)
+
+
+def read_pin_cuts(path):
+    """-> [row]; ValueError on a row that cannot be read (never skipped)"""
+    rows, head = [], None
+    for n, line in enumerate(Path(path).read_text().splitlines(), 1):
+        if not line.strip() or line.startswith("#"):
+            continue
+        cols = line.split("\t")
+        if head is None:
+            head = cols
+            need = {"core", "core_db_sha256", "pin", "cut_layer", "pin_boxes_um"} - set(head)
+            if need:
+                raise ValueError("%s: no column %s" % (path, sorted(need)))
+            continue
+        r = dict(zip(head, cols))
+        boxes = [[float(v) for v in b.split(",")] for b in (r.get("cut_boxes_um") or "").split(";") if b.strip()]
+        how = "cut box"
+        if not boxes:
+            how, m = "pin box widened by %g um" % PIN_CUT_PIN_MARGIN_UM, PIN_CUT_PIN_MARGIN_UM
+            pins = [[float(v) for v in b.partition(":")[2].split(",")] for b in r["pin_boxes_um"].split(";") if b.strip()]
+            boxes = [[b[0] - m, b[1] - m, b[2] + m, b[3] + m] for b in pins]
+        if not re.fullmatch(r"[0-9a-f]{64}", r["core_db_sha256"]) or not boxes or any(
+                len(b) != 4 or b[0] >= b[2] or b[1] >= b[3] for b in boxes):
+            raise ValueError("%s line %d cannot be read: %s" % (path, n, line[:120]))
+        rows.append(dict(core=r["core"], db=r["core_db_sha256"], pin=r["pin"], layer=r["cut_layer"], boxes=boxes, searched=how))
+    if not rows:
+        raise ValueError("%s has no row" % path)
+    return rows
+
+
+def core_placements(parent_def, lefs, masters):
+    """-> [{inst, master, x, y, w, h, orient}] (um) of the hard cores, from the parent DEF and the LEF SIZE of each master"""
+    size = {}
+    for lef in lefs:
+        macro = None
+        for line in Path(lef).read_text(errors="replace").splitlines():
+            t = line.split()
+            if t[:1] == ["MACRO"]:
+                macro = t[1]
+            elif t[:1] == ["SIZE"] and macro in masters and len(t) >= 4:
+                size[macro] = (float(t[1]), float(t[3].rstrip(";")))
+    got, dbu, inside, stmt = [], None, False, ""
+    with open(parent_def, errors="replace") as fh:
+        for line in fh:
+            if not inside:
+                if line.startswith("UNITS DISTANCE MICRONS"):
+                    dbu = float(line.split()[3])
+                inside = line.startswith("COMPONENTS ")
+                continue
+            if line.startswith("END COMPONENTS"):
+                break
+            stmt += line
+            if not line.rstrip().endswith(";"):
+                continue
+            t, stmt = stmt.split(), ""
+            if len(t) < 3 or t[0] != "-" or t[2] not in masters:
+                continue
+            k = next((i for i, w in enumerate(t) if w in ("PLACED", "FIXED", "COVER")), None)
+            if k is None or t[2] not in size:
+                raise ValueError("core %s (%s): %s" % (t[1], t[2], "not placed" if k is None else "no LEF SIZE"))
+            w, h = size[t[2]]
+            got.append(dict(inst=t[1].replace("\\", ""), master=t[2], x=float(t[k + 2]) / dbu, y=float(t[k + 3]) / dbu, w=w, h=h, orient=DEF_ORIENT[t[k + 5]]))
+    return got
+
+
+def listed_core_shas(meta, masters):
+    """-> {master: database sha256 or None}: run_meta.json, else the core's database named by OT_MDRC_CORE_ODB_MAP (cores given as DEF)"""
+    shas = {m: (meta.get("core_db_sha256") or {}).get(m) for m in masters}
+    extra = os.environ.get("OT_MDRC_CORE_ODB_MAP")
+    named = json.loads(Path(extra).read_text()) if extra and os.path.isfile(extra) else {}
+    for m in masters:
+        if not shas[m] and os.path.isfile(str(named.get(m) or "")):
+            shas[m] = sha256_file(named[m])
+    return shas
+
+
+def _pin_cut_places(out, res):
+    out, warn = Path(out), res["warnings"]
+    path = pin_cut_table()
+    if path is None:
+        warn.append("table %s not found (OT_PIN_CUT_GAPS, beside the tool, OT_TOOLSTALE_RT): the accepted pin cuts of this parent's cores were NOT looked at" % PIN_CUT_TABLE)
+        return
+    rows = read_pin_cuts(path)
+    res.update(table=str(path), table_sha256=sha256_file(path), table_rows=len(rows))
+    meta = json.loads((out / "run_meta.json").read_text())
+    cells = json.loads((out / "parent_cells.json").read_text())
+    masters = {r["master"] for r in cells.get("hard_core_insts", [])}
+    listed = {m for m in masters if any(r["core"] == m for r in rows)}
+    saved = out / "core_placements.json"          # kept with the run: the parent DEF may be gone when a later table is looked up again
+    keep = json.loads(saved.read_text()) if saved.is_file() else {}
+    if keep.get("parent_def_sha256") != meta.get("parent_def_sha256") or "placements" not in keep:
+        pdef = meta.get("parent_def") or ""
+        if not os.path.isfile(pdef) or sha256_file(pdef) != meta.get("parent_def_sha256"):
+            raise ValueError("parent DEF %s changed or is gone: placements unknown" % pdef)
+        keep = dict(parent_def_sha256=meta["parent_def_sha256"], core_db_sha256=listed_core_shas(meta, masters),
+                    placements=core_placements(pdef, sorted((out / "lefs").glob("*")), masters))
+        saved.write_text(json.dumps(keep, indent=1))
+    shas = keep["core_db_sha256"]
+    by_sha = {}
+    for r in rows:
+        by_sha.setdefault(r["db"], []).append(r)
+    for m in sorted(listed):
+        if not shas.get(m):
+            warn.append("core %s is in the table but its database sha256 is unknown here: its places were NOT looked at" % m)
+        elif shas[m] not in by_sha:
+            res["other_versions"].append(dict(core=m, core_db_sha256=shas[m]))        # a listed name with another database: no accepted place
+    todo = [(p, r) for p in keep["placements"] for r in by_sha.get(shas.get(p["master"]) or "", ())]
+    if not todo:
+        return
+    waived = set()
+    if (out / "net_witness.json").is_file():
+        import merged_net_witness as NW
+        waived = NW.load_valid(out, meta.get("parent_def_sha256")) or set()
+    marks = [json.loads(line) for line in (out / "new_markers.jsonl").open()]
+    for p, r in todo:
+        # the checked window of this very instance: same master, same outline (the GDS outline may lie a little inside the LEF outline)
+        full = place_box([0, 0, p["w"], p["h"]], p["x"], p["y"], p["w"], p["h"], p["orient"])
+        seen = any(c["master"] == p["master"] and all(abs(a - b) <= 0.5 for a, b in zip(c["bbox"], full)) for c in cells["hard_core_insts"])
+        for box in r["boxes"]:
+            at, g = place_box(box, p["x"], p["y"], p["w"], p["h"], p["orient"]), PIN_CUT_HALO_UM
+            hit = [k for k in marks if k["bbox"][0] <= at[2] + g and k["bbox"][2] >= at[0] - g and k["bbox"][1] <= at[3] + g and k["bbox"][3] >= at[1] - g]
+            same = [k for k in hit if (k["category"], tuple(k["bbox_dbu"]), k["window"]) in waived]
+            real = [k for k in hit if k not in same]
+            cats = {}
+            for k in real:
+                cats[k["category"]] = cats.get(k["category"], 0) + 1
+            res["places"].append(dict(inst=p["inst"], core=p["master"], core_db_sha256=r["db"], orient=p["orient"], pin=r["pin"], layer=r["layer"],
+                                      core_box_um=box, parent_box_um=at, searched=r["searched"], status="NOT LOOKED AT" if not seen else "marker here" if real else "place clean",
+                                      markers=cats, same_pin_landings=len(same)))
+            if not seen:
+                warn.append("%s %s %s: no checked window has this instance's outline, the place was NOT looked at" % (p["inst"], r["pin"], r["layer"]))
+
+
+def pin_cut_places(out):
+    """-> the accepted pin-cut places of this parent, also written to <out>/pin_cut_places.json; every gap is a loud warning, never silence"""
+    res = dict(table=None, table_sha256=None, table_rows=0, halo_um=PIN_CUT_HALO_UM, places=[], other_versions=[], warnings=[])
+    try:
+        _pin_cut_places(out, res)
+    except Exception as exc:  # noqa: BLE001
+        res["warnings"].append("pin-cut places NOT looked at: %r" % (exc,))
+    n = {s: sum(p["status"] == s for p in res["places"]) for s in ("place clean", "marker here", "NOT LOOKED AT")}
+    res["counts"] = n
+    (Path(out) / "pin_cut_places.json").write_text(json.dumps(res, indent=1))
+    for w in res["warnings"]:
+        print("WARNING PIN-CUT-GAPS: " + w, file=sys.stderr)
+    return res
+
+
+def pin_cuts(a):
+    """look a FINISHED run up again, e.g. with a newer table; writes pin_cut_places.json and leaves the verdict alone"""
+    if not (Path(a.out) / "run_complete").is_file():
+        raise SystemExit("%s: the run did not complete" % a.out)
+    if a.table:
+        os.environ["OT_PIN_CUT_GAPS"] = a.table
+    res = pin_cut_places(a.out)
+    for p in res["places"]:
+        print("\t".join(str(p[k]) for k in ("status", "inst", "core", "pin", "layer", "parent_box_um", "searched", "markers")))
+    print(json.dumps(dict(counts=res["counts"], table_sha256=res["table_sha256"], warnings=len(res["warnings"]))))
+    return 1 if res["warnings"] or res["counts"]["marker here"] else 0
+
+
 def _verdict(a, out):
     (out / "verdict.json").unlink(missing_ok=True)
     if (out / "run_meta.json").is_file() and not (out / "run_complete").is_file():
@@ -917,6 +1106,8 @@ def _verdict(a, out):
     _bind(v, out)
     empty = nested_logic_empty(out, getattr(a, "_witness_cores", None))
     v["nested_logic_checked"] = True
+    if (out / "new_markers.jsonl").is_file() and (out / "run_meta.json").is_file():
+        v["pin_cut_places"] = pin_cut_places(out)              # COORD 12-26: named places of accepted pin cuts; reports, never relaxes
     if layout_empties(out):
         v["nested_empty_cells"] = layout_empties(out)          # every empty cell under a filled core, memories and ROMs included
     if empty:
@@ -1476,8 +1667,11 @@ def main(argv=None):
     v.add_argument("--image", default=None, help="default: the run's")
     v.add_argument("--mem-gb", type=int, default=None, help="default: the run's")
     v.add_argument("--local", action="store_const", const=True, default=None, help="default: the run's")
+    q = sub.add_parser("pin-cuts", help="look the accepted pin cuts (PIN-CUT-GAPS.tsv) of a finished run up again")
+    q.add_argument("--out", required=True)
+    q.add_argument("--table", help="default: as in the run")
     a = ap.parse_args(argv)
-    return {"run": run, "kit": kit_run, "core-gds": core_gds, "selftest": selftest}.get(a.cmd, verdict)(a)
+    return {"pin-cuts": pin_cuts, "run": run, "kit": kit_run, "core-gds": core_gds, "selftest": selftest}.get(a.cmd, verdict)(a)
 
 
 if __name__ == "__main__":

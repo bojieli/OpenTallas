@@ -58,10 +58,13 @@ TERMINATED_HOSTS = ("epyc1", "epyc2", "epyc3", "epyc4", "epyc5", "epyc6", "epyc1
 # child's export): <store>/<master>__<sha8>/6_final.odb, offered to merged_drc_record beside the exports (it still picks by pin / PG match)
 CORE_STORE = Path(os.environ.get("MDRC_CORE_STORE", "/home/ubuntu/mdrc-core-store"))
 STATE = Path(os.environ.get("MDRC_STATE", str(Path.home() / ".local/state/ot-merged-drc")))
+# PIN-CUT-PLACES 12-26: the accepted pin cuts change several times a day; the hub's live table (lane S81-LINT) goes to the build host when it is here,
+# else the copy of the repository
+PIN_CUT_LIVE = Path(os.environ.get("MDRC_PIN_CUT_TABLE", str(Path.home() / "coord/lanes/evidence/S81-LINT/PIN-CUT-GAPS-1226.tsv")))
 SSH = ["ssh", "-o", "BatchMode=yes", "-o", "ControlPath=none", "-o", "ConnectTimeout=20"]
 TOOLS = ("merged_drc_record.py", "mdrc_extract.py", "merged_gds_drc.py", "merged_gds_drc_pya.py", "abstract_exact.py",
          "abstract_detail.py", "kvpc_exact_m45.py", "merged_net_witness.py", "merged_net_witness_odb.py", "view_sources.py", "abstract_gapfill.py",
-         "merged_landing_check.py", "stack13.lydrc", "stack13.lyt", "stack13.lef",
+         "merged_landing_check.py", "PIN-CUT-GAPS.tsv", "stack13.lydrc", "stack13.lyt", "stack13.lef",
          "stack14.lydrc", "stack14.lyt", "stack14.lef")
 
 
@@ -374,6 +377,8 @@ def core_exports(units, masters, store=None):
 
 
 def tool_src(name):
+    if name == "PIN-CUT-GAPS.tsv" and PIN_CUT_LIVE.is_file():
+        return PIN_CUT_LIVE
     if (HERE / name).is_file():
         return HERE / name
     if name.startswith("stack1"):
