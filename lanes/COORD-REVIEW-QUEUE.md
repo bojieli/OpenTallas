@@ -91946,3 +91946,5 @@ intel3: ok
 - OPS-LANE 14:48 PST trend: intel3 scratch2 143385 MB.
 - OPS-LANE 14:49 PST trend: epyc10 scratch2 102223 MB (floor 50 GB), epyc14 scratch2 70959 MB (floor 150 GB). ALARM epyc14 below 90 GB;
 - 2026-12-26 14:49 PST DIED [PVSO] ot-run oth-ubuntu-1802534-1798325376 on mighty-parakeet: rc=1 after 26 s, ended 22:49:56 env=wave+15, log /srv/opentallas-scratch2/claude/PVSO/kit8/kit_t1/hookchk/chk.log, cmd: --mem 48 --threads 2 --dir /srv/opentallas-scratch2/claude/PVSO/kit8/kit_t1/kit/gen/svc_hi_dsdv_svc_pvso_entry__t1 --hosts mighty-parakeet - | class=TOOL-TRACEBACK cause=Error: chk.tcl, 3 can't read "::env(DESIGN_NAME)": no such variable
+- 2026-12-26 14:50 PST FLEET epyc14 scratch2 free 70 GB (< 150): fleet floor alarm
+- 2026-12-26 14:50 PST URGENT workstation / (md0p1) below 8 GB free: 2 GB at 22:50Z
