@@ -91079,3 +91079,4 @@ intel3: ok
   | epyc13 | 274 GB | 0 | 136 GB free | new job folders REFUSED (DRAINING) |
   | epyc14 | 415 GB | 0 | 159 GB free | new folders ok |
   | intel3 | 532 GB | 0 | 155 GB free | new folders ok |
+- 2026-12-26 09:54 PST DIED [S81-LEAF-TIMING] ot-run oth-ubuntu-3958383-1798295773 on civil-redfish: rc=5 after 11891 s, ended 17:54:16, log /srv/opentallas-scratch2/claude/S81-LEAF-TIMING/eco/t27r2/r27.log, cmd: --hosts epyc10 --strict-host --dir /srv/opentallas-scratch2/claude/S81-LEAF-TIMING/eco/t27r2/r1job --mem 100 --threads 16 -- env OT_LANE=S81 | class=DESIGN-FAIL cause=BASE-AFTER 09d9b37366e9
