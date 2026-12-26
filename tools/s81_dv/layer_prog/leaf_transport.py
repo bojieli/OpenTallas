@@ -158,6 +158,21 @@ def eng_check(tab, beats):
     return {n: at[0] for n, at in arrive.items()}
 
 
+def eng_join(records):
+    """the REDUCE beats of 16 slices compiled one by one, on their common CTL lines: [lowering.json 'eng_reduce' record] of one op.
+    Each compile reserves only the line edges its own rows collided on, so the shifts of two slices can come from different lists:
+    this check of what was really written decides, not that every slice used the same rule."""
+    tab, beats = {}, []
+    for r in records:
+        if r['slice'] in tab:
+            raise ValueError(f'Engram REDUCE: {r["slice"]} given twice')
+        tab[r['slice']] = r['way']
+        beats += r['beats']
+    if len(tab) != 16:
+        raise ValueError(f'Engram REDUCE: {len(tab)} slices given, the CTL lines are shared by all 16')
+    return eng_check(tab, beats)
+
+
 def norm_issue(s):
     """(NORMR issue offset per leaf, leaf groups that need one edge).  Groups must be empty for a slice to compile."""
     off = _offsets(norm_totals(s))

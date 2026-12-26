@@ -362,7 +362,7 @@ def lower_eng(die, op, ctx, sl, sid):
                 (t + ENG_ADD_DUR + ver_profile['hload_added_edges'] + GUARD, 'HLOAD', vp_cmd(3, a0=ENG_HB2))]
     # S81-SVC-9: the REDUCE may split into per-round-trip CTLs (leaf_transport.eng_ctls); every other beat stays mask 11111
     avoid = (ctx.get('line_avoid') or {}).get(sl[-1], frozenset())
-    expanded = []
+    expanded, eng_reduce = [], None
     for c, what, body in cmds:
         if what == 'REDUCE':
             ctls = _eng_reduce_ctls(ctx, sl)
@@ -375,7 +375,10 @@ def lower_eng(die, op, ctx, sl, sid):
                     import leaf_transport as LT
                 table = ctx['leaf_route_summary']
                 shift = LT.eng_shifts(table, sl[-1], frozenset(e - c for e in avoid))[sl]
-                LT.eng_check({sl: table[sl]}, [dict(tier=sl[-1], slice=sl, issue=c + shift + off, mask=m) for off, m in ctls])
+                beats = [dict(tier=sl[-1], slice=sl, sid=sid, issue=c + shift + off, mask=m) for off, m in ctls]
+                way = {k: table[sl][k] for k in ('sid', 'dn', 'up', 'eng_in', 'ctl', 'eng_ctls') if k in table[sl]}
+                LT.eng_check({sl: way}, beats)
+                eng_reduce = dict(slice=sl, way=way, beats=beats, line_avoid=sorted(avoid))       # for leaf_transport.eng_join
             for k, (off, mask) in enumerate(ctls):
                 expanded.append((c + shift + off, what if len(ctls) == 1 else f'{what}.g{k}', body, mask))
         else:
@@ -392,7 +395,7 @@ def lower_eng(die, op, ctx, sl, sid):
                missing='op 14 words lowered; the xfin ENG go + gate fan-out (eng.gate) and the svc Engram row read '
                        '(eng.hbm_read) that fills A0 are not lowered, and no family bench runs op 14 at compiler cycles '
                        '(tb_s81sl_slice_eng proves the words with waits)')
-    return dict(base, status='PARTIAL', rows=rows, templates=tpl, events=ev, gap=gap)
+    return dict(base, status='PARTIAL', rows=rows, templates=tpl, events=ev, gap=gap, **(dict(eng_reduce=eng_reduce) if eng_reduce else {}))
 
 
 def lower(die, op, ctx):
