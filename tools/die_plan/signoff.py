@@ -627,7 +627,8 @@ STAGE1_DIE_BUNDLE = ("routed_tier_check.py",)       # a RUN without it goes on: 
 PG_BUNDLE = ("pg_connectivity.py", "pg_connectivity.tcl", "pg_fast.py", "pg_uf.cpp")
 # P-MERGED-GDS-NOT-RUN (QC-DRT-ECO-R2 11-26): an ECO pass dir runs the STAGED signoff.py; without these three the merged-GDS gate import fails and the
 # fail-closed branch records "NOT RUN" on kits that bind only generated memory macros (gate_check = not applicable): 5 QC kits held by that alone.
-OPTIONAL_SIGNOFF_BUNDLE = ("bind_gate_scope.py",                 # GATE-SCOPE 12-25: read only by a kit with plan_gate_scope.json
+OPTIONAL_SIGNOFF_BUNDLE = ("unsigned_children.py",               # CHILD-UNSIGNED 12-25: read only by a kit that lists routed, unsigned children
+                           "bind_gate_scope.py",                 # GATE-SCOPE 12-25: read only by a kit with plan_gate_scope.json
                            "kit_tap_related_pairs.tcl",   # DIE-TIMING 11-30: never staged, so no record carried related_pairs.json
                            "odb_short_scan.py",           # LIB-INTEG 12-05 short gate (a bundle without it falls back to the runtime copy)
                            "child_clock_witness.py", "parent_boundary.py", "hard_landing.py",
@@ -4850,6 +4851,9 @@ def evaluate(rec, insertion_target=None):
     _pk = (rec.get("inputs") or {}).get("kit")
     if _pk and (Path(_pk) / "DO_NOT_COUNT_PLAN_ERRORS").is_file():
         put("plan_errors", "FAIL", marker=str(Path(_pk) / "DO_NOT_COUNT_PLAN_ERRORS"), note="kit generated with OT_PLAN_VALIDATE_SCOPE=type: plan errors set aside (plan_validate_foreign.json)", own_fault=own_plan_fault(_pk))
+    uc = unsigned_children_check(_pk)
+    if uc is not None:
+        put("children_unsigned", uc["verdict"], children=uc["children"], problems=uc["problems"])
     for k in BLOCKING + (("macro_libs",) if "macro_libs" in ch else ()) + (("ft_interface",) if "ft_interface" in ch else ()) + \
             (("lec_superset",) if "lec_superset" in ch else ()) + (("timing_modes",) if "timing_modes" in ch else ()) + \
             (("plan_errors",) if "plan_errors" in ch else ()) + \
@@ -4893,6 +4897,7 @@ def evaluate(rec, insertion_target=None):
     m9_reservation_guard(rec)
     route_layer_guard(rec)
     plan_scope_guard(rec)
+    unsigned_children_guard(rec)
     postroute_sdc_guard(rec)
     return _SP.guard_release(rec)
 
@@ -4951,6 +4956,31 @@ def sdc_provenance_waiver(rec, kit):
     if got != row["sdc_sha256"]:
         return None, "kit constraint.sdc sha256 %s differs from the waiver row's %s" % (got[:12], row["sdc_sha256"][:12])
     return row, None
+
+
+def unsigned_children_check(kit):
+    """CHILD-UNSIGNED 12-25 (COORD): a kit built with routed, unsigned hard children (core.json children_unsigned / CHILDREN_UNSIGNED.json) -> dict(verdict,
+    children, problems): FAIL until each child is SIGNED on exactly its recorded database.  None = the kit lists no such child."""
+    kits = [Path(k) for k in dict.fromkeys(str(k) for k in (kit, kit_config(kit)[1] if kit else None) if k)]
+    try:
+        import unsigned_children
+    except ImportError:                                       # a kit copy of signoff.py without the module: a listed child still blocks
+        for k in kits:
+            if (k / "CHILDREN_UNSIGNED.json").exists() or ((k / "core.json").is_file() and '"children_unsigned"' in (k / "core.json").read_text(errors="replace")):
+                return dict(verdict="FAIL", children=0, problems=["unsigned_children.py is missing: the kit's unsigned children were not judged"])
+        return None
+    return unsigned_children.check(*kits)
+
+
+def unsigned_children_guard(rec):
+    """the minimal profile keeps only the drc / setup / hold reasons: an unsigned child blocks under every profile, on every evaluation"""
+    c = (rec.get("checks") or {}).get("children_unsigned")
+    if c and c.get("verdict") != "PASS":
+        rec["reasons"] = [r for r in (rec.get("reasons") or []) if not str(r).startswith("children_unsigned:")] + ["children_unsigned: FAIL (%s)" % "; ".join(c["problems"][:4])]
+        rec["verdict"] = "NOT SIGNED"
+        for k in ("local_verdict", "release_qualified"):
+            if k in rec:
+                rec[k] = "NOT SIGNED" if k == "local_verdict" else False
 
 
 def plan_scope_guard(rec):

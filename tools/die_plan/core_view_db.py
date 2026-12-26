@@ -592,7 +592,7 @@ def extract(odb, blk):
         raise ValueError("expects 1000 database units per micron")
     die = blk.getDieArea()
     X, Y = die.xMin(), die.yMin()
-    cuts, metal, pins = {}, {}, {}
+    cuts, metal, pins, unwired = {}, {}, {}, 0          # unwired: signal nets of two or more pins without a detailed wire (0 = routed)
 
     def put(L, a, b, c, d):
         r = (a - X, b - Y, c - X, d - Y)
@@ -619,6 +619,7 @@ def extract(odb, blk):
                     put(s.getTechLayer().getName(), s.xMin(), s.yMin(), s.xMax(), s.yMax())
         w = n.getWire()
         if w is None:
+            unwired += not n.isSpecial() and str(n.getSigType()) not in PG and n.getITermCount() + n.getBTermCount() > 1
             continue
         it.begin(w)
         while it.getNextPath(path):
@@ -638,7 +639,7 @@ def extract(odb, blk):
                 if L is not None:
                     p["shapes"].append([L.getName(), b.xMin() - X, b.yMin() - Y, b.xMax() - X, b.yMax() - Y])
     hard = sum(1 for i in blk.getInsts() if i.getMaster().isBlock())
-    return dict(schema="opentallas.core_view_db.v1", block=blk.getName(), size=[die.dx(), die.dy()], macros_inside=hard, pins=pins,
+    return dict(schema="opentallas.core_view_db.v1", block=blk.getName(), size=[die.dx(), die.dy()], macros_inside=hard, unwired=unwired, pins=pins,
                 cuts={k: sorted(v) for k, v in sorted(cuts.items())}, metal={k: sorted(v) for k, v in sorted(metal.items())})
 
 

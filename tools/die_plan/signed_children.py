@@ -140,7 +140,7 @@ def verify_parameter_contracts(spec, hcr, repo):
             raise ValueError("hard child spec is not the spec of the SIGNED view")
 
 
-def prepare_hard_children(spec, hcr, repo, outline, margin=0.0):
+def prepare_hard_children(spec, hcr, repo, outline, margin=0.0, extractor=None):
     verify_parameter_contracts(spec, hcr, repo)
     children = hard_children_list(hcr, spec, repo)
     views = {m: (Path(v) if Path(v).is_absolute() else Path(repo) / v)
@@ -149,14 +149,27 @@ def prepare_hard_children(spec, hcr, repo, outline, margin=0.0):
     missing = used - views.keys()
     if missing:
         raise ValueError("hard children missing views: " + ", ".join(sorted(missing)))
-    probs = {m: child_view_problems(views[m], m) for m in used}
+    unsigned = hcr.get("routed_unsigned") or {}          # opt-in per child: routed, not signed yet (unsigned_children.py); every other child must be SIGNED
+    stray = set(unsigned) - used
+    if stray:
+        raise ValueError("routed_unsigned names no child of this kit: " + ", ".join(sorted(stray)))
+    probs, records = {}, {}
+    for m in sorted(used):
+        if m in unsigned:
+            import unsigned_children
+            probs[m], records[m] = unsigned_children.routed_child(views[m], m, unsigned[m], extractor)
+        else:
+            probs[m] = child_view_problems(views[m], m)
     probs = {m: p for m, p in probs.items() if p}
     if probs:
-        raise ValueError("hard children not SIGNED views: " + "; ".join(f"{m}: {', '.join(p)}" for m,p in sorted(probs.items())))
+        raise ValueError(("hard children not usable: " if set(probs) & set(unsigned) else "hard children not SIGNED views: ") + "; ".join(f"{m}: {', '.join(p)}" for m,p in sorted(probs.items())))
     sizes = {m: lef_size((views[m] / f"{m}.lef").read_text()) for m in used}
     errors = hard_children_check(children, views, sizes, outline, margin)
     if errors:
         raise ValueError("hard children plan: " + "; ".join(errors))
+    for c in children:
+        if c["master"] in records:
+            c["unsigned"] = records[c["master"]]
     out = copy.deepcopy(spec)
     out.pop("children", None)
     out.setdefault("macros", []).extend(dict(view=str(views[c["master"]]), inst=c["inst"],
