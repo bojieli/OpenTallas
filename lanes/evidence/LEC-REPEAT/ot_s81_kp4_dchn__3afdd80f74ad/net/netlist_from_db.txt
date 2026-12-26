@@ -1,0 +1,1 @@
+database /srv/opentallas-scratch2/claude/DIE-HEAD-PIPE/runs/kit4m_pre/dbs/ot_s81_kp4_dchn.odb sha256 3afdd80f74adcaa464c8a2b848c81c49f1cb1e58812e61c19644945c2ca5e4e6; netlist sha256 c5de69238d580ba2f64169dbaf9bb59604aefbe74c98e0015d994039e63ac3ab written by OpenROAD write_verilog

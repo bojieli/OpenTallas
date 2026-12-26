@@ -1,0 +1,5 @@
+unit ot_s81_kp4_dchn
+database 3afdd80f74adcaa464c8a2b848c81c49f1cb1e58812e61c19644945c2ca5e4e6 (counted)
+netlist c5de69238d58, written from that database by PATHS 26 Dec
+gold RTL: S81-INT-R3 formG2g source (kit/rtl), ROOT_COUNT_SPLIT 2 (the netlist holds the quarter counters)
+run by PATHS on epyc14: good EQUIVALENT 4217/4217; planted-error control NOT EQUIVALENT

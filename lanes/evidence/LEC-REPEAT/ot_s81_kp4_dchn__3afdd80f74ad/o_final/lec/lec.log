@@ -1,0 +1,834 @@
+alias array: gate e1_dv#t (550 b) -> gold e1_dv (550 b, Q-net alias evidence 550); source memory layout (10, 55, 0) (width, size, offset), widening F=32 (simulation scoring unnecessary; proof pending)
+alias array: gate e1_ov#t (550 b) -> gold e1_ov (550 b, Q-net alias evidence 550); source memory layout (10, 55, 0) (width, size, offset), widening F=32 (simulation scoring unnecessary; proof pending)
+alias array: gate Rl#t (320 b) -> gold Rl (320 b, Q-net alias evidence 320); source memory layout (160, 2, 0) (width, size, offset), widening F=1 K=16 (simulation scoring unnecessary; proof pending)
+alias array: gate Ro#t (300 b) -> gold Ro (300 b, Q-net alias evidence 300); source memory layout (150, 2, 0) (width, size, offset), widening F=1 K=15 (simulation scoring unnecessary; proof pending)
+alias array: gate cw_s#t (170 b) -> gold cw_s (170 b, Q-net alias evidence 170); mismatching compare points 567 -> 23
+replica proposal: 0 generated-register relations (gold input support modulo copy indices)
+merged proposal: 9 of 11 gold-only registers share a matched register's next-state support
+register aliases: 0 same-name / register-output relations proposed
+sequential traces: 6485 registers, 710 constant, 2+48 cycles x 256 lanes
+simulation refinement: 23 hypotheses refuted by concrete witnesses in 25 iterations
+==== hyp0
+======== ABC command line "&r /lecout/hyp0.aig; &ps; &fraig -C 1000; &ps; &sat -a -z -v -C 10000; &ps; &w /lecout/hyp0_swept.aig"
+[1;37m/lecout/hyp0[0m : i/o =   6624/    399  [1;36mand =      83[0m  [1;35mlev =   13[0m [1;35m(0.06)[0m  mem = 0.11 MB
+[1;37m/lecout/hyp0[0m : i/o =   6624/    399  [1;36mand =      57[0m  [1;35mlev =   12[0m [1;35m(0.06)[0m  mem = 0.11 MB
+SAT solver statistics:
+CO =      399  AND =       57  Conf = 10000  MinVar =  2000  MinCalls =   200
+Unsat calls      0  (  0.00 %)   Ave conf =      0.0   Time =     0.00 sec (  0.00 %)
+Sat   calls      2  (100.00 %)   Ave conf =      0.0   Time =     0.00 sec (  5.90 %)
+Undef calls      0  (  0.00 %)   Ave conf =      0.0   Time =     0.00 sec (  0.00 %)
+Total time =     0.00 sec
+[1;37m/lecout/hyp0[0m : i/o =   6624/    399  [1;36mand =      57[0m  [1;35mlev =   12[0m [1;35m(0.06)[0m  mem = 0.11 MB
+
+correspondence round 0: 399 hypotheses, 2 failed (0 undecided) ['hyp:both:ff:u_dut.n_corr[8]', 'hyp:bothg:ff:u_dut.n_corr[8]']
+simulation refinement: 23 hypotheses refuted by concrete witnesses in 26 iterations
+==== hyp1
+======== ABC command line "&r /lecout/hyp1.aig; &ps; &fraig -C 1000; &ps; &sat -a -z -v -C 10000; &ps; &w /lecout/hyp1_swept.aig"
+[1;37m/lecout/hyp1[0m : i/o =   6625/    397  [1;36mand =      83[0m  [1;35mlev =   13[0m [1;35m(0.07)[0m  mem = 0.11 MB
+[1;37m/lecout/hyp1[0m : i/o =   6625/    397  [1;36mand =      58[0m  [1;35mlev =   13[0m [1;35m(0.07)[0m  mem = 0.11 MB
+SAT solver statistics:
+CO =      397  AND =       58  Conf = 10000  MinVar =  2000  MinCalls =   200
+Unsat calls      0  (  0.00 %)   Ave conf =      0.0   Time =     0.00 sec (  0.00 %)
+Sat   calls      2  (100.00 %)   Ave conf =      0.0   Time =     0.00 sec (  5.81 %)
+Undef calls      0  (  0.00 %)   Ave conf =      0.0   Time =     0.00 sec (  0.00 %)
+Total time =     0.00 sec
+[1;37m/lecout/hyp1[0m : i/o =   6625/    397  [1;36mand =      58[0m  [1;35mlev =   13[0m [1;35m(0.07)[0m  mem = 0.11 MB
+
+correspondence round 1: 397 hypotheses, 2 failed (0 undecided) ['hyp:both:ff:u_dut.n_corr[9]', 'hyp:bothg:ff:u_dut.n_corr[9]']
+==== hyp2
+======== ABC command line "&r /lecout/hyp2.aig; &ps; &fraig -C 1000; &ps; &sat -a -z -v -C 10000; &ps; &w /lecout/hyp2_swept.aig"
+[1;37m/lecout/hyp2[0m : i/o =   6625/    397  [1;36mand =      83[0m  [1;35mlev =   13[0m [1;35m(0.07)[0m  mem = 0.11 MB
+[1;37m/lecout/hyp2[0m : i/o =   6625/    397  [1;36mand =      58[0m  [1;35mlev =   13[0m [1;35m(0.07)[0m  mem = 0.11 MB
+SAT solver statistics:
+CO =      397  AND =       58  Conf = 10000  MinVar =  2000  MinCalls =   200
+Unsat calls      0  (  0.00 %)   Ave conf =      0.0   Time =     0.00 sec (  0.00 %)
+Sat   calls      2  (100.00 %)   Ave conf =      0.0   Time =     0.00 sec (  5.85 %)
+Undef calls      0  (  0.00 %)   Ave conf =      0.0   Time =     0.00 sec (  0.00 %)
+Total time =     0.00 sec
+[1;37m/lecout/hyp2[0m : i/o =   6625/    397  [1;36mand =      58[0m  [1;35mlev =   13[0m [1;35m(0.07)[0m  mem = 0.11 MB
+
+correspondence round 2: 397 hypotheses, 2 failed (0 undecided) ['hyp:both:ff:u_dut.n_corr[9]', 'hyp:bothg:ff:u_dut.n_corr[9]']
+==== hyp3
+======== ABC command line "&r /lecout/hyp3.aig; &ps; &fraig -C 1000; &ps; &sat -a -z -v -C 10000; &ps; &w /lecout/hyp3_swept.aig"
+[1;37m/lecout/hyp3[0m : i/o =   6626/    395  [1;36mand =      87[0m  [1;35mlev =   13[0m [1;35m(0.07)[0m  mem = 0.11 MB
+[1;37m/lecout/hyp3[0m : i/o =   6626/    395  [1;36mand =      59[0m  [1;35mlev =   13[0m [1;35m(0.07)[0m  mem = 0.11 MB
+SAT solver statistics:
+CO =      395  AND =       59  Conf = 10000  MinVar =  2000  MinCalls =   200
+Unsat calls      0  (  0.00 %)   Ave conf =      0.0   Time =     0.00 sec (  0.00 %)
+Sat   calls      2  (100.00 %)   Ave conf =      0.0   Time =     0.00 sec (  5.96 %)
+Undef calls      0  (  0.00 %)   Ave conf =      0.0   Time =     0.00 sec (  0.00 %)
+Total time =     0.00 sec
+[1;37m/lecout/hyp3[0m : i/o =   6626/    395  [1;36mand =      59[0m  [1;35mlev =   13[0m [1;35m(0.07)[0m  mem = 0.11 MB
+
+correspondence round 3: 395 hypotheses, 2 failed (0 undecided) ['hyp:both:ff:u_dut.n_corr[10]', 'hyp:bothg:ff:u_dut.n_corr[10]']
+==== hyp4
+======== ABC command line "&r /lecout/hyp4.aig; &ps; &fraig -C 1000; &ps; &sat -a -z -v -C 10000; &ps; &w /lecout/hyp4_swept.aig"
+[1;37m/lecout/hyp4[0m : i/o =   6626/    395  [1;36mand =      87[0m  [1;35mlev =   13[0m [1;35m(0.07)[0m  mem = 0.11 MB
+[1;37m/lecout/hyp4[0m : i/o =   6626/    395  [1;36mand =      59[0m  [1;35mlev =   13[0m [1;35m(0.07)[0m  mem = 0.11 MB
+SAT solver statistics:
+CO =      395  AND =       59  Conf = 10000  MinVar =  2000  MinCalls =   200
+Unsat calls      0  (  0.00 %)   Ave conf =      0.0   Time =     0.00 sec (  0.00 %)
+Sat   calls      2  (100.00 %)   Ave conf =      0.0   Time =     0.00 sec (  5.92 %)
+Undef calls      0  (  0.00 %)   Ave conf =      0.0   Time =     0.00 sec (  0.00 %)
+Total time =     0.00 sec
+[1;37m/lecout/hyp4[0m : i/o =   6626/    395  [1;36mand =      59[0m  [1;35mlev =   13[0m [1;35m(0.07)[0m  mem = 0.11 MB
+
+correspondence round 4: 395 hypotheses, 2 failed (0 undecided) ['hyp:both:ff:u_dut.n_corr[10]', 'hyp:bothg:ff:u_dut.n_corr[10]']
+==== hyp5
+======== ABC command line "&r /lecout/hyp5.aig; &ps; &fraig -C 1000; &ps; &sat -a -z -v -C 10000; &ps; &w /lecout/hyp5_swept.aig"
+[1;37m/lecout/hyp5[0m : i/o =   6627/    393  [1;36mand =      87[0m  [1;35mlev =   14[0m [1;35m(0.07)[0m  mem = 0.11 MB
+[1;37m/lecout/hyp5[0m : i/o =   6627/    393  [1;36mand =      60[0m  [1;35mlev =   14[0m [1;35m(0.07)[0m  mem = 0.11 MB
+SAT solver statistics:
+CO =      393  AND =       60  Conf = 10000  MinVar =  2000  MinCalls =   200
+Unsat calls      0  (  0.00 %)   Ave conf =      0.0   Time =     0.00 sec (  0.00 %)
+Sat   calls      2  (100.00 %)   Ave conf =      0.0   Time =     0.00 sec (  5.25 %)
+Undef calls      0  (  0.00 %)   Ave conf =      0.0   Time =     0.00 sec (  0.00 %)
+Total time =     0.00 sec
+[1;37m/lecout/hyp5[0m : i/o =   6627/    393  [1;36mand =      60[0m  [1;35mlev =   14[0m [1;35m(0.07)[0m  mem = 0.11 MB
+
+correspondence round 5: 393 hypotheses, 2 failed (0 undecided) ['hyp:both:ff:u_dut.n_corr[11]', 'hyp:bothg:ff:u_dut.n_corr[11]']
+simulation refinement: 1 hypotheses refuted by concrete witnesses in 4 iterations
+==== hyp6
+======== ABC command line "&r /lecout/hyp6.aig; &ps; &fraig -C 1000; &ps; &sat -a -z -v -C 10000; &ps; &w /lecout/hyp6_swept.aig"
+[1;37m/lecout/hyp6[0m : i/o =   6627/    393  [1;36mand =      87[0m  [1;35mlev =   14[0m [1;35m(0.07)[0m  mem = 0.11 MB
+[1;37m/lecout/hyp6[0m : i/o =   6627/    393  [1;36mand =      60[0m  [1;35mlev =   14[0m [1;35m(0.07)[0m  mem = 0.11 MB
+SAT solver statistics:
+CO =      393  AND =       60  Conf = 10000  MinVar =  2000  MinCalls =   200
+Unsat calls      0  (  0.00 %)   Ave conf =      0.0   Time =     0.00 sec (  0.00 %)
+Sat   calls      2  (100.00 %)   Ave conf =      0.0   Time =     0.00 sec (  5.22 %)
+Undef calls      0  (  0.00 %)   Ave conf =      0.0   Time =     0.00 sec (  0.00 %)
+Total time =     0.00 sec
+[1;37m/lecout/hyp6[0m : i/o =   6627/    393  [1;36mand =      60[0m  [1;35mlev =   14[0m [1;35m(0.07)[0m  mem = 0.11 MB
+
+correspondence round 6: 393 hypotheses, 2 failed (0 undecided) ['hyp:both:ff:u_dut.n_corr[11]', 'hyp:bothg:ff:u_dut.n_corr[11]']
+==== hyp7
+======== ABC command line "&r /lecout/hyp7.aig; &ps; &fraig -C 1000; &ps; &sat -a -z -v -C 10000; &ps; &w /lecout/hyp7_swept.aig"
+[1;37m/lecout/hyp7[0m : i/o =   6629/    389  [1;36mand =      91[0m  [1;35mlev =   14[0m [1;35m(0.07)[0m  mem = 0.11 MB
+[1;37m/lecout/hyp7[0m : i/o =   6629/    389  [1;36mand =      62[0m  [1;35mlev =   14[0m [1;35m(0.07)[0m  mem = 0.11 MB
+SAT solver statistics:
+CO =      389  AND =       62  Conf = 10000  MinVar =  2000  MinCalls =   200
+Unsat calls      0  (  0.00 %)   Ave conf =      0.0   Time =     0.00 sec (  0.00 %)
+Sat   calls      2  (100.00 %)   Ave conf =      0.0   Time =     0.00 sec (  5.54 %)
+Undef calls      0  (  0.00 %)   Ave conf =      0.0   Time =     0.00 sec (  0.00 %)
+Total time =     0.00 sec
+[1;37m/lecout/hyp7[0m : i/o =   6629/    389  [1;36mand =      62[0m  [1;35mlev =   14[0m [1;35m(0.07)[0m  mem = 0.11 MB
+
+correspondence round 7: 389 hypotheses, 2 failed (0 undecided) ['hyp:both:ff:u_dut.n_corr[13]', 'hyp:bothg:ff:u_dut.n_corr[13]']
+simulation refinement: 1 hypotheses refuted by concrete witnesses in 4 iterations
+==== hyp8
+======== ABC command line "&r /lecout/hyp8.aig; &ps; &fraig -C 1000; &ps; &sat -a -z -v -C 10000; &ps; &w /lecout/hyp8_swept.aig"
+[1;37m/lecout/hyp8[0m : i/o =   6629/    389  [1;36mand =      91[0m  [1;35mlev =   14[0m [1;35m(0.07)[0m  mem = 0.11 MB
+[1;37m/lecout/hyp8[0m : i/o =   6629/    389  [1;36mand =      62[0m  [1;35mlev =   14[0m [1;35m(0.07)[0m  mem = 0.11 MB
+SAT solver statistics:
+CO =      389  AND =       62  Conf = 10000  MinVar =  2000  MinCalls =   200
+Unsat calls      0  (  0.00 %)   Ave conf =      0.0   Time =     0.00 sec (  0.00 %)
+Sat   calls      2  (100.00 %)   Ave conf =      0.0   Time =     0.00 sec (  5.40 %)
+Undef calls      0  (  0.00 %)   Ave conf =      0.0   Time =     0.00 sec (  0.00 %)
+Total time =     0.00 sec
+[1;37m/lecout/hyp8[0m : i/o =   6629/    389  [1;36mand =      62[0m  [1;35mlev =   14[0m [1;35m(0.07)[0m  mem = 0.11 MB
+
+correspondence round 8: 389 hypotheses, 2 failed (0 undecided) ['hyp:both:ff:u_dut.n_corr[13]', 'hyp:bothg:ff:u_dut.n_corr[13]']
+==== hyp9
+======== ABC command line "&r /lecout/hyp9.aig; &ps; &fraig -C 1000; &ps; &sat -a -z -v -C 10000; &ps; &w /lecout/hyp9_swept.aig"
+[1;37m/lecout/hyp9[0m : i/o =   6630/    387  [1;36mand =      95[0m  [1;35mlev =   14[0m [1;35m(0.07)[0m  mem = 0.11 MB
+[1;37m/lecout/hyp9[0m : i/o =   6630/    387  [1;36mand =      63[0m  [1;35mlev =   14[0m [1;35m(0.07)[0m  mem = 0.11 MB
+SAT solver statistics:
+CO =      387  AND =       63  Conf = 10000  MinVar =  2000  MinCalls =   200
+Unsat calls      0  (  0.00 %)   Ave conf =      0.0   Time =     0.00 sec (  0.00 %)
+Sat   calls      2  (100.00 %)   Ave conf =      0.0   Time =     0.00 sec (  5.09 %)
+Undef calls      0  (  0.00 %)   Ave conf =      0.0   Time =     0.00 sec (  0.00 %)
+Total time =     0.00 sec
+[1;37m/lecout/hyp9[0m : i/o =   6630/    387  [1;36mand =      63[0m  [1;35mlev =   14[0m [1;35m(0.07)[0m  mem = 0.11 MB
+
+correspondence round 9: 387 hypotheses, 2 failed (0 undecided) ['hyp:both:ff:u_dut.n_corr[14]', 'hyp:bothg:ff:u_dut.n_corr[14]']
+==== hyp10
+======== ABC command line "&r /lecout/hyp10.aig; &ps; &fraig -C 1000; &ps; &sat -a -z -v -C 10000; &ps; &w /lecout/hyp10_swept.aig"
+[1;37m/lecout/hyp10[0m : i/o =   6630/    387  [1;36mand =      95[0m  [1;35mlev =   14[0m [1;35m(0.07)[0m  mem = 0.11 MB
+[1;37m/lecout/hyp10[0m : i/o =   6630/    387  [1;36mand =      63[0m  [1;35mlev =   14[0m [1;35m(0.07)[0m  mem = 0.11 MB
+SAT solver statistics:
+CO =      387  AND =       63  Conf = 10000  MinVar =  2000  MinCalls =   200
+Unsat calls      0  (  0.00 %)   Ave conf =      0.0   Time =     0.00 sec (  0.00 %)
+Sat   calls      2  (100.00 %)   Ave conf =      0.0   Time =     0.00 sec (  5.24 %)
+Undef calls      0  (  0.00 %)   Ave conf =      0.0   Time =     0.00 sec (  0.00 %)
+Total time =     0.00 sec
+[1;37m/lecout/hyp10[0m : i/o =   6630/    387  [1;36mand =      63[0m  [1;35mlev =   14[0m [1;35m(0.07)[0m  mem = 0.11 MB
+
+correspondence round 10: 387 hypotheses, 2 failed (0 undecided) ['hyp:both:ff:u_dut.n_corr[14]', 'hyp:bothg:ff:u_dut.n_corr[14]']
+==== hyp11
+======== ABC command line "&r /lecout/hyp11.aig; &ps; &fraig -C 1000; &ps; &sat -a -z -v -C 10000; &ps; &w /lecout/hyp11_swept.aig"
+[1;37m/lecout/hyp11[0m : i/o =   6631/    385  [1;36mand =      95[0m  [1;35mlev =   15[0m [1;35m(0.07)[0m  mem = 0.11 MB
+[1;37m/lecout/hyp11[0m : i/o =   6631/    385  [1;36mand =      64[0m  [1;35mlev =   15[0m [1;35m(0.08)[0m  mem = 0.11 MB
+SAT solver statistics:
+CO =      385  AND =       64  Conf = 10000  MinVar =  2000  MinCalls =   200
+Unsat calls      0  (  0.00 %)   Ave conf =      0.0   Time =     0.00 sec (  0.00 %)
+Sat   calls      2  (100.00 %)   Ave conf =      0.0   Time =     0.00 sec (  5.91 %)
+Undef calls      0  (  0.00 %)   Ave conf =      0.0   Time =     0.00 sec (  0.00 %)
+Total time =     0.00 sec
+[1;37m/lecout/hyp11[0m : i/o =   6631/    385  [1;36mand =      64[0m  [1;35mlev =   15[0m [1;35m(0.08)[0m  mem = 0.11 MB
+
+correspondence round 11: 385 hypotheses, 2 failed (0 undecided) ['hyp:both:ff:u_dut.n_corr[15]', 'hyp:bothg:ff:u_dut.n_corr[15]']
+==== hyp12
+======== ABC command line "&r /lecout/hyp12.aig; &ps; &fraig -C 1000; &ps; &sat -a -z -v -C 10000; &ps; &w /lecout/hyp12_swept.aig"
+[1;37m/lecout/hyp12[0m : i/o =   6631/    385  [1;36mand =      95[0m  [1;35mlev =   15[0m [1;35m(0.07)[0m  mem = 0.11 MB
+[1;37m/lecout/hyp12[0m : i/o =   6631/    385  [1;36mand =      64[0m  [1;35mlev =   15[0m [1;35m(0.08)[0m  mem = 0.11 MB
+SAT solver statistics:
+CO =      385  AND =       64  Conf = 10000  MinVar =  2000  MinCalls =   200
+Unsat calls      0  (  0.00 %)   Ave conf =      0.0   Time =     0.00 sec (  0.00 %)
+Sat   calls      2  (100.00 %)   Ave conf =      0.0   Time =     0.00 sec (  6.00 %)
+Undef calls      0  (  0.00 %)   Ave conf =      0.0   Time =     0.00 sec (  0.00 %)
+Total time =     0.00 sec
+[1;37m/lecout/hyp12[0m : i/o =   6631/    385  [1;36mand =      64[0m  [1;35mlev =   15[0m [1;35m(0.08)[0m  mem = 0.11 MB
+
+correspondence round 12: 385 hypotheses, 2 failed (0 undecided) ['hyp:both:ff:u_dut.n_corr[15]', 'hyp:bothg:ff:u_dut.n_corr[15]']
+==== hyp13
+======== ABC command line "&r /lecout/hyp13.aig; &ps; &fraig -C 1000; &ps; &sat -a -z -v -C 10000; &ps; &w /lecout/hyp13_swept.aig"
+[1;37m/lecout/hyp13[0m : i/o =   6632/    383  [1;36mand =      99[0m  [1;35mlev =   15[0m [1;35m(0.07)[0m  mem = 0.11 MB
+[1;37m/lecout/hyp13[0m : i/o =   6632/    383  [1;36mand =      65[0m  [1;35mlev =   13[0m [1;35m(0.07)[0m  mem = 0.11 MB
+SAT solver statistics:
+CO =      383  AND =       65  Conf = 10000  MinVar =  2000  MinCalls =   200
+Unsat calls      0  (  0.00 %)   Ave conf =      0.0   Time =     0.00 sec (  0.00 %)
+Sat   calls      2  (100.00 %)   Ave conf =      0.0   Time =     0.00 sec (  5.06 %)
+Undef calls      0  (  0.00 %)   Ave conf =      0.0   Time =     0.00 sec (  0.00 %)
+Total time =     0.00 sec
+[1;37m/lecout/hyp13[0m : i/o =   6632/    383  [1;36mand =      65[0m  [1;35mlev =   13[0m [1;35m(0.07)[0m  mem = 0.11 MB
+
+correspondence round 13: 383 hypotheses, 2 failed (0 undecided) ['hyp:both:ff:u_dut.n_corr[16]', 'hyp:bothg:ff:u_dut.n_corr[16]']
+simulation refinement: 1 hypotheses refuted by concrete witnesses in 4 iterations
+==== hyp14
+======== ABC command line "&r /lecout/hyp14.aig; &ps; &fraig -C 1000; &ps; &sat -a -z -v -C 10000; &ps; &w /lecout/hyp14_swept.aig"
+[1;37m/lecout/hyp14[0m : i/o =   6632/    383  [1;36mand =      99[0m  [1;35mlev =   15[0m [1;35m(0.07)[0m  mem = 0.11 MB
+[1;37m/lecout/hyp14[0m : i/o =   6632/    383  [1;36mand =      65[0m  [1;35mlev =   13[0m [1;35m(0.07)[0m  mem = 0.11 MB
+SAT solver statistics:
+CO =      383  AND =       65  Conf = 10000  MinVar =  2000  MinCalls =   200
+Unsat calls      0  (  0.00 %)   Ave conf =      0.0   Time =     0.00 sec (  0.00 %)
+Sat   calls      2  (100.00 %)   Ave conf =      0.0   Time =     0.00 sec (  5.23 %)
+Undef calls      0  (  0.00 %)   Ave conf =      0.0   Time =     0.00 sec (  0.00 %)
+Total time =     0.00 sec
+[1;37m/lecout/hyp14[0m : i/o =   6632/    383  [1;36mand =      65[0m  [1;35mlev =   13[0m [1;35m(0.07)[0m  mem = 0.11 MB
+
+correspondence round 14: 383 hypotheses, 2 failed (0 undecided) ['hyp:both:ff:u_dut.n_corr[16]', 'hyp:bothg:ff:u_dut.n_corr[16]']
+simulation refinement: 2 hypotheses refuted by concrete witnesses in 5 iterations
+==== hyp15
+======== ABC command line "&r /lecout/hyp15.aig; &ps; &fraig -C 1000; &ps; &sat -a -z -v -C 10000; &ps; &w /lecout/hyp15_swept.aig"
+[1;37m/lecout/hyp15[0m : i/o =   6633/    381  [1;36mand =      99[0m  [1;35mlev =   14[0m [1;35m(0.07)[0m  mem = 0.11 MB
+[1;37m/lecout/hyp15[0m : i/o =   6633/    381  [1;36mand =      66[0m  [1;35mlev =   14[0m [1;35m(0.07)[0m  mem = 0.11 MB
+SAT solver statistics:
+CO =      381  AND =       66  Conf = 10000  MinVar =  2000  MinCalls =   200
+Unsat calls      0  (  0.00 %)   Ave conf =      0.0   Time =     0.00 sec (  0.00 %)
+Sat   calls      2  (100.00 %)   Ave conf =      0.0   Time =     0.00 sec (  5.84 %)
+Undef calls      0  (  0.00 %)   Ave conf =      0.0   Time =     0.00 sec (  0.00 %)
+Total time =     0.00 sec
+[1;37m/lecout/hyp15[0m : i/o =   6633/    381  [1;36mand =      66[0m  [1;35mlev =   14[0m [1;35m(0.07)[0m  mem = 0.11 MB
+
+correspondence round 15: 381 hypotheses, 2 failed (0 undecided) ['hyp:both:ff:u_dut.n_corr[17]', 'hyp:bothg:ff:u_dut.n_corr[17]']
+==== hyp16
+======== ABC command line "&r /lecout/hyp16.aig; &ps; &fraig -C 1000; &ps; &sat -a -z -v -C 10000; &ps; &w /lecout/hyp16_swept.aig"
+[1;37m/lecout/hyp16[0m : i/o =   6633/    381  [1;36mand =      99[0m  [1;35mlev =   14[0m [1;35m(0.07)[0m  mem = 0.11 MB
+[1;37m/lecout/hyp16[0m : i/o =   6633/    381  [1;36mand =      66[0m  [1;35mlev =   14[0m [1;35m(0.07)[0m  mem = 0.11 MB
+SAT solver statistics:
+CO =      381  AND =       66  Conf = 10000  MinVar =  2000  MinCalls =   200
+Unsat calls      0  (  0.00 %)   Ave conf =      0.0   Time =     0.00 sec (  0.00 %)
+Sat   calls      2  (100.00 %)   Ave conf =      0.0   Time =     0.00 sec (  6.16 %)
+Undef calls      0  (  0.00 %)   Ave conf =      0.0   Time =     0.00 sec (  0.00 %)
+Total time =     0.00 sec
+[1;37m/lecout/hyp16[0m : i/o =   6633/    381  [1;36mand =      66[0m  [1;35mlev =   14[0m [1;35m(0.07)[0m  mem = 0.11 MB
+
+correspondence round 16: 381 hypotheses, 2 failed (0 undecided) ['hyp:both:ff:u_dut.n_corr[17]', 'hyp:bothg:ff:u_dut.n_corr[17]']
+==== hyp17
+======== ABC command line "&r /lecout/hyp17.aig; &ps; &fraig -C 1000; &ps; &sat -a -z -v -C 10000; &ps; &w /lecout/hyp17_swept.aig"
+[1;37m/lecout/hyp17[0m : i/o =   6634/    379  [1;36mand =     103[0m  [1;35mlev =   15[0m [1;35m(0.08)[0m  mem = 0.11 MB
+[1;37m/lecout/hyp17[0m : i/o =   6634/    379  [1;36mand =      67[0m  [1;35mlev =   14[0m [1;35m(0.07)[0m  mem = 0.11 MB
+SAT solver statistics:
+CO =      379  AND =       67  Conf = 10000  MinVar =  2000  MinCalls =   200
+Unsat calls      0  (  0.00 %)   Ave conf =      0.0   Time =     0.00 sec (  0.00 %)
+Sat   calls      2  (100.00 %)   Ave conf =      0.0   Time =     0.00 sec (  4.84 %)
+Undef calls      0  (  0.00 %)   Ave conf =      0.0   Time =     0.00 sec (  0.00 %)
+Total time =     0.00 sec
+[1;37m/lecout/hyp17[0m : i/o =   6634/    379  [1;36mand =      67[0m  [1;35mlev =   14[0m [1;35m(0.07)[0m  mem = 0.11 MB
+
+correspondence round 17: 379 hypotheses, 2 failed (0 undecided) ['hyp:both:ff:u_dut.n_corr[18]', 'hyp:bothg:ff:u_dut.n_corr[18]']
+==== hyp18
+======== ABC command line "&r /lecout/hyp18.aig; &ps; &fraig -C 1000; &ps; &sat -a -z -v -C 10000; &ps; &w /lecout/hyp18_swept.aig"
+[1;37m/lecout/hyp18[0m : i/o =   6634/    379  [1;36mand =     103[0m  [1;35mlev =   15[0m [1;35m(0.08)[0m  mem = 0.11 MB
+[1;37m/lecout/hyp18[0m : i/o =   6634/    379  [1;36mand =      67[0m  [1;35mlev =   14[0m [1;35m(0.07)[0m  mem = 0.11 MB
+SAT solver statistics:
+CO =      379  AND =       67  Conf = 10000  MinVar =  2000  MinCalls =   200
+Unsat calls      0  (  0.00 %)   Ave conf =      0.0   Time =     0.00 sec (  0.00 %)
+Sat   calls      2  (100.00 %)   Ave conf =      0.0   Time =     0.00 sec (  5.06 %)
+Undef calls      0  (  0.00 %)   Ave conf =      0.0   Time =     0.00 sec (  0.00 %)
+Total time =     0.00 sec
+[1;37m/lecout/hyp18[0m : i/o =   6634/    379  [1;36mand =      67[0m  [1;35mlev =   14[0m [1;35m(0.07)[0m  mem = 0.11 MB
+
+correspondence round 18: 379 hypotheses, 2 failed (0 undecided) ['hyp:both:ff:u_dut.n_corr[18]', 'hyp:bothg:ff:u_dut.n_corr[18]']
+simulation refinement: 1 hypotheses refuted by concrete witnesses in 4 iterations
+==== hyp19
+======== ABC command line "&r /lecout/hyp19.aig; &ps; &fraig -C 1000; &ps; &sat -a -z -v -C 10000; &ps; &w /lecout/hyp19_swept.aig"
+[1;37m/lecout/hyp19[0m : i/o =   6635/    377  [1;36mand =     103[0m  [1;35mlev =   15[0m [1;35m(0.08)[0m  mem = 0.11 MB
+[1;37m/lecout/hyp19[0m : i/o =   6635/    377  [1;36mand =      68[0m  [1;35mlev =   15[0m [1;35m(0.08)[0m  mem = 0.11 MB
+SAT solver statistics:
+CO =      377  AND =       68  Conf = 10000  MinVar =  2000  MinCalls =   200
+Unsat calls      0  (  0.00 %)   Ave conf =      0.0   Time =     0.00 sec (  0.00 %)
+Sat   calls      2  (100.00 %)   Ave conf =      0.0   Time =     0.00 sec (  6.15 %)
+Undef calls      0  (  0.00 %)   Ave conf =      0.0   Time =     0.00 sec (  0.00 %)
+Total time =     0.00 sec
+[1;37m/lecout/hyp19[0m : i/o =   6635/    377  [1;36mand =      68[0m  [1;35mlev =   15[0m [1;35m(0.08)[0m  mem = 0.11 MB
+
+correspondence round 19: 377 hypotheses, 2 failed (0 undecided) ['hyp:both:ff:u_dut.n_corr[19]', 'hyp:bothg:ff:u_dut.n_corr[19]']
+==== hyp20
+======== ABC command line "&r /lecout/hyp20.aig; &ps; &fraig -C 1000; &ps; &sat -a -z -v -C 10000; &ps; &w /lecout/hyp20_swept.aig"
+[1;37m/lecout/hyp20[0m : i/o =   6635/    377  [1;36mand =     103[0m  [1;35mlev =   15[0m [1;35m(0.08)[0m  mem = 0.11 MB
+[1;37m/lecout/hyp20[0m : i/o =   6635/    377  [1;36mand =      68[0m  [1;35mlev =   15[0m [1;35m(0.08)[0m  mem = 0.11 MB
+SAT solver statistics:
+CO =      377  AND =       68  Conf = 10000  MinVar =  2000  MinCalls =   200
+Unsat calls      0  (  0.00 %)   Ave conf =      0.0   Time =     0.00 sec (  0.00 %)
+Sat   calls      2  (100.00 %)   Ave conf =      0.0   Time =     0.00 sec (  5.83 %)
+Undef calls      0  (  0.00 %)   Ave conf =      0.0   Time =     0.00 sec (  0.00 %)
+Total time =     0.00 sec
+[1;37m/lecout/hyp20[0m : i/o =   6635/    377  [1;36mand =      68[0m  [1;35mlev =   15[0m [1;35m(0.08)[0m  mem = 0.11 MB
+
+correspondence round 20: 377 hypotheses, 2 failed (0 undecided) ['hyp:both:ff:u_dut.n_corr[19]', 'hyp:bothg:ff:u_dut.n_corr[19]']
+==== hyp21
+======== ABC command line "&r /lecout/hyp21.aig; &ps; &fraig -C 1000; &ps; &sat -a -z -v -C 10000; &ps; &w /lecout/hyp21_swept.aig"
+[1;37m/lecout/hyp21[0m : i/o =   6636/    375  [1;36mand =     107[0m  [1;35mlev =   16[0m [1;35m(0.08)[0m  mem = 0.11 MB
+[1;37m/lecout/hyp21[0m : i/o =   6636/    375  [1;36mand =      69[0m  [1;35mlev =   14[0m [1;35m(0.07)[0m  mem = 0.11 MB
+SAT solver statistics:
+CO =      375  AND =       69  Conf = 10000  MinVar =  2000  MinCalls =   200
+Unsat calls      0  (  0.00 %)   Ave conf =      0.0   Time =     0.00 sec (  0.00 %)
+Sat   calls      2  (100.00 %)   Ave conf =      0.0   Time =     0.00 sec (  5.95 %)
+Undef calls      0  (  0.00 %)   Ave conf =      0.0   Time =     0.00 sec (  0.00 %)
+Total time =     0.00 sec
+[1;37m/lecout/hyp21[0m : i/o =   6636/    375  [1;36mand =      69[0m  [1;35mlev =   14[0m [1;35m(0.07)[0m  mem = 0.11 MB
+
+correspondence round 21: 375 hypotheses, 2 failed (0 undecided) ['hyp:both:ff:u_dut.n_corr[20]', 'hyp:bothg:ff:u_dut.n_corr[20]']
+==== hyp22
+======== ABC command line "&r /lecout/hyp22.aig; &ps; &fraig -C 1000; &ps; &sat -a -z -v -C 10000; &ps; &w /lecout/hyp22_swept.aig"
+[1;37m/lecout/hyp22[0m : i/o =   6636/    375  [1;36mand =     107[0m  [1;35mlev =   16[0m [1;35m(0.08)[0m  mem = 0.11 MB
+[1;37m/lecout/hyp22[0m : i/o =   6636/    375  [1;36mand =      69[0m  [1;35mlev =   14[0m [1;35m(0.07)[0m  mem = 0.11 MB
+SAT solver statistics:
+CO =      375  AND =       69  Conf = 10000  MinVar =  2000  MinCalls =   200
+Unsat calls      0  (  0.00 %)   Ave conf =      0.0   Time =     0.00 sec (  0.00 %)
+Sat   calls      2  (100.00 %)   Ave conf =      0.0   Time =     0.00 sec (  5.89 %)
+Undef calls      0  (  0.00 %)   Ave conf =      0.0   Time =     0.00 sec (  0.00 %)
+Total time =     0.00 sec
+[1;37m/lecout/hyp22[0m : i/o =   6636/    375  [1;36mand =      69[0m  [1;35mlev =   14[0m [1;35m(0.07)[0m  mem = 0.11 MB
+
+correspondence round 22: 375 hypotheses, 2 failed (0 undecided) ['hyp:both:ff:u_dut.n_corr[20]', 'hyp:bothg:ff:u_dut.n_corr[20]']
+==== hyp23
+======== ABC command line "&r /lecout/hyp23.aig; &ps; &fraig -C 1000; &ps; &sat -a -z -v -C 10000; &ps; &w /lecout/hyp23_swept.aig"
+[1;37m/lecout/hyp23[0m : i/o =   6637/    373  [1;36mand =     107[0m  [1;35mlev =   15[0m [1;35m(0.08)[0m  mem = 0.11 MB
+[1;37m/lecout/hyp23[0m : i/o =   6637/    373  [1;36mand =      70[0m  [1;35mlev =   15[0m [1;35m(0.08)[0m  mem = 0.11 MB
+SAT solver statistics:
+CO =      373  AND =       70  Conf = 10000  MinVar =  2000  MinCalls =   200
+Unsat calls      0  (  0.00 %)   Ave conf =      0.0   Time =     0.00 sec (  0.00 %)
+Sat   calls      2  (100.00 %)   Ave conf =      0.0   Time =     0.00 sec (  5.45 %)
+Undef calls      0  (  0.00 %)   Ave conf =      0.0   Time =     0.00 sec (  0.00 %)
+Total time =     0.00 sec
+[1;37m/lecout/hyp23[0m : i/o =   6637/    373  [1;36mand =      70[0m  [1;35mlev =   15[0m [1;35m(0.08)[0m  mem = 0.11 MB
+
+correspondence round 23: 373 hypotheses, 2 failed (0 undecided) ['hyp:both:ff:u_dut.n_corr[21]', 'hyp:bothg:ff:u_dut.n_corr[21]']
+==== hyp24
+======== ABC command line "&r /lecout/hyp24.aig; &ps; &fraig -C 1000; &ps; &sat -a -z -v -C 10000; &ps; &w /lecout/hyp24_swept.aig"
+[1;37m/lecout/hyp24[0m : i/o =   6638/    371  [1;36mand =     111[0m  [1;35mlev =   16[0m [1;35m(0.08)[0m  mem = 0.11 MB
+[1;37m/lecout/hyp24[0m : i/o =   6638/    371  [1;36mand =      71[0m  [1;35mlev =   15[0m [1;35m(0.08)[0m  mem = 0.11 MB
+SAT solver statistics:
+CO =      371  AND =       71  Conf = 10000  MinVar =  2000  MinCalls =   200
+Unsat calls      0  (  0.00 %)   Ave conf =      0.0   Time =     0.00 sec (  0.00 %)
+Sat   calls      2  (100.00 %)   Ave conf =      0.0   Time =     0.00 sec (  5.79 %)
+Undef calls      0  (  0.00 %)   Ave conf =      0.0   Time =     0.00 sec (  0.00 %)
+Total time =     0.00 sec
+[1;37m/lecout/hyp24[0m : i/o =   6638/    371  [1;36mand =      71[0m  [1;35mlev =   15[0m [1;35m(0.08)[0m  mem = 0.11 MB
+
+correspondence round 24: 371 hypotheses, 2 failed (0 undecided) ['hyp:both:ff:u_dut.n_corr[22]', 'hyp:bothg:ff:u_dut.n_corr[22]']
+==== hyp25
+======== ABC command line "&r /lecout/hyp25.aig; &ps; &fraig -C 1000; &ps; &sat -a -z -v -C 10000; &ps; &w /lecout/hyp25_swept.aig"
+[1;37m/lecout/hyp25[0m : i/o =   6639/    369  [1;36mand =     111[0m  [1;35mlev =   16[0m [1;35m(0.08)[0m  mem = 0.11 MB
+[1;37m/lecout/hyp25[0m : i/o =   6639/    369  [1;36mand =      72[0m  [1;35mlev =   16[0m [1;35m(0.09)[0m  mem = 0.11 MB
+SAT solver statistics:
+CO =      369  AND =       72  Conf = 10000  MinVar =  2000  MinCalls =   200
+Unsat calls      0  (  0.00 %)   Ave conf =      0.0   Time =     0.00 sec (  0.00 %)
+Sat   calls      2  (100.00 %)   Ave conf =      0.0   Time =     0.00 sec (  5.53 %)
+Undef calls      0  (  0.00 %)   Ave conf =      0.0   Time =     0.00 sec (  0.00 %)
+Total time =     0.00 sec
+[1;37m/lecout/hyp25[0m : i/o =   6639/    369  [1;36mand =      72[0m  [1;35mlev =   16[0m [1;35m(0.09)[0m  mem = 0.11 MB
+
+correspondence round 25: 369 hypotheses, 2 failed (0 undecided) ['hyp:both:ff:u_dut.n_corr[23]', 'hyp:bothg:ff:u_dut.n_corr[23]']
+==== hyp26
+======== ABC command line "&r /lecout/hyp26.aig; &ps; &fraig -C 1000; &ps; &sat -a -z -v -C 10000; &ps; &w /lecout/hyp26_swept.aig"
+[1;37m/lecout/hyp26[0m : i/o =   6640/    367  [1;36mand =     115[0m  [1;35mlev =   15[0m [1;35m(0.08)[0m  mem = 0.11 MB
+[1;37m/lecout/hyp26[0m : i/o =   6640/    367  [1;36mand =      73[0m  [1;35mlev =   14[0m [1;35m(0.08)[0m  mem = 0.11 MB
+SAT solver statistics:
+CO =      367  AND =       73  Conf = 10000  MinVar =  2000  MinCalls =   200
+Unsat calls      0  (  0.00 %)   Ave conf =      0.0   Time =     0.00 sec (  0.00 %)
+Sat   calls      2  (100.00 %)   Ave conf =      0.0   Time =     0.00 sec (  5.59 %)
+Undef calls      0  (  0.00 %)   Ave conf =      0.0   Time =     0.00 sec (  0.00 %)
+Total time =     0.00 sec
+[1;37m/lecout/hyp26[0m : i/o =   6640/    367  [1;36mand =      73[0m  [1;35mlev =   14[0m [1;35m(0.08)[0m  mem = 0.11 MB
+
+correspondence round 26: 367 hypotheses, 2 failed (0 undecided) ['hyp:both:ff:u_dut.n_corr[24]', 'hyp:bothg:ff:u_dut.n_corr[24]']
+==== hyp27
+======== ABC command line "&r /lecout/hyp27.aig; &ps; &fraig -C 1000; &ps; &sat -a -z -v -C 10000; &ps; &w /lecout/hyp27_swept.aig"
+[1;37m/lecout/hyp27[0m : i/o =   6641/    365  [1;36mand =     115[0m  [1;35mlev =   15[0m [1;35m(0.08)[0m  mem = 0.11 MB
+[1;37m/lecout/hyp27[0m : i/o =   6641/    365  [1;36mand =      74[0m  [1;35mlev =   15[0m [1;35m(0.08)[0m  mem = 0.11 MB
+SAT solver statistics:
+CO =      365  AND =       74  Conf = 10000  MinVar =  2000  MinCalls =   200
+Unsat calls      0  (  0.00 %)   Ave conf =      0.0   Time =     0.00 sec (  0.00 %)
+Sat   calls      2  (100.00 %)   Ave conf =      0.5   Time =     0.00 sec (  6.69 %)
+Undef calls      0  (  0.00 %)   Ave conf =      0.0   Time =     0.00 sec (  0.00 %)
+Total time =     0.00 sec
+[1;37m/lecout/hyp27[0m : i/o =   6641/    365  [1;36mand =      74[0m  [1;35mlev =   15[0m [1;35m(0.08)[0m  mem = 0.11 MB
+
+correspondence round 27: 365 hypotheses, 2 failed (0 undecided) ['hyp:both:ff:u_dut.n_corr[25]', 'hyp:bothg:ff:u_dut.n_corr[25]']
+==== hyp28
+======== ABC command line "&r /lecout/hyp28.aig; &ps; &fraig -C 1000; &ps; &sat -a -z -v -C 10000; &ps; &w /lecout/hyp28_swept.aig"
+[1;37m/lecout/hyp28[0m : i/o =   6642/    363  [1;36mand =     118[0m  [1;35mlev =   16[0m [1;35m(0.09)[0m  mem = 0.11 MB
+[1;37m/lecout/hyp28[0m : i/o =   6642/    363  [1;36mand =      75[0m  [1;35mlev =   15[0m [1;35m(0.08)[0m  mem = 0.11 MB
+SAT solver statistics:
+CO =      363  AND =       75  Conf = 10000  MinVar =  2000  MinCalls =   200
+Unsat calls      0  (  0.00 %)   Ave conf =      0.0   Time =     0.00 sec (  0.00 %)
+Sat   calls      2  (100.00 %)   Ave conf =      0.5   Time =     0.00 sec (  6.99 %)
+Undef calls      0  (  0.00 %)   Ave conf =      0.0   Time =     0.00 sec (  0.00 %)
+Total time =     0.00 sec
+[1;37m/lecout/hyp28[0m : i/o =   6642/    363  [1;36mand =      75[0m  [1;35mlev =   15[0m [1;35m(0.08)[0m  mem = 0.11 MB
+
+correspondence round 28: 363 hypotheses, 2 failed (0 undecided) ['hyp:both:ff:u_dut.n_corr[26]', 'hyp:bothg:ff:u_dut.n_corr[26]']
+==== hyp29
+======== ABC command line "&r /lecout/hyp29.aig; &ps; &fraig -C 1000; &ps; &sat -a -z -v -C 10000; &ps; &w /lecout/hyp29_swept.aig"
+[1;37m/lecout/hyp29[0m : i/o =   6643/    361  [1;36mand =     118[0m  [1;35mlev =   16[0m [1;35m(0.08)[0m  mem = 0.11 MB
+[1;37m/lecout/hyp29[0m : i/o =   6643/    361  [1;36mand =      76[0m  [1;35mlev =   16[0m [1;35m(0.09)[0m  mem = 0.11 MB
+SAT solver statistics:
+CO =      361  AND =       76  Conf = 10000  MinVar =  2000  MinCalls =   200
+Unsat calls      0  (  0.00 %)   Ave conf =      0.0   Time =     0.00 sec (  0.00 %)
+Sat   calls      2  (100.00 %)   Ave conf =      0.5   Time =     0.00 sec (  7.13 %)
+Undef calls      0  (  0.00 %)   Ave conf =      0.0   Time =     0.00 sec (  0.00 %)
+Total time =     0.00 sec
+[1;37m/lecout/hyp29[0m : i/o =   6643/    361  [1;36mand =      76[0m  [1;35mlev =   16[0m [1;35m(0.09)[0m  mem = 0.11 MB
+
+correspondence round 29: 361 hypotheses, 2 failed (0 undecided) ['hyp:both:ff:u_dut.n_corr[27]', 'hyp:bothg:ff:u_dut.n_corr[27]']
+==== hyp30
+======== ABC command line "&r /lecout/hyp30.aig; &ps; &fraig -C 1000; &ps; &sat -a -z -v -C 10000; &ps; &w /lecout/hyp30_swept.aig"
+[1;37m/lecout/hyp30[0m : i/o =   6644/    359  [1;36mand =     122[0m  [1;35mlev =   16[0m [1;35m(0.09)[0m  mem = 0.11 MB
+[1;37m/lecout/hyp30[0m : i/o =   6644/    359  [1;36mand =      77[0m  [1;35mlev =   15[0m [1;35m(0.08)[0m  mem = 0.11 MB
+SAT solver statistics:
+CO =      359  AND =       77  Conf = 10000  MinVar =  2000  MinCalls =   200
+Unsat calls      0  (  0.00 %)   Ave conf =      0.0   Time =     0.00 sec (  0.00 %)
+Sat   calls      2  (100.00 %)   Ave conf =      0.0   Time =     0.00 sec (  5.08 %)
+Undef calls      0  (  0.00 %)   Ave conf =      0.0   Time =     0.00 sec (  0.00 %)
+Total time =     0.00 sec
+[1;37m/lecout/hyp30[0m : i/o =   6644/    359  [1;36mand =      77[0m  [1;35mlev =   15[0m [1;35m(0.08)[0m  mem = 0.11 MB
+
+correspondence round 30: 359 hypotheses, 2 failed (0 undecided) ['hyp:both:ff:u_dut.n_corr[28]', 'hyp:bothg:ff:u_dut.n_corr[28]']
+==== hyp31
+======== ABC command line "&r /lecout/hyp31.aig; &ps; &fraig -C 1000; &ps; &sat -a -z -v -C 10000; &ps; &w /lecout/hyp31_swept.aig"
+[1;37m/lecout/hyp31[0m : i/o =   6645/    357  [1;36mand =     122[0m  [1;35mlev =   16[0m [1;35m(0.08)[0m  mem = 0.11 MB
+[1;37m/lecout/hyp31[0m : i/o =   6645/    357  [1;36mand =      78[0m  [1;35mlev =   16[0m [1;35m(0.09)[0m  mem = 0.11 MB
+SAT solver statistics:
+CO =      357  AND =       78  Conf = 10000  MinVar =  2000  MinCalls =   200
+Unsat calls      0  (  0.00 %)   Ave conf =      0.0   Time =     0.00 sec (  0.00 %)
+Sat   calls      2  (100.00 %)   Ave conf =      0.0   Time =     0.00 sec (  5.26 %)
+Undef calls      0  (  0.00 %)   Ave conf =      0.0   Time =     0.00 sec (  0.00 %)
+Total time =     0.00 sec
+[1;37m/lecout/hyp31[0m : i/o =   6645/    357  [1;36mand =      78[0m  [1;35mlev =   16[0m [1;35m(0.09)[0m  mem = 0.11 MB
+
+correspondence round 31: 357 hypotheses, 2 failed (0 undecided) ['hyp:both:ff:u_dut.n_corr[29]', 'hyp:bothg:ff:u_dut.n_corr[29]']
+==== hyp32
+======== ABC command line "&r /lecout/hyp32.aig; &ps; &fraig -C 1000; &ps; &sat -a -z -v -C 10000; &ps; &w /lecout/hyp32_swept.aig"
+[1;37m/lecout/hyp32[0m : i/o =   6646/    355  [1;36mand =     126[0m  [1;35mlev =   16[0m [1;35m(0.09)[0m  mem = 0.11 MB
+[1;37m/lecout/hyp32[0m : i/o =   6646/    355  [1;36mand =      79[0m  [1;35mlev =   16[0m [1;35m(0.09)[0m  mem = 0.11 MB
+SAT solver statistics:
+CO =      355  AND =       79  Conf = 10000  MinVar =  2000  MinCalls =   200
+Unsat calls      0  (  0.00 %)   Ave conf =      0.0   Time =     0.00 sec (  0.00 %)
+Sat   calls      2  (100.00 %)   Ave conf =      0.0   Time =     0.00 sec (  5.56 %)
+Undef calls      0  (  0.00 %)   Ave conf =      0.0   Time =     0.00 sec (  0.00 %)
+Total time =     0.00 sec
+[1;37m/lecout/hyp32[0m : i/o =   6646/    355  [1;36mand =      79[0m  [1;35mlev =   16[0m [1;35m(0.09)[0m  mem = 0.11 MB
+
+correspondence round 32: 355 hypotheses, 2 failed (0 undecided) ['hyp:both:ff:u_dut.n_corr[30]', 'hyp:bothg:ff:u_dut.n_corr[30]']
+==== hyp33
+======== ABC command line "&r /lecout/hyp33.aig; &ps; &fraig -C 1000; &ps; &sat -a -z -v -C 10000; &ps; &w /lecout/hyp33_swept.aig"
+[1;37m/lecout/hyp33[0m : i/o =   6647/    353  [1;36mand =     126[0m  [1;35mlev =   17[0m [1;35m(0.09)[0m  mem = 0.11 MB
+[1;37m/lecout/hyp33[0m : i/o =   6647/    353  [1;36mand =      80[0m  [1;35mlev =   17[0m [1;35m(0.10)[0m  mem = 0.11 MB
+SAT solver statistics:
+CO =      353  AND =       80  Conf = 10000  MinVar =  2000  MinCalls =   200
+Unsat calls      0  (  0.00 %)   Ave conf =      0.0   Time =     0.00 sec (  0.00 %)
+Sat   calls      2  (100.00 %)   Ave conf =      0.0   Time =     0.00 sec (  5.60 %)
+Undef calls      0  (  0.00 %)   Ave conf =      0.0   Time =     0.00 sec (  0.00 %)
+Total time =     0.00 sec
+[1;37m/lecout/hyp33[0m : i/o =   6647/    353  [1;36mand =      80[0m  [1;35mlev =   17[0m [1;35m(0.10)[0m  mem = 0.11 MB
+
+correspondence round 33: 353 hypotheses, 2 failed (0 undecided) ['hyp:both:ff:u_dut.n_corr[31]', 'hyp:bothg:ff:u_dut.n_corr[31]']
+==== hyp34
+======== ABC command line "&r /lecout/hyp34.aig; &ps; &fraig -C 1000; &ps; &sat -a -z -v -C 10000; &ps; &w /lecout/hyp34_swept.aig"
+[1;37m/lecout/hyp34[0m : i/o =   6648/    351  [1;36mand =       0[0m  [1;35mlev =    0[0m [1;35m(0.00)[0m  mem = 0.11 MB
+[1;37m/lecout/hyp34[0m : i/o =   6648/    351  [1;36mand =       0[0m  [1;35mlev =    0[0m [1;35m(0.00)[0m  mem = 0.11 MB
+SAT solver statistics:
+CO =      351  AND =        0  Conf = 10000  MinVar =  2000  MinCalls =   200
+Unsat calls      0  (  0.00 %)   Ave conf =      0.0   Time =     0.00 sec (  0.00 %)
+Sat   calls      0  (  0.00 %)   Ave conf =      0.0   Time =     0.00 sec (  0.00 %)
+Undef calls      0  (  0.00 %)   Ave conf =      0.0   Time =     0.00 sec (  0.00 %)
+Total time =     0.00 sec
+[1;37m/lecout/hyp34[0m : i/o =   6648/    351  [1;36mand =       0[0m  [1;35mlev =    0[0m [1;35m(0.00)[0m  mem = 0.11 MB
+
+correspondence round 34: 351 hypotheses, 0 failed (0 undecided) []
+matched copy closure: 2 matched registers proposed equal to a matched copy of equal trace and next state
+==== hyp35
+======== ABC command line "&r /lecout/hyp35.aig; &ps; &fraig -C 1000; &ps; &sat -a -z -v -C 10000; &ps; &w /lecout/hyp35_swept.aig"
+[1;37m/lecout/hyp35[0m : i/o =   6646/    355  [1;36mand =      14[0m  [1;35mlev =    9[0m [1;35m(0.03)[0m  mem = 0.11 MB
+[1;37m/lecout/hyp35[0m : i/o =   6646/    355  [1;36mand =       0[0m  [1;35mlev =    0[0m [1;35m(0.00)[0m  mem = 0.11 MB
+SAT solver statistics:
+CO =      355  AND =        0  Conf = 10000  MinVar =  2000  MinCalls =   200
+Unsat calls      0  (  0.00 %)   Ave conf =      0.0   Time =     0.00 sec (  0.00 %)
+Sat   calls      0  (  0.00 %)   Ave conf =      0.0   Time =     0.00 sec (  0.00 %)
+Undef calls      0  (  0.00 %)   Ave conf =      0.0   Time =     0.00 sec (  0.00 %)
+Total time =     0.00 sec
+[1;37m/lecout/hyp35[0m : i/o =   6646/    355  [1;36mand =       0[0m  [1;35mlev =    0[0m [1;35m(0.00)[0m  mem = 0.11 MB
+
+correspondence round 35: 355 hypotheses, 0 failed (0 undecided) []
+trace constant closure: 78 registers of constant sequential trace proposed constant
+simulation refinement: 52 hypotheses refuted by concrete witnesses in 35 iterations
+==== hyp36
+======== ABC command line "&r /lecout/hyp36.aig; &ps; &fraig -C 1000; &ps; &sat -a -z -v -C 10000; &ps; &w /lecout/hyp36_swept.aig"
+[1;37m/lecout/hyp36[0m : i/o =   6620/    407  [1;36mand =      99[0m  [1;35mlev =   13[0m [1;35m(0.14)[0m  mem = 0.11 MB
+[1;37m/lecout/hyp36[0m : i/o =   6620/    407  [1;36mand =      55[0m  [1;35mlev =   13[0m [1;35m(0.06)[0m  mem = 0.11 MB
+SAT solver statistics:
+CO =      407  AND =       55  Conf = 10000  MinVar =  2000  MinCalls =   200
+Unsat calls      0  (  0.00 %)   Ave conf =      0.0   Time =     0.00 sec (  0.00 %)
+Sat   calls      2  (100.00 %)   Ave conf =      0.0   Time =     0.00 sec (  3.14 %)
+Undef calls      0  (  0.00 %)   Ave conf =      0.0   Time =     0.00 sec (  0.00 %)
+Total time =     0.00 sec
+[1;37m/lecout/hyp36[0m : i/o =   6620/    407  [1;36mand =      55[0m  [1;35mlev =   13[0m [1;35m(0.06)[0m  mem = 0.11 MB
+
+correspondence round 36: 407 hypotheses, 2 failed (0 undecided) ['hyp:both:ff:u_dut.n_corr[7]', 'hyp:bothg:ff:u_dut.n_corr[7]']
+simulation refinement: 1 hypotheses refuted by concrete witnesses in 6 iterations
+==== hyp37
+======== ABC command line "&r /lecout/hyp37.aig; &ps; &fraig -C 1000; &ps; &sat -a -z -v -C 10000; &ps; &w /lecout/hyp37_swept.aig"
+[1;37m/lecout/hyp37[0m : i/o =   6622/    403  [1;36mand =     103[0m  [1;35mlev =   13[0m [1;35m(0.14)[0m  mem = 0.11 MB
+[1;37m/lecout/hyp37[0m : i/o =   6622/    403  [1;36mand =      58[0m  [1;35mlev =   13[0m [1;35m(0.06)[0m  mem = 0.11 MB
+SAT solver statistics:
+CO =      403  AND =       58  Conf = 10000  MinVar =  2000  MinCalls =   200
+Unsat calls      0  (  0.00 %)   Ave conf =      0.0   Time =     0.00 sec (  0.00 %)
+Sat   calls      2  (100.00 %)   Ave conf =      0.0   Time =     0.00 sec (  5.53 %)
+Undef calls      0  (  0.00 %)   Ave conf =      0.0   Time =     0.00 sec (  0.00 %)
+Total time =     0.00 sec
+[1;37m/lecout/hyp37[0m : i/o =   6622/    403  [1;36mand =      58[0m  [1;35mlev =   13[0m [1;35m(0.06)[0m  mem = 0.11 MB
+
+correspondence round 37: 403 hypotheses, 2 failed (0 undecided) ['hyp:both:ff:u_dut.n_corr[9]', 'hyp:bothg:ff:u_dut.n_corr[9]']
+==== hyp38
+======== ABC command line "&r /lecout/hyp38.aig; &ps; &fraig -C 1000; &ps; &sat -a -z -v -C 10000; &ps; &w /lecout/hyp38_swept.aig"
+[1;37m/lecout/hyp38[0m : i/o =   6623/    401  [1;36mand =     107[0m  [1;35mlev =   13[0m [1;35m(0.14)[0m  mem = 0.11 MB
+[1;37m/lecout/hyp38[0m : i/o =   6623/    401  [1;36mand =      59[0m  [1;35mlev =   13[0m [1;35m(0.06)[0m  mem = 0.11 MB
+SAT solver statistics:
+CO =      401  AND =       59  Conf = 10000  MinVar =  2000  MinCalls =   200
+Unsat calls      0  (  0.00 %)   Ave conf =      0.0   Time =     0.00 sec (  0.00 %)
+Sat   calls      2  (100.00 %)   Ave conf =      0.0   Time =     0.00 sec (  4.54 %)
+Undef calls      0  (  0.00 %)   Ave conf =      0.0   Time =     0.00 sec (  0.00 %)
+Total time =     0.00 sec
+[1;37m/lecout/hyp38[0m : i/o =   6623/    401  [1;36mand =      59[0m  [1;35mlev =   13[0m [1;35m(0.06)[0m  mem = 0.11 MB
+
+correspondence round 38: 401 hypotheses, 2 failed (0 undecided) ['hyp:both:ff:u_dut.n_corr[10]', 'hyp:bothg:ff:u_dut.n_corr[10]']
+==== hyp39
+======== ABC command line "&r /lecout/hyp39.aig; &ps; &fraig -C 1000; &ps; &sat -a -z -v -C 10000; &ps; &w /lecout/hyp39_swept.aig"
+[1;37m/lecout/hyp39[0m : i/o =   6624/    399  [1;36mand =     107[0m  [1;35mlev =   14[0m [1;35m(0.14)[0m  mem = 0.11 MB
+[1;37m/lecout/hyp39[0m : i/o =   6624/    399  [1;36mand =      60[0m  [1;35mlev =   14[0m [1;35m(0.07)[0m  mem = 0.11 MB
+SAT solver statistics:
+CO =      399  AND =       60  Conf = 10000  MinVar =  2000  MinCalls =   200
+Unsat calls      0  (  0.00 %)   Ave conf =      0.0   Time =     0.00 sec (  0.00 %)
+Sat   calls      2  (100.00 %)   Ave conf =      0.0   Time =     0.00 sec (  5.08 %)
+Undef calls      0  (  0.00 %)   Ave conf =      0.0   Time =     0.00 sec (  0.00 %)
+Total time =     0.00 sec
+[1;37m/lecout/hyp39[0m : i/o =   6624/    399  [1;36mand =      60[0m  [1;35mlev =   14[0m [1;35m(0.07)[0m  mem = 0.11 MB
+
+correspondence round 39: 399 hypotheses, 2 failed (0 undecided) ['hyp:both:ff:u_dut.n_corr[11]', 'hyp:bothg:ff:u_dut.n_corr[11]']
+==== hyp40
+======== ABC command line "&r /lecout/hyp40.aig; &ps; &fraig -C 1000; &ps; &sat -a -z -v -C 10000; &ps; &w /lecout/hyp40_swept.aig"
+[1;37m/lecout/hyp40[0m : i/o =   6625/    397  [1;36mand =     111[0m  [1;35mlev =   14[0m [1;35m(0.14)[0m  mem = 0.11 MB
+[1;37m/lecout/hyp40[0m : i/o =   6625/    397  [1;36mand =      61[0m  [1;35mlev =   13[0m [1;35m(0.07)[0m  mem = 0.11 MB
+SAT solver statistics:
+CO =      397  AND =       61  Conf = 10000  MinVar =  2000  MinCalls =   200
+Unsat calls      0  (  0.00 %)   Ave conf =      0.0   Time =     0.00 sec (  0.00 %)
+Sat   calls      2  (100.00 %)   Ave conf =      0.0   Time =     0.00 sec (  5.99 %)
+Undef calls      0  (  0.00 %)   Ave conf =      0.0   Time =     0.00 sec (  0.00 %)
+Total time =     0.00 sec
+[1;37m/lecout/hyp40[0m : i/o =   6625/    397  [1;36mand =      61[0m  [1;35mlev =   13[0m [1;35m(0.07)[0m  mem = 0.11 MB
+
+correspondence round 40: 397 hypotheses, 2 failed (0 undecided) ['hyp:both:ff:u_dut.n_corr[12]', 'hyp:bothg:ff:u_dut.n_corr[12]']
+==== hyp41
+======== ABC command line "&r /lecout/hyp41.aig; &ps; &fraig -C 1000; &ps; &sat -a -z -v -C 10000; &ps; &w /lecout/hyp41_swept.aig"
+[1;37m/lecout/hyp41[0m : i/o =   6626/    395  [1;36mand =     111[0m  [1;35mlev =   14[0m [1;35m(0.14)[0m  mem = 0.11 MB
+[1;37m/lecout/hyp41[0m : i/o =   6626/    395  [1;36mand =      62[0m  [1;35mlev =   14[0m [1;35m(0.07)[0m  mem = 0.11 MB
+SAT solver statistics:
+CO =      395  AND =       62  Conf = 10000  MinVar =  2000  MinCalls =   200
+Unsat calls      0  (  0.00 %)   Ave conf =      0.0   Time =     0.00 sec (  0.00 %)
+Sat   calls      2  (100.00 %)   Ave conf =      0.0   Time =     0.00 sec (  6.23 %)
+Undef calls      0  (  0.00 %)   Ave conf =      0.0   Time =     0.00 sec (  0.00 %)
+Total time =     0.00 sec
+[1;37m/lecout/hyp41[0m : i/o =   6626/    395  [1;36mand =      62[0m  [1;35mlev =   14[0m [1;35m(0.07)[0m  mem = 0.11 MB
+
+correspondence round 41: 395 hypotheses, 2 failed (0 undecided) ['hyp:both:ff:u_dut.n_corr[13]', 'hyp:bothg:ff:u_dut.n_corr[13]']
+==== hyp42
+======== ABC command line "&r /lecout/hyp42.aig; &ps; &fraig -C 1000; &ps; &sat -a -z -v -C 10000; &ps; &w /lecout/hyp42_swept.aig"
+[1;37m/lecout/hyp42[0m : i/o =   6627/    393  [1;36mand =     115[0m  [1;35mlev =   14[0m [1;35m(0.15)[0m  mem = 0.11 MB
+[1;37m/lecout/hyp42[0m : i/o =   6627/    393  [1;36mand =      63[0m  [1;35mlev =   14[0m [1;35m(0.07)[0m  mem = 0.11 MB
+SAT solver statistics:
+CO =      393  AND =       63  Conf = 10000  MinVar =  2000  MinCalls =   200
+Unsat calls      0  (  0.00 %)   Ave conf =      0.0   Time =     0.00 sec (  0.00 %)
+Sat   calls      2  (100.00 %)   Ave conf =      0.0   Time =     0.00 sec (  6.14 %)
+Undef calls      0  (  0.00 %)   Ave conf =      0.0   Time =     0.00 sec (  0.00 %)
+Total time =     0.00 sec
+[1;37m/lecout/hyp42[0m : i/o =   6627/    393  [1;36mand =      63[0m  [1;35mlev =   14[0m [1;35m(0.07)[0m  mem = 0.11 MB
+
+correspondence round 42: 393 hypotheses, 2 failed (0 undecided) ['hyp:both:ff:u_dut.n_corr[14]', 'hyp:bothg:ff:u_dut.n_corr[14]']
+==== hyp43
+======== ABC command line "&r /lecout/hyp43.aig; &ps; &fraig -C 1000; &ps; &sat -a -z -v -C 10000; &ps; &w /lecout/hyp43_swept.aig"
+[1;37m/lecout/hyp43[0m : i/o =   6628/    391  [1;36mand =     115[0m  [1;35mlev =   15[0m [1;35m(0.15)[0m  mem = 0.11 MB
+[1;37m/lecout/hyp43[0m : i/o =   6628/    391  [1;36mand =      64[0m  [1;35mlev =   15[0m [1;35m(0.08)[0m  mem = 0.11 MB
+SAT solver statistics:
+CO =      391  AND =       64  Conf = 10000  MinVar =  2000  MinCalls =   200
+Unsat calls      0  (  0.00 %)   Ave conf =      0.0   Time =     0.00 sec (  0.00 %)
+Sat   calls      2  (100.00 %)   Ave conf =      0.0   Time =     0.00 sec (  5.34 %)
+Undef calls      0  (  0.00 %)   Ave conf =      0.0   Time =     0.00 sec (  0.00 %)
+Total time =     0.00 sec
+[1;37m/lecout/hyp43[0m : i/o =   6628/    391  [1;36mand =      64[0m  [1;35mlev =   15[0m [1;35m(0.08)[0m  mem = 0.11 MB
+
+correspondence round 43: 391 hypotheses, 2 failed (0 undecided) ['hyp:both:ff:u_dut.n_corr[15]', 'hyp:bothg:ff:u_dut.n_corr[15]']
+==== hyp44
+======== ABC command line "&r /lecout/hyp44.aig; &ps; &fraig -C 1000; &ps; &sat -a -z -v -C 10000; &ps; &w /lecout/hyp44_swept.aig"
+[1;37m/lecout/hyp44[0m : i/o =   6629/    389  [1;36mand =     119[0m  [1;35mlev =   15[0m [1;35m(0.15)[0m  mem = 0.11 MB
+[1;37m/lecout/hyp44[0m : i/o =   6629/    389  [1;36mand =      65[0m  [1;35mlev =   13[0m [1;35m(0.07)[0m  mem = 0.11 MB
+SAT solver statistics:
+CO =      389  AND =       65  Conf = 10000  MinVar =  2000  MinCalls =   200
+Unsat calls      0  (  0.00 %)   Ave conf =      0.0   Time =     0.00 sec (  0.00 %)
+Sat   calls      2  (100.00 %)   Ave conf =      0.0   Time =     0.00 sec (  5.70 %)
+Undef calls      0  (  0.00 %)   Ave conf =      0.0   Time =     0.00 sec (  0.00 %)
+Total time =     0.00 sec
+[1;37m/lecout/hyp44[0m : i/o =   6629/    389  [1;36mand =      65[0m  [1;35mlev =   13[0m [1;35m(0.07)[0m  mem = 0.11 MB
+
+correspondence round 44: 389 hypotheses, 2 failed (0 undecided) ['hyp:both:ff:u_dut.n_corr[16]', 'hyp:bothg:ff:u_dut.n_corr[16]']
+==== hyp45
+======== ABC command line "&r /lecout/hyp45.aig; &ps; &fraig -C 1000; &ps; &sat -a -z -v -C 10000; &ps; &w /lecout/hyp45_swept.aig"
+[1;37m/lecout/hyp45[0m : i/o =   6630/    387  [1;36mand =     119[0m  [1;35mlev =   14[0m [1;35m(0.15)[0m  mem = 0.11 MB
+[1;37m/lecout/hyp45[0m : i/o =   6630/    387  [1;36mand =      66[0m  [1;35mlev =   14[0m [1;35m(0.07)[0m  mem = 0.11 MB
+SAT solver statistics:
+CO =      387  AND =       66  Conf = 10000  MinVar =  2000  MinCalls =   200
+Unsat calls      0  (  0.00 %)   Ave conf =      0.0   Time =     0.00 sec (  0.00 %)
+Sat   calls      2  (100.00 %)   Ave conf =      0.0   Time =     0.00 sec (  5.79 %)
+Undef calls      0  (  0.00 %)   Ave conf =      0.0   Time =     0.00 sec (  0.00 %)
+Total time =     0.00 sec
+[1;37m/lecout/hyp45[0m : i/o =   6630/    387  [1;36mand =      66[0m  [1;35mlev =   14[0m [1;35m(0.07)[0m  mem = 0.11 MB
+
+correspondence round 45: 387 hypotheses, 2 failed (0 undecided) ['hyp:both:ff:u_dut.n_corr[17]', 'hyp:bothg:ff:u_dut.n_corr[17]']
+==== hyp46
+======== ABC command line "&r /lecout/hyp46.aig; &ps; &fraig -C 1000; &ps; &sat -a -z -v -C 10000; &ps; &w /lecout/hyp46_swept.aig"
+[1;37m/lecout/hyp46[0m : i/o =   6631/    385  [1;36mand =     123[0m  [1;35mlev =   15[0m [1;35m(0.15)[0m  mem = 0.11 MB
+[1;37m/lecout/hyp46[0m : i/o =   6631/    385  [1;36mand =      67[0m  [1;35mlev =   14[0m [1;35m(0.07)[0m  mem = 0.11 MB
+SAT solver statistics:
+CO =      385  AND =       67  Conf = 10000  MinVar =  2000  MinCalls =   200
+Unsat calls      0  (  0.00 %)   Ave conf =      0.0   Time =     0.00 sec (  0.00 %)
+Sat   calls      2  (100.00 %)   Ave conf =      0.0   Time =     0.00 sec (  4.82 %)
+Undef calls      0  (  0.00 %)   Ave conf =      0.0   Time =     0.00 sec (  0.00 %)
+Total time =     0.00 sec
+[1;37m/lecout/hyp46[0m : i/o =   6631/    385  [1;36mand =      67[0m  [1;35mlev =   14[0m [1;35m(0.07)[0m  mem = 0.11 MB
+
+correspondence round 46: 385 hypotheses, 2 failed (0 undecided) ['hyp:both:ff:u_dut.n_corr[18]', 'hyp:bothg:ff:u_dut.n_corr[18]']
+==== hyp47
+======== ABC command line "&r /lecout/hyp47.aig; &ps; &fraig -C 1000; &ps; &sat -a -z -v -C 10000; &ps; &w /lecout/hyp47_swept.aig"
+[1;37m/lecout/hyp47[0m : i/o =   6632/    383  [1;36mand =     123[0m  [1;35mlev =   15[0m [1;35m(0.15)[0m  mem = 0.11 MB
+[1;37m/lecout/hyp47[0m : i/o =   6632/    383  [1;36mand =      68[0m  [1;35mlev =   15[0m [1;35m(0.08)[0m  mem = 0.11 MB
+SAT solver statistics:
+CO =      383  AND =       68  Conf = 10000  MinVar =  2000  MinCalls =   200
+Unsat calls      0  (  0.00 %)   Ave conf =      0.0   Time =     0.00 sec (  0.00 %)
+Sat   calls      2  (100.00 %)   Ave conf =      0.0   Time =     0.00 sec (  5.26 %)
+Undef calls      0  (  0.00 %)   Ave conf =      0.0   Time =     0.00 sec (  0.00 %)
+Total time =     0.00 sec
+[1;37m/lecout/hyp47[0m : i/o =   6632/    383  [1;36mand =      68[0m  [1;35mlev =   15[0m [1;35m(0.08)[0m  mem = 0.11 MB
+
+correspondence round 47: 383 hypotheses, 2 failed (0 undecided) ['hyp:both:ff:u_dut.n_corr[19]', 'hyp:bothg:ff:u_dut.n_corr[19]']
+==== hyp48
+======== ABC command line "&r /lecout/hyp48.aig; &ps; &fraig -C 1000; &ps; &sat -a -z -v -C 10000; &ps; &w /lecout/hyp48_swept.aig"
+[1;37m/lecout/hyp48[0m : i/o =   6633/    381  [1;36mand =     127[0m  [1;35mlev =   16[0m [1;35m(0.16)[0m  mem = 0.11 MB
+[1;37m/lecout/hyp48[0m : i/o =   6633/    381  [1;36mand =      69[0m  [1;35mlev =   14[0m [1;35m(0.07)[0m  mem = 0.11 MB
+SAT solver statistics:
+CO =      381  AND =       69  Conf = 10000  MinVar =  2000  MinCalls =   200
+Unsat calls      0  (  0.00 %)   Ave conf =      0.0   Time =     0.00 sec (  0.00 %)
+Sat   calls      2  (100.00 %)   Ave conf =      0.0   Time =     0.00 sec (  4.98 %)
+Undef calls      0  (  0.00 %)   Ave conf =      0.0   Time =     0.00 sec (  0.00 %)
+Total time =     0.00 sec
+[1;37m/lecout/hyp48[0m : i/o =   6633/    381  [1;36mand =      69[0m  [1;35mlev =   14[0m [1;35m(0.07)[0m  mem = 0.11 MB
+
+correspondence round 48: 381 hypotheses, 2 failed (0 undecided) ['hyp:both:ff:u_dut.n_corr[20]', 'hyp:bothg:ff:u_dut.n_corr[20]']
+==== hyp49
+======== ABC command line "&r /lecout/hyp49.aig; &ps; &fraig -C 1000; &ps; &sat -a -z -v -C 10000; &ps; &w /lecout/hyp49_swept.aig"
+[1;37m/lecout/hyp49[0m : i/o =   6634/    379  [1;36mand =     127[0m  [1;35mlev =   15[0m [1;35m(0.16)[0m  mem = 0.11 MB
+[1;37m/lecout/hyp49[0m : i/o =   6634/    379  [1;36mand =      70[0m  [1;35mlev =   15[0m [1;35m(0.08)[0m  mem = 0.11 MB
+SAT solver statistics:
+CO =      379  AND =       70  Conf = 10000  MinVar =  2000  MinCalls =   200
+Unsat calls      0  (  0.00 %)   Ave conf =      0.0   Time =     0.00 sec (  0.00 %)
+Sat   calls      2  (100.00 %)   Ave conf =      0.0   Time =     0.00 sec (  5.86 %)
+Undef calls      0  (  0.00 %)   Ave conf =      0.0   Time =     0.00 sec (  0.00 %)
+Total time =     0.00 sec
+[1;37m/lecout/hyp49[0m : i/o =   6634/    379  [1;36mand =      70[0m  [1;35mlev =   15[0m [1;35m(0.08)[0m  mem = 0.11 MB
+
+correspondence round 49: 379 hypotheses, 2 failed (0 undecided) ['hyp:both:ff:u_dut.n_corr[21]', 'hyp:bothg:ff:u_dut.n_corr[21]']
+==== hyp50
+======== ABC command line "&r /lecout/hyp50.aig; &ps; &fraig -C 1000; &ps; &sat -a -z -v -C 10000; &ps; &w /lecout/hyp50_swept.aig"
+[1;37m/lecout/hyp50[0m : i/o =   6635/    377  [1;36mand =     131[0m  [1;35mlev =   16[0m [1;35m(0.16)[0m  mem = 0.11 MB
+[1;37m/lecout/hyp50[0m : i/o =   6635/    377  [1;36mand =      71[0m  [1;35mlev =   15[0m [1;35m(0.08)[0m  mem = 0.11 MB
+SAT solver statistics:
+CO =      377  AND =       71  Conf = 10000  MinVar =  2000  MinCalls =   200
+Unsat calls      0  (  0.00 %)   Ave conf =      0.0   Time =     0.00 sec (  0.00 %)
+Sat   calls      2  (100.00 %)   Ave conf =      0.0   Time =     0.00 sec (  5.53 %)
+Undef calls      0  (  0.00 %)   Ave conf =      0.0   Time =     0.00 sec (  0.00 %)
+Total time =     0.00 sec
+[1;37m/lecout/hyp50[0m : i/o =   6635/    377  [1;36mand =      71[0m  [1;35mlev =   15[0m [1;35m(0.08)[0m  mem = 0.11 MB
+
+correspondence round 50: 377 hypotheses, 2 failed (0 undecided) ['hyp:both:ff:u_dut.n_corr[22]', 'hyp:bothg:ff:u_dut.n_corr[22]']
+==== hyp51
+======== ABC command line "&r /lecout/hyp51.aig; &ps; &fraig -C 1000; &ps; &sat -a -z -v -C 10000; &ps; &w /lecout/hyp51_swept.aig"
+[1;37m/lecout/hyp51[0m : i/o =   6636/    375  [1;36mand =     131[0m  [1;35mlev =   16[0m [1;35m(0.16)[0m  mem = 0.11 MB
+[1;37m/lecout/hyp51[0m : i/o =   6636/    375  [1;36mand =      72[0m  [1;35mlev =   16[0m [1;35m(0.09)[0m  mem = 0.11 MB
+SAT solver statistics:
+CO =      375  AND =       72  Conf = 10000  MinVar =  2000  MinCalls =   200
+Unsat calls      0  (  0.00 %)   Ave conf =      0.0   Time =     0.00 sec (  0.00 %)
+Sat   calls      2  (100.00 %)   Ave conf =      0.0   Time =     0.00 sec (  5.81 %)
+Undef calls      0  (  0.00 %)   Ave conf =      0.0   Time =     0.00 sec (  0.00 %)
+Total time =     0.00 sec
+[1;37m/lecout/hyp51[0m : i/o =   6636/    375  [1;36mand =      72[0m  [1;35mlev =   16[0m [1;35m(0.09)[0m  mem = 0.11 MB
+
+correspondence round 51: 375 hypotheses, 2 failed (0 undecided) ['hyp:both:ff:u_dut.n_corr[23]', 'hyp:bothg:ff:u_dut.n_corr[23]']
+==== hyp52
+======== ABC command line "&r /lecout/hyp52.aig; &ps; &fraig -C 1000; &ps; &sat -a -z -v -C 10000; &ps; &w /lecout/hyp52_swept.aig"
+[1;37m/lecout/hyp52[0m : i/o =   6637/    373  [1;36mand =     135[0m  [1;35mlev =   15[0m [1;35m(0.16)[0m  mem = 0.11 MB
+[1;37m/lecout/hyp52[0m : i/o =   6637/    373  [1;36mand =      73[0m  [1;35mlev =   14[0m [1;35m(0.08)[0m  mem = 0.11 MB
+SAT solver statistics:
+CO =      373  AND =       73  Conf = 10000  MinVar =  2000  MinCalls =   200
+Unsat calls      0  (  0.00 %)   Ave conf =      0.0   Time =     0.00 sec (  0.00 %)
+Sat   calls      2  (100.00 %)   Ave conf =      0.0   Time =     0.00 sec (  5.92 %)
+Undef calls      0  (  0.00 %)   Ave conf =      0.0   Time =     0.00 sec (  0.00 %)
+Total time =     0.00 sec
+[1;37m/lecout/hyp52[0m : i/o =   6637/    373  [1;36mand =      73[0m  [1;35mlev =   14[0m [1;35m(0.08)[0m  mem = 0.11 MB
+
+correspondence round 52: 373 hypotheses, 2 failed (0 undecided) ['hyp:both:ff:u_dut.n_corr[24]', 'hyp:bothg:ff:u_dut.n_corr[24]']
+==== hyp53
+======== ABC command line "&r /lecout/hyp53.aig; &ps; &fraig -C 1000; &ps; &sat -a -z -v -C 10000; &ps; &w /lecout/hyp53_swept.aig"
+[1;37m/lecout/hyp53[0m : i/o =   6638/    371  [1;36mand =     135[0m  [1;35mlev =   15[0m [1;35m(0.16)[0m  mem = 0.11 MB
+[1;37m/lecout/hyp53[0m : i/o =   6638/    371  [1;36mand =      74[0m  [1;35mlev =   15[0m [1;35m(0.08)[0m  mem = 0.11 MB
+SAT solver statistics:
+CO =      371  AND =       74  Conf = 10000  MinVar =  2000  MinCalls =   200
+Unsat calls      0  (  0.00 %)   Ave conf =      0.0   Time =     0.00 sec (  0.00 %)
+Sat   calls      2  (100.00 %)   Ave conf =      0.0   Time =     0.00 sec (  5.07 %)
+Undef calls      0  (  0.00 %)   Ave conf =      0.0   Time =     0.00 sec (  0.00 %)
+Total time =     0.00 sec
+[1;37m/lecout/hyp53[0m : i/o =   6638/    371  [1;36mand =      74[0m  [1;35mlev =   15[0m [1;35m(0.08)[0m  mem = 0.11 MB
+
+correspondence round 53: 371 hypotheses, 2 failed (0 undecided) ['hyp:both:ff:u_dut.n_corr[25]', 'hyp:bothg:ff:u_dut.n_corr[25]']
+==== hyp54
+======== ABC command line "&r /lecout/hyp54.aig; &ps; &fraig -C 1000; &ps; &sat -a -z -v -C 10000; &ps; &w /lecout/hyp54_swept.aig"
+[1;37m/lecout/hyp54[0m : i/o =   6639/    369  [1;36mand =     138[0m  [1;35mlev =   16[0m [1;35m(0.17)[0m  mem = 0.11 MB
+[1;37m/lecout/hyp54[0m : i/o =   6639/    369  [1;36mand =      75[0m  [1;35mlev =   15[0m [1;35m(0.08)[0m  mem = 0.11 MB
+SAT solver statistics:
+CO =      369  AND =       75  Conf = 10000  MinVar =  2000  MinCalls =   200
+Unsat calls      0  (  0.00 %)   Ave conf =      0.0   Time =     0.00 sec (  0.00 %)
+Sat   calls      2  (100.00 %)   Ave conf =      0.0   Time =     0.00 sec (  5.40 %)
+Undef calls      0  (  0.00 %)   Ave conf =      0.0   Time =     0.00 sec (  0.00 %)
+Total time =     0.00 sec
+[1;37m/lecout/hyp54[0m : i/o =   6639/    369  [1;36mand =      75[0m  [1;35mlev =   15[0m [1;35m(0.08)[0m  mem = 0.11 MB
+
+correspondence round 54: 369 hypotheses, 2 failed (0 undecided) ['hyp:both:ff:u_dut.n_corr[26]', 'hyp:bothg:ff:u_dut.n_corr[26]']
+==== hyp55
+======== ABC command line "&r /lecout/hyp55.aig; &ps; &fraig -C 1000; &ps; &sat -a -z -v -C 10000; &ps; &w /lecout/hyp55_swept.aig"
+[1;37m/lecout/hyp55[0m : i/o =   6640/    367  [1;36mand =     138[0m  [1;35mlev =   16[0m [1;35m(0.16)[0m  mem = 0.11 MB
+[1;37m/lecout/hyp55[0m : i/o =   6640/    367  [1;36mand =      76[0m  [1;35mlev =   16[0m [1;35m(0.09)[0m  mem = 0.11 MB
+SAT solver statistics:
+CO =      367  AND =       76  Conf = 10000  MinVar =  2000  MinCalls =   200
+Unsat calls      0  (  0.00 %)   Ave conf =      0.0   Time =     0.00 sec (  0.00 %)
+Sat   calls      2  (100.00 %)   Ave conf =      0.0   Time =     0.00 sec (  5.03 %)
+Undef calls      0  (  0.00 %)   Ave conf =      0.0   Time =     0.00 sec (  0.00 %)
+Total time =     0.00 sec
+[1;37m/lecout/hyp55[0m : i/o =   6640/    367  [1;36mand =      76[0m  [1;35mlev =   16[0m [1;35m(0.09)[0m  mem = 0.11 MB
+
+correspondence round 55: 367 hypotheses, 2 failed (0 undecided) ['hyp:both:ff:u_dut.n_corr[27]', 'hyp:bothg:ff:u_dut.n_corr[27]']
+==== hyp56
+======== ABC command line "&r /lecout/hyp56.aig; &ps; &fraig -C 1000; &ps; &sat -a -z -v -C 10000; &ps; &w /lecout/hyp56_swept.aig"
+[1;37m/lecout/hyp56[0m : i/o =   6641/    365  [1;36mand =     142[0m  [1;35mlev =   16[0m [1;35m(0.17)[0m  mem = 0.11 MB
+[1;37m/lecout/hyp56[0m : i/o =   6641/    365  [1;36mand =      77[0m  [1;35mlev =   15[0m [1;35m(0.08)[0m  mem = 0.11 MB
+SAT solver statistics:
+CO =      365  AND =       77  Conf = 10000  MinVar =  2000  MinCalls =   200
+Unsat calls      0  (  0.00 %)   Ave conf =      0.0   Time =     0.00 sec (  0.00 %)
+Sat   calls      2  (100.00 %)   Ave conf =      0.0   Time =     0.00 sec (  5.60 %)
+Undef calls      0  (  0.00 %)   Ave conf =      0.0   Time =     0.00 sec (  0.00 %)
+Total time =     0.00 sec
+[1;37m/lecout/hyp56[0m : i/o =   6641/    365  [1;36mand =      77[0m  [1;35mlev =   15[0m [1;35m(0.08)[0m  mem = 0.11 MB
+
+correspondence round 56: 365 hypotheses, 2 failed (0 undecided) ['hyp:both:ff:u_dut.n_corr[28]', 'hyp:bothg:ff:u_dut.n_corr[28]']
+==== hyp57
+======== ABC command line "&r /lecout/hyp57.aig; &ps; &fraig -C 1000; &ps; &sat -a -z -v -C 10000; &ps; &w /lecout/hyp57_swept.aig"
+[1;37m/lecout/hyp57[0m : i/o =   6642/    363  [1;36mand =     142[0m  [1;35mlev =   16[0m [1;35m(0.17)[0m  mem = 0.11 MB
+[1;37m/lecout/hyp57[0m : i/o =   6642/    363  [1;36mand =      78[0m  [1;35mlev =   16[0m [1;35m(0.09)[0m  mem = 0.11 MB
+SAT solver statistics:
+CO =      363  AND =       78  Conf = 10000  MinVar =  2000  MinCalls =   200
+Unsat calls      0  (  0.00 %)   Ave conf =      0.0   Time =     0.00 sec (  0.00 %)
+Sat   calls      2  (100.00 %)   Ave conf =      0.0   Time =     0.00 sec (  5.81 %)
+Undef calls      0  (  0.00 %)   Ave conf =      0.0   Time =     0.00 sec (  0.00 %)
+Total time =     0.00 sec
+[1;37m/lecout/hyp57[0m : i/o =   6642/    363  [1;36mand =      78[0m  [1;35mlev =   16[0m [1;35m(0.09)[0m  mem = 0.11 MB
+
+correspondence round 57: 363 hypotheses, 2 failed (0 undecided) ['hyp:both:ff:u_dut.n_corr[29]', 'hyp:bothg:ff:u_dut.n_corr[29]']
+==== hyp58
+======== ABC command line "&r /lecout/hyp58.aig; &ps; &fraig -C 1000; &ps; &sat -a -z -v -C 10000; &ps; &w /lecout/hyp58_swept.aig"
+[1;37m/lecout/hyp58[0m : i/o =   6643/    361  [1;36mand =     146[0m  [1;35mlev =   16[0m [1;35m(0.17)[0m  mem = 0.11 MB
+[1;37m/lecout/hyp58[0m : i/o =   6643/    361  [1;36mand =      79[0m  [1;35mlev =   16[0m [1;35m(0.09)[0m  mem = 0.11 MB
+SAT solver statistics:
+CO =      361  AND =       79  Conf = 10000  MinVar =  2000  MinCalls =   200
+Unsat calls      0  (  0.00 %)   Ave conf =      0.0   Time =     0.00 sec (  0.00 %)
+Sat   calls      2  (100.00 %)   Ave conf =      0.0   Time =     0.00 sec (  5.47 %)
+Undef calls      0  (  0.00 %)   Ave conf =      0.0   Time =     0.00 sec (  0.00 %)
+Total time =     0.00 sec
+[1;37m/lecout/hyp58[0m : i/o =   6643/    361  [1;36mand =      79[0m  [1;35mlev =   16[0m [1;35m(0.09)[0m  mem = 0.11 MB
+
+correspondence round 58: 361 hypotheses, 2 failed (0 undecided) ['hyp:both:ff:u_dut.n_corr[30]', 'hyp:bothg:ff:u_dut.n_corr[30]']
+==== hyp59
+======== ABC command line "&r /lecout/hyp59.aig; &ps; &fraig -C 1000; &ps; &sat -a -z -v -C 10000; &ps; &w /lecout/hyp59_swept.aig"
+[1;37m/lecout/hyp59[0m : i/o =   6644/    359  [1;36mand =     146[0m  [1;35mlev =   17[0m [1;35m(0.17)[0m  mem = 0.11 MB
+[1;37m/lecout/hyp59[0m : i/o =   6644/    359  [1;36mand =      80[0m  [1;35mlev =   17[0m [1;35m(0.09)[0m  mem = 0.11 MB
+SAT solver statistics:
+CO =      359  AND =       80  Conf = 10000  MinVar =  2000  MinCalls =   200
+Unsat calls      0  (  0.00 %)   Ave conf =      0.0   Time =     0.00 sec (  0.00 %)
+Sat   calls      2  (100.00 %)   Ave conf =      0.0   Time =     0.00 sec (  5.32 %)
+Undef calls      0  (  0.00 %)   Ave conf =      0.0   Time =     0.00 sec (  0.00 %)
+Total time =     0.00 sec
+[1;37m/lecout/hyp59[0m : i/o =   6644/    359  [1;36mand =      80[0m  [1;35mlev =   17[0m [1;35m(0.09)[0m  mem = 0.11 MB
+
+correspondence round 59: 359 hypotheses, 2 failed (0 undecided) ['hyp:both:ff:u_dut.n_corr[31]', 'hyp:bothg:ff:u_dut.n_corr[31]']
+==== hyp60
+======== ABC command line "&r /lecout/hyp60.aig; &ps; &fraig -C 1000; &ps; &sat -a -z -v -C 10000; &ps; &w /lecout/hyp60_swept.aig"
+[1;37m/lecout/hyp60[0m : i/o =   6645/    357  [1;36mand =      50[0m  [1;35mlev =   11[0m [1;35m(0.08)[0m  mem = 0.11 MB
+[1;37m/lecout/hyp60[0m : i/o =   6645/    357  [1;36mand =       0[0m  [1;35mlev =    0[0m [1;35m(0.00)[0m  mem = 0.11 MB
+SAT solver statistics:
+CO =      357  AND =        0  Conf = 10000  MinVar =  2000  MinCalls =   200
+Unsat calls      0  (  0.00 %)   Ave conf =      0.0   Time =     0.00 sec (  0.00 %)
+Sat   calls      0  (  0.00 %)   Ave conf =      0.0   Time =     0.00 sec (  0.00 %)
+Undef calls      0  (  0.00 %)   Ave conf =      0.0   Time =     0.00 sec (  0.00 %)
+Total time =     0.00 sec
+[1;37m/lecout/hyp60[0m : i/o =   6645/    357  [1;36mand =       0[0m  [1;35mlev =    0[0m [1;35m(0.00)[0m  mem = 0.11 MB
+
+correspondence round 60: 357 hypotheses, 0 failed (0 undecided) []
+==== miter
+======== ABC command line "&r /lecout/miter.aig; &ps; &fraig -C 1000; &ps; &sat -a -z -v -C 10000; &ps; &w /lecout/miter_swept.aig"
+[1;37m/lecout/miter[0m : i/o =   6645/   4217  [1;36mand =  598244[0m  [1;35mlev =   76[0m [1;35m(11.09)[0m  mem = 7.01 MB
+[1;37m/lecout/miter[0m : i/o =   6645/   4217  [1;36mand =  195069[0m  [1;35mlev =   77[0m [1;35m(2.44)[0m  mem = 2.40 MB
+SAT solver statistics:
+CO =     4217  AND =   195069  Conf = 10000  MinVar =  2000  MinCalls =   200
+Unsat calls    179  ( 99.44 %)   Ave conf =   1425.3   Time =     1.82 sec ( 84.92 %)
+Sat   calls      0  (  0.00 %)   Ave conf =      0.0   Time =     0.00 sec (  0.00 %)
+Undef calls      1  (  0.56 %)   Ave conf =  10002.0   Time =     0.28 sec ( 13.09 %)
+Total time =     2.14 sec
+[1;37m/lecout/miter[0m : i/o =   6645/   4217  [1;36mand =    2288[0m  [1;35mlev =   22[0m [1;35m(0.01)[0m  mem = 0.19 MB
+
+==== miter single cones 2544..2544 (&cec -n -m -C 10000)
+======== ABC command line "source /lecout/miter_cones_2544_2544_n1_C10000-n-m.abc"
+Assuming the current network is a single-output miter.
+UNSAT =      0.  SAT =      0.   UNDEC =      1.  Trivial =      0.  Time =     0.04 sec
+
+==== miter single cones 2544..2544 (&cec -m -C 100000)
+======== ABC command line "source /lecout/miter_cones_2544_2544_n1_C100000-m.abc"
+Assuming the current network is a single-output miter.
+Networks are equivalent.  Time =     0.06 sec
