@@ -91441,3 +91441,4 @@ intel3: ok
 - 2026-12-26 11:40 PST FLEET epyc8 disk 11:40 PST: 99% used, 94 GB free (posted on change only: bucket or >=15 GB step; last 111 GB): below 200 GB (advisory only: disk is not an admission limit, owner 12-13; nothing is stopped by this line)
 - 2026-12-26 11:40 PST FLEET epyc14 scratch2 free 76 GB (< 150): fleet floor alarm
 - 2026-12-26 11:40 PST DIED [QC-SIGN-A] ot-run oth-ubuntu-3385255-1798311693 on outgoing-giraffe: rc=1 after 2314 s, ended 19:40:05, log none, cmd: --hosts epyc8 --strict-host --dir /srv/opentallas-scratch2/claude/QC-SIGN-A/sc1/run2_so --mem 72 --threads 8 -- env OT_AUTO_EXPORT=0 python3 | class=NO-LOG cause=rc 1 after 2314 s: no log at none (the job named no log; stdout/stderr were not files)
+- 2026-12-26 11:40 PST URGENT workstation / (md0p1) below 8 GB free: 5 GB at 19:40Z
