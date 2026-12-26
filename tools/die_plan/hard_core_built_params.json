@@ -249,7 +249,8 @@
    "source": "signed kit config.mk VERILOG_TOP_PARAMS, intel2:/srv/opentallas-scratch2/claude/kv-plan-2/coreB/e0e/config.mk (signoff verdict SIGNED, 6 signed kit(s) agree, harvested 2026-11-15, AGIdock + fleet)",
    "records": [
     "4c5d7539c8eaef532d82d04afd0ec37a2b482cf2a669a4f6aba3eda9faac29b3",
-    "77bf22569002fa5bcccceb030dafd6e65f53840b0eda3065e386ed66601a7914"
+    "77bf22569002fa5bcccceb030dafd6e65f53840b0eda3065e386ed66601a7914",
+    "32a775dc20c73fc4d7e98c2f800a2a09019c7fc24fbda9942896c445aea77a57"
    ]
   },
   {
