@@ -50,14 +50,14 @@ REMOTE = os.environ.get("MQ_REMOTE", "origin")
 HOSTS = os.environ.get("OT_RT_HOSTS", "epyc7 epyc8 epyc9 epyc10 epyc13 epyc14 intel3").split()
 # Initial rollout, follow and catchup share the runtime payload. This also
 # makes a staged partial reusable when another managed service retries it.
-HOST_PATHS = os.environ.get("OT_RT_HOST_PATHS", "tools physical/common_flow physical/asap7_memory_macros_v2 rtl/lib rtl/common").split()   # COORD 12-24: signoff looks for macro liberties in <rt>/physical/asap7_memory_macros_v2
+HOST_PATHS = os.environ.get("OT_RT_HOST_PATHS", "tools physical/common_flow physical/asap7_memory_macros_v2 rtl/lib rtl/common results/rtl/s81_svc_idx_fit_1103").split()   # COORD 12-24: signoff looks for macro liberties in <rt>/physical/asap7_memory_macros_v2
 # RT-HOST-DATA-1124 (COORD: epyc10 rt follow took 509-641 s per cut on its saturated scratch NVMe, always one cut behind): OT_RT_HOST_DATA="host=/dir ..."
 # puts a host's NEW version dirs on another disk.  The copy lands in <dir>/<sha12>; RT/<sha12> on the host is a read-only symlink to it, so
 # RT/current, RT/<sha12> and RT/<sha12>.manifest.json resolve for every caller unchanged.  Older versions stay where they are; prune removes a
 # symlinked version together with its target.
 HOST_DATA = dict(x.split("=", 1) for x in os.environ.get("OT_RT_HOST_DATA", "").split() if "=" in x)
 GEN_SMOKE_HOSTS = os.environ.get("OT_RT_GEN_SMOKE_HOSTS", "epyc8 epyc7 epyc13").split()   # tried in order: the first one reached judges
-SPARSE = os.environ.get("MQ_SPARSE", "/*,!/*/,/tools/,/physical/common_flow/,/physical/asap7_memory_macros_v2/,/rtl/lib/,/rtl/common/").split(",")
+SPARSE = os.environ.get("MQ_SPARSE", "/*,!/*/,/tools/,/physical/common_flow/,/physical/asap7_memory_macros_v2/,/rtl/lib/,/rtl/common/,/results/rtl/s81_svc_idx_fit_1103/").split(",")
 SMOKE_TESTS = os.environ.get("OT_RT_SMOKE_TESTS", "tools/autopilot/test_kit_wave.py").split()
 LEGACY = [p for p in os.environ.get("OT_RT_LEGACY", "/srv/opentallas-scratch2/claude/kw38/rt").split() if p]
 BACKEND_ROOTS = os.environ.get("OT_RT_BACKEND_ROOTS", "~/.local/bin/ot-run ~/.local/lib/kw10/ot-run ~/.local/lib/kw44/ot-run "
@@ -1607,14 +1607,16 @@ def _host_sync_unlocked(host, name, prev, do_flip=True, smoke_here=False, *, onl
     if r.returncode:
         return False, f"ssh: {(r.stderr or r.stdout).strip()[:160]}"
     if "HAVE" not in r.stdout:
+        man = json.loads((RT / f"{name}.manifest.json").read_text())
+        # only what THIS snapshot holds: one made before a HOST_PATHS entry was added lacks it, and rsync of a missing source is rc=23 (catchup, rollback)
+        paths = [p for p in HOST_PATHS if any(k.startswith(p.rstrip("/") + "/") for k in man["files"])]
         link = ["--link-dest", f"{D}/{prev}/"] if prev else []          # a prev that is not on D: rsync warns and copies (first cut on a new D)
         args = ["rsync", *rsync_mode(prev), "--relative", "--exclude=__pycache__", *link,
-                "-e", "ssh -o ConnectTimeout=20 -o ControlPath=none -o BatchMode=yes", *[f"{RT}/{name}/./{p}" for p in HOST_PATHS],
+                "-e", "ssh -o ConnectTimeout=20 -o ControlPath=none -o BatchMode=yes", *[f"{RT}/{name}/./{p}" for p in paths],
                 f"{host}:{D}/.{name}.partial/"]
         r = run(args, timeout=1800)
         if r.returncode:
             return False, f"rsync rc={r.returncode}: {(r.stderr or '').strip()[:200]}"
-        man = json.loads((RT / f"{name}.manifest.json").read_text())
         sub = {k: v for k, v in man["files"].items() if any(k.startswith(p.rstrip("/") + "/") for p in HOST_PATHS)}
         check = MANIFEST_PY + f'''
 root = {str(Path(D) / ('.' + name + '.partial'))!r}
