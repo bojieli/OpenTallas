@@ -883,6 +883,12 @@ module ot_s81dv_xfin #(
     // one stage a cycle.  Core reset released at R + N (rstn released at R).  Seats: g_crst[<core>].g_q.g_s[<stage>].rq, last stage
     // beside the core; core 0..3 = u_e copy 0..3, 4 = u_f.  The synchroniser rs is kept as well, so that it is not merged with an
     // equal one elsewhere in the slice.  No go / valid may reach a core before its reset is released: OT_S81DV_RSTQ_CHECK reports it.
+    // OT_S81DV_RSTQ6 = the same as OT_S81DV_RSTQ_N=6, as a name without a value (the die plan takes only names).
+`ifdef OT_S81DV_RSTQ6
+`ifndef OT_S81DV_RSTQ_N
+`define OT_S81DV_RSTQ_N 6
+`endif
+`endif
 `ifdef OT_S81DV_RSTQ_N
     parameter integer RSTQ = `OT_S81DV_RSTQ_N,
 `elsif OT_S81DV_RSTQ
@@ -987,6 +993,9 @@ module ot_s81dv_xfin #(
     reg [1:0] rs;
 `endif
     always @(posedge clk or negedge rst_n) if (!rst_n) rs <= 2'b00; else rs <= {rs[0], 1'b1};
+`ifdef OT_S81DV_RSTQ6
+    if (RSTQ != 6) $error("OT_S81DV_RSTQ6 together with another number of reset stages");
+`endif
     wire rstn = rs[1];
     reg go_c; reg mode_c; reg [31:0] eps_c; reg sv_c; reg [7:0] si_c; reg [31:0] s_c;
     wire [7:0] s_i8 = s_i;                         // zero-extended (SIW = 7: s_i[7] = 0)
