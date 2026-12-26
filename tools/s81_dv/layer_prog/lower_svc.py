@@ -192,17 +192,20 @@ def set_stage_dates(on):
     SVC_STAGES = on
 # SVC-CORES (SVC-RTL 12-25): the hard softmax and merge cores have pin registers their source does not (svc_core_cycles.py, from the core
 # list of the bound plan).  Softmax cores: the e rows pass three of them (sml, smr, sml), the o rows one, the denominator follows 5 edges
-# later still; merge core: the P.V words, so the drain waits.  0 / 0 (as built from source) without a bound plan.
+# later still; merge core: the P.V words, so the drain waits.  OT_SVC_PVQ_WR stages in front of the P.V buffer delay the drain as well.
+# All 0 (as built from source) without a bound plan.
 SVC_CORES = (0, 0)
 PIO_CORE = KPV_CORE = 0
-def set_core_dates(sm, merge):
-    """apply the dates of cores with sm / merge extra register cycles; idempotent (relative to what is applied)"""
+def set_core_dates(sm, merge, pvq_wr=0):
+    """apply the dates of cores with sm / merge extra register cycles and of pvq_wr buffer stages; idempotent (relative to what is applied)"""
     global SVC_CORES, PIO_CORE, KPV_CORE, SE_LAT, DEN_LAT0, SO_LAT, SOT_W_LAT
     if sm not in (0, 2) or merge not in (0, 2):
         raise ValueError(f'service cores with {sm} / {merge} extra cycles have no measured dates (0 or 2)')
+    if pvq_wr not in range(5):
+        raise ValueError(f'OT_SVC_PVQ_WR {pvq_wr} has no dates (0..4)')
     d = sm - SVC_CORES[0]
     SE_LAT += 3 * d; DEN_LAT0 += 5 * d // 2; SO_LAT += d; SOT_W_LAT += d
-    SVC_CORES, PIO_CORE, KPV_CORE = (sm, merge), 3 * sm, merge
+    SVC_CORES, PIO_CORE, KPV_CORE = (sm, merge), 3 * sm, merge + pvq_wr
 def stages_of_defines(defines):
     """0 = no stage define, 1 = exactly the frozen set; anything else is refused by name"""
     have = {k: v for k, _, v in (str(d).partition('=') for d in defines)}
@@ -1259,7 +1262,7 @@ def build(fx, sched=None, die=None, tag=0, mutant=None, owner_epoch=None, sot_bo
         from slice_source import bind_defines
         from svc_core_cycles import of_plan
         cores = job.cycles['cores'] = of_plan(cycles['plan'], bind_defines())
-        set_core_dates(cores['sm'], cores['merge'])
+        set_core_dates(cores['sm'], cores['merge'], cores['pvq_wr'])
     if sot_booking is not None:
         from sot_program import attach_to_job
         attach_to_job(job, sot_booking)
