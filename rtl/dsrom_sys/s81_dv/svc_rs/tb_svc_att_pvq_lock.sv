@@ -21,6 +21,7 @@ module tb_svc_att_pvq_lock;
     reg rst_n = 0, qv = 0; reg [511:0] q = 0;
     integer pvolo = 990, pvohi = 1022, strmax = 2, waitdone = 0, err_clean = 0, err_mm_clean = 0, chk_clean = 0, cyc = 0, err = 0, err_mm = 0, chk = 0, first_err = -1, first_mm = -1, job_no = 0, nrst = 0, ndone = 0, nfault = 0;
     integer pvo = 100, pvstride = 1;
+    integer sil_m = 0, sil_mm = 0, bad_m = 0, bad_mm = 0, f19_m = 0, f19_mm = 0, f15_m = 0;   // P.V word wrong / wrong without fault 19 or 15 / cycles with the fault
     reg [31:0] rng;
     function automatic [31:0] rnd(); rng = rng ^ (rng << 13); rng = rng ^ (rng >> 17); rng = rng ^ (rng << 5); rnd = rng; endfunction
     function automatic [31:0] pvh(input integer job, input integer beat, input integer t, input integer h);
@@ -76,6 +77,8 @@ module tb_svc_att_pvq_lock;
         repeat (1500) @(negedge clk);
         $display("PVQ_LOCK seed=%0d mode=%0d jobs=%0d cycles=%0d checks=%0d warm_resets=%0d done_cycles=%0d fault_cycles=%0d done_timeouts=%0d", SEED, MODE, NJOB, cyc, chk, nrst, ndone, nfault, waitdone);
         $display("PVQ_LOCK_CLEAN fault_free_checks=%0d macro_mismatch_fault_free=%0d mutant_mismatch_fault_free=%0d", chk_clean, err_clean, err_mm_clean);
+        $display("PVQ_LOCK_PV wrong_words_m=%0d of_them_without_fault_m=%0d fault19_cycles_m=%0d fault15_cycles_m=%0d wrong_words_mm=%0d of_them_without_fault_mm=%0d fault19_cycles_mm=%0d",
+                 bad_m, sil_m, f19_m, f15_m, bad_mm, sil_mm, f19_mm);
         for (ib = 0; ib < 32; ib++) if (ev[ib] != 0) $display("PVQ_LOCK_FAULT_EVENTS bit=%0d first_set_events=%0d", ib, ev[ib]);
         $display("%s macro form vs flop form: mismatching cycles=%0d first=%0d", err == 0 ? "PASS" : "FAIL", err, first_err);
         $display("%s mutant (macro read one cycle late) vs flop form: mismatching cycles=%0d first=%0d", err_mm != 0 ? "CAUGHT" : "MISSED", err_mm, first_mm);
@@ -89,6 +92,13 @@ module tb_svc_att_pvq_lock;
             if (f_all !== m_all) begin err = err + 1; if (first_err < 0) first_err = cyc; end
             if (f_all !== mm_all) begin err_mm = err_mm + 1; if (first_mm < 0) first_mm = cyc; end
             if (f_fc == 0) begin chk_clean = chk_clean + 1; if (f_all !== m_all) err_clean = err_clean + 1; if (f_all !== mm_all) err_mm_clean = err_mm_clean + 1; end
+            if (f_pv_ov && !f_fc[19] && !f_fc[15]) begin             // a word the as-built form sends without a fault
+                if (f_pv_od !== m_pv_od || !m_pv_ov) begin bad_m = bad_m + 1; if (!m_fc[19] && !m_fc[15]) sil_m = sil_m + 1; end
+                if (f_pv_od !== mm_pv_od || !mm_pv_ov) begin bad_mm = bad_mm + 1; if (!mm_fc[19] && !mm_fc[15]) sil_mm = sil_mm + 1; end
+            end
+            if (m_fc[19]) f19_m = f19_m + 1;
+            if (m_fc[15]) f15_m = f15_m + 1;
+            if (mm_fc[19]) f19_mm = f19_mm + 1;
             if (f_o[29]) ndone = ndone + 1;
             if (f_o[42]) nfault = nfault + 1;
         end
