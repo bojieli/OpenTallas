@@ -60,6 +60,7 @@ SKIP_TOP = {"run", "__pycache__", INPUTS_FILE, RESUME_FILE, ".keep", "resume_src
 SKIP_TOP |= {"stage1_fast.jsonl", "STAGE1_ADVISORY.log"}
 # ... and a launch refusal leaves FAIL_PREFLOOR behind: fixing the cause and relaunching must not cost the checkpoints
 SKIP_TOP |= {"FAIL_PREFLOOR"}
+SKIP_TOP |= {"grt_repairs.json", "grt_repairs.json.tmp"}          # GRT-REPAIRS 12-25: written by the runner after the repairs of a global route, read by the runner only
 SKIP_TOP |= {"carry_over.json", "carry_over.json.tmp"}          # the record of an ordered carry-over (CARRY_FILE): read by the planner, never by a step
 # P-STAGE-REFRESH-REWRITES-CONSUMED-INPUT (2.14, SHARED-LAUNCH 11-29): every top-level stamp the flow tooling rewrites at a stage is bookkeeping, never a
 # kit input (ot-tools-sync KIT_STAMP_RE: .rt_launch_ok, rt_pin*, kit_env_provenance.json, *stamp*).  RUN_BIND_FILE alone was named; the next stamp would
