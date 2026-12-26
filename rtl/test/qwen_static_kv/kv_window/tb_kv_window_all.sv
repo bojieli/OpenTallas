@@ -47,7 +47,7 @@ module tb_kv_window_all;
    e=288'd0; hit=0;
    for (q=0;q<4;q=q+1) if (ev[q] && epc[5*q+:5]==5'(PCN) && est==2'd0) begin e=es[288*q+:288]; hit=1; end
 `ifndef KV_ENDPOINT
-   if (erq[p]) e={1'b0,1'b0,5'(EC),5'(e2?EB2:EB),19'(e2?24428:24427),256'd0,1'b1};
+   if (erq[p]) e={1'b0,1'b0,5'(e2?EB2:EB),5'(EC),19'(e2?24428:24427),256'd0,1'b1};   // bank, column, row (as the endpoint)
 `endif
   end
   // the word reaches the controller face one ck after the writer registers
@@ -61,12 +61,12 @@ module tb_kv_window_all;
   end
 `ifdef KV_ENDPOINT
   // both reads go through the PC's embedding endpoint: the calendar's issue, and its return slot MERGE + LAT edges later
-  integer LAT=535, bn=0, bbad=0, bh=-1; initial void'($value$plusargs("LAT=%d",LAT));
+  integer LAT=535, ETB=-1, bn=0, bbad=0, bh=-1; initial begin void'($value$plusargs("LAT=%d",LAT)); void'($value$plusargs("ETB=%d",ETB)); end   // +ETB: token bits {12:11, 1:0} = low bank bits of the scale and of the code word
   reg [17:0] etok=0; reg slot=0; integer sl[$], ek=0; reg [24:0] bq[$]; wire [287:0] es_m; wire bv,bs,bhf,bf,bo; wire [255:0] bd; wire [17:0] bt; wire [5:0] bw; wire [15:0] be;
   function automatic [255:0] eword(input [17:0] k, input s); reg [9:0] q; begin q = s ? 10'd384+{3'd0,k[17:11]} : k[9:0];
    eword={8{32'((s?24427+148:24427+k[17:10])*1024 + {q[9:7],q[1:0]}*32 + q[6:2])}}; end endfunction
   // home {stack 0, PC} = token[10:4] for the code half and the scale; the free bits run over banks and rows
-  always @(posedge erq[p]) if (!e2) begin etok={7'((ek*13+PCN*5)%74),2'd0,5'(PCN),4'(ek*7+PCN)}; ek++; end
+  always @(posedge erq[p]) if (!e2) begin etok={7'((ek*13+PCN*5)%74),2'd0,5'(PCN),4'(ek*7+PCN)}; if (ETB>=0) begin etok[12:11]=2'(ETB>>2); etok[1:0]=2'(ETB); end ek++; end
   always @(negedge ck) begin slot=0; if (sl.size()>0 && ecnt==sl[0]) begin slot=1; void'(sl.pop_front()); end end
   always @(posedge ck) begin
    if (erq[p]) begin sl.push_back(ecnt+2+LAT); bq.push_back({6'(e2?0:PCN/2),e2,etok}); end

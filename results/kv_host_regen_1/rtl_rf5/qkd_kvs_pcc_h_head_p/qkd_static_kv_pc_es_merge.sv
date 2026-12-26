@@ -42,36 +42,46 @@ module qkd_embedding_static_pc_strap #(
     wire [4:0] pc,bank,col;
     wire [18:0] row;
     wire valid_address;
+    // the scale read goes first when its bank follows the code word's bank in the refresh order (rf_kv5_two_reads.py)
+    wire near = token[9:8] == 2'b01 && (!token[7] || token[12:11] > token[1:0]);
+    wire sw = !scale && near && token < 18'd151936 && token[10:4] == {strap_stack, strap_pc};
+    reg  sw_q;                                           // the last read issued was a code read with the scale in its place
+    wire m_scale = scale ? !sw_q : sw;
+    wire m_half  = (scale && sw_q) ? strap_pc[0] : half && !sw;
+    wire [5:0] m_word = scale ? {strap_stack, strap_pc[4:1]} : word_index;
     qkd_embedding_static_map #(.ROW0(ROW0)) u_map(
-        .token(token),.word_index(word_index),.half(half),.scale(scale),
+        .token(token),.word_index(m_word),.half(m_half),.scale(m_scale),
         .logical_sector(sector),.stack(stack),.pc(pc),.bank(bank),.col(col),
         .row(row),.valid_address(valid_address));
     // two reads in flight (12-25): the embedding calendar issues the scale read ES_SCALE_GAP edges behind the code read and the
     // controller answers in order.  Oldest read = entry 0 of the tag queue (np reads out) and of the held answers (nh early words).
     reg [1:0] np, nh;
-    reg [41:0] tag [0:1];
+    reg [42:0] tag [0:1];                                // bit 42: a code read whose word is the second answer
     reg [259:1] h_d [0:1];
-    wire [41:0] tag_i = {epoch, scale, half, word_index, token};
+    wire [42:0] tag_i = {sw, epoch, scale, half, word_index, token};
     wire wrong_home=(MUT==2)?1'b0:(stack!=strap_stack||pc!=strap_pc);
     assign outstanding = np != 2'd0;
     wire held = RETIME != 0 && nh != 2'd0;
-    wire [260:0] eff = held ? {er[260], h_d[0], 1'b1} : er;
-    wire pop  = return_slot && held;                     // the slot takes the held answer
-    wire push = RETIME != 0 && er[0] && (!return_slot || held);
+    wire x = tag[0][42];                                 // the slot takes the second answer: held (two), or here now
+    wire hx = x ? nh == 2'd2 : held;
+    wire [260:0] eff = hx ? {er[260], x ? h_d[1] : h_d[0], 1'b1} : {er[260:1], er[0] && (!x || nh == 2'd1)};
+    wire pop  = return_slot && hx;                       // the slot takes a held answer
+    wire push = RETIME != 0 && er[0] && (!return_slot || hx);
     wire [1:0] np_l = np - {1'b0, return_slot && np != 2'd0}, nh_l = nh - {1'b0, pop};
     always @(posedge ck) begin
         es[287:1] <= {1'b0,1'b0,bank,col,row,256'd0};
         if (issue_v && np_l == 2'd0) tag[0] <= tag_i; else if (return_slot) tag[0] <= tag[1];
         if (issue_v && np_l != 2'd0) tag[1] <= tag_i;
-        if (push && nh_l == 2'd0) h_d[0] <= er[259:1]; else if (pop) h_d[0] <= h_d[1];
+        if (push && nh_l == 2'd0) h_d[0] <= er[259:1]; else if (pop && !x) h_d[0] <= h_d[1];
         if (push && nh_l != 2'd0) h_d[1] <= er[259:1];
         beat_data <= eff[256:1];
-        {beat_epoch, beat_scale, beat_half, beat_word, beat_token} <= tag[0];
+        {beat_epoch, beat_scale, beat_half, beat_word, beat_token} <= tag[0][41:0];
     end
     always @(posedge ck or negedge rst_n)
-        if (!rst_n) begin np <= 0; nh <= 0; beat_v <= 0; corrected <= 0; fault <= 0; es[0] <= 0; end
+        if (!rst_n) begin np <= 0; nh <= 0; beat_v <= 0; corrected <= 0; fault <= 0; es[0] <= 0; sw_q <= 0; end
         else begin
             es[0] <= issue_v;
+            if (issue_v) sw_q <= sw;
             beat_v <= return_slot;
             corrected <= return_slot && eff[257];
             if (np != 2'd2 || return_slot) np <= np_l + {1'b0, issue_v}; else np <= np_l;
