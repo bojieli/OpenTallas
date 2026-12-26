@@ -97,10 +97,20 @@ module dsdv_hostb_seqhost_mux #(parameter integer HOSTB_ENABLE=0, STATIC_KS6=0,
  // (slice s_0N, hbe_f_host / starter_f_ks).  The die netlist sets HOSTB_ENABLE 1, select_hbe 1 and connects r_host / r_kd to
  // the s_0N return record (tools/s81_dv/host_receiver_id/set_sender.py); HOSTB_ENABLE 0 stops the elaboration.
  // The s_7N of such a die ends at ANOTHER s_7N, which takes any status / token / KIT frame as a sticky protocol fault, so
- // t_host and t_kd (to s_7N) stay 0.  r_host / r_kd carry the same words at the same edges, and no status hold acts on them:
- // the host reads them only in the RETURN frame it asked for.  Host words and KS arrive one edge later (landing register).
+ // t_host and t_kd (to s_7N) stay 0.  r_host carries the same words at the same edges, and no status hold acts on it: the host
+ // reads it only in the RETURN frame it asked for.  Host words and KS arrive one edge later (landing register).
+ // r_kd holds the end report {1, token} of the last job, from one edge after t_kd would show it until the next start reaches the
+ // sequencer.  t_kd is a pulse of one clock, and dsdv_hostb_return sends nothing if it samples without a valid report: the host
+ // could not ask for the fault bits after a token.  A start in the same clock as a report wins: a missing RETURN frame is seen by
+ // the host, a report of the job before would not be.
 `ifdef OT_S81_INBAND_HOST
- assign t_host=77'd0;assign t_kd=54'd0;assign r_host=t_st;assign r_kd=kd;
+ assign t_host=77'd0;assign t_kd=54'd0;assign r_host=t_st;
+ wire [0:0] krn;ot_rst_relay #(.REGIONS(1)) u_krr(.clk(ck),.rst_n_in(rst_n),.rst_n(krn));
+ reg kh_v;reg [20:0] kh_t;
+ always @(posedge ck or negedge krn[0])
+  if(!krn[0])kh_v<=1'b0;else kh_v<=(kd[53]|kh_v)&~issue_ks[52];
+ always @(posedge ck)if(kd[53])kh_t<=kd[52:32];
+ assign r_kd={kh_v,kh_t,32'd0};
  generate if(HOSTB_ENABLE==0)begin:g_ib
   $error("dsdv_hostb_seqhost_mux: OT_S81_INBAND_HOST needs HOSTB_ENABLE 1, or no host word reaches the sequencer");
 `ifndef YOSYS
