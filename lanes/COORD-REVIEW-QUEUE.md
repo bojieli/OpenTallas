@@ -87824,3 +87824,5 @@ intel3: oth-ubuntu-2836336-1798255677.scope
 - OPS-LANE 21:58 PST trend: intel3 scratch2 160297 MB.
 - 2026-12-25 21:58 PST DIED [KVLEAF] ot-run oth-ubuntu-1334053-1798261469 on tolerant-swine: rc=7 after 3269 s, ended 21:58:47, log /home/ubuntu/kvleaf_t29bind.out, cmd: --mem 64 --threads 8 --hosts epyc7 --dir /srv/opentallas-scratch2/claude/KVLEAF/t29/w -- bash -c set -o pipefail; bash t29bind_c.sh t2r1 ot_ | class=BIND-FAIL cause=bind: plan_gate_pre FAIL SCHEMA-UNKNOWN-KEY 'source' x7 not in /srv/opentallas-scratch2/claude/S81-GUNIT-SCAN/
 - OPS-LANE 21:59 PST trend: epyc10 scratch2 460631 MB (floor 50 GB), epyc14 scratch2 136124 MB (floor 150 GB).
+- 2026-12-25 22:00 PST FLEET epyc14 scratch2 free 133 GB (< 150): fleet floor alarm
+- 2026-12-25 22:00 PST ALERT [AUTO-CLEAN -> FLEET-OPS-R, COORD] intel2: the cleanup timer has not completed a pass for 833 min (limit 90 min): check `systemctl --user status ot-auto-clean.timer` on intel2
