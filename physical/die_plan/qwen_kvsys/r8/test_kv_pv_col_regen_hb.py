@@ -57,24 +57,30 @@ def test_regen_runs_the_hook_chain_and_stops_on_a_value_wrong_by_one(monkeypatch
         m = load(name, f)                                   # the file has to be in the repository
         if name == "kv_pv_col_regen_d24":
             inner = m._load
-            m._load = lambda n, g: (inner(n, g), N(regen=lambda ctx: dict(params={k: dict(v) for k, v in P.items()}, record={})))[1]
+            m._load = lambda n, g: (inner(n, g), N(regen=lambda ctx: dict(params={k: dict(v) for k, v in P.items()},
+                                                                        record={"pv_trunk": {"k0": {"S": 2, "N": 1}}})))[1]
         return m
 
     monkeypatch.setattr(H, "_load", fake)
     f = tmp_path / "v.json"
     monkeypatch.setenv("OT_KV_HUB_BOOT_VALUES", str(f))
-    f.write_text(json.dumps(W))
+    f.write_text(json.dumps(W))                              # the law's 123 is refused
+    with pytest.raises(ValueError, match="FLAG_D.pair0: lanes of this bind need 125"):
+        H.regen(design())
+    right = dict(V8, **{"FLAG_D.pair0": 125, "FLAG_D.pair1": 124})
+    W2 = dict(W, values=right)
+    f.write_text(json.dumps(W2))
     r = H.regen(design())
     assert r["record"]["boot_values_file"] == str(f) and r["params"]["ectl_WS_0"] == {"RESPONSE_LAT": 31, "HXK": 48}
     assert r["record"]["ectl_hxk"] == dict(value=48, controllers=1)
-    f.write_text(json.dumps({k: x for k, x in W.items() if k != "ECTL_HXK"}))
+    f.write_text(json.dumps({k: x for k, x in W2.items() if k != "ECTL_HXK"}))
     with pytest.raises(ValueError, match="ECTL_HXK"):
         H.regen(design())
     for n in (0, 333, 335):
-        f.write_text(json.dumps(dict(W, values=dict(V8, PV_START_FIX=n))))
+        f.write_text(json.dumps(dict(W, values=dict(right, PV_START_FIX=n))))
         with pytest.raises(ValueError, match="the calendar gives 334"):
             H.regen(design())
-    f.write_text(json.dumps(dict(W, values=dict(V8, **{"TRUNK_D.pair1": 112}))))
+    f.write_text(json.dumps(dict(W, values=dict(right, **{"TRUNK_D.pair1": 112}))))
     with pytest.raises(ValueError, match="TRUNK_D.pair1"):
         H.regen(design())
     monkeypatch.delenv("OT_BIND_PARAM_STRICT", raising=False)
@@ -86,3 +92,12 @@ def test_regen_runs_the_hook_chain_and_stops_on_a_value_wrong_by_one(monkeypatch
     monkeypatch.setenv("OT_BIND_PARAM_STRICT", "1")
     with pytest.raises(ValueError, match="OT_KV_HUB_BOOT_VALUES is none"):
         H.regen(design())
+
+
+def test_flag_slot_is_law_plus_k0_of_the_side():
+    _, boot = H.split(design(), P)
+    got = {r["field"]: r["bound"] for r in H.flag_slot(boot, {"pv_trunk": {"k0": {"S": 2, "N": 1}}})}
+    assert (got["FLAG_D.pair0"], got["FLAG_D.pair1"], got["TRUNK_D.pair0"], got["Z_ADD"]) == (125, 124, 111, 133)
+    for rec in ({}, {"pv_trunk": {"k0": {"S": 2}}}):
+        with pytest.raises(ValueError, match="k0 has no side"):
+            H.flag_slot(boot, rec)
