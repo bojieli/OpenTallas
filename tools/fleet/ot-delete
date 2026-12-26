@@ -161,12 +161,13 @@ def no_caller(targets):
 
 
 def _caller():
-    """who asked: the parent command line (sweep script, wave retire, a lane shell), 200 chars"""
+    """who asked: the parent command line (sweep script, wave retire, a lane shell), 200 chars; a parent that is not visible (another process list) by its pid"""
     try:
         with open("/proc/%d/cmdline" % os.getppid(), "rb") as f:
-            return f.read().decode("latin1").replace("\0", " ").strip()[:200]
+            asked = f.read().decode("latin1").replace("\0", " ").strip()[:200]
     except OSError:
-        return ""
+        asked = ""
+    return asked or "unknown (pid %d)" % os.getppid()
 
 
 def avail(path):

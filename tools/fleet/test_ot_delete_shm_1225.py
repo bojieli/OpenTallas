@@ -92,6 +92,22 @@ def test_no_name_no_deletion_and_the_asker_is_kept(d, run, monkeypatch, name):
     assert a[1] == d and a[2].strip()
 
 
+def test_the_asker_is_a_command_line_or_a_pid(run, monkeypatch):
+    p = subprocess.Popen(["sleep", "61"])
+    try:
+        monkeypatch.setattr(run.m.os, "getppid", lambda: p.pid)
+        for _ in range(100):                                       # until the child runs its own program
+            if run.m._caller() == "sleep 61":
+                break
+            time.sleep(0.05)
+        assert run.m._caller() == "sleep 61"
+    finally:
+        p.kill(); p.wait()
+    assert run.m._caller() == "unknown (pid %d)" % p.pid           # gone, or in a process list that is not visible here
+    monkeypatch.setattr(run.m.os, "getppid", lambda: 0)
+    assert run.m._caller() == "unknown (pid 0)"
+
+
 @pytest.mark.parametrize("opt", [["--approved", "--execute"], ["--db-copy", "--execute"], ["--sealed-receipt", "/r", "--execute"], ["--temp-copy-of", "/x"]])
 def test_no_other_way_without_a_name(d, run, opt):
     assert "no name" in run(*opt, d)[1] and os.path.isdir(d)
@@ -196,6 +212,8 @@ def test_approved_file_must_still_be_the_same(d, run, tmp_path, monkeypatch):
 
 
 def test_the_hub_sends_table_and_lists(tmp_path, monkeypatch):
+    monkeypatch.setattr(A, "DIR", str(tmp_path / "approved"))
+    monkeypatch.setattr(FS, "LIVENESS_DST", str(tmp_path / "liveness"))
     approve("/dev/shm/x", tmp_path)
     monkeypatch.setattr(A, "HUB", str(tmp_path / "hub.tsv"))
     sent = {}
