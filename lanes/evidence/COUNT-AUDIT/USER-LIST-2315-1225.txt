@@ -1,4 +1,4 @@
-LIST FOR THE USER, 25 December 23:15 PST                                COUNT, version 26. DRAFT.
+LIST FOR THE USER, 25 December 23:15 PST                                COUNT, version 27. DRAFT.
 
 =====================================================================
 SUMMARY
@@ -30,6 +30,9 @@ What you are asked:
   3. Does seqhost__t1 keep the signature (C)? It matches its source; the fault only shows between two dies.
   4. May the 17 blocks with a short or an open clock pin be taken out of "routed" (D)?
   5. May the nine repaired blocks replace the counted ones (E)? No number changes.
+  6. May the eight QC lane cores l0 to l7 be built with M5 as their highest metal layer? Recommended: yes. The counted l0 has metal only up
+     to M5; the other seven are being checked.
+  7. May sealed copies in the machines' memory disks be deleted? TABLE WITH PATHS AND REMAINING COPIES DUE 23:00 PST (section 7).
 
 Also important, without a change of numbers: 29 signed QC blocks fail in the die as it is connected today and are cured on the die, and five
 signed blocks probably wait too short a time (section 5).
@@ -219,3 +222,10 @@ Twelve of the fifteen blocks in 2a and 2b also have a logic fault (section 5).
   l. Equivalence proofs made with a switch that re-pairs register bits: 42 signed blocks (QC 36, HEAD 2, S81 2, KV 2) still owe the
      control run with a planted error, which shows that the proof would have caught a fault. For two of them (slw_su_l0__cl1e5219ea,
      sle_fw_v1__clf58b4dfb) the record itself can't be read any more. No fault known, no signature changes.
+
+=====================================================================
+7. REPORTED TONIGHT
+=====================================================================
+  a. Deleted by mistake at 21:50 PST: a sealed copy (25 GB) of a KV source tree on the machine epyc10 (KV-PV/R/arm7_1223/tree_dbg). Before
+     that, all 64,309 files had been compared with the tree on epyc7. Whether the epyc7 tree still equals its sealed state is being checked.
+  b. Sealed copies in the memory disks (question 7): TABLE OUTSTANDING, due 23:00 PST.
