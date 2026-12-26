@@ -53,7 +53,7 @@ def test_a_ruled_station_stays_and_is_named():
     t = p["partition_types"]["t"]
     assert t["internal_stations"][0]["regs_um"] == [[150, 150]]
     (e,), = [t[G.GEOM_EXC_KEY]]
-    assert (e["core"], e["xy"]) == ("a", [150.0, 150.0]) and "10-24" in e["reason"]
+    assert e["core"] == "a" and "xy" not in e and "10-24" in e["reason"]
     assert list(G.geom_exceptions(t)[0]) == [(e["site"], "a")] and not G.geom_exceptions(t)[1]
 
 

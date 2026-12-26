@@ -105,7 +105,7 @@ def fix(raw, types=None):
                 continue
             ruled = RULED.search(s.get("note", ""))
             if ruled and "bit_sites_um" not in s:
-                t.setdefault(G.GEOM_EXC_KEY, []).append(dict(site=name, core=inst, xy=[float(p[0]), float(p[1])], reason=f"coordinator ruling {ruled.group(1)}, recorded in the station note"))
+                t.setdefault(G.GEOM_EXC_KEY, []).append(dict(site=name, core=inst, reason=f"coordinator ruling {ruled.group(1)}, recorded in the station note"))
                 log.append(f"{tn} {name} stays in {inst}: excepted by the earlier ruling")
                 continue
             old = list(s["regs_um"][k])
