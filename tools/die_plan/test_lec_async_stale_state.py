@@ -25,10 +25,101 @@ def test_dead_pid_and_owner_are_cleared_not_exit_11(tmp_path):
     assert not (k / "lec_async.ready").exists() and not (k / "lec_async.pid").exists() and not (k / "lec_async.owner").exists()
 
 
-def test_live_watcher_pid_keeps_the_state(tmp_path):
+def _watcher(kit, word="watch", shell="bash"):
+    """a live process with the command line of a watcher"""
+    return subprocess.Popen([str(shell), "-c", "sleep 60; :", "lec_async.sh", word, str(kit), "flowc"], start_new_session=True)
+
+
+def _end(proc):
     import os
-    p, k = stale(tmp_path, {"lec_async.ready": "1\ncmd", "lec_async.pid": str(os.getpid())})
-    assert (k / "lec_async.ready").exists() and "stale" not in p.stderr
+    import signal
+    os.killpg(proc.pid, signal.SIGKILL)
+    proc.wait()
+
+
+def _start_time(pid):
+    boot = Path("/proc/sys/kernel/random/boot_id").read_text().strip()
+    return "%s %s %s\n" % (pid, boot, Path(f"/proc/{pid}/stat").read_text().rsplit(") ", 1)[1].split()[19])
+
+
+def _keeps(tmp_path, name, pid, start=None):
+    (tmp_path / name).mkdir()
+    p, k = stale(tmp_path / name, dict({"lec_async.ready": "1\ncmd", "lec_async.pid": str(pid)}, **({"lec_async.pid_start": start} if start else {})))
+    kept = (k / "lec_async.ready").exists()
+    assert ("stale" in p.stderr) is (not kept)
+    return kept
+
+
+def test_live_watcher_pid_keeps_the_state(tmp_path):
+    for word in ("watch", "start"):                             # start: the moment before the forked watcher has its own command line
+        w = _watcher(tmp_path / word / "kit", word)
+        try:
+            assert _keeps(tmp_path, word, w.pid), word
+        finally:
+            _end(w)
+
+
+def test_a_pid_that_is_no_watcher_of_this_kit_does_not_keep_the_state(tmp_path):
+    import os
+    import time
+    dead = subprocess.Popen(["true"])
+    until = time.time() + 10
+    while "\nState:\tZ" not in Path(f"/proc/{dead.pid}/status").read_text() and time.time() < until:
+        time.sleep(0.02)
+    os.kill(dead.pid, 0)                                         # not collected yet: kill -0 still succeeds
+    assert not _keeps(tmp_path, "zombie", dead.pid) and not _keeps(tmp_path, "zombie_with_start", dead.pid, _start_time(dead.pid))
+    dead.wait()
+    assert not _keeps(tmp_path, "number_used_again", os.getpid())
+    (tmp_path / "elsewhere").mkdir()
+    w = _watcher(tmp_path / "elsewhere")
+    try:
+        assert not _keeps(tmp_path, "watcher_of_another_kit", w.pid)
+    finally:
+        _end(w)
+
+
+def test_number_and_start_time_must_both_fit(tmp_path):
+    """recorded start time: it alone decides, whatever the command line says"""
+    w = _watcher(tmp_path / "other/kit")
+    try:
+        start = _start_time(w.pid)
+        pid, boot, ticks = start.split()
+        assert _keeps(tmp_path, "same", w.pid, start)
+        assert not _keeps(tmp_path, "other", w.pid, f"{pid} {boot} {int(ticks) - 1}\n")
+        assert not _keeps(tmp_path, "rebooted", w.pid, f"{pid} {'0' * 36} {ticks}\n")
+    finally:
+        _end(w)
+
+
+def test_a_process_name_with_brackets_and_spaces_does_not_shift_the_start_time(tmp_path):
+    import shutil
+    shell = tmp_path / "a) Z 1 (b) X 2"                          # /proc/PID/stat: pid (name) state ppid ...
+    shutil.copy(shutil.which("bash"), shell)
+    w = _watcher(tmp_path / "other/kit", shell=shell)
+    try:
+        assert ") Z 1 (b" in Path(f"/proc/{w.pid}/stat").read_text()
+        assert _keeps(tmp_path, "same", w.pid, _start_time(w.pid))
+        assert not _keeps(tmp_path, "zombie_or_not", w.pid, _start_time(w.pid).rsplit(" ", 1)[0] + " 1\n")
+    finally:
+        _end(w)
+
+
+def test_a_check_on_another_host_is_not_compared_with_the_processes_here(tmp_path):
+    import os
+    for name, pid in (("number_free_here", 999999), ("number_in_use_here", os.getpid())):
+        (tmp_path / name).mkdir()
+        p, k = stale(tmp_path / name, {"lec_async.ready": "1\ncmd", "lec_async.identity": "NOW", ".ot-run-proof-away": "epycX\n",
+                                       "lec_async.pid": str(pid), "lec_async.pid_start": f"{pid} {'0' * 36} 1\n"})
+        assert (k / "lec_async.ready").exists() and (k / ".ot-run-proof-away").exists() and "stale" not in p.stderr, name
+
+
+def test_a_start_time_recorded_for_another_number_is_ignored(tmp_path):
+    """e.g. the file of the other host after a copy of the kit: a watcher that runs here must not be taken for dead"""
+    w = _watcher(tmp_path / "copied/kit")
+    try:
+        assert _keeps(tmp_path, "copied", w.pid, f"{w.pid + 1} {'0' * 36} 1\n")
+    finally:
+        _end(w)
 
 
 def test_finished_proof_of_the_same_inputs_is_reused(tmp_path):
@@ -69,8 +160,11 @@ def test_finished_proof_of_other_inputs_is_cleared(tmp_path):
 
 
 def test_moved_kit_is_stale_even_with_a_live_pid(tmp_path):
-    import os
-    p, k = stale(tmp_path, {"lec_async.ready": "1\ncmd", "lec_async.pid": str(os.getpid()), "lec_async.kit_path": "/elsewhere/kit"})
+    w = _watcher(tmp_path / "kit")
+    try:
+        p, k = stale(tmp_path, {"lec_async.ready": "1\ncmd", "lec_async.pid": str(w.pid), "lec_async.kit_path": "/elsewhere/kit"})
+    finally:
+        _end(w)
     assert not (k / "lec_async.ready").exists() and "moved from /elsewhere/kit" in p.stderr
 
 

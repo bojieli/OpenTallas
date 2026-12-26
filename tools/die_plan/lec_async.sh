@@ -82,6 +82,32 @@ write_identity() {
 has_result() {
   [ -s "$1/lec_async.rc" ] || { [ -f "$1/lec_preplace.off" ] && grep -qx 'echo LEC_PREPLACE_DROPPED R-MINIMAL' "$1/lec_async.ready" 2>/dev/null; }
 }
+# A recorded pid alone says nothing: `kill -0` also succeeds on a zombie (a killed watcher that its parent never collected) and on any later process of
+# this user that got the same number (after a reboot, or in a small pid namespace).  So `start` records the process's start time beside its number
+# (lec_async.pid_start: pid, boot id, start in clock ticks) and both must fit.  Without a record for this number (older kit, copied file) the command line decides:
+# `lec_async.sh watch` on this very kit (or the `start` that is just turning into it).  Without /proc a live number is taken as alive, as before.
+pid_start() {   # PID -> "pid boot_id ticks"; nothing for a zombie or a pid that is gone
+  local s f
+  { read -r s < "/proc/$1/stat"; } 2>/dev/null || return 1
+  read -r -a f <<< "${s##*) }"                   # behind the name in brackets: state, ppid, ...; the start time is field 22 of the line
+  [ "${f[0]}" != Z ] && [ "${f[0]}" != X ] || return 1
+  echo "$1 $(cat /proc/sys/kernel/random/boot_id 2>/dev/null) ${f[19]}"
+}
+watcher_alive() {   # PID KIT
+  local i p now rec A=()
+  [ -n "$1" ] && kill -0 "$1" 2>/dev/null || return 1
+  [ -r /proc/self/stat ] || return 0
+  now=$(pid_start "$1") || return 1
+  rec=$(cat "$2/lec_async.pid_start" 2>/dev/null || true)
+  if [ "${rec%% *}" = "$1" ]; then [ "$now" = "$rec" ]; return; fi
+  mapfile -d '' -t A 2>/dev/null < "/proc/$1/cmdline"
+  for ((i = 1; i + 1 < ${#A[@]}; i++)); do
+    [ "${A[i]}" = watch ] || [ "${A[i]}" = start ] || continue
+    p=${A[i+1]}; [ "${p#/}" != "$p" ] || p="/proc/$1/cwd/$p"
+    [ "$p" -ef "$2" ] && return 0
+  done
+  return 1
+}
 stale_state() {
   local K=$1 DK=${2:-docker} P O c
   [ -f "$K/lec_async.ready" ] || return 0
@@ -98,7 +124,7 @@ stale_state() {
     echo "LEC_ASYNC stale proof state: lec_async.done without lec_async.rc, the watcher ended before a verdict; proof restarted" >&2
   else
     P=$(cat "$K/lec_async.pid" 2>/dev/null || true)
-    if [ -n "$P" ] && kill -0 "$P" 2>/dev/null; then return 0; fi
+    if watcher_alive "$P" "$K"; then return 0; fi
     O=$(cat "$K/lec_async.owner" 2>/dev/null || true)
     if [ -n "$O" ]; then
       for c in "$O" "$O-lec"; do
@@ -110,7 +136,7 @@ stale_state() {
     fi
     echo "LEC_ASYNC stale proof state: recorded watcher pid ${P:-none} / owner ${O:-none} not alive on $(hostname); proof restarted" >&2
   fi
-  rm -f "$K"/lec_async.{on,ready,rc,stop,abort,aborted,done,pid,mode,unit_rc,owner,identity,source_identity,migration.json,kit_path} "$K/.ot-run-proof-away"
+  rm -f "$K"/lec_async.{on,ready,rc,stop,abort,aborted,done,pid,pid_start,mode,unit_rc,owner,identity,source_identity,migration.json,kit_path} "$K/.ot-run-proof-away"
 }
 bootstrap() {
   python3 - "$1" "$2" "$(identity "$1" source)" <<'PYBOOT'
@@ -325,7 +351,7 @@ start)
   if [ -f "$K/lec_async.on" ] && [ ! -f "$K/lec_async.ready" ] && [ ! -f "$K/lec_async.done" ]; then
     P=$(cat "$K/lec_async.pid" 2>/dev/null || true)
     OLD=$(cat "$K/lec_async.source_identity" 2>/dev/null || true)
-    if [ -n "$P" ] && kill -0 "$P" 2>/dev/null; then
+    if watcher_alive "$P" "$K"; then
       [ -n "$OLD" ] && [ "$OLD" = "$(identity "$K" source)" ] || { echo 'LEC_ASYNC pending proof identity differs; retained' >&2; exit 11; }
       run_start "$K" "$NAME" "$GOAL"; exit 0
     fi
@@ -348,14 +374,16 @@ start)
     echo 'LEC_ASYNC proof inputs differ or existing proof has no identity; retain its scope and use a fresh kit' >&2
     exit 11
   fi
-  rm -f "$K"/lec_async.{on,ready,rc,stop,abort,aborted,done,pid,mode,unit_rc}
+  rm -f "$K"/lec_async.{on,ready,rc,stop,abort,aborted,done,pid,pid_start,mode,unit_rc}
   identity "$K" source > "$K/lec_async.source_identity"
   if [ "${OT_LECUNIT:-1}" != 0 ] && command -v ot-heavy > /dev/null 2>&1; then echo unit; else echo exec; fi > "$K/lec_async.mode"
   echo "$NAME" > "$K/lec_async.owner"
   (cd "$K" && pwd -P) > "$K/lec_async.kit_path"
   touch "$K/lec_async.on"; run_start "$K" "$NAME" "$GOAL"
   setsid nohup bash "$0" watch "$K" "$NAME" "$IMAGE" "$MEM" "$CPUS" "$DK" >> "$K/lec_async.log" 2>&1 < /dev/null 9>&- &
-  echo $! > "$K/lec_async.pid"
+  W=$!
+  pid_start "$W" > "$K/lec_async.pid_start"    # before the number: a reader never sees a new number with an old start
+  echo "$W" > "$K/lec_async.pid"
   ;;
 watch)
   K=$1; NAME=$2; IMAGE=$3; MEM=$4; CPUS=$5; DK=$6
@@ -520,7 +548,7 @@ finish)
   fi
   [ -f "$K/lec_async.ready" ] || touch "$K/lec_async.abort"
   P=$(cat "$K/lec_async.pid" 2>/dev/null)
-  until [ -f "$K/lec_async.done" ] || { [ -n "$P" ] && ! kill -0 "$P" 2>/dev/null; }; do sleep "${OT_LEC_ASYNC_POLL:-5}"; done
+  until [ -f "$K/lec_async.done" ] || { [ -n "$P" ] && ! watcher_alive "$P" "$K"; }; do sleep "${OT_LEC_ASYNC_POLL:-5}"; done
   # Keep identity/ready/on for exact proof reuse by later scopes.
   grep -h "^LEC_ASYNC\|^LEC WARNING" "$K/lec_async.log" 2>/dev/null | tail -2 >&2
   if [ -f "$K/lec_async.stop" ]; then echo "$SRC"; else echo "$RC"; fi

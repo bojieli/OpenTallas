@@ -1,9 +1,12 @@
 """lec_async.sh (FLOW-21, COORD 11-01 05:1x): the pre-route LEC runs beside place/CTS/route.
     python3 -m pytest -q tools/die_plan/test_lec_async.py"""
 import os
+import signal
 import subprocess
 import time
 from pathlib import Path
+
+import pytest
 
 HERE = Path(__file__).resolve().parent
 TOOL = HERE / "lec_async.sh"
@@ -26,6 +29,14 @@ stop) touch "$FAKE_K/flow.stopped";;
 rm) ;;
 esac
 '''
+
+
+@pytest.fixture(autouse=True)
+def _sigterm_works():
+    """`unshare --fork` hands SIGTERM on as ignored, and a shell can't trap what was ignored when it started: the watchers here would outlive their SIGTERM"""
+    old = signal.signal(signal.SIGTERM, signal.SIG_DFL)
+    yield
+    signal.signal(signal.SIGTERM, old)
 
 
 def _kit(tmp_path, code):
@@ -180,7 +191,6 @@ def _start_again(tmp_path, k, env):
 
 
 def test_a_watcher_killed_during_the_check_is_followed_by_a_new_check(tmp_path):
-    import signal
     k, env = _kit(tmp_path, 0)
     (k / "lec_async.ready").write_text("1\nsleep 2; exit 0\n")
     until = time.time() + 20
@@ -199,6 +209,29 @@ def test_a_watcher_killed_during_the_check_is_followed_by_a_new_check(tmp_path):
     _ready(k, "1", 0)                                          # the flow container writes this at its LEC step
     assert _finish(k, env, 0) == "0"
     assert (k / "docker_exec.args").exists() and (k / "lec_async.rc").read_text().strip() == "0"
+
+
+def test_a_recorded_number_that_belongs_to_another_process_is_no_running_check(tmp_path):
+    """the watcher got SIGKILL (no EXIT trap, no done) and its number is in use again: nobody checks"""
+    k, env = _kit(tmp_path, 0)
+    pid = (k / "lec_async.pid").read_text().strip()
+    boot = Path("/proc/sys/kernel/random/boot_id").read_text().strip()
+    assert (k / "lec_async.pid_start").read_text() == "%s %s %s\n" % (pid, boot, Path(f"/proc/{pid}/stat").read_text().rsplit(") ", 1)[1].split()[19])
+    p = _start_again(tmp_path, k, env)                          # normal: the watcher waits for its flow, the second start joins it
+    assert p.returncode == 0 and (k / "lec_async.pid").read_text().strip() == pid
+    for old_kit in (False, True):                               # old_kit: started before the start time was recorded
+        os.kill(int((k / "lec_async.pid").read_text()), signal.SIGKILL)
+        (k / "lec_async.pid").write_text(f"{os.getpid()}\n")
+        start = (k / "lec_async.pid_start").read_text().split(" ", 1)[1]
+        (k / "lec_async.pid_start").write_text(f"{os.getpid()} {start}")
+        if old_kit:
+            (k / "lec_async.pid_start").unlink()
+        (k / "lec_async.source_identity").write_text("of older inputs\n")
+        p = _start_again(tmp_path, k, env)
+        assert p.returncode == 0 and (k / "lec_async.pid").read_text().strip() != str(os.getpid()), p.stderr
+    os.kill(int((k / "lec_async.pid").read_text()), signal.SIGKILL)
+    (k / "lec_async.pid").write_text(f"{os.getpid()}\n")
+    assert _finish(k, env, 4) == "4"                           # does not wait for the other process to end
 
 
 def test_a_finished_check_counts_only_for_the_netlist_it_read(tmp_path):
