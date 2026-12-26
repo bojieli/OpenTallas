@@ -6,7 +6,21 @@
 // The boot words (es_cfg targets 12/13 law) and expected join word edges come from tools/qwen_kv_die/kvcal15_emb_die_model.py
 // (OT_KC15_DIR/{boot,words}.memh, bench.svh); every join word is checked at its exact edge relative to the JOIN start with
 // exact data; any root / station / merge / train / join fault fails.  Static: no ready, credit or wait.
+// OT_KC15_CHAIN (12-25): the chain station of the bound PC core (qkd_kv_pc_chain_station_b, two registers per PC) and the
+// plan's registers between neighbouring PCs, OT_KC15_OUT / OT_KC15_BACK = 4 x 32 six-bit counts, index 32*stack + pc:
+// OUT[pc] in front of i_next of pc, BACK[pc] in front of i_prev of pc.
 `include "bench.svh"
+`ifdef OT_KC15_CHAIN
+module kc15_dly #(parameter integer W = 1, N = 0) (input wire ck, rst_n, input wire [W-1:0] d, output wire [W-1:0] q);
+    generate if (N == 0) begin : g_0 assign q = d; end else begin : g_n
+        reg [W-1:0] r [0:N-1]; integer k;
+        always @(posedge ck or negedge rst_n)
+            if (!rst_n) for (k = 0; k < N; k = k + 1) r[k] <= '0;
+            else begin r[0] <= d; for (k = 1; k < N; k = k + 1) r[k] <= r[k - 1]; end
+        assign q = r[N-1];
+    end endgenerate
+endmodule
+`endif
 // KVJ-C3 2026-10-17: embedding slot player bench against the plan's join model (tools/qwen_kv_die/kvjc3_pc_chain.py).
 // Full shape: root -> 4 x 32 chain stations (players) -> 128 x qkd_static_kv_pc_es_merge (real strap endpoints) ->
 // 128 bench controller models (fixed es -> er latency LAT, data = a hash of {stack, pc, address}: the HBM controller
@@ -20,8 +34,14 @@
 `ifndef OT_KC15_DIR
 `define OT_KC15_DIR "."
 `endif
+`ifndef OT_KC15_ER
+`define OT_KC15_ER `OT_KC15_LAT
+`endif
+`ifndef OT_KC15_LAT
+`define OT_KC15_LAT 92
+`endif
 module tb_kvcal15_emb_die;
-    localparam integer MUT = `OT_KVJC3_MUT, LAT = 92, ROW0 = 24427;
+    localparam integer MUT = `OT_KVJC3_MUT, LAT = `OT_KC15_LAT, ER = `OT_KC15_ER, ROW0 = 24427;
     localparam integer SMUT = (MUT == 3 || MUT == 4) ? MUT : 0;
     reg ck = 0, rst_n = 0;
     always #1 ck = ~ck;
@@ -82,19 +102,31 @@ module tb_kvcal15_emb_die;
         for (p = 0; p < 32; p = p + 1) begin : g_p
             wire [287:0] wes, es; wire [317:0] ctx; wire ev; wire [60:0] eid; wire [28:0] ead; wire [4:0] epc; wire [1:0] est;
             wire iv, ih, isc, rs, cs, ts; wire [17:0] it; wire [5:0] iw; wire [15:0] ie;
+            wire [298:0] upi;
+`ifdef OT_KC15_CHAIN
+            localparam integer NO = 32'(6'(`OT_KC15_OUT >> (6 * (32 * s + p)))), NB = 32'(6'(`OT_KC15_BACK >> (6 * (32 * s + p))));
+            wire [778:0] dip; wire open_bt;
+            kc15_dly #(.W(779), .N(NO)) u_do (.ck(ck), .rst_n(rst_n), .d(ch[s][p + 1]), .q(dip));
+            if (p != 0) begin : g_b kc15_dly #(.W(299), .N(NB)) u_db (.ck(ck), .rst_n(rst_n), .d(up[s][p - 1]), .q(upi)); end
+            qkd_kv_pc_chain_station_b #(.MUT(SMUT)) u_st (.ck(ck), .rst_n(rst_n), .pc(5'(p)), .cfg_stack(2'(s)),
+                .di({1'b0, dip}), .dout({open_bt, ch[s][p]}), .land_es(), .land_er(261'd0), .wes(wes)
+`else
+            if (p != 0) begin : g_b assign upi = up[s][p - 1]; end
             qkd_kv_pc_chain_station #(.MUT(SMUT)) u_st (.ck(ck), .rst_n(rst_n), .pc(5'(p)), .cfg_stack(2'(s)),
-                .di(ch[s][p + 1]), .dout(ch[s][p]), .wes(wes), .es_context(ctx), .es_expected_valid(ev),
+                .di(ch[s][p + 1]), .dout(ch[s][p]), .wes(wes)
+`endif
+                , .es_context(ctx), .es_expected_valid(ev),
                 .es_expected_identity(eid), .es_expected_address(ead), .es_expected_pc(epc), .es_expected_stack(est),
                 .emb_issue_v(iv), .emb_token(it), .emb_word_index(iw), .emb_half(ih), .emb_scale(isc), .emb_epoch(ie),
                 .emb_return_slot(rs), .capture_slot(cs), .transfer_slot(ts), .fault(sf[32*s + p]));
-            // bench controller model: es -> er after LAT edges (er[0] = the read, er[256:1] = data)
-            reg [29:0] dl [0:LAT-1];
+            // bench controller model: es -> er after ER edges (LAT = the calendar's allowance) (er[0] = the read, er[256:1] = data)
+            reg [29:0] dl [0:ER-1];
             integer k;
             always @(posedge ck) begin
                 dl[0] <= {es[285:257], es[0]};
-                for (k = 1; k < LAT; k = k + 1) dl[k] <= dl[k - 1];
+                for (k = 1; k < ER; k = k + 1) dl[k] <= dl[k - 1];
             end
-            wire [260:0] er = {4'd0, dl[LAT-1][0] ? hdat(s, p, dl[LAT-1][29:1]) : 256'd0, dl[LAT-1][0]};
+            wire [260:0] er = {4'd0, dl[ER-1][0] ? hdat(s, p, dl[ER-1][29:1]) : 256'd0, dl[ER-1][0]};
             wire bv, bh, bs; wire [255:0] bd; wire [17:0] bt; wire [5:0] bw; wire [15:0] be;
             qkd_static_kv_pc_es_merge u_m (.ck(ck), .rst_n(rst_n), .pc(5'(p)), .cfg_stack(2'(s)), .wes(wes),
                 .emb_boot_ready(1'b1), .emb_issue_v(iv), .emb_token(it), .emb_word_index(iw), .emb_half(ih),
@@ -107,7 +139,7 @@ module tb_kvcal15_emb_die;
                     .capture_record(rec), .transfer_slot(ts), .upo(up[s][0]), .fault(hf[32*s]));
             end else begin : g_hop
                 qkd_embedding_static_return_hop u_h (.ck(ck), .rst_n(rst_n), .capture_slot(cs), .capture_v(bv),
-                    .capture_record(rec), .transfer_slot(ts), .upi(up[s][p - 1]), .upo(up[s][p]), .fault(hf[32*s + p]));
+                    .capture_record(rec), .transfer_slot(ts), .upi(upi), .upo(up[s][p]), .fault(hf[32*s + p]));
             end
         end
     end endgenerate
@@ -150,9 +182,9 @@ module tb_kvcal15_emb_die;
         $readmemh({`OT_KC15_DIR, "/boot.memh"}, boot);
         $readmemh({`OT_KC15_DIR, "/words.memh"}, wexp);
         nboot = 32 * 4 * 8 + 2;
-        // scale homes {stack, pc} = token[10:4]: EN/31, WS/0, WS/23 (the last token id), WN/5, and a mid token
+        // scale homes {stack, pc} = token[10:4]: EN/31, WS/0, WS/23 (the last token id), WN/5, WS/29; the third and the fifth read the scale first
         toks[0] = 18'd2037; toks[1] = 18'd102407; toks[2] = 18'd151935; toks[3] = 18'(1024 * 3 + (1 << 9) + (5 << 4) + 9);
-        toks[4] = 18'd77777;
+        toks[4] = 18'd80341;
         repeat (4) @(negedge ck); rst_n = 1; repeat (16) @(negedge ck);   // NATIVE32 join: 6-edge regional release
         for (i = 0; i < nboot; i = i + 1) begin
             cfg_we = 1; cfg_addr = boot[i][71:64]; cfg_data = boot[i][63:0]; @(negedge ck);

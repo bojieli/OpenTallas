@@ -651,13 +651,19 @@ if os.environ.get('OT_KV_PCC_RF4', '0') == '1':
     ES_CFG_CTRL_LAT, ES_SCALE_GAP = math.ceil(ES_CTRL_LAT_MEASURED * ES_CTRL_LAT_RESERVE), 8
 
 
-def es_cfg_words(ctrl_lat=ES_CFG_CTRL_LAT, relay=(0, 0, 0, 0), return_relay=(0, 0, 0, 0)):
+def es_cfg_words(ctrl_lat=ES_CFG_CTRL_LAT, relay=(0, 0, 0, 0), return_relay=(0, 0, 0, 0), chain=None):
     """KVJ-SMALL b2 10-17: boot dispatcher targets 12 / 13 (qkd_static_kv_boot_dispatch ESCFG=1) for the shared boot bus
     of qkd_kv_es_fan_root + qkd_embedding_static_join4_cal (KVJ-C3).  Image = kvjc3_pc_chain.boot_words.  Target 12 word
     a = {stack[1:0], pc[4:0], reg[2:0]} (the dispatcher's es_cfg_addr = a[7:0]; data[17:16] = stack is checked against
     a[9:8]); target 13 word a = beat segment a (8 words, unused segments {len 0, off 0} = never a slot)."""
     import kvjc3_pc_chain as C3
-    words = C3.boot_words(C3.emb_calendar(ctrl_lat, list(relay), return_relay=return_relay, scale_gap=ES_SCALE_GAP))
+    cal = C3.emb_calendar(ctrl_lat, list(relay), return_relay=return_relay, scale_gap=ES_SCALE_GAP, chain=chain)
+    if chain is not None:       # a bound die: its PC cores must hold the reads this calendar has out at once
+        C3.require_endpoints(cal)
+    else:
+        print(f'WARNING: endpoint form not checked: no PC chain table (OT_KV_PC_CHAIN), so this image names no PC cores; its embedding '
+              f'calendar has {C3.open_reads(cal)} read(s) out at one PC (kvjc3_pc_chain.require_endpoints)', file=sys.stderr)
+    words = C3.boot_words(cal)
     pc, beat = [None] * ES_CFG_WORDS[0], [(1 << 62)] * ES_CFG_WORDS[1]
     for addr, data in words:
         if data >> 62 == 0:
@@ -805,7 +811,26 @@ WRITER_KVN_BUSES = (('d2d_kv', 'skw', 'kvs_ctl', 'd2d__skw'), ('d2d_kv', 'srx', 
                     ('d2d_kv', 'kvn_word_identity', 'kvs_ctl', 'd2d__kvn_word_identity'))
 
 
-def writer_die(relay_stages, deltas):
+def die_pc_chain():
+    """The registers between the PCs of the bound die (kvjc3_pc_chain.load_chain).  The embedding words, the row fill check
+    and the writer ages all take this one table; a die compiled on its relays without it stops, and so does a table of another
+    plan: its shas must be those of OT_KV_BUS_GROUPS (required) and of OT_KV_PLAN_JSON (when set)."""
+    import kvjc3_pc_chain as C3
+    path = os.environ.get('OT_KV_PC_CHAIN')
+    if not path:
+        raise ValueError('OT_KV_PC_CHAIN is not set: the embedding return calendar of a bound die needs the register count '
+                         'between every two neighbouring PCs (kvjc3_pc_chain.load_chain)')
+    chain = C3.load_chain(path)
+    if not os.environ.get('OT_KV_BUS_GROUPS'):
+        raise ValueError('OT_KV_PC_CHAIN needs OT_KV_BUS_GROUPS (the lane table of the plan it was made for)')
+    for env, key in (('OT_KV_BUS_GROUPS', 'bus_groups_sha256'), ('OT_KV_PLAN_JSON', 'plan_sha256')):
+        file = os.environ.get(env)
+        if file and hashlib.sha256(Path(file).read_bytes()).hexdigest() != chain[key]:
+            raise ValueError(f'{path}: made for another plan ({key} {chain[key][:12]} is not the sha of {env}={file})')
+    return chain
+
+
+def writer_die(relay_stages, deltas, chain=None):
     doc = json.loads(Path(relay_stages).read_text()) if not isinstance(relay_stages, dict) else relay_stages
     B = {(b['src']['inst'], b['src']['port'], b['dst']['inst'], b['dst']['port']): b['stages'] for b in doc['buses']}
     kv = {'.'.join(k[:2]) + '->' + '.'.join(k[2:]): B[k] for k in WRITER_KVN_BUSES if k in B}
@@ -816,7 +841,7 @@ def writer_die(relay_stages, deltas):
     import kvjc3_pc_chain as C3
     d = die_emb_relays(doc)
     down = [x + deltas['hroot']['chain'] for x in d['down']]
-    wa = C3.writer_ages(down)
+    wa = C3.writer_ages(down, chain)
     per = {st: dict(down=down[i], pc31_wes=wa[f'{st}_31']['wes_lane01'], pc0_ctrl_es=wa[f'{st}_0']['ctrl_es_lane23'])
            for i, st in enumerate(C3.STACKS)}
     return dict(kvn_relays=next(iter(kv.values())), kvn_buses=kv, land_chain=deltas['hroot']['chain'], per_stack=per,
@@ -825,7 +850,7 @@ def writer_die(relay_stages, deltas):
                      'it leaves the writer; KVN words reach the writer kvn_relays edges after the d2d end')
 
 
-def emb_fill(layout, deltas, die=None, ctrl_lat=ES_CFG_CTRL_LAT):
+def emb_fill(layout, deltas, die=None, ctrl_lat=ES_CFG_CTRL_LAT, chain=None):
     """the fill deadline on the link calendar layout (+ die relays when given; None = the zero-relay model)"""
     import kvjc3_pc_chain as C3
     d = die or dict(down=[0] * 4, ret=[0] * 4, svc_root=0, svc_join=0, slot=0, source='zero-relay model')
@@ -835,7 +860,7 @@ def emb_fill(layout, deltas, die=None, ctrl_lat=ES_CFG_CTRL_LAT):
         raise ValueError(f'emb_fill: join start {-skew} edges after the fan root start: beat calendar has no law for it')
     down = [x + hl['chain'] for x in d['down']]
     ret = [x + hl['embedding'] + skew for x in d['ret']]
-    cal = C3.emb_calendar(ctrl_lat, down, return_relay=ret, scale_gap=ES_SCALE_GAP)
+    cal = C3.emb_calendar(ctrl_lat, down, return_relay=ret, scale_gap=ES_SCALE_GAP, chain=chain)
     eb = layout['hbm_embedding_budget']
     r = eb['result_at_kv_host'] + d['svc_root']
     last = r + cal['last_word'] + deltas['emb_join']
@@ -1619,10 +1644,11 @@ def compile_all(pr, epoch=0x0b0b, program_words=None, workdir=None, die_cfg_word
     hl = pr.get('hroot_landing', dict(chain=0, fan=0, gather=0, embedding=0))
     es_relay, es_return = [hl['chain']] * 4, [hl['embedding']] * 4
     _die_rs = os.environ.get('OT_KV_EMB_FILL_RELAYS')     # KV-CAL15: compile targets 12/13 on the plan's real relays
+    _chain = die_pc_chain() if _die_rs else None
     if _die_rs and pr['kind'] == 'die':                   # (down / return per stack + root-join skew + LAND, emb_fill law)
-        _f = emb_fill(cal['program'], pr.get('cal_deltas') or CAL_DELTAS_ZERO, die_emb_relays(_die_rs))
+        _f = emb_fill(cal['program'], pr.get('cal_deltas') or CAL_DELTAS_ZERO, die_emb_relays(_die_rs), chain=_chain)
         es_relay, es_return = _f['down'], _f['ret']
-    es_pc, es_beat = es_cfg_words(relay=es_relay, return_relay=es_return)
+    es_pc, es_beat = es_cfg_words(relay=es_relay, return_relay=es_return, chain=_chain)
     prog_cal = cal['program']
     lay = prog_cal['layers']
     starts = [l['start'] for l in lay]
@@ -1689,7 +1715,7 @@ def compile_all(pr, epoch=0x0b0b, program_words=None, workdir=None, die_cfg_word
         from tools.qwen_kv_die import kv_group_start as GS
         gs = (GS.rebase(gs[0], run_ev - pr['att'] + LR.START_LEAD - pr['start_relays']), gs[1])
         kgo_ev, d_v = gs[0]['kgo'] - (LR.START_LEAD - pr['start_relays']), gs[0]['vgo'] - gs[0]['kgo']
-    wdie = writer_die(_die_rs, pr.get('cal_deltas') or CAL_DELTAS_ZERO) if _die_rs and pr['kind'] == 'die' else None
+    wdie = writer_die(_die_rs, pr.get('cal_deltas') or CAL_DELTAS_ZERO, _chain) if _die_rs and pr['kind'] == 'die' else None
     kvn_age = pr['kvn']
     if wdie and os.environ.get('OT_KV_WRITER_DIE', '0') == '1':   # KV-EMBWIN16: writer start on the die's KVN relays
         kvn_age = wdie['kvn_relays']
@@ -1890,7 +1916,7 @@ def compile_all(pr, epoch=0x0b0b, program_words=None, workdir=None, die_cfg_word
     if MU:              # MU-KV-BOOT 10-19 (OT_KV_MU=1): target 1 MU form + target 3 MU ownership roots (mu_calendar)
         ctl = None
         if PCC_RF4:         # the shared PC controllers as an exclusive resource of the frame + the embedding fetch in an open window
-            f0 = emb_fill(prog_cal, cd, die_emb_relays(_die_rs) if _die_rs else None)
+            f0 = emb_fill(prog_cal, cd, die_emb_relays(_die_rs) if _die_rs else None, chain=_chain)
             ctl = dict(busy=ctl_open + STATIC_MIN, window=ctl_open, fetch=f0['controller_span'],
                        age=1 + pr['groups'] + 1 + cal_pin_edges(pr))
             # every KV word of a layer must wait at its controller when the window opens: STATIC_MIN serves waiting words only
@@ -1910,7 +1936,7 @@ def compile_all(pr, epoch=0x0b0b, program_words=None, workdir=None, die_cfg_word
     if int(bundle['images'][-1]['digest'], 16) != digest:
         raise ValueError('HOST ISA image digest differs from the layer programme LP_DIGEST')
     die_rs = os.environ.get('OT_KV_EMB_FILL_RELAYS')      # KV-CAL15: the plan's relay_stages.json (case_kv/)
-    fill = emb_fill(prog_cal, cd, die_emb_relays(die_rs) if die_rs else None)
+    fill = emb_fill(prog_cal, cd, die_emb_relays(die_rs) if die_rs else None, chain=_chain)
     if os.environ.get('OT_KV_EMB_FILL_STRICT', '0') == '1' and fill['status'] != 'PASS':
         raise ValueError(f'embedding fill deadline: margin {fill["margin"]} (last join word {fill["last_word"]} + 1 > row_tx '
                          f'slot {fill["row_tx_slot"]}); embed window {fill["embed_window"]} -> {fill["embed_window_needed"]}')
@@ -1930,7 +1956,7 @@ def compile_all(pr, epoch=0x0b0b, program_words=None, workdir=None, die_cfg_word
                 link_cfg=dict(target=LINK_CFG_TARGET, program=link_words, check=link_check),
                 # dispatcher targets 12 / 13 (ESCFG=1, order 1..9, 11, 12, 13, 0): the KVJ-C3 PC chain root + join4_cal
                 # calendar constants (kvjc3_pc_chain.boot_words at ctrl_lat ES_CFG_CTRL_LAT, relays 0); same HOST note
-                es_cfg=dict(targets=list(ES_CFG_TARGETS), pc=es_pc, beat=es_beat, ctrl_lat=ES_CFG_CTRL_LAT, relay=es_relay, return_relay=es_return))
+                es_cfg=dict(targets=list(ES_CFG_TARGETS), pc=es_pc, beat=es_beat, ctrl_lat=ES_CFG_CTRL_LAT, relay=es_relay, return_relay=es_return, pc_chain=_chain))
 
 
 # ---- MU-KV-BOOT 10-19: the multi-user boot images (OT_KV_MU=1) ---------------------------------------------------------
