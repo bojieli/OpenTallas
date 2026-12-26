@@ -86,3 +86,35 @@ def test_main_holds_stdin_first_and_the_job_gets_it():
     src = (HERE / "ot-run").read_text()
     assert "def main():\n    self_ssh_local()\n    hold_stdin()\n" in src
     assert "host, remote], stderr=subprocess.PIPE, **({} if JOB_STDIN is None else dict(stdin=JOB_STDIN)))" in src
+
+
+RELOAD = r"""
+import importlib.machinery
+import importlib.util
+import os
+import sys
+
+loader = importlib.machinery.SourceFileLoader("test_ot_run_reload_input", sys.argv[1])
+module = importlib.util.module_from_spec(importlib.util.spec_from_loader(loader.name, loader))
+loader.exec_module(module)
+module.log_signal = lambda *a, **k: None
+rt = sys.argv[2]
+module.hold_stdin()
+assert os.read(0, 1) == b""          # held aside
+successor = lambda exe, argv, env: os.write(1, open(0, "rb", closefd=False).read())   # what the exec'd ot-run finds on fd 0
+assert module.reexec_if_runtime_changed(0.0, argv=[], real=rt + "/" + "a" * 12 + "/tools/fleet/ot-run", execv=successor, env={})
+"""
+
+
+def test_the_runtime_reload_hands_the_piped_stream_to_the_successor(tmp_path):
+    rt = tmp_path / "claude" / "rt"   # the layout RT_RE matches
+    new = rt / ("b" * 12) / "tools" / "fleet"
+    new.mkdir(parents=True)
+    (new / "ot-run").write_text("")
+    (rt / "current").symlink_to("b" * 12)
+    env = dict(os.environ)
+    env.pop("OT_RUN_NO_RELOAD", None)
+    payload = bytes(range(256)) * 4096
+    r = subprocess.run([sys.executable, "-c", RELOAD, str(HERE / "ot-run"), str(rt)], input=payload, capture_output=True, env=env, timeout=60)
+    assert r.returncode == 0, r.stderr.decode()[-2000:]
+    assert r.stdout == payload
