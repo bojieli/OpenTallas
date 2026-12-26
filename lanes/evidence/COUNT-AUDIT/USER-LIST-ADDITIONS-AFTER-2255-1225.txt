@@ -32,3 +32,9 @@ Changed since then:
    of columns and of narrow vias stay as they are.
 8. KV kv3_hg_v3 08671ec21036 (not signed), named in 2f as not read yet: read once now. Five M4 wires overlap core metal of other nets inside
    qkd_ectlk_q3, the same fault as in kv3_hg_v1p3__r81da466fe. Second readings of both are running or follow.
+9. KV kv3_hgi_v5 9430d63fbbb0 (routed, not signed): the plan row changed after the build. It fits the earlier plan t10 (my pin dump of this database
+   has the same 9,857 pins and the same outline), but by one reading of KV-PC-ROWS it doesn't fit the new plan w6: 42 of its 127 clock and start
+   pins are up to 28.4 um off; data pins, registers and outline fit. It stays "routed" with a mark, like a block with an outline mismatch. DIE-KV
+   is asking whether version 3 of the plan can put the old places back; then it fits again. Otherwise it needs a rebuild.
+   How many more: of the 84 routed, unsigned KV blocks, 16 fitted t10, this one included, so at most 15 others can be affected. The comparison
+   with w6 is being asked for. 67 didn't fit t10 either, and one wasn't read.
