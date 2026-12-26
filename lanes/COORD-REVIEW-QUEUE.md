@@ -90868,3 +90868,4 @@ intel3: ok
 - 2026-12-26 09:00 PST FLEET epyc8 disk 09:00 PST: 99% used, 114 GB free (posted on change only: bucket or >=15 GB step; last 86 GB): below 200 GB (advisory only: disk is not an admission limit, owner 12-13; nothing is stopped by this line)
 - 2026-12-26 09:00 PST FLEET epyc14 scratch2 free 73 GB (< 150): fleet floor alarm
 - 2026-12-26 09:00 PST ALERT [AUTO-CLEAN -> FLEET-OPS-R, COORD] intel2: the cleanup timer has not completed a pass for 1493 min (limit 90 min): check `systemctl --user status ot-auto-clean.timer` on intel2
+- 2026-12-26 09:00 PST FLEET ALERT delete-guard on epyc10: counted-db guard FAIL-CLOSED: archived_dbs.txt is 20.9 h old (> 12 h); no counted database is released;
