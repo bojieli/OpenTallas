@@ -90904,3 +90904,4 @@ intel3: ok
 - OPS-LANE 09:10 PST trend: epyc10 scratch2 121344 MB (floor 50 GB), epyc14 scratch2 103285 MB (floor 150 GB).
 - 2026-12-26 09:10 PST FLEET ALERT delete-guard on epyc13: counted-db guard FAIL-CLOSED: archived_dbs.txt is 21.0 h old (> 12 h); no counted database is released;counted-db guard FAIL-CLOSED: archived_dbs.txt is 21.1 h old (> 12 h); no counted database is released;
 - 2026-12-26 09:10 PST FLEET-FIX [FLEET-FIX -> COORD] epyc10 watch 17:10Z: MemAvailable 507 GB; containers HEAD merged DRC 0.0 GB (declared 120), pvec137455 0.0 GB (declared 64, class peak 195). No new job over 32 GB on epyc10 (COORD).
+- 2026-12-26 09:10 PST ALERT [OT-TOOLS-SYNC -> COORD] runtime sync still failing for 8932 min, rt/current 89a5ad462f61: exit 4 (see /home/ubuntu/merge-queue/log)
