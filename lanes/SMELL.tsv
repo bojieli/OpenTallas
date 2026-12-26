@@ -9545,3 +9545,5 @@ t	kit	die	type	stage	trigger	value	render	owner
 1798305304	/dev/shm/DRC-FIX/params/lec9/red2/ot_s81dv_norm_finish/kit	?	kit	gate_b.ys	SILENT	log silent 1.0 h (> 1 h)	no-odb-yet	DRC-FIX
 1798306204	/dev/shm/S81-COL/coreown/sta_cland_w1081_e_s18__2953fa25cd1a	?	sta_cland_w1081_e_s18__2953fa25cd1a	deck	SILENT	log silent 1.1 h (> 1 h)	no-odb-yet	S81-COL-WAVE
 1798306204	/dev/shm/S81-CAPC5R-drc/db/tmpx773f7fh	?	tmpx773f7fh	check	SILENT	log silent 1.3 h (> 1 h)	no-odb-yet	S81-CAPC5R
+1798307104	/dev/shm/S81-COL/coreown/dsfd_cfifo_crs4__be76a1e3db98	?	dsfd_cfifo_crs4__be76a1e3db98	deck	SILENT	log silent 1.2 h (> 1 h)	no-odb-yet	S81-COL-WAVE
+1798307104	/srv/opentallas-scratch2/claude/C1X-A/k/kit_t8/gen/dsdv_slice_c1x_C__t8	?	dsdv_slice_c1x_C__t8	3_3_place_gp	PLACE	placement density 0.99 (> 0.8)	epyc7:/srv/opentallas-scratch2/claude/C1X-A/k/kit_t8/gen/dsdv_slice_c1x_C__t8/smell_review/3_3_place_gp-1226-0945PST (rendering)	C1X-A
