@@ -15,7 +15,7 @@ from pathlib import Path
 MUT = {  # name: (cell instance, old, new)
     "rel_early": ("u_kvhw_rr_host_rst_n_c_qkd_hr_core_tx", "_m1)", "_m0)"),
     "no_async": ("u_kvhw_rr_host_rst_n_m0", ".arst_n(kvhw_rr_host_rst_n_raw)", ".arst_n(1'b1)"),
-    "follow_noclr": ("u_kvhw_fl_boot_go_0", ".arst_n(kvhw_rr_die_rst_n_raw)", ".arst_n(1'b1)"),
+    "follow_noclr": ("u_kvhw_fl_boot_go_0", ".arst_n(kvhw_rr_link_rst_n_raw)", ".arst_n(1'b1)"),   # the spec's follow reset
     "txv_short": ("u_kvhw_st_qkd_hr_phy_adp_3__tx_v", ".D(3)", ".D(2)"),
     "exec_long": ("u_kvhw_is_qkd_hr_core_prompt__u_program__execution_active", ".D(1)", ".D(2)"),
     "fault_short": ("u_kvhw_is_qkd_hr_core_guard__u_guard__physical_faults", ".D(2)", ".D(1)"),
@@ -35,6 +35,8 @@ def main():
     rec = json.loads((b / "parent_stations.json").read_text())
     if mut:
         cell, old, new = MUT[mut]
+        if mut == "rel_early" and any(r.get("chain") for r in rec["rows"]):
+            cell += "_h0"            # relay with private chains: the first chain flop takes an earlier mid flop
         lines = src.split("\n")
         hit = [i for i, l in enumerate(lines) if re.search(r"\b%s \(" % re.escape(cell), l)]
         assert len(hit) == 1 and old in lines[hit[0]], (mut, len(hit))
@@ -95,7 +97,7 @@ def main():
             if (inst, p) not in raw_ports:
                 drive.append(rnd(f"dut.{inst}.{p}", w))
     for k, r in enumerate(relays):
-        net, D, raw = r["net"], r["stages"], f"dut.{r['inst']}.{r['port']}"
+        net, D, raw = r["net"], r["release_cycles"], f"dut.{r['inst']}.{r['port']}"
         t.append(f"  integer rc{k} = 0, rl{k} = 0, ru{k} = 0;")
         drive.append(f"    if (rl{k} == 0) begin {raw} = ~{raw}; rl{k} = {raw} ? $urandom_range(1, 14) : $urandom_range(1, 5); ru{k}++; end\n    rl{k}--;\n    if (!{raw}) rc{k} = 0;")
         obs = [f"dut.{net}"]
