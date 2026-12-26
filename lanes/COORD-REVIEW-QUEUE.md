@@ -89923,3 +89923,4 @@ epyc13: ok
 epyc14: oth-ubuntu-916715-1798287492.scope
 intel3: ok
 - OPS-LANE 05:25 PST trend: intel3 scratch2 148732 MB.
+- 2026-12-26 05:26 PST DIED [QC-REBUILD-B] ot-run oth-ubuntu-3704513-1798291575 on tolerant-swine: rc=1 after 33 s, ended 05:26:46, log /srv/opentallas-scratch2/claude/QC-REBUILD-B/gl/ls_far.log, cmd: --mem 12 --threads 6 --hosts intel2 --strict-host --dir /srv/opentallas-scratch2/claude/QC-REBUILD-B/gl -- docker run --rm --network none -- | class=TOOL-TRACEBACK cause=Error: linksim.tcl, 2 OT_LINK_DELAY 92574 links need a cell, limit 60000 | evidence=./ls_far.log: OpenROAD 26Q3-1510-g6cb3f2b704 ./ls_far.log: Features included (+) or not (-): +GPU +GUI +Python ./ls_far.log: This program is licensed under the BSD-3 license. See the LICENSE file for details. ./ls_far.log: Components of this program may be licensed under more restrictive licenses wh
