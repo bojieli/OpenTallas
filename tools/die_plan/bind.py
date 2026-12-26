@@ -1488,6 +1488,12 @@ class Binder:
         self.extra_lib, self.variants = [], []
         if self.ab.get("substitute_inst"):
             self.substitute_inst(base or str(E.REPO))
+        if self.ab.get("leaf_ties"):
+            import bind_leaf_ties                 # TXDP-SEL 12-25 (opt-in): literal bits on a new declared strap input of an as-built leaf
+            try:
+                bind_leaf_ties.apply(self)
+            except ValueError as exc:
+                raise BindError(str(exc)) from exc
         # BIND-UNDRIVEN-IN 11-23: every leaf with its connected widths BEFORE split / compose / bridge replace it: the
         # generated leaf has no interface of record, so its source leaves are judged in its place
         self._leaf_before = {c.path: E.Cell(c.path, c.module, dict(c.params), {pn: list(b) for pn, b in c.ports.items()
@@ -8065,6 +8071,9 @@ def cmd_bind(a):
     B.regen_params()
     import param_expect                         # asbuilt.param_regen.expect (opt-in): bound value = named value = calendar image, also when the hook failed
     B.errors.extend(param_expect.errors(B))
+    if B.ab.get("leaf_ties"):
+        import bind_leaf_ties
+        B.errors.extend(bind_leaf_ties.errors(B))
     import kv_guard_link_check as KGL           # after the leaf parameters: the values the bound RTL gets
     B.errors.extend(KGL.errors(B))
     import kv_base_check                        # same reason: the hook has just raised the V ports' DQ / RT (acts only in a tree that declares a KV base)
