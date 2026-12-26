@@ -90238,3 +90238,4 @@ intel3: oth-ubuntu-950808-1798287567.scope
 - 2026-12-26 06:30 PST FLEET epyc14 scratch2 free 70 GB (< 150): fleet floor alarm
 - 2026-12-26 06:30 PST DISK-WARN epyc7 /srv/opentallas-scratch2: only 148 GB free (warning steps 150/100/75 GB, alert floor 50 GB) (cron disk_rate.py; read-only)
 - 2026-12-26 06:30 PST DIED [QC-SIGN-A] ot-run oth-ubuntu-503482-1798295287 on outgoing-giraffe: rc=137 after 150 s, ended 14:30:34, log none, cmd: --hosts epyc8 --strict-host --dir /srv/opentallas-scratch2/claude/QC-SIGN-A/sta3ab/run_route --mem 60 --threads 16 -- docker run --rm --netw | class=OOM cause=SIGKILL (rc 137), memory limit
+- 2026-12-26 06:30 PST DISK-WARN epyc8 /srv/opentallas-scratch2: only 99 GB free (warning steps 150/100/75 GB, alert floor 50 GB) (cron disk_rate.py; read-only)
