@@ -87857,3 +87857,4 @@ intel3: oth-ubuntu-2836336-1798255677.scope
   | intel3 | 349 GB | 0 | 155 GB free | new folders ok |
 - 2026-12-25 22:06 PST FLEET fleet-watch ALERT epyc8: MEM<100GB. MemAvailable 88 GB of 1007, scratch2 free 110 GB, load 210.90 (hw threads 96), job threads ?/?. Redirect the next launches.
 - 2026-12-25 22:07 PST FLEET hourly host table (threads running/cap, free threads, load, avail mem):  Launch unpinned or on the hosts with free threads (epyc13, epyc8, epyc10) first.
+- 2026-12-25 22:07 PST DIED [IQ-LEPW-KV512] ot-run otrun-loved-redfish-3758782 on loved-redfish: rc=78 after 7 s, ended 06:07:16, log /srv/opentallas-scratch2/claude/IQ-LEPW-KV512/t29/t291f/xs4.log, cmd: --mem 16 --threads 1 --hosts epyc7 --strict-host --no-spill --dir /srv/opentallas-scratch2/claude/IQ-LEPW-KV512/t29/t291f -- bash -c cd /srv | class=NOT-RUN cause=NOT-RUN SETUP: NOT-RUN SETUP missing input /srv/opentallas-scratch2/claude/IQ-LEPW-KV512/t29/t291f/s4.json
