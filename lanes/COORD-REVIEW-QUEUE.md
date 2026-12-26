@@ -91901,3 +91901,14 @@ epyc13: ok
 epyc14: ok
 intel3: ok
 - 2026-12-26 14:26 PST DIED [PVSO] ot-run oth-ubuntu-3752793-1798321016 on mighty-parakeet: rc=2 after 2985 s, ended 22:26:36 env=wave+15, log /srv/opentallas-scratch2/claude/PVSO/kit8/kit_t1/place.log, cmd: --mem 65 --threads 8 --dir /srv/opentallas-scratch2/claude/PVSO/kit8/kit_t1/kit/gen/svc_hi_dsdv_svc_pvso_entry__t1 --stage /srv/opentallas-s | class=ROUTE-FAIL cause=OT-RUN-EVIDENCE ./run_place.log: make: *** [Makefile:521: do-place] Error 2 | evidence=./run_place.log: OT_FACE_FLOPS placed 15640 pin registers FIRM at their faces (12254 signal ports without a flop within 2 buffers; 0 cells duplicated for output ports sharing a merged flop); 0 ft stations j>=1 FIRM on their routes (0 missing) ./run_place.log: OT_ISTATIONS exact packed bank u_lpad_at
+- 2026-12-26 14:28 PST FLEET-FIX HOST TABLE 22:28Z (from ot-run --status; read before submitting: existing lane folders only on DRAINING hosts; no kits/binds/routes on intel2 until its scratch2 > 200 GB)
+  | host | admits memory | waiters | scratch2 | new folders |
+  |---|---|---|---|---|
+  | intel2 | 472 GB | 0 | 133 GB free | new job folders REFUSED (DRAINING) |
+  | epyc7 | 510 GB | 0 | 139 GB free | new job folders REFUSED (DRAINING) |
+  | epyc8 | 316 GB | 0 | 74 GB free | new job folders REFUSED (DRAINING) |
+  | epyc9 | 267 GB | 0 | 98 GB free | new job folders REFUSED (DRAINING) |
+  | epyc10 | 493 GB | 0 | 105 GB free | new job folders REFUSED (DRAINING) |
+  | epyc13 | 399 GB | 0 | 96 GB free | new job folders REFUSED (DRAINING) |
+  | epyc14 | 437 GB | 0 | 69 GB free | new job folders REFUSED (DRAINING) |
+  | intel3 | 446 GB | 0 | 136 GB free | new job folders REFUSED (DRAINING) |
