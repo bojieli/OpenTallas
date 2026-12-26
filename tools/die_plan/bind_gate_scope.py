@@ -189,6 +189,7 @@ FIX = {
     "RESETPUB": "solve and publish the reset rows again: retap.py --republish-reset",
     "RESETID": "solve and publish the reset rows again: retap.py --republish-reset",
     "ANCHORDRY": "record the reset anchor again (reset_anchor record)",
+    "ANCHORDRY-ACCEPT": "correct the line in the file OT_ANCHORDRY_ALLOW names; it must be made for exactly this plan",
     "RELAYNAMES": "solve the reset tree again and take the relay names from it",
     "RELAYSINK": "take the relay names from the elaborated die, or remove the row",
     "RELAYPLACE": "add a relay or move this one closer",
