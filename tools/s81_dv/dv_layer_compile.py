@@ -1484,7 +1484,7 @@ def compile_layer(layer, out, tree, sl='s_0S', smoke=True, workload=None, fixtur
         # S81-PLAN-1 11-10: Engram lookup RETURN_AGE from the bind's own RTL (main 1536, candidate 640), never main's
         from layer_prog import lower_eng as LENG
         ra, found = LENG.bound_return_age(Path(B['bound']) / 'rtl')
-        ctx['bound_eng'] = dict(return_age=ra, instances=[f'{f}:{i}' for f, i, _ in found], latency=LENG.latency(ra))
+        ctx['bound_eng'] = dict(return_age=ra, bind=str(B['bound']), plan=str(xmid_plan), instances=[f'{f}:{i}' for f, i, _ in found], latency=LENG.latency(ra))
         (out / 'bound_eng.json').write_text(json.dumps(dict(
             schema='opentallas.s81_dv.bound_eng.v1', bind_dir=str(B['bound']), **ctx['bound_eng']), indent=1,
             sort_keys=True) + '\n')

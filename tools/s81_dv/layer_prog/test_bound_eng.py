@@ -52,3 +52,110 @@ def test_env_bind(tmp_path, monkeypatch):
     assert E.lat_for()['return_age'] == 640
     monkeypatch.delenv('OT_BOUND_DATA')
     assert E.lat_for()['return_age'] == E.RETURN_AGE == 1536
+
+
+def bind(d, step=30, **drop):
+    """bind_latency.json with every chain hop at `step` edges; drop: lane=None removes it, lane=n sets it"""
+    import json
+    lanes = {'unit__eng__svc_14': step, 'unit__svc_14__eng': step}
+    for i in range(0, 14, 2):
+        lanes[f'idx__svc_{i}__svc_{i + 2}'] = lanes[f'unit__svc_{i + 2}__svc_{i}'] = step
+    lanes.update(drop)
+    (d / 'bind_latency.json').write_text(json.dumps(dict(buses=[dict(lane=k, bound_stages=v) for k, v in lanes.items() if v is not None])))
+    return d
+
+
+LIB = 'cores/e/e_tt.lib'
+
+
+def core(d, age, hwait=12, **kw):
+    """plan with one engine core and the table of waits built into the cores"""
+    import hashlib
+    import json
+    (d / 'cores/e').mkdir(parents=True, exist_ok=True)
+    (d / LIB).write_text('library')
+    e = dict(module='dsdv_eng_rr_e', lib=LIB, lib_sha256=hashlib.sha256(b'library').hexdigest(), return_age=age, hash_wait=hwait, db_sha12='0123456789ab')
+    e.update(kw)
+    (d / 'waits.json').write_text(json.dumps(dict(cores=[{k: v for k, v in e.items() if v is not None}])))
+    (d / 'plan.json').write_text(json.dumps(dict(partition_types=dict(eng__t1=dict(hard_cores=[dict(module='dsdv_eng_rr_e', lib=LIB)]), x={}))))
+    return d
+
+
+def low(d, age, op='eng.hbm_read'):
+    return E.lower(None, dict(op=op), dict(bound_eng=dict(return_age=age, bind=str(d), plan=str(d / 'plan.json'), root=str(d),
+                                                          core_waits=str(d / 'waits.json'))))
+
+
+def gap(r):
+    assert r['status'] == 'GAP' and not r['events']
+    return r['gap']['missing']
+
+
+def test_round_trip_counts_every_hop(tmp_path):
+    assert E.round_trip(bind(tmp_path)) == dict(lanes=480, tap_stages=90, service=401, total=971)
+    assert E.round_trip(bind(tmp_path), 20)['total'] == 975
+    assert E.round_trip(bind(tmp_path, unit__svc_4__svc_2=50))['total'] == 991
+    assert E.round_trip(bind(tmp_path, attn__svc_4__svc_6=41))['total'] == 982      # a second lane of the hop: the longer one
+
+
+@pytest.mark.parametrize('op', ['eng.lead_flit', 'eng.hash', 'eng.hbm_read'])
+def test_core_must_wait_for_the_round_trip(tmp_path, op):
+    r = low(core(bind(tmp_path), 971), 971, op)
+    assert r['status'] == 'PARTIAL' and r['events']
+    for age in (640, 970):
+        g = gap(low(core(tmp_path, age), age, op))
+        assert 'take up to 971 edges' in g and f'finished core waits {age}' in g
+    assert 'take up to 975' in gap(low(core(tmp_path, 971, 20), 971, op))               # hash wait of the same record
+
+
+def test_core_record_wins_over_the_bound_source(tmp_path):
+    """the counted core of 8 November waits 640 while the source says 1536"""
+    g = gap(low(core(bind(tmp_path), 640), 1536))
+    assert 'bound source waits 1536' in g and g.endswith(LIB + ' 640')
+
+
+def test_unknown_core_is_a_gap(tmp_path):
+    bind(tmp_path)
+    for kw in (dict(lib='other.lib'), dict(return_age=None), dict(hash_wait=None), dict(return_age='4096')):
+        assert 'no record of the waits' in gap(low(core(tmp_path, 4096, **kw), 4096))
+    assert 'not the recorded one' in gap(low(core(tmp_path, 4096, lib_sha256='0'), 4096))
+    core(tmp_path, 4096)
+    (tmp_path / 'waits.json').unlink()
+    assert 'waits.json' in gap(low(tmp_path, 4096))
+    core(tmp_path, 4096)
+    (tmp_path / 'plan.json').write_text('{"partition_types": {}}')
+    assert 'names 0 timing views' in gap(low(tmp_path, 4096))
+
+
+def test_unknown_round_trip_is_a_gap(tmp_path):
+    core(tmp_path, 4096)
+    assert 'no lane svc_4 -> svc_2' in gap(low(bind(tmp_path, unit__svc_4__svc_2=None), 4096))
+    assert 'no bound_stages' in gap(low(bind(tmp_path, unit__svc_4__svc_2='30'), 4096))
+    assert E.lower(None, dict(op='eng.hash'), dict(bound_eng=dict(return_age=4096)))['status'] == 'GAP'
+    assert E.lower(None, dict(op='eng.hash'), {})['status'] == 'PARTIAL'            # no bind: planning only
+
+
+def test_repository_record_of_the_counted_core():
+    lib = 'physical/die_plan/s81/cores/views/engrr_vJ_eco1_1108/dsdv_eng_rr_e/dsdv_eng_rr_e_tt.lib'
+    r = E.core_wait(dict(partition_types=dict(eng__t1=dict(hard_cores=[dict(module='dsdv_eng_rr_e', lib=lib)]))))
+    assert (r['return_age'], r['hash_wait'], r['db_sha12']) == (640, 12, 'e2eb598de76e')
+
+
+@pytest.mark.parametrize('sha', [None, '', '903c96ed1d2', 'not a sha256', 7])
+def test_a_core_without_a_finished_database_is_a_gap(tmp_path, sha):
+    bind(tmp_path)
+    assert low(core(tmp_path, 4096, 16), 4096)['status'] == 'PARTIAL'
+    assert 'names no finished database' in gap(low(core(tmp_path, 4096, 16, db_sha12=sha), 4096))
+
+
+def test_the_counted_core_has_640_in_the_real_table(tmp_path):
+    """e2eb598de76e bound under a source with the new default 4096: the core's own 640 counts, and it is too short for any die"""
+    import json
+    from pathlib import Path
+    root = Path(__file__).resolve().parents[3]
+    e, = [c for c in json.loads((root / E.CORE_WAITS).read_text())['cores'] if c['db_sha12'] == 'e2eb598de76e']
+    plan = dict(partition_types=dict(eng__t1=dict(hard_cores=[dict(module='dsdv_eng_rr_e', lib=e['lib'])])))
+    assert E.core_wait(plan, root)['return_age'] == 640
+    ctx = lambda age: dict(bound_eng=dict(return_age=age, bind=str(bind(tmp_path)), plan=plan, root=str(root)))
+    assert 'bound source waits 4096' in gap(E.lower(None, dict(op='eng.hbm_read'), ctx(4096)))
+    assert 'finished core waits 640' in gap(E.lower(None, dict(op='eng.hbm_read'), ctx(640)))
