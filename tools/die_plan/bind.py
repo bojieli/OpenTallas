@@ -2909,8 +2909,8 @@ class Binder:
             ring = getattr(self, "strap_out", {}).get((p, L["oname"]))
             if ring:                          # PAD-RING 12-25: the sender's lane pad is a strap value, not contents
                 inst_vals[("r8pad", ring[0])] = ring[1]
-            for site, _js in getattr(self, "strap_out_bits", {}).get((p, L["oname"]), ()):
-                inst_vals[("r8pad", site)] = 0
+            for site, _js, count in getattr(self, "strap_out_bits", {}).get((p, L["oname"]), ()):
+                inst_vals[("r8pad", site)] = count
         ibus = []
         for L in self.in_bus[p]:
             name = L["iname"]
@@ -4282,6 +4282,9 @@ class Binder:
                 *self.strap_pad_bits, self.strap_pad_sites, self.strap_pad_readers = SP.plan_sites(self, by_type, short_id)
                 self.strap_out, outs = SP.out_sites(self, by_type, short_id)
                 self.strap_out_bits, more = SP.out_bit_sites(self, by_type, short_id)      # QC gap registers 12-25: out_bus rows with bits
+                late = {(p, bus, j): c for (p, bus), v in self.strap_out_bits.items() for _s, js, c in v if c for j in js}
+                for key, (L, j) in (self.bitpos.items() if late else ()):       # the declared clocks of these bits: verify expects exactly them
+                    self.bitcyc[key] += late.get((key[0], L.get("oname"), j), 0)
                 for tn, new in more.items():
                     outs.setdefault(tn, {}).update(new)
                 for tn, new in outs.items():
@@ -5628,7 +5631,7 @@ class Binder:
             if some:
                 import strap_pads as SP
                 w = next(L["width"] for L in obus if L["oname"] == n)
-                sd, sbody, nb = SP.out_bits_rtl(n, w, [(s, self.strap_pad_site(tn, s)[1]) for s, _js in some], d)
+                sd, sbody, nb = SP.out_bits_rtl(n, w, [(s, self.strap_pad_site(tn, s)[1]) for s, _js, _count in some], d)
                 decl.extend(sd)
                 body.extend(sbody)
                 return nb
