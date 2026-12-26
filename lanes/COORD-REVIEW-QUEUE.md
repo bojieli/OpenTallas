@@ -89152,3 +89152,4 @@ intel3: ok
 - OPS-LANE 02:35 PST trend: intel3 scratch2 150888 MB.
 - OPS-LANE 02:35 PST trend: epyc10 scratch2 186948 MB (floor 50 GB), epyc14 scratch2 173790 MB (floor 150 GB).
 - 2026-12-26 02:35 PST HOST-UP epyc14 after 21 min
+- 2026-12-26 02:35 PST DIED [C1X-B] ot-run oth-ubuntu-2913388-1798281011 on outgoing-giraffe: rc=1 after 348 s, ended 10:35:51, log /srv/opentallas-scratch2/claude/S81-LEAF-N2/close/run_k46.log, cmd: --mem 16 --threads 2 --hosts epyc8 --strict-host --no-spill --dir /srv/opentallas-scratch2/claude/S81-LEAF-N2 -- bash /srv/opentallas-scratc | class=DESIGN-FAIL cause=OT-RUN-EVIDENCE ./t30w/one7.t46.log: MK-FAIL t46 taps half | evidence=./t30w/one7.t46.log: t46 MK FAILED taps half rc 4 ./t30w/one7.t46.log: MK-FAIL t46 taps half ./t30w/one7.t46.log: LEAF7-END
