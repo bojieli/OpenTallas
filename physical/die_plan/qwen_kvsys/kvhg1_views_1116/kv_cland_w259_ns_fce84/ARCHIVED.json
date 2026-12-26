@@ -1,0 +1,121 @@
+{
+ "schema": "opentallas.archived.v2",
+ "writer": "tools/fleet/ot-autoclean.py",
+ "lane": "AUTOCLEAN-7",
+ "rule": "OWNER 2026-11-07 18:1x: copy signed results to the AGIdock archive (copy only; never deleted here)",
+ "archive": "/archive/opentallas-signed-1106/epyc10/srv/opentallas-scratch2/claude/KV-AREA/hgiland/c5land/varF8/out/view/tree/physical/die_plan/qwen_kvsys/kvhg1_views_1116/kv_cland_w259_ns_fce84",
+ "date": "2026-12-12 17:54:46 UTC",
+ "verify": "OK files 18 bytes 2934828 sha256 all match",
+ "nfiles": 18,
+ "bytes": 2934828,
+ "files": [
+  {
+   "path": "/srv/opentallas-scratch2/claude/KV-AREA/hgiland/c5land/varF8/out/view/tree/physical/die_plan/qwen_kvsys/kvhg1_views_1116/kv_cland_w259_ns_fce84/clock_contract.json",
+   "size": 2148,
+   "mtime": 1794884567,
+   "sha256": "6d8ef794f12aecc655e176ad100d26ef3eb4ff9ef35de607d3f3406f07a41ace"
+  },
+  {
+   "path": "/srv/opentallas-scratch2/claude/KV-AREA/hgiland/c5land/varF8/out/view/tree/physical/die_plan/qwen_kvsys/kvhg1_views_1116/kv_cland_w259_ns_fce84/gates.json",
+   "size": 921,
+   "mtime": 1794882271,
+   "sha256": "2c12ba984f7936bcfebda0263fe41da7ae011885d691b8e5ebf37f59faeb6820"
+  },
+  {
+   "path": "/srv/opentallas-scratch2/claude/KV-AREA/hgiland/c5land/varF8/out/view/tree/physical/die_plan/qwen_kvsys/kvhg1_views_1116/kv_cland_w259_ns_fce84/kv_cland_w259_ns_fce84.core.json",
+   "size": 195,
+   "mtime": 1794882271,
+   "sha256": "4b55caecc8fd3024e13474a6a9dba8716fab2fa295f9bd2ca4c8648b16d1f4fb"
+  },
+  {
+   "path": "/srv/opentallas-scratch2/claude/KV-AREA/hgiland/c5land/varF8/out/view/tree/physical/die_plan/qwen_kvsys/kvhg1_views_1116/kv_cland_w259_ns_fce84/kv_cland_w259_ns_fce84.lef",
+   "size": 76624,
+   "mtime": 1794882271,
+   "sha256": "4b25c2cf530025eeb67f8b38ad0ac76902880371f66ed19ecc8be8a06b212187"
+  },
+  {
+   "path": "/srv/opentallas-scratch2/claude/KV-AREA/hgiland/c5land/varF8/out/view/tree/physical/die_plan/qwen_kvsys/kvhg1_views_1116/kv_cland_w259_ns_fce84/kv_cland_w259_ns_fce84_ff.lib",
+   "size": 437063,
+   "mtime": 1794882271,
+   "sha256": "c4e3a12eca867738526dc48c38e35f46a1afada0c565d499a6acde02740a9bb7"
+  },
+  {
+   "path": "/srv/opentallas-scratch2/claude/KV-AREA/hgiland/c5land/varF8/out/view/tree/physical/die_plan/qwen_kvsys/kvhg1_views_1116/kv_cland_w259_ns_fce84/kv_cland_w259_ns_fce84_tt.lib",
+   "size": 437597,
+   "mtime": 1794882271,
+   "sha256": "2154c0036c4e78b09103863ee1dfe76ecbc9dd2a4483b3f3cb38ec6c8a2cb88e"
+  },
+  {
+   "path": "/srv/opentallas-scratch2/claude/KV-AREA/hgiland/c5land/varF8/out/view/tree/physical/die_plan/qwen_kvsys/kvhg1_views_1116/kv_cland_w259_ns_fce84/landing_evidence/face_guard.json",
+   "size": 4093,
+   "mtime": 1794882271,
+   "sha256": "71f90a131c58b8595e39078dbf5450010d0a40345694b3a02f50660686753290"
+  },
+  {
+   "path": "/srv/opentallas-scratch2/claude/KV-AREA/hgiland/c5land/varF8/out/view/tree/physical/die_plan/qwen_kvsys/kvhg1_views_1116/kv_cland_w259_ns_fce84/landing_evidence/face_guard_source.py",
+   "size": 114637,
+   "mtime": 1794882271,
+   "sha256": "7ecd3a0d544a418011198a9e80ae33aecca330e1efd72b2932a90f5a5d49646b"
+  },
+  {
+   "path": "/srv/opentallas-scratch2/claude/KV-AREA/hgiland/c5land/varF8/out/view/tree/physical/die_plan/qwen_kvsys/kvhg1_views_1116/kv_cland_w259_ns_fce84/landing_evidence/kv_cland_w259_ns_fce84.lef",
+   "size": 76624,
+   "mtime": 1794882271,
+   "sha256": "4b25c2cf530025eeb67f8b38ad0ac76902880371f66ed19ecc8be8a06b212187"
+  },
+  {
+   "path": "/srv/opentallas-scratch2/claude/KV-AREA/hgiland/c5land/varF8/out/view/tree/physical/die_plan/qwen_kvsys/kvhg1_views_1116/kv_cland_w259_ns_fce84/landing_evidence/kv_cland_w259_ns_fce84_tt.lib",
+   "size": 437597,
+   "mtime": 1794882271,
+   "sha256": "2154c0036c4e78b09103863ee1dfe76ecbc9dd2a4483b3f3cb38ec6c8a2cb88e"
+  },
+  {
+   "path": "/srv/opentallas-scratch2/claude/KV-AREA/hgiland/c5land/varF8/out/view/tree/physical/die_plan/qwen_kvsys/kvhg1_views_1116/kv_cland_w259_ns_fce84/landing_evidence/land_slots.json",
+   "size": 152,
+   "mtime": 1794882271,
+   "sha256": "1f33aecbaf5ecccceb19673fde90fab87e187f31a1f0103a6afbd91ed7d956d6"
+  },
+  {
+   "path": "/srv/opentallas-scratch2/claude/KV-AREA/hgiland/c5land/varF8/out/view/tree/physical/die_plan/qwen_kvsys/kvhg1_views_1116/kv_cland_w259_ns_fce84/landing_evidence/manifest.json",
+   "size": 1116,
+   "mtime": 1794882271,
+   "sha256": "ea8ad73a39f5bd642b1e485aa6cfee2aab7fb4c9bbee820080c5e18c0f0a6aa3"
+  },
+  {
+   "path": "/srv/opentallas-scratch2/claude/KV-AREA/hgiland/c5land/varF8/out/view/tree/physical/die_plan/qwen_kvsys/kvhg1_views_1116/kv_cland_w259_ns_fce84/landing_evidence/netlist.v",
+   "size": 1250971,
+   "mtime": 1794882271,
+   "sha256": "dbd6412ab6a0f0645a83229ee69f2df62a55ba0689fa3a0d09b5faae59918b96"
+  },
+  {
+   "path": "/srv/opentallas-scratch2/claude/KV-AREA/hgiland/c5land/varF8/out/view/tree/physical/die_plan/qwen_kvsys/kvhg1_views_1116/kv_cland_w259_ns_fce84/landing_evidence/provenance.json",
+   "size": 4040,
+   "mtime": 1794882271,
+   "sha256": "5670b0c893bab1a12eb311eef88e71d6fcce417c692ac4648fdcfb7034becbe1"
+  },
+  {
+   "path": "/srv/opentallas-scratch2/claude/KV-AREA/hgiland/c5land/varF8/out/view/tree/physical/die_plan/qwen_kvsys/kvhg1_views_1116/kv_cland_w259_ns_fce84/landing_evidence/signoff.json",
+   "size": 21999,
+   "mtime": 1794882271,
+   "sha256": "acc1c262440893f0a69c00fb5d6e130c1cd0ab17f75fcb62c8245cab2bfddb89"
+  },
+  {
+   "path": "/srv/opentallas-scratch2/claude/KV-AREA/hgiland/c5land/varF8/out/view/tree/physical/die_plan/qwen_kvsys/kvhg1_views_1116/kv_cland_w259_ns_fce84/pins.json",
+   "size": 42672,
+   "mtime": 1794882271,
+   "sha256": "40d8ada397f29e9aaefc8f2ee8f91f1b15beda4a27168641645fd686609c08b4"
+  },
+  {
+   "path": "/srv/opentallas-scratch2/claude/KV-AREA/hgiland/c5land/varF8/out/view/tree/physical/die_plan/qwen_kvsys/kvhg1_views_1116/kv_cland_w259_ns_fce84/provenance.json",
+   "size": 4380,
+   "mtime": 1794882271,
+   "sha256": "b4322d5263dd087720b2587b8a4e4a7f1222399aef9b98c03fbbbd5acce8810d"
+  },
+  {
+   "path": "/srv/opentallas-scratch2/claude/KV-AREA/hgiland/c5land/varF8/out/view/tree/physical/die_plan/qwen_kvsys/kvhg1_views_1116/kv_cland_w259_ns_fce84/signoff.json",
+   "size": 21999,
+   "mtime": 1794882271,
+   "sha256": "acc1c262440893f0a69c00fb5d6e130c1cd0ab17f75fcb62c8245cab2bfddb89"
+  }
+ ]
+}

@@ -1,0 +1,5 @@
+RECORD of the view libraries of kv_cland_w672_ns_3ae78 (KV-PV-S2, 26 Dec 2026). Copied from hub lanes/evidence/KV-PV-S2/childproof/CHILD-PROOF-1225.tsv; nothing re-run today.
+counted database: odb sha a6595addd9e9122c8dd68bcb5d8144baede94d2b8b465c25a2c41e46c7d81e9f
+b0c066b3ee24ff0e289602bf80f1f336f56bf28439207672af2f395acab14806  kv_cland_w672_ns_3ae78_tt.lib  (proven library, TT)
+a6151f3fca9ae6264eedcc886d90e6c999cb1ad7d953651ad2b103018124e050  kv_cland_w672_ns_3ae78_ff.lib  (proven library, FF)
+eaf92c69e6a548fd64792db6a6f391fe11120caaecaccd4cc013eb242cdff708  kv_cland_w672_ns_3ae78.lef with cut lines (proven LEF)

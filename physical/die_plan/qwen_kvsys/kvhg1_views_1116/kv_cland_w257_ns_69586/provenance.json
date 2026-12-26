@@ -1,0 +1,98 @@
+{
+ "kit": {
+  "schema": "opentallas.qc.core_freeze.v1",
+  "kit": "kv_cland_w257_ns_69586_synth0",
+  "module": "kv_cland_w257_ns_69586",
+  "plan_type": "private_cland_child",
+  "outline_um": [
+   46.224,
+   49.68
+  ],
+  "ref_tile": "/srv/opentallas-scratch2/claude/cland-macro-1/rk/kv_cland_w257_ns_69586",
+  "spec": "/srv/opentallas-scratch2/claude/cland-macro-1/rk/kv_cland_w257_ns_69586/spec.json",
+  "spec_sha256": "1526d458db77ba4f6974bb6d224d57b6c9f3565125dff938ebf4229db3866c72",
+  "pins_file": "/srv/opentallas-scratch2/claude/cland-macro-1/rk/kv_cland_w257_ns_69586/pins.json",
+  "pins_sha256": "a3dd1faef421b00690bcb683738ce7abd551b5b81af2f34479c6da4d63b5f6be",
+  "pins": 537,
+  "plan_lef": "plan pin table (plan_pins_contract)",
+  "clocks": [
+   "clk"
+  ],
+  "resets": [
+   "rst_n",
+   "rst_xn",
+   "t_rst_n"
+  ],
+  "recipe_sha256": "7b49443b99168ea9145eedb5b71b01e6996ae7bc940fce62c7a352527517547a",
+  "period_ps": 833.0,
+  "insertion_ps": 250.0,
+  "insertion_ff_ps": 202.5,
+  "insertion_basis": {
+   "tt": "die qwen_kvsys plan clock insertion (CLAND-MACRO-1)",
+   "ff": "die qwen_kvsys plan clock insertion (CLAND-MACRO-1)"
+  },
+  "insertion_tol_ps": 40.0,
+  "rc": "setRC_rcx_asap7.tcl",
+  "unc_setup_ps": 0.0,
+  "unc_hold_ps": 25.0,
+  "gates": [
+   "rtl_lint (pre-synth)",
+   "sdc_lint (pre-synth)",
+   "selrange (synth)",
+   "face_guard (post-synth)",
+   "lec (post-synth)",
+   "pin_audit",
+   "signoff.py tt,ff"
+  ],
+  "repo_rev": "5260b8afa42",
+  "sdc_lint_sha256": "e3e66c8e367702d64fbb16aa696ffe1d0085caae8e48e308996e72ea7a10b069",
+  "face_guard_sha256": "7ecd3a0d544a418011198a9e80ae33aecca330e1efd72b2932a90f5a5d49646b",
+  "signoff_sha256": "c03280b4ce3aae962021023d75aaabbdc4c6054d930318cb0518cd12eb766bf9",
+  "macros": {},
+  "sram_pincol_halo": [],
+  "rtl_patches": [],
+  "kit_hash": "56c01ca8eef152ff",
+  "timing_modes": {
+   "mode": "two-mode tc setup / BC hold (kit_modes.py stage)",
+   "tt": 250.0,
+   "ff": 202.5,
+   "default": true
+  },
+  "pins_canon_sha256": "8a34d158215918dc6480460f73e7d7cd36b91c740aaf23a583897ef51a5f67a3",
+  "pins_placed_canon_sha256": "2a97d15d50d8896704160eab0c70599099d314f49677e2b85f32ac86edca6ec5",
+  "pins_canon_basis": "kit freeze record"
+ },
+ "verdict": "SIGNED (signoff.py verdict SIGNED; routed LEC EQUIVALENT)",
+ "views_status": "signoff",
+ "src": "/srv/opentallas-scratch2/claude/cland-macro-1/rk/kv_cland_w257_ns_69586/kits/kv_cland_w257_ns_69586_synth0",
+ "src_commit": null,
+ "flow_tag": null,
+ "autopilot_id": null,
+ "export": {
+  "tool": "tools/autopilot/export_view.py (autopilot PROBE_VIEW_READ + view_payload)",
+  "exported": "2026-11-16T02:03:38-08:00",
+  "kit": "/srv/opentallas-scratch2/claude/cland-macro-1/rk/kv_cland_w257_ns_69586/kits/kv_cland_w257_ns_69586_synth0",
+  "base": "/srv/opentallas-scratch2/claude/cland-macro-1/rk/kv_cland_w257_ns_69586/kits/kv_cland_w257_ns_69586_synth0/run/results/asap7/kq_kv_cland_w257_ns_69586_synth0/base",
+  "signoff": "/srv/opentallas-scratch2/claude/cland-macro-1/rk/kv_cland_w257_ns_69586/kits/kv_cland_w257_ns_69586_synth0/signoff/signoff.json",
+  "signoff_sha256": "81b9446fdfccb184c7d289e7772575d032a0f84534e80f139c8497f773eefa1e",
+  "signoff_generated": "2026-11-15T23:06:30-08:00",
+  "odb": "/srv/opentallas-scratch2/claude/cland-macro-1/rk/kv_cland_w257_ns_69586/kits/kv_cland_w257_ns_69586_synth0/run/results/asap7/kq_kv_cland_w257_ns_69586_synth0/base/6_final.odb",
+  "odb_not_newer_than_signoff": true,
+  "lec": "/srv/opentallas-scratch2/claude/cland-macro-1/rk/kv_cland_w257_ns_69586/kits/kv_cland_w257_ns_69586_synth0/lec/lec.json",
+  "note": "FABLE-FIX-KV-PV-ECTLK ring master export 11-16",
+  "lib_basis": null,
+  "files_sha256": {
+   "kv_cland_w257_ns_69586.lef": "0ba70d218a284c1f503199f67afdae249b825df50f18ccc0336e299050e398b1",
+   "kv_cland_w257_ns_69586_ff.lib": "7a19f9333d0d05f264995656f4977cc28707e60dc02872775fc73a23e9775ef8",
+   "kv_cland_w257_ns_69586_tt.lib": "05a5cba9ba3ca1a26fe0cf69d66ff981d42b5a30b2a0d7d19a0dd109a07945c5",
+   "pins.json": "7b82c9bd970f7d4a7682f493be2d164c5e2ba089bf0cdc24fe4365f52f428e7a"
+  },
+  "pin_access": {
+   "ok": true,
+   "top_layer": "M5",
+   "signal_pins": 537,
+   "without_access": [],
+   "n_without_access": 0
+  }
+ }
+}

@@ -1,0 +1,98 @@
+{
+ "kit": {
+  "schema": "opentallas.qc.core_freeze.v1",
+  "kit": "kv_cland_w259_ns_fce84_synth0",
+  "module": "kv_cland_w259_ns_fce84",
+  "plan_type": "private_cland_child",
+  "outline_um": [
+   46.656,
+   49.68
+  ],
+  "ref_tile": "/srv/opentallas-scratch2/claude/cland-macro-1/rk/kv_cland_w259_ns_fce84",
+  "spec": "/srv/opentallas-scratch2/claude/cland-macro-1/rk/kv_cland_w259_ns_fce84/spec.json",
+  "spec_sha256": "d37497e491a81ebbbc87b1fe6825a67bd978e82317d312d6eb5067f70bb0dbb3",
+  "pins_file": "/srv/opentallas-scratch2/claude/cland-macro-1/rk/kv_cland_w259_ns_fce84/pins.json",
+  "pins_sha256": "b59a4924ec15c20e1bb59215367eee92afe95258098c2d6580123acd03349b5d",
+  "pins": 541,
+  "plan_lef": "plan pin table (plan_pins_contract)",
+  "clocks": [
+   "clk"
+  ],
+  "resets": [
+   "rst_n",
+   "rst_xn",
+   "t_rst_n"
+  ],
+  "recipe_sha256": "a368d96565c2f20a7a84f4837e4c4acadee5b59eb913b6d49645f669797d1ae6",
+  "period_ps": 833.0,
+  "insertion_ps": 250.0,
+  "insertion_ff_ps": 202.5,
+  "insertion_basis": {
+   "tt": "die qwen_kvsys plan clock insertion (CLAND-MACRO-1)",
+   "ff": "die qwen_kvsys plan clock insertion (CLAND-MACRO-1)"
+  },
+  "insertion_tol_ps": 40.0,
+  "rc": "setRC_rcx_asap7.tcl",
+  "unc_setup_ps": 0.0,
+  "unc_hold_ps": 25.0,
+  "gates": [
+   "rtl_lint (pre-synth)",
+   "sdc_lint (pre-synth)",
+   "selrange (synth)",
+   "face_guard (post-synth)",
+   "lec (post-synth)",
+   "pin_audit",
+   "signoff.py tt,ff"
+  ],
+  "repo_rev": "5260b8afa42",
+  "sdc_lint_sha256": "e3e66c8e367702d64fbb16aa696ffe1d0085caae8e48e308996e72ea7a10b069",
+  "face_guard_sha256": "7ecd3a0d544a418011198a9e80ae33aecca330e1efd72b2932a90f5a5d49646b",
+  "signoff_sha256": "c03280b4ce3aae962021023d75aaabbdc4c6054d930318cb0518cd12eb766bf9",
+  "macros": {},
+  "sram_pincol_halo": [],
+  "rtl_patches": [],
+  "kit_hash": "752ceeea573ddb3a",
+  "timing_modes": {
+   "mode": "two-mode tc setup / BC hold (kit_modes.py stage)",
+   "tt": 250.0,
+   "ff": 202.5,
+   "default": true
+  },
+  "pins_canon_sha256": "fddc1370404cc6eb0c03e45aa221d68aa10efeecdd7c16c959215e72a65d744d",
+  "pins_placed_canon_sha256": "e83837328274c6ef95b4d7e89c221f6d7550ab5168b09c0707084555edd8b5c2",
+  "pins_canon_basis": "kit freeze record"
+ },
+ "verdict": "SIGNED (signoff.py verdict SIGNED; routed LEC record not given)",
+ "views_status": "signoff",
+ "src": "/srv/opentallas-scratch2/claude/cland-macro-1/rk/kv_cland_w259_ns_fce84/kits/kv_cland_w259_ns_fce84_synth0",
+ "src_commit": null,
+ "flow_tag": null,
+ "autopilot_id": null,
+ "export": {
+  "tool": "tools/autopilot/export_view.py (autopilot PROBE_VIEW_READ + view_payload)",
+  "exported": "2026-11-16T18:19:45-08:00",
+  "kit": "/srv/opentallas-scratch2/claude/cland-macro-1/rk/kv_cland_w259_ns_fce84/kits/kv_cland_w259_ns_fce84_synth0",
+  "base": "/srv/opentallas-scratch2/claude/cland-macro-1/rk/kv_cland_w259_ns_fce84/kits/kv_cland_w259_ns_fce84_synth0/run/results/asap7/kq_kv_cland_w259_ns_fce84_synth0/base",
+  "signoff": "/srv/opentallas-scratch2/claude/cland-macro-1/rk/kv_cland_w259_ns_fce84/kits/kv_cland_w259_ns_fce84_synth0/signoff/signoff.json",
+  "signoff_sha256": "acc1c262440893f0a69c00fb5d6e130c1cd0ab17f75fcb62c8245cab2bfddb89",
+  "signoff_generated": "2026-11-15T22:52:52-08:00",
+  "odb": "/srv/opentallas-scratch2/claude/cland-macro-1/rk/kv_cland_w259_ns_fce84/kits/kv_cland_w259_ns_fce84_synth0/run/results/asap7/kq_kv_cland_w259_ns_fce84_synth0/base/6_final.odb",
+  "odb_not_newer_than_signoff": true,
+  "lec": null,
+  "note": null,
+  "lib_basis": null,
+  "files_sha256": {
+   "kv_cland_w259_ns_fce84.lef": "4b25c2cf530025eeb67f8b38ad0ac76902880371f66ed19ecc8be8a06b212187",
+   "kv_cland_w259_ns_fce84_ff.lib": "c4e3a12eca867738526dc48c38e35f46a1afada0c565d499a6acde02740a9bb7",
+   "kv_cland_w259_ns_fce84_tt.lib": "2154c0036c4e78b09103863ee1dfe76ecbc9dd2a4483b3f3cb38ec6c8a2cb88e",
+   "pins.json": "40d8ada397f29e9aaefc8f2ee8f91f1b15beda4a27168641645fd686609c08b4"
+  },
+  "pin_access": {
+   "ok": true,
+   "top_layer": "M5",
+   "signal_pins": 541,
+   "without_access": [],
+   "n_without_access": 0
+  }
+ }
+}

@@ -1,0 +1,111 @@
+{
+ "kit": {
+  "schema": "opentallas.qc.core_freeze.v1",
+  "kit": "kv_cland_w672_ns_3ae78_synth0",
+  "module": "kv_cland_w672_ns_3ae78",
+  "plan_type": "private_cland_child",
+  "outline_um": [
+   107.568,
+   55.728
+  ],
+  "ref_tile": "/srv/opentallas-scratch2/claude/cland-macro-1/rk/kv_cland_w672_ns_3ae78",
+  "spec": "/srv/opentallas-scratch2/claude/cland-macro-1/rk/kv_cland_w672_ns_3ae78/spec.json",
+  "spec_sha256": "b5c06816a9b676b4fd548fead3a0509e9df7f9eedc2114e53267e80ac7eed38c",
+  "pins_file": "/srv/opentallas-scratch2/claude/cland-macro-1/rk/kv_cland_w672_ns_3ae78/pins.json",
+  "pins_sha256": "62e3dc678230da669bc6fc76dad12b5478f468dbd8ac3f4ffb6f95016e6cf646",
+  "pins": 1379,
+  "plan_lef": "plan pin table (plan_pins_contract)",
+  "clocks": [
+   "clk"
+  ],
+  "resets": [
+   "rst_n",
+   "rst_xn",
+   "t_rst_n"
+  ],
+  "recipe_sha256": "5afa6b8d63a0b611d983ec5a49bcf5ed357a0cdc1e1fc24d0cdcb18b950affb9",
+  "period_ps": 833.0,
+  "insertion_ps": 250.0,
+  "insertion_ff_ps": 202.5,
+  "insertion_basis": {
+   "tt": "die qwen_kvsys plan clock insertion (CLAND-MACRO-1)",
+   "ff": "die qwen_kvsys plan clock insertion (CLAND-MACRO-1)"
+  },
+  "insertion_tol_ps": 40.0,
+  "rc": "setRC_rcx_asap7.tcl",
+  "unc_setup_ps": 0.0,
+  "unc_hold_ps": 25.0,
+  "gates": [
+   "rtl_lint (pre-synth)",
+   "sdc_lint (pre-synth)",
+   "selrange (synth)",
+   "face_guard (post-synth)",
+   "lec (post-synth)",
+   "pin_audit",
+   "signoff.py tt,ff"
+  ],
+  "repo_rev": "5260b8afa42",
+  "sdc_lint_sha256": "e3e66c8e367702d64fbb16aa696ffe1d0085caae8e48e308996e72ea7a10b069",
+  "face_guard_sha256": "7ecd3a0d544a418011198a9e80ae33aecca330e1efd72b2932a90f5a5d49646b",
+  "signoff_sha256": "c03280b4ce3aae962021023d75aaabbdc4c6054d930318cb0518cd12eb766bf9",
+  "macros": {},
+  "sram_pincol_halo": [],
+  "rtl_patches": [],
+  "kit_hash": "7f4ed36b609a3a84",
+  "timing_modes": {
+   "mode": "two-mode tc setup / BC hold (kit_modes.py stage)",
+   "tt": 250.0,
+   "ff": 202.5,
+   "default": true
+  },
+  "pins_canon_sha256": "ad385d05b79299340cd8f3b3293ee9f2a0fb604d9816fbfbcdd09631115804ed",
+  "pins_placed_canon_sha256": "f409a50dae15bdd00b06cdaeca4e4922ab182e7ad09d253972c38523e55c5b81",
+  "pins_canon_basis": "kit freeze record"
+ },
+ "verdict": "SIGNED (signoff.py verdict SIGNED; routed LEC record not given)",
+ "views_status": "signoff",
+ "src": "/srv/opentallas-scratch2/claude/cland-macro-1/rk/kv_cland_w672_ns_3ae78/kits/kv_cland_w672_ns_3ae78_synth0",
+ "src_commit": null,
+ "flow_tag": null,
+ "autopilot_id": null,
+ "export": {
+  "tool": "tools/autopilot/export_view.py (autopilot PROBE_VIEW_READ + view_payload)",
+  "exported": "2026-11-16T18:19:52-08:00",
+  "kit": "/srv/opentallas-scratch2/claude/cland-macro-1/rk/kv_cland_w672_ns_3ae78/kits/kv_cland_w672_ns_3ae78_synth0",
+  "base": "/srv/opentallas-scratch2/claude/cland-macro-1/rk/kv_cland_w672_ns_3ae78/kits/kv_cland_w672_ns_3ae78_synth0/run/results/asap7/kq_kv_cland_w672_ns_3ae78_synth0/base",
+  "signoff": "/srv/opentallas-scratch2/claude/cland-macro-1/rk/kv_cland_w672_ns_3ae78/kits/kv_cland_w672_ns_3ae78_synth0/signoff/signoff.json",
+  "signoff_sha256": "105f23b6ea6959b74ab61abeee5d6e5b491663d62f0b6e2852987614a386b85d",
+  "signoff_generated": "2026-11-15T23:22:57-08:00",
+  "odb": "/srv/opentallas-scratch2/claude/cland-macro-1/rk/kv_cland_w672_ns_3ae78/kits/kv_cland_w672_ns_3ae78_synth0/run/results/asap7/kq_kv_cland_w672_ns_3ae78_synth0/base/6_final.odb",
+  "odb_not_newer_than_signoff": true,
+  "lec": null,
+  "note": null,
+  "lib_basis": null,
+  "files_sha256": {
+   "kv_cland_w672_ns_3ae78.lef": "a925ed03c09b01b8b6c5bf4daa859538e78fac02eb70584b237c5eaea2f3cc8a",
+   "kv_cland_w672_ns_3ae78_ff.lib": "b872b542c664c9da3da0107d04ad7d289d7b998b8fe3193e9082338d4f49e6d0",
+   "kv_cland_w672_ns_3ae78_tt.lib": "3cd078a619f0df23aa81330817b655bad54403610f34d4d5a369a51ac1cea603",
+   "pins.json": "bc4d5ec3e20656367c5576998f68fb69a73fcf1b5114405b656a0dcbf4295760"
+  },
+  "pin_access": {
+   "ok": true,
+   "top_layer": "M5",
+   "signal_pins": 1379,
+   "without_access": [],
+   "n_without_access": 0
+  },
+  "closed": {
+   "signoff.json": "105f23b6ea6959b74ab61abeee5d6e5b491663d62f0b6e2852987614a386b85d",
+   "landing_evidence": [
+    "face_guard.json",
+    "face_guard_source.py",
+    "kv_cland_w672_ns_3ae78.lef",
+    "kv_cland_w672_ns_3ae78_tt.lib",
+    "land_slots.json",
+    "netlist.v",
+    "provenance.json",
+    "signoff.json"
+   ]
+  }
+ }
+}
