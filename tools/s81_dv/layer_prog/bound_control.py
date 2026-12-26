@@ -372,6 +372,7 @@ def compile_control(*, layer, out, bound, inventory, timing, source_root, asbuil
         original_spacing=norm_spacing(before,die,leaf_routes)
     blocked=sum(p['status']!='PASS' for p in paths.values())
     spacing_fail=bool(spacing and any(r['status']!='PASS_CONTROL_SPACING' for r in spacing.values()))
+    from dv_layer_compile import programme_status
     record=dict(schema='opentallas.s81.bound_control_compile.v1',layer=layer,
         verdict='PASS_CONTROL_TRANSPORT' if not blocked else 'BLOCKED',die_sha256=die.die_sha,
         paths=paths,commands=commands,blocked_paths=blocked,
@@ -380,7 +381,7 @@ def compile_control(*, layer, out, bound, inventory, timing, source_root, asbuil
         timing_origin='actual seqhost output-register edge0; optional command dates relative to observed age0-command event',
         legacy_geometry_used=False,legacy_local_latency_used=False,
         root_boot_phase_qualified=False,leaf_store_residency_qualified=False,
-        native_job_sealed=False,full_token=False)
+        native_job_sealed=False,full_token=False,**programme_status(True))
     if proposed and not blocked and not spacing_fail:record['verdict']='PROPOSED_CONTROL_RETIME'
     elif spacing_fail:record['verdict']='FAIL_CONTROL_SPACING'
     out.mkdir(parents=True)
