@@ -51,7 +51,24 @@ module dsdv_idx_rg3_nq_native #(
     parameter integer KR = 0,
     // S81-SVCRS-3 11-10: PR = IRG pin-register stages in the chunk slices (dsdv_idx_rg2_chunk PR): engine
     // latency +16 PR, so EL = 124 + 16 PR (svc_lo bind: .EL(140), .PR(1)); default 0 = netlist unchanged.
-    parameter integer PR = 0
+    parameter integer PR = 0,
+    // S81-GUNIT 12-26: register stages for distance, every one default 0 = netlist unchanged.  No stage changes the qo / so
+    // timing: they lie before the emission calendar (slot of word w at T0 + 10 + P w) and use up run-ahead time T0.
+    //   KT, KB  key / query broadcast trunk of KT stages; chunk column c leaves it behind stage KB[8c +: 8] (1..KT); the
+    //           column sums wait KT - KB[c] stages, so the tail still sees the four columns on one edge
+    //   SRS     column sum return -> tail          SQS  score + metadata -> score queue
+    //   LWS     response landing -> landing memories (and the beat counters: a slot is ready only after its last write)
+    //   LMS     list word -> list memory           LAS / LQS  list memory read address / read data
+    //   PAS     item pop -> landing memory read; the slot is released behind the read as well
+    //   HRS     1: head readiness is a register per entry (head of 8 instead of 4 entries)
+    //   GSS     1: gather selection in two registers (one-hot, then the block), one extra edge a list word
+    // The loop score queue head -> assembler -> buffer free has no stage: at P = 3 two word buffers leave no edge for it
+    // (measured, 12-26).  It belongs beside the score queue; SQS and EOS carry the distance on both sides of it.
+    //   HXS     header beats                       EOS  emission result -> so (t0 is taken EOS earlier)
+    parameter integer KT = 0,
+    parameter [31:0]  KB = 32'h0,
+    parameter integer SRS = 0, SQS = 0, LWS = 0, LMS = 0, LAS = 0, LQS = 0, PAS = 0, HRS = 0, GSS = 0,
+    parameter integer HXS = 0, EOS = 0
 ) (
     input  wire          ck,
     input  wire          rst,
@@ -67,6 +84,15 @@ module dsdv_idx_rg3_nq_native #(
     output reg           fault
 );
     initial if (IQD > 1024 || SQD > 1024 || LFD > 1024 || DQR > 31 || DQR < 1) $fatal(1, "dsdv_idx_rg3: queue / budget sizes");
+    localparam integer HD = HRS != 0 ? 8 : 4, HW = HRS != 0 ? 4 : 3;   // show-ahead head of the item queue
+    // EOS / HXS need run-ahead for the first header beat; a stage count without its partner is a build error
+    generate if (KT != 0 && (KB[7:0] < 1 || KB[7:0] > KT || KB[15:8] < 1 || KB[15:8] > KT || KB[23:16] < 1 || KB[23:16] > KT ||
+                             KB[31:24] < 1 || KB[31:24] > KT)) begin : g_kb_bad
+        initial $fatal(1, "dsdv_idx_rg3: KB %h outside 1..KT %0d", KB, KT);
+    end
+    if (KT + SRS > 64 || HRS > 1 || GSS > 1) begin : g_st_bad
+        initial $fatal(1, "dsdv_idx_rg3: stage parameters");
+    end endgenerate
     localparam integer OW = 6;          // own_n width (DQR <= 31)
     localparam integer LFW = $clog2(LFD);
     localparam integer IW = 35;         // item {u 2, slot 4, cell 4, w 16, lane 4, lw, v, idx 3}
@@ -256,7 +282,7 @@ module dsdv_idx_rg3_nq_native #(
         if (hen[7])  begin jnd[20:16] <= qoi[41:37]; gatd <= {8{qoi[512]}}; end
         if (hen[8])  kb[15:0] <= qoi[67:52];
         if (hen[9])  kb[29:16] <= qoi[81:68];
-        if (hen[10]) t0 <= qoi[97:82];
+        if (hen[10]) t0 <= qoi[97:82] - 16'(EOS);
         if (hen[11]) hlen <= qoi[492:481];
         if (hen[12]) jbe[15:0] <= qoi[16:1];
         if (hen[13]) begin jbe[19:16] <= qoi[20:17]; jne[11:0] <= qoi[32:21]; end
@@ -273,7 +299,7 @@ module dsdv_idx_rg3_nq_native #(
     always @(posedge ck) begin
         if (hj2[0]) ds_e[15:0]  <= 16'(21'(jbd) + jnd - 21'd1);
         if (hj2[11]) ds_e[20:16] <= 5'((21'(jbd) + jnd - 21'd1) >> 16);
-        if (hj2[1]) begin spec_bad <= pp < 4'd2 || jn == 21'd0 || jk > 10'd512 || t0 < 16'd4;
+        if (hj2[1]) begin spec_bad <= pp < 4'd2 || jn == 21'd0 || jk > 10'd512 || t0 < 16'(4 + HXS) || (EOS != 0 && t0[15]);
                           lcnt <= (jn[3:0] == 4'd0) ? 5'd16 : {1'b0, jn[3:0]}; end
         if (hj2[2]) ds_e2[15:0] <= 16'(21'(jbe) + jne - 21'd1);
         if (hj2[3]) ds_e2[20:16] <= 5'((21'(jbe) + jne - 21'd1) >> 16);
@@ -320,11 +346,68 @@ module dsdv_idx_rg3_nq_native #(
     reg          lfr_e, lfd1, lfd2;
     reg  [LFW-1:0] lfr_a;
     wire [511:0] lf_q;
+    wire [LFW:0] lf_wv;
+    wire [1:0]   lm_we;
+    wire         lf_x, lf_xb;                       // read data one edge ahead; a read is under way
     genvar gh;
     generate for (gh = 0; gh < 2; gh = gh + 1) begin : g_lm
+        // own LMS write, LAS address and LQS data stages a memory; 0 = the signals of before
+        wire           m_re, m_we;
+        wire [LFW-1:0] m_ra, m_wa;
+        wire [255:0]   m_rd, m_wd;
+        if (LMS == 0) begin : g_wz
+            assign m_we = lf_push; assign m_wa = lf_wn[LFW-1:0]; assign m_wd = q_d[256 * gh +: 256];
+        end else begin : g_wp
+            (* keep = "true" *) reg           v [0:LMS-1];
+            (* keep = "true" *) reg [LFW-1:0] a [0:LMS-1];
+            (* keep = "true" *) reg [255:0]   d [0:LMS-1];
+            always @(posedge ck or negedge rl[22])
+                if (!rl[22]) for (int k = 0; k < LMS; k++) v[k] <= 1'b0;
+                else begin v[0] <= lf_push; for (int k = 1; k < LMS; k++) v[k] <= v[k - 1]; end
+            always @(posedge ck) begin
+                a[0] <= lf_wn[LFW-1:0]; d[0] <= q_d[256 * gh +: 256];
+                for (int k = 1; k < LMS; k++) begin a[k] <= a[k - 1]; d[k] <= d[k - 1]; end
+            end
+            assign m_we = v[LMS-1]; assign m_wa = a[LMS-1]; assign m_wd = d[LMS-1];
+        end
+        assign lm_we[gh] = m_we;
+        if (LAS == 0) begin : g_az
+            assign m_re = lfr_e; assign m_ra = lfr_a;
+        end else begin : g_ap
+            (* keep = "true" *) reg           v [0:LAS-1];
+            (* keep = "true" *) reg [LFW-1:0] a [0:LAS-1];
+            always @(posedge ck or negedge rl[16])
+                if (!rl[16]) for (int k = 0; k < LAS; k++) v[k] <= 1'b0;
+                else begin v[0] <= lfr_e; for (int k = 1; k < LAS; k++) v[k] <= v[k - 1]; end
+            always @(posedge ck) begin a[0] <= lfr_a; for (int k = 1; k < LAS; k++) a[k] <= a[k - 1]; end
+            assign m_re = v[LAS-1]; assign m_ra = a[LAS-1];
+        end
+        if (LQS == 0) begin : g_qz
+            assign lf_q[256 * gh +: 256] = m_rd;
+        end else begin : g_qp
+            (* keep = "true" *) reg [255:0] d [0:LQS-1];
+            always @(posedge ck) begin d[0] <= m_rd; for (int k = 1; k < LQS; k++) d[k] <= d[k - 1]; end
+            assign lf_q[256 * gh +: 256] = d[LQS-1];
+        end
         dsdv_idx_rg2_m1k #(.SRAM_MACRO(SRAM_MACRO)) u_mem (
-            .ck(ck), .re(lfr_e), .ra(10'(lfr_a)), .rd(lf_q[256 * gh +: 256]),
-            .we(lf_push), .wa(10'(lf_wn[LFW-1:0])), .wd(q_d[256 * gh +: 256]));
+            .ck(ck), .re(m_re), .ra(10'(m_ra)), .rd(m_rd),
+            .we(m_we), .wa(10'(m_wa)), .wd(m_wd));
+    end
+    if (LMS == 0) begin : g_lmz
+        assign lf_wv = lf_wn;
+    end else begin : g_lmp
+        reg [LFW:0] n;                              // words that are in the memory: the reader's limit
+        always @(posedge ck or negedge rl[22])
+            if (!rl[22]) n <= '0; else if (hj1[2]) n <= '0; else if (lm_we[0]) n <= n + 1'b1;
+        assign lf_wv = n;
+    end
+    if (LAS + LQS + GSS == 0) begin : g_lfz
+        assign lf_x = lfr_e; assign lf_xb = 1'b0;
+    end else begin : g_lfp                          // one read at a time: lf_xb blocks the next one
+        reg [LAS+LQS+GSS-1:0] x;
+        always @(posedge ck or negedge rl[16])
+            if (!rl[16]) x <= '0; else x <= (LAS+LQS+GSS)'({x, lfr_e});
+        assign lf_x = x[LAS+LQS+GSS-1]; assign lf_xb = |x;
     end endgenerate
 
     // ================================================================== window clock
@@ -529,16 +612,49 @@ module dsdv_idx_rg3_nq_native #(
     reg  [7:0]  fw;
     reg         iq_room32, iq_room2;
     reg  [1:0]  jq_room;
+    wire [3:0]  lx_v, lx_h1;                        // the landing write behind LWS stages; the beat counters use it too
+    wire [3:0][9:0] lx_a;
+    wire [3:0][255:0] lx_d;
+    wire [3:0][3:0] lx_sl;
+    generate if (LWS == 0) begin : g_lwz
+        assign lx_v = lw_v; assign lx_h1 = lw_h1; assign lx_a = lw_a; assign lx_d = lw_d; assign lx_sl = lw_sl;
+    end else begin : g_lwp
+        (* keep = "true" *) reg [3:0]        v [0:LWS-1];
+        (* keep = "true" *) reg [3:0]        h [0:LWS-1];
+        (* keep = "true" *) reg [39:0]       a [0:LWS-1];
+        (* keep = "true" *) reg [1023:0]     d [0:LWS-1];
+        (* keep = "true" *) reg [15:0]       l [0:LWS-1];
+        always @(posedge ck or negedge rl[22])
+            if (!rl[22]) for (int k = 0; k < LWS; k++) v[k] <= 4'd0;
+            else begin v[0] <= lw_v; for (int k = 1; k < LWS; k++) v[k] <= v[k - 1]; end
+        always @(posedge ck) begin
+            h[0] <= lw_h1; a[0] <= lw_a; d[0] <= lw_d; l[0] <= lw_sl;
+            for (int k = 1; k < LWS; k++) begin h[k] <= h[k - 1]; a[k] <= a[k - 1]; d[k] <= d[k - 1]; l[k] <= l[k - 1]; end
+        end
+        assign lx_v = v[LWS-1]; assign lx_h1 = h[LWS-1]; assign lx_a = a[LWS-1]; assign lx_d = d[LWS-1]; assign lx_sl = l[LWS-1];
+    end endgenerate
     wire [1:0]  sfree = {!sb[1][sa[1]], !sb[0][sa[0]]};
     // gather ownership of the fetched list word (block b of entry e, word j = b >> 1, x = A ^ h(j); A and B own it when
     // x[3] == b[0]) and the entry is inside the list
-    wire [15:0] l_own;
+    wire [15:0] l_own, l_ownc;
+    wire [15:0] g_ohs;                              // GSS: registered one-hot of the lowest owned entry
+    wire        gs_ok;                              // GSS: the one-hot belongs to the present gm
+    generate if (GSS == 0) begin : g_gsz
+        assign l_own = l_ownc; assign g_ohs = 16'd0; assign gs_ok = 1'b1;
+    end else begin : g_gsp
+        reg [15:0] ow; (* keep = "true" *) reg [15:0] oh; reg ok;
+        always @(posedge ck) begin ow <= l_ownc; oh <= gm & (~gm + 16'd1); end
+        // gm changes at the start of a word (ws 4 -> 5) and then at most every second edge
+        always @(posedge ck or negedge rl[16]) if (!rl[16]) ok <= 1'b0; else ok <= ws == 3'd5;
+        assign l_own = ow; assign g_ohs = oh; assign gs_ok = ok;
+    end endgenerate
+    wire        w5 = ws == 3'd5 && gs_ok;
     genvar ge;
     generate for (ge = 0; ge < 16; ge = ge + 1) begin : g_lo
         wire [16:0] bb = lf_q[32 * ge +: 17];
         wire [15:0] jj = bb[16:1];
         wire [3:0]  x = me ^ jj[3:0] ^ jj[7:4] ^ jj[11:8] ^ jj[15:12];
-        assign l_own[ge] = (x[3] == bb[0]) && ((16'(gw) != nlw - 16'd1) || (5'(ge) < lcnt));
+        assign l_ownc[ge] = (x[3] == bb[0]) && ((16'(gw) != nlw - 16'd1) || (5'(ge) < lcnt));
     end endgenerate
     // lowest owned entry (priority replicas): low half from gmp[7:0], high half from gmp[15:8] gated by gmq == 0
     // three replicas, one per consumer: gmp -> g_b[8:0], gmr -> g_b[16:9], gm (g_oh) -> g_e / g_m1 / gnx
@@ -546,7 +662,7 @@ module dsdv_idx_rg3_nq_native #(
         pri16 = {lz ? (m[15:8] & (~m[15:8] + 8'd1)) : 8'd0, m[7:0] & (~m[7:0] + 8'd1)};
     endfunction
     wire        gq_z = gmq == 8'd0;
-    wire [15:0] g_oh = pri16(gm, gq_z), g_ohp = pri16(gmp, gq_z), g_ohr = pri16(gmr, gq_z);
+    wire [15:0] g_oh = GSS != 0 ? g_ohs : pri16(gm, gq_z), g_ohp = GSS != 0 ? g_ohs : pri16(gmp, gq_z), g_ohr = GSS != 0 ? g_ohs : pri16(gmr, gq_z);
     reg  [16:0] g_b; reg [3:0] g_e;
     integer e2;
     always @* begin
@@ -559,16 +675,16 @@ module dsdv_idx_rg3_nq_native #(
     end
     wire [15:0] g_m1 = gm & ~g_oh;
     wire [15:0] gm_n = hj4[4] ? 16'd0 : (ws == 3'd4 && lfd2) ? l_own :
-                       (ws == 3'd5 && ((!gsvk[1] && !gm_z) || (gsvk[1] && gphk[1]))) ? g_m1 : gm;
+                       (w5 && ((!gsvk[1] && !gm_z) || (gsvk[1] && gphk[1]))) ? g_m1 : gm;
     wire [15:0] gs_j = gsb[16:1];
     wire        gs_q = gs_j[4];
     wire [3:0]  gs_x = me ^ gs_j[3:0] ^ gs_j[7:4] ^ gs_j[11:8] ^ gs_j[15:12];
     wire        g_need = !sopen[gs_q] || socnt[gs_q] == 5'd16;
     wire [3:0]  g_sl = g_need ? sa[gs_q] : sop[gs_q];
     wire [3:0]  g_cl = g_need ? 4'd0 : socnt[gs_q][3:0];
-    wire        g_take = ws == 3'd5 && gsv && !gph && (g_need ? sfree[gs_q] : 1'b1) && iq_room2 && jq_room[gs_q];
+    wire        g_take = w5 && gsv && !gph && (g_need ? sfree[gs_q] : 1'b1) && iq_room2 && jq_room[gs_q];
     wire        s_alloc = ws == 3'd2 && sfree[gg[0]] && iq_room32 && jq_room[gg[0]];
-    wire        l_rd = ws == 3'd4 && 16'(gw) < nlw && !lfr_e && !lfd1 && !lfd2 && lf_rn == gw && lf_rn < lf_wn;
+    wire        l_rd = ws == 3'd4 && 16'(gw) < nlw && !lfr_e && !lf_xb && !lfd1 && !lfd2 && lf_rn == gw && lf_rn < lf_wv;
     integer q, s;
     // walker control (reset): state, phases, pushes, list read, decisions
     always @(posedge ck or negedge rl[16])
@@ -577,7 +693,7 @@ module dsdv_idx_rg3_nq_native #(
             u_al <= 5'd0; u_gt <= 5'd0; u_cl <= 1'b0;
         end else begin
             ipush <= 1'b0; u_al <= 5'd0; u_gt <= 5'd0; u_cl <= 1'b0;
-            lfr_e <= l_rd; lfd1 <= lfr_e; lfd2 <= lfd1;
+            lfr_e <= l_rd; lfd1 <= lf_x; lfd2 <= lfd1;
             if (hj4[0]) begin ws <= gat ? 3'd4 : 3'd1; gsv <= 1'b0; gph <= 1'b0; end
             else case (ws)
                 3'd1: ws <= 3'd2;
@@ -590,7 +706,7 @@ module dsdv_idx_rg3_nq_native #(
                     if (16'(gw) >= nlw) begin ws <= 3'd6; u_cl <= 1'b1; end
                     else if (lfd2) ws <= 3'd5;
                 end
-                3'd5: begin
+                3'd5: if (gs_ok) begin
                     if (!gsv) begin                                    // select the first block of the word
                         if (gm_z) ws <= 3'd4; else gsv <= 1'b1;
                     end else if (!gph) begin                           // decide: take (item A) or stall (close open slots)
@@ -611,7 +727,7 @@ module dsdv_idx_rg3_nq_native #(
             reg nsv, nph;
             nsv = gsv; nph = gph;
             if (hj4[0]) begin nsv = 1'b0; nph = 1'b0; end
-            else if (ws == 3'd5) begin
+            else if (w5) begin
                 if (!gsv) begin if (!gm_z) nsv = 1'b1; end
                 else if (!gph) begin if (g_take) nph = 1'b1; end
                 else begin nph = 1'b0; if (gm_z) nsv = 1'b0; end
@@ -624,7 +740,7 @@ module dsdv_idx_rg3_nq_native #(
         if (hj4[2]) lf_rn <= '0; else if (l_rd) lf_rn <= lf_rn + 1'b1;
         lfr_a <= lf_rn[LFW-1:0];
         if (hj4[3]) gw <= '0;
-        else if (ws == 3'd5 && ((!gsv && gm_z) || (gsv && gph && gm_z))) gw <= gw + 1'b1;
+        else if (w5 && ((!gsv && gm_z) || (gsv && gph && gm_z))) gw <= gw + 1'b1;
         gm <= gm_n; gmp <= gm_n; gmr <= gm_n; gmz <= gm_n; gmq <= gm_n[7:0];
         if (ws == 3'd2) begin wq <= gg[0]; wsl <= sa[gg[0]]; wc <= gk_cs; wr <= 1'b0; end
         // decision details for the update stage (unconditional: the update stage reads them one edge after the decision)
@@ -643,8 +759,8 @@ module dsdv_idx_rg3_nq_native #(
             if (wr) begin wc <= wc + 4'd1; if (wc == gk_ce && !gk_lg) gg <= gg + 12'd1; end
         end
         // gather selection (first block of a word, or the next one during item B)
-        if (ws == 3'd5 && ((!gsvk[0] && !gm_z) || (gsvk[0] && gphk[0]))) gsb[10:0] <= g_b[10:0];
-        if (ws == 3'd5 && ((!gsvk[2] && !gm_z) || (gsvk[2] && gphk[2]))) begin
+        if (w5 && ((!gsvk[0] && !gm_z) || (gsvk[0] && gphk[0]))) gsb[10:0] <= g_b[10:0];
+        if (w5 && ((!gsvk[2] && !gm_z) || (gsvk[2] && gphk[2]))) begin
             gsb[16:11] <= g_b[16:11]; gse <= g_e; gnx <= (g_e != 4'd15) && g_m1[g_e + 4'd1];
         end
         // job queue entry (written two edges later by the registered enables)
@@ -761,8 +877,8 @@ module dsdv_idx_rg3_nq_native #(
                 end
                 if (al2 && saoh[2][gu][s3]) begin snr0[gu][s3] <= 6'd0; snr1[gu][s3] <= 6'd0; end
                 else begin
-                    if (lw_v[gu] && lw_sl[gu] == 4'(s3)) snr0[gu][s3] <= snr0[gu][s3] + 6'd1;
-                    if (lw_v[2 + gu] && lw_sl[2 + gu] == 4'(s3)) snr1[gu][s3] <= snr1[gu][s3] + 6'd1;
+                    if (lx_v[gu] && lx_sl[gu] == 4'(s3)) snr0[gu][s3] <= snr0[gu][s3] + 6'd1;
+                    if (lx_v[2 + gu] && lx_sl[2 + gu] == 4'(s3)) snr1[gu][s3] <= snr1[gu][s3] + 6'd1;
                 end
                 if (al3[s3 / 4] && saoh[3][gu][s3]) snc[gu][s3] <= 5'd0;
                 else if (cons_v[gu] && cons_s[gu] == 4'(s3)) snc[gu][s3] <= snc[gu][s3] + 5'd1;
@@ -810,23 +926,23 @@ module dsdv_idx_rg3_nq_native #(
         wire rc  = c_v && c_u == 2'(gu);
         dsdv_idx_rg2_m1k #(.SRAM_MACRO(SRAM_MACRO)) u_h0 (
             .ck(ck), .re(rs0 || rc), .ra(rs0 ? s_row : c_row), .rd(h0q[gu]),
-            .we(lw_v[gu] && !lw_h1[gu]), .wa(lw_a[gu]), .wd(lw_d[gu]));
+            .we(lx_v[gu] && !lx_h1[gu]), .wa(lx_a[gu]), .wd(lx_d[gu]));
         dsdv_idx_rg2_m1k #(.SRAM_MACRO(SRAM_MACRO)) u_h1 (
             .ck(ck), .re(rc), .ra(c_row), .rd(h1q[gu]),
-            .we(lw_v[gu] && lw_h1[gu]), .wa(lw_a[gu]), .wd(lw_d[gu]));
+            .we(lx_v[gu] && lx_h1[gu]), .wa(lx_a[gu]), .wd(lx_d[gu]));
     end endgenerate
 
     // ================================================================== item queue (macro) + 4-entry show-ahead head
     reg  [9:0]  iq_w, iq_r;
     reg  [10:0] im_n;
     reg         ir_f;
-    reg  [3:0][IW-1:0] hq;
-    (* keep = "true" *) reg [3:0] hwa, hwb, hwc;   // head write pointer copies (12 / 12 / 11 bits)
-    (* keep = "true" *) reg [3:0] hra, hrb, hrc;   // head read pointer copies
-    reg  [2:0]  hn;
+    reg  [HD-1:0][IW-1:0] hq;
+    (* keep = "true" *) reg [HD-1:0] hwa, hwb, hwc;   // head write pointer copies (12 / 12 / 11 bits)
+    (* keep = "true" *) reg [HD-1:0] hra, hrb, hrc;   // head read pointer copies
+    reg  [HW-1:0] hn;
     (* keep = "true" *) reg [2:0] hne;             // hn != 0 copies (pop groups)
     wire [255:0] iq_q;
-    wire        ir_e = (im_n != 0) && ({1'b0, hn} + {3'b0, ir_f} <= 4'd2);
+    wire        ir_e = (im_n != 0) && ((HW+1)'(hn) + (HW+1)'(ir_f) <= (HW+1)'(HD - 2));
     wire [IW-1:0] ipd;
     assign ipd[11:0]  = gatk[2] ? ipd_g[11:0]  : ipd_s[11:0];
     assign ipd[23:12] = gatk[4] ? ipd_g[23:12] : ipd_s[23:12];
@@ -837,10 +953,10 @@ module dsdv_idx_rg3_nq_native #(
     // S81-IDXRD-1021: landing write tokens = kept copies of ir_f captured from ir_e on ir_f's own edge, one per head
     // entry x field (each feeds <= 12 data bits); ir_f keeps the pointer / count control.  No reset: ir_e is 0 while the
     // queue is held in reset (im_n = 0) and hq is data-only (hn = 0).
-    (* keep = "true" *) reg [3:0][2:0] irw;
-    always @(posedge ck) irw <= {12{ir_e}};
+    (* keep = "true" *) reg [HD-1:0][2:0] irw;
+    always @(posedge ck) irw <= {(3*HD){ir_e}};
     always @(posedge ck)
-        for (e3 = 0; e3 < 4; e3 = e3 + 1) begin
+        for (e3 = 0; e3 < HD; e3 = e3 + 1) begin
             if (irw[e3][0] && hwa[e3]) hq[e3][11:0]  <= iq_q[11:0];
             if (irw[e3][1] && hwb[e3]) hq[e3][23:12] <= iq_q[23:12];
             if (irw[e3][2] && hwc[e3]) hq[e3][34:24] <= iq_q[34:24];
@@ -848,7 +964,7 @@ module dsdv_idx_rg3_nq_native #(
     reg [IW-1:0] ih;
     always @* begin
         ih = '0;
-        for (e3 = 0; e3 < 4; e3 = e3 + 1) begin
+        for (e3 = 0; e3 < HD; e3 = e3 + 1) begin
             ih[11:0]  = ih[11:0]  | ({12{hra[e3]}} & hq[e3][11:0]);
             ih[23:12] = ih[23:12] | ({12{hrb[e3]}} & hq[e3][23:12]);
             ih[34:24] = ih[34:24] | ({11{hrc[e3]}} & hq[e3][34:24]);
@@ -859,7 +975,21 @@ module dsdv_idx_rg3_nq_native #(
     (* keep = "true" *) reg [2:0] room;
     wire        h_q = ih[33];
     wire [3:0]  h_s = ih[32:29];
-    wire        h_rdy = srdy[h_q][h_s] && q_done && act;
+    // HRS: every entry looks its slot up in advance.  srdy stays high from the last beat until the slot's last item is
+    // consumed, so a registered 1 can't be stale; the edge that writes an entry clears its flag.
+    wire        h_ok;
+    generate if (HRS == 0) begin : g_hrz
+        assign h_ok = srdy[h_q][h_s];
+    end else begin : g_hrp
+        (* keep = "true" *) reg [HD-1:0] er;
+        integer e4;
+        always @(posedge ck or negedge rl[24])
+            if (!rl[24]) er <= '0;
+            else for (e4 = 0; e4 < HD; e4 = e4 + 1)
+                er[e4] <= srdy[hq[e4][33]][hq[e4][32:29]] && !(irw[e4][2] && hwc[e4]);
+        assign h_ok = |(er & hrc);
+    end endgenerate
+    wire        h_rdy = h_ok && q_done && act;
     wire        ipop_a = hne[0] && h_rdy && room[0];       // head read pointers a / b
     wire        ipop_b = hne[1] && h_rdy && room[1];       // head read pointer c, hn, S stage
     assign      ipop_c = hne[2] && h_rdy && room[2];       // consumption counts, infl, iq_n
@@ -872,24 +1002,38 @@ module dsdv_idx_rg3_nq_native #(
             im_n <= im_n + (ipush ? 11'd1 : 11'd0) - (ir_e ? 11'd1 : 11'd0);
         end
     always @(posedge ck or negedge rl[24])
-        if (!rl[24]) begin hn <= 3'd0; hne <= 3'd0; hwa <= 4'd1; hwb <= 4'd1; hwc <= 4'd1; hra <= 4'd1; hrb <= 4'd1; hrc <= 4'd1; end
+        if (!rl[24]) begin hn <= '0; hne <= 3'd0; hwa <= HD'(1); hwb <= HD'(1); hwc <= HD'(1); hra <= HD'(1); hrb <= HD'(1); hrc <= HD'(1); end
         else begin : g_hn
-            reg [2:0] n1;
-            if (ir_f) begin hwa <= {hwa[2:0], hwa[3]}; hwb <= {hwb[2:0], hwb[3]}; hwc <= {hwc[2:0], hwc[3]}; end
-            if (ipop_a) begin hra <= {hra[2:0], hra[3]}; hrb <= {hrb[2:0], hrb[3]}; end
-            if (ipop_b) hrc <= {hrc[2:0], hrc[3]};
-            n1 = hn + (ir_f ? 3'd1 : 3'd0) - (ipop_b ? 3'd1 : 3'd0);
-            hn <= n1; hne <= {3{n1 != 3'd0}};
+            reg [HW-1:0] n1;
+            if (ir_f) begin hwa <= {hwa[HD-2:0], hwa[HD-1]}; hwb <= {hwb[HD-2:0], hwb[HD-1]}; hwc <= {hwc[HD-2:0], hwc[HD-1]}; end
+            if (ipop_a) begin hra <= {hra[HD-2:0], hra[HD-1]}; hrb <= {hrb[HD-2:0], hrb[HD-1]}; end
+            if (ipop_b) hrc <= {hrc[HD-2:0], hrc[HD-1]};
+            n1 = hn + (ir_f ? HW'(1) : HW'(0)) - (ipop_b ? HW'(1) : HW'(0));
+            hn <= n1; hne <= {3{n1 != '0}};
         end
+    // PAS stages between the pop and the read; the consumption count (slot release) follows the same stages
+    wire          pa_b, pa_c;
+    wire [IW-1:0] pa_it;
+    generate if (PAS == 0) begin : g_paz
+        assign pa_b = ipop_b; assign pa_c = ipop_c; assign pa_it = ih;
+    end else begin : g_pap
+        (* keep = "true" *) reg [1:0]    v [0:PAS-1];
+        (* keep = "true" *) reg [IW-1:0] d [0:PAS-1];
+        always @(posedge ck or negedge rl[25])
+            if (!rl[25]) for (int k = 0; k < PAS; k++) v[k] <= 2'b00;
+            else begin v[0] <= {ipop_c, ipop_b}; for (int k = 1; k < PAS; k++) v[k] <= v[k - 1]; end
+        always @(posedge ck) begin d[0] <= ih; for (int k = 1; k < PAS; k++) d[k] <= d[k - 1]; end
+        assign pa_b = v[PAS-1][0]; assign pa_c = v[PAS-1][1]; assign pa_it = d[PAS-1];
+    end endgenerate
     always @(posedge ck or negedge rl[25])
         if (!rl[25]) begin cons_v <= 2'b00; s_v <= 1'b0; c_v <= 1'b0; k_v <= 1'b0; end
         else begin
             cons_v <= 2'b00;
-            if (ipop_c && ih[34]) cons_v[h_q] <= 1'b1;
-            s_v <= ipop_b; c_v <= s_v; k_v <= c_v;
+            if (pa_c && pa_it[34]) cons_v[pa_it[33]] <= 1'b1;
+            s_v <= pa_b; c_v <= s_v; k_v <= c_v;
         end
     always @(posedge ck) begin
-        cons_s[0] <= h_s; cons_s[1] <= h_s; s_it <= ih; su_a <= ih[34:33]; su_b <= ih[34:33]; c_it <= s_it; k_it <= c_it;
+        cons_s[0] <= pa_it[32:29]; cons_s[1] <= pa_it[32:29]; s_it <= pa_it; su_a <= pa_it[34:33]; su_b <= pa_it[34:33]; c_it <= s_it; k_it <= c_it;
     end
     // scale extraction select (C stage: half-0 output of PC c_u, 32-b word idx): kept one-hot copies, registered at S
     (* keep = "true" *) reg [31:0] ssel;
@@ -922,29 +1066,54 @@ module dsdv_idx_rg3_nq_native #(
     assign k_key[543:512] = k_sc;
 
     // ================================================================== engine: 4 chunk columns + tail (fixed latency)
-    wire [3:0][31:0] csum;
-    wire [3:0]       cfl;
+    wire [3:0][31:0] csum, csr;                     // column sums at the columns / at the tail
+    wire [3:0]       cfl, cfr;
+    // KT: shared trunk {key, query codes, head, scale / w}; index 0 = the registers of before
+    wire [544*(KT+1)-1:0] tk_k; wire [512*(KT+1)-1:0] tk_c; wire [56*(KT+1)-1:0] tk_h; wire [KT:0] tk_v;
+    generate if (KT == 0) begin : g_ktz
+        assign tk_k = k_key; assign tk_c = ql_c; assign tk_h = {ql_h, ql_sw}; assign tk_v = ql_v;
+    end else begin : g_ktp
+        (* keep = "true" *) reg [544*KT-1:0] k; (* keep = "true" *) reg [512*KT-1:0] c; (* keep = "true" *) reg [56*KT-1:0] h;
+        (* keep = "true" *) reg [KT-1:0] v;
+        always @(posedge ck) begin k <= tk_k[544*KT-1:0]; c <= tk_c[512*KT-1:0]; h <= tk_h[56*KT-1:0]; end
+        always @(posedge ck or negedge rl[3]) if (!rl[3]) v <= '0; else v <= tk_v[KT-1:0];
+        assign tk_k = {k, k_key}; assign tk_c = {c, ql_c}; assign tk_h = {h, ql_h, ql_sw}; assign tk_v = {v, ql_v};
+    end endgenerate
     genvar gc;
     generate for (gc = 0; gc < 4; gc = gc + 1) begin : g_ch
         // per-column engine inputs: one kept query-code copy a column (D = qoi, same edge as ql_c), then KR kept relay
         // stages on {key, query codes, head, scale/w} and the query valid (reset copies) -- the column sees exactly the
         // ql_c / k_key sequence of before, KR edges later.
-        (* keep = "true" *) reg [511:0] qlc_c;
-        always @(posedge ck) qlc_c <= qoi[512:1];
+        localparam integer KBC = KT == 0 ? 0 : KB[8 * gc +: 8], CD = (KT - KBC) + SRS;
+        wire [511:0] qlc_c;
+        if (KT == 0) begin : g_qc
+            (* keep = "true" *) reg [511:0] r;
+            always @(posedge ck) r <= qoi[512:1];
+            assign qlc_c = r;
+        end else begin : g_qt
+            assign qlc_c = tk_c[512*KBC +: 512];
+        end
+        if (CD == 0) begin : g_csz
+            assign csr[gc] = csum[gc]; assign cfr[gc] = cfl[gc];
+        end else begin : g_csp
+            (* keep = "true" *) reg [32:0] d [0:CD-1];
+            always @(posedge ck) begin d[0] <= {cfl[gc], csum[gc]}; for (int k = 1; k < CD; k++) d[k] <= d[k - 1]; end
+            assign {cfr[gc], csr[gc]} = d[CD - 1];
+        end
         wire [543:0] kk_c; wire [511:0] qc_c; wire [7:0] qh_c; wire [47:0] qs_c; wire qv_c;
         if (KR == 0) begin : g_krz
-            assign kk_c = k_key; assign qc_c = qlc_c; assign qh_c = ql_h; assign qs_c = ql_sw; assign qv_c = ql_v;
+            assign kk_c = tk_k[544*KBC +: 544]; assign qc_c = qlc_c; assign qh_c = tk_h[56*KBC+48 +: 8]; assign qs_c = tk_h[56*KBC +: 48]; assign qv_c = tk_v[KBC];
         end else begin : g_krp
             (* keep = "true" *) reg [543:0] kr [0:KR-1];
             (* keep = "true" *) reg [511:0] cr [0:KR-1];
             (* keep = "true" *) reg [55:0]  hr [0:KR-1];
             (* keep = "true" *) reg [KR-1:0] vr;
             always @(posedge ck) begin
-                kr[0] <= k_key; cr[0] <= qlc_c; hr[0] <= {ql_h, ql_sw};
+                kr[0] <= tk_k[544*KBC +: 544]; cr[0] <= qlc_c; hr[0] <= tk_h[56*KBC +: 56];
                 for (int k = 1; k < KR; k++) begin kr[k] <= kr[k - 1]; cr[k] <= cr[k - 1]; hr[k] <= hr[k - 1]; end
             end
             always @(posedge ck or negedge rl[26 + gc])
-                if (!rl[26 + gc]) vr <= '0; else vr <= KR'({vr, ql_v});
+                if (!rl[26 + gc]) vr <= '0; else vr <= KR'({vr, tk_v[KBC]});
             assign kk_c = kr[KR - 1]; assign qc_c = cr[KR - 1]; assign qh_c = hr[KR - 1][55:48]; assign qs_c = hr[KR - 1][47:0];
             assign qv_c = vr[KR - 1];
         end
@@ -953,7 +1122,7 @@ module dsdv_idx_rg3_nq_native #(
     end endgenerate
     wire [15:0] o_s;
     wire        o_f;
-    dsdv_idx_rg2_tail u_t (.clk(ck), .i_sum({csum[3], csum[2], csum[1], csum[0]}), .i_fault(cfl), .o_score(o_s), .o_fault(o_f));
+    dsdv_idx_rg2_tail u_t (.clk(ck), .i_sum({csr[3], csr[2], csr[1], csr[0]}), .i_fault(cfr), .o_score(o_s), .o_fault(o_f));
     // S81-SVCRS-3 11-10 (COORD ruling): the IRG pin stages and the ring offset move together, never one alone
     if ((PR != 0 && EL != 124 + 16 * PR) || (PR == 0 && EL == 140)) begin : g_el_pr_bad
         initial $fatal(1, "dsdv_idx_rg3: EL %0d with PR %0d (IRG pin stages need EL = 124 + 16 PR)", EL, PR);
@@ -962,19 +1131,39 @@ module dsdv_idx_rg3_nq_native #(
     // ================================================================== metadata ring: written every edge, read EL - 1 behind
     reg  [9:0]  mw;
     reg  [7:0]  warm_n; reg warm;
+    wire          mr_v;
+    wire [MW-1:0] mr_d;
+    generate if (KT + SRS == 0) begin : g_mrz
+        assign mr_v = k_v; assign mr_d = k_it[24:3];
+    end else begin : g_mrp
+        reg [KT+SRS-1:0] v; reg [MW-1:0] d [0:KT+SRS-1];
+        always @(posedge ck or negedge rl[30]) if (!rl[30]) v <= '0; else v <= (KT+SRS)'({v, k_v});
+        always @(posedge ck) begin d[0] <= k_it[24:3]; for (int k = 1; k < KT + SRS; k++) d[k] <= d[k - 1]; end
+        assign mr_v = v[KT+SRS-1]; assign mr_d = d[KT+SRS-1];
+    end endgenerate
     wire [255:0] mq_q;
     dsdv_idx_rg2_m1k #(.SRAM_MACRO(SRAM_MACRO)) u_mq (
         .ck(ck), .re(1'b1), .ra(mw - 10'(EL + KR - 1)), .rd(mq_q), .we(1'b1), .wa(mw),
-        .wd({{(256-MW-1){1'b0}}, k_v, k_it[24:3]}));
+        .wd({{(256-MW-1){1'b0}}, mr_v, mr_d}));
     always @(posedge ck or negedge rl[30])
         if (!rl[30]) begin mw <= 10'd0; warm_n <= 8'd0; warm <= 1'b0; end
         else begin
             mw <= mw + 10'd1;
             if (!warm) begin warm_n <= warm_n + 8'd1; if (warm_n == 8'(EL + KR + 2)) warm <= 1'b1; end
         end
-    reg         o_v1; reg [MW-1:0] o_m1; reg [15:0] o_s1; reg o_f1;
-    always @(posedge ck or negedge rl[30]) if (!rl[30]) o_v1 <= 1'b0; else o_v1 <= mq_q[MW] && warm;
-    always @(posedge ck) begin o_m1 <= mq_q[MW-1:0]; o_s1 <= o_s; o_f1 <= o_f; end
+    reg         o_vi; reg [MW-1:0] o_mi; reg [15:0] o_si; reg o_fi;
+    wire        o_v1; wire [MW-1:0] o_m1; wire [15:0] o_s1; wire o_f1;
+    always @(posedge ck or negedge rl[30]) if (!rl[30]) o_vi <= 1'b0; else o_vi <= mq_q[MW] && warm;
+    always @(posedge ck) begin o_mi <= mq_q[MW-1:0]; o_si <= o_s; o_fi <= o_f; end
+    generate if (SQS == 0) begin : g_sqz
+        assign o_v1 = o_vi; assign o_m1 = o_mi; assign o_s1 = o_si; assign o_f1 = o_fi;
+    end else begin : g_sqp
+        (* keep = "true" *) reg [SQS-1:0]   v;
+        (* keep = "true" *) reg [MW+16:0]   d [0:SQS-1];
+        always @(posedge ck or negedge rl[30]) if (!rl[30]) v <= '0; else v <= SQS'({v, o_vi});
+        always @(posedge ck) begin d[0] <= {o_mi, o_fi, o_si}; for (int k = 1; k < SQS; k++) d[k] <= d[k - 1]; end
+        assign o_v1 = v[SQS-1]; assign {o_m1, o_f1, o_s1} = d[SQS-1];
+    end endgenerate
 
     // ================================================================== score queue (macro) + 4-entry show-ahead head
     localparam integer SW = MW + 17;                // {meta 22, fault, score 16}
@@ -1100,9 +1289,19 @@ module dsdv_idx_rg3_nq_native #(
     wire        endn = ended || (end_w && act);
     wire [19:0] tcn = (end_w && act) ? 20'd0 : (ended && !wdone) ? tc + 20'd1 : tc;
     // header: one-hot of the beat due two edges ahead (tc + 2), then the beat register (one edge ahead)
-    wire [19:0] tc2 = (ended && !wdone) ? tch + 20'd2 : tch;
+    wire [19:0] tc2 = (ended && !wdone) ? tch + 20'(2 + HXS) : tch;
     wire [19:0] e2x = tc2 - th0;
     (* keep = "true" *) reg [9:0] hk0, hk1;        // header beat one-hot copies
+    wire [9:0]  hka, hkb;                           // behind HXS stages
+    generate if (HXS == 0) begin : g_hxz
+        assign hka = hk0; assign hkb = hk1;
+    end else begin : g_hxp
+        (* keep = "true" *) reg [19:0] x [0:HXS-1];
+        always @(posedge ck or negedge rl[36])
+            if (!rl[36]) for (int k = 0; k < HXS; k++) x[k] <= 20'd0;
+            else begin x[0] <= {hk1, hk0}; for (int k = 1; k < HXS; k++) x[k] <= x[k - 1]; end
+        assign {hkb, hka} = x[HXS-1];
+    end endgenerate
     always @(posedge ck or negedge rl[36])
         if (!rl[36]) begin hk0 <= 10'd0; hk1 <= 10'd0; end
         else begin : g_hk
@@ -1116,16 +1315,16 @@ module dsdv_idx_rg3_nq_native #(
     always @(posedge ck) begin : g_hb
         reg [275:0] x;
         x = '0;
-        if (hk0[0]) x = x | bk(ik, 2'd0, 1'b0, 1'b1, {4'd1, tg}, {224'd0, 2'd0, jk, 20'({j0, 4'd0})});
-        if (hk0[1]) x = x | bk(ik, 2'd1, 1'b0, 1'b1, {4'd1, tg}, {224'd0, 2'd1, jk, 20'({j1 + 16'd1, 4'd0})});
-        if (hk0[2]) x = x | bk(ik, 2'd1, 1'b0, 1'b0, {4'd2, tg}, 256'd0);
-        if (hk0[3]) x = x | bk(ik, 2'd1, 1'b1, 1'b0, 12'd0, {4'd2, tg, 227'd0, 1'b1, 16'd0});
-        if (hk0[4]) x = x | bk(ik, 2'd2, 1'b0, 1'b1, {4'd1, tg}, {224'd0, 2'd2, jk, 20'({j1 + 16'd1, 4'd0})});
-        if (hk1[5]) x = x | bk(ik, 2'd2, 1'b0, 1'b0, {4'd2, tg}, 256'd0);
-        if (hk1[6]) x = x | bk(ik, 2'd2, 1'b1, 1'b0, 12'd0, {4'd2, tg, 227'd0, 1'b1, 16'd0});
-        if (hk1[7]) x = x | bk(ik, 2'd3, 1'b0, 1'b1, {4'd1, tg}, {224'd0, 2'd3, jk, 20'({j1 + 16'd1, 4'd0})});
-        if (hk1[8]) x = x | bk(ik, 2'd3, 1'b0, 1'b0, {4'd2, tg}, 256'd0);
-        if (hk1[9]) x = x | bk(ik, 2'd3, 1'b1, 1'b0, 12'd0, {4'd2, tg, 227'd0, 1'b1, 16'd0});
+        if (hka[0]) x = x | bk(ik, 2'd0, 1'b0, 1'b1, {4'd1, tg}, {224'd0, 2'd0, jk, 20'({j0, 4'd0})});
+        if (hka[1]) x = x | bk(ik, 2'd1, 1'b0, 1'b1, {4'd1, tg}, {224'd0, 2'd1, jk, 20'({j1 + 16'd1, 4'd0})});
+        if (hka[2]) x = x | bk(ik, 2'd1, 1'b0, 1'b0, {4'd2, tg}, 256'd0);
+        if (hka[3]) x = x | bk(ik, 2'd1, 1'b1, 1'b0, 12'd0, {4'd2, tg, 227'd0, 1'b1, 16'd0});
+        if (hka[4]) x = x | bk(ik, 2'd2, 1'b0, 1'b1, {4'd1, tg}, {224'd0, 2'd2, jk, 20'({j1 + 16'd1, 4'd0})});
+        if (hkb[5]) x = x | bk(ik, 2'd2, 1'b0, 1'b0, {4'd2, tg}, 256'd0);
+        if (hkb[6]) x = x | bk(ik, 2'd2, 1'b1, 1'b0, 12'd0, {4'd2, tg, 227'd0, 1'b1, 16'd0});
+        if (hkb[7]) x = x | bk(ik, 2'd3, 1'b0, 1'b1, {4'd1, tg}, {224'd0, 2'd3, jk, 20'({j1 + 16'd1, 4'd0})});
+        if (hkb[8]) x = x | bk(ik, 2'd3, 1'b0, 1'b0, {4'd2, tg}, 256'd0);
+        if (hkb[9]) x = x | bk(ik, 2'd3, 1'b1, 1'b0, 12'd0, {4'd2, tg, 227'd0, 1'b1, 16'd0});
         hb_r <= x;
     end
     // slots: part 0 of word ew at tc == et; et += P
@@ -1186,9 +1385,23 @@ module dsdv_idx_rg3_nq_native #(
     wire [275:0] ins0 = (srk[3] ? bk(ik, 2'd0, 1'b0, 1'b0, {4'd2, tg}, 256'd0) : 276'd0) | {d0, 20'd0};
     wire         p1_due = (MUT == 4 && me == 4'd0) ? p1_d : p1_r;
     wire [275:0] ins1 = p1_due ? bk(ik, 2'd0, 1'b1, 1'b0, {11'd0, p1_f}, {4'd2, tg, 227'd0, p1_last, p1_lv}) : 276'd0;
+    wire [275:0] eo;                                // what this reader adds to the score chain, EOS stages later
+    generate if (EOS == 0) begin : g_eoz
+        assign eo = hb_r | ins0 | ins1;
+    end else begin : g_eop
+        (* keep = "true" *) reg [275:0] x [0:EOS-1];
+        always @(posedge ck or negedge rl[0])
+            if (!rl[0]) for (int k = 0; k < EOS; k++) x[k][0] <= 1'b0;
+            else begin x[0][0] <= hb_r[0] | ins0[0] | ins1[0]; for (int k = 1; k < EOS; k++) x[k][0] <= x[k - 1][0]; end
+        always @(posedge ck) begin
+            x[0][275:1] <= hb_r[275:1] | ins0[275:1] | ins1[275:1];
+            for (int k = 1; k < EOS; k++) x[k][275:1] <= x[k - 1][275:1];
+        end
+        assign eo = x[EOS-1];
+    end endgenerate
     always @(posedge ck or negedge rl[0])
-        if (!rl[0]) soi[0] <= 1'b0; else soi[0] <= sr[0] | hb_r[0] | ins0[0] | ins1[0];
-    always @(posedge ck) soi[275:1] <= sr[275:1] | hb_r[275:1] | ins0[275:1] | ins1[275:1];
+        if (!rl[0]) soi[0] <= 1'b0; else soi[0] <= sr[0] | eo[0];
+    always @(posedge ck) soi[275:1] <= sr[275:1] | eo[275:1];
 
     // ================================================================== window end, faults, status
     reg  [7:0] fc_set;

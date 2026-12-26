@@ -30,16 +30,19 @@ Bench: results/rtl/s81_svc_idx_fit_1103/run_lock_nq.sh (same lockstep gate with 
 import hashlib, re, sys
 from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
-SRC_SHA = ('dd5695c1e6c0', '54e3d3ebf8a9', 'cbbd5eb1b07c', 'feff982713b0')  # portfix178/dsdv_idx_rg3.sv (main / kit-wave-14d..15; lint cast
+SRC_SHA = ('dd5695c1e6c0', '54e3d3ebf8a9', 'cbbd5eb1b07c', 'feff982713b0', '1d26ba3748ce')  # portfix178/dsdv_idx_rg3.sv (main / kit-wave-14d..15; lint cast
 # only / + DIE-S81-85 11-09 opt-in OT_IDX_RG3_PRIME hunk: off = verilator -E identical to dd5695; on adds pk / pr_f ->
 # fc_set[5] only, no memory, address or write line, so the fit proof below holds either way; S81-SVCRS-3 11-11 feff982713b0
 # = cbbd5eb1b07c + parameter PR passed to dsdv_idx_rg2_chunk and an EL/PR elaboration guard: no memory, address or write
 # line either)
+# S81-GUNIT 12-26 1d26ba3748ce: register stages for distance (KT .. EOS, all default 0 = netlist unchanged, yosys proof in
+# results/rtl/s81_svc_irg_stages_1226).  They delay a memory's whole write (v, h1, a, d together: STAGED below) or its whole
+# read; addresses and the u_mq read distance EL + KR - 1 are unchanged, so the proof above holds for every stage count.
 # the older source's 16'(wc) cast (KIT_PREFLIGHT YC1) is emitted in main's form: wc is reg [3:0], both zero-extend
 CAST = ("gk_wb + 16'(wc)", "gk_wb + {12'd0, wc}")
-NQ_SHA = ('038ef90e3733', 'c462c830782c', 'a610f6f5d338')  # portfix178/dsdv_idx_rg3_nq_native.sv (main / + the same
+NQ_SHA = ('038ef90e3733', 'c462c830782c', 'a610f6f5d338', '4c7cf8d45494')  # portfix178/dsdv_idx_rg3_nq_native.sv (main / + the same
 # PRIME hunk / + the same PR parameter and guard as feff982713b0)
-NQ_WRAP_SHA = ('ec1013d7f3d6', '80ed6e06b7e3')    # portfix178/dsdv_idx_rg3_nq.sv (main / + PR passed to u_rg3)
+NQ_WRAP_SHA = ('ec1013d7f3d6', '80ed6e06b7e3', '7f2191edd71c')    # portfix178/dsdv_idx_rg3_nq.sv (main / + PR passed to u_rg3)
 FIT_MEM = 'results/rtl/s81_svc_idx_fit_1103/dsdv_idx_fit_mem.sv'
 MACROS = {'ot_sram_1r1w_256x256_m1_r0c0': 6, 'ot_sram_1r1w_768x256_m2_r0c0': 4, 'ot_sram_1r1w_1024x35_m4_r0c0': 1,
           'ot_sram_1r1w_1024x39_m4_r0c0': 1, 'ot_sram_1r1w_128x23_m1_r0c0': 1}
@@ -56,7 +59,12 @@ PRE = [r"wire \[9:0\]  s_row = gatk\[1\] \? \{2'b10, s_it\[32:29\], s_it\[28:25\
        r"localparam integer LFW = \$clog2\(LFD\);",
        r"lw_h1\[u\] <= !sc && bt\[0\];\n\s+if \(!sc\) lw_a\[u\] <= \{2'b00, s_, g \? cl : cl \+ \{3'd0, bt\[1\]\}\};\n"
        r"\s+else if \(!g\) lw_a\[u\] <= \{5'b01000, s_, bt\[0\]\};\n\s+else lw_a\[u\] <= \{2'b10, s_, cl\};",
-       r"reg \[3:0\] s_; reg \[3:0\] cl;", r"\.we\(lw_v\[gu\] && lw_h1\[gu\]\), \.wa\(lw_a\[gu\]\)"]
+       r"reg \[3:0\] s_; reg \[3:0\] cl;", r"\.we\((l[wx])_v\[gu\] && \1_h1\[gu\]\), \.wa\(\1_a\[gu\]\)"]
+# staged form (memory port on lx_*): lx_* is lw_* itself or lw_* behind LWS registers, h1 and address in the same stage
+STAGED = ['assign lx_v = lw_v; assign lx_h1 = lw_h1; assign lx_a = lw_a; assign lx_d = lw_d;',
+          'h[0] <= lw_h1; a[0] <= lw_a; d[0] <= lw_d;', 'v[0] <= lw_v; for (int k = 1; k < LWS; k++) v[k] <= v[k - 1];',
+          'h[k] <= h[k - 1]; a[k] <= a[k - 1]; d[k] <= d[k - 1];',
+          'assign lx_v = v[LWS-1]; assign lx_h1 = h[LWS-1]; assign lx_a = a[LWS-1]; assign lx_d = d[LWS-1];']
 BOUND_RE = re.compile(r'^(\s*)dsdv_idx_rg3( #\(.*\.EL\(1(?:24|40)\).*\.KR\(0\).*\.LFD\(256\).*\) \w+ \()$', re.M)
 BOUND_NQ_RE = re.compile(r'^(\s*)dsdv_idx_rg3_nq( #\(.*\.EL\(1(?:24|40)\).*\.KR\(0\).*\.LFD\(256\).*\) \w+ \()$', re.M)
 FIT_LINE_RE = re.compile(r'^\s*dsdv_idx_rg3(?:_nq)?_fit #\((.*)\) \w+ \($', re.M)
@@ -72,6 +80,9 @@ def fit_source(s, nq=False):
     if h not in (NQ_SHA if nq else SRC_SHA): raise ValueError('idx fit: %s.sv %s not a proven source' % (mod, h))
     for p in PRE:
         if len(re.findall(p, s)) != 1: raise ValueError('idx fit: precondition missing ' + p[:50])
+    if '.we(lx_v[gu] && lx_h1[gu])' in s:
+        for t in STAGED:
+            if s.count(t) != 1: raise ValueError('idx fit: staged landing write form ' + t[:50])
     assert s.count('module %s #(' % mod) == 1 and s.count('dsdv_idx_rg2_m1k #(') == 6
     s = s.replace('module %s #(' % mod, 'module %s_fit #(' % mod)
     if h == SRC_SHA[1]:
