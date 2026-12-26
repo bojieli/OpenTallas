@@ -46,14 +46,40 @@ module tb_kv_window_all;
   always @* begin
    e=288'd0; hit=0;
    for (q=0;q<4;q=q+1) if (ev[q] && epc[5*q+:5]==5'(PCN) && est==2'd0) begin e=es[288*q+:288]; hit=1; end
-   if (erq[p]) e={1'b0,1'b0,5'(EC),5'(e2?EB2:EB),19'(e2?24428:24427),256'd0,1'b1};
+`ifndef KV_ENDPOINT
+   if (erq[p]) e={1'b0,1'b0,5'(e2?EB2:EB),5'(EC),19'(e2?24428:24427),256'd0,1'b1};   // bank, column, row (as the endpoint)
+`endif
   end
   // the word reaches the controller face one ck after the writer registers
   reg [287:0] e_q=0; reg hit_q=0; reg [317:0] ctx_q=0; reg [60:0] id_q=0; reg [28:0] ad_q=0;
   always @(posedge ck) begin
-   e_q<=e; hit_q<=hit; ctx_q<=erq[p]?318'd0:ectx; id_q<=eid; ad_q<=eaddr;
+`ifndef KV_ENDPOINT
+   e_q<=e;
+`endif
+   hit_q<=hit; ctx_q<=hit&&!erq[p]?ectx:318'd0; id_q<=eid; ad_q<=eaddr;
    if (erq[p]) begin es_t[p]=ecnt; eq.push_back(ecnt); sq2.push_back(e2); end
   end
+`ifdef KV_ENDPOINT
+  // both reads go through the PC's embedding endpoint: the calendar's issue, and its return slot MERGE + LAT edges later
+  integer LAT=535, ETB=-1, bn=0, bbad=0, bh=-1; initial begin void'($value$plusargs("LAT=%d",LAT)); void'($value$plusargs("ETB=%d",ETB)); end   // +ETB: token bits {12:11, 1:0} = low bank bits of the scale and of the code word
+  reg [17:0] etok=0; reg slot=0; integer sl[$], ek=0; reg [24:0] bq[$]; wire [287:0] es_m; wire bv,bs,bhf,bf,bo; wire [255:0] bd; wire [17:0] bt; wire [5:0] bw; wire [15:0] be;
+  function automatic [255:0] eword(input [17:0] k, input s); reg [9:0] q; begin q = s ? 10'd384+{3'd0,k[17:11]} : k[9:0];
+   eword={8{32'((s?24427+148:24427+k[17:10])*1024 + {q[9:7],q[1:0]}*32 + q[6:2])}}; end endfunction
+  // home {stack 0, PC} = token[10:4] for the code half and the scale; the free bits run over banks and rows
+  always @(posedge erq[p]) if (!e2) begin etok={7'((ek*13+PCN*5)%74),2'd0,5'(PCN),4'(ek*7+PCN)}; if (ETB>=0) begin etok[12:11]=2'(ETB>>2); etok[1:0]=2'(ETB); end ek++; end
+  always @(negedge ck) begin slot=0; if (sl.size()>0 && ecnt==sl[0]) begin slot=1; void'(sl.pop_front()); end end
+  always @(posedge ck) begin
+   if (erq[p]) begin sl.push_back(ecnt+2+LAT); bq.push_back({6'(e2?0:PCN/2),e2,etok}); end
+   if (bv) begin bn++; if (bq.size()==0) bbad++; else begin if ({bw,bs,bt}!==bq[0] || bhf!==(bs?1'b0:PCN[0]) || be!==16'h5a00+16'(bn) || bd!==eword(bq[0][17:0],bq[0][18])) begin bbad++; if (bbad<4) $display("BEAT %0d label %h want %h data %h want %h",bn,{bw,bs,bt},bq[0],bd[31:0],eword(bq[0][17:0],bq[0][18])); end void'(bq.pop_front()); end end
+   if (bf && bh<0) begin bh=ecnt; $display("FIRST pc=%0d endpoint fault en=%0d er[0]=%b er[260:257]=%b slot=%b issue=%b", PCN, en, er[0], er[260:257], slot, erq[p]); end
+  end
+  integer in_=0; always @(posedge ck) if (erq[p]) in_<=in_+1;
+  qkd_static_kv_pc_es_merge u_ep(.ck(ck),.rst_n(rsi),.pc(5'(PCN)),.cfg_stack(2'd0),.wes(hit?e:288'd0),.emb_boot_ready(1'b1),
+   .emb_issue_v(erq[p]),.emb_token(etok),.emb_word_index(6'(e2?0:PCN/2)),.emb_half(e2?1'b0:PCN[0]),.emb_scale(e2),.emb_epoch(16'h5a01+16'(in_)),
+   .emb_return_slot(slot),.es(es_m),.er(er),.beat_v(bv),.beat_data(bd),.beat_token(bt),.beat_word(bw),.beat_half(bhf),.beat_scale(bs),
+   .beat_epoch(be),.corrected(),.emb_outstanding(bo),.fault(bf));
+  always @* e_q=es_m;
+`endif
   qkd_static_kv_pc_path_nc_sc #(.MU(1), .CORE_CLOCK(`CC)) u (.pcf_x(pcfx), .pll_hbm(hck), .pll_hbm_port(hck), .pll_hbm_ecc(hck),
    .pll_hbm_cdc(hck), .pll_hbm_obs(hck), .hrst(hrst), .ck(ck), .rsi(rsi), .pc(5'(PCN)), .es(e_q[0]?e_q:288'd0), .er(er),
    .po(po), .pi(pi), .ki(33'd0), .ko(), .fi(1'b0), .fo(fo), .cfg_stack(2'd0), .es_context(ctx_q),
@@ -85,7 +111,7 @@ module tb_kv_window_all;
    if (po[28] && !po[29]) begin
     a=en+(`CC ? 29 : 23)+JIT;   // HBM_RL at 833 ps = ceil(23*1024/833) (qkd_static_kv_return_calendar)
     if (a<=la) a=la+1; la=a; due[a%64]={encode({8{32'(key)}}),1'b1};
-    if ((row[po[34:30]]==24427 || row[po[34:30]]==24428)) erd[p]++;
+    if (row[po[34:30]]>=24427) erd[p]++;
     else begin rd[p]++; if (en-g0>lastrd[p]) lastrd[p]=en-g0; end
    end
   // every returned word: order, sector, epoch and all 256 data bits against the address the calendar must have read
@@ -179,6 +205,10 @@ module tb_kv_window_all;
    if (exp_n[j]>0) touched={touched,"yes"};
   end
   g[0].refsum; g[0].u_chk.report;
+`ifdef KV_ENDPOINT
+  $display("ENDPOINT pc=%0d beats=%0d wrong=%0d still_open=%0d", PCN, g[0].bn, g[0].bbad, g[0].bo);
+  if (g[0].bbad!=0 || g[0].bo || g[0].bn!=ter) $display("FIRST pc=%0d endpoint beats %0d of %0d wrong %0d", PCN, g[0].bn, ter, g[0].bbad);
+`endif
   $display("RES launches=%0d T=%0d pc=%0d kv_reads=%0d returned=%0d wrong_data=%0d short_layers=%0d offered=%0d writes=%0d completions=%0d wrong_or_missing=%0d emb_reads=%0d emb_returns=%0d emb_lat=%0d emb_lat_min=%0d lat_code=%0d lat_scale=%0d writer_fault=%0b/%02x pcs_with_fault=%0d first=%0d mask=%08x last_kv_read=%0d write_first=%0d write_last=%0d written=%s",
    ns,T,PCN,tr,ret,rbad,short,te,tw,tc,tb,ter,ters,ml,lmin,lc,ls,wfault,wfc,tf,f0,flt,mr,mw0,mw1,touched);
   $finish;
