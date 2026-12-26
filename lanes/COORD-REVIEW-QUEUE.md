@@ -89224,3 +89224,4 @@ intel3: ok
 - 2026-12-26 02:50 PST FLEET epyc8 disk 02:50 PST: 99% used, 86 GB free (posted on change only: bucket or >=15 GB step; last 101 GB): below 200 GB (advisory only: disk is not an admission limit, owner 12-13; nothing is stopped by this line)
 - OPS-LANE 02:50 PST trend: intel3 scratch2 151142 MB.
 - 2026-12-26 02:50 PST DIED [KVLEAF] ot-run oth-ubuntu-3312195-1798278227 on tolerant-swine: rc=1 after 3994 s, ended 02:50:11, log /home/ubuntu/kvleaf_b17hard5.out, cmd: --hosts epyc7 --mem 64 --threads 8 --dir /srv/opentallas-scratch2/claude/KVLEAF/bench17/tree -- env HR=2 HDC_V41_ARITH=chunk8 PYTHONDONTWRIT | class=DESIGN-FAIL cause=[2717000] %Fatal: tb_s81sl_kv_leaf_sukv.sv:81: Assertion failed in tb_s81sl_kv_leaf_sukv.job: SUKV FAIL job fa
+- OPS-LANE 02:50 PST trend: epyc10 scratch2 163272 MB (floor 50 GB), epyc14 scratch2 154257 MB (floor 150 GB).
