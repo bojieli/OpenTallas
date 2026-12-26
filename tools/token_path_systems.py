@@ -51,6 +51,7 @@ ECON = "results/uarch/economics.json"
 ARCH = "configs/hardware/architectures.json"
 RACK = "results/arch/v41_rack.json"
 REG = "results/external/registry.json"
+LEDGER = "results/arch/accepted_cost_ledger_1013.json"
 HQT = "results/arch/hgi_sim_20261009/qwen_timing_P8191_v10.json"
 HQP = "results/arch/hgi_sim_20261009/qwen_int8_packing.json"
 HQD = "results/arch/hgi_sim_20261009/dflash/dflash_timing.json"
@@ -347,6 +348,30 @@ def ds_rom(E, wall):
     )
 
 
+def ds_rom_with_ledger():
+    """the DS ROM rates with the accepted-cost ledger; they supersede ds_rom.per_user"""
+    sys.path.insert(0, str(ROOT / "tools/throughput"))
+    import s81_ledger_rate as LR
+    r = LR.rates()
+    src = f"tools/throughput/s81_ledger_rate.py: the token path with the S81 rows of {LEDGER}"
+    note = ("read of the selected rows 811 cycles, exchange 3,809 cycles; assumes a row exchange between 16 dies that is not built; "
+            "one user on the HBM; modelled, no RTL rate of a whole token")
+    return dict(supersedes="ds_rom.per_user", AR=f(r["ar"], "tok/s", "modelled", src, note=note), MTP=f(r["mtp"], "tok/s", "modelled", src, note=note))
+
+
+def superseded_note(S, ann=None):
+    """the paragraph below the tables: which DS ROM rate is superseded, and by what"""
+    d = S["ds_rom"]
+    old, new = d["per_user"], d["per_user_with_ledger"]
+    a = (lambda m: " " + ann(new[m]["value"], f"ds_rom.per_user_with_ledger.{m}.value", f"DS ROM {m} per user with ledger")) if ann else (lambda m: "")
+    return (f"**DeepSeek ROM, superseded:** the per-user rates {old['AR']['value']:,.1f} (AR) and {old['MTP']['value']:,.1f} (MTP) are superseded by "
+            f"**{new['AR']['value']:,.1f}** (AR){a('AR')} and **{new['MTP']['value']:,.1f}** (MTP){a('MTP')}. The old ones hold none of the costs in the "
+            f"accepted-cost ledger (`{LEDGER}`) and count 67,584 instead of 215,040 bytes per query for the exchange of the selected rows. The new ones "
+            f"assume a row exchange between 16 dies that isn't built: the attention service picks a row's owner among 4 dies with 4 HBM stacks each, "
+            f"but an S81 die has one stack. Both are calculated for one user (`tools/throughput/s81_ledger_rate.py`). Aggregate rate, power and cost "
+            f"per token in this section still belong to the old rates.")
+
+
 # ============================================================================== HBM accelerator (generic die)
 def hbm(E, wall):
     g = tp("hbm_gen_ds.json")
@@ -604,6 +629,7 @@ def readme(S):
                  f"{fmt(r['aggregate'], 0)} | {r['dies']:,} | "
                  f"{r['stacks']:,} | {fmt(r['power_w'], 0)} | {fmt(r['tok_s_per_kw_b1'])} | {fmt(r['capex'], 0)} | "
                  f"{x(r['vs_gpu_batch1'], 2)} | {x(r['vs_gpu_same_mode'], 2)} | {x(r['vs_served_median'], 1)} |")
+    L += ["", superseded_note(S)]
     L += calibration_table(S)
     L += ["", "n/c: not composed. Power: Qwen rows are the modelled instance power (saturated for the ROM, batch 1 for the HBM die); "
           "the DS ROM row is the rack's chip power with every die at the busiest die's saturated power (an upper bound); the HBM DS rows "
@@ -684,6 +710,7 @@ def doc_section(S):
             a.append(ann(st, stp, f"{tag} stacks"))
             a.append(ann(round(pw), pwp, f"{tag} power"))
         L.append("| " + " | ".join(cells) + " | " + " ".join(a))
+    L += ["", superseded_note(S, ann)]
     L += calibration_table(S, ann)
     gq, gd = G["qwen"], G["ds"]
     L += ["",
@@ -755,6 +782,7 @@ def build_systems():
                          "simulator constants", assumed="a stated assumption (price, lifetime, switch power)", **{"third-party": "published "
                          "external figure (results/external/registry.json)"}),
              qwen_rom=q, ds_rom=d, hbm=h, gpu=G)
+    d["per_user_with_ledger"] = ds_rom_with_ledger()
     S["headline"] = headline_rows(S, G)
     tp4 = json.loads((ROOT / "results/arch/token_path_20261008/qwen_rom.json").read_text())["totals"]["tok_s_published"]
     S["changes"] = [
@@ -785,7 +813,7 @@ def build_systems():
         "DS ROM 1,792 power pass (per-die W is the busiest saturated die for every die)",
         "HBM accelerator batch / union / credit calendar (no aggregate is composed)",
     ]
-    ins = sorted({KVD, KVROM, KVPLAN, TP8, ENGRAM, REPRICE, ES, ECON, ARCH, RACK, REG, HQT, HQP, HQD, HDT, HCA, HAPP,
+    ins = sorted({KVD, KVROM, KVPLAN, TP8, ENGRAM, REPRICE, ES, ECON, ARCH, RACK, REG, HQT, HQP, HQD, HDT, HCA, HAPP, LEDGER,
                   "results/arch/token_path_20261008/qwen_rom.json"})
     S["inputs"] = {p: sha(p) for p in ins}
     (OUT / "systems.json").write_text(json.dumps(S, indent=1) + "\n")
