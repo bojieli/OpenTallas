@@ -88106,3 +88106,4 @@ intel3: ok
 - 2026-12-25 23:00 PST FLEET epyc14 scratch2 free 90 GB (< 150): fleet floor alarm
 - OPS-LANE 23:00 PST trend: epyc10 scratch2 333592 MB (floor 50 GB), epyc14 scratch2 91580 MB (floor 150 GB). ALARM epyc14 below 90 GB;
 - 2026-12-25 23:00 PST DISK-WARN epyc14 /srv/opentallas-scratch2: only 96 GB free (warning steps 150/100/75 GB, alert floor 50 GB) (cron disk_rate.py; read-only)
+- 2026-12-25 23:00 PST ALERT [OT-TOOLS-SYNC -> COORD] runtime sync still failing for 8321 min, rt/current cf85c925fbcd: exit 4 (see /home/ubuntu/merge-queue/log)
