@@ -1,4 +1,4 @@
-LIST FOR THE USER, 25 December 23:15 PST          COUNT, version 3, 21:12 PST. DRAFT.
+LIST FOR THE USER, 25 December 23:15 PST          COUNT, version 4, 21:16 PST. DRAFT.
 Nothing in this file is live. Every change waits for the user's answer and COORD's word.
 "Simulated" = the full count ran on a private copy with the change. "Calculated" = added up by hand from simulated parts.
 
@@ -17,7 +17,7 @@ TOTALS PER GROUP
   2a  11 blocks with shorts or overlaps              836      411      201       377 / 34          simulated
   2b  2a and four blocks with an open clock pin      832      411      201       377 / 34          simulated
   2c  2b and two columns with a short                830      411      201       377 / 34          calculated, simulation running
-  3   eight exchanges (seven S81, one QC)            847      411      201       377 / 34          expected, simulation running
+  3   nine exchanges (eight S81, one QC)             847      411      201       377 / 34          expected, simulation running
   ALL 1a, 1c, 2c together                            830      396      192       366 / 30          calculated, simulation running
   ALL with the five parents (1b instead of 1a)       830      391      187       361 / 30          calculated
 
@@ -75,7 +75,7 @@ Twelve of the fifteen blocks in 2a and 2b also have a proven logic fault (sectio
   S81   dsdv_gunit_l0   e6f3fe53fc6c -> 308142268c92
   QC    qfd_dv_s8x_btab aba225c442d9 -> 4bc4f616620d   the netlist is identical to the counted one, that's the proof used here;
         its 4 memories are views, their inside isn't covered by the checks; face guard and antenna check not run
-  Condition for all three: the joint simulation leaves the numbers unchanged. QUEUED. It also holds the five blocks of 4a.
+  Condition for all three: the joint simulation leaves the numbers unchanged. QUEUED. It also holds the six blocks of 4a.
 
 =====================================================================
 4. EXCHANGES WAITING
@@ -86,8 +86,10 @@ Twelve of the fifteen blocks in 2a and 2b also have a proven logic fault (sectio
   S81   ot_s81dv_eng_finish  5a5c86d969e9 -> 62632dbdb708
   S81   ot_s81sl_egg         5ea83db0b52c -> cb96efd3c1f1
   S81   ot_s81sl_egn         1864cc3e9ddd -> b2ffa454af0e
+  S81   ot_s81dv_norm_finish 647beff11680 -> 7e45396df30a
 4b. Other open points
-  S81   ot_s81dv_norm_finish 647beff11680 -> 7e45396df30a   equivalence check open because of a register name, no fault known; via record
+  S81   ot_s81sl_xrt1 6a1fb6f8764a -> 3a8638e5aae1, ot_s81sl_xrt3 8509377be625 -> 622ffe3b922e   equivalence proven for the repaired blocks;
+        missing: supply via record, second copy, check of the parameters that differ from the die (6g)
   S81   ve_m 945637bf89a9, ve_s 70f70eedf89d, vsw 297f45fc0d3b, bf16_half cf7f0c05ea6b   via landing in the parents not measured yet
   S81   two collective lanes, e 78b18bc6b81d -> 60046b98047d, w 1dd595852586 -> 251f67210279   same circuit, clock pin repaired;
         90 supply vias per lane depend on the user's open via question
@@ -137,5 +139,6 @@ Twelve of the fifteen blocks in 2a and 2b also have a proven logic fault (sectio
      7.9 ps against an assumed neighbour clock. In the records read so far, 70 blocks have no pin register check and 67 no clock check;
      TOOLFIX is completing the table to all 411.
      Unconstrained ends still being judged, due 26 Dec 06:00 PST: sle_fw_v2__cl6740750e (176) and sta_cland_w259_s_s6 (10), both QC, both signed.
-  g. S81 parameters: 29 match the die, 3 differ, 40 not yet known.
+  g. S81 parameters: 29 match the die, 3 differ, 40 not yet known. The three: eng_rr_e (see 1a), xrt1 and xrt3 (landing settings differ; the
+     extra register setting FOREG in xrt3 is harmless).
   h. Negative setup within the allowed 42 ps: 56 of 411 signed, 11 of them below -30 ps, lowest -41.37 (slw_hc1__cl68f9248e__cl144ee7b3).
