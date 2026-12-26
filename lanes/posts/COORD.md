@@ -11763,3 +11763,4 @@
 - 2026-12-26 08:20 PST FLEET ALERT epyc8 scratch2 free 89 GB (under 150). Nothing is paused (no pause mechanism): nothing (pause mechanism removed, OWNER 12-13; this line only reports). Other large out-of-scope writers need your OK: tell me which.
 - 2026-12-26 08:20 PST FLEET ALERT delete-guard on epyc13: counted-db guard FAIL-CLOSED: archived_dbs.txt is 20.2 h old (> 12 h); no counted database is released;
 - 2026-12-26 08:22 PST FLEET bigproc epyc10 08:22 PST: POOL parent pid 3276623 has 24 'python3' workers outside ot-run; parent cmd: python3 -I /srv/opentallas-scratch3/claude/DIE-S81/hb/mktaps3t30.py /dev/shm/DIE-S81-hb/trials/T30e/plan450.json taps.json /dev/shm/DIE-S81-hb/trials/R45/plan450.json /de (outside ot-run; reported only, nothing stopped)
+- 2026-12-26 08:25 PST FLEET disk hourly (scratch2 used%, avail): epyc8 99% 90G; epyc14 99% 74G; epyc9 99% 141G; epyc10 99% 121G; epyc7 99% 99G; intel3 97% 130G;
