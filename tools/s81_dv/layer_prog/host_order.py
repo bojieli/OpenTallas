@@ -7,8 +7,17 @@ What can meet a host frame at the merge of a die (link plan S81-LINK5, dv_mu_cal
 stage and carries the h messages of that die's own jobs, of every user.  Words of other dies end at pair B.  So all jobs of the die have to be over.
 
 A job (user, position) is over when the head has sent its RESULT frame (type 9 with user and position, ot_s81hd_ctl_hsf0_static): the logits
-need the h message of every stage and rank, so each has left its merge before.  This is an argument from the data flow of a faultless run, not a
-simulation.
+need the h message of every stage and rank, so each has left its merge before.  This is an argument from the data flow, not a simulation.
+  Every job that reaches the head gives one RESULT: positions of the prompt are passed on untouched, positions behind a rejected draft are held and
+  sent later (ot_dsrom_mtp_seq).
+  The host has to look at the word inside the frame: a DRAFT word leaves in the same frame type 9, with the position after the closed one, and ends
+  no job.  RESULT has type 2 in bits [19:16] of the word, DRAFT 4.
+  The RESULT carries the real position of the token, a booking only its index 0..5 in the programme: the host has to translate.
+  A position split into several native jobs on a stage has one RESULT for all of them.  The same job booked twice is refused by pipeline_boot.py;
+  a position that runs again after a rejected draft can therefore not be booked in one programme.
+  With a fault a RESULT proves nothing (the sequencer sends a wrong position on and raises its fault).  The rule holds only while no fault bit is
+  set, and loading has to stop when one is.  The head does not do that: hf_pop, which sends a host frame on, does not look at the faults, they only
+  go to the host in the STATUS frame on another lane.
 
 Rules, per rank, edges in the clock of the head of this rank (each rank has its own head die, so edges of two ranks are never compared):
   1  a frame for a farther die leaves the head only when every job started on a die it passes is over
@@ -17,10 +26,11 @@ Rules, per rank, edges in the clock of the head of this rank (each rank has its 
      waited for before the first frame of this booking.  Not stated = gap; stated, but without a job that still runs = stop
   4  a die passes nothing on before its first record set is complete (dsdv_hbc1_loader_id, item 4): the first COMMIT of every die on the way goes first
 
-Always a gap: the loader needs 4 clocks between two frames, and nobody has shown that the link keeps them."""
+Always gaps: the loader needs 4 clocks between two frames, and nobody has shown that the link keeps them; nothing stops the loading on a fault."""
 import re
 
 FRAME_GAP_CAUSE = 'host_order_frame_gap_after_a_hop_not_measured'
+FAULT_CAUSE = 'host_order_no_stop_of_loading_on_a_fault'
 
 
 def _int(x):
@@ -50,7 +60,7 @@ def check(jobs, copy_of=lambda user, stage: 'A'):
     """gaps of a whole boot programme; raises where the order is stated and wrong"""
     if not jobs:
         return []
-    gaps = [dict(cause=FRAME_GAP_CAUSE)]
+    gaps = [dict(cause=FRAME_GAP_CAUSE), dict(cause=FAULT_CAUSE)]
     J = []
     for i, b in enumerate(jobs):
         j = _job(i, b, copy_of(b['user'], b['stage']))

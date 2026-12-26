@@ -9,6 +9,8 @@ HERE = Path(__file__).resolve().parent
 sys.path[:0] = [str(HERE), str(HERE.parent)]
 import host_order as O  # noqa: E402
 
+ALWAYS = ['host_order_frame_gap_after_a_hop_not_measured', 'host_order_no_stop_of_loading_on_a_fault']
+
 
 def job(stage, t_load, t_words, t_ks, user=0, pos=0, rank=0, done=()):
     return dict(stage=f'S{stage:03d}', user=user, position_index=pos, context=dict(rank=rank), load_head_edges=[t_load, t_load + 4, t_load + 40],
@@ -32,7 +34,7 @@ def stops(jobs, text, **k):
 
 
 def test_good_order_leaves_only_the_frame_gap():
-    assert causes(good()) == [O.FRAME_GAP_CAUSE] and O.check([]) == []
+    assert causes(good()) == [*ALWAYS] and O.check([]) == []
 
 
 @pytest.mark.parametrize('far', [1, 2])
@@ -67,12 +69,12 @@ def test_second_job_without_the_result_of_the_first_stops():
 def test_job_of_another_user_on_a_passed_die_counts():
     """rule 1 for every user: the waited RESULT is the one of user 0, user 1 still runs"""
     j = good()[:3] + [job(s, 3000 + 100 * s, 4000 + 100 * s, 5000 - 10 * s, user=1, done=[(0, 0)]) for s in range(3)]
-    assert causes(j) == [O.FRAME_GAP_CAUSE]
+    assert causes(j) == [*ALWAYS]
     late = [job(s, 9000 + 100 * s, 10000 + 100 * s, 11000 - 10 * s, pos=1, done=[(0, 0)]) for s in range(3)]
     stops(j + late, 'while user 1 position 0 runs there')
     for b in late:
         b['after_results'].append([1, 0])
-    assert causes(j + late) == [O.FRAME_GAP_CAUSE]
+    assert causes(j + late) == [*ALWAYS]
 
 
 def test_end_not_stated_is_a_gap():
@@ -80,7 +82,7 @@ def test_end_not_stated_is_a_gap():
     j = good()
     for b in j[3:]:
         del b['after_results']
-    g = [x for x in O.check(j) if x['cause'] != O.FRAME_GAP_CAUSE]
+    g = [x for x in O.check(j) if x['cause'] not in ALWAYS]
     assert {x['cause'] for x in g} == {'host_order_end_of_job_not_stated'} and [x['job'] for x in g] == [4, 5] and g[1]['running'] == [0, 1]
 
 
@@ -99,20 +101,20 @@ def test_statement_that_comes_after_the_frame_does_not_help():
     """the LOAD for S001 passes at 3000, the first job that waited for the RESULT starts at 3500"""
     j = good()[:3] + [job(1, 3000, 4000, 5000, pos=1), job(0, 3500, 3600, 5100, pos=1, done=[(0, 0)])]
     del j[3]['after_results']
-    assert causes(j) == [O.FRAME_GAP_CAUSE, 'host_order_end_of_job_not_stated']
+    assert causes(j) == [*ALWAYS, 'host_order_end_of_job_not_stated']
     j[4] = job(0, 2999, 3600, 5100, pos=1, done=[(0, 0)])
     j[4]['load_head_edges'] = [2999, 3001, 3005]
-    assert causes(j) == [O.FRAME_GAP_CAUSE]
+    assert causes(j) == [*ALWAYS]
 
 
 def test_edges_of_two_ranks_are_not_compared():
     """each rank has its own head die and clock"""
     j = good()[:3] + [job(s, 101 + 100 * s, 1001 + 100 * s, 1501 - 10 * s, rank=1) for s in range(3)]
-    assert causes(j) == [O.FRAME_GAP_CAUSE]                 # rank 1 runs earlier by the numbers, no matter for rank 0
-    assert causes(good() + [job(0, 9500, 9600, 9700, rank=1)]) == [O.FRAME_GAP_CAUSE]  # position 0 on rank 1 has the later number
+    assert causes(j) == [*ALWAYS]                 # rank 1 runs earlier by the numbers, no matter for rank 0
+    assert causes(good() + [job(0, 9500, 9600, 9700, rank=1)]) == [*ALWAYS]  # position 0 on rank 1 has the later number
     j += [job(0, 9000, 9100, 9200, pos=1, rank=1, done=[(0, 0)]), job(1, 9500, 9600, 9700, pos=1)]
     del j[-1]['after_results']                              # a RESULT awaited on rank 1 states nothing for rank 0
-    assert causes(j) == [O.FRAME_GAP_CAUSE, 'host_order_end_of_job_not_stated']
+    assert causes(j) == [*ALWAYS, 'host_order_end_of_job_not_stated']
 
 
 def test_die_without_its_record_set_passes_nothing():
@@ -122,12 +124,22 @@ def test_die_without_its_record_set_passes_nothing():
     stops(j, 'before S001 has its first record set')
     j[2] = job(2, 241, 1200, 1980)
     j[2]['load_head_edges'] = [241, 245, 281]
-    assert causes(j) == [O.FRAME_GAP_CAUSE]
+    assert causes(j) == [*ALWAYS]
+
+
+def test_split_position_has_one_result_for_all_parts():
+    """S000 runs position 0 in two native jobs"""
+    j = good()
+    j.insert(3, job(0, 2100, 2200, 2300))
+    assert causes(j) == ALWAYS
+    for b in j[4:]:
+        b['after_results'] = []
+    stops(j, 'passes S000 while user 0 position 0 runs there')
 
 
 def test_ranks_have_their_own_stream():
     j = good()[:3] + [job(s, 100 + 100 * s, 1000 + 100 * s, 2000 - 10 * s, rank=1) for s in range(3)]
-    assert causes(j) == [O.FRAME_GAP_CAUSE]
+    assert causes(j) == [*ALWAYS]
     j[4]['context']['rank'] = 0
     stops(j, 'both send at edge')
 
@@ -138,7 +150,7 @@ def test_second_copy_is_not_on_the_way():
     j[1] = job(1, 200, 1100, 1500)
     stops(j, 'passes S001')
     c = causes(j, copy_of=lambda user, stage: 'B' if stage == 'S001' else 'A')
-    assert c == [O.FRAME_GAP_CAUSE, 'host_order_passed_die_not_booked']
+    assert c == [*ALWAYS, 'host_order_passed_die_not_booked']
 
 
 @pytest.mark.parametrize('change,cause', [
@@ -148,13 +160,13 @@ def test_second_copy_is_not_on_the_way():
 def test_missing_statement_is_a_gap(change, cause):
     j = good()
     change(j[1])
-    assert causes(j) == [O.FRAME_GAP_CAUSE, cause]
+    assert causes(j) == [*ALWAYS, cause]
 
 
 def test_die_on_the_way_without_a_booking_is_a_gap():
     j = good()
     g = O.check([j[0], j[2]])
-    assert g[1:] == [dict(cause='host_order_passed_die_not_booked', job=1, stages=[1], count=1)]
+    assert g[2:] == [dict(cause='host_order_passed_die_not_booked', job=1, stages=[1], count=1)]
 
 
 @pytest.mark.parametrize('change,text', [
