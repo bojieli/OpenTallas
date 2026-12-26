@@ -253,6 +253,8 @@ def test_pipeline_boot_reports_it(tmp_path, monkeypatch):
     monkeypatch.setattr(PB, 'native_job', lambda *a, **k: dict(job))
     monkeypatch.setattr(PB, 'decode_ks', lambda w: dict(user=0, token=0, position=0))
     monkeypatch.setattr(PB, 'encode_boot', lambda *a, **k: [])
+    decided, status = [], PB.pipeline_status                # the gaps the status is really decided on
+    monkeypatch.setattr(PB, 'pipeline_status', lambda gaps, missing: decided.append(list(gaps)) or status(gaps, missing))
     (tmp_path / 'ks').write_text('0\n')
     cal = dict(pipeline_graph=dict(positions=6, stages=[dict(stage='S002', position_windows=[[0, 10**6]] * 6)]),
                checker=dict(result='PASS', source_sha256='x'), mode='mtp', job_contexts=1, slots=[dict(user=0, shift=0, copy={})])
@@ -276,6 +278,7 @@ def test_pipeline_boot_reports_it(tmp_path, monkeypatch):
         change(b, j)
         PB.compile_pipeline(cal, b, tmp_path, tmp_path / name)
         m = json.loads((tmp_path / name / 'manifest.json').read_text())
+        assert json.loads(json.dumps(decided[-1])) == m['gaps'] and FIXED in {g['cause'] for g in decided[-1]}
         return m['status'], {g['cause'] for g in m['gaps'] if g['cause'].startswith('host_ring') and g['cause'] != FIXED}
     assert run(lambda b, j: None, 'ok')[1] == set()
     hit = lambda b, j: b['ring_output_dates']['adapters']['d2']['intervals'].append([20050, 20050])
