@@ -496,3 +496,11 @@ def test_a_malformed_value_stops(monkeypatch, entry):
     monkeypatch.setenv(S.WARN_ENV, entry)
     with pytest.raises(ValueError, match="is not TYPE:PORT"):
         S.limits(_plan(), "up")
+
+
+def test_only_the_named_port_gets_356_ps_an_unnamed_one_keeps_282(monkeypatch):
+    P = _plan(gap=434.1)                                     # the length of the ten seams of dsdv_slice_c3x_C__t1
+    monkeypatch.setenv(S.WARN_ENV, "up2:dn_i=356,up2:b_i")
+    assert S._wire(P, "x1")[0] == 356.0 and S._wire(P, "x2")[0] == pytest.approx(282.2, abs=0.05)
+    r = S.limits(P, "up2")["in"]
+    assert "timed with 356 ps from OT_SEAM_SUM_WARN" in r["dn_i"]["warn"][0] and "timed with 282.2 ps, its full length" in r["b_i"]["warn"][0]
