@@ -1,7 +1,7 @@
 {
  "schema": "opentallas.die_plan.latency.v1",
  "die": "s81_head",
- "plan_digest": "c5c712ca03bbfccd",
+ "plan_digest": "e528478b7829bc4b",
  "period_ps": 833,
  "lanes": {
   "L1": {
@@ -3300,13 +3300,13 @@
    "width": 565
   },
   "chW0_t": {
-   "cycles": 16,
+   "cycles": 17,
    "stations": 5,
    "boundary": 2,
    "faces": 3,
    "fixed": 0,
-   "clock_landing": 9,
-   "natural": 16,
+   "clock_landing": 10,
+   "natural": 17,
    "pad": 0,
    "param": "LAT_CHW0_T",
    "src": {
@@ -6198,13 +6198,13 @@
    "width": 554
   },
   "host_rx": {
-   "cycles": 58,
+   "cycles": 60,
    "stations": 38,
    "boundary": 2,
    "faces": 8,
    "fixed": 2,
-   "clock_landing": 16,
-   "natural": 58,
+   "clock_landing": 18,
+   "natural": 60,
    "pad": 0,
    "param": "LAT_HD_HOST_RX",
    "src": {
@@ -6218,13 +6218,13 @@
    "width": 276
   },
   "host_tx": {
-   "cycles": 58,
+   "cycles": 60,
    "stations": 38,
    "boundary": 2,
    "faces": 8,
    "fixed": 1,
-   "clock_landing": 17,
-   "natural": 58,
+   "clock_landing": 19,
+   "natural": 60,
    "pad": 0,
    "param": "LAT_HD_HOST_TX",
    "src": {
@@ -6298,13 +6298,13 @@
    "width": 1
   },
   "m0S_rx": {
-   "cycles": 82,
+   "cycles": 84,
    "stations": 52,
    "boundary": 2,
    "faces": 11,
    "fixed": 1,
-   "clock_landing": 27,
-   "natural": 82,
+   "clock_landing": 29,
+   "natural": 84,
    "pad": 0,
    "param": "LAT_HD_M0S_RX",
    "src": {
@@ -6318,13 +6318,13 @@
    "width": 64
   },
   "m0S_tx": {
-   "cycles": 75,
+   "cycles": 78,
    "stations": 50,
    "boundary": 2,
    "faces": 11,
    "fixed": 0,
-   "clock_landing": 23,
-   "natural": 75,
+   "clock_landing": 26,
+   "natural": 78,
    "pad": 0,
    "param": "LAT_HD_M0S_TX",
    "src": {
@@ -6358,13 +6358,13 @@
    "width": 64
   },
   "m7N_tx": {
-   "cycles": 15,
+   "cycles": 16,
    "stations": 10,
    "boundary": 2,
    "faces": 4,
    "fixed": 0,
-   "clock_landing": 3,
-   "natural": 15,
+   "clock_landing": 4,
+   "natural": 16,
    "pad": 0,
    "param": "LAT_HD_M7N_TX",
    "src": {
@@ -6378,13 +6378,13 @@
    "width": 64
   },
   "m7S_rx": {
-   "cycles": 73,
+   "cycles": 75,
    "stations": 48,
    "boundary": 2,
    "faces": 10,
    "fixed": 1,
-   "clock_landing": 22,
-   "natural": 73,
+   "clock_landing": 24,
+   "natural": 75,
    "pad": 0,
    "param": "LAT_HD_M7S_RX",
    "src": {
@@ -6398,13 +6398,13 @@
    "width": 64
   },
   "m7S_tx": {
-   "cycles": 69,
+   "cycles": 72,
    "stations": 47,
    "boundary": 2,
    "faces": 10,
    "fixed": 0,
-   "clock_landing": 20,
-   "natural": 69,
+   "clock_landing": 23,
+   "natural": 72,
    "pad": 0,
    "param": "LAT_HD_M7S_TX",
    "src": {
@@ -6458,13 +6458,13 @@
    "width": 565
   },
   "sp_b2": {
-   "cycles": 9,
+   "cycles": 10,
    "stations": 0,
    "boundary": 2,
    "faces": 1,
    "fixed": 6,
-   "clock_landing": 1,
-   "natural": 9,
+   "clock_landing": 2,
+   "natural": 10,
    "pad": 0,
    "param": "LAT_SP_B2",
    "src": {
@@ -6478,13 +6478,13 @@
    "width": 565
   },
   "sp_b3": {
-   "cycles": 9,
+   "cycles": 10,
    "stations": 0,
    "boundary": 2,
    "faces": 1,
    "fixed": 6,
-   "clock_landing": 1,
-   "natural": 9,
+   "clock_landing": 2,
+   "natural": 10,
    "pad": 0,
    "param": "LAT_SP_B3",
    "src": {
@@ -6618,13 +6618,13 @@
    "width": 565
   },
   "sp_x4": {
-   "cycles": 9,
+   "cycles": 10,
    "stations": 0,
    "boundary": 2,
    "faces": 1,
    "fixed": 6,
-   "clock_landing": 1,
-   "natural": 9,
+   "clock_landing": 2,
+   "natural": 10,
    "pad": 0,
    "param": "LAT_SP_X4",
    "src": {
@@ -6638,13 +6638,13 @@
    "width": 565
   },
   "sp_x5": {
-   "cycles": 9,
+   "cycles": 10,
    "stations": 0,
    "boundary": 2,
    "faces": 1,
    "fixed": 6,
-   "clock_landing": 1,
-   "natural": 9,
+   "clock_landing": 2,
+   "natural": 10,
    "pad": 0,
    "param": "LAT_SP_X5",
    "src": {

@@ -185,18 +185,18 @@
   "latency": {
     "rows": {
       "xb_ingress": 162,
-      "x_fill_and_return": 156,
+      "x_fill_and_return": 160,
       "bundle": 8420,
       "tile_merge_pipe": 66,
       "spine_merge_fire": 12,
-      "rank_merge": 459,
+      "rank_merge": 464,
       "mtp_seq_token_former": 6,
       "out_hop_issue": 4
     },
-    "total": 9285,
+    "total": 9294,
     "calendar_head_window": 10357,
-    "vs_calendar": -1072,
-    "ar_share": 0.00737,
+    "vs_calendar": -1063,
+    "ar_share": 0.00738,
     "note": "x fill / return counts 2 edges a tile (registered faces) + the spine stations at 364.5 um"
   },
   "throughput": {

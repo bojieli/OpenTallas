@@ -95,6 +95,6 @@
    "tx_rtt": 19
   }
  ],
- "plan_sha256": "24ed59fea755d023de44bec76a3a61a2af34f73bb058298da4c9d63d9ffe5a56",
+ "plan_sha256": "317c6ad6d6000fffb24b548e3aa70d6368051e3997013a93a0d98a9e7c249c1c",
  "schema": "opentallas.s81_head.credit_loops.v1"
 }
