@@ -86927,3 +86927,4 @@ intel3: ok
 - 2026-12-25 18:05 PST HOST-REPORT 2026-12-25 18:05 | tolera L5.91/112 units0 free139G | loved- L4.13/96 units0 free105G | outgoi L3.54/96 units4 free93G | renewe L3.56/96 units2 free146G | civil- L5.53/96 units2 free186G | mighty L3.05/96 units2 free138G | exact- L4.86/96 units2 free182G | helped L3.82/112 units2 free131G | HOST-CAPS ok (0 owned caps) | TOOL-COPY ok
 - OPS-LANE 18:05 PST trend: epyc10 scratch2 187735 MB (floor 50 GB), epyc14 scratch2 185736 MB (floor 150 GB).
 - 2026-12-25 18:05 PST FLEET-FIX [WS-DISK -> COORD] workstation / is back above 10 GB free (13 GB) at 2026-12-26T02:05:01Z.
+- 2026-12-25 18:05 PST DONE 18:05 hourly: 659 any / 503 current (+0 / +0 vs 01:06). VIS-COVERAGE: 413/520 types with a verdict (79%); PROBE-PASS 12 [-> COORD] commit rc=0. cur/any delta shown vs previous hour.
