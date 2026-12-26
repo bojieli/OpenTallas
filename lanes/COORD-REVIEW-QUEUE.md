@@ -87506,3 +87506,6 @@ intel3: oth-ubuntu-2836336-1798255677.scope
 - 2026-12-25 20:40 PST URGENT workstation / (md0p1) below 8 GB free: 6 GB at 04:40Z
 - 2026-12-25 20:41 PST DISK-CANARY ALERT (FLEET-FIX, epyc7 watch): epyc13 256 MB dsync median of three samples = 37.018470255 s (samples 47.767966320,7.625589717,37.018470255, io PSI avg10/avg60 11.35 9.01) at 04:40Z (limit 20 s): big starts wait on epyc13 until it is under 20 s; no job stopped.
 - 2026-12-25 20:42 PST DISK-RATE intel2 /srv/opentallas-scratch2: free 99 GB, falling 29 GB/h, floor 50 GB in 1.7 h (state 2, was 1) LSOF+L1 holders: none (>=10 MB) on /srv/opentallas-scratch2 TOP-WRITERS on intel2 (written last hour): moved 21 GB/h; KV-PC-LDPR 12 GB/h; SVC-RTL 11 GB/h; DIE-HEAD 8 GB/h units oth-ubuntu-1314433-1798252542; QC-PIPE-RTL 8 GB/h AUTO-RETIRE rc 0: ; deleted 0,  (cron disk_rate.py; read-only)
+- OPS-LANE 20:42 PST trend: epyc10 scratch2 164100 MB (floor 50 GB), epyc14 scratch2 162338 MB (floor 150 GB).
+- 2026-12-25 20:42 PST FLEET-FIX [FLEET-FIX -> COORD] epyc10 watch 04:42Z: MemAvailable 338 GB; containers HEAD merged DRC 0.0 GB (declared 120), pvec137455 0.0 GB (declared 64, class peak 195). No new job over 32 GB on epyc10 (COORD).
+- 2026-12-25 20:42 PST [PLACE-S81-LEAF watch] LIVE
