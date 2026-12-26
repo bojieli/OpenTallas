@@ -89232,3 +89232,4 @@ intel3: ok
   NO-PROGRESS epyc13 plan_V3A1_c5_v3 - stage 0.0 h job 104.3 h: no stage log, cpu idle 0.0 cores, job 104.3 h (hung)
   NO-PROGRESS epyc14 v3a3_rt - stage 0.0 h job 103.6 h: no stage log, cpu idle 0.01 cores, job 103.6 h (hung)
   NO-PROGRESS intel3 v3a2_bind - stage 0.0 h job 104.3 h: no stage log, cpu idle 0.01 cores, job 104.3 h (hung)
+- 2026-12-26 02:53 PST DIED [QC-REBUILD-B] ot-run otrun-ubuntu-1751265 on ubuntu: rc=78 after 0 s, ended 02:53:39, log none, cmd: --mem 4 --threads 1 --hosts epyc9 --dir /dev/shm/QC-REBUILD-B-coll-sim -- bash /dev/shm/QC-REBUILD-B-coll-sim/recheck.sh | class=NOT-RUN cause=NOT-RUN --dir /dev/shm/QC-REBUILD-B-coll-sim is under /dev/shm, a RAM filesystem (its records spend memory and
