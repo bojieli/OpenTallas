@@ -108,11 +108,11 @@ def strap_gaps(net):
 
     A strap inside a core can look connected (one via somewhere) and still be left out by pdngen for hundreds of um (hd_lep0N:
     365 um).  Report only."""
-    top = {}
-    for m in net["m"]:
+    top, metal = {}, [(m, int(m[5][1:])) for m in net["m"] if re.fullmatch(r"M\d+", m[5])]     # a pin on any other layer is no strap
+    for m, n in metal:
         key = (m[0], m[2])
-        top[key] = max(top.get(key, 0), int(m[5][1:]))
-    pins = [m for m in net["m"] if int(m[5][1:]) == top[(m[0], m[2])] and max(m[6][2] - m[6][0], m[6][3] - m[6][1]) > GAP]
+        top[key] = max(top.get(key, 0), n)
+    pins = [m for m, n in metal if n == top[(m[0], m[2])] and max(m[6][2] - m[6][0], m[6][3] - m[6][1]) > GAP]
     if not pins:
         return {}
     layers, grid = {m[5] for m in pins}, collections.defaultdict(list)

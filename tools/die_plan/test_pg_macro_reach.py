@@ -249,3 +249,9 @@ def test_a_shape_reached_only_through_its_port_is_counted_in_a_note():
     assert r["verdict"] == "PASS" and r["port_only_pin_shapes"] == 1
     assert any("only through another shape of the same LEF port" in n for n in r["notes"])
     assert judge(grid() + tap() + [pin()])["port_only_pin_shapes"] == 0
+
+
+def test_a_pin_on_a_layer_that_is_no_metal_number_does_not_break_the_strap_report():
+    lines = strap(200000, [80000]) + [M.format("u0", 0, 0, "Pad", 60000, 0, 60100, 200000)]
+    r = judge(lines)                                        # int("ad") would turn the whole check into NOT_RUN
+    assert [(g["layer"], g["stretches"]) for g in r["strap_gaps"]] == [("M4", 2)]
