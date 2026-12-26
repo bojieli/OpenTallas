@@ -2432,10 +2432,10 @@ def drain_hosts(hosts, d, job, held=None, fallback=None):
     kept, dropped = HD.filter_hosts(hosts, dr, keep=lambda h: exist and dir_has_data(h, d))
     for h in kept:
         if h in dr:
-            print(f"ot-run: DRAIN: {HD.describe({h: dr[h]})}: --dir {d} is work already on it, the job may run there ({DRAIN_WHY.get(h, '')})", file=sys.stderr)
+            print(f"ot-run: DRAIN: {HD.describe({h: dr[h]})}: --dir {d} already holds data there ({DRAIN_WHY.get(h, 'work already on it')}), the job may run there", file=sys.stderr)
     if not dropped:
         return hosts
-    print(f"ot-run: DRAIN: {HD.describe({h: dr[h] for h in dropped})}: not used for this job: {'; '.join(f'{h}: {DRAIN_WHY[h]}' for h in dropped if h in DRAIN_WHY) or 'new job dir'}", file=sys.stderr)
+    print(f"ot-run: DRAIN: {HD.describe({h: dr[h] for h in dropped})}: {''.join(f'{h}: {DRAIN_WHY[h]}; ' for h in dropped if h in DRAIN_WHY)}not used for this job (new job dir)", file=sys.stderr)        # both line ends are read by ot_deathclass.py
     if not kept:
         fb = fallback() if fallback else None
         if fb:

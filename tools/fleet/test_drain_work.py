@@ -147,10 +147,13 @@ def test_ot_run_asks_this_question(host, monkeypatch, capsys):
     import host_drain as HD
     monkeypatch.setattr(M, "drain_state", lambda hosts, d=None: (HD, {h: (133, 150) for h in hosts if h == "localhost"}))
     assert M.drain_hosts(["localhost", "epyc7"], str(host), None) == ["epyc7"]
-    assert "no job was admitted here before" in capsys.readouterr().err
+    err = capsys.readouterr().err
+    import ot_deathclass as DC
+    assert "no job was admitted here before" in err and DC._DRAIN_ADVISORY.sub("", err).strip() == ""        # an advisory is no reason of death
     rec(host, int(NOW), 0)
     assert M.drain_hosts(["localhost", "epyc7"], str(host), None) == ["localhost", "epyc7"]
-    assert "an admitted job has finished here" in capsys.readouterr().err
+    err = capsys.readouterr().err
+    assert "an admitted job has finished here" in err and DC._DRAIN_ADVISORY.sub("", err).strip() == ""
     assert W.key(str(host)) in M.step_record_sh(str(host))
     assert "{step_record_sh(d)}" in (HERE / "ot-run").read_text()
 
