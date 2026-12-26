@@ -2255,9 +2255,9 @@ SCHEMA["properties"]["partition_types"]["additionalProperties"]["properties"]["p
                    "max_density_pct": {"type": "number", "exclusiveMinimum": 0, "maximum": 100},
                    "until": {"enum": ["global"]}, "note": {"type": "string"}}}}
 # CLOSED-STRIPS (S81-LEAF 12-25; absent = unchanged kit): gaps that stay empty: hard placement blockage + routing obstructions on the signal layers, supply metal
-# allowed (closed_strips.py / .tcl).  top_layer = close only up to this layer (wires above may cross); absent = up to the kit's highest signal layer.
+# allowed (closed_strips.py / .tcl).  top_layer = closed up to this layer, wires above may cross; always named.
 SCHEMA["properties"]["partition_types"]["additionalProperties"]["properties"]["closed_strips"] = {
-    "type": "array", "minItems": 1, "items": {"type": "object", "additionalProperties": False, "required": ["name", "rect_um"],
+    "type": "array", "minItems": 1, "items": {"type": "object", "additionalProperties": False, "required": ["name", "rect_um", "top_layer"],
     "properties": {"name": {"type": "string", "pattern": "^[A-Za-z0-9_.-]+$"},
                    "rect_um": {"type": "array", "minItems": 4, "maxItems": 4, "items": {"type": "number", "minimum": 0}},
                    "top_layer": {"enum": ["M%d" % i for i in range(2, 12)]}, "reason": {"type": "string"}, "note": {"type": "string"}}}}

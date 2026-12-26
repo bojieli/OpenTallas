@@ -8601,7 +8601,8 @@
        "additionalProperties": false,
        "required": [
         "name",
-        "rect_um"
+        "rect_um",
+        "top_layer"
        ],
        "properties": {
         "name": {

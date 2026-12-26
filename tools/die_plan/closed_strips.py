@@ -1,9 +1,13 @@
-"""CLOSED-STRIPS 12-25 (S81-LEAF / DIE-S81): plan type key closed_strips = [{name, rect_um, top_layer?, reason?}] in block um.
+"""CLOSED-STRIPS 12-25 (S81-LEAF / DIE-S81): plan type key closed_strips = [{name, rect_um, top_layer, reason?}] in block um.
 
 A gap between two cores (or a core and the edge) that is too narrow to use is declared closed: no cell and no signal wire may enter it.
+top_layer (S81-LEAF: always named, no default) is the highest layer closed: the gap is a trap only on layers that both neighbours block, above
+that wires may cross.  install() prints what the neighbours' views block beside the chosen layer.
 gen_phys.build calls install() once per kit: the strips are checked against the plan here, and closed_strips.tcl closes them in the database
 and proves it there.  Key absent: nothing is read or written, the kit is byte-identical."""
+import json
 import math
+import re
 import shutil
 from pathlib import Path
 
@@ -73,6 +77,8 @@ def rows(tn, t, cores=(), objects=()):
     bad, names = [], set()
     for s in t["closed_strips"]:
         n, r = s["name"], [float(v) for v in s["rect_um"]]
+        if not s.get("top_layer"):
+            bad.append(f"{n}: no top_layer: name the highest layer to close (the lower of the two cores' highest blocked layers)")
         if n in names:
             bad.append(f"{n}: the name is used twice")
         names.add(n)
@@ -105,15 +111,59 @@ def core_boxes(macros, resolve=lambda p: p):
     return out
 
 
+def blocked_top(lef, master):
+    """highest metal layer whose OBS boxes cover at least half of the core, or None"""
+    text = Path(lef).read_text(errors="replace")
+    m = re.search(r"^MACRO\s+" + re.escape(master) + r"\b(.*?)^END\s+" + re.escape(master), text, re.S | re.M)
+    body = m.group(1) if m else text
+    w, h = (float(v) for v in re.search(r"SIZE\s+([\d.]+)\s+BY\s+([\d.]+)", body).groups())
+    area, lay = {}, None
+    for o in re.findall(r"^\s*OBS\b(.*?)^\s*END\b", body, re.S | re.M):
+        for ln in o.splitlines():
+            q = ln.split()
+            if q[:1] == ["LAYER"]:
+                lay = q[1]
+            elif q[:1] == ["RECT"]:
+                a, b, c, d = (float(v) for v in [x for x in q[1:] if re.fullmatch(r"-?[\d.]+", x)][-4:])
+                area[lay] = area.get(lay, 0.0) + (c - a) * (d - b)
+    top = [int(k[1:]) for k, v in area.items() if re.fullmatch(r"M\d+", k or "") and v >= 0.5 * w * h]
+    return max(top) if top else None
+
+
+def neighbours(r, cores):
+    """the cores that border strip r along one of its sides"""
+    t = CORE_TOL_UM + 1e-4
+    out = []
+    for i, c in cores:
+        side = max(abs(v) < t for v in (r[0] - c[2], c[0] - r[2])) and min(r[3], c[3]) - max(r[1], c[1]) > t
+        end = max(abs(v) < t for v in (r[1] - c[3], c[1] - r[3])) and min(r[2], c[2]) - max(r[0], c[0]) > t
+        if side or end:
+            out.append(i)
+    return out
+
+
+def layer_report(rs, cores, macros, resolve=lambda p: p):
+    """[{name, top_layer, neighbours {inst: Mx or None}, both_block, differs}]: both_block = the lowest of the neighbours' highest blocked layers"""
+    lef = {m[0]: (resolve(m[2]), m[1]) for m in macros}
+    out = []
+    for s in rs:
+        nb = {i: blocked_top(*lef[i]) for i in neighbours([float(v) for v in s["rect_um"]], cores)}
+        both = min(nb.values()) if nb and None not in nb.values() else None
+        out.append(dict(name=s["name"], top_layer=s["top_layer"], neighbours={i: f"M{v}" if v else None for i, v in nb.items()},
+                        both_block=f"M{both}" if both else None, differs=both is None or f"M{both}" != s["top_layer"]))
+    return out
+
+
 def install(kd, tn, t, macros=(), pins=(), taps=(), last_hook=None, resolve=lambda p: p):
     """write closed_strips_data.tcl, copy closed_strips.tcl and wrap the kit's last hook of the four stages (its hook first, the strips after it)"""
     if t.get("closed_strips") is None:
         return []
-    rs = rows(tn, t, core_boxes(macros, resolve), plan_objects(t, pins, taps))
+    cores = core_boxes(macros, resolve)
+    rs = rows(tn, t, cores, plan_objects(t, pins, taps))
     kd = Path(kd)
     cfg = kd / "config.mk"
     lines = cfg.read_text().splitlines()
-    data = "".join("  {%s %s %s}\n" % (s["name"], " ".join(f"{float(v):.4f}" for v in s["rect_um"]), s.get("top_layer") or "{}") for s in rs)
+    data = "".join("  {%s %s %s}\n" % (s["name"], " ".join(f"{float(v):.4f}" for v in s["rect_um"]), s["top_layer"]) for s in rs)
     (kd / "closed_strips_data.tcl").write_text("# GENERATED (plan closed_strips): {name x0 y0 x1 y1 top_layer} um\nset ::ot_closed_strips {\n" + data + "}\n")
     shutil.copyfile(HERE / "closed_strips.tcl", kd / "closed_strips.tcl")
     add = []
@@ -125,5 +175,11 @@ def install(kd, tn, t, macros=(), pins=(), taps=(), last_hook=None, resolve=lamb
         add.append(f"override export {var} = /work/{f}\n")
     with cfg.open("a") as fh:
         fh.write("# CLOSED-STRIPS 12-25 (plan partition_types.<type>.closed_strips): no cell and no signal wire in these gaps\n" + "".join(add))
+    rep = layer_report(rs, cores, macros, resolve)
+    (kd / "closed_strips.json").write_text(json.dumps(rep, indent=1) + "\n")
     print(f"CLOSED_STRIPS type {tn}: {len(rs)} strip(s) written", flush=True)
+    for q in rep:
+        nb = ", ".join(f"{i} blocks up to {v or 'no layer'}" for i, v in q["neighbours"].items()) or "no core beside it"
+        print(f"CLOSED_STRIPS {'MARK ' if q['differs'] else ''}{q['name']}: closed up to {q['top_layer']}; {nb}" +
+              (f"; both block up to {q['both_block'] or 'unknown'}" if q["differs"] else ""), flush=True)
     return rs

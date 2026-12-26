@@ -1,5 +1,5 @@
 # CLOSED-STRIPS 12-25 (S81-LEAF, plan type key closed_strips): a narrow gap the plan declares closed must stay empty.  Each strip gets a hard
-# placement blockage and routing obstructions on the signal layers MIN_ROUTING_LAYER .. MAX_ROUTING_LAYER (or .. the strip's own top_layer).
+# placement blockage and routing obstructions on the signal layers from MIN_ROUTING_LAYER up to the strip's own top_layer; above it wires may cross.
 # Supply straps, rails and their vias may cross: the obstruction is cut around them by one layer spacing, which leaves no room for a wire.
 # Tap / endcap cells of the floorplan stay: the blockage is cut around them (check_placement counts a fixed cell under a blockage as not placed).
 #
@@ -77,10 +77,7 @@ proc ot_cs_strips {} {
 proc ot_cs_layers {top} {
   set t [ord::get_db_tech]
   set lo [expr {[info exists ::env(MIN_ROUTING_LAYER)] ? $::env(MIN_ROUTING_LAYER) : "M2"}]
-  if {$top eq ""} {
-    if {![info exists ::env(MAX_ROUTING_LAYER)]} { error "OT_CLOSED_STRIP FAIL: MAX_ROUTING_LAYER is not set, the signal layers are unknown" }
-    set top $::env(MAX_ROUTING_LAYER)
-  }
+  if {$top eq ""} { error "OT_CLOSED_STRIP FAIL: a strip without a top layer" }
   set a [$t findLayer $lo]; set b [$t findLayer $top]
   if {$a eq "NULL" || $b eq "NULL"} { error "OT_CLOSED_STRIP FAIL: layer $lo or $top is not in the technology" }
   set out {}
@@ -186,7 +183,7 @@ proc ot_cs_lay {stage} {
   if {[info commands ot_cs_test_hook] ne ""} { ot_cs_test_hook }
   set open [ot_cs_open $strips $supply $phys]
   if {[llength $open]} { error "OT_CLOSED_STRIP FAIL: stage=$stage, still open in the database: [join [lrange $open 0 5] {; }] (dbu)" }
-  puts "OT_CLOSED_STRIP stage=$stage: [llength $strips] strip(s) closed, $np placement blockage(s), $no routing obstruction(s), layers [ot_cs_layers [lindex $strips 0 2]], [llength $phys] tap / endcap cell(s) kept"
+  puts "OT_CLOSED_STRIP stage=$stage: [llength $strips] strip(s) closed, $np placement blockage(s), $no routing obstruction(s), up to [lsort -unique [lmap s $strips {lindex $s 2}]], [llength $phys] tap / endcap cell(s) kept"
 }
 proc ot_cs_remove {} {
   set n 0
