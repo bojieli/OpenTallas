@@ -1,0 +1,1 @@
+- 2026-12-26 05:42 PST DONE [VIEWGAP] ot-run oth-ubuntu-3749921-1798292202 on renewed-glider: rc=0 after 363 s, ended 13:42:36, log /srv/opentallas-scratch2/claude/VIEWGAP/all818b.otrun, cmd: --mem 40 --threads 8 --disk 1 --hosts epyc9 --dir /srv/opentallas-scratch2/claude/VIEWGAP -- bash /srv/opentallas-scratch2/claude/VIEWGAP/al
