@@ -1473,7 +1473,9 @@ module dsdv_svc_att #(
             ej_v <= 0; eq_v <= 0; ekv_v <= 0; pw <= 0; pr <= 0; p_left <= 0;
             pvw <= 0; pvr <= 0; p_i <= 0; pv_n <= 0; pv_ov <= 0; done <= 0; go_o <= 0;
             hcr <= 0; hack <= 0; iss_host <= 0; fc <= 0;
+`ifndef OT_SVC_SMRX
             sm_st <= 0; sm_rv <= 0; sm_rp <= 0; sm_rj <= 0; sm_kind <= 0; sm_jid <= 0; sm_rd <= 0;
+`endif
         end else begin
             // ---- write FIFO pointers
             for (k = 0; k < 3; k = k + 1) if (wpush[k]) begin
@@ -1695,6 +1697,7 @@ module dsdv_svc_att #(
                 end
             end
             // ---- SMJ frames -> SM head
+`ifndef OT_SVC_SMRX
             sm_st <= 1'b0; sm_rv <= 1'b0;
             if (hdr_mine && h_type == 4'd9 && (!P2 || q_d[4:1] != 4'd4 || hb_h == tile[3])) begin
                 sm_st <= q_d[0]; sm_kind <= q_d[4:1]; sm_jid <= q_d[12:5];
@@ -1703,6 +1706,7 @@ module dsdv_svc_att #(
                 sm_rv <= !f_hdr[13] || f_hdr[14 + tile];
                 sm_rp <= !f_hdr[13]; sm_rj <= 3'(f_idx); sm_rd <= q_d;
             end
+`endif
             // ---- other frame checks
             if (hdr_mine && !(h_type == 4'd1 || h_type == 4'd2 || h_type == 4'd3 || h_type == 4'd5 || h_type == 4'd6 || h_type == 4'd7 || h_type == 4'd9 || h_type == 4'd12 || h_type == 4'd13 || h_type == 4'd14 || h_type == 4'd15) &&
                 !(RX && h_type == 4'd11)) fc[16] <= 1'b1;
@@ -1716,6 +1720,39 @@ module dsdv_svc_att #(
             if (sc_v && !job_active) fc[18] <= 1'b1;
         end
     end
+`ifdef OT_SVC_SMRX
+    // OT_SVC_SMRX = N (opt-in, 1 to 6): softmax job and rows (SMJ frames) leave exactly N cycles later.  The q word moves
+    // without an enable; the row enable (frame flag, tile half, type) is decoded once and has one register per 32 bits of
+    // sm_rd in the last stage (kept), so in_frame / hb_h no longer select 512 bits.
+    localparam integer SMRX = `OT_SVC_SMRX;
+    wire smx_h = hdr_mine && h_type == 4'd9 && (!P2 || q_d[4:1] != 4'd4 || hb_h == tile[3]);
+    wire smx_p = pay_mine && f_type == 4'd9 && (!P2 || f_hdr[4:1] != 4'd4 || hb_h == tile[3]);
+    reg  [SMRX-1:0] smx_hv, smx_pv;                                     // header / row enable
+    reg  [516:0]    smx_d [0:SMRX-1];                                   // {row counts for this tile, parameter row, row number, q word}
+    always @(posedge clk or negedge rn_a)
+        if (!rn_a) begin smx_hv <= '0; smx_pv <= '0; end
+        else begin smx_hv <= SMRX'({smx_hv, smx_h}); smx_pv <= SMRX'({smx_pv, smx_p}); end
+    always @(posedge clk) begin
+        smx_d[0] <= {!f_hdr[13] || f_hdr[14 + tile], !f_hdr[13], 3'(f_idx), q_d};
+        for (int i = 1; i < SMRX; i++) smx_d[i] <= smx_d[i-1];
+    end
+    wire            smx_pl;
+    wire [15:0]     smx_pc;
+    if (SMRX == 1) begin : g_smx1 assign smx_pl = smx_p; end else begin : g_smxn assign smx_pl = smx_pv[SMRX-2]; end
+    for (genvar k = 0; k < 16; k++) begin : g_smx
+        ot_hdc_v41x_kreg #(.W(1), .R(1)) u_pc (.clk(clk), .rst_n(rn_a), .d(smx_pl), .q(smx_pc[k]));
+        always @(posedge clk or negedge rn_a)
+            if (!rn_a) sm_rd[32*k +: 32] <= 32'd0;
+            else if (smx_pc[k]) sm_rd[32*k +: 32] <= smx_d[SMRX-1][32*k +: 32];
+    end
+    always @(posedge clk or negedge rn_a)
+        if (!rn_a) begin sm_st <= 1'b0; sm_rv <= 1'b0; sm_rp <= 1'b0; sm_rj <= 3'd0; sm_kind <= 4'd0; sm_jid <= 8'd0; end
+        else begin
+            sm_st <= smx_hv[SMRX-1] && smx_d[SMRX-1][0]; sm_rv <= smx_pv[SMRX-1] && smx_d[SMRX-1][516];
+            if (smx_hv[SMRX-1]) begin sm_kind <= smx_d[SMRX-1][4:1]; sm_jid <= smx_d[SMRX-1][12:5]; end
+            if (smx_pv[SMRX-1]) begin sm_rp <= smx_d[SMRX-1][515]; sm_rj <= smx_d[SMRX-1][514:512]; end
+        end
+`endif
 endmodule
 // Exact source-owned identity used by the real ATT header above. Keeping launch
 // context separate from CFG prevents later configuration from relabelling an old

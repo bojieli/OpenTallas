@@ -759,6 +759,9 @@ module dsdv_svc_rs_c #(
     wire [1:0] zt_route; wire [15:0] zt_gw0, zt_gw1; wire [2:0] sot_fc;
     wire zt_gv, zt_ggrp, zt_ret_v, zt_ret_e, zt_f; wire [6:0] zt_gidx; wire [1023:0] zt_gd; wire [19:0] zt_gown, zt_rown;
     wire [11:0] zt_fc; wire gw_v, gw_f; wire [512:0] gw_d;
+`ifdef OT_SVC_GWX
+    wire [16:0] gw_vc;                                // gw_v per 32 bits of the return word (kept registers)
+`endif
     reg so_pend;
     // SVC-WTX (SVC-RTL 12-24, -DOT_SVC_WTX=N, undefined = as built): N kept stages on EVERY input of the SO target (configuration,
     // operation, softmax rows, status), so the target runs N edges later with unchanged internal timing: gather words and
@@ -829,7 +832,11 @@ module dsdv_svc_rs_c #(
             .g_owner(zt_gown), .g_group(zt_ggrp), .retired(zt_ret_v), .retire_error(zt_ret_e), .retire_owner(zt_rown),
             .fault(zt_f), .fault_code(zt_fc));
         dsdv_sm_gw u_gw (.clk(ck), .rst_n(rn_z), .head(tile), .g_v(zt_gv), .g_idx(zt_gidx), .g_d(zt_gd), .g_owner(zt_gown),
-            .g_group(zt_ggrp), .gw_v(gw_v), .gw_d(gw_d), .fault(gw_f));
+            .g_group(zt_ggrp), .gw_v(gw_v), .gw_d(gw_d),
+`ifdef OT_SVC_GWX
+            .gw_vc(gw_vc),
+`endif
+            .fault(gw_f));
         // joined completion: a configured SO keeps the slice's done low until its booked retire is clean
         always @(posedge ck or negedge rn)
             if (!rn) so_pend <= 1'b0;
@@ -839,6 +846,9 @@ module dsdv_svc_rs_c #(
         assign zt_cfg_v = 1'b0; assign zt_route = 2'd0; assign zt_gw0 = 16'd0; assign zt_gw1 = 16'd0; assign sot_fc = 3'd0;
         assign zt_f = 1'b0; assign zt_ret_v = 1'b0; assign zt_ret_e = 1'b0; assign gw_v = 1'b0; assign gw_f = 1'b0;
         assign gw_d = '0;
+`ifdef OT_SVC_GWX
+        assign gw_vc = 17'd0;
+`endif
         always @(posedge ck) so_pend <= 1'b0;
     end endgenerate
 `ifdef RS_OBS
@@ -879,7 +889,12 @@ module dsdv_svc_rs_c #(
       .op_st(sm_st),.op_kind(sm_kind),.op_jid(sm_jid),.den(o_den),.result_jid(o_rjid),.error(o_fu||o_fo),
       .pv_d(a_pv_d),.stamped(a_pv_stamped));
     always @(posedge ck) begin
+`ifdef OT_SVC_GWX
+        for (int k = 0; k < 17; k++)
+            for (int b = 32*k; b < 32*k + 32 && b < 513; b++) rm_d[b] <= gw_vc[k] ? gw_d[b] : pp_v ? pp_d[b] : a_pv_stamped[b];
+`else
         rm_d <= gw_v ? gw_d : pp_v ? pp_d : a_pv_stamped;
+`endif
         for (int i = 0; i < 4; i++) if (rfi[i][0] && chr[i]) rm_d <= rfi[i][RW-1:1];
     end
     generate for (f = 0; f < 4; f = f + 1) begin : g_ro
