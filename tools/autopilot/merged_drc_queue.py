@@ -577,6 +577,20 @@ def pin_cut_mark(res):
     return PIN_CUT_MARK + ("; ".join(part) or "none listed for these cores") + " [table %s]" % str(res.get("table_sha256") or "missing")[:12]
 
 
+# COORD 12-26, for rows written from this change on: a marker at an accepted pin cut blocks (FAIL); pin cuts that were NOT looked at make the row wait, neither PASS nor FAIL.
+# No reader knows this verdict word, so none of them decides on it (an older row of the database keeps its say), the run's scratch is kept (ot_mdrc_retire) and
+# `merged_gds_drc.py pin-cuts` can finish the check on it.  A FAIL for any other reason stays a FAIL.
+PIN_CUT_WAIT = "PIN-CUT-WAIT"
+
+
+def pin_cut_verdict(verdict, why, res):
+    n = (res or {}).get("counts") or {}
+    if n.get("marker here"):
+        return "FAIL" if verdict == "PASS" else verdict
+    looked = bool(n) and not res.get("warnings") and not res.get("nested_not_looked_at") and res.get("table_sha256")
+    return PIN_CUT_WAIT if not looked and (verdict == "PASS" or verdict == "FAIL" and G.deck_only(why)) else verdict
+
+
 def row_of(u, record, date):
     verdict = record.get("verdict")
     verdict = {"NA": "PASS", "STATIC": "ERROR"}.get(verdict, verdict)
@@ -591,15 +605,19 @@ def row_of(u, record, date):
     if verdict == "PASS" and mgd.get("nested_logic_checked") and not mgd.get("nested_logic_empty"):
         detail = (detail + " " if detail else "") + G.FILLED_MARK
     if mgd and record.get("static") and verdict in ("PASS", "FAIL"):      # hard cores were judged: say what became of their accepted pin cuts
+        verdict = pin_cut_verdict(verdict, detail, mgd.get("pin_cut_places"))
         detail = (detail + " " if detail else "") + pin_cut_mark(mgd.get("pin_cut_places"))
     tool = str(mgd.get("tool_sha256") or "")[:12]       # which merged_gds_drc.py judged it
     return [u["odb_sha"], u["record"], u["where"], u["die"], u["element"], verdict, detail, date, tool, exact_mark(record)]
 
 
 def dnc_line(u, record, date):
-    if record.get("verdict") not in ("FAIL", "LANDING-FAIL"):
+    row = row_of(u, record, date)
+    if row[5] not in ("FAIL", "LANDING-FAIL"):
         return None
     where = u["where"] if u["where"] != "-" else "INDEX:%s/%s" % (u["die"], u["element"])
+    if record.get("verdict") not in ("FAIL", "LANDING-FAIL"):       # a PASS turned by a marker at an accepted pin cut
+        record = dict(record, verdict="FAIL", why=row[6])
     what = ("full merged-layout DRC of its own DEF FAILS" if record.get("verdict") == "FAIL" else       # DECK-MARK 12-15: deck not called FAIL
             "landing check of its own DEF finds a short / open macro pin (merged deck %s)" % (record.get("deck") or "not run"))
     why = ("KNOWN-DEFECT[C-MERGED-DRC]: %s: %s (%s; route DRC only saw the macro "

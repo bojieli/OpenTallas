@@ -12,7 +12,9 @@ DEF = "44" * 32
 
 
 def rec(verdict="PASS", static=None, def_sha=DEF, why="0 new markers at hard cores"):
-    return dict(verdict=verdict, why=why, static=static if static is not None else {}, mgd=dict(parent_def_sha256=def_sha, tool_sha256="ab" * 32))
+    return dict(verdict=verdict, why=why, static=static if static is not None else {},
+                mgd=dict(parent_def_sha256=def_sha, tool_sha256="ab" * 32,       # the pin cut lookup ran and found nothing: without it the row waits
+                         pin_cut_places=dict(counts={"place clean": 0, "marker here": 0, "NOT LOOKED AT": 0}, table_sha256="ee" * 32)))
 
 
 def test_a_pass_that_names_its_judged_core_is_written_as_pass_and_parses_back():

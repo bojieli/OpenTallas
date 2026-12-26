@@ -175,7 +175,8 @@ def test_ledger_row_says_what_became_of_the_places(tmp_path, monkeypatch, case, 
     x, y = WANT["N"]
     res = None if case == "old tool" else M.pin_cut_places(run_dir(tmp_path, markers=[("V4.S.1", [x, y, x + 0.024, y + 0.024])] if case == "marker" else ()))
     row = ledger_row(res)
-    assert row[5] == "PASS" and want in row[6] and never not in row[6], row
+    verdict = {"marker": "FAIL", "no table": "PIN-CUT-WAIT", "old tool": "PIN-CUT-WAIT"}.get(case, "PASS")
+    assert row[5] == verdict and want in row[6] and never not in row[6], row
     assert want in ledger_row(res, "FAIL")[6]
 
 
@@ -199,3 +200,57 @@ def test_listed_core_left_empty_or_nested_is_named(tmp_path, monkeypatch):
         res = M.pin_cut_places(out)
         assert res["nested_not_looked_at"] == ["inner"] and res["warnings"] == []
         assert "NOT LOOKED AT inside another core: inner" in ledger_row(res)[6]
+
+
+def test_deck_only_row_survives_a_clean_note_and_nothing_else(tmp_path, monkeypatch):
+    """from row_of through both readers of the detail: the note must neither switch the deck-only rule off nor hide anything"""
+    sys.path.insert(0, str(Path(M.__file__).resolve().parents[1] / "autopilot"))
+    import merged_drc_gate as G
+    import merged_drc_queue as Q
+    import routed_tier as RT
+    why = "3 new markers at hard cores {'M4.S.5': 3}; " + G.DECK_CLEAN_LANDING
+    if any(len(rx.findall(why)) != 1 for rx in G._DECK_LANDING_COUNTS):
+        why = "3 new markers at hard cores {'M4.S.5': 3}; landing check: " + G.DECK_CLEAN_LANDING
+    assert G.deck_only(why) and RT.deck_mark_text(why)
+    place = dict(table_sha256="e" * 64, warnings=[], nested_not_looked_at=[])
+    n = lambda clean=0, marker=0: {"place clean": clean, "marker here": marker, "NOT LOOKED AT": 0}
+    for res, ok in ((dict(place, counts=n(4)), True), (dict(place, counts=n()), True), (dict(place, counts=n(4, 1)), False), (dict(place, counts=n(0, 1)), False),
+                    (dict(place, counts=n(4), warnings=["x"]), False), (dict(place, counts=n(4), nested_not_looked_at=["inner"]), False),
+                    (dict(place, counts=n(), table_sha256=None), False), (None, False)):
+        rec = dict(verdict="FAIL", why=why, static=dict(corex=dict(core_odb_sha256=SHA)), mgd=dict(parent_def_sha256="d" * 64, pin_cut_places=res))
+        row = Q.row_of(dict(odb_sha="1" * 64, record="2" * 64, where="h:/k", die="s81", element="e"), rec, "2026-12-26")
+        assert "PIN-CUTS" in row[6] and G.deck_only(row[6]) is ok and bool(RT.deck_mark_text(row[6])) is ok, row[6]
+    good = Q.pin_cut_mark(dict(place, counts=n(4)))
+    for bad in (why + " " + good + " " + good, why + " " + good + " 2 shorts", why + " x" + good, why + " " + good.replace("]", "")):
+        assert not G.deck_only(bad) and not RT.deck_mark_text(bad), bad
+
+
+def test_gate_counts_waits_and_blocks_by_the_state(tmp_path):
+    """COORD 12-26: marker blocks, not looked at waits (neither), clean or none listed read as before, M4.S.5 / M5.S.5 on the deck side alone do not block, old rows keep their state"""
+    sys.path.insert(0, str(Path(M.__file__).resolve().parents[1] / "autopilot"))
+    import merged_drc_gate as G
+    import merged_drc_queue as Q
+    deck = "3 new markers at hard cores {'M4.S.5': 2, 'M5.S.5': 1}; " + G.DECK_CLEAN_LANDING
+    if any(len(rx.findall(deck)) != 1 for rx in G._DECK_LANDING_COUNTS):
+        deck = deck.replace(G.DECK_CLEAN_LANDING, "landing check: " + G.DECK_CLEAN_LANDING)
+    real = deck.replace("M5.S.5", "M4.S.1")
+    res = lambda **k: dict(dict(table_sha256="e" * 64, warnings=[], nested_not_looked_at=[], counts={"place clean": 0, "marker here": 0, "NOT LOOKED AT": 0}), **k)
+    clean, marker = res(counts={"place clean": 2, "marker here": 0}), res(counts={"place clean": 2, "marker here": 1})
+    unseen = (None, res(warnings=["x"]), res(nested_not_looked_at=["i"]), res(table_sha256=None))
+    u = dict(odb_sha="1" * 64, record="2" * 64, where="h:/k", die="s81", element="e")
+    old = ["1" * 64, "2" * 64, "h:/k", "s81", "e", None, "", "2026-12-20"]
+
+    def state(verdict, why, places, before=None):
+        rec = dict(verdict=verdict, why=why, static=dict(corex=dict(core_odb_sha256=SHA)), mgd=dict(parent_def_sha256="d" * 64, pin_cut_places=places))
+        rows = ([old[:5] + [before] + old[6:]] if before else []) + [Q.row_of(u, rec, "2026-12-26")]
+        p = tmp_path / "v.tsv"
+        p.write_text("".join("\t".join(r) + "\n" for r in rows))
+        assert (Q.dnc_line(u, rec, "2026-12-26") is not None) == (rows[-1][5] == "FAIL")
+        return "counts" if u["odb_sha"] in G.load_gate_passed(str(p)) else "blocks" if u["odb_sha"] in G.load_failed(str(p)) else "waits"
+
+    for places in (res(), clean):
+        assert (state("PASS", None, places), state("FAIL", deck, places), state("FAIL", real, places)) == ("counts", "counts", "blocks")
+    assert (state("PASS", None, marker), state("FAIL", deck, marker), state("PASS", None, marker, "PASS")) == ("blocks",) * 3
+    for places in unseen:
+        assert (state("PASS", None, places), state("FAIL", deck, places), state("FAIL", real, places)) == ("waits", "waits", "blocks")
+        assert (state("PASS", None, places, "PASS"), state("PASS", None, places, "FAIL")) == ("counts", "blocks")
