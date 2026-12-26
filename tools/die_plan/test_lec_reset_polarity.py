@@ -226,3 +226,50 @@ def test_a_free_running_counter_shows_the_level(tmp_path):
     L = lec.Lec(g, gm, t, tm)
     lec.noreset_classify(L)
     assert L.rst_asserted["gold"] == {"pi:rst[0]": 0}
+
+
+def test_a_given_level_is_in_the_result(tmp_path, monkeypatch):
+    """the proof rests on the caller's word then: whoever books it must see that"""
+    L = _two(tmp_path)
+    monkeypatch.setenv("OT_LEC_RESET_LEVEL", "rst=0")
+    lec.noreset_classify(L)
+    s = lec.noreset_report(L)
+    assert s["reset_level_given"] == {"rst": 0} and s["reset_asserted"]["gold"] == {"pi:rst[0]": 0} and s["reset_level_rule"] == "struct"
+    monkeypatch.delenv("OT_LEC_RESET_LEVEL")
+    monkeypatch.setenv("OT_LEC_RESET_POLARITY", "name")
+    lec.noreset_classify(L)
+    s = lec.noreset_report(L)
+    assert s["reset_level_given"] == {} and s["reset_level_rule"] == "name"
+
+
+def test_another_given_level_is_another_reset_state(tmp_path, monkeypatch):
+    L = _two(tmp_path)
+    stamps = set()
+    for x in ("", "rst=0", "rst=1"):
+        monkeypatch.setenv("OT_LEC_RESET_LEVEL", x)
+        stamps.add(lec._native_reset_stamp(L))
+    assert len(stamps) == 3
+
+
+@pytest.mark.parametrize("inv", [0, 1])
+@pytest.mark.parametrize("b", [0, 1])
+def test_a_given_level_means_the_port_not_the_inverted_literal(tmp_path, monkeypatch, inv, b):
+    """the port may enter the model inverted (literal = NOT port): the given level is the port's"""
+    L = _two(tmp_path)
+    monkeypatch.setenv("OT_LEC_RESET_LEVEL", f"rst={b}")
+    key = "pi:rst[0]"
+    lit = L.gp[key]
+    lv = {}
+    R = lec.reset_vars(L.gold, {key: lit ^ inv}, levels=lv)
+    assert lv == {key: b} and R == {lit >> 1: b ^ inv}
+
+
+def test_the_setting_reaches_the_container(tmp_path, monkeypatch):
+    from types import SimpleNamespace
+    seen = []
+    monkeypatch.setattr(lec.subprocess, "run", lambda c, *a, **k: seen.append(c) or SimpleNamespace(returncode=0))
+    monkeypatch.setenv("OT_LEC_RESET_LEVEL", "rst=0")
+    monkeypatch.setenv("OT_LEC_RESET_POLARITY", "name")
+    a = SimpleNamespace(kit=str(tmp_path), out=str(tmp_path / "o"), conflicts=1, jobs=1, netlist=None, reuse=False, gold_frontend=None, hints=None, port_map=None)
+    lec.via_docker(a, "img", 1)
+    assert "OT_LEC_RESET_LEVEL=rst=0" in seen[0] and "OT_LEC_RESET_POLARITY=name" in seen[0]

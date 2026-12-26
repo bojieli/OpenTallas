@@ -5972,7 +5972,9 @@ def noreset_report(L):
     dropped = [dict(register=k, side=sd, value=c) for (sd, k), c in sorted(getattr(L, "noreset_dropped", {}).items())
                if (sd, k) not in L.hyp]
     L.noreset_kept_all, L.noreset_dropped_all = kept, dropped      # uncapped: noreset_listing
-    return dict(enabled=True, reset_ports=L.rst_ports, reset_asserted=getattr(L, "rst_asserted", {}), reset_cycles=int(os.environ.get("OT_LEC_RESET_CYCLES", "4")),
+    return dict(enabled=True, reset_ports=L.rst_ports, reset_asserted=getattr(L, "rst_asserted", {}),
+                reset_level_given=declared_levels(),                    # levels the caller gave (OT_LEC_RESET_LEVEL): not found by the structure alone
+                reset_level_rule=os.environ.get("OT_LEC_RESET_POLARITY", "struct"), reset_cycles=int(os.environ.get("OT_LEC_RESET_CYCLES", "4")),
                 release_edges=int(os.environ.get("OT_LEC_RELEASE_EDGES", "8")),
                 n_release=sum(1 for e in kept if e["basis"] == "release"),
                 release=[e for e in kept if e["basis"] == "release"][:500],
@@ -10691,7 +10693,7 @@ def via_docker(args, image, mem):
     for k in ("OT_LEC_GUIDANCE", "OT_LEC_GUIDANCE_STRICT"):     # TOOL-LECGUIDE switches
         if os.environ.get(k):
             cmd += ["-e", f"{k}={os.environ[k]}"]
-    for k in ("OT_LEC_LATCH", "OT_LEC_RESET_CYCLES", "OT_LEC_TAP_TIE"):   # model switches (reset contract: KIT/reset_contract.json)
+    for k in ("OT_LEC_LATCH", "OT_LEC_RESET_CYCLES", "OT_LEC_TAP_TIE", "OT_LEC_RESET_LEVEL", "OT_LEC_RESET_POLARITY"):   # model switches (reset contract: KIT/reset_contract.json)
         if os.environ.get(k):
             cmd += ["-e", f"{k}={os.environ[k]}"]
     sol = os.environ.get("OT_LEC_SOLVER", "")
