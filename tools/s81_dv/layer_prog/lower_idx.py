@@ -366,7 +366,8 @@ def lower(die, op, ctx):
                valid_bit=0, producer_gap='the IDX_S frame reaches the idx chain from the slice iq send (s_3S_C -> iqf); '
                                           'that xs field programme is not lowered, the bench drives the frame at the '
                                           'chain input')]
-    return dict(base, status=st, gap=gap, events=ev, idx_job=dict(B=q['B'], N=q['N'], KB=q['KB'], T0=T0, P=P, rate_record=rec,
+    readers = [dict(name=f'index scan {IDX_TAG:#04x}', first=t0, last=t0 + cyc, done=t0 + cyc, open=None, limit=24)]   # 24: request limit of dsfd_ctrl_rg3's reader
+    return dict(base, status=st, gap=gap, events=ev, hbm_readers=readers, idx_job=dict(B=q['B'], N=q['N'], KB=q['KB'], T0=T0, P=P, rate_record=rec,
                 tag=IDX_TAG, ik=IK_STRAP, rank=q['rank'], shard_k=q['k'], shard_die=q['die'], t_hdr=t0, t_ik_payload=t_ik, cycles_model=cyc,
                 priced=round(float(op.get('end', 0)) - float(op.get('start', 0)), 1)),
                 files={f'prog/idx/{layer}/idx_job.hex': ''.join(f'{w:0128x}\n' for w in ws)})

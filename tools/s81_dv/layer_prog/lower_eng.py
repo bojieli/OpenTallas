@@ -100,7 +100,7 @@ def lower(die, op, ctx):
         ev.append(dict(cycle=t + LAT['first_fragment'], inst='u_eng', port='vo_s / vo_n (column 6 V rung)', dir='out',
                        kind='XQ', tag=name, plan_only=True, payload='24 XQ x beats idx 24 rank .. +23, 4 fragments each'))
     return dict(status='PARTIAL', unit=UNIT, insts=INSTS, bench=BENCH, rows=[], templates=[], gunit_rows=[],
-                svc_jobs=[], files={}, events=ev, latency=LAT,
+                svc_jobs=[], files={}, events=ev, latency=LAT, engram_starts=[t] if name == 'eng.lead_flit' else [],
                 gap=dict(module='die netlist (S81-LINK5 / LEAD-S81-G3 G4)', port='u_eng / u_etap_* bindings',
                          missing='dsdv_eng_rr + 16 taps not bound in the 72-frame die yet; closed lookup view is '
                                  'RETURN_AGE 128, needs the RETURN_AGE 512 re-kit (critical tile: coordinator)'))
