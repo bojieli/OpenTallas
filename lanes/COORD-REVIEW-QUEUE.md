@@ -91398,3 +91398,14 @@ intel3: ok
 - 2026-12-26 11:24 PST DIED [KV-HG] ot-run oth-ubuntu-3284039-1798311391 on outgoing-giraffe: rc=1 after 1661 s, ended 19:24:09, log /srv/opentallas-scratch2/claude/KV-HG/newsim/run.log, cmd: --hosts epyc8 --strict-host --dir /srv/opentallas-scratch2/claude/KV-HG/newsim --mem 24 --threads 12 -- bash /srv/opentallas-scratch2/claude | class=NO-PATTERN cause=OT-RUN-EVIDENCE ./run.log: %Error: Command Failed ulimit -s unlimited 2>/dev/null; exec /home/ubuntu/.local/op; job log tail: ./run.log: PORTS q0 rtl 26 netlist 28 differing 2 [('ft_ck_i_0', None, ('input', '')), ('ft_ck_o_0', None, ('output', ''))] ./run.log: PORTS q1 rtl 6 netlist 6 differing 0 [] ./run.log: PORTS q3 rtl 8 netlist 8 differing 0 [] ./run.log: BUI
   [filed under] KV-LANE: KV-HG stood down (chain KV-HG > KV-LANE)
 - 2026-12-26 11:24 PST ALERT [OT-TOOLS-SYNC -> COORD] runtime sync still failing for 9066 min, rt/current bed29f404e7f: exit 4 (see /home/ubuntu/merge-queue/log)
+- 2026-12-26 11:25 PST FLEET-FIX HOST TABLE 19:25Z (from ot-run --status; read before submitting: existing lane folders only on DRAINING hosts; no kits/binds/routes on intel2 until its scratch2 > 200 GB)
+  | host | admits memory | waiters | scratch2 | new folders |
+  |---|---|---|---|---|
+  | intel2 | 419 GB | 0 | 140 GB free | new folders ok |
+  | epyc7 | 416 GB | 0 | 142 GB free | new job folders REFUSED (DRAINING) |
+  | epyc8 | 229 GB | 0 | 105 GB free | new folders ok |
+  | epyc9 | 455 GB | 0 | 109 GB free | new job folders REFUSED (DRAINING) |
+  | epyc10 | 424 GB | 0 | 104 GB free | new job folders REFUSED (DRAINING) |
+  | epyc13 | 414 GB | 0 | 125 GB free | new job folders REFUSED (DRAINING) |
+  | epyc14 | 287 GB | 0 | 84 GB free | new job folders REFUSED (DRAINING) |
+  | intel3 | 531 GB | 0 | 150 GB free | new folders ok |
