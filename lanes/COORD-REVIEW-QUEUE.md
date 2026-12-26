@@ -91854,3 +91854,4 @@ intel3: ok
 - 2026-12-26 14:05 PST DONE 14:05 hourly: 659 any / 503 current (+0 / +0 vs 01:06). VIS-COVERAGE: 413/520 types with a verdict (79%); PROBE-PASS 12 [-> COORD] commit rc=0. cur/any delta shown vs previous hour.
 - 2026-12-26 14:06 PST FLEET epyc13 hourly: dockerd D-state 0 of 220 threads; io PSI avg10=2.44 avg60=0.80; load 19.00
 - 2026-12-26 14:06 PST URGENT workstation / (md0p1) below 8 GB free: 7 GB at 22:06Z
+- 2026-12-26 14:07 PST FLEET hourly host table (threads running/cap, free threads, load, avail mem):  Launch unpinned or on the hosts with free threads (epyc13, epyc8, epyc10) first.
