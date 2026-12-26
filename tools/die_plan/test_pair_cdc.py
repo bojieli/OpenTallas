@@ -2,6 +2,8 @@
 import json
 import sys
 from pathlib import Path
+import re
+
 import pytest
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import pair_cdc as P
@@ -354,7 +356,6 @@ def test_every_cell_behind_an_attribute_is_a_kit_leaf(who):
     assert set(new) - set(old) == kept | ({"ot_pair_strobe_tx"} if who == "rom" else set()) and set(old) <= set(new)          # the kit's source search starts from these names
 
 
-
 def test_boot_hold_counts_from_the_real_release():
     k = K.replace("endmodule", "    lk #(.A(1)) u_d2d_kv (.clk(clk),\n        .host_boot_begin(boot_q[0]),\n        .z(1'b0));\n    wire [0:0] boot_q;\nendmodule")
     bh = {"inst": "u_pair_boot_hold", "link": "u_d2d_kv", "rst_n": "die_q[0]", "rom_rst_n": P.ROM_REL}
@@ -380,3 +381,51 @@ def test_rom_reset_lane_is_shorter_than_the_flush():
         with pytest.raises(P.PairCdcError, match=msg):
             P.check_rom_lane(pl, ["g", "o"])
     assert "ot_pair_rom_out #(.STG(6), .FLUSH(256))" in P.apply(K, RO)
+
+
+def test_a_kv_link_without_the_hold_stops():
+    with pytest.raises(P.PairCdcError, match="u_d2d_kv .*without ot_pair_boot_hold"):
+        P.require_hold("qwen_kvsys", "kv3_sys_c", B, {})
+    held = P.apply(B.replace("    ot_other #(.W(2)) u_other (.host_boot_begin(boot_q[0]), .clk(clk));\n", ""), {"boot_hold": BH})
+    assert P.require_hold("qwen_kvsys", "kv3_sys_c", held, {}) is None
+    # held by name only: the hold drives another net than the one the link takes
+    with pytest.raises(P.PairCdcError):
+        P.require_hold("qwen_kvsys", "kv3_sys_c", held.replace(".host_boot_begin(u_pair_boot_hold_go)", ".host_boot_begin(boot_q[0])"), {})
+    # commented out
+    with pytest.raises(P.PairCdcError):
+        P.require_hold("qwen_kvsys", "kv3_sys_c", "\n".join("// " + x if "ot_pair_boot_hold #" in x else x for x in held.split("\n")), {})
+
+
+def test_the_hold_check_leaves_other_dies_constants_and_named_trials_alone():
+    assert P.require_hold("qwen_compute", "t", B, {}) is None and P.require_hold("qwen_kvsys", "t", T, {}) is None
+    assert P.unheld_links(B.replace("boot_q[0])", "1'b0)")) == []
+    assert "DO_NOT_COUNT" in P.require_hold("qwen_kvsys", "t", B, {"OT_PAIR_NO_HOLD_TRIAL": "1"})
+    assert len(P.unheld_links(B)) == 2
+
+
+def test_the_binder_runs_the_hold_check_on_every_type():
+    """outside the `if t.get("pair_cdc")` branch: the missing row is exactly the case to catch"""
+    src = (P.Path(__file__).resolve().parent / "bind.py").read_text()
+    at = src.index('pair_cdc.require_hold(self.plan["die"]["name"], tn, text)')
+    assert src.count("pair_cdc.require_hold(") == 1 and src.rindex("\n        try:", 0, at) > src.rindex('if t.get("pair_cdc"):', 0, at)
+
+
+@pytest.mark.parametrize("expr", ["(boot_q[0])", "boot_q[0] & (a)", "u_pair_boot_hold_go | (boot_q[0])", "(u_pair_boot_hold_go) | boot_q[0]", "{(boot_q[0])}", "f(boot_q[0], (a))"])
+def test_a_start_expression_with_inner_brackets_is_read_whole(expr):
+    held = P.apply(B.replace("    ot_other #(.W(2)) u_other (.host_boot_begin(boot_q[0]), .clk(clk));\n", ""), {"boot_hold": BH})
+    for text in (B, held):
+        bad = re.sub(r"\.host_boot_begin\((?:boot_q\[0\]|u_pair_boot_hold_go)\)", lambda m: f".host_boot_begin({expr})", text)
+        assert bad != text
+        with pytest.raises(P.PairCdcError, match="without ot_pair_boot_hold"):
+            P.require_hold("qwen_kvsys", "kv3_sys_c", bad, {})
+    good = held.replace(".host_boot_begin(u_pair_boot_hold_go)", ".host_boot_begin( (u_pair_boot_hold_go) )")
+    assert good != held and P.require_hold("qwen_kvsys", "kv3_sys_c", good, {}) is None
+
+
+@pytest.mark.parametrize("conn", [".host_boot_begin", ".host_boot_begin()", ".host_boot_begin((boot_q[0])"])
+def test_a_start_connection_that_cannot_be_read_stops(conn):
+    held = P.apply(B.replace("    ot_other #(.W(2)) u_other (.host_boot_begin(boot_q[0]), .clk(clk));\n", ""), {"boot_hold": BH})
+    bad = held.replace(".host_boot_begin(u_pair_boot_hold_go)", conn)
+    assert bad != held
+    with pytest.raises(P.PairCdcError):
+        P.require_hold("qwen_kvsys", "kv3_sys_c", bad, {})
