@@ -88836,3 +88836,4 @@ intel3: ok
 - 2026-12-26 01:18 PST ALERT [VIEW-CANARY -> COORD, S81-LANE] 8 counted child view(s) have no live copy at any staged path (kits that bind them fail INFRA-VIEW-MISSING): s81/dsdv_eng_rr_e, s81/dsdv_gunit_l1c, s81/dsdv_gunit_l2, s81/dsdv_gunit_l4, s81/dsdv_gunit_l5, s81/dsfd_coll_lane_e_safe8_ntf, s81/dsfd_coll_lane_w_safe8_ntf, s81/dsfd_node_NNfd
 - 2026-12-26 01:18 PST URGENT workstation / (md0p1) below 8 GB free: 6 GB at 09:18Z
 - OPS-LANE 01:19 PST trend: intel3 scratch2 177627 MB.
+- 2026-12-26 01:20 PST FLEET ALERT delete-guard on epyc10: counted-db guard FAIL-CLOSED: archived_dbs.txt is 13.2 h old (> 12 h); no counted database is released;
