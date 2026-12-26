@@ -317,6 +317,8 @@ STATIC_MIN = 450                # shortest write window: four waiting KV words b
 # after the last K/V access, at which that was seen; in normal order no pair the endpoint sends lies two apart (kv_context/run_emb_after_kv.sh).
 EMB_DISTURBED = 1220
 EMB_SETTLE = -(-EMB_DISTURBED * 5 // 4)     # smallest distance a frame may have: 25 % more
+# Two tokens' embedding reads less than about 180 edges apart (late up to 144 measured + 25 %) can meet the same way; no check of its
+# own, because controller_frame_check keeps two controller calendars `busy` edges apart, far more than that.
 
 
 def ctrl_lead(rf4=None, raw=None):
@@ -2198,7 +2200,7 @@ def write(r, out, root=ROOT):
                   groups={k: {kk: vv for kk, vv in v.items() if kk not in ('landing_words', 'front_words')} for k, v in r['groups'].items()},
                   controller={str(pc): {k: v for k, v in c.items() if k != 'words'} for pc, c in r['controller'].items()},
                   attention=r['attention'], phase=r['phase'], priced_template=priced,
-                  boot=dict(target_order=r['bundle']['target_order'], frames=len(r['bundle']['frames528']),
+                  boot=dict(target_order=r['bundle']['target_order'], host_waits=r['bundle']['host_waits'], frames=len(r['bundle']['frames528']),
                             words={str(im['target']): len(im['program']) + len(im['descriptors']) for im in r['images']},
                             digests={str(i['target']): i['digest'] for i in r['bundle']['images']}),
                   operations=len(ops), boot_bundle_sha256=sha(out / 'boot_bundle.json'), programme_sha256=sha(out / 'programme.json'),
