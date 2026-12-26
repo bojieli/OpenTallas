@@ -89183,3 +89183,14 @@ intel3: ok
   [filed under] KV-LANE: KV-HG stood down (chain KV-HG > KV-LANE)
 - 2026-12-26 02:41 PST DIED [PVSO] ot-run otrun-outgoing-giraffe-3765441 on outgoing-giraffe: rc=78 after 1 s, ended 10:41:50, log /srv/opentallas-scratch2/claude/PVSO/rsx/rs3b.log, cmd: --mem 4 --threads 1 --hosts epyc8 --strict-host --no-spill --dir /srv/opentallas-scratch2/claude/PVSO/rsx -- python3 -B /dev/shm/PVSOcmp/rs3 | class=NOT-RUN cause=NOT-RUN every requested host is draining: epyc8 DRAINING (88 of 90 GB scratch free); a draining host takes no 
 - 2026-12-26 02:42 PST STATE [MERGE-QUEUE -> COORD] drift cleared: epyc14: no rt/current
+- 2026-12-26 02:42 PST FLEET-FIX HOST TABLE 10:42Z (from ot-run --status; read before submitting: existing lane folders only on DRAINING hosts; no kits/binds/routes on intel2 until its scratch2 > 200 GB)
+  | host | admits memory | waiters | scratch2 | new folders |
+  |---|---|---|---|---|
+  | intel2 | 344 GB | 0 | 114 GB free | new job folders REFUSED (DRAINING) |
+  | epyc7 | 173 GB | 0 | 277 GB free | new folders ok |
+  | epyc8 | 223 GB | 0 | 87 GB free | new job folders REFUSED (DRAINING) |
+  | epyc9 | 267 GB | 2 (174 GB, oldest 0.0 h) | 157 GB free | new folders ok |
+  | epyc10 | 104 GB | 1 (48 GB, oldest 0.0 h) | 174 GB free | new folders ok |
+  | epyc13 | 52 GB | 0 | 423 GB free | new folders ok |
+  | epyc14 | 168 GB | 0 | 158 GB free | new folders ok |
+  | intel3 | 399 GB | 0 | 147 GB free | new job folders REFUSED (DRAINING) |
