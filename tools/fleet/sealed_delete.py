@@ -530,6 +530,9 @@ def user_approved_delete(tree, manifest, execute, g, al, hosts, protected=None, 
     sig, bad = walk_stat(tree, stay)
     if bad:
         return skip("; ".join(bad[:5]))
+    alien = next((r or "." for r in ["", *sorted(sig)] if (not r or sig[r][0] == "d") and os.lstat(os.path.join(tree, r)).st_uid != os.geteuid()), None)
+    if alien:                                                      # found before anything is touched: the removal would stop there, halfway
+        return skip(f"the folder {alien} in it belongs to another user; nothing is removed as root")
     parts = [os.path.join(tree, r) for r in parts_of(sig, stay)] if stay else None
     if parts == []:
         return skip("nothing in it can be deleted: only folders that can't be listed")
@@ -537,7 +540,11 @@ def user_approved_delete(tree, manifest, execute, g, al, hosts, protected=None, 
     try:
         why = refusals(tree, ents, g, protected, now, min_age_s, parts) or TM.difference(tree, want)
         shared = {} if why else outside_links(tree)
-        if shared:
+        if shared and protected is None:                           # the command line hands over a list only with OT_GUARD_LIST
+            protected, err = g.load_list()
+            if protected is None:
+                why = f"{len(shared)} file(s) are hard links to names outside, and the protected list can't be read: {err}"
+        if shared and not why:
             why = next((f"{shared[i]} is a hard link to {p}, which is on the protected list" for p, i in inodes(protected) if i in shared), None)
     except (OSError, ValueError) as e:
         why = str(e)

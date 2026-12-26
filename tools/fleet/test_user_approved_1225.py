@@ -204,6 +204,40 @@ def test_hard_links(t, tmp_path):
     assert rc == 0 and "1 file(s) have another name outside the tree, which stays: physical/top.txt" in text and out.read_text() == "top" and not t.exists()
 
 
+@pytest.mark.parametrize("listed, why", [(["{out}"], "which is on the protected list"), (None, "the protected list can't be read: protected list missing/unreadable"), ([], "")])
+def test_the_command_line_asks_the_protected_list_itself(t, tmp_path, monkeypatch, capsys, listed, why):
+    """PR-REVIEW #1514: without OT_GUARD_LIST the list was never read there"""
+    out = tmp_path / "outside.txt"
+    os.link(t / "physical/top.txt", out)
+    age(t)
+    m = ready(t, tmp_path)
+    monkeypatch.setattr(D, "load_approved", lambda: A)
+    monkeypatch.delenv("OT_GUARD_LIST", raising=False)
+    monkeypatch.setenv("OT_LIVENESS_LOG", str(tmp_path / "release.log"))
+    lst = tmp_path / "protected.txt"
+    if listed is not None:
+        lst.write_text("/srv/none\n")
+    monkeypatch.setattr(OG, "DEFAULT_LIST", str(lst))
+    g = G()
+    g.self_alias, g.load_list = (lambda: "epyc8"), lambda: (lambda a: (a[0] and a[0] | {x.format(out=out) for x in listed}, a[1]))(OG.load_list())       # the list itself holds /srv paths only
+    rc = D.main(["--caller", "FLEET", "--user-approved", m, "--execute", "--release", str(t), "COORD", "the user said yes to this tree", str(t)], guard=g)
+    text = capsys.readouterr().out
+    assert (rc, t.exists()) == ((1, True) if why else (0, False)) and why in text, text
+
+
+@pytest.mark.parametrize("where", ["", "physical/a"])
+def test_a_folder_of_another_user_stops_it_before_the_start(t, tmp_path, monkeypatch, where):
+    m = ready(t, tmp_path)
+    alien, real = os.path.join(str(t), where), os.lstat
+
+    class St:
+        def __init__(self, st): self.st = st
+        def __getattr__(self, n): return self.st.st_uid + 1 if n == "st_uid" else getattr(self.st, n)
+    monkeypatch.setattr(S.os, "lstat", lambda p, **k: St(real(p, **k)) if os.fspath(p) == alien else real(p, **k))
+    monkeypatch.setattr(S.os, "rename", lambda *a: pytest.fail("the tree was moved"))
+    refused(t, m, "the folder %s in it belongs to another user" % (where or "."))
+
+
 @pytest.fixture
 def u(t):
     if os.getuid() == 0:
