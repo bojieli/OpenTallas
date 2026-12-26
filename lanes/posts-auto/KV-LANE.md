@@ -209,3 +209,5 @@
   [filed under] KV-LANE: KV-HG stood down (chain KV-HG > KV-LANE)
 - 2026-12-26 02:16 PST DIED [KV-HG] ot-run oth-ubuntu-3423347-1798278472 on loved-redfish: rc=1 after 1732 s, ended 10:16:37, log /srv/opentallas-scratch2/claude/KV-HG/w7hb/w7par_hb.log, cmd: --hosts epyc7 --strict-host --dir /srv/opentallas-scratch2/claude/KV-HG/w7hb/run_hb --mem 16 --threads 2 -- bash /srv/opentallas-scratch2/cl | class=DESIGN-FAIL cause=bind: REFUSED by the release check (1 finding(s); OT_PLAN_GATE_PRE=warn does not lift it; bind_release.py says
   [filed under] KV-LANE: KV-HG stood down (chain KV-HG > KV-LANE)
+- 2026-12-26 02:19 PST DONE [KV-HG] ot-run oth-ubuntu-3539943-1798278724 on loved-redfish: rc=0 after 1624 s, ended 10:19:00, log /srv/opentallas-scratch2/claude/KV-HG/w7hb/w7par_kst2.log, cmd: --hosts epyc7 --strict-host --dir /srv/opentallas-scratch2/claude/KV-HG/w7hb/run_kst2 --mem 16 --threads 2 -- bash /srv/opentallas-scratch2/
+  [filed under] KV-LANE: KV-HG stood down (chain KV-HG > KV-LANE)
