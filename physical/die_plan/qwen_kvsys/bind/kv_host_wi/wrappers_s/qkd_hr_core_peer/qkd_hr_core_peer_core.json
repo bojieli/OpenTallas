@@ -32,11 +32,11 @@
  "clock_unknown": [],
  "sameclk": [],
  "const_input_bits": 0,
- "ports": 116,
- "pin_bits": 3844,
+ "ports": 117,
+ "pin_bits": 3847,
  "classes": {
   "clk": 1,
-  "in": 1827,
+  "in": 1830,
   "out": 2016
  },
  "port_decl": {
@@ -618,6 +618,11 @@
   "ck": [
    "input",
    0,
+   0
+  ],
+  "die_id": [
+   "input",
+   2,
    0
   ]
  },
@@ -4466,7 +4471,10 @@
   "u_coordinator__program_consensus[0]": "out",
   "u_coordinator__identity_fault[0]": "out",
   "u_coordinator__recovery_complete[0]": "out",
-  "u_coordinator__fault[0]": "out"
+  "u_coordinator__fault[0]": "out",
+  "die_id[0]": "in",
+  "die_id[1]": "in",
+  "die_id[2]": "in"
  },
  "pins_check": {
   "pins_file": "pins/qkd_hr_core_peer_pins_r26q5.json",
@@ -4484,7 +4492,7 @@
   "gap_bits": []
  },
  "files": [
-  "/srv/opentallas-scratch3/claude/kv-host-wi/gen/wrappers_s/qkd_hr_core_peer/qkd_hr_core_peer.sv",
+  "physical/die_plan/qwen_kvsys/bind/kv_host_wi/wrappers_s/qkd_hr_core_peer/qkd_hr_core_peer.sv",
   "/srv/opentallas-scratch3/claude/kv-host-wi/rtl_kv45/bind_cells.sv",
   "/srv/opentallas-scratch3/claude/kv-host-wi/rtl_kv45/ot_async_fifo.sv",
   "/srv/opentallas-scratch3/claude/kv-host-wi/rtl_kv45/ot_dp_clk_landing.sv",
@@ -4565,8 +4573,8 @@
   "/srv/opentallas-scratch3/claude/kv-host-wi/rtl_kv45/qkd_host_peer_coordinator_codec.sv",
   "/srv/opentallas-scratch3/claude/kv-host-wi/rtl_kv45/qkd_host_peer_coordinator_codec_mu.sv",
   "/srv/opentallas-scratch3/claude/kv-host-wi/rtl_kv45/qkd_host_peer_link.sv",
-  "/srv/opentallas-scratch3/claude/kv-host-wi/rtl_kv45/qkd_host_peer_rank_codec.sv",
-  "/srv/opentallas-scratch3/claude/kv-host-wi/rtl_kv45/qkd_host_peer_root_mux.sv",
+  "rtl/qwen_sys/host_integrated_20261014/qkd_host_peer_rank_codec.sv",
+  "rtl/qwen_sys/host_integrated_20261014/qkd_host_peer_root_mux.sv",
   "/srv/opentallas-scratch3/claude/kv-host-wi/rtl_kv45/qkd_host_phy_cdc5.sv",
   "/srv/opentallas-scratch3/claude/kv-host-wi/rtl_kv45/qkd_host_pin_channel.sv",
   "/srv/opentallas-scratch3/claude/kv-host-wi/rtl_kv45/qkd_host_post_collector.sv",
