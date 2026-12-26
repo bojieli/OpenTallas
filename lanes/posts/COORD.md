@@ -11639,3 +11639,4 @@
 - 2026-12-26 02:00 PST FLEET epyc13 hourly: dockerd D-state 5 of 220 threads; io PSI avg10=29.76 avg60=28.31; load 181.39
 - 2026-12-26 02:14 PST FLEET ALERT epyc8 scratch2 free 93 GB (under 150). Nothing is paused (no pause mechanism): nothing (pause mechanism removed, OWNER 12-13; this line only reports). Other large out-of-scope writers need your OK: tell me which.
 - 2026-12-26 02:21 PST FLEET bigproc epyc8 02:21 PST: POOL parent pid 1292447 has 48 'python3' workers outside ot-run; parent cmd: python3 -u /srv/opentallas-scratch3/claude/DIE-S81/hb/hybrid20.py rk13 /dev/shm/DIE-S81-hb/trials/H26.tsv --ss --cy .05 --pen 2 --min 10 (outside ot-run; reported only, nothing stopped)
+- 2026-12-26 02:25 PST FLEET disk hourly (scratch2 used%, avail): epyc8 99% 89G; epyc14 ?; epyc9 98% 146G; epyc10 98% 190G; epyc7 96% 310G; intel3 96% 153G;
