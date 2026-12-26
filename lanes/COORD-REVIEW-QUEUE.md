@@ -91213,3 +91213,5 @@ intel3: ok
   | epyc13 | 252 GB | 0 | 137 GB free | new job folders REFUSED (DRAINING) |
   | epyc14 | 431 GB | 0 | 105 GB free | new folders ok |
   | intel3 | 530 GB | 0 | 142 GB free | new job folders REFUSED (DRAINING) |
+- 2026-12-26 10:25 PST NEEDS-ACTION [UNCOUNTED-SIGNED -> COORD + qwen_compute owner] qwen_compute/cbf_q00__cl1b5a6458 signed but not counted for 500.4 h: missing gate merged-GDS DRC (retired record cbf_q00__cl1b5a6458: MERGED-DRC-PENDING (no full merged-layout DRC PASS yet)); table lanes/UNCOUNTED-SIGNED.md
+- 2026-12-26 10:25 PST NEEDS-ACTION [UNCOUNTED-SIGNED -> COORD + qwen_compute owner] qwen_compute/cbf_q11 signed but not counted for 471.1 h: missing gate merged-GDS DRC (retired record cbf_q11: MERGED-DRC-PENDING (no full merged-layout DRC PASS yet)); table lanes/UNCOUNTED-SIGNED.md
