@@ -217,3 +217,35 @@ def test_pg_macro_jog_ships_in_every_kit_and_is_a_floorplan_input(tmp_path):
     sys.path.insert(0, str(HERE.parent / "autopilot"))
     import kit_resume
     assert kit_resume.RUNNER_ROOTS["pg_macro_jog.tcl"] == "floorplan"
+
+
+def strap(length, vias):
+    """a core supply strap on M4, `length` long, with vias up to the grid at the y places given"""
+    lines = grid() + [M.format("u0", 0, 0, "M4", 20000, 0, 20100, length)]
+    for y in vias:
+        lines += [V.format("M4", "M5", 20000, y, 20100, y + 100), W.format("M5", 20000, y, 50100, y + 100),
+                  V.format("M5", "M6", 50000, y, 50100, y + 100)]
+    return lines
+
+
+@pytest.mark.parametrize("length,vias,stretches,longest", [
+    (80000, [1000, 40000, 75000], 0, 0),
+    (200000, [1000, 40000], 1, 159.9),          # nothing above the last 160 um
+    (200000, [80000], 2, 120.0),                # both ends
+    (200000, [1000, 100000, 195000], 2, 99.0)])
+def test_supply_strap_over_core_without_via_warns_and_never_stops(length, vias, stretches, longest):
+    r = judge(strap(length, vias))
+    assert r["verdict"] == "PASS"
+    text = "\n".join(R.report(r, "floorplan"))
+    if not stretches:
+        assert r["strap_gaps"] == [] and "without via" not in text
+        return
+    assert [(g["inst"], g["layer"], g["stretches"], g["longest_um"]) for g in r["strap_gaps"]] == [("u0", "M4", stretches, longest)]
+    assert f"WARNING (report only): supply strap over core without via for more than 50 um: {stretches} stretch(es) on 1 core(s)" in text
+
+
+def test_a_shape_reached_only_through_its_port_is_counted_in_a_note():
+    r = judge(grid() + tap() + [pin(), pin(x=80000)])
+    assert r["verdict"] == "PASS" and r["port_only_pin_shapes"] == 1
+    assert any("only through another shape of the same LEF port" in n for n in r["notes"])
+    assert judge(grid() + tap() + [pin()])["port_only_pin_shapes"] == 0
