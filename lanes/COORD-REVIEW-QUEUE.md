@@ -87151,3 +87151,4 @@ intel3: ok
 - 2026-12-25 19:15 PST ALERT [AUTO-CLEAN -> FLEET-OPS-R, COORD] intel2: the cleanup timer has not completed a pass for 668 min (limit 90 min): check `systemctl --user status ot-auto-clean.timer` on intel2
 - 2026-12-25 19:15 PST FLEET-FIX [WS-DISK -> COORD] workstation / is back above 10 GB free (12 GB) at 2026-12-26T03:10:01Z.
 - OPS-LANE 19:16 PST trend: epyc10 scratch2 171099 MB (floor 50 GB), epyc14 scratch2 163127 MB (floor 150 GB).
+- 2026-12-25 19:16 PST DIED [hub-coord] ot-run oth-ubuntu-1599753-1798253739 on tolerant-swine: rc=10 after 1264 s, ended 19:16:39, log /srv/opentallas-scratch2/claude/hub-coord/lanes/evidence/OPEN-BOARD/S81-COL-1225/run/six_pvd8c0565f_s2.log, cmd: --mem 16 --threads 2 --disk 1 --dir /srv/opentallas-scratch2/claude/S81-COL-WAVE/w --hosts intel3 -- env OT_LANE=S81-COL bash /srv/opentalla | class=SETUP cause=command could not start (rc 10)
