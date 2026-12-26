@@ -12,6 +12,7 @@ import argparse
 import bisect
 import functools
 import json
+import re
 from pathlib import Path
 import sys
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -808,6 +809,64 @@ def layer_reservation(kit):
     return [got['reason'] + ' (the export would refuse this route)'] if got['verdict'] == 'FAIL' else []
 
 
+PWR_FILE = 'pwr_precheck.json'          # the verdict of the check in the generating tree, kept in the kit for the kit's own preflight
+PWR_INPUTS = ('config.mk', 'pdn.tcl', 'macro_place.tcl', 'pg_publish.tcl', 'pg_macro_jog.tcl', 'pg_macro_reach.json', 'pg_macro_reach_floorplan.json',
+              'pg_macro_reach_place.json')           # and every macros/*.lef: whatever pg_precheck.judge_kit reads
+
+
+def _pwr_inputs(kit):
+    kit = Path(kit)
+    files = [kit/n for n in PWR_INPUTS] + sorted((kit/'macros').glob('*.lef'))
+    return {str(f.relative_to(kit)): hashlib.sha256(f.read_bytes()).hexdigest() for f in files if f.is_file()}
+
+
+def _pwr_from_receipts(kit):
+    """PWR-IN-KIT 12-25: run_kit.sh runs this file inside the kit, where pg_precheck (and gen_phys, which it needs) is not staged: the check read `not importable`,
+    passed, and gunit__t1 went into synthesis with five of 22 cores without supply.  -> ([(inst, line) per unpowered macro], [notes]) from what the kit
+    carries: pwr_precheck.json (only while every file it was made from is unchanged), else pg_macro_reach.json (generator)
+    and pg_macro_reach_{floorplan,place}.json (measured).  A master without VDD/VSS pins in its LEF has nothing to power."""
+    kit = Path(kit)
+    f = kit/PWR_FILE
+    if f.is_file():
+        r = json.loads(f.read_text())
+        if r.get('inputs') == _pwr_inputs(kit) and isinstance(r.get('unpowered'), list) and r.get('verdict') in ('PASS', 'FAIL', 'NA'):
+            got = [(x['inst'], x['line']) for x in r['unpowered']]
+            if r['verdict'] == 'FAIL' and not got:
+                got = [('?', f'PWR-PRECHECK {PWR_FILE} says FAIL and names no macro')]
+            return got, []
+    out, seen = [], 0
+    for name in ('pg_macro_reach.json', 'pg_macro_reach_floorplan.json', 'pg_macro_reach_place.json'):
+        g = kit/name
+        if not g.is_file():
+            continue
+        seen, r = seen + 1, json.loads(g.read_text())
+        for x in r.get('findings') or []:
+            lef = kit/'macros'/f"{x.get('master')}.lef"
+            pins = set(re.findall(r'^\s*PIN\s+(VDD|VSS)\b', lef.read_text(errors='replace'), re.M)) if lef.is_file() else {'VDD', 'VSS'}
+            if pins:
+                out.append((x['macro'], f"PWR-PRECHECK UNPOWERED macro={x['macro']} master={x.get('master')} {name}: net={x.get('net')} {x.get('reason')}"))
+        for x in r.get('unconnected') or []:
+            out.append((x['inst'], f"PWR-PRECHECK UNPOWERED macro={x['inst']} {name}: {x.get('pin')} net={x.get('net')} {x.get('unconnected')}/{x.get('pin_shapes')} shapes (measured)"))
+    return out, ([] if seen else ['no verdict of the generating tree and no receipt of the generator in the kit: macro power NOT checked'])
+
+
+def _pwr_accept(kit, found):
+    """OT_PWR_ACCEPT=inst1,inst2: a trial kit that never counts may go on with exactly these macros without supply; it is marked KIT/DO_NOT_COUNT.
+    -> (lines still blocking, notes)"""
+    import os
+    want = {x.strip() for x in os.environ.get('OT_PWR_ACCEPT', '').split(',') if x.strip()}
+    if not want:
+        return [t for _i, t in found], []
+    unknown = sorted(want - {i for i, _t in found})
+    took = [t for i, t in found if i in want]
+    left = [t for i, t in found if i not in want] + [f'OT_PWR_ACCEPT names {i}, which is not among the unpowered macros' for i in unknown]
+    if took and not left:
+        with open(Path(kit)/'DO_NOT_COUNT', 'a') as f:
+            f.write('never export: macros without supply accepted for a trial (OT_PWR_ACCEPT): ' + ' '.join(sorted(want)) + '\n')
+        return [], [f'{len(took)} finding(s) accepted by OT_PWR_ACCEPT, kit marked DO_NOT_COUNT'] + took
+    return left + (took if left else []), []
+
+
 def pwr_precheck(kit, plan_dir=None, plan=None, record=None):
     """PWR-PRECHECK 12-06 (OWNER: powered macros stay a requirement, enforced STATICALLY before any placement / route job is admitted):
     pg_precheck.judge_kit, per placed hard macro POWERED / PARTIAL / UNPOWERED.  Issues (launch blocked) only for a macro measured or
@@ -817,17 +876,35 @@ def pwr_precheck(kit, plan_dir=None, plan=None, record=None):
     try:
         import pg_precheck
     except ImportError as error:
-        return [], [f'pg_precheck not importable ({error}): not run']
+        found, notes = _pwr_from_receipts(kit)
+        if record is not None:
+            record.update(verdict='FAIL' if found else 'NOT_RUN' if notes else 'PASS', reason=f'from the kit\'s receipts (pg_precheck not importable: {error})')
+        if found and os.environ.get('OT_PWR_PRECHECK') == '0':
+            return [], [t for _i, t in found] + ['OT_PWR_PRECHECK=0: gate off, findings advisory']
+        blocking, more = _pwr_accept(kit, found)
+        warned = []                                  # in the kit this check judges nothing before 12-25; its findings warn unless finding_stops
+        blocking = warn_or_stop(kit, 'pwr_precheck', blocking, warned)
+        if record is not None:
+            record['warnings'] = warned
+        return blocking, notes + more
     src = plan or (Path(plan_dir) if plan_dir else None) or (Path(kit)/'kit_plan.json' if (Path(kit)/'kit_plan.json').is_file() else None)
     rec = pg_precheck.judge_kit(kit, src)
     if record is not None:
         record.update(verdict=rec['verdict'], counts=rec.get('counts', {}), reason=rec.get('reason', ''))
     lines = pg_precheck.lines(rec)
+    bad = [m['inst'] for m in rec.get('macros', []) if m['verdict'] == 'UNPOWERED'] if rec['verdict'] == 'FAIL' else []
+    found = list(zip(bad, pg_precheck.block_lines(rec))) if bad else []
+    if rec['verdict'] != 'NOT_RUN' and (Path(kit)/'pdn.tcl').is_file():
+        try:                                       # for the kit's own preflight; its place is the kit, a read-only kit is only judged
+            (Path(kit)/PWR_FILE).write_text(json.dumps(dict(schema='opentallas.pwr_precheck.v1', verdict=rec['verdict'], inputs=_pwr_inputs(kit),
+                                                            unpowered=[dict(inst=i, line=t) for i, t in found]), indent=1) + '\n')
+        except OSError:
+            pass
     if rec['verdict'] != 'FAIL':
         return [], lines if rec['verdict'] == 'NOT_RUN' else []
     if os.environ.get('OT_PWR_PRECHECK') == '0':
         return [], lines + ['OT_PWR_PRECHECK=0: gate off, findings advisory']
-    return pg_precheck.block_lines(rec), []
+    return _pwr_accept(kit, found)
 
 
 # PINTRACK-1219 (S81-OVFSTOP-10, COORD): S81 kit c1x_t9 placed ot_s81sl_xrt1 at R0 y 97.356; all 2114 M6 edge pins sat 0.048 um off the
@@ -863,8 +940,8 @@ CORE_STOP_DEFAULT = '0'      # OWNER 11-13: kit preflight findings are advisory.
 
 
 def finding_stops(kit):
-    """OT_KIT_FINDING_STOP=1 (environment, else `export OT_KIT_FINDING_STOP = 1` in config.mk) makes the findings of clock_pin_track stop the kit; the
-    default prints them as WARN and goes on."""
+    """OT_KIT_FINDING_STOP=1 (environment, else `export OT_KIT_FINDING_STOP = 1` in config.mk) makes the findings of clock_pin_track, and of pwr_precheck
+    inside the kit (_pwr_from_receipts), stop the kit; the default prints them as WARN and goes on."""
     import os
     import re
     v = os.environ.get('OT_KIT_FINDING_STOP', '').strip()
