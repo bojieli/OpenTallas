@@ -87255,3 +87255,4 @@ intel3: ok
   | epyc13 | 132 GB | 0 | 143 GB free | new job folders REFUSED (DRAINING) |
   | epyc14 | 239 GB | 16 (328 GB, oldest 0.1 h) | 132 GB free | new folders ok |
   | intel3 | 369 GB | 0 | 118 GB free | new job folders REFUSED (DRAINING) |
+- 2026-12-25 19:34 PST DIED [QC-REBUILD-A] ot-run oth-ubuntu-2699407-1798255809 on renewed-glider: rc=137 after 241 s, ended 03:34:00, log /srv/opentallas-scratch2/claude/QC-REBUILD/pgo/slectl/out, cmd: --mem 16 --threads 1 --hosts epyc9 --dir /srv/opentallas-scratch2/claude/QC-REBUILD/pgo/slectl -- docker run --rm --name qrbA-pgoslectl -u 1 | class=OOM cause=SIGKILL (rc 137), memory limit
