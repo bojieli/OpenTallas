@@ -87199,3 +87199,4 @@ intel3: ok
   - epyc7 pid 2168104 486 h lane CODEX-AC (last post 450 h ago): bash watch_sta.sh epyc7
   - epyc9 pid 1849711 486 h lane CODEX-AC (last post 450 h ago): bash watch_sta.sh epyc9
 - OPS-LANE 19:17 PST trend: intel3 scratch2 122363 MB.
+- 2026-12-25 19:18 PST DIED [C3X-LEPE] ot-run oth-ubuntu-1339113-1798255080 on ubuntu: rc=1 after 34 s, ended 19:18:21, log none, cmd: --mem 12 --threads 4 --hosts epyc7 --dir /srv/opentallas-scratch2/claude/C3X-O -- bash /srv/opentallas-scratch2/claude/C3X-O/tspr/run.sh | class=CHECKER-RC cause=./d6/l30m/sta.log: D6 RESULT PASS loads 11 under50 0 (finished, exit rc 1: findings or verdict) | evidence=./d6/l30m/sta.log: D6 HOP -2 751.258728 ps 1 um u_bound.u_d6_u_s_7N_8_Y.r\[2\]$_DFF_P_/QN ./d6/l30m/sta.log: D6 HOP -3 750.831787 ps 1 um u_bound.u_d6_u_s_7N_8_Y.r\[1\]$_DFF_P_/QN ./d6/l30m/sta.log: D6 HOP -4 752.382080 ps 1 um u_bound.u_d6_u_s_7N_8_Y.r\[0\]$_DFF_P_/QN ./d6/l30m/sta.log: D6 HOP -5 5
