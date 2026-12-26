@@ -245,7 +245,8 @@ def test_pipeline_boot_reports_it(tmp_path, monkeypatch):
     """through compile_pipeline: a colliding ring word and missing dates each end in PARTIAL with the cause in the manifest"""
     import json
     import pipeline_boot as PB
-    job = dict(words=[1] * N, rows=[], commands=[], nops=8, native_mu_initialization_words=[], native_mu_initialization_indices=[],
+    seal = PB.D.csr_pw(0, 3 << 26 | 1 << 25)
+    job = dict(words=[1] * (N - 1) + [seal], rows=[], commands=[], nops=8, native_mu_initialization_words=[], native_mu_initialization_indices=[],
                KIT_issues=[1], issuer_stage=2, all_stage_ops_lowered=True, native_die_sha256='x', first_command_issue=0, end_issue=10,
                seal_phase=0, seal_word_index=N - 1, programme_payload_sha256='p', programme_id64=1, programme_tag32=1,
                native_calendar_sha256='c', sealed_programme_held=False, native_job=0, native_job_count=1, reload_direct_edges=1)
@@ -287,7 +288,6 @@ def test_pipeline_boot_reports_it(tmp_path, monkeypatch):
     assert 'status_sample_before_actual_busy_clears' not in {g['cause'] for g in m['gaps']}
     # the words really written for the die are checked for harmful repeats
     assert 'host_words_repeated_word_without_a_rule' in {g['cause'] for g in m['gaps']}
-    seal = PB.D.csr_pw(0, 3 << 26 | 1 << 25)
     job['words'] = [seal, *range(1, 2 * N - 2, 2)]
     run(lambda b, j: None, 'one_seal')
     assert not [g for g in json.loads((tmp_path / 'one_seal' / 'manifest.json').read_text())['gaps'] if g['cause'].startswith('host_words')]
@@ -295,7 +295,7 @@ def test_pipeline_boot_reports_it(tmp_path, monkeypatch):
     with pytest.raises(ValueError, match='HOST_WORDS: .*second SEAL'):
         run(lambda b, j: None, 'two_seals')
     assert not (tmp_path / 'two_seals' / 'manifest.json').exists()
-    job['words'] = [1] * N
+    job['words'] = [1] * (N - 1) + [seal]
     order = {g['cause'] for g in m['gaps'] if g['cause'].startswith('host_order')}
     assert order == {'host_order_frame_gap_after_a_hop_not_measured', 'host_order_no_stop_of_loading_on_a_fault', 'host_order_head_edges_missing'}
 

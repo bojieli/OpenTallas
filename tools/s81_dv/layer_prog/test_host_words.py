@@ -127,5 +127,38 @@ def test_wrong_words_stop(word, text):
 def test_other_words():
     end = D.host_word(0, 0x02)
     assert W.check([end]) == [] and causes([end, end]) == [W.NO_RULE]
-    mu = [D.host_word(0, 0x15 | 1 << 57), D.host_word(0, 0x16 | 1 << 57)]
-    assert W.check(mu + mu) == []
+
+
+# ---- read in the source: the seal is lost
+@pytest.mark.parametrize('word,text', [(BEGIN, 'takes the seal away'), (ROW, 'takes the seal away'), (D.csr_len(4), 'other length')])
+def test_word_after_the_seal_stops(word, text):
+    stops(GOOD[:-1] + [word, KS], text)
+    stops(GOOD + [word, ('KS', 12)], 'without a sealed programme')
+
+
+def test_after_the_seal():
+    assert W.check(GOOD[:-1] + [LENGTH, TEMPLATE, KS]) == []
+    stops(GOOD[:3] + [KS], 'without a sealed programme')
+
+
+# ---- slot table 0x15 / 0x16
+def cfg(op, value):
+    return D.host_word(0, op | (1 << 25 | value) << 32)
+
+
+def slot_table(gaps):
+    slots = 47 if len(gaps) == 1 else len(gaps)
+    events = [[cfg(0x16, k), cfg(0x16, 1 << 21 | 100 + k)] + [cfg(0x16, 2 << 21 | s) for s in range(slots)] for k in range(8)]
+    return [cfg(0x15, g) for g in gaps] + [cfg(0x15, 1 << 24 | 79)] + [w for e in events for w in e]
+
+
+@pytest.mark.parametrize('gaps', [[152], [152, 152, 152], [152] * 47])
+def test_slot_table(gaps):
+    mu = slot_table(gaps)
+    assert W.check(ID + mu + GOOD[3:]) == [] and W.check(mu) == []
+    for i in (0, len(gaps), len(gaps) + 1, len(gaps) + 2, len(gaps) + 3):   # gap, return time, event, delay, attribute
+        stops(ID + mu[:i + 1] + mu[i:] + GOOD[3:], 'slot table')
+        stops(mu[:i + 1] + mu[i:], 'slot table')
+    for w in (mu[0], mu[-1]):
+        stops(ID + mu + GOOD[3:] + [w], 'after the first start')
+        stops(GOOD + [w], 'after the first start')
