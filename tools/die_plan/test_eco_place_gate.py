@@ -366,3 +366,10 @@ def test_a_fixed_wire_that_changed_stops(change):
 def test_sourcing_twice_wraps_once():
     rc, out = run_or("source {%s}\n" % GATE + WIRE % ("FIXED", "") + "detailed_route -droute_end_iter 40")
     assert rc == 0 and out.count("ROUTER ") == 1, out
+
+
+@need_or
+def test_the_wrapper_keeps_the_real_router_behind_it():
+    """no stand-in here: the original command must still be reachable (an unknown argument reaches its own argument check)"""
+    rc, out = run_or("puts KEPT_[llength [info commands ::ot_epg_router]]\ncatch {detailed_route -no_such_key 1} m\nputs MSG_$m")
+    assert rc == 0 and "KEPT_1" in out and "no_such_key" in out and "invalid command" not in out, out
