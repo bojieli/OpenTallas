@@ -90571,3 +90571,4 @@ intel3: ok
   NO-PROGRESS epyc14 v3a3_rt - stage 0.0 h job 108.6 h: no stage log, cpu idle 0.01 cores, job 108.6 h (hung)
   NO-PROGRESS intel3 v3a2_plan - stage 0.0 h job 109.3 h: no stage log, cpu idle 0.0 cores, job 109.3 h (hung)
 - 2026-12-26 07:53 PST URGENT workstation / (md0p1) below 8 GB free: 5 GB at 15:53Z
+- OPS-LANE 07:54 PST trend: epyc10 scratch2 172604 MB (floor 50 GB), epyc14 scratch2 76536 MB (floor 150 GB). ALARM epyc14 below 90 GB;
