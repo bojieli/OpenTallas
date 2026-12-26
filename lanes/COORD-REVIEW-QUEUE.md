@@ -88713,3 +88713,14 @@ intel3: ok
 - 2026-12-26 01:00 PST FLEET epyc13 hourly: dockerd D-state 0 of 220 threads; io PSI avg10=4.57 avg60=7.93; load 153.31
 - 2026-12-26 01:00 PST DIED [S81-LEAF-LIBS] ot-run oth-ubuntu-130908-1798275537 on mighty-parakeet: rc=1 after 101 s, ended 09:00:30, log /srv/opentallas-scratch2/claude/S81-LEAF-LIBS/pinwire/ot_s81sl_cap_tr.own2/MY_x108_near_g10/log, cmd: --mem 14 --threads 8 --disk 1 --hosts epyc13 --strict-host --dir /srv/opentallas-scratch2/claude/S81-LEAF-LIBS/pinwire/ot_s81sl_cap_tr.own2/ | class=TOOL-TRACEBACK cause=Error: t.tcl, 1065 DRT-0255 | evidence=./maze.log: Edge: 59841 11936 2 59841 11961 2 ./maze.log: Edge: 59841 11936 5 59850 11936 5 ./maze.log: Edge: 59841 11961 0 59841 11961 1 ./maze.log: Edge: 59841 11961 1 59850 11961 1 ./maze.log: Edge: 59841 11961 1 59841 11961 2 ./maze.log: Edge: 59841 11961 2 59841 11970 2
 - 2026-12-26 01:00 PST DIED [S81-LEAF-LIBS] ot-run oth-ubuntu-147491-1798275556 on mighty-parakeet: rc=1 after 89 s, ended 09:00:39, log /srv/opentallas-scratch2/claude/S81-LEAF-LIBS/pinwire/ot_s81sl_cap_tr.own/MY_x108_plane_g10/log, cmd: --mem 14 --threads 8 --disk 1 --hosts epyc13 --strict-host --dir /srv/opentallas-scratch2/claude/S81-LEAF-LIBS/pinwire/ot_s81sl_cap_tr.own/M | class=TOOL-TRACEBACK cause=Error: t.tcl, 1410 DRT-0255 | evidence=./maze.log: Edge: 59841 11936 2 59841 11961 2 ./maze.log: Edge: 59841 11936 5 59850 11936 5 ./maze.log: Edge: 59841 11961 0 59841 11961 1 ./maze.log: Edge: 59841 11961 1 59850 11961 1 ./maze.log: Edge: 59841 11961 1 59841 11961 2 ./maze.log: Edge: 59841 11961 2 59841 11970 2
+- 2026-12-26 01:00 PST FLEET ALERT delete-guard on epyc13: counted-db guard FAIL-CLOSED: archived_dbs.txt is 13.0 h old (> 12 h); no counted database is released;
+- 2026-12-26 01:00 PST FLEET HOSTS TABLE 2026-12-26 01:00 PST (thread cap = the per-host cap ot-fairshare enforces, shown in FAIRSHARE-STATUS; load vs hw threads):
+  host | MemAvail GB / total | scratch2 free GB | load1 / hw threads | job threads / fairshare cap | alert
+  epyc7 | 368 / 1007 | 392 | 104.63 / 96 | ? / ? | -
+  epyc8 | 247 / 1007 | 100 | 127.56 / 96 | ? / ? | -
+  epyc9 | 324 / 1007 | 179 | 80.89 / 96 | ? / ? | -
+  epyc10 | 511 / 1007 | 284 | 43.37 / 96 | ? / ? | -
+  epyc13 | 479 / 1007 | 445 | 159.63 / 96 | ? / ? | -
+  epyc14 | 407 / 1007 | 224 | 65.65 / 96 | ? / ? | -
+  intel3 | 479 / 1007 | 150 | 63.82 / 112 | ? / ? | -
+  intel2 | 409 / 1007 | 147 | 76.04 / 112 | ? / ? | -
