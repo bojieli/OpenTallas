@@ -43,7 +43,7 @@
 // (with its pad and valid bits) rides rxp into rxmid at F(5m+14.5).
 // MUT: 1 padding bit set, 2 wrong output word, 4 core frame misaligned, 5 TX stage
 // crossing on the full-cycle edge, 6 RX beat crossing on the full-cycle edge (bench
-// mutants; 3 = PHY 5 edges lives in the bench); 8 / 9 = RX / TX select of OT_UCIE_TIMING one word late.
+// mutants; 3 = PHY 5 edges lives in the bench); 8 / 9 = RX / TX select of OT_UCIE_TIMING one word late; 10 = its first RX stage one beat late.
 module qfd_ucie_six_five #(parameter integer MUT=0)(
  input wire core_ck,fdi_ck,fdi_rx_ck,blk_tx_ck,blk_rx_ck,rst_n,
  input wire tx_valid,input wire[596:0]tx_frame,
@@ -176,7 +176,17 @@ module qfd_ucie_six_five #(parameter integer MUT=0)(
  // so the padding check works on registered bits; valid bits kept separately reset.
  // input pin register: beat k at the pins at F(5m+11+k) sits in rxp until F(5m+12+k)
  (* keep *)reg[1042:0]rxp;
+`ifdef OT_UCIE_TIMING
+ // The PHY launches at its own clock pin, rxp sits behind the balanced FDI tree (about 300 ps), so the
+ // direct capture is 330 ps short of FF hold on every bit.  Capture first at the falling edge (half a period after the launch), then in rxp at
+ // the same rising edge as before: rxp, and with it calendar and outputs, are unchanged.
+ (* keep *)reg[1042:0]rxph;(* keep *)reg pvh;
+ always @(negedge fdi_rx_ck)rxph<=(MUT==10)?rxp:phy_rx_frame;   // MUT 10: beat one FDI period late
+ always @(negedge fdi_ck)pvh<=phy_rx_valid;
+ always @(posedge fdi_rx_ck)rxp<=rxph;
+`else
  always @(posedge fdi_rx_ck)rxp<=phy_rx_frame;
+`endif
  (* keep *)reg[3128:0]rxq;reg[5:0]rxv;   // beats 0..2 (written one edge after the pins); beat 3 stays in rxp
  (* keep *)reg[3:0]rxen_n[0:4];reg[3:0]rxen_vn;   // fdi_rx negedge copies of the FDI-domain beat enables
  always @(negedge fdi_rx_ck)begin for(int c=0;c<5;c++)rxen_n[c]<=rxen_c[c];rxen_vn<=rxen;end
@@ -208,7 +218,11 @@ module qfd_ucie_six_five #(parameter integer MUT=0)(
  always @(negedge fdi_ck)padbad_n<=padbad;
  // PHY valid registered at the pin and compared one edge later
  reg pv_q,pv_exp;
+`ifdef OT_UCIE_TIMING
+ always @(posedge fdi_ck or negedge rf_n)if(!rf_n)begin pv_q<=0;pv_exp<=0;end else begin pv_q<=pvh;pv_exp<=rxchk;end
+`else
  always @(posedge fdi_ck or negedge rf_n)if(!rf_n)begin pv_q<=0;pv_exp<=0;end else begin pv_q<=phy_rx_valid;pv_exp<=rxchk;end
+`endif
  // ---- RX block register (blk_rx_ck root)
  (* keep *)reg[3587:0]rxmid;reg[5:0]rxmid_v;
  if(MUT==6)begin:g_m6 always @(posedge fdi_rx_ck)begin rxmid<=rxb;rxmid_v<=rxv_now;end end   // mutant: misses beat 3
@@ -260,7 +274,8 @@ module qfd_ucie_six_five #(parameter integer MUT=0)(
  // selects launch half a period earlier.  Data calendar unchanged; a fault is seen up to 3 block periods later (sticky).
  `define UCIE_FF ff_i
  reg ff_i,upq,cs2,fs2,tpz,rcd_n,rfd_n;(* keep *)reg[1:0]st_n,st_c;reg[1:0]st_b,st_q;
- always @(posedge fdi_ck or negedge rfa_n)if(!rfa_n)upq<=0;else upq<=phy_up;
+ (* keep *)reg uph;always @(negedge fdi_ck)uph<=phy_up;   // half a period after the PHY launch, as rxph
+ always @(posedge fdi_ck or negedge rfa_n)if(!rfa_n)upq<=0;else upq<=uph;
  always @(negedge fdi_ck)st_n<={upq,ff_i};
  always @(posedge blk_rx_ck or negedge rb_n)if(!rb_n)st_b<=0;else st_b<=st_n;
  always @(negedge core_ck)st_c<=st_b;
