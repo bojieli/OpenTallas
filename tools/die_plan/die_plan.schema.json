@@ -4609,6 +4609,15 @@
            "pattern": "^[A-Za-z_]\\w*$"
           }
          },
+         "start_reg_buses": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+           "type": "string",
+           "pattern": "^[A-Za-z_]\\w*$"
+          }
+         },
          "write_chunk": {
           "type": "integer",
           "enum": [
