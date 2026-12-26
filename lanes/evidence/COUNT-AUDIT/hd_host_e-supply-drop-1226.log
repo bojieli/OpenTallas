@@ -1,0 +1,53 @@
+ot-run: PREFLIGHT WARN: the command names 1 path(s) present on no candidate host (epyc13): /srv/opentallas-scratch2/claude/HEAD-REBUILD/ir_h:/w (an input deleted or on another host? fine if the job writes it)
+ot-run: epyc13         admits   180 GB (avail 424, reserve 183, fresh 0, peak 12.9, headroom 0, waiters 0/0 GB, oldest 0.0 h) load 74/96 running 41 disk 257 GB 
+ot-run: io pressure full avg60: epyc13 35.0 % (> 10: ordered last)
+ot-run: -> epyc13
+ot-run: rt pinned for this unit: OT_TOOLSTALE_RT=/srv/opentallas-scratch3/claude/rt-data/676b18f17087 (current; TOOLSTALE reference for the whole run)
+ot-heavy: admitted on mighty-parakeet as oth-ubuntu-561294-1798294556 after 1 s
+[WARNING ORD-0039] .openroad ignored with -python
+[INFO ODB-0227] LEF file: /c/ot_sram_1r1w2c_256x64_m1.lef, created 1 library cells
+[WARNING ODB-0229] Error: library (ot_sram_1r1w2c_32x64_m1) already exists
+IR 9 fill cells removed 840846 loads parent 96317
+IR missing masters set()
+IR 14 core laid out u_core.u_lane1.u_ln.u.u_epc shapes 186343 cells 63707
+IR 14 power W {'par': 0.126, 'core0': 0.0831} sum 0.2091
+IR 14 layer M1 R 1.2675150032001674 w 18
+IR 14 layer M2 R 0.5348286013503124 w 18
+IR 14 layer M3 R 0.5631660014218575 w 18
+IR 14 layer M4 R 0.4328760010929068 w 24
+IR 14 layer M5 R 0.45584400115089546 w 24
+IR 14 layer M6 R 0.38014720095977944 w 32
+IR 14 layer M7 R 0.4003072010106785 w 32
+IR 14 layer V1 R 17.2 w 18
+IR 14 layer V2 R 17.2 w 18
+IR 14 layer V3 R 17.2 w 0
+IR 14 layer V4 R 11.799999999999999 w 0
+IR 14 layer V5 R 11.799999999999999 w 0
+IR 14 layer V6 R 8.200000000000001 w 0
+IR 15 feed points VDD 8681
+IR 16 feed points VSS 8979
+IR 25 dumped VDD 1396671 vias 632152
+IR 34 dumped VSS 1406755 vias 635365
+IR 37 loads 160024 without supply pin 0
+IR 254 DONE
+RUN VDD feed_ohm 0
+NET shapes 1567683 vias 632152 nodes 876454 resistors 1255817 feeds 8681 current 0.298644 A, on macro pins without contact 0.000000 A, on pieces without feed 0.000000 A (0 nodes)
+NET solved iterations 3817 residual 9.98e-10 current at feeds 0.298644 A
+NET worst load drop 99.175 mV
+SEL loads 162331 >35mV 22412 >70mV 5392
+RUN VDD feed_ohm 27
+NET shapes 1567683 vias 632152 nodes 876454 resistors 1255817 feeds 8681 current 0.298644 A, on macro pins without contact 0.000000 A, on pieces without feed 0.000000 A (0 nodes)
+NET solved iterations 4146 residual 9.88e-10 current at feeds 0.298644 A
+NET worst load drop 105.831 mV
+SEL loads 162331 >35mV 30113 >70mV 8395
+RUN VSS feed_ohm 0
+NET shapes 1578029 vias 635365 nodes 888568 resistors 1269378 feeds 8979 current 0.298644 A, on macro pins without contact 0.000000 A, on pieces without feed 0.000000 A (0 nodes)
+NET solved iterations 3474 residual 9.95e-10 current at feeds 0.298644 A
+NET worst load drop 109.679 mV
+SEL loads 162295 >35mV 17078 >70mV 2576
+RUN VSS feed_ohm 27
+NET shapes 1578029 vias 635365 nodes 888568 resistors 1269378 feeds 8979 current 0.298644 A, on macro pins without contact 0.000000 A, on pieces without feed 0.000000 A (0 nodes)
+NET solved iterations 3918 residual 9.89e-10 current at feeds 0.298644 A
+NET worst load drop 116.741 mV
+SEL loads 162295 >35mV 25660 >70mV 4629
+ot-run: RAN on epyc13 (unit oth-ubuntu-561294-1798294556): exit 0
