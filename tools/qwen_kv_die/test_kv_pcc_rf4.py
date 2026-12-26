@@ -75,8 +75,16 @@ class Frame(unittest.TestCase):
 
     def test_fetch(self):
         # user 1 begins 1638 edges before its first calendar; user 0's window opens 1986 edges after its calendar
-        room = frame(3883, fetch=(300, 980), window=1986, age=101)['fetch_room']
-        self.assertEqual(room, 3883 - 1638 + 300 - 101 - 1986)
+        P, at = programme(**ON), dict(fetch=(300, 980), window=1986, age=101)
+        room = 3883 - 1638 + 300 - 101 - 1986
+        far = 3883 - room + P.STATIC_MIN + P.EMB_SETTLE                     # the smallest distance at which the refresh order is normal again
+        f = frame(far, **at)
+        self.assertEqual((f['fetch_quiet'], f['fetch_room']), (P.EMB_SETTLE, 1638 + 101 - 980 - 1))     # room: up to the next calendar
+        self.assertGreaterEqual(4 * P.EMB_SETTLE, 5 * P.EMB_DISTURBED)
+        with self.assertRaisesRegex(MC.ScheduleError, f'user 1: embedding fetch {P.EMB_SETTLE - 1} edges after the last K/V access'):
+            frame(far - 1, **at)
+        with self.assertRaisesRegex(MC.ScheduleError, 'the refresh order needs'):
+            frame(3883 - room, **at)                                        # just inside the write window
         with self.assertRaisesRegex(MC.ScheduleError, 'outside the write window by 1 edges'):
             frame(3883 - room - 1, fetch=(300, 980), window=1986, age=101)
         with self.assertRaisesRegex(MC.ScheduleError, 'outside the write window'):

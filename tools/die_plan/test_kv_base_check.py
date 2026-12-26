@@ -57,6 +57,38 @@ def test_mains_receipt_is_refused(tree):
     assert len(errs) == 1 and "not receipt n30base" in errs[0]
 
 
+HB, KST2 = "bind/hb.v.gz", "bind/kst2.v.gz"
+
+
+@pytest.fixture
+def two(tree):
+    """a base with a second netlist that has its own receipt"""
+    t = tree / K.TABLE
+    d = json.loads(t.read_text())
+    d["base"]["receipts_by_netlist"] = {HB: "hub"}
+    d["references"]["hub"] = dict(payload_sha256="q", modules=[MOD])
+    t.write_text(json.dumps(d))
+    return tree
+
+
+def test_each_netlist_takes_only_its_own_receipt(two):
+    hub, base = ref(payload="q"), ref()
+    assert K.bind_errors(hub, binder(two, ab=dict(netlist=[HB]))) == [] == K.bind_errors(base, binder(two, ab=dict(netlist=[KST2])))
+    assert K.bind_errors(hub, binder(two, ab=dict(netlist=HB))) == [] == K.bind_errors(base, binder(two))
+    for reference, net, word in ((base, [HB], "not receipt hub"), (hub, [KST2], "not receipt n30base"), (hub, None, "not receipt n30base"),
+                                 (hub, [HB, KST2], "different receipts"), (ref(OLD, "q"), [HB], "not receipt hub")):
+        errs = K.bind_errors(reference, binder(two, ab=dict(netlist=net)))
+        assert len(errs) == 1 and word in errs[0]
+
+
+def test_the_table_of_this_tree_names_receipts_it_holds():
+    table, base = K.base_of(TREE)
+    if base is None:
+        pytest.skip("this tree declares no base")
+    for net, name in (base.get("receipts_by_netlist") or {}).items():
+        assert name in table["references"] and (TREE / net).is_file()
+
+
 @pytest.mark.parametrize("name", [K.ELASTIC, "-D" + K.ELASTIC, "-D" + K.ELASTIC + "=1"])
 @pytest.mark.parametrize("where", ["defines", "lib_defines", "type"])
 def test_elastic_is_refused(tree, where, name):
