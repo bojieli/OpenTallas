@@ -1,4 +1,4 @@
-LIST FOR THE USER, 25 December 23:15 PST                                COUNT, version 57.
+LIST FOR THE USER, 25 December 23:15 PST                                COUNT, version 58.
 
 =====================================================================
 SUMMARY
@@ -14,13 +14,13 @@ Nothing below is booked. Every change waits for your answer.
      signature
   B  as A, and six blocks that contain one of them       847     390        185   359 / 31    calculated
   C  seqhost__t1 loses the signature                     847     410        201   377 / 33    simulated
-  D  19 blocks with shorts or open clock pins no         828     411        201   377 / 34    calculated
+  D  23 blocks with shorts or open clock pins no         824     411        201   377 / 34    calculated
      longer count as routed
   E  13 repaired blocks replace the counted ones         847     411        201   377 / 34    expected, not simulated
   F  "no" to question 5: 58 blocks lose the signature    847     353        143   319 / 34    calculated
   G  qkd_ectlk_q0 loses the signature                    847     410        201   376 / 34    calculated
-  A, C, D, E and G together                              828     394        191   364 / 30    calculated
-  B, C, D, E and G together                              828     388        185   358 / 30    calculated
+  A, C, D, E and G together                              824     394        191   364 / 30    calculated
+  B, C, D, E and G together                              824     388        185   358 / 30    calculated
 
 "Simulated" = the complete count ran on a private copy with exactly this change. "Calculated" = added up by hand from simulated parts;
 "expected, not simulated" = nothing should change, but no run has shown it.
@@ -42,8 +42,8 @@ What you are asked (the first two hold up routing tonight):
      by about 3.6 %. That is calculated and not built. May they keep the signature, marked "needs gap registers"? Recommended: yes, on one
      condition: if the cure isn't in the released QC plan and simulated by 28 December, all 58 lose it. An earlier update tonight named fewer
      blocks that need the cure. See 1d.
-  6. May the 19 blocks with a short or an open clock pin be taken out of "routed" (D)? Up to six more unsigned blocks showed a
-     supply short or overlap that is still being checked. If all are confirmed, 19 becomes 25 and 828 becomes 822. See 2e.
+  6. May the 23 blocks with a short or an open clock pin be taken out of "routed" (D)? Two more unsigned blocks showed a supply
+     short or overlap that is still being checked. If both are confirmed, 23 becomes 25 and 824 becomes 822. See 2f.
   7. Does seqhost__t1 lose the signature until its rebuild (C)? Recommended: yes, 411 becomes 410. The cure for the start fault of the S81 die
      will probably need a start delay of 7,000 instead of 3,500 clocks, and this block doesn't fit that: in simulation 13 of 65 starts
      between two dies fail. Simulated, not proven on a whole die. See 1c.
@@ -160,14 +160,16 @@ Also important, without a change of numbers: five signed blocks probably wait to
   470743d7ac3b with 0 overlaps: a question of versions, not a short. The fourth is open.
 2d. Two more KV blocks with overlaps on M4 in the core qkd_ectlk_q3, on the same tracks as in kv3_hg_v1__r889141819; each read twice.
   kv3_hg_v1__r88f4bfb40 023767de79c3 (5 overlaps), kv3_hg_v1__r8dffc461a 1c4ad10f235b (4 overlaps)
-2e. Found, being checked, not in the 19 (none is signed):
-  Four S81 centre slices, where a short between supply and ground was read at the core capc5r (546 to 577 vias each):
-     c1x_C__t1 ed712f9ec241, c1x_C__t6 d28a1555ac70, lepe_nh_mus_C__t1 130cd6c21470, lepw_mus_C__t1 eb6c99f6bf7e
-     They were built with an old view of the core; the core itself is fine. The other counted leaves are being checked for the same; t4 is clean.
-  KV kv3_hg_v1p3__r81da466fe 274f22209e2d: five overlaps on M4 over qkd_ectlk_q3, on the same tracks as kv3_hg_v1__r88f4bfb40 in this group.
+2e. Four S81 centre slices with a short between supply and ground, each found by two readings with different scripts.
+  c1x_C__t1 ed712f9ec241, c1x_C__t6 d28a1555ac70, lepe_nh_mus_C__t1 130cd6c21470, lepw_mus_C__t1 eb6c99f6bf7e
+  Per block, 55 to 65 supply straps with 546 to 633 vias lie on the ground lines of the core capc5r on M5; the supply also crosses signal
+  wires of the core on M6 and M7. The slices were built with an old view of the core; the core itself is fine. Cure: the builds from the
+  next S81 plan. Of the 79 counted leaves only t4 has been read for the same fault so far, and it is clean; the others are being read.
+2f. Found, being checked, not in the 23 (neither is signed):
+  KV kv3_hg_v1p3__r81da466fe 274f22209e2d: five overlaps on M4 over qkd_ectlk_q3, on the same tracks as kv3_hg_v1__r88f4bfb40 in 2d. One reading.
   QC sle_ctl__cla4f6f12f e27a4a4b9636: its supply metal lies over the core qfd_dv_s5_ctl_repair4_leaf at 982 places on M5, and the core's own
      supply pins have no contact. Read twice; whether it was built with another version of the core isn't settled. Its rebuild is clean there.
-  kv3_hg_v3 08671ec21036 hasn't been read yet.
+  Not read yet: kv3_hg_v3 08671ec21036.
 Twelve of the fifteen blocks in 2a and 2b also have a logic fault (section 5).
 
 =====================================================================
