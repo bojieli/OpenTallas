@@ -87870,3 +87870,4 @@ intel3: oth-ubuntu-2836336-1798255677.scope
   intel2 | 574 / 1007 | 106 | 18.72 / 112 | ? / ? | -
 - 2026-12-25 22:07 PST DIED [KV-HG] ot-run oth-ubuntu-1456911-1798265233 on mighty-parakeet: rc=1 after 18 s, ended 06:07:24, log /srv/opentallas-scratch2/claude/KV-HG/oldsim/oldbuild.out, cmd: --hosts epyc13 --strict-host --dir /srv/opentallas-scratch2/claude/KV-HG/oldsim --mem 30 --threads 12 -- bash /srv/opentallas-scratch2/claud | class=NO-PATTERN cause=OT-RUN-EVIDENCE ./build.log: %Error: Exiting due to 12 error(s); job log tail: ./build.log: ... Known scopes under 'A.g.u': u_a, u_b, u_c ./build.log: %Error: tb_old.sv:53:389: Can't find definition of 'u_columns' in dotted scope/variable: 'A.g.u.u_columns' ./build.log: ... Known scopes under 'A.g.u': u_a, u_b, u_c ./
   [filed under] KV-LANE: KV-HG stood down (chain KV-HG > KV-LANE)
+- 2026-12-25 22:07 PST FLEET-FIX ALARM local machine / free 21 GB < 40 GB
