@@ -496,17 +496,58 @@ def attn_r16():
                 status_delay=v.get('values', v)['STATUS_DELAY'] if v else KSD.ATTN_R16_PARAMS['STATUS_DELAY'])
 
 
+def link_token_path():
+    """(bytes, record) of the QC die's compiled token path (layer times) the link calendar is laid out on.
+    D2D_TOKEN_PATH = the released file (json or json.gz), the variable d2d_cal_image_production.sh reads too, and
+    D2D_TOKEN_PATH_SHA256 = its released full sha: a file of another sha stops the compile.  Neither set = the 10-18
+    estimate LINK_TOKEN_PATH (QC layer 6,842 clocks), recorded as such: no final image."""
+    import gzip
+    import hashlib
+    path, want = os.environ.get('D2D_TOKEN_PATH', ''), os.environ.get('D2D_TOKEN_PATH_SHA256', '').lower()
+    if os.environ.get('OT_KV_FINAL_IMAGE', '0') == '1' and not want:
+        raise ValueError('OT_KV_FINAL_IMAGE=1: a final image needs the released QC token path (D2D_TOKEN_PATH, D2D_TOKEN_PATH_SHA256)')
+    if bool(path) != bool(want):
+        raise ValueError('D2D_TOKEN_PATH and D2D_TOKEN_PATH_SHA256 go together: the released QC token path and its sha')
+    src = Path(path) if path else ROOT / LINK_TOKEN_PATH
+    raw = (src if src.is_absolute() else ROOT / src).read_bytes()
+    got = hashlib.sha256(raw).hexdigest()
+    if want and got != want:
+        raise ValueError(f'D2D_TOKEN_PATH {path}: sha256 {got}, released is {want}')
+    data = gzip.decompress(raw) if raw[:2] == b'\x1f\x8b' else raw
+    return data, dict(path=path or LINK_TOKEN_PATH, sha256=got, released=bool(want))
+
+
+def one_period(program, frame, image_text):
+    """every place of this compile that holds the pair's token period or its layer starts, against the link calendar: the multi-user frame
+    (its spacing checks and the host start times) and the pair image, from which both glue ROMs and sys_c's profile ROM are filled -> record; a difference stops.
+    The QC command calendar, the face's starts and the finished ROM profiles are not part of this compile: xdie_period_check.py R2, R5..R7."""
+    from tools.qwen_static_schedule import xdie_period_check as XP
+    T, img = program['token_period'], XP.parse_image(image_text)
+    got = dict(link_calendar=T, pair_image=img.get('D2D_TOKEN_PERIOD'))
+    if frame:
+        got.update(multi_user_frame=frame['T'], multi_user_frame_H_by_F=frame['H'] / frame['F'])
+    bad = [f'{k} {v}' for k, v in got.items() if v != T]
+    want = [0] + [x['start'] for x in program['layers'][1:]]         # START[0] = 0: the token run itself (d2d_cal_seq_image.py)
+    have = XP.starts_of(img)
+    if want != have:
+        d = [i + 1 for i, (a, b) in enumerate(zip(want, have)) if a != b]
+        bad.append(f'pair image layer starts differ in {len(d)} layers, first {d[:3]}')
+    if bad:
+        raise ValueError(f'the pair has ONE token period, link calendar {T}: ' + '; '.join(bad))
+    return dict(got, layer_starts_equal=True)
+
+
 def link_calendar(workdir, status_delay=0, attn_tx_shift=None, attn_service_pad=None):
     """attn_tx_shift None = the bound attention tile's TX shift (KV-BIND4 r16: +1 on the K RESULT burst / STATUS);
     attn_service_pad None = OT_KV_ATTN_SERVICE_PAD (default 0), an int = that pad (service_slot_pad's base slot)"""
-    import gzip
     if attn_tx_shift is None:
         attn_tx_shift = attn_r16()['tx_shift']
     if attn_service_pad is None:
         attn_service_pad = int(os.environ.get('OT_KV_ATTN_SERVICE_PAD', '0'))
     out = Path(workdir) / 'cal'
     tp = Path(workdir) / 'token_path_compiled.json'
-    tp.write_bytes(gzip.decompress((ROOT / LINK_TOKEN_PATH).read_bytes()))
+    tp_data, tp_rec = link_token_path()
+    tp.write_bytes(tp_data)
     p = subprocess.run([sys.executable, str(ROOT / 'tools/qwen_split/d2d_link_calendar.py'), '--out', str(out)] + LINK_ARGS
                        + ['--token-path', str(tp), '--status-delay', str(status_delay)]
                        + (['--attn-service-pad', str(attn_service_pad)] if attn_service_pad else [])
@@ -514,7 +555,7 @@ def link_calendar(workdir, status_delay=0, attn_tx_shift=None, attn_service_pad=
                        cwd=ROOT, capture_output=True, text=True)
     if p.returncode:
         raise SystemExit('link calendar compile failed: ' + p.stderr[-2000:])
-    return json.loads((out / 'calendar.json').read_text())
+    return dict(json.loads((out / 'calendar.json').read_text()), token_path_input=tp_rec)
 
 
 LINK_CFG_TARGET, LINK_CFG_WORDS = 11, 66
@@ -1615,6 +1656,8 @@ def compile_all(pr, epoch=0x0b0b, program_words=None, workdir=None, die_cfg_word
     if HBM_EARLY and not gs:
         raise ValueError('OT_KV_HBM_EARLY needs OT_KV_GROUP_START: only there the landed lanes to the HBM are checked')
     if gs:                                                  # roots measured against the first request at every group (kv_group_start.py)
+        from tools.qwen_kv_die import kv_group_start as GS
+        gs = (GS.rebase(gs[0], run_ev - pr['att'] + LR.START_LEAD - pr['start_relays']), gs[1])
         kgo_ev, d_v = gs[0]['kgo'] - (LR.START_LEAD - pr['start_relays']), gs[0]['vgo'] - gs[0]['kgo']
     wdie = writer_die(_die_rs, pr.get('cal_deltas') or CAL_DELTAS_ZERO) if _die_rs and pr['kind'] == 'die' else None
     kvn_age = pr['kvn']
@@ -1638,7 +1681,6 @@ def compile_all(pr, epoch=0x0b0b, program_words=None, workdir=None, die_cfg_word
         rel['vgo'] -= align['vgo_advance']
     group_start = hbm = None
     if gs:
-        from tools.qwen_kv_die import kv_group_start as GS
         if align and (align['vgo_advance'] or any(align['stage_advance'])):
             raise ValueError('group starts: the phase alignment moves the launch roots away from the attention run')
         if pr.get('pc_group_pads'):
@@ -1833,6 +1875,7 @@ def compile_all(pr, epoch=0x0b0b, program_words=None, workdir=None, die_cfg_word
         layer_words, own = mu['layer'], mu['ownership']
         images[0] = dict(target=1, program=layer_words, descriptors=[])
         images[2] = dict(target=3, program=own, descriptors=[])
+    periods = one_period(prog_cal, (mu or {}).get('frame'), (ROOT / LINK_IMAGE).read_text()) if os.environ.get('OT_KV_TOKEN_PERIOD') else None
     bundle = PTF.encode_boot_bundle(epoch, images, mu=MU, die_cfg_ages=die_cfg_ages)
     if int(bundle['images'][-1]['digest'], 16) != digest:
         raise ValueError('HOST ISA image digest differs from the layer programme LP_DIGEST')
@@ -1843,7 +1886,8 @@ def compile_all(pr, epoch=0x0b0b, program_words=None, workdir=None, die_cfg_word
                          f'slot {fill["row_tx_slot"]}); embed window {fill["embed_window"]} -> {fill["embed_window_needed"]}')
     return dict(profile=pr, cal_deltas=cd, emb_fill=fill, writer_die=wdie, mu_frame=(mu or {}).get('frame'), link=dict(cmd_event=cmd_ev, run_event=run_ev, start_qk=start_qk, result_first_slot=res[0]['cyc'],
                                       token_cycles=prog_cal['token_cycles_through_L35'], token_period=prog_cal.get('token_period'),
-                                      token_period_unpadded=prog_cal.get('token_period_pad', {}).get('unpadded')),
+                                      token_period_unpadded=prog_cal.get('token_period_pad', {}).get('unpadded'),
+                                      token_path=cal['token_path_input'], one_period=periods, attention_run_layer1=rel['attention_run']),
                 leads=dict(k=lead_k, v=lead_v, kgo_event=kgo_ev, vgo_minus_kgo=d_v, e_k=e_k, e_v=e_v, start_lead=lead, law=law),
                 layer=dict(rows=rows, words=layer_words, digest=digest, epoch=epoch, token_core_cycles=img['token_core_cycles'],
                            events=img['events']),
@@ -1895,6 +1939,7 @@ def _mu_images(layer_words, own_words, receipt=False, lead=0, att_end=None, ctl=
     (qkd_static_kv_ownership_calendar_mu re-arms on every user's go).  The single-user roots must be the ones the
     rows imply (enter 3, leave = stage-36 quiet + 1, deadline = token cycles)."""
     from tools.qwen_static_schedule import mu_calendar as MC
+    MC.KV_TOKEN_PERIOD = int(os.environ['OT_KV_TOKEN_PERIOD']) if os.environ.get('OT_KV_TOKEN_PERIOD') else None
     # KV-PROG17 10-20: the attention busy run is run .. run + compiled_end - RX_CMD (qkd_native_attention_programme: a
     # second user's issue inside it is a sticky fault); 1784 is the priced tile (compiled_end 1786).  The r16 tile's
     # RETIRE_STATIC STATUS tail (+213) and TX shift (+1) extend it to 1998: the frame compiler must see the real span.
