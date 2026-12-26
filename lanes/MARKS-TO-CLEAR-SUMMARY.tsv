@@ -31,9 +31,9 @@ S81	signed-source-unverified	7	re-sign-off
 S81	pin-moved	5	re-route
 S81	gate-unverifiable	1	re-sign-off
 S81	slot-not-checked	1	check-only
-KV	die-obligation	114	ECO
-KV	layout-to-replace	68	re-route
-KV	router-DRC>0	31	ECO
+KV	die-obligation	113	ECO
+KV	layout-to-replace	67	re-route
+KV	router-DRC>0	30	ECO
 KV	record-DRC-rule FAIL	18	ECO
 KV	keepout	6	ECO
 KV	record-DRC-NOT-MEASURED	4	check-only

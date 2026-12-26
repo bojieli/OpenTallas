@@ -8,7 +8,7 @@
   "max": 22
  },
  "COUNT-DO-NOT-COUNT.tsv": {
-  "last": 1246,
+  "last": 1247,
   "max": 1247
  },
  "COUNT-OWNER-RETIRED.tsv": {
@@ -32,8 +32,8 @@
   "max": 688
  },
  "EXPORT-HOLD.tsv": {
-  "last": 30,
-  "max": 30
+  "last": 38,
+  "max": 38
  },
  "LEC-UNIT.tsv": {
   "last": 43,
