@@ -4,9 +4,9 @@ check(items) takes what one die gets, in the order it is sent, from its reset on
   int                                 host word {class 2, data 512, valid 1} (dv_layer_compile.host_word)
   ('KS', descriptor[, job])           start of a job; job names it for RESULT, default the descriptor
   ('RESULT', job)                     the host has seen the RESULT of this job (type 2 in the word, see host_order.py)
-  ('RESULT', None)                    nobody states which RESULTs the host has seen: words for a busy die become a gap instead of a stop
+  ('RESULT', None)                    nobody states which RESULTs the host has seen: refused as soon as a load word meets a started job
   ('LOAD' | 'BODY' | 'COMMIT', id)    the three frames of an identity set
-Refused words raise ValueError; what nobody has measured comes back as a gap.
+A row number, template number or length that seqhost does not hold is refused as well.  Refused words raise ValueError; what nobody has measured comes back as a gap.
 
 What a second word does was simulated by S81-RTL-MAIN on the seqhost source, 26 Dec 2026 (T29 switches, second word 2 clocks later):
   SEAL (0x10, part 3, bit 25)     the programme is never accepted, sticky fault code 1                   refused
@@ -19,8 +19,13 @@ What a second word does was simulated by S81-RTL-MAIN on the seqhost source, 26 
                                   wrong commands; G unit row and length: fault (read)                    refused
   SEAL alone after all jobs       sealed again, next start right, no fault                               refused: never needed
   whole programme after all jobs  accepted, no fault, commands right (3 seeds)                           allowed
-Record: S81-RTL-MAIN/s81-second-programme-1226.tgz, sha256 89926e51423f, on the evidence hub.  He ran seqhost alone.  A second identity set and a
-second slot table were not measured.
+  16 templates, one row, SEAL     accepted, no fault, commands right (3 seeds)                           allowed: no BEGIN needed, it would drop all rows
+  template missing or old         wrong commands, no fault: a start for another job needs every template its rows name, sent since the start before
+Record: S81-RTL-MAIN/s81-second-programme-1226.tgz, sha256 89926e51423f, on the evidence hub.  He ran seqhost alone.
+A second identity set without a reset was measured on the loader chain of three dies, without seqhost and slices (s81-host-order-1226.tgz,
+ba40e42c4506): taken once the counter of the die has passed the PREV date of the old set + 3 and no job runs, refused with a loader fault before.
+A second slot table was not measured.
+Row numbers above 127, simulated on the seqhost source, 3 seeds: 128, 256 and 896 overwrite row 0, 6 of 6 jobs get a wrong command, no fault.
 Full layer programmes do not run from seqhost yet: L0, L2, L14 and L20 have 925 to 1,245 rows, seqhost holds 128.  split_jobs cuts them into parts but
 keeps the old dates, so each part starts before the one before it has ended, and a load word during a job is fault code 1.
 A job is over when the host has seen its RESULT.  That proves that its h messages have left, not that seqhost has issued its last row: gap.  The parts
@@ -42,9 +47,10 @@ from layer_prog.native_mu_calendar import decode_initialization
 
 SET = ('LOAD', 'BODY', 'COMMIT')
 HEADERS_AHEAD = 4
-SECOND_IDENTITY = 'host_words_second_identity_set_without_reset_not_measured'
+ROWS = 128                                              # rows and templates seqhost holds
+TEMPLATE_ENGINES = (0, 1, 2)                            # N, S, G unit: arg[6:0] of the row names the template
+SECOND_IDENTITY = 'host_words_second_identity_set_not_measured_with_seqhost'
 G_ROW_AGAIN = 'host_words_g_unit_row_set_again_after_a_start_not_measured'
-NOT_STATED = 'host_words_load_while_the_end_of_the_last_job_is_not_stated'
 SPLIT = 'host_words_end_of_a_part_of_a_split_position_not_observable'
 LAST_ROW = 'host_words_last_row_issued_before_the_result_not_shown'
 NO_RULE = 'host_words_repeated_word_without_a_rule'
@@ -75,10 +81,8 @@ def check(items):
         if not started:
             return
         rest = running - {coming[i]}
-        if rest and stated:
-            stop(i, f'load word while {len(rest)} started jobs are not over')
         if rest:
-            gap(NOT_STATED, i)
+            stop(i, f'load word while {len(rest)} started jobs are not over' + ('' if stated else ', no RESULT stated'))
         gap(SPLIT if coming[i] in running else LAST_ROW, i)
     part, ident = 0, None                                   # identity set: next frame expected, identity of the last set
     sealed, started, last_ks = False, False, None           # since the last KS / ever / since the last SEAL
@@ -86,7 +90,8 @@ def check(items):
     valid, length = False, None                             # a sealed programme is there / last length word
     mu = []                                                 # 0x15 and 0x16 words before the first start
     over = set()
-    running, stated, begun = set(), True, False             # jobs without RESULT / RESULTs are stated / BEGIN since the last SEAL
+    cells, fresh, held = {}, set(), set()                   # row parts in the die / templates sent since the last start / for the running job
+    running, stated, begun = set(), True, False             # jobs without RESULT / RESULTs are stated / BEGIN or row since the last SEAL
     waiting = deque()                                       # data words still to come, per header
     n = 0
     for i, x in enumerate(items):
@@ -122,6 +127,12 @@ def check(items):
                 slots(i)
             if last_ks is not None and x[1] in last_ks:
                 stop(i, 'the same job is started twice')
+            held = held | fresh if x[-1] in running else fresh      # a part of the same job keeps the templates of the parts before
+            fresh = set()
+            named = {cells[r, 0] & 127 for r in range(length or 0)
+                     if (r, 0) in cells and (cells[r, 0] >> 24 & 3 | (cells.get((r, 1), 0) & 3) << 2) in TEMPLATE_ENGINES}
+            if named - held:
+                stop(i, f'job starts without its templates {sorted(named - held)[:16]}, not sent since the job before')
             last_ks = (last_ks or set()) | {x[1]}
             started, sealed = True, False
             stated = True
@@ -152,17 +163,23 @@ def check(items):
             op = data & 255
             if op in (0x10, 0x11, 0x13, 0x14):
                 load(i)
+            if op == 0x10 and data >> 96 >= ROWS or op == 0x13 and data >> 8 & 255 >= ROWS:
+                stop(i, f'seqhost holds {ROWS} rows and templates, a higher number overwrites another one')
+            if op == 0x11 and not 0 < data >> 32 <= ROWS:
+                stop(i, f'programme of {data >> 32} rows, seqhost holds {ROWS}')
             if op == 0x10 and (data >> 57) & 7 == 7:        # value [27:26] = 3 and bit 25: SEAL
                 if sealed:
                     stop(i, 'second SEAL, the programme would never be accepted')
                 if started and not begun:
-                    stop(i, 'SEAL without a new BEGIN')
+                    stop(i, 'SEAL without a new BEGIN or row')
                 sealed, valid, begun, last_ks = True, True, False, None
             elif op == 0x10:
                 if sealed:
                     stop(i, 'BEGIN or row after the SEAL takes the seal away')
                 valid = False
-                begun = begun or (data >> 58) & 3 == 3
+                begun = True
+                if (data >> 58) & 3 != 3:
+                    cells[data >> 96, data >> 58 & 3] = data >> 32 & (1 << 26) - 1
             elif op == 0x11:
                 if (data >> 32) & 255 != length:
                     if sealed:
@@ -179,7 +196,9 @@ def check(items):
                 if row in old_rows:
                     gap(G_ROW_AGAIN, i)
                 rows.add(row)
-            elif op != 0x13:
+            elif op == 0x13:
+                fresh.add(data >> 8 & 127)
+            else:
                 if x in other:
                     gap(NO_RULE, i)
                 other.add(x)

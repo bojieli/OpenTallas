@@ -23,14 +23,25 @@ Rules, per rank, edges in the clock of the head of this rank (each rank has its 
   1  a frame for a farther die leaves the head only when every job started on a die it passes is over
   2  it leaves before the next KS of these dies (a KS starts the job there): the farthest die is started first
   3  the end of a job is stated, never derived from dates: after_results of a booking = [[user, position_index], ...] whose RESULT the host has
-     waited for before the first frame of this booking.  Not stated = gap; stated, but without a job that still runs = stop
+     waited for before the first frame of this booking.  Not stated, or stated without a job that still runs = stop
   4  a die passes nothing on before its first record set is complete (dsdv_hbc1_loader_id, item 4): the first COMMIT of every die on the way goes first
+  5  one host word every 16 clocks: the body 4 after its header, 12 to the next frame.  The same holds between any two frames of a rank (LOAD,
+     COMMIT, word, KS)
+  6  the host sends KS behind the last host word of its job, in the same stream.  ks_slots['sent'] = 'behind_last_host_word' states it; a KS that is
+     only a clock of the receiving die is no order = stop
 
-Always gaps: the loader needs 4 clocks between two frames, and nobody has shown that the link keeps them; nothing stops the loading on a fault."""
+No rule compares a date with a ring word: a host word that arrives a clock later than booked finds the merge as empty as one in time.
+
+Measured by S81-RTL-MAIN over one hop at +-300 ppm, all frames equally far apart (s81-host-order-1226.tgz, sha256 ba40e42c4506, on the evidence hub):
+the order is always kept, frames sent every 16 clocks arrive 15 apart or more, every 4 clocks 2 or more.  Not simulated: a body 4 clocks after its
+header at the seqhost input (gap), more than one hop (gap for every die behind another one).  Nothing stops the loading on a fault: always a gap."""
 import re
 
-FRAME_GAP_CAUSE = 'host_order_frame_gap_after_a_hop_not_measured'
+BODY_CAUSE = 'host_order_body_4_after_its_header_not_simulated_at_seqhost'
+HOPS_CAUSE = 'host_order_frame_gap_after_more_than_one_hop_not_measured'
 FAULT_CAUSE = 'host_order_no_stop_of_loading_on_a_fault'
+FRAME, BODY = 16, 4                         # clocks from frame to frame, from a header to its body
+KS_SENT = 'behind_last_host_word'
 
 
 def _int(x):
@@ -42,6 +53,8 @@ def _job(index, b, copy):
     stage = re.fullmatch(r'S(\d{3})', str(b.get('stage')))
     load, ks = b.get('load_head_edges'), b['ks_slots'].get('head_edge')
     words = [e for s in b['host_slots'] for e in (s.get('head_header_edge'), s.get('head_body_edge'))]
+    if b['ks_slots'].get('sent') != KS_SENT:
+        raise ValueError(f'HOST_ORDER: job {index} does not state that the host sends KS behind the last host word (ks_slots sent = {KS_SENT})')
     if not stage:
         return 'stage_unknown'
     if not isinstance(load, (list, tuple)) or len(load) != 3 or not all(_int(e) for e in [*load, *words, ks]):
@@ -49,10 +62,13 @@ def _job(index, b, copy):
     edges = [*load, *words, ks]
     if any(b2 <= a for a, b2 in zip(edges, edges[1:])):
         raise ValueError(f'HOST_ORDER: frames of job {index} do not leave the head in the order LOAD, body, COMMIT, host words, KS')
+    pairs = [load[:2], *zip(words[::2], words[1::2])]
+    if any(body - header != BODY for header, body in pairs):
+        raise ValueError(f'HOST_ORDER: a body of job {index} does not leave the head {BODY} clocks after its header')
     done = b.get('after_results')
     if done is not None and (not isinstance(done, list) or not all(isinstance(x, (list, tuple)) and len(x) == 2 and all(_int(v) for v in x) for x in done)):
         raise ValueError(f'HOST_ORDER: after_results of job {index} is no list of [user, position_index]')
-    return dict(index=index, stage=int(stage[1]), rank=b['context']['rank'], key=(b['user'], b['position_index']), copy=copy, edges=edges, first=load[0],
+    return dict(index=index, stage=int(stage[1]), rank=b['context']['rank'], key=(b['user'], b['position_index']), copy=copy, edges=edges, frames=[load[0], load[2], *words[::2], ks], first=load[0],
                 commit=load[2], ks=ks, done=None if done is None else {tuple(x) for x in done})
 
 
@@ -60,7 +76,9 @@ def check(jobs, copy_of=lambda user, stage: 'A'):
     """gaps of a whole boot programme; raises where the order is stated and wrong"""
     if not jobs:
         return []
-    gaps = [dict(cause=FRAME_GAP_CAUSE), dict(cause=FAULT_CAUSE)]
+    gaps = [dict(cause=BODY_CAUSE), dict(cause=FAULT_CAUSE)]
+    if any(b.get('stage') != 'S000' for b in jobs):
+        gaps.append(dict(cause=HOPS_CAUSE))
     J = []
     for i, b in enumerate(jobs):
         j = _job(i, b, copy_of(b['user'], b['stage']))
@@ -91,7 +109,6 @@ def check(jobs, copy_of=lambda user, stage: 'A'):
             commit = min(x['commit'] for x in chain if x['stage'] == s)
             if j['first'] <= commit:
                 raise ValueError(f'HOST_ORDER: a frame for S{j["stage"]:03d} (job {j["index"]}) leaves before S{s:03d} has its first record set, S{s:03d} would not pass it on')
-        unstated = set()
         for x in chain:
             passing = [e for e in j['edges'] if e > x['ks']]
             if not passing:
@@ -99,10 +116,11 @@ def check(jobs, copy_of=lambda user, stage: 'A'):
             over = [w for w in J if w['rank'] == j['rank'] and w['done'] and x['key'] in w['done'] and w['first'] <= passing[0]]
             if over:
                 continue
-            if j['done'] is None:
-                unstated.add(x['index'])
-            else:
-                raise ValueError(f'HOST_ORDER: a frame for S{j["stage"]:03d} (job {j["index"]}) passes S{x["stage"]:03d} while user {x["key"][0]} position {x["key"][1]} runs there')
-        if unstated:
-            gaps.append(dict(cause='host_order_end_of_job_not_stated', job=j['index'], running=sorted(unstated)[:4], count=len(unstated)))
+            raise ValueError(f'HOST_ORDER: a frame for S{j["stage"]:03d} (job {j["index"]}) passes S{x["stage"]:03d} while user {x["key"][0]} position {x["key"][1]} runs there'
+                             + (', no after_results stated' if j['done'] is None else ''))
+    for rank in sorted({j['rank'] for j in J}):
+        sent = sorted((e, j['index']) for j in J if j['rank'] == rank for e in j['frames'])
+        for (a, i), (e, k) in zip(sent, sent[1:]):
+            if e - a < FRAME:
+                raise ValueError(f'HOST_ORDER: frames of job {i} and {k} leave the head at {a} and {e}, less than {FRAME} clocks apart')
     return gaps

@@ -86,6 +86,61 @@ def test_other_job_passes():
     assert W.check(GOOD + [('KS', 12)]) == []
 
 
+# ---- templates: seqhost gives no fault when one is missing or old, and nothing reads them back
+def programme(arg, eng=0, i=2):
+    return [LENGTH, BEGIN, *[D.csr_pw(a, d) for a, d in D.pw_row_words(i, D.pack_row(9, 5, eng, arg))], SEAL]
+
+
+@pytest.mark.parametrize('eng', [0, 1, 2])
+def test_start_without_a_template_of_its_rows_stops(eng):
+    p = programme(1 << 7 | 3, eng)                          # arg bit 7 is the context, not the template
+    assert W.check(p + [TEMPLATE, KS]) == []
+    stops(p + [KS], r'without its templates \[3\]')
+    stops(p + [D.csr_template(4, 99), KS], r'without its templates \[3\]')
+
+
+@pytest.mark.parametrize('eng', [4, 14, 15])
+def test_other_engines_name_no_template(eng):
+    assert W.check(programme(3, eng) + [KS]) == []
+
+
+def test_new_position_needs_all_its_templates_again():
+    rows = [w for k in range(3) for w in programme(k, i=k)[2:5]]
+    load = [LENGTH, BEGIN, *rows, SEAL, *[D.csr_template(k, 7) for k in range(3)]]
+    assert causes(load + [KS, OVER, *load, ('KS', 12)]) == [W.LAST_ROW]
+    stops(load + [KS, OVER, *load[:-1], ('KS', 12)], r'without its templates \[2\]')
+    stops(load + [KS, ('KS', 12)], r'without its templates \[0, 1, 2\]')
+    short = [D.csr_len(2), BEGIN, *rows, SEAL, *load[-3:-1]]
+    assert W.check(short + [KS]) == []                      # row 2 is behind the end of the programme
+    first = load + [('KS', 11, 'p0'), TEMPLATE]
+    assert causes(first + [('KS', 13, 'p0')]) == [W.SPLIT]   # part of the same position: the others are still there
+    stops(load[:-1] + [('KS', 11, 'p0')], r'without its templates \[2\]')
+    stops([LENGTH, BEGIN, SEAL, ('KS', 11, 'p0'), *load[:-1], ('KS', 13, 'p0')], r'without its templates \[2\]')
+
+
+# ---- numbers seqhost does not hold (simulated: row 128 overwrites row 0 without a fault)
+def raw(op, value, a=0):
+    return D.host_word(0, op | value << 32 | a << 96)
+
+
+def test_number_above_the_store_stops():
+    last = raw(0x10, 1 << 26 | 77, 127)
+    assert last == D.csr_pw(127, 1 << 26 | 77) and W.check([raw(0x11, 128), BEGIN, last, raw(0x13, 0) | 127 << 9, SEAL]) == []
+    for a in (128, 256, 896, 1024):
+        stops([LENGTH, BEGIN, raw(0x10, 1 << 26 | 77, a)], 'overwrites another')
+    stops([D.host_word(0, 0x13 | 128 << 8)], 'overwrites another')
+    for n in (0, 129, 256, 257):
+        stops([raw(0x11, n)], f'programme of {n} rows')
+
+
+def test_encoders_do_not_cut_a_number():
+    for f, bad in ((lambda n: D.csr_pw(n, 1), 128), (lambda n: D.csr_template(n, 1), 128), (D.csr_len, 256)):
+        f(bad - 1)
+        for n in (bad, -1):
+            with pytest.raises(AssertionError):
+                f(n)
+
+
 # ---- identity set
 def test_identity_set_is_repeated_as_a_whole_only():
     assert W.check(ID + GOOD) == []
@@ -127,10 +182,9 @@ def test_template_after_the_result_passes():
     assert causes(GOOD + [('KS', 12), OVER, ('RESULT', 12), OVER, TEMPLATE]) == [W.LAST_ROW]
 
 
-def test_result_not_stated_is_a_gap():
+def test_result_not_stated_stops():
     none = ('RESULT', None)
-    assert causes(GOOD + [none, TEMPLATE, ('KS', 12)]) == [W.NOT_STATED, W.LAST_ROW]
-    stops(GOOD + [none, TEMPLATE, ('KS', 12), TEMPLATE], 'load word while 2')       # holds up to the next start only
+    stops(GOOD + [none, TEMPLATE, ('KS', 12)], 'load word while 1 started jobs are not over, no RESULT stated')
     assert causes(GOOD + [OVER, none, TEMPLATE]) == [W.LAST_ROW]
 
 
@@ -148,7 +202,8 @@ def test_result_of_an_unknown_job_stops():
 
 def test_seal_alone_after_the_end_stops():
     stops(GOOD + [OVER, SEAL], 'SEAL without a new BEGIN')
-    stops(GOOD + [OVER, ROW, SEAL], 'SEAL without a new BEGIN')
+    stops(GOOD + [OVER, TEMPLATE, SEAL], 'SEAL without a new BEGIN')
+    assert causes(GOOD + [OVER, ROW, SEAL, ('KS', 12)]) == [W.LAST_ROW]        # one row anew, the others stay
 
 
 # ---- data headers

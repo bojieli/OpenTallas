@@ -262,9 +262,9 @@ def test_pipeline_boot_reports_it(tmp_path, monkeypatch):
     def run(change, name):
         b, j = good()
         for s in j['host_slots']:
-            s.update(head_header_edge=1, head_body_edge=2)
+            s.update(head_header_edge=1, head_body_edge=5)
         ks = 5000 + 16 * N + 200
-        j['ks_slots'].update(receiver_edge=ks, head_edge=ks, deadline=ks, slot=0)
+        j['ks_slots'].update(receiver_edge=ks, head_edge=ks, deadline=ks, slot=0, sent='behind_last_host_word')
         seq = ks + 2
         j.update(stage='S002', user=0, position_index=0, native_programme='n', descriptor_file='ks', first_command_edge=seq + PB.D.SEQ['job_to_age0'],
                  context=dict(stage_id=2, rank=0, transaction_id=1, user=0, token=0, position=0, epoch_identity=1), phase_epoch_edge=0,
@@ -316,7 +316,8 @@ def test_pipeline_boot_reports_it(tmp_path, monkeypatch):
     always = {'host_words_last_row_issued_before_the_result_not_shown'}
     assert words_gaps(two(after_results=[[0, 0]]), 'two_ok') == always
     assert words_gaps(two(after_results=[[0, 0], [5, 0]]), 'two_other') == always      # user 5 never ran on this die
-    assert words_gaps(two(), 'two_open') == always | {'host_words_load_while_the_end_of_the_last_job_is_not_stated'}
+    with pytest.raises(ValueError, match='HOST_WORDS: .*load word while 1 started jobs are not over, no RESULT stated'):
+        run(two(), 'two_open')
     with pytest.raises(ValueError, match='HOST_WORDS: .*load word while 1 started jobs are not over'):
         run(two(after_results=[]), 'two_bad')
     assert not (tmp_path / 'two_bad' / 'manifest.json').exists()
@@ -326,7 +327,11 @@ def test_pipeline_boot_reports_it(tmp_path, monkeypatch):
     assert not (tmp_path / 'two_seals' / 'manifest.json').exists()
     job['words'] = [1] * (N - 1) + [seal]
     order = {g['cause'] for g in m['gaps'] if g['cause'].startswith('host_order')}
-    assert order == {'host_order_frame_gap_after_a_hop_not_measured', 'host_order_no_stop_of_loading_on_a_fault', 'host_order_head_edges_missing'}
+    always = {'host_order_body_4_after_its_header_not_simulated_at_seqhost', 'host_order_frame_gap_after_more_than_one_hop_not_measured',
+              'host_order_no_stop_of_loading_on_a_fault'}
+    assert order == always | {'host_order_head_edges_missing'}
+    with pytest.raises(ValueError, match='HOST_ORDER: job 0 does not state that the host sends KS behind'):
+        run(lambda b, j: j['ks_slots'].pop('sent'), 'ks_clock')
 
     def at_head(b, j, words=(100, 104, 116, 120, 132, 136)):
         j['load_head_edges'] = [10, 14, 50]
@@ -334,7 +339,7 @@ def test_pipeline_boot_reports_it(tmp_path, monkeypatch):
             s.update(head_header_edge=a, head_body_edge=c)
     run(at_head, 'order')
     m = json.loads((tmp_path / 'order' / 'manifest.json').read_text())
-    assert {g['cause'] for g in m['gaps'] if g['cause'].startswith('host_order')} == {'host_order_frame_gap_after_a_hop_not_measured', 'host_order_no_stop_of_loading_on_a_fault', 'host_order_passed_die_not_booked'}
+    assert {g['cause'] for g in m['gaps'] if g['cause'].startswith('host_order')} == always | {'host_order_passed_die_not_booked'}
     with pytest.raises(ValueError, match='HOST_ORDER: frames of job 0 do not leave'):
         run(lambda b, j: at_head(b, j, (45, 104, 116, 120, 132, 136)), 'order_bad')
     assert not (tmp_path / 'order_bad' / 'manifest.json').exists()
