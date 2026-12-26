@@ -90033,3 +90033,63 @@ intel3: ok
 - 2026-12-26 06:00 PST FLEET die-memwatch: epyc7 MemAvailable 4% (42 GB) with running die-class unit(s) [ot-heavy-exit oth-ubuntu-1012432-1798292663;ot-heavy-exit oth-ubuntu-1013331-1798292663;ot-heavy-exit oth-ubuntu-1068562-1798292743;ot-heavy-exit oth-ubuntu-2781719-1798289039;]; largest resident containers: dpkit-phy_bridge__8_12-523914 884.8MiB;otc-154669-12986 51.97GiB;dpkit-cbf_q01_s2-3035528 40.56GiB; (earlyoom fires at 3%; die units run at oom_score_adj -999; pausing frees nothing: a stop with owner OK is the only real relief)
 - 2026-12-26 06:00 PST DIED [QC-REBUILD-A] ot-run oth-ubuntu-513995-1798293599 on tolerant-swine: rc=1 after 35 s, ended 06:00:30, log /srv/opentallas-scratch2/claude/QC-REBUILD/ucc2/gate.log, cmd: --mem 20 --threads 4 --hosts intel2 --strict-host --dir /srv/opentallas-scratch2/claude/QC-REBUILD/ucc2 -- env PYTHONDONTWRITEBYTECODE=1 PYT | class=DESIGN-FAIL cause=OT-RUN-EVIDENCE ./gate.log: PLAN-GATE-PRE FAIL tree=/srv/opentallas-scratch2/claude/DIE-HEAD-QC/txdpbind/v5n/r | evidence=./gate.log: PRE-TIME START INPUT (PRE at 23 s) ./gate.log: LIST PRE-INPUT-STOP 2 missing-input finding(s) above; the slow classes were not run (fix the tree: re-fork or copy the missing files, then re-run; OT_PRE_INPUT_STOP=0 runs them anyway) ./gate.log: LIST PRE-TIME 25 s: SCHEMA 20s, INPUT 2s, PE
 - 2026-12-26 06:00 PST SMELL [SMELL-WATCH -> COORD; cc COORD] 1 kit-class(es): recip short [SILENT] epyc13: log silent 1.4 h (> 1 h); render no-odb-yet. Early trigger (OWNER 04:1x): start the visual review and the structural root-cause fix now; the kits keep running and are NOT cancelled unless one also meets the unsignable-and-over-3-h rule. Evidence lanes/SMELL.tsv.
+- 2026-12-26 06:00 PST FLEET-FIX [FLEET-FIX -> COORD] DAILY MEMORY TABLE 12-26 14:00Z (hub timer, same method as 12-23 plus 1-minute samples).
+  1-MINUTE SAMPLES (hub timer) lowest MemAvailable since start:
+  epyc7: min 19 GB at 2026-12-24T02:42:00Z, minutes <100 GB: 109, <80 GB: 46, samples 4266
+  epyc8: min 21 GB at 2026-12-23T16:41:00Z, minutes <100 GB: 169, <80 GB: 86, samples 4266
+  epyc9: min 34 GB at 2026-12-23T20:04:00Z, minutes <100 GB: 35, <80 GB: 13, samples 4266
+  epyc10: min 25 GB at 2026-12-26T13:33:00Z, minutes <100 GB: 134, <80 GB: 88, samples 4266
+  epyc13: min 21 GB at 2026-12-25T22:10:00Z, minutes <100 GB: 44, <80 GB: 34, samples 4266
+  epyc14: min 30 GB at 2026-12-23T18:20:00Z, minutes <100 GB: 34, <80 GB: 9, samples 4218
+  intel2: min 93 GB at 2026-12-24T17:23:00Z, minutes <100 GB: 1, <80 GB: 0, samples 4267
+  intel3: min 24 GB at 2026-12-23T17:06:00Z, minutes <100 GB: 182, <80 GB: 99, samples 4266
+  host     adm G>=10  avgG  avgL minAvail | raw D/G P50 P95 | quiet(n) D/G P95 | D>G raw% | D>G quiet% | kern/early/oom
+  epyc7   1785   462    15   105     46@14:00 | 1.78 5.95 |   0 nan | 71% | 0% | 7/2/395
+  epyc8   1876   665    27   102     87@07:00 | 1.14 7.43 |   0 nan | 55% | 0% | 14/0/349
+  epyc9   2465   912    25   141    100@05:10 | 1.63 10.99 |   0 nan | 65% | 0% | 14/0/206
+  epyc10  2719   968    27   167     47@17:00 | 1.79 6.43 |   0 nan | 61% | 0% | 25/5/322
+  epyc13  3018   950    22    83     22@22:30 | 1.42 5.28 |   1 2.17 | 63% | 100% | 22/8/204
+  epyc14  2651  1234    43   122    111@05:20 | 0.62 6.06 |   0 nan | 34% | 0% | 34/0/100
+  intel2   518     4     0    47    329@05:30 | 2.47 3.31 |   0 nan | 75% | 0% | 15/0/590
+  intel3  1374     0     0    94    203@04:30 | nan nan |   0 nan | 0% | 0% | 4/0/54
+  ALL raw P50/P90/P95/P99: [1.24, 5.09, 7.44, 13.79] n 5195 | quiet: [2.17, 2.17, 2.17, 2.17] n 1
+  share 0.25: raw covered 19%  quiet covered 0%
+  share 0.5: raw covered 29%  quiet covered 0%
+  share 0.75: raw covered 37%  quiet covered 0%
+  share 1.0: raw covered 44%  quiet covered 0%
+  share 1.5: raw covered 56%  quiet covered 0%
+  === adjusted for jobs admitted later (peaks.tsv linear ramp), per host: P50 / P90 / P95 of D_adj/G, coverage at share 0.5/1.0 ===
+  epyc7   n= 428 P50 0.00 P90 0.24 P95 0.82  covered@0.5 92% @1.0 96%
+  epyc8   n= 661 P50 0.00 P90 0.00 P95 0.20  covered@0.5 96% @1.0 98%
+  epyc9   n= 883 P50 0.00 P90 0.37 P95 1.31  covered@0.5 90% @1.0 93%
+  epyc10  n= 948 P50 0.00 P90 0.00 P95 0.31  covered@0.5 97% @1.0 99%
+  epyc13  n= 916 P50 0.00 P90 0.16 P95 0.44  covered@0.5 96% @1.0 98%
+  epyc14  n=1193 P50 0.00 P90 0.27 P95 0.56  covered@0.5 94% @1.0 98%
+  intel2  n=   4 P50 0.00 P90 2.65 P95 2.65  covered@0.5 75% @1.0 75%
+  ALL n 5033 P50/P90/P95/P99 [0.0, 0.12, 0.6, 2.08]
+  charged growth x0.25: covers 92% of windows
+  charged growth x0.5: covers 94% of windows
+  charged growth x0.75: covers 96% of windows
+  charged growth x1.0: covers 97% of windows
+  charged growth x1.25: covers 98% of windows
+  charged growth x1.5: covers 99% of windows
+  charged growth x2.0: covers 99% of windows
+  LEDGER: charged L at admission vs the peak the units inside the ledger window really reached (worst case: they reach their whole peak at once)
+  epyc7   n=1539 avg L charged  120 GB | peaks of those units (worst case) avg  105 GB | worst/L P50 0.87 P95 2.45 | share of windows where worst>L: 39%
+  epyc8   n=1339 avg L charged  142 GB | peaks of those units (worst case) avg  237 GB | worst/L P50 1.78 P95 6.46 | share of windows where worst>L: 80%
+  epyc9   n=2133 avg L charged  162 GB | peaks of those units (worst case) avg  135 GB | worst/L P50 0.90 P95 2.86 | share of windows where worst>L: 44%
+  epyc10  n=2239 avg L charged  201 GB | peaks of those units (worst case) avg  174 GB | worst/L P50 0.88 P95 2.31 | share of windows where worst>L: 39%
+  epyc13  n=2275 avg L charged  109 GB | peaks of those units (worst case) avg  147 GB | worst/L P50 1.41 P95 3.71 | share of windows where worst>L: 74%
+  epyc14  n=2089 avg L charged  154 GB | peaks of those units (worst case) avg  166 GB | worst/L P50 1.09 P95 3.70 | share of windows where worst>L: 55%
+  intel2  n= 201 avg L charged  120 GB | peaks of those units (worst case) avg  183 GB | worst/L P50 1.38 P95 6.27 | share of windows where worst>L: 68%
+  intel3  n= 896 avg L charged  142 GB | peaks of those units (worst case) avg  115 GB | worst/L P50 0.77 P95 2.38 | share of windows where worst>L: 36%
+  ALL worst/L P50 1.05 P90 2.61 P95 3.40 P99 6.21 n 12711
+  after the 12-23 ramp changes vs before: lowest sar MemAvailable (10-min samples) and share of samples under 100 / 80 GB, last 24 h
+  epyc7   samples 143 min   46 GB P5  172 P50  399 | <100 GB:  1 samples  <80 GB:  1 samples (26 14:00)
+  epyc8   samples 143 min   87 GB P5  123 P50  464 | <100 GB:  3 samples  <80 GB:  0 samples ()
+  epyc9   samples 143 min  100 GB P5  170 P50  487 | <100 GB:  0 samples  <80 GB:  0 samples ()
+  epyc10  samples 143 min   47 GB P5  125 P50  479 | <100 GB:  2 samples  <80 GB:  2 samples (25 17:00, 26 13:30)
+  epyc13  samples 143 min   22 GB P5  155 P50  376 | <100 GB:  4 samples  <80 GB:  4 samples (25 22:00, 25 22:10, 25 22:20, 25 22:30)
+  epyc14  samples 143 min  111 GB P5  231 P50  533 | <100 GB:  0 samples  <80 GB:  0 samples ()
+  intel2  samples  95 min  329 GB P5  420 P50  534 | <100 GB:  0 samples  <80 GB:  0 samples ()
+  intel3  samples 143 min  203 GB P5  338 P50  495 | <100 GB:  0 samples  <80 GB:  0 samples ()
