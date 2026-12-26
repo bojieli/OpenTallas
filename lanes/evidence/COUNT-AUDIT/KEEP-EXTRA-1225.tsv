@@ -36,3 +36,4 @@ f4d18c64c5fbc1bf1f9ba62aa24b46996c61ee5da3a217e739b6a1cce96dbfa1	S81/ot_s81sl_le
 628968b5b503a51b3ce139bc3d5edb1c7ff591c0ea9b82db517e59dd2d87254e	QC/slw_fe_v1__clfe325744__cl08d14f0d	exchange packet (QC-SIGN-A 12-25), copies epyc13 QC-SIGN-A/rt13 and intel3 HEAD-DRC-FIX/slw_fe_v1_cl08d14f0d_2a0b_r237777, keep until COORD and the user have decided	-
 27ecd5ba0173f4e4e58f2ad719f043875fb19de0ef729f50ff6a8739f5e79ded	KV/kv3_bb_pc_WS_4__3	new bridge route KV-BRIDGE-PC 12-25, not signed; epyc14 y1_pc_WS_4__3; old 4b1b05718f1b stays	-
 890109c59b0cd25518958e11342dc24a3ffa91e633e950eea0ceff027ad1fb04	KV/kv3_bb_pc_EN_0__1	new bridge route KV-BRIDGE-PC 12-25, not signed; epyc9 y1_pc_EN_0__1; old def95ce7e9cf stays	-
+a7fa5aba4de65cf8b87bb9f4ad30b3c33a8500a97127be8a8e1c94f2c4680576	KV/kv3_bb_hgi_EN_0__1	bridge route KV-BRIDGE-PC 12-25, routed, timing fails, not a unit of the 878, epyc7 KV-BRIDGE; strict DRC 0 real ae2dffe0cea2	-
