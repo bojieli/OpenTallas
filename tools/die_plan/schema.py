@@ -1011,6 +1011,9 @@ SCHEMA = {
                         # latency) early, so the core's internal flops see the common latency.  Absent: taps[] are
                         # plan records only (unchanged kits).
                         "core_taps": {"enum": ["early", "internal"]},
+                        # CORE-TAP-OWN 12-25 (S81-LEAF, opt-in, needs core_taps early): every hard_cores[] block must have a core tap of its own;
+                        # the generator names each block without one and stops.  Off: a block without one takes the nearest register tap.
+                        "core_tap_every_core": {"type": "boolean"},
                         "core_tap_resite": {**_CORE_TAP_RESITE, "type": ["object", "array"],
                                             "minItems": 1, "uniqueItems": True, "items": _CORE_TAP_RESITE},
                         # PLAN-READERS-1 11-14: G0 completeness R4 exemption: this type keeps its own insertion_ps (serdes 450),
