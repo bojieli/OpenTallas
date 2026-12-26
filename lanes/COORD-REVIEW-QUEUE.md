@@ -88758,3 +88758,14 @@ intel3: ok
 - 2026-12-26 01:10 PST DIED [S81-LEAF-LIBS] ot-run oth-ubuntu-679862-1798276176 on mighty-parakeet: rc=1 after 61 s, ended 09:10:30, log /srv/opentallas-scratch2/claude/S81-LEAF-LIBS/pinwire/ot_s81sl_cap_rt.own3/R0_x108_near_g10/log, cmd: --mem 20 --threads 8 --disk 1 --hosts epyc13 --strict-host --dir /srv/opentallas-scratch2/claude/S81-LEAF-LIBS/pinwire/ot_s81sl_cap_rt.own3/ | class=TOOL-TRACEBACK cause=Error: t.tcl, 2268 DRT-0073
 - 2026-12-26 01:10 PST DIED [S81-LEAF-LIBS] ot-run oth-ubuntu-681035-1798276177 on mighty-parakeet: rc=1 after 62 s, ended 09:10:31, log /srv/opentallas-scratch2/claude/S81-LEAF-LIBS/pinwire/ot_s81sl_cap_rt.own3/R0_x108_plane_g10/log, cmd: --mem 20 --threads 8 --disk 1 --hosts epyc13 --strict-host --dir /srv/opentallas-scratch2/claude/S81-LEAF-LIBS/pinwire/ot_s81sl_cap_rt.own3/ | class=TOOL-TRACEBACK cause=Error: t.tcl, 3014 DRT-0073
 - 2026-12-26 01:10 PST DIED [hub-coord] ot-run oth-ubuntu-3823158-1798275720 on tolerant-swine: rc=6 after 517 s, ended 01:10:31, log /srv/opentallas-scratch2/claude/hub-coord/lanes/evidence/OPEN-BOARD/S81-COL-1225/run/op_pv1619ecc6.log, cmd: --mem 60 --threads 16 --disk 40 --dir /srv/opentallas-scratch2/claude/S81-COL-WAVE/ck_job --hosts epyc10 -- env WANT=dd2b1b886e1bef9c1cedd27 | class=DESIGN-FAIL cause=hold_eco_internal_run: refusing, this job's memory limit is 60.0 GiB; the hold-ECO route peaks at 83-92 GiB (c
+- 2026-12-26 01:10 PST FLEET-FIX HOST TABLE 09:10Z (from ot-run --status; read before submitting: existing lane folders only on DRAINING hosts; no kits/binds/routes on intel2 until its scratch2 > 200 GB)
+  | host | admits memory | waiters | scratch2 | new folders |
+  |---|---|---|---|---|
+  | intel2 | 289 GB | 0 | 144 GB free | new folders ok |
+  | epyc7 | 207 GB | 0 | 386 GB free | new folders ok |
+  | epyc8 | 106 GB | 0 | 96 GB free | new folders ok |
+  | epyc9 | 164 GB | 0 | 202 GB free | new folders ok |
+  | epyc10 | 293 GB | 0 | 269 GB free | new folders ok |
+  | epyc13 | 99 GB | 0 | 435 GB free | new folders ok |
+  | epyc14 | 310 GB | 0 | 226 GB free | new folders ok |
+  | intel3 | 362 GB | 0 | 170 GB free | new folders ok |
