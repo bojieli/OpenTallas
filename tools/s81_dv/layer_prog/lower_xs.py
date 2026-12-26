@@ -464,6 +464,9 @@ def frame_cohort(frame):
 _FRAME_PLAN_DIGEST = {}
 
 
+BOUND_PLAN_ENV = 'OT_S81_FRAME_BOUND_PLAN'     # set by dv_layer_compile --bound-data: the plan of the bound die
+
+
 def frame_plan_digest(path):
     """Hash a selected plan once per immutable file version within a compiler process."""
     path = Path(path).resolve()
@@ -474,8 +477,31 @@ def frame_plan_digest(path):
     return _FRAME_PLAN_DIGEST[key]
 
 
+def check_bound_schedule(schedule, master, frame_instance, plan):
+    """the schedule of one frame of a bound die: made for this frame and this plan, with every relay stage of the plan in it.
+    A stage that is missing moves a word by a clock, two words meet in a return node and one is lost without a fault"""
+    how = ' (frame_schedule_asb.py --bound-plan PLAN --frame-instance FRAME --schedule-relay-depth)'
+    bound = schedule.get('bound_plan') or {}
+    if bound.get('frame_instance') != frame_instance:
+        raise ValueError(f'bound die: frame {frame_instance} needs its own schedule, {master} was made for '
+                         f'{bound.get("frame_instance")}' + how)
+    if bound.get('plan_sha256') != frame_plan_digest(plan):
+        raise ValueError(f'bound die: schedule of frame {frame_instance} was made from another plan than {plan}')
+    rows = bound.get('relay_depth_rows')
+    if type(rows) is not int or rows < 0:
+        raise ValueError(f'bound die: schedule of frame {frame_instance} does not name its relay stages' + how)
+    if rows and not bound.get('relay_depth_scheduled'):
+        raise ValueError(f'bound die: {rows} relay rows of frame {frame_instance} are not in its schedule' + how)
+    if schedule.get('relay_depth_internal_skipped'):
+        raise ValueError(f'bound die: relay rows of frame {frame_instance} inside an element are not in its schedule: '
+                         + ', '.join(schedule['relay_depth_internal_skipped'][:4]))
+
+
 def source_frame_schedule(master, frame_instance=None):
     """LP models are immutable source-qualified inputs, never inferred flat timing."""
+    bound_plan = os.environ.get(BOUND_PLAN_ENV)
+    if bound_plan and not master.endswith('_gb') and not (is_asbuilt(master) and frame_instance):
+        raise ValueError(f'bound die: frame master {master} without an extracted schedule of its frame ({frame_instance})')
     if master.endswith('_gb'):
         raise ValueError('GB frame requires its own extracted schedule and qualified GO/TAG provider; '
                          'legacy frame calendars cannot qualify it: ' + master)
@@ -521,6 +547,8 @@ def source_frame_schedule(master, frame_instance=None):
             plan_sha = frame_plan_digest(selected_plan)
             if bound.get('plan_sha256') != plan_sha:
                 raise ValueError('frame schedule selects another bound plan: ' + master)
+        if bound_plan:
+            check_bound_schedule(schedule, master, frame_instance, bound_plan)
         rsha = qualify_frame_source(schedule, master, *frame_manifest(), record_dir=record_dir)
         if rsha is not None:
             GB_QUAL_USED[master + (':' + frame_instance if frame_instance else '')] = rsha

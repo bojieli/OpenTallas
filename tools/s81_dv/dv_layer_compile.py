@@ -988,6 +988,28 @@ def norms_without_date(ops, which, bound):
     return out
 
 
+PROGRAMME_OPEN = ('capture write (cw) and cfg dates are not counted in the bound netlist',
+                  'distance of two vectors at u_vq over a layer change is not checked',
+                  'service stage set does not know every switch of T29.1 (PVQ_WR, MERGE_PR, LANDX, SOX): P.V starts too early',
+                  'no token calendar: dates of the collective lanes and native_mu_rx_book are missing')
+
+
+def programme_status(bound):
+    """mark of every programme for a bound die, until PROGRAMME_OPEN is empty"""
+    return dict(programme_status='PROGRAMME NOT PROVEN', programme_open=list(PROGRAMME_OPEN)) if bound and PROGRAMME_OPEN else {}
+
+
+def bound_frame_plan(plan):
+    """every frame schedule of a bound programme must carry this plan's relay stages (lower_xs.check_bound_schedule); None = no
+    bound programme"""
+    os.environ.pop('OT_S81_FRAME_BOUND_PLAN', None)
+    if plan is not None:
+        other = os.environ.get('OT_S81_FRAME_PLAN')
+        if other and sha256(Path(other)) != sha256(Path(plan)):
+            raise ValueError(f'OT_S81_FRAME_PLAN {other} is another plan than the one of the bound die, {plan}')
+        os.environ['OT_S81_FRAME_BOUND_PLAN'] = str(plan)
+
+
 def check_leaf_routes(routes, bound):
     """the leaf buses of a bound plan are not the 4 + 4 stages of the tables: its programme needs the plan's own depths"""
     if bound and routes is None:
@@ -1342,6 +1364,7 @@ def compile_layer(layer, out, tree, sl='s_0S', smoke=True, workload=None, fixtur
     out = Path(out)
     (out / 'prog' / 'frame_cfg7').mkdir(parents=True, exist_ok=True)
     bound_rec = None
+    bound_frame_plan(None)
     if bound_data is None:
         die = Die(tree)
     else:
@@ -1356,6 +1379,8 @@ def compile_layer(layer, out, tree, sl='s_0S', smoke=True, workload=None, fixtur
         bound_rec = BD.rebind_links(die, B, diagnostic=bound_data.get('diagnostic', False))
         die.rstop_xmid, xmid_plan = bound_rstop_xmid(bound_data['dir'], B['provenance'].get('plan'), tree)
         die.die_source.update(rstop_xmid=sorted(die.rstop_xmid), rstop_xmid_plan=str(xmid_plan))
+        if not bound_data.get('diagnostic', False):
+            bound_frame_plan(xmid_plan)
         bound_rec['die_source'] = die.die_source
         # S81-PLAN-1 11-10: as-built frame schedules bind the bind's OWN manifest (its romq / gb_split frame sources);
         # an explicit OT_S81_FRAME_ASBUILT_MANIFEST must be that manifest (same file bytes), else refuse
@@ -1626,7 +1651,7 @@ def compile_layer(layer, out, tree, sl='s_0S', smoke=True, workload=None, fixtur
                die_v_sha256=die.die_sha,
                land_plan_sha256=sha256(tree / 'results/arch/s81_dv_1016/landing/p4l/land_plan.json'),
                plan_sha256=sha256(tree / 'results/arch/s81_dv_1016/p4l/plan.json'),
-               compiler_sha256=sha256(Path(__file__)), files={},
+               compiler_sha256=sha256(Path(__file__)), files={}, **programme_status(bound_data is not None),
                selected_defines=list(SELECTED_DEFINES), vp_added_cycles=dict(SRAMREG=VP_SR, CFX=VP_CFX),
                rstop_xmid=sorted(getattr(die, 'rstop_xmid', ())),
                bound_data=None if bound_rec is None else dict(
@@ -1813,6 +1838,8 @@ def main(argv=None):
                       bound_data=None if a.bound_data is None else dict(dir=a.bound_data, manifest=a.bound_data_manifest,
                                                                           diagnostic=a.bound_data_diagnostic), leaf_routes=a.leaf_routes)
     print(json.dumps(dict((k, v) for k, v in r.items() if k not in ('smoke', 'vq_mode')), indent=None))
+    if programme_status(a.bound_data is not None):
+        print('PROGRAMME NOT PROVEN: ' + '; '.join(PROGRAMME_OPEN), file=sys.stderr)
     if r['smoke']:
         s = r['smoke']
         print(f"SMOKE {s['slice']} sid {s['sid']}: CTL latency {s['ctl_latency']['edges']} edges, last partial "
