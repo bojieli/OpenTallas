@@ -91017,3 +91017,4 @@ intel3: ok
 - OPS-LANE 09:27 PST trend: intel3 scratch2 151369 MB.
 - 2026-12-26 09:28 PST [PLACE-S81-LEAF watch] LIVE
 - 2026-12-26 09:29 PST DIED [KV-SIGN] ot-run oth-ubuntu-809956-1798306124 on outgoing-giraffe: rc=143 after 39 s, ended 17:29:20, log none, cmd: --mem 16 --threads 2 --hosts epyc8 -- bash /srv/opentallas-scratch2/claude/KV-SIGN/ioft_w8c/ioft_w8c.sh run | class=CANCEL cause=SIGTERM (rc 143): cancelled or unit stopped | evidence=./.local/state/ot-deaths.log: 1798306101 mem 449 ./.local/state/ot-deaths.log: 1798306111 mem 448 ./.local/state/ot-deaths.log: 1798306121 mem 450 ./.local/state/ot-deaths.log: 1798306131 mem 448 ./.local/state/ot-deaths.log: 1798306142 mem 448 ./.local/state/ot-deaths.log: 1798306152 mem 446
+- 2026-12-26 09:30 PST ALERT [AUTO-CLEAN -> FLEET-OPS-R, COORD] intel2: the cleanup timer has not completed a pass for 1523 min (limit 90 min): check `systemctl --user status ot-auto-clean.timer` on intel2
