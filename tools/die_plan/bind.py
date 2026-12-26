@@ -2248,13 +2248,25 @@ class Binder:
         return st if got is None else got
 
     def intra_bit_audit(self):
-        """every intra_bit_stages rule covers 0..width-1 exactly once and matched one bus per partition, with all its bits"""
+        """every intra_bit_stages rule names a type of the plan, covers 0..width-1 exactly once, matched one bus per partition with all its
+        bits, and brings every field to the same total with the plan's lanes"""
+        lanes = (self.plan.get("latency") or {}).get("lanes") or {}
         parts = defaultdict(set)
         for x in self.plan.get("partitions", []):
             parts[x["type"]].add(x["name"])
         for t, rows in sorted(((self.plan.get("budgets") or {}).get("intra_bit_stages") or {}).items()):
+            if t not in parts:
+                self.errors.append(f"INTRA-BIT-STAGES {t}: no partition of the plan has this type, its rules would be ignored")
             for k, r in enumerate(rows):
                 tag, W, at = f"INTRA-BIT-STAGES {t} rule={k}", r["width"], 0
+                if len(r["arrive"]) != len(r["bits"]):
+                    self.errors.append(f"{tag}: {len(r['bits'])} bit ranges but {len(r['arrive'])} arrivals")
+                for (a, b, n), (ids, more) in zip(r["bits"], r["arrive"]):
+                    gone = [x for x in ids if x not in lanes]
+                    got = None if gone else sum(int(lanes[x]["cycles"]) for x in ids) + more + n
+                    if got != r["total"]:
+                        self.errors.append(f"{tag} bits [{a}, {b}]: " + (f"lanes {gone} are not in the plan" if gone else
+                                           f"{'+'.join(ids)} + {more} + {n} stages = {got}, the rule needs {r['total']}"))
                 for a, b, _n in sorted(r["bits"]):
                     if a != at or b < a:
                         self.errors.append(f"{tag}: bits [{a}, {b}] do not continue at bit {at} (gap or overlap)")
