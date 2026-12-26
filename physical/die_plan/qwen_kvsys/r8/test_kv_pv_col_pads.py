@@ -56,16 +56,24 @@ def r8_table(groups):
 def write_bind(d, groups, applied=None):
     d.mkdir(parents=True, exist_ok=True)
     (d / "bus_groups.json").write_text(json.dumps(dict(die="qwen_kvsys", landing=groups, replica=[])))
-    ch = [dict(inst=f"pvw_{k}__u_ctl", param=p, asbuilt=str(v), bound=(applied or {}).get(p, v))
+    ch = [dict(inst=f"pvw_{k}__u_ctl", param=p, asbuilt=str(v), bound=(applied or {}).get(f"{p}.{k}", (applied or {}).get(p, v)))
           for k in (0, 1) for p, v in (("TRUNK_D", TD), ("FLAG_D", FD))]
     (d / "param_regen.json").write_text(json.dumps(dict(file="hook", changed=ch, record={})))
+
+
+def tiles(tab):
+    """the values the hook applies: FLAG_D per tile = law FLAG_D + k0 of its pair"""
+    s, k0 = tab["summary"], tab["law"]["k0"]
+    return {"TRUNK_D": s["TRUNK_D"], "FLAG_D.0": s["FLAG_D"] + k0["S"], "FLAG_D.1": s["FLAG_D"] + k0["N"]}
 
 
 def law(d):
     o = RC.Out("qwen_kvsys", RC.Bound(d))
     RC.kv_pv_trunk(o)
     o.crosscheck()
-    return o.c["TRUNK_D"], o.c["FLAG_D"]
+    assert o.c["FLAG_D"]["status"] in ("OK", "WARN")          # the law number; the RTL carries it per tile (+ k0)
+    bad = any(o.c[f"FLAG_D_pvw_{k}"]["status"] == "MISMATCH" for k in (0, 1))
+    return o.c["TRUNK_D"], dict(o.c["FLAG_D"], status="MISMATCH" if bad else o.c["FLAG_D"]["status"])
 
 
 def apply(groups, table):
@@ -95,7 +103,7 @@ def test_pads_make_law_exact_and_hook_agrees():
         assert all(m["pad"] >= 0 and m["landed"] == m["bound"] + m["pad"] for m in tab["members"])
         # padded bind with the hook-applied parameters: law OK (uniform) and equal to the RTL
         g2 = apply(landing(), tab)
-        write_bind(Path(t) / "b1", g2, dict(TRUNK_D=s["TRUNK_D"], FLAG_D=s["FLAG_D"]))
+        write_bind(Path(t) / "b1", g2, tiles(tab))
         tr, fl = law(Path(t) / "b1")
         assert (tr["status"], fl["status"]) == ("OK", "OK"), (tr, fl)
         assert (tr["value"], fl["value"]) == (s["TRUNK_D"], s["FLAG_D"])
@@ -160,7 +168,7 @@ def test_hook_law():
         write_bind(Path(t), g)
         tab = P.pads(Path(t), r8_table(g))
     params, rec = H.pv_trunk(_ctx(apply(landing(), tab)))
-    assert params == {f"pvw_{k}__u_ctl": dict(TRUNK_D=tab["summary"]["TRUNK_D"], FLAG_D=tab["summary"]["FLAG_D"])
+    assert params == {f"pvw_{k}__u_ctl": dict(TRUNK_D=tiles(tab)["TRUNK_D"], FLAG_D=tiles(tab)[f"FLAG_D.{k}"])
                       for k in (0, 1)}
 
 
@@ -200,12 +208,36 @@ def test_min_pad_lifts_every_column_and_keeps_the_law():
         assert {k: r["cmd_pad"] - 7 for k, r in tab["law"]["columns"].items()} == \
             {k: r["cmd_pad"] for k, r in base["law"]["columns"].items()}
         g2 = apply(landing(), tab)
-        write_bind(Path(t) / "b1", g2, dict(TRUNK_D=s["TRUNK_D"], FLAG_D=s["FLAG_D"]))
+        write_bind(Path(t) / "b1", g2, tiles(tab))
         tr, fl = law(Path(t) / "b1")
         assert (tr["status"], fl["status"]) == ("OK", "OK") and (tr["value"], fl["value"]) == (s["TRUNK_D"], s["FLAG_D"])
         assert P.pads(Path(t) / "b1", r8_table(g2))["summary"]["pad_flops"] == 0      # the padded bind owes nothing at N = 0
         assert P.main([str(Path(t) / "b0"), _w(Path(t) / "r8.json", r8_table(g)), str(Path(t) / "o.json"), "--min-pad", "7"]) == 0
         assert json.loads((Path(t) / "o.json").read_text())["summary"]["C"] == s["C"]
+
+
+def test_rtl_check_is_per_pair():
+    """the bound RTL holds law FLAG_D + k0 on each tile: that passes, one law number on both tiles does not"""
+    with tempfile.TemporaryDirectory() as t:
+        g = landing()
+        write_bind(Path(t) / "b0", g)
+        tab = P.pads(Path(t) / "b0", r8_table(g))
+        v = tiles(tab)
+        assert tab["law"]["k0"]["S"] or tab["law"]["k0"]["N"]
+        for name, flag, want in (("ok", (v["FLAG_D.0"], v["FLAG_D.1"]), {"OK"}),
+                                 ("law", (tab["summary"]["FLAG_D"],) * 2, {"MISMATCH"})):
+            d = Path(t) / name
+            write_bind(d, apply(landing(), tab), v)
+            (d / "rtl").mkdir()
+            (d / "rtl" / "top.sv").write_text("".join(
+                f"ot_qwen_tp8_pv_wide_ctl_tbfl #(.TRUNK_D({v['TRUNK_D']}), .FLAG_D({flag[k]})) pvw_{k}__u_ctl (.clk(clk));\n"
+                for k in (0, 1)))
+            o = RC.Out("qwen_kvsys", RC.Bound(d))
+            RC.kv_pv_trunk(o)
+            o.rtl_check(RC.RTL_CHECK["qwen_kvsys"])
+            got = {o.c[f"FLAG_D_pvw_{k}"]["status"] for k in (0, 1) if tab["law"]["k0"]["SN"[k]]}
+            assert got == want and o.c["FLAG_D"]["status"] == "OK", (name, o.c)
+            assert all(o.c[f"FLAG_D_pvw_{k}"]["rtl_bound"]["instances"] == 1 for k in (0, 1))
 
 
 def _w(f, obj):
@@ -267,7 +299,7 @@ def test_hook_counts_join_registers_inside_a_type():
     assert n == 2 * len(types)
     right, plain = _inner_ctx(apply(landing(), less), types), _inner_ctx(apply(landing(), tab), types)
     params, _ = _hook().pv_trunk(right)
-    assert params["pvw_1__u_ctl"] == dict(TRUNK_D=tab["summary"]["TRUNK_D"], FLAG_D=tab["summary"]["FLAG_D"])
+    assert params["pvw_1__u_ctl"] == dict(TRUNK_D=tiles(tab)["TRUNK_D"], FLAG_D=tiles(tab)["FLAG_D.1"])
     assert "not equalised" in _stops(plain)                                     # flags would arrive 3 cycles late
     assert "not equalised" in _stops(_inner_ctx(apply(landing(), less), {}))    # no such register: 3 cycles early
     del right.plan
