@@ -99,6 +99,59 @@ def params(vlat):
     return dict(p, VLAT=vlat, HARD_RQ=2, SEAM_IN='2', SEAM_OUT='2')
 
 
+T2_KV = dict(KV_XD="48'h000321007770", KV_KST="64'h988A75578666A889", KV_XST="64'hEEEECCCC55453333", KV_XMRG=1, KV_YBASE=1,
+             KV_CPQ=3, KV_SEAM="32'hB2123B88")
+
+
+def test_seam_word_reading():
+    assert [KC.seam_word(v) for v in (None, 0, '0', "32'h0", "32'hB2123B88", "'hb212_3b88", 0xB2123B88)] == [0, 0, 0, 0] + [0xB2123B88] * 3
+    for v in (True, -1, 2**32, "32'hB2123B88F", "32'bx", '', 1.0):
+        with pytest.raises(ValueError):
+            KC.seam_word(v)
+
+
+@pytest.mark.parametrize('sel', [dict(hard_rq=0, seam=(0, 0)), dict(hard_rq=1, seam=(0, 0)), dict(hard_rq=2, seam=(2, 2), parameters=B.T2B_V5D)])
+def test_relayed_leaf_refused_by_every_receipt_without_relays(sel):
+    good = dict(sel.get('parameters', {}), KV_SEAM_IN=sel['seam'][0], KV_SEAM_OUT=sel['seam'][1])
+    B.check_unit_profile(sel, good)
+    B.check_unit_profile(sel, dict(good, KV_SEAM="32'h00000000"))
+    for word in ("32'hB2123B88", "32'h00123B88", 1):
+        with pytest.raises(ValueError, match='KV_SEAM'):
+            B.check_unit_profile(sel, dict(good, KV_SEAM=word))
+
+
+def test_programme_with_old_dates_refused_on_relayed_leaf(chains):
+    for word in ("32'hB2123B88", 1):
+        bad = copy.deepcopy(chains['program'])
+        bad['source_binding']['parameters']['KV_SEAM'] = word
+        with pytest.raises(ValueError, match='KV_SEAM'):
+            K.validate(bad, SCHED)
+
+
+def test_relayed_profile_only_for_its_own_word_and_vp_form():
+    sel = dict(hard_rq=2, seam=(0, 0), vlat=4, parameters=T2_KV)
+    B.check_unit_profile(sel, dict(T2_KV))
+    B.check_unit_profile(sel, dict(T2_KV, KV_SEAM=0xB2123B88))
+    for k, v in (('KV_SEAM', 0), ('KV_SEAM', "32'h00123B88"), ('KV_KST', "64'h0"), ('KV_SEAM_IN', 2)):
+        with pytest.raises(ValueError):
+            B.check_unit_profile(sel, dict(T2_KV, **{k: v}))
+    done = KC.t2_relayed_timing()['done']
+    lines = [f'SUKV_JOB x kind={n} finish_edges={done[k] + 1} reads=1' for n, k in ((1, 'KV'), (7, 'GK'), (12, 'CN'), (13, 'IK'), (14, 'CP'))]
+    unit = dict(results=dict(L14=dict(lines=lines)), params=dict({k: str(v) for k, v in T2_KV.items()}, VLAT=4, HARD_RQ=2))
+    assert B.unit_timing(sel, unit, 0)['done'] == done
+    for bad in (dict(unit, results=dict(L14=dict(lines=lines[1:]))), dict(unit, params=dict(unit['params'], KV_SEAM="32'h00123B88")),
+                dict(unit, results=dict(L14=dict(lines=[lines[0].replace('1154', '1131')] + lines[1:])))):
+        with pytest.raises(ValueError):
+            B.unit_timing(sel, bad, 0)
+    with pytest.raises(ValueError):                       # OT_S81SL_VP_SRAMREG with these relays: not measured
+        B.unit_timing(dict(sel, vlat=5), unit, 1)
+    seam = {'in': 0, 'out': 0, 'vp_sr': 0, 'relay': 0xB2123B88}
+    assert KC.program_timing(dict(kv_seam=seam))['done'] == done
+    for k, v in (('relay', 1), ('vp_sr', 1), ('in', 2)):
+        with pytest.raises(ValueError):
+            KC.program_timing(dict(kv_seam=dict(seam, **{k: v})))
+
+
 def test_receipt_must_measure_the_compiled_dates():
     sel = dict(hard_rq=2, seam=(2, 2), vlat=4, parameters=B.T2B_V5D)
     assert B.unit_timing(sel, seam_receipt(), 0)['done']['CP'] == 398

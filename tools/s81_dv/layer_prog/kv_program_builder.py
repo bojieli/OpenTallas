@@ -32,7 +32,7 @@ from pathlib import Path
 import sys
 sys.path.insert(0,str(Path(__file__).resolve().parent.parent))
 from dv_layer_compile import Die, ctl_path, VP_SR
-from layer_prog.kv_bank_contract import kv_timing
+from layer_prog.kv_bank_contract import kv_timing, seam_word, t2_relayed_timing
 
 # t2B row of record (S81-KVLEAF-T2-ARCH-R2 row_t2B.json v5d, RTL main d97edba9f3a3).
 T2B_V5D=dict(KV_XD="48'h131230006620",KV_KST="64'h2668123621154115",KV_XST="64'h7444441144115532",
@@ -75,15 +75,21 @@ def check_unit_profile(selected,parameters):
     """The bound leaf must be the form the receipt measured: a t2 A|B seam cannot use the uncut dates, nor the reverse."""
     if (parameters.get('KV_SEAM_IN',0),parameters.get('KV_SEAM_OUT',0))!=tuple(selected['seam']):
         raise ValueError('bound kv_leaf seam differs from the measured source profile')
+    # KV_SEAM moves every date: a word the receipt did not measure stops here, also when the receipt names no parameters.
+    if seam_word(parameters.get('KV_SEAM'))!=seam_word(selected.get('parameters',{}).get('KV_SEAM')):
+        raise ValueError('bound kv_leaf KV_SEAM differs from the measured source profile')
     for key,value in selected.get('parameters',{}).items():
-        if parameters.get(key)!=value:
+        if key!='KV_SEAM' and parameters.get(key)!=value:
             raise ValueError('bound kv_leaf parameter differs from the measured source profile '+key)
 
 
 def unit_timing(selected,unit,vp_sr):
     """Dates of the selected receipt; a seam receipt's own finish_edges must equal them (done = finish_edges - 1)."""
-    timing=kv_timing(*selected['seam'],vp_sr=vp_sr)
-    if tuple(selected['seam'])!=(0,0):
+    relay=seam_word(selected.get('parameters',{}).get('KV_SEAM'))
+    if relay and tuple(selected['seam'])!=(0,0):
+        raise ValueError('relay stages inside the leaf and a t2 A|B seam were never measured together')
+    timing=t2_relayed_timing(vp_sr,relay) if relay else kv_timing(*selected['seam'],vp_sr=vp_sr)
+    if tuple(selected['seam'])!=(0,0) or relay:
         if selected['vlat']!=4+vp_sr:
             raise ValueError('seam receipt VLAT differs from the selected vp SRAM-register form')
         # The receipt itself must state the form it ran (two forms can give byte-identical results).
@@ -91,6 +97,8 @@ def unit_timing(selected,unit,vp_sr):
         want={k:str(v) for k,v in selected.get('parameters',{}).items()}
         want.update(VLAT=str(selected['vlat']),HARD_RQ=str(selected['hard_rq']),
                     SEAM_IN=str(selected['seam'][0]),SEAM_OUT=str(selected['seam'][1]))
+        if relay:   # the bench default for no A|B seam is 0; a relay receipt need not name it
+            ran={'SEAM_IN':'0','SEAM_OUT':'0',**ran}
         if any(ran.get(k)!=v for k,v in want.items()):
             raise ValueError('seam receipt ran another kv_leaf form')
         kinds={'1':'KV','7':'GK','12':'CN','13':'IK','14':'CP'};seen=set()
@@ -160,7 +168,7 @@ def derive_profile(die,binding,transport_receipt,unit_receipt,leaf_routes=None):
         source_receipt=str(unit_receipt),source_receipt_sha256=sha(unit_receipt),
         native_commit_source_sha256=NATIVE_COMMIT_SOURCE,
         transport_receipt_sha256=sha(transport_receipt),adapter_done=timing['done'],
-        seam_in=timing['seam_in'],seam_out=timing['seam_out'],vp_sr=timing['vp_sr'],
+        seam_in=timing['seam_in'],seam_out=timing['seam_out'],vp_sr=timing['vp_sr'],relay=timing.get('relay',0),
         **{k:timing[k] for k in ('first_native_write','last_read_completion_bound',
                                  'native_write_commit_after_done','native_read_ready_after_done')},
         convention='sampled posedges; finish_edges in SUKV bench counts first capture, so done_age=finish_edges-1',
@@ -265,8 +273,9 @@ def build(die,schedule,binding,ledger,transport_receipt,unit_receipt,leaf_routes
         status='SOURCE_PROGRAMME' if not missing else 'PARTIAL',
         calendar_qualified=False,production_enabled=False,
         next='Bind actual native CAP/carriage row receipts and current source clock/landing dates; run emitted native jobs')
-    if (profile['seam_in'],profile['seam_out'],profile['vp_sr'])!=(0,0,0):
-        program['kv_seam']={'in':profile['seam_in'],'out':profile['seam_out'],'vp_sr':profile['vp_sr']}
+    if (profile['seam_in'],profile['seam_out'],profile['vp_sr'],profile.get('relay',0))!=(0,0,0,0):
+        program['kv_seam']={'in':profile['seam_in'],'out':profile['seam_out'],'vp_sr':profile['vp_sr'],
+                            **({'relay':profile['relay']} if profile.get('relay') else {})}
     if jobs:
         from layer_prog.lower_kv import validate
         validate(program,schedule)

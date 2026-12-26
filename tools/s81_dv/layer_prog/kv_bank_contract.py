@@ -6,6 +6,8 @@ the real a_proj producer transfer, and service OWN_ROW handoff remain required.
 """
 from __future__ import annotations
 
+import re
+
 PARAM_BASE = 672
 OPERAND_BASE = 692
 ENGINE_OUTPUT_BASE = 168
@@ -25,6 +27,7 @@ MEASURED_SEAMS = ((0, 0), (2, 2), (3, 3))
 # KV_HARD_RQ 0 and 2 the same dates (KVLEAF 12-26).
 T2_RELAYED = dict(done=dict(KV=1153, GK=1041, CN=1241, IK=1081, CP=436), first_native_write=dict(KV=1053, CN=1053, IK=1053, CP=185),
                   last_read_completion_bound=dict(KV=96, CN=96, IK=96, GK=88, CP=417))
+T2_RELAYED_VP_SR = (0,)   # the vp SRAM-register forms a bench has run with these relays
 
 
 def kv_timing(seam_in=0, seam_out=0, vp_sr=0):
@@ -48,18 +51,46 @@ def kv_timing(seam_in=0, seam_out=0, vp_sr=0):
                 native_write_commit_after_done=1 + vp_sr, native_read_ready_after_done=2 + vp_sr)
 
 
-def t2_relayed_timing():
-    """Dates of kv_leaf t2 with the relay words of T2_RELAYED; measured only for vp SR 0, any other word needs its own bench run."""
-    return dict({k: dict(v) for k, v in T2_RELAYED.items()}, native_write_commit_after_done=1, native_read_ready_after_done=2)
+T2_RELAY_WORD = 0xB2123B88
+
+
+def seam_word(value):
+    """KV_SEAM as an integer; absent = 0 = no relay stage.  Bindings carry it as an int or as Verilog text (32'hB2123B88)."""
+    if value is None:
+        return 0
+    if type(value) is int and 0 <= value < 2**32:
+        return value
+    m = re.fullmatch(r"(?:(?:32)?'[hH]([0-9a-fA-F_]+)|([0-9]+))", str(value).strip())
+    if not m or type(value) is not str:
+        raise ValueError(f'KV_SEAM is not a readable 32-bit word: {value!r}')
+    word = int(m.group(1).replace('_', ''), 16) if m.group(1) else int(m.group(2))
+    if word >= 2**32:
+        raise ValueError(f'KV_SEAM is wider than 32 bits: {value!r}')
+    return word
+
+
+def t2_relayed_timing(vp_sr=0, relay=T2_RELAY_WORD):
+    """Dates of kv_leaf t2 with the relay words of T2_RELAYED.  Any other word, or a vp form no bench has run, is refused."""
+    if seam_word(relay) != T2_RELAY_WORD:
+        raise ValueError(f'KV_SEAM {seam_word(relay):08X} has no measured timing; run the kv_leaf bench first')
+    if vp_sr not in T2_RELAYED_VP_SR:
+        raise ValueError(f'kv_leaf t2 relays are not measured at vp SR {vp_sr}; run the kv_leaf bench at VLAT {4 + int(vp_sr)} first')
+    return dict({k: dict(v) for k, v in T2_RELAYED.items()}, seam_in=0, seam_out=0, vp_sr=vp_sr, relay=T2_RELAY_WORD,
+                native_write_commit_after_done=1, native_read_ready_after_done=2)
 
 
 def program_timing(program):
-    """The timing a programme was compiled for: kv_seam {in, out, vp_sr}; absent = the uncut leaf at vp SR 0."""
+    """The timing a programme was compiled for: kv_seam {in, out, vp_sr}, plus relay (KV_SEAM) for a leaf with relay stages;
+    absent = the uncut leaf at vp SR 0."""
     seam = program.get('kv_seam')
     if seam is None:
         return kv_timing()
-    if set(seam) != {'in', 'out', 'vp_sr'} or any(type(v) is not int for v in seam.values()):
-        raise ValueError('kv_seam needs exactly the integers in, out and vp_sr')
+    if set(seam) - {'relay'} != {'in', 'out', 'vp_sr'} or any(type(v) is not int for v in seam.values()):
+        raise ValueError('kv_seam needs exactly the integers in, out and vp_sr, and relay only for a leaf with relay stages')
+    if seam.get('relay', 0):
+        if (seam['in'], seam['out']) != (0, 0):
+            raise ValueError('relay stages inside the leaf and a t2 A|B seam were never measured together')
+        return t2_relayed_timing(seam['vp_sr'], seam['relay'])
     return kv_timing(seam['in'], seam['out'], seam['vp_sr'])
 
 
