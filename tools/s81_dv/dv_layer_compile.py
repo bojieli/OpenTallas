@@ -1339,9 +1339,10 @@ def _with_stage_dates(fn):
     def run(*args, **kw):
         import lower_svc as LSVC
         before = LSVC.SVC_STAGES
-        if sig.bind(*args, **kw).arguments.get('svc_timing_profile') == 'closing_allq_stages1':
-            LSVC.set_stage_dates(1)
+        on = LSVC.SERVICE_TIMING.get(sig.bind(*args, **kw).arguments.get('svc_timing_profile'), {}).get('stages')
         try:
+            if on:
+                LSVC.set_stage_dates(on)
             return fn(*args, **kw)
         finally:
             LSVC.set_stage_dates(before)
@@ -1370,7 +1371,7 @@ def compile_layer(layer, out, tree, sl='s_0S', smoke=True, workload=None, fixtur
         if svc_stages:
             if expected != 'closing_allq' or not {'OT_SVC_ENG_XS', 'OT_SVC_NATIVE_RT2_CALENDAR'} <= defines:
                 raise ValueError('the service stage set has dates only with the closing_allq engine, OT_SVC_ENG_XS and OT_SVC_NATIVE_RT2_CALENDAR')
-            expected, srx = 'closing_allq_stages1', {0}
+            expected, srx = f'closing_allq_stages{svc_stages}', {0}
         if len(srx) != 1 or not srx <= {0, 7}:
             raise ValueError(f'OT_SVC_SRX {sorted(srx)} has no service timing dates (0 or 7)')
         if srx == {7}:
@@ -1822,7 +1823,7 @@ def main(argv=None):
     ap.add_argument('--svc-arrival', type=Path, default=None,
                     help='res.json of tools/die_plan/svc_arrival_check.py --go-offset 0 on the --bound-data bind: start offsets and P.V pads '
                          'of the boot CFG frame; required with --svc-cycles for a die with OT_SVC_GDX')
-    ap.add_argument('--svc-timing-profile', choices=('legacy_fg3', 'closing_allq', 'legacy_fg3_srx7', 'closing_allq_srx7', 'closing_allq_srx7_xs', 'closing_allq_stages1'), default=None,
+    ap.add_argument('--svc-timing-profile', choices=('legacy_fg3', 'closing_allq', 'legacy_fg3_srx7', 'closing_allq_srx7', 'closing_allq_srx7_xs', 'closing_allq_stages1', 'closing_allq_stages2'), default=None,
                     help='Service engine timing calendar; closing_allq requires actual ALLQ+SMT source')
     ap.add_argument('--dense-stage', choices=('A', 'B'),
                     help='Actual DENSE2 stage operation selection; requires explicit topology/alignment/rank/capture env options')

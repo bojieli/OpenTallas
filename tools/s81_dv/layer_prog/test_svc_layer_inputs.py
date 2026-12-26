@@ -101,3 +101,18 @@ def test_stage_dates_do_not_outlive_a_layer_that_stops(tmp_path, monkeypatch):
 def test_command_line_takes_the_new_options_only_for_a_layer_programme():
     assert {'svc_cycles', 'svc_arrival'} <= set(DC.MODE_OPTIONS['a layer programme'])
     assert not {'svc_cycles', 'svc_arrival'} & {o for m, v in DC.MODE_OPTIONS.items() if m != 'a layer programme' for o in v}
+
+
+@pytest.mark.skipif(not hasattr(L, 'STAGE_T291'), reason='lower_svc without the T29.1 stage set')
+def test_t291_stages_get_their_own_profile_and_dates(tmp_path, monkeypatch):
+    """a die with the T29.1 stages must never be compiled with the dates of the frozen set alone"""
+    monkeypatch.setattr(DC, 'LAYERS', ('L00',))
+    monkeypatch.setattr(DC.XTIER, 'selected_defines', lambda: sorted(STAGES | CLOSING | {f'OT_SVC_{k}={v}' for k, v in L.STAGE_T291.items()}))
+    seen = []
+    monkeypatch.setattr(DC, 'Die', lambda tree: seen.append(L.SVC_STAGES) or L.Job(tmp_path, timing_profile='closing_allq_stages2', heads=8))
+    run = lambda prof: DC.compile_layer('L00', tmp_path / 'out', tmp_path, fixtures=tmp_path, svc_timing_profile=prof)
+    with pytest.raises(ValueError, match='closing_allq_stages1 disagrees with selected source closing_allq_stages2'):
+        run('closing_allq_stages1')
+    with pytest.raises(FileNotFoundError, match='meta.json'):
+        run('closing_allq_stages2')
+    assert seen == [2] and L.SVC_STAGES == 0
