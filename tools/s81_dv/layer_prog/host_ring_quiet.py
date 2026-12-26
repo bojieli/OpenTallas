@@ -9,8 +9,12 @@ every die on the way the ring output must be quiet from the first to the last ho
                            ot_s81sl_slice_lep.sv).
   after the last frame     MARGIN_AFTER clocks: one register in the loader, two in the merge.
 
+A die takes a host record only at distance 1, and every die that sends one on lowers the number by one: behind the head die
+(0) stage S_k has k + 1.  This needs the stages cabled in order, as in connections_s81.csv.
+
 All dates of one die are in that die's own counter; nothing is converted here.  What is not stated is a gap, never quiet."""
 import math
+import re
 
 SCHEMA = 'opentallas.s81.ring_output_dates.v1'
 POINT = 'merge_input'                       # the dates are those at the merge, the way of the word to it (lanes, stages) included
@@ -73,6 +77,11 @@ def check(bookings, booking, copy='A'):
         gap('distance_missing')
     elif dist - 1 != len(route):
         gap('way_incomplete', dies_passed=dist - 1, dies_booked=len(route))
+    stage = re.fullmatch(r'S(\d{3})', str(booking.get('stage')))
+    if not stage:
+        gap('stage_unknown', stage=booking.get('stage'))
+    elif _int(dist) and dist != int(stage[1]) + 1:         # another die would take the record, or none
+        gap('distance_not_of_the_stage', stage=stage[0], distance=dist, needed=int(stage[1]) + 1)
     if copy != 'A':
         gap('no_way_to_copy_die', copy=copy)       # no die passes a host word to the second copy of a stage
     if not route:

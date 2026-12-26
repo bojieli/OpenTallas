@@ -24,7 +24,7 @@ def good():
     ring = {f'd{d}': dict(receiver_clock_identity=f'ck{d}', known=[0, 90000], intervals=[[10000 * d - B - 50, 10000 * d - B - 1],
             [10000 * d + 100 + 16 * N + 4, 10000 * d + 400]]) for d in (1, 2)}
     return (dict(selected_physical_plan_fingerprint='p', ring_output_dates=dict(schema=H.SCHEMA, physical_plan_fingerprint='p', point='merge_input', adapters=ring)),
-            dict(transit_route=route, host_slots=host, ks_slots=ks, host_way=way, host_distance=3))
+            dict(transit_route=route, host_slots=host, ks_slots=ks, host_way=way, host_distance=3, stage='S002'))
 
 
 def causes(b, j):
@@ -100,6 +100,11 @@ UNKNOWN = [
     (lambda b, j: j['host_way'][0].update(last_frame_edge=10147), 'host_ring_load_dates_do_not_cover_the_frames'),
     (lambda b, j: drop(j, 'host_distance'), 'host_ring_distance_missing'),
     (lambda b, j: j.update(host_distance=4), 'host_ring_way_incomplete'),
+    (lambda b, j: j.update(host_distance=2), 'host_ring_distance_not_of_the_stage'),
+    (lambda b, j: j.update(stage='S003'), 'host_ring_distance_not_of_the_stage'),
+    (lambda b, j: j.update(stage='S001'), 'host_ring_distance_not_of_the_stage'),
+    (lambda b, j: drop(j, 'stage'), 'host_ring_stage_unknown'),
+    (lambda b, j: j.update(stage='S2'), 'host_ring_stage_unknown'),
     (lambda b, j: j['host_slots'][1]['transit'][0].update(transit_body_edge=10119), 'host_ring_frames_closer_than_4_clocks'),
     (lambda b, j: j['host_slots'][1].update(receiver_body_capture_edge=5019), 'host_ring_frames_closer_than_4_clocks'),
 ]
@@ -113,6 +118,20 @@ def test_unknown_or_wrong_is_a_gap(n):
     assert cause in causes(b, j)
 
 
+@pytest.mark.parametrize('k', [0, 1, 119, 240])
+def test_distance_of_the_stage(k):
+    """the head die is 0, S000 is 1, S240 is 241; a wrong number alone is a gap, also with a complete way"""
+    b, j = good()
+    j.update(stage=f'S{k:03d}', host_distance=k + 1)
+    assert 'host_ring_distance_not_of_the_stage' not in causes(b, j)
+    for d in (k, k + 2):
+        j['host_distance'] = d
+        assert 'host_ring_distance_not_of_the_stage' in causes(b, j)
+    b, j = good()
+    j['stage'] = 'S003'
+    assert causes(b, j) == ['host_ring_distance_not_of_the_stage']
+
+
 def test_body_too_late():
     b, j = good()
     s = j['host_slots'][-1]
@@ -124,9 +143,9 @@ def test_body_too_late():
 def test_first_die_after_the_head_needs_no_ring_dates():
     b, j = good()
     b.pop('ring_output_dates')
-    j.update(transit_route=[], host_distance=1)
+    j.update(transit_route=[], host_distance=1, stage='S000')
     assert causes(b, j) == []
-    j['host_distance'] = 2
+    j.update(host_distance=2, stage='S001')
     assert causes(b, j) == ['host_ring_way_incomplete']
 
 
@@ -134,7 +153,7 @@ def test_second_copy_of_a_stage_is_out_of_reach():
     """same stage number and distance as its twin, but no die passes host words to it"""
     b, j = good()
     assert [g['cause'] for g in H.check(b, j, 'B')[0]] == ['host_ring_no_way_to_copy_die']
-    j.update(transit_route=[], host_distance=1)
+    j.update(transit_route=[], host_distance=1, stage='S000')
     assert [g['cause'] for g in H.check(b, j, 'B')[0]] == ['host_ring_no_way_to_copy_die'] and H.check(b, j, 'A')[0] == []
 
 
