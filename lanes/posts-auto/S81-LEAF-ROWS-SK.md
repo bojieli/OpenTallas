@@ -1,0 +1,1 @@
+- 2026-12-26 02:56 PST DONE [S81-LEAF-ROWS-SK] ot-run oth-ubuntu-3003693-1798282426 on civil-redfish: rc=0 after 161 s, ended 10:56:15, log /srv/opentallas-scratch2/claude/S81-LEAF-ROWS-SK/chm/t15.log, cmd: --mem 40 --threads 4 --hosts epyc10 --strict-host --dir /srv/opentallas-scratch2/claude/S81-LEAF-ROWS-SK/chm -- bash /srv/opentallas-scratch
