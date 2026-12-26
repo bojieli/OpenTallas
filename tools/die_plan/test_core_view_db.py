@@ -465,6 +465,34 @@ def test_the_committed_table_reads():
         assert (n, s) not in rows or rows[(n, s)]["sha256"] != s
 
 
+BFP_1125D = "117d2223099d855615c75942736a0f6ad5c66b03f93c5b48e21d7e134f7ce862"      # pin_eol_fix_views_1125d: clk[0] with M5 the core does not have
+
+
+def test_a_new_kit_with_the_1125d_view_of_cfg7_seq_bfp_stops(tmp_path, monkeypatch):
+    """the committed lists, 12-25: neither the view nor what the generator makes of it is taken, whatever is accepted; the view of 1129 becomes the proven one"""
+    n = "ot_s81_cfg7_seq_bfp.lef"
+    m = tmp_path / "macros"
+    m.mkdir()
+    (m / n).write_bytes(b"view")
+    real, now = C._sha, {}
+    monkeypatch.setattr(C, "_sha", lambda b: now.get(b, real(b)))
+    now[b"view"] = BFP_1125D
+    for acc in ("", f"{n}:{BFP_1125D}"):
+        with pytest.raises(ValueError, match="WRONG VIEW, clk"):
+            C.stage_kit(tmp_path, log=lambda *_: None, accept=acc, store=tmp_path)
+    src = tmp_path / "src.lef"
+    src.write_bytes(b"view")
+    (m / n).write_bytes(b"rewritten")
+    with pytest.raises(ValueError, match="rewritten from the WRONG VIEW 117d2223099d"):
+        C.stage_kit(tmp_path, log=lambda *_: None, accept="", store=tmp_path, sources={n: src})
+    row = C.table()[n, "6e0fd4d72f06e05aaaee6049f556db7ed80a7f899ba4d0445f062b6836806346"]
+    now[b"view"], now[b"proven"] = row["base_sha256"], row["sha256"]
+    (tmp_path / row["sha256"]).mkdir()
+    (tmp_path / row["sha256"] / n).write_bytes(b"proven")
+    (m / n).write_bytes(b"view")
+    assert [r["status"] for r in C.stage_kit(tmp_path, log=lambda *_: None, accept="", store=tmp_path)] == ["replaced"]
+
+
 def test_generation_calls_the_step_after_the_last_view_change():
     s = Path(C.__file__).with_name("gen_phys.py").read_text()
     assert s.count("core_view_db as _CVD") == 1
