@@ -356,7 +356,19 @@ def test_every_clock_pin_of_an_inner_core_is_driven(tmp_path, net, term, good):
                  S.hard_children_tcl([dict(inst="u_leaf", master="leaf", at=[1, 2], orient="R0", clock_pins=["clk_g0"])]))
     r = subprocess.run(["tclsh", str(t)], capture_output=True, text=True)
     assert (r.returncode == 0) is good, r.stdout + r.stderr
-    assert ("clock pins driven 1" in r.stdout) if good else ("nothing drives" in r.stderr and "u_leaf/clk_g0" in r.stderr)
+    assert ("clock pins driven 1" in r.stdout) if good else ("without a driver or tied to a constant" in r.stderr and "u_leaf/clk_g0" in r.stderr)
+
+
+@pytest.mark.skipif(not shutil.which("tclsh"), reason="tclsh")
+@pytest.mark.parametrize("io,good", [("OUTPUT", True), ("INPUT", False)])
+def test_only_input_clock_pins_need_a_driver(tmp_path, io, good):
+    """a clock a child sends out may stay open in the parent; the same open pin as an input stops"""
+    import subprocess
+    t = tmp_path / "t.tcl"
+    t.write_text(MOCK + f"obj it {{getNet NULL getIoType {io}}}\nobj u_leaf {{getMaster leaf getName u_leaf getBBox bb findITerm it}}\n" +
+                 S.hard_children_tcl([dict(inst="u_leaf", master="leaf", at=[1, 2], orient="R0", clock_pins=["clk_o"])]))
+    r = subprocess.run(["tclsh", str(t)], capture_output=True, text=True)
+    assert (r.returncode == 0) is good, r.stdout + r.stderr
 
 
 def test_clock_pins_of_a_view():
