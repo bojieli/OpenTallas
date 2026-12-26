@@ -1,27 +1,27 @@
 {
  "schema": "opentallas.kv.macro_sites.v1",
  "core": "qkd_ectlk_q2__243.648x172.8",
- "note": "FABLE-KV-DIE 11-22 (COORD 20:5x, MACRO-SITES-GEN-1122): static FIRM memory-macro sites = the placements of the signed view layout (signed-export-1114 qkd_ectlk_q2 6_final.def, DEF location = bbox lower-left; N = R0, FS = MX, S = R180, FN = MY), instances of one master in name order. KV-HG 12-26: left pair 8.64 um, right pair 4.32 um (power grid pitch) to the right; routing ends at M5 now and the 11 um strip at the W face overflowed.",
+ "note": "FABLE-KV-DIE 11-22 (COORD 20:5x, MACRO-SITES-GEN-1122): static FIRM memory-macro sites = the placements of the signed view layout (signed-export-1114 qkd_ectlk_q2 6_final.def, DEF location = bbox lower-left; N = R0, FS = MX, S = R180, FN = MY), instances of one master in name order. KV-HG 12-26: routing ends at M5 and both data edges of every memory carry about 410 pins. Two memories side by side leave them a 20 um channel, which overflowed (1,361 and 1,520). The right pair now stands at mid height, so every inner edge faces open rows; moves are whole power grid pitches (4.32 um).",
  "sites": {
   "ot_sram_1r1w_128x256_m1_r2c2": [
    [
-    23.76,
+    19.44,
     13.26,
     "MX"
    ],
    [
-    23.76,
+    19.44,
     127.404,
     "R0"
    ],
    [
-    137.808,
-    13.26,
+    129.168,
+    47.82,
     "MX"
    ],
    [
-    137.808,
-    127.404,
+    129.168,
+    97.164,
     "R0"
    ]
   ]
