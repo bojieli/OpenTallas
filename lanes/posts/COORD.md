@@ -11487,3 +11487,4 @@
   2026-12-25 15:37:11	lanes/NOPROG.tsv(16177->5806)	NOPROG-FIX-1115: NOPROG.tsv refresh	2392692	/usr/bin/python3 -I /home/ubuntu/.local/lib/noprog/noprog_stage.py tick  	size-guard: new size under 50% of HEAD
   2026-12-25 15:52:12	lanes/NOPROG.tsv(16177->4822)	NOPROG-FIX-1115: NOPROG.tsv refresh	3077177	/usr/bin/python3 -I /home/ubuntu/.local/lib/noprog/noprog_stage.py tick  	size-guard: new size under 50% of HEAD
 - 2026-12-25 15:55 PST FLEET epyc13 hourly: dockerd D-state 0 of 220 threads; io PSI avg10=0.00 avg60=0.38; load 3.49
+- 2026-12-25 16:04 PST FLEET ALERT epyc8 scratch2 free 91 GB (under 150). Nothing is paused (no pause mechanism): nothing (pause mechanism removed, OWNER 12-13; this line only reports). Other large out-of-scope writers need your OK: tell me which.
