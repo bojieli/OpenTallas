@@ -89437,3 +89437,15 @@ intel3: ok
 - 2026-12-26 03:43 PST DIED [SVC-RTL] ot-run otrun-ubuntu-2179968 on ubuntu: rc=78 after 0 s, ended 03:42:59, log /tmp/claude-1000/s/119614727096/scratchpad/h2/run_sx2_b6.out, cmd: --mem 40 --threads 9 --hosts epyc10 --dir /dev/shm/SVC-RTL-H2/sx2 -- bash /dev/shm/SVC-RTL-H2/sx2/bench6.sh b6 OT_SVC_SCANX_NG=2 OT_SVC_SCAN | class=NOT-RUN cause=NOT-RUN --dir /dev/shm/SVC-RTL-H2/sx2 is under /dev/shm, a RAM filesystem (its records spend memory and its di
 - 2026-12-26 03:43 PST [PLACE-S81-LEAF watch] LIVE
 - 2026-12-26 03:43 PST DIED [SVC-RTL] ot-run otrun-ubuntu-2184090 on ubuntu: rc=78 after 3 s, ended 03:43:32, log /tmp/claude-1000/s/119614727096/scratchpad/h2/run_sx2_b6.out, cmd: --mem 40 --threads 9 --hosts epyc10 --dir /srv/opentallas-scratch2/claude/SVC-RTL/h2run -- bash /dev/shm/SVC-RTL-H2/sx2/bench6.sh b6 OT_SVC_ | class=NOT-RUN cause=NOT-RUN every requested host is draining: epyc10 DRAINING (149 of 150 GB scratch free); a draining host takes 
+- 2026-12-26 03:44 PST FLEET-FIX HOST TABLE 11:44Z (from ot-run --status; read before submitting: existing lane folders only on DRAINING hosts; no kits/binds/routes on intel2 until its scratch2 > 200 GB)
+  | host | admits memory | waiters | scratch2 | new folders |
+  |---|---|---|---|---|
+  | intel2 | 418 GB | 0 | 114 GB free | new job folders REFUSED (DRAINING) |
+  | epyc7 | 166 GB | 0 | 137 GB free | new job folders REFUSED (DRAINING) |
+  | epyc8 | 339 GB | 0 | 90 GB free | new folders ok |
+  | epyc9 | 186 GB | 0 | 173 GB free | new folders ok |
+  | epyc10 | 266 GB | 0 | 146 GB free | new job folders REFUSED (DRAINING) |
+  | epyc13 | 347 GB | 0 | 378 GB free | new folders ok |
+  | epyc14 | 345 GB | 0 | 94 GB free | new folders ok |
+  | intel3 | 307 GB | 0 | 149 GB free | new job folders REFUSED (DRAINING) |
+- 2026-12-26 03:44 PST DIED [SVC-RTL] ot-run otrun-ubuntu-2188860 on ubuntu: rc=78 after 3 s, ended 03:44:08, log /tmp/claude-1000/s/119614727096/scratchpad/h2/run_sx2_b6.out, cmd: --mem 40 --threads 9 --hosts epyc10 --dir /srv/opentallas-scratch2/claude/SVC-RTL/h2run -- bash /dev/shm/SVC-RTL-H2/sx2/bench6.sh b6 OT_SVC_ | class=NOT-RUN cause=NOT-RUN every requested host is draining: epyc10 DRAINING (145 of 150 GB scratch free); a draining host takes 
