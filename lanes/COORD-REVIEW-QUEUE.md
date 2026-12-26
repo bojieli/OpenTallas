@@ -91000,3 +91000,13 @@ intel3: ok
 - 2026-12-26 09:25 PST NEEDS-ACTION [UNCOUNTED-SIGNED -> COORD + qwen_compute owner] qwen_compute/cbx_q10__cl89936551_h signed but not counted for 488.2 h: missing gate merged-GDS DRC (retired record cbx_q10__cl89936551_h: MERGED-DRC-PENDING (no full merged-layout DRC PASS yet)); table lanes/UNCOUNTED-SIGNED.md
 - 2026-12-26 09:25 PST NEEDS-ACTION [UNCOUNTED-SIGNED -> COORD + qwen_compute owner] qwen_compute/cbf_q01 signed but not counted for 481.3 h: missing gate merged-GDS DRC (retired record cbf_q01: MERGED-DRC-PENDING (no full merged-layout DRC PASS yet)); table lanes/UNCOUNTED-SIGNED.md
 - 2026-12-26 09:25 PST NEEDS-ACTION [UNCOUNTED-SIGNED -> COORD + qwen_compute owner] qwen_compute/cbn_q00__cld7bf7197 signed but not counted for 358.8 h: missing gate merged-GDS DRC (retired record cbn_q00__cld7bf7197: MERGED-DRC-PENDING (no full merged-layout DRC PASS yet)); table lanes/UNCOUNTED-SIGNED.md
+- 2026-12-26 09:25 PST FLEET disk hourly (scratch2 used%, avail): epyc8 99% 97G; epyc14 99% 73G; epyc9 98% 153G; epyc10 99% 114G; epyc7 99% 138G; intel3 96% 148G;
+# UNIT-FAIL 2026-12-26 09:25:01 (hourly; failed systemd user/system units per live host)
+intel2: count-alarm.service,count-hourly-hub.service,ff-watch.service
+epyc7: ok
+epyc8: ok
+epyc9: oth-ubuntu-806095-1798304810.scope
+epyc10: ok
+epyc13: ok
+epyc14: ok
+intel3: ok
