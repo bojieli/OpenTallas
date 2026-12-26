@@ -44,6 +44,7 @@ module ot_qkd_static_kv_timing #(
   parameter integer STATIC_REFRESH = 0 // new descriptor ABI, legacy default unchanged
 )(
   input  wire        clk, rst_n,
+  input  wire [11:0] rst_b,           // RF5: copies of rst_n, same release edge
   input  wire        desc_v, output wire desc_r,
   input  wire [18:0] desc_row, input wire [10:0] desc_n,
   input  wire        go, input wire next_posted,
@@ -136,7 +137,10 @@ module ot_qkd_static_kv_timing #(
     reg [3:0] rtw_c; reg [WTR_W-1:0] wtr_c;
     reg [31:0] wopen;                                 // banks opened by a write ACT (precharged after)
     reg c_w;                                          // the registered row command is a write ACT
-    wire wq_ne = W && wq_n != 0;
+    (* keep *) reg wq_nz;                             // RF5: == (wq_n != 0)
+    (* keep *) reg [WQW-1:0] wq_rph;                  // RF5: == wq_rp1, for h_wrdy
+    (* keep *) reg [WQW-1:0] wq_rpc;                  // RF5: == wq_rp, for h_wrdy
+    wire wq_ne = W && wq_nz;
     // the head write's bank/column are REGISTERED copies (hb_oh one-hot), kept off the queue index
     reg [4:0] hb, hc; reg [31:0] hb_oh;
     reg [31:0] hold_n, hold;                          // banks a queued write needs (never precharged;
@@ -153,18 +157,20 @@ module ot_qkd_static_kv_timing #(
         if (WQW'(hi) != wq_rp) hold_wo_head = hold_wo_head | wq_oh[hi];
       end
     end
-    always @(posedge clk or negedge rst_n) if (!rst_n) hold <= 0; else hold <= hold_n;
+    always @(posedge clk or negedge rst_b[9]) if (!rst_b[9]) hold <= 0; else hold <= hold_n;
     wire wr_ok, wr_ok0, rd_ok0;
     // RF-KV2: hold_n is the next-state OR of the queue (pop clears the head slot, push adds its bank): a register equal
     // to the OR of wq_v / wq_oh on every cycle (both reset to the empty queue).
     wire [31:0] wq_push_oh = (W && wr_v && wr_r) ? (32'b1 << wr_bank) : 32'b0;
     wire [31:0] hold_n_next = (wr_ok ? hold_wo_head : hold_all) | wq_push_oh;
-    always @(posedge clk or negedge rst_n) if (!rst_n) hold_n <= 0; else hold_n <= hold_n_next;
+    always @(posedge clk or negedge rst_b[9]) if (!rst_b[9]) hold_n <= 0; else hold_n <= hold_n_next;
     // ---- static-row queue (SROW) -------------------------------------------------------------
     localparam S = (SROW != 0);
     localparam integer SQW = (SQD > 1) ? $clog2(SQD) : 1;
     reg [4:0] sq_bank [0:SQD-1]; reg [4:0] sq_col [0:SQD-1]; reg [18:0] sq_row [0:SQD-1]; reg sq_we [0:SQD-1];
     reg [SQW:0] sq_n; reg [SQW-1:0] sq_rp;
+    (* keep *) reg sq_nz;                             // RF5: == (sq_n != 0)
+    (* keep *) reg [SQW-1:0] sq_rpc;                  // RF5: == sq_rp, for the context mux
     reg [346:0] sq_context[0:SQD-1];
     // DIE-KV-71/HHP 11-05 form B: col_context is the head entry one edge later, split across this output and the plain
     // flop stage after it (the caller's own col_context flop is gone, so the same edge as before).  Read only with a
@@ -172,12 +178,12 @@ module ot_qkd_static_kv_timing #(
     initial if(SQD!=4)$fatal(1,"context split assumes SQD==4");
     reg [346:0] ctx_lo, ctx_hi; reg ctx_sel;
     always @(posedge clk) begin
-      ctx_lo <= sq_rp[0] ? sq_context[1] : sq_context[0];
-      ctx_hi <= sq_rp[0] ? sq_context[3] : sq_context[2];
-      ctx_sel <= sq_rp[1];
+      ctx_lo <= sq_rpc[0] ? sq_context[1] : sq_context[0];
+      ctx_hi <= sq_rpc[0] ? sq_context[3] : sq_context[2];
+      ctx_sel <= sq_rpc[1];
     end
     assign col_context = ctx_sel ? ctx_hi : ctx_lo;
-    wire sq_ne = S && sq_n != 0 && boot_static_col;   // RF4: a static word waits, without a row command, until its window
+    wire sq_ne = S && sq_nz && boot_static_col;   // RF4: a static word waits, without a row command, until its window
     // the head, REGISTERED (sb_oh one-hot): bank, column, row, direction; scm: committed (its ACT issued or it hit);
     // sfl: switched to the twin once.  so_*: the newest static-opened bank and its row (cleared by its PRE).
     reg [4:0] sb, sc; reg [18:0] srw; reg swe, sfl, scm; reg [31:0] sb_oh;
@@ -245,8 +251,8 @@ module ot_qkd_static_kv_timing #(
       wire rfa_e = row_fire && c_op == REFAB;
       wire rfp_e = row_fire && c_op == REFPB && c_oh[b];
       wire rd_e  = (rd_ok && rd_oh[b]) || (AQ && wr_ok && hr && hb_oh[b]) || (s_go && !swe && sb_oh[b]);
-      always @(posedge clk or negedge rst_n)
-        if (!rst_n) begin rcd <= 0; ras <= 0; aok <= 0; rtp <= 0; aok_zr <= 1'b1; rcd_zr <= 1'b1; wrr <= 0; ras_zr <= 1'b1; rtp_zr <= 1'b1; end
+      always @(posedge clk or negedge rst_b[b / 4])
+        if (!rst_b[b / 4]) begin rcd <= 0; ras <= 0; aok <= 0; rtp <= 0; aok_zr <= 1'b1; rcd_zr <= 1'b1; wrr <= 0; ras_zr <= 1'b1; rtp_zr <= 1'b1; end
         else begin
           rcd_zr <= rcd_zn[b];
           ras_zr <= ras_zn[b];
@@ -274,8 +280,8 @@ module ot_qkd_static_kv_timing #(
         // exactly (current rcd <= threshold+1), unless ACT reloads it.
         wire rcdw_next = act_e ? (T_RCD-1 <= T_RCD-T_RCDW) :
           (rcd <= T_RCD-T_RCDW+1);
-        always @(posedge clk or negedge rst_n)
-          if (!rst_n) write_ready_bank[b] <= 1'b0;
+        always @(posedge clk or negedge rst_b[b / 4])
+          if (!rst_b[b / 4]) write_ready_bank[b] <= 1'b0;
           else write_ready_bank[b] <= open_nx[b] && !ready_stale_next[b] &&
             !ready_blk_next[b] && rcdw_next;
       end
@@ -338,8 +344,8 @@ module ot_qkd_static_kv_timing #(
     for (genvar q = 0; q < 2; q = q + 1) begin : st2
       assign m2[q*9 +: 9] = min4({s1k[4*q+3], s1k[4*q+2], s1k[4*q+1], s1k[4*q]}, 2'd0);
     end
-    always @(posedge clk or negedge rst_n)
-      if (!rst_n) begin
+    always @(posedge clk or negedge rst_b[8])
+      if (!rst_b[8]) begin
         for (integer q = 0; q < 8; q = q + 1) begin s1k[q] <= 7'd127; s1i[q] <= 0; end
         for (integer q = 0; q < 2; q = q + 1) begin s2k[q] <= 7'd127; s2i[q] <= 0; end
         bsel <= 0; keys_r <= {32{7'd127}}; bkey <= 7'd127;
@@ -512,7 +518,7 @@ module ot_qkd_static_kv_timing #(
     wire [4:0] sb_a = sq_bank[sq_rpa], sb_b = s_bank, sb_c = sb;
     wire [18:0] srw_a = sq_row[sq_rpa], srw_b = s_row, srw_c = srw;
     wire s_take_a = s_go && ((sq_n - 1'b1) != 0);
-    wire s_take_b = s_go ? ((sq_n - 1'b1) == 0) : (sq_n == 0);
+    wire s_take_b = s_go ? ((sq_n - 1'b1) == 0) : !sq_nz;
     // so_* next (the S-block update below)
     wire so_set = row_fire && c_op == ACT && c_s;
     wire so_clr = row_fire && (c_op == PREALL || (c_op == PRE && c_bank == so_b));
@@ -533,8 +539,8 @@ module ot_qkd_static_kv_timing #(
     wire rtp_b = |oh_b && (rde_b ? (T_RTP - 1 == 0) : |(oh_b & rtp_le1)) && (!W || (wre_b ? (T_WRR - 1 == 0) : |(oh_b & wrr_le1)));
     wire rtp_c = |oh_c && (rde_c ? (T_RTP - 1 == 0) : |(oh_c & rtp_le1)) && (!W || (wre_c ? (T_WRR - 1 == 0) : |(oh_c & wrr_le1)));
     `define RFKV2_SEL(fa, fb, fc) (s_take_a ? (fa) : s_take_b ? (fb) : (fc))
-    always @(posedge clk or negedge rst_n)
-      if (!rst_n) begin
+    always @(posedge clk or negedge rst_b[10])
+      if (!rst_b[10]) begin
         h_so <= 0; h_open <= 0; h_blk <= 0; h_rcd <= 0; h_rcdw <= 0; h_aok <= 0; h_ras <= 0; h_rtp <= 0; h_hold <= 0;
         h_holdn <= 0; r_rdy <= 0; h_wrdy <= 0;
       end else begin
@@ -551,8 +557,8 @@ module ot_qkd_static_kv_timing #(
         h_holdn <= `RFKV2_SEL(|(oh_a & hold_n_next), |(oh_b & hold_n_next), |(oh_c & hold_n_next));
         r_rdy  <= desc_acc ? rv_n_v[{first_sector[9:7], first_sector[1:0]}] :
                   rd_ok ? rv_n_v[{j_p1[9:7], j_p1[1:0]}] : |(rd_oh & rv_n_v);
-        h_wrdy <= W && (wr_ok ? ((wq_n != 1) ? |(wq_oh[wq_rp1] & wr_n_v) : wr_n_v[wr_bank]) :
-                                ((wq_n != 0) ? |(wq_oh[wq_rp] & wr_n_v) : wr_n_v[wr_bank]));
+        h_wrdy <= W && (wr_ok ? ((wq_n != 1) ? |(wq_oh[wq_rph] & wr_n_v) : wr_n_v[wr_bank]) :
+                                (wq_nz ? |(wq_oh[wq_rpc] & wr_n_v) : wr_n_v[wr_bank]));
       end
     `undef RFKV2_SEL
     always @* begin
@@ -584,17 +590,17 @@ module ot_qkd_static_kv_timing #(
     assign s_pending = S && sq_n != 0;
     assign phase_idle = !streaming && !wq_ne && !s_pending;
     assign busy = streaming; assign ref_fault = fault_r;
-    always @(posedge clk or negedge rst_n) begin
-      if (!rst_n) begin
+    always @(posedge clk or negedge rst_b[11]) begin
+      if (!rst_b[11]) begin
         streaming <= 0;v_consumer_order<=0;context_active<=0;context_v<=0;context_kb<=0;context_k0<=0;ordinal<=0;context_count<=0; last_q <= 0; nm1 <= 0;
         j <= 0; n <= 0; row <= 0; open <= 0; done <= 0; stale <= 0; refreshed <= 0;
         rrds_c <= 0; noact_c <= 0; ref_pend <= 0; blk <= 0; rb <= 0; fault_r <= 0;
         ref_c <= RW'(RPH + PERIOD); ref_is1 <= (RW'(RPH + PERIOD) == RW'(1)); running <= 0; phase <= 0;
         c_v <= 0; c_prio <= 0; c_op <= PRE; c_bank <= 0; c_oh <= 0; c_s <= 0; c_sp <= 0; c_srow <= 0;
-        sq_n <= 0; sq_rp <= 0; sb <= 0; sc <= 0; srw <= 0; swe <= 0; sb_oh <= 0; sfl <= 0; scm <= 0; swait <= 0; swait_ge <= 0;
+        sq_n <= 0; sq_nz <= 1'b0; sq_rp <= 0; sq_rpc <= 0; sb <= 0; sc <= 0; srw <= 0; swe <= 0; sb_oh <= 0; sfl <= 0; scm <= 0; swait <= 0; swait_ge <= 0;
         so_v <= 0; so_b <= 0; so_row <= 0;
         koh <= 8'b1; k1v <= 1'b0; rd_oh <= 32'b1; rd_bgoh <= 4'b1;
-        wq_n <= 0; wq_rp <= 0; wq_rp1 <= WQW'(1); wq_v <= '0; rtw_c <= 0; wtr_c <= 0; wopen <= 0; c_w <= 0; hb <= 0; hc <= 0; hb_oh <= 0; hr <= 0;
+        wq_n <= 0; wq_nz <= 1'b0; wq_rp <= 0; wq_rp1 <= WQW'(1); wq_rph <= WQW'(1); wq_rpc <= 0; wq_v <= '0; rtw_c <= 0; wtr_c <= 0; wopen <= 0; c_w <= 0; hb <= 0; hc <= 0; hb_oh <= 0; hr <= 0;
         pin <= 0; ep <= 0; skip <= 0; sact <= 0; hwait <= 0;
       end else begin
         if (AQ) begin if (!wq_ne || !hr || wr_ok) hwait <= 0; else if (hwait != 8'hff) hwait <= hwait + 1'b1; end
@@ -607,13 +613,14 @@ module ot_qkd_static_kv_timing #(
             if (AQ) wq_rd[WQW'(wq_rp + wq_n)] <= wr_rd;
           end
           wq_n <= wq_n + (wr_v && wr_r ? 1'b1 : 1'b0) - (wr_ok ? 1'b1 : 1'b0);
+          wq_nz <= wr_ok ? ((wr_v && wr_r) ? wq_n != 0 : wq_n != 1) : ((wr_v && wr_r) ? !(&wq_n) : wq_nz);
           begin : slotv
             reg [WQ-1:0] v; v = wq_v;
             if (wr_ok) v[wq_rp] = 1'b0;
             if (wr_v && wr_r) v[WQW'(wq_rp + wq_n)] = 1'b1;
             wq_v <= v;
           end
-          if (wr_ok) begin wq_rp <= wq_rp1; wq_rp1 <= WQW'(wq_rp1 + 1'b1); end
+          if (wr_ok) begin wq_rp <= wq_rp1; wq_rp1 <= WQW'(wq_rp1 + 1'b1); wq_rph <= WQW'(wq_rp1 + 1'b1); wq_rpc <= wq_rp1; end
           // next head: the entry after the popped one if it exists, else the entry pushed now
           begin : headn
             // identical to: rpn = wr_ok ? wq_rp + 1 : wq_rp; head = (wq_n - wr_ok != 0) ? q[rpn] : the pushed entry
@@ -656,7 +663,8 @@ module ot_qkd_static_kv_timing #(
             sq_context[SQW'(sq_rp + sq_n)]<=s_context;
           end
           sq_n <= sq_n + ((s_v && s_r) ? 1'b1 : 1'b0) - (s_go ? 1'b1 : 1'b0);
-          if (s_go) sq_rp <= SQW'(sq_rp + 1'b1);
+          sq_nz <= s_go ? ((s_v && s_r) ? sq_n != 0 : sq_n != 1) : ((s_v && s_r) ? !(&sq_n) : sq_nz);
+          if (s_go) begin sq_rp <= SQW'(sq_rp + 1'b1); sq_rpc <= SQW'(sq_rp + 1'b1); end
           rpn = s_go ? SQW'(sq_rp + 1'b1) : sq_rp;
           chg = s_go || sq_n == 0;
           if (chg) begin

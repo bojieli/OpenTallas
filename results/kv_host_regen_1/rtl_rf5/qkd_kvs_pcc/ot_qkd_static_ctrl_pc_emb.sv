@@ -17,7 +17,9 @@ module ot_qkd_static_ctrl_pc_emb #(parameter integer CORE_CLOCK=0,ENABLE=0,PC=0,
  output reg busy,fault,output wire phase_idle,output wire s_pending,
  input wire [346:0] s_context,output reg [346:0] col_context,
  input wire s_v,s_we,input wire [4:0] s_bank,s_col,input wire [18:0] s_row,
- output reg s_cr,output reg col_sr
+ output reg s_cr,output reg col_sr,
+ input wire [11:0] rst_b,                      // RF5: copies of rst_n, same release edge
+ (* keep *) output reg [9:0] col_bank_t               // RF5: two copies of col_bank, for the open row read
 );
  (* keep *) reg cmd_v_q;
  (* keep *) reg [31:0] cmd_q;
@@ -48,7 +50,7 @@ module ot_qkd_static_ctrl_pc_emb #(parameter integer CORE_CLOCK=0,ENABLE=0,PC=0,
  assign phase_idle=core_idle && count==0 && !cmd_v_q && !s_v_q;
  ot_qkd_static_kv_timing #(.CORE_CLOCK(CORE_CLOCK),.STATIC_REFRESH(STATIC_REFRESH),.CONTEXT_DESC(CONTEXT_DESC),.PROFILE(PROFILE),.SROW(1),.SQD(SQD),.S_STARVE(S_STARVE),.TWIN(TWIN),.TWIN_ROFF(TWIN_ROFF),.READY_CUT(1),.ENABLE(ENABLE),.REF_MODE(1),.PC(PC),
   .REF_PHASE((PHASE+(PC*(CORE_CLOCK ? (2*((118*1024)/(2*833))) : 118))/32)%(CORE_CLOCK ? (2*((118*1024)/(2*833))) : 118)),.WR_EN(1),.WQ(4),.PULLIN(PULLIN),.AQ_RD(0)) core(
-  .clk(clk),.rst_n(rst_n),.desc_v(live && !malformed && descriptor_head),
+  .clk(clk),.rst_n(rst_n),.rst_b(rst_b),.desc_v(live && !malformed && descriptor_head),
   .desc_r(desc_ready),.desc_row(head[18:0]),.desc_n(context_head?{2'b0,head[27:19]}:head[29:19]),.desc_first(head_first),.desc_context(context_head),.desc_vpass(head[28]),.desc_k_order_b(head[29]),.desc_k_count0(head_first[7:0]),.reserved_rd(rdslot_q),.reserved_static_col(srslot_q),.reserved_write_col(wrslot_q),.boot_static_col(bootwin_q),.schedule_fault(schedule_fault),.phase_idle(core_idle),.s_pending(core_sq),
   .go(live && head[31:30]==1),.next_posted(1'b0),
   .row_v(rv),.row_prio(),.row_gnt(1'b1),.row_op(rop),.row_bank(rb),.row_row(rr),
@@ -69,7 +71,7 @@ module ot_qkd_static_ctrl_pc_emb #(parameter integer CORE_CLOCK=0,ENABLE=0,PC=0,
    else if(push)begin head<=cmd_q;head_first<=first_q;end
   end
   // Equal output delay on every row/column preserves all JEDEC spacings.
-  row_op<=rop;row_bank<=rb;row_row<=rr;col_bank<=cb;col_col<=cc;
+  row_op<=rop;row_bank<=rb;row_row<=rr;col_bank<=cb;col_bank_t<={cb,cb};col_col<=cc;
  end
  always @(posedge clk or negedge rst_n) begin
   if(!rst_n) begin

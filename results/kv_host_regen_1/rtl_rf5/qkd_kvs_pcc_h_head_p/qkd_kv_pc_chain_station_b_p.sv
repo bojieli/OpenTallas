@@ -15,7 +15,7 @@ module qkd_kv_pc_chain_station_b_p #(
     output wire [779:0] dout,
     (* keep *) output reg[287:0] land_es,
     input wire [260:0] land_er,
-    output reg [287:0] wes,
+    output wire [287:0] wes,             // RF5: [287:1] valid with [0] only
     output wire [317:0] es_context,
     output reg es_expected_valid,
     output reg [60:0] es_expected_identity,
@@ -63,6 +63,15 @@ module qkd_kv_pc_chain_station_b_p #(
     wire [4:0] pm = (MUT == 1) ? 5'h0f : 5'h1f;
     wire h0 = c[F_V]     && ((c[F_PC0 +: 5] & pm) == (spc & pm));
     wire h1 = c[F_V + 1] && ((c[F_PC1 +: 5] & pm) == (spc & pm));
+    // RF5: writer word: both lanes on every edge; wes_l = lane 0 hit, one copy per 64 bits
+    // keep: land_es / les_q hold the same lane 0 word; merged into the port register it would feed logic from a pin register
+    reg wes_v; (* keep *) reg [30:0] wes_a; (* keep *) reg [255:0] wes_d0, wes_d1; (* keep *) reg [3:0] wes_l;
+    wire [255:0] wes_d;
+    genvar wg;
+    generate for (wg = 0; wg < 4; wg = wg + 1) begin : g_wes
+        assign wes_d[64*wg +: 64] = wes_l[wg] ? wes_d0[64*wg +: 64] : wes_d1[64*wg +: 64];
+    end endgenerate
+    assign wes = {wes_a, wes_d, wes_v};
     wire x0 = ev0 && c[F_EPC0 +: 5] == spc;
     wire x1 = ev1 && c[F_EPC1 +: 5] == spc;
     reg        hit;                       // context valid (bit 317), lagged
@@ -70,14 +79,14 @@ module qkd_kv_pc_chain_station_b_p #(
     // lag stage (CTX_LAG = 1): context / expected computed from the hop register one edge later than wes
     reg        hit_a, x_a; reg [60:0] ctx_a, eid_a; reg [28:0] ead_a; reg [4:0] epc_a; reg [1:0] est_a;
     always @(posedge ck) begin
-        if (h0 | h1) wes[287:1] <= {c[F_SV], c[F_SV], c[F_AD +: 29], h0 ? c[F_D0 +: 256] : c[F_D1 +: 256]};
+        wes_a <= {c[F_SV], c[F_SV], c[F_AD +: 29]}; wes_d0 <= c[F_D0 +: 256]; wes_d1 <= c[F_D1 +: 256]; wes_l <= {4{h0}};
         if (h0 | h1) ctx_a <= c[F_CTX +: 61];
         if (x0 | x1) begin eid_a <= c[F_EID +: 61]; ead_a <= c[F_EAD +: 29]; epc_a <= x0 ? c[F_EPC0 +: 5] : c[F_EPC1 +: 5];
                            est_a <= c[F_EST +: 2]; end
     end
     always @(posedge ck or negedge rs_q)
-        if (!rs_q) begin wes[0] <= 1'b0; hit_a <= 1'b0; x_a <= 1'b0; end
-        else begin wes[0] <= h0 | h1; hit_a <= h0 | h1; x_a <= x0 | x1; end
+        if (!rs_q) begin wes_v <= 1'b0; hit_a <= 1'b0; x_a <= 1'b0; end
+        else begin wes_v <= h0 | h1; hit_a <= h0 | h1; x_a <= x0 | x1; end
     generate
         if (MUT == 5) begin : g_nolag
             always @(*) begin hit = hit_a; ctx_id = ctx_a; es_expected_valid = x_a; es_expected_identity = eid_a;
