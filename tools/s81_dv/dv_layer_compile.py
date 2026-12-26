@@ -381,16 +381,19 @@ def host_word(typ, x):
 
 def csr_len(n):
     """0x11 calendar length d[39:32] (tb_dsdv_seq_host: x[7:0] = 8'h11, x[39:32] = nrow)"""
+    assert 0 <= n <= 0xFF, 'programme length needs more than 8 bits'
     return host_word(0, 0x11 | (n & 0xFF) << 32)
 
 
 def csr_pw(a, d28):
     """0x10 calendar PW word {a = x[102:96], d28 = x[59:32]} (tb_dsdv_seq_host push_pw)"""
+    assert 0 <= a < NOPS, f'seqhost holds {NOPS} rows, row {a} would overwrite row {a % NOPS}'
     return host_word(0, 0x10 | (d28 & 0xFFFFFFF) << 32 | (a & 0x7F) << 96)
 
 
 def csr_template(i, payload186):
     """0x13 CTL template {index = x[14:8], payload = x[16 +: 186]}"""
+    assert 0 <= i < NOPS, f'seqhost holds {NOPS} templates, template {i} would overwrite template {i % NOPS}'
     return host_word(0, 0x13 | (i & 0x7F) << 8 | (payload186 & ((1 << 186) - 1)) << 16)
 
 

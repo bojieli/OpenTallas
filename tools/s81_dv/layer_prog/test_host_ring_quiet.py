@@ -245,13 +245,16 @@ def test_pipeline_boot_reports_it(tmp_path, monkeypatch):
     """through compile_pipeline: a colliding ring word and missing dates each end in PARTIAL with the cause in the manifest"""
     import json
     import pipeline_boot as PB
-    job = dict(words=[1] * N, rows=[], commands=[], nops=8, native_mu_initialization_words=[], native_mu_initialization_indices=[],
+    seal = PB.D.csr_pw(0, 3 << 26 | 1 << 25)
+    job = dict(words=[1] * (N - 1) + [seal], rows=[], commands=[], nops=8, native_mu_initialization_words=[], native_mu_initialization_indices=[],
                KIT_issues=[1], issuer_stage=2, all_stage_ops_lowered=True, native_die_sha256='x', first_command_issue=0, end_issue=10,
                seal_phase=0, seal_word_index=N - 1, programme_payload_sha256='p', programme_id64=1, programme_tag32=1,
                native_calendar_sha256='c', sealed_programme_held=False, native_job=0, native_job_count=1, reload_direct_edges=1)
     monkeypatch.setattr(PB, 'native_job', lambda *a, **k: dict(job))
     monkeypatch.setattr(PB, 'decode_ks', lambda w: dict(user=0, token=0, position=0))
     monkeypatch.setattr(PB, 'encode_boot', lambda *a, **k: [])
+    decided, status = [], PB.pipeline_status                # the gaps the status is really decided on
+    monkeypatch.setattr(PB, 'pipeline_status', lambda gaps, missing: decided.append(list(gaps)) or status(gaps, missing))
     (tmp_path / 'ks').write_text('0\n')
     cal = dict(pipeline_graph=dict(positions=6, stages=[dict(stage='S002', position_windows=[[0, 10**6]] * 6)]),
                checker=dict(result='PASS', source_sha256='x'), mode='mtp', job_contexts=1, slots=[dict(user=0, shift=0, copy={})])
@@ -275,6 +278,7 @@ def test_pipeline_boot_reports_it(tmp_path, monkeypatch):
         change(b, j)
         PB.compile_pipeline(cal, b, tmp_path, tmp_path / name)
         m = json.loads((tmp_path / name / 'manifest.json').read_text())
+        assert json.loads(json.dumps(decided[-1])) == m['gaps'] and FIXED in {g['cause'] for g in decided[-1]}
         return m['status'], {g['cause'] for g in m['gaps'] if g['cause'].startswith('host_ring') and g['cause'] != FIXED}
     assert run(lambda b, j: None, 'ok')[1] == set()
     hit = lambda b, j: b['ring_output_dates']['adapters']['d2']['intervals'].append([20050, 20050])
@@ -285,6 +289,43 @@ def test_pipeline_boot_reports_it(tmp_path, monkeypatch):
     m = json.loads((tmp_path / 'ok' / 'manifest.json').read_text())
     assert [g for g in m['gaps'] if g['cause'] == FIXED] == [dict(cause=FIXED, dies_passed=2, job=0)]
     assert 'status_sample_before_actual_busy_clears' not in {g['cause'] for g in m['gaps']}
+    # the words really written for the die are checked for harmful repeats
+    assert 'host_words_repeated_word_without_a_rule' in {g['cause'] for g in m['gaps']}
+    job['words'] = [seal, *range(1, 2 * N - 2, 2)]
+    run(lambda b, j: None, 'one_seal')
+    assert not [g for g in json.loads((tmp_path / 'one_seal' / 'manifest.json').read_text())['gaps'] if g['cause'].startswith('host_words')]
+
+    # a second job on the same die: its load has to wait for the RESULT of the first
+    def two(**second):
+        def change(b, j):
+            def later(x):
+                if isinstance(x, dict):
+                    return {k: later(v) if 'edge' in k or k in ('host_slots', 'transit', 'ks_slots', 'deadline', 'prev_return_input_capture') else v for k, v in x.items()}
+                return [later(v) for v in x] if isinstance(x, list) else x + 40000 if type(x) is int and x >= 1000 else x
+            k = dict(copy.deepcopy(j), position_index=1, **second)
+            for name in ('host_slots', 'ks_slots', 'first_command_edge', 'hbc_book', 'host_way'):
+                if name in k:
+                    k[name] = later(k[name])
+            b['jobs'].append(k)
+        return change
+
+    def words_gaps(change, name):
+        run(change, name)
+        return {g['cause'] for g in json.loads((tmp_path / name / 'manifest.json').read_text())['gaps'] if g['cause'].startswith('host_words')}
+    job['words'] = [PB.D.csr_pw(0, 3 << 26), *[PB.D.csr_template(k, 0) for k in range(N - 2)], seal]
+    always = {'host_words_last_row_issued_before_the_result_not_shown'}
+    assert words_gaps(two(after_results=[[0, 0]]), 'two_ok') == always
+    assert words_gaps(two(after_results=[[0, 0], [5, 0]]), 'two_other') == always      # user 5 never ran on this die
+    with pytest.raises(ValueError, match='HOST_WORDS: .*load word while 1 started jobs are not over, no RESULT stated'):
+        run(two(), 'two_open')
+    with pytest.raises(ValueError, match='HOST_WORDS: .*load word while 1 started jobs are not over'):
+        run(two(after_results=[]), 'two_bad')
+    assert not (tmp_path / 'two_bad' / 'manifest.json').exists()
+    job['words'] = [seal] * N
+    with pytest.raises(ValueError, match='HOST_WORDS: .*second SEAL'):
+        run(lambda b, j: None, 'two_seals')
+    assert not (tmp_path / 'two_seals' / 'manifest.json').exists()
+    job['words'] = [1] * (N - 1) + [seal]
     order = {g['cause'] for g in m['gaps'] if g['cause'].startswith('host_order')}
     always = {'host_order_body_4_after_its_header_not_simulated_at_seqhost', 'host_order_frame_gap_after_more_than_one_hop_not_measured',
               'host_order_no_stop_of_loading_on_a_fault'}
@@ -309,3 +350,13 @@ def test_pipeline_boot_reports_it(tmp_path, monkeypatch):
 def test_return_in_the_past():
     d = lambda *x: H.return_in_the_past(dict(zip(('local_status_sample', 'local_return_send', 'local_epoch_at_config_body_capture'), x)))
     assert [d(0, 1, 1), d(1, 1, 1), d(0, 2, 1), d(0, 1), d(0, 1, None)] == [True, False, False, None, None]
+
+
+def test_results_seen_by_the_host():
+    import pipeline_boot as PB
+    def b(edge, rank=0, **k):
+        return dict(context=dict(rank=rank), load_head_edges=[edge], **k)
+    jobs = [b(10), b(20, after_results=[[0, 0]]), b(30), b(15, rank=1, after_results=[[9, 9]]), b(40, after_results=[[0, 1]])]
+    assert [PB.results_seen(jobs, j) for j in (jobs[0], jobs[2], jobs[4])] == [
+        dict(results_seen=[], results_stated=False), dict(results_seen=[(0, 0)], results_stated=False), dict(results_seen=[(0, 0), (0, 1)], results_stated=True)]
+    assert PB.results_seen(jobs, dict(context=dict(rank=0), after_results=[[5, 5]])) == dict(results_seen=[(5, 5)], results_stated=True)

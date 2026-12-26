@@ -216,6 +216,18 @@ def rx_latency(bookings, booking, mu, root):
                   field_bits=r['field_bits'], field_source=r['field_source'])] if r['fits'] is False else []), r
 
 
+def results_seen(jobs, booking):
+    """RESULTs the host has waited for before the first frame of this booking: its own after_results and those of earlier loads of the rank"""
+    head = lambda b: (b.get('load_head_edges') or [None])[0]
+    own, t = booking.get('after_results'), head(booking)
+    seen = {tuple(x) for x in own or ()}
+    if t is not None:
+        for b in jobs:
+            if b['context']['rank'] == booking['context']['rank'] and head(b) is not None and head(b) <= t:
+                seen |= {tuple(x) for x in b.get('after_results') or ()}
+    return dict(results_seen=sorted(seen), results_stated=own is not None)
+
+
 def pipeline_status(gaps, missing):
     return 'READY_FOR_RTL' if not gaps and not missing else 'PARTIAL'
 
@@ -234,6 +246,7 @@ def compile_pipeline(calendar, bookings, root, out):
     from layer_prog.reset_after_fault import check as reset_after_fault
     from layer_prog.host_ring_quiet import check as host_ring_check, return_in_the_past
     from layer_prog.host_order import check as host_order_check
+    from layer_prog.host_words import check as host_words_check
     reset_hold = reset_after_fault(bookings.get('reset_after_fault'))     # refuses a missing or short reset
     expected = {(stage, user, p, rank) for stage in stages for user in slots
                 for p in range(6) for rank in bookings['tp_ranks']}
@@ -400,7 +413,7 @@ def compile_pipeline(calendar, bookings, root, out):
         path.mkdir()
         (path/'host_boot.memh').write_text(D.memh(job['words'], 515))
         (path/'hfwd512.memh').write_text(''.join(p['payload512']+'\n' for p in packets))
-        record = dict(stage=stage, user=user, position_index=pos,
+        record = dict(stage=stage, user=user, position_index=pos, **results_seen(bookings['jobs'], booking),
             copy=slots[user]['copy'].get(stage, 'A'), context=asdict(context),
             programme={k:v for k,v in job.items() if k not in ('words',)},
             descriptor_file_sha256=sha(descriptor_path), ks53=f'{ks:014x}',
@@ -427,9 +440,19 @@ def compile_pipeline(calendar, bookings, root, out):
     physical = {}
     for item in compiled:
         rec = json.loads((out/item['dir']/'programme.json').read_text())
+        rec['sent_words'] = [int(v, 16) for v in (out/item['dir']/'host_boot.memh').read_text().split()]
         physical.setdefault((item['stage'], rec['copy'], rec['context']['rank']), []).append(rec)
     for resource, jobs in physical.items():
         jobs.sort(key=lambda x:x['seq_ks_capture'])
+        # everything this die gets from its reset on: no word that does harm the second time
+        stream=[]
+        for rec in jobs:
+            identity=rec['programme']['programme_payload_sha256']
+            started={x[2] for x in stream if type(x)is tuple and x[0]=='KS'}
+            stream+=[('RESULT',j)for j in map(tuple,rec['results_seen'])if j in started]
+            if not rec['results_stated']:stream.append(('RESULT',None))
+            stream+=[('LOAD',identity),('BODY',identity),('COMMIT',identity),*rec['sent_words'],('KS',rec['ks53'],(rec['user'],rec['position_index']))]
+        gaps.extend(dict(g,resource=resource)for g in host_words_check(stream))
         kit_set={k for rec in jobs for k in rec['programme']['KIT_issues']}
         if any(len(rec['programme']['KIT_issues'])!=1 for rec in jobs):
             gaps.append(dict(cause='native_MU_requires_one_KIT_per_start',resource=resource))
