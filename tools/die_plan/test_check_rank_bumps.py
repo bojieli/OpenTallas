@@ -1,7 +1,10 @@
 #!/usr/bin/env python3
-"""The die rank must reach coll_core from the package: as-built rule present, constant model refused in emitted RTL."""
+"""The die rank must reach coll_core from the package: row and as-built rule arrive together, constant model refused in emitted RTL."""
 import json
 import re
+import subprocess
+import sys
+import tempfile
 import unittest
 from pathlib import Path
 
@@ -23,12 +26,38 @@ def with_inputs(text):
 
 
 class RankBumps(unittest.TestCase):
-    def test_asbuilt_rule_covers_every_rank_bump(self):
+    def delta(self, outline, insts=C.RANK, asbuilt="asbuilt_pad.json"):
+        """run the delta on a small plan and a copy of a real as-built file; (exit code, plan, as-built, both unchanged)"""
+        plan = {"partition_types": {"coll_core": {"outline_um": outline, "pads": [{"name": "other"}],
+                                                  "contents": [{"inst": "u_" + r, "module": "qfd_sigbump"} for r in insts]}}}
+        with tempfile.TemporaryDirectory() as d:
+            p, a = Path(d) / "plan.json", Path(d) / "asbuilt.json"
+            p.write_text(json.dumps(plan))
+            a.write_text((QC / "plan_of_record" / asbuilt).read_text())
+            old = p.read_text(), a.read_text()
+            rc = subprocess.run([sys.executable, str(QC / "delta_rank_pads_1226.py"), str(p), str(a)], capture_output=True).returncode
+            return rc, json.loads(p.read_text()), json.loads(a.read_text()), old == (p.read_text(), a.read_text())
+
+    def test_delta_writes_row_and_rule_together(self):
         for f in ("asbuilt_pad.json", "asbuilt_pad_glue_rr.json"):
-            rules = json.loads((QC / "plan_of_record" / f).read_text())["substitute_inst"]
+            rc, plan, ab, _ = self.delta([1131.84, 1589.76], asbuilt=f)
+            self.assertEqual(rc, 0)
+            t = plan["partition_types"]["coll_core"]
+            self.assertEqual({e["module"] for e in t["contents"]}, {"qfd_sigbump_input"})
+            self.assertTrue(all(e["bump_ports"][0]["pin"] == "pad_i" for e in t["contents"]))
+            self.assertEqual(sorted(q["name"] for q in t["pads"]), sorted(["other"] + [f"bump_{r}_pad_i" for r in C.RANK]))
+            before = json.loads((QC / "plan_of_record" / f).read_text())["substitute_inst"]
             for r in C.RANK:
-                got = [x["module"] for x in rules if re.fullmatch(x["inst"], r)]
+                got = [x["module"] for x in ab["substitute_inst"] if re.fullmatch(x["inst"], r)]
                 self.assertEqual(got, ["qfd_sigbump_input"], f"{f}: {r}")
+            self.assertEqual([x for x in ab["substitute_inst"] if not re.fullmatch(x["inst"], C.RANK[0])],
+                             [x for x in before if not re.fullmatch(x["inst"], C.RANK[0])])
+
+    def test_delta_leaves_both_files_alone_when_it_refuses(self):
+        for outline, insts in (([786.24, 1589.76], C.RANK), ([1131.84, 1589.76], C.RANK[:2])):
+            rc, _, _, same = self.delta(outline, insts)
+            self.assertNotEqual(rc, 0)
+            self.assertTrue(same)
 
     def test_real_earlier_bind_is_refused(self):
         bad = C.check(OLD.read_text())

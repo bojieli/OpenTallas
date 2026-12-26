@@ -3,8 +3,8 @@
 
 check_rank_bumps.py FILE.sv [...]      exit 0 = PASS, 1 = FAIL
 Run it on the RTL of every fresh coll_core bind.  qfd_sigbump drives a constant 0; behind bump_pkg_s0, bump_pkg_s1 and
-bump_die_ps that makes every die rank 0.  The as-built rule bump_(?:pkg_s[01]|die_ps) -> qfd_sigbump_input and the
-bump_ports / pads of the plan row prevent it.
+bump_die_ps that makes every die rank 0.  delta_rank_pads_1226.py prevents it (row and as-built rule).  A coll_core that fails
+here may be built as a trial, but it must not count.
 """
 import re
 import sys
@@ -38,7 +38,7 @@ def main(argv):
     bad = check("\n".join(Path(f).read_text(errors="replace") for f in argv))
     for b in bad:
         print("RANK-BUMP", b)
-    print("RANK-BUMP", "FAIL" if bad else "PASS")
+    print("RANK-BUMP", "FAIL: die rank not driven by the package, coll_core DO_NOT_COUNT" if bad else "PASS")
     return 1 if bad else 0
 
 
