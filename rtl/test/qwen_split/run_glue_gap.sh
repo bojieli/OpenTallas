@@ -2,7 +2,7 @@
 # run_glue_gap.sh OUT     QC-REBUILD 2026-12-26: 17-bit gap of the face's token calendar (mk_glue_gap.py)
 #  1 generator chain -> OUT/old (all stages, as before), + mk_glue_gap -> OUT/new; exactly 3 files change, the core in one line (u_cal_t), layer calendar untouched
 #  2 GX 0 == the calendar before (yosys equivalence, NE 64 and 16); red control: a comparator off by one must stay unproven
-#  3 token calendar + sequencer over 3 tokens: spacing 16640 / 17405 and a gap of exactly 2 x 16384 pass at GX 3; 15210 with one filler passes on the old RTL
+#  3 token calendar + sequencer over 3 tokens: spacing 16640 / 17405 and a gap of exactly 2 x 16384 pass at GX 3, and 98305 (top gap bit); 15210 with one filler passes on the old RTL
 #  4 red controls: 17405 is refused with the switch off; cut to 14 bits, or a 17-bit image on the old RTL, must raise the calendar check
 set -eu
 OUT=$(mkdir -p "$1" && readlink -f "$1"); H=$(cd "$(dirname "$0")" && pwd); R=$(cd "$H/../../.." && pwd); P=$R/physical/die_plan/qwen_compute/plan_of_record; G=$P/rtl_repair_glue
@@ -32,7 +32,7 @@ run() { # want rtl spacing tail ext mode
  "$OUT/obj_$2/sim" +img="$n" $(cat "$n.args") > "$n.out" 2>&1 || true; e=$(grep END "$n.out" || echo "no END"); d=$(python3 -B "$H/glue_gap_images.py" cmp "$n") && ok=1 || ok=0
  echo "$e" | grep -q "starts matched 108 check faults 0 calendar fault 0 sequencer fault 0 level changes 3" || ok=0
  [ $ok = $1 ] && echo "$([ $1 = 1 ] && echo pass || echo 'red control') $2 $m ext $5 $6: $d, ${e#END }" || bad "$2 $m ext $5 $6 (want $1): $d, $e"; }
-run 1 new 16640 20924 3 none; run 1 new 17405 21971 3 none; run 1 new 32768 21971 3 none; run 1 new 15210 20924 3 none; run 1 old 15210 20924 0 fill
+run 1 new 16640 20924 3 none; run 1 new 17405 21971 3 none; run 1 new 32768 21971 3 none; run 1 new 98305 100001 3 none; run 1 new 15210 20924 3 none; run 1 old 15210 20924 0 fill
 m=$(python3 -B "$H/glue_gap_images.py" gen 17405 21971 0 none "$OUT/x" 2>&1) && bad "17405 accepted with the switch off" || echo "red control: $m"
 m=$(python3 -B "$H/glue_gap_images.py" gen 17405 21971 0 fill "$OUT/x" 2>&1) && bad "fillers accepted" || echo "red control: $m"
 run 0 old 17405 21971 0 wrap; run 0 old 17405 21971 3 none

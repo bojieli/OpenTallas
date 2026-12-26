@@ -7,12 +7,16 @@ partition's published release R[src]) to the pin; needed hold = arrival - R[cons
 --gen measurement, epyc11 RESET-HOLD-SWEEP/flush4.py 11-24 01:51: hard cores black-boxed, 1-flop ck/d/q modules and
 native muxes counted, rs reset pins resetting).
 
+A bus on a pin named rs_n / rs_s is data, not a reset, and a module without a reset pin passes old data on (12-26: QC result
+lanes were left out, need 78 instead of 139).
+
 The hold a die GETS = reset.source root counter (reset_tree.lock_stages: PLL lock or the tied reset.source.hold counter,
 host-independent) + the host boot contract (rst_n low with clocks running, --host-contract).  Release offsets shift by
 the counter uniformly, so the NEED does not change with the counter; it is compared with the provided hold.
 
-  reset_hold_check.py BINDDIR --top TOP.sv [--plan PLAN] [--host-contract N] [--enforce] [--json OUT]
-BINDDIR holds rtl/ and bind_reset.json (a bind --out dir).  Verdict PASS / SHORT; exit 1 on SHORT only with --enforce
+  reset_hold_check.py BINDDIR --top TOP.sv [--plan PLAN] [--host-contract N] [--gap-lanes GAPS.json] [--pass-clocks MODULE=N ..] [--enforce] [--json OUT]
+BINDDIR holds rtl/ and bind_reset.json (a bind --out dir).  Verdict PASS / SHORT / NOT CHECKED (a clocked module without a
+reset pin was not declared, or a gap lane was not placed); exit 1 on anything but PASS only with --enforce
 (report-only by default; COORD: failing from S81 c9)."""
 import argparse
 import collections
@@ -24,11 +28,13 @@ from pathlib import Path
 
 
 
-def measure(RTL, TOPF, RESET, H=0, GEN=True, RING=4, A_SPINE=25, SPINE_RE="", START_RE="", log=print):
+def measure(RTL, TOPF, RESET, H=0, GEN=True, RING=4, A_SPINE=25, SPINE_RE="", START_RE="", log=print, pass_clocks=None, unknown=None, gaps=None, gap_info=None):
     """-> rows [{arr, inst, type, pin, cls, rel, need_hold, why}] (flush4 --gen semantics; need_hold at hold H)."""
 
     CTRL = ('ot_dp_rrelay','ot_dp_rgate','ot_dp_rsync','ot_dp_rtail','ot_dp_landing_','ot_dp_lockq','ot_dp_reset','ot_dp_rst')
     INST = re.compile(r"(?m)^[ \t]*(?:\(\*.*?\*\)\s*)?([A-Za-z_]\w*)\s+(#\((?:[^()]|\((?:[^()]|\([^()]*\))*\))*\)\s*)?([A-Za-z_][\w$]*)\s*\(\s*\.")
+    pass_clocks={} if pass_clocks is None else pass_clocks; unknown={} if unknown is None else unknown; gap_info={} if gap_info is None else gap_info
+    WIDE = {}   # module -> names declared wider than one bit
     KW = {'module','input','output','inout','wire','reg','assign','always','if','else','begin','end','case','for','generate','genvar','initial','function','task','localparam','parameter','return'}
     IDB = re.compile(r"\b([A-Za-z_][\w$]*)\b(?:\s*\[\s*(\d+)\s*\])?")
     # delay lines whose depth is a strap: cell -> (cycles at strap 0, largest strap value).  Depth = the constant on the pin, or the
@@ -70,6 +76,8 @@ def measure(RTL, TOPF, RESET, H=0, GEN=True, RING=4, A_SPINE=25, SPINE_RE="", ST
         hend=t.index(');',m.end()); hdr=t[m.end():hend]
         inp=re.findall(r"\binput\s+wire\s*(?:\[[^\]]*\]\s*)?(\w+)",hdr); outp=re.findall(r"\boutput\s+(?:wire|reg)?\s*(?:\[[^\]]*\]\s*)?(\w+)",hdr)
         body=t[hend:]
+        WIDE[mod]={n for d,a,b,ns in re.findall(r"\b(input|output|inout|wire|reg|logic)\b(?:\s+(?:wire|reg|logic))?\s*\[\s*(\w+)\s*:\s*(\w+)\s*\]\s*(\w+(?:\s*,\s*\w+(?=\s*[,;)]))*)",t)
+                   if a!=b for n in re.findall(r"\w+",ns)}
         E=[]; cores=[]; kinds=collections.Counter()
         pos=0
         for m in INST.finditer(body):
@@ -106,8 +114,21 @@ def measure(RTL, TOPF, RESET, H=0, GEN=True, RING=4, A_SPINE=25, SPINE_RE="", ST
             for s in ids(m.group(2)): E.append((s,(m.group(1),None),0,None))
         return mod,inp,outp,E,cores,kinds
     RSK=('rs','rsi','rse','rs_n','rs_s')
+    def isrs(mod,k,x):
+        """pin k of a core is a reset by its short name (rs, rs_n ..).  A bus on such a pin is data (QC result lanes rs_n / rs_s,
+        1,028 bits: north / south), unless every net on it is itself a reset."""
+        if not (GEN and k in RSK): return False
+        names={i[0] for i in ids(x)}
+        if names and all('rst' in n.lower() or n.startswith('rr_') for n in names): return True
+        return not ('{' in x or any(b is None and n in WIDE.get(mod,()) for n,b in ids(x)))
+    # A module without any reset pin passes old data on.  Clocks through it: 0 without a clock pin, else as declared (--pass-clocks);
+    # not declared = counted as 0, listed in unknown, and the check gives no PASS.
+    def through(mt,cs):
+        if not any(k.lower().startswith(('clk','ck')) for k in cs): return 0
+        if mt in pass_clocks: return pass_clocks[mt]
+        return 0
     T={};
-    _tt=strip(open(os.path.join(RTL,TOPF)).read())
+    _tt_raw=open(os.path.join(RTL,TOPF)).read(); _tt=strip(_tt_raw)
     _used={m.group(1) for m in INST.finditer(_tt[_tt.index(');'):])}
     _mf={}
     for f in sorted(os.listdir(RTL)):
@@ -128,8 +149,8 @@ def measure(RTL, TOPF, RESET, H=0, GEN=True, RING=4, A_SPINE=25, SPINE_RE="", ST
             try: r=parse(os.path.join(RTL,f)); T[r[0]]=r
             except Exception as ex: log('PARSE_FAIL',f,repr(ex))
     # per type: longest from each input bus / from cores to each output bus and each core input
-    def rclass(cs):
-        nets=[x for k,x in cs.items() if ('rst' in k.lower() or (GEN and k in RSK)) and k not in('t_rst_n','first','first_i','frst')]
+    def rclass(cs,mod):
+        nets=[x for k,x in cs.items() if ('rst' in k.lower() or isrs(mod,k,x)) and k not in('t_rst_n','first','first_i','frst')]
         if not nets: return 'noreset'
         n=' '.join(nets)
         if SPINE_RE and re.search(SPINE_RE,n): return 'spine'
@@ -138,20 +159,36 @@ def measure(RTL, TOPF, RESET, H=0, GEN=True, RING=4, A_SPINE=25, SPINE_RE="", ST
     def dfs_type(r):
         mod,inp,outp,E,cores,kinds=r
         adj=collections.defaultdict(list); bits=collections.defaultdict(set)
-        nodes=set()
-        for s,d,w,_ in E: nodes.add(s);nodes.add(d)
+        nodes=set(); E=list(E); fresh={}
+        for mt,nm,cs in cores:
+            if rclass(cs,mod)=='noreset' and any(k.lower().startswith(('clk','ck')) for k in cs) and mt not in pass_clocks:
+                unknown.setdefault(mt,[]).append(f'{mod}.{nm}')
         core_in=[];core_out={};CLS={}
         # declared direction of leaf pins unknown: an ident driven by an E-dst or port input is an input to the core; else output
         driven={d for _,d,_,_ in E}
         drvname={d[0] for d in driven}|set(inp)
+        todo=[(mt,nm,cs) for mt,nm,cs in cores if rclass(cs,mod)=='noreset']; more=True
+        while more:                                   # until no further module is reached (they may be in series)
+            more=False
+            for c in list(todo):
+                mt,nm,cs=c
+                pins=[i for k,x in cs.items() if not k.lower().startswith(('clk','ck')) for i in ids(x)]
+                src=[i for i in pins if i[0] in drvname]; dst=[i for i in pins if i[0] not in drvname]
+                if not src or not dst: continue
+                w=through(mt,cs)
+                E+=[(i,o,w,None) for i in src for o in dst]
+                driven|=set(dst); drvname|={o[0] for o in dst}; todo.remove(c); more=True
+        for s,d,w,_ in E: nodes.add(s);nodes.add(d)
         for mt,nm,cs in cores:
-            c=rclass(cs); CLS[nm]=c
+            c=rclass(cs,mod); CLS[nm]=c
             for k,x in cs.items():
-                if 'rst' in k.lower() or k.startswith(('clk','ck')) or (GEN and k in RSK): continue
+                if 'rst' in k.lower() or k.startswith(('clk','ck')) or isrs(mod,k,x): continue
                 for i in ids(x):
                     nodes.add(i)
                     if i[0] in drvname: core_in.append((i,mt,nm,k))
-                    else: core_out[i]=c if core_out.get(i) in (None,'noreset') else core_out[i]
+                    else:
+                        core_out[i]=c if core_out.get(i) in (None,'noreset') else core_out[i]
+                        if c=='noreset': fresh[i]=max(fresh.get(i,0),through(mt,cs))   # fed straight by a core: its own clocks still count
         for n in nodes: bits[n[0]].add(n[1])
         for s,d,w,_ in E: adj[s].append((d,w))
         for nm,bs in bits.items():
@@ -216,7 +253,7 @@ def measure(RTL, TOPF, RESET, H=0, GEN=True, RING=4, A_SPINE=25, SPINE_RE="", ST
                     if D[c]>k.get(key,-1): k[key]=D[c]
             return o,k
         res['cls']=CLS
-        res['from_wf']=collect(longest({n:-H for n,c in core_out.items() if c!='spine'}))
+        res['from_wf']=collect(longest({n:fresh.get(n,0)-H for n,c in core_out.items() if c!='spine'}))
         res['from_sp']=collect(longest({n:A_SPINE for n,c in core_out.items() if c=='spine'}))
         for p in inp:
             if (not GEN and not p.startswith(('i_','ft','s_'))) or (GEN and re.match(r'(clk|fclk|arst|rst|strap|cland|start|run)',p)): continue
@@ -250,9 +287,10 @@ def measure(RTL, TOPF, RESET, H=0, GEN=True, RING=4, A_SPINE=25, SPINE_RE="", ST
             if s not in seen: out+=drivers(s,seen+(n,))
         return out
     inst_in=collections.defaultdict(list)
+    XD=place_gaps(gaps,_tt_raw,drv,snk,par,body,gap_info) if gaps is not None else {}
     for n,l in snk.items():
         for dp in drivers(n):
-            for sp in l: inst_in[sp].append(dp)
+            for sp in l: inst_in[sp].append((dp,XD.get(n,0)))
     A={}; state={}; LOOP=[]
     # arrival at an instance output bus
     rev=collections.defaultdict(list)
@@ -274,8 +312,8 @@ def measure(RTL, TOPF, RESET, H=0, GEN=True, RING=4, A_SPINE=25, SPINE_RE="", ST
         state[key]=2; A[key]=best; return best
     def in_arr(inst,p):
         best=(-10**9,('src',inst,p))
-        for d in inst_in.get((inst,p),()):
-            a=out_arr(*d)
+        for d,more in inst_in.get((inst,p),()):
+            a=out_arr(*d); a=(a[0]+more,a[1])
             if a[0]>best[0]: best=a
         return best
     RB=json.load(open(RESET))['parts']
@@ -299,6 +337,33 @@ def measure(RTL, TOPF, RESET, H=0, GEN=True, RING=4, A_SPINE=25, SPINE_RE="", ST
             rel=RP[inst]+1 if c=='wave' else None
             rows.append(dict(arr=v,inst=inst,type=mod,pin=x,cls=c,rel=rel,need_hold=(v+H-rel) if rel is not None else None,why=why))
     return rows
+
+
+def place_gaps(gaps, top_text, drv, snk, par, body, info):
+    """Extra clocks per top net from the gap station list [{part: gap__A__B.., lanes: [[NET__HOP, stations], ..]}, ..]: hop = position of the wire
+    in the lane, taken from the "// lane NET" comments of the bound top.  A lane without its wire, or whose wire touches neither side of the
+    gap part, is named in info['bad'] and not counted as placed."""
+    wires = collections.defaultdict(list)
+    for m in re.finditer(r"(?m)^\s*wire\s*(?:\[[^\]]*\])?\s*(\w+)\s*;\s*//\s*lane\s+(\S+)", top_text):
+        wires[m.group(2)].append(m.group(1))
+    xd = collections.Counter()
+    info.update(placed=0, stations=0, bad=[], in_netlist=0)
+    for g in gaps:
+        if re.search(r"\b%s\b" % re.escape(g["part"]), body):       # already an instance of this netlist: do not count twice
+            info["in_netlist"] += len(g["lanes"])
+            continue
+        ends = {i for i in par if "__" + i + "__" in "__" + g["part"].split("gap__", 1)[-1] + "__"}
+        for lane, count in g["lanes"]:
+            net, _, hop = lane.rpartition("__")
+            w = wires.get(net, [])
+            n = w[int(hop)] if hop.isdigit() and int(hop) < len(w) else None
+            if n is None or not {i for i, _k in list(drv.get(n, ())) + list(snk.get(n, ()))} & ends:
+                info["bad"].append(lane)
+                continue
+            xd[n] += int(count)
+            info["placed"] += 1
+            info["stations"] += int(count)
+    return xd
 
 
 def summary(rows, top=15):
@@ -335,6 +400,32 @@ def spine_nets(rtl_dir):
     return sorted(out)
 
 
+def parse_pass_clocks(items, error):
+    out = {}
+    for x in items:
+        m = re.fullmatch(r"(\w+)=(\d+)", x)
+        if not m:
+            error(f"--pass-clocks {x}: MODULE=N expected")
+        out[m.group(1)] = int(m.group(2))
+    return out
+
+
+def read_gaps(path):
+    return json.loads(Path(path).read_text()) if path else None
+
+
+def print_coverage(gap_file, unknown, gi):
+    """what the count left out: gap lanes (always one line) and clocked modules without a reset pin whose depth nobody declared"""
+    if not gap_file:
+        print("RESET-HOLD GAP LANES: not included (no --gap-lanes file); stations missing from this netlist are not counted")
+    else:
+        print(f"RESET-HOLD GAP LANES: {gi['placed']} lane(s) with {gi['stations']} station(s) included from {gap_file}; {gi['in_netlist']} already in the "
+              f"netlist; {len(gi['bad'])} not placed{': ' + ', '.join(gi['bad'][:6]) if gi['bad'] else ''}")
+    for m, where in sorted(unknown.items()):
+        print(f"RESET-HOLD NOT CHECKED: module {m} (x{len(where)}, e.g. {where[0]}) has a clock but no reset pin and its clocks are not known; "
+              f"read them from its RTL and give --pass-clocks {m}=N")
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("bind_dir")
@@ -347,22 +438,30 @@ def main(argv=None):
     ap.add_argument("--rows")
     ap.add_argument("--spine-re", default="")
     ap.add_argument("--start-re", default="")
+    ap.add_argument("--pass-clocks", action="append", default=[], metavar="MODULE=N",
+                    help="clocks through a module that has a clock but no reset pin (0 = wiring only); each one not declared blocks a PASS")
+    ap.add_argument("--gap-lanes", metavar="JSON", help="gap station list of the plan (gaps.json) for a bound netlist without these stations")
     a = ap.parse_args(argv)
+    pc, gaps = parse_pass_clocks(a.pass_clocks, ap.error), read_gaps(a.gap_lanes)
+    unknown, gi = {}, {}
     sys.setrecursionlimit(10 ** 7)
     bd = Path(a.bind_dir)
     spines = [] if a.spine_re else spine_nets(bd / "rtl")
     if spines:                                       # a spine counted as a plain wave gives too large a need, and nobody sees why
         print(f"RESET-HOLD WARNING: --spine-re is empty, but {len(spines)} net name(s) look like a reset spine ({', '.join(spines[:4])}); "
               'use --spine-re "ri_|die_rst"')
-    rows = measure(str(bd / "rtl"), a.top, str(bd / "bind_reset.json"), H=0, SPINE_RE=a.spine_re, START_RE=a.start_re)
+    rows = measure(str(bd / "rtl"), a.top, str(bd / "bind_reset.json"), H=0, SPINE_RE=a.spine_re, START_RE=a.start_re,
+                   pass_clocks=pc, unknown=unknown, gaps=gaps, gap_info=gi)
     s = summary(rows)
     pv = provided(a.plan, a.host_contract)
     if a.counter is not None:
         pv = dict(counter=a.counter, host_contract=a.host_contract, total=a.counter + a.host_contract)
     sh = short_at(rows, pv["total"])
-    verdict = "PASS" if sh["pins"] == 0 else "SHORT"
+    verdict = "SHORT" if sh["pins"] else "NOT CHECKED" if unknown or gi.get("bad") else "PASS"
+    print_coverage(a.gap_lanes, unknown, gi)
     out = dict(verdict=verdict, need=s["need"], provided=pv, short=sh, pins=s["pins"], parts=s["parts"], worst=s["worst"],
-               enforce=a.enforce, bind_dir=str(bd), spine_nets_unnamed=len(spines))
+               enforce=a.enforce, unknown_modules=unknown, pass_clocks=pc,
+               gap_lanes=dict(file=a.gap_lanes, **gi) if a.gap_lanes else None, bind_dir=str(bd), spine_nets_unnamed=len(spines))
     print(f"RESET-HOLD {verdict}: need {s['need']} clk, provided {pv['total']} (counter {pv['counter']} + host "
           f"{pv['host_contract']}); short {sh['pins']} pins / {sh['parts']} parts / {len(sh['types'])} types; "
           f"{s['pins']} wavefront core reset pins in {s['parts']} parts")

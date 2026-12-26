@@ -140,6 +140,9 @@ The checks are listed in the `check.py` docstring:
 - leaf bindings;
 - `leaf_output_via[]` {leaf, pin, via, in, out} on a partition type (opt-in, `leaf_output_via.py`): output bit `pin` of `leaf` enters `via`.`in`, and all
   readers get `via`.`out` instead (a status bit crossing clocks in the block that owns both); `bind_verify` then demands exactly that source.
+- `leaf_input_copies[]` {leaf, pin, in, copies} on a partition type (opt-in, `leaf_input_copies.py`): input bit `pin` of `leaf` drives many loads; the added port
+  `in` gets `copies` kept copies of its in-boundary register (same d bit, same clock, 0 added cycles); `bind_verify` demands the source and stages of `pin` at each.
+  Seat a copy in `relay_sites` by its instance name `u_lic<i>_<k>`: `.r[0][0]` fails the kit check, `.q` passes it but matches no flop at placement (the kept flop is `.r[0]`).
 - `leaf_reset_from[]` {load, pin, source, port} on a partition type (opt-in, `leaf_reset_from.py`): the reset pin of leaf `load` is driven by the output `port` of
   leaf `source` in the same partition instead of the partition reset; `bind_verify` then demands exactly that source.
 - hard cores (COORD 10-23 CORE-KS): a type over 400k cells needs `hard_cores[]`; core pins on the plan tracks after

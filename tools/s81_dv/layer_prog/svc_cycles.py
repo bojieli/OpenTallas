@@ -24,12 +24,17 @@ It refuses (ValueError) when
   * the GO reaches the two halves at different cycles (e_minus_w), which no bench has covered;
   * a slice's own stretches do not add up to its P.V return (dn + start + in + pv + rt);
   * the job is not the H8 programme with the SO gather, the only one simulated on placed lanes.
+check_seams() and check_p_path() compare the arrival check and the table with the bind itself: a slice whose halves sit in two tiles has
+registers between them (seams), and a programme without their dates gives wrong words in all 16 slices without a fault
+(RTL bench with the eight split slices, 12-26).
 """
 import gzip
 import hashlib
 import json
+import sys
 from pathlib import Path
 
+ROOT = Path(__file__).resolve().parents[3]
 SCHEMA = 'opentallas.s81.svc_cycles.v3'
 HALVES = ('W', 'E')
 ENTRY_HALF = {'u_rsv_05': 'W', 'u_rsv_11': 'E'}
@@ -165,6 +170,70 @@ def level(res, provisional=False):
     paths = {s: dict(paths[s], pv=paths[s]['pv'] + pad[s]) for s in SIDS}
     return dict(start_offsets=start, pv_pad=pad, pv_lat_add=lat, pv_drift={s: lat[sid_half(s)] for s in SIDS}, so_paths=paths,
                 e_minus_w=0, torn=torn, provisional=bool(torn))
+
+
+def _arrival_check():
+    p = str(ROOT / 'tools/die_plan')
+    if p not in sys.path:
+        sys.path.insert(0, p)
+    import svc_arrival_check
+    return svc_arrival_check
+
+
+def bind_seams(bind_dir):
+    """{slice: (in, out)}: the register stages between the two halves of each split slice, from the bind's own bus_groups.json, counted
+    like the arrival check counts them (a torn seam: the majority of its bits)"""
+    A, f = _arrival_check(), Path(bind_dir) / 'bus_groups.json'
+    try:
+        bg = json.loads(f.read_text())
+    except OSError as e:
+        raise ValueError(f'svc seams: {f} not readable ({type(e).__name__}): the registers between the halves of a slice are unknown') from None
+    seams, out = A.read_lanes(bg, {})[1], {}
+    for s in SIDS:
+        ways = [seams.get((int(s), w)) for w in ('in', 'out')]
+        split = len({p for p in A.parts_of(bg, f'u_rsv_{s}') if p.startswith('svc_')}) > 1
+        if any(ways) or split:
+            if not all(ways):
+                raise ValueError(f'svc seams: slice {s} sits in two tiles, but its seam is not complete in {f}')
+            out[s] = tuple(max(w, key=w.get)[1] for w in ways)
+    return out
+
+
+def check_seams(seams, res):
+    """the arrival check has to count exactly the seams of the bind: a record from before the seams, or of another bind, stops"""
+    bad = []
+    for s in SIDS:
+        r = (res.get('slices') or {}).get(s) or {}
+        have, want = (r.get('seam_in'), r.get('seam_out')), seams.get(s, (0, 0))
+        if have != want:
+            bad.append(f'slice {s}: arrival check in/out {have[0]}/{have[1]}, bind {want[0]}/{want[1]}')
+    if bad:
+        raise ValueError('svc seams: the dates do not contain the registers between the slice halves (wrong words, no fault in hardware): ' + '; '.join(bad))
+
+
+def p_path_need(res):
+    """(PIO, P_ARR) this bind needs at least, in added cycles: the last complete score is in the P store before the P beat reads it, and the
+    last P word has landed before a slice reads it (and passes the return tree inside the P window)"""
+    A, rtl = _arrival_check(), ROOT / 'rtl/dsrom_sys/s81_dv/svc_rs'
+    roles = dict(rs=A.rom_words((rtl / 'dsdv_svc_rs_roles.svh').read_text(), 'rs_role', 22),
+                 sx=A.rom_words((rtl / 'dsdv_svc_sx_roles_h8.svh').read_text(), 'sx_role', 44))
+    cut, sin, sout = ({int(s): r[k] for s, r in res['slices'].items()} for k in ('cut_d', 'seam_in', 'seam_out'))
+    start, lanes = {int(s): v for s, v in res['start_offsets'].items()}, res['lanes']
+    pr = lambda *hops: sum(lanes[f'pr_{a:02d}_{b:02d}'] for a, b in hops)  # noqa: E731
+    zero = dict.fromkeys(range(16), 0)
+    m, m0 = A.Model(roles, lambda k, a, b: lanes[f'{k}_{a:02d}_{b:02d}'], cut, sin, sout, 0, start), A.Model(roles, lambda *_: 0, zero, zero, zero)
+    leaf = {s: m.leaf(s)[0] - m0.leaf(s)[0] for s in range(16)}
+    root = m.operand(9, roles['sx'][9] & 7)[0] - m0.operand(9, roles['sx'][9] & 7)[0]
+    at = {9: root, 11: root + pr((9, 11)), 7: root + pr((9, 7)), 5: root + pr((9, 7), (7, 5))}
+    return (max(m.tap(s) - m0.tap(s) - leaf[s] for s in range(16)),
+            max([at[5 if s < 8 else 11] - start[s] for s in range(16)] + [t - leaf[n] for n, t in at.items()]))
+
+
+def check_p_path(adds, res):
+    """PIO and P_ARR are written into the table by hand"""
+    bad = [f'{k} {adds[k]}, the lanes need {n}' for k, n in zip(('PIO', 'P_ARR'), p_path_need(res)) if adds[k] < n]
+    if bad:
+        raise ValueError('svc cycles table: the P path is dated too early for this bind: ' + '; '.join(bad))
 
 
 def bind_table(res, plan_sha256):

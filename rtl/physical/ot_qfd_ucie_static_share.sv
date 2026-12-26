@@ -8,6 +8,9 @@
 // gearbox, whose RX frame is 597 b: the 446 upper bits do not exist, so they are no port (as built they were a literal 0).
 module qfd_ucie_static_share #(parameter integer RXW = 1043)(
  input wire clk,rst_n,input wire[1:0]tx_slot,tx_valid,
+`ifdef OT_UCIE_TIMING
+ input wire[18:0]tx_sel_r,   // kept copies of tx_slot[1], same edge (plan key leaf_input_copies): copy k selects bits 32k +: 32
+`endif
  input wire[596:0]p_frame,input wire[564:0]r_frame,
  input wire[1:0]rx_slot,input wire phy_rx_valid,input wire[RXW-1:0]phy_rx,
  output wire phy_tx_valid,output wire[1042:0]phy_tx,
@@ -18,7 +21,14 @@ module qfd_ucie_static_share #(parameter integer RXW = 1043)(
 `else
  wire select_r=tx_slot[1];
 `endif
+`ifdef OT_UCIE_TIMING
+ // OT_UCIE_TIMING (12-26, off by default): one register drove 597 multiplexer bits over 750 um (-272 ps in the placed block)
+ wire[607:0]tx_r={43'b0,r_frame},tx_p={11'b0,p_frame};wire[607:0]tx_m;
+ for(genvar k=0;k<19;k=k+1)begin:g_sel assign tx_m[32*k+:32]=tx_sel_r[k]?tx_r[32*k+:32]:tx_p[32*k+:32];end
+ assign phy_tx={446'b0,tx_m[596:0]};
+`else
  assign phy_tx=select_r?{478'b0,r_frame}:{446'b0,p_frame};
+`endif
 `ifdef OT_UCIE_SHARE_MUT_RX_TYPE
  assign rx_frames={phy_rx[596:32],phy_rx[596:0]};
 `else
@@ -30,8 +40,22 @@ module qfd_ucie_static_share #(parameter integer RXW = 1043)(
  if(RXW>597)begin:g_rx_hi assign rx_hi_r=|phy_rx[RXW-1:565];assign rx_hi_p=|phy_rx[RXW-1:597];end
  else begin:g_rx_597 assign rx_hi_r=|phy_rx[596:565];assign rx_hi_p=1'b0;end
  initial if(RXW!=1043 && RXW!=597)$error("qfd_ucie_static_share RXW must be 1043 or 597");
+`ifdef OT_UCIE_TIMING
+ // the same checks one edge later from registers beside the logic (sticky), and every select copy against the slot bit
+ reg f_slot,f_rx,ck_v;reg[18:0]sel_q;reg slot_q;
+ always @(posedge clk)begin sel_q<=tx_sel_r;slot_q<=tx_slot[1];end
+ always @(posedge clk or negedge rst_n)
+ if(!rst_n)begin f_slot<=0;f_rx<=0;ck_v<=0;fault<=0;end
+ else begin
+  ck_v<=1;
+  f_slot<=(tx_slot==2'b11)||(rx_slot==2'b11)||(tx_valid!==tx_slot);
+  f_rx<=(phy_rx_valid!==(|rx_slot))||(phy_rx_valid && ((rx_slot[1] && rx_hi_r)||(!rx_slot[1] && rx_hi_p)));
+  if(f_slot||f_rx||(ck_v && sel_q!={19{slot_q}}))fault<=1;
+ end
+`else
  always @(posedge clk or negedge rst_n)
  if(!rst_n)fault<=0;else if((tx_slot==2'b11)||(rx_slot==2'b11)||
  (tx_valid!==tx_slot)||(phy_rx_valid!==( |rx_slot))||
  (phy_rx_valid && ((rx_slot[1] && rx_hi_r)||(!rx_slot[1] && rx_hi_p))))fault<=1;
+`endif
 endmodule

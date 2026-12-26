@@ -147,6 +147,66 @@ def test_die_without_legs_is_not_checked():
     assert not c.leg_rows and "street_legs" not in c.manifest()
 
 
+def long_street(k=36, stations=41, start=None):
+    """the street with `stations` data stations and, opt-in, only `start` start relays; k = the ring's own K without the street"""
+    p, t = street()
+    f = p["partition_types"]["S"]["ft_slots"][0]
+    f.update(stations=stations, regs_um=[[round(1 + 8 * i / (stations - 1), 3), 5] for i in range(stations)])
+    if start is not None:
+        f["start_stations"] = start
+    t["count_aligned"]["ports"]["P_sr"]["start_stages"] = stations if start is None else start
+    t["count_aligned"]["ports"]["P"]["K"] = k
+    return p, t
+
+
+def test_start_stations_moves_start_and_strap_only():
+    """START-STATIONS: n relays and K + n, at places of the data stations (first and last included)"""
+    p, t = long_street(start=8)
+    c, rtl, top = bound(p, t)
+    s, sites = rtl["S"], p["partition_types"]["S"]["ft_slots"][0]["regs_um"]
+    assert len(re.findall(r"ot_dp_landing_relay u_cland_leg_ft0_", s)) == 8 and "assign cland_fstart_out_ft0_o = cland_leg_ft0[8];" in s
+    assert (strap_k(top) - 36 - 8) % 64 == 0
+    xy = [r["xy_um"] for r in c.leg_sites["S"]]
+    assert len(xy) == 8 and all(q in sites for q in xy) and xy == sorted(xy) and (xy[0], xy[-1]) == (sites[0], sites[-1])
+
+
+def test_start_stations_equal_to_stations_changes_nothing():
+    (_, r0, t0), (_, r1, t1) = bound(*long_street()), bound(*long_street(start=41))
+    assert r0 == r1 and t0 == t1
+
+
+@pytest.mark.parametrize("start, table, text", [
+    (0, 0, "must be 1..41"), (42, 42, "must be 1..41"), (8, 41, "start_stages 41 != 8 start_stations"), (None, 8, r"start_stages 8 != 41 station\(s\)")])
+def test_wrong_start_stations_stop(start, table, text):
+    p, t = long_street(start=start)
+    t["count_aligned"]["ports"]["P_sr"]["start_stages"] = table
+    with pytest.raises((LandingError, CAB.BindError), match=text):
+        Landings(p, t)
+
+
+def test_ring_k_limit_is_the_timeout_of_the_rtl():
+    """read from the RTL text, so a changed ARM or TIMEOUT default turns this red"""
+    from pathlib import Path
+    src = (Path(CAB.__file__).resolve().parents[2] / "rtl/common/ot_dp_clk_landing_ca.sv").read_text()
+    cas = src.split("module ot_dp_clk_landing_cas #(")[1].split("endmodule")[0]
+    arm = re.search(r"parameter integer ARM\s*=\s*([^,]+),", cas)[1].replace("DEPTH", "D")
+    tmo = re.search(r"parameter integer TIMEOUT\s*=\s*([^\n]+?),\n", cas)[1].replace("$clog2(DEPTH)", "L").replace("DEPTH", "D")
+    for d, want in ((4, 77), (8, 149)):
+        env = dict(D=d, L=d.bit_length() - 1)
+        env["ARM"] = eval(arm, {}, env)
+        assert eval(tmo, {}, env) - env["ARM"] - 2 == want == CAB.ring_k_limit(d)
+
+
+def test_ring_above_the_ready_timeout_stops_the_bind():
+    """RING-K-LIMIT: 36 + 41 = 77 binds, 37 + 41 = 78 stops (not taken modulo 64); with 8 start stations up to 69 bind"""
+    Landings(*long_street(36))
+    with pytest.raises((LandingError, CAB.BindError), match=r"P -> b.y: K 78 > 77 \(depth 4\)"):
+        Landings(*long_street(37))
+    Landings(*long_street(69, start=8))
+    with pytest.raises((LandingError, CAB.BindError), match="K 78 > 77"):
+        Landings(*long_street(70, start=8))
+
+
 def leg(t):
     return t["count_aligned"]["ports"]["P_sr"]
 

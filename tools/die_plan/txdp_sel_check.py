@@ -5,7 +5,7 @@ pair image.  A hard stop of the bind (exit 1), for the constant form and for the
   txdp_sel_check.py --image d2d_cal_image_qc_pair.svh --qc PART.sv[:STRAPS.json[:INSTANCE]] --kv PART.sv[:STRAPS.json[:INSTANCE]]
 
 PART.sv      the bound partition that instantiates the die's link master (qfd_d2d_static* / qkd_d2d_static*)
-STRAPS.json  bind_parent_id_straps.json of that bind: instances.<INSTANCE>.strap_<leaf>__txdp_sel = {width 32, value}; needed when
+STRAPS.json  bind_parent_id_straps.json of that bind: instances.<INSTANCE>.strap_<leaf>_txdp_sel = {width 32, value}; needed when
              the master is built with TXDP_MAX > 0 (INSTANCE may be left out if only one instance has the strap)
 --one-side   only one die is bound yet: the other is reported NOT CHECKED (exit 0 only with this option)
 
@@ -15,7 +15,7 @@ A KV master built with NTX 3 has no port 3: that byte is not compared."""
 import argparse, json, re, sys
 from pathlib import Path
 
-STRAP = re.compile(r"strap_(\w+__)?txdp_sel")    # the partition port bind.py makes: strap_<leaf>__txdp_sel
+STRAP = re.compile(r"strap_(\w+_)?txdp_sel")     # the partition port bind.py makes: strap_<leaf>_txdp_sel
 
 
 class Bad(Exception):
@@ -59,8 +59,9 @@ def master(path, die):
     while d:
         d += {"(": 1, ")": -1}.get(t[k], 0); k += 1
     sel = re.search(r"\.txdp_sel\s*\(\s*([^()]*?)\s*\)", t[j:k])
+    # the select net: the whole strap port; any other slice keeps its name and is refused
     return dict(module=hit[0][1], txdp=num(par["TXDP"]) if "TXDP" in par else 0, max=num(par.get("TXDP_MAX", "0")),
-                sel=sel[1] if sel else None, ntx=num(par.get("NTX", "4")))
+                sel=re.sub(r"\s*\[31:0\]$", "", sel[1]) if sel else None, ntx=num(par.get("NTX", "4")))
 
 
 def tie(path, inst, net):

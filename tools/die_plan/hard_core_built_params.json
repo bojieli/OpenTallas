@@ -1081,6 +1081,18 @@
    ],
    "params": {},
    "source": "SIGNED x3 dsfd_node_NNfd core (no VERILOG_TOP_PARAMS, non-parameterized top), epyc13:/srv/opentallas-scratch2/claude/S81-NNCORE/x3/kit/config.mk and signoff/signoff.json; core 4bcf0ec3316b, record b29e33502377"
+  },
+  {
+   "module": "ot_s81_kp4_dchn",
+   "die": "s81",
+   "records": [
+    "3afdd80f74adcaa464c8a2b848c81c49f1cb1e58812e61c19644945c2ca5e4e6"
+   ],
+   "params": {
+    "MUT": 0,
+    "ROOT_COUNT_SPLIT": 2
+   },
+   "source": "read from the netlist of the counted database: netlist (sha256 c5de69238d58) equals rtl/dsrom_sys/s81_link/ot_s81_kp4_dchn.sv c32c266c0c29 with these values, all 3067 registers and every output (yosys-abc); one changed gate is found. hub coord/lanes/evidence/DRC-FIX/s81-params-1225/cycles_1226/dchn-3afdd80f-rcs2-run.log a0aca42f5b1a. Value 0 gives the same function at the pins (prf-dchn-run.log 111472120e55). Only this database: HEAD counts another one (551189309373) under the same module name"
   }
  ]
 }

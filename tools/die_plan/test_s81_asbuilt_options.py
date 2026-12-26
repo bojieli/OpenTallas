@@ -1,6 +1,6 @@
 """The S81 slice sources carry the options of the as-built tree (the copy the routed units were built from), all off by default.
 
-fixtures/s81_asbuilt_options/asbuilt/ = the files of that tree; before/ = the files of main before the options came in (379f2224569b).
+fixtures/s81_asbuilt_options/asbuilt/ = the files of that tree; t29/ = the files of the T29 release tree (12-25); before/ = the files of main before the options came in (379f2224569b).
 Both sides are elaborated with yosys and compared register by register (rtl_cone_eq.py):
   as-built file, as-built options  ==  file of this tree, same options + the switches below
   main before, any options         ==  file of this tree, no new switch
@@ -29,6 +29,7 @@ P = "physical/die_plan/s81/bind/source_modules/portfix178/"
 VP, VN, VE = S + "slice/ot_s81sl_vp.sv", S + "slice/ot_s81sl_vn.sv", S + "eng/ot_s81sl_ve.sv"
 SL, PF, W3 = S + "slice/ot_s81sl_slice.sv", P + "ot_s81sl_slice.sv", S + "slice/cap_end/ot_s81sl_slice_w3.sv"
 LEP = P + "ot_s81sl_slice_lep.sv"
+DL = "rtl/hdc/ot_hdc_delay.sv"          # the delay line of the KV bank: the same file on both sides
 KIT = ["SYNTHESIS", "OT_S81SL_VP_SRAMREG", "OT_S81SL_VP_CFX", "OT_S81SL_VP_XSWPRE", "OT_S81SL_VP_XRB", "OT_S81SL_KV_TRANSPORT"]   # leaf kits
 WR, CR = "OT_S81SL_VP_WRITEPORT", "OT_S81SL_CRR"
 # parameters of ot_s81sl_kv_leaf the as-built slice does not write out, at the defaults that module declares
@@ -38,7 +39,7 @@ KV = {"KV_XD": 0, "KV_KST": 0, "KV_XMRG": 0, "KV_YBASE": 0, "KV_XST": 0, "KV_CPQ
 def netlist(tmp, tag, tree, files, top, defs=(), par=()):
     src = []
     for i, f in enumerate(files):
-        if tree == "new":
+        if tree == "new" or f == DL:
             src.append(ROOT / f)
         else:
             p = tmp / f"{tag}_{i}_{Path(f).name}"
@@ -131,16 +132,79 @@ def test_defaults_give_the_netlist_of_main_before(tmp_path, n):
     assert equal(netlist(tmp_path, "a", "before", f, top, d, par), netlist(tmp_path, "b", "new", f, top, d, par))
 
 
+# The T29 release: its tree with t29.asbuilt.v3.json == this tree with t29.asbuilt.v3_main.json (= v3 + the write port switch), with the
+# parameters of its die netlist: XR = 1 on every leaf, station depths of slice 0.  kv = leaf, bank and pool of the tree together.
+AB = ROOT / "physical/die_plan/s81/bind/asbuilt"
+V3, V3M = (json.loads((AB / f"t29.asbuilt.{v}.json").read_text()) for v in ("v3", "v3_main"))
+KVF = [S + "slice/" + f for f in ("ot_s81sl_kv_leaf.sv", "ot_s81sl_kv_bank.sv", "pool_safe_alternate.sv")]
+DIE = [("LF_VP_XR", "5'b11111"), ("LF_CS_HI_D", "20'h21122"), ("LF_CS_HO_D", "20'h21122"), ("LF_CS_H_G", "20'h44444"), ("LF_CS_VNI_D", "20'h01011")]
+VPX = [("XR", 1), ("CFR", 1), ("CS_HI_D", 2), ("CS_HO_D", 2)]
+T29 = {   # files, top, parameters, result of this tree with v3 alone (or the extra switch that must make a difference)
+    "vp": ([VP], "ot_s81sl_vp", VPX, "stops"),
+    "vp_hqx": ([VP], "ot_s81sl_vp", VPX + [("HQX", 1)], "stops"),
+    "vp_xr0": ([VP], "ot_s81sl_vp", [("XR", 0), ("CFR", 1)], "different"),
+    "leaf": ([PF] + LEAF, "ot_s81sl_leaf", [("VP_XR", 1)], "stops"),
+    "slice": ([PF] + LEAF, "ot_s81sl_slice", DIE, "stops"),
+    "slice_w3": ([W3, PF] + LEAF, "ot_s81sl_slice_w3", DIE, "stops"),
+    "kv_bank": ([*KVF[1:2], DL], "ot_s81sl_kv_bank", [], "OT_S81_KV_GAIN_TREE"),   # red control: another form of the bank
+    "kv_leaf": ([*KVF, DL], "ot_s81sl_kv_leaf", [], None),
+}
+
+
+def test_v3_main_is_v3_and_the_write_port():
+    assert hashlib.sha256((AB / "t29.asbuilt.v3.json").read_bytes()).hexdigest().startswith("5c9fcc34161b")
+    assert V3M["defines"] == V3["defines"] + [WR] and WR not in V3["defines"]
+    assert {k: v for k, v in V3M.items() if k not in ("defines", "note")} == {k: v for k, v in V3.items() if k not in ("defines", "note")}
+
+
+@needs_yosys
+@pytest.mark.parametrize("n", T29)
+def test_v3_main_gives_the_circuit_of_the_t29_tree(tmp_path, n):
+    f, top, par, red = T29[n]
+    a = netlist(tmp_path, "a", "t29", f, top, ["SYNTHESIS", *V3["defines"]], par)
+    assert equal(a, netlist(tmp_path, "b", "new", f, top, ["SYNTHESIS", *V3M["defines"]], par))
+    if red == "stops":
+        with pytest.raises(AssertionError, match="XR needs WRP"):
+            netlist(tmp_path, "r", "new", f, top, ["SYNTHESIS", *V3["defines"]], par)
+    elif red == "different":
+        assert not equal(a, netlist(tmp_path, "r", "new", f, top, ["SYNTHESIS", *V3["defines"]], par))
+    elif red:
+        assert not equal(a, netlist(tmp_path, "r", "new", f, top, ["SYNTHESIS", *V3M["defines"], red], par))
+
+
 WRAPPERS = dict(l.split() for l in (FX / "wrappers_before.sha256").read_text().splitlines())
 
 
+def without(t, macro):
+    """The text a tool reads when macro is not defined; every other conditional stays as it is written."""
+    out, st = [], []
+    for l in t.splitlines(True):
+        w = l.split()[:2]
+        if w[:1] in (["`ifdef"], ["`ifndef"]):
+            st.append([w[1] == macro, w[0] == "`ifndef"])
+            if st[-1][0]:
+                continue
+        elif w[:1] == ["`else"] and st[-1][0]:
+            st[-1][1] = not st[-1][1]
+            continue
+        elif w[:1] == ["`endif"] and st.pop()[0]:
+            continue
+        if all(keep for mine, keep in st if mine):
+            out.append(l)
+    assert not st
+    return "".join(out)
+
+
 def test_wrappers_only_gained_the_forward():
-    """The slice wrappers = main before + LF_VP_XR (default 0) handed to the leaves: taking the name out gives the old file."""
+    """The slice wrappers = main before + LF_VP_XR (default 0) handed to the leaves: taking the name out gives the old file.
+    Options added later, off by default, are taken out first: OT_S81SL_RBWAIT, OT_S81_COLL_RBL1, HBC_ID_RECORD."""
     assert len(WRAPPERS) == 24
     for f, sha in WRAPPERS.items():
         t = (ROOT / f).read_text()
         assert t.count("parameter [4:0] LF_VP_XR = 5'd0, ") >= 1 and "LF_VP_XR = 5'b" not in t, f
-        o = re.sub(r"parameter \[4:0\] LF_VP_XR = 5'd0, |\.LF_VP_XR\(LF_VP_XR\), |\.VP_XR\(LF_VP_XR\[\w+\]\), ", "", t)
+        o = without(without(t, "OT_S81SL_RBWAIT"), "OT_S81_COLL_RBL1").replace("#(.CORE_CRED(12)\n        ) u_ln", "#(.CORE_CRED(12)) u_ln")
+        o = re.sub(r"    parameter integer HBC_ID_RECORD=0,[^\n]*\n|\.ID_RECORD\(HBC_ID_RECORD\),", "", o)
+        o = re.sub(r"parameter \[4:0\] LF_VP_XR = 5'd0, |\.LF_VP_XR\(LF_VP_XR\), |\.VP_XR\(LF_VP_XR\[\w+\]\), ", "", o)
         assert "VP_XR" not in o and hashlib.sha256(o.encode()).hexdigest() == sha, f
 
 

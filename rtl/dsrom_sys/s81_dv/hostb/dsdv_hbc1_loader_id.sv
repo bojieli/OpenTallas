@@ -24,15 +24,23 @@
 //     Once HBE headers have passed, a loose frame is fault 7.
 //  boot_err reaches the die fault only after REPORT_WAIT clocks, so that a set sent again in time leaves no trace.
 //
+//  8. HOP_ALL 1 (T30 form, default 0 = unchanged): EVERY host frame carries distance and copy bit, job words a running number:
+//       LOAD, COMMIT        distance [297:290]  copy [298]
+//       HBE op 0..3         distance [412:405]  copy [413]   op 0 also: number [417:414] (0 for the first word after a COMMIT, +1 per word)
+//     The copy bit is part of the die's identity (set by the first record set) and is compared in every die, so a word for copy B never
+//     starts anything in its copy A twin and the other way round.  A frame is taken only at distance 1 and sent on only above 1, so every
+//     frame ends after at most 255 dies.  A RETURN frame starts at 255; one that comes back to its own die is not sent on.
+//     A job word with the number of the last one is dropped with its body (dup_seen); any other wrong number is fault 7.
+//
 // A body frame has no marker, so the frame after a LOAD header or an HBE op-0 header is that header's body.
 // fault (sticky, only once the identity is set): 0 malformed LOAD  4 COMMIT without LOAD between jobs
 //  6 LOAD of other content while a job runs or before the old context has ended  7 loose frame between jobs or wrong distance
-module dsdv_hbc1_loader_id #(parameter integer BODY_WIN=4000, COMMIT_WIN=4000, COMMIT_DELTA=6, VARIABLE_WORDS=1, REPORT_WAIT=8191)(
+module dsdv_hbc1_loader_id #(parameter integer BODY_WIN=4000, COMMIT_WIN=4000, COMMIT_DELTA=6, VARIABLE_WORDS=1, REPORT_WAIT=8191, HOP_ALL=0)(
  input wire ck,rst_n,input wire[1103:0]ring_i,input wire job_active,
  output wire[1103:0]local_ring,output reg[1103:0]fwd_ring,
  output wire[511:0]active_fields,output wire context_valid,context_valid_bk,
  output wire[47:0]receiver_edge,receiver_edge_bk,
- output wire[7:0]stage_id,output wire[1:0]rank_id,output wire id_set,boot_err,dup_seen,output wire[7:0]fault);
+ output wire[7:0]stage_id,output wire[1:0]rank_id,output wire copy_id,output wire id_set,boot_err,dup_seen,output wire[7:0]fault);
  localparam[1:0]IDLE=0,BODY=1,COMMIT=2;
  wire rn;(* keep_hierarchy="yes" *)ot_reset_sync #(.ASYNC_STAGES(2)) u_reset(.clk(ck),.async_rst_n(rst_n),.sync_rst_n(rn));
  reg[1:0]st;reg[7:0]f;reg valid,idv,berr,dups,dup_set,fpend,rpend,fskip,jobs,bout;reg[12:0]bw;reg[11:0]win;reg[2:0]chk;
@@ -41,31 +49,39 @@ module dsdv_hbc1_loader_id #(parameter integer BODY_WIN=4000, COMMIT_WIN=4000, C
  wire[511:0]p=ring_i[532:21];
  wire hbc=p[31:0]==32'h31434248&&p[35:32]==4'd1,hbe=p[31:0]==32'h31454248&&p[35:32]==4'd2;
  wire[3:0]op=p[39:36];
- wire mine=p[47:40]==stage&&p[49:48]==rank;
+ reg copyb,c_copy;reg[3:0]num;reg numv;wire copyq=HOP_ALL!=0&&copyb;
+ wire[7:0]hop=HOP_ALL!=0&&!hbc?p[412:405]:p[297:290];
+ wire cpy=HOP_ALL!=0&&(hbc?p[298]:p[413]);
+ wire hbc_rest=HOP_ALL!=0?|p[511:299]:|p[511:298];
+ wire mine=p[47:40]==stage&&p[49:48]==rank&&cpy==copyq;
  wire raw=fpend||rpend||(st==BODY);                                  // this frame is a body, whatever it holds
  wire hdr=hv&&!raw;
  wire other=idv&&(hbc||hbe)&&(!mine||(hbe&&op==4'd3));
  wire own=hdr&&hbc&&!other;
  wire load=own&&op==4'd0,commit=own&&op==4'd1;
- wire hop_bad=hdr&&other&&hbc&&hop<=1;                                   // host counted wrong: not sent on, reported
+ wire hop_bad=HOP_ALL!=0?hdr&&other&&(hop<=1||mine):hdr&&other&&hbc&&hop<=1;                                   // host counted wrong: not sent on, reported
  wire fwd=hv&&(fpend||(hdr&&other));
- wire to_rx=hv&&idv&&(rpend||(hdr&&hbe&&!other));
+ // own HBE frames that may not reach the receiver: wrong distance, or a job word with a wrong number
+ wire own_hbe=HOP_ALL!=0&&hdr&&idv&&hbe&&!other;
+ wire again=own_hbe&&hop==1&&op==4'd0&&numv&&p[417:414]==num-4'd1;
+ wire refuse=own_hbe&&(hop!=1||(op==4'd0&&!again&&p[417:414]!=num));
+ wire to_rx=hv&&idv&&(rpend||(hdr&&hbe&&!other&&!again&&!refuse));
  wire junk=hdr&&!own&&!(idv&&(other||hbe));
  assign local_ring={ring_i[1103:1],ring_i[0]&&(!hv||to_rx)};
  always@(posedge ck)begin
   fwd_ring[1103:1]<={571'd0,ring_i[532:1]};
   if(!fpend&&hbc)fwd_ring[21+290+:8]<=hop-8'd1;
+  else if(!fpend&&HOP_ALL!=0)fwd_ring[21+405+:8]<=hop-8'd1;
  end
  // record banks
  (* keep="true" *)reg[95:0]expected,act_id;reg[511:0]shadow,active;
  wire[63:0]prog_in=p[241:178];
- wire[7:0]hop=p[297:290];
- wire load_shape=!(|p[511:298])&&hop==1&&p[65:50]==0&&p[81:66]==16'd512&&p[47:40]<8'd241&&(|p[177:114]);
+ wire load_shape=!hbc_rest&&hop==1&&p[65:50]==0&&p[81:66]==16'd512&&p[47:40]<8'd241&&(|p[177:114]);
  wire retire=valid&&!job_active&&st==IDLE&&receiver_edge>=active[393:346]+48'd3;
  wire same=valid&&{prog_in,p[113:82]}==act_id;
  wire start=load&&st==IDLE&&load_shape&&f==0&&(!valid||retire||same);
  always@(posedge ck)begin
-  if(start)begin expected<={prog_in,p[113:82]};c_stage<=p[47:40];c_rank<=p[49:48];c_ident<=p[177:114];end
+  if(start)begin expected<={prog_in,p[113:82]};c_stage<=p[47:40];c_rank<=p[49:48];c_ident<=p[177:114];c_copy<=cpy;end
   if(hv&&st==BODY)shadow<=p;
  end
  // body and COMMIT checks, registered
@@ -87,7 +103,7 @@ module dsdv_hbc1_loader_id #(parameter integer BODY_WIN=4000, COMMIT_WIN=4000, C
  wire body_ok=crc_ok&&prog_ok&&shape_ok&&who_ok;
  // COMMIT: compared when it arrives, decided when the body check is done as well
  reg cs,c_ok;reg[2:0]cwait;
- always@(posedge ck)if(commit&&st==COMMIT&&!cs)c_ok<=!(|p[511:298])&&hop==1&&p[65:50]==16'd1&&p[81:66]==0&&{prog_in,p[113:82]}==expected&&
+ always@(posedge ck)if(commit&&st==COMMIT&&!cs)c_ok<=!hbc_rest&&(HOP_ALL==0||cpy==c_copy)&&hop==1&&p[65:50]==16'd1&&p[81:66]==0&&{prog_in,p[113:82]}==expected&&
    p[47:40]==c_stage&&p[49:48]==c_rank&&p[177:114]==c_ident;
  wire decide=st==COMMIT&&cs&&chk[2];
  wire good=decide&&c_ok&&body_ok&&f==0;
@@ -97,7 +113,7 @@ module dsdv_hbc1_loader_id #(parameter integer BODY_WIN=4000, COMMIT_WIN=4000, C
  wire stray=own&&st!=IDLE&&!(commit&&!cs);                             // another own record inside an open set
  wire drop=late_b||late_c||(decide&&!good)||stray;
  always@(posedge ck or negedge rn)
-  if(!rn)begin st<=IDLE;f<=0;valid<=0;idv<=0;berr<=0;dups<=0;dup_set<=0;fskip<=0;jobs<=0;bout<=0;bw<=0;fpend<=0;rpend<=0;win<=0;chk<=0;cs<=0;cwait<=0;fwd_ring[0]<=0;end
+  if(!rn)begin st<=IDLE;f<=0;valid<=0;idv<=0;berr<=0;dups<=0;dup_set<=0;fskip<=0;jobs<=0;bout<=0;bw<=0;fpend<=0;rpend<=0;win<=0;chk<=0;cs<=0;cwait<=0;fwd_ring[0]<=0;num<=0;numv<=0;copyb<=0;end
   else begin
    bw<=berr?(bw+13'(!(&bw))):13'd0;bout<=berr&&bw==13'(REPORT_WAIT);
    fwd_ring[0]<=fwd&&!hop_bad&&!(fpend&&fskip);
@@ -105,7 +121,7 @@ module dsdv_hbc1_loader_id #(parameter integer BODY_WIN=4000, COMMIT_WIN=4000, C
    chk<=st==COMMIT?{chk[1:0],1'b1}:3'd0;
    win<=((st==IDLE&&!fpend&&!rpend)||hv)?12'd0:(&win)?win:win+1'b1;
    if(hdr&&idv)begin if(hbe)jobs<=1;else if(hbc&&op==0)begin jobs<=0;berr<=0;end end
-   if(fpend)begin if(hv||pend_late)fpend<=0;end else if(hdr&&other&&op==0)begin fpend<=1;fskip<=hop_bad;end
+   if(fpend)begin if(hv||pend_late)fpend<=0;end else if(hdr&&(other||again||refuse)&&op==0)begin fpend<=1;fskip<=hop_bad||(HOP_ALL!=0&&!other);end
    if(rpend)begin if(hv||pend_late)rpend<=0;end else if(to_rx&&hdr&&op==0)rpend<=1;
    case(st)
     IDLE:if(start)begin st<=BODY;dup_set<=same&&!retire;if(retire)valid<=0;end
@@ -114,14 +130,18 @@ module dsdv_hbc1_loader_id #(parameter integer BODY_WIN=4000, COMMIT_WIN=4000, C
    endcase
    if(good)st<=IDLE;
    if(good||drop)dup_set<=0;
-   if(act)begin valid<=1;idv<=1;berr<=0;end
+   if(act)begin valid<=1;idv<=1;berr<=0;if(!idv)copyb<=c_copy;end
+   if(HOP_ALL!=0)begin
+    if(act)begin num<=0;numv<=0;end else if(own_hbe&&op==4'd0&&!again&&!refuse)begin num<=num+4'd1;numv<=1;end
+    if(again)dups<=1;
+   end
    if(good&&dup_set)dups<=1;
    if(drop)begin st<=IDLE;if(!idv)berr<=1;end
    if(!idv&&((junk&&st==IDLE)||(own&&st==IDLE&&!start)))berr<=1;
    if(idv&&(drop||(pend_late&&!jobs)||(junk&&!jobs)))berr<=1;
    if(idv)begin
     if(load&&st==IDLE&&!start)f[same||load_shape?6:0]<=1;
-    if(hop_bad||(junk&&jobs)||(pend_late&&jobs))f[7]<=1;
+    if(hop_bad||refuse||(junk&&jobs)||(pend_late&&jobs))f[7]<=1;
     if(commit&&st==IDLE)begin if(jobs)f[4]<=1;else berr<=1;end
    end
   end
@@ -134,6 +154,6 @@ module dsdv_hbc1_loader_id #(parameter integer BODY_WIN=4000, COMMIT_WIN=4000, C
  wire ctx=(act||(valid&&!(start&&retire)))&&f==0;
  always@(posedge ck or negedge rn)if(!rn)begin cx_a<=0;cx_b<=0;end else begin cx_a<=ctx;cx_b<=ctx;end
  assign context_valid=cx_a,context_valid_bk=cx_b,receiver_edge=ep_a,receiver_edge_bk=ep_b;
- assign active_fields=active,stage_id=stage,rank_id=rank,id_set=idv,boot_err=bout,dup_seen=dups,fault=f;
+ assign active_fields=active,stage_id=stage,rank_id=rank,copy_id=copyq,id_set=idv,boot_err=bout,dup_seen=dups,fault=f;
 endmodule
 `default_nettype wire

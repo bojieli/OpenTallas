@@ -44,6 +44,8 @@ INOUTLINE (FP-CONVERGE-S81 11-25, COORD): WARN INOUTLINE by default, FAIL INOUTL
   never blocks on it) <type> when a planned coordinate (station regs / bit-site footprints, ft slots, relay sites,
   reach/sink sites, added taps, landing bands, landing-contract collector root / outs / relays / local sources / pins) lies > 1 um outside outline_um.
   With --base only NEW or CHANGED lines block (PRE-DIFF).  Replaces the WARN ADV-IN-OUTLINE / ADV-FT-OUTSIDE lines in this gate.
+PINEDGE (DIE-S81 12-26): WARN only.  One line per type and edge whose landing-contract pins lie more than 5 um INSIDE the outline: the
+  outline grew and the pins stayed (S81 leaf t1: 26 clock pins 71 um from the east edge).
 
 BANDREACH (KV-PV2NE 12-16, COORD; band_reach.py): WARN BANDREACH <type>/<band> when a soft clock-landing ring band's far hop to
   its REAL port window (clock_landing_plan._bus_xy after the window fills, not the pin the contract records) exceeds
@@ -350,7 +352,7 @@ import gate_policy as GP  # noqa: E402
 PROOF_SCHEMA = "opentallas.rows_proof.v1"
 ROWS_KEY = "consumer_localization"
 LIST_KEYS = ("files", "prefer", "netlist", "rtl_roots", "hard_params")
-CLASSES = ("SCHEMA", "INPUT", "TOOLS", "ROWS", "GEOM", "KITFIT", "FIXEDCYC", "ROWSINK", "MODULES", "TOOLSTALE", "LANDREMAP", "ABSPATH", "ISTCYC", "DEADIN", "TAPNAME", "R8STALE", "RELAYSINK", "EMITNAME", "RESETPUB", "RESETID", "MACROGHOST", "SEATMATCH", "ANCHORDRY", "TOOLROOT", "SITEGRID", "GENDRY", "DEPTH", "RSTREACH", "DERIVEDNAME", "ENTRYFOOT", "ISTPRICE", "RSTPIN", "RSTNAMES", "RELAYNAMES", "STNXREF", "LATPKG", "TREEPRE", "ADVISORY", "COMPOSEDROP", "FTSITE", "R8BOUND", "HALOCORNER", "MONLEG", "STRAPREACH", "CABIND", "INOUTLINE", "SITE-OFF-OUTLINE", "TAPREACH", "STALETABLE", "VIEWOBS", "PHASE-BIND", "LEAFPARAM", "FENCEGEOM", "CORETAPMEAN", "TAPREBIND", "STARTSETTLE", "ASBUILT", "STNINV", "SOFTREACH", "ABSTRACT-BLANKET-OBS", "KVHALO", "BANDREACH", "PINTRACK", "RELAYPLACE", "STARTRAW")
+CLASSES = ("SCHEMA", "INPUT", "TOOLS", "ROWS", "GEOM", "KITFIT", "FIXEDCYC", "ROWSINK", "MODULES", "TOOLSTALE", "LANDREMAP", "ABSPATH", "ISTCYC", "DEADIN", "TAPNAME", "R8STALE", "RELAYSINK", "EMITNAME", "RESETPUB", "RESETID", "MACROGHOST", "SEATMATCH", "ANCHORDRY", "TOOLROOT", "SITEGRID", "GENDRY", "DEPTH", "RSTREACH", "DERIVEDNAME", "ENTRYFOOT", "ISTPRICE", "RSTPIN", "RSTNAMES", "RELAYNAMES", "STNXREF", "LATPKG", "TREEPRE", "ADVISORY", "COMPOSEDROP", "FTSITE", "R8BOUND", "HALOCORNER", "MONLEG", "STRAPREACH", "CABIND", "INOUTLINE", "PINEDGE", "SITE-OFF-OUTLINE", "TAPREACH", "STALETABLE", "VIEWOBS", "PHASE-BIND", "LEAFPARAM", "FENCEGEOM", "CORETAPMEAN", "TAPREBIND", "STARTSETTLE", "ASBUILT", "STNINV", "SOFTREACH", "ABSTRACT-BLANKET-OBS", "KVHALO", "BANDREACH", "PINTRACK", "RELAYPLACE", "STARTRAW")
 # GEOM scope.  Stations of the adopted plans already lie over planned cores (KV 7u: 335 sites over head/pvg cores; S81 B6gE 51,
 # QC S4q7e 24: through-stations over native / lane cores), and G0 accepts them, so a plain "no site inside any core" would refuse
 # every adopted plan.  Default: refuse the overlaps with the landing ring cores the ring split adds (instance name cl_*), the
@@ -4103,6 +4105,9 @@ def _check_unscoped(tree, plan, sidecar=None, asbuilt=None, compose_tree=None, b
     _pt.mark("INOUTLINE")
     if "INOUTLINE" not in skip:                          # FP-CONVERGE-S81 11-25 (COORD 06:2x): a coordinate outside the outline is a FAIL
         findings += inoutline_findings(plan)
+    _pt.mark("PINEDGE")
+    if "PINEDGE" not in skip:                            # DIE-S81 12-26: landing pins the grown outline left behind, report only
+        findings += pinedge_findings(plan)
     _pt.mark("SITE-OFF-OUTLINE")
     if "SITE-OFF-OUTLINE" not in skip:                   # COORD K10 11-25: a site / port pin / clock tap off the outline is a FAIL, never a WARN
         findings += site_off_outline_findings(plan)
@@ -4668,6 +4673,41 @@ def inoutline_findings(plan, block=None):
     if n:
         out.append(f"LIST INOUTLINE-SUMMARY {n} type(s) with coordinates outside the outline"
                    + ("" if block else " (report only; $OT_PRE_INOUTLINE_BLOCK=1 makes them FAIL, set for the c11 cut)"))
+    return out
+
+
+PINEDGE_TOL_UM = 5.0
+
+
+def pinedge_findings(plan):
+    """PINEDGE (DIE-S81 12-26), report only: a landing-contract pin sits at the block edge.  One WARN line per type and nearest edge for the
+    pins more than PINEDGE_TOL_UM inside the outline; a pin outside it is INOUTLINE's.  A pin without a readable place is counted, never passed."""
+    try:
+        types = (_load(plan) or {}).get("partition_types") or {}
+    except Exception as e:  # noqa: BLE001
+        return [f"WARN PINEDGE-UNCHECKED {type(e).__name__}: {str(e)[:120]}"]
+    out = []
+    for tn, t in sorted(types.items()):
+        o = t.get("outline_um") if isinstance(t, dict) else None
+        pins = (((t.get("clock") or {}).get("landing_contract") or {}).get("pins") or []) if o else []
+        by, blind = {}, 0
+        for p in pins:
+            xy = p.get("xy_um") if isinstance(p, dict) else None
+            try:
+                x, y = float(xy[0]), float(xy[1])
+            except (TypeError, ValueError, IndexError, KeyError):
+                blind += 1
+                continue
+            d, edge = min((x, "west"), (o[0] - x, "east"), (y, "south"), (o[1] - y, "north"))
+            if d > PINEDGE_TOL_UM + 1e-6:
+                by.setdefault(edge, []).append((round(d, 2), str(p.get("port") or p.get("name") or "?"), x, y))
+        for edge, L in sorted(by.items()):
+            d, name, x, y = max(L)
+            lo = min(L)[0]
+            out.append(f"WARN PINEDGE {tn} {edge}: {len(L)} landing pin(s) {f'{lo:g}..{d:g}' if lo < d else f'{d:g}'} um inside the {o[0]:g}x{o[1]:g} "
+                       f"outline, e.g. {name} at ({x:g}, {y:g}) (limit {PINEDGE_TOL_UM:g} um; did the outline grow and the pins stay?)")
+        if blind:
+            out.append(f"WARN PINEDGE-UNCHECKED {tn}: {blind} landing pin(s) without a readable xy_um")
     return out
 
 

@@ -48,3 +48,15 @@ def test_unbuilt_port_is_not_compared(tmp_path): assert run(tmp_path, kv=0x04b2b
 def test_missing_side(tmp_path):
     run(tmp_path); p = lambda s: str(tmp_path / s); a = ["--image", p("i.svh"), "--qc", p("q.sv") + ":" + p("q.json")]
     assert C.main(a) == 1 and C.main(a + ["--one-side"]) == 0 and C.main(a[:2] + ["--one-side"]) == 1
+
+
+def test_names_as_the_bind_writes_them(tmp_path, capsys):
+    """QC trial bind 12-26: port strap_d2d_rom_txdp_sel, connection with the full slice [31:0]"""
+    (tmp_path / "i.svh").write_text(IMG)
+    def go(net, tie="strap_d2d_rom_txdp_sel"):
+        (tmp_path / "q.sv").write_text(f"module g; qfd_d2d_static_ovl_sf7_obs1 #(.HEAD_CONTEXT(1), .TXDP(32'h15011213), .TXDP_MAX(32)) u_d2d_rom (.a(a[0]), .txdp_sel({net}), .b(b)); endmodule\n")
+        (tmp_path / "q.json").write_text(json.dumps(dict(instances=dict(glue={tie: dict(width=32, value=0x15011213)}))))
+        return C.main(["--image", str(tmp_path / "i.svh"), "--qc", f"{tmp_path}/q.sv:{tmp_path}/q.json", "--one-side"])
+    assert go("strap_d2d_rom_txdp_sel[31:0]") == 0
+    assert go("strap_d2d_rom_txdp_sel[30:0]") == 1 and "the block selects with" in capsys.readouterr().out
+    assert go("strap_d2d_rom_txdp_sel", tie="strap_d2d_rom_txdp_sel_x") == 1
