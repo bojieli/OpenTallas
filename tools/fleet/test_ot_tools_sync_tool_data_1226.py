@@ -1,6 +1,7 @@
 """A file under results/ that a tool reads at run time must be in the hub snapshot AND in the host copy (s81_svc_memory_closure.idx_fit, rt bae6179cc3dd)."""
 import importlib.machinery
 import importlib.util
+import json
 import subprocess
 import sys
 from pathlib import Path
@@ -61,3 +62,27 @@ def test_every_kit_path_a_kit_takes_from_the_release_is_in_the_snapshot_and_the_
     dirs = [e.strip("/") + "/" for e in m.SPARSE if not e.startswith(("!", "/*"))]
     for paths in (dirs, [p + "/" for p in m.HOST_PATHS]):
         assert [p for p in want if not p.startswith(tuple(paths))] == []
+
+
+def test_a_snapshot_made_before_a_host_path_was_added_still_copies(monkeypatch, tmp_path):
+    """rsync --relative of a missing source is rc=23: catchup and rollback of older shas would fail (PR-REVIEW, #1815)"""
+    rt = tmp_path / "rt"
+    rt.mkdir()
+    name = "a" * 12
+    monkeypatch.setenv("OT_RT_ROOT", str(rt))
+    monkeypatch.delenv("OT_RT_HOST_DATA", raising=False)
+    m = load(monkeypatch)
+    (rt / f"{name}.manifest.json").write_text(json.dumps({"sha": "a" * 40, "made": "t", "files": {"tools/x.py": "0", "rtl/lib/y.sv": "0"}}))
+    cmds = []
+
+    def fake_run(cmd, timeout=900, input=None, **k):
+        c = " ".join(map(str, cmd))
+        cmds.append(c)
+        out = "500G\n" if "echo HAVE" in c else "[]\n" if "python3 -I -c" in c else name + "\n" if "readlink current" in c else ""
+        return subprocess.CompletedProcess(cmd, 0, out, "")
+    monkeypatch.setattr(m, "run", fake_run)
+    monkeypatch.setattr(m, "MANIFEST_PY", "")
+    ok, note = m._host_sync_unlocked("h1", name, None)
+    assert ok, note
+    rs = [c for c in cmds if c.startswith("rsync")][0]
+    assert f"{name}/./tools " in rs and f"{name}/./rtl/lib " in rs and "results/" not in rs and "rtl/common" not in rs

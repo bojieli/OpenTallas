@@ -1607,14 +1607,16 @@ def _host_sync_unlocked(host, name, prev, do_flip=True, smoke_here=False, *, onl
     if r.returncode:
         return False, f"ssh: {(r.stderr or r.stdout).strip()[:160]}"
     if "HAVE" not in r.stdout:
+        man = json.loads((RT / f"{name}.manifest.json").read_text())
+        # only what THIS snapshot holds: one made before a HOST_PATHS entry was added lacks it, and rsync of a missing source is rc=23 (catchup, rollback)
+        paths = [p for p in HOST_PATHS if any(k.startswith(p.rstrip("/") + "/") for k in man["files"])]
         link = ["--link-dest", f"{D}/{prev}/"] if prev else []          # a prev that is not on D: rsync warns and copies (first cut on a new D)
         args = ["rsync", *rsync_mode(prev), "--relative", "--exclude=__pycache__", *link,
-                "-e", "ssh -o ConnectTimeout=20 -o ControlPath=none -o BatchMode=yes", *[f"{RT}/{name}/./{p}" for p in HOST_PATHS],
+                "-e", "ssh -o ConnectTimeout=20 -o ControlPath=none -o BatchMode=yes", *[f"{RT}/{name}/./{p}" for p in paths],
                 f"{host}:{D}/.{name}.partial/"]
         r = run(args, timeout=1800)
         if r.returncode:
             return False, f"rsync rc={r.returncode}: {(r.stderr or '').strip()[:200]}"
-        man = json.loads((RT / f"{name}.manifest.json").read_text())
         sub = {k: v for k, v in man["files"].items() if any(k.startswith(p.rstrip("/") + "/") for p in HOST_PATHS)}
         check = MANIFEST_PY + f'''
 root = {str(Path(D) / ('.' + name + '.partial'))!r}
