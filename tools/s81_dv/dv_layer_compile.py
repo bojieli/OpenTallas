@@ -1371,7 +1371,8 @@ def compile_layer(layer, out, tree, sl='s_0S', smoke=True, workload=None, fixtur
         # S81-PLAN-1 11-10: the statically scheduled control lanes (idx / TP4 / query / MU / svc unit) from the same bind
         from layer_prog import bound_ctl_lanes as BCL
         ctx.update(bound_control_ctx(B['bound'], xmid_plan))
-        ctx['svc_window'] = dict(plan_sha256=sha256(xmid_plan), bound=not bound_data.get('diagnostic', False))
+        from layer_prog.svc_window_wait import stages_of
+        ctx['svc_window'] = dict(plan_sha256=sha256(xmid_plan), bound=not bound_data.get('diagnostic', False), stages=stages_of(SELECTED_DEFINES))
         # S81-PLAN-1 11-10: Engram lookup RETURN_AGE from the bind's own RTL (main 1536, candidate 640), never main's
         from layer_prog import lower_eng as LENG
         ra, found = LENG.bound_return_age(Path(B['bound']) / 'rtl')

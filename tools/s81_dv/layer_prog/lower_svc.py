@@ -1151,8 +1151,8 @@ def build(fx, sched=None, die=None, tag=0, mutant=None, owner_epoch=None, sot_bo
     """the job + its static schedule at the layer's cycles (layer entry = 0)"""
     job = Job(fx, tag=tag, mutant=mutant, owner_epoch=owner_epoch, allq=allq, timing_profile=timing_profile,
               pio_extra=pio_extra, heads=heads, so_input_profile=so_input_profile, die_pos=die_pos)
-    from svc_window_wait import window_wait
-    job.w_slack, job.window_wait = window_wait(W_SLACK, **(window or {}))
+    from svc_window_wait import check_go, window_wait
+    job.w_slack, job.window_wait = window_wait(W_SLACK, T=job.T, wb=WB, **(window or {}))
     if sot_booking is not None:
         from sot_program import attach_to_job
         attach_to_job(job, sot_booking)
@@ -1164,7 +1164,9 @@ def build(fx, sched=None, die=None, tag=0, mutant=None, owner_epoch=None, sot_bo
     s = job.schedule(t_own, t_q, t_exp, ag['j_w'], ag['j_e'])
     from dv_layer_compile import SEQ
     s['issue'] = s['s_j'] - SEQ['svc_to_sj']
-    return job, finish(job, s, ag)
+    s = finish(job, s, ag)
+    check_go(s, job.w_slack)
+    return job, s
 
 
 def finish(job, s, ag):

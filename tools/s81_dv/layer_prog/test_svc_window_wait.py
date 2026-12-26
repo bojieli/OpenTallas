@@ -1,5 +1,6 @@
 """WIN_LOAD -> GO wait from the lanes of the bound plan (svc_window_wait.py)"""
 import json
+import math
 import sys
 from pathlib import Path
 
@@ -13,23 +14,63 @@ PLAN = 'ab' * 32
 
 
 def doc(**kw):
-    return dict(dict(schema=W.SCHEMA, plan_sha256=PLAN, hbm=dict(access=72, reserve=0, basis='assumed 60 ns'),
-                     slices={n: dict(round=10 + i, odd=i) for i, n in enumerate(W.SLICES)}), **kw)
+    return dict(dict(schema=W.SCHEMA, plan_sha256=PLAN, hbm=dict(access=W.ACCESS, reserve_percent=10, source=dict(W.SOURCE)), stages=dict(OT_SVC_MWX=13, OT_SVC_PCPIPE=0),
+                     slices={n: dict(round=17 + i, odd=i) for i, n in enumerate(W.SLICES)}), **kw)
 
 
-def wait(tmp_path, d=None, bound=True, plan=PLAN, **env):
+def wait(tmp_path, d=None, bound=True, plan=PLAN, job=None, **env):
     if d is not None:
         (tmp_path / 'w.json').write_text(json.dumps(d))
         env['OT_S81_SVC_WINDOW_LANES'] = str(tmp_path / 'w.json')
-    return W.window_wait(560, plan_sha256=plan, bound=bound, env=env)
+    return W.window_wait(560, plan_sha256=plan, bound=bound, env=env, **(job or {}))
 
 
 def test_slowest_slice_decides(tmp_path):
     n, r = wait(tmp_path, doc())
-    assert n == 9 * (25 + 72) + 15 and r['slowest'] == 'u_rsv_15' and r['need']['u_rsv_00'] == 9 * 82
+    assert n == math.ceil(1.1 * 9 * (32 + 106)) + 15 + 18 and r['slowest'] == 'u_rsv_15' and r['need']['u_rsv_00'] == math.ceil(1.1 * 9 * 123) + 18
     d = doc()
-    d['hbm']['reserve'] = 5
-    assert wait(tmp_path, d)[0] == n + 45
+    d['hbm']['reserve_percent'] = 20
+    assert wait(tmp_path, d)[0] == math.ceil(1.2 * 9 * 138) + 33
+    d = doc(stages=dict(OT_SVC_MWX=0, OT_SVC_PCPIPE=6))
+    assert wait(tmp_path, d)[0] == n - 13 + 6
+
+
+def test_covers_every_measured_wait(tmp_path):
+    assert W.ACCESS == math.ceil(max(w / 9 - r for r, w in W.MEASURED.items()))
+    for r, w in W.MEASURED.items():
+        d = doc(slices={n: dict(round=r, odd=0) for n in W.SLICES})
+        n = wait(tmp_path, d)[0]
+        assert 1.1 * w <= n - 18 < 1.2 * w
+        assert 9 * (r + 72) < w                       # the assumption this replaces was too short everywhere
+    d = doc()
+    d['slices']['u_rsv_02'] = dict(round=3, odd=0)    # shorter than measured: the shortest measured one counts
+    assert wait(tmp_path, d)[1]['need']['u_rsv_02'] == wait(tmp_path, doc())[1]['need']['u_rsv_00']
+
+
+def test_only_what_was_measured(tmp_path):
+    d = doc()
+    d['slices']['u_rsv_14']['round'] = 132
+    with pytest.raises(W.WindowWaitError, match='u_rsv_14 round: 132 .* measured only up to 131'):
+        wait(tmp_path, d)
+    for job, text in ((dict(T=136), 'T = 136'), (dict(T=64), 'T = 64'), (dict(wb=0x110), '0x110'), (dict(stages=W.stages_of(())), 'the define list has')):
+        with pytest.raises(W.WindowWaitError, match=text):
+            wait(tmp_path, doc(), job=job)
+    assert wait(tmp_path, doc(), job=dict(T=128, wb=0x100, stages=W.stages_of(['OT_SVC_MWX=13']))) == wait(tmp_path, doc())
+
+
+def test_stages_come_from_the_define_list():
+    assert W.stages_of(('A', '-DOT_SVC_MWX=13', '+define+OT_SVC_PCPIPE=6', 'OT_SVC_LANDX=3')) == dict(OT_SVC_MWX=13, OT_SVC_PCPIPE=6)
+    assert W.stages_of(('OT_SVC_LANDX=3',)) == dict(OT_SVC_MWX=0, OT_SVC_PCPIPE=0)
+    for d in (('OT_SVC_MWX',), ('OT_SVC_MWX=x',), ('OT_SVC_MWX=3', 'OT_SVC_MWX=4')):
+        with pytest.raises(W.WindowWaitError, match='OT_SVC_MWX'):
+            W.stages_of(d)
+
+
+def test_go_of_the_built_schedule():
+    s = dict(go=2000, at=dict(WIN_LOAD=500))
+    assert W.check_go(s, 1500) == 1500
+    with pytest.raises(W.WindowWaitError, match='1500 cycles after WIN_LOAD, the window needs 1501'):
+        W.check_go(s, 1501)
 
 
 def test_no_lanes(tmp_path):
@@ -64,9 +105,14 @@ def bad(f):
     (bad(lambda d: d['slices']['u_rsv_03'].pop('odd')), 'u_rsv_03 odd'),
     (bad(lambda d: d['slices']['u_rsv_03'].update(round=0)), 'u_rsv_03 round'),
     (bad(lambda d: d['slices']['u_rsv_03'].update(round=10.5)), 'u_rsv_03 round'),
-    (bad(lambda d: d['hbm'].pop('reserve')), 'hbm.reserve'),
-    (bad(lambda d: d['hbm'].update(access=0)), 'hbm.access'),
-    (bad(lambda d: d['hbm'].update(basis=' ')), 'hbm.basis'),
+    (bad(lambda d: d['hbm'].pop('reserve_percent')), 'hbm.reserve_percent'),
+    (bad(lambda d: d['hbm'].update(reserve_percent=0)), 'hbm.reserve_percent'),
+    (bad(lambda d: d['hbm'].update(reserve_percent=9)), 'hbm.reserve_percent'),
+    (bad(lambda d: d['hbm'].update(access=105)), 'hbm.access'),
+    (bad(lambda d: d['hbm'].update(access=72)), 'hbm.access'),
+    (bad(lambda d: d['hbm'].pop('source')), 'hbm.source'),
+    (bad(lambda d: d['hbm']['source'].update(timing=' ')), "hbm.source without ..timing"),
+    (bad(lambda d: d.pop('stages')), 'stages.OT_SVC_MWX'),
     (doc(schema='x'), 'schema'),
     (doc(plan_sha256='cd' * 32), 'are for plan cdcdcdcdcdcd'),
 ])
@@ -90,3 +136,23 @@ def test_go_waits(heads):
     base, span = go(560)
     assert base > 560 and go(base) == (base, span)
     assert go(base + 300) == (base + 300, span + 300)
+
+
+@pytest.mark.parametrize('early', [0, 1])
+def test_build_hands_over_the_job_and_checks_its_own_go(monkeypatch, early):
+    import types
+    L, j, seen = T.L, T.synth(8), {}
+    monkeypatch.setitem(sys.modules, 'dv_layer_compile', types.SimpleNamespace(SEQ=dict(svc_to_sj=2)))
+    monkeypatch.setattr(L, 'Job', lambda *a, **k: j)
+    monkeypatch.setattr(L, '_ages', lambda *a: dict(T.AG))
+    monkeypatch.setattr(L, '_op_t', lambda *a: None)
+    monkeypatch.setattr(W, 'window_wait', lambda default, **k: (seen.update(k), (1700, {}))[1])
+    schedule = j.schedule
+    monkeypatch.setattr(j, 'schedule', lambda *a: (setattr(j, 'w_slack', 1700 - early), schedule(*a), setattr(j, 'w_slack', 1700))[1], raising=False)
+    if early:
+        with pytest.raises(W.WindowWaitError, match='GO leaves 1699 cycles after WIN_LOAD, the window needs 1700'):
+            L.build(None, None, 0, window=dict(bound=True))
+    else:
+        s = L.build(None, None, 0, window=dict(bound=True))[1]
+        assert s['go'] - s['at']['WIN_LOAD'] == 1700
+    assert seen == dict(T=j.T, wb=L.WB, bound=True)
