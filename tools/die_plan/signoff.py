@@ -3130,6 +3130,34 @@ def hook_blockage_guard(rec):
     return rec
 
 
+TAP_SOURCE_RE = re.compile(r"^# TAPROW-SOURCE (\S+): measured (\d+) filled (\d+) unknown (\d+) missing (\d+)\s*$", re.M)
+
+
+def tap_source_record(sdc_text):
+    """the kit's own count of where its clock tap rows come from (gen_phys.tap_source_note); None = the plan names no source"""
+    m = TAP_SOURCE_RE.search(sdc_text or "")
+    if not m:
+        return dict(verdict="FAIL", note="unreadable TAPROW-SOURCE line") if "TAPROW-SOURCE" in (sdc_text or "") else None
+    me, fi, un, mi = map(int, m.groups()[1:])
+    return dict(verdict="FAIL" if fi + un + mi else "PASS", type=m.group(1), measured=me, filled=fi, unknown=un, missing=mi)
+
+
+def tap_source_guard(rec):
+    """a unit timed against estimated clock arrivals is not signed under any profile (COORD 12-25; applied like pg_connectivity_guard)"""
+    c = rec.get("tap_sources")
+    if not c or c.get("verdict") != "FAIL":
+        return rec
+    why = "tap_sources: FAIL " + (c.get("note") or f"{c['filled'] + c['unknown'] + c['missing']} clock taps of {c['type']} without a measured arrival "
+                                  f"(filled {c['filled']}, unknown {c['unknown']}, no row {c['missing']})")
+    rec["reasons"] = [r for r in (rec.get("reasons") or []) if not str(r).startswith("tap_sources:")] + [why[:420]]
+    rec["verdict"] = "NOT SIGNED"
+    rec.pop("verdict_text", None)
+    for k in ("local_verdict", "release_qualified"):
+        if k in rec:
+            rec[k] = "NOT SIGNED" if k == "local_verdict" else False
+    return rec
+
+
 def pg_connectivity_guard(rec):
     """the one blocking result (a measured unpowered macro supply pin) blocks under every profile (applied after the
     profile hook, like merged_gds_guard); nothing else in checks.pg_connectivity touches the verdict"""
@@ -4889,6 +4917,7 @@ def evaluate(rec, insertion_target=None):
     probe_guard(rec)
     merged_gds_guard(rec)
     pg_connectivity_guard(rec)
+    tap_source_guard(rec)
     hook_blockage_guard(rec)
     m9_reservation_guard(rec)
     route_layer_guard(rec)
@@ -5473,6 +5502,9 @@ def cmd_run(a):
     rec["face_guard"] = run_face_guard(disc, (ports or {}).get("clock_ports", ()), out / "tt" / "libraries.json")
     rec["library_files"] = library_files_record(out, rec["corners"])      # COORD 12-22 (SIGN-HEAD): the liberty files each corner consumed, with sha256
     rec["sdc_file"] = sdc_file_record(disc)
+    ts = tap_source_record(Path(disc["sdc"]).read_text())
+    if ts is not None:
+        rec["tap_sources"] = ts
     rec["link_allow_empty"] = dict(pattern=disc.get("allow_empty") or SO_ALLOW_EMPTY, declared_by_unit=bool(disc.get("allow_empty")))
     rec["route"] = bind_route(disc, route_counts(disc), out, a.image, a.docker, consumed)
     if (rec["route"].get("binding") or {}).get("state") == "UNBOUND":

@@ -73,6 +73,12 @@ def type_ports(P, raw, tn):
         return added, core, f"{type(e).__name__}: {str(e)[:160]}"
 
 
+def uses_source(raw):
+    """does any clock.tap_offset row of the plan name its source?  Only then do the writers add src (older tools refuse the key)"""
+    off = ((raw.get("clock") or {}).get("tap_offset") or {}).get("per_port_ps") or {}
+    return any("src" in v for t in off.values() for v in t.values())
+
+
 def tables(raw, form="all"):
     """[(form, type, row)] the offsets rows, then the window rows of the types that have no offsets row (the offsets form wins in gen_phys)."""
     ck = raw.get("clock") or {}
@@ -205,6 +211,7 @@ def fill(raw, plan_path=None, max_tol=40.0, types=None, form="all", port_results
     P = S.Plan(raw, Path(plan_path)) if plan_path else S.Plan(raw)
     rep = []
     nwin = 0
+    src = uses_source(raw)
     bsites = {}
     if base is not None:
         try:
@@ -261,7 +268,7 @@ def fill(raw, plan_path=None, max_tol=40.0, types=None, form="all", port_results
                 tt, ff, rng = _est(sites[p], known)
                 tol = _up(max(ttol, p95, rng))
                 tols.append(tol)
-                tab[p] = {"TT": round(tt, 1), "FF": round(ff, 1), "tol": tol}
+                tab[p] = {"TT": round(tt, 1), "FF": round(ff, 1), "tol": tol, **({"src": "filled"} if src else {})}
             r.update(added=len(miss), loo_p95=f"{p95:.1f}", tol=f"{min(tols):.1f}..{max(tols):.1f}")
         for p in stale:
             del tab[p]

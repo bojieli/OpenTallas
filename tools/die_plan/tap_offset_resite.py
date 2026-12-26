@@ -67,7 +67,8 @@ def resite(new, base, nsites, bsites, ncore, tn, bt, tol_um=ADV.TOL_UM, stamp_si
             row, w, mode = dict(off[near[0][4]]), wins[0], "SITE"
         else:
             tt, ff, rng = COV._est((x, y), pts)
-            row = {"TT": round(tt, 1), "FF": round(ff, 1), "tol": COV._up(max(ttol, p95, rng))}
+            row = {"TT": round(tt, 1), "FF": round(ff, 1), "tol": COV._up(max(ttol, p95, rng)),
+                   **({"src": "filled"} if any("src" in v for v in off.values()) else {})}
             w, mode = (max(v for v in wins if v is not None) if any(v is not None for v in wins) else None), "ESTIMATE"
         row_off[p] = row
         if w is not None:
