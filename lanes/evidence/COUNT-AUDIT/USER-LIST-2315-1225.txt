@@ -1,4 +1,4 @@
-LIST FOR THE USER, 25 December 23:15 PST                                COUNT, version 48. DRAFT.
+LIST FOR THE USER, 25 December 23:15 PST                                COUNT, version 49. DRAFT.
 
 =====================================================================
 SUMMARY
@@ -38,7 +38,7 @@ What you are asked:
   5. Does seqhost__t1 keep the signature (C)? It matches its source; the fault only shows between two dies.
   6. May the 13 repaired blocks replace the counted ones (E)? No number changes.
   7. May the 216 S81 columns use the new versions of two small cores (cfg7_seq and sstn_base566)? Recommended: yes; sstn_base566 only after
-     its supply vias have been tested again and the tool change behind it is reviewed. No column becomes signed by it, no number changes.
+     the tool change behind it is reviewed (its supply vias are clean now). No column becomes signed by it, no number changes.
      "No" means new wiring in 197 columns and in every column read so far. See 4.
   8. May the eight QC lane cores l0 to l7 be built with M5 as their highest metal layer? Recommended: yes. The counted l0 has metal only up
      to M5; the other seven are being checked.
@@ -189,10 +189,11 @@ Twelve of the fifteen blocks in 2a and 2b also have a logic fault (section 5).
         clean. Only v6e and v6ne contain it, by a search of the counted KV databases (kv3_hg_v1p4 not read).
         Open: pin distances (26 December). No number changes, and it is booked only once this is clean.
   S81   Two small cores for the 216 columns (question 7): ot_s81_cfg7_seq 9de8cd8147e5 -> c94b46f58cb3, four per column, signed, supply
-        vias clean; ot_s81_sstn_base566 f13e2df909f5 -> 99ff370c0b5e, signed, supply vias to be tested again.
+        vias clean; ot_s81_sstn_base566 f13e2df909f5 -> 99ff370c0b5e, signed, supply vias clean, review of the tool change open.
         The counted cfg7_seq fits the wiring of 19 of the 216 columns, the new one all 216. In the 103 columns read so far, 99 also need a small
         change of the wiring, and all 97 columns with a hold result fail hold and need that repair. Each column is changed only after its own
-        three checks; none is ready yet. The furthest, pv1619ecc6, passed its layout checks but still fails hold (FF -77.62 ps). The new records go to the archive as soon as it has space.
+        three checks; none is ready yet. The furthest, pv1619ecc6, passed the general layout
+        checks, but it fails the supply via check (three clock vias among others) and hold (FF -77.62 ps). The new records go to the archive as soon as it has space.
 
 =====================================================================
 5. REMARKS WITHOUT A CHANGE OF NUMBERS
@@ -264,8 +265,8 @@ Twelve of the fifteen blocks in 2a and 2b also have a logic fault (section 5).
      Ends without a timing condition in sle_fw_v2__cl6740750e and sta_cland_w259_s_s6: judged, all belong to fixed settings that don't
      change in operation. Both stay signed, no mark.
   g. S81 parameters: 29 match the die and 3 differ: eng_rr_e (see 1a), xrt1 and xrt3. For the other 40, in an interim reading, 8 were built
-     with another value than the next S81 plan has, 32 show no difference so far. No fault found in the 8: two are equal by proof in the source
-     or by simulation, for the others the effect is still being checked. Table with a result for each: 00:45 PST.
+     with another value than the next S81 plan has, 32 show no difference so far. No fault found in the 8: one is logically equal by its source, one
+     showed the same cycle in simulation; for the others the effect is still being checked. Table with a result for each: 00:45 PST.
      xrt1 and xrt3 have extra landing registers on the falling clock edge, which by design cost no cycle. In simulation (one seed,
      20,000 cycles) the outputs were the same as in the die's form. For xrt3 this left out one more setting, FOREG, which by the
      source only delays its fault output by one cycle. Open until 26 Dec 09:00 PST: xrt3 with that setting, a parent of xrt3, the
