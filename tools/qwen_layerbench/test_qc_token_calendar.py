@@ -1,6 +1,8 @@
 """controls of the bound QC token calendar: table strictness, a changed input changes the result, unset = native lowering"""
 import copy
 import json
+import os
+import subprocess
 import sys
 from pathlib import Path
 
@@ -81,3 +83,51 @@ def test_missing_crossing_stops():
     assert p.mx('u_a.q', 'u_b.d', 'W5') == 9
     with pytest.raises(T.TableError):
         p.mx('u_a.q', 'u_b.x', 'W5')
+
+
+def final_table():
+    return dict(schema=T.SCHEMA, sources={}, values=dict(tile_added=T.row(12, 'x')), tiles=copy.deepcopy(T.TILE_FINAL['tiles']))
+
+
+def test_final_accepts_simulated_tiles():
+    T.check_final(final_table())
+
+
+@pytest.mark.parametrize('bad', [0, 8, 11, 13, 12.0, '12', None])
+def test_final_stops_on_other_tile_delay(bad):
+    t = final_table()
+    t['values']['tile_added']['value'] = bad
+    with pytest.raises(T.TableError, match='tile_added'):
+        T.check_final(t)
+
+
+def test_final_stops_on_other_or_unknown_tiles():
+    for n, o in (('nl', 'LQR'), ('nk', 'LQR'), ('nk', 'PINC'), ('nk', 'RSTP')):
+        t = final_table()
+        t['tiles'][n][o] = 0
+        with pytest.raises(T.TableError, match='bound ' + n):
+            T.check_final(t)
+    for t in (dict(final_table(), tiles=None), dict(final_table(), tiles=dict(nk=T.TILE_FINAL['tiles']['nk']))):
+        with pytest.raises(T.TableError, match='nl'):
+            T.check_final(t)
+    t = final_table()
+    del t['values']['tile_added']
+    with pytest.raises(T.TableError, match='tile_added'):
+        T.check_final(t)
+
+
+@pytest.mark.parametrize('tool', ['dv_layer.py', 'qc_token_calendar.py'])
+@pytest.mark.parametrize('tile, stops', [(13, True), (12, False)])
+def test_final_switch_of_the_tools(tmp_path, tool, tile, stops):
+    """the real command line: 13 stops at the check and writes nothing; 12 gets past it (and stops at the next missing value)"""
+    t = final_table()
+    t['values']['tile_added']['value'] = tile
+    p, o = tmp_path / 't.json', tmp_path / 'o.json'
+    p.write_text(json.dumps(t))
+    args = ['--final', '--out', str(o)]
+    if tool == 'qc_token_calendar.py':
+        args += ['--table', str(p), '--layer-out', str(tmp_path / 'l.json'), '--base', str(p)]
+    r = subprocess.run([sys.executable, str(Path(T.__file__).with_name(tool)), *args], capture_output=True, text=True,
+                       env=dict(os.environ, DV_BOUND_TABLE=str(p)))
+    assert r.returncode != 0 and not o.exists()
+    assert ('no final programme' in r.stderr) == stops, r.stderr[-400:]

@@ -540,6 +540,14 @@ def compose(stage=1, tile_first=40, ar_order='row', lane_ages=LANE_AGES, tile_mo
     return out
 
 
+def final_errors():
+    """why this composition may not be a final programme: no bound table, or one whose column tiles are not the simulated ones"""
+    if not BD:
+        return ['no DV_BOUND_TABLE']
+    import qc_bound_table as T
+    return T.final_errors(json.loads(Path(BD.path).read_text()))
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--out', required=True)
@@ -552,8 +560,13 @@ def main():
                          'done); first: tile_first only (DV-side lower bound)')
     ap.add_argument('--correct-residual2',dest='correct_residual2',action='store_true',default=True,help='native PS2 residual caller (default; qualified1536-word component gate)')
     ap.add_argument('--legacy-residual2',dest='correct_residual2',action='store_false',help='retain the old incorrect PS1 caller for an explicit control only')
+    ap.add_argument('--final', action='store_true', help='final programme: stops unless DV_BOUND_TABLE passes qc_bound_table.check_final')
     a = ap.parse_args()
+    why = final_errors()
+    if a.final and why:
+        raise SystemExit('no final programme from this table: ' + '; '.join(why))
     r = compose(a.stage, a.tile_first, a.ar_order, a.lane_ages, a.tile_mode,correct_residual2=a.correct_residual2)
+    r['programme'] = dict(state='FINAL' if a.final else 'DRAFT', not_final=why)
     Path(a.out).parent.mkdir(parents=True, exist_ok=True)
     Path(a.out).write_text(json.dumps(r, indent=1) + '\n')
     c = r['composition']

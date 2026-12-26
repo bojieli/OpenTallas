@@ -23,6 +23,9 @@ SCHEMA = 'opentallas.qwen.qc-bound-table.v1'
 SLICES = ['W5', 'W4', 'W3', 'W2', 'W1', 'W0', 'E0', 'E1', 'E2', 'E3', 'E4', 'E5']
 N = len(SLICES)
 SKEW0 = 14
+# The only column tile delay a final programme may have, and the register options of the two node tiles it was simulated with (source code,
+# all 48 C16 clusters, QC-SIGN-B 2026-12-25).  Another option of nk / nl changes the delay: simulate again, then change this entry.
+TILE_FINAL = dict(tile_added=12, tiles=dict(nk=dict(LQR=31, PINC=1, RSTP=3), nl=dict(LQR=25)))
 
 
 class TableError(ValueError):
@@ -194,15 +197,45 @@ def apply_extra(t, path):
     return t
 
 
+def final_errors(t):
+    """why a table may not make a FINAL programme (empty = it may): tile delay and node tile options as simulated, both given by the bind"""
+    e = []
+    r = t['values'].get('tile_added')
+    if not r:
+        e.append('no tile_added')
+    elif type(r['value']) is not int or r['value'] != TILE_FINAL['tile_added']:
+        e.append(f'tile_added {r["value"]!r}, simulated: {TILE_FINAL["tile_added"]}')
+    b = t.get('tiles') or {}
+    for n, want in TILE_FINAL['tiles'].items():
+        if not b.get(n):
+            e.append(f'no options of the bound {n} (--tiles)')
+        elif b[n] != want:
+            e.append(f'bound {n} {b[n]}, simulated: {want}')
+    return e
+
+
+def check_final(t):
+    e = final_errors(t)
+    if e:
+        raise TableError('no final programme from this table: ' + '; '.join(e))
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument('bind_dir')
     ap.add_argument('--extra', action='append', default=[])
+    ap.add_argument('--tiles', help='json {"nk": {option: value}, "nl": {...}}: register options of the node tiles that are bound')
+    ap.add_argument('--final', action='store_true', help='stop unless the table may make a final programme (check_final)')
     ap.add_argument('--out', required=True)
     a = ap.parse_args()
     t = build(a.bind_dir)
     for e in a.extra:
         apply_extra(t, e)
+    if a.tiles:
+        t['tiles'] = json.loads(Path(a.tiles).read_text())
+        t['sources'][Path(a.tiles).name] = sha(a.tiles)
+    if a.final:
+        check_final(t)
     Path(a.out).write_text(json.dumps(t, indent=1) + '\n')
     for n, r in t['values'].items():
         print(f'{n:16} {r["status"]:9} {r["value"]}')

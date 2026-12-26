@@ -106,15 +106,22 @@ def main():
     ap.add_argument('--out', required=True)
     ap.add_argument('--base', required=True)
     ap.add_argument('--token-path-out')
+    ap.add_argument('--final', action='store_true', help='mark the outputs FINAL; stops unless qc_bound_table.check_final passes')
     a = ap.parse_args()
     if os.environ.get('DV_BOUND_TABLE', a.table) != a.table:
         ap.error('DV_BOUND_TABLE is set to another table')
+    import qc_bound_table as T
+    tab = json.loads(Path(a.table).read_text())
+    why = T.final_errors(tab)
+    if a.final and why:
+        raise SystemExit('no final programme from this table: ' + '; '.join(why))
+    prog = 'FINAL' if a.final else 'DRAFT'               # a draft is for calculation and simulation, never for a final image
     os.environ['DV_BOUND_TABLE'] = a.table
     import dv_layer as L
     import dv_lower as D
     import dv_lower_mat as M
-    tab = json.loads(Path(a.table).read_text())
     rec = L.compose(1)
+    rec['programme'] = dict(state=prog, not_final=why)
     Path(a.layer_out).write_text(json.dumps(rec, indent=1) + '\n')
     raw = Path(a.base).read_bytes()
     base = json.loads(gzip.decompress(raw) if a.base.endswith('.gz') else raw)
@@ -127,14 +134,14 @@ def main():
     layer = sum(ops.values()) - ops['attn_kv'] + attn + 1
     emb = next(n['cycles'] for n in base['nodes'] if n['id'] == 'embed')
     hd = next(n['cycles'] for n in base['nodes'] if n['id'] == 'head.lm_head')
-    out = dict(schema='opentallas.qwen.qc-token-calendar.v1', status='COMPOSED, NOT MEASURED', table=dict(path=a.table, sha256=sha(a.table)),
+    out = dict(schema='opentallas.qwen.qc-token-calendar.v1', status='COMPOSED, NOT MEASURED', programme=prog, not_final=why, table=dict(path=a.table, sha256=sha(a.table)),
                options=opts, operations=ops, attention_window=attn, native_lanes=lanes, layer_cycles=layer, composer=dict(chained=c['chained_period'],
                l0_cold=c['l0_cold']), layer0_extra=l0, head_extra=head, token_cycles_left_out_excluded=emb + hd + head['total'] + l0 + 36 * layer,
                left_out=LEFT_OUT, open=D.BOUND.open, not_bound={n: dict(value=r['value'], status=r['status'], source=r['source'])
                                                               for n, r in tab['values'].items() if r['status'] != 'BIND' or 'added' in r})
     Path(a.out).write_text(json.dumps(out, indent=1) + '\n')
     if a.token_path_out:
-        meta = dict(calendar=Path(a.out).name, built=dict(calendar=Path(a.out).name, calendar_sha256=sha(a.out), sources=tab['sources'],
+        meta = dict(calendar=Path(a.out).name, built=dict(programme=prog, calendar=Path(a.out).name, calendar_sha256=sha(a.out), sources=tab['sources'],
                     table_sha256=sha(a.table), l0_embedding_landing=l0, options=opts, values=tab['values'], left_out=LEFT_OUT, base=dict(path=a.base, sha256=hashlib.sha256(raw).hexdigest())))
         d = token_path(base, ops, attn, head['total'], meta)
         Path(a.token_path_out).write_bytes(gzip.compress(json.dumps(d, indent=1).encode(), mtime=0))
