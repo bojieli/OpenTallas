@@ -25,7 +25,8 @@ SCHEMA = 'opentallas.s81.ring_output_dates.v1'
 POINT = 'merge_input'                       # the dates are those at the merge, the way of the word to it (lanes, stages) included
 QUEUE_WORDS, WORDS_PER_1000 = 512, 764
 MARGIN_BEFORE = math.ceil(QUEUE_WORDS * 1000 / WORDS_PER_1000)
-MARGIN_AFTER = 3
+FORWARD = 3                                 # arrival at a die -> output of its merge: one register in the loader, two in the merge
+MARGIN_AFTER = FORWARD
 FRAME_GAP, BODY_LATEST = 4, 4000            # dsdv_hbc1_loader_id: host leaves 4 clocks between frames, a body comes within 4,000
 NUMBERS = 16                                # running number of the job words, [417:414] (ID_RECORD 2)
 HBC_FRAMES = 3                              # LOAD header, body, COMMIT
@@ -90,6 +91,29 @@ def ring_book(bookings):
     if b.get('point') != POINT:
         return {}, ['ring_output_dates_taken_at_another_point']
     return b['adapters'], []
+
+
+def dates_at_merge(booking, adapter):
+    """(rows, causes): every frame of this load that die `adapter` sends on, dated at the output of its merge (next_ro), where the ring
+    words are dated too.  rows = [{at, count, step, source}], the `host` group of calendar_order_check.py.  Load record frames come from
+    host_way[].load_edges (header, body, COMMIT; arrival edges like the others).  Anything missing: no rows and a cause, never fewer rows."""
+    route = [a.get('adapter_id') for a in booking.get('transit_route') or []]
+    if route.count(adapter) != 1:
+        return None, ['host_ring_die_not_on_the_way']
+    host, i = booking['host_slots'], route.index(adapter)
+    frames = _frames(host, booking['ks_slots'], i)
+    ways = booking.get('host_way')
+    ways = [w for w in ways if isinstance(w, dict) and w.get('adapter_id') == adapter] if isinstance(ways, list) else []
+    load = ways[0].get('load_edges') if len(ways) == 1 else None
+    if frames is None or not isinstance(load, (list, tuple)) or len(load) != HBC_FRAMES or not all(_int(e) for e in load):
+        return None, ['host_ring_load_dates_unknown']
+    names = [f'load record {n}' for n in ('header', 'body', 'commit')] + [f'host word {k} {n}' for k in range(len(host)) for n in ('header', 'body')] + ['KS']
+    edges = [*load, *(e for f in frames for e in f)]
+    if edges[0] != ways[0].get('first_frame_edge') or edges[-1] != ways[0].get('last_frame_edge'):
+        return None, ['host_ring_load_dates_do_not_cover_the_frames']
+    if any(b - a < FRAME_GAP for a, b in zip(edges, edges[1:])):
+        return None, ['host_ring_frames_closer_than_4_clocks']
+    return [dict(at=e + FORWARD, count=1, step=1, source=f'{adapter} {n}') for e, n in zip(edges, names)], []
 
 
 def check(bookings, booking, copy='A'):

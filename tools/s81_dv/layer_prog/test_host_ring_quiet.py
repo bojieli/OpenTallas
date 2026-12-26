@@ -269,3 +269,38 @@ def test_pipeline_boot_reports_it(tmp_path, monkeypatch):
 def test_return_in_the_past():
     d = lambda *x: H.return_in_the_past(dict(zip(('local_status_sample', 'local_return_send', 'local_epoch_at_config_body_capture'), x)))
     assert [d(0, 1, 1), d(1, 1, 1), d(0, 2, 1), d(0, 1), d(0, 1, None)] == [True, False, False, None, None]
+
+
+def with_load():
+    b, j = good()
+    for d, w in enumerate(j['host_way'], 1):
+        w['load_edges'] = [10000 * d, 10000 * d + 8, 10000 * d + 40]
+    return j
+
+
+def test_dates_at_the_merge_name_every_frame_once():
+    rows, why = H.dates_at_merge(with_load(), 'd2')
+    assert why == [] and [r['at'] for r in rows] == [20003, 20011, 20043] + [x for k in range(N) for x in (20103 + 16 * k, 20107 + 16 * k)] + [20103 + 16 * N]
+    assert all((r['count'], r['step']) == (1, 1) for r in rows) and len({r['source'] for r in rows}) == HBC_ALL
+    assert rows[0]['source'] == 'd2 load record header' and rows[-1]['source'] == 'd2 KS'
+
+
+HBC_ALL = H.HBC_FRAMES + 2 * N + 1
+
+
+@pytest.mark.parametrize('change,cause', [
+    (lambda j: drop(j, 'host_way'), 'load_dates_unknown'),
+    (lambda j: j['host_way'][1].pop('load_edges'), 'load_dates_unknown'),
+    (lambda j: j['host_way'][1]['load_edges'].pop(), 'load_dates_unknown'),
+    (lambda j: j['host_way'][1].update(load_edges=[20000, None, 20040]), 'load_dates_unknown'),
+    (lambda j: j['host_way'].append(dict(j['host_way'][1])), 'load_dates_unknown'),
+    (lambda j: j['host_slots'][1]['transit'].pop(), 'load_dates_unknown'),
+    (lambda j: j['host_way'][1].update(load_edges=[20001, 20008, 20040]), 'load_dates_do_not_cover_the_frames'),
+    (lambda j: j['host_way'][1].update(last_frame_edge=20149), 'load_dates_do_not_cover_the_frames'),
+    (lambda j: j['host_way'][1].update(load_edges=[20000, 20003, 20040]), 'frames_closer_than_4_clocks'),
+    (lambda j: j['host_way'][1].update(load_edges=[20000, 20008, 20097]), 'frames_closer_than_4_clocks'),
+    (lambda j: j['transit_route'].pop(), 'die_not_on_the_way')])
+def test_dates_at_the_merge_are_complete_or_absent(change, cause):
+    j = with_load()
+    change(j)
+    assert H.dates_at_merge(j, 'd2') == (None, ['host_ring_' + cause])
