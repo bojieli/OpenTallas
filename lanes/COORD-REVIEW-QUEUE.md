@@ -89311,3 +89311,4 @@ intel3: ok
 - 2026-12-26 03:10 PST DISK-WARN epyc10 /srv/opentallas-scratch2: only 150 GB free (warning steps 150/100/75 GB, alert floor 50 GB) (cron disk_rate.py; read-only)
 - 2026-12-26 03:10 PST FLEET-FIX [WS-DISK -> COORD] workstation / is back above 10 GB free (13 GB) at 2026-12-26T11:10:01Z.
 - OPS-LANE 03:10 PST trend: epyc10 scratch2 142907 MB (floor 50 GB), epyc14 scratch2 135800 MB (floor 150 GB).
+- 2026-12-26 03:10 PST DISK-WARN epyc14 /srv/opentallas-scratch2: only 143 GB free (warning steps 150/100/75 GB, alert floor 50 GB) (cron disk_rate.py; read-only)
