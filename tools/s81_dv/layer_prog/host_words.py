@@ -17,10 +17,12 @@ What a second word does was simulated by S81-RTL-MAIN on the seqhost source, 26 
   length 0x11, BEGIN and rows 0x10, templates 0x13    nothing                                            allowed
   load word while a job runs      programme: later starts give no commands, sticky fault; template: the running job issues
                                   wrong commands; G unit row and length: fault (read)                    refused
-  SEAL alone after all jobs       sealed again, but one status fault bit is unexplained                  refused
-  whole programme after all jobs  accepted, no fault, commands right (3 seeds)                           gap until the record is filed
-He ran seqhost alone; the bench ends with FAIL because its old status comparison does not fit these cases.  G unit rows, slot table and identity set
-of a second programme were not measured.
+  SEAL alone after all jobs       sealed again, next start right, no fault                               refused: never needed
+  whole programme after all jobs  accepted, no fault, commands right (3 seeds)                           allowed
+Record: S81-RTL-MAIN/s81-second-programme-1226.tgz, sha256 89926e51423f, on the evidence hub.  He ran seqhost alone.  A second identity set and a
+second slot table were not measured.
+Full layer programmes do not run from seqhost yet: L0, L2, L14 and L20 have 925 to 1,245 rows, seqhost holds 128.  split_jobs cuts them into parts but
+keeps the old dates, so each part starts before the one before it has ended, and a load word during a job is fault code 1.
 A job is over when the host has seen its RESULT.  That proves that its h messages have left, not that seqhost has issued its last row: gap.  The parts
 of a split position share one RESULT, so nothing shows the end of a part before the next part is loaded: gap.
 Data is counted, never compared: two blocks can be equal.  A header states its data words in bits [255:240]; up to 4 headers may wait for their data
@@ -40,7 +42,7 @@ from layer_prog.native_mu_calendar import decode_initialization
 
 SET = ('LOAD', 'BODY', 'COMMIT')
 HEADERS_AHEAD = 4
-SECOND_PROGRAMME = 'host_words_second_programme_without_reset_not_measured'
+SECOND_IDENTITY = 'host_words_second_identity_set_without_reset_not_measured'
 G_ROW_AGAIN = 'host_words_g_unit_row_set_again_after_a_start_not_measured'
 NOT_STATED = 'host_words_load_while_the_end_of_the_last_job_is_not_stated'
 SPLIT = 'host_words_end_of_a_part_of_a_split_position_not_observable'
@@ -96,7 +98,7 @@ def check(items):
                 if ident is not None and x[1] != ident:
                     if not started:
                         stop(i, 'second identity before the first programme was started')
-                    gap(SECOND_PROGRAMME, i)
+                    gap(SECOND_IDENTITY, i)
                 ident = x[1]
             part = (part + 1) % 3
             continue
@@ -155,8 +157,6 @@ def check(items):
                     stop(i, 'second SEAL, the programme would never be accepted')
                 if started and not begun:
                     stop(i, 'SEAL without a new BEGIN')
-                if started:
-                    gap(SECOND_PROGRAMME, i)
                 sealed, valid, begun, last_ks = True, True, False, None
             elif op == 0x10:
                 if sealed:

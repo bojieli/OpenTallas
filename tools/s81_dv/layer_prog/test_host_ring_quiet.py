@@ -313,7 +313,7 @@ def test_pipeline_boot_reports_it(tmp_path, monkeypatch):
         run(change, name)
         return {g['cause'] for g in json.loads((tmp_path / name / 'manifest.json').read_text())['gaps'] if g['cause'].startswith('host_words')}
     job['words'] = [PB.D.csr_pw(0, 3 << 26), *[PB.D.csr_template(k, 0) for k in range(N - 2)], seal]
-    always = {'host_words_last_row_issued_before_the_result_not_shown', 'host_words_second_programme_without_reset_not_measured'}
+    always = {'host_words_last_row_issued_before_the_result_not_shown'}
     assert words_gaps(two(after_results=[[0, 0]]), 'two_ok') == always
     assert words_gaps(two(after_results=[[0, 0], [5, 0]]), 'two_other') == always      # user 5 never ran on this die
     assert words_gaps(two(), 'two_open') == always | {'host_words_load_while_the_end_of_the_last_job_is_not_stated'}

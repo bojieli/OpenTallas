@@ -99,11 +99,12 @@ def test_identity_set_is_repeated_as_a_whole_only():
 
 
 # ---- second programme
-def test_second_programme_without_reset_is_a_gap():
+def test_second_programme_passes_and_second_identity_is_a_gap():
     second = [BEGIN, ROW, SEAL, KS]
-    assert causes(GOOD + [OVER] + second[:-1] + [('KS', 12)]) == [W.LAST_ROW, W.SECOND_PROGRAMME]
-    assert causes(GOOD + second) == [W.SPLIT, W.SECOND_PROGRAMME]   # same job: next part of a split position
-    assert causes(GOOD + [(k, 'b') for k, _ in ID]) == [W.SECOND_PROGRAMME]
+    assert causes(GOOD + [OVER] + second[:-1] + [('KS', 12)]) == [W.LAST_ROW]
+    assert causes(GOOD + second) == [W.SPLIT]                       # same job: next part of a split position
+    assert causes(GOOD + [(k, 'b') for k, _ in ID]) == [W.SECOND_IDENTITY]
+    stops(GOOD + [OVER, SEAL], 'SEAL without a new BEGIN')
     stops(ID + [(k, 'b') for k, _ in ID] + GOOD[3:], 'second identity before')
     stops(GOOD + [OVER] + second + [KS], 'started twice')
 
