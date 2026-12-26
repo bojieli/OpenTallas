@@ -1,0 +1,98 @@
+"""PAIR-IMAGE 12-26 (COORD): a kit built while the common link image was open is signed only after the comparison with the final image."""
+import ast
+import hashlib
+import json
+import sys
+from pathlib import Path
+
+import pytest
+
+HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE))
+import signoff as S  # noqa: E402
+
+K = 0x03b2b9be
+
+
+def _kit(d, built=(K,), **receipt):
+    """a kit with the mark and, when given, a receipt; receipt values replace those of a good one"""
+    d.mkdir(parents=True, exist_ok=True)
+    (d / "config.mk").write_text("export X = 1\n")
+    m = d / S.PAIR_OPEN
+    m.write_text(json.dumps(dict(pair_programme={"kv3_sys_c": dict(state="open", mark="profile ROM content open", txdp_built=list(built))})))
+    if receipt:
+        receipt.pop("good", None)
+        (d / S.PAIR_CLOSED).write_text(json.dumps({**dict(verdict="PASS", types=["kv3_sys_c"], txdp=K, image_sha256="a" * 64,
+                                                         mark_sha256=hashlib.sha256(m.read_bytes()).hexdigest()), **receipt}))
+    return d
+
+
+def _judge(kit):
+    r = S.pair_image_guard(dict(inputs=dict(kit=str(kit)), verdict="SIGNED", local_verdict="SIGNED", release_qualified=True, reasons=[]))
+    return r["verdict"], r["reasons"]
+
+
+def test_a_kit_without_the_mark_is_unchanged(tmp_path):
+    assert _judge(tmp_path) == ("SIGNED", [])
+    r = dict(verdict="SIGNED", reasons=[])
+    assert S.pair_image_guard(dict(r)) == r                      # a record that names no kit
+
+
+def test_open_is_not_signed_and_closed_is(tmp_path):
+    v, why = _judge(_kit(tmp_path / "a"))
+    assert v == "NOT SIGNED" and "profile ROM content open" in why[0]
+    assert _judge(_kit(tmp_path / "b", good=1)) == ("SIGNED", [])
+
+
+@pytest.mark.parametrize("bad", [dict(txdp=K + 1), dict(txdp=None), dict(verdict="FAIL"), dict(image_sha256=None), dict(image_sha256="abc"),
+                                 dict(mark_sha256="0" * 64), dict(types=["kv3_hub_C"])])
+def test_a_receipt_that_does_not_fit_is_not_signed(tmp_path, bad):
+    assert _judge(_kit(tmp_path / "k", **bad))[0] == "NOT SIGNED"
+
+
+def test_another_txdp_in_the_netlist_is_not_signed(tmp_path):
+    assert "another netlist" in _judge(_kit(tmp_path / "k", built=(50529302,), good=1))[1][0]
+    assert _judge(_kit(tmp_path / "l", built=(K, K - 1), good=1))[0] == "NOT SIGNED"
+
+
+@pytest.mark.parametrize("text", ["", "{}", "[]", '{"pair_programme": {}}', '{"pair_programme": {"kv3_sys_c": {"txdp_built": []}}}',
+                                  '{"pair_programme": {"kv3_sys_c": {"txdp_built": [null]}}}'])
+def test_an_unreadable_mark_is_not_signed(tmp_path, text):
+    k = _kit(tmp_path / "k", good=1)
+    (k / S.PAIR_OPEN).write_text(text)
+    assert _judge(k)[0] == "NOT SIGNED"
+    (k / S.PAIR_OPEN).write_text(json.dumps(dict(pair_programme={"kv3_sys_c": dict(txdp_built=[K])})))
+    (k / S.PAIR_CLOSED).write_text("[]")
+    assert _judge(k)[0] == "NOT SIGNED"
+
+
+def test_an_eco_folder_follows_its_parent_kit(tmp_path):
+    e = _kit(tmp_path / "k") / "eco_1/i0"
+    e.mkdir(parents=True)
+    (e / "config_eco.mk").write_text("export X = 2\n")
+    assert _judge(e)[0] == "NOT SIGNED"
+    _kit(tmp_path / "k", good=1)
+    assert _judge(e) == ("SIGNED", [])
+
+
+def test_the_verdict_function_calls_the_guard_after_the_profile():
+    src = ast.parse((HERE / "signoff.py").read_text())
+    calls = [[(c.func.id if isinstance(c.func, ast.Name) else c.func.attr) for s in f.body if isinstance(s, ast.Expr) and isinstance(s.value, ast.Call)
+              for c in [s.value] if isinstance(c.func, (ast.Name, ast.Attribute))] for f in ast.walk(src) if isinstance(f, ast.FunctionDef)]
+    hit = [c for c in calls if "pair_image_guard" in c]
+    assert len(hit) == 1 and hit[0].index("apply") < hit[0].index("pair_image_guard")
+
+
+def test_gen_phys_carries_the_mark_into_the_kit():
+    """the lines of gen_phys themselves, run on a kit_rtl.json with and without the mark"""
+    s = (HERE / "gen_phys.py").read_text()
+    a = s.index('            _ppm = json.loads(')
+    code = compile("if 1:\n" + s[a:s.index("            import bind_gate_scope as GSC", a)], "gen_phys", "exec")
+    import tempfile
+    with tempfile.TemporaryDirectory() as d:
+        kj, kit = Path(d) / "kit_rtl.json", _kit(Path(d) / "kit", good=1)
+        for man, there in ((dict(pair_programme={"kv3_sys_c": dict(state="open", txdp_built=[K])}), True), ({}, False)):
+            kj.write_text(json.dumps(man))
+            exec(code, dict(json=json, Path=Path, kits=[kit], _kj=kj))
+            assert (kit / S.PAIR_OPEN).exists() is there and not (kit / S.PAIR_CLOSED).exists()
+            assert (S.pair_image_problem(kit) is not None) is there
