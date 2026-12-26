@@ -3578,6 +3578,15 @@ def pg_pin_check_mode():
     return os.environ.get("OT_PG_PIN_CHECK", "").strip() in ("1", "warn")
 
 
+def pg_short_v56_on():
+    """PG-SHORT-V56 (COORD 12-25): gen env OT_PG_SHORT_V56=drop takes out the M5-M6 supply vias pdngen makes at strap ends (32 nm cuts in a
+    288 nm M6 strap, V5.M6.AUX.2).  Default off: a kit generated without it is unchanged."""
+    v = os.environ.get("OT_PG_SHORT_V56", "").strip()
+    if v not in ("", "0", "drop"):
+        raise SystemExit(f"OT_PG_SHORT_V56={v!r}: only drop, 0 or empty")
+    return v == "drop"
+
+
 def pg_rail_check_on():
     """PG-RAIL-CHECK-1 (COORD 11-17): runs on every kit (blocking or advisory: pg_rail_check_blocking); gen env OT_PG_RAIL_CHECK=0 off."""
     return os.environ.get("OT_PG_RAIL_CHECK", "").strip() != "0"
@@ -10462,6 +10471,9 @@ def write_type_kit(P, tn, out, rtl_files, util=0.5, proof=False, root=None, hold
         shutil.copyfile(Path(__file__).with_name("pg_phy_vss_bridge.tcl"), kd / "pg_phy_vss_bridge.tcl")
         (kd / "pg_phy_vss_bridge_hook.tcl").write_text(phy_vss_bridge_hook_tcl(vss_rects))
         post_pdn.append("/work/pg_phy_vss_bridge_hook.tcl")
+    if pg_short_v56_on():       # PG-SHORT-V56: before the pin and rail checks, so they judge the grid that is built
+        shutil.copyfile(Path(__file__).with_name("pg_short_v56.tcl"), kd / "pg_short_v56.tcl")
+        post_pdn.append("/work/pg_short_v56.tcl")
     if pg_pin_check_mode():     # PG-PINBAND-1: pin-access check right after PDN (last POST_PDN step), fails the kit early
         shutil.copyfile(Path(__file__).with_name("pg_pin_check.tcl"), kd / "pg_pin_check.tcl")
         shutil.copyfile(Path(__file__).with_name("pg_cell_keepout.tcl"), kd / "pg_cell_keepout.tcl")
