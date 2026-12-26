@@ -88864,3 +88864,4 @@ epyc13: ok
 epyc14: ok
 intel3: ok
 - 2026-12-26 01:25 PST DIED [HEAD-REBUILD] ot-run oth-ubuntu-1961041-1798277051 on renewed-glider: rc=1 after 112 s, ended 09:25:57, log /srv/opentallas-scratch2/claude/HEAD-REBUILD/lep0N_so/fix/gate/control.log, cmd: --mem 30 --threads 2 --hosts epyc9 --strict-host --dir /srv/opentallas-scratch2/claude/HEAD-REBUILD/lep0N_so/fix/gate/control -- docker run  | class=TOOL-TRACEBACK cause=TypeError: 'int' object is not callable
+- 2026-12-26 01:26 PST FLEET load table: 2026-12-26T09:25:59Z | intel2 31.67/112 477GB MemAvailable, disk 97% used | epyc7 114.84/96 306GB MemAvailable, disk 95% used | epyc8 134.71/96 250GB MemAvailable, disk 99% used | epyc9 66.87/96 366GB MemAvailable, disk 98% used | epyc10 108.89/96 539GB MemAvailable, disk 97% used | epyc13 157.15/96 438GB MemAvailable, disk 95% used | epyc14 88.85/96 321GB MemAvailable, disk 97% used | intel3 112.35/112 534GB MemAvailable, disk 95% used
