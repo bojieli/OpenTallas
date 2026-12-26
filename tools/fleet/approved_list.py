@@ -99,20 +99,20 @@ def entries(text):
     return out
 
 
-def refusal(t, hosts, now=None):
-    """-> (None, "approver, list sha") when a list that is valid now names exactly this path on this host, else (why, None).  hosts = the names of this host"""
+def named(t, hosts, now=None):
+    """yields (why, None, None) for every reason a list does not count, and (None, row, entry) for each list that is valid now and names exactly this path on
+    this host.  hosts = the names of this host"""
     now = time.time() if now is None else now
     try:
         with open(DIR + "/table.tsv") as f:
             lines = f.read().split("\n")
     except (OSError, UnicodeDecodeError) as e:
-        return "the approved lists can't be read here (%s)%s" % (type(e).__name__, SEND), None
+        yield "the approved lists can't be read here (%s)" % type(e).__name__, None, None; return
     m = re.fullmatch(re.escape(HEAD).replace("%d", r"(\d+)"), lines[0])
     if not m or lines[-2:] != ["# end", ""] or len(lines) - 3 != int(m.group(2)):
-        return "the table of approved lists is damaged%s" % SEND, None
+        yield "the table of approved lists is damaged", None, None; return
     if not -600 <= now - int(m.group(1)) <= MAX_AGE_S:
-        return "the table of approved lists is %.0f min old, the hub was not reached%s" % ((now - int(m.group(1))) / 60, SEND), None
-    why = "no approved list names it on this host"
+        yield "the table of approved lists is %.0f min old, the hub was not reached" % ((now - int(m.group(1))) / 60), None, None; return
     for ln in lines[1:-2]:
         try:
             r = row(ln)
@@ -125,17 +125,44 @@ def refusal(t, hosts, now=None):
             e = entries(b.decode())
             if len(e) != r["n"]:
                 raise ValueError("list %s has %d paths, approved are %d" % (r["sha"][:12], len(e), r["n"]))
-            if t not in e:
-                continue
-            real = state(t)                                                       # read now, right before the deletion
-            if e[t][0] != real[0]:
-                why = "the list says %s, it is a %s now" % (e[t][0], real[0])
-            elif e[t] != real:
-                why = "the %s is not the one that was approved: %d bytes %s, now %d bytes %s" % (real[0], e[t][1], e[t][2][:12], real[1], real[2][:12])
-            else:
-                return None, "%s, list %s" % (r["by"], r["sha"][:12])
+            if t in e:
+                yield None, r, e[t]
         except (ValueError, OSError) as x:
-            why = str(x)[:160]
+            yield str(x)[:160], None, None
+
+
+def refusal(t, hosts, now=None):
+    """-> (None, "approver, list sha") when an approved list names exactly this path and what lies there is still what was approved, else (why, None)"""
+    why = "no approved list names it on this host"
+    for bad, r, e in named(t, hosts, now):
+        if bad:
+            why = bad; continue
+        try:
+            real = state(t)                                                       # read now, right before the deletion
+        except (ValueError, OSError) as x:
+            why = str(x)[:160]; continue
+        if e == real:
+            return None, "%s, list %s" % (r["by"], r["sha"][:12])
+        why = ("the list says %s, it is a %s now" % (e[0], real[0]) if e[0] != real[0] else
+               "the %s is not the one that was approved: %d bytes %s, now %d bytes %s" % (real[0], e[1], e[2][:12], real[1], real[2][:12]))
+    return why + SEND, None
+
+
+def user_row(t, hosts, manifest_sha, size, now=None):
+    """USER-APPROVED: a sealed tree goes only on the user's own yes -> (None, "USER, list sha: words") or (why, None).  The row's approver starts with USER and its reason holds the
+    user's words with the date; the list's entry is the tree with the sha256 of its manifest (tree_manifest.py)"""
+    why = "no approved list names it on this host"
+    for bad, r, e in named(t, hosts, now):
+        if bad:
+            why = bad
+        elif not re.match(r"USER\b", r["by"]):
+            why = "it is a sealed tree and the approver is %s, not USER" % r["by"]
+        elif not re.search(r"20\d\d-\d\d-\d\d", r["why"]) or len(r["why"].strip()) < 15:
+            why = "the approval does not hold the user's words and their date"
+        elif e != ("tree", size, manifest_sha):
+            why = "the approval is for %s, %d bytes, manifest %s; this is a tree, %d bytes, manifest %s" % (*e[:2], e[2][:12], size, manifest_sha[:12])
+        else:
+            return None, "%s, list %s: %s" % (r["by"], r["sha"][:12], r["why"])
     return why + SEND, None
 
 

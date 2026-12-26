@@ -336,11 +336,12 @@ def kit_reference_refusal(tree, depth=KIT_DEPTH):
     return None
 
 
-def refusals(tree, ents, g, protected=None, now=None, min_age_s=None):
+def refusals(tree, ents, g, protected=None, now=None, min_age_s=None, parts=None):
     """the stays-in-force checks; first reason or None"""
     now = time.time() if now is None else now
     age = MIN_AGE_S if min_age_s is None else min_age_s
-    why = g.refuse(tree, protected, sealed_ok=True) if protected is not None else g.refuse(tree, sealed_ok=True)
+    kw = dict(sealed_ok=True, **({} if parts is None else {"parts": parts}))
+    why = g.refuse(tree, protected, **kw) if protected is not None else g.refuse(tree, **kw)
     if why:
         return why
     if hasattr(g, "keep_refusal"):
@@ -425,8 +426,14 @@ def sealed_delete(tree, receipt_path, execute, g, protected=None, runner=None, n
         f"{info['hardlinked']} hard-linked); record {rec}")
     if not execute:
         out(f"WOULD-DELETE {tree} (dry run: add --execute to delete)"); return 0
+    return carry_out(tree, ents, signature(ents), g, os.path.abspath(receipt_path), rmtree, out)
+
+
+def carry_out(tree, ents, sig, g, proof, rmtree=None, out=print, again=None, stay=()):
+    """the deletion of a tree that was verified: rename, look again, write the manifest, look again, delete.  proof = the file that proves it (for the log);
+    again(path) -> reason or None is asked on the renamed tree, on top of the signature.  stay = folders in the tree nobody can list: they and the folders
+    above them are left standing under the old name, with the mode they have"""
     before = os.statvfs(os.path.dirname(tree))
-    sig = signature(ents)
     # CLOSE THE WINDOW (PR-REVIEW #729): rename the tree inside its folder first (atomic; a writer using the old path fails from here on), THEN look again
     # (signature, open handles under both names, the manifest's file set) and only then delete.  Any difference: rename back, nothing deleted.
     moved = f"{tree}.deleting-{os.getpid()}-{int(time.time())}"
@@ -443,9 +450,12 @@ def sealed_delete(tree, receipt_path, execute, g, protected=None, runner=None, n
             out(f"FAILED {tree}: {why}; and the rename back FAILED ({e}): the tree is at {moved}, nothing deleted")
         return 1
 
-    cur, bad = walk_stat(moved)
+    cur, bad = walk_stat(moved, stay)
     if cur != sig or bad:
         return back("the tree changed while it was being verified")
+    why = again(moved) if again else None
+    if why:
+        return back(why)
     for name in (moved, tree):
         why = g.live_usage_refusal(name, fresh=True)
         if why:
@@ -458,24 +468,135 @@ def sealed_delete(tree, receipt_path, execute, g, protected=None, runner=None, n
         return back("the delete manifest could not be written")
     if files != {r for r, v in ents.items() if v[0] != "d"}:
         return back("the manifest's file set differs from the verified set")
-    cur, bad = walk_stat(moved)                        # once more after the (long) manifest walk, directly before the first unlink
+    cur, bad = walk_stat(moved, stay)                  # once more after the (long) manifest walk, directly before the first unlink
     if cur != sig or bad:
         return back("the tree changed while the delete manifest was written")
     out(f"MANIFEST {tree} -> {mf}")
     if hasattr(g, "log_liveness"):
-        g.log_liveness(g.liveness_row(tree, "ot-delete", "delete-sealed", receipt=os.path.abspath(receipt_path)))
+        g.log_liveness(g.liveness_row(tree, "ot-delete", "delete-sealed", receipt=proof))
     why = g.live_usage_refusal(moved, fresh=True) or g.live_usage_refusal(tree, fresh=True)    # PR-REVIEW #729: once more directly before chmod / rmtree
     if why:
         return back(why)
-    if rmtree is None:
-        make_writable(moved)
+    parts = [os.path.join(moved, r) for r in parts_of(ents, stay)] if stay else [moved]
     try:
-        (rmtree or shutil.rmtree)(moved)
+        if stay:
+            for r in {""} | {a for u in stay for a in above(u)}:        # only the folders above: never the one nobody can list
+                os.chmod(os.path.join(moved, r) if r else moved, stat.S_IMODE(os.lstat(os.path.join(moved, r)).st_mode) | stat.S_IWUSR)
+        for p in parts:
+            if os.path.islink(p) or not os.path.isdir(p):
+                os.unlink(p); continue
+            if rmtree is None:
+                make_writable(p)
+            (rmtree or shutil.rmtree)(p)
     except OSError as e:
         out(f"FAILED {tree}: {e}; the rest is at {moved}"); return 1
+    if stay:
+        try:
+            os.rename(moved, tree)
+        except OSError as e:
+            out(f"FAILED {tree}: the rest could not be renamed back ({e}): it is at {moved}"); return 1
+        out(f"LEFT {tree}: {len(stay)} folder(s) that can't be listed, with the folders above them: " + ", ".join(stay))
     after = os.statvfs(os.path.dirname(tree))
     out(f"DELETED {tree}  df before {before.f_bavail * before.f_frsize / 2**30:.1f} GB after {after.f_bavail * after.f_frsize / 2**30:.1f} GB")
     return 0
+
+
+def user_approved_delete(tree, manifest, execute, g, al, hosts, protected=None, now=None, min_age_s=None, rmtree=None, out=print):
+    """USER-APPROVED 12-25: a sealed tree whose content is NOT archived, on the user's own written yes.  -> exit code.
+    al = approved_list; the approval replaces the archive proof of sealed_delete() and nothing else: refusals() (guard, protected list, .keep, lease, 48 h, kits that name
+    the tree) stays, and the tree must be the one in the manifest whose sha256 the approval names (tree_manifest.py), before and after the rename.
+    A folder nobody can list (type u) is left standing with the folders above it.  This program can't check that the words in the row are the user's: COORD alone
+    writes a USER row, after the user said yes in COORD's own session."""
+    if HERE not in sys.path:
+        sys.path.append(HERE)
+    import tree_manifest as TM
+    tree = os.path.abspath(tree)
+    skip = lambda why: (out(f"SKIP {tree}: user-approved delete refused: {why}"), 1)[1]
+    if os.path.islink(tree) or os.path.realpath(tree) != tree or not os.path.isdir(tree):
+        return skip("not a real directory (symlink or non-canonical path)")
+    if os.path.realpath(manifest).startswith(tree + "/"):
+        return skip("the manifest lies in the tree itself")
+    try:
+        name, msha, want = TM.load(manifest)
+    except (OSError, ValueError) as e:
+        return skip(f"manifest unusable: {e}")
+    if name != tree:
+        return skip(f"the manifest is for {name}")
+    size = sum(v[1] for v in want.values() if v[0] == "f")
+    why, by = al.user_row(tree, hosts, msha, size, now)
+    if why:
+        return skip(why)
+    stay = sorted(r for r, v in want.items() if v[0] == "u")
+    sig, bad = walk_stat(tree, stay)
+    if bad:
+        return skip("; ".join(bad[:5]))
+    parts = [os.path.join(tree, r) for r in parts_of(sig, stay)] if stay else None
+    if parts == []:
+        return skip("nothing in it can be deleted: only folders that can't be listed")
+    ents = {r: (k, n, None, links, m) for r, (k, n, m, links) in sig.items()}
+    try:
+        why = refusals(tree, ents, g, protected, now, min_age_s, parts) or TM.difference(tree, want)
+        shared = {} if why else outside_links(tree)
+        if shared:
+            why = next((f"{shared[i]} is a hard link to {p}, which is on the protected list" for p, i in inodes(protected) if i in shared), None)
+    except (OSError, ValueError) as e:
+        why = str(e)
+    if why:
+        return skip(why)
+    if shared:
+        out(f"HARD-LINKS {tree}: {len(shared)} file(s) have another name outside the tree, which stays: " + ", ".join(sorted(shared.values())[:20]) + (" ..." if len(shared) > 20 else ""))
+    files = sum(1 for v in ents.values() if v[0] != "d")
+    rec = write_record(tree, manifest, {"_archives": []}, dict(files=files, bytes=size, approved=by), dry=not execute)
+    out(f"VERIFIED {tree}: {files} files {size / 2**30:.1f} GB unchanged since the manifest {msha[:12]}; approved: {by}; NOT archived; record {rec}")
+    if not execute:
+        out(f"WOULD-DELETE {tree} (dry run: add --execute to delete)"); return 0
+    why, _ = al.user_row(tree, hosts, msha, size)                  # the comparison may have taken long: is the approval still valid?
+    if why and now is None:
+        return skip(why)
+
+    def again(moved):
+        try:
+            return TM.difference(moved, want)
+        except (OSError, ValueError) as e:
+            return str(e)
+    return carry_out(tree, ents, sig, g, os.path.abspath(manifest), rmtree, out, again, stay)
+
+
+def above(rel):
+    """the folders between the tree and rel, without either"""
+    out = []
+    while rel := os.path.dirname(rel):
+        out.append(rel)
+    return out
+
+
+def parts_of(ents, stay):
+    """the topmost paths that can go while the folders in stay and everything above them are left standing"""
+    keep = set(stay) | {a for u in stay for a in above(u)}
+    return sorted(r for r in ents if r not in keep and (not os.path.dirname(r) or os.path.dirname(r) in keep))
+
+
+def outside_links(tree):
+    """{(st_dev, st_ino): path in the tree} for every file that has more names than the tree holds"""
+    seen = {}
+    for dp, _d, fs in os.walk(tree):
+        for f in fs:
+            st = os.lstat(os.path.join(dp, f))
+            if stat.S_ISREG(st.st_mode) and st.st_nlink > 1:
+                n = seen.setdefault((st.st_dev, st.st_ino), [0, st.st_nlink, os.path.relpath(os.path.join(dp, f), tree)])
+                n[0] += 1
+    return {k: r for k, (n, links, r) in seen.items() if n < links}
+
+
+def inodes(protected):
+    """(path, (st_dev, st_ino)) of every file of the protected list that exists here"""
+    for p in protected or ():
+        try:
+            st = os.stat(p)
+        except OSError:
+            continue
+        if stat.S_ISREG(st.st_mode):
+            yield p, (st.st_dev, st.st_ino)
 
 
 def write_manifest(tree, name_as=None):
@@ -495,8 +616,8 @@ def write_manifest(tree, name_as=None):
     return mf, files
 
 
-def walk_stat(tree):
-    """the lstat-only signature of the tree (no hashing)"""
+def walk_stat(tree, stay=()):
+    """the lstat-only signature of the tree (no hashing).  stay: folders that nobody can list, they are not entered"""
     ents, bad, dev = {}, [], os.lstat(tree).st_dev
     stack = [""]
     while stack:
@@ -513,7 +634,7 @@ def walk_stat(tree):
                 bad.append(str(ex)); continue
             k = "l" if stat.S_ISLNK(st.st_mode) else "d" if stat.S_ISDIR(st.st_mode) else "f"
             ents[r] = (k, st.st_size if k == "f" else 0, st.st_mtime_ns, st.st_nlink)
-            if k == "d" and st.st_dev == dev:
+            if k == "d" and st.st_dev == dev and r not in stay:
                 stack.append(r)
     return ents, bad
 

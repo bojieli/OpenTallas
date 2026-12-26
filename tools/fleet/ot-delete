@@ -20,6 +20,11 @@ SHM (12-25): /dev/shm/<LANE>/<entry> and /dev/shm/<LANE> may go, a folder or one
 stay.  <LANE> is the caller's own only when it is exactly the caller's name (KIT-OPS-3 and KIT-OPS-1225 are not KIT-OPS).  The name is a statement, not a
 proof: for everything outside /dev/shm/<own lane> the list COORD approved decides, never the name.  A listed path goes only while type, bytes and content
 (for a folder every file in it) are still the approved ones, read right before the deletion; approved_list.py PATH... prints the list.
+USER-APPROVED (12-25): ot-delete --user-approved MANIFEST [--execute] TREE deletes a sealed tree that has no archive, only on the user's own yes: a row of the approved lists
+with approver USER, the user's words and date, naming the tree and the sha256 of MANIFEST (tree_manifest.py write TREE MANIFEST).  It answers the tree's own seal; the keep
+markers (.fork.json of the tree too) need --release as well, and process, container, kits that name it, 48 h, protected list and keep list stay.  The tree must still be the one in MANIFEST.  Without --execute: dry run.
+Only COORD writes a USER row, and only after the user said yes in COORD's own session, with their words and the time; this program can't check that, so nobody else may write one.
+A folder that can't be listed (type u) stays with the folders above it; hard links to names outside are reported, one to a protected file refuses.
 TEMP-COPY (12-25): D=$(ot-delete --temp-folder PARENT) makes a folder for the calling job's own copies; ot-delete --temp-copy-of SOURCE FILE removes a copy in it,
 a listed database too, when SOURCE (/path or HOST:/path) is another file with the same sha256 now (temp_copy.py).  ot-delete --own-fork PATH RUN PATH is what row_gate says for a fork it made itself."""
 import importlib.util, os, re, shutil, subprocess, sys, time
@@ -250,6 +255,12 @@ def main(argv, guard=None, rmtree=None, rootrm=None, root_ok=None):
             receipt = opts[i + 1]; opts[i:i + 2] = ["--sealed-receipt-set", ""]; break
         if a.startswith("--sealed-receipt="):
             receipt = a.split("=", 1)[1]; opts[i] = "--sealed-receipt-set"; break
+    user_ok = None                                      # USER-APPROVED 12-25: --user-approved MANIFEST [--execute] TREE (sealed_delete.user_approved_delete); dry run unless --execute
+    if "--user-approved" in opts:
+        i = opts.index("--user-approved")
+        if opts.count("--user-approved") != 1 or i + 1 >= len(opts) or not opts[i + 1] or opts[i + 1].startswith("-") or receipt:
+            print("ot-delete: --user-approved takes one MANIFEST and does not combine with --sealed-receipt (nothing deleted)", file=sys.stderr); return 2
+        user_ok = receipt = opts[i + 1]; opts[i:i + 2] = []
     approved = "--approved" in opts                     # COORD 12-22: --approved [--execute] FOLDER (approved_delete.py, approval line on origin/main); --db-copy [--execute] FILE.odb...
     db_copy = "--db-copy" in opts
     execute = "--execute" in opts
@@ -300,7 +311,7 @@ def main(argv, guard=None, rmtree=None, rootrm=None, root_ok=None):
         return False
 
     if receipt or approved or db_copy:                  # KEEP-DBS 12-25: these ways do not go through g.refuse
-        for t in targets:
+        for t in targets if not user_ok else ():        # user_approved_delete() asks for every part that would go: a folder nobody can list stays
             why = load_keep_dbs().refusal(t, hosts={g.self_alias()} if hasattr(g, "self_alias") else ())
             if why:
                 print("SKIP %s: %s" % (os.path.abspath(t), why)); return 1
@@ -316,6 +327,8 @@ def main(argv, guard=None, rmtree=None, rootrm=None, root_ok=None):
                 print("SKIP all: guard list unreadable: %s" % err_); return 1
         sp = importlib.util.spec_from_file_location("sealed_delete", os.path.join(HERE, "sealed_delete.py"))
         sd = importlib.util.module_from_spec(sp); sp.loader.exec_module(sd)
+        if user_ok:
+            return sd.user_approved_delete(targets[0], user_ok, execute and "--dry" not in opts, g, load_approved(), {g.self_alias()} if hasattr(g, "self_alias") else (), prot_)
         return sd.sealed_delete(targets[0], receipt, execute and "--dry" not in opts, g, prot_, allow_all_reference=all_ref)
     if approved or db_copy:
         sp = importlib.util.spec_from_file_location("approved_delete", os.path.join(HERE, "approved_delete.py"))
