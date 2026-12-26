@@ -161,6 +161,13 @@ def shares(sid, k):
     return s
 
 
+def own_stations(inner, kind, k):
+    """cycles the plan's stations inside leaf k (LF_CS_*) add to a vs op: command and read data (PVS), read address and write (VSP), and
+    the ways to and from its lane unit"""
+    unit = dict(SW=('SW', 'SWR'), RA=('RA', 'RAR')).get(kind[:2], ())
+    return 2 * inner['PVS'][k] + 2 * inner['VSP'][k] + sum(inner[u][k] for u in unit)
+
+
 def plan(die, sched, sl, fixtures=None, avoid=frozenset()):
     """the slice's whole vs programme for the layer: per op {templates, rows, leaf windows}, leaves serialised"""
     info = die.slices()[sl]
@@ -184,6 +191,11 @@ def plan(die, sched, sl, fixtures=None, avoid=frozenset()):
     doc = LW.load()
     arrivals = None if doc is None else next(v for v in doc['slices'].values() if v['sid'] == sid)
     out = {}
+    try:
+        from layer_prog.leaf_transport import inner as leaf_inner
+    except ImportError:
+        from leaf_transport import inner as leaf_inner
+    inner = leaf_inner(info.get('params', ''))
     free = [0] * 5                                     # per leaf: first edge a new command may arrive
     order = [o for o in ('attn.q_rope', 'attn.z_quant', 'ffn.softplus_sqrt', 'ffn.bias', 'ffn.shared_swiglu',
                          'ffn.swiglu') if o in by]
@@ -266,7 +278,7 @@ def plan(die, sched, sl, fixtures=None, avoid=frozenset()):
             rec['rows'].append(dict(eng=eng, issue=t, arg=len(rec['templates']) - 1,
                                     what=f'vs {name} {ks[0][1]} n={ks[0][2]} leaves {lm:05b}'))
             for k, kind, n in ks:
-                dur = VS_DUR['SW'](n, 1) if kind == 'SWR' else VS_DUR[kind](n)
+                dur = (VS_DUR['SW'](n, 1) if kind == 'SWR' else VS_DUR[kind](n)) + own_stations(inner, kind, k)
                 rec['leaves'][k] = dict(cmd=t, op=kind[:2], wr=kind == 'SWR', n=n, dur=dur, end=t + dur, tix=len(rec['templates']) - 1)
                 free[k] = t + dur + GUARD
         if t_cmd0 > t_op:

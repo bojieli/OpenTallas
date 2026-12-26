@@ -15,3 +15,7 @@ PASS:575/575 HOST frames were queued, decoded by the real LEP and delivered to S
 Actual KS received3955, word1094007d001388, peerfault00. First VO was south3967, payload000000000000000000000000000000000000000000000000000000001fc0000200801. The explicit first-dispatch stop finished3968. All266 landings ready (last286), faults0, no host fault; measured period833000fs. Runtime rc0,1648.12s. See result.json, transport_profile.json and run.log.
 
 This closes the declared native HOST programming/KS reception/first VO existence smoke on the frozen11-01 source. It does not compare every compiled-calendar command or establish arithmetic output: the bench deliberately ends after first VO, TV count0. Full layer numerical/token completion and current-die source-cohort integration remain open. The current wc1 origin proposal was not activated. No new simulation was run to collect this terminal result.
+
+## Which host order this diagnostic uses (2026-12-25)
+
+This diagnostic waits for the die's alive word before it sends (`NATIVE_HOST_REMOTE_ALIVE`). A die built with `OT_S81_STATUS_HOLD_HOST` stays silent until the host has spoken, so this diagnostic would wait for ever on it. The order for such dies, and the fault check over all dies before a token is taken, are in `tools/s81/s81_host_start.py`; its test is `tools/s81/test_s81_host_start.py`.
