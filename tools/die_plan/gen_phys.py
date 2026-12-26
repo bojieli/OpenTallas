@@ -7560,6 +7560,23 @@ def macro_pg_pin_rects(lef, pin, layer):
     return out
 
 
+def pg_rails_in_core(pdn, core_area):
+    """PG-NARROW: [message] for every M5 / M6 / M7 stripe line of the grid {top} that leaves VDD or VSS without one whole
+    strap inside the core (pdngen puts the CENTRE of the first strap of the pair at core origin + offset, the other net's
+    one width + spacing later, repeating every pitch).  A
+    layer with only one net there leaves that net's rails unfed; with neither, pdngen stops (PDN-0185)."""
+    out = []
+    for m in re.finditer(r"^add_pdn_stripe -grid \{top\} -layer \{(M[567])\} -width \{([\d.]+)\} -spacing \{([\d.]+)\} "
+                         r"-pitch \{([\d.]+)\} -offset \{([\d.]+)\}", pdn, re.M):
+        layer = m.group(1)
+        wd, sp, pitch, off = (float(v) for v in m.groups()[1:])
+        lo, hi = (core_area[1], core_area[3]) if layer == "M6" else (core_area[0], core_area[2])
+        for net, at in (("VDD", off), ("VSS", off + wd + sp)):
+            if lo + at + wd / 2 > hi + 1e-6:          # no backward wrap: pdngen starts at the offset
+                out.append(f"{layer}: no whole {net} strap inside the core {lo:g}..{hi:g} um (offset {off:g}, pitch {pitch:g})")
+    return out
+
+
 def pg_top_stripes(pdn):
     """{layer: (width, spacing, pitch, offset)} of the tile (top) grid straps of a pdn.tcl text."""
     return {m[1]: tuple(map(float, m.groups()[1:])) for m in re.finditer(
@@ -10551,6 +10568,8 @@ def write_type_kit(P, tn, out, rtl_files, util=0.5, proof=False, root=None, hold
     pg_pub = core_pg_published(P, tn, macros, root, exclude={i for d in phy_doms for i in d[4]})
     if pg_die_phase_on(t):
         pdn = pdn_die_phase(pdn, kit_core_area(t))
+    if t.get("outline_um") and (bad := pg_rails_in_core(pdn, kit_core_area(t))):
+        raise gen_rtl.GenError(f"{tn}: unfed supply rails: " + "; ".join(bad))
     # PG-CORECONN-4R: the final tile straps against every placed macro's supply pins, core_pg_connect: false included
     # (PHY-domain macros: their region grid; published M7 views: the die M8 grid).  Report-only; sign-off
     # pg_connectivity judges the routed DB.

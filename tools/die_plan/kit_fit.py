@@ -8,6 +8,7 @@ boxes the kit will really place, for every type of every die:
 
 Pure functions on the raw plan dict; used by G0 (check.py check_kit_core_fit) and the pre-bind gate (plan_gate_pre.py class KITFIT)."""
 import math
+import os
 
 EPS = 1e-6
 
@@ -35,6 +36,24 @@ def placed_boxes(t):
 
 
 CORE_MARGIN_UM = 4.32      # row 0.27 / site 0.054 aligned
+# PG-NARROW (KV-BRIDGE-PC 12-26, PDN-0185 on kv3_bb_phy 17.28 um): with die-phase straps (pdn_die_phase) the M7 VDD/VSS pair
+# has strap centres at type-frame x = 4.128 / 4.512 + 8.64 k (0.288 wide: the pair spans 3.984..4.656).  A block narrower
+# than 17.616 um has no complete pair inside the
+# default 4.32 um W/E inset; it takes 2.16 um (40 sites: same site grid), which holds the pairs at 4.128 and 12.768.
+NARROW_MARGIN_UM = 2.16
+PG_M7_PAIR_AT_UM, PG_M7_PAIR_UM, PG_M7_PITCH_UM = 3.984, 0.672, 8.64   # left edge of the pair, its span, pitch
+
+
+def pg_pair_fits(w, west, east):
+    """True when a die-phase M7 VDD+VSS pair lies wholly inside [west, w - east] of a type of width w."""
+    x = PG_M7_PAIR_AT_UM
+    while x < west - 1e-6:
+        x += PG_M7_PITCH_UM
+    return x + PG_M7_PAIR_UM <= w - east + 1e-6
+
+
+def _die_phase(t):
+    return t.get("pg_die_phase") is True or os.environ.get("OT_PG_DIE_PHASE", "").strip() == "1"
 
 
 def kit_core_area(t, default_margin=CORE_MARGIN_UM):
@@ -62,6 +81,9 @@ def kit_core_area(t, default_margin=CORE_MARGIN_UM):
                      0.0 if oy<=default_margin+eps else default_margin,      # S
                      0.0 if ox+mw>=w-default_margin-eps else default_margin, # E
                      0.0 if oy+mh>=h-default_margin-eps else default_margin] # N
+        if _die_phase(t) and margins[0] == margins[2] == default_margin and not pg_pair_fits(w, *margins[0::2]) \
+                and pg_pair_fits(w, NARROW_MARGIN_UM, NARROW_MARGIN_UM):
+            margins = [NARROW_MARGIN_UM, margins[1], NARROW_MARGIN_UM, margins[3]]
     if not isinstance(margins,(list,tuple)) or len(margins)!=4:
         raise ValueError("kit_core_margins_um must be [W,S,E,N]")
     for v,step in zip(margins,(0.054,0.27,0.054,0.27)):
