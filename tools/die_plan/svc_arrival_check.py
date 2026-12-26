@@ -42,6 +42,10 @@ arrive and latches a sticky fault when a_v != b_v (dsdv_svc_sx_hrow.sv "wire mis
    slices s_3S / s_4S, and the common emission time upstream is not a lane property.  Unless given (--go-offset N or
    BIND_DIR/svc_go_arrival.json {"e_minus_w": N}) the root is UNDETERMINED and the required offset is reported.
 
+Output register of two scatter words (OT_SVC_SOX_10 / OT_SVC_SOX_12, dsdv_svc_sx.sv, SVC-RTL 12-25): the valid and the n low bits of the
+word a slice sends over one face leave one cycle later.  output_registers() adds that cycle to exactly these bits, so a word whose die
+lanes differ by it is whole, and one whose lanes do not is torn.  The slice is told by its face masks, as in the RTL.
+
 Line references (live formG2f tree): dsdv_svc_rs.sv:190-195 (p0/p1), :230-241 (cs, o0/o1); dsdv_svc_sx.sv:98-103 (IN, NR),
 :123-127 (OUT, NR + 1); dsdv_svc_sx_hrow.sv:159-161 (pin flop), :234-237 (go register); ot_s81_land.sv:20-24 (E + 1);
 die_j6_h8_gp1076.v:9397 (ld_dn_03_01 .k(3'd2)).  Bound example: lane rsv__svc_0__svc_1 delivers 6 edges (partition face 1 +
@@ -402,6 +406,62 @@ def read_lanes(bg, links):
     return words, seams, other, mem
 
 
+# (SO, SI, GO, GI) face masks of the slice -> (define, face the register sits on); the same table is in dsdv_svc_sx.sv
+SOX = {0xA33A: ("OT_SVC_SOX_10", 1), 0x8888: ("OT_SVC_SOX_12", 3)}
+
+
+def output_registers(src, types, words, mem):
+    """Add the extra output register to its bits of the scatter word (`words` is changed in place).  -> records for the report, [] = no
+    define set.  The evidence is the as-built define list, the as-built source text and the slice's face masks: the exchange is a closed
+    module in the bound netlist, so the register itself cannot be seen there."""
+    on = [d for d, _ in SOX.values() if d in src.defines]
+    if not on:
+        return []
+    rec = src.bind / "asbuilt_sources.json"              # the exchange is a leaf: asbuilt.ys reads its port stub, this record names its source
+    need(rec.is_file(), f"{', '.join(on)} set, but {rec} is missing")
+    rec, texts = json.loads(rec.read_text()), []
+    for name in sorted({*rec.get("lib", ()), *rec.get("full", ())}):
+        p = src.rebase(name)
+        raw = p.read_bytes() if p.is_file() else b""
+        if re.search(rb"^\s*module\s+dsdv_svc_sx\b", raw, re.M):
+            need(hashlib.sha256(raw).hexdigest() == rec.get("sha256", {}).get(name), f"{p} is not the file the elaboration read")
+            texts.append(raw.decode(errors="replace"))
+    need(len(texts) == 1, f"{', '.join(on)} set, but {len(texts)} as-built sources define dsdv_svc_sx")
+    body = preprocess(texts[0], src.defines)[0]
+    out = []
+    for s, t in sorted(types.items()):
+        need(t in src.mods, f"module {t} not among the bound sources")
+        fm = {int(x, 16) >> 24 for x in re.findall(r"\.FM\s*\(\s*40'h([0-9a-fA-F]{10})\s*\)", src.mods[t][1])}
+        need(len(fm) == 1, f"{', '.join(on)} set, but the face masks of slice {s:02d} ({t}) are not found")
+        define, face = SOX.get(fm.pop(), (None, 0))
+        if define not in on:
+            continue
+        need(re.search(r"`(?:ifdef|elsif)\s+%s\b" % define, texts[0]) and re.search(r"begin\s*:\s*g_sox\b", body),
+             f"{define} set, but the as-built dsdv_svc_sx has no such register")
+        n, key = int_expr(src.defines[define], src.defines), ("ss", s, nbr(s, face))
+        need(0 <= n <= 1076 and key in words, f"{define}={n}: no scatter word ss_{s:02d}_{nbr(s, face):02d} or width out of range")
+        if not n:
+            continue
+        size, st, moved = {}, {}, 0
+        for _, _, m in mem[key]:
+            size[m["source"]] = size.get(m["source"], 0) + nbits(m["sink_bits"])
+        need(sorted(size.values()) == [1, 1076], f"ss_{key[1]:02d}_{key[2]:02d}: valid and data are not told apart in bus_groups ({sorted(size.values())})")
+        for _, _, m in mem[key]:
+            bits = m.get("source_bits")
+            need(bits and nbits(bits) == nbits(m["sink_bits"]), f"ss_{key[1]:02d}_{key[2]:02d}: a member without its source bits")
+            w = nbits(bits)
+            late = w if size[m["source"]] == 1 else sum(max(0, min(h, n - 1) - lo + 1) for lo, h in bits)
+            for extra, k in ((1, late), (0, w - late)):
+                if k:
+                    q = (m["asbuilt_stages"], m["landed_stages"] + extra)
+                    st[q] = st.get(q, 0) + k
+            moved += late
+        words[key] = st
+        out.append(dict(slice=f"{s:02d}", word=f"ss_{key[1]:02d}_{key[2]:02d}", define=f"{define}={n}", bits=moved, cycles=1,
+                        evidence="as-built define, source and face masks; NOT seen in the bound netlist (dsdv_svc_sx is a closed module there)"))
+    return out
+
+
 HBM_PORTS = {"r_data": 256, "r_tag": 17, "r_beat": 4, "rv": 1}      # one read beat; rk (credit) and wd (write done) are pulses of their own
 
 
@@ -631,6 +691,7 @@ def run(bind, tree, baseline="bound", e_off=None, use_go_file=True):
     miss = sorted(f"{k}_{a:02d}_{b:02d}" for (a, b), ks in want.items() for k in ks - links.get((a, b), set()))
     need(not miss, f"links of the role ROMs not found in the die text: {miss}")
     words, seams, other, mem = read_lanes(bg, links)
+    registers = output_registers(src, types, words, mem)
     for s in range(16):
         here = {p for p in parts_of(bg, f"u_rsv_{s:02d}") if p.startswith("svc_")}
         need(len(here) < 2 or {(s, "in"), (s, "out")} <= set(seams), f"slice {s:02d} sits in {sorted(here)} but no att seam was found in bus_groups")
@@ -704,7 +765,7 @@ def run(bind, tree, baseline="bound", e_off=None, use_go_file=True):
                 tree=str(tree), rom_hop=roles["hop"], rom_files=roles["files"],
                 e_minus_w=e_off, e_minus_w_source=src_off,
                 misaligned_nodes=sum(n["status"] == "MISMATCH" for n in nodes), torn_words=len(torn),
-                errors=errors, undetermined=undet, nodes=nodes, torn=torn, other_unequal_svc_sinks=other,
+                errors=errors, undetermined=undet, nodes=nodes, torn=torn, other_unequal_svc_sinks=other, output_registers=registers,
                 slices={f"{s:02d}": cores[s] for s in cores},
                 lanes={f"{k}_{a:02d}_{b:02d}": lane(k, a, b) for k, a, b in sorted(words)},
                 census=census(tree, roles, m, m0))
@@ -958,6 +1019,8 @@ def bind_check(out, tree, plan_sha256, allow=None, scoped=False, slices=None, tr
     path.unlink(missing_ok=True)
     path.write_text(json.dumps(rep, indent=1) + "\n")
     res = {k: rep.get(k) for k in ("verdict", "adoption_ok", "conditions", "misaligned_nodes", "torn_words")}
+    if rep.get("output_registers"):
+        res["output_registers"] = rep["output_registers"]
     res.update(override=override, stop=rep["stop"], torn_word_list=rep["torn_word_list"], open_die_obligation=rep.get("open_die_obligation"),
                undetermined_reasons=rep["undetermined_reasons"])
     return res
@@ -1133,6 +1196,8 @@ def main(argv=None):
     print(f"svc_arrival_check: {rep['verdict']} baseline={a.baseline} misaligned_nodes={rep.get('misaligned_nodes')} "
           f"torn_words={rep.get('torn_words')}")
     print("   conditions:", ", ".join(rep.get("conditions", [])), "(blocks svc functional sign-off / count only)")
+    for r in rep.get("output_registers", []):
+        print(f"   output register {r['define']}: {r['bits']} bits of {r['word']} +1 cycle ({r['evidence']})")
     for u in rep.get("undetermined", []):
         print("  ", u["code"], u.get("reason") or f"sid {u['sid']} needs e_minus_w {u['required_e_minus_w']}")
     for e in rep.get("errors", []):

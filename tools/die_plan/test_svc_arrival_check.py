@@ -762,3 +762,96 @@ def test_a_beat_with_the_right_bit_count_but_a_missing_port_cannot_tell(tmp_path
                     m["sink_port"] = "r_tag"
     edit_groups(make(tmp_path), f)
     assert "bits of" in str(run(tmp_path, go_offset=0)[1]["undetermined"])
+
+
+# ------------------------------------------------------------------ OT_SVC_SOX_10 / _12: one more register on part of two scatter words
+FMS = ("0110101001 4224242442 1111101001 c66c2c2cc2 3333101001 c66c0e0ee0 9999101001 c66c868448 1221101001 a44aa42442 a33a101001 "
+       "6aa60e0ee0 8888101001 aaaa868668 1111101001 cccc848448").split()          # face masks of the 16 slices of the die
+SX_NEW = "module dsdv_svc_sx ();\n`ifdef OT_SVC_SOX_10\nif (1) begin : g_sox end\n`elsif OT_SVC_SOX_12\nif (1) begin : g_sox end\n`endif\nendmodule\n"
+SX_OLD = "module dsdv_svc_sx ();\nendmodule\n"
+
+
+def sox_bind(tmp, defines, short, fms=FMS, sx=SX_NEW):
+    """short: {(a, b): n}: the valid and the n low bits of ss_a_b travel on lanes one cycle shorter"""
+    make(tmp, types={s: f"dsdv_svc_rs_fv_x{s:02d}" for s in range(16)})
+    (tmp / "cores.sv").write_text(CORES + "".join(
+        f"module dsdv_svc_rs_fv_x{s:02d} ();\n    dsdv_svc_rs_c #(.ENTRY(0), .FM(40'h{fm}), .H(8)) u (.ck(ck));\nendmodule\n" for s, fm in enumerate(fms)))
+    (tmp / "sx.sv").write_text(sx)
+    ys = (tmp / "asbuilt.ys").read_text().replace("read_slang ", "read_slang " + "".join(f"-D{d} " for d in defines))
+    (tmp / "stubs.sv").write_text("module dsdv_svc_sx ();\nendmodule\n")          # the bind elaborates the exchange as a closed leaf
+    (tmp / "asbuilt.ys").write_text(ys.rstrip() + f" {tmp}/stubs.sv\n")
+    f = str(tmp / "sx.sv")
+    (tmp / "asbuilt_sources.json").write_text(json.dumps(dict(lib=[f], full=[], sha256={f: hashlib.sha256(sx.encode()).hexdigest()})))
+    d = json.loads((tmp / "bus_groups.json").read_text())
+    for g in d["landing"]:
+        m = re.fullmatch(r"u_rsv_(\d\d)\.\$(\d+)", g["sink"])
+        if not m:
+            continue
+        a, b, n = int(g["members"][0]["source"][6:8]), int(m[1]), len(g["members"])
+        for x in g["members"]:
+            x["source"], x["source_bits"] = f"u_rsv_{a:02d}.${m[2]}.Y", x["sink_bits"]
+        cells = sorted(int(h["sink"].split("$")[1]) for h in d["landing"] if h["sink"].startswith(f"u_rsv_{b:02d}.$")
+                       and int(h["members"][0]["source"][6:8]) == a)
+        if (a, b) in short and int(m[2]) in cells[-2:] and n == 1:          # the scatter word: the last valid and the last data cell
+            x, lanes = g["members"][0], x["landed_stages"] + 1
+            hi, k = x["sink_bits"][0][1], short[(a, b)] - 1
+            x["landed_stages"] = lanes - 1
+            if hi and k < hi:
+                x["sink_bits"] = x["source_bits"] = [[0, k]]
+                g["members"].append(dict(x, sink_bits=[[k + 1, hi]], source_bits=[[k + 1, hi]], landed_stages=lanes))
+    (tmp / "bus_groups.json").write_text(json.dumps(d))
+    return tmp
+
+
+SHORT = {(10, 12): 18, (12, 10): 1033}
+BOTH = ("OT_SVC_SOX_10=18", "OT_SVC_SOX_12=1033")
+
+
+def torn(rep):
+    return sorted(t["word"] for t in rep["torn"])
+
+
+@pytest.mark.parametrize("defines, left", [
+    (BOTH, []), ((), ["ss_10_12", "ss_12_10"]), (BOTH[:1], ["ss_12_10"]), (BOTH[1:], ["ss_10_12"]),
+    (("OT_SVC_SOX_10=17", BOTH[1]), ["ss_10_12"]), (("OT_SVC_SOX_10=19", BOTH[1]), ["ss_10_12"]),        # one bit too few / too many
+    ((BOTH[0], "OT_SVC_SOX_12=1032"), ["ss_12_10"]), (("OT_SVC_SOX_10=0", BOTH[1]), ["ss_10_12"])])
+def test_output_register_levels_exactly_its_bits(tmp_path, defines, left):
+    rc, rep = run(sox_bind(tmp_path, defines, SHORT), go_offset=0)
+    assert rep["undetermined"] == [] and torn(rep) == left and rc == (1 if left else 0)
+    if defines == BOTH:
+        assert [(r["word"], r["bits"]) for r in rep["output_registers"]] == [("ss_10_12", 19), ("ss_12_10", 1034)]
+        assert all("NOT seen in the bound netlist" in r["evidence"] for r in rep["output_registers"])
+
+
+def test_output_register_on_level_lanes_tears_the_word(tmp_path):
+    _, rep = run(sox_bind(tmp_path, BOTH, {}), go_offset=0)
+    assert torn(rep) == ["ss_10_12", "ss_12_10"]
+
+
+def test_output_register_helps_no_other_face_and_no_other_slice(tmp_path):
+    """a word of slice 10 over another face, and the slice's masks moved to another slice: the short lanes stay torn"""
+    base = run(sox_bind(tmp_path, BOTH, {}), go_offset=0)[1]
+    a, b = next((int(k[3:5]), int(k[6:8])) for k in sorted(base["lanes"]) if k.startswith("ss_10_") and k != "ss_10_12")
+    assert f"ss_{a:02d}_{b:02d}" in torn(run(sox_bind(tmp_path, BOTH, {**SHORT, (a, b): 18}), go_offset=0)[1])
+    fms = list(FMS)
+    fms[10], fms[12] = "1111101001", "1111101001"
+    _, rep = run(sox_bind(tmp_path, BOTH, SHORT, fms=fms), go_offset=0)
+    assert torn(rep) == ["ss_10_12", "ss_12_10"] and rep["output_registers"] == []
+
+
+@pytest.mark.parametrize("kw, says", [(dict(sx=SX_OLD), "has no such register"), (dict(fms=["zz"] * 16), "face masks of slice 00")])
+def test_output_register_without_its_evidence_cannot_tell(tmp_path, kw, says):
+    rc, rep = run(sox_bind(tmp_path, BOTH, SHORT, **kw), go_offset=0)
+    assert rc == 2 and says in rep["undetermined"][0]["reason"]
+
+
+def test_output_register_source_changed_after_the_elaboration_cannot_tell(tmp_path):
+    d = sox_bind(tmp_path, BOTH, SHORT)
+    (d / "sx.sv").write_text(SX_NEW + "// later\n")
+    rc, rep = run(d, go_offset=0)
+    assert rc == 2 and "is not the file the elaboration read" in rep["undetermined"][0]["reason"]
+
+
+def test_output_registers_reach_the_bind_summary(tmp_path):
+    res = C.bind_check(sox_bind(tmp_path, BOTH, SHORT), TREE, "1" * 64)
+    assert res["torn_words"] == 0 and [r["define"] for r in res["output_registers"]] == list(BOTH)
