@@ -89428,3 +89428,5 @@ intel3: ok
 - 2026-12-26 03:40 PST FLEET ALERT delete-guard on epyc9: counted-db guard FAIL-CLOSED: archived_dbs.txt is 15.5 h old (> 12 h); no counted database is released;counted-db guard FAIL-CLOSED: archived_dbs.txt is 15.6 h old (> 12 h); no counted database is released;
 - 2026-12-26 03:40 PST DISK-WARN epyc8 /srv/opentallas-scratch2: only 98 GB free (warning steps 150/100/75 GB, alert floor 50 GB) (cron disk_rate.py; read-only)
 - OPS-LANE 03:40 PST trend: intel3 scratch2 152899 MB.
+- OPS-LANE 03:41 PST trend: epyc10 scratch2 149007 MB (floor 50 GB), epyc14 scratch2 99001 MB (floor 150 GB).
+- 2026-12-26 03:41 PST URGENT workstation / (md0p1) below 8 GB free: 7 GB at 11:41Z
