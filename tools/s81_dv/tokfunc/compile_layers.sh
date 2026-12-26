@@ -43,7 +43,9 @@ if [ "$PROFILE" = closing_allq ]; then
   : "${OT_SVC_ALLQ:=1}" "${OT_SVC_SMT:=1}"
   export OT_SVC_ALLQ OT_SVC_SMT
 fi
-pids=()
+pids=(); progs=()
+set_aside() { [ ! -e "$1" ] || mv "$1" "$1.old.$(date +%s).$$"; }
+set_aside "$O/engram_token_check.json"      # a record of an earlier run clears nothing
 for L in $LAYERS; do
   base=${L%%:*}; mode=${L#*:}; [ "$mode" = "$L" ] && mode=su
   layer_arg=$base; fixture_name=$base
@@ -52,6 +54,7 @@ for L in $LAYERS; do
     MTP|mtp_draft) layer_arg=mtp_draft; fixture_name=MTP ;;
   esac
   args=(--layer "$layer_arg" --out $O/prog_${base}_$mode --die-src $T --svc-timing-profile "$PROFILE")
+  case "$base" in L[0-9]*) progs+=("$O/prog_${base}_$mode") ;; esac
   [ -d "$F/$fixture_name" ] && args+=(--fixtures "$F/$fixture_name")
   if [ "$mode" = mu ]; then args+=(--mu-cal $O/mu_cal.json --mu-ctx); fi
   # multi-user HEAD / MTP: only the slot table is written, nothing else is used there
@@ -78,4 +81,9 @@ for L in $LAYERS; do
 done
 status=0
 for pid in "${pids[@]}"; do wait "$pid" || status=1; done
+# Engram windows against the reads of all layers and users of the same die (layer_prog/eng_window.py); run_layers.py needs the record
+if [ "$status" = 0 ] && [ "${#progs[@]}" -gt 0 ]; then
+  python3 tools/s81_dv/layer_prog/eng_window.py --out "$O/engram_token_check.json" \
+    --stage-map "${OT_S81_STAGE_MAP:-results/arch/s81_map72_1021/r2_241/stage_map_f72r224gpq_241.json}" "${progs[@]}" || status=1
+fi
 exit "$status"

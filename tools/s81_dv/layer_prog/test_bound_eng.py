@@ -120,6 +120,9 @@ def test_unknown_core_is_a_gap(tmp_path):
         assert 'no record of the waits' in gap(low(core(tmp_path, 4096, **kw), 4096))
     assert 'not the recorded one' in gap(low(core(tmp_path, 4096, lib_sha256='0'), 4096))
     core(tmp_path, 4096)
+    (tmp_path / LIB).unlink()
+    assert 'timing view of engine core' in gap(low(tmp_path, 4096))                     # no file, no comparison
+    core(tmp_path, 4096)
     (tmp_path / 'waits.json').unlink()
     assert 'waits.json' in gap(low(tmp_path, 4096))
     core(tmp_path, 4096)
@@ -135,10 +138,35 @@ def test_unknown_round_trip_is_a_gap(tmp_path):
     assert E.lower(None, dict(op='eng.hash'), {})['status'] == 'PARTIAL'            # no bind: planning only
 
 
-def test_repository_record_of_the_counted_core():
-    lib = 'physical/die_plan/s81/cores/views/engrr_vJ_eco1_1108/dsdv_eng_rr_e/dsdv_eng_rr_e_tt.lib'
-    r = E.core_wait(dict(partition_types=dict(eng__t1=dict(hard_cores=[dict(module='dsdv_eng_rr_e', lib=lib)]))))
+COUNTED = 'physical/die_plan/s81/cores/views/engrr_vJ_eco1_1108/dsdv_eng_rr_e/dsdv_eng_rr_e_tt.lib'
+
+
+def counted(d):
+    """plan with the counted core, and the real table; the view is not in the repository, so a STAND-IN file and its sha256 take its place"""
+    import hashlib
+    import json
+    from pathlib import Path
+    table = json.loads((Path(__file__).resolve().parents[3] / E.CORE_WAITS).read_text())
+    e, = [c for c in table['cores'] if c['db_sha12'] == 'e2eb598de76e']
+    assert e['lib'] == COUNTED
+    e['lib_sha256'] = hashlib.sha256(b'stand-in').hexdigest()
+    (d / 'views' / COUNTED).parent.mkdir(parents=True)
+    (d / 'views' / COUNTED).write_text('stand-in')
+    (d / 'table.json').write_text(json.dumps(table))
+    return dict(partition_types=dict(eng__t1=dict(hard_cores=[dict(module='dsdv_eng_rr_e', lib=COUNTED)])))
+
+
+def test_the_view_can_lie_in_a_build_tree(tmp_path, monkeypatch):
+    plan = counted(tmp_path)
+    monkeypatch.delenv('OT_S81_VIEW_ROOT', raising=False)
+    with pytest.raises(ValueError, match='e2eb598de76e, recorded wait 640. is neither in'):       # no file: refused, not skipped
+        E.core_wait(plan, tmp_path, tmp_path / 'table.json')
+    monkeypatch.setenv('OT_S81_VIEW_ROOT', str(tmp_path / 'views'))
+    r = E.core_wait(plan, tmp_path, tmp_path / 'table.json')
     assert (r['return_age'], r['hash_wait'], r['db_sha12']) == (640, 12, 'e2eb598de76e')
+    (tmp_path / 'views' / COUNTED).write_text('other')
+    with pytest.raises(ValueError, match='not the recorded one'):
+        E.core_wait(plan, tmp_path, tmp_path / 'table.json')
 
 
 @pytest.mark.parametrize('sha', [None, '', '903c96ed1d2', 'not a sha256', 7])
@@ -150,12 +178,7 @@ def test_a_core_without_a_finished_database_is_a_gap(tmp_path, sha):
 
 def test_the_counted_core_has_640_in_the_real_table(tmp_path):
     """e2eb598de76e bound under a source with the new default 4096: the core's own 640 counts, and it is too short for any die"""
-    import json
-    from pathlib import Path
-    root = Path(__file__).resolve().parents[3]
-    e, = [c for c in json.loads((root / E.CORE_WAITS).read_text())['cores'] if c['db_sha12'] == 'e2eb598de76e']
-    plan = dict(partition_types=dict(eng__t1=dict(hard_cores=[dict(module='dsdv_eng_rr_e', lib=e['lib'])])))
-    assert E.core_wait(plan, root)['return_age'] == 640
-    ctx = lambda age: dict(bound_eng=dict(return_age=age, bind=str(bind(tmp_path)), plan=plan, root=str(root)))
+    plan = counted(tmp_path)
+    ctx = lambda age: dict(bound_eng=dict(return_age=age, bind=str(bind(tmp_path)), plan=plan, root=str(tmp_path / 'views'), core_waits=str(tmp_path / 'table.json')))
     assert 'bound source waits 4096' in gap(E.lower(None, dict(op='eng.hbm_read'), ctx(4096)))
     assert 'finished core waits 640' in gap(E.lower(None, dict(op='eng.hbm_read'), ctx(640)))

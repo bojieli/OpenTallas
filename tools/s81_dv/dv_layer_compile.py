@@ -552,7 +552,7 @@ def layer_schedule(tree, layer, workload='ar', xfin_delivery_cycles=0, xfin_eng_
     crit = sum(o['cycles'] for o in ops if o['critical'])
     return dict(layer=layer, workload=workload, span=round(span, 1), crit=round(crit, 1),
                 capture_extra_edges=cap5_extra, vsw_lr_extra_edges=VSW_LR_CYCLES,
-                prefetch_lead=round(prefetch_lead, 1), ops=ops, deps=deps,
+                prefetch_lead=round(prefetch_lead, 1), token_edge=math.floor(t0), ops=ops, deps=deps,
                 price_source='tools/s81_dv/dv_layer_price.py facts + dv_price.dv_deltas dv_base + accepted_cost.solve')
 
 
@@ -1616,7 +1616,8 @@ def compile_layer(layer, out, tree, sl='s_0S', smoke=True, workload=None, fixtur
     # another read on a channel of an open Engram window stops here (late row = fault bit of the lookup, the job aborts)
     from layer_prog import eng_window
     eng_window.check(prog.engram_starts, prog.hbm_readers)
-    (out / eng_window.FILE).write_text(json.dumps(eng_window.layer_record(layer, prog.engram_starts, prog.hbm_readers), indent=1) + '\n')
+    (out / eng_window.FILE).write_text(json.dumps(eng_window.layer_record(
+        layer, prog.engram_starts, prog.hbm_readers, sched.get('token_edge'), wl, eng_window.unlisted(sched['ops'], prog.hbm_readers)), indent=1) + '\n')
     files = {}
     for rel, text in prog.files.items():
         (out / rel).parent.mkdir(parents=True, exist_ok=True)
