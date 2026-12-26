@@ -332,7 +332,7 @@ def _partition_clock_pin_geometry(kd, bud):
     physical, layer_error = _physical_clock_layer(bud)
     if layer_error:
         err.append(layer_error)
-    entry_layers = []
+    entry_layers, off_track, track_unread = [], [], []
     declared_layers = {}
     landing_file = Path(kd) / "landing_contract.json"
     if landing_file.is_file():
@@ -419,13 +419,16 @@ def _partition_clock_pin_geometry(kd, bud):
                 try:
                     if not MS.on_track(kd, layer, x, y):
                         err.append(f"{src}: partition clock {n} centre ({x:g}, {y:g}) off the {layer} track")
+                        off_track.append(dict(file=src, pin=n, layer=layer, xy_um=[x, y]))
                 except ValueError as e:
                     err.append(f"{src}: partition clock {n}: {e}")
+                    track_unread.append(f"{src}: {n} on {layer}: {e}")
     for p in sorted(ports):
         if _base(p) not in seen:
             err.append(f"clock {p}: no static placement found in any kit file")
     return list(dict.fromkeys(err)), dict(applies=True, kind="partition", clock_ports=sorted(ports), placements=seen,
                                           entries=[list(e) for e in entries], entry_layers=entry_layers,
+                                          off_track=off_track, track_unread=track_unread,
                                           rule="12.7 M7 on-ramp at plan tap")
 
 

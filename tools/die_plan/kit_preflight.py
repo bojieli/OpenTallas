@@ -847,6 +847,44 @@ def macro_pin_track(kit, plan_dir=None, plan=None):
     return errors
 
 
+CLOCK_TRACK_ALLOW = 'clock_pin_track_allow.tsv'
+
+
+def clock_pin_track(kit, info):
+    """COORD 12-25: a partition clock pin off its layer's track is a stop.  Five M7 taps of QC sle_su_c, 16 nm off, passed bind and kit because
+    kit_contract.clock_pin_geometry is only advisory; its other findings (layer, size, plan tap) stay advisory.
+    Exception: KIT/clock_pin_track_allow.tsv, one row `pin x_um y_um reason`, valid for exactly that pin at exactly that place.
+    Returns (errors, notes): a kit with a detailed-routed database gets notes, there the router and the DRC have judged the pin."""
+    errors, rows = [], {}
+    f = Path(kit)/CLOCK_TRACK_ALLOW
+    if f.is_file():
+        for i, line in enumerate(f.read_text().splitlines(), 1):
+            if not line.strip() or line.startswith('#'):
+                continue
+            c = line.split('\t')
+            try:
+                key = c[0].strip(), round(float(c[1]), 4), round(float(c[2]), 4)
+                if not key[0] or not c[3].strip():
+                    raise ValueError
+            except (IndexError, ValueError):
+                errors.append(f'{CLOCK_TRACK_ALLOW} line {i}: needs pin, x_um, y_um and a reason, tab separated')
+                continue
+            rows[key] = c[3].strip()
+    notes, used, found = [], set(), []
+    for e in info.get('off_track') or []:
+        key = e['pin'], round(e['xy_um'][0], 4), round(e['xy_um'][1], 4)
+        if key in rows:
+            used.add(key)
+            notes.append(f"{e['pin']} off the {e['layer']} track, allowed: {rows[key]}")
+        else:
+            found.append(f"{e['file']}: clock pin {e['pin']} at ({key[1]:g}, {key[2]:g}) is off the {e['layer']} track")
+    found += [f'track NOT checked: {t}' for t in info.get('track_unread') or []]
+    errors += [f'{CLOCK_TRACK_ALLOW}: {k[0]} at ({k[1]:g}, {k[2]:g}) matches no off-track pin, remove the row' for k in rows if k not in used]
+    if any(Path(kit).glob('run/results/*/*/*/5_2_route.odb')):
+        return errors, notes + [t + ' (already routed: not a stop)' for t in found]
+    return errors + found, notes
+
+
 def check(kit, plan_dir=None, contract=False, *, plan=None):
     kit = Path(kit).resolve()
     issues, checks = [], {}
@@ -1013,6 +1051,12 @@ def check(kit, plan_dir=None, contract=False, *, plan=None):
             issues.extend(f'{name}: {error}' for error in row['errors'])
         else:
             advisory[name] = row
+    def clock_track():
+        errors, notes = clock_pin_track(kit, (advisory.get('clock_pin_geometry') or {}).get('info') or {})
+        for note in notes:
+            print('KIT_PREFLIGHT ADVISORY clock_pin_track: ' + note, flush=True)
+        return errors
+    run('clock_pin_track', clock_track)
     geometry = {name: advisory[name]['verdict'] for name in kit_contract.MACRO_GEOMETRY_CHECKS}
     statuses = set(geometry.values())
     if 'SKIP' in statuses:

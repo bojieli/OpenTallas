@@ -1,0 +1,116 @@
+"""kit_preflight.clock_pin_track: a partition clock pin off its track stops the kit (COORD 12-25, five M7 taps of QC sle_su_c)."""
+import json
+import re
+import sys
+from pathlib import Path
+
+import pytest
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import kit_contract as KC
+import kit_preflight as KP
+import master_slice as MS
+from test_kit_contract import _partition, write_kit
+
+# the kit's own M7 tracks and pins as built: k5v_sle_su_c, plan row 13f37dcc305b; 16 nm off in x
+REAL = dict(clk_t139=(29.424, 934.176), clk_t140=(72.624, 307.808), clk_t141=(845.392, 340.192), clk_t143=(974.992, 1355.42), clk_t144=(77.392, 37.792))
+TRACKS = "make_tracks M7 -x_offset 0.032 -x_pitch 0.064 -y_offset 0.032 -y_pitch 0.064\n"
+
+
+@pytest.fixture
+def kit(tmp_path):
+    kd = write_kit(tmp_path / "kit")
+    _partition(kd)
+    return kd
+
+
+def place(kd, pins):
+    """the partition kit with these M7 clock pins at their plan taps"""
+    (kd / "make_tracks.tcl").write_text(TRACKS)
+    io = "".join(l for l in (kd / "io.tcl").read_text().splitlines(True) if "-pin_name clk" not in l)
+    io += "".join(f"place_pin -pin_name {n} -layer M7 -location {{{x:.4f} {y:.4f}}} -pin_size {{0.0320 0.7680}}\n" for n, (x, y) in pins.items())
+    (kd / "io.tcl").write_text(io)
+    b = json.loads((kd / "budget.json").read_text())
+    b["clock"]["taps_snapped"] = [dict(name=n, xy=list(p)) for n, p in pins.items()]
+    (kd / "budget.json").write_text(json.dumps(b))
+    sdc = (kd / "constraint.sdc").read_text()
+    (kd / "constraint.sdc").write_text(sdc + "".join(f"create_clock -name {n} -period 1000 [get_ports {n}]\n" for n in pins if n != "clk"))
+
+
+def track(kd):
+    r = KP.check(kd)
+    return r["checks"]["clock_pin_track"]["errors"], [i for i in r["issues"] if i.startswith("clock_pin_track: ")], r
+
+
+def on(p):
+    return tuple(round(v, 4) for v in (round((p[0] - 0.032) / 0.064) * 0.064 + 0.032, p[1]))
+
+
+def test_the_five_real_taps_stop_the_kit_and_all_are_named(kit):
+    place(kit, dict(clk=on((50.4, 60.0)), **REAL))
+    err, issues, r = track(kit)
+    assert r["verdict"] == "FAIL" and len(err) == len(issues) == 5
+    for n, (x, y) in REAL.items():
+        assert sum(f"clock pin {n} at ({x:g}, {y:g}) is off the M7 track" in e for e in err) == 1
+
+
+def test_all_five_are_printed(kit, capsys):
+    place(kit, dict(clk=on((50.4, 60.0)), **REAL))
+    KP.main([str(kit), "--no-emit"])
+    out = capsys.readouterr().out
+    assert re.search(r"(?m)^KIT_PREFLIGHT FAIL issues \d+$", out)
+    assert all(re.search(rf"(?m)^  - clock_pin_track: .*{n} at", out) for n in REAL)
+
+
+def test_the_corrected_taps_pass(kit):
+    place(kit, dict(clk=on((50.4, 60.0)), **{n: on(p) for n, p in REAL.items()}))
+    assert track(kit)[0] == []
+
+
+def test_other_findings_of_the_geometry_check_stay_advisory(kit):
+    place(kit, dict(clk=on((50.4, 60.0))))
+    t = (kit / "io.tcl").read_text()
+    (kit / "io.tcl").write_text(t.replace("-pin_size {0.0320 0.7680}", "-pin_size {0.0100 0.1000}"))
+    err, _i, r = track(kit)
+    assert err == [] and r["contract_advisory"]["clock_pin_geometry"]["verdict"] == "FAIL"
+
+
+def allow(kd, *rows):
+    (kd / KP.CLOCK_TRACK_ALLOW).write_text("# pin\tx_um\ty_um\treason\n" + "".join("\t".join(r) + "\n" for r in rows))
+
+
+def test_an_exception_holds_for_its_own_pin_and_place_only(kit, capsys):
+    place(kit, dict(clk=on((50.4, 60.0)), clk_t139=REAL["clk_t139"], clk_t140=REAL["clk_t140"]))
+    allow(kit, ("clk_t139", "29.424", "934.176", "landing drawn by hand"))
+    err, _i, _r = track(kit)
+    assert len(err) == 1 and "clk_t140" in err[0]
+    assert "clk_t139 off the M7 track, allowed: landing drawn by hand" in capsys.readouterr().out
+    allow(kit, ("clk_t139", "29.488", "934.176", "moved since"), ("clk_t140", "72.624", "307.808", "ok"))
+    err, _i, _r = track(kit)
+    assert any("clock pin clk_t139 at" in e for e in err) and any("matches no off-track pin" in e for e in err)
+
+
+@pytest.mark.parametrize("row", [("clk_t139", "29.424", "934.176"), ("clk_t139", "29.424", "934.176", " "), ("clk_t139", "x", "934.176", "r")])
+def test_an_exception_without_reason_or_place_is_refused(kit, row):
+    place(kit, dict(clk=on((50.4, 60.0)), clk_t139=REAL["clk_t139"]))
+    allow(kit, row)
+    err, _i, _r = track(kit)
+    assert any("line 2: needs pin" in e for e in err) and any("clock pin clk_t139 at" in e for e in err)
+
+
+def test_unreadable_tracks_stop_the_kit(kit):
+    place(kit, dict(clk=on((50.4, 60.0))))
+    (kit / "make_tracks.tcl").write_text(TRACKS * 2)                  # two rows for one layer: which grid holds is unknown
+    err, _i, _r = track(kit)
+    assert err and all(e.startswith("track NOT checked: ") for e in err)
+
+
+def test_a_routed_kit_is_only_told(kit, capsys):
+    place(kit, dict(clk=on((50.4, 60.0)), clk_t139=REAL["clk_t139"]))
+    d = kit / "run/results/asap7/dp_x/base"
+    d.mkdir(parents=True)
+    (d / "4_1_cts.odb").write_text("x")
+    assert len(track(kit)[0]) == 1
+    (d / "5_2_route.odb").write_text("x")
+    assert track(kit)[0] == []
+    assert "clock pin clk_t139 at (29.424, 934.176) is off the M7 track (already routed: not a stop)" in capsys.readouterr().out
