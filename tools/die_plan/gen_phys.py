@@ -14447,6 +14447,11 @@ def write_phys(raw, out, rtl_root=None, types=None, util=0.5, proof=False, kit_r
             raise ValueError("private clock request requires exact single TYPE and explicit --trial/--types")
         if not kit_rtl or set(private_clock_mesh) - set(kit_rtl):
             raise ValueError("private clock request requires the actual bound --kit-rtl readset")
+    import tap_offset_file as _TOF                 # OT_TAP_OFFSET_FILE (opt-in): the one type's tap offset row from a released table; unset = raw itself
+    try:
+        raw, _tof_rec = _TOF.apply(raw, types, plan_path)
+    except _TOF.TapOffsetError as exc:
+        raise gen_rtl.GenError(str(exc)) from exc
     if not master_slice and not trial and MS.required(raw):     # 12.7c: refuse before writing anything
         raise SystemExit(MS.REFUSE)
     # OPUS-FIX-S81-SLICEC 11-20 (class B, tap density from the placed sink count): plan clock.tap_density types get the taps
@@ -14688,6 +14693,12 @@ def write_phys(raw, out, rtl_root=None, types=None, util=0.5, proof=False, kit_r
         sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "netpipe"))
         import netpipe_kit
         netpipe_kit.install_generated(out, kits, env=netpipe_kit.auto_env(os.environ, _np_die))
+    if _tof_rec:                                   # every kit file carries the table's offsets, none an old one; writes tap_offset_file.json
+        for k in kits:
+            try:
+                _TOF.verify_kit(k, tap_offset_table(P, _tof_rec["type"]), _tof_rec, lambda ps: f"{t_lib(ps) + 0.0:.4f}")
+            except _TOF.TapOffsetError as exc:
+                raise gen_rtl.GenError(str(exc)) from exc
     _bound_cap_scope.close()
     return kits
 
