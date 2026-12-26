@@ -26,18 +26,25 @@ CALENDAR (schema opentallas.s81.calendar_order.v1).  Every date is an edge at th
                     link      link words given to the ring in the same slot a replayed one would use (elastic)
                     tp_merge  words of s_0S for the tree at s_0N (tm); pair_b: link words of pair B, date = release (elastic)
   seqhost           north / south: own V commands, date = issue; vi_s / vi_n: words that pass, date = source pin
+  bk_sel            south: words of the drain window, date = pin vo_s (`window` in the plan of lower_bk.py); vi_n: words that pass
+                    southward, date = pin vo_s of seqhost.  Commands addressed to bk_sel itself (drain, tx job) end there: not in vi_n
+  eng               own: row words, date = pins vo_s and vo_n (one date for both sides, 96 in a row, first one RETURN_AGE + 44 after f_ks);
+                    vi_s / vi_n: words that pass, date = source pin (s_6S / s_6N)
+  gunit             north / south: own words, date = pin vo_n / vo_s; vi_s / vi_n: words that pass, date = source pin (s_3S / s_3N)
+                    a passing word is every word on the rung, control and result alike; an XQ or XB train has 4 fragments: count 4
 Rules:
   R1 ring, host, tree and query words never leave an end slice in the same slot
   R2 a tag window opens at least 2 edges before its first ring word, takes exactly NB words, no second one while open, no host word inside
   R3 a replay finds a complete message of its user, no replay while one runs, no landed word in a full store
   R4 a replayed word never meets a link word that goes straight to the ring
   R5 at s_0N a tp_merge word never meets a pair-B tree word
-  R6 at seqhost a passing V word never meets an own V command
+  R6 at seqhost a passing V word never meets an own V command; R7, R8, R9 the same at bk_sel, eng and gunit
 R2 is one edge stricter than the hardware on both sides; ring and window words must have fixed dates there (early /
 late stop), a host word is judged over its whole range.
 The clocks of two dies can differ in frequency, so a forwarded host word has no fixed arrival: a PASS holds for the `host` dates given
 here and does not prove when the word really arrives.  A window that comes too late raises no fault, its first words stay untagged.
-The constants of R1, R2 and R3 are measured (tools/s81_slice/lep_order.sh); those of R4 (one edge), R5 and R6 are read from the RTL.
+The constants of R1, R2 and R3 are measured (tools/s81_slice/lep_order.sh); those of R4 (one edge), R5 and R6 to R9 are read
+from the RTL; R6 also agrees with a simulation of dsdv_seq_host.
 A group that is absent is listed under not_checked; it is never assumed empty (write [] for "none").
 
 --ring-dates writes the dates of the ring words of s_0N at the merge in front of its link sender (host words are merged in there;
@@ -62,8 +69,15 @@ RBL_LATE = 2                                                # most edges RBL 1 a
 AFTER = 'after_landed'
 REPLAY_TO_SLOT = 5          # dsdv_mu_land: rc pin -> first word 4 edges, lep replay flop 1
 TP_TO_CA, PAIR_B_TO_CA = 3, 2
-OWN_TO_FACE = dict(north=7, south=8)   # dv_layer_compile SEQ v_cmd_to_vo, + vo_s_land on the south face
-PASS_TO_FACE = 4            # dsdv_seq_host_c: vi_s -> vo_n and vi_n -> vo_s
+# units that put own words on the V rung: rule, edges from input pin to output pin for a passing word,
+# [(own group, edges from its date to the face, passing group, lane that brings those words)].  A date is the edge after which a word stands at a pin.
+RUNG = dict(
+    # dsdv_seq_host (the die has all five leaves): vi -> vo 6 + RL = 7; own: dv_layer_compile SEQ v_cmd_to_vo, + vo_s_land on the south face
+    seqhost=('R6', 7, [('north', 7, 'vi_s', 'xtier__bk_sel__seqhost'), ('south', 8, 'vi_n', 'xtier__s_4N_C__seqhost')]),
+    # dsdv_bk_g RF 7 behind the relay: BKSEL_TRANSIT; the die ties eg_n 0, so own words leave to the south only
+    bk_sel=('R7', 5, [('south', 0, 'vi_n', 'xtier__seqhost__bk_sel')]),
+    eng=('R8', 2, [('own', 0, 'vi_s', 'xtier__s_6S_C__eng'), ('own', 0, 'vi_n', 'xtier__s_6N_C__eng')]),       # ot_s81eng_xq: both sides at once
+    gunit=('R9', 12, [('north', 0, 'vi_s', 'xtier__s_3S_C__gunit'), ('south', 0, 'vi_n', 'xtier__s_3N_C__gunit')]))     # norm_q_report bridges
 TREE_LANE = dict(s_0N='tl__bk_sel__s_0N_LP', s_7N='tp__bk_sel__s_7N_LP', s_7S='tp__bk_sel__s_7S_LP')
 
 
@@ -338,14 +352,18 @@ def check(plan, cal):
             else:
                 skipped.append(f'R5 {ep}')
     skipped += [f'all rules at {e}' for e in ('s_0N', 's_0S', 's_7N', 's_7S') if e not in (cal.get('endpoints') or {})]
-    sh = cal.get('seqhost') or {}
-    for own, via, name in (('north', 'vi_s', 'xtier__bk_sel__seqhost'), ('south', 'vi_n', 'xtier__s_4N_C__seqhost')):
-        if own in sh and via in sh:
-            a = shift(words(sh[own], own, period), OWN_TO_FACE[own])
-            b = shift(words(sh[via], via, period), lane(plan, name) + PASS_TO_FACE)
-            note('R6', f'seqhost {own}/{via}', meet((own, a), (via, b)))
-        else:
-            skipped.append(f'R6 seqhost {own}/{via}')
+    for unit, (rule, transit, sides) in RUNG.items():
+        g = cal.get(unit) or {}
+        known = {x[k] for x in sides for k in (0, 2)}
+        if set(g) - known:
+            raise Bad(f'{unit}: unknown groups {sorted(set(g) - known)}, known are {sorted(known)}')
+        for own, edges, via, name in sides:
+            if own in g and via in g:
+                a = shift(words(g[own], f'{unit}.{own}', period), edges)
+                b = shift(words(g[via], f'{unit}.{via}', period), lane(plan, name) + transit)
+                note(rule, f'{unit} {own}/{via}', meet((own, a), (via, b)))
+            else:
+                skipped.append(f'{rule} {unit} {own}/{via}')
     return dict(schema='opentallas.s81.calendar_order_result.v1', result='FAIL' if bad else 'PASS' if not skipped else 'INCOMPLETE',
                 checked=done, not_checked=skipped, findings=len(bad), first=bad[:20],
                 replay_placed=placed)
