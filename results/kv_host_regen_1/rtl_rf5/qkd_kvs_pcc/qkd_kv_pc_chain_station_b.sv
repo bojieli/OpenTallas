@@ -80,7 +80,8 @@ module qkd_kv_pc_chain_station_b #(parameter integer MUT = 0) (
     wire h0 = c[F_V]     && ((c[F_PC0 +: 5] & pm) == (spc & pm));
     wire h1 = c[F_V + 1] && ((c[F_PC1 +: 5] & pm) == (spc & pm));
     // RF5: writer word: both lanes on every edge; wes_l = lane 0 hit, one copy per 64 bits
-    reg wes_v; reg [30:0] wes_a; reg [255:0] wes_d0, wes_d1; (* keep *) reg [3:0] wes_l;
+    // keep: land_es / les_q hold the same lane 0 word; merged into the port register it would feed logic from a pin register
+    reg wes_v; (* keep *) reg [30:0] wes_a; (* keep *) reg [255:0] wes_d0, wes_d1; (* keep *) reg [3:0] wes_l;
     wire [255:0] wes_d;
     genvar wg;
     generate for (wg = 0; wg < 4; wg = wg + 1) begin : g_wes

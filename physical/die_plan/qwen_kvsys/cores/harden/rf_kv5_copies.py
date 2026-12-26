@@ -140,7 +140,8 @@ def chain(s, name):
     a = '    wire x0 = ev0 && c[F_EPC0 +: 5] == spc;\n'
     return edit(s, [
         (a, '    // RF5: writer word: both lanes on every edge; wes_l = lane 0 hit, one copy per 64 bits\n'
-            '    reg wes_v; reg [30:0] wes_a; reg [255:0] wes_d0, wes_d1; (* keep *) reg [3:0] wes_l;\n    wire [255:0] wes_d;\n    genvar wg;\n'
+            '    // keep: land_es / les_q hold the same lane 0 word; merged into the port register it would feed logic from a pin register\n'
+            '    reg wes_v; (* keep *) reg [30:0] wes_a; (* keep *) reg [255:0] wes_d0, wes_d1; (* keep *) reg [3:0] wes_l;\n    wire [255:0] wes_d;\n    genvar wg;\n'
             '    generate for (wg = 0; wg < 4; wg = wg + 1) begin : g_wes\n'
             '        assign wes_d[64*wg +: 64] = wes_l[wg] ? wes_d0[64*wg +: 64] : wes_d1[64*wg +: 64];\n    end endgenerate\n'
             '    assign wes = {wes_a, wes_d, wes_v};\n' + a),
