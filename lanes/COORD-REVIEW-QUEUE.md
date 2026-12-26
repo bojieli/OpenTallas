@@ -86910,3 +86910,5 @@ intel3: ok
   | epyc13 | 580 GB | 0 | 137 GB free | new job folders REFUSED (DRAINING) |
   | epyc14 | 782 GB | 0 | 181 GB free | new folders ok |
   | intel3 | 704 GB | 0 | 130 GB free | new job folders REFUSED (DRAINING) |
+- 18:02 DIE-QC epyc14 scratch2 free 182 GB, falling 0 GB/h, floor ETA n/a (not falling) h; exported 2004 tiles, region.odb deleted 1164
+- OPS-LANE 18:02 PST trend: intel3 scratch2 133291 MB.
