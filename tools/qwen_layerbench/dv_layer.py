@@ -27,6 +27,7 @@ Usage: dv_layer.py --out FILE.json [--stage 1] [--tile-first 40] [--ar-order row
 from __future__ import annotations
 
 import argparse
+import hashlib
 import os
 import json
 import sys
@@ -50,7 +51,30 @@ QTP8 = dict(E=284, span=795, words=256, ls_rec=376, ls_bi=378,
 MARGIN = 2
 ATTNRET_REC = 'results/rtl/qw_attnret_1019/record.json'     # QW-ATTNRET: measured attention-return span (bench)
 # critical-path stage boundaries where compose(die_edges=...) inserts PRICED die edges (TOKSIM-QW2 10-20)
-EDGE_POINTS = ('pre_qkv', 'pre_qk', 'pre_attn', 'pre_o', 'pre_r1', 'pre_gu', 'pre_silu', 'pre_down', 'pre_r2')
+EDGE_POINTS = ('pre_qkv', 'pre_qk', 'pre_attn', 'pre_attn_ret', 'pre_o', 'pre_r1', 'pre_gu', 'pre_silu', 'pre_down', 'pre_r2')
+
+
+BD = D.BOUND
+# DV_OPT_DROP_NORM_SUM=1 (default off): layers >= 1 take r of the first norm from the residual pass before it
+DROP_NORM_SUM = os.environ.get('DV_OPT_DROP_NORM_SUM', '') == '1'
+XE = 'edge_ref' if BD else 'edge_e5'       # bound: x stream complete at every slice, counted from the go wave (dv_lower.hr_edges)
+
+
+def bound_tile_lead():
+    """go at the slice pin -> column head -> tile tree: the paths the native 21 + 165 / 220 do not have"""
+    return BD.mx('hr_to_tap', 'tap_to_head') + BD.get('tile_added') if BD else 0
+
+
+def bound_ar_wave(own, name):
+    """latest AR word against its slot: go wave out + station shift + outbound chain back, over the blocks of every round"""
+    return max(D.hr_edges(s) + M.stn_result_shift(s) + D.ch_out_edges(s) + 96 * r - 8 * bl[0]['block']
+               for r, rl in enumerate(M.rounds_of(own, name)) for s, bl, role in rl if role == 'fin')
+
+
+def bound_root_back():
+    """ROOT r up the scalar chain into the VM of every slice, against the command wave that reads it"""
+    return max(max(0, D.SC_HOP * s + BD.run('hop_sc_up', 0, s) - D.cmd_edges(s) + BD.at('sc_to_ctl', s) + BD.at('ctl_to_vm', s))
+               for s in range(N)) if BD else 0
 
 
 def ctlm_rec(stage, lane_ages=LANE_AGES):
@@ -84,13 +108,16 @@ def ssq_family():
     cmds = [c for c in lw['commands'] if c['label'].startswith('SSQ')]
     e0 = min(c['edge'] for c in cmds)
     span = max(c['edge'] for c in cmds) - e0 + lw['ages']['ssq_psum_out'][-1] + D.SC_HOP * (N - 1) + 61
+    if D.BOUND:         # the last scalar word at the root, from the schedule itself, + the same root allowance
+        span = lw['expected']['last_psum_leaves_root_dn'] - e0 + 61 + bound_root_back()
     boot = [c for c in lw['commands'] if not c['label'].startswith('SSQ')]
     return lw, cmds, e0, span, boot
 
 
 def compose(stage=1, tile_first=40, ar_order='row', lane_ages=LANE_AGES, tile_mode='priced', attn_cycles=None,
-            tile_meas=None, qtp8=None, die_edges=None, correct_residual2=True):
-    """TOKSIM-QW 10-19: attn_cycles = MEASURED attention round trip (q,k,v last D2D word at W5 -> first result dr word
+            tile_meas=None, qtp8=None, die_edges=None, correct_residual2=True, keep=None):
+    """keep: a dict that receives the family schedules and their dates (layer simulation, rtl/test/qwen_dv/dv_layer_bench.py).
+    TOKSIM-QW 10-19: attn_cycles = MEASURED attention round trip (q,k,v last D2D word at W5 -> first result dr word
     at the W5 return pin + 16, replaces the ctlm price); tile_mode 'measured' + tile_meas = {op: {first_rs, first_final,
     last_final, far}} edges from hr go at the slice pins (XT1 column-slice RTL run) replace the tile_first PARAMETER /
     ME price; qtp8 = measured TP8 AR constants (E, ls_rec, ls_bi) overriding QTP8.
@@ -99,6 +126,14 @@ def compose(stage=1, tile_first=40, ar_order='row', lane_ages=LANE_AGES, tile_mo
     the named stage boundary (EDGE_POINTS) as their own stage rows; everything after the boundary moves later, the
     spliced calendar and the chained period / L0 cold see them. Default None = unchanged composition."""
     Q8 = dict(QTP8, **(qtp8 or {}))
+    if BD:
+        if qtp8 or die_edges:
+            raise ValueError('DV_BOUND_TABLE set: collective and die transport come from the table, not from qtp8 / die_edges')
+        # port-to-port collective time of the bound relay depths + the two lanes between it and dvs_W5 (register + landing each)
+        Q8.update(E=BD.get('collective_E') + BD.get('to_collective') + 1 + BD.get('from_collective') + 1, ls_rec=0, ls_bi=0,
+                  source='bound table collective_E + to_collective + from_collective')
+        die_edges = dict(pre_attn=[dict(label='dvs_W5 -> native59 lane', cycles=BD.get('to_native') + 1, grade='BIND', source='bound table')],
+                         pre_attn_ret=[dict(label='native59 -> dvs_W5 lane', cycles=BD.get('from_native') + 1, grade='BIND', source='bound table')])
     rec = ctlm_rec(stage, lane_ages)
     R, C = rec['relay'], rec['constants']
     plan = rec['plan']
@@ -109,7 +144,7 @@ def compose(stage=1, tile_first=40, ar_order='row', lane_ages=LANE_AGES, tile_mo
     if native_mat:
         if not D.load_ages().get('composition', {}).get('native_zero_parent_transport'):
             raise ValueError('native matrix profile requires explicit native zero-parent SU ages')
-        if D.stn_transport():
+        if D.stn_transport() and not D.BOUND:
             raise ValueError('native matrix base profile cannot absorb an unqualified parent station transport')
         tile_mode = 'native_component'
         tile_meas = ages['tile_meas']
@@ -122,7 +157,7 @@ def compose(stage=1, tile_first=40, ar_order='row', lane_ages=LANE_AGES, tile_mo
     fam = {m: vec_family(m, ar_order if m == 'resid' else 'slice') for m in ('qk', 'resid', 'silu', 'attn')}
     at_lw, _ = fam['attn']
     at_r0 = at_lw['dd_r0']
-    at_span_c = max(x['edge_e5'] for x in at_lw['expected']['x']) - at_r0
+    at_span_c = max(x[XE] for x in at_lw['expected']['x']) - at_r0
     at_rec = json.loads((ROOT / ATTNRET_REC).read_text()) if (ROOT / ATTNRET_REC).exists() else {}
     at_span = at_rec.get('measured_span_edges')
     native_s8_ages = at_lw['ages'].get('slice_rtl') == 's8'
@@ -144,11 +179,11 @@ def compose(stage=1, tile_first=40, ar_order='row', lane_ages=LANE_AGES, tile_mo
     rs, _ = fam['resid']
     rs_cfg = [c for c in rs['commands'] if c['label'].startswith(('ROOT', 'STREAM'))]
     rs_r0 = rs['ar_r0']
-    rs_xend = max(x['edge_e5'] for x in rs['expected']['x'])
+    rs_xend = max(x[XE] for x in rs['expected']['x'])
     rs_psum = max(int(k.split(',')[1]) for k in rs['expected']['psum'])
     sl, _ = fam['silu']
     sl_c0 = min(c['edge'] for c in sl['commands'])
-    sl_end = max(x['edge_e5'] for x in sl['expected']['x'])
+    sl_end = max(x[XE] for x in sl['expected']['x'])
     rv = ({7:M.result_age(ages,7,M.DST_VM),8:M.result_age(ages,8,M.DST_AR),9:M.result_age(ages,9,M.DST_VM)}
           if native_mat else {7: ages['l8_ar'] - 7, 8: ages['l8_ar'], 9: ages['l8_ar'] + 7})
 
@@ -160,7 +195,7 @@ def compose(stage=1, tile_first=40, ar_order='row', lane_ages=LANE_AGES, tile_mo
     vm_reg = V.vm_map_vec(own)                          # land where the su words read (not dv_lower_mat's own bench regions)
 
     def matrix_windows(low):
-        if not native_mat: return
+        if not native_mat or BD: return     # bound: dv_lower_mat checks the window with each slice's own shifts (BOUND.open)
         for row, delivery in zip(low['stn'], low['deliveries']):
             raw_far = delivery['far'][0] - low['prefix_edges']
             cfg = row['cfg_pin']
@@ -183,8 +218,10 @@ def compose(stage=1, tile_first=40, ar_order='row', lane_ages=LANE_AGES, tile_mo
         tf = tile_first
         if native_mat:
             m = tile_meas[name]
-            tf = m['first_final'] + m['far']
-            done = go_w5(at) + m['last_final'] + m['far'] + rv[own[name]['level']]
+            tf = m['first_final'] + m['far'] + bound_tile_lead()
+            done = go_w5(at) + m['last_final'] + m['far'] + rv[own[name]['level']] + bound_tile_lead()
+            if BD:
+                done += max(M.stn_result_shift(s, own[name]['level']) + D.hr_edges(s) - D.cmd_edges(s) for s in range(N))
         elif tile_mode == 'measured':                      # tiles: first rs word / last final word measured from hr go
             m = tile_meas[name]
             tf = m['first_rs'] + m['far']
@@ -192,7 +229,8 @@ def compose(stage=1, tile_first=40, ar_order='row', lane_ages=LANE_AGES, tile_mo
         for _ in range(2):
             ch = M.Chain(smap)
             low = M.lower_matvec(name, go_w5(at) + tf, ages, ch, own=own, regions=vm_reg)
-            land = max(d['far'][-1] + M.stn_result_shift(d['slice']) for d in low['deliveries']) + rv[own[name]['level']]
+            land = max(d['far'][-1] + M.stn_result_shift(d['slice'], own[name]['level']) - (D.cmd_edges(d['slice']) if BD else 0)
+                       for d in low['deliveries']) + rv[own[name]['level']]
             if land >= done or tile_mode == 'first':
                 break
             tf += done - land
@@ -205,7 +243,7 @@ def compose(stage=1, tile_first=40, ar_order='row', lane_ages=LANE_AGES, tile_mo
         tf = tile_first
         if native_mat:
             m = tile_meas[name]
-            tf = m['first_final'] + m['far'] + ages['native_ar_hgd_base']
+            tf = m['first_final'] + m['far'] + ages['native_ar_hgd_base'] + bound_tile_lead()
         elif tile_mode == 'priced':                        # the last AR word leaves W5 no earlier than the priced ME done
             tf = max(tf, done - 255 - go_w5(at) - ages['l8_ar'] - M.stn_result_shift_max() - 2 * (N - 1))
         elif tile_mode == 'measured':                    # first AR word after the first measured final word, last after the last
@@ -213,7 +251,8 @@ def compose(stage=1, tile_first=40, ar_order='row', lane_ages=LANE_AGES, tile_mo
             tf = max(m['first_final'] + m['far'], m['last_final'] + m['far'] - 255)
         tile_note.append(dict(matvec=name, tile_first_eff=tf, priced_done=done, go_w5=go_w5(at)))
         ch = M.Chain(smap)
-        t0 = go_w5(at) + tf + ages['l8_ar'] + M.stn_result_shift_max() + (0 if native_mat else 2 * (N - 1))
+        t0 = go_w5(at) + tf + ages['l8_ar'] + (bound_ar_wave(own, name) if BD else M.stn_result_shift_max()) \
+            + (0 if native_mat else 2 * (N - 1))
         x = M.lower_xc(ch, ages, t0, 4096 // 16, 0)
         low = M.lower_matvec(name, t0, ages, ch, own=own, regions=vm_reg)
         matrix_windows(low)
@@ -249,11 +288,20 @@ def compose(stage=1, tile_first=40, ar_order='row', lane_ages=LANE_AGES, tile_mo
         return t
     t_ssq = stage_rec('rmsnorm1 SSQ + fused ROOT r (DV)', [0, 2], P[0]['at'], P[0]['at'] + ssq_span, P[0]['at'],
                       P[0]['done'], 'dv_lower (slice_ages.json measured); r of PC2 = fused ROOT (no command)')
+    t_ssq0 = t_ssq
     qkv_at = edge('pre_qkv', P[1]['at'])
     qkv_low, qkv_ch, qkv_t0, qkv_land = mv_land('qkv', qkv_at, qkv_at + P[1]['done'] - P[1]['at'])
     t_qkv = stage_rec('qkv matvec L9 -> VM QKV (column tiles + STN)', [1], qkv_at, qkv_land, P[1]['at'], P[1]['done'],
                       f'dv_lower_mat STN (stn_ages.json); tile_first {tile_first} = ME issue -> first far word '
                       '(PARAMETER: no tool compiles the xhead / ROM tile delivery)')
+    l0_norm = 0
+    if DROP_NORM_SUM:
+        # the residual pass of the layer before already sent the same sum of squares to the root, which wrote r = rsqrt(sum 2^-k + eps)
+        # to VM RX of every slice; only its arrival against the x stream end counts.  Layer 0 has no such pass and keeps the norm sum.
+        root = max(k[2] for k in fam['resid'][1].occ if k[0] == 'sc' and k[1] == 0) + 61 + bound_root_back()
+        t_ssq = P[1]['at'] - gap(15, 16) + root - rs_xend
+        l0_norm = max(t_qkv, t_ssq0) - max(t_qkv, t_ssq)
+        st[0].update(end=st[0]['start'], cycles=0, dropped=True, r_from_residual2=t_ssq)
     q0 = edge('pre_qk', max(t_qkv, t_ssq) + MARGIN)
     t_qk = stage_rec('QK-norm / RoPE / v*r -> D2D q,k,v (DV)', list(range(3, 11)), q0, q0 + (qk_end - qk_c0),
                      P[3]['at'], P[10]['done'], 'dv_lower_vec qk (vec_ages.json measured)')
@@ -264,6 +312,7 @@ def compose(stage=1, tile_first=40, ar_order='row', lane_ages=LANE_AGES, tile_mo
     else:
         t_att = stage_rec('attention (D2D C2K + KV die + K2C, MEASURED)', [11], a0, a0 + attn_cycles, P[11]['at'],
                           P[11]['done'], f'measured round trip {attn_cycles} (TOKSIM-QW; see cycles.json source)')
+    t_att = edge('pre_attn_ret', t_att)
     # the attention result's first dr word is taken at the W5 return pin on the PRICED attention done (conservative:
     # the ctlm price already counts its own result landing, plan first landed word = done - 16)
     t_ret = stage_rec('attention return: dr words land (PORTS dd windows) + o_proj x stream (DV)', [11, 12], t_att,
@@ -286,7 +335,8 @@ def compose(stage=1, tile_first=40, ar_order='row', lane_ages=LANE_AGES, tile_mo
     gu_low, gu_ch, gu_t0, gu_land = mv_land('gu', gu_at, gu_at + P[16]['done'] - P[16]['at'])
     t_gu = stage_rec('gate/up matvec L7 -> VM GU (column tiles + STN)', [16], gu_at, gu_land, P[16]['at'], P[16]['done'],
                      'dv_lower_mat STN; tile_first PARAMETER')
-    s0 = edge('pre_silu', t_gu + MARGIN)
+    r1_root = r1_end + max(k[2] for k in fam['resid'][1].occ if k[0] == 'sc' and k[1] == 0) + 61 + bound_root_back() - rs_xend
+    s0 = edge('pre_silu', max(t_gu, r1_root) + MARGIN)          # GU * r reads the r of the residual pass
     t_sl = stage_rec('SiLU x up (GU*r, act stream) (DV)', [17, 18, 19], s0, s0 + (sl_end - sl_c0), P[18]['at'],
                      P[19]['done'], 'dv_lower_vec silu; r of PC17 = fused ROOT of PC15 (no command)')
     d_at = edge('pre_down', t_sl + gap(19, 20))
@@ -310,9 +360,16 @@ def compose(stage=1, tile_first=40, ar_order='row', lane_ages=LANE_AGES, tile_mo
     emb = M.lower_embed(40, ch0)
     emb_cycles = 255 + 8 + D.emb_dro_added()        # word 0 .. word 255 at the W5 return pin + the 8-edge landing tail,
                                                     # + the bound-plan native59 ring delay of the first word
-    xs_c0 = min(c['edge'] for c in rs['commands'] if c['label'].startswith('XS'))
-    xs_span = rs_xend - xs_c0                       # the x stream of the landed residual (cold: after the embedding)
-    l0_cold = emb_cycles + MARGIN + xs_span + gap(15, 16) + (t_r2 - P[1]['at'])
+    rs_e = rs
+    if V.STREAM_RES:                    # layer 0 streams x from VM after the embedding landing: the plain two-pass figures
+        V.STREAM_RES = False
+        try:
+            rs_e = V.lower_vec('resid', ar_order=ar_order)
+        finally:
+            V.STREAM_RES = True
+    xs_c0 = min(c['edge'] for c in rs_e['commands'] if c['label'].startswith('XS'))
+    xs_span = (rs_xend if rs_e is rs else max(x[XE] for x in rs_e['expected']['x'])) - xs_c0                       # the x stream of the landed residual (cold: after the embedding)
+    l0_cold = emb_cycles + MARGIN + xs_span + gap(15, 16) + (t_r2 - P[1]['at']) + l0_norm
     p_emb = starts[1]['cycle'] - starts[0]['cycle']
 
     # ---------------- the spliced calendar: every family at its composed time
@@ -325,7 +382,7 @@ def compose(stage=1, tile_first=40, ar_order='row', lane_ages=LANE_AGES, tile_mo
             clash.append(dict(edge_w5=w5, a=ev[e][1], b=label))
             return
         ev[e] = (cmd, label, fam_)
-    for c in ssq_cmds:
+    for c in [] if DROP_NORM_SUM else ssq_cmds:
         put(P[0]['at'] + c['edge'] - ssq_e0, int(c['cmd'], 16), c['label'], 'ssq')
     for name, ch in (('qkv', qkv_ch), ('o', o_ch), ('gu', gu_ch), ('down', d_ch)):
         for e, (c, l) in ch.used.items():
@@ -346,6 +403,9 @@ def compose(stage=1, tile_first=40, ar_order='row', lane_ages=LANE_AGES, tile_mo
                 if decoded['kind'] == 1 and decoded['pidx'] == V.PIDX['res1']:
                     cmd = (cmd & ~(0x1ff << 4)) | (V.PIDX['res2'] << 4)
                     label = label.replace('RES1','RES2')
+                elif V.STREAM_RES and decoded['kind'] == 1 and decoded['pidx'] == V.PIDX['xs']:
+                    cmd = (cmd & ~(0x1ff << 4)) | (V.PIDX['xs2'] << 4)
+                    label = label.replace('XW','XW2')
             put(c['edge'] + dl, cmd, f'{key}: {label}', key)
         for k, v in S.occ.items():
             kk = (k[0], k[1], k[2] + dl) if k[0] in ('sc', 'x') else (k[0], k[1] + dl)
@@ -361,6 +421,9 @@ def compose(stage=1, tile_first=40, ar_order='row', lane_ages=LANE_AGES, tile_mo
         for p in plan:
             if p['kind'] == 'SEG':
                 put(p['at'] - C['LOC_EDGES'] + R['R_CMD'], CI.cmdw(1, 2, p['base'], 14), f'SEG base {p["base"]}', 'ctlm')
+    if keep is not None:
+        keep.update(mat=dict(qkv=qkv_low, o=o_low, gu=gu_low, down=d_low), xc=dict(o=o_xc, down=d_xc), shifts=shifts,
+                    fam={k: v[0] for k, v in fam.items()})
     events = sorted((e, c, l) for e, (c, l, _) in ev.items())
     try:
         dec = CI.cal_entries(events, C['CAL_S'], C)
@@ -497,7 +560,20 @@ def compose(stage=1, tile_first=40, ar_order='row', lane_ages=LANE_AGES, tile_mo
                                     bound_parent_transport_qualified=False)
     if correct_residual2:
         out['native_residual2_operand'] = 'PS2'
+    if BD:
+        t = json.loads(Path(BD.path).read_text())
+        out['bound_table'] = dict(path=BD.path, sha256=hashlib.sha256(Path(BD.path).read_bytes()).hexdigest(), sources=t['sources'],
+                                  used={n: t['values'][n] for n in sorted(BD.used)}, unused=sorted(set(t['values']) - BD.used),
+                                  open=BD.open)
     return out
+
+
+def final_errors():
+    """why this composition may not be a final programme: no bound table, or one whose column tiles are not the simulated ones"""
+    if not BD:
+        return ['no DV_BOUND_TABLE']
+    import qc_bound_table as T
+    return T.final_errors(json.loads(Path(BD.path).read_text()))
 
 
 def main():
@@ -512,8 +588,13 @@ def main():
                          'done); first: tile_first only (DV-side lower bound)')
     ap.add_argument('--correct-residual2',dest='correct_residual2',action='store_true',default=True,help='native PS2 residual caller (default; qualified1536-word component gate)')
     ap.add_argument('--legacy-residual2',dest='correct_residual2',action='store_false',help='retain the old incorrect PS1 caller for an explicit control only')
+    ap.add_argument('--final', action='store_true', help='final programme: stops unless DV_BOUND_TABLE passes qc_bound_table.check_final')
     a = ap.parse_args()
+    why = final_errors()
+    if a.final and why:
+        raise SystemExit('no final programme from this table: ' + '; '.join(why))
     r = compose(a.stage, a.tile_first, a.ar_order, a.lane_ages, a.tile_mode,correct_residual2=a.correct_residual2)
+    r['programme'] = dict(state='FINAL' if a.final else 'DRAFT', not_final=why)
     Path(a.out).parent.mkdir(parents=True, exist_ok=True)
     Path(a.out).write_text(json.dumps(r, indent=1) + '\n')
     c = r['composition']

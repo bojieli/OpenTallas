@@ -1,0 +1,76 @@
+{
+ "schema": "opentallas.qwen.qc-layer-sim.v1",
+ "date": "2026-12-26",
+ "bench": "rtl/test/qwen_dv/dv_layer_bench.py",
+ "model": "12 slice RTL with plain registers for the bound stage counts (rtl/test/qwen_dv/bound/gen_bound_slices.py, bound_table.json); lane heads qfd_dv_lane_h_su_waitp",
+ "not_covered": [
+  "as-built netlist of the slices",
+  "column tiles, collective, native59 and the KV die (the bench drives their words from an exact reference)",
+  "real weights",
+  "more than two layers",
+  "final ROM content"
+ ],
+ "runs": [
+  {
+   "name": "normal programme",
+   "args": "--layers 2 --seed 1",
+   "options": {},
+   "expected": "PASS",
+   "verdict": "PASS 31/31",
+   "clocks": 86497,
+   "station_fault_flag": false
+  },
+  {
+   "name": "shorter programme, second seed",
+   "args": "--layers 2 --seed 2",
+   "options": {
+    "DV_OPT_DROP_NORM_SUM": "1",
+    "DV_OPT_STREAM_RESIDUAL": "1"
+   },
+   "expected": "PASS",
+   "verdict": "PASS 31/31",
+   "clocks": 85418,
+   "station_fault_flag": false
+  },
+  {
+   "name": "control: gate/up tile words one 16-row word late",
+   "args": "--layers 2 --mutant tile_word",
+   "options": {
+    "DV_OPT_DROP_NORM_SUM": "1",
+    "DV_OPT_STREAM_RESIDUAL": "1"
+   },
+   "expected": "FAIL",
+   "verdict": "FAIL 29/31",
+   "clocks": 85418,
+   "station_fault_flag": false
+  },
+  {
+   "name": "control: all-reduce words late",
+   "args": "--layers 2 --mutant ar_late",
+   "options": {
+    "DV_OPT_DROP_NORM_SUM": "1",
+    "DV_OPT_STREAM_RESIDUAL": "1"
+   },
+   "expected": "FAIL",
+   "verdict": "FAIL",
+   "clocks": null,
+   "station_fault_flag": false
+  }
+ ],
+ "late_lead": {
+  "value": 7,
+  "why": "o / down, clocks from the last config word to the first near word. Simulated with the bound stage counts: 5 and 7 no station fault, 9 fault in slices 7 and 11, 13 fault in all 12 slices."
+ },
+ "sha256": {
+  "tools/qwen_layerbench/dv_layer.py": "a8a4e6856030d0fa036b30b290a95b59c67f3acfea48b2847d25f1796447df2e",
+  "tools/qwen_layerbench/dv_lower.py": "52f8be286d08857af0a2738a37261f65754a13fe8f5905e9ecdf7cbf503da10d",
+  "tools/qwen_layerbench/dv_lower_mat.py": "dff27e1e35c5e6a4820cc397236ae7d254a50c36b819153f9b7c005d4d8880e9",
+  "tools/qwen_layerbench/dv_lower_vec.py": "960a25c645f6e7dc67a9e48369db949dde7eda5043d52da72ac55ffb555c4411",
+  "rtl/test/qwen_dv/dv_layer_bench.py": "71be1503db08960c63f1f15a0e09f779296f066dcda81ff6ff2ac70dfad1eac5",
+  "rtl/test/qwen_dv/dv_lower_bench.py": "c0e305cda3ca1195857ff941c8380111d7175db9d4f590cbd409cb6e24bb7cb9",
+  "rtl/test/qwen_dv/bound/gen_bound_slices.py": "4369fb52659822ab1e858ba0f8cd0bc2a3509bb35558153e9025bba6c61fc3be",
+  "results/rtl/qc_layer_sim_1226/bound_table.json": "450282f646c37953b397e13264413fbbc3e67a5a5d85eab3dd657a1b99f917e4",
+  "results/rtl/qc_layer_sim_1226/mat_ages.json": "7ffe36059b55cedecc9355d7fb45269a72a4ed8007449d72646acd74fe921e6e"
+ },
+ "same_as_simulated": "generated slice, station and bench RTL and the input events of all four runs are byte-equal to the simulated ones"
+}

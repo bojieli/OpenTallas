@@ -94,6 +94,14 @@ if os.environ.get("DV2_S8DIE", "0") == "1":
     import s8die_srcs as _S8  # noqa: E402
     _s8 = _S8.s8_files(ROOT)
     SRCS2 = _s8 + [s for s in SRCS2 if s not in _s8]
+    # DV2_BOUND_SLICES=DIR (bound/gen_bound_slices.py output): the same row with the bound register stages in its wires
+    _bs = os.environ.get("DV2_BOUND_SLICES")
+    if _bs:
+        _old = ("rtl/qwen_dv/s5/s8/qfd_dv_s8_flat.sv", "rtl/qwen_dv/s5/s8/qfd_dv_s8_ce.sv", "rtl/test/qwen_dv/tb_qfd_dv2.sv",
+                "rtl/qwen_dv/qfd_dv_redstn2_regional.sv")
+        if any(s not in SRCS2 for s in _old):
+            raise SystemExit("DV2_BOUND_SLICES: the S8 row sources are not in the list")
+        SRCS2 = [_bs + "/redstn2.sv", _bs + "/slices.sv", _bs + "/tb.sv"] + [s for s in SRCS2 if s not in _old]
 # MU-ADOPT-SLICE 10-19 (environment, default = today): DV2_MU_NU users of the LM-head argmax (qfd_dv_slice2 MU_NU);
 # DV2_FACE 0 master qfd_dv_slice2 / 1 qfd_dv_slice2_w / 2 qfd_dv_slice2_e (tb_dv2_slice port map); DV2_AM_MUT bench-only
 # qfd_dv_amax_mu mutant (+define+OT_DV_AMAX_MUT); DV2_GAP edges between an STN op's last data word and the next op (m).

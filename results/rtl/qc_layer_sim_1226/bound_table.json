@@ -1,0 +1,959 @@
+{
+ "schema": "opentallas.qwen.qc-bound-table.v1",
+ "tool": "tools/qwen_layerbench/qc_bound_table.py",
+ "slices": [
+  "W5",
+  "W4",
+  "W3",
+  "W2",
+  "W1",
+  "W0",
+  "E0",
+  "E1",
+  "E2",
+  "E3",
+  "E4",
+  "E5"
+ ],
+ "sources": {
+  "bus_groups.json": "09351cca7b571ab236ee0bc31f04d68963be196c87c809410a9eade9a45dd3d2",
+  "param_regen.json": "ec3eb0b81eb83e29681ef05d252b5cb55056d6f74aefb2e4d60aae8907e47b85",
+  "extra.json": "cd0e705346c0e359262ee68734466bbd9d1250e707384137630aa24e663ec22b"
+ },
+ "values": {
+  "hop_cmd": {
+   "value": [
+    42,
+    42,
+    41,
+    42,
+    42,
+    40,
+    39,
+    39,
+    39,
+    38,
+    40
+   ],
+   "source": "bus_groups landed: u_fdn.cmd_q>u_fup.cmd_q + u_fup.cmd_o>u_fdn.cmd_i",
+   "status": "BIND",
+   "direction": "W5 to E5"
+  },
+  "hop_hr": {
+   "value": [
+    42,
+    42,
+    41,
+    42,
+    42,
+    40,
+    39,
+    39,
+    39,
+    38,
+    40
+   ],
+   "source": "bus_groups landed: u_fdn.hr_q>u_fup.hr_c + u_fup.hr_o>u_fdn.hr_i",
+   "status": "BIND",
+   "direction": "W5 to E5"
+  },
+  "hop_ret": {
+   "value": [
+    42,
+    42,
+    41,
+    42,
+    42,
+    40,
+    39,
+    39,
+    39,
+    38,
+    40
+   ],
+   "source": "bus_groups landed: u_fdn.chd_q>u_fup.chr_c + u_fup.ch_up_o>u_fdn.ch_dn_i",
+   "status": "BIND",
+   "direction": "W5 to E5"
+  },
+  "hop_st_up": {
+   "value": [
+    33,
+    33,
+    33,
+    33,
+    33,
+    33,
+    33,
+    34,
+    33,
+    34,
+    33
+   ],
+   "source": "bus_groups landed: u_stm.so_e>u_fup.st_up_c + u_fup.st_up_o>u_fdn.st_up_i + u_fdn.sw_q>u_stm.sw_i",
+   "status": "BIND",
+   "direction": "W5 to E5"
+  },
+  "hop_st_dn": {
+   "value": [
+    38,
+    38,
+    38,
+    38,
+    38,
+    36,
+    39,
+    37,
+    38,
+    36,
+    39
+   ],
+   "source": "bus_groups landed: u_stm.so_w>u_fdn.st_dn_c + u_fdn.st_dn_o>u_fup.st_dn_i + u_fup.se_q>u_stm.se_i",
+   "status": "BIND",
+   "direction": "E5 to W5"
+  },
+  "hop_sc_dn": {
+   "value": [
+    34,
+    33,
+    35,
+    34,
+    33,
+    34,
+    32,
+    32,
+    32,
+    31,
+    33
+   ],
+   "source": "bus_groups landed: u_sc.dn_o>u_fdn.sc_dn_c + u_fdn.sc_dn_o>u_fup.sc_dn_i + u_fup.scd_q>u_sc.dn_i",
+   "status": "BIND",
+   "direction": "E5 to W5"
+  },
+  "hop_sc_up": {
+   "value": [
+    33,
+    34,
+    32,
+    33,
+    34,
+    32,
+    32,
+    32,
+    31,
+    32,
+    31
+   ],
+   "source": "bus_groups landed: u_sc.up_o>u_fup.sc_up_c + u_fup.sc_up_o>u_fdn.sc_up_i + u_fdn.scu_q>u_sc.up_i",
+   "status": "BIND",
+   "direction": "W5 to E5"
+  },
+  "hop_ch_out": {
+   "value": [
+    31,
+    31,
+    31,
+    31,
+    31,
+    31,
+    32,
+    32,
+    32,
+    31,
+    32
+   ],
+   "source": "bus_groups landed: u_fdn.ch_dn_o>u_fup.ch_up_i + u_fup.chu_q>u_fdn.chu_q",
+   "status": "BIND",
+   "direction": "E5 to W5"
+  },
+  "cmd_to_ctl": {
+   "value": [
+    28,
+    28,
+    28,
+    28,
+    28,
+    28,
+    26,
+    26,
+    26,
+    25,
+    27,
+    26
+   ],
+   "source": "bus_groups landed, per slice: u_fdn.cmd_q>u_rp.cmd_q",
+   "status": "BIND"
+  },
+  "ctl_to_su": {
+   "value": [
+    14,
+    14,
+    13,
+    14,
+    14,
+    14,
+    14,
+    14,
+    14,
+    14,
+    14,
+    14
+   ],
+   "source": "bus_groups landed, per slice: u_ctl.su_cmd>su",
+   "status": "BIND"
+  },
+  "su_to_lane": {
+   "value": [
+    26,
+    27,
+    27,
+    27,
+    27,
+    27,
+    26,
+    25,
+    25,
+    25,
+    25,
+    25
+   ],
+   "source": "bus_groups landed, per slice: u_su8.gb>u_lrly*.gb",
+   "status": "BIND"
+  },
+  "lane_loop": {
+   "value": [
+    55,
+    55,
+    55,
+    55,
+    55,
+    55,
+    55,
+    55,
+    55,
+    55,
+    55,
+    55
+   ],
+   "source": "bus_groups landed, per slice: u_lrly.va_addr>u_rda.d + u_oa/ob/oc.q>u_lrly.va/vb/vc_q, slowest lane of the slice",
+   "status": "NEEDED",
+   "requires": "lane fix (QC-LANE-MEM): the bound lane cores wait MEMORY_READ_EXTRA 9; all 8 lanes brought to the slowest one"
+  },
+  "lane_to_adder": {
+   "value": [
+    29,
+    28,
+    28,
+    28,
+    28,
+    28,
+    28,
+    29,
+    29,
+    29,
+    29,
+    29
+   ],
+   "source": "bus_groups landed, per slice: u_lrly*.l_out>u_red.l_out",
+   "status": "BIND"
+  },
+  "lane_to_vm": {
+   "value": [
+    58,
+    57,
+    57,
+    57,
+    57,
+    57,
+    30,
+    31,
+    31,
+    31,
+    30,
+    31
+   ],
+   "source": "bus_groups landed, per slice: u_lrly*.vm_waddr>u_vwa.d",
+   "status": "BIND"
+  },
+  "lane_to_ctl": {
+   "value": [
+    58,
+    57,
+    57,
+    57,
+    57,
+    57,
+    30,
+    31,
+    31,
+    31,
+    30,
+    31
+   ],
+   "source": "bus_groups landed, per slice: u_lrly*.kv_wdata>u_ctl.kv_wdata",
+   "status": "BIND"
+  },
+  "lane_to_stm": {
+   "value": [
+    58,
+    57,
+    57,
+    57,
+    57,
+    57,
+    30,
+    31,
+    31,
+    31,
+    30,
+    31
+   ],
+   "source": "bus_groups landed, per slice: u_lrly*.vm_wdata>u_stm.vm_wdata",
+   "status": "BIND"
+  },
+  "adder_to_sc": {
+   "value": [
+    22,
+    23,
+    23,
+    23,
+    23,
+    23,
+    22,
+    22,
+    22,
+    22,
+    22,
+    22
+   ],
+   "source": "bus_groups landed, per slice: u_red.red_we>u_sc.red_we",
+   "status": "BIND"
+  },
+  "adder_to_ctl": {
+   "value": [
+    22,
+    23,
+    23,
+    23,
+    23,
+    23,
+    22,
+    22,
+    22,
+    22,
+    22,
+    22
+   ],
+   "source": "bus_groups landed, per slice: u_red.red_we>u_ctl.red_we",
+   "status": "BIND"
+  },
+  "ctl_to_vm": {
+   "value": [
+    27,
+    27,
+    26,
+    27,
+    27,
+    27,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25
+   ],
+   "source": "bus_groups landed, per slice: u_ctl.w16_we / w1_we>u_vwa.d",
+   "status": "BIND"
+  },
+  "sc_to_ctl": {
+   "value": [
+    7,
+    7,
+    6,
+    7,
+    7,
+    6,
+    6,
+    6,
+    6,
+    6,
+    6,
+    7
+   ],
+   "source": "bus_groups landed, per slice: u_sc.w1_we>u_ctl.sc_w1_we",
+   "status": "BIND"
+  },
+  "ctl_to_out": {
+   "value": [
+    19,
+    19,
+    16,
+    19,
+    18,
+    19,
+    16,
+    16,
+    16,
+    16,
+    16,
+    18
+   ],
+   "source": "bus_groups landed, per slice: u_ctl.own_ch>u_fdn.own_ch",
+   "status": "BIND"
+  },
+  "hr_to_tap": {
+   "value": [
+    28,
+    28,
+    28,
+    28,
+    28,
+    28,
+    26,
+    26,
+    26,
+    25,
+    27,
+    26
+   ],
+   "source": "bus_groups landed, per slice: u_fdn.hr_q>u_tap.hr_q",
+   "status": "BIND"
+  },
+  "tap_to_head": {
+   "value": [
+    20,
+    22,
+    21,
+    21,
+    21,
+    22,
+    23,
+    22,
+    22,
+    22,
+    22,
+    21
+   ],
+   "source": "bus_groups landed, per slice: u_tap.hw>u_xh*.a_d + DIE-HEAD-QC LATLIST_v1 62da703f971a: ctl to hc +1 in W4 W3 W1 W0 E0",
+   "status": "BIND",
+   "added": {
+    "value": [
+     0,
+     1,
+     1,
+     0,
+     1,
+     1,
+     1,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "status": "PLAN-NEXT"
+   }
+  },
+  "stn_result": {
+   "value": [
+    68,
+    65,
+    69,
+    66,
+    68,
+    67,
+    80,
+    77,
+    78,
+    77,
+    78,
+    78
+   ],
+   "source": "param_regen qc_fabric_transport E(r) (column head output to station) + bus_groups u_r*.r_d>u_ctl.r_d + bt_lat - 1, slowest region",
+   "status": "BIND"
+  },
+  "stn_cfg": {
+   "value": [
+    14,
+    12,
+    12,
+    11,
+    11,
+    11,
+    10,
+    7,
+    8,
+    7,
+    8,
+    7
+   ],
+   "source": "param_regen qc_fabric_transport E(r) (column head output to station) first word of any region - its config lane",
+   "status": "BIND"
+  },
+  "stn_near": {
+   "value": [
+    46,
+    44,
+    46,
+    44,
+    45,
+    44,
+    45,
+    46,
+    45,
+    44,
+    45,
+    46
+   ],
+   "source": "param_regen qc_fabric_transport E(r) (column head output to station) last near word of any region - its config lane",
+   "status": "BIND"
+  },
+  "stn_busy": {
+   "value": [
+    45,
+    43,
+    45,
+    43,
+    44,
+    43,
+    43,
+    42,
+    41,
+    40,
+    41,
+    42
+   ],
+   "source": "param_regen qc_fabric_transport E(r) (column head output to station) - config lane + bt_lat - 1",
+   "status": "BIND"
+  },
+  "stn_nb": {
+   "value": [
+    0,
+    25,
+    0,
+    25,
+    0,
+    23,
+    135,
+    0,
+    137,
+    0,
+    141,
+    0
+   ],
+   "source": "station_regions + hop_hr: neighbour word later than the own word, against as built",
+   "status": "BIND"
+  },
+  "station_regions": {
+   "value": [
+    {
+     "E": [
+      38,
+      38,
+      38,
+      38,
+      54,
+      54,
+      54,
+      54
+     ],
+     "cfg": [
+      9,
+      9,
+      9,
+      9,
+      11,
+      11,
+      11,
+      11
+     ],
+     "bt": 2,
+     "r_v": 28,
+     "nb_out": 30,
+     "nb_v": 28,
+     "nb_in": 0,
+     "nb_hop": 0
+    },
+    {
+     "E": [
+      36,
+      36,
+      36,
+      36,
+      52,
+      52,
+      52,
+      52
+     ],
+     "cfg": [
+      9,
+      9,
+      9,
+      9,
+      11,
+      11,
+      11,
+      11
+     ],
+     "bt": 2,
+     "r_v": 27,
+     "nb_out": 29,
+     "nb_v": 27,
+     "nb_in": 21,
+     "nb_hop": 14
+    },
+    {
+     "E": [
+      36,
+      36,
+      36,
+      36,
+      54,
+      54,
+      54,
+      54
+     ],
+     "cfg": [
+      9,
+      9,
+      9,
+      9,
+      11,
+      11,
+      11,
+      11
+     ],
+     "bt": 2,
+     "r_v": 31,
+     "nb_out": 32,
+     "nb_v": 30,
+     "nb_in": 0,
+     "nb_hop": 0
+    },
+    {
+     "E": [
+      36,
+      36,
+      36,
+      36,
+      52,
+      52,
+      52,
+      52
+     ],
+     "cfg": [
+      9,
+      9,
+      9,
+      9,
+      11,
+      11,
+      11,
+      11
+     ],
+     "bt": 2,
+     "r_v": 28,
+     "nb_out": 29,
+     "nb_v": 27,
+     "nb_in": 21,
+     "nb_hop": 13
+    },
+    {
+     "E": [
+      35,
+      35,
+      35,
+      35,
+      53,
+      53,
+      53,
+      53
+     ],
+     "cfg": [
+      9,
+      9,
+      9,
+      9,
+      11,
+      11,
+      11,
+      11
+     ],
+     "bt": 2,
+     "r_v": 31,
+     "nb_out": 31,
+     "nb_v": 29,
+     "nb_in": 0,
+     "nb_hop": 0
+    },
+    {
+     "E": [
+      36,
+      36,
+      36,
+      36,
+      52,
+      52,
+      52,
+      52
+     ],
+     "cfg": [
+      9,
+      9,
+      9,
+      9,
+      11,
+      11,
+      11,
+      11
+     ],
+     "bt": 2,
+     "r_v": 29,
+     "nb_out": 30,
+     "nb_v": 28,
+     "nb_in": 21,
+     "nb_hop": 14
+    },
+    {
+     "E": [
+      37,
+      37,
+      37,
+      37,
+      53,
+      53,
+      53,
+      53
+     ],
+     "cfg": [
+      10,
+      10,
+      10,
+      10,
+      12,
+      12,
+      12,
+      12
+     ],
+     "bt": 2,
+     "r_v": 41,
+     "nb_out": 41,
+     "nb_v": 40,
+     "nb_in": 25,
+     "nb_hop": 33
+    },
+    {
+     "E": [
+      34,
+      34,
+      34,
+      34,
+      52,
+      52,
+      52,
+      52
+     ],
+     "cfg": [
+      10,
+      10,
+      10,
+      10,
+      12,
+      12,
+      12,
+      12
+     ],
+     "bt": 2,
+     "r_v": 41,
+     "nb_out": 41,
+     "nb_v": 40,
+     "nb_in": 0,
+     "nb_hop": 0
+    },
+    {
+     "E": [
+      35,
+      35,
+      35,
+      35,
+      51,
+      51,
+      51,
+      51
+     ],
+     "cfg": [
+      10,
+      10,
+      10,
+      10,
+      12,
+      12,
+      12,
+      12
+     ],
+     "bt": 2,
+     "r_v": 41,
+     "nb_out": 41,
+     "nb_v": 40,
+     "nb_in": 25,
+     "nb_hop": 33
+    },
+    {
+     "E": [
+      34,
+      34,
+      34,
+      34,
+      50,
+      50,
+      50,
+      50
+     ],
+     "cfg": [
+      10,
+      10,
+      10,
+      10,
+      12,
+      12,
+      12,
+      12
+     ],
+     "bt": 2,
+     "r_v": 41,
+     "nb_out": 41,
+     "nb_v": 40,
+     "nb_in": 0,
+     "nb_hop": 0
+    },
+    {
+     "E": [
+      35,
+      35,
+      35,
+      35,
+      51,
+      51,
+      51,
+      51
+     ],
+     "cfg": [
+      10,
+      10,
+      10,
+      10,
+      12,
+      12,
+      12,
+      12
+     ],
+     "bt": 2,
+     "r_v": 41,
+     "nb_out": 41,
+     "nb_v": 40,
+     "nb_in": 26,
+     "nb_hop": 32
+    },
+    {
+     "E": [
+      35,
+      35,
+      35,
+      35,
+      52,
+      52,
+      52,
+      52
+     ],
+     "cfg": [
+      10,
+      10,
+      10,
+      10,
+      12,
+      12,
+      12,
+      12
+     ],
+     "bt": 2,
+     "r_v": 41,
+     "nb_out": 43,
+     "nb_v": 39,
+     "nb_in": 0,
+     "nb_hop": 0
+    }
+   ],
+   "source": "param_regen qc_fabric_transport E(r) + bus_groups landed, region 0 lanes; the other regions join on them",
+   "status": "BIND"
+  },
+  "ctlm_cmd": {
+   "value": 23,
+   "source": "bus_groups landed: tt_ctlm.cmd>u_fdn.cmd_i",
+   "status": "BIND"
+  },
+  "ctlm_hr": {
+   "value": 23,
+   "source": "bus_groups landed: tt_ctlm.hr>u_fdn.hr_i",
+   "status": "BIND"
+  },
+  "ctlm_tl": {
+   "value": 19,
+   "source": "bus_groups landed: tt_ctlm.tl>u_fdn.st_up_i",
+   "status": "BIND"
+  },
+  "to_collective": {
+   "value": 22,
+   "source": "bus_groups landed: u_fdn.ch_dn_o>u_collective.in_data",
+   "status": "BIND"
+  },
+  "from_collective": {
+   "value": 19,
+   "source": "bus_groups landed: u_collective.out_data>u_fdn.ch_dn_i",
+   "status": "BIND"
+  },
+  "from_slices_ss": {
+   "value": 17,
+   "source": "bus_groups landed: u_fdn.st>tt_ctlm.ss5",
+   "status": "BIND"
+  },
+  "from_slices_ag": {
+   "value": 17,
+   "source": "bus_groups landed: u_fdn.ag_dn_o>tt_ctlm.ag5",
+   "status": "BIND"
+  },
+  "to_native": {
+   "value": 14,
+   "source": "bus_groups landed: u_fdn.ch_dn_o>native59.dd_i",
+   "status": "BIND"
+  },
+  "from_native": {
+   "value": 18,
+   "source": "bus_groups landed: native59.dr_o>u_fdn.ch_dn_i",
+   "status": "BIND"
+  },
+  "collective_ls": {
+   "value": 442,
+   "source": "param_regen calendar LS = max over the 3 ports",
+   "status": "BIND"
+  },
+  "collective_lu": {
+   "value": 43,
+   "source": "param_regen calendar LU",
+   "status": "BIND"
+  },
+  "embed_dro": {
+   "value": 14,
+   "source": "param_regen embed_transport",
+   "status": "BIND"
+  },
+  "tile_added": {
+   "value": 12,
+   "status": "DOCUMENT",
+   "source": "nk LQR31 t_out +3 (RESULTS_vB2.txt line 1), PINC1 t_out +1 and node +2 a level x 4 levels (PINC_DRAIN.md); C16 simulation owed"
+  },
+  "collective_E": {
+   "value": 340,
+   "status": "FORMULA",
+   "source": "measured 284 at LS 376 / LU 53 (xdie_qtp8_1018: first in to first out 539 = LS + LU + 110) moved to the bound LS 442 / LU 43"
+  }
+ }
+}

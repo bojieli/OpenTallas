@@ -72,6 +72,11 @@ SFU_NONE, SFU_EXP, SFU_RECIP, SFU_RSQRT, SFU_SIGM = range(5)
 DST_NONE, DST_VM, DST_KV = range(3)
 KV_K, KV_V = 1 << 22, 2 << 22                    # DST_KV address [23:22] = D2D kind (1 K, 2 V)
 PIDX = dict(ssq=0, res1=1, res2=2, xs=3, qkr=4, rs=5, qn=6, rlo=7, rhi=8, gur=9, silu=10, xa=11)
+# DV_OPT_STREAM_RESIDUAL=1 (default off): the residual pass sends x' = (t * pscale) + x straight onto the x stream (with the sum of
+# squares), a second identical pass writes x' to VM X.  Same operands and arithmetic; the stream no longer waits for the VM write.
+STREAM_RES = os.environ.get('DV_OPT_STREAM_RESIDUAL', '') == '1'
+if STREAM_RES:
+    PIDX.update(xs2=12, xse=13)         # xse: the plain x stream of VM X (layer 0 after the embedding landed)
 ATT_BEATS, ATT_BLK, ATT_TAG = 32, 4, 2                # dr beats (16 FP32 each), o x blocks of 128, x stream tag
 MARGIN = 8                                        # edges between a VM-only producer's measured last write and a reader
 LowerError = D.LowerError
@@ -196,6 +201,14 @@ def words(s, own, vm, cr, isa, mutant=None, att=None):
                             d=vm['X']['base'], dso=BLOCK, dsi=1, red=1, redsq=1, rb=D.W_SC | bl[0], rso=st)
     W['xs'] = D.su_word(nout=n, nin=BLOCK, a=vm['X']['base'], aso=BLOCK, asi=1, dst=DST_VM, d=D.W_X | (BLOCK * bl[0]),
                         dso=BLOCK * st, dsi=1)
+    if STREAM_RES:
+        W['xse'] = W['xs']
+        for wr, ps in (('xs', 'PS1'), ('xs2', 'PS2')):
+            add = dict(nout=n, nin=BLOCK, a=vm['T']['base'], aso=BLOCK, asi=1, bsrc=1, b=cr[ps]['base'], bso=BLOCK, bsi=1,
+                       c=vm['X']['base'], cso=BLOCK, csi=1, ma=MA_AB, ad=AD_C, dst=DST_VM, dsi=1)
+            W[wr] = D.su_word(d=vm['X']['base'], dso=BLOCK, **add)
+            W['res1' if ps == 'PS1' else 'res2'] = D.su_word(d=D.W_X | (BLOCK * bl[0]), dso=BLOCK * st, red=1, redsq=1,
+                                                              rb=D.W_SC | bl[0], rso=st, **add)
     r = roles.get(s)
     if r and r['role'] in 'qk':
         W['qkr'] = D.su_word(nout=1, nin=HD, a=vm['QKV']['base'], asi=1, b=vm['RX']['base'], ma=MA_AB, dst=DST_VM,
@@ -323,9 +336,9 @@ class Sched:
             if kind == 'psum':
                 out += [(('sc', m, e + D.sc_down_edges(self.smap, s, m)), j) for m in range(s, -1, -1)]
             elif kind == 'x':
-                out += [(('x', m, e + D.ST_HOP * abs(m - s)), j) for m in range(N)]
+                out += [(('x', m, e + D.st_edges(s, m)), j) for m in range(N)]
             elif kind == 'd2d':
-                out.append((('d', e + 2 * s), j))
+                out.append((('d', e + D.ch_out_edges(s)), j))
         return out
 
     def cmd(self, edge, c, label):
@@ -339,11 +352,13 @@ class Sched:
             e += 1
         return e
 
-    def place(self, s, c, label, earliest, kind=None, offs=(), span=0, check=True):
+    def place(self, s, c, label, earliest, kind=None, offs=(), span=0, check=True, also=()):
         e = max(earliest, self.su_free[s])
         while True:
             e = self.free_cmd(e)
             ks = self.keys(s, e, kind, offs) if kind else []
+            for k2, o2 in also:
+                ks += self.keys(s, e, k2, o2)
             if not check or not any(k in self.occ for k, _ in ks):
                 break
             e += 1
@@ -371,7 +386,12 @@ def load_ages(path=None):
         if k not in a:
             raise LowerError(f'{path}: no {k}')
     D.check_memory_profile(a, path)
-    return D.apply_su_transport(a)
+    return D.bound_su_ages(D.apply_su_transport(a))
+
+
+def lag(s):
+    """return word minus command at slice s, both counted from dvs_W5 (native 1 and 2 edges a hop: -s)"""
+    return D.ret_edges(s) - D.cmd_edges(s)
 
 
 def span(ages, op):
@@ -393,16 +413,16 @@ def attn_schedule(S, owners, t, ages, vm, mutant=None):
         tb = r0 + per * i
         early = 1 if mutant == 'ddwin' else 0
         base = vm['ATT']['base'] - (0 if mutant == 'ddbase' else BLOCK * i)
-        S.cmd(tb - s - 1 - early, D.cmd_ports(s, dd_base=base, dd_en=1), f'PORTS s{s} DD on (ATT - {BLOCK * i}) blk{i}')
-        S.cmd(tb + per - 1 - s - early, D.cmd_ports(s, dd_base=base, dd_en=0), f'PORTS s{s} DD off blk{i}')
+        S.cmd(tb + lag(s) - 1 - early, D.cmd_ports(s, dd_base=base, dd_en=1), f'PORTS s{s} DD on (ATT - {BLOCK * i}) blk{i}')
+        S.cmd(tb + per - 1 + lag(s) - early, D.cmd_ports(s, dd_base=base, dd_en=0), f'PORTS s{s} DD off blk{i}')
     xs = []
     for i, s in enumerate(owners):
-        ready = r0 + per * i + per - 1 - s + 8          # as resid: after the slice's last landed word (+8)
+        ready = r0 + per * i + per - 1 + lag(s) + 8          # as resid: after the slice's last landed word (+8)
         e = S.place(s, D.cmd_su(PIDX['xa'], s), f'XA s{s} blk{i}', ready, 'x', O[:2], span=O[1])
         for j in range(2):
             c = e + arr[s] + O[j]
-            xs.append(dict(slice=s, eaddr=BLOCK * i + 64 * j, edge_e5=c + D.ST_HOP * (N - 1 - s),
-                           edge_all=c + D.ST_HOP * max(s, N - 1 - s)))
+            xs.append(dict(slice=s, eaddr=BLOCK * i + 64 * j, edge_e5=c + D.st_edges(s, N - 1), edge_ref=max(c + D.st_edges(s, m) - D.hr_edges(m) for m in range(N)),
+                           edge_all=c + max(D.st_edges(s, 0), D.st_edges(s, N - 1))))
     return r0, cal, xs
 
 
@@ -489,9 +509,9 @@ def lower_vec(mode, mutant=None, ages=None, consts=None, prog=PROG, ar_order='sl
                 tb = r0 + 8 * b
                 for w in range(BLOCK // 16):
                     ar_cal.append(dict(edge=tb + w, slice=s, block=b, word=w))
-                on = tb - s - 1 - (1 if mutant == 'arwin' and s else 0)
+                on = tb + lag(s) - 1 - (1 if mutant == 'arwin' and s else 0)
                 S.cmd(on, D.cmd_ports(s, ar_base=vm['T']['base'] + BLOCK * i, ar_en=1), f'PORTS s{s} AR on (T+{BLOCK * i}) b{b}')
-                S.cmd(tb + 7 - s, D.cmd_ports(s, ar_base=vm['T']['base'] + BLOCK * i, ar_en=0), f'PORTS s{s} AR off b{b}')
+                S.cmd(tb + 7 + lag(s), D.cmd_ports(s, ar_base=vm['T']['base'] + BLOCK * i, ar_en=0), f'PORTS s{s} AR off b{b}')
                 land[s] = (min(land.get(s, (tb, 0))[0], tb), tb + 7)
         else:
             tt = r0
@@ -504,16 +524,17 @@ def lower_vec(mode, mutant=None, ages=None, consts=None, prog=PROG, ar_order='sl
                 land[s] = (first, tt - 1)
             for s in range(N):
                 first, last = land[s]
-                on = first - s - 1 - (1 if mutant == 'arwin' and s else 0)
+                on = first + lag(s) - 1 - (1 if mutant == 'arwin' and s else 0)
                 S.cmd(on, D.cmd_ports(s, ar_base=vm['T']['base'], ar_en=1), f'PORTS s{s} AR on (T)')
-                S.cmd(last - s, D.cmd_ports(s, ar_base=vm['T']['base'], ar_en=0), f'PORTS s{s} AR off')
+                S.cmd(last + lag(s), D.cmd_ports(s, ar_base=vm['T']['base'], ar_en=0), f'PORTS s{s} AR off')
         # fused residual add + SSQ: after the slice's last t word landed, collision-free scalar chain
         L = ages['add_psum_out']
         ent = {}
         for s in range(N):
-            ready = land[s][1] - s + 8
+            ready = land[s][1] + lag(s) + 8
             ent[s] = S.place(s, D.cmd_su(PIDX['res1'], s), f'RES1 s{s} blocks {blocks[s]}', ready, 'psum',
-                             L[:len(blocks[s])], span=L[len(blocks[s]) - 1])
+                             L[:len(blocks[s])], span=max([L[len(blocks[s]) - 1]] + ([ages['xs_out'][2 * len(blocks[s]) - 1]] if STREAM_RES else [])),
+                             also=[('x', ages['xs_out'][:2 * len(blocks[s])])] if STREAM_RES else [])
             for j, b in enumerate(blocks[s]):
                 lv = ent[s] + smap['cmd_arrival'][s] + L[j]
                 for m in range(s, 0, -1):
@@ -523,12 +544,17 @@ def lower_vec(mode, mutant=None, ages=None, consts=None, prog=PROG, ar_order='sl
         start = max(ent.values())
         for s in range(N):
             n = len(blocks[s])
-            e = S.place(s, D.cmd_su(PIDX['xs'], s), f'XS s{s}', max(start, ent[s] + L[n - 1] + MARGIN + D.su_dep_extra(ages)), 'x',
-                        O[:2 * n], span=O[2 * n - 1], check=mutant != 'xslot')
+            if STREAM_RES:                  # x left with the residual pass itself; this one only writes VM X
+                S.place(s, D.cmd_su(PIDX['xs'], s), f'XW s{s}', ent[s] + 1, span=L[n - 1])
+                e = ent[s]
+            else:
+                e = S.place(s, D.cmd_su(PIDX['xs'], s), f'XS s{s}', max(start, ent[s] + L[n - 1] + MARGIN + D.su_dep_extra(ages)), 'x',
+                            O[:2 * n], span=O[2 * n - 1], check=mutant != 'xslot')
             for j in range(2 * n):
                 b = blocks[s][j // 2]
                 expect['x'].append(dict(slice=s, eaddr=BLOCK * b + 64 * (j % 2),
-                                        edge_e5=e + smap['cmd_arrival'][s] + O[j] + D.ST_HOP * (N - 1 - s)))
+                                        edge_e5=e + smap['cmd_arrival'][s] + O[j] + D.st_edges(s, N - 1),
+                                        edge_ref=max(e + smap['cmd_arrival'][s] + O[j] + D.st_edges(s, m) - D.hr_edges(m) for m in range(N))))
         expect['root'] = dict(slice=0, k=k, eps=eps)
     elif mode == 'qk':
         recv = sorted(roles)
@@ -537,7 +563,7 @@ def lower_vec(mode, mutant=None, ages=None, consts=None, prog=PROG, ar_order='sl
             role = roles[s]['role']
             if role == 'v':
                 e = S.place(s, D.cmd_su(PIDX['qkr'], s), f'V*r s{s} -> KV fp8', t, 'd2d', a['v'], span=span(ages, 'v'))
-                expect['d2d'] += [dict(slice=s, op='v', word=j, edge_w5=e + smap['cmd_arrival'][s] + o + 2 * s)
+                expect['d2d'] += [dict(slice=s, op='v', word=j, edge_w5=e + smap['cmd_arrival'][s] + o + D.ch_out_edges(s))
                                   for j, o in enumerate(a['v'])]
                 continue
             e4 = S.place(s, D.cmd_su(PIDX['qkr'], s), f'{role}*r+SS s{s}', t, span=ages['red_vm'])
@@ -547,7 +573,7 @@ def lower_vec(mode, mutant=None, ages=None, consts=None, prog=PROG, ar_order='sl
             prev = e6 + span(ages, 'qn') + MARGIN + D.su_dep_extra(ages)
             for nm in ('rlo', 'rhi'):
                 e = S.place(s, D.cmd_su(PIDX[nm], s), f'{nm} s{s} ({role})', prev, 'd2d', a[op], span=span(ages, op))
-                expect['d2d'] += [dict(slice=s, op=f'{nm}_{role}', word=j, edge_w5=e + smap['cmd_arrival'][s] + o + 2 * s)
+                expect['d2d'] += [dict(slice=s, op=f'{nm}_{role}', word=j, edge_w5=e + smap['cmd_arrival'][s] + o + D.ch_out_edges(s))
                                   for j, o in enumerate(a[op])]
                 prev = e
     elif mode == 'attn':
@@ -565,7 +591,8 @@ def lower_vec(mode, mutant=None, ages=None, consts=None, prog=PROG, ar_order='sl
             e = S.place(s, D.cmd_su(PIDX['silu'], s), f'SILU s{s}', prev, 'x', O, span=O[-1])
             for j in range(len(O)):
                 expect['x'].append(dict(slice=s, eaddr=BLOCK * s + 64 * j,
-                                        edge_e5=e + smap['cmd_arrival'][s] + O[j] + D.ST_HOP * (N - 1 - s)))
+                                        edge_e5=e + smap['cmd_arrival'][s] + O[j] + D.st_edges(s, N - 1),
+                                        edge_ref=max(e + smap['cmd_arrival'][s] + O[j] + D.st_edges(s, m) - D.hr_edges(m) for m in range(N))))
     coll = S.collisions()
     if coll and mutant != 'xslot':
         raise LowerError(f'collisions {coll[:3]}')
