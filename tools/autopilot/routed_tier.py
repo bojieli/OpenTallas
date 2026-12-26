@@ -44,6 +44,7 @@ for _p in (HERE.parent / "explorer" / "tools", HERE.parent / "fleet"):
     sys.path.insert(0, str(_p))
 import record_meta  # noqa: E402  (stdlib only; the explorer reads the same extractor)
 import archive_pending  # noqa: E402  (COORD 12-24: host-held archive marker; tools/fleet)
+import host_held_stage1  # noqa: E402  (COORD 12-26: finished stage-1 routes held on two hosts; tools/fleet)
 import hub_coord  # noqa: E402  (PUBLISH-PATH-TRUTH 12-16: one absolute hub path for ledgers and outputs)
 
 SO, RT1, RD, RT, NONE = "SIGNED-OFF", "ROUTED", "ROUTED+DRC", "ROUTED+TIMING", "NOT-ROUTED"
@@ -1261,6 +1262,29 @@ def classify_all(index_json, coord, cache_path=None, record_cache=None):
             c["plan"] = "current" if in_current_plan(die, row["element"], names) else "any"
             gates(c, sig)
         out.append(c)
+    # 26 Dec 2026: a finished stage-1 route held on two hosts (lanes/HOST-HELD-STAGE1.tsv, every file read by host_held_stage1) counts ROUTED, never signed
+    held_rows = host_held_stage1.read_rows(lanes / "HOST-HELD-STAGE1.tsv")
+    if held_rows:
+        held1, refused = host_held_stage1.verify(held_rows)
+        for (die, unit), why in sorted(refused.items()):
+            print("HOST-HELD-STAGE1 refused %s/%s: %s" % (die, unit, why), file=sys.stderr)
+        known = {x.get("record") for x in out if x.get("source") == "INDEX" or x.get("archive_pending")}
+        archived = {r["sha256"] for r in rows}
+        for (die, unit), h in sorted(held1.items()):
+            if h["record"] in known or h["db"] in archived:      # an INDEX row (or the record's own store row) takes precedence
+                continue
+            row = dict(die=die, element=unit, record=h["record"], sha256=h["db"], status="ARCHIVE-PENDING", db="hosts:%s+%s" % h["hosts"])
+            c = classify_record(h["rec"], row, scans=scans, pwr=pwr, record_db=recdb)
+            drop_known_short(c, held, scans)
+            nest(c)
+            c["source"] = "STORE"
+            c["plan"] = "current" if in_current_plan(die, unit, names) else "any"
+            if c.get("routed"):                                  # only a ROUTED row is citable by the tally
+                c["archive_pending"] = host_held_stage1.LABEL % h["hosts"]
+            else:
+                print("HOST-HELD-STAGE1 not routed %s/%s: %s" % (die, unit, c.get("reason")), file=sys.stderr)
+            gates(c, h["rec"])
+            out.append(c)
     return superseded_views(out)
 
 
