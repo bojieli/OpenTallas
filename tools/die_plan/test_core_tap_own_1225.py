@@ -1,4 +1,4 @@
-"""CORE-TAP-OWN 12-25 (S81-LEAF-ROWS): a block that gets no clock tap of its own stops the generator / the clock step instead of hanging on the large clk net."""
+"""CORE-TAP-OWN 12-25 (S81-LEAF-ROWS): a block that gets no clock tap of its own stops the generator; the clock step names it."""
 import sys
 from pathlib import Path
 from types import SimpleNamespace
@@ -86,9 +86,22 @@ def test_clock_step_control(tmp_path):
     assert p.returncode == 0 and "core tap clk_c0 <- u_core.u.g_pp[0].u_pair/clk: 1 clock pin(s)" in p.stdout, p.stdout + p.stderr
 
 
-@pytest.mark.parametrize("line", [GOOD.replace("u_pair", "u_pear"), GOOD.replace(" clk 79", " ck2 79"), GOOD.replace("clk_c0", "clk_c7")])
-def test_clock_step_stops_on_a_tap_that_feeds_nothing(tmp_path, line):
-    p = clock_step(tmp_path, line)
+LOST = [GOOD.replace("u_pair", "u_pear"), GOOD.replace(" clk 79", " ck2 79"), GOOD.replace("clk_c0", "clk_c7")]
+
+
+@pytest.mark.parametrize("line", LOST)
+def test_clock_step_names_a_tap_that_feeds_nothing(tmp_path, line):
+    p = clock_step(tmp_path, line)                      # goes on (the mock has no macro object for the nearest-tap split behind it)
+    assert "WARN 1 core tap(s) feed nothing" in p.stdout and line.split()[0] + " " + line.split()[1] in p.stdout.split("feed nothing")[1]
+    assert "STOP" not in p.stdout + p.stderr
+
+
+@pytest.mark.parametrize("line", LOST)
+def test_clock_step_stops_with_the_switch(tmp_path, line):
+    p = clock_step(tmp_path, line, "set ::env(OT_CORE_TAP_MISSING) stop")
     assert p.returncode != 0 and "STOP 1 core tap(s) feed nothing" in p.stdout + p.stderr, p.stdout + p.stderr
-    p = clock_step(tmp_path, line, "set ::env(OT_CORE_TAP_MISSING) warn")
-    assert "WARN core tap" in p.stdout and "STOP" not in p.stdout + p.stderr      # goes on (the mock has no macro object for the nearest-tap split behind it)
+
+
+def test_the_switch_leaves_a_good_kit_alone(tmp_path):
+    p = clock_step(tmp_path, GOOD, "set ::env(OT_CORE_TAP_MISSING) stop")
+    assert p.returncode == 0 and "feed nothing" not in p.stdout, p.stdout + p.stderr

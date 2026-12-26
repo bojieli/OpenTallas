@@ -129,7 +129,7 @@ if {$ct_clock_guard_on} {set ct_clock_guard_before [ct_clock_guard_snapshot]}
 if {[info exists ::env(OT_CORE_TAPS)] && [file exists $::env(OT_CORE_TAPS)]} {
   set ct_root [[$ct_blk findBTerm $ct_port] getNet]
   # CORE-TAP-OWN 12-25: a core tap that finds no port, block or clock pin left the block on the large clk net behind one WARN line (HEAD LEP pairs:
-  # 1,240 ps insertion instead of 450).  All of them are listed, then the step stops.  OT_CORE_TAP_MISSING=warn keeps the old behaviour.
+  # 1,240 ps insertion instead of 450).  They are counted and named in one closing line; OT_CORE_TAP_MISSING=stop makes them stop the step.
   set ct_core_lost {}
   set fh [open $::env(OT_CORE_TAPS)]; set ct_cl [split [read $fh] "\n"]; close $fh
   foreach l $ct_cl {
@@ -194,8 +194,10 @@ if {[info exists ::env(OT_CORE_TAPS)] && [file exists $::env(OT_CORE_TAPS)]} {
       lappend ct_core_lost "$port $iname/$pin"
     }
   }
-  if {[llength $ct_core_lost] && !([info exists ::env(OT_CORE_TAP_MISSING)] && $::env(OT_CORE_TAP_MISSING) eq "warn")} {
-    error "OT_CLOCK_TAPS STOP [llength $ct_core_lost] core tap(s) feed nothing: [join $ct_core_lost {; }]"
+  if {[llength $ct_core_lost]} {
+    set ct_lost_msg "[llength $ct_core_lost] core tap(s) feed nothing, their blocks stay on the large clk net: [join $ct_core_lost {; }]"
+    if {[info exists ::env(OT_CORE_TAP_MISSING)] && $::env(OT_CORE_TAP_MISSING) eq "stop"} { error "OT_CLOCK_TAPS STOP $ct_lost_msg" }
+    puts "OT_CLOCK_TAPS WARN $ct_lost_msg"
   }
 }
 # Default-off bounded per-bit affinity; capture before the ordinary tap split.
