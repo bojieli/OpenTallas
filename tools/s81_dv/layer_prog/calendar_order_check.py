@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Order rules of the S81 end slices and of the seqhost rung, checked for a token calendar on the lanes of a die plan.
 
-    calendar_order_check.py PLAN CALENDAR.json [--out RESULT.json]
+    calendar_order_check.py PLAN CALENDAR.json [--out RESULT.json] [--ring-dates DATES.json]
     exit 0 every given group holds, 1 a rule is broken, 2 unusable input
 
 These ports have no ready: when two words meet in one slot, one of them is lost and a sticky fault rises.  The dates of the
@@ -34,7 +34,13 @@ Rules:
   R6 at seqhost a passing V word never meets an own V command
 R2 is one edge stricter than the hardware on both sides.  A window that comes too late raises no fault, its first words stay untagged.
 The constants of R1, R2 and R3 are measured (tools/s81_slice/lep_order.sh); those of R4 (one edge), R5 and R6 are read from the RTL.
-A group that is absent is listed under not_checked; it is never assumed empty (write [] for "none")."""
+A group that is absent is listed under not_checked; it is never assumed empty (write [] for "none").
+
+--ring-dates writes the dates of the ring words of s_0N at the merge in front of its link sender (host words are merged in there;
+schema opentallas.s81.ring_output_dates.v1, read by host_ring_quiet.py).  Tree, query and replayed words enter the sender behind the
+merge and are not in it.  No file is written if a rule is broken.  The calendar has to state, nothing is assumed:
+  ring_dates        {adapter, receiver_clock_identity, complete: [from, to]}: complete = source edges between which `ring` holds every word
+  endpoints.s_0N.merge_path  {plan_lanes, edges}: way from the source pin to the merge, lanes from the plan + registers beside them"""
 import argparse
 import hashlib
 import json
@@ -152,6 +158,43 @@ def landed_at_pin(plan, rows, path):
     return [(lo + way, hi + way + late, r) for lo, hi, r in rows]
 
 
+def ring_dates(plan, cal, plan_sha256):
+    """the dates file of one die: every ring word of s_0N as [earliest, latest] at the merge input"""
+    d, g = cal.get('ring_dates'), (cal.get('endpoints') or {}).get('s_0N') or {}
+    if not isinstance(d, dict) or set(d) != {'adapter', 'receiver_clock_identity', 'complete'}:
+        raise Bad('ring_dates needs adapter, receiver_clock_identity and complete')
+    if any(not isinstance(d[k], str) or not d[k].strip() for k in ('adapter', 'receiver_clock_identity')):
+        raise Bad('ring_dates: adapter and receiver_clock_identity are names')
+    c, path = d['complete'], g.get('merge_path')
+    if not isinstance(c, list) or len(c) != 2 or any(type(x) is not int for x in c) or c[0] > c[1]:
+        raise Bad(f'ring_dates.complete {c!r}')
+    if not isinstance(path, dict) or set(path) != {'plan_lanes', 'edges'} or type(path['edges']) is not int or path['edges'] < 0 \
+            or not isinstance(path['plan_lanes'], list) or len(set(path['plan_lanes'])) != len(path['plan_lanes']):
+        raise Bad('s_0N.merge_path needs plan_lanes (may be empty) and edges')
+    if 'ring' not in g:
+        raise Bad('s_0N.ring is not given')
+    way = path['edges'] + sum(lane(plan, n) for n in path['plan_lanes'])
+    period, out = cal.get('period'), []
+    early = max((r.get('early', 0) for r in g['ring']), default=0)
+    late = max((r.get('late', 0) for r in g['ring']), default=0)
+    for lo, hi, r in words(g['ring'], 's_0N.ring'):
+        if period is None:
+            out.append((lo + way, hi + way, r['source']))
+            continue
+        k = -((hi - c[0]) // period)                        # first repetition that ends inside the complete range
+        while lo + k * period <= c[1]:
+            out.append((lo + k * period + way, hi + k * period + way, r['source']))
+            k += 1
+    known = [c[0] + way + late, c[1] + way - early]         # a word from outside the range can move this far into it
+    if known[0] > known[1] or known[0] < 0:
+        raise Bad(f'ring_dates: nothing is known at the merge ({known})')
+    out = sorted(w for w in out if w[1] >= known[0] and w[0] <= known[1])
+    return dict(schema='opentallas.s81.ring_output_dates.v1', physical_plan_fingerprint=plan_sha256, point='merge_input',
+                adapters={d['adapter']: dict(receiver_clock_identity=d['receiver_clock_identity'], known=known,
+                                             intervals=[[max(a, 0), b] for a, b, _ in out], sources=[x for _, _, x in out])},
+                way_edges=way)
+
+
 def place_replays(rows, landed, mu, nb):
     """rows with "at": "after_landed" get the earliest date at seqhost whose command finds the whole message in the store.
     One command per message, in the order of the messages; a user without a complete message left stops the run."""
@@ -223,6 +266,7 @@ def check(plan, cal):
         nb = g.get('nb', NB)
         g = {k: v for k, v in g.items() if k != 'nb'}
         path = g.pop('landed_path', None)
+        g.pop('merge_path', None)                           # ring_dates()
         if any(r.get('at') == AFTER for r in g.get('replay') or []):
             if path is None:
                 raise Bad(f'{ep}: landed_path is needed to place a replay command')
@@ -291,10 +335,13 @@ def main(argv=None):
     ap.add_argument('plan', type=Path)
     ap.add_argument('calendar', type=Path)
     ap.add_argument('--out', type=Path)
+    ap.add_argument('--ring-dates', type=Path)
     a = ap.parse_args(argv)
     raw = a.plan.read_bytes()
     try:
-        r = check(json.loads(raw), json.loads(a.calendar.read_text()))
+        plan, cal = json.loads(raw), json.loads(a.calendar.read_text())
+        r = check(plan, cal)
+        dates = ring_dates(plan, cal, hashlib.sha256(raw).hexdigest()) if a.ring_dates else None
     except Bad as exc:
         print(f'UNUSABLE: {exc}', file=sys.stderr)
         return 2
@@ -303,6 +350,11 @@ def main(argv=None):
     if a.out:
         a.out.write_text(text + '\n')
     print(text)
+    if dates and r['findings']:
+        print('a rule is broken: no ring dates written', file=sys.stderr)
+    elif dates:
+        dates.update(calendar_sha256=r['calendar_sha256'], order_check=dict(result=r['result'], not_checked=r['not_checked']))
+        a.ring_dates.write_text(json.dumps(dates, indent=1) + '\n')
     return 1 if r['findings'] else 0
 
 

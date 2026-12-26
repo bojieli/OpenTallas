@@ -197,3 +197,58 @@ def test_torn_ring_word_fails_the_whole_run(tmp_path):
         (tmp_path / 'c').write_text(json.dumps(cal()))
         assert C.main([str(tmp_path / 'p'), str(tmp_path / 'c'), '--out', str(tmp_path / name)]) == code
         assert json.loads((tmp_path / name).read_text())['result'] == result
+
+
+def dated(**over):
+    c = cal()
+    c['ring_dates'] = dict(adapter='die 3', receiver_clock_identity='ck_K die 3', complete=[900, 5000])
+    c['endpoints']['s_0N'].update(merge_path=dict(plan_lanes=['kd_s_0N'], edges=3))
+    for k, v in over.items():
+        (c['ring_dates'] if k in c['ring_dates'] else c['endpoints']['s_0N'])[k] = v
+    return c
+
+
+def dates(c, p=None):
+    return C.ring_dates(p or plan(), c, 'sha')['adapters']['die 3']
+
+
+def test_ring_dates_at_the_merge():
+    f = C.ring_dates(plan(), dated(), 'sha')
+    assert (f['schema'], f['point'], f['physical_plan_fingerprint'], f['way_edges']) == ('opentallas.s81.ring_output_dates.v1', 'merge_input', 'sha', 11)
+    d = f['adapters']['die 3']
+    assert d['known'] == [911, 5011] and d['receiver_clock_identity'] == 'ck_K die 3'
+    assert d['intervals'] == [[t + 11] * 2 for t in [*range(1000, 1080), *range(1100, 1180)]]      # ring words only, no tree or query word
+    assert len(d['sources']) == 160 and d['sources'][80] == 'word 1100'
+    assert dates(dated(), plan(kd_s_0N=10))['intervals'][0] == [1013, 1013]                          # the lane comes from the plan
+
+
+def test_ring_dates_of_words_that_can_move_and_of_a_repeating_calendar():
+    c = dated(ring=[w(1000, early=2, late=5)], complete=[900, 1500])
+    assert dates(c)['intervals'] == [[1009, 1016]] and dates(c)['known'] == [916, 1509]              # the known range shrinks by the movement
+    for complete, want in (([0, 700], [100, 400, 700]), ([90, 420], [100, 400]), ([1300, 1300], [1300]), ([2201, 2399], [])):
+        got = dates(dict(dated(ring=[w(1000)], complete=complete), period=300))
+        assert [a - 11 for a, _ in got['intervals']] == want
+    assert dates(dated(ring=[]))['intervals'] == []                                                  # stated: no ring words at all
+
+
+def test_ring_dates_need_every_statement():
+    for change in (lambda c: c.pop('ring_dates'), lambda c: c['ring_dates'].pop('complete'), lambda c: c['ring_dates'].update(complete=[5, 4]),
+                   lambda c: c['ring_dates'].update(adapter=''), lambda c: c['ring_dates'].update(receiver_clock_identity=None),
+                   lambda c: c['endpoints']['s_0N'].pop('merge_path'), lambda c: c['endpoints']['s_0N']['merge_path'].pop('edges'),
+                   lambda c: c['endpoints']['s_0N']['merge_path'].update(plan_lanes=['no_such_lane']),
+                   lambda c: c['endpoints']['s_0N'].pop('ring'), lambda c: c['endpoints'].pop('s_0N')):
+        c = dated()
+        change(c)
+        with pytest.raises(C.Bad):
+            C.ring_dates(plan(), c, 'sha')
+
+
+def test_no_ring_dates_from_a_calendar_that_breaks_a_rule(tmp_path):
+    (tmp_path / 'p').write_text(json.dumps(plan()))
+    for name, c, code in (('good', dated(), 0), ('bad', move(dated(), 's_0N', 'tree', 0, 1089 - 3 - 112), 1), ('silent', cal(), 2)):
+        (tmp_path / 'c').write_text(json.dumps(c))
+        assert C.main([str(tmp_path / 'p'), str(tmp_path / 'c'), '--ring-dates', str(tmp_path / name)]) == code
+        assert (tmp_path / name).exists() is (code == 0)
+    f = json.loads((tmp_path / 'good').read_text())
+    assert f['physical_plan_fingerprint'] == C.hashlib.sha256((tmp_path / 'p').read_bytes()).hexdigest()
+    assert f['order_check']['result'] == 'INCOMPLETE'                                                # says which rules were not checked
