@@ -478,11 +478,60 @@ class ReaderRateError(ValueError):
     """no usable measured P / T0 for the index scan job"""
 
 
-def reader_rate(path):
+# register stages of an index reader (dsdv_idx_rg3 parameters); a bind sets them as OT_IRG_<name> in its `defines`
+IRG_STAGES = ('KT', 'KB', 'SRS', 'SQS', 'LWS', 'LMS', 'LAS', 'LQS', 'PAS', 'HRS', 'GSS', 'HXS', 'EOS')
+READER_SLICES = tuple(f'svc_{i}' for i in range(0, 16, 2))
+
+
+def _stage_value(v):
+    """'10' or a Verilog literal like 32'h0405080a -> int"""
+    m = re.fullmatch(r"(?:\d*'([hdb]))?([0-9a-fA-F_]+)", str(v).strip())
+    try:
+        return int(m[2].replace('_', ''), {'h': 16, 'b': 2}.get(m[1], 10))
+    except (TypeError, ValueError):
+        raise ValueError(f'{v!r} is no number') from None
+
+
+def bound_reader_stages(asbuilt):
+    """{slice: {stage: value}} of the eight index readers.  asbuilt = {svc_0, svc_2 .. svc_14: as-built file its type was
+    bound from}, or a JSON file with that table (paths relative to it).  A stage without a define is 0 (no stage); a slice
+    without a file, an unreadable file or a define that is no number raises ReaderRateError."""
+    base = Path('.')
+    try:
+        if isinstance(asbuilt, (str, Path)):
+            base, asbuilt = Path(asbuilt).parent, json.loads(Path(asbuilt).read_text())
+        if not isinstance(asbuilt, dict) or set(asbuilt) != set(READER_SLICES):
+            raise ValueError('it must name one as-built file for each of ' + ' '.join(READER_SLICES))
+        seen, out = {}, {}
+        for sl in READER_SLICES:
+            f = base / str(asbuilt[sl])
+            if f not in seen:
+                d = json.loads(f.read_text())
+                d = d.get('defines') if isinstance(d, dict) else None
+                if not isinstance(d, list) or not d:
+                    raise ValueError(f'{f} has no list `defines`')
+                got = {}
+                for x in d:
+                    k, _, v = str(x).partition('=')
+                    if k.startswith('OT_IRG_'):
+                        k = k[7:]
+                        if k not in IRG_STAGES or k in got:
+                            raise ValueError(f'{f}: define {x!r} is no known stage or stands twice')
+                        got[k] = _stage_value(v)
+                seen[f] = {k: got.get(k, 0) for k in IRG_STAGES}
+            out[sl] = seen[f]
+    except (OSError, ValueError) as e:
+        raise ReaderRateError(f'index scan job not emitted: register stages of the bound index readers unknown: {e}')
+    return out
+
+
+def reader_rate(path, asbuilt=None):
     """(P, T0) of the index scan job from a measured record, a JSON file:
       schema RATE_SCHEMA, P (cycles between two words of a reader), T0 (cycles from the end of the query to the first word),
       late_words 0, conditions {controller_rtl, refresh, reader_load, address_sequence: all true},
+      stage_sets [{KT .. EOS}, ..]: the register stages of every index reader form the P / T0 were measured with (0 = none),
       sources [{file, sha256}, ..]: logs / inputs of the measurement, paths relative to the record, read and compared here.
+    asbuilt: see bound_reader_stages.  Every reader of the die must have one of the measured stage sets; slices may differ.
     Everything else raises ReaderRateError; there is no default."""
     if not path:
         raise ReaderRateError('index scan job not emitted: P and T0 need a measured record (ctx idx_reader_rate or OT_IDX_READER_RATE), none given')
@@ -514,15 +563,28 @@ def reader_rate(path):
             bad.append(f'source {f.name} not found')
         elif hashlib.sha256(f.read_bytes()).hexdigest() != want:
             bad.append(f'source {f.name} is not the file the record names')
+    sets = r.get('stage_sets')
+    if not isinstance(sets, list) or not sets or any(not isinstance(x, dict) or set(x) != set(IRG_STAGES) or
+                                                     any(type(v) is not int or v < 0 for v in x.values()) for x in sets):
+        bad.append('stage_sets must list every measured reader form with all of ' + ' '.join(IRG_STAGES))
     if bad:
         raise ReaderRateError(f'index scan job not emitted: record {path}: ' + '; '.join(bad))
+    if not asbuilt:
+        raise ReaderRateError('index scan job not emitted: no as-built files of the eight index readers named '
+                              '(ctx idx_reader_asbuilt or OT_IDX_READER_ASBUILT), so their register stages are unknown')
+    for sl, st in bound_reader_stages(asbuilt).items():
+        if st not in sets:
+            raise ReaderRateError(f'index scan job not emitted: record {path} was not measured with the reader stages of {sl}: '
+                                  + ' '.join(f'{k} {v}' for k, v in st.items() if v) if any(st.values()) else
+                                  f'index scan job not emitted: record {path} was not measured with a reader without stages, as in {sl}')
     return p, t0
 
 
 def ctx_reader_rate(ctx):
-    """(P, T0, record path) for an emitted scan job: ctx idx_reader_rate, else the environment's OT_IDX_READER_RATE"""
+    """(P, T0, record path) for an emitted scan job: ctx idx_reader_rate / idx_reader_asbuilt, else the environment's
+    OT_IDX_READER_RATE / OT_IDX_READER_ASBUILT"""
     f = ctx.get('idx_reader_rate') or _os.environ.get('OT_IDX_READER_RATE')
-    return (*reader_rate(f), str(f))
+    return (*reader_rate(f, ctx.get('idx_reader_asbuilt') or _os.environ.get('OT_IDX_READER_ASBUILT')), str(f))
 
 
 def reader_cycles(n, p=READER_P):
