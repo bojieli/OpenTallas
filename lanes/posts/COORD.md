@@ -11558,3 +11558,4 @@
   lanes/evidence/COUNT-AUDIT/USER-LIST-2315-1225.txt ]
 - 2026-12-25 21:58 PST FLEET epyc13 hourly: dockerd D-state 3 of 220 threads; io PSI avg10=14.99 avg60=17.34; load 152.18
 - 2026-12-25 22:00 PST FLEET epyc14 scratch2 free 133 GB (< 150): fleet floor alarm
+- 2026-12-25 22:06 PST FLEET fleet-watch ALERT epyc8: MEM<100GB. MemAvailable 88 GB of 1007, scratch2 free 110 GB, load 210.90 (hw threads 96), job threads ?/?. Redirect the next launches.
