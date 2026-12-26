@@ -76,8 +76,12 @@ write_identity() {
 # WF-1 11-14 (COORD class fix: a resumed / copied kit carrying the previous attempt's lec_async.pid / owner / identity exited 11
 # "cannot migrate: [Errno 3] No such process", s81 leaf t28 a6, kv3_hroot private forms after a path move): when the kit has a
 # ready file but NO live proof (recorded watcher pid dead, no running owner container) and no finished proof of the same inputs
-# (done + identity equal to the current one), the recorded proof state is stale: warn, clear it and let the start restart the proof.
+# (done + exit code + identity equal to the current one), the recorded proof state is stale: warn, clear it and let the start restart the proof.
 # Never exit 11 for it.  A kit moved to another path is stale the same way (its recorded kit path differs).
+# a check that ended: its exit code, or the policy marker of a kit whose pre-place LEC is switched off (that one never writes an exit code)
+has_result() {
+  [ -s "$1/lec_async.rc" ] || { [ -f "$1/lec_preplace.off" ] && grep -qx 'echo LEC_PREPLACE_DROPPED R-MINIMAL' "$1/lec_async.ready" 2>/dev/null; }
+}
 stale_state() {
   local K=$1 DK=${2:-docker} P O c
   [ -f "$K/lec_async.ready" ] || return 0
@@ -87,6 +91,10 @@ stale_state() {
   if [ -f "$K/.ot-run-proof-away" ] && [ -s "$K/lec_async.identity" ]; then return 0; fi
   if [ -f "$K/lec_async.kit_path" ] && [ "$(cat "$K/lec_async.kit_path")" != "$(cd "$K" && pwd -P)" ]; then
     echo "LEC_ASYNC stale proof state: kit moved from $(cat "$K/lec_async.kit_path") to $K; proof restarted" >&2
+  elif [ -f "$K/lec_async.done" ] && ! has_result "$K"; then
+    # KV-HG 12-25: the watcher's EXIT trap writes lec_async.done however it ends, so a killed watcher left done + identity without any verdict and the
+    # next start printed "reuse proof" and ran no check at all.  Its pid (still exiting) or a live flow container doesn't change that: nobody checks.
+    echo "LEC_ASYNC stale proof state: lec_async.done without lec_async.rc, the watcher ended before a verdict; proof restarted" >&2
   else
     P=$(cat "$K/lec_async.pid" 2>/dev/null || true)
     if [ -n "$P" ] && kill -0 "$P" 2>/dev/null; then return 0; fi

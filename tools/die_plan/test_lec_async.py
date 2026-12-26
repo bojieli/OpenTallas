@@ -174,6 +174,47 @@ def test_physical_receipt_before_wait_and_later_scope_reuses_owner(tmp_path):
     assert _finish(k, env, 0) == "0"
 
 
+def _start_again(tmp_path, k, env):
+    return subprocess.run(["bash", str(TOOL), "start", str(k), "again", "img", "4", "2", str(tmp_path / "docker"), "cts"],
+                          env=env, capture_output=True, text=True, timeout=60)
+
+
+def test_a_watcher_killed_during_the_check_is_followed_by_a_new_check(tmp_path):
+    import signal
+    k, env = _kit(tmp_path, 0)
+    (k / "lec_async.ready").write_text("1\nsleep 2; exit 0\n")
+    until = time.time() + 20
+    while not (k / "docker_exec.args").exists() and time.time() < until:
+        time.sleep(0.05)
+    pid = int((k / "lec_async.pid").read_text())
+    os.kill(pid, signal.SIGTERM)
+    while not (k / "lec_async.done").exists() and time.time() < until:
+        time.sleep(0.05)
+    assert (k / "lec_async.done").exists() and (k / "lec_async.identity").exists()
+    assert not (k / "lec_async.rc").exists() and not (k / "lec_async.aborted").exists()
+    (k / "docker_exec.args").unlink()
+    p = _start_again(tmp_path, k, env)
+    assert p.returncode == 0 and "reuse proof" not in p.stderr, p.stderr
+    assert int((k / "lec_async.pid").read_text()) != pid
+    _ready(k, "1", 0)                                          # the flow container writes this at its LEC step
+    assert _finish(k, env, 0) == "0"
+    assert (k / "docker_exec.args").exists() and (k / "lec_async.rc").read_text().strip() == "0"
+
+
+def test_a_finished_check_is_reused_and_a_failed_one_still_stops(tmp_path):
+    k, env = _kit(tmp_path, 0)
+    _ready(k, "1", 0)
+    _finish(k, env, 0)
+    p = _start_again(tmp_path, k, env)
+    assert p.returncode == 0 and "reuse proof" in p.stderr
+    (tmp_path / "b").mkdir()
+    k, env = _kit(tmp_path / "b", 1)
+    _ready(k, "1", 1)
+    _finish(k, env, 0)
+    p = _start_again(tmp_path / "b", k, env)
+    assert p.returncode == 5 and "existing proof failed" in p.stderr and (k / "lec_async.stop").exists()
+
+
 def test_changed_inputs_do_not_reset_or_duplicate_existing_proof(tmp_path):
     k, env = _kit(tmp_path, 0)
     _ready(k, "1", 0)

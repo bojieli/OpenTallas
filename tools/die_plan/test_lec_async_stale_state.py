@@ -11,7 +11,7 @@ def stale(tmp_path, files, identity_now="NOW"):
     k.mkdir()
     for n, v in files.items():
         (k / n).write_text(v)
-    start = SH.index("stale_state() {")
+    start = SH.index("has_result() {")
     end = SH.index("\nbootstrap() {")
     fn = SH[start:end]
     script = f'identity() {{ echo {identity_now}; }}\n{fn}\nstale_state "{k}" docker-none\necho "rc=$?"\n'
@@ -32,12 +32,27 @@ def test_live_watcher_pid_keeps_the_state(tmp_path):
 
 
 def test_finished_proof_of_the_same_inputs_is_reused(tmp_path):
-    p, k = stale(tmp_path, {"lec_async.ready": "1\ncmd", "lec_async.pid": "999999", "lec_async.done": "", "lec_async.identity": "NOW"})
+    p, k = stale(tmp_path, {"lec_async.ready": "1\ncmd", "lec_async.pid": "999999", "lec_async.done": "", "lec_async.rc": "0\n", "lec_async.identity": "NOW"})
     assert (k / "lec_async.ready").exists() and "stale" not in p.stderr
 
 
+def test_done_without_a_result_is_no_finished_proof(tmp_path):
+    p, k = stale(tmp_path, {"lec_async.ready": "1\ncmd", "lec_async.pid": "999999", "lec_async.done": "", "lec_async.identity": "NOW"})
+    assert not (k / "lec_async.ready").exists() and not (k / "lec_async.done").exists() and "without lec_async.rc" in p.stderr
+
+
+def test_switched_off_check_has_no_exit_code_and_is_kept(tmp_path):
+    ready = "1\necho LEC_PREPLACE_DROPPED R-MINIMAL\n"
+    state = {"lec_async.ready": ready, "lec_async.pid": "999999", "lec_async.done": "", "lec_async.identity": "NOW"}
+    p, k = stale(tmp_path, dict(state, **{"lec_preplace.off": "R-MINIMAL"}))
+    assert (k / "lec_async.ready").exists() and "stale" not in p.stderr
+    (tmp_path / "on").mkdir()
+    p, k = stale(tmp_path / "on", state)                       # the check is switched on again: the old marker is no result
+    assert not (k / "lec_async.ready").exists()
+
+
 def test_finished_proof_of_other_inputs_is_cleared(tmp_path):
-    p, k = stale(tmp_path, {"lec_async.ready": "1\ncmd", "lec_async.pid": "999999", "lec_async.done": "", "lec_async.identity": "OLD"})
+    p, k = stale(tmp_path, {"lec_async.ready": "1\ncmd", "lec_async.pid": "999999", "lec_async.done": "", "lec_async.rc": "0\n", "lec_async.identity": "OLD"})
     assert not (k / "lec_async.ready").exists() and not (k / "lec_async.identity").exists()
 
 
