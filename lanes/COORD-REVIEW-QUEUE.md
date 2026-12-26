@@ -87761,3 +87761,5 @@ intel3: oth-ubuntu-2836336-1798255677.scope
 - 2026-12-25 21:38 PST FLEET ALERT epyc8 scratch2 free 116 GB (under 150). Nothing is paused (no pause mechanism): nothing (pause mechanism removed, OWNER 12-13; this line only reports). Other large out-of-scope writers need your OK: tell me which.
 - 2026-12-25 21:38 PST DIED [S81-LEAF-TIMING] ot-run otrun-civil-redfish-3686253 on civil-redfish: rc=78 after 6 s, ended 05:38:47, log /srv/opentallas-scratch2/claude/S81-LEAF-TIMING/log/spef_t15.log, cmd: --hosts epyc10 --strict-host --dir /srv/opentallas-scratch2/claude/S81-LEAF-TIMING/win/t15_23d5/spefjob --mem 20 --threads 2 -- env OT_LANE= | class=NOT-RUN cause=NOT-RUN SETUP: NOT-RUN SETUP missing input /srv/opentallas-scratch2/claude/S81-LEAF-TIMING/win/t15_23d5/spef
 - OPS-LANE 21:39 PST trend: epyc10 scratch2 423172 MB (floor 50 GB), epyc14 scratch2 145030 MB (floor 150 GB).
+- 2026-12-25 21:40 PST FLEET hub scratch2 free is back above 100 GB (114 GB).
+- 2026-12-25 21:40 PST FLEET epyc14 scratch2 free 142 GB (< 150): fleet floor alarm
