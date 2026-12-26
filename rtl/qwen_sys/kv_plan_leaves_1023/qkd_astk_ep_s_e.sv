@@ -37,7 +37,7 @@ module qkd_astk_ep_s_e #(
     input wire [135:0] xe
 );
     wire [2:0] eo_e = sq[2:0];   // the strip row (sq = {st, e})
-    wire [7:0] eo = 8'(EO_E) * {5'd0, eo_e} + 8'(EO_RL) * ({5'd0, eo_e} + {6'd0, eo_e[2:1]});
+    wire [8:0] eo = 9'(EO_E) * {6'd0, eo_e} + 9'(EO_RL) * ({6'd0, eo_e} + {7'd0, eo_e[2:1]});   // 9 bits since 2026-12-26
     localparam integer ADD_LAT = 7, SFU_LA = 7, SFU_LM = 7;
     localparam integer XD = 7 * SFU_LM + 8 * SFU_LA + 4;
     localparam integer XL = 1 + ADD_LAT + XD + 1;      // qkd_astk_ex
@@ -183,16 +183,16 @@ module qkd_astk_ep_s_e #(
     wire         quiet_me = !loud_me_q;
     // HGRR2-A2 (3) end
     reg  [15:0] cal_exp_q, exp_age;
-    (* keep *) reg [7:0] eo_q;
-    (* keep *) reg [7:0] eo_s;                              // HGRR2-A1: strap stage; eo_q is the copy beside the adder
+    (* keep *) reg [8:0] eo_q;
+    (* keep *) reg [8:0] eo_s;                              // HGRR2-A1: strap stage; eo_q is the copy beside the adder
     always @(posedge ck) begin cal_exp_q <= cal_exp; eo_s <= eo; eo_q <= eo_s; end   // HGRR2-A1
-    always @(posedge ck) if (start_a) exp_age <= cal_exp_q + {8'd0, eo_q};   // HGRR2-A1
+    always @(posedge ck) if (start_a) exp_age <= cal_exp_q + {7'd0, eo_q};   // HGRR2-A1
     wire cal_bad = STATIC_SCHEDULE && schedule_active && exp_age <= 16'(DT+16);
     // HGRR2-A2 (2) begin: static_trigger = schedule_active && schedule_age == exp_age - 1, registered from next state (0 cycles)
     function automatic a2_sum_is(input [15:0] a, input [15:0] b, input [15:0] c);   // (a + b) mod 2^16 == c, no carry chain
         a2_sum_is = (a ^ b ^ c) == {(a[14:0] & b[14:0]) | ((a[14:0] ^ b[14:0]) & ~c[14:0]), 1'b0};
     endfunction
-    wire a2_trig_start = a2_sum_is(cal_exp_q, {8'd0, eo_q}, 16'd1);                  // next: age 0, exp = cal_exp_q + eo_q
+    wire a2_trig_start = a2_sum_is(cal_exp_q, {7'd0, eo_q}, 16'd1);                  // next: age 0, exp = cal_exp_q + eo_q
     wire a2_trig_run = schedule_active && ((schedule_age == 16'hffff) ? (exp_age == 16'd0) : a2_sum_is(schedule_age, 16'd2, exp_age));
     (* keep *) reg trig_q;
     always @(posedge ck or negedge rn_q4)

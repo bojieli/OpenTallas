@@ -1,3 +1,4 @@
+import hashlib
 import importlib.util
 from pathlib import Path
 
@@ -320,3 +321,18 @@ def test_service_pad_above_11_bits_and_a_split_value_stop():
             F.pack(dict(v, SERVICE_PAD=bad))
     with pytest.raises(ValueError, match='unknown'):                       # the value file has one number, never the halves
         F.pack(dict(v, SERVICE_PAD_HI=0))
+
+
+RESULT_TRUNK_SOURCES = {       # RESULT_REGS = 47 was measured on exactly these files (tile, join and trunk of the real V path, 2026-12-26)
+    'rtl/qwen_sys/split_20261014/qkd_pv_rtrunk.sv': '1a40cdf372693347a66fce51f0cbe77b856af0cc7f4519eea97c2b0ac4916669',
+    'rtl/hdc/nearhbm/ot_qwen_tp8_pv_wide_ctl_tbfl.sv': 'c8f3c28321634d3fb2b72b81e200a176624f4e52a8667f4fd94472c365f35468',
+    'rtl/hdc/nearhbm/ot_qwen_tp8_pv_wide_pair.sv': 'b06ecf342921f86f0cf0cbef3589a56f70f893c6300567808fc74b1e151dbb47',
+    'rtl/hdc/nearhbm/ot_qwen_tp8_pv16_slice_gen.sv': 'ee8327bc3c5c333b0c5d627d086e8336b1851059f043f21567bb59f310b6db2d',
+}
+
+
+def test_the_47_trunk_registers_were_measured_on_this_source():
+    """a changed file here can move the result: measure RESULT_REGS again, then enter the new sha"""
+    root = Path(__file__).resolve().parents[2]
+    got = {f: hashlib.sha256((root / f).read_bytes()).hexdigest() for f in RESULT_TRUNK_SOURCES}
+    assert F.RESULT_REGS == 47 and got == RESULT_TRUNK_SOURCES
