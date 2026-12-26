@@ -32,6 +32,7 @@ STACKS = ('WS', 'WN', 'ES', 'EN')
 GROUPS = tuple(f'{s}_{g}' for s in STACKS for g in range(8))
 K_CENTRE, K_WINDOW = 314, (305, 322)
 V_WINDOW, V_SHAPE, K_SHAPE = (243, 491), (8, 8), (8, 2)
+KV_GAP_MIN = 1000                          # vgo - kgo: smallest distance benched (KV-PC-LDPR); below it the K and V rows of a group were never tried
 K_AFTER_RUN, V_AFTER_RUN = 3, -2           # registers of head / stack controller and of root + pair control + V port, minus those of the root block
 E_PORT_LATE, ODD_LATE = 16, 1              # first request of the ES / EN ports, second slice of a port
 H0_FRONT, H0_LANDING, H0_MAX = 211, 214, 255
@@ -59,6 +60,13 @@ def lane_values(bus_groups, ages):
         if not L.get((sink, port)):
             raise ValueError(f'lane table: {sink}.{port} has no source')
         return L[sink, port]
+
+    def even(sink, port):
+        """a request word whose bits come over lanes of different length reaches the landing torn"""
+        d = set(one(sink, port).values())
+        if len(d) != 1:
+            raise ValueError(f'{sink}.{port}: lanes of different length {sorted(d)}')
+        return d.pop()
     for st in STACKS:
         arr = {}
 
@@ -84,7 +92,7 @@ def lane_values(bus_groups, ages):
             port = val[0].split('.')[0]
             p = ages['vport'][port]
             out[f'{st}_{i}'] = dict(go=root + start(i), vport=port, v=p['WP'] + p['DQ'] + v[val[0]],
-                                    k=max(one(f'astk_{st}__u_strip_u_strip_g_ep_{i}__u_ep', 'qi').values()) + max(one(f'slg_{st}_{i}', 'kreq').values()))
+                                    k=even(f'astk_{st}__u_strip_u_strip_g_ep_{i}__u_ep', 'qi') + even(f'slg_{st}_{i}', 'kreq'))
     return out
 
 
@@ -106,6 +114,8 @@ def solve(doc, vals, run, lead, pv_starts):
     err, out = [], {}
     kgo, vgo = doc['kgo'], doc['vgo']
     late, early = max(pv_starts.values()), min(pv_starts.values())
+    if vgo - kgo < KV_GAP_MIN:
+        err.append(f'vgo {vgo} only {vgo - kgo} after kgo {kgo}, benched from {KV_GAP_MIN}')
     hi = requests(vals, doc['stack_start'], run, kgo, vgo, late)
     lo = requests(vals, doc['stack_start'], run, kgo, vgo, early)
     given = doc.get('shift') or {}
