@@ -181,10 +181,10 @@
    ]
   },
   "n30base": {
-   "sha256": "740decf77fb38d4da8eef4d1c2a8229bef9f2c782fbbd09f79375be4a068fab2",
+   "sha256": "edc90d421ea4e5513eca75948300aa2853c2fd3370dacf1b3e546abbc32794a2",
    "payload_sha256": "98c19c8ff5e8e8e6616b9b9814475391d3e8c101687bc56de9f4d2eefeca8be1",
    "proof": {
-    "qkd_ectl3_kiss_st_cols": "interface-identical"
+    "qkd_host_pc_slice_die": "interface-identical"
    },
    "modules": [
     {
@@ -265,7 +265,7 @@
     {
      "module": "qkd_host_pc_slice_die",
      "file": "rtl/qwen_sys/split_20261014/qkd_host_pc_slice_die.sv",
-     "sha256": "d69817922d62ab4bd182719498a38e7848a0dd99ad9e2ea0c3f944e092db005d"
+     "sha256": "ef95c410a6a38f8f4f00f862f26b4d1215da8d2011cd363d168916f7a5791863"
     },
     {
      "module": "qkd_host_root_admission_obsx_bo1_c45",
