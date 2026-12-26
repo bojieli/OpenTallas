@@ -88053,3 +88053,4 @@ intel3: ok
   [filed under] KV-LANE: KV-HG stood down (chain KV-HG > KV-LANE)
 - 2026-12-25 22:42 PST [PLACE-S81-LEAF watch] LIVE
 - OPS-LANE 22:43 PST trend: intel3 scratch2 155895 MB.
+- 2026-12-25 22:43 PST DIED [SVC-RTL] ot-run oth-ubuntu-2194547-1798267144 on ubuntu: rc=1 after 304 s, ended 22:43:57, log none, cmd: --hosts epyc10 --mem 6 --threads 4 --dir /srv/opentallas-scratch2/claude/SVC-RTL/h3run -- bash /tmp/h3lat4.sh | class=NO-LOG cause=rc 1 after 304 s: no log at none (the job named no log; stdout/stderr were not files)
