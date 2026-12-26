@@ -233,6 +233,22 @@ def set_stage_dates(on):
         if k not in ('PIO', 'KPV'):
             globals()[k] += want[k] - have[k]
     SVC_STAGES = on
+# SVC-CORES (SVC-RTL 12-25): the hard softmax and merge cores have pin registers their source does not (svc_core_cycles.py, from the core
+# list of the bound plan).  Softmax cores: the e rows pass three of them (sml, smr, sml), the o rows one, the denominator follows 5 edges
+# later still; merge core: the P.V words, so the drain waits.  OT_SVC_PVQ_WR stages in front of the P.V buffer delay the drain as well.
+# All 0 (as built from source) without a bound plan.
+SVC_CORES = (0, 0)
+PIO_CORE = KPV_CORE = 0
+def set_core_dates(sm, merge, pvq_wr=0):
+    """apply the dates of cores with sm / merge extra register cycles and of pvq_wr buffer stages; idempotent (relative to what is applied)"""
+    global SVC_CORES, PIO_CORE, KPV_CORE, SE_LAT, DEN_LAT0, SO_LAT, SOT_W_LAT
+    if sm not in (0, 2) or merge not in (0, 2):
+        raise ValueError(f'service cores with {sm} / {merge} extra cycles have no measured dates (0 or 2)')
+    if pvq_wr not in range(5):
+        raise ValueError(f'OT_SVC_PVQ_WR {pvq_wr} has no dates (0..4)')
+    d = sm - SVC_CORES[0]
+    SE_LAT += 3 * d; DEN_LAT0 += 5 * d // 2; SO_LAT += d; SOT_W_LAT += d
+    SVC_CORES, PIO_CORE, KPV_CORE = (sm, merge), 3 * sm, merge + pvq_wr
 def stages_of_defines(defines):
     """0 = no stage define, 1 = exactly the frozen set, 2 = exactly the frozen set and the T29.1 stages; anything else is refused by
     name: a partial set, a set value without dates, and next to a set any service switch SVC_SWITCHES does not know"""
@@ -977,7 +993,7 @@ class Job:
                     # on-die P: PIO after the SM's last e row (measured), the PV frame reaches the owners P_ARR after
                     # PIO, one word a cycle.  MUTANT 'pio_early': the GO frame's PIO PIO_EARLY cycles early, PO / PVO
                     # unchanged (the first P beats find no e row in pbuf: sticky slice fault)
-                    pio = pio_for(self.timing["pio"], T) + self.pio_extra + PIO_TAP + self._cyc('PIO')
+                    pio = pio_for(self.timing["pio"], T) + self.pio_extra + PIO_TAP + PIO_CORE + self._cyc('PIO')
                     pvs = pio
                     po = pio + P_ARR + self._cyc('P_ARR') + -(-n // 2) + P_PO_M
                     if self.mutant == 'pio_early':
@@ -986,7 +1002,7 @@ class Job:
                     pvs = max(-(-5 * T // 4) + PVS0, t_exp - go)
                     po = pvs + -(-n // 2) + -(-n // 250) + 4
                 check_loopx_po(po)
-                pvo = po + 8 * -(-T // 32) + self.timing["kpv"]
+                pvo = po + 8 * -(-T // 32) + self.timing["kpv"] + KPV_CORE
                 ws = [hdr(13, 0, self.tag, spec=(po & 0xFFFF) | ((pvo & 0xFFFF) << 16) | ((pio & 0xFFFF) << 32))]
                 self.pio = pio
                 t = go
@@ -1028,13 +1044,13 @@ class Job:
         P.V: 8 ceil(T / 32) feed steps + KPV as H16; MORE = 1 but on the last pass."""
         T = self.T
         npw = -(-T // H8_P_ROWS)
-        pio = pio_for(self.timing["pio"], T) + self.pio_extra + PIO_TAP + self._cyc('PIO')
+        pio = pio_for(self.timing["pio"], T) + self.pio_extra + PIO_TAP + PIO_CORE + self._cyc('PIO')
         pvs = pio
         lag = h8_p_feed_lag(npw)
         po = check_loopx_po(pio + P_ARR + self._cyc('P_ARR') + lag + P_PO_M)
         if self.mutant == 'pio_early':
             pio -= PIO_EARLY
-        pvo = po + 8 * -(-T // 32) + self.timing["kpv"]
+        pvo = po + 8 * -(-T // 32) + self.timing["kpv"] + KPV_CORE
         more = int(k < self.npass - 1 and not (self.mutant == 'more_off' and k == 0) and
                    not (self.mutant == 'pass_drop'))
         w = hdr(13, 0, self.tag, spec=(po & 0xFFFF) | ((pvo & 0xFFFF) << 16) | ((pio & 0xFFFF) << 32) | (more << GO_MORE))
@@ -1393,10 +1409,20 @@ def build(fx, sched=None, die=None, tag=0, mutant=None, owner_epoch=None, sot_bo
     """the job + its static schedule at the layer's cycles (layer entry = 0)"""
     job = Job(fx, tag=tag, mutant=mutant, owner_epoch=owner_epoch, allq=allq, timing_profile=timing_profile,
               pio_extra=pio_extra, heads=heads, so_input_profile=so_input_profile, die_pos=die_pos)
+    set_core_dates(0, 0)
     if cycles is not None:                           # {'table': file, 'plan': the bound plan file}
         if sot_booking is not None or not (job.hs == 8 and job.allq and job.so and PPATH):
             raise ValueError('svc cycles table: only the H8 ALLQ on-die-P programme with its own SOT booking has dates')
         job.cycles_table, job.cycles = cycles['table'], svc_cycles.load(cycles['table'], cycles['plan'])
+        from slice_source import bind_defines
+        from svc_core_cycles import of_plan
+        cores = job.cycles['cores'] = of_plan(cycles['plan'], bind_defines())
+        pv = cores['merge'], cores['pvq_wr']
+        if SVC_STAGES == 2:                          # KPV of set 2 has both already: they must be the ones of the set, and count once
+            if pv != (STAGE_T291['MERGE_PR'], STAGE_T291['PVQ_WR']):
+                raise ValueError(f'svc stages: set 2 has dates for MERGE_PR / PVQ_WR 2 / 4, the bound plan and its defines have {pv[0]} / {pv[1]}')
+            pv = 0, 0
+        set_core_dates(cores['sm'], *pv)
     from svc_window_wait import check_go, window_wait
     job.w_slack, job.window_wait = window_wait(W_SLACK, T=job.T, wb=WB, **(window or {}))
     if sot_booking is not None:
