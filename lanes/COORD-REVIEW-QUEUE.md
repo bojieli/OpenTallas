@@ -91452,3 +91452,4 @@ intel3: ok
   [filed under] KV-LANE: KV-PV stood down (chain KV-PV > KV-LANE)
 - 2026-12-26 11:43 PST DIED [KV-PV-S2] ot-run otrun-outgoing-giraffe-4194250 on outgoing-giraffe: rc=78 after 2 s, ended 19:43:08, log /srv/opentallas-scratch2/claude/KV-PV-S2/v1n_w8c/kitgen_cnt.log, cmd: --hosts epyc8 --strict-host --dir /srv/opentallas-scratch2/claude/KV-PV-S2/v1n_w8c --mem 16 --threads 16 -- env TRUNK=/srv/opentallas-scratc | class=NOT-RUN cause=NOT-RUN SETUP: NOT-RUN SETUP missing input /srv/opentallas-scratch2/claude/KV-PV-S2/v1n_w8c/trunk/trunk_v1nw8e.txt (from argument 'TRUNK=/srv/opentallas-scratch2/claude/KV-PV-S2/v1n_w8c/trunk/trunk_v1nw8e.txt': the path does not exist here)
 - 2026-12-26 11:43 PST [PLACE-S81-LEAF watch] LIVE
+- 2026-12-26 11:45 PST ALERT [AUTO-CLEAN -> FLEET-OPS-R, COORD] intel2: the cleanup timer has not completed a pass for 1658 min (limit 90 min): check `systemctl --user status ot-auto-clean.timer` on intel2
