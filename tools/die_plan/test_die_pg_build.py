@@ -1,4 +1,5 @@
 """die_pg_build: the pure geometry (no OpenROAD).  Numbers are the HEAD die lattice scaled to a few stripes."""
+import re
 import sys
 from pathlib import Path
 
@@ -265,3 +266,50 @@ def test_override_keeps_domain_supply_pins():
     got = P.override_pins(pg, {"VDD": [], "VSS": [(0, 0, 1, 1)]})
     assert got == {"VDD": [], "VSS": [("M7", (0, 0, 1, 1))], "VDDPHY": [("M7", (2, 0, 3, 1))]}
     assert pg["VDD"] == [("M7", (0, 0, 1, 1))]                       # the cached master geometry is not changed
+
+
+def test_m9_stripe_cut_over_bridge_and_planted_violation():
+    lat = lattices()
+    lat8, lat9 = lat["M8"], lat["M9"]
+    H = 60000
+    x = lat9.centre(1)
+    wire = (x - 20, 20000, x + 20, 40000)                    # a block M9 signal wire under stripe 1
+    assert P.m9_hits(lat9, {q: [(0, H)] for q in range(lat9.count)}, [wire])      # planted: the whole stripe is red
+    cuts9 = {}
+    assert P.add_m9_cut(cuts9, lat9, wire) == 1
+    seg9 = {q: P.cut_stripe(v, H, lat9.width) for q, v in cuts9.items()}
+    assert seg9 == {1: [(0, 20000 - P.CLR), (40000 + P.CLR, H)]}
+    assert P.m9_hits(lat9, seg9, [wire]) == []
+    assert P.m9_hits(lat9, {1: [(0, 20001)]}, [wire])        # a piece that still reaches into the wire is red
+
+
+def test_m9_side_clearance():
+    lat9 = lattices()["M9"]
+    edge = lat9.centre(1) + lat9.half_width
+    near, far = {}, {}
+    assert P.add_m9_cut(near, lat9, (edge + 500, 0, edge + 540, 9000)) == 1
+    assert P.add_m9_cut(far, lat9, (edge + P.M9_SIDE_CLR, 0, edge + P.M9_SIDE_CLR + 40, 9000)) == 0 and not far
+
+
+def test_crossings_and_components_with_cut_m9():
+    lat = lattices()
+    lat8, lat9 = lat["M8"], lat["M9"]
+    segs = {k: [(0, 60000)] for k in range(lat8.count)}
+    whole, _p, _d = P.crossings(lat8, lat9, segs)
+    q = whole[0][5]
+    seg9 = {q: []}
+    cut, powered, _d = P.crossings(lat8, lat9, segs, seg9)
+    assert len(cut) < len(whole) and all(v[5] != q for v in cut)
+    assert P.grid_components(lat8, lat9, powered, cut, seg9)[lat9.net(q)] >= 1
+
+
+def test_m9_cut_default_is_the_phy_bridges_only():
+    env = {"PG_IN": "a", "PG_OUT": "b", "PG_STATS": "c"}
+    pat = P.options([], env).m9_cut
+    for n in ("EN_0__1", "WN_0__1", "ES_4__3", "WS_4__3", "ES_3__2"):
+        assert re.fullmatch(pat, "dp_kv3_bb_phy_" + n)
+    for other in ("dp_kv3_bb_hg_EN_0__1", "dp_kv3_bb_pc_ES_3__2", "dp_kv3_bb_phy_EN_0__1_x", "kv3_pc"):
+        assert not re.fullmatch(pat, other)
+    assert P.options([], dict(env, PG_M9_CUT="none")).m9_cut is None
+    with pytest.raises(SystemExit):
+        P.options([], dict(env, PG_M9_CUT="("))
