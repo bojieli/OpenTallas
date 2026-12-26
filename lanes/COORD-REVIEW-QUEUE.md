@@ -88281,3 +88281,4 @@ intel3: ok
 - 2026-12-25 23:29 PST DISK-CANARY ALERT (FLEET-FIX, epyc7 watch): epyc13 256 MB dsync median of three samples = 85.116837469 s (samples 150.268368035,85.116837469,59.558314933, io PSI avg10/avg60 17.12 17.98) at 07:24Z (limit 20 s): big starts wait on epyc13 until it is under 20 s; no job stopped.
 - 2026-12-25 23:30 PST FLEET epyc14 scratch2 free 86 GB (< 150): fleet floor alarm
 - 2026-12-25 23:30 PST ALERT [AUTO-CLEAN -> FLEET-OPS-R, COORD] intel2: the cleanup timer has not completed a pass for 923 min (limit 90 min): check `systemctl --user status ot-auto-clean.timer` on intel2
+- OPS-LANE 23:30 PST trend: epyc10 scratch2 297673 MB (floor 50 GB), epyc14 scratch2 87880 MB (floor 150 GB). ALARM epyc14 below 90 GB;
