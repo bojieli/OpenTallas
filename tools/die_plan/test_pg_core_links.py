@@ -1,5 +1,8 @@
 """pg_core_links: the grid pdngen builds over a core with its own M6 wiring fails the judge; after the added links it passes."""
+import shutil
+import subprocess
 import types
+from pathlib import Path
 
 import pytest
 
@@ -110,3 +113,65 @@ def test_default_on_for_kv_parents_with_the_m7_grid_only(monkeypatch):
     assert not G.pg_core_links_on(kv, "t", pdn, ["m"])
     monkeypatch.setenv("OT_PG_CORE_LINKS", "1")
     assert G.pg_core_links_on(s81, "t", pdn, ["m"])
+
+
+# SIGNAL-AVOID 12-26: a routed database's M6 / M7 signal wire must reach the solver as obstructions (stand-in odb objects)
+MOCK = r"""
+set ::ot_pgcl_noauto 1
+source [lindex $argv 0]
+proc L {name} { proc layer_$name {m} [list return $name]; return layer_$name }
+foreach l {M5 M6 M7 V5 V6} { L $l }
+foreach {v lo hi} {via56 M5 M6 via67 M6 M7} {
+  proc $v {m args} [string map [list LO $lo HI $hi] {if {$m eq "getBottomLayer"} { return layer_LO }; return layer_HI}]
+}
+proc shape {name via layer box} {
+  proc $name {m} [string map [list VIA $via LAYER $layer BOX [list $box]] {
+    switch $m { isVia {return [expr {"VIA" ne "-"}]} getTechVia {return VIA} getTechLayer {return layer_LAYER}
+      xMin {return [lindex BOX 0]} yMin {return [lindex BOX 1]} xMax {return [lindex BOX 2]} yMax {return [lindex BOX 3]} }
+  }]
+}
+shape s5 - M5 {1 1 2 2}
+shape s6 - M6 {10 11 12 13}
+shape s7 - M7 {20 21 22 23}
+shape v56 via56 - {30 31 32 33}
+shape v67 via67 - {40 41 42 43}
+shape pw - M6 {90 90 91 91}
+set ::queue(sigwire) {s5 s6 s7 v56 v67}
+set ::queue(powerwire) {pw}
+namespace eval odb {
+  proc dbWirePath {} { return path }
+  proc dbWirePathShape {} { proc ::ps {m o} { return $::cur }; return ::ps }
+  proc dbWirePathItr {} {
+    proc ::itr {m args} {
+      if {$m eq "begin"} { set ::todo $::queue([lindex $args 0]); set ::first 1; return }
+      if {$m eq "getNextPath"} { set r $::first; set ::first 0; return $r }
+      if {![llength $::todo]} { return 0 }
+      set ::cur [lindex $::todo 0]; set ::todo [lrange $::todo 1 end]; return 1
+    }
+    return ::itr
+  }
+}
+proc sig {m} { if {$m eq "getSigType"} { return SIGNAL }; return sigwire }
+proc pwr {m} { if {$m eq "getSigType"} { return POWER }; return powerwire }
+proc block {m} { return {sig pwr} }
+ot_pgcl_signals stdout block
+"""
+
+
+def test_signal_wire_on_m6_and_m7_becomes_an_obstruction(tmp_path):
+    if not shutil.which("tclsh"):
+        pytest.skip("no tclsh")
+    (tmp_path / "m.tcl").write_text(MOCK)
+    r = subprocess.run(["tclsh", str(tmp_path / "m.tcl"), str(Path(__file__).with_name("pg_core_links.tcl"))],
+                       capture_output=True, text=True, check=True)
+    got = [l for l in r.stdout.splitlines() if l.startswith("O\t")]
+    assert got == ["O\t6\t-\t10\t11\t12\t13", "O\t7\t-\t20\t21\t22\t23", "O\t6\t-\t30\t31\t32\t33", "O\t6\t-\t40\t41\t42\t43",
+                   "O\t7\t-\t40\t41\t42\t43"]
+    d = P.parse(got)
+    assert len(d["obs"][6]) == 3 and len(d["obs"][7]) == 2
+
+
+def test_the_dump_calls_the_signal_reader():
+    text = Path(__file__).with_name("pg_core_links.tcl").read_text()
+    body = text[text.index("proc ot_pgcl_dump {path} {"):text.index("proc ot_pgcl_apply")]
+    assert "\n  ot_pgcl_signals $f $b\n  close $f\n" in body
