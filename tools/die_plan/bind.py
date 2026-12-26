@@ -10227,7 +10227,7 @@ def _bind_release(a):
         _hold_stop, _hold_note = _BR.held(a.plan, _BR.bound_types(_types, only_types_requested()), trial)
     except (OSError, ValueError, AttributeError):
         _hold_stop, _hold_note = [], []                  # a plan that can't be read has its own message
-    stop, note = stop + _hold_stop, note + _hold_note
+    stop, note = stop + _hold_stop + _BR.form(a.asbuilt), note + _hold_note
     for x in note:
         print(f"bind: LIST {x}", flush=True)
     _BR.record(a.out, a.plan, named, stop, note, trial)
