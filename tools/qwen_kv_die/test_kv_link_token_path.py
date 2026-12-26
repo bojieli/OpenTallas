@@ -54,7 +54,10 @@ class TokenPath(unittest.TestCase):
         self.assertEqual(json.loads(data)['schema'], 'opentallas.token_path.v1')
 
     def test_a_final_image_needs_the_released_file(self):
-        with mock.patch.dict(os.environ, dict(OT_KV_FINAL_IMAGE='1')):
+        with mock.patch.dict(os.environ, dict(OT_KV_FINAL_IMAGE='1', OT_KV_TOKEN_PERIOD='')):
+            with self.assertRaisesRegex(ValueError, 'needs OT_KV_TOKEN_PERIOD'):
+                self.read(self.gz, hashlib.sha256(self.gz.read_bytes()).hexdigest())
+        with mock.patch.dict(os.environ, dict(OT_KV_FINAL_IMAGE='1', OT_KV_TOKEN_PERIOD='1')):
             with self.assertRaisesRegex(ValueError, 'final image'):
                 self.read()
             self.assertTrue(self.read(self.gz, hashlib.sha256(self.gz.read_bytes()).hexdigest())[1]['released'])
@@ -131,6 +134,46 @@ class OnePeriod(unittest.TestCase):
                         (r'layer starts differ in 1 layers, first \[8\]', (self.frame, self.image(move=1)))):
             with self.assertRaisesRegex(ValueError, text):
                 C.one_period(self.prog, *a)
+
+
+class FinalCheck(unittest.TestCase):
+    """the report of a compile with one step left out is not a final image"""
+    def report(self, **link):
+        T = 604951
+        one = dict(link_calendar=T, pair_image=T, multi_user_frame=T, multi_user_frame_H_by_F=float(T), layer_starts_equal=True)
+        return dict(mu_frame=dict(T=T), link=dict(dict(token_path=dict(released=True), token_period=T, one_period=one, attention_run_layer1=3445,
+                                                       group_start_run=3445), **link))
+
+    def test_good(self):
+        self.assertEqual(C.final_check(self.report(), 604951), [])
+
+    def test_left_out_steps(self):
+        for text, kw in (('group starts stand on attention run 639', dict(group_start_run=639)),            # rebase left out
+                         ('group starts stand on attention run 3444', dict(group_start_run=3444)),          # rebase without START_LEAD
+                         ('group starts stand on attention run None', dict(group_start_run=None)),
+                         ('one_period.pair_image None', dict(one_period=None)),                             # one_period not called
+                         ('not the released file', dict(token_path=dict(released=False)))):
+            self.assertRegex('; '.join(C.final_check(self.report(**kw), 604951)), text)
+        self.assertRegex('; '.join(C.final_check(dict(self.report(), mu_frame=dict(T=604047)), 604951)), 'mu_frame.T 604047')   # frame not padded
+        self.assertEqual(len(C.final_check(self.report(), 604952)), 6)
+        self.assertTrue(C.final_check({}, 604951))
+
+    def main(self, *argv, **env):
+        clean = {k: v for k, v in os.environ.items() if k not in ('OT_KV_TOKEN_PERIOD', 'OT_KV_FINAL_IMAGE')}
+        with mock.patch.dict(os.environ, dict(clean, **env), clear=True), mock.patch('sys.argv', ['x', *argv]), mock.patch('builtins.print'):
+            C.main()
+
+    def test_command(self):
+        with tempfile.TemporaryDirectory() as td:
+            p = Path(td) / 'report.json'
+            p.write_text(json.dumps(self.report()))
+            self.main('--final-check', str(p), OT_KV_TOKEN_PERIOD='604951')
+            with self.assertRaisesRegex(ValueError, 'FINAL_CHECK FAIL'):
+                self.main('--final-check', str(p), OT_KV_TOKEN_PERIOD='604952')
+            with self.assertRaisesRegex(ValueError, 'needs OT_KV_TOKEN_PERIOD'):
+                self.main('--final-check', str(p))
+            with self.assertRaises(SystemExit), mock.patch('sys.stderr'):
+                self.main()                              # neither --out nor --final-check
 
 
 if __name__ == '__main__':

@@ -506,6 +506,8 @@ def link_token_path():
     path, want = os.environ.get('D2D_TOKEN_PATH', ''), os.environ.get('D2D_TOKEN_PATH_SHA256', '').lower()
     if os.environ.get('OT_KV_FINAL_IMAGE', '0') == '1' and not want:
         raise ValueError('OT_KV_FINAL_IMAGE=1: a final image needs the released QC token path (D2D_TOKEN_PATH, D2D_TOKEN_PATH_SHA256)')
+    if os.environ.get('OT_KV_FINAL_IMAGE', '0') == '1' and not os.environ.get('OT_KV_TOKEN_PERIOD'):
+        raise ValueError('OT_KV_FINAL_IMAGE=1: a final image needs OT_KV_TOKEN_PERIOD, without it link and frame are not compared')
     if bool(path) != bool(want):
         raise ValueError('D2D_TOKEN_PATH and D2D_TOKEN_PATH_SHA256 go together: the released QC token path and its sha')
     src = Path(path) if path else ROOT / LINK_TOKEN_PATH
@@ -535,6 +537,34 @@ def one_period(program, frame, image_text):
     if bad:
         raise ValueError(f'the pair has ONE token period, link calendar {T}: ' + '; '.join(bad))
     return dict(got, layer_starts_equal=True)
+
+
+def final_check(report, period):
+    """is this compile's report that of a final image for the token period?  It reads only what was written, so a step that was left out
+    shows as a missing or different number -> [faults], empty = yes"""
+    k, bad = report.get('link') or {}, []
+    if not (k.get('token_path') or {}).get('released'):
+        bad.append(f'QC token path is not the released file: {k.get("token_path")}')
+    one = k.get('one_period') or {}
+    for name, v in (('link.token_period', k.get('token_period')), ('mu_frame.T', (report.get('mu_frame') or {}).get('T')),
+                    *((f'one_period.{n}', one.get(n)) for n in ('link_calendar', 'pair_image', 'multi_user_frame', 'multi_user_frame_H_by_F'))):
+        if v != period:
+            bad.append(f'{name} {v}, period {period}')
+    if one.get('layer_starts_equal') is not True:
+        bad.append('layer starts of pair image and link calendar not compared')
+    run, made = k.get('attention_run_layer1'), k.get('group_start_run')
+    if run is None or made != run:
+        bad.append(f'group starts stand on attention run {made}, the compile runs at {run}')
+    return bad
+
+
+def final_stop(report):
+    if not os.environ.get('OT_KV_TOKEN_PERIOD'):
+        raise ValueError('a final image needs OT_KV_TOKEN_PERIOD: without it link and frame are not compared')
+    bad = final_check(report, int(os.environ['OT_KV_TOKEN_PERIOD']))
+    if bad:
+        raise ValueError('FINAL_CHECK FAIL: ' + '; '.join(bad))
+    print('FINAL_CHECK PASS')
 
 
 def link_calendar(workdir, status_delay=0, attn_tx_shift=None, attn_service_pad=None):
@@ -1881,7 +1911,8 @@ def compile_all(pr, epoch=0x0b0b, program_words=None, workdir=None, die_cfg_word
     return dict(profile=pr, cal_deltas=cd, emb_fill=fill, writer_die=wdie, mu_frame=(mu or {}).get('frame'), link=dict(cmd_event=cmd_ev, run_event=run_ev, start_qk=start_qk, result_first_slot=res[0]['cyc'],
                                       token_cycles=prog_cal['token_cycles_through_L35'], token_period=prog_cal.get('token_period'),
                                       token_period_unpadded=prog_cal.get('token_period_pad', {}).get('unpadded'),
-                                      token_path=cal['token_path_input'], one_period=periods, attention_run_layer1=rel['attention_run']),
+                                      token_path=cal['token_path_input'], one_period=periods, attention_run_layer1=rel['attention_run'],
+                                      group_start_run=gs[0].get('run') if gs else None),
                 leads=dict(k=lead_k, v=lead_v, kgo_event=kgo_ev, vgo_minus_kgo=d_v, e_k=e_k, e_v=e_v, start_lead=lead, law=law),
                 layer=dict(rows=rows, words=layer_words, digest=digest, epoch=epoch, token_core_cycles=img['token_core_cycles'],
                            events=img['events']),
@@ -2133,12 +2164,15 @@ def write(r, out, root=ROOT):
                         'controller command words are the native bench template; JEDEC timing of the moved runs to re-check',
                         'embedding row / host transfer operations (KVJ-C) and the N1 generator RTL (KVJ-B) join'])
     (out / 'report.json').write_text(json.dumps(report, indent=1) + '\n')
+    if os.environ.get('OT_KV_FINAL_IMAGE', '0') == '1':       # here, not in main: kv_boot_v36.py calls compile_all and write itself
+        final_stop(json.loads((out / 'report.json').read_text()))
     return report
 
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    ap.add_argument('--out', type=Path, required=True)
+    ap.add_argument('--out', type=Path)
+    ap.add_argument('--final-check', type=Path, metavar='REPORT', help='only check report.json of a compile: may it be the final image for OT_KV_TOKEN_PERIOD?')
     ap.add_argument('--ages', type=Path, default=ROOT / AGES)
     ap.add_argument('--profile', choices=('die', 'component'), default='die')
     ap.add_argument('--epoch', type=lambda s: int(s, 0), default=0x0b0b)
@@ -2146,6 +2180,10 @@ def main():
     ap.add_argument('--mu-from', type=Path, help='MU-KV-BOOT: write the 4-user target 1 / 3 images, receipt and bench '
                                                  'lists to --out from a compiled die directory (its target1.hex / target3.hex)')
     a = ap.parse_args()
+    if a.final_check:
+        return final_stop(json.loads(a.final_check.read_text()))
+    if not a.out:
+        ap.error('--out is required')
     if a.mu_from:
         rd = lambda n: [int(x, 16) for x in (a.mu_from / n).read_text().split()]
         rec = write_mu(rd('target1.hex'), rd('target3.hex'), a.out)
