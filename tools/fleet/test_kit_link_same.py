@@ -3,6 +3,7 @@ import json
 import os
 import subprocess
 import sys
+import time
 from pathlib import Path
 from types import SimpleNamespace
 
@@ -52,11 +53,20 @@ def kit(tmp_path):
     holds, proc = tmp_path / "paths.d", tmp_path / "proc"
     holds.mkdir(), proc.mkdir()
     (holds / "a.txt").write_text("# list\n/srv/elsewhere\twhy\n")
-    return SimpleNamespace(k=k, r=r, holds=holds, proc=proc, host=Host(), tmp=tmp_path, said=[])
+    return SimpleNamespace(k=k, r=r, holds=holds, proc=proc, host=Host(), tmp=tmp_path, said=[], keep=lambda: ({"0" * 64: "KV/other"}, None))
 
 
 def go(x, apply=True):
-    return K.work(str(x.k), apply, run=x.host, proc=str(x.proc), me=(), say=x.said.append, holds=str(x.holds))
+    return K.work(str(x.k), apply, run=x.host, proc=str(x.proc), me=(), say=x.said.append, holds=str(x.holds), keep=lambda: x.keep())
+
+
+def cut(x):
+    return K.split(str(x.k), run=x.host, proc=str(x.proc), me=(), say=x.said.append, holds=str(x.holds))
+
+
+def states(x):
+    f = x.k / K.RECORD
+    return [json.loads(ln)["state"] for ln in f.read_text().splitlines()] if f.exists() else []
 
 
 def ino(x, s):
@@ -101,8 +111,8 @@ def test_apply_links_the_four_pairs_and_records_them(kit):
         assert ino(kit, c) == ino(kit, s) == before[s + ".odb"][0]
         assert after[s + ".odb"][1] == before[s + ".odb"][1]                       # the source keeps its time
     assert {n: v[3] for n, v in after.items()} == {n: v[3] for n, v in before.items()}
-    rec = [json.loads(ln) for ln in (kit.k / K.RECORD).read_text().splitlines()]
-    assert len(rec) == 4
+    assert states(kit) == ["planned"] * 4 + ["linked"] * 4
+    rec = [json.loads(ln) for ln in (kit.k / K.RECORD).read_text().splitlines()][4:]
     for q in rec:
         n = os.path.basename(q["copy"])
         assert q["inode_before"] == before[n][0] and q["inode_now"] == after[n][0] and q["size"] == len(after[n][3]) and q["sha256"] == K.sha(q["copy"])
@@ -221,7 +231,7 @@ def test_a_changed_make_plan_takes_everything_back(kit):
         go(kit)
     after = snap(kit)
     assert {n: v[1:] for n, v in after.items()} == {n: v[1:] for n, v in before.items()}
-    assert not (kit.k / K.RECORD).exists() and "UNDONE" in kit.said[-1]
+    assert states(kit) == ["planned"] * 4 + ["undone"] * 4 and "UNDONE" in kit.said[-1]
 
 
 def test_a_change_between_reading_and_linking_is_seen(kit):
@@ -270,3 +280,97 @@ def test_the_tool_deletes_nothing():
 def test_exit_codes(kit):
     p = subprocess.run([sys.executable, K.__file__, str(kit.k / "none")], capture_output=True, text=True)
     assert p.returncode == 3 and "REFUSED" in p.stdout
+
+
+# ---- review of 12-26: COUNT's keep list, in-place writers, a kill between link and record, a kit named through a symbolic link ----
+def test_a_database_on_the_keep_list_is_not_linked(kit):
+    x = K.sha(kit.r / "5_route.odb")
+    kit.keep = lambda: ({x: "S81/unit"}, None)
+    assert go(kit)["linked"] == 3 and ino(kit, "5_route") != ino(kit, "5_3_fillcell") and ino(kit, "4_cts") == ino(kit, "4_1_cts")
+    assert any("5_route.odb: on COUNT's keep list (S81/unit" in t for t in kit.said)
+
+
+def test_apply_without_a_usable_list_is_refused_and_a_dry_run_says_so(kit):
+    kit.keep = lambda: (None, "the keep list is 90 min old")
+    refused(kit, "keep list can't be used: the keep list is 90 min old")
+    assert kit.host.calls == 0 and not states(kit)
+    assert go(kit, apply=False)["pairs"] == 4 and any("--apply would be refused" in t for t in kit.said)
+
+
+@pytest.mark.parametrize("late", ["listed", "gone"])
+def test_the_list_is_asked_again_before_every_link(kit, late):
+    x, n = K.sha(kit.r / "3_place.odb"), [0]
+
+    def keep():
+        n[0] += 1
+        return ({"0" * 64: "o"}, None) if n[0] < 3 else (({x: "u"}, None) if late == "listed" else (None, "damaged"))
+    kit.keep = keep
+    with pytest.raises(K.Refused, match="keep list"):
+        go(kit)
+    assert all(ino(kit, c) != ino(kit, s) for c, s in SAME.items()) and states(kit) == ["planned", "undone"]
+
+
+def lists(tmp_path, monkeypatch, rows, age=0, damage=False):
+    f = tmp_path / "keep.tsv"
+    body = [K.keep_dbs.HEAD % (int(time.time()) - age, len(rows))] + ["keep\t%s\t5\tHEAD/u" % r for r in rows] + ["release\t%s\th:/a" % r for r in rows] + ["# end", ""]
+    f.write_text("\n".join(body[:-2] if damage else body))
+    monkeypatch.setattr(K.keep_dbs, "LOCAL", str(f))
+    monkeypatch.setattr(K.keep_dbs, "SEEN", str(tmp_path / "seen"))
+    monkeypatch.setattr(K.keep_dbs, "MAX_AGE_S", 3600)                             # conftest.py raises it for the other tests
+
+
+def test_the_real_list_file_is_read_and_a_release_changes_nothing(tmp_path, monkeypatch):
+    lists(tmp_path, monkeypatch, ["a" * 64])
+    assert K.keep_list() == ({"a" * 64: "HEAD/u"}, None)
+
+
+@pytest.mark.parametrize("bad", ["missing", "old", "damaged", "empty"])
+def test_a_missing_old_damaged_or_empty_list_is_no_list(tmp_path, monkeypatch, bad):
+    lists(tmp_path, monkeypatch, [] if bad == "empty" else ["a" * 64], age=4000 if bad == "old" else 0, damage=bad == "damaged")
+    if bad == "missing":
+        monkeypatch.setattr(K.keep_dbs, "LOCAL", str(tmp_path / "none"))
+    rows, why = K.keep_list()
+    assert rows is None and why
+
+
+def test_the_plan_is_on_disk_before_the_first_link(kit, monkeypatch):
+    def killed(a, b):
+        assert states(kit) == ["planned"]
+        raise KeyboardInterrupt
+    monkeypatch.setattr(K, "link", killed)
+    with pytest.raises(KeyboardInterrupt):
+        go(kit)
+    assert states(kit)[0] == "planned"
+
+
+def test_split_gives_the_copies_their_own_file_and_time_back(kit):
+    before = snap(kit)
+    go(kit)
+    assert cut(kit) == 4 and states(kit)[-4:] == ["split"] * 4
+    after = snap(kit)
+    assert {n: v[1:] for n, v in after.items()} == {n: v[1:] for n, v in before.items()}
+    with open(kit.r / "5_route.odb", "r+b") as f:                                  # an in-place writer after --split
+        f.write(b"XX")
+    assert (kit.r / "5_3_fillcell.odb").read_bytes() == before["5_3_fillcell.odb"][3]
+    assert cut(kit) == 0
+
+
+def test_split_refuses_a_kit_in_use_and_a_full_disk(kit, monkeypatch):
+    go(kit)
+    process(kit, fd=str(kit.r / "3_place.odb"))
+    with pytest.raises(K.Refused, match="open"):
+        cut(kit)
+    (kit.proc / "77").rename(kit.tmp / "gone")
+    monkeypatch.setattr(K.shutil, "disk_usage", lambda p: SimpleNamespace(free=K.SPARE))
+    with pytest.raises(K.Refused, match="free space"):
+        cut(kit)
+    assert all(ino(kit, c) == ino(kit, s) for c, s in SAME.items())
+
+
+def test_a_process_that_names_the_kit_through_the_given_link_is_seen(kit):
+    ln = kit.tmp / "short"
+    ln.symlink_to(kit.k)
+    process(kit, cmd="bash wait.sh %s" % ln)
+    with pytest.raises(K.Refused, match="names the kit"):
+        K.work(str(ln), True, run=kit.host, proc=str(kit.proc), me=(), say=kit.said.append, holds=str(kit.holds), keep=kit.keep)
+    assert all(ino(kit, c) != ino(kit, s) for c, s in SAME.items())
