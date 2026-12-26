@@ -1,6 +1,7 @@
 """every order rule: a calendar that holds, the same one with one word moved into the forbidden slot, and a longer lane"""
 import copy
 import json
+import os
 import re
 import sys
 from pathlib import Path
@@ -8,6 +9,7 @@ from pathlib import Path
 import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+os.environ.setdefault('OT_S81_SELECTED_DEFINES', 'none')                     # the compiler modules want a define list when they are loaded
 from layer_prog import calendar_order_check as C  # noqa: E402
 
 LANES = dict(kd_s_0N=8, lepf__s_0N_C__s_0N_LP=8, tl__bk_sel__s_0N_LP=112, qc__iqf__s_0N_LP=76, unit__seqhost__s_0N_LP=105,

@@ -1657,6 +1657,9 @@ def compile_layer(layer, out, tree, sl='s_0S', smoke=True, workload=None, fixtur
                                  svc_tag=need.pop(), mu_ctx=mu_ctx, svc_owner_epoch=svc_owner_epoch, dense_stage=dense_stage, line_avoid=line_avoid,
                                  entry_norm=entry_norm, entry_engram_inputs=entry_engram_inputs, svc_timing_profile=svc_timing_profile, bound_data=bound_data, leaf_routes=leaf_routes,
                                  svc_cycles=svc_cycles, svc_arrival=svc_arrival)
+        # two pending service jobs with equal numbers stop here (the number is the low 7 bits of the row)
+        from layer_prog import svc_job_numbers
+        svc_rows = svc_job_numbers.of_layer(jobs, prog.events, ENG['SVC'])
         cal = []
         for k, (t0, jp, (rows, hs, endage)) in enumerate(jobs):
             jd = '' if len(jobs) == 1 else f'job{k}/'
@@ -1675,7 +1678,7 @@ def compile_layer(layer, out, tree, sl='s_0S', smoke=True, workload=None, fixtur
             sealed_programme_held=any(not f['lifetime_qualified'] for f in prog.retire_fences),
             note='one ot_dsdv_fixed_issue job holds NOPS = 128 rows incl. KIT / END; more rows = consecutive jobs, '
                  'each re-booted over the host lane after the previous END (reload_edges = host words x HOST_SLOT)',
-            nops=cal[0]['nops'], end_age=cal[0]['end_age'], rows=cal[0]['rows'], job=cal), indent=1) + '\n')
+            nops=cal[0]['nops'], end_age=cal[0]['end_age'], rows=cal[0]['rows'], job=cal, svc_rows=svc_rows), indent=1) + '\n')
     (out / 'prog/ctl_templates.json').write_text(json.dumps(dict(
         schema='opentallas.s81_dv.ctl_templates.v1', n=len(prog.templates),
         templates=[dict(i=i, name=n, payload186=f'{p:047x}', beat=f'{ctl_line_beat(p):053x}')
