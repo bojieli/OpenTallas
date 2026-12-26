@@ -148,11 +148,14 @@ module tb_rpt;
    cmp_on=0;for(i=0;i<128;i=i+1)TD[i]=0;
    nrun=(TEST==2)?5:1;
    for(i=0;i<nrun;i=i+1)begin r_eng[i]=0;r_iss[i]=10+i;r_n[i]=8;r_per[i]=10;r_step[i]=1;r_md[i]=0;r_tm[i]=i;end
-   endage=200;if(TEST==3)endage=40;if(TEST==4)r_per[0]=0;if(TEST==6)r_step[0]=3;
+   endage=200;if(TEST==3)endage=40;
+   // the run: issue 10, n 8, period 10, done 15: last issue 80, last done 85.  7: END between the two; 9: END on the last
+   // done; 8: END one edge later, which must run clean
+   if(TEST==7)endage=83;if(TEST==8)endage=86;if(TEST==9)endage=85;if(TEST==4)r_per[0]=0;if(TEST==6)r_step[0]=3;
    if(TEST==5)TD[0][33+:16]=16'hfffd;
    load(0);start(3);repeat(400)@(negedge ck);
    $display("FLT test %0d: code %0d vf %b %s",TEST,sq_d[4:1],vfo_d,
-     ((TEST==2||TEST==3)&&sq_d[4:1]==10)||(TEST==4&&sq_d[4:1]==3)||(TEST==5&&vfo_d)||(TEST==6&&sq_d[4:1]==3)?"PASS":"FAIL");
+     (TEST==2&&sq_d[4:1]==10)||((TEST==3||TEST==4||TEST==7||TEST==9)&&sq_d[4:1]==3)||(TEST==8&&sq_d==6'd0&&!vfo_d)||(TEST==5&&vfo_d)||(TEST==6&&sq_d[4:1]==3)?"PASS":"FAIL");
   end
   $finish;
  end

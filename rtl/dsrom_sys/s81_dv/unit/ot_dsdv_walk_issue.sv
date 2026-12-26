@@ -83,6 +83,22 @@ module ot_dsdv_walk_issue #(
  reg sc_half;reg[75:0]sc_row;                  // S1 row: the copy-0 pair read (S0), registered (S0b), then checked (S1)
  // seal scan: per-engine done order against the earlier rows (scan_seen / scan_ld)
  wire ord_bad=sc_row[27:24]<NENG&&scan_seen[sc_row[27:24]]&&sc_row[75:52]<=scan_ld[sc_row[27:24]];
+ // ---- seal, RPT 1: END must also lie after the LAST done of every repeat run, done + (n-1)*period.  The product is taken
+ // from the checked row (sc_row) and added one edge later, so the final check waits one edge (fin).
+ wire fin,fin_pend,rp_late;
+ generate if(RPT!=0)begin:g_seal
+  reg pv,fin1;reg[12:0]prod;reg[23:0]pdone;reg[24:0]rmax;
+  wire[24:0]last={1'b0,pdone}+{12'd0,prod};
+  always @(posedge clk)begin
+   pv<=sc_v&&sc_in&&sc_row[27:24]<2&&sc_row[15:9]!=0;pdone<=sc_row[75:52];
+   prod<={6'd0,sc_row[15:9]}*{7'd0,sc_row[21:16]};
+   if(do_seal)rmax<=25'd0;else if(pv&&last>rmax)rmax<=last;
+  end
+  always @(posedge clk or negedge rst_n)if(!rst_n)fin1<=1'b0;else fin1<=sc_fin;
+  assign fin=fin1;assign fin_pend=fin1;assign rp_late=rmax>={1'b0,scan_end_cycle};
+ end else begin:g_noseal
+  assign fin=sc_fin;assign fin_pend=1'b0;assign rp_late=1'b0;
+ end endgenerate
  // ---- the walker: A = the next row, B = the row after it; hitA / hitB = they issue on this edge
  wire[151:0]nw[0:1];assign nw[0]=cal_rd0;assign nw[1]=cal_rd1;   // SRAM out -> nwr only
  wire[75:0]ra[0:1],rb[0:1];wire[1:0]hit,hitb;wire[3:0]heng[0:1],beng[0:1];wire[AW-1:0]opa[0:1],opb[0:1];wire[1:0]adv;
@@ -212,7 +228,7 @@ module ot_dsdv_walk_issue #(
    phase_q<=phase_q+1'b1;dv_q<=dn_v;dt_q<=dn_tag;actp<=active;
    job_done<=0;job_kdone<=0;
    if(pw_v)begin
-    if(busy||validating||sc_r||sc_v||sc_fin)begin cfg_fault<=1;if(fault_code==0)fault_code<=1;end
+    if(busy||validating||sc_r||sc_v||sc_fin||fin_pend)begin cfg_fault<=1;if(fault_code==0)fault_code<=1;end
     else if(pw_d[27:26]==3)begin
      if(pw_a!=0||hz||pw_d[6:0]!=7'(STAGE)||hlen==0||hlen>NOPS)begin
       cfg_fault<=1;sealed<=0;if(fault_code==0)fault_code<=2;
@@ -258,9 +274,9 @@ module ot_dsdv_walk_issue #(
     scan_bad<=bad;scan_native<=LW'(n);scan_ends<=end_count>2?2'd3:2'(end_count);scan_kits<=kit_count>2?2'd3:2'(kit_count);
     scan_max_done<=24'(max_done);scan_end_cycle<=end_cycle;scan_kit_cycle<=kit_cycle;
    end
-   if(sc_fin)begin
+   if(fin)begin
     bad=scan_bad||scan_ends!=2'd1||scan_kits>2'd1||scan_native==0||scan_end_cycle<=scan_max_done||
-        (scan_kits==2'd1&&scan_kit_cycle>=scan_end_cycle);
+        (scan_kits==2'd1&&scan_kit_cycle>=scan_end_cycle)||rp_late;
     sealed<=!bad&&!cfg_fault;has_kit<=scan_kits==2'd1;
     if(bad)begin cfg_fault<=1;if(fault_code==0)fault_code<=3;end
    end

@@ -3,7 +3,8 @@
 #  equiv  the compact calendar with the define against the same calendar written out, run by the unit built WITHOUT it
 #         (a renamed copy of the same files), clock for clock; 200 random programmes, red control
 #  large  30 programmes of up to 256 rows against the written-out command list
-#  fault  a fifth open run, END inside a run, period 0, a step out of its field, step 3
+#  fault  a fifth open run, END before a run's last done (3 cases) and one edge after it (clean), period 0, a step out
+#         of its field, step 3
 #  host   words 0x10 / 0x11 with the eighth row bit and the ninth length bit
 #  mutants (5), each must turn equiv red
 set -u
@@ -22,7 +23,7 @@ for s in 1 2 3; do $O/o_new/tb +seed=$s +test=0 +bad=1 | grep "^RPT"; done > $O/
 [ $(grep -c ' FAIL' $O/bad.log) = 3 ] && echo "red control: red" || { echo "red control NOT red"; bad=1; }
 for s in $(seq 1 30); do $O/o_new/tb +seed=$s +test=1 | grep "^BIG"; done > $O/large.log
 n=$(grep -c ' PASS' $O/large.log); echo "large: $n of 30"; [ $n = 30 ] || bad=1
-for t in 2 3 4 5 6; do $O/o_new/tb +test=$t | grep "^FLT" | tee $O/flt$t.log; grep -q PASS $O/flt$t.log || bad=1; done
+for t in 2 3 4 5 6 7 8 9; do $O/o_new/tb +test=$t | grep "^FLT" | tee $O/flt$t.log; grep -q PASS $O/flt$t.log || bad=1; done
 F="$R/rtl/lib/ot_async_fifo.sv $R/rtl/lib/ot_reset_sync.sv"
 eval "$(sed -n '/^F="/,/\.v"$/p' $D/run_seq_host_bench.sh)"
 for d in "" "+define+OT_S81_SH_S10E"; do
@@ -37,5 +38,11 @@ m done ot_dsdv_walk_issue.sv 's/dn\[i5\]<=dn\[i5\]+24.(per\[i5\]);/dn[i5]<=dn[i5
 m count ot_dsdv_walk_issue.sv 's/left\[i4\]==7.d1/left[i4]==7'"'"'d2/'
 m kstep ot_dsdv_walk_issue.sv 's/kk\[i5\]<=7.d1;/kk[i5]<=7'"'"'d0;/'
 m tstep dsdv_seq_host.sv 's/{10.d0, kn}/17'"'"'d0/'
+# the seal without the last-done check must pass an END between the last issue and the last done (test 7 red)
+sed "s/assign rp_late=rmax>={1.b0,scan_end_cycle};/assign rp_late=1'b0;/" $U/ot_dsdv_walk_issue.sv > $O/m_seal.sv
+if cmp -s $U/ot_dsdv_walk_issue.sv $O/m_seal.sv; then echo "mutant seal changes nothing"; bad=1
+elif b seal $U/dsdv_seq_host.sv $O/m_seal.sv; then
+ $O/o_seal/tb +test=7 | grep -q "^FLT.* FAIL" && echo "mutant seal: red" || { echo "mutant seal NOT red"; bad=1; }
+else bad=1; fi
 [ $bad = 0 ] && echo "SEQRPT_GATE PASS" || echo "SEQRPT_GATE FAIL"
 exit $bad
