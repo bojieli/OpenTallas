@@ -153,6 +153,13 @@ def context_slot(txl, phy, host_stages, host_req):
     return max(PREC_K0, r_host + host_req), r_host
 
 
+def equal_layer_starts(first, floor, need):
+    """(start of every layer, end of the last): one length for all layers, the longest need but at least floor.  The KV and compute frame
+    calendars replay equal stages (mu_calendar: L0 front == KV stage-1 excess), so a pad that lifts L1..L35 above the floor lifts L0 too."""
+    step = max([floor] + list(need))
+    return [first + step * i for i in range(len(need))], first + step * len(need)
+
+
 def program_profile(txl, phy, tp_path, emb_window=None, host_stages=None, st_ofs=38, handoff=None, mu=False,
                     host_req=None, emb_fill=None, status_delay=0, attn_tx_shift=0, rope=False, layer_period_min=0, head_prepare_edges=None, attn_service_pad=0,
                     emb_stages=0):
@@ -198,11 +205,7 @@ def program_profile(txl, phy, tp_path, emb_window=None, host_stages=None, st_ofs
     rope_period=None
     if rope:
         floor=max(8012,layer_period_min) # four actual exclusive2003-edge kernel windows
-        layer_starts=[];cursor=l0_start
-        for g in groups:
-            layer_starts.append(cursor)
-            qkv_growth=int(win[g['id']][1])-int(priced_qkv[g['id']])
-            cursor+=max(floor,int(g['cycles'])+tail+qkv_growth)
+        layer_starts,cursor=equal_layer_starts(l0_start,floor,[int(g['cycles'])+tail+int(win[g['id']][1])-int(priced_qkv[g['id']]) for g in groups])
         rest=int(d['totals']['cycles'])-emb_priced-sum(int(g['cycles']) for g in groups)
         rope_period=cursor+rest+(60 if mu else 0)
     e_last = emb - (txl + phy + 2)
