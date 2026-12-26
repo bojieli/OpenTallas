@@ -9890,3 +9890,13 @@ ot_input_holder only holds paths matching /srv/opentallas-scratch*/claude/<lane>
 - 2026-12-26 08:02 PST DISK-RATE intel2 /srv/opentallas-scratch: free 39 GB, falling 0 GB/h, floor 50 GB in 0.0 h (state 3, was 0) LSOF+L1 holders: none (>=10 MB) on /srv/opentallas-scratch TOP-WRITERS on intel2 (written last hour): moved 20 GB/h; HEAD-REBUILD 2 GB/h; XS4-RTL 2 GB/h; KV-SIGN 2 GB/h units oth-ubuntu-1850284-1798289022,oth-ubuntu-3173444-1798290857; VIEWGAP 0 GB/h (cron disk_rate.py; read-only)
 - 2026-12-26 08:03 PST DISK-CANARY ALERT (FLEET-FIX, epyc7 watch): epyc13 256 MB dsync median of three samples = 179.674819595 s (samples 151.832221373,207.152568225,179.674819595, io PSI avg10/avg60 26.43 29.72) at 15:54Z (limit 20 s): big starts wait on epyc13 until it is under 20 s; no job stopped.
 - 2026-12-26 08:05 PST HOST-REPORT 2026-12-26 08:05 | tolera L23.34/112 units0 free153G | loved- L4.36/96 units2 free100G | outgoi L40.08/96 units7 free86G | renewe L43.18/96 units10 free144G | civil- L109.15/96 units22 free150G | mighty L109.62/96 units37 free141G | exact- L16.84/96 units10 free75G | helped L9.70/112 units3 free131G | HOST-CAPS ok (0 owned caps) | TOOL-COPY ok
+- 2026-12-26 08:05 PST FLEET HOSTS TABLE 2026-12-26 08:05 PST (thread cap = the per-host cap ot-fairshare enforces, shown in FAIRSHARE-STATUS; load vs hw threads):
+  host | MemAvail GB / total | scratch2 free GB | load1 / hw threads | job threads / fairshare cap | alert
+  epyc7 | 623 / 1007 | 99 | 3.91 / 96 | ? / ? | -
+  epyc8 | 422 / 1007 | 85 | 43.49 / 96 | ? / ? | -
+  epyc9 | 422 / 1007 | 143 | 35.88 / 96 | ? / ? | -
+  epyc10 | 296 / 1007 | 147 | 106.38 / 96 | ? / ? | -
+  epyc13 | 279 / 1007 | 139 | 99.38 / 96 | ? / ? | -
+  epyc14 | 538 / 1007 | 74 | 18.49 / 96 | ? / ? | -
+  intel3 | 620 / 1007 | 130 | 8.23 / 112 | ? / ? | -
+  intel2 | 475 / 1007 | 147 | 24.09 / 112 | ? / ? | -
