@@ -5,12 +5,25 @@ The pair record (bind/kvbind1025/pair_image_txdp.json) holds two kinds of facts.
 EMB_RT) follow from the landed lanes alone.  The PROGRAMME (token period, compute include, boot image, calendar ROM) needs the frozen boot values
 of both dies.  A record with "programme_pending" is good for every type except the one that holds the link leaf:
 
-  * a counting bind that emits that type stops (PAIR_PROGRAMME_PENDING); a DO_NOT_COUNT bind (--trial / OT_BIND_TRIAL=1) says so and goes on;
+  * COORD 12-26: that type may be bound for counting while the image is open, because the image reaches its netlist through ONE number, TXDP.
+    TXDP is a shift-register depth per byte, so a wrong value is a wrong netlist: every link leaf in the emitted RTL must carry the record's value,
+    else the bind stops (a DO_NOT_COUNT bind, --trial / OT_BIND_TRIAL=1, says so and goes on);
+  * the bind writes OUT/PAIR_PROGRAMME_OPEN.json with the mark "profile ROM content open" and the TXDP it built; kit-rtl refuses the type without that
+    file and carries it in kit_rtl.json.  `close` compares it with the FINAL image: before the detailed route when the image exists by then, and
+    always before a signature.  A different TXDP means that the kit does not count;
   * the emitted sources may not take anything of the programme: an `include of the pair image or a memory file loaded by the RTL stops the bind
     whatever the type is, because that block would change when the programme becomes final.
 
-usage: pair_programme_pending.py BIND_OUT [RECORD]    the second check on an existing bind (exit 1 on a finding)
+TXDP_K = the edges from a transmit slot at the KV link end to the capture of its data (record field "formula"):
+  byte 0 (attention) KS_TXS 104 + codec 2 + SK_TXP 82 + pin registers 2 = 190      byte 1 (host)      2 + HOST_REC_RT 181 + 2 = 185
+  byte 2 (embedding) 1 + EMB_RT 175 + 2 = 178                                       byte 3             3 (port not built, NTX = 3)
+Every term is a landed lane depth or a fixed register; the token period, layer starts and boot words appear in none of them.
+
+usage: pair_programme_pending.py BIND_OUT                              the second check on an existing bind (exit 1 on a finding)
+       pair_programme_pending.py close MARK IMAGE.svh IMAGE_SHA256 OUT  MARK (PAIR_PROGRAMME_OPEN.json, or a kit_rtl.json that carries it) against the
+                                                                        final image; writes the receipt OUT only on PASS (exit 1 otherwise)
 """
+import hashlib
 import json
 import re
 import sys
@@ -18,6 +31,11 @@ from pathlib import Path
 
 RECORD_REL = "physical/die_plan/qwen_kvsys/bind/kvbind1025/pair_image_txdp.json"
 KEY = "programme_pending"
+MARK_FILE = "PAIR_PROGRAMME_OPEN.json"
+MARK = "profile ROM content open"
+LEAF_PREFIX = "qkd_d2d_static"
+_LEAF = re.compile(r"\b(" + LEAF_PREFIX + r"\w*)\s*(?:#\s*\(((?:[^()]|\([^()]*\))*)\))?\s*(\w+)\s*\(")
+_TXDP = re.compile(r"\.TXDP\s*\(\s*([^()]*?)\s*\)")
 _COMMENT = re.compile(r"//[^\n]*|/\*.*?\*/", re.S)
 _USE = re.compile(r"`include\s*\"[^\"]*(?:d2d_cal_image|txdp\.svh|pair_image|boot_v36)[^\"]*\"|\$readmem[hb]\b|\bD2D_TOKEN_PERIOD\b")
 
@@ -32,16 +50,60 @@ def programme_uses(files):
     return out
 
 
-def findings(record, leaf_types, emitted, files, trial):
-    """-> (errors, warnings).  leaf_types: types that hold the link leaf; emitted: set of emitted types, None = the whole die"""
+def sv_int(text):
+    """a plain Verilog number (decimal or 32'h...) -> int, else None"""
+    m = re.fullmatch(r"(?:\d*'[sS]?([hHdDbB])\s*)?([0-9a-fA-F_]+)", text.strip())
+    try:
+        return int(m[2].replace("_", ""), {"h": 16, "d": 10, "b": 2}[(m[1] or "d").lower()]) if m else None
+    except ValueError:
+        return None
+
+
+def record_txdp(record):
+    """TXDP_K of the record, only when its two spellings (bytes and literal) agree; else None"""
+    b, lit = (record or {}).get("D2D_TXDP_K"), sv_int(str((record or {}).get("sv_literal", "")))
+    if not (isinstance(b, list) and len(b) == 4 and all(isinstance(x, int) and 0 < x < 256 for x in b)):
+        return None
+    v = sum(x << 8 * i for i, x in enumerate(b))
+    return v if v == lit else None
+
+
+def leaf_txdp(text):
+    """[(instance, TXDP or None)] of every link leaf in an RTL text"""
+    x = [(m[3], _TXDP.search(m[2] or "")) for m in _LEAF.finditer(_COMMENT.sub(" ", text))]
+    return [(i, sv_int(v[1]) if v else None) for i, v in x]
+
+
+def built_txdp(t, files):
+    """[(instance, TXDP or None)] of every link leaf in the emitted RTL of type t (<t>_part.sv)"""
+    out = []
+    for f in dict.fromkeys(map(str, files)):
+        p = Path(f)
+        if p.name == f"{t}_part.sv" and p.is_file():
+            out += leaf_txdp(p.read_text(errors="replace"))
+    return out
+
+
+def findings(record, leaf_types, emitted, files, trial, marks=None):
+    """-> (errors, warnings).  leaf_types: types that hold the link leaf; emitted: set of emitted types, None = the whole die.
+    marks (a dict) receives one entry per emitted leaf type, for MARK_FILE."""
     why = (record or {}).get(KEY)
-    if not why:
-        return [], []
     err, warn = [], []
+    want = record_txdp(record)
     for t in sorted(leaf_types):
-        if emitted is None or t in emitted:
-            (warn if trial else err).append(f"PAIR_PROGRAMME_PENDING {t}: holds the link leaf and the common link image is not final ({why}); "
-                                            "only a DO_NOT_COUNT bind (--trial) of this type is allowed")
+        if emitted is not None and t not in emitted:
+            continue
+        got = built_txdp(t, files)
+        bad = (f"the pair record has no usable TXDP (D2D_TXDP_K {(record or {}).get('D2D_TXDP_K')}, sv_literal {(record or {}).get('sv_literal')})" if want is None else
+               "no link leaf found in its emitted RTL, TXDP cannot be judged" if not got else
+               "; ".join(f"{i} is built with TXDP {'<none>' if v is None else hex(v)}, the pair record says {want:#x}" for i, v in got if v != want))
+        if marks is not None:
+            marks[t] = dict(state="open" if why else "final", **(dict(mark=MARK) if why else {}), txdp_built=[v for _i, v in got], txdp_record=want,
+                            txdp_ok=not bad)
+        if why and bad:
+            (warn if trial else err).append(f"PAIR_PROGRAMME_PENDING {t}: the common link image is not final ({why}) and {bad}; only a DO_NOT_COUNT bind (--trial) is allowed")
+    if not why:
+        return err, warn
     if not leaf_types:
         err.append("PAIR_PROGRAMME_PENDING: the bound die has no link leaf, the record cannot be judged")
     for f, x in programme_uses(files):
@@ -49,20 +111,76 @@ def findings(record, leaf_types, emitted, files, trial):
     return err, warn
 
 
-def check_binder(B, emitted, files, trial, prefix="qkd_d2d_static"):
+def check_binder(B, emitted, files, trial, out=None, prefix=LEAF_PREFIX):
     """findings() for a Binder.  Which hook the as-built names, or whether it gave a result, does not matter: a die with a KV link leaf is judged
-    on the record of its tree.  Types are the ones the bind emits (B.parts, a variant T__vN included), not the plan's."""
+    on the record of its tree.  Types are the ones the bind emits (B.parts, a variant T__vN included), not the plan's.  out: MARK_FILE goes there."""
+    if out is not None:
+        (Path(out) / MARK_FILE).unlink(missing_ok=True)      # never the mark of an earlier bind
     leaf = {B.parts[B.cpart[i]]["type"] for i, c in enumerate(B.F.cells) if c.module.startswith(prefix) and B.cpart.get(i) in B.parts}
     if not leaf:
         return [], []                                     # another die
     f = Path(B.base) / RECORD_REL
-    if not f.is_file():
-        return findings({KEY: f"no pair record {RECORD_REL} in {B.base}"}, leaf, emitted, files, trial)
-    return findings(json.loads(f.read_text()), leaf, emitted, files, trial)
+    text = f.read_text() if f.is_file() else None
+    rec = {KEY: f"no pair record {RECORD_REL} in {B.base}"} if text is None else json.loads(text)
+    marks = {}
+    res = findings(rec, leaf, emitted, files, trial, marks)
+    if out is not None and marks:
+        (Path(out) / MARK_FILE).write_text(json.dumps(dict(schema="opentallas.pair_programme_open.v1", trial=bool(trial), types=marks, record=RECORD_REL,
+                                                           record_sha256=text and hashlib.sha256(text.encode()).hexdigest()), indent=1) + "\n")
+    return res
+
+
+def kit_mark(out, t, text):
+    """kit-rtl: the mark of type t (text = its bound RTL, whatever file it sits in) from its bind OUT -> dict for kit_rtl.json, {} for a type without the link leaf.  ValueError: the type holds the
+    leaf and OUT has no mark for it, or the RTL of the kit is not built with the TXDP the mark names."""
+    got = leaf_txdp(text)
+    if not got:
+        return {}
+    try:
+        m = json.loads((Path(out) / MARK_FILE).read_text())["types"][t]
+        ok = m["state"] in ("open", "final") and (m["state"] == "final" or m["mark"] == MARK)
+    except (OSError, ValueError, KeyError, TypeError) as exc:
+        raise ValueError(f"{t} holds the KV link leaf and its bind has no valid {MARK_FILE} mark for it ({type(exc).__name__}: {exc}); bind it again") from exc
+    if not ok or m.get("txdp_built") != [v for _i, v in got]:
+        raise ValueError(f"{t}: {MARK_FILE} of the bind does not fit the kit's RTL: {m}, kit TXDP {[v for _i, v in got]}")
+    return {t: m}
+
+
+def close(mark, image, image_sha):
+    """the stop before a signature: every leaf type of the mark against the FINAL common image -> receipt.  ValueError = the kit does not count"""
+    raw = Path(image).read_bytes()
+    if hashlib.sha256(raw).hexdigest() != image_sha:
+        raise ValueError(f"image {image} is not the named one (sha256 {hashlib.sha256(raw).hexdigest()})")
+    if (Path(image).parent / "NOT_A_PROOF.txt").exists() or (Path(image).parent.parent / "NOT_A_PROOF.txt").exists():
+        raise ValueError(f"image {image} is marked NOT_A_PROOF: a trial image closes nothing")
+    vals = re.findall(r"\bD2D_TXDP_K\s*=\s*([^;]+);", _COMMENT.sub(" ", raw.decode(errors="replace")))
+    want = sv_int(vals[0]) if len(vals) == 1 else None
+    if want is None:
+        raise ValueError(f"image {image}: D2D_TXDP_K not found exactly once as a number")
+    doc = json.loads(Path(mark).read_text())
+    types = doc.get("types") or doc.get("pair_programme")
+    if not types:
+        raise ValueError(f"{mark} carries no pair-programme mark")
+    for t, m in types.items():
+        if not m.get("txdp_built") or any(v != want for v in m["txdp_built"]):
+            raise ValueError(f"{t} is built with TXDP {m.get('txdp_built')}, the final image has {want:#x}: another netlist, this kit does not count")
+    return dict(schema="opentallas.pair_programme_closed.v1", verdict="PASS", types=sorted(types), txdp=want, image=str(image), image_sha256=image_sha,
+                mark=str(mark), mark_sha256=hashlib.sha256(Path(mark).read_bytes()).hexdigest(),
+                still_owed=["full-layout DRC with the final ROM vias", "readback of the ROM via map against the final image"])
 
 
 def main(argv=None):
     a = list(sys.argv[1:] if argv is None else argv)
+    if a and a[0] == "close":
+        try:
+            _c, mark, image, sha, receipt = a
+            Path(receipt).unlink(missing_ok=True)
+            Path(receipt).write_text(json.dumps(close(mark, image, sha), indent=1) + "\n")
+        except (ValueError, OSError) as exc:
+            print(f"PAIR_PROGRAMME_CLOSE FAIL {exc}")
+            return 1
+        print(f"PAIR_PROGRAMME_CLOSE PASS {receipt}")
+        return 0
     out = Path(a[0])
     fl = [x.strip() for x in (out / "bind.f").read_text().splitlines() if x.strip() and x.strip()[0] not in "+-/#" or x.startswith("/")]
     use = programme_uses(fl)
