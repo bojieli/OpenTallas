@@ -1,37 +1,19 @@
 {
- "from_reference": "/srv/opentallas-scratch2/claude/DIE-KV/rereceipt_1226/../n30_rel_w7d/split_lane_reference_n30hb_edc82586ccd7.json",
+ "from_reference": "both/split_lane_reference_n30hb_edc82586ccd7.json",
  "payload_sha256": "a736b65ea00d894f3cb9992eb42d60ebceaec36f9b53e04ce5ecc6f0d5a7ab1f",
  "unchanged": 0,
- "rewritten": 2,
+ "rewritten": 1,
  "modules": {
-  "qkd_d2d_cal_seq_pin_bc4": {
-   "file": "physical/die_plan/qwen_kvsys/dcal_rom/bind/position2144b19/qkd_d2d_cal_seq_bc4_rom64.sv",
-   "old_sha256": "34dcdc148a3471eae2a7732b0407b0c8a614b3180d72e3c6a04a09e29d2155e8",
-   "new_sha256": "f3a46c14794bf975e0617e2738cce44707d8b1b84038edff7bf5bc682dd435d4",
+  "qkd_host_root_admission_obsx_bo1_c45": {
+   "file": "physical/die_plan/qwen_kvsys/bind/kv_host_wi/parent.sv",
+   "old_sha256": "69d98ce9b10a73c4b30729622c0c57c67efcf5968e4be1548e42f4869d2c0170",
+   "new_sha256": "99eea0a6876fb875543cbe187e5a4b7f25318324aa170228558ce5ad934599b0",
    "proof": "interface-identical",
    "define_sets": [
-    []
-   ]
-  },
-  "qkd_d2d_static_sfm": {
-   "file": "rtl/qwen_sys/d2d_static_20261015/ot_qwen_d2d_sfm.sv",
-   "old_sha256": "5b29156fa01d0412f20dfddf9aa2a128a976d574372c69cbada5c9ebe9a2cbb4",
-   "new_sha256": "99a6e407e982c8e19586e25b893c277b7b200aa34a613f729ab763957b13d80b",
-   "proof": "interface-identical",
-   "define_sets": [
-    []
-   ],
-   "parameter_changes": [
-    {
-     "ABORT_STAGES": [
-      null,
-      "00000000000000000000000000000010"
-     ],
-     "RST_STAGES": [
-      null,
-      "00000000000000000000000000000011"
-     ]
-    }
+    [],
+    [
+     "OT_KV_PEER_DIEID"
+    ]
    ]
   }
  }
