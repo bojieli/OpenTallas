@@ -34,3 +34,5 @@ c8011c1e7b50302c8530247ad35ce8ad735a26084532506d90b3012b85a00641	S81/ot_s81sl_le
 f4d18c64c5fbc1bf1f9ba62aa24b46996c61ee5da3a217e739b6a1cce96dbfa1	S81/ot_s81sl_leaf__t60	base of a running repair, keep until the packet of t60 has passed	-
 308142268c92553f4eca5b86b8f5e2e495f65f0bfe4382babdb0e226e11a270f	S81/dsdv_gunit_l0	new database with repaired clock pin (S81-LINT 12-25), keep until COORD and the user have decided	-
 628968b5b503a51b3ce139bc3d5edb1c7ff591c0ea9b82db517e59dd2d87254e	QC/slw_fe_v1__clfe325744__cl08d14f0d	exchange packet (QC-SIGN-A 12-25), copies epyc13 QC-SIGN-A/rt13 and intel3 HEAD-DRC-FIX/slw_fe_v1_cl08d14f0d_2a0b_r237777, keep until COORD and the user have decided	-
+27ecd5ba0173f4e4e58f2ad719f043875fb19de0ef729f50ff6a8739f5e79ded	KV/kv3_bb_pc_WS_4__3	new bridge route KV-BRIDGE-PC 12-25, not signed; epyc14 y1_pc_WS_4__3; old 4b1b05718f1b stays	-
+890109c59b0cd25518958e11342dc24a3ffa91e633e950eea0ceff027ad1fb04	KV/kv3_bb_pc_EN_0__1	new bridge route KV-BRIDGE-PC 12-25, not signed; epyc9 y1_pc_EN_0__1; old def95ce7e9cf stays	-
