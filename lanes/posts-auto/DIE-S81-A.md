@@ -1,0 +1,1 @@
+- 2026-12-26 03:44 PST DONE [DIE-S81-A] ot-run oth-ubuntu-2537918-1798284857 on renewed-glider: rc=0 after 641 s, ended 11:44:53, log /srv/opentallas-scratch2/claude/S81-DIE-KIT/psum/ot.out, cmd: --hosts epyc9 --dir /srv/opentallas-scratch2/claude/S81-DIE-KIT/psum --mem 45 --threads 2 -- bash run.sh
