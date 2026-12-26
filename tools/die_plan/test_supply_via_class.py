@@ -1,5 +1,5 @@
 """The supply via ruling (OWNER 2026-12-25): only VDD/VSS vias of the generated standard grid are deck-only; every other narrower cut blocks."""
-import copy, importlib.util
+import copy, importlib.util, json, subprocess
 from pathlib import Path
 
 import pytest
@@ -32,7 +32,7 @@ def test_a_single_technology_via_is_not_an_array():
 
 
 CUT = [17, -12, 41, 12]
-OWN = dict(net="VDD", sig="POWER", special=True, shape="STRIPE", array=True, id=1)
+OWN = dict(net="VDD", sig="POWER", special=True, shape="STRIPE", array=True, regenerated=True, id=1)
 UP = [dict(box=[-60, -400, 60, 400], net="VDD", sig="POWER", kind="strap", id=2), dict(box=[-60, -23, 60, 23], net="VDD", sig="POWER", kind="via", id=1)]
 DOWN = [dict(box=[-52, -12, 52, 12], net="VDD", sig="POWER", kind="via", id=1), dict(box=[-46, -12, 46, 12], net="VDD", sig="POWER", kind="via", id=3)]
 
@@ -47,7 +47,7 @@ def test_the_grid_via_is_covered():
 
 # every condition of the ruling, broken alone, must block
 @pytest.mark.parametrize("own", [dict(net="rst_n", sig="SIGNAL", special=False), dict(sig="SIGNAL"), dict(sig="CLOCK"), dict(special=False), dict(array=False),
-                                 dict(shape="ROUTE"), dict(shape="NONE"), dict(shape="FOLLOWPIN")])
+                                 dict(shape="ROUTE"), dict(shape="NONE"), dict(shape="FOLLOWPIN"), dict(regenerated=False)])
 def test_a_signal_via_or_a_hand_made_supply_via_blocks(own):
     assert J(own=own) == "BLOCKS"
 
@@ -126,3 +126,51 @@ def test_a_run_that_cannot_read_the_database_is_not_a_pass(monkeypatch, tmp_path
     monkeypatch.setattr(S, "classify", lambda *a, **k: (_ for _ in ()).throw(RuntimeError("no database")))
     assert S.main(["--odb", str(tmp_path / "x.odb"), "--out", str(tmp_path / "o.json")]) == 2
     assert "NO-VERDICT" in capsys.readouterr().out
+
+
+def test_wide_metal_over_a_part_of_the_cut_is_seen():
+    own = dict(net="a", sig="SIGNAL", special=False, shape="ROUTE", array=False)
+    wire = dict(box=[-12, -300, 12, 300], net="a", sig="SIGNAL", kind="wire", id=5)
+    for y in ((0, 300), (-300, 0), (-4, 4)):
+        assert J(own=own, up=[wire, dict(wire, box=[-60, y[0], 60, y[1]])], down=[], cut=[-12, -12, 12, 12]) == "BLOCKS"
+    assert J(own=own, up=[wire, dict(wire, box=[-60, 40, 60, 300])], down=[], cut=[-12, -12, 12, 12]) == "LEGAL"       # past the cut
+
+
+def test_the_regenerated_via_list_is_read_whole_or_not_at_all():
+    assert S.grid_vias("VDD VIA45_1_2_58_58 1000 500\nVSS VIA45 {7 8}\n") == {("VDD", "VIA45_1_2_58_58", 1000, 500), ("VSS", "VIA45", 7, 8)}
+    with pytest.raises(ValueError):
+        S.grid_vias("VDD VIA45_1_2_58_58 1000\n")
+
+
+@pytest.mark.parametrize("left,rc,ok", [(0, 0, True), (3, 0, False), (0, 1, False)])
+def test_a_grid_that_was_not_really_made_again_is_no_verdict(monkeypatch, tmp_path, left, rc, ok):
+    odb, out, rec = tmp_path / "x.odb", tmp_path / "o.json", tmp_path / "pdn.tcl"
+    odb.write_bytes(b"db")
+    rec.write_text("pdn")
+
+    def run(cmd, **k):
+        if "-python" in cmd:
+            assert "SVC_GRID=/o/o.regen.vias" in cmd
+            out.with_suffix(".rows.json").write_text(json.dumps(dict(block="b", dbu=1000, arrays={}, rows=[ROW("COVERED", [0, 0, 24, 24])])))
+            return subprocess.CompletedProcess(cmd, 0, "", "")
+        out.with_suffix(".regen.vias").write_text("VDD VIA45_1_2_58_58 1 1\n")
+        return subprocess.CompletedProcess(cmd, rc, "SVC_BEFORE 5\nSVC_EMPTY %d\nSVC_AFTER 5\n" % left, "")
+    monkeypatch.setattr(S.subprocess, "run", run)
+    assert S.main(["--odb", str(odb), "--out", str(out), "--grid-recipe", str(rec)]) == (0 if ok else 2)
+    assert out.exists() == ok
+
+
+@pytest.mark.parametrize("x,code", [(1.0, 0), (5.0, 1), (20.0, 1)])
+def test_a_marker_the_cuts_do_not_explain_blocks_the_result(monkeypatch, tmp_path, x, code):
+    """classify() with a stand-in for the container: every cut is covered, only the marker's place differs"""
+    odb, out = tmp_path / "x.odb", tmp_path / "o.json"
+    odb.write_bytes(b"db")
+
+    def run(cmd, **k):
+        out.with_suffix(".rows.json").write_text(json.dumps(dict(block="b", dbu=1000, arrays={}, rows=[ROW("COVERED", [1000, 1000, 1024, 1024]), ROW("LEGAL", [5000, 1000, 5024, 1024])])))
+        return subprocess.CompletedProcess(cmd, 0, "", "")
+    monkeypatch.setattr(S.subprocess, "run", run)
+    m = tmp_path / "m.jsonl"
+    m.write_text(json.dumps(dict(category="V4.M5.AUX.2", bbox=[x, 1.0, x + .024, 1.024])) + "\n")
+    assert S.main(["--odb", str(odb), "--out", str(out), "--markers", str(m)]) == code
+    assert json.loads(out.read_text())["verdict"] == ("BLOCKS" if code else "COVERED")

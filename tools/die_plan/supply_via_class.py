@@ -4,7 +4,7 @@
 OWNER 2026-12-25 (about 19:00 PST, relayed by COORD): VDD/VSS vias of the GENERATED standard supply grid count as deck-only for V4.M5.AUX.2 and
 V2.M3.AUX.2 ("V(x) must be exactly as wide as the wire above it", ASAP7 manual 3.13 / 3.15).  A signal via on a pin that is too wide keeps blocking.
 
-  supply_via_class.py --odb 6_final.odb --out class.json [--markers new_markers.jsonl | --lyrdb core.lyrdb]
+  supply_via_class.py --odb 6_final.odb --out class.json --grid-recipe pdn.tcl [--markers new_markers.jsonl | --lyrdb core.lyrdb]
 
 Every V2 / V4 / V5 cut of the database is compared with the merged metal above it, so the answer does not depend on how the deck counts (it reports a
 marker inside a via definition once, however often the definition is used).  A narrower cut is COVERED only when ALL of this holds:
@@ -12,8 +12,10 @@ marker inside a via definition once, however often the definition is used).  A n
   2. the cut belongs to a via of a special net of type POWER or GROUND, drawn as grid (shape type STRIPE);
   3. the via definition is a generated array: block via VIA<a><b>_<rows>_<cols>_<pitch>_<pitch> whose cuts are exactly that array of the technology
      via's own cut (a hand-drawn definition, a plain technology via and any other shape are not);
-  4. all metal at the cut, above and below, is of the same net (one other net, or a macro / block pin of another net, blocks);
-  5. the connection is closed: the cut lies inside both metals, a strap of the net runs over a V4, the next via of the
+  4. the generator puts it there: the grid is removed and made again from --grid-recipe, and the new grid has the same via at the same point on the
+     same net.  Without a recipe nothing is covered;
+  5. all metal at the cut, above and below, is of the same net (one other net, or a macro / block pin of another net, blocks);
+  6. the connection is closed: the cut lies inside both metals, a strap of the net runs over a V4, the next via of the
      stack stands on a V2, and another via or wire of the net meets it below.
 Everything else that is narrower BLOCKS, with the first reason that failed.
 V5.M6.AUX.2: the deck tests vertical edges on a horizontal layer and so reports a V5 that fills its M6 wire exactly.  Here V5 is judged by geometry:
@@ -58,18 +60,58 @@ def generated_array(via, tech):
 
 
 def span(cut, metal, vertical):
-    """extent, across the wire, of the merged metal that holds the cut; metal = boxes that cover the cut along the wire"""
+    """widest extent, across the wire, of the merged metal at the cut.  The cut is taken slice by slice along the wire, so metal over a part of it counts"""
     lo, hi = (0, 2) if vertical else (1, 3)
     a, b = (1, 3) if vertical else (0, 2)
-    seg = sorted((m[lo], m[hi]) for m in metal if m[a] <= cut[a] and m[b] >= cut[b])
-    x0, x1 = cut[lo], cut[hi]
-    grew = True
-    while grew:
-        grew = False
-        for s, e in seg:
-            if s <= x1 and e >= x0 and (s < x0 or e > x1):
-                x0, x1, grew = min(x0, s), max(x1, e), True
-    return x0, x1
+    metal = [m for m in metal if m[0] <= cut[2] and m[2] >= cut[0] and m[1] <= cut[3] and m[3] >= cut[1]]
+    edge = sorted({cut[a], cut[b]} | {v for m in metal for v in (m[a], m[b]) if cut[a] < v < cut[b]})
+    best = (cut[lo], cut[hi])
+    for u, v in zip(edge, edge[1:]):
+        x0, x1 = cut[lo], cut[hi]
+        seg = [(m[lo], m[hi]) for m in metal if m[a] <= u and m[b] >= v]
+        grew = True
+        while grew:
+            grew = False
+            for p, q in seg:
+                if p <= x1 and q >= x0 and (p < x0 or q > x1):
+                    x0, x1, grew = min(x0, p), max(x1, q), True
+        best = (min(best[0], x0), max(best[1], x1))
+    return best
+
+
+REGEN = """# the supply grid of the database is removed and made again from the recipe; the via list of the new grid is the proof of position
+read_db $::env(SVC_ODB)
+set b [ord::get_db_block]
+proc ot_vias {b} {
+  set l {}
+  foreach n [$b getNets] { foreach w [$n getSWires] { foreach z [$w getWires] { if {[$z isVia]} {
+    set v [$z getTechVia]
+    if {$v == "NULL"} { set v [$z getBlockVia] }
+    lappend l "[$n getName] [$v getName] [$z getViaXY]" } } } }
+  return $l
+}
+puts "SVC_BEFORE [llength [ot_vias $b]]"
+pdngen -ripup
+puts "SVC_EMPTY [llength [ot_vias $b]]"
+source $::env(SVC_RECIPE)
+pdngen
+set l [ot_vias $b]
+puts "SVC_AFTER [llength $l]"
+set f [open $::env(SVC_GRID) w]
+foreach q $l { puts $f $q }
+close $f
+"""
+
+
+def grid_vias(text):
+    """the via list of the regenerated grid -> {(net, via definition, x, y)}"""
+    out = set()
+    for line in text.splitlines():
+        f = line.replace("{", " ").replace("}", " ").split()
+        if len(f) != 4:
+            raise ValueError("unreadable line in the regenerated grid: %r" % line[:80])
+        out.add((f[0], f[1], int(f[2]), int(f[3])))
+    return out
 
 
 def inside(cut, m):
@@ -77,7 +119,7 @@ def inside(cut, m):
 
 
 def judge(cut, layer, own, up, down):
-    """cut = [x0,y0,x1,y1]; own = dict(net, sig, special, shape, array, id); up / down = [dict(box, net, sig, kind, id)] touching the cut.
+    """cut = [x0,y0,x1,y1]; own = dict(net, sig, special, shape, array, regenerated, id); up / down = [dict(box, net, sig, kind, id)] touching the cut.
     -> (class, reason): LEGAL (as wide as the wire), COVERED, BLOCKS"""
     vert = VERTICAL[METALS[layer][1]]
     lo, hi = (0, 2) if vert else (1, 3)
@@ -96,6 +138,8 @@ def judge(cut, layer, own, up, down):
         return "BLOCKS", "metal of another net at the cut (%s)" % other[0]
     if own["shape"] != "STRIPE" or not own["array"]:
         return "BLOCKS", "not the generated grid array (hand-made or single supply via), " + text
+    if not own["regenerated"]:
+        return "BLOCKS", "the regenerated grid has no such via here (placed by hand, or no recipe given), " + text
     if not any(inside(cut, s["box"]) for s in down):
         return "BLOCKS", "the cut is not inside the metal below it"
     if layer == "V4" and not any(s["kind"] == "strap" and inside(cut, s["box"]) for s in up):
@@ -148,12 +192,15 @@ def split_markers(markers, rows, dbu):
 
 def dump():                                                   # inside openroad -python
     import odb
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    from merged_landing_check import wire_patches
     db = odb.dbDatabase.create()
     odb.read_db(db, os.environ["SVC_ODB"])
     b, tech = db.getChip().getBlock(), db.getTech()
     boxes = lambda v: [[q.getTechLayer().getName(), q.xMin(), q.yMin(), q.xMax(), q.yMax()] for q in v.getBoxes()]
     tv = {v.getName(): boxes(v) for v in tech.getVias()}
     arr = {v.getName(): generated_array(dict(name=v.getName(), block=True, boxes=boxes(v)), tv) for v in b.getVias()}
+    grid = grid_vias(Path(os.environ["SVC_GRID"]).read_text()) if os.environ.get("SVC_GRID") else set()
     memo, G, cuts = {}, collections.defaultdict(list), []
     need = {m for p in METALS.values() for m in p}
     step, n_id = 2000, [0]
@@ -169,7 +216,7 @@ def dump():                                                   # inside openroad 
         k = (v.getName(), block)
         if k not in memo:
             memo[k] = boxes(v)
-        own = dict(net=net, sig=sig, special=special, shape=shape, array=block and arr.get(v.getName(), False), id=n_id[0], via=v.getName())
+        own = dict(net=net, sig=sig, special=special, shape=shape, array=block and arr.get(v.getName(), False), id=n_id[0], via=v.getName(), at=(x, y))
         for l, a, c, d, e in memo[k]:
             q = [x + a, y + c, x + d, y + e]
             if l in RULE:
@@ -191,7 +238,7 @@ def dump():                                                   # inside openroad 
                     n_id[0] += 1
                     q = [z.xMin(), z.yMin(), z.xMax(), z.yMax()]
                     if l in RULE:                             # a cut drawn as a bare shape: never the generated grid
-                        cuts.append((l, q, dict(net=nm, sig=sg, special=True, shape=sh, array=False, id=n_id[0], via="drawn cut")))
+                        cuts.append((l, q, dict(net=nm, sig=sg, special=True, shape=sh, array=False, id=n_id[0], via="drawn cut", at=(0, 0))))
                     elif l in need:
                         put(l, q, nm, sg, "strap" if sh == "STRIPE" else "special wire", n_id[0])
         w = n.getWire()
@@ -208,6 +255,10 @@ def dump():                                                   # inside openroad 
                 elif h.getTechLayer().getName() in need:
                     n_id[0] += 1
                     put(h.getTechLayer().getName(), [h.xMin(), h.yMin(), h.xMax(), h.yMax()], nm, sg, "wire", n_id[0])
+        for l, x0, y0, x1, y1 in wire_patches(odb, w):        # the path iterator never returns the wire's RECT patches
+            if l.getName() in need:
+                n_id[0] += 1
+                put(l.getName(), [x0, y0, x1, y1], nm, sg, "wire", n_id[0])
     for i in b.getInsts():
         if not i.getMaster().isBlock():
             continue
@@ -227,6 +278,7 @@ def dump():                                                   # inside openroad 
         dn, up = METALS[layer]
         near = lambda l: list({id(s): s for i in range(q[0] // step, q[2] // step + 1) for j in range(q[1] // step, q[3] // step + 1) for s in G[(l, i, j)]
                                if s["box"][0] < q[2] and s["box"][2] > q[0] and s["box"][1] < q[3] and s["box"][3] > q[1]}.values())
+        own["regenerated"] = (own["net"], own["via"], own["at"][0], own["at"][1]) in grid
         cls, why = judge(q, layer, own, near(up), near(dn))
         rows.append((layer, cls, why, own["via"], own["sig"], q, own["net"]))
     return dict(block=b.getName(), dbu=b.getDbUnitsPerMicron(), rows=rows, arrays={k: v for k, v in arr.items() if v})
@@ -248,14 +300,27 @@ def read_lyrdb(path):
     return got
 
 
-def classify(odb, out, markers=None, mem_gb=20):
+def classify(odb, out, markers=None, mem_gb=20, recipe=None):
     """-> the class report of one database (also written to `out`); raises when the database cannot be read"""
     odb, out = Path(odb).resolve(), Path(out).resolve()
     raw = out.with_suffix(".rows.json")
     raw.unlink(missing_ok=True)
-    cmd = ["docker", "run", "--rm", "--network", "none", "--memory", "%dg" % mem_gb, "--user", "%d:%d" % (os.getuid(), os.getgid()), "-e", "HOME=/tmp",
-           "-v", "%s:/db:ro" % odb.parent, "-v", "%s:/o" % out.parent, "-v", "%s:/tool:ro" % Path(__file__).resolve().parent,
-           "-e", "SVC_ODB=/db/%s" % odb.name, "-e", "SVC_ROWS=/o/%s" % raw.name, IMAGE, OPENROAD, "-python", "-no_init", "-exit", "/tool/supply_via_class.py"]
+    base = ["docker", "run", "--rm", "--network", "none", "--memory", "%dg" % mem_gb, "--user", "%d:%d" % (os.getuid(), os.getgid()), "-e", "HOME=/tmp",
+            "-v", "%s:/db:ro" % odb.parent, "-v", "%s:/o" % out.parent, "-v", "%s:/tool:ro" % Path(__file__).resolve().parent, "-e", "SVC_ODB=/db/%s" % odb.name]
+    regen, env = None, []
+    if recipe:
+        recipe = Path(recipe).resolve()
+        tcl, vias = out.with_suffix(".regen.tcl"), out.with_suffix(".regen.vias")
+        tcl.write_text(REGEN)
+        vias.unlink(missing_ok=True)
+        r = subprocess.run(base + ["-v", "%s:/recipe:ro" % recipe.parent, "-e", "SVC_RECIPE=/recipe/%s" % recipe.name, "-e", "SVC_GRID=/o/%s" % vias.name,
+                                   IMAGE, OPENROAD, "-no_init", "-exit", "/o/%s" % tcl.name], capture_output=True, text=True)
+        n = dict(re.findall(r"^SVC_(BEFORE|EMPTY|AFTER) (\d+)$", r.stdout, re.M))
+        if r.returncode or not vias.is_file() or n.get("EMPTY") != "0" or len(n) != 3:
+            raise RuntimeError("the supply grid was not made again (%s): rc %d: %s" % (n, r.returncode, (r.stdout + r.stderr)[-1200:]))
+        regen = dict(recipe_sha256=hashlib.sha256(recipe.read_bytes()).hexdigest(), vias_before=int(n["BEFORE"]), vias_removed_left=0, vias_after=int(n["AFTER"]))
+        env = ["-e", "SVC_GRID=/o/%s" % vias.name]
+    cmd = base + env + ["-e", "SVC_ROWS=/o/%s" % raw.name, IMAGE, OPENROAD, "-python", "-no_init", "-exit", "/tool/supply_via_class.py"]
     r = subprocess.run(cmd, capture_output=True, text=True)
     if r.returncode or not raw.is_file():
         raise RuntimeError("supply via dump failed: rc %d: %s" % (r.returncode, (r.stdout + r.stderr)[-1200:]))
@@ -266,9 +331,11 @@ def classify(odb, out, markers=None, mem_gb=20):
         for part in iter(lambda: fh.read(1 << 22), b""):
             h.update(part)
     rep = dict(schema=SCHEMA, block=d["block"], db_sha256=h.hexdigest(), tool_sha256=hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),
-               generated_arrays=sorted(d["arrays"]), **summarize(d["rows"]))
+               generated_arrays=sorted(d["arrays"]), regenerated=regen, **summarize(d["rows"]))
     if markers is not None:
         rep["markers"] = split_markers(markers, d["rows"], d["dbu"])
+        if rep["verdict"] == "COVERED" and any(m["blocks"] for m in rep["markers"].values()):
+            rep["verdict"] = "BLOCKS"                        # a marker this database's own cuts do not explain
     out.write_text(json.dumps(rep, indent=1))
     return rep
 
@@ -277,6 +344,7 @@ def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--odb", required=True)
     ap.add_argument("--out", required=True)
+    ap.add_argument("--grid-recipe", help="pdn.tcl that makes this block's supply grid; without it no via is covered")
     g = ap.add_mutually_exclusive_group()
     g.add_argument("--markers", help="new_markers.jsonl of a merged DRC run of this database")
     g.add_argument("--lyrdb", help="deck report of this database")
@@ -284,7 +352,7 @@ def main(argv=None):
     a = ap.parse_args(argv)
     try:
         marks = [json.loads(x) for x in open(a.markers) if x.strip()] if a.markers else read_lyrdb(a.lyrdb) if a.lyrdb else None
-        rep = classify(a.odb, a.out, marks, a.mem_gb)
+        rep = classify(a.odb, a.out, marks, a.mem_gb, a.grid_recipe)
     except Exception as e:  # noqa: BLE001 - no verdict is never a pass
         print("SUPPLY_VIA NO-VERDICT %s: %s" % (type(e).__name__, str(e)[:1300]))
         return 2
