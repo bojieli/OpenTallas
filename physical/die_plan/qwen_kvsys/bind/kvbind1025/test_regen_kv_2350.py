@@ -48,6 +48,11 @@ def _ctx(seam=(90, 90, 88, 88, 88, 77, 77), out=86, back=67, emb=(83, 62)):
     return NS(F=NS(cells=cells), sinks=sinks, bitcyc=bitcyc)
 
 
+def record_ctx(r):
+    """a bind whose landed lanes are the ones the record names"""
+    return _ctx(seam=tuple(int(x) for x in r["XDIE_SEAM_K"].split(",")), out=r["HOST_REC_RT"] - 67, back=67, emb=(r["EMB_RT"] - 62, 62))
+
+
 def _with_record(monkeypatch, **kw):
     r = json.loads(H.PAIR.read_text())
     r.update(kw)
@@ -67,8 +72,11 @@ def test_bind_law_matches_regen_constants():
 
 
 def test_committed_record_is_the_bind_of_record_image():
-    params, rec = H.txdp(_ctx())
-    assert params == {"top.sys_c.d2d_kv": {"TXDP": "32'h03949da9"}}
+    r = json.loads(H.PAIR.read_text())
+    params, rec = H.txdp(record_ctx(r))
+    assert params == {"top.sys_c.d2d_kv": {"TXDP": r["sv_literal"]}}
+    with pytest.raises(ValueError, match="stale for this bind"):          # and of no other one
+        H.txdp(_ctx())
 
 
 def test_stale_k0_record_fails_closed(monkeypatch):     # KV-024 mutant: bind5 record (SK_TXP 78) on the SK_TXP 77 bind
