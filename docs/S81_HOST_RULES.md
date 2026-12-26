@@ -97,7 +97,7 @@ Planned use: the host checks once per answer. After the last RESULT it sends eac
 
 ## 5. What else a load needs
 
-- **[HOST]** The first host word leaves 9,000 clocks or later after the last die's release from reset, and behind the last START by at least 2,900. This is part of reset rule version 14, whose confirmation is still open.
+- **[HOST]** The first host word leaves 9,000 clocks or later after the last die's release from reset, and behind the last START by at least 2,900. This is part of reset rule version 14; 7,000 clocks between the two resets were confirmed on 26 Dec (#1653). The silence simulations behind it are RTL; stations and streets were only read.
 - **[HOST]** Every identity set states a RETURN date in the past, and sample and send date differ. RETURN frames leave through the same merge as ring words (refused by `host_ring_quiet.py`, #1580).
 - **[HOST]** A new identity set without a reset is accepted only when the die's counter has passed the PREV date of the old set + 3 and no job runs. Before that it is refused with a fault. Put the PREV date close behind the START date. Simulated on the loader chain of three dies with the "no job" input fixed.
 - **[HOST]** Row and template numbers stay below 128, the length at most 128. `seqhost` keeps 7 bits: row 128 overwrites row 0, wrong commands, no fault (simulated by SVC-RTL's helper).
@@ -113,7 +113,6 @@ Known gaps of the first system are listed on the evidence hub in `coord/lanes/KN
 | Rebuild of `seqhost` with host words from the ring | waits for #1754 |
 | What the host does if a token has more than 64 rows on a channel, beyond reporting an error | not assigned |
 | Row counter per channel for T30 that raises the fault before the softmax starts | SVC-RTL |
-| Confirmation of 7,000 / 8,000 / 9,000 clocks after reset | S81-RTL-MAIN, 26 Dec 14:00 PST |
 | Checksum of the templates in `seqhost` for T30 | SVC-RTL |
 
 Records on the evidence hub, folder `S81-RTL-MAIN`: `s81-host-order-1226.tgz` (sha256 ba40e42c4506...), `s81-second-programme-1226.tgz` (89926e51423f...), `s81-return-after-token-1226.tgz` (2709799450eb...), `s81-host-spacing-1226.tgz` (08fe8f68ee3d...).
