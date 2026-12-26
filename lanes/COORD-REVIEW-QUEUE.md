@@ -89782,3 +89782,13 @@ intel3: ok
 - 2026-12-26 05:03 PST FLEET load table: 2026-12-26T13:03:03Z | intel2 33.41/112 475GB MemAvailable, disk 96% used | epyc7 111.00/96 204GB MemAvailable, disk 98% used | epyc8 63.53/96 507GB MemAvailable, disk 99% used | epyc9 135.97/96 216GB MemAvailable, disk 97% used | epyc10 91.39/96 260GB MemAvailable, disk 97% used | epyc13 101.11/96 446GB MemAvailable, disk 96% used | epyc14 36.65/96 472GB MemAvailable, disk 99% used | intel3 55.63/112 537GB MemAvailable, disk 96% used
 - 2026-12-26 05:03 PST DIED [hub-coord] ot-run oth-ubuntu-3175043-1798285413 on tolerant-swine: rc=5 after 4783 s, ended 05:03:12, log /srv/opentallas-scratch2/claude/hub-coord/lanes/evidence/OPEN-BOARD/S81-COL-1225/run/one_pv5752c4ff.log, cmd: --mem 65 --threads 16 --disk 2 --dir /srv/opentallas-scratch2/claude/S81-COL-WAVE/ck_job --hosts epyc9 -- env OT_STAGE=2 OT_HEAVY_STAGE=2 OT | class=TOOL-TRACEBACK cause=ONE 13:03:03 pv5752c4ff STOP route rc 1 [ERROR DRT-1231] Pin u_bound.u_u_r0_u_y_xb_2_bs3_0.o\[52\]$_DFF_PN0_/R
 - 2026-12-26 05:03 PST DIED [KV-PC-LDPR] ot-run oth-ubuntu-3029192-1798287218 on civil-redfish: rc=1 after 3008 s, ended 13:03:42, log /srv/opentallas-scratch2/claude/KV-PC-LDPR/kit14/pcc_h.route.log, cmd: --mem 26 --threads 8 --hosts epyc10 --dir /srv/opentallas-scratch2/claude/KV-PC-LDPR/kit14 -- bash /srv/opentallas-scratch2/claude/KV-PC-LDP | class=DESIGN-FAIL cause=OT-RUN-EVIDENCE ./pcc_h.route.log: - hold_ff: FAIL WNS -8.04 ps < 0 | evidence=./pcc_h.route.log: SIGNOFF WARN route: edited after route, DRC not re-measured (route DRC record not bound to the final database (post-route hook post_drt_bays_chain.tcl may have edited the database the log hash names and no pre-hook database was saved; route checkpoint(s) 5_2_route.odb, 5_route.odb
+- 2026-12-26 05:03 PST FLEET HOSTS TABLE 2026-12-26 05:03 PST (thread cap = the per-host cap ot-fairshare enforces, shown in FAIRSHARE-STATUS; load vs hw threads):
+  host | MemAvail GB / total | scratch2 free GB | load1 / hw threads | job threads / fairshare cap | alert
+  epyc7 | 200 / 1007 | 195 | 104.43 / 96 | ? / ? | -
+  epyc8 | 499 / 1007 | 75 | 63.54 / 96 | ? / ? | -
+  epyc9 | 213 / 1007 | 262 | 119.75 / 96 | ? / ? | -
+  epyc10 | 254 / 1007 | 263 | 91.99 / 96 | ? / ? | -
+  epyc13 | 455 / 1007 | 316 | 98.57 / 96 | ? / ? | -
+  epyc14 | 487 / 1007 | 103 | 35.36 / 96 | ? / ? | -
+  intel3 | 542 / 1007 | 145 | 55.23 / 112 | ? / ? | -
+  intel2 | 478 / 1007 | 148 | 31.95 / 112 | ? / ? | -
