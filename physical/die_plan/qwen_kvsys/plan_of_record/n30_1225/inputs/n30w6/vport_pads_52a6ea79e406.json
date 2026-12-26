@@ -1,0 +1,643 @@
+{
+"schema": "opentallas.die_plan.r8_extra.v1",
+"die": "qwen_kvsys",
+"source_bind": "/srv/opentallas-scratch2/claude/dkv95/bind5 (on top of /srv/opentallas-scratch2/claude/die-kv-15-1028/bind2)",
+"source_r8_sha256": "fb4cd101ef770d0c3cfb45856e86b15ea63ead7a2ef2d07c7c5e0e78dd4819a8",
+"note": "DIE-KV-13 vport W request pads: DQ <= 15 (kv_boot_v36 prep vport_dq_pads.json (kv_static_params.schedule, RL = 4 + W + O + DQ + RT)); RL unchanged | KV-PLAN-1 11-09: + bind5 residual {'vport_EN_3': 1, 'vport_ES_3': 1, 'vport_WN_3': 1} (boot generator on dkv95/bind5) | KV-D29 VPORT-EXTRA-REBIND 11-23 on physical/die_plan/qwen_kvsys/plan_of_record/r8_ev.json: 13 member(s) rebound",
+"members": [
+{
+"id": "vport_EN_0.pr_t[0:13]<-pvw_1__u_ctl.req_t@53",
+"sink": "vport_EN_0",
+"sink_part": "pv_N_3e",
+"src_part": "hub_C",
+"sink_port": "pr_t",
+"sink_bits": [
+[
+0,
+13
+]
+],
+"source": "pvw_1__u_ctl.req_t",
+"asbuilt": 53,
+"bound": 50,
+"pad": 23,
+"landed": 73,
+"lane": "L1953",
+"w_pad": 16
+},
+{
+"id": "vport_EN_0.pr_valid[0:0]<-pvw_1__u_ctl.req_valid@53",
+"sink": "vport_EN_0",
+"sink_part": "pv_N_3e",
+"src_part": "hub_C",
+"sink_port": "pr_valid",
+"sink_bits": [
+[
+0,
+0
+]
+],
+"source": "pvw_1__u_ctl.req_valid",
+"asbuilt": 53,
+"bound": 73,
+"pad": 16,
+"landed": 89,
+"lane": "L2694",
+"w_pad": 16
+},
+{
+"id": "vport_EN_1.pr_t[0:13]<-pvw_1__u_ctl.req_t@42",
+"sink": "vport_EN_1",
+"sink_part": "pv_N_5e",
+"src_part": "hub_C",
+"sink_port": "pr_t",
+"sink_bits": [
+[
+0,
+13
+]
+],
+"source": "pvw_1__u_ctl.req_t",
+"asbuilt": 42,
+"bound": 45,
+"pad": 57,
+"landed": 102,
+"lane": "L2769",
+"w_pad": 51
+},
+{
+"id": "vport_EN_1.pr_valid[0:0]<-pvw_1__u_ctl.req_valid@42",
+"sink": "vport_EN_1",
+"sink_part": "pv_N_5e",
+"src_part": "hub_C",
+"sink_port": "pr_valid",
+"sink_bits": [
+[
+0,
+0
+]
+],
+"source": "pvw_1__u_ctl.req_valid",
+"asbuilt": 42,
+"bound": 65,
+"pad": 51,
+"landed": 116,
+"lane": "L2770",
+"w_pad": 51
+},
+{
+"id": "vport_EN_3.pr_t[0:13]<-pvw_1__u_ctl.req_t@44",
+"sink": "vport_EN_3",
+"sink_part": "pv_N_7e",
+"src_part": "hub_C",
+"sink_port": "pr_t",
+"sink_bits": [
+[
+0,
+13
+]
+],
+"source": "pvw_1__u_ctl.req_t",
+"asbuilt": 44,
+"bound": 16,
+"pad": 87,
+"landed": 103,
+"lane": "L2650",
+"w_pad": 87
+},
+{
+"id": "vport_EN_3.pr_valid[0:0]<-pvw_1__u_ctl.req_valid@44",
+"sink": "vport_EN_3",
+"sink_part": "pv_N_7e",
+"src_part": "hub_C",
+"sink_port": "pr_valid",
+"sink_bits": [
+[
+0,
+0
+]
+],
+"source": "pvw_1__u_ctl.req_valid",
+"asbuilt": 44,
+"bound": 16,
+"pad": 87,
+"landed": 103,
+"lane": "L2651",
+"w_pad": 87
+},
+{
+"id": "vport_ES_0.pr_t[0:13]<-pvw_0__u_ctl.req_t@43",
+"sink": "vport_ES_0",
+"sink_part": "pv_S_3e",
+"src_part": "hub_C",
+"sink_port": "pr_t",
+"sink_bits": [
+[
+0,
+13
+]
+],
+"source": "pvw_0__u_ctl.req_t",
+"asbuilt": 43,
+"bound": 50,
+"pad": 27,
+"landed": 77,
+"lane": "L1841",
+"w_pad": 16
+},
+{
+"id": "vport_ES_0.pr_valid[0:0]<-pvw_0__u_ctl.req_valid@43",
+"sink": "vport_ES_0",
+"sink_part": "pv_S_3e",
+"src_part": "hub_C",
+"sink_port": "pr_valid",
+"sink_bits": [
+[
+0,
+0
+]
+],
+"source": "pvw_0__u_ctl.req_valid",
+"asbuilt": 43,
+"bound": 72,
+"pad": 16,
+"landed": 88,
+"lane": "L2430",
+"w_pad": 16
+},
+{
+"id": "vport_ES_1.pr_t[0:13]<-pvw_0__u_ctl.req_t@51",
+"sink": "vport_ES_1",
+"sink_part": "pv_S_5e",
+"src_part": "hub_C",
+"sink_port": "pr_t",
+"sink_bits": [
+[
+0,
+13
+]
+],
+"source": "pvw_0__u_ctl.req_t",
+"asbuilt": 51,
+"bound": 39,
+"pad": 57,
+"landed": 96,
+"lane": "L2742",
+"w_pad": 51
+},
+{
+"id": "vport_ES_1.pr_valid[0:0]<-pvw_0__u_ctl.req_valid@51",
+"sink": "vport_ES_1",
+"sink_part": "pv_S_5e",
+"src_part": "hub_C",
+"sink_port": "pr_valid",
+"sink_bits": [
+[
+0,
+0
+]
+],
+"source": "pvw_0__u_ctl.req_valid",
+"asbuilt": 51,
+"bound": 59,
+"pad": 51,
+"landed": 110,
+"lane": "L2743",
+"w_pad": 51
+},
+{
+"id": "vport_ES_3.pr_t[0:13]<-pvw_0__u_ctl.req_t@59",
+"sink": "vport_ES_3",
+"sink_part": "pv_S_7e",
+"src_part": "hub_C",
+"sink_port": "pr_t",
+"sink_bits": [
+[
+0,
+13
+]
+],
+"source": "pvw_0__u_ctl.req_t",
+"asbuilt": 59,
+"bound": 16,
+"pad": 88,
+"landed": 104,
+"lane": "L2816",
+"w_pad": 88
+},
+{
+"id": "vport_ES_3.pr_valid[0:0]<-pvw_0__u_ctl.req_valid@59",
+"sink": "vport_ES_3",
+"sink_part": "pv_S_7e",
+"src_part": "hub_C",
+"sink_port": "pr_valid",
+"sink_bits": [
+[
+0,
+0
+]
+],
+"source": "pvw_0__u_ctl.req_valid",
+"asbuilt": 59,
+"bound": 16,
+"pad": 88,
+"landed": 104,
+"lane": "L2817",
+"w_pad": 88
+},
+{
+"id": "vport_WN_0.pr_t[0:13]<-pvw_1__u_ctl.req_t@58",
+"sink": "vport_WN_0",
+"sink_part": "pv_N_3",
+"src_part": "hub_C",
+"sink_port": "pr_t",
+"sink_bits": [
+[
+0,
+13
+]
+],
+"source": "pvw_1__u_ctl.req_t",
+"asbuilt": 58,
+"bound": 57,
+"pad": 21,
+"landed": 78,
+"lane": "L2693",
+"w_pad": 16
+},
+{
+"id": "vport_WN_0.pr_valid[0:0]<-pvw_1__u_ctl.req_valid@58",
+"sink": "vport_WN_0",
+"sink_part": "pv_N_3",
+"src_part": "hub_C",
+"sink_port": "pr_valid",
+"sink_bits": [
+[
+0,
+0
+]
+],
+"source": "pvw_1__u_ctl.req_valid",
+"asbuilt": 58,
+"bound": 66,
+"pad": 18,
+"landed": 84,
+"lane": "L1957",
+"w_pad": 16
+},
+{
+"id": "vport_WN_1.pr_t[0:13]<-pvw_1__u_ctl.req_t@48",
+"sink": "vport_WN_1",
+"sink_part": "pv_N_5",
+"src_part": "hub_C",
+"sink_port": "pr_t",
+"sink_bits": [
+[
+0,
+13
+]
+],
+"source": "pvw_1__u_ctl.req_t",
+"asbuilt": 48,
+"bound": 31,
+"pad": 61,
+"landed": 92,
+"lane": "L1952",
+"w_pad": 55
+},
+{
+"id": "vport_WN_1.pr_valid[0:0]<-pvw_1__u_ctl.req_valid@48",
+"sink": "vport_WN_1",
+"sink_part": "pv_N_5",
+"src_part": "hub_C",
+"sink_port": "pr_valid",
+"sink_bits": [
+[
+0,
+0
+]
+],
+"source": "pvw_1__u_ctl.req_valid",
+"asbuilt": 48,
+"bound": 46,
+"pad": 55,
+"landed": 101,
+"lane": "L1956",
+"w_pad": 55
+},
+{
+"id": "vport_WN_3.pr_t[0:13]<-pvw_1__u_ctl.req_t@44",
+"sink": "vport_WN_3",
+"sink_part": "pv_N_7",
+"src_part": "hub_C",
+"sink_port": "pr_t",
+"sink_bits": [
+[
+0,
+13
+]
+],
+"source": "pvw_1__u_ctl.req_t",
+"asbuilt": 44,
+"bound": 5,
+"pad": 91,
+"landed": 96,
+"lane": "L1951",
+"w_pad": 91
+},
+{
+"id": "vport_WN_3.pr_valid[0:0]<-pvw_1__u_ctl.req_valid@44",
+"sink": "vport_WN_3",
+"sink_part": "pv_N_7",
+"src_part": "hub_C",
+"sink_port": "pr_valid",
+"sink_bits": [
+[
+0,
+0
+]
+],
+"source": "pvw_1__u_ctl.req_valid",
+"asbuilt": 44,
+"bound": 5,
+"pad": 91,
+"landed": 96,
+"lane": "L1955",
+"w_pad": 91
+},
+{
+"id": "vport_WS_0.pr_t[0:13]<-pvw_0__u_ctl.req_t@48",
+"sink": "vport_WS_0",
+"sink_part": "pv_S_3",
+"src_part": "hub_C",
+"sink_port": "pr_t",
+"sink_bits": [
+[
+0,
+13
+]
+],
+"source": "pvw_0__u_ctl.req_t",
+"asbuilt": 48,
+"bound": 55,
+"pad": 18,
+"landed": 73,
+"lane": "L2429",
+"w_pad": 16
+},
+{
+"id": "vport_WS_0.pr_valid[0:0]<-pvw_0__u_ctl.req_valid@48",
+"sink": "vport_WS_0",
+"sink_part": "pv_S_3",
+"src_part": "hub_C",
+"sink_port": "pr_valid",
+"sink_bits": [
+[
+0,
+0
+]
+],
+"source": "pvw_0__u_ctl.req_valid",
+"asbuilt": 48,
+"bound": 66,
+"pad": 18,
+"landed": 84,
+"lane": "L1845",
+"w_pad": 16
+},
+{
+"id": "vport_WS_1.pr_t[0:13]<-pvw_0__u_ctl.req_t@57",
+"sink": "vport_WS_1",
+"sink_part": "pv_S_5",
+"src_part": "hub_C",
+"sink_port": "pr_t",
+"sink_bits": [
+[
+0,
+13
+]
+],
+"source": "pvw_0__u_ctl.req_t",
+"asbuilt": 57,
+"bound": 31,
+"pad": 61,
+"landed": 92,
+"lane": "L1840",
+"w_pad": 55
+},
+{
+"id": "vport_WS_1.pr_valid[0:0]<-pvw_0__u_ctl.req_valid@57",
+"sink": "vport_WS_1",
+"sink_part": "pv_S_5",
+"src_part": "hub_C",
+"sink_port": "pr_valid",
+"sink_bits": [
+[
+0,
+0
+]
+],
+"source": "pvw_0__u_ctl.req_valid",
+"asbuilt": 57,
+"bound": 46,
+"pad": 55,
+"landed": 101,
+"lane": "L1844",
+"w_pad": 55
+},
+{
+"id": "vport_WS_3.pr_t[0:13]<-pvw_0__u_ctl.req_t@64",
+"sink": "vport_WS_3",
+"sink_part": "pv_S_7",
+"src_part": "hub_C",
+"sink_port": "pr_t",
+"sink_bits": [
+[
+0,
+13
+]
+],
+"source": "pvw_0__u_ctl.req_t",
+"asbuilt": 64,
+"bound": 5,
+"pad": 91,
+"landed": 96,
+"lane": "L1839",
+"w_pad": 91
+},
+{
+"id": "vport_WS_3.pr_valid[0:0]<-pvw_0__u_ctl.req_valid@64",
+"sink": "vport_WS_3",
+"sink_part": "pv_S_7",
+"src_part": "hub_C",
+"sink_port": "pr_valid",
+"sink_bits": [
+[
+0,
+0
+]
+],
+"source": "pvw_0__u_ctl.req_valid",
+"asbuilt": 64,
+"bound": 5,
+"pad": 91,
+"landed": 96,
+"lane": "L1843",
+"w_pad": 91
+}
+],
+"ports": {
+"vport_EN_0": {
+"RT": 67,
+"DQ": 31,
+"pad": 16,
+"W": 41,
+"W_padded": 57,
+"sink_part": "pv_N_3"
+},
+"vport_EN_1": {
+"RT": 69,
+"DQ": 66,
+"pad": 51,
+"W": 26,
+"W_padded": 77,
+"sink_part": "pv_N_5"
+},
+"vport_EN_2": {
+"RT": 70,
+"DQ": 0,
+"pad": 0,
+"W": 57,
+"W_padded": 57,
+"sink_part": "pv_N_1"
+},
+"vport_EN_3": {
+"RT": 70,
+"DQ": 101,
+"pad": 87,
+"W": 4,
+"W_padded": 91,
+"sink_part": "pv_N_7",
+"DQ_bind5_residual": 16
+},
+"vport_ES_0": {
+"RT": 67,
+"DQ": 31,
+"pad": 16,
+"W": 41,
+"W_padded": 57,
+"sink_part": "pv_S_3"
+},
+"vport_ES_1": {
+"RT": 69,
+"DQ": 66,
+"pad": 51,
+"W": 26,
+"W_padded": 77,
+"sink_part": "pv_S_5"
+},
+"vport_ES_2": {
+"RT": 71,
+"DQ": 0,
+"pad": 0,
+"W": 57,
+"W_padded": 57,
+"sink_part": "pv_S_1"
+},
+"vport_ES_3": {
+"RT": 70,
+"DQ": 102,
+"pad": 88,
+"W": 4,
+"W_padded": 92,
+"sink_part": "pv_S_7",
+"DQ_bind5_residual": 16
+},
+"vport_WN_0": {
+"RT": 68,
+"DQ": 31,
+"pad": 16,
+"W": 41,
+"W_padded": 57,
+"sink_part": "pv_N_3"
+},
+"vport_WN_1": {
+"RT": 67,
+"DQ": 70,
+"pad": 55,
+"W": 26,
+"W_padded": 81,
+"sink_part": "pv_N_5"
+},
+"vport_WN_2": {
+"RT": 65,
+"DQ": 14,
+"pad": 0,
+"W": 57,
+"W_padded": 57,
+"sink_part": "pv_N_1"
+},
+"vport_WN_3": {
+"RT": 66,
+"DQ": 105,
+"pad": 91,
+"W": 4,
+"W_padded": 95,
+"sink_part": "pv_N_7",
+"DQ_bind5_residual": 16
+},
+"vport_WS_0": {
+"RT": 68,
+"DQ": 31,
+"pad": 16,
+"W": 41,
+"W_padded": 57,
+"sink_part": "pv_S_3"
+},
+"vport_WS_1": {
+"RT": 67,
+"DQ": 70,
+"pad": 55,
+"W": 26,
+"W_padded": 81,
+"sink_part": "pv_S_5"
+},
+"vport_WS_2": {
+"RT": 65,
+"DQ": 14,
+"pad": 0,
+"W": 57,
+"W_padded": 57,
+"sink_part": "pv_S_1"
+},
+"vport_WS_3": {
+"RT": 66,
+"DQ": 106,
+"pad": 91,
+"W": 4,
+"W_padded": 95,
+"sink_part": "pv_S_7"
+}
+},
+"summary": {
+"vports": 16,
+"padded": 12,
+"pad_stages": 633,
+"max_pad": 91,
+"pad_flops": 9495,
+"padded_bits": 180,
+"RL_boot": 186,
+"RL_note": "boot RL = 4 + W + O + DQ + RT; pads = DQ - 15 keep it by construction"
+},
+"plan_binding": {
+"plan": "/srv/opentallas-scratch2/claude/DIE-KV/dn_1224/z4s4/w/n30w6.json",
+"plan_sha256": "52a6ea79e406cad3b1458894ae4d53b6c297d598f10c196812e6f64055fd92ad",
+"base_bind": "/srv/opentallas-scratch2/claude/KV-HUBS/bind/sysc_s1h/out/",
+"base_bus_groups_sha256": "e38a2033533976008908ae883ff2206137f5f2c8d4252f4c7e05890845f0789c",
+"made_by": "DIE-KV tabgen.py",
+"exception": "L2383 bits 396..511: +1 register inside kv3_pv_v4e",
+"strip_err": "2/1/1/0",
+"rule": "V = command + header + ERR; 2026-12-25",
+"rule_date": "2026-12-25"
+}
+}
