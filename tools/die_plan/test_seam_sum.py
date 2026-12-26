@@ -284,3 +284,73 @@ def test_only_the_neighbourhood_of_the_asked_type_is_worked_out(monkeypatch):
     assert asked == []
     S.limits(P, "leaf")
     assert ("up2", "dn_i") in asked and ("up2", "b_i") not in asked
+
+
+# ---------------------------------------------------------------------------------- OT_SEAM_LEAD_FIX (DIE-S81 12-26)
+FIXCFG = dict(CFG, lead_ff_per_tt=0.766, pin_lead_ps={"up": {"tt": 250.0, "ff": 191.5}, "leaf": {"tt": 450.0, "ff": 344.7}, "up2": {"tt": 450.0, "ff": 344.7}, "land": {"tt": 322.0, "ff": 246.7}}, built={"land": {}})
+FIXDOC = {"format": "seam-lead-fix-1", "pin_lead_ps": {"up": {"tt": 450.0, "ff": 344.7}}}
+
+
+def _fix(tmp_path, monkeypatch, plan_sha="a" * 64, sha=None, **kw):
+    import hashlib
+    import json
+    import kit_istations
+    monkeypatch.setattr(kit_istations, "PLAN_SHA256", "a" * 64)
+    f = tmp_path / "fix.json"
+    f.write_text(json.dumps({**FIXDOC, "base_plan_sha256": plan_sha, **kw}))
+    monkeypatch.setenv("OT_SEAM_LEAD_FIX", f"{f}:{sha or hashlib.sha256(f.read_bytes()).hexdigest()}")
+    P = _plan(FIXCFG)
+    for t in P.types:
+        P.types[t]["clock"] = {"insertion_ps": 450.0}
+    return P
+
+
+def test_lead_fix_reaches_the_type_and_its_neighbour(tmp_path, monkeypatch):
+    """the sender's own limit rises by the 200 ps its row went up; as a receiver's neighbour the same file decides"""
+    P = _fix(tmp_path, monkeypatch)
+    fixed, line = S.limits(P, "up")["out"]["o"]["max"], S.sdc_lines(P, "up")
+    monkeypatch.delenv("OT_SEAM_LEAD_FIX")
+    Q = _plan(FIXCFG)
+    before = S.limits(Q, "up")["out"]["o"]["max"]
+    assert fixed - before == pytest.approx(200.0) and fixed == pytest.approx(S.limits(P2(), "up")["out"]["o"]["max"])
+    assert "OT_SEAM_LEAD_FIX" in line and "up 250.0/191.5 -> 450/344.7" in line and "OT_SEAM_LEAD_FIX" not in S.sdc_lines(Q, "up")
+    assert Q.clock["seam_sum"] == P.clock["seam_sum"]                     # the plan itself is untouched
+
+
+def P2():
+    """the same plan with the right number in it: the file must give exactly this"""
+    P = _plan(dict(FIXCFG, pin_lead_ps=dict(FIXCFG["pin_lead_ps"], up={"tt": 450.0, "ff": 344.7})))
+    return P
+
+
+def test_lead_fix_of_a_receiver_changes_the_sender(tmp_path, monkeypatch):
+    """up -> leaf with the correction on leaf: the kit of up (not named in the file) gets another limit"""
+    cfg = dict(FIXCFG, pin_lead_ps=dict(FIXCFG["pin_lead_ps"], up={"tt": 450.0, "ff": 344.7}, leaf={"tt": 250.0, "ff": 191.5}))
+    P = _fix(tmp_path, monkeypatch, pin_lead_ps={"leaf": {"tt": 450.0, "ff": 344.7}})
+    P.clock["seam_sum"] = cfg
+    a = S.limits(P, "up")["out"]["o"]["max"]
+    monkeypatch.delenv("OT_SEAM_LEAD_FIX")
+    Q = _plan(cfg)
+    assert S.limits(Q, "up")["out"]["o"]["max"] != pytest.approx(a) and a == pytest.approx(S.limits(P2(), "up")["out"]["o"]["max"])
+
+
+@pytest.mark.parametrize("kw, why", [
+    (dict(sha="0" * 64), "named was"), (dict(plan_sha="b" * 64), "is for plan bbbb"), (dict(format="x"), "format"), (dict(pin_lead_ps={}), "names no type"),
+    (dict(pin_lead_ps={"nope": {"tt": 450.0, "ff": 344.7}}), "not a type of the plan"), (dict(pin_lead_ps={"land": {"tt": 450.0, "ff": 344.7}}), "finished"),
+    (dict(pin_lead_ps={"up": {"tt": 448.0, "ff": 343.2}}), "not its row"), (dict(pin_lead_ps={"up": {"tt": 450.0, "ff": 364.5}}), "lead_ff_per_tt"),
+    (dict(pin_lead_ps={"up": {"tt": 450.0}}), "exactly the numbers")])
+def test_lead_fix_refuses_a_wrong_file(tmp_path, monkeypatch, kw, why):
+    P = _fix(tmp_path, monkeypatch, **kw)
+    with pytest.raises(SystemExit, match=why):
+        S.limits(P, "leaf")                       # also for a type the file does not name
+
+
+def test_lead_fix_needs_a_known_plan_and_a_sha(tmp_path, monkeypatch):
+    import kit_istations
+    P = _fix(tmp_path, monkeypatch)
+    monkeypatch.setattr(kit_istations, "PLAN_SHA256", None)
+    with pytest.raises(SystemExit, match="builds from None"):
+        S.cfg(P)
+    monkeypatch.setenv("OT_SEAM_LEAD_FIX", str(tmp_path / "fix.json"))
+    with pytest.raises(SystemExit, match="64-digit"):
+        S.cfg(P)
