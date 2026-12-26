@@ -810,25 +810,30 @@ def layer_reservation(kit):
 
 
 PWR_FILE = 'pwr_precheck.json'          # the verdict of the check in the generating tree, kept in the kit for the kit's own preflight
-PWR_INPUTS = ('pdn.tcl', 'macro_place.tcl', 'pg_macro_reach.json')
+PWR_INPUTS = ('config.mk', 'pdn.tcl', 'macro_place.tcl', 'pg_publish.tcl', 'pg_macro_jog.tcl', 'pg_macro_reach.json', 'pg_macro_reach_floorplan.json',
+              'pg_macro_reach_place.json')           # and every macros/*.lef: whatever pg_precheck.judge_kit reads
 
 
 def _pwr_inputs(kit):
-    import hashlib
-    return {n: hashlib.sha256((Path(kit)/n).read_bytes()).hexdigest() for n in PWR_INPUTS if (Path(kit)/n).is_file()}
+    kit = Path(kit)
+    files = [kit/n for n in PWR_INPUTS] + sorted((kit/'macros').glob('*.lef'))
+    return {str(f.relative_to(kit)): hashlib.sha256(f.read_bytes()).hexdigest() for f in files if f.is_file()}
 
 
 def _pwr_from_receipts(kit):
     """PWR-IN-KIT 12-25: run_kit.sh runs this file inside the kit, where pg_precheck (and gen_phys, which it needs) is not staged: the check read `not importable`,
-    passed, and gunit__t1 went into synthesis with five of 22 cores without supply.  -> ([line per unpowered macro], [notes]) from what the kit carries:
-    pwr_precheck.json (only while pdn.tcl, macro_place.tcl and the generator's receipt are the ones it was made from), else pg_macro_reach.json (generator)
+    passed, and gunit__t1 went into synthesis with five of 22 cores without supply.  -> ([(inst, line) per unpowered macro], [notes]) from what the kit
+    carries: pwr_precheck.json (only while every file it was made from is unchanged), else pg_macro_reach.json (generator)
     and pg_macro_reach_{floorplan,place}.json (measured).  A master without VDD/VSS pins in its LEF has nothing to power."""
     kit = Path(kit)
     f = kit/PWR_FILE
     if f.is_file():
         r = json.loads(f.read_text())
         if r.get('inputs') == _pwr_inputs(kit) and isinstance(r.get('unpowered'), list) and r.get('verdict') in ('PASS', 'FAIL', 'NA'):
-            return [(x['inst'], x['line']) for x in r['unpowered']], []
+            got = [(x['inst'], x['line']) for x in r['unpowered']]
+            if r['verdict'] == 'FAIL' and not got:
+                got = [('?', f'PWR-PRECHECK {PWR_FILE} says FAIL and names no macro')]
+            return got, []
     out, seen = [], 0
     for name in ('pg_macro_reach.json', 'pg_macro_reach_floorplan.json', 'pg_macro_reach_place.json'):
         g = kit/name

@@ -49,6 +49,62 @@ def test_measured_receipt_stops(tmp_path, in_kit):
     assert len(KP.pwr_precheck(k)[0]) == 1
 
 
+def test_measured_after_placement_stops(tmp_path, in_kit):
+    k = make(tmp_path)
+    receipt(k)
+    (k/"pg_macro_reach_place.json").write_text(json.dumps(dict(unconnected=[dict(inst="u_m", pin="VSS", net="VSS", unconnected=1, pin_shapes=2)])))
+    assert len(KP.pwr_precheck(k)[0]) == 1
+
+
+def test_missing_lef_is_no_proof_of_nothing_to_power(tmp_path, in_kit):
+    k = make(tmp_path)
+    receipt(k, dict(FIND, master="ot_not_staged"))
+    assert len(KP.pwr_precheck(k)[0]) == 1
+
+
+def tree_says_pass(tmp_path, monkeypatch):
+    k = make(tmp_path)
+    receipt(k)
+    assert KP.pwr_precheck(k)[0] == [] and json.loads((k/KP.PWR_FILE).read_text())["verdict"] == "PASS"
+    monkeypatch.setitem(sys.modules, "pg_precheck", None)
+    rec = {}
+    assert KP.pwr_precheck(k, record=rec) == ([], []) and rec["verdict"] == "PASS"
+    return k
+
+
+def test_a_later_measurement_beats_the_trees_pass(tmp_path, monkeypatch):
+    k = tree_says_pass(tmp_path, monkeypatch)
+    (k/"pg_macro_reach_floorplan.json").write_text(json.dumps(dict(unconnected=[dict(inst="u_m", pin="VDD", net="VDD", unconnected=2, pin_shapes=2)])))
+    assert len(KP.pwr_precheck(k)[0]) == 1
+
+
+@pytest.mark.parametrize("name", ["macros/ot_blk_x.lef", "config.mk", "pg_macro_jog.tcl"])
+def test_the_trees_pass_ends_with_a_changed_input(tmp_path, monkeypatch, name):
+    k = tree_says_pass(tmp_path, monkeypatch)
+    (k/"pg_macro_reach.json").unlink()                      # nothing else to read: the kit must say so instead of passing on the old verdict
+    inputs = json.loads((k/KP.PWR_FILE).read_text())
+    del inputs["inputs"]["pg_macro_reach.json"]
+    (k/KP.PWR_FILE).write_text(json.dumps(inputs))
+    assert KP.pwr_precheck(k) == ([], [])                   # control: still valid
+    with open(k/name, "a") as f:
+        f.write("# changed\n")
+    assert "NOT checked" in KP.pwr_precheck(k)[1][0]
+
+
+def test_fail_without_a_name_stops(tmp_path, monkeypatch):
+    k = tree_says_pass(tmp_path, monkeypatch)
+    r = json.loads((k/KP.PWR_FILE).read_text())
+    (k/KP.PWR_FILE).write_text(json.dumps(dict(r, verdict="FAIL")))
+    assert len(KP.pwr_precheck(k)[0]) == 1
+
+
+def test_accept_works_in_the_trees_full_check(tmp_path, monkeypatch):
+    k = make(tmp_path)
+    receipt(k, FIND)
+    monkeypatch.setenv("OT_PWR_ACCEPT", "u_m")
+    assert KP.pwr_precheck(k)[0] == [] and (k/"DO_NOT_COUNT").is_file()
+
+
 def test_master_without_supply_pins_has_nothing_to_power(tmp_path, in_kit):
     k = make(tmp_path, pins=False)
     receipt(k, FIND)
@@ -84,6 +140,8 @@ def test_accept_takes_named_cores_only_and_marks_the_kit(tmp_path, in_kit, monke
     receipt(k, FIND, dict(FIND, macro="u_n"))
     monkeypatch.setenv("OT_PWR_ACCEPT", "u_m")
     assert len(KP.pwr_precheck(k)[0]) == 2 and not (k/"DO_NOT_COUNT").exists()
+    monkeypatch.setenv("OT_PWR_ACCEPT", "u_m,u_x")
+    assert any("names u_x" in t for t in KP.pwr_precheck(k)[0])
     monkeypatch.setenv("OT_PWR_ACCEPT", "u_m,u_n,u_x")
     assert KP.pwr_precheck(k)[0] and not (k/"DO_NOT_COUNT").exists()
     monkeypatch.setenv("OT_PWR_ACCEPT", "u_m,u_n")
