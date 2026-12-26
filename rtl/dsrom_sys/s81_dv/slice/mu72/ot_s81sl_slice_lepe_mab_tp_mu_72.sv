@@ -78,10 +78,30 @@ module ot_s81sl_slice_lepe_mab_tp_mu_72 #(
     wire n2lv, n2lr, n2iv, n2ir, n2rxv; wire [552:0] n2ld, n2id; wire [2:0] n2f; wire [1:0] n2stk;
     wire n3rxk = rxvb[1];
     wire n3lv, n3lr, n3iv, n3ir, n3rxv; wire [552:0] n3ld, n3id; wire [2:0] n3f; wire [1:0] n3stk;
+`ifdef OT_S81SL_RXV_LIVE
+    wire n0rxg;   // receive enable of lane 0 held back by u_rxg0 below; switch off = the line in the else branch
+    assign lrx0 = {rx0[512], rx0[513], rx0[511:0], n0rxg};
+`else
     assign lrx0 = {rx0[512], rx0[513], rx0[511:0], n0rxv};
+`endif
+`ifdef OT_S81SL_RXV_LIVE
+    wire n1rxg;   // receive enable of lane 1 held back by u_rxg1 below; switch off = the line in the else branch
+    assign lrx1 = {rx1[512], rx1[513], rx1[511:0], n1rxg};
+`else
     assign lrx1 = {rx1[512], rx1[513], rx1[511:0], n1rxv};
+`endif
+`ifdef OT_S81SL_RXV_LIVE
+    wire n2rxg;   // receive enable of lane 2 held back by u_rxg2 below; switch off = the line in the else branch
+    assign lrx2 = {rx2[512], rx2[513], rx2[511:0], n2rxg};
+`else
     assign lrx2 = {rx2[512], rx2[513], rx2[511:0], n2rxv};
+`endif
+`ifdef OT_S81SL_RXV_LIVE
+    wire n3rxg;   // receive enable of lane 3 held back by u_rxg3 below; switch off = the line in the else branch
+    assign lrx3 = {rx3[512], rx3[513], rx3[511:0], n3rxg};
+`else
     assign lrx3 = {rx3[512], rx3[513], rx3[511:0], n3rxv};
+`endif
     // st0 / st1: landed N -> K by u_lnl0 / u_lnl1 (k_st)
     // ---- OUTPUT REGISTER fault: +2 edge(s) in region K (out_regs; port offset +2)
     ot_pl_pad #(.W(1), .N(2)) u_lpo_fault (.ck(ck_K), .d(fault__o), .q(fault));
@@ -138,18 +158,30 @@ module ot_s81sl_slice_lepe_mab_tp_mu_72 #(
     ot_s81_mu72_lnland #(.MUT((MUT == 5) ? 1 : (MUT == 7) ? 3 : 0)) u_lnl0 (.ck_k(ck_K), .ck_n(ck_N0), .rs_k(lpr_K), .rs_n(lpr_c_u_ln0),
         .k_lo_v(l0v), .k_lo_d(l0d), .k_lo_r(l0r), .k_li_v(i0v), .k_li_d(i0d), .k_li_r(i0r), .k_rxv(n0rxk), .k_flt(f0), .k_st(st0),
         .n_lo_v(n0lv), .n_lo_d(n0ld), .n_lo_r(n0lr), .n_li_v(n0iv), .n_li_d(n0id), .n_li_r(n0ir), .n_rxv(n0rxv), .n_flt(n0f), .n_st(rx0[513:512]));   // K <-> N0, +3 each way
+`ifdef OT_S81SL_RXV_LIVE
+    ot_s81_rxv_live #(.LIVE(256)) u_rxg0 (.ck(ck_N0), .rs(lpr_c_u_ln0), .live(rx0[513]), .en_i(n0rxv), .en_o(n0rxg));   // open after 256 live clocks in a row
+`endif
     dsfd_coll_lane_e_safe8_ntf #(.CORE_CRED(12)) u_ln0 (.ck(ck_N0), .rs(lpr_c_u_ln0), .chb(ch_b), .rx(lrx0), .tx(tx0), .lo_v(n0lv), .lo_r(n0lr), .lo_d(n0ld), .li_v(n0iv), .li_r(n0ir), .li_d(n0id), .flt(n0f));   // region N0, t = 0
     ot_s81_mu72_lnland #(.MUT((MUT == 6) ? 2 : 0)) u_lnl1 (.ck_k(ck_K), .ck_n(ck_N1), .rs_k(lpr_K), .rs_n(lpr_c_u_ln1),
         .k_lo_v(l1v), .k_lo_d(l1d), .k_lo_r(l1r), .k_li_v(i1v), .k_li_d(i1d), .k_li_r(i1r), .k_rxv(n1rxk), .k_flt(f1), .k_st(st1),
         .n_lo_v(n1lv), .n_lo_d(n1ld), .n_lo_r(n1lr), .n_li_v(n1iv), .n_li_d(n1id), .n_li_r(n1ir), .n_rxv(n1rxv), .n_flt(n1f), .n_st(rx1[513:512]));   // K <-> N1, +3 each way
+`ifdef OT_S81SL_RXV_LIVE
+    ot_s81_rxv_live #(.LIVE(256)) u_rxg1 (.ck(ck_N1), .rs(lpr_c_u_ln1), .live(rx1[513]), .en_i(n1rxv), .en_o(n1rxg));   // open after 256 live clocks in a row
+`endif
     dsfd_coll_lane_e_safe8_ntf #(.CORE_CRED(12)) u_ln1 (.ck(ck_N1), .rs(lpr_c_u_ln1), .chb(ch_b), .rx(lrx1), .tx(tx1), .lo_v(n1lv), .lo_r(n1lr), .lo_d(n1ld), .li_v(n1iv), .li_r(n1ir), .li_d(n1id), .flt(n1f));   // region N1, t = 0
     ot_s81_mu72_lnland_nst #(.MUT(0)) u_lnl2 (.ck_k(ck_K), .ck_n(ck_N2), .rs_k(lpr_K), .rs_n(lpr_c_u_ln2),
         .k_lo_v(l2v), .k_lo_d(l2d), .k_lo_r(l2r), .k_li_v(i2v), .k_li_d(i2d), .k_li_r(i2r), .k_rxv(n2rxk), .k_flt(f2),
         .n_lo_v(n2lv), .n_lo_d(n2ld), .n_lo_r(n2lr), .n_li_v(n2iv), .n_li_d(n2id), .n_li_r(n2ir), .n_rxv(n2rxv), .n_flt(n2f));   // K <-> N2, +3 each way
+`ifdef OT_S81SL_RXV_LIVE
+    ot_s81_rxv_live #(.LIVE(256)) u_rxg2 (.ck(ck_N2), .rs(lpr_c_u_ln2), .live(rx2[513]), .en_i(n2rxv), .en_o(n2rxg));   // open after 256 live clocks in a row
+`endif
     dsfd_coll_lane_e_safe8_ntf #(.CORE_CRED(12)) u_ln2 (.ck(ck_N2), .rs(lpr_c_u_ln2), .chb(ch_b), .rx(lrx2), .tx(tx2), .lo_v(n2lv), .lo_r(n2lr), .lo_d(n2ld), .li_v(n2iv), .li_r(n2ir), .li_d(n2id), .flt(n2f));   // region N2, t = 0
     ot_s81_mu72_lnland_nst #(.MUT(0)) u_lnl3 (.ck_k(ck_K), .ck_n(ck_N3), .rs_k(lpr_K), .rs_n(lpr_c_u_ln3),
         .k_lo_v(l3v), .k_lo_d(l3d), .k_lo_r(l3r), .k_li_v(i3v), .k_li_d(i3d), .k_li_r(i3r), .k_rxv(n3rxk), .k_flt(f3),
         .n_lo_v(n3lv), .n_lo_d(n3ld), .n_lo_r(n3lr), .n_li_v(n3iv), .n_li_d(n3id), .n_li_r(n3ir), .n_rxv(n3rxv), .n_flt(n3f));   // K <-> N3, +3 each way
+`ifdef OT_S81SL_RXV_LIVE
+    ot_s81_rxv_live #(.LIVE(256)) u_rxg3 (.ck(ck_N3), .rs(lpr_c_u_ln3), .live(rx3[513]), .en_i(n3rxv), .en_o(n3rxg));   // open after 256 live clocks in a row
+`endif
     dsfd_coll_lane_e_safe8_ntf #(.CORE_CRED(12)) u_ln3 (.ck(ck_N3), .rs(lpr_c_u_ln3), .chb(ch_b), .rx(lrx3), .tx(tx3), .lo_v(n3lv), .lo_r(n3lr), .lo_d(n3ld), .li_v(n3iv), .li_r(n3ir), .li_d(n3id), .flt(n3f));   // region N3, t = 0
     ot_s81sl_lep_mu_hab_tp #(.CRED(12), .DR(12), .RX_SRAM(1), .IN_PIPE(1), .NATIVE32(1)) u_lep (.clk(ck_K), .rst_n(lpr_c_u_lep), .ro(lro__l_K), .ri(lri), .lo0_v(l0v), .lo0_r(l0r), .lo0_d(l0d), .lo1_v(l1v), .lo1_r(l1r), .lo1_d(l1d), .li0_v(i0v), .li0_r(i0r), .li0_d(i0d), .li1_v(i1v), .li1_r(i1r), .li1_d(i1d), .rxv(rxv), .sl_f(sf__l_K), .l0_f(f0), .l1_f(f1), .l0_st(st0), .l1_st(st1), .t_host(t_host), .t_kd(t_kd), .f_host(f_host), .f_lf(f_lf), .f_ks(f_ks), .mu_c(mu_c), .mu_rt(mu_rt), .ml_wv(mwv), .ml_wd(mwd), .ml_rv(mrv), .ml_rd(mrd), .ml_f(mf),
         .lo2_v(l2v), .lo2_r(l2r), .lo2_d(l2d), .lo3_v(l3v), .lo3_r(l3r), .lo3_d(l3d), .li2_v(i2v), .li2_r(i2r), .li2_d(i2d), .li3_v(i3v), .li3_r(i3r), .li3_d(i3d), .rxvb(rxvb), .l2_f(f2), .l3_f(f3), .fault(fault__o), .tp_i(tp_i), .tp_o(tp_o));   // region K, t = 0
