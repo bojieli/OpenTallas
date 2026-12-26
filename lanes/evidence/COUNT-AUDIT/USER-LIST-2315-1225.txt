@@ -1,4 +1,4 @@
-LIST FOR THE USER, 25 December 23:15 PST                                COUNT, version 52.
+LIST FOR THE USER, 25 December 23:15 PST                                COUNT, version 53.
 
 =====================================================================
 SUMMARY
@@ -185,9 +185,8 @@ Twelve of the fifteen blocks in 2a and 2b also have a logic fault (section 5).
         them (79 leaves, 216 columns). The leaves t72 and t8 also use inner wires of ve_m, ve_s and vsw, which later versions have to keep.
   In short: 14 S81 blocks with a repaired clock pin have passed timing and match the new plan. 12 of them are listed here; the two collective
   lanes wait for their supply grid records (section 4). The number of signed blocks doesn't change.
-  Condition for all 13: a joint simulation leaves the numbers unchanged. EXPECTED, NOT SIMULATED: two runs left the numbers unchanged, but
-  they did not carry out the exchanges and prove nothing. The counter accepts a new database only once its record is in the signed store and in
-  the export list; for these 13 that is missing. Nothing is booked before a run has really carried out the exchanges.
+  Condition for all 13: a joint simulation leaves the numbers unchanged. Expected, not simulated yet;
+  booking also needs a technical step on our side.
 
 =====================================================================
 4. REPAIRED BLOCKS THAT STILL WAIT FOR A CHECK
