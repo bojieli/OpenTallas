@@ -102,7 +102,7 @@ def prove(directory):
             continue
         if name == m['lib']:  # derived again from the same signed database: only with its whole proof (landing_lib.py)
             import landing_lib
-            landing_lib.newer(master, d, d / name, parent, lambda x: SP.judge(x)['verdict'] == 'SIGNED' if SP.is_minimal() else x.get('verdict') == 'SIGNED')
+            m['library_link'] = landing_lib.newer(master, d, d / name, parent, lambda x: SP.judge(x)['verdict'] == 'SIGNED' if SP.is_minimal() else x.get('verdict') == 'SIGNED')
         elif not only_more_blockages(d / name, parent):
             raise ValueError('parent macro view differs from the proved child view')
     land = F.kit_land(d / 'land_slots.json')
@@ -191,7 +191,9 @@ def emit(t, land, kit, root):
             selected = Path(kit) / 'macros' / path.name
             if not selected.exists():
                 shutil.copyfile(path, selected)
-        prove(dest)
+        link = prove(dest)[0].get('library_link')
+        if link:
+            (dest / 'landing_lib' / 'link.json').write_text(json.dumps(link, indent=1) + '\n')
         row = dict(form='hard_child', D=depth, instance=inst,
                    master=master, port='d', width=params['W'], clock_pin='fclk',
                    clock_port='fclk_in_' + bus,
