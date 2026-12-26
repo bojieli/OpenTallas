@@ -73,13 +73,16 @@ def build(a, srx, mut, nkv, np_, ref=False):
     ns = a.nstage if srx else 2
     band = a.band if srx else 0
     tag = f"{a.dut}_srx{srx}_m{mut}" + (f"_ns{ns}" if ns != 2 else "") + (f"_band{band}m{a.bandm}t{a.bandt}" if band else "") + ("_hc" if a.hcore else "") + ("_xs" if xs else "") + ("_bc" if (a.bcast and not ref) else "") + (("_tcm" if tm else "_tc") if (a.tile_core and not ref) else "") + (f"_a{srxa}" if srxa else "") + (f"_cc{cc}w{a.cc_w}k{a.cc_mask}" if cc >= 0 else "") + (f"_b{a.srxb}" if (a.srxb and srxa) else "") + (f"_o{a.srxo}" if (a.srxo and srxa) else "") + (f"_xsx{a.xsx}" if (a.xsx and srx) else "") + (f"_bub{a.bub}" if a.bub else "") + ("_gold" if a.golden else "")
+    mpr = -1 if (ref or cur or not a.merge_pr) else (0 if mut == 20 else a.merge_pr)     # --merge-pr: DUT only; control 20 = the source as built
+    if mpr >= 0:
+        tag += f"_mpr{mpr}"
     if a.analyze_only:
         if not (a.work / f"run_{tag}.log").is_file():
             sys.exit(f"analysis log missing: run_{tag}.log")
         return tag
     if (a.work / f"build_{tag}.rc").is_file() and (a.work / f"build_{tag}.rc").read_text().strip() == "0":
         return tag
-    prm = dict(P, NSTAGE=ns, SRX=srx, SRXMUT=mut, NJOBMAX=len(TS), NKV=nkv, NP=np_, NSC=GOLD.get("NSC", 1), NPV=GOLD.get("NPV", 1), MAXCYC=400000)
+    prm = dict(P, NSTAGE=ns, SRX=srx, SRXMUT=0 if mut == 20 else mut, NJOBMAX=len(TS), NKV=nkv, NP=np_, NSC=GOLD.get("NSC", 1), NPV=GOLD.get("NPV", 1), MAXCYC=400000)
     if band:
         # --band: the S81 band form (ot_s81_svc_band); the mutants are the BAND negative controls (BANDMUT 1, 2)
         prm.update(SRXMUT=0, BANDX=band, BANDM=a.bandm, BANDT=a.bandt, BANDMUT=mut)
@@ -102,6 +105,21 @@ def build(a, srx, mut, nkv, np_, ref=False):
                       "rtl/hdc/v41x/ot_dsrom_su_add6.sv", "rtl/hdc/ot_hdc_delay.sv", "rtl/hdc/v41x/ot_dsrom_su_f12.sv", "rtl/hdc/ot_hdc_fastfp_lat_f12.sv", "rtl/hdc/ot_hdc_fp32_mul_lat.sv"]
         files += ["rtl/dsrom_sys/s81_svc/ot_s81_svc_attn_s.sv", "rtl/dsrom_sys/s81_dv/ot_s81_svc_merge_h4.sv",
                   "rtl/dsrom_sys/s81_svc/ot_s81_svc_band.sv"]
+    if mpr >= 0:
+        # the merge core as hardened with OT_PIN_REGS / OT_RST_LAND: a register at every data input and output, reset two edges later
+        src = (a.root / "rtl/dsrom_sys/s81_dv/ot_s81_svc_merge_h4.sv").read_text()
+        if src.count("module ot_s81_svc_merge_h4 #(") != 1:
+            sys.exit("--merge-pr: module ot_s81_svc_merge_h4 not found exactly once")
+        (a.work / "merge_h4_pr.sv").write_text(src.replace("module ot_s81_svc_merge_h4 #(", "module ot_s81_svc_merge_h4__ot_pr_core #(") + """
+module ot_s81_svc_merge_h4 #(parameter integer DPT=8, MLEV=5, FPL=4, F12=1)(
+    input wire clk,rst_n,iv,ifin, input wire [MLEV-1:0] iblk, input wire [127:0] iy, input wire [3:0] if_,
+    output reg ov, output reg [127:0] oy, output reg [3:0] of_);
+    reg r0,r1,v,fin; reg [MLEV-1:0] blk; reg [127:0] y; reg [3:0] f; wire cv; wire [127:0] cy; wire [3:0] cf;
+    always @(posedge clk) begin r0<=rst_n; r1<=r0; v<=iv; fin<=ifin; blk<=iblk; y<=iy; f<=if_; ov<=cv; oy<=cy; of_<=cf; end
+    ot_s81_svc_merge_h4__ot_pr_core #(.DPT(DPT),.MLEV(MLEV),.FPL(FPL),.F12(F12)) u_core
+      (.clk(clk),.rst_n(r1),.iv(v),.ifin(fin),.iblk(blk),.iy(y),.if_(f),.ov(cv),.oy(cy),.of_(cf));
+endmodule
+""")
     if tm:
         # negative control of the per-core sender of TILE_CORE (PAIR 3, g_pr[p].g_c.u_ls): core 3 of the tile is never loaded
         src = (a.root / "rtl/hdc/v41x/ot_s81c_attn_h8_rt2.sv").read_text()
@@ -122,9 +140,11 @@ def build(a, srx, mut, nkv, np_, ref=False):
            *(["+define+OT_SVC_CORE_COPY", f"+define+OT_SVC_CORE_COPY_MUT={cc}", f"+define+OT_SVC_CC_W={a.cc_w}", f"+define+OT_SVC_CC_MASK={a.cc_mask}"] if cc >= 0 else []),
            *([f"+define+OT_SVC_SRXB={a.srxb}"] if (a.srxb and srxa) else []),
            *([f"+define+OT_SVC_SRXO={a.srxo}"] if (a.srxo and srxa) else []),
+           *([f"+define+OT_SVC_MERGE_PR={mpr}"] if mpr >= 0 else []),
            *[x for y in ys for x in ("-y", f"{r}/{y}")],
            *[f"-G{k}={v}" for k, v in prm.items()],
-           *["/work/out/h8_rt2_tcm.sv" if (tm and f.endswith("ot_s81c_attn_h8_rt2.sv")) else f"{r}/{f}" for f in files],
+           *["/work/out/h8_rt2_tcm.sv" if (tm and f.endswith("ot_s81c_attn_h8_rt2.sv")) else
+             "/work/out/merge_h4_pr.sv" if (mpr >= 0 and f.endswith("ot_s81_svc_merge_h4.sv")) else f"{r}/{f}" for f in files],
            f"{r}/rtl/dsrom_sys/s81_dv/svc_rs/test/tb_svc_srx_attn.sv", f"{r}/rtl/test/hdc_v41_harness.cpp",
            "--x-assign", "fast", "--x-initial", "fast", "--output-split", "20000", "-fno-inline", "-MAKEFLAGS", "OPT_FAST=-O1"]
     dk = ["docker", "run", "--rm", "--memory", "32g", "--cpus", str(a.cpus), "-u", f"{os.getuid()}:{os.getgid()}",
@@ -197,6 +217,8 @@ def main():
     ap.add_argument("--core-copy", type=int, default=-1, choices=range(-1, 11), help="with --srxa: the DUT gets +define+OT_SVC_CORE_COPY (register stages between the relay trunk and the cores, 0 cycles); 1..4, 6..10 = its negative controls, the run must report FAIL (5 changes no cycle)")
     ap.add_argument("--cc-w", type=int, default=0, help="with --core-copy: OT_SVC_CC_W, the stage list, e.g. 44442")
     ap.add_argument("--cc-mask", type=int, default=240, help="with --core-copy: OT_SVC_CC_MASK, 240 or 204")
+    ap.add_argument("--merge-pr", type=int, default=0, choices=(0, 2), help="with --ref-current: the DUT's merge core gets pin registers (+2 edges) and the "
+                    "engine OT_SVC_MERGE_PR; P.V must come exactly 2 edges later with equal words; --mut 20 = pinned core with the source as built, must fail")
     ap.add_argument("--srxb", type=lambda x: int(x, 0), default=0, help="with --srxa: OT_SVC_SRXB, 4 bits per tile added to the SRXA digit (DUT only); --mut 9 = the output wait ignores it")
     ap.add_argument("--srxo", type=lambda x: int(x, 0), default=0, help="with --srxa: OT_SVC_SRXO, first stage of each tile's own relay line (4 bits per tile, 0 = shared; DUT only)")
     ap.add_argument("--ref-current", action="store_true", help="the reference is the DUT's own form (same --srx and defines) at SRXA 0 instead of the SRX 0 engine: every stream must then match cycle for cycle (shift 0) and strict lock-step is required")
@@ -219,6 +241,10 @@ def main():
         sys.exit("--xsx needs --ref-current")
     if a.core_copy >= 0 and not (a.srxa and a.hcore and a.ref_current):
         sys.exit("--core-copy needs --srxa, --hcore and --ref-current")
+    if (a.merge_pr and not (a.ref_current and a.dut == "s81")) or (not a.merge_pr and "20" in a.mut.split(",")):
+        sys.exit("--merge-pr needs --ref-current and --dut s81; --mut 20 needs --merge-pr")
+    if a.merge_pr and a.bub:
+        sys.exit("--merge-pr needs --bub 0: the bench draws random numbers at every P.V beat, so a later beat changes all bubbles behind it")
     if a.srxo and not a.srxa:
         sys.exit("--srxo needs --srxa")
     if a.srxb and not a.srxa:
@@ -237,7 +263,7 @@ def main():
     p_feed_shift = 2 * ((n + 1) // 2) if fixed_rt2_calendar else n
     npv = n + p_feed_shift + (a.bandm if a.band else 0)
     if a.ref_current:
-        n = npv = p_feed_shift = 0                            # same form on both sides: nothing may move
+        n = p_feed_shift = 0; npv = a.merge_pr                            # same form on both sides: nothing may move
     report = a.work / (a.report or Path("lockstep.json"))
     if a.analyze_only and (a.report is None or report.exists()):
         sys.exit("--analyze-only requires a fresh --report; existing verdicts are preserved")
@@ -255,7 +281,7 @@ def main():
         tags = list(ex.map(lambda sm: build(a, sm[0], sm[1], nkv, np_, sm[2]), [(0, 0, True)] + [(a.srx, m, False) for m in muts]))
     ref_tag = tags[0]
     ref, rs = run(a, ref_tag)
-    rec = dict(tool="svc_srx_lockstep.py", core_copy=a.core_copy, cc_w=a.cc_w, cc_mask=a.cc_mask, srxb=a.srxb, srxo=a.srxo, srxa=a.srxa, ref_current=a.ref_current, bub=a.bub, resets=a.resets, tile_core=a.tile_core, tile_mut=a.tile_mut, dut=a.dut, eng_xs=a.eng_xs, srx=a.srx, band=a.band, bandm=a.bandm, bandt=a.bandt, hcore=a.hcore, rt2_calendar=a.rt2_calendar, shift=n, shift_pv=npv, nstage=a.nstage, srxt=a.srxt, seed=a.seed, params=P, T=TS,
+    rec = dict(tool="svc_srx_lockstep.py", merge_pr=a.merge_pr, core_copy=a.core_copy, cc_w=a.cc_w, cc_mask=a.cc_mask, srxb=a.srxb, srxo=a.srxo, srxa=a.srxa, ref_current=a.ref_current, bub=a.bub, resets=a.resets, tile_core=a.tile_core, tile_mut=a.tile_mut, dut=a.dut, eng_xs=a.eng_xs, srx=a.srx, band=a.band, bandm=a.bandm, bandt=a.bandt, hcore=a.hcore, rt2_calendar=a.rt2_calendar, shift=n, shift_pv=npv, nstage=a.nstage, srxt=a.srxt, seed=a.seed, params=P, T=TS,
                ref=dict(tag=ref_tag, summary=rs, beats_sc=len(ref["BSC"]), beats_pv=len(ref["BPV"])), runs={})
     rec["analyze_only"] = a.analyze_only
     rec["p_feed_shift"] = p_feed_shift
@@ -288,13 +314,20 @@ def main():
                 rst = tuple((int(float(f) * length), int(c)) for f, c in (x.split(":") for x in scen.split(",")))
                 rr, sr = run(a, ref_tag, rst)
                 rd, sd = run(a, tags[1], rst)
-                cr = compare(rr, rd, 0, 0)
+                cut = []
+                if a.merge_pr:
+                    # a P.V beat the reference shows in its last npv cycles before a reset is still inside the DUT when the
+                    # reset comes, so the DUT never shows it: only exactly these beats leave the comparison, and they are recorded
+                    lost = lambda c: any(t - npv < c <= t for t, _ in rst)
+                    cut = [x for x in rr["BPV"] if lost(x[0])]
+                    rr["BPV"] = [x for x in rr["BPV"] if not lost(x[0])]
+                cr = compare(rr, rd, 0, npv)
                 last = rst[-1][0] + rst[-1][1]
                 post = sum(1 for c, _ in rr["BSC"] if c > last), sum(1 for c, _ in rr["BPV"] if c > last)
                 ok = (all(v["ok"] for v in cr.values()) and len(rr["RST"]) == len(rst) and len(rd["RST"]) == len(rst)
                       and post[0] > 0 and post[1] > 0)   # the set checker's shadow is not reset: reported only
                 rst_ok = rst_ok and ok
-                rec["reset_pass"].append(dict(resets=rst, ref_length=length, lockstep=ok, beats_after_last_reset=post,
+                rec["reset_pass"].append(dict(resets=rst, ref_length=length, lockstep=ok, pv_cut_by_reset=[x[0] for x in cut], beats_after_last_reset=post,
                                               resets_seen=(len(rr["RST"]), len(rd["RST"])),
                                               setcheck_errors_ref_dut=(sr.get("V41XSETCHK", {}).get("errors"), sd.get("V41XSETCHK", {}).get("errors")), compare=cr,
                                               summary_ref=sr, summary_dut=sd))
