@@ -10533,13 +10533,10 @@ def write_type_kit(P, tn, out, rtl_files, util=0.5, proof=False, root=None, hold
     # VSN6-B 11-11 S7: post-place non-tap census + max-wire buffer estimate (cell_census.tcl), loud against 400k
     cc_hook = ("\nif {[file exists /work/cell_census.tcl]} {uplevel #0 {source /work/cell_census.tcl}; ot_cell_census place}"
                " else {puts \"OT_CELL_CENSUS WARN stage=place: cell_census.tcl is not in the kit, no recount\"}\n")
-    # KIT-OPS-4 11-14 (COORD FAIL-S81-1, RSZ-0060 "Max buffer count reached" in repair_timing outside the GRT hold hook): the HBM-arch
-    # hold_cap.tcl wrapper gives every repair_timing_helper call -max_buffer_percent OT_MAX_BUFFER_PERCENT (default 100) in this step
-    _hc = Path(__file__).resolve().parents[2] / "physical/die_plan/hbm_arch_cores/hold_cap.tcl"
-    hc_hook = ""
-    if _hc.is_file():
-        shutil.copyfile(_hc, kd / "hold_cap.tcl")
-        hc_hook = "source /work/hold_cap.tcl\n"
+    # KIT-OPS-4 11-14 (COORD FAIL-S81-1, RSZ-0060 "Max buffer count reached" in repair_timing outside the GRT hold hook): every repair_timing_helper call of this step gets
+    # -max_buffer_percent OT_MAX_BUFFER_PERCENT (default 100); CTS-REPAIR-PARTS 12-25: and ends when it brings nothing more (OT_CTS_REPAIR_STALL_ITERS)
+    shutil.copyfile(Path(__file__).with_name("cts_repair_parts.tcl"), kd / "cts_repair_parts.tcl")
+    hc_hook = "source /work/cts_repair_parts.tcl\n"
     rst_cfg, rst_hook = rst_tree_cfg(P.types[tn])   # TOOL-RESET T2, default on (COORD 506f8ff); clock.rst_tree false / OT_RST_TREE=0 = off
     if rst_hook:
         shutil.copyfile(Path(__file__).with_name("rst_tree.tcl"), kd / "rst_tree.tcl")
