@@ -90271,3 +90271,4 @@ intel3: oth-ubuntu-950808-1798287567.scope
 - 2026-12-26 06:43 PST [PLACE-S81-LEAF watch] LIVE
 - OPS-LANE 06:43 PST trend: epyc10 scratch2 172745 MB (floor 50 GB), epyc14 scratch2 72889 MB (floor 150 GB). ALARM epyc14 below 90 GB;
 - 2026-12-26 06:44 PST DIED [KV-PV-S2] ot-run otrun-mighty-parakeet-1461491 on mighty-parakeet: rc=78 after 5 s, ended 14:44:36, log /srv/opentallas-scratch2/claude/KV-PV-S2/kc13/rl_w7r_v3.log, cmd: --hosts epyc13 --strict-host --dir . --mem 8 --threads 4 -- bash rowlist.sh w7r_v3 /dev/shm/KV-PV-S2/w7rrel/n30w7r.json kv3_pv_v3 /srv/opent | class=NOT-RUN cause=NOT-RUN SETUP: script rowlist.sh exists on none of the candidate hosts (epyc13); create it or fix the path
+- 2026-12-26 06:45 PST ALERT [AUTO-CLEAN -> FLEET-OPS-R, COORD] intel2: the cleanup timer has not completed a pass for 1358 min (limit 90 min): check `systemctl --user status ot-auto-clean.timer` on intel2
