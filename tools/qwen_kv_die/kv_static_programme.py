@@ -1022,8 +1022,9 @@ HUB_SERVICE_END = 1777
 def hub_boot_terms(ofs, environ=None, d_qk=None):
     """the calendar terms from the boot values of hub_C: OT_KV_HUB_BOOT_VALUES = value file of kv_hub_boot_fields (all fields).
     Without the file a bound hub has no terms and the calendar stops at the first missing one (age_term); a run for the old
-    constant hub says so with OT_KV_HUB_BOOT_VALUES=none.  The hub sees R - HUB_START_DLY, so its export offset is
-    FR_OFS - HUB_START_DLY; everything that is given twice must agree."""
+    constant hub says so with OT_KV_HUB_BOOT_VALUES=none.  The hub sees R - HUB_START_DLY - FR_LEAD (FR_LEAD = registers from ahub to pvfin,
+    a parameter of the bound calendar block), so its export offset is FR_OFS - HUB_START_DLY - FR_LEAD; everything that is given twice must agree.
+    KV-SIGN 12-26, ahub + registers + both pvfin halves: 2 registers with PUB_GAP 176 = hub fault, 178 clean; 9 registers need 185."""
     env = os.environ if environ is None else environ
     path = env.get('OT_KV_HUB_BOOT_VALUES', '')
     if not path:
@@ -1036,10 +1037,13 @@ def hub_boot_terms(ofs, environ=None, d_qk=None):
     HB.pack(v)                                               # every field present and in range
     if 'values' in doc and type(doc.get('d_qk')) is not int:
         raise ValueError('hub_C value file without d_qk')
+    lead = doc.get('fr_lead') if 'values' in doc else 0         # flat file = component test without the registers
+    if type(lead) is not int or lead < 0:
+        raise ValueError(f'hub_C value file: fr_lead (registers from ahub to pvfin) must be given, 0 included, not {lead!r}')
     qk = doc['d_qk'] if 'values' in doc else d_qk
     if ofs is None:
         raise ValueError('OT_KV_HUB_BOOT_VALUES without OT_KV_AHUB_OFS: the hub binding is missing')
-    fr = v['FR_OFS'] - v['HUB_START_DLY']
+    fr = v['FR_OFS'] - v['HUB_START_DLY'] - lead
     bad = [f'{n}: {a} against {b}' for n, a, b in (
         ('FR_OFS', v['FR_OFS'], ofs['FR_OFS']), ('AP_OFS', [v[f'AP_OFS.{s}'] for s in HB.STACKS], [x if x < 32768 else x - 65536 for x in ofs['AP_OFS']]),
         ('PUB_GAP', v['PUB_GAP'], HUB_EXPORT_AFTER_PUB - fr),

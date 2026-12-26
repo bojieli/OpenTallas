@@ -4,8 +4,12 @@ FR_LEAD law (lanes/handoff/KV-PVFIN-CAL-d24.json): kvs_attn hands the ahub R - F
 count on EVERY fr bit to BOTH pvfin slices.  The stations are the asbuilt.land_intra_stations nets ahub.fr_{rz,epoch,valid}
 -> pvfin.{rz,rz_epoch,rz_valid} (the bound pair leaf feeds both slices) (bind_intra_stations.py realizes them, ot_dp_dly_keep D = stages per bit), so
 FR_LEAD is DERIVED from those nets: all three present with one stage count -> FR_LEAD = that count; none -> no parameter set
-(FR_LEAD stays 0, byte-identical); any other subset or unequal counts -> error (the calendar would fault)."""
+(FR_LEAD stays 0, byte-identical); any other subset or unequal counts -> error (the calendar would fault).
+
+KV-HG 12-26: one chain in front of pvfin can't reach both halves (1,130 um apart).  The pvfin wrapper qkd_pv_fin_s2x8_pin_i1_rst2_rz<N> holds one chain of N
+registers per half; bound by substitute_inst it gives FR_LEAD = N, and stations on the same nets as well are an error."""
 import importlib.util
+import re
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -25,6 +29,12 @@ def fr_lead(ab):
     nets = ((ab or {}).get("land_intra_stations") or {}).get("nets") or []
     got = {(n["src"], n["dst"]): n["stages"] for n in nets if str(n.get("src", "")).startswith("ahub.fr_")
            or str(n.get("dst", "")).split(".")[0] in ("pvfin", "pvfin_lo", "pvfin_hi")}
+    own = [re.search(r"_rz(\d+)$", s["module"]) for s in (ab or {}).get("substitute_inst") or [] if s.get("inst") == "pvfin"]
+    own = [int(m.group(1)) for m in own if m]
+    if own:
+        if got or len(own) != 1 or own[0] < 1:
+            raise ValueError(f"FR_LEAD: pvfin wrapper with {own} registers per half and stations {sorted(got)} on the same nets")
+        return own[0], dict(nets=0, stages=own[0], rule="FR_LEAD = registers per half inside the bound pvfin wrapper")
     if not got:
         return None, dict(nets=0, note="no ahub.fr -> pvfin stations: FR_LEAD not set (0)")
     if set(got) != WANT:
