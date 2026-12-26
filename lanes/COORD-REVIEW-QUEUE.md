@@ -87539,3 +87539,5 @@ intel3: oth-ubuntu-2836336-1798255677.scope
   NO-PROGRESS epyc13 plan_V3A1_c5_v3 - stage 0.0 h job 98.3 h: no stage log, cpu idle 0.0 cores, job 98.3 h (hung)
   NO-PROGRESS epyc14 v3a3_rt - stage 0.0 h job 97.6 h: no stage log, cpu idle 0.01 cores, job 97.6 h (hung)
   NO-PROGRESS intel3 v3a2_bind - stage 0.0 h job 98.3 h: no stage log, cpu idle 0.0 cores, job 98.3 h (hung)
+- OPS-LANE 20:52 PST trend: epyc10 scratch2 245619 MB (floor 50 GB), epyc14 scratch2 158052 MB (floor 150 GB).
+- OPS-LANE 20:53 PST trend: intel3 scratch2 86218 MB.
