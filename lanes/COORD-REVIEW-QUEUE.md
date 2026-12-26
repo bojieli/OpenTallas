@@ -90808,3 +90808,4 @@ intel3: ok
 - 2026-12-26 08:44 PST DIED [KV-PC-ROWS] ot-run oth-ubuntu-652181-1798302049 on tolerant-swine: rc=1 after 1431 s, ended 08:44:26, log /srv/opentallas-scratch2/claude/KV-PC-ROWS/clkrun/v3bind3_v12e.log, cmd: --mem 21 --threads 4 --disk 0 --hosts epyc13 --priority die --dir /srv/opentallas-scratch2/claude/KV-PC-ROWS/pv13 -- bash /dev/shm/KV-PC-ROW | class=RUNTIME-INPUT-MISSING cause=sha256sum: /dev/shm/KV-PC-ROWS/v3bind/r2/bind_kv3_pv_v12e_DO_NOT_COUNT/out/rtl/kv3_pv_v12e_part.sv: No such fi
 - OPS-LANE 08:45 PST trend: epyc10 scratch2 122742 MB (floor 50 GB), epyc14 scratch2 74729 MB (floor 150 GB). ALARM epyc14 below 90 GB;
 - 2026-12-26 08:45 PST ALERT [AUTO-CLEAN -> FLEET-OPS-R, COORD] intel2: the cleanup timer has not completed a pass for 1478 min (limit 90 min): check `systemctl --user status ot-auto-clean.timer` on intel2
+- 2026-12-26 08:45 PST URGENT workstation / (md0p1) below 8 GB free: 6 GB at 16:45Z
