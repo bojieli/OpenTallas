@@ -3170,6 +3170,9 @@ def main(argv=None):
                     help="R-CLOCK-7 (opt-in): write the kit tap arrival offsets {per_port_ps: {type: {port: {TT, FF, tol}}}} "
                          "(routed arrival minus the partition's median glue tap, tol = max(10, half the instance range)) for plan "
                          "clock.tap_offset; default = not written")
+    ap.add_argument("--kit-offset-wires", choices=("nominal", "extracted"),
+                    help="with --kit-offset-out: write each row's source, src = measured:<first 12 of the sha256 over the proof's tap_arrivals files>:"
+                         "<wires>; the sign-off takes only such rows once a plan names sources (gen_phys.tap_source_note)")
     ap.add_argument("--intra-window-ps", type=float,
                     help="WHAT-IF override of the intra-partition kit window (default: the plan's clock.tap_window."
                          "window_ps, else 0 = the one-ideal-clock kit SDC)")
@@ -3613,6 +3616,13 @@ def main(argv=None):
                   f"{o['band_ps'][0]}..{o['band_ps'][1]} excess {o['excess_ps']}")
     if a.kit_offset_out:
         kot = kit_offset_table(ko_arr, plan)
+        if a.kit_offset_wires:
+            h = hashlib.sha256()
+            for c in corners:
+                h.update((d / f"tap_arrivals_{c}.json").read_bytes())
+            for rows in kot.values():
+                for row in rows.values():
+                    row["src"] = f"measured:{h.hexdigest()[:12]}:{a.kit_offset_wires}"
         Path(a.kit_offset_out).write_text(json.dumps(dict(
             per_port_ps=kot, plan_sha256=res["plan_sha256"], proof=res["proof"], corners=corners,
             basis="die_sta_related.kit_offset_table: per kit clock port and corner, routed arrival minus the partition's median glue "

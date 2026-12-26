@@ -4745,6 +4745,27 @@ def tap_offset_table(P, tn):
     return out
 
 
+def tap_source_note(P, tn):
+    """TAPROW-SOURCE (COORD 12-25): one SDC comment that counts where the clock rows of type tn come from, '' for a plan that names no source.
+    An estimated row never stops a kit; signoff.tap_source_guard refuses to sign one.  A core tap without a row counts as an estimate: it
+    times at the type's window, whose late end is 0."""
+    off = (P.clock.get("tap_offset") or {}).get("per_port_ps") or {}
+    if not any("src" in v for t in off.values() for v in t.values()):
+        return ""
+    tab = off.get(tn) or {}
+    need = {n for _ck, ps in tap_window_ports(P, tn) for n in ps} | {r[0] for r in core_tap_rows(P, tn, "TT")}
+    n = dict(measured=0, filled=0, unknown=0, missing=len(need - set(tab)))
+    for k in need & set(tab):
+        s = str(tab[k].get("src") or "")
+        n["measured" if s.startswith("measured:") else "filled" if s == "filled" else "unknown"] += 1
+    bad = n["filled"] + n["unknown"] + n["missing"]
+    if bad and ("TAPROW-SOURCE", tn) not in _TW_NOTED:
+        _TW_NOTED.add(("TAPROW-SOURCE", tn))
+        sys.stderr.write(f"WARN TAPROW-SOURCE {tn}: {bad} of {len(need)} clock taps are not measured "
+                         "(the kit may be built, the sign-off refuses it until they are)\n")
+    return f"# TAPROW-SOURCE {tn}: " + " ".join(f"{k} {v}" for k, v in n.items()) + "\n"
+
+
 def _tap_offset_rows(P, tn, tab):
     """{port: (raw row, residual {TT, FF})} of the plan rows `tab` of type tn.
     R-CLOCK-7 (FABLE-REVIEW-CLK 12:46): a CORE tap's raw offset carries its declared early delivery (insertion - common latency), so a core with
@@ -6151,8 +6172,8 @@ def sdc(P, tn, pins, bit0=frozenset()):
               + (f"# TAPWIN-1109: W = related-pair budget {tap_window_ps(P, tn):g} ps (die band "
                  f"{tap_window_band_ps(P, tn):g} ps common to every tap, CPPR-credited, checked at die STA)\n"
                  if tap_window_band_ps(P, tn) > tap_window_ps(P, tn) else "")
-              + (tap_window_note(P, tn) if tap_window_port_table(P, tn) else "")
-              + tap_window_tcl(P, tn, core=False) if tap_window_ps(P, tn) else "") +
+              + (tap_window_note(P, tn) if tap_window_port_table(P, tn) else "") + tap_source_note(P, tn)
+              + tap_window_tcl(P, tn, core=False) if tap_window_ps(P, tn) else tap_source_note(P, tn)) +
            f"# clock uncertainty: sign-off margin policy {_SL.margin_policy()} ({_SL.MARGIN_POLICY_RULE})\n"
            f"set_clock_uncertainty {t_lib(unc_setup_ps()):.4f} -setup [all_clocks]\n"
            f"set_clock_uncertainty {t_lib(unc_hold_ps()):.4f} -hold [all_clocks]\n"
@@ -8426,6 +8447,10 @@ DECLARED_FLOP_MEMORIES = {
     # (saved_sum = sbuf[rptr]) straight into the multipliers, and MUL_AGE = SUM_AGE + 1 on the R <= LASTP timeline, so
     # a synchronous macro would add a read cycle to the static calendar.  Flip-flops by design.
     "qkd_pv_fin_s": 32 * 512,
+    # Link landing store of the elastic pair (rtl/qwen_sys/split_20261014/ot_qwen_slot_land.sv mem[]): OT_PAIR_ELASTIC_DEPTH 16 x FW 548.
+    # The slot is read asynchronously from the array in the cycle that uses it, so a macro would add a cycle to the link calendar.
+    "ot_qwen_slot_land": 16 * 548,
+    "ot_qwen_slot_land_gs": 16 * 548,
 }
 
 

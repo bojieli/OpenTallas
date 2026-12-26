@@ -1484,7 +1484,10 @@ SCHEMA = {
                            "properties": {"per_port_ps": {"type": "object", "additionalProperties": {
                                "type": "object", "additionalProperties": {
                                    "type": "object", "additionalProperties": False, "required": ["TT", "FF", "tol"],
-                                   "properties": {"TT": {"type": "number"}, "FF": {"type": "number"}, "tol": _nonneg}}}},
+                                   "properties": {"TT": {"type": "number"}, "FF": {"type": "number"}, "tol": _nonneg,
+                                                  # where the row comes from (COORD 12-25): measured:<sha of the clock proof>:<wires>, or filled from
+                                                  # neighbours.  Once one row of the plan says it, a row that does not is an estimate too.
+                                                  "src": {"type": "string", "pattern": "^(measured:[0-9a-f]{12}:(nominal|extracted)|filled)$"}}}}},
                                           "source": {"type": "string"}, "proof": {"type": "string"},
                                           "sites_required": {"anyOf": [{"type": "array", "items": {"type": "string"}}, {"enum": ["*", True]}]},   # HEAD-HL9: tap_site.guard_types
                                           "schema": {"type": "string"}, "status": {"type": "string"},   # TOOLS-CONVERGE-1116: QC s29 plan carries both (old tree schema was an open object)
