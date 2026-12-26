@@ -12,8 +12,16 @@ d = Path(sys.argv[1]); t = (d / 'd2d_cal_image_qc_pair.svh').read_text()
 m = re.search(r"(\bD2D_FIRST_TOKEN\s*=\s*)(\d+)(\s*;)", t); assert m
 (d / 'other.svh').write_text(t[:m.start()] + m[1] + str(int(m[2]) + 1) + m[3] + t[m.end():])
 P
-python3 tools/mem_compiler/qc_dcal_single_profile.py "$D/d2d_cal_image_qc_pair.svh" --out "$D/same" > /dev/null
-python3 tools/mem_compiler/qc_dcal_single_profile.py "$D/other.svh" --out "$D/other" > /dev/null
+python3 - "$D/d2d_cal_image_qc_pair.svh" "$D/other.svh" <<'P'     # a face token calendar for each image
+import sys
+from pathlib import Path
+sys.path.insert(0, 'tools/mem_compiler')
+from test_qc_dcal_single_profile import S, face
+for f in map(Path, sys.argv[1:]):
+    f.with_suffix('.face.hex').write_text(face(S.extract(f.read_text())))
+P
+python3 tools/mem_compiler/qc_dcal_single_profile.py "$D/d2d_cal_image_qc_pair.svh" --face-rom "$D/d2d_cal_image_qc_pair.face.hex" --out "$D/same" > /dev/null
+python3 tools/mem_compiler/qc_dcal_single_profile.py "$D/other.svh" --face-rom "$D/other.face.hex" --out "$D/other" > /dev/null
 sed 's/parameter string/parameter/g' $M > "$D/rom.v"     # iverilog takes no string parameters
 iverilog -g2012 -I "$D/w/x" -s tb_qc_cseq_single_rom -o "$D/v" rtl/test/qwen_split/tb_qc_cseq_single_rom.sv rtl/qwen_split/qfd_sysface_cseq_single_rom.sv \
   rtl/qwen_split/qfd_sysface_cseq_single.sv $d/ot_qwen_d2d_cal_seq_rom64_core.sv $d/ot_qwen_d2d_cal_seq.sv "$D/rom.v"
