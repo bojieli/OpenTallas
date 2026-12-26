@@ -10,12 +10,15 @@ The release file lies beside the plan: <plan stem>.release.json (t29.json -> t29
              it is checked; a file under rtl/ or tools/ that it does not name stops too (a stale module could be picked up), one under physical/ is only named
   not_run_ok {"CLASS": "reason"}: pre-check classes the release accepts as not run
 
+release_holds.json beside this file: {"plans": {"<plan sha256>": {"plan": name, "types": {TYPE: reason}}}}.  A counting bind that contains such a type stops.
+
 The sha256 of the release file itself comes with the bind: --release-sha or OT_BIND_RELEASE_SHA, as COORD names it at the release.  A counting bind without it
 stops; every bind with a release file writes OUT/bind_release.json (release file, its sha, what was compared) for the count.
 
 With a release file the bind stops, on OT_PLAN_GATE_PRE=warn too, when a sha differs, a plan key is unknown to a schema.py, or a class of the pre-check did not
 run.  Findings of classes that ran keep their rule.  Without a release file a counting s81 bind stops; a trial and the other dies go on as before."""
 import concurrent.futures as CF
+import fnmatch
 import hashlib
 import json
 import os
@@ -25,6 +28,7 @@ from pathlib import Path
 SHA_KEYS = ("schema_py", "landing", "asbuilt", "plan", "tree")
 SHOWN = 8
 RECORD = "bind_release.json"
+HOLDS = "release_holds.json"
 # a class that by its nature has no input yet when the pre-check runs beside the bind
 NEVER_BESIDE_A_BIND = {"RESETID": "compares with a finished bind; there is none yet"}
 NOT_RUN = re.compile(r"\b(?:not run|NOT run|not checked|UNCHECKED|cannot run|could not (?:run|read)|crashed)\b")
@@ -222,6 +226,29 @@ def file_findings(repo, plan, asbuilt, die, trial=False, named=None):
     else:
         note.append("RELEASE-SHA tree is not named in the release file: not compared")
     return err, note
+
+
+def bound_types(types, requested):
+    """plan types a bind of the requested names / patterns contains (all without a request), with the name rules of bind.only_types_select; a request that
+    matches no plan type is left to that function, which knows the types made at the bind too"""
+    if requested is None:
+        return set(types)
+    return {t for t, row in types.items() for k in (t, (row or {}).get("split_of") or t, t.split("__v")[0])
+            if any(fnmatch.fnmatchcase(k, r) for r in requested)}
+
+
+def held(plan, bound, trial=False, table=None):
+    """-> ([stop lines], [notes]): types this plan's release holds back (release_holds.json: plan sha -> type -> reason).  A counting bind that contains
+    one stops; a trial is only told.  The table is looked up by the plan's sha, so the released plan and its release file stay as they are."""
+    p = Path(table) if table else Path(__file__).resolve().parent / HOLDS
+    try:
+        plans = json.loads(p.read_text())["plans"] if p.exists() else {}
+        rows = (plans.get(sha256(plan)) or {}).get("types") or {}
+        hit = sorted(set(rows) & set(bound))
+        lines = [f"RELEASE-HOLD {t}: {rows[t]}" for t in hit]
+    except (OSError, ValueError, KeyError, TypeError, AttributeError) as e:
+        return [f"RELEASE-HOLD {p} can't be read: {type(e).__name__}: {str(e)[:200]}"], []
+    return ([], lines) if trial else (lines, [])
 
 
 def incomplete(plan, lines, skip_env=""):
