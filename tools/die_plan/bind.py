@@ -7189,6 +7189,11 @@ def load_plan(path):
         raw["asbuilt"] = ab
     if "asbuilt" not in raw:
         raise BindError(f"{path}: no `asbuilt` section (README: As-built binding)")
+    import kv_peer_dieid_guard          # KV-PEER 12-26: a hub_Wi with die_id on one side only is refused
+    try:
+        kv_peer_dieid_guard.check_hub(raw, raw["asbuilt"], Path(path).parent, raw["asbuilt"].get("base") or E.REPO)
+    except kv_peer_dieid_guard.PeerDieIdError as exc:
+        raise BindError(f"{path}: {exc}")
     _gate_manifest_paths(raw["asbuilt"], Path(_AB_OVERRIDE.get("path") or path), bool(_AB_OVERRIDE.get("path")))
     if _AB_OVERRIDE.get("path"):
         # Validate declared paths before normalizing them for internal consumers.
@@ -8294,6 +8299,10 @@ def cmd_bind(a):
         rep["probe_only"]["out_of_scope_warnings"] = len(_oos)
         if _oos:
             print(f"bind: {len(_oos)} WARN-OUT-OF-SCOPE finding(s) on types the probe did not emit (not errors)", flush=True)
+    if files:                                    # RING-WRITER-STOP 12-26: write stages of the bound rings == what strap K counts (a LITE ring raises no fault)
+        import start_reg_rows
+        _bound = (getattr(B, "probe_only", None) or {}).get("emitted")
+        B.errors.extend(start_reg_rows.bind_stops(raw, {t: B.types[t] for t in (B.by_type if _bound is None else _bound)}, out / "rtl"))
     write_r8_all(out, B)                         # R8-ALL-MEMBERS (--r8-keep-going / non-strict): the full list too
     rep["errors"], rep["n_errors"] = B.errors[:2000], len(B.errors)
     _fresh_write_text(out / "bus_groups.json", json.dumps(bg, indent=0))

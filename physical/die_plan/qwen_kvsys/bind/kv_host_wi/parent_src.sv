@@ -10582,6 +10582,9 @@ module qkd_host_root_admission_obsx_bo1_c45 #(
     .u_dispatch__rst_n(host_rst_n)
   );
   qkd_hr_core_peer host__qkd_hr_core_peer (
+`ifdef OT_KV_PEER_DIEID
+    .die_id(die_id),
+`endif
     .ck(ck_coordinator_codec),
     .u_coordinator__accepted_ranks(\g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs [786:779]),
     .u_coordinator__allocated_delivered(\g_mu.allocated_delivered ),
