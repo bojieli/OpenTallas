@@ -90840,3 +90840,4 @@ intel3: ok
   NO-PROGRESS epyc13 plan_V3A1_c5_v3 - stage 0.0 h job 110.3 h: no stage log, cpu idle 0.0 cores, job 110.3 h (hung)
   NO-PROGRESS epyc14 v3a3_rt - stage 0.0 h job 109.6 h: no stage log, cpu idle 0.01 cores, job 109.6 h (hung)
   NO-PROGRESS intel3 v3a2_bind - stage 0.0 h job 110.3 h: no stage log, cpu idle 0.0 cores, job 110.3 h (hung)
+- 2026-12-26 08:53 PST DIED [HEAD-REBUILD] ot-run otrun-tolerant-swine-1062580 on tolerant-swine: rc=78 after 1 s, ended 08:53:06, log /srv/opentallas-scratch2/claude/HEAD-REBUILD/res/cbf_q00__cl1b5a6458/x.log, cmd: --mem 90 --threads 12 --hosts intel2 --strict-host --dir /srv/opentallas-scratch2/claude/HEAD-REBUILD/irjob_cbf_q00__cl1b5a6458 -- docker ru | class=NOT-RUN cause=NOT-RUN every requested host is draining: localhost DRAINING (134 of 140 GB scratch free); a draining host tak
