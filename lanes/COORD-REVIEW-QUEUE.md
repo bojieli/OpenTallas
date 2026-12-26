@@ -86936,3 +86936,4 @@ intel3: ok
 - OPS-LANE 18:12 PST trend: intel3 scratch2 133291 MB.
 - 2026-12-25 18:12 PST [PLACE-S81-LEAF watch] LIVE
 - 2026-12-25 18:15 PST ALERT [AUTO-CLEAN -> FLEET-OPS-R, COORD] intel2: the cleanup timer has not completed a pass for 608 min (limit 90 min): check `systemctl --user status ot-auto-clean.timer` on intel2
+- 2026-12-25 18:15 PST NOTICE [NOPROG-WATCHDOG -> PHY-BRIDGE] NO-PROGRESS on your own kit /srv/opentallas-scratch2/claude/PHY-BRIDGE/o1/arm_rst19/kit/gen/svc_lo_dsdv_svc_rs__t1 (epyc9 oth-ubuntu-3552626-1798225564 4_1_cts, job 7.1 h): repair_Viol best 83877 vs 83877 before window: < 2 % in 6 h; repair_Viol best 83877 last 83877 rows 13 | before-window best 83877, window best 83877. Not cancelled (lane-own kit, COORD 11-22): cancel it yourself with ot-run --cancel <unit> if it cannot sign, or post KEEP oth-ubuntu-3552626-1798225564 <why>.
