@@ -35,6 +35,12 @@ module tb_qkd_host_pc_slice_die_head #(parameter integer TMUT = 0);
     wire [31:0] r_soo, d_soo;
     wire [31:0] r_sfo, d_sfo;
     qkd_host_pc_slice_die #(.MUT(MUT), .PINCAP(PINCAP), .ESPIN(ESPIN)) u_ref (.ck(clk), .host_rst_n(rstv), .hbm_rst_n(rstv), .lpc(i_lpc), .bgi(i_bgi), .bgo(r_bgo), .fi(i_fi), .fo(r_fo), .ci(TMUT ? i_ci : 0), .co(r_co), .ai(TMUT ? i_ai : 0), .ao(r_ao), .fault_i(TMUT ? i_fault_i : 0), .fault_o(r_fault_o), .land_es(i_land_es), .land_er(r_land_er), .ctrl_es(r_ctrl_es), .ctrl_er(i_ctrl_er), .ctrl_completion_v(i_ctrl_completion_v), .ctrl_completion_we(i_ctrl_completion_we), .ski(TMUT ? i_ski : 0), .sdi(TMUT ? i_sdi : 0), .soi(TMUT ? i_soi : 0), .sfi(TMUT ? i_sfi : 0), .sko(r_sko), .sdo(r_sdo), .soo(r_soo), .sfo(r_sfo));
+`ifdef TB_MUT_HOST_RST_RELEASE_COPIES   // mutant: the variant without HOST_RST_RELEASE_COPIES
+    defparam u_dut.HOST_RST_RELEASE_COPIES = 0;
+`endif
+`ifdef TB_MUT_HBM_RST_RELEASE_COPIES   // mutant: the variant without HBM_RST_RELEASE_COPIES
+    defparam u_dut.HBM_RST_RELEASE_COPIES = 0;
+`endif
     qkd_host_pc_slice_die_head #(.MUT(MUT), .PINCAP(PINCAP), .ESPIN(ESPIN)) u_dut (.ck(clk), .host_rst_n(rstv), .hbm_rst_n(rstv), .lpc(i_lpc), .bgi(i_bgi), .bgo(d_bgo), .fi(i_fi), .fo(d_fo), .co(d_co), .ao(d_ao), .fault_o(d_fault_o), .land_es(i_land_es), .land_er(d_land_er), .ctrl_es(d_ctrl_es), .ctrl_er(i_ctrl_er), .ctrl_completion_v(i_ctrl_completion_v), .ctrl_completion_we(i_ctrl_completion_we), .sko(d_sko), .sdo(d_sdo), .soo(d_soo), .sfo(d_sfo));
     integer cyc, errs, w;
     task automatic drive;
