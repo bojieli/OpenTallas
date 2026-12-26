@@ -90612,3 +90612,13 @@ intel3: ok
 - 2026-12-26 08:05 PST DIED [HEAD-REBUILD] ot-run otrun-civil-redfish-2700822 on civil-redfish: rc=78 after 2 s, ended 16:05:37, log /srv/opentallas-scratch2/claude/HEAD-REBUILD/ir_qc/cbx_q10_h/x.log, cmd: --mem 60 --threads 12 --hosts epyc10 --strict-host --dir /srv/opentallas-scratch2/claude/HEAD-REBUILD/ir_qc/cbx_q10_h -- docker run --rm --n | class=NOT-RUN cause=NOT-RUN every requested host is draining: epyc10 DRAINING (148 of 150 GB scratch free); a draining host takes 
 - 2026-12-26 08:05 PST FLEET-FIX [WS-DISK -> COORD] workstation / is back above 10 GB free (10 GB) at 2026-12-26T16:05:01Z.
 - 2026-12-26 08:05 PST DIED [IQ-LEPW-KV512] ot-run oth-ubuntu-3681608-1798301125 on renewed-glider: rc=1 after 23 s, ended 16:05:45 env=wave+12, log /srv/opentallas-scratch2/claude/IQ-LEPW-KV512/k291_iq_C__t1_r2/work/gen/dsdv_slice_iq_C__t1/capf_dry.txt, cmd: --mem 16 --threads 1 --hosts epyc9 --strict-host --no-spill --dir /srv/opentallas-scratch2/claude/IQ-LEPW-KV512/k291_iq_C__t1_r2/work/gen/ds | class=TOOL-TRACEBACK cause=Error: capf_dry.tcl, 2 OT_CAPF STOP seat list not written: couldn't open "/work/capf_seats.txt": no such file  | evidence=./prep291.log: 2026-12-26T15:55:18Z PREP291-B resume_dry: keeps synth,floorplan ./prep291.log: 2026-12-26T15:55:18Z PREP291-B OK hooks still in place; supply bars (chk2n.py, 24 GB) are a separate job; fault chain names come with OT_CAPF STAGE in the placement log ./prep291.log: 2026-12-26T15:55:50Z 
+- 2026-12-26 08:05 PST FLEET HOSTS TABLE 2026-12-26 08:05 PST (thread cap = the per-host cap ot-fairshare enforces, shown in FAIRSHARE-STATUS; load vs hw threads):
+  host | MemAvail GB / total | scratch2 free GB | load1 / hw threads | job threads / fairshare cap | alert
+  epyc7 | 623 / 1007 | 99 | 3.91 / 96 | ? / ? | -
+  epyc8 | 422 / 1007 | 85 | 43.49 / 96 | ? / ? | -
+  epyc9 | 422 / 1007 | 143 | 35.88 / 96 | ? / ? | -
+  epyc10 | 296 / 1007 | 147 | 106.38 / 96 | ? / ? | -
+  epyc13 | 279 / 1007 | 139 | 99.38 / 96 | ? / ? | -
+  epyc14 | 538 / 1007 | 74 | 18.49 / 96 | ? / ? | -
+  intel3 | 620 / 1007 | 130 | 8.23 / 112 | ? / ? | -
+  intel2 | 475 / 1007 | 147 | 24.09 / 112 | ? / ? | -
