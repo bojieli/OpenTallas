@@ -40,24 +40,44 @@ What the hardware does by itself (no software action; stated so that nobody chan
 - **KV keeps QC in reset long enough.** KV's own sequencer drives the reset pad to QC (`bump_kv_rst_n_pad_i`). After a package reset QC's internal reset stays low for at least 1,733 running clocks in simulation; QC needs 815. Condition: the path from the sequencer to the pad block stays shorter than 256 registers. It is 81 in the current plan.
 - **Requirement on the KV die:** any low pulse it sends on `bump_kv_rst_n_pad_i` is at least 320 clocks long, with the forwarded KV clock running. 300 gives exactly 815 at QC, no margin; 299 gives 814 and fails.
 
-## 3. After every reset: load the boot image again
+## 3. After every reset: order of the start
 
-**[HOST]** A reset of the KV die clears the loaded image. Load it again and only then set "installed". Without the reload no epoch starts (simulated).
+**[HOST]** After every reset, in this order:
 
-**[HOST]** After every reset, run one test layer before real traffic and check that it completes without a fault. Otherwise the host cannot see that only one side was reset.
+1. Load the boot image again.
+2. Set "installed". Without the reload no epoch starts (simulated).
+3. Wait 5,760 clocks after "done" of the embedding image (section 4).
+4. Run one test layer and check that it completes without a fault. Otherwise the host cannot see that only one side was reset. The test layer already reads embeddings, so the wait comes first.
+5. Start real traffic.
+
+**If `boot_bundle.json` has a field `passes`,** the image is loaded in two parts. The first part (image 10, die configuration) goes in alone, only right after a package reset. Then the host gives and releases the functional reset, then loads the rest.
+
+The functional reset is the soft reset: host CSR `10'h002`, bit 0 (`rtl/qwen_sys/host_20261013/qkd_host_sys_csr_service.sv:203`). It restarts the reset sequencer (`rtl/qwen_sys/ot_qwen_sys_rst_seq.sv:68`), which pulls link, HBM and die reset low and runs the start again.
+
+| What | Reset it hangs on | After the soft reset | After the package reset `pad_por_n` |
+|---|---|---|---|
+| Die configuration (first part, image 10) | package reset only (`qkd_kv_die_cfg.sv`) | kept | cleared: load both parts |
+| Boot dispatcher, embedding gateway, head controllers, memory channel logic | die reset | cleared: load the second part again | cleared |
+| HBM controllers and the PHY blocks | HBM reset | reset; training and memory content do not count as kept | reset |
+| Host registers and host logic | package reset only | kept | cleared |
+
+So the embedding image is loaded again after either reset, and the wait of section 4 applies again.
+
+Basis: `program_target_frames.py` (KV base branch only), the sources named above, and the reset pins in the bound KV netlist. Read, not simulated: no run covers a load in two parts. How a real HBM PHY behaves after this reset is unknown, because the PHY block here is a model.
 
 ## 4. Embedding image: wait before the first token packet
 
 **[HOST]** Wait at least 5,760 clocks (4.8 us) between "done" of the embedding image and the first token packet. This holds for the first load and for every reload, not per token.
 
 - **Why:** boot writes change the memory refresh order for up to 358 clocks. An embedding read issued up to 285 clocks after the last write can then be late (542 to 597 clocks measured, limit 535), and the gateway releases reads after 65 clocks. With the wait, 3,072 reads spread over a whole refresh round took at most 393 clocks.
+- **If the wait is too short:** an embedding word can come back after 542 to 597 clocks, but the calendar allows 535. In the simulation all 18 reads issued at the risky moments were late. According to the RTL comments a missing word raises a fault, and the schedule does not wait for it (`qkd_static_kv_pc_es_merge.sv`, `qkd_embedding_row_tx_ctx.sv`; the memory channels use the `_b` form, which reports the same faults). The token is then invalid. The fault's way to the host and the recovery are not simulated.
 - **Value:** one refresh round of 4,608 clocks plus 25 %.
 - **Limit of the proof:** simulation of one memory channel core of one group, with the host modelled as four credits (KV-PC-LDPR).
-- **Where software finds it:** field `host_waits` of `boot_bundle.json`; read it there and do not copy the number. The pull request for this field (#1777) is still open.
+- **Where software finds it:** field `host_waits` of `boot_bundle.json`; read it there and do not copy the number. KV base branch only (PR #1777, merged into `kv-n30-rtl-base`, not yet in `main`); simulation `run_boot_then_emb.sh`.
 
 ## 5. Distance between boot writes: no rule needed
 
-The host may send boot writes as fast as its credits allow; the host slice paces them. Simulated with the real host slice: 4,320 boots of 60 words, every word written and acknowledged, no fault. Same limit of the proof as in section 4.
+The host may send boot writes as fast as its credits allow; the host slice paces them. Simulated with the real host slice: 4,320 boots of 60 words, every word written and acknowledged, no fault. Same limit of the proof as in section 4. This applies between the writes; after the last one the wait of section 4 is still needed.
 
 ## 6. Open items
 
@@ -65,5 +85,6 @@ The host may send boot writes as fast as its credits allow; the host slice paces
 |---|---|
 | Host software that follows these rules | not assigned |
 | Wire between QC's ports `kv_die_rst_n_o` and `rst_n` on the die top | die integration, QC |
-| Field `host_waits` in `boot_bundle.json` | KV-PC-LDPR |
+| Bring PR #1777 (field `host_waits` in `boot_bundle.json`) from `kv-n30-rtl-base` into `main` | KV-PC-LDPR |
+| Simulation of the boot in two parts with the soft reset between them | KV-HUB-HGI |
 | Version 3: coordinator back to idle after a soft reset of both dies; an abort on one die also takes down the links of the other seven | KV-HUB-HGI |
