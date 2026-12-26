@@ -2649,6 +2649,8 @@ def main():
     if rec.get("clock_top") is not None:
         from core_clock_overpass import stage_clock_overpass
         clock_overpass = stage_clock_overpass(kd, rec["clock_top"], hc.get("obs_max"), rec.get("pg_top"), hcb)
+    from grt_top_over_macro import stage as stage_top_over_macro
+    top_over_macro = stage_top_over_macro(kd, rec, modern, (kd / "config.mk").read_text())
     reset_contract = stage_reset_contract(kd, mod)
     rev = subprocess.run(["git", "-C", str(REPO), "rev-parse", "--short", "HEAD"], capture_output=True,
                          text=True).stdout.strip() or "?"
@@ -2681,6 +2683,8 @@ def main():
         fz["master_plan"] = ms
     if reset_contract is not None:
         fz["reset_contract"] = reset_contract
+    if top_over_macro:
+        fz["grt_top_over_macro"] = top_over_macro
     if ff_pose:
         fz["native_ff_pose"] = ff_pose
     if tm:
